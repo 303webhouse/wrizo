@@ -68,23 +68,43 @@ async function open(app, theme, [w, h]) {
   if (!(await isOpen())) { await app.evalJs("document.querySelector('.wz-sliver-grip')?.click(); null"); await sleep(800); }
   if (!(await isOpen())) { await app.evalJs("document.querySelector('[data-menus-handle]')?.click(); null"); await sleep(800); }
 }
+// SUPERSEDED (#150, Nick, Nov 28: "get rid of all the arrow icons"): the row was tick, name, up, down. The two buttons are gone; one grip stands at the row's left edge. The original measure,
+// and the checks that read the two buttons (L1, S2, R1, E1, V1, N1, K1), are kept verbatim as comments; their successors read the grip.
+// const MEASURE = `(() => {
+//   const rows = [...document.querySelectorAll('.wz-sliver [data-pubparts-row]')];
+//   const R = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width, h: r.height, cy: (r.top + r.bottom) / 2 }; };
+//   const hit = (a, b) => a.l < b.r - 0.5 && b.l < a.r - 0.5 && a.t < b.b - 0.5 && b.t < a.b - 0.5;
+//   return rows.map((row, i) => {
+//     const tick = row.querySelector('[data-pubparts-tick]'), name = row.querySelector('.reorg-pubparts-name'), up = row.querySelector('[data-pubparts-up]'), down = row.querySelector('[data-pubparts-down]');
+//     if (!tick || !name || !up || !down) return { i, missing: true };
+//     const rr = R(row), c = { tick: R(tick), name: R(name), up: R(up), down: R(down) };
+//     const ks = Object.keys(c);
+//     const overlaps = []; for (let a = 0; a < ks.length; a++) for (let b = a + 1; b < ks.length; b++) if (hit(c[ks[a]], c[ks[b]])) overlaps.push(ks[a] + '/' + ks[b]);
+//     const outside = ks.filter((k) => c[k].l < rr.l - 0.5 || c[k].r > rr.r + 0.5 || c[k].t < rr.t - 0.5 || c[k].b > rr.b + 0.5);
+//     const ns = getComputedStyle(name), us = getComputedStyle(up), ds = getComputedStyle(down);
+//     const vis = (cs) => cs.visibility === 'visible' && cs.display !== 'none' && (cs.opacity === '1' || cs.opacity === '0.35' || parseFloat(cs.opacity) >= 0.3);
+//     return { i, rowH: Math.round(rr.h * 10) / 10, rowW: Math.round(rr.w), c, cyMax: Math.max(...ks.map((k) => c[k].cy)), cyMin: Math.min(...ks.map((k) => c[k].cy)), overlaps, outside,
+//       nameWS: ns.whiteSpace, nameOv: ns.overflow, nameTO: ns.textOverflow, nameCut: name.scrollWidth > name.clientWidth + 1, text: name.textContent.trim().slice(0, 24),
+//       upDis: up.disabled, downDis: down.disabled, upTab: up.tabIndex, downTab: down.tabIndex, tickTab: tick.tabIndex, upOp: us.opacity, downOp: ds.opacity, upVis: vis(us), downVis: vis(ds), upW: Math.round(c.up.w), upH: Math.round(c.up.h), downW: Math.round(c.down.w), downH: Math.round(c.down.h), tickW: Math.round(c.tick.w), tickH: Math.round(c.tick.h),
+//       rightGap: Math.round(rr.r - c.down.r), order: c.tick.l < c.name.l && c.name.r <= c.up.l + 0.5 && c.up.r <= c.down.l + 0.5 };
+//   });
+// })()`;
 const MEASURE = `(() => {
   const rows = [...document.querySelectorAll('.wz-sliver [data-pubparts-row]')];
   const R = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width, h: r.height, cy: (r.top + r.bottom) / 2 }; };
   const hit = (a, b) => a.l < b.r - 0.5 && b.l < a.r - 0.5 && a.t < b.b - 0.5 && b.t < a.b - 0.5;
   return rows.map((row, i) => {
-    const tick = row.querySelector('[data-pubparts-tick]'), name = row.querySelector('.reorg-pubparts-name'), up = row.querySelector('[data-pubparts-up]'), down = row.querySelector('[data-pubparts-down]');
-    if (!tick || !name || !up || !down) return { i, missing: true };
-    const rr = R(row), c = { tick: R(tick), name: R(name), up: R(up), down: R(down) };
+    const tick = row.querySelector('[data-pubparts-tick]'), name = row.querySelector('.reorg-pubparts-name'), grip = row.querySelector('[data-row-grip]');
+    if (!tick || !name || !grip) return { i, missing: true };
+    const rr = R(row), c = { grip: R(grip), tick: R(tick), name: R(name) };
     const ks = Object.keys(c);
     const overlaps = []; for (let a = 0; a < ks.length; a++) for (let b = a + 1; b < ks.length; b++) if (hit(c[ks[a]], c[ks[b]])) overlaps.push(ks[a] + '/' + ks[b]);
     const outside = ks.filter((k) => c[k].l < rr.l - 0.5 || c[k].r > rr.r + 0.5 || c[k].t < rr.t - 0.5 || c[k].b > rr.b + 0.5);
-    const ns = getComputedStyle(name), us = getComputedStyle(up), ds = getComputedStyle(down);
-    const vis = (cs) => cs.visibility === 'visible' && cs.display !== 'none' && (cs.opacity === '1' || cs.opacity === '0.35' || parseFloat(cs.opacity) >= 0.3);
-    return { i, rowH: Math.round(rr.h * 10) / 10, rowW: Math.round(rr.w), c, cyMax: Math.max(...ks.map((k) => c[k].cy)), cyMin: Math.min(...ks.map((k) => c[k].cy)), overlaps, outside,
+    const ns = getComputedStyle(name), ts = getComputedStyle(tick);
+    return { i, rowH: Math.round(rr.h * 10) / 10, rowW: Math.round(rr.w), cyMax: Math.max(...ks.map((k) => c[k].cy)), cyMin: Math.min(...ks.map((k) => c[k].cy)), overlaps, outside,
       nameWS: ns.whiteSpace, nameOv: ns.overflow, nameTO: ns.textOverflow, nameCut: name.scrollWidth > name.clientWidth + 1, text: name.textContent.trim().slice(0, 24),
-      upDis: up.disabled, downDis: down.disabled, upTab: up.tabIndex, downTab: down.tabIndex, tickTab: tick.tabIndex, upOp: us.opacity, downOp: ds.opacity, upVis: vis(us), downVis: vis(ds), upW: Math.round(c.up.w), upH: Math.round(c.up.h), downW: Math.round(c.down.w), downH: Math.round(c.down.h), tickW: Math.round(c.tick.w), tickH: Math.round(c.tick.h),
-      rightGap: Math.round(rr.r - c.down.r), order: c.tick.l < c.name.l && c.name.r <= c.up.l + 0.5 && c.up.r <= c.down.l + 0.5 };
+      gripW: Math.round(c.grip.w), gripH: Math.round(c.grip.h), tickW: Math.round(c.tick.w), order: c.grip.r <= c.tick.l + 0.5 && c.tick.l < c.name.l,
+      arrows: row.querySelectorAll('[data-pubparts-up], [data-pubparts-down]').length, grips: row.querySelectorAll('[data-row-grip]').length, tickSeen: ts.visibility === 'visible' && ts.display !== 'none' && Number(ts.opacity) >= 0.3 };
   });
 })()`;
 
@@ -99,19 +119,28 @@ await withHarness(async (app) => {
     if (!have) continue;
     const bad = (fn) => rows.filter((r) => !fn(r)).map((r) => `#${r.i + 1}`);
     const detail = (fn) => rows.map((r) => `#${r.i + 1}:${fn(r)}`).join(' ');
-    const l1 = bad((r) => r.cyMax - r.cyMin <= 3 && r.rowH <= Math.max(r.upH, 24) + 16);
-    ok(`L1 [${tag}]: every row is ONE line - tick, name, up and down share a centre line, and no row is taller than its button plus 16 px`, l1.length === 0, detail((r) => `h${r.rowH} dy${Math.round((r.cyMax - r.cyMin) * 10) / 10}`));
+//     const l1 = bad((r) => r.cyMax - r.cyMin <= 3 && r.rowH <= Math.max(r.upH, 24) + 16);
+//     ok(`L1 [${tag}]: every row is ONE line - tick, name, up and down share a centre line, and no row is taller than its button plus 16 px`, l1.length === 0, detail((r) => `h${r.rowH} dy${Math.round((r.cyMax - r.cyMin) * 10) / 10}`));
+    const l1 = bad((r) => r.cyMax - r.cyMin <= 3 && r.rowH <= Math.max(r.gripH, 24) + 16);
+    ok(`L1 [successor: #150] [${tag}]: every row is ONE line - grip, tick and name share a centre line, and no row is taller than its grip plus 16 px`, l1.length === 0, detail((r) => `h${r.rowH} dy${Math.round((r.cyMax - r.cyMin) * 10) / 10}`));
     const l2 = bad((r) => r.nameWS === 'nowrap' && r.nameOv === 'hidden' && r.nameTO === 'ellipsis') ; const longCut = rows.filter((r) => r.i === 1 || r.i === 3).every((r) => r.nameCut);
     ok(`L2 [${tag}]: the name is one line cut with an ellipsis (nowrap, hidden, ellipsis); the two long names are cut`, l2.length === 0 && longCut, detail((r) => `${r.nameWS}/${r.nameOv}/${r.nameTO}/cut${r.nameCut ? 1 : 0}`));
     if (size[0] === 1366) ok(`S1 [${tag}]: a row is about 32 px (28 to 36)`, bad((r) => r.rowH >= 28 && r.rowH <= 36).length === 0, detail((r) => String(r.rowH)));
     // the buttons' size at 1920 and 2560 is the chrome scale's (Machina's menus grow with the screen: #126, POLISH's); this file holds the 1366 size to the spec and, at every width, the button square
-    ok(`S2 [${tag}]: each up and down is a square target - 24 px (22 to 26) at 1366 - and the tick a small box`, bad((r) => r.upW === r.upH && r.downW === r.downH && (size[0] !== 1366 || [r.upW, r.downW].every((v) => v >= 22 && v <= 26)) && r.tickW <= r.upW).length === 0, detail((r) => `${r.upW}x${r.upH} ${r.downW}x${r.downH} tick${r.tickW}`));
-    ok(`R1 [${tag}]: tick, then name, then up and down, left to right; the buttons at the row's right end (within 12 px)`, bad((r) => r.order && r.rightGap <= 12).length === 0, detail((r) => `${r.order ? 'ok' : 'order'} gap${r.rightGap}`));
-    ok(`E1 [${tag}]: the first up and the last down are disabled; every other up and down is enabled`, rows.every((r, n) => r.upDis === (n === 0) && r.downDis === (n === rows.length - 1)), detail((r) => `${r.upDis ? 'U' : 'u'}${r.downDis ? 'D' : 'd'}`));
-    ok(`V1 [${tag}]: the buttons are always visible (nothing hover-only): visible, not hidden, opacity .3 or more`, bad((r) => r.upVis && r.downVis).length === 0, detail((r) => `${r.upOp}/${r.downOp}`));
+//     ok(`S2 [${tag}]: each up and down is a square target - 24 px (22 to 26) at 1366 - and the tick a small box`, bad((r) => r.upW === r.upH && r.downW === r.downH && (size[0] !== 1366 || [r.upW, r.downW].every((v) => v >= 22 && v <= 26)) && r.tickW <= r.upW).length === 0, detail((r) => `${r.upW}x${r.upH} ${r.downW}x${r.downH} tick${r.tickW}`));
+    ok(`S2 [successor: #150] [${tag}]: the grip is a narrow mark (14 to 18 px at 1366) and the tick a small box`, bad((r) => (size[0] !== 1366 || (r.gripW >= 14 && r.gripW <= 18)) && r.tickW <= 24).length === 0, detail((r) => `g${r.gripW} t${r.tickW}`));
+//     ok(`R1 [${tag}]: tick, then name, then up and down, left to right; the buttons at the row's right end (within 12 px)`, bad((r) => r.order && r.rightGap <= 12).length === 0, detail((r) => `${r.order ? 'ok' : 'order'} gap${r.rightGap}`));
+    ok(`R1 [successor: #150] [${tag}]: grip, then tick, then name, left to right`, bad((r) => r.order).length === 0, detail((r) => (r.order ? 'ok' : 'order')));
+//     ok(`E1 [${tag}]: the first up and the last down are disabled; every other up and down is enabled`, rows.every((r, n) => r.upDis === (n === 0) && r.downDis === (n === rows.length - 1)), detail((r) => `${r.upDis ? 'U' : 'u'}${r.downDis ? 'D' : 'd'}`));
+    ok(`E1 [successor: #150] [${tag}]: no row has an up or down button; each has one grip`, rows.every((r) => r.arrows === 0 && r.grips === 1), detail((r) => `a${r.arrows}g${r.grips}`));
+//     ok(`V1 [${tag}]: the buttons are always visible (nothing hover-only): visible, not hidden, opacity .3 or more`, bad((r) => r.upVis && r.downVis).length === 0, detail((r) => `${r.upOp}/${r.downOp}`));
+    const shown = await app.evalJs(`(() => { const out = []; for (const row of document.querySelectorAll('.wz-sliver [data-pubparts-row]')) { const g = row.querySelector('[data-row-grip]'); g.focus(); out.push(Number(getComputedStyle(g).opacity) >= 0.5); g.blur(); } return out; })()`);
+    ok(`V1 [successor: #150] [${tag}]: the tick is visible at rest, and the grip shows when the row has the keyboard (its hover and touch states: reorg-150-grips.mjs)`, bad((r) => r.tickSeen).length === 0 && shown.length === rows.length && shown.every(Boolean), JSON.stringify(shown));
     ok(`N1 [${tag}]: no two of a row's controls overlap, and none leaves the row`, bad((r) => r.overlaps.length === 0 && r.outside.length === 0).length === 0, detail((r) => `${r.overlaps.join(',') || '-'}|${r.outside.join(',') || '-'}`));
-    const focus = await app.evalJs(`(() => { const out = []; for (const row of document.querySelectorAll('.wz-sliver [data-pubparts-row]')) for (const sel of ['[data-pubparts-tick]', '[data-pubparts-up]', '[data-pubparts-down]']) { const e = row.querySelector(sel); if (!e || e.disabled) continue; e.focus(); out.push(document.activeElement === e && e.tabIndex >= 0); } return out; })()`);
-    ok(`K1 [${tag}]: every enabled tick, up and down takes the keyboard's focus`, Array.isArray(focus) && focus.length >= 10 && focus.every(Boolean), JSON.stringify(focus));
+//     const focus = await app.evalJs(`(() => { const out = []; for (const row of document.querySelectorAll('.wz-sliver [data-pubparts-row]')) for (const sel of ['[data-pubparts-tick]', '[data-pubparts-up]', '[data-pubparts-down]']) { const e = row.querySelector(sel); if (!e || e.disabled) continue; e.focus(); out.push(document.activeElement === e && e.tabIndex >= 0); } return out; })()`);
+//     ok(`K1 [${tag}]: every enabled tick, up and down takes the keyboard's focus`, Array.isArray(focus) && focus.length >= 10 && focus.every(Boolean), JSON.stringify(focus));
+    const focus = await app.evalJs(`(() => { const out = []; for (const row of document.querySelectorAll('.wz-sliver [data-pubparts-row]')) for (const sel of ['[data-row-grip]', '[data-pubparts-tick]']) { const e = row.querySelector(sel); e.focus(); out.push(document.activeElement === e); e.blur(); } return out; })()`);
+    ok(`K1 [successor: #150] [${tag}]: every grip and tick takes the keyboard's focus`, Array.isArray(focus) && focus.length >= 10 && focus.every(Boolean), JSON.stringify(focus));
   }
 });
 

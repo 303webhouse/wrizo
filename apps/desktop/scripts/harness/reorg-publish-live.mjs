@@ -276,7 +276,9 @@ await withHarness(async (app) => {
   const twice = await app.evalJs(PROBE);
   await app.evalJs(CATCH);
   ok('F5 (instrument) the Blob hook records ONE Blob per Blob however often it is installed; the old stacking hook (the mutant, which must have LANDED) records more than one', once === 1 && stackedHook !== CATCH && twice > 1, { once, twice, landed: stackedHook !== CATCH });
-  await app.evalJs("document.querySelector('.wz-sliver [data-pubparts-row=\"pub-1\"] [data-pubparts-down]').click(); null"); await sleep(500);
+  // SUPERSEDED (#150, Nick, Nov 28: no move arrows): the Down button is gone; the same move is made with Alt+Down on the row's grip. The original line, verbatim:
+  // await app.evalJs("document.querySelector('.wz-sliver [data-pubparts-row=\"pub-1\"] [data-pubparts-down]').click(); null"); await sleep(500);
+  await app.evalJs("document.querySelector('.wz-sliver [data-pubparts-row=\"pub-1\"] [data-row-grip]').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', altKey: true, bubbles: true, cancelable: true })); null"); await sleep(500);
   const order = await app.evalJs("[...document.querySelectorAll('[data-reorg-pub] [data-pub-part]')].map((p) => p.getAttribute('data-pub-part')).join(',')");
   const side = await app.evalJs("[...document.querySelectorAll('.wz-sliver [data-pubparts-row]')].map((r) => r.getAttribute('data-pubparts-row')).join(',')");
   await app.evalJs(press('[data-pub-export="md"]')); await sleep(250);
