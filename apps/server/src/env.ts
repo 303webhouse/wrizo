@@ -50,7 +50,8 @@ export const env = {
   // aliases deprecate 2026-07-24 15:59 UTC — matching this brief's own
   // claim exactly. Re-check before deploy only if DeepSeek's docs have
   // since renamed the id again; this was not a guess.
-  tutorModel: process.env.TUTOR_MODEL || 'deepseek-v4-flash',
+  // Nov 28, 2026: they have. The pricing page lists `deepseek-flash`; `deepseek-v4-flash` is retired (still accepted, answered by the same model). Fable, Q7.
+  tutorModel: process.env.TUTOR_MODEL || 'deepseek-flash',
   // The hard per-request token cap is no longer set here: it is the route's own
   // (tutorPrompts.ts CHAT_MAX_TOKENS), so no env value can lower it back to
   // where the model's thinking left no room for a reply (#131).
