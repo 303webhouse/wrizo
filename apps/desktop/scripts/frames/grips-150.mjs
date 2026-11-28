@@ -8,7 +8,7 @@ const PS = "{ margins: 'normal', lineSpacing: 1.6, pageNumbers: { on: false, pla
 
 async function openPage(app, ctx, size) {
   if (size) await app.emulateDpr(1, size[0], size[1]);
-  await app.waitFor("(JSON.parse(localStorage.getItem('writer-studio-drawers') || '[]')).some((d) => /^top-drawer-/.test(d.id))", { label: 'Top Drawer', timeout: 30000 });
+  await app.waitFor('typeof window.wrizoCreateJournalPage === "function"', { label: 'the seams', timeout: 20000 });
   await app.evalJs(`(() => {
     const W = window;
     W.wrizoCreateJournalPage({ id: 'f-own', text: 'Own board', createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'loose', pageType: 'board', boxes: ${JSON.stringify(CARDS)} });
