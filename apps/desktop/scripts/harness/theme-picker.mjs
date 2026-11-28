@@ -97,7 +97,7 @@ const freshDesk = async (app) => {
 // SUPERSEDED (#149, FIX, Nov 28: a page that opens writing draws no rail - in Flux that is Wire In - so the picker is opened from Draft)
 const toDraft = async (app) => {
   await sleep(600);
-  await app.evalJs("document.querySelector('[data-mode-key=\"draft\"]')?.click(); null");
+  await app.evalJs("document.documentElement.hasAttribute('data-wz-write') && document.querySelector('[data-mode-key=\"draft\"]')?.click(); null");
   await app.waitFor("!document.documentElement.hasAttribute('data-wz-write')", { label: 'Draft', timeout: 8000 });
   await sleep(500);
 };
