@@ -42,9 +42,10 @@ const PAGE = `(() => {
         hit: hit(c), tab: c.tabIndex, vw: innerWidth, opacity: Number(s.opacity) };
     },
     load: async (url) => { const i = new Image(); i.src = url; try { await i.decode(); return { w: i.naturalWidth, h: i.naturalHeight }; } catch { return null; } },
-    mood: () => { const t = q('.wz-cascade-panel-title'); if (!t) return null; const hand = t.querySelector('.arbor2-hand-mood'), word = t.querySelector('.wz-title-word');
-      const w = (word || t).getBoundingClientRect();
-      return { words: (t.textContent || '').trim(), hand: hand ? { shown: shown(hand), file: (mask(hand) || '').split('/').pop(), box: rect(hand), ink: getComputedStyle(hand).backgroundColor } : null, wordSeen: w.width > 1.5 && w.height > 1.5 };
+    mood: () => { const t = q('.wz-cascade-panel-title'); if (!t) return null; const b = getComputedStyle(t, '::before'), s = getComputedStyle(t);
+      const drawn = b.content !== 'none' && b.content !== 'normal';
+      return { words: (t.textContent || '').trim(), wordSeen: parseFloat(s.fontSize) > 1,
+        hand: drawn ? { file: ((/url\("?([^")]+)"?\)/.exec(b.maskImage || b.webkitMaskImage || '') || [])[1] || '').split('/').pop(), box: { w: parseFloat(b.width), h: parseFloat(b.height) }, ink: b.backgroundColor, shown: b.display !== 'none' && parseFloat(b.width) > 1 } : null };
     },
   };
 })();`;
@@ -175,7 +176,7 @@ await withHarness(async (app) => {
   for (const theme of ['machina', 'flux']) {
     await part(`M2 ${theme}`, async () => {
       const m = await menu({ theme });
-      ok(`M2 [${theme}]: the menu keeps its word and draws no lettering`, !!m && m.wordSeen && (!m.hand || !m.hand.shown) && m.words.length > 0, m);
+      ok(`M2 [${theme}]: the menu keeps its word and draws no lettering`, !!m && m.wordSeen && !m.hand && m.words.length > 0, m);
     });
   }
   await part('M3 another Arbor menu', async () => {

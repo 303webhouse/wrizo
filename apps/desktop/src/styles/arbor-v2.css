@@ -913,11 +913,11 @@
 :root[data-arbor2][data-theme='plateau'] .arbor2-door-create:disabled{ cursor:default; opacity:.5; }
 :root[data-arbor2][data-theme='plateau'] .arbor2-front-doors[data-mode='splash'] .arbor2-door-create{ pointer-events:none; cursor:default; opacity:1; }
 
-/* L20 (§4): the theme menu's heading is Nick's drawing of "Mood" (about 22 px cap height): cream by night, deep olive by day; the word stays in the heading. */
-:root[data-arbor2][data-theme='plateau'] .wz-cascade-panel-title[data-hand='mood']{ color:#EFE4CB; }
-:root[data-arbor2][data-theme='plateau'][data-arbor2-room='day'] .wz-cascade-panel-title[data-hand='mood']{ color:#33401F; }
-:root[data-arbor2][data-theme='plateau'] .wz-cascade-panel-title[data-hand='mood'] .wz-title-word{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
-:root[data-arbor2][data-theme='plateau'] .arbor2-hand-mood{ display:block; width:58px; height:31px; background-color:currentColor;
+/* L20 (§4): the theme menu's heading is Nick's drawing of "Mood" (about 22 px cap height): cream by night, deep olive by day. No markup of its own: the word
+   stays in the heading (read out, drawn at no size) and the drawing stands in its ::before, so no other theme's menu changes at all. */
+:root[data-arbor2][data-theme='plateau'] .wz-cascade-panel:has(.wz-theme-picker) .wz-cascade-panel-title{ font-size:0; letter-spacing:0; color:#EFE4CB; }
+:root[data-arbor2][data-theme='plateau'][data-arbor2-room='day'] .wz-cascade-panel:has(.wz-theme-picker) .wz-cascade-panel-title{ color:#33401F; }
+:root[data-arbor2][data-theme='plateau'] .wz-cascade-panel:has(.wz-theme-picker) .wz-cascade-panel-title::before{ content:''; display:block; width:58px; height:31px; background-color:currentColor;
   -webkit-mask:url('/brand/arbor2/hand/arbor-hand-mood.png') center / contain no-repeat; mask:url('/brand/arbor2/hand/arbor-hand-mood.png') center / contain no-repeat; }
 
 /* the Room "?" on the Themes row (after the choices), its note under the row */
