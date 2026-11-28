@@ -2,7 +2,6 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import type { CascadeContext } from '../../components/cascade/shared';
 import type { JournalEntry } from '../../types';
 import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
-import { useLexicon } from '../../store/themeLexicon';
 import { firstLine } from '../../store/entryText';
 import { getJournalEntries, getJournalEntry, getSystemKind, isPairedPlanBoard } from '../../store/persistence';
 import { routeForEntry } from '../../store/routeForEntry';
@@ -17,18 +16,16 @@ import { setDocSetting } from '../docSettings';
 import { unbornHref, type UnbornDescriptor } from '../../store/unbornPage';
 import { wordCount } from '../../store/wordCount';
 import { setWritingSettings, useWritingSettings } from '../../store/writingSettings';
-import { pageStageOf } from '../pageStage';
+import { openInText, pageStageOf } from '../pageStage';
+import { NewDoors } from '../doors/NewDoors';
+import type { SearchKind } from '../searchWords';
 import { SessionGroup } from '../session/SessionGroup';
 import { allDocRows, newTargetOf, projectOfEntry, RECENT_DOCS } from '../railData';
 import { useTheme } from '../../store/theme';
 import { useProjectName, useWhereSheIs } from '../ReorgRail';
 
-// DOCS (step 5, frame R7). NEW DOC: Blank, Screenplay, Research paper, Guide, Board, More kinds (Nick's first door for a Board, Nov 14, 11:14 am;
-// the Guide's place ruled by Fable, Nov 25: after the kinds and before Board). Each but the Guide goes through today's own route into the Project
-// she is in (an unborn page or board in its set, made by the first keystroke): Blank and Screenplay are today's presets; Research paper is today's
-// research-paper deck; Board is today's new board; More kinds is today's library. THE GUIDE opens its own panel over the dimmed room (GuidePanel.tsx;
-// never by itself, writing nothing); its Start makes a new Doc in the same place (presetGuideActs.ts newGuideDoc) and opens its first Part, with the
-// return chip; its Blank is the Blank row.
+// DOCS (step 5, frame R7). NEW DOC is the door cards (PRESETS-B item 8, Nov 28; reorg/doors/NewDoors.tsx): Blank, Story, Script, Paper, Work, Guide, then More, the ticks and New Board; it replaced the six rows of kinds. Each act goes through today's own route into the
+// Project she is in (an unborn page or board in its set, made by the first keystroke, or the Guide's Start for a preset or a structure). THE GUIDE opens its own panel over the dimmed room (GuidePanel.tsx; never by itself, writing nothing).
 // In Unfiled writing they land loose, as today. RECENT: her most recently changed Docs, anywhere, each with its Project and its words.
 // LONG (Fable, Nov 20, 12:15 pm and 1:27 pm): up to 25 of them in a box five rows tall that scrolls past the fifth (a thin scrollbar), with a
 // sort: Changed (newest first, the default), Name (A to Z, numbers as numbers), Words (most first); a tie keeps the newest first. The sort is
@@ -89,7 +86,6 @@ function Toggle({ id, label, on, onPick, t }: { id: string; label: string; on: b
 
 export function DocsPanel({ subject, navigate, travelFromCascade, closeCascade }: CascadeContext) {
   const { t } = useDeskLexicon();
-  const lex = useLexicon();
   const nameOf = useProjectName();
   const here = useWhereSheIs(subject.entry);
   const settings = useWritingSettings();
@@ -120,13 +116,15 @@ export function DocsPanel({ subject, navigate, travelFromCascade, closeCascade }
     navigate(unbornHref({ ...b, ...extra }));
   };
   const [guideOpen, setGuideOpen] = useState(false);
-  const startFromGuide = (pick: GuidePick, guided = false) => {
+  const startFromGuide = (pick: GuidePick, guided = false, inText = false) => {
     setGuideOpen(false);
     if (!pick.preset && !pick.structure) { go({}); return; }
     const b = base();
     if (!b) return;
     const made = getJournalEntry(newGuideDoc(pick, b, t));
     if (!made) return;
+    // a Doc picked from a door opens its first Part in Draft (Flux's Text), as the Guide's "Write this" does since #146: never in Free Write (Wire In)
+    if (inText && made.pageType !== 'script') openInText(made.id);
     // a departure she can walk back from in one tap, when what she left is a page that exists
     const from = getJournalEntry(subject.entry.id);
     navigate(routeForEntry(made), from?.text.trim() ? { state: { fromBoardId: from.id, fromBoardTitle: firstLine(from.text).slice(0, 60) } } : undefined);
@@ -142,14 +140,11 @@ export function DocsPanel({ subject, navigate, travelFromCascade, closeCascade }
     const structure = flux ? structureOfPlan(liveBoxes(planOfPage(w.pageId).board?.boxes), t) : null;
     return structure ? `${t(structure.name)} · ${line}` : line;
   };
-  const kinds: { id: string; label: string; act: () => void; more?: boolean }[] = [
-    { id: 'blank', label: t('reorgKindBlank'), act: () => go({}) },
-    { id: 'screenplay', label: t('reorgKindScreenplay'), act: () => go({ structure: 'screenplay' }) },
-    { id: 'research-paper', label: t('reorgKindResearch'), act: () => go({ kind: 'board', deck: 'research-paper' }) },
-    { id: 'guide', label: t('guideRow'), act: () => setGuideOpen(true) },
-    { id: 'board', label: lex.t('board'), act: () => go({ kind: 'board' }) },
-    { id: 'more', label: t('reorgKindMore'), act: () => go({ kind: 'board', deck: 'library' }), more: true },
-  ];
+  // THE DOOR CARDS (PRESETS-B, item 8; reorg/doors/NewDoors.tsx) are NEW DOC now. Every act is one that was already here: Blank and New Board are today's unborn page and board, a preset or a structure is the Guide's own Start with that one pick, a deck is today's deck board.
+  const makeFromDoor = (kind: SearchKind, id: string) => {
+    if (kind === 'deck') { go({ kind: 'board', deck: id }); return; }
+    startFromGuide({ preset: kind === 'preset' ? id : null, structure: kind === 'structure' ? id : null, style: null }, false, true);
+  };
   return (
     <div className="wz-cascade-panel-body wz-reorg-docs">
       {toContinue.length > 0 && (
@@ -169,19 +164,8 @@ export function DocsPanel({ subject, navigate, travelFromCascade, closeCascade }
           </ul>
         </section>
       )}
-      <section className="wz-reorg-group" data-reorg-group="new" aria-label={t('reorgNewDocHeading')}>
-        <div className="wz-reorg-group-head">{t('reorgNewDocHeading')}</div>
-        <ul className="wz-reorg-rows">
-          {kinds.map((k) => (
-            <li key={k.id} className="wz-reorg-list-row">
-              <button type="button" className="wz-reorg-new wz-reorg-kind" data-new-kind={k.id} onClick={k.act}>
-                <span aria-hidden="true">+</span> {k.label}{k.more ? <span aria-hidden="true"> ›</span> : null}
-              </button>
-            </li>
-          ))}
-        </ul>
-        {guideOpen && <GuidePanel onStart={(p) => startFromGuide(p)} onStartGuided={(p) => startFromGuide(p, true)} onClose={() => setGuideOpen(false)} />}
-      </section>
+      <NewDoors onBlank={() => go({})} onGuide={() => setGuideOpen(true)} onBoard={() => go({ kind: 'board' })} onMake={makeFromDoor} />
+      {guideOpen && <GuidePanel onStart={(p) => startFromGuide(p)} onStartGuided={(p) => startFromGuide(p, true)} onClose={() => setGuideOpen(false)} />}
       <section className="wz-reorg-group" data-reorg-group="recent" aria-label={t('reorgRecent')}>
         <div className="wz-reorg-group-head wz-reorg-recent-head">
           <span>{t('reorgRecent')}</span>

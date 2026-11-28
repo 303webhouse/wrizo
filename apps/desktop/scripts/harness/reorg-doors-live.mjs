@@ -174,9 +174,9 @@ async function suite(app, theme) {
   await frame(app, `doors-${theme}-1366-more`);
   ok('MORE: one family open shows seven rows at most, then "All n"' + tag, m1.rows - m1.recent.length === 7 && /\d/.test(m1.all ?? ''), m1);
   await run(app, 'document.querySelector("[data-more-search]").focus();');
-  await app.typeKeys('dissertation'); await sleep(400);
+  await app.typeKeys('phd'); await sleep(400);
   const m2 = await read(app, 'window.__d.more()');
-  ok('MORE: searching "dissertation" finds Thesis or Dissertation by its search word' + tag, m2.results.includes('preset:thesis-or-dissertation'), m2.results);
+  ok('MORE: searching "phd" finds Thesis or Dissertation by its search word' + tag, m2.results.includes('preset:thesis-or-dissertation'), m2.results);
   await key(app, 'Escape'); await key(app, 'Escape');
   const m3 = await read(app, '({ open: !!document.querySelector("[data-more]"), focus: window.__d.focus(), docs: !!document.querySelector("[data-new-doors]") })');
   ok('MORE: Esc clears the search, Esc again closes More and gives More the focus' + tag, !m3.open && m3.focus?.kind === 'more' && m3.docs, m3);

@@ -174,6 +174,18 @@ export const FLUX_REORG_WORDS = {
   reorgSessionGoal: 'Quota',
   reorgSessionTimer: 'Clock',
   reorgSessionProgress: 'Load',
+  // the door cards (build item 8): Flux's readouts, size words and search hint, from the brief
+  doorHintBlank: 'ONE PRESS',
+  doorHintStory: '05 PRESETS',
+  doorHintScript: '05 PRESETS',
+  doorHintPaper: '05 PRESETS',
+  doorHintWork: '05 PRESETS',
+  doorHintGuide: '3 QUESTIONS',
+  doorPartOne: '{n} TRK',
+  doorPartMany: '{n} TRK',
+  doorSearch: 'Query forms…',
+  doorTickPlan: 'Spine',
+  doorTickBoard: 'Circuit',
 } satisfies Partial<Record<DeskTermId, string>>;
 
 /** The reorg strings this table deliberately leaves at their canonical words, by the Wrizors' ruling. */

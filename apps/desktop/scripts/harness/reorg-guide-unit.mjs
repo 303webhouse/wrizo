@@ -32,7 +32,7 @@ function load(src, deps = {}) {
 const SRC = {
   guide: rd('reorg/presetGuide.ts'), kinds: rd('reorg/docKinds.ts'), plan: rd('reorg/backMenu/planPresets.ts'),
   panel: rd('reorg/GuidePanel.tsx'), acts: rd('reorg/presetGuideActs.ts'), loader: rd('reorg/backMenu/planPresetLoad.ts'), backplan: rd('reorg/backMenu/BackPlan.tsx'),
-  chrome: rd('store/lexicon/canonical/chrome.ts'), terms: rd('store/lexicon/terms.ts'), docs: rd('reorg/panels/DocsPanel.tsx'), css: rd('styles/21-presets-guide.css'),
+  chrome: rd('store/lexicon/canonical/chrome.ts'), terms: rd('store/lexicon/terms.ts'), docs: rd('reorg/panels/DocsPanel.tsx'), doorData: rd('reorg/doors/doorData.ts'), doors: rd('reorg/doors/NewDoors.tsx'), css: rd('styles/21-presets-guide.css'),
 };
 
 // THE APP TODAY, read from the source text (not through the module under test): the preset ids in docKinds.ts, the structure ids in planPresets.ts
@@ -139,13 +139,17 @@ function suite(src) {
   });
   t('DOOR', () => {
     const d = src.docs.replace(/\/\/.*$/gm, '');
-    const list = d.slice(d.indexOf('const kinds'), d.indexOf('];', d.indexOf('const kinds')));
-    const order = [...list.matchAll(/\{ id: '([a-z-]+)'/g)].map((m) => m[1]).join();
+    // SUPERSEDED (PRESETS-B, Nov 28, build item 8: New doc is the door cards - Blank, Story, Script, Paper, Work, Guide, then More and New Board - so there is no list of kinds in DocsPanel). The originals, verbatim:
+    // const list = d.slice(d.indexOf('const kinds'), d.indexOf('];', d.indexOf('const kinds')));
+    // const order = [...list.matchAll(/\{ id: '([a-z-]+)'/g)].map((m) => m[1]).join();
+    // return { pass: order === 'blank,screenplay,research-paper,guide,board,more' && behindPress && keysHeld && born && blank, detail: J({ order, behindPress, keysHeld, born, blank }) };
+    const order = [...(/export const DOORS: readonly DoorId\[\] = \[([^\]]*)\]/.exec(src.doorData)?.[1] ?? '').matchAll(/'([a-z]+)'/g)].map((m) => m[1]).join();   // [successor]
+    const doorOpens = /<NewDoors\b[\s\S]{0,200}?onGuide=\{\(\) => setGuideOpen\(true\)\}/.test(d) && /if \(d === 'blank'\) onBlank\(\);\n\s*else if \(d === 'guide'\) onGuide\(\);/.test(src.doors);
     const behindPress = /useState\(false\)/.test(d) && /\{guideOpen && <GuidePanel\b/.test(d) && !/setGuideOpen\(true\)[^}]*useEffect/.test(d) && (d.match(/setGuideOpen\(true\)/g) ?? []).length === 1;
     const keysHeld = /className="help-backdrop guide-backdrop"[^>]*onKeyDown=\{hold\}/.test(src.panel) && /const hold = [\s\S]{0,80}?e\.stopPropagation\(\)/.test(src.panel) && /tabIndex=\{-1\}/.test(src.panel);
     const born = /newGuideDoc\(/.test(d) && /export function newGuideDoc\(/.test(src.acts) && /birth\(/.test(src.acts) && /startGuide\(/.test(src.acts.slice(src.acts.indexOf('function newGuideDoc')));
     const blank = /if \(!pick\.preset && !pick\.structure\) \{ go\(\{\}\); return; \}/.test(d);
-    return { pass: order === 'blank,screenplay,research-paper,guide,board,more' && behindPress && keysHeld && born && blank, detail: J({ order, behindPress, keysHeld, born, blank }) };
+    return { pass: order === 'blank,story,script,paper,work,guide' && doorOpens && behindPress && keysHeld && born && blank, detail: J({ order, doorOpens, behindPress, keysHeld, born, blank }) };   // [successor]
   });
   t('DRESS', () => {
     const rules = [...src.css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)];
@@ -228,7 +232,9 @@ const MUTANTS = [
   ['the panel writes the store on Close', 'PANEL', (s) => ({ ...s, panel: sub(s.panel, "import { createPortal } from 'react-dom';", "import { createPortal } from 'react-dom';\nimport { flushNow } from '../store/persistence';") })],
   ['a word of the Guide is a string in the panel', 'LEX', (s) => ({ ...s, panel: sub(s.panel, "{t('guideStartWriting')}</button>", 'Start writing</button>') })],
   ['the stage lands on Treatment again', 'HIDDEN', (s) => ({ ...s, guide: sub(s.guide, 'if (!r.only && r.alt', 'if (r.alt') })],
-  ['the Guide row comes after Board', 'DOOR', (s) => ({ ...s, docs: sub(s.docs, "{ id: 'guide',", "{ id: 'zz-guide',") })],
+  // SUPERSEDED (item 8): the list this mutant moved the Guide in is gone. The original, verbatim:
+  // ['the Guide row comes after Board', 'DOOR', (s) => ({ ...s, docs: sub(s.docs, "{ id: 'guide',", "{ id: 'zz-guide',") })],
+  ['the Guide card comes before Work', 'DOOR', (s) => ({ ...s, doorData: sub(s.doorData, "'work', 'guide'", "'guide', 'work'") })],   // [successor]
   ['the panel lets its keys through to the cascade', 'DOOR', (s) => ({ ...s, panel: sub(s.panel, 'onKeyDown={hold}', '') })],
   ['Blank from the Guide makes a Doc of its own', 'DOOR', (s) => ({ ...s, docs: sub(s.docs, 'if (!pick.preset && !pick.structure) { go({}); return; }', '') })],
   ['Start loses its padding to the shared button reset', 'DRESS', (s) => ({ ...s, css: sub(s.css, '.guide-panel .guide-start{', '.guide-start{') })],

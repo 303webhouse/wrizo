@@ -30,6 +30,22 @@ function place(root: HTMLElement) {
   pop.style.right = 'auto';
 }
 
+/** A preset's "?" words, line by line: shared by the "?" pop here and by the door cards' note, which opens in place (reorg/doors/NewDoors.tsx). */
+export function NoteBody({ note }: { note: PresetNote }) {
+  const { t } = useDeskLexicon();
+  const label = (k: Parameters<typeof t>[0]) => <><strong>{t(k)}</strong>{': '}</>;
+  return (
+    <>
+      <span className="reorg-preset-note-line" data-note-part="line"><strong>{emph(t(note.line))}</strong></span><br />
+      <span className="reorg-preset-note-line" data-note-part="does">{emph(t(note.does))}</span>
+      {note.eg && <><br /><span className="reorg-preset-note-line" data-note-part="eg">{label('reorgPreNoteEg')}{emph(t(note.eg))}</span></>}
+      {note.names && <><br /><span className="reorg-preset-note-line" data-note-part="names">{label('reorgPreNoteNames')}{emph(t(note.names))}</span></>}
+      {note.must && <><br /><span className="reorg-preset-note-line" data-note-part="must">{emph(t(note.must))}</span></>}
+      {note.credit && <><br /><span className="reorg-preset-note-line" data-note-part="credit">{label('reorgPreNoteCredit')}{emph(t(note.credit))}</span></>}
+    </>
+  );
+}
+
 export function PresetNoteButton({ id, name, note }: { id: string; name: string; note: PresetNote }) {
   const { t } = useDeskLexicon();
   const ref = useRef<HTMLSpanElement>(null);
@@ -43,16 +59,10 @@ export function PresetNoteButton({ id, name, note }: { id: string; name: string;
     window.addEventListener('scroll', go, true);
     return () => { mo.disconnect(); window.removeEventListener('resize', go); window.removeEventListener('scroll', go, true); };
   }, []);
-  const label = (k: Parameters<typeof t>[0]) => <><strong>{t(k)}</strong>{': '}</>;
   return (
     <span ref={ref} className="reorg-preset-note" data-preset-note={id}>
       <DrawerNote label={t('reorgPreNoteLabel').replace('{name}', name)}>
-        <span className="reorg-preset-note-line" data-note-part="line"><strong>{emph(t(note.line))}</strong></span><br />
-        <span className="reorg-preset-note-line" data-note-part="does">{emph(t(note.does))}</span>
-        {note.eg && <><br /><span className="reorg-preset-note-line" data-note-part="eg">{label('reorgPreNoteEg')}{emph(t(note.eg))}</span></>}
-        {note.names && <><br /><span className="reorg-preset-note-line" data-note-part="names">{label('reorgPreNoteNames')}{emph(t(note.names))}</span></>}
-        {note.must && <><br /><span className="reorg-preset-note-line" data-note-part="must">{emph(t(note.must))}</span></>}
-        {note.credit && <><br /><span className="reorg-preset-note-line" data-note-part="credit">{label('reorgPreNoteCredit')}{emph(t(note.credit))}</span></>}
+        <NoteBody note={note} />
       </DrawerNote>
     </span>
   );

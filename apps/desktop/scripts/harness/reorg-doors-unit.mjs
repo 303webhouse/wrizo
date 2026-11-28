@@ -99,7 +99,7 @@ function suite(src) {
     const items = data.libraryItems((k) => (String(k).startsWith('deck:') ? String(k).slice(5).split('-').join(' ') : String(k)), decks);
     const find = (q) => data.searchLibrary(items, q).map((x) => x.kind + ':' + x.id);
     const kinds = new Set(find('research').map((x) => x.split(':')[0]));
-    const bySearchWord = find('dissertation').includes('preset:thesis-or-dissertation');
+    const bySearchWord = find('phd').includes('preset:thesis-or-dissertation');
     const byName = find('  MEMO ').includes('preset:memo');
     const none = find('zzzz').length === 0 && find('   ').length === 0;
     const reads = /persistence|getJournalEntr|localStorage|\.text\b/.test(noComments(src.data));
