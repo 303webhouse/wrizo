@@ -220,3 +220,22 @@
    page"). The Run (RunStrip, in the stage's instrument layer) is laid out under the stage's middle; the split shifts the page by --wz-split-shift
    (SplitHost, on the stage), so the Run is drawn by the same shift. A translate: nothing is laid out again, and closing the split takes it away. */
 [data-theme='machina'] .desk-frame-stage[data-split='true'] > .desk-frame-rhizome-anchor{ translate:var(--wz-split-shift, 0px) 0; }
+
+/* #150 (Nick, Nov 28: no move arrows): ONE GRIP at a movable row's left edge, in the Plan, the Parts list and the publishing list, every theme. Six dots in the row's own ink.
+   Shown when the row is hovered or has the keyboard; where there is no hover it is always shown, faint. It sits in the row's own left space and moves nothing as it appears. */
+.wz-grip-row{ position:relative; }
+.wz-back-plan-row.wz-grip-row{ padding-left:calc(var(--grip-at, 0px) + 18px); }
+.wz-row-grip{ position:absolute; left:var(--grip-at, 0px); top:0; height:32px; width:16px; display:flex; align-items:center; justify-content:center; margin:0; padding:0; background:none; border:0; color:var(--text-mid); opacity:0; cursor:grab; touch-action:none; z-index:1; }
+.reorg-parts-row .wz-row-grip{ left:calc(var(--grip-at, 0px) + 1px); width:10px; height:100%; }
+.wz-row-grip::before{ content:''; width:8px; height:15px; background-image:radial-gradient(circle, currentColor 1.2px, transparent 1.6px); background-size:4px 5px; }
+.wz-grip-row:hover .wz-row-grip, .wz-grip-row:focus-within .wz-row-grip, .wz-grip-row[data-row-dragging] .wz-row-grip{ opacity:.85; }
+.wz-row-grip:focus-visible{ outline:1px solid var(--text-low); outline-offset:-1px; }
+@media (hover:none){ .wz-row-grip{ opacity:.45; } }
+.wz-back-plan-num, .reorg-pubparts-name{ user-select:none; }
+.wz-grip-row > .wz-back-plan-num, .wz-grip-row > .reorg-pubparts-name{ cursor:grab; touch-action:none; }
+.wz-grip-row[data-row-dragging]{ opacity:.55; }
+.wz-grip-row[data-row-over='before']{ box-shadow:inset 0 2px 0 var(--text-hi); }
+.wz-grip-row[data-row-over='after']{ box-shadow:inset 0 -2px 0 var(--text-hi); }
+.wz-row-said{ display:flex; align-items:center; gap:8px; font-family:var(--font-ui); font-size:12px; color:var(--text-mid); }
+.wz-row-said:empty{ display:none; }
+.wz-row-said button{ background:none; border:1px solid var(--ink-border-strong); color:var(--text-hi); font-family:var(--font-ui); font-size:12px; padding:2px 8px; cursor:pointer; }

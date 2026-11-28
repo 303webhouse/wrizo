@@ -108,7 +108,6 @@ await withHarness(async (app) => {
     await open(app, theme, 'g-p'); await openPlan(app);
     const start = await planNow(app);
     ok(`FIXTURE [${T}]: the Plan shows Alpha, Beta, Gamma`, start === 'a1:0,a2:0,a3:0', start);
-    const page0 = await app.evalJs(PAGE);
     const arrows = await app.evalJs(ARROWS('[data-back-plan]'));
     ok(`A1 [${T}]: the Plan's rows hold no arrow buttons`, arrows === 0, `found ${arrows}`);
     const grips = await app.evalJs(LEFTMOST(`${PLAN} > [data-plan-row]`));
@@ -134,6 +133,7 @@ await withHarness(async (app) => {
     ok(`A4 [${T}]: where there is no hover the grip is always shown, faint`, noHover === true && touchOp >= 0.3 && touchOp < 0.8, { noHover, touchOp });
 
     await open(app, theme, 'g-p'); await openPlan(app);
+    const page0 = await app.evalJs(PAGE);
     const g1 = `${PROW('a1')} [data-row-grip]`;
     const got = await focus(app, g1);
     await altKey(app, 'ArrowDown');

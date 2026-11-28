@@ -1,4 +1,4 @@
-import { memo, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { memo, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { Box, JournalEntry } from '../../types';
 import { useDeskLexicon } from '../../store/deskLexicon';
@@ -15,7 +15,8 @@ import { connectedBoardIds } from './planConnected';
 import type { PlanPreset } from './planPresets';
 import { PresetsMenu } from './PresetsMenu';
 import { loadPlanPreset } from './planPresetLoad';
-import { addPlanRow, indentPlanRow, movePlanRow, outdentPlanRow, planRows, renamePlanRow, titleOfText } from './planOps';
+import { addPlanRow, indentPlanRow, movePlanRow, outdentPlanRow, placePlanRow, planRows, planShape, renamePlanRow, titleOfText, withPlanShape } from './planOps';
+import { useRowDrag } from '../useRowDrag';
 import { usePublishing, useIncludePlan, setIncludePlan } from '../publishPick';
 import { setDocSetting } from '../docSettings';
 import { openWalk } from '../walk/walkDoor';
@@ -23,8 +24,8 @@ import { walkSteps } from '../walk/stepModel';
 import { splitOutlineText } from '../../store/outlineRow';
 
 // THE BACK MENU'S PLAN TAB (the reorg, phase 4.3, behind ?reorg=1 in Machina). An ordered outline of this Page's own board: numbered rows, indented
-// as the board's Plan view indents them, each with Up, Down, Indent, Outdent and "Remove from the plan" (a keyboard path for every move, no drag
-// needed; Alt+Up and Alt+Down in a row's name move it too), a name that renames on Enter or blur, and one field at the foot to add a row.
+// as the board's Plan view indents them, each with one grip at its left edge and "Remove from the plan", a name that renames on Enter or blur, and one field at the foot to add a row.
+// #150 (Nick, Nov 28: no move arrows): a row is dragged by its grip or its number (a drag sideways nests or unnests), or moved from the keyboard with Alt+Up, Down, Right (nest) and Left (unnest).
 // An empty Plan says one quiet line and prompts nothing (R10, the laws table: "an empty Plan is silent").
 //
 // IT NEVER RE-RENDERS ON A KEYSTROKE (law L): the snapshot is the board's own `boxes` array plus the hidden cards' ids as a string, so a keystroke
@@ -80,7 +81,43 @@ function BackPlanImpl({ entry }: { entry: JournalEntry }) {
     saveBoardBoxes(snap.boardId, next);
   };
   const boxesNow = (): Box[] => (snap.boardId ? liveBoxes(getJournalEntry(snap.boardId)?.boxes) : []);
-  const act = (fn: (b: Box[]) => Box[]): void => { const cur = boxesNow(); const next = fn(cur); if (next !== cur) writeBoxes(next); };
+
+  // #150 - A MOVE: written at once, said (to a screen reader too) and undone from that line. Undo puts back the order and the indents only, never a word.
+  const [said, setSaid] = useState<{ text: string; undo?: () => void } | null>(null);
+  const listRef = useRef<HTMLOListElement | null>(null);
+  const keepFocus = useRef<string | null>(null);
+  // a row that moves in the list loses the focus with it: it is given back to the same control
+  useLayoutEffect(() => {
+    if (!keepFocus.current) return;
+    listRef.current?.querySelector<HTMLElement>(keepFocus.current)?.focus();
+    keepFocus.current = null;
+  });
+  const move = (boxId: string, fn: (b: Box[]) => Box[], nesting: boolean): void => {
+    const cur = boxesNow();
+    const next = fn(cur);
+    if (next === cur) return;
+    const shape = planShape(cur);
+    writeBoxes(next);
+    const now = planRows(liveBoxes(next), hidden);
+    const at = now.findIndex((r) => r.boxId === boxId);
+    if (at < 0) return;
+    const text = nesting ? t('reorgRowLevel').replace('{n}', String(now[at].depth + 1)) : t('reorgRowMoved').replace('{n}', String(at + 1)).replace('{total}', String(now.length));
+    setSaid({ text, undo: () => { writeBoxes(withPlanShape(boxesNow(), shape)); setSaid({ text: t('reorgPartsUndone') }); } });
+  };
+  const rowKey = (boxId: string) => (e: ReactKeyboardEvent<HTMLLIElement>): void => {
+    if (!e.altKey || e.ctrlKey || e.metaKey || !/^Arrow(Up|Down|Left|Right)$/.test(e.key)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const on = (e.target as HTMLElement).hasAttribute('data-plan-name') ? '[data-plan-name]' : '[data-row-grip]';
+    keepFocus.current = `[data-plan-row="${CSS.escape(boxId)}"] ${on}`;
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') move(boxId, (b) => movePlanRow(b, boxId, e.key === 'ArrowUp' ? -1 : 1), false);
+    else move(boxId, (b) => (e.key === 'ArrowRight' ? indentPlanRow : outdentPlanRow)(b, boxId), true);
+  };
+  const drag = useRowDrag(listRef, 'data-plan-row', (d) => {
+    if (d.to !== d.from) move(d.from, (b) => placePlanRow(b, d.from, d.to, d.after), false);
+    // let go on its own row, well to one side: nest or unnest
+    else if (Math.abs(d.dx) > 24) move(d.from, (b) => (d.dx > 0 ? indentPlanRow : outdentPlanRow)(b, d.from), true);
+  });
 
   const remove = (boxId: string, title: string): void => {
     hidePlanCard(pageId, boxId);
@@ -160,10 +197,11 @@ function BackPlanImpl({ entry }: { entry: JournalEntry }) {
       {rows.length === 0 && groups.length === 0 ? (
         <div className="wz-back-quiet" data-back-plan-empty="">{t('reorgPlanEmpty')}</div>
       ) : rows.length === 0 ? null : (
-        <ol className="wz-back-plan-list" aria-label={t('reorgBackPlan')}>
+        <ol ref={listRef} className="wz-back-plan-list" aria-label={t('reorgBackPlan')}>
           {shownRows.map((r) => (
-            <li key={r.boxId} className="wz-back-plan-row" data-plan-row={r.boxId} data-plan-depth={r.depth} style={{ paddingLeft: `${r.depth * 14}px` }}>
-              <span className="wz-back-plan-num" aria-hidden="true">{r.number}</span>
+            <li key={r.boxId} className="wz-back-plan-row wz-grip-row" data-plan-row={r.boxId} data-plan-depth={r.depth} style={{ ['--grip-at' as string]: `${r.depth * 14}px` } as CSSProperties} {...drag.marks(r.boxId)} onKeyDown={rowKey(r.boxId)}>
+              <button type="button" className="wz-row-grip" data-row-grip="" aria-label={`${t('reorgRowGrip')}: ${r.number}`} title={t('reorgRowGrip')} aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown Alt+ArrowRight Alt+ArrowLeft" onPointerDown={drag.start(r.boxId)} />
+              <span className="wz-back-plan-num" aria-hidden="true" onPointerDown={drag.start(r.boxId)}>{r.number}</span>
               {r.underIds.length > 1 && (
                 <button type="button" className="wz-back-plan-btn wz-back-plan-fold" data-plan-fold={folded.has(r.boxId) ? 'closed' : 'open'} aria-expanded={!folded.has(r.boxId)}
                   aria-label={`${folded.has(r.boxId) ? t('reorgPlanUnfold') : t('reorgPlanFold')}: ${r.number}`} onClick={() => toggleFold(r.boxId)}>{folded.has(r.boxId) ? '▸' : '▾'}</button>
@@ -174,7 +212,6 @@ function BackPlanImpl({ entry }: { entry: JournalEntry }) {
                 <input type="text" className="wz-back-plan-name wz-back-plan-input" data-plan-name="" defaultValue={r.title} key={`${r.boxId}:${r.title}`}
                   aria-label={`${t('reorgPlanRename')}: ${r.number}`}
                   onKeyDown={(e) => {
-                    if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) { e.preventDefault(); act((b) => movePlanRow(b, r.boxId, e.key === 'ArrowUp' ? -1 : 1)); return; }
                     if (e.key === 'Enter') { e.preventDefault(); (e.target as HTMLInputElement).blur(); }
                     if (e.key === 'Escape') { (e.target as HTMLInputElement).value = r.title; (e.target as HTMLInputElement).blur(); }
                   }}
@@ -193,10 +230,6 @@ function BackPlanImpl({ entry }: { entry: JournalEntry }) {
                 );
               })()}
               <span className="wz-back-plan-acts">
-                <button type="button" className="wz-back-plan-btn" data-plan-up="" disabled={!r.canUp} aria-label={`${t('reorgPlanUp')}: ${r.number}`} title={t('reorgPlanUp')} onClick={() => act((b) => movePlanRow(b, r.boxId, -1))}>↑</button>
-                <button type="button" className="wz-back-plan-btn" data-plan-down="" disabled={!r.canDown} aria-label={`${t('reorgPlanDown')}: ${r.number}`} title={t('reorgPlanDown')} onClick={() => act((b) => movePlanRow(b, r.boxId, 1))}>↓</button>
-                <button type="button" className="wz-back-plan-btn" data-plan-indent="" disabled={!r.canIndent} aria-label={`${t('reorgPlanIndent')}: ${r.number}`} title={t('reorgPlanIndent')} onClick={() => act((b) => indentPlanRow(b, r.boxId))}>→</button>
-                <button type="button" className="wz-back-plan-btn" data-plan-outdent="" disabled={!r.canOutdent} aria-label={`${t('reorgPlanOutdent')}: ${r.number}`} title={t('reorgPlanOutdent')} onClick={() => act((b) => outdentPlanRow(b, r.boxId))}>←</button>
                 <button type="button" className="wz-back-plan-btn wz-links-x wz-graft-x" data-plan-remove="" aria-label={`${t('reorgPlanRemove')}: ${r.number}`} title={t('reorgPlanRemove')} onClick={() => remove(r.boxId, r.title)}>×</button>
               </span>
               {isSkipped(r.boxId) && <span className="wz-back-plan-skipped" data-plan-skipped="">{t('guideWalkStateSkipped')}</span>}
@@ -215,7 +248,7 @@ function BackPlanImpl({ entry }: { entry: JournalEntry }) {
             {g.rows.map((r) => {
               const part = r.isPin || r.isInk ? null : partOfRow(g.id, r.boxId, docNow);
               return (
-                <li key={r.boxId} className="wz-back-plan-row" data-plan-row={r.boxId} data-plan-depth={r.depth} style={{ paddingLeft: `${r.depth * 14}px` }}>
+                <li key={r.boxId} className="wz-back-plan-row" data-plan-row={r.boxId} data-plan-depth={r.depth} style={{ paddingLeft: `${r.depth * 14 + 18}px` }}>
                   <span className="wz-back-plan-num" aria-hidden="true">{r.number}</span>
                   <span className="wz-graft-title wz-back-plan-name" data-plan-name="">{r.isInk ? t('reorgSketch') : (r.title || t('reorgUntitled'))}</span>
                   {part && part.written && <span className="wz-back-plan-tick" data-plan-tick="" role="img" aria-label={t('reorgPlanTick')} title={t('reorgPlanTick')}>{'\u2713'}</span>}
@@ -230,6 +263,14 @@ function BackPlanImpl({ entry }: { entry: JournalEntry }) {
           </ol>
         </section>
       ))}
+      <div className="wz-row-said" role="status">
+        {said && (
+          <>
+            <span data-row-said="">{said.text}</span>
+            {said.undo && <button type="button" data-row-undo="" onClick={said.undo}>{t('reorgPartsUndo')}</button>}
+          </>
+        )}
+      </div>
       {undo && (
         <div className="wz-graft-undo" data-graft-undo="">
           <span>{undo.line}</span>
