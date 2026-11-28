@@ -4620,3 +4620,10 @@ Evidence: `docs/evidence/box-logs/arbor-turn4-82f4bed2/` (the turn log with the 
 **Not in it:** #143 (type size and caret). The first L18 (`train-l18-1`, with #143) was not deployed: pair 46112830936 was red in 20 files; POLISH split #143 off.
 **Not tried:** L16, L17 and L18a by Nick on the live site.
 **Open:** L18b (#143 with 120 px a side in Arbor and Machina Free Write, Fable Q1 B); L19 (FIX: Distraction Free stops the signal blocks in Wire In). Evidence: `docs/evidence/box-logs/deploy-train-l18a-d7ff4bea/`.
+
+## (334) TRAIN L18b IS LIVE: `git fe1cafad8 (train-l18b-1) · railway 73abfe65-3fbd-4503-8201-e22c49b3ed5a`, bundle `index-CeyKHU45`, smoke PASS 6/6, served assets identical to the tested build — 2026-11-28 17:44Z / Nov 28, 10:44 am MT (chat 1)
+**Healthz + bundle + smoke for Fable: `/healthz` 200, build `index-CeyKHU45`; JS 1531397 B md5 `e5ee526a6b6a`; CSS `index-Bv2Zwk6n.css` 551921 B md5 `66802af9c5fb`; `GET /m/` signed out 200; `smoke-login.mjs` PASS 6/6. Roll-back point: train L18a, `git d7ff4bea1 · railway 98bb9a64`.**
+**What is in it:** #143 (smaller type and caret; Flux born at 12), option A: in Arbor and Machina Free Write the page is wider and the Pages survey does not dock.
+**Caught on the way:** a shell sitting inside `dist-web/assets` on Windows blocks the next `build:web`; run gates and sweeps from a folder outside `dist-web`.
+**Not tried:** L18b by Nick on the live site.
+**Open:** L19 (FIX: #149, Free Write, Sprint and Wire In without menus, rails or mode tabs in all three themes; Distraction Free stops the signal blocks in Wire In). Evidence: `docs/evidence/box-logs/deploy-train-l18b-fe1cafad/`.

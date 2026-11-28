@@ -1,0 +1,8 @@
+Train L18b deploy, Nov 28 2026, 10:43 am to 10:44 am MT (17:43:39Z to 17:44:47Z), from the laptop.
+git fe1cafad8 = train-l18b-1 = main 123f6f532 + POLISH polish/l18-stack-a a1b859c6c (#143 type size and caret, option A, with the rowsVertical mend). Tree identical to a1b859c6c. Railway deployment 73abfe65-3fbd-4503-8201-e22c49b3ed5a.
+Word: Fable, Nov 28 10:27 am (Nick changed his pick to A; cut from a1b859c6c; deploy on green; the pair counts if the tree is identical); orders file. It replaced the 10:22 am entry (B, 650d586ad), which was never cut.
+The full pair: 46163313742, POLISH's run on a1b859c6c. POLISH reports 566/568 each leg, the only non-OKs the two always allowed (flux-v2-part2, polish10-14-frames). Chat 1 did not download its report; it saw the run's jobs: 15 success, 3 failure, none cancelled.
+Browserless 46170758926 on fe1cafad8 SUCCESS. Laptop on fe1cafad8: frozen install, tsc desktop and server, build:web, c13-standing 11/11, seed-guard, hooks-order, hooks-order-ast; 150 browser-free files. Six stop for want of a box turn. item207-core also failed in that pass: its own rebuild was blocked because Chat 1's shell was sitting inside dist-web/assets; run again from apps/desktop it passed 59/59, and the built files were unchanged. wa-red-* and reorg-parts-unit were left out of the pass.
+After: /healthz 200 build index-CeyKHU45; served index-CeyKHU45.js 1531397 B md5 e5ee526a6b6a and index-Bv2Zwk6n.css 551921 B md5 66802af9c5fb, byte-identical to the tested build:web; the desk's bundle is still index-*; smoke-login PASS 6/6; boot log: listening, no error.
+Client only (no server file differs from L18a). No database change.
+Roll-back target: train L18a, git d7ff4bea1, railway 98bb9a64-8e79-4047-9390-1cff65809521.
