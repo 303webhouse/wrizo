@@ -22,6 +22,7 @@ import { useEffect, useLayoutEffect, type RefObject } from 'react';
 import { useTheme } from '../store/theme';
 import { getAmbianceDial, prefersReducedMotion } from '../store/ambianceDial';
 import { tryFlash } from '../store/flashBudget';
+import { distractionFree, useDistractionFree } from '../store/flourish';
 import { openPopupCount } from '../store/escapeExit';
 import { LEAVE_KEY, LEAVE_KEY_BACKUP, leaveJackedIn, setJacked } from './jackIn';
 import { getThemePrefs } from '../store/themePrefs';
@@ -61,7 +62,7 @@ const blocksFor = (chars: string[], seed: number): boolean[] => {
   for (const ch of chars) h = (Math.imul(h, 31) + (ch.codePointAt(0) ?? 0)) | 0;
   return chars.map(() => { h = (Math.imul(h, 1103515245) + 12345) | 0; return ((h >>> 16) & 7) < 5; });
 };
-const still = () => prefersReducedMotion() || getAmbianceDial() === 0;
+const still = () => prefersReducedMotion() || getAmbianceDial() === 0 || distractionFree();
 // the editor's lines: its direct children (Draft's are `.wz-row` spans, Free Write's plain line elements: useTypewriterFade's caretRow says the same)
 const rowsOf = (ed: HTMLElement): HTMLElement[] => {
   const kids = [...ed.children] as HTMLElement[];
@@ -98,6 +99,7 @@ const caretBox = (at: Range, ed: HTMLElement): DOMRect | null => {
 export function FluxJackedIn({ on, scrollRef, unitCount }: Props) {
   const flux = useTheme() === 'flux';
   const jackedIn = flux && on;
+  const quiet = useDistractionFree();   // Distraction Free: no signal is ever drawn (Fable, Nov 27, FIX Q1: A); flux-wirein.css leaves her finished lines unclipped, as plain text
 
   // LEAVING: an Esc tap or F9 asks the page editor for BUILD on the same doc (it owns the mode). A popup open on the page takes its own Esc first.
   useEffect(() => {
@@ -140,7 +142,7 @@ export function FluxJackedIn({ on, scrollRef, unitCount }: Props) {
   // THE COMPILE and THE DECOMPILE
   useEffect(() => {
     const scroll = scrollRef.current;
-    if (!jackedIn || !scroll) return undefined;
+    if (!jackedIn || !scroll || quiet) return undefined;
     const layer = document.createElement('div');
     layer.className = 'flux3-compile';
     layer.setAttribute('aria-hidden', 'true');
@@ -341,7 +343,7 @@ export function FluxJackedIn({ on, scrollRef, unitCount }: Props) {
       };
       raf = requestAnimationFrame(() => { follow(); layer.classList.add('decompile'); });
     };
-  }, [jackedIn, scrollRef]);
+  }, [jackedIn, scrollRef, quiet]);
 
   return jackedIn ? <><FluxCorridor scrollRef={scrollRef} unitCount={unitCount} /><FluxJackedHints /></> : null;
 }
