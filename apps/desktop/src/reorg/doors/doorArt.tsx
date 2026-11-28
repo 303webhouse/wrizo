@@ -1,4 +1,5 @@
 import type { DoorId } from './doorData';
+import { ShapeMark, type MarkName } from './shapeMarks';
 
 // THE DOOR PICTURES (PRESETS-B, item 8; matched to the Wrizors' full sheets, presets-full-{arbor,flux,machina}-v2.png, Nov 28: "where your door art differs from theirs, theirs wins"). Decoration only: the door's word and hint are real text beside them.
 // ARBOR: six small doorways in one hand (64 grid, a thin cream line). Each path is drawn once on hover (pathLength 1), then the door's own small motion plays on the part classed `wz-art-move`.
@@ -51,6 +52,43 @@ function icon(door: DoorId) {
     case 'work': return <path d="M3 8 H21 V20 H3 Z M9 8 V5 H15 V8 M3 13.5 H21 M11 12.4 H13 V14.6 H11 Z" />;
     case 'guide': return <><circle cx="12" cy="12" r="10" /><path d="M12 2 V4 M12 20 V22 M2 12 H4 M20 12 H22 M16 8 L13.4 13.4 L8 16 L10.6 10.6 Z" /></>;
   }
+}
+
+// THE GUIDE'S PICTURES (part 2, section B1): each first-question answer wears a picture. Story, Script, Paper and Work are their door's; Poem and Essay or Memoir have their own, in each theme's hand; the four under "Something else" borrow
+// the door their presets live behind. Machina's Guide draws shape marks instead.
+export type AnswerPicture = DoorId | 'poem' | 'essay';
+const ANSWER_PICTURE: Readonly<Record<string, AnswerPicture>> = { story: 'story', script: 'script', poem: 'poem', essay: 'essay', paper: 'paper', work: 'work', research: 'paper', grant: 'work', article: 'work', game: 'story' };
+const ANSWER_MARK: Readonly<Record<AnswerPicture, MarkName>> = { story: 'threeAct', script: 'sequence', poem: 'poem', essay: 'situation', paper: 'chapbook', work: 'mine', blank: 'blank', guide: 'guide' };
+export const pictureOfAnswer = (answer: string): AnswerPicture => ANSWER_PICTURE[answer] ?? 'blank';
+
+// Arbor (64 grid): an arch-window with a stanza and a crescent; an arch with a lamp hung in it
+function arborOwn(id: 'poem' | 'essay') {
+  switch (id) {
+    case 'poem': return (<>
+      <path d={ARCH} /><path d={FLOOR} />
+      <path d="M24 35 H40 M24 40 H35 M24 45 H39" />
+      <path d="M35 18 A6 6 0 1 0 35 29 A7.5 7.5 0 0 1 35 18 Z" />
+    </>);
+    case 'essay': return (<>
+      <path d={ARCH} /><path d={FLOOR} />
+      <path d="M32 13 V24" /><path d="M25 33 C26 26 29 24 32 24 C35 24 38 26 39 33 Z" />
+      <circle className="wz-art-dot" cx="32" cy="37" r="2.4" />
+    </>);
+  }
+}
+// Flux (24 grid): a quill over three short lines; a notebook with its ribbon
+function fluxOwn(id: 'poem' | 'essay') {
+  switch (id) {
+    case 'poem': return <path d="M20 2.5 C13.5 3 9 7 8 13.5 L10 13.5 C15 12 19 8 20 2.5 Z M8 13.5 L5.5 17 M9 17 H17 M7 19.5 H15 M9 22 H14" />;
+    case 'essay': return <path d="M5 3 H19 V21 H5 Z M8.2 3 V21 M12.5 3 V11 L14.5 9.2 L16.5 11 V3" />;
+  }
+}
+
+export function AnswerArt({ id, theme }: { id: AnswerPicture; theme: string }) {
+  if (theme !== 'plateau' && theme !== 'flux') return <ShapeMark name={ANSWER_MARK[id]} theme={theme} size={24} />;
+  if (id !== 'poem' && id !== 'essay') return <DoorArt door={id} theme={theme} />;
+  if (theme === 'plateau') return <svg className="wz-door-art wz-door-art--arbor" data-door-art={id} viewBox="0 0 64 64" aria-hidden="true" focusable="false">{arborOwn(id)}</svg>;
+  return <svg className="wz-door-art wz-door-art--icon" data-door-art={id} viewBox="0 0 24 24" aria-hidden="true" focusable="false">{fluxOwn(id)}</svg>;
 }
 
 export function DoorArt({ door, theme }: { door: DoorId; theme: string }) {

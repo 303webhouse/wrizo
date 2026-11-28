@@ -114,8 +114,13 @@ export const ARBOR_REORG_WORDS = {
   reorgTopConnectNewHeld: 'A new page would be made for this canvas. That is not switched on yet, so nothing changed.',
   reorgFrontParts: 'Sections',
   // THE GUIDE'S WALK (Fable, Nov 25, 8:30 pm: the spec's own words, guide-walk-spec.md section 8, and the frames'). Their keys are named in the words check.
-  guideStartGuided: 'Start guided',
-  guideStartWriting: 'Start writing',
+  // (Nick, Nov 28, 11:15: the Guide's buttons are in Title Case in every theme)
+  guideStartGuided: 'Start Guided',
+  guideStartWriting: 'Start Writing',
+  // THE GUIDE'S DRESS (part 2 of the presets look, Nov 28: the approved sheets' words). Named in the words check.
+  guideHead: 'The Guide',
+  guidePartsOne: '{n} Section to Start',
+  guidePartsMany: '{n} Sections to Start',
   guideWalkHead: 'The Guide',
   guideWalkFormat: 'Format',
   guideWalkFormatHead: 'Format · your note on this step',

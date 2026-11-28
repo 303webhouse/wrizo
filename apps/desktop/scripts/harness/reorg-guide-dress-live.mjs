@@ -35,6 +35,8 @@ const PAGE_G = `(() => {
   const css = (el) => (el ? getComputedStyle(el) : null);
   const parse = (s) => { const m = (s.match(/[0-9.]+/g) || []).map(Number); return { r: m[0] || 0, g: m[1] || 0, b: m[2] || 0, a: m.length > 3 ? m[3] : 1 }; };
   const lum = (c) => { const f = [c.r, c.g, c.b].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]; };
+  // a picture counts only if it is really drawn: some size, and not faded out
+  const seenArt = (el) => !!el && el.getBoundingClientRect().width > 10 && el.getBoundingClientRect().width <= 100 && getComputedStyle(el).opacity === '1' && getComputedStyle(el).visibility === 'visible';
   const ground = (el) => { for (let n = el; n; n = n.parentElement) { const b = parse(getComputedStyle(n).backgroundColor); if (b.a > 0.9) return b; } return { r: 255, g: 255, b: 255, a: 1 }; };
   const ratio = (el) => { const a = lum(parse(getComputedStyle(el).color)), b = lum(ground(el)); return Math.round(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) * 100) / 100; };
   window.__g = {
@@ -44,10 +46,10 @@ const PAGE_G = `(() => {
     question: () => q('[data-guide-question]')?.getAttribute('data-guide-question') ?? null,
     heading: () => text(q('.guide-panel .guide-q')),
     nothing: () => text(q('.guide-nothing')),
-    tiles: () => all('[data-guide-option]').map((b) => { const r = b.getBoundingClientRect(); const art = b.querySelector('[data-guide-art] svg, svg[data-guide-art]'); return { id: b.getAttribute('data-guide-option'), word: text(b.querySelector('.guide-ans-word')), x: Math.round(r.left), y: Math.round(r.top), art: !!art && art.getBoundingClientRect().width > 10 }; }),
+    tiles: () => all('[data-guide-option]').map((b) => { const r = b.getBoundingClientRect(); const art = b.querySelector('[data-guide-art] svg, svg[data-guide-art]'); return { id: b.getAttribute('data-guide-option'), word: text(b.querySelector('.guide-ans-word')), x: Math.round(r.left), y: Math.round(r.top), art: seenArt(art) }; }),
     foot: () => all('.guide-panel .guide-foot button').map(text),
     land: () => { const c = q('.guide-card'); if (!c) return null; const start = c.querySelector('[data-guide-start]'); const art = c.querySelector('[data-guide-plate-art] svg'); const alt = q('[data-guide-alt]'), blank = q('[data-guide-blank]');
-      return { name: text(c.querySelector('.guide-card-name')), with: text(c.querySelector('.guide-with')), facts: text(c.querySelector('.guide-card-facts')), art: !!art && art.getBoundingClientRect().width > 10, start: start ? { word: text(start), bg: css(start).backgroundColor } : null,
+      return { name: text(c.querySelector('.guide-card-name')), with: text(c.querySelector('.guide-with')), facts: text(c.querySelector('.guide-card-facts')), art: seenArt(art), start: start ? { word: text(start), bg: css(start).backgroundColor } : null,
         or: text(q('.guide-or-head')), alt: alt ? { name: text(alt.querySelector('.guide-or-name')), start: !!alt.querySelector('[data-guide-start-alt]') } : null, blank: blank ? { name: text(blank.querySelector('.guide-or-name')), start: !!blank.querySelector('[data-guide-start-blank]') } : null }; },
     ratios: () => all('.guide-panel *').filter((el) => !el.closest('.guide-sr') && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && el.getBoundingClientRect().width > 1).map((el) => [text(el).slice(0, 30), ratio(el)]),
     ring: () => { const a = document.activeElement; const s = css(a); return { opt: a?.getAttribute('data-guide-option') ?? null, style: s.outlineStyle, width: parseFloat(s.outlineWidth) }; },

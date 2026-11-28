@@ -106,7 +106,16 @@ export const FLUX_REORG_WORDS = {
   reorgFrontParts: 'Tracks',
   // THE GUIDE'S WALK (Fable, Nov 25, 8:30 pm: the spec's own words, guide-walk-spec.md section 8, and the frames'). Their keys are named in the words check.
   guideStartGuided: 'START GUIDED',
-  guideStartWriting: 'Start writing',
+  guideStartWriting: 'Start Writing',
+  // THE GUIDE'S DRESS (part 2 of the presets look, Nov 28: the approved sheets' words). Named in the words check.
+  guideHead: 'Guide // Diagnostic',
+  guideNothingKept: '3 Queries Max · Nothing Stored',
+  guideOr: 'Alternatives',
+  guideWithPlan: 'with {structure} in the Spine',
+  guidePartsOne: '{n} TRK',
+  guidePartsMany: '{n} TRK',
+  guidePlanRowsOne: 'Spine {n} Row',
+  guidePlanRowsMany: 'Spine {n} Rows',
   guideWalkHead: 'GUIDE // WALK',
   guideWalkFormat: 'Markup',
   guideWalkFormatHead: "MARKUP · THIS STEP'S NOTE",

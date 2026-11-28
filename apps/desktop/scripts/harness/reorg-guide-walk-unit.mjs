@@ -220,7 +220,9 @@ function suite(src) {
       guideWalkWrite: ['Write This Part →', 'Write this section →', 'Write this track →'],
       guideWalkOpenPlan: ['Walk the Plan ›', 'Walk the plan ›', 'Walk the spine ›'],
       guideWalkChip: ['Guide · {step} · {n} of {total}', 'The Guide · {step} · {n} of {total}', 'GUIDE · {step} · {n}/{total}'],
-      guideStartGuided: ['Start Guided', 'Start guided', 'START GUIDED'], guideStartWriting: ['Start Writing', 'Start writing', 'Start writing'],
+      // SUPERSEDED (Nick, Nov 28, 11:15: the Guide's words are Title Case in every theme; Flux's caps readout stays). The original, verbatim:
+      // guideStartGuided: ['Start Guided', 'Start guided', 'START GUIDED'], guideStartWriting: ['Start Writing', 'Start writing', 'Start writing'],
+      guideStartGuided: ['Start Guided', 'Start Guided', 'START GUIDED'], guideStartWriting: ['Start Writing', 'Start Writing', 'Start Writing'],   // [successor]
       guideWalkFormatHead: ['Format · Your Note on This Step', 'Format · your note on this step', "MARKUP · THIS STEP'S NOTE"],
     };
     const bad = Object.entries(TABLE).flatMap(([k, [m, ar, fl]]) => { const got = [word(canon, k), word(a, k), word(f, k)]; return J(got) === J([m, ar, fl]) ? [] : [[k, got]]; });
