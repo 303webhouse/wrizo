@@ -5,6 +5,7 @@
 // PLAN  A1 no arrow buttons  A2 one grip per row, leftmost  A3 hidden at rest, shown on hover and on focus  A4 shown without hover (touch)
 //       A5 Alt+Down moves and announces, focus stays  A6 Alt+Right / Alt+Left nest and unnest  A7 a real mouse drag by the grip reorders, Undo puts it back
 //       A8 a drag by the row's number does the same  A9 a drag sideways nests and unnests  A10 the page never moved
+//       A11 the row's Remove shows with the grip
 // PARTS B1 a grip on every movable row, leftmost  B2 Alt+Down moves, announces, Undo  B3 a drag by the grip moves, with Undo  B4 where nothing moves (a page in no Doc), no grip
 // OUT   C1 no arrow buttons  C2 one grip per row  C3 Alt+Down moves and announces, ticks untouched  C4 a real mouse drag by the grip reorders, with Undo
 //
@@ -113,14 +114,18 @@ await withHarness(async (app) => {
     const grips = await app.evalJs(LEFTMOST(`${PLAN} > [data-plan-row]`));
     ok(`A2 [${T}]: each row has one grip, at its left edge`, grips.length === 3 && grips.every((g) => g === 'ok'), grips);
     const gripA2 = `${PROW('a2')} [data-row-grip]`;
+    const xA2 = `${PROW('a2')} [data-plan-remove]`;
     await app.mouseMove(5, 5); await app.evalJs('document.activeElement && document.activeElement.blur(); null'); await sleep(300);
     const rest = await opacity(app, gripA2);
+    const xRest = await opacity(app, xA2);
     const over = await rect(app, PROW('a2'));
     if (over) await app.mouseMove(over.x, over.y); await sleep(350);
     const hover = await opacity(app, gripA2);
+    const xHover = await opacity(app, xA2);
     await app.mouseMove(5, 5); await sleep(300);
     await focus(app, `${PROW('a2')} [data-plan-name]`); await sleep(300);
     const focused = await opacity(app, gripA2);
+    const xFocused = await opacity(app, xA2);
     await app.evalJs('document.activeElement && document.activeElement.blur(); null');
     const media = await app.evalJs("['(hover: none)', '(hover: hover)', '(pointer: coarse)', '(pointer: fine)', '(pointer: none)'].filter((m) => matchMedia(m).matches).join()");
     const hint = await app.evalJs(`document.querySelector(${q(gripA2)})?.title || ''`);
@@ -130,9 +135,12 @@ await withHarness(async (app) => {
     await sleep(500);
     const noHover = await app.evalJs("matchMedia('(hover: none)').matches");
     const touchOp = await opacity(app, gripA2);
+    const xTouch = await opacity(app, xA2);
     await app.cdp('Emulation.setTouchEmulationEnabled', { enabled: false });
     await app.emulateDpr(1, 1366, 768); await sleep(400);
     ok(`A4 [${T}]: where there is no hover the grip is always shown, faint`, noHover === true && touchOp >= 0.3 && touchOp < 0.8, { noHover, touchOp });
+    // Fable, Nov 28, 12:11 pm (Q3: yes): the row's Remove shows with the grip; today's opacity:0 hid it even from a pointer
+    ok(`A11 [${T}]: the row's Remove is hidden at rest, shown with the grip on hover and on focus, and always shown, faint, on touch`, xRest === 0 && xHover >= 0.5 && xFocused >= 0.5 && xTouch >= 0.3 && xTouch < 0.8, { xRest, xHover, xFocused, xTouch });
 
     await open(app, theme, 'g-p'); await openPlan(app);
     const page0 = await app.evalJs(PAGE);
