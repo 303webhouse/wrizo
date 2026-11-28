@@ -876,29 +876,47 @@
 :root[data-arbor2][data-theme='plateau'] .arbor2-front-mark{ transform:none; }
 :root[data-arbor2][data-theme='plateau'] .arbor2-front-doorbox{ position:absolute; left:50%; top:50%; pointer-events:none; }
 :root[data-arbor2][data-theme='plateau'] .arbor2-door{ all:unset; position:absolute; box-sizing:border-box; display:flex; align-items:center; justify-content:center; pointer-events:auto; cursor:pointer;
-  color:#EFE4CB; font-family:var(--arbor2-chrome-face); font-size:max(15px, calc(var(--arbor2-u) * 84)); line-height:1; letter-spacing:.02em; transition:color .16s ease; }
+  color:#EFE4CB; transition:color .16s ease; }
 :root[data-arbor2][data-theme='plateau'] .arbor2-door:focus-visible{ outline:none; }
 :root[data-arbor2][data-theme='plateau'] .arbor2-door:disabled{ cursor:default; opacity:.5; }
 :root[data-arbor2][data-theme='plateau'] .arbor2-front-doors[data-mode='splash'] .arbor2-door{ pointer-events:none; }
 :root[data-arbor2][data-theme='plateau'] .arbor2-front-doors[data-mode='splash'] .arbor2-door:disabled{ opacity:1; }
-:root[data-arbor2][data-theme='plateau'] .arbor2-door-sketch{ position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
-:root[data-arbor2][data-theme='plateau'] .arbor2-door-sketch path{ fill:none; stroke:#EFE4CB; stroke-width:2.5px; stroke-linecap:round; stroke-linejoin:round; transition:stroke .16s ease; }
-:root[data-arbor2][data-theme='plateau'] .arbor2-door-word{ position:relative; }
+/* L20 (arbor-lettering-brief §1): Nick's drawing, box and word, as ONE MASK filled with the button's colour; the word stays for screen readers. */
+:root[data-arbor2][data-theme='plateau'] .arbor2-door-hand{ position:absolute; inset:0; background-color:currentColor; pointer-events:none;
+  -webkit-mask-position:center; mask-position:center; -webkit-mask-size:contain; mask-size:contain; -webkit-mask-repeat:no-repeat; mask-repeat:no-repeat; }
+:root[data-arbor2][data-theme='plateau'] .arbor2-door-hand[data-hand='write']{ -webkit-mask-image:url('/brand/arbor2/hand/arbor-hand-write.png'); mask-image:url('/brand/arbor2/hand/arbor-hand-write.png'); }
+:root[data-arbor2][data-theme='plateau'] .arbor2-door-hand[data-hand='signin']{ -webkit-mask-image:url('/brand/arbor2/hand/arbor-hand-signin.png'); mask-image:url('/brand/arbor2/hand/arbor-hand-signin.png'); }
+:root[data-arbor2][data-theme='plateau'] .arbor2-door-hand[data-hand='open']{ -webkit-mask-image:url('/brand/arbor2/hand/arbor-hand-open.png'); mask-image:url('/brand/arbor2/hand/arbor-hand-open.png'); }
+:root[data-arbor2][data-theme='plateau'] .arbor2-door-word{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 :root[data-arbor2][data-theme='plateau'] .arbor2-door:not(:disabled):is(:hover, :focus-visible){ color:#FF9800; }
-:root[data-arbor2][data-theme='plateau'] .arbor2-door:not(:disabled):is(:hover, :focus-visible) .arbor2-door-sketch path{ stroke:#FF9800; }
-:root[data-arbor2][data-theme='plateau'] .arbor2-front-doors[data-phase='wait'] .arbor2-door{ visibility:hidden; }
-:root[data-arbor2][data-theme='plateau'] .arbor2-front-doors[data-phase='in'] .arbor2-door{ opacity:0; transform:translateY(6px); animation:arbor2-door-rise .42s ease-out calc(var(--arbor2-door-i) * .15s) forwards; }
+:root[data-arbor2][data-theme='plateau'] .arbor2-front-doors[data-phase='wait'] :is(.arbor2-door, .arbor2-door-create){ visibility:hidden; }
+:root[data-arbor2][data-theme='plateau'] .arbor2-front-doors[data-phase='in'] :is(.arbor2-door, .arbor2-door-create){ opacity:0; transform:translateY(6px); animation:arbor2-door-rise .42s ease-out calc(var(--arbor2-door-i) * .15s) forwards; }
 @keyframes arbor2-door-rise{ to{ opacity:1; transform:none; } }
 /* THE NUDGE (Nick, kept; Fable Nov 4): 5 s after the doors arrive, then every 30 s, one gentle cream -> brass -> cream brightening of the
    outline (1.6 s, one rise and one fall: never a flash); any act stops it (frontLayer.tsx). The svg is remounted per pulse, so it plays once. */
-:root[data-arbor2][data-theme='plateau'] .arbor2-front-doors[data-phase='shown']:not([data-pulse='0']) .arbor2-door-sketch path{ animation:arbor2-door-nudge 1.6s ease-in-out 1; }
-@keyframes arbor2-door-nudge{ 0%{ stroke:#EFE4CB; } 50%{ stroke:#FF9800; } 100%{ stroke:#EFE4CB; } }
+:root[data-arbor2][data-theme='plateau'] .arbor2-front-doors[data-phase='shown']:not([data-pulse='0']) .arbor2-door-hand{ animation:arbor2-door-nudge 1.6s ease-in-out 1; }
+@keyframes arbor2-door-nudge{ 0%{ color:#EFE4CB; } 50%{ color:#FF9800; } 100%{ color:#EFE4CB; } }
 /* reduced motion: the finished frame at once (frontLayer.tsx), the caret steady, the doors' outline a static brass, hover instant */
 @media (prefers-reduced-motion: reduce){
-  :root[data-arbor2][data-theme='plateau'] .arbor2-door-sketch path{ stroke:#FF9800; animation:none !important; transition:none !important; }
+  :root[data-arbor2][data-theme='plateau'] .arbor2-door-hand, :root[data-arbor2][data-theme='plateau'] .arbor2-door-create{ animation:none !important; transition:none !important; }
   :root[data-arbor2][data-theme='plateau'] .arbor2-door, :root[data-arbor2][data-theme='plateau'] .arbor2-door-word, :root[data-arbor2][data-theme='plateau'] .arbor2-tag-caret{ animation:none !important; transition:none !important; }
-  :root[data-arbor2][data-theme='plateau'] .arbor2-front-doors[data-phase='in'] .arbor2-door{ opacity:1; transform:none; }
+  :root[data-arbor2][data-theme='plateau'] .arbor2-front-doors[data-phase='in'] :is(.arbor2-door, .arbor2-door-create){ opacity:1; transform:none; }
 }
+
+/* L20 (§2): "Create Account", small under Sign in: the press area is 24 px tall from 6 px below the door, so the words stand 10 px below it. */
+:root[data-arbor2][data-theme='plateau'] .arbor2-door-create{ all:unset; position:absolute; translate:-50% 0; margin-top:6px; box-sizing:border-box; padding:4px 6px; min-height:24px; white-space:nowrap; pointer-events:auto; cursor:pointer;
+  color:#B9AA8C; font-family:'Alegreya Sans', var(--font-ui); font-size:13.5px; line-height:16px; transition:color .16s ease; }
+:root[data-arbor2][data-theme='plateau'] .arbor2-door-create span{ text-decoration:underline dashed; text-decoration-thickness:1px; text-underline-offset:3px; }
+:root[data-arbor2][data-theme='plateau'] .arbor2-door-create:not(:disabled):is(:hover, :focus-visible){ color:#FF9800; }
+:root[data-arbor2][data-theme='plateau'] .arbor2-door-create:disabled{ cursor:default; opacity:.5; }
+:root[data-arbor2][data-theme='plateau'] .arbor2-front-doors[data-mode='splash'] .arbor2-door-create{ pointer-events:none; cursor:default; opacity:1; }
+
+/* L20 (§4): the theme menu's heading is Nick's drawing of "Mood" (about 22 px cap height): cream by night, deep olive by day; the word stays in the heading. */
+:root[data-arbor2][data-theme='plateau'] .wz-cascade-panel-title[data-hand='mood']{ color:#EFE4CB; }
+:root[data-arbor2][data-theme='plateau'][data-arbor2-room='day'] .wz-cascade-panel-title[data-hand='mood']{ color:#33401F; }
+:root[data-arbor2][data-theme='plateau'] .wz-cascade-panel-title[data-hand='mood'] .wz-title-word{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+:root[data-arbor2][data-theme='plateau'] .arbor2-hand-mood{ display:block; width:58px; height:31px; background-color:currentColor;
+  -webkit-mask:url('/brand/arbor2/hand/arbor-hand-mood.png') center / contain no-repeat; mask:url('/brand/arbor2/hand/arbor-hand-mood.png') center / contain no-repeat; }
 
 /* the Room "?" on the Themes row (after the choices), its note under the row */
 :root[data-arbor2][data-theme='plateau'] .arbor2-theme-room-right{ display:flex; align-items:center; gap:2px; }

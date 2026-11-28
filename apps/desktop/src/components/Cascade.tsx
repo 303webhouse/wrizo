@@ -365,7 +365,12 @@ export function useCascade({ subject, project, navigate }: CascadeProps): { stri
     <>
       <div className="wz-cascade-panel" data-visible={view.docked ? 'false' : 'true'} data-leaving={isLeaving ? 'true' : undefined} data-category={reorg ? view.category : undefined}>
         <div className="wz-cascade-panel-head">
-          <span className="wz-cascade-panel-title">{t(panelTitleTerm(view.category))}</span>
+          {/* L20 (arbor-lettering-brief §4): the theme menu's heading can be drawn (Arbor: Nick's "Mood", styles/arbor-v2.css); the word stays in the heading */}
+          <span className="wz-cascade-panel-title" data-hand={view.category === 'theme' ? 'mood' : undefined}>
+            {view.category === 'theme'
+              ? <><span className="wz-title-word">{t(panelTitleTerm(view.category))}</span><span className="arbor2-hand-mood" aria-hidden="true" /></>
+              : t(panelTitleTerm(view.category))}
+          </span>
           {reorg ? reorgHeadExtra(view.category) : null}
           <button
             type="button"
