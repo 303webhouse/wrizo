@@ -1,11 +1,11 @@
 // BUILD ITEM 8, THE DOOR CARDS (PRESETS-B, Nov 28; Fable's brief presets-doors-brief-nov28.md, only what it marks APPROVED), IN THE BROWSER. Real presses and keys, in Machina, Arbor and Flux, the live defaults. Browserless: reorg-doors-unit.mjs.
-//   REST   six cards (Blank, Story, Script, Paper, Work, Guide), 122 x 124, 2 columns; at 1366 x 768 all six, More, the three ticks and New Board are in view
+//   REST   six cards (Blank, Story, Script, Paper, Work, Guide), 122 x 124, 2 columns; at 1366 x 768 (and at 1536 x 706) all six, More and New Board are in view
 //   OPEN   Story opens its five under its row and says so; Script closes it; Esc closes; the page never moves
 //   KEYS   Down walks the doors and into an open list; Right opens, Left closes; focus rings show
 //   NOTE   a preset's "?" opens in place with "Back"
 //   MAKE   Enter on a preset makes the Doc: its Parts, the first open in Draft (Flux's Text) with the caret in it
-//   MORE   More closes the door; search finds by a search word; eight families, seven rows at most then "All n"; Recent after a use
-//   TICKS  on, on, off; remembered after a reload; greyed while she points at a preset that brings none of it
+//   MORE   More closes the door; search finds by a search word; the families that hold something, in order, seven rows at most then "All n"; Recent after a use
+//   TICKS  no row while no preset can use one (Fable, Nov 28, 12:11)
 //   OTHER  Blank opens an unborn page, New Board an unborn board, Guide its panel
 //   FLOOR  card text 4.5:1 or better
 //   Frames (WS_FRAMES=<dir>): at rest, Story open, More with a family open, a card hovered, at 1366, 1536 and 1920
@@ -44,7 +44,7 @@ const PAGE_D = `(() => {
     openDocs: async () => { if (!q('.desk-frame-cascade-anchor .wz-reorg-docs')) { q('[data-reorg-rail] [data-category="reorg-docs"]').click(); await sleep(700); } return !!q('[data-new-doors]'); },
     cards: () => all('[data-new-doors] [data-door]').map((c) => ({ id: c.getAttribute('data-door'), ...box(c), expanded: c.getAttribute('aria-expanded') })),
     seen,
-    rest: () => ({ six: all('[data-new-doors] [data-door]').filter((c) => seen('[data-door="' + c.getAttribute('data-door') + '"]')).length, more: seen('[data-new-kind="more"]'), ticks: all('[data-tick]').filter((t) => seen('[data-tick="' + t.getAttribute('data-tick') + '"]')).length, board: seen('[data-new-kind="board"]') }),
+    rest: () => ({ six: all('[data-new-doors] [data-door]').filter((c) => seen('[data-door="' + c.getAttribute('data-door') + '"]')).length, more: seen('[data-new-kind="more"]'), ticks: all('[data-tick]').filter((t) => seen('[data-tick="' + t.getAttribute('data-tick') + '"]')).length, board: seen('[data-new-kind="board"]'), row: !!q('[data-new-ticks]') }),
     list: () => { const l = q('[data-door-list]'); return l ? { door: l.getAttribute('data-door-list'), label: l.getAttribute('aria-label'), rows: all('[data-door-list] [data-door-preset]').map((r) => r.getAttribute('data-door-preset')), more: !!q('[data-door-more]'), y: l.getBoundingClientRect().top } : null; },
     page: () => { const r = q('.mode-page').getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)]; },
     focus: () => { const a = document.activeElement; if (!a || a === document.body) return null; const s = getComputedStyle(a); return { door: a.getAttribute('data-door'), preset: a.getAttribute('data-door-preset'), kind: a.getAttribute('data-new-kind'), search: a.hasAttribute('data-more-search'), back: a.hasAttribute('data-door-back'), ring: s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 2 }; },
@@ -106,7 +106,7 @@ async function suite(app, theme) {
     && Math.round(cards[1].x - cards[0].x) === 134 && Math.round(cards[2].y - cards[0].y) === 134;
   ok('REST: six door cards, 122 x 124, in two columns 12 px apart and 10 px between rows' + tag, J(cards.map((c) => c.id)) === J(['blank', 'story', 'script', 'paper', 'work', 'guide']) && geo, cards);
   const rest = await read(app, 'window.__d.rest()');
-  ok('REST: at 1366 x 768 all six cards, More, the three ticks and New Board are in view' + tag, rest.six === 6 && rest.more && rest.ticks === 3 && rest.board, rest);
+  ok('REST: at 1366 x 768 all six cards, More and New Board are in view, with no ticks row' + tag, rest.six === 6 && rest.more && !rest.row && rest.board, rest);
   const ratios = await read(app, 'window.__d.contrast()');
   ok('FLOOR: every card word and hint reads 4.5:1 or better' + tag, ratios.length >= 12 && ratios.every((r) => r >= 4.5), ratios);
 
@@ -121,7 +121,7 @@ async function suite(app, theme) {
     && after.find((c) => c.id === 'story').expanded === 'true' && after.find((c) => c.id === 'script').expanded === 'false'
     && story.y > after[1].b - 1 && after[2].y > story.y && J(pageStory) === J(page0), { story, page0, pageStory });
   const stillTicks = await read(app, 'window.__d.rest()');
-  ok('OPEN: with a door open the ticks and New Board stay in view' + tag, stillTicks.ticks === 3 && stillTicks.board, stillTicks);
+  ok('OPEN: with a door open New Board stays in view' + tag, stillTicks.board, stillTicks);
   await press(app, '[data-door="script"]');
   const script = await read(app, 'window.__d.list()');
   await key(app, 'Escape');
@@ -141,23 +141,17 @@ async function suite(app, theme) {
     k1?.door === 'story' && k1.ring && k2.list === 'story' && k3?.preset === 'short-story' && k3.ring && k4.list === null && k4.focus?.door === 'story' && k4.docs, { k1, k2, k3, k4 });
 
   await press(app, '[data-door="story"]');
+  const slots = await read(app, '[...document.querySelectorAll("[data-door-list] .wz-door-row")].map((r) => ({ why: !!r.querySelector("[data-door-note]"), pick: r.querySelector("[data-door-preset]").getBoundingClientRect().width, mark: Math.round(r.querySelector("[data-door-mark]").getBoundingClientRect().left) }))');
+  const bare = slots.filter((x) => !x.why), noted = slots.filter((x) => x.why);
+  ok('NOTE: a row with no note has no hole - its name takes the room - and the mark slots stay in one column' + tag, bare.length === 3 && noted.length === 2 && bare.every((b) => noted.every((n) => b.pick > n.pick + 20)) && new Set(slots.map((x) => x.mark)).size === 1, slots);
   await press(app, '[data-door-note="poem"]');
   const note = await read(app, '({ view: !!document.querySelector("[data-door-noteview]"), text: document.querySelector("[data-door-noteview]")?.textContent ?? "", focus: window.__d.focus() })');
   await press(app, '[data-door-back]');
   const back = await read(app, '({ view: !!document.querySelector("[data-door-noteview]"), rows: window.__d.list()?.rows.length ?? 0 })');
   ok('NOTE: Poem\'s "?" opens its note in place with Back, and Back gives the list again' + tag, note.view && /poem/i.test(note.text) && !!note.focus?.back && !back.view && back.rows === 5, { note: note.text.slice(0, 120), back });
 
-  const t0 = await read(app, 'window.__d.ticks()');
-  await move(app, '[data-door-preset="novel"]');
-  const t1 = await read(app, 'window.__d.ticks()');
-  await app.mouseMove(900, 400); await sleep(300);
-  await press(app, '[data-tick="board"]');
-  await press(app, '[data-tick="plan"]');
-  await app.reload(); await sleep(2000); await inject(app);
-  await read(app, 'await window.__d.openDocs()');
-  const t2 = await read(app, 'window.__d.ticks()');
-  ok('TICKS: on, on, off at first; greyed while she points at a preset that brings none of them; her choice is remembered after a reload' + tag,
-    J(t0.map((x) => x[1])) === J(['true', 'true', 'false']) && t1.every((x) => x[2] === 'true') && J(t2.map((x) => x[1])) === J(['true', 'false', 'true']) && t2.every((x) => x[2] !== 'true'), { t0, t1, t2 });
+  const ticks = await read(app, '({ row: !!document.querySelector("[data-new-ticks]"), boxes: document.querySelectorAll("[data-tick]").length })');
+  ok('TICKS: no ticks row while no preset can use one' + tag, !ticks.row && ticks.boxes === 0, ticks);
 
   await backTo(app, id);
   await press(app, '[data-door="story"]');
@@ -174,8 +168,9 @@ async function suite(app, theme) {
   await press(app, '[data-new-kind="more"]');
   await sleep(300);
   const m0 = await read(app, '({ ...window.__d.more(), focus: window.__d.focus() })');
-  ok('MORE: More closes the open door, puts the caret in its search, and shows Recent and the eight families' + tag,
-    !m0.door && !!m0.focus?.search && m0.families.length === 8 && m0.families[0] === (theme === 'machina' ? 'academic' : 'fiction') && J(m0.recent) === J(['preset:short-story']), m0);
+  const order = theme === 'machina' ? ['academic', 'business', 'fiction', 'script', 'poetry', 'nonfiction', 'journalism'] : ['fiction', 'script', 'poetry', 'nonfiction', 'academic', 'business', 'journalism'];
+  ok('MORE: More closes the open door, puts the caret in its search, and shows Recent and the families that hold something, in order' + tag,
+    !m0.door && !!m0.focus?.search && J(m0.families) === J(order) && J(m0.recent) === J(['preset:short-story']), m0);
   await press(app, '[data-family="academic"]');
   const m1 = await read(app, 'window.__d.more()');
   await frame(app, `doors-${theme}-1366-more`);
@@ -223,8 +218,7 @@ async function wide(app, theme, width, height) {
   await origin(app, theme);
   await frame(app, `doors-${theme}-${width}-rest`);
   const rest = await read(app, 'window.__d.rest()');
-  if (height >= 768) ok(`REST: at ${width} x ${height} all six cards, More, the ticks and New Board are in view [${theme}]`, rest.six === 6 && rest.more && rest.ticks === 3 && rest.board, rest);
-  else ok(`REST: at ${width} x ${height} all six cards stand whole, the ticks and New Board in view; More is a scroll below [${theme}]`, rest.six === 6 && rest.ticks === 3 && rest.board, rest);
+  ok(`REST: at ${width} x ${height} all six cards, More and New Board are in view, with no ticks row [${theme}]`, rest.six === 6 && rest.more && !rest.row && rest.board, rest);
   await move(app, '[data-door="script"]'); await sleep(700);
   await frame(app, `doors-${theme}-${width}-hover`);
   await press(app, '[data-door="story"]');

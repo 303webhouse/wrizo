@@ -4,9 +4,10 @@
 //   HINTS    the hint under each door, word for word, in Machina (canonical), Arbor and Flux
 //   CARDS    one geometry: 122 x 124 px cards, 2 columns, 12 px between columns and 10 px between rows
 //   PANEL    New doc is the door cards: DocsPanel renders NewDoors and its old kinds list is gone
-//   FAMILY   every preset, structure and deck is in one family; eight families, none empty; Arbor and Flux lead with Fiction, Machina with Academic and Business
+//   FAMILY   the eight families of the approved structure, by name and order (Fable, Nov 28, 12:11); every preset, structure and deck is in one; an empty one (Game and Interactive today) is not shown; Machina leads with Academic and Business
 //   SEARCH   one search over presets, structures and decks, by name and search word; it reads nothing of hers
-//   TICKS    Questions, Plan, Board; on, on, off until she chooses; saved as one fact; greyed for what a preset does not bring
+//   TICKS    Questions, Plan, Board; on, on, off until she chooses; saved as one fact; greyed for what a preset does not bring; the row is HIDDEN until a preset can use one (Fable, 12:11)
+//   NOHOLE   a "?" is drawn only where a note exists, and nothing stands in its place
 // Run: node scripts/harness/reorg-doors-unit.mjs   (from apps/desktop; browserless: needs no box turn)
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -89,9 +90,12 @@ function suite(src) {
     const machina = [...data.familyOrder('machina')];
     const arbor = [...data.familyOrder('plateau')];
     const flux = [...data.familyOrder('flux')];
-    const order = machina[0] === 'academic' && machina[1] === 'business' && arbor[0] === 'fiction' && flux[0] === 'fiction'
-      && J([...machina].sort()) === J([...families].sort()) && J([...arbor].sort()) === J([...families].sort()) && J(arbor) === J(flux);
-    return { pass: families.length === 8 && unplaced.length === 0 && used.size === 8 && order, detail: J({ n: families.length, unplaced: unplaced.slice(0, 5), used: used.size, machina, arbor }) };
+    const want = ['fiction', 'script', 'poetry', 'nonfiction', 'academic', 'business', 'journalism', 'game'];
+    const names = { Fiction: 'Fiction', Script: 'Screen and Stage', Poetry: 'Poetry', Nonfiction: 'Nonfiction and Memoir', Academic: 'Academic', Business: 'Business and Grants', Journalism: 'Journalism and Web', Game: 'Game and Interactive' };
+    const unworded = Object.entries(names).filter(([k, v]) => !src.chrome.includes('doorFam' + k + ": '" + v + "'")).map(([k]) => k);
+    const order = J(families) === J(want) && J(arbor) === J(want) && J(flux) === J(want) && J(machina) === J(['academic', 'business', 'fiction', 'script', 'poetry', 'nonfiction', 'journalism', 'game']);
+    const hidden = /if \(!here\.length\) return null;/.test(noComments(src.doors));
+    return { pass: unplaced.length === 0 && used.size === 7 && !used.has('game') && order && unworded.length === 0 && hidden, detail: J({ unplaced: unplaced.slice(0, 5), used: [...used], machina, arbor, unworded, hidden }) };
   });
   t('SEARCH', () => {
     const { data } = modules(src);
@@ -113,7 +117,14 @@ function suite(src) {
     const saved = mem.includes("'newTicks'") && mem.includes('setPref(') && !/localStorage|sessionStorage/.test(mem);
     const d = noComments(src.doors);
     const grey = d.includes('aria-disabled') && d.includes('data-tick');
-    return { pass: dflt && nothing && saved && grey, detail: J({ dflt, nothing, saved, grey }) };
+    const idle = data.ticksHaveAJob() === false && d.includes('{ticksHaveAJob() && (');
+    return { pass: dflt && nothing && saved && grey && idle, detail: J({ dflt, nothing, saved, grey, idle }) };
+  });
+  t('NOHOLE', () => {
+    const d = noComments(src.doors);
+    const css = noComments(src.css);
+    const only = /\{PRESET_NOTES\[id\] && \(?\s*<button/.test(d);
+    return { pass: !d.includes('wz-door-why--none') && !css.includes('wz-door-why--none') && only, detail: J({ only }) };
   });
   return R;
 }
@@ -125,6 +136,9 @@ const MUTANTS = [
   ['a card grows', 'CARDS', swap('css', 'height:124px;', 'height:130px;')],
   ['the old list comes back', 'PANEL', swap('panel', '<NewDoors', '<OldDoors')],
   ['a deck loses its family', 'FAMILY', swap('data', "'memory-map': 'nonfiction'", "'memory-map-x': 'nonfiction'")],
+  ['an empty family is shown', 'FAMILY', swap('doors', 'if (!here.length) return null;', '')],
+  ['the ticks row is shown with no job', 'TICKS', swap('doors', '{ticksHaveAJob() && (', '{true && (')],
+  ['a placeholder stands where no note is', 'NOHOLE', swap('doors', 'data-door-mark=""', 'data-door-mark="" data-x="wz-door-why--none"')],
   ['search forgets the search words', 'SEARCH', swap('data', "searchWordsOf(kind, id)", '[]')],
   ['Board starts on', 'TICKS', swap('data', 'board: false }', 'board: true }')],
 ];
