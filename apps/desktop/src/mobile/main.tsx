@@ -1,8 +1,13 @@
 // THE COMPANION'S OWN ENTRY (MOBILE slice 1): /m/ on the same server, its own page and its own bundle, so today's Wrizo loads none of it. Wider than 1100 px there is nothing to offer: the desk gets today's Wrizo, untouched.
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import '@fontsource-variable/figtree';
-import '@fontsource-variable/crimson-pro';
+// the test version's faces, from the app's own files (never a web-font call)
+import '@fontsource/ibm-plex-sans/400.css';
+import '@fontsource/ibm-plex-sans/500.css';
+import '@fontsource/ibm-plex-sans/600.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource-variable/lora/wght.css';
+import '@fontsource-variable/lora/wght-italic.css';
 import './mobile.css';
 import { initTheme } from '../store/theme';
 import { initThemePrefs } from '../store/themePrefs';

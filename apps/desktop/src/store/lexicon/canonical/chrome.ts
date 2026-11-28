@@ -1552,4 +1552,9 @@ export const CANONICAL_CHROME = {
   mobileCard: 'Card',
   mobileTitleHint: 'A title (optional)',
   mobileTitle: 'Title',
+  mobileClose: 'Close',
+  mobileToday: 'today',
+  mobileYesterday: 'yesterday',
+  mobileHere: 'here',
+  mobilePart: 'Part',
 } satisfies Partial<Record<DeskTermId, string>>;
