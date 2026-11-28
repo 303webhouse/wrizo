@@ -76,6 +76,13 @@ try { await withHarness(async (app) => {
     const x = await seen('[data-flux3-leave]'), p = await seen('[data-flux3-prompt]');
     ok(`${T} P a pointer move brings exactly the X and the prompt button, lower right`, moved.drawn.length === 2 && !!x && !!p && x[2] > 1366 - 60 && x[3] > 768 - 60 && p[2] <= x[0] + 2 && (await gone()).length === 0, J({ drawn: moved.drawn, x, p }));
 
+    // Fable, Nov 28, 1:13 pm: Machina's orange is for positions, completions, Publish and the mark; hover and focus on these buttons wear its steel #7FA0BC
+    if (theme === 'machina' && x) {
+      await app.mouseMove((x[0] + x[2]) / 2, (x[1] + x[3]) / 2); await sleep(500);
+      const ink = await ev("getComputedStyle(document.querySelector('[data-flux3-leave]')).color");
+      ok('Machina P the X under the pointer is steel, not orange', ink === 'rgb(127, 160, 188)', J({ ink }));
+    }
+
     await caretEnd();
     await chord('/', 'Slash', 191);
     ok(`${T} K Ctrl+/ opens nothing`, (await ev("!!document.querySelector('.wz-sliver[data-open=\"true\"], .wz-tutor-panel[data-open=\"true\"]')")) === false);
