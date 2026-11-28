@@ -113,6 +113,15 @@
 :root[data-arbor2][data-theme='plateau'] .wz-doors-board{ border-top-color:var(--ink-border); }
 :root[data-arbor2][data-theme='plateau'] .wz-doors button:focus-visible, :root[data-arbor2][data-theme='plateau'] .wz-doors input:focus-visible{ outline-color:#FFF8EA; }
 
+/* a short window (1536 x 706): the headings draw in so all six cards stand whole above the pinned ticks (More is then one small scroll below) */
+@media (max-height: 730px){
+  .wz-doors{ padding-top:0; }
+  .wz-doors-head{ padding-top:0; }
+  :root[data-arbor2][data-theme='plateau'] .wz-doors{ padding-top:5px; }
+  :root[data-arbor2][data-theme='plateau'] .wz-doors::before{ inset:5px 14px 10px; }
+  .wz-doors-grid{ padding-top:0; }
+}
+
 /* ---- the hover motions: decoration only, once per entry (data-play is set when the pointer moves on or keyboard focus lands) ---- */
 /* Arbor: the doorway redraws, then makes its own small motion */
 :root[data-arbor2][data-theme='plateau'] .wz-door[data-play] .wz-door-art path[pathLength]{ stroke-dasharray:1; stroke-dashoffset:1; animation:wz-door-draw .55s ease forwards; }

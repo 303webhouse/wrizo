@@ -126,8 +126,9 @@ export function NewDoors({ onBlank, onGuide, onBoard, onMake }: NewDoorsProps) {
     }
     if (el instanceof HTMLInputElement) return;   // Left and Right are the search box's own
     const d = el.getAttribute('data-door') as DoorId | null;
-    if (e.key === 'ArrowRight' && d && isListed(d)) { e.preventDefault(); openDoor(d); }
-    else if (e.key === 'ArrowLeft' && open && open !== 'more') { e.preventDefault(); wanted.current = `[data-door="${open}"]`; setOpen(null); shut(); }
+    // stopPropagation as well: the list closes before the key reaches the drawer's own listener, which would then find a key from a node no longer inside it and shut the whole tab
+    if (e.key === 'ArrowRight' && d && isListed(d)) { e.preventDefault(); e.stopPropagation(); openDoor(d); }
+    else if (e.key === 'ArrowLeft' && open && open !== 'more') { e.preventDefault(); e.stopPropagation(); wanted.current = `[data-door="${open}"]`; setOpen(null); shut(); }
   };
 
   const size = (presetId: string) => {
@@ -201,7 +202,7 @@ export function NewDoors({ onBlank, onGuide, onBoard, onMake }: NewDoorsProps) {
                   {isOpen && (
                     <div className="wz-more-group" role="group" aria-label={t(FAMILY_WORD[f])}>
                       {(all ? here : here.slice(0, SHOWN_IN_FAMILY)).map((x) => row(x, false))}
-                      {!all && here.length > SHOWN_IN_FAMILY && <button type="button" className="wz-door-more" data-family-all="" data-door-nav="" onClick={() => setAll(true)}>{t('doorAll').replace('{n}', String(here.length))}</button>}
+                      {!all && here.length > SHOWN_IN_FAMILY && <button type="button" className="wz-door-more" data-family-all="" data-door-nav="" onClick={() => { const next = here[SHOWN_IN_FAMILY]; wanted.current = `.wz-more-family [data-more-item="${next.kind}:${next.id}"]`; setAll(true); }}>{t('doorAll').replace('{n}', String(here.length))}</button>}
                     </div>
                   )}
                 </div>

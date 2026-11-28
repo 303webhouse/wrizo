@@ -34,7 +34,8 @@ const PAGE_D = `(() => {
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const box = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, b: r.bottom }; };
   const seen = (s) => { const el = q(s); const p = el && el.closest('.wz-cascade-panel'); if (!el || !p) return false; const r = el.getBoundingClientRect(), c = p.getBoundingClientRect();
-    if (!r.width || r.top < c.top - 1 || r.bottom > Math.min(c.bottom, innerHeight) + 1) return false;
+    const f = p.querySelector('.wz-doors-foot'); const floor = f && !f.contains(el) ? Math.min(c.bottom, f.getBoundingClientRect().top) : c.bottom;
+    if (!r.width || r.top < c.top - 1 || r.bottom > Math.min(floor, innerHeight) + 1) return false;
     const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!hit && (el === hit || el.contains(hit)); };
   const lum = (rgb) => { const m = rgb.match(/[0-9.]+/g).map(Number); const c = m.slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
   const ground = (el) => { for (let n = el; n; n = n.parentElement) { const b = getComputedStyle(n).backgroundColor; const m = b.match(/[0-9.]+/g); if (m && (m.length < 4 || Number(m[3]) > 0.9)) return b; } return 'rgb(255, 255, 255)'; };
@@ -52,7 +53,7 @@ const PAGE_D = `(() => {
     contrast: () => all('[data-door] [data-door-word], [data-door] [data-door-hint]').map((el) => Math.round(ratio(el) * 100) / 100),
     made: () => { const id = (location.hash.match(/#\\/page\\/([^/?]+)/) || [])[1]; const e = (JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]')).find((x) => x.id === id); const all2 = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]'); const parts = e && e.projectId ? all2.filter((x) => x.projectId === e.projectId && !x.deletedAt && x.pageType !== 'board' && x.id !== '') : [];
       return { hash: location.hash, id, tab: q('.desk-mode-tab.active')?.getAttribute('data-mode-key') ?? null, caret: !!document.activeElement && !!document.activeElement.closest('.forward-only-editor, .mode-page'), parts: parts.length }; },
-    at: (s) => { const el = q(s); if (!el) return null; const r = el.getBoundingClientRect(); return r.width && r.height ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; },
+    at: (s) => { const el = q(s); if (!el) return null; if (el.closest('.wz-cascade-panel') && !seen(s)) el.scrollIntoView({ block: 'center' }); const r = el.getBoundingClientRect(); return r.width && r.height ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; },
   };
 })()`;
 
@@ -129,9 +130,9 @@ async function suite(app, theme) {
   await key(app, 'ArrowDown');
   const k3 = await read(app, 'window.__d.focus()');
   await key(app, 'ArrowLeft');
-  const k4 = await read(app, '({ list: window.__d.list(), focus: window.__d.focus() })');
+  const k4 = await read(app, '({ list: window.__d.list(), focus: window.__d.focus(), docs: !!document.querySelector("[data-new-doors]") })');
   ok('KEYS: Down walks to Story, Right opens it, Down goes into its list, Left closes it and gives the door the focus; each shows a ring' + tag,
-    k1?.door === 'story' && k1.ring && k2.list === 'story' && k3?.preset === 'short-story' && k3.ring && k4.list === null && k4.focus?.door === 'story', { k1, k2, k3, k4 });
+    k1?.door === 'story' && k1.ring && k2.list === 'story' && k3?.preset === 'short-story' && k3.ring && k4.list === null && k4.focus?.door === 'story' && k4.docs, { k1, k2, k3, k4 });
 
   await press(app, '[data-door="story"]');
   await press(app, '[data-door-note="poem"]');
@@ -173,6 +174,10 @@ async function suite(app, theme) {
   const m1 = await read(app, 'window.__d.more()');
   await frame(app, `doors-${theme}-1366-more`);
   ok('MORE: one family open shows seven rows at most, then "All n"' + tag, m1.rows - m1.recent.length === 7 && /\d/.test(m1.all ?? ''), m1);
+  await run(app, 'document.querySelector("[data-family-all]").focus();');
+  await key(app, 'Enter');
+  const mAll = await read(app, '({ ...window.__d.more(), item: document.activeElement?.getAttribute("data-more-item") ?? null, docs: !!document.querySelector("[data-new-doors]") })');
+  ok('MORE: Enter on "All n" shows the whole family, the focus on the first new row, the tab staying' + tag, mAll.docs && mAll.all === null && mAll.rows > m1.rows && !!mAll.item, mAll);
   await run(app, 'document.querySelector("[data-more-search]").focus();');
   await app.typeKeys('phd'); await sleep(400);
   const m2 = await read(app, 'window.__d.more()');
@@ -197,12 +202,23 @@ async function suite(app, theme) {
   ok('OTHER: Blank opens an unborn page, New Board an unborn board, Guide its panel' + tag, /#\/page\/new\?/.test(blank) && !/kind=board/.test(blank) && /kind=board/.test(board) && guide, { blank, board, guide });
 }
 
+async function still(app, theme) {
+  await boot(app, 1366, 768);
+  await app.cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  await origin(app, theme);
+  await move(app, '[data-door="work"]'); await sleep(500);
+  const s = await read(app, `(() => { const c = document.querySelector('[data-door="work"]'); const parts = [c.querySelector('.wz-door-art'), ...c.querySelectorAll('.wz-door-art *')]; return { still: !!document.querySelector('[data-new-doors][data-still]'), anims: parts.map((n) => getComputedStyle(n).animationName).filter((a) => a !== 'none'), lift: getComputedStyle(c).transform }; })()`);
+  ok(`STILL: with reduced motion a hovered card neither moves nor lifts [${theme}]`, s.still && s.anims.length === 0 && s.lift === 'none', s);
+  await app.cdp('Emulation.setEmulatedMedia', { features: [] });
+}
+
 async function wide(app, theme, width, height) {
   await boot(app, width, height);
   await origin(app, theme);
   await frame(app, `doors-${theme}-${width}-rest`);
   const rest = await read(app, 'window.__d.rest()');
-  ok(`REST: at ${width} x ${height} all six cards, More, the ticks and New Board are in view [${theme}]`, rest.six === 6 && rest.more && rest.ticks === 3 && rest.board, rest);
+  if (height >= 768) ok(`REST: at ${width} x ${height} all six cards, More, the ticks and New Board are in view [${theme}]`, rest.six === 6 && rest.more && rest.ticks === 3 && rest.board, rest);
+  else ok(`REST: at ${width} x ${height} all six cards stand whole, the ticks and New Board in view; More is a scroll below [${theme}]`, rest.six === 6 && rest.ticks === 3 && rest.board, rest);
   await move(app, '[data-door="script"]'); await sleep(700);
   await frame(app, `doors-${theme}-${width}-hover`);
   await press(app, '[data-door="story"]');
@@ -216,6 +232,8 @@ await withHarness(async (app) => {
   for (const theme of ['machina', 'plateau', 'flux']) {
     try { await suite(app, theme); }
     catch (e) { ok(`RUN [${theme}]: the doors ran to the end`, false, String(e && e.message).slice(0, 900)); }
+    try { await still(app, theme); }
+    catch (e) { ok(`RUN [${theme}]: still ran to the end`, false, String(e && e.message).slice(0, 900)); }
     for (const [w, h] of [[1536, 706], [1920, 1080]]) {
       try { await wide(app, theme, w, h); }
       catch (e) { ok(`RUN [${theme}]: ${w} ran to the end`, false, String(e && e.message).slice(0, 900)); }
