@@ -200,7 +200,7 @@ function BackPlanImpl({ entry }: { entry: JournalEntry }) {
         <ol ref={listRef} className="wz-back-plan-list" aria-label={t('reorgBackPlan')}>
           {shownRows.map((r) => (
             <li key={r.boxId} className="wz-back-plan-row wz-grip-row" data-plan-row={r.boxId} data-plan-depth={r.depth} style={{ ['--grip-at' as string]: `${r.depth * 14}px` } as CSSProperties} {...drag.marks(r.boxId)} onKeyDown={rowKey(r.boxId)}>
-              <button type="button" className="wz-row-grip" data-row-grip="" aria-label={`${t('reorgRowGrip')}: ${r.number}`} title={t('reorgRowGrip')} aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown Alt+ArrowRight Alt+ArrowLeft" onPointerDown={drag.start(r.boxId)} />
+              <button type="button" className="wz-row-grip" data-row-grip="" aria-label={`${t('reorgRowGrip')}: ${r.number}`} title={t('reorgRowGripPlan')} aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown Alt+ArrowRight Alt+ArrowLeft" onPointerDown={drag.start(r.boxId)} />
               <span className="wz-back-plan-num" aria-hidden="true" onPointerDown={drag.start(r.boxId)}>{r.number}</span>
               {r.underIds.length > 1 && (
                 <button type="button" className="wz-back-plan-btn wz-back-plan-fold" data-plan-fold={folded.has(r.boxId) ? 'closed' : 'open'} aria-expanded={!folded.has(r.boxId)}

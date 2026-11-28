@@ -305,6 +305,7 @@ export const CANONICAL_CHROME = {
   reorgPlanIndent: 'Indent',
   reorgPlanOutdent: 'Outdent',
   reorgRowGrip: 'Drag to move',
+  reorgRowGripPlan: 'Drag to move, sideways to indent (or Alt+arrows)',
   reorgRowMoved: 'Moved to {n} of {total}',
   reorgRowLevel: 'Moved to level {n}',
   reorgPlanRemove: 'Remove from the plan',

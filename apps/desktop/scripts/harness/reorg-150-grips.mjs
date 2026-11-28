@@ -5,7 +5,7 @@
 // PLAN  A1 no arrow buttons  A2 one grip per row, leftmost  A3 hidden at rest, shown on hover and on focus  A4 shown without hover (touch)
 //       A5 Alt+Down moves and announces, focus stays  A6 Alt+Right / Alt+Left nest and unnest  A7 a real mouse drag by the grip reorders, Undo puts it back
 //       A8 a drag by the row's number does the same  A9 a drag sideways nests and unnests  A10 the page never moved
-// PARTS B1 a grip on every movable row, leftmost  B2 Alt+Down moves, announces, Undo  B3 a drag by the grip moves, with Undo  B4 Sprint (nothing moves there) draws no grip
+// PARTS B1 a grip on every movable row, leftmost  B2 Alt+Down moves, announces, Undo  B3 a drag by the grip moves, with Undo  B4 where nothing moves (a page in no Doc), no grip
 // OUT   C1 no arrow buttons  C2 one grip per row  C3 Alt+Down moves and announces, ticks untouched  C4 a real mouse drag by the grip reorders, with Undo
 //
 // Run (the Actions harness):  node apps/desktop/scripts/harness/reorg-150-grips.mjs
@@ -122,7 +122,9 @@ await withHarness(async (app) => {
     await focus(app, `${PROW('a2')} [data-plan-name]`); await sleep(300);
     const focused = await opacity(app, gripA2);
     await app.evalJs('document.activeElement && document.activeElement.blur(); null');
-    ok(`A3 [${T}]: the grip is hidden at rest and shown on hover and on keyboard focus`, rest === 0 && hover >= 0.5 && focused >= 0.5, { rest, hover, focused });
+    const media = await app.evalJs("['(hover: none)', '(hover: hover)', '(pointer: coarse)', '(pointer: fine)', '(pointer: none)'].filter((m) => matchMedia(m).matches).join()");
+    const hint = await app.evalJs(`document.querySelector(${q(gripA2)})?.title || ''`);
+    ok(`A3 [${T}]: the grip is hidden at rest and shown on hover and on keyboard focus; its hint says how to move and indent`, rest === 0 && hover >= 0.5 && focused >= 0.5 && hint === 'Drag to move, sideways to indent (or Alt+arrows)', { rest, hover, focused, hint, media });
     await app.cdp('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
     await app.cdp('Emulation.setDeviceMetricsOverride', { width: 1366, height: 768, deviceScaleFactor: 1, mobile: true });
     await sleep(500);
@@ -193,9 +195,10 @@ await withHarness(async (app) => {
     const had3 = await undo(app, '.wz-sliver [data-reorg-parts]');
     const p2u = await partsNow(app);
     ok(`B3 [${T}]: a drag by the grip moves the row first, and Undo puts it back`, dragged && p2 === 'gp-5,gp-1,gp-2,gp-3,gp-4' && had3 && p2u === p0, { dragged, p2, had3, p2u });
-    await open(app, theme, 'gp-3', 'sprint'); await openFront(app);
-    const sprintGrips = await app.evalJs(`document.querySelectorAll('${PARTS} [data-row-grip]').length`);
-    ok(`B4 [${T}]: Sprint, where no Part moves, draws no grip`, sprintGrips === 0, `grips ${sprintGrips}`);
+    // a page in no Doc: one Part, nothing to move it past
+    await open(app, theme, 'g-p'); await openFront(app);
+    const loose = await app.evalJs(`[document.querySelectorAll('${PARTS} [data-part-row]').length, document.querySelectorAll('${PARTS} [data-row-grip]').length].join()`);
+    ok(`B4 [${T}]: a page in no Doc, where nothing moves, lists its one Part with no grip`, loose === '1,0', `rows,grips ${loose}`);
 
     // ---- OUT (the publishing view's list) ---------------------------------------------------------------------------------------------
     await open(app, theme, 'gp-3');

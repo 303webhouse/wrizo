@@ -227,10 +227,11 @@
 .wz-back-plan-row.wz-grip-row{ padding-left:calc(var(--grip-at, 0px) + 18px); }
 .wz-row-grip{ position:absolute; left:var(--grip-at, 0px); top:0; height:32px; width:16px; display:flex; align-items:center; justify-content:center; margin:0; padding:0; background:none; border:0; color:var(--text-mid); opacity:0; cursor:grab; touch-action:none; z-index:1; }
 .reorg-parts-row .wz-row-grip{ left:calc(var(--grip-at, 0px) + 1px); width:10px; height:100%; }
+.reorg-pubparts-row .wz-row-grip{ height:100%; }
 .wz-row-grip::before{ content:''; width:8px; height:15px; background-image:radial-gradient(circle, currentColor 1.2px, transparent 1.6px); background-size:4px 5px; }
 .wz-grip-row:hover .wz-row-grip, .wz-grip-row:focus-within .wz-row-grip, .wz-grip-row[data-row-dragging] .wz-row-grip{ opacity:.85; }
 .wz-row-grip:focus-visible{ outline:1px solid var(--text-low); outline-offset:-1px; }
-@media (hover:none){ .wz-row-grip{ opacity:.45; } }
+@media (hover:none) and (pointer:coarse){ .wz-row-grip{ opacity:.45; } }   /* touch: no hover to wait for */
 .wz-back-plan-num, .reorg-pubparts-name{ user-select:none; }
 .wz-grip-row > .wz-back-plan-num, .wz-grip-row > .reorg-pubparts-name{ cursor:grab; touch-action:none; }
 .wz-grip-row[data-row-dragging]{ opacity:.55; }

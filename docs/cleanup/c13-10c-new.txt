@@ -1135,5 +1135,6 @@ guideWalkAskTravels=An ask sends the structure’s name and "?" note, this step 
 guideWalkAskTravelsLabel=What travels when you ask
 # #150 (Nov 28): the row grip and what a move says
 reorgRowGrip=Drag to move
+reorgRowGripPlan=Drag to move, sideways to indent (or Alt+arrows)
 reorgRowMoved=Moved to {n} of {total}
 reorgRowLevel=Moved to level {n}
