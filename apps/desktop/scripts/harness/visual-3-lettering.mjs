@@ -45,7 +45,7 @@ const PAGE = `(() => {
     mood: () => { const t = q('.wz-cascade-panel-title'); if (!t) return null; const b = getComputedStyle(t, '::before'), s = getComputedStyle(t);
       const drawn = b.content !== 'none' && b.content !== 'normal';
       return { words: (t.textContent || '').trim(), wordSeen: parseFloat(s.fontSize) > 1,
-        hand: drawn ? { file: ((/url\("?([^")]+)"?\)/.exec(b.maskImage || b.webkitMaskImage || '') || [])[1] || '').split('/').pop(), box: { w: parseFloat(b.width), h: parseFloat(b.height) }, ink: b.backgroundColor, shown: b.display !== 'none' && parseFloat(b.width) > 1 } : null };
+        hand: drawn ? { file: ((/url\\("?([^")]+)"?\\)/.exec(b.maskImage || b.webkitMaskImage || '') || [])[1] || '').split('/').pop(), box: { w: parseFloat(b.width), h: parseFloat(b.height) }, ink: b.backgroundColor, shown: b.display !== 'none' && parseFloat(b.width) > 1 } : null };
     },
   };
 })();`;
