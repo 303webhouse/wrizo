@@ -8,6 +8,8 @@
 //   TICKS  no row while no preset can use one (Fable, Nov 28, 12:11)
 //   OTHER  Blank opens an unborn page, New Board an unborn board, Guide its panel
 //   FLOOR  card text 4.5:1 or better
+//   HAND   Arbor's heading is Nick's drawing at about 146 x 33 in cream, no rule; Flux's card names itself under its picture
+//   LIGHT  Machina's light room and Flux's light page dress the cards and lists as the brief says, text still 4.5:1
 //   Frames (WS_FRAMES=<dir>): at rest, Story open, More with a family open, a card hovered, at 1366, 1536 and 1920
 // Run: node scripts/harness/reorg-doors-live.mjs   (from apps/desktop; dist-web built; needs a box turn on the PC)
 import fs from 'node:fs';
@@ -213,6 +215,43 @@ async function still(app, theme) {
   await app.cdp('Emulation.setEmulatedMedia', { features: [] });
 }
 
+// the room and the page she chose, set as the app itself sets them
+async function toned(app, theme, tone) {
+  await boot(app, 1366, 768);
+  await app.evalJs('localStorage.setItem("wrizo-theme-prefs", JSON.stringify({ voice: "serif", page: "' + tone + '", fade: "on" }))');
+  await app.reload(); await sleep(1500); await inject(app);
+  await origin(app, theme);
+  await read(app, '(document.documentElement.setAttribute("data-room", "' + tone + '"), await window.__vi.sleep(1500), await window.__d.openDocs())');
+  await sleep(600);
+}
+const LOOK = "(() => { const q = (s) => document.querySelector(s); const c = q('[data-door=\"story\"]'); const s = getComputedStyle(c); const hint = getComputedStyle(c.querySelector('[data-door-hint]')); const art = getComputedStyle(c.querySelector('.wz-door-art')); return { bg: s.backgroundColor, edge: s.borderTopColor, hint: hint.color, art: art.stroke, ground: getComputedStyle(q('[data-new-doors]')).backgroundColor }; })()";
+async function light(app, theme) {
+  await toned(app, theme, 'light');
+  const day = await read(app, LOOK);
+  const ratios = await read(app, 'window.__d.contrast()');
+  await press(app, '[data-door="story"]');
+  const list = await read(app, "(() => { const l = document.querySelector('[data-door-list]'); return { bg: getComputedStyle(l).backgroundColor, ink: getComputedStyle(l.querySelector('.wz-door-pick-size')).color }; })()");
+  const want = theme === 'machina' ? { bg: 'rgb(237, 239, 241)', edge: 'rgb(124, 132, 140)', hint: 'rgb(94, 102, 110)', art: 'rgb(63, 97, 131)', list: 'rgb(244, 245, 246)' }
+    : theme === 'flux' ? { bg: 'rgb(247, 250, 250)', edge: 'rgb(85, 134, 140)', hint: 'rgb(36, 80, 92)', art: 'rgb(0, 110, 145)', list: 'rgb(247, 250, 250)' }
+    : { bg: 'rgb(75, 83, 41)', edge: 'rgba(255, 248, 234, 0.8)', hint: 'rgb(246, 239, 221)', art: null, list: 'rgb(63, 70, 34)' };
+  ok('LIGHT: the cards and the open list wear the light version (Arbor\'s alcove stays olive), every card word 4.5:1 or better [' + theme + ']',
+    day.bg === want.bg && day.edge === want.edge && day.hint === want.hint && (want.art === null || day.art === want.art) && list.bg === want.list && ratios.every((r) => r >= 4.5), { day, list, ratios });
+  await frame(app, 'doors-' + theme + '-light-story');
+}
+async function hand(app, theme) {
+  await boot(app, 1366, 768);
+  await origin(app, theme);
+  if (theme === 'plateau') {
+    const h = await read(app, "(() => { const e = document.querySelector('.wz-doors-hand'); if (!e) return null; const r = e.getBoundingClientRect(); const s = getComputedStyle(e); return { w: Math.round(r.width), h: Math.round(r.height), color: s.backgroundColor, mask: (s.maskImage || s.webkitMaskImage || ''), rule: !!document.querySelector('.wz-doors-scratch'), words: document.querySelector('.wz-doors-sr')?.textContent ?? '' }; })()");
+    ok('HAND: "Which Door?" is the drawing, about 146 x 33 in #FFF3DC, no rule under it, the words kept for screen readers [plateau]',
+      !!h && h.w === 146 && h.h === 33 && h.color === 'rgb(255, 243, 220)' && /arbor-hand-which-door/.test(h.mask) && !h.rule && h.words === 'Which door?', h);
+  }
+  if (theme === 'flux') {
+    const n = await read(app, "[...document.querySelectorAll('[data-new-doors] [data-door]')].map((c) => { const w = c.querySelector('[data-door-word]').getBoundingClientRect(), a = c.querySelector('.wz-door-art').getBoundingClientRect(); return { under: w.top >= a.bottom - 1, word: c.querySelector('[data-door-word]').textContent, tag: c.querySelector('.wz-door-tag')?.getAttribute('aria-hidden') }; })");
+    ok('HAND: every Flux card names itself under its picture, the header\'s caps copy hidden from screen readers [flux]', n.length === 6 && n.every((x) => x.under && x.word && x.tag === 'true'), n);
+  }
+}
+
 async function wide(app, theme, width, height) {
   await boot(app, width, height);
   await origin(app, theme);
@@ -232,6 +271,10 @@ await withHarness(async (app) => {
   for (const theme of ['machina', 'plateau', 'flux']) {
     try { await suite(app, theme); }
     catch (e) { ok(`RUN [${theme}]: the doors ran to the end`, false, String(e && e.message).slice(0, 900)); }
+    try { await hand(app, theme); }
+    catch (e) { ok(`RUN [${theme}]: the heading ran to the end`, false, String(e && e.message).slice(0, 900)); }
+    try { await light(app, theme); }
+    catch (e) { ok(`RUN [${theme}]: the light version ran to the end`, false, String(e && e.message).slice(0, 900)); }
     try { await still(app, theme); }
     catch (e) { ok(`RUN [${theme}]: still ran to the end`, false, String(e && e.message).slice(0, 900)); }
     for (const [w, h] of [[1536, 706], [1920, 1080]]) {

@@ -8,8 +8,12 @@
 //   SEARCH   one search over presets, structures and decks, by name and search word; it reads nothing of hers
 //   TICKS    Questions, Plan, Board; on, on, off until she chooses; saved as one fact; greyed for what a preset does not bring; the row is HIDDEN until a preset can use one (Fable, 12:11)
 //   NOHOLE   a "?" is drawn only where a note exists, and nothing stands in its place
+//   HAND     Arbor's "Which Door?" is Nick's own drawing, byte for byte, used as a mask in #FFF3DC; no rule under it; the words stay for screen readers (arbor-lettering-brief.md section 3)
+//   SHEETS   matched to the Wrizors' full sheets: Flux's card names itself under its picture too; Machina has two corner ticks, not four
+//   LIGHT    the light versions (presets-look-part2-brief-nov28.md section D): Machina's light room, Flux's light page; Arbor's alcove stays olive by day
 // Run: node scripts/harness/reorg-doors-unit.mjs   (from apps/desktop; browserless: needs no box turn)
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
@@ -17,6 +21,7 @@ const ts = require('typescript');
 const lf = (s) => s.split('\r\n').join('\n');
 const rd = (p) => { try { return lf(fs.readFileSync(new URL('../../src/' + p, import.meta.url), 'utf8')); } catch { return ''; } };
 const J = (v) => JSON.stringify(v);
+const NEWLINE = String.fromCharCode(10);
 const noComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
 function load(src, stubs = {}) {
   const out = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;
@@ -126,6 +131,32 @@ function suite(src) {
     const only = /\{PRESET_NOTES\[id\] && \(?\s*<button/.test(d);
     return { pass: !d.includes('wz-door-why--none') && !css.includes('wz-door-why--none') && only, detail: J({ only }) };
   });
+  t('HAND', () => {
+    const css = noComments(src.css);
+    const d = noComments(src.doors);
+    let file = '';
+    try { file = createHash('md5').update(fs.readFileSync(new URL('../../src/assets/arbor-hand-which-door.png', import.meta.url))).digest('hex'); } catch { /* not there yet */ }
+    const mask = /\.wz-doors-hand\{[^}]*color:#FFF3DC;[^}]*background-color:currentColor;[^}]*mask:url\('\.\.\/assets\/arbor-hand-which-door\.png'\)/.test(css);
+    const drawn = d.includes('className="wz-doors-hand"') && d.includes('className="wz-doors-sr"') && !d.includes('ScratchRule') && !css.includes('wz-doors-scratch');
+    return { pass: file === 'd674bca2751bbc71b24b923978d81e6e' && mask && drawn, detail: J({ file, mask, drawn }) };
+  });
+  t('SHEETS', () => {
+    const d = noComments(src.doors);
+    const css = noComments(src.css);
+    const fluxName = d.includes('className="wz-door-tag" aria-hidden="true"') && !/\{!flux && word\}/.test(d);
+    const rule = /\[data-theme='machina'\] \.wz-door\{[^}]*background-image:([^;]*);/.exec(css);
+    const ticks = rule ? rule[1].split('linear-gradient').length - 1 : 0;
+    return { pass: fluxName && ticks === 4, detail: J({ fluxName, ticks }) };
+  });
+  t('LIGHT', () => {
+    const css = noComments(src.css);
+    const has = (sel, ...vals) => vals.every((v) => css.split(NEWLINE).some((line) => line.includes(sel) && line.toUpperCase().includes(v)));
+    const M = "[data-machina2-room='light']", F = "[data-theme='flux'][data-page='light']";
+    const machina = has(M, '#EDEFF1', '#7C848C') && has(M, '#3F6183') && has(M, '#5E666E') && has(M, '#23272B');
+    const flux = has(F, '#E3ECEC') && has(F, '#F7FAFA', '#55868C') && has(F, '#DCE8EA', '#006E91') && has(F, '#24505C') && has(F, '#17313A') && has(F, '#7A3B00');
+    const arbor = !/\[data-arbor2-room='day'\][^{]*\.wz-door\{/.test(css) && /\[data-arbor2-room='day'\][^{]*\.wz-doors-foot\{[^}]*#A77F45/.test(css);
+    return { pass: machina && flux && arbor, detail: J({ machina, flux, arbor }) };
+  });
   return R;
 }
 
@@ -141,6 +172,9 @@ const MUTANTS = [
   ['a placeholder stands where no note is', 'NOHOLE', swap('doors', 'data-door-mark=""', 'data-door-mark="" data-x="wz-door-why--none"')],
   ['search forgets the search words', 'SEARCH', swap('data', "searchWordsOf(kind, id)", '[]')],
   ['Board starts on', 'TICKS', swap('data', 'board: false }', 'board: true }')],
+  ['the rule comes back under the drawing', 'HAND', swap('css', '.wz-doors-hand{', '.wz-doors-scratch{ opacity:.5; }' + NEWLINE + '.wz-doors-hand{')],
+  ['the Flux card loses its name', 'SHEETS', swap('doors', 'className="wz-door-tag" aria-hidden="true"', 'className="wz-door-tag"')],
+  ['the Machina light cards stay dark', 'LIGHT', (s) => ({ ...s, css: s.css.includes('#EDEFF1') ? s.css.split('#EDEFF1').join('#1A1D25') : null })],
 ];
 
 const results = [];
