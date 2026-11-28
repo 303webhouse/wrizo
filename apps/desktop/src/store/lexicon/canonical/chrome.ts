@@ -1552,7 +1552,7 @@ export const CANONICAL_CHROME = {
   mobileCard: 'Card',
   mobileTitleHint: 'A title (optional)',
   mobileTitle: 'Title',
-  // THE DOOR CARDS (PRESETS-B, build item 8; Fable's brief presets-doors-brief-nov28.md): the door words, hints, size and tick words are the brief's. The eight family names and doorFound* are PROPOSED.
+  // THE DOOR CARDS (PRESETS-B, build item 8; Fable's brief presets-doors-brief-nov28.md): the door words, hints, size and tick words are the brief's. The eight family names are the approved structure's (Fable, Nov 28, 12:11); doorFound* are PROPOSED.
   doorBlank: 'Blank',
   doorStory: 'Story',
   doorScript: 'Script',
@@ -1587,10 +1587,10 @@ export const CANONICAL_CHROME = {
   doorTickBoard: 'Board',
   doorFamFiction: 'Fiction',
   doorFamPoetry: 'Poetry',
-  doorFamNonfiction: 'Essay and Memoir',
-  doorFamScript: 'Script',
+  doorFamNonfiction: 'Nonfiction and Memoir',
+  doorFamScript: 'Screen and Stage',
   doorFamAcademic: 'Academic',
-  doorFamBusiness: 'Business',
-  doorFamGrants: 'Grants',
+  doorFamBusiness: 'Business and Grants',
   doorFamJournalism: 'Journalism and Web',
+  doorFamGame: 'Game and Interactive',
 } satisfies Partial<Record<DeskTermId, string>>;

@@ -18,14 +18,15 @@ export const DOOR_LISTS: Readonly<Record<ListedDoor, readonly string[]>> = {
 };
 export const isListed = (d: DoorId): d is ListedDoor => d in DOOR_LISTS;
 
-// THE FAMILIES (the brief: "the eight families"; it names none of them, and the load sheet that does is not on this laptop: the eight names and who is in which are PROPOSED, asked in the report). One table, so a renaming is one place.
-export const FAMILIES = ['fiction', 'poetry', 'nonfiction', 'script', 'academic', 'business', 'grants', 'journalism'] as const;
+// THE EIGHT FAMILIES of the approved structure, by name and order (Fable, Nov 28, 12:11): Fiction, Screen and Stage, Poetry, Nonfiction and Memoir, Academic, Business and Grants, Journalism and Web, Game and Interactive. Which item sits in which is the tables below.
+// A family with nothing in it is not shown (NewDoors): nothing of Game and Interactive is in the app yet, and it appears by itself when something is.
+export const FAMILIES = ['fiction', 'script', 'poetry', 'nonfiction', 'academic', 'business', 'journalism', 'game'] as const;
 export type FamilyId = (typeof FAMILIES)[number];
 /** "More Stories..." opens More at this family. */
 export const DOOR_FAMILY: Readonly<Record<ListedDoor, FamilyId>> = { story: 'fiction', script: 'script', paper: 'academic', work: 'business' };
-/** Arbor and Flux lead with Fiction, Machina with Academic and Business. */
+/** Arbor and Flux lead with Fiction, Machina with Academic and Business; the rest keep the approved order. */
 export function familyOrder(theme: string): readonly FamilyId[] {
-  return theme === 'machina' ? ['academic', 'business', 'grants', 'journalism', 'fiction', 'poetry', 'nonfiction', 'script'] : FAMILIES;
+  return theme === 'machina' ? ['academic', 'business', ...FAMILIES.filter((f) => f !== 'academic' && f !== 'business')] : FAMILIES;
 }
 
 const PRESET_FAMILY: Readonly<Record<string, FamilyId>> = {
@@ -35,7 +36,7 @@ const PRESET_FAMILY: Readonly<Record<string, FamilyId>> = {
   'screenplay-feature': 'script', 'tv-half-hour': 'script', 'tv-hour': 'script', 'short-film': 'script', treatment: 'script',
   'class-essay': 'academic', 'argumentative-essay': 'academic', 'academic-research': 'academic', 'literature-review': 'academic', 'thesis-or-dissertation': 'academic', 'lab-report': 'academic', 'research-proposal': 'academic',
   memo: 'business', report: 'business', proposal: 'business', 'meeting-minutes': 'business', 'one-pager': 'business', 'decision-memo': 'business', 'product-spec': 'business', 'status-update': 'business', 'how-to-guide': 'business',
-  'grant-application': 'grants',
+  'grant-application': 'business',
   'blog-post': 'journalism', newsletter: 'journalism', 'news-story': 'journalism', feature: 'journalism', 'op-ed': 'journalism', profile: 'journalism', explainer: 'journalism',
 };
 const STRUCTURE_FAMILY: Readonly<Record<string, FamilyId>> = {
@@ -51,7 +52,7 @@ const DECK_FAMILY: Readonly<Record<string, FamilyId>> = {
   'feature-screenplay': 'script',
   thesis: 'academic', 'argument-essay': 'academic', 'research-paper': 'academic', 'literature-map': 'academic', 'narrow-my-question': 'academic',
   'business-proposal': 'business', 'pitch-story': 'business',
-  grant: 'grants', 'logic-model': 'grants',
+  grant: 'business', 'logic-model': 'business',
   'feature-story': 'journalism', 'interview-notes': 'journalism',
 };
 const FAMILY_OF: Record<SearchKind, Readonly<Record<string, FamilyId>>> = { preset: PRESET_FAMILY, structure: STRUCTURE_FAMILY, deck: DECK_FAMILY };
@@ -93,6 +94,9 @@ export const TICK_DEFAULT: Ticks = { questions: true, plan: true, board: false }
  * When those items land, this is the one place that says which preset has what.
  */
 export function presetBrings(_presetId: string): Ticks { return { questions: false, plan: false, board: false }; }
+
+/** The ticks row is drawn only once some preset can use one (Fable, Nov 28, 12:11: three greyed ticks that do nothing are words with no job). It shows by itself when item 11 gives a preset its Questions, Plan or Board. */
+export function ticksHaveAJob(): boolean { return PRESETS.some((p) => TICK_IDS.some((k) => presetBrings(p.id)[k])); }
 
 /** How many Parts a preset makes in a new Doc (a new Doc has no style guide: the sources Part is "Sources"). */
 export function partCount(presetId: string): number {

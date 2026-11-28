@@ -9,17 +9,17 @@ import { PRESET_NOTES } from '../presetNotes';
 import { NoteBody } from '../PresetNote';
 import type { SearchKind } from '../searchWords';
 import {
-  DOORS, DOOR_FAMILY, DOOR_LISTS, TICK_IDS, familyOrder, isListed, libraryItems, partCount, presetBrings, searchLibrary,
+  DOORS, DOOR_FAMILY, DOOR_LISTS, TICK_IDS, familyOrder, isListed, libraryItems, partCount, presetBrings, searchLibrary, ticksHaveAJob,
   type DoorId, type FamilyId, type LibraryItem, type ListedDoor, type Ticks,
 } from './doorData';
 import { recentUsed, rememberUsed, toggleTick, useTicks } from './doorMemory';
 import { DoorArt, ScratchRule } from './doorArt';
 
 // THE DOOR CARDS (PRESETS-B, build item 8; Fable's brief presets-doors-brief-nov28.md, only what it marks APPROVED; Nick, Nov 28, 10:45 am: "Start building the approved door cards now"). NEW DOC, in the DOCS tab:
-// Blank · Story · Script · Paper · Work · Guide as six cards, then More, the three ticks, a hairline, New Board. The same six doors, order and act in every theme; only the dress differs (styles/26-new-doors.css).
+// Blank · Story · Script · Paper · Work · Guide as six cards, then More, the three ticks (once they have a job), a hairline, New Board. The same six doors, order and act in every theme; only the dress differs (styles/26-new-doors.css).
 // A DOOR'S LIST drops down in the same tab, under its row (one open at a time; the door or Esc closes it): five presets, each with its size and, where it has one, its "?" note opened in place with Back; then "More ...", which opens More at that family.
 // MORE is the library in the same tab: one search over presets, structures and decks (never her writing), Recent once she has used one, and the eight families, one open at a time, seven rows then "All n".
-// THE TICKS ask for a preset's Questions, Plan and Board; no preset carries any of the three yet (items 11 and 12), so they grey while she points at one. The tab remembers nothing about which door was open.
+// THE TICKS ask for a preset's Questions, Plan and Board. No preset carries any of the three yet (items 11 and 12), so the row is not drawn (Fable, Nov 28, 12:11); the code and her saved choice stay for item 11. The tab remembers nothing about which door was open.
 // NOT HERE (the brief's section 6, with Nick): the "It makes" plate, the shape marks (each row keeps their empty slot), the redesigned "?" card, the motion after a press, the Guide's new dress.
 // Nothing here writes: every act is the host's (reorg/panels/DocsPanel.tsx), and the one thing saved is the ticks' choice (./doorMemory.ts).
 
@@ -28,7 +28,7 @@ const WORD: Record<DoorId, DeskTermId> = { blank: 'doorBlank', story: 'doorStory
 const HINT: Record<DoorId, DeskTermId> = { blank: 'doorHintBlank', story: 'doorHintStory', script: 'doorHintScript', paper: 'doorHintPaper', work: 'doorHintWork', guide: 'doorHintGuide' };
 const MORE_WORD: Record<ListedDoor, DeskTermId> = { story: 'doorMoreStory', script: 'doorMoreScript', paper: 'doorMorePaper', work: 'doorMoreWork' };
 const FAMILY_WORD: Record<FamilyId, DeskTermId> = {
-  fiction: 'doorFamFiction', poetry: 'doorFamPoetry', nonfiction: 'doorFamNonfiction', script: 'doorFamScript', academic: 'doorFamAcademic', business: 'doorFamBusiness', grants: 'doorFamGrants', journalism: 'doorFamJournalism',
+  fiction: 'doorFamFiction', script: 'doorFamScript', poetry: 'doorFamPoetry', nonfiction: 'doorFamNonfiction', academic: 'doorFamAcademic', business: 'doorFamBusiness', journalism: 'doorFamJournalism', game: 'doorFamGame',
 };
 const TICK_WORD: Record<keyof Ticks, DeskTermId> = { questions: 'doorTickQuestions', plan: 'doorTickPlan', board: 'doorTickBoard' };
 const two = (n: number) => String(n).padStart(2, '0');
@@ -153,10 +153,8 @@ export function NewDoors({ onBlank, onGuide, onBoard, onMake }: NewDoorsProps) {
                 <span className="wz-door-pick-name">{nameOf(id)}</span>
                 <span className="wz-door-pick-size">{size(id)}</span>
               </button>
+              {PRESET_NOTES[id] && <button type="button" className="wz-door-why" data-door-note={id} aria-label={t('reorgPreNoteLabel').replace('{name}', nameOf(id))} onClick={() => { setNote(id); setPointed(null); wanted.current = '[data-door-back]'; }}>?</button>}
               <span className="wz-door-mark" data-door-mark="" aria-hidden="true" />
-              {PRESET_NOTES[id]
-                ? <button type="button" className="wz-door-why" data-door-note={id} aria-label={t('reorgPreNoteLabel').replace('{name}', nameOf(id))} onClick={() => { setNote(id); setPointed(null); wanted.current = '[data-door-back]'; }}>?</button>
-                : <span className="wz-door-why wz-door-why--none" aria-hidden="true" />}
             </div>
           ))}
           <button type="button" className="wz-door-more" data-door-more={d} data-door-nav="" onClick={() => openMore(DOOR_FAMILY[d])}>{t(MORE_WORD[d])}</button>
@@ -193,6 +191,7 @@ export function NewDoors({ onBlank, onGuide, onBoard, onMake }: NewDoorsProps) {
             )}
             {familyOrder(theme).map((f) => {
               const here = items.filter((x) => x.family === f);
+              if (!here.length) return null;
               const isOpen = family === f;
               return (
                 <div key={f} className="wz-more-family">
@@ -251,6 +250,7 @@ export function NewDoors({ onBlank, onGuide, onBoard, onMake }: NewDoorsProps) {
         {open === 'more' && more()}
       </section>
       <div className="wz-doors-foot" data-doors-foot="">
+        {ticksHaveAJob() && (
         <div className="wz-doors-ticks" role="group" aria-label={t('doorTicksLabel')} data-new-ticks="">
           {TICK_IDS.map((k) => {
             const grey = !!pointed && !presetBrings(pointed)[k];
@@ -262,6 +262,7 @@ export function NewDoors({ onBlank, onGuide, onBoard, onMake }: NewDoorsProps) {
             );
           })}
         </div>
+        )}
         <button type="button" className="wz-doors-board" data-new-kind="board" onClick={onBoard}><span aria-hidden="true">+</span> {t('reorgNewBoard')}</button>
       </div>
     </>
