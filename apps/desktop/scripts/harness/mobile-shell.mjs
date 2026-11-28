@@ -357,8 +357,21 @@ try {
   server.close();
 }
 
-for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.detail ? `  [${String(c.detail).slice(0, 1200)}]` : ''}`);
-const passed = checks.filter((c) => c.pass).length;
+// PARKED (HARNESS_PARKED=1): checks a later ruling retired, each quoted as it was; the condition reads the live successor's own verdict. The original lines stand, as comments, where the successors are.
+const parkedChecks = [];
+if (process.env.HARNESS_PARKED === '1') {
+  const pok = (name, pass, detail = '') => parkedChecks.push({ name, pass: !!pass, detail });
+  const green = (name) => checks.some((c) => c.name === name && c.pass);
+  pok('PARKED (was "PLAN a written Part is ticked and named; a row with no Part says so", reading No Part yet) — SUPERSEDED (Fable, Nov 27, 9:55 am: the Part words follow the desk, and Arbor says Section); live successor: the same name', green('PLAN a written Part is ticked and named; a row with no Part says so'));
+  pok('PARKED (was "PLUS the + has no word and has its spoken name", reading the text +) — SUPERSEDED (Fable, Nov 28: the test version draws the + as a sign); live successor: the same name', green('PLUS the + has no word and has its spoken name'));
+  pok('PARKED (was "KIND Desk: a Doc row says Doc, a Board row says Board") — SUPERSEDED (Fable, Nov 27, 2:55 pm: Arbor says Canvas; Nov 28: a row says kind and when); live successor: KIND Desk', green('KIND Desk: a Doc row says Doc and when, a Board row says Canvas and when'));
+  pok('PARKED (was "KIND Assets: cards and Boards say which they are") — SUPERSEDED (Fable, Nov 27, 2:55 pm: Arbor says Canvas); live successor: KIND Assets', green('KIND Assets: cards and Canvases say which they are'));
+  pok('PARKED (was "KIND the Mobile row says Board") — SUPERSEDED (Fable, Nov 27, 2:55 pm: Arbor says Canvas); live successor: KIND the Mobile row', green('KIND the Mobile row says Canvas'));
+}
+
+const all = checks.concat(parkedChecks);
+for (const c of all) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.detail ? `  [${String(c.detail).slice(0, 1200)}]` : ''}`);
+const passed = all.filter((c) => c.pass).length;
 console.log(`FRAMES: ${FRAMES}`);
-console.log(passed === checks.length ? `\nMOBILE-SHELL VERIFY: PASS (${checks.length} checks)` : `\nMOBILE-SHELL VERIFY: FAIL - ${checks.length - passed}/${checks.length} failed`);
-process.exit(passed === checks.length ? 0 : 1);
+console.log(passed === all.length ? `\nMOBILE-SHELL VERIFY: PASS (${all.length} checks)` : `\nMOBILE-SHELL VERIFY: FAIL - ${all.length - passed}/${all.length} failed`);
+process.exit(passed === all.length ? 0 : 1);
