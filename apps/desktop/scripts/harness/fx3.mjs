@@ -561,8 +561,13 @@ if (process.env.HARNESS_PARKED === '1') {
       const offsetPx = parseFloat(getComputedStyle(scroll).paddingTop) || 0;
       return { offsetPx, stageHeight: stage.clientHeight, fraction: offsetPx / stage.clientHeight };
     })()`);
+    // SUCCESSOR (#143, Q1 A): the page is zoomed (Free Write), where this raw padding is in the page's own px and falls as the zoom grows (144 of 733 = 0.196), while what she sees stays put.
+    // The record now reads the painted first line, as fx4.mjs's own S1 does: at the band's anchor, the middle. The original lines, verbatim:
+    // pok('PARKED (was "S3: a fresh page\'s first-line start offset lands in the 30-35% band of the stage height (was ~45%)") — FX4 S1: START_FRACTION retunes to 0.25 (a lower band); live successor in fx4.mjs\'s own S1 section',
+    // startOffsetInfo.fraction >= 0.20 && startOffsetInfo.fraction <= 0.30, JSON.stringify(startOffsetInfo));
+    const startPainted = await app.evalJs(`(() => { const s = document.querySelector('.desk-frame-stage').getBoundingClientRect(), e = document.querySelector('.forward-only-editor').getBoundingClientRect(); return { fraction: (e.top - s.top) / s.height }; })()`);
     pok('PARKED (was "S3: a fresh page\'s first-line start offset lands in the 30-35% band of the stage height (was ~45%)") — FX4 S1: START_FRACTION retunes to 0.25 (a lower band); live successor in fx4.mjs\'s own S1 section',
-      startOffsetInfo.fraction >= 0.20 && startOffsetInfo.fraction <= 0.30, JSON.stringify(startOffsetInfo));
+      Math.abs(startPainted.fraction - 0.5) <= 0.05, JSON.stringify({ ...startOffsetInfo, painted: startPainted.fraction }));
 
     // ORIGINAL: await app.evalJs("document.querySelector(
     // '.forward-only-editor').focus()"); let scrolledAtLine = null; for
