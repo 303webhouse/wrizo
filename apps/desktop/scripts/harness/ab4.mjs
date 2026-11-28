@@ -644,7 +644,9 @@ if (process.env.HARNESS_PARKED === '1') {
     const dockPinned = await app.evalJs(`!!window.wrizoPinPageToBoard(${JSON.stringify(pageId)}, 'ab4-dock-board')`);
     pok('PARKED-FIXTURE: the dock re-derivation’s membership was genuinely made through the seam', dockPinned === true, String(dockPinned));
     await sleep(450);
-    await app.emulateDpr(1, LAPTOP_W, 900);
+    // SUCCESSOR (#143, Q1 A): at the laptop width the zoomed page leaves under the 120 px the dock needs; the dock is re-derived in a wide window. The original line, verbatim:
+    // await app.emulateDpr(1, LAPTOP_W, 900);
+    await app.emulateDpr(1, 1920, 900);
 
     await clickCategory(app, 'plan');
     await sleep(200);

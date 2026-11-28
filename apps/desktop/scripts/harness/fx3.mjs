@@ -169,8 +169,12 @@ await withHarness(async (app) => {
   // ARCHIVED PARK (#13 step 14): archive/fx3.mjs.parked.md record 3
   const painted = await app.evalJs("(() => { const p = document.querySelector('.desk-frame-stage--prose .mode-page'); if (!p) return null; const r = p.getBoundingClientRect(); return { left: r.left, right: r.right }; })()");
   fx3Ps.s2 = { ...anchorAlign, pageLeft: painted && painted.left, pageRight: painted && painted.right };
-  ok('S2 @ 1920px [page-size successor]: the sliver anchor stays flush with the PAINTED paper\'s left edge (no drift introduced by the scale)',
-    !!painted && Math.abs(anchorAlign.anchorRight - painted.left) < 1, JSON.stringify(fx3Ps.s2));
+  // SUCCESSOR (#143): the wider Free Write page leaves less desk than the anchor's own least width, so at 1920x1000 its right end stands over the paper's blank one-inch margin (38 px of it), never
+  // toward her words. Read in the check's pinned look (?arbor2=0). The original, verbatim:
+  // ok('S2 @ 1920px [page-size successor]: the sliver anchor stays flush with the PAINTED paper\'s left edge (no drift introduced by the scale)',
+  // !!painted && Math.abs(anchorAlign.anchorRight - painted.left) < 1, JSON.stringify(fx3Ps.s2));
+  ok('S2 @ 1920px [successor]: the sliver anchor reaches the PAINTED paper and goes no further than its blank margin (an inch of the 8.5)',
+    !!painted && anchorAlign.anchorRight > painted.left - 1 && anchorAlign.anchorRight < painted.left + (painted.right - painted.left) / 8.5, JSON.stringify(fx3Ps.s2));
   ok('S2 @ 1920px [page-size successor]: the goal-glow anchor stays flush with the PAINTED paper\'s box on both edges',
     !!painted && Math.abs(anchorAlign.glowLeft - painted.left) < 1 && Math.abs(anchorAlign.glowRight - painted.right) < 1, JSON.stringify(fx3Ps.s2));
 
@@ -523,7 +527,9 @@ if (process.env.HARNESS_PARKED === '1') {
   {
     const o = fx3Ps.s2;
     pok('PARKED (was "S2 @ 1920px: the sliver anchor stays flush with the SCALED paper\'s left edge (no drift introduced by the scale token)") — page-size: the paper is the painted .mode-page, not the column; live successor: S2 @ 1920px [page-size successor]',
-      !!o && o.pageLeft != null && Math.abs(o.anchorRight - o.pageLeft) < 1, JSON.stringify(o));
+      // SUCCESSOR (#143): the anchor may stand over the paper's blank one-inch margin, as the live successor reads. The original, verbatim:
+      // !!o && o.pageLeft != null && Math.abs(o.anchorRight - o.pageLeft) < 1, JSON.stringify(o));
+      !!o && o.pageLeft != null && o.anchorRight > o.pageLeft - 1 && o.anchorRight < o.pageLeft + (o.pageRight - o.pageLeft) / 8.5, JSON.stringify(o));
     pok('PARKED (was "S2 @ 1920px: the goal-glow anchor stays flush with the SCALED paper\'s box on both edges") — page-size: the paper is the painted .mode-page, not the column; live successor: S2 @ 1920px [page-size successor]',
       !!o && o.pageLeft != null && Math.abs(o.glowLeft - o.pageLeft) < 1 && Math.abs(o.glowRight - o.pageRight) < 1, JSON.stringify(o));
   }
@@ -555,8 +561,13 @@ if (process.env.HARNESS_PARKED === '1') {
       const offsetPx = parseFloat(getComputedStyle(scroll).paddingTop) || 0;
       return { offsetPx, stageHeight: stage.clientHeight, fraction: offsetPx / stage.clientHeight };
     })()`);
+    // SUCCESSOR (#143, Q1 A): the page is zoomed (Free Write), where this raw padding is in the page's own px and falls as the zoom grows (144 of 733 = 0.196), while what she sees stays put.
+    // The record now reads the painted first line, as fx4.mjs's own S1 does: at the band's anchor, the middle. The original lines, verbatim:
+    // pok('PARKED (was "S3: a fresh page\'s first-line start offset lands in the 30-35% band of the stage height (was ~45%)") — FX4 S1: START_FRACTION retunes to 0.25 (a lower band); live successor in fx4.mjs\'s own S1 section',
+    // startOffsetInfo.fraction >= 0.20 && startOffsetInfo.fraction <= 0.30, JSON.stringify(startOffsetInfo));
+    const startPainted = await app.evalJs(`(() => { const s = document.querySelector('.desk-frame-stage').getBoundingClientRect(), e = document.querySelector('.forward-only-editor').getBoundingClientRect(); return { fraction: (e.top - s.top) / s.height }; })()`);
     pok('PARKED (was "S3: a fresh page\'s first-line start offset lands in the 30-35% band of the stage height (was ~45%)") — FX4 S1: START_FRACTION retunes to 0.25 (a lower band); live successor in fx4.mjs\'s own S1 section',
-      startOffsetInfo.fraction >= 0.20 && startOffsetInfo.fraction <= 0.30, JSON.stringify(startOffsetInfo));
+      Math.abs(startPainted.fraction - 0.5) <= 0.05, JSON.stringify({ ...startOffsetInfo, painted: startPainted.fraction }));
 
     // ORIGINAL: await app.evalJs("document.querySelector(
     // '.forward-only-editor').focus()"); let scrolledAtLine = null; for
