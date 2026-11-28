@@ -151,10 +151,17 @@ await withHarness(async (app) => {
   // SUPERSEDED (the Arbor spec section 7, shared across themes; Fable, Nov 22, 1:40 am: "Use theme progress tracker · the goal · the timer · progress"): the
   // tracker switch comes FIRST. The plain-tracker successor, verbatim:
   // ok('D2 [successor]: SPRINT - the goal, what it counts, the timer, progress, the tracker switch, in that order', !!d2 && q(d2.rows) === q(['goal', 'counts', 'timer', 'progress', 'tracker']), d2);
-  ok('D2 [successor 2]: SPRINT - the tracker switch, the goal, what it counts, the timer, progress, in that order', !!d2 && q(d2.rows) === q(['tracker', 'goal', 'counts', 'timer', 'progress']), d2);
-  ok('R1: the page\'s rect is the same with DOCS closed and with the Session open (1366)', !!pageShut && pageShut === pageOpen, { pageShut, pageOpen });
+  // SUPERSEDED (#149, FIX, Nov 28: SPRINT draws no menus, and the Escape after F1 leaves SPRINT, so ss-1 is read in BUILD; 'what it counts' moved into BUILD's rows). The originals, verbatim:
+  //  ok('D2 [successor 2]: SPRINT - the tracker switch, the goal, what it counts, the timer, progress, in that order', !!d2 && q(d2.rows) === q(['tracker', 'goal', 'counts', 'timer', 'progress']), d2);
+  //  ok('R1: the page\'s rect is the same with DOCS closed and with the Session open (1366)', !!pageShut && pageShut === pageOpen, { pageShut, pageOpen });
+  ok('D2 [successor 3]: BUILD (SPRINT has no menus) - the tracker switch, the goal, what it counts, the timer, progress, in that order', !!d2 && q(d2.rows) === q(['tracker', 'goal', 'counts', 'timer', 'progress']), d2);
+  await app.evalJs(click('[data-reorg-rail] [data-category="reorg-docs"]'));
+  await sleep(900);
+  const pageAfter = await app.evalJs(PAGE);
+  ok('R1 [successor]: closing DOCS puts the page back where it was (in BUILD an open menu may narrow the page from its side)', !!pageShut && pageShut === pageAfter, { pageShut, pageOpen, pageAfter });
+  await session(app);
 
-  // WRITES, on the SPRINT page (every row there)
+  // WRITES, on ss-1 (every row there)
   const writing0 = await app.evalJs(WRITING);
   const goal0 = await app.evalJs(GOAL);
   await app.evalJs(`(() => { const i = document.querySelector('[data-session-row="goal"] input'); if (!i) return false; i.focus();
@@ -192,7 +199,9 @@ await withHarness(async (app) => {
   // SUPERSEDED (the Arbor spec section 7, shared across themes; Fable, Nov 22, 1:40 am: "Use theme progress tracker · the goal · the timer · progress"): the
   // tracker switch comes FIRST. The plain-tracker successor, verbatim:
   // ok('D3 [successor]: BUILD - the goal, the timer, progress, the tracker switch', !!d3 && q(d3.rows) === q(['goal', 'timer', 'progress', 'tracker']), d3);
-  ok('D3 [successor 2]: BUILD - the tracker switch, the goal, the timer, progress', !!d3 && q(d3.rows) === q(['tracker', 'goal', 'timer', 'progress']), d3);
+  // SUPERSEDED (#149: BUILD gains 'what it counts', which stood only in SPRINT). The original, verbatim:
+  //  ok('D3 [successor 2]: BUILD - the tracker switch, the goal, the timer, progress', !!d3 && q(d3.rows) === q(['tracker', 'goal', 'timer', 'progress']), d3);
+  ok('D3 [successor 3]: BUILD - the tracker switch, the goal, what it counts, the timer, progress', !!d3 && q(d3.rows) === q(['tracker', 'goal', 'counts', 'timer', 'progress']), d3);
   await open(app, 'ss-3');
   const d4 = await session(app);
   // SUPERSEDED (the plain Progress Tracker's switch (Nick, Nov 20, 3:57 pm; Fable 5:25 pm) is the session's last row wherever it shows progress). The original, verbatim:

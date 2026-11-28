@@ -72,7 +72,9 @@ try { await withHarness(async (app) => {
   // (a focus() on the search field cannot be read: focusing it opens the search, which moves the focus on. A hidden element is out of the Tab order, so that is what is read; the switch is read on a stand-in of its class,
   // since the driver pins the flourish and draws none. Red on the first build of this read: run 46108570070 passed on today's code.)
   const q3 = await ev("(() => { const b = document.createElement('button'); b.className = 'wz-glitch-switch'; document.body.appendChild(b); const hid = (e) => !!e && getComputedStyle(e).visibility === 'hidden'; const search = document.querySelector('.reorg-search-door input'); const tabs = [...document.querySelectorAll('.desk-mode-tab')]; const take = tabs.filter((e) => { e.focus(); const got = document.activeElement === e; if (got) e.blur(); return got; }).length; const out = { search: hid(search), glitch: hid(b), tabs: tabs.length, tabsTake: take }; b.remove(); return out; })()");
-  ok('M4 Search and the Glitch switch are out of the Tab order in Wire In (hidden); the mode tabs still take focus', q3.search === true && q3.glitch === true && q3.tabs > 0 && q3.tabsTake > 0, J(q3));
+  // SUPERSEDED (#149, Nick, Nov 28, 10:28 am "Yes, remove them in Flux too": the faded top bar and its mode tabs are gone in Wire In; her ways out are the X and Esc). The original, verbatim, parked:
+  //  ok('M4 Search and the Glitch switch are out of the Tab order in Wire In (hidden); the mode tabs still take focus', q3.search === true && q3.glitch === true && q3.tabs > 0 && q3.tabsTake > 0, J(q3));
+  ok('M4 Search, the Glitch switch and the mode tabs are all out of the Tab order in Wire In', q3.search === true && q3.glitch === true && q3.tabs > 0 && q3.tabsTake === 0, J(q3));
 
   await ev("document.querySelector('.forward-only-editor').focus({ preventScroll: true }); true");
   await chord('/', 'Slash', 191);

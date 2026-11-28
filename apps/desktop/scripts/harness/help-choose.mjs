@@ -37,6 +37,9 @@ const boot = async (app, { theme = 'plateau', page = 'dark', dial = 50 } = {}) =
   await app.evalJs("location.hash = '#/page/hc-page'");
   await app.waitFor(`!!document.querySelector('${ED}')`, { label: 'the page', timeout: 12000 }).catch(() => {});
   await sleep(700);
+  // SUPERSEDED (#149, FIX, Nov 28: a page that opens writing draws no rail - in Flux that is Wire In - so the Presets list is read in Draft)
+  await app.evalJs("document.documentElement.hasAttribute('data-wz-write') && document.querySelector('[data-mode-key=\"draft\"]')?.click(); null");
+  await sleep(700);
 };
 const openBoards = async (app) => {
   await app.evalJs(`(() => { const b = document.querySelector('.wz-strip [data-category="plan"]'); if (b) b.click(); })()`);

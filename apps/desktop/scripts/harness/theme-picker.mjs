@@ -92,6 +92,14 @@ const freshDesk = async (app) => {
   await app.waitFor("!document.querySelector('.wz-arrival-write') || !!document.querySelector('.wz-arrival-write:not([disabled])')", { label: 'Write door enabled, or not on the Desk (#92)' });
   await app.evalJs("document.querySelector('.wz-arrival-write')?.click()");
   await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'PageEditor mounted' });
+  await toDraft(app);
+};
+// SUPERSEDED (#149, FIX, Nov 28: a page that opens writing draws no rail - in Flux that is Wire In - so the picker is opened from Draft)
+const toDraft = async (app) => {
+  await sleep(600);
+  await app.evalJs("document.documentElement.hasAttribute('data-wz-write') && document.querySelector('[data-mode-key=\"draft\"]')?.click(); null");
+  await app.waitFor("!document.documentElement.hasAttribute('data-wz-write')", { label: 'Draft', timeout: 8000 });
+  await sleep(500);
 };
 
 const openThemePanel = async (app) => {
@@ -156,6 +164,7 @@ await withHarness(async (app) => {
   await app.evalJs("localStorage.setItem('wrizo-theme', 'flux')");
   await app.reload();
   await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'PageEditor mounted after theme switch' });
+  await toDraft(app);
   await openThemePanel(app);
   const titleOnFlux = await app.evalJs("document.querySelector('.wz-cascade-panel-title')?.textContent ?? null");
   ok('D5: the panel title reads "Skin" once Flux is the active theme (Mood/Skin resolve per theme, not hardcoded)',

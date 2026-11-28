@@ -308,6 +308,21 @@ export function setPartLevel(docId: string, partId: string, level: number): Part
   return want;
 }
 
+/** #150: the Doc's order and levels as they stand, and no word: what a move's Undo puts back. */
+export type OrderShape = { id: string; level: number }[];
+export const orderShape = (docId: string): OrderShape => partsOfDoc(docId).map((p) => ({ id: p.id, level: p.level }));
+
+/** Put that order and those levels back. Refused (false, nothing written) when the Doc no longer has exactly those Parts. Writes `orderIndex` and `level` only. */
+export function restoreOrder(docId: string, shape: OrderShape): boolean {
+  const now = partsOfDoc(docId);
+  const ids = new Set(shape.map((s) => s.id));
+  if (now.length !== shape.length || !now.every((p) => ids.has(p.id))) return false;
+  writeOrder(shape.map((s) => s.id));
+  const levels = new Map(now.map((p) => [p.id, p.level]));
+  shape.forEach((s) => { if (levels.get(s.id) !== s.level) patchKeys(s.id, { level: s.level as PartLevel }); });
+  return true;
+}
+
 // ---------------------------------------------------------------- the Doc a page grows into
 
 export type EnsureDocResult = { ok: true; docId: string; created: boolean } | { ok: false; reason: 'unknown' | 'not-page' };

@@ -319,6 +319,11 @@ reorgSprintTravels=A press asks the Consultant for one prompt. Nothing of your p
 reorgSprintUse=Prompts from the Consultant
 reorgPlanEmpty=Nothing is in this doc's plan.
 reorgPlanRename=Name of the plan row
+# #150 (Nov 28): the row grip and what a move says
+reorgRowGrip=Drag to move
+reorgRowGripPlan=Drag to move, sideways to indent (or Alt+arrows)
+reorgRowMoved=Moved to {n} of {total}
+reorgRowLevel=Moved to level {n}
 reorgPlanUp=Move up
 reorgPlanDown=Move down
 reorgPlanIndent=Indent
@@ -1174,3 +1179,5 @@ doorFamAcademic=Academic
 doorFamBusiness=Business and Grants
 doorFamJournalism=Journalism and Web
 doorFamGame=Game and Interactive
+# #149 (FIX, Nov 28): the X in Free Write and Sprint ({mode} is the theme's own word for the mode)
+writeLeave=Leave {mode}

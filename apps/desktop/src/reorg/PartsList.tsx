@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import type { DragEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { JournalEntry } from '../types';
@@ -9,8 +9,8 @@ import { unbornHref } from '../store/unbornPage';
 import { partsOfDoc, type PartRow } from './partsSeam';
 import { wantPartFocus } from './partFocus';
 import {
-  ensureDoc, isPartColor, joinPart, movePart, partById, partsOfDoc as inkPartsOf, runOf, setPartColor, setPartLevel, undoJoin, undoSplit, MAX_PART_LEVEL, PART_COLORS,
-  type JoinToken, type PartColor, type SplitToken,
+  ensureDoc, isPartColor, joinPart, movePart, orderShape, partById, partsOfDoc as inkPartsOf, restoreOrder, runOf, setPartColor, setPartLevel, undoJoin, undoSplit, MAX_PART_LEVEL, PART_COLORS,
+  type JoinToken, type OrderShape, type PartColor, type SplitToken,
 } from './parts';
 import { assetDragFromDoc, assetTitle, connectAssetToPart, isAssetDrag, readAssetDrag } from './assetConnect';
 import { bandAt, isPartDrag, makeDrop, planDrop, DWELL_MS, PART_DRAG, type Band, type DropKind, type Refusal } from './partDrag';
@@ -26,6 +26,9 @@ import { DocKindMenu, type DocMenuHost } from './DocKindMenu';
 // same size), its name (or its first words), its words, the one she is on marked, and a Part one or two levels in drawn further in. A row opens
 // that Part the way every list in the app opens a page (save, then go), so the left rail's return chip brings her back. A one-Part Doc lists its
 // one Part ("Part 1", Fable's ruling A, Nov 14).
+//
+// #150 (Nick, Nov 28): a movable row has one grip at its left edge; it is dragged by the grip too, or moved from the keyboard with Alt+Up and Alt+Down (in BUILD, Alt+Right and Alt+Left nest
+// and unnest); each of those moves, and a drag's, is undone from the line that says it.
 //
 // THE TOOLS (Fable, Nov 19 9:20 pm; what each stage offers is the stage table, accepted as drawn on Nick's walk, Nov 20): SPRINT "New part" only;
 // BUILD "New part", "Split here" and each row's menu (up, down, in, out, join, colour); EDIT "Split here" and each row's menu without the levels.
@@ -75,7 +78,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
   const scheme = useDocScheme(entry.id);
   const openPicker = (id: string, el: Element) => { const r = el.getBoundingClientRect(); setOpenMenu(null); setPicker({ id, at: { left: Math.round(r.left), top: Math.round(r.bottom + 4) } }); };
   const [said, setSaid] = useState<string | null>(null);
-  const [undo, setUndo] = useState<{ kind: 'split'; token: SplitToken } | { kind: 'join'; token: JoinToken } | null>(null);
+  const [undo, setUndo] = useState<{ kind: 'split'; token: SplitToken } | { kind: 'join'; token: JoinToken } | { kind: 'order'; shape: OrderShape } | null>(null);
   const listRef = useRef<HTMLElement>(null);
 
   const menus = stage === 'build' || stage === 'edit';
@@ -141,7 +144,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
   // BAR_ZONE of the row's left edge on the Part she is on. A drag begun anywhere else is cancelled before it starts.
   const armRef = useRef<string | null>(null);
   const onRowPress = (p: PartRow, on: boolean) => (e: React.PointerEvent<HTMLButtonElement>) => {
-    const onTile = !!(e.target as Element).closest?.('.reorg-parts-tag');
+    const onTile = !!(e.target as Element).closest?.('.reorg-parts-tag, [data-row-grip]');
     const onBar = on && e.clientX - e.currentTarget.getBoundingClientRect().left < BAR_ZONE;
     armRef.current = canDrag && (onTile || onBar) ? p.id : null;
   };
@@ -198,11 +201,12 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
     if (plan.kind === 'no') { say(plan.why === 'deep' ? fill(t('reorgDragNestNo'), { part: p.name || t('reorgUntitled') }) : refusal(plan.why ?? 'unknown')); return true; }
     if (plan.kind === 'merge') { say(null); setAsk({ from, target: p.id, part: moved.name || t('reorgUntitled'), into: p.name || t('reorgUntitled') }); return true; }
     save();
+    const shape = orderShape(docId);
     const r = makeDrop(docId, from, p.id, band, held, stage === 'build', latest.id);
     flushNow();
     const name = (x: PartRow) => x.name || t('reorgUntitled');
-    if (r.done === 'moved') say(fill(t('reorgDragMoved'), { part: name(moved) }));
-    else if (r.done === 'nested') say(fill(t('reorgDragNested'), { part: name(moved), target: name(p) }));
+    if (r.done === 'moved') say(fill(t('reorgDragMoved'), { part: name(moved) }), { kind: 'order', shape });
+    else if (r.done === 'nested') say(fill(t('reorgDragNested'), { part: name(moved), target: name(p) }), { kind: 'order', shape });
     // tsconfig is strict:false, so r.done does not narrow the union: the refusal is read by its presence
     else { const why = (r as { why?: Refusal }).why; if (why) say(why === 'deep' ? fill(t('reorgDragNestNo'), { part: name(p) }) : refusal(why)); }
     return true;
@@ -260,6 +264,34 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
     flushNow();
     setOpenMenu(null);
   };
+  // #150 - THE KEYBOARD'S MOVE: the same writes as the row menu's, said with where the row now is, and undone from that line
+  const keepFocus = useRef<string | null>(null);
+  useLayoutEffect(() => {
+    if (!keepFocus.current) return;
+    listRef.current?.querySelector<HTMLElement>(`[data-part-row="${CSS.escape(keepFocus.current)}"]`)?.focus();
+    keepFocus.current = null;
+  });
+  const rowKey = (p: PartRow) => (e: ReactKeyboardEvent<HTMLLIElement>) => {
+    if (!canDrag || !e.altKey || e.ctrlKey || e.metaKey || !/^Arrow(Up|Down|Left|Right)$/.test(e.key)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const nesting = e.key === 'ArrowLeft' || e.key === 'ArrowRight';
+    if (nesting && stage !== 'build') return;
+    const [s, end] = run(p.n - 1);
+    if (e.key === 'ArrowUp' && s === 0) return;
+    if (e.key === 'ArrowDown' && end >= parts.length) return;
+    save();
+    const shape = orderShape(docId as string);
+    if (nesting) setPartLevel(docId as string, p.id, p.level + (e.key === 'ArrowRight' ? 1 : -1));
+    else movePart(docId as string, p.id, s + (e.key === 'ArrowUp' ? -1 : 1));
+    flushNow();
+    const now = orderShape(docId as string);
+    const at = now.findIndex((x) => x.id === p.id);
+    if (JSON.stringify(now) === JSON.stringify(shape)) return;
+    keepFocus.current = p.id;
+    setOpenMenu(null);
+    say(nesting ? fill(t('reorgRowLevel'), { n: now[at].level + 1 }) : fill(t('reorgRowMoved'), { n: at + 1, total: now.length }), { kind: 'order', shape });
+  };
   const join = (p: PartRow) => {
     save();
     setOpenMenu(null);
@@ -283,7 +315,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
   const back = () => {
     if (!undo) return;
     save();
-    const done = undo.kind === 'split' ? undoSplit(undo.token) : undoJoin(undo.token);
+    const done = undo.kind === 'split' ? undoSplit(undo.token) : undo.kind === 'join' ? undoJoin(undo.token) : !!docId && restoreOrder(docId, undo.shape);
     flushNow();
     say(t(done ? 'reorgPartsUndone' : 'reorgPartsUndoNo'));
   };
@@ -335,8 +367,8 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
       )}
       {said && (
         <div className="reorg-parts-said" data-parts-said role="status">
-          <span>{said}</span>
-          {undo && <button type="button" className="reorg-parts-undo" data-parts-undo onClick={back}>{t('reorgPartsUndo')}</button>}
+          <span data-row-said="">{said}</span>
+          {undo && <button type="button" className="reorg-parts-undo" data-parts-undo data-row-undo="" onClick={back}>{t('reorgPartsUndo')}</button>}
         </div>
       )}
       <ol className="reorg-parts-list" data-parts-drag={canDrag ? '' : undefined}>
@@ -349,14 +381,16 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
           const menuOpen = openMenu === p.id;
           const assets = assetCountOf(p.id);
           return (
-            <li key={p.id} data-part-li={p.id} data-part-level={p.level} data-drop={drop && drop.id === p.id ? drop.kind : undefined} style={{ ['--part-level' as string]: p.level } as CSSProperties}>
+            <li key={p.id} className={canDrag ? 'wz-grip-row' : undefined} data-part-li={p.id} data-part-level={p.level} data-drop={drop && drop.id === p.id ? drop.kind : undefined} style={{ ['--part-level' as string]: p.level, ['--grip-at' as string]: `${p.level * 14}px` } as CSSProperties} onKeyDown={rowKey(p)}>
               <button type="button" className={`reorg-parts-row${on ? ' is-here' : ''}${over === p.id ? ' is-drop' : ''}`} data-part-row={p.id} aria-current={on ? 'true' : undefined}
                 data-here-bar={on && scheme === 'default' && !p.hex && (!p.color || isPartColor(p.color)) ? 'brass' : undefined} data-tint={on && p.hex ? 'hex' : on && p.color ? p.color : undefined}
                 style={p.hex ? (customVars(p.hex) as CSSProperties) : undefined}
                 onDoubleClick={(e) => { const tile = (e.target as Element).closest?.('.reorg-parts-tag'); if (tile) { e.preventDefault(); openPicker(p.id, tile); } }}
                 onClick={() => open(p.id)} onDragOver={onOver(p.id)} onDrop={onDrop(p)}
                 onDragLeave={(e) => { if (e.currentTarget.contains(e.relatedTarget as Node)) return; if (over === p.id) setOver(null); if (drop && drop.id === p.id) setDrop(null); }}
-                draggable={canDrag ? true : undefined} onPointerDown={onRowPress(p, on)} onDragStart={onDragStart(p)} onDragEnd={clearDrag}>
+                draggable={canDrag ? true : undefined} onPointerDown={onRowPress(p, on)} onDragStart={onDragStart(p)} onDragEnd={clearDrag}
+                aria-keyshortcuts={canDrag ? (stage === 'build' ? 'Alt+ArrowUp Alt+ArrowDown Alt+ArrowRight Alt+ArrowLeft' : 'Alt+ArrowUp Alt+ArrowDown') : undefined}>
+                {canDrag && <span className="wz-row-grip" data-row-grip="" title={t('reorgRowGrip')} aria-hidden="true" />}
                 <span className="reorg-parts-num">{p.n}</span>
                 <span className="reorg-parts-tag" data-part-tag data-colour={p.color ?? undefined} data-colour-hex={p.hex ?? undefined} aria-hidden="true">{p.color ? slotLetter(p.color) : ''}</span>
                 <span className="reorg-parts-name">{shown}</span>

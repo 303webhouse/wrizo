@@ -29,6 +29,7 @@ import { useReorgPiece } from '../reorg/themeGate';
 import { useRailRoom } from '../reorg/railRoom';
 import { renderReorgPanel, reorgHeadExtra } from '../reorg/panels/render';
 import { liveQuery, registerLiveSite } from '../store/liveDom';
+import { useWriteQuiet } from '../flux3/jackIn';
 
 // THE LIVE PAGE, NEVER ITS MEASURING COPY (Fable, Nov 20; store/liveDom.ts): page breaks keep a hidden copy of the page column in <body>, so
 // the margin is read against the live page
@@ -232,6 +233,9 @@ export function useCascade({ subject, project, navigate }: CascadeProps): { stri
 
   // the two-drawer law: this drawer registers its close path, so an exclusion handoff shuts it exactly as a click would [Cascade §4]
   useEffect(() => registerDrawer('cascade', () => setState(REST)), []);
+  // #149: no menus while she free-writes: a panel or survey standing open is closed (styles/26-write-quiet.css hides the rail itself)
+  const quiet = useWriteQuiet();
+  useLayoutEffect(() => { if (quiet && state.category !== null) setState(REST); }, [quiet, state.category]);
 
   // the open/close announcement is an effect keyed on one derived truth (a category chosen and not docked), so every path announces and a setState updater stays pure [Cascade §5]
   // #133: on the prose page at 1600 and narrower a docked survey is a side panel too, so opening the Front or Back menu closes it [Cascade §5]

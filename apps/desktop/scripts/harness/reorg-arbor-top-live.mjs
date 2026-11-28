@@ -283,17 +283,22 @@ await withHarness(async (app) => {
   const near = (a, b) => !!a && !!b && contrast(a, b) <= 1.12;
   const s1Cell = (c, key) => !!c && !!c.hang && near(c.hang.med, STAGE_CLOTH[key]) && !!c.word && near(c.word.med, STAGE_CLOTH[key]) && c.word.r >= 4.5;
   const stages = {};
+  const barGone = {};   // #149: Free Write draws no top bar
   for (const room of ['day', 'night']) {
     await visit(app, `/?reorg=1&reorglift=plateau.top,plateau.uplink&arbor2room=${room}`);
     for (const key of ['freewrite', 'draft', 'revise', 'publish']) {
       await app.evalJs(`document.querySelector('.sprint-nav [data-mode-key="${key}"]')?.click(); null`); await sleep(1100); await app.mouseMove(700, 400); await sleep(500);
       const bx = await app.evalJs(hangBox(key));
+      if (key === 'freewrite') { barGone[room] = await app.evalJs("(() => { const b = document.querySelector('.chrome-top.sprint-nav'); return !!b && getComputedStyle(b).visibility === 'hidden'; })()"); continue; }
       stages[`${room}.${key}`] = bx ? { hang: await paintedInk(app, bx.hang), word: await paintedInk(app, bx.word) } : null;
     }
     await app.evalJs("document.querySelector('.sprint-nav [data-mode-key=\"draft\"]')?.click(); null"); await sleep(800);
   }
-  const s1 = (all) => Object.keys(all).length === 8 && Object.entries(all).every(([k, c]) => s1Cell(c, k.split('.')[1]));
-  ok('S1 for each stage, by day and by night, the current tab hangs below the bar in its cloth and its word reads 4.5:1 or better on it, as painted', s1(stages), stages);
+  // SUPERSEDED (#149, Nick, Nov 28: no mode tabs in Free Write, so its tab hangs nowhere; the other three stages are read as before). The originals, verbatim:
+  //  const s1 = (all) => Object.keys(all).length === 8 && Object.entries(all).every(([k, c]) => s1Cell(c, k.split('.')[1]));
+  //  ok('S1 for each stage, by day and by night, the current tab hangs below the bar in its cloth and its word reads 4.5:1 or better on it, as painted', s1(stages), stages);
+  const s1 = (all) => Object.keys(all).length === 6 && Object.entries(all).every(([k, c]) => s1Cell(c, k.split('.')[1]));
+  ok('S1 [successor] for Draft, Revise and Publish, by day and by night, the current tab hangs below the bar in its cloth and reads 4.5:1 or better as painted; Free Write draws no bar', s1(stages) && barGone.day === true && barGone.night === true, { stages, barGone });
   const noHang = Object.fromEntries(Object.entries(stages).map(([k, c]) => [k, c && { ...c, hang: c.hang && { ...c.hang, med: 'rgb(36, 25, 18)' } }]));
   ok('MUT-S1 the same reading with no hang (the ground below the bar) turns S1\'s test red', Object.values(stages).every((c) => !!c) && !s1(noHang), Object.keys(noHang));
   await visit(app, '/?arbor2room=day');
