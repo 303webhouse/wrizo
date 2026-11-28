@@ -319,6 +319,11 @@ reorgSprintTravels=A press asks the Consultant for one prompt. Nothing of your p
 reorgSprintUse=Prompts from the Consultant
 reorgPlanEmpty=Nothing is in this doc's plan.
 reorgPlanRename=Name of the plan row
+# #150 (Nov 28): the row grip and what a move says
+reorgRowGrip=Drag to move
+reorgRowGripPlan=Drag to move, sideways to indent (or Alt+arrows)
+reorgRowMoved=Moved to {n} of {total}
+reorgRowLevel=Moved to level {n}
 reorgPlanUp=Move up
 reorgPlanDown=Move down
 reorgPlanIndent=Indent
@@ -1133,3 +1138,5 @@ guideWalkAskHint=Ask about this step…
 guideWalkAsked=You asked:
 guideWalkAskTravels=An ask sends the structure’s name and "?" note, this step and its question, your note on it, the names of the steps beside it, and what you ask here. Nothing else of yours goes.
 guideWalkAskTravelsLabel=What travels when you ask
+# #149 (FIX, Nov 28): the X in Free Write and Sprint ({mode} is the theme's own word for the mode)
+writeLeave=Leave {mode}

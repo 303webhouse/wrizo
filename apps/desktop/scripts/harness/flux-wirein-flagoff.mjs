@@ -262,7 +262,18 @@ try { await withHarness(async (app) => {
   await mutantRun('jackNeedsFlag', probes.mount, 'Wire In mounts only when the flag says so -> W2');
   await mutantRun('markerGone', probes.styled, 'the stylesheet\'s marker never set -> W3');
   await mutantRun('togglesBack', probes.toggles, 'the toggles\' hiding rule gone -> W4');
-  await mutantRun('chromeStays', probes.chrome, 'the chrome rule no longer matches a wired-in page -> W5');
+  // SUPERSEDED (#149, FIX, Nov 28: styles/26-write-quiet.css hides the same rail and strip, so breaking Wire In's own rule alone no longer shows them. The mutant is read with the shared mark taken off). The original, verbatim:
+  //  await mutantRun('chromeStays', probes.chrome, 'the chrome rule no longer matches a wired-in page -> W5');
+  const chromeAlone = async () => {
+    await probes.chrome();
+    await ev("document.documentElement.removeAttribute('data-wz-write')");
+    await new Promise((r) => setTimeout(r, 900));
+    const c = await ev('window.__w.chrome()');
+    const seen = c.filter((x) => x[1] !== null);
+    return { pass: seen.length >= 1 && seen.every((x) => x[1] === 0 && x[2] === 'none'), detail: JSON.stringify(c) };
+  };
+  { const r = await chromeAlone(); ok('W5 [successor] Wire In\'s own rule hides the strip even without the shared mark (the control for its mutant)', r.pass, r.detail); }
+  await mutantRun('chromeStays', chromeAlone, 'the chrome rule no longer matches a wired-in page -> W5');
   await mutantRun('idleHidden', probes.idle, 'the idle line hidden by its own rule -> W12');
   await mutantRun('idleOff', probes.idle, 'the idle line\'s switch read as off -> W12');
   await mutantRun('idleSoon', probes.idlePin, 'the wait made 2 s -> W12b');

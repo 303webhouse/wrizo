@@ -6,11 +6,12 @@ export interface TutorCostRate {
   outputPerMillion: number;
 }
 
-// every rate below is an unverified placeholder [tutorCostEstimates §2]
+// Rates read from api-docs.deepseek.com/quick_start/pricing on Nov 28, 2026: the PEAK, cache-miss price (off-peak is half), so an estimate never reads low. History: [tutorCostEstimates §2]
 export const TUTOR_COST_ESTIMATES: Record<string, TutorCostRate> = {
-  // This ticket's own shipped default (env.ts's `tutorModel` fallback).
-  // PLACEHOLDER — not independently verified this build; see header.
-  'deepseek-v4-flash': { inputPerMillion: 0.27, outputPerMillion: 1.10 },
+  // the shipped default (env.ts's `tutorModel` fallback)
+  'deepseek-flash': { inputPerMillion: 0.30, outputPerMillion: 1.20 },
+  // the retired name: still accepted, answered and billed as the one above, for a deploy whose settings still name it
+  'deepseek-v4-flash': { inputPerMillion: 0.30, outputPerMillion: 1.20 },
 
   // 'deepseek-v4-pro' is DELIBERATELY ABSENT. The brief itself names this
   // model's promo-vs-steady-state pricing as ambiguous, and this build
@@ -19,7 +20,7 @@ export const TUTOR_COST_ESTIMATES: Record<string, TutorCostRate> = {
   // was never in hand to reject). Entering a confident-looking number
   // here would be exactly the "invented dollar figure" the brief's own
   // S5 language forbids for an unknown/unverifiable model. This ticket's
-  // own default model is deepseek-v4-flash, not pro, so leaving pro out
+  // own default model is deepseek-flash, not pro, so leaving pro out
   // blocks nothing this build needs to ship — it is a forward-looking
   // gap for whoever later confirms pro's steady-state price to fill in.
 };

@@ -127,6 +127,8 @@ await withHarness(async (app) => {
     const left = pressed && await waitSoft(app, "location.hash.startsWith('#/page/new') && location.hash.includes('template=title')", { label: 'a new page', timeout: 5000 });
     await sleep(900);
     const words = await app.evalJs(`${STORED('b116p-words2')}?.text ?? null`);
+    // SUPERSEDED (#149, FIX, Nov 28: the new page opens writing, where only the X, the prompt button and the B I U bar stand; her chip is there after the X). Esc is the X's own key.
+    if (left && await app.evalJs("document.documentElement.hasAttribute('data-wz-write')")) { await app.key('Escape'); await sleep(1500); }
     const chip = left && await press(app, '.wz-back-to-board');
     const back = chip && await waitSoft(app, "location.hash === '#/page/b116p-words2' && (document.querySelector('.forward-only-editor')?.innerText || '').includes('The first thing')", { label: 'back on her page', timeout: 6000 });
     ok('P4 Arbor, a page with words: Title Page opens a new page, her words are untouched, and one press of the chip returns her', pressed && left && words === WORDS && chip && back, { pressed, left, words, chip, back, hash: await app.evalJs('location.hash') });

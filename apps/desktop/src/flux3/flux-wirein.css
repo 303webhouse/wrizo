@@ -44,6 +44,8 @@
   color:transparent !important;   /* !important: the editor sets its colour INLINE (the pen colour), which beats any rule; the text is painted by the gradient below */
   background-image:linear-gradient(to bottom, var(--f3-dim-ink) calc(100% - 1lh), var(--f3-ink) calc(100% - 1lh));
   -webkit-background-clip:text; background-clip:text; }
+/* DISTRACTION FREE (Fable, Nov 27, FIX Q1: A; Nick: it turns off "the more intrusive visuals"): no signal is drawn (FluxJackedIn), so her finished lines are not clipped away - they stand as plain text, in the dim ink */
+:root[data-wirein][data-theme='flux'][data-flux3-jacked][data-distraction-free] .mode-pagecol[data-zoom='true'] .forward-only-editor{ clip-path:none; }
 /* THE GOAL GLOW, ONE TOKEN (Nick, Nov 8: a lighter blue; the Wrizors' concepts file, Nov 9). The goal's glow (.wz-goal-glow, 13-desk-frame.css: rising
    with the goal, opacity its only variable) seen through Jacked In's clear page: Flux's soft cyan #57D0F5 at 12% in the middle, 4% at 55%, none at the
    edge, over the ground #020C10. Never above 14%: at 16% her words fall under the page law's 13.9:1. The orange glow retires: orange is her act only. */

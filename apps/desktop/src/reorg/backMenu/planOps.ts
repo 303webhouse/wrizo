@@ -1,5 +1,5 @@
 import type { Box } from '../../types';
-import { boardStructure, flattenLane, isCardBox, withParent, withSeqOrder, type OutlineNode } from '../../store/boardStructure';
+import { boardStructure, flattenLane, isCardBox, withLane, withParent, withSeqOrder, type OutlineNode } from '../../store/boardStructure';
 import { liveBoxes } from '../../store/boxTombstones';
 import { outlineNumber, outlineTitleEdit, splitOutlineText } from '../../store/outlineRow';
 import { withoutFontMarks } from '../../store/markRuns';
@@ -130,6 +130,45 @@ export function outdentPlanRow(boxes: Box[], id: string): Box[] {
   const order = level.ids.filter((x) => x !== id);
   order.splice(order.indexOf(parent) + 1, 0, id);
   return stamped(boxes, withSeqOrder(lifted, order));
+}
+
+/** #150, A DRAG: put a row (with the rows under it) just before or just after another row, as that row's sibling. A drop on itself or on a row under it: the same array. */
+export function placePlanRow(boxes: Box[], id: string, target: string, after: boolean): Box[] {
+  const from = siblingsOf(boxes, id), to = siblingsOf(boxes, target);
+  if (id === target || !from || !to) return boxes;
+  for (let p = to.parent; p; p = siblingsOf(boxes, p)?.parent) if (p === id) return boxes;
+  let next = from.parent === to.parent ? boxes : withParent(boxes, id, to.parent);
+  // another lane of the board (its Plan view's own grouping): the whole run goes with it, so no row under it is left behind
+  if (from.lane !== to.lane) {
+    const run = [id];
+    for (const lane of boardStructure(liveBoxes(boxes)).lanes) {
+      const walk = (nodes: OutlineNode[], under: boolean) => nodes.forEach((n) => { if (under) run.push(n.boxId); walk(n.children, under || n.boxId === id); });
+      walk(lane.items, false);
+    }
+    for (const one of run) next = withLane(next, one, to.lane || undefined);
+  }
+  const level = siblingsOf(next, target);
+  if (!level) return boxes;
+  const order = level.ids.filter((x) => x !== id);
+  order.splice(order.indexOf(target) + (after ? 1 : 0), 0, id);
+  if (next === boxes && order.join() === to.ids.join()) return boxes;
+  return stamped(boxes, withSeqOrder(next, order));
+}
+
+/** The Plan's shape (each card's order, parent and lane), and no word of it: what a move's Undo puts back. */
+export type PlanShape = Map<string, { seq?: number; parentId?: string; laneId?: string }>;
+export const planShape = (boxes: Box[]): PlanShape => new Map(boxes.map((b) => [b.id, { seq: b.seq, parentId: b.parentId, laneId: b.laneId }]));
+
+/** Put the shape back on the cards as they are now (a rename or a new row made since stays). */
+export function withPlanShape(boxes: Box[], shape: PlanShape): Box[] {
+  const next = boxes.map((b) => {
+    const was = shape.get(b.id);
+    if (!was || (was.seq === b.seq && was.parentId === b.parentId && was.laneId === b.laneId)) return b;
+    const out = { ...b } as unknown as Record<string, unknown>;
+    for (const k of ['seq', 'parentId', 'laneId'] as const) { if (was[k] === undefined) delete out[k]; else out[k] = was[k]; }
+    return out as unknown as Box;
+  });
+  return stamped(boxes, next);
 }
 
 /** Rename a row: its text's first line changes, the rest stays exactly as it was. Null (write nothing) when the typed name is the name it has. */
