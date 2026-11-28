@@ -10,6 +10,7 @@ import { flourishPinned, flourishWanted, setFlourishOff } from '../store/flouris
 import { useWritingGoal } from '../store/writingGoal';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { takeOpening } from '../store/modeNotice';
+import { getWriteQuiet, useWriteQuiet } from '../flux3/jackIn';
 
 const ON_MS = 6000;    // the notice
 const OFF_MS = 8000;   // the line after Turn off: a sentence longer to read
@@ -30,14 +31,15 @@ export function ModeNotice() {
   const [kind, setKind] = useState<'on' | 'off' | null>(null);
   const box = useRef<HTMLDivElement>(null);
   const taken = useRef<ThemeId | null>(null);
+  const quiet = useWriteQuiet();   // #149: nothing but her page while she free-writes, so the notice waits (the opening is not taken) and stands when she leaves
 
   useEffect(() => {
-    if (taken.current === theme) return;
+    if (getWriteQuiet() || taken.current === theme) return;   // read live: on a page opened writing, the switch is set (a layout effect) after this render
     if (!takeOpening(theme)) { setKind(null); return; }
     taken.current = theme;
     setKind(flourishOn(theme, settings, goal?.n ?? 0) ? 'on' : null);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- judged once, as the theme opens
-  }, [theme]);
+  }, [theme, quiet]);
   // a theme chosen again later is a new opening, even if this lane stayed mounted through the change away
   useEffect(() => () => { taken.current = null; }, [theme]);
 
@@ -89,7 +91,7 @@ export function ModeNotice() {
     return () => { window.clearTimeout(again); window.removeEventListener('resize', place); };
   }, [kind, theme, place]);
 
-  if (!kind) return null;
+  if (!kind || quiet) return null;
   const turnOff = () => {
     setFlourishOff(theme, true);
     setKind('off');

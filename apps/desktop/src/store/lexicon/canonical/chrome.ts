@@ -973,6 +973,8 @@ export const CANONICAL_CHROME = {
   flux3JackedNudge: 'Keep the signal · any word will do',
   flux3JackedLeave: 'Unplug',
   flux3JackedLeaveHint: 'Unplug ({key})',
+  // #149: the X's name in Free Write and Sprint ({mode} is the theme's own word for the mode)
+  writeLeave: 'Leave {mode}',
   ctxDelete: 'Delete',
   ctxDeleteBoard: 'Delete board',
   ctxUngroup: 'Ungroup',

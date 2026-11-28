@@ -23,6 +23,9 @@ const boot = async (app, theme) => {
   await app.evalJs("location.hash = '#/page/cm-page'");
   await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'the page', timeout: 12000 }).catch(() => {});
   await sleep(900);
+  // SUPERSEDED (#149, FIX, Nov 28: a page that opens writing draws no rail - in Flux that is Wire In - so the motion is read in Draft)
+  await app.evalJs("document.documentElement.hasAttribute('data-wz-write') && document.querySelector('[data-mode-key=\"draft\"]')?.click(); null");
+  await sleep(900);
 };
 const strip = (app) => app.evalJs(`(() => { const b = document.querySelector('.wz-strip [data-category="plan"]'); if (b) b.click(); return !!b; })()`);
 const PAGE = "(() => { const p = document.querySelector('.mode-page, .mode-pagecol'); if (!p) return null; const r = p.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map((x) => Math.round(x * 10) / 10).join(','); })()";

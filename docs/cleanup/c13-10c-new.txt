@@ -1133,3 +1133,5 @@ guideWalkAskHint=Ask about this step…
 guideWalkAsked=You asked:
 guideWalkAskTravels=An ask sends the structure’s name and "?" note, this step and its question, your note on it, the names of the steps beside it, and what you ask here. Nothing else of yours goes.
 guideWalkAskTravelsLabel=What travels when you ask
+# #149 (FIX, Nov 28): the X in Free Write and Sprint ({mode} is the theme's own word for the mode)
+writeLeave=Leave {mode}

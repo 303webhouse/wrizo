@@ -1,7 +1,7 @@
 import { liveBoxes } from '../store/boxTombstones';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useJacked, WIRE_PROMPT_EVENT } from '../flux3/jackIn';
+import { useWriteQuiet, WIRE_PROMPT_EVENT } from '../flux3/jackIn';
 import { useNavigate } from 'react-router-dom';
 import { useDeskLexicon } from '../store/deskLexicon';
 import type { JournalEntry, Project, Fact } from '../types';
@@ -221,7 +221,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText 
   }, [open]);
   useEffect(() => registerDrawer('tutor', () => setOpen(false)), []);
   // #147: Wire In has no menus - whatever asked for this one (search, a Part's link, a dock found on mount, a step's help), it is shut before it is painted
-  const wired = useJacked();
+  const wired = useWriteQuiet();   // #149: Free Write and Sprint too
   useLayoutEffect(() => { if (wired && (open || docked)) { setOpen(false); setDocked(false); } }, [wired, open, docked]);
   // the open panel's width, measured: flush to the paper's right edge where a usable panel fits, natural open-w (overlay) below that; null on a board and while docked (CSS owns those) [Tutor §11]
   const [panelWidthPx, setPanelWidthPx] = useState(null);
@@ -1060,8 +1060,8 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText 
                 {/* what travels when you ask: behind a "?" beside the Ask box, no standing text [Tutor §42] */}
                 <DrawerNote label="What travels when you ask">{t('tutorDisclosureBodyV4')}</DrawerNote>
               </div>
-              {/* #147: her "Prompts from the Operator" switch stands here, since Wire In draws no menu to hold it (Flux only: Wire In is Flux's) */}
-              {back && SPRINT_CONSULTANT && tutorTheme === 'flux' && (
+              {/* #147, #149: her "Prompts from the Operator" (Consultant) switch stands here, since Wire In, Free Write and Sprint draw no menu to hold it */}
+              {back && SPRINT_CONSULTANT && (
                 <button type="button" role="switch" className="wz-sprint-use" data-sprint-use aria-checked={consultantOn ? 'true' : 'false'} onClick={() => setWritingSettings({ consultant: !consultantOn })}>
                   <span className="wz-sprint-use-track" aria-hidden="true"><span className="wz-sprint-use-knob" /></span>
                   <span>{t('reorgSprintUse')}</span>
