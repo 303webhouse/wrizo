@@ -74,7 +74,13 @@ const press = async (app, selector) => {
   await sleep(450);
 };
 const move = async (app, selector) => { const p = await read(app, `window.__d.at(${J(selector)})`); if (!p) throw new Error('nothing to point at: ' + selector); await app.mouseMove(p.x, p.y); await sleep(350); };
-const key = async (app, name) => { await app.key(name); await sleep(300); };
+// Enter as a keyboard sends it (with its character), so a focused button is pressed; the driver's own key() sends no character and presses nothing
+const enter = async (app) => {
+  const p = { key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13 };
+  await app.cdp('Input.dispatchKeyEvent', { type: 'keyDown', ...p, text: '\r', unmodifiedText: '\r' });
+  await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', ...p });
+};
+const key = async (app, name) => { if (name === 'Enter') await enter(app); else await app.key(name); await sleep(300); };
 const frame = async (app, name) => {
   const dir = process.env.WS_FRAMES;
   if (!dir) return;
