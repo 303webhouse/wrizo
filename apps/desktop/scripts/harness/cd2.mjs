@@ -427,9 +427,8 @@ await withHarness(async (app) => {
   await app.evalJs("localStorage.setItem('wrizo-theme', 'flux')");
   await app.reload();
   await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'Prose page reloaded after theme switch' });
-  // SUPERSEDED (#149, FIX, Nov 28: in Flux this page opens in Wire In, which draws no rail - the picker is opened from Draft, and the page's saved mode is put back for what follows)
+  // SUPERSEDED (#149, FIX, Nov 28: in Flux this page opens in Wire In, which draws no rail - the picker is opened from Draft, and the page is put back in its writing mode for what follows)
   await sleep(600);
-  const s3Mode = await app.evalJs("(() => { const k = 'wrizo-mode-page-' + location.hash.split('/')[2].split('?')[0]; return [k, localStorage.getItem(k)]; })()");
   await app.evalJs("document.querySelector('[data-mode-key=\"draft\"]')?.click(); null");
   await sleep(900);
   await clickCategory(app, 'theme');
@@ -439,8 +438,9 @@ await withHarness(async (app) => {
     fluxCardAfterDrive?.locked === false && fluxCardAfterDrive?.disabled === false && fluxCardAfterDrive?.pressed === 'true', JSON.stringify(fluxCardAfterDrive));
   // Switch back so the rest of the suite runs on Arbor/Plateau (no cross-fixture bleed) - same
   // drive technique, not a click.
+  await app.evalJs("document.querySelector('[data-mode-key=\"freewrite\"]')?.click(); null");   // the page goes back to the mode it was in, for what follows
+  await sleep(600);
   await app.evalJs("localStorage.setItem('wrizo-theme', 'plateau')");
-  await app.evalJs(`(() => { const [k, v] = ${JSON.stringify(s3Mode)}; if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); return true; })()`);
   await app.reload();
   await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'Prose page reloaded, theme reset to Arbor' });
   await sleep(150);
