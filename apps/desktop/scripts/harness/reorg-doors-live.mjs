@@ -154,7 +154,7 @@ async function suite(app, theme) {
   ok('TICKS: no ticks row while no preset can use one' + tag, !ticks.row && ticks.boxes === 0, ticks);
 
   await backTo(app, id);
-  await press(app, '[data-door="story"]');
+  if (!(await read(app, 'window.__d.list()'))) await press(app, '[data-door="story"]');   // (still open from the "?" check: a second press would close it)
   await run(app, 'document.querySelector(\'[data-door-preset="short-story"]\').focus();');
   await key(app, 'Enter');
   await sleep(2500);
