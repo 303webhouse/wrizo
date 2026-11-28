@@ -1,0 +1,28 @@
+/* ===== #149 - FREE WRITE, SPRINT AND WIRE IN SHOW HER PAGE AND NOTHING ELSE (Nick, Nov 28: "get rid of all modes, rails, and Front and Back menus"; "Yes, remove them in Flux too").
+   While <html data-wz-write> (components/WriteQuiet.tsx): her page, her words, whatever progress the theme draws, and on demand the X, the prompt button and the B I U bar. Everything hidden is hidden with
+   visibility, so it takes no pointer and no Tab, and nothing moves: the page keeps its rect. ===== */
+:root[data-wz-write] :is(.chrome-top, .chrome-top *, .chrome-fade, .chrome-fade *, .desk-rail, .desk-rail *, .desk-frame-strip, .desk-frame-strip *, .desk-frame-corkboard, .desk-frame-corkboard *, .desk-frame-cascade-anchor, .desk-frame-cascade-anchor *,
+  .mode-dissolve, .mode-dissolve *, .chrome-handle, .machina2-nameplate, .machina2-nameplate *, .brand-mark, .wz-mark, .wz-flux-wordmark, .wz-glitch-switch, .wz-glitch-switch *, .reorg-search-door, .reorg-search-door *, .wz-pagecount, .wz-pagecount *){
+  visibility:hidden !important; opacity:0 !important; pointer-events:none !important; }
+:root[data-wz-write] :is(.desk-frame-sliver-anchor, .desk-frame-tutor-anchor, .desk-frame-tutor-panel-anchor){ display:none !important; }
+:root[data-wz-write]:not([data-flux3-x]) .wz-walk-chip{ visibility:hidden !important; }
+
+/* ARBOR AND MACHINA'S DRESS for Wire In's X, prompt button, prompt card and B I U bar (Flux wears its own, flux3/flux-wirein.css): the same places and sizes, each theme's colours */
+:root[data-wz-write][data-theme='plateau']{ --wq-ground:#F6EFDF; --wq-ink:#2B1D12; --wq-edge:#8A7455; --wq-choice:#56632E; --wq-radius:3px; }
+:root[data-wz-write][data-theme='plateau'][data-arbor2-room='night']{ --wq-ground:#2E2118; --wq-ink:#F2E9DA; --wq-edge:#6B5540; --wq-choice:#B8C48A; }
+:root[data-wz-write][data-theme='machina']{ --wq-ground:#1E262E; --wq-ink:#E6E8EA; --wq-edge:#46525E; --wq-choice:#FFB454; --wq-radius:0; }
+:root[data-wz-write]:not([data-theme='flux']) :is(.flux3-leave-x, .flux3-prompt-btn){ position:fixed; right:20px; bottom:20px; z-index:70; width:48px; height:48px; padding:0; border:0; border-radius:50%; background:transparent; color:var(--wq-ink); display:grid; place-items:center; cursor:pointer; opacity:0; pointer-events:none; transition:opacity .2s ease; }
+:root[data-wz-write]:not([data-theme='flux']) :is(.flux3-leave-x, .flux3-prompt-btn).flux3-prompt-btn{ right:76px; }
+:root[data-wz-write]:not([data-theme='flux']) :is(.flux3-leave-x, .flux3-prompt-btn)[data-on]{ opacity:1; pointer-events:auto; }
+:root[data-wz-write]:not([data-theme='flux']) :is(.flux3-leave-x, .flux3-prompt-btn) svg{ display:block; fill:none; stroke:currentColor; }
+:root[data-wz-write]:not([data-theme='flux']) :is(.flux3-leave-x, .flux3-prompt-btn) circle{ stroke-width:1.5; fill:var(--wq-ground); }
+:root[data-wz-write]:not([data-theme='flux']) :is(.flux3-leave-x, .flux3-prompt-btn) path{ stroke-width:1.5; stroke-linecap:square; stroke-linejoin:round; }
+:root[data-wz-write]:not([data-theme='flux']) :is(.flux3-leave-x, .flux3-prompt-btn):hover{ color:var(--wq-choice); }
+:root[data-wz-write]:not([data-theme='flux']) :is(.flux3-leave-x, .flux3-prompt-btn):focus-visible{ color:var(--wq-choice); outline:2px solid var(--wq-choice); outline-offset:-1px; }
+:root[data-wz-write]:not([data-theme='flux']) .flux3-prompt-card{ position:fixed; right:24px; bottom:84px; z-index:70; width:300px; max-width:calc(100vw - 48px); display:flex; gap:10px; align-items:flex-start; padding:14px 10px 14px 16px; box-sizing:border-box; background:var(--wq-ground); border:1px solid var(--wq-edge); border-radius:var(--wq-radius); color:var(--wq-ink); font-family:var(--font-ui); font-size:14px; line-height:1.5; }
+:root[data-wz-write]:not([data-theme='flux']) .flux3-prompt-card p{ margin:0; flex:1; }
+:root[data-wz-write]:not([data-theme='flux']) .flux3-prompt-card button{ flex:none; width:28px; height:28px; padding:0; background:none; border:0; color:var(--wq-ink); font-size:18px; line-height:1; cursor:pointer; }
+:root[data-wz-write]:not([data-theme='flux']) .flux3-selbar{ position:fixed; z-index:71; display:flex; width:116px; height:36px; box-sizing:border-box; background:var(--wq-ground); border:1px solid var(--wq-edge); border-radius:var(--wq-radius); }
+:root[data-wz-write]:not([data-theme='flux']) .flux3-selbar button{ flex:1; padding:0; background:none; border:0; color:var(--wq-ink); font-family:var(--font-ui); font-size:15px; cursor:pointer; }
+:root[data-wz-write]:not([data-theme='flux']) :is(.flux3-selbar button, .flux3-prompt-card button):is(:hover, :focus-visible){ color:var(--wq-choice); outline:1px solid var(--wq-choice); outline-offset:-2px; }
+@media (prefers-reduced-motion:reduce){ :root[data-wz-write] :is(.flux3-leave-x, .flux3-prompt-btn){ transition:none; } }

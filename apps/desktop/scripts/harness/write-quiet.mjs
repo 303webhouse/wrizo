@@ -25,7 +25,7 @@ const CONTROLS = `(() => { const seen = ${SEEN_EL}; const name = (e) => (String(
   const all = [...document.querySelectorAll('button, a[href], input, select, textarea, [role="tab"], [tabindex]')].filter((e) => !e.closest('.forward-only-editor') && !e.matches('.forward-only-editor'));
   const reach = all.filter((e) => e.tabIndex >= 0 && !e.disabled && !e.closest('[inert]') && e.getClientRects().length && getComputedStyle(e).visibility === 'visible');
   return { reach: reach.map(name), drawn: all.filter((e) => seen(e)).map(name) }; })()`;
-const GONE = ['.desk-mode-tab', '.reorg-top', '.desk-frame-strip', '.reorg-search-door', '.wz-pagecount', '.brand-mark', '.chrome-handle', '.gh-corner-glyph', '.wz-sliver-grip', '.wz-tutor-grip', '[data-mode-notice]', '.wz-glitch-switch'];
+const GONE = ['.desk-mode-tab', '.machina2-nameplate-mark', '.reorg-top', '.desk-frame-strip', '.reorg-search-door', '.wz-pagecount', '.brand-mark', '.chrome-handle', '.gh-corner-glyph', '.wz-sliver-grip', '.wz-tutor-grip', '[data-mode-notice]', '.wz-glitch-switch'];
 
 const THEMES = [['plateau', 'Arbor'], ['machina', 'Machina'], ['flux', 'Flux']];
 

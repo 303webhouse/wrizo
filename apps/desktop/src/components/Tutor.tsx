@@ -1,7 +1,7 @@
 import { liveBoxes } from '../store/boxTombstones';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useJacked, WIRE_PROMPT_EVENT } from '../flux3/jackIn';
+import { useWriteQuiet, WIRE_PROMPT_EVENT } from '../flux3/jackIn';
 import { useNavigate } from 'react-router-dom';
 import { useDeskLexicon } from '../store/deskLexicon';
 import type { JournalEntry, Project, Fact } from '../types';
@@ -221,7 +221,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText 
   }, [open]);
   useEffect(() => registerDrawer('tutor', () => setOpen(false)), []);
   // #147: Wire In has no menus - whatever asked for this one (search, a Part's link, a dock found on mount, a step's help), it is shut before it is painted
-  const wired = useJacked();
+  const wired = useWriteQuiet();   // #149: Free Write and Sprint too
   useLayoutEffect(() => { if (wired && (open || docked)) { setOpen(false); setDocked(false); } }, [wired, open, docked]);
   // the open panel's width, measured: flush to the paper's right edge where a usable panel fits, natural open-w (overlay) below that; null on a board and while docked (CSS owns those) [Tutor §11]
   const [panelWidthPx, setPanelWidthPx] = useState(null);
