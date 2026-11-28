@@ -16,7 +16,7 @@ import { useTheme } from '../../store/theme';
 // section 7, shared across themes (Fable, Nov 22, 1:40 am): "Use theme progress tracker · the goal · the timer · progress".
 export const SESSION_ROWS: Record<PageStage, ('goal' | 'counts' | 'timer' | 'progress' | 'tracker')[]> = {
   sprint: ['tracker', 'goal', 'counts', 'timer', 'progress'],
-  build: ['tracker', 'goal', 'timer', 'progress'],
+  build: ['tracker', 'goal', 'counts', 'timer', 'progress'],   // #149: 'what it counts' stood only in SPRINT, which has no menus now
   edit: ['tracker', 'progress'],
 };
 

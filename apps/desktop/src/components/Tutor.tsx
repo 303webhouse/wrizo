@@ -1060,8 +1060,8 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText 
                 {/* what travels when you ask: behind a "?" beside the Ask box, no standing text [Tutor §42] */}
                 <DrawerNote label="What travels when you ask">{t('tutorDisclosureBodyV4')}</DrawerNote>
               </div>
-              {/* #147: her "Prompts from the Operator" switch stands here, since Wire In draws no menu to hold it (Flux only: Wire In is Flux's) */}
-              {back && SPRINT_CONSULTANT && tutorTheme === 'flux' && (
+              {/* #147, #149: her "Prompts from the Operator" (Consultant) switch stands here, since Wire In, Free Write and Sprint draw no menu to hold it */}
+              {back && SPRINT_CONSULTANT && (
                 <button type="button" role="switch" className="wz-sprint-use" data-sprint-use aria-checked={consultantOn ? 'true' : 'false'} onClick={() => setWritingSettings({ consultant: !consultantOn })}>
                   <span className="wz-sprint-use-track" aria-hidden="true"><span className="wz-sprint-use-knob" /></span>
                   <span>{t('reorgSprintUse')}</span>

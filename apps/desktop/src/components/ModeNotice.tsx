@@ -10,7 +10,7 @@ import { flourishPinned, flourishWanted, setFlourishOff } from '../store/flouris
 import { useWritingGoal } from '../store/writingGoal';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { takeOpening } from '../store/modeNotice';
-import { useWriteQuiet } from '../flux3/jackIn';
+import { getWriteQuiet, useWriteQuiet } from '../flux3/jackIn';
 
 const ON_MS = 6000;    // the notice
 const OFF_MS = 8000;   // the line after Turn off: a sentence longer to read
@@ -34,7 +34,7 @@ export function ModeNotice() {
   const quiet = useWriteQuiet();   // #149: nothing but her page while she free-writes, so the notice waits (the opening is not taken) and stands when she leaves
 
   useEffect(() => {
-    if (quiet || taken.current === theme) return;
+    if (getWriteQuiet() || taken.current === theme) return;   // read live: on a page opened writing, the switch is set (a layout effect) after this render
     if (!takeOpening(theme)) { setKind(null); return; }
     taken.current = theme;
     setKind(flourishOn(theme, settings, goal?.n ?? 0) ? 'on' : null);

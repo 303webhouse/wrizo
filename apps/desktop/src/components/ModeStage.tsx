@@ -213,11 +213,11 @@ export function ModeStage({ mode, words, pageId, surfaceRef, focused, pageTitle,
   //     : stageTheme !== 'flux' && (mode === 'journal' || mode === 'drafting') && settings.typewriter;
   // Flux keeps its own rule (Wire In needs a page: a pageId-less Flux surface runs nothing); every other theme runs it for the whole of Free Write.
   const typewriterRun = stageTheme === 'flux' ? fluxJack && mode === 'journal' : mode === 'journal';
+  // typewriterOn is the paper Typewriter as the format bar and the gear read it: Free Write outside Flux (Flux's Wire In never locked the format bar)
+  const typewriterOn = typewriterRun && !fluxJack;
   // #149 (Nick, Nov 28): Free Write, Sprint and Wire In show her page and nothing else. Wire In always did; Free Write and Sprint take it where the redesigned desk is on (every theme, by default)
   const reorgTop = useReorgTop();
   const quietWrite = pageId != null && typewriterRun && (stageTheme === 'flux' || reorgTop);
-  // typewriterOn is the paper Typewriter as the format bar and the gear read it: Free Write outside Flux (Flux's Wire In never locked the format bar)
-  const typewriterOn = typewriterRun && !fluxJack;
   // ... and Flux's Jacked In is the free-writing MODE: it runs the Typewriter whatever the setting says, and BUILD (Draft) never does (typewriterRun is typewriterOn in every other theme)
   // the zoom: on the framed prose page Typewriter scales the same page ~1.6x by a transform, so no line reflows and the editor never unmounts (page primacy's one exception); entering tucks both drawers [ModeStage §7]
   const zoomed = !!framed && typewriterRun;
