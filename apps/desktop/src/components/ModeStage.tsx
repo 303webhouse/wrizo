@@ -9,6 +9,8 @@ import type { ProgressMetric, FadeDepth, ProgressStyle } from '../store/writingS
 // FLUX WIRE IN (Fable, Nov 12 6:50 pm) - a mount point only: in Flux a page's free-writing mode is Wire In, the Corridor (src/flux3/FluxJackedIn.tsx); no flag, and in no other theme anything mounts
 import { fluxJackMode } from '../flux3/jackIn';
 import { FluxJackedIn } from '../flux3/FluxJackedIn';
+import { WriteQuiet } from './WriteQuiet';
+import { useReorgTop } from '../reorg/useReorg';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { useAssistResponse } from '../store/aiAssist';
 import { ChromeHandle } from './WritingShell';
@@ -213,6 +215,9 @@ export function ModeStage({ mode, words, pageId, surfaceRef, focused, pageTitle,
   const typewriterRun = stageTheme === 'flux' ? fluxJack && mode === 'journal' : mode === 'journal';
   // typewriterOn is the paper Typewriter as the format bar and the gear read it: Free Write outside Flux (Flux's Wire In never locked the format bar)
   const typewriterOn = typewriterRun && !fluxJack;
+  // #149 (Nick, Nov 28): Free Write, Sprint and Wire In show her page and nothing else. Wire In always did; Free Write and Sprint take it where the redesigned desk is on (every theme, by default)
+  const reorgTop = useReorgTop();
+  const quietWrite = pageId != null && typewriterRun && (stageTheme === 'flux' || reorgTop);
   // ... and Flux's Jacked In is the free-writing MODE: it runs the Typewriter whatever the setting says, and BUILD (Draft) never does (typewriterRun is typewriterOn in every other theme)
   // the zoom: on the framed prose page Typewriter scales the same page ~1.6x by a transform, so no line reflows and the editor never unmounts (page primacy's one exception); entering tucks both drawers [ModeStage §7]
   const zoomed = !!framed && typewriterRun;
@@ -420,7 +425,7 @@ export function ModeStage({ mode, words, pageId, surfaceRef, focused, pageTitle,
     if (!scroll || !ed) return;
     const target = e.target as HTMLElement | null;
     // #147: words she has just selected (a drag, a double press) stay selected - Wire In marks them (the selection bar, Ctrl+B/I/U); a plain press has no selection by now and still sends her to the end
-    const held = fluxJack && typewriterRun ? document.getSelection() : null;
+    const held = quietWrite ? document.getSelection() : null;   // #149: Free Write and Sprint too
     if (held && !held.isCollapsed && held.anchorNode && ed.contains(held.anchorNode)) return;
     // Typewriter is forward-only: a press anywhere on the page, text included, puts the caret at the END of her text, never mid-page
     if (fluxJack && typewriterRun && target && ed.contains(target)) { ed.focus({ preventScroll: true }); const at = editorPlainText(ed).length; requestAnimationFrame(() => { if (ed.isConnected) setCaretOffset(ed, at, { preventScroll: true }); }); return; }
@@ -687,6 +692,7 @@ export function ModeStage({ mode, words, pageId, surfaceRef, focused, pageTitle,
       </div>
 
       {pageId != null && <FluxJackedIn on={typewriterRun} scrollRef={scrollRef} unitCount={words} />}
+      {pageId != null && <WriteQuiet on={quietWrite} />}
 
       {/* Connect AI — stub entry point (no provider wired in B3). */}
       {!framed && connectOpen && (

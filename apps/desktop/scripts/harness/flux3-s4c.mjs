@@ -493,7 +493,10 @@ try { await withHarness(async (app) => {
   const srcHints = fs.readFileSync(new URL('../../src/flux3/FluxJackedHints.tsx', import.meta.url), 'utf8');
   const srcJack = fs.readFileSync(new URL('../../src/flux3/jackIn.ts', import.meta.url), 'utf8');
   const codeOnly = (s) => s.split('\n').filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l)).join('\n');
-  const oneSource = /e\.key === LEAVE_KEY\b/.test(srcIn) && /leaveKeyNow\(\)/.test(srcHints) && /export const LEAVE_KEY = 'Escape'/.test(srcJack) && !/unplug/i.test(codeOnly(srcHints)) && /flux3JackedExit/.test(srcHints);
+  // SUPERSEDED (#149, FIX, Nov 28: the Esc and F9 handler moved to flux3/useLeaveKeys.ts, shared with Free Write and Sprint; FluxJackedIn calls it). The original, verbatim:
+  //  const oneSource = /e\.key === LEAVE_KEY\b/.test(srcIn) && /leaveKeyNow\(\)/.test(srcHints) && /export const LEAVE_KEY = 'Escape'/.test(srcJack) && !/unplug/i.test(codeOnly(srcHints)) && /flux3JackedExit/.test(srcHints);
+  const srcKeys = fs.readFileSync(new URL('../../src/flux3/useLeaveKeys.ts', import.meta.url), 'utf8');
+  const oneSource = /e\.key === LEAVE_KEY\b/.test(srcKeys) && /useLeaveKeys\(jackedIn\)/.test(srcIn) && /leaveKeyNow\(\)/.test(srcHints) && /export const LEAVE_KEY = 'Escape'/.test(srcJack) && !/unplug/i.test(codeOnly(srcHints)) && /flux3JackedExit/.test(srcHints);
   ok('EXIT-KEY the key the line names is the key that leaves (pressed, it leaves to BUILD), the handler and the line read one constant (jackIn.ts), and the words come through the lexicon (no literal in the component)', !!namedKey && kLeft.left && oneSource && namesLeavingKey(exN.text), JSON.stringify({ named: named && named[1], kLeft: kLeft.left, oneSource }));
   ok('MUT-EXIT the key reader goes RED when the line names a key that does not leave (F4, DEL) and green on the real ones', !namesLeavingKey('WIRED IN · F4 TO UNPLUG') && !namesLeavingKey('WIRED IN · DEL TO UNPLUG') && namesLeavingKey('WIRED IN · ESC TO UNPLUG') && namesLeavingKey('WIRED IN · F9 TO UNPLUG'), '');
 

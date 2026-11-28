@@ -34,7 +34,7 @@ export function makeClients(env) {
   const grader = env.TUTOR_EVAL_GRADER_API_KEY ? new Anthropic({ apiKey: env.TUTOR_EVAL_GRADER_API_KEY, baseURL: env.TUTOR_EVAL_GRADER_BASE_URL || undefined, maxRetries: 0 }) : null;
   return {
     reply, grader,
-    replyModel: env.TUTOR_EVAL_MODEL || 'deepseek-v4-flash',
+    replyModel: env.TUTOR_EVAL_MODEL || 'deepseek-flash',
     graderModel: env.TUTOR_EVAL_GRADER_MODEL || 'claude-fable-5-2',
   };
 }
