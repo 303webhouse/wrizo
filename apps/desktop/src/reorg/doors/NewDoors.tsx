@@ -13,7 +13,7 @@ import {
   type DoorId, type FamilyId, type LibraryItem, type ListedDoor, type Ticks,
 } from './doorData';
 import { recentUsed, rememberUsed, toggleTick, useTicks } from './doorMemory';
-import { DoorArt, ScratchRule } from './doorArt';
+import { DoorArt } from './doorArt';
 
 // THE DOOR CARDS (PRESETS-B, build item 8; Fable's brief presets-doors-brief-nov28.md, only what it marks APPROVED; Nick, Nov 28, 10:45 am: "Start building the approved door cards now"). NEW DOC, in the DOCS tab:
 // Blank · Story · Script · Paper · Work · Guide as six cards, then More, the three ticks (once they have a job), a hairline, New Board. The same six doors, order and act in every theme; only the dress differs (styles/26-new-doors.css).
@@ -219,8 +219,8 @@ export function NewDoors({ onBlank, onGuide, onBoard, onMake }: NewDoorsProps) {
         {arbor ? (
           <div className="wz-doors-head">
             <span className="wz-doors-kicker">{t('doorKicker')}</span>
-            <h3 className="wz-doors-which">{t('doorWhich')}</h3>
-            <ScratchRule />
+            {/* NICK'S OWN LETTERING (arbor-lettering-brief.md section 3): the drawing is a mask filled with the heading's colour; the words stay for screen readers */}
+            <h3 className="wz-doors-which"><span className="wz-doors-sr">{t('doorWhich')}</span><span className="wz-doors-hand" aria-hidden="true" /></h3>
           </div>
         ) : <div className="wz-reorg-group-head">{t('reorgNewDocHeading')}</div>}
         <div className="wz-doors-grid">
@@ -233,9 +233,9 @@ export function NewDoors({ onBlank, onGuide, onBoard, onMake }: NewDoorsProps) {
                   aria-expanded={isListed(d) ? (open === d ? 'true' : 'false') : undefined} onClick={() => press(d)}
                   onPointerMove={(e) => { if (e.pointerType !== 'touch' && play !== d) setPlay(d); }} onPointerLeave={() => setPlay((p) => (p === d ? null : p))}
                   onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) setPlay(d); }} onBlur={() => setPlay((p) => (p === d ? null : p))}>
-                  {flux && <span className="wz-door-bar">{word}<span className="wz-door-channel" aria-hidden="true">{t('doorChannel').replace('{n}', two(i + 1))}</span></span>}
+                  {flux && <span className="wz-door-bar"><span className="wz-door-tag" aria-hidden="true">{t(WORD[d])}</span><span className="wz-door-channel" aria-hidden="true">{t('doorChannel').replace('{n}', two(i + 1))}</span></span>}
                   <DoorArt door={d} theme={theme} />
-                  {!flux && word}
+                  {word}
                   <span className="wz-door-hint" data-door-hint="">{t(HINT[d])}</span>
                 </button>
                 {rowDoor && doorList(rowDoor)}

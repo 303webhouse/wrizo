@@ -1,54 +1,55 @@
 import type { DoorId } from './doorData';
 
-// THE DOOR PICTURES (PRESETS-B, item 8; the brief's section 2, "draw them to these words as inline SVG": the Wrizors' frame source is not on this laptop). Decoration only: the door's word and hint are real text beside them.
-// ARBOR: six doorways in one hand (64 grid, a thin cream line, 1.3). Each path is drawn once on hover (pathLength 1), then the door's own small motion plays on the part classed `wz-art-move`.
+// THE DOOR PICTURES (PRESETS-B, item 8; matched to the Wrizors' full sheets, presets-full-{arbor,flux,machina}-v2.png, Nov 28: "where your door art differs from theirs, theirs wins"). Decoration only: the door's word and hint are real text beside them.
+// ARBOR: six small doorways in one hand (64 grid, a thin cream line). Each path is drawn once on hover (pathLength 1), then the door's own small motion plays on the part classed `wz-art-move`.
 // FLUX and MACHINA: the same six icons on the 24 grid - a page, an open book, a clapperboard, a mortarboard, a briefcase, a compass. Their line, colour and ends are the theme's own (styles/26-new-doors.css).
 
 const L = { pathLength: 1 } as const;
-const ARCH = 'M18 58 V28 A14 14 0 0 1 46 28 V58';
-const FLOOR = 'M10 58 H54';
+const ARCH = 'M19 52 V26 A13 13 0 0 1 45 26 V52';
+const FLOOR = 'M12 52 H52';
 
 function doorway(door: DoorId) {
   switch (door) {
     case 'blank': return (<>
       <path {...L} d={ARCH} /><path {...L} d={FLOOR} />
-      <path className="wz-art-move wz-art-inner" d="M23 58 V30 A9 9 0 0 1 41 30 V58" strokeDasharray="2 3" />
+      <path className="wz-art-move wz-art-inner" d="M25 52 V28 A7 7 0 0 1 39 28 V52" strokeDasharray="2.5 2.5" />
     </>);
     case 'story': return (<>
       <path {...L} d={ARCH} /><path {...L} d={FLOOR} />
-      <path className="wz-art-move wz-art-path" {...L} d="M27 58 C27 51 40 50 37 43 C35 39 29 39 31 34 C32 32 33 31 33 28" />
+      <circle className="wz-art-dot" cx="32" cy="23" r="2.4" />
+      <path className="wz-art-move wz-art-path" {...L} d="M32 25 C32 30 29 32 31 36 C33 40 34 42 32 46 C31 48 31 50 32 52" />
     </>);
     case 'script': return (<>
       <path {...L} d={ARCH} /><path {...L} d={FLOOR} />
-      <path {...L} d="M19 26 Q25 32 32 26 Q39 32 45 26" />
-      <path className="wz-art-move wz-art-curtain-l" {...L} d="M31 29 C27 38 27 46 21 56 M26 29 C24 38 23 46 21 56" />
-      <path className="wz-art-move wz-art-curtain-r" {...L} d="M33 29 C37 38 37 46 43 56 M38 29 C40 38 41 46 43 56" />
+      <path {...L} d="M20 23 C25 30 39 30 44 23" />
+      <path className="wz-art-move wz-art-curtain-l" {...L} d="M23 27 C28 34 28 44 24 52" />
+      <path className="wz-art-move wz-art-curtain-r" {...L} d="M41 27 C36 34 36 44 40 52" />
     </>);
     case 'paper': return (<>
-      <path {...L} d="M9 23 L32 9 L55 23 Z" /><path {...L} d="M11 27 H53" />
-      <g className="wz-art-move wz-art-columns"><path {...L} d="M16 27 V54 M26 27 V54 M38 27 V54 M48 27 V54" /></g>
-      <path {...L} d="M10 55 H54 M7 59 H57" />
+      <path {...L} d="M13 23 L32 13 L51 23 Z" /><path {...L} d="M14 27 H50" />
+      <g className="wz-art-move wz-art-columns"><path {...L} d="M18 27 V52 M27 27 V52 M37 27 V52 M46 27 V52" /></g>
+      <path {...L} d={FLOOR} />
     </>);
     case 'work': return (<>
-      <path {...L} d="M18 58 V10 H46 V58" /><path {...L} d={FLOOR} />
-      <g className="wz-art-move wz-art-leaf"><path {...L} d="M18 10 L37 16 V54 L18 58 Z" /><circle cx="33" cy="35" r="1.4" /></g>
+      <path {...L} d="M17 15 H47" /><path {...L} d="M21 52 V15 M43 15 V52" /><path {...L} d={FLOOR} />
+      <g className="wz-art-move wz-art-leaf"><path {...L} d="M21 17 L34 21 V52" /><circle cx="30" cy="35" r="1.6" /></g>
     </>);
     case 'guide': return (<>
-      <path {...L} d="M22 58 V36 A10 10 0 0 1 42 36 V58" /><path {...L} d={FLOOR} />
-      <path className="wz-art-move wz-art-star" {...L} d="M32 5 L34.4 12 L41.5 12.4 L36 17 L38 24 L32 20 L26 24 L28 17 L22.5 12.4 L29.6 12 Z" />
-      <path {...L} d="M13 58 V48 M13 49 C7 47 8 39 13 37 C18 39 19 47 13 49 M51 58 V48 M51 49 C45 47 46 39 51 37 C56 39 57 47 51 49" />
+      <path {...L} d="M20 52 V31 A12 12 0 0 1 44 31 V52" /><path {...L} d={FLOOR} />
+      <path className="wz-art-move wz-art-star" {...L} d="M32 8 L34.4 13 L32 18 L29.6 13 Z M27 13 L32 15.4 L37 13 L32 10.6 Z" />
+      <path {...L} d="M13 52 V41 M13 46 L9 40 M13 44 L16.5 39 M51 52 V41 M51 46 L55 40 M51 44 L47.5 39" />
     </>);
   }
 }
 
 function icon(door: DoorId) {
   switch (door) {
-    case 'blank': return <path d="M6 3 H14 L18 7 V21 H6 Z M14 3 V7 H18" />;
-    case 'story': return <path d="M12 7 C10 5 6 5 3 6 V18 C6 17 10 17 12 19 C14 17 18 17 21 18 V6 C18 5 14 5 12 7 Z M12 7 V19" />;
-    case 'script': return <path d="M4 10 H20 V20 H4 Z M4 10 L3.2 6.2 L18.8 3 L19.6 6.8 L4 10 M7.5 5.4 L10 8.8 M12.5 4.4 L15 7.8" />;
-    case 'paper': return <path d="M2 9 L12 4 L22 9 L12 14 Z M6 11 V16 C9 19 15 19 18 16 V11 M22 9 V15" />;
-    case 'work': return <path d="M3 8 H21 V19 H3 Z M9 8 V5 H15 V8 M3 13 H21 M11 12 V14.5 H13 V12" />;
-    case 'guide': return <><circle cx="12" cy="12" r="9" /><path d="M15.5 8.5 L13.4 13.4 L8.5 15.5 L10.6 10.6 Z" /></>;
+    case 'blank': return <path d="M5 2.5 H14.5 L19 7 V21.5 H5 Z M14.5 2.5 V7 H19" />;
+    case 'story': return <path d="M12 6 C9.5 3.8 6 3.6 3 5 V19 C6 17.6 9.5 17.8 12 20 C14.5 17.8 18 17.6 21 19 V5 C18 3.6 14.5 3.8 12 6 Z M12 6 V20" />;
+    case 'script': return <path d="M3.5 11 H20.5 V21 H3.5 Z M3.5 11 L4.8 6.8 L20 4.6 L20.5 11 M8.6 6.3 L7 11 M12.4 5.7 L10.8 11 M16.2 5.2 L14.6 11" />;
+    case 'paper': return <path d="M2 9.5 L12 4.5 L22 9.5 L12 14.5 Z M6.5 12 V17.5 C9 20 15 20 17.5 17.5 V12 M21.5 10 V17" />;
+    case 'work': return <path d="M3 8 H21 V20 H3 Z M9 8 V5 H15 V8 M3 13.5 H21 M11 12.4 H13 V14.6 H11 Z" />;
+    case 'guide': return <><circle cx="12" cy="12" r="10" /><path d="M12 2 V4 M12 20 V22 M2 12 H4 M20 12 H22 M16 8 L13.4 13.4 L8 16 L10.6 10.6 Z" /></>;
   }
 }
 
@@ -57,9 +58,4 @@ export function DoorArt({ door, theme }: { door: DoorId; theme: string }) {
     return <svg className="wz-door-art wz-door-art--arbor" data-door-art={door} viewBox="0 0 64 64" aria-hidden="true" focusable="false">{doorway(door)}</svg>;
   }
   return <svg className="wz-door-art wz-door-art--icon" data-door-art={door} viewBox="0 0 24 24" aria-hidden="true" focusable="false">{icon(door)}</svg>;
-}
-
-/** Arbor's hand-drawn scratch rule under "Which door?". */
-export function ScratchRule() {
-  return <svg className="wz-doors-scratch" viewBox="0 0 160 8" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M2 5 C30 2 52 6 82 4 C108 2 134 5 158 3 M18 7 C50 5 86 7 124 6" /></svg>;
 }
