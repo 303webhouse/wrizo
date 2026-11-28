@@ -234,6 +234,9 @@
 @media (hover:none) and (pointer:coarse){ .wz-row-grip{ opacity:.45; } }   /* touch: no hover to wait for */
 .wz-back-plan-num, .reorg-pubparts-name{ user-select:none; }
 .wz-grip-row > .wz-back-plan-num, .wz-grip-row > .reorg-pubparts-name{ cursor:grab; touch-action:none; }
+/* Q3 (Fable, Nov 28: yes): the Plan row's Remove shows with the grip. Its own class holds it at opacity 0 (19-beginnings.css), which hid it from a pointer too. */
+.wz-grip-row:hover .wz-back-plan-acts .wz-graft-x, .wz-grip-row:focus-within .wz-back-plan-acts .wz-graft-x{ opacity:.85; }
+@media (hover:none) and (pointer:coarse){ .wz-back-plan-acts .wz-graft-x{ opacity:.45; } }
 .wz-grip-row[data-row-dragging]{ opacity:.55; }
 .wz-grip-row[data-row-over='before']{ box-shadow:inset 0 2px 0 var(--text-hi); }
 .wz-grip-row[data-row-over='after']{ box-shadow:inset 0 -2px 0 var(--text-hi); }
