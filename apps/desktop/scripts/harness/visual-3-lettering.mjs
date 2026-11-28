@@ -30,7 +30,8 @@ const PAGE = `(() => {
     doors: () => [...document.querySelectorAll('.arbor2-front-doors .arbor2-door')].map((b) => {
       const hand = b.querySelector('.arbor2-door-hand'), word = b.querySelector('.arbor2-door-word'), sketch = b.querySelector('.arbor2-door-sketch');
       const w = word && word.getBoundingClientRect();
-      return { name: (b.textContent || '').trim(), box: rect(b), colour: getComputedStyle(b).color, hit: hit(b),
+      const c = b.getBoundingClientRect(), tall = [-11.5, 11.5].every((dy) => document.elementFromPoint(c.x + c.width / 2, c.y + c.height / 2 + dy) === b);
+      return { name: (b.textContent || '').trim(), box: rect(b), colour: getComputedStyle(b).color, hit: hit(b), tall,
         hand: hand ? { file: (mask(hand) || '').split('/').pop(), url: mask(hand), ink: getComputedStyle(hand).backgroundColor, box: rect(hand), shown: shown(hand), hidden: hand.getAttribute('aria-hidden'), anim: getComputedStyle(hand).animationName, size: getComputedStyle(hand).maskSize } : null,
         wordHidden: !!word && w.width <= 1.5 && w.height <= 1.5, sketchShown: shown(sketch) };
     }),
@@ -142,7 +143,7 @@ await withHarness(async (app) => {
   await part('C6 a narrow window', async () => {
     await front({ authed: false, width: 375, height: 740 });
     const d = await v('doors()'), c = await v('create()');
-    ok('C6 [375]: the doors and the link stand inside the window, apart, each pressable', !!c && c.box.x >= 0 && c.box.r <= c.vw && c.hit && d.length === 2 && d.every((x) => x.box.x >= 0 && x.box.r <= c.vw && x.hit && x.box.h >= 24) && d[1].box.x >= d[0].box.r && c.box.y >= d[1].box.b - 1, { c, d: d.map((x) => x.box) });
+    ok('C6 [375]: the doors and the link stand inside the window, apart, each pressable', !!c && c.box.x >= 0 && c.box.r <= c.vw && c.hit && d.length === 2 && d.every((x) => x.box.x >= 0 && x.box.r <= c.vw && x.hit && x.tall) && d[1].box.x >= d[0].box.r && c.box.y >= d[1].box.b - 1, { c, d: d.map((x) => ({ ...x.box, tall: x.tall })) });
   });
 
   // THE MOOD HEADING

@@ -878,6 +878,8 @@
 :root[data-arbor2][data-theme='plateau'] .arbor2-door{ all:unset; position:absolute; box-sizing:border-box; display:flex; align-items:center; justify-content:center; pointer-events:auto; cursor:pointer;
   color:#EFE4CB; transition:color .16s ease; }
 :root[data-arbor2][data-theme='plateau'] .arbor2-door:focus-visible{ outline:none; }
+/* a press area of 24 px or more where the drawing is small (a phone): around the door, so the drawing and its place are unchanged */
+:root[data-arbor2][data-theme='plateau'] .arbor2-door::after{ content:''; position:absolute; left:50%; top:50%; width:max(100%, 24px); height:max(100%, 24px); translate:-50% -50%; }
 :root[data-arbor2][data-theme='plateau'] .arbor2-door:disabled{ cursor:default; opacity:.5; }
 :root[data-arbor2][data-theme='plateau'] .arbor2-front-doors[data-mode='splash'] .arbor2-door{ pointer-events:none; }
 :root[data-arbor2][data-theme='plateau'] .arbor2-front-doors[data-mode='splash'] .arbor2-door:disabled{ opacity:1; }
