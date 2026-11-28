@@ -365,7 +365,7 @@ function Plan({ t, words, id, parts, open }: { t: T; words: Words; id: string; p
   return (
     <ol className="mc-list">
       {rows.map((r) => (
-        <li key={r.key} className="mc-plan" data-depth={r.depth} data-here={r.partId === open ? '' : undefined} style={{ marginLeft: Math.min(r.depth, 4) * 14 }}>
+        <li key={r.key} className="mc-plan" data-depth={r.depth} data-done={r.written ? '' : undefined} data-here={r.partId === open ? '' : undefined} style={{ marginLeft: Math.min(r.depth, 4) * 14 }}>
           <span className="mc-tick" aria-hidden={r.written ? undefined : true}>{r.written ? '✓' : ''}</span>
           <span className={['mc-plan-text', r.title ? (r.depth === 0 ? 'mc-plan-head' : '') : 'mc-dim'].filter(Boolean).join(' ')}>{r.title || r.hint || words.untitled}</span>
           {r.partId
@@ -516,7 +516,7 @@ function AddSheet({ t, words, defaultBoard, onClose, onSent }: { t: T; words: Wo
           )}
           {choosing && inDoc && docPlaces && (
             <div className="mc-pick">
-              <button type="button" className="mc-back mc-ib" aria-label={t('mobileBack')} onClick={() => setInDoc(null)}><Icon name="back" /></button>
+              <button type="button" className="mc-back mc-pick-back" onClick={() => setInDoc(null)}><Icon name="back" size={20} />{t('mobileBack')}</button>
               <h2 className="mc-h2">{docs.find((d) => d.id === inDoc)?.name}</h2>
               {docPlaces.kind === 'many' && <ul className="mc-list">{docPlaces.boards.map((b) => boardRow(b.id))}</ul>}
               {docPlaces.kind === 'none' && (

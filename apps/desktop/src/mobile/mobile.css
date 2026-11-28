@@ -99,11 +99,12 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 .mc-shell .mc-script p { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px; white-space: pre-wrap; }
 
 /* the Plan, read only */
-.mc-plan { min-height: 52px; display: flex; align-items: center; gap: 12px; padding: 2px 8px; border: 2px solid transparent; border-bottom-color: var(--mc-line); }
+.mc-plan { min-height: 52px; display: flex; align-items: center; gap: 12px; margin-bottom: 1px; padding: 2px 8px; border: 2px solid transparent; box-shadow: 0 1px 0 var(--mc-line); }
 .mc-plan[data-here] { border-color: var(--mc-brass); border-radius: 4px; box-shadow: 0 0 0 1px var(--mc-ring); }
 .mc-tick { flex: none; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--mc-line2); border-radius: 3px; font-size: 15px; font-weight: 700; }
 .mc-plan-text { flex: 1; min-width: 0; font-size: 15px; overflow-wrap: anywhere; }
 .mc-plan-head { font-weight: 600; }
+.mc-plan[data-done]:not([data-here]) .mc-plan-text { color: var(--mc-dim); }
 .mc-plan[data-here] .mc-plan-text { font-weight: 600; }
 .mc-shell button.mc-plan-part { flex: none; max-width: 42%; min-height: 48px; padding: 0 2px; text-align: right; font: 400 12px/1.35 'IBM Plex Mono', ui-monospace, monospace; color: var(--mc-dim); text-decoration: underline; }
 .mc-plan[data-here] button.mc-plan-part { color: var(--mc-tx); }
@@ -158,6 +159,7 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 .mc-dest b { font-size: 16px; font-weight: 600; }
 .mc-dest u { flex: none; font-size: 14px; font-weight: 600; }
 .mc-pick { border-top: 1px solid var(--mc-line); }
+.mc-shell button.mc-pick-back { min-height: 48px; display: inline-flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 500; }
 .mc-pick .mc-h2 { margin: 14px 0 4px; }
 .mc-shell .mc-row[aria-pressed='true'] .mc-name { font-weight: 700; }
 .mc-shell .mc-row[aria-pressed='true'] > svg { color: var(--mc-brass); }

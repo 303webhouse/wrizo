@@ -280,7 +280,7 @@ try {
     A.offline = true;
     await click('.mc-plus'); await type('from the train, no signal'); await click('[data-send]');
     ok('WAIT the note waits with its mark', await until("document.querySelector('[data-waiting]') && document.body.innerText.includes('from the train, no signal')", 'the waiting mark'));
-    await look('16-desk-waiting', '390x844', true);
+    await look('16-desk-waiting', '390x844', 'dark');
     ok('WAIT nothing reached the account', cardsWithText('from the train, no signal').length === 0);
     await reload();
     ok('WAIT it survives a reload with no signal (the companion opens, the note is there)', await until("document.querySelector('[data-waiting]') && document.body.innerText.includes('from the train, no signal')", 'the note after a reload'));
@@ -302,7 +302,7 @@ try {
     // ok('KIND the Mobile row says Board', await until("document.querySelector('[data-mobile-board] .mc-where')?.textContent === 'Board'", 'the kind on the Mobile row', 3000));
     ok('KIND the Mobile row says Canvas', await until("document.querySelector('[data-mobile-board] .mc-where')?.textContent === 'Canvas'", 'the kind on the Mobile row', 3000));
     ok('MOBILE Desk shows the Mobile Board', await until("document.querySelector('[data-mobile-board]')", 'the Mobile row'));
-    await click('[data-mobile-board]'); await look('17-mobile-board', '390x844', true);
+    await click('[data-mobile-board]'); await look('17-mobile-board', '390x844', 'dark');
 
     // renamed at the desk: the next note makes a new one
     const first = boards().find((b) => b.text === 'Mobile');
