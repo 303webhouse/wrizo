@@ -11,6 +11,7 @@ import { hidePlanCard, unhidePlanCard } from '../../store/grafts';
 import { REORG } from '../flag';
 import { ensureDoc } from '../parts';
 import { docOfPage, partOfRow, toPartHref } from './planPart';
+import { openInText } from '../pageStage';
 import { connectedBoardIds } from './planConnected';
 import type { PlanPreset } from './planPresets';
 import { PresetsMenu } from './PresetsMenu';
@@ -122,6 +123,7 @@ function BackPlanImpl({ entry }: { entry: JournalEntry }) {
   }, [rows, folded]);
 
   // "-> PART": W2's "Write this" aimed at the Doc (planPart.ts). A row that has its Part opens it; otherwise the door opens a fresh page in this Doc for the card, named for the row.
+  // Both open in Draft (Flux's Text), never Free Write (Wire In): #151, Nick, Nov 28, the same rule and path as the Guide's door (#146, reorg/pageStage.ts).
   // The press writes nothing for the Part (her first word births it and the link in one act); a page with no Doc of her own is made one first, as the Parts list's "New part" does.
   const docNow = docOfPage(pageId);
   // THE GROUPS (planConnected.ts): each other board connected to this Page, its cards in THAT board's own order. A view: nothing here moves, renames or removes a card (that is done on the board itself); a group's row has the door and the tick only.
@@ -134,7 +136,7 @@ function BackPlanImpl({ entry }: { entry: JournalEntry }) {
   const toPart = (r: { boxId: string; title: string }, boardId: string | null = snap.boardId): void => {
     flushNow();
     const have = partOfRow(boardId, r.boxId, docNow);
-    if (have) { const e = getJournalEntry(have.id); if (e) navigate(routeForEntry(e)); return; }
+    if (have) { openInText(have.id); const e = getJournalEntry(have.id); if (e) navigate(routeForEntry(e)); return; }
     if (!boardId) return;
     let into = docNow;
     if (!into) {
@@ -143,7 +145,7 @@ function BackPlanImpl({ entry }: { entry: JournalEntry }) {
       into = made.docId;
       flushNow();
     }
-    navigate(toPartHref(into, boardId, r.boxId, r.title, getJournalEntry(pageId)?.pageType === 'script' ? 'screenplay' : null));
+    navigate(toPartHref(into, boardId, r.boxId, r.title, getJournalEntry(pageId)?.pageType === 'script' ? 'screenplay' : null, true));
   };
 
   return (
