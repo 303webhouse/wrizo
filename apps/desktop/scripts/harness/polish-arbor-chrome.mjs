@@ -188,10 +188,10 @@ await withHarness(async (app) => {
   // P8 - the page is the same box in every skin at the same window: the paper's size does not depend on which menu is drawn.
   // Arbor's paper as `main` painted it BEFORE this change (measured Oct 27 on the box, red run: docs/evidence/polish-arbor-chrome/red-on-main.txt).
   // (Arbor sits 1 px higher than Flux and Machina on main already - a separate matter - so Arbor is held to ITS OWN old rect, and to the others' size.)
-  // SUCCESSOR (#143; Fable, Nov 28, Q1 B): the page is a new Doc in Free Write, whose zoom now goes further so that her smaller-laid type reads large, keeping 121 px of desk each side. These are those
+  // SUCCESSOR (#143, Q1 A): the page is a new Doc in Free Write, whose zoom now goes further so that her smaller-laid type reads large, as far as the rail's clearance allows. These are those
   // rects; the claim is the same (the menus change nothing about the page). The original, verbatim:
   // const MAIN = { '1366x768': { x: 187, y: 107, w: 992, h: 897.6 }, '1920x1080': { x: 420.4, y: 107, w: 1079.3, h: 1396.7 } };
-  const MAIN = { '1366x768': { x: 161, y: 107, w: 1044.4, h: 897.6 }, '1920x1080': { x: 221, y: 107, w: 1478, h: 1396.8 } };
+  const MAIN = { '1366x768': { x: 92, y: 107, w: 1182, h: 897.6 }, '1920x1080': { x: 174.2, y: 107, w: 1571.5, h: 1396.8 } };
   for (const k of Object.keys(MAIN)) {
     const p = papers[k], w = MAIN[k];
     ok(`P8 @ ${k}: THE PAGE DOES NOT MOVE OR RESIZE - Arbor's paper is the very rect main painted (${JSON.stringify(w)}); the menus changed, the page did not`,

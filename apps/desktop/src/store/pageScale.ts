@@ -66,8 +66,9 @@ export function pageYieldFor(centre: number, k: number, leftLimit: number | null
 // #143: her type is laid out TYPE_SCALE times smaller, so the Typewriter zooms that much more to keep today's size on screen. Where the whole page must stay clear
 // of the rail it goes only as far as that allows (`share` 1); Flux's Wire In keeps today's size, the paper's blank margins passing under the rail, her words never
 // (`share`: the text column's part of the paper). Never less than the zoom as it was.
-// Outside Flux it also keeps `side` px of desk each side (ZOOM_DOCK_SIDE: Fable, Nov 28, Q1 B - the rail's survey still docks beside the zoomed page), her type then painting a little smaller.
-export const ZOOM_DOCK_SIDE = 121;   // the docking floor (Cascade.tsx DOCK_FLOOR_PX, 120), and one for rounding
+// Outside Flux it can also keep `side` px of desk each side (ZOOM_DOCK_SIDE). Q1 A (Nov 28): 0 - her type paints as large as the rail's clearance allows, and the rail's survey docks only where that
+// leaves room. Q1 B is 121 (the docking floor, Cascade.tsx DOCK_FLOOR_PX 120, and one for rounding).
+export const ZOOM_DOCK_SIDE = 0;
 export function zoomForType(zoom: number, k: number, stageW: number, sideInset: number, share: number, side = 0): number {
   if (!(stageW > 0) || !(k > 0)) return zoom;
   const gutter = Math.max(ZOOM_GUTTER, 2 * (Math.max(0, sideInset) + ZOOM_CLEAR), 2 * side);

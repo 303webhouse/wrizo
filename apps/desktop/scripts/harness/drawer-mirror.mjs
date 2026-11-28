@@ -386,8 +386,11 @@ await withHarness(async (app) => {
     await escape(app); await sleep(300);
     return { zoom: g && g.zoom, roomL: g && g.page && g.stage ? Math.round(g.page.left - g.stage.left) : null, survey, docked };
   };
-  const cdRoom = await dockAt(1366, 768);
-  ok('CD: on a ZOOMED page at 1366 the painted page leaves 120px+ on its left, and the Cascade\'s survey DOCKS there (its floor reads the painted page, not the stage-wide column)',
+  // SUCCESSOR (#143, Q1 A): the zoomed page now leaves under 120 px at 1366, so the survey docks only where there is room: read in a wide, short window, the claim unchanged. The original lines, verbatim:
+  // const cdRoom = await dockAt(1366, 768);
+  // ok('CD: on a ZOOMED page at 1366 the painted page leaves 120px+ on its left, and the Cascade\'s survey DOCKS there (its floor reads the painted page, not the stage-wide column)',
+  const cdRoom = await dockAt(1920, 900);
+  ok('CD [successor]: on a ZOOMED page at 1920x900 the painted page leaves 120px+ on its left, and the Cascade\'s survey DOCKS there (its floor reads the painted page, not the stage-wide column)',
     !!cdRoom && cdRoom.zoom && cdRoom.roomL >= 120 && cdRoom.survey && cdRoom.docked === 'true', J(cdRoom));
   const cdTight = await dockAt(1100, 900);
   ok('CD (control): on a ZOOMED page at 1100 the painted page leaves under 120px, and the dock is REFUSED (the survey closes instead) - the floor still bites',
