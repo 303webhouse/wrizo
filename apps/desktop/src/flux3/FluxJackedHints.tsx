@@ -13,6 +13,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { prefersReducedMotion } from '../store/ambianceDial';
+import { useTheme } from '../store/theme';
 import { EXIT_FADE_MS, EXIT_LINE_MS, keyLabel, leaveJackedIn, leaveKeyNow, WIRE_PROMPT_EVENT, X_SHOWN_ATTR, X_STILL_MS } from './jackIn';
 import { FluxSelectionBar } from './FluxSelectionBar';
 import { FluxNudge } from './FluxNudge';
@@ -34,8 +35,10 @@ function ExitLine() {
   return createPortal(<div className="flux3-exit-line" data-flux3-exit-line="" data-phase={phase}>{text}</div>, document.body);
 }
 
-function LeaveX() {
+// #149: Free Write and Sprint draw this same pair (components/WriteQuiet.tsx), named for their own mode
+export function LeaveX() {
   const { t } = useDeskLexicon();
+  const flux = useTheme() === 'flux';
   const ref = useRef<HTMLButtonElement | null>(null);
   const ask = useRef<HTMLButtonElement | null>(null);
   useEffect(() => {
@@ -55,13 +58,16 @@ function LeaveX() {
     const rest = () => { if ([ref.current, ask.current].some((b) => b && (b.matches(':hover') || b.matches(':focus-visible')))) still = window.setTimeout(rest, X_STILL_MS); else set(false); };
     const onMove = () => { if (!showing) set(true); window.clearTimeout(still); still = window.setTimeout(rest, X_STILL_MS); };
     const onKey = (e: KeyboardEvent) => { if (showing && isTypingKey(e)) set(false); };
+    const onDown = (e: PointerEvent) => { if (e.pointerType !== 'mouse') onMove(); };   // a touch has no move: a tap brings them
+    document.addEventListener('pointerdown', onDown, { capture: true, passive: true });
     document.addEventListener('pointermove', onMove, { capture: true, passive: true });
     document.addEventListener('keydown', onKey, { capture: true, passive: true });
-    return () => { window.clearTimeout(still); document.documentElement.removeAttribute(X_SHOWN_ATTR); document.removeEventListener('pointermove', onMove, { capture: true }); document.removeEventListener('keydown', onKey, { capture: true }); };
+    return () => { window.clearTimeout(still); document.documentElement.removeAttribute(X_SHOWN_ATTR); document.removeEventListener('pointermove', onMove, { capture: true }); document.removeEventListener('pointerdown', onDown, { capture: true }); document.removeEventListener('keydown', onKey, { capture: true }); };
   }, []);
   if (typeof document === 'undefined') return null;
   // the hover hint names the key that works in her browser, as the entry line does (draft 23, 6a.11)
-  const hint = t('flux3JackedLeaveHint').replace('{key}', keyLabel(leaveKeyNow()));
+  const name = flux ? t('flux3JackedLeave') : t('writeLeave').replace('{mode}', t('modeFreeWrite'));
+  const hint = flux ? t('flux3JackedLeaveHint').replace('{key}', keyLabel(leaveKeyNow())) : `${name} (${keyLabel(leaveKeyNow())})`;
   return createPortal(
     <>
       {/* #148: one writing prompt, on her press only (the press stays hers: her caret stays on the page) */}
@@ -69,7 +75,7 @@ function LeaveX() {
         onMouseDown={(e) => e.preventDefault()} onClick={() => window.dispatchEvent(new CustomEvent(WIRE_PROMPT_EVENT))}>
         <svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" focusable="false"><circle cx="20" cy="20" r="19" /><path d="M12 14 H28 V25 H20 L15 29 V25 H12 Z M16 18 H24 M16 21 H22" fill="none" /></svg>
       </button>
-      <button ref={ref} type="button" className="flux3-leave-x" data-flux3-leave="" tabIndex={-1} aria-label={t('flux3JackedLeave')} title={hint} onClick={leaveJackedIn}>
+      <button ref={ref} type="button" className="flux3-leave-x" data-flux3-leave="" tabIndex={-1} aria-label={name} title={hint} onClick={leaveJackedIn}>
         <svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" focusable="false"><circle cx="20" cy="20" r="19" /><path d="M13 13 L27 27 M27 13 L13 27" /></svg>
       </button>
     </>,

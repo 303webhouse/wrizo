@@ -94,6 +94,8 @@ const BODY = "(() => { const b = document.querySelector('.wz-tutor-panel .wz-tut
 // const PLAN_ROWS = "(() => [...document.querySelectorAll('[data-back-plan] [data-plan-row]')].map((r) => ({ id: r.dataset.planRow, depth: Number(r.dataset.planDepth), num: r.querySelector('.wz-back-plan-num')?.textContent, name: (r.querySelector('[data-plan-name]')?.value ?? r.querySelector('[data-plan-name]')?.textContent), up: !r.querySelector('[data-plan-up]')?.disabled, down: !r.querySelector('[data-plan-down]')?.disabled, indent: !r.querySelector('[data-plan-indent]')?.disabled, outdent: !r.querySelector('[data-plan-outdent]')?.disabled })))()";
 const PLAN_ROWS = "(() => [...document.querySelectorAll('[data-back-plan] > .wz-back-plan-list > [data-plan-row]')].map((r) => ({ id: r.dataset.planRow, depth: Number(r.dataset.planDepth), num: r.querySelector('.wz-back-plan-num')?.textContent, name: (r.querySelector('[data-plan-name]')?.value ?? r.querySelector('[data-plan-name]')?.textContent), up: !r.querySelector('[data-plan-up]')?.disabled, down: !r.querySelector('[data-plan-down]')?.disabled, indent: !r.querySelector('[data-plan-indent]')?.disabled, outdent: !r.querySelector('[data-plan-outdent]')?.disabled })))()";
 const boardCards = (e) => ((e && e.boxes) || []).filter((b) => b.kind === 'text' && !b.deletedAt).slice().sort((a, b) => (a.seq ?? 0) - (b.seq ?? 0));
+// #150: the keyboard's move, on the row's grip
+const altOn = (app, row, key) => app.evalJs(`(() => { const g = document.querySelector('[data-plan-row="${row}"] [data-row-grip]'); if (!g) return false; g.focus(); g.dispatchEvent(new KeyboardEvent('keydown', { key: '${key}', altKey: true, bubbles: true, cancelable: true })); return true; })()`);
 
 await withHarness(async (app) => {
   await seed(app);
@@ -166,24 +168,34 @@ await withHarness(async (app) => {
   // ---- PLAN ---------------------------------------------------------------------------------------------------------------------------
   await tab(app, 'plan');
   const rows0 = await app.evalJs(PLAN_ROWS);
-  ok('P1: the Plan tab - numbered rows in the board\'s own order (1 Alpha, 2 Beta, 3 Gamma), the first cannot go up and the last cannot go down',
-    rows0.length === 3 && rows0.map((r) => `${r.num} ${r.name}`).join('|') === '1 Alpha|2 Beta|3 Gamma' && !rows0[0].up && rows0[0].down && rows0[2].up && !rows0[2].down && !rows0[0].indent && rows0[1].indent && rows0.every((r) => !r.outdent), JSON.stringify(rows0));
+  // SUPERSEDED (#150, Nick, Nov 28: no move arrows): P1 to P3b read and pressed the rows' Up, Down, Indent and Outdent buttons, which are gone. The moves are the same writes, made with Alt+arrows on
+  // the row's grip (reorg-150-grips.mjs proves the grip, the drag, the announcement and Undo). Each original line is kept verbatim above its successor.
+//   ok('P1: the Plan tab - numbered rows in the board\'s own order (1 Alpha, 2 Beta, 3 Gamma), the first cannot go up and the last cannot go down',
+//     rows0.length === 3 && rows0.map((r) => `${r.num} ${r.name}`).join('|') === '1 Alpha|2 Beta|3 Gamma' && !rows0[0].up && rows0[0].down && rows0[2].up && !rows0[2].down && !rows0[0].indent && rows0[1].indent && rows0.every((r) => !r.outdent), JSON.stringify(rows0));
+  const arrowless = await app.evalJs("document.querySelectorAll('[data-back-plan] > .wz-back-plan-list :is([data-plan-up], [data-plan-down], [data-plan-indent], [data-plan-outdent])').length");
+  const gripCount = await app.evalJs("document.querySelectorAll('[data-back-plan] > .wz-back-plan-list > [data-plan-row] > [data-row-grip]').length");
+  ok('P1 [successor: #150]: the Plan tab - numbered rows in the board\'s own order (1 Alpha, 2 Beta, 3 Gamma), each with one grip and no move arrow',
+    rows0.length === 3 && rows0.map((r) => `${r.num} ${r.name}`).join('|') === '1 Alpha|2 Beta|3 Gamma' && gripCount === 3 && arrowless === 0, JSON.stringify({ rows0, gripCount, arrowless }));
 
-  await click(app, '[data-plan-row="a1"] [data-plan-down]'); await sleep(500);
+// await click(app, '[data-plan-row="a1"] [data-plan-down]'); await sleep(500);
+  await altOn(app, 'a1', 'ArrowDown'); await sleep(500);
   const rows1 = await app.evalJs(PLAN_ROWS);
   const seqs = boardCards(await app.evalJs(ENTRY('bm-own'))).map((c) => `${c.id}:${c.seq}`).join();
   ok('P2: Move down on Alpha puts the rows Beta, Alpha, Gamma, saved as the cards\' seq (the board\'s Outline order)',
     rows1.map((r) => r.name).join() === 'Beta,Alpha,Gamma' && seqs === 'a2:0,a1:1,a3:2', JSON.stringify({ rows1: rows1.map((r) => r.name), seqs }));
-  await click(app, '[data-plan-row="a1"] [data-plan-up]'); await sleep(500);
+// await click(app, '[data-plan-row="a1"] [data-plan-up]'); await sleep(500);
+  await altOn(app, 'a1', 'ArrowUp'); await sleep(500);
   const rows1b = await app.evalJs(PLAN_ROWS);
   ok('P2b: Move up puts Alpha back first', rows1b.map((r) => r.name).join() === 'Alpha,Beta,Gamma', JSON.stringify(rows1b.map((r) => r.name)));
 
-  await click(app, '[data-plan-row="a3"] [data-plan-indent]'); await sleep(500);
+// await click(app, '[data-plan-row="a3"] [data-plan-indent]'); await sleep(500);
+  await altOn(app, 'a3', 'ArrowRight'); await sleep(500);
   const rows2 = await app.evalJs(PLAN_ROWS);
   const own2 = boardCards(await app.evalJs(ENTRY('bm-own')));
   ok('P3: Indent puts Gamma under Beta (number 2.1, depth 1, parentId saved)',
     rows2.map((r) => `${r.num}:${r.depth}`).join() === '1:0,2:0,2.1:1' && own2.find((c) => c.id === 'a3')?.parentId === 'a2', JSON.stringify({ rows2: rows2.map((r) => `${r.num}:${r.depth}`), parent: own2.find((c) => c.id === 'a3')?.parentId }));
-  await click(app, '[data-plan-row="a3"] [data-plan-outdent]'); await sleep(500);
+// await click(app, '[data-plan-row="a3"] [data-plan-outdent]'); await sleep(500);
+  await altOn(app, 'a3', 'ArrowLeft'); await sleep(500);
   const rows2b = await app.evalJs(PLAN_ROWS);
   const own2b = boardCards(await app.evalJs(ENTRY('bm-own')));
   ok('P3b: Outdent puts Gamma back at the top level, right after Beta (3), and the parent is gone', rows2b.map((r) => `${r.num} ${r.name}`).join('|') === '1 Alpha|2 Beta|3 Gamma' && !own2b.find((c) => c.id === 'a3')?.parentId, JSON.stringify(rows2b.map((r) => `${r.num} ${r.name}`)));

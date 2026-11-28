@@ -21,6 +21,14 @@ export function fluxJackMode(theme: string): boolean { return theme === 'flux'; 
 /** FluxJackedIn asks its host page to leave Jacked In for BUILD on the same doc (an Esc tap, F9); the page editor owns the mode. */
 export const LEAVE_JACK_EVENT = 'flux3-leave-jack';
 
+/** #149: she is in a free-writing mode (Free Write, Sprint, Wire In), so the app draws her page and her words and no menus. components/WriteQuiet.tsx writes it; the rail, the two menus, the editor's marking keys and the
+ *  "on" notice read it. Nothing is saved. (`jacked` stays Flux's own: the corridor, the dark tone, the terminal.) */
+export const WRITE_ATTR = 'data-wz-write';
+let quiet = false;
+export function getWriteQuiet(): boolean { return quiet; }
+export function setWriteQuiet(on: boolean): void { if (quiet === on) return; quiet = on; emit(); }
+export function useWriteQuiet(): boolean { return useSyncExternalStore(subscribe, getWriteQuiet, getWriteQuiet); }
+
 /** #147: the selection bar asks the page to mark the selected words. */
 export const WIRE_FORMAT_EVENT = 'flux3-wire-format';
 /** #148: the prompt button beside the X asks the Operator's tab (components/Tutor.tsx) for one writing prompt. */

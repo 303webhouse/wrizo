@@ -1,0 +1,8 @@
+Train L19 deploy, Nov 28 2026, 4:15 pm to 4:16 pm MT (23:15:17Z to 23:16:35Z), from the laptop.
+git 250f12776 = train-l19-1 = main 08e0d7c57 + FIX fix-149-write-quiet 2b430cc1a (#149 and the Distraction Free blocks fix) + POLISH polish/150-grips b899350eb (#150) + TUTOR-B tutor/14-model-name 57afc4320. No conflicts. Railway deployment 6a9dd761-f204-46a2-9162-54ac9e66de5d.
+Word: Fable, Nov 28 2:15 pm (cut L19, deploy on green) and 4:09 pm (Q30: A, deploy 250f12776 as it is); orders file.
+The full pair: 46191960879 on 250f12776. 567/572 default, 569/572 parked. Not clean: flux-v2-part2 and polish10-14-frames (always allowed); tutor-model-name, no verdict on both legs (7 PASS, 0 FAIL, no VERIFY line: TUTOR-B owes the line); item211 C1 and drawers-p1-live L2 (253 ms against about 250), default leg only. Re-run alone, 46198144086: both green on both legs. Chat 1 read pair-merged.
+Browserless 46191942179 SUCCESS. Laptop on 250f12776: frozen install, tsc desktop and server, build:web, c13-standing 11/11, seed-guard, hooks-order, hooks-order-ast; 151 browser-free files, all exit 0 but six that stop for want of a box turn. wa-red-* and reorg-parts-unit were left out of that pass.
+After: /healthz 200 build index-e_V7seEk; served index-e_V7seEk.js 1538453 B md5 a518f80e2430 and index-Di0YD0Zr.css 557757 B md5 ad09ddb5bb01, byte-identical to the tested build:web; the desk's bundle is still index-*; smoke-login PASS 6/6; boot log: listening, no error.
+Client and server (apps/server/src/env.ts, the model default). TUTOR_MODEL is not set on Railway, so the new default, deepseek-flash, applies. No database change.
+Roll-back target: train L18b, git fe1cafad8, railway 73abfe65-3fbd-4503-8201-e22c49b3ed5a.

@@ -4627,3 +4627,11 @@ Evidence: `docs/evidence/box-logs/arbor-turn4-82f4bed2/` (the turn log with the 
 **Caught on the way:** a shell sitting inside `dist-web/assets` on Windows blocks the next `build:web`; run gates and sweeps from a folder outside `dist-web`.
 **Not tried:** L18b by Nick on the live site.
 **Open:** L19 (FIX: #149, Free Write, Sprint and Wire In without menus, rails or mode tabs in all three themes; Distraction Free stops the signal blocks in Wire In). Evidence: `docs/evidence/box-logs/deploy-train-l18b-fe1cafad/`.
+
+## (335) TRAIN L19 IS LIVE: `git 250f12776 (train-l19-1) · railway 6a9dd761-f204-46a2-9162-54ac9e66de5d`, bundle `index-e_V7seEk`, smoke PASS 6/6, served assets identical to the tested build — 2026-11-28 23:16Z / Nov 28, 4:16 pm MT (chat 1)
+**Healthz + bundle + smoke for Fable: `/healthz` 200, build `index-e_V7seEk`; JS 1538453 B md5 `a518f80e2430`; CSS `index-Di0YD0Zr.css` 557757 B md5 `ad09ddb5bb01`; `GET /m/` signed out 200; signed-out Tutor calls 401; `smoke-login.mjs` PASS 6/6. Roll-back point: train L18b, `git fe1cafad8 · railway 73abfe65`.**
+**What is in it:** #149 (Free Write, Sprint and Wire In show her page, words and progress only, all three themes); Distraction Free stops the signal blocks in Wire In; #150 (drag grips replace the move arrows); the Tutor asks for `deepseek-flash`.
+**Since (334):** nothing recorded from Nick about L18b on the live site.
+**Caught on the way:** a new check with no `VERIFY:` line reads as no verdict in the pair, however many PASS lines it prints.
+**Not tried:** L19 by Nick on the live site, and no live AI call was made after the deploy. A real Tutor question is the next try.
+**Open:** L20 (door cards, #151, Arbor lettering; waits on Nick's look; carries TUTOR-B's verdict line); Machina's Run in Sprint (FIX); L21. Evidence: `docs/evidence/box-logs/deploy-train-l19-250f1277/`.
