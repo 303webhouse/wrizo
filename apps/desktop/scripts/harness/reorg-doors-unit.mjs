@@ -155,6 +155,15 @@ function suite(src) {
     const none = /\{mark && <span className="wz-row-mark"/.test(d);
     return { pass: map && left && none, detail: J({ map, left, none }) };
   });
+  // "IT MAKES" ON MORE'S PRESET ROWS (Fable, Nov 28, 6:58 pm): the same plate and rules, one in the whole tab, never by touch; the search box keeps its focus
+  t('MOREPLATE', () => {
+    const d = src.doors;
+    const same = /plateOf\(x\.id\)/.test(d) && /data-plate-list/.test(d) && (d.match(/useState<string \| null>\(null\);\s*\/\/ the one preset/g) ?? []).length === 1;
+    const touch = /onPointerMove: \(e[^)]*\) => \{ if \(e\.pointerType !== 'touch'\) rest\(key, e\.clientY\); \}/.test(d);
+    const leave = /data-plate-list="" onPointerLeave=\{\(e\) => unplate\(e\.currentTarget\)\}/.test(d);
+    const reset = /setQuery\(e\.target\.value\); setPlate\(null\)/.test(d);
+    return { pass: same && touch && leave && reset, detail: J({ same, touch, leave, reset }) };
+  });
   t('NOHOLE', () => {
     const d = noComments(src.doors);
     const css = noComments(src.css);
@@ -206,6 +215,7 @@ const MUTANTS = [
   ['a mark box stands empty', 'ROWMARK', swap('doors', '{mark && <span className="wz-row-mark"', '{<span className="wz-row-mark"')],
   // SUPERSEDED (PRESETS-B, Nov 28, part 2 B5: the slot the mutant rewrote is gone.) The original, verbatim:
   // ['a placeholder stands where no note is', 'NOHOLE', swap('doors', 'data-door-mark=""', 'data-door-mark="" data-x="wz-door-why--none"')],
+  ['a finger opens a More row', 'MOREPLATE', swap('doors', "if (e.pointerType !== 'touch') rest(key, e.clientY);", 'rest(key, e.clientY);')],
   ['a placeholder stands where no note is', 'NOHOLE', swap('doors', 'className="wz-door-why"', 'className="wz-door-why wz-door-why--none"')],   // [successor]
   ['search forgets the search words', 'SEARCH', swap('data', "searchWordsOf(kind, id)", '[]')],
   ['Board starts on', 'TICKS', swap('data', 'board: false }', 'board: true }')],
