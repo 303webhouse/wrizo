@@ -9,6 +9,9 @@ import { GuidePanel } from '../GuidePanel';
 import { newGuideDoc } from '../presetGuideActs';
 import type { GuidePick } from '../presetGuide';
 import { openWalk } from '../walk/walkDoor';
+import { playPresetArrival } from '../PresetArrival';
+import { presetMark, structureMark } from '../doors/shapeMarks';
+import { PRESETS, presetParts } from '../docKinds';
 import { planOfPage, walksToContinue } from '../walk/walkData';
 import { structureOfPlan } from '../walk/structureOfPlan';
 import { liveBoxes } from '../../store/boxTombstones';
@@ -128,6 +131,10 @@ export function DocsPanel({ subject, navigate, travelFromCascade, closeCascade }
     // a departure she can walk back from in one tap, when what she left is a page that exists
     const from = getJournalEntry(subject.entry.id);
     navigate(routeForEntry(made), from?.text.trim() ? { state: { fromBoardId: from.id, fromBoardTitle: firstLine(from.text).slice(0, 60) } } : undefined);
+    // the second after she presses (part 2, B4): the mark and its Parts, once, over the page that is already there; not under the walk, which has its own screen
+    const mark = structureMark(pick.structure) ?? presetMark(pick.preset);
+    const preset = PRESETS.find((x) => x.id === pick.preset);
+    if (!guided && mark) playPresetArrival({ pageId: made.id, mark, parts: preset ? presetParts(preset, pick.style ?? 'none') : [] });
     if (guided) openWalk(made.id);
   };
   // CONTINUE YOUR GUIDE (the walk's frames, state K): every Doc with a saved place; its x takes the place off (the Plan and every word stay)

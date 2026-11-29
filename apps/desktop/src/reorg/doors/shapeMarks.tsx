@@ -43,7 +43,8 @@ const HAND = {
   flux: { sw: 1, cap: 'butt', join: 'miter', node: 'solder' },
 } as const;
 
-export function ShapeMark({ name, theme, size }: { name: MarkName; theme: string; size: number }) {
+export function ShapeMark({ name, theme, size, draw }: { name: MarkName; theme: string; size: number; /** its strokes can be drawn on one by one (each measures 1) */ draw?: boolean }) {
+  const one = draw ? 1 : undefined;
   const m = MARKS[name] as unknown as Mark;
   const hand = theme === 'plateau' ? HAND.plateau : theme === 'flux' ? HAND.flux : HAND.machina;
   const sc = 24 / size;   // the widths are screen px; the box is 40 x 24
@@ -59,13 +60,13 @@ export function ShapeMark({ name, theme, size }: { name: MarkName; theme: string
     <svg className="wz-shape" data-mark={name} width={(size * 40) / 24} height={size} viewBox="0 0 40 24" aria-hidden="true" focusable="false">
       {(m.p ?? []).map((d) => (
         <g key={d}>
-          <path d={d} {...line} />
-          {nib && <path d={d} {...line} strokeWidth={sw * 0.55} transform="translate(0.35,0.45)" opacity={0.45} />}
+          <path d={d} {...line} pathLength={one} />
+          {nib && <path d={d} {...line} pathLength={one} strokeWidth={sw * 0.55} transform="translate(0.35,0.45)" opacity={0.45} />}
         </g>
       ))}
       {(m.c ?? []).map(([cx, cy, r]) => (
         <g key={`${cx}-${cy}-${r}`}>
-          <circle cx={cx} cy={cy} r={r} {...line} />
+          <circle cx={cx} cy={cy} r={r} {...line} pathLength={one} />
           {nib && <circle cx={cx + 0.4} cy={cy + 0.4} r={r} {...line} strokeWidth={sw * 0.5} opacity={0.4} />}
           {m.ticks ? <path d={spokes(cx, cy, r, m.ticks)} {...line} /> : null}
         </g>

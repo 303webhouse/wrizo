@@ -1,0 +1,27 @@
+/* (every delay below is counted from her PRESS: --wz-late is how long after it the overlay could be drawn) */
+/* THE SECOND AFTER SHE PRESSES (PRESETS-B, presets look part 2, section B4; reorg/PresetArrival.tsx). An overlay over the whole window: it takes no room and catches no pointer. 0.2-0.6 s the mark is drawn; 0.4-0.9 s the lines run to the
+   gutter and each Part arrives; 0.8-1.1 s everything fades; the host removes it at 1.1 s. One drawing, no flashing, no sound. Reduced motion and Distraction Free never mount it. */
+.wz-arrive{ position:fixed; inset:0; z-index:120; pointer-events:none; overflow:hidden; animation:wz-arrive-away .28s ease calc(.8s - var(--wz-late, 0ms)) forwards; --wz-arrive:#3F6183; --wz-arrive-ink:var(--text-hi); }
+.wz-arrive-lines{ position:absolute; inset:0; }
+.wz-arrive-line{ fill:none; stroke:var(--wz-arrive); stroke-width:1; stroke-opacity:.75; stroke-dasharray:1; stroke-dashoffset:1; animation:wz-arrive-draw .45s ease calc(.4s + var(--wz-i) * .02s - var(--wz-late, 0ms)) forwards; }
+.wz-arrive-part{ opacity:0; animation:wz-arrive-in .14s ease calc(.6s + var(--wz-i) * .02s - var(--wz-late, 0ms)) forwards; }
+.wz-arrive-part rect{ fill:var(--wz-arrive); }
+.wz-arrive-part text{ fill:var(--wz-arrive-ink); font:11px var(--font-contentLabel); }
+.wz-arrive-spark{ fill:var(--wz-arrive); opacity:0; animation:wz-arrive-in .05s linear calc(.4s - var(--wz-late, 0ms)) forwards; }
+.wz-arrive-mark{ position:absolute; display:inline-flex; color:var(--wz-arrive); --wz-mark-ground:transparent; }
+.wz-arrive-mark .wz-shape{ overflow:visible; }
+.wz-arrive-mark .wz-shape [pathLength]{ stroke-dasharray:1; stroke-dashoffset:1; animation:wz-arrive-draw .4s ease calc(.2s - var(--wz-late, 0ms)) forwards; }
+.wz-arrive-mark .wz-shape :is(rect, ellipse){ opacity:0; animation:wz-arrive-in .12s ease calc(.52s - var(--wz-late, 0ms)) forwards; }
+@keyframes wz-arrive-draw{ to{ stroke-dashoffset:0; } }
+@keyframes wz-arrive-in{ to{ opacity:1; } }
+@keyframes wz-arrive-away{ to{ opacity:0; } }
+/* each theme's hand, in a colour that reads on the page's own tone */
+[data-theme='machina'][data-page='dark'] .wz-arrive{ --wz-arrive:#9DB8CF; }
+[data-theme='plateau'] .wz-arrive{ --wz-arrive:#6E7F35; --wz-arrive-ink:var(--text-hi); }
+[data-theme='plateau'][data-page='dark'] .wz-arrive{ --wz-arrive:#C9D39A; }
+[data-theme='plateau'] .wz-arrive-part text{ font-family:var(--font-prose); font-size:13px; }
+[data-theme='flux'] .wz-arrive{ --wz-arrive:#0090BF; }
+[data-theme='flux'][data-page='dark'] .wz-arrive{ --wz-arrive:#00C2FF; }
+[data-theme='flux'] .wz-arrive-part text{ font-family:var(--font-chromeLabel); font-size:10px; letter-spacing:.1em; text-transform:uppercase; }
+/* a belt over the host's own gate: reduced motion draws nothing */
+@media (prefers-reduced-motion: reduce){ .wz-arrive{ display:none; } }
