@@ -30,7 +30,7 @@ function load(src, stubs = {}) {
   return m.exports;
 }
 const SRC = {
-  data: rd('reorg/doors/doorData.ts'), panel: rd('reorg/panels/DocsPanel.tsx'), doors: rd('reorg/doors/NewDoors.tsx'), memory: rd('reorg/doors/doorMemory.ts'),
+  data: rd('reorg/doors/doorData.ts'), marks: rd('reorg/doors/shapeMarks.tsx'), panel: rd('reorg/panels/DocsPanel.tsx'), doors: rd('reorg/doors/NewDoors.tsx'), memory: rd('reorg/doors/doorMemory.ts'),
   css: rd('styles/26-new-doors.css'), kinds: rd('reorg/docKinds.ts'), plans: rd('reorg/backMenu/planPresets.ts'), words: rd('reorg/searchWords.ts'),
   chrome: rd('store/lexicon/canonical/chrome.ts'), arbor: rd('store/lexicon/overrides/arborReorg.ts'), flux: rd('store/lexicon/overrides/fluxReorg.ts'),
 };
@@ -147,6 +147,14 @@ function suite(src) {
     const face = /\.wz-note-eg\{[^}]*font-family:var\(--font-prose\)/.test(src.css) && /\.wz-note-eg\{[^}]*border-left:2px solid/.test(src.css);
     return { pass: order && holes && mark && words && face, detail: J({ at, holes, mark, words, face }) };
   });
+  // THE MARKS ON THE ROWS (part 2, section B5; which preset wears which is read off the approved sheets)
+  t('ROWMARK', () => {
+    const m = src.marks, d = src.doors;
+    const map = /'short-story': 'shortStory'/.test(m) && /novel: 'threeAct'/.test(m) && /'personal-essay': 'situation'/.test(m) && /poem: 'poem'/.test(m) && /memoir: 'thenNow'/.test(m);
+    const left = /className="wz-row-mark"/.test(d) && /size=\{16\}/.test(d) && !/data-door-mark/.test(d);
+    const none = /\{mark && <span className="wz-row-mark"/.test(d);
+    return { pass: map && left && none, detail: J({ map, left, none }) };
+  });
   t('NOHOLE', () => {
     const d = noComments(src.doors);
     const css = noComments(src.css);
@@ -195,6 +203,7 @@ const MUTANTS = [
   ['the rested preset is let jump', 'PLATE', swap('doors', 'held.current = { id, y };', 'held.current = null;')],
   ['the plate stays when she moves off', 'PLATE', swap('doors', 'unplate(e.currentTarget)', 'undefined')],
   ['an example heading stands with no example', 'CARD3', swap('doors', '{n.eg && ', '{true && ')],
+  ['a mark box stands empty', 'ROWMARK', swap('doors', '{mark && <span className="wz-row-mark"', '{<span className="wz-row-mark"')],
   ['a placeholder stands where no note is', 'NOHOLE', swap('doors', 'data-door-mark=""', 'data-door-mark="" data-x="wz-door-why--none"')],
   ['search forgets the search words', 'SEARCH', swap('data', "searchWordsOf(kind, id)", '[]')],
   ['Board starts on', 'TICKS', swap('data', 'board: false }', 'board: true }')],
