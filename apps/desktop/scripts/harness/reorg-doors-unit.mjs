@@ -135,6 +135,18 @@ function suite(src) {
     const words = /doorItMakes: 'It Makes'/.test(src.chrome) && /doorItMakes: 'It makes'/.test(src.arbor);
     return { pass: one && parts && rest && keys && words, detail: J({ one, parts, rest, keys, words }) };
   });
+  // THE "?" CARD (part 2, section B3): in the tab, in order, the live words, each part only where the note has it
+  t('CARD3', () => {
+    const d = src.doors;
+    const parts = ['line', 'does', 'eg', 'names', 'must', 'credit'];
+    const at = parts.map((p) => d.indexOf('data-note-part="' + p + '"'));
+    const order = at.every((i, n) => i > 0 && (n === 0 || i > at[n - 1]));
+    const holes = /\{n\.eg && /.test(d) && /\{n\.names && /.test(d) && /\{n\.must && /.test(d) && /\{n\.credit && /.test(d);
+    const mark = /size=\{64\}/.test(d) && /className="wz-note-name"/.test(d);
+    const words = /doorNoteDoes: 'What it does'/.test(src.chrome) && /doorNoteEg: 'An example'/.test(src.chrome) && /doorNoteFrom: 'Where it comes from'/.test(src.chrome);
+    const face = /\.wz-note-eg\{[^}]*font-family:var\(--font-prose\)/.test(src.css) && /\.wz-note-eg\{[^}]*border-left:2px solid/.test(src.css);
+    return { pass: order && holes && mark && words && face, detail: J({ at, holes, mark, words, face }) };
+  });
   t('NOHOLE', () => {
     const d = noComments(src.doors);
     const css = noComments(src.css);
@@ -182,6 +194,7 @@ const MUTANTS = [
   ['a finger opens the plate', 'PLATE', swap('doors', "if (e.pointerType !== 'touch') rest(id, e.clientY);", 'rest(id, e.clientY);')],
   ['the rested preset is let jump', 'PLATE', swap('doors', 'held.current = { id, y };', 'held.current = null;')],
   ['the plate stays when she moves off', 'PLATE', swap('doors', 'unplate(e.currentTarget)', 'undefined')],
+  ['an example heading stands with no example', 'CARD3', swap('doors', '{n.eg && ', '{true && ')],
   ['a placeholder stands where no note is', 'NOHOLE', swap('doors', 'data-door-mark=""', 'data-door-mark="" data-x="wz-door-why--none"')],
   ['search forgets the search words', 'SEARCH', swap('data', "searchWordsOf(kind, id)", '[]')],
   ['Board starts on', 'TICKS', swap('data', 'board: false }', 'board: true }')],
