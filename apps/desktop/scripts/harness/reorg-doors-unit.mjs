@@ -30,7 +30,7 @@ function load(src, stubs = {}) {
   return m.exports;
 }
 const SRC = {
-  data: rd('reorg/doors/doorData.ts'), marks: rd('reorg/doors/shapeMarks.tsx'), panel: rd('reorg/panels/DocsPanel.tsx'), doors: rd('reorg/doors/NewDoors.tsx'), memory: rd('reorg/doors/doorMemory.ts'),
+  data: rd('reorg/doors/doorData.ts'), arrival: rd('reorg/PresetArrival.tsx'), arriveCss: rd('styles/27-preset-arrival.css'), marks: rd('reorg/doors/shapeMarks.tsx'), panel: rd('reorg/panels/DocsPanel.tsx'), doors: rd('reorg/doors/NewDoors.tsx'), memory: rd('reorg/doors/doorMemory.ts'),
   css: rd('styles/26-new-doors.css'), kinds: rd('reorg/docKinds.ts'), plans: rd('reorg/backMenu/planPresets.ts'), words: rd('reorg/searchWords.ts'),
   chrome: rd('store/lexicon/canonical/chrome.ts'), arbor: rd('store/lexicon/overrides/arborReorg.ts'), flux: rd('store/lexicon/overrides/fluxReorg.ts'),
 };
@@ -164,6 +164,16 @@ function suite(src) {
     const reset = /setQuery\(e\.target\.value\); setPlate\(null\)/.test(d);
     return { pass: same && touch && leave && reset, detail: J({ same, touch, leave, reset }) };
   });
+  // THE SECOND AFTER SHE PRESSES (part 2, section B4): an overlay, once, by her press only; nothing under reduced motion, Distraction Free or Ambiance 0; a key ends it; no sound
+  t('ARRIVAL', () => {
+    const a = src.arrival, p = src.panel, css = src.arriveCss;
+    const quiet = /if \(distraction \|\| effectiveAmbianceDial\(\) === 0 \|\| window\.matchMedia\('\(prefers-reduced-motion: reduce\)'\)\.matches\) return;/.test(a);
+    const life = /const LIFE_MS = 1100;/.test(a) && /window\.setTimeout\(clear, LIFE_MS\)/.test(a);
+    const keys = /addEventListener\('keydown', stop, true\)/.test(a) && /addEventListener\('pointerdown', stop, true\)/.test(a);
+    const hush = /aria-hidden="true"/.test(a) && /\.wz-arrive\{[^}]*pointer-events:none/.test(css) && !/Audio|\.play\(\)/.test(a);
+    const press = (p.match(/playPresetArrival\(/g) ?? []).length === 1 && /if \(!guided && mark\) playPresetArrival\(/.test(p);
+    return { pass: quiet && life && keys && hush && press, detail: J({ quiet, life, keys, hush, press }) };
+  });
   t('NOHOLE', () => {
     const d = noComments(src.doors);
     const css = noComments(src.css);
@@ -216,6 +226,8 @@ const MUTANTS = [
   // SUPERSEDED (PRESETS-B, Nov 28, part 2 B5: the slot the mutant rewrote is gone.) The original, verbatim:
   // ['a placeholder stands where no note is', 'NOHOLE', swap('doors', 'data-door-mark=""', 'data-door-mark="" data-x="wz-door-why--none"')],
   ['a finger opens a More row', 'MOREPLATE', swap('doors', "if (e.pointerType !== 'touch') rest(key, e.clientY);", 'rest(key, e.clientY);')],
+  ['it plays under reduced motion', 'ARRIVAL', swap('arrival', "window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;", 'false) return;')],
+  ['typing does not end it', 'ARRIVAL', swap('arrival', "window.addEventListener('keydown', stop, true);", '')],
   ['a placeholder stands where no note is', 'NOHOLE', swap('doors', 'className="wz-door-why"', 'className="wz-door-why wz-door-why--none"')],   // [successor]
   ['search forgets the search words', 'SEARCH', swap('data', "searchWordsOf(kind, id)", '[]')],
   ['Board starts on', 'TICKS', swap('data', 'board: false }', 'board: true }')],
