@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
 import { useTheme } from '../../store/theme';
 import { effectiveAmbianceDial, useAmbianceDial } from '../../store/ambianceDial';
@@ -26,6 +26,7 @@ import { ShapeMark, presetMark, structureMark } from './shapeMarks';
 // "IT MAKES" (part 2, section B2): RESTING on a preset, by pointer or keyboard, opens that one row in place into a plate of the Doc's Parts. One at a time. It opens only after the pointer rests, and closes the moment the pointer or focus leaves,
 // and it closes when the pointer leaves the LIST (not the row: closing then made the next preset jump away). When another plate closes above the row she rests on, that row may move up, but only as far as the pointer stays on it (the rest is held
 // open above), so a still pointer is never left on another preset and a press always lands on the one she sees. No preset carries a Plan yet (item 11), so the plate says nothing about one.
+// MORE'S PRESET ROWS open into the same plate by the same rules (Fable, Nov 28, 6:58 pm): still one plate in the whole tab, never by touch, and the search box keeps its focus.
 // THE SHAPE MARKS (section B5) stand left of a row's name in the theme's small frame; a row with none shows none and leaves no hole.
 // NOT HERE (part 2's last step): the motion after a press.
 // Nothing here writes: every act is the host's (reorg/panels/DocsPanel.tsx), and the one thing saved is the ticks' choice (./doorMemory.ts).
@@ -97,8 +98,8 @@ export function NewDoors({ onBlank, onGuide, onBoard, onMake }: NewDoorsProps) {
 
   const still0 = () => { window.clearTimeout(resting.current); resting.current = undefined; };
   /** the pointer has stopped on a preset: after a rest, its row opens */
-  const rowOf = (id: string) => find(`[data-door-preset="${id}"]`)?.closest<HTMLElement>('.wz-door-row') ?? null;
-  const letGo = () => { held.current = null; const list = find('[data-door-list]'); if (list) list.style.paddingTop = ''; };
+  const rowOf = (key: string) => find(`[data-plate-row="${key}"]`);
+  const letGo = () => { held.current = null; root.current?.querySelectorAll<HTMLElement>('[data-door-list], [data-plate-list]').forEach((list) => { list.style.paddingTop = ''; }); };
   const rest = (id: string, y: number) => {
     still0();
     if (plate === id) return;
@@ -112,7 +113,7 @@ export function NewDoors({ onBlank, onGuide, onBoard, onMake }: NewDoorsProps) {
     held.current = null;
     if (!h || h.id !== plate) return;
     const row = rowOf(h.id);
-    const list = row?.closest<HTMLElement>('[data-door-list]');
+    const list = row?.closest<HTMLElement>('[data-door-list], [data-plate-list]');
     const panel = row?.closest<HTMLElement>('.wz-cascade-panel');
     if (!row || !list || !panel) return;
     const short = () => h.y + 6 - row.getBoundingClientRect().bottom;   // how far the row's foot stops above the pointer
@@ -123,7 +124,7 @@ export function NewDoors({ onBlank, onGuide, onBoard, onMake }: NewDoorsProps) {
   // a plate the keyboard opened is kept in view by scrolling the TAB only
   useEffect(() => {
     if (!plate) return;
-    const row = find(`[data-door-plate="${plate}"]`)?.closest<HTMLElement>('.wz-door-row');
+    const row = rowOf(plate);
     const panel = row?.closest<HTMLElement>('.wz-cascade-panel');
     if (!row || !panel || !row.contains(document.activeElement)) return;
     const foot = panel.querySelector<HTMLElement>('.wz-doors-foot');
@@ -225,7 +226,7 @@ export function NewDoors({ onBlank, onGuide, onBoard, onMake }: NewDoorsProps) {
     <div className="wz-doors-list" data-door-list={d} onPointerLeave={(e) => unplate(e.currentTarget)} role="group" aria-label={t('doorCount').replace('{door}', t(WORD[d])).replace('{n}', String(DOOR_LISTS[d].length))}>
         <>
           {DOOR_LISTS[d].map((id) => (
-            <div className="wz-door-row" key={id} data-plated={plate === id ? '' : undefined}>
+            <div className="wz-door-row" key={id} data-plate-row={id} data-plated={plate === id ? '' : undefined}>
               <button type="button" className={presetMark(id) ? 'wz-door-pick wz-door-pick--marked' : 'wz-door-pick'} data-door-preset={id} data-door-nav="" onClick={() => make('preset', id)}
                 aria-label={plate === id ? `${nameOf(id)}, ${size(id)}` : undefined} aria-describedby={plate === id ? `wz-plate-${id}` : undefined}
                 onPointerMove={(e) => { if (e.pointerType !== 'touch') rest(id, e.clientY); }} onPointerEnter={() => setPointed(id)} onPointerLeave={() => setPointed(null)}
@@ -272,33 +273,56 @@ export function NewDoors({ onBlank, onGuide, onBoard, onMake }: NewDoorsProps) {
   const card = note && open && open !== 'more' ? note : null;
 
   const kindWord = (k: SearchKind) => (k === 'structure' ? t('doorTickPlan') : k === 'deck' ? t('doorTickBoard') : '');
-  const row = (x: LibraryItem, found: boolean) => {
+  // a More preset row, which opens into the plate by the door rows' rules
+  const plateRow = (key: string, id: string, cls: string, base: ButtonHTMLAttributes<HTMLButtonElement>, shown: ReactNode) => {
+    const open2 = plate === key;
+    const props: ButtonHTMLAttributes<HTMLButtonElement> = {
+      onPointerMove: (e: ReactPointerEvent) => { if (e.pointerType !== 'touch') rest(key, e.clientY); },
+      onPointerEnter: () => setPointed(id), onPointerLeave: () => setPointed(null),
+      onFocus: (e) => { setPointed(id); if (e.currentTarget.matches(':focus-visible')) { still0(); letGo(); setPlate(key); } },
+      onBlur: () => { setPointed(null); setPlate((p) => (p === key ? null : p)); },
+    };
+    return (
+      <div className="wz-door-row wz-door-row--more" data-plate-row={key} data-plated={open2 ? '' : undefined}>
+        <button {...base} {...props} className={cls} aria-label={open2 ? `${nameOf(id)}, ${size(id)}` : undefined} aria-describedby={open2 ? `wz-plate-${id}` : undefined}>
+          {open2 ? plateOf(id) : shown}
+        </button>
+      </div>
+    );
+  };
+
+  const row = (x: LibraryItem, found: boolean, at = '') => {
     const extra = [kindWord(x.kind), found && x.family ? t(FAMILY_WORD[x.family]) : '', !found && x.kind === 'preset' ? size(x.id) : ''].filter(Boolean).join(' · ');
     const key = `${x.kind}:${x.id}`;
     const mark = x.kind === 'preset' ? presetMark(x.id) : x.kind === 'structure' ? structureMark(x.id) : null;
-    return (
-      <button key={key} type="button" className={mark ? 'wz-door-pick wz-more-row wz-door-pick--marked' : 'wz-door-pick wz-more-row'} data-door-nav="" {...(found ? { 'data-more-result': key } : { 'data-more-item': key })} onClick={() => make(x.kind, x.id)} {...(x.kind === 'preset' ? pointing(x.id) : {})}>
+    const shown = (
+      <>
         {rowMark(mark)}
         <span className="wz-door-pick-text">
           <span className="wz-door-pick-name">{x.name}</span>
           {extra && <span className="wz-door-pick-size">{extra}</span>}
         </span>
-      </button>
+      </>
     );
+    const base = { type: 'button' as const, 'data-door-nav': '', ...(found ? { 'data-more-result': key } : { 'data-more-item': key }), onClick: () => make(x.kind, x.id) };
+    const cls = mark ? 'wz-door-pick wz-more-row wz-door-pick--marked' : 'wz-door-pick wz-more-row';
+    if (x.kind !== 'preset') return <button key={key} className={cls} {...base}>{shown}</button>;
+    return <Fragment key={key}>{plateRow(`m-${at}-${x.id}`, x.id, cls, base, shown)}</Fragment>;
   };
   const more = () => {
     const found = searchLibrary(items, query);
     const recent = recentUsed().flatMap((u) => items.filter((x) => x.kind === u.kind && x.id === u.id));
     return (
       <div className="wz-more" data-more="">
-        <input type="search" className="wz-more-search" data-more-search="" data-door-nav="" value={query} placeholder={t('doorSearch')} aria-label={t('doorSearch')} onChange={(e) => setQuery(e.target.value)} />
+        <input type="search" className="wz-more-search" data-more-search="" data-door-nav="" value={query} placeholder={t('doorSearch')} aria-label={t('doorSearch')} onChange={(e) => { setQuery(e.target.value); setPlate(null); still0(); letGo(); }} />
         <div className="wz-more-count" role="status">{query.trim() ? t(found.length === 1 ? 'doorFoundOne' : 'doorFoundMany').replace('{n}', String(found.length)) : ''}</div>
-        {query.trim() ? <div className="wz-more-group">{found.map((x) => row(x, true))}</div> : (
+        <div className="wz-more-lists" data-plate-list="" onPointerLeave={(e) => unplate(e.currentTarget)}>
+        {query.trim() ? <div className="wz-more-group">{found.map((x) => row(x, true, 'found'))}</div> : (
           <>
             {recent.length > 0 && (
               <div className="wz-more-group" data-more-recent="" role="group" aria-label={t('doorRecent')}>
                 <div className="wz-more-head">{t('doorRecent')}</div>
-                {recent.map((x) => row(x, false))}
+                {recent.map((x) => row(x, false, 'recent'))}
               </div>
             )}
             {familyOrder(theme).map((f) => {
@@ -307,12 +331,12 @@ export function NewDoors({ onBlank, onGuide, onBoard, onMake }: NewDoorsProps) {
               const isOpen = family === f;
               return (
                 <div key={f} className="wz-more-family">
-                  <button type="button" className="wz-more-fam" data-family={f} data-door-nav="" aria-expanded={isOpen ? 'true' : 'false'} onClick={() => { setFamily(isOpen ? null : f); setAll(false); }}>
+                  <button type="button" className="wz-more-fam" data-family={f} data-door-nav="" aria-expanded={isOpen ? 'true' : 'false'} onClick={() => { setFamily(isOpen ? null : f); setAll(false); setPlate(null); still0(); letGo(); }}>
                     <span>{t(FAMILY_WORD[f])}</span><span className="wz-more-fold" aria-hidden="true">{isOpen ? '▾' : '▸'}</span>
                   </button>
                   {isOpen && (
                     <div className="wz-more-group" role="group" aria-label={t(FAMILY_WORD[f])}>
-                      {(all ? here : here.slice(0, SHOWN_IN_FAMILY)).map((x) => row(x, false))}
+                      {(all ? here : here.slice(0, SHOWN_IN_FAMILY)).map((x) => row(x, false, f))}
                       {!all && here.length > SHOWN_IN_FAMILY && <button type="button" className="wz-door-more" data-family-all="" data-door-nav="" onClick={() => { const next = here[SHOWN_IN_FAMILY]; wanted.current = `.wz-more-family [data-more-item="${next.kind}:${next.id}"]`; setAll(true); }}>{t('doorAll').replace('{n}', String(here.length))}</button>}
                     </div>
                   )}
@@ -321,6 +345,7 @@ export function NewDoors({ onBlank, onGuide, onBoard, onMake }: NewDoorsProps) {
             })}
           </>
         )}
+        </div>
       </div>
     );
   };

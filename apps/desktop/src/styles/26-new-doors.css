@@ -27,6 +27,9 @@
 .wz-door-pick-text{ display:flex; flex-direction:column; align-items:flex-start; gap:1px; min-width:0; max-width:100%; }
 /* the shape marks (part 2, section B5): left of the name, in the theme's small frame */
 .wz-door-pick.wz-door-pick--marked{ flex-direction:row; align-items:center; gap:8px; }
+.wz-more-lists{ display:flex; flex-direction:column; }
+.wz-door-row.wz-door-row--more{ grid-template-columns:minmax(0, 1fr); padding-right:0; }   /* More's rows have no "?" */
+.wz-door-row--more[data-plated] .wz-plate-head{ padding-right:0; }
 .wz-row-mark{ flex:none; position:relative; box-sizing:border-box; width:36px; height:24px; display:inline-flex; align-items:center; justify-content:center; border:1px solid transparent; }
 .wz-row-mark .wz-shape{ overflow:visible; }
 [data-theme='machina'] .wz-row-mark{ border-color:#3A4150; color:#9DB8CF; --wz-mark-ground:#12141A; background:#12141A; }

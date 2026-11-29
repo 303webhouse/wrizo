@@ -158,7 +158,7 @@ function suite(src) {
   // "IT MAKES" ON MORE'S PRESET ROWS (Fable, Nov 28, 6:58 pm): the same plate and rules, one in the whole tab, never by touch; the search box keeps its focus
   t('MOREPLATE', () => {
     const d = src.doors;
-    const same = /plateOf\(x\.id\)/.test(d) && /data-plate-list/.test(d) && (d.match(/useState<string \| null>\(null\);\s*\/\/ the one preset/g) ?? []).length === 1;
+    const same = /\{open2 \? plateOf\(id\) : shown\}/.test(d) && /plateRow\(`m-/.test(d) && /data-plate-list/.test(d) && (d.match(/useState<string \| null>\(null\);\s*\/\/ the one preset/g) ?? []).length === 1;
     const touch = /onPointerMove: \(e[^)]*\) => \{ if \(e\.pointerType !== 'touch'\) rest\(key, e\.clientY\); \}/.test(d);
     const leave = /data-plate-list="" onPointerLeave=\{\(e\) => unplate\(e\.currentTarget\)\}/.test(d);
     const reset = /setQuery\(e\.target\.value\); setPlate\(null\)/.test(d);
