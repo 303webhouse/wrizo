@@ -6,7 +6,7 @@ import { useDistractionFree } from '../../store/flourish';
 import { DECKS } from '../../decks/library';
 import { PRESETS, presetParts } from '../docKinds';
 import { PRESET_NOTES } from '../presetNotes';
-import { NoteBody } from '../PresetNote';
+import { emph } from '../PresetNote';
 import type { SearchKind } from '../searchWords';
 import {
   DOORS, DOOR_FAMILY, DOOR_LISTS, TICK_IDS, familyOrder, isListed, libraryItems, partCount, presetBrings, searchLibrary, ticksHaveAJob,
@@ -18,13 +18,15 @@ import { ShapeMark, presetMark } from './shapeMarks';
 
 // THE DOOR CARDS (PRESETS-B, build item 8; Fable's brief presets-doors-brief-nov28.md, only what it marks APPROVED; Nick, Nov 28, 10:45 am: "Start building the approved door cards now"). NEW DOC, in the DOCS tab:
 // Blank · Story · Script · Paper · Work · Guide as six cards, then More, the three ticks (once they have a job), a hairline, New Board. The same six doors, order and act in every theme; only the dress differs (styles/26-new-doors.css).
-// A DOOR'S LIST drops down in the same tab, under its row (one open at a time; the door or Esc closes it): five presets, each with its size and, where it has one, its "?" note opened in place with Back; then "More ...", which opens More at that family.
+// A DOOR'S LIST drops down in the same tab, under its row (one open at a time; the door or Esc closes it): five presets, each with its size and, where it has one, its "?"; then "More ...", which opens More at that family.
+// THE "?" CARD (part 2, section B3) takes the tab in place of the doors: Back, the mark, the name, its line, then the note's own words under their headings, each only where the note has it (no preset note carries a script, glossed parts
+// or sources, so those are left out). Back or Esc returns her to the same "?", where she was in the tab.
 // MORE is the library in the same tab: one search over presets, structures and decks (never her writing), Recent once she has used one, and the eight families, one open at a time, seven rows then "All n".
 // THE TICKS ask for a preset's Questions, Plan and Board. No preset carries any of the three yet (items 11 and 12), so the row is not drawn (Fable, Nov 28, 12:11); the code and her saved choice stay for item 11. The tab remembers nothing about which door was open.
 // "IT MAKES" (part 2, section B2): RESTING on a preset, by pointer or keyboard, opens that one row in place into a plate of the Doc's Parts. One at a time. It opens only after the pointer rests, and closes the moment the pointer or focus leaves,
 // and it closes when the pointer leaves the LIST (not the row: closing then made the next preset jump away). When another plate closes above the row she rests on, that row may move up, but only as far as the pointer stays on it (the rest is held
 // open above), so a still pointer is never left on another preset and a press always lands on the one she sees. No preset carries a Plan yet (item 11), so the plate says nothing about one.
-// NOT HERE (part 2's later steps): the shape marks on the rows (each row keeps their slot), the redesigned "?" card, the motion after a press.
+// NOT HERE (part 2's later steps): the shape marks on the rows (each row keeps their slot), the motion after a press.
 // Nothing here writes: every act is the host's (reorg/panels/DocsPanel.tsx), and the one thing saved is the ticks' choice (./doorMemory.ts).
 
 const SHOWN_IN_FAMILY = 7;
@@ -129,6 +131,15 @@ export function NewDoors({ onBlank, onGuide, onBoard, onMake }: NewDoorsProps) {
     if (over > 0) panel.scrollTop += Math.min(over, r.top - p.top - 8);
   }, [plate]);
 
+  // the card takes the tab from its top; leaving it puts her back where she was
+  const keptScroll = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    const panel = root.current?.closest<HTMLElement>('.wz-cascade-panel');
+    if (!panel) return;
+    if (note) panel.scrollTop = 0;
+    else if (keptScroll.current !== null) { panel.scrollTop = keptScroll.current; keptScroll.current = null; }
+  }, [note]);
+
   const shut = () => { setNote(null); setPointed(null); setPlate(null); still0(); letGo(); };
   const openDoor = (d: ListedDoor) => { shut(); setOpen(d); };
   const toggleDoor = (d: ListedDoor) => { shut(); setOpen((o) => (o === d ? null : d)); };
@@ -208,13 +219,6 @@ export function NewDoors({ onBlank, onGuide, onBoard, onMake }: NewDoorsProps) {
 
   const doorList = (d: ListedDoor) => (
     <div className="wz-doors-list" data-door-list={d} onPointerLeave={(e) => unplate(e.currentTarget)} role="group" aria-label={t('doorCount').replace('{door}', t(WORD[d])).replace('{n}', String(DOOR_LISTS[d].length))}>
-      {note ? (
-        <div className="wz-doors-noteview" data-door-noteview="">
-          <button type="button" className="wz-doors-back" data-door-back="" data-door-nav="" onClick={() => { wanted.current = `[data-door-note="${note}"]`; setNote(null); }}>‹ {t('doorBack')}</button>
-          <div className="wz-doors-note-name">{nameOf(note)}</div>
-          <p className="wz-doors-note"><NoteBody note={PRESET_NOTES[note]} /></p>
-        </div>
-      ) : (
         <>
           {DOOR_LISTS[d].map((id) => (
             <div className="wz-door-row" key={id} data-plated={plate === id ? '' : undefined}>
@@ -230,15 +234,36 @@ export function NewDoors({ onBlank, onGuide, onBoard, onMake }: NewDoorsProps) {
                   </>
                 )}
               </button>
-              {PRESET_NOTES[id] && <button type="button" className="wz-door-why" data-door-note={id} aria-label={t('reorgPreNoteLabel').replace('{name}', nameOf(id))} onClick={() => { setNote(id); setPointed(null); setPlate(null); still0(); letGo(); wanted.current = '[data-door-back]'; }}>?</button>}
+              {PRESET_NOTES[id] && <button type="button" className="wz-door-why" data-door-note={id} aria-label={t('reorgPreNoteLabel').replace('{name}', nameOf(id))} onClick={(e) => { keptScroll.current = e.currentTarget.closest<HTMLElement>('.wz-cascade-panel')?.scrollTop ?? null; setNote(id); setPointed(null); setPlate(null); still0(); letGo(); wanted.current = '[data-door-back]'; }}>?</button>}
               <span className="wz-door-mark" data-door-mark="" aria-hidden="true" />
             </div>
           ))}
           <button type="button" className="wz-door-more" data-door-more={d} data-door-nav="" onClick={() => openMore(DOOR_FAMILY[d])}>{t(MORE_WORD[d])}</button>
         </>
-      )}
     </div>
   );
+
+  const noteCard = (id: string) => {
+    const n = PRESET_NOTES[id];
+    const mark = presetMark(id);
+    return (
+      <div className="wz-note-card" data-door-noteview="" data-note-card={id}>
+        <button type="button" className="wz-doors-back" data-door-back="" data-door-nav="" onClick={() => { wanted.current = `[data-door-note="${id}"]`; setNote(null); }}>‹ {t('doorBack')}</button>
+        <article className="wz-note-body">
+          {mark && <span className="wz-note-mark" aria-hidden="true"><ShapeMark name={mark} theme={theme} size={64} /></span>}
+          <h3 className="wz-note-name">{nameOf(id)}</h3>
+          <p className="wz-note-gloss" data-note-part="line">{emph(t(n.line))}</p>
+          <h4 className="wz-note-head">{t('doorNoteDoes')}</h4>
+          <p data-note-part="does">{emph(t(n.does))}</p>
+          {n.eg && <><h4 className="wz-note-head">{t('doorNoteEg')}</h4><blockquote className="wz-note-eg" data-note-part="eg">{emph(t(n.eg))}</blockquote></>}
+          {n.names && <><h4 className="wz-note-head">{t('reorgPreNoteNames')}</h4><p data-note-part="names">{emph(t(n.names))}</p></>}
+          {n.must && <p data-note-part="must">{emph(t(n.must))}</p>}
+          {n.credit && <><h4 className="wz-note-head">{t('doorNoteFrom')}</h4><p data-note-part="credit">{emph(t(n.credit))}</p></>}
+        </article>
+      </div>
+    );
+  };
+  const card = note && open && open !== 'more' ? note : null;
 
   const kindWord = (k: SearchKind) => (k === 'structure' ? t('doorTickPlan') : k === 'deck' ? t('doorTickBoard') : '');
   const row = (x: LibraryItem, found: boolean) => {
@@ -293,6 +318,8 @@ export function NewDoors({ onBlank, onGuide, onBoard, onMake }: NewDoorsProps) {
   return (
     <>
       <section ref={root} className="wz-doors" data-reorg-group="new" data-new-doors="" data-still={still ? '' : undefined} aria-label={t('reorgNewDocHeading')} onKeyDown={onKeyDown}>
+        {card ? noteCard(card) : (
+        <>
         {arbor ? (
           <div className="wz-doors-head">
             <span className="wz-doors-kicker">{t('doorKicker')}</span>
@@ -325,8 +352,10 @@ export function NewDoors({ onBlank, onGuide, onBoard, onMake }: NewDoorsProps) {
           <span>{t('doorMore')}</span><span aria-hidden="true">{open === 'more' ? '▾' : '›'}</span>
         </button>
         {open === 'more' && more()}
+        </>
+        )}
       </section>
-      <div className="wz-doors-foot" data-doors-foot="">
+      {!card && <div className="wz-doors-foot" data-doors-foot="">
         {ticksHaveAJob() && (
         <div className="wz-doors-ticks" role="group" aria-label={t('doorTicksLabel')} data-new-ticks="">
           {TICK_IDS.map((k) => {
@@ -341,7 +370,7 @@ export function NewDoors({ onBlank, onGuide, onBoard, onMake }: NewDoorsProps) {
         </div>
         )}
         <button type="button" className="wz-doors-board" data-new-kind="board" onClick={onBoard}><span aria-hidden="true">+</span> {t('reorgNewBoard')}</button>
-      </div>
+      </div>}
     </>
   );
 }

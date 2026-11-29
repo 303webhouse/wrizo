@@ -190,6 +190,8 @@ export const FLUX_REORG_WORDS = {
   doorHintPaper: '05 PRESETS',
   doorHintWork: '05 PRESETS',
   doorHintGuide: '3 QUESTIONS',
+  doorNoteEg: 'Specimen',
+  doorNoteFrom: 'Origin',
   doorPartOne: '{n} TRK',
   doorPartMany: '{n} TRK',
   doorSearch: 'Query forms…',
