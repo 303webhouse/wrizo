@@ -255,14 +255,23 @@ await withHarness(async (app) => {
   //   ok(`W1 [${where}]: the picker fits its ${narrow ? 'narrow ' : ''}room: ${narrow ? 'one column' : 'two across'}, every name whole and clear of the band, all five in sight, nothing sideways, the paper not moved`,
   //     f.cols === (narrow ? 1 : 2) && f.cut.length === 0 && f.under === 0 && f.seen === 5 && f.wide <= 1 && !!before && before === after, { ...f, same: before === after });
   // });
+  // SUPERSEDED (#149, Nick, Nov 28: no rail in Free Write or Sprint, as in Wire In - the picker cannot be opened there). The original, verbatim:
+  //  for (const [theme, width, height] of [['plateau', 1366, 768], ['machina', 1366, 768], ['plateau', 1280, 720], ['machina', 1280, 720], ['plateau', 1536, 864], ['machina', 1536, 864]]) await part(`W ${theme} ${width}`, async () => {
+  //    const before = await open({ theme, width, height, stage: 'default' });
+  //    const f = await fit();
+  //    const after = await vt('paper()');
+  //    const where = `${theme === 'machina' ? 'Machina, Free Write' : 'Arbor, Free Write'} ${width}`;
+  //    const narrow = f.panel < 260;
+  //    ok(`W1 [${where}]: the picker fits its ${narrow ? 'narrow ' : ''}room: ${narrow ? 'one column' : 'two across'}, every name whole and clear of the band, all five in sight, nothing sideways, the paper not moved`,
+  //      f.cols === (narrow ? 1 : 2) && f.cut.length === 0 && f.under === 0 && f.seen === 5 && f.wide <= 1 && !!before && before === after, { ...f, same: before === after });
+  //  });
   for (const [theme, width, height] of [['plateau', 1366, 768], ['machina', 1366, 768], ['plateau', 1280, 720], ['machina', 1280, 720], ['plateau', 1536, 864], ['machina', 1536, 864]]) await part(`W ${theme} ${width}`, async () => {
-    const before = await open({ theme, width, height, stage: 'default' });
-    const f = await fit();
-    const after = await vt('paper()');
-    const where = `${theme === 'machina' ? 'Machina, Free Write' : 'Arbor, Free Write'} ${width}`;
-    const narrow = f.panel < 260;
-    ok(`W1 [${where}]: the picker fits its ${narrow ? 'narrow ' : ''}room: ${narrow ? 'one column' : 'two across'}, every name whole and clear of the band, all five in sight, nothing sideways, the paper not moved`,
-      f.cols === (narrow ? 1 : 2) && f.cut.length === 0 && f.under === 0 && f.seen === 5 && f.wide <= 1 && !!before && before === after, { ...f, same: before === after });
+    await open({ theme, width, height, stage: 'wired' });
+    await away(); await sleep(900);
+    const r = await ev(`(() => { const b = document.querySelector('[data-category="theme"]'); const quiet = document.documentElement.hasAttribute('data-wz-write'); if (!b) return { quiet, button: false, pressable: false, picker: !!document.querySelector('.wz-theme-cards') };
+      const q = b.getBoundingClientRect(); const hit = q.width ? document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2) : null;
+      return { quiet, button: true, hidden: getComputedStyle(b).visibility, pressable: !!hit && (hit === b || b.contains(hit)), picker: !!document.querySelector('.wz-theme-cards') }; })()`);
+    ok(`W1 [${theme === 'machina' ? 'Machina, Sprint' : 'Arbor, Free Write'} ${width}] [#149 successor]: no picker there - the Theme button is not drawn, takes no press, and no picker stands`, r.quiet === true && r.pressable === false && r.picker === false && (!r.button || r.hidden === 'hidden'), r);
   });
   // [#147 successor] Flux's new page opens in Wire In: the rail that carries the Theme button is not drawn and takes no press there
   for (const [width, height] of [[1366, 768], [1280, 720], [1536, 864]]) await part(`W flux ${width}`, async () => {
@@ -274,7 +283,10 @@ await withHarness(async (app) => {
     ok(`W1 [Flux, Wire In ${width}] [#147 successor]: no picker in Wire In - the Theme button is not drawn, takes no press, and no picker stands`, r.jacked === true && r.pressable === false && r.picker === false && (!r.button || r.opacity < 0.05), r);
   });
   await part('W3', async () => {
-    await open({ theme: 'machina', width: 1280, height: 720, stage: 'default' });
+    // SUPERSEDED (#149: the narrow room was Free Write's wide page squeezing the pop-out, and Free Write has no rail now; the tiles' narrow layout (a container query, 250 px and under) is read with the pop-out held at 224 px in Draft). The original line, verbatim:
+    //  await open({ theme: 'machina', width: 1280, height: 720, stage: 'default' });
+    await open({ theme: 'machina', width: 1280, height: 720 });
+    await ev("(() => { const p = document.querySelector('.wz-cascade-panel'); if (!p) return false; p.style.setProperty('width', '224px', 'important'); return true; })()"); await sleep(600);
     await hover('machina'); await sleep(2600);
     const run = await ev("(() => { const c = document.querySelector('.wz-theme-card-machina'), r = (e) => e.getBoundingClientRect(), a = r(c), w = r(c.querySelector('.wz-theme-wm')), s = r(c.querySelector('.wz-theme-plate-run')), x = r(c.querySelector('.wz-theme-plate-closed')); return { narrow: a.width > 150 && a.height < 100, nameClear: w.bottom <= s.top + 0.5, stripOverClosed: s.bottom <= x.top + 1, inside: x.bottom <= a.bottom + 0.5, closed: Number(getComputedStyle(c.querySelector('.wz-theme-plate-closed')).opacity) }; })()");
     ok('W3 [narrow]: Machina’s Run still closes under the pointer: name, strip and "RUN CLOSED" each in their own place inside the short tile', run.narrow && run.nameClear && run.stripOverClosed && run.inside && run.closed === 1, run);

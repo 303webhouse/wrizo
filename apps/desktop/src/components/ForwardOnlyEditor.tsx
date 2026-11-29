@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import type { Run } from '../types';
 import { append, derivedText, eraseTail, isBoundary, seedContent, strikeStep } from '../store/forwardOnly';
 import { markSelection } from '../store/wireInFormat';
-import { WIRE_FORMAT_EVENT, getJacked } from '../flux3/jackIn';
+import { WIRE_FORMAT_EVENT, getWriteQuiet } from '../flux3/jackIn';
 import { notePasteBlocked, shadowAllows, extractIncomingText } from '../store/voiceWall';
 import { applyFormat, formatShortcutAction, type FormatAction } from '../store/draftFormat';
 import { decorateEditorFor, decorateMarkdownForCard, EOF_GUARD, readEditorPlainText, revealAtCaret } from '../store/draftDecoration';
@@ -588,8 +588,8 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
     };
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.isComposing) return; // don't intercept keys mid-composition
-      // #147: in Wire In Ctrl/Cmd+B/I/U mark the selected words (and the browser's own bold never runs here, selection or none)
-      if ((e.ctrlKey || e.metaKey) && getJacked()) { const mark = formatShortcutAction(e); if (mark) { e.preventDefault(); formatRef.current(mark); return; } }
+      // #147, #149: in Wire In, Free Write and Sprint Ctrl/Cmd+B/I/U mark the selected words (and the browser's own bold never runs here, selection or none)
+      if ((e.ctrlKey || e.metaKey) && getWriteQuiet()) { const mark = formatShortcutAction(e); if (mark) { e.preventDefault(); formatRef.current(mark); return; } }
       // Hardware keyboard backspace fires keydown; preventDefault here stops the
       // native edit, so beforeinput won't also fire (no double). Soft keyboards
       // that skip keydown are caught by the beforeinput delete branch above.
@@ -643,7 +643,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
     el.addEventListener('cut', block);
     el.addEventListener('copy', onCopyFree);
     // #147: the selection bar's press (flux3/FluxSelectionBar.tsx)
-    const onBarFormat = (e: Event) => { const action = (e as CustomEvent<{ action?: FormatAction }>).detail?.action; if (action && getJacked()) formatRef.current(action); };
+    const onBarFormat = (e: Event) => { const action = (e as CustomEvent<{ action?: FormatAction }>).detail?.action; if (action && getWriteQuiet()) formatRef.current(action); };
     window.addEventListener(WIRE_FORMAT_EVENT, onBarFormat);
     return () => {
       window.removeEventListener(WIRE_FORMAT_EVENT, onBarFormat);

@@ -240,7 +240,10 @@ await withHarness(async (app) => {
       drawn.push({ s: r.s, peak, ratio: Math.round(contrast(peak, GROUND) * 100) / 100, color: r.color });
     } catch (e) { drawn.push({ s: r.s, ratio: 0, color: r.color, err: String(e.message || e).slice(0, 120) }); }
   }
-  ok('FF20 Wire In\'s end-of-Track line is drawn in text-low #7EB4C4, all three pieces (8:1 or better at the ink\'s core)', jacked === true && drawn.length === 3 && drawn.every((d) => d.color === LOW && d.ratio >= 8), { jacked, drawn });
+  // SUPERSEDED (#149, Nick, Nov 28: "The only options on the screen should be the 'X' and new prompt icon in the corner and a simplified B-I-U menu" - the end-of-Track line carries two presses, so it is not drawn while she writes). The original, verbatim:
+  //  ok('FF20 Wire In\'s end-of-Track line is drawn in text-low #7EB4C4, all three pieces (8:1 or better at the ink\'s core)', jacked === true && drawn.length === 3 && drawn.every((d) => d.color === LOW && d.ratio >= 8), { jacked, drawn });
+  const footHidden = await app.evalJs("(() => { const f = document.querySelector('[data-part-foot]'); if (!f) return null; const bs = [...f.querySelectorAll('button')]; return { vis: getComputedStyle(f).visibility, take: bs.filter((b) => { b.focus(); const got = document.activeElement === b; if (got) b.blur(); return got; }).length, buttons: bs.length }; })()");
+  ok('FF20 [successor] Wire In draws no end-of-Track line: it is hidden and its presses are out of the Tab order', jacked === true && !!footHidden && footHidden.vis === 'hidden' && footHidden.buttons > 0 && footHidden.take === 0, { jacked, footHidden, drawn });
   const BAND = "(() => { const c = document.querySelector('.mode-pagecol'); if (!c) return null; const m = getComputedStyle(c).webkitMaskImage || getComputedStyle(c).maskImage || ''; const n = (x) => m.split(x).length - 1; return { zoom: c.getAttribute('data-zoom'), foot: !!document.querySelector('[data-part-foot]'), s12: n('rgba(0, 0, 0, 0.12)'), s40: n('rgba(0, 0, 0, 0.4)'), s72: n('rgba(0, 0, 0, 0.72)') }; })()";
   const bandFoot = await app.evalJs(BAND);
   ok('FF21 with a foot, the band above her line is whole (.12, .4, .72) and only the fade below it is lifted', !!bandFoot && bandFoot.zoom === 'true' && bandFoot.foot === true && bandFoot.s12 === 1 && bandFoot.s40 === 1 && bandFoot.s72 === 1, bandFoot);

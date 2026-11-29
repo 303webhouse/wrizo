@@ -22,8 +22,9 @@ import { useEffect, useLayoutEffect, type RefObject } from 'react';
 import { useTheme } from '../store/theme';
 import { getAmbianceDial, prefersReducedMotion } from '../store/ambianceDial';
 import { tryFlash } from '../store/flashBudget';
-import { openPopupCount } from '../store/escapeExit';
-import { LEAVE_KEY, LEAVE_KEY_BACKUP, leaveJackedIn, setJacked } from './jackIn';
+import { distractionFree, useDistractionFree } from '../store/flourish';
+import { setJacked } from './jackIn';
+import { useLeaveKeys } from './useLeaveKeys';
 import { getThemePrefs } from '../store/themePrefs';
 import { FluxCorridor } from './FluxCorridor';
 import { FluxJackedHints } from './FluxJackedHints';
@@ -46,7 +47,7 @@ export const SIGNAL = { rowShrink: 0.075, rowMin: 0.4, rowFade: 0.15, rowsShown:
 // no rows at all until she typed and paused (the Wrizors' S4 r9 review). A scroll now starts a compile only when none is waiting
 export const PAUSE = { scrollPostpones: false };
 
-export const ESC_TAP_MS = 500;         // an Esc held shorter than this is a tap (leaves Jacked In); longer is a hold (the browser's full-screen exit)
+export { ESC_TAP_MS } from './useLeaveKeys';
 
 interface Props {
   on: boolean;                          // the page's Typewriter is running (ModeStage's typewriterOn: Flux's free-writing mode)
@@ -61,7 +62,7 @@ const blocksFor = (chars: string[], seed: number): boolean[] => {
   for (const ch of chars) h = (Math.imul(h, 31) + (ch.codePointAt(0) ?? 0)) | 0;
   return chars.map(() => { h = (Math.imul(h, 1103515245) + 12345) | 0; return ((h >>> 16) & 7) < 5; });
 };
-const still = () => prefersReducedMotion() || getAmbianceDial() === 0;
+const still = () => prefersReducedMotion() || getAmbianceDial() === 0 || distractionFree();
 // the editor's lines: its direct children (Draft's are `.wz-row` spans, Free Write's plain line elements: useTypewriterFade's caretRow says the same)
 const rowsOf = (ed: HTMLElement): HTMLElement[] => {
   const kids = [...ed.children] as HTMLElement[];
@@ -98,36 +99,10 @@ const caretBox = (at: Range, ed: HTMLElement): DOMRect | null => {
 export function FluxJackedIn({ on, scrollRef, unitCount }: Props) {
   const flux = useTheme() === 'flux';
   const jackedIn = flux && on;
+  const quiet = useDistractionFree();   // Distraction Free: no signal is ever drawn (Fable, Nov 27, FIX Q1: A); flux-wirein.css leaves her finished lines unclipped, as plain text
 
-  // LEAVING: an Esc tap or F9 asks the page editor for BUILD on the same doc (it owns the mode). A popup open on the page takes its own Esc first.
-  useEffect(() => {
-    if (!jackedIn) return undefined;
-    let escAt = 0;
-    const leave = leaveJackedIn;
-    const down = (e: KeyboardEvent) => {
-      if (e.key === LEAVE_KEY_BACKUP && !e.repeat) { e.preventDefault(); leave(); return; }
-      if (e.key === LEAVE_KEY && !e.repeat && !e.isComposing && openPopupCount() === 0) escAt = performance.now();
-    };
-    const up = (e: KeyboardEvent) => {
-      if (e.key !== LEAVE_KEY) return;
-      const tap = escAt > 0 && performance.now() - escAt < ESC_TAP_MS;
-      escAt = 0;
-      if (tap) leave();
-    };
-    document.addEventListener('keydown', down, true);
-    document.addEventListener('keyup', up, true);
-    // Chrome/Edge: lock Escape while full screen so a tap reaches the page and only a hold exits full screen (other browsers: F9 is the way out)
-    const kb = (navigator as unknown as { keyboard?: { lock?: (keys: string[]) => Promise<void>; unlock?: () => void } }).keyboard;
-    const lock = () => { if (document.fullscreenElement) kb?.lock?.(['Escape'])?.catch(() => { /* unsupported or refused: F9 stays */ }); };
-    lock();
-    document.addEventListener('fullscreenchange', lock);
-    return () => {
-      document.removeEventListener('keydown', down, true);
-      document.removeEventListener('keyup', up, true);
-      document.removeEventListener('fullscreenchange', lock);
-      try { kb?.unlock?.(); } catch { /* none */ }
-    };
-  }, [jackedIn]);
+  // LEAVING by key (flux3/useLeaveKeys.ts)
+  useLeaveKeys(jackedIn);
 
   useLayoutEffect(() => {
     setJacked(jackedIn);
@@ -140,7 +115,7 @@ export function FluxJackedIn({ on, scrollRef, unitCount }: Props) {
   // THE COMPILE and THE DECOMPILE
   useEffect(() => {
     const scroll = scrollRef.current;
-    if (!jackedIn || !scroll) return undefined;
+    if (!jackedIn || !scroll || quiet) return undefined;
     const layer = document.createElement('div');
     layer.className = 'flux3-compile';
     layer.setAttribute('aria-hidden', 'true');
@@ -341,7 +316,7 @@ export function FluxJackedIn({ on, scrollRef, unitCount }: Props) {
       };
       raf = requestAnimationFrame(() => { follow(); layer.classList.add('decompile'); });
     };
-  }, [jackedIn, scrollRef]);
+  }, [jackedIn, scrollRef, quiet]);
 
   return jackedIn ? <><FluxCorridor scrollRef={scrollRef} unitCount={unitCount} /><FluxJackedHints /></> : null;
 }
