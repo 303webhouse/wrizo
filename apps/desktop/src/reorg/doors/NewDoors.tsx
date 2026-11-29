@@ -22,7 +22,8 @@ import { ShapeMark, presetMark } from './shapeMarks';
 // MORE is the library in the same tab: one search over presets, structures and decks (never her writing), Recent once she has used one, and the eight families, one open at a time, seven rows then "All n".
 // THE TICKS ask for a preset's Questions, Plan and Board. No preset carries any of the three yet (items 11 and 12), so the row is not drawn (Fable, Nov 28, 12:11); the code and her saved choice stay for item 11. The tab remembers nothing about which door was open.
 // "IT MAKES" (part 2, section B2): RESTING on a preset, by pointer or keyboard, opens that one row in place into a plate of the Doc's Parts. One at a time. It opens only after the pointer rests, and closes the moment the pointer or focus leaves,
-// so nothing ever moves under a pointer that is still: a press always lands on the preset she sees. No preset carries a Plan yet (item 11), so the plate says nothing about one.
+// and it closes when the pointer leaves the LIST (not the row: closing then made the next preset jump away). When another plate closes above the row she rests on, that row may move up, but only as far as the pointer stays on it (the rest is held
+// open above), so a still pointer is never left on another preset and a press always lands on the one she sees. No preset carries a Plan yet (item 11), so the plate says nothing about one.
 // NOT HERE (part 2's later steps): the shape marks on the rows (each row keeps their slot), the redesigned "?" card, the motion after a press.
 // Nothing here writes: every act is the host's (reorg/panels/DocsPanel.tsx), and the one thing saved is the ticks' choice (./doorMemory.ts).
 
@@ -62,6 +63,7 @@ export function NewDoors({ onBlank, onGuide, onBoard, onMake }: NewDoorsProps) {
   const [play, setPlay] = useState<DoorId | null>(null);   // the card whose hover motion plays (once an entry)
   const [plate, setPlate] = useState<string | null>(null);   // the one preset whose row is open into "It makes"
   const resting = useRef<number | undefined>(undefined);
+  const held = useRef<{ id: string; y: number } | null>(null);   // the preset she rests on and where her pointer is, which must stay on it
   useAmbianceDial();
   const distraction = useDistractionFree();
   const still = distraction || effectiveAmbianceDial() === 0;
@@ -92,9 +94,28 @@ export function NewDoors({ onBlank, onGuide, onBoard, onMake }: NewDoorsProps) {
 
   const still0 = () => { window.clearTimeout(resting.current); resting.current = undefined; };
   /** the pointer has stopped on a preset: after a rest, its row opens */
-  const rest = (id: string) => { if (plate === id) return; still0(); resting.current = window.setTimeout(() => setPlate(id), REST_MS); };
-  /** the pointer left a row: its plate closes at once, unless the keyboard is on it */
-  const unplate = (id: string, row: HTMLElement) => { still0(); if (!row.querySelector(':focus-visible')) setPlate((p) => (p === id ? null : p)); };
+  const rowOf = (id: string) => find(`[data-door-preset="${id}"]`)?.closest<HTMLElement>('.wz-door-row') ?? null;
+  const letGo = () => { held.current = null; const list = find('[data-door-list]'); if (list) list.style.paddingTop = ''; };
+  const rest = (id: string, y: number) => {
+    still0();
+    if (plate === id) return;
+    resting.current = window.setTimeout(() => { held.current = { id, y }; setPlate(id); }, REST_MS);
+  };
+  /** the pointer left the list: the plate closes, unless the keyboard is in it */
+  const unplate = (list: HTMLElement) => { still0(); if (list.querySelector(':focus-visible')) return; letGo(); setPlate(null); };
+  // keep the pointer on the preset she rested on: if closing the plate above carried the row up past it, the tab scrolls back by the difference, and what it cannot scroll is held open above the rows
+  useLayoutEffect(() => {
+    const h = held.current;
+    held.current = null;
+    if (!h || h.id !== plate) return;
+    const row = rowOf(h.id);
+    const list = row?.closest<HTMLElement>('[data-door-list]');
+    const panel = row?.closest<HTMLElement>('.wz-cascade-panel');
+    if (!row || !list || !panel) return;
+    const short = () => h.y + 6 - row.getBoundingClientRect().bottom;   // how far the row's foot stops above the pointer
+    if (short() > 0) panel.scrollTop -= short();
+    if (short() > 0.5) list.style.paddingTop = `${(parseFloat(getComputedStyle(list).paddingTop) || 0) + short()}px`;
+  }, [plate]);
   useEffect(() => () => window.clearTimeout(resting.current), []);
   // a plate the keyboard opened is kept in view by scrolling the TAB only
   useEffect(() => {
@@ -108,7 +129,7 @@ export function NewDoors({ onBlank, onGuide, onBoard, onMake }: NewDoorsProps) {
     if (over > 0) panel.scrollTop += Math.min(over, r.top - p.top - 8);
   }, [plate]);
 
-  const shut = () => { setNote(null); setPointed(null); setPlate(null); still0(); };
+  const shut = () => { setNote(null); setPointed(null); setPlate(null); still0(); letGo(); };
   const openDoor = (d: ListedDoor) => { shut(); setOpen(d); };
   const toggleDoor = (d: ListedDoor) => { shut(); setOpen((o) => (o === d ? null : d)); };
   const openMore = (at: FamilyId | null) => { shut(); setQuery(''); setFamily(at); setAll(false); setOpen('more'); wanted.current = '[data-more-search]'; };
@@ -186,7 +207,7 @@ export function NewDoors({ onBlank, onGuide, onBoard, onMake }: NewDoorsProps) {
   };
 
   const doorList = (d: ListedDoor) => (
-    <div className="wz-doors-list" data-door-list={d} role="group" aria-label={t('doorCount').replace('{door}', t(WORD[d])).replace('{n}', String(DOOR_LISTS[d].length))}>
+    <div className="wz-doors-list" data-door-list={d} onPointerLeave={(e) => unplate(e.currentTarget)} role="group" aria-label={t('doorCount').replace('{door}', t(WORD[d])).replace('{n}', String(DOOR_LISTS[d].length))}>
       {note ? (
         <div className="wz-doors-noteview" data-door-noteview="">
           <button type="button" className="wz-doors-back" data-door-back="" data-door-nav="" onClick={() => { wanted.current = `[data-door-note="${note}"]`; setNote(null); }}>‹ {t('doorBack')}</button>
@@ -196,11 +217,11 @@ export function NewDoors({ onBlank, onGuide, onBoard, onMake }: NewDoorsProps) {
       ) : (
         <>
           {DOOR_LISTS[d].map((id) => (
-            <div className="wz-door-row" key={id} data-plated={plate === id ? '' : undefined} onPointerLeave={(e) => unplate(id, e.currentTarget)}>
+            <div className="wz-door-row" key={id} data-plated={plate === id ? '' : undefined}>
               <button type="button" className="wz-door-pick" data-door-preset={id} data-door-nav="" onClick={() => make('preset', id)}
                 aria-label={plate === id ? `${nameOf(id)}, ${size(id)}` : undefined} aria-describedby={plate === id ? `wz-plate-${id}` : undefined}
-                onPointerMove={(e) => { if (e.pointerType !== 'touch') rest(id); }} onPointerEnter={() => setPointed(id)} onPointerLeave={() => setPointed(null)}
-                onFocus={(e) => { setPointed(id); if (e.currentTarget.matches(':focus-visible')) { still0(); setPlate(id); } }}
+                onPointerMove={(e) => { if (e.pointerType !== 'touch') rest(id, e.clientY); }} onPointerEnter={() => setPointed(id)} onPointerLeave={() => setPointed(null)}
+                onFocus={(e) => { setPointed(id); if (e.currentTarget.matches(':focus-visible')) { still0(); letGo(); setPlate(id); } }}
                 onBlur={(e) => { setPointed(null); if (!e.currentTarget.parentElement?.contains(e.relatedTarget as Node | null)) setPlate((p) => (p === id ? null : p)); }}>
                 {plate === id ? plateOf(id) : (
                   <>
@@ -209,7 +230,7 @@ export function NewDoors({ onBlank, onGuide, onBoard, onMake }: NewDoorsProps) {
                   </>
                 )}
               </button>
-              {PRESET_NOTES[id] && <button type="button" className="wz-door-why" data-door-note={id} aria-label={t('reorgPreNoteLabel').replace('{name}', nameOf(id))} onClick={() => { setNote(id); setPointed(null); setPlate(null); wanted.current = '[data-door-back]'; }}>?</button>}
+              {PRESET_NOTES[id] && <button type="button" className="wz-door-why" data-door-note={id} aria-label={t('reorgPreNoteLabel').replace('{name}', nameOf(id))} onClick={() => { setNote(id); setPointed(null); setPlate(null); still0(); letGo(); wanted.current = '[data-door-back]'; }}>?</button>}
               <span className="wz-door-mark" data-door-mark="" aria-hidden="true" />
             </div>
           ))}
