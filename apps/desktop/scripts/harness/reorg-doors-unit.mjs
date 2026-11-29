@@ -125,6 +125,16 @@ function suite(src) {
     const idle = data.ticksHaveAJob() === false && d.includes('{ticksHaveAJob() && (');
     return { pass: dflt && nothing && saved && grey && idle, detail: J({ dflt, nothing, saved, grey, idle }) };
   });
+  // "IT MAKES" (part 2, section B2): resting on a preset opens that one row into a plate of the Doc's Parts
+  t('PLATE', () => {
+    const d = src.doors;
+    const one = /const \[plate, setPlate\] = useState<string \| null>\(null\)/.test(d);
+    const parts = /presetParts\(/.test(d) && /data-door-plate=\{id\}/.test(d) && /t\('doorItMakes'\)/.test(d) && /<ShapeMark name=\{mark\} theme=\{theme\} size=\{26\}/.test(d);
+    const rest = /const REST_MS = \d{3};/.test(d) && /onPointerMove=\{[^\n]*pointerType !== 'touch'/.test(d) && /onPointerLeave=\{[^\n]*unplate\(id/.test(d);
+    const keys = /matches\(':focus-visible'\)/.test(d) && /onBlur=/.test(d);
+    const words = /doorItMakes: 'It Makes'/.test(src.chrome) && /doorItMakes: 'It makes'/.test(src.arbor);
+    return { pass: one && parts && rest && keys && words, detail: J({ one, parts, rest, keys, words }) };
+  });
   t('NOHOLE', () => {
     const d = noComments(src.doors);
     const css = noComments(src.css);
@@ -169,6 +179,8 @@ const MUTANTS = [
   ['a deck loses its family', 'FAMILY', swap('data', "'memory-map': 'nonfiction'", "'memory-map-x': 'nonfiction'")],
   ['an empty family is shown', 'FAMILY', swap('doors', 'if (!here.length) return null;', '')],
   ['the ticks row is shown with no job', 'TICKS', swap('doors', '{ticksHaveAJob() && (', '{true && (')],
+  ['a finger opens the plate', 'PLATE', swap('doors', "if (e.pointerType !== 'touch') rest(id);", 'rest(id);')],
+  ['the plate stays when she moves off', 'PLATE', swap('doors', 'unplate(id, e.currentTarget)', 'undefined')],
   ['a placeholder stands where no note is', 'NOHOLE', swap('doors', 'data-door-mark=""', 'data-door-mark="" data-x="wz-door-why--none"')],
   ['search forgets the search words', 'SEARCH', swap('data', "searchWordsOf(kind, id)", '[]')],
   ['Board starts on', 'TICKS', swap('data', 'board: false }', 'board: true }')],
