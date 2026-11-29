@@ -14,7 +14,7 @@ import {
 } from './doorData';
 import { recentUsed, rememberUsed, toggleTick, useTicks } from './doorMemory';
 import { DoorArt } from './doorArt';
-import { ShapeMark, presetMark } from './shapeMarks';
+import { ShapeMark, presetMark, structureMark } from './shapeMarks';
 
 // THE DOOR CARDS (PRESETS-B, build item 8; Fable's brief presets-doors-brief-nov28.md, only what it marks APPROVED; Nick, Nov 28, 10:45 am: "Start building the approved door cards now"). NEW DOC, in the DOCS tab:
 // Blank · Story · Script · Paper · Work · Guide as six cards, then More, the three ticks (once they have a job), a hairline, New Board. The same six doors, order and act in every theme; only the dress differs (styles/26-new-doors.css).
@@ -26,7 +26,8 @@ import { ShapeMark, presetMark } from './shapeMarks';
 // "IT MAKES" (part 2, section B2): RESTING on a preset, by pointer or keyboard, opens that one row in place into a plate of the Doc's Parts. One at a time. It opens only after the pointer rests, and closes the moment the pointer or focus leaves,
 // and it closes when the pointer leaves the LIST (not the row: closing then made the next preset jump away). When another plate closes above the row she rests on, that row may move up, but only as far as the pointer stays on it (the rest is held
 // open above), so a still pointer is never left on another preset and a press always lands on the one she sees. No preset carries a Plan yet (item 11), so the plate says nothing about one.
-// NOT HERE (part 2's later steps): the shape marks on the rows (each row keeps their slot), the motion after a press.
+// THE SHAPE MARKS (section B5) stand left of a row's name in the theme's small frame; a row with none shows none and leaves no hole.
+// NOT HERE (part 2's last step): the motion after a press.
 // Nothing here writes: every act is the host's (reorg/panels/DocsPanel.tsx), and the one thing saved is the ticks' choice (./doorMemory.ts).
 
 const SHOWN_IN_FAMILY = 7;
@@ -217,25 +218,30 @@ export function NewDoors({ onBlank, onGuide, onBoard, onMake }: NewDoorsProps) {
     );
   };
 
+  // a row's mark, in its frame; none drawn, nothing at all
+  const rowMark = (mark: ReturnType<typeof presetMark>) => <>{mark && <span className="wz-row-mark" aria-hidden="true"><ShapeMark name={mark} theme={theme} size={16} /></span>}</>;
+
   const doorList = (d: ListedDoor) => (
     <div className="wz-doors-list" data-door-list={d} onPointerLeave={(e) => unplate(e.currentTarget)} role="group" aria-label={t('doorCount').replace('{door}', t(WORD[d])).replace('{n}', String(DOOR_LISTS[d].length))}>
         <>
           {DOOR_LISTS[d].map((id) => (
             <div className="wz-door-row" key={id} data-plated={plate === id ? '' : undefined}>
-              <button type="button" className="wz-door-pick" data-door-preset={id} data-door-nav="" onClick={() => make('preset', id)}
+              <button type="button" className={presetMark(id) ? 'wz-door-pick wz-door-pick--marked' : 'wz-door-pick'} data-door-preset={id} data-door-nav="" onClick={() => make('preset', id)}
                 aria-label={plate === id ? `${nameOf(id)}, ${size(id)}` : undefined} aria-describedby={plate === id ? `wz-plate-${id}` : undefined}
                 onPointerMove={(e) => { if (e.pointerType !== 'touch') rest(id, e.clientY); }} onPointerEnter={() => setPointed(id)} onPointerLeave={() => setPointed(null)}
                 onFocus={(e) => { setPointed(id); if (e.currentTarget.matches(':focus-visible')) { still0(); letGo(); setPlate(id); } }}
                 onBlur={(e) => { setPointed(null); if (!e.currentTarget.parentElement?.contains(e.relatedTarget as Node | null)) setPlate((p) => (p === id ? null : p)); }}>
                 {plate === id ? plateOf(id) : (
                   <>
-                    <span className="wz-door-pick-name">{nameOf(id)}</span>
-                    <span className="wz-door-pick-size">{size(id)}</span>
+                    {rowMark(presetMark(id))}
+                    <span className="wz-door-pick-text">
+                      <span className="wz-door-pick-name">{nameOf(id)}</span>
+                      <span className="wz-door-pick-size">{size(id)}</span>
+                    </span>
                   </>
                 )}
               </button>
               {PRESET_NOTES[id] && <button type="button" className="wz-door-why" data-door-note={id} aria-label={t('reorgPreNoteLabel').replace('{name}', nameOf(id))} onClick={(e) => { keptScroll.current = e.currentTarget.closest<HTMLElement>('.wz-cascade-panel')?.scrollTop ?? null; setNote(id); setPointed(null); setPlate(null); still0(); letGo(); wanted.current = '[data-door-back]'; }}>?</button>}
-              <span className="wz-door-mark" data-door-mark="" aria-hidden="true" />
             </div>
           ))}
           <button type="button" className="wz-door-more" data-door-more={d} data-door-nav="" onClick={() => openMore(DOOR_FAMILY[d])}>{t(MORE_WORD[d])}</button>
@@ -269,10 +275,14 @@ export function NewDoors({ onBlank, onGuide, onBoard, onMake }: NewDoorsProps) {
   const row = (x: LibraryItem, found: boolean) => {
     const extra = [kindWord(x.kind), found && x.family ? t(FAMILY_WORD[x.family]) : '', !found && x.kind === 'preset' ? size(x.id) : ''].filter(Boolean).join(' · ');
     const key = `${x.kind}:${x.id}`;
+    const mark = x.kind === 'preset' ? presetMark(x.id) : x.kind === 'structure' ? structureMark(x.id) : null;
     return (
-      <button key={key} type="button" className="wz-door-pick wz-more-row" data-door-nav="" {...(found ? { 'data-more-result': key } : { 'data-more-item': key })} onClick={() => make(x.kind, x.id)} {...(x.kind === 'preset' ? pointing(x.id) : {})}>
-        <span className="wz-door-pick-name">{x.name}</span>
-        {extra && <span className="wz-door-pick-size">{extra}</span>}
+      <button key={key} type="button" className={mark ? 'wz-door-pick wz-more-row wz-door-pick--marked' : 'wz-door-pick wz-more-row'} data-door-nav="" {...(found ? { 'data-more-result': key } : { 'data-more-item': key })} onClick={() => make(x.kind, x.id)} {...(x.kind === 'preset' ? pointing(x.id) : {})}>
+        {rowMark(mark)}
+        <span className="wz-door-pick-text">
+          <span className="wz-door-pick-name">{x.name}</span>
+          {extra && <span className="wz-door-pick-size">{extra}</span>}
+        </span>
       </button>
     );
   };

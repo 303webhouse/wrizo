@@ -98,7 +98,9 @@ async function suite(app, theme) {
   ok('ORDER: the words are the live note\'s, unchanged' + tag, !!c && c.words.line === said('reorgKindNoteMemoirLine') && c.words.does === said('reorgKindNoteMemoirDoes') && c.words.eg === said('reorgKindNoteMemoirEg'), c?.words);
   const prose = await read(app, 'window.__n.prose()');
   ok('ORDER: the example is in the prose face, set off by a rule' + tag, !!c?.eg && c.eg.rule >= 2 && c.eg.face === prose, { eg: c?.eg, prose });
-  ok('HOLES: Memoir has no mark and no origin, and nothing stands for them' + tag, !!c && c.mark === null && !c.order.includes('credit') && !c.heads.some((h) => /comes from|Origin/.test(h)), c);
+  // SUPERSEDED (PRESETS-B, Nov 28, part 2 B5: Memoir wears the sheet's mark now; a preset with none is checked on Class Essay below.) The original, verbatim:
+  // ok('HOLES: Memoir has no mark and no origin, and nothing stands for them' + tag, !!c && c.mark === null && !c.order.includes('credit') && !c.heads.some((h) => /comes from|Origin/.test(h)), c);
+  ok('HOLES: Memoir has no origin, and no heading stands for it' + tag, !!c && !c.order.includes('credit') && !c.heads.some((h) => /comes from|Origin/.test(h)), c);   // [successor]
   const ratios = await read(app, 'window.__n.ratios()');
   ok('FLOOR: every word on the card reads 4.5:1 or better' + tag, ratios.length >= 6 && ratios.every((r) => r[1] >= 4.5), ratios.filter((r) => r[1] < 4.5));
   await press(app, '[data-door-back]');
@@ -114,6 +116,7 @@ async function suite(app, theme) {
   await run(app, "document.querySelector('[data-door=\"paper\"]').click();"); await sleep(600);
   await press(app, '[data-door-note="class-essay"]');
   const m = await read(app, 'window.__n.card()');
+  ok('HOLES: Class Essay has no mark, and nothing stands where one would' + tag, !!m && m.mark === null, m);
   ok('ORDER: a note\'s "must" line is kept, after the example' + tag, !!m && J(m.order) === J(['line', 'does', 'eg', 'must']) && m.words.must === said('reorgKindNoteClassEssayMust'), m);
 }
 

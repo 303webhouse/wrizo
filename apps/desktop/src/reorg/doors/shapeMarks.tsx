@@ -31,7 +31,8 @@ export type MarkName = keyof typeof MARKS;
 
 /** The mark of a structure or a preset that is in the app and has one drawn. Anything else has none. */
 const STRUCTURE_MARK: Readonly<Record<string, MarkName>> = { three: 'threeAct', hero: 'hero', circle: 'storyCircle', kishotenketsu: 'kisho', 'jo-ha-kyu': 'joHaKyu', braid: 'braid', ring: 'ring' };
-const PRESET_MARK: Readonly<Record<string, MarkName>> = { 'short-story': 'shortStory', poem: 'poem', 'poetry-collection': 'collection' };
+// which preset wears which is read off the Wrizors' approved sheets (Story's five, and Poetry's)
+const PRESET_MARK: Readonly<Record<string, MarkName>> = { 'short-story': 'shortStory', novel: 'threeAct', 'personal-essay': 'situation', poem: 'poem', memoir: 'thenNow', 'poetry-collection': 'collection' };
 export const structureMark = (id: string | null): MarkName | null => (id ? STRUCTURE_MARK[id] ?? null : null);
 export const presetMark = (id: string | null): MarkName | null => (id ? PRESET_MARK[id] ?? null : null);
 

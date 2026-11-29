@@ -143,9 +143,13 @@ async function suite(app, theme) {
     k1?.door === 'story' && k1.ring && k2.list === 'story' && k3?.preset === 'short-story' && k3.ring && k4.list === null && k4.focus?.door === 'story' && k4.docs, { k1, k2, k3, k4 });
 
   await press(app, '[data-door="story"]');
-  const slots = await read(app, '[...document.querySelectorAll("[data-door-list] .wz-door-row")].map((r) => ({ why: !!r.querySelector("[data-door-note]"), pick: r.querySelector("[data-door-preset]").getBoundingClientRect().width, mark: Math.round(r.querySelector("[data-door-mark]").getBoundingClientRect().left) }))');
+  // SUPERSEDED (PRESETS-B, Nov 28, part 2 B5: the empty slot on the right is gone; the marks stand left of the names.) The original, verbatim:
+  // const slots = await read(app, '[...document.querySelectorAll("[data-door-list] .wz-door-row")].map((r) => ({ why: !!r.querySelector("[data-door-note]"), pick: r.querySelector("[data-door-preset]").getBoundingClientRect().width, mark: Math.round(r.querySelector("[data-door-mark]").getBoundingClientRect().left) }))');
+  const slots = await read(app, '[...document.querySelectorAll("[data-door-list] .wz-door-row")].map((r) => ({ why: !!r.querySelector("[data-door-note]"), pick: r.querySelector("[data-door-preset]").getBoundingClientRect().width, name: Math.round(r.querySelector(".wz-door-pick-name").getBoundingClientRect().left) }))');   // [successor]
   const bare = slots.filter((x) => !x.why), noted = slots.filter((x) => x.why);
-  ok('NOTE: a row with no note has no hole - its name takes the room - and the mark slots stay in one column' + tag, bare.length === 3 && noted.length === 2 && bare.every((b) => noted.every((n) => b.pick > n.pick + 20)) && new Set(slots.map((x) => x.mark)).size === 1, slots);
+  // SUPERSEDED (same: the one column is now where the names start.) The original, verbatim:
+  // ok('NOTE: a row with no note has no hole - its name takes the room - and the mark slots stay in one column' + tag, bare.length === 3 && noted.length === 2 && bare.every((b) => noted.every((n) => b.pick > n.pick + 20)) && new Set(slots.map((x) => x.mark)).size === 1, slots);
+  ok('NOTE: a row with no note has no hole - its name takes the room - and the names stay in one column' + tag, bare.length === 3 && noted.length === 2 && bare.every((b) => noted.every((n) => b.pick > n.pick + 20)) && new Set(slots.map((x) => x.name)).size === 1, slots);   // [successor]
   await press(app, '[data-door-note="poem"]');
   const note = await read(app, '({ view: !!document.querySelector("[data-door-noteview]"), text: document.querySelector("[data-door-noteview]")?.textContent ?? "", focus: window.__d.focus() })');
   await press(app, '[data-door-back]');

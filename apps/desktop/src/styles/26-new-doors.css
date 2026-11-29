@@ -19,12 +19,25 @@
 
 /* the door's list, under its row */
 .wz-doors-list{ grid-column:1 / -1; width:256px; box-sizing:border-box; display:flex; flex-direction:column; padding:2px 0; border:1px solid currentColor; }
-.wz-door-row{ display:grid; grid-template-columns:minmax(0, 1fr) auto 14px; align-items:center; padding-right:8px; }   /* name, its "?" where it has one (no hole where it has none), the mark's slot */
+.wz-door-row{ display:grid; grid-template-columns:minmax(0, 1fr) auto; align-items:center; padding-right:10px; }   /* the preset (its mark first, where it has one), then its "?" where it has one: no hole where it has none */
 .wz-door-row > *{ grid-row:1; }
 .wz-door-pick{ display:flex; flex-direction:column; align-items:flex-start; gap:1px; min-width:0; margin:0; padding:4px 10px; border:0; background:none; color:inherit; font:inherit; text-align:left; cursor:pointer; }
 .wz-door-pick-name{ font-size:13px; line-height:16px; }
 .wz-door-pick-size{ font-size:11px; line-height:13px; }
-.wz-door-mark{ grid-column:3; width:14px; height:14px; }   /* the shape mark's slot: empty until Nick has seen the marks */
+.wz-door-pick-text{ display:flex; flex-direction:column; align-items:flex-start; gap:1px; min-width:0; max-width:100%; }
+/* the shape marks (part 2, section B5): left of the name, in the theme's small frame */
+.wz-door-pick.wz-door-pick--marked{ flex-direction:row; align-items:center; gap:8px; }
+.wz-row-mark{ flex:none; position:relative; box-sizing:border-box; width:36px; height:24px; display:inline-flex; align-items:center; justify-content:center; border:1px solid transparent; }
+.wz-row-mark .wz-shape{ overflow:visible; }
+[data-theme='machina'] .wz-row-mark{ border-color:#3A4150; color:#9DB8CF; --wz-mark-ground:#12141A; background:#12141A; }
+[data-theme='machina'] .wz-row-mark::before, [data-theme='machina'] .wz-row-mark::after{ content:''; position:absolute; width:5px; height:5px; border:0 solid #9DB8CF; }
+[data-theme='machina'] .wz-row-mark::before{ left:-1px; top:-1px; border-width:1px 0 0 1px; }
+[data-theme='machina'] .wz-row-mark::after{ right:-1px; bottom:-1px; border-width:0 1px 1px 0; }
+:root[data-flux3][data-theme='flux'] .wz-row-mark{ border-color:#3F7480; color:#00C2FF; --wz-mark-ground:#04141A; background:#04141A; }
+:root[data-flux3][data-theme='flux'] .wz-row-mark::before, :root[data-flux3][data-theme='flux'] .wz-row-mark::after{ content:''; position:absolute; top:5px; bottom:5px; width:3px; border:0 solid #3F7480; border-width:1px 0; }   /* the chip's pins */
+:root[data-flux3][data-theme='flux'] .wz-row-mark::before{ left:-4px; }
+:root[data-flux3][data-theme='flux'] .wz-row-mark::after{ right:-4px; }
+:root[data-arbor2][data-theme='plateau'] .wz-row-mark{ border-color:rgba(255,248,234,.55); border-radius:11px; color:#FFF8EA; --wz-mark-ground:#3F4622; background:#3F4622; box-shadow:inset 0 0 0 2px #3F4622, inset 0 0 0 3px rgba(255,248,234,.3); }   /* the bookplate */
 .wz-door-why{ grid-column:2; justify-self:center; width:22px; height:22px; box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center; margin:0 4px; padding:0; border:1px solid currentColor; border-radius:50%; background:none; color:inherit; font:inherit; font-size:12px; cursor:pointer; }
 .wz-door-more, .wz-doors-back{ margin:0; padding:6px 10px; border:0; background:none; color:inherit; font:inherit; font-size:12px; text-align:left; cursor:pointer; }
 .wz-doors-noteview{ display:flex; flex-direction:column; }
@@ -52,9 +65,8 @@
 .wz-doors-note{ margin:0; padding:4px 10px 8px; font-size:12px; line-height:1.45; }
 
 /* ---- "IT MAKES" (part 2, section B2): the rested-on row, grown into a plate. No motion: it simply appears ---- */
-.wz-door-row[data-plated] > .wz-door-pick{ grid-column:1 / -1; align-items:stretch; gap:0; padding:5px 8px 7px; border:1px solid currentColor; }
+.wz-door-row[data-plated] > .wz-door-pick{ grid-column:1 / -1; flex-direction:column; align-items:stretch; gap:0; padding:5px 8px 7px; border:1px solid currentColor; }
 .wz-door-row[data-plated] > .wz-door-why{ grid-column:2; align-self:start; margin-top:8px; position:relative; z-index:1; }
-.wz-door-row[data-plated] > .wz-door-mark{ pointer-events:none; }
 .wz-plate-head{ display:flex; align-items:center; gap:8px; padding-right:40px; }
 .wz-plate-mark{ flex:none; display:inline-flex; }
 .wz-plate-mark .wz-shape{ overflow:visible; }
@@ -215,6 +227,10 @@
 :root[data-flux3][data-theme='flux'][data-page='light'] .wz-note-head{ color:#24505C; }
 :root[data-flux3][data-theme='flux'][data-page='light'] .wz-note-eg{ border-left-color:#006E91; }
 :root[data-flux3][data-theme='flux'][data-page='light'] .wz-note-mark{ color:#006E91; --wz-mark-ground:#E3ECEC; }
+:root[data-machina2][data-theme='machina'][data-machina2-room='light'] .wz-row-mark{ border-color:#7C848C; color:#3F6183; --wz-mark-ground:#FBFBFA; background:#FBFBFA; }
+:root[data-machina2][data-theme='machina'][data-machina2-room='light'] .wz-row-mark::before, :root[data-machina2][data-theme='machina'][data-machina2-room='light'] .wz-row-mark::after{ border-color:#3F6183; }
+:root[data-flux3][data-theme='flux'][data-page='light'] .wz-row-mark{ border-color:#55868C; color:#006E91; --wz-mark-ground:#F7FAFA; background:#F7FAFA; }
+:root[data-flux3][data-theme='flux'][data-page='light'] .wz-row-mark::before, :root[data-flux3][data-theme='flux'][data-page='light'] .wz-row-mark::after{ border-color:#55868C; }
 /* Flux's light page: the app's own light tokens. Flux has no light chrome of its own, so only the door cards, their lists and their ground turn light */
 :root[data-flux3][data-theme='flux'][data-page='light'] :is(.wz-doors, .wz-doors-foot){ color:#17313A; background-color:#E3ECEC; }
 :root[data-flux3][data-theme='flux'][data-page='light'] .wz-doors{ background-image:linear-gradient(90deg, rgba(85,134,140,.14) 1px, transparent 1px), linear-gradient(rgba(85,134,140,.14) 1px, transparent 1px); }

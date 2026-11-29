@@ -204,7 +204,9 @@ const MUTANTS = [
   ['the plate stays when she moves off', 'PLATE', swap('doors', 'unplate(e.currentTarget)', 'undefined')],
   ['an example heading stands with no example', 'CARD3', swap('doors', '{n.eg && ', '{true && ')],
   ['a mark box stands empty', 'ROWMARK', swap('doors', '{mark && <span className="wz-row-mark"', '{<span className="wz-row-mark"')],
-  ['a placeholder stands where no note is', 'NOHOLE', swap('doors', 'data-door-mark=""', 'data-door-mark="" data-x="wz-door-why--none"')],
+  // SUPERSEDED (PRESETS-B, Nov 28, part 2 B5: the slot the mutant rewrote is gone.) The original, verbatim:
+  // ['a placeholder stands where no note is', 'NOHOLE', swap('doors', 'data-door-mark=""', 'data-door-mark="" data-x="wz-door-why--none"')],
+  ['a placeholder stands where no note is', 'NOHOLE', swap('doors', 'className="wz-door-why"', 'className="wz-door-why wz-door-why--none"')],   // [successor]
   ['search forgets the search words', 'SEARCH', swap('data', "searchWordsOf(kind, id)", '[]')],
   ['Board starts on', 'TICKS', swap('data', 'board: false }', 'board: true }')],
   ['the rule comes back under the drawing', 'HAND', swap('css', '.wz-doors-hand{', '.wz-doors-scratch{ opacity:.5; }' + NEWLINE + '.wz-doors-hand{')],
