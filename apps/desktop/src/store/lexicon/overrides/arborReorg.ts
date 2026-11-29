@@ -173,6 +173,7 @@ export const ARBOR_REORG_WORDS = {
   doorHintPaper: 'for school and for scholars',
   doorHintWork: 'memos, reports and proposals',
   doorHintGuide: 'three questions, then a door',
+  doorItMakes: 'It makes',
   doorPartOne: '{n} section',
   doorPartMany: '{n} sections',
   doorSearch: 'Search presets…',

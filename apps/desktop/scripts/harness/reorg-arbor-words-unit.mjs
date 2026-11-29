@@ -121,7 +121,9 @@ function suite(src) {
     const WALK_WORDS = ['guideStartGuided', 'guideStartWriting', 'guideWalkHead', 'guideWalkFormat', 'guideWalkFormatHead', 'guideWalkStepOf', 'guideWalkStateNoted', 'guideWalkStateSkipped', 'guideWalkStateEmpty', 'guideWalkNotSkipped', 'guideWalkPlaceholder', 'guideWalkWrite', 'guideWalkWriteFirst', 'guideWalkKept', 'guideWalkChip', 'guideWalkOpenPlan', 'guideWalkContinue'];
     // SUPERSEDED (PRESETS-B, Nov 28, item 8: the door cards' Arbor words, named one by one, from presets-doors-brief-nov28.md). The original, verbatim:
     // const bad = Object.keys(W).filter((k) => !(/^reorg/.test(k) || k === 'plainTrackerSwitch' || WALK_WORDS.includes(k)) || !canon.has(k) || k in live);   // [successor] reorg* keys and the one named exception
-    const DOOR_WORDS = ['doorHintBlank', 'doorHintStory', 'doorHintScript', 'doorHintPaper', 'doorHintWork', 'doorHintGuide', 'doorPartOne', 'doorPartMany', 'doorSearch', 'doorTickBoard'];
+    // SUPERSEDED (PRESETS-B, Nov 28, part 2 section B2: the plate's label in Arbor's case, "It makes"). The original, verbatim:
+    // const DOOR_WORDS = ['doorHintBlank', 'doorHintStory', 'doorHintScript', 'doorHintPaper', 'doorHintWork', 'doorHintGuide', 'doorPartOne', 'doorPartMany', 'doorSearch', 'doorTickBoard'];
+    const DOOR_WORDS = ['doorHintBlank', 'doorHintStory', 'doorHintScript', 'doorHintPaper', 'doorHintWork', 'doorHintGuide', 'doorPartOne', 'doorPartMany', 'doorSearch', 'doorTickBoard', 'doorItMakes'];   // [successor]
     // SUPERSEDED (PRESETS-B, Nov 28, presets look part 2: the Guide in the door cards' dress; the approved sheets' own words, named one by one). The original, verbatim:
     // const bad = Object.keys(W).filter((k) => !(/^reorg/.test(k) || k === 'plainTrackerSwitch' || WALK_WORDS.includes(k) || DOOR_WORDS.includes(k)) || !canon.has(k) || k in live);   // [successor 2] reorg* keys and the one named exception
     const GUIDE_DRESS_WORDS = ['guideHead', 'guidePartsOne', 'guidePartsMany'];

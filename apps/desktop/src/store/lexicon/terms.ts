@@ -817,7 +817,7 @@ export type DeskTermId =
   | 'guideWalkAskTravels'
   | 'guideWalkAskTravelsLabel'
   | 'doorBlank' | 'doorStory' | 'doorScript' | 'doorPaper' | 'doorWork' | 'doorHintBlank' | 'doorHintStory' | 'doorHintScript'
-  | 'doorHintPaper' | 'doorHintWork' | 'doorHintGuide' | 'doorChannel' | 'doorKicker' | 'doorWhich' | 'doorMore' | 'doorBack'
+  | 'doorHintPaper' | 'doorHintWork' | 'doorHintGuide' | 'doorChannel' | 'doorKicker' | 'doorItMakes' | 'doorWhich' | 'doorMore' | 'doorBack'
   | 'doorCount' | 'doorPartOne' | 'doorPartMany' | 'doorMoreStory' | 'doorMoreScript' | 'doorMorePaper' | 'doorMoreWork' | 'doorSearch'
   | 'doorFoundOne' | 'doorFoundMany' | 'doorRecent' | 'doorAll' | 'doorTicksLabel' | 'doorTickQuestions' | 'doorTickPlan' | 'doorTickBoard'
   | 'doorFamFiction' | 'doorFamPoetry' | 'doorFamNonfiction' | 'doorFamScript' | 'doorFamAcademic' | 'doorFamBusiness' | 'doorFamGame' | 'doorFamJournalism'

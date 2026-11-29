@@ -130,7 +130,7 @@ function suite(src) {
     const d = src.doors;
     const one = /const \[plate, setPlate\] = useState<string \| null>\(null\)/.test(d);
     const parts = /presetParts\(/.test(d) && /data-door-plate=\{id\}/.test(d) && /t\('doorItMakes'\)/.test(d) && /<ShapeMark name=\{mark\} theme=\{theme\} size=\{26\}/.test(d);
-    const rest = /const REST_MS = \d{3};/.test(d) && /onPointerMove=\{[^\n]*pointerType !== 'touch'/.test(d) && /onPointerLeave=\{[^\n]*unplate\(id/.test(d);
+    const rest = /const REST_MS = \d{3};/.test(d) && /onPointerMove=\{\(e\) => \{ if \(e\.pointerType !== 'touch'\) rest\(id\);/.test(d) && /onPointerLeave=\{[^\n]*unplate\(id/.test(d);
     const keys = /matches\(':focus-visible'\)/.test(d) && /onBlur=/.test(d);
     const words = /doorItMakes: 'It Makes'/.test(src.chrome) && /doorItMakes: 'It makes'/.test(src.arbor);
     return { pass: one && parts && rest && keys && words, detail: J({ one, parts, rest, keys, words }) };

@@ -1575,6 +1575,7 @@ export const CANONICAL_CHROME = {
   doorHintGuide: 'Three questions, then a door',
   doorChannel: 'CH·{n}',
   doorKicker: 'NEW',
+  doorItMakes: 'It Makes',
   doorWhich: 'Which door?',
   doorMore: 'More',
   doorBack: 'Back',

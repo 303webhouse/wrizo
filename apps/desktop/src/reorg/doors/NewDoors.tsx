@@ -4,7 +4,7 @@ import { useTheme } from '../../store/theme';
 import { effectiveAmbianceDial, useAmbianceDial } from '../../store/ambianceDial';
 import { useDistractionFree } from '../../store/flourish';
 import { DECKS } from '../../decks/library';
-import { PRESETS } from '../docKinds';
+import { PRESETS, presetParts } from '../docKinds';
 import { PRESET_NOTES } from '../presetNotes';
 import { NoteBody } from '../PresetNote';
 import type { SearchKind } from '../searchWords';
@@ -14,16 +14,20 @@ import {
 } from './doorData';
 import { recentUsed, rememberUsed, toggleTick, useTicks } from './doorMemory';
 import { DoorArt } from './doorArt';
+import { ShapeMark, presetMark } from './shapeMarks';
 
 // THE DOOR CARDS (PRESETS-B, build item 8; Fable's brief presets-doors-brief-nov28.md, only what it marks APPROVED; Nick, Nov 28, 10:45 am: "Start building the approved door cards now"). NEW DOC, in the DOCS tab:
 // Blank · Story · Script · Paper · Work · Guide as six cards, then More, the three ticks (once they have a job), a hairline, New Board. The same six doors, order and act in every theme; only the dress differs (styles/26-new-doors.css).
 // A DOOR'S LIST drops down in the same tab, under its row (one open at a time; the door or Esc closes it): five presets, each with its size and, where it has one, its "?" note opened in place with Back; then "More ...", which opens More at that family.
 // MORE is the library in the same tab: one search over presets, structures and decks (never her writing), Recent once she has used one, and the eight families, one open at a time, seven rows then "All n".
 // THE TICKS ask for a preset's Questions, Plan and Board. No preset carries any of the three yet (items 11 and 12), so the row is not drawn (Fable, Nov 28, 12:11); the code and her saved choice stay for item 11. The tab remembers nothing about which door was open.
-// NOT HERE (the brief's section 6, with Nick): the "It makes" plate, the shape marks (each row keeps their empty slot), the redesigned "?" card, the motion after a press, the Guide's new dress.
+// "IT MAKES" (part 2, section B2): RESTING on a preset, by pointer or keyboard, opens that one row in place into a plate of the Doc's Parts. One at a time. It opens only after the pointer rests, and closes the moment the pointer or focus leaves,
+// so nothing ever moves under a pointer that is still: a press always lands on the preset she sees. No preset carries a Plan yet (item 11), so the plate says nothing about one.
+// NOT HERE (part 2's later steps): the shape marks on the rows (each row keeps their slot), the redesigned "?" card, the motion after a press.
 // Nothing here writes: every act is the host's (reorg/panels/DocsPanel.tsx), and the one thing saved is the ticks' choice (./doorMemory.ts).
 
 const SHOWN_IN_FAMILY = 7;
+const REST_MS = 220;   // how long the pointer rests on a preset before its plate opens
 const WORD: Record<DoorId, DeskTermId> = { blank: 'doorBlank', story: 'doorStory', script: 'doorScript', paper: 'doorPaper', work: 'doorWork', guide: 'guideRow' };
 const HINT: Record<DoorId, DeskTermId> = { blank: 'doorHintBlank', story: 'doorHintStory', script: 'doorHintScript', paper: 'doorHintPaper', work: 'doorHintWork', guide: 'doorHintGuide' };
 const MORE_WORD: Record<ListedDoor, DeskTermId> = { story: 'doorMoreStory', script: 'doorMoreScript', paper: 'doorMorePaper', work: 'doorMoreWork' };
@@ -56,6 +60,8 @@ export function NewDoors({ onBlank, onGuide, onBoard, onMake }: NewDoorsProps) {
   const [all, setAll] = useState(false);
   const [pointed, setPointed] = useState<string | null>(null);   // the preset she points at: what the ticks cannot give it is greyed
   const [play, setPlay] = useState<DoorId | null>(null);   // the card whose hover motion plays (once an entry)
+  const [plate, setPlate] = useState<string | null>(null);   // the one preset whose row is open into "It makes"
+  const resting = useRef<number | undefined>(undefined);
   useAmbianceDial();
   const distraction = useDistractionFree();
   const still = distraction || effectiveAmbianceDial() === 0;
@@ -84,7 +90,25 @@ export function NewDoors({ onBlank, onGuide, onBoard, onMake }: NewDoorsProps) {
     if (over > 0) panel.scrollTop += Math.min(over, e.top - p.top - 8);
   }, [open]);
 
-  const shut = () => { setNote(null); setPointed(null); };
+  const still0 = () => { window.clearTimeout(resting.current); resting.current = undefined; };
+  /** the pointer has stopped on a preset: after a rest, its row opens */
+  const rest = (id: string) => { if (plate === id) return; still0(); resting.current = window.setTimeout(() => setPlate(id), REST_MS); };
+  /** the pointer left a row: its plate closes at once, unless the keyboard is on it */
+  const unplate = (id: string, row: HTMLElement) => { still0(); if (!row.querySelector(':focus-visible')) setPlate((p) => (p === id ? null : p)); };
+  useEffect(() => () => window.clearTimeout(resting.current), []);
+  // a plate the keyboard opened is kept in view by scrolling the TAB only
+  useEffect(() => {
+    if (!plate) return;
+    const row = find(`[data-door-plate="${plate}"]`)?.closest<HTMLElement>('.wz-door-row');
+    const panel = row?.closest<HTMLElement>('.wz-cascade-panel');
+    if (!row || !panel || !row.contains(document.activeElement)) return;
+    const foot = panel.querySelector<HTMLElement>('.wz-doors-foot');
+    const r = row.getBoundingClientRect(), p = panel.getBoundingClientRect();
+    const over = r.bottom - (p.bottom - (foot?.getBoundingClientRect().height ?? 0));
+    if (over > 0) panel.scrollTop += Math.min(over, r.top - p.top - 8);
+  }, [plate]);
+
+  const shut = () => { setNote(null); setPointed(null); setPlate(null); still0(); };
   const openDoor = (d: ListedDoor) => { shut(); setOpen(d); };
   const toggleDoor = (d: ListedDoor) => { shut(); setOpen((o) => (o === d ? null : d)); };
   const openMore = (at: FamilyId | null) => { shut(); setQuery(''); setFamily(at); setAll(false); setOpen('more'); wanted.current = '[data-more-search]'; };
@@ -137,6 +161,30 @@ export function NewDoors({ onBlank, onGuide, onBoard, onMake }: NewDoorsProps) {
   };
   const pointing = (id: string) => ({ onPointerEnter: () => setPointed(id), onPointerLeave: () => setPointed(null), onFocus: () => setPointed(id), onBlur: () => setPointed(null) });
 
+  // what a rested-on row shows: the mark where one is drawn, the name and size, "It makes" and the Doc's Parts as a small stack. Spans only: it all sits inside the row's own button, so pressing anywhere on it makes the Doc.
+  const plateOf = (id: string) => {
+    const mark = presetMark(id);
+    const preset = PRESETS.find((p) => p.id === id);
+    return (
+      <>
+        <span className="wz-plate-head">
+          {mark && <span className="wz-plate-mark" aria-hidden="true"><ShapeMark name={mark} theme={theme} size={26} /></span>}
+          <span className="wz-plate-title"><span className="wz-door-pick-name">{nameOf(id)}</span><span className="wz-door-pick-size">{size(id)}</span></span>
+        </span>
+        <span className="wz-plate" id={`wz-plate-${id}`} data-door-plate={id}>
+          <span className="wz-plate-label">{t('doorItMakes')}</span>
+          {(preset ? presetParts(preset, 'none') : []).map((name, i) => (
+            <span className="wz-plate-part" key={`${i}-${name}`} data-chip={i % 4}>
+              {flux && <span className="wz-plate-code" aria-hidden="true">{`[${two(i + 1)}]`}</span>}
+              <span className="wz-plate-chip" aria-hidden="true" />
+              <span className="wz-plate-part-name">{name}</span>
+            </span>
+          ))}
+        </span>
+      </>
+    );
+  };
+
   const doorList = (d: ListedDoor) => (
     <div className="wz-doors-list" data-door-list={d} role="group" aria-label={t('doorCount').replace('{door}', t(WORD[d])).replace('{n}', String(DOOR_LISTS[d].length))}>
       {note ? (
@@ -148,12 +196,20 @@ export function NewDoors({ onBlank, onGuide, onBoard, onMake }: NewDoorsProps) {
       ) : (
         <>
           {DOOR_LISTS[d].map((id) => (
-            <div className="wz-door-row" key={id}>
-              <button type="button" className="wz-door-pick" data-door-preset={id} data-door-nav="" onClick={() => make('preset', id)} {...pointing(id)}>
-                <span className="wz-door-pick-name">{nameOf(id)}</span>
-                <span className="wz-door-pick-size">{size(id)}</span>
+            <div className="wz-door-row" key={id} data-plated={plate === id ? '' : undefined} onPointerLeave={(e) => unplate(id, e.currentTarget)}>
+              <button type="button" className="wz-door-pick" data-door-preset={id} data-door-nav="" onClick={() => make('preset', id)}
+                aria-label={plate === id ? `${nameOf(id)}, ${size(id)}` : undefined} aria-describedby={plate === id ? `wz-plate-${id}` : undefined}
+                onPointerMove={(e) => { if (e.pointerType !== 'touch') rest(id); }} onPointerEnter={() => setPointed(id)} onPointerLeave={() => setPointed(null)}
+                onFocus={(e) => { setPointed(id); if (e.currentTarget.matches(':focus-visible')) { still0(); setPlate(id); } }}
+                onBlur={(e) => { setPointed(null); if (!e.currentTarget.parentElement?.contains(e.relatedTarget as Node | null)) setPlate((p) => (p === id ? null : p)); }}>
+                {plate === id ? plateOf(id) : (
+                  <>
+                    <span className="wz-door-pick-name">{nameOf(id)}</span>
+                    <span className="wz-door-pick-size">{size(id)}</span>
+                  </>
+                )}
               </button>
-              {PRESET_NOTES[id] && <button type="button" className="wz-door-why" data-door-note={id} aria-label={t('reorgPreNoteLabel').replace('{name}', nameOf(id))} onClick={() => { setNote(id); setPointed(null); wanted.current = '[data-door-back]'; }}>?</button>}
+              {PRESET_NOTES[id] && <button type="button" className="wz-door-why" data-door-note={id} aria-label={t('reorgPreNoteLabel').replace('{name}', nameOf(id))} onClick={() => { setNote(id); setPointed(null); setPlate(null); wanted.current = '[data-door-back]'; }}>?</button>}
               <span className="wz-door-mark" data-door-mark="" aria-hidden="true" />
             </div>
           ))}

@@ -32,6 +32,46 @@
 .wz-doors-note-name{ padding:0 10px; font-weight:600; font-size:13px; }
 .wz-doors-note{ margin:0; padding:4px 10px 8px; font-size:12px; line-height:1.45; }
 
+/* ---- "IT MAKES" (part 2, section B2): the rested-on row, grown into a plate. No motion: it simply appears ---- */
+.wz-door-row[data-plated] > .wz-door-pick{ grid-column:1 / -1; align-items:stretch; gap:0; padding:5px 8px 7px; border:1px solid currentColor; }
+.wz-door-row[data-plated] > .wz-door-why{ grid-column:2; align-self:start; margin-top:8px; position:relative; z-index:1; }
+.wz-door-row[data-plated] > .wz-door-mark{ pointer-events:none; }
+.wz-plate-head{ display:flex; align-items:center; gap:8px; padding-right:40px; }
+.wz-plate-mark{ flex:none; display:inline-flex; }
+.wz-plate-mark .wz-shape{ overflow:visible; }
+.wz-plate-title{ display:flex; flex-direction:column; align-items:flex-start; gap:1px; min-width:0; }
+.wz-plate{ display:flex; flex-direction:column; gap:3px; margin-top:6px; }
+.wz-plate-label{ font-size:11px; line-height:14px; }
+.wz-plate-part{ display:flex; align-items:center; gap:6px; padding:1px 6px; border:1px solid transparent; font-size:12px; line-height:16px; }
+.wz-plate-part-name{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.wz-plate-chip{ flex:none; width:8px; height:8px; }
+.wz-plate-code{ flex:none; font-size:9px; letter-spacing:.06em; }
+/* Machina: squares in four steels */
+[data-theme='machina'] .wz-plate{ --chip-0:#7FA0BC; --chip-1:#C3D2DF; --chip-2:#5E7A96; --chip-3:#9DB8CF; }
+[data-theme='machina'] .wz-plate-part{ border-color:#3A4150; }
+[data-theme='machina'] .wz-plate-label{ color:#B4BECB; font-family:var(--font-chromeLabel); }
+[data-theme='machina'] .wz-plate-mark{ color:#9DB8CF; --wz-mark-ground:#1A1D25; }
+[data-theme='machina'] .wz-door-row[data-plated] > .wz-door-pick{ border-color:#9DB8CF; box-shadow:none; }
+.wz-plate-part[data-chip='0'] .wz-plate-chip{ background:var(--chip-0); }
+.wz-plate-part[data-chip='1'] .wz-plate-chip{ background:var(--chip-1); }
+.wz-plate-part[data-chip='2'] .wz-plate-chip{ background:var(--chip-2); }
+.wz-plate-part[data-chip='3'] .wz-plate-chip{ background:var(--chip-3); }
+/* Flux: [01] codes and 3 px bars */
+:root[data-flux3][data-theme='flux'] .wz-plate{ --chip-0:#00C2FF; --chip-1:#B6F23A; --chip-2:#FF3D8D; --chip-3:#E6FBFF; }
+:root[data-flux3][data-theme='flux'] .wz-plate-chip{ width:3px; height:12px; }
+:root[data-flux3][data-theme='flux'] .wz-plate-part{ border-color:#1D4A52; }
+:root[data-flux3][data-theme='flux'] .wz-plate-label{ color:#9FD8E2; font-family:var(--font-chromeLabel); font-size:10px; letter-spacing:.14em; text-transform:uppercase; }
+:root[data-flux3][data-theme='flux'] .wz-plate-code{ color:#9FD8E2; font-family:var(--font-chromeLabel); }
+:root[data-flux3][data-theme='flux'] .wz-plate-mark{ color:#00C2FF; --wz-mark-ground:#04141A; }
+:root[data-flux3][data-theme='flux'] .wz-door-row[data-plated] > .wz-door-pick{ border-color:#6FE7F5; box-shadow:none; }
+/* Arbor: cream paper strips, each with its cloth */
+:root[data-arbor2][data-theme='plateau'] .wz-plate{ --chip-0:#556B2F; --chip-1:#1F4A5C; --chip-2:#A33A2A; --chip-3:#B98B45; }
+:root[data-arbor2][data-theme='plateau'] .wz-plate-label{ font-style:italic; font-size:12px; }
+:root[data-arbor2][data-theme='plateau'] .wz-plate-part{ background:#F1E7CC; border-color:#F1E7CC; color:#2A2417; }
+:root[data-arbor2][data-theme='plateau'] .wz-plate-chip{ width:4px; height:12px; }
+:root[data-arbor2][data-theme='plateau'] .wz-plate-mark{ color:#FFF8EA; --wz-mark-ground:#3F4622; }
+:root[data-arbor2][data-theme='plateau'] .wz-door-row[data-plated] > .wz-door-pick{ border-color:#FFF8EA; box-shadow:none; }
+
 /* More: the row, and the library under it */
 .wz-doors-more{ width:256px; box-sizing:border-box; align-self:center; display:flex; align-items:center; justify-content:space-between; margin:6px 0 0; padding:0 10px; height:28px; border:1px solid currentColor; background:none; color:inherit; font:inherit; font-size:13px; cursor:pointer; }
 .wz-more{ width:256px; align-self:center; display:flex; flex-direction:column; padding:6px 0 0; }
@@ -140,6 +180,16 @@
 :root[data-machina2][data-theme='machina'][data-machina2-room='light'] .wz-doors-list .wz-door-more{ color:#3F6183; }
 :root[data-machina2][data-theme='machina'][data-machina2-room='light'] .wz-doors-list button:focus-visible{ outline-color:#3F6183; }
 :root[data-machina2][data-theme='machina'][data-machina2-room='light'] .wz-door-pick:hover, :root[data-machina2][data-theme='machina'][data-machina2-room='light'] .wz-door-more:hover{ box-shadow:inset 2px 0 0 #3F6183; }
+:root[data-machina2][data-theme='machina'][data-machina2-room='light'] .wz-plate{ --chip-0:#3F6183; --chip-1:#7C848C; --chip-2:#23272B; --chip-3:#5E7A96; }
+:root[data-machina2][data-theme='machina'][data-machina2-room='light'] .wz-plate-part{ border-color:#C9CED3; }
+:root[data-machina2][data-theme='machina'][data-machina2-room='light'] .wz-plate-label{ color:#4F575F; }
+:root[data-machina2][data-theme='machina'][data-machina2-room='light'] .wz-plate-mark{ color:#3F6183; --wz-mark-ground:#F4F5F6; }
+:root[data-machina2][data-theme='machina'][data-machina2-room='light'] .wz-door-row[data-plated] > .wz-door-pick{ border-color:#3F6183; }
+:root[data-flux3][data-theme='flux'][data-page='light'] .wz-plate{ --chip-0:#006E91; --chip-1:#4C7A0B; --chip-2:#B0245C; --chip-3:#17313A; }
+:root[data-flux3][data-theme='flux'][data-page='light'] .wz-plate-part{ border-color:#B7C9CC; }
+:root[data-flux3][data-theme='flux'][data-page='light'] :is(.wz-plate-label, .wz-plate-code){ color:#24505C; }
+:root[data-flux3][data-theme='flux'][data-page='light'] .wz-plate-mark{ color:#006E91; --wz-mark-ground:#F7FAFA; }
+:root[data-flux3][data-theme='flux'][data-page='light'] .wz-door-row[data-plated] > .wz-door-pick{ border-color:#006E91; }
 /* Flux's light page: the app's own light tokens. Flux has no light chrome of its own, so only the door cards, their lists and their ground turn light */
 :root[data-flux3][data-theme='flux'][data-page='light'] :is(.wz-doors, .wz-doors-foot){ color:#17313A; background-color:#E3ECEC; }
 :root[data-flux3][data-theme='flux'][data-page='light'] .wz-doors{ background-image:linear-gradient(90deg, rgba(85,134,140,.14) 1px, transparent 1px), linear-gradient(rgba(85,134,140,.14) 1px, transparent 1px); }
