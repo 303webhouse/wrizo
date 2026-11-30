@@ -101,6 +101,9 @@ await withHarness(async (app) => {
 
   const barTab = await app.evalJs(CS('#wz-sliver-tab-text', ['width', 'height', 'background-color'], '::before'));
   const edgeTab = await app.evalJs(CS('#wz-sliver-tab-text', ['border-top-color', 'text-transform']));
+  // [Nov 30] the open tab's left side, and whether any block is still drawn on it (read here, while MARKUP is the open tab)
+  const sideTab = await app.evalJs(CS('#wz-sliver-tab-text', ['border-left-color', 'border-left-width', 'border-right-color']));
+  const blockTab = await app.evalJs(CS('#wz-sliver-tab-text', ['content'], '::before'));
   for (let i = 0; i < 2; i += 1) { await app.evalJs("(() => { for (const b of document.querySelectorAll('.wz-sliver-panel [data-text-fold][aria-expanded=\"false\"]')) b.click(); return null; })()"); await sleep(250); }
   const rawMarkup = await app.evalJs(RAW);
   const frontEdge = await app.evalJs(CS('.wz-action-btn', ['border-top-color']));
@@ -126,13 +129,21 @@ await withHarness(async (app) => {
 
   const here = await app.evalJs(CS('.reorg-parts-row.is-here', ['box-shadow']));
   const hereBar = await app.evalJs(CS('.reorg-parts-row.is-here', ['width', 'height', 'background-color'], '::before'));
-  ok('FF5 the current Track wears the choice mark: a cyan edge and the 3 x 24 brass bar', !!here && here['box-shadow'].includes(CYAN) && !!hereBar && hereBar.width === '3px' && hereBar.height === '24px' && hereBar['background-color'] === BRASS, { here, hereBar });
+  // SUPERSEDED (Nick, Nov 30, claude/nov30-review-plan.md section 5: drop the orange block and the blue underline; one orange line on the left marks what is selected, and a boxed tab turns only its left side). The original, verbatim:
+  // ok('FF5 the current Track wears the choice mark: a cyan edge and the 3 x 24 brass bar', !!here && here['box-shadow'].includes(CYAN) && !!hereBar && hereBar.width === '3px' && hereBar.height === '24px' && hereBar['background-color'] === BRASS, { here, hereBar });
+  const hereBlock = await app.evalJs(CS('.reorg-parts-row.is-here', ['content'], '::before'));
+  ok('FF5-2 [successor] the current Track wears one orange line on its left: no box ring, no brass block', !!here && /^rgb\(255, 152, 0\) [23]px 0px 0px 0px inset$/.test(here['box-shadow']) && !!hereBlock && /^(none|normal)$/.test(hereBlock.content), { here, hereBlock });
   const names = await app.evalJs("(() => [...document.querySelectorAll('.reorg-parts-list .reorg-parts-name')].map((e) => ({ t: (e.textContent || '').trim(), w: Math.round(e.getBoundingClientRect().width), cut: e.scrollWidth > e.clientWidth + 1 })))()");
   const badge = await app.evalJs("!!document.querySelector('button.reorg-parts-assets')");
   ok('FF14 each Track\'s name keeps its room at 1366 (none cut), with the link badge on the first row', Array.isArray(names) && names.length === 3 && names.every((x) => !x.cut && x.w >= 40) && badge === true, { names, badge });
-  ok('FF6 the open tab wears the mark, and no control in MARKUP or TRACKS is the browser\'s grey or white',
-    !!barTab && barTab.width === '3px' && barTab.height === '24px' && barTab['background-color'] === BRASS && !!edgeTab && edgeTab['border-top-color'] === CYAN && edgeTab['text-transform'] === 'uppercase'
-    && !!rawMarkup && rawMarkup.n >= 12 && rawMarkup.bad.length === 0 && !!rawTracks && rawTracks.n >= 4 && rawTracks.bad.length === 0, { barTab, edgeTab, rawMarkup, rawTracks });
+  // SUPERSEDED (Nick, Nov 30, claude/nov30-review-plan.md section 5: drop the orange block and the blue underline; one orange line on the left marks what is selected, and a boxed tab turns only its left side). The original, verbatim:
+  // ok('FF6 the open tab wears the mark, and no control in MARKUP or TRACKS is the browser\'s grey or white',
+  //   !!barTab && barTab.width === '3px' && barTab.height === '24px' && barTab['background-color'] === BRASS && !!edgeTab && edgeTab['border-top-color'] === CYAN && edgeTab['text-transform'] === 'uppercase'
+  //   && !!rawMarkup && rawMarkup.n >= 12 && rawMarkup.bad.length === 0 && !!rawTracks && rawTracks.n >= 4 && rawTracks.bad.length === 0, { barTab, edgeTab, rawMarkup, rawTracks });
+  ok('FF6-2 [successor] the open tab turns only its left side orange, and no control in MARKUP or TRACKS is the browser\'s grey or white',
+    !!sideTab && sideTab['border-left-color'] === BRASS && parseFloat(sideTab['border-left-width']) >= 2 && sideTab['border-right-color'] !== BRASS && sideTab['border-right-color'] !== CYAN && !!blockTab && /^(none|normal)$/.test(blockTab.content)
+    && !!edgeTab && edgeTab['border-top-color'] !== CYAN && edgeTab['text-transform'] === 'uppercase'
+    && !!rawMarkup && rawMarkup.n >= 12 && rawMarkup.bad.length === 0 && !!rawTracks && rawTracks.n >= 4 && rawTracks.bad.length === 0, { sideTab, blockTab, edgeTab, rawMarkup, rawTracks, barTab });
 
   await kindMenu(app);
   const menu = await app.evalJs("(() => { const m = document.querySelector('[data-doc-menu]'); if (!m) return null; const c = getComputedStyle(m); return { items: [...m.querySelectorAll('[data-doc-menu-item]')].map((b) => (b.querySelector('span')?.textContent || '').trim()), bg: c.backgroundColor, edge: c.borderTopColor, w: c.borderTopWidth }; })()");

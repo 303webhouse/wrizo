@@ -270,15 +270,23 @@ await withHarness(async (app) => {
     ok('SL-DOCK the docked Operator stays drawn while she types', docked && !!o && o.o === 1 && o.docked === 'true' && o.writing === 'true', { docked, o });
   });
   // ---- HOW IT LOOKS AND READS ------------------------------------------------------------------------------------------------------------
-  await section(['SL-ORANGE', 'MUT-SL-ORANGE', 'SL-TARGETS'], async () => {
+  await section(['SL-ORANGE2', 'MUT-SL-ORANGE', 'SL-TARGETS'], async () => {
     await open('sl-1');
     await ev("document.querySelector('[data-reorg-rail] [data-category=\"reorg-docs\"]')?.click(); null");
     await sleep(700);
+    // SUPERSEDED (Nick, Nov 30, claude/nov30-review-plan.md section 5: drop the orange block and the blue underline; one orange line on the left marks what is selected, and a boxed tab turns only its left side). The original, verbatim:
+    // const SCAN = `(() => { const O = /rgba?\\(\\s*255,\\s*152,\\s*0/; const bad = []; const allowed = (e) => e.closest('.flux-block-caret, .mode-pfill, .mode-pfill-sparks, [data-uplink], [data-flux-mark], .wz-logo, .wz-mark, .splash-mark, .brand-mark, .flux5-appmark') || e.closest('[aria-current]');
+    //   for (const e of document.querySelectorAll('body *')) { const cs = getComputedStyle(e); if ([cs.color, cs.backgroundColor, cs.borderTopColor, cs.borderLeftColor, cs.outlineColor, cs.boxShadow, cs.fill, cs.stroke].some((v) => v && O.test(v)) && !allowed(e)) bad.push((e.tagName + '.' + String(e.className && e.className.baseVal !== undefined ? e.className.baseVal : e.className).split(' ').slice(0, 2).join('.')).slice(0, 60)); }
+    //   return [...new Set(bad)].slice(0, 12); })()`;
+    // [successor] as before, and one more home: the ORANGE LINE ON THE LEFT of what is selected (its left border, or a shadow thrown only sideways), never anything else of it
     const SCAN = `(() => { const O = /rgba?\\(\\s*255,\\s*152,\\s*0/; const bad = []; const allowed = (e) => e.closest('.flux-block-caret, .mode-pfill, .mode-pfill-sparks, [data-uplink], [data-flux-mark], .wz-logo, .wz-mark, .splash-mark, .brand-mark, .flux5-appmark') || e.closest('[aria-current]');
-      for (const e of document.querySelectorAll('body *')) { const cs = getComputedStyle(e); if ([cs.color, cs.backgroundColor, cs.borderTopColor, cs.borderLeftColor, cs.outlineColor, cs.boxShadow, cs.fill, cs.stroke].some((v) => v && O.test(v)) && !allowed(e)) bad.push((e.tagName + '.' + String(e.className && e.className.baseVal !== undefined ? e.className.baseVal : e.className).split(' ').slice(0, 2).join('.')).slice(0, 60)); }
+      const selected = (e) => e.matches(".active, .is-here, [aria-pressed='true'], [aria-checked='true'], [data-on='true']") || !!e.closest('.is-here');
+      const leftOnly = (cs) => (!O.test(cs.boxShadow) || /^rgb\\(255, 152, 0\\) -?\\d+px 0px 0px( -?\\d+px)?( inset)?$/.test(cs.boxShadow));
+      for (const e of document.querySelectorAll('body *')) { const cs = getComputedStyle(e); const other = [cs.color, cs.backgroundColor, cs.borderTopColor, cs.outlineColor, cs.fill, cs.stroke].some((v) => v && O.test(v)); const side = O.test(cs.borderLeftColor) || O.test(cs.boxShadow);
+        if ((other || side) && !allowed(e) && !(!other && selected(e) && leftOnly(cs))) bad.push((e.tagName + '.' + String(e.className && e.className.baseVal !== undefined ? e.className.baseVal : e.className).split(' ').slice(0, 2).join('.')).slice(0, 60)); }
       return [...new Set(bad)].slice(0, 12); })()`;
     const scan = await ev(SCAN);
-    ok('SL-ORANGE with a rail door open, nothing outside the allowed places paints in Flux\'s orange', Array.isArray(scan) && scan.length === 0, scan);
+    ok('SL-ORANGE2 [successor] with a rail door open, nothing outside the allowed places paints in Flux\'s orange (the selected thing\'s left line is one)', Array.isArray(scan) && scan.length === 0, scan);
     await ev("(() => { const d = document.createElement('div'); d.id = 'sl-orange'; d.style.cssText = 'position:fixed;left:0;top:0;width:4px;height:4px;background:rgb(255,152,0)'; document.body.appendChild(d); return true; })()");
     const m = await ev(SCAN);
     await ev("document.getElementById('sl-orange')?.remove(); null");
