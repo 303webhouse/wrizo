@@ -172,7 +172,9 @@ function suite(front, tags, sliver, ftabs, words) {
   t('NOARBOR', () => { const s = strip(front); const bad = ['#56632E', '--arbor', 'data-arbor2', "'plateau'", '#7FA0BC', '#6B7A3A'].filter((x) => s.includes(x)); return { pass: bad.length === 0, detail: J({ bad }) }; });
   t('SITES', () => {
     const helper = /export const frontKindHead = \(theme: string \| null \| undefined\): boolean => theme === 'plateau' \|\| theme === 'flux';/.test(ftabs);
-    const word = sliver.includes("text: frontKindHead(sliverTheme) ? 'railFormat' : 'inkModeText'");
+    // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: the first tab reads Text in every theme; the kind head keeps its Format word only with the switch off): the original, verbatim:
+    // const word = sliver.includes("text: frontKindHead(sliverTheme) ? 'railFormat' : 'inkModeText'");
+    const word = sliver.includes("text: frontKindHead(sliverTheme) && !oneWordsFor(sliverTheme) ? 'railFormat' : 'inkModeText'");
     const retire = sliver.includes('frontSectionAllowed(content.kind as DrawerKind, frontTab, section, frontKindHead(theme))');
     const setup = sliver.includes("{frontTab === 'text' && frontEntry && !frontKindHead(theme) && <PageSetupZone");
     const imported = /import \{[^}]*\bfrontKindHead\b[^}]*\} from '\.\.\/reorg\/frontTabs';/.test(sliver);
@@ -257,7 +259,9 @@ const MUT = [
   ['a green-grey tier enters the sheet', 'TK6', 'front', (t) => t.replace('border:1px solid #7EB4C4', () => 'border:1px solid #8FB4AC')],
   ['brass becomes an edge', 'BRASS', 'front', (t) => t.replace(`${SC} .reorg-dockind-btn{`, () => `${SC} .reorg-dockind-btn{ border-color:var(--orange);`)],
   ["Arbor's olive comes across", 'NOARBOR', 'front', (t) => t.replace('var(--line-active)', () => '#56632E')],
-  ['the first tab goes back to TEXT', 'SITES', 'sliver', (t) => t.replace("text: frontKindHead(sliverTheme) ? 'railFormat' : 'inkModeText'", () => "text: sliverTheme === 'plateau' ? 'railFormat' : 'inkModeText'")],
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: the first tab reads Text in every theme; the kind head keeps its Format word only with the switch off); successor: the switch is dropped from the rule, so a kind-head theme's first tab would read Format again. The original, verbatim:
+  // ['the first tab goes back to TEXT', 'SITES', 'sliver', (t) => t.replace("text: frontKindHead(sliverTheme) ? 'railFormat' : 'inkModeText'", () => "text: sliverTheme === 'plateau' ? 'railFormat' : 'inkModeText'")],
+  ['the first tab takes the Format word again', 'SITES', 'sliver', (t) => t.replace("text: frontKindHead(sliverTheme) && !oneWordsFor(sliverTheme) ? 'railFormat' : 'inkModeText'", () => "text: frontKindHead(sliverTheme) ? 'railFormat' : 'inkModeText'")],
   ['Presets stay on MARKUP', 'SITES', 'sliver', (t) => t.replace('section, frontKindHead(theme))', () => "section, theme === 'plateau')")],
   ['Frame stays on MARKUP', 'SITES', 'sliver', (t) => t.replace('!frontKindHead(theme) && <PageSetupZone', () => "theme !== 'plateau' && <PageSetupZone")],
   ['the rule also takes Machina', 'SITES', 'ftabs', (t) => t.replace("theme === 'plateau' || theme === 'flux';", () => "theme === 'plateau' || theme === 'flux' || theme === 'machina';")],

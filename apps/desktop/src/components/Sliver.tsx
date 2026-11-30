@@ -39,6 +39,7 @@ import { wordCount } from '../store/wordCount';
 import type { JournalEntry } from '../types';
 import { useReorgPiece } from '../reorg/themeGate';
 import { frontTabsFor, frontSectionAllowed, frontKindHead, type FrontTab } from '../reorg/frontTabs';
+import { oneWordsFor } from '../store/lexicon/overrides/oneWords';
 import { openSearch, setSearchReach } from '../reorg/search/searchStore';
 import { PartsList, type PartsHost, type PartsStage } from '../reorg/PartsList';
 import { PublishParts } from '../reorg/PublishParts';
@@ -354,7 +355,8 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
     : front?.publishing ? 'parts'
     : frontInstrument?.value === 'ink' ? 'ink'
     : frontList.includes(frontPick) && frontPick !== 'ink' ? frontPick : 'text';
-  const FRONT_WORD: Record<FrontTab, DeskTermId> = { text: frontKindHead(sliverTheme) ? 'railFormat' : 'inkModeText', ink: 'inkModeInk', parts: 'reorgFrontParts' };
+  // THE ONE SET OF WORDS (Nick, Nov 30): the tabs read Text · Ink · Sections in every theme; with the switch off, a kind-head theme's first tab takes its Format word again
+  const FRONT_WORD: Record<FrontTab, DeskTermId> = { text: frontKindHead(sliverTheme) && !oneWordsFor(sliverTheme) ? 'railFormat' : 'inkModeText', ink: 'inkModeInk', parts: 'reorgFrontParts' };
   const frontTabs: DrawerTabsConfig<FrontTab> | undefined = frontTab
     ? {
         items: frontList.map((id) => (front?.publishing && id !== 'parts' ? { id, label: t(FRONT_WORD[id]), disabled: true, title: t('reorgPubFrozen') } : { id, label: t(FRONT_WORD[id]) })),

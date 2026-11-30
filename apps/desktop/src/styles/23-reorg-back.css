@@ -78,6 +78,9 @@
 /* §3b item 3: FULL SCREEN. The split's head holds Full Screen beside Close. A Block or a Doc then fills the window over a shade: the page and the split stay
    where they are, mounted and drawn, only faded behind it (a shade over them, never a change to them). Under the dialogs (200 and up), over the chrome. */
 .wz-split-head-acts{ display:flex; gap:4px; }
+/* Workshop's right side (reorg/split/WorkshopSide.tsx): the split's own side, an X, and one plain line until the readers' interface is built */
+.wz-workshop-x{ font-size:18px; line-height:1; min-width:26px; }
+.wz-workshop-soon{ margin:auto; padding:0 12px; font-family:var(--font-ui); font-size:14px; color:var(--text-mid); text-align:center; }
 .wz-split-full{ position:fixed; inset:0; z-index:190; }
 .wz-split-full-shade{ position:absolute; inset:0; background:var(--desk-ground); opacity:.86; }
 .wz-split-full-panel{ position:absolute; top:32px; bottom:32px; left:max(32px, calc((100% - 880px) / 2)); right:max(32px, calc((100% - 880px) / 2)); box-sizing:border-box;

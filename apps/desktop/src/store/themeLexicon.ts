@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTheme, type ThemeId } from './theme';
 import { reorgFor } from '../reorg/flag';
 import { ARBOR_CANVAS } from './lexicon/overrides/arbor';
+import { oneWordsFor } from './lexicon/overrides/oneWords';
 
 // TH1 Slice 1 — lexicon projection (canon §5). Display projection ONLY: data,
 // schema, routes, sync, and search keep the canonical nouns below forever — a
@@ -94,8 +95,21 @@ function resolveTheme(theme: ThemeId | undefined): ThemeId {
   return (document.documentElement.getAttribute('data-theme') as ThemeId | null) ?? 'plateau';
 }
 
+// THE ONE SET OF WORDS (Nick, Nov 30; lexicon/overrides/oneWords.ts holds the one switch): while it is on, these nouns read the same in every theme and the
+// theme forms above wait, undeleted. Arbor's "page" stays the canonical Pages/Pages; Flux and Machina take Page/Pages for their Doc/Docs.
+const ONE_FORMS: Partial<Record<TermId, TermForms>> = {
+  drawer: { one: 'Project', many: 'Projects' },
+  board: { one: 'Board', many: 'Boards' },
+  journal: { one: 'Journal', many: 'Journals' },
+  plan: { one: 'Plan', many: 'Plans' },
+  freewrite: { one: 'Free write', many: 'Free writes' },
+  publish: { one: 'Publish', many: 'Publish' },
+};
+const oneForms = (theme: ThemeId, term: TermId): TermForms | undefined =>
+  (!oneWordsFor(theme) ? undefined : term === 'page' && theme !== 'plateau' ? { one: 'Page', many: 'Pages' } : ONE_FORMS[term]);
+
 export function formsFor(theme: ThemeId, term: TermId): TermForms {
-  const override = OVERRIDES[theme]?.[term];
+  const override = oneForms(theme, term) ?? OVERRIDES[theme]?.[term];
   return {
     one: override?.one ?? CANONICAL[term].one,
     many: override?.many ?? CANONICAL[term].many,
