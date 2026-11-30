@@ -1215,3 +1215,5 @@ publishPdfNoTitle=Downloading without the Title Page: its layout was changed by 
 publishPdfPage@flux=PDF, This Doc
 publishPdfPage@machina=PDF, This Doc
 publishPdfNoTitle@flux=Downloading without the Cover: its layout was changed by hand.
+# Arbor's hand lettering (VISUAL-B, Nov 28; arbor-lettering-brief section 2): the link under the splash's Sign in door
+authDoorCreate=Create Account

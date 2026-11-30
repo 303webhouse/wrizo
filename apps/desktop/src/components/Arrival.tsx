@@ -338,7 +338,7 @@ export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; 
           {stage === 'doors' && (
             <div className="arbor2-front-mark arbor2-front-doorbox" style={{ width: `${frontBox.width}px`, height: `${frontBox.height}px`, marginLeft: `${-frontBox.width / 2}px`, marginTop: `${-frontBox.height / 2}px` }}>
               <ArborFront mode="door" part="doors" width={frontBox.width} authed={authState === 'authed'} ready={ready} landing={landing}
-                onWrite={() => writeRef.current()} onLogin={() => { setError(''); setStage('signin'); }} onOpen={handleOpen} />
+                onWrite={() => writeRef.current()} onLogin={() => { setError(''); setStage('signin'); }} onCreate={() => { setError(''); setStage('account'); }} onOpen={handleOpen} />
             </div>
           )}
           {/* (r14's foot - the tagline and the doors under the drawing - moved into the drawing in r18; the quiet loading line stays under it) */}
