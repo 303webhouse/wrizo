@@ -10,6 +10,9 @@
 //   WS2    its X closes the side alone: she stays in Workshop (still selected), the page is exactly where it was, and the Back menu's grip is hers again
 //   WS3    Workshop pressed again opens the side; Draft pressed leaves Workshop, side and selection both
 //   WS4    none of it writes a word: every stored page's text is what it was
+//   RULED  (Fable, Nov 30 3:00 pm) the first Project's born-with name reads "My Project" in all three; Flux's splash and board lines that named a mode or a surface use the one set
+//   FIT    at 1536 x 706 every rail box, the foot's included, stands whole inside the window and no two overlap
+//   NAMES  at 1366 and at 1536 x 706 the Project's and the Page's names are not cut short by the modes
 //
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/one-words-nov30.mjs
 import { withHarness } from '../runtime-verify.mjs';
@@ -35,6 +38,8 @@ const MODE_STATE = `(() => ({
   split: document.querySelector('.desk-frame-stage')?.getAttribute('data-split') || null,
   backGrip: (() => { const g = document.querySelector('.desk-frame-host .wz-tutor-grip'); return g ? getComputedStyle(g).visibility : null; })(),
 }))()`;
+// the Project's and the Doc's names whose words do not fit their own boxes
+const CUT = "[...document.querySelectorAll('.reorg-top [data-top-name=project], .reorg-top [data-top-name=doc]')].flatMap((n) => [n, ...n.querySelectorAll('*')]).filter((e) => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).textOverflow === 'ellipsis').map((e) => (e.textContent || '').trim())";
 const press = (app, sel) => app.evalJs(`(() => { const b = document.querySelector(${JSON.stringify(sel)}); if (!b) return false; b.click(); return true; })()`);
 
 await withHarness(async (app) => {
@@ -53,6 +58,12 @@ await withHarness(async (app) => {
     W.wrizoFlushNow();
     return true;
   })()`);
+
+  await app.evalJs("history.replaceState(null, '', '/?reorg=1#/'); null");
+  await app.reload();
+  await app.waitFor("!!window.wrizoDeskLexicon", { label: 'the lexicon seam' });
+  const ruled = await app.evalJs("({ root: ['plateau', 'flux', 'machina'].map((th) => window.wrizoDeskLexicon.t('placeRootName', th)), splash: window.wrizoDeskLexicon.t('splashLoading4', 'flux') })");
+  ok('RULED: "My Project" in all three themes, and Flux\'s last loading line names no old mode', same(ruled.root, ['My Project', 'My Project', 'My Project']) && ruled.splash === 'Loading the Pages…', ruled);
 
   for (const [theme, name] of THEMES) {
     await app.evalJs(`window.wrizoTheme.set('${theme}'); localStorage.setItem('wrizo-mode-page-ow-2', 'drafting'); history.replaceState(null, '', '/?reorg=1#/page/ow-2'); null`);
@@ -112,6 +123,18 @@ await withHarness(async (app) => {
 
     const after = await app.evalJs(TEXTS);
     ok(`WS4 [${name}]: not a word of any stored page changed`, same(before, after) && before.length >= 2, { n: before.length });
+
+    const names1366 = await app.evalJs(CUT);
+    await app.emulateDpr(1, 1536, 706);
+    await app.reload();
+    await app.waitFor("!!document.querySelector('.reorg-top') && !!document.querySelector('.wz-reorg-rail')", { label: `${name}: the short window`, timeout: 20000 }).catch(() => {});
+    await sleep(1200);
+    const boxes = await app.evalJs("[...document.querySelectorAll('.wz-reorg-rail .wz-strip-item')].map((b) => { const r = b.getBoundingClientRect(); return { id: b.getAttribute('data-category') || 'where', top: Math.round(r.top), bottom: Math.round(r.bottom) }; })");
+    const over = boxes.filter((b, i) => b.bottom > 706 || (i > 0 && b.top < boxes[i - 1].bottom - 1));
+    ok(`FIT [${name}]: at 1536 x 706 every rail box stands whole inside the window, none over another`, boxes.length >= 9 && over.length === 0, { n: boxes.length, over });
+    const names706 = await app.evalJs(CUT);
+    ok(`NAMES [${name}]: the Project's and the Page's names are whole at 1366 and at 1536 x 706`, names1366.length === 0 && names706.length === 0, { names1366, names706 });
+    await app.emulateDpr(1, 1366, 768);
   }
 });
 

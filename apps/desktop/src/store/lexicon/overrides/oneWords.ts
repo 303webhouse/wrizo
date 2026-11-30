@@ -244,7 +244,7 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId, Row>> = {
   sectionsHeading: 'Sections',
   sectionsNewBoard: { a: 'New Board', f: 'New Board' },
   sectionsEmptyBoards: 'No boards here yet.',
-  placeRootName: 'Top Project',
+  placeRootName: 'My Project',
   sectionsMoved: 'Moved to the Journal.',
   sectionsTakeOut: { a: 'Take out of this Project', f: 'Take out of this project' },
   sectionsEmpty: 'No pages here yet.',
@@ -309,6 +309,8 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId, Row>> = {
   publishPdfPage: 'PDF, This Page',
   helpWhyFromMyPages: 'You would rather write first, so the shape can come after, from pages you already have.',
   helpCoverFromMyPages: 'your own pages, in your own order',
+  // a flavour line that names a mode, a menu or a surface uses the one set too (Fable, Nov 30 3:00 pm); the other flavour lines stay each theme's
+  splashLoading4: { f: 'Loading the Pages…' },
 };
 
 const CELL: Record<ThemeId, 'a' | 'f' | 'm'> = { plateau: 'a', flux: 'f', machina: 'm' };
