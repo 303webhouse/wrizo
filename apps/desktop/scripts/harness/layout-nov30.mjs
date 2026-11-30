@@ -4,6 +4,9 @@
 //   L1  the rail's pop-out stands; opening the Front menu closes it
 //   L2  the Front menu stands; opening a rail pop-out closes it
 //   L3  a new Page is born at 11 pt (Flux too)
+//   L4  the Front menu is as wide as the Back menu, at 1366 and at 1920
+//   L5  Arbor: the Front menu's folder tabs stand on the panel's top edge, from its left edge, never past its right; the chosen one stands at most 4 px taller
+//       (the Wrizors' Nov 30 frames, menus-cleanup-arbor-v1: sized to their words, a small step for the chosen one)
 //
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/layout-nov30.mjs
 import { withHarness } from '../runtime-verify.mjs';
@@ -20,6 +23,9 @@ const STATE = `(() => ({
 const press = (app, sel) => app.evalJs(`(() => { const b = document.querySelector(${JSON.stringify(sel)}); if (!b) return false; b.click(); return true; })()`);
 const POP = '.wz-reorg-rail [data-category="reorg-docs"]';
 const GRIP = '.desk-frame-host .wz-sliver-grip';
+const BACK = '.desk-frame-host .wz-tutor-grip';
+const BOX = (sel) => `(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return null; const r = e.getBoundingClientRect(); return { left: Math.round(r.left), right: Math.round(r.right), top: Math.round(r.top), width: Math.round(r.width) }; })()`;
+const TABS = "[...document.querySelectorAll('.arbor2-c2--left .wz-drawer-tab')].map((e) => { const r = e.getBoundingClientRect(); return { left: Math.round(r.left), right: Math.round(r.right), top: Math.round(r.top), bottom: Math.round(r.bottom) }; })";
 
 await withHarness(async (app) => {
   await app.emulateDpr(1, 1920, 1080);
@@ -45,6 +51,29 @@ await withHarness(async (app) => {
     await press(app, POP); await sleep(1000);
     const a2 = await app.evalJs(STATE);
     ok(`L2 [${name}]: opening a rail pop-out closes the Front menu`, a1.front && a2.pop && !a2.front, { a1, a2 });
+
+    for (const [w, h] of [[1366, 768], [1920, 1080]]) {
+      await app.emulateDpr(1, w, h);
+      await app.evalJs("history.replaceState(null, '', '/?reorg=1#/page/ly-1'); null");
+      await app.reload();
+      await app.waitFor("!!document.querySelector('.reorg-top') && !!document.querySelector('.wz-sliver-grip')", { label: `${name} ${w}: the page`, timeout: 20000 }).catch(() => {});
+      await sleep(1200);
+      if (!(await app.evalJs(STATE)).front) { await press(app, GRIP); }
+      await sleep(1200);
+      const front = await app.evalJs(BOX('.desk-frame-host .wz-sliver-panel'));
+      const tabs = theme === 'plateau' ? await app.evalJs(TABS) : [];
+      await press(app, GRIP); await sleep(900);
+      await press(app, BACK); await sleep(1200);
+      const back = await app.evalJs(BOX('.desk-frame-host .wz-tutor-panel'));
+      await press(app, BACK); await sleep(900);
+      ok(`L4 [${name} ${w}]: the Front menu is as wide as the Back menu`, !!front && !!back && front.width >= 200 && Math.abs(front.width - back.width) <= 3, { front, back });
+      if (theme === 'plateau') {
+        const tops = tabs.map((t) => t.top);
+        ok(`L5 [${name} ${w}]: the folder tabs stand on the panel's top edge, from its left edge, never past its right, the chosen one at most 4 px taller`,
+          tabs.length >= 2 && !!front && Math.max(...tops) - Math.min(...tops) <= 4 && tabs.every((t) => Math.abs(t.bottom - front.top) <= 3) && Math.abs(tabs[0].left - front.left) <= 3 && tabs[tabs.length - 1].right <= front.right + 3, { tabs, front });
+      }
+    }
+    await app.emulateDpr(1, 1920, 1080);
 
     await app.evalJs("history.replaceState(null, '', '/?reorg=1#/page/new'); null");
     await app.reload();

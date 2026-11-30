@@ -18,7 +18,8 @@ const THEMES = [['plateau', 'Arbor'], ['flux', 'Flux'], ['machina', 'Machina']];
 
 const TEXTS = "(JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]')).map((e) => [e.id, e.text]).sort()";
 const STAGE = "[...document.querySelectorAll('.reorg-top .desk-mode-tab[aria-selected=\"true\"]')].map((b) => b.getAttribute('data-mode-key'))";
-const FRONT = "[...document.querySelectorAll('.wz-sliver .wz-drawer-tabs [role=\"tab\"]')].map((e) => (e.textContent || '').trim())";
+// read from the menu's anchor: Arbor draws its folder tabs there, outside the drawer's box
+const FRONT = "[...document.querySelectorAll('.desk-frame-sliver-anchor .wz-drawer-tabs [role=\"tab\"]')].map((e) => (e.textContent || '').trim())";
 const press = (app, sel) => app.evalJs(`(() => { const b = document.querySelector(${JSON.stringify(sel)}); if (!b) return false; b.click(); return true; })()`);
 
 async function open(app, theme, id) {
