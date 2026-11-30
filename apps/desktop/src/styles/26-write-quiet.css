@@ -2,7 +2,7 @@
    While <html data-wz-write> (components/WriteQuiet.tsx): her page, her words, whatever progress the theme draws, and on demand the X, the prompt button and the B I U bar. Everything hidden is hidden with
    visibility, so it takes no pointer and no Tab, and nothing moves: the page keeps its rect. ===== */
 :root[data-wz-write] :is(.chrome-top, .chrome-top *, .chrome-fade, .chrome-fade *, .desk-rail, .desk-rail *, .desk-frame-strip, .desk-frame-strip *, .desk-frame-corkboard, .desk-frame-corkboard *, .desk-frame-cascade-anchor, .desk-frame-cascade-anchor *,
-  .mode-dissolve, .mode-dissolve *, .chrome-handle, .machina2-nameplate, .machina2-nameplate *, .brand-mark, .wz-mark, .wz-flux-wordmark, .wz-glitch-switch, .wz-glitch-switch *, .reorg-search-door, .reorg-search-door *, .wz-pagecount, .wz-pagecount *){
+  .mode-dissolve, .mode-dissolve *, .chrome-handle, .machina2-nameplate, .machina2-nameplate *, .brand-mark, .wz-mark, .wz-flux-wordmark, .wz-glitch-switch, .wz-glitch-switch *, .reorg-search-door, .reorg-search-door *, .wz-pagecount, .wz-pagecount *, .wz-pagecount-div){
   visibility:hidden !important; opacity:0 !important; pointer-events:none !important; }
 :root[data-wz-write] :is(.desk-frame-sliver-anchor, .desk-frame-tutor-anchor, .desk-frame-tutor-panel-anchor){ display:none !important; }
 :root[data-wz-write]:not([data-flux3-x]) .wz-walk-chip{ visibility:hidden !important; }
