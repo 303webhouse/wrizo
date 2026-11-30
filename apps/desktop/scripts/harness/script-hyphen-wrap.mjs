@@ -40,7 +40,7 @@ const FORMS = [
   'wait-.', 'wait-,', 'wait-?', 'wait-!', 'wait-)', 'wait-;', 'wait-:', 'wait-\'s', 'wait-’s', 'wait-"', 'wait-”', 'wait-…',
   'wait—.', 'wait—,', 'wait—?', 'wait—!', 'wait—)', 'wait—…', 'wait–.',
   '.-a', ',-a', ':-a', ';-a', ')-a', '?-a', '!-a', '\'-a', '"-a', '’-a', '”-a', '…-a', '/-a', 'a-/b', 'a-(b)', 'a-[b]', 'a-"b"', 'a-“b”', 'a-\'b', 'a-$5', 'a-%', 'a-.5', 'a-&b', 'a-#2',
-  '(-a', '[-a', '“-a', 'a -b', 'a- b', 'a —b', 'a— b', '- -', 'a - b',
+  '(-a', '[-a', '“-a', 'a -b', 'a- b', 'a —b', 'a— b', '- -', 'a - b', '— —', '– –', 'a —!', 'a —”', '‐a‐b', 'well‐known',
 ];
 const PLAIN = ['plain', 'two words', 'stop. Go', 'ma’am', 'don\'t', '(aside)', '“quoted”', `${'z'.repeat(70)}`, `${'z'.repeat(130)}`];
 const placed = (forms, type) => forms.flatMap((form) => Array.from({ length: Math.min(form.length, WIDTH[type] - 1) }, (_, i) => {
@@ -61,8 +61,9 @@ const FUZZ = Array.from({ length: 300 }, (_, i) => {
 
 // every printable character, and the marks a script is likely to hold, on each side of each dash: [name, the form around x, the positions asked]
 const OTHERS = [...Array.from({ length: 94 }, (_, i) => String.fromCharCode(33 + i)), ...'éÉßŁžñø“”‘’«»‹›„‚…–—‐€£¥¢°§¶•·×÷±½¼²©®™¡¿µ¬'];
-const SIDES = [['a_x', (d, x) => `a${d}${x}`, [2]], ['1_x', (d, x) => `1${d}${x}`, [2]], ['_x', (d, x) => `${d}${x}`, [1]], ['x_a', (d, x) => `${x}${d}a`, [1, 2]], ['x_1', (d, x) => `${x}${d}1`, [2]]];
-const beside = (others) => ['-', '–', '—'].flatMap((d) => SIDES.flatMap(([side, make, at]) => others.flatMap((x) => at.map((k) => (
+const SIDES = [['a_x', (d, x) => `a${d}${x}`, [2]], ['1_x', (d, x) => `1${d}${x}`, [2]], ['_x', (d, x) => `${d}${x}`, [1]], ['x_a', (d, x) => `${x}${d}a`, [1, 2]], ['x_1', (d, x) => `${x}${d}1`, [1, 2]]];
+const DASHES = ['-', '–', '—', '‐'];
+const beside = (others) => DASHES.flatMap((d) => SIDES.flatMap(([side, make, at]) => others.flatMap((x) => at.map((k) => (
   { d, side, x, k, form: make(d, x), t: 'action', text: `${filler(60 - k)}${make(d, x)} end` })))));
 
 const SETS = { forms: [...placed(FORMS, 'action'), ...LONG.filter((c) => /[-—]/.test(c.text))], plain: placed(PLAIN, 'action'), fuzz: FUZZ };
@@ -156,7 +157,7 @@ await withHarness(async (app) => {
       if (row.starts[1] === c.text.indexOf(c.form) + c.k) seen.set(key, (seen.get(key) || '') + c.x);
     });
   }
-  for (const d of ['-', '–', '—']) for (const [side, , at] of SIDES) for (const k of at) console.log(`BESIDE dash=U+${d.charCodeAt(0).toString(16).padStart(4, '0')} ${side} at ${k}: screen breaks for ${JSON.stringify(seen.get(`${d} ${side} ${k}`) || '')}`);
+  for (const d of DASHES) for (const [side, , at] of SIDES) for (const k of at) console.log(`BESIDE dash=U+${d.charCodeAt(0).toString(16).padStart(4, '0')} ${side} at ${k}: screen breaks for ${JSON.stringify(seen.get(`${d} ${side} ${k}`) || '')}`);
   ok('HW6: every such character beside each dash: the ledger starts its lines where the screen does', table.length > 1000 && odd.length === 0, { cases: table.length, differ: odd.length, first: odd.slice(0, 5).map((w) => w.form) });
 
   const page = await draw('hw-page', ONE_PAGE);
