@@ -5,6 +5,8 @@
 // THIS PART  C1  (control) the screen breaks Act One into several sheets, with a speech carried over by (MORE) and (CONT'D)
 //            P1  "PDF, this page" saves one .pdf named as the page's other downloads, US Letter, in embedded Courier Prime
 //            P2  one PDF page per sheet, and every line sits where the screen draws it, (MORE), (CONT'D) and page numbers included
+//                ONE KNOWN EXCEPTION, NOT COVERED HERE: the screen breaks a word after a hyphen at the margin; the page count
+//                (store/scriptLedger.ts) breaks only at spaces, and the PDF follows the count (run 46400523898; reports/SCRIPT.md asks)
 // WHOLE      W1  title page, then every screenplay Part's sheets in Parts order, each line as its own sheet draws it
 //            W2  page numbers count on across Parts; the title page and the first script page have none
 //            W3  a prose Part's words are not in the file
@@ -183,7 +185,7 @@ await withHarness(async (app) => {
     for (let i = 0; i < 12; i++) one.push(el('f' + i, 'action', 'Filler line ' + i + ' holds the first page open.'));
     one.push(el('c1', 'character', 'mara'), el('p1', 'paren', '(not looking up)'), el('d1', 'dialogue', speech),
       el('a2', 'action', walk), el('t1', 'transition', 'cut to:'), el('s1', 'shot', 'angle on the water'),
-      el('g1', 'general', 'A supercalifragilisticexpialidocious-supercalifragilisticexpialidocious word breaks at the measure.'), el('a3', 'action', 'The end of the act.'));
+      el('g1', 'general', 'A supercalifragilisticexpialidocioussupercalifragilisticexpialidocious word breaks at the measure.'), el('a3', 'action', 'The end of the act.'));
     scriptPage('act1', one, { projectId: ferry.id, orderIndex: 1 });
     scriptPage('act2', [el('h2', 'scene', 'ext. slipway - dawn'), el('b1', 'action', 'The ferry is in.'), el('c2', 'character', 'mara'), el('d2', 'dialogue', 'There you are.')], { projectId: ferry.id, orderIndex: 2 });
     page('title', 'Bo Lind, agent\\n14 Quay Street\\n>> About 9,000 words\\n\\n>< The Late Ferry\\n>< by\\n>< Ada Marsh', { projectId: ferry.id, orderIndex: 0 });

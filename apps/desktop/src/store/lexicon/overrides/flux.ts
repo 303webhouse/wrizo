@@ -128,6 +128,8 @@ export const FLUX_OVERRIDES = {
     publishDownloadBinder: 'This Cartridge',
     publishDownloadPageMd: 'Current Docs (.md)',
     publishDownloadPageTxt: 'Current Docs (.txt)',
+    publishPdfNoTitle: 'Downloading without the Cover: its layout was changed by hand.',
+    publishPdfPage: 'PDF, This Doc',
     purgedElsewhere: 'This doc was deleted for good on another device.',
     samePageElsewhere: 'DOC OPEN IN ANOTHER WINDOW',
     samePageKeptBoth: 'TWO WINDOWS · SAME BLOCK · BOTH KEPT',
