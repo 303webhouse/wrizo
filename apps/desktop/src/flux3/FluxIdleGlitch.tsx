@@ -149,18 +149,26 @@ export function FluxIdleGlitch({ paperRef }: { paperRef: RefObject<HTMLElement |
       }
       return out;
     };
-    // her paragraphs in view (the editor's own lines), and the chrome's regions that have a word to take
-    const paragraphs = (page: HTMLElement, band: [number, number] | null): Found[][] => {
-      const editor = page.querySelector<HTMLElement>('.forward-only-editor');
-      if (!editor) return [];
-      const view = (page.querySelector<HTMLElement>('.mode-scroll') ?? page).getBoundingClientRect();
-      const lines = [...editor.children].filter((c) => c.firstChild);   // its line elements (an empty one has no word to take: dropped below)
-      return (lines.length ? lines : [editor]).filter((line) => { const r = line.getBoundingClientRect(); return r.bottom > view.top && r.top < view.bottom; })
-        .map((line) => wordsOfBlock(line, view, band, false)).filter((found) => found.length > 1);
+    // one block taken at random among those that have `least` words to cover now: only the blocks tried are measured, never the whole screen's words every beat
+    const oneBlock = (blocks: Element[], view: DOMRect, band: [number, number] | null, chrome: boolean, least: number): Found[] | null => {
+      const left = [...blocks];
+      while (left.length) {
+        const [block] = left.splice(Math.floor(Math.random() * left.length), 1);
+        const found = wordsOfBlock(block, view, band, chrome);
+        if (found.length >= least) return found;
+      }
+      return null;
     };
-    const regions = (band: [number, number] | null): { box: DOMRect; found: Found[] }[] =>
-      [...document.querySelectorAll<HTMLElement>(REGIONS)].filter((el) => drawn(el))
-        .map((el) => ({ box: el.getBoundingClientRect(), found: wordsOfBlock(el, windowView(), band, true) })).filter((r) => r.found.length > 0);
+    // one of her paragraphs in view (the editor's own line elements)
+    const paragraph = (page: HTMLElement, band: [number, number] | null): Found[] | null => {
+      const editor = page.querySelector<HTMLElement>('.forward-only-editor');
+      if (!editor) return null;
+      const view = (page.querySelector<HTMLElement>('.mode-scroll') ?? page).getBoundingClientRect();
+      const lines = [...editor.children].filter((c) => c.firstChild);   // an empty line has no word to take
+      return oneBlock((lines.length ? lines : [editor]).filter((line) => { const r = line.getBoundingClientRect(); return r.bottom > view.top && r.top < view.bottom; }), view, band, false, 2);
+    };
+    // one region of chrome that is drawn and has a word to take
+    const region = (band: [number, number] | null): Found[] | null => oneBlock([...document.querySelectorAll(REGIONS)].filter(drawn), windowView(), band, true, 1);
     // the words of a block, top down, only as far as the room left of the beat's share goes: the room is the box they stand in. Returns the room used
     const within = (found: Found[], room: number): { take: Found[]; used: number } => {
       const sorted = [...found].sort((a, b) => a.rect.top - b.rect.top || a.rect.left - b.rect.left);
@@ -221,7 +229,6 @@ export function FluxIdleGlitch({ paperRef }: { paperRef: RefObject<HTMLElement |
         made += 1;
       }
     };
-    const one = <T,>(list: T[]): T => list[Math.floor(Math.random() * list.length)];
     const beat = (page: HTMLElement, stage: Stage) => {
       const { screen, holdMs } = beatOf(stage, beats, tears);
       beats += 1;
@@ -229,12 +236,12 @@ export function FluxIdleGlitch({ paperRef }: { paperRef: RefObject<HTMLElement |
       if (!tryFlash('f3-idle')) return;   // refused: skipped, never queued
       clearAll();
       const band = caretBand();
-      const paras = paragraphs(page, band);
-      const areas = regions(band);
+      const para = paragraph(page, band);
+      const area = region(band);
       const can: BeatKind[] = ['words'];
-      if (areas.length) can.push('region');
-      if (paras.length) can.push('paragraph');
-      if (areas.length && paras.length) can.push('both');
+      if (area) can.push('region');
+      if (para) can.push('paragraph');
+      if (area && para) can.push('both');
       const forced = window.__f3IdleKind;
       const kind = (forced && can.includes(forced) ? forced : pickKind(prevKind, can, Math.random())) ?? 'words';
       prevKind = kind;
@@ -243,8 +250,8 @@ export function FluxIdleGlitch({ paperRef }: { paperRef: RefObject<HTMLElement |
       else {
         // one region and at most one paragraph, inside about a quarter of the screen: the region first, the paragraph in the room left
         let room = window.innerWidth * window.innerHeight * SHARE;
-        if (kind !== 'paragraph') { const got = within(one(areas).found, room); got.take.forEach(cover); room -= got.used; }
-        if (kind !== 'region') within(one(paras), room).take.forEach(cover);
+        if (kind !== 'paragraph' && area) { const got = within(area, room); got.take.forEach(cover); room -= got.used; }
+        if (kind !== 'region' && para) within(para, room).take.forEach(cover);
       }
       if (screen) {
         const height = bandHeight(stage, window.innerHeight, Math.random());
