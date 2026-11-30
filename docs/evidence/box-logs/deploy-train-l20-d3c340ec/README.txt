@@ -1,0 +1,10 @@
+Train L20 deploy, Nov 30 2026, 4:48 am MT (11:48:30Z upload; deployment SUCCESS by 11:49:36Z), from the desktop's primary checkout (the first deploy from it).
+git d3c340ec07b9 = train-l20-2 = main e8f8e728b + PRESETS-B presets-b/151-plan-part-text 597a74c63 (#151) + TUTOR-B tutor/15-model-name-verdict 497156914 + MOBILE-B mobile/5-look f6cc7f898. No conflicts. Railway deployment 12a4a79f-aaa2-4e81-9ed2-fa48043de84f.
+Word: Fable, Nov 30 3:27 am (Q31: B), under Nick's standing go; orders file.
+The full pair: 46401641027 on d3c340ec07b9. 571/573 default, 569/573 parked. Not clean: flux-v2-part2 and polish10-14-frames (always allowed); a11y-tutor-live-region (no verdict: the browser never wrote DevToolsActivePort) and drawers-p1-live L2 (252 ms against about 250), parked leg only. Re-run alone on the same sha, 46411826510: both green on both legs.
+Browserless 46401636492 SUCCESS. Desktop on d3c340ec07b9: frozen install, tsc desktop and server, build:web, c13-standing 11/11, seed-guard, hooks-order, hooks-order-ast, th-machina-source; 152 browser-free files, six not clean with the same FAIL lines as plain main (five stop for want of a box turn; rhizome-latency-mutant 7/7 on both). wa-red-* and reorg-parts-unit were left out of that pass.
+Held first: train-l20-1 49dde811c (five tips) was not deployed. flux-v2 LX2b and OR7 (presets-b/guide-dress 32ee0a3c9) and arbor2-r18-unit U8 and U9 (visual/4-lettering a7e143d0e) failed there and pass on main; pair 46392029587 showed the same and nothing else.
+After: /healthz 200 build index-C0XI5kJy; served index-C0XI5kJy.js 1538758 B md5 2a1548b96ad9 and index-Di0YD0Zr.css 557757 B md5 ad09ddb5bb01; every file of the tested build:web (449, of them 45 js and css) byte-identical on live; smoke-login PASS 6/6; boot log: listening, no error.
+Client only: 12 product files, no server file, package or database change.
+railway up returned (exit 0) after the upload without following the build; it was run once, and the deployment list was watched to SUCCESS.
+Roll-back target: train L19, git 250f12776, railway 6a9dd761-f204-46a2-9162-54ac9e66de5d.

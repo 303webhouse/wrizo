@@ -4635,3 +4635,11 @@ Evidence: `docs/evidence/box-logs/arbor-turn4-82f4bed2/` (the turn log with the 
 **Caught on the way:** a new check with no `VERIFY:` line reads as no verdict in the pair, however many PASS lines it prints.
 **Not tried:** L19 by Nick on the live site, and no live AI call was made after the deploy. A real Tutor question is the next try.
 **Open:** L20 (door cards, #151, Arbor lettering; waits on Nick's look; carries TUTOR-B's verdict line); Machina's Run in Sprint (FIX); L21. Evidence: `docs/evidence/box-logs/deploy-train-l19-250f1277/`.
+
+## (336) TRAIN L20 IS LIVE: `git d3c340ec0 (train-l20-2) · railway 12a4a79f-aaa2-4e81-9ed2-fa48043de84f`, bundle `index-C0XI5kJy`, smoke PASS 6/6, served files identical to the tested build — 2026-11-30 11:48Z / Nov 30, 4:48 am MT (chat 1)
+**Healthz + bundle + smoke for Fable: `/healthz` 200, build `index-C0XI5kJy`; JS 1538758 B md5 `2a1548b96ad9`; CSS `index-Di0YD0Zr.css` 557757 B md5 `ad09ddb5bb01`; `GET /m/` signed out 200; signed-out Tutor calls 401; `smoke-login.mjs` PASS 6/6. Roll-back point: train L19, `git 250f12776 · railway 6a9dd761`.**
+**What is in it:** #151 (the Plan tab’s → Part and Open Part open in Draft, Flux’s Text, never Free Write); the phone companion’s new look at `/m/`; the verdict line on `tutor-model-name.mjs` (test only). Client only.
+**Since (335):** the lanes moved from the laptop to the desktop; this is the first deploy from the desktop’s primary checkout. Fable records that Nick looked at the live site on Nov 30 and it looked good so far.
+**Caught on the way:** a file already counted among the usual box-turn reds (`flux-v2`) hid two new reds inside it. Compare each file’s FAIL lines with main’s, not the count of files.
+**Not tried:** L20 by Nick on the live site, and the phone look on a real phone. No live AI call was made after the deploy.
+**Open:** L21: FIX’s Run in Sprint and flourishes round three (the latter has a server change), SCRIPT’s screenplay PDF export, then presets part 2 with the door cards (`flux-v2` LX2b, OR7) and the Arbor lettering (`arbor2-r18-unit` U8, U9) once mended. Evidence: `docs/evidence/box-logs/deploy-train-l20-d3c340ec/`.

@@ -1,0 +1,1 @@
+railway up --service writer-studio-app, 11:48:30Z to 11:48:42Z (Nov 30 2026), exit 0 after "Uploading..." and the build-log link; it did not follow the build. Deployment 12a4a79f-aaa2-4e81-9ed2-fa48043de84f read SUCCESS by 11:49:36Z.
