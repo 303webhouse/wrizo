@@ -13,6 +13,8 @@
 // MOTION   F12 a press of the tab draws the outline (an animation on the menu's own layer)
 //          F13 reduced motion, F14 Distraction Free: nothing animates, and the outline and the beams are still drawn
 // PAGE     F15 the page's rect is the same with each menu open and closed, and the top bar is not taller
+// FIT      F16 on a short screen (1536 x 706, Nick's) and at 1366 x 768, every rail box and the ... box stand whole, one under another, none over another
+//          F17 at 1366 the top row's boxes stand side by side inside the window, none over another
 //
 // Run (repo root; a box turn, or the Actions harness):  node apps/desktop/scripts/harness/flux-chrome.mjs
 process.env.WS_PLACE = '1';
@@ -54,6 +56,16 @@ const floating = (m) => !!m && m.tabs.length === 3 && m.tabs.every((t) => opaque
 const outlined = (m) => !!m && m.open === 'true' && m.layers === 4 && m.panelShadow === 'none' && floating(m)
   && Math.abs((m.slideTop + m.beamY) - m.tabs[0].mid) <= 2 && Math.abs(m.gripMid - m.tabs[0].mid) <= 3;
 
+// every rail box and the ... box, top to bottom: whole inside the window, and each below the one before (pins aside: they stand two to a row)
+const FIT = `(() => { const strip = document.querySelector('.desk-frame-strip'), dots = document.querySelector('.gh-corner-glyph'); if (!strip || !dots) return null; const s = strip.getBoundingClientRect();
+  const boxes = [...strip.querySelectorAll('.wz-strip-item'), dots].map((b) => { const r = b.getBoundingClientRect(); return { name: (b.textContent || '').trim().slice(0, 18), top: r.top, bottom: r.bottom, h: r.height }; }).sort((a, b) => a.top - b.top);
+  const bad = boxes.filter((b, i) => b.h < 20 || b.top < s.top - 0.5 || b.bottom > innerHeight + 0.5 || (i > 0 && b.top < boxes[i - 1].bottom - 0.5));
+  return { n: boxes.length, h: innerHeight, bad, boxes: boxes.map((b) => [b.name, Math.round(b.top), Math.round(b.bottom)]) }; })()`;
+const ROW = `(() => { const t = document.querySelector('.reorg-top'); if (!t) return null; const boxes = [...t.querySelectorAll('.reorg-top-name[data-top-name="project"], .reorg-top-name[data-top-name="doc"], .reorg-top-part, .desk-mode-tab, .board-door, .page-plan-door:not([data-top-strut]), .reorg-top-search, .show-as-btn')]
+  .map((b) => { const r = b.getBoundingClientRect(); return { name: (b.textContent || '').trim().slice(0, 18), left: r.left, right: r.right, top: r.top, bottom: r.bottom }; }).filter((b) => b.right > b.left).sort((a, b) => a.left - b.left);
+  const bar = t.closest('.chrome-top').getBoundingClientRect();
+  const bad = boxes.filter((b, i) => b.right > innerWidth + 0.5 || b.top < bar.top - 0.5 || b.bottom > bar.bottom + 0.5 || (i > 0 && b.left < boxes[i - 1].right - 0.5));
+  return { n: boxes.length, bar: bar.height, bad, boxes: boxes.map((b) => [b.name, Math.round(b.left), Math.round(b.right)]) }; })()`;
 async function seed(app) {
   await app.emulateDpr(1, 1366, 768);
   await app.goto('/');
@@ -150,6 +162,16 @@ await withHarness(async (app) => {
   const bar = page0.split('|')[2];
   ok('F15 the page is where it was with the Front menu open and after the Back menu, and the top bar is 52 px', !!page0 && page0 === page1 && page0 === page2 && /,52$/.test(bar), { page0, page1, page2 });
 
+  // ---- it fits ----
+  const fit768 = await app.evalJs(FIT);
+  const row = await app.evalJs(ROW);
+  await app.emulateDpr(1, 1536, 706); await sleep(900);
+  const fit706 = await app.evalJs(FIT);
+  await app.emulateDpr(1, 1366, 768); await sleep(600);
+  const fits = (f) => !!f && f.n >= 8 && f.bad.length === 0;
+  ok('F16 at 1366 x 768 and at 1536 x 706 every rail box and the ... box stand whole, one under another', fits(fit768) && fits(fit706), { fit768, fit706 });
+  ok('F17 at 1366 the boxes of the top row stand side by side inside the window and the bar, none over another', !!row && row.n >= 8 && row.bad.length === 0, row);
+
   // ---- reduced motion ----
   await app.emulateMedia([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
   await open(app);
@@ -171,7 +193,7 @@ await withHarness(async (app) => {
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : '\n     ' + String(c.detail).slice(0, 1500)}`);
-const EXPECTED = 16;   // F1 to F15 and MUT-F2
+const EXPECTED = 18;   // F1 to F17 and MUT-F2
 const pass = checks.length === EXPECTED && checks.every((c) => c.pass);
 console.log(pass ? `\nFLUX-CHROME VERIFY: PASS (${checks.length} checks)` : `\nFLUX-CHROME VERIFY: FAIL - ${checks.filter((c) => !c.pass).length}/${checks.length} failed${checks.length === EXPECTED ? '' : ` (expected ${EXPECTED} checks)`}`);
 process.exit(pass ? 0 : 1);
