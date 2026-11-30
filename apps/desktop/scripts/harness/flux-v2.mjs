@@ -138,6 +138,8 @@ const KEEP = {
   reorgDocPageSetup: 'the reorg kind menu, Machina only: never rendered in Flux', reorgSpecialTitle: 'declared with the kind menu but read by nothing in src (the menu names its Special Parts from reorg/docKinds.ts): never rendered in any theme',
   // THE GUIDE (train L10; PREPARED by chat 1 for Fable's word, question 10): its answer 'A page or two' IS shown in Flux; "page" there is a length of her writing, not the thing Flux renames.
   guideAnsStoryPage: 'story craft prose: the Guide\'s answer for a length of writing ("A page or two")',
+  // THE FIRST-OPEN CHOOSER (flourish-v3 §4, FIX Nov 30): it stands only before any theme has ever been chosen (components/ThemeChooser.tsx), so Flux never renders it; "theme" there is Wrizo's own word for what she is picking.
+  chooserBody: 'the first-open chooser: shown before any theme is on, never in Flux', chooserMore: 'the first-open chooser: shown before any theme is on, never in Flux',
 };
 const FORBID = /\b(boards?|pages?|links?|grafts?|grafted|shelf|schematics?|drawers?|journals?|settings|themes?|tutor|sections?|binder)\b/i;
 function deskIdsFromSource() {

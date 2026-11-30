@@ -69,7 +69,7 @@ export function ThemeChooser({ onChosen }: { onChosen: () => void }) {
         <p className="wz-chooser-text">{deskTerm('chooserBody')}</p>
         <div className="wz-chooser-tiles">
           {CHOICES.map((c) => {
-            const label = deskTerm('chooserStart').replace('{theme}', c.name);
+            const label = deskTerm('chooserStart').replace('{name}', c.name);
             return (
               <button key={c.id} type="button" className={`wz-theme-card wz-chooser-tile ${c.card}`} data-tone={tone} data-pick-theme={c.id} aria-label={label} onClick={() => pick(c.id)}>
                 <div className="wz-theme-plate" aria-hidden="true">{c.id === 'plateau' ? <ArborPlate /> : <MachinaPlate />}</div>

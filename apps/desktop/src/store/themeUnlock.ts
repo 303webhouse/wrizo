@@ -15,7 +15,8 @@ export interface ThemeUnlockStatus {
 const OPEN_FROM_THE_START: readonly ThemeId[] = ['plateau', 'machina'];
 
 export function isThemeOpen(id: ThemeId, status: ThemeUnlockStatus | null, currentTheme: ThemeId): boolean {
-  if (id === currentTheme || OPEN_FROM_THE_START.includes(id)) return true;
+  if (id === currentTheme) return true;
+  if (OPEN_FROM_THE_START.includes(id)) return true;
   return !!status?.open?.[id];
 }
 

@@ -391,7 +391,10 @@ ok('M20: THEME_CARDS lists exactly the built themes in the arc\'s order (plateau
 ok('M20: the Machina card runs its Run-strip plate (20 units) and asks for the theme\'s faces on hover / focus only - ThemePicker holds no module-scope font import',
   /isMachina \? loadMachinaFaces/.test(tp) && /const MACHINA_PLATE_UNITS = 20;/.test(tp) && /isMachina \? <MachinaPlate \/>/.test(tp) && !/^import .*@fontsource/m.test(tp) && /const loadMachinaFaces = \(\) => ensureThemeFonts\('machina'\);/.test(tp), '');
 const syncSrc = readFileSync(join(DESKTOP, '..', 'server', 'src', 'sync.ts'), 'utf8');
-ok('M20: the card is LOCKED by the server\'s own unlock table (machina has a threshold: 100 words) - nothing client-side invents an unlock', /machina: 100,/.test(syncSrc) && /isThemeOpen\(card\.id, status, current\)/.test(tp), '');
+// SUPERSEDED (flourish-v3 brief §4, Nick, Nov 28: Arbor and Machina are open from the start for everyone). The original, verbatim:
+// ok('M20: the card is LOCKED by the server\'s own unlock table (machina has a threshold: 100 words) - nothing client-side invents an unlock', /machina: 100,/.test(syncSrc) && /isThemeOpen\(card\.id, status, current\)/.test(tp), '');
+const m20open = /\n  machina: 0,/.test(syncSrc) && /OPEN_FROM_THE_START: readonly ThemeId\[\] = \['plateau', 'machina'\];/.test(src('store/themeUnlock.ts')) && /isThemeOpen\(card\.id, status, current\)/.test(tp);
+ok('M20 [open-from-the-start successor]: Machina is open from the start - the server\'s table asks 0 words and the one client rule says the same; the picker still asks isThemeOpen', m20open, '');
 // SUPERSEDED (VISUAL 2 (flourish-spec §3): the Machina tile wears its chrome, light or dark, in either cast, instead of one dark gradient). The original, verbatim:
 // ok('M20: the card art is the card\'s OWN theme in literals (never the ambient tokens) and still frames hold the strip', /\.wz-theme-card-machina \.wz-theme-plate\{ background:linear-gradient\(180deg, #12141A/.test(ccss) && /\.wz-theme-picker\[data-still='true'\] \.wz-theme-plate-run > i/.test(ccss), '');
 const m20t = /\.wz-theme-card-machina\{ --mt-ground:#23272B;/.test(ccss) && /\.wz-theme-card-machina\[data-tone='light'\]\{ --mt-ground:#F4F5F6;/.test(ccss) && /\.wz-theme-card-machina \.wz-theme-plate\{ background-color:var\(--mt-ground\); \}/.test(ccss) && /\.wz-theme-picker\[data-still='true'\] \.wz-theme-plate-run > i/.test(ccss);
@@ -511,6 +514,8 @@ if (process.env.HARNESS_PARKED === '1') {
   rec.push({ name: 'PARKED (was "M13: Splash.tsx renders the loading element ONLY for a non-empty line (the status region is absent under Machina, not an empty live region)") - Flux v5 put !fluxFive before the condition; live successor: M13-B', pass: m13b(splash), detail: '' });
   // VISUAL 2 (Nov 26) - ONE park: M20 read Machina's tile as one dark gradient. Its record re-verifies the successor.
   rec.push({ name: 'PARKED (was "M20: the card art is the card\'s OWN theme in literals (never the ambient tokens) and still frames hold the strip") - VISUAL 2: the tile is light or dark, by cast; live successor: M20 [tiles successor]', pass: m20t, detail: '' });
+  // flourish-v3 (Nov 30) - ONE park: M20 read Machina as locked until 100 words. Its record re-verifies the successor.
+  rec.push({ name: 'PARKED (was "M20: the card is LOCKED by the server\'s own unlock table (machina has a threshold: 100 words) - nothing client-side invents an unlock") - flourish-v3 §4: open from the start; live successor: M20 [open-from-the-start successor]', pass: m20open, detail: '' });
   for (const r of rec) console.log(`${r.pass ? 'PASS' : 'FAIL'}  ${r.name}  [${r.detail}]`);
   // ---- PARKED - SUPERSEDED (#13 step 11): the file parks 4 now. Kept VERBATIM.
   //
@@ -521,7 +526,10 @@ if (process.env.HARNESS_PARKED === '1') {
   // ---- PARKED - SUPERSEDED (Nov 26, M20's park): the file parks 6 now. Kept VERBATIM.
   //
   // console.log(rec.every((r) => r.pass) ? `\nTH-MACHINA-SOURCE PARKED: PASS (${rec.length} records) - this FILE parks 5 (page-size Oct 23: 3; #13 step 11: M19; Nov 23: M13)` : `\nTH-MACHINA-SOURCE PARKED: FAIL - ${rec.filter((r) => !r.pass).length}/${rec.length}`);
-  console.log(rec.every((r) => r.pass) ? `\nTH-MACHINA-SOURCE PARKED: PASS (${rec.length} records) - this FILE parks 6 (page-size Oct 23: 3; #13 step 11: M19; Nov 23: M13; Nov 26: M20)` : `\nTH-MACHINA-SOURCE PARKED: FAIL - ${rec.filter((r) => !r.pass).length}/${rec.length}`);
+  // ---- PARKED - SUPERSEDED (Nov 30, M20's second park): the file parks 7 now. Kept VERBATIM.
+  //
+  // console.log(rec.every((r) => r.pass) ? `\nTH-MACHINA-SOURCE PARKED: PASS (${rec.length} records) - this FILE parks 6 (page-size Oct 23: 3; #13 step 11: M19; Nov 23: M13; Nov 26: M20)` : `\nTH-MACHINA-SOURCE PARKED: FAIL - ${rec.filter((r) => !r.pass).length}/${rec.length}`);
+  console.log(rec.every((r) => r.pass) ? `\nTH-MACHINA-SOURCE PARKED: PASS (${rec.length} records) - this FILE parks 7 (page-size Oct 23: 3; #13 step 11: M19; Nov 23: M13; Nov 26: M20; Nov 30: M20 open)` : `\nTH-MACHINA-SOURCE PARKED: FAIL - ${rec.filter((r) => !r.pass).length}/${rec.length}`);
 }
 const bad = checks.filter((c) => !c.pass).length;
 console.log(bad === 0 ? `\nTH-MACHINA-SOURCE VERIFY: PASS (${checks.length} checks)` : `\nTH-MACHINA-SOURCE VERIFY: FAIL - ${bad}/${checks.length}`);

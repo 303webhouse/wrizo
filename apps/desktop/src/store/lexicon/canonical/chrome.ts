@@ -260,10 +260,10 @@ export const CANONICAL_CHROME = {
   themeNomadNotYet: 'Nomad: not yet available',
   themeVolantNotYet: 'Volant: not yet available',
   themeRunClosed: 'Run closed',
-  // THE FIRST-OPEN CHOOSER (flourish-v3 §4; components/ThemeChooser.tsx). Wrizo's plain voice: the same in every theme. {theme} is the theme's name
+  // THE FIRST-OPEN CHOOSER (flourish-v3 §4; components/ThemeChooser.tsx). Wrizo's plain voice: the same in every theme. {name} is the theme's name
   chooserHead: "Pick where you'll write.",
   chooserBody: 'Each theme changes everything around your words: the room, the menus, the names of things, the way your progress shows. Switch whenever you like; your writing comes with you.',
-  chooserStart: 'Start in {theme}',
+  chooserStart: 'Start in {name}',
   chooserReward: 'Wrizo rewards writing.',
   chooserGate: 'Your first 100 words open your desk.',
   chooserMore: 'More themes open as you keep going.',
