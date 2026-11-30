@@ -765,6 +765,10 @@ export const CANONICAL_CHROME = {
   reorgAssetsSortAz: 'A–Z',
   reorgAssetsSortNew: 'Newest',
   reorgAssetsSortOld: 'Oldest',
+  reorgSourcesDocuments: 'Documents',
+  reorgSourcesImages: 'Images',
+  reorgSourcesLinked: 'Linked Pages',
+  reorgPlanSplit: 'Split screen',
   reorgAssetsSortProject: 'By Project',
   reorgAssetsDocList: 'This Doc',
   // THE TEAM B RESTYLE, slice 5 (reorg/TextFolds.tsx; Fable, Nov 20, 1:27 pm; the stage menus, draft 3): the TEXT tab's folds. {symbol} the character

@@ -1,0 +1,23 @@
+/* THE PLAN TAB'S HEAD AND SOURCES BY KIND (Nick's Nov 30 review, section 10; reorg/backMenu/BackPlan.tsx, SourceList.tsx, sourceIcons.tsx; the Wrizors' menus-cleanup frames and sources-icons-v1.png).
+   Reorg-only markup, so no theme scope is needed for the shapes; each theme draws the icons in its own stroke. No motion. */
+.wz-src-icon{ display:block; flex:none; fill:none; stroke:currentColor; stroke-width:1.4; stroke-linecap:square; stroke-linejoin:miter; }
+[data-theme='plateau'] .wz-src-icon{ stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+[data-theme='flux'] .wz-src-icon{ stroke-width:1.2; stroke-linecap:round; stroke-linejoin:round; filter:drop-shadow(0 0 2px currentColor); }
+
+.wz-plan-top{ display:flex; justify-content:flex-end; gap:4px; }
+.wz-plan-icon{ display:inline-flex; align-items:center; justify-content:center; flex:none; width:28px; height:28px; padding:0; background:none; border:1px solid transparent; color:var(--text-mid); cursor:pointer; }
+.wz-plan-icon:hover:not(:disabled), .wz-plan-icon:focus-visible{ color:var(--text-hi); border-color:var(--ink-border-strong); outline:none; }
+.wz-plan-icon:disabled{ opacity:.45; cursor:default; }
+.wz-plan-board{ display:grid; grid-template-columns:auto minmax(0, 1fr) auto; align-items:center; column-gap:8px; padding:8px 10px; border:1px solid var(--ink-border-strong); }
+.wz-plan-flag{ display:inline-flex; color:var(--accent-rest); }
+.wz-plan-board-name{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-family:var(--font-ui); font-size:15px; font-weight:600; color:var(--text-hi); }
+.wz-plan-board-note{ grid-column:2 / -1; font-family:var(--font-ui); font-size:11.5px; color:var(--text-mid); }
+
+.wz-sources{ display:flex; flex-direction:column; padding:0 14px 8px; }
+.wz-source-group{ border-top:1px solid var(--ink-border-strong); }
+.wz-source-head{ display:flex; align-items:center; gap:8px; width:100%; min-height:36px; padding:0 4px; background:none; border:0; text-align:left; font-family:var(--font-ui); font-size:13px; color:var(--text-hi); cursor:pointer; }
+.wz-source-head:focus-visible{ outline:1px solid var(--accent-rest); outline-offset:-2px; }
+.wz-source-name{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.wz-source-count{ flex:1 1 auto; font-size:11.5px; color:var(--text-mid); }
+.wz-source-fold{ flex:none; font-size:10px; color:var(--text-mid); }
+.wz-sources .wz-links-list{ margin:0 0 6px; }
