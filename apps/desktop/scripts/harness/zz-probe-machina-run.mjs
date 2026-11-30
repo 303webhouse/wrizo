@@ -43,5 +43,6 @@ await withHarness(async (app) => {
     }
   }
 });
-console.log('\nPROBE VERIFY: PASS');
-process.exit(0);
+// ends as a failure ON PURPOSE: the pair keeps the full output of non-OK files only
+console.log('\nPROBE VERIFY: FAIL - on purpose, to keep the readings');
+process.exit(1);
