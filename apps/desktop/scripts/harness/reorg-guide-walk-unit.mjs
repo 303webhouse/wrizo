@@ -23,7 +23,7 @@
 //   DOOR      leaving gives her the page (or the field she was writing in), never the button that opened the walk: left on it, her first space presses it again and the rest goes into a step's note
 //   LIVE      leaving reads the live page, never its hidden measuring copy (a copy taken under the pen still says "ink")
 //   HOME      when her selection has gone elsewhere (the pen takes it away), the page editor takes her back to where she left her words
-//   TEXT      #146: the Guide's "Write this" door, and no other, opens the Part in Draft (Flux's Text), never Free Write (Wire In), a Part she left in Free Write included (the browser half: reorg-walk-write-live.mjs)
+//   TEXT      #146 and #151: the Guide's "Write this" door and the Plan tab's "→ Part" open the Part in Draft (Flux's Text), never Free Write (Wire In), a Part she left in Free Write included (the browser half: reorg-walk-write-live.mjs)
 // Run: node scripts/harness/reorg-guide-walk-unit.mjs   (from apps/desktop; browserless: needs no box turn)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -295,7 +295,9 @@ function suite(src) {
       born: /if \(d\.openText && born\.pageType !== 'script'\) \{ try \{ localStorage\.setItem\(`wrizo-mode-page-\$\{born\.id\}`, 'drafting'\)/.test(u),
       editor: pe.includes("!unborn?.descriptor.openText && (entry?.pageType === 'manuscript'") && pe.includes('window.addEventListener(OPEN_IN_TEXT, onText);'),
       mark: st.includes("localStorage.setItem(`wrizo-mode-page-${pageId}`, 'drafting')") && st.includes('window.dispatchEvent(new CustomEvent(OPEN_IN_TEXT, { detail: pageId }));'),
-      planTabAsItWas: bp.includes("=== 'script' ? 'screenplay' : null));"),
+      // SUPERSEDED (#151; Nick, Nov 28, 1:47 pm: the Plan tab's "→ Part" opens Text too, the same rule and path as #146). The original, verbatim:
+      // planTabAsItWas: bp.includes("=== 'script' ? 'screenplay' : null));"),
+      planTab: bp.includes("=== 'script' ? 'screenplay' : null, true));") && bp.includes('openInText(have.id);') && bp.indexOf('openInText(have.id);') < bp.indexOf('navigate(routeForEntry(e)); return;'),   // [successor]
     };
     return { pass: Object.values(got).every(Boolean), detail: J(got) };
   });
@@ -339,6 +341,8 @@ MUTANTS.push(
   ['the chip stays on a folder tab', 'CHIP', sub('reorg/walk/WalkHost.tsx', 'left = Math.round(r.right) + 8', 'left = left')],
   ['an old Part is left in Free Write', 'TEXT', sub('reorg/walk/WalkHost.tsx', 'openInText(have.id);', '')],
   ['a new Part is sent the way the Plan tab sends one','TEXT', sub('reorg/walk/WalkHost.tsx', "null, true));", "null));")],
+  ['the Plan tab sends a new Part to Free Write',       'TEXT', sub('reorg/backMenu/BackPlan.tsx', "null, true));", "null));")],
+  ['the Plan tab leaves an old Part in Free Write',     'TEXT', sub('reorg/backMenu/BackPlan.tsx', 'openInText(have.id);', '')],
   ['a new Part forgets Text after a reload', 'TEXT', sub('store/unbornPage.ts', "if (d.openText && born.pageType !== 'script')", "if (false)")],
   ['the editor opens the door in Free Write', 'TEXT', sub('pages/PageEditor.tsx', '!unborn?.descriptor.openText && (', '(')],
   ['the chip is lost on a new Part', 'BACK', sub('reorg/walk/WalkHost.tsx', ' || (newInDoc && newInDoc === docOfPage(left))', '')],
