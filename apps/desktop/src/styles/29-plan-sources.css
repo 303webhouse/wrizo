@@ -3,6 +3,7 @@
 .wz-src-icon{ display:block; flex:none; fill:none; stroke:currentColor; stroke-width:1.4; stroke-linecap:square; stroke-linejoin:miter; }
 [data-theme='plateau'] .wz-src-icon{ stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
 [data-theme='flux'] .wz-src-icon{ stroke-width:1.2; stroke-linecap:round; stroke-linejoin:round; filter:drop-shadow(0 0 2px currentColor); }
+[data-theme='flux'] .wz-source-head .wz-src-icon{ color:var(--choice); }   /* the Wrizors' sheet: Flux draws the five kinds in its cyan */
 
 .wz-plan-top{ display:flex; justify-content:flex-end; gap:4px; }
 .wz-plan-icon{ display:inline-flex; align-items:center; justify-content:center; flex:none; width:28px; height:28px; padding:0; background:none; border:1px solid transparent; color:var(--text-mid); cursor:pointer; }

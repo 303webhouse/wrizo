@@ -63,7 +63,7 @@ async function seed(app) {
 async function openPage(app, id, { theme = 'machina' } = {}) {
   await app.waitFor('!!window.wrizoTheme', { label: 'the theme seam', timeout: 20000 });
   await app.evalJs(`window.wrizoTheme.set('${theme}'); localStorage.setItem('wrizo-mode-page-${id}', 'drafting'); null`);
-  await app.evalJs(`history.replaceState(null, '', '/?reorg=1&arbor2=0#/page/${id}'); null`);
+  await app.evalJs(`history.replaceState(null, '', '/?reorg=1#/page/${id}'); null`);
   await app.reload();
   await app.waitFor("!!document.querySelector('.forward-only-editor') && !!document.querySelector('.wz-tutor-grip')", { label: `the page ${id}`, timeout: 15000 }).catch(() => {});
   await sleep(900);
