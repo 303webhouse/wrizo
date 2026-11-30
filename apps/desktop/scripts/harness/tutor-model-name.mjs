@@ -52,5 +52,5 @@ ok(makeClients({}).replyModel === NAME, 'MN6 the live test set asks for deepseek
 ok(/^# TUTOR_MODEL=deepseek-flash\r?$/m.test(fs.readFileSync(path.join(SERVER, '.env.example'), 'utf8')), 'MN7 .env.example names deepseek-flash');
 
 s.cleanup(); over.cleanup(); await model.close();
-console.log(fails === 0 ? `\nPASS ${checks}` : `\nFAIL ${fails}/${checks}`);
+console.log(fails === 0 ? `\nTUTOR-MODEL-NAME VERIFY: PASS (${checks} checks)` : `\nTUTOR-MODEL-NAME VERIFY: FAIL - ${fails}/${checks} failed`);
 process.exit(fails === 0 ? 0 : 1);
