@@ -211,17 +211,32 @@ function suite(src) {
     const word = (text, k) => words.get(text).get(k) ?? null;
     const TABLE = {
       guideWalkHead: ['Guide · Walk', 'The Guide', 'GUIDE // WALK'],
-      guideWalkStepOf: ['Step {n} of {total}', 'step {n} of {total}', 'STEP {n}/{total}'],
+      // SUPERSEDED (Fable, Nov 28, 5:54 pm: Nick's Title Case, no-article rule reaches the walk's heads and buttons). The original, verbatim:
+      // guideWalkStepOf: ['Step {n} of {total}', 'step {n} of {total}', 'STEP {n}/{total}'],
+      guideWalkStepOf: ['Step {n} of {total}', 'Step {n} of {total}', 'STEP {n}/{total}'],   // [successor]
       guideWalkKept: ['Saved in Plan', 'kept in your plan', 'SAVED TO SPINE'],
       guideWalkStateNoted: ['Noted', 'noted', 'NOTED'], guideWalkStateSkipped: ['Skipped', 'skipped', 'SKIPPED'], guideWalkStateEmpty: ['Empty', 'empty', 'NO INPUT'],
-      guideWalkContinue: ['Continue Your Guide', 'Continue your Guide', 'Resume guide'],
-      guideWalkNotSkipped: ['Not Skipped', 'Not skipped', 'CLEAR SKIP'],
+      // SUPERSEDED (Fable, Nov 28, 5:54 pm: Nick's Title Case, no-article rule reaches the walk's heads and buttons). The original, verbatim:
+      // guideWalkContinue: ['Continue Your Guide', 'Continue your Guide', 'Resume guide'],
+      guideWalkContinue: ['Continue Your Guide', 'Continue Your Guide', 'Resume Guide'],   // [successor]
+      // SUPERSEDED (Fable, Nov 28, 5:54 pm: Nick's Title Case, no-article rule reaches the walk's heads and buttons). The original, verbatim:
+      // guideWalkNotSkipped: ['Not Skipped', 'Not skipped', 'CLEAR SKIP'],
+      guideWalkNotSkipped: ['Not Skipped', 'Not Skipped', 'CLEAR SKIP'],   // [successor]
       guideWalkPlaceholder: ['Note this step in your own words…', 'Jot it down in your own words…', 'Type the beat in your own words…'],
-      guideWalkWrite: ['Write This Part →', 'Write this section →', 'Write this track →'],
-      guideWalkOpenPlan: ['Walk the Plan ›', 'Walk the plan ›', 'Walk the spine ›'],
+      // SUPERSEDED (Fable, Nov 28, 5:54 pm: Nick's Title Case, no-article rule reaches the walk's heads and buttons). The original, verbatim:
+      // guideWalkWrite: ['Write This Part →', 'Write this section →', 'Write this track →'],
+      guideWalkWrite: ['Write This Part →', 'Write This Section →', 'Write This Track →'],   // [successor]
+      // SUPERSEDED (Fable, Nov 28, 5:54 pm: Nick's Title Case, no-article rule reaches the walk's heads and buttons). The original, verbatim:
+      // guideWalkOpenPlan: ['Walk the Plan ›', 'Walk the plan ›', 'Walk the spine ›'],
+      guideWalkOpenPlan: ['Walk Plan ›', 'Walk Plan ›', 'Walk Spine ›'],   // [successor]
       guideWalkChip: ['Guide · {step} · {n} of {total}', 'The Guide · {step} · {n} of {total}', 'GUIDE · {step} · {n}/{total}'],
-      guideStartGuided: ['Start Guided', 'Start guided', 'START GUIDED'], guideStartWriting: ['Start Writing', 'Start writing', 'Start writing'],
-      guideWalkFormatHead: ['Format · Your Note on This Step', 'Format · your note on this step', "MARKUP · THIS STEP'S NOTE"],
+      // SUPERSEDED (Nick, Nov 28, 11:15: the Guide's words are Title Case in every theme; Flux's caps readout stays). The original, verbatim:
+      // guideStartGuided: ['Start Guided', 'Start guided', 'START GUIDED'], guideStartWriting: ['Start Writing', 'Start writing', 'Start writing'],
+      guideStartGuided: ['Start Guided', 'Start Guided', 'START GUIDED'], guideStartWriting: ['Start Writing', 'Start Writing', 'Start Writing'],   // [successor]
+      // SUPERSEDED (Fable, Nov 28, 5:54 pm: Nick's Title Case, no-article rule reaches the walk's heads and buttons). The original, verbatim:
+      // guideWalkFormatHead: ['Format · Your Note on This Step', 'Format · your note on this step', "MARKUP · THIS STEP'S NOTE"],
+      guideWalkFormatHead: ['Format · Your Note on This Step', 'Format · Your Note on This Step', "MARKUP · THIS STEP'S NOTE"],
+      guideWalkWriteFirst: ['Write First Part →', 'Write First Section →', 'Write First Track →'], guideWalkEndHead: ['End of Walk', null, null], guideWalkAddAfter: ['Add Step After', null, null], guideWalkDrop: ['Drop This Step', null, null], guideWalkAddEnd: ['+ Add Step at End', null, null],   // [successor]
     };
     const bad = Object.entries(TABLE).flatMap(([k, [m, ar, fl]]) => { const got = [word(canon, k), word(a, k), word(f, k)]; return J(got) === J([m, ar, fl]) ? [] : [[k, got]]; });
     return { pass: bad.length === 0, detail: J(bad.slice(0, 4)) };

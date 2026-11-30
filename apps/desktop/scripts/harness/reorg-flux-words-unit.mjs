@@ -44,7 +44,11 @@ for (const f of ['chrome', 'settings', 'decks', 'help']) {
     // JOINED (Nov 23, the Flux live join): the matcher reads the four Operator keys (INK) and plainTrackerSwitch (ARBOR).
     // SUPERSEDED (PRESETS-B, Nov 25, 8:30 pm; Fable: the walk spec's own words): the matcher also reads the Guide walk's keys. The original, verbatim:
     // const m = /^  (reorg[A-Za-z0-9]*|tutorBibleTitle|tutorBibleEmpty|tutorBibleAddPlaceholder|tutorFreeWritePrompt|plainTrackerSwitch):\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"|`([^`]*)`)\s*,?\s*(?:\/\/.*)?$/.exec(line);
-    const m = /^  (reorg[A-Za-z0-9]*|guideWalk[A-Za-z]*|guideStartGuided|guideStartWriting|tutorBibleTitle|tutorBibleEmpty|tutorBibleAddPlaceholder|tutorFreeWritePrompt|plainTrackerSwitch):\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"|`([^`]*)`)\s*,?\s*(?:\/\/.*)?$/.exec(line);   // [successor]
+    // SUPERSEDED (PRESETS-B, Nov 28, build item 8, the door cards: their Flux readouts, size words and search hint are door* keys): the matcher also reads them. The original, verbatim:
+    // const m = /^  (reorg[A-Za-z0-9]*|guideWalk[A-Za-z]*|guideStartGuided|guideStartWriting|tutorBibleTitle|tutorBibleEmpty|tutorBibleAddPlaceholder|tutorFreeWritePrompt|plainTrackerSwitch):\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"|`([^`]*)`)\s*,?\s*(?:\/\/.*)?$/.exec(line);
+    // SUPERSEDED (PRESETS-B, Nov 28, presets look part 2: the Guide in the door cards' dress; the approved sheets' own words, named one by one). The original, verbatim:
+    // const m = /^  (reorg[A-Za-z0-9]*|guideWalk[A-Za-z]*|door[A-Za-z]+|guideStartGuided|guideStartWriting|tutorBibleTitle|tutorBibleEmpty|tutorBibleAddPlaceholder|tutorFreeWritePrompt|plainTrackerSwitch):\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"|`([^`]*)`)\s*,?\s*(?:\/\/.*)?$/.exec(line);   // [successor 2]
+    const m = /^  (reorg[A-Za-z0-9]*|guideWalk[A-Za-z]*|door[A-Za-z]+|guideHead|guideNothingKept|guideOr|guideWithPlan|guidePartsOne|guidePartsMany|guidePlanRowsOne|guidePlanRowsMany|guideStartGuided|guideStartWriting|tutorBibleTitle|tutorBibleEmpty|tutorBibleAddPlaceholder|tutorFreeWritePrompt|plainTrackerSwitch):\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"|`([^`]*)`)\s*,?\s*(?:\/\/.*)?$/.exec(line);   // [successor 3]
     if (m) canon.set(m[1], (m[2] ?? m[3] ?? m[4]).replace(/\\'/g, "'").replace(/\\"/g, '"').replace(/\\u2026/g, '…'));
   }
 }
@@ -134,7 +138,15 @@ function suite(src) {
     // SUPERSEDED (PRESETS-B, Nov 27: the walk's AI panel, spec section 8's "Query this step…" and "QUERY:"), two keys more, named the same way. The original, verbatim:
     // const WALK_WORDS = ['guideStartGuided', 'guideStartWriting', 'guideWalkHead', 'guideWalkFormat', 'guideWalkFormatHead', 'guideWalkStepOf', 'guideWalkStateNoted', 'guideWalkStateSkipped', 'guideWalkStateEmpty', 'guideWalkNotSkipped', 'guideWalkPlaceholder', 'guideWalkWrite', 'guideWalkWriteFirst', 'guideWalkKept', 'guideWalkChip', 'guideWalkOpenPlan', 'guideWalkContinue', 'guideWalkContinueLine', 'guideWalkStays'];
     const WALK_WORDS = ['guideStartGuided', 'guideStartWriting', 'guideWalkHead', 'guideWalkFormat', 'guideWalkFormatHead', 'guideWalkStepOf', 'guideWalkStateNoted', 'guideWalkStateSkipped', 'guideWalkStateEmpty', 'guideWalkNotSkipped', 'guideWalkPlaceholder', 'guideWalkWrite', 'guideWalkWriteFirst', 'guideWalkKept', 'guideWalkChip', 'guideWalkOpenPlan', 'guideWalkContinue', 'guideWalkContinueLine', 'guideWalkStays', 'guideWalkAskHint', 'guideWalkAsked'];
-    const bad = Object.keys(W).filter((k) => k !== NAMED && !WALK_WORDS.includes(k) && (!(/^reorg/.test(k) || OPERATOR_WORDS.includes(k)) || !canon.has(k) || k in live));   // [successor]
+    // SUPERSEDED (PRESETS-B, Nov 28, item 8: the door cards' Flux words, named one by one, from presets-doors-brief-nov28.md). The original, verbatim:
+    // const bad = Object.keys(W).filter((k) => k !== NAMED && !WALK_WORDS.includes(k) && (!(/^reorg/.test(k) || OPERATOR_WORDS.includes(k)) || !canon.has(k) || k in live));
+    // SUPERSEDED (PRESETS-B, Nov 28, part 2 section B3: the card's headings in Flux's own words, from the approved sheet). The original, verbatim:
+    // const DOOR_WORDS = ['doorHintBlank', 'doorHintStory', 'doorHintScript', 'doorHintPaper', 'doorHintWork', 'doorHintGuide', 'doorPartOne', 'doorPartMany', 'doorSearch', 'doorTickPlan', 'doorTickBoard'];
+    const DOOR_WORDS = ['doorHintBlank', 'doorHintStory', 'doorHintScript', 'doorHintPaper', 'doorHintWork', 'doorHintGuide', 'doorPartOne', 'doorPartMany', 'doorSearch', 'doorTickPlan', 'doorTickBoard', 'doorNoteEg', 'doorNoteFrom'];   // [successor]
+    // SUPERSEDED (PRESETS-B, Nov 28, presets look part 2: the Guide in the door cards' dress; the approved sheets' own words, named one by one). The original, verbatim:
+    // const bad = Object.keys(W).filter((k) => k !== NAMED && !WALK_WORDS.includes(k) && !DOOR_WORDS.includes(k) && (!(/^reorg/.test(k) || OPERATOR_WORDS.includes(k)) || !canon.has(k) || k in live));   // [successor 2]
+    const GUIDE_DRESS_WORDS = ['guideHead', 'guideNothingKept', 'guideOr', 'guideWithPlan', 'guidePartsOne', 'guidePartsMany', 'guidePlanRowsOne', 'guidePlanRowsMany'];
+    const bad = Object.keys(W).filter((k) => k !== NAMED && !WALK_WORDS.includes(k) && !DOOR_WORDS.includes(k) && !GUIDE_DRESS_WORDS.includes(k) && (!(/^reorg/.test(k) || OPERATOR_WORDS.includes(k)) || !canon.has(k) || k in live));   // [successor 3]
     const merged = E.FLUX_OVERRIDES.flux;
     const kept = Object.keys(live).every((k) => k === NAMED || merged[k] === live[k]);   // [successor]
     const others = Object.keys(E.FLUX_OVERRIDES).sort().join(',') === Object.keys(LIVE.FLUX_OVERRIDES).sort().join(',');
