@@ -102,7 +102,7 @@ try { await withHarness(async (app) => {
 
   await open({ w: 1920, h: 1080 });
   const big = (await watch(40, 9000, 'paragraph')).flatMap((b) => b.items);
-  ok('SIZE a covered word of hers is painted at the size her words are painted (the page''s own scale), at 1920', big.length >= 6 && big.every((i) => i.want !== null && i.scale > 1.1 && Math.abs(i.size - i.want) <= 0.6), J(big.slice(0, 4).map((i) => ({ size: i.size, want: i.want, scale: i.scale }))));
+  ok('SIZE a covered word of hers is painted at the size her words are painted (by the scale of the page), at 1920', big.length >= 6 && big.every((i) => i.want !== null && i.scale > 1.1 && Math.abs(i.size - i.want) <= 0.6), J(big.slice(0, 4).map((i) => ({ size: i.size, want: i.want, scale: i.scale }))));
   await open();
   const ceiling = await watch(1000, 7000);
   ok(`OFF screen tears are off: no band even at the ceiling (${ceiling.length} beats)`, ceiling.length >= 3 && ceiling.every((b) => !b.band), J(ceiling.map((b) => [b.kind, b.band])));
