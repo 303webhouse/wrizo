@@ -34,6 +34,15 @@ export function flourishWanted(theme: ThemeId): boolean {
   return !distractionFree() && getPref(FLOURISH_FACT)?.[theme] !== true;
 }
 
+/** Her own choice for this theme's flourish, Distraction Free aside: the Themes panel shows it (greyed while DF is on, so "each keeps her choice"). */
+export function flourishChosen(theme: ThemeId): boolean {
+  if (flourishPinned()) return flourishWanted(theme);
+  return getPref(FLOURISH_FACT)?.[theme] !== true;
+}
+export function useFlourishChosen(theme: ThemeId): boolean {
+  return useSyncExternalStore(subscribe, () => flourishChosen(theme));
+}
+
 /** Her act: this theme's flourish off or on. The other themes' choices stay as they are. */
 export function setFlourishOff(theme: ThemeId, off: boolean): void {
   // Arbor's and Flux's older style follows, so what reads it still agrees (Machina draws one instrument and has no style)

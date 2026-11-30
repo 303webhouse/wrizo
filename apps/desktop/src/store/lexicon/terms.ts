@@ -573,6 +573,7 @@ export type DeskTermId =
   | 'sessionMeterStyle' | 'sessionGlitchHint' | 'sessionBarHint' | 'sessionFlickerHint'
   // GLITCH v3: Flux's Screen tears
   | 'sessionTears' | 'sessionTearsHint'
+  | 'themesCustomize' | 'themesDfAbout' | 'themesDfHead' | 'themesDfArbor' | 'themesDfFlux' | 'themesDfMachina' | 'themesDfStays' | 'themesPergolaShadow' | 'themesPergolaShadowHint' | 'themesLeaves' | 'themesLeavesHint' | 'themesRhizome' | 'themesRhizomeHint' | 'themesGlitch' | 'themesGlitchHint' | 'themesFlickerHint' | 'themesTearsHint' | 'themesGround' | 'themesGroundHint' | 'themesHologram' | 'themesHologramHint' | 'themesGrid' | 'themesGridHint' | 'themesShade' | 'themesShadeCool' | 'themesShadeWarm' | 'themesRunStrip' | 'themesRunStripHint'
   | 'progressStyleLabel' | 'progressStyleBar' | 'progressStyleRhizome' | 'progressDrawer'
   // the Recede-depth and Timer rows' own words, out of inline strings so a theme can name them [deskLexicon §18]
   | 'timerLabel'

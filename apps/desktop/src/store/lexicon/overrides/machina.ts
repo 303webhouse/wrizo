@@ -7,7 +7,7 @@ export const MACHINA_OVERRIDES = {
     modeNoticeTurnOff: 'Turn Off',
     modeNoticeOff: 'Run Strip Off',
     modeNoticeWhere: 'Docs › Session › Use Theme Progress Tracker',
-    modeNoticeQuiet: 'Or turn on Distraction Free in Session.',
+    modeNoticeQuiet: 'Or turn on Distraction Free in the theme menu.',
     sessionQuiet: 'Distraction Free',
     sessionQuietOn: 'Distraction Free is on.',
     linksKindPage: 'Doc',   // the theme's own page / card words [deskLexicon §71]
