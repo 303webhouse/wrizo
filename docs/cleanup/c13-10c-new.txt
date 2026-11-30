@@ -1188,3 +1188,5 @@ doorFamJournalism=Journalism and Web
 doorFamGame=Game and Interactive
 # #149 (FIX, Nov 28): the X in Free Write and Sprint ({mode} is the theme's own word for the mode)
 writeLeave=Leave {mode}
+# Arbor's hand lettering (VISUAL-B, Nov 28; arbor-lettering-brief section 2): the link under the splash's Sign in door
+authDoorCreate=Create Account
