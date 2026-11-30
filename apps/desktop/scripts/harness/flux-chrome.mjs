@@ -12,7 +12,7 @@
 //          F10 the Front menu, F11 the Back menu: three tab boxes floating on a beam that draws the menu's whole outline, level with the tab she opens it by
 // MOTION   F12 a press of the tab draws the outline (an animation on the menu's own layer)
 //          F13 reduced motion, F14 Distraction Free: nothing animates, and the outline and the beams are still drawn
-// PAGE     F15 the page's rect is the same with each menu open and closed, and the top bar is not taller
+// PAGE     F15 an open menu takes at most the page's own side, the page is back exactly once it shuts, and the top bar is not taller
 // FIT      F16 on a short screen (1536 x 706, Nick's) and at 1366 x 768, every rail box and the ... box stand whole, one under another, none over another
 //          F17 at 1366 the top row's boxes stand side by side inside the window, none over another
 //
@@ -160,7 +160,10 @@ await withHarness(async (app) => {
   await click(app, '.wz-tutor-grip', 1100);
   const page2 = await app.evalJs(PAGE);
   const bar = page0.split('|')[2];
-  ok('F15 the page is where it was with the Front menu open and after the Back menu, and the top bar is 52 px', !!page0 && page0 === page1 && page0 === page2 && /,52$/.test(bar), { page0, page1, page2 });
+  // a menu may narrow the page from its OWN side at 1600 and under (page primacy; Nick, Nov 26), and the Front menu is now as wide as the Back (the review plan section 3): so with the Front
+  // menu open the page keeps its top, height and right edge and gives way from the left at most; once the menus are shut it stands exactly where it stood
+  const gaveLeft = (a, b) => { const x = a.split('|')[1].split(',').map(Number), y = b.split('|')[1].split(',').map(Number); return Math.abs(x[1] - y[1]) <= 0.5 && Math.abs(x[3] - y[3]) <= 0.5 && Math.abs((x[0] + x[2]) - (y[0] + y[2])) <= 0.5 && y[0] >= x[0] - 0.5; };
+  ok('F15 with the Front menu open the page gives way from the left at most, it is back exactly once the menus are shut, and the top bar is 52 px', !!page0 && !!page1 && gaveLeft(page0, page1) && page0 === page2 && /,52$/.test(bar), { page0, page1, page2 });
 
   // ---- it fits ----
   const fit768 = await app.evalJs(FIT);
