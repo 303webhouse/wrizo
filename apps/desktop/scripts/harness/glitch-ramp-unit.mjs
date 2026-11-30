@@ -24,8 +24,11 @@ ok('R2 the four stages as the table has them', !!ramp
   && J(pick(stage(300))) === J({ every: 1600, words: '2-3', reach: 'all', screen: 2, slip: 6, split: 1, band: 200, drop: 0 })
   && J(pick(stage(900))) === J({ every: 1200, words: '3-4', reach: 'all', screen: 1, slip: 16, split: 3, band: 300, drop: 4 }), J([30, 120, 300, 900].map((s) => pick(stage(s)))));
 ok('R3 the ceiling holds from 15 minutes on', !!ramp && J(pick(stage(900))) === J(pick(stage(7200))) && J(pick(stage(899))) === J(pick(stage(300))), '');
-const screens = (s, n) => Array.from({ length: n }, (_, i) => (ramp ? ramp.beatOf(stage(s), i) : null));
-ok('R4 a screen beat comes every 3rd, every 2nd, then every beat; words leave with it, and a beat with no band holds 600 ms', !!ramp
+// SUPERSEDED (flourish-v3 brief §1, Nick, Nov 28 12:20 am: screen tears are OFF by default; v2's bands apply as built only with her "Screen tears" switch on). The original line, verbatim:
+// const screens = (s, n) => Array.from({ length: n }, (_, i) => (ramp ? ramp.beatOf(stage(s), i) : null));
+// LIVE SUCCESSOR: the same readings with the switch on (the third argument); off is glitch-v3-unit.mjs T1.
+const screens = (s, n) => Array.from({ length: n }, (_, i) => (ramp ? ramp.beatOf(stage(s), i, true) : null));
+ok('R4 [v3 successor, screen tears on] a screen beat comes every 3rd, every 2nd, then every beat; words leave with it, and a beat with no band holds 600 ms', !!ramp
   && J(screens(30, 4).map((b) => b.screen)) === J([false, false, false, false])
   && J(screens(120, 6).map((b) => b.screen)) === J([false, false, true, false, false, true])
   && J(screens(300, 4).map((b) => b.screen)) === J([false, true, false, true])
