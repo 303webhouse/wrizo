@@ -154,7 +154,7 @@ export function FluxIdleGlitch({ paperRef }: { paperRef: RefObject<HTMLElement |
       const editor = page.querySelector<HTMLElement>('.forward-only-editor');
       if (!editor) return [];
       const view = (page.querySelector<HTMLElement>('.mode-scroll') ?? page).getBoundingClientRect();
-      const lines = [...editor.children].filter((c) => (c.textContent ?? '').trim());
+      const lines = [...editor.children].filter((c) => c.firstChild);   // its line elements (an empty one has no word to take: dropped below)
       return (lines.length ? lines : [editor]).filter((line) => { const r = line.getBoundingClientRect(); return r.bottom > view.top && r.top < view.bottom; })
         .map((line) => wordsOfBlock(line, view, band, false)).filter((found) => found.length > 1);
     };
