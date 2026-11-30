@@ -56,10 +56,11 @@ export function DocKindMenu({ entry, host, beforeWrite }: { entry: JournalEntry;
     return () => document.removeEventListener('pointerdown', press, true);
   }, [open]);
 
+  // SCRIPT #16 (Fable, Nov 30): a screenplay has Special Parts for one thing, its Title Page, which leads the script's PDF
   const items: Item[] = [
     ...(!screenplay ? ['style' as const] : []),
     'setup',
-    ...(!screenplay ? ['special' as const] : []),
+    'special',
     'presets',
   ];
   // bug #116: Arbor's Front menu retires FORMAT's template rows into this menu (frontTabs.ts), so on a PROSE page they are here, with the host's own acts (an empty page takes one
@@ -100,7 +101,7 @@ export function DocKindMenu({ entry, host, beforeWrite }: { entry: JournalEntry;
               )}
               {sub === it && it === 'special' && (
                 <div className="reorg-dockind-sub" data-doc-sub="special">
-                  {SPECIALS.filter((k) => specialName(k, guide) !== null).map((k) => (
+                  {SPECIALS.filter((k) => (!screenplay || k === 'title') && specialName(k, guide) !== null).map((k) => (
                     <button key={k} type="button" data-special-pick={k} onClick={() => act(() => { addSpecialPart(entry.id, k); })}>{specialName(k, guide)}</button>
                   ))}
                 </div>

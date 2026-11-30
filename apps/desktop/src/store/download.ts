@@ -2,9 +2,10 @@
 // build a Blob, mint a throwaway object URL, click a detached <a download>,
 // then release the URL. No server, no network dependency — this IS what
 // "client-side by construction, works on a plane" means at the DOM level.
-export function triggerDownload(filename: string, content: string, mime = 'text/markdown'): boolean {
+export function triggerDownload(filename: string, content: string | Uint8Array<ArrayBuffer>, mime = 'text/markdown'): boolean {
   try {
-    const blob = new Blob([content], { type: `${mime};charset=utf-8` });
+    // bytes (a PDF) go as they are; text says it is UTF-8
+    const blob = new Blob([content], { type: typeof content === 'string' ? `${mime};charset=utf-8` : mime });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;

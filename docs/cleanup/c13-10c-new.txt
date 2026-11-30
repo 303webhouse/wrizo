@@ -1140,3 +1140,8 @@ guideWalkAskTravels=An ask sends the structure’s name and "?" note, this step 
 guideWalkAskTravelsLabel=What travels when you ask
 # #149 (FIX, Nov 28): the X in Free Write and Sprint ({mode} is the theme's own word for the mode)
 writeLeave=Leave {mode}
+# SCRIPT #16 (Nov 30): the screenplay PDF export
+publishPdfPage=PDF, This Page
+publishPdfScript=PDF, Whole Script
+publishPdfMissing=No PDF made. The font can’t print: {letters}
+publishPdfNoTitle=Downloading without the title page: the Title Page’s layout was changed by hand.

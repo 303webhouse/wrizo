@@ -41,6 +41,11 @@ export const CANONICAL_SETTINGS = {
   publishDownloadEverything: 'Everything',
   publishDownloadConfirm: 'Downloading — check your downloads.',
   publishDownloadFailed: 'Download failed. Nothing lost; try again.',
+  // SCRIPT #16: the screenplay's PDF
+  publishPdfPage: 'PDF, This Page',
+  publishPdfScript: 'PDF, Whole Script',
+  publishPdfMissing: 'No PDF made. The font can’t print: {letters}',
+  publishPdfNoTitle: 'Downloading without the title page: the Title Page’s layout was changed by hand.',
   publishComingSoon: 'More publishing options coming soon.',
 
   // ITEM 224 — the invite-code field.
