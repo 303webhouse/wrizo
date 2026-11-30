@@ -5,7 +5,8 @@
 //   L2  the Front menu stands; opening a rail pop-out closes it
 //   L3  a new Page is born at 11 pt (Flux too)
 //   L4  the Front menu is as wide as the Back menu, at 1366 and at 1920
-//   L5  Arbor: the Front menu's folder tabs stand in one line on the panel's top edge, from its left edge, never past its right
+//   L5  Arbor: the Front menu's folder tabs stand on the panel's top edge, from its left edge, never past its right; the chosen one stands at most 4 px taller
+//       (the Wrizors' Nov 30 frames, menus-cleanup-arbor-v1: sized to their words, a small step for the chosen one)
 //
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/layout-nov30.mjs
 import { withHarness } from '../runtime-verify.mjs';
@@ -67,9 +68,9 @@ await withHarness(async (app) => {
       await press(app, BACK); await sleep(900);
       ok(`L4 [${name} ${w}]: the Front menu is as wide as the Back menu`, !!front && !!back && front.width >= 200 && Math.abs(front.width - back.width) <= 3, { front, back });
       if (theme === 'plateau') {
-        const tops = new Set(tabs.map((t) => t.top));
-        ok(`L5 [${name} ${w}]: the folder tabs are one line on the panel's top edge, from its left edge, never past its right`,
-          tabs.length >= 2 && tops.size === 1 && !!front && Math.abs(tabs[0].left - front.left) <= 3 && tabs[tabs.length - 1].right <= front.right + 3 && Math.abs(tabs[0].bottom - front.top) <= 3, { tabs, front });
+        const tops = tabs.map((t) => t.top);
+        ok(`L5 [${name} ${w}]: the folder tabs stand on the panel's top edge, from its left edge, never past its right, the chosen one at most 4 px taller`,
+          tabs.length >= 2 && !!front && Math.max(...tops) - Math.min(...tops) <= 4 && tabs.every((t) => Math.abs(t.bottom - front.top) <= 3) && Math.abs(tabs[0].left - front.left) <= 3 && tabs[tabs.length - 1].right <= front.right + 3, { tabs, front });
       }
     }
     await app.emulateDpr(1, 1920, 1080);
