@@ -75,6 +75,9 @@ const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
 const tokensOf = (css) => { const out = {}; for (const m of strip(css).matchAll(/--reorg-tag-([a-f])-(fill|ink|edge|num)\s*:\s*([^;]+);/g)) out[`${m[1]}-${m[2]}`] = m[3].trim(); return out; };
 const isBar = (b) => /width:\s*3px/.test(b) && /height:\s*24px/.test(b) && /background:\s*var\(--orange\)/.test(b);
 
+const leftLineOnly = (sel, body) => (body.split(';').map((d) => d.trim()).filter((d) => /var\(--(orange|brass)\)/.test(d)).every((d) =>
+  /^border-left(-color)?:\s*(\d+px solid )?var\(--(orange|brass)\)$/.test(d) || /^box-shadow:\s*(inset )?-?\d+px 0 0( -?\d+px)? var\(--(orange|brass)\)$/.test(d)
+  || (/::before$/.test(sel) && /^background:\s*var\(--(orange|brass)\)$/.test(d) && /(^|[ ;])width:\s*[23]px/.test(body))));
 function suite(front, tags, sliver, ftabs, words) {
   const R = {};
   const rs = rules(front);
@@ -124,24 +127,42 @@ function suite(front, tags, sliver, ftabs, words) {
     return { pass: shape && slots.length === 0 && noFill, detail: J({ shape, slots, noFill }) };
   });
   t('NOTINT', () => { const bad = rs.filter((x) => /data-tint/.test(x.sel) && /background/.test(x.body)).map((x) => x.sel.slice(0, 90)); return { pass: bad.length === 0, detail: J({ bad }) }; });
-  t('CHOICE', () => {
-    const edge = /box-shadow:\s*inset 0 0 0 1px var\(--line-active\)/.test(bodyOf(rs, '.reorg-parts-row.is-here'));
-    const before = exact(rs, '.reorg-parts-row.is-here::before');
-    const bar = before.length > 0 && isBar(before[before.length - 1].body) && /left:\s*0/.test(before[before.length - 1].body);
-    return { pass: edge && bar, detail: J({ edge, bar, rules: before.length }) };
+  // SUPERSEDED (Nick, Nov 30, claude/nov30-review-plan.md section 5: drop the orange block and the blue underline; one orange line on the left marks what is selected, and a boxed tab turns only its left side). The original, verbatim:
+  // t('CHOICE', () => {
+  //   const edge = /box-shadow:\s*inset 0 0 0 1px var\(--line-active\)/.test(bodyOf(rs, '.reorg-parts-row.is-here'));
+  //   const before = exact(rs, '.reorg-parts-row.is-here::before');
+  //   const bar = before.length > 0 && isBar(before[before.length - 1].body) && /left:\s*0/.test(before[before.length - 1].body);
+  //   return { pass: edge && bar, detail: J({ edge, bar, rules: before.length }) };
+  // });
+  t('CHOICE2', () => {
+    // [successor] the current Track: one orange line on its left, no cyan ring, no 3 x 24 block
+    const line = /box-shadow:\s*inset 3px 0 0 var\(--orange\)/.test(bodyOf(rs, '.reorg-parts-row.is-here'));
+    const block = exact(rs, '.reorg-parts-row.is-here::before').length;
+    return { pass: line && block === 0, detail: J({ line, block }) };
   });
-  t('TABS', () => {
-    // SUPERSEDED (Nov 22, the Wrizors' Front pass 1 @ d72cc6ea), the original, verbatim: the tab rules now stand under the Front menu alone, so today's drawer is untouched
-    // const tab = bodyOf(rs, '.wz-drawer-slide--left .wz-drawer-tab');
+  // SUPERSEDED (Nick, Nov 30, claude/nov30-review-plan.md section 5: drop the orange block and the blue underline; one orange line on the left marks what is selected, and a boxed tab turns only its left side). The original, verbatim:
+  // t('TABS', () => {
+  //   // SUPERSEDED (Nov 22, the Wrizors' Front pass 1 @ d72cc6ea), the original, verbatim: the tab rules now stand under the Front menu alone, so today's drawer is untouched
+  //   // const tab = bodyOf(rs, '.wz-drawer-slide--left .wz-drawer-tab');
+  //   const tab = bodyOf(rs, `${HAND} .wz-drawer-slide--left .wz-drawer-tab`);
+  //   const caps = /text-transform:\s*uppercase/.test(tab) && /font-family:\s*var\(--font-chromeLabel/.test(tab);
+  //   // const on = /border-color:\s*var\(--line-active\)/.test(bodyOf(rs, ".wz-drawer-slide--left .wz-drawer-tab[data-on='true']"));
+  //   const on = /border-color:\s*var\(--line-active\)/.test(bodyOf(rs, `${HAND} .wz-drawer-slide--left .wz-drawer-tab[data-on='true']`));
+  //   // const bar = isBar(bodyOf(rs, ".wz-drawer-slide--left .wz-drawer-tab[data-on='true']::before"));
+  //   const bar = isBar(bodyOf(rs, `${HAND} .wz-drawer-slide--left .wz-drawer-tab[data-on='true']::before`));
+  //   // const focus = /outline:\s*1px solid var\(--line-active\)/.test(bodyOf(rs, '.wz-drawer-slide--left .wz-drawer-tab:focus-visible'));
+  //   const focus = /outline:\s*1px solid var\(--line-active\)/.test(bodyOf(rs, `${HAND} .wz-drawer-slide--left .wz-drawer-tab:focus-visible`));
+  //   return { pass: caps && on && bar && focus, detail: J({ caps, on, bar, focus }) };
+  // });
+  t('TABS2', () => {
+    // [successor] caps in the chrome face as before; the open tab turns its left side orange and keeps the box's own edge elsewhere (no cyan box, no block); focus stays cyan
     const tab = bodyOf(rs, `${HAND} .wz-drawer-slide--left .wz-drawer-tab`);
     const caps = /text-transform:\s*uppercase/.test(tab) && /font-family:\s*var\(--font-chromeLabel/.test(tab);
-    // const on = /border-color:\s*var\(--line-active\)/.test(bodyOf(rs, ".wz-drawer-slide--left .wz-drawer-tab[data-on='true']"));
-    const on = /border-color:\s*var\(--line-active\)/.test(bodyOf(rs, `${HAND} .wz-drawer-slide--left .wz-drawer-tab[data-on='true']`));
-    // const bar = isBar(bodyOf(rs, ".wz-drawer-slide--left .wz-drawer-tab[data-on='true']::before"));
-    const bar = isBar(bodyOf(rs, `${HAND} .wz-drawer-slide--left .wz-drawer-tab[data-on='true']::before`));
-    // const focus = /outline:\s*1px solid var\(--line-active\)/.test(bodyOf(rs, '.wz-drawer-slide--left .wz-drawer-tab:focus-visible'));
+    const onBody = bodyOf(rs, `${HAND} .wz-drawer-slide--left .wz-drawer-tab[data-on='true']`);
+    const on = /border-left-color:\s*var\(--orange\)/.test(onBody) && !/line-active/.test(onBody);
+    const block = exact(rs, `${HAND} .wz-drawer-slide--left .wz-drawer-tab[data-on='true']::before`).length;
     const focus = /outline:\s*1px solid var\(--line-active\)/.test(bodyOf(rs, `${HAND} .wz-drawer-slide--left .wz-drawer-tab:focus-visible`));
-    return { pass: caps && on && bar && focus, detail: J({ caps, on, bar, focus }) };
+    return { pass: caps && on && block === 0 && focus, detail: J({ caps, on, block, focus }) };
   });
   t('NODE', () => {
     const bad = ['.reorg-dockind-menu', '.reorg-colour-picker'].filter((c) => { const b = bodyOf(rs, c); return !/background:\s*#04141A/i.test(b) || !/border:\s*1px solid #7EB4C4/i.test(b); });
@@ -165,8 +186,14 @@ function suite(front, tags, sliver, ftabs, words) {
     const bad = all.filter((h) => { const [, g, b] = rgb(h); return b < g || (TK6_RE && TK6_RE.test(h)) || /#7FA8A0/i.test(h); });
     return { pass: all.length > 0 && bad.length === 0, detail: J({ bad: [...new Set(bad)] }) };
   });
-  t('BRASS', () => {
-    const bad = rs.filter((x) => /var\(--(orange|brass)\)/.test(x.body) && !(/::before/.test(x.sel) && isBar(x.body))).map((x) => x.sel.slice(0, 90));
+  // SUPERSEDED (Nick, Nov 30, claude/nov30-review-plan.md section 5: drop the orange block and the blue underline; one orange line on the left marks what is selected, and a boxed tab turns only its left side). The original, verbatim:
+  // t('BRASS', () => {
+  //   const bad = rs.filter((x) => /var\(--(orange|brass)\)/.test(x.body) && !(/::before/.test(x.sel) && isBar(x.body))).map((x) => x.sel.slice(0, 90));
+  //   return { pass: bad.length === 0, detail: J({ bad: bad.slice(0, 5) }) };
+  // });
+  t('BRASS2', () => {
+    // [successor] orange is only ever the left line of what is selected (or the focused field's bar)
+    const bad = rs.filter((x) => /var\(--(orange|brass)\)/.test(x.body) && !leftLineOnly(x.sel, x.body)).map((x) => x.sel.slice(0, 90));
     return { pass: bad.length === 0, detail: J({ bad: bad.slice(0, 5) }) };
   });
   t('NOARBOR', () => { const s = strip(front); const bad = ['#56632E', '--arbor', 'data-arbor2', "'plateau'", '#7FA0BC', '#6B7A3A'].filter((x) => s.includes(x)); return { pass: bad.length === 0, detail: J({ bad }) }; });
@@ -225,7 +252,9 @@ function suite(front, tags, sliver, ftabs, words) {
   return R;
 }
 
-const KEYS = ['SCOPED', 'COVER', 'TAGS', 'CONTRAST', 'BAR', 'NOTINT', 'CHOICE', 'TABS', 'NODE', 'FIELD', 'BADGE', 'TK6', 'BRASS', 'NOARBOR', 'SITES', 'WORDS', 'ROOM', 'HINT', 'CUSTOM', 'NODIM', 'SEAM', 'TICK', 'EDGES', 'USE'];
+// SUPERSEDED (Nick, Nov 30): CHOICE, TABS and BRASS parked for CHOICE2, TABS2 and BRASS2. Verbatim:
+// const KEYS = ['SCOPED', 'COVER', 'TAGS', 'CONTRAST', 'BAR', 'NOTINT', 'CHOICE', 'TABS', 'NODE', 'FIELD', 'BADGE', 'TK6', 'BRASS', 'NOARBOR', 'SITES', 'WORDS', 'ROOM', 'HINT', 'CUSTOM', 'NODIM', 'SEAM', 'TICK', 'EDGES', 'USE'];
+const KEYS = ['SCOPED', 'COVER', 'TAGS', 'CONTRAST', 'BAR', 'NOTINT', 'CHOICE2', 'TABS2', 'NODE', 'FIELD', 'BADGE', 'TK6', 'BRASS2', 'NOARBOR', 'SITES', 'WORDS', 'ROOM', 'HINT', 'CUSTOM', 'NODIM', 'SEAM', 'TICK', 'EDGES', 'USE'];
 const base = suite(FRONT, TAGS, SLIVER, FTABS, WORDS);
 for (const k of KEYS) ok(`${k} on the real sheets, sites and words`, base[k] && base[k].pass, base[k] ? base[k].detail : 'not run');
 const PARTS = (() => { try { return globalCssParts(SRCDIR).map((p) => p.name); } catch { return []; } })();
@@ -247,15 +276,25 @@ const MUT = [
   ['a slot reads its fill as a chip', 'BAR', 'front', (t) => t.replace(`${SC} .reorg-parts-tag[data-colour='b']{`, () => `${SC} .reorg-parts-tag[data-colour='b']{ background:var(--reorg-tag-b-fill);`)],
   ['a slot draws no code', 'BAR', 'front', (t) => t.replace('content:var(--reorg-tag-f-num)', () => "content:''")],
   ['the row is tinted', 'NOTINT', 'front', (t) => t + `\n${SC} .reorg-parts-row[data-tint='a']{ background:rgba(0,194,255,.2); }`],
-  ['the current Track loses its brass bar', 'CHOICE', 'front', (t) => t.replace(/(\.reorg-parts-row\.is-here::before\{[^}]*background:)var\(--orange\)/, (m, a) => a + 'var(--line-active)')],
-  ['the current Track loses its cyan edge', 'CHOICE', 'front', (t) => t.replace('box-shadow:inset 0 0 0 1px var(--line-active)', () => 'box-shadow:none')],
-  ['the tabs lose their caps', 'TABS', 'front', (t) => t.replace(/(\.wz-drawer-slide--left \.wz-drawer-tab\{[^}]*)text-transform:uppercase/, (m, a) => a + 'text-transform:none')],
-  ['the open tab loses its bar', 'TABS', 'front', (t) => t.replace(/(\.wz-drawer-slide--left \.wz-drawer-tab\[data-on='true'\]::before\{[^}]*)height:24px/, (m, a) => a + 'height:12px')],
+  // SUPERSEDED (Nick, Nov 30), verbatim:
+  // ['the current Track loses its brass bar', 'CHOICE', 'front', (t) => t.replace(/(\.reorg-parts-row\.is-here::before\{[^}]*background:)var\(--orange\)/, (m, a) => a + 'var(--line-active)')],
+  ['the current Track loses its orange line', 'CHOICE2', 'front', (t) => t.replace('.reorg-parts-row.is-here{ cursor:default; box-shadow:inset 3px 0 0 var(--orange); }', () => '.reorg-parts-row.is-here{ cursor:default; box-shadow:inset 3px 0 0 var(--line-active); }')],
+  // SUPERSEDED (Nick, Nov 30), verbatim:
+  // ['the current Track loses its cyan edge', 'CHOICE', 'front', (t) => t.replace('box-shadow:inset 0 0 0 1px var(--line-active)', () => 'box-shadow:none')],
+  ['the short block returns on the current Track', 'CHOICE2', 'front', (t) => `${t}\n${SC} .reorg-parts-row.is-here::before{ content:''; width:3px; height:24px; background:var(--orange); }\n`],
+  // SUPERSEDED (Nick, Nov 30), verbatim:
+  // ['the tabs lose their caps', 'TABS', 'front', (t) => t.replace(/(\.wz-drawer-slide--left \.wz-drawer-tab\{[^}]*)text-transform:uppercase/, (m, a) => a + 'text-transform:none')],
+  ['the tabs lose their caps', 'TABS2', 'front', (t) => t.replace(/(\.wz-drawer-slide--left \.wz-drawer-tab\{[^}]*)text-transform:uppercase/, (m, a) => a + 'text-transform:none')],
+  // SUPERSEDED (Nick, Nov 30), verbatim:
+  // ['the open tab loses its bar', 'TABS', 'front', (t) => t.replace(/(\.wz-drawer-slide--left \.wz-drawer-tab\[data-on='true'\]::before\{[^}]*)height:24px/, (m, a) => a + 'height:12px')],
+  ['the open tab loses its orange side', 'TABS2', 'front', (t) => t.replace("[data-on='true']{ color:var(--text-hi); border-left-color:var(--orange); }", () => "[data-on='true']{ color:var(--text-hi); border-color:var(--line-active); }")],
   ['the kind menu drifts off node dress', 'NODE', 'front', (t) => t.replace(/(\.reorg-dockind-menu\{[^}]*background:)#04141A/, (m, a) => a + '#0A1814')],
   ['the hex field drifts', 'FIELD', 'front', (t) => t.replace('background:#020C10', () => 'background:#041214')],
   ['the badge gets a box', 'BADGE', 'front', (t) => t.replace(/(button\.reorg-parts-assets\{[^}]*)border:0/, (m, a) => a + 'border:1px solid #7EB4C4')],
   ['a green-grey tier enters the sheet', 'TK6', 'front', (t) => t.replace('border:1px solid #7EB4C4', () => 'border:1px solid #8FB4AC')],
-  ['brass becomes an edge', 'BRASS', 'front', (t) => t.replace(`${SC} .reorg-dockind-btn{`, () => `${SC} .reorg-dockind-btn{ border-color:var(--orange);`)],
+  // SUPERSEDED (Nick, Nov 30), verbatim:
+  // ['brass becomes an edge', 'BRASS', 'front', (t) => t.replace(`${SC} .reorg-dockind-btn{`, () => `${SC} .reorg-dockind-btn{ border-color:var(--orange);`)],
+  ['orange becomes a whole edge', 'BRASS2', 'front', (t) => t.replace(`${SC} .reorg-dockind-btn{`, () => `${SC} .reorg-dockind-btn{ border-color:var(--orange);`)],
   ["Arbor's olive comes across", 'NOARBOR', 'front', (t) => t.replace('var(--line-active)', () => '#56632E')],
   ['the first tab goes back to TEXT', 'SITES', 'sliver', (t) => t.replace("text: frontKindHead(sliverTheme) ? 'railFormat' : 'inkModeText'", () => "text: sliverTheme === 'plateau' ? 'railFormat' : 'inkModeText'")],
   ['Presets stay on MARKUP', 'SITES', 'sliver', (t) => t.replace('section, frontKindHead(theme))', () => "section, theme === 'plateau')")],

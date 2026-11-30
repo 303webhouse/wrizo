@@ -84,7 +84,8 @@
 :root[data-flux3][data-theme='flux'] .wz-back-asset .wz-links-label{ flex:1 1 calc(100% - 80px); }
 :root[data-flux3][data-theme='flux'] .wz-back-boardhead{ flex-wrap:wrap; row-gap:2px; }
 :root[data-flux3][data-theme='flux'] .wz-back-boardhead > .wz-back-boardname{ flex:1 1 calc(100% - 64px); }
-/* the open tab: only its left side is orange (Nick, Nov 30; it was a cyan edge and a short brass bar): flux3/flux-chrome.css draws the three tab boxes */
+/* the open tab: only its left side is orange (Nick, Nov 30; it was a cyan edge and a short brass bar); flux3/flux-chrome.css draws the three tab boxes */
+:root[data-flux3][data-theme='flux'] .wz-drawer-slide--right .wz-drawer-tab[data-on='true']{ border-left-color:var(--orange); }
 /* the search row (a hit and its trailing control share one row; the hit keeps the room): the Arbor twin, in the same words */
 :root[data-flux3][data-theme='flux'] .reorg-search-row{ display:flex; align-items:flex-start; }
 :root[data-flux3][data-theme='flux'] .reorg-search-row > .reorg-search-hit{ flex:1; min-width:0; }
