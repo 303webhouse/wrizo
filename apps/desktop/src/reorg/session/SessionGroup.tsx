@@ -3,7 +3,7 @@ import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
 import { setWritingSettings, useWritingSettings } from '../../store/writingSettings';
 import { DEFAULT_GOAL_LINES, setWritingGoal, useWritingGoal, type GoalUnit } from '../../store/writingGoal';
 import type { PageStage } from '../pageStage';
-import { setDistractionFree, setFlourishOff, setThemeTracker, themeTrackerOn, useDistractionFree, useFlourish } from '../../store/flourish';
+import { setDistractionFree, setFlourishOff, setScreenTears, setThemeTracker, themeTrackerOn, useDistractionFree, useFlourish, useScreenTears } from '../../store/flourish';
 import { useTheme } from '../../store/theme';
 
 // THE SESSION, SHARED (Fable, Nov 22, 1:40 am; the Arbor spec section 7: "the session as the LAST item of the rail's DOCS menu (Arbor: PAGES): theme tracker ·
@@ -39,6 +39,7 @@ function FlourishRows({ t, off }: { t: (k: DeskTermId) => string; off?: boolean 
   const settings = useWritingSettings();
   const flux = useFlourish('flux');
   const arbor = useFlourish('plateau');
+  const tears = useScreenTears();
   if (theme !== 'flux' && theme !== 'plateau') return null;
   const on = theme === 'flux' ? flux : arbor;
   return (
@@ -55,6 +56,9 @@ function FlourishRows({ t, off }: { t: (k: DeskTermId) => string; off?: boolean 
           <p className="wz-reorg-session-hint" data-session-hint="meterstyle">{on ? t('sessionGlitchHint') : t('sessionBarHint')}</p>
           <SessionToggle row="flicker" label={t('footMenuFlicker')} on={settings.flicker} onPick={(v) => setWritingSettings({ flicker: v })} t={t} off={off} />
           <p className="wz-reorg-session-hint" data-session-hint="flicker">{t('sessionFlickerHint')}</p>
+          {/* flourish-v3 brief §2: directly under Flicker, off until she turns it on (store/flourish.ts) */}
+          <SessionToggle row="tears" label={t('sessionTears')} on={tears} onPick={setScreenTears} t={t} off={off} />
+          <p className="wz-reorg-session-hint" data-session-hint="tears">{t('sessionTearsHint')}</p>
         </>
       )}
     </>

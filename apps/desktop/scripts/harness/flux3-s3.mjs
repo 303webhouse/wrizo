@@ -412,14 +412,18 @@ try { await withHarness(async (app) => {
     await open(true, 'dark', [1920, 1080], { id: IDLEPAGE });
     await caretOnFirst();
     const s0 = await st();
-    await ev(`window.__f3.watchIdle(); window.__f3IdleShift = ${shift}`);
+    // SUPERSEDED (flourish-v3 brief §1: a beat picks its size and place at random, chrome included). These checks hold their claims on the beat made of HER words alone, so the beats are told to be paragraphs (a harness seam). Original line, verbatim:
+    //   await ev(`window.__f3.watchIdle(); window.__f3IdleShift = ${shift}`);
+    await ev(`window.__f3IdleKind = 'paragraph'; window.__f3.watchIdle(); window.__f3IdleShift = ${shift}`);
     await sleep(watchMs);
     const s1 = await st();
     const log = await ev('window.__f3.idle');
     const adds = log.filter((e) => e[1] === 'add');
     const band = s0.sel && s0.sel.r ? [s0.sel.r.y - 2, s0.sel.r.y + s0.sel.r.h + 2] : null;
     const onCaret = band ? adds.filter((e) => e[2].y + e[2].h > band[0] && e[2].y < band[1]).length : -1;
-    const changes = log.map((e) => e[0]);
+    // SUPERSEDED (v3: a paragraph beat is many words in one change; the flash law counts the beat's coming and its going, not its words). Original line, verbatim:
+    //   const changes = log.map((e) => e[0]);
+    const changes = log.reduce((a, e) => { const last = a[a.length - 1]; if (!last || e[1] !== last.kind || e[0] - last.t > 40) a.push({ t: e[0], kind: e[1] }); return a; }, []).map((x) => x.t);
     let stopMs = null;
     if (stop) {
       // the activity lands 40 ms after a word appears (inside the page, so a word that would resolve on its own soon cannot pass for a stop):
@@ -430,7 +434,7 @@ try { await withHarness(async (app) => {
             const check = () => { if (!L.querySelector('.flux3-idle-word')) res(performance.now() - t0); else if (performance.now() - t0 > 1500) res(9999); else setTimeout(check, 5); }; check(); }, 40); });
         mo.observe(L, { childList: true }); setTimeout(() => { mo.disconnect(); res(null); }, 8000); })`);
     }
-    await ev('window.__f3IdleShift = 0');
+    await ev('window.__f3IdleShift = 0; delete window.__f3IdleKind; true');
     const own = new Set(IDLE_TEXT.split(/\s+/));
     const strays = adds.map((e) => e[3]).filter((w) => !own.has(w));
     return { adds: adds.length, onCaret, band, maxPerSec: maxIn1s(changes), textSame: s0.text === s1.text, selSame: same(s0.sel, s1.sel), countSame: s0.glitchbar && s1.glitchbar && s0.glitchbar.count === s1.glitchbar.count, stopMs, strays };
@@ -447,7 +451,9 @@ try { await withHarness(async (app) => {
     await open(true, 'dark', view, { id: IDLEPAGE });
     await caretOnFirst();
     // SUPERSEDED (Nov 26, Glitch v2): was `await ev('window.__f3IdleShift = 400');` - at 400 s a beat may cover a chrome word, which this check cannot find in the editor
-    await ev('window.__f3IdleShift = 40');
+    // SUPERSEDED (flourish-v3 brief §1: a beat's place is picked at random), verbatim:
+    //   await ev('window.__f3IdleShift = 40');
+    await ev("window.__f3IdleKind = 'paragraph'; window.__f3IdleShift = 40");   // v3: a word of hers, to find in the editor
     const appeared = await ev(`new Promise((res) => { const L = document.querySelector('[data-flux3-idle]'); if (!L) { res(false); return; }
       const mo = new MutationObserver(() => { if (L.querySelector('.flux3-idle-word')) { mo.disconnect(); res(true); } });
       mo.observe(L, { childList: true }); setTimeout(() => { mo.disconnect(); res(false); }, 8000); })`);
@@ -457,7 +463,7 @@ try { await withHarness(async (app) => {
     await sleep(160);
     const p1 = await ev('window.__f3.place()');
     await app.emulateDpr(1, view[0], view[1]);
-    await ev('window.__f3IdleShift = 0');
+    await ev('window.__f3IdleShift = 0; delete window.__f3IdleKind; true');
     const moved = p0 && p1 && p0.w && p1.w && p0.word === p1.word ? +Math.max(Math.abs(p1.w.x - p0.w.x), Math.abs(p1.w.y - p0.w.y)).toFixed(2) : null;
     return { view: view[0], appeared, p0, p1, moved, pass: !!p0 && p0.off !== null && p0.off <= 1 && !!p1 && p1.off !== null && p1.off <= 1 && moved !== null && moved > 2 };
   };

@@ -15,12 +15,18 @@ import type { ThemeId } from './theme';
 
 export const FLOURISH_FACT = 'flourishOff';
 export const DISTRACTION_FACT = 'distractionFree';
+export const TEARS_FACT = 'screenTears';
 
 export const flourishPinned = (): boolean => typeof window !== 'undefined' && (window as unknown as { __wrizoFlourishPin?: boolean }).__wrizoFlourishPin === true;
 
 export function distractionFree(): boolean { return !flourishPinned() && getPref(DISTRACTION_FACT)?.on === true; }
 /** Her switch (Session's first row). Off is saved too, so it wins over an older "on" from another device. */
 export function setDistractionFree(on: boolean): void { if (!flourishPinned()) setPref(DISTRACTION_FACT, { on }); }
+
+// SCREEN TEARS (flourish-v3 brief §1-§2; Nick's yes, Nov 28 12:20 am): Flux's bands, OFF until she turns them on. users.prefs.screenTears, the shape distractionFree has.
+export function screenTears(): boolean { return getPref(TEARS_FACT)?.on === true; }
+export function setScreenTears(on: boolean): void { setPref(TEARS_FACT, { on }); }
+export function useScreenTears(): boolean { return useSyncExternalStore(subscribe, screenTears); }
 
 /** Is this theme's flourish wanted (hers on, and not Distraction Free)? Whether it is DRAWN also depends on Progress and a goal. */
 export function flourishWanted(theme: ThemeId): boolean {

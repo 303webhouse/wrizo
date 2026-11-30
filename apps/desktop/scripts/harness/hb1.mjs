@@ -24,6 +24,8 @@ const freshArrival = async (app, { anon = false } = {}) => {
   process.env.WS_ANON = anon ? '1' : '0';
   await app.goto('/');
   await app.evalJs('localStorage.clear()');
+  // flourish-v3 §4 (Nov 30): the first-open chooser now stands before the gate while no theme has ever been chosen; this file tests the gate itself, so a theme is already chosen here (theme-chooser.mjs reads the chooser)
+  await app.evalJs("localStorage.setItem('wrizo-theme', 'plateau')");
   await app.reload();
   await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'Arrival before fixture' });
   await app.emulateDpr(1, 1400, 900);
@@ -153,62 +155,79 @@ await withHarness(async (app) => {
   })`);
   ok('S3: at 99 words, no ceremony yet', at99.ceremony === false, JSON.stringify(at99));
 
+  // SUPERSEDED (flourish-v3 brief section 4, Nick, Nov 28: the order is the splash, sign-up, the chooser, then the 100-word gate in the theme she picked, then the desk. Arbor and Machina are open from the
+  // start, so the 100th word no longer offers a second choice: it opens the desk). The original checks (S3-S4's ceremony, R1, hb1.1 F-1, S4/S5), verbatim:
+  //   await app.typeKeys('w100');
+  //   await sleep(300);
+  //   const at100 = await app.evalJs(`({
+  //     ceremony: !!document.querySelector('.hb1-ceremony'),
+  //     offered: [...document.querySelectorAll('.hb1-territory-offered')].map(b => b.textContent),
+  //     future: [...document.querySelectorAll('.hb1-territory-future')].map(b => b.textContent),
+  //   })`);
+  //   ok('S3→S4: crossing 100 words mounts the unlock ceremony', at100.ceremony === true, JSON.stringify(at100));
+  //   // ARCHIVED PARK (#13 step 14): archive/hb1.mjs.parked.md record 1
+  //   ok('R1 (arbor-quiet-brass successor): the ceremony offers Arbor and Flux (Flux stands in for Machina, for now)',
+  //     JSON.stringify(at100.offered) === JSON.stringify(['Arbor', 'Flux']), JSON.stringify(at100));
+  //   ok('R1: Machina, Nomad, Volant are shown grayed as future territories, in that order',
+  //     JSON.stringify(at100.future) === JSON.stringify(['Machina', 'Nomad', 'Volant']), JSON.stringify(at100));
+  //
+  //   // ==========================================================================
+  //   // hb1.1 F-1 (Fable review) — the ceremony's focus containment. aria-modal
+  //   // only actually means something if focus can't leave the dialog.
+  //   // ==========================================================================
+  //   const ceremonyFocus = await app.evalJs(`({
+  //     focusedIsFirstButton: document.activeElement === document.querySelector('.hb1-territory-offered'),
+  //     focusedLabel: document.activeElement?.textContent,
+  //   })`);
+  //   ok('hb1.1 F-1: the ceremony moves focus to the first offered territory on mount',
+  //     ceremonyFocus.focusedIsFirstButton, JSON.stringify(ceremonyFocus));
+  //
+  //   await app.evalJs("document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true, cancelable: true }))");
+  //   await sleep(80);
+  //   const afterShiftTab = await app.evalJs('document.activeElement?.textContent');
+  //   ok('hb1.1 F-1: Shift+Tab from the first territory wraps to the last — Tab is contained, not free to leave the dialog',
+  //     afterShiftTab === 'Flux', afterShiftTab);
+  //
+  //   await app.evalJs("document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', shiftKey: false, bubbles: true, cancelable: true }))");
+  //   await sleep(80);
+  //   const afterTab = await app.evalJs('document.activeElement?.textContent');
+  //   // ARCHIVED PARK (#13 step 14): archive/hb1.mjs.parked.md record 2
+  //   ok('hb1.1 F-1 (arbor-quiet-brass successor): Tab from the last territory wraps back to the first',
+  //     afterTab === 'Arbor', afterTab);
+  //
+  //   // ==========================================================================
+  //   // S4 — choosing a territory applies the theme, then the veil lifts.
+  //   // ==========================================================================
+  //   await app.evalJs("[...document.querySelectorAll('.hb1-territory-offered')].find(b => b.textContent === 'Flux').click()");
+  //   await app.waitFor("!document.querySelector('.hb1-ceremony')", { label: 'ceremony closes', timeout: 3000 });
+  //   await sleep(200);
+  //   const afterChoice = await app.evalJs(`({
+  //     dataTheme: document.documentElement.getAttribute('data-theme'),
+  //     storedTheme: localStorage.getItem('wrizo-theme'),
+  //     firstRunComplete: localStorage.getItem('wrizo-first-run-complete'),
+  //     veilCount: document.querySelectorAll(".hb1-veil[data-veiled='true']").length,
+  //     bannerGone: !document.querySelector('.hb1-gate-banner'),
+  //   })`);
+  //   ok('S4/S5: choosing Flux applies the theme (data-theme + persisted)',
+  //     afterChoice.dataTheme === 'flux' && afterChoice.storedTheme === 'flux', JSON.stringify(afterChoice));
+  //   ok('S4: firstRunComplete is set once the veil lifts', afterChoice.firstRunComplete === '1', JSON.stringify(afterChoice));
+  //   ok('S4: the veil actually lifts — no element is still data-veiled=true, the gate banner is gone',
+  //     afterChoice.veilCount === 0 && afterChoice.bannerGone, JSON.stringify(afterChoice));
+  // LIVE SUCCESSORS. The chooser's own focus and Tab containment, and its shut tiles, are theme-chooser.mjs C1 and C2.
   await app.typeKeys('w100');
   await sleep(300);
   const at100 = await app.evalJs(`({
     ceremony: !!document.querySelector('.hb1-ceremony'),
-    offered: [...document.querySelectorAll('.hb1-territory-offered')].map(b => b.textContent),
-    future: [...document.querySelectorAll('.hb1-territory-future')].map(b => b.textContent),
-  })`);
-  ok('S3→S4: crossing 100 words mounts the unlock ceremony', at100.ceremony === true, JSON.stringify(at100));
-  // ARCHIVED PARK (#13 step 14): archive/hb1.mjs.parked.md record 1
-  ok('R1 (arbor-quiet-brass successor): the ceremony offers Arbor and Flux (Flux stands in for Machina, for now)',
-    JSON.stringify(at100.offered) === JSON.stringify(['Arbor', 'Flux']), JSON.stringify(at100));
-  ok('R1: Machina, Nomad, Volant are shown grayed as future territories, in that order',
-    JSON.stringify(at100.future) === JSON.stringify(['Machina', 'Nomad', 'Volant']), JSON.stringify(at100));
-
-  // ==========================================================================
-  // hb1.1 F-1 (Fable review) — the ceremony's focus containment. aria-modal
-  // only actually means something if focus can't leave the dialog.
-  // ==========================================================================
-  const ceremonyFocus = await app.evalJs(`({
-    focusedIsFirstButton: document.activeElement === document.querySelector('.hb1-territory-offered'),
-    focusedLabel: document.activeElement?.textContent,
-  })`);
-  ok('hb1.1 F-1: the ceremony moves focus to the first offered territory on mount',
-    ceremonyFocus.focusedIsFirstButton, JSON.stringify(ceremonyFocus));
-
-  await app.evalJs("document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true, cancelable: true }))");
-  await sleep(80);
-  const afterShiftTab = await app.evalJs('document.activeElement?.textContent');
-  ok('hb1.1 F-1: Shift+Tab from the first territory wraps to the last — Tab is contained, not free to leave the dialog',
-    afterShiftTab === 'Flux', afterShiftTab);
-
-  await app.evalJs("document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', shiftKey: false, bubbles: true, cancelable: true }))");
-  await sleep(80);
-  const afterTab = await app.evalJs('document.activeElement?.textContent');
-  // ARCHIVED PARK (#13 step 14): archive/hb1.mjs.parked.md record 2
-  ok('hb1.1 F-1 (arbor-quiet-brass successor): Tab from the last territory wraps back to the first',
-    afterTab === 'Arbor', afterTab);
-
-  // ==========================================================================
-  // S4 — choosing a territory applies the theme, then the veil lifts.
-  // ==========================================================================
-  await app.evalJs("[...document.querySelectorAll('.hb1-territory-offered')].find(b => b.textContent === 'Flux').click()");
-  await app.waitFor("!document.querySelector('.hb1-ceremony')", { label: 'ceremony closes', timeout: 3000 });
-  await sleep(200);
-  const afterChoice = await app.evalJs(`({
     dataTheme: document.documentElement.getAttribute('data-theme'),
     storedTheme: localStorage.getItem('wrizo-theme'),
     firstRunComplete: localStorage.getItem('wrizo-first-run-complete'),
     veilCount: document.querySelectorAll(".hb1-veil[data-veiled='true']").length,
     bannerGone: !document.querySelector('.hb1-gate-banner'),
   })`);
-  ok('S4/S5: choosing Flux applies the theme (data-theme + persisted)',
-    afterChoice.dataTheme === 'flux' && afterChoice.storedTheme === 'flux', JSON.stringify(afterChoice));
-  ok('S4: firstRunComplete is set once the veil lifts', afterChoice.firstRunComplete === '1', JSON.stringify(afterChoice));
-  ok('S4: the veil actually lifts — no element is still data-veiled=true, the gate banner is gone',
-    afterChoice.veilCount === 0 && afterChoice.bannerGone, JSON.stringify(afterChoice));
+  ok('S3→S4 successor: crossing 100 words opens the desk, with no ceremony', at100.ceremony === false, JSON.stringify(at100));
+  ok('S4/S5 successor: her theme is the one she chose before writing, unchanged by the gate', at100.dataTheme === 'plateau' && at100.storedTheme === 'plateau', JSON.stringify(at100));
+  ok('S4: firstRunComplete is set once the veil lifts', at100.firstRunComplete === '1', JSON.stringify(at100));
+  ok('S4: the veil actually lifts — no element is still data-veiled=true, the gate banner is gone', at100.veilCount === 0 && at100.bannerGone, JSON.stringify(at100));
 
   // CD3 harness-discipline fix (2026-07-22) — successor of the ORIGINAL
   // check (quoted verbatim, PARKED below, A4): Done is scrapped from the

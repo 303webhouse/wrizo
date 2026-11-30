@@ -173,9 +173,13 @@ await withHarness(async (app) => {
   const fluxNowCurrent = cardsOnFlux.find((c) => c.name === 'Flux');
   ok('D5: Flux, now the CURRENT theme, reads unlocked even though the server is still unreachable (the "current theme" OR-clause needs no server data)',
     fluxNowCurrent && fluxNowCurrent.locked === false && fluxNowCurrent.pressed === 'true', JSON.stringify(fluxNowCurrent));
-  const arborNowLocked = cardsOnFlux.find((c) => c.name === 'Arbor');
-  ok('D5: Arbor, no longer current, now reads LOCKED (no server data, not the active theme) - and shows NO note (note a: no real data, no guessed count)',
-    arborNowLocked && arborNowLocked.locked === true && arborNowLocked.note === null, JSON.stringify(arborNowLocked));
+  // SUPERSEDED (flourish-v3 brief §4, Nick, Nov 28: Arbor and Machina are open from the start for everyone). The original, verbatim:
+  // const arborNowLocked = cardsOnFlux.find((c) => c.name === 'Arbor');
+  // ok('D5: Arbor, no longer current, now reads LOCKED (no server data, not the active theme) - and shows NO note (note a: no real data, no guessed count)',
+  //   arborNowLocked && arborNowLocked.locked === true && arborNowLocked.note === null, JSON.stringify(arborNowLocked));
+  const arborStillOpen = cardsOnFlux.find((c) => c.name === 'Arbor');
+  ok('D5 [v3 successor]: Arbor, no longer current, still reads open (open from the start, with no server data) - and shows no note',
+    arborStillOpen && arborStillOpen.locked === false && arborStillOpen.note === null, JSON.stringify(arborStillOpen));
 
   // D6 — keyboard, note (c), FIXED (Fable's review): a disabled <button>'s `.tabIndex` property
   // reads 0, not -1 (the IDL default tabIndex computation and real focusability are separate
@@ -187,15 +191,26 @@ await withHarness(async (app) => {
   // Tab order at this point: the Page toggle's Light/Dark buttons, then Arbor (locked), then
   // Flux (unlocked, current). Focus the LAST button before the cards and press Tab once - a
   // native Tab walk must skip the disabled Arbor card entirely and land straight on Flux.
+  // SUPERSEDED (flourish-v3 §4: Arbor is open, so the walk lands on it). The original, verbatim:
+  // await app.evalJs("document.querySelectorAll('.wz-theme-picker-field .mode-seg button')[1]?.focus()");
+  // const focusedBeforeTab = await app.evalJs("document.activeElement?.textContent ?? null");
+  // await app.key('Tab');
+  // const afterTab = await app.evalJs(`(() => {
+  //   const a = document.activeElement;
+  //   return { tag: a?.tagName ?? null, isArbor: !!a?.classList?.contains('wz-theme-card-arbor'), isFlux: !!a?.classList?.contains('wz-theme-card-flux') };
+  // })()`);
+  // ok('D6: a real (CDP-trusted) Tab press from the Page toggle skips the disabled Arbor card entirely and lands on Flux - a real Tab walk never lands on a locked card',
+  //   focusedBeforeTab === 'Dark' && afterTab.isArbor === false && afterTab.isFlux === true, JSON.stringify({ focusedBeforeTab, afterTab }));
   await app.evalJs("document.querySelectorAll('.wz-theme-picker-field .mode-seg button')[1]?.focus()");
   const focusedBeforeTab = await app.evalJs("document.activeElement?.textContent ?? null");
-  await app.key('Tab');
-  const afterTab = await app.evalJs(`(() => {
-    const a = document.activeElement;
-    return { tag: a?.tagName ?? null, isArbor: !!a?.classList?.contains('wz-theme-card-arbor'), isFlux: !!a?.classList?.contains('wz-theme-card-flux') };
-  })()`);
-  ok('D6: a real (CDP-trusted) Tab press from the Page toggle skips the disabled Arbor card entirely and lands on Flux - a real Tab walk never lands on a locked card',
-    focusedBeforeTab === 'Dark' && afterTab.isArbor === false && afterTab.isFlux === true, JSON.stringify({ focusedBeforeTab, afterTab }));
+  const walk = [];
+  // three Tabs, no more: a fourth leaves the pop-out, which closes it. The shut cards are read by the next check
+  for (let i = 0; i < 3; i += 1) {
+    await app.key('Tab');
+    walk.push(await app.evalJs("(() => { const c = document.activeElement?.className || ''; const m = /wz-theme-card-(arbor|machina|flux|nomad|volant)/.exec(String(c)); return m ? m[1] : null; })()"));
+  }
+  ok('D6 [v3 successor]: a real (CDP-trusted) Tab walk from the Page toggle takes the three open cards in order, none of them a shut one',
+    focusedBeforeTab === 'Dark' && walk.join() === 'arbor,machina,flux', JSON.stringify({ focusedBeforeTab, walk }));
 
   // Separately: a disabled element refuses focus outright (stronger than any tabIndex reading),
   // and a trusted Enter/Space in that state changes nothing.
@@ -204,13 +219,21 @@ await withHarness(async (app) => {
     await app.cdp('Input.dispatchKeyEvent', { type: 'keyDown', ...p });
     await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', ...p });
   };
-  await app.evalJs("[...document.querySelectorAll('.wz-theme-card')].find((b) => b.classList.contains('wz-theme-card-arbor'))?.focus()");
-  const focusedArbor = await app.evalJs("!!document.activeElement?.classList?.contains('wz-theme-card-arbor')");
+  // SUPERSEDED (flourish-v3 §4: the shut card read here is Nomad, not Arbor). The original, verbatim:
+  // await app.evalJs("[...document.querySelectorAll('.wz-theme-card')].find((b) => b.classList.contains('wz-theme-card-arbor'))?.focus()");
+  // const focusedArbor = await app.evalJs("!!document.activeElement?.classList?.contains('wz-theme-card-arbor')");
+  // await trustedKey('Enter', 'Enter', 13, '\r');
+  // await trustedKey(' ', 'Space', 32, ' ');
+  // const themeAfter = await app.evalJs("localStorage.getItem('wrizo-theme')");
+  // ok('D6: the disabled Arbor card refuses focus outright (`.focus()` does not move document.activeElement onto it), and a trusted Enter/Space afterward changes nothing',
+  //   focusedArbor === false && themeAfter === 'flux', JSON.stringify({ focusedArbor, themeAfter }));
+  await app.evalJs("[...document.querySelectorAll('.wz-theme-card')].find((b) => b.classList.contains('wz-theme-card-nomad'))?.focus()");
+  const focusedNomad = await app.evalJs("!!document.activeElement?.classList?.contains('wz-theme-card-nomad')");
   await trustedKey('Enter', 'Enter', 13, '\r');
   await trustedKey(' ', 'Space', 32, ' ');
   const themeAfter = await app.evalJs("localStorage.getItem('wrizo-theme')");
-  ok('D6: the disabled Arbor card refuses focus outright (`.focus()` does not move document.activeElement onto it), and a trusted Enter/Space afterward changes nothing',
-    focusedArbor === false && themeAfter === 'flux', JSON.stringify({ focusedArbor, themeAfter }));
+  ok('D6 [v3 successor]: a shut card (Nomad) refuses focus outright, and a trusted Enter/Space afterward changes nothing',
+    focusedNomad === false && themeAfter === 'flux', JSON.stringify({ focusedNomad, themeAfter }));
 
   // D8 — note (e): the Flux card's hover glitch is a single, rate-limited pulse, not an infinite
   // loop. Flux is the CURRENT theme at this point in the scenario (set via D5 above), so it is
