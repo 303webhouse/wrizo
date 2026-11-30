@@ -24,6 +24,16 @@
 :root[data-flux3][data-theme='flux'] .wz-reorg-rail .wz-strip-foot > .wz-strip-section > .wz-strip-item.active{ border-left-color:var(--orange); background:var(--desk-ground); }
 :root[data-flux3][data-theme='flux'] .wz-reorg-chip[aria-pressed='true']{ border-color:var(--f3-box-edge); border-left:3px solid var(--orange); }
 
+/* SHORT SCREENS (1536 x 706 is Nick's): with six doors (Trash is one now), the foot and the ... box, the boxes sit closer so every one stands whole. A rail shorter still scrolls its doors
+   rather than lay one box over another */
+:root[data-flux3][data-theme='flux'] .wz-reorg-rail > .wz-reorg-doors{ min-height:0; overflow-y:auto; scrollbar-width:none; }
+@media (max-height: 760px){
+  :root[data-flux3][data-theme='flux'] .wz-reorg-rail .wz-strip-section > .wz-strip-item{ margin-top:3px; margin-bottom:3px; padding-top:3px; padding-bottom:2px; gap:1px; }
+  :root[data-flux3][data-theme='flux'] .wz-reorg-rail .wz-strip-foot > .wz-strip-section > .wz-strip-item{ margin-top:3px; margin-bottom:3px; padding-top:3px; padding-bottom:2px; }
+  :root[data-flux3][data-theme='flux'] .wz-reorg-rail .wz-reorg-where{ padding-bottom:2px; margin-bottom:2px; }
+  :root[data-flux3][data-theme='flux'] .wz-reorg-rail .wz-reorg-box--rail{ width:30px; height:30px; }
+}
+
 /* ---- THE ... MENU, THE LAST BOX AT THE RAIL'S FOOT (App.tsx marks it data-flux-corner while a desk is on screen; its place is set inline there, hence !important) ---- */
 :root[data-flux3][data-theme='flux'] [data-flux-corner]{ top:auto !important; right:auto !important; left:0 !important; bottom:6px !important; padding:0 !important; gap:0 !important;
   width:var(--strip-width); justify-content:center; }
