@@ -204,12 +204,13 @@ await withHarness(async (app) => {
   await app.evalJs("document.querySelectorAll('.wz-theme-picker-field .mode-seg button')[1]?.focus()");
   const focusedBeforeTab = await app.evalJs("document.activeElement?.textContent ?? null");
   const walk = [];
-  for (let i = 0; i < 4; i += 1) {
+  // three Tabs, no more: a fourth leaves the pop-out, which closes it. The shut cards are read by the next check
+  for (let i = 0; i < 3; i += 1) {
     await app.key('Tab');
     walk.push(await app.evalJs("(() => { const c = document.activeElement?.className || ''; const m = /wz-theme-card-(arbor|machina|flux|nomad|volant)/.exec(String(c)); return m ? m[1] : null; })()"));
   }
-  ok('D6 [v3 successor]: a real (CDP-trusted) Tab walk from the Page toggle takes the three open cards in order and never lands on a shut one (Nomad, Volant)',
-    focusedBeforeTab === 'Dark' && walk.slice(0, 3).join() === 'arbor,machina,flux' && !walk.includes('nomad') && !walk.includes('volant'), JSON.stringify({ focusedBeforeTab, walk }));
+  ok('D6 [v3 successor]: a real (CDP-trusted) Tab walk from the Page toggle takes the three open cards in order, none of them a shut one',
+    focusedBeforeTab === 'Dark' && walk.join() === 'arbor,machina,flux', JSON.stringify({ focusedBeforeTab, walk }));
 
   // Separately: a disabled element refuses focus outright (stronger than any tabIndex reading),
   // and a trusted Enter/Space in that state changes nothing.
@@ -226,7 +227,7 @@ await withHarness(async (app) => {
   // const themeAfter = await app.evalJs("localStorage.getItem('wrizo-theme')");
   // ok('D6: the disabled Arbor card refuses focus outright (`.focus()` does not move document.activeElement onto it), and a trusted Enter/Space afterward changes nothing',
   //   focusedArbor === false && themeAfter === 'flux', JSON.stringify({ focusedArbor, themeAfter }));
-  await app.evalJs("document.activeElement?.blur(); [...document.querySelectorAll('.wz-theme-card')].find((b) => b.classList.contains('wz-theme-card-nomad'))?.focus()");
+  await app.evalJs("[...document.querySelectorAll('.wz-theme-card')].find((b) => b.classList.contains('wz-theme-card-nomad'))?.focus()");
   const focusedNomad = await app.evalJs("!!document.activeElement?.classList?.contains('wz-theme-card-nomad')");
   await trustedKey('Enter', 'Enter', 13, '\r');
   await trustedKey(' ', 'Space', 32, ' ');
