@@ -9,6 +9,8 @@
 // readers, never prints, and never moves or sizes the page (it follows the page's rect; it does not set it). It stops at the readout under the
 // page (the run strip keeps the room behind it). Two rect reads on resize, on scroll and every 300 ms while a page is zoomed; never a keystroke.
 // Nothing is stored. (Arbor's paper.ts solved the same for its rooms; this is Machina's own, the smallest form of it.)
+import { PAGE_FENCE } from '../store/pageScale';
+
 export function mountSheet(): void {
   let sheet: HTMLDivElement | null = null;
   let last = '';
@@ -25,11 +27,13 @@ export function mountSheet(): void {
       stage.insertBefore(sheet, stage.firstChild);
       last = '';
     }
-    const a = page.getBoundingClientRect(), c = col.getBoundingClientRect();
+    const a = page.getBoundingClientRect(), c = col.getBoundingClientRect();   // c: the column, whose foot is the stage's
     let foot = innerHeight;
-    for (const el of document.querySelectorAll<HTMLElement>('.machina2-run, .mode-progress')) {
+    // the readouts Machina can draw there: the Run (it was asked for under a mockup's class and so painted over: Machina's Run in Sprint), the plain row, Distraction Free's still count, the plain bar.
+    // With one there, the paper ends where the Draft page ends (PAGE_FENCE above the column's foot), so the readout stands on the desk as it does in Draft
+    for (const el of document.querySelectorAll<HTMLElement>('.machina-run, .plain-tracker, .wz-quiet-count, .mode-progress')) {
       const r = el.getBoundingClientRect();
-      if (r.width > 0 && r.height > 0 && r.top > a.top + 40 && r.left < a.right && r.right > a.left) foot = Math.min(foot, r.top);
+      if (r.width > 0 && r.height > 0 && r.top > a.top + 40 && r.left < a.right && r.right > a.left) foot = Math.min(foot, r.top, c.bottom - PAGE_FENCE);
     }
     const l = Math.max(a.left, c.left, 0), t = Math.max(a.top, c.top, 0), r = Math.min(a.right, c.right, innerWidth), b = Math.min(a.bottom, c.bottom, foot);
     const paper = getComputedStyle(page).backgroundColor;   // the page's own paint, whichever tone (Page: Light / Dark)
