@@ -67,6 +67,8 @@ try { await withHarness(async (app) => {
     await app.typeKeys(' end'); await sleep(1200);
     const typed = await painted('.machina-run');
     const g = await ev(GEO('.machina-run'));
+    const dv = await ev("(() => { const d = document.querySelector('.machina-run .wz-pagecount-div'); return d ? getComputedStyle(d).visibility : null; })()");
+    ok(`V [${w}] nothing stray follows the count in Sprint: the divider before the hidden page count is hidden with it`, dv === 'hidden', J({ dv }));
     await shot(`sprint-${w}x${h}`);
     ok(`R [${w}] the Run is painted in Sprint, at rest and after typing`, g.write && g.zoom && !!g.readout && rest && typed && g.text.endsWith(' end'), J({ rest, typed, ...g }));
     ok(`E [${w}] the paper sheet stands and ends where the Draft page ends, 40 px above the stage's foot, above the Run`, !!g.sheet && !!g.stage && !!g.readout && Math.abs(g.sheet[3] - (g.stage[3] - 40)) <= 1 && g.sheet[3] <= g.readout[1], J({ sheet: g.sheet, stage: g.stage, run: g.readout }));
