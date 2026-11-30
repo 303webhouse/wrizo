@@ -194,3 +194,11 @@
 :root[data-arbor2][data-theme='plateau'][data-arbor2-room='day'] .reorg-colour-preview{ border-color:var(--part-hex-edge-light, var(--ink-border-strong)); }
 /* pass 3 (the Wrizors, Nov 22), REAL: by night every tag wears a 1 px edge in Arbor's night line, the slot tags and a custom colour's alike */
 :root[data-arbor2][data-theme='plateau'][data-arbor2-room='night'] .reorg-parts-tag[data-colour], :root[data-arbor2][data-theme='plateau'][data-arbor2-room='night'] .reorg-parts-tag[data-colour-hex]{ border-color:var(--arbor-line); }
+
+/* THE FOLDER TABS LINE UP WITH THE FRONT MENU (Nick, Nov 30; nov30-review-plan.md section 3, his screenshot 2: they stepped down and started inside the panel's edge, and
+   ran past its far side). The row starts at the panel's left edge and is the panel's width; every tab has one height, so their tops are one line and their feet stand on
+   the panel's top edge. The chosen one is told by its cloth and its band, not by standing taller. The reorg's Front menu only (its row holds #wz-sliver-tab-text). */
+:root[data-arbor2][data-theme='plateau']:not([data-arbor2-off~='tabs']) .desk-frame-sliver-anchor:has(.wz-sliver[data-open='true']) .arbor2-c2--left:has(#wz-sliver-tab-text){ left:calc(100% - var(--wz-front-yield, calc(100% - 16px))); width:var(--wz-front-yield, calc(100% - 16px)); }
+:root[data-arbor2][data-theme='plateau']:not([data-arbor2-off~='tabs']) .arbor2-c2--left:has(#wz-sliver-tab-text) :is(.wz-drawer-tabbar, .wz-drawer-tabs){ width:100%; }
+:root[data-arbor2][data-theme='plateau']:not([data-arbor2-off~='tabs']) .arbor2-c2--left:has(#wz-sliver-tab-text) .wz-drawer-tab, :root[data-arbor2][data-theme='plateau']:not([data-arbor2-off~='tabs']) .arbor2-c2--left:has(#wz-sliver-tab-text) .wz-drawer-tab[data-on='true']{ flex:1 1 0; min-width:0; width:auto; height:30px; margin:0; clip-path:polygon(0 100%, 8px 4px, 12px 0, calc(100% - 12px) 0, calc(100% - 8px) 4px, 100% 100%); }
+:root[data-arbor2][data-theme='plateau']:not([data-arbor2-off~='tabs']) .arbor2-c2--left:has(#wz-sliver-tab-text) .wz-drawer-tab + .wz-drawer-tab, :root[data-arbor2][data-theme='plateau']:not([data-arbor2-off~='tabs']) .arbor2-c2--left:has(#wz-sliver-tab-text) .wz-drawer-tab + .wz-drawer-tab[data-on='true']{ margin-left:2px; }

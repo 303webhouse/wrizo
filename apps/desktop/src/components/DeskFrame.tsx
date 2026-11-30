@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { fitScaleFor, onePanelAt, pageLayoutHeightFor, pageScaleFor, pageYieldFor, PAGE_W_BASE, YIELD_FLOOR, zoomFor, zoomForType, ZOOM_DOCK_SIDE } from '../store/pageScale';
+import { reorgFor } from '../reorg/flag';
 import { DRAWER_MIN, fadeLeftMs, useStandingHands } from '../store/menusDrawers';
 import { chromeK } from '../reorg/chromeScale';
 import { setDeskFrameMounted } from '../store/deskFrameActive';
@@ -196,6 +197,7 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
   const held = useRef(false);
   const gave = useRef(false);   // the page is standing at a size a menu gave it
   const typed = useRef(0);
+  const restBack = useRef(0);   // the Back menu's width with no menu open: what the Front menu takes in a wide window
   useLayoutEffect(() => {
     const stage = stageRef.current;
     if (pageKind !== 'prose' || !stage) return;
@@ -225,6 +227,10 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
       if (open || zoomed) held.current = false;
       else if (gave.current && performance.now() - typed.current < 400) held.current = true;
       if (held.current) return;
+      // THE FRONT MENU IS AS WIDE AS THE BACK (Nick, Nov 30; nov30-review-plan.md section 3), with the redesign on
+      const pair = reorgFor(document.documentElement.getAttribute('data-theme'));
+      const backPanel = pair ? rootRef.current?.querySelector<HTMLElement>('.wz-tutor-panel') : null;
+      if (!open && backPanel && backPanel.offsetWidth > 0) restBack.current = backPanel.offsetWidth;
       // #144: the page comes back only once the closing menu has gone: never ahead of its fade, so it is never drawn under a menu still seen
       window.clearTimeout(fading);
       if (!open && !zoomed && gave.current) {
@@ -239,7 +245,9 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
         const railRight = strip && strip.width > 0 ? Math.max(strip.right, s.left) : s.left;
         // each menu with its 16 px tab. At 1600 and narrower: the Front menu's own width (Arbor 264, others 184, by the chrome scale), the Back menu's 320.
         // Wider, the menus already fit beside the page (they narrow down to DRAWER_MIN there), so the page keeps its size
-        const frontW = small ? (root.hasAttribute('data-arbor2') ? 264 : root.hasAttribute('data-machina2') ? 200 * ck - 16 : 184 * ck) : DRAWER_MIN;   // Machina's: 200 by the chrome scale, less its tab
+        // as wide as the Back menu: at 1600 and narrower the 320 it stands at beside a yielded page; wider, its width at rest. With the redesign off, each theme's own, as before
+        const pairW = !pair ? 0 : small ? 320 * ck : restBack.current || (backPanel ? backPanel.offsetWidth : 0);
+        const frontW = pairW || (small ? (root.hasAttribute('data-arbor2') ? 264 : root.hasAttribute('data-machina2') ? 200 * ck - 16 : 184 * ck) : DRAWER_MIN);   // Machina's: 200 by the chrome scale, less its tab
         const backW = small ? 320 * ck : DRAWER_MIN;
         let popLimit: number | null = null;
         if (out && rail) {
@@ -258,7 +266,7 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
           rail.style.setProperty('--wz-rail-room', `${room}px`);
           rail.style.setProperty('--wz-second-room', `${room - beside}px`);
         }
-        if (hands.tools && small) frontRoom = Math.floor(centre + shift - (PAGE_W_BASE * k) / 2 - railRight - 16);
+        if (hands.tools && (small || pairW)) frontRoom = Math.floor(Math.min(pairW || Infinity, centre + shift - (PAGE_W_BASE * k) / 2 - railRight - 16));
       }
       rail?.toggleAttribute('data-one-layer', one);
       if (rail && from == null && rail.style.getPropertyValue('--wz-second-room')) { rail.style.removeProperty('--wz-rail-room'); rail.style.removeProperty('--wz-second-room'); }
