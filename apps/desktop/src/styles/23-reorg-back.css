@@ -79,6 +79,8 @@
    where they are, mounted and drawn, only faded behind it (a shade over them, never a change to them). Under the dialogs (200 and up), over the chrome. */
 .wz-split-head-acts{ display:flex; gap:4px; }
 /* Workshop's right side (reorg/split/WorkshopSide.tsx): the split's own side, an X, and one plain line until the readers' interface is built */
+/* a screenplay's sheet stands in its own scroller, not .mode-stage: it makes the same shift, so Workshop's side never covers it */
+.desk-frame-stage[data-split='true'] > .desk-frame-scroll-cap{ position:relative; left:var(--wz-split-shift, 0px); }
 .wz-workshop-x{ font-size:18px; line-height:1; min-width:26px; }
 .wz-workshop-soon{ margin:auto; padding:0 12px; font-family:var(--font-ui); font-size:14px; color:var(--text-mid); text-align:center; }
 .wz-split-full{ position:fixed; inset:0; z-index:190; }
