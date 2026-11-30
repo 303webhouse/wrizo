@@ -962,5 +962,10 @@ export type DeskTermId =
   | 'mobileCard'
   | 'mobileTitleHint'
   | 'mobileTitle'
+  | 'mobileClose'
+  | 'mobileToday'
+  | 'mobileYesterday'
+  | 'mobileHere'
+  | 'mobilePart'
   | 'helpWhyFeatureStoryInvestigative' | 'modeNoticeOn' | 'modeNoticeTurnOff' | 'modeNoticeOff' | 'modeNoticeBack' | 'modeNoticeWhere' | 'modeNoticeQuiet' | 'sessionQuiet' | 'sessionQuietHint' | 'sessionQuietOn' | 'quietWords' | 'quietWord' | 'fluxGlitchSwitch' | 'fluxGlitchSwitchName';
 

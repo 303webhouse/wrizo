@@ -2,7 +2,7 @@
 // Board is: reorg/railData.ts (what is a Doc, a Project, Unfiled), reorg/partsSeam.ts (a Doc's Parts and names), the Plan tab's own rows (planOps, planPart) and the Assets tab's own groups (grafts, assetGroups).
 // Nothing here writes, and nothing here is a new saved field. No word a writer sees is typed here: the stand-in for a nameless thing is handed in by the screen.
 import type { Box, JournalEntry } from '../types';
-import { getJournalEntries, getJournalEntry, getPlanBoardId, getSystemKind, isPairedPlanBoard } from '../store/persistence';
+import { getJournalEntries, getJournalEntry, getPlanBoardId, getProject, getSystemKind, isAutoSet, isPairedPlanBoard } from '../store/persistence';
 import { allDocRows, listOf, railProjects, unfiledMembers, type DocRow } from '../reorg/railData';
 import { partsOfDoc } from '../reorg/partsSeam';
 import { planRows, titleOfText } from '../reorg/backMenu/planOps';
@@ -14,6 +14,7 @@ import type { RailRecord } from '../reorg/railSaved';   // the TYPE only: that m
 import { isDefaultRoot } from '../store/place';
 import { firstPlainLine, plainLines } from '../store/entryText';
 import { liveBoxes } from '../store/boxTombstones';
+import { colorHex, isPartColor } from '../reorg/parts';
 import { placesOfDoc, type DocPlaces } from './docBoards';
 
 export interface Line { id: string; name: string; updatedAt: string }
@@ -183,4 +184,29 @@ export function placesFor(entryId: string): DocPlaces {
     .map((e) => ({ id: e.id, updatedAt: e.updatedAt }));
   if (boards.length === 0) return { kind: 'none' };
   return boards.length === 1 ? { kind: 'one', board: boards[0] } : { kind: 'many', boards };
+}
+
+// ---- the readouts the test version draws (counts, her own colours, a Board's Doc). Reads only. ----
+export interface DocCounts { parts: number; boards: number }
+/** A Doc's row: how many Parts it has, and how many Boards are connected to it. */
+export function docCounts(entryId: string): DocCounts {
+  const p = placesFor(entryId);
+  return { parts: docView(entryId, '')?.parts.length ?? 0, boards: p.kind === 'many' ? p.boards.length : p.kind === 'one' ? 1 : 0 };
+}
+export function projectCounts(projectId: string): { docs: number; boards: number } {
+  const c = projectContents(projectId, '');
+  return { docs: c.docs.length, boards: c.boards.length };
+}
+/** A stored colour (a slot a to f, or her own #RRGGBB) as the companion draws it; null where she never picked one. */
+const drawn = (v: unknown): string | null => colorHex(v) ?? (isPartColor(v) ? `var(--mc-tag-${v})` : null);
+export function partColours(entryId: string): Record<string, string | null> {
+  const e = getJournalEntry(entryId);
+  return live(e) && e.pageType !== 'board' ? Object.fromEntries(partsOfDoc(e).parts.map((p) => [p.id, drawn(p.hex ?? p.color)])) : {};
+}
+export const cardColour = (boardId: string, boxId: string): string | null => drawn(liveBoxes(getJournalEntry(boardId)?.boxes).find((b) => b.id === boxId)?.color);
+/** The Doc a Board is filed in, by its name; null for a Board that is in none. */
+export function boardDocName(boardId: string): string | null {
+  const id = getJournalEntry(boardId)?.projectId;
+  const set = id ? getProject(id) : null;
+  return set && !isAutoSet(set) ? set.title : null;
 }

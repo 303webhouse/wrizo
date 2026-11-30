@@ -8,7 +8,9 @@
 //   TWICE  the same note sent again makes no second Card
 //   MOBILE it lands on the Board named Mobile; renamed, the next note makes a new one
 //   OUT    a waiting note is gone after sign-out at the desk, and after another account signs in
-// FRAMES: $RUNNER_TEMP/suite/mobile-b-frames (else the OS temp): MOBILE-B-frame-<screen>.jpg, every screen at 390x844.
+//   LOOK   (Fable, Nov 28) the test version Nick approved: Machina's dark blue-black bars and room, the light page in Lora, Plex Sans and Plex Mono, brass only for her choice (never a fill),
+//          the big light + with no word, doors with a word and an icon, the light room by the phone's own setting; Arbor's companion says Canvas as its desk does
+// FRAMES: $RUNNER_TEMP/suite/mobile-b-frames (else the OS temp): MOBILE-B-frame-<screen>-<dark|light>.jpg, every screen at 390x844.
 // Run (from apps/desktop): node scripts/harness/mobile-shell.mjs
 import http from 'node:http';
 import { existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
@@ -108,6 +110,7 @@ try {
     const type = (value) => app.setText(value, '#mc-note');
     const waitingKeys = () => js("Object.keys(localStorage).filter((k) => k.startsWith('wrizo.mobile.'))");
     const signal = () => js("window.dispatchEvent(new Event('online'))");
+    const room = (scheme) => app.cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] });
 
     // ---- one look at a screen: sizes, and its frame ----
     const problems = [];
@@ -123,7 +126,7 @@ try {
         return { short, wide, bar, send };
       })()`);
       if (r.short.length || r.wide > 0 || !r.bar || !r.send) problems.push(`${label}/${name}: ${JSON.stringify(r)}`);
-      if (frame) writeFileSync(path.join(FRAMES, `MOBILE-B-frame-${name}.jpg`), Buffer.from((await app.cdp('Page.captureScreenshot', { format: 'jpeg', quality: 82 })).data, 'base64'));
+      if (frame) writeFileSync(path.join(FRAMES, `MOBILE-B-frame-${name}-${frame}.jpg`), Buffer.from((await app.cdp('Page.captureScreenshot', { format: 'jpeg', quality: 82 })).data, 'base64'));
     };
 
     // ---- she signs in at the desk (the stand-in already knows her), then opens the companion ----
@@ -152,23 +155,90 @@ try {
       await clickText('[data-place-doc]', 'Opening lines'); await look('15-add-doc-without-board', label, frame);
       await click('[data-sheet-back]');
     };
-    await tour('390x844', true);
+    await room('light'); await tour('390x844', 'light');
+    await room('dark'); await tour('390x844', 'dark');
     const plan = await (async () => { await goto('#/doc/part-1/plan/part-1'); return text(); })();
-    ok('PLAN a written Part is ticked and named; a row with no Part says so', plan.includes('✓') && plan.includes('No Part yet'), plan.replace(/\n+/g, ' / ').slice(0, 200));
+    // SUPERSEDED (Fable, Nov 27, 9:55 am: the Part words follow the desk, and Arbor's desk says Section). The original, verbatim:
+    // ok('PLAN a written Part is ticked and named; a row with no Part says so', plan.includes('✓') && plan.includes('No Part yet'), plan.replace(/\n+/g, ' / ').slice(0, 200));
+    ok('PLAN a written Part is ticked and named; a row with no Part says so', plan.includes('✓') && plan.includes('No Section yet'), plan.replace(/\n+/g, ' / ').slice(0, 200));
+    // DESKWORDS (Fable, Nov 26, 10:15 pm, and Nov 27, 9:55 am): the Doc's Plan and Assets tabs, and a row with no Part, say what the desk says in her theme
+    const docSays = async (theme) => {
+      await js(`localStorage.setItem('wrizo-theme', ${JSON.stringify(theme)})`); await reload();
+      await until(`document.documentElement.getAttribute('data-theme') === ${JSON.stringify(theme)} && document.querySelector('.mc-plan .mc-where')`, `the Doc's Plan in ${theme}`);
+      return js(`['[data-view="plan"]', '[data-view="assets"]', '.mc-plan .mc-where'].map((s) => document.querySelector(s)?.textContent ?? '').join(' · ')`);
+    };
+    const inFlux = await docSays('flux');
+    ok("DESKWORDS in Flux: Spine, Inputs, No Track yet", inFlux === 'Spine · Inputs · No Track yet', inFlux);
+    const inMachina = await docSays('machina');
+    ok('DESKWORDS in Machina: Plan, Assets, No Part yet', inMachina === 'Plan · Assets · No Part yet', inMachina);
+    const inArbor = await docSays('plateau');
+    ok('DESKWORDS in Arbor: Plan, Grafts, No Section yet', inArbor === 'Plan · Grafts · No Section yet', inArbor);
+
+    // LOOK (Fable, Nov 28, 3:27 pm): as the test version draws it
+    const BRASS = 'rgb(255, 152, 0)';
+    const css = (sel, props) => js(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return null; const c = getComputedStyle(e); return Object.fromEntries(${JSON.stringify(props)}.map((p) => [p, c[p]])); })()`);
+    const filled = () => js(`[...document.querySelectorAll('.mc-shell *')].filter((e) => getComputedStyle(e).backgroundColor === '${BRASS}').map((e) => String(e.className || e.tagName))`);
+    const fills = [];
+    await goto('#/desk'); fills.push(...(await filled()));
+    const dRoom = [await css('body', ['backgroundColor']), await css('.mc-bar', ['backgroundColor']), await css('.mc-head', ['backgroundColor'])];
+    ok("LOOK dark: Machina's blue-black room and bars", dRoom[0]?.backgroundColor === 'rgb(20, 24, 28)' && dRoom[1]?.backgroundColor === 'rgb(14, 17, 20)' && dRoom[2]?.backgroundColor === 'rgb(14, 17, 20)', JSON.stringify(dRoom));
+    const faces = [await css('.mc-shell', ['fontFamily']), await css('.mc-row .mc-where', ['fontFamily'])];
+    const loaded = await js("document.fonts.ready.then(() => [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family))");
+    ok('LOOK Plex Sans for the chrome and Plex Mono for the readouts, from the app itself', !!faces[0]?.fontFamily.includes('IBM Plex Sans') && !!faces[1]?.fontFamily.includes('IBM Plex Mono') && loaded.some((f) => f.includes('IBM Plex Sans')) && loaded.some((f) => f.includes('IBM Plex Mono')), JSON.stringify([faces, loaded]));
+    const plus = await js("(() => { const p = document.querySelector('.mc-plus'); const b = p.getBoundingClientRect(); return { word: p.textContent.trim(), icon: !!p.querySelector('svg'), w: Math.round(b.width), h: Math.round(b.height), fill: getComputedStyle(p).backgroundColor }; })()");
+    ok('LOOK the + is big and light, a drawn sign with no word', plus.word === '' && plus.icon && plus.w >= 64 && plus.h >= 64 && plus.fill === 'rgb(232, 232, 229)', JSON.stringify(plus));
+    const doors = () => js("[...document.querySelectorAll('.mc-bar button:not(.mc-plus)')].map((b) => ({ word: b.textContent.trim(), icon: !!b.querySelector('svg') }))");
+    const deskDoors = await doors();
+    const current = await css('.mc-door[aria-current="page"]', ['color', 'borderTopColor', 'borderTopWidth']);
+    ok('LOOK Desk and Library each have a word and an icon; the one she is on is marked in brass by a rule', deskDoors.length === 2 && deskDoors.every((d) => d.word && d.icon) && current?.color === BRASS && current.borderTopColor === BRASS && current.borderTopWidth === '2px', JSON.stringify([deskDoors, current]));
+    await goto('#/library/docs'); fills.push(...(await filled()));
+    const lib = await js("[...document.querySelectorAll('.mc-main .mc-row')].map((r) => (r.querySelector('.mc-name')?.textContent ?? '') + ' = ' + (r.querySelector('.mc-where')?.textContent ?? ''))");
+    ok('LOOK a Doc in the Library says how many Sections and Canvases it has', lib.includes('The Salt Road = 3 Sections · 2 Canvases'), JSON.stringify(lib));
+    const seg = [await css('[data-tab="docs"]', ['borderTopColor', 'borderTopWidth']), await css('[data-tab="projects"]', ['borderTopColor', 'borderTopWidth'])];
+    ok('LOOK the chosen Library tab has a brass outline, the others a grey one', seg[0]?.borderTopColor === BRASS && seg[0].borderTopWidth === '2px' && seg[1]?.borderTopColor === 'rgb(91, 103, 114)', JSON.stringify(seg));
+    await goto('#/doc/part-1/read/part-1'); fills.push(...(await filled()));
+    const page = await css('.mc-page', ['backgroundColor', 'fontFamily', 'fontSize', 'color']);
+    ok('LOOK the reading page is light, in Lora, in the dark room', page?.backgroundColor === 'rgb(247, 247, 245)' && page.fontFamily.includes('Lora') && page.fontSize === '17px' && page.color === 'rgb(35, 39, 43)', JSON.stringify(page));
+    const mark = [await css('[data-view="read"]', ['borderBottomColor', 'borderBottomWidth']), await css('.mc-chip[aria-selected="true"]', ['borderTopColor', 'borderTopWidth'])];
+    ok('LOOK the open view has a brass rule and the open Part a brass outline', mark[0]?.borderBottomColor === BRASS && mark[0].borderBottomWidth === '3px' && mark[1]?.borderTopColor === BRASS && mark[1].borderTopWidth === '2px', JSON.stringify(mark));
+    await click('[data-view="plan"]'); fills.push(...(await filled()));
+    const planRow = await js("(() => { const r = document.querySelector('.mc-plan[data-here]'); return r ? { words: r.innerText.split(String.fromCharCode(10)).join(' '), outline: getComputedStyle(r).borderTopColor } : null; })()");
+    ok("LOOK the Plan marks the row of the Section she is on, 'Section 1 · here', outlined in brass", !!planRow && planRow.words.includes('Section 1 · here') && planRow.outline === BRASS, JSON.stringify(planRow));
+    await goto('#/board/b-research/wall'); fills.push(...(await filled()));
+    const board = await js("(() => { const m = document.querySelector('.mc-boardroom'), c = document.querySelector('.mc-wall .mc-card'); return m && c ? { room: getComputedStyle(m).backgroundColor, card: getComputedStyle(c).backgroundColor, rule: getComputedStyle(c).borderTopWidth, sub: document.querySelector('.mc-head .mc-sub')?.textContent } : null; })()");
+    ok('LOOK a Board is a light wall of white cards under its name and Doc', board?.room === 'rgb(243, 244, 245)' && board.card === 'rgb(255, 255, 255)' && board.rule === '4px' && board.sub === 'Canvas · The Salt Road', JSON.stringify(board));
+    const boardDoors = await doors();
+    ok('LOOK Add Card is in the bottom row, with a word and an icon', boardDoors.length === 1 && boardDoors[0].word === 'Add Card' && boardDoors[0].icon && (await js("!!document.querySelector('.mc-bar [data-add-card]')")), JSON.stringify(boardDoors));
+    await goto('#/desk'); await click('.mc-plus'); fills.push(...(await filled()));
+    const sheetLook = [await css('.mc-sheet-in', ['backgroundColor']), await css('.mc-sheet [data-change]', ['borderTopColor', 'borderTopWidth']), await js("document.querySelector('.mc-sheet [data-sheet-back]')?.getAttribute('aria-label') ?? null")];
+    ok('LOOK the + sheet: Send To is outlined in brass, and it closes by its X', sheetLook[0]?.backgroundColor === 'rgb(28, 34, 39)' && sheetLook[1]?.borderTopColor === BRASS && sheetLook[1].borderTopWidth === '2px' && sheetLook[2] === 'Close', JSON.stringify(sheetLook));
+    await click('[data-sheet-back]');
+    ok('LOOK brass is never a fill', fills.length === 0, JSON.stringify(fills));
+    await room('light'); await goto('#/desk');
+    const lRoom = [await css('body', ['backgroundColor']), await css('.mc-bar', ['backgroundColor']), await css('.mc-head', ['backgroundColor']), await css('.mc-door[aria-current="page"]', ['color'])];
+    ok('LOOK the light room: a light room between the same dark bars', lRoom[0]?.backgroundColor === 'rgb(243, 244, 245)' && lRoom[1]?.backgroundColor === 'rgb(14, 17, 20)' && lRoom[2]?.backgroundColor === 'rgb(14, 17, 20)' && lRoom[3]?.color === BRASS, JSON.stringify(lRoom));
+    await room('dark');
+
     await goto('#/doc/part-1/read/part-1');
     ok('READ her marks are drawn, never shown as marks', await js("!!document.querySelector('.mc-page strong') && !!document.querySelector('.mc-page h1') && !document.querySelector('.mc-page').innerText.includes('**')"));
-    ok('PLUS the + has no word and has its spoken name', await js("document.querySelector('.mc-plus').textContent.trim() === '+' && document.querySelector('.mc-plus').getAttribute('aria-label') === 'Add a note, photo, sketch or recording'"));
+    // SUPERSEDED (Fable, Nov 28: the test version's + is a drawn sign). The original, verbatim:
+    // ok('PLUS the + has no word and has its spoken name', await js("document.querySelector('.mc-plus').textContent.trim() === '+' && document.querySelector('.mc-plus').getAttribute('aria-label') === 'Add a note, photo, sketch or recording'"));
+    ok('PLUS the + has no word and has its spoken name', await js("document.querySelector('.mc-plus').textContent.trim() === '' && !!document.querySelector('.mc-plus svg') && document.querySelector('.mc-plus').getAttribute('aria-label') === 'Add a note, photo, sketch or recording'"));
     // KIND (Fable, Nov 26): where Docs, Boards and Cards share a list, each row says which it is, in the test version's words
     const rowsSay = () => js("[...document.querySelectorAll('.mc-main .mc-row')].map((r) => (r.querySelector('.mc-name')?.textContent ?? r.textContent) + ' = ' + (r.querySelector('.mc-where')?.textContent ?? ''))");
     await goto('#/desk');
     const recent = await rowsSay();
-    ok('KIND Desk: a Doc row says Doc, a Board row says Board', recent.includes('The Salt Road = Doc') && recent.includes('Harbour research = Board'), JSON.stringify(recent));
+    // SUPERSEDED (Fable, Nov 27, 2:55 pm: Arbor says Canvas; Nov 28: the test version's rows say kind and when). The original, verbatim:
+    // ok('KIND Desk: a Doc row says Doc, a Board row says Board', recent.includes('The Salt Road = Doc') && recent.includes('Harbour research = Board'), JSON.stringify(recent));
+    ok('KIND Desk: a Doc row says Doc and when, a Board row says Canvas and when', recent.some((r) => /^The Salt Road = Doc · \S/.test(r)) && recent.some((r) => /^Harbour research = Canvas · \S/.test(r)), JSON.stringify(recent));
     await goto('#/find/limestone');
     const found = await rowsSay();
     ok("KIND Find: a Part's hit says Doc, a card's says Card and its Board", found.some((r) => r.startsWith('The Salt Road = Doc · ')) && found.includes('Limestone was shipped as ballast = Card · Harbour research'), JSON.stringify(found));
     await goto('#/doc/part-1/assets/part-1');
     const assets = await rowsSay();
-    ok('KIND Assets: cards and Boards say which they are', assets.includes('Departure = Card') && assets.includes('Harbour research = Board'), JSON.stringify(assets));
+    // SUPERSEDED (Fable, Nov 27, 2:55 pm: Arbor says Canvas). The original, verbatim:
+    // ok('KIND Assets: cards and Boards say which they are', assets.includes('Departure = Card') && assets.includes('Harbour research = Board'), JSON.stringify(assets));
+    ok('KIND Assets: cards and Canvases say which they are', assets.includes('Departure = Card') && assets.includes('Harbour research = Canvas'), JSON.stringify(assets));
 
     // TITLE (Fable, Nov 26): the test version's optional title; it is the Card's first line
     await goto('#/desk'); await click('.mc-plus');
@@ -210,7 +280,7 @@ try {
     A.offline = true;
     await click('.mc-plus'); await type('from the train, no signal'); await click('[data-send]');
     ok('WAIT the note waits with its mark', await until("document.querySelector('[data-waiting]') && document.body.innerText.includes('from the train, no signal')", 'the waiting mark'));
-    await look('16-desk-waiting', '390x844', true);
+    await look('16-desk-waiting', '390x844', 'dark');
     ok('WAIT nothing reached the account', cardsWithText('from the train, no signal').length === 0);
     await reload();
     ok('WAIT it survives a reload with no signal (the companion opens, the note is there)', await until("document.querySelector('[data-waiting]') && document.body.innerText.includes('from the train, no signal')", 'the note after a reload'));
@@ -228,9 +298,11 @@ try {
     ok('TWICE the same note is taken as already sent', await until(`!localStorage.getItem(${JSON.stringify(kept[0])})`, 'the repeat to clear', 30000));
     ok('TWICE one note sent twice makes one Card', cardsWithText('from the train, no signal').length === 1, `copies=${cardsWithText('from the train, no signal').length}`);
     await goto('#/desk');
-    ok('KIND the Mobile row says Board', await until("document.querySelector('[data-mobile-board] .mc-where')?.textContent === 'Board'", 'the kind on the Mobile row', 3000));
+    // SUPERSEDED (Fable, Nov 27, 2:55 pm: Arbor says Canvas). The original, verbatim:
+    // ok('KIND the Mobile row says Board', await until("document.querySelector('[data-mobile-board] .mc-where')?.textContent === 'Board'", 'the kind on the Mobile row', 3000));
+    ok('KIND the Mobile row says Canvas', await until("document.querySelector('[data-mobile-board] .mc-where')?.textContent === 'Canvas'", 'the kind on the Mobile row', 3000));
     ok('MOBILE Desk shows the Mobile Board', await until("document.querySelector('[data-mobile-board]')", 'the Mobile row'));
-    await click('[data-mobile-board]'); await look('17-mobile-board', '390x844', true);
+    await click('[data-mobile-board]'); await look('17-mobile-board', '390x844', 'dark');
 
     // renamed at the desk: the next note makes a new one
     const first = boards().find((b) => b.text === 'Mobile');
@@ -285,8 +357,21 @@ try {
   server.close();
 }
 
-for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.detail ? `  [${String(c.detail).slice(0, 1200)}]` : ''}`);
-const passed = checks.filter((c) => c.pass).length;
+// PARKED (HARNESS_PARKED=1): checks a later ruling retired, each quoted as it was; the condition reads the live successor's own verdict. The original lines stand, as comments, where the successors are.
+const parkedChecks = [];
+if (process.env.HARNESS_PARKED === '1') {
+  const pok = (name, pass, detail = '') => parkedChecks.push({ name, pass: !!pass, detail });
+  const green = (name) => checks.some((c) => c.name === name && c.pass);
+  pok('PARKED (was "PLAN a written Part is ticked and named; a row with no Part says so", reading No Part yet) — SUPERSEDED (Fable, Nov 27, 9:55 am: the Part words follow the desk, and Arbor says Section); live successor: the same name', green('PLAN a written Part is ticked and named; a row with no Part says so'));
+  pok('PARKED (was "PLUS the + has no word and has its spoken name", reading the text +) — SUPERSEDED (Fable, Nov 28: the test version draws the + as a sign); live successor: the same name', green('PLUS the + has no word and has its spoken name'));
+  pok('PARKED (was "KIND Desk: a Doc row says Doc, a Board row says Board") — SUPERSEDED (Fable, Nov 27, 2:55 pm: Arbor says Canvas; Nov 28: a row says kind and when); live successor: KIND Desk', green('KIND Desk: a Doc row says Doc and when, a Board row says Canvas and when'));
+  pok('PARKED (was "KIND Assets: cards and Boards say which they are") — SUPERSEDED (Fable, Nov 27, 2:55 pm: Arbor says Canvas); live successor: KIND Assets', green('KIND Assets: cards and Canvases say which they are'));
+  pok('PARKED (was "KIND the Mobile row says Board") — SUPERSEDED (Fable, Nov 27, 2:55 pm: Arbor says Canvas); live successor: KIND the Mobile row', green('KIND the Mobile row says Canvas'));
+}
+
+const all = checks.concat(parkedChecks);
+for (const c of all) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.detail ? `  [${String(c.detail).slice(0, 1200)}]` : ''}`);
+const passed = all.filter((c) => c.pass).length;
 console.log(`FRAMES: ${FRAMES}`);
-console.log(passed === checks.length ? `\nMOBILE-SHELL VERIFY: PASS (${checks.length} checks)` : `\nMOBILE-SHELL VERIFY: FAIL - ${checks.length - passed}/${checks.length} failed`);
-process.exit(passed === checks.length ? 0 : 1);
+console.log(passed === all.length ? `\nMOBILE-SHELL VERIFY: PASS (${all.length} checks)` : `\nMOBILE-SHELL VERIFY: FAIL - ${all.length - passed}/${all.length} failed`);
+process.exit(passed === all.length ? 0 : 1);
