@@ -225,7 +225,9 @@
 .script-page{ font-family:var(--font-script); container-type:inline-size; }
 /* the screenplay sheet is a page of its own: US Letter at 12pt, where 1in = 6em and Courier's 1ch = 0.6em, so the page (51em by 66em), the margins (9em left, 6em right, top and bottom), the 60ch measure and the 1em line all follow from one number. Every dimension is em, so changing that number scales the whole sheet as one object and the grid never reflows. box-sizing:border-box makes width:51em the page including its margins; height is exact, so every sheet in the sequence is the same page [board-card §7] */
 .script-sheet{
-  color:var(--ink-on-paper); background:var(--paper); border:1px solid var(--ink-border);
+  color:var(--ink-on-paper); background:var(--paper);
+  /* the sheet's 1px edge takes NO room: as a border it took 2px out of the page, leaving 574px where 60 characters need 575.6, so a full line wrapped a word early (script-line-measure.mjs) */
+  outline:1px solid var(--ink-border); outline-offset:-1px;
   font-family:var(--font-script);
   /* the scaling is one-directional: true size (816px, 12pt) is the most a page ever is, never multiplied by --paper-scale (a screenplay page is a physical reference); below 816px of room the min() arm scales the whole page as one object [board-card §8] */
   font-size:min(1rem, calc(100cqw / 51));
