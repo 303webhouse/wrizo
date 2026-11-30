@@ -1,0 +1,85 @@
+/* FLUX'S CHROME (Nick's Nov 30 review, claude/nov30-review-plan.md section 5; INK). Loaded last by boot.ts, so it dresses over flux-v3.css and flux-current.css; every rule is scoped to the
+   redesign's root mark AND the Flux theme, so no other theme matches one. Dress only: nothing here moves the page (the bar keeps its 52 px, the rail and the menus their own tracks).
+     - THE BEAMS are drawn as BACKGROUNDS behind the boxes, so a beam shows only in the gaps between them: it joins them and never crosses a word. They are still; the one thing that draws
+       itself is a menu's outline, after a press of its tab (fluxCurrent.ts marks the panel; no mark under reduced motion, Ambiance 0 or Distraction Free, so there it is drawn still).
+     - THE SELECTED MARK is one orange line on the left; a boxed tab turns only its left side orange. */
+:root[data-flux3][data-theme='flux']{ --f3-beam:#00C2FF; --f3-beam-quiet:rgba(0, 194, 255, .5); }
+
+/* ---- 1. THE RAIL: a column of boxes joined by a beam that comes down from the logo, stopping short of it ---- */
+:root[data-flux3][data-theme='flux'] .wz-reorg-rail{ position:relative; box-sizing:border-box; padding-bottom:42px;   /* the foot's last box is the ... menu */
+  background:linear-gradient(var(--f3-beam-quiet), var(--f3-beam-quiet)) center top / 1px calc(100% - 22px) no-repeat; }
+/* from under the logo to the rail's top (the rail's own top, 13-desk-frame.css) */
+:root[data-flux3][data-theme='flux'] .wz-reorg-rail::after{ content:''; position:fixed; left:calc(var(--strip-width) / 2 - .5px); top:38px; width:1px;
+  height:calc(var(--fx3-chrome-budget) - 16px - 3rem - 38px); background:var(--f3-beam-quiet); pointer-events:none; }
+/* the boxes stand on the beam */
+:root[data-flux3][data-theme='flux'] .wz-reorg-rail :is(.wz-strip-item, .wz-reorg-pin, .wz-reorg-pin-view-btn){ position:relative; background:var(--desk-ground); }
+:root[data-flux3][data-theme='flux'] .wz-reorg-rail .wz-strip-item:hover{ background:linear-gradient(rgba(0, 194, 255, .08), rgba(0, 194, 255, .08)), var(--desk-ground); }
+:root[data-flux3][data-theme='flux'] .wz-reorg-rail .wz-strip-item[aria-disabled='true']:hover{ background:var(--desk-ground); }
+:root[data-flux3][data-theme='flux'] .wz-reorg-rail .wz-reorg-where-item{ box-shadow:none; }
+/* the beam joins the groups, so the rules that set them apart are not drawn */
+:root[data-flux3][data-theme='flux'] .wz-reorg-rail :is(.wz-reorg-where, .wz-reorg-pins){ border-bottom-color:transparent; }
+:root[data-flux3][data-theme='flux'] .wz-reorg-rail .wz-strip-sep{ visibility:hidden; }
+/* THE OPEN DOOR: one orange line on its left (specificity: over flux-v3.css's cyan edge) */
+:root[data-flux3][data-theme='flux'] .wz-reorg-rail.wz-strip > .wz-strip-section > .wz-strip-item.active,
+:root[data-flux3][data-theme='flux'] .wz-reorg-rail .wz-strip-foot > .wz-strip-section > .wz-strip-item.active{ border-left-color:var(--orange); background:var(--desk-ground); }
+:root[data-flux3][data-theme='flux'] .wz-reorg-chip[aria-pressed='true']{ border-color:var(--f3-box-edge); border-left:3px solid var(--orange); }
+
+/* ---- THE ... MENU, THE LAST BOX AT THE RAIL'S FOOT (App.tsx marks it data-framed while a desk is on screen; its place is set inline there, hence !important) ---- */
+:root[data-flux3][data-theme='flux'] .gh-corner[data-framed]{ top:auto !important; right:auto !important; left:0 !important; bottom:6px !important; padding:0 !important; gap:0 !important;
+  width:var(--strip-width); justify-content:center; }
+:root[data-flux3][data-theme='flux'] .gh-corner[data-framed] .gh-corner-glyph{ width:calc(var(--strip-width) - 14px); height:30px; background:var(--desk-ground); border:1px solid #1D4A52;
+  border-left-width:2px; border-radius:0; zoom:1; }
+:root[data-flux3][data-theme='flux'] .gh-corner[data-framed] .gh-corner-glyph[aria-expanded='true']{ border-left-color:var(--orange); }
+/* it opens beside the rail, upward from the foot */
+:root[data-flux3][data-theme='flux'] .gh-corner[data-framed] .gh-corner-menu{ top:auto; right:auto; bottom:0; left:calc(100% + 12px); border-radius:0; }
+
+/* ---- 2. THE TOP ROW: a second beam runs right, joining boxes that hold the Project and Page names and the writing modes ---- */
+:root[data-flux3][data-theme='flux'] .chrome-top.sprint-nav[data-reorg-top-row]{ border-color:transparent; box-shadow:none;
+  background:linear-gradient(var(--f3-beam-quiet), var(--f3-beam-quiet)) left 2px center / 12px 1px no-repeat transparent; }   /* its start, from the rail's own beam */
+:root[data-flux3][data-theme='flux'] .reorg-top{ background:linear-gradient(var(--f3-beam-quiet), var(--f3-beam-quiet)) left center / 100% 1px no-repeat; }
+:root[data-flux3][data-theme='flux'] .reorg-top :is(.reorg-top-name[data-top-name='project'], .reorg-top-name[data-top-name='doc'], .reorg-top-name[data-top-name='board'], .reorg-top-part,
+  .reorg-top-place, .desk-mode-tab, .show-as-btn, .board-door, .page-plan-door:not([data-top-strut]), .reorg-top-search, .reorg-top-connect, .reorg-top-back){
+  box-sizing:border-box; height:28px; background-color:var(--desk-ground); border:1px solid var(--f3-box-edge); border-radius:0; }
+:root[data-flux3][data-theme='flux'] .reorg-top :is(.reorg-top-name[data-top-name='project'], .reorg-top-name[data-top-name='doc'], .reorg-top-place){ padding:0 9px; line-height:26px; }
+:root[data-flux3][data-theme='flux'] .reorg-top :is(.reorg-top-part, .reorg-top-name[data-top-name='board']){ padding:0 9px; }
+:root[data-flux3][data-theme='flux'] .reorg-top-names{ gap:6px; }
+:root[data-flux3][data-theme='flux'] .reorg-top-sep{ color:transparent; }   /* the beam stands where the separators stood (their text stays) */
+:root[data-flux3][data-theme='flux'] .reorg-top .desk-mode-strip{ gap:10px; background:none; border:0; }
+:root[data-flux3][data-theme='flux'] .reorg-top .desk-mode-tab{ padding-top:0; padding-bottom:0; border-left-width:2px; }
+:root[data-flux3][data-theme='flux'] .reorg-top .desk-mode-tab:hover{ background-color:#0A2A33; }
+/* the stage she is in: only its box's left side is orange */
+:root[data-flux3][data-theme='flux'] .reorg-top .desk-mode-tab.desk-mode-tab.active{ border-left-color:var(--orange); background-color:var(--desk-ground); }
+
+/* ---- 3. THE FRONT AND BACK MENUS: three floating boxes on a beam that shoots from the open tab and draws the menu's outline ---- */
+:root[data-flux3][data-theme='flux'] :is(.wz-sliver-panel, .wz-tutor-panel)[data-open='true']{ box-shadow:none; }
+/* the grip's own stub of line stops at the tab row's inset: it is the start of the beam, level with it */
+:root[data-flux3][data-theme='flux'] :is(.wz-sliver-grip, .wz-tutor-grip)[aria-expanded='true']::after{ width:14px; }
+/* the outline: top (level with the tab row, so the boxes stand on it), the far side, the foot, and the side her tab is on */
+:root[data-flux3][data-theme='flux'] .wz-drawer-slide{ --beam-y:0px; border-color:transparent; background-repeat:no-repeat;
+  background-image:linear-gradient(var(--f3-beam), var(--f3-beam)), linear-gradient(var(--f3-beam), var(--f3-beam)), linear-gradient(var(--f3-beam), var(--f3-beam)), linear-gradient(var(--f3-beam), var(--f3-beam));
+  background-size:100% 1px, 1px calc(100% - var(--beam-y)), 100% 1px, 1px calc(100% - var(--beam-y)); }
+:root[data-flux3][data-theme='flux'] .wz-drawer-slide[data-tabs]{ --beam-y:33px; }   /* the grip's middle, and the tab row's */
+:root[data-flux3][data-theme='flux'] .wz-drawer-slide--left{ background-position:right 0 top var(--beam-y), left 0 top var(--beam-y), left 0 bottom 0, right 0 bottom 0; }
+:root[data-flux3][data-theme='flux'] .wz-drawer-slide--right{ background-position:left 0 top var(--beam-y), right 0 top var(--beam-y), right 0 bottom 0, left 0 bottom 0; }
+/* the draw: along the top from her tab, down the far side, back along the foot, up to her tab. One play after a press, on the menu's own layer (the slide keeps its own wz-drawer-live) */
+:root[data-flux3][data-theme='flux'] :is(.wz-sliver-panel, .wz-tutor-panel)[data-open='true'][data-flux-hand] > .wz-drawer-slide{
+  animation:wz-drawer-live var(--drawer-dur) linear, flux-beam-draw .62s ease-in-out both; }
+@keyframes flux-beam-draw{
+  0%{ background-size:0% 1px, 1px 0%, 0% 1px, 1px 0%; }
+  30%{ background-size:100% 1px, 1px 0%, 0% 1px, 1px 0%; }
+  55%{ background-size:100% 1px, 1px calc(100% - var(--beam-y)), 0% 1px, 1px 0%; }
+  78%{ background-size:100% 1px, 1px calc(100% - var(--beam-y)), 100% 1px, 1px 0%; }
+  100%{ background-size:100% 1px, 1px calc(100% - var(--beam-y)), 100% 1px, 1px calc(100% - var(--beam-y)); }
+}
+@media (prefers-reduced-motion: reduce){
+  :root[data-flux3][data-theme='flux'] :is(.wz-sliver-panel, .wz-tutor-panel)[data-flux-hand] > .wz-drawer-slide{ animation-name:wz-drawer-live, none; }
+}
+/* the three boxes */
+:root[data-flux3][data-theme='flux'] .wz-drawer-tabbar{ padding-top:20px; }
+:root[data-flux3][data-theme='flux'] .wz-drawer-tabnotes{ top:20px; gap:10px; }
+:root[data-flux3][data-theme='flux'] .wz-drawer-tabs{ gap:10px; }
+:root[data-flux3][data-theme='flux'] .wz-drawer-tab{ position:relative; z-index:1; background:#04141A; border:1px solid var(--f3-box-edge); border-left-width:2px; }
+:root[data-flux3][data-theme='flux'] .wz-drawer-tab[data-on='true']{ color:var(--text-hi); background:#04141A; border-left-color:var(--orange); }
+:root[data-flux3][data-theme='flux'] .wz-drawer-tab:focus-visible{ outline:1px solid var(--line-active); outline-offset:1px; }
+/* a chosen row in a menu: one orange line on its left, never an underline */
+:root[data-flux3][data-theme='flux'] .reorg-dockind-sub > button:is([aria-checked='true'], [aria-pressed='true']){ text-decoration:none; box-shadow:inset 2px 0 0 var(--orange); }

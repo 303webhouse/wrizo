@@ -157,8 +157,10 @@ function GlobalHeader({ onLogout, authed }: { onLogout: () => void; authed: bool
 
   return (
     <div
-      className="chrome-fade"
+      className="chrome-fade gh-corner"
       data-chrome-receded={isWriting ? 'true' : 'false'}
+      // framed: Flux stands this at the foot of its rail (flux3/flux-chrome.css; Nick, Nov 30, the review plan section 5)
+      data-framed={deskFrameActive ? 'true' : undefined}
       style={{
         position: 'fixed', top: 0, right: 0, zIndex: 50,
         display: 'flex', alignItems: 'center', gap: '0.75rem',

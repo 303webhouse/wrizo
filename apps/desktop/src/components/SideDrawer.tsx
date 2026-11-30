@@ -38,7 +38,8 @@ export function SideDrawer<T extends string>({ side, idPrefix, tabs, children, f
   // ARBOR v2 MOCKUP r17: Nick's C2 folder tabs stand off the drawer, so under the flag the row is drawn beside the opener (../arbor2/folderTabs.ts)
   const folderHost = useFolderTabsHost(side, idPrefix, hasTabs);
   return (
-    <div className={`wz-drawer-slide wz-drawer-slide--${side}`}>
+    // data-tabs: this layer carries a tab row (Flux draws its beam level with it, flux3/flux-chrome.css)
+    <div className={`wz-drawer-slide wz-drawer-slide--${side}`} data-tabs={hasTabs ? '' : undefined}>
       {hasTabs && tabs && !folderHost && (
         <DrawerTabs items={tabs.items} notes={tabs.notes} value={tabs.value} onChange={tabs.onChange} label={tabs.label} idPrefix={idPrefix} />
       )}
