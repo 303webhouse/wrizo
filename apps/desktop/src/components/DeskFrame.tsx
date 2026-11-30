@@ -197,7 +197,6 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
   const held = useRef(false);
   const gave = useRef(false);   // the page is standing at a size a menu gave it
   const typed = useRef(0);
-  const restBack = useRef(0);   // the Back menu's width with no menu open: what the Front menu takes in a wide window
   useLayoutEffect(() => {
     const stage = stageRef.current;
     if (pageKind !== 'prose' || !stage) return;
@@ -229,8 +228,6 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
       if (held.current) return;
       // THE FRONT MENU IS AS WIDE AS THE BACK (Nick, Nov 30; nov30-review-plan.md section 3), with the redesign on
       const pair = reorgFor(document.documentElement.getAttribute('data-theme'));
-      const backPanel = pair ? rootRef.current?.querySelector<HTMLElement>('.wz-tutor-panel') : null;
-      if (!open && backPanel && backPanel.offsetWidth > 0) restBack.current = backPanel.offsetWidth;
       // #144: the page comes back only once the closing menu has gone: never ahead of its fade, so it is never drawn under a menu still seen
       window.clearTimeout(fading);
       if (!open && !zoomed && gave.current) {
@@ -245,8 +242,11 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
         const railRight = strip && strip.width > 0 ? Math.max(strip.right, s.left) : s.left;
         // each menu with its 16 px tab. At 1600 and narrower: the Front menu's own width (Arbor 264, others 184, by the chrome scale), the Back menu's 320.
         // Wider, the menus already fit beside the page (they narrow down to DRAWER_MIN there), so the page keeps its size
-        // as wide as the Back menu: at 1600 and narrower the 320 it stands at beside a yielded page; wider, its width at rest. With the redesign off, each theme's own, as before
-        const pairW = !pair ? 0 : small ? 320 * ck : restBack.current || (backPanel ? backPanel.offsetWidth : 0);
+        // as wide as the Back menu: at 1600 and narrower the 320 it stands at beside a yielded page. With the redesign off, each theme's own, as before
+        // wider, the Back's width is read as it would stand opened alone: beside the unmoved page, so the page's half is written first (the Back's own width law reads it; the lines below write it again)
+        const backPanel = pair && !small && hands.tools ? rootRef.current?.querySelector<HTMLElement>('.wz-tutor-panel') : null;
+        if (backPanel) stage.style.setProperty('--wz-page-half-r', `${((PAGE_W_BASE * kRest) / 2).toFixed(2)}px`);
+        const pairW = !pair ? 0 : small ? 320 * ck : backPanel ? backPanel.offsetWidth : 0;
         const frontW = pairW || (small ? (root.hasAttribute('data-arbor2') ? 264 : root.hasAttribute('data-machina2') ? 200 * ck - 16 : 184 * ck) : DRAWER_MIN);   // Machina's: 200 by the chrome scale, less its tab
         const backW = small ? 320 * ck : DRAWER_MIN;
         let popLimit: number | null = null;
