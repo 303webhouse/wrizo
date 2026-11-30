@@ -1140,3 +1140,6 @@ guideWalkAskTravels=An ask sends the structure’s name and "?" note, this step 
 guideWalkAskTravelsLabel=What travels when you ask
 # #149 (FIX, Nov 28): the X in Free Write and Sprint ({mode} is the theme's own word for the mode)
 writeLeave=Leave {mode}
+# GLITCH v3 (FIX, Nov 30): Flux's Screen tears switch (src/reorg/session/SessionGroup.tsx)
+sessionTears=Screen tears
+sessionTearsHint=Bands that tear across the screen while you are still.

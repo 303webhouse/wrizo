@@ -10,6 +10,9 @@ export const CANONICAL_SETTINGS = {
   sessionGlitchHint: 'Glitch: the CHECKPOINT meter, and glitches while you are still.',
   sessionBarHint: 'Bar: a plain meter. No glitches.',
   sessionFlickerHint: 'The glitches while you are still: words and the screen.',
+  // GLITCH v3 (flourish-v3 brief §2): the switch under Flicker
+  sessionTears: 'Screen tears',
+  sessionTearsHint: 'Bands that tear across the screen while you are still.',
   progressDrawer: 'Drawer',   // the Progress row's label for the stored 'project' metric (no theme overrides it yet) [ModeStage §22]
 
   // the Recede-depth explanation lives here, behind the shared "?"; the Settings panel carries no standing text [deskLexicon §57]

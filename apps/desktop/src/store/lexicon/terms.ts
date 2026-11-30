@@ -569,6 +569,8 @@ export type DeskTermId =
   // adds a new control, it does not retrofit its neighbors).
   // GLITCH v2: Docs › Session's rows for Flux
   | 'sessionMeterStyle' | 'sessionGlitchHint' | 'sessionBarHint' | 'sessionFlickerHint'
+  // GLITCH v3: Flux's Screen tears
+  | 'sessionTears' | 'sessionTearsHint'
   | 'progressStyleLabel' | 'progressStyleBar' | 'progressStyleRhizome' | 'progressDrawer'
   // the Recede-depth and Timer rows' own words, out of inline strings so a theme can name them [deskLexicon §18]
   | 'timerLabel'

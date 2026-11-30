@@ -1,9 +1,11 @@
-// FLUX3 S3 - THE IDLE GLITCH, GLITCH v2 (the flourish spec draft 2 §1, ruled by Nick Nov 26; the first one was the spec's §5 and flux-rulings-oct31.md q4). One beat at a time while she is still,
-// closer together and stronger the longer she is still (the table is flux3/glitchRamp.ts; the screen band flux3/glitchScreen.ts).
-// AN OVERLAY ONLY. It never touches the page: a glitching word is a separate element laid over the word (the nearest solid ground behind it, code glyphs in it), in a layer on <body> that is
+// FLUX3 S3 - THE IDLE GLITCH, GLITCH v3 (flourish-v3 brief §1, Nick's Nov 28 notes, over the flourish spec draft 2 §1; the first one was the spec's §5 and flux-rulings-oct31.md q4). One beat at a time while she is still,
+// closer together the longer she is still (the table and the pure rules are flux3/glitchRamp.ts; the screen band flux3/glitchScreen.ts).
+// AN OVERLAY ONLY. It never touches the page: a glitching word is a separate element laid over the word (the nearest solid ground behind it, a corrupted copy of the word in it), in a layer on <body> that is
 // aria-hidden, takes no pointer and cannot be selected. The page's DOM text, its selection, copy and word count are never changed, the page never moves, and the caret's line is never touched.
-//   - Nothing for 30 s of stillness. WORDS: first hers; from 2 minutes her words and the chrome's visible text too. Never text in a field she is typing in.
-//   - SCREEN (from 2 minutes): a band across the window that slips the chrome and never the page; at the ceiling one open menu may drop 4 px.
+//   - Nothing for 30 s of stillness. Then anywhere that is drawn: her words, the rail, the top bar and its modes, the menus' tabs and labels, the readouts. Never text in a field she is typing in.
+//   - Each beat picks a size and a place: a few scattered words (about half), one region of chrome (the top bar, the rail, or one open menu), one paragraph, or a paragraph and a region; never the
+//     same kind twice running, and never more than about a quarter of the screen. The layer says which (data-beat).
+//   - SCREEN, only with her "Screen tears" switch on (off by default), from 2 minutes: a band across the window that slips the chrome and never the page; at the ceiling one open menu may drop 4 px.
 //   - ANY activity is not idle: a key, a pointer moving or pressing, the wheel, a scroll, a selection change. EVERY glitch leaves in the same task and the stillness starts over. Hiding the window
 //     clears them too. NOTHING HERE RUNS ON THE KEY PATH BEYOND THAT CLEARING.
 //   - THE FLASH LAW: a beat is two changes (it comes on, it goes), it asks the global budget first (store/flashBudget.ts: at most 3 a second across the screen) and a refused beat is skipped, never queued.
@@ -13,17 +15,22 @@ import { useTheme } from '../store/theme';
 import { useWritingSettings } from '../store/writingSettings';
 import { prefersReducedMotion, useAmbianceDial } from '../store/ambianceDial';
 import { tryFlash } from '../store/flashBudget';
-import { flourishPinned, useFlourish } from '../store/flourish';
+import { flourishPinned, useFlourish, useScreenTears } from '../store/flourish';
 import { useJacked } from './jackIn';
-import { bandHeight, beatOf, stageAt, wordCountFor, type Stage } from './glitchRamp';
+import { bandHeight, beatOf, corrupt, pickKind, scatterCount, stageAt, type BeatKind, type Stage } from './glitchRamp';
 import { drawBand } from './glitchScreen';
 
 const TICK_MS = 100;
-const CODE = '01#%&$@/\\<>=+*';
 const MENU = '.wz-cascade-panel[data-visible="true"]';
+// the regions of chrome a beat may take whole: the top bar with its writing modes, the rail, or one open menu
+const REGIONS = `.chrome-top, .desk-frame-strip, ${MENU}, .wz-sliver-panel[data-open="true"], .wz-tutor-panel[data-open="true"]`;
+const SKIP = 'input, textarea, select, [contenteditable="true"], [contenteditable=""], .forward-only-editor, .flux3-idle-layer, script, style, svg';
+const WORD = /[\p{L}\p{N}'’]{3,}/gu;
+const BLOCK_WORD = /[\p{L}\p{N}'’]{2,}/gu;   // a paragraph or a region taken whole takes its short words too
+const SHARE = 0.25;   // one beat covers about a quarter of the screen at most
 
-/** Harness seam (read-only use): the idle clock can be told it has been still for longer, so a check need not wait. Never set by product code. */
-declare global { interface Window { __f3IdleShift?: number } }
+/** Harness seams (read-only use): the idle clock can be told it has been still for longer, and the next beats told their kind, so a check need not wait. Never set by product code. */
+declare global { interface Window { __f3IdleShift?: number; __f3IdleKind?: BeatKind } }
 
 interface Found { rect: DOMRect; range: Range; text: string; font: CSSStyleDeclaration; ground: string }
 
@@ -34,6 +41,7 @@ export function FluxIdleGlitch({ paperRef }: { paperRef: RefObject<HTMLElement |
   // FLUX3 S4 - none while Jacked In (the spec's §6: no glitch there; the compile owns the lines above the writing line)
   const jacked = useJacked();
   const flourish = useFlourish('flux');
+  const tears = useScreenTears();
   const on = theme === 'flux' && settings.flicker && dial > 0 && !jacked && (flourishPinned() || flourish);
 
   useEffect(() => {
@@ -46,6 +54,7 @@ export function FluxIdleGlitch({ paperRef }: { paperRef: RefObject<HTMLElement |
     let lastActive = performance.now();
     let lastBeat = -Infinity;
     let beats = 0;
+    let prevKind: BeatKind | null = null;
     let leaving = 0;
     const live = new Set<HTMLElement>();      // everything the beat in hand put on screen
     const words = new Map<HTMLElement, { range: Range; text: string }>();
@@ -80,11 +89,16 @@ export function FluxIdleGlitch({ paperRef }: { paperRef: RefObject<HTMLElement |
       }
       return getComputedStyle(document.body).backgroundColor;
     };
-    // one word of a text node, if the writer can see it and it is off the caret's line
-    const wordIn = (node: Text, view: DOMRect, band: [number, number] | null, onTop: boolean): Found | null => {
-      const found = [...(node.nodeValue ?? '').matchAll(/[\p{L}\p{N}'’]{3,}/gu)];
-      if (!found.length) return null;
-      const w = found[Math.floor(Math.random() * found.length)];
+    // is chrome text really drawn: nothing from it up to the document hidden or faded out (in the writing modes the chrome is not drawn at all, #149)
+    const drawn = (el: Element): boolean => {
+      for (let e: Element | null = el; e && e !== document.documentElement; e = e.parentElement) {
+        const s = getComputedStyle(e);
+        if (s.visibility === 'hidden' || s.display === 'none' || Number(s.opacity) === 0) return false;
+      }
+      return true;
+    };
+    // one match of a text node as a word to cover, if the writer can see it and it is off the caret's line
+    const wordAt = (node: Text, w: RegExpMatchArray, view: DOMRect, band: [number, number] | null, onTop: boolean): Found | null => {
       const range = document.createRange();
       range.setStart(node, w.index ?? 0);
       range.setEnd(node, (w.index ?? 0) + w[0].length);
@@ -96,12 +110,16 @@ export function FluxIdleGlitch({ paperRef }: { paperRef: RefObject<HTMLElement |
       const parent = node.parentElement;
       if (!parent) return null;
       if (onTop) {   // chrome: only what really shows there (not covered, not faded out)
-        const style = getComputedStyle(parent);
-        if (style.visibility === 'hidden' || Number(style.opacity) === 0) return null;
+        if (!drawn(parent)) return null;
         const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
         if (!hit || !(hit === parent || parent.contains(hit) || hit.contains(parent))) return null;
       }
       return { rect, range, text: w[0], font: getComputedStyle(parent), ground: groundOf(parent) };
+    };
+    // one word of a text node, chosen at random
+    const wordIn = (node: Text, view: DOMRect, band: [number, number] | null, onTop: boolean): Found | null => {
+      const found = [...(node.nodeValue ?? '').matchAll(WORD)];
+      return found.length ? wordAt(node, found[Math.floor(Math.random() * found.length)], view, band, onTop) : null;
     };
     const textNodes = (root: Node, skip: (el: Element) => boolean): Text[] => {
       const nodes: Text[] = [];
@@ -112,18 +130,48 @@ export function FluxIdleGlitch({ paperRef }: { paperRef: RefObject<HTMLElement |
       }
       return nodes;
     };
-    // the words one beat may cover: hers (the editor's text), and from the second stage the chrome's visible text too. Never a field, never this layer, never the page's own chrome twice
-    const candidates = (page: HTMLElement, stage: Stage): { node: Text; view: DOMRect; chrome: boolean }[] => {
+    // the words a scattered beat may cover: hers (the editor's text) and the chrome's visible text. Never a field, never this layer, never the page's own chrome twice
+    const windowView = () => new DOMRect(0, 0, window.innerWidth, window.innerHeight);
+    const candidates = (page: HTMLElement): { node: Text; view: DOMRect; chrome: boolean }[] => {
       const editor = page.querySelector<HTMLElement>('.forward-only-editor');
       const scroller = page.querySelector<HTMLElement>('.mode-scroll') ?? page;
       const list: { node: Text; view: DOMRect; chrome: boolean }[] = [];
       if (editor) { const view = scroller.getBoundingClientRect(); textNodes(editor, () => false).forEach((node) => list.push({ node, view, chrome: false })); }
-      if (stage.reach !== 'page') {
-        const view = new DOMRect(0, 0, window.innerWidth, window.innerHeight);
-        textNodes(document.body, (el) => !!el.closest('input, textarea, select, [contenteditable="true"], [contenteditable=""], .forward-only-editor, .flux3-idle-layer, script, style, svg'))
-          .forEach((node) => list.push({ node, view, chrome: true }));
-      }
+      const view = windowView();
+      textNodes(document.body, (el) => !!el.closest(SKIP)).forEach((node) => list.push({ node, view, chrome: true }));
       return list;
+    };
+    // every word of a block that can be covered now
+    const wordsOfBlock = (root: Element, view: DOMRect, band: [number, number] | null, chrome: boolean): Found[] => {
+      const out: Found[] = [];
+      for (const node of textNodes(root, (el) => chrome && !!el.closest(SKIP))) {
+        for (const w of (node.nodeValue ?? '').matchAll(BLOCK_WORD)) { const got = wordAt(node, w, view, band, chrome); if (got) out.push(got); }
+      }
+      return out;
+    };
+    // her paragraphs in view (the editor's own lines), and the chrome's regions that have a word to take
+    const paragraphs = (page: HTMLElement, band: [number, number] | null): Found[][] => {
+      const editor = page.querySelector<HTMLElement>('.forward-only-editor');
+      if (!editor) return [];
+      const view = (page.querySelector<HTMLElement>('.mode-scroll') ?? page).getBoundingClientRect();
+      const lines = [...editor.children].filter((c) => (c.textContent ?? '').trim());
+      return (lines.length ? lines : [editor]).filter((line) => { const r = line.getBoundingClientRect(); return r.bottom > view.top && r.top < view.bottom; })
+        .map((line) => wordsOfBlock(line, view, band, false)).filter((found) => found.length > 1);
+    };
+    const regions = (band: [number, number] | null): { box: DOMRect; found: Found[] }[] =>
+      [...document.querySelectorAll<HTMLElement>(REGIONS)].filter((el) => drawn(el))
+        .map((el) => ({ box: el.getBoundingClientRect(), found: wordsOfBlock(el, windowView(), band, true) })).filter((r) => r.found.length > 0);
+    // the words of a block, top down, only as far as the room left of the beat's share goes: the room is the box they stand in. Returns the room used
+    const within = (found: Found[], room: number): { take: Found[]; used: number } => {
+      const sorted = [...found].sort((a, b) => a.rect.top - b.rect.top || a.rect.left - b.rect.left);
+      const take: Found[] = [];
+      let l = Infinity, t = Infinity, r = -Infinity, b = -Infinity, used = 0;
+      for (const f of sorted) {
+        const nl = Math.min(l, f.rect.left), nt = Math.min(t, f.rect.top), nr = Math.max(r, f.rect.right), nb = Math.max(b, f.rect.bottom);
+        if ((nr - nl) * (nb - nt) > room) break;
+        l = nl; t = nt; r = nr; b = nb; used = (r - l) * (b - t); take.push(f);
+      }
+      return { take, used };
     };
 
     // A WORD IS FOLLOWED, NOT REMEMBERED (S3-r2, the Wrizors' 1920 frame: the glyphs stood a line below their word). The layer is fixed on
@@ -149,7 +197,7 @@ export function FluxIdleGlitch({ paperRef }: { paperRef: RefObject<HTMLElement |
       const el = document.createElement('span');
       el.className = 'flux3-idle-word';
       el.dataset.word = got.text;   // the word it covers (a check measures that word itself and holds the glyphs to its rect)
-      el.textContent = [...got.text].map(() => CODE[Math.floor(Math.random() * CODE.length)]).join('');
+      el.textContent = corrupt(got.text, Math.random);
       const f = got.font;
       Object.assign(el.style, { fontFamily: f.fontFamily, fontSize: f.fontSize, fontWeight: f.fontWeight, fontStyle: f.fontStyle, letterSpacing: f.letterSpacing, textTransform: f.textTransform, color: f.color, background: got.ground });
       placeOn(el, got.rect);
@@ -157,15 +205,10 @@ export function FluxIdleGlitch({ paperRef }: { paperRef: RefObject<HTMLElement |
       live.add(el);
       words.set(el, { range: got.range, text: got.text });
     };
-    const beat = (page: HTMLElement, stage: Stage) => {
-      const { screen, holdMs } = beatOf(stage, beats);
-      beats += 1;
-      lastBeat = performance.now();
-      if (!tryFlash('f3-idle')) return;   // refused: skipped, never queued
-      clearAll();
-      const list = candidates(page, stage);
-      const band = caretBand();
-      const want = wordCountFor(stage, Math.random());
+    // a few scattered words, from anywhere that is drawn
+    const scatter = (page: HTMLElement, stage: Stage, band: [number, number] | null) => {
+      const list = candidates(page);
+      const want = scatterCount(stage, Math.random());
       const taken = new Set<Text>();
       let made = 0;
       for (let tries = 0; tries < 40 && made < want && list.length; tries += 1) {
@@ -176,6 +219,32 @@ export function FluxIdleGlitch({ paperRef }: { paperRef: RefObject<HTMLElement |
         taken.add(c.node);
         cover(got);
         made += 1;
+      }
+    };
+    const one = <T,>(list: T[]): T => list[Math.floor(Math.random() * list.length)];
+    const beat = (page: HTMLElement, stage: Stage) => {
+      const { screen, holdMs } = beatOf(stage, beats, tears);
+      beats += 1;
+      lastBeat = performance.now();
+      if (!tryFlash('f3-idle')) return;   // refused: skipped, never queued
+      clearAll();
+      const band = caretBand();
+      const paras = paragraphs(page, band);
+      const areas = regions(band);
+      const can: BeatKind[] = ['words'];
+      if (areas.length) can.push('region');
+      if (paras.length) can.push('paragraph');
+      if (areas.length && paras.length) can.push('both');
+      const forced = window.__f3IdleKind;
+      const kind = (forced && can.includes(forced) ? forced : pickKind(prevKind, can, Math.random())) ?? 'words';
+      prevKind = kind;
+      layer.dataset.beat = kind;
+      if (kind === 'words') scatter(page, stage, band);
+      else {
+        // one region and at most one paragraph, inside about a quarter of the screen: the region first, the paragraph in the room left
+        let room = window.innerWidth * window.innerHeight * SHARE;
+        if (kind !== 'paragraph') { const got = within(one(areas).found, room); got.take.forEach(cover); room -= got.used; }
+        if (kind !== 'region') within(one(paras), room).take.forEach(cover);
       }
       if (screen) {
         const height = bandHeight(stage, window.innerHeight, Math.random());
@@ -201,7 +270,7 @@ export function FluxIdleGlitch({ paperRef }: { paperRef: RefObject<HTMLElement |
       clearAll();
       layer.remove();
     };
-  }, [on, paperRef]);
+  }, [on, tears, paperRef]);
 
   return null;
 }
