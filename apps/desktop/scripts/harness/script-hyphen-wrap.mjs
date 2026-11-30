@@ -8,6 +8,7 @@
 // HW3  300 seeded lines of mixed prose and dashes, at the action, character, dialogue and parenthetical widths: the same
 // HW4  a script the screen fits on one page is one page (its heading, row 0, is left out of every comparison)
 // HW5  (control) no element's text is changed by drawing it
+// HW6  every printable character, and the likely marks, on each side of each dash: the same
 //
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/script-hyphen-wrap.mjs
 import path from 'node:path';
@@ -58,6 +59,12 @@ const FUZZ = Array.from({ length: 300 }, (_, i) => {
   return { t, text: Array.from({ length: 6 + rand(30) }, () => WORDS[rand(WORDS.length)]).join(' ') };
 });
 
+// every printable character, and the marks a script is likely to hold, on each side of each dash: [name, the form around x, the positions asked]
+const OTHERS = [...Array.from({ length: 94 }, (_, i) => String.fromCharCode(33 + i)), ...'éÉßŁžñø“”‘’«»‹›„‚…–—‐€£¥¢°§¶•·×÷±½¼²©®™¡¿µ¬'];
+const SIDES = [['a_x', (d, x) => `a${d}${x}`, [2]], ['1_x', (d, x) => `1${d}${x}`, [2]], ['_x', (d, x) => `${d}${x}`, [1]], ['x_a', (d, x) => `${x}${d}a`, [1, 2]], ['x_1', (d, x) => `${x}${d}1`, [2]]];
+const beside = (others) => ['-', '–', '—'].flatMap((d) => SIDES.flatMap(([side, make, at]) => others.flatMap((x) => at.map((k) => (
+  { d, side, x, k, form: make(d, x), t: 'action', text: `${filler(60 - k)}${make(d, x)} end` })))));
+
 const SETS = { forms: [...placed(FORMS, 'action'), ...LONG.filter((c) => /[-—]/.test(c.text))], plain: placed(PLAIN, 'action'), fuzz: FUZZ };
 
 // a heading and 17 two-line blocks the screen draws in 52 lines; counted as three lines each they run to a second page
@@ -82,7 +89,8 @@ const DRAWN = `(() => { const out = {};
 })()`;
 const counted = (text, t) => {
   let at = 0;
-  return wrapToLines(text, WIDTH[t]).map((line) => { const from = at; at += line.length; return from + Math.max(0, line.search(/\S/)); });
+  // a line with nothing but spaces on it draws nothing to find: both sides leave it out
+  return wrapToLines(text, WIDTH[t]).flatMap((line) => { const from = at, seen = line.search(/\S/); at += line.length; return seen < 0 ? [] : [from + seen]; });
 };
 
 await withHarness(async (app) => {
@@ -129,6 +137,28 @@ await withHarness(async (app) => {
     }
   }
 
+  // only the characters the page's face draws at its own width: a stand-in from another font has no fixed count
+  const inFace = await app.evalJs(`(() => { const host = document.querySelector('.script-sheet'), span = document.createElement('span'); span.style.whiteSpace = 'pre'; host.appendChild(span);
+    const wide = (c) => { span.textContent = c.repeat(10); return span.getBoundingClientRect().width; };
+    const a = wide('a'), kept = ${JSON.stringify(OTHERS)}.filter((c) => Math.abs(wide(c) - a) < 0.5); span.remove(); return kept; })()`);
+  console.log(`FACE keeps ${inFace.length} of ${OTHERS.length}; left out: ${JSON.stringify(OTHERS.filter((c) => !inFace.includes(c)).join(''))}`);
+  const table = beside(inFace);
+  const odd = [], seen = new Map();
+  for (let from = 0; from < table.length; from += 600) {
+    const part = table.slice(from, from + 600);
+    const { rows } = await draw(`hw-beside-${from}`, part);
+    part.forEach((c, i) => {
+      const row = rows[i] || { text: '', starts: [] };
+      if (row.text !== c.text) { changed.push({ set: 'beside', i: from + i, want: c.text, got: row.text }); odd.push(c); return; }
+      const mine = counted(c.text, c.t);
+      if (JSON.stringify(mine) !== JSON.stringify(row.starts)) odd.push(c);
+      const key = `${c.d} ${c.side} ${c.k}`;
+      if (row.starts[1] === c.text.indexOf(c.form) + c.k) seen.set(key, (seen.get(key) || '') + c.x);
+    });
+  }
+  for (const d of ['-', '–', '—']) for (const [side, , at] of SIDES) for (const k of at) console.log(`BESIDE dash=U+${d.charCodeAt(0).toString(16).padStart(4, '0')} ${side} at ${k}: screen breaks for ${JSON.stringify(seen.get(`${d} ${side} ${k}`) || '')}`);
+  ok('HW6: every such character beside each dash: the ledger starts its lines where the screen does', table.length > 1000 && odd.length === 0, { cases: table.length, differ: odd.length, first: odd.slice(0, 5).map((w) => w.form) });
+
   const page = await draw('hw-page', ONE_PAGE);
   const lines = 1 + page.rows.reduce((n, r) => n + r.starts.length, 0) + ONE_PAGE.length;
   ok('HW4: a script the screen draws in 52 lines is one page', lines === 52 && page.sheets === 1, { screenLines: lines, sheets: page.sheets });
@@ -138,7 +168,7 @@ await withHarness(async (app) => {
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.detail ? `  [${String(c.detail).slice(0, 600)}]` : ''}`);
 const passed = checks.filter((c) => c.pass).length;
-const EXPECTED = 5;
+const EXPECTED = 6;
 const all = checks.length === EXPECTED;
 if (!all) console.log(`COUNT: ${checks.length} checks ran, ${EXPECTED} expected`);
 console.log(passed === checks.length && all ? `\nSCRIPT-HYPHEN-WRAP VERIFY: PASS (${checks.length} checks)` : `\nSCRIPT-HYPHEN-WRAP VERIFY: FAIL - ${checks.length - passed}/${checks.length} failed`);
