@@ -46,9 +46,14 @@ async function run(anon) {
       if (SHOTS) fs.writeFileSync(path.join(SHOTS, `${name}.png`), Buffer.from((await app.cdp('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
       if (process.env.CHOOSER_PRINT === '1') console.log(`SHOT ${name} ${(await app.cdp('Page.captureScreenshot', { format: 'jpeg', quality: 50 })).data}`);
     };
+    // the front door's Write: Arbor's and Machina's say Write; Flux's own front says Compose (a real press, as flux-live-successors.mjs)
+    const WRITE_BTN = "[...document.querySelectorAll('button')].find((b) => /^write/i.test((b.getAttribute('aria-label') || b.textContent || '').trim()) && !b.disabled)";
+    const FLUX_DOOR = "document.querySelector('[data-flux-door=compose]:not([data-wait])')";
     const door = async () => {
-      await soft("[...document.querySelectorAll('button')].some((b) => /^write/i.test((b.getAttribute('aria-label') || b.textContent || '').trim()) && !b.disabled)", 20000);
-      await ev("[...document.querySelectorAll('button')].find((b) => /^write/i.test((b.getAttribute('aria-label') || b.textContent || '').trim()) && !b.disabled).click(); true");
+      await soft(`!!(${FLUX_DOOR}) || !!(${WRITE_BTN})`, 25000);
+      const flux = await ev(`(() => { const e = ${FLUX_DOOR}; if (!e) return null; const b = e.getBoundingClientRect(); return { x: Math.round(b.left + b.width / 2), y: Math.round(b.top + b.height / 2) }; })()`);
+      if (flux) { await app.mouseMove(flux.x, flux.y); await app.mouseDown(flux.x, flux.y); await sleep(50); await app.mouseUp(flux.x, flux.y); }
+      else await ev(`(() => { const e = ${WRITE_BTN}; if (!e) return false; e.click(); return true; })()`);
       await soft("/^#\\/page\\//.test(location.hash) && !!document.querySelector('.forward-only-editor')", 12000);
       await sleep(1200);
     };
