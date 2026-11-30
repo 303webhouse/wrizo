@@ -1634,7 +1634,7 @@ export const CANONICAL_CHROME = {
   modeNoticeOff: 'The Rhizome is off',
   modeNoticeBack: 'Turn it back on: {where}.',
   modeNoticeWhere: 'the ⋯ menu › Progress style',
-  modeNoticeQuiet: 'Or turn on Distraction free in Session.',
+  modeNoticeQuiet: 'Or turn on Distraction free in the theme menu.',   // its switch moved there from Session (Nick's Nov 30 review §7)
   sessionQuiet: 'Distraction free',
   sessionQuietHint: 'Turns off every flourish, meter and moving background, in every theme.',
   sessionQuietOn: 'Distraction free is on.',

@@ -16,6 +16,7 @@ import { useTheme } from '../store/theme';
 import { prefersReducedMotion, useAmbianceDial } from '../store/ambianceDial';
 import { GRID, TONES, circuit, rnd, type Pt } from './flux3-layer';
 import { useDistractionFree } from './useDistractionFree';
+import { useCustomOn } from '../store/themeCustom';
 
 export const MAX_POINTS = 3;
 const DPR_CAP = 2;
@@ -89,7 +90,8 @@ export function FluxRoomGround() {
   const flux = useTheme() === 'flux';
   const dial = useAmbianceDial();
   const quiet = useDistractionFree();   // Distraction Free (the flourish spec §7.2): no ground and no current - the room is the flat navy it was before this layer
-  const on = flux && dial > 0 && !quiet;
+  const ground = useCustomOn('ground');   // Customize › Moving ground (store/themeCustom.ts): off, the room is the flat navy
+  const on = flux && dial > 0 && !quiet && ground;
 
   useEffect(() => {
     if (!on) return undefined;
