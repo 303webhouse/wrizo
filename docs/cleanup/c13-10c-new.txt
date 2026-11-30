@@ -1213,6 +1213,7 @@ publishPdfPage=PDF, This Page
 reorgSourcesDocuments=Documents
 reorgSourcesImages=Images
 reorgSourcesLinked=Linked Pages
+reorgSourcesLinked@flux=Linked Docs
 reorgPlanSplit=Split screen
 publishPdfScript=PDF, Whole Script
 publishPdfMissing=No PDF made. The font can’t print: {letters}

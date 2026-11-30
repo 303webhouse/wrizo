@@ -246,6 +246,8 @@ export const FLUX_OVERRIDES = {
     authPanelTag: 'N.01 · INPUT',
     // THE DOOR CARDS: the Board tick's word. It sits here, in the live table, so Flux says Circuit with the reorg's words on or off
     doorTickBoard: 'Circuit',
+    // SOURCES (Nov 30 review section 10): Flux's own word for a Page until the one set of words lands, which says Pages in every theme
+    reorgSourcesLinked: 'Linked Docs',
     // THE PHONE COMPANION (MOBILE-B): the theme's own words for a board (Circuit) and a card (node), as the lines above give them
     mobileBoard: 'Circuit',
     mobileBoards: 'Circuits',
