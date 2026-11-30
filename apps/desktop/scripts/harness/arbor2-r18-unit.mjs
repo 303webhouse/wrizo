@@ -34,7 +34,13 @@ if (src && out) {
   // what the mockup places in the drawing sits on empty ground of the drawing (never over a stroke of it)
   const tsx = fs.readFileSync(new URL('../../src/arbor2/frontLayer.tsx', import.meta.url), 'utf8');
   const rect = (name) => { const m = tsx.match(new RegExp(`export const ${name} = \\{ x: (\\d+), y: (\\d+), w: (\\d+), h: (\\d+) \\}`)); return m ? { x: +m[1], y: +m[2], w: +m[3], h: +m[4] } : null; };
-  const doors = [...tsx.matchAll(/\{ id: '(\w+)', x: (\d+), y: (\d+), w: (\d+), h: (\d+) \}/g)].map((m) => ({ id: m[1], x: +m[2], y: +m[3], w: +m[4], h: +m[5] }));
+  // PARKED 2026-11-30 with U8 and U9 below: this reader takes whole numbers only, and L20 (arbor-lettering-brief §1, doors about 25% bigger)
+  // placed them on quarter and half pixels, so it reads none. Original, verbatim:
+  // const doors = [...tsx.matchAll(/\{ id: '(\w+)', x: (\d+), y: (\d+), w: (\d+), h: (\d+) \}/g)].map((m) => ({ id: m[1], x: +m[2], y: +m[3], w: +m[4], h: +m[5] }));
+  const N = '(\\d+(?:\\.\\d+)?)';
+  const doors = [...tsx.matchAll(new RegExp(`\\{ id: '(\\w+)', x: ${N}, y: ${N}, w: ${N}, h: ${N} \\}`, 'g'))].map((m) => ({ id: m[1], x: +m[2], y: +m[3], w: +m[4], h: +m[5] }));
+  // the picture is read pixel by pixel, so a box with a fraction is widened to the whole pixels it touches (a fraction as an index reads no ink)
+  const whole = (r) => ({ x: Math.floor(r.x), y: Math.floor(r.y), w: Math.ceil(r.x + r.w) - Math.floor(r.x), h: Math.ceil(r.y + r.h) - Math.floor(r.y) });
   const logo = rect('TOP_LOGO');
   const inkIn = (r, pad) => { let n = 0; for (let y = Math.max(0, r.y - pad); y < Math.min(out.height, r.y + r.h + pad); y++) for (let x = Math.max(0, r.x - pad); x < Math.min(out.width, r.x + r.w + pad); x++) if (ink(out, x, y)) n++; return n; };
   // PARKED 2026-11-07 (SUPERSEDED by the r19 build 70fd53de, spec draft 38 §12c, Fable/Nick Nov 4: the logo writes itself out in the sketch's
@@ -46,8 +52,13 @@ if (src && out) {
     !!logo && logo.x >= 0 && logo.y >= 0 && logo.x + logo.w <= out.width / 2 && logo.y + logo.h <= out.height / 2 && (logo.x + logo.w <= LINE.x0 || logo.y >= LINE.y1),
     JSON.stringify({ logo, drawing: [out.width, out.height] }));
   ok('U7 the logo sits on ground the erasing left empty: no ink of the drawing under it', !!logo && inkIn(logo, 0) === 0, logo ? String(inkIn(logo, 0)) : 'no rect');
-  ok('U8 two door boxes are read from frontLayer.tsx', doors.length === 2 && doors[0].id === 'write', JSON.stringify(doors));
-  ok('U9 the doors are INSIDE the drawing and on its empty ground: no ink under either box or within 30 px of it', doors.length === 2 && doors.every((d) => d.x >= 0 && d.y >= 0 && d.x + d.w <= out.width && d.y + d.h <= out.height && inkIn(d, 30) === 0), JSON.stringify(doors.map((d) => inkIn(d, 30))));
+  // PARKED 2026-11-30 (Fable, Nov 30 3:27 am; red on train-l20-1). Originals, verbatim:
+  // ok('U8 two door boxes are read from frontLayer.tsx', doors.length === 2 && doors[0].id === 'write', JSON.stringify(doors));
+  // ok('U9 the doors are INSIDE the drawing and on its empty ground: no ink under either box or within 30 px of it', doors.length === 2 && doors.every((d) => d.x >= 0 && d.y >= 0 && d.x + d.w <= out.width && d.y + d.h <= out.height && inkIn(d, 30) === 0), JSON.stringify(doors.map((d) => inkIn(d, 30))));
+  // SUCCESSORS U8b, U9b: the same two guards, on the L20 boxes. (That each door is drawn, can be pressed and has its name needs a browser:
+  // visual-3-lettering D1, D2 and D6 hold it.)
+  ok('U8b two door boxes, Write first, are read from frontLayer.tsx (a coordinate may have a fraction)', doors.length === 2 && doors[0].id === 'write' && doors[1].id === 'second', JSON.stringify(doors));
+  ok('U9b the doors are INSIDE the drawing and on its empty ground: no ink under either box or within 30 px of it (read on whole pixels)', doors.length === 2 && doors.every((d) => d.x >= 0 && d.y >= 0 && d.x + d.w <= out.width && d.y + d.h <= out.height && inkIn(whole(d), 30) === 0), JSON.stringify(doors.map((d) => inkIn(whole(d), 30))));
 }
 const bad = results.filter((r) => !r.pass);
 console.log(`ARBOR2-R18-UNIT VERIFY: ${bad.length ? 'FAIL' : 'PASS'} (${results.length} checks${bad.length ? `, ${bad.length} failed` : ''})`);
