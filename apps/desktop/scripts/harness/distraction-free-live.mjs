@@ -32,12 +32,26 @@ await withHarness(async (app) => {
   const S = () => ev(PROBE);
   const press = async (sel) => { const p = await ev(`(() => { const b = document.querySelector(${J(sel)}); if (!b) return null; b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`); if (!p) return false; await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y); await sleep(700); return true; };
   const DOCS = '[data-reorg-rail] [data-category="reorg-docs"]';
-  // open Docs, unfold Session, press the switch, close Docs, and let the page settle
+  // PARKED 2026-11-30 (Nick's Nov 30 review §7: Distraction Free's switch moved from Docs › Session to the theme menu). Originals, verbatim:
+  //// open Docs, unfold Session, press the switch, close Docs, and let the page settle
+  //const switchTo = async (pick) => {
+  //  if (!(await S()).out) await press(DOCS);
+  //  if (await ev("document.querySelector('[data-reorg-group=\"session\"] [data-session-fold]')?.getAttribute('aria-expanded') !== 'true'")) await press('[data-reorg-group="session"] [data-session-fold]');
+  //  const pressed = await press(`[data-session-df] [data-toggle="${pick}"]`);
+  //  if ((await S()).out) await press(DOCS);
+  //  await app.mouseMove(700, 20);
+  //  await sleep(2500);
+  //  return pressed;
+  //};
+  // SUCCESSOR: open the theme menu, set its switch, close it, and let the page settle
+  const DOOR = '[data-category="theme"]';
+  const SWITCH = '.wz-theme-picker [data-tc-df] [role="switch"]';
   const switchTo = async (pick) => {
-    if (!(await S()).out) await press(DOCS);
-    if (await ev("document.querySelector('[data-reorg-group=\"session\"] [data-session-fold]')?.getAttribute('aria-expanded') !== 'true'")) await press('[data-reorg-group="session"] [data-session-fold]');
-    const pressed = await press(`[data-session-df] [data-toggle="${pick}"]`);
-    if ((await S()).out) await press(DOCS);
+    if (!(await ev(`!!document.querySelector(${J(SWITCH)})`))) await press(DOOR);
+    const found = await ev(`document.querySelector(${J(SWITCH)})?.getAttribute('aria-checked') ?? null`);
+    let pressed = found !== null;
+    if (found !== null && (found === 'true') !== (pick === 'on')) pressed = await press(SWITCH);
+    if ((await S()).out) await press(DOOR);
     await app.mouseMove(700, 20);
     await sleep(2500);
     return pressed;
@@ -61,7 +75,9 @@ await withHarness(async (app) => {
     await sleep(8000);   // past the opening notice
     const before = await S();
     ok(`${t.name} (premise): her meters are drawn, off`, !before.marked && !before.line && before.meters.length > 0, before);
-    ok(`${t.name} (premise): the switch is in Session and takes the press`, await switchTo('on'), 'On');
+    // PARKED 2026-11-30 with the switch's move. Original, verbatim:
+    // ok(`${t.name} (premise): the switch is in Session and takes the press`, await switchTo('on'), 'On');
+    ok(`${t.name} (premise): the switch is in the theme menu and takes the press`, await switchTo('on'), 'On');
     const on = await S();
     ok(`${t.name} ON: one count line, no meter, notice or switch`, on.marked && on.line && on.meters.length === 0 && !on.notice, on);
     ok(`${t.name} ON: nothing off the page is animating, and no shadow is drawn`, on.moving === 0 && on.shadows === 0, { moving: on.names, shadows: on.shadows });
