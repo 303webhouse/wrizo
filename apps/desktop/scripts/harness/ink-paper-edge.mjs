@@ -3,17 +3,17 @@
 // points keep their frame (x and y over the column's width, y from the text's start), so a margin point is simply x < 0, x > 1 or y < 0.
 // Pen strokes are REAL (CDP pointerType pen); "seen" is read from REAL PIXELS (a screenshot of the spot changes when the ink canvases are hidden).
 //
-// Per run (theme, mode, window):
+// Per run (theme, window), in Draft (the reorg gives Free Write no Ink tool):
 //   H1  her stroke in the column is seen where its stored numbers put it
 //   L1  a stroke wholly in the LEFT margin is saved (every x < 0), where the pen went      L2  and is seen there
 //   R1  a stroke wholly in the RIGHT margin is saved (every x > 1)                          R2  and is seen there
 //   T1  a stroke in the TOP margin, at the top of the page, is saved above the text and seen there
 //   K1  the page's, the scroller's and the editor's rects are what they were before the first margin stroke, and her first stroke's numbers are unchanged
 //   K2  a reload shows the margin strokes where they were drawn
-// And in Draft (the plain page):
 //   S1  a press on the page's scrollbar draws nothing
 //   S2  scrolled, a margin stroke moves with the text (seen at its new place, gone from the old)
-//   M1  a margin stroke armed by a double-click and dragged far left stops at the PAPER's edge (successor to the old stop at the column's edge)
+//   F1  in Free Write (the Typewriter's zoom) the margin stroke is seen at its place
+//   M1  with the pen down, a margin stroke armed by a double-click and dragged far left stops at the PAPER's edge
 //
 // Run (a box turn, or the Actions harness):  node apps/desktop/scripts/harness/ink-paper-edge.mjs
 import fs from 'node:fs';
@@ -83,7 +83,6 @@ async function ready(app, mode) {
 
 const RUNS = [
   { theme: 'plateau', name: 'Arbor Draft 1920', mode: 'draft', w: 1920, h: 1080 },
-  { theme: 'plateau', name: 'Arbor Free Write 1920', mode: 'journal', w: 1920, h: 1080 },
   { theme: 'flux', name: 'Flux Draft 1366', mode: 'draft', w: 1366, h: 768 },
   { theme: 'machina', name: 'Machina Draft 1536', mode: 'draft', w: 1536, h: 706 },
 ];
@@ -123,8 +122,7 @@ await withHarness(async (app) => {
     await app.reload(); await ready(app, run.mode);
     ok(on('K2 a reload shows the margin strokes where they were drawn'), await seen(app, spot.L.x, spot.L.y) && await seen(app, spot.R.x, spot.R.y), { spot });
 
-    if (run.mode !== 'draft') continue;
-    // M1 wants the margin stroke on screen; S2 and S1 come after it
+    // S1 and S2 are with the pen out; F1 goes to Free Write and back, which puts the pen down, so M1 moves what she drew
     const before = (await strokes(app, id)).length;
     const barAt = g.scroll.r - Math.max(2, (g.bar * g.k) / 2);
     await pen(app, barAt, y + 120, 2);
@@ -135,6 +133,22 @@ await withHarness(async (app) => {
     const dy = g.sheet.t - moved.sheet.t;
     ok(on('S2 scrolled, the left margin stroke moves with the text (seen at its new place, gone from the old)'), dy > 20 && await seen(app, spot.L.x, spot.L.y - dy) && !(await seen(app, spot.L.x, spot.L.y)), { dy, at: spot.L });
     await app.evalJs("document.querySelector('.mode-scroll').scrollTop = 0; null"); await sleep(600);
+
+    // Free Write has no Ink tool, but her margin ink stands there too, in the Typewriter's zoom: bring its line to the middle and look
+    await app.evalJs("document.querySelector('.reorg-top .desk-mode-tab[data-mode-key=\"journal\"]')?.click(); null"); await sleep(1500);
+    const at = drew.L && drew.L.points[Math.floor(drew.L.points.length / 2)];
+    let f = await app.evalJs(GEOM), where = null, shown = false;
+    if (f && at) {
+      const delta = (toScreen(f, at).y - (f.scroll.t + f.scroll.h * 0.5)) / (f.k || 1);
+      await app.evalJs(`document.querySelector('.mode-scroll').scrollTop += ${delta}; null`); await sleep(700);
+      f = await app.evalJs(GEOM);
+      where = toScreen(f, at);
+      shown = await seen(app, where.x, where.y);
+    }
+    ok(on('F1 in Free Write the left margin stroke is seen at its place beside her words'), shown && where.x < f.sheet.l, { where, sheet: f && f.sheet, scrollTop: f && f.scrollTop });
+    await app.evalJs("document.querySelector('.reorg-top .desk-mode-tab[data-mode-key=\"draft\"]')?.click(); null"); await sleep(1200);
+    await app.evalJs("document.querySelector('.mode-scroll').scrollTop = 0; null"); await sleep(600);
+    await app.waitFor("!!document.querySelector('.ink-committed[data-ink-permission=\"movable\"]')", { label: 'the pen down', timeout: 8000 }).catch(() => {});
 
     const all0 = await strokes(app, id);
     const li = all0.findIndex((s) => s.points.every((p) => p.x < 0));
@@ -150,7 +164,7 @@ await withHarness(async (app) => {
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : '\n     ' + String(c.detail).slice(0, 900)}`);
-const EXPECTED = 4 * 8 + 3 * 3;
+const EXPECTED = 3 * 12;
 const pass = checks.length === EXPECTED && checks.every((c) => c.pass);
 console.log(pass
   ? `\nINK-PAPER-EDGE VERIFY: PASS (${checks.length} checks)`
