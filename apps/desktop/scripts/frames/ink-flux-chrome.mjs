@@ -38,4 +38,6 @@ export default {
   'ink-board': async (app, ctx) => { await openPage(app, ctx, 'fl-c'); },
   // the beam part way through drawing the Front menu (a still frame in the middle of the draw)
   'ink-beam': async (app, ctx) => { await openPage(app, ctx); await press(app, '.wz-sliver-grip', 160); },
+  // Nick's own screen (1536 x 706), whatever width the job is capturing: does the rail fit, and the top row
+  'ink-short': async (app, ctx) => { await openPage(app, ctx); await app.emulateDpr(1, 1536, 706); await sleep(1200); },
 };
