@@ -86,13 +86,14 @@ function turnsAt(word: string, i: number): boolean {
   return false;
 }
 
-// a word as the pieces a line may turn between; they concatenate back to the word
-function piecesOf(word: string): string[] {
-  if (!HAS_DASH.test(word)) return [word];
+// the words and gaps again, each dashed word cut where a line may turn inside it; they concatenate back to the same text
+function cutAtDashes(runs: readonly string[]): string[] {
   const out: string[] = [];
-  let from = 0;
-  for (let i = 1; i < word.length; i++) if (turnsAt(word, i)) { out.push(word.slice(from, i)); from = i; }
-  out.push(word.slice(from));
+  for (const word of runs) {
+    let from = 0;
+    if (HAS_DASH.test(word)) for (let i = 1; i < word.length; i++) if (turnsAt(word, i)) { out.push(word.slice(from, i)); from = i; }
+    out.push(word.slice(from));
+  }
   return out;
 }
 
@@ -102,22 +103,21 @@ function wrapSegmentLines(segment: string, width: number): string[] {
   const starts = [0];                              // character index each line begins at
   let col = 0;
   let pos = 0;
-  for (const token of s.match(/\S+|\s+/g) ?? []) {
+  const runs: readonly string[] = s.match(/\S+|\s+/g) ?? [];
+  for (const token of HAS_DASH.test(s) ? cutAtDashes(runs) : runs) {   // a line may also turn inside a dashed word
     if (token[0] === ' ' || token[0] === '\t') { col += token.length; pos += token.length; continue; }
-    for (const piece of piecesOf(token)) {
-      let w = piece.length;
-      let at = pos;
-      if (w > width) {                               // longer than the measure [scriptLedger §6]
-        if (col > 0) { starts.push(at); col = 0; }   // it starts on a fresh line...
-        while (w > width) { at += width; starts.push(at); w -= width; }   // ...then breaks at the measure
-        col = w;
-      } else if (col + w > width) {
-        starts.push(pos); col = w;                   // ordinary soft wrap, at a space or a dash
-      } else {
-        col += w;
-      }
-      pos += piece.length;
+    let w = token.length;
+    let at = pos;
+    if (w > width) {                               // longer than the measure [scriptLedger §6]
+      if (col > 0) { starts.push(at); col = 0; }   // it starts on a fresh line...
+      while (w > width) { at += width; starts.push(at); w -= width; }   // ...then breaks at the measure
+      col = w;
+    } else if (col + w > width) {
+      starts.push(pos); col = w;                   // ordinary soft wrap, at a space or a dash
+    } else {
+      col += w;
     }
+    pos += token.length;
   }
   // Sliced from the ORIGINAL segment, so the last line carries the trailing
   // whitespace the wrap calculation ignored and the concatenation is exact.
