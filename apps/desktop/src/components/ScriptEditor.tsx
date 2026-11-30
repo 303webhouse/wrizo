@@ -22,6 +22,8 @@ import { useChromeDissolve, LIVE_FADE_REFS } from './useChromeDissolve';
 import { useLexicon } from '../store/themeLexicon';
 import { DeskFrame, useDeskFrameViewport } from './DeskFrame';
 import { ModeStrip } from './ModeStrip';
+import { WorkshopSide } from '../reorg/split/WorkshopSide';
+import { closeSplit } from '../reorg/split/splitStore';
 import { Sliver, type SliverContent } from './Sliver';
 import { Tutor } from './Tutor';
 import { useSurfaceSelection } from './useSurfaceSelection';
@@ -73,6 +75,9 @@ export function ScriptEditor({ id }: { id: string }) {
   // THE REORG'S TOP RAIL: on only under ?reorg=1 in Machina (reorg/TopRail.tsx); off, this header is byte-for-byte what it was
   const reorgTop = useReorgTop();
   const [showPublish, setShowPublish] = useState(false);
+  // WORKSHOP (Nick, Nov 30; reorg/split/WorkshopSide.tsx), as on a prose page: 'side' = in it with the right side up, 'in' = the side closed. Session state only.
+  const [workshop, setWorkshop] = useState<'off' | 'side' | 'in'>('off');
+  useEffect(() => { setWorkshop('off'); }, [id]);
   // E1 S2 — the same quiet confirmation line PageEditor.tsx's own Publish
   // dialog uses (ActionToast, reused — not a second pattern).
   const publishToast = useActionToast();
@@ -899,7 +904,8 @@ export function ScriptEditor({ id }: { id: string }) {
         <div className="chrome-fade chrome-top sprint-nav" data-reorg-top-row={reorgTop ? 'true' : undefined}>
           {reorgTop ? (
             <TopRail kind="script" entry={initialEntry} beforeWrite={() => { flushScriptNow(); flushNow(); }}
-              stages={<ModeStrip mode="drafting" onSwitch={() => {}} onPublish={() => setShowPublish(true)} freeWriteEnabled={false} reviseEnabled={false} />} />
+              stages={<ModeStrip mode="drafting" onSwitch={() => setWorkshop('off')} onPublish={() => { setWorkshop('off'); setShowPublish(true); }} freeWriteEnabled={false} reviseEnabled={false}
+                workshopActive={workshop !== 'off'} onWorkshop={() => { closeSplit(); setWorkshop('side'); }} />} />
           ) : <>
           {/* the address line: the same LocationCrumb the Page uses, in the board's row shape, so the framed surfaces cannot drift [ScriptEditor §16] */}
           <LocationCrumb entry={initialEntry} project={project} drawer={drawer} title={title} />
@@ -953,6 +959,7 @@ export function ScriptEditor({ id }: { id: string }) {
 
         {portOpen && <PortToBoardSheet sourceIds={[id]} onClose={() => setPortOpen(false)} />}
         {pinOpen && <PinToBoardSheet entryId={id} onClose={() => setPinOpen(false)} />}
+        {reorgTop && workshop === 'side' && <WorkshopSide onClose={() => setWorkshop('in')} />}
 
         {showPublish && (
           <div className="sprint-modal-backdrop" onClick={() => setShowPublish(false)}>

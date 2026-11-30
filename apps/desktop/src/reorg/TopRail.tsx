@@ -6,13 +6,14 @@ import { routeForEntry } from '../store/routeForEntry';
 import { pressTripBack, useBoardTrip } from './split/fullTrip';
 import { addPageLink, flushNow, getDrawer, getJournalEntries, getJournalEntry, getPageLinksOf, getPageLinksTo, getPairedPageId, getProject, getSystemKind, isAutoSet, isPairedPlanBoard, isUnborn, renameDrawer, saveProject, subscribe } from '../store/persistence';
 import { firstLine } from '../store/entryText';
-import { NOTEBOOK } from './railData';
+import { NOTEBOOK, isJournalPage } from './railData';
 import { useProjectName, useWhereSheIs } from './ReorgRail';
 import { partsOfDoc, renamePart } from './partsSeam';
 import { PartsList } from './PartsList';
 import { customVars, useSchemeOnPage } from './colourScheme';
 import { useTheme } from '../store/theme';
 import { REORG } from './flag';
+import { oneWordsFor } from '../store/lexicon/overrides/oneWords';
 import { openSearch } from './search/searchStore';
 
 // THE REORG'S TOP RAIL (plan step 2.1, behind ?reorg=1 in Machina; Fable's GO Nov 19, 4:20 pm; built to Cursor's prototype's top bar,
@@ -72,7 +73,9 @@ function Name({ id, text, editable, onCommit, why }: { id: string; text: string;
   );
 }
 
-// FLUX's crumb reads DRIVE ▸ DOC // TRACK (flux-reorg-spec.md section 3); every other theme keeps its slash
+// FLUX's crumb read DRIVE ▸ DOC // TRACK (flux-reorg-spec.md section 3). THE ONE SET OF WORDS (Nick, Nov 30): every theme's crumb reads Project / Page / Section n of N;
+// with the switch off Flux takes its own shape again (ownCrumb).
+const ownCrumb = (theme: string): boolean => theme === 'flux' && !oneWordsFor(theme);
 const Sep = ({ glyph = '/' }: { glyph?: string }) => <span className="reorg-top-sep" aria-hidden="true">{glyph}</span>;
 
 /** The Project's name: a live Drawer's is editable; the Notebook and Unfiled are places. */
@@ -256,33 +259,35 @@ function PageNamesImpl({ entry, canRename, beforeWrite }: NamesProps) {
   const arbor = theme === 'plateau';
   // FLUX (spec sections 3 and 6): the Track's name, then its readout TRK n/m; its tag is a bracketed code and a 3 px bar in its signal, or her own colour's bar with [##]
   const flux = theme === 'flux';
-  const trackCount = (
+  const own = ownCrumb(theme);
+  // in the Journal there are no Sections to open (Nick, Nov 30; section 8): the count reads, and opens nothing
+  const trackCount = isJournalPage(latest) ? <span className="reorg-top-part-count" data-top-part-count>{fill(t('reorgTopPartOf'), { n: parts.here, m: parts.parts.length })}</span> : (
     <button type="button" className={`reorg-top-part-count${dropped ? ' is-open' : ''}`} data-top-part-count aria-expanded={dropped}
       title={t('reorgTopPartsDrop')} onClick={() => setDropped((v) => !v)}>{fill(t('reorgTopPartOf'), { n: parts.here, m: parts.parts.length })}</button>
   );
   return (
     <nav className="reorg-top-names" aria-label={t('reorgTopWhere')}>
       <ProjectName entry={latest} />
-      <Sep glyph={flux ? '▸' : undefined} />
+      <Sep glyph={own ? '▸' : undefined} />
       <Name id="doc" text={docName} editable={canRename}
         onCommit={(v) => write(() => {
           // a Doc she made is renamed through its set's title (an existing field); a one-Part Doc's name is its page's own (pageSettings.name)
           if (made) { const set = getProject(parts.doc.set!.id); if (set && v.trim()) saveProject({ ...set, title: v.trim() }); }
           else renamePart(latest.id, v);
         })} />
-      <Sep glyph={flux ? '//' : undefined} />
+      <Sep glyph={own ? '//' : undefined} />
       <span className="reorg-top-part" data-top-part>
-        {!flux && trackCount}
+        {!own && trackCount}
         {dropped && <PartsDrop entry={latest} beforeLeave={beforeWrite} onClose={() => setDropped(false)} />}
         {made && part && (
           <>
-            {!flux && <span className="reorg-top-dot" aria-hidden="true">·</span>}
+            {!own && <span className="reorg-top-dot" aria-hidden="true">·</span>}
             {arbor && part.color && <span className="reorg-top-tag" data-top-tag={part.color} aria-hidden="true" />}
             {flux && (part.color || part.hex) && <span className="reorg-top-tag" data-top-tag={part.hex ? 'hex' : part.color ?? undefined} data-quiet={part.hex && customVars(part.hex)['--part-hex-edge-dark'] !== part.hex ? 'true' : undefined} aria-hidden="true" style={part.hex ? customVars(part.hex) as CSSProperties : undefined} />}
             <Name id="part" text={part.name || t('reorgUntitled')} editable={canRename} onCommit={(v) => write(() => renamePart(latest.id, v))} />
           </>
         )}
-        {flux && trackCount}
+        {own && trackCount}
       </span>
     </nav>
   );
@@ -311,7 +316,7 @@ function BoardTop({ entry, views, boardName, boardAfter }: Pick<TopRailProps, 'e
   useStoreTick();
   const { t } = useDeskLexicon();
   const [connecting, setConnecting] = useState(false);
-  const flux = useTheme() === 'flux';
+  const own = ownCrumb(useTheme());
   const latest = getJournalEntry(entry.id) ?? entry;
   const docs = boardDocs(latest);
   const place = !docs.length ? t('reorgTopPlaceNoDoc') : docs.length === 1 ? fill(t('reorgTopPlaceOne'), { name: docs[0].name || t('reorgUntitled') }) : fill(t('reorgTopPlaceMany'), { n: docs.length });
@@ -331,9 +336,9 @@ function BoardTop({ entry, views, boardName, boardAfter }: Pick<TopRailProps, 'e
       {tripPage && <button type="button" className="reorg-top-back" data-top-back="" onClick={goBack}>{t('reorgFullBack')}</button>}
       <nav className="reorg-top-names" aria-label={t('reorgTopWhere')}>
         <ProjectName entry={latest} />
-        <Sep glyph={flux ? '▸' : undefined} />
+        <Sep glyph={own ? '▸' : undefined} />
         <span className="reorg-top-name reorg-top-board" data-top-name="board" data-editable="true">{boardName}</span>
-        <Sep glyph={flux ? '//' : undefined} />
+        <Sep glyph={own ? '//' : undefined} />
         <span className="reorg-top-place" data-top-place>{place}</span>
         {boardAfter}
       </nav>

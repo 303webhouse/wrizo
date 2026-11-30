@@ -50,6 +50,10 @@ import { exportPageFiles, exportBinderDocument, exportEverythingDocument } from 
 import { triggerDownload } from '../store/download';
 import { DeskFrame, useDeskFrameViewport } from '../components/DeskFrame';
 import { ModeStrip } from '../components/ModeStrip';
+import { WorkshopSide } from '../reorg/split/WorkshopSide';
+import { isJournalPage } from '../reorg/railData';
+import { oneWordsFor } from '../store/lexicon/overrides/oneWords';
+import { closeSplit, splitBlocked } from '../reorg/split/splitStore';
 import { Sliver, CAPTURE_ITEMS, type SliverContent } from '../components/Sliver';
 import { Tutor } from '../components/Tutor';
 import { GoalGlow } from '../components/GoalGlow';
@@ -131,7 +135,10 @@ function PageEditorView({ id }: { id: string }) {
   // THE REORG'S TOP RAIL: on only under ?reorg=1 in Machina (reorg/TopRail.tsx); off, this header is byte-for-byte what it was
   const reorgTop = useReorgTop();
   // FLUX's bar keeps CIRCUITS → as a live door (flux-reorg-spec.md section 3); elsewhere the reorg's bar holds only its strut
-  const fluxBar = useTheme() === 'flux';
+  const barTheme = useTheme();
+  const fluxBar = barTheme === 'flux';
+  // THE ONE SET OF WORDS (Nick, Nov 30): the writing modes end in the Boards switch in every theme (it was Flux's alone; elsewhere its box was a hidden strut)
+  const boardsSwitch = fluxBar || oneWordsFor(barTheme);
   const reorgUplink = useReorgPiece('uplink');
   // non-null only while this surface has no row yet; every use below reads "if this page is still unborn", so the born path is the ordinary one, and `entry` resolves from the unborn slot meanwhile [PageEditor §1]
   const unborn = useUnborn(id);
@@ -184,6 +191,8 @@ function PageEditorView({ id }: { id: string }) {
   // they themselves left the page in it.
   const modeKey = `wrizo-mode-page-${id}`;
   const [mode, setMode] = useState<EditorMode>(() => {
+    // THE JOURNAL ALWAYS OPENS IN FREE WRITE (Nick, Nov 30; nov30-review-plan.md section 8), whatever stage she last left that page in; she may change stage once it is open
+    if (reorgTop && realEntry && isJournalPage(realEntry)) return 'journal';
     const saved = localStorage.getItem(modeKey);
     if (saved === 'journal' || saved === 'drafting' || saved === 'revise') return saved;
     // W2: a page opened by "Write this" is written FOR a card, in Free Write (birth() leaves the device its own `journal` mark, so a reload agrees)
@@ -213,6 +222,9 @@ function PageEditorView({ id }: { id: string }) {
   // THE REORG: the whole-Doc publishing view laid over the paper (reorg/PublishView.tsx). Session state only: saved nowhere, and gone when she leaves the page.
   const [publishing, setPublishing] = useState(false);
   useEffect(() => { setPublishing(false); }, [entry.id]);
+  // WORKSHOP (Nick, Nov 30; reorg/split/WorkshopSide.tsx): 'side' = she is in it with the right side up, 'in' = she closed the side and stayed. Session state only, like publishing: saved nowhere.
+  const [workshop, setWorkshop] = useState<'off' | 'side' | 'in'>('off');
+  useEffect(() => { setWorkshop('off'); }, [entry.id]);
   // E1 S2 — Publish's own quiet confirmation line (the existing ActionToast
   // pattern, reused per the brief's own "don't invent a new one" instruction).
   const publishToast = useActionToast();
@@ -504,6 +516,8 @@ function PageEditorView({ id }: { id: string }) {
   // her text. The event comes from src/flux3/FluxJackedIn.tsx; nothing else sends it, so every other theme is untouched.
   const switchModeRef = useRef(switchMode);
   switchModeRef.current = switchMode;
+  // Free Write, however she gets there, is outside Workshop
+  useEffect(() => { if (mode === 'journal') setWorkshop('off'); }, [mode]);
   // #146: the Guide sends her here to write (reorg/pageStage.ts openInText): a page already on screen in Free Write leaves it for Draft
   useEffect(() => {
     const onText = (e: Event) => { if ((e as CustomEvent).detail === id) switchModeRef.current('drafting'); };
@@ -1380,9 +1394,16 @@ function PageEditorView({ id }: { id: string }) {
             {reorgTop ? (
               <TopRail kind="page" entry={entry} canRename={!unborn} beforeWrite={() => { flush(); flushNow(); }}
                 // the PLAN door leaves the bar; a hidden strut keeps its height in its own place, so the row (and the page under it) never moves
-                stages={<ModeStrip mode={mode} onSwitch={(m) => { setPublishing(false); switchMode(m); }} publishActive={publishing}
-                  onPublish={() => { if (publishing) setPublishing(false); else if (!unborn) { flush(); flushNow(); setPublishing(true); } }}
-                  end={fluxBar
+                stages={<ModeStrip mode={mode} onSwitch={(m) => { setPublishing(false); setWorkshop('off'); switchMode(m); }} publishActive={publishing}
+                  onPublish={() => { if (publishing) setPublishing(false); else if (!unborn) { flush(); flushNow(); setWorkshop('off'); setPublishing(true); } }}
+                  workshopActive={workshop !== 'off'} onWorkshop={() => {
+                    // Free Write only goes forward, so Workshop reads from Draft; a split does not stand over the Typewriter, so there she is in Workshop and told why the side stayed shut
+                    const blocked = mode !== 'journal' && splitBlocked(mode) === 'typewriter';
+                    setPublishing(false); closeSplit(); if (mode === 'journal') switchMode('drafting');
+                    setWorkshop(blocked ? 'in' : 'side');
+                    return blocked ? dt('reorgSplitNoTypewriter') : null;
+                  }}
+                  end={boardsSwitch
                     ? <button type="button" className="btn-quiet page-plan-door" data-page-plan-door onClick={openPlanBoard}>{dt('pagePlanDoor')} <span aria-hidden="true">→</span></button>
                     : <button type="button" tabIndex={-1} aria-hidden="true" className="btn-quiet page-plan-door" data-top-strut>{dt('pagePlanDoor')} <span>→</span></button>} />} />
             ) : <>
@@ -1511,6 +1532,7 @@ function PageEditorView({ id }: { id: string }) {
         {headingPopEl}
         {structureConfirmDialog}
         {pageFaceSheets}
+        {reorgTop && workshop === 'side' && !publishing && <WorkshopSide onClose={() => setWorkshop('in')} />}
       </div>
     );
   }

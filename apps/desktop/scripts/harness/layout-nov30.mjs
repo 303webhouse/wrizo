@@ -1,0 +1,68 @@
+// LAYOUT, NICK'S NOV 30 REVIEW (POLISH; claude/nov30-review-plan.md section 3; Fable's order of Nov 30 2:15 pm). Read live in each theme on the redesign
+// as it ships (?reorg=1), in Draft, at 1920 x 1080 (where the window has room for both menus, so only the rule can close one).
+//
+//   L1  the rail's pop-out stands; opening the Front menu closes it
+//   L2  the Front menu stands; opening a rail pop-out closes it
+//   L3  a new Page is born at 11 pt (Flux too)
+//
+// Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/layout-nov30.mjs
+import { withHarness } from '../runtime-verify.mjs';
+
+const checks = [];
+const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const THEMES = [['plateau', 'Arbor'], ['flux', 'Flux'], ['machina', 'Machina']];
+
+const STATE = `(() => ({
+  front: document.querySelector('.desk-frame-host .wz-sliver')?.getAttribute('data-open') === 'true',
+  pop: !!document.querySelector('.wz-cascade-panel[data-visible="true"]:not([data-leaving])'),
+}))()`;
+const press = (app, sel) => app.evalJs(`(() => { const b = document.querySelector(${JSON.stringify(sel)}); if (!b) return false; b.click(); return true; })()`);
+const POP = '.wz-reorg-rail [data-category="reorg-docs"]';
+const GRIP = '.desk-frame-host .wz-sliver-grip';
+
+await withHarness(async (app) => {
+  await app.emulateDpr(1, 1920, 1080);
+  await app.goto('/');
+  await app.evalJs("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); null");
+  await app.reload();
+  await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'Desk' });
+  await app.evalJs("window.wrizoCreateJournalPage({ id: 'ly-1', text: 'A page.', createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'loose' }); window.wrizoFlushNow(); null");
+
+  for (const [theme, name] of THEMES) {
+    await app.evalJs(`window.wrizoTheme.set('${theme}'); localStorage.setItem('wrizo-mode-page-ly-1', 'drafting'); history.replaceState(null, '', '/?reorg=1#/page/ly-1'); null`);
+    await app.reload();
+    await app.waitFor("!!document.querySelector('.reorg-top') && !!document.querySelector('.wz-sliver-grip')", { label: `${name}: the page`, timeout: 20000 }).catch(() => {});
+    await sleep(1200);
+    if ((await app.evalJs(STATE)).front) { await press(app, GRIP); await sleep(700); }
+
+    await press(app, POP); await sleep(900);
+    const a0 = await app.evalJs(STATE);
+    await press(app, GRIP); await sleep(1000);
+    const a1 = await app.evalJs(STATE);
+    ok(`L1 [${name}]: opening the Front menu closes the rail's pop-out`, a0.pop && !a0.front && a1.front && !a1.pop, { a0, a1 });
+
+    await press(app, POP); await sleep(1000);
+    const a2 = await app.evalJs(STATE);
+    ok(`L2 [${name}]: opening a rail pop-out closes the Front menu`, a1.front && a2.pop && !a2.front, { a1, a2 });
+
+    await app.evalJs("history.replaceState(null, '', '/?reorg=1#/page/new'); null");
+    await app.reload();
+    await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: `${name}: a new page`, timeout: 20000 }).catch(() => {});
+    await sleep(900);
+    const had = await app.evalJs("(JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]')).map((e) => e.id)");
+    await app.evalJs("document.querySelector('.forward-only-editor')?.focus(); null");
+    await app.type('first words here ');
+    await sleep(700);
+    await app.evalJs('window.wrizoFlushNow(); null');
+    await sleep(400);
+    const born = await app.evalJs("(JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]')).map((e) => ({ id: e.id, size: e.pageSettings && e.pageSettings.size }))");
+    const fresh = born.filter((e) => !had.includes(e.id));
+    ok(`L3 [${name}]: a new Page is born at 11 pt`, fresh.length === 1 && fresh[0].size === 11, { fresh });
+  }
+});
+
+let bad = 0;
+for (const c of checks) { console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  -- ${c.detail.slice(0, 500)}`}`); if (!c.pass) bad += 1; }
+console.log(bad ? `\nLAYOUT-NOV30 VERIFY: FAIL - ${bad}/${checks.length} failed` : `\nLAYOUT-NOV30 VERIFY: PASS (${checks.length} checks)`);
+process.exit(bad || !checks.length ? 1 : 0);

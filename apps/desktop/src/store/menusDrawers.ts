@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { liveQuery, registerLiveSite } from './liveDom';
 import { onePanelAt } from './pageScale';
 import { FLUX3 } from '../flux3/flag';
+import { reorgFor } from '../reorg/flag';
 
 // the two-drawer law: coexistence is a decision about both drawers, so it lives in one store (the useSyncExternalStore pub-sub shape); measuring here is a policy, not an anchor [menusDrawers §1]
 
@@ -135,7 +136,9 @@ export function requestOpen(id: DrawerId): DrawerId | null {
   if (id !== 'tutor') {
     const other: DrawerId = id === 'cascade' ? 'tools' : 'cascade';
     // `stands`, not `openDrawer`: openDrawer is only the MOST RECENT opener, so after cascade -> Tutor -> Tools it reads 'tutor' and the width law would never see the cascade still standing.
-    mustClose = stands.has(other) && !canCoexist() ? other : null;
+    // THE FRONT MENU AND THE RAIL'S POP-OUT CLOSE EACH OTHER (Nick, Nov 30; nov30-review-plan.md section 3), with the redesign on, however wide the window; with it off, only where both cannot stand
+    const pair = typeof document !== 'undefined' && reorgFor(document.documentElement.getAttribute('data-theme'));
+    mustClose = stands.has(other) && (pair || !canCoexist()) ? other : null;
     if (mustClose) { stands.delete(mustClose); closers.get(mustClose)?.(); }
   }
   stands.add(id);
