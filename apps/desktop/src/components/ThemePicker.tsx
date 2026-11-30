@@ -25,7 +25,7 @@ interface ThemeCardDef {
 }
 
 // Arbor: a few strokes at rest (the plate), and on hover/focus the full rhizome, drawn over the word with a knot at each tip [ThemePicker §2]
-function ArborPlate() {
+export function ArborPlate() {
   return (
     <svg className="wz-theme-plate-rhizome" viewBox="0 0 280 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <g fill="none" stroke="currentColor" strokeWidth="1.15" strokeLinecap="round">
@@ -46,7 +46,7 @@ function ArborPlate() {
   );
 }
 
-function ArborGrow() {
+export function ArborGrow() {
   const { shoots, knots } = useMemo(() => tileRhizome(), []);
   return (
     <svg className="wz-theme-plate-grow" viewBox="0 0 130 180" preserveAspectRatio="none" aria-hidden="true">
@@ -59,7 +59,7 @@ function ArborGrow() {
 // Machina - the run. Twenty units like the theme's own Run strip, six done at rest, the brass notch on the first unfinished one; on hover/focus the strip RUNS to its close once (the units fill, the notch travels to the end, the strip turns brass, "RUN CLOSED"). Not a flash - no budget; the still frame holds the closed Run.
 const MACHINA_PLATE_UNITS = 20;
 const MACHINA_PLATE_DONE = 6;
-function MachinaPlate() {
+export function MachinaPlate() {
   return (
     <>
       <div className="wz-theme-plate-run" aria-hidden="true">
@@ -117,13 +117,23 @@ function FluxPlate({ word, run }: { word: string; run: ReturnType<typeof useChec
   );
 }
 
+/** Flux's tile at rest, for a theme not yet open: the corner brackets, no run (flourish-v3 §4: the chooser's small locked tile). */
+export function FluxLockedPlate() {
+  return (
+    <>
+      <span className="wz-theme-plate-bracket wz-theme-plate-bracket-tl" aria-hidden="true" />
+      <span className="wz-theme-plate-bracket wz-theme-plate-bracket-br" aria-hidden="true" />
+    </>
+  );
+}
+
 // Nomad's picture: night, the red horizon, a braid and glyphs drawn in the sand. The glyphs are invented marks, from no real script.
 function braid(phase: number): string {
   let d = '';
   for (let x = 14; x <= 116; x += 3) d += `${d ? 'L' : 'M'}${x} ${(142 + 6.5 * Math.sin(x / 8 + phase)).toFixed(1)}`;
   return d;
 }
-function NomadPlate() {
+export function NomadPlate() {
   return (
     <svg className="wz-theme-plate-art" viewBox="0 0 130 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <path d="M0 103 H130" stroke="#E0503A" strokeWidth="1.6" />
@@ -149,7 +159,7 @@ function NomadPlate() {
 }
 
 // Volant's picture: the nearly white plane, straight strokes, the orb.
-function VolantPlate() {
+export function VolantPlate() {
   return (
     <svg className="wz-theme-plate-art" viewBox="0 0 130 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <g stroke="#AEB8C2" strokeWidth="1" fill="none">

@@ -110,6 +110,8 @@ export type DeskTermId =
   | 'flux3LinkOne' | 'flux3LinkMany' | 'flux3ChecksumOk' | 'flux3TheatreHuman' | 'flux3TheatreInk' | 'flux3ReadLevel' | 'flux3ReadZoom' | 'flux3ZoomReset' | 'flux3ReadLast' | 'flux3KindPreset'
   // FLUX3 S2 - the Schema's Stack and hologram (src/flux3/FluxStack.tsx, behind ?flux3=1): the Stack button's word and the level readout's two words
   | 'flux3ViewStack' | 'flux3ViewHologram' | 'flux3WordOne' | 'flux3WordMany' | 'flux3BlockOne' | 'flux3BlockMany' | 'flux3PortConnectAnother' | 'flux3PortDisconnect' | 'flux3Checkpoint' | 'themeNotYet' | 'themeNomadNotYet' | 'themeVolantNotYet' | 'themeRunClosed'
+  // THE FIRST-OPEN CHOOSER (flourish-v3 §4)
+  | 'chooserHead' | 'chooserBody' | 'chooserStart' | 'chooserReward' | 'chooserGate' | 'chooserMore' | 'chooserFluxAt'
   // THE REORG'S RAIL (src/reorg/, behind ?reorg=1 in Machina): new words only, no rename; the rail mounts in Machina alone, so each reads its Machina word
   | 'reorgUnfiled' | 'reorgAllProjects' | 'reorgNewProject' | 'reorgDocOne' | 'reorgDocMany' | 'reorgPin' | 'reorgUnpin' | 'reorgPinnedGroup' | 'reorgUnpinnedGroup'
   | 'reorgPinsLabel' | 'reorgPinsAsList' | 'reorgPinsAsBoxes' | 'reorgWhereLabel' | 'reorgBoxOpen'

@@ -2,7 +2,6 @@ import { useEffect, type MutableRefObject, type Dispatch, type SetStateAction } 
 import { setFirstRunComplete } from '../../store/firstRun';
 import { setFirstRunGateActive } from '../../store/firstRunGateActive';
 import { useMonotonicWordCount } from '../../components/FirstRunGate';
-import type { ThemeId } from '../../store/theme';
 
 // HB1 F1 — the gate's fixed instrument: 100 whitespace-delimited words.
 export const FIRST_RUN_WORD_TARGET = 100;
@@ -23,11 +22,12 @@ export function useFirstRunGate({ framed, firstRunGateRequested, gateUnlocked, t
     return () => setFirstRunGateActive(false);
   }, [gateActive]);
 
-  const handleChooseTheme = (themeId: ThemeId) => {
-    void themeId; // setTheme already applied by UnlockCeremony itself
+  // flourish-v3 §4: she chose her theme before she wrote (ThemeChooser), so the 100th word opens the desk itself - no second choice
+  useEffect(() => {
+    if (!gateReached) return;
     setFirstRunComplete(true);
     setGateUnlocked(true);
-  };
+  }, [gateReached, setGateUnlocked]);
 
-  return { gateActive, gateWords, gateReached, handleChooseTheme };
+  return { gateActive, gateWords, gateReached };
 }
