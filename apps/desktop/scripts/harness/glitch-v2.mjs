@@ -45,12 +45,13 @@ try { await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
   const soft = async (expr, timeout = 15000) => { try { await app.waitFor(expr, { label: expr.slice(0, 60), timeout }); return true; } catch { return false; } };
   const shot = async (name) => { if (SHOTS) fs.writeFileSync(path.join(SHOTS, `${name}.png`), Buffer.from((await app.cdp('Page.captureScreenshot', { format: 'png' })).data, 'base64')); };
-  const open = async ({ off = false, df = false, flicker = true, dial = 50, reduced = false, mode = 'drafting', w = 1366, h = 768 } = {}) => {
+  const open = async ({ tears = false, off = false, df = false, flicker = true, dial = 50, reduced = false, mode = 'drafting', w = 1366, h = 768 } = {}) => {
     await app.emulateDpr(1, w, h);
     await ev('window.__f3IdleShift = 0; location.hash = "#/"; true'); await sleep(300);
     await ev(`(() => { const s = JSON.parse(localStorage.getItem('wrizo-writing-settings') || '{}'); Object.assign(s, { instrumentsOn: true, progress: 'words', themeTracker: true, progressStyle: 'bar', flicker: ${flicker}, typewriter: false }); localStorage.setItem('wrizo-writing-settings', JSON.stringify(s));
       localStorage.setItem('wrizo-writing-goal-lines', JSON.stringify({ n: 500, unit: 'words' }));
-      const p = JSON.parse(localStorage.getItem('wrizo-reorg-prefs') || '{}'); delete p.writing; delete p.flourishOff; delete p.distractionFree; const at = new Date().toISOString();
+      const p = JSON.parse(localStorage.getItem('wrizo-reorg-prefs') || '{}'); delete p.writing; delete p.flourishOff; delete p.distractionFree; delete p.screenTears; const at = new Date().toISOString();
+      if (${tears}) p.screenTears = { at, on: true };   // flourish-v3 §2: the bands need her switch
       if (${off}) p.flourishOff = { at, fieldAt: { flux: at }, flux: true }; if (${df}) p.distractionFree = { at, on: true }; localStorage.setItem('wrizo-reorg-prefs', JSON.stringify(p));
       localStorage.setItem('wrizo-theme', 'flux'); localStorage.setItem('wrizo-ambiance-dial', ${J(String(dial))}); localStorage.setItem('wrizo-mode-page-${ID}', ${J(mode)}); history.replaceState(null, '', '/#/page/${ID}'); return true; })()`);
     await app.cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: reduced ? 'reduce' : 'no-preference' }] });
@@ -78,23 +79,29 @@ try { await withHarness(async (app) => {
   const one = await watch(40, 8500);
   await stop();
   const own = new Set(TEXT.split(/[^\p{L}\p{N}'’]+/u));
-  ok(`S1 30 s still: one word a beat, her page only, no band (${one.beats.length} beats)`, one.beats.length >= 2 && one.beats.every((b) => b.words.length === 1 && !b.band && own.has(b.words[0])), J(one.beats.slice(0, 5)));
+  // SUPERSEDED (flourish-v3 brief §1, Nick, Nov 28: glitches anywhere once she is idle, and each beat picks its size and place - a few words, a region, a paragraph, or both). The original line, verbatim:
+  // ok(`S1 30 s still: one word a beat, her page only, no band (${one.beats.length} beats)`, one.beats.length >= 2 && one.beats.every((b) => b.words.length === 1 && !b.band && own.has(b.words[0])), J(one.beats.slice(0, 5)));
+  ok(`S1 [v3 successor] 30 s still: beats come, none with a band, the bands off (${one.beats.length} beats)`, one.beats.length >= 2 && one.beats.every((b) => b.words.length >= 1 && !b.band), J(one.beats.slice(0, 5).map((b) => b.words.length)));
 
+  await open({ tears: true });   // flourish-v3 §2: the bands are v2's, as built, with her switch on
+  const g1 = await ev(GEO);
   const top = await watch(1000, 7000);
   const during = await (async () => { for (let i = 0; i < 60; i += 1) { const g = await ev(GEO); if (g.bands.length) return g; await sleep(50); } return ev(GEO); })();
   await shot('glitch-ceiling-1366');
   await stop();
   const chromeWords = top.beats.flatMap((b) => b.words).filter((w) => !own.has(w));
-  ok(`S3 15 min still: three or four words a beat, chrome text among them, a band every beat (${top.beats.length} beats)`, top.beats.length >= 3 && top.beats.filter((b) => b.words.length >= 3).length >= top.beats.length - 1 && top.beats.every((b) => b.words.length <= 4 && b.band) && chromeWords.length > 0, J({ words: top.beats.map((b) => b.words.length), chrome: chromeWords.slice(0, 6) }));
+  // SUPERSEDED (flourish-v3 brief §1: a beat's size is its kind's, not a count of three or four words). The original line, verbatim:
+  // ok(`S3 15 min still: three or four words a beat, chrome text among them, a band every beat (${top.beats.length} beats)`, top.beats.length >= 3 && top.beats.filter((b) => b.words.length >= 3).length >= top.beats.length - 1 && top.beats.every((b) => b.words.length <= 4 && b.band) && chromeWords.length > 0, J({ words: top.beats.map((b) => b.words.length), chrome: chromeWords.slice(0, 6) }));
+  ok(`S3 [v3 successor, screen tears on] 15 min still: a band every beat and chrome text among the words (${top.beats.length} beats)`, top.beats.length >= 3 && top.beats.every((b) => b.band) && chromeWords.length > 0, J({ words: top.beats.map((b) => b.words.length), chrome: chromeWords.slice(0, 6) }));
   const gaps = top.beats.slice(1).map((b, i) => Math.round(b.t - top.beats[i].t));
   ok(`LAW beats are never closer than the stage's spacing (closest ${gaps.length ? Math.min(...gaps) : '-'} ms at the ceiling, ${one.beats.length > 1 ? Math.round(one.beats[1].t - one.beats[0].t) : '-'} ms at 30 s)`, gaps.length >= 2 && Math.min(...gaps) >= 1100 && one.beats.slice(1).every((b, i) => b.t - one.beats[i].t >= 2450), J(gaps));
   const clearOfPage = (g) => g.bands.every((b) => b.bottom <= g.page.top || b.top >= g.page.bottom || b.right <= g.page.left + 1 || b.left >= g.page.right - 1);
   ok(`PAGE the band's slip never covers the page; its two fringes cross the window; text and selection unchanged (band ${during.bands.length ? during.bands[0].bottom - during.bands[0].top : '-'} px)`,
     during.bands.length >= 1 && during.bands.every((b) => /url\(/.test(b.filter) && b.bottom - b.top <= Math.floor(during.vh * 0.25) + 1) && clearOfPage(during) && during.fringes.length === 2 && during.fringes.every((f) => f.left <= 0 && f.right >= during.vw - 1)
-    && during.text === g0.text && J(during.sel) === J(g0.sel) && J(during.page) === J(g0.page), J({ bands: during.bands, page: during.page }));
+    && during.text === g1.text && J(during.sel) === J(g1.sel) && J(during.page) === J(g1.page), J({ bands: during.bands, page: during.page }));
 
   // SLIP: the same strip of the rail read before, during and after a band that is held over it
-  await open();
+  await open({ tears: true });
   await ev("window.__rnd = Math.random; true");
   const railBox = await ev("(() => { const r = (document.querySelector('[data-reorg-rail]') || document.querySelector('.desk-rail')).getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(innerHeight * 0.3), width: Math.max(24, Math.round(r.width)), height: 120 }; })()");
   const clip = async () => (await app.cdp('Page.captureScreenshot', { format: 'png', clip: { ...railBox, scale: 1 } })).data;
@@ -142,7 +149,9 @@ try { await withHarness(async (app) => {
     const row = document.querySelector('[data-session-row="meterstyle"]').getBoundingClientRect();
     return [...document.querySelectorAll('[data-session-hint]')].map((h) => { const s = getComputedStyle(h), r = document.createRange(); r.selectNodeContents(h); const t = r.getBoundingClientRect(); const a = lum(s.color), b = lum(solid(h));
       return { size: parseFloat(s.fontSize), left: Math.round(t.left - row.left), right: Math.round(row.right - t.right), contrast: Math.round(100 * (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) / 100 }; }); })()`);
-  ok('DOCS the two hint lines are small print inside the menu (13 px at most, 10 px clear of both sides, 4.5:1)', hints.length === 2 && hints.every((h) => h.size <= 13 && h.left >= 10 && h.right >= 10 && h.contrast >= 4.5), J(hints));
+  // SUPERSEDED (flourish-v3 brief §2: a third row, Screen tears, with its own hint). The original line, verbatim:
+  // ok('DOCS the two hint lines are small print inside the menu (13 px at most, 10 px clear of both sides, 4.5:1)', hints.length === 2 && hints.every((h) => h.size <= 13 && h.left >= 10 && h.right >= 10 && h.contrast >= 4.5), J(hints));
+  ok('DOCS [v3 successor] the three hint lines are small print inside the menu (13 px at most, 10 px clear of both sides, 4.5:1)', hints.length === 3 && hints.every((h) => h.size <= 13 && h.left >= 10 && h.right >= 10 && h.contrast >= 4.5), J(hints));
   await clickEl('[data-session-row="meterstyle"] [data-pick="bar"]'); await sleep(500);
   const wrote = await ev("({ off: (JSON.parse(localStorage.getItem('wrizo-reorg-prefs') || '{}').flourishOff || {}).flux, plain: !!document.querySelector('[data-plain-meter]') })");
   ok('DOCS Session has Meter style and Flicker, in that order under the tracker, with their lines; Bar writes flourishOff.flux and the plain meter shows',

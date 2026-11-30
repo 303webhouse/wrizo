@@ -92,8 +92,14 @@ try {
     themeUnlock.isThemeOpen('flux', STATUS, 'flux') === true, '');
 
   // T2 — a theme the server marked open reads open (the server's own job now, not re-derived here)
-  ok('T2: a theme the server marked open (machina: threshold met OR grandfathered, the server\'s own computation) reads open',
-    themeUnlock.isThemeOpen('machina', STATUS, 'plateau') === true, '');
+  // SUPERSEDED (flourish-v3 brief §4: Machina is open from the start, so it no longer shows that the server's map is read). The original, verbatim:
+  // ok('T2: a theme the server marked open (machina: threshold met OR grandfathered, the server\'s own computation) reads open',
+  // themeUnlock.isThemeOpen('machina', STATUS, 'plateau') === true, '');
+  const FLUX_OPEN = { ...STATUS, open: { ...STATUS.open, flux: true } };
+  ok('T2 [v3 successor]: a theme the server marked open (flux: its threshold met, the server\'s own computation) reads open',
+    themeUnlock.isThemeOpen('flux', FLUX_OPEN, 'plateau') === true, '');
+  ok('T14: Arbor and Machina are open from the start - with no data at all, whatever theme is in use',
+    themeUnlock.isThemeOpen('machina', null, 'flux') === true && themeUnlock.isThemeOpen('plateau', null, 'flux') === true, '');
 
   // T3 — locked: the server did not mark it open, and it is not current
   ok('T3: a theme the server did NOT mark open, and is not current, is LOCKED (flux, current theme is plateau)',
@@ -225,7 +231,9 @@ try {
       if (m.expect === 'T1') {
         if (mUnlock.isThemeOpen('flux', STATUS, 'flux') !== true) red.push('T1');
       } else if (m.expect === 'T2') {
-        if (mUnlock.isThemeOpen('machina', STATUS, 'plateau') !== true) red.push('T2');
+        // SUPERSEDED with T2 (flourish-v3 §4), verbatim:
+        // if (mUnlock.isThemeOpen('machina', STATUS, 'plateau') !== true) red.push('T2');
+        if (mUnlock.isThemeOpen('flux', { ...STATUS, open: { ...STATUS.open, flux: true } }, 'plateau') !== true) red.push('T2');
       } else if (m.expect === 'T5') {
         if (mUnlock.wordsToUnlock('flux', overThreshold) !== 0) red.push('T5');
       } else if (m.expect === 'T11') {

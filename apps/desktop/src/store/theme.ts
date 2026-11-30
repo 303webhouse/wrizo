@@ -56,6 +56,11 @@ export function getTheme(): ThemeId {
   return current;
 }
 
+/** "No theme chosen yet" (flourish-v3 §4, the first-open chooser): nothing has ever saved a theme on this device. Reads what setTheme writes; saves nothing. */
+export function themeChosen(): boolean {
+  try { return typeof localStorage !== 'undefined' && localStorage.getItem(KEY) !== null; } catch { return true; }
+}
+
 export function setTheme(theme: ThemeId): void {
   if (!isRegistered(theme)) return; // unknown theme id — no-op, never a blank/broken root
   current = theme;

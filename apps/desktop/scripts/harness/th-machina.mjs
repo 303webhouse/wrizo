@@ -289,9 +289,22 @@ await withHarness(async (app) => {
   // SUPERSEDED (VISUAL 2 (flourish-spec §3, Nov 26): the picker shows five tiles - Nomad and Volant stand there, grey and shut). The original, verbatim:
   // ok('PK1: under Arbor the picker lists Arbor, Machina, Flux in the arc\'s order; the Machina card draws its 20-unit Run plate and notch, and (no unlock data reachable) reads LOCKED with no guessed count',
   //   pkA.map((c) => c.name).join(',') === 'Arbor,Machina,Flux' && !!mA && mA.locked && mA.disabled && mA.note === null && mA.units === 20 && mA.notch, JSON.stringify(pkA));
-  ok('PK1 [tiles successor]: under Arbor the picker lists Arbor, Machina, Flux, Nomad, Volant in order; the Machina card draws its 20-unit Run plate and notch, and (no unlock data reachable) reads LOCKED with no guessed count',
-    pkA.map((c) => c.name).join(',') === 'Arbor,Machina,Flux,Nomad,Volant' && !!mA && mA.locked && mA.disabled && mA.note === null && mA.units === 20 && mA.notch, JSON.stringify(pkA));
+  // SUPERSEDED (flourish-v3 §4, Nick, Nov 28: Machina is open from the start; CHAT 1 on Fable's Nov 30 12:54 pm order, L21). The tiles successor, verbatim:
+  // ok('PK1 [tiles successor]: under Arbor the picker lists Arbor, Machina, Flux, Nomad, Volant in order; the Machina card draws its 20-unit Run plate and notch, and (no unlock data reachable) reads LOCKED with no guessed count',
+  //   pkA.map((c) => c.name).join(',') === 'Arbor,Machina,Flux,Nomad,Volant' && !!mA && mA.locked && mA.disabled && mA.note === null && mA.units === 20 && mA.notch, JSON.stringify(pkA));
+  const pk1 = (cards) => {
+    const by = (n) => cards.find((c) => c.name === n);
+    const m = by('Machina');
+    return cards.map((c) => c.name).join(',') === 'Arbor,Machina,Flux,Nomad,Volant' && !!m && !m.locked && !m.disabled && m.note === null && m.units === 20 && m.notch
+      && ['Flux', 'Nomad', 'Volant'].every((n) => by(n).locked && by(n).disabled && by(n).note === null);
+  };
+  ok('PK1 [v3 successor]: under Arbor the picker lists Arbor, Machina, Flux, Nomad, Volant in order; the Machina card draws its 20-unit Run plate and notch, and (no unlock data reachable) reads OPEN with no lock and no guessed count; Flux, Nomad and Volant stay locked',
+    pk1(pkA), JSON.stringify(pkA));
   await frame(app, 'picker-arbor');
+  // the mutant: the live Machina card forced locked, read by the same reader and judged by the same rule
+  await app.evalJs(`(() => { const c = document.querySelector('.wz-theme-card-machina'); if (c) { c.classList.add('locked'); c.disabled = true; } })()`);
+  const pkMut = await cardRead();
+  ok('PK1-MUT: with the live Machina card forced locked, the PK1 judge goes RED', pk1(pkA) && pkMut.find((c) => c.name === 'Machina')?.locked === true && !pk1(pkMut), JSON.stringify(pkMut));
   await boot(app, { theme: 'machina', goal: 10 });
   await openPage(app, 'ma-pk2', words(5));
   let fnMachina = await fontState();

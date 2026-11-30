@@ -10,6 +10,9 @@ export const CANONICAL_SETTINGS = {
   sessionGlitchHint: 'Glitch: the CHECKPOINT meter, and glitches while you are still.',
   sessionBarHint: 'Bar: a plain meter. No glitches.',
   sessionFlickerHint: 'The glitches while you are still: words and the screen.',
+  // GLITCH v3 (flourish-v3 brief §2): the switch under Flicker
+  sessionTears: 'Screen tears',
+  sessionTearsHint: 'Bands that tear across the screen while you are still.',
   progressDrawer: 'Drawer',   // the Progress row's label for the stored 'project' metric (no theme overrides it yet) [ModeStage §22]
 
   // the Recede-depth explanation lives here, behind the shared "?"; the Settings panel carries no standing text [deskLexicon §57]
@@ -41,6 +44,11 @@ export const CANONICAL_SETTINGS = {
   publishDownloadEverything: 'Everything',
   publishDownloadConfirm: 'Downloading — check your downloads.',
   publishDownloadFailed: 'Download failed. Nothing lost; try again.',
+  // SCRIPT #16: the screenplay's PDF
+  publishPdfPage: 'PDF, This Page',
+  publishPdfScript: 'PDF, Whole Script',
+  publishPdfMissing: 'No PDF made. The font can’t print: {letters}',
+  publishPdfNoTitle: 'Downloading without the Title Page: its layout was changed by hand.',
   publishComingSoon: 'More publishing options coming soon.',
 
   // ITEM 224 — the invite-code field.
@@ -54,6 +62,7 @@ export const CANONICAL_SETTINGS = {
   authBack: '← back',
   authPanelTag: 'Input',
   authDoorWrite: 'Write',
+  authDoorCreate: 'Create Account',   // under Arbor's Sign in door (arbor-lettering-brief §2)
   authEmailPlaceholder: 'you@example.com',
   authPasswordPlaceholder: 'password',
   authSignInFailed: 'Could not sign in',

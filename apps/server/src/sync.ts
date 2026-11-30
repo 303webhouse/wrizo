@@ -38,8 +38,8 @@ function iso(value: unknown): string | null {
 // volant are future theme ids, named here ahead of their own ThemeId entries since this constant
 // is the thresholds' only home, not a mirror of a client type that doesn't cover them yet).
 export const THEME_UNLOCK_THRESHOLDS: Readonly<Record<string, number>> = Object.freeze({
-  plateau: 100,
-  machina: 100,
+  plateau: 0,   // Arbor and Machina are open from the start for everyone (Nick; flourish-v3 §4, Nov 28): this replaces "open after the 100 words"
+  machina: 0,
   flux: 1000,
   nomad: 5000,
   volant: 20000,

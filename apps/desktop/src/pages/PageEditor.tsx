@@ -77,8 +77,8 @@ import { serializeScriptDoc } from '../store/scriptText';
 import { getFirstRunComplete, setFirstRunComplete } from '../store/firstRun';
 import { setFirstRunGateActive } from '../store/firstRunGateActive';
 import { useMonotonicWordCount, FirstRunVeil, FirstRunGateBanner, FirstRunGlow } from '../components/FirstRunGate';
-import { UnlockCeremony } from '../components/UnlockCeremony';
-import { useTheme, type ThemeId } from '../store/theme';
+import { ThemeChooser } from '../components/ThemeChooser';
+import { themeChosen, useTheme, type ThemeId } from '../store/theme';
 import { enterPageTypewriter, holdTypewriterPage, typewriterForPage } from '../store/writingSettings';   // PHASE 1 (S5) / typewriter-scope: per-page typewriter memory
 import { countLineEquivalents } from '../store/lineEquivalents';
 
@@ -455,7 +455,10 @@ function PageEditorView({ id }: { id: string }) {
     };
   }, [mode, text]);
 
-  const { gateActive, gateWords, gateReached, handleChooseTheme } = useFirstRunGate({ framed, firstRunGateRequested, gateUnlocked, text, setGateUnlocked });
+  const { gateActive, gateWords, gateReached } = useFirstRunGate({ framed, firstRunGateRequested, gateUnlocked, text, setGateUnlocked });
+  // THE FIRST-OPEN CHOOSER (flourish-v3 §4): on the first run, before the gate, while no theme has ever been chosen. Read from the door's own mark, so a narrow window (no gate) is asked too
+  const [choosing, setChoosing] = useState(() => !!(location.state as { firstRunGate?: boolean } | null)?.firstRunGate && !themeChosen());
+  const chooser = choosing ? <ThemeChooser onChosen={() => { setChoosing(false); window.setTimeout(() => document.querySelector<HTMLElement>('.forward-only-editor')?.focus(), 0); }} /> : null;
 
   // F5 — TTFK session for this chapter/support page. projectId carries the binder;
   // firstKeystroke rides the same onForward seam as the warm release below.
@@ -1502,7 +1505,7 @@ function PageEditorView({ id }: { id: string }) {
         </DeskFrame>
 
         {gateActive && <FirstRunGateBanner words={gateWords} target={FIRST_RUN_WORD_TARGET} />}
-        {gateReached && <UnlockCeremony onChoose={handleChooseTheme} />}
+        {chooser}
 
         {publishDialog}
         {headingPopEl}
@@ -1577,6 +1580,7 @@ function PageEditorView({ id }: { id: string }) {
         {editorBody}
       </ModeStage>
 
+      {chooser}
       {publishDialog}
       {headingPopEl}
     </div>

@@ -31,6 +31,8 @@ const freshArrival = async (app, { anon = false } = {}) => {
   process.env.WS_ANON = anon ? '1' : '0';
   await app.goto('/');
   await app.evalJs('localStorage.clear()');
+  // flourish-v3 §4 (Nov 30): the first-open chooser stands before the first page while no theme has ever been chosen; this file tests the doors, so a theme is already chosen (theme-chooser.mjs reads the chooser)
+  await app.evalJs("localStorage.setItem('wrizo-theme', 'plateau')");
   await app.reload();
   await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'Arrival before fixture' });
   await app.emulateDpr(1, 1400, 900);

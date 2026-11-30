@@ -7,6 +7,8 @@
 //   3. THE TAGLINE is TYPED 0.45 s after the logo completes: "For humans who write." in EB Garamond, cream #EFE4CB, 16 px at 1366 (scaled with
 //      the box), tucked under the logo, its last letter ending just before the z's loop drops (1366: ~x 512, top ~257); ~60-90 ms a letter,
 //      spaces a little longer; the brass page caret (1.5 px) appears just before the first letter, steady while typing, then blinks (1.06 s);
+// L20 (arbor-lettering-brief §1, §2): each door is now Nick's own drawing, box and word, as one mask filled with the button's colour (the word stays for
+// screen readers); signed out, "Create Account" stands under Sign in. The timeline below is unchanged.
 //   4. THE DOORS, 0.35 s after the full stop: Write fades in and rises 6 px over 0.42 s, Sign in 0.15 s later (signed in: Write only, into
 //      the last page). Cream #EFE4CB (box and word), brass #FF9800 on hover and focus (0.16 s). THE NUDGE (Nick, kept): 5 s after the doors
 //      arrive one gentle cream -> brass -> cream brightening of their outline, then every 30 s; any act stops it for good; never a flash.
@@ -17,13 +19,15 @@
 import { useEffect, useLayoutEffect, useReducer, useRef, useState, type CSSProperties } from 'react';
 import { LOGO_STROKES, LOGO_WRITE_S } from './logoWrite';
 import { distractionFreeMarked } from '../store/ambianceDial';
+import { useDeskLexicon } from '../store/deskLexicon';
 
 const CW = 3374, CH = 2699;
 export const TOP_LOGO = { x: 543, y: 534, w: 540, h: 240 };          // 1366: the logo box at (470, 232), 100.5 x 44.7
 export const TAGLINE = { right: 768, top: 668, size: 86 };           // 1366: its last letter ends at ~x 512, top ~257, 16 px
+// L20 (the Wrizors' arbor-lettering-brief §1): about 25% bigger (105 x 46 at 1366, 147 x 65 at 1920), and each moved 14 px outward at 1366 so the two stand apart.
 export const DOORS = [
-  { id: 'write', x: 2270, y: 2260, w: 450, h: 200 },
-  { id: 'second', x: 2790, y: 2260, w: 450, h: 200 },
+  { id: 'write', x: 2138.75, y: 2236.5, w: 562.5, h: 247 },
+  { id: 'second', x: 2808.75, y: 2236.5, w: 562.5, h: 247 },
 ];
 const TAGLINE_TEXT = 'For humans who write.';
 const pct = (v: number, of: number) => `${(v / of) * 100}%`;
@@ -169,14 +173,14 @@ function Tagline({ now }: { now: number }) {
   );
 }
 
-// a hand-drawn box: one stroke round, overshooting its start, and a second lighter pass along the top and the right (the box's own 450 x 200)
-const SKETCH = 'M 22 24 Q 120 12 236 16 T 430 14 Q 440 104 432 186 Q 236 196 18 188 Q 8 104 16 20 L 70 22 M 40 30 Q 236 20 422 26 Q 430 100 426 172';
-type Door = { word: string; cls: string; disabled: boolean; onClick: () => void };
+// Nick's drawings (box and word; public/brand/arbor2/hand/, never redrawn), one per door and state: `hand` names the file the stylesheet masks with
+type Door = { word: string; hand: 'write' | 'signin' | 'open'; cls: string; disabled: boolean; onClick: () => void };
 
 // ---- THE DOORS ----
 // (the Nick walk, Nov 8, Fable's ruling A3: signed in, the doors are Write + Open - main's pair - not r19's Write alone; `authed` null = not
 // known yet (the splash before the session answers): the second door waits rather than show the wrong one)
-function Doors({ mode, now, authed, ready, landing, onWrite, onLogin, onOpen }: { mode: 'splash' | 'door'; now: number; authed: boolean | null; ready: boolean; landing: boolean; onWrite: () => void; onLogin: () => void; onOpen: () => void }) {
+function Doors({ mode, now, authed, ready, landing, onWrite, onLogin, onCreate, onOpen }: { mode: 'splash' | 'door'; now: number; authed: boolean | null; ready: boolean; landing: boolean; onWrite: () => void; onLogin: () => void; onCreate: () => void; onOpen: () => void }) {
+  const { t } = useDeskLexicon();
   const phase = !seq.sketchDone || now < seq.doorsIn ? 'wait' : now < seq.shownAt ? 'in' : 'shown';
   const [pulse, setPulse] = useState(0);
   // THE NUDGE (Nick, kept, via Fable Nov 4): 5 s after the doors arrive, then every 30 s; any act of the writer stops it for good. The front door only.
@@ -192,21 +196,27 @@ function Doors({ mode, now, authed, ready, landing, onWrite, onLogin, onOpen }: 
     return () => { armed.current = false; ts.forEach((x) => window.clearTimeout(x)); window.removeEventListener('keydown', act, true); window.removeEventListener('pointerdown', act, true); };
   }, [mode, phase === 'wait']);   // eslint-disable-line react-hooks/exhaustive-deps
   const doors: Door[] = [
-    { word: 'Write', cls: 'wz-arrival-write', disabled: mode === 'splash' || !ready || landing, onClick: onWrite },
-    ...(authed === true ? [{ word: 'Open', cls: 'wz-arrival-open', disabled: mode === 'splash' || !ready || landing, onClick: onOpen }]
-      : authed === false ? [{ word: 'Sign in', cls: 'wz-arrival-signin', disabled: mode === 'splash' || !ready, onClick: onLogin }] : []),
+    { word: 'Write', hand: 'write', cls: 'wz-arrival-write', disabled: mode === 'splash' || !ready || landing, onClick: onWrite },
+    ...(authed === true ? [{ word: 'Open', hand: 'open' as const, cls: 'wz-arrival-open', disabled: mode === 'splash' || !ready || landing, onClick: onOpen }]
+      : authed === false ? [{ word: 'Sign in', hand: 'signin' as const, cls: 'wz-arrival-signin', disabled: mode === 'splash' || !ready, onClick: onLogin }] : []),
   ];
   return (
     <div className="arbor2-front-doors" data-phase={phase} data-pulse={pulse} data-mode={mode} data-reduced={seq.reduced ? 'true' : undefined}>
       {doors.map((d, i) => (
         <button key={d.word} type="button" className={`arbor2-door ${d.cls}`} data-door={DOORS[i].id} disabled={d.disabled} tabIndex={mode === 'splash' ? -1 : undefined} onClick={d.onClick}
           style={{ ...place(DOORS[i]), ['--arbor2-door-i' as string]: String(i) } as CSSProperties}>
-          <svg key={pulse} className="arbor2-door-sketch" viewBox="0 0 450 200" preserveAspectRatio="none" aria-hidden="true">
-            <path d={SKETCH} vectorEffect="non-scaling-stroke" />
-          </svg>
+          {/* keyed by the pulse, so each nudge plays once from a fresh element */}
+          <span key={pulse} className="arbor2-door-hand" data-hand={d.hand} aria-hidden="true" />
           <span className="arbor2-door-word">{d.word}</span>
         </button>
       ))}
+      {/* §2: signed out only, under the second door; it opens the sign-in pop-out on its create-an-account face (nothing new for sign-up) */}
+      {authed === false && (
+        <button type="button" className="arbor2-door-create" disabled={mode === 'splash' || !ready} tabIndex={mode === 'splash' ? -1 : undefined} onClick={onCreate}
+          style={{ left: pct(DOORS[1].x + DOORS[1].w / 2, CW), top: pct(DOORS[1].y + DOORS[1].h, CH), ['--arbor2-door-i' as string]: '1' } as CSSProperties}>
+          <span>{t('authDoorCreate')}</span>
+        </button>
+      )}
     </div>
   );
 }
@@ -215,8 +225,8 @@ function Doors({ mode, now, authed, ready, landing, onWrite, onLogin, onOpen }: 
  *  the front door (`mode='door'`, the same frame, the doors live). width = the drawing's box width (its height keeps the canvas's aspect). */
 // part: 'all' (the splash), or the front door's two halves - 'top' (the logo and the tagline, inside the drawing's aria-hidden box) and 'doors'
 // (the doors, in a twin box screen readers see)
-export function ArborFront({ mode, part = 'all', width, authed = false, ready = false, landing = false, onWrite = () => {}, onLogin = () => {}, onOpen = () => {} }: {
-  mode: 'splash' | 'door'; part?: 'all' | 'top' | 'doors'; width: number; authed?: boolean | null; ready?: boolean; landing?: boolean; onWrite?: () => void; onLogin?: () => void; onOpen?: () => void;
+export function ArborFront({ mode, part = 'all', width, authed = false, ready = false, landing = false, onWrite = () => {}, onLogin = () => {}, onCreate = () => {}, onOpen = () => {} }: {
+  mode: 'splash' | 'door'; part?: 'all' | 'top' | 'doors'; width: number; authed?: boolean | null; ready?: boolean; landing?: boolean; onWrite?: () => void; onLogin?: () => void; onCreate?: () => void; onOpen?: () => void;
 }) {
   const now = useSeq();
   // the front door never waits on a splash that is not there (a reload past the splash, a later visit in the session): the finished frame
@@ -225,7 +235,7 @@ export function ArborFront({ mode, part = 'all', width, authed = false, ready = 
     <div className="arbor2-top" data-mode={mode} aria-hidden={mode === 'splash' ? 'true' : undefined} style={{ ['--arbor2-u' as string]: `${width / CW}px` } as CSSProperties}>
       {part !== 'doors' && <Logo writeOut={mode === 'splash'} now={now} />}
       {part !== 'doors' && <Tagline now={now} />}
-      {part !== 'top' && <Doors mode={mode} now={now} authed={authed} ready={ready} landing={landing} onWrite={onWrite} onLogin={onLogin} onOpen={onOpen} />}
+      {part !== 'top' && <Doors mode={mode} now={now} authed={authed} ready={ready} landing={landing} onWrite={onWrite} onLogin={onLogin} onCreate={onCreate} onOpen={onOpen} />}
     </div>
   );
 }

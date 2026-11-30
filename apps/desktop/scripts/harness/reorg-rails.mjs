@@ -585,12 +585,25 @@ await withHarness(async (app) => {
       defaults: [...p.querySelectorAll('[data-reorg-default]')].map((d) => [d.dataset.reorgDefault, d.querySelector('[aria-pressed="true"]')?.dataset.toggle]) }; })()`;
   const d0 = await app.evalJs(DOCS);
   const routes = {};
-  for (const k of ['blank', 'screenplay', 'research-paper', 'board', 'more']) {
+  // SUPERSEDED (PRESETS-B, Nov 28, build item 8: New doc is the door cards). The loop pressed one row each; verbatim:
+  // for (const k of ['blank', 'screenplay', 'research-paper', 'board', 'more']) {
+  //   await openPage(app, 'machina', true);
+  //   await click('[data-reorg-rail] [data-category="reorg-docs"]'); await sleep(600);
+  //   await click(`[data-new-kind="${k}"]`); await sleep(900);
+  //   routes[k] = await app.evalJs('location.hash');
+  // }
+  // [successor] the same four acts by their new doors: Blank and Board as before; the screenplay is Feature behind Script; the research-paper deck is found in More
+  const fromDocs = async (name, ...steps) => {
     await openPage(app, 'machina', true);
     await click('[data-reorg-rail] [data-category="reorg-docs"]'); await sleep(600);
-    await click(`[data-new-kind="${k}"]`); await sleep(900);
-    routes[k] = await app.evalJs('location.hash');
-  }
+    for (const step of steps) { await step(); await sleep(500); }
+    await sleep(500);
+    routes[name] = await app.evalJs('location.hash');
+  };
+  await fromDocs('blank', () => click('[data-new-kind="blank"]'));
+  await fromDocs('board', () => click('[data-new-kind="board"]'));
+  await fromDocs('screenplay', () => click('[data-door="script"]'), () => click('[data-door-preset="screenplay-feature"]'));
+  await fromDocs('research-paper', () => click('[data-new-kind="more"]'), async () => { await app.evalJs("document.querySelector('[data-more-search]')?.focus()"); await app.typeKeys('research paper'); }, () => click('[data-more-result="deck:research-paper"]'));
   const S = ids.topSet;
   // SUPERSEDED (run 43649979289 on 15209b6e, both legs): today's Screenplay preset and research-paper deck are BORN at once (the address moves
   // to /page/<id>), so their unborn address is never read; the successor reads the page they made. The original, verbatim:
@@ -609,10 +622,16 @@ await withHarness(async (app) => {
   //   && routes.blank === `#/page/new?binder=${S}` && routes.board === `#/page/new?kind=board&binder=${S}` && routes.more === `#/page/new?kind=board&binder=${S}&deck=library`
   //   && !!bornScreen && bornScreen.projectId === S && bornScreen.pageType !== 'board' && !!bornResearch && bornResearch.projectId === S && bornResearch.pageType === 'board',
   //   JSON.stringify({ kinds: d0 && d0.kinds, routes, bornScreen, bornResearch }));
-  ok('D1 [successor 2]: NEW DOC - Blank, Screenplay, Research paper, Guide, Board, More kinds; the Guide opens its own panel (its check is reorg-guide-unit.mjs) and the rest go each through today\'s own route into Top Drawer\'s set: Blank, Board and More kinds as unborn pages there (a preset, a new board, the library); Screenplay and Research paper as today\'s preset and deck, which make their page at once IN that set (a screenplay page; the research-paper deck\'s board)',
-    !!d0 && JSON.stringify(d0.kinds.map((k) => k[0])) === JSON.stringify(['blank', 'screenplay', 'research-paper', 'guide', 'board', 'more']) && d0.kinds[3][1] === 'Guide' && d0.kinds[4][1] === 'Board'
-    && routes.blank === `#/page/new?binder=${S}` && routes.board === `#/page/new?kind=board&binder=${S}` && routes.more === `#/page/new?kind=board&binder=${S}&deck=library`
-    && !!bornScreen && bornScreen.projectId === S && bornScreen.pageType !== 'board' && !!bornResearch && bornResearch.projectId === S && bornResearch.pageType === 'board',
+  // SUPERSEDED (PRESETS-B, Nov 28, build item 8: New doc is the door cards; More opens in the tab instead of going to the board library). The original, verbatim:
+  // ok('D1 [successor 2]: NEW DOC - Blank, Screenplay, Research paper, Guide, Board, More kinds; the Guide opens its own panel (its check is reorg-guide-unit.mjs) and the rest go each through today\'s own route into Top Drawer\'s set: Blank, Board and More kinds as unborn pages there (a preset, a new board, the library); Screenplay and Research paper as today\'s preset and deck, which make their page at once IN that set (a screenplay page; the research-paper deck\'s board)',
+  //   !!d0 && JSON.stringify(d0.kinds.map((k) => k[0])) === JSON.stringify(['blank', 'screenplay', 'research-paper', 'guide', 'board', 'more']) && d0.kinds[3][1] === 'Guide' && d0.kinds[4][1] === 'Board'
+  //   && routes.blank === `#/page/new?binder=${S}` && routes.board === `#/page/new?kind=board&binder=${S}` && routes.more === `#/page/new?kind=board&binder=${S}&deck=library`
+  //   && !!bornScreen && bornScreen.projectId === S && bornScreen.pageType !== 'board' && !!bornResearch && bornResearch.projectId === S && bornResearch.pageType === 'board',
+  //   JSON.stringify({ kinds: d0 && d0.kinds, routes, bornScreen, bornResearch }));
+  ok('D1 [successor 3]: NEW DOC - the six door cards (Blank, Story, Script, Paper, Work, Guide), then More, then New Board; Blank and New Board are unborn pages in Top Drawer\'s set; Feature behind Script makes a screenplay page at once; the research-paper deck, found in More, makes its board in that set',
+    !!d0 && JSON.stringify(d0.kinds.map((k) => k[0])) === JSON.stringify(['blank', 'story', 'script', 'paper', 'work', 'guide', 'more', 'board'])
+    && routes.blank === `#/page/new?binder=${S}` && routes.board === `#/page/new?kind=board&binder=${S}`
+    && !!bornScreen && !!bornScreen.projectId && bornScreen.pageType === 'script' && !!bornResearch && bornResearch.projectId === S && bornResearch.pageType === 'board',
     JSON.stringify({ kinds: d0 && d0.kinds, routes, bornScreen, bornResearch }));
   // D2: Recent - touch three pages in a known order through the app's own seam, then read
   // (the open page re-saves itself ~1.1 s after it mounts, so the touch comes after the page settles and with no reload after it)

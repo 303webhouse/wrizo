@@ -206,12 +206,16 @@ await withHarness(async (app) => {
   await part('L', async () => {
     await open({ theme: 'plateau', unlock: FEW });
     const m = await vt("note('machina')"), f = await vt("note('flux')");
-    ok('L1: a locked theme is grey, says the words still needed, and can’t be clicked', f.disabled && f.locked && /grayscale/.test(f.filter) && f.note === '550 more words to open Flux' && m.disabled && m.locked, { m, f });
+    // SUPERSEDED (flourish-v3 brief §4, Nick, Nov 28: Machina is open from the start, so Flux is the locked built theme). The original, verbatim:
+    // ok('L1: a locked theme is grey, says the words still needed, and can’t be clicked', f.disabled && f.locked && /grayscale/.test(f.filter) && f.note === '550 more words to open Flux' && m.disabled && m.locked, { m, f });
+    ok('L1 [v3 successor]: a locked theme is grey, says the words still needed, and can’t be clicked; Machina is open, with no note', f.disabled && f.locked && /grayscale/.test(f.filter) && f.note === '550 more words to open Flux' && !m.disabled && !m.locked && m.note === null, { m, f });
     await hover('machina'); await sleep(2000);
     const r = await vt('run()');
     await hover('flux'); await sleep(1500);
     const x = await vt('flux()');
-    ok('L2: a locked tile does not play', r.filled === 6 && !!r.closed && r.closed.opacity === 0 && !!x && x.on === 0, { r, x });
+    // SUPERSEDED (flourish-v3 §4: Machina, open now, plays). The original, verbatim:
+    // ok('L2: a locked tile does not play', r.filled === 6 && !!r.closed && r.closed.opacity === 0 && !!x && x.on === 0, { r, x });
+    ok('L2 [v3 successor]: a locked tile does not play (Flux); Machina, open, runs to its close', !!x && x.on === 0 && r.filled === 20 && !!r.closed && r.closed.opacity === 1, { r, x });
   });
 
   // ---------------------------------------------------------------- O: each tile in its theme's look

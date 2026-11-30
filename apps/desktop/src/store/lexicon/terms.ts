@@ -110,6 +110,8 @@ export type DeskTermId =
   | 'flux3LinkOne' | 'flux3LinkMany' | 'flux3ChecksumOk' | 'flux3TheatreHuman' | 'flux3TheatreInk' | 'flux3ReadLevel' | 'flux3ReadZoom' | 'flux3ZoomReset' | 'flux3ReadLast' | 'flux3KindPreset'
   // FLUX3 S2 - the Schema's Stack and hologram (src/flux3/FluxStack.tsx, behind ?flux3=1): the Stack button's word and the level readout's two words
   | 'flux3ViewStack' | 'flux3ViewHologram' | 'flux3WordOne' | 'flux3WordMany' | 'flux3BlockOne' | 'flux3BlockMany' | 'flux3PortConnectAnother' | 'flux3PortDisconnect' | 'flux3Checkpoint' | 'themeNotYet' | 'themeNomadNotYet' | 'themeVolantNotYet' | 'themeRunClosed'
+  // THE FIRST-OPEN CHOOSER (flourish-v3 §4)
+  | 'chooserHead' | 'chooserBody' | 'chooserStart' | 'chooserReward' | 'chooserGate' | 'chooserMore' | 'chooserFluxAt'
   // THE REORG'S RAIL (src/reorg/, behind ?reorg=1 in Machina): new words only, no rename; the rail mounts in Machina alone, so each reads its Machina word
   | 'reorgUnfiled' | 'reorgAllProjects' | 'reorgNewProject' | 'reorgDocOne' | 'reorgDocMany' | 'reorgPin' | 'reorgUnpin' | 'reorgPinnedGroup' | 'reorgUnpinnedGroup'
   | 'reorgPinsLabel' | 'reorgPinsAsList' | 'reorgPinsAsBoxes' | 'reorgWhereLabel' | 'reorgBoxOpen'
@@ -569,6 +571,8 @@ export type DeskTermId =
   // adds a new control, it does not retrofit its neighbors).
   // GLITCH v2: Docs › Session's rows for Flux
   | 'sessionMeterStyle' | 'sessionGlitchHint' | 'sessionBarHint' | 'sessionFlickerHint'
+  // GLITCH v3: Flux's Screen tears
+  | 'sessionTears' | 'sessionTearsHint'
   | 'progressStyleLabel' | 'progressStyleBar' | 'progressStyleRhizome' | 'progressDrawer'
   // the Recede-depth and Timer rows' own words, out of inline strings so a theme can name them [deskLexicon §18]
   | 'timerLabel'
@@ -598,6 +602,8 @@ export type DeskTermId =
   | 'publishDownloadTitle' | 'publishDownloadPageMd' | 'publishDownloadPageTxt'
   | 'publishDownloadBinder' | 'publishDownloadEverything'
   | 'publishDownloadConfirm' | 'publishDownloadFailed'
+  // SCRIPT #16: the screenplay's PDF
+  | 'publishPdfPage' | 'publishPdfScript' | 'publishPdfMissing' | 'publishPdfNoTitle'
   // E1 S4 — the "coming soon" copy moves BELOW the (now real) download
   // actions rather than leading the dialog; the sentence itself is
   // unchanged verbatim (still true, per the brief), only its position and
@@ -635,7 +641,7 @@ export type DeskTermId =
   // THE SIGN-IN POP-OUT (the Wrizors' spec, Nov 18): the words of the panel that opens over the splash for sign-in and sign-up, moved here from Arrival.tsx unchanged; `authSignIn` is the splash door's word and the panel's button (Arbor "Sign in", Flux "Log in", Machina "Sign in"), `authPanelTag` is
   // Flux's node tag (empty elsewhere), and the two adult lines are the 18+ tick on the create-account face (nothing is stored)
   | 'authWelcomeBack' | 'authSignIn' | 'authSigningIn' | 'authNewHere' | 'authBack' | 'authPanelTag'
-  | 'authDoorWrite' | 'authEmailPlaceholder' | 'authPasswordPlaceholder' | 'authSignInFailed'
+  | 'authDoorWrite' | 'authDoorCreate' | 'authEmailPlaceholder' | 'authPasswordPlaceholder' | 'authSignInFailed'
   | 'authCreateHeading' | 'authCreateSub' | 'authNamePlaceholder' | 'authNewPasswordPlaceholder' | 'authCreateSubmit' | 'authCreateFailed'
   | 'authAdultConfirm' | 'authAdultRequired'
   // the splash's cycling loading line, four phrases per theme [deskLexicon §22]
@@ -816,6 +822,11 @@ export type DeskTermId =
   | 'guideWalkAsked'
   | 'guideWalkAskTravels'
   | 'guideWalkAskTravelsLabel'
+  | 'doorBlank' | 'doorStory' | 'doorScript' | 'doorPaper' | 'doorWork' | 'doorHintBlank' | 'doorHintStory' | 'doorHintScript'
+  | 'doorHintPaper' | 'doorHintWork' | 'doorHintGuide' | 'doorChannel' | 'doorKicker' | 'doorItMakes' | 'doorNoteDoes' | 'doorNoteEg' | 'doorNoteFrom' | 'doorWhich' | 'doorMore' | 'doorBack'
+  | 'doorCount' | 'doorPartOne' | 'doorPartMany' | 'doorMoreStory' | 'doorMoreScript' | 'doorMorePaper' | 'doorMoreWork' | 'doorSearch'
+  | 'doorFoundOne' | 'doorFoundMany' | 'doorRecent' | 'doorAll' | 'doorTicksLabel' | 'doorTickQuestions' | 'doorTickPlan' | 'doorTickBoard'
+  | 'doorFamFiction' | 'doorFamPoetry' | 'doorFamNonfiction' | 'doorFamScript' | 'doorFamAcademic' | 'doorFamBusiness' | 'doorFamGame' | 'doorFamJournalism'
   | 'guideDialogLabel'
   | 'guideKicker'
   | 'guideStepOf'
@@ -830,7 +841,10 @@ export type DeskTermId =
   | 'guideBlank'
   | 'guideBlankLine'
   | 'guideWith'
-  | 'guideInThePlan'
+  | 'guideWithPlan'
+  | 'guideHead'
+  | 'guideHeadResult'
+  | 'guideNothingKept'
   | 'guidePartsOne'
   | 'guidePartsMany'
   | 'guidePlanRowsOne'
