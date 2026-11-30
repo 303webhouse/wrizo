@@ -1,0 +1,177 @@
+// FLUX'S NEW CHROME (claude/nov30-review-plan.md section 5; Nick, Nov 30; Fable's 2:15 pm entry, INK). Flux only, built straight from the plan.
+//
+// LADDER   F1  the "WORDS" ladder down the page's left edge is gone (no gutter row anywhere); the page's header still counts her words
+// MARK     F2  the writing mode she is in: its box's LEFT side is orange; no underline in another colour and no short brass block
+//          F3  the open Front tab, F4 the open Back tab: the same; the other three sides stay the box's own edge
+//          F5  the Track she is on: one orange line on its left, no box ring, no brass block
+//          F6  the open rail door: its left side is orange
+//          MUT-F2  the same reading with the old underline and brass block put back turns F2's test red
+// FOOT     F7  the ... menu is the last box at the very bottom of the rail, and it opens inside the window
+// BEAMS    F8  the rail: boxes on one beam down its middle; the beam comes from under the logo and stops short of it
+//          F9  the top row: the Project, Doc and Track names and each writing mode are boxes joined by one beam
+//          F10 the Front menu, F11 the Back menu: three tab boxes floating on a beam that draws the menu's whole outline, level with the tab she opens it by
+// MOTION   F12 a press of the tab draws the outline (an animation on the menu's own layer)
+//          F13 reduced motion, F14 Distraction Free: nothing animates, and the outline and the beams are still drawn
+// PAGE     F15 the page's rect is the same with each menu open and closed, and the top bar is not taller
+//
+// Run (repo root; a box turn, or the Actions harness):  node apps/desktop/scripts/harness/flux-chrome.mjs
+process.env.WS_PLACE = '1';
+process.env.WS_REORG = '1';
+const { withHarness } = await import('../runtime-verify.mjs');
+
+const checks = [];
+const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const q = (s) => JSON.stringify(s);
+const ORANGE = 'rgb(255, 152, 0)';
+
+// one element's mark: its four border sides, its ::before (the old short brass block) and its box shadow
+const MARK = (sel) => `(() => { const e = document.querySelector(${q(sel)}); if (!e) return null; const s = getComputedStyle(e), b = getComputedStyle(e, '::before');
+  return { l: [s.borderLeftWidth, s.borderLeftColor], t: [s.borderTopWidth, s.borderTopColor], r: [s.borderRightWidth, s.borderRightColor], b: [s.borderBottomWidth, s.borderBottomColor],
+    before: (b.content !== 'none' && b.content !== 'normal' && b.display !== 'none') ? [b.width, b.height, b.backgroundColor] : null, shadow: s.boxShadow }; })()`;
+// a boxed tab marked on its left side only
+const leftOnly = (m) => !!m && m.l[1] === ORANGE && parseFloat(m.l[0]) >= 2 && m.b[1] !== ORANGE && m.t[1] !== ORANGE && m.r[1] !== ORANGE
+  && m.b[1] === m.t[1] && m.r[1] === m.t[1] && !m.before;
+const PAGE = "(() => ['.mode-pagecol', '.mode-page', '.chrome-top'].map((s) => { const p = document.querySelector(s); if (!p) return '-'; const r = p.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map((v) => Math.round(v * 10) / 10).join(','); }).join('|'))()";
+const GRADIENT = /linear-gradient/;
+const opaque = (c) => !!c && c !== 'transparent' && !/rgba\([^)]*,\s*0(\.0+)?\)$/.test(c);
+
+const RAIL = `(() => { const rail = document.querySelector('[data-reorg-rail]'); const logo = document.querySelector('.brand-mark'); if (!rail || !logo) return null;
+  const s = getComputedStyle(rail), trunk = getComputedStyle(rail, '::after'), lr = logo.getBoundingClientRect(), rr = rail.getBoundingClientRect();
+  const boxes = [...rail.querySelectorAll('.wz-strip-item')].map((b) => { const r = b.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, bg: getComputedStyle(b).backgroundColor }; });
+  return { image: s.backgroundImage, trunk: { content: trunk.content, pos: trunk.position, top: parseFloat(trunk.top), height: parseFloat(trunk.height), width: parseFloat(trunk.width), left: parseFloat(trunk.left) },
+    logoBottom: lr.bottom, logoLeft: lr.left, logoRight: lr.right, railTop: rr.top, mid: rr.left + rr.width / 2, boxes }; })()`;
+const TOP = `(() => { const t = document.querySelector('.reorg-top'); if (!t) return null; const box = (e) => { if (!e) return null; const s = getComputedStyle(e), r = e.getBoundingClientRect(); return { edge: [s.borderTopWidth, s.borderBottomWidth, s.borderLeftWidth, s.borderRightWidth], bg: s.backgroundColor, left: r.left, right: r.right }; };
+  return { image: getComputedStyle(t).backgroundImage, names: [...t.querySelectorAll('.reorg-top-name[data-top-name="project"], .reorg-top-name[data-top-name="doc"], .reorg-top-part')].map(box),
+    modes: [...t.querySelectorAll('.desk-mode-tab')].map(box) }; })()`;
+const MENU = (panelSel, gripSel) => `(() => { const p = document.querySelector(${q(panelSel)}), g = document.querySelector(${q(gripSel)}); if (!p || !g) return null; const slide = p.querySelector('.wz-drawer-slide'); if (!slide) return null;
+  const s = getComputedStyle(slide), gr = g.getBoundingClientRect(), pr = p.getBoundingClientRect(), sr = slide.getBoundingClientRect();
+  const tabs = [...slide.querySelectorAll('.wz-drawer-tab')].map((t) => { const r = t.getBoundingClientRect(); return { left: r.left, right: r.right, mid: r.top + r.height / 2, bg: getComputedStyle(t).backgroundColor }; });
+  const anims = slide.getAnimations().filter((a) => /flux-beam/.test(a.animationName || '')).map((a) => ({ name: a.animationName, ms: a.effect.getComputedTiming().duration, state: a.playState }));
+  return { open: p.getAttribute('data-open'), image: s.backgroundImage, layers: (s.backgroundImage.match(/linear-gradient/g) || []).length, beamY: parseFloat(s.getPropertyValue('--beam-y')), slideTop: sr.top,
+    gripMid: gr.top + gr.height / 2, panelShadow: getComputedStyle(p).boxShadow, tabs, anims, panelTop: pr.top }; })()`;
+const floating = (m) => !!m && m.tabs.length === 3 && m.tabs.every((t) => opaque(t.bg)) && m.tabs[1].left - m.tabs[0].right >= 8 && m.tabs[2].left - m.tabs[1].right >= 8;
+const outlined = (m) => !!m && m.open === 'true' && m.layers === 4 && m.panelShadow === 'none' && floating(m)
+  && Math.abs((m.slideTop + m.beamY) - m.tabs[0].mid) <= 2 && Math.abs(m.gripMid - m.tabs[0].mid) <= 3;
+
+async function seed(app) {
+  await app.emulateDpr(1, 1366, 768);
+  await app.goto('/');
+  await app.evalJs("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','4'); null");
+  await app.reload();
+  await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'Desk' });
+  await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 }).catch(() => {});
+  await app.waitFor("(JSON.parse(localStorage.getItem('writer-studio-drawers') || '[]')).some((d) => /^top-drawer-/.test(d.id))", { label: 'Top Drawer', timeout: 30000 });
+  await app.evalJs(`(() => { const W = window; const page = (id, text, extra) => W.wrizoCreateJournalPage({ id, text, createdAt: '2026-04-01T00:00:00.000Z', source: 'page', ...extra });
+    const d = W.wrizoCreateDrawer('Fiction'); const mill = W.wrizoCreateProject('The Mill'); W.wrizoSetProjectDrawer(mill.id, d.id);
+    page('fc-1', 'Chapter One\\nThe rain had not stopped.\\nShe counted the sandbags twice.', { origin: 'project', projectId: mill.id, orderIndex: 0 });
+    page('fc-2', 'Chapter Two\\nThe river rose.', { origin: 'project', projectId: mill.id, orderIndex: 1 });
+    W.wrizoFlushNow(); return true; })()`);
+  await sleep(400);
+}
+async function open(app) {
+  await app.waitFor("typeof window.wrizoTheme === 'object'", { label: 'the theme seam', timeout: 15000 }).catch(() => {});
+  await app.evalJs("window.wrizoTheme.set('flux'); null");
+  await app.evalJs("history.replaceState(null, '', '/?arbor2=0&reorg=1&flux3=1#/page/fc-1'); null");
+  await app.reload();
+  await app.waitFor("!!document.querySelector('.forward-only-editor') && !!document.querySelector('[data-reorg-rail]')", { label: 'the Flux page', timeout: 20000 }).catch(() => {});
+  await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 }).catch(() => {});
+  await sleep(1500);
+  await app.mouseMove(700, 420); await sleep(400);
+}
+const click = async (app, sel, wait = 900) => { await app.evalJs(`document.querySelector(${q(sel)})?.click(); null`); await sleep(wait); };
+
+await withHarness(async (app) => {
+  await seed(app);
+  await open(app);
+
+  // ---- the page at rest ----
+  const ladder = await app.evalJs("({ rows: document.querySelectorAll('.flux3-gutter-row, [data-flux3-gutter]').length, head: (document.querySelector('.flux3-dochead-n') || {}).textContent || '' })");
+  ok('F1 the WORDS ladder beside the page is gone, and the page header still counts her words', !!ladder && ladder.rows === 0 && /\bword/i.test(ladder.head), ladder);
+
+  const mode = await app.evalJs(MARK('.reorg-top .desk-mode-tab.active'));
+  ok('F2 the writing mode she is in has an orange left side: no other underline, no brass block', leftOnly(mode), mode);
+  const old = await app.evalJs(`(() => { const st = document.createElement('style'); st.id = 'mut-f2';
+    st.textContent = ":root:root:root .reorg-top .desk-mode-tab.active.active{ border-bottom-color:rgb(0,194,255); } :root:root:root .reorg-top .desk-mode-tab.active.active::before{ content:''; position:absolute; left:-1px; width:3px; height:24px; display:block; background:rgb(255,152,0); }";
+    document.head.appendChild(st); const m = ${MARK('.reorg-top .desk-mode-tab.active')}; st.remove(); return m; })()`);
+  ok('MUT-F2 the same reading with the old underline and brass block put back turns F2\'s test red', !!old && !leftOnly(old), old);
+
+  const rail = await app.evalJs(RAIL);
+  const trunkOk = (r) => !!r && r.trunk.content !== 'none' && r.trunk.pos === 'fixed' && r.trunk.width <= 2 && r.trunk.top >= r.logoBottom + 4 && r.trunk.top <= r.logoBottom + 14
+    && Math.abs(r.trunk.top + r.trunk.height - r.railTop) <= 1 && Math.abs(r.trunk.left + r.trunk.width / 2 - r.mid) <= 1.5;
+  ok('F8 the rail is boxes on a beam down its middle, coming from under the logo and stopping short of it', !!rail && GRADIENT.test(rail.image) && rail.boxes.length >= 6 && rail.boxes.every((b) => opaque(b.bg))
+    && rail.boxes.slice(1).every((b, i) => b.top - rail.boxes[i].bottom >= 6) && trunkOk(rail), rail);
+
+  const top = await app.evalJs(TOP);
+  const boxed = (b) => !!b && b.edge.every((w) => w !== '0px') && opaque(b.bg);
+  ok('F9 the top row: Project, Doc, Track and each writing mode are boxes joined by one beam', !!top && GRADIENT.test(top.image) && top.names.length === 3 && top.names.every(boxed)
+    && top.modes.length >= 4 && top.modes.every(boxed) && top.modes.slice(1).every((m, i) => m.left - top.modes[i].right >= 8), top);
+
+  // ---- the ... menu at the rail's foot ----
+  const foot = await app.evalJs("(() => { const g = document.querySelector('.gh-corner-glyph'), rail = document.querySelector('.desk-frame-strip'); if (!g || !rail) return null; const r = g.getBoundingClientRect(), rr = rail.getBoundingClientRect(); const last = [...rail.querySelectorAll('.wz-strip-item')].pop().getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, railLeft: rr.left, railRight: rr.right, lastBottom: last.bottom, h: innerHeight }; })()");
+  await click(app, '.gh-corner-glyph', 500);
+  const pop = await app.evalJs("(() => { const m = document.querySelector('.gh-corner-menu'); if (!m) return null; const r = m.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, w: innerWidth, h: innerHeight, items: m.querySelectorAll('button').length }; })()");
+  await click(app, '.gh-corner-glyph', 300);
+  ok('F7 the ... menu is the last box at the very bottom of the rail, and it opens inside the window', !!foot && foot.left >= foot.railLeft && foot.right <= foot.railRight && foot.top >= foot.lastBottom - 0.5 && foot.h - foot.bottom <= 24
+    && !!pop && pop.left >= 0 && pop.top >= 0 && pop.right <= pop.w && pop.bottom <= pop.h && pop.items >= 1, { foot, pop });
+
+  // ---- an open rail door ----
+  await click(app, '[data-reorg-rail] [data-category="reorg-projects"]');
+  const door = await app.evalJs(MARK('[data-reorg-rail] [data-category="reorg-projects"]'));
+  ok('F6 the open rail door\'s left side is orange', !!door && door.l[1] === ORANGE && door.t[1] !== ORANGE, door);
+  await click(app, '[data-reorg-rail] [data-category="reorg-projects"]', 700);
+
+  // ---- the Front menu ----
+  const page0 = await app.evalJs(PAGE);
+  await app.evalJs("document.querySelector('.wz-sliver-grip').click(); null");
+  await app.waitFor("document.querySelector('.wz-sliver-panel')?.getAttribute('data-open') === 'true'", { label: 'Front menu open', timeout: 5000 }).catch(() => {});
+  await sleep(90);
+  const drawing = await app.evalJs(MENU('.wz-sliver-panel', '.wz-sliver-grip'));
+  ok('F12 a press of the tab draws the outline: an animation runs on the menu\'s own layer', !!drawing && drawing.anims.length === 1 && drawing.anims[0].ms >= 300 && drawing.anims[0].ms <= 900, drawing && drawing.anims);
+  await sleep(1000);
+  await click(app, '#wz-sliver-tab-parts', 700);
+  const front = await app.evalJs(MENU('.wz-sliver-panel', '.wz-sliver-grip'));
+  ok('F10 the Front menu: three tab boxes floating on a beam that draws its whole outline, level with its tab', outlined(front), front);
+  const fmark = await app.evalJs(MARK('.wz-sliver-panel .wz-drawer-tab[data-on="true"]'));
+  ok('F3 the open Front tab has an orange left side and nothing else orange or cyan around it', leftOnly(fmark), fmark);
+  const track = await app.evalJs(MARK('.reorg-parts-row.is-here'));
+  ok('F5 the Track she is on: one orange line on its left, no box ring, no brass block', !!track && !track.before && /rgb\(255, 152, 0\) [23]px 0px 0px 0px inset/.test(track.shadow), track);
+  const page1 = await app.evalJs(PAGE);
+  await click(app, '.wz-sliver-grip');
+
+  // ---- the Back menu ----
+  await click(app, '.wz-tutor-grip', 1100);
+  const back = await app.evalJs(MENU('.wz-tutor-panel', '.wz-tutor-grip'));
+  ok('F11 the Back menu: three tab boxes floating on a beam that draws its whole outline, level with its tab', outlined(back), back);
+  const bmark = await app.evalJs(MARK('.wz-tutor-panel .wz-drawer-tab[data-on="true"]'));
+  ok('F4 the open Back tab has an orange left side and nothing else orange or cyan around it', leftOnly(bmark), bmark);
+  await click(app, '.wz-tutor-grip', 1100);
+  const page2 = await app.evalJs(PAGE);
+  const bar = page0.split('|')[2];
+  ok('F15 the page is where it was with the Front menu open and after the Back menu, and the top bar is 52 px', !!page0 && page0 === page1 && page0 === page2 && /,52$/.test(bar), { page0, page1, page2 });
+
+  // ---- reduced motion ----
+  await app.emulateMedia([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+  await open(app);
+  await app.evalJs("document.querySelector('.wz-sliver-grip').click(); null");
+  await sleep(90);
+  const rm = await app.evalJs(MENU('.wz-sliver-panel', '.wz-sliver-grip'));
+  const rmFrame = await app.evalJs("({ running: document.getAnimations().filter((a) => /flux-beam/.test(a.animationName || '') && a.playState === 'running').length, rail: getComputedStyle(document.querySelector('[data-reorg-rail]')).backgroundImage, top: getComputedStyle(document.querySelector('.reorg-top')).backgroundImage })");
+  ok('F13 reduced motion: nothing of the beams animates, and the outline and the beams are still drawn', !!rm && rm.anims.length === 0 && rm.layers === 4 && !!rmFrame && rmFrame.running === 0 && GRADIENT.test(rmFrame.rail) && GRADIENT.test(rmFrame.top), { rm, rmFrame });
+  await app.emulateMedia([]);
+
+  // ---- Distraction Free (the account's own switch, through the app's seam for it) ----
+  await open(app);
+  await app.evalJs("document.documentElement.setAttribute('data-distraction-free', ''); null");
+  await app.evalJs("document.querySelector('.wz-sliver-grip').click(); null");
+  await sleep(90);
+  const df = await app.evalJs(MENU('.wz-sliver-panel', '.wz-sliver-grip'));
+  const dfRun = await app.evalJs("document.getAnimations().filter((a) => /flux-beam/.test(a.animationName || '') && a.playState === 'running' && a.effect.getComputedTiming().duration > 20).length");
+  ok('F14 Distraction Free: nothing of the beams animates, and the outline is still drawn', !!df && df.layers === 4 && dfRun === 0, { df, dfRun });
+});
+
+for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : '\n     ' + String(c.detail).slice(0, 1500)}`);
+const EXPECTED = 16;   // F1 to F15 and MUT-F2
+const pass = checks.length === EXPECTED && checks.every((c) => c.pass);
+console.log(pass ? `\nFLUX-CHROME VERIFY: PASS (${checks.length} checks)` : `\nFLUX-CHROME VERIFY: FAIL - ${checks.filter((c) => !c.pass).length}/${checks.length} failed${checks.length === EXPECTED ? '' : ` (expected ${EXPECTED} checks)`}`);
+process.exit(pass ? 0 : 1);
