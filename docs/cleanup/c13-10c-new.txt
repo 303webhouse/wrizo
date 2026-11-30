@@ -1178,6 +1178,7 @@ doorTicksLabel=Bring with it
 doorTickQuestions=Questions
 doorTickPlan=Plan
 doorTickBoard=Board
+doorTickBoard@flux=Circuit
 doorFamFiction=Fiction
 doorFamPoetry=Poetry
 doorFamNonfiction=Nonfiction and Memoir

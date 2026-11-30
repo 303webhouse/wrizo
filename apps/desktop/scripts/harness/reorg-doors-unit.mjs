@@ -202,7 +202,13 @@ function suite(src) {
     const has = (sel, ...vals) => vals.every((v) => css.split(NEWLINE).some((line) => line.includes(sel) && line.toUpperCase().includes(v)));
     const M = "[data-machina2-room='light']", F = "[data-theme='flux'][data-page='light']";
     const machina = has(M, '#EDEFF1', '#7C848C') && has(M, '#3F6183') && has(M, '#5E666E') && has(M, '#23272B');
-    const flux = has(F, '#E3ECEC') && has(F, '#F7FAFA', '#55868C') && has(F, '#DCE8EA', '#006E91') && has(F, '#24505C') && has(F, '#17313A') && has(F, '#7A3B00');
+    // SUPERSEDED (PRESETS-B, Nov 30, Fable's mend for flux-v2 OR7: no orange on Flux's open door mark, so the dark-orange edge round it went too). The original, verbatim:
+    // const flux = has(F, '#E3ECEC') && has(F, '#F7FAFA', '#55868C') && has(F, '#DCE8EA', '#006E91') && has(F, '#24505C') && has(F, '#17313A') && has(F, '#7A3B00');
+    // [successor] the same light colours; the open mark is Flux's own accent (cyan: --choice by dark, #006E91 by light), and no Flux open mark is orange
+    const MARK = " .wz-door[aria-expanded='true']::before{";
+    const marks = css.split(NEWLINE).filter((line) => line.includes("[data-theme='flux']") && line.includes(MARK));
+    const accent = has(F + MARK, 'BACKGROUND:#006E91') && has("[data-theme='flux']" + MARK, 'BACKGROUND:VAR(--CHOICE)') && marks.length === 2 && !marks.some((line) => /--orange|#ff9800|#7a3b00/i.test(line));
+    const flux = has(F, '#E3ECEC') && has(F, '#F7FAFA', '#55868C') && has(F, '#DCE8EA', '#006E91') && has(F, '#24505C') && has(F, '#17313A') && accent;
     const arbor = !/\[data-arbor2-room='day'\][^{]*\.wz-door\{/.test(css) && /\[data-arbor2-room='day'\][^{]*\.wz-doors-foot\{[^}]*#A77F45/.test(css);
     return { pass: machina && flux && arbor, detail: J({ machina, flux, arbor }) };
   });
@@ -234,6 +240,8 @@ const MUTANTS = [
   ['the rule comes back under the drawing', 'HAND', swap('css', '.wz-doors-hand{', '.wz-doors-scratch{ opacity:.5; }' + NEWLINE + '.wz-doors-hand{')],
   ['the Flux card loses its name', 'SHEETS', swap('doors', 'className="wz-door-tag" aria-hidden="true"', 'className="wz-door-tag"')],
   ['the Machina light cards stay dark', 'LIGHT', (s) => ({ ...s, css: s.css.includes('#EDEFF1') ? s.css.split('#EDEFF1').join('#1A1D25') : null })],
+  ['the orange comes back on the Flux light open mark', 'LIGHT', swap('css', "[data-page='light'] .wz-door[aria-expanded='true']::before{ background:#006E91; }", "[data-page='light'] .wz-door[aria-expanded='true']::before{ background:#FF9800; }")],
+  ['the orange comes back on the Flux dark open mark', 'LIGHT', swap('css', ".wz-door[aria-expanded='true']::before{ background:var(--choice); }", ".wz-door[aria-expanded='true']::before{ background:var(--orange); }")],
 ];
 
 const results = [];
