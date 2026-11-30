@@ -131,9 +131,13 @@ async function run(anon) {
             const lum = (c) => { const v = (c.match(/[\\d.]+/g) || []).slice(0, 3).map(Number).map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
             const ground = getComputedStyle(d).backgroundColor, g = lum(ground);
             const contrast = [...d.querySelectorAll('h1, p, [data-start-label], [data-locked-note]')].map((e) => { const a = lum(getComputedStyle(e).color); return Math.round(100 * (Math.max(a, g) + 0.05) / (Math.min(a, g) + 0.05)) / 100; });
-            return { inside: parts.every((r) => r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 0.5 && r.bottom <= innerHeight + 0.5), n: parts.length, scroll: d.scrollHeight - d.clientHeight, ground, light: g > 0.5, contrast }; })()`);
+            const gr = d.querySelector('.wz-theme-card-arbor .wz-theme-plate-grow').getBoundingClientRect(), band = d.querySelector('.wz-theme-card-arbor [data-start-label]').getBoundingClientRect();
+            const art = { wide: Math.round(100 * gr.width / gr.height) / 100, clear: gr.bottom <= band.top + 1 };
+            const locked = [...d.querySelectorAll('[data-locked-tile] .wz-theme-wm, [data-locked-tile] .wz-chooser-fugue')].map((e) => { const s = getComputedStyle(e), a = lum(s.color); return { o: Number(s.opacity), f: s.filter, c: Math.round(100 * (Math.max(a, g) + 0.05) / (Math.min(a, g) + 0.05)) / 100 }; });
+            return { art, locked, inside: parts.every((r) => r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 0.5 && r.bottom <= innerHeight + 0.5), n: parts.length, scroll: d.scrollHeight - d.clientHeight, ground, light: g > 0.5, contrast }; })()`);
           await shot(`chooser-${scheme}-${w}x${h}`);
           ok(`C8 [${w}x${h} ${scheme}] everything stands inside the window, in her system's setting, its words at 4.5:1 or more`, !!g && g.inside && g.n >= 8 && g.scroll <= 1 && g.light === (scheme === 'light') && g.contrast.length >= 5 && g.contrast.every((c) => c >= 4.5), J(g));
+          ok(`C8b [${w}x${h} ${scheme}] Arbor's roots are not stretched wide and stop above its label; the three shut tiles' names read at 4.5:1`, !!g && g.art.wide <= 1.05 && g.art.clear && g.locked.length === 3 && g.locked.every((n) => n.o === 1 && n.f === 'none' && n.c >= 4.5), J({ art: g && g.art, locked: g && g.locked }));
         }
       }
 

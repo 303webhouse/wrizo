@@ -35,7 +35,7 @@ const WATCH = `(() => {
     const gi = [...document.querySelectorAll(${J(REGIONS)})].findIndex((r) => { const b = r.getBoundingClientRect(); return cx >= b.left && cx <= b.right && cy >= b.top && cy <= b.bottom; });
     return gi >= 0 ? 'region:' + gi : 'else'; };
   (window.__g3mo = new MutationObserver((ms) => { const items = [];
-    for (const m of ms) m.addedNodes.forEach((n) => { if (n.classList && n.classList.contains('flux3-idle-word')) { const r = n.getBoundingClientRect(); items.push({ word: n.dataset.word, shown: n.textContent, at: where(r.left + r.width / 2, r.top + r.height / 2), box: [r.left, r.top, r.right, r.bottom] }); } });
+    for (const m of ms) m.addedNodes.forEach((n) => { if (n.classList && n.classList.contains('flux3-idle-word')) { const r = n.getBoundingClientRect(); const at = where(r.left + r.width / 2, r.top + r.height / 2); const ed = document.querySelector('.forward-only-editor'), row = at.startsWith('row:') ? rows()[Number(at.slice(4))] : null; const scale = ed && ed.offsetWidth ? ed.getBoundingClientRect().width / ed.offsetWidth : 1; items.push({ word: n.dataset.word, shown: n.textContent, at, box: [r.left, r.top, r.right, r.bottom], size: parseFloat(getComputedStyle(n).fontSize), want: row ? parseFloat(getComputedStyle(row).fontSize) * scale : null, scale }); } });
     const band = ms.some((m) => [...m.addedNodes].some((n) => n.classList && n.classList.contains('flux3-glitch-fringe-top')));
     if (items.length || band) { const sel = getSelection(), c = sel.rangeCount ? sel.getRangeAt(0).getClientRects()[0] : null;
       window.__g3.push({ t: performance.now(), kind: L.dataset.beat || null, items, band, caret: c ? [c.top, c.bottom] : null, vw: innerWidth, vh: innerHeight }); } })).observe(L, { childList: true });
@@ -100,6 +100,10 @@ try { await withHarness(async (app) => {
   await holdShot('both', 'glitch-both-1366');
   await holdShot('words', 'glitch-words-1366');
 
+  await open({ w: 1920, h: 1080 });
+  const big = (await watch(40, 9000, 'paragraph')).flatMap((b) => b.items);
+  ok('SIZE a covered word of hers is painted at the size her words are painted (the page''s own scale), at 1920', big.length >= 6 && big.every((i) => i.want !== null && i.scale > 1.1 && Math.abs(i.size - i.want) <= 0.6), J(big.slice(0, 4).map((i) => ({ size: i.size, want: i.want, scale: i.scale }))));
+  await open();
   const ceiling = await watch(1000, 7000);
   ok(`OFF screen tears are off: no band even at the ceiling (${ceiling.length} beats)`, ceiling.length >= 3 && ceiling.every((b) => !b.band), J(ceiling.map((b) => [b.kind, b.band])));
   await open({ tears: true });
@@ -113,7 +117,7 @@ try { await withHarness(async (app) => {
   ok('WIRE nothing in Wire In', wire.length === 0, J({ beats: wire.length }));
 
   const session = async () => { await ev("document.querySelector('[data-reorg-rail] [data-category=\"reorg-docs\"]')?.click(); true"); await sleep(500); await ev("document.querySelector('[data-reorg-group=\"session\"] [data-session-fold]')?.click(); true"); await sleep(500); };
-  const ROWS = "(() => { const g = document.querySelector('[data-reorg-group=\"session\"]'); if (!g) return null; const rows = [...g.querySelectorAll('[data-session-row]')].map((e) => e.getAttribute('data-session-row')); const row = g.querySelector('[data-session-row=\"tears\"]'); const hint = g.querySelector('[data-session-hint=\"tears\"]'); const saved = (JSON.parse(localStorage.getItem('wrizo-reorg-prefs') || '{}').screenTears) || null; return { rows, label: row ? row.querySelector('.wz-reorg-default-label').textContent : null, hint: hint ? hint.textContent : null, pressed: row ? [...row.querySelectorAll('button')].map((b) => b.getAttribute('aria-pressed')) : null, disabled: row ? [...row.querySelectorAll('button')].map((b) => b.disabled) : null, saved: saved && saved.on }; })()";
+  const ROWS = "(() => { const g = document.querySelector('[data-reorg-group=\"session\"]'); if (!g) return null; const rows = [...g.querySelectorAll('[data-session-row]')].map((e) => e.getAttribute('data-session-row')); const row = g.querySelector('[data-session-row=\"tears\"]'); const hint = g.querySelector('[data-session-hint=\"tears\"]'); const saved = (JSON.parse(localStorage.getItem('wrizo-reorg-prefs') || '{}').screenTears) || null; return { rows, label: row ? row.querySelector('.wz-reorg-default-label').textContent : null, hint: hint ? hint.textContent : null, pressed: row ? [...row.querySelectorAll('button')].map((b) => b.getAttribute('aria-pressed')) : null, disabled: row ? [...row.querySelectorAll('button')].map((b) => b.disabled) : null, line: row ? getComputedStyle(row).borderBottomWidth : null, saved: saved && saved.on }; })()";
   await open();
   await session();
   const r0 = await ev(ROWS);
@@ -122,7 +126,7 @@ try { await withHarness(async (app) => {
   const r1 = await ev(ROWS);
   await ev("document.querySelector('[data-session-row=\"tears\"] [data-toggle=\"off\"]')?.click(); true"); await sleep(500);
   const r2 = await ev(ROWS);
-  ok('ROW Docs > Session has Screen tears directly under Flicker with its line, off until pressed; On saves screenTears on, Off saves it off', !!r0 && r0.rows.indexOf('tears') === r0.rows.indexOf('flicker') + 1 && r0.label === 'Screen tears' && r0.hint === 'Bands that tear across the screen while you are still.' && J(r0.pressed) === J(['true', 'false']) && r0.saved === null && r1.saved === true && J(r1.pressed) === J(['false', 'true']) && r2.saved === false, J({ r0, r1: r1 && r1.saved, r2: r2 && r2.saved }));
+  ok('ROW Docs > Session has Screen tears directly under Flicker with its line, off until pressed, with no rule between the row and its line; On saves screenTears on, Off saves it off', !!r0 && r0.rows.indexOf('tears') === r0.rows.indexOf('flicker') + 1 && r0.label === 'Screen tears' && r0.hint === 'Bands that tear across the screen while you are still.' && J(r0.pressed) === J(['true', 'false']) && r0.line === '0px' && r0.saved === null && r1.saved === true && J(r1.pressed) === J(['false', 'true']) && r2.saved === false, J({ r0, r1: r1 && r1.saved, r2: r2 && r2.saved }));
   await open({ df: true });
   await session();
   const g = await ev(ROWS);
