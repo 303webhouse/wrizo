@@ -4,7 +4,7 @@
 //   RAIL   the rail's places read, top to bottom, Pages · Projects · Boards · Journal · Shelf · Trash, and its foot Themes · Settings
 //   MODES  the writing modes read Free Write · Draft · Revise · Workshop · Publish, then the Boards switch last
 //   CRUMB  the breadcrumb reads Project / Page / Section n of N
-//   FRONT  the Front menu's tabs read Text · Sections (Draft: no pen is handed to it)
+//   FRONT  the Front menu's tabs read Text · Ink · Sections (Draft has its Ink tab). Read from the menu's anchor: Arbor draws its folder tabs there, outside the drawer's box
 //   BACK   the Back menu's tabs read The Plan · Sources · Feedback
 //   WS1    pressing Workshop: the right side stands with "Readers open here soon", Workshop is the one selected tab, the page keeps its size and top
 //   WS2    its X closes the side alone: she stays in Workshop (still selected), the page is exactly where it was, and the Back menu's grip is hers again
@@ -86,8 +86,8 @@ await withHarness(async (app) => {
 
     await press(app, '.wz-sliver[data-open="false"] .wz-sliver-grip');
     await sleep(700);
-    const front = await app.evalJs(words('.wz-sliver .wz-drawer-tabs [role="tab"]'));
-    ok(`FRONT [${name}]: the Front menu's tabs read Text · Sections`, same(front, ['Text', 'Sections']), { front });
+    const front = await app.evalJs(words('.desk-frame-sliver-anchor .wz-drawer-tabs [role="tab"]'));
+    ok(`FRONT [${name}]: the Front menu's tabs read Text · Ink · Sections`, same(front, ['Text', 'Ink', 'Sections']), { front });
     await press(app, '.wz-sliver[data-open="true"] .wz-sliver-grip');
     await sleep(500);
 
