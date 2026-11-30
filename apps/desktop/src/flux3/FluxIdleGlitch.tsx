@@ -32,7 +32,7 @@ const SHARE = 0.25;   // one beat covers about a quarter of the screen at most
 /** Harness seams (read-only use): the idle clock can be told it has been still for longer, and the next beats told their kind, so a check need not wait. Never set by product code. */
 declare global { interface Window { __f3IdleShift?: number; __f3IdleKind?: BeatKind } }
 
-interface Found { rect: DOMRect; range: Range; text: string; font: CSSStyleDeclaration; ground: string }
+interface Found { rect: DOMRect; range: Range; text: string; font: CSSStyleDeclaration; ground: string; scale: number }
 
 export function FluxIdleGlitch({ paperRef }: { paperRef: RefObject<HTMLElement | null> }) {
   const theme = useTheme();
@@ -89,6 +89,14 @@ export function FluxIdleGlitch({ paperRef }: { paperRef: RefObject<HTMLElement |
       }
       return getComputedStyle(document.body).backgroundColor;
     };
+    // how much larger or smaller than its layout this text is painted (her page is painted by a transform, as the chrome may be): read on the nearest box that has a width
+    const scaleOf = (el: Element): number => {
+      for (let e: Element | null = el; e; e = e.parentElement) {
+        const w = (e as HTMLElement).offsetWidth;
+        if (w && getComputedStyle(e).display !== 'inline') { const k = e.getBoundingClientRect().width / w; return Math.abs(k - 1) < 0.02 ? 1 : k; }
+      }
+      return 1;
+    };
     // is chrome text really drawn: nothing from it up to the document hidden or faded out (in the writing modes the chrome is not drawn at all, #149)
     const drawn = (el: Element): boolean => {
       for (let e: Element | null = el; e && e !== document.documentElement; e = e.parentElement) {
@@ -114,7 +122,7 @@ export function FluxIdleGlitch({ paperRef }: { paperRef: RefObject<HTMLElement |
         const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
         if (!hit || !(hit === parent || parent.contains(hit) || hit.contains(parent))) return null;
       }
-      return { rect, range, text: w[0], font: getComputedStyle(parent), ground: groundOf(parent) };
+      return { rect, range, text: w[0], font: getComputedStyle(parent), ground: groundOf(parent), scale: scaleOf(parent) };
     };
     // one word of a text node, chosen at random
     const wordIn = (node: Text, view: DOMRect, band: [number, number] | null, onTop: boolean): Found | null => {
@@ -207,7 +215,9 @@ export function FluxIdleGlitch({ paperRef }: { paperRef: RefObject<HTMLElement |
       el.dataset.word = got.text;   // the word it covers (a check measures that word itself and holds the glyphs to its rect)
       el.textContent = corrupt(got.text, Math.random);
       const f = got.font;
-      Object.assign(el.style, { fontFamily: f.fontFamily, fontSize: f.fontSize, fontWeight: f.fontWeight, fontStyle: f.fontStyle, letterSpacing: f.letterSpacing, textTransform: f.textTransform, color: f.color, background: got.ground });
+      // an overlay on <body> is not under the page's transform, so its type is sized to what is painted, not to the layout
+      const painted = (v: string) => (got.scale !== 1 && v.endsWith('px') ? `px` : v);
+      Object.assign(el.style, { fontFamily: f.fontFamily, fontSize: painted(f.fontSize), fontWeight: f.fontWeight, fontStyle: f.fontStyle, letterSpacing: painted(f.letterSpacing), textTransform: f.textTransform, color: f.color, background: got.ground });
       placeOn(el, got.rect);
       layer.appendChild(el);
       live.add(el);

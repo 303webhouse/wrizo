@@ -14,6 +14,8 @@
 .wz-chooser-tile .wz-theme-nameblock{ bottom:44px; }
 .wz-chooser-tile .wz-theme-plate-run{ bottom:calc(22% + 30px); }
 .wz-chooser-tile .wz-theme-plate-closed{ bottom:calc(11% + 30px); }
+/* Arbor's roots were drawn for a narrow card and stretch to their box: here they keep a square one, above the label */
+.wz-chooser .wz-chooser-tile .wz-theme-plate-grow{ inset:auto; top:0; left:50%; translate:-50% 0; width:auto; height:calc(100% - 44px); aspect-ratio:1 / 1; max-width:100%; }
 .wz-chooser-start{ position:absolute; left:0; right:0; bottom:0; z-index:4; height:44px; display:flex; align-items:center; justify-content:center; background:var(--ch-ground); color:var(--ch-ink); border-top:1px solid var(--ch-edge); font-size:16px; font-weight:600; }
 .wz-chooser-locked{ display:grid; grid-template-columns:repeat(3, 148px); gap:12px; justify-content:center; }
 .wz-chooser .wz-chooser-small{ position:relative; height:clamp(76px, 12vh, 104px); overflow:hidden; border:1px solid var(--ch-edge); cursor:default; }
@@ -21,5 +23,8 @@
 .wz-chooser-small .wz-theme-wm-flux{ font-size:18px; }
 .wz-chooser-small .wz-theme-wm-nomad{ font-size:20px; }
 .wz-chooser-small .wz-theme-band{ background:var(--ch-ground); color:var(--ch-quiet); border-top:1px solid var(--ch-edge); font-size:12px; line-height:1.3; }
-.wz-chooser-fugue{ font-family:'Figtree Variable', 'Figtree', system-ui, sans-serif; font-size:20px; color:#2F353C; }
+.wz-chooser-fugue{ font-family:'Figtree Variable', 'Figtree', system-ui, sans-serif; font-size:20px; }
+/* the shut tiles are quiet grey, their art faint behind a name she can read in either ground */
+.wz-chooser .wz-chooser-small .wz-theme-plate{ opacity:.25; }
+.wz-chooser .wz-chooser-small .wz-theme-wm, .wz-chooser .wz-chooser-fugue{ color:var(--ch-quiet); filter:none; opacity:1; }
 @media (max-width:640px){ .wz-chooser-tiles{ grid-template-columns:minmax(0, 1fr); } .wz-chooser-locked{ grid-template-columns:repeat(3, minmax(0, 1fr)); width:100%; gap:8px; } }
