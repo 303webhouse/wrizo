@@ -12,6 +12,10 @@
 //   HIDDEN    "The stage" and "Audio or video" are not shown until Stage Play and Podcast are in the app (no stand-in); when they are, each answer is back with Treatment as its alternative
 //   DOOR      the cascade's Docs panel shows New doc as Blank, Screenplay, Research, Guide, Board, More; the Guide opens only behind a press; its keys never reach the cascade (which shuts on any key from outside itself); a pick becomes a new Doc of its kind
 //   DRESS     every Guide button rule that sets its padding or font outranks the shared `.help-panel button` reset (two classes or more), so Start is drawn with its room
+//   WORDS     (Nick, Nov 28, 11:15; part 2 section C) the first question's tiles, the line under them, the heading, "Just Start Blank" and "{preset} with {structure}" read exactly so
+//   TITLE     no question or answer has an article, and each is in Title Case (the one answer that is two sentences stays sentences)
+//   FACE      (part 2 section B1) each theme's header, its three marks or its count, a picture on every first-question tile, number keys on Machina only, the landing's plate with its "with ... in the Plan" line and "Or"
+//   MARKS     the shape marks are the Wrizors' own geometry (marks.js), 40 x 24
 //   ACT       presetGuideActs.ts runs applyPreset, then applyStyleGuide, then the one live Plan loader (planPresetLoad.ts), and BackPlan.tsx uses that same loader
 // Run: node scripts/harness/reorg-guide-unit.mjs   (from apps/desktop; browserless: needs no box turn)
 import fs from 'node:fs';
@@ -32,7 +36,7 @@ function load(src, deps = {}) {
 const SRC = {
   guide: rd('reorg/presetGuide.ts'), kinds: rd('reorg/docKinds.ts'), plan: rd('reorg/backMenu/planPresets.ts'),
   panel: rd('reorg/GuidePanel.tsx'), acts: rd('reorg/presetGuideActs.ts'), loader: rd('reorg/backMenu/planPresetLoad.ts'), backplan: rd('reorg/backMenu/BackPlan.tsx'),
-  chrome: rd('store/lexicon/canonical/chrome.ts'), terms: rd('store/lexicon/terms.ts'), docs: rd('reorg/panels/DocsPanel.tsx'), css: rd('styles/21-presets-guide.css'),
+  chrome: rd('store/lexicon/canonical/chrome.ts'), terms: rd('store/lexicon/terms.ts'), docs: rd('reorg/panels/DocsPanel.tsx'), doorData: rd('reorg/doors/doorData.ts'), doors: rd('reorg/doors/NewDoors.tsx'), css: rd('styles/21-presets-guide.css'), marks: rd('reorg/doors/shapeMarks.tsx'), art: rd('reorg/doors/doorArt.tsx'), arbor: rd('store/lexicon/overrides/arborReorg.ts'), flux: rd('store/lexicon/overrides/fluxReorg.ts'),
 };
 
 // THE APP TODAY, read from the source text (not through the module under test): the preset ids in docKinds.ts, the structure ids in planPresets.ts
@@ -139,13 +143,17 @@ function suite(src) {
   });
   t('DOOR', () => {
     const d = src.docs.replace(/\/\/.*$/gm, '');
-    const list = d.slice(d.indexOf('const kinds'), d.indexOf('];', d.indexOf('const kinds')));
-    const order = [...list.matchAll(/\{ id: '([a-z-]+)'/g)].map((m) => m[1]).join();
+    // SUPERSEDED (PRESETS-B, Nov 28, build item 8: New doc is the door cards - Blank, Story, Script, Paper, Work, Guide, then More and New Board - so there is no list of kinds in DocsPanel). The originals, verbatim:
+    // const list = d.slice(d.indexOf('const kinds'), d.indexOf('];', d.indexOf('const kinds')));
+    // const order = [...list.matchAll(/\{ id: '([a-z-]+)'/g)].map((m) => m[1]).join();
+    // return { pass: order === 'blank,screenplay,research-paper,guide,board,more' && behindPress && keysHeld && born && blank, detail: J({ order, behindPress, keysHeld, born, blank }) };
+    const order = [...(/export const DOORS: readonly DoorId\[\] = \[([^\]]*)\]/.exec(src.doorData)?.[1] ?? '').matchAll(/'([a-z]+)'/g)].map((m) => m[1]).join();   // [successor]
+    const doorOpens = /<NewDoors\b[\s\S]{0,200}?onGuide=\{\(\) => setGuideOpen\(true\)\}/.test(d) && /if \(d === 'blank'\) onBlank\(\);\n\s*else if \(d === 'guide'\) onGuide\(\);/.test(src.doors);
     const behindPress = /useState\(false\)/.test(d) && /\{guideOpen && <GuidePanel\b/.test(d) && !/setGuideOpen\(true\)[^}]*useEffect/.test(d) && (d.match(/setGuideOpen\(true\)/g) ?? []).length === 1;
     const keysHeld = /className="help-backdrop guide-backdrop"[^>]*onKeyDown=\{hold\}/.test(src.panel) && /const hold = [\s\S]{0,80}?e\.stopPropagation\(\)/.test(src.panel) && /tabIndex=\{-1\}/.test(src.panel);
     const born = /newGuideDoc\(/.test(d) && /export function newGuideDoc\(/.test(src.acts) && /birth\(/.test(src.acts) && /startGuide\(/.test(src.acts.slice(src.acts.indexOf('function newGuideDoc')));
     const blank = /if \(!pick\.preset && !pick\.structure\) \{ go\(\{\}\); return; \}/.test(d);
-    return { pass: order === 'blank,screenplay,research-paper,guide,board,more' && behindPress && keysHeld && born && blank, detail: J({ order, behindPress, keysHeld, born, blank }) };
+    return { pass: order === 'blank,story,script,paper,work,guide' && doorOpens && behindPress && keysHeld && born && blank, detail: J({ order, doorOpens, behindPress, keysHeld, born, blank }) };   // [successor]
   });
   t('DRESS', () => {
     const rules = [...src.css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)];
@@ -208,6 +216,42 @@ function suite(src) {
     const same = /loadPlanPreset/.test(src.backplan) && !/presetBoxes/.test(src.backplan) && /presetBoxes\(/.test(src.loader);
     return { pass: order && once && same, detail: J({ order, once, same }) };
   });
+  t('WORDS', () => {
+    const W = load(src.chrome).CANONICAL_CHROME;
+    const want = {
+      guideQWhat: 'What Are You Writing?', guideAnsStory: 'Story', guideAnsScript: 'Script', guideAnsPoem: 'Poem', guideAnsEssay: 'Essay or Memoir', guideAnsPaper: 'Paper for School', guideAnsWork: 'Something for Work',
+      guideAnsResearch: 'Research', guideAnsGrant: 'Grant or Application', guideAnsArticle: 'Article or Post', guideAnsGame: 'Game',
+      guideSomethingElse: 'Something Else ›', guideNotSure: 'Not Sure Yet', guideClose: 'Close', guideBlank: 'Just Start Blank', guideWith: '{preset} with {structure}', guideNothingKept: 'Three questions at most. Nothing is kept.',
+    };
+    const bad = Object.entries(want).filter(([k, v]) => W[k] !== v).map(([k]) => [k, W[k] ?? null]);
+    return { pass: bad.length === 0, detail: J(bad.slice(0, 6)) };
+  });
+  t('TITLE', () => {
+    const W = load(src.chrome).CANONICAL_CHROME;
+    const keys = Object.keys(W).filter((k) => /^guide(Q|Ans)[A-Z]/.test(k) && k !== 'guideAnsSoFarNothing');
+    const minor = new Set(['or', 'and', 'for', 'of', 'to', 'in', 'at', 'with', 'so']);
+    const articles = keys.filter((k) => /(^|[^A-Za-z])(a|an|the)([^A-Za-z]|$)/i.test(W[k])).map((k) => [k, W[k]]);
+    const low = keys.filter((k) => W[k].split(/[^A-Za-z]+/).filter(Boolean).some((w, i) => /^[a-z]/.test(w) && (i === 0 || !minor.has(w)))).map((k) => [k, W[k]]);
+    const sentence = W.guideAnsSoFarNothing === 'Nothing yet. I just want to start.';
+    const themed = [src.arbor, src.flux].flatMap((x) => [...x.matchAll(/\b(guide(?:Q|Ans)[A-Za-z]+):/g)].map((m) => m[1]));
+    return { pass: keys.length > 60 && !articles.length && !low.length && sentence && !themed.length, detail: J({ n: keys.length, articles: articles.slice(0, 5), low: low.slice(0, 5), sentence, themed }) };
+  });
+  t('FACE', () => {
+    const p = src.panel;
+    const head = /data-guide-head=\{variant\}/.test(p) && /t\('guideHead'\)/.test(p) && /className="guide-marks"/.test(p) && /data-lit=/.test(p) && /guide-top-count/.test(p);
+    const pictures = /<AnswerArt\b/.test(p) && /export function AnswerArt\(/.test(src.art) && /case 'poem'/.test(src.art) && /case 'essay'/.test(src.art);
+    const keys = /variant === 'intake'[^\n]*\/\^\[1-9\]\$\//.test(p) && /aria-keyshortcuts/.test(p) && /guide-ans-code/.test(p);
+    const plate = /t\('guideWithPlan'\)/.test(p) && /data-guide-plate-art/.test(p) && /<ShapeMark\b/.test(p) && /className="guide-or-head"/.test(p);
+    return { pass: head && pictures && keys && plate, detail: J({ head, pictures, keys, plate }) };
+  });
+  t('MARKS', () => {
+    const m = src.marks;
+    const names = ['threeAct', 'hero', 'kisho', 'storyCircle', 'joHaKyu', 'braid', 'ring', 'shortStory', 'situation', 'poem', 'thenNow', 'collection', 'chapbook', 'sequence', 'haibun', 'spoken', 'mine', 'blank', 'guide'];
+    const missing = names.filter((n) => !new RegExp('^  ' + n + ': ', 'm').test(m));
+    const same = m.includes("'M2 20 L13 15 L27 5 L38 19'") && m.includes("'M4 16 L12 10 L20 14 L28 8 L36 12'") && m.includes("'M2 12 L8 12 L10 6 L12 18 L14 4 L16 20 L18 8 L20 16 L22 10 L24 14 L26 11 L28 13 L38 12'");
+    const box = m.includes('viewBox="0 0 40 24"') && /aria-hidden="true"/.test(m);
+    return { pass: !missing.length && same && box, detail: J({ missing: missing.slice(0, 5), same, box }) };
+  });
   return R;
 }
 
@@ -228,9 +272,15 @@ const MUTANTS = [
   ['the panel writes the store on Close', 'PANEL', (s) => ({ ...s, panel: sub(s.panel, "import { createPortal } from 'react-dom';", "import { createPortal } from 'react-dom';\nimport { flushNow } from '../store/persistence';") })],
   ['a word of the Guide is a string in the panel', 'LEX', (s) => ({ ...s, panel: sub(s.panel, "{t('guideStartWriting')}</button>", 'Start writing</button>') })],
   ['the stage lands on Treatment again', 'HIDDEN', (s) => ({ ...s, guide: sub(s.guide, 'if (!r.only && r.alt', 'if (r.alt') })],
-  ['the Guide row comes after Board', 'DOOR', (s) => ({ ...s, docs: sub(s.docs, "{ id: 'guide',", "{ id: 'zz-guide',") })],
+  // SUPERSEDED (item 8): the list this mutant moved the Guide in is gone. The original, verbatim:
+  // ['the Guide row comes after Board', 'DOOR', (s) => ({ ...s, docs: sub(s.docs, "{ id: 'guide',", "{ id: 'zz-guide',") })],
+  ['the Guide card comes before Work', 'DOOR', (s) => ({ ...s, doorData: sub(s.doorData, "'work', 'guide'", "'guide', 'work'") })],   // [successor]
   ['the panel lets its keys through to the cascade', 'DOOR', (s) => ({ ...s, panel: sub(s.panel, 'onKeyDown={hold}', '') })],
   ['Blank from the Guide makes a Doc of its own', 'DOOR', (s) => ({ ...s, docs: sub(s.docs, 'if (!pick.preset && !pick.structure) { go({}); return; }', '') })],
+  ['"A story" comes back', 'WORDS', (s) => ({ ...s, chrome: sub(s.chrome, "guideAnsStory: 'Story',", "guideAnsStory: 'A story',") })],
+  ['an answer takes an article again', 'TITLE', (s) => ({ ...s, chrome: sub(s.chrome, "guideAnsStoryBook: 'Book',", "guideAnsStoryBook: 'A Book',") })],
+  ['the number keys answer in every theme', 'FACE', (s) => ({ ...s, panel: sub(s.panel, "variant === 'intake' && q && /^[1-9]$/", "q && /^[1-9]$/") })],
+  ['a mark is redrawn', 'MARKS', (s) => ({ ...s, marks: sub(s.marks, "'M2 20 L13 15 L27 5 L38 19'", "'M2 20 L38 19'") })],
   ['Start loses its padding to the shared button reset', 'DRESS', (s) => ({ ...s, css: sub(s.css, '.guide-panel .guide-start{', '.guide-start{') })],
   ['Start loads the Plan before the preset', 'ACT', (s) => ({ ...s, acts: sub(s.acts, '  if (p.preset) {', '  if (structure) loadPlanPreset(entryId, structure, t);\n  if (p.preset) {') })],
 ];

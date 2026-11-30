@@ -48,6 +48,7 @@ import { isSignedOutHere, markSignedOutHere, clearSignedOutHere, SIGNED_OUT_KEY 
 import { clearLastPlace } from './store/lastPlace';
 import { SyncIndicator, FullscreenToggle } from './components/ChromeControls';
 import { WalkHost } from './reorg/walk/WalkHost';
+import { PresetArrivalHost } from './reorg/PresetArrival';
 
 // B1 S5 — the old Journal module surface (pages/Journal.tsx, the list/home
 // experience) RETIRES here, the same day its replacement ships
@@ -413,6 +414,8 @@ export function App() {
         </AppMain>
         {/* the Guide's walk and its way-back chip: beside the routes, never around them (reorg/walk/WalkHost.tsx) */}
         <WalkHost />
+        {/* the second after a preset is pressed: an overlay only, beside the routes (reorg/PresetArrival.tsx) */}
+        <PresetArrivalHost />
       </HashRouter>
     </WritingSessionProvider>
   );

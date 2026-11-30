@@ -1,94 +1,120 @@
 /* ============================================================================================================================================================
-   THE GUIDE (PRESETS-B, Nov 25; reorg/GuidePanel.tsx, logic in reorg/presetGuide.ts; the brief guide-brief-nov24.md). Its own SMALL panel over the dimmed room, on the Help me choose panel's own dresses (the `help-*` shells and tokens in
-   21-help-me-choose.css): Arbor's librarian, Machina's intake, Flux's diagnostic. NOTHING NEW: no token, no colour that file does not already use. Start is drawn as an INVITATION (an outline), never in brass: brass is kept for what she
-   has already done. No motion at all (it simply appears). Square edges, no shadow. Every rule is scoped to .guide-panel so the Help me choose panel is untouched.
+   THE GUIDE (PRESETS-B, Nov 25; reorg/GuidePanel.tsx, logic in reorg/presetGuide.ts). IN THE DOOR CARDS' DRESS since Nov 28 (presets-look-part2-brief-nov28.md section B1, the approved sheets presets-full-{arbor,flux,machina}-v2.png, and their
+   light versions, section D): Arbor's olive alcove, Flux's diagnostic bar and coded tiles, Machina's intake with numbered keys. ONE LAYOUT in every theme; each theme only names its colours (--g-*) and its few touches below. Every rule is
+   scoped to .guide-panel. Start is filled in the theme's guide colour, never brass: brass is kept for what she has already done. No motion at all (it simply appears). Square edges.
    ============================================================================================================================================================ */
-.guide-panel{ width:min(560px, calc(100vw - 48px)); min-height:0; box-sizing:border-box; }
-.guide-panel *, .guide-panel *::before, .guide-panel *::after{ transition:none !important; animation:none !important; }
+.guide-panel{ position:relative; box-sizing:border-box; width:min(560px, calc(100vw - 48px)); max-height:calc(100vh - 28px); overflow-x:hidden; overflow-y:auto; border:1px solid var(--g-edge); border-radius:0; background-color:var(--g-ground); color:var(--g-ink); font-family:var(--font-contentLabel); }
+.guide-panel *, .guide-panel *::before, .guide-panel *::after{ box-sizing:border-box; transition:none !important; animation:none !important; }
 .guide-sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); clip-path:inset(50%); white-space:nowrap; }
-.guide-head{ display:flex; justify-content:space-between; align-items:baseline; gap:12px; }
-.guide-q{ margin:10px 0 0; }
-.guide-answers{ margin-top:18px; display:flex; flex-wrap:wrap; gap:10px; }
-.guide-foot{ margin-top:22px; gap:18px; justify-content:flex-start; flex-wrap:wrap; }
+.guide-panel button{ margin:0; border:0; border-radius:0; background:none; color:inherit; font:inherit; text-align:center; cursor:pointer; }
+.guide-panel button:focus-visible{ outline:2px solid var(--g-guide); outline-offset:2px; }
+
+/* ---- the header: the Guide's name, and where she is ---- */
+.guide-top{ display:flex; align-items:center; justify-content:space-between; gap:14px; min-height:40px; padding:0 20px; background-color:var(--g-head); border-bottom:1px solid var(--g-rule); }
+.guide-top-name{ font-family:var(--font-chromeLabel); font-size:11px; font-weight:600; letter-spacing:.2em; text-transform:uppercase; }
+.guide-top-count{ font-family:var(--font-chromeLabel); font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--g-soft); }
+.guide-marks{ display:inline-flex; align-items:center; gap:7px; }
+.guide-marks i{ display:block; width:9px; height:9px; border:1.5px solid var(--g-guide); }
+.guide-marks i[data-lit='true']{ background:var(--g-guide); }
+
+/* ---- a question: the heading, the tiles, the line under them ---- */
+.guide-step{ padding:18px 20px 14px; }
+.guide-q{ margin:0; font-size:22px; font-weight:600; line-height:1.25; color:var(--g-ink); }
+.guide-scratch{ display:block; margin:6px auto 0; max-width:100%; color:var(--g-ink); }
+.guide-nothing{ margin:8px 0 0; font-size:13px; line-height:1.4; color:var(--g-soft); }
+.guide-answers{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:12px; margin-top:16px; }
+.guide-panel .guide-ans{ position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; min-height:56px; padding:10px 8px; font-size:14px; line-height:1.25; border:1px solid var(--g-edge); background-color:var(--g-card); color:var(--g-ink); }
+.guide-panel .guide-answers[data-pictures='true'] .guide-ans{ min-height:100px; }
+.guide-panel .guide-ans:hover, .guide-panel .guide-ans:focus-visible{ border-color:var(--g-guide); box-shadow:inset 0 0 0 1px var(--g-guide); }
+.guide-ans-art{ display:flex; align-items:center; justify-content:center; height:44px; color:var(--g-guide); }
+/* the pictures are the door cards' own drawings, which each theme sizes for a card: here the Guide's sizes must win */
+:root .guide-panel[data-guide-theme] .guide-ans-art svg.wz-door-art{ width:44px; height:44px; margin:0; stroke:var(--g-guide); }
+.guide-panel .wz-shape{ --wz-mark-ground:var(--g-card); flex:none; overflow:visible; color:var(--g-guide); }
+.guide-panel .guide-ans-word{ display:block; max-width:100%; font-weight:600; }
+.guide-foot{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-top:16px; }
+.guide-panel .guide-else, .guide-panel .guide-close, .guide-panel .guide-back{ padding:4px 0; font-size:13px; color:var(--g-ink); }
+.guide-panel .guide-else:hover, .guide-panel .guide-close:hover, .guide-panel .guide-back:hover{ text-decoration:underline; }
 .guide-foot .guide-close{ margin-left:auto; }
-.guide-panel .guide-else, .guide-panel .guide-close, .guide-panel .guide-back{ font-size:11px; letter-spacing:.12em; text-transform:uppercase; padding:4px 0; }
-.guide-said{ margin:10px 0 0; font-size:13px; line-height:1.45; }
-.guide-card{ margin-top:14px; padding:14px 16px; }
-.guide-card-name{ font-size:19px; font-weight:600; line-height:1.25; }
-.guide-card-facts{ margin-top:6px; display:flex; align-items:center; gap:12px; font-size:13px; }
+
+/* ---- the landing: a plate in the same dress, then "Or" ---- */
+.guide-said{ margin:0 0 10px; font-size:12.5px; line-height:1.45; color:var(--g-soft); }
+.guide-card{ border:1px solid var(--g-edge); background-color:var(--g-card); }
+.guide-plate-bar{ display:flex; align-items:center; justify-content:space-between; height:22px; padding:0 10px; background-color:var(--g-head); border-bottom:1px solid var(--g-rule); font-family:var(--font-chromeLabel); font-size:9px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; }
+.guide-plate{ position:relative; display:flex; align-items:center; gap:18px; padding:14px 46px 4px 16px; }
+.guide-plate-art{ flex:none; display:flex; align-items:center; justify-content:center; min-width:60px; color:var(--g-guide); }
+:root .guide-panel[data-guide-theme] .guide-plate-art svg.wz-door-art{ width:60px; height:60px; margin:0; stroke:var(--g-guide); }
+.guide-plate-text{ min-width:0; }
+.guide-card-name{ font-size:22px; font-weight:600; line-height:1.2; }
+.guide-with{ display:flex; align-items:center; gap:8px; margin-top:5px; font-size:14px; line-height:1.35; }
+.guide-with-mark{ display:inline-flex; }
+.guide-card-facts{ margin-top:5px; font-size:12px; line-height:1.4; color:var(--g-soft); }
 .guide-card-line{ margin:0; font-size:15px; line-height:1.5; }
-.guide-card-act{ margin-top:12px; }
-.guide-why{ min-width:26px; height:26px; line-height:24px; text-align:center; font-weight:600; font-size:14px; border-radius:50% !important; box-shadow:inset 0 0 0 1px currentColor; }
-/* two classes: the shared `.help-panel button` reset (21-help-me-choose.css) outranks one */
-.guide-panel .guide-start{ display:inline-block; padding:8px 20px; font-size:14px; font-weight:600; box-shadow:inset 0 0 0 1.5px currentColor; }
-.guide-panel .guide-start-small{ padding:5px 14px; font-size:13px; }
-.guide-or{ margin-top:12px; display:flex; align-items:center; justify-content:space-between; gap:14px; font-size:14px; }
-.guide-or-word{ font-style:italic; }
-.guide-note{ margin-top:6px; }
-.guide-note + .guide-note{ margin-top:18px; padding-top:14px; border-top:1px solid currentColor; }
+.guide-panel .guide-why{ position:absolute; top:12px; right:12px; width:26px; height:26px; padding:0; line-height:22px; font-size:14px; font-weight:600; border:1px solid var(--g-edge); border-radius:50%; }
+.guide-panel .guide-why:hover{ border-color:var(--g-guide); }
+.guide-card .guide-ahead{ padding:0 16px; color:var(--g-soft); }
+.guide-card .guide-ahead-row{ gap:12px; }
+.guide-card .guide-ahead-group{ white-space:normal; line-height:1.3; }   /* a long act name wraps: the panel never scrolls sideways */
+.guide-card .guide-card-act{ padding:12px 16px 14px; margin:0; justify-content:flex-end; }
+.guide-card-enter{ order:-1; margin-right:auto; color:var(--g-soft); }
+/* two classes: the panel's own button reset outranks one */
+.guide-panel .guide-start{ display:inline-block; padding:8px 20px; font-size:14px; font-weight:600; background-color:var(--g-guide); color:var(--g-on-guide); border:1px solid var(--g-guide); }
+.guide-panel .guide-start:hover{ box-shadow:inset 0 0 0 2px var(--g-on-guide); }
+.guide-panel .guide-start-small{ display:inline-block; flex:none; padding:5px 12px; font-size:13px; font-weight:600; color:var(--g-ink); border:1px solid transparent; }
+.guide-panel .guide-start-small:hover{ border-color:var(--g-guide); }
+.guide-card-act .guide-start-small{ border-color:var(--g-edge); }
+.guide-or-head{ margin:12px 0 2px; font-size:12.5px; color:var(--g-soft); }
+.guide-or{ display:flex; align-items:center; gap:10px; margin-top:8px; padding:4px 6px 4px 12px; border:1px solid var(--g-edge); background-color:var(--g-card); font-size:13.5px; }
+.guide-or-art{ flex:none; display:inline-flex; align-items:center; justify-content:center; width:28px; height:24px; color:var(--g-guide); }
+:root .guide-panel[data-guide-theme] .guide-or-art svg.wz-door-art{ width:24px; height:24px; margin:0; stroke:var(--g-guide); }
+.guide-or-name{ flex:1 1 auto; min-width:0; }
+.guide-or-mark{ flex:none; display:inline-flex; }
+.guide-note{ margin-top:2px; }
+.guide-note + .guide-note{ margin-top:16px; padding-top:14px; border-top:1px solid var(--g-edge); }
+.guide-note-name{ margin:0; font-size:18px; font-weight:600; }
 .guide-note-line{ margin:8px 0 0; font-size:14px; line-height:1.55; }
 
-/* ---- ARBOR: the librarian (the olive alcove's own colours, as the librarian's tiles wear them) ---- */
-.help-librarian.guide-panel{ width:min(600px, calc(100vw - 48px)); min-height:0; padding:34px 34px 22px; }
-.help-librarian .guide-head{ justify-content:center; position:relative; }
-.help-librarian .guide-stepof{ position:absolute; right:0; font-family:var(--font-ui); font-size:11px; letter-spacing:.16em; color:#fff3dc; }
-.help-librarian .guide-q{ text-align:center; font-size:30px; }
-.help-librarian .guide-answers{ justify-content:center; }
-.help-librarian .guide-ans{ padding:11px 18px; font-size:17px; font-weight:600; color:#efe6cf; background:#4b5329; box-shadow:inset 0 0 0 1px rgba(240,230,200,.35); }
-.help-librarian .guide-ans:hover, .help-librarian .guide-ans:focus-visible{ color:#fff3dc; background:#434b24; box-shadow:inset 0 0 0 2px #fff3dc }
-.help-librarian .guide-else, .help-librarian .guide-close, .help-librarian .guide-back{ color:#fff3dc; font-family:var(--font-ui); }
-.help-librarian .guide-said{ text-align:center; font-style:italic; color:#fff3dc; }
-.help-librarian .guide-card{ background:#434b24; box-shadow:inset 0 0 0 1px rgba(240,230,200,.35); color:#efe6cf; }
-.help-librarian .guide-card-name{ color:#fff3dc; font-family:var(--font-prose); }
-.help-librarian .guide-card-facts{ color:#e2d8bd; }
-.help-librarian .guide-start{ color:#fff3dc; }
-.help-librarian .guide-start:hover, .help-librarian .guide-start:focus-visible{ background:rgba(240,230,200,.14); box-shadow:inset 0 0 0 2.5px currentColor }
-.help-librarian .guide-or{ color:#fff3dc; }
-.help-librarian .guide-foot{ margin-top:26px; }
+/* ---- MACHINA: the intake. Steel, hairlines, a number on each tile; the picture is the shape mark ---- */
+.guide-panel.guide-intake{ --g-ground:#15171E; --g-card:#1A1D25; --g-edge:#5E6677; --g-ink:#E8ECF1; --g-soft:#B4BECB; --g-guide:#9DB8CF; --g-on-guide:#12141A; --g-head:#15171E; --g-rule:#2C313C; }
+.guide-intake .guide-q{ margin-top:2px; }
+.guide-panel.guide-intake .guide-ans{ align-items:flex-start; justify-content:flex-end; text-align:left; padding:10px 10px 10px 12px; }
+.guide-panel .guide-ans-num{ position:absolute; top:7px; right:9px; font-family:var(--font-chromeLabel); font-size:11px; color:var(--g-soft); }
+.guide-intake .guide-ans-art{ height:auto; margin-bottom:auto; }
+.guide-intake .guide-said, .guide-intake .guide-card-facts{ font-family:var(--font-chromeLabel); letter-spacing:.03em; }
+.guide-intake .guide-else{ color:var(--g-guide); }
 
-/* ---- FLUX: the diagnostic ---- */
-.help-diagnostic.guide-panel{ width:min(620px, calc(100vw - 48px)); padding:22px 26px 16px; }
-.help-diagnostic .guide-stepof{ color:var(--text-mid); letter-spacing:.14em; font-size:11px; text-transform:uppercase; }
-.help-diagnostic .guide-q{ margin:6px 0 0; font-size:13px; font-weight:400; color:var(--text-mid); text-transform:uppercase; letter-spacing:.06em; }
-.help-diagnostic .guide-q::before{ content:'> '; color:var(--text-mid); }
-.help-diagnostic .guide-answers{ margin-top:8px; flex-direction:column; gap:0; }
-.help-diagnostic .guide-ans{ color:var(--line-active); text-transform:uppercase; padding:0 3px; align-self:flex-start; }
-.help-diagnostic .guide-ans::before{ content:'\2192  '; }
-.help-diagnostic .guide-ans:hover, .help-diagnostic .guide-ans:focus-visible{ color:var(--chrome-surface); background:var(--line-active) }
-.help-diagnostic .guide-else, .help-diagnostic .guide-close, .help-diagnostic .guide-back{ color:var(--text-mid); }
-.help-diagnostic .guide-else:hover, .help-diagnostic .guide-close:hover, .help-diagnostic .guide-back:hover, .help-diagnostic .guide-else:focus-visible{ color:var(--text-hi); }
-.help-diagnostic .guide-said{ margin-top:6px; color:var(--text-mid); text-transform:uppercase; font-size:12px; letter-spacing:.04em; }
-.help-diagnostic .guide-card{ margin-top:10px; border-left:2px solid var(--orange); padding:2px 0 2px 12px; }
-.help-diagnostic .guide-card-name{ color:var(--text-hi); font-size:15px; font-weight:600; text-transform:uppercase; letter-spacing:.04em; }
-.help-diagnostic .guide-card-facts{ color:var(--text-mid); text-transform:uppercase; font-size:12px; }
-.help-diagnostic .guide-start{ color:var(--line-active); box-shadow:inset 0 0 0 1px var(--line-active); text-transform:uppercase; padding:3px 10px; font-size:12px; }
-.help-diagnostic .guide-start:hover, .help-diagnostic .guide-start:focus-visible{ color:var(--chrome-surface); background:var(--line-active) }
-.help-diagnostic .guide-or{ color:var(--text-mid); text-transform:uppercase; font-size:12px; }
-.help-diagnostic .guide-or-word{ font-style:normal; }
-.help-diagnostic .guide-why{ color:var(--line-active); }
-.help-diagnostic .guide-note-line{ text-transform:none; font-size:12px; color:var(--text-mid); }
-.help-diagnostic .guide-note .help-q{ font-size:14px; color:var(--text-hi); }
+/* ---- FLUX: the diagnostic. A header bar with three nodes on a wire; a code bar on each tile ---- */
+.guide-panel.guide-diagnostic{ --g-ground:#04141A; --g-card:#04141A; --g-edge:#3F7480; --g-ink:#E6FBFF; --g-soft:#9FD8E2; --g-guide:#00C2FF; --g-on-guide:#04141A; --g-head:#0B2B34; --g-rule:#6FE7F5; }
+.guide-diagnostic .guide-marks{ position:relative; gap:18px; }
+.guide-diagnostic .guide-marks::before{ content:''; position:absolute; left:4px; right:4px; top:50%; height:1px; background:var(--g-guide); }
+.guide-diagnostic .guide-marks i{ position:relative; background:var(--g-head); }
+.guide-diagnostic .guide-marks i[data-lit='true']{ background:var(--g-guide); }
+.guide-diagnostic .guide-nothing, .guide-diagnostic .guide-card-facts, .guide-diagnostic .guide-said, .guide-diagnostic .guide-or-head{ font-family:var(--font-chromeLabel); font-size:10.5px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; }
+.guide-panel.guide-diagnostic .guide-ans{ justify-content:flex-start; padding:0 8px 10px; }
+.guide-panel .guide-ans-code{ align-self:stretch; height:18px; margin:0 -8px; padding:0 8px; background-color:var(--g-head); border-bottom:1px solid var(--g-rule); font-family:var(--font-chromeLabel); font-size:9px; letter-spacing:.08em; line-height:17px; text-align:left; }
+.guide-panel.guide-diagnostic .guide-answers[data-pictures='false'] .guide-ans{ padding-bottom:8px; }
+.guide-panel.guide-diagnostic .guide-start{ font-family:var(--font-chromeLabel); letter-spacing:.14em; text-transform:uppercase; font-size:12px; }
 
-/* ---- MACHINA: the intake (square, 1px hairlines, tokens only, no motion) ---- */
-.help-intake.guide-panel{ width:min(520px, calc(100vw - 48px)); padding:22px 26px 16px; }
-.help-intake .guide-stepof{ font-family:var(--font-chromeLabel); font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--text-low); }
-.help-intake .guide-q{ margin:12px 0 0; font-size:22px; font-weight:600; color:var(--text-hi); line-height:1.25; }
-.help-intake .guide-answers{ flex-direction:column; gap:6px; }
-.help-intake .guide-ans{ display:block; width:100%; box-sizing:border-box; padding:9px 12px; font-size:14px; color:var(--text-mid); text-align:left; border:1px solid var(--ink-border-strong); background:var(--chrome-surface); }
-.help-intake .guide-ans:hover, .help-intake .guide-ans:focus-visible{ color:var(--text-hi); border-color:var(--choice); box-shadow:inset 2px 0 0 var(--choice) }
-.help-intake .guide-ans:focus-visible, .help-intake .guide-start:focus-visible{ outline:1px solid var(--choice); outline-offset:2px; }
-.help-intake .guide-else, .help-intake .guide-close, .help-intake .guide-back{ font-family:var(--font-chromeLabel); font-size:10.5px; color:var(--text-mid); }
-.help-intake .guide-else:hover, .help-intake .guide-close:hover, .help-intake .guide-back:hover{ color:var(--text-hi); }
-.help-intake .guide-else:focus-visible, .help-intake .guide-close:focus-visible, .help-intake .guide-back:focus-visible{ outline:1px solid var(--choice); outline-offset:2px; }
-.help-intake .guide-said{ font-family:var(--font-chromeLabel); font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--text-mid); }
-.help-intake .guide-card{ border:1px solid var(--ink-border-strong); background:var(--ink-800); }
-.help-intake .guide-card-name{ color:var(--text-hi); }
-.help-intake .guide-card-facts{ color:var(--text-mid); font-family:var(--font-chromeLabel); font-size:11px; letter-spacing:.08em; text-transform:uppercase; }
-.help-intake .guide-start{ color:var(--text-hi); box-shadow:none; border:1px solid var(--ink-border-strong); }
-.help-intake .guide-start:hover, .help-intake .guide-start:focus-visible{ border-color:var(--choice) }
-.help-intake .guide-or{ color:var(--text-mid); }
-.help-intake .guide-or-word{ font-style:normal; font-family:var(--font-chromeLabel); font-size:11px; letter-spacing:.1em; text-transform:uppercase; }
-.help-intake .guide-why{ color:var(--text-hi); }
-.help-intake .guide-why:focus-visible{ outline:1px solid var(--choice); outline-offset:2px; }
-.help-intake .guide-note-line{ color:var(--text-mid); }
-.help-intake .guide-note .help-q{ font-size:17px; margin:8px 0 0; }
+/* ---- ARBOR: the olive alcove, a cream hairline frame, the question in Lora over the scratch rule, three leaves ---- */
+.guide-panel.guide-librarian{ --g-ground:#5C6634; --g-card:#4B5329; --g-edge:rgba(255,248,234,.55); --g-ink:#FFF8EA; --g-soft:#F6EFDD; --g-guide:#FFF3DC; --g-on-guide:#2A3014; --g-head:transparent; --g-rule:transparent;
+  width:min(580px, calc(100vw - 48px)); background-image:linear-gradient(170deg, rgba(255,248,234,.05) 0%, rgba(255,248,234,0) 60%); font-family:var(--font-prose); text-align:center; }
+.guide-librarian::before{ content:''; position:absolute; inset:8px; border:1px solid rgba(255,248,234,.3); pointer-events:none; }
+.guide-librarian .guide-top{ position:relative; justify-content:center; padding-top:6px; }
+.guide-librarian .guide-top-name{ font-family:var(--font-ui); font-weight:400; letter-spacing:.32em; }
+.guide-librarian .guide-marks{ position:absolute; right:24px; top:50%; margin-top:-2px; }
+.guide-librarian .guide-marks i{ width:12px; height:7px; border-radius:50%; transform:rotate(-28deg); }
+.guide-librarian .guide-step{ position:relative; padding:6px 24px 20px; }
+.guide-librarian .guide-q{ font-family:var(--font-prose); font-size:28px; }
+.guide-librarian .guide-nothing, .guide-librarian .guide-said, .guide-librarian .guide-card-facts{ font-style:italic; }
+.guide-librarian .guide-ans-art{ color:var(--g-ink); }
+:root .guide-panel[data-guide-theme='librarian'] svg.wz-door-art--arbor{ stroke:var(--g-ink); }
+.guide-librarian .guide-plate{ text-align:left; }
+.guide-librarian .guide-or, .guide-librarian .guide-or-head{ text-align:left; }
+.guide-panel.guide-librarian .guide-start{ background-color:#B9C48A; border-color:#B9C48A; color:#232810; }
+.guide-librarian .guide-note{ text-align:left; }
+
+/* ---- THE LIGHT VERSIONS (section D) ---- */
+/* Machina's light room */
+:root[data-machina2][data-theme='machina'][data-machina2-room='light'] .guide-panel.guide-intake{ --g-ground:#F4F5F6; --g-card:#EDEFF1; --g-edge:#7C848C; --g-ink:#23272B; --g-soft:#4F575F; --g-guide:#3F6183; --g-on-guide:#FFFFFF; --g-head:#F4F5F6; --g-rule:#C9CED3; }
+/* Flux's light page */
+:root[data-flux3][data-theme='flux'][data-page='light'] .guide-panel.guide-diagnostic{ --g-ground:#E3ECEC; --g-card:#F7FAFA; --g-edge:#55868C; --g-ink:#17313A; --g-soft:#24505C; --g-guide:#006E91; --g-on-guide:#FFFFFF; --g-head:#DCE8EA; --g-rule:#006E91; }
+/* Arbor by day: the olive alcove stays olive */

@@ -244,6 +244,8 @@ export const FLUX_OVERRIDES = {
     authSignIn: 'Log in',
     cascadeSettingsSignOut: 'Log out',   // the sheet (S5): the sign-in form's button and the settings row say Log in / Log out in Flux
     authPanelTag: 'N.01 · INPUT',
+    // THE DOOR CARDS: the Board tick's word. It sits here, in the live table, so Flux says Circuit with the reorg's words on or off
+    doorTickBoard: 'Circuit',
     // THE PHONE COMPANION (MOBILE-B): the theme's own words for a board (Circuit) and a card (node), as the lines above give them
     mobileBoard: 'Circuit',
     mobileBoards: 'Circuits',
