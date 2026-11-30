@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { getJournalEntry, saveScriptDoc, saveJournalEntry, patchJournalEntry, flushNow, getDrawer, getProject, getBoardsConnecting, subscribe } from '../store/persistence';
+import { getJournalEntry, saveScriptDoc, saveJournalEntry, patchJournalEntry, flushNow, getDrawer, getProject, getBoardsConnecting, subscribe, isAutoSet } from '../store/persistence';
 import { describePageHome } from '../store/pageHome';
 import { flattenScenes, groupIntoScenes, createEmptyScriptDoc, newElement } from '../store/scriptDoc';
 import { serializeScriptDoc, plainScriptWords } from '../store/scriptText';
@@ -660,6 +660,19 @@ export function ScriptEditor({ id }: { id: string }) {
     const ok = triggerDownload(`${files.base}.${format}`, format === 'md' ? files.md : files.txt, format === 'md' ? 'text/markdown' : 'text/plain');
     publishToast.show(ok ? dt('publishDownloadConfirm') : dt('publishDownloadFailed'));
   };
+  // SCRIPT #16: the PDF, made here in the browser; its code and fonts load only when asked for
+  const downloadPdf = async (scope: 'page' | 'script') => {
+    try {
+      flushScriptNow();
+      const { scriptPdf } = await import('../store/scriptPdf');
+      const pdf = await scriptPdf(id, scope);
+      if ('missing' in pdf) { publishToast.show(dt('publishPdfMissing').replace('{letters}', () => pdf.missing.slice(0, 12).join(' '))); return; }
+      const ok = triggerDownload(pdf.filename, pdf.bytes, 'application/pdf');
+      publishToast.show(ok ? dt(pdf.titleUnread ? 'publishPdfNoTitle' : 'publishDownloadConfirm') : dt('publishDownloadFailed'));
+    } catch {
+      publishToast.show(dt('publishDownloadFailed'));
+    }
+  };
   const downloadBinder = () => {
     flushScriptNow();
     if (!project) return;
@@ -953,6 +966,8 @@ export function ScriptEditor({ id }: { id: string }) {
                 <button type="button" className="btn-quiet publish-download-page-txt" onClick={() => downloadThisPage('txt')}>{dt('publishDownloadPageTxt')}</button>
                 {project && <button type="button" className="btn-quiet publish-download-binder" onClick={downloadBinder}>{dt('publishDownloadBinder')}</button>}
                 <button type="button" className="btn-quiet publish-download-everything" onClick={downloadEverything}>{dt('publishDownloadEverything')}</button>
+                <button type="button" className="btn-quiet publish-pdf-page" onClick={() => downloadPdf('page')}>{dt('publishPdfPage')}</button>
+                {project && !isAutoSet(project) && <button type="button" className="btn-quiet publish-pdf-script" onClick={() => downloadPdf('script')}>{dt('publishPdfScript')}</button>}
               </div>
               {/* AB2 S5 — copy-out comes home to Publish; "the existing
                   copy-script-text rendering" is Copy Formatted verbatim. */}

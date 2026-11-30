@@ -1158,3 +1158,11 @@ chooserReward=Wrizo rewards writing.
 chooserGate=Your first 100 words open your desk.
 chooserMore=More themes open as you keep going.
 chooserFluxAt=At 1,000 words
+# SCRIPT #16 (Nov 30): the screenplay PDF export
+publishPdfPage=PDF, This Page
+publishPdfScript=PDF, Whole Script
+publishPdfMissing=No PDF made. The font can’t print: {letters}
+publishPdfNoTitle=Downloading without the Title Page: its layout was changed by hand.
+publishPdfPage@flux=PDF, This Doc
+publishPdfPage@machina=PDF, This Doc
+publishPdfNoTitle@flux=Downloading without the Cover: its layout was changed by hand.

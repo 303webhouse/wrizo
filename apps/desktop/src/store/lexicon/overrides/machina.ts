@@ -131,6 +131,7 @@ export const MACHINA_OVERRIDES = {
     publishDownloadBinder: 'This Folder',
     publishDownloadPageMd: 'Current Docs (.md)',
     publishDownloadPageTxt: 'Current Docs (.txt)',
+    publishPdfPage: 'PDF, This Doc',
     purgedElsewhere: 'This doc was deleted for good on another device.',
     samePageElsewhere: 'This doc is open in another window.',
     samePageKeptBoth: 'Two windows changed this paragraph. Both versions kept.',

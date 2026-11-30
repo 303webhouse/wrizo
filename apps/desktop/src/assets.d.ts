@@ -3,3 +3,9 @@ declare module '*.wav' {
   const src: string;
   export default src;
 }
+
+// the PDF's font files (store/scriptPdf.ts) are imported as URLs and fetched when a PDF is asked for
+declare module '*.woff?url' {
+  const src: string;
+  export default src;
+}
