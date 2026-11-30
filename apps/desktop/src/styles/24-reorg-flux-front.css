@@ -138,7 +138,7 @@
 
 /* ---- FLUX'S DRESS (flux-reorg-spec sections 0, 4 and 6) ---- */
 /* the tabs across the hand's top edge: caps in the chrome face; the others in text-low; the open one has an orange left side (Nick, Nov 30; it was a cyan edge and a short brass bar); focus is cyan ("live / here"), never brass */
-:root[data-flux3][data-theme='flux'] .desk-frame-sliver-anchor:has(#wz-sliver-tab-parts) .wz-drawer-slide--left .wz-drawer-tab{ font-family:var(--font-chromeLabel); font-weight:600; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--text-low); border-color:var(--ink-border-strong); }
+:root[data-flux3][data-theme='flux'] .desk-frame-sliver-anchor:has(#wz-sliver-tab-parts) .wz-drawer-slide--left .wz-drawer-tab{ font-family:var(--font-chromeLabel); font-weight:600; font-size:11px; letter-spacing:.04em; text-transform:uppercase; color:var(--text-low); border-color:var(--ink-border-strong); }
 :root[data-flux3][data-theme='flux'] .desk-frame-sliver-anchor:has(#wz-sliver-tab-parts) .wz-drawer-slide--left .wz-drawer-tab:hover{ color:var(--text-hi); }
 :root[data-flux3][data-theme='flux'] .desk-frame-sliver-anchor:has(#wz-sliver-tab-parts) .wz-drawer-slide--left .wz-drawer-tab[data-on='true']{ color:var(--text-hi); border-left-color:var(--orange); }
 /* a greyed tab (MARKUP at Uplink) looks locked: #5F8F95 (5.2:1), a quieter edge, at full strength, hovered or not (rule 5; the Wrizors' pass 1, NIT 7) */

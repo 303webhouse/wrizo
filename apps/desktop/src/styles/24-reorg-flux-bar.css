@@ -37,5 +37,5 @@
    The short 3 x 24 brass bar and the cyan around them are gone (spec section 0's old choice mark); only the chosen one is marked (section 11, rule 3) */
 :root[data-flux3][data-theme='flux'] .reorg-top .desk-mode-tab.active{ border-left-color:var(--orange); color:var(--text-hi); }
 :root[data-flux3][data-theme='flux'] .reorg-top .show-as button{ position:relative; }
-:root[data-flux3][data-theme='flux'] .reorg-top .show-as:not(:has([data-flux3-stack-tab][aria-pressed='true'])) .show-as-btn[aria-pressed='true']{ box-shadow:inset 3px 0 0 var(--orange); border-color:transparent; }
-:root[data-flux3][data-theme='flux'] .reorg-top .show-as [data-flux3-stack-tab][aria-pressed='true']{ box-shadow:inset 3px 0 0 var(--orange); border-color:transparent; }
+:root[data-flux3][data-theme='flux'] .reorg-top .show-as:not(:has([data-flux3-stack-tab][aria-pressed='true'])) .show-as-btn[aria-pressed='true']{ border-left:2px solid var(--orange); }
+:root[data-flux3][data-theme='flux'] .reorg-top .show-as [data-flux3-stack-tab][aria-pressed='true']{ border-left:2px solid var(--orange); }
