@@ -10,6 +10,7 @@
 //   WS2    its X closes the side alone: she stays in Workshop (still selected), the page is exactly where it was, and the Back menu's grip is hers again
 //   WS3    Workshop pressed again opens the side; Draft pressed leaves Workshop, side and selection both
 //   WS4    none of it writes a word: every stored page's text is what it was
+//   RULED  (Fable, Nov 30 3:00 pm) the first Project's born-with name reads "My Project" in all three; Flux's splash and board lines that named a mode or a surface use the one set
 //   FIT    at 1536 x 706 every rail box, the foot's included, stands whole inside the window and no two overlap
 //   NAMES  at 1366 and at 1536 x 706 the Project's and the Page's names are not cut short by the modes
 //
@@ -57,6 +58,12 @@ await withHarness(async (app) => {
     W.wrizoFlushNow();
     return true;
   })()`);
+
+  await app.evalJs("history.replaceState(null, '', '/?reorg=1#/'); null");
+  await app.reload();
+  await app.waitFor("!!window.wrizoDeskLexicon", { label: 'the lexicon seam' });
+  const ruled = await app.evalJs("({ root: ['plateau', 'flux', 'machina'].map((th) => window.wrizoDeskLexicon.t('placeRootName', th)), splash: window.wrizoDeskLexicon.t('splashLoading4', 'flux') })");
+  ok('RULED: "My Project" in all three themes, and Flux\'s last loading line names no old mode', same(ruled.root, ['My Project', 'My Project', 'My Project']) && ruled.splash === 'Loading the Pages…', ruled);
 
   for (const [theme, name] of THEMES) {
     await app.evalJs(`window.wrizoTheme.set('${theme}'); localStorage.setItem('wrizo-mode-page-ow-2', 'drafting'); history.replaceState(null, '', '/?reorg=1#/page/ow-2'); null`);
