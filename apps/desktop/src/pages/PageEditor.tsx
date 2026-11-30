@@ -51,6 +51,7 @@ import { triggerDownload } from '../store/download';
 import { DeskFrame, useDeskFrameViewport } from '../components/DeskFrame';
 import { ModeStrip } from '../components/ModeStrip';
 import { WorkshopSide } from '../reorg/split/WorkshopSide';
+import { isJournalPage } from '../reorg/railData';
 import { oneWordsFor } from '../store/lexicon/overrides/oneWords';
 import { closeSplit, splitBlocked } from '../reorg/split/splitStore';
 import { Sliver, CAPTURE_ITEMS, type SliverContent } from '../components/Sliver';
@@ -190,6 +191,8 @@ function PageEditorView({ id }: { id: string }) {
   // they themselves left the page in it.
   const modeKey = `wrizo-mode-page-${id}`;
   const [mode, setMode] = useState<EditorMode>(() => {
+    // THE JOURNAL ALWAYS OPENS IN FREE WRITE (Nick, Nov 30; nov30-review-plan.md section 8), whatever stage she last left that page in; she may change stage once it is open
+    if (reorgTop && realEntry && isJournalPage(realEntry)) return 'journal';
     const saved = localStorage.getItem(modeKey);
     if (saved === 'journal' || saved === 'drafting' || saved === 'revise') return saved;
     // W2: a page opened by "Write this" is written FOR a card, in Free Write (birth() leaves the device its own `journal` mark, so a reload agrees)

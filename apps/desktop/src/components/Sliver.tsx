@@ -40,6 +40,7 @@ import type { JournalEntry } from '../types';
 import { useReorgPiece } from '../reorg/themeGate';
 import { frontTabsFor, frontSectionAllowed, frontKindHead, type FrontTab } from '../reorg/frontTabs';
 import { oneWordsFor } from '../store/lexicon/overrides/oneWords';
+import { isJournalPage } from '../reorg/railData';
 import { openSearch, setSearchReach } from '../reorg/search/searchStore';
 import { PartsList, type PartsHost, type PartsStage } from '../reorg/PartsList';
 import { PublishParts } from '../reorg/PublishParts';
@@ -350,7 +351,9 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
   // THE REORG'S FRONT MENU - TEXT · INK · PARTS (the prototype's frontMenu). As Arbor's tabs, the INK tab IS the instrument: picking it, or
   // leaving it, calls the host's own instrument switch, so the page's mode and the tab never disagree.
   const frontInstrument = ink;   // VISUAL 1a.3: BUILD and EDIT pass one too (the INK tab of the stage table)
-  const frontList = reorgFront ? frontTabsFor(content.kind as DrawerKind, !!frontInstrument) : [];
+  // THE JOURNAL'S SECTIONS TAB IS OFF (Nick, Nov 30; section 8). While Publish is up, that tab holds what goes out, so it stays then.
+  const noSections = !!front?.entry && !front.publishing && isJournalPage(front.entry);
+  const frontList = reorgFront ? frontTabsFor(content.kind as DrawerKind, !!frontInstrument).filter((id) => id !== 'parts' || !noSections) : [];
   const frontTab: FrontTab | undefined = !frontList.length ? undefined
     : front?.publishing ? 'parts'
     : frontInstrument?.value === 'ink' ? 'ink'

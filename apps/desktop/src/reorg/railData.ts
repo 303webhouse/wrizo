@@ -151,6 +151,10 @@ export function projectOfEntry(e: JournalEntry): string | null {
   return inJournalView(e) ? NOTEBOOK : null;
 }
 
+/** A Page of the Journal's (Nick, Nov 30; nov30-review-plan.md section 8): it always opens in Free Write, and it has no Sections tab. A read of what is stored; boards,
+ *  screenplays and system boards are not Pages. */
+export const isJournalPage = (e: JournalEntry): boolean => !getSystemKind(e) && !isBoard(e) && e.pageType !== 'script' && projectOfEntry(e) === NOTEBOOK;
+
 /** A box's two letters, derived and never stored: the first letters of the first two words, or the first two letters of a one-word name. */
 export function lettersOf(name: string): string {
   const words = name.trim().split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w));

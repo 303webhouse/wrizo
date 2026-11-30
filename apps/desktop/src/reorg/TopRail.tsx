@@ -6,7 +6,7 @@ import { routeForEntry } from '../store/routeForEntry';
 import { pressTripBack, useBoardTrip } from './split/fullTrip';
 import { addPageLink, flushNow, getDrawer, getJournalEntries, getJournalEntry, getPageLinksOf, getPageLinksTo, getPairedPageId, getProject, getSystemKind, isAutoSet, isPairedPlanBoard, isUnborn, renameDrawer, saveProject, subscribe } from '../store/persistence';
 import { firstLine } from '../store/entryText';
-import { NOTEBOOK } from './railData';
+import { NOTEBOOK, isJournalPage } from './railData';
 import { useProjectName, useWhereSheIs } from './ReorgRail';
 import { partsOfDoc, renamePart } from './partsSeam';
 import { PartsList } from './PartsList';
@@ -260,7 +260,8 @@ function PageNamesImpl({ entry, canRename, beforeWrite }: NamesProps) {
   // FLUX (spec sections 3 and 6): the Track's name, then its readout TRK n/m; its tag is a bracketed code and a 3 px bar in its signal, or her own colour's bar with [##]
   const flux = theme === 'flux';
   const own = ownCrumb(theme);
-  const trackCount = (
+  // in the Journal there are no Sections to open (Nick, Nov 30; section 8): the count reads, and opens nothing
+  const trackCount = isJournalPage(latest) ? <span className="reorg-top-part-count" data-top-part-count>{fill(t('reorgTopPartOf'), { n: parts.here, m: parts.parts.length })}</span> : (
     <button type="button" className={`reorg-top-part-count${dropped ? ' is-open' : ''}`} data-top-part-count aria-expanded={dropped}
       title={t('reorgTopPartsDrop')} onClick={() => setDropped((v) => !v)}>{fill(t('reorgTopPartOf'), { n: parts.here, m: parts.parts.length })}</button>
   );
