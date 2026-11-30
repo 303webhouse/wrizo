@@ -24,12 +24,14 @@
 :root[data-flux3][data-theme='flux'] .wz-reorg-rail .wz-strip-foot > .wz-strip-section > .wz-strip-item.active{ border-left-color:var(--orange); background:var(--desk-ground); }
 :root[data-flux3][data-theme='flux'] .wz-reorg-chip[aria-pressed='true']{ border-color:var(--f3-box-edge); border-left:3px solid var(--orange); }
 
-/* SHORT SCREENS (1536 x 706 is Nick's): with six doors (Trash is one now), the foot and the ... box, the boxes sit closer so every one stands whole. A rail shorter still scrolls its doors
-   rather than lay one box over another */
-:root[data-flux3][data-theme='flux'] .wz-reorg-rail > .wz-reorg-doors{ min-height:0; overflow-y:auto; scrollbar-width:none; }
-@media (max-height: 760px){
-  :root[data-flux3][data-theme='flux'] .wz-reorg-rail .wz-strip-section > .wz-strip-item{ margin-top:3px; margin-bottom:3px; padding-top:3px; padding-bottom:2px; gap:1px; }
-  :root[data-flux3][data-theme='flux'] .wz-reorg-rail .wz-strip-foot > .wz-strip-section > .wz-strip-item{ margin-top:3px; margin-bottom:3px; padding-top:3px; padding-bottom:2px; }
+/* SHORT SCREENS (1536 x 706 is Nick's): six doors (Trash is one), the foot and the ... box must all stand whole. POLISH's 28-rail-short.css closes the boxes up for every theme under 740 px;
+   these stand over it, for two things only Flux has: the ... box's room at the rail's foot, and a gap for the beam to show in. A rail shorter still scrolls its doors rather than lay one
+   box over another */
+:root[data-flux3][data-theme='flux'] .desk-frame-strip .wz-strip.wz-reorg-rail{ padding-bottom:42px; }
+:root[data-flux3][data-theme='flux'] .desk-frame-strip .wz-strip.wz-reorg-rail > .wz-reorg-doors{ min-height:0; overflow-y:auto; scrollbar-width:none; }
+@media (max-height: 764px){
+  :root[data-flux3][data-theme='flux'] .desk-frame-strip .wz-strip.wz-reorg-rail > .wz-strip-section > .wz-strip-item,
+  :root[data-flux3][data-theme='flux'] .desk-frame-strip .wz-strip.wz-reorg-rail > .wz-strip-foot > .wz-strip-section > .wz-strip-item{ margin-top:3px; margin-bottom:3px; padding-top:3px; padding-bottom:2px; gap:1px; }
   :root[data-flux3][data-theme='flux'] .wz-reorg-rail .wz-reorg-where{ padding-bottom:2px; margin-bottom:2px; }
   :root[data-flux3][data-theme='flux'] .wz-reorg-rail .wz-reorg-box--rail{ width:30px; height:30px; }
 }
