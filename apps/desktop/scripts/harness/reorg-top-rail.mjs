@@ -218,11 +218,19 @@ await withHarness(async (app) => {
   // ---- SHELL ---------------------------------------------------------------------------------------------------------------------------
   await open(app, 'machina', true, 'tr-g-2');
   let r = await app.evalJs(READ_TOP);
-  ok('T1 a Part: Grants / Budget / "Part 2 of 3 · Budget two"; the four stages in Machina\'s words, Workshop absent; the search door; no PLAN door, Pages button or old crumb',
-    r.top && r.kind === 'page' && r.names.project?.text === 'Grants' && r.names.doc?.text === 'Budget' && r.partCount === 'Part 2 of 3' && r.names.part?.text === 'Budget two'
-      && JSON.stringify(r.stages.map((x) => x.key)) === '["freewrite","draft","revise","publish"]' && JSON.stringify(r.stages.map((x) => x.word)) === '["Sprint","Build","Edit","Finalize"]'
-      && !r.workshop && r.search && !r.planDoor && !r.pagesBtn && !r.oldCrumb
-      && r.names.project.editable && r.names.doc.editable && r.names.part.editable, r);
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: "Section", the modes Free Write, Draft, Revise, Workshop, Publish, then the
+  // "Boards →" switch in every theme): the original, verbatim:
+  // ok('T1 a Part: Grants / Budget / "Part 2 of 3 · Budget two"; the four stages in Machina\'s words, Workshop absent; the search door; no PLAN door, Pages button or old crumb',
+  //   r.top && r.kind === 'page' && r.names.project?.text === 'Grants' && r.names.doc?.text === 'Budget' && r.partCount === 'Part 2 of 3' && r.names.part?.text === 'Budget two'
+  //     && JSON.stringify(r.stages.map((x) => x.key)) === '["freewrite","draft","revise","publish"]' && JSON.stringify(r.stages.map((x) => x.word)) === '["Sprint","Build","Edit","Finalize"]'
+  //     && !r.workshop && r.search && !r.planDoor && !r.pagesBtn && !r.oldCrumb
+  //     && r.names.project.editable && r.names.doc.editable && r.names.part.editable, r);
+  const boardsDoor = await app.evalJs("document.querySelector('.desk-frame-host > .sprint-nav [data-page-plan-door], .desk-frame-host .chrome-top.sprint-nav [data-page-plan-door]')?.textContent?.replace(/\\s+/g, ' ').trim() ?? null");
+  ok('T1 [successor] a Page of a set: Grants / Budget / "Section 2 of 3 · Budget two"; the five stages in the one set of words, Workshop among them; the search door; the "Boards →" switch; no Pages button or old crumb',
+    r.top && r.kind === 'page' && r.names.project?.text === 'Grants' && r.names.doc?.text === 'Budget' && r.partCount === 'Section 2 of 3' && r.names.part?.text === 'Budget two'
+      && JSON.stringify(r.stages.map((x) => x.key)) === '["freewrite","draft","revise","workshop","publish"]' && JSON.stringify(r.stages.map((x) => x.word)) === '["Free Write","Draft","Revise","Workshop","Publish"]'
+      && r.workshop && r.search && r.planDoor && boardsDoor === 'Boards →' && !r.pagesBtn && !r.oldCrumb
+      && r.names.project.editable && r.names.doc.editable && r.names.part.editable, { ...r, boardsDoor });
   // S1: the stages from the top rail
   const text0 = await app.evalJs("JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => e.id === 'tr-g-2')?.text ?? null");
   const seen = [];
@@ -239,20 +247,29 @@ await withHarness(async (app) => {
   await open(app, 'machina', true, 'tr-top-1');
   r = await app.evalJs(READ_TOP);
   const rootWord = await app.evalJs("document.querySelector('.reorg-top [data-top-name=\"project\"]')?.textContent?.trim() ?? null");
-  ok('T2 a one-Part Doc: Top Drawer\'s word / its first line / "Part 1 of 1", with no Part name',
-    r.top && !!rootWord && r.names.doc?.text === 'Notes on the ledgers' && r.partCount === 'Part 1 of 1' && !r.names.part && r.names.doc.editable, r);
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: "Section"): the original, verbatim:
+  // ok('T2 a one-Part Doc: Top Drawer\'s word / its first line / "Part 1 of 1", with no Part name',
+  //   r.top && !!rootWord && r.names.doc?.text === 'Notes on the ledgers' && r.partCount === 'Part 1 of 1' && !r.names.part && r.names.doc.editable, r);
+  ok('T2 [successor] a one-Section Page: Top Drawer\'s word / its first line / "Section 1 of 1", with no Section name',
+    r.top && !!rootWord && r.names.doc?.text === 'Notes on the ledgers' && r.partCount === 'Section 1 of 1' && !r.names.part && r.names.doc.editable, r);
 
   await open(app, 'machina', true, 'tr-j-1');
   const rj = await app.evalJs(READ_TOP);
   await open(app, 'machina', true, 'tr-l-1');
   const rl = await app.evalJs(READ_TOP);
-  ok('T3 the Notebook\'s page reads the Notebook\'s word and the loose page "Unfiled"; neither place is editable',
-    rj.top && rl.top && rj.names.project && !rj.names.project.editable && rl.names.project?.text === 'Unfiled' && !rl.names.project.editable && rj.names.doc?.text === 'A journal page', { rj, rl });
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: "Shelf"): the original, verbatim:
+  // ok('T3 the Notebook\'s page reads the Notebook\'s word and the loose page "Unfiled"; neither place is editable',
+  //   rj.top && rl.top && rj.names.project && !rj.names.project.editable && rl.names.project?.text === 'Unfiled' && !rl.names.project.editable && rj.names.doc?.text === 'A journal page', { rj, rl });
+  ok('T3 [successor] the Journal\'s page reads the Journal\'s word and the loose page "Shelf"; neither place is editable',
+    rj.top && rl.top && rj.names.project && !rj.names.project.editable && rl.names.project?.text === 'Shelf' && !rl.names.project.editable && rj.names.doc?.text === 'A journal page', { rj, rl });
 
   await open(app, 'machina', true, 'tr-top-s');
   r = await app.evalJs(READ_TOP);
-  ok('T4 a screenplay: its names, and the stage buttons as its strip has them (Build the only live one)',
-    r.top && r.kind === 'script' && !!r.names.project && !!r.names.doc && r.partCount === 'Part 1 of 1' && r.stages.length === 4 && r.stages.filter((x) => x.live).map((x) => x.key).join(',') === 'draft,publish' && !r.pagesBtn && !r.oldCrumb, r);
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: "Section"; Workshop is a new tab on a screenplay too): the original, verbatim:
+  // ok('T4 a screenplay: its names, and the stage buttons as its strip has them (Build the only live one)',
+  //   r.top && r.kind === 'script' && !!r.names.project && !!r.names.doc && r.partCount === 'Part 1 of 1' && r.stages.length === 4 && r.stages.filter((x) => x.live).map((x) => x.key).join(',') === 'draft,publish' && !r.pagesBtn && !r.oldCrumb, r);
+  ok('T4 [successor] a screenplay: its names, and the stage buttons as its strip has them (Draft the only live writing stage, beside Workshop and Publish)',
+    r.top && r.kind === 'script' && !!r.names.project && !!r.names.doc && r.partCount === 'Section 1 of 1' && r.stages.length === 5 && r.stages.filter((x) => x.live).map((x) => x.key).join(',') === 'draft,workshop,publish' && !r.pagesBtn && !r.oldCrumb, r);
 
   await open(app, 'machina', true, 'tr-g-b');
   r = await app.evalJs(READ_TOP);
@@ -262,7 +279,9 @@ await withHarness(async (app) => {
 
   await open(app, 'machina', true, 'tr-m-b');
   r = await app.evalJs(READ_TOP);
-  ok('T6 a Board with no Doc: "Board · no doc yet", and Connect Doc reads as a word', r.top && r.place === 'Board · no doc yet' && r.connect && !r.connect.icon && /Connect Doc/.test(r.connect.text || ''), r);
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: a Doc is a "Page"): the original, verbatim:
+  // ok('T6 a Board with no Doc: "Board · no doc yet", and Connect Doc reads as a word', r.top && r.place === 'Board · no doc yet' && r.connect && !r.connect.icon && /Connect Doc/.test(r.connect.text || ''), r);
+  ok('T6 [successor] a Board with no Page: "Board · no page yet", and Connect Page reads as a word', r.top && r.place === 'Board · no page yet' && r.connect && !r.connect.icon && /Connect Page/.test(r.connect.text || ''), r);
 
   // ---- CONNECT -------------------------------------------------------------------------------------------------------------------------
   const before = await app.evalJs(COLLECTIONS);
@@ -315,7 +334,9 @@ await withHarness(async (app) => {
   ok('R3a the Part\'s rename writes pageSettings.name on that page only (beside the set\'s own F1 resume stamp): its text and every other setting identical',
     res.opened && onlyPageChanged(d, s1, 'tr-g-2', ['pageSettings']) && e1.pageSettings?.name === 'The second part' && e1.text === e0.text && settingsOnlyName, { d, ps: e1 && e1.pageSettings });
   const shown = await app.evalJs(READ_TOP);
-  ok('R3b the Part line now reads the stored name', shown.names.part?.text === 'The second part' && shown.partCount === 'Part 2 of 3', shown);
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: "Section"): the original, verbatim:
+  // ok('R3b the Part line now reads the stored name', shown.names.part?.text === 'The second part' && shown.partCount === 'Part 2 of 3', shown);
+  ok('R3b [successor] the Section line now reads the stored name', shown.names.part?.text === 'The second part' && shown.partCount === 'Section 2 of 3', shown);
   s0 = s1;
   res = await rename(app, 'part', '   ');
   s1 = await app.evalJs(COLLECTIONS);
@@ -336,8 +357,11 @@ await withHarness(async (app) => {
   d = diffStores(s0, s1);
   const one = s1[entriesKey]?.find((e) => e.id === 'tr-top-1');
   const oneRead = await app.evalJs(READ_TOP);
-  ok('R4 a one-Part Doc\'s name is its page\'s pageSettings.name (one record, one name); the Part line still names no Part',
-    res.opened && onlyPageChanged(d, s1, 'tr-top-1', ['pageSettings']) && one.pageSettings?.name === 'Ledger notes' && one.text === 'Notes on the ledgers' && oneRead.names.doc?.text === 'Ledger notes' && oneRead.partCount === 'Part 1 of 1' && !oneRead.names.part, { d, oneRead });
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: "Section"): the original, verbatim:
+  // ok('R4 a one-Part Doc\'s name is its page\'s pageSettings.name (one record, one name); the Part line still names no Part',
+  //   res.opened && onlyPageChanged(d, s1, 'tr-top-1', ['pageSettings']) && one.pageSettings?.name === 'Ledger notes' && one.text === 'Notes on the ledgers' && oneRead.names.doc?.text === 'Ledger notes' && oneRead.partCount === 'Part 1 of 1' && !oneRead.names.part, { d, oneRead });
+  ok('R4 [successor] a one-Section Page\'s name is its page\'s pageSettings.name (one record, one name); the Section line still names no Section',
+    res.opened && onlyPageChanged(d, s1, 'tr-top-1', ['pageSettings']) && one.pageSettings?.name === 'Ledger notes' && one.text === 'Notes on the ledgers' && oneRead.names.doc?.text === 'Ledger notes' && oneRead.partCount === 'Section 1 of 1' && !oneRead.names.part, { d, oneRead });
 
   await open(app, 'machina', true, 'tr-g-2');
   const kept = await app.evalJs(READ_TOP);

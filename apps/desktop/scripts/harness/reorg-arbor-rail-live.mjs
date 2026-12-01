@@ -94,7 +94,10 @@ async function visit(app, search, theme = 'plateau') {
   await app.waitFor("!!document.querySelector('.forward-only-editor') && !!document.querySelector('.desk-frame-strip')", { label: `the Part (${theme} ${search})`, timeout: 20000 }).catch(() => {});
   await sleep(1200);
 }
-const a2 = (d) => !!d && JSON.stringify(d.doors.map((x) => x.cloth)) === JSON.stringify(['blue', 'olive', 'blue', 'madder', 'olive']) && d.foot.every((x) => !x.cloth);
+// SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: the one rail order, Pages, Projects, Boards, Journal, Shelf, Trash, each keeping
+// its cloth; Trash, a new door, wears cold blue): the original, verbatim:
+// const a2 = (d) => !!d && JSON.stringify(d.doors.map((x) => x.cloth)) === JSON.stringify(['blue', 'olive', 'blue', 'madder', 'olive']) && d.foot.every((x) => !x.cloth);
+const a2 = (d) => !!d && JSON.stringify(d.doors.map((x) => x.cloth)) === JSON.stringify(['blue', 'olive', 'madder', 'olive', 'blue', 'blue']) && d.foot.every((x) => !x.cloth);
 
 // A8/A9: the Box settings' swatches, read from the opened DRAWERS (PROJECTS) pop-out; and the rail's boxes as drawn
 const BOXSET = "(() => { const s = [...document.querySelectorAll('.wz-reorg-swatches [data-swatch]')]; return { swatches: s.map((b) => [String(b.getAttribute('data-swatch')).toUpperCase(), b.getAttribute('title')]), own: !!document.querySelector('[data-box-own-colour]') }; })()";
@@ -135,10 +138,16 @@ await withHarness(async (app) => {
 
   const d0 = await app.evalJs(DOORS);
   const words = (d) => d ? [d.doors.map((x) => x.word.toUpperCase()), d.foot.map((x) => x.word.toUpperCase())] : null;
-  ok('A1 the doors read PAGES · DRAWERS · SHELF · CANVASES · JOURNAL, and the foot THEMES · SETTINGS', JSON.stringify(words(d0)) === JSON.stringify([['PAGES', 'DRAWERS', 'SHELF', 'CANVASES', 'JOURNAL'], ['THEMES', 'SETTINGS']]), words(d0));
-  ok('A2 each door wears its cloth (PAGES blue, DRAWERS olive, SHELF blue, CANVASES madder, JOURNAL olive; the foot none)', a2(d0), d0 && { doors: d0.doors.map((x) => [x.word, x.cloth]), foot: d0.foot.map((x) => [x.word, x.cloth]) });
-  const shelfOlive = d0 ? { ...d0, doors: d0.doors.map((x, i) => (i === 2 ? { ...x, cloth: 'olive' } : x)) } : null;
-  ok('MUT-A2 the cloth reading with SHELF in olive turns A2\'s test red', !!shelfOlive && shelfOlive.doors[2].cloth !== (d0 && d0.doors[2].cloth) && !a2(shelfOlive), shelfOlive && shelfOlive.doors.map((x) => x.cloth));
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: Projects, Boards, and the one rail order with Trash a new door; SHELF moved from
+  // the third door to the fifth, so MUT-A2's mutant moves with it and still recolours SHELF): the originals, verbatim:
+  // ok('A1 the doors read PAGES · DRAWERS · SHELF · CANVASES · JOURNAL, and the foot THEMES · SETTINGS', JSON.stringify(words(d0)) === JSON.stringify([['PAGES', 'DRAWERS', 'SHELF', 'CANVASES', 'JOURNAL'], ['THEMES', 'SETTINGS']]), words(d0));
+  // ok('A2 each door wears its cloth (PAGES blue, DRAWERS olive, SHELF blue, CANVASES madder, JOURNAL olive; the foot none)', a2(d0), d0 && { doors: d0.doors.map((x) => [x.word, x.cloth]), foot: d0.foot.map((x) => [x.word, x.cloth]) });
+  // const shelfOlive = d0 ? { ...d0, doors: d0.doors.map((x, i) => (i === 2 ? { ...x, cloth: 'olive' } : x)) } : null;
+  // ok('MUT-A2 the cloth reading with SHELF in olive turns A2\'s test red', !!shelfOlive && shelfOlive.doors[2].cloth !== (d0 && d0.doors[2].cloth) && !a2(shelfOlive), shelfOlive && shelfOlive.doors.map((x) => x.cloth));
+  ok('A1 [successor] the doors read PAGES · PROJECTS · BOARDS · JOURNAL · SHELF · TRASH, and the foot THEMES · SETTINGS', JSON.stringify(words(d0)) === JSON.stringify([['PAGES', 'PROJECTS', 'BOARDS', 'JOURNAL', 'SHELF', 'TRASH'], ['THEMES', 'SETTINGS']]), words(d0));
+  ok('A2 [successor] each door wears its cloth (PAGES blue, PROJECTS olive, BOARDS madder, JOURNAL olive, SHELF blue, TRASH blue; the foot none)', a2(d0), d0 && { doors: d0.doors.map((x) => [x.word, x.cloth]), foot: d0.foot.map((x) => [x.word, x.cloth]) });
+  const shelfOlive = d0 ? { ...d0, doors: d0.doors.map((x, i) => (i === 4 ? { ...x, cloth: 'olive' } : x)) } : null;
+  ok('MUT-A2 [successor] the cloth reading with SHELF in olive turns A2\'s test red', !!shelfOlive && shelfOlive.doors[4].word.toUpperCase() === 'SHELF' && shelfOlive.doors[4].cloth !== (d0 && d0.doors[4].cloth) && !a2(shelfOlive), shelfOlive && shelfOlive.doors.map((x) => x.cloth));
 
   // ---- hover ----
   const pages = await app.evalJs("(() => { const b = document.querySelector('[data-reorg-rail] [data-category=\"reorg-docs\"]'); if (!b) return null; const r = b.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()");
@@ -222,7 +231,9 @@ await withHarness(async (app) => {
   // ---- Machina is untouched ----
   await visit(app, '/?reorg=1&arbor2=0', 'machina');
   const dm = await app.evalJs(DOORS);
-  ok('A6 Machina\'s reorg rail is as it was: DOCS · PROJECTS · UNFILED, no cloth on any door', !!dm && JSON.stringify(dm.doors.map((x) => x.word.toUpperCase())) === JSON.stringify(['DOCS', 'PROJECTS', 'UNFILED']) && dm.doors.every((x) => !x.cloth), dm && dm.doors.map((x) => [x.word, x.cloth]));
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: Machina's rail takes the one order and gains the Boards, Journal and Trash doors): the original, verbatim:
+  // ok('A6 Machina\'s reorg rail is as it was: DOCS · PROJECTS · UNFILED, no cloth on any door', !!dm && JSON.stringify(dm.doors.map((x) => x.word.toUpperCase())) === JSON.stringify(['DOCS', 'PROJECTS', 'UNFILED']) && dm.doors.every((x) => !x.cloth), dm && dm.doors.map((x) => [x.word, x.cloth]));
+  ok('A6 [successor] Machina\'s reorg rail reads PAGES · PROJECTS · BOARDS · JOURNAL · SHELF · TRASH, no cloth on any door', !!dm && JSON.stringify(dm.doors.map((x) => x.word.toUpperCase())) === JSON.stringify(['PAGES', 'PROJECTS', 'BOARDS', 'JOURNAL', 'SHELF', 'TRASH']) && dm.doors.every((x) => !x.cloth), dm && dm.doors.map((x) => [x.word, x.cloth]));
   await app.evalJs("document.querySelector('[data-reorg-rail] [data-category=\"reorg-projects\"]')?.click(); null"); await sleep(700);
   await app.evalJs("document.querySelector('.wz-reorg-box-settings-head')?.click(); null"); await sleep(400);
   const bm = await app.evalJs(BOXSET);

@@ -43,7 +43,9 @@ async function load(app, theme, w, h) {
   await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 });
 }
 async function make(app, id, text, mode = 'drafting') {
-  await app.evalJs(`window.wrizoCreateJournalPage(${J({ id, text, createdAt: '2026-04-01T00:00:00.000Z', origin: null, source: 'page' })}); localStorage.setItem('wrizo-mode-page-${id}', ${J(mode)}); window.wrizoFlushNow()`);
+  // SUPERSEDED (Nov 30, nov30-review-plan.md section 8: a Journal Page always opens in Free Write, with no Sections tab): this check reads a prose page outside the Journal, so its row is shelved. The original, verbatim:
+  // await app.evalJs(`window.wrizoCreateJournalPage(${J({ id, text, createdAt: '2026-04-01T00:00:00.000Z', origin: null, source: 'page' })}); localStorage.setItem('wrizo-mode-page-${id}', ${J(mode)}); window.wrizoFlushNow()`);
+  await app.evalJs(`window.wrizoCreateJournalPage(${J({ id, text, createdAt: '2026-04-01T00:00:00.000Z', origin: null, source: 'page', shelved: true })}); localStorage.setItem('wrizo-mode-page-${id}', ${J(mode)}); window.wrizoFlushNow()`);
 }
 async function openPage(app, id) {
   await app.evalJs(`location.hash = '#/page/${id}'`);

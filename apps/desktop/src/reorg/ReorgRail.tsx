@@ -14,13 +14,14 @@ import { REORG } from './flag';
 import { useChromeScale } from './chromeScale';
 import { useTheme } from '../store/theme';
 import { ThemeIcon as SetIcon } from '../components/ThemeIcon';
-import { JournalIcon as ArborJournalIcon, PageIcon as ArborPageIcon, PlanIcon as ArborPlanIcon, SettingsIcon as ArborSettingsIcon, SkinIcon as ArborSkinIcon } from '../components/Cascade';
+import { JournalIcon as ArborJournalIcon, PageIcon as ArborPageIcon, PlanIcon as ArborPlanIcon, SettingsIcon as ArborSettingsIcon, SkinIcon as ArborSkinIcon, TrashIcon as ArborTrashIcon } from '../components/Cascade';
 import './parts';   // a side-effect import on purpose: the Parts layer installs its harness door (window.wrizoParts) when the bundle loads; nothing here draws it yet (the Parts list is POLISH's)
 
 // THE REORG'S RAIL (phase 2, behind ?reorg=1 in Machina; frames rail-1d R1 to R3). It replaces the strip's CONTENT only: it renders in the same
 // DeskFrame track (84 px), under the same `.wz-strip` root (so the Cascade's keystroke dissolve still knows its own DOM), and every door opens a
 // pop-out through the Cascade's own state machine (Cascade.tsx: one pop-out at a time, Escape, the two-drawer law, the exit slide). Four groups,
-// clearly set apart (Nick, Nov 11): where she is · her pins · DOCS, PROJECTS, UNFILED · THEME, SETTINGS. Nothing here writes.
+// clearly set apart (Nick, Nov 11): where she is · her pins · the places · THEME, SETTINGS. Nothing here writes.
+// THE ORDER (Nick, Nov 30; nov30-review-plan.md section 2), the same in every theme: Pages, Projects, Boards, Journal, Shelf, Trash, then Themes, Settings at the foot.
 
 // ARBOR (spec §2, the rail-tab rule, Nick Nov 8): each door stands in its own CLOTH - olive, cold blue or madder - drawn by 25-reorg-arbor-rail.css; Machina
 // draws no cloth (data-cloth is only set in Arbor).
@@ -118,24 +119,30 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
     ? [
       { id: 'reorg-docs', label: lex.tMany('page'), icon: <SetIcon id="docs" fallback={<DocsIcon />} />, lit: true, read: counts ? { count: railReadout(counts.docs), hint: railHint('recent', counts.docs, 'journal', hintWords, counts.docsAll) } : undefined },
       { id: 'reorg-projects', label: lex.tMany('drawer'), icon: <ProjectsIcon />, lit: true, read: counts ? { count: railReadout(counts.drives + (counts.logPinned ? 1 : 0)), hint: drivesHint } : undefined },
-      { id: 'reorg-unfiled', label: t('reorgUnfiled'), icon: <UnfiledIcon />, lit: true, read: counts ? { count: railReadout(counts.orphans), hint: railHint('place', counts.orphans, 'journal', hintWords) } : undefined },
       { id: 'plan', label: t('stripPlan'), icon: <SetIcon id="circuits" fallback={<ArborPlanIcon />} />, lit: true, read: counts ? { count: railReadout(counts.circuits), hint: railHint('circuits', counts.circuits, place.kind === 'drawer' ? 'drawer' : 'journal', hintWords) } : undefined },
       { id: 'journal', label: t('drawerPlaceJournal'), icon: <SetIcon id="log" fallback={<ArborJournalIcon />} />, lit: true, read: counts ? { count: railReadout(counts.log), hint: railHint('log', counts.log, 'journal', hintWords) } : undefined },
+      { id: 'reorg-unfiled', label: t('reorgUnfiled'), icon: <UnfiledIcon />, lit: true, read: counts ? { count: railReadout(counts.orphans), hint: railHint('place', counts.orphans, 'journal', hintWords) } : undefined },
+      // the Trash carries no count: a place, not a nag (TrashPanel's own law)
+      { id: 'trash', label: t('drawerPlaceTrash'), icon: <SetIcon id="trash" fallback={<ArborTrashIcon />} />, lit: true },
     ]
     : arbor
-    // ARBOR'S PLACES (spec §2): PAGES cold blue (the session is its last item, §7), DRAWERS olive, SHELF cold blue (Nick, Nov 20 4:13 pm), CANVASES
-    // madder and JOURNAL olive (both live, where they stand today: their own pop-outs), in Arbor's live icons
+    // ARBOR'S PLACES (spec §2): PAGES cold blue (the session is its last item, §7), PROJECTS olive, BOARDS madder and JOURNAL olive (both live, where they
+    // stand today: their own pop-outs), SHELF cold blue (Nick, Nov 20 4:13 pm), TRASH cold blue, in Arbor's live icons
     ? [
       { id: 'reorg-docs', label: lex.tMany('page'), icon: <ArborPageIcon />, lit: true, cloth: 'blue' },
       { id: 'reorg-projects', label: lex.tMany('drawer'), icon: <ProjectsIcon />, lit: true, cloth: 'olive' },
-      { id: 'reorg-unfiled', label: t('reorgUnfiled'), icon: <UnfiledIcon />, lit: true, cloth: 'blue' },
       { id: 'plan', label: t('stripPlan'), icon: <ArborPlanIcon />, lit: true, cloth: 'madder' },
       { id: 'journal', label: t('drawerPlaceJournal'), icon: <ArborJournalIcon />, lit: true, cloth: 'olive' },
+      { id: 'reorg-unfiled', label: t('reorgUnfiled'), icon: <UnfiledIcon />, lit: true, cloth: 'blue' },
+      { id: 'trash', label: t('drawerPlaceTrash'), icon: <ArborTrashIcon />, lit: true, cloth: 'blue' },
     ]
     : [
       { id: 'reorg-docs', label: lex.tMany('page'), icon: <DocsIcon />, lit: true },
       { id: 'reorg-projects', label: lex.tMany('drawer'), icon: <ProjectsIcon />, lit: true },
+      { id: 'plan', label: t('stripPlan'), icon: <BoardsIcon />, lit: true },
+      { id: 'journal', label: t('drawerPlaceJournal'), icon: <NotesIcon />, lit: true },
       { id: 'reorg-unfiled', label: t('reorgUnfiled'), icon: <UnfiledIcon />, lit: true },
+      { id: 'trash', label: t('drawerPlaceTrash'), icon: <BinIcon />, lit: true },
     ];
   const foot: { id: CategoryId; term: DeskTermId; icon: ReactNode; read?: RailRead }[] = [
     { id: 'theme', term: 'stripChangeTheme', icon: flux ? <SetIcon id="skin" fallback={<ThemeIcon />} /> : arbor ? <ArborSkinIcon /> : <ThemeIcon />, read: reads?.theme },
@@ -173,7 +180,7 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
           </div>
         </div>
       )}
-      {/* 3. DOCS, PROJECTS, UNFILED: each a pop-out (the Trash sits at the foot of UNFILED) */}
+      {/* 3. the places, each a pop-out (the Trash also keeps its row at the foot of the Shelf's) */}
       <div className="wz-strip-section wz-reorg-doors">
         {doors.map((d) => (
           <button key={d.id} type="button" data-category={d.id} data-cloth={d.cloth} className={`wz-strip-item${open === d.id ? ' active' : ''}`} aria-pressed={open === d.id} aria-current={logIsHere && d.id === 'journal' ? 'location' : undefined}
@@ -201,7 +208,8 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
   );
 }
 
-// Machina's stroke (1.25, square caps, mitred), drawn from the frames: a doc, two stacked boxes, a tray, a half-filled circle, two sliders.
+// Machina's stroke (1.25, square caps, mitred), drawn from the frames: a doc, two stacked boxes, a tray, a half-filled circle, two sliders; then three linked
+// squares (Boards), a bound book (Journal) and a bin (Trash).
 const svg = (children: ReactNode) => (
   <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="square" strokeLinejoin="miter" aria-hidden="true">{children}</svg>
 );
@@ -210,5 +218,8 @@ function ProjectsIcon() { return svg(<><path d="M5 5h10v10H5z" /><path d="M9 9h1
 function UnfiledIcon() { return svg(<><path d="M4 13l2.5-7h11l2.5 7v6H4z" /><path d="M4 13h5l1 2h4l1-2h5" /></>); }
 function ThemeIcon() { return svg(<><circle cx="12" cy="12" r="7.5" /><path d="M12 4.5v15" /></>); }
 function SettingsIcon() { return svg(<><path d="M4 8h16M4 16h16" /><circle cx="9" cy="8" r="1.8" fill="var(--wz-reorg-rail-bg, transparent)" /><circle cx="15" cy="16" r="1.8" fill="var(--wz-reorg-rail-bg, transparent)" /></>); }
+function BoardsIcon() { return svg(<><path d="M4 4h6v6H4zM14 4h6v6h-6zM9 14h6v6H9z" /><path d="M10 7h4M7 10l3 4M17 10l-3 4" /></>); }
+function NotesIcon() { return svg(<><path d="M6 3h12v18H6z" /><path d="M9 3v18M12 8h3" /></>); }
+function BinIcon() { return svg(<><path d="M5 7h14M10 7V4h4v3M7 7v13h10V7" /></>); }
 function ListIcon() { return svg(<path d="M6 8h12M6 12h12M6 16h12" />); }
 function BoxesIcon() { return svg(<><path d="M6 6h5v5H6zM13 6h5v5h-5zM6 13h5v5H6zM13 13h5v5h-5z" /></>); }

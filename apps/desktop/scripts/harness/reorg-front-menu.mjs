@@ -218,8 +218,13 @@ await withHarness(async (app) => {
   //   ['draft', 'script'].every((s) => Array.isArray(offSections[s]) && JSON.stringify(onSections[s].sec) === JSON.stringify(offSections[s]) && onSections[s].setup), { offSections, onSections });
   // [successor] the same, but TEXT in BUILD (the Draft Part, the screenplay) ends with the one Find row, then Page setup
   const findRow = 'wz-sliver-section wz-front-find-row';
-  ok('F3 [successor 2]: [Draft Part, screenplay] TEXT holds exactly the switch-off drawer\'s sections, in order, then Find (BUILD), then Page setup at its foot',
-    ['draft', 'script'].every((s) => Array.isArray(offSections[s]) && JSON.stringify(onSections[s].sec) === JSON.stringify([...offSections[s], findRow]) && onSections[s].setup), { offSections, onSections });
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: with the switch on the "Docs Kind" section is headed "Pages Kind"; with it off the
+  // old heading stays): the original, verbatim:
+  // ok('F3 [successor 2]: [Draft Part, screenplay] TEXT holds exactly the switch-off drawer\'s sections, in order, then Find (BUILD), then Page setup at its foot',
+  //   ['draft', 'script'].every((s) => Array.isArray(offSections[s]) && JSON.stringify(onSections[s].sec) === JSON.stringify([...offSections[s], findRow]) && onSections[s].setup), { offSections, onSections });
+  const oneWords = (list) => list.map((h) => (h === 'Docs Kind' ? 'Pages Kind' : h));
+  ok('F3 [successor 3]: [Draft Section, screenplay] TEXT holds exactly the switch-off drawer\'s sections, in order ("Docs Kind" headed "Pages Kind"), then Find (Draft), then Page setup at its foot',
+    ['draft', 'script'].every((s) => Array.isArray(offSections[s]) && JSON.stringify(onSections[s].sec) === JSON.stringify([...oneWords(offSections[s]), findRow]) && onSections[s].setup), { offSections, onSections });
 
   await open(app, 'machina', true, 'tr-g-2'); await openDrawer(app);
   const s0 = await app.evalJs(COLLECTIONS);
@@ -264,7 +269,9 @@ await withHarness(async (app) => {
   await open(app, 'machina', true, 'tr-top-1'); await openDrawer(app);
   await app.evalJs(pick('parts')); await sleep(400);
   parts = await app.evalJs(PARTS);
-  ok('P3 a one-Part Doc lists one row, "Part 1", with its words', !!parts && parts.length === 1 && parts[0].name === 'Part 1' && parts[0].here && parts[0].words === '4 words', parts);
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: a Part is a "Section"): the original, verbatim:
+  // ok('P3 a one-Part Doc lists one row, "Part 1", with its words', !!parts && parts.length === 1 && parts[0].name === 'Part 1' && parts[0].here && parts[0].words === '4 words', parts);
+  ok('P3 [successor] a one-Section Page lists one row, "Section 1", with its words', !!parts && parts.length === 1 && parts[0].name === 'Section 1' && parts[0].here && parts[0].words === '4 words', parts);
 
   await open(app, 'machina', true, 'tr-g-2'); await openDrawer(app);
   await app.evalJs(pick('parts')); await sleep(300);

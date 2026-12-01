@@ -92,10 +92,15 @@ await withHarness(async (app) => {
   await openBuild(app, 'wb-1');
 
   const head = await app.evalJs(txt("document.querySelector('[data-back-assets-head]')"));
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the original, verbatim:
+  // ok('A1 the Assets tab\'s head reads "Assets (4)": every asset of the Doc\'s Parts', ids.links && head === 'Assets (4)', { ids, head });
   // PARKED, NOT DELETED (PRESETS-B, Nov 30; Nick's Nov 30 review, section 10, ordered by Fable at 3:00 pm: Sources are grouped by KIND, each group closed unless she opened it before; the Plan Board is not
   // listed there). The Nov 20 group per Section, its "+", its drop and the per-row kind icon are superseded. The old lines, verbatim, then their successors.
   //>  ok('A1 the Assets tab\'s head reads "Assets (4)": every asset of the Doc\'s Parts', ids.links && head === 'Assets (4)', { ids, head });
-  ok('A1-S [successor] the Sources head reads "Assets (5)": everything listed (2 boards, 2 cards, 1 linked page; the Plan Board not among them)', ids.links && head === 'Assets (5)', { ids, head });
+  // SUPERSEDED (Nov 30, Sources by kind (PRESETS-B) and the one set of words landing together): the live lines of both, verbatim:
+  // ok('A1 the Sources tab\'s head reads "Sources (4)": every source of the Page\'s Sections', ids.links && head === 'Sources (4)', { ids, head });
+  // ok('A1-S [successor] the Sources head reads "Assets (5)": everything listed (2 boards, 2 cards, 1 linked page; the Plan Board not among them)', ids.links && head === 'Assets (5)', { ids, head });
+  ok('A1-S [successor] the Sources head reads "Sources (5)": everything listed (2 boards, 2 cards, 1 linked page; the Plan Board not among them)', ids.links && head === 'Sources (5)', { ids, head });
 
   //>  const g0 = await app.evalJs(GROUPS);
   //>  const w1 = g0.find((g) => g.id === 'wb-1'), w2 = g0.find((g) => g.id === 'wb-2');
@@ -154,6 +159,10 @@ await withHarness(async (app) => {
   ok('A4 "Open Beside" is an icon (an svg, no visible word), its words on hover and for a screen reader',
     !!a4 && a4.svg && a4.visibleWords === 0 && a4.title === 'Open Beside' && /^Open Beside: /.test(a4.label || ''), a4);
 
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the original three lines, verbatim:
+  // const kindsOk = a5.length >= 3 && a5.every((k) => k.svg && k.title && k.title === k.sr) && a5.some((k) => k.icon === 'card' && k.title === 'Block') && a5.some((k) => k.icon === 'page' && k.title === 'Doc')
+  //   && a5.some((k) => k.icon === 'board' && k.title === 'Board') && !a5.some((k) => /graphic/i.test(k.icon || '') || /graphic/i.test(k.title || ''));
+  // ok('A5 each kind is an icon with its word on hover and for a screen reader: Block, Doc, Board; no Graphic', kindsOk, a5);
   // PARKED, NOT DELETED (PRESETS-B, Nov 30; Nick's Nov 30 review, section 10, ordered by Fable at 3:00 pm: Sources are grouped by KIND, each group closed unless she opened it before; the Plan Board is not
   // listed there). The Nov 20 group per Section, its "+", its drop and the per-row kind icon are superseded. The old lines, verbatim, then their successors.
   //>  const a5 = await app.evalJs(`(() => { const kinds = [...document.querySelectorAll('[data-assets-part="wb-1"] .wz-back-asset-kind, [data-assets-part] .wz-back-boardhead .wz-back-asset-kind')];
@@ -161,9 +170,18 @@ await withHarness(async (app) => {
   //>  const kindsOk = a5.length >= 3 && a5.every((k) => k.svg && k.title && k.title === k.sr) && a5.some((k) => k.icon === 'card' && k.title === 'Block') && a5.some((k) => k.icon === 'page' && k.title === 'Doc')
   //>    && a5.some((k) => k.icon === 'board' && k.title === 'Board') && !a5.some((k) => /graphic/i.test(k.icon || '') || /graphic/i.test(k.title || ''));
   //>  ok('A5 each kind is an icon with its word on hover and for a screen reader: Block, Doc, Board; no Graphic', kindsOk, a5);
+  // SUPERSEDED (Nov 30, Sources by kind (PRESETS-B) and the one set of words landing together): the live lines of both, verbatim:
+  // const a5 = await app.evalJs(`(() => { const kinds = [...document.querySelectorAll('[data-assets-part="wb-1"] .wz-back-asset-kind, [data-assets-part] .wz-back-boardhead .wz-back-asset-kind')];
+  //   return kinds.map((k) => ({ icon: k.getAttribute('data-kind-icon'), svg: !!k.querySelector('svg'), title: k.getAttribute('title'), sr: ${txt("k.querySelector('.wz-sr-only')")} })); })()`);
+  // const kindsOk = a5.length >= 3 && a5.every((k) => k.svg && k.title && k.title === k.sr) && a5.some((k) => k.icon === 'card' && k.title === 'Block') && a5.some((k) => k.icon === 'page' && k.title === 'Page')
+  //   && a5.some((k) => k.icon === 'board' && k.title === 'Board') && !a5.some((k) => /graphic/i.test(k.icon || '') || /graphic/i.test(k.title || ''));
+  // ok('A5 each kind is an icon with its word on hover and for a screen reader: Block, Page, Board; no Graphic', kindsOk, a5);
+  // const a5 = await app.evalJs(KINDS);
+  // ok('A5-S [successor] each kind has its own drawing in its group head, beside its word: Boards, Blocks, Linked Docs',
+  //   a5.every((g) => g.icon) && a5.map((g) => g.name).join('|') === 'Boards|Blocks|Linked Docs', a5);
   const a5 = await app.evalJs(KINDS);
-  ok('A5-S [successor] each kind has its own drawing in its group head, beside its word: Boards, Blocks, Linked Docs',
-    a5.every((g) => g.icon) && a5.map((g) => g.name).join('|') === 'Boards|Blocks|Linked Docs', a5);
+  ok('A5-S [successor] each kind has its own drawing in its group head, beside its word: Boards, Blocks, Linked Pages',
+    a5.every((g) => g.icon) && a5.map((g) => g.name).join('|') === 'Boards|Blocks|Linked Pages', a5);
 
   // ---- SPLIT -----------------------------------------------------------------------------------------------------------------------------
   await openBuild(app, 'wb-1');

@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import type { EditorMode } from './ForwardOnlyEditor';
 import { useDeskLexicon } from '../store/deskLexicon';
 
-// the framed mode strip: Free Write, Draft and Revise are live; Workshop is hidden until built; Publish opens the stub dialog; freeWriteEnabled and reviseEnabled let the screenplay surface keep Draft as its only posture [ModeStrip §1]
+// the framed mode strip: Free Write, Draft and Revise are live; Workshop stands where the host gives it a door (the reorg); Publish opens the stub dialog; freeWriteEnabled and reviseEnabled let the screenplay surface keep Draft as its only posture [ModeStrip §1]
 export interface ModeStripProps {
   mode: EditorMode;
   onSwitch: (m: EditorMode) => void;
@@ -13,27 +13,35 @@ export interface ModeStripProps {
   end?: ReactNode;
   // THE REORG: the whole-Doc publishing view is open over the paper, so the Publish tab is the one selected. Absent everywhere else.
   publishActive?: boolean;
+  // WORKSHOP (Nick, Nov 30): the host's door to it, and whether she is in it. No door, no tab. The door may answer with a line to show (why its side did not open).
+  onWorkshop?: () => string | null | void;
+  workshopActive?: boolean;
 }
 
-export function ModeStrip({ mode, onSwitch, onPublish, freeWriteEnabled = true, reviseEnabled = true, end, publishActive }: ModeStripProps) {
+export function ModeStrip({ mode, onSwitch, onPublish, freeWriteEnabled = true, reviseEnabled = true, end, publishActive, onWorkshop, workshopActive }: ModeStripProps) {
   const { t } = useDeskLexicon();
   const [soon, setSoon] = useState<string | null>(null);
   const flashSoon = (label: string) => { setSoon(label); setTimeout(() => setSoon(null), 1800); };
 
+  const away = !!publishActive || !!workshopActive;   // a view over the page holds the selection, so no stage tab does
   const items: { key: string; label: string; live: boolean; active: boolean; onClick: () => void }[] = [
     {
-      key: 'freewrite', label: t('modeFreeWrite'), live: freeWriteEnabled, active: !publishActive && mode === 'journal',
+      key: 'freewrite', label: t('modeFreeWrite'), live: freeWriteEnabled, active: !away && mode === 'journal',
       onClick: () => (freeWriteEnabled ? onSwitch('journal') : flashSoon(t('modeFreeWrite'))),
     },
     {
-      key: 'draft', label: t('modeDraft'), live: true, active: !publishActive && mode === 'drafting',
+      key: 'draft', label: t('modeDraft'), live: true, active: !away && mode === 'drafting',
       onClick: () => onSwitch('drafting'),
     },
     {
-      key: 'revise', label: t('modeRevise'), live: reviseEnabled, active: !publishActive && mode === 'revise',
+      key: 'revise', label: t('modeRevise'), live: reviseEnabled, active: !away && mode === 'revise',
       onClick: () => (reviseEnabled ? onSwitch('revise') : flashSoon(t('modeRevise'))),
     },
-    // Workshop is absent until it is built, every theme's word for it with it; re-add the item here to bring it back [ModeStrip §2]
+    // Workshop, after Revise and before Publish (the order of Nick's Nov 30 review); it stood absent until built [ModeStrip §2]
+    ...(onWorkshop ? [{
+      key: 'workshop', label: t('modeWorkshop'), live: true, active: !!workshopActive && !publishActive,
+      onClick: () => { const why = onWorkshop(); if (why) flashSoon(why); },
+    }] : []),
     { key: 'publish', label: t('modePublish'), live: true, active: !!publishActive, onClick: onPublish },
   ];
 
@@ -54,7 +62,7 @@ export function ModeStrip({ mode, onSwitch, onPublish, freeWriteEnabled = true, 
           {it.label}
         </button>
       ))}
-      {soon && <span className="desk-mode-soon" role="status">{soon} — coming soon</span>}
+      {soon && <span className="desk-mode-soon" role="status">{soon.endsWith('.') ? soon : `${soon} — coming soon`}</span>}
       {end}
     </div>
   );

@@ -67,8 +67,11 @@ await withHarness(async (app) => {
   await sheet(app, true); await drawer(app); await tab(app, 'export');
   const mark = await app.evalJs("document.querySelector('.forward-only-editor').__bpMark = 1; " + PAGE);
   const n0 = await app.evalJs(NOTES), b0 = await app.evalJs(BLOCKED);
-  ok('BP1 the tab says "2 Plan rows with no Part" (Beta and Gamma: Alpha has its Part, the pin is never counted) as a line she can press, BEFORE "1 Part with no words"; nothing blocks the export',
-    Array.isArray(n0) && n0.map((n) => n.kind).join(',') === 'planRows,emptyParts' && n0[0].text === '2 Plan rows with no Part' && n0[1].text === '1 Part with no words' && b0 === false, { n0, b0 });
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the original, verbatim:
+  // ok('BP1 the tab says "2 Plan rows with no Part" (Beta and Gamma: Alpha has its Part, the pin is never counted) as a line she can press, BEFORE "1 Part with no words"; nothing blocks the export',
+  //   Array.isArray(n0) && n0.map((n) => n.kind).join(',') === 'planRows,emptyParts' && n0[0].text === '2 Plan rows with no Part' && n0[1].text === '1 Part with no words' && b0 === false, { n0, b0 });
+  ok('BP1 the tab says "2 Plan rows with no Section" (Beta and Gamma: Alpha has its Section, the pin is never counted) as a line she can press, BEFORE "1 Section with no words"; nothing blocks the export',
+    Array.isArray(n0) && n0.map((n) => n.kind).join(',') === 'planRows,emptyParts' && n0[0].text === '2 Plan rows with no Section' && n0[1].text === '1 Section with no words' && b0 === false, { n0, b0 });
 
   await app.evalJs(press('[data-bx-note="planRows"]')); await sleep(500);
   const plan = await app.evalJs("(() => ({ tab: document.getElementById('wz-tutor-tab-plan')?.getAttribute('aria-selected'), include: !!document.querySelector('[data-plan-include]'), sheet: !!document.querySelector('[data-reorg-pub]') }))()");
@@ -81,8 +84,11 @@ await withHarness(async (app) => {
   // Gamma hidden from this Page's Plan (hiddenPlanCards, the key the Plan tab's own hide writes)
   await app.evalJs("(() => { const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'bp-1'); window.wrizoPatchEntry('bp-1', { pageSettings: { ...e.pageSettings, hiddenPlanCards: ['c3'] } }); window.wrizoFlushNow(); return null; })()"); await sleep(500);
   const n2 = await app.evalJs(NOTES);
-  ok('BP3 the count follows the store while the tab is open: Beta gets its Part -> "1 Plan row with no Part"; Gamma hidden from this Page\'s Plan -> the line is gone and the empty-Part line stays',
-    Array.isArray(n1) && n1[0] && n1[0].text === '1 Plan row with no Part' && Array.isArray(n2) && n2.map((n) => n.kind).join(',') === 'emptyParts', { n1, n2 });
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the original, verbatim:
+  // ok('BP3 the count follows the store while the tab is open: Beta gets its Part -> "1 Plan row with no Part"; Gamma hidden from this Page\'s Plan -> the line is gone and the empty-Part line stays',
+  //   Array.isArray(n1) && n1[0] && n1[0].text === '1 Plan row with no Part' && Array.isArray(n2) && n2.map((n) => n.kind).join(',') === 'emptyParts', { n1, n2 });
+  ok('BP3 the count follows the store while the tab is open: Beta gets its Section -> "1 Plan row with no Section"; Gamma hidden from this Page\'s Plan -> the line is gone and the empty-Section line stays',
+    Array.isArray(n1) && n1[0] && n1[0].text === '1 Plan row with no Section' && Array.isArray(n2) && n2.map((n) => n.kind).join(',') === 'emptyParts', { n1, n2 });
 
   const after = await app.evalJs(PAGE);
   const same = await app.evalJs("!!document.querySelector('.forward-only-editor').__bpMark");

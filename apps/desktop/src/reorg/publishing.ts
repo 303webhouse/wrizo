@@ -8,6 +8,7 @@ import { triggerDownload } from '../store/download';
 import { copyText } from '../store/clipboard';
 import { recordShadow } from '../store/voiceWall';
 import { partsOfDoc } from './parts';
+import { oneWordsFor } from '../store/lexicon/overrides/oneWords';
 import { publicationText, chosenParts, wrapHtml, noteMarker, type PubAsset, type PubAttach, type PubFormat, type PubNote, type PubPart, type PubPlan } from './publishingText';
 import { attachKey, docAssetsOf } from './docSettings';
 import { planRows, titleOfText } from './backMenu/planOps';
@@ -177,6 +178,9 @@ export function publicationList(entryId: string): { docId: string | null; rows: 
   return { docId: set.id, rows: partsOfDoc(set.id).map((p, i) => ({ id: p.id, n: i + 1, heading: p.name, level: p.level })) };
 }
 
+// THE ONE SET OF WORDS (Nick, Nov 30): the downloaded file's name counts Sections, as the screen beside it does
+const partsWord = (): string => (typeof document !== 'undefined' && oneWordsFor(document.documentElement.getAttribute('data-theme')) ? 'Sections' : 'Parts');
+
 export interface PubFile { filename: string; content: string; count: number; mime: string }
 
 const MIME: Record<PubFormat, string> = { md: 'text/markdown', txt: 'text/plain', html: 'text/html' };
@@ -186,7 +190,7 @@ export function publicationFile(doc: PubDoc, format: PubFormat, ids: readonly st
   const text = publicationText(doc.title, doc.parts, format, ids, plan, attach);
   if (text.count === 0) return null;
   const some = ids !== null && chosenParts(doc.parts, ids).length < doc.parts.length;
-  const base = safeFilenameBase(doc.name, dateStampFallback()) + (some ? ` (${text.count} of ${doc.parts.length} Parts)` : '');
+  const base = safeFilenameBase(doc.name, dateStampFallback()) + (some ? ` (${text.count} of ${doc.parts.length} ${partsWord()})` : '');
   return { filename: `${base}.${format}`, content: format === 'html' ? wrapHtml(doc.name || base, text.content) : text.content, count: text.count, mime: MIME[format] };
 }
 
