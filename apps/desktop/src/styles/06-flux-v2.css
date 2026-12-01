@@ -1,12 +1,12 @@
 /* FLUX V2 - the shell: the rules that are not just a token. Orange is scarce (the caret, the sprint surge, Uplink, the mark, the current item's left bar); every other selected state is cyan, because --brass is cyan under Flux. The frame's edge, grid, brackets and readouts are an overlay ring that recedes with the chrome; nothing here changes the page's size or position [flux-v2 §1] */
-[data-theme='flux'] .mode-page{ border-color:var(--paper-edge); box-shadow:0 0 0 1px rgba(0, 194, 255, .08), 0 10px 44px rgba(0, 0, 0, .55); }
-[data-theme='flux'] .mode-page.focused{ box-shadow:0 0 0 1px rgba(0, 194, 255, .14), 0 0 26px rgba(0, 194, 255, .09), 0 10px 44px rgba(0, 0, 0, .55); }
+[data-theme='flux'] .mode-page{ border-color:var(--paper-edge); box-shadow:0 0 0 1px rgba(var(--flux-glow-rgb), .08), 0 10px 44px rgba(0, 0, 0, .55); }
+[data-theme='flux'] .mode-page.focused{ box-shadow:0 0 0 1px rgba(var(--flux-glow-rgb), .14), 0 0 26px rgba(var(--flux-glow-rgb), .09), 0 10px 44px rgba(0, 0, 0, .55); }
 /* the chromatic offset: a faint cyan hairline beside the page edge, never red */
 [data-theme='flux'] .mode-page::after{ content:''; position:absolute; inset:0; pointer-events:none; box-shadow:inset var(--flux-offset); z-index:0; }
 
 .flux-readouts{ position:absolute; inset:0; z-index:1; pointer-events:none; font-family:var(--font-chromeLabel); }
 .flux-frame{ position:absolute; inset:0; pointer-events:none; box-sizing:border-box; padding:20px;
-  background-image:linear-gradient(rgba(0, 194, 255, .09) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 194, 255, .09) 1px, transparent 1px);
+  background-image:linear-gradient(rgba(var(--flux-glow-rgb), .09) 1px, transparent 1px), linear-gradient(90deg, rgba(var(--flux-glow-rgb), .09) 1px, transparent 1px);
   background-size:12px 12px;
   -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor;
   mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
@@ -46,9 +46,9 @@
 /* the sprint surge is orange (Flux's selection is cyan, so the surge names its colour) */
 [data-theme='flux'] .mode-pfill-spark:not(.lime){ background:var(--orange); }
 /* the rail's hover and active states are electric blue (--line-active): no brown tile, no olive, no brass [flux-v2 §3] */
-[data-theme='flux'] .wz-strip-item:hover, [data-theme='flux'] .desk-rail-item:hover{ color:var(--line-active); background:rgba(0, 194, 255, .08); }
+[data-theme='flux'] .wz-strip-item:hover, [data-theme='flux'] .desk-rail-item:hover{ color:var(--line-active); background:rgba(var(--flux-glow-rgb), .08); }
 [data-theme='flux'] .wz-strip-item:active{ color:var(--line-active); }
-[data-theme='flux'] .wz-strip-item.active, [data-theme='flux'] .desk-rail-item.active{ color:var(--line-active); border-left-color:var(--line-active); background:rgba(0, 194, 255, .10); }
+[data-theme='flux'] .wz-strip-item.active, [data-theme='flux'] .desk-rail-item.active{ color:var(--line-active); border-left-color:var(--line-active); background:rgba(var(--flux-glow-rgb), .10); }
 
 /* FLUX V2 - the screens: every input reads the Flux glass (never Arbor brown); Flux shows its own orange WRIZO mark top left; a board card is a dark-glass node, its tokens re-pointed inside the canvas only; the rail's place block wraps [flux-v2 §4] */
 [data-theme='flux'] .brand-mark{ top:10px; left:14px; bottom:auto; right:auto; width:auto; aspect-ratio:auto; opacity:1; -webkit-mask:none; mask:none; background:none; filter:none;
@@ -56,8 +56,8 @@
 [data-theme='flux'] .brand-mark::before{ content:'WRIZO'; }
 [data-theme='flux'] .brand-mark.flux5-appmark::before{ content:none; }   /* the redesign's mark is its own drawing (S5, flux3/fluxMark.tsx) */
 
-[data-theme='flux'] .board-canvas{ --card-stock:#0E1E31; --card-hairline:rgba(0, 194, 255, .55); --ink-on-card:#E8F6FA; --ink-on-card-low:#57D0F5; --ink-on-card-meta:#8FD6EE; --badge-on-card:#57D0F5; }
-[data-theme='flux'] .board-text, [data-theme='flux'] .board-ink-canvas{ border:1px solid var(--card-hairline); box-shadow:0 0 0 1px rgba(0, 194, 255, .08), 0 6px 18px rgba(0, 0, 0, .45); }
+[data-theme='flux'] .board-canvas{ --card-stock:#0E1E31; --card-hairline:rgba(var(--flux-glow-rgb), .55); --ink-on-card:#E8F6FA; --ink-on-card-low:#57D0F5; --ink-on-card-meta:#8FD6EE; --badge-on-card:#57D0F5; }
+[data-theme='flux'] .board-text, [data-theme='flux'] .board-ink-canvas{ border:1px solid var(--card-hairline); box-shadow:0 0 0 1px rgba(var(--flux-glow-rgb), .08), 0 6px 18px rgba(0, 0, 0, .45); }
 /* Flux marks a card's first line by colour only: capitals, spacing or another face would widen the line and make the card taller; a skin changes only the skin [flux-v2 §5] */
 [data-theme='flux'] .board-text::first-line{ color:var(--text-accent); }
 [data-theme='flux'] .board-canvas-blur-wrap{ position:relative; }
@@ -65,7 +65,7 @@
    it fell under the graphics floor (3:1, law 3): dark resting 2.59, light resting 1.39, light selected 1.99. Flux draws it in its own blues, opacity 1 so the drawn colour IS the colour (a 1 px line at .9 mixes with the board):
    dark - resting #3A8FA5, selected #00C2FF; light - resting #35859E, selected #00719C (every one 3:1 or better on its board). Arbor keeps its brass. The thread-drag preview arm is a different mark and keeps its own. */
 [data-theme='flux'] .board-connection-line{ stroke:#3A8FA5; opacity:1; }
-[data-theme='flux'] .board-connection-line[data-selected='true']{ stroke:#00C2FF; }
+[data-theme='flux'] .board-connection-line[data-selected='true']{ stroke:var(--flux-glow); }
 [data-theme='flux'][data-page='light'] .board-connection-line{ stroke:#35859E; }
 [data-theme='flux'][data-page='light'] .board-connection-line[data-selected='true']{ stroke:#00719C; }
 
@@ -77,7 +77,7 @@
 [data-theme='flux'] .wz-graft-add:hover, [data-theme='flux'] .wz-graft-add:focus-visible, [data-theme='flux'] .wz-graft-add[aria-expanded='true']{ border-color:var(--choice); color:var(--choice); }
 [data-theme='flux'] .wz-graft-connected{ color:var(--text-accent); }
 [data-theme='flux'] .wz-graft-gh{ color:var(--text-accent); letter-spacing:.2em; }
-[data-theme='flux'] .wz-graft-picker{ background:var(--chrome-surface); border-color:var(--choice); box-shadow:0 0 0 1px rgba(0, 194, 255, .12), 0 10px 30px rgba(0, 0, 0, .55); }
+[data-theme='flux'] .wz-graft-picker{ background:var(--chrome-surface); border-color:var(--choice); box-shadow:0 0 0 1px rgba(var(--flux-glow-rgb), .12), 0 10px 30px rgba(0, 0, 0, .55); }
 [data-theme='flux'] .wz-graft-search{ background:var(--ink-900); border-color:var(--ink-border-strong); }
 [data-theme='flux'] .wz-graft-search:focus{ border-color:var(--choice); }
 [data-theme='flux'] .wz-graft-ck{ color:var(--choice); }
@@ -132,7 +132,7 @@
 @keyframes theme-fx-tear-flash{ 40%{ opacity:var(--op, .75); } }
 
 .theme-fx-shear{ position:absolute; left:-4%; right:-4%; height:26px;
-  background:rgba(0,194,255,.08); transform:skewX(-12deg); opacity:0; }
+  background:rgba(var(--flux-glow-rgb), .08); transform:skewX(-12deg); opacity:0; }
 .theme-fx-shear.on{ animation:theme-fx-shear-flash .16s linear; }
 @keyframes theme-fx-shear-flash{ 45%{ opacity:var(--op, 1); } }
 
@@ -163,7 +163,7 @@
 /* the still: a faint scan-and-grain overlay, opacity = intensity x 0.42, no motion; under reduced motion the global rule makes it simply appear; the 2.4s ease is for Ambiance 0, where that rule does not apply [flux-v2 §10] */
 .glitch-meter-still{ position:absolute; inset:0; opacity:0; pointer-events:none; transition:opacity 2.4s ease;
   background:
-    repeating-linear-gradient(0deg, transparent 0 3px, rgba(0,194,255,.045) 3px 4px),
+    repeating-linear-gradient(0deg, transparent 0 3px, rgba(var(--flux-glow-rgb), .045) 3px 4px),
     repeating-linear-gradient(90deg, rgba(227,241,236,.03) 0 1px, transparent 1px 3px); }
 
 /* TH2 Slice 5 — the wide orange block caret (canon §13). Positioned via

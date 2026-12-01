@@ -42,7 +42,7 @@
 }
 .mode-glow--flux{ top:52%; left:56%; width:min(1120px,112%); height:1120px;
   transform:translate(-50%,-50%) scale(calc(.5 + var(--m,0) * .85));
-  background:radial-gradient(circle, rgba(0,194,255,.52), rgba(0,194,255,.13) 45%, transparent 68%);
+  background:radial-gradient(circle, rgba(var(--flux-glow-rgb), .52), rgba(var(--flux-glow-rgb), .13) 45%, transparent 68%);
   opacity:calc(.1 + var(--m,0) * .52); filter:blur(8px);
   transition:opacity .6s ease, transform .6s ease; }
 .mode-glow--flux.bloom{ animation:flux-glow-bloom .9s ease-out; }

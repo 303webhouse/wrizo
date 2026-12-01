@@ -49,7 +49,7 @@
 [data-theme='flux'] .mode-pfill.celebrate{ background:var(--orange); }
 
 [data-theme='flux'] .mode-pfill::after{
-  background:var(--line-active); box-shadow:0 0 4px 1px rgba(0,194,255,.55); }
+  background:var(--line-active); box-shadow:0 0 4px 1px rgba(var(--flux-glow-rgb), .55); }
 
 [data-theme='flux'] .mode-pfill.started::after{ animation:flux-caret-pulse 1.8s ease-in-out infinite; }
 
