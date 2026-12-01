@@ -1,9 +1,13 @@
-import { memo, type ReactNode } from 'react';
+import { memo, useEffect, useState, type DragEvent, type ReactNode } from 'react';
 import type { JournalEntry } from '../types';
 import type { CategoryId } from '../components/cascade/shared';
 import { useDeskLexicon, type DeskTermId } from '../store/deskLexicon';
 import { useLexicon } from '../store/themeLexicon';
-import { getDrawer, getDrawers, getSystemKind } from '../store/persistence';
+import { getDrawer, getDrawers, getJournalEntry, getSystemKind } from '../store/persistence';
+import { planName } from '../components/PlanFlag';
+import { entryName, pinFirstPageOnce, pinStands, usePins, type Pin } from './pins';
+import { PinMenu } from './PinMenu';
+import { allPinsOf, getSavedRail, movePinSaved } from './railSaved';
 import { railHint, railReadout } from '../store/fluxReadouts';
 import { isDefaultRoot, JOURNAL, UNSORTED } from '../store/place';
 import { usePlace } from '../store/usePlace';
@@ -69,14 +73,20 @@ if (REORG && typeof window !== 'undefined') {
 // it; its own subscriptions (the place, the rail's memory, the lexicon's theme) still render it when they change.
 let latestToggle: (id: CategoryId) => void = () => {};
 const stableToggle = (id: CategoryId): void => latestToggle(id);
+// a Page or a Board pin travels there, with the return chip (Cascade's travelFromCascade)
+let latestTravel: (entry: JournalEntry) => void = () => {};
+const stableTravel = (entry: JournalEntry): void => latestTravel(entry);
 function railSignature(entry: JournalEntry): string {
-  return [entry.id, getSystemKind(entry) ?? '', projectOfEntry(entry) ?? '', ...getDrawers().map((d) => `${d.id}\u0001${d.name}`)].join('\u0002');
+  // a pinned Page's or Board's name and whether it stands; never the OPEN entry's, whose first line is what she is typing
+  const pinnedSig = allPinsOf(getSavedRail()).filter((p) => p.kind !== 'project' && p.id !== entry.id).map((p) => { const e = getJournalEntry(p.id); return !e || e.deletedAt ? '' : `${p.id}\u0001${entryName(e, '')}`; });
+  return [entry.id, getSystemKind(entry) ?? '', projectOfEntry(entry) ?? '', ...getDrawers().map((d) => `${d.id}\u0001${d.name}`), ...pinnedSig].join('\u0002');
 }
 
-export function ReorgRail({ entry, open, toggle, reads = null }: { entry: JournalEntry; open: CategoryId | null; toggle: (id: CategoryId) => void; reads?: RailReads | null }) {
+export function ReorgRail({ entry, open, toggle, travel, reads = null }: { entry: JournalEntry; open: CategoryId | null; toggle: (id: CategoryId) => void; travel: (entry: JournalEntry) => void; reads?: RailReads | null }) {
   // §3b item 4: while the reorg's rail stands in Machina, the chrome grows with the window (./chromeScale.ts)
   useChromeScale();
   latestToggle = toggle;
+  latestTravel = travel;
   // Flux's readings join the memo by VALUE (the foot's object is new each render; its words are not)
   const readSig = reads ? Object.values(reads).map((r) => `${r.count}\u0001${r.hint}`).join('\u0002') : '';
   return <RailBody entry={entry} open={open} toggle={stableToggle} sig={railSignature(entry)} reads={reads} readSig={readSig} />;
@@ -92,8 +102,45 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
   const nameOf = useProjectName();
   const here = useWhereSheIs(entry);
   const memory = useRailMemory();
-  // her pins, as she pinned them; a Project that is gone drops out, and the one she is in shows once, at the top
-  const pins = memory.pins.filter((id) => id !== here && (id === NOTEBOOK || !!getDrawer(id)));
+  // her pins, as she pinned them (Projects, Pages and Boards); what is gone drops out, and the Project she is in shows once, at the top
+  const pins = usePins().filter((p) => pinStands(p.id, p.kind) && !(p.kind === 'project' && p.id === here));
+  useEffect(() => { pinFirstPageOnce(); });   // her first Page, once; it asks nothing once that has happened
+  // a pin's own menu (PinMenu.tsx): right-click, or its "..." button
+  const [menu, setMenu] = useState<{ id: string; left: number; top: number } | null>(null);
+  const openMenu = (id: string, from: Element) => {
+    const r = from.getBoundingClientRect(), rail = from.closest('.wz-reorg-rail')?.getBoundingClientRect();
+    setMenu({ id, left: Math.round((rail?.right ?? r.right) + 8), top: Math.round(r.top) });
+  };
+  const closeMenu = () => {
+    const id = menu?.id;
+    setMenu(null);
+    if (id) requestAnimationFrame(() => { if (!document.activeElement || document.activeElement === document.body) document.querySelector<HTMLElement>(`[data-reorg-pin="${id}"]`)?.focus(); });
+  };
+  const nameOfPin = (p: Pin): string => {
+    if (p.kind === 'project') return nameOf(p.id);
+    const e = getJournalEntry(p.id);
+    return (e && planName(e, t('cascadePlanOwnSuffix'))) || entryName(e, t(p.kind === 'board' ? 'reorgUntitledBoard' : 'reorgUntitled'));
+  };
+  // MOVE BY DRAGGING: a pin dropped on another stands before it (its upper half) or after it
+  const PIN_DRAG = 'application/x-wz-pin';
+  const dragOver = (e: DragEvent) => { if (e.dataTransfer.types.includes(PIN_DRAG)) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; } };
+  const drop = (e: DragEvent<HTMLElement>, onto: string) => {
+    const id = e.dataTransfer.getData(PIN_DRAG);
+    if (!id) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (id === onto) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    const ids = pins.map((p) => p.id).filter((x) => x !== id);
+    const at = ids.indexOf(onto) + (e.clientY > r.top + r.height / 2 ? 1 : 0);
+    movePinSaved(id, ids[at] ?? null);
+  };
+  const openPin = (p: Pin) => {
+    if (p.kind === 'project') { openListOf(p.id); return; }
+    const e = getJournalEntry(p.id);
+    if (e && e.id !== entry.id) stableTravel(e);
+  };
+  const menuPin = menu ? pins.find((p) => p.id === menu.id) : undefined;
   const hereName = nameOf(here);
   // step 3: a Project's box opens that Project's own list (the where-she-is box and every pin); pressing the box whose list is open closes it
   const listOpen = useOpenList();
@@ -164,13 +211,20 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
       {pins.length > 0 && (
         <div className="wz-strip-section wz-reorg-pins" data-pin-view={memory.pinView} role="group" aria-label={t('reorgPinsLabel')}>
           <div className="wz-reorg-pin-grid">
-            {pins.map((id) => {
-              const name = nameOf(id);
+            {pins.map((p) => {
+              const name = nameOfPin(p);
               return (
-                <button key={id} type="button" className="wz-reorg-pin" data-reorg-pin={id} aria-pressed={listShown(id)} aria-label={fill(t('reorgBoxOpen'), name)} title={name} onClick={() => openListOf(id)}>
-                  <RailBox id={id} name={name} size="pin" />
-                  {memory.pinView === 'list' ? <span className="wz-strip-label wz-reorg-pin-name">{name}</span> : null}
-                </button>
+                <div key={p.id} className="wz-reorg-pin-cell" data-pin-kind={p.kind} draggable
+                  onDragStart={(e) => { setMenu(null); e.dataTransfer.setData(PIN_DRAG, p.id); e.dataTransfer.effectAllowed = 'move'; }} onDragOver={dragOver} onDrop={(e) => drop(e, p.id)}
+                  onContextMenu={(e) => { e.preventDefault(); openMenu(p.id, e.currentTarget); }}>
+                  <button type="button" className="wz-reorg-pin" data-reorg-pin={p.id} aria-pressed={p.kind === 'project' ? listShown(p.id) : undefined} aria-current={p.kind !== 'project' && p.id === entry.id ? 'page' : undefined}
+                    aria-label={fill(t('reorgBoxOpen'), name)} title={name} onClick={() => openPin(p)}>
+                    <RailBox id={p.id} name={name} size="pin" pin={p} />
+                    {memory.pinView === 'list' ? <span className="wz-strip-label wz-reorg-pin-name">{name}</span> : null}
+                  </button>
+                  <button type="button" className="wz-reorg-pin-more" data-pin-more={p.id} aria-haspopup="dialog" aria-expanded={menu?.id === p.id} aria-label={fill(t('pinOptions'), name)} title={fill(t('pinOptions'), name)}
+                    onClick={(e) => { if (menu?.id === p.id) { setMenu(null); return; } openMenu(p.id, e.currentTarget); }}>&#8943;</button>
+                </div>
               );
             })}
           </div>
@@ -180,6 +234,7 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
           </div>
         </div>
       )}
+      {menu && menuPin ? <PinMenu pin={menuPin} name={nameOfPin(menuPin)} at={menu} onClose={closeMenu} /> : null}
       {/* 3. the places, each a pop-out (the Trash also keeps its row at the foot of the Shelf's) */}
       <div className="wz-strip-section wz-reorg-doors">
         {doors.map((d) => (

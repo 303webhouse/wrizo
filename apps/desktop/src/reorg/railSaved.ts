@@ -178,6 +178,9 @@ function livePending(p: Record<string, PendingPicture>): Record<string, PendingP
   return Object.fromEntries(Object.entries(p).filter(([id, q]) => rail.boxes[id]?.picture === q.sha && !settled.has(q.sha)));
 }
 let signedIn = false;
+// the account's record has been read and merged this session: only then is it known whether her first Page was ever pinned
+let recordIn = false;
+export function railRecordIn(): boolean { return recordIn; }
 let version = 0;
 const listeners = new Set<() => void>();
 
@@ -206,6 +209,8 @@ export function subscribeSavedRail(fn: () => void): () => void {
   return () => { listeners.delete(fn); };
 }
 export function getSavedRail(): RailRecord { return rail; }
+/** One box's saved facts (how its pin shows, among them). */
+export function boxFactsOf(id: string): RailBoxFacts | undefined { return rail.boxes[id]; }
 export function savedRailVersion(): number { return version; }
 
 // ---- her acts ----------------------------------------------------------------------------------------------------------
@@ -247,6 +252,21 @@ export function pinFirstPageSaved(id: string): boolean {
   rail = { ...rail, pins: { ...rail.pins, [id]: isPinnedFact(p) ? p : { order: nextOrder(), at, kind: 'page' } }, boxes: { ...rail.boxes, [id]: box }, first: { id, at } };
   acted();
   return true;
+}
+
+/** SHE DRAGGED A PIN: it stands just before `beforeId` (null: last). Only the moved pin's order changes, stamped as an act of its own, so a move on one device and a pin on another both stand. */
+export function movePinSaved(id: string, beforeId: string | null): void {
+  const p = rail.pins[id];
+  if (!isPinnedFact(p) || id === beforeId) return;
+  const others = allPinsOf(rail).map((q) => q.id).filter((q) => q !== id);
+  const at = beforeId == null ? others.length : others.indexOf(beforeId);
+  if (at < 0 || others.length === 0) return;
+  const before = at > 0 ? rail.pins[others[at - 1]].order : null;
+  const after = at < others.length ? rail.pins[others[at]].order : null;
+  const order = before == null ? (after as number) - 1 : after == null ? before + 1 : (before + after) / 2;
+  if (allPinsOf(rail).map((q) => q.id).indexOf(id) === at) return;   // it stands there already
+  rail = { ...rail, pins: { ...rail.pins, [id]: { ...p, order, at: stampAfter(p.at, p.removedAt) } } };
+  acted();
 }
 
 export function setViewSaved(view: PinView): void {
@@ -383,6 +403,7 @@ export async function syncRail(): Promise<void> {
       const remote = ((await g.json()) as { rail?: unknown })?.rail ?? null;
       live();
       rail = mergeRail(rail, remote);
+      recordIn = true;
       persist();
       notify();
       if (canon(rail) === canon(mergeRail(remote, null)) && remote !== null) return;   // the server already holds every fact
@@ -424,6 +445,7 @@ if (REORG) {
     shown.clear();
     settled.clear();
     signedIn = false;
+    recordIn = false;
     if (roundTimer) { clearTimeout(roundTimer); roundTimer = null; }
     notify();
   });

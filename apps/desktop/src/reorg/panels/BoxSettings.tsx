@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
 import { lettersOf } from '../railData';
 import { setBoxLook, useBoxes } from '../railMemory';
-import { encodeBoxPicture, setBoxPictureSaved } from '../railSaved';
+import { boxFactsOf, encodeBoxPicture, setBoxFactsSaved, setBoxPictureSaved } from '../railSaved';
 import { ARBOR_PLAIN_BOX, ARBOR_SWATCHES, FLUX_CODE_INK, FLUX_PLAIN_BOX, FLUX_SWATCHES, useSwatches } from '../RailBox';
 
 // BOX SETTINGS (step 4, frame R5; Nick, Nov 11: "one closed drop-down at the foot of Projects, for the Project she is in"). Letters (or none),
@@ -28,7 +28,8 @@ export function BoxSettings({ id, name }: { id: string | null; name: string }) {
   const choosePicture = (f: File | undefined) => {
     if (!f || !/^image\//.test(f.type)) return;
     // a file the browser cannot read as a picture, or none that fits in 64 KB, changes nothing
-    void encodeBoxPicture(f).then((small) => { if (small) return setBoxPictureSaved(id, small.bytes, small.mime); }).catch(() => undefined);
+    // a box she had set to Letters or an icon (its pin's own menu) shows the picture she just chose
+    void encodeBoxPicture(f).then(async (small) => { if (!small) return; await setBoxPictureSaved(id, small.bytes, small.mime); if (boxFactsOf(id)?.show) setBoxFactsSaved(id, { show: 'picture' }); }).catch(() => undefined);
   };
   return (
     <section className="wz-reorg-box-settings" data-box-settings={id} data-open={open ? 'true' : 'false'}>

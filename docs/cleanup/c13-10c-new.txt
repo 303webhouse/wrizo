@@ -1344,3 +1344,17 @@ workshopSoon=Readers open here soon
 # A Page and its Board (FIX, Nov 30; Fable 6:12 pm): the flag a list puts on a paired Board
 boardPlanFlag=Plan Board
 boardPlanFlag@flux=Plan Circuit
+# A pin's own menu (FIX, Dec 1; Nick Nov 30, the Wrizors' round 5)
+pinOptions={name}: pin options
+pinShow=Show
+pinIcon=Icon
+pinUnpin=Unpin
+pinMoveHint=Move by dragging
+pinIconQuill=Quill
+pinIconMap=Map
+pinIconPage=Page
+pinIconBook=Book
+pinIconBoard=Board
+pinIconLeaf=Leaf
+pinIconFlag=Flag
+pinIconBulb=Bulb
