@@ -67,7 +67,7 @@
 [data-theme='flux'] .board-connection-line{ stroke:#3A8FA5; opacity:1; }
 [data-theme='flux'] .board-connection-line[data-selected='true']{ stroke:var(--flux-glow); }
 [data-theme='flux'][data-page='light'] .board-connection-line{ stroke:#35859E; }
-[data-theme='flux'][data-page='light'] .board-connection-line[data-selected='true']{ stroke:#00719C; }
+[data-theme='flux'][data-page='light'] .board-connection-line[data-selected='true']{ stroke:var(--flux-glow-deep); }
 
 .flux-board-frame .flux-frame{ padding:12px; }
 

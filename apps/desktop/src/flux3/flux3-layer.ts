@@ -23,7 +23,7 @@
 //   - the ground's current is occasional: at most three pulses at a time, on traces inside the links' box.
 
 // (the one app import: the glow's own default and readers, which import nothing)
-import { glowHex, glowRgb } from '../store/fluxGlow';
+import { glowDeepHex, glowHex, glowRgb } from '../store/fluxGlow';
 
 export type FluxTone = 'dark' | 'light';
 /** A node in board coordinates (the same rect the card has on the board). */
@@ -74,7 +74,7 @@ export const TONES: Record<FluxTone, { ground: string; glow: string; grid: strin
     get glow() { return `radial-gradient(70% 60% at 50% 48%, rgba(${glowRgb()},.05), rgba(247,250,250,0) 70%)`; },
     grid: '143,169,174', trace: '143,169,174', end: '0,150,200',
     // GUARD 6 (Fable, Nov 15): #57's approved colours, opacity 1: rest #35859E, selected #00719C (were translucent cyan, .55 / .95)
-    link: '#35859E', hot: '#00719C', get flash() { return glowRgb(); }, get cyan() { return glowHex(); },
+    link: '#35859E', get hot() { return glowDeepHex(); }, get flash() { return glowRgb(); }, get cyan() { return glowHex(); },
   },
 };
 
@@ -147,7 +147,7 @@ export class FluxLayer {
   private readonly g: CanvasRenderingContext2D;
   private readonly m: CanvasRenderingContext2D;
   private readonly f: CanvasRenderingContext2D;
-  private readonly sprite: HTMLCanvasElement;
+  private sprite: HTMLCanvasElement;
   private readonly mq: MediaQueryList | null;
   private readonly ro: ResizeObserver | null;
 
@@ -251,6 +251,16 @@ export class FluxLayer {
     const tone = this.opts.tone;
     this.opts = { ...this.opts, ...options };
     if (this.opts.tone !== tone) { this.paintTone(); this.groundDirty = true; }
+    this.sceneDirty = true;
+    if (this.damped()) { this.hold(); return; }
+    this.refresh();
+  }
+
+  /** She picked another glow (store/fluxGlow.ts): the electron's sprite, the ground's tone and every link are drawn again in it. */
+  repaintGlow(): void {
+    this.sprite = this.makeSprite();
+    this.paintTone();
+    this.groundDirty = true;
     this.sceneDirty = true;
     if (this.damped()) { this.hold(); return; }
     this.refresh();

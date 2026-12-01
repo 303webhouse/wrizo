@@ -67,7 +67,7 @@ function CustomRow({ id, name, hint, t, off }: { id: CustomKey; name: DeskTermId
 // today's look. Distraction Free leaves colours alone, so these rows stay hers while it is on.
 // THE FIRST PAGE SWATCH is today's own page, which follows the Page row: its dot is that page's colour, and it keeps the drawn name only while the row stands at
 // the drawn tone ("Navy" on a dark page); at the other tone it says "As set above".
-const COLOUR_NAME: Record<ColourKey, DeskTermId> = { tabs: 'themesTabs', page: 'themesPagePick', accent: 'themesAccent' };
+const COLOUR_NAME: Record<ColourKey, DeskTermId> = { tabs: 'themesTabs', page: 'themesPagePick', accent: 'themesAccent', glow: 'themesGlow' };
 function ColourRow({ theme, k, t }: { theme: ThemeId; k: ColourKey; t: T }) {
   const value = useColour(theme, k);
   const [moved, setMoved] = useState<string | null>(null);   // what her own pick was moved to, said once in one line
@@ -134,6 +134,7 @@ function FluxRows({ t, quiet }: { t: T; quiet: boolean }) {
       {/* Distraction Free leaves the grid, so its row stays hers while DF is on */}
       <CustomRow id="grid" name="themesGrid" hint="themesGridHint" t={t} />
       <ColourRow theme="flux" k="page" t={t} />
+      <ColourRow theme="flux" k="glow" t={t} />
     </>
   );
 }

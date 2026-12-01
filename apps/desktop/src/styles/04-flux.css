@@ -12,6 +12,7 @@
   /* FLUX'S GLOW (Fable, Dec 1: one variable, unchanged at the default): the cyan the room is drawn in, written once. Every Flux rule reads it; --flux-glow-rgb is the same colour for the translucent ones. The Glow picker (store/fluxGlow.ts) sets both on <html>. */
   --flux-glow: #00C2FF;
   --flux-glow-rgb: 0, 194, 255;
+  --flux-glow-deep: #00719C;   /* the glow's deeper shade, for the Schema's selected link on a light page (3:1 there) */
   --ink-950: #010811;             /* ground [flux §1] */
   /* the teal twin of --lamp-glow, so the backdrop is not Arbor brown under Flux [flux §2] */
   /* the room reads blue: every dark surface sits near hue 212; the warmth overlay grows with typing [flux §3] */

@@ -14,7 +14,7 @@ const J = (v) => JSON.stringify(v);
 // the swatches as the Wrizors drew them (themes-panel-v1.png); tabs are the app's own cloths (ruling A: today's three, all olive, all blue)
 const THEMES = [
   { id: 'plateau', name: 'Arbor', query: '?arbor2room=day', colours: ['tabs', 'page', 'accent'], page: ['#FBF7EC', '#FFFFFF', '#F3EBD8'], accent: ['#C9D19F', '#E0B66A', '#B9AA8C'], first: { tabs: 'Garden', page: 'Cream', accent: 'Olive' } },
-  { id: 'flux', name: 'Flux', query: '', colours: ['page'], page: ['#0D1927', '#101418', '#E7F4F1'], first: { page: 'As set above' } },
+  { id: 'flux', name: 'Flux', query: '', colours: ['page', 'glow'], page: ['#0D1927', '#101418', '#E7F4F1'], first: { page: 'As set above', glow: 'Cyan' } },
   { id: 'machina', name: 'Machina', query: '', colours: ['accent', 'page'], page: ['#FFFFFF', '#F6F4EE', '#1A1D25'], accent: ['#9DB8CF', '#D9C27A', '#A9B8A0'], first: { accent: 'Steel', page: 'White' } },
 ];
 

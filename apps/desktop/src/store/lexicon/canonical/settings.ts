@@ -68,6 +68,10 @@ export const CANONICAL_SETTINGS = {
   themesMoved: 'Moved to the nearest shade that shows.',
   themesPageTaken: 'The page colour in Customize is in use.',
   themesAsSet: 'As set above',
+  themesGlow: 'Glow',
+  themesCyan: 'Cyan',
+  themesPink: 'Pink',
+  themesMint: 'Mint',
   progressDrawer: 'Drawer',   // the Progress row's label for the stored 'project' metric (no theme overrides it yet) [ModeStage §22]
 
   // the Recede-depth explanation lives here, behind the shared "?"; the Settings panel carries no standing text [deskLexicon §57]

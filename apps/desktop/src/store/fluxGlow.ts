@@ -11,9 +11,16 @@ const read = (name: string): string => {
 };
 /** The glow as a hex, as the room is drawing it now (the default when the room has none). */
 export const glowHex = (): string => read('--flux-glow') || GLOW_DEFAULT;
+/** The glow's deeper shade, for the Schema on a light page (the default is the approved #00719C). */
+export const GLOW_DEEP_DEFAULT = '#00719C';
+export const glowDeepHex = (): string => read('--flux-glow-deep') || GLOW_DEEP_DEFAULT;
 /** The glow as "r, g, b", for rgba(). */
 export const glowRgb = (): string => read('--flux-glow-rgb') || GLOW_RGB_DEFAULT;
 /** A colour a pure module wrote down as the default glow, drawn in the glow the room has now; any other colour as it is. */
 export const glowFor = (color: string): string => (color.toLowerCase() === GLOW_DEFAULT.toLowerCase() ? glowHex() : color);
+// what draws the glow itself (the Schema's canvas) is told when she picks another: store/themeColours.ts calls glowChanged() after it sets the variables
+const listeners = new Set<() => void>();
+export const subscribeGlow = (fn: () => void): (() => void) => { listeners.add(fn); return () => { listeners.delete(fn); }; };
+export const glowChanged = (): void => { for (const fn of [...listeners]) fn(); };
 /** `rgba()` in the glow, as a string a style can hold: the room's own, or the default where there is none. */
 export const glowAlpha = (a: number | string): string => `rgba(var(--flux-glow-rgb, ${GLOW_RGB_DEFAULT}), ${a})`;

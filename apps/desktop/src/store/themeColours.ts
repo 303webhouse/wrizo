@@ -5,12 +5,13 @@
 // arbor-v2.css and machina-v2.css for accents and tabs). A page pick also sets the page's tone, whatever the Page row says (ruling C).
 import { useSyncExternalStore } from 'react';
 import { subscribePrefs } from '../reorg/prefsSaved';
+import { glowChanged } from './fluxGlow';
 import { customValue, setCustomValue } from './themeCustom';
 import { setPageOverride, type PageTone } from './themePrefs';
 import type { ThemeId } from './theme';
 import type { DeskTermId } from './deskLexicon';
 
-export type ColourKey = 'tabs' | 'page' | 'accent';
+export type ColourKey = 'tabs' | 'page' | 'accent' | 'glow';
 export interface Swatch { hex: string; name: DeskTermId }
 
 /** The swatches as the Wrizors drew them; Arbor's tabs are the app's own cloths (ruling A: today's three, every tab olive, every tab blue). */
@@ -22,6 +23,7 @@ export const SWATCHES: Record<ThemeId, Partial<Record<ColourKey, Swatch[]>>> = {
   },
   flux: {
     page: [{ hex: '#0D1927', name: 'themesNavy' }, { hex: '#101418', name: 'themesBlack' }, { hex: '#E7F4F1', name: 'themesPale' }],
+    glow: [{ hex: '#00C2FF', name: 'themesCyan' }, { hex: '#FF3E9E', name: 'themesPink' }, { hex: '#7CFFB2', name: 'themesMint' }],
   },
   machina: {
     accent: [{ hex: '#9DB8CF', name: 'themesSteel' }, { hex: '#D9C27A', name: 'themesSand' }, { hex: '#A9B8A0', name: 'themesSage' }],
@@ -100,11 +102,22 @@ function fitCloth(hex: string): string {
   return toward(hex, word === CREAM ? BLACK : WHITE, (c) => contrast(c, word) >= 4.6).hex;
 }
 
+// Flux's glow is drawn on its dark glass (the lightest of it, --ink-800) and read as text in places (the rail's chosen row, a notice's button): it holds 4.6:1 there,
+// which is also the 3:1 the room asked for with room to spare. Its deeper shade is the Schema's selected link on a light page, 3:1 on that page.
+const GLOW_ROOM = '#122336';
+const GLOW_LIGHT = '#F4F7F8';
+const fitGlow = (hex: string): string => toward(hex, WHITE, (c) => contrast(c, GLOW_ROOM) >= 4.6).hex;
+function glowSet(pick: string): Record<string, string> {
+  const g = fitGlow(pick);
+  return { '--flux-glow': g, '--flux-glow-rgb': rgb(g).join(', '), '--flux-glow-deep': toward(g, BLACK, (c) => contrast(c, GLOW_LIGHT) >= 3.05).hex };
+}
+
 /** What a pick of hers becomes before it is kept: itself, or the nearest shade that holds its floor. */
 export function fitPick(theme: ThemeId, key: ColourKey, hex: string): string {
   const h = hex.toUpperCase();
   if (key === 'page') return fitPage(h);
   if (key === 'tabs') return fitCloth(h);
+  if (key === 'glow') return fitGlow(h);
   const on = SURFACE[theme];
   // an accent under 3:1 on the theme's dark chrome is moved there; the light surfaces take their own deeper shade of it
   return on ? toward(h, WHITE, (c) => contrast(c, on.dark) >= 3.05).hex : h;
@@ -122,12 +135,12 @@ export function useColour(theme: ThemeId, key: ColourKey): string | undefined {
 }
 
 // ---- onto <html> ------------------------------------------------------------------------------------------------------
-const ALL_VARS = ['--tc-paper', '--tc-paper-dim', '--tc-paper-border', '--tc-ink', '--tc-ink-low', '--tc-accent-lit', '--tc-accent-deep', '--tc-tab', '--tc-tab-ink'];
+const ALL_VARS = ['--flux-glow', '--flux-glow-rgb', '--flux-glow-deep', '--tc-paper', '--tc-paper-dim', '--tc-paper-border', '--tc-ink', '--tc-ink-low', '--tc-accent-lit', '--tc-accent-deep', '--tc-tab', '--tc-tab-ink'];
 function apply(): void {
   const root = document.documentElement;
   const theme = root.getAttribute('data-theme') as ThemeId | null;
   const want: Record<string, string> = {};
-  const marks = { 'data-tc-page': false, 'data-tc-accent': false, 'data-tc-tabs': false };
+  const marks = { 'data-tc-page': false, 'data-tc-accent': false, 'data-tc-tabs': false, 'data-tc-glow': false };
   let tone: PageTone | null = null;
   if (theme && SWATCHES[theme]) {
     const page = colourOf(theme, 'page');
@@ -135,10 +148,14 @@ function apply(): void {
     const accent = colourOf(theme, 'accent');
     const shades = accent ? accentSet(theme, accent) : null;
     if (shades) { Object.assign(want, shades); marks['data-tc-accent'] = true; }
+    const glow = colourOf(theme, 'glow');
+    if (glow) { Object.assign(want, glowSet(glow)); marks['data-tc-glow'] = true; }
     const tabs = colourOf(theme, 'tabs');
     if (tabs) { const cloth = fitCloth(tabs); want['--tc-tab'] = cloth; want['--tc-tab-ink'] = wordOn(cloth); marks['data-tc-tabs'] = true; }
   }
+  const before = root.style.getPropertyValue('--flux-glow');
   for (const name of ALL_VARS) { if (want[name]) root.style.setProperty(name, want[name]); else root.style.removeProperty(name); }
+  if (root.style.getPropertyValue('--flux-glow') !== before) glowChanged();
   for (const [attr, on] of Object.entries(marks)) root.toggleAttribute(attr, on);
   setPageOverride(tone);
 }
