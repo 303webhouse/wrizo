@@ -193,7 +193,8 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId, Row>> = {
   reorgPubEmptyPart: 'Nothing written in this Section yet.',
   reorgPubTick: 'Send Section {n} out',
   reorgPubCount: '{n} of {total} Sections go out',
-  reorgPubFrozen: { f: 'Format and Ink lock at Publish. Revise to change the words.' },
+  // the greyed first tab reads Text, so its note names it so
+  reorgPubFrozen: { a: 'Text and Ink rest in Publish. Go back to Revise to change the words.', f: 'Text and Ink lock at Publish. Revise to change the words.' },
   reorgPubOnePart: 'One Section: there is nothing to order.',
   reorgPubPartsHint: 'Tick what goes out. Move a Section up or down to put it in order.',
   reorgPubPartsLabel: 'Sections, in order, for publishing',

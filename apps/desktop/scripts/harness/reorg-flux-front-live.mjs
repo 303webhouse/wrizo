@@ -191,7 +191,9 @@ await withHarness(async (app) => {
   ok('FF18 Uplink\'s ticks are the one Flux tick, in TRACKS and in the view', ticks.every((x) => !!x && x.look === 'none' && x.bg === 'rgb(4, 20, 26)' && x.edge === 'rgb(126, 180, 196)' && x.radius === '0px' && x.mark && x.markEdge === CYAN), ticks);
   // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: Flux's note reads in the new mode words): the original, verbatim:
   // ok('FF9 Uplink: MARKUP is greyed with Flux\'s note, and TRACKS is the open tab', !!upMark && upMark.off === true && upMark.title === 'Markup and Ink lock at Uplink. Patch to change the words.' && !!upTrack && upTrack.on === true && upTrack.off === false, up);
-  ok('FF9 [successor] Publish: TEXT is greyed with Flux\'s note, and SECTIONS is the open tab', !!upMark && upMark.off === true && upMark.title === 'Format and Ink lock at Publish. Revise to change the words.' && !!upTrack && upTrack.on === true && upTrack.off === false, up);
+  // SUPERSEDED (Nov 30: the greyed first tab reads Text, so its note names it Text): the original, verbatim:
+  // ok('FF9 [successor] Publish: TEXT is greyed with Flux\'s note, and SECTIONS is the open tab', !!upMark && upMark.off === true && upMark.title === 'Format and Ink lock at Publish. Revise to change the words.' && !!upTrack && upTrack.on === true && upTrack.off === false, up);
+  ok('FF9 [successor] Publish: TEXT is greyed with Flux\'s note, and SECTIONS is the open tab', !!upMark && upMark.off === true && upMark.title === 'Text and Ink lock at Publish. Revise to change the words.' && !!upTrack && upTrack.on === true && upTrack.off === false, up);
 
   // FF23: read from the pixels of each piece: the commonest pixel is the paper, and the pixel farthest from it is the ink's core
   await open(app, 'ff-2');

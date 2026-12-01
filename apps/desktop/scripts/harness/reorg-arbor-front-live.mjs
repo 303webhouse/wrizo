@@ -194,8 +194,11 @@ await withHarness(async (app) => {
   await drawer(app);
   const pub = await app.evalJs(`(() => { const all = [...document.querySelectorAll('[id^="wz-sliver-tab-"]')]; return { tabs: all.map((b) => ({ id: b.id.replace('wz-sliver-tab-', ''), on: b.getAttribute('data-on') === 'true', disabled: b.getAttribute('data-disabled') === 'true', title: b.getAttribute('title') || '', opacity: getComputedStyle(b).opacity })), list: document.querySelectorAll('.reorg-pubparts-row').length, pubView: !!document.querySelector('[data-reorg-pub]') }; })()`);
   const fmtTab = pub && pub.tabs.find((x) => x.id === 'text'), secTab = pub && pub.tabs.find((x) => x.id === 'parts');
+  // SUPERSEDED (Nov 30: the greyed first tab reads Text, so its note names it Text): the original, verbatim:
+  // ok('AF8 Free Write has no Front menu; Publish: FORMAT is greyed with the note, SECTIONS stands (the chosen tab) and shows the Publish list',
+  //   free === true && !!noFront && noFront.sliver === false && noFront.tabs === 0 && !!pub && pub.pubView === true && !!fmtTab && fmtTab.disabled === true && fmtTab.title === 'Format and Ink rest in Publish. Go back to Revise to change the words.' && Number(fmtTab.opacity) < 0.6 && !!secTab && secTab.on === true && secTab.disabled === false && pub.list >= 3, { free, noFront, pub });
   ok('AF8 Free Write has no Front menu; Publish: FORMAT is greyed with the note, SECTIONS stands (the chosen tab) and shows the Publish list',
-    free === true && !!noFront && noFront.sliver === false && noFront.tabs === 0 && !!pub && pub.pubView === true && !!fmtTab && fmtTab.disabled === true && fmtTab.title === 'Format and Ink rest in Publish. Go back to Revise to change the words.' && Number(fmtTab.opacity) < 0.6 && !!secTab && secTab.on === true && secTab.disabled === false && pub.list >= 3, { free, noFront, pub });
+    free === true && !!noFront && noFront.sliver === false && noFront.tabs === 0 && !!pub && pub.pubView === true && !!fmtTab && fmtTab.disabled === true && fmtTab.title === 'Text and Ink rest in Publish. Go back to Revise to change the words.' && Number(fmtTab.opacity) < 0.6 && !!secTab && secTab.on === true && secTab.disabled === false && pub.list >= 3, { free, noFront, pub });
 
   // AF9: OFF
   await open(app, 'af-1', { lift: '' }); await leaveFreeWrite(app);
