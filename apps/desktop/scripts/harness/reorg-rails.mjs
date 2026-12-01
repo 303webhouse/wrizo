@@ -383,6 +383,7 @@ await withHarness(async (app) => {
   await app.evalJs("document.querySelector('[data-guide] [data-guide-start]')?.click(); null"); await sleep(1500);
   const pAfter = await app.evalJs("(window.wrizoFlushNow && window.wrizoFlushNow(), " + READ_P3 + ")");
   const pb = JSON.parse(pBefore), pc = JSON.parse(pClosed), pa = JSON.parse(pAfter);
+  const pNewPage = (JSON.parse(pa.e).find((x) => !JSON.parse(pb.e).some((y) => y.id === x.id)) || {}).id;
   ok('P3 [successor]: "+ New project" opens the Projects guide and closing it writes nothing; Not Sure Yet and Start adds one Project, "Empty Project", with one blank Page',
     pOpened === true && pc.d === pb.d && pc.e === pb.e && pc.p === pb.p && pa.d === pb.d + 1 && pa.names.includes('Empty Project') && JSON.parse(pa.e).length === JSON.parse(pb.e).length + 1 && JSON.parse(pa.p).length === JSON.parse(pb.p).length + 1,
     JSON.stringify({ pOpened, d: [pb.d, pc.d, pa.d], names: pa.names }));
@@ -463,10 +464,16 @@ await withHarness(async (app) => {
   // rows (Thesis's list is empty). The original, verbatim:
   // ok(`L4: REACHABLE - the ${Object.keys(lists).length} lists reach every page and board of a Project or of the Notebook (${want4.length}), each in exactly one list; the two Unfiled entries in none`,
   //   Object.keys(lists).length === 4 && JSON.stringify([...all4].sort()) === JSON.stringify(want4) && !all4.includes('rr-l-1') && !all4.includes('rr-o-1'),
-  ok(`L4 [successor]: REACHABLE - every row of All projects opens a list (${Object.keys(lists).length}: the four of the fixture and P3's Thesis), and together they reach every page and board of a Project or of the Notebook (${want4.length}), each in exactly one list; the two Unfiled entries in none`,
+  // PARKED (PRESETS-B, Nov 30): P3 makes no "Thesis" now but "Empty Project", which holds one blank Page of its own. Verbatim, then the successor
+  //>  ok(`L4 [successor]: REACHABLE - every row of All projects opens a list (${Object.keys(lists).length}: the four of the fixture and P3's Thesis), and together they reach every page and board of a Project or of the Notebook (${want4.length}), each in exactly one list; the two Unfiled entries in none`,
+  //>    Object.keys(lists).length === (rowIds || []).length && [ids.topDrawer, ids.grants, ids.essays, 'notebook'].every((k) => !!lists[k])
+  //>    && JSON.stringify([...all4].sort()) === JSON.stringify(want4) && !all4.includes('rr-l-1') && !all4.includes('rr-o-1'),
+  //>    JSON.stringify({ lists: Object.fromEntries(Object.entries(lists).map(([k, v]) => [k, idsIn(v)])) }));
+  const want5 = [...want4, pNewPage].sort();
+  ok(`L4 [successor 2]: REACHABLE - every row of All projects opens a list (${Object.keys(lists).length}: the four of the fixture and P3's Empty Project), and together they reach every page and board of a Project or of the Notebook (${want5.length}, the Empty Project's blank Page among them), each in exactly one list; the two Unfiled entries in none`,
     Object.keys(lists).length === (rowIds || []).length && [ids.topDrawer, ids.grants, ids.essays, 'notebook'].every((k) => !!lists[k])
-    && JSON.stringify([...all4].sort()) === JSON.stringify(want4) && !all4.includes('rr-l-1') && !all4.includes('rr-o-1'),
-    JSON.stringify({ lists: Object.fromEntries(Object.entries(lists).map(([k, v]) => [k, idsIn(v)])) }));
+    && !!pNewPage && JSON.stringify([...all4].sort()) === JSON.stringify(want5) && !all4.includes('rr-l-1') && !all4.includes('rr-o-1'),
+    JSON.stringify({ pNewPage, lists: Object.fromEntries(Object.entries(lists).map(([k, v]) => [k, idsIn(v)])) }));
   const store3b = await app.evalJs(STORE);
   // SUPERSEDED (Nick's ruling Nov 18: a pin is saved; red in run 44408993606: L2 pins Grants inside this window, so the rail's copy changes). The original, verbatim:
   // ok('L7: opening the lists from the box, a pin and every row changes nothing stored', diffKeys(store3, store3b).length === 0, JSON.stringify(diffKeys(store3, store3b)));
