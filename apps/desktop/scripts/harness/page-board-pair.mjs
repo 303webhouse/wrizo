@@ -11,6 +11,10 @@
 //   B7  "Start Pages", then a word: the two are paired
 //   B8  the Journal's own Board is as before: a Journal Page, no pair, no pin
 //   B9  a Page with no Board: the Boards switch makes one Board, once
+// LISTING (Fable, Nov 30 6:12 pm, RULED: a paired Board stays listed in Boards, flagged as its Page's Plan Board, and stays off the Shelf):
+//   L1  the rail's Boards pop-out lists a Board she paired, with the Plan Board flag
+//   L2  it lists the Board the Boards switch made, by its Page's name, flagged
+//   L3  the Shelf's list holds neither of them
 //
 // Run (a box turn, or the Actions harness):  node apps/desktop/scripts/harness/page-board-pair.mjs
 import { withHarness } from '../runtime-verify.mjs';
@@ -118,10 +122,26 @@ await withHarness(async (app) => {
   await press(app, SWITCH);
   const after = (await rows(app)).filter((e) => e.pageType === 'board').length;
   ok('B9 a Page with no Board: the Boards switch makes one Board, once', !!made && h9.includes(made) && (await hash(app)).includes(made) && after === before + 1, { made, h9, boards: [before, after] });
+
+  // ---- listing: from a Page, so the rail's own pop-outs are what she would open
+  await app.evalJs("location.hash = '#/page/pb-p'; null");
+  await sleep(1200);
+  const door = async (cat) => { await app.evalJs(`document.querySelector('[data-reorg-rail] [data-category="${cat}"]')?.click(); null`); await sleep(900); };
+  const listed = "[...document.querySelectorAll('.wz-cascade-panel:not([data-leaving]) [data-entry-id]')].map((r) => ({ id: r.getAttribute('data-entry-id'), flag: !!r.querySelector('[data-plan-flag][aria-label=\"Plan Board\"]'), name: (r.textContent || '').trim() }))";
+  await door('plan');
+  const inBoards = await app.evalJs(listed);
+  const mine = inBoards.find((r) => r.id === 'pb-b');
+  const madeRow = inBoards.find((r) => r.id === made);
+  ok('L1 the rail\'s Boards pop-out lists a Board she paired, with the Plan Board flag', !!mine && mine.flag && mine.name.includes('Plot board'), { inBoards });
+  ok('L2 it lists the Board the Boards switch made, by its Page\'s name, flagged', !!madeRow && madeRow.flag && madeRow.name.includes('A page of its own.'), { madeRow, inBoards });
+  await door('plan');
+  await door('reorg-unfiled');
+  const onShelf = await app.evalJs(listed);
+  ok('L3 the Shelf\'s list holds neither of them', onShelf.some((r) => r.id === 'pb-p') && !onShelf.some((r) => r.id === 'pb-b' || r.id === made), { onShelf });
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : '\n     ' + String(c.detail).slice(0, 900)}`);
-const EXPECTED = 9;
+const EXPECTED = 12;
 const pass = checks.length === EXPECTED && checks.every((c) => c.pass);
 console.log(pass
   ? `\nPAGE-BOARD-PAIR VERIFY: PASS (${checks.length} checks)`

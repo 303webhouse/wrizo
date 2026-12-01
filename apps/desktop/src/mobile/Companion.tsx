@@ -212,7 +212,7 @@ function Desk({ t, words, waiting, rail }: { t: T; words: Words; waiting: Waitin
   const pinned = pinnedLines(rail, words.notebook, words.root);
   const recent = [
     ...docLines(words.untitled).map((d) => ({ ...d, to: toDoc(d.id), kind: t('mobileDoc') })),
-    ...allBoardLines(words.untitled).filter((b) => b.id !== mobile).map((b) => ({ ...b, to: toBoard(b.id), kind: t('mobileBoard') })),
+    ...allBoardLines(words.untitled).filter((b) => b.id !== mobile).map((b) => ({ ...b, to: toBoard(b.id), kind: t(b.plan ? 'boardPlanFlag' : 'mobileBoard') })),
   ].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 8);
   return (
     <>
@@ -467,7 +467,7 @@ function AddSheet({ t, words, defaultBoard, onClose, onSent }: { t: T; words: Wo
   const [inDoc, setInDoc] = useState<string | null>(null);
   const sent = useRef(false);
   const mobile = findMobileBoard();
-  const boards = choosing ? allBoardLines(words.untitled).filter((b) => b.id !== mobile) : [];
+  const boards = choosing ? allBoardLines(words.untitled).filter((b) => b.id !== mobile && !b.plan) : [];   // a Plan is read only on the phone: a note is never sent to one
   const docs = choosing ? docLines(words.untitled) : [];
   const docPlaces = inDoc ? placesFor(inDoc) : null;
   const choose = (to: NoteTarget) => { setPlace(to); setInDoc(null); setChoosing(false); };

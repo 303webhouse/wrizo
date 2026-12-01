@@ -74,6 +74,7 @@ export const CANONICAL_CHROME = {
   kidAdd: 'Add',
   kidReadout: '{parent} › {word} {n} of {m}',
   boardPageDoor: 'Pages', // ITEM word-diet, pages-rename bucket (a)
+  boardPlanFlag: 'Plan Board',   // Nov 30: the flag a list puts on a Board paired with a Page
   pagePlanDoor: 'Plan',
   // A1 (accessibility audit): Tab indents on the page, so the way out is said aloud. Screen-reader-only; never drawn.
   pageEscHint: 'Press Escape to leave the page',

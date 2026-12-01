@@ -622,7 +622,7 @@ export type DeskTermId =
   | 'gapsLead' | 'deckStack' | 'walkLit' | 'walkUnlit'
   // TOOLS #9 - MACHINA STEP (m1-m4): the readout row above the Block, the keys hint under it, the Plans row's kind word, the "?" box's example label. Canonical English; only Machina draws them.
   | 'walkReadoutAgenda' | 'walkReadoutPlan' | 'walkBlockOf' | 'walkKeysHint' | 'deckFactKind' | 'deckStepHelpEg'
-  | 'boardPageDoor' | 'pagePlanDoor' | 'pageEscHint'
+  | 'boardPageDoor' | 'boardPlanFlag' | 'pagePlanDoor' | 'pageEscHint'
   | 'boardLaneDefault' | 'boardStoryboardEmpty' | 'boardOutlineEmpty'
   | 'boardPairWithPage'
   | 'boardRenameLabel'
