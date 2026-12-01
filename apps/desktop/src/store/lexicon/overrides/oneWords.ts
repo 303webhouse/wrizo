@@ -68,8 +68,8 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | 'reorgSourcesLinked', Ro
   cascadePinDisplay: 'Display on Board',
   cascadePinHide: 'Hide from the board',
   cascadeSettingsTitle: 'Settings',
-  // Arbor's panel heading stays "Mood": it is drawn there in Nick's own lettering (arbor-hand-mood.png), so the word and the drawing must not part
-  cascadeThemeTitle: { f: 'Themes', m: 'Themes' },
+  // Arbor's heading reads "Themes" in plain type (Nick, Nov 30 7:51 pm): the lettered "Mood" is scratched; its picture file stays in the repo
+  cascadeThemeTitle: 'Themes',
   railBoard: 'Board',
   boardPortedBadge: { f: 'From a page' },
   boardThreadPrefix: { a: 'linked to' },
