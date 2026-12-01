@@ -223,26 +223,35 @@ await withHarness(async (app) => {
     ok('MUT-SL-VIEWS the first view moved to the end: the read goes red (the mutant LANDED)', JSON.stringify(m) !== JSON.stringify(WANT) && m.length === WANT.length, m);
   });
   await section(['SL-SPLIT-OPEN', 'SL-SPLIT-TYPE', 'SL-SPLIT-READ', 'MUT-SL-SPLIT-READ', 'SL-SPLIT-CLOSE'], async () => {
+    await ev("localStorage.setItem('wz.sources.open', JSON.stringify(['boards','cards','documents','images','linked'])); null");   // [successor, section 10] Sources' groups opened before, as she left them
     await open('sl-1', { w: 1920, h: 1080 });
     const rest = await ev(PAGE_RECT);
     await ev("document.querySelector('.wz-tutor-grip')?.click(); null");
     await soft("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'", 4000);
     await sleep(400);
     await ev("document.getElementById('wz-tutor-tab-links')?.click(); null");
-    await soft("!!document.querySelector('[data-back-beside]')", 4000);
-    await ev("document.querySelector('[data-back-beside]')?.click(); null");
+    // SUPERSEDED (Nick, Nov 30, claude/nov30-review-plan.md section 10, PRESETS-B: Sources are grouped by kind and each group starts closed; Fable, Nov 30 10:20 pm). The original, verbatim:
+    // await soft("!!document.querySelector('[data-back-beside]')", 4000);
+    // await ev("document.querySelector('[data-back-beside]')?.click(); null");
+    // [successor] her linked page's row is in the "Linked Pages" group, which she has opened (wz.sources.open, as in reorg-backmenu; set before the page opens, above)
+    await soft("!!document.querySelector('[data-source-group=linked] [data-back-beside]')", 4000);
+    const inGroup = await ev("(() => { const b = document.querySelector('[data-source-group=linked] [data-back-beside]'); b?.click(); return !!b; })()");
     const opened = await soft("document.querySelector('.wz-split-asset')?.getAttribute('data-split-asset') === 'sl-note'", 6000);
     await sleep(500);
     const READER = "(() => { const a = document.querySelector('.wz-split-asset'); if (!a) return null; let o = 1; for (let n = a; n && n.nodeType === 1; n = n.parentElement) o *= parseFloat(getComputedStyle(n).opacity); return { words: (a.querySelector('.wz-link-dock-text') || {}).textContent || '', o, editable: !!a.querySelector('[contenteditable=true], textarea, input') }; })()";
     const r0 = await ev(READER);
-    ok('SL-SPLIT-OPEN pressing Open Beside on an Input draws its words beside the page', opened && !!r0 && /The rain came late/.test(r0.words) && r0.o === 1, r0);
+    // SUPERSEDED (Nick, Nov 30, claude/nov30-review-plan.md section 10, PRESETS-B: Sources are grouped by kind and each group starts closed; Fable, Nov 30 10:20 pm). The original, verbatim:
+    // ok('SL-SPLIT-OPEN pressing Open Beside on an Input draws its words beside the page', opened && !!r0 && /The rain came late/.test(r0.words) && r0.o === 1, r0);
+    ok('SL-SPLIT-OPEN [sources successor] pressing Open Beside on an Input in the opened Linked Pages group draws its words beside the page', inGroup && opened && !!r0 && /The rain came late/.test(r0.words) && r0.o === 1, { inGroup, r0 });
     await ev("(() => { const p = document.querySelector('.wz-tutor-panel'); if (p && p.getAttribute('data-open') === 'true') document.querySelector('.wz-tutor-grip')?.click(); return true; })()");
     await sleep(500);
     const words = ' typed beside it';
     const stored = await typeAndStore('sl-1', words);
     await sleep(500);
     const r1 = await ev(READER);
-    ok('SL-SPLIT-TYPE the reader stays drawn while she types, and her words are stored', stored && !!r1 && r1.o === 1 && /The rain came late/.test(r1.words), { stored, r1 });
+    // SUPERSEDED (Nick, Nov 30, claude/nov30-review-plan.md section 10, PRESETS-B: Sources are grouped by kind and each group starts closed; Fable, Nov 30 10:20 pm). The original, verbatim:
+    // ok('SL-SPLIT-TYPE the reader stays drawn while she types, and her words are stored', stored && !!r1 && r1.o === 1 && /The rain came late/.test(r1.words), { stored, r1 });
+    ok('SL-SPLIT-TYPE [sources successor] the reader stays drawn while she types, and her words are stored', stored && !!r1 && r1.o === 1 && /The rain came late/.test(r1.words), { stored, r1 });
     const noteBefore = await ev(STORED('sl-note'));
     const p = await ev("(() => { const t = document.querySelector('.wz-split-asset .wz-link-dock-text'); const b = t.getBoundingClientRect(); return { x: Math.round(b.left + 40), y: Math.round(b.top + 12) }; })()");
     await app.mouseDown(p.x, p.y); await sleep(40); await app.mouseUp(p.x, p.y); await sleep(150);
@@ -252,16 +261,22 @@ await withHarness(async (app) => {
     await sleep(900);
     const noteAfter = await ev(STORED('sl-note'));
     const r2 = await ev(READER);
-    ok('SL-SPLIT-READ the reader cannot be edited: a press and a key in it change nothing stored', !!r2 && !r2.editable && !inReader && noteAfter === noteBefore && r2.words === r1.words, { editable: r2 && r2.editable, inReader, same: noteAfter === noteBefore });
+    // SUPERSEDED (Nick, Nov 30, claude/nov30-review-plan.md section 10, PRESETS-B: Sources are grouped by kind and each group starts closed; Fable, Nov 30 10:20 pm). The original, verbatim:
+    // ok('SL-SPLIT-READ the reader cannot be edited: a press and a key in it change nothing stored', !!r2 && !r2.editable && !inReader && noteAfter === noteBefore && r2.words === r1.words, { editable: r2 && r2.editable, inReader, same: noteAfter === noteBefore });
+    ok('SL-SPLIT-READ [sources successor] the reader cannot be edited: a press and a key in it change nothing stored', !!r2 && !r2.editable && !inReader && noteAfter === noteBefore && r2.words === r1.words, { editable: r2 && r2.editable, inReader, same: noteAfter === noteBefore });
     await ev("document.querySelector('.wz-split-asset .wz-link-dock-text').setAttribute('contenteditable', 'true'); null");
     const rm = await ev(READER);
     await ev("document.querySelector('.wz-split-asset .wz-link-dock-text').removeAttribute('contenteditable'); null");
-    ok('MUT-SL-SPLIT-READ a reader made editable: the read goes red (the mutant LANDED)', !!rm && rm.editable === true, rm);
+    // SUPERSEDED (Nick, Nov 30, claude/nov30-review-plan.md section 10, PRESETS-B: Sources are grouped by kind and each group starts closed; Fable, Nov 30 10:20 pm). The original, verbatim:
+    // ok('MUT-SL-SPLIT-READ a reader made editable: the read goes red (the mutant LANDED)', !!rm && rm.editable === true, rm);
+    ok('MUT-SL-SPLIT-READ [sources successor] a reader made editable: the read goes red (the mutant LANDED)', !!rm && rm.editable === true, rm);
     await ev("document.querySelector('.wz-split-asset [data-split-close]')?.click(); null");
     const closed = await soft("!document.querySelector('.wz-split-asset')", 4000);
     await sleep(600);
     const back = await ev(PAGE_RECT);
-    ok('SL-SPLIT-CLOSE Close takes the reader away and gives the page its rect back', closed && back === rest, { closed, rest, back });
+    // SUPERSEDED (Nick, Nov 30, claude/nov30-review-plan.md section 10, PRESETS-B: Sources are grouped by kind and each group starts closed; Fable, Nov 30 10:20 pm). The original, verbatim:
+    // ok('SL-SPLIT-CLOSE Close takes the reader away and gives the page its rect back', closed && back === rest, { closed, rest, back });
+    ok('SL-SPLIT-CLOSE [sources successor] Close takes the reader away and gives the page its rect back', closed && back === rest, { closed, rest, back });
   });
   await section(['SL-DOCK'], async () => {
     await open('sl-2', { w: 1920, h: 1080 });
