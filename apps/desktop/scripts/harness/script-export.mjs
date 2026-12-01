@@ -125,7 +125,10 @@ await withHarness(async (app) => {
     && JSON.stringify(read.lines) === JSON.stringify([['Scene Heading', 'INT. FERRY OFFICE - NIGHT'], ['Action', 'The clock says late.'], ['Scene Heading', 'EXT. SLIPWAY - DAWN'], ['Character', 'MARA'], ['Dialogue', 'There you are. Late.']]),
     { name: fdx.name, read });
   const after = await stored();
-  ok('SAVED (control): exporting changes nothing she has saved', !!before && before === after, { same: before === after, length: before?.length });
+  // PARKED (SUPERSEDED, Dec 1): it compared two readings without asking that either found her rows, and the key it read does not exist, so both were [] and it could not fail. The old line, verbatim:
+  //   ok('SAVED (control): exporting changes nothing she has saved', !!before && before === after, { same: before === after, length: before?.length });
+  const found = ['act1', 'act2', 'title', 'notes', 'solo'].every((id) => (before || '').includes(`["${id}",`));
+  ok('SAVED (control): exporting changes nothing she has saved', found && before === after, { found, same: before === after, length: before?.length });
 
   await openPage('solo');
   const solo = await download('.publish-fountain');
