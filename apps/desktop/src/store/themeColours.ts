@@ -29,6 +29,13 @@ export const SWATCHES: Record<ThemeId, Partial<Record<ColourKey, Swatch[]>>> = {
   },
 };
 
+/** Each theme's own page, light and dark, as its sheets draw it: what the first Page swatch gives back while another colour is picked. */
+export const TODAY_PAGE: Record<ThemeId, Record<PageTone, string>> = {
+  plateau: { light: '#F3EDE1', dark: '#1A1510' },
+  flux: { light: '#F4F7F8', dark: '#0C1826' },
+  machina: { light: '#FBFBFA', dark: '#1A1B1D' },
+};
+
 // ---- the colour sums (WCAG's own) ------------------------------------------------------------------------------------
 const HEX = /^#[0-9A-F]{6}$/;
 const rgb = (h: string): number[] => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));

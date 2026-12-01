@@ -1404,4 +1404,5 @@ themesOwnPick=Pick your own colour
 themesMovedPage=Moved to the nearest shade your words read on.
 themesMoved=Moved to the nearest shade that shows.
 themesPageTaken=The page colour in Customize is in use.
+themesAsSet=As set above
 themesPageTaken@flux=The doc colour in Customize is in use.
