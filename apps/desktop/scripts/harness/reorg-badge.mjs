@@ -88,19 +88,35 @@ async function partsTab(app) {
 async function pressBadge(app, id) {
   await app.evalJs(`document.querySelector('.wz-sliver [data-reorg-parts] [data-part-assets="${id}"]')?.click(); null`); await sleep(900);
 }
-const GROUPS = `(() => [...document.querySelectorAll('[data-assets-part]')].map((g) => { const h = g.querySelector('[data-assets-part-toggle]');
-  return { id: g.getAttribute('data-assets-part'), expanded: h ? h.getAttribute('aria-expanded') : null,
-    heads: [...g.querySelectorAll('[data-back-board]')].map((b) => b.getAttribute('data-back-board')) }; }))()`;
-// is a Part's group head inside its scroller's view? (the scroller: the nearest ancestor that scrolls and has more than it shows)
-const VIEW = (id) => `(() => { const s = document.querySelector('[data-assets-part="${id}"]'); const h = s && s.querySelector('[data-assets-part-toggle]'); if (!h) return null;
+  // PARKED, NOT DELETED (PRESETS-B, Nov 30; Nick's Nov 30 review, section 10, ordered by Fable at 3:00 pm: Sources are grouped by KIND, each group closed unless she opened it before; the Plan Board is not
+  // listed there). The Nov 20 group per Section, its "+", its drop and the per-row kind icon are superseded. The old lines, verbatim, then their successors.
+  //>const GROUPS = `(() => [...document.querySelectorAll('[data-assets-part]')].map((g) => { const h = g.querySelector('[data-assets-part-toggle]');
+  //>  return { id: g.getAttribute('data-assets-part'), expanded: h ? h.getAttribute('aria-expanded') : null,
+  //>    heads: [...g.querySelectorAll('[data-back-board]')].map((b) => b.getAttribute('data-back-board')) }; }))()`;
+  //>// is a Part's group head inside its scroller's view? (the scroller: the nearest ancestor that scrolls and has more than it shows)
+  //>const VIEW = (id) => `(() => { const s = document.querySelector('[data-assets-part="${id}"]'); const h = s && s.querySelector('[data-assets-part-toggle]'); if (!h) return null;
+  //>  let sc = s.parentElement; while (sc && !(/auto|scroll/.test(getComputedStyle(sc).overflowY) && sc.scrollHeight > sc.clientHeight + 4)) sc = sc.parentElement;
+  //>  if (!sc) return { scroller: false };
+  //>  const a = h.getBoundingClientRect(), b = sc.getBoundingClientRect();
+  //>  return { scroller: true, cls: String(sc.className).slice(0, 40), top: Math.round(sc.scrollTop), inView: a.top >= b.top - 1 && a.bottom <= b.bottom + 1 }; })()`;
+  //>const STATE = `(() => ({ open: ${tutorOpen}, tab: document.getElementById('wz-tutor-tab-links')?.getAttribute('aria-selected') ?? null,
+  //>  marked: !!(document.querySelector('[data-back-parts]') || {}).__bgMark }))()`;
+  //>const mark = "(() => { const n = document.querySelector('[data-back-parts]'); if (n) n.__bgMark = 1; return !!n; })()";
+  //>const groupOf = (gs, id) => (gs || []).find((g) => g.id === id) || null;
+const GROUPS = `(() => [...document.querySelectorAll('[data-sources] [data-source-group]')].map((g) => ({ id: g.dataset.sourceGroup, expanded: g.querySelector('[data-source-toggle]')?.getAttribute('aria-expanded'),
+    heads: [...g.querySelectorAll('[data-back-board]')].map((b) => b.getAttribute('data-back-board')) })))()`;
+// is a Section's first source inside its scroller's view?
+const VIEW = (id) => `(() => { const s = document.querySelector('[data-sources] [data-source-owner="${id}"]'); if (!s) return null;
   let sc = s.parentElement; while (sc && !(/auto|scroll/.test(getComputedStyle(sc).overflowY) && sc.scrollHeight > sc.clientHeight + 4)) sc = sc.parentElement;
   if (!sc) return { scroller: false };
-  const a = h.getBoundingClientRect(), b = sc.getBoundingClientRect();
+  const a = s.getBoundingClientRect(), b = sc.getBoundingClientRect();
   return { scroller: true, cls: String(sc.className).slice(0, 40), top: Math.round(sc.scrollTop), inView: a.top >= b.top - 1 && a.bottom <= b.bottom + 1 }; })()`;
 const STATE = `(() => ({ open: ${tutorOpen}, tab: document.getElementById('wz-tutor-tab-links')?.getAttribute('aria-selected') ?? null,
-  marked: !!(document.querySelector('[data-back-parts]') || {}).__bgMark }))()`;
-const mark = "(() => { const n = document.querySelector('[data-back-parts]'); if (n) n.__bgMark = 1; return !!n; })()";
+  marked: !!(document.querySelector('[data-sources]') || {}).__bgMark }))()`;
+const mark = "(() => { const n = document.querySelector('[data-sources]'); if (n) n.__bgMark = 1; return !!n; })()";
 const groupOf = (gs, id) => (gs || []).find((g) => g.id === id) || null;
+const toggle = (kind) => `document.querySelector('[data-source-group="${kind}"] [data-source-toggle]')?.click(); null`;
+const SCROLL_FOOT = "(() => { let e = document.querySelector('[data-sources]'); while (e && !(/auto|scroll/.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight + 4)) e = e.parentElement; if (!e) return false; e.scrollTop = e.scrollHeight; return true; })()";
 
 await withHarness(async (app) => {
   const ids = await seed(app);
@@ -117,42 +133,79 @@ await withHarness(async (app) => {
   ok('B1 wb-2\'s badge is a button (type=button) a press can reach, keeping its words ("1 asset")',
     !!b1 && b1.tag === 'BUTTON' && b1.type === 'button' && b1.reach && b1.label === '1 asset' && /\b1\b/.test(b1.words), { b1, ids });
 
-  // ---- FRESH: FEEDBACK chosen, the drawer shut ----------------------------------------------------------------------------------------------
+  // PARKED, NOT DELETED (PRESETS-B, Nov 30; Nick's Nov 30 review, section 10, ordered by Fable at 3:00 pm: Sources are grouped by KIND, each group closed unless she opened it before; the Plan Board is not
+  // listed there). The Nov 20 group per Section, its "+", its drop and the per-row kind icon are superseded. The old lines, verbatim, then their successors.
+  //>  // ---- FRESH: FEEDBACK chosen, the drawer shut ----------------------------------------------------------------------------------------------
+  //>  const r0 = await app.evalJs(PAGE);
+  //>  await app.evalJs("(() => { const n = document.querySelector('.forward-only-editor'); if (n) n.__bgEd = 1; return null; })()");
+  //>  await openTutor(app, 'tutor'); await shutTutor(app); await partsTab(app);
+  //>  const pre2 = await app.evalJs(`(() => ({ open: ${tutorOpen}, list: !!document.querySelector('[data-back-parts]') }))()`);
+  //>  await pressBadge(app, 'wb-2');
+  //>  const s2 = await app.evalJs(STATE), g2 = await app.evalJs(GROUPS), v2 = await app.evalJs(VIEW('wb-2'));
+  //>  const r1 = await app.evalJs(PAGE);
+  //>  const same = await app.evalJs("!!(document.querySelector('.forward-only-editor') || {}).__bgEd");
+  //>  const w1b2 = groupOf(g2, 'wb-1'), w2b2 = groupOf(g2, 'wb-2');
+  //>  const landed2 = !!w2b2 && w2b2.expanded === 'true';
+  //>  ok('B2 from FEEDBACK with the drawer shut: the press opens the drawer on ASSETS with wb-1 and wb-2 open, wb-2 drawing the Y board, its head in view',
+  //>    ids.linked === LINKED && ids.l2 && !pre2.open && !pre2.list && s2.open && s2.tab === 'true' && !!w1b2 && w1b2.expanded === 'true'
+  //>      && landed2 && w2b2.heads.includes('wb-y') && !!v2 && v2.scroller && v2.inView, { pre2, s2, g2, v2 });
+  //>
+  //>  // ---- OPEN: ASSETS open beside the Parts tab -------------------------------------------------------------------------------------------
+  //>  await openBuild(app, 'wb-1');
+  //>  await openTutor(app, 'links'); await partsTab(app);
+  //>  const g3a = await app.evalJs(GROUPS), v3a = await app.evalJs(VIEW('wb-2')), marked = await app.evalJs(mark);
+  //>  await pressBadge(app, 'wb-2');
+  //>  const s3 = await app.evalJs(STATE), g3 = await app.evalJs(GROUPS), v3 = await app.evalJs(VIEW('wb-2'));
+  //>  const w2b3a = groupOf(g3a, 'wb-2'), w1b3 = groupOf(g3, 'wb-1'), w2b3 = groupOf(g3, 'wb-2');
+  //>  ok('B3 with ASSETS open beside the Parts tab (wb-2 closed, below the fold): the press opens wb-2 in the SAME list, wb-1 stays open, wb-2\'s head brought into view',
+  //>    marked && !!w2b3a && w2b3a.expanded === 'false' && !!v3a && v3a.inView === false && s3.marked && s3.open && s3.tab === 'true'
+  //>      && !!w1b3 && w1b3.expanded === 'true' && !!w2b3 && w2b3.expanded === 'true' && w2b3.heads.includes('wb-y') && !!v3 && v3.scroller && v3.inView, { g3a, v3a, marked, s3, g3, v3 });
+  //>
+  //>  // ---- SHUT: ASSETS chosen, the drawer shut, the list still mounted ------------------------------------------------------------------------
+  //>  await app.evalJs("document.querySelector('[data-assets-part=\"wb-2\"] [data-assets-part-toggle]')?.click(); null"); await sleep(350);
+  //>  await shutTutor(app); await partsTab(app);
+  //>  const pre4 = await app.evalJs(STATE), g4a = await app.evalJs(GROUPS);
+  //>  await pressBadge(app, 'wb-2');
+  //>  const s4 = await app.evalJs(STATE), g4 = await app.evalJs(GROUPS), v4 = await app.evalJs(VIEW('wb-2'));
+  //>  const w2b4a = groupOf(g4a, 'wb-2'), w2b4 = groupOf(g4, 'wb-2');
+  //>  ok('B4 with ASSETS chosen but the drawer shut (the list mounted, wb-2 closed again): the press opens the drawer and wb-2 in the same list',
+  //>    !pre4.open && pre4.marked && !!w2b4a && w2b4a.expanded === 'false' && s4.open && s4.tab === 'true' && s4.marked && !!w2b4 && w2b4.expanded === 'true'
+  //>      && !!v4 && v4.scroller && v4.inView, { pre4, g4a, s4, g4, v4 });
+  // ---- successor FRESH: nothing opened before, FEEDBACK chosen, the drawer shut --------------------------------------------------------------
+  await app.evalJs("localStorage.removeItem('wz.sources.open'); null");
   const r0 = await app.evalJs(PAGE);
   await app.evalJs("(() => { const n = document.querySelector('.forward-only-editor'); if (n) n.__bgEd = 1; return null; })()");
   await openTutor(app, 'tutor'); await shutTutor(app); await partsTab(app);
-  const pre2 = await app.evalJs(`(() => ({ open: ${tutorOpen}, list: !!document.querySelector('[data-back-parts]') }))()`);
+  const pre2 = await app.evalJs(`(() => ({ open: ${tutorOpen}, list: !!document.querySelector('[data-sources]') }))()`);
   await pressBadge(app, 'wb-2');
   const s2 = await app.evalJs(STATE), g2 = await app.evalJs(GROUPS), v2 = await app.evalJs(VIEW('wb-2'));
   const r1 = await app.evalJs(PAGE);
   const same = await app.evalJs("!!(document.querySelector('.forward-only-editor') || {}).__bgEd");
-  const w1b2 = groupOf(g2, 'wb-1'), w2b2 = groupOf(g2, 'wb-2');
-  const landed2 = !!w2b2 && w2b2.expanded === 'true';
-  ok('B2 from FEEDBACK with the drawer shut: the press opens the drawer on ASSETS with wb-1 and wb-2 open, wb-2 drawing the Y board, its head in view',
-    ids.linked === LINKED && ids.l2 && !pre2.open && !pre2.list && s2.open && s2.tab === 'true' && !!w1b2 && w1b2.expanded === 'true'
-      && landed2 && w2b2.heads.includes('wb-y') && !!v2 && v2.scroller && v2.inView, { pre2, s2, g2, v2 });
+  const landed2 = groupOf(g2, 'boards')?.expanded === 'true';
+  ok('B2-S [successor] from FEEDBACK with the drawer shut: the press opens the drawer on ASSETS with the group holding wb-2\'s source open (Boards, drawing the Y board), its row in view; the other group stays closed',
+    ids.linked === LINKED && ids.l2 && !pre2.open && !pre2.list && s2.open && s2.tab === 'true' && landed2 && groupOf(g2, 'boards').heads.includes('wb-y') && groupOf(g2, 'linked')?.expanded === 'false' && !!v2 && v2.inView !== false, { pre2, s2, g2, v2 });
 
-  // ---- OPEN: ASSETS open beside the Parts tab -------------------------------------------------------------------------------------------
+  // ---- successor OPEN: ASSETS open beside the Parts tab ----------------------------------------------------------------------------------
   await openBuild(app, 'wb-1');
   await openTutor(app, 'links'); await partsTab(app);
-  const g3a = await app.evalJs(GROUPS), v3a = await app.evalJs(VIEW('wb-2')), marked = await app.evalJs(mark);
+  const g3before = await app.evalJs(GROUPS);
+  await app.evalJs(toggle('linked')); await sleep(400);
+  await app.evalJs(SCROLL_FOOT); await sleep(200);
+  const g3a = await app.evalJs(GROUPS), marked = await app.evalJs(mark);
   await pressBadge(app, 'wb-2');
   const s3 = await app.evalJs(STATE), g3 = await app.evalJs(GROUPS), v3 = await app.evalJs(VIEW('wb-2'));
-  const w2b3a = groupOf(g3a, 'wb-2'), w1b3 = groupOf(g3, 'wb-1'), w2b3 = groupOf(g3, 'wb-2');
-  ok('B3 with ASSETS open beside the Parts tab (wb-2 closed, below the fold): the press opens wb-2 in the SAME list, wb-1 stays open, wb-2\'s head brought into view',
-    marked && !!w2b3a && w2b3a.expanded === 'false' && !!v3a && v3a.inView === false && s3.marked && s3.open && s3.tab === 'true'
-      && !!w1b3 && w1b3.expanded === 'true' && !!w2b3 && w2b3.expanded === 'true' && w2b3.heads.includes('wb-y') && !!v3 && v3.scroller && v3.inView, { g3a, v3a, marked, s3, g3, v3 });
+  ok('B3-S [successor] with ASSETS open beside the Parts tab (the ask not remembered: Boards closed; scrolled to the foot): the press opens Boards in the SAME list, Linked Pages stays open, wb-2\'s row brought into view',
+    groupOf(g3before, 'boards')?.expanded === 'false' && marked && groupOf(g3a, 'boards')?.expanded === 'false' && s3.marked && s3.open && s3.tab === 'true'
+      && groupOf(g3, 'linked')?.expanded === 'true' && groupOf(g3, 'boards')?.expanded === 'true' && groupOf(g3, 'boards').heads.includes('wb-y') && !!v3 && v3.scroller && v3.inView, { g3before, g3a, marked, s3, g3, v3 });
 
-  // ---- SHUT: ASSETS chosen, the drawer shut, the list still mounted ------------------------------------------------------------------------
-  await app.evalJs("document.querySelector('[data-assets-part=\"wb-2\"] [data-assets-part-toggle]')?.click(); null"); await sleep(350);
+  // ---- successor SHUT: ASSETS chosen, the drawer shut, the list still mounted -------------------------------------------------------------
+  await app.evalJs(toggle('boards')); await sleep(350);
   await shutTutor(app); await partsTab(app);
   const pre4 = await app.evalJs(STATE), g4a = await app.evalJs(GROUPS);
   await pressBadge(app, 'wb-2');
   const s4 = await app.evalJs(STATE), g4 = await app.evalJs(GROUPS), v4 = await app.evalJs(VIEW('wb-2'));
-  const w2b4a = groupOf(g4a, 'wb-2'), w2b4 = groupOf(g4, 'wb-2');
-  ok('B4 with ASSETS chosen but the drawer shut (the list mounted, wb-2 closed again): the press opens the drawer and wb-2 in the same list',
-    !pre4.open && pre4.marked && !!w2b4a && w2b4a.expanded === 'false' && s4.open && s4.tab === 'true' && s4.marked && !!w2b4 && w2b4.expanded === 'true'
-      && !!v4 && v4.scroller && v4.inView, { pre4, g4a, s4, g4, v4 });
+  ok('B4-S [successor] with ASSETS chosen but the drawer shut (the list mounted, Boards closed again): the press opens the drawer and Boards in the same list',
+    !pre4.open && pre4.marked && groupOf(g4a, 'boards')?.expanded === 'false' && s4.open && s4.tab === 'true' && s4.marked && groupOf(g4, 'boards')?.expanded === 'true' && !!v4 && v4.inView !== false, { pre4, g4a, s4, g4, v4 });
 
   // ---- PAGE ------------------------------------------------------------------------------------------------------------------------------
   // r0/r1 and the editor's mark straddle B2's press (one load: B3 and B4 reload the page)

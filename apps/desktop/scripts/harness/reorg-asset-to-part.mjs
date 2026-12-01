@@ -281,7 +281,9 @@ await withHarness(async (app) => {
 {
   const terms = fs.readFileSync(path.join(SRC, 'store', 'lexicon', 'terms.ts'), 'utf8');
   const canon = fs.readFileSync(path.join(SRC, 'store', 'lexicon', 'canonical', 'chrome.ts'), 'utf8');
-  const used = ['reorg/PartsList.tsx', 'reorg/backMenu/AssetGroupsList.tsx', 'components/ConnectionsDrawerPanel.tsx'].map((f) => fs.existsSync(path.join(SRC, f)) ? fs.readFileSync(path.join(SRC, f), 'utf8') : '').join('\n');
+  // PARKED (PRESETS-B, Nov 30; section 10: the list is SourceList.tsx now). Verbatim, then the successor read; the check below is unchanged
+  //>  const used = ['reorg/PartsList.tsx', 'reorg/backMenu/AssetGroupsList.tsx', 'components/ConnectionsDrawerPanel.tsx'].map((f) => fs.existsSync(path.join(SRC, f)) ? fs.readFileSync(path.join(SRC, f), 'utf8') : '').join('\n');
+  const used = ['reorg/PartsList.tsx', 'reorg/backMenu/SourceList.tsx', 'components/ConnectionsDrawerPanel.tsx'].map((f) => fs.existsSync(path.join(SRC, f)) ? fs.readFileSync(path.join(SRC, f), 'utf8') : '').join('\n');
   const need = ['reorgToPart', 'reorgToPartAria', 'reorgToPartMenu', 'reorgConnectedLine', 'reorgAlreadyConnected', 'reorgConnectRefused'];
   const missing = need.filter((k) => !terms.includes(`'${k}'`) || !new RegExp(`\\b${k}:`).test(canon) || !used.includes(`'${k}'`));
   ok('W1 every new word is a lexicon key (terms.ts, the canonical table, used in the source)', missing.length === 0, { missing });

@@ -300,7 +300,9 @@ await withHarness(async (app) => {
 {
   const terms = fs.readFileSync(path.join(SRC, 'store', 'lexicon', 'terms.ts'), 'utf8');
   const canon = fs.readFileSync(path.join(SRC, 'store', 'lexicon', 'canonical', 'chrome.ts'), 'utf8');
-  const used = ['reorg/backMenu/AssetGroupsList.tsx', 'reorg/colourSlots.ts', 'components/ConnectionsDrawerPanel.tsx'].map((f) => fs.existsSync(path.join(SRC, f)) ? fs.readFileSync(path.join(SRC, f), 'utf8') : '').join('\n');
+  // PARKED (PRESETS-B, Nov 30; section 10: the list is SourceList.tsx now). Verbatim, then the successor read; the check below is unchanged
+  //>  const used = ['reorg/backMenu/AssetGroupsList.tsx', 'reorg/colourSlots.ts', 'components/ConnectionsDrawerPanel.tsx'].map((f) => fs.existsSync(path.join(SRC, f)) ? fs.readFileSync(path.join(SRC, f), 'utf8') : '').join('\n');
+  const used = ['reorg/backMenu/SourceList.tsx', 'reorg/colourSlots.ts', 'components/ConnectionsDrawerPanel.tsx'].map((f) => fs.existsSync(path.join(SRC, f)) ? fs.readFileSync(path.join(SRC, f), 'utf8') : '').join('\n');
   const need = ['reorgColour', 'reorgColourAria', 'reorgColourMenu', 'reorgColourNone', 'reorgTagA', 'reorgTagB', 'reorgTagC', 'reorgTagD', 'reorgTagE', 'reorgTagF'];
   const missing = need.filter((k) => !terms.includes(`'${k}'`) || !new RegExp(`\\b${k}:`).test(canon) || !used.includes(`'${k}'`));
   const names = ['reorgTagA', 'reorgTagB', 'reorgTagC', 'reorgTagD', 'reorgTagE', 'reorgTagF'].map((k, i) => new RegExp(`\\b${k}: '${NAMES[i]}'`).test(canon));
