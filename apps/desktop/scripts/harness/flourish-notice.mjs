@@ -153,7 +153,9 @@ await withHarness(async (app) => {
   const both = await S();
   ok('K2: Arbor turned off leaves Machina\'s off as it was and Flux on', both.off.plateau === true && both.off.machina === true && both.off.flux === false, both.off);
   await openIn('machina', { off: ['machina'] });
-  await ev("[...document.querySelectorAll('.desk-frame-strip button')].find((b) => /docs/i.test(b.textContent))?.click()"); await sleep(900);
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the rail's Docs door reads Pages; it is pressed by its data-category. The original, verbatim:
+  // await ev("[...document.querySelectorAll('.desk-frame-strip button')].find((b) => /docs/i.test(b.textContent))?.click()"); await sleep(900);
+  await ev("document.querySelector('.desk-frame-strip button[data-category=\"reorg-docs\"]')?.click()"); await sleep(900);
   await ev("document.querySelector('[data-session-fold]')?.click()"); await sleep(600);
   const row = await ev("(() => { const r = document.querySelector('[data-session-row=\"tracker\"]'); return r ? r.querySelector('[data-toggle=\"on\"]').getAttribute('aria-pressed') : null; })()");
   await ev("document.querySelector('[data-session-row=\"tracker\"] [data-toggle=\"on\"]')?.click()"); await sleep(700);

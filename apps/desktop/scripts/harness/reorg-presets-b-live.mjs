@@ -33,7 +33,11 @@ function load(src) {
   return m.exports;
 }
 // ---- the expected words, from the real sources ----------------------------------------------------------------------------------------------
-const W = { ...load(rd('store/lexicon/canonical/chrome.ts')).CANONICAL_CHROME, ...load(rd('store/lexicon/canonical/decks.ts')).CANONICAL_DECKS };
+// SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: the app lays oneWords.ts over the canonical words, so eight preset notes say Section where they said Part): the original, verbatim:
+// const W = { ...load(rd('store/lexicon/canonical/chrome.ts')).CANONICAL_CHROME, ...load(rd('store/lexicon/canonical/decks.ts')).CANONICAL_DECKS };
+// the successor reads the same canonical words with the real one-set table laid over them. Only its every-theme rows (a plain string) are laid: every word this file expects is one of those, or is not in the table.
+const ONE_ROWS = (() => { const m = { exports: {} }; new Function('require', 'module', 'exports', ts.transpileModule(rd('store/lexicon/overrides/oneWords.ts'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText)(() => ({}), m, m.exports); return m.exports.ONE_WORD_ROWS; })();
+const W = { ...load(rd('store/lexicon/canonical/chrome.ts')).CANONICAL_CHROME, ...load(rd('store/lexicon/canonical/decks.ts')).CANONICAL_DECKS, ...Object.fromEntries(Object.entries(ONE_ROWS).filter(([, v]) => typeof v === 'string')) };
 const PLAN = load(rd('reorg/backMenu/planPresets.ts')).PLAN_PRESETS;
 const KINDS = load(rd('reorg/docKinds.ts'));
 const NOTES = load(rd('reorg/presetNotes.ts'));
@@ -168,7 +172,9 @@ async function menuLaws(app, leg, tag, w, loads) {
     const names = await app.evalJs(`(() => { const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === ${q('pb-' + leg + '-' + id)}); const P = window.wrizoParts; return e && P ? P.partsOfDoc(e.projectId).map((p) => p.name) : null; })()`);
     const want = KINDS.presetParts(preset, 'none');
     const shown = await app.evalJs("(() => { const l = document.querySelector('.wz-sliver [data-reorg-parts]'); return l ? [...l.querySelectorAll('.reorg-parts-name')].map((x) => (x.textContent || '').replace(/\\s+/g, ' ').trim()) : null; })()");
-    const shownOk = want.length === 1 ? JSON.stringify(shown) === JSON.stringify([leg === 'arbor' ? 'Section 1' : 'Part 1']) : JSON.stringify(shown) === JSON.stringify(want);
+    // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: Machina's Part reads Section too, as Arbor's already did): the original, verbatim:
+    // const shownOk = want.length === 1 ? JSON.stringify(shown) === JSON.stringify([leg === 'arbor' ? 'Section 1' : 'Part 1']) : JSON.stringify(shown) === JSON.stringify(want);
+    const shownOk = want.length === 1 ? JSON.stringify(shown) === JSON.stringify(['Section 1']) : JSON.stringify(shown) === JSON.stringify(want);
     made.push({ id, ok: JSON.stringify(names) === JSON.stringify(want) && shownOk, names, want, shown });
   }
   ok(`${tag}5 ${L}: ${SAMPLES.join(', ')}, each pressed in its own empty Doc, make exactly their Parts, in order`, made.every((m) => m.ok), made.filter((m) => !m.ok));
