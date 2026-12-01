@@ -37,7 +37,9 @@ const word = async (app, text) => {
   await sleep(600);
   await app.evalJs("document.querySelector('.forward-only-editor')?.focus(); null");
   await app.typeKeys(text);
-  await sleep(900);
+  // the first character saves the row; the rest follow on the editor's own timer: wait for her whole words to be stored
+  await soft(app, `${ROWS}.some((e) => (e.text || '').trim() === ${JSON.stringify(text)})`, 'her words stored');
+  await sleep(600);
 };
 const bornBy = (all, text) => all.find((e) => (e.text || '').trim() === text) || null;
 const DOOR = '.board-door[data-board-door="page"]';
@@ -126,18 +128,24 @@ await withHarness(async (app) => {
   // ---- listing: from a Page, so the rail's own pop-outs are what she would open
   await app.evalJs("location.hash = '#/page/pb-p'; null");
   await sleep(1200);
-  const door = async (cat) => { await app.evalJs(`document.querySelector('[data-reorg-rail] [data-category="${cat}"]')?.click(); null`); await sleep(900); };
-  const listed = "[...document.querySelectorAll('.wz-cascade-panel:not([data-leaving]) [data-entry-id]')].map((r) => ({ id: r.getAttribute('data-entry-id'), flag: !!r.querySelector('[data-plan-flag][aria-label^=\"Plan \"]'), name: (r.textContent || '').trim() }))";   // the theme's own word for a Board ('Plan Circuit' in Flux today)
+  const panel = (cat) => `.wz-cascade-panel[data-category="${cat}"]:not([data-leaving])`;
+  const door = async (cat) => {
+    await app.evalJs(`(() => { const b = document.querySelector('[data-reorg-rail] [data-category="${cat}"]'); if (b && !document.querySelector(${JSON.stringify(panel(cat))})) b.click(); return null; })()`);
+    await soft(app, `!!document.querySelector(${JSON.stringify(panel(cat))} + ' [data-entry-id]')`, `the ${cat} list`);
+    await sleep(900);
+  };
+  const listed = (cat) => `[...document.querySelectorAll(${JSON.stringify(panel(cat))} + ' [data-entry-id]')].map((r) => ({ id: r.getAttribute('data-entry-id'), flag: !!r.querySelector('[data-plan-flag][aria-label^="Plan "]'), name: (r.textContent || '').trim() }))`;   // the theme's own word for a Board ('Plan Circuit' in Flux today)
+  const seenRail = () => app.evalJs("({ rail: !!document.querySelector('[data-reorg-rail]'), doors: [...document.querySelectorAll('[data-reorg-rail] [data-category]')].map((e) => e.getAttribute('data-category')), panels: [...document.querySelectorAll('.wz-cascade-panel')].map((e) => e.getAttribute('data-category')) })");
   await door('plan');
-  const inBoards = await app.evalJs(listed);
+  const inBoards = await app.evalJs(listed('plan'));
+  const railNow = await seenRail();
   const mine = inBoards.find((r) => r.id === 'pb-b');
   const madeRow = inBoards.find((r) => r.id === made);
-  ok('L1 the rail\'s Boards pop-out lists a Board she paired, with the Plan Board flag', !!mine && mine.flag && mine.name.includes('Plot board'), { inBoards });
-  ok('L2 it lists the Board the Boards switch made, by its Page\'s name, flagged', !!madeRow && madeRow.flag && madeRow.name.includes('A page of its own.'), { madeRow, inBoards });
-  await door('plan');
+  ok('L1 the rail\'s Boards pop-out lists a Board she paired, with the Plan Board flag', !!mine && mine.flag && mine.name.includes('Plot board'), { inBoards, railNow });
+  ok('L2 it lists the Board the Boards switch made, by its Page\'s name, flagged', !!madeRow && madeRow.flag && madeRow.name.includes('A page of its own.'), { madeRow, inBoards, railNow });
   await door('reorg-unfiled');
-  const onShelf = await app.evalJs(listed);
-  ok('L3 the Shelf\'s list holds neither of them', onShelf.some((r) => r.id === 'pb-p') && !onShelf.some((r) => r.id === 'pb-b' || r.id === made), { onShelf });
+  const onShelf = await app.evalJs(listed('reorg-unfiled'));
+  ok('L3 the Shelf\'s list holds neither of them', onShelf.some((r) => r.id === 'pb-p') && !onShelf.some((r) => r.id === 'pb-b' || r.id === made), { onShelf, rail: await seenRail() });
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : '\n     ' + String(c.detail).slice(0, 900)}`);
