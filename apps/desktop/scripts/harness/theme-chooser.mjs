@@ -72,9 +72,15 @@ async function run(anon) {
     const a = await S();
     await shot(`chooser-dark-1366-${anon ? 'out' : 'in'}`);
     const names = a.tiles.filter((t) => !t.off).map((t) => t.name);
-    ok(`C1 [${who}] the first Write shows the chooser with its words, two tiles named for their themes, the first focused, and the three shut ones`,
-      a.open && a.role === 'dialog' && a.text.includes("Pick where you'll write.") && a.text.includes('Each theme changes everything around your words') && a.text.includes('Switch whenever you like; your writing comes with you.')
-      && a.text.includes('Wrizo rewards writing.') && a.text.includes('Your first 100 words open your desk.') && a.text.includes('More themes open as you keep going.')
+    // PARKED, NOT DELETED (FIX, Dec 1; the PANEL's note, Fable 11:30 am: themes change no names now, and nothing is called a desk). The old line, verbatim, then the successor.
+    //>  ok(`C1 [${who}] the first Write shows the chooser with its words, two tiles named for their themes, the first focused, and the three shut ones`,
+    //>    a.open && a.role === 'dialog' && a.text.includes("Pick where you'll write.") && a.text.includes('Each theme changes everything around your words') && a.text.includes('Switch whenever you like; your writing comes with you.')
+    //>    && a.text.includes('Wrizo rewards writing.') && a.text.includes('Your first 100 words open your desk.') && a.text.includes('More themes open as you keep going.')
+    //>    && J(names) === J(['Start in Arbor', 'Start in Machina']) && a.focus === 'Start in Arbor' && a.text.includes('Start in Arbor ›') && a.text.includes('Start in Machina ›')
+    //>    && a.text.includes('At 1,000 words') && /Fugue/.test(a.text) && (a.text.match(/Not yet available/g) || []).length === 2 && !/Volant/i.test(a.text) && !/fugue state/i.test(a.text), J(a));
+    ok(`C1 [successor] [${who}] the first Write shows the chooser with its words, two tiles named for their themes, the first focused, and the three shut ones`,
+      a.open && a.role === 'dialog' && a.text.includes("Pick where you'll write.") && a.text.includes('Each theme changes everything around your words: the room, the menus, the way your progress shows. Switch whenever you like; your writing comes with you.') && !/names of things/i.test(a.text)
+      && a.text.includes('Wrizo rewards writing.') && a.text.includes('Your first 100 words open the menus.') && !/your desk/i.test(a.text) && a.text.includes('More themes open as you keep going.')
       && J(names) === J(['Start in Arbor', 'Start in Machina']) && a.focus === 'Start in Arbor' && a.text.includes('Start in Arbor ›') && a.text.includes('Start in Machina ›')
       && a.text.includes('At 1,000 words') && /Fugue/.test(a.text) && (a.text.match(/Not yet available/g) || []).length === 2 && !/Volant/i.test(a.text) && !/fugue state/i.test(a.text), J(a));
 
