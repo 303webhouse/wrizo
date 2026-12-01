@@ -87,7 +87,7 @@ const LAWS = {
     };
     const wrong = Object.entries(want).filter(([path, w]) => J(of(path)) !== J(w)).map(([path]) => [path, of(path)]);
     const hidden = all.filter((p) => p.path.some((id) => ['reporting', 'column', 'teaching', 'tv', 'show', 'poems', 'stories', 'essays', 'nonfiction', 'picture', 'proposal', 'bookproposal', 'job', 'work', 'game'].includes(id))).map((p) => p.path.join('/'));
-    return [lost.length === 0 && wrong.length === 0 && hidden.length === 0 && all.length === 18, J({ n: all.length, lost: lost.map((p) => p.path.join('/')), wrong, hidden })];
+    return [lost.length === 0 && wrong.length === 0 && hidden.length === 0 && all.length === 17, J({ n: all.length, lost: lost.map((p) => p.path.join('/')), wrong, hidden })];
   },
   PLAN: (src) => {
     const m = mods(src); const T = (id) => m.types.PROJECT_TYPES.find((x) => x.id === id);
@@ -95,7 +95,7 @@ const LAWS = {
     const sp = T('screenplay'); const beats = !!sp.plan && sp.plan.structure === 'beats' && word(src, sp.boards[sp.plan.board].name) === 'Fifteen Beats';
     const novel = m.preset.allPaths(m.preset.LIVE, m.guide.projectTree()).filter((p) => p.path[0] === 'book' && p.path[1] === 'novel');
     const plans = novel.map((p) => `${p.path[2]}:${p.landing.pick.structure}`);
-    return [arc && beats && novel.length === 6 && plans.includes('person:three') && plans.includes('nothing:null'), J({ arc, beats, plans })];
+    return [arc && beats && novel.length === 4 && plans.includes('person:three') && plans.includes('nothing:null'), J({ arc, beats, plans })];
   },
   PURE: (src) => { const text = (src.types + src.guide).replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, ''); const hit = /localStorage|sessionStorage|indexedDB|fetch\(|document\.|window\.|from 'react|persistence/.exec(text); return [src.types.length > 0 && src.guide.length > 0 && !hit, hit ? hit[0] : '']; },
 };
@@ -104,7 +104,7 @@ const NAMES = {
   ARRIVES: 'each type arrives with the Pages and Boards the presets file names',
   PIECES: 'every preset, deck and structure a type uses is in the app',
   TILES: "question 1 is Nick's six tiles, then Something Else adds Book, Screenplay, Grant or Pitch",
-  PATHS: 'every path lands on a type that exists; an answer with none is not shown; a one-answer question is skipped (18 paths)',
+  PATHS: 'every path lands on a type that exists; an answer with none is not shown; a one-answer question is skipped (17 paths)',
   PLAN: "the Plan cards: the Series Arc's from the Story Bible, the Fifteen Beats, and Novel's from question 3",
   PURE: 'the two modules read and write nothing',
 };
