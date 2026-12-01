@@ -20,9 +20,21 @@ import { RAIL_KEY, onRailReset } from './railSavedKey';
 // switch-over, Nov 20): it writes none and calls no server either (persist and syncRail start on reorgInMachina).
 
 export type PinView = 'boxes' | 'list';
-export interface RailPin { order: number; at: string; removedAt?: string }
-export interface RailBoxFacts { letters?: string; lettersAt?: string; colour?: string; colourAt?: string; picture?: string; pictureAt?: string }
-export interface RailRecord { pins: Record<string, RailPin>; boxes: Record<string, RailBoxFacts>; view?: PinView; viewAt?: string }
+// PINS FOR PAGES AND BOARDS (Nick, Nov 30: saved to the account; Fable placed them in this record: no new column or table). A pin with no `kind` is a Project, so old records read unchanged. A pin's look is in `boxes[id]`:
+// its letters, colour and picture as before, plus how it shows (`show`) and its `icon`, each a fact with its own stamp. `first` records the one time her first Page was pinned for her, so it is never pinned again.
+export type PinKind = 'page' | 'board';
+export const PIN_SHOWS = ['letters', 'icon', 'picture'] as const;
+export type PinShow = (typeof PIN_SHOWS)[number];
+export const PIN_ICONS = ['quill', 'map', 'page', 'book', 'board', 'leaf', 'flag', 'bulb'] as const;
+export type PinIcon = (typeof PIN_ICONS)[number];
+/** The first Page's fill (the Wrizors' round 5: "honey fill"). */
+export const HONEY = '#E0B66A';
+export interface RailPin { order: number; at: string; removedAt?: string; kind?: PinKind }
+export interface RailBoxFacts { letters?: string; lettersAt?: string; colour?: string; colourAt?: string; picture?: string; pictureAt?: string; show?: PinShow; showAt?: string; icon?: PinIcon; iconAt?: string }
+export interface RailRecord { pins: Record<string, RailPin>; boxes: Record<string, RailBoxFacts>; view?: PinView; viewAt?: string; first?: { id: string; at: string } }
+const isKind = (v: unknown): v is PinKind => v === 'page' || v === 'board';
+const isShow = (v: unknown): v is PinShow => (PIN_SHOWS as readonly unknown[]).includes(v);
+const isIcon = (v: unknown): v is PinIcon => (PIN_ICONS as readonly unknown[]).includes(v);
 interface PendingPicture { sha: string; mime: string; data: string; at: string }
 interface Mirror { rail: RailRecord; pending: Record<string, PendingPicture> }
 
@@ -58,7 +70,7 @@ function normalize(v: unknown): RailRecord | null {
   const out = emptyRail();
   for (const [id, p] of Object.entries(isMap(v.pins) ? v.pins : {})) {
     if (!isMap(p) || !isStamp(p.at) || typeof p.order !== 'number' || !Number.isFinite(p.order)) continue;
-    out.pins[id] = isStamp(p.removedAt) ? { order: p.order, at: p.at, removedAt: p.removedAt } : { order: p.order, at: p.at };
+    out.pins[id] = { order: p.order, at: p.at, ...(isStamp(p.removedAt) ? { removedAt: p.removedAt } : {}), ...(isKind(p.kind) ? { kind: p.kind } : {}) };
   }
   for (const [id, b] of Object.entries(isMap(v.boxes) ? v.boxes : {})) {
     if (!isMap(b)) continue;
@@ -66,9 +78,12 @@ function normalize(v: unknown): RailRecord | null {
     if (typeof b.letters === 'string' && isStamp(b.lettersAt)) { box.letters = b.letters; box.lettersAt = b.lettersAt; }
     if (typeof b.colour === 'string' && isStamp(b.colourAt)) { box.colour = b.colour; box.colourAt = b.colourAt; }
     if (typeof b.picture === 'string' && isStamp(b.pictureAt)) { box.picture = b.picture; box.pictureAt = b.pictureAt; }
+    if (isShow(b.show) && isStamp(b.showAt)) { box.show = b.show; box.showAt = b.showAt; }
+    if (isIcon(b.icon) && isStamp(b.iconAt)) { box.icon = b.icon; box.iconAt = b.iconAt; }
     if (Object.keys(box).length) out.boxes[id] = box;
   }
   if ((v.view === 'list' || v.view === 'boxes') && isStamp(v.viewAt)) { out.view = v.view; out.viewAt = v.viewAt; }
+  if (isMap(v.first) && typeof v.first.id === 'string' && isStamp(v.first.at)) out.first = { id: v.first.id, at: v.first.at };
   return out;
 }
 
@@ -99,29 +114,39 @@ export function mergeRail(aIn: unknown, bIn: unknown): RailRecord {
   for (const id of new Set([...Object.keys(a.pins), ...Object.keys(b.pins)])) {
     const x = a.pins[id];
     const y = b.pins[id];
-    pins[id] = !x ? y : !y ? x : later(lastAct(x), x, lastAct(y), y) === 'b' ? y : x;
+    const won = !x ? y : !y ? x : later(lastAct(x), x, lastAct(y), y) === 'b' ? y : x;
+    // what an id IS never changes: a side that does not say (an older app) never unsays it
+    const kind = won.kind ?? x?.kind ?? y?.kind;
+    pins[id] = kind ? { ...won, kind } : won;
   }
   const boxes: Record<string, RailBoxFacts> = {};
   for (const id of new Set([...Object.keys(a.boxes), ...Object.keys(b.boxes)])) {
     const x = a.boxes[id] || {};
     const y = b.boxes[id] || {};
     const box: RailBoxFacts = {};
-    for (const f of ['letters', 'colour', 'picture'] as const) {
+    for (const f of ['letters', 'colour', 'picture', 'show', 'icon'] as const) {
       const at = `${f}At` as const;
       const w = later(x[at], x[f], y[at], y[f]) === 'b' ? y : x;
-      if (w[at] !== undefined) { box[f] = w[f]; box[at] = w[at]; }
+      if (w[at] !== undefined) { (box as Record<string, unknown>)[f] = w[f]; box[at] = w[at]; }
     }
     if (Object.keys(box).length) boxes[id] = box;
   }
   const out: RailRecord = { pins, boxes };
   const v = later(a.viewAt, a.view, b.viewAt, b.view) === 'b' ? b : a;
   if (v.viewAt) { out.view = v.view; out.viewAt = v.viewAt; }
+  // the FIRST time stands (equal times, the smaller id): the pin made for her once is one record, wherever it was made
+  const first = [a.first, b.first].filter((f): f is { id: string; at: string } => !!f).sort((m, n) => m.at.localeCompare(n.at) || m.id.localeCompare(n.id))[0];
+  if (first) out.first = first;
   return compact(out);
 }
 
-/** Her pins, in her order (equal orders - two devices pinning at once - settle by id, the same on every device). */
+/** Every pin she has, in her order (equal orders - two devices pinning at once - settle by id, the same on every device). */
+export function allPinsOf(r: RailRecord): { id: string; kind: 'project' | PinKind }[] {
+  return Object.entries(r.pins).filter(([, p]) => isPinnedFact(p)).sort(([ia, pa], [ib, pb]) => pa.order - pb.order || (ia < ib ? -1 : ia > ib ? 1 : 0)).map(([id, p]) => ({ id, kind: p.kind ?? 'project' }));
+}
+/** Her pinned PROJECTS, in her order: what today's rail, All Projects and the phone draw. Pages and Boards are read with allPinsOf. */
 export function pinnedIdsOf(r: RailRecord): string[] {
-  return Object.entries(r.pins).filter(([, p]) => isPinnedFact(p)).sort(([ia, pa], [ib, pb]) => pa.order - pb.order || (ia < ib ? -1 : ia > ib ? 1 : 0)).map(([id]) => id);
+  return allPinsOf(r).filter((p) => p.kind === 'project').map((p) => p.id);
 }
 
 // ---- the local copy -----------------------------------------------------------------------------------------------------
@@ -168,7 +193,7 @@ function persist(): void {
   const stored = readMirror();
   rail = mergeRail(rail, stored.rail);
   pending = livePending({ ...stored.pending, ...pending });
-  const empty = Object.keys(rail.pins).length === 0 && Object.keys(rail.boxes).length === 0 && !rail.viewAt && Object.keys(pending).length === 0;
+  const empty = Object.keys(rail.pins).length === 0 && Object.keys(rail.boxes).length === 0 && !rail.viewAt && !rail.first && Object.keys(pending).length === 0;
   try {
     const had = localStorage.getItem(RAIL_KEY);
     if (had === null ? empty : canon({ rail: stored.rail, pending: stored.pending }) === canon({ rail, pending })) return;
@@ -198,15 +223,30 @@ function acted(): void {
   if (signedIn) scheduleRound(ROUND_AFTER_ACT_MS);
 }
 
-export function togglePinSaved(id: string): void {
+const nextOrder = (): number => Object.values(rail.pins).filter(isPinnedFact).reduce((m, q) => Math.max(m, q.order), 0) + 1;
+
+/** Pin or unpin. `kind` for a Page or a Board; a Project's pin carries none. */
+export function togglePinSaved(id: string, kind?: PinKind): void {
   const p = rail.pins[id];
   if (isPinnedFact(p)) {
     rail = { ...rail, pins: { ...rail.pins, [id]: { ...p, removedAt: stampAfter(p.at, p.removedAt) } } };
   } else {
-    const order = Object.values(rail.pins).filter(isPinnedFact).reduce((m, q) => Math.max(m, q.order), 0) + 1;
-    rail = { ...rail, pins: { ...rail.pins, [id]: { order, at: stampAfter(p?.at, p?.removedAt) } } };
+    const is = kind ?? p?.kind;
+    rail = { ...rail, pins: { ...rail.pins, [id]: { order: nextOrder(), at: stampAfter(p?.at, p?.removedAt), ...(is ? { kind: is } : {}) } } };
   }
   acted();
+}
+
+/** HER FIRST PAGE IS PINNED FOR HER ONCE, in honey. True when it was; false when that has already happened, whatever she did with the pin since. The caller asks only once the account's record is in (or signed out). */
+export function pinFirstPageSaved(id: string): boolean {
+  if (rail.first) return false;
+  const p = rail.pins[id];
+  const at = stampAfter(p?.at, p?.removedAt);
+  const box: RailBoxFacts = { ...(rail.boxes[id] || {}) };
+  if (!box.colourAt) { box.colour = HONEY; box.colourAt = at; }
+  rail = { ...rail, pins: { ...rail.pins, [id]: isPinnedFact(p) ? p : { order: nextOrder(), at, kind: 'page' } }, boxes: { ...rail.boxes, [id]: box }, first: { id, at } };
+  acted();
+  return true;
 }
 
 export function setViewSaved(view: PinView): void {
@@ -215,11 +255,13 @@ export function setViewSaved(view: PinView): void {
   acted();
 }
 
-/** Letters ('' = no letters) and a colour, each stamped on its own. `removePicture` stamps the picture away (a colour pick clears it: R5). */
-export function setBoxFactsSaved(id: string, patch: { letters?: string; colour?: string; removePicture?: boolean }): void {
+/** Letters ('' = no letters), a colour, how a pin shows and its icon, each stamped on its own. `removePicture` stamps the picture away (a colour pick clears it: R5). */
+export function setBoxFactsSaved(id: string, patch: { letters?: string; colour?: string; show?: PinShow; icon?: PinIcon; removePicture?: boolean }): void {
   const box: RailBoxFacts = { ...(rail.boxes[id] || {}) };
   if (patch.letters !== undefined) { box.letters = patch.letters; box.lettersAt = stampAfter(box.lettersAt); }
   if (patch.colour !== undefined) { box.colour = patch.colour; box.colourAt = stampAfter(box.colourAt); }
+  if (isShow(patch.show)) { box.show = patch.show; box.showAt = stampAfter(box.showAt); }
+  if (isIcon(patch.icon)) { box.icon = patch.icon; box.iconAt = stampAfter(box.iconAt); }
   if (patch.removePicture) {
     box.picture = '';
     box.pictureAt = stampAfter(box.pictureAt);
@@ -344,7 +386,7 @@ export async function syncRail(): Promise<void> {
       persist();
       notify();
       if (canon(rail) === canon(mergeRail(remote, null)) && remote !== null) return;   // the server already holds every fact
-      if (remote === null && Object.keys(rail.pins).length === 0 && Object.keys(rail.boxes).length === 0 && !rail.viewAt) return;   // nothing to say
+      if (remote === null && Object.keys(rail.pins).length === 0 && Object.keys(rail.boxes).length === 0 && !rail.viewAt && !rail.first) return;   // nothing to say
       const p = await fetch('/api/rail', { method: 'PUT', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rail, base: remote }) });
       live();
       if (p.status === 409) continue;   // another device wrote between our GET and PUT: fetch, merge, try again
