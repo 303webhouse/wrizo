@@ -20,6 +20,9 @@ const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const q = (s) => JSON.stringify(s);
 
+// which saved rows differ between two readings, and in which fields
+const diffRows = (a, b) => { try { const A = JSON.parse(a), B = JSON.parse(b); return A.map((r, i) => [r[0], ['updatedAt', 'text', 'script'].filter((_, k) => JSON.stringify(r[k + 1]) !== JSON.stringify(B[i]?.[k + 1]))]).filter((x) => x[1].length); } catch { return null; } };
+
 await withHarness(async (app) => {
   const press = async (sel) => {
     const p = await app.evalJs(`(() => { const e = document.querySelector(${q(sel)}); if (!e || e.disabled) return null; e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(); const x = Math.round(r.left + r.width / 2), y = Math.round(r.top + r.height / 2); const h = document.elementFromPoint(x, y); return { x, y, hit: !!h && (h === e || e.contains(h)) }; })()`);
@@ -128,7 +131,7 @@ await withHarness(async (app) => {
   // PARKED (SUPERSEDED, Dec 1): it compared two readings without asking that either found her rows, and the key it read does not exist, so both were [] and it could not fail. The old line, verbatim:
   //   ok('SAVED (control): exporting changes nothing she has saved', !!before && before === after, { same: before === after, length: before?.length });
   const found = ['act1', 'act2', 'title', 'notes', 'solo'].every((id) => (before || '').includes(`["${id}",`));
-  ok('SAVED (control): exporting changes nothing she has saved', found && before === after, { found, same: before === after, length: before?.length });
+  ok('SAVED (control): exporting changes nothing she has saved', found && before === after, { found, same: before === after, length: before?.length, changed: diffRows(before, after) });
 
   await openPage('solo');
   const solo = await download('.publish-fountain');
