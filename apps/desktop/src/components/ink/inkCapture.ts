@@ -2,6 +2,7 @@ import type { MutableRefObject } from 'react';
 import { darkSheetInk, inkColor, nearestNib, nibWidth, renderStroke } from '../../store/ink';
 import type { Stroke, StrokePoint } from '../../types';
 import { inkOriginY, paintBox, paintCommitted, syncCanvas, type InkPen } from '../InkStratum';
+import { inMargin, outsideColumn, paintMargins, paperOf } from './inkMargins';
 
 // VISUAL 1a.1 - THE INPUT THAT MAKES STROKES, moved here verbatim from InkStratum's `edit` effect so it is fetched on the first INK open and never before. InkStratum attaches it
 // while its permission is `edit`; everything it touches is handed in, and the returned function detaches every listener.
@@ -66,6 +67,8 @@ export function attachCapture(h: CaptureHost): () => void {
     const stroke = activeStrokeRef.current;
     const rect = captureRectRef.current;
     if (!stroke || !rect) return;
+    // a stroke that has left the column is shown on the paper's layer as it is drawn (the column's own canvases end at its edges)
+    if (outsideColumn(sheet, [stroke])) paintMargins(sheet, [...strokesRef.current, stroke]);
     const oy = inkOriginY(sheet, rect);   // measured from the text [InkStratum §8]
     const box = paintBox(sheet, rect);
     if (stroke.eraser) {
@@ -191,6 +194,7 @@ export function attachCapture(h: CaptureHost): () => void {
     // committed canvas with no matching entry in strokesRef; repaint from
     // the authoritative array to undo the stray in-progress rub-out.
     if (wasErasing) paintCommitted(committedRef.current, sheet, strokesRef.current);
+    else paintMargins(sheet, strokesRef.current);   // the abandoned stroke leaves the margins too
   };
   const onCancel = (e: PointerEvent) => {
     if (e.pointerId !== activeId) return;
@@ -233,6 +237,10 @@ export function attachCapture(h: CaptureHost): () => void {
   // it — which a window listener would otherwise not guarantee.
   const opts = { passive: false, capture: true } as const;
   sheet.addEventListener('pointerdown', onDown, opts);
+  // INK REACHES THE PAPER'S EDGE (Nov 30): a press in the paper's margins is outside the sheet, so it is heard on the paper
+  const paper = paperOf(sheet);
+  const onPaperDown = (e: PointerEvent) => { if (inMargin(sheet, e)) onDown(e); };
+  paper?.addEventListener('pointerdown', onPaperDown, opts);
   window.addEventListener('pointermove', onMove, opts);
   window.addEventListener('pointerup', onUp, opts);
   window.addEventListener('pointercancel', onCancel, opts);
@@ -242,6 +250,7 @@ export function attachCapture(h: CaptureHost): () => void {
   sheet.addEventListener('pointerleave', onLeave, hoverOpts);
   return () => {
     sheet.removeEventListener('pointerdown', onDown, opts);
+    paper?.removeEventListener('pointerdown', onPaperDown, opts);
     window.removeEventListener('pointermove', onMove, opts);
     window.removeEventListener('pointerup', onUp, opts);
     window.removeEventListener('pointercancel', onCancel, opts);

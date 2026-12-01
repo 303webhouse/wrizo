@@ -73,6 +73,11 @@ const rectOf = (sel) => `(() => { const el = document.querySelector(${JSON.strin
 const TEXTBOX = `(() => { const el = document.querySelector('${SHEET}'); if (!el) return null; const r = el.getBoundingClientRect(); const k = el.offsetWidth > 0 ? r.width / el.offsetWidth : 1;
   const pt = (parseFloat(getComputedStyle(el).paddingTop) || 0) * k; return { left: r.left, right: r.right, top: r.top + pt, bottom: r.bottom, width: r.width, height: r.height - pt }; })()`;
 
+// the PAPER's left and top edges in the stroke frame (Nov 30 review section 12: where a moved group now stops)
+const PAPEREDGE = `(() => { const p = document.querySelector('.mode-page'), sc = document.querySelector('.mode-scroll'), el = document.querySelector('${SHEET}'); if (!p || !sc || !el) return null; const pr = p.getBoundingClientRect(), r = el.getBoundingClientRect();
+  const pt = (parseFloat(getComputedStyle(el).paddingTop) || 0) * (el.offsetWidth > 0 ? r.width / el.offsetWidth : 1); return { x: (pr.left - r.left) / r.width, y: -(pt + (sc.getBoundingClientRect().top - pr.top)) / r.width }; })()`;
+const i126Edge = {};
+
 const present = (app, sel) => app.evalJs(`!!document.querySelector(${JSON.stringify(sel)})`);
 const where = (app) => app.evalJs(`({ hash: location.hash,
   editor: !!document.querySelector('${EDITOR}'), sheet: !!document.querySelector('${SHEET}'),
@@ -490,9 +495,14 @@ await withHarness(async (app) => {
   await sleep(900);
   const clamped = await strokesOf(app, clampId);
   const cAfter = bboxOf(clamped[0].points);
-  ok('C8: a group shoved past the sheet\'s edge STOPS at it — x never below 0, y never below 0 — and it still MOVED (FX17\'s law: a limit stops, it never relocates, and it never freezes the gesture outright)',
-    cAfter.x0 >= -1e-9 && cAfter.y0 >= -1e-9 && cAfter.x0 < cBefore.x0,
-    JSON.stringify({ cBefore, cAfter }));
+  // ---- PARKED VERBATIM - SUPERSEDED (Nov 30, Nick's review section 12: "Ink is no longer held to the text margins"; FIX): on a Page the limit is the PAPER's edge, not the text column's. Kept below, no longer run; the successor follows. ----
+  // ok('C8: a group shoved past the sheet\'s edge STOPS at it — x never below 0, y never below 0 — and it still MOVED (FX17\'s law: a limit stops, it never relocates, and it never freezes the gesture outright)',
+  //   cAfter.x0 >= -1e-9 && cAfter.y0 >= -1e-9 && cAfter.x0 < cBefore.x0,
+  //   JSON.stringify({ cBefore, cAfter }));
+  const edge8 = await app.evalJs(PAPEREDGE);
+  i126Edge.c8 = !!edge8 && edge8.x < -0.05 && cAfter.x0 >= edge8.x - 0.004 && cAfter.y0 >= edge8.y - 0.004 && cAfter.x0 < -0.05 && cAfter.x0 < cBefore.x0;
+  ok('C8-B: a group shoved past the text column goes on into the margin, never past the PAPER\'s edge (left or top), and it still MOVED (a limit stops, it never relocates)',
+    i126Edge.c8, JSON.stringify({ edge: edge8, cBefore, cAfter }));
 
   // ==========================================================================
   // C8b — THE ORDINARY CASE THAT PROVED THE DEFECT. C8 releases off the
@@ -518,9 +528,14 @@ await withHarness(async (app) => {
   await app.mouseUp(ivEnd.x, ivEnd.y);
   await sleep(900);
   const ivAfter = bboxOf((await strokesOf(app, inVpId))[0].points);
-  ok('C8b: a drag RELEASED PAST THE SHEET\'S EDGE BUT INSIDE THE VIEWPORT is COMMITTED — the group moves left and stops AT the edge. Before the fix this exact gesture lost the move: the release never reached the sheet (measured: capture-got 0, release-on-sheet 0, persisted false)',
-    ivEnd.x > 0 && ivAfter.x0 < ivBefore.x0 && ivAfter.x0 >= -1e-9,
-    JSON.stringify({ ivEnd, ivBefore, ivAfter }));
+  // ---- PARKED VERBATIM - SUPERSEDED (Nov 30, review section 12, as C8 above): the release past the column is still committed, but the group now stops at the PAPER's edge. Kept below, no longer run; the successor follows. ----
+  // ok('C8b: a drag RELEASED PAST THE SHEET\'S EDGE BUT INSIDE THE VIEWPORT is COMMITTED — the group moves left and stops AT the edge. Before the fix this exact gesture lost the move: the release never reached the sheet (measured: capture-got 0, release-on-sheet 0, persisted false)',
+  //   ivEnd.x > 0 && ivAfter.x0 < ivBefore.x0 && ivAfter.x0 >= -1e-9,
+  //   JSON.stringify({ ivEnd, ivBefore, ivAfter }));
+  const edge8b = await app.evalJs(PAPEREDGE);
+  i126Edge.c8b = !!edge8b && ivEnd.x > 0 && ivAfter.x0 < ivBefore.x0 && ivAfter.x0 < -0.05 && ivAfter.x0 >= edge8b.x - 0.004;
+  ok('C8b-B: a drag RELEASED PAST THE TEXT COLUMN but inside the viewport is COMMITTED - the group moves into the margin and never past the PAPER\'s edge',
+    i126Edge.c8b, JSON.stringify({ edge: edge8b, ivEnd, ivBefore, ivAfter }));
 
   // AND THE DRAG IS NOT LEFT STUCK. A lost release used to leave the drag live,
   // so the ink followed the next buttonless mouse movement. Move with no button
@@ -690,11 +705,14 @@ console.log(JSON.stringify(checks, null, 2));
 const parkedChecks = [];
 if (process.env.HARNESS_PARKED === '1') parkedChecks.push({ name: 'PARKED (was the driver safePen: "fractions of the whole .wz-ink-sheet") - polish #10 item 5: in the zoom the sheet reaches over the scroller\'s start offset (its text starts below its top); successor: the same fractions on the sheet\'s text box',
   pass: i126Aim.length > 0 && i126Aim.some((a) => a.zoom === 'true' && a.text.top > a.sheet.top), detail: JSON.stringify(i126Aim.slice(0, 4)) });
+if (process.env.HARNESS_PARKED === '1') parkedChecks.push(
+  { name: 'PARKED (was C8: "a group shoved past the sheet\'s edge STOPS at it - x never below 0, y never below 0") - Nov 30 review section 12, ink reaches the paper\'s edge; successor C8-B', pass: !!i126Edge.c8, detail: 'C8-B' },
+  { name: 'PARKED (was C8b: "a drag released past the sheet\'s edge ... stops AT the edge") - the same ruling; successor C8b-B', pass: !!i126Edge.c8b, detail: 'C8b-B' });
 if (process.env.HARNESS_PARKED === '1') {
   // eslint-disable-next-line no-console
   console.log(JSON.stringify(parkedChecks, null, 2));
   // eslint-disable-next-line no-console
-  console.log(`\nITEM126 PARKED: ${parkedChecks.every((c) => c.pass) ? 'PASS' : 'FAIL'} (${parkedChecks.length} checks) — HARNESS_PARKED=1 armed; item126.mjs parks ONE of its own (the driver: fractions of the whole sheet, polish #10 item 5).`);
+  console.log(`\nITEM126 PARKED: ${parkedChecks.every((c) => c.pass) ? 'PASS' : 'FAIL'} (${parkedChecks.length} checks) — HARNESS_PARKED=1 armed; item126.mjs parks THREE of its own (the driver: fractions of the whole sheet, polish #10 item 5; C8 and C8b: the old stop at the text column, Nov 30 review section 12).`);
 }
 
 const pass = checks.every((c) => c.pass);
