@@ -69,7 +69,10 @@ function arborDay(): boolean {
 }
 /** The page tone IN FORCE: the saved choice, except light in Arbor's day room (Nick, Nov 18). */
 export function effectivePage(prefs: ThemePrefs = current): PageTone {
-  if (picked) return picked;   // her own page colour (store/themeColours.ts) sets the tone whatever the row says (Fable, Dec 1)
+  return picked ?? rowTone(prefs);   // her own page colour (store/themeColours.ts) sets the tone whatever the row says (Fable, Dec 1)
+}
+/** The tone the Page row and the room would give, a page colour of hers aside: what the first Page swatch gives back. */
+function rowTone(prefs: ThemePrefs): PageTone {
   if (held) return held;   // #109: held while she writes
   return arborDay() ? 'light' : prefs.page;
 }
@@ -153,7 +156,7 @@ export function useThemePrefs(): ThemePrefs {
 }
 
 // the page tone in force and whether it is hers to choose, for the rows that offer or read it (they re-render when the room moves it)
-export function usePageTone(): { page: PageTone; forced: boolean; taken: boolean } {
+export function usePageTone(): { page: PageTone; forced: boolean; taken: boolean; row: PageTone } {
   const prefs = useThemePrefs();
   const [, tick] = useState(0);
   useEffect(() => {
@@ -161,7 +164,7 @@ export function usePageTone(): { page: PageTone; forced: boolean; taken: boolean
     toneSubs.add(fn);
     return () => { toneSubs.delete(fn); };
   }, []);
-  return { page: effectivePage(prefs), forced: pageToneForced(), taken: pageToneTaken() };
+  return { page: effectivePage(prefs), forced: pageToneForced(), taken: pageToneTaken(), row: rowTone(prefs) };
 }
 
 // Test/inspection seam (the resumeVocab.ts / wrizoVocab pattern).

@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { SWATCHES, fitPick, setColour, useColour, type ColourKey } from '../../store/themeColours';
+import { SWATCHES, TODAY_PAGE, fitPick, setColour, toneOf, useColour, type ColourKey } from '../../store/themeColours';
+import { usePageTone } from '../../store/themePrefs';
 import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
 import { setDistractionFree, setFlourishOff, setScreenTears, useDistractionFree, useFlourishChosen, useScreenTears } from '../../store/flourish';
 import { setCustomOn, useCustomOn, type CustomKey } from '../../store/themeCustom';
@@ -64,11 +65,17 @@ function CustomRow({ id, name, hint, t, off }: { id: CustomKey; name: DeskTermId
 
 // A COLOUR PICKER (themes-panel-v1.png): the row's name with the chosen colour's own, three swatches and "+" (the browser's own picker). The first swatch is
 // today's look. Distraction Free leaves colours alone, so these rows stay hers while it is on.
+// THE FIRST PAGE SWATCH is today's own page, which follows the Page row: its dot is that page's colour, and it keeps the drawn name only while the row stands at
+// the drawn tone ("Navy" on a dark page); at the other tone it says "As set above".
 const COLOUR_NAME: Record<ColourKey, DeskTermId> = { tabs: 'themesTabs', page: 'themesPagePick', accent: 'themesAccent' };
 function ColourRow({ theme, k, t }: { theme: ThemeId; k: ColourKey; t: T }) {
   const value = useColour(theme, k);
   const [moved, setMoved] = useState<string | null>(null);   // what her own pick was moved to, said once in one line
   const swatches = SWATCHES[theme][k] ?? [];
+  const { row } = usePageTone();
+  const drawn = k !== 'page' || !swatches[0] || toneOf(swatches[0].hex) === row;
+  const nameOf = (i: number): DeskTermId => (i === 0 && !drawn ? 'themesAsSet' : swatches[i].name);
+  const dotOf = (i: number): string => (i === 0 && k === 'page' ? (value ? TODAY_PAGE[theme][row] : 'var(--paper)') : swatches[i].hex);
   const at = value ? swatches.findIndex((s) => s.hex === value) : 0;
   const pick = (i: number) => { setMoved(null); setColour(theme, k, i === 0 ? undefined : swatches[i].hex); };
   const own = (raw: string) => {
@@ -81,12 +88,12 @@ function ColourRow({ theme, k, t }: { theme: ThemeId; k: ColourKey; t: T }) {
       <div className="wz-tc-row">
         <span className="wz-tc-label">
           <span className="wz-tc-name" id={`wz-tc-${k}`}>{t(COLOUR_NAME[k])}</span>
-          <span className="wz-tc-hint">{t(at < 0 ? 'themesOwn' : swatches[at].name)}</span>
+          <span className="wz-tc-hint">{t(at < 0 ? 'themesOwn' : nameOf(at))}</span>
         </span>
         <span className="wz-tc-swatches" role="group" aria-labelledby={`wz-tc-${k}`}>
           {swatches.map((s, i) => (
-            <button key={s.name} type="button" className="wz-tc-swatch" data-swatch={i} aria-pressed={at === i} aria-label={t(s.name)} title={t(s.name)}
-              style={{ background: s.hex }} onClick={() => pick(i)} />
+            <button key={s.name} type="button" className="wz-tc-swatch" data-swatch={i} aria-pressed={at === i} aria-label={t(nameOf(i))} title={t(nameOf(i))}
+              style={{ background: dotOf(i) }} onClick={() => pick(i)} />
           ))}
           <label className="wz-tc-own" data-on={at < 0 ? 'true' : undefined} title={t('themesOwnPick')} style={at < 0 ? { background: value } : undefined}>
             <span aria-hidden="true">+</span>
