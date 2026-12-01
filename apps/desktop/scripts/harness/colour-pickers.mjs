@@ -14,7 +14,7 @@ const J = (v) => JSON.stringify(v);
 // the swatches as the Wrizors drew them (themes-panel-v1.png); tabs are the app's own cloths (ruling A: today's three, all olive, all blue)
 const THEMES = [
   { id: 'plateau', name: 'Arbor', query: '?arbor2room=day', colours: ['tabs', 'page', 'accent'], page: ['#FBF7EC', '#FFFFFF', '#F3EBD8'], accent: ['#C9D19F', '#E0B66A', '#B9AA8C'], first: { tabs: 'Garden', page: 'Cream', accent: 'Olive' } },
-  { id: 'flux', name: 'Flux', query: '', colours: ['page'], page: ['#0D1927', '#101418', '#E7F4F1'], first: { page: 'Navy' } },
+  { id: 'flux', name: 'Flux', query: '', colours: ['page'], page: ['#0D1927', '#101418', '#E7F4F1'], first: { page: 'As set above' } },
   { id: 'machina', name: 'Machina', query: '', colours: ['accent', 'page'], page: ['#FFFFFF', '#F6F4EE', '#1A1D25'], accent: ['#9DB8CF', '#D9C27A', '#A9B8A0'], first: { accent: 'Steel', page: 'White' } },
 ];
 
@@ -41,6 +41,7 @@ const PROBE = `(() => {
     rows: rows.map((r) => r.getAttribute('data-tc-colour')),
     picked: Object.fromEntries(rows.map((r) => [r.getAttribute('data-tc-colour'), [...r.querySelectorAll('button[data-swatch]')].findIndex((b) => b.getAttribute('aria-pressed') === 'true')])),
     counts: Object.fromEntries(rows.map((r) => [r.getAttribute('data-tc-colour'), [r.querySelectorAll('button[data-swatch]').length, r.querySelectorAll('input[type="color"]').length]])),
+    dot0: (() => { const b = document.querySelector('[data-tc-colour="page"] button[data-swatch="0"]'); return b ? rgb(getComputedStyle(b).backgroundColor) : null; })(),
     names: Object.fromEntries(rows.map((r) => [r.getAttribute('data-tc-colour'), r.querySelector('.wz-tc-hint')?.textContent ?? null])),
     notes: [...document.querySelectorAll('[data-tc-moved]')].map((e) => e.textContent),
     toneRowOff: toneRow.length ? toneRow.every((b) => b.matches(':disabled')) : null,
@@ -89,6 +90,14 @@ await withHarness(async (app) => {
     const p = await S();
     ok(`${t.name} P1: under the switches, ${t.colours.join(', ')} - each three swatches and "+", the first one chosen and named`, J(p.rows) === J(t.colours) && t.colours.every((k) => J(p.counts[k]) === J([3, 1]) && p.picked[k] === 0 && p.names[k] === t.first[k]), { rows: p.rows, counts: p.counts, picked: p.picked, names: p.names });
     ok(`${t.name} P2: nothing saved by looking, and the page is as it was`, p.custom === null || !(t.id in p.custom) || J(p.custom[t.id]) === '{}', { custom: p.custom, bg: p.bg });
+
+    ok(`${t.name} P3: the first Page swatch is today's own page, the colour on the screen`, near(p.dot0, p.bg), { dot: p.dot0, page: p.bg });
+    if (t.id === 'flux') {
+      const row = async (word) => { await ev(`[...document.querySelectorAll('.wz-theme-picker-field button')].find((b) => b.textContent.trim() === ${J(word)})?.click()`); await sleep(600); return S(); };
+      const d = await row('Dark');
+      ok('Flux P4: with the Page row on Dark the first swatch is Navy, the colour on the screen', d.names.page === 'Navy' && near(d.dot0, d.bg) && d.tone === 'dark', { name: d.names.page, dot: d.dot0, page: d.bg });
+      await row('Light');
+    }
 
     for (const i of [1, 2]) {
       await swatch('page', i);
