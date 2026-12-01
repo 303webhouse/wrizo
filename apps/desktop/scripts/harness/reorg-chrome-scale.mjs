@@ -127,6 +127,7 @@ await withHarness(async (app) => {
     }
     await toggle(app, '.wz-sliver-grip', '.wz-sliver', true);
     R.front = { panel: await app.evalJs(box('.wz-sliver-panel')), tab: await app.evalJs(box('.wz-sliver [role="tab"]')), spill: await app.evalJs(SPILL('.wz-sliver-panel')) };
+    console.log('SPILLWHO ' + w + ' ' + JSON.stringify(await app.evalJs("(() => { const p = document.querySelector('.wz-sliver-panel'); if (!p) return null; const pr = p.getBoundingClientRect(); return { panel: [pr.left, pr.right], who: [...p.querySelectorAll('button, input, select, [role=tab]')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.right > pr.right + 1; }).map((e) => ({ tag: e.tagName, cls: String(e.className).slice(0, 60), text: (e.textContent || e.getAttribute('aria-label') || '').trim().slice(0, 30), l: Math.round(e.getBoundingClientRect().left), r: Math.round(e.getBoundingClientRect().right), up: String(e.parentElement.className).slice(0, 60) })) }; })()")));
     R.page1 = await app.evalJs(PAGE);
     await toggle(app, '.wz-sliver-grip', '.wz-sliver', false);
     R.page2 = await app.evalJs(PAGE);
