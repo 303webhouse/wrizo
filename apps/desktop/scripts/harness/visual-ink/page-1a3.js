@@ -99,7 +99,9 @@
     await tab('ink');
     await until(() => !!q('.wz-ink-face'));
     await sleep(300);
-    const docs = all('.desk-frame-strip button').find((b) => b.textContent.trim() === 'Docs');
+    // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the rail's Docs door reads Pages; it is found by its data-category. The original, verbatim:
+    //   const docs = all('.desk-frame-strip button').find((b) => b.textContent.trim() === 'Docs');
+    const docs = q('.desk-frame-strip button[data-category="reorg-docs"]');
     if (docs) docs.click();
     await sleep(1200);
     ok('P10: another panel taking the drawer\'s place puts the pen down - she is never left in ink with no menu, typing into nothing', !!docs && !open() && paper() !== 'ink', { docs: !!docs, open: open(), paper: paper() });

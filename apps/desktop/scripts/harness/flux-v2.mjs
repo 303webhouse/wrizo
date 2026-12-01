@@ -175,7 +175,9 @@ async function suite(M, mk = () => load()) {
   const census2 = census.filter((id) => !LX2_ALLOW.includes(id));
   keep('LX2b', census2.length === 0 && LX2_ALLOW.every((id) => census.includes(id)),
     `${census2.length} still name an Arbor noun: ${census2.slice(0, 8).join(', ')}; allowed and still Arbor: ${LX2_ALLOW.filter((id) => census.includes(id)).join(', ') || 'none (stale allowance)'}`);
-  keep('LX3', M.formsFor('flux', 'plan').one === 'Circuit' && M.formsFor('flux', 'plan').many === 'Circuits' && M.formsFor('flux', 'freewrite').one === 'Wire In' && M.formsFor('flux', 'publish').one === 'Uplink', JSON.stringify(M.formsFor('flux', 'plan')));
+  // ---- PARKED - SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: the noun forms read the same in every theme): the original, verbatim, no longer runs; its successor follows.
+  // keep('LX3', M.formsFor('flux', 'plan').one === 'Circuit' && M.formsFor('flux', 'plan').many === 'Circuits' && M.formsFor('flux', 'freewrite').one === 'Wire In' && M.formsFor('flux', 'publish').one === 'Uplink', JSON.stringify(M.formsFor('flux', 'plan')));
+  keep('LX3b', M.formsFor('flux', 'plan').one === 'Plan' && M.formsFor('flux', 'plan').many === 'Plans' && M.formsFor('flux', 'freewrite').one === 'Free write' && M.formsFor('flux', 'publish').one === 'Publish', JSON.stringify(M.formsFor('flux', 'plan')));
   // ---- PARKED - SUPERSEDED by the Rack to Drive word (Nick, Nov 11; the Wrizors' strings, Fable): the original, verbatim, no longer runs; its successor follows.
   // keep('LX4', M.deskTerm('placeRootName', 'flux') === 'Root' && M.deskTerm('placeRootName', 'plateau') === 'Top Drawer', `${M.deskTerm('placeRootName', 'flux')} / ${M.deskTerm('placeRootName', 'plateau')}`);
   keep('LX4c', M.deskTerm('switcherUnsorted', 'flux') === 'Orphans' && M.deskTerm('pageHomeLoose', 'flux') === 'Orphans' && M.deskTerm('switcherUnsorted', 'plateau') === 'Unsorted' && M.deskTerm('drawerPlaceJournal', 'flux') === 'Log', `the unfiled place is NAMED Orphans in Flux (${M.deskTerm('switcherUnsorted', 'flux')} / ${M.deskTerm('pageHomeLoose', 'flux')}), Arbor keeps Unsorted (${M.deskTerm('switcherUnsorted', 'plateau')}), the Log keeps its own word (${M.deskTerm('drawerPlaceJournal', 'flux')})`);   // the Drive word's second ruling (Nov 11, Fable)
@@ -203,7 +205,9 @@ async function suite(M, mk = () => load()) {
   keep('IC4', !!rects && same(rects, [{ x: 0, y: 0, w: 1 }, { x: 2, y: 0, w: 1 }, { x: 0, y: 1, w: 3 }]), JSON.stringify(rects));
 
   // RO - readouts
-  keep('RO1', M.docReadout && M.docReadout(3, 'Ch 3') === 'DOC 03 // Ch 3' && M.docReadout(12, 'Notes') === 'DOC 12 // Notes' && M.docReadout(120, 'x') === 'DOC 120 // x', M.docReadout && M.docReadout(3, 'Ch 3'));
+  // ---- PARKED - SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: the page-frame readout reads PAGE nn // title): the original, verbatim, no longer runs; its successor follows.
+  // keep('RO1', M.docReadout && M.docReadout(3, 'Ch 3') === 'DOC 03 // Ch 3' && M.docReadout(12, 'Notes') === 'DOC 12 // Notes' && M.docReadout(120, 'x') === 'DOC 120 // x', M.docReadout && M.docReadout(3, 'Ch 3'));
+  keep('RO1b', M.docReadout && M.docReadout(3, 'Ch 3') === 'PAGE 03 // Ch 3' && M.docReadout(12, 'Notes') === 'PAGE 12 // Notes' && M.docReadout(120, 'x') === 'PAGE 120 // x', M.docReadout && M.docReadout(3, 'Ch 3'));
   keep('RO2', M.trackReadout && M.trackReadout(3, 14) === 'TRK 3/14' && M.trackReadout(1, 1) === 'TRK 1/1', M.trackReadout && M.trackReadout(3, 14));
   keep('RO3', M.coordReadout && M.coordReadout(0.056, 0.07) === 'X 056 · Y 070' && M.coordReadout(0.0004, 0) === 'X 000 · Y 000' && M.coordReadout(1.3, 0.9996) === 'X 999 · Y 999' && M.coordReadout(-0.2, 0.5) === 'X 000 · Y 500', M.coordReadout && M.coordReadout(0.056, 0.07));
   // ---- PARKED - SUPERSEDED by the Rack to Drive word (Nick, Nov 11; the Wrizors' strings, Fable): the original, verbatim, no longer runs; its successor follows.
@@ -215,7 +219,9 @@ async function suite(M, mk = () => load()) {
   // Kept VERBATIM below and no longer run; the live successor follows.
   //
   // keep('RO6', M.hintFor && M.hintFor('board') === null && M.hintFor('nope') === null && Object.keys(H).sort().join() === 'prose,wireIn', 'a board hint lands with the Inputs work after step 3; no other string can be shown');
-  keep('RO6b', M.hintFor && M.hintFor('board') === 'DRAG A NODE ▪ DRAG ITS INPUT TO CONNECT' && M.HINTS.board === M.hintFor('board') && M.hintFor('nope') === null && Object.keys(H).sort().join() === 'board,prose,wireIn', 'the board hint is the landed string; no other string can be shown');
+  // ---- PARKED - SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: the knob's word is Sources'): the original, verbatim, no longer runs; its successor follows.
+  // keep('RO6b', M.hintFor && M.hintFor('board') === 'DRAG A NODE ▪ DRAG ITS INPUT TO CONNECT' && M.HINTS.board === M.hintFor('board') && M.hintFor('nope') === null && Object.keys(H).sort().join() === 'board,prose,wireIn', 'the board hint is the landed string; no other string can be shown');
+  keep('RO6c', M.hintFor && M.hintFor('board') === 'DRAG A NODE ▪ DRAG ITS SOURCE TO CONNECT' && M.HINTS.board === M.hintFor('board') && M.hintFor('nope') === null && Object.keys(H).sort().join() === 'board,prose,wireIn', 'the board hint is the landed string; no other string can be shown');
   keep('RO7', M.shouldAcquire && M.shouldAcquire(null, 'a') === true && M.shouldAcquire('a', 'a') === false && M.shouldAcquire('a', 'b') === true && M.shouldAcquire('a', null) === false, 'once per page open');
   keep('RO8', M.isDefaultRoot && M.isDefaultRoot({ id: 'top-drawer-u1', name: 'Top Drawer' }) === true && M.isDefaultRoot({ id: 'top-drawer-u1', name: 'The Late Ferry' }) === false && M.isDefaultRoot({ id: 'd2', name: 'Top Drawer' }) === false, 'Root only while the top drawer is still the default');
 
@@ -352,8 +358,11 @@ const SRC_MUT = [
   // Kept VERBATIM below and no longer run; the live successor follows.
   //
   // { name: 'the board gets a hint before step 3', file: 'store/fluxReadouts.ts', find: /if \(surface === 'prose'\) return HINTS\.prose;/, to: "if (surface === 'prose' || surface === 'board') return HINTS.prose;", red: ['RO6'] },
-  { name: 'the board hint is replaced by the prose line', file: 'store/fluxReadouts.ts', find: /if \(surface === 'board'\) return HINTS\.board;/, to: "if (surface === 'board') return HINTS.prose;", red: ['RO6b'] },
-  { name: 'DOC loses its zero padding', file: 'store/fluxReadouts.ts', find: /pad\(n, 2\)/, to: 'String(n)', red: ['RO1'] },
+  // ---- PARKED - SUPERSEDED (Nov 30, one set of words): RO6b and RO1 are parked, so these two mutants' red sets move to the successors RO6c and RO1b. Kept VERBATIM and no longer run:
+  // { name: 'the board hint is replaced by the prose line', file: 'store/fluxReadouts.ts', find: /if \(surface === 'board'\) return HINTS\.board;/, to: "if (surface === 'board') return HINTS.prose;", red: ['RO6b'] },
+  // { name: 'DOC loses its zero padding', file: 'store/fluxReadouts.ts', find: /pad\(n, 2\)/, to: 'String(n)', red: ['RO1'] },
+  { name: 'the board hint is replaced by the prose line [one-words successor]', file: 'store/fluxReadouts.ts', find: /if \(surface === 'board'\) return HINTS\.board;/, to: "if (surface === 'board') return HINTS.prose;", red: ['RO6c'] },
+  { name: 'DOC loses its zero padding [one-words successor]', file: 'store/fluxReadouts.ts', find: /pad\(n, 2\)/, to: 'String(n)', red: ['RO1b'] },
   { name: 'a coordinate is not clamped at 999', file: 'store/fluxReadouts.ts', find: /Math\.min\(999, /, to: 'Math.min(9999, ', red: ['RO3'] },
   { name: 'Root replaces a renamed top drawer', file: 'store/place.ts', find: /&& d\.name === DEFAULT_TOP_NAME/, to: '', red: ['RO8'] },
   { name: 'one pixel of the Rack icon flips', file: 'store/themeIcons.ts', find: /\n'\.##############\.',\n'\.#\.\.\.\.\.\.\.\.\.\.\.\.#\.',\n'\.#\.######\.\.##\.#\.',/, to: "\n'.##############.',\n'.#............#.',\n'.#.#######.##.#.',", red: ['IC1'] },
@@ -554,7 +563,9 @@ const cascade = rd('components/Cascade.tsx'), placeBlock = rd('components/PlaceB
 ok('P1 the icon seam is generic: ThemeIcon reads the theme and the icon id, asks themeIcon(), and falls back to the caller\'s own icon when the theme has no set', /themeIcon\(/.test(iconSrc) && /useTheme\(/.test(iconSrc) && /fallback/.test(iconSrc), '');
 ok('P2 the rail, the place block and the pop-out all draw through ThemeIcon (TOOLS adds Arbor and Machina sets to the seam later)', /<ThemeIcon/.test(cascade) && /<ThemeIcon/.test(placeBlock) && /<ThemeIcon/.test(popout), '');
 ok('P3 the readouts recede with the rest of the chrome: they carry chrome-fade', /chrome-fade/.test(readoutsSrc), '');
-ok('P4 the readouts speak only from the readout module: DOC / TRK / RACK / hint strings are built by docReadout, trackReadout, rackReadout and hintFor - no string literal of its own', /docReadout\(/.test(readoutsSrc) && /trackReadout\(/.test(readoutsSrc) && /hintFor\(/.test(readoutsSrc) && !/'TYPE —|'FORWARD ONLY/.test(readoutsSrc), '');
+// SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: the page frame's position reads SECTION n/m, built by sectionReadout; trackReadout stays for the deck Walk): the original, verbatim:
+// ok('P4 the readouts speak only from the readout module: DOC / TRK / RACK / hint strings are built by docReadout, trackReadout, rackReadout and hintFor - no string literal of its own', /docReadout\(/.test(readoutsSrc) && /trackReadout\(/.test(readoutsSrc) && /hintFor\(/.test(readoutsSrc) && !/'TYPE —|'FORWARD ONLY/.test(readoutsSrc), '');
+ok('P4 [successor] the readouts speak only from the readout module: PAGE / SECTION / RACK / hint strings are built by docReadout, sectionReadout, rackReadout and hintFor - no string literal of its own', /docReadout\(/.test(readoutsSrc) && /sectionReadout\(/.test(readoutsSrc) && /hintFor\(/.test(readoutsSrc) && !/'TYPE —|'FORWARD ONLY/.test(readoutsSrc), '');
 ok('P5 the acquire runs once per page open and only above Ambiance 0 (shouldAcquire + effectiveAmbianceDial)', /shouldAcquire\(/.test(readoutsSrc) && /effectiveAmbianceDial\(/.test(readoutsSrc), '');
 ok('P6 the Root substitution is render-time only: PlaceBlock and the pop-out name the place through isDefaultRoot + placeRootName, and nothing writes the drawer\'s name', /isDefaultRoot\(/.test(placeBlock) && /placeRootName/.test(placeBlock) && /isDefaultRoot\(/.test(popout), '');
 const sliverSrc = rd('components/Sliver.tsx'), modeStageSrc = rd('components/ModeStage.tsx');
