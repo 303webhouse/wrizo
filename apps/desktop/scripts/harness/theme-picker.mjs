@@ -222,6 +222,9 @@ await withHarness(async (app) => {
   }
   ok('D6 [panel successor]: a real (CDP-trusted) Shift+Tab walk back from the Page toggle takes the three open cards, none of them a shut one',
     focusedBeforeTab === 'Light' && walk.join() === 'flux,machina,arbor', JSON.stringify({ focusedBeforeTab, walk }));
+  // (fixture, Nov 30: the old forward walk ended on the current theme's tile and the checks below start from there. The walk back ends on Arbor,
+  // where the Enter below would pick Arbor, so focus is put back on the Flux tile. No assertion changed.)
+  await app.evalJs("(() => { const c = document.querySelector('.wz-theme-card-flux'); c?.scrollIntoView({ block: 'nearest' }); c?.focus(); })()");
 
   // Separately: a disabled element refuses focus outright (stronger than any tabIndex reading),
   // and a trusted Enter/Space in that state changes nothing.

@@ -33,8 +33,6 @@
 .wz-tc-seg button[aria-pressed='true']{ color:var(--text-hi); box-shadow:inset 0 0 0 1px var(--accent-rest); }
 .wz-tc-info:focus-visible, .wz-tc-switch:focus-visible, .wz-tc-fold:focus-visible, .wz-tc-seg button:focus-visible{ outline:2px solid var(--accent-rest); outline-offset:1px; }
 
-/* CUSTOMIZE'S SWITCHES THAT ARE A SHEET'S TO OBEY (store/themeCustom.ts marks <html>). Pergola shadow: the day room's and the page's shade. Leaves: the shade
-   stays and its leaves stand still. Grid: the faint ring of grid round Flux's page and board. */
-:root[data-arbor2][data-theme='plateau'][data-tc-no-pergola-shadow] :is(.arbor2-pergola, .arbor2-pagesh, .arbor2-sun){ display:none !important; }
-:root[data-arbor2][data-theme='plateau'][data-tc-no-leaves] :is(.arbor2-pergola, .arbor2-pagesh) .wz-leaf{ animation:none !important; }
+/* CUSTOMIZE'S GRID (store/themeCustom.ts marks <html>): the faint ring of grid round Flux's page and board. Arbor's two switches are obeyed in
+   arbor-v2.css, so that no rule of the mockup is loaded with the flag off (arbor2-1 F1). */
 :root[data-theme='flux'][data-tc-no-grid] .flux-frame{ background:none !important; }

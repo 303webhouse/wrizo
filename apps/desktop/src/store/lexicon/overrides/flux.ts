@@ -267,5 +267,11 @@ export const FLUX_OVERRIDES = {
     mobileDocNoBoard: 'This Doc has no Circuit yet',
     mobileNoPart: 'No Track yet',   // the desk's word for a Part
     mobilePart: 'Track',
+    // THE THEMES PANEL (Nick's Nov 30 review §7): the same lines in Flux's words - a theme is a Skin, a page a doc (flux-v2 LX2b)
+    modeNoticeQuiet: 'Or turn on Distraction free in the Skin menu.',
+    themesDfStays: 'Stays: your doc, your words, the rail and top bar, and one still count line.',
+    themesGroundHint: 'the circuit current under the doc',
+    themesGridHint: 'the faint grid round the doc',
+    themesRunStripHint: 'the run meter under the doc',
   },
 } satisfies Partial<Record<ThemeId, Partial<Record<DeskTermId, string>>>>;
