@@ -12,9 +12,10 @@ import { REORG } from '../flag';
 import { ensureDoc } from '../parts';
 import { docOfPage, partOfRow, toPartHref } from './planPart';
 import { openInText } from '../pageStage';
-import { connectedBoardIds } from './planConnected';
 import type { PlanPreset } from './planPresets';
 import { PresetsMenu } from './PresetsMenu';
+import { PlanIcon } from './sourceIcons';
+import { openSplit, splitBlocked } from '../split/splitStore';
 import { loadPlanPreset } from './planPresetLoad';
 import { addPlanRow, indentPlanRow, movePlanRow, outdentPlanRow, placePlanRow, planRows, planShape, renamePlanRow, titleOfText, withPlanShape } from './planOps';
 import { useRowDrag } from '../useRowDrag';
@@ -54,9 +55,9 @@ let planRenders = 0;
 if (REORG && typeof window !== 'undefined') (window as unknown as { wrizoPlanRenders?: () => number }).wrizoPlanRenders = () => planRenders;
 
 // the parent re-renders with every page save (App's persistence subscription), and the entry it hands down is a new object each time: only the page's id matters here
-export const BackPlan = memo(BackPlanImpl, (a, b) => a.entry.id === b.entry.id);
+export const BackPlan = memo(BackPlanImpl, (a, b) => a.entry.id === b.entry.id && a.mode === b.mode && a.prose === b.prose);
 
-function BackPlanImpl({ entry }: { entry: JournalEntry }) {
+function BackPlanImpl({ entry, mode, prose }: { entry: JournalEntry; mode?: string; prose?: boolean }) {
   planRenders += 1;
   const { t } = useDeskLexicon();
   const navigate = useNavigate();
@@ -163,14 +164,17 @@ function BackPlanImpl({ entry }: { entry: JournalEntry }) {
   // Both open in Draft (Flux's Text), never Free Write (Wire In): #151, Nick, Nov 28, the same rule and path as the Guide's door (#146, reorg/pageStage.ts).
   // The press writes nothing for the Part (her first word births it and the link in one act); a page with no Doc of her own is made one first, as the Parts list's "New part" does.
   const docNow = docOfPage(pageId);
-  // THE GROUPS (planConnected.ts): each other board connected to this Page, its cards in THAT board's own order. A view: nothing here moves, renames or removes a card (that is done on the board itself); a group's row has the door and the tick only.
-  const groups = connectedBoardIds(pageId, snap.boardId).flatMap((bid) => {
-    const b = cache.journalEntries.find((e) => e.id === bid && !e.deletedAt);
-    if (!b) return [];
-    const first = titleOfText(b.text);
-    return [{ id: bid, board: b, title: first || t('reorgUntitled'), rows: planRows(liveBoxes(b.boxes), new Set(), (x) => (x.entryId ? titleOfText(getJournalEntry(x.entryId)?.text) : '')) }];
-  });
-  const toPart = (r: { boxId: string; title: string }, boardId: string | null = snap.boardId): void => {
+  // THE PLAN BOARD'S HEAD AND THE TWO DOORS (Nick's Nov 30 review, section 10: "At the top of The Plan: two icons only, full screen and split screen"; "It is clear which Board is the Plan Board"). The Plan lists the Plan
+  // Board's rows alone; every other board connected to the Page is listed in Sources (sourceKinds.ts). Both doors wait for a board: it is born with the Plan's first card, as before, and a press here saves nothing.
+  const planBoard = snap.boardId ? cache.journalEntries.find((e) => e.id === snap.boardId && !e.deletedAt) : undefined;
+  const planName = titleOfText(planBoard?.text);
+  const planCards = rows.length === 1 ? t('graftPlanCardsOne') : t('graftPlanCardsMany').replace('{n}', String(rows.length));
+  const splitWhy = splitBlocked(mode);
+  const splitNote = splitWhy === 'freewrite' ? t('reorgSplitNoFreewrite') : splitWhy === 'typewriter' ? t('reorgSplitNoTypewriter') : null;
+  const openFull = (): void => { if (!planBoard) return; flushNow(); navigate(routeForEntry(planBoard)); };
+  const openBeside = (): void => { if (planBoard && prose && !splitBlocked(mode)) openSplit(pageId, { entryId: planBoard.id }); };
+  const toPart = (r: { boxId: string; title: string }): void => {
+    const boardId = snap.boardId;
     flushNow();
     const have = partOfRow(boardId, r.boxId, docNow);
     if (have) { openInText(have.id); const e = getJournalEntry(have.id); if (e) navigate(routeForEntry(e)); return; }
@@ -187,18 +191,29 @@ function BackPlanImpl({ entry }: { entry: JournalEntry }) {
 
   return (
     <div className="wz-back-plan" data-back-plan="">
+      <div className="wz-plan-top" data-plan-top="">
+        <button type="button" className="wz-plan-icon" data-plan-full="" disabled={!planBoard} aria-label={t('reorgSplitFull')} title={t('reorgSplitFull')} onClick={openFull}><PlanIcon name="full" /></button>
+        <button type="button" className="wz-plan-icon" data-plan-split="" disabled={!planBoard || !prose || !!splitNote} aria-label={t('reorgPlanSplit')} title={splitNote ?? t('reorgPlanSplit')} onClick={openBeside}><PlanIcon name="split" /></button>
+      </div>
+      {planBoard && (
+        <div className="wz-plan-board" data-plan-board={planBoard.id}>
+          <span className="wz-plan-flag" data-plan-flag=""><PlanIcon name="flag" /></span>
+          <span className="wz-plan-board-name" data-plan-board-name="">{planName || t('graftPlanBoard')}</span>
+          {canWalk && (
+            <button type="button" className="wz-plan-icon" data-plan-walk="" aria-label={t('guideWalkOpenPlan')} title={t('guideWalkOpenPlan')} onClick={() => { flushNow(); openWalk(pageId); }}><PlanIcon name="walk" /></button>
+          )}
+          <span className="wz-plan-board-note" data-plan-board-note="">{planName ? `${t('graftPlanBoard')} · ${planCards}` : planCards}</span>
+        </div>
+      )}
       {publishing && (
         <label className="reorg-plan-include" data-plan-include="">
           <input type="checkbox" checked={includePlan && rows.length > 0} disabled={rows.length === 0} onChange={(e) => { setIncludePlan(pageId, e.target.checked); setDocSetting(pageId, { export: { includePlan: e.target.checked ? true : null } }); }} />
           <span>{rows.length === 0 ? t('reorgPlanIncludeNone') : t('reorgPlanInclude')}</span>
         </label>
       )}
-      {canWalk && (
-        <button type="button" className="wz-back-plan-btn wz-back-plan-walk" data-plan-walk="" onClick={() => { flushNow(); openWalk(pageId); }}>{t('guideWalkOpenPlan')}</button>
-      )}
-      {rows.length === 0 && groups.length === 0 ? (
+      {rows.length === 0 ? (
         <div className="wz-back-quiet" data-back-plan-empty="">{t('reorgPlanEmpty')}</div>
-      ) : rows.length === 0 ? null : (
+      ) : (
         <ol ref={listRef} className="wz-back-plan-list" aria-label={t('reorgBackPlan')}>
           {shownRows.map((r) => (
             <li key={r.boxId} className="wz-back-plan-row wz-grip-row" data-plan-row={r.boxId} data-plan-depth={r.depth} style={{ ['--grip-at' as string]: `${r.depth * 14}px` } as CSSProperties} {...drag.marks(r.boxId)} onKeyDown={rowKey(r.boxId)}>
@@ -240,31 +255,6 @@ function BackPlanImpl({ entry }: { entry: JournalEntry }) {
           ))}
         </ol>
       )}
-      {groups.map((g) => (
-        <section key={g.id} className="wz-back-plan-group" data-plan-group={g.id}>
-          <div className="wz-back-plan-group-head">
-            <span className="wz-back-plan-group-name" data-plan-group-name="">{g.title}</span>
-            <button type="button" className="wz-back-plan-btn wz-back-plan-part" data-plan-group-open="" onClick={() => { flushNow(); navigate(routeForEntry(g.board)); }}>{t('reorgAssetsOpenBoard')}</button>
-          </div>
-          <ol className="wz-back-plan-group-list" aria-label={g.title}>
-            {g.rows.map((r) => {
-              const part = r.isPin || r.isInk ? null : partOfRow(g.id, r.boxId, docNow);
-              return (
-                <li key={r.boxId} className="wz-back-plan-row" data-plan-row={r.boxId} data-plan-depth={r.depth} style={{ paddingLeft: `${r.depth * 14 + 18}px` }}>
-                  <span className="wz-back-plan-num" aria-hidden="true">{r.number}</span>
-                  <span className="wz-graft-title wz-back-plan-name" data-plan-name="">{r.isInk ? t('reorgSketch') : (r.title || t('reorgUntitled'))}</span>
-                  {part && part.written && <span className="wz-back-plan-tick" data-plan-tick="" role="img" aria-label={t('reorgPlanTick')} title={t('reorgPlanTick')}>{'\u2713'}</span>}
-                  {!r.isPin && !r.isInk && (
-                    <button type="button" className="wz-back-plan-btn wz-back-plan-part" data-plan-part={part ? 'open' : 'new'} aria-label={`${part ? t('reorgPlanOpenPart') : t('reorgPlanToPart')}: ${r.number}`} onClick={() => toPart(r, g.id)}>
-                      {part ? t('reorgPlanOpenPart') : t('reorgPlanToPart')}
-                    </button>
-                  )}
-                </li>
-              );
-            })}
-          </ol>
-        </section>
-      ))}
       <div className="wz-row-said" role="status">
         {said && (
           <>

@@ -20,6 +20,7 @@ export const ARBOR_CANVAS_WORDS: Partial<Record<DeskTermId, string>> = {
   stripPlan: 'Canvases',
   cascadePlanBoardsConnected: 'Canvases grafted',
   cascadePlanRelationOwn: 'its own plan canvas',
+  boardPlanFlag: 'Plan Canvas',
   cascadeCardCopyTo: 'Copy to a canvas…',
   cascadeCardCopyTitle: 'Copy to Canvas',
   cascadeCardCopyNote: 'A copy is a new card owned by the canvas it lands on. Its threads do not come with it, and edits do not follow.',

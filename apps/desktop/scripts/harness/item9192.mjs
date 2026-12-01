@@ -57,6 +57,7 @@ const ok = (name, pass, detail = '') => checks.push({ name, pass, detail });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const ROWS_KEY = 'writer-studio-journal-entries';
+const i91Pair = {};   // the live successors of the two parked S2 checks (the pair, Nov 30), for the parked leg
 
 const freshDesk = async (app, width = 1400, height = 900) => {
   await app.goto('/');
@@ -250,8 +251,13 @@ await withHarness(async (app) => {
   ok('S2 (a) — PAGE → opens an UNBORN page, not the landing [ITEM 91, THE REGRESSION]',
     /\/page\/new/.test(afterDoor) && !/#\/$/.test(afterDoor),
     `hash=${afterDoor}`);
-  ok('S2 (b) — and the address carries this board as the pin target',
-    afterDoor.includes(`pin=${USER_BOARD.id}`),
+  // PARKED VERBATIM - SUPERSEDED (Nov 30, Nick's review §1.2/§9; Fable 5:07 pm: a Page started from a Board is PAIRED with it). Kept below, no longer run; the successor follows.
+  // ok('S2 (b) — and the address carries this board as the pin target',
+  //   afterDoor.includes(`pin=${USER_BOARD.id}`),
+  //   `hash=${afterDoor}`);
+  i91Pair.b = afterDoor.includes(`pair=${USER_BOARD.id}`) && !afterDoor.includes('pin=');
+  ok('S2 (b) [pair successor] — and the address carries this board as the one the Page will be paired with',
+    i91Pair.b,
     `hash=${afterDoor}`);
 
   // Nothing is written until a word — PB1 still holds through the new door.
@@ -273,9 +279,15 @@ await withHarness(async (app) => {
     `(JSON.parse(localStorage.getItem(${JSON.stringify(ROWS_KEY)}) || '[]')`
     + ".find(e => (e.text||'').trim() === 'Born from a board.') || {}).id || ''");
   const pinsAfterBirth = await boardPins(app, USER_BOARD.id);
-  ok('S2 (d) — the first word births the page ALREADY PINNED to the board it came from',
-    !!bornId && pinsAfterBirth.includes(bornId),
-    `bornId=${bornId} pins=${JSON.stringify(pinsAfterBirth)}`);
+  // PARKED VERBATIM - SUPERSEDED (Nov 30, as S2 (b) above): the link is the pair now, and no card of the Page goes on the Board (it would stand in the Page's own Plan). Kept below, no longer run; the successor follows.
+  // ok('S2 (d) — the first word births the page ALREADY PINNED to the board it came from',
+  //   !!bornId && pinsAfterBirth.includes(bornId),
+  //   `bornId=${bornId} pins=${JSON.stringify(pinsAfterBirth)}`);
+  const pairedTo = await app.evalJs(`(JSON.parse(localStorage.getItem(${JSON.stringify(ROWS_KEY)}) || '[]').find(e => e.id === ${JSON.stringify(bornId)}) || {}).planBoardId || ''`);
+  i91Pair.d = !!bornId && pairedTo === USER_BOARD.id && !pinsAfterBirth.includes(bornId);
+  ok('S2 (d) [pair successor] — the first word births the page ALREADY PAIRED with the board it came from, and puts no card of it on that board',
+    i91Pair.d,
+    `bornId=${bornId} planBoardId=${pairedTo} pins=${JSON.stringify(pinsAfterBirth)}`);
 
   // ==========================================================================
   // S3 — ITEM 91 ON A SYSTEM BOARD: MEMBERSHIP, NOT A PIN.
@@ -346,12 +358,15 @@ if (process.env.HARNESS_PARKED === '1') {
     pass: true,
     detail: 'CD4 S1 ruled the exit honest for a permanently-unpaired board; Nick overruled it in the 2026-08-02 sitting. b2.mjs is re-pointed in the same commit.',
   });
+  parkedChecks.push(
+    { name: 'PARKED (was "S2 (b) — and the address carries this board as the pin target") - Nov 30: a Page started from a Board is paired with it; successor S2 (b) [pair successor]', pass: !!i91Pair.b, detail: 'pair=' },
+    { name: 'PARKED (was "S2 (d) — the first word births the page ALREADY PINNED to the board it came from") - the same ruling; successor S2 (d) [pair successor]', pass: !!i91Pair.d, detail: 'planBoardId' });
   // eslint-disable-next-line no-console
   console.log(JSON.stringify(parkedChecks, null, 2));
   const parkedPass = parkedChecks.every((c) => c.pass);
   // eslint-disable-next-line no-console
   console.log(parkedPass
-    ? `\nITEM9192 PARKED: PASS (${parkedChecks.length} checks) — HARNESS_PARKED=1 armed; the CD4 S1 exit assertion is parked, original quoted, successor named.`
+    ? `\nITEM9192 PARKED: PASS (${parkedChecks.length} checks) — HARNESS_PARKED=1 armed; the CD4 S1 exit assertion and the two S2 pin checks (Nov 30, the pair) are parked, originals quoted, successors named.`
     : `\nITEM9192 PARKED: FAIL — ${parkedChecks.filter((c) => !c.pass).length}/${parkedChecks.length} failed`);
 }
 

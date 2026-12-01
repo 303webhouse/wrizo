@@ -6,17 +6,16 @@ import { requestDelete } from '../store/deleteGate';
 import { withoutFontMarks } from '../store/markRuns';
 import { setLinkDock } from '../store/linkDock';
 import { graftsOf, graftTo, hidePlanCard, isGrafted, pairedPageRow, placeLabelOf, planGroupOf, restorePageLink, unhidePlanCard, type GraftRow, type GraftSubject, type Grafts } from '../store/grafts';
-import { assetCount, assetGroupsOf, type AssetGroup } from '../reorg/backMenu/assetGroups';
+import { assetGroupsOf, type AssetGroup } from '../reorg/backMenu/assetGroups';
 import { AssetAddMenu } from '../reorg/backMenu/AssetAddMenu';
-import { ASSET_SORTS, setAssetsSort, sortAssetGroups, useAssetsSort, type AssetSort } from '../reorg/backMenu/assetSort';
+import { ASSET_SORTS, setAssetsSort, sortSourceSections, useAssetsSort, type AssetSort } from '../reorg/backMenu/assetSort';
 import { addDocAsset, docAssetsOf, hasMadeDoc, removeDocAsset } from '../reorg/docSettings';
 import { unbornHref } from '../store/unbornPage';
-import { AssetGroups } from '../reorg/backMenu/AssetGroupsList';
+import { SourceList, type OwnerActs } from '../reorg/backMenu/SourceList';
+import { sharedTagsOf, sourceSectionsOf, type OwnedGroups } from '../reorg/backMenu/sourceKinds';
 import { partsOfDoc } from '../reorg/partsSeam';
-import { assetDragFromDoc, assetTitle, connectAssetToPart, readAssetDrag } from '../reorg/assetConnect';
+import { assetTitle, connectAssetToPart } from '../reorg/assetConnect';
 import { assetColour, setAssetColour } from '../reorg/assetColour';
-import { assetCountOf } from '../reorg/partAssets';
-import { AssetPartGroups, type PartAssets } from '../reorg/backMenu/AssetPartGroups';
 import { ExportAttach } from '../reorg/ExportAttach';
 import { openSplit, splitBlocked } from '../reorg/split/splitStore';
 import { searchSteps } from '../store/writePlace';
@@ -130,23 +129,11 @@ export function ConnectionsDrawerPanel({ only, help, back, mode, prose }: { only
     if (r.made === 'link') { const id = r.linkId; setUndo({ line: fill('reorgConnectedLine'), run: () => { removePageLink(id); } }); }
     else setUndo({ line: fill(r.made === 'already' ? 'reorgAlreadyConnected' : 'reorgConnectRefused') });
   };
-  // THE TEAM B RESTYLE (slice 3): a group per Part with assets, in the Doc's order (her Part's list is today's; another Part's is read the same way
-  // and its acts are bound to that Part); "Assets (n)" counts them all
-  // THE ASSETS "+" (3b item 1): her own Part is listed even with none, so its "+" is there; every list follows her sort (assetSort.ts), a row's date being its link's
-  const sortedFor = (partId: string, gs: AssetGroup[]): AssetGroup[] => {
-    if (!sortBy) return gs;
-    const dates = new Map<string, string>();
-    for (const l of [...getPageLinksOf(partId), ...getPageLinksTo(partId)]) dates.set(l.id, l.createdAt);
-    return sortAssetGroups(gs, sortBy, (it) => (it.row.linkId ? dates.get(it.row.linkId) ?? '' : getJournalEntry(it.row.entryId)?.createdAt ?? ''), placeLabelOf);
-  };
-  const partAssets: PartAssets[] = backGroups && page ? docParts.map((p) => ({
-    id: p.id, name: p.name || t('reorgUntitled'), color: p.color ?? null, count: assetCountOf(p.id),
-    groups: sortedFor(p.id, p.id === page.id ? backGroups : assetGroupsOf(graftsOf({ entryId: p.id }), planGroupOf(p.id), (id) => titleOf(getJournalEntry(id)?.text))),
-  })).filter((p) => p.count > 0 || p.id === page.id) : [];
   // THE DOC'S OWN ASSETS (Nick ruled A, Nov 20: projects.doc_settings `assets`, through reorg/docSettings.ts): a made Doc only (a loose page is its own Doc of one
   // Part, so its "+" connects to the page itself). Drawn as a Part's list is, from rows read off the Doc's record; dragged into a Part each stays here.
   const madeDoc = !!backGroups && !!page && hasMadeDoc(page.id);
   const docAssets = madeDoc && page ? docAssetsOf(page.id) : [];
+  const docDates = new Map<string, string>();
   const docGroups: AssetGroup[] = (() => {
     if (docAssets.length === 0) return [];
     const rows: Grafts = { Cards: [], Sources: [], Boards: [], Pages: [], sharedTags: [] };
@@ -159,7 +146,8 @@ export function ConnectionsDrawerPanel({ only, help, back, mode, prose }: { only
       at.set(key, a.at);
       rows[group].push({ key, group, entryId: a.entryId, ...(a.boxId ? { boxId: a.boxId } : {}), title: assetTitle(a) || t('reorgUntitled'), place: placeLabelOf(a.entryId), placeDiffers: false });
     }
-    return sortAssetGroups(assetGroupsOf(rows, null, (id) => titleOf(getJournalEntry(id)?.text)), sortBy, (it) => at.get(it.key) ?? at.get(it.row.key) ?? '', placeLabelOf);
+    docDates.clear(); for (const [k, v] of at) docDates.set(k, v);
+    return assetGroupsOf(rows, null, (id) => titleOf(getJournalEntry(id)?.text));
   })();
   const removeDoc = (r: GraftRow) => requestDelete(() => {
     if (!page) return;
@@ -176,6 +164,20 @@ export function ConnectionsDrawerPanel({ only, help, back, mode, prose }: { only
     hidePlanCard(partId, cardId);
     setUndo({ line: t('graftHiddenLine').replace('{title}', title), run: () => unhidePlanCard(partId, cardId) });
   };
+  // SOURCES BY KIND (Nick's Nov 30 review, section 10; reorg/backMenu/sourceKinds.ts): every Section's connections and the Doc's own list, read as they always were, then listed by kind. The Plan Board is not listed under
+  // Boards (it heads the Plan tab). Her sort orders each kind's rows; a row's date is its link's.
+  const owned: OwnedGroups[] = backGroups && page ? [
+    ...docParts.map((p) => ({ owner: p.id, groups: p.id === page.id ? backGroups : assetGroupsOf(graftsOf({ entryId: p.id }), planGroupOf(p.id), (id) => titleOf(getJournalEntry(id)?.text)) })),
+    ...(docGroups.length ? [{ owner: 'doc', groups: docGroups }] : []),
+  ] : [];
+  const linkDates = new Map<string, string>();
+  if (sortBy) for (const p of docParts) for (const l of [...getPageLinksOf(p.id), ...getPageLinksTo(p.id)]) linkDates.set(l.id, l.createdAt);
+  const sections = sortSourceSections(sourceSectionsOf(owned, page?.planBoardId ?? null), sortBy,
+    (it) => docDates.get(it.key) ?? docDates.get(it.row.key) ?? (it.row.linkId ? linkDates.get(it.row.linkId) ?? '' : getJournalEntry(it.row.entryId)?.createdAt ?? ''), placeLabelOf);
+  const actsFor = (owner: string): OwnerActs => (owner === 'doc'
+    ? { onRemove: removeDoc, onHide: () => {}, parts: docParts.map((d) => ({ id: d.id, word: d.name || t('reorgUntitled') })), onToPart: toPartFrom('doc'), fromDoc: true, sectionName: null }
+    : { onRemove: remove, onHide: owner === page?.id ? hide : hideFor(owner), parts: docParts.filter((d) => d.id !== owner).map((d) => ({ id: d.id, word: d.name || t('reorgUntitled') })), onToPart: toPartFrom(owner),
+      sectionName: owner === page?.id ? null : docParts.find((d) => d.id === owner)?.name || t('reorgUntitled') });
 
   return (
     <div className="wz-links-pane" data-links-pane="">
@@ -193,17 +195,13 @@ export function ConnectionsDrawerPanel({ only, help, back, mode, prose }: { only
       )}
       {backGroups && page && madeDoc && <ExportAttach pageId={page.id} />}
       {backGroups && page && (
-        <AssetPartGroups hereId={page.id} parts={partAssets} total={partAssets.reduce((n, p) => n + p.count, 0) + assetCount(docGroups)} t={t}
-          plus={(target, partName) => {
-            const isDoc = target === 'doc';
-            return (
-              <AssetAddMenu target={target} t={t} label={isDoc ? t('reorgAssetsAdd') : t('reorgAssetsAddTo').replace('{part}', partName ?? '')}
-                subjectId={isDoc ? page.id : target}
-                isPicked={(id) => (isDoc && madeDoc ? docAssetsOf(page.id).some((a) => a.entryId === id && !a.boxId) : isGrafted({ entryId: isDoc ? page.id : target }, { entryId: id }))}
-                onPick={(id) => { if (isDoc && madeDoc) addDocAsset(page.id, { entryId: id }); else graftTo({ entryId: isDoc ? page.id : target }, { entryId: id }); }}
-                onNew={(kind) => openNew(kind, isDoc ? (madeDoc ? { doc: page.id } : { part: page.id }) : { part: target })} />
-            );
-          }}
+        <SourceList sections={sections} tags={sharedTagsOf(owned)} t={t} actsFor={actsFor}
+          plus={(
+            <AssetAddMenu target="doc" t={t} label={t('reorgAssetsAdd')} subjectId={page.id}
+              isPicked={(id) => (madeDoc ? docAssetsOf(page.id).some((a) => a.entryId === id && !a.boxId) : isGrafted({ entryId: page.id }, { entryId: id }))}
+              onPick={(id) => { if (madeDoc) addDocAsset(page.id, { entryId: id }); else graftTo({ entryId: page.id }, { entryId: id }); }}
+              onNew={(kind) => openNew(kind, madeDoc ? { doc: page.id } : { part: page.id })} />
+          )}
           sortRow={(
             <div className="wz-assets-sort" data-assets-sort="" role="group" aria-label={t('reorgAssetsSort')}>
               {ASSET_SORTS.map((by) => (
@@ -211,33 +209,12 @@ export function ConnectionsDrawerPanel({ only, help, back, mode, prose }: { only
               ))}
             </div>
           )}
-          docList={docGroups.length > 0 ? (
-            <div className="wz-back-docassets" data-assets-doc="">
-              <div className="wz-graft-gh wz-back-doc-head">{t('reorgAssetsDocList')}</div>
-              <AssetGroups groups={docGroups} t={t} besideOffered={!!prose} fromDoc
-                besideNote={(() => { const why = splitBlocked(mode); return why === 'freewrite' ? t('reorgSplitNoFreewrite') : why === 'typewriter' ? t('reorgSplitNoTypewriter') : null; })()}
-                kindWord={(k) => (k === 'card' ? t('linksKindCard') : k === 'board' ? t('linksKindBoard') : t('linksKindPage'))}
-                onRemove={removeDoc} onHide={() => {}}
-                onBeside={(entryId, boxId) => { if (!splitBlocked(mode)) openSplit(page.id, { entryId, ...(boxId ? { boxId } : {}) }); }}
-                onOpenBoard={(id) => navigate(`/page/${id}`)}
-                parts={docParts.map((d) => ({ id: d.id, word: d.name || t('reorgUntitled') }))} onToPart={toPartFrom('doc')}
-                colourOf={assetColour} onColour={(asset, slot) => { setAssetColour(asset, slot); }} />
-            </div>
-          ) : null}
-          onDropAsset={(partId, e) => {
-            const asset = readAssetDrag(e.dataTransfer);
-            if (asset) toPartFrom(assetDragFromDoc(e.dataTransfer) ? 'doc' : page.id)(asset, assetTitle(asset) || t('reorgUntitled'), partId);
-          }}
-          render={(p) => (
-            <AssetGroups groups={p.groups} t={t} besideOffered={!!prose}
-              besideNote={(() => { const why = splitBlocked(mode); return why === 'freewrite' ? t('reorgSplitNoFreewrite') : why === 'typewriter' ? t('reorgSplitNoTypewriter') : null; })()}
-              kindWord={(k) => (k === 'card' ? t('linksKindCard') : k === 'board' ? t('linksKindBoard') : t('linksKindPage'))}
-              onRemove={remove} onHide={p.id === page.id ? hide : hideFor(p.id)}
-              onBeside={(entryId, boxId) => { if (!splitBlocked(mode)) openSplit(page.id, { entryId, ...(boxId ? { boxId } : {}) }); }}
-              onOpenBoard={(id) => navigate(`/page/${id}`)}
-              parts={docParts.filter((d) => d.id !== p.id).map((d) => ({ id: d.id, word: d.name || t('reorgUntitled') }))} onToPart={toPartFrom(p.id)}
-              colourOf={assetColour} onColour={(asset, slot) => { setAssetColour(asset, slot); }} />
-          )} />
+          besideOffered={!!prose}
+          besideNote={(() => { const why = splitBlocked(mode); return why === 'freewrite' ? t('reorgSplitNoFreewrite') : why === 'typewriter' ? t('reorgSplitNoTypewriter') : null; })()}
+          kindWord={(k) => (k === 'card' ? t('linksKindCard') : k === 'board' ? t('linksKindBoard') : t('linksKindPage'))}
+          onBeside={(entryId, boxId) => { if (!splitBlocked(mode)) openSplit(page.id, { entryId, ...(boxId ? { boxId } : {}) }); }}
+          onOpenBoard={(id) => navigate(`/page/${id}`)}
+          colourOf={assetColour} onColour={(asset, slot) => { setAssetColour(asset, slot); }} />
       )}
       {!backGroups && paired && only !== 'grafts' && (
         <div className="wz-graft-paired" data-graft-paired="" data-graft-entry={paired.entryId}>

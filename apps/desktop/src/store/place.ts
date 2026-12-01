@@ -96,15 +96,17 @@ const ofView = (view: SectionView) => (e: JournalEntry): boolean => (view === 'b
 
 /**
  * What a pop-out lists: groups of sections (pages, or boards) in the writer's order. A set with nothing of that kind is absent. A Journal is one
- * flat group (set: null). System boards and a page's plan face are never sections.
+ * flat group (set: null). System boards are never sections. A BOARD PAIRED WITH A PAGE IS LISTED among Boards (Fable, Nov 30 6:12 pm; the list flags it as
+ * the Page's Plan Board): a display rule only, nothing is marked. It stays off the Shelf and out of `journalMembers`, since it is not loose.
  */
 export function sectionsOf(place: Pick<Place, 'kind' | 'id'>, view: SectionView): SectionGroup[] {
   const want = ofView(view);
   if (place.kind === 'journal') {
-    const items = journalMembers().filter(want).sort(compareSections);
+    const plans = view === 'boards' ? getJournalEntries().filter(e => !e.deletedAt && !e.purgedAt && !getSystemKind(e) && isPairedPlanBoard(e.id) && !hasLiveHome(e)) : [];
+    const items = [...journalMembers().filter(want), ...plans].sort(compareSections);
     return items.length ? [{ set: null, items }] : [];
   }
-  const live = getJournalEntries().filter(e => !getSystemKind(e) && !isPairedPlanBoard(e.id) && want(e));
+  const live = getJournalEntries().filter(e => !getSystemKind(e) && want(e));
   const out: SectionGroup[] = [];
   for (const set of setsOfDrawer(place.id)) {
     const items = live.filter(e => e.projectId === set.id).sort(compareSections);
@@ -115,7 +117,7 @@ export function sectionsOf(place: Pick<Place, 'kind' | 'id'>, view: SectionView)
 
 /**
  * FLUX V2 - TRK n/m: where a section really sits. Its position (1-based, in the writer's own Order) among the sections of its set, counting only its own kind (a board among boards),
- * or - for a page in the Journal - among the Journal's pages. Null for an entry no pop-out lists (a system board, a plan face).
+ * or - for a page in the Journal - among the Journal's pages. Null for an entry no pop-out lists (a system board).
  */
 export function trackOf(e: JournalEntry): { n: number; m: number } | null {
   const view: SectionView = isBoard(e) ? 'boards' : 'pages';
