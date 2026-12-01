@@ -4,7 +4,8 @@
 //   L1  the rail's pop-out stands; opening the Front menu closes it
 //   L2  the Front menu stands; opening a rail pop-out closes it
 //   L3  a new Page is born at 11 pt (Flux too)
-//   L4  the Front menu is as wide as the Back menu, at 1366 and at 1920
+//   L4  the Front menu is as wide as the Back menu, at 1366 and at 1920; at 1920, where the rail leaves less room left of the page, it takes all that room
+//   L6  at 1920 opening the Front menu does not move or resize the page (AGENTS.md, PAGE IS PRIMARY: only at 1600 and narrower may a menu narrow it)
 //   L5  Arbor: the Front menu's folder tabs stand on the panel's top edge, from its left edge, never past its right; the chosen one stands at most 4 px taller
 //       (the Wrizors' Nov 30 frames, menus-cleanup-arbor-v1: sized to their words, a small step for the chosen one)
 //
@@ -25,6 +26,9 @@ const POP = '.wz-reorg-rail [data-category="reorg-docs"]';
 const GRIP = '.desk-frame-host .wz-sliver-grip';
 const BACK = '.desk-frame-host .wz-tutor-grip';
 const BOX = (sel) => `(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return null; const r = e.getBoundingClientRect(); return { left: Math.round(r.left), right: Math.round(r.right), top: Math.round(r.top), width: Math.round(r.width) }; })()`;
+// the page as she sees it, and the room the Front menu has beside it (from the rail's right edge to the page's left, less its 16 px tab)
+const PAGE = "['.mode-page', '.forward-only-editor'].map((s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); })";
+const ROOM = "(() => { const p = document.querySelector('.mode-page'), rail = document.querySelector('.desk-frame-strip'); return p && rail ? Math.floor(p.getBoundingClientRect().left - rail.getBoundingClientRect().right - 16) : null; })()";
 const TABS = "[...document.querySelectorAll('.arbor2-c2--left .wz-drawer-tab')].map((e) => { const r = e.getBoundingClientRect(); return { left: Math.round(r.left), right: Math.round(r.right), top: Math.round(r.top), bottom: Math.round(r.bottom) }; })";
 
 await withHarness(async (app) => {
@@ -58,15 +62,20 @@ await withHarness(async (app) => {
       await app.reload();
       await app.waitFor("!!document.querySelector('.reorg-top') && !!document.querySelector('.wz-sliver-grip')", { label: `${name} ${w}: the page`, timeout: 20000 }).catch(() => {});
       await sleep(1200);
-      if (!(await app.evalJs(STATE)).front) { await press(app, GRIP); }
+      if ((await app.evalJs(STATE)).front) { await press(app, GRIP); await sleep(900); }
+      const shut = await app.evalJs(PAGE);
+      await press(app, GRIP);
       await sleep(1200);
+      const open = await app.evalJs(PAGE), room = await app.evalJs(ROOM);
       const front = await app.evalJs(BOX('.desk-frame-host .wz-sliver-panel'));
       const tabs = theme === 'plateau' ? await app.evalJs(TABS) : [];
       await press(app, GRIP); await sleep(900);
       await press(app, BACK); await sleep(1200);
       const back = await app.evalJs(BOX('.desk-frame-host .wz-tutor-panel'));
       await press(app, BACK); await sleep(900);
-      ok(`L4 [${name} ${w}]: the Front menu is as wide as the Back menu`, !!front && !!back && front.width >= 200 && Math.abs(front.width - back.width) <= 3, { front, back });
+      const want = w <= 1600 || !back || room == null ? back?.width : Math.min(back.width, room);
+      ok(`L4 [${name} ${w}]: the Front menu is as wide as the Back menu${w > 1600 ? ', or takes all the room beside the page' : ''}`, !!front && !!back && front.width >= 200 && Math.abs(front.width - want) <= (w <= 1600 ? 3 : 4), { front, back, room });
+      if (w > 1600) ok(`L6 [${name} ${w}]: opening the Front menu leaves the page where it was, at its size`, !!shut[0] && JSON.stringify(shut) === JSON.stringify(open), { shut, open });
       if (theme === 'plateau') {
         const tops = tabs.map((t) => t.top);
         ok(`L5 [${name} ${w}]: the folder tabs stand on the panel's top edge, from its left edge, never past its right, the chosen one at most 4 px taller`,
