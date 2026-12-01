@@ -16,6 +16,8 @@ function readTicks(): Ticks {
   if (TICK_IDS.some((k) => next[k] !== cache[k])) cache = next;   // the same object while nothing changed (useSyncExternalStore reads it often)
   return cache;
 }
+/** Her ticks as they stand, for an act outside a component (the Projects guide honours her Plan tick). */
+export const readTicksNow = (): Ticks => readTicks();
 export function useTicks(): Ticks {
   return useSyncExternalStore(subscribePrefs, readTicks, readTicks);
 }

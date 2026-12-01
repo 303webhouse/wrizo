@@ -2,7 +2,6 @@ import { useState } from 'react';
 import type { CascadeContext } from '../../components/cascade/shared';
 import { useDeskLexicon } from '../../store/deskLexicon';
 import { useLexicon } from '../../store/themeLexicon';
-import { createDrawer } from '../../store/persistence';
 import { isDefaultRoot } from '../../store/place';
 import { NOTEBOOK, railProjects, type RailProject } from '../railData';
 import { isPinned, setOpenList, togglePin, useRailMemory } from '../railMemory';
@@ -10,6 +9,11 @@ import { RailBox } from '../RailBox';
 import { useTheme } from '../../store/theme';
 import { useWhereSheIs } from '../ReorgRail';
 import { BoxSettings } from './BoxSettings';
+import { GuidePanel } from '../GuidePanel';
+import { startEmptyProject, startProject, type ProjectStart } from '../projects/projectGuideActs';
+import { readTicksNow } from '../doors/doorMemory';
+import { getJournalEntry } from '../../store/persistence';
+import { routeForEntry } from '../../store/routeForEntry';
 
 // PROJECTS (frame R4): All projects with a count; + New project; her pinned Projects (in the order she pinned them), then the rest (in her
 // order), the Notebook LAST (the hidden Journal, a place of its own, its pin off: Nov 11, Q2). Each row: the box, the name, its Docs by the
@@ -39,17 +43,23 @@ export function ProjectsCount() {
   return <span className="wz-reorg-head-count" data-reorg-count="">{flux ? rows.length : rows.filter((r) => r.id !== NOTEBOOK).length}</span>;
 }
 
-export function ProjectsPanel({ subject, openCategory }: CascadeContext) {
+export function ProjectsPanel({ subject, openCategory, navigate, closeCascade }: CascadeContext) {
   const { t } = useDeskLexicon();
   const rows = useRows();
   const memory = useRailMemory();
   const here = useWhereSheIs(subject.entry);
-  const [naming, setNaming] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
   const pinned = memory.pins.map((id) => rows.find((r) => r.id === id)).filter((r): r is RailProject => !!r);
   const rest = rows.filter((r) => !memory.pins.includes(r.id));
-  const add = (name: string) => {
-    setNaming(false);
-    if (name.trim()) createDrawer(name);
+  // THE PROJECTS GUIDE (Nick, Nov 30, 5:42 pm: "wherever the Pages guide is, the Projects guide is too"): "+" opens it; Start makes the Project and takes her to what it opens on, with one tap back to what she left
+  const arrive = (made: ProjectStart | null) => {
+    setGuideOpen(false);
+    const open = made ? getJournalEntry(made.openId) : null;
+    if (!open) return;
+    const from = getJournalEntry(subject.entry.id);
+    closeCascade?.();
+    const title = from?.text.trim().split('\n')[0].slice(0, 60);
+    navigate(routeForEntry(open), from && title ? { state: { fromBoardId: from.id, fromBoardTitle: title } } : undefined);
   };
   const row = (r: RailProject) => {
     const pinnedNow = isPinned(r.id);
@@ -73,17 +83,11 @@ export function ProjectsPanel({ subject, openCategory }: CascadeContext) {
   };
   return (
     <div className="wz-cascade-panel-body wz-reorg-projects">
-      {naming ? (
-        <input className="wz-reorg-new-input" autoFocus aria-label={t('switcherNewDrawerName')} placeholder={t('switcherNewDrawerName')}
-          // the field's own Enter and Escape stop here: React removes the field before the event reaches the Cascade's document listener, which
-          // would read a detached target as a keystroke outside the pop-out and close it (harness reorg-rails P3, run on 7247c6f8)
-          onKeyDown={(ev) => { if (ev.key === 'Enter') { ev.stopPropagation(); add((ev.target as HTMLInputElement).value); } else if (ev.key === 'Escape') { ev.stopPropagation(); setNaming(false); } }}
-          onBlur={() => setNaming(false)} />
-      ) : (
-        <button type="button" className="wz-reorg-new" data-new="project" onClick={() => setNaming(true)}>
-          <span aria-hidden="true">+</span> {t('reorgNewProject')}
-        </button>
-      )}
+      <button type="button" className="wz-reorg-new" data-new="project" onClick={() => setGuideOpen(true)}>
+        <span aria-hidden="true">+</span> {t('reorgNewProject')}
+      </button>
+      {guideOpen && <GuidePanel onStart={() => {}} onClose={() => setGuideOpen(false)}
+        projects={{ onStart: (id, structure) => arrive(startProject(id, structure, readTicksNow().plan, t)), onEmpty: () => arrive(startEmptyProject(t)) }} />}
       {pinned.length > 0 && (
         <section className="wz-reorg-group" data-reorg-group="pinned" aria-label={t('reorgPinnedGroup')}>
           <div className="wz-reorg-group-head" aria-hidden="true"><PinIcon filled /> {pinned.length}</div>
