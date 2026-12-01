@@ -18,7 +18,9 @@ type Row = string | { a?: string; f?: string; m?: string };
 // reorgSourcesLinked is PRESETS-B's key (the Sources groups, presets-b/plan-sources): named here ahead of it (Fable, Nov 30 6:12 pm), so their Flux and Machina "Linked Docs"
 // give way the day the two land together. Until then it lays a word no one reads.
 // boardPlanFlag is FIX's key (a Board paired with a Page, fix-page-board-pair; Fable, Nov 30 8:15 pm), named here the same way.
-export const ONE_WORD_ROWS: Partial<Record<DeskTermId | 'reorgSourcesLinked' | 'boardPlanFlag', Row>> = {
+// The guideProj rows are PRESETS-B's too (the Projects guide, presets-b/projects-guide; Fable, Nov 30 9:18 pm): its eight Flux and two Machina lines, in the one set.
+type Ahead = 'reorgSourcesLinked' | 'boardPlanFlag' | 'guideProjEmptyLine' | 'guideProjWhyThesis' | 'guideProjWhyBlog' | 'guideProjWhyNewsletter' | 'guideProjWhySerial' | 'guideProjWhyNovel' | 'guideProjWhyMemoir' | 'guideProjWhyScreenplay';
+export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   walkWrite: { f: '[BOOT PAGE]', m: 'Draft Page' },
   walkPlace: { f: '[INPUT PAGE]', m: 'Attach Page…' },
   graftPlaceSearchPages: 'Search pages…',
@@ -321,6 +323,14 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | 'reorgSourcesLinked' | '
   splashLoading4: { f: 'Loading the Pages…' },
   reorgSourcesLinked: 'Linked Pages',
   boardPlanFlag: 'Plan Board',
+  guideProjEmptyLine: 'Start with one blank Page. Add Pages and Boards as you go.',
+  guideProjWhyThesis: 'A long project, with its argument on one Board and its reading on another.',
+  guideProjWhyBlog: 'Every post in one Project, with a Board for the ones you haven’t written yet.',
+  guideProjWhyNewsletter: 'Every issue in one place, and a Board for what goes in the next one.',
+  guideProjWhySerial: 'A story published in instalments, with each episode on its own Page.',
+  guideProjWhyNovel: 'A novel, with its cast on a Board and its shape in The Plan.',
+  guideProjWhyMemoir: 'A memoir, with Boards for what happened and for what you remember of it.',
+  guideProjWhyScreenplay: 'A feature script, with its beats and its characters on Boards.',
 };
 
 const CELL: Record<ThemeId, 'a' | 'f' | 'm'> = { plateau: 'a', flux: 'f', machina: 'm' };
