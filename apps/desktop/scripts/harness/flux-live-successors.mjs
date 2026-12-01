@@ -173,6 +173,9 @@ await withHarness(async (app) => {
   });
   await section(['SL-LOG-DRIVES'], async () => {
     await open('sl-j');
+    // SUPERSEDED (Nov 30, nov30-review-plan.md section 8: a Journal Page always opens in Free Write): SL-LOG-DRIVES read this Page in Draft straight from the load. It now presses Draft first; the check's line is unchanged.
+    await ev("document.querySelector('.desk-mode-tab[data-mode-key=\"draft\"]')?.click(); null");
+    await sleep(900);
     await ev("document.querySelector('[data-reorg-rail] [data-category=\"reorg-projects\"]')?.click(); null");
     await sleep(700);
     const panel = await ev("(() => { const p = document.querySelector('.wz-cascade-panel[data-category=\"reorg-projects\"]:not([data-leaving=\"true\"])'); return p ? (p.textContent || '') : null; })()");
