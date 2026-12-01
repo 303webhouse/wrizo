@@ -19,6 +19,8 @@ import { TEMPLATE_ORDER, TemplateSketch, type TemplateKey } from './TemplateSket
 import { DECKS } from '../decks/library';
 import { thumbKind } from '../store/boardKind';
 import { isPlanBoard, PlanFlag, planName } from './PlanFlag';
+import { RowPin } from '../reorg/panels/RowPin';
+import { reorgFor } from '../reorg/flag';
 import { walkOrder } from '../store/walk';
 import { liveBoxes } from '../store/boxTombstones';
 import { kindled } from '../store/guided';
@@ -227,6 +229,8 @@ export function SectionsPopout({ view, currentId, navigate, boardId, journalLabe
           </>
         ) : <span className="wz-place-page-title">{titleOf(e)}</span>}
       </button>
+      {/* Boards are pinnable (Nick, Nov 30): their rows carry the rail's pin */}
+      {mode === 'boards' && reorgFor(theme) && <RowPin id={e.id} kind="board" name={planName(e, t('cascadePlanOwnSuffix')) ?? titleOf(e)} />}
       {mode === 'pages' && boardId && (
         <button type="button" className="wz-open-pages-more" aria-label={t('openPagesMore')} aria-haspopup="menu" aria-expanded={menuFor === e.id}
           onClick={() => setMenuFor(menuFor === e.id ? null : e.id)}>{'⋯'}</button>

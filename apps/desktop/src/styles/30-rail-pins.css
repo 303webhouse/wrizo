@@ -32,3 +32,5 @@
 /* the pin on a Page's or a Board's row stands at the row's end */
 :root[data-theme] .wz-reorg-list-row:has(> .wz-reorg-row-pin){ display:flex; align-items:center; }
 :root[data-theme] .wz-reorg-list-row:has(> .wz-reorg-row-pin) > .wz-reorg-list-open{ flex:1; min-width:0; width:auto; }
+:root[data-theme] .wz-sections[data-kind="boards"] .wz-section-row > .wz-reorg-row-pin{ flex:0 0 auto; width:26px; height:26px; margin:0 2px; display:inline-flex; align-items:center; justify-content:center; background:none; border:0; color:var(--text-mid); cursor:pointer; }
+:root[data-theme] .wz-sections[data-kind="boards"] .wz-section-row > .wz-reorg-row-pin[aria-pressed="true"]{ color:var(--text-hi); }
