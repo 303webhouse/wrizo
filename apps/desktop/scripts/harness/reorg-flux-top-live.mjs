@@ -121,7 +121,9 @@ await withHarness(async (app) => {
   await app.evalJs("window.wrizoParts && window.wrizoParts.setPartColor('ft-2', 'c'); null"); await sleep(800);
   await app.mouseMove(700, 420); await sleep(400);
   const doc = await app.evalJs(TOP);
-  ok('T1 on Track 2 the bar reads FICTION ▸ THE MILL // [03] SECOND MORNING TRK 2/3, left to right', !!doc && JSON.stringify(doc.seq) === JSON.stringify(['FICTION', '▸', 'THE MILL', '//', '[03]', 'SECOND MORNING', 'TRK 2/3']), doc && doc.seq);
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: every theme's crumb reads Project / Page / "Section n of m" · name; Flux keeps its tag): the original, verbatim:
+  // ok('T1 on Track 2 the bar reads FICTION ▸ THE MILL // [03] SECOND MORNING TRK 2/3, left to right', !!doc && JSON.stringify(doc.seq) === JSON.stringify(['FICTION', '▸', 'THE MILL', '//', '[03]', 'SECOND MORNING', 'TRK 2/3']), doc && doc.seq);
+  ok('T1 [successor] on Section 2 the bar reads FICTION / THE MILL / Section 2 of 3 [03] SECOND MORNING, left to right', !!doc && JSON.stringify(doc.seq) === JSON.stringify(['FICTION', '/', 'THE MILL', '/', 'Section 2 of 3', '[03]', 'SECOND MORNING']), doc && doc.seq);
   ok('T2 the three names are letter-spaced capitals and no bare buttons, and the bar holds one row', t2(doc), doc && { names: doc.names.map((n) => [n.id, n.tt, n.ls, n.bg, n.border]), bar: doc.bar, search: doc.search, namesBox: doc.namesBox });
   const faced = doc && doc.names.length ? { ...doc, names: doc.names.map((n, i) => (i === 0 ? { ...n, bg: 'rgb(239, 239, 239)', border: '2px' } : n)) } : null;
   ok('MUT-T2 the same reading with a browser button face on a name turns T2\'s test red', !!faced && !t2(faced), faced && faced.names[0].bg);
@@ -164,8 +166,11 @@ await withHarness(async (app) => {
   await app.mouseMove(700, 420); await sleep(300);
   const s0 = await app.evalJs(STAGES);
   const cur = s0 && s0.tabs.find((x) => x.on);
-  ok('T6 the strip reads WIRE IN · TEXT · PATCH · UPLINK then CIRCUITS →; the current one has the cyan underline and the 3 x 24 brass bar, no other stage has the bar',
-    !!s0 && JSON.stringify(s0.tabs.map((x) => x.word.toUpperCase())) === JSON.stringify(['WIRE IN', 'TEXT', 'PATCH', 'UPLINK']) && /CIRCUITS\s*→/i.test(s0.text) && !!cur && cur.key === 'draft' && cur.under === CYAN && cur.underW >= 1 && JSON.stringify(cur.bar) === JSON.stringify(['3px', '24px', ORANGE]) && s0.tabs.filter((x) => !x.on).every((x) => !x.bar), s0);
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: Free Write, Draft, Revise, Workshop (a new tab), Publish, then Boards →): the original, verbatim:
+  // ok('T6 the strip reads WIRE IN · TEXT · PATCH · UPLINK then CIRCUITS →; the current one has the cyan underline and the 3 x 24 brass bar, no other stage has the bar',
+  //   !!s0 && JSON.stringify(s0.tabs.map((x) => x.word.toUpperCase())) === JSON.stringify(['WIRE IN', 'TEXT', 'PATCH', 'UPLINK']) && /CIRCUITS\s*→/i.test(s0.text) && !!cur && cur.key === 'draft' && cur.under === CYAN && cur.underW >= 1 && JSON.stringify(cur.bar) === JSON.stringify(['3px', '24px', ORANGE]) && s0.tabs.filter((x) => !x.on).every((x) => !x.bar), s0);
+  ok('T6 [successor] the strip reads FREE WRITE · DRAFT · REVISE · WORKSHOP · PUBLISH then BOARDS →; the current one has the cyan underline and the 3 x 24 brass bar, no other stage has the bar',
+    !!s0 && JSON.stringify(s0.tabs.map((x) => x.word.toUpperCase())) === JSON.stringify(['FREE WRITE', 'DRAFT', 'REVISE', 'WORKSHOP', 'PUBLISH']) && /BOARDS\s*→/i.test(s0.text) && !!cur && cur.key === 'draft' && cur.under === CYAN && cur.underW >= 1 && JSON.stringify(cur.bar) === JSON.stringify(['3px', '24px', ORANGE]) && s0.tabs.filter((x) => !x.on).every((x) => !x.bar), s0);
   const patch = s0 && s0.tabs.find((x) => x.key === 'revise');
   if (patch) { await app.mouseMove(patch.cx, patch.cy); await sleep(350); }
   const s1 = await app.evalJs(STAGES);
@@ -191,8 +196,12 @@ await withHarness(async (app) => {
   await app.mouseMove(700, 420); await sleep(400);
   const v0 = await app.evalJs(VIEWS), cTop = await app.evalJs(TOP);
   const words = v0 ? v0.views.map((x) => x.word) : [];
-  ok('T10 on a Circuit with no Doc: "Circuit · no doc yet", Connect Docs before the views, the views are words (LIVE, SEQUENCE, STACK among them), the Doc\'s bar height on one row',
-    !!v0 && v0.place === 'Circuit · no doc yet' && v0.connect === 'Connect Docs' && v0.views.length >= 3 && v0.connectRight <= v0.views[0].l && ['LIVE', 'SEQUENCE', 'STACK'].every((w) => words.includes(w)) && v0.views.every((x) => x.w > 20 && x.word.length > 1)
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: a Circuit is a "Board", a Doc a "Page"): the original, verbatim:
+  // ok('T10 on a Circuit with no Doc: "Circuit · no doc yet", Connect Docs before the views, the views are words (LIVE, SEQUENCE, STACK among them), the Doc\'s bar height on one row',
+  //   !!v0 && v0.place === 'Circuit · no doc yet' && v0.connect === 'Connect Docs' && v0.views.length >= 3 && v0.connectRight <= v0.views[0].l && ['LIVE', 'SEQUENCE', 'STACK'].every((w) => words.includes(w)) && v0.views.every((x) => x.w > 20 && x.word.length > 1)
+  //     && !!cTop && !!cTop.bar && !!doc && !!doc.bar && Math.abs(cTop.bar.h - doc.bar.h) <= 0.5 && oneRow({ ...cTop, namesBox: cTop.namesBox }), { v0: v0 && { place: v0.place, connect: v0.connect, words }, bar: cTop && cTop.bar, docBar: doc && doc.bar });
+  ok('T10 [successor] on a Board with no Page: "Board · no page yet", Connect Pages before the views, the views are words (LIVE, SEQUENCE, STACK among them), the Page\'s bar height on one row',
+    !!v0 && v0.place === 'Board · no page yet' && v0.connect === 'Connect Pages' && v0.views.length >= 3 && v0.connectRight <= v0.views[0].l && ['LIVE', 'SEQUENCE', 'STACK'].every((w) => words.includes(w)) && v0.views.every((x) => x.w > 20 && x.word.length > 1)
       && !!cTop && !!cTop.bar && !!doc && !!doc.bar && Math.abs(cTop.bar.h - doc.bar.h) <= 0.5 && oneRow({ ...cTop, namesBox: cTop.namesBox }), { v0: v0 && { place: v0.place, connect: v0.connect, words }, bar: cTop && cTop.bar, docBar: doc && doc.bar });
   const chosen = v0 && v0.views.find((x) => x.on), other = v0 && v0.views.find((x) => !x.on);
   if (other) { await app.mouseMove(other.cx, other.cy); await sleep(450); }

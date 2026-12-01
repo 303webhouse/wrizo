@@ -1,6 +1,8 @@
 import type { ThemeId } from '../../theme';
 import type { DeskTermId } from '../terms';
 import { reorgFor } from '../../../reorg/flag';
+import { arbor2Enabled } from '../../../arbor2/flag';
+import { FLUX3 } from '../../../flux3/flag';
 
 // ONE SET OF WORDS, IN EVERY THEME, FOR NOW (Nick, Nov 30 2:05 pm; claude/nov30-review-plan.md section 2): Pages, Sections, Projects, Boards, Journal, Shelf, Trash,
 // Themes, Settings, Sources; the tabs Text / Ink / Sections and The Plan / Sources / Feedback; the modes Free Write, Draft, Revise, Workshop, Publish, Boards.
@@ -8,11 +10,14 @@ import { reorgFor } from '../../../reorg/flag';
 // THE ONE SWITCH is ONE_WORDS. The theme words are NOT deleted: every theme table keeps them, and this table is laid over them while the switch is on, so
 // customizing them later is a switch, not a rewrite. Only the listed words change: a theme keeps its own voice around them (its casing, its card word, its
 // helper's name), which is why a row may carry a cell per theme: { a: Arbor, f: Flux, m: Machina }. A plain string is every theme's. A theme with no cell keeps its own.
-// Like every theme table, it is read only with the reorg on (reorg/flag.ts): ?reorg=0, and a Node read of the source, see the old words byte for byte.
+// Like every theme table, it is read only with the reorg on (reorg/flag.ts): ?reorg=0, and a Node read of the source, see the old words byte for byte. And only on the
+// redesigns she sees: the test-only classic looks (?arbor2=0, ?flux3=0) keep their own words and chrome.
 export const ONE_WORDS: boolean = true;
 
 type Row = string | { a?: string; f?: string; m?: string };
-export const ONE_WORD_ROWS: Partial<Record<DeskTermId, Row>> = {
+// reorgSourcesLinked is PRESETS-B's key (the Sources groups, presets-b/plan-sources): named here ahead of it (Fable, Nov 30 6:12 pm), so their Flux and Machina "Linked Docs"
+// give way the day the two land together. Until then it lays a word no one reads.
+export const ONE_WORD_ROWS: Partial<Record<DeskTermId | 'reorgSourcesLinked', Row>> = {
   walkWrite: { f: '[BOOT PAGE]', m: 'Draft Page' },
   walkPlace: { f: '[INPUT PAGE]', m: 'Attach Page…' },
   graftPlaceSearchPages: 'Search pages…',
@@ -63,7 +68,8 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId, Row>> = {
   cascadePinDisplay: 'Display on Board',
   cascadePinHide: 'Hide from the board',
   cascadeSettingsTitle: 'Settings',
-  cascadeThemeTitle: 'Themes',
+  // Arbor's panel heading stays "Mood": it is drawn there in Nick's own lettering (arbor-hand-mood.png), so the word and the drawing must not part
+  cascadeThemeTitle: { f: 'Themes', m: 'Themes' },
   railBoard: 'Board',
   boardPortedBadge: { f: 'From a page' },
   boardThreadPrefix: { a: 'linked to' },
@@ -189,7 +195,8 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId, Row>> = {
   reorgPubEmptyPart: 'Nothing written in this Section yet.',
   reorgPubTick: 'Send Section {n} out',
   reorgPubCount: '{n} of {total} Sections go out',
-  reorgPubFrozen: { f: 'Format and Ink lock at Publish. Revise to change the words.' },
+  // the greyed first tab reads Text, so its note names it so
+  reorgPubFrozen: { a: 'Text and Ink rest in Publish. Go back to Revise to change the words.', f: 'Text and Ink lock at Publish. Revise to change the words.' },
   reorgPubOnePart: 'One Section: there is nothing to order.',
   reorgPubPartsHint: 'Tick what goes out. Move a Section up or down to put it in order.',
   reorgPubPartsLabel: 'Sections, in order, for publishing',
@@ -311,12 +318,14 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId, Row>> = {
   helpCoverFromMyPages: 'your own pages, in your own order',
   // a flavour line that names a mode, a menu or a surface uses the one set too (Fable, Nov 30 3:00 pm); the other flavour lines stay each theme's
   splashLoading4: { f: 'Loading the Pages…' },
+  reorgSourcesLinked: 'Linked Pages',
 };
 
 const CELL: Record<ThemeId, 'a' | 'f' | 'm'> = { plateau: 'a', flux: 'f', machina: 'm' };
 
 /** The one set of words is on for this theme: the switch, and the theme's redesign words are the ones being read. */
-export const oneWordsFor = (theme: string | null | undefined): boolean => ONE_WORDS && reorgFor(theme);
+export const oneWordsFor = (theme: string | null | undefined): boolean =>
+  ONE_WORDS && reorgFor(theme) && !(theme === 'plateau' && !arbor2Enabled()) && !(theme === 'flux' && !FLUX3);
 
 type Tables = Partial<Record<ThemeId, Partial<Record<DeskTermId, string>>>>;
 

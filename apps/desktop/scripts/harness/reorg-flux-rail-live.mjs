@@ -70,7 +70,10 @@ const DOORS = `(() => { const r = document.querySelector('[data-reorg-rail]'); i
     return { cat: b.getAttribute('data-category'), word: (l ? l.textContent : b.textContent || '').trim().toUpperCase(), bg: s.backgroundColor, top: s.borderTopWidth + ' ' + s.borderTopColor, left: s.borderLeftWidth, leftColor: s.borderLeftColor, size: ls && ls.fontSize, tt: ls && ls.textTransform, reading: o ? o.textContent.trim() : null, hint: b.getAttribute('title') }; };
   return { doors: [...r.querySelectorAll('.wz-reorg-doors .wz-strip-item')].map(read), foot: [...r.querySelectorAll('.wz-strip-foot .wz-strip-item')].map(read) }; })()`;
 const LIVE = "(() => { const read = (c) => { const b = document.querySelector(`.wz-strip [data-category='${c}']`); if (!b) return null; const o = b.querySelector('.wz-strip-readout'); return { reading: o ? o.textContent.trim() : null, hint: b.getAttribute('title') }; }; return { docs: read('page'), plan: read('plan'), journal: read('journal') }; })()";
-const r2 = (x) => !!x && x.doors.length === 5 && [...x.doors, ...x.foot].every((d) => d.top === `1px ${EDGE}` && d.left === '2px' && d.size === '9px' && d.tt === 'uppercase');
+// SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: Trash is a new rail door, so six doors stand where five did; left at 5, MUT-R2 would pass
+// for the wrong reason): the original, verbatim:
+// const r2 = (x) => !!x && x.doors.length === 5 && [...x.doors, ...x.foot].every((d) => d.top === `1px ${EDGE}` && d.left === '2px' && d.size === '9px' && d.tt === 'uppercase');
+const r2 = (x) => !!x && x.doors.length === 6 && [...x.doors, ...x.foot].every((d) => d.top === `1px ${EDGE}` && d.left === '2px' && d.size === '9px' && d.tt === 'uppercase');
 
 async function seed(app) {
   await app.emulateDpr(1, 1366, 768);
@@ -123,7 +126,9 @@ await withHarness(async (app) => {
   await app.mouseMove(700, 400); await sleep(300);
   const d0 = await app.evalJs(DOORS);
   const words = (x) => [x.doors.map((d) => d.word), x.foot.map((d) => d.word)];
-  ok('R1 the doors read DOCS · DRIVES · ORPHANS · CIRCUITS · LOG, and the foot SKIN · CONFIG', !!d0 && JSON.stringify(words(d0)) === JSON.stringify([['DOCS', 'DRIVES', 'ORPHANS', 'CIRCUITS', 'LOG'], ['SKIN', 'CONFIG']]), d0 && words(d0));
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: one order and one set of words in every theme, Trash a new door): the original, verbatim:
+  // ok('R1 the doors read DOCS · DRIVES · ORPHANS · CIRCUITS · LOG, and the foot SKIN · CONFIG', !!d0 && JSON.stringify(words(d0)) === JSON.stringify([['DOCS', 'DRIVES', 'ORPHANS', 'CIRCUITS', 'LOG'], ['SKIN', 'CONFIG']]), d0 && words(d0));
+  ok('R1 [successor] the doors read PAGES · PROJECTS · BOARDS · JOURNAL · SHELF · TRASH, and the foot THEMES · SETTINGS', !!d0 && JSON.stringify(words(d0)) === JSON.stringify([['PAGES', 'PROJECTS', 'BOARDS', 'JOURNAL', 'SHELF', 'TRASH'], ['THEMES', 'SETTINGS']]), d0 && words(d0));
   ok('R2 every door is a command box: a 1 px #1D4A52 edge, a 2 px left edge, its name in 9 px capitals', r2(d0), d0 && [...d0.doors, ...d0.foot].map((x) => [x.word, x.top, x.left, x.size, x.tt]));
   const faced = d0 && d0.doors.length ? { ...d0, doors: d0.doors.map((x, i) => (i === 0 ? { ...x, top: '2px rgb(118, 118, 118)' } : x)) } : null;
   ok('MUT-R2 the same reading with the browser\'s own button face turns R2\'s test red', !!faced && !r2(faced), faced && faced.doors[0].top);
@@ -209,8 +214,11 @@ await withHarness(async (app) => {
   // ok('MUT-R3-B the same reading at the live rail\'s page counts turns R3-B\'s test red', !!pagesCounted && !r3b(pagesCounted, truth), pagesCounted && [pagesCounted.docs, pagesCounted.log]);
   void pagesCounted;
   const nD = Number(drivesCount), nO = Number(orphansCount), dr = at('reorg-projects'), or = at('reorg-unfiled');
-  const driveHint = `${nD} ${nD === 1 ? 'drive' : 'drives'}`, orphanHint = nO === 1 ? '1 doc or circuit not filed in a drive' : `${nO} docs and circuits not filed in a drive`;
-  ok('R12 DRIVES and ORPHANS carry their true count and hover hint', drivesCount !== null && orphansCount !== null && nD >= 2 && nO >= 1 && !!dr && !!or && dr.reading === pad2(nD) && dr.hint === driveHint && or.reading === pad2(nO) && or.hint === orphanHint, { drivesCount, orphansCount, dr: dr && [dr.reading, dr.hint], or: or && [or.reading, or.hint], driveHint, orphanHint });
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: the hints quote the new words - project, page, board; the rail says Projects and Shelf): the originals, verbatim:
+  // const driveHint = `${nD} ${nD === 1 ? 'drive' : 'drives'}`, orphanHint = nO === 1 ? '1 doc or circuit not filed in a drive' : `${nO} docs and circuits not filed in a drive`;
+  // ok('R12 DRIVES and ORPHANS carry their true count and hover hint', drivesCount !== null && orphansCount !== null && nD >= 2 && nO >= 1 && !!dr && !!or && dr.reading === pad2(nD) && dr.hint === driveHint && or.reading === pad2(nO) && or.hint === orphanHint, { drivesCount, orphansCount, dr: dr && [dr.reading, dr.hint], or: or && [or.reading, or.hint], driveHint, orphanHint });
+  const driveHint = `${nD} ${nD === 1 ? 'project' : 'projects'}`, orphanHint = nO === 1 ? '1 page or board not filed in a project' : `${nO} pages and boards not filed in a project`;
+  ok('R12 [successor] PROJECTS and SHELF carry their true count and hover hint', drivesCount !== null && orphansCount !== null && nD >= 2 && nO >= 1 && !!dr && !!or && dr.reading === pad2(nD) && dr.hint === driveHint && or.reading === pad2(nO) && or.hint === orphanHint, { drivesCount, orphansCount, dr: dr && [dr.reading, dr.hint], or: or && [or.reading, or.hint], driveHint, orphanHint });
 
   // ---- the Wrizors' pass 1: every count against its own list ----
   const LISTS = { 'reorg-docs': '.wz-reorg-recent-rows > li', 'reorg-projects': '.wz-reorg-row', 'reorg-unfiled': '.wz-reorg-unfiled-row', plan: '.wz-section-row', journal: '.wz-cascade-list-item' };
@@ -233,7 +241,9 @@ await withHarness(async (app) => {
       const folded = ${cat === 'plan'} ? [...p.querySelectorAll('.wz-set-count')].reduce((s, e) => s + Number(e.textContent), 0) : 0;   // DRIVER FIX (Nov 23): CIRCUITS folds a set that is not the current one, so its head states the rows. No assertion changes.
       return { where: (p.querySelector('.wz-sections-place-name') || {}).textContent || null, n: folded || p.querySelectorAll(${q(LISTS[cat])}).length, head: h ? Number(h.textContent) : null, reading: o ? o.textContent.trim() : null, hint: b.getAttribute('title'), trash: /in the Trash/.test(p.innerText || '') }; })()`);
   }
-  const hintFor = { 'reorg-docs': (n) => `${n} ${n === 1 ? 'doc' : 'docs'}`, 'reorg-projects': (n) => `${n} ${n === 1 ? 'drive' : 'drives'}`, 'reorg-unfiled': (n) => (n === 1 ? '1 doc or circuit not filed in a drive' : `${n} docs and circuits not filed in a drive`), plan: (n) => `${n} ${n === 1 ? 'circuit' : 'circuits'} in this drive`, journal: (n) => `${n} ${n === 1 ? 'doc' : 'docs'} in the Log` };
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: page, project, board, Journal in the hints): the original, verbatim:
+  // const hintFor = { 'reorg-docs': (n) => `${n} ${n === 1 ? 'doc' : 'docs'}`, 'reorg-projects': (n) => `${n} ${n === 1 ? 'drive' : 'drives'}`, 'reorg-unfiled': (n) => (n === 1 ? '1 doc or circuit not filed in a drive' : `${n} docs and circuits not filed in a drive`), plan: (n) => `${n} ${n === 1 ? 'circuit' : 'circuits'} in this drive`, journal: (n) => `${n} ${n === 1 ? 'doc' : 'docs'} in the Log` };
+  const hintFor = { 'reorg-docs': (n) => `${n} ${n === 1 ? 'page' : 'pages'}`, 'reorg-projects': (n) => `${n} ${n === 1 ? 'project' : 'projects'}`, 'reorg-unfiled': (n) => (n === 1 ? '1 page or board not filed in a project' : `${n} pages and boards not filed in a project`), plan: (n) => `${n} ${n === 1 ? 'board' : 'boards'} in this project`, journal: (n) => `${n} ${n === 1 ? 'page' : 'pages'} in the Journal` };
   const r15 = (x) => Object.keys(LISTS).every((c) => !!x[c] && x[c].n >= 1 && x[c].reading === pad2(x[c].n) && (x[c].head === null || x[c].head === x[c].n) && x[c].hint === hintFor[c](x[c].n) && !x[c].trash);
   ok('R15 each door\'s count is exactly the rows its own pop-out lists, its head agrees, its hint names it, the Trash is left out', r15(reads), reads);
   const short = reads['reorg-projects'] ? { ...reads, 'reorg-projects': { ...reads['reorg-projects'], reading: pad2(reads['reorg-projects'].n - 1) } } : null;
@@ -253,7 +263,9 @@ await withHarness(async (app) => {
   const recent = await app.evalJs("[...document.querySelectorAll('.wz-reorg-recent-rows > li')].map((li) => ({ title: (li.querySelector('.wz-reorg-list-title')?.textContent || '').trim(), meta: (li.querySelector('.wz-reorg-row-meta')?.textContent || '').trim(), here: li.getAttribute('aria-current') }))");
   await app.evalJs("document.querySelector('.wz-cascade-panel [data-session-fold]')?.click(); null"); await sleep(350);
   const meters = await app.evalJs("(() => { const a = document.querySelector('[data-reorg-default=\"progress\"] .wz-reorg-default-label'), b = [...document.querySelectorAll('[data-session-row] .wz-reorg-default-label')].map((e) => e.textContent.trim()); return { doc: a ? a.textContent.trim() : null, session: b }; })()");
-  ok('R21 the two meter switches read apart: "Show the meter" and "Use the skin\'s meter"', !!meters && meters.doc === 'Show the meter' && meters.session.includes("Use the skin's meter"), meters);
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: a "skin" is a "theme"): the original, verbatim:
+  // ok('R21 the two meter switches read apart: "Show the meter" and "Use the skin\'s meter"', !!meters && meters.doc === 'Show the meter' && meters.session.includes("Use the skin's meter"), meters);
+  ok('R21 [successor] the two meter switches read apart: "Show the meter" and "Use the theme\'s meter"', !!meters && meters.doc === 'Show the meter' && meters.session.includes("Use the theme's meter"), meters);
   await openDoor('reorg-unfiled');
   const named = await app.evalJs("(() => { const f = document.querySelector('[data-unfiled-file]'), t = document.querySelector('[data-unfiled-trash]'); return f && t ? [(f.innerText || '').trim(), (t.innerText || '').trim()] : null; })()");
   ok('R22 an orphan row\'s two buttons show their names: File, Trash', !!named && named[0] === 'File' && named[1] === 'Trash', named);
@@ -282,10 +294,14 @@ await withHarness(async (app) => {
   // ok('R8 at 1366 the open pop-out ends before the page\'s left opener and the opener takes a press; at 1920 it keeps its 300 px', !!edge1366 && edge1366.right <= edge1366.gripLeft + 0.5 && edge1366.hit === true && !!edge1920 && Math.abs(edge1920.width - 300) <= 1 && edge1920.right <= edge1920.gripLeft + 0.5, { edge1366, edge1920 });
   ok('R8-133 at 1366 the open pop-out lies over the page\'s margin, never its text, and the left opener is hidden while it is open; at 1920 it keeps its 300 px', !!edge1366 && edge1366.right <= edge1366.textLeft + 0.5 && edge1366.width >= 200 && edge1366.gripHidden === true && !!edge1920 && Math.abs(edge1920.width - 300) <= 1 && edge1920.right <= edge1920.gripLeft + 0.5, { edge1366, edge1920 });
   // R23, R24 (Fable, Nov 23, 6:14 pm: the double LOG, fixed on the join): on a Log page the rail says LOG once, and that door is her place
-  const LOG_RAIL = "(() => { const r = document.querySelector('[data-reorg-rail]'); if (!r) return null; const d = r.querySelector('[data-category=\"journal\"]'); const l = d && d.querySelector('.wz-strip-label'); const s = d && getComputedStyle(d); return { words: [...r.querySelectorAll('.wz-strip-label')].filter((e) => e.textContent.trim().toUpperCase() === 'LOG').length, placeBox: r.querySelectorAll('.wz-reorg-where-item').length, current: d && d.getAttribute('aria-current'), left: s && s.borderLeftColor, word: l && getComputedStyle(l).color }; })()";
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: the Log is the "Journal", so the rail's door is counted by that word): the original, verbatim:
+  // const LOG_RAIL = "(() => { const r = document.querySelector('[data-reorg-rail]'); if (!r) return null; const d = r.querySelector('[data-category=\"journal\"]'); const l = d && d.querySelector('.wz-strip-label'); const s = d && getComputedStyle(d); return { words: [...r.querySelectorAll('.wz-strip-label')].filter((e) => e.textContent.trim().toUpperCase() === 'LOG').length, placeBox: r.querySelectorAll('.wz-reorg-where-item').length, current: d && d.getAttribute('aria-current'), left: s && s.borderLeftColor, word: l && getComputedStyle(l).color }; })()";
+  const LOG_RAIL = "(() => { const r = document.querySelector('[data-reorg-rail]'); if (!r) return null; const d = r.querySelector('[data-category=\"journal\"]'); const l = d && d.querySelector('.wz-strip-label'); const s = d && getComputedStyle(d); return { words: [...r.querySelectorAll('.wz-strip-label')].filter((e) => e.textContent.trim().toUpperCase() === 'JOURNAL').length, placeBox: r.querySelectorAll('.wz-reorg-where-item').length, current: d && d.getAttribute('aria-current'), left: s && s.borderLeftColor, word: l && getComputedStyle(l).color }; })()";
   await open(app, `?arbor2=0&reorg=1&flux3=1${DOOR}`, { id: 'fl-j' });
   const logRail = await app.evalJs(LOG_RAIL);
-  ok('R23 on a Log page the rail says LOG once, and the LOG door is her place: aria-current, the orange edge and word, no second place box', !!logRail && logRail.words === 1 && logRail.placeBox === 0 && logRail.current === 'location' && logRail.left === ORANGE && logRail.word === ORANGE, logRail);
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: "Journal"): the original, verbatim:
+  // ok('R23 on a Log page the rail says LOG once, and the LOG door is her place: aria-current, the orange edge and word, no second place box', !!logRail && logRail.words === 1 && logRail.placeBox === 0 && logRail.current === 'location' && logRail.left === ORANGE && logRail.word === ORANGE, logRail);
+  ok('R23 [successor] on a Journal page the rail says JOURNAL once, and the JOURNAL door is her place: aria-current, the orange edge and word, no second place box', !!logRail && logRail.words === 1 && logRail.placeBox === 0 && logRail.current === 'location' && logRail.left === ORANGE && logRail.word === ORANGE, logRail);
   await app.evalJs(door('journal')); await sleep(700);
   const logPanel = await app.evalJs("!!document.querySelector('.wz-cascade-panel[data-category=\"journal\"]:not([data-leaving=\"true\"])')");
   await app.evalJs(door('journal')); await sleep(500);
@@ -293,13 +309,17 @@ await withHarness(async (app) => {
   await app.evalJs("(() => { const d = document.querySelector('[data-reorg-rail] [data-category=\"journal\"]'); const c = d.cloneNode(true); c.id = 'r23-mut'; d.parentElement.appendChild(c); return true; })()");
   const logMut = await app.evalJs(LOG_RAIL);
   await app.evalJs("document.getElementById('r23-mut')?.remove(); null");
-  ok('MUT-R23 a second LOG drawn in the rail: R23\'s read goes red (the mutant LANDED)', !!logMut && logMut.words === 2, logMut);
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: "Journal"; the mutant itself, a cloned door, is unchanged): the original, verbatim:
+  // ok('MUT-R23 a second LOG drawn in the rail: R23\'s read goes red (the mutant LANDED)', !!logMut && logMut.words === 2, logMut);
+  ok('MUT-R23 [successor] a second JOURNAL drawn in the rail: R23\'s read goes red (the mutant LANDED)', !!logMut && logMut.words === 2, logMut);
   await open(app, '?reorg=1&arbor2=0', { theme: 'machina' });
   const dm = await app.evalJs(DOORS);
   await app.evalJs(door('reorg-projects')); await sleep(700);
   await app.evalJs("document.querySelector('.wz-reorg-box-settings-head')?.click(); null"); await sleep(400);
   const sm = await app.evalJs("[...document.querySelectorAll('.wz-reorg-swatches [data-swatch]')].map((b) => b.getAttribute('title'))");
-  ok('R11 Machina\'s reorg rail is as it was: DOCS · PROJECTS · UNFILED, its five swatches', !!dm && JSON.stringify(dm.doors.map((x) => x.word)) === JSON.stringify(['DOCS', 'PROJECTS', 'UNFILED']) && JSON.stringify(sm) === JSON.stringify(['Pale', 'Grey', 'Blue', 'Brass', 'Orange']), { doors: dm && dm.doors.map((x) => x.word), sm });
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: Machina's rail takes the one order and gains the Boards, Journal and Trash doors): the original, verbatim:
+  // ok('R11 Machina\'s reorg rail is as it was: DOCS · PROJECTS · UNFILED, its five swatches', !!dm && JSON.stringify(dm.doors.map((x) => x.word)) === JSON.stringify(['DOCS', 'PROJECTS', 'UNFILED']) && JSON.stringify(sm) === JSON.stringify(['Pale', 'Grey', 'Blue', 'Brass', 'Orange']), { doors: dm && dm.doors.map((x) => x.word), sm });
+  ok('R11 [successor] Machina\'s reorg rail reads PAGES · PROJECTS · BOARDS · JOURNAL · SHELF · TRASH, with its own five swatches', !!dm && JSON.stringify(dm.doors.map((x) => x.word)) === JSON.stringify(['PAGES', 'PROJECTS', 'BOARDS', 'JOURNAL', 'SHELF', 'TRASH']) && JSON.stringify(sm) === JSON.stringify(['Pale', 'Grey', 'Blue', 'Brass', 'Orange']), { doors: dm && dm.doors.map((x) => x.word), sm });
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : '\n     ' + String(c.detail).slice(0, 1800)}`);

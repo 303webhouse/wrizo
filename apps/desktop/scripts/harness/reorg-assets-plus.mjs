@@ -119,9 +119,13 @@ await withHarness(async (app) => {
   await openMenu(app, 'wa-1');
   const m1b = await app.evalJs("[...document.querySelectorAll('[data-assets-add-menu] [data-add-kind]')].map((b) => [b.getAttribute('data-add-kind'), (b.textContent || '').trim()])");
   await app.evalJs(click('[data-assets-add="wa-1"]')); await sleep(250);
-  ok('M1 the Assets head carries a "+" for the whole Doc and her Part\'s head its own, each named for a screen reader; the menu reads New Board, Existing Board, New Doc, Existing Doc and nothing else',
-    !!m1a.doc && m1a.doc.tag === 'BUTTON' && /Add an Asset/.test(m1a.doc.label || '') && !!m1a.part && m1a.part.tag === 'BUTTON' && /Add an Asset/.test(m1a.part.label || '') && /Chapter one/.test(m1a.part.label || '')
-      && JSON.stringify(m1b) === JSON.stringify([['new-board', 'New Board'], ['existing-board', 'Existing Board'], ['new-doc', 'New Doc'], ['existing-doc', 'Existing Doc']]), { ids, m1a, m1b });
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the original, verbatim:
+  // ok('M1 the Assets head carries a "+" for the whole Doc and her Part\'s head its own, each named for a screen reader; the menu reads New Board, Existing Board, New Doc, Existing Doc and nothing else',
+  //   !!m1a.doc && m1a.doc.tag === 'BUTTON' && /Add an Asset/.test(m1a.doc.label || '') && !!m1a.part && m1a.part.tag === 'BUTTON' && /Add an Asset/.test(m1a.part.label || '') && /Chapter one/.test(m1a.part.label || '')
+  //     && JSON.stringify(m1b) === JSON.stringify([['new-board', 'New Board'], ['existing-board', 'Existing Board'], ['new-doc', 'New Doc'], ['existing-doc', 'Existing Doc']]), { ids, m1a, m1b });
+  ok('M1 the Sources head carries a "+" for the whole Page and her Section\'s head its own, each named for a screen reader; the menu reads New Board, Existing Board, New Page, Existing Page and nothing else',
+    !!m1a.doc && m1a.doc.tag === 'BUTTON' && /Add a Source/.test(m1a.doc.label || '') && !!m1a.part && m1a.part.tag === 'BUTTON' && /Add a Source/.test(m1a.part.label || '') && /Chapter one/.test(m1a.part.label || '')
+      && JSON.stringify(m1b) === JSON.stringify([['new-board', 'New Board'], ['existing-board', 'Existing Board'], ['new-doc', 'New Page'], ['existing-doc', 'Existing Page']]), { ids, m1a, m1b });
 
   // ---- SORT ------------------------------------------------------------------------------------------------------------------------------
   const order = {};
@@ -168,9 +172,13 @@ await withHarness(async (app) => {
   const DOC_ASSETS = "(() => { const D = window.wrizoDocSettings; if (!D) return { seam: false }; const s = D.of('wa-1') || {}; return { seam: true, assets: s.assets ?? null }; })()";
   const m3 = { stored: await app.evalJs(DOC_ASSETS), rows: await app.evalJs(DOC_ROWS), head: await app.evalJs(HEAD), wa1: await app.evalJs(LINKS('wa-1')) };
   const a3 = m3.stored.assets;
-  ok('M3 Existing Doc from the Doc\'s "+": the picker lists docs only; a pick writes docSettings.assets = [{ entryId, at }], the Doc\'s list draws it, "Assets (n)" counts it, and her Part gains no link',
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the original, verbatim:
+  // ok('M3 Existing Doc from the Doc\'s "+": the picker lists docs only; a pick writes docSettings.assets = [{ entryId, at }], the Doc\'s list draws it, "Assets (n)" counts it, and her Part gains no link',
+  //   docsListed.includes('wa-d3') && !docsListed.some((id) => /^wa-b/.test(id)) && Array.isArray(a3) && a3.length === 1 && a3[0].entryId === 'wa-d3' && !!a3[0].at
+  //     && JSON.stringify(Object.keys(a3[0]).sort()) === JSON.stringify(['at', 'entryId']) && m3.rows.includes('wa-d3') && m3.head === 'Assets (5)' && !m3.wa1.includes('wa-d3'), { docsListed, m3 });
+  ok('M3 Existing Page from the Page\'s "+": the picker lists pages only; a pick writes docSettings.assets = [{ entryId, at }], the Page\'s list draws it, "Sources (n)" counts it, and her Section gains no link',
     docsListed.includes('wa-d3') && !docsListed.some((id) => /^wa-b/.test(id)) && Array.isArray(a3) && a3.length === 1 && a3[0].entryId === 'wa-d3' && !!a3[0].at
-      && JSON.stringify(Object.keys(a3[0]).sort()) === JSON.stringify(['at', 'entryId']) && m3.rows.includes('wa-d3') && m3.head === 'Assets (5)' && !m3.wa1.includes('wa-d3'), { docsListed, m3 });
+      && JSON.stringify(Object.keys(a3[0]).sort()) === JSON.stringify(['at', 'entryId']) && m3.rows.includes('wa-d3') && m3.head === 'Sources (5)' && !m3.wa1.includes('wa-d3'), { docsListed, m3 });
 
   // ---- DRAG into a Part (the Parts tab) ----------------------------------------------------------------------------------------------------
   await partsTab(app);

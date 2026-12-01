@@ -37,6 +37,10 @@ const W = {
 };
 const NAMES = { structure: 'Structure', tone: 'Tone', consistency: 'Consistency', usage: 'Usage', punctuation: 'Punctuation', citations: 'Citations' };
 const PLACEHOLDER = 'Ask about this Doc\u2026';
+// SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the Back menu DRAWS Section for Part and Page for Doc, laid over the canonical words by
+// lexicon/overrides/oneWords.ts. W and PLACEHOLDER above are the canonical table's words still, and FL9 reads them there; what is DRAWN is these two.
+const SHOWN = { ...W, structure: [W.structure[0], W.structure[1], 'Does each Section do one job?'] };
+const SHOWN_PLACEHOLDER = 'Ask about this Page\u2026';
 
 async function seed(app) {
   await app.emulateDpr(1, 1366, 768);
@@ -79,8 +83,11 @@ await withHarness(async (app) => {
   for (const id of ['structure', 'tone', 'consistency']) await click(app, `[data-lens="${id}"] .wz-lens-head`);
   await sleep(300);
   const open = await app.evalJs(LENSES);
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: Structure's third prompt asks about each Section): the original, verbatim:
+  // ok('FL2 opening a lens shows its three approved prompts verbatim (Structure, Tone, Consistency), and the names read in Title Case',
+  //   !!open && open.length === 3 && open.every((l) => l.expanded === 'true' && l.prompts.map(norm).join('|') === W[l.id].join('|') && norm(l.name).replace(/[\u25B8\u25BE]/g, '') === NAMES[l.id]), open);
   ok('FL2 opening a lens shows its three approved prompts verbatim (Structure, Tone, Consistency), and the names read in Title Case',
-    !!open && open.length === 3 && open.every((l) => l.expanded === 'true' && l.prompts.map(norm).join('|') === W[l.id].join('|') && norm(l.name).replace(/[\u25B8\u25BE]/g, '') === NAMES[l.id]), open);
+    !!open && open.length === 3 && open.every((l) => l.expanded === 'true' && l.prompts.map(norm).join('|') === SHOWN[l.id].join('|') && norm(l.name).replace(/[\u25B8\u25BE]/g, '') === NAMES[l.id]), open);
 
   // ---- FL3 ----
   await app.evalJs("window.__reqs = 0; const f = window.fetch; window.fetch = function () { window.__reqs += 1; return f.apply(this, arguments); }; const o = XMLHttpRequest.prototype.open; XMLHttpRequest.prototype.open = function () { window.__reqs += 1; return o.apply(this, arguments); }; true");
@@ -99,7 +106,9 @@ await withHarness(async (app) => {
   const own = await app.evalJs("(() => ({ head: (document.querySelector('.wz-tutor-convo > .wz-tutor-h') || {}).textContent, ph: (document.querySelector('.wz-tutor-convo-input') || {}).placeholder, sendOn: !document.querySelector('.wz-tutor-convo-send').disabled }))()");
   await app.evalJs("(() => { const i = document.querySelector('.wz-tutor-convo-input'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, ''); i.dispatchEvent(new Event('input', { bubbles: true })); })()"); await sleep(300);
   const emptied = await app.evalJs("!document.querySelector('.wz-tutor-convo-send').disabled");
-  ok('FL4 the composer is headed "Ask Your Own" with the placeholder "Ask about this Doc…"; staged it can send, empty it cannot', norm(own.head) === 'Ask Your Own' && own.ph === PLACEHOLDER && own.sendOn === true && emptied === false, { own, emptied });
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: the placeholder asks about this Page): the original, verbatim:
+  // ok('FL4 the composer is headed "Ask Your Own" with the placeholder "Ask about this Doc…"; staged it can send, empty it cannot', norm(own.head) === 'Ask Your Own' && own.ph === PLACEHOLDER && own.sendOn === true && emptied === false, { own, emptied });
+  ok('FL4 the composer is headed "Ask Your Own" with the placeholder "Ask about this Page…"; staged it can send, empty it cannot', norm(own.head) === 'Ask Your Own' && own.ph === SHOWN_PLACEHOLDER && own.sendOn === true && emptied === false, { own, emptied });
 
   // ---- FL7 ----
   const keep = await app.evalJs("(() => ({ dock: !!document.querySelector('.wz-tutor-dock-btn'), convo: !!document.querySelector('.wz-tutor-convo-log') }))()");
@@ -113,8 +122,11 @@ await withHarness(async (app) => {
   await app.evalJs("document.querySelectorAll('[data-lens=\"usage\"] [data-lens-prompt]')[1]?.click()"); await sleep(400);
   const e1 = await app.evalJs("(document.querySelector('.wz-tutor-convo-input') || {}).value");
   const editOld = await app.evalJs(OLD);
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: Structure's third prompt asks about each Section): the original, verbatim:
+  // ok('FL5 EDIT (Revise): Usage, Punctuation, Citations above Structure, Tone, Consistency, every prompt verbatim; no roster; a press stages there too',
+  //   !!editLenses && editLenses.map((l) => l.id).join() === 'usage,punctuation,citations,structure,tone,consistency' && editLenses.every((l) => l.prompts.map(norm).join('|') === W[l.id].join('|')) && norm(e1) === W.usage[1] && editOld.roster === 0, { ids: editLenses && editLenses.map((l) => l.id), e1, editOld });
   ok('FL5 EDIT (Revise): Usage, Punctuation, Citations above Structure, Tone, Consistency, every prompt verbatim; no roster; a press stages there too',
-    !!editLenses && editLenses.map((l) => l.id).join() === 'usage,punctuation,citations,structure,tone,consistency' && editLenses.every((l) => l.prompts.map(norm).join('|') === W[l.id].join('|')) && norm(e1) === W.usage[1] && editOld.roster === 0, { ids: editLenses && editLenses.map((l) => l.id), e1, editOld });
+    !!editLenses && editLenses.map((l) => l.id).join() === 'usage,punctuation,citations,structure,tone,consistency' && editLenses.every((l) => l.prompts.map(norm).join('|') === SHOWN[l.id].join('|')) && norm(e1) === W.usage[1] && editOld.roster === 0, { ids: editLenses && editLenses.map((l) => l.id), e1, editOld });
 
   // ---- FL8 ----
   await openPage(app, 'fl-p', 'journal'); await openDrawer(app); await feedbackTab(app);

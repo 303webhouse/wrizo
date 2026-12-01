@@ -167,7 +167,9 @@ await withHarness(async (app) => {
     const storedTop = await ev(`(JSON.parse(localStorage.getItem('writer-studio-drawers')).find((d) => d.id === ${q(seeded.top)}) || {}).name`);
     await open('sl-1');
     const mine = await ev(whereName);
-    ok('SL-PLACE the rail\'s place reads New Drive for the untouched top drawer (its stored name unchanged) and her own Drive\'s name for hers', top === 'New Drive' && storedTop === seeded.topName && mine === 'Fiction', { top, storedTop, seeded: seeded.topName, mine });
+    // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: the first Project's born-with name reads "My Project"): the original, verbatim:
+    // ok('SL-PLACE the rail\'s place reads New Drive for the untouched top drawer (its stored name unchanged) and her own Drive\'s name for hers', top === 'New Drive' && storedTop === seeded.topName && mine === 'Fiction', { top, storedTop, seeded: seeded.topName, mine });
+    ok('SL-PLACE [successor] the rail\'s place reads My Project for the untouched top drawer (its stored name unchanged) and her own Project\'s name for hers', top === 'My Project' && storedTop === seeded.topName && mine === 'Fiction', { top, storedTop, seeded: seeded.topName, mine });
   });
   await section(['SL-LOG-DRIVES'], async () => {
     await open('sl-j');
