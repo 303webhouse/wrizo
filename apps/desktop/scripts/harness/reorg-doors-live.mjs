@@ -96,7 +96,9 @@ const origin = async (app, theme) => {
   await read(app, 'await window.__d.openDocs()');
   return id;
 };
-const backTo = async (app, id) => { await run(app, `location.hash = '#/page/${id}'; await window.__vi.sleep(900); await window.__d.openDocs();`); await sleep(300); };
+// SUPERSEDED (Nov 30, nov30-review-plan.md section 8: a Journal Page always opens in Free Write): coming back to the page, press Draft again. The original, verbatim:
+// const backTo = async (app, id) => { await run(app, `location.hash = '#/page/${id}'; await window.__vi.sleep(900); await window.__d.openDocs();`); await sleep(300); };
+const backTo = async (app, id) => { await run(app, `location.hash = '#/page/${id}'; await window.__vi.sleep(900); await window.__vi3.stage('draft'); await window.__d.openDocs();`); await sleep(300); };
 
 async function suite(app, theme) {
   const tag = ` [${theme}]`;

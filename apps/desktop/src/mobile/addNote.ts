@@ -1,9 +1,10 @@
-// MOBILE slice 1, item 2 - ADD: NOTE, the receiving end. A typed note becomes an ordinary text Card on a Board, and the Card's id IS the note's id (made on the phone, see noteQueue.ts).
-// An unfiled note goes to the Mobile Board (mobileBoard.ts). "A note is never added twice": any box already on the Board with that id - live, deleted (a tombstone) or deleted for good (a marker) - means the note has arrived before, so nothing is added and a Card she
-// deleted is never brought back by a second arrival. Sync already merges a Board's boxes per box id, so two devices and a resent note agree on the one Card.
-// Nothing else on the Board is touched: the new Card goes below the lowest live one, with its own updatedAt (the per-box merge key).
-import type { Box } from '../types';
-import { getJournalEntries, getJournalEntry, saveJournalEntry } from '../store/persistence';
+// MOBILE slice 1, item 2 - ADD: NOTE, the receiving end. Fable, Nov 30, 5:07 pm: AN UNFILED PHONE NOTE IS A NEW JOURNAL PAGE (origin 'journal'), and the Page's id IS the note's id (made on the phone, see noteQueue.ts). A Board she picks herself still gets a Card, with that id.
+// A note whose Board is gone becomes a Journal Page too, so nothing is ever held back for want of a place. "A note is never added twice": a row with that id (live or deleted), or any Board already holding a box with it (live, a tombstone, or a marker),
+// means the note has arrived before, so nothing is added and what she deleted is never brought back by a second arrival. No new saved field: the Page carries only what a Page born in the Journal at the desk carries.
+// On a Board nothing else is touched: the new Card goes below the lowest live one, with its own updatedAt (the per-box merge key).
+import type { Box, JournalEntry } from '../types';
+import { getJournalEntries, getJournalEntry, getJournalEntryIncludingDeleted, saveJournalEntry } from '../store/persistence';
+import { bornPageSettings } from '../store/pageDefaults';
 import { liveBoxes } from '../store/boxTombstones';
 import type { NoteTarget } from './noteQueue';
 
@@ -15,28 +16,30 @@ const CARD_W = 0.3;
 const CARD_H = 0.12;
 const GAP = 0.02;
 
-/** Where an unfiled phone note goes (the Board in Unfiled called Mobile, Nick M4): the live one, or null; and a new one when there is none. Supplied by the caller, so this file knows nothing of how that Board is marked. */
-export interface UnfiledHome { find(): string | null; make(): string | null }
-export type Delivery = { result: 'added' | 'already'; boardId: string; rerouted: boolean } | { result: 'held' };
+export type Delivery = { result: 'added' | 'already'; entryId: string; rerouted: boolean };
 
 /** The live Board on this phone that already has a box with this id (a live Card, or one deleted in place), or null. */
 function boardHolding(id: string): string | null {
   return getJournalEntries().find((e) => e.pageType === 'board' && !e.deletedAt && !e.purgedAt && (e.boxes ?? []).some((b) => b.id === id))?.id ?? null;
 }
 
-/** Deliver a note to its place. A note whose Board is gone (or that was sent with no place) goes where an unfiled phone note goes (Fable, Nov 24), and is never lost: with no home to go to yet it is HELD, and the caller leaves it waiting.
- *  A note already on ANY live Board is not added again, wherever it was meant to go (the Mobile Board may have been renamed between two tries). */
-export function deliverNote(note: NoteToAdd, home: UnfiledHome | null): Delivery {
+/** The note as a Page born in the Journal (the desk's createJournalPage, with the note's id and the time she wrote it). */
+function journalPage(note: NoteToAdd): JournalEntry {
+  return { id: note.id, text: note.text, projectId: null, source: 'page', origin: 'journal', pageSettings: bornPageSettings(), createdAt: note.madeAt, updatedAt: note.madeAt };
+}
+
+/** Deliver a note to its place: the Board she picked, else a new Journal Page. */
+export function deliverNote(note: NoteToAdd): Delivery {
+  const toBoard = note.to.kind === 'board' ? note.to.id : null;
   const has = boardHolding(note.id);
-  if (has) return { result: 'already', boardId: has, rerouted: note.to.kind !== 'board' || note.to.id !== has };
-  if (note.to.kind === 'board') {
+  if (has) return { result: 'already', entryId: has, rerouted: toBoard !== has };
+  if (getJournalEntryIncludingDeleted(note.id)) return { result: 'already', entryId: note.id, rerouted: toBoard !== null };
+  if (toBoard) {
     const r = addNote(note);
-    if (r !== 'no-place') return { result: r, boardId: note.to.id, rerouted: false };
+    if (r !== 'no-place') return { result: r, entryId: toBoard, rerouted: false };
   }
-  const id = home ? (home.find() ?? home.make()) : null;
-  if (!id) return { result: 'held' };
-  const r = addNote({ ...note, to: { kind: 'board', id } });
-  return r === 'no-place' ? { result: 'held' } : { result: r, boardId: id, rerouted: true };
+  saveJournalEntry(journalPage(note));
+  return { result: 'added', entryId: note.id, rerouted: toBoard !== null };
 }
 
 export function addNote(note: NoteToAdd): AddResult {

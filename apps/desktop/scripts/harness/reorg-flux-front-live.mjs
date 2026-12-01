@@ -94,7 +94,9 @@ await withHarness(async (app) => {
   const tabs = await app.evalJs(TABS);
   // SUPERSEDED (Nov 25, VISUAL 1a.3: INK joins BUILD, EDIT and a Board, VISUAL's kit §3), the original, verbatim:
   // ok('FF1 the tab row reads MARKUP, TRACKS and MARKUP is open', Array.isArray(tabs) && tabs.map((x) => x.text.toUpperCase()).join(',') === 'MARKUP,TRACKS' && tabs[0].on === true, tabs);
-  ok('FF1 [VISUAL 1a.3 successor] the tab row reads MARKUP, INK, TRACKS and MARKUP is open', Array.isArray(tabs) && tabs.map((x) => x.text.toUpperCase()).join(',') === 'MARKUP,INK,TRACKS' && tabs[0].on === true && !tabs[1].on, tabs);
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: the Front menu's tabs are Text, Ink, Sections in every theme): the original, verbatim:
+  // ok('FF1 [VISUAL 1a.3 successor] the tab row reads MARKUP, INK, TRACKS and MARKUP is open', Array.isArray(tabs) && tabs.map((x) => x.text.toUpperCase()).join(',') === 'MARKUP,INK,TRACKS' && tabs[0].on === true && !tabs[1].on, tabs);
+  ok('FF1 [one-words successor] the tab row reads TEXT, INK, SECTIONS and TEXT is open', Array.isArray(tabs) && tabs.map((x) => x.text.toUpperCase()).join(',') === 'TEXT,INK,SECTIONS' && tabs[0].on === true && !tabs[1].on, tabs);
 
   const markup = await app.evalJs("(() => { const r = document.querySelector('.wz-sliver-panel'); if (!r) return null; return { type: !!r.querySelector('.wz-sliver-type'), marks: r.querySelectorAll('.wz-sliver-format--letters .mode-tbtn').length, folds: [...r.querySelectorAll('[data-text-fold]')].map((b) => b.getAttribute('data-text-fold')), templates: r.querySelectorAll('[data-template]').length, kind: r.querySelectorAll('.wz-sliver-page-kind').length, setup: r.querySelectorAll('.wz-page-setup-seg, .wz-page-setup-chip').length }; })()");
   ok('FF2 MARKUP holds Typeface, the marks and the folds; Presets, the kind row and Frame are not on it', !!markup && markup.type && markup.marks >= 6 && markup.folds.includes('paragraph') && markup.folds.includes('more') && markup.templates === 0 && markup.kind === 0 && markup.setup === 0, markup);
@@ -149,8 +151,11 @@ await withHarness(async (app) => {
   const menu = await app.evalJs("(() => { const m = document.querySelector('[data-doc-menu]'); if (!m) return null; const c = getComputedStyle(m); return { items: [...m.querySelectorAll('[data-doc-menu-item]')].map((b) => (b.querySelector('span')?.textContent || '').trim()), bg: c.backgroundColor, edge: c.borderTopColor, w: c.borderTopWidth }; })()");
   await app.evalJs(press('[data-doc-menu-item="setup"]')); await sleep(350);
   const setup = await app.evalJs("(() => { const s = document.querySelector('[data-doc-sub=\"setup\"]'); return s ? s.querySelectorAll('button, input, select').length : -1; })()");
-  ok('FF3 TRACKS\' head menu holds Style guide, Frame, Special tracks and Presets, in node dress, and Frame opens the page setup',
-    !!menu && ['Style guide', 'Frame', 'Special tracks', 'Presets'].every((x) => menu.items.includes(x)) && menu.bg === 'rgb(4, 20, 26)' && menu.edge === 'rgb(126, 180, 196)' && menu.w === '1px' && setup > 0, { menu, setup });
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: Tracks are "Sections"): the original, verbatim:
+  // ok('FF3 TRACKS\' head menu holds Style guide, Frame, Special tracks and Presets, in node dress, and Frame opens the page setup',
+  //   !!menu && ['Style guide', 'Frame', 'Special tracks', 'Presets'].every((x) => menu.items.includes(x)) && menu.bg === 'rgb(4, 20, 26)' && menu.edge === 'rgb(126, 180, 196)' && menu.w === '1px' && setup > 0, { menu, setup });
+  ok('FF3 [successor] SECTIONS\' head menu holds Style guide, Frame, Special sections and Presets, in node dress, and Frame opens the page setup',
+    !!menu && ['Style guide', 'Frame', 'Special sections', 'Presets'].every((x) => menu.items.includes(x)) && menu.bg === 'rgb(4, 20, 26)' && menu.edge === 'rgb(126, 180, 196)' && menu.w === '1px' && setup > 0, { menu, setup });
   const inMenu = await app.evalJs(PAGE);
   await app.evalJs(press('[data-doc-kind]')); await sleep(300);
   await tab(app, 'text');
@@ -195,7 +200,11 @@ await withHarness(async (app) => {
   const TICK = (sel) => `(() => { const e = document.querySelector(${q(sel)}); if (!e) return null; const c = getComputedStyle(e), a = getComputedStyle(e, '::after'); return { look: c.appearance, bg: c.backgroundColor, edge: c.borderTopColor, radius: c.borderTopLeftRadius, mark: a.content !== 'none', markEdge: a.borderRightColor }; })()`;
   const ticks = [await app.evalJs(TICK('.reorg-pubparts-row input')), await app.evalJs(TICK('.reorg-pub-tick input'))];
   ok('FF18 Uplink\'s ticks are the one Flux tick, in TRACKS and in the view', ticks.every((x) => !!x && x.look === 'none' && x.bg === 'rgb(4, 20, 26)' && x.edge === 'rgb(126, 180, 196)' && x.radius === '0px' && x.mark && x.markEdge === CYAN), ticks);
-  ok('FF9 Uplink: MARKUP is greyed with Flux\'s note, and TRACKS is the open tab', !!upMark && upMark.off === true && upMark.title === 'Markup and Ink lock at Uplink. Patch to change the words.' && !!upTrack && upTrack.on === true && upTrack.off === false, up);
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: Flux's note reads in the new mode words): the original, verbatim:
+  // ok('FF9 Uplink: MARKUP is greyed with Flux\'s note, and TRACKS is the open tab', !!upMark && upMark.off === true && upMark.title === 'Markup and Ink lock at Uplink. Patch to change the words.' && !!upTrack && upTrack.on === true && upTrack.off === false, up);
+  // SUPERSEDED (Nov 30: the greyed first tab reads Text, so its note names it Text): the original, verbatim:
+  // ok('FF9 [successor] Publish: TEXT is greyed with Flux\'s note, and SECTIONS is the open tab', !!upMark && upMark.off === true && upMark.title === 'Format and Ink lock at Publish. Revise to change the words.' && !!upTrack && upTrack.on === true && upTrack.off === false, up);
+  ok('FF9 [successor] Publish: TEXT is greyed with Flux\'s note, and SECTIONS is the open tab', !!upMark && upMark.off === true && upMark.title === 'Text and Ink lock at Publish. Revise to change the words.' && !!upTrack && upTrack.on === true && upTrack.off === false, up);
 
   // FF23: read from the pixels of each piece: the commonest pixel is the paper, and the pixel farthest from it is the ink's core
   await open(app, 'ff-2');
@@ -225,7 +234,9 @@ await withHarness(async (app) => {
   ok('FF23 the end-of-Track line and its links are drawn at 4.5:1 or better on the paper, in both page tones', toneRows.length === 6 && toneRows.every((x) => x.page === x.tone && x.ratio >= 4.5), toneRows);
   // on ff-2: a page keeps the mode it was left in, so Wire In pressed on ff-1 would leave every later check on a page with no drawer (run 45112891211: FF11, FF13)
   await open(app, 'ff-2');
-  const wire = await app.evalJs("(() => { const el = [...document.querySelectorAll('button, a, [role=tab]')].find((b) => /^\\s*wire in\\s*$/i.test(b.textContent || '')); if (!el) return false; el.click(); return true; })()");
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: the stage's tab reads "Free Write", so it is found by its mode key, not its word): the line, verbatim:
+  // const wire = await app.evalJs("(() => { const el = [...document.querySelectorAll('button, a, [role=tab]')].find((b) => /^\\s*wire in\\s*$/i.test(b.textContent || '')); if (!el) return false; el.click(); return true; })()");
+  const wire = await app.evalJs("(() => { const el = document.querySelector('.desk-mode-tab[data-mode-key=\"freewrite\"]'); if (!el) return false; el.click(); return true; })()");
   await sleep(900);
   const wireOff = await app.evalJs("({ sliver: !!document.querySelector('.wz-sliver'), page: !!document.querySelector('.forward-only-editor') })");
   // INFO, no verdict: the end-of-Track line in Wire In (the Wrizors' top-bar pass 1 read it at 2.47 to 3.49 in a frame shot 350 ms after a pointer move): its opacity, up the whole chain, at rest and through that moment
@@ -259,7 +270,9 @@ await withHarness(async (app) => {
   const bandFoot = await app.evalJs(BAND);
   ok('FF21 with a foot, the band above her line is whole (.12, .4, .72) and only the fade below it is lifted', !!bandFoot && bandFoot.zoom === 'true' && bandFoot.foot === true && bandFoot.s12 === 1 && bandFoot.s40 === 1 && bandFoot.s72 === 1, bandFoot);
   await open(app, 'ff-note');
-  const wireNote = await app.evalJs("(() => { const el = [...document.querySelectorAll('button, a, [role=tab]')].find((b) => /^\\s*wire in\\s*$/i.test(b.textContent || '')); if (!el) return false; el.click(); return true; })()");
+  // SUPERSEDED (Nov 30, as above: the stage's tab is found by its mode key): the line, verbatim:
+  // const wireNote = await app.evalJs("(() => { const el = [...document.querySelectorAll('button, a, [role=tab]')].find((b) => /^\\s*wire in\\s*$/i.test(b.textContent || '')); if (!el) return false; el.click(); return true; })()");
+  const wireNote = await app.evalJs("(() => { const el = document.querySelector('.desk-mode-tab[data-mode-key=\"freewrite\"]'); if (!el) return false; el.click(); return true; })()");
   await sleep(900);
   const bandNone = await app.evalJs(BAND);
   ok('FF22 a page with no foot keeps the Typewriter\'s whole band in Wire In', wireNote === true && !!bandNone && bandNone.zoom === 'true' && bandNone.foot === false && bandNone.s12 === 1 && bandNone.s40 === 2 && bandNone.s72 === 1, { wireNote, bandNone });

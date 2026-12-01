@@ -96,8 +96,11 @@ await withHarness(async (app) => {
   const withNote = await exportMd(app);
   await app.evalJs(tickBy(K_NOTE)); await sleep(300);
   const off2 = await exportMd(app);
-  ok('AT2 nothing ticked: the Markdown file is as today; the page ticked: it carries "## Assets", "### Field notes" and its words AFTER the Parts; unticked again: as today',
-    off === AS_TODAY && typeof withNote === 'string' && withNote.startsWith(AS_TODAY + '\n## Assets\n\n### Field notes\n\n') && withNote.includes('The rain came late.') && !withNote.includes('Alpha') && off2 === AS_TODAY, { off, withNote, off2 });
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the original, verbatim:
+  // ok('AT2 nothing ticked: the Markdown file is as today; the page ticked: it carries "## Assets", "### Field notes" and its words AFTER the Parts; unticked again: as today',
+  //   off === AS_TODAY && typeof withNote === 'string' && withNote.startsWith(AS_TODAY + '\n## Assets\n\n### Field notes\n\n') && withNote.includes('The rain came late.') && !withNote.includes('Alpha') && off2 === AS_TODAY, { off, withNote, off2 });
+  ok('AT2 nothing ticked: the Markdown file is as today; the page ticked: it carries "## Sources", "### Field notes" and its words AFTER the Sections; unticked again: as today',
+    off === AS_TODAY && typeof withNote === 'string' && withNote.startsWith(AS_TODAY + '\n## Sources\n\n### Field notes\n\n') && withNote.includes('The rain came late.') && !withNote.includes('Alpha') && off2 === AS_TODAY, { off, withNote, off2 });
 
   await app.evalJs(tickBy(K_CARD)); await sleep(250);
   const cardOnly = await exportMd(app);
@@ -125,8 +128,11 @@ await withHarness(async (app) => {
   for (const k of [K_NOTE, K_BOARD, K_CARD]) { await app.evalJs(tickBy(k)); await sleep(150); }
   await tab(app, 'export');
   const none = await app.evalJs(BXLINE);
-  ok('AT4 Before You Export reminds her what is going out: "2 Assets attached", then "3 Assets attached", and nothing while none is ticked; it is never something in the way',
-    /^2 Assets attached$/.test(two || '') && /^3 Assets attached$/.test(three || '') && none === null && blocked2 === false, { two, three, none, blocked2 });
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the original, verbatim:
+  // ok('AT4 Before You Export reminds her what is going out: "2 Assets attached", then "3 Assets attached", and nothing while none is ticked; it is never something in the way',
+  //   /^2 Assets attached$/.test(two || '') && /^3 Assets attached$/.test(three || '') && none === null && blocked2 === false, { two, three, none, blocked2 });
+  ok('AT4 Before You Publish reminds her what is going out: "2 Sources attached", then "3 Sources attached", and nothing while none is ticked; it is never something in the way',
+    /^2 Sources attached$/.test(two || '') && /^3 Sources attached$/.test(three || '') && none === null && blocked2 === false, { two, three, none, blocked2 });
 
   // ORIGINAL AT5, SUPERSEDED (Nov 21, 1:15 pm), kept verbatim:
   //   await tab(app, 'links');

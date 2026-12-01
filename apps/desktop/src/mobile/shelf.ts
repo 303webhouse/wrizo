@@ -2,7 +2,7 @@
 // Board is: reorg/railData.ts (what is a Doc, a Project, Unfiled), reorg/partsSeam.ts (a Doc's Parts and names), the Plan tab's own rows (planOps, planPart) and the Assets tab's own groups (grafts, assetGroups).
 // Nothing here writes, and nothing here is a new saved field. No word a writer sees is typed here: the stand-in for a nameless thing is handed in by the screen.
 import type { Box, JournalEntry } from '../types';
-import { getJournalEntries, getJournalEntry, getPlanBoardId, getProject, getSystemKind, isAutoSet, isPairedPlanBoard } from '../store/persistence';
+import { getJournalEntries, getJournalEntry, getPairedPageId, getPlanBoardId, getProject, getSystemKind, isAutoSet, isPairedPlanBoard } from '../store/persistence';
 import { allDocRows, listOf, railProjects, unfiledMembers, type DocRow } from '../reorg/railData';
 import { partsOfDoc } from '../reorg/partsSeam';
 import { planRows, titleOfText } from '../reorg/backMenu/planOps';
@@ -17,7 +17,7 @@ import { liveBoxes } from '../store/boxTombstones';
 import { colorHex, isPartColor } from '../reorg/parts';
 import { placesOfDoc, type DocPlaces } from './docBoards';
 
-export interface Line { id: string; name: string; updatedAt: string }
+export interface Line { id: string; name: string; updatedAt: string; plan?: true }
 export interface ProjectLine { id: string; name: string }
 
 const live = (e: JournalEntry | null | undefined): e is JournalEntry => !!e && !e.deletedAt && !e.purgedAt;
@@ -25,7 +25,12 @@ const short = (s: string): string => (s.length > 60 ? s.slice(0, 60) + '…' : s
 const byRecent = (a: Line, b: Line): number => b.updatedAt.localeCompare(a.updatedAt) || a.id.localeCompare(b.id);
 
 export const boardName = (e: JournalEntry | null | undefined, untitled: string): string => short(firstPlainLine(e?.text ?? '') || untitled);
-const boardLine = (e: JournalEntry, untitled: string): Line => ({ id: e.id, name: boardName(e, untitled), updatedAt: e.updatedAt });
+// a Board paired with a Page is listed and marked `plan` (Fable, Nov 30 6:12 pm); untitled, it goes by its Page's name
+const boardLine = (e: JournalEntry, untitled: string): Line => {
+  const pageId = getPairedPageId(e.id);
+  const name = !e.text.trim() && pageId ? titleOfText(getJournalEntry(pageId)?.text) || boardName(e, untitled) : boardName(e, untitled);
+  return { id: e.id, name, updatedAt: e.updatedAt, ...(pageId ? { plan: true as const } : {}) };
+};
 
 /** A Doc as a row: its set's name, or its one page's. The id is the entry changed last (the way in). */
 function docLine(row: DocRow, untitled: string): Line {
@@ -64,10 +69,10 @@ export function unfiledLines(untitled: string): { docs: Line[]; boards: Line[] }
   };
 }
 
-/** Every Board she can open: not a system Board, not a page's plan face, not deleted. */
+/** Every Board she can open: not a system Board, not deleted. A Page's Plan Board is among them, marked `plan`. */
 export function allBoardLines(untitled: string): Line[] {
   return getJournalEntries()
-    .filter((e) => e.pageType === 'board' && live(e) && e.origin !== 'system' && !getSystemKind(e) && !isPairedPlanBoard(e.id))
+    .filter((e) => e.pageType === 'board' && live(e) && e.origin !== 'system' && !getSystemKind(e))
     .map((e) => boardLine(e, untitled))
     .sort(byRecent);
 }
@@ -108,7 +113,7 @@ export function findLines(q: string, untitled: string): Found[] {
   for (const e of getJournalEntries()) {
     if (e.pageType !== 'board' || !live(e) || e.origin === 'system' || getSystemKind(e)) continue;
     const name = boardName(e, untitled);
-    if (!isPairedPlanBoard(e.id) && has(e.text)) out.push({ key: 'b' + e.id, kind: 'board', label: name, where: '', to: ['board', e.id, 'wall'] });
+    if (has(e.text)) out.push({ key: 'b' + e.id, kind: 'board', label: name, where: '', to: ['board', e.id, 'wall'] });
     for (const c of liveBoxes(e.boxes)) if (c.kind === 'text' && has(c.text)) out.push({ key: 'c' + e.id + c.id, kind: 'card', label: snippet(c.text ?? ''), where: isPairedPlanBoard(e.id) ? '' : name, to: ['card', e.id, c.id] });
   }
   return out.slice(0, 80);

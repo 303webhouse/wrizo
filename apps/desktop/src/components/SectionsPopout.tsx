@@ -18,6 +18,7 @@ import { firstLine } from '../store/entryText';
 import { TEMPLATE_ORDER, TemplateSketch, type TemplateKey } from './TemplateSketch';
 import { DECKS } from '../decks/library';
 import { thumbKind } from '../store/boardKind';
+import { isPlanBoard, PlanFlag, planName } from './PlanFlag';
 import { walkOrder } from '../store/walk';
 import { liveBoxes } from '../store/boxTombstones';
 import { kindled } from '../store/guided';
@@ -220,7 +221,7 @@ export function SectionsPopout({ view, currentId, navigate, boardId, journalLabe
           <>
             <span className="wz-thumb" data-thumb={thumbKind(e)} aria-hidden="true" />
             <span className="wz-thumb-text">
-              <span className="wz-place-page-title">{titleOf(e)}</span>
+              <span className="wz-place-page-title">{isPlanBoard(e) && <PlanFlag />}{planName(e, t('cascadePlanOwnSuffix')) ?? titleOf(e)}</span>
               {thumbKind(e) === 'deck' && <span className="wz-thumb-fact">{deckFactOf(e)}</span>}
             </span>
           </>

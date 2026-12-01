@@ -95,7 +95,7 @@ export interface Part {
   hex: PartHex | null;
   template: PageTemplate | null;
   lengthLimit: PartLengthLimit | null;
-  /** A script Part is a screenplay: it lists, moves and renames, but it has no plain text to split or join. */
+  /** A script Part is a screenplay: it lists, moves, renames and counts its words, but it has no plain text to split or join. */
   kind: 'text' | 'script';
   words: number;
   chars: number;
@@ -111,6 +111,18 @@ const firstWords = (text: string): string => {
   return w.length > FIRST_WORDS ? `${line.slice(0, (w[FIRST_WORDS - 1].index ?? 0) + w[FIRST_WORDS - 1][0].length)}...` : line;
 };
 export const cleanName = (name: string): string => name.replace(/\s+/g, ' ').trim().slice(0, PART_NAME_MAX);
+// SCRIPT batch 3, item 13: an unnamed screenplay Part reads its first slugline, in capitals ('' when it has none); any other Part, its first words
+export const firstSlug = (e: JournalEntry): string => cleanName(e.script?.scenes.find(s => s.heading?.t === 'scene' && s.heading.text.trim())?.heading.text ?? '').toUpperCase();
+const standIn = (e: JournalEntry): string => (e.pageType === 'script' ? firstSlug(e) : firstWords(e.text ?? ''));
+// a screenplay Part's words are counted once per save: the list is read again while she types, and a script's text is long
+const counted = new Map<string, { text: string; words: number }>();
+export function scriptWordCount(id: string, text: string): number {
+  const was = counted.get(id);
+  if (was && was.text === text) return was.words;
+  const words = wordCount(text);
+  counted.set(id, { text, words });
+  return words;
+}
 
 const carriesMore = (e: JournalEntry): boolean =>
   !!(e.strokes && e.strokes.length) || liveBoxes(e.boxes).length > 0 || !!(e.pageLinks && e.pageLinks.length) || !!(e.tutor && (e.tutor as { messages?: unknown[] }).messages?.length);
@@ -153,10 +165,10 @@ function toPart(e: JournalEntry, docId: string, index: number, level: PartLevel)
   const k = keysOf(e);
   const own = typeof k.name === 'string' ? cleanName(k.name) : '';
   const isScript = e.pageType === 'script';
-  const text = isScript ? '' : (e.text ?? '');
+  const text = e.text ?? '';   // a script Part's text is the serialized shadow of its script, so its words are counted as any page's are
   return {
     id: e.id, docId, index,
-    name: own || firstWords(text) || 'Untitled',
+    name: own || standIn(e) || 'Untitled',
     named: !!own,
     level, storedLevel: typeof k.level === 'number' ? k.level : undefined,
     color: colorSlot(k.color),
@@ -164,7 +176,7 @@ function toPart(e: JournalEntry, docId: string, index: number, level: PartLevel)
     template: (e.pageSettings?.template as PageTemplate | undefined) ?? null,
     lengthLimit: k.lengthLimit && typeof k.lengthLimit.max === 'number' && (k.lengthLimit.unit === 'words' || k.lengthLimit.unit === 'characters') ? { unit: k.lengthLimit.unit, max: k.lengthLimit.max } : null,
     kind: isScript ? 'script' : 'text',
-    words: wordCount(text), chars: text.length,
+    words: isScript ? scriptWordCount(e.id, text) : wordCount(text), chars: text.length,
     carries: carriesMore(e),
   };
 }
@@ -339,7 +351,7 @@ export function ensureDoc(partId: string): EnsureDocResult {
   const set = e.projectId ? getProject(e.projectId) : null;
   if (set && !isAutoSet(set)) return { ok: true, docId: set.id, created: false };
   const own = typeof keysOf(e).name === 'string' ? cleanName(keysOf(e).name as string) : '';
-  const title = own || firstWords(e.pageType === 'script' ? '' : (e.text ?? '')) || 'Untitled';
+  const title = own || standIn(e) || 'Untitled';
   const doc = createBinder(title, set ? set.kind : undefined, set ? set.drawerId : undefined, set ? set.type : 'creative');
   const again = getJournalEntry(partId);
   if (again) saveJournalEntry({ ...again, projectId: doc.id });

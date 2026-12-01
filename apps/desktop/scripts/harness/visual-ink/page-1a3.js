@@ -37,7 +37,9 @@
     const ok = (name, pass, detail) => out.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
     const before = entry(id).text;
 
-    ok('P1: BUILD\'s Front menu has an INK tab between the first and the last', J(tabs()) === J(['text', 'ink', 'parts']), tabs());
+    // SUPERSEDED (Nov 30, nov30-review-plan.md section 8: a Journal Page always opens in Free Write, with no Sections tab): these pages are born in the Journal. The original, verbatim:
+    // ok('P1: BUILD\'s Front menu has an INK tab between the first and the last', J(tabs()) === J(['text', 'ink', 'parts']), tabs());
+    ok('P1 [successor, a Journal Page: no Sections tab]: BUILD\'s Front menu has its first tab and then INK', J(tabs()) === J(['text', 'ink']), tabs());
     await tab('ink');
     await until(() => !!q('.wz-ink-face'));
     await sleep(500);
@@ -63,7 +65,9 @@
     await sleep(300);
     await stage('revise');
     await v().openDrawer();
-    ok('P7: changing stage puts the pen down: EDIT opens in words, with its own INK tab', paper() !== 'ink' && J(tabs()) === J(['text', 'ink', 'parts']), { paper: paper(), tabs: tabs() });
+    // SUPERSEDED (Nov 30, nov30-review-plan.md section 8: a Journal Page always opens in Free Write, with no Sections tab): these pages are born in the Journal. The original, verbatim:
+    // ok('P7: changing stage puts the pen down: EDIT opens in words, with its own INK tab', paper() !== 'ink' && J(tabs()) === J(['text', 'ink', 'parts']), { paper: paper(), tabs: tabs() });
+    ok('P7 [successor, a Journal Page: no Sections tab]: changing stage puts the pen down: EDIT opens in words, with its own INK tab', paper() !== 'ink' && J(tabs()) === J(['text', 'ink']), { paper: paper(), tabs: tabs() });
     await tab('ink');
     await until(() => !!q('.wz-ink-face'));
     const inEdit = !!q('.wz-ink-face') && paper() === 'ink';
@@ -99,7 +103,9 @@
     await tab('ink');
     await until(() => !!q('.wz-ink-face'));
     await sleep(300);
-    const docs = all('.desk-frame-strip button').find((b) => b.textContent.trim() === 'Docs');
+    // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the rail's Docs door reads Pages; it is found by its data-category. The original, verbatim:
+    //   const docs = all('.desk-frame-strip button').find((b) => b.textContent.trim() === 'Docs');
+    const docs = q('.desk-frame-strip button[data-category="reorg-docs"]');
     if (docs) docs.click();
     await sleep(1200);
     ok('P10: another panel taking the drawer\'s place puts the pen down - she is never left in ink with no menu, typing into nothing', !!docs && !open() && paper() !== 'ink', { docs: !!docs, open: open(), paper: paper() });

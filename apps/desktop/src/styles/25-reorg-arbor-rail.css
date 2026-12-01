@@ -25,7 +25,7 @@
   :root[data-arbor2][data-theme='plateau'] .wz-reorg-rail .wz-strip-item[data-cloth]{ transition:none; }
 }
 /* the opened place's pop-out, edged 3 px in its door's cloth (Cascade.tsx marks the pop-out with its category); a ring inside its edge: nothing moves */
-:root[data-arbor2][data-theme='plateau'] .wz-cascade-panel:is([data-category='reorg-docs'], [data-category='reorg-unfiled']){ --arbor-cloth:#7FA0BC; --arbor-cloth-ink:#2B1D12; box-shadow:inset 0 0 0 3px #7FA0BC; }
+:root[data-arbor2][data-theme='plateau'] .wz-cascade-panel:is([data-category='reorg-docs'], [data-category='reorg-unfiled'], [data-category='trash']){ --arbor-cloth:#7FA0BC; --arbor-cloth-ink:#2B1D12; box-shadow:inset 0 0 0 3px #7FA0BC; }
 :root[data-arbor2][data-theme='plateau'] .wz-cascade-panel:is([data-category='reorg-projects'], [data-category='reorg-list'], [data-category='journal']){ --arbor-cloth:#56632E; --arbor-cloth-ink:#EFE4CB; box-shadow:inset 0 0 0 3px #56632E; }
 :root[data-arbor2][data-theme='plateau'] .wz-cascade-panel[data-category='plan']{ --arbor-cloth:#A8392F; --arbor-cloth-ink:#EFE4CB; box-shadow:inset 0 0 0 3px #A8392F; }
 /* inside it: the pointer row fills in the cloth; the chosen row (the place she is) gets a 4 px brass mark at its left edge */

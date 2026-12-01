@@ -141,7 +141,9 @@ await withHarness(async (app) => {
   await open('s-1');
   await openSearch('Mara', 'delia');
   const a0 = await box();
-  ok('A0: the search finds all nine in this Doc', a0.all === 'Replace all 9 in this Doc', a0);
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: the button reads "in this Page"): the original, verbatim:
+  // ok('A0: the search finds all nine in this Doc', a0.all === 'Replace all 9 in this Doc', a0);
+  ok('A0: the search finds all nine in this Page', a0.all === 'Replace all 9 in this Page', a0);
 
   // ---- ALL
   const rectBefore = await app.evalJs("(() => { const r = document.querySelector('.script-sheet').getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); })()");

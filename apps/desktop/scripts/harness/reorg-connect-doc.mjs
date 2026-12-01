@@ -129,8 +129,12 @@ await withHarness(async (app) => {
   await app.evalJs(toggle); await sleep(400);
   const l0 = await app.evalJs(LIST);
   const docRows = (l0 || []).filter((r) => r.kind === 'doc');
-  ok('X0 on a Board with no Doc, Connect Doc lists one row per Doc (Budget once), none connected, then "A new doc"',
-    p0.place === 'Board · no doc yet' && !!l0 && docRows.filter((r) => r.name === 'Budget').length === 1 && !docRows.some((r) => /^Budget (one|two|three)$/.test(r.name))
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: the place reads "Board · no page yet"): the original, verbatim:
+  // ok('X0 on a Board with no Doc, Connect Doc lists one row per Doc (Budget once), none connected, then "A new doc"',
+  //   p0.place === 'Board · no doc yet' && !!l0 && docRows.filter((r) => r.name === 'Budget').length === 1 && !docRows.some((r) => /^Budget (one|two|three)$/.test(r.name))
+  //     && docRows.some((r) => r.name === 'Notes on the ledgers') && docRows.every((r) => !r.on) && l0[l0.length - 1].kind === 'new', { p0, l0, graftSeeded: ids.graft });
+  ok('X0 on a Board with no page, Connect Page lists one row per set of Sections or lone page (Budget once), none connected, then "A new page"',
+    p0.place === 'Board · no page yet' && !!l0 && docRows.filter((r) => r.name === 'Budget').length === 1 && !docRows.some((r) => /^Budget (one|two|three)$/.test(r.name))
       && docRows.some((r) => r.name === 'Notes on the ledgers') && docRows.every((r) => !r.on) && l0[l0.length - 1].kind === 'new', { p0, l0, graftSeeded: ids.graft });
 
   // ---- WRITE -----------------------------------------------------------------------------------------------------------------------------
@@ -167,15 +171,21 @@ await withHarness(async (app) => {
   const s4 = await app.evalJs(COLLECTIONS);
   const links4 = liveLinks(s4, 'cd-m-b');
   const p4 = await app.evalJs(PLACE);
-  ok('X4 a one-Part Doc ("Notes on the ledgers") adds a second link, to that page; the place reads "Board · 2 docs"',
-    picked4 && links4.length === 2 && links4.some((l) => l.bEntryId === 'cd-top-1' && !l.aBoxId && !l.bBoxId) && onlyBoardLinked(diffStores(s2b, s4), s4, 'cd-m-b') && p4.place === 'Board · 2 docs', { picked4, links4, p4 });
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: the place counts "pages"): the original, verbatim:
+  // ok('X4 a one-Part Doc ("Notes on the ledgers") adds a second link, to that page; the place reads "Board · 2 docs"',
+  //   picked4 && links4.length === 2 && links4.some((l) => l.bEntryId === 'cd-top-1' && !l.aBoxId && !l.bBoxId) && onlyBoardLinked(diffStores(s2b, s4), s4, 'cd-m-b') && p4.place === 'Board · 2 docs', { picked4, links4, p4 });
+  ok('X4 a lone page ("Notes on the ledgers") adds a second link, to that page; the place reads "Board · 2 pages"',
+    picked4 && links4.length === 2 && links4.some((l) => l.bEntryId === 'cd-top-1' && !l.aBoxId && !l.bBoxId) && onlyBoardLinked(diffStores(s2b, s4), s4, 'cd-m-b') && p4.place === 'Board · 2 pages', { picked4, links4, p4 });
 
   await open(app, true, '/page/cd-m-b');
   const p5 = await app.evalJs(PLACE);
   const s5 = await app.evalJs(COLLECTIONS);
   const links5 = liveLinks(s5, 'cd-m-b');
-  ok('X5 after a reload the place still reads "Board · 2 docs" and the Board\'s stored record holds exactly the two live links',
-    p5.place === 'Board · 2 docs' && links5.length === 2 && links5.map((l) => l.bEntryId).sort().join(',') === 'cd-g-1,cd-top-1', { p5, links5 });
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: the place counts "pages"): the original, verbatim:
+  // ok('X5 after a reload the place still reads "Board · 2 docs" and the Board\'s stored record holds exactly the two live links',
+  //   p5.place === 'Board · 2 docs' && links5.length === 2 && links5.map((l) => l.bEntryId).sort().join(',') === 'cd-g-1,cd-top-1', { p5, links5 });
+  ok('X5 after a reload the place still reads "Board · 2 pages" and the Board\'s stored record holds exactly the two live links',
+    p5.place === 'Board · 2 pages' && links5.length === 2 && links5.map((l) => l.bEntryId).sort().join(',') === 'cd-g-1,cd-top-1', { p5, links5 });
 
   // ---- HELD ------------------------------------------------------------------------------------------------------------------------------
   await app.evalJs(toggle); await sleep(400);

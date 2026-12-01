@@ -1,13 +1,12 @@
-// MOBILE slice 1 - the phone's own queue, wired to the real store. A note counts as SENT only when THE ACCOUNT SAYS IT HOLDS ITS CARD: the account is asked, one yes or no, before anything is written and again after the push.
+// MOBILE slice 1 - the phone's own queue, wired to the real store. A note counts as SENT only when THE ACCOUNT SAYS IT HOLDS IT (its Journal Page, or its Card): the account is asked, one yes or no, before anything is written and again after the push.
 // The phone's own copy is not proof: the server keeps whichever copy of a Board is newer and drops an older push without a word, so a Board can read "synced" here and not hold the Card there.
 // Nothing here runs on the desk: it is imported only by the companion's own entry.
-import { applyRemoteRecords, getJournalEntries, getJournalEntry, saveJournalEntry } from '../store/persistence';
+import { applyRemoteRecords, getJournalEntries, getJournalEntry, getJournalEntryIncludingDeleted, saveJournalEntry } from '../store/persistence';
 import { getSyncStatus, syncOnce } from '../store/sync';
 import { apiSync } from '../store/api';
 import { getCurrentUser } from '../store/currentUser';
 import { isSignedOutHere } from '../store/signedOutHere';
 import { deliverNote } from './addNote';
-import { UNFILED_HOME } from './mobileBoard';
 import { createNoteQueue, wipeAllWaiting, type QueueStorage, type WaitingNote, type NoteTarget } from './noteQueue';
 
 const storage = (): QueueStorage | null => { try { return window.localStorage; } catch { return null; } };
@@ -27,7 +26,7 @@ async function stillHers(account: string): Promise<void> {
   if (((await res.json()) as { id?: string }).id !== account) throw new Error('another account');
 }
 
-/** Does the account hold a Card with this id? One yes or no (GET /api/card-held/<id>): nothing of hers comes down. Anything but a plain answer rejects, so the note keeps waiting. */
+/** Does the account hold the note with this id (a Page, or a Card)? One yes or no (GET /api/card-held/<id>): nothing of hers comes down. Anything but a plain answer rejects, so the note keeps waiting. */
 async function accountHolds(id: string): Promise<boolean> {
   const res = await fetch('/api/card-held/' + encodeURIComponent(id), { credentials: 'include', cache: 'no-store' });
   if (!res.ok) throw new Error('could not ask the account');
@@ -36,10 +35,10 @@ async function accountHolds(id: string): Promise<boolean> {
   return held;
 }
 
-/** This phone's own copy already has the Card: an earlier try wrote it here. */
-const writtenHere = (id: string): boolean => getJournalEntries().some((e) => (e.boxes ?? []).some((b) => b.id === id));
+/** This phone's own copy already has the note: an earlier try wrote it here. */
+const writtenHere = (id: string): boolean => !!getJournalEntryIncludingDeleted(id) || getJournalEntries().some((e) => (e.boxes ?? []).some((b) => b.id === id));
 
-/** Send one note. Rejects (and so leaves the note waiting) unless the account holds its Card at the end. */
+/** Send one note. Rejects (and so leaves the note waiting) unless the account holds it at the end. */
 export async function sendOne(note: WaitingNote): Promise<void> {
   await stillHers(note.account);
   const triedBefore = writtenHere(note.id);                       // written here on an earlier try, and never heard to have arrived
@@ -56,12 +55,11 @@ export async function sendOne(note: WaitingNote): Promise<void> {
     applyRemoteRecords(truth.pull);
   }
   if (held) return;                                               // taken on an earlier try whose answer was lost
-  const d = deliverNote(note, UNFILED_HOME);
-  if (d.result === 'held') throw new Error('no place to send it yet');   // stays waiting; the notes behind it still go
+  const d = deliverNote(note);
   if (d.result === 'already') {
-    // the phone holds the Card and the account does not (a push that failed or was dropped as older): save the Board again so this push is the newer one
-    const board = getJournalEntry(d.boardId);
-    if (board) saveJournalEntry(board);
+    // the phone holds it and the account does not (a push that failed or was dropped as older): save its Page or Board again so this push is the newer one
+    const row = getJournalEntry(d.entryId);
+    if (row) saveJournalEntry(row);
   }
   await syncOnce();
   if (!(await accountHolds(note.id))) throw new Error('not taken yet');

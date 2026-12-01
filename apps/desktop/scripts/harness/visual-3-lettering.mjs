@@ -169,8 +169,11 @@ await withHarness(async (app) => {
   for (const [room, ink] of [['dark', CREAM], ['light', OLIVE]]) {
     await part(`M1 ${room}`, async () => {
       const m = await menu({ theme: 'plateau', room });
-      ok(`M1 [Arbor, ${room === 'dark' ? 'night' : 'day'}]: the heading is Nick's "Mood", about 22 px cap height, in the room's heading colour; the word stays for screen readers`,
-        !!m && m.words === 'Mood' && !m.wordSeen && !!m.hand && m.hand.shown && m.hand.file === 'arbor-hand-mood.png' && near(m.hand.box.h, 31, 2) && near(m.hand.box.w, 58, 4) && m.hand.ink === ink, m);
+      // SUPERSEDED (Nov 30, Nick: Arbor's heading reads "Themes" in plain type, the lettering is scratched), the original verbatim:
+      // ok(`M1 [Arbor, ${room === 'dark' ? 'night' : 'day'}]: the heading is Nick's "Mood", about 22 px cap height, in the room's heading colour; the word stays for screen readers`,
+      // !!m && m.words === 'Mood' && !m.wordSeen && !!m.hand && m.hand.shown && m.hand.file === 'arbor-hand-mood.png' && near(m.hand.box.h, 31, 2) && near(m.hand.box.w, 58, 4) && m.hand.ink === ink, m);
+      ok(`M1 [successor] [Arbor, ${room === 'dark' ? 'night' : 'day'}]: the heading is plain type, seen, with no lettering drawn over it`,
+        !!m && m.wordSeen && !m.hand && m.words.length > 0, m);
     });
   }
   for (const theme of ['machina', 'flux']) {

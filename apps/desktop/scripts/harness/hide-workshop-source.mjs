@@ -55,7 +55,11 @@ const journalRow = (s) => { const m = s.match(/\{\['Draft'[^\]]*\]\.map\(label/)
 
 // T1
 const keys = [...itemsBlock(strip).matchAll(/key: '([a-z]+)'/g)].map((m) => m[1]);
-ok('T1: ModeStrip\'s item list is freewrite / draft / revise / publish - no workshop item', JSON.stringify(keys) === JSON.stringify(['freewrite', 'draft', 'revise', 'publish']), JSON.stringify(keys));
+// ---- PARKED - SUPERSEDED (Nov 30, Nick: Workshop gets its tab and its split, nov30-review-plan.md sections 1.1 and 2; POLISH). The original, verbatim:
+// ok('T1: ModeStrip\'s item list is freewrite / draft / revise / publish - no workshop item', JSON.stringify(keys) === JSON.stringify(['freewrite', 'draft', 'revise', 'publish']), JSON.stringify(keys));
+// Successor T1-B: the strip reads Free Write, Draft, Revise, Workshop, Publish, and the Workshop tab is drawn only where a host gives it a door.
+ok('T1-B: ModeStrip\'s items are freewrite / draft / revise / workshop / publish, and Workshop only with a host\'s door',
+  JSON.stringify(keys) === JSON.stringify(['freewrite', 'draft', 'revise', 'workshop', 'publish']) && /\.\.\.\(onWorkshop \? \[\{\s*key: 'workshop'/.test(itemsBlock(strip)), JSON.stringify(keys));
 
 // T2
 const peActions = actionsBlock(pe);
@@ -84,7 +88,11 @@ ok('MUTANT: a ModeSwitcher actions host with Workshop - T2-ALL must go RED', !t2
 // T4 - no render site reads the word, so no theme (Workshop / Relay / a future Commune) can show it
 const walk = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : /\.(tsx|ts)$/.test(f) ? [p] : []; });
 const readers = ['components', 'pages'].flatMap((d) => walk(join(SRC, d))).filter((p) => /modeWorkshop/.test(noComments(readFileSync(p, 'utf8'))));
-ok('T4: no component or page reads the modeWorkshop term - every theme\'s word for the tab is unreachable until it is re-added', readers.length === 0, JSON.stringify(readers.map((p) => p.replace(SRC, ''))));
+// ---- PARKED - SUPERSEDED (Nov 30, Nick: Workshop gets its tab and its split, nov30-review-plan.md sections 1.1 and 2; POLISH). The original, verbatim:
+// ok('T4: no component or page reads the modeWorkshop term - every theme\'s word for the tab is unreachable until it is re-added', readers.length === 0, JSON.stringify(readers.map((p) => p.replace(SRC, ''))));
+// Successor T4-B: the word is read by the strip's tab and by Workshop's own side, and by nothing else.
+const wsReaders = ['components', 'pages', 'reorg'].flatMap((d) => walk(join(SRC, d))).filter((p) => /modeWorkshop/.test(noComments(readFileSync(p, 'utf8')))).map((p) => p.replace(SRC, '').replace(/\\/g, '/')).sort();
+ok('T4-B: only ModeStrip and Workshop\'s side read the modeWorkshop word', JSON.stringify(wsReaders) === JSON.stringify(['/components/ModeStrip.tsx', '/reorg/split/WorkshopSide.tsx']), JSON.stringify(wsReaders));
 ok('T4: the lexicon KEEPS the term (canonical + Flux\'s Relay) so un-hiding is a one-line re-add per site', /modeWorkshop: 'Workshop'/.test(srcText(SRC, 'store/deskLexicon.ts').replace(/\r\n/g, '\n')) && /modeWorkshop: 'Relay'/.test(srcText(SRC, 'store/deskLexicon.ts').replace(/\r\n/g, '\n')), '');
 
 // T5
@@ -94,9 +102,13 @@ ok('T5: the flash machinery SURVIVES for the other deferred postures (screenplay
 
 // MUTANTS - each re-adds the tab; the matching check must go RED (and the edit must have landed)
 {
-  const m1 = strip.replace("    { key: 'publish'", "    { key: 'workshop', label: t('modeWorkshop'), live: false, active: false, onClick: () => flashSoon(t('modeWorkshop')) },\n    { key: 'publish'");
-  const k1 = [...itemsBlock(m1).matchAll(/key: '([a-z]+)'/g)].map((m) => m[1]);
-  ok('MUTANT: Workshop re-added to ModeStrip - T1 must go RED', m1 !== strip && JSON.stringify(k1) !== JSON.stringify(['freewrite', 'draft', 'revise', 'publish']), JSON.stringify(k1));
+  // ---- PARKED - SUPERSEDED (Nov 30, Nick: Workshop gets its tab and its split, nov30-review-plan.md sections 1.1 and 2; POLISH): re-adding the tab is no longer a fault. The originals, verbatim:
+  // const m1 = strip.replace("    { key: 'publish'", "    { key: 'workshop', label: t('modeWorkshop'), live: false, active: false, onClick: () => flashSoon(t('modeWorkshop')) },\n    { key: 'publish'");
+  // const k1 = [...itemsBlock(m1).matchAll(/key: '([a-z]+)'/g)].map((m) => m[1]);
+  // ok('MUTANT: Workshop re-added to ModeStrip - T1 must go RED', m1 !== strip && JSON.stringify(k1) !== JSON.stringify(['freewrite', 'draft', 'revise', 'publish']), JSON.stringify(k1));
+  // Successor: the door's condition dropped, so a host with no Workshop would draw a dead tab - T1-B must go RED.
+  const m1 = strip.replace('...(onWorkshop ? [{', '...([{').replace('}] : []),', '}]),');
+  ok('MUTANT: the Workshop tab drawn without a host\'s door - T1-B must go RED', m1 !== strip && !/\.\.\.\(onWorkshop \? \[\{\s*key: 'workshop'/.test(itemsBlock(m1)), '');
   const m2 = pe.replace("            { label: lex('publish')", "            { label: 'Workshop', sub: 'coming soon', deferred: true },\n            { label: lex('publish')");
   ok('MUTANT: Workshop re-added to PageEditor\'s actions - T2 must go RED', m2 !== pe && /Workshop/i.test(actionsBlock(m2)), '');
   // ARCHIVED PARK (#13 step 14): archive/hide-workshop-source.mjs.parked.md record 1

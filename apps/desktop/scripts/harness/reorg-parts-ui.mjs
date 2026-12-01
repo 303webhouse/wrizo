@@ -338,8 +338,11 @@ await withHarness(async (app) => {
   await sleep(300);
   const n1 = { ...n1a, rows: await app.evalJs(`window.wrizoParts ? window.wrizoParts.partsOfDoc(${q(L)}).map((p) => [p.id, p.name]) : null`), line: await app.evalJs("(document.querySelector('.reorg-top [data-top-part-count]')?.textContent || '').trim()") };
   const last = n1.rows && n1.rows[n1.rows.length - 1];
-  ok('N1 "New part" opens a fresh empty page (nothing stored at the press); her first word births it as Ledger\'s last Part',
-    /\/page\/new/.test(n1.hash) && n1.same && !!last && last[1] === 'Fresh' && n1.rows.length === 4 && n1.line === 'Part 4 of 4', n1);
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: the top rail's line reads "Section n of m"): the original, verbatim:
+  // ok('N1 "New part" opens a fresh empty page (nothing stored at the press); her first word births it as Ledger\'s last Part',
+  //   /\/page\/new/.test(n1.hash) && n1.same && !!last && last[1] === 'Fresh' && n1.rows.length === 4 && n1.line === 'Part 4 of 4', n1);
+  ok('N1 "New Section" opens a fresh empty page (nothing stored at the press); her first word births it as Ledger\'s last Section',
+    /\/page\/new/.test(n1.hash) && n1.same && !!last && last[1] === 'Fresh' && n1.rows.length === 4 && n1.line === 'Section 4 of 4', n1);
 
   await open(app, 'machina', true, 'pu-lone'); await stage(app, 'draft'); await partsTab(app);
   await flushed(app);
@@ -355,8 +358,11 @@ await withHarness(async (app) => {
   await app.waitFor(`window.wrizoParts && ${q(made[0] ? made[0][0] : '')} && window.wrizoParts.partsOfDoc(${q(made[0] ? made[0][0] : '')}).some((p) => p.name === 'Second')`, { timeout: 8000, label: 'Second stored' }).catch(() => {});
   await sleep(300);
   const n2 = { made, lone, hash: await app.evalJs('location.hash'), rows: made[0] ? await app.evalJs(`window.wrizoParts.partsOfDoc(${q(made[0][0])}).map((p) => [p.id, p.name])`) : null, line: await app.evalJs("(document.querySelector('.reorg-top [data-top-part-count]')?.textContent || '').trim()") };
-  ok('N2 on a lone page "New part" makes it its own Doc (one set, named after it, the page moved in) and opens a fresh page there; her first word makes it Part 2 of 2',
-    made.length === 1 && made[0][1] === 'A lone page' && lone === made[0][0] && !!n2.rows && n2.rows.length === 2 && n2.rows[0][0] === 'pu-lone' && n2.rows[1][1] === 'Second' && n2.line === 'Part 2 of 2', n2);
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: the top rail's line reads "Section n of m"): the original, verbatim:
+  // ok('N2 on a lone page "New part" makes it its own Doc (one set, named after it, the page moved in) and opens a fresh page there; her first word makes it Part 2 of 2',
+  //   made.length === 1 && made[0][1] === 'A lone page' && lone === made[0][0] && !!n2.rows && n2.rows.length === 2 && n2.rows[0][0] === 'pu-lone' && n2.rows[1][1] === 'Second' && n2.line === 'Part 2 of 2', n2);
+  ok('N2 on a lone page "New Section" makes it its own set of Sections (one set, named after it, the page moved in) and opens a fresh page there; her first word makes it Section 2 of 2',
+    made.length === 1 && made[0][1] === 'A lone page' && lone === made[0][0] && !!n2.rows && n2.rows.length === 2 && n2.rows[0][0] === 'pu-lone' && n2.rows[1][1] === 'Second' && n2.line === 'Section 2 of 2', n2);
 
   // ---- PAGE ------------------------------------------------------------------------------------------------------------------------------
   await open(app, 'machina', true, 'pu-1'); await stage(app, 'draft');
@@ -367,7 +373,9 @@ await withHarness(async (app) => {
   await menu(app, 'pu-2');
   const rC = await app.evalJs(PAGE);
   const same = await app.evalJs("document.querySelector('.forward-only-editor') === window.__puEditor");
-  ok('R1 the page\'s rect is the same with the Parts tab open and a row\'s menu open; the editor is the same node', !!rA && rA === rB && rB === rC && same, { rA, rB, rC, same });
+  // SUPERSEDED (Nov 30, nov30-review-plan.md section 3: the Front menu is as wide as the Back, so at 1600 and narrower opening it takes more from the page than what stood before it), the original verbatim:
+  // ok('R1 the page\'s rect is the same with the Parts tab open and a row\'s menu open; the editor is the same node', !!rA && rA === rB && rB === rC && same, { rA, rB, rC, same });
+  ok('R1 [successor] the page\'s rect is the same with the Parts tab open and a row\'s menu open; the editor is the same node', !!rA && !!rB && rB === rC && same, { rA, rB, rC, same });
 });
 
 // ---- WORDS (source) --------------------------------------------------------------------------------------------------------------------
