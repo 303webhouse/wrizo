@@ -12,6 +12,7 @@ import {
   ensureDoc, isPartColor, joinPart, movePart, orderShape, partById, partsOfDoc as inkPartsOf, restoreOrder, runOf, setPartColor, setPartLevel, undoJoin, undoSplit, MAX_PART_LEVEL, PART_COLORS,
   type JoinToken, type OrderShape, type PartColor, type SplitToken,
 } from './parts';
+import { adoptOpenScript } from './search/openScript';
 import { assetDragFromDoc, assetTitle, connectAssetToPart, isAssetDrag, readAssetDrag } from './assetConnect';
 import { bandAt, isPartDrag, makeDrop, planDrop, DWELL_MS, PART_DRAG, type Band, type DropKind, type Refusal } from './partDrag';
 import { SLOT_WORD, slotLetter } from './colourSlots';
@@ -49,7 +50,8 @@ const BAR_ZONE = 10;
  *  the split at her caret. */
 export interface PartsHost {
   flush: () => void;
-  splitHere?: () => { ok: true; token: SplitToken } | { ok: false; why: 'caret' | 'text' };
+  /** `moved`: a screenplay's split cuts at a scene, and says the slugline the new Part starts with */
+  splitHere?: () => { ok: true; token: SplitToken; moved?: string } | { ok: false; why: 'caret' | 'text' };
 }
 
 // THE TEAM B RESTYLE (slice 1, Nov 20): a Part's colour is a SLOT (Fable's ruling; INK's PART_COLORS), named by Machina's tags (Outline, Pale, Blue,
@@ -83,7 +85,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
 
   const menus = stage === 'build' || stage === 'edit';
   const canNew = stage === 'sprint' || stage === 'build';
-  const canSplit = (stage === 'build' || stage === 'edit') && !!host?.splitHere && parts[here - 1]?.kind === 'text';
+  const canSplit = (stage === 'build' || stage === 'edit') && !!host?.splitHere;
   const docId = doc.set && !isAutoSet(doc.set) ? doc.set.id : null;
   const save = () => { if (host) host.flush(); else flushNow(); };
   const say = (s: string | null, u: typeof undo = null) => { setSaid(s); setUndo(u); };
@@ -218,7 +220,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
     save();
     const r = makeDrop(docId, a.from, a.target, 'middle', true, stage === 'build', latest.id);
     flushNow();
-    if (r.done === 'merged') say(fill(t('reorgDragMerged'), { part: a.part, target: a.into }), { kind: 'join', token: r.token });
+    if (r.done === 'merged') { adoptOpenScript(r.token.keepId); say(fill(t('reorgDragMerged'), { part: a.part, target: a.into }), { kind: 'join', token: r.token }); }
     else if (r.done === 'merge-open') { const target = getJournalEntry(a.target); if (target) navigate(routeForEntry(target), { state: { [REORG_JOIN_STATE]: a.from } }); }
     else { const why = (r as { why?: Refusal }).why; say(why === 'deep' ? fill(t('reorgDragNestNo'), { part: a.into }) : refusal(why ?? 'unknown')); }
   };
@@ -246,7 +248,8 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
     const r = host.splitHere();
     // tsconfig is strict:false, so `!r.ok` does not narrow the union: each refusal's field is read by its presence
     if (!r.ok) { say(t(('why' in r ? r.why : 'text') === 'caret' ? 'reorgPartsSplitCaret' : 'reorgPartsSplitNo')); return; }
-    say(fill(t('reorgPartsSplitDone'), { n: here + 1 }), { kind: 'split', token: r.token });
+    const moved = 'moved' in r ? r.moved : undefined;
+    say(moved === undefined ? fill(t('reorgPartsSplitDone'), { n: here + 1 }) : fill(t('reorgDragMoved'), { part: moved || t('reorgUntitled') }), { kind: 'split', token: r.token });
   };
   const run = (i: number): [number, number] => runOf(parts.map((p) => p.level), i);
   const move = (p: PartRow, by: -1 | 1) => {
@@ -302,13 +305,14 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
       const me = partById(p.id), above = parts[p.n - 2] ? getJournalEntry(parts[p.n - 2].id) : null;
       if (!me || !above || p.n < 2) { say(refusal('unknown')); return; }
       if (me.carries) { say(refusal('carries')); return; }
-      if (me.kind === 'script' || above.pageType === 'script') { say(refusal('not-text')); return; }
+      if ((me.kind === 'script') !== (above.pageType === 'script')) { say(refusal('not-text')); return; }
       navigate(routeForEntry(above), { state: { [REORG_JOIN_STATE]: p.id } });
       return;
     }
     const r = joinPart(p.id);
     if (!r.ok) { say(refusal('reason' in r ? r.reason : 'unknown')); return; }
     flushNow();
+    adoptOpenScript(r.token.keepId);   // an open screenplay takes the joined lines now (no-op for any other page)
     say(fill(t('reorgPartsJoinDone'), { n: p.n - 1 }), { kind: 'join', token: r.token });
   };
   const colour = (p: PartRow, c: PartColor | null) => { setPartColor(p.id, c); flushNow(); setOpenMenu(null); };
@@ -317,6 +321,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
     save();
     const done = undo.kind === 'split' ? undoSplit(undo.token) : undo.kind === 'join' ? undoJoin(undo.token) : !!docId && restoreOrder(docId, undo.shape);
     flushNow();
+    if (done && undo.kind !== 'order') adoptOpenScript(undo.kind === 'split' ? undo.token.sourceId : undo.token.keepId);
     say(t(done ? 'reorgPartsUndone' : 'reorgPartsUndoNo'));
   };
 
