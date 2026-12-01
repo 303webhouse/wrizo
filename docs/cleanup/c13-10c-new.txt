@@ -1344,3 +1344,6 @@ workshopSoon=Readers open here soon
 # A Page and its Board (FIX, Nov 30; Fable 6:12 pm): the flag a list puts on a paired Board
 boardPlanFlag=Plan Board
 boardPlanFlag@flux=Plan Circuit
+# SCRIPT batch 3, item 12 (Dec 1): the screenplay as Fountain and .fdx, in Publish beside the PDF
+publishFountain=Fountain
+publishFdx=Final Draft (.fdx)

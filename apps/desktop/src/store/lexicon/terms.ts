@@ -606,6 +606,8 @@ export type DeskTermId =
   | 'publishDownloadConfirm' | 'publishDownloadFailed'
   // SCRIPT #16: the screenplay's PDF
   | 'publishPdfPage' | 'publishPdfScript' | 'publishPdfMissing' | 'publishPdfNoTitle'
+  // SCRIPT batch 3, item 12
+  | 'publishFountain' | 'publishFdx'
   // E1 S4 — the "coming soon" copy moves BELOW the (now real) download
   // actions rather than leading the dialog; the sentence itself is
   // unchanged verbatim (still true, per the brief), only its position and
