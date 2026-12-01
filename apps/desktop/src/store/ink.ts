@@ -344,12 +344,14 @@ export function translateGroup(strokes: Stroke[], indices: number[], dx: number,
  * (height / width), because y is normalized by WIDTH (J8).
  */
 export function clampDelta(box: { x0: number; y0: number; x1: number; y1: number },
-                           dx: number, dy: number, maxY: number): { dx: number; dy: number } {
+                           dx: number, dy: number, maxY: number, edge: { minX: number; maxX: number; minY: number } = { minX: 0, maxX: 1, minY: 0 }): { dx: number; dy: number } {
   let cx = dx, cy = dy;
-  if (box.x0 + cx < 0) cx = -box.x0;
-  if (box.x1 + cx > 1) cx = 1 - box.x1;
-  if (box.y0 + cy < 0) cy = -box.y0;
-  if (box.y1 + cy > maxY) cy = maxY - box.y1;
+  // `edge` is the paper's (a Page) or the sheet's own (the default). A group already past an edge is never pushed back by it: a limit stops, it never relocates.
+  const minX = Math.min(edge.minX, box.x0), maxX = Math.max(edge.maxX, box.x1), minY = Math.min(edge.minY, box.y0), foot = Math.max(maxY, box.y1);
+  if (box.x0 + cx < minX) cx = minX - box.x0;
+  if (box.x1 + cx > maxX) cx = maxX - box.x1;
+  if (box.y0 + cy < minY) cy = minY - box.y0;
+  if (box.y1 + cy > foot) cy = foot - box.y1;
   return { dx: cx, dy: cy };
 }
 
