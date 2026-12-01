@@ -10,6 +10,7 @@
 //   P8  Unpin takes it away; her first page, unpinned, is not pinned again after a reload
 //   T1  Arbor and Flux draw the same pins and open the same menu
 //   F1  at 1536 x 706, in each theme, the doors and the foot keep the heights they have with no pin, and the pin is seen whole
+//   F2  at 1366 x 768, in each theme, every door and the foot stand whole above the "..." box with her first pin on the rail (the L27 pair's Flux reds; Fable Dec 1, 1:35 pm)
 // Run (the Actions harness):  node apps/desktop/scripts/harness/pin-menu.mjs
 import { withHarness } from '../runtime-verify.mjs';
 
@@ -139,6 +140,14 @@ await withHarness(async (app) => {
     const fit = await app.evalJs(FIT);
     ok(`F1 ${name} at 1536 x 706: the doors and the foot keep their heights with a pin on the rail, and the pin is seen whole`, fit.withPin === fit.without && fit.whole && fit.foot <= fit.inner, fit);
   }
+  // F2 (FIX, Dec 1; Fable 1:35 pm, the L27 pair's three Flux reds): at 1366 x 768 the rail holds every door and the foot WHOLE above the "..." box, with her first pin on it, in each theme
+  const FIT2 = "(() => { const rail = document.querySelector('[data-reorg-rail]'); const dots = document.querySelector('.gh-corner-glyph'); const boxes = [...rail.querySelectorAll('.wz-strip-item')].map((b) => { const r = b.getBoundingClientRect(); return [r.top, r.bottom, r.height]; }); const run = rail.querySelector('.wz-reorg-pins'); const box = run?.querySelector('.wz-reorg-box'); const rr = run?.getBoundingClientRect(), br = box?.getBoundingClientRect(); const dt = dots ? dots.getBoundingClientRect().top : 0; const last = Math.max(...boxes.map((b) => b[1])); return { n: boxes.length, last: Math.round(last), dots: Math.round(dt), over: boxes.filter((b, i) => i > 0 && b[0] < boxes[i - 1][1] - 0.5).length, thin: boxes.filter((b) => b[2] < 20).length, pinWhole: !!br && br.height > 20 && br.top >= rr.top - 0.5 && br.bottom <= rr.bottom + 0.5, inner: innerHeight }; })()";
+  await app.emulateDpr(1, 1366, 768);
+  for (const [theme, name] of [['machina', 'Machina'], ['plateau', 'Arbor'], ['flux', 'Flux']]) {
+    await load(app, theme);
+    const fit = await app.evalJs(FIT2);
+    ok(`F2 ${name} at 1366 x 768: every door and the foot stand whole above the "..." box, and the pin is seen whole`, !!fit && fit.n >= 8 && fit.last <= fit.dots + 0.5 && fit.last <= fit.inner && fit.over === 0 && fit.thin === 0 && fit.pinWhole, fit);
+  }
   await app.emulateDpr(1, 1536, 864);
 
   for (const [theme, name] of [['plateau', 'Arbor'], ['flux', 'Flux']]) {
@@ -151,7 +160,7 @@ await withHarness(async (app) => {
   }
 });
 
-const EXPECTED = 14;
+const EXPECTED = 17;
 const pass = checks.length === EXPECTED && checks.every((c) => c.pass);
 console.log(pass
   ? `\nPIN-MENU VERIFY: PASS (${checks.length} checks)`
