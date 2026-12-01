@@ -17,7 +17,8 @@ export const ONE_WORDS: boolean = true;
 type Row = string | { a?: string; f?: string; m?: string };
 // reorgSourcesLinked is PRESETS-B's key (the Sources groups, presets-b/plan-sources): named here ahead of it (Fable, Nov 30 6:12 pm), so their Flux and Machina "Linked Docs"
 // give way the day the two land together. Until then it lays a word no one reads.
-export const ONE_WORD_ROWS: Partial<Record<DeskTermId | 'reorgSourcesLinked', Row>> = {
+// boardPlanFlag is FIX's key (a Board paired with a Page, fix-page-board-pair; Fable, Nov 30 8:15 pm), named here the same way.
+export const ONE_WORD_ROWS: Partial<Record<DeskTermId | 'reorgSourcesLinked' | 'boardPlanFlag', Row>> = {
   walkWrite: { f: '[BOOT PAGE]', m: 'Draft Page' },
   walkPlace: { f: '[INPUT PAGE]', m: 'Attach Page…' },
   graftPlaceSearchPages: 'Search pages…',
@@ -319,6 +320,7 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | 'reorgSourcesLinked', Ro
   // a flavour line that names a mode, a menu or a surface uses the one set too (Fable, Nov 30 3:00 pm); the other flavour lines stay each theme's
   splashLoading4: { f: 'Loading the Pages…' },
   reorgSourcesLinked: 'Linked Pages',
+  boardPlanFlag: 'Plan Board',
 };
 
 const CELL: Record<ThemeId, 'a' | 'f' | 'm'> = { plateau: 'a', flux: 'f', machina: 'm' };
