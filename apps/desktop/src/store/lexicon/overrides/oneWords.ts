@@ -18,6 +18,7 @@ type Row = string | { a?: string; f?: string; m?: string };
 // reorgSourcesLinked is PRESETS-B's key (the Sources groups, presets-b/plan-sources): named here ahead of it (Fable, Nov 30 6:12 pm), so their Flux and Machina "Linked Docs"
 // give way the day the two land together. Until then it lays a word no one reads.
 // boardPlanFlag is FIX's key (a Board paired with a Page, fix-page-board-pair; Fable, Nov 30 8:15 pm), named here the same way.
+// The Themes panel's rows (VISUAL-B, Dec 1) say the same in Flux as everywhere: a Page, and the theme menu.
 // The guideProj rows are PRESETS-B's too (the Projects guide, presets-b/projects-guide; Fable, Nov 30 9:18 pm): its eight Flux and two Machina lines, in the one set.
 type Ahead = 'reorgSourcesLinked' | 'boardPlanFlag' | 'guideProjEmptyLine' | 'guideProjWhyThesis' | 'guideProjWhyBlog' | 'guideProjWhyNewsletter' | 'guideProjWhySerial' | 'guideProjWhyNovel' | 'guideProjWhyMemoir' | 'guideProjWhyScreenplay';
 export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
@@ -331,6 +332,11 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   guideProjWhyNovel: 'A novel, with its cast on a Board and its shape in The Plan.',
   guideProjWhyMemoir: 'A memoir, with Boards for what happened and for what you remember of it.',
   guideProjWhyScreenplay: 'A feature script, with its beats and its characters on Boards.',
+  modeNoticeQuiet: { f: 'Or turn on Distraction free in the theme menu.' },
+  themesDfStays: { f: 'Stays: your page, your words, the rail and top bar, and one still count line.' },
+  themesGroundHint: { f: 'the circuit current under the page' },
+  themesGridHint: { f: 'the faint grid round the page' },
+  themesRunStripHint: { f: 'the run meter under the page' },
 };
 
 const CELL: Record<ThemeId, 'a' | 'f' | 'm'> = { plateau: 'a', flux: 'f', machina: 'm' };

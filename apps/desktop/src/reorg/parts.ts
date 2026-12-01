@@ -23,11 +23,11 @@
 //   - A re-order, a level, a colour, a name and a limit never write a word: they write `orderIndex` and `pageSettings`, never `text`, `strokes`, `boxes` or `tutor`.
 //   - A join REFUSES a Part that carries ink, cards, links or a Tutor thread, with a reason, rather than dropping them silently.
 //   - "Make it its own Doc": the new set is written FIRST, then the Parts move into it.
-import type { JournalEntry, PageSettings, PageTemplate, ScriptDoc } from '../types';
+import type { JournalEntry, PageSettings, PageTemplate, Scene, ScriptDoc } from '../types';
 import { PAGE_SETTINGS_FALLBACK } from '../types';
 import {
   createBinder, createBinderPage, flushNow, getJournalEntries, getJournalEntry, getProject, getSystemKind, isAutoSet, isPairedPlanBoard, saveJournalEntry,
-  softDeleteEntry,
+  saveScriptDoc, softDeleteEntry,
 } from '../store/persistence';
 import { restoreEntry } from '../store/persistence/restore';
 import { ensureSet, reorderSections } from '../store/place';
@@ -464,8 +464,8 @@ export function joinText(above: string, below: string): string {
   return across.length === peeled.length && across.every((m, i) => m === peeled[i]) ? healed : plain;
 }
 
-export interface SplitToken { kind: 'split'; docId: string; sourceId: string; tailId: string; head: string; tail: string; whole: string }
-export interface JoinToken { kind: 'join'; docId: string; keepId: string; goneId: string; above: string; below: string; /** the text the Part above was left with (a join that renamed a note label is not above + below) */ joined?: string }
+export interface SplitToken { kind: 'split'; docId: string; sourceId: string; tailId: string; head: string; tail: string; whole: string; /** a screenplay's: what it was, and what the two held after */ script?: { before: ScriptDoc; head: string; tail: string } }
+export interface JoinToken { kind: 'join'; docId: string; keepId: string; goneId: string; above: string; below: string; /** the text the Part above was left with (a join that renamed a note label is not above + below) */ joined?: string; /** a screenplay's: what the Part above was, and what it held after */ script?: { before: ScriptDoc; joined: string } }
 export type SplitResult = { ok: true; tailId: string; token: SplitToken } | { ok: false; reason: 'unknown' | 'not-text' };
 export type JoinResult = { ok: true; keepId: string; token: JoinToken } | { ok: false; reason: 'unknown' | 'first' | 'not-text' | 'carries' };
 
@@ -528,29 +528,50 @@ export function joinPart(partId: string, liveTexts?: { above?: string; below?: s
   if (i === 0) return { ok: false, reason: 'first' };
   const aboveE = getJournalEntry(parts[i - 1].id);
   if (!aboveE) return { ok: false, reason: 'unknown' };
-  if (me.pageType === 'script' || aboveE.pageType === 'script') return { ok: false, reason: 'not-text' };
+  // a screenplay joins a screenplay, and prose joins prose
+  if ((me.pageType === 'script') !== (aboveE.pageType === 'script')) return { ok: false, reason: 'not-text' };
   if (carriesMore(me)) return { ok: false, reason: 'carries' };
-  const above = liveTexts?.above ?? aboveE.text ?? '';
-  const below = liveTexts?.below ?? me.text ?? '';
-  const joined = joinWithNotes(above, below, joinText);
-  saveJournalEntry({ ...aboveE, text: joined });
+  // prose's words, or a screenplay's scenes, go onto the Part above FIRST; one delete follows for either
+  const script = me.pageType === 'script';
+  const above = script ? '' : liveTexts?.above ?? aboveE.text ?? '';
+  const below = script ? '' : liveTexts?.below ?? me.text ?? '';
+  const joined = script ? '' : joinWithNotes(above, below, joinText);
+  const before = scriptOf(scenesOf(aboveE));
+  if (script) saveScriptDoc(aboveE.id, scriptOf(joinScenes(scenesOf(aboveE), scenesOf(me))));
+  else saveJournalEntry({ ...aboveE, text: joined });
   if (between) between();
   softDeleteEntry(partId);
-  return { ok: true, keepId: aboveE.id, token: { kind: 'join', docId, keepId: aboveE.id, goneId: partId, above, below, joined } };
+  const token: JoinToken = script
+    ? { kind: 'join', docId, keepId: aboveE.id, goneId: partId, above, below, script: { before, joined: scriptKey(getJournalEntry(aboveE.id)) } }
+    : { kind: 'join', docId, keepId: aboveE.id, goneId: partId, above, below, joined };
+  return { ok: true, keepId: aboveE.id, token };
 }
 
 /** Undo a split: join the tail back, only when neither half changed since (else it is refused, not forced). */
 export function undoSplit(t: SplitToken): boolean {
   const src = getJournalEntry(t.sourceId), tail = getJournalEntry(t.tailId);
-  if (!src || !tail || src.text !== t.head || tail.text !== t.tail) return false;
-  saveJournalEntry({ ...src, text: t.whole ?? joinWithNotes(t.head, t.tail, joinText) });
-  softDeleteEntry(t.tailId);
+  if (t.script) {
+    if (!src || !tail || scriptKey(src) !== t.script.head || scriptKey(tail) !== t.script.tail) return false;
+    saveScriptDoc(t.sourceId, t.script.before);
+  } else {
+    if (!src || !tail || src.text !== t.head || tail.text !== t.tail) return false;
+    saveJournalEntry({ ...src, text: t.whole ?? joinWithNotes(t.head, t.tail, joinText) });
+  }
+  softDeleteEntry(t.tailId);   // one delete for either kind, after the words are back in the source
   return true;
 }
 
 /** Undo a join: bring the emptied Part back and cut the Part above back to what it was, only when it still holds exactly what the join left. */
 export function undoJoin(t: JoinToken): boolean {
   const keep = getJournalEntry(t.keepId);
+  if (t.script) {
+    // the emptied Part still holds its own script: it only comes back
+    if (!keep || scriptKey(keep) !== t.script.joined) return false;
+    restoreEntry(t.goneId);
+    if (!getJournalEntry(t.goneId)) return false;
+    saveScriptDoc(t.keepId, t.script.before);
+    return true;
+  }
   if (!keep || keep.text !== (t.joined ?? t.above + t.below)) return false;
   restoreEntry(t.goneId);
   const back = getJournalEntry(t.goneId);
@@ -558,6 +579,55 @@ export function undoJoin(t: JoinToken): boolean {
   saveJournalEntry({ ...back, text: t.below });
   saveJournalEntry({ ...(getJournalEntry(t.keepId) as JournalEntry), text: t.above });
   return true;
+}
+
+// ---------------------------------------------------------------- a screenplay's split (after prose's, whose lines the unit's mutants rewrite where they first stand)
+
+// SCRIPT batch 3, item 15: a screenplay is cut and joined at scene boundaries only, and whole stored scenes move, with whatever they carry beyond their lines.
+const scenesOf = (e: JournalEntry | null | undefined): Scene[] => e?.script?.scenes ?? [];
+const scriptKey = (e: JournalEntry | null): string => JSON.stringify(e ? scenesOf(e).map(s => [s.heading, ...s.body].map(x => [x.id, x.t, x.text])) : null);
+const scriptOf = (scenes: Scene[]): ScriptDoc => ({ v: 1, scenes });
+const blankScript = (scenes: Scene[]): boolean => scenes.length === 1 && !scenes[0].heading.text.trim() && !scenes[0].body.some(x => x.text.trim());
+/** PURE: two scripts' scenes as one. A new script's one blank heading adds nothing; lines the lower one opens with above its first slugline go on under the last scene above. */
+export function joinScenes(above: Scene[], below: Scene[]): Scene[] {
+  if (!below.length || blankScript(below)) return above;
+  if (!above.length || blankScript(above)) return below;
+  const [first, ...rest] = below;
+  if (first.heading.t === 'scene') return [...above, ...below];
+  const last = above[above.length - 1];
+  return [...above.slice(0, -1), { ...last, body: [...last.body, first.heading, ...first.body] }, ...rest];
+}
+
+export type ScriptSplitResult = { ok: true; tailId: string; /** the slugline the new Part starts with */ moved: string; token: SplitToken } | { ok: false; reason: 'unknown' | 'not-text' | 'first' };
+/**
+ * SPLIT HERE ON A SCREENPLAY: the scene holding `lineId` and every scene after it become a new Part right below. In the first scene there is nothing to cut ('first'). The new
+ * Part is written FIRST, then this one is shortened, as splitPart. The caller saves the open page's typing first.
+ */
+export function splitScript(partId: string, lineId: string, between?: () => void): ScriptSplitResult {
+  const first = getJournalEntry(partId);
+  if (!first) return { ok: false, reason: 'unknown' };
+  if (first.pageType !== 'script') return { ok: false, reason: 'not-text' };
+  const at = scenesOf(first).findIndex(s => s.heading.id === lineId || s.body.some(x => x.id === lineId));
+  const opens = Math.max(0, scenesOf(first).findIndex(s => s.heading.t === 'scene'));
+  if (at <= opens) return { ok: false, reason: 'first' };
+  const doc = ensureDoc(partId);
+  if (!doc.ok) return { ok: false, reason: 'unknown' };
+  const docId = doc.docId;
+  const src = getJournalEntry(partId) as JournalEntry;
+  const scenes = scenesOf(src), head = scenes.slice(0, at), tail = scenes.slice(at);
+  const me = partsOfDoc(docId).find(p => p.id === partId);
+  const born = createBinderPage(docId, 'script');
+  const settings = inheritedSettings(src);
+  const level = me ? me.level : 0;
+  saveJournalEntry({ ...(getJournalEntry(born.id) as JournalEntry), origin: src.origin ?? 'project', pageSettings: { ...(settings ?? baseSettings(born)), ...(level ? { level } : {}) } as PageSettings });
+  saveScriptDoc(born.id, scriptOf(tail));
+  placeRun(docId, [born.id], partId);
+  if (between) between();
+  saveScriptDoc(partId, scriptOf(head));
+  return {
+    ok: true, tailId: born.id, moved: tail[0].heading.text.trim().toUpperCase(),
+    token: { kind: 'split', docId, sourceId: partId, tailId: born.id, head: '', tail: '', whole: '', script: { before: scriptOf(scenes), head: scriptKey(getJournalEntry(partId)), tail: scriptKey(getJournalEntry(born.id)) } },
+  };
 }
 
 // ---------------------------------------------------------------- make it its own Doc
@@ -609,6 +679,7 @@ if (typeof window !== 'undefined') {
     makeOwnDoc: (id: string) => durable(makeOwnDoc(id)),
     // the ordering proof: runs the op and hands back what STORAGE held between the two writes (the harness reads rows there, never the cache)
     splitMidpoint: (id: string, offset: number) => { let mid: unknown = null; const r = splitPart(id, offset, undefined, () => { flushNow(); mid = { rows: getJournalEntries().map(e => ({ id: e.id, text: e.text })) }; }); flushNow(); return { r, mid }; },
+    splitScriptMidpoint: (id: string, lineId: string) => { let mid: unknown = null; const r = splitScript(id, lineId, () => { flushNow(); mid = getJournalEntries().map(e => ({ id: e.id, heads: scenesOf(e).map(s => s.heading.id) })); }); flushNow(); return { r, mid }; },
     joinMidpoint: (id: string) => { let mid: unknown = null; const r = joinPart(id, undefined, () => { flushNow(); mid = { rows: getJournalEntries().map(e => ({ id: e.id, text: e.text })) }; }); flushNow(); return { r, mid }; },
   };
 }

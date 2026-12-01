@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ERASER_WIDTH, clampDelta, darkSheetInk, groupBox, inkColor, renderStroke, strokeGroupAt, translateGroup } from '../store/ink';
 import type { Stroke, StrokeInk, StrokeNib, StrokeTip } from '../types';
 import { useInkKit } from './ink/inkKit';
+import { detachMargins, inMargin, paintMargins, paperBounds, paperOf } from './ink/inkMargins';
 
 // the ink stratum renders in every mode; mode decides permission (edit in INK, inert in TEXT, movable in Draft and Revise); the sheet is the scroller's content wrapper, so ink scrolls with the text; routing lives on the sheet, never a pointer-events flip [InkStratum §1]
 
@@ -75,6 +76,7 @@ const INK_PAD = 32;      // px below the lowest stroke point: the widest nib and
 const INK_STEP = 256;    // the canvas is given its height in steps, so a stroke being dragged does not re-size it every frame
 export function paintCommitted(canvas: HTMLCanvasElement | null, sheet: HTMLElement | null, strokes: Stroke[], opts?: { resize?: boolean }): void {
   if (!canvas || !sheet) return;
+  paintMargins(sheet, strokes);   // the paper beside and above the column (ink/inkMargins.ts); nothing is made for a page with no ink there
   // #101: a page with NO ink has nothing to paint, and sizing the canvas to the page is the expensive part: width x height of the whole sheet (40,000+ px tall on a long page), thrown away and allocated again from the ResizeObserver every
   // time the page grows by a line - every Enter - which the browser's profile showed as 23-85 ms per Enter in `setTransform`. With no strokes the canvas is one pixel (the CSS box stretches it; it is blank either way) and is not touched again. `will-change: transform` keeps it a composited layer of its own, as the page-sized canvas always was: without that layer, the native caret is not painted on a Typewriter (zoomed) page in the audit's screenshots (the reader proof's controls of wa-red-62 and wa-red-70 caught it), and with it they pass.
   if (strokes.length === 0) { canvas.style.willChange = 'transform'; if (canvas.width !== 1 || canvas.height !== 1) { canvas.width = 1; canvas.height = 1; } if (canvas.style.height !== '100%') canvas.style.height = '100%'; painted.delete(canvas); return; }
@@ -252,6 +254,7 @@ export function InkStratum({ permission, sheetRef, strokes, onCommit, pen, erase
       ctx.strokeRect(box.x0 * w - pad, box.y0 * w + inkOriginY(sheet, rect) - pad,   // measured from the text [InkStratum §14]
                      (box.x1 - box.x0) * w + pad * 2, (box.y1 - box.y0) * w + pad * 2);
       ctx.restore();
+      paintMargins(sheet, previewStrokes(), box);   // the part of the outline beside the column
     };
     const repaint = () => {
       paintCommitted(committedRef.current, sheet, previewStrokes());
@@ -312,7 +315,7 @@ export function InkStratum({ permission, sheetRef, strokes, onCommit, pen, erase
       // FX17's law, applied to ink: a limit STOPS, it never relocates. The group
       // cannot be pushed off the sheet on either axis. maxY is height/width
       // because y is normalized by WIDTH.
-      const c = clampDelta(box, x - d.x, y - d.y, h / w);
+      const c = clampDelta(box, x - d.x, y - d.y, h / w, paperBounds(sheet) ?? undefined);   // on a Page the limit is the paper's edge
       d.dx = c.dx; d.dy = c.dy;
       repaint();
     };
@@ -369,6 +372,12 @@ export function InkStratum({ permission, sheetRef, strokes, onCommit, pen, erase
     const opts = { passive: false, capture: true } as const;
     sheet.addEventListener('dblclick', onDblClick, opts);
     sheet.addEventListener('pointerdown', onDown, opts);
+    // the same two doors from the paper's margins, which are outside the sheet
+    const paper = paperOf(sheet);
+    const onPaperDbl = (e: MouseEvent) => { if (inMargin(sheet, e)) onDblClick(e); };
+    const onPaperDown = (e: PointerEvent) => { if (inMargin(sheet, e)) onDown(e); };
+    paper?.addEventListener('dblclick', onPaperDbl, opts);
+    paper?.addEventListener('pointerdown', onPaperDown, opts);
     window.addEventListener('pointermove', onMove, opts);
     window.addEventListener('pointerup', commit, opts);
     window.addEventListener('pointercancel', onCancel, opts);
@@ -377,6 +386,8 @@ export function InkStratum({ permission, sheetRef, strokes, onCommit, pen, erase
     return () => {
       sheet.removeEventListener('dblclick', onDblClick, opts);
       sheet.removeEventListener('pointerdown', onDown, opts);
+      paper?.removeEventListener('dblclick', onPaperDbl, opts);
+      paper?.removeEventListener('pointerdown', onPaperDown, opts);
       window.removeEventListener('pointermove', onMove, opts);
       window.removeEventListener('pointerup', commit, opts);
       window.removeEventListener('pointercancel', onCancel, opts);
@@ -391,6 +402,12 @@ export function InkStratum({ permission, sheetRef, strokes, onCommit, pen, erase
       paintCommitted(committedRef.current, sheet, strokesRef.current);
     };
   }, [permission, sheetRef]);
+
+  // the paper's own layer goes with the stratum; declared after the effects above, so their cleanups' last paint cannot make it again
+  useEffect(() => {
+    const sheet = sheetRef.current;
+    return () => { if (sheet) detachMargins(sheet); };
+  }, [sheetRef]);
 
   // one level, the last stroke only: Free Write is forward-only, so typing is not undoable and does not consume it [InkStratum §17]
   const undo = () => {

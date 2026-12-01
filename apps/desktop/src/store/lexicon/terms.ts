@@ -123,7 +123,7 @@ export type DeskTermId =
   // THE REORG'S TOP RAIL (src/reorg/TopRail.tsx, behind ?reorg=1 in Machina): new words only
   | 'reorgTopWhere' | 'reorgTopRename' | 'reorgTopPlace' | 'reorgTopPartOf' | 'reorgTopPlaceNoDoc' | 'reorgTopPlaceOne' | 'reorgTopPlaceMany' | 'reorgTopConnect' | 'reorgTopConnectAnother' | 'reorgTopConnectRecent' | 'reorgTopConnectNew' | 'reorgTopConnectOn' | 'reorgTopConnectUnborn' | 'reorgTopConnectNewHeld' | 'reorgTopSearch' | 'reorgTopSearchSoon'
   // THE REORG'S FRONT MENU (plan steps 3.1 and 3.2: reorg/frontTabs.ts, reorg/PartsList.tsx)
-  | 'reorgFrontLabel' | 'reorgFrontParts' | 'reorgPartsHead' | 'reorgPartsOf' | 'reorgPartN' | 'reorgTopPartsDrop' | 'reorgPartPrevTo' | 'reorgPartNextTo' | 'reorgPartNoPrev' | 'reorgPartNoNext' | 'reorgPartEnd' | 'reorgPartNext'
+  | 'reorgFrontLabel' | 'reorgFrontParts' | 'reorgPartsHead' | 'reorgPartsOf' | 'reorgScenesOf' | 'reorgPartN' | 'reorgTopPartsDrop' | 'reorgPartPrevTo' | 'reorgPartNextTo' | 'reorgPartNoPrev' | 'reorgPartNoNext' | 'reorgPartEnd' | 'reorgPartNext'
   // PUBLISHING AS A VIEW (src/reorg/PublishView.tsx, behind ?reorg=1 in Machina)
   | 'reorgPubLabel' | 'reorgPubBack' | 'reorgPubEmptyPart' | 'reorgPubTick' | 'reorgPubCount' | 'reorgPubAll' | 'reorgPubNone' | 'reorgPubMd' | 'reorgPubTxt'
   | 'reorgPartsNew' | 'reorgPartsSplit' | 'reorgPartsNewNo' | 'reorgPartsSplitCaret' | 'reorgPartsSplitNo' | 'reorgPartsSplitDone' | 'reorgPartJoinCarries' | 'reorgPartJoinScript' | 'reorgPartJoinNo' | 'reorgPartsJoinDone' | 'reorgPartsUndo' | 'reorgPartsUndone' | 'reorgPartsUndoNo' | 'reorgPartMore' | 'reorgPartMenu' | 'reorgPartUp' | 'reorgPartDown' | 'reorgPartIn' | 'reorgPartOut' | 'reorgPartJoin' | 'reorgPartColour' | 'reorgPartColourNone' | 'reorgColourHead' | 'reorgColourScheme' | 'reorgSchemeDefault' | 'reorgSchemeMuted' | 'reorgSchemeVivid' | 'reorgSchemeLine' | 'reorgColourThisPart' | 'reorgColourCustom' | 'reorgColourHex' | 'reorgColourUse' | 'reorgColourOpen'
@@ -575,6 +575,7 @@ export type DeskTermId =
   | 'sessionMeterStyle' | 'sessionGlitchHint' | 'sessionBarHint' | 'sessionFlickerHint'
   // GLITCH v3: Flux's Screen tears
   | 'sessionTears' | 'sessionTearsHint'
+  | 'themesCustomize' | 'themesDfAbout' | 'themesDfHead' | 'themesDfArbor' | 'themesDfFlux' | 'themesDfMachina' | 'themesDfStays' | 'themesPergolaShadow' | 'themesPergolaShadowHint' | 'themesLeaves' | 'themesLeavesHint' | 'themesRhizome' | 'themesRhizomeHint' | 'themesGlitch' | 'themesGlitchHint' | 'themesFlickerHint' | 'themesTearsHint' | 'themesGround' | 'themesGroundHint' | 'themesHologram' | 'themesHologramHint' | 'themesGrid' | 'themesGridHint' | 'themesShade' | 'themesShadeCool' | 'themesShadeWarm' | 'themesRunStrip' | 'themesRunStripHint'
   | 'progressStyleLabel' | 'progressStyleBar' | 'progressStyleRhizome' | 'progressDrawer'
   // the Recede-depth and Timer rows' own words, out of inline strings so a theme can name them [deskLexicon §18]
   | 'timerLabel'

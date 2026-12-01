@@ -201,16 +201,30 @@ await withHarness(async (app) => {
   // })()`);
   // ok('D6: a real (CDP-trusted) Tab press from the Page toggle skips the disabled Arbor card entirely and lands on Flux - a real Tab walk never lands on a locked card',
   //   focusedBeforeTab === 'Dark' && afterTab.isArbor === false && afterTab.isFlux === true, JSON.stringify({ focusedBeforeTab, afterTab }));
-  await app.evalJs("document.querySelectorAll('.wz-theme-picker-field .mode-seg button')[1]?.focus()");
+  // PARKED 2026-11-30 (Nick's Nov 30 review §7: the themes come first, the Page and room rows under them, then Distraction Free and Customize). The Page toggle follows the cards, so the walk to them goes backwards. Originals, verbatim:
+  // await app.evalJs("document.querySelectorAll('.wz-theme-picker-field .mode-seg button')[1]?.focus()");
+  // const focusedBeforeTab = await app.evalJs("document.activeElement?.textContent ?? null");
+  // const walk = [];
+  // // three Tabs, no more: a fourth leaves the pop-out, which closes it. The shut cards are read by the next check
+  // for (let i = 0; i < 3; i += 1) {
+    // await app.key('Tab');
+    // walk.push(await app.evalJs("(() => { const c = document.activeElement?.className || ''; const m = /wz-theme-card-(arbor|machina|flux|nomad|volant)/.exec(String(c)); return m ? m[1] : null; })()"));
+  // }
+  // ok('D6 [v3 successor]: a real (CDP-trusted) Tab walk from the Page toggle takes the three open cards in order, none of them a shut one',
+    // focusedBeforeTab === 'Dark' && walk.join() === 'arbor,machina,flux', JSON.stringify({ focusedBeforeTab, walk }));
+  // SUCCESSOR: from the first Page button, three Shift+Tabs take the three open cards, last first
+  await app.evalJs("document.querySelectorAll('.wz-theme-picker-field .mode-seg button')[0]?.focus()");
   const focusedBeforeTab = await app.evalJs("document.activeElement?.textContent ?? null");
   const walk = [];
-  // three Tabs, no more: a fourth leaves the pop-out, which closes it. The shut cards are read by the next check
   for (let i = 0; i < 3; i += 1) {
-    await app.key('Tab');
+    for (const type of ['keyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, nativeVirtualKeyCode: 9, modifiers: 8 });
     walk.push(await app.evalJs("(() => { const c = document.activeElement?.className || ''; const m = /wz-theme-card-(arbor|machina|flux|nomad|volant)/.exec(String(c)); return m ? m[1] : null; })()"));
   }
-  ok('D6 [v3 successor]: a real (CDP-trusted) Tab walk from the Page toggle takes the three open cards in order, none of them a shut one',
-    focusedBeforeTab === 'Dark' && walk.join() === 'arbor,machina,flux', JSON.stringify({ focusedBeforeTab, walk }));
+  ok('D6 [panel successor]: a real (CDP-trusted) Shift+Tab walk back from the Page toggle takes the three open cards, none of them a shut one',
+    focusedBeforeTab === 'Light' && walk.join() === 'flux,machina,arbor', JSON.stringify({ focusedBeforeTab, walk }));
+  // (fixture, Nov 30: the old forward walk ended on the current theme's tile and the checks below start from there. The walk back ends on Arbor,
+  // where the Enter below would pick Arbor, so focus is put back on the Flux tile. No assertion changed.)
+  await app.evalJs("(() => { const c = document.querySelector('.wz-theme-card-flux'); c?.scrollIntoView({ block: 'nearest' }); c?.focus(); })()");
 
   // Separately: a disabled element refuses focus outright (stronger than any tabIndex reading),
   // and a trusted Enter/Space in that state changes nothing.
