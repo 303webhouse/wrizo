@@ -989,6 +989,8 @@ html[data-wz-writing='true'] .chrome-handle{ opacity:0 !important; }   /* still 
    less its tab). Its tab keeps its side: by the page, or - where the theme's tab rides the drawer's outer edge (Arbor, Machina) - past the drawer. */
 .desk-frame-stage--prose[data-yield~='l']:not(:has(.mode-pagecol[data-zoom='true'])) .wz-sliver .wz-sliver-panel{ left:auto; right:16px; width:var(--wz-front-yield); max-width:none; }
 :root[data-wz2-drawer-edge][data-theme] .desk-frame-stage--prose[data-yield~='l']:not(:has(.mode-pagecol[data-zoom='true'])) .wz-sliver .wz-sliver-panel{ right:0; }
+/* a row of choices wraps rather than run past the menu's edge (Machina's Margins at 1920, once the Front menu took the Back's width) */
+.desk-frame-stage--prose[data-yield~='l'] .wz-sliver .wz-page-setup-seg{ flex-wrap:wrap; }
 :root[data-wz2-drawer-edge][data-theme] .desk-frame-stage--prose[data-yield~='l']:not(:has(.mode-pagecol[data-zoom='true'])) .wz-sliver[data-open='true'] .wz-sliver-grip{ right:var(--wz-front-yield); }
 
 /* #138: the lane under the page shifts with it, so it never runs under the menu (or a docked reader) the page gave way to */
