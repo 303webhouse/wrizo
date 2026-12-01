@@ -41,6 +41,7 @@ try {
   const T = '2026-11-26T10:00:00.000Z';
   const card = (id, extra = {}) => ({ id, kind: 'text', x: 0.1, y: 0.1, w: 0.3, h: 0.1, z: 1, text: 'a card', updatedAt: T, ...extra });
   const entry = (id, boxes, extra = {}) => ({ id: `${id}-${stamp}`, text: 'Board', projectId: null, pageType: 'board', boxes, createdAt: T, updatedAt: T, ...extra });
+  const note = (id, extra = {}) => ({ id: `${id}-${stamp}`, text: 'five words from her phone', projectId: null, source: 'page', origin: 'journal', createdAt: T, updatedAt: T, ...extra });   // a phone note as a Journal Page
   const rejected = [
     ...await upsertJournalEntries(A, [
       entry('live', [card('other'), card('n-live')]),
@@ -49,10 +50,13 @@ try {
       entry('page', undefined, { pageType: 'manuscript', text: 'the words n-only-in-text and [{"id":"n-only-in-text"}]' }),
       entry('empty', []),
       entry('purged', [card('n-purged')]),
+      note('n-page'),
+      note('n-page-deleted', { deletedAt: T }),
+      note('n-page-purged'),
     ]),
-    ...await upsertJournalEntries(B, [entry('theirs', [card('n-theirs')])]),
+    ...await upsertJournalEntries(B, [entry('theirs', [card('n-theirs')]), note('n-page-theirs')]),
   ];
-  await upsertJournalEntries(A, [entry('purged', undefined, { purgedAt: T, updatedAt: '2026-11-26T11:00:00.000Z' })]);
+  await upsertJournalEntries(A, [entry('purged', undefined, { purgedAt: T, updatedAt: '2026-11-26T11:00:00.000Z' }), note('n-page-purged', { text: '', deletedAt: T, purgedAt: T, updatedAt: '2026-11-26T11:00:00.000Z' })]);
   ok('HELD0 the test rows were stored by the real upsert', rejected.length === 0, JSON.stringify(rejected));
 
   let routes = null;
@@ -83,6 +87,16 @@ try {
     await expect('HELD8 and that writer is told yes for it', B, 'n-theirs', true);
     await expect('HELD9 a Board deleted for good keeps no Card: no', A, 'n-purged', false);
     await expect('HELD10 an id made of quotes and SQL is just an id nobody has: no', A, `x"}]' or true --`, false);
+    // A PHONE NOTE AS A JOURNAL PAGE (Fable, Nov 30, 5:07 pm): its id is the row's own
+    await expect('HELD14 a Page by its own id: yes', A, `n-page-${stamp}`, true);
+    await expect('HELD15 a Page she deleted: yes', A, `n-page-deleted-${stamp}`, true);
+    await expect('HELD16 a Page deleted for good: yes (it arrived; it is never added again)', A, `n-page-purged-${stamp}`, true);
+    await expect('HELD17 another writer\'s Page: no', A, `n-page-theirs-${stamp}`, false);
+    const C = await mk('c');
+    await upsertJournalEntries(C, [note('n-words')]);
+    const words = (await pool.query('select words_written from users where id = $1', [C])).rows[0]?.words_written;
+    ok('CONTROL HELD18 the words of a Journal note count toward her unlocks', Number(words) === 5, `words_written=${words}`);
+
     const out = await ask(null, 'n-live');
     ok('HELD11 signed out: refused 401, no yes or no', out.status === 401 && !(out.body && 'held' in out.body), show(out));
     const fresh = await ask(A, 'n-live');

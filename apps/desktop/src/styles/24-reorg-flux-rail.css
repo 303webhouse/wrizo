@@ -57,7 +57,7 @@
 :root[data-flux3][data-theme='flux'] .wz-reorg-recent-head{ justify-content:space-between; }
 :root[data-flux3][data-theme='flux'] .wz-reorg-recent-sort{ display:inline-flex; gap:8px; }
 :root[data-flux3][data-theme='flux'] .wz-reorg-recent-sort > button{ padding:0; border:0; background:none; font:inherit; color:var(--text-mid); cursor:pointer; }
-:root[data-flux3][data-theme='flux'] .wz-reorg-recent-sort > button[aria-pressed='true']{ color:var(--text-hi); text-decoration:underline; text-underline-offset:3px; }
+:root[data-flux3][data-theme='flux'] .wz-reorg-recent-sort > button[aria-pressed='true']{ color:var(--text-hi); box-shadow:-6px 0 0 -4px var(--orange); }
 :root[data-flux3][data-theme='flux'] .wz-reorg-recent-sort > button:focus-visible{ outline:1px solid var(--accent-rest); outline-offset:2px; }
 /* DOCS' Session (reorg/panels/DocsPanel.tsx): its head is the fold (closed when DOCS opens); its rows are the defaults' rows */
 :root[data-flux3][data-theme='flux'] .wz-reorg-session-fold{ width:100%; justify-content:space-between; background:none; border:0; cursor:pointer; text-align:left; }
@@ -66,7 +66,7 @@
 :root[data-flux3][data-theme='flux'] .wz-reorg-session-fold:focus-visible{ outline:1px solid var(--accent-rest); outline-offset:-2px; }
 :root[data-flux3][data-theme='flux'] .wz-reorg-session-goal{ width:64px; font-family:var(--font-chromeLabel); font-size:12px; }
 :root[data-flux3][data-theme='flux'] .wz-reorg-row{ display:flex; align-items:center; border-bottom:1px solid #1D4A52; border-left:3px solid transparent; }
-:root[data-flux3][data-theme='flux'] .wz-reorg-row[aria-current='location']{ position:relative; border-left-color:#00C2FF; background:#0A2A33; }
+:root[data-flux3][data-theme='flux'] .wz-reorg-row[aria-current='location']{ border-left-color:var(--orange); background:#0A2A33; }
 :root[data-flux3][data-theme='flux'] .wz-reorg-row-open{ display:flex; align-items:center; gap:10px; flex:1; min-width:0; padding:7px 0 7px 13px; background:none; border:0;
   color:var(--text-hi); text-align:left; cursor:pointer; }
 :root[data-flux3][data-theme='flux'] .wz-reorg-row-text{ display:flex; flex-direction:column; min-width:0; gap:2px; }
@@ -91,7 +91,7 @@
 :root[data-flux3][data-theme='flux'] .wz-reorg-group-count{ margin-left:auto; }
 :root[data-flux3][data-theme='flux'] .wz-reorg-doc{ list-style:none; }
 :root[data-flux3][data-theme='flux'] .wz-reorg-list-row{ border-bottom:1px solid #1D4A52; border-left:3px solid transparent; }
-:root[data-flux3][data-theme='flux'] .wz-reorg-list-row[aria-current='page']{ position:relative; border-left-color:#00C2FF; background:#0A2A33; }
+:root[data-flux3][data-theme='flux'] .wz-reorg-list-row[aria-current='page']{ border-left-color:var(--orange); background:#0A2A33; }
 :root[data-flux3][data-theme='flux'] .wz-reorg-list-open{ display:flex; align-items:baseline; gap:8px; width:100%; padding:8px 14px 8px 13px; background:none; border:0;
   color:var(--text-hi); font-family:var(--font-contentLabel); font-size:13px; text-align:left; cursor:pointer; }
 :root[data-flux3][data-theme='flux'] .wz-reorg-list-row--part .wz-reorg-list-open{ padding-left:31px; font-size:12px; }
@@ -158,8 +158,6 @@
 :root[data-flux3][data-theme='flux'] .wz-cascade-panel[data-category]:not([data-visible='false']){ width:min(300px, var(--wz-rail-room, 300px)); max-width:min(300px, var(--wz-rail-room, 300px)); }
 /* the Wrizors' pass 1. REAL 1: every scrollbar in a pop-out draws its thumb in the field edge (5.2:1 on the panel) */
 :root[data-flux3][data-theme='flux'] .wz-cascade-panel[data-category], :root[data-flux3][data-theme='flux'] .wz-cascade-panel[data-category] *{ --wz-sb-thumb:#5F8F95; --wz-sb-track:transparent; }
-/* NIT 1: the choice mark, a cyan edge (above) with the thin 3 x 24 brass bar on the current row */
-:root[data-flux3][data-theme='flux'] .wz-reorg-row[aria-current='location']::before, :root[data-flux3][data-theme='flux'] .wz-reorg-list-row[aria-current='page']::before{ content:''; position:absolute; left:-3px; top:50%; width:3px; height:24px; margin-top:-12px; background:var(--orange); pointer-events:none; }
 /* NIT 5: an orphan row's two acts are words */
 :root[data-flux3][data-theme='flux'] .wz-reorg-icon-btn{ width:auto; min-width:28px; padding:0 7px; font-family:var(--font-chromeLabel); font-size:11px; letter-spacing:.04em; }
 /* Box settings: fields on the field fill; Custom… in sentence case; each swatch carries its code, 01 to 06, in the chrome's face */

@@ -1,4 +1,4 @@
-import { generateId, getJournalEntry, saveJournalEntry, setUnbornEntry, pinPageToBoard } from './persistence';
+import { generateId, getJournalEntry, saveJournalEntry, setUnbornEntry, pinPageToBoard, pairBoardWithPage } from './persistence';
 import { graftTo } from './grafts';
 import { placeAtEnd } from '../reorg/parts';
 import { addDocAsset } from '../reorg/docSettings';
@@ -27,6 +27,9 @@ export interface UnbornDescriptor {
   // survives a reload with no storage and no store row — the same property that
   // makes the rest of PB1 reload-safe by construction.
   pinBoardId: string | null;
+  // A PAGE AND ITS BOARD ARE A PAIR (Nov 30): the unpaired Board this Page was started FROM. It rides the address (`pair`) like `pin`, so nothing is saved until the first word; birth then saves the Page
+  // with `planBoardId` = that Board. Null for every other door.
+  pairBoardId: string | null;
   // the door declares the room's KIND (prose or screenplay); a screenplay door births on arrival, since choosing Screenplay is a commitment about what the document is [unbornPage §2]
   structure: 'prose' | 'screenplay' | null;
   // PAGE TEMPLATES (docs/plans/page-templates.md section 2) - the Outline, Title Page or Bibliography lens this page opens in. Rides the address like
@@ -90,6 +93,7 @@ export function readDescriptor(search: string): UnbornDescriptor {
     kind,
     binderId: binderId && binderId.trim() ? binderId : null,
     pinBoardId: pinBoardId && pinBoardId.trim() ? pinBoardId : null,
+    pairBoardId: q.get('pair')?.trim() || null,
     // Anything unrecognised degrades to "no opinion", not to a guess — the
     // address is a hint about a room that does not exist yet.
     structure: rawStructure === 'screenplay' ? 'screenplay' : rawStructure === 'prose' ? 'prose' : null,
@@ -110,6 +114,7 @@ export function unbornHref(d: Partial<UnbornDescriptor> = {}): string {
   if (d.kind && d.kind !== 'prose') q.set('kind', d.kind);
   if (d.binderId) q.set('binder', d.binderId);
   if (d.pinBoardId) q.set('pin', d.pinBoardId);
+  if (d.pairBoardId) q.set('pair', d.pairBoardId);
   if (d.structure && d.structure !== 'prose') q.set('structure', d.structure);
   if (d.template) q.set('template', d.template);
   if (d.deck) q.set('deck', d.deck);
@@ -187,6 +192,12 @@ export function birth(
   // PW1 S3 — BOARD-SIDE: this page was opened FROM a board's own door (the
   // board is in the address), so the card belongs on that board's wall.
   if (pinTo) pinPageToBoard(born.id, pinTo, { display: true });
+  // A PAGE STARTED FROM A BOARD is paired with it in this same act (Fable, Nov 30). No card of the Page goes on the Board: paired, the card would stand in the Page's own Plan. A Board that has since gone to
+  // the Trash is left alone; one that got a Page meanwhile keeps that pair, and this Page is pinned to it instead, so it is not lost to it.
+  if (d.pairBoardId) {
+    const board = getJournalEntry(d.pairBoardId);
+    if (board && !board.deletedAt && !pairBoardWithPage(d.pairBoardId, born.id)) pinPageToBoard(born.id, d.pairBoardId, { display: true });
+  }
   // W2 - WRITE THIS: the page was opened FOR a card, so the card and the page are grafted in this same act (the record the board owns: store/grafts.ts graftTo). A card that has gone since the door was pressed is
   // simply not grafted - the page is the writer's words and stands on its own; a link to nothing is never made. The page opens in Free Write (this device remembers it past a reload).
   if (d.graft) {

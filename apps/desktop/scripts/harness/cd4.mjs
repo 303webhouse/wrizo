@@ -180,8 +180,11 @@ await withHarness(async (app) => {
   // the address, so the new hash CONTAINS the board id and the old
   // "leaves the board" probe is falsified for the right reason. Parked below.
   const unpairedHash = await app.evalJs('location.hash');
-  ok('S1 (ITEM 91 successor, trusted pointer): on an UNPAIRED loose board the PAGE → door opens an unborn page carrying that board as its pin target (it no longer leaves the board)',
-    /\/page\/new/.test(unpairedHash) && unpairedHash.includes('pin=cd4-unpaired'), unpairedHash);
+  // PARKED VERBATIM - SUPERSEDED (Nov 30: a Page started from a Board is PAIRED with it; Fable 5:07 pm): the address carries `pair=`, not `pin=`. Kept below, no longer run; the successor follows.
+  // ok('S1 (ITEM 91 successor, trusted pointer): on an UNPAIRED loose board the PAGE → door opens an unborn page carrying that board as its pin target (it no longer leaves the board)',
+  //   /\/page\/new/.test(unpairedHash) && unpairedHash.includes('pin=cd4-unpaired'), unpairedHash);
+  ok('S1 (pair successor, trusted pointer): on an UNPAIRED loose board the PAGE → door opens an unborn page that will be paired with that board (it does not leave the board)',
+    /\/page\/new/.test(unpairedHash) && unpairedHash.includes('pair=cd4-unpaired'), unpairedHash);
 
   // ======================================================================
   // S2 — the elder "Plan" flight tab retires from the page bars
@@ -367,7 +370,8 @@ if (process.env.HARNESS_PARKED === '1') {
     await sleep(300);
     const unpairedNow = await app.evalJs('location.hash');
     pok('PARKED (was "S1 (trusted pointer): on an UNPAIRED loose board the PAGE → door travels the FX10 named return (leaves the board)") — ITEM 91: the door now opens an unborn page carrying that board as its pin target, so the address CONTAINS the board id and the writer no longer leaves the board at all; live successor: this file\'s own live S1 section',
-      /\/page\/new/.test(unpairedNow) && unpairedNow.includes('pin=cd4-unpaired'), unpairedNow);
+      // [the pair, Nov 30] the probe's old line, verbatim: /\/page\/new/.test(unpairedNow) && unpairedNow.includes('pin=cd4-unpaired'), unpairedNow);
+      /\/page\/new/.test(unpairedNow) && unpairedNow.includes('pair=cd4-unpaired'), unpairedNow);
   });
   // FRAMED-DESK DISPLAY PASS (aa11f58, 2026-09-30) - THREE parks: the framed S2 bar checks, superseded when the PLAN → door moved into
   // the mode strip's row. Records byte-frozen; probes re-verify the NEW truth from the default section's own observations.

@@ -12,6 +12,7 @@
 //   WS4    none of it writes a word: every stored page's text is what it was
 //   RULED  (Fable, Nov 30 3:00 pm) the first Project's born-with name reads "My Project" in all three; Flux's splash and board lines that named a mode or a surface use the one set
 //   FIT    at 1536 x 706 every rail box, the foot's included, stands whole inside the window and no two overlap
+//   HEAD   (Nick, Nov 30 7:51 pm) the Themes panel's heading reads Themes in plain type, with no lettering drawn over it, in all three
 //   NAMES  at 1366 and at 1536 x 706 the Project's and the Page's names are not cut short by the modes
 //
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/one-words-nov30.mjs
@@ -123,6 +124,13 @@ await withHarness(async (app) => {
 
     const after = await app.evalJs(TEXTS);
     ok(`WS4 [${name}]: not a word of any stored page changed`, same(before, after) && before.length >= 2, { n: before.length });
+
+    await press(app, '.wz-reorg-rail [data-category="theme"]');
+    await sleep(900);
+    const head = await app.evalJs("(() => { const t = document.querySelector('.wz-cascade-panel:has(.wz-theme-picker) .wz-cascade-panel-title'); if (!t) return null; return { words: t.textContent.trim(), size: parseFloat(getComputedStyle(t).fontSize), drawn: getComputedStyle(t, '::before').content }; })()");
+    ok(`HEAD [${name}]: the Themes panel's heading reads Themes in plain type, with no lettering`, !!head && head.words === 'Themes' && head.size >= 9 && head.drawn === 'none', { head });
+    await press(app, '.wz-reorg-rail [data-category="theme"]');
+    await sleep(700);
 
     const names1366 = await app.evalJs(CUT);
     await app.emulateDpr(1, 1536, 706);

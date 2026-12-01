@@ -188,6 +188,7 @@ await withHarness(async (app) => {
     await soft("document.querySelector('.wz-sliver-panel')?.getAttribute('data-open') === 'true'", 4000);
     await sleep(500);
     const TAB = "(() => { const on = document.querySelector('.wz-sliver-panel [role=tab][aria-selected=true]'); return { on: on && on.id, focused: document.activeElement === on }; })()";
+    const opened = await ev(PAGE_RECT);
     await ev("document.getElementById('wz-sliver-tab-text')?.focus(); null");
     const a = await ev(TAB);
     // SUPERSEDED (VISUAL 1a.3: BUILD's Front menu has an INK tab between TEXT and PARTS, so one arrow now reaches INK), kept verbatim:
@@ -207,7 +208,9 @@ await withHarness(async (app) => {
     const c = await ev(TAB);
     const after = await ev(PAGE_RECT);
     const at = (s, id) => !!s && s.on === 'wz-sliver-tab-' + id;
-    ok('SL-TABS-KEYS the Front menu\'s tabs (TEXT, INK, PARTS) move by the arrow keys, one at a time, report their state and take the focus, and the page keeps its rect', at(a, 'text') && at(b, 'ink') && b.focused && at(b2, 'parts') && b2.focused && at(b3, 'ink') && b3.focused && at(c, 'text') && c.focused && before === after, { a, b, b2, b3, c, before, after });
+    // SUPERSEDED (Nov 30, nov30-review-plan.md section 3: the Front menu is as wide as the Back, so at 1600 and narrower opening it takes more room from the page's side than before). `before` is read ahead of the menu opening; the tabs are read against the page as it stands with the menu open. The original, verbatim:
+    // ok('SL-TABS-KEYS the Front menu\'s tabs (TEXT, INK, PARTS) move by the arrow keys, one at a time, report their state and take the focus, and the page keeps its rect', at(a, 'text') && at(b, 'ink') && b.focused && at(b2, 'parts') && b2.focused && at(b3, 'ink') && b3.focused && at(c, 'text') && c.focused && before === after, { a, b, b2, b3, c, before, after });
+    ok('SL-TABS-KEYS [successor] the Front menu\'s tabs (TEXT, INK, PARTS) move by the arrow keys, one at a time, report their state and take the focus, and the page keeps the rect it has with the menu open', at(a, 'text') && at(b, 'ink') && b.focused && at(b2, 'parts') && b2.focused && at(b3, 'ink') && b3.focused && at(c, 'text') && c.focused && opened === after, { a, b, b2, b3, c, before, opened, after });
     await ev("document.querySelector('.wz-sliver-grip')?.click(); null");
   });
   await section(['SL-VIEWS', 'MUT-SL-VIEWS'], async () => {
@@ -220,26 +223,35 @@ await withHarness(async (app) => {
     ok('MUT-SL-VIEWS the first view moved to the end: the read goes red (the mutant LANDED)', JSON.stringify(m) !== JSON.stringify(WANT) && m.length === WANT.length, m);
   });
   await section(['SL-SPLIT-OPEN', 'SL-SPLIT-TYPE', 'SL-SPLIT-READ', 'MUT-SL-SPLIT-READ', 'SL-SPLIT-CLOSE'], async () => {
+    await ev("localStorage.setItem('wz.sources.open', JSON.stringify(['boards','cards','documents','images','linked'])); null");   // [successor, section 10] Sources' groups opened before, as she left them
     await open('sl-1', { w: 1920, h: 1080 });
     const rest = await ev(PAGE_RECT);
     await ev("document.querySelector('.wz-tutor-grip')?.click(); null");
     await soft("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'", 4000);
     await sleep(400);
     await ev("document.getElementById('wz-tutor-tab-links')?.click(); null");
-    await soft("!!document.querySelector('[data-back-beside]')", 4000);
-    await ev("document.querySelector('[data-back-beside]')?.click(); null");
+    // SUPERSEDED (Nick, Nov 30, claude/nov30-review-plan.md section 10, PRESETS-B: Sources are grouped by kind and each group starts closed; Fable, Nov 30 10:20 pm). The original, verbatim:
+    // await soft("!!document.querySelector('[data-back-beside]')", 4000);
+    // await ev("document.querySelector('[data-back-beside]')?.click(); null");
+    // [successor] her linked page's row is in the "Linked Pages" group, which she has opened (wz.sources.open, as in reorg-backmenu; set before the page opens, above)
+    await soft("!!document.querySelector('[data-source-group=linked] [data-back-beside]')", 4000);
+    const inGroup = await ev("(() => { const b = document.querySelector('[data-source-group=linked] [data-back-beside]'); b?.click(); return !!b; })()");
     const opened = await soft("document.querySelector('.wz-split-asset')?.getAttribute('data-split-asset') === 'sl-note'", 6000);
     await sleep(500);
     const READER = "(() => { const a = document.querySelector('.wz-split-asset'); if (!a) return null; let o = 1; for (let n = a; n && n.nodeType === 1; n = n.parentElement) o *= parseFloat(getComputedStyle(n).opacity); return { words: (a.querySelector('.wz-link-dock-text') || {}).textContent || '', o, editable: !!a.querySelector('[contenteditable=true], textarea, input') }; })()";
     const r0 = await ev(READER);
-    ok('SL-SPLIT-OPEN pressing Open Beside on an Input draws its words beside the page', opened && !!r0 && /The rain came late/.test(r0.words) && r0.o === 1, r0);
+    // SUPERSEDED (Nick, Nov 30, claude/nov30-review-plan.md section 10, PRESETS-B: Sources are grouped by kind and each group starts closed; Fable, Nov 30 10:20 pm). The original, verbatim:
+    // ok('SL-SPLIT-OPEN pressing Open Beside on an Input draws its words beside the page', opened && !!r0 && /The rain came late/.test(r0.words) && r0.o === 1, r0);
+    ok('SL-SPLIT-OPEN [sources successor] pressing Open Beside on an Input in the opened Linked Pages group draws its words beside the page', inGroup && opened && !!r0 && /The rain came late/.test(r0.words) && r0.o === 1, { inGroup, r0 });
     await ev("(() => { const p = document.querySelector('.wz-tutor-panel'); if (p && p.getAttribute('data-open') === 'true') document.querySelector('.wz-tutor-grip')?.click(); return true; })()");
     await sleep(500);
     const words = ' typed beside it';
     const stored = await typeAndStore('sl-1', words);
     await sleep(500);
     const r1 = await ev(READER);
-    ok('SL-SPLIT-TYPE the reader stays drawn while she types, and her words are stored', stored && !!r1 && r1.o === 1 && /The rain came late/.test(r1.words), { stored, r1 });
+    // SUPERSEDED (Nick, Nov 30, claude/nov30-review-plan.md section 10, PRESETS-B: Sources are grouped by kind and each group starts closed; Fable, Nov 30 10:20 pm). The original, verbatim:
+    // ok('SL-SPLIT-TYPE the reader stays drawn while she types, and her words are stored', stored && !!r1 && r1.o === 1 && /The rain came late/.test(r1.words), { stored, r1 });
+    ok('SL-SPLIT-TYPE [sources successor] the reader stays drawn while she types, and her words are stored', stored && !!r1 && r1.o === 1 && /The rain came late/.test(r1.words), { stored, r1 });
     const noteBefore = await ev(STORED('sl-note'));
     const p = await ev("(() => { const t = document.querySelector('.wz-split-asset .wz-link-dock-text'); const b = t.getBoundingClientRect(); return { x: Math.round(b.left + 40), y: Math.round(b.top + 12) }; })()");
     await app.mouseDown(p.x, p.y); await sleep(40); await app.mouseUp(p.x, p.y); await sleep(150);
@@ -249,16 +261,22 @@ await withHarness(async (app) => {
     await sleep(900);
     const noteAfter = await ev(STORED('sl-note'));
     const r2 = await ev(READER);
-    ok('SL-SPLIT-READ the reader cannot be edited: a press and a key in it change nothing stored', !!r2 && !r2.editable && !inReader && noteAfter === noteBefore && r2.words === r1.words, { editable: r2 && r2.editable, inReader, same: noteAfter === noteBefore });
+    // SUPERSEDED (Nick, Nov 30, claude/nov30-review-plan.md section 10, PRESETS-B: Sources are grouped by kind and each group starts closed; Fable, Nov 30 10:20 pm). The original, verbatim:
+    // ok('SL-SPLIT-READ the reader cannot be edited: a press and a key in it change nothing stored', !!r2 && !r2.editable && !inReader && noteAfter === noteBefore && r2.words === r1.words, { editable: r2 && r2.editable, inReader, same: noteAfter === noteBefore });
+    ok('SL-SPLIT-READ [sources successor] the reader cannot be edited: a press and a key in it change nothing stored', !!r2 && !r2.editable && !inReader && noteAfter === noteBefore && r2.words === r1.words, { editable: r2 && r2.editable, inReader, same: noteAfter === noteBefore });
     await ev("document.querySelector('.wz-split-asset .wz-link-dock-text').setAttribute('contenteditable', 'true'); null");
     const rm = await ev(READER);
     await ev("document.querySelector('.wz-split-asset .wz-link-dock-text').removeAttribute('contenteditable'); null");
-    ok('MUT-SL-SPLIT-READ a reader made editable: the read goes red (the mutant LANDED)', !!rm && rm.editable === true, rm);
+    // SUPERSEDED (Nick, Nov 30, claude/nov30-review-plan.md section 10, PRESETS-B: Sources are grouped by kind and each group starts closed; Fable, Nov 30 10:20 pm). The original, verbatim:
+    // ok('MUT-SL-SPLIT-READ a reader made editable: the read goes red (the mutant LANDED)', !!rm && rm.editable === true, rm);
+    ok('MUT-SL-SPLIT-READ [sources successor] a reader made editable: the read goes red (the mutant LANDED)', !!rm && rm.editable === true, rm);
     await ev("document.querySelector('.wz-split-asset [data-split-close]')?.click(); null");
     const closed = await soft("!document.querySelector('.wz-split-asset')", 4000);
     await sleep(600);
     const back = await ev(PAGE_RECT);
-    ok('SL-SPLIT-CLOSE Close takes the reader away and gives the page its rect back', closed && back === rest, { closed, rest, back });
+    // SUPERSEDED (Nick, Nov 30, claude/nov30-review-plan.md section 10, PRESETS-B: Sources are grouped by kind and each group starts closed; Fable, Nov 30 10:20 pm). The original, verbatim:
+    // ok('SL-SPLIT-CLOSE Close takes the reader away and gives the page its rect back', closed && back === rest, { closed, rest, back });
+    ok('SL-SPLIT-CLOSE [sources successor] Close takes the reader away and gives the page its rect back', closed && back === rest, { closed, rest, back });
   });
   await section(['SL-DOCK'], async () => {
     await open('sl-2', { w: 1920, h: 1080 });
@@ -275,15 +293,23 @@ await withHarness(async (app) => {
     ok('SL-DOCK the docked Operator stays drawn while she types', docked && !!o && o.o === 1 && o.docked === 'true' && o.writing === 'true', { docked, o });
   });
   // ---- HOW IT LOOKS AND READS ------------------------------------------------------------------------------------------------------------
-  await section(['SL-ORANGE', 'MUT-SL-ORANGE', 'SL-TARGETS'], async () => {
+  await section(['SL-ORANGE2', 'MUT-SL-ORANGE', 'SL-TARGETS'], async () => {
     await open('sl-1');
     await ev("document.querySelector('[data-reorg-rail] [data-category=\"reorg-docs\"]')?.click(); null");
     await sleep(700);
+    // SUPERSEDED (Nick, Nov 30, claude/nov30-review-plan.md section 5: drop the orange block and the blue underline; one orange line on the left marks what is selected, and a boxed tab turns only its left side). The original, verbatim:
+    // const SCAN = `(() => { const O = /rgba?\\(\\s*255,\\s*152,\\s*0/; const bad = []; const allowed = (e) => e.closest('.flux-block-caret, .mode-pfill, .mode-pfill-sparks, [data-uplink], [data-flux-mark], .wz-logo, .wz-mark, .splash-mark, .brand-mark, .flux5-appmark') || e.closest('[aria-current]');
+    //   for (const e of document.querySelectorAll('body *')) { const cs = getComputedStyle(e); if ([cs.color, cs.backgroundColor, cs.borderTopColor, cs.borderLeftColor, cs.outlineColor, cs.boxShadow, cs.fill, cs.stroke].some((v) => v && O.test(v)) && !allowed(e)) bad.push((e.tagName + '.' + String(e.className && e.className.baseVal !== undefined ? e.className.baseVal : e.className).split(' ').slice(0, 2).join('.')).slice(0, 60)); }
+    //   return [...new Set(bad)].slice(0, 12); })()`;
+    // [successor] as before, and one more home: the ORANGE LINE ON THE LEFT of what is selected (its left border, or a shadow thrown only sideways), never anything else of it
     const SCAN = `(() => { const O = /rgba?\\(\\s*255,\\s*152,\\s*0/; const bad = []; const allowed = (e) => e.closest('.flux-block-caret, .mode-pfill, .mode-pfill-sparks, [data-uplink], [data-flux-mark], .wz-logo, .wz-mark, .splash-mark, .brand-mark, .flux5-appmark') || e.closest('[aria-current]');
-      for (const e of document.querySelectorAll('body *')) { const cs = getComputedStyle(e); if ([cs.color, cs.backgroundColor, cs.borderTopColor, cs.borderLeftColor, cs.outlineColor, cs.boxShadow, cs.fill, cs.stroke].some((v) => v && O.test(v)) && !allowed(e)) bad.push((e.tagName + '.' + String(e.className && e.className.baseVal !== undefined ? e.className.baseVal : e.className).split(' ').slice(0, 2).join('.')).slice(0, 60)); }
+      const selected = (e) => e.matches(".active, .is-here, [aria-pressed='true'], [aria-checked='true'], [data-on='true']") || !!e.closest('.is-here');
+      const leftOnly = (cs) => (!O.test(cs.boxShadow) || /^rgb\\(255, 152, 0\\) -?\\d+px 0px 0px( -?\\d+px)?( inset)?$/.test(cs.boxShadow));
+      for (const e of document.querySelectorAll('body *')) { const cs = getComputedStyle(e); const other = [cs.color, cs.backgroundColor, cs.borderTopColor, cs.outlineColor, cs.fill, cs.stroke].some((v) => v && O.test(v)); const side = O.test(cs.borderLeftColor) || O.test(cs.boxShadow);
+        if ((other || side) && !allowed(e) && !(!other && selected(e) && leftOnly(cs))) bad.push((e.tagName + '.' + String(e.className && e.className.baseVal !== undefined ? e.className.baseVal : e.className).split(' ').slice(0, 2).join('.')).slice(0, 60)); }
       return [...new Set(bad)].slice(0, 12); })()`;
     const scan = await ev(SCAN);
-    ok('SL-ORANGE with a rail door open, nothing outside the allowed places paints in Flux\'s orange', Array.isArray(scan) && scan.length === 0, scan);
+    ok('SL-ORANGE2 [successor] with a rail door open, nothing outside the allowed places paints in Flux\'s orange (the selected thing\'s left line is one)', Array.isArray(scan) && scan.length === 0, scan);
     await ev("(() => { const d = document.createElement('div'); d.id = 'sl-orange'; d.style.cssText = 'position:fixed;left:0;top:0;width:4px;height:4px;background:rgb(255,152,0)'; document.body.appendChild(d); return true; })()");
     const m = await ev(SCAN);
     await ev("document.getElementById('sl-orange')?.remove(); null");

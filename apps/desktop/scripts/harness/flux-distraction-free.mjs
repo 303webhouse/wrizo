@@ -69,6 +69,7 @@ try { await withHarness(async (app) => {
   const grip = () => ev("(() => { const g = document.querySelector('.wz-sliver-grip'); if (g) g.click(); return !!g; })()");
   const handOn = () => ev("!!document.querySelector('[data-flux-hand]')");
   await grip(); await sleep(500);
+  const opened = await page();   // the page with the Front menu out, before Distraction Free (the successor of KEEP reads it)
   const hand0 = await handOn();
   await df(true);
   const g1 = await ground();
@@ -103,7 +104,9 @@ try { await withHarness(async (app) => {
   ok('CENSUS on the doc with it on, nothing of Flux is running', run1.length === 0, J(run1));
   const readouts = await ev("[...document.querySelectorAll('.flux-readout, [class*=\"flux3-head\"], [data-flux3-readout]')].map((e) => (e.textContent || '').trim()).filter(Boolean).slice(0, 6)");
   ok('FRAME the readouts stay, as text', readouts.length > 0, J(readouts));
-  ok('KEEP the page rect, her words and her saved settings are the same with it on', J(p1) === J(p0) && s1 === s0 && !!p0.text, J({ p0: p0.rect, p1: p1.rect, same: s1 === s0 }));
+  // SUPERSEDED (Nov 30, nov30-review-plan.md section 3: the Front menu is as wide as the Back, so at 1600 and narrower opening it takes more from the page than what stood before; Distraction Free is read against the page with the menu already out), the original verbatim:
+  // ok('KEEP the page rect, her words and her saved settings are the same with it on', J(p1) === J(p0) && s1 === s0 && !!p0.text, J({ p0: p0.rect, p1: p1.rect, same: s1 === s0 }));
+  ok('KEEP [successor] the page rect (the Front menu out), her words and her saved settings are the same with it on', J(p1) === J(opened) && s1 === s0 && !!p0.text, J({ p0: p0.rect, opened: opened.rect, p1: p1.rect, same: s1 === s0 }));
 
   await df(false); await sleep(1200);
   const g2 = await ground();

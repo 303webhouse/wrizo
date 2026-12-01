@@ -18,7 +18,9 @@ const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); c
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = (v) => JSON.stringify(v);
 // `pts`: what a seeded page with no size reads in that theme (Arbor stamps its 11 on it; the others read the page default, 12)
-const THEMES = [{ id: 'plateau', name: 'Arbor', born: 11, pts: 11 }, { id: 'flux', name: 'Flux', born: 12, pts: 12 }, { id: 'machina', name: 'Machina', born: 11, pts: 12 }];
+// SUPERSEDED (Nov 30, nov30-review-plan.md section 3: new Pages are 11 pt in Flux too), the original verbatim:
+// const THEMES = [{ id: 'plateau', name: 'Arbor', born: 11, pts: 11 }, { id: 'flux', name: 'Flux', born: 12, pts: 12 }, { id: 'machina', name: 'Machina', born: 11, pts: 12 }];
+const THEMES = [{ id: 'plateau', name: 'Arbor', born: 11, pts: 11 }, { id: 'flux', name: 'Flux', born: 11, pts: 12 }, { id: 'machina', name: 'Machina', born: 11, pts: 12 }];
 const SIZES = [[1366, 768], [1536, 706], [1920, 885]];
 const TEXT = 'The quick brown fox jumps over the lazy dog while the tide comes in and the lamplight wavers on the water. '.repeat(5);
 const layoutFor = (pts) => (pts * 4 / 3) / 1.456;

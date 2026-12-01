@@ -125,6 +125,7 @@ const hands = new Map<Side, Hand>();
 function showHand(s: Side, panel: Element): void {
   if (hands.has(s)) return;
   panel.setAttribute('data-flux-hand', '');
+  panel.toggleAttribute('data-flux-tabs', !!panel.querySelector('.wz-drawer-tabbar'));   // with a tab row the line runs level with it, through the three boxes
   // however the menu shuts (its tab, Esc, the shortcut), the mark goes with it
   const mo = new MutationObserver(() => { if (panel.getAttribute('data-open') !== 'true') hideHand(s); });
   mo.observe(panel, { attributes: true, attributeFilter: ['data-open'] });
@@ -139,6 +140,7 @@ function hideHand(s: Side): void {
   hands.delete(s);
   h.mo.disconnect();
   h.panel.removeAttribute('data-flux-hand');
+  h.panel.removeAttribute('data-flux-tabs');
 }
 
 // DISTRACTION FREE switched on while a menu is open (Session lives in a menu): its line and electron go at once, and any spark in flight with them (the flourish spec §7.2)

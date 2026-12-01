@@ -144,6 +144,7 @@ function GlobalHeader({ onLogout, authed }: { onLogout: () => void; authed: bool
   // any writing surface below the 1100px gate) renders exactly as it always
   // has — this flag is false there.
   const deskFrameActive = useDeskFrameMounted();
+  const theme = useTheme();
   // HB1 S3 — the veil's accessibility invariant covers every piece of
   // chrome, not just the component that renders it: while the first-run
   // gate holds, this corner cluster (including Sign out) goes away
@@ -159,6 +160,8 @@ function GlobalHeader({ onLogout, authed }: { onLogout: () => void; authed: bool
     <div
       className="chrome-fade"
       data-chrome-receded={isWriting ? 'true' : 'false'}
+      // Flux, with a desk on screen, stands this at the foot of its rail (flux3/flux-chrome.css; Nick, Nov 30, the review plan section 5); no other theme gets the mark
+      data-flux-corner={deskFrameActive && theme === 'flux' ? 'true' : undefined}
       style={{
         position: 'fixed', top: 0, right: 0, zIndex: 50,
         display: 'flex', alignItems: 'center', gap: '0.75rem',

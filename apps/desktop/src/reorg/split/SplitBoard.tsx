@@ -290,7 +290,11 @@ export function SplitBoard({ entry }: { entry: JournalEntry }) {
   // a double-click on a hand-typed text card opens the Board's own card editor; on the empty canvas it makes a card there
   const onDoubleClick = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!editable || view !== 'open' || !wrapRef.current?.contains(e.target as Node) || popupId) return;
-    const boxEl = (e.target as Element).closest?.('[data-split-box]');
+    // WHAT IS UNDER THE POINTER, NOT e.target: the canvas holds the pointer from the press on, so the browser hands it the double-click even when
+    // she double-clicked a card. Reading e.target took that for empty space and made a new, blank card over hers.
+    const hit = document.elementFromPoint(e.clientX, e.clientY);
+    if (!hit || !wrapRef.current.contains(hit)) return;
+    const boxEl = hit.closest('[data-split-box]');
     if (boxEl) {
       const b = storedLive().find((x) => x.id === boxEl.getAttribute('data-split-box'));
       if (b && b.kind === 'text' && !b.sourceEntryId) { setSelected(b.id); setPopupId(b.id); }

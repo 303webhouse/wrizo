@@ -1,0 +1,84 @@
+import type { GuideTermId } from '../presetGuide';
+
+// THE PROJECT TYPES (Nick approved the list, Nov 30, 2:44 pm; fable-orders/project-presets.md section 3 and its appendix; Fable ordered the first 14). A type is a short recipe: at most three Pages and three Boards, and
+// sometimes Plan cards. It is a fixed table: NOTHING about a type is saved, and once a Project has arrived it is an ordinary Project (Nick, 2:49 pm: "a Project does not remember its type").
+// Every piece is in the app or written here: a Page from a Pages preset (docKinds.ts), or blank with a name, or with the appendix's Section names; a Board from a deck (decks/library), empty with a name, or one of the
+// two small boards this file adds (projectCards.ts). The appendix's grey questions are NOT here: a Section cannot carry one yet (build item 11), and no field is added for them.
+
+export type ProjectCards = 'series-arc' | 'series-arc-books' | 'story-ideas';
+export interface ProjectPage {
+  /** the Page's name; absent: its preset's own label */
+  name?: GuideTermId;
+  preset?: string;
+  /** the appendix's Section names, for a piece that is not a Pages preset yet */
+  sections?: readonly string[];
+}
+export interface ProjectBoard { name: GuideTermId; deck?: string; cards?: ProjectCards }
+/** The Plan cards: they hang from `page` (the bible's Page where there is one). `board`: the arriving Board that IS that Page's Plan Board; `structure`: a Plan loaded onto it. */
+export interface ProjectPlan { page: number; board?: number; structure?: string }
+export interface ProjectType {
+  id: string;
+  word: GuideTermId;
+  /** the "?" line */
+  why: GuideTermId;
+  pages: readonly ProjectPage[];
+  boards: readonly ProjectBoard[];
+  plan?: ProjectPlan;
+  /** a type whose work starts on a Board opens on its first one; the rest open on their first Page */
+  opens?: 'board';
+}
+
+const WORLD_BIBLE = ['The World', 'Rules', 'Peoples and Factions', 'Places', 'History', 'Open Questions'] as const;
+const STORY_BIBLE = ['Premise', 'World', 'Cast', 'Timeline', 'Open Threads'] as const;
+const STATEMENT = ['What I Make', 'Why', 'How', 'This Collection'] as const;
+
+export const PROJECT_TYPES: readonly ProjectType[] = [
+  { id: 'worldbuilding', word: 'guideProjWorldbuilding', why: 'guideProjWhyWorldbuilding', opens: 'board',
+    pages: [{ name: 'guideProjPageWorldBible', sections: WORLD_BIBLE }],
+    boards: [{ name: 'guideProjBoardWorldbuilding', deck: 'worldbuilding' }, { name: 'guideProjBoardCharacterStudy', deck: 'character-study' }, { name: 'guideProjBoardTimeline', deck: 'timeline' }] },
+  { id: 'research', word: 'guideProjResearch', why: 'guideProjWhyResearch',
+    pages: [{ name: 'guideProjPageNotes' }],
+    boards: [{ name: 'guideProjBoardNarrow', deck: 'narrow-my-question' }, { name: 'guideProjBoardClippings' }] },
+  { id: 'research-paper', word: 'guideProjResearchPaper', why: 'guideProjWhyResearchPaper',
+    pages: [{ preset: 'academic-research' }],
+    boards: [{ name: 'guideProjBoardLiteratureMap', deck: 'literature-map' }, { name: 'guideProjBoardNarrow', deck: 'narrow-my-question' }] },
+  { id: 'thesis', word: 'guideProjThesis', why: 'guideProjWhyThesis',
+    pages: [{ preset: 'thesis-or-dissertation' }],
+    boards: [{ name: 'guideProjBoardThesis', deck: 'thesis' }, { name: 'guideProjBoardLiteratureMap', deck: 'literature-map' }] },
+  { id: 'blog', word: 'guideProjBlog', why: 'guideProjWhyBlog',
+    pages: [{ name: 'guideProjPagePost', preset: 'blog-post' }],
+    boards: [{ name: 'guideProjBoardStoryIdeas', cards: 'story-ideas' }] },
+  { id: 'newsletter', word: 'guideProjNewsletter', why: 'guideProjWhyNewsletter',
+    pages: [{ name: 'guideProjPageIssue', preset: 'newsletter' }],
+    boards: [{ name: 'guideProjBoardStoryIdeas', cards: 'story-ideas' }] },
+  { id: 'class-assignments', word: 'guideProjClass', why: 'guideProjWhyClass',
+    pages: [{ name: 'guideProjPageAssignment', preset: 'class-essay' }, { name: 'guideProjPageClassNotes' }],
+    boards: [{ name: 'guideProjBoardHandouts' }] },
+  { id: 'serial', word: 'guideProjSerial', why: 'guideProjWhySerial',
+    pages: [{ name: 'guideProjPageEpisode' }, { name: 'guideProjPageStoryBible', sections: STORY_BIBLE }],
+    boards: [{ name: 'guideProjBoardSeriesArc', cards: 'series-arc' }, { name: 'guideProjBoardCharacterStudy', deck: 'character-study' }],
+    plan: { page: 1, board: 0 } },
+  { id: 'book-series', word: 'guideProjBookSeries', why: 'guideProjWhyBookSeries',
+    pages: [{ name: 'guideProjPageStoryBible', sections: STORY_BIBLE }, { name: 'guideProjPageBookOne', preset: 'novel' }],
+    boards: [{ name: 'guideProjBoardSeriesArc', cards: 'series-arc-books' }, { name: 'guideProjBoardCharacterStudy', deck: 'character-study' }],
+    plan: { page: 0, board: 0 } },
+  { id: 'art-collection', word: 'guideProjArtCollection', why: 'guideProjWhyArtCollection', opens: 'board',
+    pages: [{ name: 'guideProjPageStatement', sections: STATEMENT }, { name: 'guideProjPageListOfWorks' }],
+    boards: [{ name: 'guideProjBoardPieces' }, { name: 'guideProjBoardSketches' }] },
+  { id: 'novel', word: 'guideProjNovel', why: 'guideProjWhyNovel',
+    pages: [{ preset: 'novel' }],
+    boards: [{ name: 'guideProjBoardCharacterStudy', deck: 'character-study' }],
+    plan: { page: 0 } },
+  { id: 'memoir', word: 'guideProjMemoir', why: 'guideProjWhyMemoir',
+    pages: [{ preset: 'memoir' }],
+    boards: [{ name: 'guideProjBoardTimeline', deck: 'timeline' }, { name: 'guideProjBoardMemoryMap', deck: 'memory-map' }] },
+  { id: 'screenplay', word: 'guideProjScreenplay', why: 'guideProjWhyScreenplay',
+    pages: [{ name: 'guideProjPageFeature', preset: 'screenplay-feature' }],
+    boards: [{ name: 'guideProjBoardFifteenBeats' }, { name: 'guideProjBoardCharacterStudy', deck: 'character-study' }],
+    plan: { page: 0, board: 0, structure: 'beats' } },
+  { id: 'grant', word: 'guideProjGrant', why: 'guideProjWhyGrant',
+    pages: [{ preset: 'grant-application' }],
+    boards: [{ name: 'guideProjBoardGrant', deck: 'grant' }, { name: 'guideProjBoardFunder' }] },
+];
+
+export const projectType = (id: string | null | undefined): ProjectType | undefined => PROJECT_TYPES.find((t) => t.id === id);

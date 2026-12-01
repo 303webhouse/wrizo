@@ -7,6 +7,8 @@ import { guideTree, walk, factsOf, kindOf, BLANK, NOT_SURE, type GuideAnswer, ty
 import { PLAN_PRESETS } from './backMenu/planPresets';
 import { AnswerArt, pictureOfAnswer } from './doors/doorArt';
 import { ShapeMark, structureMark, presetMark } from './doors/shapeMarks';
+import { TILE_HINT, projectTree } from './projects/projectGuide';
+import { ItMakes, ProjectLandingCard, ProjectNote, makesOfNode } from './projects/ProjectGuideViews';
 
 // THE GUIDE, ITS PANEL (PRESETS-B, Nov 25; the brief guide-brief-nov24.md). Its own small panel over the dimmed room: three questions at most, one press each, Back at every step, Esc closes; it ends on one preset, one alternative and "Just Start Blank".
 // The LOGIC is presetGuide.ts (a fixed table: no model, the same answers give the same result); this file is the press-by-press flow in the door cards' dress (Nov 28, part 2: Arbor's olive alcove, Flux's diagnostic bar, Machina's intake with 1-9;
@@ -20,6 +22,8 @@ export interface GuidePanelProps {
   onClose: () => void;
   /** The door that opened this panel: focus returns to it on close. */
   returnFocusTo?: HTMLElement | null;
+  /** THE PROJECTS GUIDE (reorg/projects/): this same panel over the Projects table. Present, `onStart` is never called: a type or an empty Project is the host's to make. */
+  projects?: { onStart: (typeId: string, structure: string | null) => void; onEmpty: () => void };
 }
 
 type Variant = 'librarian' | 'diagnostic' | 'intake';
@@ -65,7 +69,7 @@ function WalkAhead({ structure, t }: { structure: string; t: (k: DeskTermId) => 
   );
 }
 
-export function GuidePanel({ onStart, onStartGuided, onClose, returnFocusTo }: GuidePanelProps) {
+export function GuidePanel({ onStart, onStartGuided, onClose, returnFocusTo, projects }: GuidePanelProps) {
   const { t } = useDeskLexicon();
   const theme = useTheme();
   const variant: Variant = theme === 'plateau' ? 'librarian' : theme === 'flux' ? 'diagnostic' : 'intake';
@@ -75,7 +79,8 @@ export function GuidePanel({ onStart, onStartGuided, onClose, returnFocusTo }: G
   const [note, setNote] = useState<'pick' | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
-  const tree = useMemo(() => guideTree(), []);
+  const tree = useMemo(() => (projects ? projectTree() : guideTree()), []);
+  const [rested, setRested] = useState<string | null>(null);   // the Projects guide: the type whose "It Makes" shows while she rests on its answer
   const step = notSure ? null : walk(path, undefined, tree);
   const landing: GuideLanding | null = notSure ? NOT_SURE : step && step.kind === 'landing' ? step.landing : null;
   const said = step && step.kind === 'landing' ? step.said : [];
@@ -160,7 +165,7 @@ export function GuidePanel({ onStart, onStartGuided, onClose, returnFocusTo }: G
   const lit = q ? q.asked : said.length;
   const head = (
     <div className="guide-top" data-guide-head={variant}>
-      <span className="guide-top-name">{t('guideHead')}</span>
+      <span className="guide-top-name">{projects ? t('guideProjHead') : t('guideHead')}</span>
       {variant === 'intake'
         ? <span className="guide-top-count">{q ? `${pad(q.asked)} / ${pad(q.of)}` : t('guideHeadResult')}</span>
         : <span className="guide-marks" aria-hidden="true">{Array.from({ length: of }, (_, i) => <i key={i} data-lit={i < lit} />)}</span>}
@@ -170,7 +175,11 @@ export function GuidePanel({ onStart, onStartGuided, onClose, returnFocusTo }: G
 
   // ---- the three bodies
   let body;
-  if (note && landing) {
+  if (projects && landing) {
+    body = note && landing.project
+      ? <ProjectNote typeId={landing.project} t={t} onBack={() => setNote(null)} onClose={onClose} />
+      : <ProjectLandingCard landing={landing} said={said} t={t} theme={theme} onStart={projects.onStart} onEmpty={projects.onEmpty} onWhy={() => setNote('pick')} onBack={back} onClose={onClose} />;
+  } else if (note && landing) {
     const notes = noteOf(landing.pick);
     body = (
       <div className="guide-step" key="note" data-still="true" data-guide-view="note">
@@ -274,14 +283,17 @@ export function GuidePanel({ onStart, onStartGuided, onClose, returnFocusTo }: G
         {first && variant !== 'intake' && <p className="guide-nothing">{t('guideNothingKept')}</p>}
         <div className="guide-answers" role="group" aria-label={t(q.question.word)} data-count={shown.length} data-pictures={first} onKeyDown={keys}>
           {shown.map((a, i) => (
-            <button key={a.id} type="button" className="guide-ans" data-guide-option={a.id} aria-keyshortcuts={variant === 'intake' && i < 9 ? String(i + 1) : undefined} onClick={() => choose(a)}>
+            <button key={a.id} type="button" className="guide-ans" data-guide-option={a.id} aria-keyshortcuts={variant === 'intake' && i < 9 ? String(i + 1) : undefined} onClick={() => { setRested(null); choose(a); }}
+              {...(projects ? { onPointerEnter: () => setRested(makesOfNode(a.next)), onFocus: () => setRested(makesOfNode(a.next)) } : {})}>
               {variant === 'diagnostic' && <span className="guide-ans-code" aria-hidden="true">{`[${pad(i + 1)}]`}</span>}
               {variant === 'intake' && i < 9 && <span className="guide-ans-num" aria-hidden="true">{i + 1}</span>}
               {first && <span className="guide-ans-art" data-guide-art="" aria-hidden="true">{art(pictureOfAnswer(a.id))}</span>}
               <span className="guide-ans-word">{t(a.word)}</span>
+              {projects && first && TILE_HINT[a.id] && <span className="guide-ans-hint" data-guide-hint="">{t(TILE_HINT[a.id])}</span>}
             </button>
           ))}
         </div>
+        {projects && rested && <ItMakes typeId={rested} t={t} />}
         <div className="guide-foot">
           {!first && <button type="button" className="guide-back" data-guide-back onClick={back}>{t('guideBack')}</button>}
           {first && !more && q.question.more.length > 0 && <button type="button" className="guide-else" data-guide-more aria-expanded="false" onClick={() => setMore(true)}>{t('guideSomethingElse')}</button>}
@@ -296,7 +308,7 @@ export function GuidePanel({ onStart, onStartGuided, onClose, returnFocusTo }: G
 
   return createPortal(
     <div className="help-backdrop guide-backdrop" role="presentation" onClick={onClose} onKeyDown={hold}>
-      <div ref={rootRef} tabIndex={-1} className={`guide-panel guide-${variant}`} role="dialog" aria-modal="true" aria-label={t('guideDialogLabel')} data-guide="" data-guide-theme={variant} data-still={still ? 'true' : 'false'} onClick={(e) => e.stopPropagation()}>
+      <div ref={rootRef} tabIndex={-1} className={`guide-panel guide-${variant}`} role="dialog" aria-modal="true" aria-label={t(projects ? 'guideProjHead' : 'guideDialogLabel')} data-guide="" data-guide-kind-of={projects ? 'projects' : 'pages'} data-guide-theme={variant} data-still={still ? 'true' : 'false'} onClick={(e) => e.stopPropagation()}>
         <div className="guide-sr" role="status" aria-live="polite">{srLine}</div>
         {head}
         {body}

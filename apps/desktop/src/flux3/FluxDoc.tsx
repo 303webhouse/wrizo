@@ -1,11 +1,11 @@
-// FLUX3 S3 - THE DOC'S FRAME: the schema gutter and the per-doc link ports (flux-rulings-oct31.md q10; the spec's §5; Fable's S3 rulings C, D).
+// FLUX3 S3 - THE DOC'S FRAME: the page header and the per-doc link ports (flux-rulings-oct31.md q10; the spec's §5; Fable's S3 rulings C, D).
 // Behind ?flux3=1, in Flux, on a writing page. Both are OVERLAYS in the page's column (.mode-pagecol, the page's positioned parent, which stands
 // under the hands): they sit outside the page's edges, so the page's rect, scroll, caret and text never move, and the page is never their parent
 // (its overflow clips). Both carry chrome-fade, so they follow the recede rule: 0 while she types, back on the pause (the host's
 // data-chrome-receded).
-//   - THE GUTTER (ruling D): one row per paragraph (the editor's own rows, .wz-row; a blank line is no block), beside the paragraph's first line,
-//     just outside the page's left edge: block number · words. Read from the DOM only when she pauses (a mutation only restarts a timer), on
-//     resize and on scroll: zero work while keys land. It hides while the page is zoomed (the Typewriter). Under an open TOOLS hand.
+//   - THE COUNTS (for the header): her words and blocks (a blank line is no block), counted from the editor's rows only when she pauses (a mutation
+//     only restarts a timer) and on resize: zero work while keys land. The words-per-block ladder this also drew down the page's left edge is gone
+//     (Nick, Nov 30, the review plan section 5: drop the WORDS ladder).
 //   - THE PORTS (ruling C): one square port per linked item under the page's right end, in a row beside the + (#145, Nick Nov 27: beside the page they stood where the Back menu opens), from the page's grafts (store/grafts.ts graftsOf: the same
 //     list the Grafts pane shows; nothing new is stored). A press draws the line into a box: the item's kind and name; Dock (a card or page, the
 //     pane's own dock); Connect another (the pane's own graft picker); Disconnect (the pane's own remove, through the same confirm; it never
@@ -27,10 +27,9 @@ import { GraftPicker } from '../components/GraftPicker';
 import { nodeHex } from './FluxNodeRecord';
 import { liveBoxes } from '../store/boxTombstones';
 
-/** A typing pause: the gutter is measured again this long after the last change to the text. */
+/** A typing pause: the page is measured again this long after the last change to the text. */
 export const GUTTER_PAUSE_MS = 700;
 const PORT_STEP = 26;
-const GUTTER_GAP = 24;  // the gutter's right edge stands this far off the page's left edge (clear of the left grip)
 
 interface Props {
   /** The page (.mode-page). */
@@ -44,18 +43,16 @@ export function FluxDoc(props: Props) {
   return theme === 'flux' ? <Doc {...props} /> : null;
 }
 
-interface GutterRow { n: number; words: number; y: number }
 interface Frame { left: number; right: number; top: number; height: number; zoomed: boolean; textTop: number }
 /** S4b L4: the header keeps this far clear of the first place text can show, and is not drawn at all when the page's top padding leaves less room than HEAD_MIN. */
 const HEAD_GAP = 3;
 const HEAD_MIN = 14;
-/** S4b L4: the whole page's reading for the header (every block, not only the ones in view), taken on the same pause as the gutter. */
+/** S4b L4: the whole page's reading for the header (every block, not only the ones in view), taken on the pause. */
 interface Totals { blocks: number; words: number }
 
 function Doc({ paperRef, entryId }: Props) {
   const { t } = useDeskLexicon();
   const [host, setHost] = useState<HTMLElement | null>(null);
-  const [rows, setRows] = useState<GutterRow[]>([]);
   const [frame, setFrame] = useState<Frame | null>(null);
   const [totals, setTotals] = useState<Totals>({ blocks: 0, words: 0 });
   const [, setTick] = useState(0);
@@ -73,25 +70,17 @@ function Doc({ paperRef, entryId }: Props) {
     const scroller = page.querySelector<HTMLElement>('.mode-scroll');
     const sr = (scroller ?? page).getBoundingClientRect();
     // the words come from the editor's MODEL (store/lineRows.ts: one line per row), never from the rendered rows' text (the typing-latency
-    // readers law: no count path reads the DOM); a row element is read only for where it stands. A stale map (a composition, a native edit not
-    // yet re-rendered) is skipped: the next pause measures again
+    // readers law: no count path reads the DOM). A stale map (a composition, a native edit not yet re-rendered) is skipped: the next pause
+    // measures again
     const ed = page.querySelector<HTMLElement>('.forward-only-editor');
     const R = ed ? rowsFor(ed) : undefined;
     if (!R || R.stale) return;
-    const out: GutterRow[] = [];
     let n = 0, total = 0;
-    R.lines.forEach((line, i) => {
-      if (!line.trim()) return;
+    for (const line of R.lines) {
+      if (!line.trim()) continue;
       n += 1;
       total += countGoalWords(line);
-      const row = R.rows[i];
-      if (!row) return;
-      const r = row.getBoundingClientRect();
-      if (r.bottom <= sr.top || r.top >= sr.bottom) return;   // only what she can see beside it
-      // a paragraph whose first line has scrolled above the page's text keeps its row at the text's top edge, beside what is left of it
-      out.push({ n, words: countGoalWords(line), y: Math.round(Math.max(r.top, sr.top) - hr.top) });
-    });
-    setRows(out);
+    }
     setTotals((was) => (was.blocks === n && was.words === total ? was : { blocks: n, words: total }));
     // law 1 (Fable, Nov 21, 6:00 pm: the header "must never cover a line of text, at any size or scroll"): the header ends where the page's text can first
     // appear ON SCREEN, measured, never the CSS padding (the page is drawn scaled, so its padding in screen pixels is not its CSS number): the top of the
@@ -138,7 +127,7 @@ function Doc({ paperRef, entryId }: Props) {
   if (!host || !frame) return null;
   // S4b L4: the mark says "this page wears the Flux 3 frame", so plain Flux's in-page ring, inset brackets and head stand down (flux-v3.css); it stays while the
   // page is zoomed (the Typewriter), where the frame itself is off as the gutter and ports are, so the old frame never comes back in its place
-  const mark = <i className="flux3-docframe-mark" data-flux3-docframe="" hidden />;
+  const mark = <i className="flux3-docframe-mark" data-flux3-docframe="" data-measures={measures.current} hidden />;
   if (frame.zoomed) return createPortal(mark, host);
   const g = graftsOf({ entryId });
   const ports: GraftRow[] = [...g.Cards, ...g.Boards, ...g.Pages, ...g.Sources];
@@ -163,14 +152,6 @@ function Doc({ paperRef, entryId }: Props) {
           </span>
         </div>
       )}
-      <div className="flux3-gutter chrome-fade" aria-hidden="true" data-flux3-gutter="" data-measures={measures.current}
-        style={{ left: frame.left - GUTTER_GAP, top: 0 }}>
-        {rows.map((r) => (
-          <span key={r.n} className="flux3-gutter-row" data-block={r.n} style={{ top: r.y }}>
-            <b>{String(r.n).padStart(2, '0')}</b> · {r.words} {r.words === 1 ? t('flux3WordOne') : t('flux3WordMany')}
-          </span>
-        ))}
-      </div>
       <Ports ports={shown} hidden={hidden} entryId={entryId} x={frame.right - PLUS_SIZE - ROW_GAP} y={frame.top + frame.height + ROW_DOWN + (PLUS_SIZE - PORT_SIZE) / 2} />
       <PlusCorner entryId={entryId} connections={ports.length} x={frame.right - PLUS_SIZE} y={frame.top + frame.height + ROW_DOWN} />
     </>,
