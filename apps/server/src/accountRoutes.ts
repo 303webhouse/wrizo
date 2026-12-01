@@ -4,6 +4,8 @@ import { requireAuth } from './auth';
 import { asyncHandler } from './asyncHandler';
 import { rateLimit } from './rateLimit';
 import { ACCOUNT_TABLES, EXPORT_NEVER } from './accountTables';
+import { softDeleteAccount } from './accountDelete';
+
 // TRUST T2 - DOWNLOAD EVERYTHING, the server's half. GET /api/account/export gives the signed-in writer every row she owns, from every table in accountTables.ts, as one JSON
 // file. Her own rows only (each statement is scoped by her session's user id); the password's hash and nothing else secret is left out (EXPORT_NEVER). The desktop turns this
 // into the files she opens (store/accountExport.ts). Behind requireAuth, and 6 a minute at most: it reads a whole account.
@@ -26,8 +28,24 @@ export async function readAccountTable(table: string, key: string, userId: strin
   });
 }
 
+// TRUST T3 - DELETE MY ACCOUNT. POST /api/account/delete with { confirm: "delete" } (the word she types). Instant for her: the account is stamped, every sign-in ends, this response clears the cookie. The server keeps
+// her rows for DELETE_GRACE_DAYS (accountDelete.ts), so a recovery is possible by scripts/restore-account.mjs. 5 a minute at most.
+export const DELETE_CONFIRM_WORD = 'delete';
+
 export const accountRouter = Router();
 accountRouter.use(requireAuth);
+
+accountRouter.post('/account/delete', rateLimit(5, 60_000), asyncHandler(async (req: Request, res: Response) => {
+  if (String(req.body?.confirm ?? '').trim().toLowerCase() !== DELETE_CONFIRM_WORD) {
+    res.status(400).json({ error: 'Type the word to confirm' });
+    return;
+  }
+  await softDeleteAccount(pool, req.session.userId as string);
+  req.session.destroy(() => {
+    res.clearCookie('connect.sid');
+    res.status(204).end();
+  });
+}));
 
 accountRouter.get('/account/export', rateLimit(6, 60_000), asyncHandler(async (req: Request, res: Response) => {
   const userId = req.session.userId as string;

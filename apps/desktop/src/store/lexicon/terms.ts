@@ -191,6 +191,8 @@ export type DeskTermId =
   | 'samePageElsewhere' | 'samePageKeptBoth'
   // TRUST T2: Settings' "Download everything" and what it says while it works
   | 'settingsDownloadAll' | 'settingsDownloadAllNote' | 'settingsDownloadBusy' | 'settingsDownloadDone' | 'settingsDownloadFailed'
+  // TRUST T3: Settings' "Delete my account"
+  | 'settingsDeleteAccount' | 'settingsDeleteWhat' | 'settingsDeleteKeep' | 'settingsDeleteBusy'
   | 'settingsAskBeforeDelete' | 'toastCardDeleted' | 'toastCardRestored' | 'trashCardBadge'
   // the Grafts / Links tab: the selected card's connections, each with an X that asks first [deskLexicon §6]
   | 'linksRemoveTitle' | 'linksRemoveAria' | 'linksKindPage' | 'linksKindBoard' | 'linksKindCard'

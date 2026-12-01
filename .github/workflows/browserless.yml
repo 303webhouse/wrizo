@@ -75,6 +75,8 @@ jobs:
             scripts/harness/item141.mjs \
             scripts/harness/account-export-unit.mjs \
             ../server/scripts/harness/account-tables.mjs \
+            scripts/harness/account-delete-unit.mjs \
+            ../server/scripts/harness/account-delete.mjs \
             scripts/writing-format-proof.mjs \
             scripts/writing-engine-audit.mjs \
             scripts/sync-incremental-pull-proof.mjs \
