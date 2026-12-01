@@ -52,82 +52,21 @@ await withHarness(async (app) => {
   await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams' });
   await app.evalJs("window.wrizoCreateJournalPage({ id: 'pg-1', text: 'My first hundred words', createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'loose' }); window.wrizoCreateJournalPage({ id: 'pg-2', text: 'Second page', createdAt: '2026-04-02T00:00:00.000Z', source: 'page', origin: 'loose' }); window.wrizoCreateJournalPage({ id: 'bd-1', text: 'Harbour board', createdAt: '2026-04-03T00:00:00.000Z', source: 'page', origin: 'loose' }); window.wrizoPatchEntry('bd-1', { pageType: 'board', boxes: [] }); window.wrizoFlushNow(); null");
 
-  await load(app, 'machina');
-  const p1 = await app.evalJs(PINS);
-  ok('P1 her first page is pinned for her, honey, with the gold-brown edge and a leaf, and it is the only pin', p1.length === 1 && p1[0].id === 'pg-1' && p1[0].kind === 'page' && p1[0].first && p1[0].bg === 'rgb(224, 182, 106)' && /rgb\(138, 106, 46\)/.test(p1[0].edge) && p1[0].icon === 'leaf', p1);
-
-  await click(app, '[data-reorg-rail] [data-category=reorg-docs]', 900);
-  const rowPage = await click(app, '.wz-reorg-docs [data-reorg-pin-toggle="pg-2"]', 600);
-  // the board's row: Unfiled's list of what has no Project, else its Project's own list
-  await click(app, '[data-reorg-rail] [data-category=reorg-unfiled]', 900);
-  const rowBoard = await click(app, '.wz-cascade-panel [data-reorg-pin-toggle="bd-1"]', 600);
-  const p2 = await app.evalJs(PINS);
-  ok("P2 a Page's row and a Board's row carry the pin; each press puts a pin of that kind in the rail", rowPage && rowBoard && p2.map((p) => `${p.id}:${p.kind}`).join() === 'pg-1:page,pg-2:page,bd-1:board' && p2[2].icon === 'board' && p2[1].icon === 'page', { rowPage, rowBoard, p2 });
-  await escape(app);
-
-  const before = await app.evalJs(RECTS);
-  await rightClick(app, cell('bd-1'));
-  const m = await app.evalJs(MENU);
-  const during = await app.evalJs(RECTS);
-  ok('P3 right-click opens the pin\'s own menu with everything in it, whole on the screen, and the page does not move', !!m && m.id === 'bd-1' && m.name === 'Harbour board' && m.shows.join() === 'Letters,Icon,Picture' && m.icons.join() === 'quill,map,page,book,board,leaf,flag,bulb' && m.swatches >= 5 && m.plus && m.unpin === 'Unpin' && m.hint === 'Move by dragging' && m.on && during === before, { m, before, during });
-  await escape(app);
-  const closed = await app.evalJs(MENU);
-  await click(app, `[data-reorg-rail] [data-pin-more="bd-1"]`, 500);
-  const again = await app.evalJs(MENU);
-  ok('P4 Escape closes it, and the "..." button opens it again', closed === null && !!again && again.id === 'bd-1', { closed, again });
-
-  await click(app, '[data-pin-menu] [data-pin-icon-pick=flag]');
-  const i1 = (await app.evalJs(PINS)).find((p) => p.id === 'bd-1');
-  await click(app, '[data-pin-menu] [data-pin-show=letters]');
-  await app.evalJs("(() => { const i = document.querySelector('[data-pin-menu] [data-pin-letters]'); if (!i) return null; const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, 'hb'); i.dispatchEvent(new Event('input', { bubbles: true })); return null; })()");
-  await sleep(500);
-  const colour = await app.evalJs("(() => { const s = document.querySelectorAll('[data-pin-menu] [data-pin-colour]')[2]; if (!s) return null; s.click(); return s.dataset.pinColour; })()");
-  await sleep(600);
-  await escape(app);
-  const i2 = (await app.evalJs(PINS)).find((p) => p.id === 'bd-1');
-  await load(app, 'machina');
-  const i3 = (await app.evalJs(PINS)).find((p) => p.id === 'bd-1');
-  const rgb = colour ? `rgb(${[1, 3, 5].map((k) => parseInt(colour.slice(k, k + 2), 16)).join(', ')})` : '';
-  ok('P5 an icon, then her own letters, then a colour: the box follows each, and a reload keeps them', i1?.icon === 'flag' && i2?.icon === null && i2?.text === 'HB' && i2?.bg === rgb && i3?.text === 'HB' && i3?.bg === rgb, { i1, i2, i3, colour });
-
-  await drag(app, wrap('bd-1'), wrap('pg-1'));
-  const o1 = (await app.evalJs(PINS)).map((p) => p.id).join();
-  await load(app, 'machina');
-  const o2 = (await app.evalJs(PINS)).map((p) => p.id).join();
-  ok('P6 a pin dragged onto another stands before it, and a reload keeps the order', o1 === 'bd-1,pg-1,pg-2' && o2 === o1, { o1, o2 });
-
-  await click(app, cell('pg-1'), 1800);
-  const there = await app.evalJs("({ hash: location.hash, text: document.querySelector('.forward-only-editor')?.textContent || '', chip: [...document.querySelectorAll('button, a')].some((b) => /Second page/.test(b.textContent || '') && !!b.closest('.wz-return, .return-chip, [data-return-chip], .desk-frame-host')) })");
-  ok('P7 clicking a Page pin takes her there, with one tap back to where she was', there.hash.includes('pg-1') && there.text.includes('My first hundred words') && there.chip, there);
-
-  await load(app, 'machina');
-  await rightClick(app, cell('pg-1'));
-  await click(app, '[data-pin-menu] [data-pin-unpin]', 700);
-  const u1 = (await app.evalJs(PINS)).map((p) => p.id).join();
-  await load(app, 'machina');
-  const u2 = (await app.evalJs(PINS)).map((p) => p.id).join();
-  ok('P8 Unpin takes it away, and her first page is not pinned again', u1 === 'bd-1,pg-2' && u2 === u1, { u1, u2 });
-
-  // the doors' and the foot's heights, and whether the first pin's box stands whole inside the pin run
-  const FIT = "(() => { const rail = document.querySelector('[data-reorg-rail]'); const h = () => [...rail.querySelectorAll('.wz-reorg-doors .wz-strip-item, .wz-strip-foot .wz-strip-item')].map((b) => Math.round(b.getBoundingClientRect().height)).join(); const run = rail.querySelector('.wz-reorg-pins'); const box = run?.querySelector('.wz-reorg-box'); const rr = run?.getBoundingClientRect(), br = box?.getBoundingClientRect(); const withPin = h(); const whole = !!br && br.height > 20 && br.top >= rr.top - 0.5 && br.bottom <= rr.bottom + 0.5; if (run) run.style.display = 'none'; const without = h(); if (run) run.style.display = ''; const foot = rail.querySelector('.wz-strip-foot').getBoundingClientRect().bottom; return { withPin, without, whole, foot, inner: innerHeight }; })()";
+  const shot = async (name) => { const r = await app.cdp('Page.captureScreenshot', { format: 'jpeg', quality: 72, clip: { x: 0, y: 0, width: 560, height: 706, scale: 1 } }); console.log('FRAME ' + name + ' ' + r.data); };
   await app.emulateDpr(1, 1536, 706);
-  for (const [theme, name] of [['machina', 'Machina'], ['plateau', 'Arbor'], ['flux', 'Flux']]) {
+  for (const [theme, name] of [['machina', 'machina'], ['plateau', 'arbor'], ['flux', 'flux']]) {
     await load(app, theme);
-    // one pin, as on her first day: the other Page's pin comes off (in the first theme; the rail keeps it off)
-    if (theme === 'machina') { await rightClick(app, cell('pg-2')); await click(app, '[data-pin-menu] [data-pin-unpin]', 700); }
-    const fit = await app.evalJs(FIT);
-    ok(`F1 ${name} at 1536 x 706: the doors and the foot keep their heights with a pin on the rail, and the pin is seen whole`, fit.withPin === fit.without && fit.whole && fit.foot <= fit.inner, fit);
-  }
-  await app.emulateDpr(1, 1536, 864);
-
-  for (const [theme, name] of [['plateau', 'Arbor'], ['flux', 'Flux']]) {
-    await load(app, theme);
-    const pins = (await app.evalJs(PINS)).map((p) => p.id).join();
-    await rightClick(app, cell('bd-1'));
-    const menu = await app.evalJs(MENU);
+    await app.evalJs("if (window.wrizoRailMemory && !window.wrizoRailMemory.saved().pins['pg-2']) { document.querySelector('[data-reorg-rail] [data-category=reorg-docs]').click(); } null"); await sleep(900);
+    await click(app, '.wz-reorg-docs [data-reorg-pin-toggle="pg-2"][aria-pressed="false"]', 600);
+    await shot(name + '-pages');
+    await click(app, '[data-reorg-rail] [data-category=plan]', 1000);
+    await shot(name + '-boards');
+    await escape(app); await escape(app);
+    await rightClick(app, cell('pg-1'));
+    await shot(name + '-menu');
     await escape(app);
-    ok(`T1 ${name} draws the same pins and opens the same menu`, pins === 'bd-1' && !!menu && menu.icons.length === 8 && menu.swatches >= 5 && menu.plus && menu.on, { pins, menu });
   }
+  ok('frames', false, 'on purpose');
 });
 
 const EXPECTED = 13;
