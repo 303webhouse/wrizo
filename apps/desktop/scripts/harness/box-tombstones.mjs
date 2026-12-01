@@ -239,7 +239,7 @@ const RAW_BASELINE = {
   // the saved rail (reorg-rail-saved): NOT a board's cards. The rail record keeps a map named `boxes` (each Project's box look on the left rail: two letters,
   // a colour, a picture, keyed by Project id), so these reads share the word only; none of them touches a board entry or a card, stored or live.
   'reorg/railMemory.ts': 1,          // the rail's Project box looks, read to hand the left rail its letters / colour / picture
-  'reorg/railSaved.ts': 18,          // the rail record's `boxes` map: its shape check, canonical form, merge, the box acts, the picture queue and the round
+  'reorg/railSaved.ts': 20,          // the rail record's `boxes` map: its shape check, canonical form, merge, the box acts, the picture queue and the round (18, then +2 with pins for Pages and Boards, Nov 30: the once-only first Page's box read and written)
 };
 
 const base = await load();
