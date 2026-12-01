@@ -321,7 +321,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
     save();
     const done = undo.kind === 'split' ? undoSplit(undo.token) : undo.kind === 'join' ? undoJoin(undo.token) : !!docId && restoreOrder(docId, undo.shape);
     flushNow();
-    if (done && undo.kind !== 'order') adoptOpenScript(undo.kind === 'split' ? undo.token.sourceId : undo.token.keepId);
+    if (done && (undo.kind === 'split' || undo.kind === 'join')) adoptOpenScript(undo.kind === 'split' ? undo.token.sourceId : undo.token.keepId);
     say(t(done ? 'reorgPartsUndone' : 'reorgPartsUndoNo'));
   };
 
