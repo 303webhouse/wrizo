@@ -99,7 +99,7 @@ await withHarness(async (app) => {
   ok('G4 nothing moved at the default: the light page\'s edge is drawn rgba(0, 150, 200, .5)', !!edge && edge[0] === 0 && edge[1] === 150 && edge[2] === 200 && Math.abs((edge[3] ?? 1) - 0.5) < 0.02, p.pageEdge);
 
   // G5: the glow set to pink on the root (what the Glow picker will do) and every reader follows
-  await ev("document.documentElement.style.setProperty('--flux-glow', '#FF3E9E'); document.documentElement.style.setProperty('--flux-glow-rgb', '255, 62, 158')");
+  await ev("document.documentElement.style.setProperty('--flux-glow', '#FF3E9E'); document.documentElement.style.setProperty('--flux-glow-rgb', '255, 62, 158'); document.documentElement.style.setProperty('--flux-glow-edge-rgb', '196, 48, 122')");
   await sleep(500);
   const q = await ev(PROBE);
   const pink = (s, a) => (a === undefined ? /^#ff3e9e$/i.test(s) : new RegExp(`^rgba\\(\\s*255,\\s*62,\\s*158,\\s*0?${String(a).replace('0.', '.')}\\s*\\)$`).test(s));
@@ -107,7 +107,7 @@ await withHarness(async (app) => {
   ok('G5 pink: every token follows', pink(U.line) && pink(U.choice) && pink(U.rest) && pink(U.beam) && pink(U.cyan) && nearRgb(rgbOf(U.edge), PINK_EDGE) && pink(U.hair, .55) && pink(U.hl, .25) && /255,\s*62,\s*158/.test(U.offset), U);
   const e2 = rgb(q.pageEdge);
   ok('G5b pink: the light page\'s edge is drawn in the pink\'s deeper shade on the screen', nearRgb(e2, PINK_EDGE), q.pageEdge);
-  await ev("document.documentElement.style.removeProperty('--flux-glow'); document.documentElement.style.removeProperty('--flux-glow-rgb')");
+  await ev("document.documentElement.style.removeProperty('--flux-glow'); document.documentElement.style.removeProperty('--flux-glow-rgb'); document.documentElement.style.removeProperty('--flux-glow-edge-rgb')");
   await sleep(400);
   const r = await ev(PROBE);
   ok('G5d put back, the room is cyan again', /^#00c2ff$/i.test(r.glow) && (rgb(r.pageEdge) || []).slice(0, 3).join() === '0,150,200', { glow: r.glow, edge: r.pageEdge });
