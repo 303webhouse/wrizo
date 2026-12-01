@@ -172,11 +172,17 @@ try {
       return js(`['[data-view="plan"]', '[data-view="assets"]', '.mc-plan .mc-where'].map((s) => document.querySelector(s)?.textContent ?? '').join(' · ')`);
     };
     const inFlux = await docSays('flux');
-    ok("DESKWORDS in Flux: Spine, Inputs, No Track yet", inFlux === 'Spine · Inputs · No Track yet', inFlux);
+    // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the original, verbatim:
+    // ok("DESKWORDS in Flux: Spine, Inputs, No Track yet", inFlux === 'Spine · Inputs · No Track yet', inFlux);
+    ok("DESKWORDS in Flux: The Plan, Sources, No Section yet", inFlux === 'The Plan · Sources · No Section yet', inFlux);
     const inMachina = await docSays('machina');
-    ok('DESKWORDS in Machina: Plan, Assets, No Part yet', inMachina === 'Plan · Assets · No Part yet', inMachina);
+    // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the original, verbatim:
+    // ok('DESKWORDS in Machina: Plan, Assets, No Part yet', inMachina === 'Plan · Assets · No Part yet', inMachina);
+    ok('DESKWORDS in Machina: The Plan, Sources, No Section yet', inMachina === 'The Plan · Sources · No Section yet', inMachina);
     const inArbor = await docSays('plateau');
-    ok('DESKWORDS in Arbor: Plan, Grafts, No Section yet', inArbor === 'Plan · Grafts · No Section yet', inArbor);
+    // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the original, verbatim:
+    // ok('DESKWORDS in Arbor: Plan, Grafts, No Section yet', inArbor === 'Plan · Grafts · No Section yet', inArbor);
+    ok('DESKWORDS in Arbor: The Plan, Sources, No Section yet', inArbor === 'The Plan · Sources · No Section yet', inArbor);
 
     // LOOK (Fable, Nov 28, 3:27 pm): as the test version draws it
     const BRASS = 'rgb(255, 152, 0)';
@@ -197,7 +203,9 @@ try {
     ok('LOOK Desk and Library each have a word and an icon; the one she is on is marked in brass by a rule', deskDoors.length === 2 && deskDoors.every((d) => d.word && d.icon) && current?.color === BRASS && current.borderTopColor === BRASS && current.borderTopWidth === '2px', JSON.stringify([deskDoors, current]));
     await goto('#/library/docs'); fills.push(...(await filled()));
     const lib = await js("[...document.querySelectorAll('.mc-main .mc-row')].map((r) => (r.querySelector('.mc-name')?.textContent ?? '') + ' = ' + (r.querySelector('.mc-where')?.textContent ?? ''))");
-    ok('LOOK a Doc in the Library says how many Sections and Canvases it has', lib.includes('The Salt Road = 3 Sections · 2 Canvases'), JSON.stringify(lib));
+    // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the original, verbatim:
+    // ok('LOOK a Doc in the Library says how many Sections and Canvases it has', lib.includes('The Salt Road = 3 Sections · 2 Canvases'), JSON.stringify(lib));
+    ok('LOOK a Page in the Library says how many Sections and Boards it has', lib.includes('The Salt Road = 3 Sections · 2 Boards'), JSON.stringify(lib));
     const seg = [await css('[data-tab="docs"]', ['borderTopColor', 'borderTopWidth']), await css('[data-tab="projects"]', ['borderTopColor', 'borderTopWidth'])];
     ok('LOOK the chosen Library tab has a brass outline, the others a grey one', seg[0]?.borderTopColor === BRASS && seg[0].borderTopWidth === '2px' && seg[1]?.borderTopColor === 'rgb(91, 103, 114)', JSON.stringify(seg));
     await goto('#/doc/part-1/read/part-1'); fills.push(...(await filled()));
@@ -210,7 +218,9 @@ try {
     ok("LOOK the Plan marks the row of the Section she is on, 'Section 1 · here', outlined in brass", !!planRow && planRow.words.includes('Section 1 · here') && planRow.outline === BRASS, JSON.stringify(planRow));
     await goto('#/board/b-research/wall'); fills.push(...(await filled()));
     const board = await js("(() => { const m = document.querySelector('.mc-boardroom'), c = document.querySelector('.mc-wall .mc-card'); return m && c ? { room: getComputedStyle(m).backgroundColor, card: getComputedStyle(c).backgroundColor, rule: getComputedStyle(c).borderTopWidth, sub: document.querySelector('.mc-head .mc-sub')?.textContent } : null; })()");
-    ok('LOOK a Board is a light wall of white cards under its name and Doc', board?.room === 'rgb(243, 244, 245)' && board.card === 'rgb(255, 255, 255)' && board.rule === '4px' && board.sub === 'Canvas · The Salt Road', JSON.stringify(board));
+    // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the original, verbatim:
+    // ok('LOOK a Board is a light wall of white cards under its name and Doc', board?.room === 'rgb(243, 244, 245)' && board.card === 'rgb(255, 255, 255)' && board.rule === '4px' && board.sub === 'Canvas · The Salt Road', JSON.stringify(board));
+    ok('LOOK a Board is a light wall of white cards under its name and Page', board?.room === 'rgb(243, 244, 245)' && board.card === 'rgb(255, 255, 255)' && board.rule === '4px' && board.sub === 'Board · The Salt Road', JSON.stringify(board));
     const boardDoors = await doors();
     ok('LOOK Add Card is in the bottom row, with a word and an icon', boardDoors.length === 1 && boardDoors[0].word === 'Add Card' && boardDoors[0].icon && (await js("!!document.querySelector('.mc-bar [data-add-card]')")), JSON.stringify(boardDoors));
     await goto('#/desk'); await click('.mc-plus'); fills.push(...(await filled()));
@@ -234,15 +244,21 @@ try {
     const recent = await rowsSay();
     // SUPERSEDED (Fable, Nov 27, 2:55 pm: Arbor says Canvas; Nov 28: the test version's rows say kind and when). The original, verbatim:
     // ok('KIND Desk: a Doc row says Doc, a Board row says Board', recent.includes('The Salt Road = Doc') && recent.includes('Harbour research = Board'), JSON.stringify(recent));
-    ok('KIND Desk: a Doc row says Doc and when, a Board row says Canvas and when', recent.some((r) => /^The Salt Road = Doc · \S/.test(r)) && recent.some((r) => /^Harbour research = Canvas · \S/.test(r)), JSON.stringify(recent));
+    // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the original, verbatim:
+    // ok('KIND Desk: a Doc row says Doc and when, a Board row says Canvas and when', recent.some((r) => /^The Salt Road = Doc · \S/.test(r)) && recent.some((r) => /^Harbour research = Canvas · \S/.test(r)), JSON.stringify(recent));
+    ok('KIND Desk: a Page row says Page and when, a Board row says Board and when', recent.some((r) => /^The Salt Road = Page · \S/.test(r)) && recent.some((r) => /^Harbour research = Board · \S/.test(r)), JSON.stringify(recent));
     await goto('#/find/limestone');
     const found = await rowsSay();
-    ok("KIND Find: a Part's hit says Doc, a card's says Card and its Board", found.some((r) => r.startsWith('The Salt Road = Doc · ')) && found.includes('Limestone was shipped as ballast = Card · Harbour research'), JSON.stringify(found));
+    // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the original, verbatim:
+    // ok("KIND Find: a Part's hit says Doc, a card's says Card and its Board", found.some((r) => r.startsWith('The Salt Road = Doc · ')) && found.includes('Limestone was shipped as ballast = Card · Harbour research'), JSON.stringify(found));
+    ok("KIND Find: a Section's hit says Page, a card's says Card and its Board", found.some((r) => r.startsWith('The Salt Road = Page · ')) && found.includes('Limestone was shipped as ballast = Card · Harbour research'), JSON.stringify(found));
     await goto('#/doc/part-1/assets/part-1');
     const assets = await rowsSay();
     // SUPERSEDED (Fable, Nov 27, 2:55 pm: Arbor says Canvas). The original, verbatim:
     // ok('KIND Assets: cards and Boards say which they are', assets.includes('Departure = Card') && assets.includes('Harbour research = Board'), JSON.stringify(assets));
-    ok('KIND Assets: cards and Canvases say which they are', assets.includes('Departure = Card') && assets.includes('Harbour research = Canvas'), JSON.stringify(assets));
+    // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the original, verbatim:
+    // ok('KIND Assets: cards and Canvases say which they are', assets.includes('Departure = Card') && assets.includes('Harbour research = Canvas'), JSON.stringify(assets));
+    ok('KIND Sources: cards and Boards say which they are', assets.includes('Departure = Card') && assets.includes('Harbour research = Board'), JSON.stringify(assets));
 
     // TITLE (Fable, Nov 26): the test version's optional title; it is the Card's first line
     await goto('#/desk'); await click('.mc-plus');
@@ -328,7 +344,9 @@ try {
     await goto('#/desk');
     // SUPERSEDED (Fable, Nov 27, 2:55 pm: Arbor says Canvas). The original, verbatim:
     // ok('KIND the Mobile row says Board', await until("document.querySelector('[data-mobile-board] .mc-where')?.textContent === 'Board'", 'the kind on the Mobile row', 3000));
-    ok('KIND the Mobile row says Canvas', await until("document.querySelector('[data-mobile-board] .mc-where')?.textContent === 'Canvas'", 'the kind on the Mobile row', 3000));
+    // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the original, verbatim:
+    // ok('KIND the Mobile row says Canvas', await until("document.querySelector('[data-mobile-board] .mc-where')?.textContent === 'Canvas'", 'the kind on the Mobile row', 3000));
+    ok('KIND the Mobile row says Board', await until("document.querySelector('[data-mobile-board] .mc-where')?.textContent === 'Board'", 'the kind on the Mobile row', 3000));
     ok('MOBILE Desk shows the Mobile Board', await until("document.querySelector('[data-mobile-board]')", 'the Mobile row'));
     await click('[data-mobile-board]'); await look('17-mobile-board', '390x844', 'dark');
 
@@ -405,9 +423,13 @@ if (process.env.HARNESS_PARKED === '1') {
   const green = (name) => checks.some((c) => c.name === name && c.pass);
   pok('PARKED (was "PLAN a written Part is ticked and named; a row with no Part says so", reading No Part yet) — SUPERSEDED (Fable, Nov 27, 9:55 am: the Part words follow the desk, and Arbor says Section); live successor: the same name', green('PLAN a written Part is ticked and named; a row with no Part says so'));
   pok('PARKED (was "PLUS the + has no word and has its spoken name", reading the text +) — SUPERSEDED (Fable, Nov 28: the test version draws the + as a sign); live successor: the same name', green('PLUS the + has no word and has its spoken name'));
-  pok('PARKED (was "KIND Desk: a Doc row says Doc, a Board row says Board") — SUPERSEDED (Fable, Nov 27, 2:55 pm: Arbor says Canvas; Nov 28: a row says kind and when); live successor: KIND Desk', green('KIND Desk: a Doc row says Doc and when, a Board row says Canvas and when'));
-  pok('PARKED (was "KIND Assets: cards and Boards say which they are") — SUPERSEDED (Fable, Nov 27, 2:55 pm: Arbor says Canvas); live successor: KIND Assets', green('KIND Assets: cards and Canvases say which they are'));
-  pok('PARKED (was "KIND the Mobile row says Board") — SUPERSEDED (Fable, Nov 27, 2:55 pm: Arbor says Canvas); live successor: KIND the Mobile row', green('KIND the Mobile row says Canvas'));
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the live successors were renamed with the new words; the three originals, verbatim:
+  // pok('PARKED (was "KIND Desk: a Doc row says Doc, a Board row says Board") — SUPERSEDED (Fable, Nov 27, 2:55 pm: Arbor says Canvas; Nov 28: a row says kind and when); live successor: KIND Desk', green('KIND Desk: a Doc row says Doc and when, a Board row says Canvas and when'));
+  // pok('PARKED (was "KIND Assets: cards and Boards say which they are") — SUPERSEDED (Fable, Nov 27, 2:55 pm: Arbor says Canvas); live successor: KIND Assets', green('KIND Assets: cards and Canvases say which they are'));
+  // pok('PARKED (was "KIND the Mobile row says Board") — SUPERSEDED (Fable, Nov 27, 2:55 pm: Arbor says Canvas); live successor: KIND the Mobile row', green('KIND the Mobile row says Canvas'));
+  pok('PARKED (was "KIND Desk: a Doc row says Doc, a Board row says Board") — SUPERSEDED (Fable, Nov 27, 2:55 pm: Arbor says Canvas; Nov 28: a row says kind and when); live successor: KIND Desk', green('KIND Desk: a Page row says Page and when, a Board row says Board and when'));
+  pok('PARKED (was "KIND Assets: cards and Boards say which they are") — SUPERSEDED (Fable, Nov 27, 2:55 pm: Arbor says Canvas); live successor: KIND Sources', green('KIND Sources: cards and Boards say which they are'));
+  pok('PARKED (was "KIND the Mobile row says Board") — SUPERSEDED (Fable, Nov 27, 2:55 pm: Arbor says Canvas); live successor: KIND the Mobile row', green('KIND the Mobile row says Board'));
   pok("PARKED (was \"TITLE a titled note lands as one Card: the title, then her words\") — SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page); live successor: TITLE a titled note lands as one Journal Page: the title, then her words", green("TITLE a titled note lands as one Journal Page: the title, then her words"));
   pok("PARKED (was \"TITLE a title alone is a note\") — SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page); live successor: TITLE a title alone is a Journal Page", green("TITLE a title alone is a Journal Page"));
   pok("PARKED (was \"TITLE with no title her words are stored as typed\") — SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page); live successor: TITLE with no title her words are stored as typed, on a Journal Page", green("TITLE with no title her words are stored as typed, on a Journal Page"));

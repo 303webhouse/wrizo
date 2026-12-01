@@ -114,8 +114,12 @@ await withHarness(async (app) => {
   // ---- P1 ----
   const rows0 = await app.evalJs(ROWS);
   const by = (rows, id) => (rows || []).find((r) => r.id === id) || {};
-  ok('P1 every plain Plan row carries the "→ Part" door; the row that already has a Part reads "Open Part"',
-    !!rows0 && rows0.length === 3 && by(rows0, 'o1').door?.mode === 'new' && /Part/.test(by(rows0, 'o1').door?.text || '') && by(rows0, 'o2').door?.mode === 'open' && by(rows0, 'o3').door?.mode === 'open' && by(rows0, 'o2').door?.text !== by(rows0, 'o1').door?.text,
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the original, verbatim:
+  // ok('P1 every plain Plan row carries the "→ Part" door; the row that already has a Part reads "Open Part"',
+  //   !!rows0 && rows0.length === 3 && by(rows0, 'o1').door?.mode === 'new' && /Part/.test(by(rows0, 'o1').door?.text || '') && by(rows0, 'o2').door?.mode === 'open' && by(rows0, 'o3').door?.mode === 'open' && by(rows0, 'o2').door?.text !== by(rows0, 'o1').door?.text,
+  //   rows0);
+  ok('P1 every plain Plan row carries the "→ Section" door; the row that already has a Section reads "Open Section"',
+    !!rows0 && rows0.length === 3 && by(rows0, 'o1').door?.mode === 'new' && /Section/.test(by(rows0, 'o1').door?.text || '') && by(rows0, 'o2').door?.mode === 'open' && by(rows0, 'o3').door?.mode === 'open' && by(rows0, 'o2').door?.text !== by(rows0, 'o1').door?.text,
     rows0);
 
   // ---- P2 ----
@@ -220,8 +224,11 @@ await withHarness(async (app) => {
   const read = (f) => fs.readFileSync(path.join(SRC, f), 'utf8');
   const plan = read('reorg/backMenu/BackPlan.tsx');
   const lex = read('store/lexicon/canonical/chrome.ts');
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the door's words are "→ Section" and "Open Section" now, so those must not be written into the component either (the old words stay forbidden too). The original, verbatim:
+  // ok('P9 every word the door draws is a lexicon key, and none is written into the component',
+  //   /t\('reorgPlanToPart'\)/.test(plan) && /t\('reorgPlanOpenPart'\)/.test(plan) && /t\('reorgPlanTick'\)/.test(plan) && /reorgPlanToPart:/.test(lex) && /reorgPlanOpenPart:/.test(lex) && /reorgPlanTick:/.test(lex) && !/['">]→ Part['"<]|Open Part/.test(plan.replace(/\/\/.*$/gm, '')));
   ok('P9 every word the door draws is a lexicon key, and none is written into the component',
-    /t\('reorgPlanToPart'\)/.test(plan) && /t\('reorgPlanOpenPart'\)/.test(plan) && /t\('reorgPlanTick'\)/.test(plan) && /reorgPlanToPart:/.test(lex) && /reorgPlanOpenPart:/.test(lex) && /reorgPlanTick:/.test(lex) && !/['">]→ Part['"<]|Open Part/.test(plan.replace(/\/\/.*$/gm, '')));
+    /t\('reorgPlanToPart'\)/.test(plan) && /t\('reorgPlanOpenPart'\)/.test(plan) && /t\('reorgPlanTick'\)/.test(plan) && /reorgPlanToPart:/.test(lex) && /reorgPlanOpenPart:/.test(lex) && /reorgPlanTick:/.test(lex) && !/['">]→ (Part|Section)['"<]|Open Part|Open Section/.test(plan.replace(/\/\/.*$/gm, '')));
   return checks;
 });
 

@@ -183,8 +183,11 @@ await withHarness(async (app) => {
   const k9 = (p) => !!p && p.sh <= p.ih + 0.5 && p.sw <= p.iw + 0.5;
   ok('K9 at 1366, 1920 and 2560 the window does not scroll: the document is no taller and no wider than the window', SIZES.every(([w]) => k9(read[w].pass2)),
     SIZES.map(([w]) => ({ w, ...(read[w].pass2 ? { sh: read[w].pass2.sh, ih: read[w].pass2.ih, sw: read[w].pass2.sw, iw: read[w].pass2.iw } : {}) })));
-  const k10 = (p) => !!p && !!p.part && /Part \d+ of \d+/.test(p.partText || '') && contrast(p.part, p.bar) >= 7;
-  ok('K10 the crumb\'s current Part ("Part n of m") reads 7:1 or better against the bar at every size', SIZES.every(([w]) => k10(read[w].pass2)),
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the crumb reads "Section n of m"; MUT-K10 reads through k10, so it follows. The original two lines, verbatim:
+  // const k10 = (p) => !!p && !!p.part && /Part \d+ of \d+/.test(p.partText || '') && contrast(p.part, p.bar) >= 7;
+  // ok('K10 the crumb\'s current Part ("Part n of m") reads 7:1 or better against the bar at every size', SIZES.every(([w]) => k10(read[w].pass2)),
+  const k10 = (p) => !!p && !!p.part && /Section \d+ of \d+/.test(p.partText || '') && contrast(p.part, p.bar) >= 7;
+  ok('K10 the crumb\'s current Section ("Section n of m") reads 7:1 or better against the bar at every size', SIZES.every(([w]) => k10(read[w].pass2)),
     SIZES.map(([w]) => ({ w, part: read[w].pass2 && read[w].pass2.part, bar: read[w].pass2 && read[w].pass2.bar, ratio: read[w].pass2 ? +contrast(read[w].pass2.part, read[w].pass2.bar).toFixed(2) : null })));
   const b2 = b.pass2 || {};
   const k11 = (p, k) => !!p && ['dots', 'search', 'run'].every((n) => !!p[n] && !!b2[n] && ratioOk(p[n].h, b2[n].h, k));
@@ -218,10 +221,16 @@ await withHarness(async (app) => {
   // K8: the Front drawer's track against the desk beside the page (the page's painted left edge, as read at rest, less the rail's right edge and the gap)
   const desk = (R) => { const p = (R.page0 || '').split(',').map(Number); return R.rail && p.length === 4 ? p[0] - (R.rail.l + R.rail.w) - 28 : NaN; };
   const k8 = (R, k) => !!R.front.panel && Number.isFinite(desk(R)) && near(R.front.panel.w + 16, Math.min(200 * k, desk(R)), 3);
-  ok('K8 at 1920 and 2560 the Front drawer\'s track is min(200 x k, the desk beside the page) within 3 px', [1920, 2560].every((w) => k8(read[w], WANT_K[w])),
-    [1920, 2560].map((w) => ({ w, track: read[w].front.panel ? read[w].front.panel.w + 16 : null, desk: desk(read[w]), want: Math.min(200 * WANT_K[w], desk(read[w])) })));
+  // SUPERSEDED (Nov 30, nov30-review-plan.md section 3: the Front menu is as wide as the Back; beside the unmoved page it takes the room there is), the original verbatim:
+  // ok('K8 at 1920 and 2560 the Front drawer\'s track is min(200 x k, the desk beside the page) within 3 px', [1920, 2560].every((w) => k8(read[w], WANT_K[w])),
+  // [1920, 2560].map((w) => ({ w, track: read[w].front.panel ? read[w].front.panel.w + 16 : null, desk: desk(read[w]), want: Math.min(200 * WANT_K[w], desk(read[w])) })));
+  const k8b = (R) => !!R.front.panel && !!R.back && !!R.back.panel && Number.isFinite(desk(R)) && near(R.front.panel.w, Math.min(R.back.panel.w, desk(R) + 12), 3);
+  ok('K8 [successor] at 1920 and 2560 the Front menu is the Back menu\'s width, or all the room beside the page, within 3 px',
+    [1920, 2560].every((w) => k8b(read[w])), [1920, 2560].map((w) => ({ w, front: read[w].front.panel && read[w].front.panel.w, back: read[w].back && read[w].back.panel && read[w].back.panel.w, desk: desk(read[w]) })));
   const oldTrack = { ...big, front: { ...big.front, panel: big.front.panel ? { ...big.front.panel, w: 222 } : null } };
-  ok('MUT-K8 the 2560 reading with the old 238 px track turns K8\'s test red', !!oldTrack.front.panel && oldTrack.front.panel.w !== (big.front.panel && big.front.panel.w) && !k8(oldTrack, WANT_K[2560]), oldTrack.front.panel);
+  // SUPERSEDED (Nov 30, with K8), the original verbatim:
+  // ok('MUT-K8 the 2560 reading with the old 238 px track turns K8\'s test red', !!oldTrack.front.panel && oldTrack.front.panel.w !== (big.front.panel && big.front.panel.w) && !k8(oldTrack, WANT_K[2560]), oldTrack.front.panel);
+  ok('MUT-K8 [successor] a 2560 Front menu left at its old 222 px turns K8\'s test red', !!oldTrack.front.panel && oldTrack.front.panel.w !== (big.front.panel && big.front.panel.w) && !k8b(oldTrack), oldTrack.front.panel);
   ok('K7 at 2560 the page\'s rect is the same with each drawer open and closed', !!big.page0 && [big.page1, big.page2, big.page3, big.page4].every((p) => p === big.page0), [big.page0, big.page1, big.page2, big.page3, big.page4]);
   const runs = SIZES.map(([w]) => ({ w, run: read[w].split.run, page: read[w].split.page, split: read[w].split.side }));
   ok('R1 in the split the Run stands under her page (its middle inside the page, none of it under the Doc beside) at 1366, 1920 and 2560', runs.every((s) => r1(s)), runs);

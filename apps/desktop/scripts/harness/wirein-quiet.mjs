@@ -188,10 +188,14 @@ try { await withHarness(async (app) => {
   await move(600, 300);
   await press('.wz-tutor-grip');
   await sleep(900);
-  await ev("(() => { const t = [...document.querySelectorAll('.wz-tutor-panel [role=\"tab\"]')].find((b) => /operator/i.test(b.textContent)); if (t) t.click(); return !!t; })()");
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: the helper's tab reads Feedback, so a find by "Operator" finds no tab; the successor finds it by its id): the original, verbatim:
+  //  await ev("(() => { const t = [...document.querySelectorAll('.wz-tutor-panel [role=\"tab\"]')].find((b) => /operator/i.test(b.textContent)); if (t) t.click(); return !!t; })()");
+  await ev("(() => { const t = document.querySelector('.wz-tutor-panel #wz-tutor-tab-tutor'); if (t) t.click(); return !!t; })()");
   await sleep(700);
   const sw = await seen('.wz-tutor-panel [data-sprint-use]');
-  ok('S1 in Draft the Operator tab carries the "Prompts from the Operator" switch', !!sw, J({ sw }));
+  // SUPERSEDED (Nov 30, the same ruling: the tab reads Feedback; the switch keeps the Operator's name): the original, verbatim:
+  //  ok('S1 in Draft the Operator tab carries the "Prompts from the Operator" switch', !!sw, J({ sw }));
+  ok('S1 in Draft the Feedback tab carries the "Prompts from the Operator" switch', !!sw, J({ sw }));
 }); } catch (e) { console.log('HARNESS ERROR', e && e.stack || e); ok('HARNESS ' + String(e && e.message || e).slice(0, 300), false); }
 
 ok('MUT the judges go RED on a drawn tab and on a bar at the top', !noTabs({ sliver: null, tutor: [1, 1, 20, 40] }) && !atFoot([0, 0, 1366, 2], 768) && atFoot([0, 766, 1366, 768], 768));

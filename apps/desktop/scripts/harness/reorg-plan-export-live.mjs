@@ -25,7 +25,9 @@ const PS = "{ margins: 'normal', lineSpacing: 1.6, pageNumbers: { on: false, pla
 const card = (id, text, seq, y) => ({ id, kind: 'text', x: 0.05, y, w: 0.3, h: 0.1, z: seq + 1, text, seq });
 const DS = "(() => { const p = JSON.parse(localStorage.getItem('writer-studio-projects') || '[]').find((x) => x.title === 'Brief'); return p ? (p.docSettings === undefined ? 'absent' : p.docSettings) : 'noproject'; })()";
 const BOX = "(() => { const b = document.querySelector('[data-plan-include]'); if (!b) return null; const i = b.querySelector('input[type=checkbox]'); return { checked: !!i && i.checked, disabled: !!i && i.disabled, text: (b.textContent || '').trim() }; })()";
-const WANT_MD = '# Brief\n\n## Plan\n\n- 1 Alpha\n- 2 Beta\n- 3 Gamma\n\n## Opening\n\nOpening words.\n\n## Close\n\nClosing words.\n';
+// SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the Plan's heading in the file is the Back menu's tab word, The Plan. The original, verbatim:
+// const WANT_MD = '# Brief\n\n## Plan\n\n- 1 Alpha\n- 2 Beta\n- 3 Gamma\n\n## Opening\n\nOpening words.\n\n## Close\n\nClosing words.\n';
+const WANT_MD = '# Brief\n\n## The Plan\n\n- 1 Alpha\n- 2 Beta\n- 3 Gamma\n\n## Opening\n\nOpening words.\n\n## Close\n\nClosing words.\n';
 const AS_TODAY = '# Brief\n\n## Opening\n\nOpening words.\n\n## Close\n\nClosing words.\n';
 
 async function seed(app) {
@@ -82,7 +84,9 @@ await withHarness(async (app) => {
   const box1 = await app.evalJs(BOX);
   await app.evalJs(press('[data-plan-include] input[type=checkbox]')); await sleep(400);
   const off2 = await exportMd(app);
-  ok('PE2 unticked the Markdown file is as today; ticked it carries "## Plan" and the three rows, numbered, in her order, before the Parts; unticked again it is as today',
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the name's line as it stood, verbatim:
+  // ok('PE2 unticked the Markdown file is as today; ticked it carries "## Plan" and the three rows, numbered, in her order, before the Parts; unticked again it is as today',
+  ok('PE2 unticked the Markdown file is as today; ticked it carries "## The Plan" and the three rows, numbered, in her order, before the Sections; unticked again it is as today',
     off === AS_TODAY && on === WANT_MD && !!box1 && box1.checked === true && off2 === AS_TODAY, { off, on, box1, off2 });
 
   const after = await app.evalJs(PAGE);

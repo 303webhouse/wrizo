@@ -476,7 +476,7 @@ function DrawersIcon() {
 // B1 S5 — a plain outline trash can, matching the strip's own quiet-stroke
 // icon style exactly (viewBox 0 0 24 24, stroke=currentColor) — nothing
 // about it reads as an alert or a warning; it's a place, like the others.
-function TrashIcon() {
+export function TrashIcon() {
   return (
     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M5 7h14" />

@@ -71,8 +71,11 @@ await withHarness(async (app) => {
   await drawer(app);
   const mark = await app.evalJs("document.querySelector('.forward-only-editor').__abMark = 1; " + PAGE);
   const tabs = await app.evalJs(TABS);
-  ok('AB1 the tab row reads PLAN, GRAFTS, TUTOR, in that order, and the drawer opens on GRAFTS',
-    Array.isArray(tabs) && tabs.map((x) => x.text.toUpperCase()).join(',') === 'PLAN,GRAFTS,TUTOR' && tabs.map((x) => x.id).join(',') === 'plan,links,tutor' && tabs.map((x) => x.on).join(',') === 'false,true,false', tabs);
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: the Back menu's tabs are The Plan, Sources, Feedback in every theme): the original, verbatim:
+  // ok('AB1 the tab row reads PLAN, GRAFTS, TUTOR, in that order, and the drawer opens on GRAFTS',
+  //   Array.isArray(tabs) && tabs.map((x) => x.text.toUpperCase()).join(',') === 'PLAN,GRAFTS,TUTOR' && tabs.map((x) => x.id).join(',') === 'plan,links,tutor' && tabs.map((x) => x.on).join(',') === 'false,true,false', tabs);
+  ok('AB1 [successor] the tab row reads THE PLAN, SOURCES, FEEDBACK, in that order, and the drawer opens on SOURCES',
+    Array.isArray(tabs) && tabs.map((x) => x.text.toUpperCase()).join(',') === 'THE PLAN,SOURCES,FEEDBACK' && tabs.map((x) => x.id).join(',') === 'plan,links,tutor' && tabs.map((x) => x.on).join(',') === 'false,true,false', tabs);
 
   const cloth = {};
   // SUPERSEDED (Nov 22, arbor-keyflip: the Back menu's rules no longer set --arbor2-chosen-r on the stage; the edge is read from what is drawn). The original, verbatim:
@@ -93,18 +96,28 @@ await withHarness(async (app) => {
   ok('AB3 the search door heads each tab in the drawer\'s own field style (1 px --arbor-line); nothing is left raw (sort row, group heads, "+")',
     !!door && door['border-top-width'] === '1px' && door['border-top-style'] === 'solid' && door['border-top-color'] === line && !!raw && raw.bad.length === 0 && raw.sortBtns === 4 && raw.heads >= 1, { door, line, raw });
 
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: Grafts are "Sources"): the line, verbatim:
+  // const words = await app.evalJs("(() => { const root = document.querySelector('.wz-tutor-panel'); const txt = (root.textContent || ''); return { grafts: /grafts/i.test(txt), thisPage: /this page/i.test(txt) }; })()");
   // PARKED, NOT DELETED (PRESETS-B, Nov 30; Nick's Nov 30 review, section 10, ordered by Fable at 3:00 pm: Sources are grouped by KIND, each group closed unless she opened it before; the Plan Board is not
   // listed there). The Nov 20 group per Section, its "+", its drop and the per-row kind icon are superseded. The old lines, verbatim, then their successors.
   //>  const words = await app.evalJs("(() => { const root = document.querySelector('.wz-tutor-panel'); const txt = (root.textContent || ''); return { grafts: /grafts/i.test(txt), thisPage: /this page/i.test(txt) }; })()");
-  const words = await app.evalJs("(() => { const root = document.querySelector('.wz-tutor-panel'); const txt = (root.textContent || ''); return { grafts: /grafts/i.test(txt), boardsWord: /linked pages/i.test(txt) }; })()");
+  // SUPERSEDED (Nov 30, Sources by kind (PRESETS-B) and the one set of words landing together): the live lines of both, verbatim:
+  // const words = await app.evalJs("(() => { const root = document.querySelector('.wz-tutor-panel'); const txt = (root.textContent || ''); return { grafts: /sources/i.test(txt), thisPage: /this page/i.test(txt) }; })()");
+  // const words = await app.evalJs("(() => { const root = document.querySelector('.wz-tutor-panel'); const txt = (root.textContent || ''); return { grafts: /grafts/i.test(txt), boardsWord: /linked pages/i.test(txt) }; })()");
+  const words = await app.evalJs("(() => { const root = document.querySelector('.wz-tutor-panel'); const txt = (root.textContent || ''); return { grafts: /sources/i.test(txt), boardsWord: /linked pages/i.test(txt) }; })()");
   await tab(app, 'plan');
   const spine = await app.evalJs("(() => { const root = document.querySelector('.wz-tutor-panel'); return { toSection: [...root.querySelectorAll('button')].some((b) => /^\\u2192 Section$/.test((b.textContent || '').trim())), openSection: [...root.querySelectorAll('button')].some((b) => /^Open Section$/.test((b.textContent || '').trim())) }; })()");
   await tab(app, 'tutor');
   const ph = await app.evalJs("(() => { const i = [...document.querySelectorAll('.wz-tutor-panel textarea, .wz-tutor-panel input[placeholder]')].find((x) => (x.getAttribute('placeholder') || '') !== 'Search'); return i ? (i.getAttribute('placeholder') || '') : null; })()");
+  // SUPERSEDED (Nov 30, as above): the original, verbatim:
+  // ok('AB4 Arbor\'s words show: "→ Section", "Open Section", "Grafts", "This Page"; the lens box asks "Ask about this Page…"', !!words && words.grafts && words.thisPage && !!spine && spine.toSection && spine.openSection && ph === 'Ask about this Page…', { words, spine, ph });
   // PARKED, NOT DELETED (PRESETS-B, Nov 30; Nick's Nov 30 review, section 10, ordered by Fable at 3:00 pm: Sources are grouped by KIND, each group closed unless she opened it before; the Plan Board is not
   // listed there). The Nov 20 group per Section, its "+", its drop and the per-row kind icon are superseded. The old lines, verbatim, then their successors.
   //>  ok('AB4 Arbor\'s words show: "→ Section", "Open Section", "Grafts", "This Page"; the lens box asks "Ask about this Page…"', !!words && words.grafts && words.thisPage && !!spine && spine.toSection && spine.openSection && ph === 'Ask about this Page…', { words, spine, ph });
-  ok('AB4-S [successor] Arbor\'s words show: "→ Section", "Open Section", "Grafts", "Linked Pages"; the lens box asks "Ask about this Page…"', !!words && words.grafts && words.boardsWord && !!spine && spine.toSection && spine.openSection && ph === 'Ask about this Page…', { words, spine, ph });
+  // SUPERSEDED (Nov 30, Sources by kind (PRESETS-B) and the one set of words landing together): the live lines of both, verbatim:
+  // ok('AB4 [successor] the words show: "→ Section", "Open Section", "Sources", "This Page"; the lens box asks "Ask about this Page…"', !!words && words.grafts && words.thisPage && !!spine && spine.toSection && spine.openSection && ph === 'Ask about this Page…', { words, spine, ph });
+  // ok('AB4-S [successor] Arbor\'s words show: "→ Section", "Open Section", "Grafts", "Linked Pages"; the lens box asks "Ask about this Page…"', !!words && words.grafts && words.boardsWord && !!spine && spine.toSection && spine.openSection && ph === 'Ask about this Page…', { words, spine, ph });
+  ok('AB4-S [successor] Arbor\'s words show: "→ Section", "Open Section", "Sources", "Linked Pages"; the lens box asks "Ask about this Page…"', !!words && words.grafts && words.boardsWord && !!spine && spine.toSection && spine.openSection && ph === 'Ask about this Page…', { words, spine, ph });
 
   await tab(app, 'plan'); await tab(app, 'links'); await tab(app, 'tutor');
   const after = await app.evalJs(PAGE);

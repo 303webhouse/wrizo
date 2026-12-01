@@ -131,7 +131,14 @@ await withHarness(async (app) => {
   // ---- successor C6-S ----
   await openPage(app, 'cn-e'); await openDrawer(app); await planTab(app);
   const emptyLine = await app.evalJs("(document.querySelector('[data-back-plan-empty]') || {}).textContent || null");
-  ok('C6-S [successor] the empty-Plan line shows for a Page whose Plan has no row', emptyLine === "Nothing is in this doc's plan.", { emptyLine });
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the original, verbatim:
+  // ok('C6 the door on a group\'s row opens a fresh Part for THAT card (the address names cn-x and x1); the empty-Plan line shows for a Page with nothing at all',
+  //   x1 === true && hp.get('gb') === 'cn-x' && hp.get('gc') === 'x1' && emptyLine === "Nothing is in this doc's plan.", { hash, emptyLine });
+  // SUPERSEDED (Nov 30, Sources by kind (PRESETS-B) and the one set of words landing together): the live lines of both, verbatim:
+  // ok('C6 the door on a group\'s row opens a fresh Section for THAT card (the address names cn-x and x1); the empty-Plan line shows for a Page with nothing at all',
+  //   x1 === true && hp.get('gb') === 'cn-x' && hp.get('gc') === 'x1' && emptyLine === "Nothing is in this page's plan.", { hash, emptyLine });
+  // ok('C6-S [successor] the empty-Plan line shows for a Page whose Plan has no row', emptyLine === "Nothing is in this doc's plan.", { emptyLine });
+  ok('C6-S [successor] the empty-Plan line shows for a Page whose Plan has no row', emptyLine === "Nothing is in this page's plan.", { emptyLine });
 
   // PARKED, NOT DELETED (PRESETS-B, Nov 30; Nick's Nov 30 review, section 10, as Fable ordered it at 3:00 pm: "Every Board that isn't the Plan Board is listed in Sources"; the Wrizors' Plan frame shows the Plan Board alone).
   // The Nov 21 ruling these held (other boards' cards as groups below the Plan's rows) is superseded. The old lines, verbatim, then their successors.

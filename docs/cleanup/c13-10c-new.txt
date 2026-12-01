@@ -1224,6 +1224,8 @@ publishPdfPage@machina=PDF, This Doc
 publishPdfNoTitle@flux=Downloading without the Cover: its layout was changed by hand.
 # Arbor's hand lettering (VISUAL-B, Nov 28; arbor-lettering-brief section 2): the link under the splash's Sign in door
 authDoorCreate=Create Account
+# Workshop's right side (POLISH, Nov 30; nov30-review-plan section 1.1): the plain panel's line
+workshopSoon=Readers open here soon
 # A Page and its Board (FIX, Nov 30; Fable 6:12 pm): the flag a list puts on a paired Board
 boardPlanFlag=Plan Board
 boardPlanFlag@flux=Plan Circuit

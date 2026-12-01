@@ -93,8 +93,11 @@ await withHarness(async (app) => {
   const mark = await app.evalJs("document.querySelector('.forward-only-editor').__bxMark = 1; " + PAGE);
   const lines = await app.evalJs(BX);
   const sh0 = await app.evalJs(SHEET);
-  ok('BX2 all Parts ticked: no block; one line announces "1 Part with no words", and it never disables an export button',
-    !!lines && lines.block === null && !!lines.note && /^1 Part with no words$/.test(lines.note) && lines.noteIsButton && !!sh0 && sh0.mdOff === false && sh0.copyOff === false && sh0.ticks === 'true,true,true', { lines, sh0 });
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the original, verbatim:
+  // ok('BX2 all Parts ticked: no block; one line announces "1 Part with no words", and it never disables an export button',
+  //   !!lines && lines.block === null && !!lines.note && /^1 Part with no words$/.test(lines.note) && lines.noteIsButton && !!sh0 && sh0.mdOff === false && sh0.copyOff === false && sh0.ticks === 'true,true,true', { lines, sh0 });
+  ok('BX2 all Sections ticked: no block; one line announces "1 Section with no words", and it never disables an export button',
+    !!lines && lines.block === null && !!lines.note && /^1 Section with no words$/.test(lines.note) && lines.noteIsButton && !!sh0 && sh0.mdOff === false && sh0.copyOff === false && sh0.ticks === 'true,true,true', { lines, sh0 });
 
   ok('BX2b the sheet is long enough to scroll (the premise of BX3)', !!sh0 && sh0.canScroll && sh0.scrollTop === 0, sh0);
   await app.evalJs(press('[data-bx-note="emptyParts"]')); await sleep(500);
@@ -107,8 +110,11 @@ await withHarness(async (app) => {
   const out = await app.evalJs(BX);
   await app.evalJs("document.querySelector('[data-pub-part=\"bx-2\"] input[type=checkbox]').click(); null"); await sleep(400);
   const back = await app.evalJs(BX);
-  ok('BX4 unticking the empty Part takes the line away; ticking it back brings it back',
-    !!out && out.note === null && out.block === null && !!back && /^1 Part with no words$/.test(back.note || ''), { out, back });
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the original, verbatim:
+  // ok('BX4 unticking the empty Part takes the line away; ticking it back brings it back',
+  //   !!out && out.note === null && out.block === null && !!back && /^1 Part with no words$/.test(back.note || ''), { out, back });
+  ok('BX4 unticking the empty Section takes the line away; ticking it back brings it back',
+    !!out && out.note === null && out.block === null && !!back && /^1 Section with no words$/.test(back.note || ''), { out, back });
 
   await app.evalJs("document.querySelector('[data-pub-none]').click(); null"); await sleep(400);
   const nothing = await app.evalJs(BX);
