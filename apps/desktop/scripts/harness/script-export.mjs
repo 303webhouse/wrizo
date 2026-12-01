@@ -37,10 +37,16 @@ await withHarness(async (app) => {
     await app.waitFor("!!document.querySelector('.script-sheet .script-el')", { label: 'the page', timeout: 15000 }).catch(() => {});
     await sleep(900);
   };
+  // after typing the toolbar is faded until the mouse moves: move it, as she would
+  const wake = async () => {
+    for (const [x, y] of [[600, 300], [640, 340], [700, 60]]) { await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, buttons: 0, pointerType: 'mouse' }); await sleep(60); }
+    await sleep(700);
+  };
   // press Publish then the button; wait for one finished file whose size holds across two reads
   const download = async (sel) => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'script-export-'));
     await app.enableDownloads(dir);
+    await wake();
     const tab = await press('[data-mode-key="publish"]');
     await app.waitFor(`!!document.querySelector(${q(sel)})`, { label: sel, timeout: 4000 }).catch(() => {});
     const pressed = tab && await press(sel);
@@ -94,8 +100,9 @@ await withHarness(async (app) => {
   await app.evalJs(`(() => { const a = document.activeElement; if (a && a.isContentEditable) { const r = document.createRange(); r.selectNodeContents(a); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } return null; })()`);
   await app.cdp('Input.insertText', { text: ' Late.' });
   await sleep(100);
+  await wake();
   await press('[data-mode-key="publish"]');
-  await sleep(300);
+  await app.waitFor("!!document.querySelector('.sprint-modal .publish-pdf-page')", { label: 'Publish', timeout: 4000 }).catch(() => {});
   const buttons = await app.evalJs("[...document.querySelectorAll('.sprint-modal button')].map((b) => b.textContent.trim())");
   await app.evalJs("document.querySelector('.sprint-modal-backdrop')?.click(); null");
   await sleep(200);
