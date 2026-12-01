@@ -519,20 +519,20 @@ export function joinPart(partId: string, liveTexts?: { above?: string; below?: s
   // a screenplay joins a screenplay, and prose joins prose
   if ((me.pageType === 'script') !== (aboveE.pageType === 'script')) return { ok: false, reason: 'not-text' };
   if (carriesMore(me)) return { ok: false, reason: 'carries' };
-  if (me.pageType === 'script') {
-    const before = scriptOf(scenesOf(aboveE));
-    saveScriptDoc(aboveE.id, scriptOf(joinScenes(scenesOf(aboveE), scenesOf(me))));
-    if (between) between();
-    softDeleteEntry(partId);
-    return { ok: true, keepId: aboveE.id, token: { kind: 'join', docId, keepId: aboveE.id, goneId: partId, above: '', below: '', script: { before, joined: scriptKey(getJournalEntry(aboveE.id)) } } };
-  }
-  const above = liveTexts?.above ?? aboveE.text ?? '';
-  const below = liveTexts?.below ?? me.text ?? '';
-  const joined = joinWithNotes(above, below, joinText);
-  saveJournalEntry({ ...aboveE, text: joined });
+  // prose's words, or a screenplay's scenes, go onto the Part above FIRST; one delete follows for either
+  const script = me.pageType === 'script';
+  const above = script ? '' : liveTexts?.above ?? aboveE.text ?? '';
+  const below = script ? '' : liveTexts?.below ?? me.text ?? '';
+  const joined = script ? '' : joinWithNotes(above, below, joinText);
+  const before = scriptOf(scenesOf(aboveE));
+  if (script) saveScriptDoc(aboveE.id, scriptOf(joinScenes(scenesOf(aboveE), scenesOf(me))));
+  else saveJournalEntry({ ...aboveE, text: joined });
   if (between) between();
   softDeleteEntry(partId);
-  return { ok: true, keepId: aboveE.id, token: { kind: 'join', docId, keepId: aboveE.id, goneId: partId, above, below, joined } };
+  const token: JoinToken = script
+    ? { kind: 'join', docId, keepId: aboveE.id, goneId: partId, above, below, script: { before, joined: scriptKey(getJournalEntry(aboveE.id)) } }
+    : { kind: 'join', docId, keepId: aboveE.id, goneId: partId, above, below, joined };
+  return { ok: true, keepId: aboveE.id, token };
 }
 
 /** Undo a split: join the tail back, only when neither half changed since (else it is refused, not forced). */
@@ -541,12 +541,11 @@ export function undoSplit(t: SplitToken): boolean {
   if (t.script) {
     if (!src || !tail || scriptKey(src) !== t.script.head || scriptKey(tail) !== t.script.tail) return false;
     saveScriptDoc(t.sourceId, t.script.before);
-    softDeleteEntry(t.tailId);
-    return true;
+  } else {
+    if (!src || !tail || src.text !== t.head || tail.text !== t.tail) return false;
+    saveJournalEntry({ ...src, text: t.whole ?? joinWithNotes(t.head, t.tail, joinText) });
   }
-  if (!src || !tail || src.text !== t.head || tail.text !== t.tail) return false;
-  saveJournalEntry({ ...src, text: t.whole ?? joinWithNotes(t.head, t.tail, joinText) });
-  softDeleteEntry(t.tailId);
+  softDeleteEntry(t.tailId);   // one delete for either kind, after the words are back in the source
   return true;
 }
 
