@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { SWATCHES, fitPick, setColour, useColour, type ColourKey } from '../../store/themeColours';
 import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
 import { setDistractionFree, setFlourishOff, setScreenTears, useDistractionFree, useFlourishChosen, useScreenTears } from '../../store/flourish';
 import { setCustomOn, useCustomOn, type CustomKey } from '../../store/themeCustom';
@@ -61,6 +62,43 @@ function CustomRow({ id, name, hint, t, off }: { id: CustomKey; name: DeskTermId
   return <Switch id={id} name={t(name)} hint={t(hint)} on={on} onPick={(v) => setCustomOn(id, v)} off={off} />;
 }
 
+// A COLOUR PICKER (themes-panel-v1.png): the row's name with the chosen colour's own, three swatches and "+" (the browser's own picker). The first swatch is
+// today's look. Distraction Free leaves colours alone, so these rows stay hers while it is on.
+const COLOUR_NAME: Record<ColourKey, DeskTermId> = { tabs: 'themesTabs', page: 'themesPagePick', accent: 'themesAccent' };
+function ColourRow({ theme, k, t }: { theme: ThemeId; k: ColourKey; t: T }) {
+  const value = useColour(theme, k);
+  const [moved, setMoved] = useState<string | null>(null);   // what her own pick was moved to, said once in one line
+  const swatches = SWATCHES[theme][k] ?? [];
+  const at = value ? swatches.findIndex((s) => s.hex === value) : 0;
+  const pick = (i: number) => { setMoved(null); setColour(theme, k, i === 0 ? undefined : swatches[i].hex); };
+  const own = (raw: string) => {
+    const kept = fitPick(theme, k, raw);
+    setMoved(kept === raw.toUpperCase() ? null : kept);
+    setColour(theme, k, kept);
+  };
+  return (
+    <div className="wz-tc-colour" data-tc-colour={k}>
+      <div className="wz-tc-row">
+        <span className="wz-tc-label">
+          <span className="wz-tc-name" id={`wz-tc-${k}`}>{t(COLOUR_NAME[k])}</span>
+          <span className="wz-tc-hint">{t(at < 0 ? 'themesOwn' : swatches[at].name)}</span>
+        </span>
+        <span className="wz-tc-swatches" role="group" aria-labelledby={`wz-tc-${k}`}>
+          {swatches.map((s, i) => (
+            <button key={s.name} type="button" className="wz-tc-swatch" data-swatch={i} aria-pressed={at === i} aria-label={t(s.name)} title={t(s.name)}
+              style={{ background: s.hex }} onClick={() => pick(i)} />
+          ))}
+          <label className="wz-tc-own" data-on={at < 0 ? 'true' : undefined} title={t('themesOwnPick')} style={at < 0 ? { background: value } : undefined}>
+            <span aria-hidden="true">+</span>
+            <input type="color" aria-label={`${t(COLOUR_NAME[k])}: ${t('themesOwnPick')}`} value={(value ?? swatches[0]?.hex ?? '#000000').toLowerCase()} onChange={(e) => own(e.target.value)} />
+          </label>
+        </span>
+      </div>
+      {moved && moved === value && <p className="wz-tc-moved" role="status" data-tc-moved>{t(k === 'page' ? 'themesMovedPage' : 'themesMoved')}</p>}
+    </div>
+  );
+}
+
 function ArborRows({ t, quiet }: { t: T; quiet: boolean }) {
   const rhizome = useFlourishChosen('plateau');
   return (
@@ -68,6 +106,9 @@ function ArborRows({ t, quiet }: { t: T; quiet: boolean }) {
       <CustomRow id="pergolaShadow" name="themesPergolaShadow" hint="themesPergolaShadowHint" t={t} off={quiet} />
       <CustomRow id="leaves" name="themesLeaves" hint="themesLeavesHint" t={t} off={quiet} />
       <Switch id="rhizome" name={t('themesRhizome')} hint={t('themesRhizomeHint')} on={rhizome} onPick={(v) => setFlourishOff('plateau', !v)} off={quiet} />
+      <ColourRow theme="plateau" k="tabs" t={t} />
+      <ColourRow theme="plateau" k="page" t={t} />
+      <ColourRow theme="plateau" k="accent" t={t} />
     </>
   );
 }
@@ -85,6 +126,7 @@ function FluxRows({ t, quiet }: { t: T; quiet: boolean }) {
       <CustomRow id="hologram" name="themesHologram" hint="themesHologramHint" t={t} off={quiet} />
       {/* Distraction Free leaves the grid, so its row stays hers while DF is on */}
       <CustomRow id="grid" name="themesGrid" hint="themesGridHint" t={t} />
+      <ColourRow theme="flux" k="page" t={t} />
     </>
   );
 }
@@ -102,6 +144,8 @@ function MachinaRows({ t, quiet }: { t: T; quiet: boolean }) {
         </span>
       </div>
       <Switch id="runStrip" name={t('themesRunStrip')} hint={t('themesRunStripHint')} on={run} onPick={(v) => setFlourishOff('machina', !v)} off={quiet} />
+      <ColourRow theme="machina" k="accent" t={t} />
+      <ColourRow theme="machina" k="page" t={t} />
     </>
   );
 }
