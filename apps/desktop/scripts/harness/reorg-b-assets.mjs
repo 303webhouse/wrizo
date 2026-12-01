@@ -92,47 +92,83 @@ await withHarness(async (app) => {
   await openBuild(app, 'wb-1');
 
   const head = await app.evalJs(txt("document.querySelector('[data-back-assets-head]')"));
-  ok('A1 the Assets tab\'s head reads "Assets (4)": every asset of the Doc\'s Parts', ids.links && head === 'Assets (4)', { ids, head });
+  // PARKED, NOT DELETED (PRESETS-B, Nov 30; Nick's Nov 30 review, section 10, ordered by Fable at 3:00 pm: Sources are grouped by KIND, each group closed unless she opened it before; the Plan Board is not
+  // listed there). The Nov 20 group per Section, its "+", its drop and the per-row kind icon are superseded. The old lines, verbatim, then their successors.
+  //>  ok('A1 the Assets tab\'s head reads "Assets (4)": every asset of the Doc\'s Parts', ids.links && head === 'Assets (4)', { ids, head });
+  ok('A1-S [successor] the Sources head reads "Assets (5)": everything listed (2 boards, 2 cards, 1 linked page; the Plan Board not among them)', ids.links && head === 'Assets (5)', { ids, head });
 
-  const g0 = await app.evalJs(GROUPS);
-  const w1 = g0.find((g) => g.id === 'wb-1'), w2 = g0.find((g) => g.id === 'wb-2');
-  ok('A2 one group per Part with assets, in order (wb-1, wb-2): wb-1 open with a1, x1, wb-q; wb-2 closed, none drawn; heads name the Part and its count; wb-2 wears "D"',
-    g0.map((g) => g.id).join(',') === 'wb-1,wb-2' && !!w1 && w1.expanded === 'true' && ['a1', 'x1', 'wb-q'].every((r) => w1.rows.includes(r))
-      && !!w2 && w2.expanded === 'false' && w2.rows.length === 0 && w2.heads.length === 0 && /Chapter one/.test(w1.name) && w1.count === '3' && /Chapter two/.test(w2.name) && w2.count === '1'
-      && ids.coloured && w2.tag === 'D', g0);
+  //>  const g0 = await app.evalJs(GROUPS);
+  //>  const w1 = g0.find((g) => g.id === 'wb-1'), w2 = g0.find((g) => g.id === 'wb-2');
+  //>  ok('A2 one group per Part with assets, in order (wb-1, wb-2): wb-1 open with a1, x1, wb-q; wb-2 closed, none drawn; heads name the Part and its count; wb-2 wears "D"',
+  //>    g0.map((g) => g.id).join(',') === 'wb-1,wb-2' && !!w1 && w1.expanded === 'true' && ['a1', 'x1', 'wb-q'].every((r) => w1.rows.includes(r))
+  //>      && !!w2 && w2.expanded === 'false' && w2.rows.length === 0 && w2.heads.length === 0 && /Chapter one/.test(w1.name) && w1.count === '3' && /Chapter two/.test(w2.name) && w2.count === '1'
+  //>      && ids.coloured && w2.tag === 'D', g0);
+  const KINDS = "(() => [...document.querySelectorAll('[data-sources] [data-source-group]')].map((g) => ({ kind: g.dataset.sourceGroup, expanded: g.querySelector('[data-source-toggle]')?.getAttribute('aria-expanded'), name: (g.querySelector('.wz-source-name') || {}).textContent, count: (g.querySelector('[data-source-count]') || {}).textContent, icon: !!g.querySelector('[data-source-toggle] svg[data-source-icon=\"' + g.dataset.sourceGroup + '\"]'), boards: [...g.querySelectorAll('[data-back-board]')].map((b) => b.dataset.backBoard), notes: [...g.querySelectorAll('[data-source-section]')].map((n) => n.textContent) })))()";
+  const g0 = await app.evalJs(KINDS);
+  const boardsG = g0.find((g) => g.kind === 'boards');
+  ok('A2-S [successor] one group per kind with something, in order (Boards 2, Cards 2, Linked Pages 1); the board linked to Chapter two says so; the Plan Board is not listed',
+    g0.map((g) => `${g.kind}:${g.count}`).join(',') === 'boards:2,cards:2,linked:1' && !!boardsG && [...boardsG.boards].sort().join() === 'wb-x,wb-y' && boardsG.notes.join() === 'Chapter two', g0);
 
+  // PARKED, NOT DELETED (PRESETS-B, Nov 30; Nick's Nov 30 review, section 10, ordered by Fable at 3:00 pm: Sources are grouped by KIND, each group closed unless she opened it before; the Plan Board is not
+  // listed there). The Nov 20 group per Section, its "+", its drop and the per-row kind icon are superseded. The old lines, verbatim, then their successors.
+  //>  const r0 = await app.evalJs(PAGE);
+  //>  await app.evalJs("(() => { const n = document.querySelector('.forward-only-editor'); if (n) n.__baMark = 1; return null; })()");
+  //>  await app.evalJs("document.querySelector('[data-assets-part=\"wb-2\"] [data-assets-part-toggle]')?.click(); null"); await sleep(350);
+  //>  const g1 = await app.evalJs(GROUPS);
+  //>  const r1 = await app.evalJs(PAGE);
+  //>  await app.evalJs("document.querySelector('[data-assets-part=\"wb-1\"] [data-assets-part-toggle]')?.click(); null"); await sleep(350);
+  //>  const r2 = await app.evalJs(PAGE);
+  //>  const same = await app.evalJs("!!(document.querySelector('.forward-only-editor') || {}).__baMark");
+  //>  await app.evalJs("document.getElementById('wz-tutor-tab-tutor')?.click(); null"); await sleep(300);
+  //>  await app.evalJs("document.getElementById('wz-tutor-tab-links')?.click(); null"); await sleep(400);
+  //>  const g2 = await app.evalJs(GROUPS);
+  //>  const a3w1 = g1.find((g) => g.id === 'wb-1'), a3w2 = g1.find((g) => g.id === 'wb-2');
+  //>  ok('A3 pressing wb-2\'s head opens it (the Y board\'s head drawn) and wb-1 stays open; opened again, the tab starts with only wb-1 open',
+  //>    !!a3w2 && a3w2.expanded === 'true' && a3w2.heads.includes('wb-y') && !!a3w1 && a3w1.expanded === 'true'
+  //>      && g2.map((g) => `${g.id}:${g.expanded}`).join(',') === 'wb-1:true,wb-2:false', { g1, g2 });
+  // nothing opened before: every group starts closed
+  await app.evalJs("localStorage.removeItem('wz.sources.open'); null");
+  await app.evalJs("document.getElementById('wz-tutor-tab-tutor')?.click(); null"); await sleep(300);
+  await app.evalJs("document.getElementById('wz-tutor-tab-links')?.click(); null"); await sleep(400);
+  const gShut = await app.evalJs(KINDS);
   const r0 = await app.evalJs(PAGE);
   await app.evalJs("(() => { const n = document.querySelector('.forward-only-editor'); if (n) n.__baMark = 1; return null; })()");
-  await app.evalJs("document.querySelector('[data-assets-part=\"wb-2\"] [data-assets-part-toggle]')?.click(); null"); await sleep(350);
-  const g1 = await app.evalJs(GROUPS);
+  await app.evalJs("document.querySelector('[data-source-group=\"boards\"] [data-source-toggle]')?.click(); null"); await sleep(350);
+  const g1 = await app.evalJs(KINDS);
   const r1 = await app.evalJs(PAGE);
-  await app.evalJs("document.querySelector('[data-assets-part=\"wb-1\"] [data-assets-part-toggle]')?.click(); null"); await sleep(350);
+  await app.evalJs("document.querySelector('[data-source-group=\"cards\"] [data-source-toggle]')?.click(); null"); await sleep(350);
   const r2 = await app.evalJs(PAGE);
   const same = await app.evalJs("!!(document.querySelector('.forward-only-editor') || {}).__baMark");
   await app.evalJs("document.getElementById('wz-tutor-tab-tutor')?.click(); null"); await sleep(300);
   await app.evalJs("document.getElementById('wz-tutor-tab-links')?.click(); null"); await sleep(400);
-  const g2 = await app.evalJs(GROUPS);
-  const a3w1 = g1.find((g) => g.id === 'wb-1'), a3w2 = g1.find((g) => g.id === 'wb-2');
-  ok('A3 pressing wb-2\'s head opens it (the Y board\'s head drawn) and wb-1 stays open; opened again, the tab starts with only wb-1 open',
-    !!a3w2 && a3w2.expanded === 'true' && a3w2.heads.includes('wb-y') && !!a3w1 && a3w1.expanded === 'true'
-      && g2.map((g) => `${g.id}:${g.expanded}`).join(',') === 'wb-1:true,wb-2:false', { g1, g2 });
+  const g2 = await app.evalJs(KINDS);
+  ok('A3-S [successor] groups start closed; pressing Boards opens it alone; what she opened is still open when the tab is drawn again',
+    gShut.every((g) => g.expanded === 'false') && g1.map((g) => g.expanded).join() === 'true,false,false' && g2.map((g) => g.expanded).join() === 'true,true,false', { gShut, g1, g2 });
+  await app.evalJs("document.querySelector('[data-source-group=\"linked\"] [data-source-toggle]')?.click(); null"); await sleep(300);
   ok('P1 the page\'s rects and editor node are the same with the groups opened and closed', r0 === r1 && r1 === r2 && same, { r0, r1, r2, same });
 
-  const a4 = await app.evalJs(`(() => { const b = document.querySelector('[data-assets-part="wb-1"] [data-back-asset][data-graft-box="x1"] [data-back-beside]'); if (!b) return null;
+  //>  const a4 = await app.evalJs(`(() => { const b = document.querySelector('[data-assets-part="wb-1"] [data-back-asset][data-graft-box="x1"] [data-back-beside]'); if (!b) return null;
+  const a4 = await app.evalJs(`(() => { const b = document.querySelector('[data-sources] [data-back-asset][data-graft-box="x1"] [data-back-beside]'); if (!b) return null;   // [successor selector: rows are grouped by kind]
     const vis = [...b.childNodes].filter((n) => n.nodeType === 3 ? (n.textContent || '').trim() : !(n.classList && n.classList.contains('wz-sr-only')) && n.tagName !== 'svg' && (n.textContent || '').trim()).length;
     return { svg: !!b.querySelector('svg'), visibleWords: vis, title: b.getAttribute('title'), label: b.getAttribute('aria-label') }; })()`);
   ok('A4 "Open Beside" is an icon (an svg, no visible word), its words on hover and for a screen reader',
     !!a4 && a4.svg && a4.visibleWords === 0 && a4.title === 'Open Beside' && /^Open Beside: /.test(a4.label || ''), a4);
 
-  const a5 = await app.evalJs(`(() => { const kinds = [...document.querySelectorAll('[data-assets-part="wb-1"] .wz-back-asset-kind, [data-assets-part] .wz-back-boardhead .wz-back-asset-kind')];
-    return kinds.map((k) => ({ icon: k.getAttribute('data-kind-icon'), svg: !!k.querySelector('svg'), title: k.getAttribute('title'), sr: ${txt("k.querySelector('.wz-sr-only')")} })); })()`);
-  const kindsOk = a5.length >= 3 && a5.every((k) => k.svg && k.title && k.title === k.sr) && a5.some((k) => k.icon === 'card' && k.title === 'Block') && a5.some((k) => k.icon === 'page' && k.title === 'Doc')
-    && a5.some((k) => k.icon === 'board' && k.title === 'Board') && !a5.some((k) => /graphic/i.test(k.icon || '') || /graphic/i.test(k.title || ''));
-  ok('A5 each kind is an icon with its word on hover and for a screen reader: Block, Doc, Board; no Graphic', kindsOk, a5);
+  // PARKED, NOT DELETED (PRESETS-B, Nov 30; Nick's Nov 30 review, section 10, ordered by Fable at 3:00 pm: Sources are grouped by KIND, each group closed unless she opened it before; the Plan Board is not
+  // listed there). The Nov 20 group per Section, its "+", its drop and the per-row kind icon are superseded. The old lines, verbatim, then their successors.
+  //>  const a5 = await app.evalJs(`(() => { const kinds = [...document.querySelectorAll('[data-assets-part="wb-1"] .wz-back-asset-kind, [data-assets-part] .wz-back-boardhead .wz-back-asset-kind')];
+  //>    return kinds.map((k) => ({ icon: k.getAttribute('data-kind-icon'), svg: !!k.querySelector('svg'), title: k.getAttribute('title'), sr: ${txt("k.querySelector('.wz-sr-only')")} })); })()`);
+  //>  const kindsOk = a5.length >= 3 && a5.every((k) => k.svg && k.title && k.title === k.sr) && a5.some((k) => k.icon === 'card' && k.title === 'Block') && a5.some((k) => k.icon === 'page' && k.title === 'Doc')
+  //>    && a5.some((k) => k.icon === 'board' && k.title === 'Board') && !a5.some((k) => /graphic/i.test(k.icon || '') || /graphic/i.test(k.title || ''));
+  //>  ok('A5 each kind is an icon with its word on hover and for a screen reader: Block, Doc, Board; no Graphic', kindsOk, a5);
+  const a5 = await app.evalJs(KINDS);
+  ok('A5-S [successor] each kind has its own drawing in its group head, beside its word: Boards, Blocks, Linked Pages',
+    a5.every((g) => g.icon) && a5.map((g) => g.name).join('|') === 'Boards|Blocks|Linked Pages', a5);
 
   // ---- SPLIT -----------------------------------------------------------------------------------------------------------------------------
   await openBuild(app, 'wb-1');
-  await app.evalJs("document.querySelector('[data-assets-part=\"wb-1\"] [data-back-asset][data-graft-box=\"x1\"] [data-back-beside]')?.click(); null"); await sleep(900);
+  //>  await app.evalJs("document.querySelector('[data-assets-part=\"wb-1\"] [data-back-asset][data-graft-box=\"x1\"] [data-back-beside]')?.click(); null"); await sleep(900);
+  await app.evalJs("document.querySelector('[data-sources] [data-back-asset][data-graft-box=\"x1\"] [data-back-beside]')?.click(); null"); await sleep(900);   // [successor selector]
   const h1 = await app.evalJs(`(() => { const st = document.querySelector('.desk-frame-stage[data-split="true"]'); if (!st) return null;
     // the asset's side is portalled into <body> (SplitHost), outside the stage: both are searched (Nov 20, Actions 44825171366: the stage alone found no side)
     const scrollers = [...st.querySelectorAll('*'), ...document.querySelectorAll('.wz-split-asset, .wz-split-asset *')].filter((e) => { const cs = getComputedStyle(e); return /auto|scroll/.test(cs.overflowY) && e.scrollHeight > e.clientHeight + 4; });
@@ -150,10 +186,16 @@ await withHarness(async (app) => {
 {
   const terms = fs.readFileSync(path.join(SRC, 'store', 'lexicon', 'terms.ts'), 'utf8');
   const canon = fs.readFileSync(path.join(SRC, 'store', 'lexicon', 'canonical', 'chrome.ts'), 'utf8');
-  const used = ['components/ConnectionsDrawerPanel.tsx', 'reorg/backMenu/AssetPartGroups.tsx', 'reorg/backMenu/AssetGroupsList.tsx'].map((f) => fs.existsSync(path.join(SRC, f)) ? fs.readFileSync(path.join(SRC, f), 'utf8') : '').join('\n');
-  const need = ['reorgAssetsHead', 'reorgAssetsPartToggle'];
+  // PARKED, NOT DELETED (PRESETS-B, Nov 30; Nick's Nov 30 review, section 10, ordered by Fable at 3:00 pm: Sources are grouped by KIND, each group closed unless she opened it before; the Plan Board is not
+  // listed there). The Nov 20 group per Section, its "+", its drop and the per-row kind icon are superseded. The old lines, verbatim, then their successors.
+  //>  const used = ['components/ConnectionsDrawerPanel.tsx', 'reorg/backMenu/AssetPartGroups.tsx', 'reorg/backMenu/AssetGroupsList.tsx'].map((f) => fs.existsSync(path.join(SRC, f)) ? fs.readFileSync(path.join(SRC, f), 'utf8') : '').join('\n');
+  //>  const need = ['reorgAssetsHead', 'reorgAssetsPartToggle'];
+  //>  const missing = need.filter((k) => !terms.includes(`'${k}'`) || !new RegExp(`\\b${k}:`).test(canon) || !used.includes(`'${k}'`));
+  //>  ok('W1 every new word is a lexicon key (terms.ts, the canonical table, used in the source); the head reads "Assets ({n})"', missing.length === 0 && canon.includes("reorgAssetsHead: 'Assets ({n})'"), { missing });
+  const used = ['components/ConnectionsDrawerPanel.tsx', 'reorg/backMenu/SourceList.tsx'].map((f) => fs.existsSync(path.join(SRC, f)) ? fs.readFileSync(path.join(SRC, f), 'utf8') : '').join('\n');
+  const need = ['reorgAssetsHead', 'reorgSourcesDocuments', 'reorgSourcesLinked'];
   const missing = need.filter((k) => !terms.includes(`'${k}'`) || !new RegExp(`\\b${k}:`).test(canon) || !used.includes(`'${k}'`));
-  ok('W1 every new word is a lexicon key (terms.ts, the canonical table, used in the source); the head reads "Assets ({n})"', missing.length === 0 && canon.includes("reorgAssetsHead: 'Assets ({n})'"), { missing });
+  ok('W1-S [successor] every new word is a lexicon key (terms.ts, the canonical table, used by the Sources tab); the head reads "Assets ({n})"', missing.length === 0 && canon.includes("reorgAssetsHead: 'Assets ({n})'"), { missing });
 }
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : '\n     ' + String(c.detail).slice(0, 1500)}`);
