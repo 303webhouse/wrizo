@@ -17,7 +17,7 @@ import {
   getSystemKind, reconcileSystemBoard, restoreEntry, getJournalEntryIncludingDeleted, subscribe,
   stashDeletedBoxes, restoreDeletedBox, purgeDeletedBox, getTombstonedBox, softDeleteEntry,
   purgeEntry, emptyTrash, getDeletedEntries, getTrashedCards,
-  getPairedPageId, pairBoardWithPage,
+  getPairedPageId,
   setPinDisplayed, toggleEntryLink, isCardLinkedToEntry, livePinFor, getLinkPeersByCard, addPageLink,
   boardNestChain, pinAspectFor, saveJournalEntry } from '../store/persistence';
 import { SURVEY_DRAG_TYPE } from './CascadeSurvey';
@@ -1440,14 +1440,14 @@ export function BoardEditor({ id }: { id: string }) {
 
   // a system board's Add-family tools are ABSENT, never inert; the mode bar has its own .board-mode-* classes, and the PAGE door is every board's one exit, never a tab [BoardEditor §53]
   const pairedPageId = isSystemBoard ? null : getPairedPageId(id);
-  // an unpaired board's PAGE door opens an unborn page linked back: a pin on a user board, the belonging origin on a system board (Journal, Shelf); Trash keeps the exit [BoardEditor §54]
+  // an unpaired board's PAGE door opens an unborn page linked back: the PAIR on a user board (Nov 30; it was a pin), the belonging origin on a system board (Journal, Shelf); Trash keeps the exit [BoardEditor §54]
   const unbornHrefFromThisBoard = (): string | null => {
     if (systemKind === 'trash') return null;
     if (systemKind === 'journal') return unbornHref({ origin: 'journal' });
     if (systemKind === 'shelf') return unbornHref({ origin: 'loose' });
     // ITEM 87 (clause 1) — a page opened FROM a board is a page to work on, so
     // this door declares Draft too, the same as the cascade's New Page.
-    return unbornHref({ origin: 'loose', binderId: project?.id ?? null, pinBoardId: id });
+    return unbornHref({ origin: 'loose', binderId: project?.id ?? null, pairBoardId: id });
   };
   const travelToPage = () => {
     flushNow();
@@ -1480,15 +1480,9 @@ export function BoardEditor({ id }: { id: string }) {
   const fromPage = fromSt?.fromBoardId && fromSt.fromBoardId !== id ? getJournalEntry(fromSt.fromBoardId) : null;
   const placeCameFrom: CameFrom | null = fromPage && fromPage.pageType !== 'board' ? { entryId: fromPage.id, title: fromSt?.fromBoardTitle || boardName(fromPage.text, 'Untitled') } : null;
 
-  // Board-side explicit pairing (S2 — "an existing board gains a Write face
-  // only by explicit pairing from its side"): v1 uses the brief's create-new
-  // branch (a fresh loose page becomes this board's page face). A full page
-  // chooser is a follow-up; the 1:1 guard lives in pairBoardWithPage.
-  const pairWithNewPage = () => {
-    const page = createLooseHomePage();
-    pairBoardWithPage(id, page.id);
-    setBoxes(prev => prev.slice()); // nudge a re-render so the PAGE → door resolves
-  };
+  // Board-side explicit pairing ("Start Pages"): the same door as "Pages ->" on an unpaired board. Until Nov 30 it saved an empty page at once; now nothing is saved until her first word, and that word saves
+  // the page paired with this board (store/unbornPage.ts birth). The 1:1 guard lives in pairBoardWithPage.
+  const pairWithNewPage = () => travelToPage();
   // the mode bar renders on every board, its tabs only on a non-system board (role=tablist only when they are present); nestChain is this board's crumb [BoardEditor §55]
   const nestChain = boardNestChain(id);
 
