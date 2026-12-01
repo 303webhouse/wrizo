@@ -13,6 +13,7 @@
 //   S1  a press on the page's scrollbar draws nothing
 //   S2  scrolled, a margin stroke moves with the text (seen at its new place, gone from the old)
 //   F1  in Free Write (the Typewriter's zoom) the margin stroke is painted at its place (read from the paper layer: the Typewriter fades what is far from the writing line)
+//   M0  back from Free Write, where the Front menu closes and the page may widen, the margin stroke is seen at its new place beside the column (read again from the page as it stands)
 //   M1  with the pen down, a margin stroke armed by a double-click and dragged far left stops at the PAPER's edge
 //
 // Run (a box turn, or the Actions harness):  node apps/desktop/scripts/harness/ink-paper-edge.mjs
@@ -151,20 +152,31 @@ await withHarness(async (app) => {
 
     const all0 = await strokes(app, id);
     const li = all0.findIndex((s) => s.points.every((p) => p.x < 0));
-    await app.doubleClick(spot.L.x, spot.L.y); await sleep(450);
-    await app.mouseDown(spot.L.x, spot.L.y);
-    for (let i = 1; i <= 10; i += 1) { await app.mouseMove(spot.L.x - (600 * i) / 10, spot.L.y); await sleep(16); }
-    await app.mouseUp(spot.L.x - 600, spot.L.y); await sleep(800);
+    // The round trip leaves the Front menu closed. At 1600 px or less an open one narrows the page (Nick, Nov 30: it is now as wide as the Back), so the page may have grown since `g` and `spot`
+    // were read, and her stroke stands elsewhere on the screen. PARKED (Dec 1), the press and the edge read from the first geometry:
+    //   await app.doubleClick(spot.L.x, spot.L.y); await sleep(450);
+    //   await app.mouseDown(spot.L.x, spot.L.y);
+    //   for (let i = 1; i <= 10; i += 1) { await app.mouseMove(spot.L.x - (600 * i) / 10, spot.L.y); await sleep(16); }
+    //   await app.mouseUp(spot.L.x - 600, spot.L.y); await sleep(800);
+    //   const edge = (g.page.l - g.sheet.l) / g.sheet.w;
+    // SUCCESSOR: both are read again from the page as it stands now, and the stroke must be seen there first.
+    const g1 = await app.evalJs(GEOM);
+    const here = li >= 0 ? toScreen(g1, all0[li].points[Math.floor(all0[li].points.length / 2)]) : spot.L;
+    ok(on('M0 back in Draft the margin stroke is seen at its place on the page as it now stands, still beside the column'), li >= 0 && here.x < g1.sheet.l && here.x > g1.page.l && await seen(app, here.x, here.y), { here, was: spot.L, page: g1.page, sheet: g1.sheet });
+    await app.doubleClick(here.x, here.y); await sleep(450);
+    await app.mouseDown(here.x, here.y);
+    for (let i = 1; i <= 10; i += 1) { await app.mouseMove(here.x - (600 * i) / 10, here.y); await sleep(16); }
+    await app.mouseUp(here.x - 600, here.y); await sleep(800);
     const all1 = await strokes(app, id);
     const x0 = (s) => Math.min(...s.points.map((p) => p.x));
-    const edge = (g.page.l - g.sheet.l) / g.sheet.w;
+    const edge = (g1.page.l - g1.sheet.l) / g1.sheet.w;
     ok(on('M1 a margin stroke armed by a double-click and dragged far left stops at the PAPER\'s edge'), li >= 0 && !!all1[li] && all1.length === all0.length && x0(all1[li]) < x0(all0[li]) - 0.005 && x0(all1[li]) >= edge - 0.004 && x0(all1[li]) <= edge + 0.02,
-      { edge, was: li >= 0 && x0(all0[li]), now: li >= 0 && all1[li] && x0(all1[li]), strokes: [all0.length, all1.length], permission: await app.evalJs("document.querySelector('.ink-committed')?.dataset.inkPermission") });
+      { edge, here, was: li >= 0 && x0(all0[li]), now: li >= 0 && all1[li] && x0(all1[li]), strokes: [all0.length, all1.length], permission: await app.evalJs("document.querySelector('.ink-committed')?.dataset.inkPermission") });
   }
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : '\n     ' + String(c.detail).slice(0, 900)}`);
-const EXPECTED = 3 * 12;
+const EXPECTED = 3 * 13;
 const pass = checks.length === EXPECTED && checks.every((c) => c.pass);
 console.log(pass
   ? `\nINK-PAPER-EDGE VERIFY: PASS (${checks.length} checks)`
