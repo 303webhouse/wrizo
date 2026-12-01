@@ -46,7 +46,7 @@ const click = (sel) => `(() => { const b = document.querySelector(${q(sel)}); if
 async function seed(app) {
   await app.emulateDpr(1, 1920, 1080);
   await app.goto('/');
-  await app.evalJs(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','4'); null`);
+  await app.evalJs(`localStorage.clear(); localStorage.setItem('wz.sources.open', JSON.stringify(['boards','cards','documents','images','linked'])); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','4'); null`);
   await app.reload();
   await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'Desk' });
   try { await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 }); } catch { /* the checks record what follows */ }
@@ -92,10 +92,16 @@ async function partsTab(app) {
   await app.evalJs("document.getElementById('wz-sliver-tab-parts')?.click(); null"); await sleep(400);
 }
 // the order of the docs in a Part's list (rows whose entry is one of the sort fixture's)
-const DOCS_OF = (part) => `[...document.querySelectorAll('[data-assets-part="${part}"] [data-back-asset][data-graft-entry]')].map((r) => r.getAttribute('data-graft-entry')).filter((id) => /^wa-d[ABC]$/.test(id)).map((id) => id.slice(-1)).join('')`;
+  // PARKED, NOT DELETED (PRESETS-B, Nov 30; Nick's Nov 30 review, section 10, ordered by Fable at 3:00 pm: Sources are grouped by KIND, each group closed unless she opened it before; the Plan Board is not
+  // listed there). The Nov 20 group per Section, its "+", its drop and the per-row kind icon are superseded. The old lines, verbatim, then their successors.
+  //>const DOCS_OF = (part) => `[...document.querySelectorAll('[data-assets-part="${part}"] [data-back-asset][data-graft-entry]')].map((r) => r.getAttribute('data-graft-entry')).filter((id) => /^wa-d[ABC]$/.test(id)).map((id) => id.slice(-1)).join('')`;
+const DOCS_OF = (part) => `[...document.querySelectorAll('[data-sources] [data-source-group=linked] [data-back-asset][data-source-owner="${part}"][data-graft-entry]')].map((r) => r.getAttribute('data-graft-entry')).filter((id) => /^wa-d[ABC]$/.test(id)).map((id) => id.slice(-1)).join('')`;
 // a Part's own page links, read through the store's seam (the cache, never storage: no flush to wait for)
 const LINKS = (id) => `(window.wrizoPageLinksOf(${q(id)}) || []).filter((l) => !l.deletedAt).map((l) => l.bEntryId)`;
-const DOC_ROWS = "[...document.querySelectorAll('[data-assets-doc] [data-back-asset][data-graft-entry]')].map((r) => r.getAttribute('data-graft-entry'))";
+  // PARKED, NOT DELETED (PRESETS-B, Nov 30; Nick's Nov 30 review, section 10, ordered by Fable at 3:00 pm: Sources are grouped by KIND, each group closed unless she opened it before; the Plan Board is not
+  // listed there). The Nov 20 group per Section, its "+", its drop and the per-row kind icon are superseded. The old lines, verbatim, then their successors.
+  //>const DOC_ROWS = "[...document.querySelectorAll('[data-assets-doc] [data-back-asset][data-graft-entry]')].map((r) => r.getAttribute('data-graft-entry'))";
+const DOC_ROWS = "[...document.querySelectorAll('[data-sources] [data-back-asset][data-source-owner=doc][data-graft-entry]')].map((r) => r.getAttribute('data-graft-entry'))";
 const HEAD = "((document.querySelector('[data-back-assets-head]') || {}).textContent || '').replace(/\\s+/g, ' ').trim()";
 async function openMenu(app, target) {
   await app.evalJs(click(`[data-assets-add="${target}"]`)); await sleep(350);
@@ -114,14 +120,22 @@ await withHarness(async (app) => {
   await openBuild(app, 'wa-1');
 
   // ---- MENU ------------------------------------------------------------------------------------------------------------------------------
-  const m1a = await app.evalJs(`(() => { const d = document.querySelector('[data-assets-add="doc"]'), p = document.querySelector('[data-assets-part="wa-1"] [data-assets-add="wa-1"]');
-    return { doc: d ? { tag: d.tagName, label: d.getAttribute('aria-label') } : null, part: p ? { tag: p.tagName, label: p.getAttribute('aria-label') } : null }; })()`);
-  await openMenu(app, 'wa-1');
+  // PARKED, NOT DELETED (PRESETS-B, Nov 30; Nick's Nov 30 review, section 10, ordered by Fable at 3:00 pm: Sources are grouped by KIND, each group closed unless she opened it before; the Plan Board is not
+  // listed there). The Nov 20 group per Section, its "+", its drop and the per-row kind icon are superseded. The old lines, verbatim, then their successors.
+  //>  const m1a = await app.evalJs(`(() => { const d = document.querySelector('[data-assets-add="doc"]'), p = document.querySelector('[data-assets-part="wa-1"] [data-assets-add="wa-1"]');
+  //>    return { doc: d ? { tag: d.tagName, label: d.getAttribute('aria-label') } : null, part: p ? { tag: p.tagName, label: p.getAttribute('aria-label') } : null }; })()`);
+  //>  await openMenu(app, 'wa-1');
+  //>  const m1b = await app.evalJs("[...document.querySelectorAll('[data-assets-add-menu] [data-add-kind]')].map((b) => [b.getAttribute('data-add-kind'), (b.textContent || '').trim()])");
+  //>  await app.evalJs(click('[data-assets-add="wa-1"]')); await sleep(250);
+  //>  ok('M1 the Assets head carries a "+" for the whole Doc and her Part\'s head its own, each named for a screen reader; the menu reads New Board, Existing Board, New Doc, Existing Doc and nothing else',
+  //>    !!m1a.doc && m1a.doc.tag === 'BUTTON' && /Add an Asset/.test(m1a.doc.label || '') && !!m1a.part && m1a.part.tag === 'BUTTON' && /Add an Asset/.test(m1a.part.label || '') && /Chapter one/.test(m1a.part.label || '')
+  //>      && JSON.stringify(m1b) === JSON.stringify([['new-board', 'New Board'], ['existing-board', 'Existing Board'], ['new-doc', 'New Doc'], ['existing-doc', 'Existing Doc']]), { ids, m1a, m1b });
+  const m1a = await app.evalJs(`(() => { const all = [...document.querySelectorAll('[data-sources] [data-assets-add]')]; return { n: all.length, target: all[0]?.getAttribute('data-assets-add'), label: all[0]?.getAttribute('aria-label') }; })()`);
+  await openMenu(app, 'doc');
   const m1b = await app.evalJs("[...document.querySelectorAll('[data-assets-add-menu] [data-add-kind]')].map((b) => [b.getAttribute('data-add-kind'), (b.textContent || '').trim()])");
-  await app.evalJs(click('[data-assets-add="wa-1"]')); await sleep(250);
-  ok('M1 the Assets head carries a "+" for the whole Doc and her Part\'s head its own, each named for a screen reader; the menu reads New Board, Existing Board, New Doc, Existing Doc and nothing else',
-    !!m1a.doc && m1a.doc.tag === 'BUTTON' && /Add an Asset/.test(m1a.doc.label || '') && !!m1a.part && m1a.part.tag === 'BUTTON' && /Add an Asset/.test(m1a.part.label || '') && /Chapter one/.test(m1a.part.label || '')
-      && JSON.stringify(m1b) === JSON.stringify([['new-board', 'New Board'], ['existing-board', 'Existing Board'], ['new-doc', 'New Doc'], ['existing-doc', 'Existing Doc']]), { ids, m1a, m1b });
+  await app.evalJs(click('[data-assets-add="doc"]')); await sleep(250);
+  ok('M1-S [successor] the Sources head carries one "+", named for a screen reader; the menu reads New Board, Existing Board, New Doc, Existing Doc and nothing else',
+    m1a.n === 1 && m1a.target === 'doc' && /Add an Asset/.test(m1a.label || '') && JSON.stringify(m1b) === JSON.stringify([['new-board', 'New Board'], ['existing-board', 'Existing Board'], ['new-doc', 'New Doc'], ['existing-doc', 'Existing Doc']]), { ids, m1a, m1b });
 
   // ---- SORT ------------------------------------------------------------------------------------------------------------------------------
   const order = {};
@@ -141,7 +155,11 @@ await withHarness(async (app) => {
   // ---- PART: Existing Board ----------------------------------------------------------------------------------------------------------------
   const r0 = await app.evalJs(PAGE);
   await app.evalJs("(() => { const n = document.querySelector('.forward-only-editor'); if (n) n.__apMark = 1; return null; })()");
-  await openMenu(app, 'wa-1');
+  // PARKED, NOT DELETED (PRESETS-B, Nov 30; Nick's Nov 30 review, section 10, ordered by Fable at 3:00 pm: Sources are grouped by KIND, each group closed unless she opened it before; the Plan Board is not
+  // listed there). The Nov 20 group per Section, its "+", its drop and the per-row kind icon are superseded. The old lines, verbatim, then their successors.
+  //>  await openMenu(app, 'wa-1');
+  //>  const r1 = await app.evalJs(PAGE);
+  await openMenu(app, 'doc');
   const r1 = await app.evalJs(PAGE);
   await pickKind(app, 'existing-board');
   const boardsListed = await app.evalJs(PICKER);
@@ -149,12 +167,20 @@ await withHarness(async (app) => {
   await app.evalJs(click('[data-assets-picker] [data-assets-pick][data-graft-entry="wa-b2"]')); await sleep(500);
   const r3 = await app.evalJs(PAGE);
   const kept = await app.evalJs("!!(document.querySelector('.forward-only-editor') || {}).__apMark");
-  const m2 = { links: await app.evalJs(LINKS('wa-1')), head: await app.evalJs("!!document.querySelector('[data-assets-part=\"wa-1\"] [data-back-board=\"wa-b2\"]')") };
+  // PARKED, NOT DELETED (PRESETS-B, Nov 30; Nick's Nov 30 review, section 10, ordered by Fable at 3:00 pm: Sources are grouped by KIND, each group closed unless she opened it before; the Plan Board is not
+  // listed there). The Nov 20 group per Section, its "+", its drop and the per-row kind icon are superseded. The old lines, verbatim, then their successors.
+  //>  const m2 = { links: await app.evalJs(LINKS('wa-1')), head: await app.evalJs("!!document.querySelector('[data-assets-part=\"wa-1\"] [data-back-board=\"wa-b2\"]')") };
+  //>  await app.evalJs("document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); null"); await sleep(250);
+  //>  ok('M2 Existing Board from her Part\'s "+": the picker lists boards only; a pick makes wa-1\'s own page link to it and its group is drawn',
+  //>    boardsListed.includes('wa-b1') && boardsListed.includes('wa-b2') && !boardsListed.some((id) => /^wa-d/.test(id)) && m2.links.includes('wa-b2') && m2.head, { boardsListed, m2 });
+  //>  ok('P1 the page\'s rects and editor node are the same across opening the menu, the picker and a pick (the pick having landed)',
+  //>    !!r0 && r0 === r1 && r1 === r2 && r2 === r3 && kept && m2.links.includes('wa-b2'), { r0, r1, r2, r3, kept });
+  const m2 = { assets: await app.evalJs("(window.wrizoDocSettings?.of('wa-1')?.assets || []).map((a) => a.entryId)"), links: await app.evalJs(LINKS('wa-1')), head: await app.evalJs("!!document.querySelector('[data-sources] [data-back-board=\\\"wa-b2\\\"]')") };
   await app.evalJs("document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); null"); await sleep(250);
-  ok('M2 Existing Board from her Part\'s "+": the picker lists boards only; a pick makes wa-1\'s own page link to it and its group is drawn',
-    boardsListed.includes('wa-b1') && boardsListed.includes('wa-b2') && !boardsListed.some((id) => /^wa-d/.test(id)) && m2.links.includes('wa-b2') && m2.head, { boardsListed, m2 });
-  ok('P1 the page\'s rects and editor node are the same across opening the menu, the picker and a pick (the pick having landed)',
-    !!r0 && r0 === r1 && r1 === r2 && r2 === r3 && kept && m2.links.includes('wa-b2'), { r0, r1, r2, r3, kept });
+  ok('M2-S [successor] Existing Board from the "+": the picker lists boards only; a pick makes it the Doc\'s own source and it is listed under Boards',
+    boardsListed.includes('wa-b1') && boardsListed.includes('wa-b2') && !boardsListed.some((id) => /^wa-d/.test(id)) && m2.assets.includes('wa-b2') && m2.head, { boardsListed, m2 });
+  ok('P1-S [successor] the page\'s rects and editor node are the same across opening the menu, the picker and a pick (the pick having landed)',
+    !!r0 && r0 === r1 && r1 === r2 && r2 === r3 && kept && m2.assets.includes('wa-b2'), { r0, r1, r2, r3, kept });
 
   // ---- DOC: Existing Doc -------------------------------------------------------------------------------------------------------------------
   await openMenu(app, 'doc');
@@ -168,31 +194,53 @@ await withHarness(async (app) => {
   const DOC_ASSETS = "(() => { const D = window.wrizoDocSettings; if (!D) return { seam: false }; const s = D.of('wa-1') || {}; return { seam: true, assets: s.assets ?? null }; })()";
   const m3 = { stored: await app.evalJs(DOC_ASSETS), rows: await app.evalJs(DOC_ROWS), head: await app.evalJs(HEAD), wa1: await app.evalJs(LINKS('wa-1')) };
   const a3 = m3.stored.assets;
-  ok('M3 Existing Doc from the Doc\'s "+": the picker lists docs only; a pick writes docSettings.assets = [{ entryId, at }], the Doc\'s list draws it, "Assets (n)" counts it, and her Part gains no link',
-    docsListed.includes('wa-d3') && !docsListed.some((id) => /^wa-b/.test(id)) && Array.isArray(a3) && a3.length === 1 && a3[0].entryId === 'wa-d3' && !!a3[0].at
-      && JSON.stringify(Object.keys(a3[0]).sort()) === JSON.stringify(['at', 'entryId']) && m3.rows.includes('wa-d3') && m3.head === 'Assets (5)' && !m3.wa1.includes('wa-d3'), { docsListed, m3 });
+  // PARKED, NOT DELETED (PRESETS-B, Nov 30; Nick's Nov 30 review, section 10, ordered by Fable at 3:00 pm: Sources are grouped by KIND, each group closed unless she opened it before; the Plan Board is not
+  // listed there). The Nov 20 group per Section, its "+", its drop and the per-row kind icon are superseded. The old lines, verbatim, then their successors.
+  //>  ok('M3 Existing Doc from the Doc\'s "+": the picker lists docs only; a pick writes docSettings.assets = [{ entryId, at }], the Doc\'s list draws it, "Assets (n)" counts it, and her Part gains no link',
+  //>    docsListed.includes('wa-d3') && !docsListed.some((id) => /^wa-b/.test(id)) && Array.isArray(a3) && a3.length === 1 && a3[0].entryId === 'wa-d3' && !!a3[0].at
+  //>      && JSON.stringify(Object.keys(a3[0]).sort()) === JSON.stringify(['at', 'entryId']) && m3.rows.includes('wa-d3') && m3.head === 'Assets (5)' && !m3.wa1.includes('wa-d3'), { docsListed, m3 });
+  ok('M3-S [successor] Existing Doc from the "+": the picker lists docs only; a pick adds { entryId, at } to docSettings.assets, it is listed, "Assets (n)" counts it, and her Part gains no link',
+    docsListed.includes('wa-d3') && !docsListed.some((id) => /^wa-b/.test(id)) && Array.isArray(a3) && a3.length === 2 && a3.map((a) => a.entryId).join() === 'wa-b2,wa-d3' && a3.every((a) => !!a.at && JSON.stringify(Object.keys(a).sort()) === JSON.stringify(['at', 'entryId']))
+      && m3.rows.includes('wa-d3') && m3.head === 'Assets (5)' && !m3.wa1.includes('wa-d3'), { docsListed, m3 });
 
   // ---- DRAG into a Part (the Parts tab) ----------------------------------------------------------------------------------------------------
   await partsTab(app);
-  const d2 = await app.evalJs(DRAG('[data-assets-doc] [data-back-asset][data-graft-entry="wa-d3"]', '.wz-sliver [data-reorg-parts] [data-part-row="wa-2"]')); await sleep(400);
-  const d1 = await app.evalJs(DRAG('[data-assets-doc] [data-back-asset][data-graft-entry="wa-d3"]', '.wz-sliver [data-reorg-parts] [data-part-row="wa-1"]')); await sleep(400);
+  //>  const d2 = await app.evalJs(DRAG('[data-assets-doc] [data-back-asset][data-graft-entry="wa-d3"]', '.wz-sliver [data-reorg-parts] [data-part-row="wa-2"]')); await sleep(400);
+  //>  const d1 = await app.evalJs(DRAG('[data-assets-doc] [data-back-asset][data-graft-entry="wa-d3"]', '.wz-sliver [data-reorg-parts] [data-part-row="wa-1"]')); await sleep(400);
+  const d2 = await app.evalJs(DRAG('[data-sources] [data-back-asset][data-source-owner="doc"][data-graft-entry="wa-d3"]', '.wz-sliver [data-reorg-parts] [data-part-row="wa-2"]')); await sleep(400);   // [successor selectors]
+  const d1 = await app.evalJs(DRAG('[data-sources] [data-back-asset][data-source-owner="doc"][data-graft-entry="wa-d3"]', '.wz-sliver [data-reorg-parts] [data-part-row="wa-1"]')); await sleep(400);
   const m4 = { wa2: await app.evalJs(LINKS('wa-2')), wa1: await app.evalJs(LINKS('wa-1')), rows: await app.evalJs(DOC_ROWS), stored: await app.evalJs(DOC_ASSETS),
     said: await app.evalJs("((document.querySelector('[data-parts-said]') || {}).textContent || '').trim()") };
   ok('M4 dragging the Doc-level row onto a Part in the Parts tab connects it there (a page link), her own Part included; it stays in the Doc\'s list and in docSettings.assets',
     m4.wa2.includes('wa-d3') && m4.wa1.includes('wa-d3') && m4.rows.includes('wa-d3') && Array.isArray(m4.stored.assets) && m4.stored.assets.some((a) => a.entryId === 'wa-d3'), { d2, d1, m4 });
 
-  // ---- NEW Doc from a Part's "+" (wa-2 is listed now: it has an asset) ------------------------------------------------------------------------
+  // PARKED, NOT DELETED (PRESETS-B, Nov 30; Nick's Nov 30 review, section 10, ordered by Fable at 3:00 pm: Sources are grouped by KIND, each group closed unless she opened it before; the Plan Board is not
+  // listed there). The Nov 20 group per Section, its "+", its drop and the per-row kind icon are superseded. The old lines, verbatim, then their successors.
+  //>  // ---- NEW Doc from a Part's "+" (wa-2 is listed now: it has an asset) ------------------------------------------------------------------------
+  //>  await openBuild(app, 'wa-1');
+  //>  await openMenu(app, 'wa-2');
+  //>  await pickKind(app, 'new-doc');
+  //>  const nav5 = await app.evalJs("({ hash: location.hash, from: (history.state && history.state.usr && history.state.usr.fromBoardId) || null })");
+  //>  await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'the new page', timeout: 8000 }).catch(() => {});
+  //>  await app.evalJs("document.querySelector('.forward-only-editor')?.focus(); null"); await sleep(200);
+  //>  await app.typeKeys('Fresh'); await sleep(1500);
+  //>  const born = await app.evalJs("(() => { const m = /#\\/page\\/([^/?#]+)/.exec(location.hash); return m ? decodeURIComponent(m[1]) : null; })()");
+  //>  const m5 = { born, wa2: await app.evalJs(LINKS('wa-2')) };
+  //>  ok('M5 New Doc from a Part\'s "+" opens a new page with the way back to her page; born on its first keystroke, it is that Part\'s asset (its page link)',
+  //>    /#\/page\/new\?/.test(nav5.hash) && /[?&]ap=wa-2\b/.test(nav5.hash) && nav5.from === 'wa-1' && !!born && born !== 'new' && m5.wa2.includes(born), { nav5, m5 });
+  // ---- successor: NEW Doc from the "+" -----------------------------------------------------------------------------------------------------
   await openBuild(app, 'wa-1');
-  await openMenu(app, 'wa-2');
+  await openMenu(app, 'doc');
   await pickKind(app, 'new-doc');
   const nav5 = await app.evalJs("({ hash: location.hash, from: (history.state && history.state.usr && history.state.usr.fromBoardId) || null })");
   await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'the new page', timeout: 8000 }).catch(() => {});
   await app.evalJs("document.querySelector('.forward-only-editor')?.focus(); null"); await sleep(200);
   await app.typeKeys('Fresh'); await sleep(1500);
   const born = await app.evalJs("(() => { const m = /#\\/page\\/([^/?#]+)/.exec(location.hash); return m ? decodeURIComponent(m[1]) : null; })()");
-  const m5 = { born, wa2: await app.evalJs(LINKS('wa-2')) };
-  ok('M5 New Doc from a Part\'s "+" opens a new page with the way back to her page; born on its first keystroke, it is that Part\'s asset (its page link)',
-    /#\/page\/new\?/.test(nav5.hash) && /[?&]ap=wa-2\b/.test(nav5.hash) && nav5.from === 'wa-1' && !!born && born !== 'new' && m5.wa2.includes(born), { nav5, m5 });
+  await app.waitFor("typeof window.wrizoDocSettings === 'object' && !!window.wrizoDocSettings", { label: 'the Doc settings seam', timeout: 8000 }).catch(() => {});
+  const m5 = { born, assets: await app.evalJs("(window.wrizoDocSettings?.of('wa-1')?.assets || []).map((a) => a.entryId)") };
+  ok('M5-S [successor] New Doc from the "+" opens a new page with the way back to her page; born on its first keystroke, it is the Doc\'s own source',
+    /#\/page\/new\?/.test(nav5.hash) && /[?&]ad=wa-1\b/.test(nav5.hash) && nav5.from === 'wa-1' && !!born && born !== 'new' && m5.assets.includes(born), { nav5, m5 });
 
   // ---- NEW Board from the Doc's "+" ------------------------------------------------------------------------------------------------------
   await openBuild(app, 'wa-1');

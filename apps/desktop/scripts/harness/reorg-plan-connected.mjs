@@ -34,7 +34,7 @@ const GROUPS = "(() => [...document.querySelectorAll('[data-back-plan] [data-pla
 async function seed(app) {
   await app.emulateDpr(1, 1366, 768);
   await app.goto('/');
-  await app.evalJs("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','4')");
+  await app.evalJs("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wz.sources.open', JSON.stringify(['boards','cards','documents','images','linked'])); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','4')");
   await app.reload();
   await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'Desk' });
   try { await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 }); } catch { /* the checks record what follows */ }
@@ -74,21 +74,38 @@ const openDrawer = async (app) => {
 const planTab = async (app) => { await app.evalJs("document.getElementById('wz-tutor-tab-plan')?.click()"); await sleep(500); };
 const click = (app, sel) => app.evalJs(`(() => { const b = document.querySelector(${q(sel)}); if (!b) return false; b.click(); return true; })()`);
 const names = (g) => (g ? g.rows.map((r) => r.name).join('|') : null);
+const sourcesTab = async (app) => { await app.evalJs("document.getElementById('wz-tutor-tab-links')?.click()"); await sleep(500); };
+const SOURCES = "(() => ({ boards: [...document.querySelectorAll('[data-sources] [data-back-board]')].map((r) => ({ id: r.dataset.backBoard, name: (r.querySelector('[data-back-board-name]') || {}).textContent, open: !!r.querySelector('[data-back-open-board]') })), cards: [...document.querySelectorAll('[data-sources] [data-source-group=cards] [data-back-asset] .wz-graft-title')].map((e) => e.textContent) }))()";
 
 await withHarness(async (app) => {
   await seed(app);
 
-  // ---- C1 / C2 / C3 ----
+  // PARKED, NOT DELETED (PRESETS-B, Nov 30; Nick's Nov 30 review, section 10, as Fable ordered it at 3:00 pm: "Every Board that isn't the Plan Board is listed in Sources"; the Wrizors' Plan frame shows the Plan Board alone).
+  // The Nov 21 ruling these held (other boards' cards as groups below the Plan's rows) is superseded. The old lines, verbatim, then their successors.
+  //   // ---- C1 / C2 / C3 ----
+  //   await openPage(app, 'cn-1'); await openDrawer(app); await planTab(app);
+  //   const own = await app.evalJs(OWN);
+  //   const groups = await app.evalJs(GROUPS);
+  //   const gx = groups.find((g) => g.board === 'cn-x'), gy = groups.find((g) => g.board === 'cn-y');
+  //   ok("C1 the Plan lists its own rows first (Alpha, Beta, numbered 1, 2), then the groups in the Assets tab's order (cn-y, which holds a card linked to the Page, then cn-x, linked whole); the unconnected cn-z is not there",
+  //     own.map((r) => `${r.num} ${r.name}`).join('|') === '1 Alpha|2 Beta' && groups.map((g) => g.board).join() === 'cn-y,cn-x', { own, groups: groups.map((g) => g.board) });
+  //   ok("C2 a group is headed by its board's name with an Open door and lists ALL its cards in that board's own order (cn-x: first, second, third; cn-y: other, linked)",
+  //     !!gx && !!gy && gx.head === 'X board' && gx.open && names(gx) === 'X first|X second|X third' && gy.head === 'Y board' && gy.open && names(gy) === 'Y other|Y linked', { gx, gy });
+  //   ok('C3 a group\'s rows are a view: no up, down, indent, outdent or remove, no rename field; each has the "-> Part" door',
+  //     !!gx && !!gy && [...gx.rows, ...gy.rows].every((r) => r.ctl === 0 && r.editable === false && r.door === true), { gx: gx && gx.rows.map((r) => [r.ctl, r.editable, r.door]) });
+
+  // ---- successors C1-S / C2-S / C3-S ----
   await openPage(app, 'cn-1'); await openDrawer(app); await planTab(app);
   const own = await app.evalJs(OWN);
-  const groups = await app.evalJs(GROUPS);
-  const gx = groups.find((g) => g.board === 'cn-x'), gy = groups.find((g) => g.board === 'cn-y');
-  ok("C1 the Plan lists its own rows first (Alpha, Beta, numbered 1, 2), then the groups in the Assets tab's order (cn-y, which holds a card linked to the Page, then cn-x, linked whole); the unconnected cn-z is not there",
-    own.map((r) => `${r.num} ${r.name}`).join('|') === '1 Alpha|2 Beta' && groups.map((g) => g.board).join() === 'cn-y,cn-x', { own, groups: groups.map((g) => g.board) });
-  ok("C2 a group is headed by its board's name with an Open door and lists ALL its cards in that board's own order (cn-x: first, second, third; cn-y: other, linked)",
-    !!gx && !!gy && gx.head === 'X board' && gx.open && names(gx) === 'X first|X second|X third' && gy.head === 'Y board' && gy.open && names(gy) === 'Y other|Y linked', { gx, gy });
-  ok('C3 a group\'s rows are a view: no up, down, indent, outdent or remove, no rename field; each has the "-> Part" door',
-    !!gx && !!gy && [...gx.rows, ...gy.rows].every((r) => r.ctl === 0 && r.editable === false && r.door === true), { gx: gx && gx.rows.map((r) => [r.ctl, r.editable, r.door]) });
+  const planGroups = (await app.evalJs(GROUPS)).length;
+  await sourcesTab(app);
+  const src1 = await app.evalJs(SOURCES);
+  ok("C1-S [successor] the Plan lists its own rows alone (Alpha, Beta, numbered 1, 2); the other connected boards are listed in Sources (cn-y and cn-x), never the Plan Board, never the unconnected cn-z",
+    own.map((r) => `${r.num} ${r.name}`).join('|') === '1 Alpha|2 Beta' && planGroups === 0 && [...src1.boards.map((b) => b.id)].sort().join() === 'cn-x,cn-y', { own, planGroups, src1 });
+  ok("C2-S [successor] each board listed in Sources carries its name and an Open door",
+    src1.boards.length === 2 && src1.boards.every((b) => b.open) && src1.boards.map((b) => b.name).sort().join('|') === 'X board|Y board', { boards: src1.boards });
+  ok("C3-S [successor] Sources lists the card linked to the Page (Y linked) and the Plan Board's own two, and no card of another board that nothing links",
+    [...src1.cards].sort().join('|') === 'Alpha|Beta|Y linked', { cards: src1.cards });
 
   // ---- C5 ----
   const before = await app.evalJs(STORE());
@@ -98,28 +115,45 @@ await withHarness(async (app) => {
   ok("C5 nothing new is saved: looking writes nothing, and a group's card is not copied onto the Page's own board (it still holds exactly Alpha and Beta)",
     before === after && ((ownBoard && ownBoard.boxes) || []).filter((b) => !b.deletedAt).map((b) => b.text).join('|') === 'Alpha|Beta', { same: before === after });
 
-  // ---- C6 ----
-  const x1 = await click(app, '[data-plan-group="cn-x"] [data-plan-row="x1"] [data-plan-part]');
-  await app.waitFor("location.hash.indexOf('/page/new') >= 0", { timeout: 8000, label: 'a fresh page' }).catch(() => {});
-  await sleep(700);
-  const hash = await app.evalJs('location.hash');
-  const hp = new URLSearchParams(hash.split('?')[1] || '');
+  // PARKED, NOT DELETED (PRESETS-B, Nov 30; Nick's Nov 30 review, section 10, as Fable ordered it at 3:00 pm: "Every Board that isn't the Plan Board is listed in Sources"; the Wrizors' Plan frame shows the Plan Board alone).
+  // The Nov 21 ruling these held (other boards' cards as groups below the Plan's rows) is superseded. The old lines, verbatim, then their successors.
+  //   // ---- C6 ----
+  //   const x1 = await click(app, '[data-plan-group="cn-x"] [data-plan-row="x1"] [data-plan-part]');
+  //   await app.waitFor("location.hash.indexOf('/page/new') >= 0", { timeout: 8000, label: 'a fresh page' }).catch(() => {});
+  //   await sleep(700);
+  //   const hash = await app.evalJs('location.hash');
+  //   const hp = new URLSearchParams(hash.split('?')[1] || '');
+  //   await openPage(app, 'cn-e'); await openDrawer(app); await planTab(app);
+  //   const emptyLine = await app.evalJs("(document.querySelector('[data-back-plan-empty]') || {}).textContent || null");
+  //   ok('C6 the door on a group\'s row opens a fresh Part for THAT card (the address names cn-x and x1); the empty-Plan line shows for a Page with nothing at all',
+  //     x1 === true && hp.get('gb') === 'cn-x' && hp.get('gc') === 'x1' && emptyLine === "Nothing is in this doc's plan.", { hash, emptyLine });
+
+  // ---- successor C6-S ----
   await openPage(app, 'cn-e'); await openDrawer(app); await planTab(app);
   const emptyLine = await app.evalJs("(document.querySelector('[data-back-plan-empty]') || {}).textContent || null");
-  ok('C6 the door on a group\'s row opens a fresh Part for THAT card (the address names cn-x and x1); the empty-Plan line shows for a Page with nothing at all',
-    x1 === true && hp.get('gb') === 'cn-x' && hp.get('gc') === 'x1' && emptyLine === "Nothing is in this doc's plan.", { hash, emptyLine });
+  ok('C6-S [successor] the empty-Plan line shows for a Page whose Plan has no row', emptyLine === "Nothing is in this doc's plan.", { emptyLine });
 
-  // ---- C4 ----
+  // PARKED, NOT DELETED (PRESETS-B, Nov 30; Nick's Nov 30 review, section 10, as Fable ordered it at 3:00 pm: "Every Board that isn't the Plan Board is listed in Sources"; the Wrizors' Plan frame shows the Plan Board alone).
+  // The Nov 21 ruling these held (other boards' cards as groups below the Plan's rows) is superseded. The old lines, verbatim, then their successors.
+  //   // ---- C4 ----
+  //   await openPage(app, 'cn-2'); await openDrawer(app); await planTab(app);
+  //   const g2 = (await app.evalJs(GROUPS)).find((g) => g.board === 'cn-x');
+  //   // a re-order done on the board itself: X third becomes first
+  //   await app.evalJs(`(() => { const e = ${ALL}.find((x) => x.id === 'cn-x'); const boxes = e.boxes.map((b) => (b.id === 'x3' ? { ...b, seq: -1, updatedAt: new Date().toISOString() } : b)); window.wrizoPatchEntry('cn-x', { boxes }); window.wrizoFlushNow(); return true; })()`);
+  //   await openPage(app, 'cn-2'); await openDrawer(app); await planTab(app);
+  //   const g2b = (await app.evalJs(GROUPS)).find((g) => g.board === 'cn-x');
+  //   await openPage(app, 'cn-1'); await openDrawer(app); await planTab(app);
+  //   const g1b = (await app.evalJs(GROUPS)).find((g) => g.board === 'cn-x');
+  //   ok("C4 one card, two views: cn-2's Plan also lists cn-x's three cards, and a re-order done on cn-x itself (X third to the top) shows in both Plans",
+  //     names(g2) === 'X first|X second|X third' && names(g2b) === 'X third|X first|X second' && names(g1b) === 'X third|X first|X second', { g2: names(g2), g2b: names(g2b), g1b: names(g1b) });
+
+  // ---- successor C4-S ----
   await openPage(app, 'cn-2'); await openDrawer(app); await planTab(app);
-  const g2 = (await app.evalJs(GROUPS)).find((g) => g.board === 'cn-x');
-  // a re-order done on the board itself: X third becomes first
-  await app.evalJs(`(() => { const e = ${ALL}.find((x) => x.id === 'cn-x'); const boxes = e.boxes.map((b) => (b.id === 'x3' ? { ...b, seq: -1, updatedAt: new Date().toISOString() } : b)); window.wrizoPatchEntry('cn-x', { boxes }); window.wrizoFlushNow(); return true; })()`);
-  await openPage(app, 'cn-2'); await openDrawer(app); await planTab(app);
-  const g2b = (await app.evalJs(GROUPS)).find((g) => g.board === 'cn-x');
-  await openPage(app, 'cn-1'); await openDrawer(app); await planTab(app);
-  const g1b = (await app.evalJs(GROUPS)).find((g) => g.board === 'cn-x');
-  ok("C4 one card, two views: cn-2's Plan also lists cn-x's three cards, and a re-order done on cn-x itself (X third to the top) shows in both Plans",
-    names(g2) === 'X first|X second|X third' && names(g2b) === 'X third|X first|X second' && names(g1b) === 'X third|X first|X second', { g2: names(g2), g2b: names(g2b), g1b: names(g1b) });
+  const own2 = await app.evalJs(OWN);
+  await sourcesTab(app);
+  const src2 = await app.evalJs(SOURCES);
+  ok("C4-S [successor] one board, two Pages: cn-2's Sources also lists cn-x, and cn-2's Plan lists its own row alone (Gamma)",
+    src2.boards.map((b) => b.id).join() === 'cn-x' && own2.map((r) => r.name).join() === 'Gamma', { own2, src2 });
 
   // ---- C7 ----
   await openPage(app, 'cn-1', { reorg: false }); await openDrawer(app);

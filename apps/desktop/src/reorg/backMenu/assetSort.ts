@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { getPref, setPref, subscribePrefs } from '../prefsSaved';
 import type { AssetGroup, AssetItem } from './assetGroups';
+import type { SourceEntry, SourceSection } from './sourceKinds';
 
 // THE ASSETS TAB'S SORTS (machina-team-b-revisions.md 1F: "Every list sorts A-Z, newest or oldest first, and by Project"; Fable, Nov 20, 11:45 pm:
 // "SAVE the sort as a reorg fact in users.prefs"). One choice for every list in the tab: the Doc's own and each Part's. Saved as the reorg fact
@@ -42,4 +43,18 @@ export function sortAssetGroups(groups: readonly AssetGroup[], by: AssetSort | n
     return by === 'old' ? up : -up;
   };
   return groups.map((g) => (g.items.length > 1 ? { ...g, items: g.items.slice().sort(cmp) } : g));
+}
+
+/** SOURCES BY KIND (sourceKinds.ts): each kind's rows in her sort, across its owners; a board sorts by its title and its link's date. */
+export function sortSourceSections(sections: readonly SourceSection[], by: AssetSort | null, dateOf: (it: AssetItem) => string, placeOf: (entryId: string) => string): SourceSection[] {
+  if (!by) return sections.slice();
+  return sections.map((s) => {
+    const of = new Map<AssetItem, SourceEntry>();
+    for (const e of s.entries) {
+      const b = e.board;
+      of.set(e.item ?? { key: b!.key, kind: 'board', row: b!.head ?? { key: b!.key, group: 'Boards', entryId: b!.boardId as string, title: b!.title, place: '', placeDiffers: false } }, e);
+    }
+    const [sorted] = sortAssetGroups([{ key: s.kind, kind: 'pages', own: false, title: '', items: [...of.keys()] }], by, dateOf, placeOf);
+    return { kind: s.kind, entries: sorted.items.map((it) => of.get(it) as SourceEntry) };
+  });
 }

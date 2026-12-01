@@ -29,7 +29,7 @@ const CS = (sel, props, pseudo) => `(() => { const e = document.querySelector(${
 async function seed(app) {
   await app.emulateDpr(1, 1366, 768);
   await app.goto('/');
-  await app.evalJs("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','4'); null");
+  await app.evalJs("localStorage.clear(); localStorage.setItem('wz.sources.open', JSON.stringify(['boards','cards','documents','images','linked'])); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','4'); null");
   await app.reload();
   await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'Desk' });
   try { await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 }); } catch { /* the checks record what follows */ }
@@ -87,16 +87,24 @@ await withHarness(async (app) => {
   const door = await app.evalJs(CS('.reorg-search-door', ['border-top-width', 'border-top-style', 'border-top-color']));
   const line = await app.evalJs("(() => { const e = document.querySelector('.reorg-search-door'); const probe = document.createElement('i'); probe.style.borderTop = '1px solid var(--arbor-line)'; e.appendChild(probe); const c = getComputedStyle(probe).borderTopColor; probe.remove(); return c; })()");
   await tab(app, 'links');
-  const raw = await app.evalJs("(() => { const bad = []; const root = document.querySelector('.wz-tutor-panel'); for (const b of root.querySelectorAll('.wz-assets-sort > button, .wz-assets-add, .wz-back-part-head')) { const c = getComputedStyle(b); if (/^rgb\\((239|233|240), \\1, \\1\\)$/.test(c.backgroundColor) || c.borderTopColor === 'rgb(118, 118, 118)') bad.push(b.className || b.textContent.slice(0, 12)); } return { bad, sortBtns: root.querySelectorAll('.wz-assets-sort > button').length, heads: root.querySelectorAll('.wz-back-part-head').length }; })()");
+  // PARKED (PRESETS-B, Nov 30; section 10: the group heads are the kinds', no Section head and no own-board head). Verbatim, then the successor
+  //>  const raw = await app.evalJs("(() => { const bad = []; const root = document.querySelector('.wz-tutor-panel'); for (const b of root.querySelectorAll('.wz-assets-sort > button, .wz-assets-add, .wz-back-part-head')) { const c = getComputedStyle(b); if (/^rgb\\((239|233|240), \\1, \\1\\)$/.test(c.backgroundColor) || c.borderTopColor === 'rgb(118, 118, 118)') bad.push(b.className || b.textContent.slice(0, 12)); } return { bad, sortBtns: root.querySelectorAll('.wz-assets-sort > button').length, heads: root.querySelectorAll('.wz-back-part-head').length }; })()");
+  const raw = await app.evalJs("(() => { const bad = []; const root = document.querySelector('.wz-tutor-panel'); for (const b of root.querySelectorAll('.wz-assets-sort > button, .wz-assets-add, .wz-source-head')) { const c = getComputedStyle(b); if (/^rgb\\((239|233|240), \\1, \\1\\)$/.test(c.backgroundColor) || c.borderTopColor === 'rgb(118, 118, 118)') bad.push(b.className || b.textContent.slice(0, 12)); } return { bad, sortBtns: root.querySelectorAll('.wz-assets-sort > button').length, heads: root.querySelectorAll('.wz-source-head').length }; })()");
   ok('AB3 the search door heads each tab in the drawer\'s own field style (1 px --arbor-line); nothing is left raw (sort row, group heads, "+")',
     !!door && door['border-top-width'] === '1px' && door['border-top-style'] === 'solid' && door['border-top-color'] === line && !!raw && raw.bad.length === 0 && raw.sortBtns === 4 && raw.heads >= 1, { door, line, raw });
 
-  const words = await app.evalJs("(() => { const root = document.querySelector('.wz-tutor-panel'); const txt = (root.textContent || ''); return { grafts: /grafts/i.test(txt), thisPage: /this page/i.test(txt) }; })()");
+  // PARKED, NOT DELETED (PRESETS-B, Nov 30; Nick's Nov 30 review, section 10, ordered by Fable at 3:00 pm: Sources are grouped by KIND, each group closed unless she opened it before; the Plan Board is not
+  // listed there). The Nov 20 group per Section, its "+", its drop and the per-row kind icon are superseded. The old lines, verbatim, then their successors.
+  //>  const words = await app.evalJs("(() => { const root = document.querySelector('.wz-tutor-panel'); const txt = (root.textContent || ''); return { grafts: /grafts/i.test(txt), thisPage: /this page/i.test(txt) }; })()");
+  const words = await app.evalJs("(() => { const root = document.querySelector('.wz-tutor-panel'); const txt = (root.textContent || ''); return { grafts: /grafts/i.test(txt), boardsWord: /linked pages/i.test(txt) }; })()");
   await tab(app, 'plan');
   const spine = await app.evalJs("(() => { const root = document.querySelector('.wz-tutor-panel'); return { toSection: [...root.querySelectorAll('button')].some((b) => /^\\u2192 Section$/.test((b.textContent || '').trim())), openSection: [...root.querySelectorAll('button')].some((b) => /^Open Section$/.test((b.textContent || '').trim())) }; })()");
   await tab(app, 'tutor');
   const ph = await app.evalJs("(() => { const i = [...document.querySelectorAll('.wz-tutor-panel textarea, .wz-tutor-panel input[placeholder]')].find((x) => (x.getAttribute('placeholder') || '') !== 'Search'); return i ? (i.getAttribute('placeholder') || '') : null; })()");
-  ok('AB4 Arbor\'s words show: "→ Section", "Open Section", "Grafts", "This Page"; the lens box asks "Ask about this Page…"', !!words && words.grafts && words.thisPage && !!spine && spine.toSection && spine.openSection && ph === 'Ask about this Page…', { words, spine, ph });
+  // PARKED, NOT DELETED (PRESETS-B, Nov 30; Nick's Nov 30 review, section 10, ordered by Fable at 3:00 pm: Sources are grouped by KIND, each group closed unless she opened it before; the Plan Board is not
+  // listed there). The Nov 20 group per Section, its "+", its drop and the per-row kind icon are superseded. The old lines, verbatim, then their successors.
+  //>  ok('AB4 Arbor\'s words show: "→ Section", "Open Section", "Grafts", "This Page"; the lens box asks "Ask about this Page…"', !!words && words.grafts && words.thisPage && !!spine && spine.toSection && spine.openSection && ph === 'Ask about this Page…', { words, spine, ph });
+  ok('AB4-S [successor] Arbor\'s words show: "→ Section", "Open Section", "Grafts", "Linked Pages"; the lens box asks "Ask about this Page…"', !!words && words.grafts && words.boardsWord && !!spine && spine.toSection && spine.openSection && ph === 'Ask about this Page…', { words, spine, ph });
 
   await tab(app, 'plan'); await tab(app, 'links'); await tab(app, 'tutor');
   const after = await app.evalJs(PAGE);
