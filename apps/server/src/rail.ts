@@ -86,6 +86,36 @@ export function withoutDrawers(rail: Record<string, unknown>, ids: ReadonlySet<s
   return next;
 }
 
+// WHAT AN OLDER APP DOES NOT KNOW IS NOT AN ACT (pins for Pages and Boards, Nov 30). An app from before them reads the record, drops what it does not know and writes the rest back: without this, one old tab
+// would turn a Page's pin into a Project's, lose its look, and let her first Page be pinned for her again. `base` is the stored value (the write only lands if it is), so what is missing from `next` is put back
+// from it: a pin's kind, a box's show and icon, and the first-pin record.
+const BOX_ADDED = ['show', 'showAt', 'icon', 'iconAt'];
+export function keepUnknown(base: unknown, next: Record<string, unknown>): Record<string, unknown> {
+  if (!isMap(base)) return next;
+  const out: Record<string, unknown> = { ...next };
+  if (out.first === undefined && base.first !== undefined) out.first = base.first;
+  const fill = (key: 'pins' | 'boxes', fields: string[], restoreEntry: boolean) => {
+    const was = base[key];
+    if (!isMap(was)) return;
+    const now: Record<string, unknown> = isMap(out[key]) ? { ...(out[key] as Record<string, unknown>) } : {};
+    let changed = false;
+    for (const [id, old] of Object.entries(was)) {
+      if (!isMap(old)) continue;
+      const cur = now[id];
+      if (cur === undefined && !restoreEntry) continue;
+      const have = isMap(cur) ? cur : {};
+      const add = fields.filter((f) => have[f] === undefined && old[f] !== undefined);
+      if (!add.length) continue;
+      now[id] = { ...have, ...Object.fromEntries(add.map((f) => [f, old[f]])) };
+      changed = true;
+    }
+    if (changed) out[key] = now;
+  };
+  fill('pins', ['kind'], false);
+  fill('boxes', BOX_ADDED, true);   // a box holding only the new facts is dropped whole by an older app
+  return out;
+}
+
 export async function railGet(store: RailStore, userId: string): Promise<Reply> {
   return { status: 200, json: { rail: (await store.getRail(userId)) ?? null } };
 }
@@ -96,8 +126,9 @@ export async function railPut(store: RailStore, userId: string, body: unknown): 
   const base = body.base ?? null;
   if (rail !== null && !isRailShape(rail)) return { status: 400, json: { error: 'bad request' } };
   if (rail !== null && JSON.stringify(rail).length > RAIL_MAX_BYTES) return { status: 413, json: { error: 'payload too large', limitBytes: RAIL_MAX_BYTES } };
-  const purged = rail === null ? new Set<string>() : await store.purgedDrawerIds(userId, railDrawerIds(rail));
-  const next = rail !== null && purged.size > 0 ? withoutDrawers(rail as Record<string, unknown>, purged) : rail;
+  const whole = rail === null ? null : keepUnknown(base, rail as Record<string, unknown>);
+  const purged = whole === null ? new Set<string>() : await store.purgedDrawerIds(userId, railDrawerIds(whole));
+  const next = whole !== null && purged.size > 0 ? withoutDrawers(whole, purged) : whole;
   if (!(await store.casRail(userId, base, next))) return { status: 409, json: { error: 'changed' } };
   // a removal she made stamps the box's picture '' - its bytes go too, unless a later picture is already stored
   const boxes = isMap(next) && isMap(next.boxes) ? next.boxes : {};

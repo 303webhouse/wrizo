@@ -1,7 +1,7 @@
 // THE LINK BADGE'S ASK (the Team B restyle's Decision 2; Fable, Nov 20 9:45 pm: "it opens Assets at that Part; cover the case where Assets is
-// already open"). A Part row's badge (PartsList) asks; the Tutor opens its drawer on ASSETS; the Assets tab (AssetPartGroups) opens that Part's
+// already open"). A Part row's badge (PartsList) asks; the Tutor opens its drawer on ASSETS; the Sources tab (SourceList) opens that Part's
 // group and brings it into view, whether the tab is mounting fresh or already drawn. Held in memory for the moment of the press: nothing is
-// saved, and an ask the Assets tab has taken is never replayed (the tab still opens fresh with only her Part open, 1H).
+// saved, and an ask the tab has taken is never replayed (a group the ask opened is not remembered as one she opened).
 
 export interface AssetsFocus { partId: string; tick: number }
 
