@@ -451,12 +451,6 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
                 <span className="reorg-parts-name">{shown}</span>
                 <span className="reorg-parts-words">{fill(t(p.words === 1 ? 'reorgWordsOne' : 'reorgWordsMany'), { n: p.words })}</span>
               </button>
-              {(scenes.get(p.id)?.length ?? 0) > 0 && (
-                <button type="button" className="reorg-scene-fold" data-scene-fold={p.id} aria-expanded={unfolded(p.id) ? 'true' : 'false'}
-                  aria-label={fill(t('reorgScenesOf'), { name: shown })} title={fill(t('reorgScenesOf'), { name: shown })} onClick={() => fold(p.id)}>
-                  <span aria-hidden="true">{unfolded(p.id) ? '▾' : '▸'}</span>
-                </button>
-              )}
               {dropWords(p) && <span className="reorg-parts-droplabel" data-drop-label="" aria-hidden="true">{dropWords(p)}</span>}
               {assets > 0 && (
                 // the link badge (Decision 2): its count, and a press that opens the Assets tab at this Part (reorg/backMenu/assetsFocus.ts)
@@ -491,6 +485,13 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
                     ))}
                   </div>
                 </div>
+              )}
+              {(scenes.get(p.id)?.length ?? 0) > 0 && (
+                // a line of its own under the row, never on it: at 1366 the drawer is so narrow that anything else on the row takes the Section's name away
+                <button type="button" className="reorg-scene-fold" data-scene-fold={p.id} aria-expanded={unfolded(p.id) ? 'true' : 'false'}
+                  aria-label={fill(t('reorgScenesOf'), { name: shown })} title={fill(t('reorgScenesOf'), { name: shown })} onClick={() => fold(p.id)}>
+                  <span aria-hidden="true">{unfolded(p.id) ? '▾' : '▸'} {scenes.get(p.id)!.length}</span>
+                </button>
               )}
               {(scenes.get(p.id)?.length ?? 0) > 0 && unfolded(p.id) && (() => {
                 const at = scripts.findIndex((s) => s.id === p.id), prev = at > 0 ? scripts[at - 1] : null, next = scripts[at + 1] ?? null;
