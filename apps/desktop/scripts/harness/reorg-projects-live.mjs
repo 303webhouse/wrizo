@@ -75,7 +75,7 @@ await withHarness(async (app) => {
   const why = await app.evalJs("(document.querySelector('[data-guide] [data-guide-note] .guide-note-line') || {}).textContent || null");
   await click(app, '[data-guide] [data-guide-note-back]');
   ok('G3 Serial, Web Serial lands on Serial with It Makes, and "?" shows its line',
-    !!card && card.pick === 'serial' && card.name === 'Serial' && card.makes.join('|') === 'Episode 1|Story Bible|Series Arc|Character Study' && why === 'A story published in instalments, with each episode on its own Page.', { card, why });
+    !!card && card.pick === 'serial' && card.name === 'Serial' && card.makes.join('|') === 'Episode 1|Story Bible|Series Arc|Character Study' && why === 'A story published in instalments, with each episode on its own Doc.', { card, why });
 
   await start(app);
   let s = await app.evalJs(STORE);

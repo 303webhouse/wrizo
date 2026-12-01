@@ -203,5 +203,7 @@ export const MACHINA_OVERRIDES = {
     reorgAssetsOwnBoard: "This Doc's Board",
     reorgAssetsLinkedDirectly: 'Docs Linked Directly',
     reorgColourNone: 'No Colour',
+    guideProjEmptyLine: 'Start with one blank Doc. Add Docs and Boards as you go.',
+    guideProjWhySerial: 'A story published in instalments, with each episode on its own Doc.',
   },
 } satisfies Partial<Record<ThemeId, Partial<Record<DeskTermId, string>>>>;

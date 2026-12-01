@@ -37,7 +37,7 @@ const pageName = (p: ProjectPage, t: (k: DeskTermId) => string): string => (p.na
 // a deck's wizard is answered for her with its first answer (Three cards, say); a genre question takes "other", so nothing is presumed about her world
 function dealt(deck: DeckDefinition): Box[] {
   const answers = Object.fromEntries(deck.questions.map((q) => [q.id, (q.options.find((o) => o.id === 'other') ?? q.options[0])?.id ?? '']));
-  return materializeDeck(deck, answers, []).boxes;
+  return liveBoxes(materializeDeck(deck, answers, []).boxes);
 }
 function boxesFor(b: ProjectBoard, t: (k: DeskTermId) => string): Box[] {
   if (b.cards) return projectCards(b.cards, t, generateId);

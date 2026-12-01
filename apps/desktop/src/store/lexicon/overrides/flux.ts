@@ -246,6 +246,15 @@ export const FLUX_OVERRIDES = {
     authPanelTag: 'N.01 · INPUT',
     // THE DOOR CARDS: the Board tick's word. It sits here, in the live table, so Flux says Circuit with the reorg's words on or off
     doorTickBoard: 'Circuit',
+    // THE PROJECTS GUIDE's lines in Flux's own nouns, until the one set of words lands (Pages, Boards, The Plan in every theme)
+    guideProjEmptyLine: 'Start with one blank Doc. Add Docs and Circuits as you go.',
+    guideProjWhyThesis: 'A long project, with its argument on one Circuit and its reading on another.',
+    guideProjWhyBlog: 'Every post in one Project, with a Circuit for the ones you haven’t written yet.',
+    guideProjWhyNewsletter: 'Every issue in one place, and a Circuit for what goes in the next one.',
+    guideProjWhySerial: 'A story published in instalments, with each episode on its own Doc.',
+    guideProjWhyNovel: 'A novel, with its cast on a Circuit and its shape in the Spine.',
+    guideProjWhyMemoir: 'A memoir, with Circuits for what happened and for what you remember of it.',
+    guideProjWhyScreenplay: 'A feature script, with its beats and its characters on Circuits.',
     // THE PHONE COMPANION (MOBILE-B): the theme's own words for a board (Circuit) and a card (node), as the lines above give them
     mobileBoard: 'Circuit',
     mobileBoards: 'Circuits',
