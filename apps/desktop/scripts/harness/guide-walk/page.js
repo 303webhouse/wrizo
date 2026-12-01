@@ -10,7 +10,10 @@
 
   /** A page in BUILD with words and a three-step Plan on its own Plan board (the same board "Draw on a Board" opens). */
   const setup = async (theme, words) => {
-    const id = await v3().buildPage(theme, words);
+    // SUPERSEDED (TUTOR-B; Nick, Nov 30, nov30-review-plan.md section 8: a Journal page's Back menu is Feedback only, so it has no PLAN tab and no walk door; these checks are
+    // about the walk on a Page, so it is a loose Page now). The original, verbatim:
+    //   const id = await v3().buildPage(theme, words);
+    const id = await v3().buildPage(theme, words, { origin: 'loose' });
     const board = window.wrizoPairing.birth(id).id;
     window.wrizoPatchEntry(board, { boxes: CARDS.map(([cid, name, y], i) => ({ id: cid, kind: 'text', x: 0.05, y, w: 0.35, h: 0.16, z: i + 1, text: name, seq: i })) });
     window.wrizoFlushNow();

@@ -1071,8 +1071,9 @@ modeNoticeBack=Turn it back on: {where}.
 modeNoticeWhere=the ⋯ menu › Progress style
 modeNoticeWhere@flux=the GLITCH switch below the Doc
 modeNoticeWhere@machina=Docs › Session › Use Theme Progress Tracker
-modeNoticeQuiet=Or turn on Distraction free in Session.
-modeNoticeQuiet@machina=Or turn on Distraction Free in Session.
+modeNoticeQuiet=Or turn on Distraction free in the theme menu.
+modeNoticeQuiet@machina=Or turn on Distraction Free in the theme menu.
+modeNoticeQuiet@flux=Or turn on Distraction free in the Skin menu.
 sessionQuiet=Distraction free
 sessionQuiet@machina=Distraction Free
 sessionQuietHint=Turns off every flourish, meter and moving background, in every theme.
@@ -1339,6 +1340,9 @@ publishPdfPage@machina=PDF, This Doc
 publishPdfNoTitle@flux=Downloading without the Cover: its layout was changed by hand.
 # Arbor's hand lettering (VISUAL-B, Nov 28; arbor-lettering-brief section 2): the link under the splash's Sign in door
 authDoorCreate=Create Account
+# SCRIPT batch 3, item 14 (Fable, Nov 30, 5:50 pm): the label of the scene list under a screenplay Section
+reorgScenesOf=Scenes in {name}
+
 # Workshop's right side (POLISH, Nov 30; nov30-review-plan section 1.1): the plain panel's line
 workshopSoon=Readers open here soon
 # A Page and its Board (FIX, Nov 30; Fable 6:12 pm): the flag a list puts on a paired Board
@@ -1347,3 +1351,37 @@ boardPlanFlag@flux=Plan Circuit
 # SCRIPT batch 3, item 12 (Dec 1): the screenplay as Fountain and .fdx, in Publish beside the PDF
 publishFountain=Fountain
 publishFdx=Final Draft (.fdx)
+
+# The Themes panel (VISUAL-B, Nov 30; Nick's Nov 30 review section 7, the Wrizors' words): Customize and the Distraction Free box; modeNoticeQuiet above now names the theme menu
+themesCustomize=Customize {name}
+themesDfAbout=What Distraction Free turns off
+themesDfHead=Distraction Free turns off
+themesDfArbor=The Rhizome’s vines|Leaves, gusts and the pergola’s shadow|Progress meters, goals and timers|The goal flash and the Deck’s rewards|Menus that unroll (they just appear)|The moving splash and corner mark
+themesDfFlux=Glitch, Flicker and screen tears|The moving ground and its current|The corridor and the hologram show|The frame closing in|Meters, goals, timers and CHECKPOINT|Beams that draw (menus just appear)
+themesDfMachina=The Run strip and its close|Progress meters, goals and timers|Deck rewards|Menu motion (menus just appear)|The moving corner mark
+themesDfStays=Stays: your page, your words, the rail and top bar, and one still count line.
+themesDfStays@flux=Stays: your doc, your words, the rail and top bar, and one still count line.
+themesPergolaShadow=Pergola shadow
+themesPergolaShadowHint=on the floor, light room only
+themesLeaves=Leaves in the wind
+themesLeavesHint=only while you aren’t typing
+themesRhizome=The Rhizome
+themesRhizomeHint=vines that grow as you write
+themesGlitch=Glitch
+themesGlitchHint=the CHECKPOINT meter’s glitches
+themesFlickerHint=glitches while you are still
+themesTearsHint=under Flicker; off until you want it
+themesGround=Moving ground
+themesGroundHint=the circuit current under the page
+themesGroundHint@flux=the circuit current under the doc
+themesHologram=Hologram and corridor
+themesHologramHint=the zoom show and the long room
+themesGrid=Grid
+themesGridHint=the faint grid round the page
+themesGridHint@flux=the faint grid round the doc
+themesShade=Shade
+themesShadeCool=Cool
+themesShadeWarm=Warm
+themesRunStrip=Run strip
+themesRunStripHint=the run meter under the page
+themesRunStripHint@flux=the run meter under the doc

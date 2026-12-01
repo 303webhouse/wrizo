@@ -3,7 +3,7 @@ import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
 import { setWritingSettings, useWritingSettings } from '../../store/writingSettings';
 import { DEFAULT_GOAL_LINES, setWritingGoal, useWritingGoal, type GoalUnit } from '../../store/writingGoal';
 import type { PageStage } from '../pageStage';
-import { setDistractionFree, setFlourishOff, setScreenTears, setThemeTracker, themeTrackerOn, useDistractionFree, useFlourish, useScreenTears } from '../../store/flourish';
+import { setFlourishOff, setScreenTears, setThemeTracker, themeTrackerOn, useDistractionFree, useFlourish, useScreenTears } from '../../store/flourish';
 import { useTheme } from '../../store/theme';
 
 // THE SESSION, SHARED (Fable, Nov 22, 1:40 am; the Arbor spec section 7: "the session as the LAST item of the rail's DOCS menu (Arbor: PAGES): theme tracker ·
@@ -85,18 +85,8 @@ export function SessionGroup({ stage }: { stage: PageStage }) {
       <button type="button" className="wz-reorg-group-head wz-reorg-session-fold" data-session-fold aria-expanded={open} onClick={() => setOpen((o) => !o)}>
         <span>{t('reorgSession')}</span>
       </button>
-      {/* Distraction Free, the first row in every theme. It is not one of the stage table's rows, so it is not marked as one */}
-      {open && (
-        <div className="wz-reorg-default wz-session-quiet" data-session-df={quiet ? 'on' : 'off'}>
-          <span className="wz-reorg-default-label" id="wz-reorg-session-quiet">{t('sessionQuiet')}</span>
-          <span className="wz-reorg-toggle" role="group" aria-labelledby="wz-reorg-session-quiet" aria-describedby="wz-reorg-session-quiet-hint">
-            <button type="button" data-toggle="off" aria-pressed={!quiet} onClick={() => setDistractionFree(false)}>{t('reorgOff')}</button>
-            <button type="button" data-toggle="on" aria-pressed={quiet} onClick={() => setDistractionFree(true)}>{t('reorgOn')}</button>
-          </span>
-          <span className="wz-session-quiet-hint" id="wz-reorg-session-quiet-hint">{t('sessionQuietHint')}</span>
-          {quiet && <span className="wz-session-quiet-hint" role="status">{t('sessionQuietOn')}</span>}
-        </div>
-      )}
+      {/* Distraction Free's own switch moved to the Themes panel (Nick's Nov 30 review §7; components/settings/ThemeCustomize.tsx). The rows here still grey while it is on, and say why */}
+      {open && quiet && <p className="wz-session-quiet-hint" role="status">{t('sessionQuietOn')}</p>}
       {open && SESSION_ROWS[stage].map((row) => {
         if (row === 'goal') return (
           <label key={row} className="wz-reorg-default" data-session-row="goal" data-session-quieted={quiet ? 'true' : undefined}>

@@ -1,0 +1,38 @@
+/* THE THEMES PANEL BELOW ITS THEMES (Nick's Nov 30 review §7; themes-panel-v1.png): Distraction Free with its box, then the Customize fold.
+   One dress for every theme, in the theme's own tokens. components/settings/ThemeCustomize.tsx. */
+.wz-tc-df{ position:relative; flex:none; border-top:1px solid var(--ink-border); padding-top:6px; }
+.wz-tc{ flex:none; border-top:1px solid var(--ink-border); }
+.wz-tc-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:34px; }
+.wz-tc-rows .wz-tc-row{ border-top:1px solid var(--ink-border); padding:4px 0; }
+.wz-tc-label{ display:flex; flex-direction:column; min-width:0; text-align:left; }
+.wz-tc-df-label{ flex-direction:row; align-items:center; gap:8px; }
+.wz-tc-name{ font:14px/1.3 var(--font-contentLabel); color:var(--text-hi); }
+.wz-tc-hint, .wz-tc-quiet{ font:11.5px/1.35 var(--font-contentLabel); color:var(--text-mid); }
+.wz-tc-quiet{ margin:0 0 4px; text-align:left; }
+.wz-tc-info{ all:unset; cursor:pointer; box-sizing:border-box; width:16px; height:16px; border:1px solid var(--text-mid); border-radius:50%;
+  font:11px/14px var(--font-contentLabel); color:var(--text-mid); text-align:center; }
+.wz-tc-df-box{ position:absolute; left:0; right:0; top:100%; z-index:5; padding:10px 12px; text-align:left;
+  background:var(--chrome-surface); border:1px solid var(--ink-border-strong); box-shadow:0 8px 20px rgba(0,0,0,.35);
+  font:12.5px/1.45 var(--font-contentLabel); color:var(--text-hi); }
+.wz-tc-df-box[hidden]{ display:none; }
+.wz-tc-df-box strong{ display:block; margin-bottom:4px; font-size:11.5px; letter-spacing:.06em; text-transform:uppercase; }
+.wz-tc-df-box ul{ margin:0; padding-left:16px; }
+.wz-tc-df-box p{ margin:6px 0 0; font-size:11.5px; color:var(--text-mid); }
+/* the switch: a track and a knob; on, the knob stands right on the theme's accent */
+.wz-tc-switch{ all:unset; cursor:pointer; flex:none; box-sizing:border-box; width:30px; height:16px; border:1px solid var(--text-mid); border-radius:8px; position:relative; }
+.wz-tc-switch i{ position:absolute; top:2px; left:2px; width:10px; height:10px; border-radius:50%; background:var(--text-mid); }
+.wz-tc-switch[aria-checked='true']{ border-color:var(--accent-rest); }
+.wz-tc-switch[aria-checked='true'] i{ left:16px; background:var(--accent-rest); }
+.wz-tc-switch:disabled{ cursor:default; opacity:.45; }
+.wz-tc-fold{ all:unset; cursor:pointer; box-sizing:border-box; display:flex; justify-content:space-between; width:100%; min-height:34px; align-items:center;
+  font:14px/1.3 var(--font-contentLabel); color:var(--text-hi); }
+.wz-tc-fold::after{ content:'\203A'; color:var(--text-mid); }
+.wz-tc-fold[aria-expanded='true']::after{ transform:rotate(90deg); }
+.wz-tc-seg{ display:inline-flex; border:1px solid var(--ink-border-strong); }
+.wz-tc-seg button{ all:unset; cursor:pointer; padding:3px 10px; font:12.5px/1.3 var(--font-contentLabel); color:var(--text-mid); }
+.wz-tc-seg button[aria-pressed='true']{ color:var(--text-hi); box-shadow:inset 0 0 0 1px var(--accent-rest); }
+.wz-tc-info:focus-visible, .wz-tc-switch:focus-visible, .wz-tc-fold:focus-visible, .wz-tc-seg button:focus-visible{ outline:2px solid var(--accent-rest); outline-offset:1px; }
+
+/* CUSTOMIZE'S GRID (store/themeCustom.ts marks <html>): the faint ring of grid round Flux's page and board. Arbor's two switches are obeyed in
+   arbor-v2.css, so that no rule of the mockup is loaded with the flag off (arbor2-1 F1). */
+:root[data-theme='flux'][data-tc-no-grid] .flux-frame{ background:none !important; }

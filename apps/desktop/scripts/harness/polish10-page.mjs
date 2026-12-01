@@ -20,6 +20,7 @@ import { withHarness } from '../runtime-verify.mjs';
 
 const checks = [];
 let parkAlign = null;   // the parked P5-ALIGN's old state, read live (HARNESS_PARKED=1 asserts it is gone)
+let parkMp5 = null;     // the parked MP5's old state, read live: the drag its mutant said draws nothing now draws one stroke
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const waitSoft = async (app, expr, opts) => { try { await app.waitFor(expr, opts); return true; } catch { return false; } };
@@ -222,16 +223,27 @@ await withHarness(async (app) => {
       const gm = await app.evalJs(P5PROBE); const landed = await app.evalJs("parseFloat(getComputedStyle(document.querySelector('.wz-ink-sheet')).paddingTop) || 0");
       const b = await strokes(app, mid); await drag(app, gm.textLeft + 40, gm.textLeft + 300, Math.round(gm.lineTop - 120)); const a = await strokes(app, mid);
       await style(app, 'p10-mp5', null);
-      ok(`MP5 (mutant): with the sheet's reach undone (LANDED: its padding-top ${landed}px), a drag above the writing line draws NOTHING - P5 fails`, landed === 0 && a === b, J({ before: b, after: a }));
+      // PARKED VERBATIM - SUPERSEDED (Nov 30, Nick's review section 12: ink reaches the paper's edge; FIX): with the sheet's reach undone, a press above the line is now in the PAPER's top margin and still draws.
+      // The mutant has to shut that second door too. Kept below, no longer run; the successor follows.
+      // ok(`MP5 (mutant): with the sheet's reach undone (LANDED: its padding-top ${landed}px), a drag above the writing line draws NOTHING - P5 fails`, landed === 0 && a === b, J({ before: b, after: a }));
+      parkMp5 = { stillDraws: a === b + 1, before: b, after: a };
+      // the margin door refuses a press inside a dialog, so marking the paper as one shuts it (the sheet's own door does not ask)
+      await style(app, 'p10-mp5', '.wz-ink-sheet{ margin-top:0 !important; padding-top:0 !important; margin-bottom:0 !important; padding-bottom:0 !important; }'); await sleep(400);
+      await app.evalJs("document.querySelector('.mode-page').setAttribute('role', 'dialog'); null");
+      const b2 = await strokes(app, mid); await drag(app, gm.textLeft + 40, gm.textLeft + 300, Math.round(gm.lineTop - 120)); const a2 = await strokes(app, mid);
+      await app.evalJs("document.querySelector('.mode-page').removeAttribute('role'); null");
+      await style(app, 'p10-mp5', null);
+      ok(`MP5-B (mutant): with the sheet's reach undone (LANDED: its padding-top ${landed}px) AND the paper's margin shut, a drag above the writing line draws NOTHING - P5 fails`, landed === 0 && a2 === b2, J({ before: b2, after: a2 }));
     } else ok('MP5 fixture: the fresh page opened', false, '');
   }
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.detail ? `  [${String(c.detail).slice(0, 600)}]` : ''}`);
 if (process.env.HARNESS_PARKED === '1') {
-  const rec = [{ name: 'PARKED (was "P5-ALIGN: the stroke drawn above the line keeps its place relative to the text in both views") - Fable Oct 30 (a): the zoom\'s lead-in is not paper; that stroke is zoom-only', pass: !!parkAlign && parkAlign.oldStateHolds === false, detail: J(parkAlign) }];
+  const rec = [{ name: 'PARKED (was "P5-ALIGN: the stroke drawn above the line keeps its place relative to the text in both views") - Fable Oct 30 (a): the zoom\'s lead-in is not paper; that stroke is zoom-only', pass: !!parkAlign && parkAlign.oldStateHolds === false, detail: J(parkAlign) },
+    { name: 'PARKED (was "MP5 (mutant): with the sheet\'s reach undone, a drag above the writing line draws NOTHING") - Nov 30 review section 12: the paper\'s top margin takes that press now; successor MP5-B', pass: !!parkMp5 && parkMp5.stillDraws === true, detail: J(parkMp5) }];
   for (const r of rec) console.log(`${r.pass ? 'PASS' : 'FAIL'}  ${r.name}  [${String(r.detail).slice(0, 300)}]`);
-  console.log(String.fromCharCode(10) + `POLISH10-PAGE PARKED: ${rec.every((r) => r.pass) ? 'PASS' : 'FAIL'} (1 record) - this FILE parks 1 (P5-ALIGN, first form: the above-the-line stroke in both views); successors above`);
+  console.log(String.fromCharCode(10) + `POLISH10-PAGE PARKED: ${rec.every((r) => r.pass) ? 'PASS' : 'FAIL'} (2 records) - this FILE parks 2 (P5-ALIGN, first form: the above-the-line stroke in both views; MP5, first form: the reach undone); successors above`);
 }
 const passed = checks.filter((c) => c.pass).length;
 console.log(passed === checks.length ? `\nPOLISH10-PAGE VERIFY: PASS (${checks.length} checks)` : `\nPOLISH10-PAGE VERIFY: FAIL - ${checks.length - passed}/${checks.length} failed`);

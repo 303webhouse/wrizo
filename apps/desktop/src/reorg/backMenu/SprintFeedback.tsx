@@ -16,8 +16,8 @@ interface Props {
   refillNote: boolean;
   /** Her press: draw the next prompt (replaces the standing one). */
   onPress: () => void;
-  /** The id the locked tabs point at (aria-describedby). */
-  noteId: string;
+  /** The id the locked tabs point at (aria-describedby). Absent (the Journal, which locks no tab): no note is drawn. */
+  noteId?: string;
   /** The Consultant is answering her press (SPRINT's prompts from the Consultant, behind ?sprint=consultant): the button reads busy and cannot be pressed again. */
   busy?: boolean;
   /** The switch is on: say what travels (one prompt's worth, nothing of her page). */
@@ -30,7 +30,7 @@ interface Props {
 export function SprintFeedback({ t, prompt, refillNote, onPress, noteId, busy, travels, use, onUse }: Props) {
   return (
     <div className="wz-sprint-feedback">
-      <p id={noteId} className="wz-sprint-note" role="note">{t('reorgSprintLocked')}</p>
+      {noteId && <p id={noteId} className="wz-sprint-note" role="note">{t('reorgSprintLocked')}</p>}
       <div className="wz-sprint-prompt" role="status" aria-live="polite" data-drawn={prompt ? 'writingPrompt' : undefined}>
         {prompt ?? <span className="wz-sprint-empty">{t('reorgSprintEmpty')}</span>}
       </div>

@@ -14,12 +14,12 @@
   const tab = async (name) => { const t = q('#wz-sliver-tab-' + name) || (name === 'text' ? q('#wz-sliver-tab-format') : null); if (t) t.click(); await sleep(450); return !!t; };
   const stage = async (mode) => { await v().click(`.desk-mode-tab[data-mode-key="${mode}"]`, 900); };
 
-  /** A Doc page open in BUILD with the Front menu out. */
-  const buildPage = async (theme, words = '') => {
+  /** A Doc page open in BUILD with the Front menu out. It is a Journal page unless `home` says where it lives (it needs `words`). */
+  const buildPage = async (theme, words = '', home = null) => {
     location.hash = '#/';
     await sleep(500);
     if (theme && window.wrizoTheme) window.wrizoTheme.set(theme);
-    const id = window.wrizoCreateJournalPage(words ? { text: words } : undefined).id;
+    const id = window.wrizoCreateJournalPage(words ? { text: words, ...home } : undefined).id;
     location.hash = '#/page/' + id;
     await until(() => !!q('.forward-only-editor'));
     await sleep(500);
