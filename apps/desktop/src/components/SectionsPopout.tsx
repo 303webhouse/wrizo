@@ -20,7 +20,7 @@ import { DECKS } from '../decks/library';
 import { thumbKind } from '../store/boardKind';
 import { isPlanBoard, PlanFlag, planName } from './PlanFlag';
 import { RowPin } from '../reorg/panels/RowPin';
-import { reorgFor } from '../reorg/flag';
+import { useReorgPiece } from '../reorg/themeGate';
 import { walkOrder } from '../store/walk';
 import { liveBoxes } from '../store/boxTombstones';
 import { kindled } from '../store/guided';
@@ -88,6 +88,7 @@ export function SectionsPopout({ view, currentId, navigate, boardId, journalLabe
   const drawer = place.kind === 'drawer' && place.id !== UNSORTED ? getDrawer(place.id) : null;
   // FLUX V2: Root while the top drawer is untouched (render-time), and in Flux the header reads RACK ▸ <name> for a real drawer. Arbor shows the name as before.
   const theme = useTheme();
+  const newRail = useReorgPiece('rail');   // the pins are the new rail's; where a theme has none, this list is untouched
   // From my pages is in the Presets list; Arbor leads with it, every other theme keeps the library's order [SectionsPopout §2]
   const presetDecks = theme === 'plateau' ? [...DECKS].sort((a, b) => Number(b.id === 'from-my-pages') - Number(a.id === 'from-my-pages')) : DECKS;
   const shownName = drawer ? (isDefaultRoot(drawer) ? t('placeRootName') : drawer.name) : '';
@@ -230,7 +231,7 @@ export function SectionsPopout({ view, currentId, navigate, boardId, journalLabe
         ) : <span className="wz-place-page-title">{titleOf(e)}</span>}
       </button>
       {/* Boards are pinnable (Nick, Nov 30): their rows carry the rail's pin */}
-      {mode === 'boards' && reorgFor(theme) && <RowPin id={e.id} kind="board" name={planName(e, t('cascadePlanOwnSuffix')) ?? titleOf(e)} />}
+      {mode === 'boards' && newRail && <RowPin id={e.id} kind="board" name={planName(e, t('cascadePlanOwnSuffix')) ?? titleOf(e)} />}
       {mode === 'pages' && boardId && (
         <button type="button" className="wz-open-pages-more" aria-label={t('openPagesMore')} aria-haspopup="menu" aria-expanded={menuFor === e.id}
           onClick={() => setMenuFor(menuFor === e.id ? null : e.id)}>{'⋯'}</button>
