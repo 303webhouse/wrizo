@@ -12,7 +12,7 @@
 //   K2  a reload shows the margin strokes where they were drawn
 //   S1  a press on the page's scrollbar draws nothing
 //   S2  scrolled, a margin stroke moves with the text (seen at its new place, gone from the old)
-//   F1  in Free Write (the Typewriter's zoom) the margin stroke is seen at its place
+//   F1  in Free Write (the Typewriter's zoom) the margin stroke is painted at its place (read from the paper layer: the Typewriter fades what is far from the writing line)
 //   M1  with the pen down, a margin stroke armed by a double-click and dragged far left stops at the PAPER's edge
 //
 // Run (a box turn, or the Actions harness):  node apps/desktop/scripts/harness/ink-paper-edge.mjs
@@ -134,19 +134,17 @@ await withHarness(async (app) => {
     ok(on('S2 scrolled, the left margin stroke moves with the text (seen at its new place, gone from the old)'), dy > 20 && await seen(app, spot.L.x, spot.L.y - dy) && !(await seen(app, spot.L.x, spot.L.y)), { dy, at: spot.L });
     await app.evalJs("document.querySelector('.mode-scroll').scrollTop = 0; null"); await sleep(600);
 
-    // Free Write has no Ink tool, but her margin ink stands there too, in the Typewriter's zoom: bring its line to the middle and look
+    // Free Write has no Ink tool, but her margin ink stands there too, in the Typewriter's zoom. The Typewriter fades whatever is far from the writing line (her words as much as her ink), so this reads
+    // the paper layer's own pixels at the stroke's place beside the column, not the screen's.
     await app.evalJs("document.querySelector('.reorg-top .desk-mode-tab[data-mode-key=\"freewrite\"]')?.click(); null"); await sleep(1500);
     const freewrite = await app.evalJs("document.querySelector('.reorg-top .desk-mode-tab[data-mode-key=\"freewrite\"]')?.getAttribute('aria-selected') === 'true'");
     const at = drew.L && drew.L.points[Math.floor(drew.L.points.length / 2)];
-    let f = await app.evalJs(GEOM), where = null, shown = false;
-    if (f && at) {
-      const delta = (toScreen(f, at).y - (f.scroll.t + f.scroll.h * 0.5)) / (f.k || 1);
-      await app.evalJs(`document.querySelector('.mode-scroll').scrollTop += ${delta}; null`); await sleep(700);
-      f = await app.evalJs(GEOM);
-      where = toScreen(f, at);
-      shown = await seen(app, where.x, where.y);
-    }
-    ok(on('F1 in Free Write the left margin stroke is seen at its place beside her words'), freewrite && shown && where.x < f.sheet.l, { freewrite, where, sheet: f && f.sheet, scrollTop: f && f.scrollTop });
+    await app.evalJs("document.querySelector('.mode-scroll').scrollTop = 0; null"); await sleep(900);
+    const f = await app.evalJs(GEOM);
+    const where = f && at ? toScreen(f, at) : null;
+    const painted = where ? await app.evalJs(`(() => { const c = document.querySelector('canvas.wz-ink-margins'); if (!c || c.style.display === 'none' || c.width < 2) return -1; const r = c.getBoundingClientRect(); const sx = c.width / r.width, sy = c.height / r.height;
+      const x = Math.round((${where.x} - r.left) * sx), y = Math.round((${where.y} - r.top) * sy); if (x < 6 || y < 6 || x > c.width - 7 || y > c.height - 7) return -2; const d = c.getContext('2d').getImageData(x - 6, y - 6, 12, 12).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 24) n += 1; return n; })()`) : -3;
+    ok(on('F1 in Free Write the left margin stroke is painted at its place beside her words (the Typewriter\'s own fade aside)'), freewrite && painted > 0 && where.x < f.sheet.l, { freewrite, painted, where, sheet: f && f.sheet, scrollTop: f && f.scrollTop });
     await app.evalJs("document.querySelector('.reorg-top .desk-mode-tab[data-mode-key=\"draft\"]')?.click(); null"); await sleep(1200);
     await app.evalJs("document.querySelector('.mode-scroll').scrollTop = 0; null"); await sleep(600);
     await app.waitFor("!!document.querySelector('.ink-committed[data-ink-permission=\"movable\"]')", { label: 'the pen down', timeout: 8000 }).catch(() => {});
