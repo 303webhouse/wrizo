@@ -373,7 +373,9 @@ await withHarness(async (app) => {
   await menu(app, 'pu-2');
   const rC = await app.evalJs(PAGE);
   const same = await app.evalJs("document.querySelector('.forward-only-editor') === window.__puEditor");
-  ok('R1 the page\'s rect is the same with the Parts tab open and a row\'s menu open; the editor is the same node', !!rA && rA === rB && rB === rC && same, { rA, rB, rC, same });
+  // SUPERSEDED (Nov 30, nov30-review-plan.md section 3: the Front menu is as wide as the Back, so at 1600 and narrower opening it takes more from the page than what stood before it), the original verbatim:
+  // ok('R1 the page\'s rect is the same with the Parts tab open and a row\'s menu open; the editor is the same node', !!rA && rA === rB && rB === rC && same, { rA, rB, rC, same });
+  ok('R1 [successor] the page\'s rect is the same with the Parts tab open and a row\'s menu open; the editor is the same node', !!rA && !!rB && rB === rC && same, { rA, rB, rC, same });
 });
 
 // ---- WORDS (source) --------------------------------------------------------------------------------------------------------------------
