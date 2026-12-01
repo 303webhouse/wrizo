@@ -1,0 +1,52 @@
+// THE THEMES PANEL'S CUSTOMIZE SWITCHES (Nick's Nov 30 review §7; the Wrizors' lists, nov30-frames §3). Saved to her account in users.prefs, one fact:
+//   themeCustom { plateau?: { pergolaShadow?: false, leaves?: false }, flux?: { ground?: false, hologram?: false, grid?: false }, machina?: {...}, fieldAt }
+// (Fable, Nov 30: "users.prefs.themeCustom.<theme>, only what she changed"). Every switch here is ON by default, which is today's look: only an "off" is kept,
+// turning it on again drops it, and an account that never touched one has no fact at all. One stamp per theme (fieldAt), as flourishOff has.
+// Switches the app already saved elsewhere (the flourish, Flicker, Screen tears, Machina's shade) stay where they are and are not copied here.
+import { useSyncExternalStore } from 'react';
+import { getPref, setPref, subscribePrefs } from '../reorg/prefsSaved';
+import type { ThemeId } from './theme';
+
+export const CUSTOM_FACT = 'themeCustom';
+export type CustomKey = 'pergolaShadow' | 'leaves' | 'ground' | 'hologram' | 'grid';
+
+/** The theme each switch belongs to. */
+export const CUSTOM_THEME: Record<CustomKey, ThemeId> = { pergolaShadow: 'plateau', leaves: 'plateau', ground: 'flux', hologram: 'flux', grid: 'flux' };
+// the switches a sheet reads: <html data-tc-no-...> while that one is off (styles/29-themes-panel.css)
+const MARKS: Partial<Record<CustomKey, string>> = { pergolaShadow: 'data-tc-no-pergola-shadow', leaves: 'data-tc-no-leaves', grid: 'data-tc-no-grid' };
+
+const isMap = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
+
+export function customOn(key: CustomKey): boolean {
+  const mine = getPref(CUSTOM_FACT)?.[CUSTOM_THEME[key]];
+  return !(isMap(mine) && mine[key] === false);
+}
+
+/** Her act: this switch on or off. The same value again is no act. */
+export function setCustomOn(key: CustomKey, on: boolean): void {
+  if (customOn(key) === on) return;
+  const theme = CUSTOM_THEME[key];
+  const was = (getPref(CUSTOM_FACT) ?? { at: '' }) as Record<string, unknown>;
+  const { at: _at, fieldAt, ...fields } = was;
+  void _at;
+  const mine: Record<string, unknown> = { ...(isMap(fields[theme]) ? (fields[theme] as Record<string, unknown>) : {}) };
+  if (on) delete mine[key]; else mine[key] = false;
+  const stamps: Record<string, string> = { ...((fieldAt as Record<string, string>) ?? {}) };
+  let t = Date.now();
+  if (stamps[theme]) t = Math.max(t, Date.parse(stamps[theme]) + 1);
+  stamps[theme] = new Date(t).toISOString();
+  // an emptied theme stays as {} with its newer stamp: dropped outright, an older device's "off" would come back in the merge
+  setPref(CUSTOM_FACT, { ...fields, [theme]: mine, fieldAt: stamps });
+}
+
+export function useCustomOn(key: CustomKey): boolean {
+  return useSyncExternalStore(subscribePrefs, () => customOn(key));
+}
+
+if (typeof document !== 'undefined') {
+  const mark = (): void => {
+    for (const [key, attr] of Object.entries(MARKS)) document.documentElement?.toggleAttribute?.(attr as string, !customOn(key as CustomKey));
+  };
+  mark();
+  subscribePrefs(mark);
+}

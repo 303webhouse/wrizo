@@ -1,0 +1,127 @@
+import { useState } from 'react';
+import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
+import { setDistractionFree, setFlourishOff, setScreenTears, useDistractionFree, useFlourishChosen, useScreenTears } from '../../store/flourish';
+import { setCustomOn, useCustomOn, type CustomKey } from '../../store/themeCustom';
+import { setWritingSettings, useWritingSettings } from '../../store/writingSettings';
+import { setCast, useCast } from '../../store/themeCast';
+import type { ThemeId } from '../../store/theme';
+
+// THE THEMES PANEL BELOW ITS THEMES (Nick's Nov 30 review §7; themes-panel-v1.png and nov30-frames §3): DISTRACTION FREE, shared by every theme, with a box that
+// lists what it turns off in this one; then CUSTOMIZE, a fold closed until she has opened it on this device. A switch DF overrides is greyed while DF is on and
+// keeps her choice. Each switch here changes something the app really draws; a row the Wrizors drew with nothing behind it yet is not drawn.
+
+type T = (k: DeskTermId) => string;
+const THEME_NAME: Record<ThemeId, string> = { plateau: 'Arbor', machina: 'Machina', flux: 'Flux' };
+const DF_LIST: Record<ThemeId, DeskTermId> = { plateau: 'themesDfArbor', machina: 'themesDfMachina', flux: 'themesDfFlux' };
+const OPEN_KEY = 'wrizo-themes-customize-open';
+const readOpen = (): boolean => { try { return localStorage.getItem(OPEN_KEY) === '1'; } catch { return false; } };
+
+function Switch({ id, name, hint, on, onPick, off }: { id: string; name: string; hint?: string; on: boolean; onPick: (on: boolean) => void; off?: boolean }) {
+  return (
+    <div className="wz-tc-row" data-tc-row={id} data-tc-quieted={off ? 'true' : undefined}>
+      <span className="wz-tc-label">
+        <span className="wz-tc-name" id={`wz-tc-${id}`}>{name}</span>
+        {hint && <span className="wz-tc-hint" id={`wz-tc-${id}-hint`}>{hint}</span>}
+      </span>
+      <button type="button" role="switch" className="wz-tc-switch" aria-checked={on} aria-labelledby={`wz-tc-${id}`} aria-describedby={hint ? `wz-tc-${id}-hint` : undefined}
+        disabled={off} onClick={() => onPick(!on)}><i aria-hidden="true" /></button>
+    </div>
+  );
+}
+
+function DistractionRow({ theme, t, quiet }: { theme: ThemeId; t: T; quiet: boolean }) {
+  // the box shows while the pointer rests on the name or its "i", while the "i" holds focus, and after a press on it (touch)
+  const [over, setOver] = useState(false);
+  const [held, setHeld] = useState(false);
+  const shown = over || held;
+  return (
+    <div className="wz-tc-df" data-tc-df={quiet ? 'on' : 'off'} onMouseLeave={() => setOver(false)}>
+      <div className="wz-tc-row">
+        <span className="wz-tc-label wz-tc-df-label" onMouseEnter={() => setOver(true)}>
+          <span className="wz-tc-name" id="wz-tc-df">{t('sessionQuiet')}</span>
+          <button type="button" className="wz-tc-info" aria-label={t('themesDfAbout')} aria-expanded={shown} aria-controls="wz-tc-df-box"
+            onFocus={() => setOver(true)} onBlur={() => { setOver(false); setHeld(false); }} onClick={() => setHeld((h) => !h)}
+            onKeyDown={(e) => { if (e.key === 'Escape' && shown) { e.stopPropagation(); setOver(false); setHeld(false); } }}>i</button>
+        </span>
+        <button type="button" role="switch" className="wz-tc-switch" aria-checked={quiet} aria-labelledby="wz-tc-df" aria-describedby="wz-tc-df-box"
+          onClick={() => setDistractionFree(!quiet)}><i aria-hidden="true" /></button>
+      </div>
+      <div className="wz-tc-df-box" id="wz-tc-df-box" role="note" hidden={!shown}>
+        <strong>{t('themesDfHead')}</strong>
+        <ul>{t(DF_LIST[theme]).split('|').map((line) => <li key={line}>{line}</li>)}</ul>
+        <p>{t('themesDfStays')}</p>
+      </div>
+      {quiet && <p className="wz-tc-quiet" role="status">{t('sessionQuietOn')}</p>}
+    </div>
+  );
+}
+
+function CustomRow({ id, name, hint, t, off }: { id: CustomKey; name: DeskTermId; hint: DeskTermId; t: T; off?: boolean }) {
+  const on = useCustomOn(id);
+  return <Switch id={id} name={t(name)} hint={t(hint)} on={on} onPick={(v) => setCustomOn(id, v)} off={off} />;
+}
+
+function ArborRows({ t, quiet }: { t: T; quiet: boolean }) {
+  const rhizome = useFlourishChosen('plateau');
+  return (
+    <>
+      <CustomRow id="pergolaShadow" name="themesPergolaShadow" hint="themesPergolaShadowHint" t={t} off={quiet} />
+      <CustomRow id="leaves" name="themesLeaves" hint="themesLeavesHint" t={t} off={quiet} />
+      <Switch id="rhizome" name={t('themesRhizome')} hint={t('themesRhizomeHint')} on={rhizome} onPick={(v) => setFlourishOff('plateau', !v)} off={quiet} />
+    </>
+  );
+}
+
+function FluxRows({ t, quiet }: { t: T; quiet: boolean }) {
+  const settings = useWritingSettings();
+  const tears = useScreenTears();
+  const glitch = useFlourishChosen('flux');
+  return (
+    <>
+      <Switch id="glitch" name={t('themesGlitch')} hint={t('themesGlitchHint')} on={glitch} onPick={(v) => setFlourishOff('flux', !v)} off={quiet} />
+      <Switch id="flicker" name={t('footMenuFlicker')} hint={t('themesFlickerHint')} on={settings.flicker} onPick={(v) => setWritingSettings({ flicker: v })} off={quiet} />
+      <Switch id="tears" name={t('sessionTears')} hint={t('themesTearsHint')} on={tears} onPick={setScreenTears} off={quiet} />
+      <CustomRow id="ground" name="themesGround" hint="themesGroundHint" t={t} off={quiet} />
+      <CustomRow id="hologram" name="themesHologram" hint="themesHologramHint" t={t} off={quiet} />
+      {/* Distraction Free leaves the grid, so its row stays hers while DF is on */}
+      <CustomRow id="grid" name="themesGrid" hint="themesGridHint" t={t} />
+    </>
+  );
+}
+
+function MachinaRows({ t, quiet }: { t: T; quiet: boolean }) {
+  const cast = useCast();
+  const run = useFlourishChosen('machina');
+  return (
+    <>
+      <div className="wz-tc-row" data-tc-row="shade">
+        <span className="wz-tc-label"><span className="wz-tc-name" id="wz-tc-shade">{t('themesShade')}</span></span>
+        <span className="wz-tc-seg" role="group" aria-labelledby="wz-tc-shade">
+          <button type="button" data-pick="cool" aria-pressed={cast === 'cool'} onClick={() => setCast('cool')}>{t('themesShadeCool')}</button>
+          <button type="button" data-pick="neutral" aria-pressed={cast === 'neutral'} onClick={() => setCast('neutral')}>{t('themesShadeWarm')}</button>
+        </span>
+      </div>
+      <Switch id="runStrip" name={t('themesRunStrip')} hint={t('themesRunStripHint')} on={run} onPick={(v) => setFlourishOff('machina', !v)} off={quiet} />
+    </>
+  );
+}
+
+export function ThemeCustomize({ theme }: { theme: ThemeId }) {
+  const { t } = useDeskLexicon();
+  const quiet = useDistractionFree();
+  const [open, setOpen] = useState(readOpen);
+  const toggle = () => setOpen((o) => { const next = !o; try { localStorage.setItem(OPEN_KEY, next ? '1' : '0'); } catch { /* storage blocked: it opens for now */ } return next; });
+  return (
+    <>
+      <DistractionRow theme={theme} t={t} quiet={quiet} />
+      <section className="wz-tc" data-tc-theme={theme}>
+        <button type="button" className="wz-tc-fold" data-tc-fold aria-expanded={open} onClick={toggle}>{t('themesCustomize').replace('{name}', THEME_NAME[theme])}</button>
+        {open && (
+          <div className="wz-tc-rows">
+            {theme === 'plateau' ? <ArborRows t={t} quiet={quiet} /> : theme === 'flux' ? <FluxRows t={t} quiet={quiet} /> : <MachinaRows t={t} quiet={quiet} />}
+          </div>
+        )}
+      </section>
+    </>
+  );
+}

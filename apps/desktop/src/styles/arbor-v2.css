@@ -1134,3 +1134,6 @@
 :root[data-arbor2][data-theme='plateau'] .arbor2-front.behind{ pointer-events:none; }
 /* DISTRACTION FREE, Arbor (it stands here so no rule of the mockup is loaded with the flag off; arbor2-1 F1): no pergola shadows, beams or leaves, in the room or on the page; the room keeps its colour by day and by night */
 :root[data-arbor2][data-theme='plateau'][data-distraction-free] :is(.arbor2-pergola, .arbor2-pagesh, .arbor2-sun){ display:none !important; }
+/* CUSTOMIZE, Arbor (the theme menu's switches; store/themeCustom.ts marks <html>). Pergola shadow: the day room's and the page's shade. Leaves: the shade stays and its leaves stand still. */
+:root[data-arbor2][data-theme='plateau'][data-tc-no-pergola-shadow] :is(.arbor2-pergola, .arbor2-pagesh, .arbor2-sun){ display:none !important; }
+:root[data-arbor2][data-theme='plateau'][data-tc-no-leaves] :is(.arbor2-pergola, .arbor2-pagesh) .wz-leaf{ animation:none !important; }

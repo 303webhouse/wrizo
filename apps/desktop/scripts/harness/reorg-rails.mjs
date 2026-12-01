@@ -237,7 +237,12 @@ await withHarness(async (app) => {
     // return Object.keys(golden.surfaces[theme] || {}).filter((k) => noCards(k, liveOf(k)) !== noCards(k, ruled(k, golden.surfaces[theme][k])));
     // SUCCESSOR of both (#142 and VISUAL 2 together): the anchor's room attribute is taken out, and so is the cards block.
     const unroomed = (h) => String(h).replace(/^<div class="desk-frame-cascade-anchor" style="--wz-rail-room: 300px; --wz-second-room: 300px;">/, '<div class="desk-frame-cascade-anchor">');
-    const noCards = (k, html) => (k === 'theme' ? String(html).split('<div class="wz-theme-cards">')[0] : html);
+    // PARKED 2026-11-30 (Nick's Nov 30 review §7: the themes come first, the Page and room rows under them, then Distraction Free and Customize). The golden has the Page row above the cards. Originals, verbatim:
+    // const noCards = (k, html) => (k === 'theme' ? String(html).split('<div class="wz-theme-cards">')[0] : html);
+    // return Object.keys(golden.surfaces[theme] || {}).filter((k) => noCards(k, unroomed(liveOf(k))) !== noCards(k, ruled(k, golden.surfaces[theme][k])));
+    // SUCCESSOR: the Page row's block is lifted out of both and held byte for byte on its own; what stands before the cards is held as before
+    const fieldOf = (html) => { const s = String(html); const a = s.indexOf('<div class="wz-theme-picker-field">'); if (a < 0) return ['', s]; const re = new RegExp('<div[ >]|</div>', 'g'); re.lastIndex = a; let depth = 0; for (let m = re.exec(s); m; m = re.exec(s)) { depth += m[0] === '</div>' ? -1 : 1; if (depth === 0) return [s.slice(a, re.lastIndex), s.slice(0, a) + s.slice(re.lastIndex)]; } return ['', s]; };
+    const noCards = (k, html) => { if (k !== 'theme') return html; const [field, rest] = fieldOf(html); return field + '|' + rest.split('<div class="wz-theme-cards">')[0]; };
     return Object.keys(golden.surfaces[theme] || {}).filter((k) => noCards(k, unroomed(liveOf(k))) !== noCards(k, ruled(k, golden.surfaces[theme][k])));
   };
   for (const theme of THEMES) {

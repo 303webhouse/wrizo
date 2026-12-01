@@ -119,7 +119,10 @@ await withHarness(async (app) => {
       const xs = [...new Set(l.rects.map((r) => Math.round(r.x)))], ys = l.rects.map((r) => Math.round(r.y));
       const grid = l.rects.length === 5 && xs.length === 2 && ys[0] === ys[1] && ys[2] === ys[3] && ys[0] < ys[2] && ys[2] < ys[4] && Math.round(l.rects[4].x) === xs[0];
       ok(`H1 [${theme} ${width}]: five tiles, two across, in narrative order`, l.names === NAMES && grid, { names: l.names, xs, ys });
-      ok(`H2 [${theme} ${width}x${height}]: each tile ${tall} tall and all five show without scrolling`, l.rects.length === 5 && l.rects.every((r) => Math.abs(r.h - tall) <= 0.5) && l.scroll[0] <= l.scroll[1] && l.rects.every((r) => r.b <= l.panel.b + 0.5), { h: l.rects.map((r) => r.h), scroll: l.scroll, last: l.rects.at(-1)?.b, panel: l.panel.b });
+      // PARKED 2026-11-30 (Nick's Nov 30 review §7: the themes come first, the Page and room rows under them, then Distraction Free and Customize). The panel now scrolls to the rows under the tiles. Original, verbatim:
+      // ok(`H2 [${theme} ${width}x${height}]: each tile ${tall} tall and all five show without scrolling`, l.rects.length === 5 && l.rects.every((r) => Math.abs(r.h - tall) <= 0.5) && l.scroll[0] <= l.scroll[1] && l.rects.every((r) => r.b <= l.panel.b + 0.5), { h: l.rects.map((r) => r.h), scroll: l.scroll, last: l.rects.at(-1)?.b, panel: l.panel.b });
+      // SUCCESSOR: the same sizes, and all five tiles whole in the panel as it opens (what is under them may be scrolled to)
+      ok(`H2b [${theme} ${width}x${height}]: each tile ${tall} tall and all five are whole in the panel as it opens`, l.rects.length === 5 && l.rects.every((r) => Math.abs(r.h - tall) <= 0.5) && l.rects.every((r) => r.b <= l.panel.b + 0.5), { h: l.rects.map((r) => r.h), scroll: l.scroll, last: l.rects.at(-1)?.b, panel: l.panel.b });
       ok(`H3 [${theme} ${width}]: titles centred, and large`, l.titles.length === 5 && l.titles.every((t) => t && t.dx <= 3 && t.dy <= 6) && l.titles.slice(0, 4).every((t, i) => t.size >= (i === 1 ? 15 : 26)), l.titles);
       if (width === 1366) {
         const m = await vt(`mark(${J(theme === 'plateau' ? 'arbor' : theme)})`);

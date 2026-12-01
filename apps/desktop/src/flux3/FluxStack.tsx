@@ -20,6 +20,7 @@ import { boardStructure, flattenLane } from '../store/boardStructure';
 import { useTheme } from '../store/theme';
 import { useAmbianceDial } from '../store/ambianceDial';
 import { useDistractionFree } from './useDistractionFree';
+import { useCustomOn } from '../store/themeCustom';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { setStackView, useStackView } from './stackView';
 
@@ -100,7 +101,8 @@ export function FluxStack({ wrapRef, canvasRef, boxes, nodes, startId, zBase }: 
   const dial = useAmbianceDial();
   const reduced = useReducedMotion();
   const quiet = useDistractionFree();   // Distraction Free: the hologram places at once (the flourish spec §7.2)
-  const motion = dial > 0 && !reduced && !quiet;
+  const hologram = useCustomOn('hologram');   // Customize › Hologram and corridor off: the zoom places at once (no show)
+  const motion = dial > 0 && !reduced && !quiet && hologram;
   const [shown, setShown] = useState(0);
   const veilRef = useRef<HTMLDivElement>(null);
 
