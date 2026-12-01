@@ -1,0 +1,89 @@
+import type { DeskTermId } from '../../store/lexicon/terms';
+import { addPageLink, createDrawer, createJournalPage, flushNow, generateId, getDrawers, getJournalEntry, pairBoardWithPage, saveProject } from '../../store/persistence';
+import { createSet } from '../../store/place';
+import { createEmptyScriptDoc } from '../../store/scriptDoc';
+import { serializeScriptDoc } from '../../store/scriptText';
+import { birth, mintUnbornId, readDescriptor, unbornHref } from '../../store/unbornPage';
+import { DECKS } from '../../decks/library';
+import { materializeDeck } from '../../decks/engine';
+import type { DeckDefinition } from '../../decks/types';
+import { applyPreset, applyQuickPreset } from '../docKindActs';
+import { PRESETS } from '../docKinds';
+import { ensureDoc, partsOfDoc } from '../parts';
+import { PLAN_PRESETS } from '../backMenu/planPresets';
+import { loadPlanPreset } from '../backMenu/planPresetLoad';
+import type { Box } from '../../types';
+import { projectCards } from './projectCards';
+import { projectType, type ProjectBoard, type ProjectPage } from './projectTypes';
+
+// A PROJECT ARRIVES (Fable, Nov 30, 3:00 pm and 5:50 pm; project-presets.md section 1). The one act behind the Projects guide's Start. Everything it makes is ordinary and made through the app's own write paths: a Project
+// box (createDrawer), a set per Page born as any new Page is (store/unbornPage.ts `birth`), its Sections by the Pages preset's own act, Boards dealt by the decks' own engine, each linked to the first Page, and the Plan
+// cards on that Page's own Plan Board. NOTHING about the type is saved (Nick: "a Project does not remember its type"). Her Board tick is ignored; her Plan tick is honoured (rule 8). No AI, nothing sent.
+
+export interface ProjectStart { drawerId: string; openId: string; pageIds: string[]; boardIds: string[]; planPageId: string | null }
+
+/** Rule 6: named for its type, ready to change; a second one is "Worldbuilding 2". */
+export function freeName(base: string, taken: readonly string[]): string {
+  const has = new Set(taken.map((n) => n.trim().toLowerCase()));
+  if (!has.has(base.toLowerCase())) return base;
+  for (let i = 2; ; i += 1) if (!has.has(`${base} ${i}`.toLowerCase())) return `${base} ${i}`;
+}
+
+const pageName = (p: ProjectPage, t: (k: DeskTermId) => string): string => (p.name ? t(p.name) : PRESETS.find((x) => x.id === p.preset)?.label ?? t('reorgUntitled'));
+
+// a deck's wizard is answered for her with its first answer (Three cards, say); a genre question takes "other", so nothing is presumed about her world
+function dealt(deck: DeckDefinition): Box[] {
+  const answers = Object.fromEntries(deck.questions.map((q) => [q.id, (q.options.find((o) => o.id === 'other') ?? q.options[0])?.id ?? '']));
+  return materializeDeck(deck, answers, []).boxes;
+}
+function boxesFor(b: ProjectBoard, t: (k: DeskTermId) => string): Box[] {
+  if (b.cards) return projectCards(b.cards, t, generateId);
+  const deck = b.deck ? DECKS.find((d) => d.id === b.deck) : undefined;
+  return deck ? dealt(deck) : [];
+}
+
+/** Makes the whole Project. `structure`: the Plan question 3 picked (Novel). Returns null for a type that is not in the app. */
+export function startProject(typeId: string, structure: string | null, planTick: boolean, t: (k: DeskTermId) => string): ProjectStart | null {
+  const type = projectType(typeId);
+  if (!type) return null;
+  const drawer = createDrawer(freeName(t(type.word), getDrawers().map((d) => d.name)));
+
+  const sets: string[] = [];
+  const pageIds = type.pages.map((p) => {
+    const set = createSet(drawer.id, pageName(p, t));
+    const preset = PRESETS.find((x) => x.id === p.preset);
+    const screenplay = preset?.kind === 'screenplay';
+    if (screenplay) saveProject({ ...set, kind: 'screenplay' });
+    sets.push(set.id);
+    const script = screenplay ? createEmptyScriptDoc() : null;
+    const born = birth(mintUnbornId(), readDescriptor(unbornHref({ binderId: set.id }).split('?')[1] ?? ''), script ? { pageType: 'script', script, text: serializeScriptDoc(script) } : { text: '' });
+    // the Page's own Sections: the Pages preset's act, or the same act with the appendix's names; a blank Page keeps its one empty Section
+    if (preset) applyPreset(born.id, preset.id);
+    else if (p.sections) applyQuickPreset(born.id, p.sections.join('\n'));
+    const doc = ensureDoc(born.id);
+    return (doc.ok ? partsOfDoc(doc.docId)[0]?.id : undefined) ?? born.id;
+  });
+
+  // the Boards live in the first Page's set; each is linked to the first Page as a Board links today, except the one that IS a Page's Plan Board
+  const planBoard = type.plan?.board;
+  const boardIds = type.boards.map((b) => createJournalPage({ pageType: 'board', projectId: sets[0], origin: 'project', text: t(b.name), boxes: boxesFor(b, t) }).id);
+  boardIds.forEach((id, i) => { if (i !== planBoard) addPageLink(pageIds[0], { bEntryId: id }); });
+
+  const planPageId = type.plan ? pageIds[type.plan.page] : null;
+  if (planPageId && planBoard !== undefined) pairBoardWithPage(boardIds[planBoard], planPageId);
+  const plan = PLAN_PRESETS.find((x) => x.id === (type.plan?.structure ?? structure));
+  if (planPageId && plan && planTick) loadPlanPreset(planPageId, plan, t);
+
+  flushNow();
+  const openId = type.opens === 'board' ? boardIds[0] : pageIds[0];
+  return getJournalEntry(openId) ? { drawerId: drawer.id, openId, pageIds, boardIds, planPageId } : null;
+}
+
+/** "Just Start Empty" (and "Not Sure Yet"): one Project with one blank Page. */
+export function startEmptyProject(t: (k: DeskTermId) => string): ProjectStart {
+  const drawer = createDrawer(freeName(t('guideProjEmpty'), getDrawers().map((d) => d.name)));
+  const set = createSet(drawer.id, t('reorgUntitled'));
+  const born = birth(mintUnbornId(), readDescriptor(unbornHref({ binderId: set.id }).split('?')[1] ?? ''), { text: '' });
+  flushNow();
+  return { drawerId: drawer.id, openId: born.id, pageIds: [born.id], boardIds: [], planPageId: null };
+}
