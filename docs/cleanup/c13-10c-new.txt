@@ -1381,3 +1381,5 @@ themesShadeWarm=Warm
 themesRunStrip=Run strip
 themesRunStripHint=the run meter under the page
 themesRunStripHint@flux=the run meter under the doc
+# The first-run gate's bar (FIX, Dec 1; Fable 12:32 pm)
+gateInstruction=Write {n} words to open the menus

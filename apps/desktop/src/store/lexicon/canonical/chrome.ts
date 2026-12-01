@@ -269,6 +269,8 @@ export const CANONICAL_CHROME = {
   chooserGate: 'Your first 100 words open the menus.',
   chooserMore: 'More themes open as you keep going.',
   chooserFluxAt: 'At 1,000 words',
+  // the bar under the first page while the 100-word gate holds (components/FirstRunGate.tsx); {n} is the target
+  gateInstruction: 'Write {n} words to open the menus',
   // THE REORG'S RAIL - read only under ?reorg=1 in Machina (src/reorg/); the group words are shown in capitals by CSS. {n} is a count, {name} a Project's name
   reorgUnfiled: 'Unfiled',
   reorgAllProjects: 'All projects',

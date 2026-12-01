@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { wordCount } from '../store/wordCount';
+import { deskTerm } from '../store/deskLexicon';
 
 // the veil and the gate are first-run only; the word count (useMonotonicWordCount, 100 whitespace-delimited words) is general and has other callers [FirstRunGate §1]
 
@@ -62,7 +63,7 @@ export function FirstRunGateBanner({ words, target }: { words: number; target: n
   const fraction = Math.max(0, Math.min(1, words / target));
   return (
     <div className="hb1-gate-banner">
-      <div className="hb1-gate-instruction">Write {target} words to unlock your desk</div>
+      <div className="hb1-gate-instruction">{deskTerm('gateInstruction').replace('{n}', String(target))}</div>
       <div className="hb1-gate-track">
         <div className="hb1-gate-trackfill" style={{ width: `${fraction * 100}%` }} />
       </div>
