@@ -81,8 +81,12 @@ await withHarness(async (app) => {
   ok('S2 pressing a greyed tab (click, then the arrow keys and Home) changes nothing: Feedback stays chosen and its panel stays',
     !!after && after.find((t) => t.id === 'tutor').selected === 'true' && after.filter((t) => t.selected === 'true').length === 1 && !!body0 && body0.sprint === true, JSON.stringify({ after, sprint: body0 && body0.sprint }));
 
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: the note names Sources, Free Write and Draft): the original, verbatim:
+  // ok('S3 the note is on the page in the lexicon words, and each greyed tab points at it',
+  //   !!body0 && body0.noteText === 'Plan and Assets are locked in Sprint. Move to Build to use them.' && !!body0.noteId && byId('plan').by === body0.noteId && byId('links').by === body0.noteId && byId('tutor').by === null,
+  //   JSON.stringify({ note: body0 && body0.noteText, id: body0 && body0.noteId, plan: byId('plan').by, links: byId('links').by }));
   ok('S3 the note is on the page in the lexicon words, and each greyed tab points at it',
-    !!body0 && body0.noteText === 'Plan and Assets are locked in Sprint. Move to Build to use them.' && !!body0.noteId && byId('plan').by === body0.noteId && byId('links').by === body0.noteId && byId('tutor').by === null,
+    !!body0 && body0.noteText === 'Plan and Sources are locked in Free Write. Move to Draft to use them.' && !!body0.noteId && byId('plan').by === body0.noteId && byId('links').by === body0.noteId && byId('tutor').by === null,
     JSON.stringify({ note: body0 && body0.noteText, id: body0 && body0.noteId, plan: byId('plan').by, links: byId('links').by }));
 
   ok('S4 Feedback in SPRINT is the prompt and its button and nothing else: no composer, no Send, no lenses, no roster of three, no log, no Draft asks',

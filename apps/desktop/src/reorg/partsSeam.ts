@@ -2,7 +2,7 @@ import type { JournalEntry, Project } from '../types';
 import { getJournalEntry, getProject, isAutoSet } from '../store/persistence';
 import { firstLine } from '../store/entryText';
 import { wordCount } from '../store/wordCount';
-import { colorHex, isPartColor, partsOfDoc as inkPartsOfDoc, renamePart as inkRenamePart, type PartColor, type PartHex, type PartLevel } from './parts';
+import { colorHex, firstSlug, scriptWordCount, isPartColor, partsOfDoc as inkPartsOfDoc, renamePart as inkRenamePart, type PartColor, type PartHex, type PartLevel } from './parts';
 
 // THE PARTS SEAM (agreed with INK, Nov 19): everything that reads Parts (the top rail, the Front menu's Parts list, the moves between Parts)
 // imports from here and from nowhere else. Since train D this file is the ADAPTER over INK's layer (reorg/parts.ts), which owns the model and
@@ -38,7 +38,7 @@ export function partsOfDoc(entry: JournalEntry): DocParts {
     if (at >= 0) {
       return {
         doc: { id: set.id, name: set.title, set },
-        parts: parts.map((p) => ({ id: p.id, n: p.index + 1, name: p.named || p.words > 0 ? p.name : '', named: p.named, words: p.words, level: p.level, color: p.color, hex: p.hex, kind: p.kind })),
+        parts: parts.map((p) => ({ id: p.id, n: p.index + 1, name: p.named || (p.kind === 'script' ? p.name !== 'Untitled' : p.words > 0) ? p.name : '', named: p.named, words: p.words, level: p.level, color: p.color, hex: p.hex, kind: p.kind })),
         here: at + 1,
       };
     }
@@ -46,9 +46,10 @@ export function partsOfDoc(entry: JournalEntry): DocParts {
   // a one-Part Doc: the entry alone, read the way INK reads a Part's name (its own, else its first line)
   const stored = (entry.pageSettings as { name?: unknown } | undefined)?.name;
   const own = typeof stored === 'string' ? stored.trim() : '';
-  const text = entry.pageType === 'script' ? '' : (entry.text ?? '');
+  const text = entry.text ?? '';
+  const script = entry.pageType === 'script';
   const c = (entry.pageSettings as { color?: unknown } | undefined)?.color;
-  const only: PartRow = { id: entry.id, n: 1, name: own || firstLine(text).trim(), named: !!own, words: wordCount(text), level: 0, color: isPartColor(c) ? c : null, hex: colorHex(c), kind: entry.pageType === 'script' ? 'script' : 'text' };
+  const only: PartRow = { id: entry.id, n: 1, name: own || (script ? firstSlug(entry) : firstLine(text).trim()), named: !!own, words: script ? scriptWordCount(entry.id, text) : wordCount(text), level: 0, color: isPartColor(c) ? c : null, hex: colorHex(c), kind: script ? 'script' : 'text' };
   return { doc: { id: entry.id, name: only.name, set: null }, parts: [only], here: 1 };
 }
 

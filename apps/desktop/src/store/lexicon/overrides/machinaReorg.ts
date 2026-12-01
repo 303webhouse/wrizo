@@ -45,6 +45,9 @@ export const MACHINA_REORG_WORDS = {
   boardModeOutline: 'Plan',
   boardOutlineEmpty: 'No blocks yet. Add blocks in Open, then shape them into a plan here.',
   tutorTabTutor: 'Feedback',
+  // the Projects guide's two lines that name a Page: Machina says Doc until the one set of words lands (the guide is drawn only under the reorg, where Board is Machina's word)
+  guideProjEmptyLine: 'Start with one blank Doc. Add Docs and Boards as you go.',
+  guideProjWhySerial: 'A story published in instalments, with each episode on its own Doc.',
 } satisfies Partial<Record<DeskTermId, string>>;
 
 export const MACHINA_OVERRIDES: Partial<Record<ThemeId, Partial<Record<DeskTermId, string>>>> =

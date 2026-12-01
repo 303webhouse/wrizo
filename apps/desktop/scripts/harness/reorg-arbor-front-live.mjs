@@ -81,8 +81,11 @@ await withHarness(async (app) => {
   // SUPERSEDED (Nov 25, VISUAL 1a.3: BUILD and EDIT have an INK tab, the stage table's short set; VISUAL's kit §3, Nick's ruling B), the original, verbatim:
   // ok('AF1 the tab row reads FORMAT, SECTIONS, in that order (no INK on a Draft page), and the drawer opens on FORMAT',
   //   Array.isArray(tabs) && tabs.map((x) => x.text.toUpperCase()).join(',') === 'FORMAT,SECTIONS' && tabs.map((x) => x.id).join(',') === 'text,parts' && tabs.map((x) => x.on).join(',') === 'true,false', tabs);
-  ok('AF1 [VISUAL 1a.3 successor] the tab row reads FORMAT, INK, SECTIONS, in that order, and the drawer opens on FORMAT',
-    Array.isArray(tabs) && tabs.map((x) => x.text.toUpperCase()).join(',') === 'FORMAT,INK,SECTIONS' && tabs.map((x) => x.id).join(',') === 'text,ink,parts' && tabs.map((x) => x.on).join(',') === 'true,false,false', tabs);
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: the Front menu's tabs are Text, Ink, Sections in every theme): the original, verbatim:
+  // ok('AF1 [VISUAL 1a.3 successor] the tab row reads FORMAT, INK, SECTIONS, in that order, and the drawer opens on FORMAT',
+  //   Array.isArray(tabs) && tabs.map((x) => x.text.toUpperCase()).join(',') === 'FORMAT,INK,SECTIONS' && tabs.map((x) => x.id).join(',') === 'text,ink,parts' && tabs.map((x) => x.on).join(',') === 'true,false,false', tabs);
+  ok('AF1 [one-words successor] the tab row reads TEXT, INK, SECTIONS, in that order, and the drawer opens on TEXT',
+    Array.isArray(tabs) && tabs.map((x) => x.text.toUpperCase()).join(',') === 'TEXT,INK,SECTIONS' && tabs.map((x) => x.id).join(',') === 'text,ink,parts' && tabs.map((x) => x.on).join(',') === 'true,false,false', tabs);
   const cloth = {};
   for (const id of ['text', 'parts']) {
     await tab(app, id);
@@ -191,8 +194,11 @@ await withHarness(async (app) => {
   await drawer(app);
   const pub = await app.evalJs(`(() => { const all = [...document.querySelectorAll('[id^="wz-sliver-tab-"]')]; return { tabs: all.map((b) => ({ id: b.id.replace('wz-sliver-tab-', ''), on: b.getAttribute('data-on') === 'true', disabled: b.getAttribute('data-disabled') === 'true', title: b.getAttribute('title') || '', opacity: getComputedStyle(b).opacity })), list: document.querySelectorAll('.reorg-pubparts-row').length, pubView: !!document.querySelector('[data-reorg-pub]') }; })()`);
   const fmtTab = pub && pub.tabs.find((x) => x.id === 'text'), secTab = pub && pub.tabs.find((x) => x.id === 'parts');
+  // SUPERSEDED (Nov 30: the greyed first tab reads Text, so its note names it Text): the original, verbatim:
+  // ok('AF8 Free Write has no Front menu; Publish: FORMAT is greyed with the note, SECTIONS stands (the chosen tab) and shows the Publish list',
+  //   free === true && !!noFront && noFront.sliver === false && noFront.tabs === 0 && !!pub && pub.pubView === true && !!fmtTab && fmtTab.disabled === true && fmtTab.title === 'Format and Ink rest in Publish. Go back to Revise to change the words.' && Number(fmtTab.opacity) < 0.6 && !!secTab && secTab.on === true && secTab.disabled === false && pub.list >= 3, { free, noFront, pub });
   ok('AF8 Free Write has no Front menu; Publish: FORMAT is greyed with the note, SECTIONS stands (the chosen tab) and shows the Publish list',
-    free === true && !!noFront && noFront.sliver === false && noFront.tabs === 0 && !!pub && pub.pubView === true && !!fmtTab && fmtTab.disabled === true && fmtTab.title === 'Format and Ink rest in Publish. Go back to Revise to change the words.' && Number(fmtTab.opacity) < 0.6 && !!secTab && secTab.on === true && secTab.disabled === false && pub.list >= 3, { free, noFront, pub });
+    free === true && !!noFront && noFront.sliver === false && noFront.tabs === 0 && !!pub && pub.pubView === true && !!fmtTab && fmtTab.disabled === true && fmtTab.title === 'Text and Ink rest in Publish. Go back to Revise to change the words.' && Number(fmtTab.opacity) < 0.6 && !!secTab && secTab.on === true && secTab.disabled === false && pub.list >= 3, { free, noFront, pub });
 
   // AF9: OFF
   await open(app, 'af-1', { lift: '' }); await leaveFreeWrite(app);

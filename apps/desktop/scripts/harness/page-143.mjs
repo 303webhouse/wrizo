@@ -18,7 +18,9 @@ const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); c
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = (v) => JSON.stringify(v);
 // `pts`: what a seeded page with no size reads in that theme (Arbor stamps its 11 on it; the others read the page default, 12)
-const THEMES = [{ id: 'plateau', name: 'Arbor', born: 11, pts: 11 }, { id: 'flux', name: 'Flux', born: 12, pts: 12 }, { id: 'machina', name: 'Machina', born: 11, pts: 12 }];
+// SUPERSEDED (Nov 30, nov30-review-plan.md section 3: new Pages are 11 pt in Flux too), the original verbatim:
+// const THEMES = [{ id: 'plateau', name: 'Arbor', born: 11, pts: 11 }, { id: 'flux', name: 'Flux', born: 12, pts: 12 }, { id: 'machina', name: 'Machina', born: 11, pts: 12 }];
+const THEMES = [{ id: 'plateau', name: 'Arbor', born: 11, pts: 11 }, { id: 'flux', name: 'Flux', born: 11, pts: 12 }, { id: 'machina', name: 'Machina', born: 11, pts: 12 }];
 const SIZES = [[1366, 768], [1536, 706], [1920, 885]];
 const TEXT = 'The quick brown fox jumps over the lazy dog while the tide comes in and the lamplight wavers on the water. '.repeat(5);
 const layoutFor = (pts) => (pts * 4 / 3) / 1.456;
@@ -51,7 +53,9 @@ await withHarness(async (app) => {
     await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 });
     const born = await ev("(() => { const e = window.wrizoCreateJournalPage(); window.wrizoFlushNow(); return e && e.pageSettings ? e.pageSettings.size : null; })()");
     ok(`${t.name} N: a page born now is ${t.born}`, born === t.born, { born });
-    for (const [mode, id] of [['drafting', `p143-${t.id}-d`], ['journal', `p143-${t.id}-f`]]) await ev(`window.wrizoCreateJournalPage(${J({ id, text: TEXT, createdAt: '2026-04-01T00:00:00.000Z', origin: null, source: 'page' })}); localStorage.setItem('wrizo-mode-page-${id}', '${mode}'); window.wrizoFlushNow()`);
+    // SUPERSEDED (Nov 30, nov30-review-plan.md section 8: a Journal Page always opens in Free Write, with no Sections tab): this check reads a prose page outside the Journal, so its row is shelved. The original, verbatim:
+    // for (const [mode, id] of [['drafting', `p143-${t.id}-d`], ['journal', `p143-${t.id}-f`]]) await ev(`window.wrizoCreateJournalPage(${J({ id, text: TEXT, createdAt: '2026-04-01T00:00:00.000Z', origin: null, source: 'page' })}); localStorage.setItem('wrizo-mode-page-${id}', '${mode}'); window.wrizoFlushNow()`);
+    for (const [mode, id] of [['drafting', `p143-${t.id}-d`], ['journal', `p143-${t.id}-f`]]) await ev(`window.wrizoCreateJournalPage(${J({ id, text: TEXT, createdAt: '2026-04-01T00:00:00.000Z', origin: null, source: 'page', shelved: true })}); localStorage.setItem('wrizo-mode-page-${id}', '${mode}'); window.wrizoFlushNow()`);
     const seen = {};
     for (const [w, h] of SIZES) {
       const at = `${t.name} ${w}x${h}`;

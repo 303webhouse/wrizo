@@ -22,6 +22,7 @@
 @import './styles/21-help-me-choose.css';
 @import './styles/21-guide-walk.css';
 @import './styles/21-presets-guide.css';
+@import './styles/29-projects-guide.css';
 @import './styles/22-reorg-rail.css';
 @import './styles/23-reorg-top.css';
 @import './styles/23-reorg-scenes.css';
@@ -48,5 +49,7 @@
 @import './styles/26-write-quiet.css';
 @import './styles/27-theme-chooser.css';
 @import './styles/themes/flux.css';
+@import './styles/29-plan-sources.css';
 @import './styles/26-new-doors.css';
 @import './styles/27-preset-arrival.css';
+@import './styles/28-rail-short.css';

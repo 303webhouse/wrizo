@@ -2,6 +2,8 @@
 // a TRUE reading - the page's position, the rack the writer is in, the hint for the surface they are on - and the harness (flux-v2.mjs) can hold each one to its source.
 // Flux-only chrome: Arbor never calls these. These are readouts, not lexicon words - the words they quote (Doc, Rack, Track) are the Flux words, fixed here.
 
+import { oneWordsFor } from './lexicon/overrides/oneWords';
+
 const pad = (n: number, width: number): string => String(Math.max(0, Math.trunc(n))).padStart(width, '0');
 
 // the block caret's width: a third of the old 0.48 ratio, never under 3 px [fluxReadouts §1]
@@ -17,12 +19,17 @@ export function fadeOutSeconds(theme: string, base: number): number {
 
 /** DOC nn // title - the page's own number (its place in the sequence, 1-based, two digits at least) and its title. */
 export function docReadout(n: number, title: string): string {
-  return `DOC ${pad(n, 2)} // ${title}`;
+  return `${oneWordsFor('flux') ? 'PAGE' : 'DOC'} ${pad(n, 2)} // ${title}`;
 }
 
 /** TRK n/m - the section's real position in its set (store/place.ts trackOf) over that set's size. */
 export function trackReadout(n: number, m: number): string {
   return `TRK ${n}/${m}`;
+}
+
+/** The page frame's Section position. THE ONE SET OF WORDS (Nick, Nov 30): SECTION n/m; with the switch off, the TRK readout. (The deck Walk keeps trackReadout: its TRK counts a deck's steps.) */
+export function sectionReadout(n: number, m: number): string {
+  return oneWordsFor('flux') ? `SECTION ${n}/${m}` : trackReadout(n, m);
 }
 
 /** TRK 5.2/9 - a sub-step's position: its parent's place among the main steps, the sub-step's number under it, over the main steps' size. A position, never a count. */
@@ -79,7 +86,7 @@ export function rackReadout(name: string, pluralWord: string): string {
 export const HINTS = {
   prose: 'TYPE — THE CHROME RECEDES ▪ PASTE MEETS THE FIREWALL',
   wireIn: 'FORWARD ONLY — NO WAY BACK ▪ PASTE MEETS THE FIREWALL',
-  board: 'DRAG A NODE ▪ DRAG ITS INPUT TO CONNECT',
+  board: oneWordsFor('flux') ? 'DRAG A NODE ▪ DRAG ITS SOURCE TO CONNECT' : 'DRAG A NODE ▪ DRAG ITS INPUT TO CONNECT',   // the knob's word is Sources' (Fable, Nov 30)
 } as const;
 
 export type HintSurface = 'prose' | 'wireIn' | 'board';

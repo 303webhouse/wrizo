@@ -191,12 +191,17 @@ await withHarness(async (app) => {
   await app.evalJs(press('[data-pub-export="md"]')); await sleep(200);
   const some = await app.evalJs('window.__pbBlobs');
   const wantSome = '# Budget\n\n## Opening\n\nOpening words here.\nSecond line **bold**.\n\n## Close\n\nClosing words.\n';
-  ok('E2 chosen Parts: with Part 2 unticked the file holds Parts 1 and 3 only, in the Doc\'s order, named "Budget (2 of 3 Parts).md"; the count line says "2 of 3 Parts go out"',
-    some.length === 1 && some[0].text === wantSome && some[0].name === 'Budget (2 of 3 Parts).md' && /2 of 3 Parts go out/.test(mid.count) && mid.parts[1].on === 'false', { some, count: mid.count });
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: the count line and the file's name read Sections): the original, verbatim:
+  // ok('E2 chosen Parts: with Part 2 unticked the file holds Parts 1 and 3 only, in the Doc\'s order, named "Budget (2 of 3 Parts).md"; the count line says "2 of 3 Parts go out"',
+  //   some.length === 1 && some[0].text === wantSome && some[0].name === 'Budget (2 of 3 Parts).md' && /2 of 3 Parts go out/.test(mid.count) && mid.parts[1].on === 'false', { some, count: mid.count });
+  ok('E2 chosen Sections: with Section 2 unticked the file holds Sections 1 and 3 only, in the set\'s order, named "Budget (2 of 3 Sections).md"; the count line says "2 of 3 Sections go out"',
+    some.length === 1 && some[0].text === wantSome && some[0].name === 'Budget (2 of 3 Sections).md' && /2 of 3 Sections go out/.test(mid.count) && mid.parts[1].on === 'false', { some, count: mid.count });
 
   await app.evalJs("document.querySelector('[data-pub-none]').click(); null"); await sleep(250);
   const none = await app.evalJs(SHEET);
-  ok('E3 nothing ticked: both downloads are disabled', none.mdOff && none.txtOff && /0 of 3 Parts go out/.test(none.count), none);
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: the count line reads Sections): the original, verbatim:
+  // ok('E3 nothing ticked: both downloads are disabled', none.mdOff && none.txtOff && /0 of 3 Parts go out/.test(none.count), none);
+  ok('E3 nothing ticked: both downloads are disabled', none.mdOff && none.txtOff && /0 of 3 Sections go out/.test(none.count), none);
 
   await app.evalJs("document.querySelector('[data-pub-all]').click(); null"); await sleep(200);
   await app.evalJs(press('[data-pub-back]')); await sheetGone(app);
@@ -262,8 +267,11 @@ await withHarness(async (app) => {
   const t1 = await app.evalJs(SHEET);
   await app.evalJs("document.querySelector('[data-reorg-pub] [data-pub-part=\"pub-2\"] input[type=checkbox]').click(); null"); await sleep(250);
   const t2 = await app.evalJs("({ side: document.querySelector('.wz-sliver [data-pubparts-row=\"pub-2\"]')?.getAttribute('data-in'), count: (document.querySelector('[data-pub-count]')?.textContent || '').trim() })");
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: the count line reads Sections): the original, verbatim:
+  // ok('F4 a tick in the Front menu is the sheet\'s tick and the other way round (the count follows); nothing is stored for either',
+  //   t1.parts[1].on === 'false' && /2 of 3 Parts go out/.test(t1.count) && t2.side === 'true' && /3 of 3 Parts go out/.test(t2.count), { t1: { on: t1.parts[1].on, count: t1.count }, t2 });
   ok('F4 a tick in the Front menu is the sheet\'s tick and the other way round (the count follows); nothing is stored for either',
-    t1.parts[1].on === 'false' && /2 of 3 Parts go out/.test(t1.count) && t2.side === 'true' && /3 of 3 Parts go out/.test(t2.count), { t1: { on: t1.parts[1].on, count: t1.count }, t2 });
+    t1.parts[1].on === 'false' && /2 of 3 Sections go out/.test(t1.count) && t2.side === 'true' && /3 of 3 Sections go out/.test(t2.count), { t1: { on: t1.parts[1].on, count: t1.count }, t2 });
 
   // F5 an order made in the Front menu is the Doc's order: the sheet, the file and the stored order agree; Back restores TEXT
   // THE INSTRUMENT, read first (Nov 21): the Blob hook wrapped whatever window.Blob WAS, so each further install stacked a layer and one export was recorded once per layer (the Blob list showed the same Markdown twice, the second made by 'new window.Blob').

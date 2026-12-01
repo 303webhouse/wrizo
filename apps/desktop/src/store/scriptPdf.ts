@@ -4,7 +4,6 @@
 import latinUrl from '@fontsource/courier-prime/files/courier-prime-latin-400-normal.woff?url';
 import latinExtUrl from '@fontsource/courier-prime/files/courier-prime-latin-ext-400-normal.woff?url';
 import type { JournalEntry, ScriptEl, ScriptElType } from '../types';
-import { flattenScenes } from './scriptDoc';
 import { lineLedger, wrapToLines } from './scriptLedger';
 import { paginate } from './scriptPaginate';
 import { INDENT_CH, PAGE_LINES, RIGHT_ALIGN_TYPES, UPPERCASE_TYPES, WIDTH_CH, widthChFor } from './scriptMetrics';
@@ -13,6 +12,7 @@ import { parseTitlePage, type TitleSheetFields } from './titlePage';
 import { CHAR_PT, missingGlyphs, readWoff, writePdf, type PdfFont, type PdfRun } from './pdfWriter';
 import { exportPageFiles, safeFilenameBase, dateStampFallback } from './pageExport';
 import { compareSections } from './place';
+import { hasScriptWords, restOfScript, scriptElements, scriptSections } from './scriptWhole';
 import { getBinderPages, getJournalEntry, getProject } from './persistence';
 
 /** One printed line. Row 0 is the first line under the top margin (the page number sits above it, at row -3); column 0 is the left margin. */
@@ -80,11 +80,12 @@ function titleSheet(f: TitleSheetFields): SheetLine[] {
   return out;
 }
 
-// the whole file's sheets: the title page unnumbered, then the Parts' sheets, numbered through from the second
-function numbered(title: SheetLine[], parts: ScriptEl[][]): SheetLine[][] {
+// the whole file's sheets: the title page unnumbered, then the Parts' sheets, numbered as the screen numbers them: `before` counts the script's sheets ahead of the
+// first of these, and page one alone prints no number
+function numbered(title: SheetLine[], parts: ScriptEl[][], before: number): SheetLine[][] {
   const body = parts.flatMap(scriptSheets).map((lines, i) => {
-    if (i === 0) return lines;
-    const text = `${i + 1}.`;
+    if (before + i === 0) return lines;
+    const text = `${before + i + 1}.`;
     return [{ row: NUMBER_ROW, col: COLUMNS - text.length, text }, ...lines];
   });
   return title.length ? [title, ...body] : body;
@@ -102,9 +103,6 @@ function loadFonts(): Promise<PdfFont[]> {
   })).catch((e) => { fonts = null; throw e; });
   return fonts;
 }
-
-const elementsOf = (e: JournalEntry): ScriptEl[] => (e.script ? flattenScenes(e.script.scenes) : []);
-const hasWords = (e: JournalEntry): boolean => elementsOf(e).some((el) => el.text.trim());
 
 /** The file to save, or the characters that stop it (`missing`): one or the other. */
 export type ScriptPdf =
@@ -125,7 +123,7 @@ export async function scriptPdf(entryId: string, scope: 'page' | 'script'): Prom
   let name = '';
   if (scope === 'script' && project) {
     const all = getBinderPages(project.id).slice().sort(compareSections);
-    parts = all.filter((e) => e.pageType === 'script' && hasWords(e));
+    parts = scriptSections(project.id).filter(hasScriptWords);
     const titlePart = all.find((e) => e.pageType !== 'script' && e.pageSettings?.template === 'title');
     if (titlePart) {
       const fields = parseTitlePage(titlePart.text ?? '');
@@ -136,7 +134,7 @@ export async function scriptPdf(entryId: string, scope: 'page' | 'script'): Prom
   } else {
     name = exportPageFiles(entry).base;
   }
-  const sheets = numbered(title, parts.map(elementsOf));
+  const sheets = numbered(title, parts.map(scriptElements), scope === 'page' ? restOfScript(entryId).before : 0);
   const loaded = await loadFonts();
   const missing = missingGlyphs(loaded, sheets.flat().map((l) => l.text));
   if (missing.length) return { missing };

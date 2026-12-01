@@ -197,6 +197,8 @@ async function writeShell(table: string, userId: string, r: any): Promise<void> 
          updated_at = greatest(journal_entries.updated_at, excluded.updated_at), synced_at = now()
        where journal_entries.user_id = excluded.user_id`,
       [r.id, userId, SHELL_TEXT, deleted, created, updated]);
+    // a pinned Page or Board deleted for good loses its pin, its look and its picture, as a Project does (railRoutes.ts)
+    await purgeRailDrawer(userId, r.id);
   } else if (table === 'projects') {
     await pool.query(
       `insert into projects (id, user_id, title, type, deleted_at, purged_at, created_at, updated_at)
