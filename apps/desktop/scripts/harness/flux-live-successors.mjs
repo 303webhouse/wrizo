@@ -173,6 +173,9 @@ await withHarness(async (app) => {
   });
   await section(['SL-LOG-DRIVES'], async () => {
     await open('sl-j');
+    // SUPERSEDED (Nov 30, nov30-review-plan.md section 8: a Journal Page always opens in Free Write): SL-LOG-DRIVES read this Page in Draft straight from the load. It now presses Draft first; the check's line is unchanged.
+    await ev("document.querySelector('.desk-mode-tab[data-mode-key=\"draft\"]')?.click(); null");
+    await sleep(900);
     await ev("document.querySelector('[data-reorg-rail] [data-category=\"reorg-projects\"]')?.click(); null");
     await sleep(700);
     const panel = await ev("(() => { const p = document.querySelector('.wz-cascade-panel[data-category=\"reorg-projects\"]:not([data-leaving=\"true\"])'); return p ? (p.textContent || '') : null; })()");
@@ -185,6 +188,7 @@ await withHarness(async (app) => {
     await soft("document.querySelector('.wz-sliver-panel')?.getAttribute('data-open') === 'true'", 4000);
     await sleep(500);
     const TAB = "(() => { const on = document.querySelector('.wz-sliver-panel [role=tab][aria-selected=true]'); return { on: on && on.id, focused: document.activeElement === on }; })()";
+    const opened = await ev(PAGE_RECT);
     await ev("document.getElementById('wz-sliver-tab-text')?.focus(); null");
     const a = await ev(TAB);
     // SUPERSEDED (VISUAL 1a.3: BUILD's Front menu has an INK tab between TEXT and PARTS, so one arrow now reaches INK), kept verbatim:
@@ -204,7 +208,9 @@ await withHarness(async (app) => {
     const c = await ev(TAB);
     const after = await ev(PAGE_RECT);
     const at = (s, id) => !!s && s.on === 'wz-sliver-tab-' + id;
-    ok('SL-TABS-KEYS the Front menu\'s tabs (TEXT, INK, PARTS) move by the arrow keys, one at a time, report their state and take the focus, and the page keeps its rect', at(a, 'text') && at(b, 'ink') && b.focused && at(b2, 'parts') && b2.focused && at(b3, 'ink') && b3.focused && at(c, 'text') && c.focused && before === after, { a, b, b2, b3, c, before, after });
+    // SUPERSEDED (Nov 30, nov30-review-plan.md section 3: the Front menu is as wide as the Back, so at 1600 and narrower opening it takes more room from the page's side than before). `before` is read ahead of the menu opening; the tabs are read against the page as it stands with the menu open. The original, verbatim:
+    // ok('SL-TABS-KEYS the Front menu\'s tabs (TEXT, INK, PARTS) move by the arrow keys, one at a time, report their state and take the focus, and the page keeps its rect', at(a, 'text') && at(b, 'ink') && b.focused && at(b2, 'parts') && b2.focused && at(b3, 'ink') && b3.focused && at(c, 'text') && c.focused && before === after, { a, b, b2, b3, c, before, after });
+    ok('SL-TABS-KEYS [successor] the Front menu\'s tabs (TEXT, INK, PARTS) move by the arrow keys, one at a time, report their state and take the focus, and the page keeps the rect it has with the menu open', at(a, 'text') && at(b, 'ink') && b.focused && at(b2, 'parts') && b2.focused && at(b3, 'ink') && b3.focused && at(c, 'text') && c.focused && opened === after, { a, b, b2, b3, c, before, opened, after });
     await ev("document.querySelector('.wz-sliver-grip')?.click(); null");
   });
   await section(['SL-VIEWS', 'MUT-SL-VIEWS'], async () => {

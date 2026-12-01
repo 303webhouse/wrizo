@@ -243,12 +243,12 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
         // each menu with its 16 px tab. At 1600 and narrower: the Front menu's own width (Arbor 264, others 184, by the chrome scale), the Back menu's 320.
         // Wider, the menus already fit beside the page (they narrow down to DRAWER_MIN there), so the page keeps its size
         // as wide as the Back menu: at 1600 and narrower the 320 it stands at beside a yielded page. With the redesign off, each theme's own, as before
-        // wider, the Back's own rule as it stands opened alone (components/Tutor.tsx's measure): the room from the unmoved page to the stage's right edge, no wider than its
+        // wider, the page never moves for the Front (PAGE IS PRIMARY): the menu takes the Back's width where the room beside the page holds it, else all that room. The Back's own rule as it stands opened alone (components/Tutor.tsx's measure): the room from the unmoved page to the stage's right edge, no wider than its
         // open width, less its 16 px tab; with too little room there, its open width
         const beyond = s.right - (centre + (PAGE_W_BASE * kRest) / 2);
         const backOpen = Math.max(320 * ck, Math.min(0.34 * window.innerWidth, 460 * ck));
         const pairW = !pair ? 0 : small ? 320 * ck : Math.round(beyond >= DRAWER_MIN ? Math.min(beyond, 16 + backOpen) - 16 : backOpen);
-        const frontW = pairW || (small ? (root.hasAttribute('data-arbor2') ? 264 : root.hasAttribute('data-machina2') ? 200 * ck - 16 : 184 * ck) : DRAWER_MIN);   // Machina's: 200 by the chrome scale, less its tab
+        const frontW = small ? pairW || (root.hasAttribute('data-arbor2') ? 264 : root.hasAttribute('data-machina2') ? 200 * ck - 16 : 184 * ck) : DRAWER_MIN;   // what the page gives up for it; Machina's: 200 by the chrome scale, less its tab
         const backW = small ? 320 * ck : DRAWER_MIN;
         let popLimit: number | null = null;
         if (out && rail) {
