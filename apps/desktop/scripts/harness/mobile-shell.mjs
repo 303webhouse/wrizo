@@ -37,6 +37,9 @@ const put = (coll, row) => A.rows[coll].set(row.id, { row: JSON.parse(JSON.strin
 const rows = (coll) => [...A.rows[coll].values()].map((v) => v.row);
 const boards = () => rows('journalEntries').filter((r) => r.pageType === 'board' && !r.deletedAt);
 const cardsWithText = (text) => boards().flatMap((b) => (b.boxes || []).filter((x) => x.text === text).map((x) => ({ board: b, box: x })));
+const pagesWithText = (text) => rows('journalEntries').filter((r) => r.pageType !== 'board' && !r.deletedAt && r.text === text);
+const journalNotes = (text) => pagesWithText(text).filter((r) => r.origin === 'journal' && r.projectId === null && r.id.startsWith('n-'));
+const landed = (text) => cardsWithText(text).length + pagesWithText(text).length;   // wherever it went
 
 const T = (n) => new Date(Date.UTC(2026, 10, 20, 9, n)).toISOString();
 const born = (n) => ({ createdAt: T(n), updatedAt: T(n) });
@@ -51,6 +54,7 @@ function seed() {
   put('journalEntries', entry('b-plan', '', 5, { pageType: 'board', origin: 'loose', boxes: [card('r1', 'Departure', 0, { seq: 0 }), card('r2', 'The customs house', 1, { seq: 1 }), card('r3', 'The wrong letter', 2, { seq: 2 })], pageLinks: [{ id: 'l1', aEntryId: 'b-plan', aBoxId: 'r1', bEntryId: 'part-1', ...born(6) }] }));
   put('journalEntries', entry('b-research', 'Harbour research', 7, { projectId: 'doc-salt', pageType: 'board', boxes: [card('c1', 'Ferry timetables, 1911', 0), card('c2', 'Limestone was shipped as ballast', 1), card('c3', 'Ask about the lamp signals', 2)] }));
   put('journalEntries', entry('b-weather', 'Weather and tides', 8, { pageType: 'board', origin: 'loose', boxes: [card('w1', 'Spring tide on the ninth', 0)] }));
+  put('journalEntries', entry('b-mobile', 'Mobile', 1, { pageType: 'board', origin: 'loose', boxes: [card('m1', 'An older phone note', 0)] }));   // the Mobile Board she already has
   put('journalEntries', entry('loose-1', 'Opening lines I might use somewhere\n\nShe had kept the key for a door that was gone.', 9, { origin: 'loose' }));
   A.rail = { pins: { 'd-novels': { order: 0, at: T(1) } }, boxes: {} };
 }
@@ -74,7 +78,7 @@ function serve() {
       const pull = Object.fromEntries(COLLECTIONS.map((c) => [c, [...A.rows[c].values()].filter((v) => !since || v.at > since).map((v) => v.row)]));
       return send(res, 200, { serverTime: stamp(), pull: b.pull === false ? {} : pull, rejected: [] });
     }
-    if (p.startsWith('/api/card-held/')) { A.asked += 1; const id = p.slice('/api/card-held/'.length); return A.who ? send(res, 200, { held: rows('journalEntries').some((r) => (r.boxes || []).some((x) => x.id === id)) }) : send(res, 401, { error: 'unauthorized' }); }
+    if (p.startsWith('/api/card-held/')) { A.asked += 1; const id = p.slice('/api/card-held/'.length); return A.who ? send(res, 200, { held: rows('journalEntries').some((r) => r.id === id || (r.boxes || []).some((x) => x.id === id)) }) : send(res, 401, { error: 'unauthorized' }); }
     if (p === '/api/rail') return req.method === 'GET' ? send(res, 200, { rail: A.rail }) : send(res, 200, { rail: A.rail });
     if (p.startsWith('/api/')) return send(res, 404, { error: 'not found' });
     let file = path.join(DIST, p);
@@ -252,21 +256,37 @@ try {
       await until("!document.querySelector('[data-waiting]')", 'the note to be sent', 30000);
     };
     await send('Lamp signals', 'two flashes, then dark');
-    ok('TITLE a titled note lands as one Card: the title, then her words', cardsWithText('Lamp signals\ntwo flashes, then dark').length === 1, JSON.stringify(boards().flatMap((b) => (b.boxes || []).map((x) => x.text)).filter((x) => /flashes|Lamp signals/.test(x))));
+    // SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page). The original, verbatim:
+    // ok('TITLE a titled note lands as one Card: the title, then her words', cardsWithText('Lamp signals\ntwo flashes, then dark').length === 1, JSON.stringify(boards().flatMap((b) => (b.boxes || []).map((x) => x.text)).filter((x) => /flashes|Lamp signals/.test(x))));
+    ok('TITLE a titled note lands as one Journal Page: the title, then her words', journalNotes('Lamp signals\ntwo flashes, then dark').length === 1 && landed('Lamp signals\ntwo flashes, then dark') === 1, JSON.stringify(rows('journalEntries').map((r) => r.text).filter((x) => /flashes|Lamp signals/.test(x || ''))));
     await send('Only a title here', '');
-    ok('TITLE a title alone is a note', cardsWithText('Only a title here').length === 1);
+    // SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page). The original, verbatim:
+    // ok('TITLE a title alone is a note', cardsWithText('Only a title here').length === 1);
+    ok('TITLE a title alone is a Journal Page', journalNotes('Only a title here').length === 1);
     await send('', 'no title, just this');
-    ok('TITLE with no title her words are stored as typed', cardsWithText('no title, just this').length === 1);
+    // SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page). The original, verbatim:
+    // ok('TITLE with no title her words are stored as typed', cardsWithText('no title, just this').length === 1);
+    ok('TITLE with no title her words are stored as typed, on a Journal Page', journalNotes('no title, just this').length === 1);
     await js("document.querySelector('[data-sheet-back]')?.click()");
 
     // ASK (Fable, Nov 26): a send asks the account yes or no; it does not download it
     await sleep(1500); A.wholeReads = 0; A.asked = 0;
     await send('', 'asked, not downloaded');
-    ok('ASK a sent note downloads nothing of the whole account; the account is asked yes or no', cardsWithText('asked, not downloaded').length === 1 && A.wholeReads === 0 && A.asked >= 1, `whole-account downloads=${A.wholeReads} asked=${A.asked} copies=${cardsWithText('asked, not downloaded').length}`);
+    // SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page). The original, verbatim:
+    // ok('ASK a sent note downloads nothing of the whole account; the account is asked yes or no', cardsWithText('asked, not downloaded').length === 1 && A.wholeReads === 0 && A.asked >= 1, `whole-account downloads=${A.wholeReads} asked=${A.asked} copies=${cardsWithText('asked, not downloaded').length}`);
+    ok('ASK a sent Journal note downloads nothing of the whole account; the account is asked yes or no', journalNotes('asked, not downloaded').length === 1 && A.wholeReads === 0 && A.asked >= 1, `whole-account downloads=${A.wholeReads} asked=${A.asked} copies=${landed('asked, not downloaded')}`);
     await js("document.querySelector('[data-sheet-back]')?.click()");
 
     await goto('#/desk'); await click('.mc-plus');
-    ok('SENDTO from Desk it reads Mobile; she is never made to file first', await js("document.querySelector('[data-send-to]').textContent === 'Mobile' && document.querySelector('[data-send]').disabled === true"));
+    // SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page). The original, verbatim:
+    // ok('SENDTO from Desk it reads Mobile; she is never made to file first', await js("document.querySelector('[data-send-to]').textContent === 'Mobile' && document.querySelector('[data-send]').disabled === true"));
+    ok('SENDTO from Desk it reads Journal; she is never made to file first', await js("document.querySelector('[data-send-to]').textContent === 'Journal' && document.querySelector('[data-send]').disabled === true"), await js("document.querySelector('[data-send-to]').textContent"));
+    await click('[data-change]');
+    const choices = await js("({ first: document.querySelector('.mc-pick [data-place]')?.textContent, firstIs: document.querySelector('.mc-pick [data-place]')?.dataset.place, mobile: !!document.querySelector('.mc-pick [data-place=\"b-mobile\"]') })");
+    ok('SENDTO the first choice is the Journal, and her Mobile Board is listed with her Boards', choices.first === 'Journal' && choices.firstIs === 'journal' && choices.mobile, JSON.stringify(choices));
+    await clickText('[data-place-doc]', 'Opening lines');
+    const leave = await js("[...document.querySelectorAll('.mc-pick .mc-btn')].map((b) => b.textContent)");
+    ok('SENDTO a Doc with no Board offers her Boards or the Journal', leave.join(' · ') === 'Boards · Journal' || leave.join(' · ') === 'Canvases · Journal', JSON.stringify(leave));
     await click('[data-sheet-back]');
 
     await size(360, 800);
@@ -281,7 +301,9 @@ try {
     await click('.mc-plus'); await type('from the train, no signal'); await click('[data-send]');
     ok('WAIT the note waits with its mark', await until("document.querySelector('[data-waiting]') && document.body.innerText.includes('from the train, no signal')", 'the waiting mark'));
     await look('16-desk-waiting', '390x844', 'dark');
-    ok('WAIT nothing reached the account', cardsWithText('from the train, no signal').length === 0);
+    // SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page). The original, verbatim:
+    // ok('WAIT nothing reached the account', cardsWithText('from the train, no signal').length === 0);
+    ok('WAIT nothing of it reached the account, as a Page or a Card', landed('from the train, no signal') === 0);
     await reload();
     ok('WAIT it survives a reload with no signal (the companion opens, the note is there)', await until("document.querySelector('[data-waiting]') && document.body.innerText.includes('from the train, no signal')", 'the note after a reload'));
     const kept = await js("(() => { const k = Object.keys(localStorage).find((x) => x.startsWith('wrizo.mobile.waiting.')); return k ? [k, localStorage.getItem(k)] : null; })()");
@@ -289,14 +311,20 @@ try {
     await signal();
     ok('WAIT it is sent when the signal returns, and the mark goes', await until("!document.querySelector('[data-waiting]')", 'the note to be sent', 30000));
     await sleep(1500); await signal(); await sleep(2500);
-    const got = cardsWithText('from the train, no signal');
-    ok('WAIT it is on the account exactly once, on the Board named Mobile', got.length === 1 && got[0].board.text === 'Mobile' && got[0].board.projectId === null, `copies=${got.length} board=${got[0]?.board.text}`);
+    // SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page). The original, verbatim:
+    // const got = cardsWithText('from the train, no signal');
+    // ok('WAIT it is on the account exactly once, on the Board named Mobile', got.length === 1 && got[0].board.text === 'Mobile' && got[0].board.projectId === null, `copies=${got.length} board=${got[0]?.board.text}`);
+    ok('WAIT it is on the account exactly once, as a Journal Page with the note\'s own id', journalNotes('from the train, no signal').length === 1 && landed('from the train, no signal') === 1 && journalNotes('from the train, no signal')[0].id === JSON.parse(kept[1]).notes[0].id, `pages=${pagesWithText('from the train, no signal').length} cards=${cardsWithText('from the train, no signal').length}`);
     ok('WAIT no copy of it is left waiting on the phone', (await waitingKeys()).every((k) => k === 'wrizo.mobile.account'), JSON.stringify(await waitingKeys()));
     // TWICE: the very same note (same id), put back in the queue as if the answer had been lost
     await js(`localStorage.setItem(${JSON.stringify(kept[0])}, ${JSON.stringify(kept[1])})`);
     await signal();
     ok('TWICE the same note is taken as already sent', await until(`!localStorage.getItem(${JSON.stringify(kept[0])})`, 'the repeat to clear', 30000));
-    ok('TWICE one note sent twice makes one Card', cardsWithText('from the train, no signal').length === 1, `copies=${cardsWithText('from the train, no signal').length}`);
+    // SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page). The original, verbatim:
+    // ok('TWICE one note sent twice makes one Card', cardsWithText('from the train, no signal').length === 1, `copies=${cardsWithText('from the train, no signal').length}`);
+    ok('TWICE one note sent twice makes one Journal Page', journalNotes('from the train, no signal').length === 1 && landed('from the train, no signal') === 1, `copies=${landed('from the train, no signal')}`);
+    await goto('#/library/projects'); await click('[data-row="notebook"]');
+    ok('JOURNAL the phone lists the note in the Journal', await until("document.body.innerText.includes('from the train, no signal')", 'the note in the Journal', 5000), await text());
     await goto('#/desk');
     // SUPERSEDED (Fable, Nov 27, 2:55 pm: Arbor says Canvas). The original, verbatim:
     // ok('KIND the Mobile row says Board', await until("document.querySelector('[data-mobile-board] .mc-where')?.textContent === 'Board'", 'the kind on the Mobile row', 3000));
@@ -304,11 +332,20 @@ try {
     ok('MOBILE Desk shows the Mobile Board', await until("document.querySelector('[data-mobile-board]')", 'the Mobile row'));
     await click('[data-mobile-board]'); await look('17-mobile-board', '390x844', 'dark');
 
-    // renamed at the desk: the next note makes a new one
-    const first = boards().find((b) => b.text === 'Mobile');
-    await sleep(50); put('journalEntries', { ...first, text: 'Train thoughts', updatedAt: new Date().toISOString() });
-    await goto('#/desk'); await click('.mc-plus'); await type('second note'); await click('[data-send]');
-    ok('MOBILE after she renames it, the next note makes a new Mobile Board', await until("!document.querySelector('[data-waiting]')", 'the second note', 30000) && cardsWithText('second note').length === 1 && cardsWithText('second note')[0].board.id !== first.id && cardsWithText('second note')[0].board.text === 'Mobile', cardsWithText('second note')[0]?.board.text);
+    // SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page). The original, verbatim:
+    // // renamed at the desk: the next note makes a new one
+    // const first = boards().find((b) => b.text === 'Mobile');
+    // await sleep(50); put('journalEntries', { ...first, text: 'Train thoughts', updatedAt: new Date().toISOString() });
+    // await goto('#/desk'); await click('.mc-plus'); await type('second note'); await click('[data-send]');
+    // ok('MOBILE after she renames it, the next note makes a new Mobile Board', await until("!document.querySelector('[data-waiting]')", 'the second note', 30000) && cardsWithText('second note').length === 1 && cardsWithText('second note')[0].board.id !== first.id && cardsWithText('second note')[0].board.text === 'Mobile', cardsWithText('second note')[0]?.board.text);
+    // her old Mobile Board stays: nothing unfiled goes to it, and no other is made; Add Card on it still lands there
+    const mobiles = () => boards().filter((b) => b.text === 'Mobile');
+    ok('MOBILE her old Mobile Board is left alone by unfiled notes, and no other is made', mobiles().length === 1 && mobiles()[0].id === 'b-mobile' && mobiles()[0].boxes.map((x) => x.id).join() === 'm1', JSON.stringify(mobiles().map((b) => [b.id, b.boxes.length])));
+    await goto('#/board/b-mobile/wall'); await click('[data-add-card]');
+    const addressed = await js("document.querySelector('[data-send-to]').textContent");
+    await type('added on the old Mobile Board'); await click('[data-send]');
+    await until("!document.querySelector('[data-waiting]')", 'the card on the Mobile Board', 30000);
+    ok('MOBILE Add Card on her old Mobile Board is addressed to it and lands there as a Card', addressed === 'Mobile' && cardsWithText('added on the old Mobile Board')[0]?.board.id === 'b-mobile' && landed('added on the old Mobile Board') === 1, `addressed=${addressed} on=${cardsWithText('added on the old Mobile Board')[0]?.board.id}`);
 
     // Add Card on a Board: the note lands there
     await goto('#/board/b-research/wall'); await click('[data-add-card]');
@@ -343,13 +380,17 @@ try {
     await size(390, 844); await open('/m/');
     ok('OUT signed out, the companion shows only Sign In', await until("document.querySelector('a.mc-btn') && !document.querySelector('.mc-bar')", 'the sign-in door'));
     writeFileSync(path.join(FRAMES, 'MOBILE-B-frame-18-signed-out.jpg'), Buffer.from((await app.cdp('Page.captureScreenshot', { format: 'jpeg', quality: 82 })).data, 'base64'));
-    ok('OUT nothing of it ever reached the account', cardsWithText('written, never sent, then signed out').length === 0);
+    // SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page). The original, verbatim:
+    // ok('OUT nothing of it ever reached the account', cardsWithText('written, never sent, then signed out').length === 0);
+    ok('OUT nothing of it ever reached the account, as a Page or a Card', landed('written, never sent, then signed out') === 0);
 
     // another account on the same phone: what waited under hers is wiped, never sent
     await js("localStorage.setItem('wrizo.mobile.waiting.main', JSON.stringify({ v: 1, notes: [{ id: 'n-left', text: 'hers, left behind', to: { kind: 'unfiled' }, madeAt: new Date().toISOString(), account: 'main' }] }))");
     A.who = 'sample';
     await reload(); await sleep(1500);
-    ok("OUT another account signing in wipes what waited under hers, and never sends it", (await js("!localStorage.getItem('wrizo.mobile.waiting.main')")) && cardsWithText('hers, left behind').length === 0);
+    // SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page). The original, verbatim:
+    // ok("OUT another account signing in wipes what waited under hers, and never sends it", (await js("!localStorage.getItem('wrizo.mobile.waiting.main')")) && cardsWithText('hers, left behind').length === 0);
+    ok("OUT another account signing in wipes what waited under hers, and never sends it anywhere", (await js("!localStorage.getItem('wrizo.mobile.waiting.main')")) && landed('hers, left behind') === 0);
   }, { targetUrl: url });
 } catch (e) {
   ok('the walk finished', false, e && e.stack ? e.stack.split('\n').slice(0, 4).join(' | ') : String(e));
@@ -367,6 +408,17 @@ if (process.env.HARNESS_PARKED === '1') {
   pok('PARKED (was "KIND Desk: a Doc row says Doc, a Board row says Board") — SUPERSEDED (Fable, Nov 27, 2:55 pm: Arbor says Canvas; Nov 28: a row says kind and when); live successor: KIND Desk', green('KIND Desk: a Doc row says Doc and when, a Board row says Canvas and when'));
   pok('PARKED (was "KIND Assets: cards and Boards say which they are") — SUPERSEDED (Fable, Nov 27, 2:55 pm: Arbor says Canvas); live successor: KIND Assets', green('KIND Assets: cards and Canvases say which they are'));
   pok('PARKED (was "KIND the Mobile row says Board") — SUPERSEDED (Fable, Nov 27, 2:55 pm: Arbor says Canvas); live successor: KIND the Mobile row', green('KIND the Mobile row says Canvas'));
+  pok("PARKED (was \"TITLE a titled note lands as one Card: the title, then her words\") — SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page); live successor: TITLE a titled note lands as one Journal Page: the title, then her words", green("TITLE a titled note lands as one Journal Page: the title, then her words"));
+  pok("PARKED (was \"TITLE a title alone is a note\") — SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page); live successor: TITLE a title alone is a Journal Page", green("TITLE a title alone is a Journal Page"));
+  pok("PARKED (was \"TITLE with no title her words are stored as typed\") — SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page); live successor: TITLE with no title her words are stored as typed, on a Journal Page", green("TITLE with no title her words are stored as typed, on a Journal Page"));
+  pok("PARKED (was \"ASK a sent note downloads nothing of the whole account; the account is asked yes or no\") — SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page); live successor: ASK a sent Journal note downloads nothing of the whole account; the account is asked yes or no", green("ASK a sent Journal note downloads nothing of the whole account; the account is asked yes or no"));
+  pok("PARKED (was \"SENDTO from Desk it reads Mobile; she is never made to file first\") — SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page); live successor: SENDTO from Desk it reads Journal; she is never made to file first", green("SENDTO from Desk it reads Journal; she is never made to file first"));
+  pok("PARKED (was \"WAIT nothing reached the account\") — SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page); live successor: WAIT nothing of it reached the account, as a Page or a Card", green("WAIT nothing of it reached the account, as a Page or a Card"));
+  pok("PARKED (was \"WAIT it is on the account exactly once, on the Board named Mobile\") — SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page); live successor: WAIT it is on the account exactly once, as a Journal Page with the note's own id", green("WAIT it is on the account exactly once, as a Journal Page with the note's own id"));
+  pok("PARKED (was \"TWICE one note sent twice makes one Card\") — SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page); live successor: TWICE one note sent twice makes one Journal Page", green("TWICE one note sent twice makes one Journal Page"));
+  pok("PARKED (was \"MOBILE after she renames it, the next note makes a new Mobile Board\") — SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page); live successor: MOBILE her old Mobile Board is left alone by unfiled notes, and no other is made", green("MOBILE her old Mobile Board is left alone by unfiled notes, and no other is made"));
+  pok("PARKED (was \"OUT nothing of it ever reached the account\") — SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page); live successor: OUT nothing of it ever reached the account, as a Page or a Card", green("OUT nothing of it ever reached the account, as a Page or a Card"));
+  pok("PARKED (was \"OUT another account signing in wipes what waited under hers, and never sends it\") — SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page); live successor: OUT another account signing in wipes what waited under hers, and never sends it anywhere", green("OUT another account signing in wipes what waited under hers, and never sends it anywhere"));
 }
 
 const all = checks.concat(parkedChecks);
