@@ -1,4 +1,4 @@
-import { memo, useEffect, useState, type DragEvent, type ReactNode } from 'react';
+import { memo, useEffect, useState, type DragEvent, type KeyboardEvent, type ReactNode } from 'react';
 import type { JournalEntry } from '../types';
 import type { CategoryId } from '../components/cascade/shared';
 import { useDeskLexicon, type DeskTermId } from '../store/deskLexicon';
@@ -135,6 +135,19 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
     const at = ids.indexOf(onto) + (e.clientY > r.top + r.height / 2 ? 1 : 0);
     movePinSaved(id, ids[at] ?? null);
   };
+  // ALT+UP AND ALT+DOWN move the focused pin one place (Fable, Dec 1: as the Sections list has); it keeps the focus
+  const nudge = (e: KeyboardEvent, id: string) => {
+    if (!e.altKey || e.ctrlKey || e.metaKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const ids = pins.map((p) => p.id);
+    const from = ids.indexOf(id), to = from + (e.key === 'ArrowUp' ? -1 : 1);
+    if (to < 0 || to >= ids.length) return;
+    ids.splice(from, 1);
+    movePinSaved(id, ids[to] ?? null);
+    const el = e.target as HTMLElement;
+    requestAnimationFrame(() => { if (el.isConnected && document.activeElement !== el) el.focus(); });
+  };
   const openPin = (p: Pin) => {
     if (p.kind === 'project') { openListOf(p.id); return; }
     const e = getJournalEntry(p.id);
@@ -216,7 +229,7 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
               return (
                 <div key={p.id} className="wz-reorg-pin-cell" data-pin-kind={p.kind} draggable
                   onDragStart={(e) => { setMenu(null); e.dataTransfer.setData(PIN_DRAG, p.id); e.dataTransfer.effectAllowed = 'move'; }} onDragOver={dragOver} onDrop={(e) => drop(e, p.id)}
-                  onContextMenu={(e) => { e.preventDefault(); openMenu(p.id, e.currentTarget); }}>
+                  onContextMenu={(e) => { e.preventDefault(); openMenu(p.id, e.currentTarget); }} onKeyDown={(e) => nudge(e, p.id)}>
                   <button type="button" className="wz-reorg-pin" data-reorg-pin={p.id} aria-pressed={p.kind === 'project' ? listShown(p.id) : undefined} aria-current={p.kind !== 'project' && p.id === entry.id ? 'page' : undefined}
                     aria-label={fill(t('reorgBoxOpen'), name)} title={name} onClick={() => openPin(p)}>
                     <RailBox id={p.id} name={name} size="pin" pin={p} />
