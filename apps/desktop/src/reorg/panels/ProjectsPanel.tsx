@@ -9,6 +9,7 @@ import { RailBox } from '../RailBox';
 import { useTheme } from '../../store/theme';
 import { useWhereSheIs } from '../ReorgRail';
 import { BoxSettings } from './BoxSettings';
+import { PinMark as PinIcon } from '../pinIcons';
 import { GuidePanel } from '../GuidePanel';
 import { startEmptyProject, startProject, type ProjectStart } from '../projects/projectGuideActs';
 import { readTicksNow } from '../doors/doorMemory';
@@ -100,14 +101,5 @@ export function ProjectsPanel({ subject, openCategory, navigate, closeCascade }:
       </section>
       <BoxSettings id={here} name={here == null ? '' : rows.find((r) => r.id === here)?.name ?? ''} />
     </div>
-  );
-}
-
-function PinIcon({ filled }: { filled: boolean }) {
-  return (
-    <svg viewBox="0 0 24 24" width="14" height="14" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.25" strokeLinecap="square" strokeLinejoin="miter" aria-hidden="true">
-      <path d="M8 3h8l-1 6 3 3H6l3-3z" />
-      <path d="M12 12v8" fill="none" />
-    </svg>
   );
 }

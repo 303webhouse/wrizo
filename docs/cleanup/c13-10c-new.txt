@@ -1381,3 +1381,18 @@ themesShadeWarm=Warm
 themesRunStrip=Run strip
 themesRunStripHint=the run meter under the page
 themesRunStripHint@flux=the run meter under the doc
+
+# A pin's own menu (FIX, Dec 1; Nick Nov 30, the Wrizors' round 5)
+pinOptions={name}: pin options
+pinShow=Show
+pinIcon=Icon
+pinUnpin=Unpin
+pinMoveHint=Move by dragging
+pinIconQuill=Quill
+pinIconMap=Map
+pinIconPage=Page
+pinIconBook=Book
+pinIconBoard=Board
+pinIconLeaf=Leaf
+pinIconFlag=Flag
+pinIconBulb=Bulb

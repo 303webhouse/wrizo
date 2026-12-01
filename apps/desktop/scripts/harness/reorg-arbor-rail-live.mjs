@@ -188,7 +188,9 @@ await withHarness(async (app) => {
     "  return { right: Math.round(pr.right * 10) / 10, width: Math.round(pr.width * 10) / 10, gripLeft: Math.round(gr.left * 10) / 10, hit: !!hit && (hit === g || g.contains(hit)), textLeft: (() => { const m = document.querySelector('.desk-frame-stage .mode-page'); if (!m) return null; const r = m.getBoundingClientRect(); return r.left + parseFloat(getComputedStyle(m).paddingLeft) * (r.width / m.offsetWidth); })(), gripHidden: getComputedStyle(g).visibility === 'hidden' }; })()";
   const edge1366 = await app.evalJs(EDGE);
   // ---- A12: the uncoloured box (nothing chosen yet in this run) ----
-  const plain = await app.evalJs("[...document.querySelectorAll('[data-reorg-rail] .wz-reorg-box:not([data-box-picture]), .wz-cascade-panel .wz-reorg-box:not([data-box-picture])')].map((b) => [getComputedStyle(b).backgroundColor, getComputedStyle(b).color])");
+  // SUPERSEDED (Dec 1: her first Page is pinned for her once (Nick, Nov 30; Fable, 5:07 pm), so the rail holds a Page pin beside her Project pins, in honey, which is that pin's colour and not an uncoloured box). The original, verbatim:
+  // const plain = await app.evalJs("[...document.querySelectorAll('[data-reorg-rail] .wz-reorg-box:not([data-box-picture]), .wz-cascade-panel .wz-reorg-box:not([data-box-picture])')].map((b) => [getComputedStyle(b).backgroundColor, getComputedStyle(b).color])");
+  const plain = await app.evalJs("[...document.querySelectorAll('[data-reorg-rail] .wz-reorg-box:not([data-box-picture]):not([data-first-pin]), .wz-cascade-panel .wz-reorg-box:not([data-box-picture]):not([data-first-pin])')].map((b) => [getComputedStyle(b).backgroundColor, getComputedStyle(b).color])");
   await app.evalJs("document.querySelector('.wz-reorg-box-settings-head')?.click(); null"); await sleep(400);
   const chosen0 = await app.evalJs("document.querySelectorAll('.wz-reorg-swatches [data-swatch][aria-checked=\"true\"]').length");
   await app.evalJs("document.querySelector('.wz-reorg-box-settings-head')?.click(); null"); await sleep(300);

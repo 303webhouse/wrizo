@@ -7,6 +7,7 @@ import { listOf, newTargetOf, type RailDoc } from '../railData';
 import { useOpenList } from '../railMemory';
 import { useProjectName } from '../ReorgRail';
 import { isPlanBoard, PlanFlag, planName } from '../../components/PlanFlag';
+import { RowPin } from './RowPin';
 
 // A PROJECT'S OWN LIST (step 3; Nick, Nov 14, 11:14 am: "every Project box opens that Project's own list"). Opened from the where-she-is box,
 // from each pin and from each row of All projects. Its Docs by the read-time rule, then its Boards with no Doc. Until phase 3 brings the Parts
@@ -44,6 +45,7 @@ export function ProjectListPanel({ subject, navigate, travelFromCascade }: Casca
         <span className="wz-reorg-list-title">{isPlanBoard(e) && <PlanFlag />}{label ?? planName(e, t('cascadePlanOwnSuffix')) ?? titleOf(e, t)}</span>
         {extra ? <span className="wz-reorg-list-meta" data-set-name="">{extra}</span> : null}
       </button>
+      <RowPin id={e.id} kind={e.pageType === 'board' ? 'board' : 'page'} name={label ?? planName(e, t('cascadePlanOwnSuffix')) ?? titleOf(e, t)} />
     </li>
   );
   const doc = (d: RailDoc) => {
