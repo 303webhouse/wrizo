@@ -1,4 +1,6 @@
 
+import { paintScaleOf } from '../../store/paintScale';
+
 // the script page's vertical policy: focus never scrolls; the box moves only to keep the CARET visible, and only by the minimum; no animation, no fraction, no home [ScriptEditor §2]
 function scrollBoxOf(node: HTMLElement): HTMLElement | null {
   for (let p = node.parentElement; p; p = p.parentElement) {
@@ -20,6 +22,13 @@ function caretRectIn(node: HTMLElement): DOMRect {
     }
   }
   return node.getBoundingClientRect();
+}
+
+// SCRIPT batch 3, item 14: a jump to a scene rests its slugline a few lines under the top of the box, so what follows it is in view; as ever, no animation
+export function restNearTop(node: HTMLElement): void {
+  const box = scrollBoxOf(node);
+  if (box) box.scrollTop += (node.getBoundingClientRect().top - box.getBoundingClientRect().top) / paintScaleOf(box) - 48;
+  else window.scrollBy(0, node.getBoundingClientRect().top - 96);
 }
 
 export function keepCaretVisible(node: HTMLElement): void {

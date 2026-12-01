@@ -1,0 +1,89 @@
+// SCRIPT batch 3, item 14: the scenes under a screenplay Section's row in the Sections tab. A press jumps to the scene; a drag by its grip, or Alt+Up and Alt+Down,
+// moves it, within the Section or into another. Every write is store/scriptScenes.ts's; the list's host (PartsList) makes the move and says it.
+import { useState, type DragEvent, type KeyboardEvent } from 'react';
+import type { SceneRow } from '../store/scriptScenes';
+
+export const SCENE_DRAG = 'application/x-wrizo-scene';
+export interface DraggedScene { from: string; scene: string; title: string }
+export const isSceneDrag = (dt: DataTransfer): boolean => Array.from(dt.types).includes(SCENE_DRAG);
+export function readSceneDrag(dt: DataTransfer): DraggedScene | null {
+  try {
+    const v = JSON.parse(dt.getData(SCENE_DRAG)) as DraggedScene;
+    return v && typeof v.from === 'string' && typeof v.scene === 'string' ? v : null;
+  } catch { return null; }
+}
+
+export interface SceneListProps {
+  sectionId: string;
+  rows: SceneRow[];
+  label: string;
+  untitled: string;
+  grip: string;
+  /** false: the scenes list and jump, and do not move (the stage offers no moves) */
+  canMove: boolean;
+  /** the screenplay Sections before and after this one, with the first scene of the one after: where Alt+arrows go past this list's ends */
+  prev: { id: string } | null;
+  next: { id: string; first: string | null } | null;
+  onGo: (sectionId: string, sceneId: string) => void;
+  onMove: (from: string, scene: string, to: string, before: string | null, title: string) => void;
+}
+
+export function SceneList({ sectionId, rows, label, untitled, grip, canMove, prev, next, onGo, onMove }: SceneListProps) {
+  const [drop, setDrop] = useState<{ id: string; after: boolean } | null>(null);
+  const title = (r: SceneRow) => r.title || untitled;
+
+  const key = (r: SceneRow, i: number) => (e: KeyboardEvent) => {
+    if (!e.altKey || e.ctrlKey || e.metaKey || !/^Arrow(Up|Down|Left|Right)$/.test(e.key)) return;
+    // the row above is a Section's: its own Alt+arrows must never move the Section for a scene's key
+    e.preventDefault();
+    e.stopPropagation();
+    if (!canMove) return;
+    if (e.key === 'ArrowUp') {
+      if (i > 0) onMove(sectionId, r.id, sectionId, rows[i - 1].id, title(r));
+      else if (prev) onMove(sectionId, r.id, prev.id, null, title(r));
+    } else if (e.key === 'ArrowDown') {
+      if (i < rows.length - 1) onMove(sectionId, r.id, sectionId, rows[i + 2]?.id ?? null, title(r));
+      else if (next) onMove(sectionId, r.id, next.id, next.first, title(r));
+    }
+  };
+
+  const half = (e: DragEvent): boolean => { const b = (e.currentTarget as HTMLElement).getBoundingClientRect(); return e.clientY > b.top + b.height / 2; };
+  const over = (r: SceneRow) => (e: DragEvent) => {
+    if (!canMove || !isSceneDrag(e.dataTransfer)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    e.dataTransfer.dropEffect = 'move';
+    const after = half(e);
+    if (!drop || drop.id !== r.id || drop.after !== after) setDrop({ id: r.id, after });
+  };
+  const release = (i: number) => (e: DragEvent) => {
+    setDrop(null);
+    if (!canMove || !isSceneDrag(e.dataTransfer)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const d = readSceneDrag(e.dataTransfer);
+    if (!d) return;
+    const before = half(e) ? rows[i + 1]?.id ?? null : rows[i].id;
+    if (d.from === sectionId && d.scene === before) return;
+    onMove(d.from, d.scene, sectionId, before, d.title);
+  };
+
+  return (
+    <ol className="reorg-scenes" data-scene-list={sectionId} aria-label={label}>
+      {rows.map((r, i) => (
+        <li key={r.id} data-scene-li={r.id} data-drop={drop && drop.id === r.id ? (drop.after ? 'after' : 'before') : undefined}
+          onDragOver={over(r)} onDrop={release(i)} onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setDrop(null); }}>
+          {canMove && <span className="reorg-scene-grip" data-scene-grip="" title={grip} aria-hidden="true" draggable
+            onDragStart={(e) => { e.stopPropagation(); e.dataTransfer.setData(SCENE_DRAG, JSON.stringify({ from: sectionId, scene: r.id, title: title(r) })); e.dataTransfer.effectAllowed = 'move'; }}
+            onDragEnd={() => setDrop(null)} />}
+          {/* the name is a handle too, as a Section's tile is: a press without a drag jumps */}
+          <button type="button" className="reorg-scene" data-scene={r.id} draggable={canMove || undefined}
+            aria-keyshortcuts={canMove ? 'Alt+ArrowUp Alt+ArrowDown' : undefined}
+            onDragStart={(e) => { e.stopPropagation(); if (!canMove) { e.preventDefault(); return; } e.dataTransfer.setData(SCENE_DRAG, JSON.stringify({ from: sectionId, scene: r.id, title: title(r) })); e.dataTransfer.effectAllowed = 'move'; }}
+            onDragEnd={() => setDrop(null)}
+            onClick={() => onGo(sectionId, r.id)} onKeyDown={key(r, i)}>{title(r)}</button>
+        </li>
+      ))}
+    </ol>
+  );
+}

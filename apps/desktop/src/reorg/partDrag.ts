@@ -39,7 +39,7 @@ export function inOwnRun(parts: Part[], dragged: string, target: string): boolea
 
 /**
  * What a drop would do. `held` is whether the pointer has dwelt on the middle for DWELL_MS; `nest` whether this stage offers nesting (BUILD).
- * Merge reads INK's own refusals first (joinPart's): a Part that carries ink, cards, links or a thread is not joined; neither is a script.
+ * Merge reads INK's own refusals first (joinPart's): a Part that carries ink, cards, links or a thread is not joined; neither is a screenplay with prose.
  */
 export function planDrop(parts: Part[], dragged: string, target: string, band: Band, held: boolean, nest: boolean): DropPlan {
   if (inOwnRun(parts, dragged, target)) return { kind: 'none' };
@@ -48,7 +48,7 @@ export function planDrop(parts: Part[], dragged: string, target: string, band: B
   if (band === 'before' || band === 'after') return { kind: band };
   if (held) {
     if (d.carries) return { kind: 'no', why: 'carries' };
-    if (d.kind === 'script' || t.kind === 'script') return { kind: 'no', why: 'not-text' };
+    if ((d.kind === 'script') !== (t.kind === 'script')) return { kind: 'no', why: 'not-text' };   // screenplay onto screenplay, prose onto prose
     return { kind: 'merge' };
   }
   if (!nest) return { kind: 'none' };
