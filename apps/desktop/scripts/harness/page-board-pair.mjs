@@ -125,9 +125,12 @@ await withHarness(async (app) => {
   const after = (await rows(app)).filter((e) => e.pageType === 'board').length;
   ok('B9 a Page with no Board: the Boards switch makes one Board, once', !!made && h9.includes(made) && (await hash(app)).includes(made) && after === before + 1, { made, h9, boards: [before, after] });
 
-  // ---- listing: from a Page, so the rail's own pop-outs are what she would open
+  // ---- listing: from a Page, so the rail's own pop-outs are what she would open (in Draft: Free Write puts the menus away)
   await app.evalJs("location.hash = '#/page/pb-p'; null");
-  await sleep(1200);
+  await soft(app, "!!document.querySelector('.reorg-top .desk-mode-tab[data-mode-key=\"draft\"]')", 'the mode strip');
+  await sleep(900);
+  await press(app, '.reorg-top .desk-mode-tab[data-mode-key="draft"]');
+  await sleep(900);
   const panel = (cat) => `.wz-cascade-panel[data-category="${cat}"]:not([data-leaving])`;
   const door = async (cat) => {
     await app.evalJs(`(() => { const b = document.querySelector('[data-reorg-rail] [data-category="${cat}"]'); if (b && !document.querySelector(${JSON.stringify(panel(cat))})) b.click(); return null; })()`);
