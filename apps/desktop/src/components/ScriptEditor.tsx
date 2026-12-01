@@ -591,10 +591,12 @@ export function ScriptEditor({ id }: { id: string }) {
     if (at < 0) return;
     const domText = activeElRef.current?.textContent;
     quietMount.current = false;
-    setElements((prev) => commitElement(
-      domText != null ? prev.map((el, i) => (i === activeIndex ? { ...el, text: domText } : el)) : prev,
-      activeIndex,
-    ));
+    if (at !== activeIndex) {
+      setElements((prev) => commitElement(
+        domText != null ? prev.map((el, i) => (i === activeIndex ? { ...el, text: domText } : el)) : prev,
+        activeIndex,
+      ));
+    }
     moveActive(at, 'start');
     requestAnimationFrame(() => { const now = activeElRef.current; if (now) restNearTop(now); });
   };

@@ -12,3 +12,7 @@
 .reorg-scene-grip::before{ content:''; width:8px; height:11px; background-image:radial-gradient(circle, currentColor 1.2px, transparent 1.6px); background-size:4px 5px; }
 .reorg-scenes > li:hover > .reorg-scene-grip, .reorg-scenes > li:focus-within > .reorg-scene-grip{ opacity:.85; }
 @media (hover:none) and (pointer:coarse){ .reorg-scene-grip{ opacity:.45; } }
+/* each screenplay Section's scenes fold at the end of its row */
+.reorg-scene-fold{ flex:none; width:22px; height:26px; margin:0; padding:0; border:0; background:none; color:var(--text-mid); cursor:pointer; font-size:11px; line-height:1; }
+.reorg-scene-fold:hover{ color:var(--text-hi); }
+.reorg-scene-fold:focus-visible{ outline:1px solid var(--accent-rest); outline-offset:-2px; }

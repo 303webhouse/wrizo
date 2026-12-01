@@ -14,6 +14,7 @@ import {
 } from './parts';
 import { SceneList, isSceneDrag, readSceneDrag } from './SceneList';
 import { goOpenScript, wantJump } from './search/openScript';
+import { openedScenes, rememberScenes } from './sceneFold';
 import { moveScene, sectionScenes, undoSceneMove, type SceneMove } from '../store/scriptScenes';
 import { assetDragFromDoc, assetTitle, connectAssetToPart, isAssetDrag, readAssetDrag } from './assetConnect';
 import { bandAt, isPartDrag, makeDrop, planDrop, DWELL_MS, PART_DRAG, type Band, type DropKind, type Refusal } from './partDrag';
@@ -271,6 +272,9 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
   };
   // #150 - THE KEYBOARD'S MOVE: the same writes as the row menu's, said with where the row now is, and undone from that line
   const keepFocus = useRef<string | null>(null);
+  // the folds she set on this visit; without one, the Section she is in is open and another is open when she opened it before (./sceneFold.ts)
+  const [folds, setFolds] = useState<ReadonlyMap<string, boolean>>(() => new Map());
+  useEffect(() => { setFolds(new Map()); }, [latest.id]);
   const sceneKeep = useRef<string | null>(null);
   useLayoutEffect(() => {
     if (!sceneKeep.current) return;
@@ -334,6 +338,13 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
   // SCRIPT batch 3, item 14: the scenes of each screenplay Section, under its row, in the Front menu's tab (the top rail's drop stays the plain list)
   const scenes = new Map(stage ? parts.filter((p) => p.kind === 'script').map((p) => [p.id, sectionScenes(p.id)] as const) : []);
   const scripts = parts.filter((p) => p.kind === 'script');
+  const opened = scenes.size ? openedScenes() : null;
+  const unfolded = (sectionId: string): boolean => folds.get(sectionId) ?? (sectionId === latest.id || !!opened?.has(sectionId));
+  const fold = (sectionId: string) => {
+    const open = !unfolded(sectionId);
+    rememberScenes(sectionId, open);
+    setFolds((was) => new Map(was).set(sectionId, open));
+  };
   const goScene = (sectionId: string, sceneId: string) => {
     if (sectionId === latest.id) { goOpenScript(sectionId, sceneId); return; }
     wantJump(sectionId, sceneId);
@@ -343,6 +354,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
     save();
     const token = moveScene(from, scene, to, before);
     if (!token) return;
+    if (to !== from) setFolds((was) => new Map(was).set(to, true));   // the Section it went into opens to show it
     sceneKeep.current = scene;
     say(fill(t('reorgDragMoved'), { part: title }), { kind: 'scene', token });
   };
@@ -439,6 +451,12 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
                 <span className="reorg-parts-name">{shown}</span>
                 <span className="reorg-parts-words">{fill(t(p.words === 1 ? 'reorgWordsOne' : 'reorgWordsMany'), { n: p.words })}</span>
               </button>
+              {(scenes.get(p.id)?.length ?? 0) > 0 && (
+                <button type="button" className="reorg-scene-fold" data-scene-fold={p.id} aria-expanded={unfolded(p.id) ? 'true' : 'false'}
+                  aria-label={fill(t('reorgScenesOf'), { name: shown })} title={fill(t('reorgScenesOf'), { name: shown })} onClick={() => fold(p.id)}>
+                  <span aria-hidden="true">{unfolded(p.id) ? '▾' : '▸'}</span>
+                </button>
+              )}
               {dropWords(p) && <span className="reorg-parts-droplabel" data-drop-label="" aria-hidden="true">{dropWords(p)}</span>}
               {assets > 0 && (
                 // the link badge (Decision 2): its count, and a press that opens the Assets tab at this Part (reorg/backMenu/assetsFocus.ts)
@@ -474,7 +492,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
                   </div>
                 </div>
               )}
-              {(scenes.get(p.id)?.length ?? 0) > 0 && (() => {
+              {(scenes.get(p.id)?.length ?? 0) > 0 && unfolded(p.id) && (() => {
                 const at = scripts.findIndex((s) => s.id === p.id), prev = at > 0 ? scripts[at - 1] : null, next = scripts[at + 1] ?? null;
                 return <SceneList sectionId={p.id} rows={scenes.get(p.id)!} label={fill(t('reorgScenesOf'), { name: shown })} untitled={t('reorgUntitled')} grip={t('reorgRowGrip')} canMove={menus}
                   prev={prev ? { id: prev.id } : null} next={next ? { id: next.id, first: scenes.get(next.id)?.[0]?.id ?? null } : null} onGo={goScene} onMove={sceneMove} />;
