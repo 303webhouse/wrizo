@@ -14,7 +14,7 @@ import {
 } from './parts';
 import { SceneList, isSceneDrag, readSceneDrag } from './SceneList';
 import { goOpenScript, wantJump } from './search/openScript';
-import { moveScene, sceneRows, undoSceneMove, type SceneMove } from '../store/scriptScenes';
+import { moveScene, sectionScenes, undoSceneMove, type SceneMove } from '../store/scriptScenes';
 import { assetDragFromDoc, assetTitle, connectAssetToPart, isAssetDrag, readAssetDrag } from './assetConnect';
 import { bandAt, isPartDrag, makeDrop, planDrop, DWELL_MS, PART_DRAG, type Band, type DropKind, type Refusal } from './partDrag';
 import { SLOT_WORD, slotLetter } from './colourSlots';
@@ -70,7 +70,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
   // follows the store (a rename in the top rail, a pull, a tool's write), never her keystrokes: the signature changes only with what the list draws
   useSyncExternalStore(subscribe, () => {
     const latest = getJournalEntry(entry.id) ?? entry;
-    return partsOfDoc(latest).parts.map((p) => `${p.id}:${p.name}:${p.words}:${p.level}:${p.color ?? ''}:${assetCountOf(p.id)}:${stage && p.kind === 'script' ? JSON.stringify(sceneRows(getJournalEntry(p.id)?.script)) : ''}`).join('\u0001');
+    return partsOfDoc(latest).parts.map((p) => `${p.id}:${p.name}:${p.words}:${p.level}:${p.color ?? ''}:${assetCountOf(p.id)}:${stage && p.kind === 'script' ? JSON.stringify(sectionScenes(p.id)) : ''}`).join('\u0001');
   });
   const [structOpen, setStructOpen] = useState(false);
   const latest = getJournalEntry(entry.id) ?? entry;
@@ -332,7 +332,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
   };
 
   // SCRIPT batch 3, item 14: the scenes of each screenplay Section, under its row, in the Front menu's tab (the top rail's drop stays the plain list)
-  const scenes = new Map(stage ? parts.filter((p) => p.kind === 'script').map((p) => [p.id, sceneRows(getJournalEntry(p.id)?.script)] as const) : []);
+  const scenes = new Map(stage ? parts.filter((p) => p.kind === 'script').map((p) => [p.id, sectionScenes(p.id)] as const) : []);
   const scripts = parts.filter((p) => p.kind === 'script');
   const goScene = (sectionId: string, sceneId: string) => {
     if (sectionId === latest.id) { goOpenScript(sectionId, sceneId); return; }

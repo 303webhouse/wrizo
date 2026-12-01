@@ -1,8 +1,9 @@
 // SCRIPT batch 3, item 14: the scenes of a screenplay Section, and moving one (the review's finding 18). A scene is its slugline and every line under it up to the next;
 // lines above the first slugline are no scene and stay on top. A move carries the whole stored scene, with whatever it holds beyond its lines.
-import type { Scene, ScriptDoc } from '../types';
+import type { JournalEntry, Scene, ScriptDoc } from '../types';
 import { createEmptyScriptDoc, flattenScenes, groupIntoScenes } from './scriptDoc';
 import { flushNow, getJournalEntry, saveScriptDoc } from './persistence';
+import { storedRowToken } from './persistence/entries';
 import { adoptOpenScript, flushOpenScript } from '../reorg/search/openScript';
 
 export interface SceneRow { id: string; title: string }
@@ -12,6 +13,17 @@ const isScene = (s: Scene): boolean => s.heading.t === 'scene' && (!!s.heading.t
 /** The scenes of a script, in order, each named by its slugline in capitals ('' when the slugline is blank). */
 export function sceneRows(doc: ScriptDoc | undefined): SceneRow[] {
   return doc ? regroup(doc).filter(isScene).map((s) => ({ id: s.heading.id, title: s.heading.text.replace(/\s+/g, ' ').trim().toUpperCase() })) : [];
+}
+
+// a Section's scenes, read once per save: the Sections list asks again while she types (the stored row is read in place and never changed here)
+const kept = new Map<string, { row: unknown; at: string | null; rows: SceneRow[] }>();
+export function sectionScenes(id: string): SceneRow[] {
+  const now = storedRowToken(id);
+  const was = kept.get(id);
+  if (was && was.row === now.row && was.at === now.at) return was.rows;
+  const rows = sceneRows((now.row as JournalEntry | null)?.script);
+  kept.set(id, { row: now.row, at: now.at, rows });
+  return rows;
 }
 
 const docOf = (scenes: Scene[]): ScriptDoc => ({ v: 1, scenes: scenes.length ? scenes : groupIntoScenes([]) });
