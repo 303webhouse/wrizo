@@ -19,7 +19,7 @@ const DOOR = `(() => { const strip = document.querySelector('.reorg-top .desk-mo
   if (!d) return { has: false, tabs: tabs.length }; const r = d.getBoundingClientRect(), last = tabs[tabs.length - 1]?.getBoundingClientRect();
   return { has: true, word: d.textContent.trim(), after: !!last && r.left >= last.right - 1, seen: r.width > 0 && r.right <= innerWidth, tabs: tabs.length }; })()`;
 const SHEET = "(() => { const s = document.querySelector('.script-sheet'); if (!s) return null; const r = s.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width)]; })()";
-const BOARDS = "(() => { window.wrizoFlushNow(); const all = JSON.parse(localStorage.getItem('writer-studio-journal') || '[]'); const page = all.find((e) => e.id === 'sc-1'); return { boards: all.filter((e) => e.pageType === 'board' && !e.deletedAt && !/^(journal|shelf)/i.test(e.id) && !e.systemKind).map((e) => e.id), plan: page?.planBoardId ?? null, text: page?.text ?? '' }; })()";
+const BOARDS = "(() => { window.wrizoFlushNow(); const all = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]'); const page = all.find((e) => e.id === 'sc-1'); return { found: !!page, boards: all.filter((e) => e.pageType === 'board' && !e.deletedAt && !/^(journal|shelf)/i.test(e.id) && !e.systemKind).map((e) => e.id), plan: page?.planBoardId ?? null, text: page?.text ?? '' }; })()";
 
 await withHarness(async (app) => {
   const press = async (sel) => {
@@ -82,7 +82,7 @@ await withHarness(async (app) => {
   await sleep(700);
   const hash = await app.evalJs('location.hash');
   const now = await app.evalJs(BOARDS);
-  ok('OPENS: pressing it makes the Plan Board once, pairs it and opens it, her last words saved', pressed && had.plan === null && !!now.plan && hash === `#/page/${now.plan}` && now.boards.includes(now.plan) && now.boards.length === had.boards.length + 1 && /She waits\. Still\./.test(now.text),
+  ok('OPENS: pressing it makes the Plan Board once, pairs it and opens it, her last words saved', pressed && had.found && had.plan === null && !!now.plan && hash === `#/page/${now.plan}` && now.boards.includes(now.plan) && now.boards.length === had.boards.length + 1 && /She waits\. Still\./.test(now.text),
     { had, now, hash });
 
   await app.evalJs("location.hash = '#/page/sc-1'; null");
@@ -97,7 +97,7 @@ await withHarness(async (app) => {
   const home = await app.evalJs("(() => { const b = document.querySelector('[data-board-door=\"page\"]'); if (!b) return null; const word = b.textContent.trim(); b.click(); return word; })()");
   await app.waitFor("location.hash === '#/page/sc-1'", { label: 'home', timeout: 6000 }).catch(() => {});
   await sleep(700);
-  ok("HOME: the Board's door back returns to her screenplay", (await app.evalJs('location.hash')) === '#/page/sc-1' && !!(await app.evalJs("document.querySelector('.script-sheet .script-el') ? true : null")), { door: home, hash: await app.evalJs('location.hash') });
+  ok("HOME: the Board's door back returns to her screenplay", !!now.plan && hash2 === `#/page/${now.plan}` && !!home && (await app.evalJs('location.hash')) === '#/page/sc-1' && !!(await app.evalJs("document.querySelector('.script-sheet .script-el') ? true : null")), { door: home, hash: await app.evalJs('location.hash') });
 
   const after = await app.evalJs(SHEET);
   ok('PRIM (control): the sheet stands where it did', !!stood && JSON.stringify(stood) === JSON.stringify(after), { stood, after });
