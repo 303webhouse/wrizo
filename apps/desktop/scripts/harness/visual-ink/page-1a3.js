@@ -37,7 +37,9 @@
     const ok = (name, pass, detail) => out.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
     const before = entry(id).text;
 
-    ok('P1: BUILD\'s Front menu has an INK tab between the first and the last', J(tabs()) === J(['text', 'ink', 'parts']), tabs());
+    // SUPERSEDED (Nov 30, nov30-review-plan.md section 8: a Journal Page always opens in Free Write, with no Sections tab): these pages are born in the Journal. The original, verbatim:
+    // ok('P1: BUILD\'s Front menu has an INK tab between the first and the last', J(tabs()) === J(['text', 'ink', 'parts']), tabs());
+    ok('P1 [successor, a Journal Page: no Sections tab]: BUILD\'s Front menu has its first tab and then INK', J(tabs()) === J(['text', 'ink']), tabs());
     await tab('ink');
     await until(() => !!q('.wz-ink-face'));
     await sleep(500);
@@ -63,7 +65,9 @@
     await sleep(300);
     await stage('revise');
     await v().openDrawer();
-    ok('P7: changing stage puts the pen down: EDIT opens in words, with its own INK tab', paper() !== 'ink' && J(tabs()) === J(['text', 'ink', 'parts']), { paper: paper(), tabs: tabs() });
+    // SUPERSEDED (Nov 30, nov30-review-plan.md section 8: a Journal Page always opens in Free Write, with no Sections tab): these pages are born in the Journal. The original, verbatim:
+    // ok('P7: changing stage puts the pen down: EDIT opens in words, with its own INK tab', paper() !== 'ink' && J(tabs()) === J(['text', 'ink', 'parts']), { paper: paper(), tabs: tabs() });
+    ok('P7 [successor, a Journal Page: no Sections tab]: changing stage puts the pen down: EDIT opens in words, with its own INK tab', paper() !== 'ink' && J(tabs()) === J(['text', 'ink']), { paper: paper(), tabs: tabs() });
     await tab('ink');
     await until(() => !!q('.wz-ink-face'));
     const inEdit = !!q('.wz-ink-face') && paper() === 'ink';
