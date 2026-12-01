@@ -6,9 +6,15 @@
 //   J3  its breadcrumb count opens no Sections list (the control's does)
 //   J4  left in Draft again and reopened, it opens in Free Write again
 //   J5  not a word of any stored page changed
+//   J6  a return is not an opening (AGENTS.md, PAGE IS PRIMARY: a return restores the mode): "Draw on a Board" from the Journal page in Draft, then the Board's Back,
+//       and she is in Draft again
 //
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/journal-nov30.mjs
+import fs from 'node:fs';
 import { withHarness } from '../runtime-verify.mjs';
+
+// the page-side helpers the ink checks use: the door to the Page's Board, and the Board's Back
+const PAGES = ['./visual-ink/page.js', './visual-ink/page-1a3.js'].map((f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8'));
 
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
@@ -79,6 +85,13 @@ await withHarness(async (app) => {
     ok(`J4 [${name}]: reopened, the Journal page is in Free Write again`, same(again, ['freewrite']), { again });
     const after = await app.evalJs(TEXTS);
     ok(`J5 [${name}]: not a word of any stored page changed`, same(before, after) && before.length >= 2, { n: before.length });
+
+    for (const p of PAGES) await app.evalJs(p);
+    await press(app, '.reorg-top [data-mode-key="draft"]');
+    await sleep(900);
+    const trip = await app.evalJs("(async () => { await window.__vi.openDrawer(); await window.__vi.sleep(600); const board = await window.__vi3.throughTheDoor(); await window.__vi.sleep(600); const back = await window.__vi3.back(); await window.__vi.sleep(900); return { board: !!board, back, hash: location.hash }; })()").catch((e) => ({ error: String(e).slice(0, 200) }));
+    const returned = await app.evalJs(STAGE);
+    ok(`J6 [${name}]: Back from the Journal page's Board returns her to Draft, the stage she left`, !!trip.board && trip.back === true && /jn-j/.test(trip.hash || '') && same(returned, ['draft']), { trip, returned });
   }
 });
 
