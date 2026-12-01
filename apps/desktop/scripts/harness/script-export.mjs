@@ -37,10 +37,19 @@ await withHarness(async (app) => {
     await app.waitFor("!!document.querySelector('.script-sheet .script-el')", { label: 'the page', timeout: 15000 }).catch(() => {});
     await sleep(900);
   };
+  // after typing the toolbar is receded: she moves the pointer up onto it, it comes back, and then she presses
+  const wake = async () => {
+    const p = await app.evalJs(`(() => { const e = document.querySelector('[data-mode-key="publish"]'); if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()`);
+    if (!p) return;
+    for (const [dx, dy] of [[-300, 200], [-60, 20], [-8, 4], [0, 0]]) { await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: p.x + dx, y: p.y + dy, buttons: 0, pointerType: 'mouse' }); await sleep(120); }
+    await app.waitFor(`!!document.querySelector('.desk-frame-host[data-chrome-receded="false"]')`, { label: 'the toolbar back', timeout: 4000 }).catch(() => {});
+    await sleep(300);
+  };
   // press Publish then the button; wait for one finished file whose size holds across two reads
   const download = async (sel) => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'script-export-'));
     await app.enableDownloads(dir);
+    await wake();
     const tab = await press('[data-mode-key="publish"]');
     await app.waitFor(`!!document.querySelector(${q(sel)})`, { label: sel, timeout: 4000 }).catch(() => {});
     const pressed = tab && await press(sel);
@@ -94,8 +103,9 @@ await withHarness(async (app) => {
   await app.evalJs(`(() => { const a = document.activeElement; if (a && a.isContentEditable) { const r = document.createRange(); r.selectNodeContents(a); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } return null; })()`);
   await app.cdp('Input.insertText', { text: ' Late.' });
   await sleep(100);
+  await wake();
   await press('[data-mode-key="publish"]');
-  await sleep(300);
+  await app.waitFor("!!document.querySelector('.sprint-modal .publish-pdf-page')", { label: 'Publish', timeout: 4000 }).catch(() => {});
   const buttons = await app.evalJs("[...document.querySelectorAll('.sprint-modal button')].map((b) => b.textContent.trim())");
   await app.evalJs("document.querySelector('.sprint-modal-backdrop')?.click(); null");
   await sleep(200);
