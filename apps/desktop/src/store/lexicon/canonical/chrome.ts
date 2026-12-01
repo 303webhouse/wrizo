@@ -916,6 +916,7 @@ export const CANONICAL_CHROME = {
   reorgFrontParts: 'Parts',
   reorgPartsHead: 'Parts of this doc',
   reorgPartsOf: 'The parts of {name}',
+  reorgScenesOf: 'Scenes in {name}',
   reorgPartN: 'Part {n}',
   reorgTopPartsDrop: 'All the Parts of this doc',
   reorgPartPrevTo: 'Previous Part: {part}',

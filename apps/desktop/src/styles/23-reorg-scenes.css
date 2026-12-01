@@ -1,0 +1,18 @@
+/* SCRIPT batch 3, item 14: the scenes under a screenplay Section's row (reorg/SceneList.tsx). One look in every theme: the row's own ink and type, a size down.
+   No motion. The list takes a line of its own under the row, as the row's menu does. */
+.reorg-scenes{ flex:1 0 100%; list-style:none; margin:0; padding:0 4px 4px calc(26px + var(--part-level, 0) * 14px); }
+.reorg-scenes > li{ display:flex; align-items:center; gap:2px; min-width:0; }
+.reorg-scenes > li[data-drop='before']{ box-shadow:inset 0 2px 0 var(--accent-rest); }
+.reorg-scenes > li[data-drop='after']{ box-shadow:inset 0 -2px 0 var(--accent-rest); }
+.reorg-scene{ flex:1 1 0; min-width:0; min-height:26px; margin:0; padding:2px 6px; border:0; background:none; text-align:left; cursor:pointer;
+  font:inherit; font-size:11px; color:var(--text-mid); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.reorg-scene:hover{ color:var(--text-hi); text-decoration:underline; text-underline-offset:3px; }
+.reorg-scene:focus-visible{ outline:1px solid var(--accent-rest); outline-offset:-2px; color:var(--text-hi); }
+.reorg-scene-grip{ flex:none; width:10px; height:18px; display:flex; align-items:center; justify-content:center; color:var(--text-mid); opacity:0; cursor:grab; touch-action:none; }
+.reorg-scene-grip::before{ content:''; width:8px; height:11px; background-image:radial-gradient(circle, currentColor 1.2px, transparent 1.6px); background-size:4px 5px; }
+.reorg-scenes > li:hover > .reorg-scene-grip, .reorg-scenes > li:focus-within > .reorg-scene-grip{ opacity:.85; }
+@media (hover:none) and (pointer:coarse){ .reorg-scene-grip{ opacity:.45; } }
+/* each screenplay Section's scenes fold at the end of its row */
+.reorg-scene-fold{ flex:none; width:22px; height:26px; margin:0; padding:0; border:0; background:none; color:var(--text-mid); cursor:pointer; font-size:11px; line-height:1; }
+.reorg-scene-fold:hover{ color:var(--text-hi); }
+.reorg-scene-fold:focus-visible{ outline:1px solid var(--accent-rest); outline-offset:-2px; }

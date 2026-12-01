@@ -1217,3 +1217,5 @@ publishPdfPage@machina=PDF, This Doc
 publishPdfNoTitle@flux=Downloading without the Cover: its layout was changed by hand.
 # Arbor's hand lettering (VISUAL-B, Nov 28; arbor-lettering-brief section 2): the link under the splash's Sign in door
 authDoorCreate=Create Account
+# SCRIPT batch 3, item 14 (Fable, Nov 30, 5:50 pm): the label of the scene list under a screenplay Section
+reorgScenesOf=Scenes in {name}
