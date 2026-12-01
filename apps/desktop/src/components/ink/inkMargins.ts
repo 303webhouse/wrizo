@@ -16,11 +16,15 @@ const scaleOf = (el: HTMLElement, r: DOMRect): number => (el.offsetWidth > 0 ? r
 
 /** Does any point stand where the column's own canvas cannot show it: beside the column, or above the sheet's top? */
 export function outsideColumn(sheet: HTMLElement, strokes: readonly Stroke[]): boolean {
+  // the points first: this runs on the typing path (every Enter on a growing page, #101), so the sheet is measured only for a point above the text's start
+  if (strokes.some((s) => s.points.some((p) => p.x < 0 || p.x > 1))) return true;
+  if (!strokes.some((s) => s.points.some((p) => p.y < 0))) return false;
   const above = sheet.offsetWidth > 0 ? -topPad(sheet) / sheet.offsetWidth : 0;
-  return strokes.some((s) => s.points.some((p) => p.x < 0 || p.x > 1 || p.y < above));
+  return strokes.some((s) => s.points.some((p) => p.y < above));
 }
 
 export function paintMargins(sheet: HTMLElement, strokes: Stroke[], outline: Outline | null = null): void {
+  if (!outline && strokes.length === 0 && !layers.has(sheet)) return;   // nothing to show and nothing to clear
   const paper = paperOf(sheet);
   if (!paper) return;
   let layer = layers.get(sheet);
