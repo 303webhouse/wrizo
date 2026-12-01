@@ -56,7 +56,9 @@ await withHarness(async (app) => {
   await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','4')");
   await app.reload();
   await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams' });
-  for (const id of ['fn-1', 'fn-2']) await ev(`window.wrizoCreateJournalPage(${J({ id, text: 'The lamp burned low over the harbour.', createdAt: '2026-04-01T00:00:00.000Z', origin: null, source: 'page' })}); localStorage.setItem('wrizo-mode-page-${id}', 'drafting'); window.wrizoFlushNow()`);
+  // SUPERSEDED (Nov 30, nov30-review-plan.md section 8: a Journal Page always opens in Free Write): this check reads a prose page outside the Journal, so its row is shelved. The original, verbatim:
+  // for (const id of ['fn-1', 'fn-2']) await ev(`window.wrizoCreateJournalPage(${J({ id, text: 'The lamp burned low over the harbour.', createdAt: '2026-04-01T00:00:00.000Z', origin: null, source: 'page' })}); localStorage.setItem('wrizo-mode-page-${id}', 'drafting'); window.wrizoFlushNow()`);
+  for (const id of ['fn-1', 'fn-2']) await ev(`window.wrizoCreateJournalPage(${J({ id, text: 'The lamp burned low over the harbour.', createdAt: '2026-04-01T00:00:00.000Z', origin: null, source: 'page', shelved: true })}); localStorage.setItem('wrizo-mode-page-${id}', 'drafting'); window.wrizoFlushNow()`);
 
   // seed her device: Progress counting words, the tracker on, a goal, the older style saying BAR (it no longer decides), and exactly the account facts given
   // (the saved copy of the writing settings is forgotten, or an earlier act would be applied over these at start-up)
@@ -153,7 +155,9 @@ await withHarness(async (app) => {
   const both = await S();
   ok('K2: Arbor turned off leaves Machina\'s off as it was and Flux on', both.off.plateau === true && both.off.machina === true && both.off.flux === false, both.off);
   await openIn('machina', { off: ['machina'] });
-  await ev("[...document.querySelectorAll('.desk-frame-strip button')].find((b) => /docs/i.test(b.textContent))?.click()"); await sleep(900);
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the rail's Docs door reads Pages; it is pressed by its data-category. The original, verbatim:
+  // await ev("[...document.querySelectorAll('.desk-frame-strip button')].find((b) => /docs/i.test(b.textContent))?.click()"); await sleep(900);
+  await ev("document.querySelector('.desk-frame-strip button[data-category=\"reorg-docs\"]')?.click()"); await sleep(900);
   await ev("document.querySelector('[data-session-fold]')?.click()"); await sleep(600);
   const row = await ev("(() => { const r = document.querySelector('[data-session-row=\"tracker\"]'); return r ? r.querySelector('[data-toggle=\"on\"]').getAttribute('aria-pressed') : null; })()");
   await ev("document.querySelector('[data-session-row=\"tracker\"] [data-toggle=\"on\"]')?.click()"); await sleep(700);

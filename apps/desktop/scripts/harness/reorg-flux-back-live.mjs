@@ -79,8 +79,11 @@ await withHarness(async (app) => {
   await drawer(app);
   const mark = await app.evalJs("document.querySelector('.forward-only-editor').__fbMark = 1; " + PAGE);
   const tabs = await app.evalJs(TABS);
-  ok('FB1 the tab row reads SPINE, INPUTS, OPERATOR, in that order, and the drawer opens on INPUTS',
-    Array.isArray(tabs) && tabs.map((x) => x.text.toUpperCase()).join(',') === 'SPINE,INPUTS,OPERATOR' && tabs.map((x) => x.on).join(',') === 'false,true,false', tabs);
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: the Back menu's tabs are The Plan, Sources, Feedback in every theme): the original, verbatim:
+  // ok('FB1 the tab row reads SPINE, INPUTS, OPERATOR, in that order, and the drawer opens on INPUTS',
+  //   Array.isArray(tabs) && tabs.map((x) => x.text.toUpperCase()).join(',') === 'SPINE,INPUTS,OPERATOR' && tabs.map((x) => x.on).join(',') === 'false,true,false', tabs);
+  ok('FB1 [successor] the tab row reads THE PLAN, SOURCES, FEEDBACK, in that order, and the drawer opens on SOURCES',
+    Array.isArray(tabs) && tabs.map((x) => x.text.toUpperCase()).join(',') === 'THE PLAN,SOURCES,FEEDBACK' && tabs.map((x) => x.on).join(',') === 'false,true,false', tabs);
 
   await tab(app, 'plan');
   const door = await app.evalJs(CS('.reorg-search-door', ['background-color', 'border-top-color', 'border-top-width', 'border-top-style']));
@@ -94,16 +97,33 @@ await withHarness(async (app) => {
   await app.evalJs(press('[data-search-back]')); await sleep(400);
 
   await tab(app, 'links');
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: "→ Section", "Open section", "Sources", "This Page"): the originals, verbatim:
+  // const raw = await app.evalJs("(() => { const bad = []; const root = document.querySelector('.wz-tutor-panel'); for (const b of root.querySelectorAll('.wz-assets-sort > button, .wz-assets-add, .wz-back-part-head')) { const c = getComputedStyle(b); if (/^rgb\\((239|233|240), \\1, \\1\\)$/.test(c.backgroundColor) || c.borderTopColor === 'rgb(118, 118, 118)') bad.push(b.className || b.textContent.slice(0, 12)); } const f = document.querySelector('.reorg-search-door'); const text = (root.textContent || ''); return { bad, sortBtns: root.querySelectorAll('.wz-assets-sort > button').length, heads: root.querySelectorAll('.wz-back-part-head').length, hasThisDoc: /this doc/i.test(text), inputs: /inputs/i.test(text) }; })()");
+  // await tab(app, 'plan');
+  // const spine = await app.evalJs("(() => { const root = document.querySelector('.wz-tutor-panel'); return { toTrack: [...root.querySelectorAll('button')].some((b) => /^\\u2192 Track$/.test((b.textContent || '').trim())), openTrack: [...root.querySelectorAll('button')].some((b) => /^Open track$/.test((b.textContent || '').trim())) }; })()");
+  // ok('FB3 nothing is left raw: the sort row, group heads and "+" are drawn in Flux\'s dress (no browser-grey fill or border), and Flux\'s words show ("→ Track", "Open track", "Inputs", "This Doc")',
+  //   !!raw && raw.bad.length === 0 && raw.sortBtns === 4 && raw.heads >= 1 && raw.hasThisDoc && raw.inputs && !!spine && spine.toTrack && spine.openTrack, { raw, spine });
   // PARKED (PRESETS-B, Nov 30; section 10: the group heads are the kinds', no Section head and no own-board head). Verbatim, then the successor
   //>  const raw = await app.evalJs("(() => { const bad = []; const root = document.querySelector('.wz-tutor-panel'); for (const b of root.querySelectorAll('.wz-assets-sort > button, .wz-assets-add, .wz-back-part-head')) { const c = getComputedStyle(b); if (/^rgb\\((239|233|240), \\1, \\1\\)$/.test(c.backgroundColor) || c.borderTopColor === 'rgb(118, 118, 118)') bad.push(b.className || b.textContent.slice(0, 12)); } const f = document.querySelector('.reorg-search-door'); const text = (root.textContent || ''); return { bad, sortBtns: root.querySelectorAll('.wz-assets-sort > button').length, heads: root.querySelectorAll('.wz-back-part-head').length, hasThisDoc: /this doc/i.test(text), inputs: /inputs/i.test(text) }; })()");
-  const raw = await app.evalJs("(() => { const bad = []; const root = document.querySelector('.wz-tutor-panel'); for (const b of root.querySelectorAll('.wz-assets-sort > button, .wz-assets-add, .wz-source-head')) { const c = getComputedStyle(b); if (/^rgb\\((239|233|240), \\1, \\1\\)$/.test(c.backgroundColor) || c.borderTopColor === 'rgb(118, 118, 118)') bad.push(b.className || b.textContent.slice(0, 12)); } const f = document.querySelector('.reorg-search-door'); const text = (root.textContent || ''); return { bad, sortBtns: root.querySelectorAll('.wz-assets-sort > button').length, heads: root.querySelectorAll('.wz-source-head').length, boardsWord: /linked docs/i.test(text), inputs: /inputs/i.test(text) }; })()");
-  await tab(app, 'plan');
-  const spine = await app.evalJs("(() => { const root = document.querySelector('.wz-tutor-panel'); return { toTrack: [...root.querySelectorAll('button')].some((b) => /^\\u2192 Track$/.test((b.textContent || '').trim())), openTrack: [...root.querySelectorAll('button')].some((b) => /^Open track$/.test((b.textContent || '').trim())) }; })()");
   // PARKED, NOT DELETED (PRESETS-B, Nov 30; Nick's Nov 30 review, section 10, ordered by Fable at 3:00 pm: Sources are grouped by KIND, each group closed unless she opened it before; the Plan Board is not
   // listed there). The Nov 20 group per Section, its "+", its drop and the per-row kind icon are superseded. The old lines, verbatim, then their successors.
   //>  ok('FB3 nothing is left raw: the sort row, group heads and "+" are drawn in Flux\'s dress (no browser-grey fill or border), and Flux\'s words show ("→ Track", "Open track", "Inputs", "This Doc")',
   //>    !!raw && raw.bad.length === 0 && raw.sortBtns === 4 && raw.heads >= 1 && raw.hasThisDoc && raw.inputs && !!spine && spine.toTrack && spine.openTrack, { raw, spine });
-  ok('FB3-S [successor] nothing is left raw: the sort row, group heads and "+" are drawn in Flux\'s dress (no browser-grey fill or border), and Flux\'s words show ("→ Track", "Open track", "Inputs", "Linked Docs")',
+  // SUPERSEDED (Nov 30, Sources by kind (PRESETS-B) and the one set of words landing together): the live lines of both, verbatim:
+  // const raw = await app.evalJs("(() => { const bad = []; const root = document.querySelector('.wz-tutor-panel'); for (const b of root.querySelectorAll('.wz-assets-sort > button, .wz-assets-add, .wz-back-part-head')) { const c = getComputedStyle(b); if (/^rgb\\((239|233|240), \\1, \\1\\)$/.test(c.backgroundColor) || c.borderTopColor === 'rgb(118, 118, 118)') bad.push(b.className || b.textContent.slice(0, 12)); } const f = document.querySelector('.reorg-search-door'); const text = (root.textContent || ''); return { bad, sortBtns: root.querySelectorAll('.wz-assets-sort > button').length, heads: root.querySelectorAll('.wz-back-part-head').length, hasThisDoc: /this page/i.test(text), inputs: /sources/i.test(text) }; })()");
+  // await tab(app, 'plan');
+  // const spine = await app.evalJs("(() => { const root = document.querySelector('.wz-tutor-panel'); return { toTrack: [...root.querySelectorAll('button')].some((b) => /^\\u2192 Section$/.test((b.textContent || '').trim())), openTrack: [...root.querySelectorAll('button')].some((b) => /^Open section$/.test((b.textContent || '').trim())) }; })()");
+  // ok('FB3 [successor] nothing is left raw: the sort row, group heads and "+" are drawn in Flux\'s dress (no browser-grey fill or border), and the words show ("→ Section", "Open section", "Sources", "This Page")',
+  //   !!raw && raw.bad.length === 0 && raw.sortBtns === 4 && raw.heads >= 1 && raw.hasThisDoc && raw.inputs && !!spine && spine.toTrack && spine.openTrack, { raw, spine });
+  // const raw = await app.evalJs("(() => { const bad = []; const root = document.querySelector('.wz-tutor-panel'); for (const b of root.querySelectorAll('.wz-assets-sort > button, .wz-assets-add, .wz-source-head')) { const c = getComputedStyle(b); if (/^rgb\\((239|233|240), \\1, \\1\\)$/.test(c.backgroundColor) || c.borderTopColor === 'rgb(118, 118, 118)') bad.push(b.className || b.textContent.slice(0, 12)); } const f = document.querySelector('.reorg-search-door'); const text = (root.textContent || ''); return { bad, sortBtns: root.querySelectorAll('.wz-assets-sort > button').length, heads: root.querySelectorAll('.wz-source-head').length, boardsWord: /linked docs/i.test(text), inputs: /inputs/i.test(text) }; })()");
+  // await tab(app, 'plan');
+  // const spine = await app.evalJs("(() => { const root = document.querySelector('.wz-tutor-panel'); return { toTrack: [...root.querySelectorAll('button')].some((b) => /^\\u2192 Track$/.test((b.textContent || '').trim())), openTrack: [...root.querySelectorAll('button')].some((b) => /^Open track$/.test((b.textContent || '').trim())) }; })()");
+  // ok('FB3-S [successor] nothing is left raw: the sort row, group heads and "+" are drawn in Flux\'s dress (no browser-grey fill or border), and Flux\'s words show ("→ Track", "Open track", "Inputs", "Linked Docs")',
+  //   !!raw && raw.bad.length === 0 && raw.sortBtns === 4 && raw.heads >= 1 && raw.boardsWord && raw.inputs && !!spine && spine.toTrack && spine.openTrack, { raw, spine });
+  const raw = await app.evalJs("(() => { const bad = []; const root = document.querySelector('.wz-tutor-panel'); for (const b of root.querySelectorAll('.wz-assets-sort > button, .wz-assets-add, .wz-source-head')) { const c = getComputedStyle(b); if (/^rgb\\((239|233|240), \\1, \\1\\)$/.test(c.backgroundColor) || c.borderTopColor === 'rgb(118, 118, 118)') bad.push(b.className || b.textContent.slice(0, 12)); } const f = document.querySelector('.reorg-search-door'); const text = (root.textContent || ''); return { bad, sortBtns: root.querySelectorAll('.wz-assets-sort > button').length, heads: root.querySelectorAll('.wz-source-head').length, boardsWord: /linked pages/i.test(text), inputs: /sources/i.test(text) }; })()");
+  await tab(app, 'plan');
+  const spine = await app.evalJs("(() => { const root = document.querySelector('.wz-tutor-panel'); return { toTrack: [...root.querySelectorAll('button')].some((b) => /^\\u2192 Section$/.test((b.textContent || '').trim())), openTrack: [...root.querySelectorAll('button')].some((b) => /^Open section$/.test((b.textContent || '').trim())) }; })()");
+  ok('FB3-S [successor] nothing is left raw: the sort row, group heads and "+" are drawn in Flux\'s dress (no browser-grey fill or border), and Flux\'s words show ("→ Section", "Open section", "Sources", "Linked Pages")',
     !!raw && raw.bad.length === 0 && raw.sortBtns === 4 && raw.heads >= 1 && raw.boardsWord && raw.inputs && !!spine && spine.toTrack && spine.openTrack, { raw, spine });
 
   await tab(app, 'tutor'); await tab(app, 'links'); await tab(app, 'plan');
@@ -129,7 +149,9 @@ await withHarness(async (app) => {
   await app.evalJs("document.querySelector('.wz-tutor-panel .wz-graft-add-row .wz-help')?.click(); null"); await sleep(250);
   const noteWords = await app.evalJs("(document.querySelector('.wz-help-pop') || {}).textContent || null"), rectOpen = await app.evalJs(PAGE_RECT);
   await app.evalJs("document.querySelector('.wz-tutor-panel .wz-graft-add-row .wz-help')?.click(); null"); await sleep(200);
-  ok('FB17 INPUTS carries the one shared "?" on its add row, in Flux\'s own word, and opening it does not move the page', !!inputsNote && inputsNote.oneRow && inputsNote.n === 1 && inputsNote.label === 'What is Inputs?' && /Inputs join docs, nodes and circuits\./.test(noteWords || '') && rectOpen === rectBefore, { inputsNote, noteWords, rectBefore, rectOpen });
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: Inputs are "Sources"; docs are pages, circuits boards; Flux keeps its node): the original, verbatim:
+  // ok('FB17 INPUTS carries the one shared "?" on its add row, in Flux\'s own word, and opening it does not move the page', !!inputsNote && inputsNote.oneRow && inputsNote.n === 1 && inputsNote.label === 'What is Inputs?' && /Inputs join docs, nodes and circuits\./.test(noteWords || '') && rectOpen === rectBefore, { inputsNote, noteWords, rectBefore, rectOpen });
+  ok('FB17 [successor] SOURCES carries the one shared "?" on its add row, in the one set of words, and opening it does not move the page', !!inputsNote && inputsNote.oneRow && inputsNote.n === 1 && inputsNote.label === 'What is Sources?' && /Sources join pages, nodes and boards\./.test(noteWords || '') && rectOpen === rectBefore, { inputsNote, noteWords, rectBefore, rectOpen });
   await app.evalJs("(() => { const b = document.querySelector('.wz-tutor-panel .wz-graft-add-row .wz-help'); if (b) b.style.display = 'none'; const c = b && b.cloneNode(true); if (b) b.remove(); window.__fb17 = c; return true; })()");
   const noteMut = await app.evalJs(NOTE);
   await app.evalJs("(() => { const r = document.querySelector('.wz-tutor-panel .wz-graft-add-row'); if (r && window.__fb17) { window.__fb17.style.display = ''; r.appendChild(window.__fb17); } return true; })()");
@@ -147,7 +169,9 @@ await withHarness(async (app) => {
 
   // FB9 (REAL 2 and 3, and REAL 1's Uplink half): Uplink keeps the bar's one row and the page's rectangle; the view is dressed (node-dress buttons, cyan ticks), has no box of its own, and lies exactly over the page
   await open(app, 'fb-1', { lift: 'flux.back,flux.top,flux.uplink' });
-  await app.evalJs("(() => { const el = [...document.querySelectorAll('button, a, [role=tab]')].find((b) => /^\\s*text\\s*$/i.test(b.textContent || '')); if (el) el.click(); return null; })()"); await sleep(900);
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: Flux's TEXT stage reads "Draft" now, and "Text" is a Front menu tab, so the stage is found by its mode key): the line, verbatim:
+  // await app.evalJs("(() => { const el = [...document.querySelectorAll('button, a, [role=tab]')].find((b) => /^\\s*text\\s*$/i.test(b.textContent || '')); if (el) el.click(); return null; })()"); await sleep(900);
+  await app.evalJs("document.querySelector('.desk-mode-tab[data-mode-key=\"draft\"]')?.click(); null"); await sleep(900);
   const BAR = "(() => { const r = (sel) => { const e = document.querySelector(sel); if (!e) return null; const b = e.getBoundingClientRect(); return [b.left, b.top, b.width, b.height].map((v) => Math.round(v * 10) / 10).join(','); }; return { bar: r('.chrome-top.sprint-nav'), page: (" + PAGE + ").split('|').slice(0, 2).join('|'), doc: document.documentElement.scrollHeight - document.documentElement.clientHeight }; })()";
   const beforeU = await app.evalJs(BAR);
   for (let i = 0; i < 3 && !(await app.evalJs("!!document.querySelector('[data-reorg-pub]')")); i += 1) { await app.evalJs(press('.reorg-top .desk-mode-tab[data-mode-key="publish"]')); await sleep(900); }
@@ -208,7 +232,9 @@ await withHarness(async (app) => {
   // ok('FB16 Wire In (the Corridor): a press on her page lands on her page, with the Back menu open and shut', !!pressOpen && !!pressShut && pressOpen.jacked === true && pressOpen.onPage && pressShut.onPage, { pressOpen, pressShut });
   // ok('MUT-FB16 the panel anchor taking the pointer again: the same read goes red (the mutant LANDED on the anchor)', !!pressMut && !pressMut.onPage && /tutor-panel-anchor/.test(pressMut.hit || ''), pressMut);
   await open(app, 'fb-1');
-  const mode = await app.evalJs("(() => { const el = [...document.querySelectorAll('button, a, [role=tab]')].find((b) => /^\\s*wire in\\s*$/i.test(b.textContent || '')); if (!el) return false; el.click(); return true; })()");
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: the stage's tab reads "Free Write", so it is found by its mode key): the line, verbatim:
+  // const mode = await app.evalJs("(() => { const el = [...document.querySelectorAll('button, a, [role=tab]')].find((b) => /^\\s*wire in\\s*$/i.test(b.textContent || '')); if (!el) return false; el.click(); return true; })()");
+  const mode = await app.evalJs("(() => { const el = document.querySelector('.desk-mode-tab[data-mode-key=\"freewrite\"]'); if (!el) return false; el.click(); return true; })()");
   await sleep(900);
   await app.evalJs("document.querySelector('.wz-tutor-grip')?.click(); null");
   await sleep(700);

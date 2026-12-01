@@ -100,8 +100,11 @@ const CENSUS = `(() => {
   return { page: pr ? box(pr) : null, panels: panels.map((p) => [p.name, ...box(p.b)]), marks: marks.map((m) => ({ name: m.name, b: box(m.b), shown: m.shown })), controls: ctl.map((a) => [a.name, ...box(a.b)]), overlaps, covered };
 })()`;
 
-const LIVE = `(() => { const r = document.documentElement, rail = [...document.querySelectorAll('nav *, aside *')].find((e) => /^drawers$/i.test((e.textContent || '').trim()) && e.closest('button, a, [role=button], [role=tab]'));
-  const item = rail ? rail.closest('button, a, [role=button], [role=tab]') : null;
+// SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the rail's Drawers door reads Projects, so it is found by its data-category (the same door), never by its word. The original two lines, verbatim:
+// const LIVE = `(() => { const r = document.documentElement, rail = [...document.querySelectorAll('nav *, aside *')].find((e) => /^drawers$/i.test((e.textContent || '').trim()) && e.closest('button, a, [role=button], [role=tab]'));
+//   const item = rail ? rail.closest('button, a, [role=button], [role=tab]') : null;
+const LIVE = `(() => { const r = document.documentElement;
+  const item = document.querySelector('.wz-reorg-rail .wz-strip-item[data-category="reorg-projects"]');
   return { theme: r.getAttribute('data-theme'), arbor2: r.hasAttribute('data-arbor2'), room: r.getAttribute('data-arbor2-room') || r.getAttribute('data-machina2-room'), page: r.getAttribute('data-page'),
     top: !!document.querySelector('.reorg-top'), w: innerWidth, h: innerHeight,
     front: document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true', back: document.querySelector('.wz-tutor-grip')?.getAttribute('aria-expanded') === 'true',
@@ -118,8 +121,10 @@ await withHarness(async (app) => {
   };
   // the rail's Drawers, by its word (select by name, never by index)
   const pressDrawers = async () => {
-    const p = await ev(`(() => { const lab = [...document.querySelectorAll('nav *, aside *')].find((e) => /^drawers$/i.test((e.textContent || '').trim()) && e.closest('button, a, [role=button], [role=tab]'));
-      const b = lab && lab.closest('button, a, [role=button], [role=tab]'); if (!b) return null; const r = b.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()`);
+    // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the door that read Drawers reads Projects; it is pressed by its data-category. The original two lines, verbatim:
+    // const p = await ev(`(() => { const lab = [...document.querySelectorAll('nav *, aside *')].find((e) => /^drawers$/i.test((e.textContent || '').trim()) && e.closest('button, a, [role=button], [role=tab]'));
+    //   const b = lab && lab.closest('button, a, [role=button], [role=tab]'); if (!b) return null; const r = b.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()`);
+    const p = await ev(`(() => { const b = document.querySelector('.wz-reorg-rail .wz-strip-item[data-category="reorg-projects"]'); if (!b) return null; const r = b.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()`);
     if (!p) return false; await pressAt(p); return true;
   };
   const shot = async (tag) => { try { fs.writeFileSync(path.join(OUT, `${tag}.png`), Buffer.from((await app.cdp('Page.captureScreenshot', { format: 'png' })).data, 'base64')); } catch { /* a frame is evidence, not a verdict */ } };
@@ -160,7 +165,9 @@ await withHarness(async (app) => {
     const c = await ev(CENSUS);
     // D2 (Nov 24, 1:20 pm): the census's panels did not include the rail's own pop-out (.wz-cascade-panel), so O<...>D compared the opened cloth only with
     // the rows inside it. D2 reads the opened cloth's box against the pop-out's own box (its 3 px edge included): the cloth may touch it, never cross it.
-    if (theme === 'plateau' && state === 'drawers') cloths.push([arm, await ev("(() => { const d = [...document.querySelectorAll('[aria-pressed=true], .active')].find((e) => /^drawers$/i.test((e.textContent || '').trim()) && e.closest('nav, aside')); const p = [...document.querySelectorAll('.wz-cascade-panel')].find((e) => e.getAttribute('data-visible') !== 'false' && e.getBoundingClientRect().width > 50); if (!d || !p) return { cloth: !!d, panel: !!p }; const a = d.getBoundingClientRect(), b = p.getBoundingClientRect(); const w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top); return { cloth: [Math.round(a.left * 10) / 10, Math.round(a.right * 10) / 10], panel: [Math.round(b.left * 10) / 10, Math.round(b.right * 10) / 10], cross: w > 0.5 && h > 0.5 ? Math.round(w * 10) / 10 : 0 }; })()")]);
+    // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the opened cloth that read Drawers reads Projects; it is found by its data-category. The original, verbatim:
+    // if (theme === 'plateau' && state === 'drawers') cloths.push([arm, await ev("(() => { const d = [...document.querySelectorAll('[aria-pressed=true], .active')].find((e) => /^drawers$/i.test((e.textContent || '').trim()) && e.closest('nav, aside')); const p = [...document.querySelectorAll('.wz-cascade-panel')].find((e) => e.getAttribute('data-visible') !== 'false' && e.getBoundingClientRect().width > 50); if (!d || !p) return { cloth: !!d, panel: !!p }; const a = d.getBoundingClientRect(), b = p.getBoundingClientRect(); const w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top); return { cloth: [Math.round(a.left * 10) / 10, Math.round(a.right * 10) / 10], panel: [Math.round(b.left * 10) / 10, Math.round(b.right * 10) / 10], cross: w > 0.5 && h > 0.5 ? Math.round(w * 10) / 10 : 0 }; })()")]);
+    if (theme === 'plateau' && state === 'drawers') cloths.push([arm, await ev("(() => { const d = [...document.querySelectorAll('[aria-pressed=true], .active')].find((e) => e.matches('.wz-strip-item[data-category=reorg-projects]') && e.closest('nav, aside')); const p = [...document.querySelectorAll('.wz-cascade-panel')].find((e) => e.getAttribute('data-visible') !== 'false' && e.getBoundingClientRect().width > 50); if (!d || !p) return { cloth: !!d, panel: !!p }; const a = d.getBoundingClientRect(), b = p.getBoundingClientRect(); const w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top); return { cloth: [Math.round(a.left * 10) / 10, Math.round(a.right * 10) / 10], panel: [Math.round(b.left * 10) / 10, Math.round(b.right * 10) / 10], cross: w > 0.5 && h > 0.5 ? Math.round(w * 10) / 10 : 0 }; })()")]);
     // D3 (Nov 24, the follow-up from the 1366 Drawers frame): with the Drawers pop-out open, each OTHER rail cloth hovered in turn (its hover pulls it out) must
     // touch the pop-out at most, never crossing its box. The pointer goes back to the rail's side after.
     if (theme === 'plateau' && state === 'drawers') {

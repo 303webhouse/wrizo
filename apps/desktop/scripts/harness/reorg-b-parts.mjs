@@ -109,8 +109,11 @@ await withHarness(async (app) => {
 
   // ---- HEAD ------------------------------------------------------------------------------------------------------------------------------
   const k1 = await app.evalJs(KIND);
-  ok('K1 BUILD: the head\'s kind reads "Standard", a closed toggle, above "Parts (4)"',
-    ids.links && !!k1 && /^Standard\b/.test(k1.kind || '') && k1.expanded === 'false' && !k1.menu && k1.head === 'Parts (4)' && k1.kindAbove, { ids, k1 });
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the original, verbatim:
+  // ok('K1 BUILD: the head\'s kind reads "Standard", a closed toggle, above "Parts (4)"',
+  //   ids.links && !!k1 && /^Standard\b/.test(k1.kind || '') && k1.expanded === 'false' && !k1.menu && k1.head === 'Parts (4)' && k1.kindAbove, { ids, k1 });
+  ok('K1 BUILD: the head\'s kind reads "Standard", a closed toggle, above "Sections (4)"',
+    ids.links && !!k1 && /^Standard\b/.test(k1.kind || '') && k1.expanded === 'false' && !k1.menu && k1.head === 'Sections (4)' && k1.kindAbove, { ids, k1 });
 
   await app.evalJs(`(() => { const k = ${L}?.querySelector('[data-doc-kind]'); if (k) { k.focus(); k.click(); } return null; })()`); await sleep(300);
   const items = await app.evalJs(`(() => { const m = document.querySelector('[data-doc-menu]'); return m ? [...m.querySelectorAll('[data-doc-menu-item]')].map((b) => [b.getAttribute('data-doc-menu-item'), ${txt('b')}, b.getAttribute('aria-expanded')]) : null; })()`);
@@ -118,12 +121,16 @@ await withHarness(async (app) => {
   const guides = await app.evalJs(`(() => { const m = document.querySelector('[data-doc-menu] [data-doc-sub="style"]'); return m ? [...m.querySelectorAll('[data-style-pick]')].map((b) => [b.getAttribute('data-style-pick'), ${txt('b')}, b.getAttribute('aria-checked')]) : null; })()`);
   await app.evalJs("document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); null"); await sleep(250);
   const esc = await app.evalJs(`(() => ({ menu: !!document.querySelector('[data-doc-menu]'), focusBack: document.activeElement === ${L}?.querySelector('[data-doc-kind]') }))()`);
-  const want = [['style', 'Style Guide'], ['setup', 'Page Setup'], ['special', 'Special Parts'], ['presets', 'Presets']];
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the original, verbatim:
+  // const want = [['style', 'Style Guide'], ['setup', 'Page Setup'], ['special', 'Special Parts'], ['presets', 'Presets']];
+  const want = [['style', 'Style Guide'], ['setup', 'Page Setup'], ['special', 'Special Sections'], ['presets', 'Presets']];
   // ORIGINAL, SUPERSEDED Nov 20 (Fable, 4:15 pm: the kind menu's acts are INK's: the Style Guide is the DOC's own and offers None, there are six Special Parts, and the sources Part wears the style guide's word). The original, verbatim:
   // ok('K2 pressed, it lists Style Guide, Page Setup, Special Parts, Presets, each folded; Style Guide opens MLA, APA, Chicago, AP (MLA marked); Escape closes and gives the focus back',
   // !!items && items.length === 4 && want.every(([k, w], i) => items[i][0] === k && items[i][1].startsWith(w) && items[i][2] === 'false')
   // && !!guides && guides.map((g) => g[0]).join(',') === 'mla,apa,chicago,ap' && guides[0][2] === 'true' && !esc.menu && esc.focusBack, { items, guides, esc });
-  ok('K2 [successor] pressed, it lists Style Guide, Page Setup, Special Parts, Presets, each folded; Style Guide opens None, MLA, APA, Chicago, AP (None marked: the Doc has none yet); Escape closes and gives the focus back',
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the name's first line as it stood, verbatim:
+  // ok('K2 [successor] pressed, it lists Style Guide, Page Setup, Special Parts, Presets, each folded; Style Guide opens None, MLA, APA, Chicago, AP (None marked: the Doc has none yet); Escape closes and gives the focus back',
+  ok('K2 [successor] pressed, it lists Style Guide, Page Setup, Special Sections, Presets, each folded; Style Guide opens None, MLA, APA, Chicago, AP (None marked: the Doc has none yet); Escape closes and gives the focus back',
     !!items && items.length === 4 && want.every(([k, w], i) => items[i][0] === k && items[i][1].startsWith(w) && items[i][2] === 'false')
       && !!guides && guides.map((g) => g[0]).join(',') === 'none,mla,apa,chicago,ap' && guides[0][2] === 'true' && guides.slice(1).every((g) => g[2] === 'false') && !esc.menu && esc.focusBack, { items, guides, esc });
 

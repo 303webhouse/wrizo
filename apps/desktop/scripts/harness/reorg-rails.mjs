@@ -276,10 +276,18 @@ await withHarness(async (app) => {
       where: where && { id: where.dataset.reorgWhere, name: where.querySelector('.wz-reorg-where-name').textContent, letters: where.querySelector('.wz-reorg-box').textContent, current: where.getAttribute('aria-current') },
       words: { docs: window.wrizoLexicon.tMany('page', 'machina'), projects: window.wrizoLexicon.tMany('drawer', 'machina'), unfiled: window.wrizoDeskLexicon.t('reorgUnfiled', 'machina'), theme: window.wrizoDeskLexicon.t('stripChangeTheme', 'machina'), settings: window.wrizoDeskLexicon.t('stripSettings', 'machina'), root: window.wrizoDeskLexicon.t('placeRootName', 'machina') } };
   })()`);
-  ok('S1: switch on in Machina - the rail sits in the strip\'s own track (the place block is gone) and reads where · DOCS, PROJECTS, UNFILED · THEME, SETTINGS, every word from the lexicon',
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: the rail reads Pages, Projects, Boards, Journal, Shelf, Trash in every theme -
+  // Machina gains the Boards and Journal doors, and Trash is a new door): the original, verbatim:
+  // ok('S1: switch on in Machina - the rail sits in the strip\'s own track (the place block is gone) and reads where · DOCS, PROJECTS, UNFILED · THEME, SETTINGS, every word from the lexicon',
+  //   !!shell && shell.inStrip && !shell.placeBlock && JSON.stringify(shell.groups) === JSON.stringify(['where', 'doors', 'foot'])
+  //   && JSON.stringify(shell.doors) === JSON.stringify([['reorg-docs', shell.words.docs], ['reorg-projects', shell.words.projects], ['reorg-unfiled', shell.words.unfiled]])
+  //   && JSON.stringify(shell.foot) === JSON.stringify([['theme', shell.words.theme], ['settings', shell.words.settings]]), JSON.stringify(shell));
+  const words30 = await app.evalJs("({ boards: window.wrizoDeskLexicon.t('stripPlan', 'machina'), journal: window.wrizoDeskLexicon.t('drawerPlaceJournal', 'machina'), trash: window.wrizoDeskLexicon.t('drawerPlaceTrash', 'machina') })");
+  ok('S1 [successor]: switch on in Machina - the rail sits in the strip\'s own track (the place block is gone) and reads where · PAGES, PROJECTS, BOARDS, JOURNAL, SHELF, TRASH · THEMES, SETTINGS, every word from the lexicon',
     !!shell && shell.inStrip && !shell.placeBlock && JSON.stringify(shell.groups) === JSON.stringify(['where', 'doors', 'foot'])
-    && JSON.stringify(shell.doors) === JSON.stringify([['reorg-docs', shell.words.docs], ['reorg-projects', shell.words.projects], ['reorg-unfiled', shell.words.unfiled]])
-    && JSON.stringify(shell.foot) === JSON.stringify([['theme', shell.words.theme], ['settings', shell.words.settings]]), JSON.stringify(shell));
+    && JSON.stringify(shell.doors) === JSON.stringify([['reorg-docs', shell.words.docs], ['reorg-projects', shell.words.projects], ['plan', words30.boards], ['journal', words30.journal], ['reorg-unfiled', shell.words.unfiled], ['trash', words30.trash]])
+    && JSON.stringify(shell.doors.map((d) => d[1])) === JSON.stringify(['Pages', 'Projects', 'Boards', 'Journal', 'Shelf', 'Trash'])
+    && JSON.stringify(shell.foot) === JSON.stringify([['theme', shell.words.theme], ['settings', shell.words.settings]]), JSON.stringify({ shell, words30 }));
   const letters = (n) => { const w = n.trim().split(/\s+/); return (w.length > 1 ? w[0][0] + w[1][0] : w[0].slice(0, 2)).toUpperCase(); };
   ok('S2: where she is = the open page\'s Project (Top Drawer, by Machina\'s root word): its two letters, marked as the location',
     !!shell && !!shell.where && shell.where.id === ids.topDrawer && shell.where.name === shell.words.root && shell.where.letters === letters(shell.words.root) && shell.where.current === 'location', JSON.stringify(shell && shell.where));
@@ -302,10 +310,15 @@ await withHarness(async (app) => {
   // SUPERSEDED (FIX 1, Fable, Nov 14, 3:52 pm: the count must NOT count the Notebook). The original, verbatim:
   // ok('P1: PROJECTS opens All projects - the head counts its rows (4); the rows are Top Drawer, Grants, Essays, then the Notebook LAST; Docs 2, 1, 0, 1 by the read-time rule; no Unfiled writing is a row; the row she is in is marked',
   //   opened && !!pj && pj.title === 'All projects' && pj.count === '4' && JSON.stringify(pj.rows.map((r) => r.id)) === JSON.stringify(want)
-  ok('P1 [successor]: PROJECTS opens All projects - the head counts its Projects (3: the Notebook is listed, not counted); the rows are Top Drawer, Grants, Essays, then the Notebook LAST; Docs 2, 1, 0, 1 by the read-time rule; no Unfiled writing is a row; the row she is in is marked',
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: a Doc is a "Page" and the Notebook is the "Journal"): the original, verbatim:
+  // ok('P1 [successor]: PROJECTS opens All projects - the head counts its Projects (3: the Notebook is listed, not counted); the rows are Top Drawer, Grants, Essays, then the Notebook LAST; Docs 2, 1, 0, 1 by the read-time rule; no Unfiled writing is a row; the row she is in is marked',
+  //   opened && !!pj && pj.title === 'All projects' && pj.count === '3' && JSON.stringify(pj.rows.map((r) => r.id)) === JSON.stringify(want)
+  //   && JSON.stringify(pj.rows.map((r) => r.docs)) === JSON.stringify([2, 1, 0, 1]) && pj.rows[1].meta === '1 doc' && pj.rows[0].meta === '2 docs'
+  //   && pj.rows[3].notebook && pj.rows[3].name === 'Notebook' && pj.rows[0].current === 'location' && pj.rows.filter((r) => r.current).length === 1, JSON.stringify(pj));
+  ok('P1 [successor 2]: PROJECTS opens All projects - the head counts its Projects (3: the Journal is listed, not counted); the rows are Top Drawer, Grants, Essays, then the Journal LAST; Pages 2, 1, 0, 1 by the read-time rule; no Shelf writing is a row; the row she is in is marked',
     opened && !!pj && pj.title === 'All projects' && pj.count === '3' && JSON.stringify(pj.rows.map((r) => r.id)) === JSON.stringify(want)
-    && JSON.stringify(pj.rows.map((r) => r.docs)) === JSON.stringify([2, 1, 0, 1]) && pj.rows[1].meta === '1 doc' && pj.rows[0].meta === '2 docs'
-    && pj.rows[3].notebook && pj.rows[3].name === 'Notebook' && pj.rows[0].current === 'location' && pj.rows.filter((r) => r.current).length === 1, JSON.stringify(pj));
+    && JSON.stringify(pj.rows.map((r) => r.docs)) === JSON.stringify([2, 1, 0, 1]) && pj.rows[1].meta === '1 page' && pj.rows[0].meta === '2 pages'
+    && pj.rows[3].notebook && pj.rows[3].name === 'Journal' && pj.rows[0].current === 'location' && pj.rows.filter((r) => r.current).length === 1, JSON.stringify(pj));
 
   // P2: pins
   await click(`[data-reorg-pin-toggle="${ids.grants}"]`); await sleep(150);
@@ -415,9 +428,14 @@ await withHarness(async (app) => {
   const l1Pressed = await app.evalJs("document.querySelector('[data-reorg-rail] [data-reorg-where]')?.getAttribute('aria-pressed')");
   await click('[data-reorg-rail] [data-reorg-where]'); await sleep(600);
   const l1Closed = await app.evalJs(LIST);
-  ok('L1: the where-she-is box opens Top Drawer\'s own list - its name in the head; two one-Part Docs, then its board under Boards with no doc; + New doc and + New board; pressed again it closes',
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: "+ New page" where it read "+ New doc"): the original, verbatim:
+  // ok('L1: the where-she-is box opens Top Drawer\'s own list - its name in the head; two one-Part Docs, then its board under Boards with no doc; + New doc and + New board; pressed again it closes',
+  //   !!l1 && l1.id === ids.topDrawer && l1.name === shell.words.root && JSON.stringify(l1.docs) === JSON.stringify([{ doc: 'rr-top-1', parts: 1, rows: [['rr-top-1', 0, 'page']] }, { doc: 'rr-top-2', parts: 1, rows: [['rr-top-2', 0, 'page']] }])
+  //   && JSON.stringify(l1.boards) === JSON.stringify([['rr-top-b', null]]) && JSON.stringify(l1.news) === JSON.stringify([['doc', 'New doc'], ['board', 'New board']]) && l1Pressed === 'true' && l1Closed === null,
+  //   JSON.stringify({ l1, l1Pressed, l1Closed: !!l1Closed }));
+  ok('L1 [successor]: the where-she-is box opens Top Drawer\'s own list - its name in the head; two one-Section Pages, then its board under Boards with no page; + New page and + New board; pressed again it closes',
     !!l1 && l1.id === ids.topDrawer && l1.name === shell.words.root && JSON.stringify(l1.docs) === JSON.stringify([{ doc: 'rr-top-1', parts: 1, rows: [['rr-top-1', 0, 'page']] }, { doc: 'rr-top-2', parts: 1, rows: [['rr-top-2', 0, 'page']] }])
-    && JSON.stringify(l1.boards) === JSON.stringify([['rr-top-b', null]]) && JSON.stringify(l1.news) === JSON.stringify([['doc', 'New doc'], ['board', 'New board']]) && l1Pressed === 'true' && l1Closed === null,
+    && JSON.stringify(l1.boards) === JSON.stringify([['rr-top-b', null]]) && JSON.stringify(l1.news) === JSON.stringify([['doc', 'New page'], ['board', 'New board']]) && l1Pressed === 'true' && l1Closed === null,
     JSON.stringify({ l1, l1Pressed, l1Closed: !!l1Closed }));
   // L2: pin Grants, then its pin opens its list
   await click('[data-reorg-rail] [data-category="reorg-projects"]'); await sleep(600);
@@ -647,9 +665,13 @@ await withHarness(async (app) => {
   // ok('D2: RECENT - her three most recently changed Docs, newest first (A second note, A loose page, Budget three), each with its Project and its words',
   //   !!d2 && JSON.stringify(d2.recent.map((r) => r[0])) === JSON.stringify(['rr-top-2', 'rr-l-1', 'rr-g-3'])
   //   && d2.recent[0][1] === `${shell ? shell.words.root : '?'} · 3 words` && d2.recent[1][1] === 'Unfiled · 3 words' && d2.recent[2][1] === 'Grants · 2 words', JSON.stringify(d2 && d2.recent));
-  ok('D2 [successor]: RECENT - her most recently changed Docs, newest first: the three touched last lead it (A second note, A loose page, Budget three), each with its Project and its words',
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: "Unfiled" is the "Shelf"): the original, verbatim:
+  // ok('D2 [successor]: RECENT - her most recently changed Docs, newest first: the three touched last lead it (A second note, A loose page, Budget three), each with its Project and its words',
+  //   !!d2 && d2.recent.length >= 3 && JSON.stringify(d2.recent.slice(0, 3).map((r) => r[0])) === JSON.stringify(['rr-top-2', 'rr-l-1', 'rr-g-3'])
+  //   && d2.recent[0][1] === `${shell ? shell.words.root : '?'} · 3 words` && d2.recent[1][1] === 'Unfiled · 3 words' && d2.recent[2][1] === 'Grants · 2 words', JSON.stringify(d2 && d2.recent));
+  ok('D2 [successor 2]: RECENT - her most recently changed Pages, newest first: the three touched last lead it (A second note, A loose page, Budget three), each with its Project and its words',
     !!d2 && d2.recent.length >= 3 && JSON.stringify(d2.recent.slice(0, 3).map((r) => r[0])) === JSON.stringify(['rr-top-2', 'rr-l-1', 'rr-g-3'])
-    && d2.recent[0][1] === `${shell ? shell.words.root : '?'} · 3 words` && d2.recent[1][1] === 'Unfiled · 3 words' && d2.recent[2][1] === 'Grants · 2 words', JSON.stringify(d2 && d2.recent));
+    && d2.recent[0][1] === `${shell ? shell.words.root : '?'} · 3 words` && d2.recent[1][1] === 'Shelf · 3 words' && d2.recent[2][1] === 'Grants · 2 words', JSON.stringify(d2 && d2.recent));
   await click('[data-reorg-group="recent"] [data-entry-id="rr-g-3"] .wz-reorg-list-open');
   await app.waitFor("location.hash === '#/page/rr-g-3' && !!document.querySelector('.forward-only-editor')", { label: 'the recent doc', timeout: 12000 }).catch(() => {});
   await sleep(900);

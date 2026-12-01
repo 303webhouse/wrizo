@@ -95,7 +95,9 @@ await withHarness(async (app) => {
       const at = `${th.name} ${w}x${h}`;
       const id = `p133-${th.id}-${w}`;
       await app.emulateDpr(1, w, h);
-      await app.evalJs(`window.wrizoCreateJournalPage(${J({ id, text: PARA, createdAt: new Date().toISOString(), origin: null, source: 'page' })})`);
+      // SUPERSEDED (Nov 30, nov30-review-plan.md section 8: a Journal Page always opens in Free Write, with no Sections tab): this check reads a prose page outside the Journal, so its row is shelved. The original, verbatim:
+      // await app.evalJs(`window.wrizoCreateJournalPage(${J({ id, text: PARA, createdAt: new Date().toISOString(), origin: null, source: 'page' })})`);
+      await app.evalJs(`window.wrizoCreateJournalPage(${J({ id, text: PARA, createdAt: new Date().toISOString(), origin: null, source: 'page', shelved: true })})`);
       await app.evalJs(`localStorage.setItem('wrizo-mode-page-${id}', 'drafting'); window.wrizoFlushNow()`);
       await openPage(app, id);
       const rest = await state(app);
