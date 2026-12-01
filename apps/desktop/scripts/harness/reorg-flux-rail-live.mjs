@@ -302,6 +302,8 @@ await withHarness(async (app) => {
   // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: "Journal"): the original, verbatim:
   // ok('R23 on a Log page the rail says LOG once, and the LOG door is her place: aria-current, the orange edge and word, no second place box', !!logRail && logRail.words === 1 && logRail.placeBox === 0 && logRail.current === 'location' && logRail.left === ORANGE && logRail.word === ORANGE, logRail);
   ok('R23 [successor] on a Journal page the rail says JOURNAL once, and the JOURNAL door is her place: aria-current, the orange edge and word, no second place box', !!logRail && logRail.words === 1 && logRail.placeBox === 0 && logRail.current === 'location' && logRail.left === ORANGE && logRail.word === ORANGE, logRail);
+  // SUPERSEDED (Nov 30, nov30-review-plan.md section 8: a Journal Page always opens in Free Write, with no Sections tab): R24 read this Page in Draft straight from the load. It now presses Draft first; the check's line is unchanged.
+  await app.evalJs("document.querySelector('.desk-mode-tab[data-mode-key=\"draft\"]')?.click(); null"); await sleep(900);
   await app.evalJs(door('journal')); await sleep(700);
   const logPanel = await app.evalJs("!!document.querySelector('.wz-cascade-panel[data-category=\"journal\"]:not([data-leaving=\"true\"])')");
   await app.evalJs(door('journal')); await sleep(500);

@@ -51,7 +51,9 @@ await withHarness(async (app) => {
     await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 });
     const born = await ev("(() => { const e = window.wrizoCreateJournalPage(); window.wrizoFlushNow(); return e && e.pageSettings ? e.pageSettings.size : null; })()");
     ok(`${t.name} N: a page born now is ${t.born}`, born === t.born, { born });
-    for (const [mode, id] of [['drafting', `p143-${t.id}-d`], ['journal', `p143-${t.id}-f`]]) await ev(`window.wrizoCreateJournalPage(${J({ id, text: TEXT, createdAt: '2026-04-01T00:00:00.000Z', origin: null, source: 'page' })}); localStorage.setItem('wrizo-mode-page-${id}', '${mode}'); window.wrizoFlushNow()`);
+    // SUPERSEDED (Nov 30, nov30-review-plan.md section 8: a Journal Page always opens in Free Write, with no Sections tab): this check reads a prose page outside the Journal, so its row is shelved. The original, verbatim:
+    // for (const [mode, id] of [['drafting', `p143-${t.id}-d`], ['journal', `p143-${t.id}-f`]]) await ev(`window.wrizoCreateJournalPage(${J({ id, text: TEXT, createdAt: '2026-04-01T00:00:00.000Z', origin: null, source: 'page' })}); localStorage.setItem('wrizo-mode-page-${id}', '${mode}'); window.wrizoFlushNow()`);
+    for (const [mode, id] of [['drafting', `p143-${t.id}-d`], ['journal', `p143-${t.id}-f`]]) await ev(`window.wrizoCreateJournalPage(${J({ id, text: TEXT, createdAt: '2026-04-01T00:00:00.000Z', origin: null, source: 'page', shelved: true })}); localStorage.setItem('wrizo-mode-page-${id}', '${mode}'); window.wrizoFlushNow()`);
     const seen = {};
     for (const [w, h] of SIZES) {
       const at = `${t.name} ${w}x${h}`;

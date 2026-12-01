@@ -21,7 +21,8 @@ import { ModeStage, PEN_INKS } from '../components/ModeStage';
 import type { InkPen, InkPermission } from '../components/InkStratum';
 import type { InkOpts } from '../components/ink/InkTab';
 import { requestBoardInk } from '../components/ink/boardInkIntent';
-import { startBoardTrip } from '../reorg/split/fullTrip';
+import { getBoardTrip, startBoardTrip } from '../reorg/split/fullTrip';
+import { askedReturn, clearAskedReturn } from '../store/wayBack';
 import { InkLayer } from '../components/ink/InkLayer';
 import { INK_DEFAULT_PEN } from '../store/ink';
 import { useWarmStart } from '../components/useWarmStart';
@@ -192,7 +193,10 @@ function PageEditorView({ id }: { id: string }) {
   const modeKey = `wrizo-mode-page-${id}`;
   const [mode, setMode] = useState<EditorMode>(() => {
     // THE JOURNAL ALWAYS OPENS IN FREE WRITE (Nick, Nov 30; nov30-review-plan.md section 8), whatever stage she last left that page in; she may change stage once it is open
-    if (reorgTop && realEntry && isJournalPage(realEntry)) return 'journal';
+    // A RETURN IS NOT AN OPENING (PAGE IS PRIMARY: a return restores the stage she left): the Board's Back (the trip) and the return chip come back to her saved stage
+    const trip = getBoardTrip();
+    const returning = (trip?.back === true && trip.pageId === id) || askedReturn() === id;
+    if (reorgTop && realEntry && isJournalPage(realEntry) && !returning) return 'journal';
     const saved = localStorage.getItem(modeKey);
     if (saved === 'journal' || saved === 'drafting' || saved === 'revise') return saved;
     // W2: a page opened by "Write this" is written FOR a card, in Free Write (birth() leaves the device its own `journal` mark, so a reload agrees)
@@ -222,6 +226,7 @@ function PageEditorView({ id }: { id: string }) {
   // THE REORG: the whole-Doc publishing view laid over the paper (reorg/PublishView.tsx). Session state only: saved nowhere, and gone when she leaves the page.
   const [publishing, setPublishing] = useState(false);
   useEffect(() => { setPublishing(false); }, [entry.id]);
+  useEffect(() => { clearAskedReturn(); }, [id]);   // the return chip's press is spent once this page has opened
   // WORKSHOP (Nick, Nov 30; reorg/split/WorkshopSide.tsx): 'side' = she is in it with the right side up, 'in' = she closed the side and stayed. Session state only, like publishing: saved nowhere.
   const [workshop, setWorkshop] = useState<'off' | 'side' | 'in'>('off');
   useEffect(() => { setWorkshop('off'); }, [entry.id]);

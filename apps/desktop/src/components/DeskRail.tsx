@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useWritingSession } from './WritingSession';
 import { useCatch } from './useCatch';
-import { getWayBack, isWritingRoute, type WayBackSession } from '../store/wayBack';
+import { askReturn, getWayBack, isWritingRoute, type WayBackSession } from '../store/wayBack';
 import { getJournalEntry, getDraft } from '../store/persistence';
 import { firstLine, snippet } from '../store/entryText';
 import { useLexicon, type TermId } from '../store/themeLexicon';
@@ -110,7 +110,7 @@ export function DeskRail() {
           title={`Return to: ${wayBackLabel}`}
           // screen-reader labels keep full wording; this "page" is the literal word of the return chip, not a lexicon term [DeskRail §1]
           aria-label="Return to the page"
-          onClick={() => navigate(wayBack.route)}
+          onClick={() => { askReturn(wayBack.entryId); navigate(wayBack.route); }}
         >
           <span className="desk-rail-glyph" aria-hidden="true">{theme === 'machina' ? '◂' : '↩'}</span>
           <span className="desk-rail-label desk-rail-wayback-label">{wayBackLabel}</span>
