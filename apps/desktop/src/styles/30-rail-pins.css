@@ -9,7 +9,16 @@
 :root[data-theme] .desk-frame-strip .wz-strip.wz-reorg-rail > *{ flex-shrink:0; }
 :root[data-theme] .desk-frame-strip .wz-strip.wz-reorg-rail > .wz-reorg-pins{ flex:0 1 auto; min-height:44px; overflow-y:auto; scrollbar-width:none; }
 /* a short window with one pin: the list-or-boxes switch has nothing to arrange, so it stands down and the pin keeps its room */
-@media (max-height:740px){ :root[data-theme] .wz-reorg-rail > .wz-reorg-pins:not(:has(.wz-reorg-pin-cell + .wz-reorg-pin-cell)) > .wz-reorg-pin-view{ display:none; } }
+@media (max-height:800px){ :root[data-theme] .wz-reorg-rail > .wz-reorg-pins:not(:has(.wz-reorg-pin-cell + .wz-reorg-pin-cell)) > .wz-reorg-pin-view{ display:none; } }
+/* 1366 x 768 (the L27 pair, Dec 1): a pin on the rail takes 50 px the doors had, and the "..." box holds the rail's last 42 px. While a pin stands, the rail closes up as it does under 740 px
+   (28-rail-short.css), so every door and the foot stay whole above the "..." box; with no pin, a 768 px window keeps the rail as it was */
+@media (max-height:800px){
+  :root[data-theme] .desk-frame-strip .wz-strip.wz-reorg-rail:has(> .wz-reorg-pins .wz-reorg-pin-cell){ padding-top:4px; }
+  :root[data-theme] .desk-frame-strip .wz-strip.wz-reorg-rail:has(> .wz-reorg-pins .wz-reorg-pin-cell) > .wz-strip-section > .wz-strip-item,
+  :root[data-theme] .desk-frame-strip .wz-strip.wz-reorg-rail:has(> .wz-reorg-pins .wz-reorg-pin-cell) > .wz-strip-foot > .wz-strip-section > .wz-strip-item{ margin-top:1px; margin-bottom:1px; padding-top:3px; padding-bottom:3px; gap:1px; }
+  :root[data-theme] .desk-frame-strip .wz-strip.wz-reorg-rail:has(> .wz-reorg-pins .wz-reorg-pin-cell) .wz-strip-foot .wz-strip-glyph svg{ width:18px; height:18px; }
+  :root[data-theme] .desk-frame-strip .wz-strip.wz-reorg-rail:has(> .wz-reorg-pins .wz-reorg-pin-cell) .wz-strip-sep{ margin-top:2px; margin-bottom:2px; }
+}
 
 .wz-pin-glyph{ display:inline-flex; align-items:center; justify-content:center; line-height:0; }
 
