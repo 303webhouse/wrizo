@@ -29,6 +29,7 @@ const PROBE = `(() => {
   return { open: !!P, kids, fold: q('[data-tc-fold]')?.getAttribute('aria-expanded') ?? null, foldWord: q('[data-tc-fold]')?.textContent ?? null,
     boxShown: R(box), boxHead: box?.querySelector('strong')?.textContent ?? null, boxLines: box ? [...box.querySelectorAll('li')].map((l) => l.textContent) : [],
     rows: [...document.querySelectorAll('[data-tc-row]')].map((r) => r.getAttribute('data-tc-row')),
+    boxText: box?.textContent ?? '', rowText: [...document.querySelectorAll('[data-tc-row]')].map((r) => r.textContent),
     on: Object.fromEntries([...document.querySelectorAll('[data-tc-row] [role="switch"]')].map((b) => [b.closest('[data-tc-row]').getAttribute('data-tc-row'), b.getAttribute('aria-checked') === 'true'])),
     greyed: [...document.querySelectorAll('[data-tc-row] [role="switch"]:disabled')].map((b) => b.closest('[data-tc-row]').getAttribute('data-tc-row')),
     dfOn: q('[data-tc-df] [role="switch"]')?.getAttribute('aria-checked') ?? null, dfStatus: q('.wz-tc-quiet')?.textContent ?? null,
@@ -89,6 +90,9 @@ await withHarness(async (app) => {
     await press('[data-tc-fold]');
     const open = await S();
     ok(`${t.name} T5: Customize opens with this theme's rows`, open.fold === 'true' && J(open.rows) === J(t.rows), open.rows);
+    // Nick's one set of words (Nov 30) reaches the panel: a page is a Page in every theme, so neither the box nor a row says Flux's old "doc"
+    const said = [over.boxText, ...open.rowText].join(' | ');
+    ok(`${t.name} W1: the box and the rows say the one set's word for a page: "your page", and no "doc"`, /your page, your words/.test(over.boxText) && !/docs?/i.test(said), said);
 
     await press('[data-tc-df] [role="switch"]');
     const quiet = await S();
