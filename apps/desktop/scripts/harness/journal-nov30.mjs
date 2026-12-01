@@ -8,6 +8,7 @@
 //   J5  not a word of any stored page changed
 //   J6  a return is not an opening (AGENTS.md, PAGE IS PRIMARY: a return restores the mode): "Draw on a Board" from the Journal page in Draft, then the Board's Back,
 //       and she is in Draft again
+//   J7  the return chip, from a place that is not a writing surface, returns her to Draft too
 //
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/journal-nov30.mjs
 import fs from 'node:fs';
@@ -92,6 +93,13 @@ await withHarness(async (app) => {
     const trip = await app.evalJs("(async () => { await window.__vi.openDrawer(); await window.__vi.sleep(600); const board = await window.__vi3.throughTheDoor(); await window.__vi.sleep(600); const back = await window.__vi3.back(); await window.__vi.sleep(900); return { board: !!board, back, hash: location.hash }; })()").catch((e) => ({ error: String(e).slice(0, 200) }));
     const returned = await app.evalJs(STAGE);
     ok(`J6 [${name}]: Back from the Journal page's Board returns her to Draft, the stage she left`, !!trip.board && trip.back === true && /jn-j/.test(trip.hash || '') && same(returned, ['draft']), { trip, returned });
+
+    await app.evalJs("location.hash = '#/drawers'; null");
+    await sleep(1500);
+    const chip = await press(app, '.desk-rail-wayback');
+    await sleep(1500);
+    const chipped = await app.evalJs(STAGE);
+    ok(`J7 [${name}]: the return chip returns her to the Journal page in Draft`, chip === true && same(chipped, ['draft']) && /jn-j/.test(await app.evalJs('location.hash')), { chip, chipped });
   }
 });
 
