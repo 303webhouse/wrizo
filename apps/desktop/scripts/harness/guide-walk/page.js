@@ -70,7 +70,7 @@
     const c = chip.getBoundingClientRect();
     const hits = (s) => all(s).some((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.left < c.right && r.right > c.left && r.top < c.bottom && r.bottom > c.top; });
     const top = document.elementFromPoint(c.left + c.width / 2, c.top + c.height / 2);
-    return { chip: true, pressable: top === chip, over: ['.wz-sliver-panel', '.wz-sliver-grip', '[id^="wz-sliver-tab-"]', '.wz-ink-sheet > .ink-undo', '.forward-only-editor', '.desk-mode-tab'].filter(hits) };
+    return { chip: true, pressable: top === chip, at: [c.left, c.top, c.width, c.height].map(Math.round), top: top ? top.tagName + '.' + String(top.className).slice(0, 80) + ' in ' + String(top.parentElement && top.parentElement.className).slice(0, 80) : null, mode: q('.desk-mode-tab.active') && q('.desk-mode-tab.active').getAttribute('data-mode-key'), zoom: !!q('.mode-pagecol[data-zoom=true]'), over: ['.wz-sliver-panel', '.wz-sliver-grip', '[id^="wz-sliver-tab-"]', '.wz-ink-sheet > .ink-undo', '.forward-only-editor', '.desk-mode-tab'].filter(hits) };
   };
   /** The walk's card covers the paper: the ink sheet is under it where she would draw. */
   const underCard = (fx, fy) => { const s = q('.wz-ink-sheet'); if (!s) return null; const r = s.getBoundingClientRect(); const el = document.elementFromPoint(r.left + r.width * fx, r.top + Math.min(r.height, innerHeight - r.top) * fy); return !!el && !!el.closest('.wz-walk'); };
