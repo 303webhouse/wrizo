@@ -15,7 +15,9 @@ import { FLUX3 } from '../../../flux3/flag';
 export const ONE_WORDS: boolean = true;
 
 type Row = string | { a?: string; f?: string; m?: string };
-export const ONE_WORD_ROWS: Partial<Record<DeskTermId, Row>> = {
+// reorgSourcesLinked is PRESETS-B's key (the Sources groups, presets-b/plan-sources): named here ahead of it (Fable, Nov 30 6:12 pm), so their Flux and Machina "Linked Docs"
+// give way the day the two land together. Until then it lays a word no one reads.
+export const ONE_WORD_ROWS: Partial<Record<DeskTermId | 'reorgSourcesLinked', Row>> = {
   walkWrite: { f: '[BOOT PAGE]', m: 'Draft Page' },
   walkPlace: { f: '[INPUT PAGE]', m: 'Attach Page…' },
   graftPlaceSearchPages: 'Search pages…',
@@ -316,6 +318,7 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId, Row>> = {
   helpCoverFromMyPages: 'your own pages, in your own order',
   // a flavour line that names a mode, a menu or a surface uses the one set too (Fable, Nov 30 3:00 pm); the other flavour lines stay each theme's
   splashLoading4: { f: 'Loading the Pages…' },
+  reorgSourcesLinked: 'Linked Pages',
 };
 
 const CELL: Record<ThemeId, 'a' | 'f' | 'm'> = { plateau: 'a', flux: 'f', machina: 'm' };
