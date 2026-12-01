@@ -243,10 +243,11 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
         // each menu with its 16 px tab. At 1600 and narrower: the Front menu's own width (Arbor 264, others 184, by the chrome scale), the Back menu's 320.
         // Wider, the menus already fit beside the page (they narrow down to DRAWER_MIN there), so the page keeps its size
         // as wide as the Back menu: at 1600 and narrower the 320 it stands at beside a yielded page. With the redesign off, each theme's own, as before
-        // wider, the Back's width is read as it would stand opened alone: beside the unmoved page, so the page's half is written first (the Back's own width law reads it; the lines below write it again)
-        const backPanel = pair && !small && hands.tools ? rootRef.current?.querySelector<HTMLElement>('.wz-tutor-panel') : null;
-        if (backPanel) stage.style.setProperty('--wz-page-half-r', `${((PAGE_W_BASE * kRest) / 2).toFixed(2)}px`);
-        const pairW = !pair ? 0 : small ? 320 * ck : backPanel ? backPanel.offsetWidth : 0;
+        // wider, the Back's own rule as it stands opened alone (components/Tutor.tsx's measure): the room from the unmoved page to the stage's right edge, no wider than its
+        // open width, less its 16 px tab; with too little room there, its open width
+        const beyond = s.right - (centre + (PAGE_W_BASE * kRest) / 2);
+        const backOpen = Math.max(320 * ck, Math.min(0.34 * window.innerWidth, 460 * ck));
+        const pairW = !pair ? 0 : small ? 320 * ck : Math.round(beyond >= DRAWER_MIN ? Math.min(beyond, 16 + backOpen) - 16 : backOpen);
         const frontW = pairW || (small ? (root.hasAttribute('data-arbor2') ? 264 : root.hasAttribute('data-machina2') ? 200 * ck - 16 : 184 * ck) : DRAWER_MIN);   // Machina's: 200 by the chrome scale, less its tab
         const backW = small ? 320 * ck : DRAWER_MIN;
         let popLimit: number | null = null;
