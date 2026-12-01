@@ -19,7 +19,7 @@ const DOOR = `(() => { const strip = document.querySelector('.reorg-top .desk-mo
   if (!d) return { has: false, tabs: tabs.length }; const r = d.getBoundingClientRect(), last = tabs[tabs.length - 1]?.getBoundingClientRect();
   return { has: true, word: d.textContent.trim(), after: !!last && r.left >= last.right - 1, seen: r.width > 0 && r.right <= innerWidth, tabs: tabs.length }; })()`;
 const SHEET = "(() => { const s = document.querySelector('.script-sheet'); if (!s) return null; const r = s.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width)]; })()";
-const BOARDS = "(() => { window.wrizoFlushNow(); const all = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]'); const page = all.find((e) => e.id === 'sc-1'); return { found: !!page, boards: all.filter((e) => e.pageType === 'board' && !e.deletedAt && !/^(journal|shelf)/i.test(e.id) && !e.systemKind).map((e) => e.id), plan: page?.planBoardId ?? null, text: page?.text ?? '' }; })()";
+const BOARDS = "(() => { const all = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]'); const page = all.find((e) => e.id === 'sc-1'); return { found: !!page, boards: all.filter((e) => e.pageType === 'board' && !e.deletedAt && !/^(journal|shelf)/i.test(e.id) && !e.systemKind).map((e) => e.id), plan: page?.planBoardId ?? null, text: page?.text ?? '' }; })()";
 
 await withHarness(async (app) => {
   const press = async (sel) => {
@@ -33,6 +33,12 @@ await withHarness(async (app) => {
     await app.cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: p.x, y: p.y, button: 'left', buttons: 0, clickCount: 1, pointerType: 'mouse' });
     await sleep(500);
     return true;
+  };
+  // her rows as stored: the app is asked to write first, once its seam is there
+  const boards = async () => {
+    await app.waitFor("typeof window.wrizoFlushNow === 'function'", { label: 'the flush seam', timeout: 20000 });
+    await app.evalJs('window.wrizoFlushNow(); null');
+    return app.evalJs(BOARDS);
   };
   const open = async (theme) => {
     await app.emulateDpr(1, 1366, 768);
@@ -72,7 +78,7 @@ await withHarness(async (app) => {
 
   await open('machina');
   const stood = await app.evalJs(SHEET);
-  const had = await app.evalJs(BOARDS);
+  const had = await boards();
   await press('.script-sheet .script-el[data-doc-index="1"]');
   await app.evalJs("(() => { const a = document.querySelector('.script-sheet .script-el-active'); if (!a) return null; a.focus(); const r = document.createRange(); r.selectNodeContents(a); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return null; })()");
   await app.cdp('Input.insertText', { text: ' Still.' });
@@ -81,7 +87,7 @@ await withHarness(async (app) => {
   await app.waitFor("!!document.querySelector('.reorg-top[data-reorg-top=\"board\"]') || !!document.querySelector('.board-canvas-wrap')", { label: 'the Board', timeout: 6000 }).catch(() => {});
   await sleep(700);
   const hash = await app.evalJs('location.hash');
-  const now = await app.evalJs(BOARDS);
+  const now = await boards();
   ok('OPENS: pressing it makes the Plan Board once, pairs it and opens it, her last words saved', pressed && had.found && had.plan === null && !!now.plan && hash === `#/page/${now.plan}` && now.boards.includes(now.plan) && now.boards.length === had.boards.length + 1 && /She waits\. Still\./.test(now.text),
     { had, now, hash });
 
@@ -90,7 +96,7 @@ await withHarness(async (app) => {
   await sleep(900);
   await press('.reorg-top [data-page-plan-door]');
   await sleep(900);
-  const again = await app.evalJs(BOARDS);
+  const again = await boards();
   const hash2 = await app.evalJs('location.hash');
   ok('SAME: pressing it again opens that same Board, and makes no other', !!now.plan && again.plan === now.plan && hash2 === `#/page/${now.plan}` && again.boards.length === now.boards.length, { again, hash2 });
 
