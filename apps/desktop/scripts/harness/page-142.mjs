@@ -40,7 +40,9 @@ await withHarness(async (app) => {
   await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','4')");
   await app.reload();
   await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams' });
-  await ev(`window.wrizoCreateJournalPage(${J({ id: 'p142', text: 'The lamp burned low over the harbour.', createdAt: '2026-04-01T00:00:00.000Z', origin: null, source: 'page' })}); localStorage.setItem('wrizo-mode-page-p142', 'drafting'); window.wrizoFlushNow()`);
+  // SUPERSEDED (Nov 30, nov30-review-plan.md section 8: a Journal Page always opens in Free Write, with no Sections tab): this check reads a prose page outside the Journal, so its row is shelved. The original, verbatim:
+  // await ev(`window.wrizoCreateJournalPage(${J({ id: 'p142', text: 'The lamp burned low over the harbour.', createdAt: '2026-04-01T00:00:00.000Z', origin: null, source: 'page' })}); localStorage.setItem('wrizo-mode-page-p142', 'drafting'); window.wrizoFlushNow()`);
+  await ev(`window.wrizoCreateJournalPage(${J({ id: 'p142', text: 'The lamp burned low over the harbour.', createdAt: '2026-04-01T00:00:00.000Z', origin: null, source: 'page', shelved: true })}); localStorage.setItem('wrizo-mode-page-p142', 'drafting'); window.wrizoFlushNow()`);
   const open = async () => {
     await ev("location.hash = '#/'"); await sleep(300);
     await ev("location.hash = '#/page/p142'");

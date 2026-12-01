@@ -38,7 +38,9 @@ await withHarness(async (app) => {
   await app.reload();
   await app.waitFor("typeof window.wrizoCreateJournalPage === 'function' && typeof window.wrizoAddPageLink === 'function'", { label: 'the seams' });
   await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 });
-  for (const [id, text] of [['p145', 'The lamp burned low over the harbour.'], ['p145a', 'The harbour notes.'], ['p145b', 'The lamp notes.']]) await ev(`window.wrizoCreateJournalPage(${J({ id, text, createdAt: '2026-04-01T00:00:00.000Z', origin: null, source: 'page' })})`);
+  // SUPERSEDED (Nov 30, nov30-review-plan.md section 8: a Journal Page always opens in Free Write, with no Sections tab): this check reads a prose page outside the Journal, so its row is shelved. The original, verbatim:
+  // for (const [id, text] of [['p145', 'The lamp burned low over the harbour.'], ['p145a', 'The harbour notes.'], ['p145b', 'The lamp notes.']]) await ev(`window.wrizoCreateJournalPage(${J({ id, text, createdAt: '2026-04-01T00:00:00.000Z', origin: null, source: 'page' })})`);
+  for (const [id, text] of [['p145', 'The lamp burned low over the harbour.'], ['p145a', 'The harbour notes.'], ['p145b', 'The lamp notes.']]) await ev(`window.wrizoCreateJournalPage(${J({ id, text, createdAt: '2026-04-01T00:00:00.000Z', origin: null, source: 'page', shelved: true })})`);
   await ev("window.wrizoAddPageLink('p145', { bEntryId: 'p145a' }); window.wrizoAddPageLink('p145', { bEntryId: 'p145b' }); localStorage.setItem('wrizo-mode-page-p145', 'drafting'); window.wrizoFlushNow()");
 
   for (const [w, h] of SIZES) {
