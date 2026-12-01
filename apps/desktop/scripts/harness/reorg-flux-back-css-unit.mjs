@@ -53,6 +53,9 @@ const machinaSelectors = () => {
   return [...out];
 };
 
+const leftLineOnly = (sel, body) => (body.split(';').map((d) => d.trim()).filter((d) => /var\(--(orange|brass)\)/.test(d)).every((d) =>
+  /^border-left(-color)?:\s*(\d+px solid )?var\(--(orange|brass)\)$/.test(d) || /^box-shadow:\s*(inset )?-?\d+px 0 0( -?\d+px)? var\(--(orange|brass)\)$/.test(d)
+  || (/::before$/.test(sel) && /^background:\s*var\(--(orange|brass)\)$/.test(d) && /(^|[ ;])width:\s*[23]px/.test(body))));
 function suite(css, tutor = TUTOR) {
   const R = {};
   const rs = rules(css);
@@ -75,9 +78,16 @@ function suite(css, tutor = TUTOR) {
     const bar = has(rs, /(reorg-search-door|reorg-search-field)[^,]*:focus-within::before/, /width:\s*3px/) && has(rs, /(reorg-search-door|reorg-search-field)[^,]*:focus-within::before/, /height:\s*24px/) && has(rs, /(reorg-search-door|reorg-search-field)[^,]*:focus-within::before/, /background:\s*var\(--orange\)/);
     return { pass: base && focus && bar, detail: J({ base, focus, bar }) };
   });
-  t('CHOICE', () => {
-    const part = has(rs, /wz-back-part\.is-here > \.wz-back-part-head$/, /box-shadow:\s*inset 0 0 0 1px var\(--line-active\)/) && has(rs, /wz-back-part\.is-here > \.wz-back-part-head::before/, /width:\s*3px; height:\s*24px|height:\s*24px; [^}]*width:\s*3px/) && has(rs, /wz-back-part\.is-here > \.wz-back-part-head::before/, /background:\s*var\(--orange\)/);
-    const hit = has(rs, /reorg-search-hit\[aria-current='true'\]$/, /border-left-color:\s*var\(--orange\)/) && has(rs, /reorg-search-hit\[aria-current='true'\]$/, /box-shadow:\s*inset 0 0 0 1px var\(--line-active\)/);
+  // SUPERSEDED (Nick, Nov 30, claude/nov30-review-plan.md section 5: drop the orange block and the blue underline; one orange line on the left marks what is selected, and a boxed tab turns only its left side). The original, verbatim:
+  // t('CHOICE', () => {
+  //   const part = has(rs, /wz-back-part\.is-here > \.wz-back-part-head$/, /box-shadow:\s*inset 0 0 0 1px var\(--line-active\)/) && has(rs, /wz-back-part\.is-here > \.wz-back-part-head::before/, /width:\s*3px; height:\s*24px|height:\s*24px; [^}]*width:\s*3px/) && has(rs, /wz-back-part\.is-here > \.wz-back-part-head::before/, /background:\s*var\(--orange\)/);
+  //   const hit = has(rs, /reorg-search-hit\[aria-current='true'\]$/, /border-left-color:\s*var\(--orange\)/) && has(rs, /reorg-search-hit\[aria-current='true'\]$/, /box-shadow:\s*inset 0 0 0 1px var\(--line-active\)/);
+  //   return { pass: part && hit, detail: J({ part, hit }) };
+  // });
+  t('CHOICE2', () => {
+    // [successor] the current Part and the current search hit: one orange line on the left, no cyan ring, no 3 x 24 block
+    const part = has(rs, /wz-back-part\.is-here > \.wz-back-part-head$/, /box-shadow:\s*inset 3px 0 0 var\(--orange\)/) && !rs.some((x) => /wz-back-part\.is-here > \.wz-back-part-head::before/.test(x.sel));
+    const hit = has(rs, /reorg-search-hit\[aria-current='true'\]$/, /border-left-color:\s*var\(--orange\)/) && has(rs, /reorg-search-hit\[aria-current='true'\]$/, /box-shadow:\s*none/);
     return { pass: part && hit, detail: J({ part, hit }) };
   });
   t('NODE', () => {
@@ -89,10 +99,17 @@ function suite(css, tutor = TUTOR) {
     const bad = all.filter((h) => !tk6(h) || /^#(8FB4AC|6E958D)$/i.test(h));
     return { pass: all.length > 5 && bad.length === 0, detail: J({ n: all.length, bad }) };
   });
-  t('BRASS', () => {
-    // var(--orange) / var(--brass) may only be the background of a ::before bar 3px wide and 24px tall, or a border-left-color of a current hit
+  // SUPERSEDED (Nick, Nov 30, claude/nov30-review-plan.md section 5: drop the orange block and the blue underline; one orange line on the left marks what is selected, and a boxed tab turns only its left side). The original, verbatim:
+  // t('BRASS', () => {
+  //   // var(--orange) / var(--brass) may only be the background of a ::before bar 3px wide and 24px tall, or a border-left-color of a current hit
+  //   const uses = rs.filter((x) => /var\(--(orange|brass)\)/.test(x.body));
+  //   const bad = uses.filter((x) => !(topSplit(x.sel).every((p) => /::before$/.test(p)) && /background:\s*var\(--(orange|brass)\)/.test(x.body) && /width:\s*3px/.test(x.body) && /height:\s*24px/.test(x.body)) && !(/aria-current='true'/.test(x.sel) && /border-left-color:\s*var\(--orange\)/.test(x.body))).map((x) => x.sel.slice(0, 70));
+  //   return { pass: uses.length >= 3 && bad.length === 0, detail: J({ uses: uses.length, bad }) };
+  // });
+  t('BRASS2', () => {
+    // [successor] orange is only ever the left line of what is selected (or the focused field's bar), never a fill, a text colour or a whole box
     const uses = rs.filter((x) => /var\(--(orange|brass)\)/.test(x.body));
-    const bad = uses.filter((x) => !(topSplit(x.sel).every((p) => /::before$/.test(p)) && /background:\s*var\(--(orange|brass)\)/.test(x.body) && /width:\s*3px/.test(x.body) && /height:\s*24px/.test(x.body)) && !(/aria-current='true'/.test(x.sel) && /border-left-color:\s*var\(--orange\)/.test(x.body))).map((x) => x.sel.slice(0, 70));
+    const bad = uses.filter((x) => !leftLineOnly(x.sel, x.body)).map((x) => x.sel.slice(0, 70));
     return { pass: uses.length >= 3 && bad.length === 0, detail: J({ uses: uses.length, bad }) };
   });
   t('TABS', () => {
@@ -107,11 +124,18 @@ function suite(css, tutor = TUTOR) {
     const always = !rs.some((x) => /wz-back-plan-(part|acts|btn)|wz-back-beside|wz-back-topart/.test(x.sel) && /opacity:\s*0|visibility:\s*hidden|display:\s*none|pointer-events:\s*none/.test(x.body));
     return { pass: plan && asset && head && always, detail: J({ plan, asset, head, always }) };
   });
-  t('TABMARK', () => {
-    // NIT 1: the open tab has Flux's choice mark: the cyan edge and the thin 3 x 24 brass bar
-    const base = has(rs, /wz-drawer-slide--right \.wz-drawer-tab\[data-on='true'\]$/, /position:\s*relative/);
-    const bar = has(rs, /wz-drawer-slide--right \.wz-drawer-tab\[data-on='true'\]::before$/, /width:\s*3px/) && has(rs, /wz-drawer-slide--right \.wz-drawer-tab\[data-on='true'\]::before$/, /height:\s*24px/) && has(rs, /wz-drawer-slide--right \.wz-drawer-tab\[data-on='true'\]::before$/, /background:\s*var\(--orange\)/);
-    return { pass: base && bar, detail: J({ base, bar }) };
+  // SUPERSEDED (Nick, Nov 30, claude/nov30-review-plan.md section 5: drop the orange block and the blue underline; one orange line on the left marks what is selected, and a boxed tab turns only its left side). The original, verbatim:
+  // t('TABMARK', () => {
+  //   // NIT 1: the open tab has Flux's choice mark: the cyan edge and the thin 3 x 24 brass bar
+  //   const base = has(rs, /wz-drawer-slide--right \.wz-drawer-tab\[data-on='true'\]$/, /position:\s*relative/);
+  //   const bar = has(rs, /wz-drawer-slide--right \.wz-drawer-tab\[data-on='true'\]::before$/, /width:\s*3px/) && has(rs, /wz-drawer-slide--right \.wz-drawer-tab\[data-on='true'\]::before$/, /height:\s*24px/) && has(rs, /wz-drawer-slide--right \.wz-drawer-tab\[data-on='true'\]::before$/, /background:\s*var\(--orange\)/);
+  //   return { pass: base && bar, detail: J({ base, bar }) };
+  // });
+  t('TABMARK2', () => {
+    // [successor] the open Back tab turns its left side orange; no ::before block
+    const left = has(rs, /wz-drawer-slide--right \.wz-drawer-tab\[data-on='true'\]$/, /border-left-color:\s*var\(--orange\)/);
+    const block = rs.some((x) => /wz-drawer-slide--right \.wz-drawer-tab\[data-on='true'\]::before/.test(x.sel));
+    return { pass: left && !block, detail: J({ left, block }) };
   });
   t('CORRIDOR', () => {
     // Wire In in Flux is the Corridor (data-flux3-jacked): flux-wirein.css hides every hand, anchor and handle there (Nick, Nov 8); Nick's Nov 20 word is the newer one: the Back menu's opener stays, and the opened Back menu with it. Only the RIGHT hand's anchors come back (marked data-back by the reorg's Tutor): the left hand stays off
@@ -187,7 +211,9 @@ let base = null, baseErr = null;
 try { base = suite(CSS); } catch (e) { baseErr = e; }
 // SUPERSEDED (#128, Nov 24): THUMB parked for THUMB2 (above). Verbatim:
 //   const KEYS = ['SCOPED', 'COVER', 'FIELD', 'CHOICE', 'NODE', 'TK6', 'BRASS', 'TABS', 'ROOM', 'TABMARK', 'CORRIDOR', 'CORRIDOR2', 'CORRIDOR4', 'FIELDS', 'THUMB', 'PANEL', 'WIRECAP2'];
-const KEYS = ['SCOPED', 'COVER', 'FIELD', 'CHOICE', 'NODE', 'TK6', 'BRASS', 'TABS', 'ROOM', 'TABMARK', 'CORRIDOR', 'CORRIDOR2', 'CORRIDOR4', 'FIELDS', 'THUMB2', 'PANEL', 'WIRECAP2'];
+// SUPERSEDED (Nick, Nov 30): CHOICE, BRASS and TABMARK parked for CHOICE2, BRASS2 and TABMARK2. Verbatim:
+// const KEYS = ['SCOPED', 'COVER', 'FIELD', 'CHOICE', 'NODE', 'TK6', 'BRASS', 'TABS', 'ROOM', 'TABMARK', 'CORRIDOR', 'CORRIDOR2', 'CORRIDOR4', 'FIELDS', 'THUMB2', 'PANEL', 'WIRECAP2'];
+const KEYS = ['SCOPED', 'COVER', 'FIELD', 'CHOICE2', 'NODE', 'TK6', 'BRASS2', 'TABS', 'ROOM', 'TABMARK2', 'CORRIDOR', 'CORRIDOR2', 'CORRIDOR4', 'FIELDS', 'THUMB2', 'PANEL', 'WIRECAP2'];
 for (const k of KEYS) ok(`${k} on the real 24-reorg-flux.css`, !!base && base[k] && base[k].pass, base && base[k] ? base[k].detail : '24-reorg-flux.css: ' + (baseErr ? String(baseErr.message).slice(0, 160) : 'missing'));
 const PARTS = (() => { try { return globalCssParts(SRCDIR).map((p) => p.name); } catch { return []; } })();
 const at = PARTS.findIndex((p) => /23-reorg-back\.css$/.test(p));
@@ -230,14 +256,22 @@ const MUT = [
   ['the sort buttons lose their twin', 'COVER', (t) => t.split('.wz-assets-sort > button').join('.wz-assets-sorted > button')],
   ['the field fill drifts', 'FIELD', (t) => t.replace('background:#020C10', () => 'background:#041214')],
   ['the field edge turns brass', 'FIELD', (t) => t.replace(':focus-within{ border-color:var(--line-active); }', () => ':focus-within{ border-color:var(--orange); }')],
-  ['the current Part loses its brass bar', 'CHOICE', (t) => t.replace("wz-back-part-head::before{ content:''; position:absolute; left:0; top:50%; width:3px; height:24px; margin-top:-12px; background:var(--orange);", () => "wz-back-part-head::before{ content:''; position:absolute; left:0; top:50%; width:3px; height:24px; margin-top:-12px; background:var(--line-active);")],
+  // SUPERSEDED (Nick, Nov 30), verbatim:
+  // ['the current Part loses its brass bar', 'CHOICE', (t) => t.replace("wz-back-part-head::before{ content:''; position:absolute; left:0; top:50%; width:3px; height:24px; margin-top:-12px; background:var(--orange);", () => "wz-back-part-head::before{ content:''; position:absolute; left:0; top:50%; width:3px; height:24px; margin-top:-12px; background:var(--line-active);")],
+  ['the current Part loses its orange line', 'CHOICE2', (t) => t.replace('box-shadow:inset 3px 0 0 var(--orange); padding-left:10px;', () => 'box-shadow:inset 3px 0 0 var(--line-active); padding-left:10px;')],
   ['the pop-up fill drifts', 'NODE', (t) => t.replace('background:#04141A', () => 'background:#0A1814')],
   ['a green-grey tier returns', 'TK6', (t) => t.replace('#7EB4C4', () => '#8FB4AC')],
-  ['brass becomes a fill', 'BRASS', (t) => t.replace(":root[data-flux3][data-theme='flux'] .wz-assets-sort > button[aria-pressed='true']{", () => ":root[data-flux3][data-theme='flux'] .wz-assets-sort > button[aria-pressed='true']{ background:var(--orange);")],
+  // SUPERSEDED (Nick, Nov 30), verbatim:
+  // ['brass becomes a fill', 'BRASS', (t) => t.replace(":root[data-flux3][data-theme='flux'] .wz-assets-sort > button[aria-pressed='true']{", () => ":root[data-flux3][data-theme='flux'] .wz-assets-sort > button[aria-pressed='true']{ background:var(--orange);")],
+  ['orange becomes a fill', 'BRASS2', (t) => t.replace(":root[data-flux3][data-theme='flux'] .wz-assets-sort > button[aria-pressed='true']{", () => ":root[data-flux3][data-theme='flux'] .wz-assets-sort > button[aria-pressed='true']{ background:var(--orange);")],
   ['a canvas group head lets its buttons squeeze the name again', 'ROOM', (t) => t.replace('.wz-back-boardhead > .wz-back-boardname{ flex:1 1 calc(100% - 64px);', () => '.wz-back-boardhead > .wz-back-boardname{ flex:1 1 auto;')],
   ['an asset row stops wrapping', 'ROOM', (t) => t.replace('.wz-back-asset{ flex-wrap:wrap;', () => '.wz-back-asset{ flex-wrap:nowrap;')],
-  ['the open tab loses its brass bar', 'TABMARK', (t) => t.replace(/(wz-drawer-slide--right \.wz-drawer-tab\[data-on='true'\]::before\{[^}]*background:)var\(--orange\)/, (m, a) => a + 'var(--line-active)')],
-  ['the open tab bar is brass but 2 px', 'TABMARK', (t) => t.replace(/(wz-drawer-slide--right \.wz-drawer-tab\[data-on='true'\]::before\{[^}]*)width:3px/, (m, a) => a + 'width:2px')],
+  // SUPERSEDED (Nick, Nov 30), verbatim:
+  // ['the open tab loses its brass bar', 'TABMARK', (t) => t.replace(/(wz-drawer-slide--right \.wz-drawer-tab\[data-on='true'\]::before\{[^}]*background:)var\(--orange\)/, (m, a) => a + 'var(--line-active)')],
+  ['the open tab loses its orange side', 'TABMARK2', (t) => t.replace(/(wz-drawer-slide--right \.wz-drawer-tab\[data-on='true'\]\{ )border-left-color:var\(--orange\)/, (m, a) => a + 'border-left-color:var(--line-active)')],
+  // SUPERSEDED (Nick, Nov 30), verbatim:
+  // ['the open tab bar is brass but 2 px', 'TABMARK', (t) => t.replace(/(wz-drawer-slide--right \.wz-drawer-tab\[data-on='true'\]::before\{[^}]*)width:3px/, (m, a) => a + 'width:2px')],
+  ['the short block returns on the open tab', 'TABMARK2', (t) => `${t}\n:root[data-flux3][data-theme='flux'] .wz-drawer-slide--right .wz-drawer-tab[data-on='true']::before{ content:''; width:3px; height:24px; background:var(--orange); }\n`],
   ['the fourth tab may wrap', 'TABS', (t) => t.replace('white-space:nowrap; letter-spacing', () => 'white-space:normal; letter-spacing')],
 ];
 for (const [name, key, fn] of MUT) {

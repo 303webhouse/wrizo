@@ -202,6 +202,7 @@ export const MACHINA_OVERRIDES = {
     reorgSplitLabel: 'Opened Beside',
     reorgAssetsOwnBoard: "This Doc's Board",
     reorgAssetsLinkedDirectly: 'Docs Linked Directly',
+    reorgSourcesLinked: 'Linked Docs',
     reorgColourNone: 'No Colour',
   },
 } satisfies Partial<Record<ThemeId, Partial<Record<DeskTermId, string>>>>;

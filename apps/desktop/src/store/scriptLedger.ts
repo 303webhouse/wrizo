@@ -59,13 +59,52 @@ export function wrapToLines(text: string, widthCh: number): string[] {
   return out.length ? out : [''];
 }
 
+// The screen also wraps inside a word, beside a hyphen or a dash. These are Chrome's own answers, measured for every printable character on
+// each side of each (scripts/harness/script-hyphen-wrap.mjs holds this to the screen); a space is the only other place a line may turn.
+const NOT_AFTER_HYPHEN = '!$),./:;?]}“”‘’«»‹›…–‐';                // "wait-." and "a-“" stay together
+const NOT_AFTER_DASH = '!"\'),-./:;?]|}“”‘’«»‹›…–‐';              // the same for the en and em dashes
+const NOT_BEFORE_EM = '"\'([{“”‘’«»‹›„‚—¡¿';                       // an em dash stays with the quote or bracket that opens before it
+const LEADING_DASH_BREAKS = '$%(+0123456789[\\{„‚—€£¥¢°±¡¿';      // a word that starts with an en dash or U+2010 turns only before these
+const LEADING_HYPHEN_BREAKS = '„‚—€£¥¢°±¡¿';                       // and one that starts with a hyphen, beyond ASCII, only before these
+const HAS_DASH = /[-–—‐]/;
+
+// may a line turn between word[i - 1] and word[i]?
+function turnsAt(word: string, i: number): boolean {
+  const a = word[i - 1];
+  const b = word[i];
+  const leading = i === 1;                          // the mark is the word's first character
+  if (b === '—' && !NOT_BEFORE_EM.includes(a)) return true;
+  if (a === '?' && b === '-') return true;
+  if (a === '-') {
+    if (NOT_AFTER_HYPHEN.includes(b)) return false;
+    // "-5" is a number and stays whole; "A-1" and "3-4" may turn
+    if (b >= '0' && b <= '9') return !leading && /[A-Za-z0-9]/.test(word[i - 2]);
+    return !leading || b <= '~' || LEADING_HYPHEN_BREAKS.includes(b);
+  }
+  if (a === '–' || a === '‐') return !NOT_AFTER_DASH.includes(b) && (!leading || LEADING_DASH_BREAKS.includes(b));
+  if (a === '—') return b !== '—' && !NOT_AFTER_DASH.includes(b);
+  return false;
+}
+
+// the words and gaps again, each dashed word cut where a line may turn inside it; they concatenate back to the same text
+function cutAtDashes(runs: readonly string[]): string[] {
+  const out: string[] = [];
+  for (const word of runs) {
+    let from = 0;
+    if (HAS_DASH.test(word)) for (let i = 1; i < word.length; i++) if (turnsAt(word, i)) { out.push(word.slice(from, i)); from = i; }
+    out.push(word.slice(from));
+  }
+  return out;
+}
+
 function wrapSegmentLines(segment: string, width: number): string[] {
   const s = segment.replace(/\s+$/, '');          // trailing space hangs [scriptLedger §4]
   if (s === '') return [segment];                  // an empty line is a line [scriptLedger §5]
   const starts = [0];                              // character index each line begins at
   let col = 0;
   let pos = 0;
-  for (const token of s.match(/\S+|\s+/g) ?? []) {
+  const runs: readonly string[] = s.match(/\S+|\s+/g) ?? [];
+  for (const token of HAS_DASH.test(s) ? cutAtDashes(runs) : runs) {   // a line may also turn inside a dashed word
     if (token[0] === ' ' || token[0] === '\t') { col += token.length; pos += token.length; continue; }
     let w = token.length;
     let at = pos;
@@ -74,7 +113,7 @@ function wrapSegmentLines(segment: string, width: number): string[] {
       while (w > width) { at += width; starts.push(at); w -= width; }   // ...then breaks at the measure
       col = w;
     } else if (col + w > width) {
-      starts.push(pos); col = w;                   // ordinary soft wrap at a space
+      starts.push(pos); col = w;                   // ordinary soft wrap, at a space or a dash
     } else {
       col += w;
     }

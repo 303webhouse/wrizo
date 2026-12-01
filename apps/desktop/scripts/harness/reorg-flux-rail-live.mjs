@@ -150,7 +150,9 @@ await withHarness(async (app) => {
   await app.evalJs(door('reorg-projects')); await sleep(700); await app.mouseMove(900, 400); await sleep(300);
   const d1 = await app.evalJs(DOORS);
   const o = d1 && d1.doors.find((x) => x.cat === 'reorg-projects');
-  ok('R5 an opened door has the electric-blue left edge #00C2FF', !!o && o.leftColor === CYAN, o && o.leftColor);
+  // SUPERSEDED (Nick, Nov 30, claude/nov30-review-plan.md section 5: drop the orange block and the blue underline; one orange line on the left marks what is selected, and a boxed tab turns only its left side). The original, verbatim:
+  // ok('R5 an opened door has the electric-blue left edge #00C2FF', !!o && o.leftColor === CYAN, o && o.leftColor);
+  ok('R5-2 [successor] an opened door has one orange line on its left', !!o && o.leftColor === ORANGE, o && o.leftColor);
   const panelRead = await app.evalJs(`(() => { ${GROUND} const p = document.querySelector('.wz-cascade-panel[data-category]'); if (!p) return null; const s = getComputedStyle(p), row = p.querySelector('.wz-reorg-row-open'); const rs = row ? getComputedStyle(row) : null;
     return { bg: s.backgroundColor, edge: s.borderTopWidth + ' ' + s.borderTopColor, rowBg: rs && rs.backgroundColor, rowBorder: rs && rs.borderTopWidth, ink: rs && rs.color, ground: row ? ground(row) : null }; })()`);
   const r6 = (x) => !!x && x.bg === NODE && x.edge === `1px ${NODE_EDGE}` && x.rowBg === 'rgba(0, 0, 0, 0)' && x.rowBorder === '0px' && !!x.ink && !!x.ground && contrast(x.ink, x.ground) >= 4.5;
@@ -187,10 +189,17 @@ await withHarness(async (app) => {
     return { foldBg: fs && fs.backgroundColor, foldBorder: fs && fs.borderTopWidth, open: f && f.getAttribute('aria-expanded'), rows, goal: gs && { edge: gs.borderTopColor, width: gs.borderTopWidth, ground: ground(g.parentElement) }, sort }; })()`;
   await app.evalJs("document.querySelector('.wz-cascade-panel [data-session-fold]')?.click(); null"); await sleep(400);
   const sess = await app.evalJs(SESS);
+  // SUPERSEDED (Nick, Nov 30, claude/nov30-review-plan.md section 5: drop the orange block and the blue underline; one orange line on the left marks what is selected, and a boxed tab turns only its left side). The original, verbatim:
+  // const r10 = (x) => !!x && x.open === 'true' && x.foldBg === 'rgba(0, 0, 0, 0)' && x.foldBorder === '0px' && x.rows.length >= 2 && x.rows.every((r) => !!r.ink && !!r.ground && contrast(r.ink, r.ground) >= 4.5)
+  //   && !!x.goal && x.goal.width === '1px' && !!x.goal.ground && contrast(x.goal.edge, x.goal.ground) >= 3
+  //   && x.sort.length >= 2 && x.sort.every((b) => b.bg === 'rgba(0, 0, 0, 0)' && b.border === '0px') && x.sort.filter((b) => b.pressed === 'true').length === 1 && x.sort.filter((b) => b.pressed === 'true').every((b) => /underline/.test(b.line));
+  // ok('R10 in DOCS the Session\'s fold has no button face, its rows read 4.5:1, its Quota field has a 3:1 edge; Recent\'s sort is words, the chosen one underlined', r10(sess), sess);
+  const sortLine = await app.evalJs("[...document.querySelectorAll('.wz-cascade-panel .wz-reorg-recent-sort > button')].map((b) => ({ pressed: b.getAttribute('aria-pressed'), shadow: getComputedStyle(b).boxShadow, line: getComputedStyle(b).textDecorationLine }))");
   const r10 = (x) => !!x && x.open === 'true' && x.foldBg === 'rgba(0, 0, 0, 0)' && x.foldBorder === '0px' && x.rows.length >= 2 && x.rows.every((r) => !!r.ink && !!r.ground && contrast(r.ink, r.ground) >= 4.5)
     && !!x.goal && x.goal.width === '1px' && !!x.goal.ground && contrast(x.goal.edge, x.goal.ground) >= 3
-    && x.sort.length >= 2 && x.sort.every((b) => b.bg === 'rgba(0, 0, 0, 0)' && b.border === '0px') && x.sort.filter((b) => b.pressed === 'true').length === 1 && x.sort.filter((b) => b.pressed === 'true').every((b) => /underline/.test(b.line));
-  ok('R10 in DOCS the Session\'s fold has no button face, its rows read 4.5:1, its Quota field has a 3:1 edge; Recent\'s sort is words, the chosen one underlined', r10(sess), sess);
+    && x.sort.length >= 2 && x.sort.every((b) => b.bg === 'rgba(0, 0, 0, 0)' && b.border === '0px')
+    && Array.isArray(sortLine) && sortLine.filter((b) => b.pressed === 'true').length === 1 && sortLine.every((b) => !/underline/.test(b.line) && (b.pressed === 'true' ? b.shadow.startsWith(ORANGE) : b.shadow === 'none'));
+  ok('R10-2 [successor] in DOCS the Session\'s fold has no button face, its rows read 4.5:1, its Quota field has a 3:1 edge; Recent\'s sort is words, the chosen one with an orange line on its left, none underlined', r10(sess), { sess, sortLine });
 
   // ---- the two counts the pop-outs' heads state ----
   await app.evalJs(door('reorg-unfiled')); await sleep(700);
@@ -274,7 +283,9 @@ await withHarness(async (app) => {
   const inRecent = (recent || []).filter((x) => mine && x.meta.startsWith(`${mine.name} `));
   await app.evalJs("document.querySelector('.wz-reorg-box-settings-head')?.click(); null"); await sleep(350);
   const ring = await app.evalJs("(() => { const s = document.querySelector('.wz-reorg-swatch[aria-checked=\"true\"]'); return s ? getComputedStyle(s).outlineColor : null; })()");
-  ok('R18 the current row is a cyan edge with the 3 x 24 brass bar; the chosen swatch\'s ring is cyan', !!mine && mine.edge === CYAN && JSON.stringify(mine.bar) === JSON.stringify(['3px', '24px', ORANGE]) && ring === CYAN, { mine, ring });
+  // SUPERSEDED (Nick, Nov 30, claude/nov30-review-plan.md section 5: drop the orange block and the blue underline; one orange line on the left marks what is selected, and a boxed tab turns only its left side). The original, verbatim:
+  // ok('R18 the current row is a cyan edge with the 3 x 24 brass bar; the chosen swatch\'s ring is cyan', !!mine && mine.edge === CYAN && JSON.stringify(mine.bar) === JSON.stringify(['3px', '24px', ORANGE]) && ring === CYAN, { mine, ring });
+  ok('R18-2 [successor] the current row is one orange line on its left, with no brass block; the chosen swatch\'s ring is cyan', !!mine && mine.edge === ORANGE && !mine.bar && ring === CYAN, { mine, ring });
   await app.evalJs("(() => { const b = [...document.querySelectorAll('[data-reorg-pin-toggle]')].find((x) => !x.closest('[aria-current=\"location\"]') && !x.closest('[data-notebook=\"true\"]')); b?.click(); return null; })()"); await sleep(400);
   const toggle = await app.evalJs("(() => { const b = document.querySelector('.wz-reorg-pin-view-btn[aria-pressed=\"false\"]'); return b ? getComputedStyle(b).color : null; })()");
   ok('R19 the list/boxes switch under the pins is text-low #7EB4C4', toggle === NODE_EDGE, toggle);

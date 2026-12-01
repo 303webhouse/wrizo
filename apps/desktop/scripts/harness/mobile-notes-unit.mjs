@@ -38,6 +38,7 @@ function makeBoards() {
     getJournalEntries: () => S.rows.filter((x) => !x.deletedAt).map(clone),   // Nov 26: deliverNote also asks whether the note is already on any live Board
     saveJournalEntry: (e) => { const row = clone(e); row.updatedAt = iso(); const i = S.rows.findIndex((x) => x.id === row.id); if (i >= 0) S.rows[i] = row; else S.rows.push(row); },
     generateId: () => 'g' + (S.clock++),
+    getJournalEntryIncludingDeleted: (id) => { const r = S.rows.find((x) => x.id === id && !x.purgedAt); return r ? clone(r) : null; },
     getSystemKind: () => undefined,
   };
   return { S, api };
@@ -56,7 +57,7 @@ function load(rel, mods) {
 }
 const tombstones = { isTombstoned: (b) => !!b.deletedAt, isHiddenSelf: (b) => !!(b.deletedAt || b.purgedAt), liveBoxes: (b) => (b ?? []).filter((x) => !x.deletedAt && !x.purgedAt) };
 const loadQueue = () => load('mobile/noteQueue.ts', {});
-const loadAdd = (api) => load('mobile/addNote.ts', { '../store/persistence': api, '../store/persistence/core': api, '../store/persistence/journal': api, '../store/persistence/entries': api, '../store/boxTombstones': tombstones });
+const loadAdd = (api) => load('mobile/addNote.ts', { '../store/persistence': api, '../store/persistence/core': api, '../store/persistence/journal': api, '../store/persistence/entries': api, '../store/boxTombstones': tombstones, '../store/pageDefaults': { bornPageSettings: () => ({ size: 11 }) } });
 const why = (L) => (L.missing ? 'the module does not exist yet' : L.error ? 'would not load: ' + L.error : '');
 const rejects = async (p) => { try { await p; return false; } catch { return true; } };
 
@@ -148,34 +149,61 @@ async function main() {
       `first run sent ${r1.sent}, left ${r1.left}; waiting after = ${stillB.length}; second run sent ${r2.sent}; order ${got.length}`);
   }
 
-  // WQ-GONE / WQ-HELD (Fable, Nov 24: a note whose Board is gone goes where an unfiled phone note goes, and is never lost)
+  // SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page, not a Card on a home Board; there is no home to be without. Live successors: WQ-JOURNAL, WQ-NEVERSTUCK). The originals, verbatim:
+  // // WQ-GONE / WQ-HELD (Fable, Nov 24: a note whose Board is gone goes where an unfiled phone note goes, and is never lost)
+  // {
+    // const mkHome = (api, S) => { const made = []; return { made, find: () => { const b = S.rows.find((r) => r.id === 'mobile1' && !r.deletedAt); return b ? b.id : null; }, make: () => { api.saveJournalEntry({ id: 'mobile1', text: 'Mobile', projectId: null, pageType: 'board', boxes: [], source: 'page', createdAt: '2026-11-23T00:00:00.000Z', updatedAt: '2026-11-23T00:00:00.000Z' }); made.push('mobile1'); return 'mobile1'; } }; };
+    // const { S, api } = makeBoards(); seedBoard(api);
+    // const A = loadAdd(api); const awhy = why(A);
+    // if (awhy || typeof (A.M || {}).deliverNote !== 'function') {
+      // const detail = awhy ? 'addNote.ts: ' + awhy : 'addNote.ts has no deliverNote yet';
+      // ok('WQ-GONE a note whose Board is gone lands once on the home of unfiled phone notes, and is not added twice', false, detail);
+      // ok('WQ-HELD with no home to go to, a note whose Board is gone is held (never lost) and the notes behind it still send', false, detail);
+    // } else {
+      // const note = { id: 'n-gone-1', text: 'the board went away', madeAt: '2026-11-23T02:00:00.000Z', to };
+      // S.rows.find((r) => r.id === BOARD).deletedAt = '2026-11-23T01:00:00.000Z';
+      // const home = mkHome(api, S);
+      // const d1 = A.M.deliverNote(note, home); const d2 = A.M.deliverNote(note, home);
+      // const cardsOnHome = liveCards(S, 'mobile1').filter((b) => b.id === note.id);
+      // ok('WQ-GONE a note whose Board is gone lands once on the home of unfiled phone notes, and is not added twice',
+        // d1.result === 'added' && d1.boardId === 'mobile1' && d2.result === 'already' && cardsOnHome.length === 1 && cardsOnHome[0].text === note.text && home.made.length === 1,
+        // `first=${d1.result}@${d1.boardId} second=${d2.result} cards=${cardsOnHome.length} homesMade=${home.made.length}`);
+      // // held: no home available; and through the queue, the next note (to a Board that exists) still goes
+      // const { S: S2, api: api2 } = makeBoards(); seedBoard(api2); api2.saveJournalEntry({ id: 'good', text: 'Good', projectId: null, pageType: 'board', boxes: [], source: 'page', createdAt: 'x', updatedAt: 'x' });
+      // const A2 = loadAdd(api2); S2.rows.find((r) => r.id === BOARD).deletedAt = '2026-11-23T01:00:00.000Z';
+      // const st = makeStorage(); const q = mk(st);
+      // const lost = q.make('stranded', to); const fine = q.make('fine', { kind: 'board', id: 'good' });
+      // await q.flush(async (n) => { const d = A2.M.deliverNote(n, null); if (d.result === 'held') throw new Error('held'); });
+      // const waitingIds = mk(st).waiting().map((n) => n.id);
+      // ok('WQ-HELD with no home to go to, a note whose Board is gone is held (never lost) and the notes behind it still send',
+        // waitingIds.length === 1 && waitingIds[0] === lost.id && liveCards(S2, 'good').some((b) => b.id === fine.id) && !S2.rows.some((r) => (r.boxes || []).some((b) => b.id === lost.id)),
+        // `waiting=${waitingIds.length} (the stranded one: ${waitingIds[0] === lost.id}) fineLanded=${liveCards(S2, 'good').some((b) => b.id === fine.id)}`);
+    // }
+  // }
+
+  // WQ-JOURNAL / WQ-NEVERSTUCK (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page): a note whose Board is gone, or sent with no place, becomes ONE Journal Page with the note's id; nothing is ever held back for want of a place
   {
-    const mkHome = (api, S) => { const made = []; return { made, find: () => { const b = S.rows.find((r) => r.id === 'mobile1' && !r.deletedAt); return b ? b.id : null; }, make: () => { api.saveJournalEntry({ id: 'mobile1', text: 'Mobile', projectId: null, pageType: 'board', boxes: [], source: 'page', createdAt: '2026-11-23T00:00:00.000Z', updatedAt: '2026-11-23T00:00:00.000Z' }); made.push('mobile1'); return 'mobile1'; } }; };
     const { S, api } = makeBoards(); seedBoard(api);
     const A = loadAdd(api); const awhy = why(A);
-    if (awhy || typeof (A.M || {}).deliverNote !== 'function') {
-      const detail = awhy ? 'addNote.ts: ' + awhy : 'addNote.ts has no deliverNote yet';
-      ok('WQ-GONE a note whose Board is gone lands once on the home of unfiled phone notes, and is not added twice', false, detail);
-      ok('WQ-HELD with no home to go to, a note whose Board is gone is held (never lost) and the notes behind it still send', false, detail);
-    } else {
-      const note = { id: 'n-gone-1', text: 'the board went away', madeAt: '2026-11-23T02:00:00.000Z', to };
+    const page = (S0, id) => S0.rows.filter((r) => r.id === id && r.pageType !== 'board');
+    const NAME1 = 'WQ-JOURNAL a note whose Board is gone, or with no place, becomes one Journal Page with its id, and is not added twice';
+    const NAME2 = 'WQ-NEVERSTUCK a note whose Board is gone is never held back, and the notes behind it still send';
+    if (awhy) { ok(NAME1, false, 'addNote.ts: ' + awhy); ok(NAME2, false, 'addNote.ts: ' + awhy); }
+    else {
+      const run = (fn) => { try { return fn(); } catch (e) { return { result: 'threw: ' + e.message }; } };
       S.rows.find((r) => r.id === BOARD).deletedAt = '2026-11-23T01:00:00.000Z';
-      const home = mkHome(api, S);
-      const d1 = A.M.deliverNote(note, home); const d2 = A.M.deliverNote(note, home);
-      const cardsOnHome = liveCards(S, 'mobile1').filter((b) => b.id === note.id);
-      ok('WQ-GONE a note whose Board is gone lands once on the home of unfiled phone notes, and is not added twice',
-        d1.result === 'added' && d1.boardId === 'mobile1' && d2.result === 'already' && cardsOnHome.length === 1 && cardsOnHome[0].text === note.text && home.made.length === 1,
-        `first=${d1.result}@${d1.boardId} second=${d2.result} cards=${cardsOnHome.length} homesMade=${home.made.length}`);
-      // held: no home available; and through the queue, the next note (to a Board that exists) still goes
+      const gone = { id: 'n-gone-1', text: 'the board went away', madeAt: '2026-11-23T02:00:00.000Z', to };
+      const free = { id: 'n-free-1', text: 'no place chosen', madeAt: '2026-11-23T03:00:00.000Z', to: { kind: 'unfiled' } };
+      const d = [gone, gone, free, free].map((n) => run(() => A.M.deliverNote(n)));
+      const g = page(S, gone.id); const f = page(S, free.id);
+      ok(NAME1, d.map((x) => x.result).join() === 'added,already,added,already' && g.length === 1 && f.length === 1 && g[0].origin === 'journal' && g[0].projectId === null && g[0].text === gone.text && g[0].createdAt === gone.madeAt && f[0].origin === 'journal' && S.rows.filter((r) => r.pageType === 'board').length === 1,
+        `results=${d.map((x) => x.result).join()} pages=${g.length}/${f.length}`);
       const { S: S2, api: api2 } = makeBoards(); seedBoard(api2); api2.saveJournalEntry({ id: 'good', text: 'Good', projectId: null, pageType: 'board', boxes: [], source: 'page', createdAt: 'x', updatedAt: 'x' });
       const A2 = loadAdd(api2); S2.rows.find((r) => r.id === BOARD).deletedAt = '2026-11-23T01:00:00.000Z';
       const st = makeStorage(); const q = mk(st);
       const lost = q.make('stranded', to); const fine = q.make('fine', { kind: 'board', id: 'good' });
-      await q.flush(async (n) => { const d = A2.M.deliverNote(n, null); if (d.result === 'held') throw new Error('held'); });
-      const waitingIds = mk(st).waiting().map((n) => n.id);
-      ok('WQ-HELD with no home to go to, a note whose Board is gone is held (never lost) and the notes behind it still send',
-        waitingIds.length === 1 && waitingIds[0] === lost.id && liveCards(S2, 'good').some((b) => b.id === fine.id) && !S2.rows.some((r) => (r.boxes || []).some((b) => b.id === lost.id)),
-        `waiting=${waitingIds.length} (the stranded one: ${waitingIds[0] === lost.id}) fineLanded=${liveCards(S2, 'good').some((b) => b.id === fine.id)}`);
+      await q.flush(async (n) => { const r = A2.M.deliverNote(n); if (r.result !== 'added') throw new Error('not added'); });
+      ok(NAME2, mk(st).waiting().length === 0 && page(S2, lost.id).length === 1 && liveCards(S2, 'good').some((b) => b.id === fine.id), `waiting=${mk(st).waiting().length} strandedPage=${page(S2, lost.id).length}`);
     }
   }
 
@@ -242,6 +270,13 @@ async function main() {
     const st3 = makeStorage(); mk(st3).make('secret-ish words', to);
     const kinds = [...st3.m.keys()];
     ok('WQ-ONLY only her own unsent notes are kept, and nothing but notes', noCopy && st2.length === 0 && kinds.length === 1, `after send: keys=${st2.length}, copy=${noCopy ? 'none' : 'left'}; one waiting note uses ${kinds.length} key(s)`);
+  }
+
+  // PARKED (HARNESS_PARKED=1): retired above, each kept verbatim as comments; a record reads its live successor's own verdict
+  if (process.env.HARNESS_PARKED === '1') {
+    const green = (name) => checks.some((c) => c.name.startsWith(name + ' ') && c.pass);
+    ok('PARKED (was "WQ-GONE a note whose Board is gone lands once on the home of unfiled phone notes, and is not added twice") — SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page); live successor: WQ-JOURNAL', green('WQ-JOURNAL'));
+    ok('PARKED (was "WQ-HELD with no home to go to, a note whose Board is gone is held (never lost) and the notes behind it still send") — SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page); live successor: WQ-NEVERSTUCK', green('WQ-NEVERSTUCK'));
   }
 
   const bad = checks.filter((c) => !c.pass);

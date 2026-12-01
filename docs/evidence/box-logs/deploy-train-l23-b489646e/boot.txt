@@ -1,0 +1,2 @@
+﻿Writer Studio server listening on :8080
+Starting Container

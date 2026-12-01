@@ -298,7 +298,9 @@ const CSS_MUT = [
   // { name: 'selection falls back to brass orange', edit: (c) => c.replace("--choice: #00C2FF;", "--choice: #FF9800;"), red: ['TK2', 'OR5'] },
   // SUPERSEDED (VISUAL 1a, OR6 is parked: its successor is OR7), kept verbatim:
   // { name: 'selection falls back to brass orange', edit: (c) => c.replace("--choice: #00C2FF;", "--choice: #FF9800;"), red: ['TK2', 'OR6'] },
-  { name: 'selection falls back to brass orange', edit: (c) => c.replace("--choice: #00C2FF;", "--choice: #FF9800;"), red: ['TK2', 'OR7'] },
+  // SUPERSEDED (Nov 30, OR7 is parked: its successor is OR8), kept verbatim:
+  // { name: 'selection falls back to brass orange', edit: (c) => c.replace("--choice: #00C2FF;", "--choice: #FF9800;"), red: ['TK2', 'OR7'] },
+  { name: 'selection falls back to brass orange', edit: (c) => c.replace("--choice: #00C2FF;", "--choice: #FF9800;"), red: ['TK2', 'OR8'] },
   { name: 'a segmented control goes back to pointing at brass', edit: (c) => c.replace(".mode-seg button.on{ background:none; color:var(--choice); box-shadow:inset 0 0 0 1px var(--choice); }", ".mode-seg button.on{ background:none; color:var(--brass); box-shadow:inset 0 0 0 1px var(--brass); }"), red: ['SEL1'] },
   { name: 'Flux overrides the locked brass', edit: (c) => c.replace("  --choice: #00C2FF;" + String.fromCharCode(10), "  --choice: #00C2FF;" + String.fromCharCode(10) + "  --brass: #00C2FF;" + String.fromCharCode(10)), red: ['TK2'] },
   // SUPERSEDED (Nov 21, OR2 is parked: its successor is OR3), kept verbatim:
@@ -311,14 +313,18 @@ const CSS_MUT = [
   // { name: 'orange leaks onto the active rail item', edit: (c) => `${c}\n[data-theme='flux'] .wz-strip-item.active{ color:var(--orange); border-left-color:var(--orange); }\n`, red: ['OR5'] },
   // SUPERSEDED (VISUAL 1a, OR6 is parked: its successor is OR7), kept verbatim:
   // { name: 'orange leaks onto the active rail item', edit: (c) => `${c}\n[data-theme='flux'] .wz-strip-item.active{ color:var(--orange); border-left-color:var(--orange); }\n`, red: ['OR6'] },
-  { name: 'orange leaks onto the active rail item', edit: (c) => `${c}\n[data-theme='flux'] .wz-strip-item.active{ color:var(--orange); border-left-color:var(--orange); }\n`, red: ['OR7'] },
+  // SUPERSEDED (Nov 30, OR7 is parked: its successor is OR8), kept verbatim:
+  // { name: 'orange leaks onto the active rail item', edit: (c) => `${c}\n[data-theme='flux'] .wz-strip-item.active{ color:var(--orange); border-left-color:var(--orange); }\n`, red: ['OR7'] },
+  { name: 'orange leaks onto the active rail item', edit: (c) => `${c}\n[data-theme='flux'] .wz-strip-item.active{ color:var(--orange); border-left-color:var(--orange); }\n`, red: ['OR8'] },
   // SUPERSEDED (Nov 23, OR4 is parked: its successor is OR5), kept verbatim:
   // { name: 'orange leaks onto a tab that is not the chosen one', edit: (c) => `${c}\n[data-theme='flux'] .wz-drawer-slide--right .wz-drawer-tab::before{ background:var(--orange); }\n`, red: ['OR4'] },
   // SUPERSEDED (Nov 23, OR5 is parked: its successor is OR6), kept verbatim:
   // { name: 'orange leaks onto a tab that is not the chosen one', edit: (c) => `${c}\n[data-theme='flux'] .wz-drawer-slide--right .wz-drawer-tab::before{ background:var(--orange); }\n`, red: ['OR5'] },
   // SUPERSEDED (VISUAL 1a, OR6 is parked: its successor is OR7), kept verbatim:
   // { name: 'orange leaks onto a tab that is not the chosen one', edit: (c) => `${c}\n[data-theme='flux'] .wz-drawer-slide--right .wz-drawer-tab::before{ background:var(--orange); }\n`, red: ['OR6'] },
-  { name: 'orange leaks onto a tab that is not the chosen one', edit: (c) => `${c}\n[data-theme='flux'] .wz-drawer-slide--right .wz-drawer-tab::before{ background:var(--orange); }\n`, red: ['OR7'] },
+  // SUPERSEDED (Nov 30, OR7 is parked: its successor is OR8), kept verbatim:
+  // { name: 'orange leaks onto a tab that is not the chosen one', edit: (c) => `${c}\n[data-theme='flux'] .wz-drawer-slide--right .wz-drawer-tab::before{ background:var(--orange); }\n`, red: ['OR7'] },
+  { name: 'orange leaks onto a tab that is not the chosen one', edit: (c) => `${c}\n[data-theme='flux'] .wz-drawer-slide--right .wz-drawer-tab::before{ background:var(--orange); }\n`, red: ['OR8'] },
   { name: 'the dark page text loses contrast', edit: (c) => c.replace('--ink-on-paper: #E8F6FA;', '--ink-on-paper: #6E8A93;'), red: ['CT1'] },
   { name: 'a label tier drops under 4.5:1', edit: (c) => c.replace('--ink-on-paper-low: #57D0F5;', '--ink-on-paper-low: #1D4A52;'), red: ['CT2'] },
   { name: 'the chromatic offset turns red', edit: (c) => c.replace(/--flux-offset:\s*[^;]+;/, '--flux-offset: 0.5px 0 0 rgba(255, 40, 40, .4);'), red: ['CH1'] },
@@ -522,7 +528,14 @@ function cssChecks(css) {
   // OR7 [successor] - OR6 with that one rule added to the allowed homes (nothing else loosened)
   const INK_MARKS = [/^\[data-theme='flux'\] \.wz-ink-row\[aria-expanded='true'\]$/];
   const badInk = badFront.filter((sel) => !INK_MARKS.some((re) => re.test(sel.trim())));
-  keep('OR7', badInk.length === 0 && /--choice:\s*#00C2FF/i.test(B.root), badInk.join(' | '));
+  // SUPERSEDED (Nick, Nov 30, the review plan section 5: the selected thing wears one orange line on its left), kept verbatim:
+  // keep('OR7', badInk.length === 0 && /--choice:\s*#00C2FF/i.test(B.root), badInk.join(' | '));
+  // OR8 [successor] - OR7, and one more home: a rule on a SELECTED thing whose every orange is a line on the left (a left border, or a shadow thrown only sideways). Nothing else loosened
+  const SELECTED = /(\.is-here|\.active|aria-current|aria-pressed='true'|aria-checked='true'|data-on='true')/;
+  const leftLine = (body) => body.replace(/--orange\s*:[^;]+;/g, '').split(';').map((d) => d.trim()).filter((d) => ORANGE_RE.test(d)).every((d) => /^border-left(-color)?:\s*(\d+px solid )?var\(--(orange|brass)\)$/.test(d) || /^box-shadow:\s*(inset )?-?\d+px 0 0( -?\d+px)? var\(--(orange|brass)\)$/.test(d));
+  const leftHomes = new Set(rules(css).filter((x) => x.sel.split(',').every((p) => SELECTED.test(p)) && leftLine(x.body)).map((x) => x.sel.slice(0, 90)));
+  const badSide = badInk.filter((sel) => !leftHomes.has(sel));
+  keep('OR8', badSide.length === 0 && leftHomes.size > 0 && /--choice:\s*#00C2FF/i.test(B.root), badSide.join(' | '));
   // CT - contrast, computed from the tokens
   const ground = hex(T('ink-950') || '#000000');
   const chrome = rgbaOver(T('chrome-surface') || '#000', ground);

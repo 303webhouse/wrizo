@@ -282,8 +282,11 @@ async function scenario(app) {
   // the right reason: the writer no longer leaves the board behind, they take it
   // with them.
   const unpairedRoute = await app.evalJs('location.hash');
-  ok('S3 PAGE → (ITEM 91 successor, trusted pointer): on an UNPAIRED board opens an unborn page carrying this board as its pin target',
-    /\/page\/new/.test(unpairedRoute) && unpairedRoute.includes('pin=bm1-unpaired'), unpairedRoute);
+  // PARKED VERBATIM - SUPERSEDED (Nov 30, Nick's review §1.2/§9; Fable 5:07 pm: a Page started from a Board is PAIRED with it): the address carries `pair=`, not `pin=`. Kept below, no longer run; the successor follows.
+  // ok('S3 PAGE → (ITEM 91 successor, trusted pointer): on an UNPAIRED board opens an unborn page carrying this board as its pin target',
+  //   /\/page\/new/.test(unpairedRoute) && unpairedRoute.includes('pin=bm1-unpaired'), unpairedRoute);
+  ok('S3 PAGE → (pair successor, trusted pointer): on an UNPAIRED board opens an unborn page that will be paired with this board',
+    /\/page\/new/.test(unpairedRoute) && unpairedRoute.includes('pair=bm1-unpaired'), unpairedRoute);
 
   // ============ S4/S6/S7 — the projections (one structure, three views) =====
   await freshDesk(app);
@@ -415,7 +418,8 @@ if (process.env.HARNESS_PARKED === '1') {
     await sleep(200);
     const nowRoute = await app.evalJs('location.hash');
     pok('PARKED (was "S3 PAGE → (trusted pointer): on an UNPAIRED board travels to the FX10 named return (leaves the board)") — ITEM 91, Nick\'s S11 verdict: an unpaired board\'s PAGE → now opens a New Page auto-linked BACK to the board (the address carries `?pin=<boardId>`), so it no longer leaves the board at all; live successor: this file\'s own S3 section above',
-      /\/page\/new/.test(nowRoute) && nowRoute.includes('pin=bm1-unpaired'), nowRoute);
+      // [the pair, Nov 30] the probe's old line, verbatim: /\/page\/new/.test(nowRoute) && nowRoute.includes('pin=bm1-unpaired'), nowRoute);
+      /\/page\/new/.test(nowRoute) && nowRoute.includes('pair=bm1-unpaired'), nowRoute);
   });
   // #13 STEP 11 (Fable, Nov 5) - S3's "telos is lexicon-sourced" RETIRES: no board renders the telos (S3 [word-diet successor] holds at every
   // width), and the word itself goes from the lexicon. The record: the word still read TELOS while it existed, or is gone.
