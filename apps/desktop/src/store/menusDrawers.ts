@@ -137,8 +137,9 @@ export function requestOpen(id: DrawerId): DrawerId | null {
     const other: DrawerId = id === 'cascade' ? 'tools' : 'cascade';
     // `stands`, not `openDrawer`: openDrawer is only the MOST RECENT opener, so after cascade -> Tutor -> Tools it reads 'tutor' and the width law would never see the cascade still standing.
     // THE FRONT MENU AND THE RAIL'S POP-OUT CLOSE EACH OTHER (Nick, Nov 30; nov30-review-plan.md section 3), with the redesign on, however wide the window; with it off, only where both cannot stand
-    const pair = typeof document !== 'undefined' && reorgFor(document.documentElement.getAttribute('data-theme'));
-    mustClose = stands.has(other) && (pair || !canCoexist()) ? other : null;
+    const pair = typeof document !== 'undefined' && reorgFor(document.documentElement?.getAttribute('data-theme'));
+    mustClose = stands.has(other) && !canCoexist() ? other : null;
+    if (pair && stands.has(other)) mustClose = other;
     if (mustClose) { stands.delete(mustClose); closers.get(mustClose)?.(); }
   }
   stands.add(id);
