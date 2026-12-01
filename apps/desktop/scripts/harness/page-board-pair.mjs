@@ -127,7 +127,7 @@ await withHarness(async (app) => {
   await app.evalJs("location.hash = '#/page/pb-p'; null");
   await sleep(1200);
   const door = async (cat) => { await app.evalJs(`document.querySelector('[data-reorg-rail] [data-category="${cat}"]')?.click(); null`); await sleep(900); };
-  const listed = "[...document.querySelectorAll('.wz-cascade-panel:not([data-leaving]) [data-entry-id]')].map((r) => ({ id: r.getAttribute('data-entry-id'), flag: !!r.querySelector('[data-plan-flag][aria-label=\"Plan Board\"]'), name: (r.textContent || '').trim() }))";
+  const listed = "[...document.querySelectorAll('.wz-cascade-panel:not([data-leaving]) [data-entry-id]')].map((r) => ({ id: r.getAttribute('data-entry-id'), flag: !!r.querySelector('[data-plan-flag][aria-label^=\"Plan \"]'), name: (r.textContent || '').trim() }))";   // the theme's own word for a Board ('Plan Circuit' in Flux today)
   await door('plan');
   const inBoards = await app.evalJs(listed);
   const mine = inBoards.find((r) => r.id === 'pb-b');

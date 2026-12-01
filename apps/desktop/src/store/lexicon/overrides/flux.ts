@@ -91,6 +91,7 @@ export const FLUX_OVERRIDES = {
     cascadePlanLinkedHeading: 'Connected to this circuit',
     cascadePlanNoDrawer: 'Not in a drive',
     cascadePlanRelationOwn: 'its own circuit',
+    boardPlanFlag: 'Plan Circuit',
     cascadePlanSectionBoards: 'Circuits',
     cascadePlanSectionPages: 'Docs',
     cascadeSettingsTitle: 'Config',
