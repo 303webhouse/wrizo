@@ -1,0 +1,22 @@
+// TRUST (T2 and T3): EVERY TABLE THAT HOLDS A WRITER'S WORDS, ONE LIST. "Download everything" (accountRoutes.ts) reads these; "Delete my account" will remove from these.
+// A table with a user in it that is not here would be missing from her download and left behind by her delete, so scripts/harness/account-tables.mjs reads the schema
+// and fails when this list and the schema disagree. When you add a table that holds a writer's rows, add it here in the same change.
+//
+// `key` is the column that names her: `id` on users, `user_id` everywhere else. `users` stays FIRST: every other table points at it, so T3's purge walks this list in reverse and removes `users` last.
+export const ACCOUNT_TABLES = [
+  { table: 'users', key: 'id' },
+  { table: 'projects', key: 'user_id' },
+  { table: 'story_plans', key: 'user_id' },
+  { table: 'sessions_log', key: 'user_id' },
+  { table: 'drafts', key: 'user_id' },
+  { table: 'drawers', key: 'user_id' },
+  { table: 'journal_entries', key: 'user_id' },
+  { table: 'box_pictures', key: 'user_id' },
+  { table: 'tutor_notes', key: 'user_id' },
+] as const;
+
+/** Columns that never leave the server in a download: the password's hash is not hers to carry out, and nobody should be able to take it from a stolen file. */
+export const EXPORT_NEVER = ['pass_hash'] as const;
+
+/** express-session's table (connect-pg-simple's default name): her sign-ins. Not her words, so it is not in the list above; delete clears the rows whose `sess` names her. */
+export const SESSION_TABLE = 'session';

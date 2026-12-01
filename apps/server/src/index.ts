@@ -7,7 +7,7 @@ import { authRouter, requireAuth } from './auth';
 import { syncRouter } from './sync';
 import { railRouter } from './railRoutes';
 import { prefsRouter } from './prefsRoutes';
-import { cardHeldRouter } from './cardHeldRoutes';
+import { accountRouter } from './accountRoutes';import { cardHeldRouter } from './cardHeldRoutes';
 import { tutorNotesRouter } from './tutorNotesRoutes';
 import { tutorRouter } from './tutor';
 import { logError } from './logSafe';
@@ -110,6 +110,8 @@ app.use('/api', syncRouter);
 app.use('/api', railRouter);
 // The reorg's account preferences (Fable, Nov 19): GET/PUT /api/prefs, its own door and its own column, behind requireAuth.
 app.use('/api', prefsRouter);
+// TRUST T2 (Fable, Dec 1, 2:38 pm): GET /api/account/export, "Download everything", behind requireAuth. T3 adds its delete to the same router.
+app.use('/api', accountRouter);
 // The phone companion's one question (MOBILE-B): GET /api/card-held/:id, yes or no for her own account, behind requireAuth.
 app.use('/api', cardHeldRouter);
 // The Tutor's notes on file (item 7): /api/tutor/notes, each behind requireAuth, mounted BEFORE tutorRouter so the chat's 10-a-minute model limit never throttles her own notes screen.
@@ -171,8 +173,7 @@ runMigrations()
     app.listen(env.port, () => {
       // eslint-disable-next-line no-console
       console.log(`Writer Studio server listening on :${env.port}`);
-    });
-  })
+    });  })
   .catch((err) => {
     logError('server-boot', err);
     process.exit(1);

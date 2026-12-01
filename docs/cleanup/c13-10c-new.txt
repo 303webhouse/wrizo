@@ -1381,3 +1381,9 @@ themesShadeWarm=Warm
 themesRunStrip=Run strip
 themesRunStripHint=the run meter under the page
 themesRunStripHint@flux=the run meter under the doc
+# TRUST T2 (Fable, Dec 1, 2:38 pm): Settings' "Download everything"
+settingsDownloadAll=Download everything
+settingsDownloadAllNote=All your pages and your account, in one file you can keep.
+settingsDownloadBusy=Getting it ready…
+settingsDownloadDone=Downloaded. It is in your Downloads folder.
+settingsDownloadFailed=That did not work, and nothing was changed. Try again when you are online.

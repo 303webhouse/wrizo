@@ -73,6 +73,8 @@ jobs:
             scripts/harness/item135.mjs \
             scripts/harness/item140.mjs \
             scripts/harness/item141.mjs \
+            scripts/harness/account-export-unit.mjs \
+            ../server/scripts/harness/account-tables.mjs \
             scripts/writing-format-proof.mjs \
             scripts/writing-engine-audit.mjs \
             scripts/sync-incremental-pull-proof.mjs \
