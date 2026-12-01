@@ -93,8 +93,11 @@ await withHarness(async (app) => {
   // ---- PARTS -----------------------------------------------------------------------------------------------------------------------------
   const b1 = await app.evalJs(`(() => { const l = document.querySelector('.wz-sliver [data-reorg-parts]'); if (!l) return null;
     return { head: ${txt("l.querySelector('.reorg-parts-head')")}, neu: ${txt("l.querySelector('[data-parts-new]')")}, split: ${txt("l.querySelector('[data-parts-split]')")}, rows: l.querySelectorAll('[data-part-row]').length }; })()`);
-  ok('B1 BUILD, the Parts tab: the head reads "Parts (4)"; the tools read "New Part" and "Split"',
-    ids.links && !!b1 && b1.rows === 4 && b1.head === 'Parts (4)' && /(^|\s)New Part$/.test(b1.neu) && b1.split === 'Split', { ids, b1 });
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the original, verbatim:
+  // ok('B1 BUILD, the Parts tab: the head reads "Parts (4)"; the tools read "New Part" and "Split"',
+  //   ids.links && !!b1 && b1.rows === 4 && b1.head === 'Parts (4)' && /(^|\s)New Part$/.test(b1.neu) && b1.split === 'Split', { ids, b1 });
+  ok('B1 BUILD, the Sections tab: the head reads "Sections (4)"; the tools read "New Section" and "Split"',
+    ids.links && !!b1 && b1.rows === 4 && b1.head === 'Sections (4)' && /(^|\s)New Section$/.test(b1.neu) && b1.split === 'Split', { ids, b1 });
 
   await app.evalJs("document.querySelector('[data-part-more=\"wb-3\"]')?.click(); null"); await sleep(350);
   const b2 = await app.evalJs(`(() => { const m = document.querySelector('[data-part-menu="wb-3"]'); if (!m) return null;
@@ -139,8 +142,11 @@ await withHarness(async (app) => {
   await app.evalJs("document.querySelector('[data-back-assets] [data-back-asset][data-graft-box=\"x1\"] [data-asset-colour]')?.click(); null"); await sleep(300);
   const none = await app.evalJs(`${txt("document.querySelector('[data-asset-colour-menu] [data-colour-pick=\"\"]')")}`);
   await app.evalJs("document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); null"); await sleep(200);
-  ok('B5 the Assets tab: "Open Beside" on its rows, the own board\'s head starts "This Doc\'s Board · ", the doc group reads "Docs Linked Directly", the Colour menu ends "No Colour"',
-    b5a.beside.length > 0 && b5a.beside.every((w) => w === 'Open Beside') && b5a.own.startsWith("This Doc's Board · ") && b5a.pages === 'Docs Linked Directly' && none === 'No Colour', { b5a, none });
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the original, verbatim:
+  // ok('B5 the Assets tab: "Open Beside" on its rows, the own board\'s head starts "This Doc\'s Board · ", the doc group reads "Docs Linked Directly", the Colour menu ends "No Colour"',
+  //   b5a.beside.length > 0 && b5a.beside.every((w) => w === 'Open Beside') && b5a.own.startsWith("This Doc's Board · ") && b5a.pages === 'Docs Linked Directly' && none === 'No Colour', { b5a, none });
+  ok('B5 the Sources tab: "Open Beside" on its rows, the own board\'s head starts "This Page\'s Board · ", the page group reads "Pages Linked Directly", the Colour menu ends "No Colour"',
+    b5a.beside.length > 0 && b5a.beside.every((w) => w === 'Open Beside') && b5a.own.startsWith("This Page's Board · ") && b5a.pages === 'Pages Linked Directly' && none === 'No Colour', { b5a, none });
 });
 
 // ---- GONE (source) -----------------------------------------------------------------------------------------------------------------------

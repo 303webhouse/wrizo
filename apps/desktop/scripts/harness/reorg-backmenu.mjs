@@ -122,9 +122,13 @@ await withHarness(async (app) => {
   await openPage(app, 'bm-p');
   await openDrawer(app);
   const tabs = await app.evalJs(TABS);
-  ok('T1: switch on in Machina - the tab row reads Plan, Assets, Feedback in that order, named by the lexicon, and the drawer opens on ASSETS',
-    !!tabs && JSON.stringify(tabs.tabs.map((x) => x[1])) === JSON.stringify(['Plan', 'Assets', 'Feedback']) && JSON.stringify(tabs.tabs.map((x) => x[2])) === JSON.stringify(['false', 'true', 'false'])
-    && tabs.label === 'Plan, assets and feedback', JSON.stringify(tabs));
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: the Back menu's tabs read The Plan, Sources, Feedback, and its name says the same): the original, verbatim:
+  // ok('T1: switch on in Machina - the tab row reads Plan, Assets, Feedback in that order, named by the lexicon, and the drawer opens on ASSETS',
+  //   !!tabs && JSON.stringify(tabs.tabs.map((x) => x[1])) === JSON.stringify(['Plan', 'Assets', 'Feedback']) && JSON.stringify(tabs.tabs.map((x) => x[2])) === JSON.stringify(['false', 'true', 'false'])
+  //   && tabs.label === 'Plan, assets and feedback', JSON.stringify(tabs));
+  ok('T1: switch on in Machina - the tab row reads The Plan, Sources, Feedback in that order, named by the lexicon, and the drawer opens on SOURCES',
+    !!tabs && JSON.stringify(tabs.tabs.map((x) => x[1])) === JSON.stringify(['The Plan', 'Sources', 'Feedback']) && JSON.stringify(tabs.tabs.map((x) => x[2])) === JSON.stringify(['false', 'true', 'false'])
+    && tabs.label === 'The Plan, Sources and Feedback', JSON.stringify(tabs));
   await tab(app, 'tutor');
   const onBody = await app.evalJs(BODY);
   // SUPERSEDED (the FEEDBACK lens frame, Fable, Nov 20, 11:15 pm; Nick's F2: in BUILD the Back menu's FEEDBACK is Structure / Tone / Consistency 'replacing the asks', plus Ask Your Own: the tab is no longer today's Tutor moved whole). The original, verbatim:
@@ -142,9 +146,13 @@ await withHarness(async (app) => {
   const groups = await app.evalJs(ASSETS);
   const shape = (gs) => JSON.stringify(gs.filter(Boolean).map((g) => [g.group, g.board, g.own, g.rows.map((r) => r[0])]));
   const want = JSON.stringify([['board', 'bm-own', 'true', ['Alpha', 'Beta', 'Gamma']], ['board', 'bm-x', 'false', ['Xcard one']], ['board', 'bm-y', 'false', []], ['pages', null, null, ['A linked doc']]]);
-  ok('A1: the Assets tab lists today\'s links grouped by board - the Page\'s own board first (Alpha, Beta, Gamma in the board\'s order), then X board with its linked card, then Y board (linked whole, no card), then the Docs linked directly; kinds in Machina\'s words',
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: a linked page's kind reads Page, no longer Doc; Block is Machina's own card word still): the original, verbatim:
+  // ok('A1: the Assets tab lists today\'s links grouped by board - the Page\'s own board first (Alpha, Beta, Gamma in the board\'s order), then X board with its linked card, then Y board (linked whole, no card), then the Docs linked directly; kinds in Machina\'s words',
+  //   Array.isArray(groups) && shape(groups) === want && /Own board/.test(groups[0].head || '') && groups[1].head === 'X board' && groups[2].head === 'Y board'
+  //   && groups[0].rows.every((r) => r[1] === 'Block') && groups[3].rows[0][1] === 'Doc' && groups.slice(0, 3).every((g) => g.open), JSON.stringify(groups));
+  ok('A1: the Sources tab lists today\'s links grouped by board - the Page\'s own board first (Alpha, Beta, Gamma in the board\'s order), then X board with its linked card, then Y board (linked whole, no card), then the Pages linked directly; kinds in Machina\'s words',
     Array.isArray(groups) && shape(groups) === want && /Own board/.test(groups[0].head || '') && groups[1].head === 'X board' && groups[2].head === 'Y board'
-    && groups[0].rows.every((r) => r[1] === 'Block') && groups[3].rows[0][1] === 'Doc' && groups.slice(0, 3).every((g) => g.open), JSON.stringify(groups));
+    && groups[0].rows.every((r) => r[1] === 'Block') && groups[3].rows[0][1] === 'Page' && groups.slice(0, 3).every((g) => g.open), JSON.stringify(groups));
   // MUTANT: the groups read in the order the links were made (own board last): A1's read goes RED
   const mutated = Array.isArray(groups) && groups.length ? [...groups.slice(1), groups[0]] : [];
   ok('A1-M: the same read on groups with the Page\'s own board LAST goes red (the mutant is read by A1\'s own predicate)', Array.isArray(groups) && shape(mutated) !== want, shape(mutated));
@@ -221,7 +229,9 @@ await withHarness(async (app) => {
   // add: the empty page first
   await openPage(app, 'bm-e'); await openDrawer(app); await tab(app, 'plan');
   const emptyShown = await app.evalJs("(() => ({ line: document.querySelector('[data-back-plan-empty]')?.textContent || null, rows: document.querySelectorAll('[data-plan-row]').length, board: window.wrizoPairing.planBoardId('bm-e') }))()");
-  ok('P1b: a Page with no board - ONE quiet line, no rows, and no board is born by looking', emptyShown.line === 'Nothing is in this doc\'s plan.' && emptyShown.rows === 0 && emptyShown.board === null, JSON.stringify(emptyShown));
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: the quiet line says "this page's plan"): the original, verbatim:
+  // ok('P1b: a Page with no board - ONE quiet line, no rows, and no board is born by looking', emptyShown.line === 'Nothing is in this doc\'s plan.' && emptyShown.rows === 0 && emptyShown.board === null, JSON.stringify(emptyShown));
+  ok('P1b: a Page with no board - ONE quiet line, no rows, and no board is born by looking', emptyShown.line === 'Nothing is in this page\'s plan.' && emptyShown.rows === 0 && emptyShown.board === null, JSON.stringify(emptyShown));
   await app.evalJs(`(() => { const i = document.querySelector('[data-plan-add]'); if (!i) return false; i.focus(); return true; })()`);
   await app.typeKeys('Opening scene'); await app.evalJs("document.querySelector('[data-plan-add]')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))"); await sleep(700);
   const added = await app.evalJs("(() => ({ rows: [...document.querySelectorAll('[data-plan-row] [data-plan-name]')].map((n) => n.value ?? n.textContent), board: window.wrizoPairing.planBoardId('bm-e') }))()");

@@ -139,15 +139,22 @@ await withHarness(async (app) => {
   await app.waitFor("!!document.querySelector('[data-search-menu]')", { label: 'the search menu', timeout: 4000 }).catch(() => {});
   await sleep(500);
   const b1 = await app.evalJs(MENU);
-  ok('B1: the top rail\'s door opens the Back menu as the search menu: the tab row gone, the field focused, This Doc pressed, the three scopes in lexicon words',
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: the first scope reads This Page): the original, verbatim:
+  // ok('B1: the top rail\'s door opens the Back menu as the search menu: the tab row gone, the field focused, This Doc pressed, the three scopes in lexicon words',
+  //   b1.open && b1.panelOpen === 'true' && !b1.tabs && b1.focused
+  //   && q(b1.reach.map((r) => [r[0], r[1], r[2]])) === q([['doc', 'This Doc', 'true'], ['project', 'This Project', 'false'], ['all', 'Everything', 'false']]), b1);
+  ok('B1: the top rail\'s door opens the Back menu as the search menu: the tab row gone, the field focused, This Page pressed, the three scopes in lexicon words',
     b1.open && b1.panelOpen === 'true' && !b1.tabs && b1.focused
-    && q(b1.reach.map((r) => [r[0], r[1], r[2]])) === q([['doc', 'This Doc', 'true'], ['project', 'This Project', 'false'], ['all', 'Everything', 'false']]), b1);
+    && q(b1.reach.map((r) => [r[0], r[1], r[2]])) === q([['doc', 'This Page', 'true'], ['project', 'This Project', 'false'], ['all', 'Everything', 'false']]), b1);
   const b2 = await search(app, 't');
   ok('B2: one letter says two letters or more, and finds nothing', b2.open && b2.line === 'Two letters or more.' && b2.hits.length === 0 && b2.groups.length === 0, b2);
 
   const d1 = await search(app, 'toll');
-  ok('D1: "toll" in This Doc - a group for Part 1 (2) and Part 3 (1), none for Part 2; the count says 3 in this Doc',
-    q(d1.groups.map((g) => [g[0], g[1]])) === q([['t-1', '2'], ['t-3', '1']]) && q(d1.hits.map((h) => [h[0], h[1]])) === q([['t-1', 4], ['t-1', 24], ['t-3', 2]]) && d1.count === '3 in this Doc', d1);
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: the count reads "in this Page"): the original, verbatim:
+  // ok('D1: "toll" in This Doc - a group for Part 1 (2) and Part 3 (1), none for Part 2; the count says 3 in this Doc',
+  //   q(d1.groups.map((g) => [g[0], g[1]])) === q([['t-1', '2'], ['t-3', '1']]) && q(d1.hits.map((h) => [h[0], h[1]])) === q([['t-1', 4], ['t-1', 24], ['t-3', 2]]) && d1.count === '3 in this Doc', d1);
+  ok('D1: "toll" in This Page - a group for Section 1 (2) and Section 3 (1), none for Section 2; the count says 3 in this Page',
+    q(d1.groups.map((g) => [g[0], g[1]])) === q([['t-1', '2'], ['t-3', '1']]) && q(d1.hits.map((h) => [h[0], h[1]])) === q([['t-1', 4], ['t-1', 24], ['t-3', 2]]) && d1.count === '3 in this Page', d1);
   const m2 = await app.evalJs(MARKS);
   const pageOpen = await app.evalJs(PAGE), textOpen = await app.evalJs(EDTEXT);
   // SUPERSEDED (#138, Nick, Nov 26: an open menu never covers the page): the search stands in the Back menu, so at 1366 the page gives way to it, from the right,
@@ -184,10 +191,16 @@ await withHarness(async (app) => {
   const w0 = await app.evalJs(MENU);
   await app.evalJs(click('[data-search-menu] [data-search-widen]')); await sleep(600);
   const w1 = await app.evalJs(MENU);
-  ok('W1: "Widen to This Project" - Tolls (two rows shown, "+ 1 more in this Doc"), Ferry (1), the board Harbor map (1 card); 5 in Harbor',
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: the "more" line reads "in this Page"): the original, verbatim:
+  // ok('W1: "Widen to This Project" - Tolls (two rows shown, "+ 1 more in this Doc"), Ferry (1), the board Harbor map (1 card); 5 in Harbor',
+  //   w0.widen === 'Widen to This Project' && w1.reach.find((r) => r[0] === 'project')?.[2] === 'true'
+  //   && q(w1.groups.map((g) => [g[0], g[1]])) === q([[ids.tolls, '3'], [ids.ferry, '1'], ['m-b', '1']])
+  //   && w1.hits.filter((h) => ['t-1', 't-2', 't-3'].includes(h[0])).length === 2 && q(w1.more) === q(['+ 1 more in this Doc'])
+  //   && w1.hits.some((h) => h[0] === 'f-1') && w1.hits.some((h) => h[0] === 'm-b') && w1.count === '5 in Harbor', { widen: w0.widen, w1 });
+  ok('W1: "Widen to This Project" - Tolls (two rows shown, "+ 1 more in this Page"), Ferry (1), the board Harbor map (1 card); 5 in Harbor',
     w0.widen === 'Widen to This Project' && w1.reach.find((r) => r[0] === 'project')?.[2] === 'true'
     && q(w1.groups.map((g) => [g[0], g[1]])) === q([[ids.tolls, '3'], [ids.ferry, '1'], ['m-b', '1']])
-    && w1.hits.filter((h) => ['t-1', 't-2', 't-3'].includes(h[0])).length === 2 && q(w1.more) === q(['+ 1 more in this Doc'])
+    && w1.hits.filter((h) => ['t-1', 't-2', 't-3'].includes(h[0])).length === 2 && q(w1.more) === q(['+ 1 more in this Page'])
     && w1.hits.some((h) => h[0] === 'f-1') && w1.hits.some((h) => h[0] === 'm-b') && w1.count === '5 in Harbor', { widen: w0.widen, w1 });
   await app.evalJs(click('[data-search-menu] [data-search-reach="all"]')); await sleep(600);
   const w2 = await app.evalJs(MENU);

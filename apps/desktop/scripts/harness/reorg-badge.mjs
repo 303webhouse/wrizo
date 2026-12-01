@@ -114,8 +114,11 @@ await withHarness(async (app) => {
     // what the point hits instead, when it misses (a veil, an inert ancestor, a drawer in motion)
     rect: [r.left, r.top, r.width, r.height].map(Math.round), hit: hit ? hit.tagName + '.' + String(hit.className).slice(0, 50) : null, inert: b.closest('[inert]') ? String(b.closest('[inert]').className).slice(0, 50) : null,
     sliver: document.querySelector('.wz-sliver')?.getAttribute('data-open') ?? null }; })()`);
-  ok('B1 wb-2\'s badge is a button (type=button) a press can reach, keeping its words ("1 asset")',
-    !!b1 && b1.tag === 'BUTTON' && b1.type === 'button' && b1.reach && b1.label === '1 asset' && /\b1\b/.test(b1.words), { b1, ids });
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: an asset reads "source"): the original, verbatim:
+  // ok('B1 wb-2\'s badge is a button (type=button) a press can reach, keeping its words ("1 asset")',
+  //   !!b1 && b1.tag === 'BUTTON' && b1.type === 'button' && b1.reach && b1.label === '1 asset' && /\b1\b/.test(b1.words), { b1, ids });
+  ok('B1 wb-2\'s badge is a button (type=button) a press can reach, keeping its words ("1 source")',
+    !!b1 && b1.tag === 'BUTTON' && b1.type === 'button' && b1.reach && b1.label === '1 source' && /\b1\b/.test(b1.words), { b1, ids });
 
   // ---- FRESH: FEEDBACK chosen, the drawer shut ----------------------------------------------------------------------------------------------
   const r0 = await app.evalJs(PAGE);

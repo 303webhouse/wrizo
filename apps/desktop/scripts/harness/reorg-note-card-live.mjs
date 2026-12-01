@@ -20,6 +20,9 @@ const PAGES = ['./visual-ink/page.js', './visual-ink/page-1a3.js'].map((f) => fs
 // the live notes' own words, read from the lexicon source
 const CHROME = fs.readFileSync(new URL('../../src/store/lexicon/canonical/chrome.ts', import.meta.url), 'utf8');
 const said = (key) => { const m = CHROME.match(new RegExp('^\\s*' + key + ': (?:"((?:[^"\\\\]|\\\\.)*)"|\'((?:[^\'\\\\]|\\\\.)*)\'),', 'm')); return m ? (m[1] ?? m[2]).replace(/\\(["'])/g, '$1').replace(/\*/g, '') : null; };
+// the one set of words (Nov 30), read from its own source: an every-theme row is a plain quoted string, so the same shape as a canonical line
+const ONE = fs.readFileSync(new URL('../../src/store/lexicon/overrides/oneWords.ts', import.meta.url), 'utf8');
+const saidOne = (key) => { const m = ONE.match(new RegExp('^\\s*' + key + ': (?:"((?:[^"\\\\]|\\\\.)*)"|\'((?:[^\'\\\\]|\\\\.)*)\'),', 'm')); return m ? (m[1] ?? m[2]).replace(/\\(["'])/g, '$1').replace(/\*/g, '') : null; };
 const WORDS = 'The train was late and the coat stayed on the seat.';
 const checks = [];
 const J = (v) => JSON.stringify(v);
@@ -117,7 +120,9 @@ async function suite(app, theme) {
   await press(app, '[data-door-note="class-essay"]');
   const m = await read(app, 'window.__n.card()');
   ok('HOLES: Class Essay has no mark, and nothing stands where one would' + tag, !!m && m.mark === null, m);
-  ok('ORDER: a note\'s "must" line is kept, after the example' + tag, !!m && J(m.order) === J(['line', 'does', 'eg', 'must']) && m.words.must === said('reorgKindNoteClassEssayMust'), m);
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: this note's "must" line says Sections now, laid over the canonical words by lexicon/overrides/oneWords.ts): the original, verbatim:
+  // ok('ORDER: a note\'s "must" line is kept, after the example' + tag, !!m && J(m.order) === J(['line', 'does', 'eg', 'must']) && m.words.must === said('reorgKindNoteClassEssayMust'), m);
+  ok('ORDER: a note\'s "must" line is kept, after the example' + tag, !!m && J(m.order) === J(['line', 'does', 'eg', 'must']) && m.words.must === saidOne('reorgKindNoteClassEssayMust'), m);
 }
 
 // the room and the page she chose, set as the app itself sets them

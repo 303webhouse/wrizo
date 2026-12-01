@@ -183,8 +183,11 @@ await withHarness(async (app) => {
   const k9 = (p) => !!p && p.sh <= p.ih + 0.5 && p.sw <= p.iw + 0.5;
   ok('K9 at 1366, 1920 and 2560 the window does not scroll: the document is no taller and no wider than the window', SIZES.every(([w]) => k9(read[w].pass2)),
     SIZES.map(([w]) => ({ w, ...(read[w].pass2 ? { sh: read[w].pass2.sh, ih: read[w].pass2.ih, sw: read[w].pass2.sw, iw: read[w].pass2.iw } : {}) })));
-  const k10 = (p) => !!p && !!p.part && /Part \d+ of \d+/.test(p.partText || '') && contrast(p.part, p.bar) >= 7;
-  ok('K10 the crumb\'s current Part ("Part n of m") reads 7:1 or better against the bar at every size', SIZES.every(([w]) => k10(read[w].pass2)),
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the crumb reads "Section n of m"; MUT-K10 reads through k10, so it follows. The original two lines, verbatim:
+  // const k10 = (p) => !!p && !!p.part && /Part \d+ of \d+/.test(p.partText || '') && contrast(p.part, p.bar) >= 7;
+  // ok('K10 the crumb\'s current Part ("Part n of m") reads 7:1 or better against the bar at every size', SIZES.every(([w]) => k10(read[w].pass2)),
+  const k10 = (p) => !!p && !!p.part && /Section \d+ of \d+/.test(p.partText || '') && contrast(p.part, p.bar) >= 7;
+  ok('K10 the crumb\'s current Section ("Section n of m") reads 7:1 or better against the bar at every size', SIZES.every(([w]) => k10(read[w].pass2)),
     SIZES.map(([w]) => ({ w, part: read[w].pass2 && read[w].pass2.part, bar: read[w].pass2 && read[w].pass2.bar, ratio: read[w].pass2 ? +contrast(read[w].pass2.part, read[w].pass2.bar).toFixed(2) : null })));
   const b2 = b.pass2 || {};
   const k11 = (p, k) => !!p && ['dots', 'search', 'run'].every((n) => !!p[n] && !!b2[n] && ratioOk(p[n].h, b2[n].h, k));

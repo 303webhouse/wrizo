@@ -106,8 +106,11 @@ await withHarness(async (app) => {
   const hp = new URLSearchParams(hash.split('?')[1] || '');
   await openPage(app, 'cn-e'); await openDrawer(app); await planTab(app);
   const emptyLine = await app.evalJs("(document.querySelector('[data-back-plan-empty]') || {}).textContent || null");
-  ok('C6 the door on a group\'s row opens a fresh Part for THAT card (the address names cn-x and x1); the empty-Plan line shows for a Page with nothing at all',
-    x1 === true && hp.get('gb') === 'cn-x' && hp.get('gc') === 'x1' && emptyLine === "Nothing is in this doc's plan.", { hash, emptyLine });
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the original, verbatim:
+  // ok('C6 the door on a group\'s row opens a fresh Part for THAT card (the address names cn-x and x1); the empty-Plan line shows for a Page with nothing at all',
+  //   x1 === true && hp.get('gb') === 'cn-x' && hp.get('gc') === 'x1' && emptyLine === "Nothing is in this doc's plan.", { hash, emptyLine });
+  ok('C6 the door on a group\'s row opens a fresh Section for THAT card (the address names cn-x and x1); the empty-Plan line shows for a Page with nothing at all',
+    x1 === true && hp.get('gb') === 'cn-x' && hp.get('gc') === 'x1' && emptyLine === "Nothing is in this page's plan.", { hash, emptyLine });
 
   // ---- C4 ----
   await openPage(app, 'cn-2'); await openDrawer(app); await planTab(app);

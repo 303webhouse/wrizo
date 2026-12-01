@@ -106,8 +106,12 @@ await withHarness(async (app) => {
   const r1a = await word(app, 'toll');
   await press(app, '[data-search-menu] [data-replace-toggle]');
   const r1b = await app.evalJs(BOX);
-  ok('R1: "toll" - the line is offered, closed; opened, a WITH field and "Replace all 3 in this Doc", which waits for a WITH word',
-    r1a.line === 'Find and Replace · in this Doc' && r1a.open === 'false' && !r1a.with && r1b.open === 'true' && r1b.with && r1b.all === 'Replace all 3 in this Doc' && r1b.allOff === true,
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: the replace line and button read "in this Page"): the original, verbatim:
+  // ok('R1: "toll" - the line is offered, closed; opened, a WITH field and "Replace all 3 in this Doc", which waits for a WITH word',
+  //   r1a.line === 'Find and Replace · in this Doc' && r1a.open === 'false' && !r1a.with && r1b.open === 'true' && r1b.with && r1b.all === 'Replace all 3 in this Doc' && r1b.allOff === true,
+  //   { r1a, r1b });
+  ok('R1: "toll" - the line is offered, closed; opened, a WITH field and "Replace all 3 in this Page", which waits for a WITH word',
+    r1a.line === 'Find and Replace · in this Page' && r1a.open === 'false' && !r1a.with && r1b.open === 'true' && r1b.with && r1b.all === 'Replace all 3 in this Page' && r1b.allOff === true,
     { r1a, r1b });
 
   await app.evalJs(setInput('[data-search-menu] [data-replace-with]', 'fee')); await sleep(400);

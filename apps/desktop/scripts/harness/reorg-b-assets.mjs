@@ -92,7 +92,9 @@ await withHarness(async (app) => {
   await openBuild(app, 'wb-1');
 
   const head = await app.evalJs(txt("document.querySelector('[data-back-assets-head]')"));
-  ok('A1 the Assets tab\'s head reads "Assets (4)": every asset of the Doc\'s Parts', ids.links && head === 'Assets (4)', { ids, head });
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the original, verbatim:
+  // ok('A1 the Assets tab\'s head reads "Assets (4)": every asset of the Doc\'s Parts', ids.links && head === 'Assets (4)', { ids, head });
+  ok('A1 the Sources tab\'s head reads "Sources (4)": every source of the Page\'s Sections', ids.links && head === 'Sources (4)', { ids, head });
 
   const g0 = await app.evalJs(GROUPS);
   const w1 = g0.find((g) => g.id === 'wb-1'), w2 = g0.find((g) => g.id === 'wb-2');
@@ -126,9 +128,13 @@ await withHarness(async (app) => {
 
   const a5 = await app.evalJs(`(() => { const kinds = [...document.querySelectorAll('[data-assets-part="wb-1"] .wz-back-asset-kind, [data-assets-part] .wz-back-boardhead .wz-back-asset-kind')];
     return kinds.map((k) => ({ icon: k.getAttribute('data-kind-icon'), svg: !!k.querySelector('svg'), title: k.getAttribute('title'), sr: ${txt("k.querySelector('.wz-sr-only')")} })); })()`);
-  const kindsOk = a5.length >= 3 && a5.every((k) => k.svg && k.title && k.title === k.sr) && a5.some((k) => k.icon === 'card' && k.title === 'Block') && a5.some((k) => k.icon === 'page' && k.title === 'Doc')
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the original three lines, verbatim:
+  // const kindsOk = a5.length >= 3 && a5.every((k) => k.svg && k.title && k.title === k.sr) && a5.some((k) => k.icon === 'card' && k.title === 'Block') && a5.some((k) => k.icon === 'page' && k.title === 'Doc')
+  //   && a5.some((k) => k.icon === 'board' && k.title === 'Board') && !a5.some((k) => /graphic/i.test(k.icon || '') || /graphic/i.test(k.title || ''));
+  // ok('A5 each kind is an icon with its word on hover and for a screen reader: Block, Doc, Board; no Graphic', kindsOk, a5);
+  const kindsOk = a5.length >= 3 && a5.every((k) => k.svg && k.title && k.title === k.sr) && a5.some((k) => k.icon === 'card' && k.title === 'Block') && a5.some((k) => k.icon === 'page' && k.title === 'Page')
     && a5.some((k) => k.icon === 'board' && k.title === 'Board') && !a5.some((k) => /graphic/i.test(k.icon || '') || /graphic/i.test(k.title || ''));
-  ok('A5 each kind is an icon with its word on hover and for a screen reader: Block, Doc, Board; no Graphic', kindsOk, a5);
+  ok('A5 each kind is an icon with its word on hover and for a screen reader: Block, Page, Board; no Graphic', kindsOk, a5);
 
   // ---- SPLIT -----------------------------------------------------------------------------------------------------------------------------
   await openBuild(app, 'wb-1');

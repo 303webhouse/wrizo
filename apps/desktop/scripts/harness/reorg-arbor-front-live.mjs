@@ -81,8 +81,11 @@ await withHarness(async (app) => {
   // SUPERSEDED (Nov 25, VISUAL 1a.3: BUILD and EDIT have an INK tab, the stage table's short set; VISUAL's kit §3, Nick's ruling B), the original, verbatim:
   // ok('AF1 the tab row reads FORMAT, SECTIONS, in that order (no INK on a Draft page), and the drawer opens on FORMAT',
   //   Array.isArray(tabs) && tabs.map((x) => x.text.toUpperCase()).join(',') === 'FORMAT,SECTIONS' && tabs.map((x) => x.id).join(',') === 'text,parts' && tabs.map((x) => x.on).join(',') === 'true,false', tabs);
-  ok('AF1 [VISUAL 1a.3 successor] the tab row reads FORMAT, INK, SECTIONS, in that order, and the drawer opens on FORMAT',
-    Array.isArray(tabs) && tabs.map((x) => x.text.toUpperCase()).join(',') === 'FORMAT,INK,SECTIONS' && tabs.map((x) => x.id).join(',') === 'text,ink,parts' && tabs.map((x) => x.on).join(',') === 'true,false,false', tabs);
+  // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: the Front menu's tabs are Text, Ink, Sections in every theme): the original, verbatim:
+  // ok('AF1 [VISUAL 1a.3 successor] the tab row reads FORMAT, INK, SECTIONS, in that order, and the drawer opens on FORMAT',
+  //   Array.isArray(tabs) && tabs.map((x) => x.text.toUpperCase()).join(',') === 'FORMAT,INK,SECTIONS' && tabs.map((x) => x.id).join(',') === 'text,ink,parts' && tabs.map((x) => x.on).join(',') === 'true,false,false', tabs);
+  ok('AF1 [one-words successor] the tab row reads TEXT, INK, SECTIONS, in that order, and the drawer opens on TEXT',
+    Array.isArray(tabs) && tabs.map((x) => x.text.toUpperCase()).join(',') === 'TEXT,INK,SECTIONS' && tabs.map((x) => x.id).join(',') === 'text,ink,parts' && tabs.map((x) => x.on).join(',') === 'true,false,false', tabs);
   const cloth = {};
   for (const id of ['text', 'parts']) {
     await tab(app, id);
