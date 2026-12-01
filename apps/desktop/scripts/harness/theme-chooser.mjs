@@ -119,7 +119,9 @@ async function run(anon) {
     ok(`C6 [${who}] a later Write shows no chooser and no gate`, !again.open && !again.banner && again.veil === 0, J({ open: again.open, banner: again.banner }));
     await fresh({ theme: 'flux' });
     const had = await S();
-    ok(`C6b [${who}] with a theme already chosen, the first run goes straight to the gate`, !had.open && /100 words/.test(had.banner || '') && had.theme === 'flux', J({ open: had.open, banner: had.banner, theme: had.theme }));
+    // PARKED, NOT DELETED (FIX, Dec 1; Fable 12:32 pm: the bar says "open the menus", not "unlock your desk"). The old line, verbatim, then the successor.
+    //>  ok(`C6b [${who}] with a theme already chosen, the first run goes straight to the gate`, !had.open && /100 words/.test(had.banner || '') && had.theme === 'flux', J({ open: had.open, banner: had.banner, theme: had.theme }));
+    ok(`C6b [successor] [${who}] with a theme already chosen, the first run goes straight to the gate`, !had.open && had.banner === 'Write 100 words to open the menus' && had.theme === 'flux', J({ open: had.open, banner: had.banner, theme: had.theme }));
 
     if (anon) {
       // C4: Space on Arbor
