@@ -1,8 +1,9 @@
 // SCRIPT batch 3, item 14: THE SCENE LIST'S LAYOUT IN ALL THREE THEMES. The list's own check ran Machina only and read no layout; the first look by eye (Fable's ask, Nov 30, 10:20 pm) found a
 // Section's name and number gone in Flux, which lays a row out on a grid, and the list wider than the drawer in every theme. Measured here, in each theme at both widths, with the drawer open
 // on a screenplay Section, one Section open, one closed, a prose Section and a slugline too long for the drawer.
-//   ROWS   every Section keeps its row: the number shows, the row takes most of its line, and its fold and its menu button stand on that line
-//   LIST   each open list starts under its row and stays inside it: no scene's name runs past the edge, and a long one is cut with its ellipsis
+//   ROWS   every Section keeps its row: the number shows, its menu button stands on it, and a screenplay's name has as much room as a prose Section's (at 1366 the drawer is so
+//          narrow that anything else on the row takes the name away); its fold is a line of its own under the row
+//   LIST   each open list starts under its fold and stays inside the Section's width: no scene's name runs past the edge, and a long one is cut with its ellipsis
 //
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/script-scene-layout.mjs
 import { withHarness } from '../runtime-verify.mjs';
@@ -24,8 +25,9 @@ const READ = `(() => {
   });
 })()`;
 const onLine = (x, row) => { const mid = (x.t + x.b) / 2; return mid >= row.t - 1 && mid <= row.b + 1 && x.w > 0; };
-const rowHolds = (s) => !!s.row && !!s.num && s.num.w > 0 && s.row.w >= s.li.w * 0.5 && (!s.fold || onLine(s.fold, s.row)) && (!s.more || onLine(s.more, s.row));
-const listHolds = (s) => !s.list || (s.list.t >= s.row.b - 1 && s.list.l >= s.li.l - 1 && s.list.r <= s.li.r + 1 && s.scenes.length > 0 && s.scenes.every((b) => b.r <= s.li.r + 1 && b.l >= s.li.l - 1));
+const rowHolds = (s, prose) => !!s.row && !!s.num && s.num.w > 0 && s.row.w >= s.li.w * 0.5 && (!s.more || onLine(s.more, s.row)) && !!prose?.name && s.name.w >= prose.name.w - 2
+  && (!s.fold || (s.fold.w > 0 && s.fold.t >= s.row.b - 1 && s.fold.l >= s.li.l - 1 && s.fold.r <= s.li.r + 1));
+const listHolds = (s) => !s.list || (!!s.fold && s.list.t >= s.fold.b - 1 && s.list.l >= s.li.l - 1 && s.list.r <= s.li.r + 1 && s.scenes.length > 0 && s.scenes.every((b) => b.r <= s.li.r + 1 && b.l >= s.li.l - 1));
 
 await withHarness(async (app) => {
   for (const theme of ['machina', 'plateau', 'flux']) {
@@ -61,11 +63,12 @@ await withHarness(async (app) => {
       await sleep(900);
       const got = (await app.evalJs(READ)) || [];
       const where = `${theme} ${w}`;
-      const brief = got.map((s) => ({ id: s.id, li: s.li.w, row: s.row?.w, name: s.name?.w, foldOn: s.fold ? onLine(s.fold, s.row) : null, moreOn: s.more ? onLine(s.more, s.row) : null }));
-      ok(`ROWS ${where}: every Section keeps its row, with its fold and menu button on it`, got.length === 3 && got.every(rowHolds), brief);
+      const brief = got.map((s) => ({ id: s.id, li: s.li.w, row: s.row?.w, name: s.name?.w, foldUnder: s.fold ? s.fold.t >= s.row.b - 1 : null, moreOn: s.more ? onLine(s.more, s.row) : null }));
+      const prose = got.find((s) => s.id === 'lyn');
+      ok(`ROWS ${where}: every Section keeps its row and its name's room, its menu button on it, its fold under it`, got.length === 3 && got.every((s) => rowHolds(s, prose)), brief);
       const open = got.find((s) => s.id === 'ly1');
       const long = open?.scenes[1];
-      ok(`LIST ${where}: the open list starts under its row and stays inside it, a long slugline cut with its ellipsis`,
+      ok(`LIST ${where}: the open list starts under its fold and stays inside it, a long slugline cut with its ellipsis`,
         got.length === 3 && !!open?.list && got.every(listHolds) && !!long && long.cut && long.ellipsis === 'ellipsis', { li: open?.li, list: open?.list, scenes: open?.scenes });
     }
   }
