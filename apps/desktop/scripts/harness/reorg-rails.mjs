@@ -373,10 +373,10 @@ await withHarness(async (app) => {
   const READ_P3 = "JSON.stringify({ d: JSON.parse(localStorage.getItem('writer-studio-drawers')).length, e: localStorage.getItem('writer-studio-journal-entries'), p: localStorage.getItem('writer-studio-projects'), names: JSON.parse(localStorage.getItem('writer-studio-drawers')).map((x) => x.name) })";
   const pBefore = await app.evalJs(READ_P3);
   await click('[data-new="project"]'); await sleep(500);
-  const pOpened = await app.evalJs("!!document.querySelector('[data-guide][data-guide-kind-of=\'projects\']')");
+  const pOpened = await app.evalJs("!!document.querySelector('[data-guide][data-guide-kind-of=projects]')");
   await app.evalJs("document.querySelector('[data-guide] [data-guide-close]')?.click(); null"); await sleep(400);
   const pClosed = await app.evalJs(READ_P3);
-  const pStill = await app.evalJs("!!document.querySelector('[data-new=\'project\']')");
+  const pStill = await app.evalJs("!!document.querySelector('[data-new=project]')");
   if (!pStill) { await click('[data-reorg-rail] [data-category="reorg-projects"]'); await sleep(600); }
   await click('[data-new="project"]'); await sleep(500);
   await app.evalJs("document.querySelector('[data-guide] [data-guide-not-sure]')?.click(); null"); await sleep(300);
