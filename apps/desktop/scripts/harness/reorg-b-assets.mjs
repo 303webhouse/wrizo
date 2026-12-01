@@ -162,8 +162,8 @@ await withHarness(async (app) => {
   //>    && a5.some((k) => k.icon === 'board' && k.title === 'Board') && !a5.some((k) => /graphic/i.test(k.icon || '') || /graphic/i.test(k.title || ''));
   //>  ok('A5 each kind is an icon with its word on hover and for a screen reader: Block, Doc, Board; no Graphic', kindsOk, a5);
   const a5 = await app.evalJs(KINDS);
-  ok('A5-S [successor] each kind has its own drawing in its group head, beside its word: Boards, Blocks, Linked Pages',
-    a5.every((g) => g.icon) && a5.map((g) => g.name).join('|') === 'Boards|Blocks|Linked Pages', a5);
+  ok('A5-S [successor] each kind has its own drawing in its group head, beside its word: Boards, Blocks, Linked Docs',
+    a5.every((g) => g.icon) && a5.map((g) => g.name).join('|') === 'Boards|Blocks|Linked Docs', a5);
 
   // ---- SPLIT -----------------------------------------------------------------------------------------------------------------------------
   await openBuild(app, 'wb-1');

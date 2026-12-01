@@ -96,7 +96,7 @@ await withHarness(async (app) => {
   // PARKED, NOT DELETED (PRESETS-B, Nov 30; Nick's Nov 30 review, section 10, ordered by Fable at 3:00 pm: Sources are grouped by KIND, each group closed unless she opened it before; the Plan Board is not
   // listed there). The Nov 20 group per Section, its "+", its drop and the per-row kind icon are superseded. The old lines, verbatim, then their successors.
   //>  const words = await app.evalJs("(() => { const root = document.querySelector('.wz-tutor-panel'); const txt = (root.textContent || ''); return { grafts: /grafts/i.test(txt), thisPage: /this page/i.test(txt) }; })()");
-  const words = await app.evalJs("(() => { const root = document.querySelector('.wz-tutor-panel'); const txt = (root.textContent || ''); return { grafts: /grafts/i.test(txt), boardsWord: /canvases/i.test(txt) }; })()");
+  const words = await app.evalJs("(() => { const root = document.querySelector('.wz-tutor-panel'); const txt = (root.textContent || ''); return { grafts: /grafts/i.test(txt), boardsWord: /linked pages/i.test(txt) }; })()");
   await tab(app, 'plan');
   const spine = await app.evalJs("(() => { const root = document.querySelector('.wz-tutor-panel'); return { toSection: [...root.querySelectorAll('button')].some((b) => /^\\u2192 Section$/.test((b.textContent || '').trim())), openSection: [...root.querySelectorAll('button')].some((b) => /^Open Section$/.test((b.textContent || '').trim())) }; })()");
   await tab(app, 'tutor');
@@ -104,7 +104,7 @@ await withHarness(async (app) => {
   // PARKED, NOT DELETED (PRESETS-B, Nov 30; Nick's Nov 30 review, section 10, ordered by Fable at 3:00 pm: Sources are grouped by KIND, each group closed unless she opened it before; the Plan Board is not
   // listed there). The Nov 20 group per Section, its "+", its drop and the per-row kind icon are superseded. The old lines, verbatim, then their successors.
   //>  ok('AB4 Arbor\'s words show: "→ Section", "Open Section", "Grafts", "This Page"; the lens box asks "Ask about this Page…"', !!words && words.grafts && words.thisPage && !!spine && spine.toSection && spine.openSection && ph === 'Ask about this Page…', { words, spine, ph });
-  ok('AB4-S [successor] Arbor\'s words show: "→ Section", "Open Section", "Grafts", "Canvases"; the lens box asks "Ask about this Page…"', !!words && words.grafts && words.boardsWord && !!spine && spine.toSection && spine.openSection && ph === 'Ask about this Page…', { words, spine, ph });
+  ok('AB4-S [successor] Arbor\'s words show: "→ Section", "Open Section", "Grafts", "Linked Pages"; the lens box asks "Ask about this Page…"', !!words && words.grafts && words.boardsWord && !!spine && spine.toSection && spine.openSection && ph === 'Ask about this Page…', { words, spine, ph });
 
   await tab(app, 'plan'); await tab(app, 'links'); await tab(app, 'tutor');
   const after = await app.evalJs(PAGE);
