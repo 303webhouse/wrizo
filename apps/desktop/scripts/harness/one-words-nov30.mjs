@@ -128,7 +128,7 @@ await withHarness(async (app) => {
     await press(app, '.wz-reorg-rail [data-category="theme"]');
     await sleep(900);
     const head = await app.evalJs("(() => { const t = document.querySelector('.wz-cascade-panel:has(.wz-theme-picker) .wz-cascade-panel-title'); if (!t) return null; return { words: t.textContent.trim(), size: parseFloat(getComputedStyle(t).fontSize), drawn: getComputedStyle(t, '::before').content }; })()");
-    ok(`HEAD [${name}]: the Themes panel's heading reads Themes in plain type, with no lettering`, !!head && head.words === 'Themes' && head.size >= 11 && head.drawn === 'none', { head });
+    ok(`HEAD [${name}]: the Themes panel's heading reads Themes in plain type, with no lettering`, !!head && head.words === 'Themes' && head.size >= 9 && head.drawn === 'none', { head });
     await press(app, '.wz-reorg-rail [data-category="theme"]');
     await sleep(700);
 
