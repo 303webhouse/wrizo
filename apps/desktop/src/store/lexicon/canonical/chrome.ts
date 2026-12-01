@@ -1018,6 +1018,8 @@ export const CANONICAL_CHROME = {
   settingsDownloadBusy: 'Getting it ready…',
   settingsDownloadDone: 'Downloaded. It is in your Downloads folder.',
   settingsDownloadFailed: 'That did not work, and nothing was changed. Try again when you are online.',
+  syncSaving: 'Saving…',
+  syncSaved: 'Saved',
   settingsDeleteAccount: 'Delete my account',
   settingsDeleteWhat: 'This signs you out everywhere and takes your account off every screen. We keep your work for 14 days in case you change your mind, then remove it for good. Your email address stays taken until then. You can download a copy first.',
   settingsDeleteKeep: 'Keep my account',

@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { createSaveWord, SAVED_FADE_MS, type SaveWord } from '../store/saveWord';
 import { subscribeSyncStatus, subscribeTooLarge, subscribeRejected, subscribePullDiagnostic, type SyncStatus, type TooLargeRecord, type RejectedRecord, type PullDiagnostic } from '../store/sync';
 import { subscribeStorageFailed, subscribeStorageNearFull } from '../store/storageHealth';
 import { subscribe as subscribePersistence, hasDirtyRecords } from '../store/persistence';
@@ -49,10 +50,28 @@ export function SyncIndicator() {
   // B10.1 (SAFETY NET) - a pull that carried pages the cache never showed, after one retry. Counts only.
   const [pullDiagnostic, setPullDiagnostic] = useState<PullDiagnostic | null>(null);
   useEffect(() => subscribePullDiagnostic(setPullDiagnostic), []);
+  // TRUST T1 (Fable, Dec 1, 3:40 pm, option B) - "Saving…" while a save is out, "Saved" for about 2 seconds after it lands, then it fades (store/saveWord.ts holds the rules). It speaks ONLY when there is no warning below to give:
+  // the warnings above (offline, too large, rejected, storage full) are untouched and win. It lives here, in the corner cluster and Settings' row, and nowhere near a page.
+  const [saveWord, setSaveWord] = useState<SaveWord>(null);
+  const saveRef = useRef<ReturnType<typeof createSaveWord> | null>(null);
+  useEffect(() => { const sw = createSaveWord(setSaveWord); saveRef.current = sw; return () => { sw.dispose(); saveRef.current = null; }; }, []);
+  useEffect(() => { saveRef.current?.update({ signedIn, status, dirty }); }, [signedIn, status, dirty]);
   const { t } = useDeskLexicon();
   const style = { fontSize: '0.75rem', color: 'var(--color-text-muted)' } as const;
   const text = syncNoticeText(status, tooLarge, rejected, storageFailed, storageNearFull, dirty, signedIn, t, pullDiagnostic);
-  if (text === null) return null;
+  if (text === null) {
+    if (saveWord === null) return null;
+    // with reduced motion asked for, the word goes without a fade
+    const reduced = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    return (
+      <span
+        role="status"
+        aria-live="polite"
+        data-save-word={saveWord}
+        style={{ ...style, opacity: saveWord === 'fading' ? 0 : 1, transition: reduced ? 'none' : `opacity ${SAVED_FADE_MS}ms ease` }}
+      >{saveWord === 'saving' ? t('syncSaving') : t('syncSaved')}</span>
+    );
+  }
   return (
     <span
       style={style}
