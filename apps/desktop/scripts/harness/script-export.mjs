@@ -37,10 +37,13 @@ await withHarness(async (app) => {
     await app.waitFor("!!document.querySelector('.script-sheet .script-el')", { label: 'the page', timeout: 15000 }).catch(() => {});
     await sleep(900);
   };
-  // after typing the toolbar is faded until the mouse moves: move it, as she would
+  // after typing the toolbar is receded: she moves the pointer up onto it, it comes back, and then she presses
   const wake = async () => {
-    for (const [x, y] of [[600, 300], [640, 340], [700, 60]]) { await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, buttons: 0, pointerType: 'mouse' }); await sleep(60); }
-    await sleep(700);
+    const p = await app.evalJs(`(() => { const e = document.querySelector('[data-mode-key="publish"]'); if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()`);
+    if (!p) return;
+    for (const [dx, dy] of [[-300, 200], [-60, 20], [-8, 4], [0, 0]]) { await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: p.x + dx, y: p.y + dy, buttons: 0, pointerType: 'mouse' }); await sleep(120); }
+    await app.waitFor(`!!document.querySelector('.desk-frame-host[data-chrome-receded="false"]')`, { label: 'the toolbar back', timeout: 4000 }).catch(() => {});
+    await sleep(300);
   };
   // press Publish then the button; wait for one finished file whose size holds across two reads
   const download = async (sel) => {
@@ -101,14 +104,13 @@ await withHarness(async (app) => {
   await app.cdp('Input.insertText', { text: ' Late.' });
   await sleep(100);
   await wake();
-  const diag = await app.evalJs(`(() => { const all = [...document.querySelectorAll('[data-mode-key="publish"]')]; const e = all[0]; if (!e) return { tabs: 0, url: location.href, els: document.querySelectorAll('.script-el').length }; const r = e.getBoundingClientRect(); const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { tabs: all.length, url: location.hash, box: [r.left, r.top, r.width, r.height].map(Math.round), hit: (h?.outerHTML || '').slice(0, 160), disabled: !!e.disabled, opacity: getComputedStyle(e).opacity, focus: (document.activeElement?.className || ''), typed: [...document.querySelectorAll('.script-el')].map((x) => x.textContent).slice(-2) }; })()`);
-  const hitTab = await press('[data-mode-key="publish"]');
+  await press('[data-mode-key="publish"]');
   await app.waitFor("!!document.querySelector('.sprint-modal .publish-pdf-page')", { label: 'Publish', timeout: 4000 }).catch(() => {});
   const buttons = await app.evalJs("[...document.querySelectorAll('.sprint-modal button')].map((b) => b.textContent.trim())");
   await app.evalJs("document.querySelector('.sprint-modal-backdrop')?.click(); null");
   await sleep(200);
   const at = (label) => (buttons || []).indexOf(label);
-  ok('BTN: Publish has "Fountain" and "Final Draft (.fdx)" beside the PDF', at('Fountain') > -1 && at('Final Draft (.fdx)') === at('Fountain') + 1 && at('Fountain') > at('PDF, Whole Script'), { buttons, hitTab, diag });
+  ok('BTN: Publish has "Fountain" and "Final Draft (.fdx)" beside the PDF', at('Fountain') > -1 && at('Final Draft (.fdx)') === at('Fountain') + 1 && at('Fountain') > at('PDF, Whole Script'), buttons);
 
   const ftn = await download('.publish-fountain');
   ok('FTN: one .fountain named for the Project: Title Page, every screenplay Section in order, no prose, her last words in it',
