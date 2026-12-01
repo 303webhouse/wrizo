@@ -7,6 +7,7 @@ import { serializeScriptDoc, plainScriptWords } from '../store/scriptText';
 import { INDENT_CH } from '../store/scriptMetrics';
 import { lineLedger } from '../store/scriptLedger';
 import { paginate, type Page } from '../store/scriptPaginate';
+import { restOfScript } from '../store/scriptWhole';
 import { ENTER_MAP, TAB_MAP, TYPE_CYCLE, cycleBackward, tabAfterWritten } from '../store/scriptKeys';
 import { computeAutocomplete, applyAutocomplete } from '../store/scriptAutocomplete';
 import { MORE_MARK, contdCue, shouldPromoteToScene } from '../store/scriptSmartText';
@@ -186,6 +187,15 @@ export function ScriptEditor({ id }: { id: string }) {
     return projected.length ? projected : [{ index: 0, placed: [], linesUsed: 0 }];
   }, [elements]);
 
+  // SCRIPT batch 3, item 13: this Page's other screenplay Sections, which its page numbers and suggestions count in. Read when the store changes, never on a key;
+  // the state moves only when another Section did, so her own saves redraw nothing.
+  const [rest, setRest] = useState(() => restOfScript(id));
+  useEffect(() => {
+    const take = () => { const now = restOfScript(id); setRest((was) => (was.key === now.key ? was : now)); };
+    take();
+    return subscribe(take);
+  }, [id]);
+
   // Document index by element id. The projection preserves document order, so a
   // running counter would also work — but it would be a counter whose
   // correctness depended on the traversal order of two nested maps, and this
@@ -206,7 +216,9 @@ export function ScriptEditor({ id }: { id: string }) {
   const { t: lex, tMany: lexMany } = useLexicon();
 
   const activeEl = elements[activeIndex];
-  const ac = activeEl ? computeAutocomplete(activeEl.t, activeEl.text, elements) : null;
+  // the whole script's names, in its order, for the two lines that offer them
+  const named = activeEl && (activeEl.t === 'scene' || activeEl.t === 'character') && (rest.earlier.length || rest.later.length) ? [...rest.earlier, ...elements, ...rest.later] : elements;
+  const ac = activeEl ? computeAutocomplete(activeEl.t, activeEl.text, named) : null;
   const acSig = ac ? `${activeIndex}:${ac.kind}:${ac.query}` : null;
   const acVisible = !!ac && acSig !== acDismissed;
 
@@ -811,8 +823,8 @@ export function ScriptEditor({ id }: { id: string }) {
       {pages.map((page) => (
         <div className="script-sheet" data-page-index={page.index} style={{ position: 'relative' }} key={page.index}
           data-holds-whole={page.placed.some((p) => p.continues && !p.continuedFrom && docIndexById.get(p.entry.id) === activeIndex) ? 'true' : undefined}>
-          {/* the page number lives on the page artifact only (top margin, from page two, "2."), never a total anywhere; it is chrome outside the 54-line block, so it costs no counted line [ScriptEditor §13] */}
-          {page.index > 0 && <div className="script-page-number">{page.index + 1}.</div>}
+          {/* the page number lives on the page artifact only (top margin, from the script's page two, "2.", counted across its Sections), never a total anywhere; it is chrome outside the 54-line block, so it costs no counted line [ScriptEditor §13] */}
+          {rest.before + page.index > 0 && <div className="script-page-number">{rest.before + page.index + 1}.</div>}
           {page.placed.map((p) => {
             const i = docIndexById.get(p.entry.id);
             const el = i === undefined ? undefined : elements[i];
