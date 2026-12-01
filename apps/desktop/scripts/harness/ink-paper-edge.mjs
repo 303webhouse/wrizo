@@ -151,7 +151,12 @@ await withHarness(async (app) => {
 
     const all0 = await strokes(app, id);
     const li = all0.findIndex((s) => s.points.every((p) => p.x < 0));
+    const AT = (x, y) => app.evalJs(`(() => { const d = (e) => e ? e.tagName + '.' + String(e.className?.baseVal ?? e.className).slice(0, 60) : null; const e = document.elementFromPoint(${x}, ${y}); return { hit: d(e), up: [e?.parentElement, e?.parentElement?.parentElement, e?.parentElement?.parentElement?.parentElement].map(d), inPaper: !!e?.closest('.mode-page'), sliver: document.querySelector('.wz-sliver-grip')?.getAttribute('aria-expanded'), perm: document.querySelector('.ink-committed')?.dataset.inkPermission, tab: document.querySelector('.reorg-top .desk-mode-tab[aria-selected="true"]')?.dataset.modeKey }; })()`);
+    const g2 = await app.evalJs(GEOM);
+    const probe = { spot: spot.L, before: await AT(spot.L.x, spot.L.y), g: { page: g.page, sheet: g.sheet }, g2: g2 && { page: g2.page, sheet: g2.sheet, scrollTop: g2.scrollTop } };
+    await app.evalJs("window.__ev = []; for (const t of ['pointerdown', 'pointerup', 'dblclick']) window.addEventListener(t, (e) => window.__ev.push([t, e.target.tagName + '.' + String(e.target.className).slice(0, 40), e.defaultPrevented, Math.round(e.clientX), Math.round(e.clientY)]), true); null");
     await app.doubleClick(spot.L.x, spot.L.y); await sleep(450);
+    probe.after = await AT(spot.L.x, spot.L.y); probe.ev = await app.evalJs("window.__ev");
     await app.mouseDown(spot.L.x, spot.L.y);
     for (let i = 1; i <= 10; i += 1) { await app.mouseMove(spot.L.x - (600 * i) / 10, spot.L.y); await sleep(16); }
     await app.mouseUp(spot.L.x - 600, spot.L.y); await sleep(800);
@@ -159,11 +164,11 @@ await withHarness(async (app) => {
     const x0 = (s) => Math.min(...s.points.map((p) => p.x));
     const edge = (g.page.l - g.sheet.l) / g.sheet.w;
     ok(on('M1 a margin stroke armed by a double-click and dragged far left stops at the PAPER\'s edge'), li >= 0 && !!all1[li] && all1.length === all0.length && x0(all1[li]) < x0(all0[li]) - 0.005 && x0(all1[li]) >= edge - 0.004 && x0(all1[li]) <= edge + 0.02,
-      { edge, was: li >= 0 && x0(all0[li]), now: li >= 0 && all1[li] && x0(all1[li]), strokes: [all0.length, all1.length], permission: await app.evalJs("document.querySelector('.ink-committed')?.dataset.inkPermission") });
+      { probe, edge, was: li >= 0 && x0(all0[li]), now: li >= 0 && all1[li] && x0(all1[li]), strokes: [all0.length, all1.length], permission: await app.evalJs("document.querySelector('.ink-committed')?.dataset.inkPermission") });
   }
 });
 
-for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : '\n     ' + String(c.detail).slice(0, 900)}`);
+for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : '\n     ' + String(c.detail).slice(0, 4000)}`);
 const EXPECTED = 3 * 12;
 const pass = checks.length === EXPECTED && checks.every((c) => c.pass);
 console.log(pass
