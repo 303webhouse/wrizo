@@ -135,7 +135,8 @@ await withHarness(async (app) => {
     await app.evalJs("document.querySelector('.mode-scroll').scrollTop = 0; null"); await sleep(600);
 
     // Free Write has no Ink tool, but her margin ink stands there too, in the Typewriter's zoom: bring its line to the middle and look
-    await app.evalJs("document.querySelector('.reorg-top .desk-mode-tab[data-mode-key=\"journal\"]')?.click(); null"); await sleep(1500);
+    await app.evalJs("document.querySelector('.reorg-top .desk-mode-tab[data-mode-key=\"freewrite\"]')?.click(); null"); await sleep(1500);
+    const freewrite = await app.evalJs("document.querySelector('.reorg-top .desk-mode-tab[data-mode-key=\"freewrite\"]')?.getAttribute('aria-selected') === 'true'");
     const at = drew.L && drew.L.points[Math.floor(drew.L.points.length / 2)];
     let f = await app.evalJs(GEOM), where = null, shown = false;
     if (f && at) {
@@ -145,7 +146,7 @@ await withHarness(async (app) => {
       where = toScreen(f, at);
       shown = await seen(app, where.x, where.y);
     }
-    ok(on('F1 in Free Write the left margin stroke is seen at its place beside her words'), shown && where.x < f.sheet.l, { where, sheet: f && f.sheet, scrollTop: f && f.scrollTop });
+    ok(on('F1 in Free Write the left margin stroke is seen at its place beside her words'), freewrite && shown && where.x < f.sheet.l, { freewrite, where, sheet: f && f.sheet, scrollTop: f && f.scrollTop });
     await app.evalJs("document.querySelector('.reorg-top .desk-mode-tab[data-mode-key=\"draft\"]')?.click(); null"); await sleep(1200);
     await app.evalJs("document.querySelector('.mode-scroll').scrollTop = 0; null"); await sleep(600);
     await app.waitFor("!!document.querySelector('.ink-committed[data-ink-permission=\"movable\"]')", { label: 'the pen down', timeout: 8000 }).catch(() => {});
@@ -159,7 +160,8 @@ await withHarness(async (app) => {
     const all1 = await strokes(app, id);
     const x0 = (s) => Math.min(...s.points.map((p) => p.x));
     const edge = (g.page.l - g.sheet.l) / g.sheet.w;
-    ok(on('M1 a margin stroke armed by a double-click and dragged far left stops at the PAPER\'s edge'), li >= 0 && !!all1[li] && x0(all1[li]) < x0(all0[li]) - 0.005 && x0(all1[li]) >= edge - 0.004 && x0(all1[li]) <= edge + 0.02, { edge, was: li >= 0 && x0(all0[li]), now: li >= 0 && all1[li] && x0(all1[li]) });
+    ok(on('M1 a margin stroke armed by a double-click and dragged far left stops at the PAPER\'s edge'), li >= 0 && !!all1[li] && all1.length === all0.length && x0(all1[li]) < x0(all0[li]) - 0.005 && x0(all1[li]) >= edge - 0.004 && x0(all1[li]) <= edge + 0.02,
+      { edge, was: li >= 0 && x0(all0[li]), now: li >= 0 && all1[li] && x0(all1[li]), strokes: [all0.length, all1.length], permission: await app.evalJs("document.querySelector('.ink-committed')?.dataset.inkPermission") });
   }
 });
 
