@@ -749,7 +749,7 @@ export function ScriptEditor({ id }: { id: string }) {
   // batch 3 item 12: the whole script as Fountain or .fdx
   const downloadScript = (format: 'fountain' | 'fdx') => {
     try {
-      flushScriptNow();
+      flushRef.current();   // only lines she has not saved are written: a download re-stamps nothing she left alone
       const file = scriptFile(id, format);
       const ok = triggerDownload(file.filename, file.content, file.mime);
       publishToast.show(ok ? dt(file.titleUnread ? 'publishPdfNoTitle' : 'publishDownloadConfirm') : dt('publishDownloadFailed'));
