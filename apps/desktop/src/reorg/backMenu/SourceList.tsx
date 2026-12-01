@@ -172,18 +172,19 @@ export function SourceList({ sections, tags, t, kindWord, besideOffered, besideN
     const id = grp.boardId as string;
     const key = `${owner}:${grp.key}`;
     return (
-      <li key={key} className="wz-links-item wz-graft-row wz-back-asset wz-back-boardhead" data-back-group="board" data-back-board={id} data-back-own={grp.own ? 'true' : 'false'} data-source-owner={owner}
-        draggable onDragStart={dragFrom({ entryId: id }, acts.fromDoc)}>
-        {tagOf({ entryId: id })}
-        <span className="wz-back-boardname wz-graft-title" data-back-board-name="">{grp.title}</span>
-        {sectionNote(acts.sectionName)}
-        {beside(id, undefined, grp.title)}
-        {toPart(`b:${key}`, { entryId: id }, grp.title, acts)}
-        {colour(`b:${key}`, { entryId: id }, grp.title)}
-        <button type="button" className="wz-back-openboard" data-back-open-board={id} aria-label={`${t('reorgAssetsOpenBoard')}: ${grp.title}`} onClick={() => onOpenBoard(id)}>{t('reorgAssetsOpenBoard')}</button>
-        {grp.head && !grp.own && (
-          <button type="button" className="wz-links-x wz-graft-x wz-back-headx" aria-label={`${t('linksRemoveAria')}: ${grp.title}`} onClick={() => acts.onRemove(grp.head as GraftRow)}>×</button>
-        )}
+      <li key={key} className="wz-back-group wz-source-board" data-back-group="board" data-back-board={id} data-back-own={grp.own ? 'true' : 'false'} data-source-owner={owner}>
+        <div className="wz-back-boardhead" draggable onDragStart={dragFrom({ entryId: id }, acts.fromDoc)}>
+          {tagOf({ entryId: id })}
+          <span className="wz-back-boardname" data-back-board-name="">{grp.title}</span>
+          {sectionNote(acts.sectionName)}
+          {beside(id, undefined, grp.title)}
+          {toPart(`b:${key}`, { entryId: id }, grp.title, acts)}
+          {colour(`b:${key}`, { entryId: id }, grp.title)}
+          <button type="button" className="wz-back-openboard" data-back-open-board={id} aria-label={`${t('reorgAssetsOpenBoard')}: ${grp.title}`} onClick={() => onOpenBoard(id)}>{t('reorgAssetsOpenBoard')}</button>
+          {grp.head && !grp.own && (
+            <button type="button" className="wz-links-x wz-graft-x wz-back-headx" aria-label={`${t('linksRemoveAria')}: ${grp.title}`} onClick={() => acts.onRemove(grp.head as GraftRow)}>×</button>
+          )}
+        </div>
       </li>
     );
   };
