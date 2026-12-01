@@ -101,13 +101,14 @@ await withHarness(async (app) => {
   await app.cdp('Input.insertText', { text: ' Late.' });
   await sleep(100);
   await wake();
-  await press('[data-mode-key="publish"]');
+  const diag = await app.evalJs(`(() => { const all = [...document.querySelectorAll('[data-mode-key="publish"]')]; const e = all[0]; if (!e) return { tabs: 0, url: location.href, els: document.querySelectorAll('.script-el').length }; const r = e.getBoundingClientRect(); const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { tabs: all.length, url: location.hash, box: [r.left, r.top, r.width, r.height].map(Math.round), hit: (h?.outerHTML || '').slice(0, 160), disabled: !!e.disabled, opacity: getComputedStyle(e).opacity, focus: (document.activeElement?.className || ''), typed: [...document.querySelectorAll('.script-el')].map((x) => x.textContent).slice(-2) }; })()`);
+  const hitTab = await press('[data-mode-key="publish"]');
   await app.waitFor("!!document.querySelector('.sprint-modal .publish-pdf-page')", { label: 'Publish', timeout: 4000 }).catch(() => {});
   const buttons = await app.evalJs("[...document.querySelectorAll('.sprint-modal button')].map((b) => b.textContent.trim())");
   await app.evalJs("document.querySelector('.sprint-modal-backdrop')?.click(); null");
   await sleep(200);
   const at = (label) => (buttons || []).indexOf(label);
-  ok('BTN: Publish has "Fountain" and "Final Draft (.fdx)" beside the PDF', at('Fountain') > -1 && at('Final Draft (.fdx)') === at('Fountain') + 1 && at('Fountain') > at('PDF, Whole Script'), buttons);
+  ok('BTN: Publish has "Fountain" and "Final Draft (.fdx)" beside the PDF', at('Fountain') > -1 && at('Final Draft (.fdx)') === at('Fountain') + 1 && at('Fountain') > at('PDF, Whole Script'), { buttons, hitTab, diag });
 
   const ftn = await download('.publish-fountain');
   ok('FTN: one .fountain named for the Project: Title Page, every screenplay Section in order, no prose, her last words in it',
