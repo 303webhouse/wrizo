@@ -57,7 +57,8 @@ function icon(door: DoorId) {
 // THE GUIDE'S PICTURES (part 2, section B1): each first-question answer wears a picture. Story, Script, Paper and Work are their door's; Poem and Essay or Memoir have their own, in each theme's hand; the four under "Something else" borrow
 // the door their presets live behind. Machina's Guide draws shape marks instead.
 export type AnswerPicture = DoorId | 'poem' | 'essay';
-const ANSWER_PICTURE: Readonly<Record<string, AnswerPicture>> = { story: 'story', script: 'script', poem: 'poem', essay: 'essay', paper: 'paper', work: 'work', research: 'paper', grant: 'work', article: 'work', game: 'story' };
+const ANSWER_PICTURE: Readonly<Record<string, AnswerPicture>> = { story: 'story', script: 'script', poem: 'poem', essay: 'essay', paper: 'paper', work: 'work', research: 'paper', grant: 'work', article: 'work', game: 'story',
+  worldbuilding: 'story', 'column-blog': 'work', class: 'paper', serial: 'story', collection: 'poem', book: 'essay', screenplay: 'script' };   // the last line: the Projects guide's tiles
 const ANSWER_MARK: Readonly<Record<AnswerPicture, MarkName>> = { story: 'threeAct', script: 'sequence', poem: 'poem', essay: 'situation', paper: 'chapbook', work: 'mine', blank: 'blank', guide: 'guide' };
 export const pictureOfAnswer = (answer: string): AnswerPicture => ANSWER_PICTURE[answer] ?? 'blank';
 

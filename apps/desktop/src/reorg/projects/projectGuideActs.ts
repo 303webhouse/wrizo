@@ -13,6 +13,9 @@ import { ensureDoc, partsOfDoc } from '../parts';
 import { PLAN_PRESETS } from '../backMenu/planPresets';
 import { loadPlanPreset } from '../backMenu/planPresetLoad';
 import type { Box } from '../../types';
+import { liveBoxes } from '../../store/boxTombstones';
+import { setDocSetting } from '../docSettings';
+import { walkSteps } from '../walk/stepModel';
 import { projectCards } from './projectCards';
 import { projectType, type ProjectBoard, type ProjectPage } from './projectTypes';
 
@@ -73,6 +76,11 @@ export function startProject(typeId: string, structure: string | null, planTick:
   if (planPageId && planBoard !== undefined) pairBoardWithPage(boardIds[planBoard], planPageId);
   const plan = PLAN_PRESETS.find((x) => x.id === (type.plan?.structure ?? structure));
   if (planPageId && plan && planTick) loadPlanPreset(planPageId, plan, t);
+
+  // "Continue your Guide" (Fable, 5:50 pm): Plan cards that arrived are offered for the walk the way a Page from a structure is, by its saved place on the first step; the walk is never opened for her
+  const boardId = planPageId ? getJournalEntry(planPageId)?.planBoardId : null;
+  const firstStep = boardId ? walkSteps(liveBoxes(getJournalEntry(boardId)?.boxes), new Set(), () => false)[0] : undefined;
+  if (planPageId && firstStep) setDocSetting(planPageId, { walk: { stepId: firstStep.id } });
 
   flushNow();
   const openId = type.opens === 'board' ? boardIds[0] : pageIds[0];
