@@ -1,8 +1,13 @@
 // SCRIPT batch 3, item 14: THE SCENE LIST (the review's finding 18; Fable, Nov 30, 5:50 pm). A script had no list of its scenes and no way to move one: Ctrl+A takes one line and a selection cannot
 // cross lines, so a scene could not even be cut and pasted. Machina, ?reorg=1, seeded through the app's own seams; the real list, keys, drag events and mouse.
 //
-// THE LIST  L1  each screenplay Section lists its scenes, in order, in capitals; a prose Section and an empty one list none
+// THE LIST  L1  the open Section's scenes show, in order, in capitals; each other screenplay Section has its fold, closed; a prose and an empty one have none
 //           L2  a loose screenplay page lists its own
+// FOLDS     G1  a closed Section's fold opens its scenes (Fable, Nov 30, 9:18 pm: the one she is in starts open, the others closed unless she opened them before)
+//           G2  opened before: it is still open when she comes back, on this device
+//           G3  a Section that was open only because she was in it is closed from another
+//           G4  closed again, it stays closed
+//           G5  she can close the Section she is in, and it starts open again next time
 // JUMP      J1  a scene of the open Section: the caret is at the start of its slugline, in view
 //           J2  a scene of another Section: that Section opens, the caret at that slugline
 // KEYS      K1  Alt+Down moves a scene below the next with all its lines; the lines above the first slugline stay on top; the Sections do not move
@@ -30,7 +35,8 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const ALL = "(JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]'))";
 const SCRIPT = (id) => `(() => { if (window.wrizoFlushNow) window.wrizoFlushNow(); return ${ALL}.find((x) => x.id === ${q(id)})?.script || null; })()`;
 const LISTS = "Object.fromEntries([...document.querySelectorAll('.wz-sliver [data-scene-list]')].map((l) => [l.getAttribute('data-scene-list'), [...l.querySelectorAll('[data-scene]')].map((b) => (b.textContent || '').trim())]))";
-const LABELS = "[...document.querySelectorAll('.wz-sliver [data-scene-list]')].map((l) => l.getAttribute('aria-label'))";
+const FOLDS = "Object.fromEntries([...document.querySelectorAll('.wz-sliver [data-scene-fold]')].map((b) => [b.getAttribute('data-scene-fold'), b.getAttribute('aria-expanded')]))";
+const LABELS = "[...document.querySelectorAll('.wz-sliver [data-scene-fold]')].map((b) => b.getAttribute('aria-label'))";
 const SAID = "(document.querySelector('.wz-sliver [data-row-said]') || {}).textContent || ''";
 const AT = `(() => { const a = document.querySelector('.script-el-active'); if (!a) return null; const s = getSelection(); let offset = null; if (s.rangeCount && a.contains(s.anchorNode)) { const r = document.createRange(); r.selectNodeContents(a); r.setEnd(s.anchorNode, s.anchorOffset); offset = r.toString().length; }
   const box = a.getBoundingClientRect(); let view = { top: 0, bottom: innerHeight }; for (let p = a.parentElement; p; p = p.parentElement) { const o = getComputedStyle(p).overflowY; if (o === 'auto' || o === 'scroll') { view = p.getBoundingClientRect(); break; } }
@@ -114,8 +120,32 @@ await withHarness(async (app) => {
   await openPage('sa1');
   const l1 = await app.evalJs(LISTS);
   const labels = await app.evalJs(LABELS);
-  ok('L1: each screenplay Section lists its scenes, in order, in capitals; a prose Section and an empty one list none',
-    same(l1, { sa1: ['INT. KITCHEN - DAY', 'EXT. YARD - DAY', 'INT. HALL - NIGHT'], sa2: ['EXT. HARBOUR - NIGHT'] }) && labels.length === 2 && labels.every((x) => /^Scenes in /.test(x || '')), { l1, labels });
+  const f1 = await app.evalJs(FOLDS);
+  ok('L1: the open Section\'s scenes show, in order, in capitals; each other screenplay Section has its fold, closed; a prose and an empty one have none',
+    same(l1, { sa1: ['INT. KITCHEN - DAY', 'EXT. YARD - DAY', 'INT. HALL - NIGHT'] }) && same(f1, { sa1: 'true', sa2: 'false' }) && labels.length === 2 && labels.every((x) => /^Scenes in /.test(x || '')), { l1, f1, labels });
+
+  // ---- FOLDS
+  const fold = (id) => press(`.wz-sliver [data-scene-fold="${id}"]`);
+  const shut = async (id) => { if ((await app.evalJs(FOLDS))[id] === 'true') await fold(id); };
+  const g1p = await fold('sa2');
+  const g1 = await app.evalJs(LISTS);
+  ok('G1: a closed Section\'s fold opens its scenes', g1p && same(g1.sa2, ['EXT. HARBOUR - NIGHT']), { g1p, g1 });
+  await openPage('sa1');
+  const g2 = await app.evalJs(FOLDS);
+  ok('G2: opened before: it is still open when she comes back', same(g2, { sa1: 'true', sa2: 'true' }), { g2 });
+  await openPage('sa2');
+  const g3 = await app.evalJs(FOLDS);
+  ok('G3: a Section open only because she was in it is closed from another', same(g3, { sa1: 'false', sa2: 'true' }), { g3 });
+  await openPage('sa1');
+  const g4p = await fold('sa2');
+  await openPage('sa1');
+  const g4 = await app.evalJs(FOLDS);
+  ok('G4: closed again, it stays closed', g4p && same(g4, { sa1: 'true', sa2: 'false' }), { g4p, g4 });
+  const g5p = await fold('sa1');
+  const g5a = await app.evalJs(LISTS);
+  await openPage('sa1');
+  const g5b = await app.evalJs(LISTS);
+  ok('G5: she can close the Section she is in, and it starts open again next time', g5p && !g5a.sa1 && !!g5b.sa1, { g5p, closed: !g5a.sa1, back: !!g5b.sa1 });
 
   // ---- JUMP
   const j1p = await press(scene('hall'));
@@ -123,6 +153,7 @@ await withHarness(async (app) => {
   const j1 = await app.evalJs(AT);
   ok('J1: a scene of the open Section: the caret is at the start of its slugline, in view', j1p && j1?.text === 'int. hall - night' && j1.offset === 0 && j1.focused && j1.inView && j1.hash.includes('/page/sa1'), { j1p, j1 });
   await openPage('sa1');
+  await fold('sa2');
   const j2p = await press(scene('harb'));
   await sleep(1500);
   const j2 = await app.evalJs(AT);
@@ -135,16 +166,18 @@ await withHarness(async (app) => {
   const k1p = await down('kit');
   const k1 = await app.evalJs(SCRIPT('sa1'));
   const order1 = await app.evalJs(`window.wrizoParts.partsOfDoc(${ALL}.find((x) => x.id === 'sa1').projectId).map((p) => p.id)`);
-  const want1 = ['fade in:', ...lines({ scenes: [before.scenes[2], before.scenes[1], before.scenes[3]] })];
+  const want1 = lines({ scenes: [before.scenes[0], before.scenes[2], before.scenes[1], before.scenes[3]] });
   ok('K1: Alt+Down moves a scene below the next with all its lines; the lead stays on top; the Sections do not move', k1p && same(heads(k1), ['yard', 'kit', 'hall']) && same(lines(k1), want1) && same(order1, order0), { k1p, heads: heads(k1), first: lines(k1).slice(0, 3), order1 });
   const k2p = await undo();
   const k2 = await app.evalJs(SCRIPT('sa1'));
   ok('K2: Undo puts the script back as it was', k2p && same(lines(k2), lines(before)) && same(heads(k2), ['kit', 'yard', 'hall']), { k2p, said: await app.evalJs(SAID), heads: heads(k2) });
 
   const other = await app.evalJs(SCRIPT('sa2'));
+  await shut('sa2');
   const k3p = await down('hall');
   const k3a = await app.evalJs(SCRIPT('sa1')), k3b = await app.evalJs(SCRIPT('sa2'));
-  ok('K3: Alt+Down on a Section\'s last scene puts it first in the next screenplay Section, past a prose one', k3p && same(heads(k3a), ['kit', 'yard']) && same(heads(k3b), ['hall', 'harb']) && lines(k3b).includes('int. hall line 4.'), { k3p, a: heads(k3a), b: heads(k3b) });
+  const k3shown = (await app.evalJs(LISTS)).sa2 || [];
+  ok('K3: Alt+Down on a Section\'s last scene puts it first in the next screenplay Section, past a prose one, which opens to show it', k3p && same(heads(k3a), ['kit', 'yard']) && same(heads(k3b), ['hall', 'harb']) && lines(k3b).includes('int. hall line 4.') && k3shown.includes('INT. HALL - NIGHT'), { k3p, a: heads(k3a), b: heads(k3b), k3shown });
   const k4p = await undo();
   const k4a = await app.evalJs(SCRIPT('sa1')), k4b = await app.evalJs(SCRIPT('sa2'));
   ok('K4: Undo puts both Sections back', k4p && same(lines(k4a), lines(before)) && same(lines(k4b), lines(other)), { k4p, a: heads(k4a), b: heads(k4b) });
@@ -182,7 +215,7 @@ await withHarness(async (app) => {
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.detail ? `  [${String(c.detail).slice(0, 600)}]` : ''}`);
 const passed = checks.filter((c) => c.pass).length;
-const EXPECTED = 13;
+const EXPECTED = 18;
 const counted = checks.length === EXPECTED;
 if (!counted) console.log(`COUNT: ${checks.length} checks ran, ${EXPECTED} expected`);
 console.log(passed === checks.length && counted ? `\nSCRIPT-SCENE-LIST VERIFY: PASS (${checks.length} checks)` : `\nSCRIPT-SCENE-LIST VERIFY: FAIL - ${checks.length - passed}/${checks.length} failed`);
