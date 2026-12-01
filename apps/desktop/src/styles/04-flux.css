@@ -12,6 +12,7 @@
   /* FLUX'S GLOW (Fable, Dec 1: one variable, unchanged at the default): the cyan the room is drawn in, written once. Every Flux rule reads it; --flux-glow-rgb is the same colour for the translucent ones. The Glow picker (store/fluxGlow.ts) sets both on <html>. */
   --flux-glow: #00C2FF;
   --flux-glow-rgb: 0, 194, 255;
+  --flux-glow-edge-rgb: 0, 150, 200;   /* the glow, deepened, for the light page's edge and the light Schema's trail */
   --flux-glow-deep: #00719C;   /* the glow's deeper shade, for the Schema's selected link on a light page (3:1 there) */
   --ink-950: #010811;             /* ground [flux §1] */
   /* the teal twin of --lamp-glow, so the backdrop is not Arbor brown under Flux [flux §2] */
@@ -92,7 +93,7 @@
   --paper: #F4F7F8;
   --paper-dim: #E9EFF1;
   --paper-border: #B7D4CE;
-  --paper-edge: rgba(0, 150, 200, .5);    /* FLUX V2: the light page's edge (chrome stays dark) */
+  --paper-edge: rgba(var(--flux-glow-edge-rgb), .5);    /* FLUX V2: the light page's edge (chrome stays dark) */
   --accent-door: #096986;                 /* FLUX V2: the door on the light page - teal (5.6:1), never Arbor's olive */
   --ink-on-paper: #042632;
   /* the faint text tier is darkened one step down the teal ramp to clear 4.5:1 on the paper and on the card stock [flux §8] */

@@ -50,7 +50,7 @@ const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
 
   // ---- PARKED - SUPERSEDED (Fable, Dec 1: Flux's glow is ONE variable, --flux-glow, written once in 04-flux.css and read by every Flux rule): kept VERBATIM below and no longer run; the live successor follows.
   // const FLUX_ONLY = new Set(['--paper-edge', '--flux-offset']);
-const FLUX_ONLY = new Set(['--paper-edge', '--flux-offset', '--flux-glow', '--flux-glow-rgb', '--flux-glow-deep']);
+const FLUX_ONLY = new Set(['--paper-edge', '--flux-offset', '--flux-glow', '--flux-glow-rgb', '--flux-glow-deep', '--flux-glow-edge-rgb']);
 const fluxTokens = new Set([...Object.keys(decls(block(":root[data-theme='flux']"))), ...Object.keys(decls(block(":root[data-theme='flux'][data-page='dark']"))), ...Object.keys(decls(block(":root[data-theme='flux'][data-page='light']")))]
   .filter((t) => !FLUX_ONLY.has(t)));
 

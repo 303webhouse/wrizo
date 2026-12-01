@@ -14,6 +14,9 @@ export const glowHex = (): string => read('--flux-glow') || GLOW_DEFAULT;
 /** The glow's deeper shade, for the Schema on a light page (the default is the approved #00719C). */
 export const GLOW_DEEP_DEFAULT = '#00719C';
 export const glowDeepHex = (): string => read('--flux-glow-deep') || GLOW_DEEP_DEFAULT;
+/** The glow deepened, as "r, g, b": the light page's edge and the light Schema's trail (default 0, 150, 200). */
+export const GLOW_EDGE_RGB_DEFAULT = '0, 150, 200';
+export const glowEdgeRgb = (): string => read('--flux-glow-edge-rgb') || GLOW_EDGE_RGB_DEFAULT;
 /** The glow as "r, g, b", for rgba(). */
 export const glowRgb = (): string => read('--flux-glow-rgb') || GLOW_RGB_DEFAULT;
 /** A colour a pure module wrote down as the default glow, drawn in the glow the room has now; any other colour as it is. */

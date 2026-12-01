@@ -22,8 +22,13 @@
 //     the electron's glow is a sprite drawn once;
 //   - the ground's current is occasional: at most three pulses at a time, on traces inside the links' box.
 
-// (the one app import: the glow's own default and readers, which import nothing)
-import { glowDeepHex, glowHex, glowRgb } from '../store/fluxGlow';
+// FLUX'S GLOW (store/fluxGlow.ts is the app's reader of it). This module imports nothing (the harness loads it alone), so it carries the same four readers and defaults:
+// the room's --flux-glow variables as they stand when it draws, or the defaults when there are none.
+const glowVar = (name: string): string => (typeof document === 'undefined' || !document.documentElement ? '' : getComputedStyle(document.documentElement).getPropertyValue(name).trim());
+const glowHex = (): string => glowVar('--flux-glow') || '#00C2FF';
+const glowRgb = (): string => glowVar('--flux-glow-rgb') || '0, 194, 255';
+const glowDeepHex = (): string => glowVar('--flux-glow-deep') || '#00719C';
+const glowEdgeRgb = (): string => glowVar('--flux-glow-edge-rgb') || '0, 150, 200';
 
 export type FluxTone = 'dark' | 'light';
 /** A node in board coordinates (the same rect the card has on the board). */
@@ -72,7 +77,7 @@ export const TONES: Record<FluxTone, { ground: string; glow: string; grid: strin
   light: {
     ground: '#F7FAFA',
     get glow() { return `radial-gradient(70% 60% at 50% 48%, rgba(${glowRgb()},.05), rgba(247,250,250,0) 70%)`; },
-    grid: '143,169,174', trace: '143,169,174', end: '0,150,200',
+    grid: '143,169,174', trace: '143,169,174', get end() { return glowEdgeRgb(); },
     // GUARD 6 (Fable, Nov 15): #57's approved colours, opacity 1: rest #35859E, selected #00719C (were translucent cyan, .55 / .95)
     link: '#35859E', get hot() { return glowDeepHex(); }, get flash() { return glowRgb(); }, get cyan() { return glowHex(); },
   },

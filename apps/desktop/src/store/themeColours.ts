@@ -109,7 +109,7 @@ const GLOW_LIGHT = '#F4F7F8';
 const fitGlow = (hex: string): string => toward(hex, WHITE, (c) => contrast(c, GLOW_ROOM) >= 4.6).hex;
 function glowSet(pick: string): Record<string, string> {
   const g = fitGlow(pick);
-  return { '--flux-glow': g, '--flux-glow-rgb': rgb(g).join(', '), '--flux-glow-deep': toward(g, BLACK, (c) => contrast(c, GLOW_LIGHT) >= 3.05).hex };
+  return { '--flux-glow': g, '--flux-glow-rgb': rgb(g).join(', '), '--flux-glow-deep': toward(g, BLACK, (c) => contrast(c, GLOW_LIGHT) >= 3.05).hex, '--flux-glow-edge-rgb': rgb(mix(g, BLACK, 0.23)).join(', ') };
 }
 
 /** What a pick of hers becomes before it is kept: itself, or the nearest shade that holds its floor. */
@@ -135,7 +135,7 @@ export function useColour(theme: ThemeId, key: ColourKey): string | undefined {
 }
 
 // ---- onto <html> ------------------------------------------------------------------------------------------------------
-const ALL_VARS = ['--flux-glow', '--flux-glow-rgb', '--flux-glow-deep', '--tc-paper', '--tc-paper-dim', '--tc-paper-border', '--tc-ink', '--tc-ink-low', '--tc-accent-lit', '--tc-accent-deep', '--tc-tab', '--tc-tab-ink'];
+const ALL_VARS = ['--flux-glow', '--flux-glow-rgb', '--flux-glow-deep', '--flux-glow-edge-rgb', '--tc-paper', '--tc-paper-dim', '--tc-paper-border', '--tc-ink', '--tc-ink-low', '--tc-accent-lit', '--tc-accent-deep', '--tc-tab', '--tc-tab-ink'];
 function apply(): void {
   const root = document.documentElement;
   const theme = root.getAttribute('data-theme') as ThemeId | null;
