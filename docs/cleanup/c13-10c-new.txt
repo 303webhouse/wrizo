@@ -1202,10 +1202,10 @@ sessionTears=Screen tears
 sessionTearsHint=Bands that tear across the screen while you are still.
 # THE FIRST-OPEN CHOOSER (FIX, Nov 30; flourish-v3 section 4, components/ThemeChooser.tsx): Wrizo's plain voice, the same in every theme
 chooserHead=Pick where you'll write.
-chooserBody=Each theme changes everything around your words: the room, the menus, the names of things, the way your progress shows. Switch whenever you like; your writing comes with you.
+chooserBody=Each theme changes everything around your words: the room, the menus, the way your progress shows. Switch whenever you like; your writing comes with you.
 chooserStart=Start in {name}
 chooserReward=Wrizo rewards writing.
-chooserGate=Your first 100 words open your desk.
+chooserGate=Your first 100 words open the menus.
 chooserMore=More themes open as you keep going.
 chooserFluxAt=At 1,000 words
 # SCRIPT #16 (Nov 30): the screenplay PDF export
