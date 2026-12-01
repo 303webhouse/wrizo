@@ -212,7 +212,7 @@ function Desk({ t, words, waiting, rail }: { t: T; words: Words; waiting: Waitin
   const pinned = pinnedLines(rail, words.notebook, words.root);
   const recent = [
     ...docLines(words.untitled).map((d) => ({ ...d, to: toDoc(d.id), kind: t('mobileDoc') })),
-    ...allBoardLines(words.untitled).filter((b) => b.id !== mobile).map((b) => ({ ...b, to: toBoard(b.id), kind: t('mobileBoard') })),
+    ...allBoardLines(words.untitled).filter((b) => b.id !== mobile).map((b) => ({ ...b, to: toBoard(b.id), kind: t(b.plan ? 'boardPlanFlag' : 'mobileBoard') })),
   ].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 8);
   return (
     <>
@@ -414,8 +414,7 @@ const cardEdge = (boardId: string, boxId: string) => { const c = cardColour(boar
 function Board({ t, words, route, waiting }: { t: T; words: Words; route: Extract<Route, { at: 'board' }>; waiting: WaitingNote[] }): ReactNode {
   const b = getJournalEntry(route.id);
   if (!b || b.pageType !== 'board' || b.purgedAt) return <><Head t={t} title={words.untitled} /><div className="mc-body"><Nothing t={t} /></div></>;
-  const isMobile = findMobileBoard() === b.id;
-  const mine = waiting.filter((n) => (n.to.kind === 'board' ? n.to.id === b.id : isMobile));
+  const mine = waiting.filter((n) => n.to.kind === 'board' && n.to.id === b.id);
   const stillWaiting = new Set(mine.map((n) => n.id));
   const cards = cardsOf(liveBoxes(b.boxes)).filter((c) => !stillWaiting.has(c.id));   // a note still waiting is shown once, with its mark
   return (
@@ -453,7 +452,7 @@ function Card({ t, words, board, box }: { t: T; words: Words; board: string; box
   );
 }
 
-// ---- The + : a Note, in two taps (type, Send). Send To is filled in: the Board she is on, else the last place she used since opening the companion, else Mobile. ----
+// ---- The + : a Note, in two taps (type, Send). Send To is filled in: the Board she is on, else the last Board she used since opening the companion, else the Journal (a new Page there). ----
 let lastPlace: NoteTarget | null = null;   // kept in memory only: nothing new is saved on the phone
 
 function AddSheet({ t, words, defaultBoard, onClose, onSent }: { t: T; words: Words; defaultBoard: string | null; onClose: () => void; onSent: () => void }): ReactNode {
@@ -466,8 +465,7 @@ function AddSheet({ t, words, defaultBoard, onClose, onSent }: { t: T; words: Wo
   // choosing a Doc: its own connected Boards (one lands at once; several are listed; none says so). Never a Mobile Board made for a Doc.
   const [inDoc, setInDoc] = useState<string | null>(null);
   const sent = useRef(false);
-  const mobile = findMobileBoard();
-  const boards = choosing ? allBoardLines(words.untitled).filter((b) => b.id !== mobile) : [];
+  const boards = choosing ? allBoardLines(words.untitled).filter((b) => !b.plan) : [];   // a Plan is read only on the phone: a note is never sent to one
   const docs = choosing ? docLines(words.untitled) : [];
   const docPlaces = inDoc ? placesFor(inDoc) : null;
   const choose = (to: NoteTarget) => { setPlace(to); setInDoc(null); setChoosing(false); };
@@ -476,13 +474,12 @@ function AddSheet({ t, words, defaultBoard, onClose, onSent }: { t: T; words: Wo
     if (p.kind === 'one') choose({ kind: 'board', id: p.board.id }); else setInDoc(id);
   };
   const nameOf = (id: string) => boardName(getJournalEntry(id), words.untitled);
-  const unfiled = place.kind !== 'board' || place.id === mobile;
-  const placeName = unfiled ? t('mobileMobile') : nameOf(place.id);
+  const placeName = place.kind === 'board' ? nameOf(place.id) : words.notebook;
   const note = noteText(title, text);
   const send = () => {
     if (!note.trim() || sent.current) return;
     sent.current = true;   // two taps on Send are one note
-    if (writeNote(note, place)) { lastPlace = place.kind === 'board' && place.id !== mobile ? place : null; onSent(); } else { sent.current = false; setNotKept(true); }   // not kept: her words stay on the screen
+    if (writeNote(note, place)) { lastPlace = place.kind === 'board' ? place : null; onSent(); } else { sent.current = false; setNotKept(true); }   // not kept: her words stay on the screen
   };
   const boardRow = (id: string) => <li key={id}><button type="button" className="mc-row mc-line" data-place={id} aria-pressed={place.kind === 'board' && place.id === id} onClick={() => choose({ kind: 'board', id })}><Icon name="board" /><Named name={nameOf(id)} /></button></li>;
   return (
@@ -498,13 +495,13 @@ function AddSheet({ t, words, defaultBoard, onClose, onSent }: { t: T; words: Wo
           <textarea ref={body} id="mc-note" className="mc-text" rows={5} value={text} onChange={(e) => setText(e.target.value)} autoFocus aria-label={t('mobileNoteLabel')} />
           <div className="mc-h2">{t('mobileSendTo')}</div>
           <button type="button" className="mc-dest" data-change aria-expanded={choosing} onClick={() => { setInDoc(null); setChoosing((c) => !c); }}>
-            <Icon name="board" />
-            <span className="mc-tx"><b data-send-to>{placeName}</b><span className="mc-where">{unfiled ? t('mobileUnfiled') : t('mobileBoard')}</span></span>
+            {place.kind === 'board' ? <Icon name="board" /> : <Rule />}
+            <span className="mc-tx"><b data-send-to>{placeName}</b>{place.kind === 'board' && <span className="mc-where">{t('mobileBoard')}</span>}</span>
             <u>{t('mobileChange')}</u>
           </button>
           {choosing && !inDoc && (
             <div className="mc-pick">
-              <ul className="mc-list"><li><button type="button" className="mc-row mc-line" data-place="mobile" aria-pressed={place.kind !== 'board'} onClick={() => choose({ kind: 'unfiled' })}><Icon name="board" /><Named name={t('mobileMobile')} /></button></li></ul>
+              <ul className="mc-list"><li><button type="button" className="mc-row mc-line" data-place="journal" aria-pressed={place.kind !== 'board'} onClick={() => choose({ kind: 'unfiled' })}><Rule /><Named name={words.notebook} /></button></li></ul>
               <h2 className="mc-h2">{t('mobileDocs')}</h2>
               <ul className="mc-list">{docs.map((d) => <li key={d.id}><button type="button" className="mc-row mc-line" data-place-doc={d.id} onClick={() => pickDoc(d.id)}><Rule /><Named name={d.name} /></button></li>)}</ul>
               <h2 className="mc-h2">{t('mobileBoards')}</h2>
@@ -523,7 +520,7 @@ function AddSheet({ t, words, defaultBoard, onClose, onSent }: { t: T; words: Wo
                 <>
                   <p className="mc-dim">{t('mobileDocNoBoard')}</p>
                   <button type="button" className="mc-btn" onClick={() => setInDoc(null)}>{t('mobileBoards')}</button>
-                  <button type="button" className="mc-btn" onClick={() => choose({ kind: 'unfiled' })}>{t('mobileLeaveUnfiled')}</button>
+                  <button type="button" className="mc-btn" data-to-journal onClick={() => choose({ kind: 'unfiled' })}>{words.notebook}</button>
                 </>
               )}
             </div>

@@ -1209,6 +1209,13 @@ chooserMore=More themes open as you keep going.
 chooserFluxAt=At 1,000 words
 # SCRIPT #16 (Nov 30): the screenplay PDF export
 publishPdfPage=PDF, This Page
+# THE PLAN TAB AND SOURCES (PRESETS-B, Nov 30; Nick's review section 10; reorg/backMenu/SourceList.tsx, BackPlan.tsx)
+reorgSourcesDocuments=Documents
+reorgSourcesImages=Images
+reorgSourcesLinked=Linked Pages
+reorgSourcesLinked@flux=Linked Docs
+reorgSourcesLinked@machina=Linked Docs
+reorgPlanSplit=Split screen
 publishPdfScript=PDF, Whole Script
 publishPdfMissing=No PDF made. The font can’t print: {letters}
 publishPdfNoTitle=Downloading without the Title Page: its layout was changed by hand.
@@ -1217,3 +1224,6 @@ publishPdfPage@machina=PDF, This Doc
 publishPdfNoTitle@flux=Downloading without the Cover: its layout was changed by hand.
 # Arbor's hand lettering (VISUAL-B, Nov 28; arbor-lettering-brief section 2): the link under the splash's Sign in door
 authDoorCreate=Create Account
+# A Page and its Board (FIX, Nov 30; Fable 6:12 pm): the flag a list puts on a paired Board
+boardPlanFlag=Plan Board
+boardPlanFlag@flux=Plan Circuit

@@ -43,7 +43,7 @@ const card = (id, text, seq, y) => ({ id, kind: 'text', x: 0.05, y, w: 0.3, h: 0
 async function seed(app) {
   await app.emulateDpr(1, 1366, 768);
   await app.goto('/');
-  await app.evalJs(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','4');`);
+  await app.evalJs(`localStorage.clear(); localStorage.setItem('wz.sources.open', JSON.stringify(['boards','cards','documents','images','linked'])); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','4');`);
   await app.reload();
   await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'Desk' });
   try { await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 }); } catch { /* the checks record what follows */ }
@@ -141,13 +141,24 @@ await withHarness(async (app) => {
     rows: [...g.querySelectorAll('[data-back-asset]')].map((r) => [r.querySelector('.wz-graft-title')?.textContent, r.querySelector('.wz-back-asset-kind')?.textContent]) })))()`;
   const groups = await app.evalJs(ASSETS);
   const shape = (gs) => JSON.stringify(gs.filter(Boolean).map((g) => [g.group, g.board, g.own, g.rows.map((r) => r[0])]));
-  const want = JSON.stringify([['board', 'bm-own', 'true', ['Alpha', 'Beta', 'Gamma']], ['board', 'bm-x', 'false', ['Xcard one']], ['board', 'bm-y', 'false', []], ['pages', null, null, ['A linked doc']]]);
-  ok('A1: the Assets tab lists today\'s links grouped by board - the Page\'s own board first (Alpha, Beta, Gamma in the board\'s order), then X board with its linked card, then Y board (linked whole, no card), then the Docs linked directly; kinds in Machina\'s words',
-    Array.isArray(groups) && shape(groups) === want && /Own board/.test(groups[0].head || '') && groups[1].head === 'X board' && groups[2].head === 'Y board'
-    && groups[0].rows.every((r) => r[1] === 'Block') && groups[3].rows[0][1] === 'Doc' && groups.slice(0, 3).every((g) => g.open), JSON.stringify(groups));
-  // MUTANT: the groups read in the order the links were made (own board last): A1's read goes RED
-  const mutated = Array.isArray(groups) && groups.length ? [...groups.slice(1), groups[0]] : [];
-  ok('A1-M: the same read on groups with the Page\'s own board LAST goes red (the mutant is read by A1\'s own predicate)', Array.isArray(groups) && shape(mutated) !== want, shape(mutated));
+  // PARKED, NOT DELETED (PRESETS-B, Nov 30; Nick's Nov 30 review, section 10, ordered by Fable at 3:00 pm: Sources are grouped by KIND, each group closed unless she opened it before; the Plan Board is not
+  // listed there). The Nov 20 group per Section, its "+", its drop and the per-row kind icon are superseded. The old lines, verbatim, then their successors.
+  //>  const want = JSON.stringify([['board', 'bm-own', 'true', ['Alpha', 'Beta', 'Gamma']], ['board', 'bm-x', 'false', ['Xcard one']], ['board', 'bm-y', 'false', []], ['pages', null, null, ['A linked doc']]]);
+  //>  ok('A1: the Assets tab lists today\'s links grouped by board - the Page\'s own board first (Alpha, Beta, Gamma in the board\'s order), then X board with its linked card, then Y board (linked whole, no card), then the Docs linked directly; kinds in Machina\'s words',
+  //>    Array.isArray(groups) && shape(groups) === want && /Own board/.test(groups[0].head || '') && groups[1].head === 'X board' && groups[2].head === 'Y board'
+  //>    && groups[0].rows.every((r) => r[1] === 'Block') && groups[3].rows[0][1] === 'Doc' && groups.slice(0, 3).every((g) => g.open), JSON.stringify(groups));
+  const BYKIND = `(() => [...document.querySelectorAll('[data-sources] [data-source-group]')].map((g) => [g.dataset.sourceGroup, [...g.querySelectorAll('[data-back-board]')].map((b) => b.dataset.backBoard), [...g.querySelectorAll('[data-back-asset]')].map((r) => r.querySelector('.wz-graft-title')?.textContent), [...g.querySelectorAll('[data-back-asset] .wz-graft-title')].map((e) => e.getAttribute('title')), [...g.querySelectorAll('[data-back-board]')].every((b) => !!b.querySelector('[data-back-open-board]'))]))()`;
+  const kinds = await app.evalJs(BYKIND);
+  const shapeK = (ks) => JSON.stringify(ks.map((g) => [g[0], g[1], g[2]]));
+  const want = JSON.stringify([['boards', ['bm-x', 'bm-y'], []], ['cards', [], ['Alpha', 'Beta', 'Gamma', 'Xcard one']], ['linked', [], ['A linked doc']]]);
+  ok("A1-S [successor] Sources lists by kind: Boards (X board and Y board, never the Plan Board), then the cards (the Plan Board's three in order, then X's linked card), then the linked Doc; kinds in Machina's words; each board has its Open",
+    Array.isArray(kinds) && shapeK(kinds) === want && kinds[1][3].every((w) => w === 'Block') && kinds[2][3][0] === 'Doc' && kinds[0][4] === true, JSON.stringify(kinds));
+  //>  // MUTANT: the groups read in the order the links were made (own board last): A1's read goes RED
+  //>  const mutated = Array.isArray(groups) && groups.length ? [...groups.slice(1), groups[0]] : [];
+  //>  ok('A1-M: the same read on groups with the Page\'s own board LAST goes red (the mutant is read by A1\'s own predicate)', Array.isArray(groups) && shape(mutated) !== want, shape(mutated));
+  // MUTANT: the same read with the Plan Board listed under Boards goes RED
+  const mutated = Array.isArray(kinds) && kinds.length ? [[kinds[0][0], ['bm-own', ...kinds[0][1]], kinds[0][2]], ...kinds.slice(1)] : [];
+  ok("A1-M-S [successor] the same read with the Plan Board listed under Boards goes red (the mutant is read by A1-S's own predicate)", Array.isArray(kinds) && shapeK(mutated) !== want, shapeK(mutated));
 
   await click(app, '[data-back-open-board="bm-x"]'); await sleep(900);
   const hashAfter = await app.evalJs('location.hash');
@@ -155,15 +166,27 @@ await withHarness(async (app) => {
   await openPage(app, 'bm-p'); await openDrawer(app); await tab(app, 'links');
 
   const hideBtn = '[data-back-assets] [data-back-asset="plan:bm-own:a3"] [data-graft-hide]';
+  const cardsOf = (ks) => ((ks || []).find((g) => g[0] === 'cards') || [null, [], []])[2].join();
   const hid = await click(app, hideBtn); await sleep(500);
-  const afterHide = await app.evalJs(ASSETS);
+  // PARKED, NOT DELETED (PRESETS-B, Nov 30; Nick's Nov 30 review, section 10, ordered by Fable at 3:00 pm: Sources are grouped by KIND, each group closed unless she opened it before; the Plan Board is not
+  // listed there). The Nov 20 group per Section, its "+", its drop and the per-row kind icon are superseded. The old lines, verbatim, then their successors.
+  //>  const afterHide = await app.evalJs(ASSETS);
+  const afterHide = await app.evalJs(BYKIND);
   const pageHid = await app.evalJs(ENTRY('bm-p'));
   const ownAfter = await app.evalJs(ENTRY('bm-own'));
-  ok('A3: an own-board card\'s x hides it from this Page\'s list (hiddenPlanCards names it) and the board keeps the card',
-    hid && afterHide?.[0]?.rows.map((r) => r[0]).join() === 'Alpha,Beta' && (pageHid?.pageSettings?.hiddenPlanCards || []).includes('a3') && boardCards(ownAfter).length === 3, JSON.stringify({ rows: afterHide?.[0]?.rows, hidden: pageHid?.pageSettings?.hiddenPlanCards, kept: boardCards(ownAfter).length }));
+  // PARKED, NOT DELETED (PRESETS-B, Nov 30; Nick's Nov 30 review, section 10, ordered by Fable at 3:00 pm: Sources are grouped by KIND, each group closed unless she opened it before; the Plan Board is not
+  // listed there). The Nov 20 group per Section, its "+", its drop and the per-row kind icon are superseded. The old lines, verbatim, then their successors.
+  //>  ok('A3: an own-board card\'s x hides it from this Page\'s list (hiddenPlanCards names it) and the board keeps the card',
+  //>    hid && afterHide?.[0]?.rows.map((r) => r[0]).join() === 'Alpha,Beta' && (pageHid?.pageSettings?.hiddenPlanCards || []).includes('a3') && boardCards(ownAfter).length === 3, JSON.stringify({ rows: afterHide?.[0]?.rows, hidden: pageHid?.pageSettings?.hiddenPlanCards, kept: boardCards(ownAfter).length }));
+  ok("A3-S [successor] a Plan card's x hides it from this Page's Sources (hiddenPlanCards names it) and the board keeps the card",
+    hid && cardsOf(afterHide) === 'Alpha,Beta,Xcard one' && (pageHid?.pageSettings?.hiddenPlanCards || []).includes('a3') && boardCards(ownAfter).length === 3, JSON.stringify({ cards: cardsOf(afterHide), hidden: pageHid?.pageSettings?.hiddenPlanCards, kept: boardCards(ownAfter).length }));
   await app.evalJs("[...document.querySelectorAll('[data-graft-undo] button')].forEach((b) => b.click())"); await sleep(500);
-  const afterUndo = await app.evalJs(ASSETS);
-  ok('A3b: Undo brings the card back to the list', afterUndo?.[0]?.rows.map((r) => r[0]).join() === 'Alpha,Beta,Gamma', JSON.stringify(afterUndo?.[0]?.rows));
+  // PARKED, NOT DELETED (PRESETS-B, Nov 30; Nick's Nov 30 review, section 10, ordered by Fable at 3:00 pm: Sources are grouped by KIND, each group closed unless she opened it before; the Plan Board is not
+  // listed there). The Nov 20 group per Section, its "+", its drop and the per-row kind icon are superseded. The old lines, verbatim, then their successors.
+  //>  const afterUndo = await app.evalJs(ASSETS);
+  //>  ok('A3b: Undo brings the card back to the list', afterUndo?.[0]?.rows.map((r) => r[0]).join() === 'Alpha,Beta,Gamma', JSON.stringify(afterUndo?.[0]?.rows));
+  const afterUndo = await app.evalJs(BYKIND);
+  ok('A3b-S [successor] Undo brings the card back to the list', cardsOf(afterUndo) === 'Alpha,Beta,Gamma,Xcard one', cardsOf(afterUndo));
 
   // ---- PLAN ---------------------------------------------------------------------------------------------------------------------------
   await tab(app, 'plan');
