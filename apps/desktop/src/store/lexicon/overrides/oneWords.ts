@@ -63,7 +63,8 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId, Row>> = {
   cascadePinDisplay: 'Display on Board',
   cascadePinHide: 'Hide from the board',
   cascadeSettingsTitle: 'Settings',
-  cascadeThemeTitle: 'Themes',
+  // Arbor's panel heading stays "Mood": it is drawn there in Nick's own lettering (arbor-hand-mood.png), so the word and the drawing must not part
+  cascadeThemeTitle: { f: 'Themes', m: 'Themes' },
   railBoard: 'Board',
   boardPortedBadge: { f: 'From a page' },
   boardThreadPrefix: { a: 'linked to' },

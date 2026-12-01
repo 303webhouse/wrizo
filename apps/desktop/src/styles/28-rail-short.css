@@ -2,6 +2,10 @@
    over its two-door foot, and the writing modes grew to five and the Boards switch. The frames showed both short of room: Settings cut off at 1536 x 706 in all three themes,
    and Machina's Project and Page names cut short at 1366 and 1536. Dress only: nothing moves the page (the rail and the top row are fixed tracks of their own). */
 
+/* every door stays at least a 44 px target (the Trash, which carries no count, came out 43 in Flux) */
+:root[data-theme] .desk-frame-strip .wz-strip.wz-reorg-rail > .wz-strip-section > .wz-strip-item[data-category],
+:root[data-theme] .desk-frame-strip .wz-strip.wz-reorg-rail > .wz-strip-foot > .wz-strip-section > .wz-strip-item[data-category]{ min-height:44px; justify-content:center; }
+
 /* a short window: the rail's boxes close up, so the foot stays on the screen */
 @media (max-height:740px){
   :root[data-theme] .desk-frame-strip .wz-strip.wz-reorg-rail{ padding-top:4px; padding-bottom:4px; }
