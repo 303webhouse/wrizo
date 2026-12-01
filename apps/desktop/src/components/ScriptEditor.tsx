@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { getJournalEntry, saveScriptDoc, saveJournalEntry, patchJournalEntry, flushNow, getDrawer, getProject, getBoardsConnecting, subscribe, isAutoSet } from '../store/persistence';
+import { getJournalEntry, saveScriptDoc, saveJournalEntry, patchJournalEntry, flushNow, getDrawer, getProject, getBoardsConnecting, subscribe, isAutoSet, getOrCreatePlanBoard } from '../store/persistence';
 import { describePageHome } from '../store/pageHome';
 import { flattenScenes, groupIntoScenes, createEmptyScriptDoc, newElement } from '../store/scriptDoc';
 import { serializeScriptDoc, plainScriptWords } from '../store/scriptText';
@@ -13,6 +13,8 @@ import { computeAutocomplete, applyAutocomplete } from '../store/scriptAutocompl
 import { MORE_MARK, contdCue, shouldPromoteToScene } from '../store/scriptSmartText';
 import { copyText } from '../store/clipboard';
 import { useDeskLexicon } from '../store/deskLexicon';
+import { oneWordsFor } from '../store/lexicon/overrides/oneWords';
+import { useTheme } from '../store/theme';
 import { escapeFromEditor, ESC_HINT_ID } from '../store/escapeExit';
 import { useActionToast } from './ActionToast';
 import { exportPageFiles, exportBinderDocument, exportEverythingDocument } from '../store/pageExport';
@@ -85,6 +87,9 @@ export function ScriptEditor({ id }: { id: string }) {
   // dialog uses (ActionToast, reused — not a second pattern).
   const publishToast = useActionToast();
   const { t: dt } = useDeskLexicon();
+  // THE BOARDS SWITCH, as on a prose page (pages/PageEditor.tsx): the writing modes end in it wherever the one set of words is on, and in Flux either way
+  const barTheme = useTheme();
+  const boardsSwitch = barTheme === 'flux' || oneWordsFor(barTheme);
   // AB2 S4 — the Structure picker's one-way warning (screenplay -> prose;
   // element types don't survive the trip). Switching an empty script is free.
   const [structureConfirm, setStructureConfirm] = useState(false);
@@ -762,6 +767,12 @@ export function ScriptEditor({ id }: { id: string }) {
       publishToast.show(dt('publishDownloadFailed'));
     }
   };
+  // the page's Plan Board, made the first time she asks for it, with her last words saved first; the Board's own door brings her back
+  const openPlanBoard = () => {
+    flushScriptNow(); flushNow();
+    const board = getOrCreatePlanBoard(id);
+    if (board) navigate(`/page/${board.id}`);
+  };
   const downloadBinder = () => {
     flushScriptNow();
     if (!project) return;
@@ -989,7 +1000,8 @@ export function ScriptEditor({ id }: { id: string }) {
           {reorgTop ? (
             <TopRail kind="script" entry={initialEntry} beforeWrite={() => { flushScriptNow(); flushNow(); }}
               stages={<ModeStrip mode="drafting" onSwitch={() => setWorkshop('off')} onPublish={() => { setWorkshop('off'); setShowPublish(true); }} freeWriteEnabled={false} reviseEnabled={false}
-                workshopActive={workshop !== 'off'} onWorkshop={() => { closeSplit(); setWorkshop('side'); }} />} />
+                workshopActive={workshop !== 'off'} onWorkshop={() => { closeSplit(); setWorkshop('side'); }}
+                end={boardsSwitch ? <button type="button" className="btn-quiet page-plan-door" data-page-plan-door onClick={openPlanBoard}>{dt('pagePlanDoor')} <span aria-hidden="true">→</span></button> : undefined} />} />
           ) : <>
           {/* the address line: the same LocationCrumb the Page uses, in the board's row shape, so the framed surfaces cannot drift [ScriptEditor §16] */}
           <LocationCrumb entry={initialEntry} project={project} drawer={drawer} title={title} />
