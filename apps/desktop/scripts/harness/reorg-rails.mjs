@@ -359,27 +359,47 @@ await withHarness(async (app) => {
     JSON.stringify({ acted, control, pins: pinnedIn(copyN1), view: copyN1 && copyN1.rail && copyN1.rail.view }));
   ok('N1b: the rail\'s memory held them while she worked (Grants, the Notebook and Top Drawer pinned, in that order; the boxes view)', memory === JSON.stringify({ pins: [ids.grants, 'notebook', ids.topDrawer], pinView: 'boxes' }), memory);
 
-  // P3: New project (today's own act: one Drawer, nothing else)
-  const before3 = await app.evalJs("JSON.stringify({ d: JSON.parse(localStorage.getItem('writer-studio-drawers')).length, e: localStorage.getItem('writer-studio-journal-entries'), p: localStorage.getItem('writer-studio-projects') })");
-  await click('[data-new="project"]'); await sleep(200);
-  await app.evalJs("document.querySelector('.wz-reorg-new-input')?.focus()");
-  await app.typeKeys('Thesis\n');
-  await sleep(900);
-  const after3 = await app.evalJs("JSON.stringify({ d: JSON.parse(localStorage.getItem('writer-studio-drawers')).length, e: localStorage.getItem('writer-studio-journal-entries'), p: localStorage.getItem('writer-studio-projects'), names: JSON.parse(localStorage.getItem('writer-studio-drawers')).map((d) => d.name) })");
-  const b3 = JSON.parse(before3), a3 = JSON.parse(after3);
-  const pj3 = await app.evalJs(PROJECTS);
-  // SUPERSEDED (Nov 14, run 43641174430 on db2516bc): it held the Notebook as the LAST ROW OVERALL, but here the Notebook is pinned (P2), and a
-  // pinned Project lists in the pinned group by design; "last" is the Notebook's place among the UNPINNED rows. The original, verbatim:
-  // ok('P3: New project "Thesis" adds one Drawer by that name, listed before the Notebook; no page and no set is touched',
-  //   a3.d === b3.d + 1 && a3.names.includes('Thesis') && a3.e === b3.e && a3.p === b3.p && !!pj3 && pj3.rows[pj3.rows.length - 1].notebook && pj3.rows.some((r) => r.name === 'Thesis'),
-  const rest3 = pj3 ? (pj3.groups.find((g) => g[0] === 'rest') || ['rest', []])[1] : [];
-  ok('P3 [successor]: New project "Thesis" adds one Drawer by that name; the list stays open and shows it among the unpinned rows, after Essays (the Notebook, pinned here, is in the pinned group); no page and no set is touched',
-    a3.d === b3.d + 1 && a3.names.includes('Thesis') && a3.e === b3.e && a3.p === b3.p && !!pj3 && pj3.rows.some((r) => r.name === 'Thesis')
-    && rest3.indexOf(pj3.rows.find((r) => r.name === 'Thesis')?.id) > rest3.indexOf(ids.essays) && rest3.indexOf(ids.essays) >= 0
-    && (!rest3.includes('notebook') || rest3[rest3.length - 1] === 'notebook'),
-    JSON.stringify({ d: [b3.d, a3.d], names: a3.names, entriesSame: a3.e === b3.e, setsSame: a3.p === b3.p, rows: pj3 && pj3.rows.map((r) => r.name),
-      entriesChanged: a3.e === b3.e ? [] : JSON.parse(a3.e).filter((x) => !JSON.parse(b3.e).some((y) => JSON.stringify(y) === JSON.stringify(x))).map((x) => ({ id: x.id, text: String(x.text).slice(0, 40), u: x.updatedAt })),
-      setsChanged: a3.p === b3.p ? [] : JSON.parse(a3.p).filter((x) => !JSON.parse(b3.p).some((y) => JSON.stringify(y) === JSON.stringify(x))).map((x) => ({ id: x.id, title: x.title })) }));
+  // PARKED, NOT DELETED (PRESETS-B, Nov 30; Fable, 5:50 pm: "the Projects pop-out's '+' opens the Projects guide"): there is no name field now. The old lines, verbatim, then the successor.
+  //>  // P3: New project (today's own act: one Drawer, nothing else)
+  //>  const before3 = await app.evalJs("JSON.stringify({ d: JSON.parse(localStorage.getItem('writer-studio-drawers')).length, e: localStorage.getItem('writer-studio-journal-entries'), p: localStorage.getItem('writer-studio-projects') })");
+  //>  await click('[data-new="project"]'); await sleep(200);
+  //>  await app.evalJs("document.querySelector('.wz-reorg-new-input')?.focus()");
+  //>  await app.typeKeys('Thesis\n');
+  //>  await sleep(900);
+  //>  const after3 = await app.evalJs("JSON.stringify({ d: JSON.parse(localStorage.getItem('writer-studio-drawers')).length, e: localStorage.getItem('writer-studio-journal-entries'), p: localStorage.getItem('writer-studio-projects'), names: JSON.parse(localStorage.getItem('writer-studio-drawers')).map((d) => d.name) })");
+  //>  const b3 = JSON.parse(before3), a3 = JSON.parse(after3);
+  //>  const pj3 = await app.evalJs(PROJECTS);
+  //>  // SUPERSEDED (Nov 14, run 43641174430 on db2516bc): it held the Notebook as the LAST ROW OVERALL, but here the Notebook is pinned (P2), and a
+  //>  // pinned Project lists in the pinned group by design; "last" is the Notebook's place among the UNPINNED rows. The original, verbatim:
+  //>  // ok('P3: New project "Thesis" adds one Drawer by that name, listed before the Notebook; no page and no set is touched',
+  //>  //   a3.d === b3.d + 1 && a3.names.includes('Thesis') && a3.e === b3.e && a3.p === b3.p && !!pj3 && pj3.rows[pj3.rows.length - 1].notebook && pj3.rows.some((r) => r.name === 'Thesis'),
+  //>  const rest3 = pj3 ? (pj3.groups.find((g) => g[0] === 'rest') || ['rest', []])[1] : [];
+  //>  ok('P3 [successor]: New project "Thesis" adds one Drawer by that name; the list stays open and shows it among the unpinned rows, after Essays (the Notebook, pinned here, is in the pinned group); no page and no set is touched',
+  //>    a3.d === b3.d + 1 && a3.names.includes('Thesis') && a3.e === b3.e && a3.p === b3.p && !!pj3 && pj3.rows.some((r) => r.name === 'Thesis')
+  //>    && rest3.indexOf(pj3.rows.find((r) => r.name === 'Thesis')?.id) > rest3.indexOf(ids.essays) && rest3.indexOf(ids.essays) >= 0
+  //>    && (!rest3.includes('notebook') || rest3[rest3.length - 1] === 'notebook'),
+  //>    JSON.stringify({ d: [b3.d, a3.d], names: a3.names, entriesSame: a3.e === b3.e, setsSame: a3.p === b3.p, rows: pj3 && pj3.rows.map((r) => r.name),
+  //>      entriesChanged: a3.e === b3.e ? [] : JSON.parse(a3.e).filter((x) => !JSON.parse(b3.e).some((y) => JSON.stringify(y) === JSON.stringify(x))).map((x) => ({ id: x.id, text: String(x.text).slice(0, 40), u: x.updatedAt })),
+  //>      setsChanged: a3.p === b3.p ? [] : JSON.parse(a3.p).filter((x) => !JSON.parse(b3.p).some((y) => JSON.stringify(y) === JSON.stringify(x))).map((x) => ({ id: x.id, title: x.title })) }));
+
+  // P3 successor: "+ New project" opens the Projects guide; opening and closing it writes nothing; Not Sure Yet and Start adds one Project with one blank Page
+  const READ_P3 = "JSON.stringify({ d: JSON.parse(localStorage.getItem('writer-studio-drawers')).length, e: localStorage.getItem('writer-studio-journal-entries'), p: localStorage.getItem('writer-studio-projects'), names: JSON.parse(localStorage.getItem('writer-studio-drawers')).map((x) => x.name) })";
+  const pBefore = await app.evalJs(READ_P3);
+  await click('[data-new="project"]'); await sleep(500);
+  const pOpened = await app.evalJs("!!document.querySelector('[data-guide][data-guide-kind-of=projects]')");
+  await app.evalJs("document.querySelector('[data-guide] [data-guide-close]')?.click(); null"); await sleep(400);
+  const pClosed = await app.evalJs(READ_P3);
+  const pStill = await app.evalJs("!!document.querySelector('[data-new=project]')");
+  if (!pStill) { await click('[data-reorg-rail] [data-category="reorg-projects"]'); await sleep(600); }
+  await click('[data-new="project"]'); await sleep(500);
+  await app.evalJs("document.querySelector('[data-guide] [data-guide-not-sure]')?.click(); null"); await sleep(300);
+  await app.evalJs("document.querySelector('[data-guide] [data-guide-start]')?.click(); null"); await sleep(1500);
+  const pAfter = await app.evalJs("(window.wrizoFlushNow && window.wrizoFlushNow(), " + READ_P3 + ")");
+  const pb = JSON.parse(pBefore), pc = JSON.parse(pClosed), pa = JSON.parse(pAfter);
+  const pNewPage = (JSON.parse(pa.e).find((x) => !JSON.parse(pb.e).some((y) => y.id === x.id)) || {}).id;
+  ok('P3 [successor]: "+ New project" opens the Projects guide and closing it writes nothing; Not Sure Yet and Start adds one Project, "Empty Project", with one blank Page',
+    pOpened === true && pc.d === pb.d && pc.e === pb.e && pc.p === pb.p && pa.d === pb.d + 1 && pa.names.includes('Empty Project') && JSON.parse(pa.e).length === JSON.parse(pb.e).length + 1 && JSON.parse(pa.p).length === JSON.parse(pb.p).length + 1,
+    JSON.stringify({ pOpened, d: [pb.d, pc.d, pa.d], names: pa.names }));
 
   // N1c: a reload forgets the rail's memory
   await openPage(app, 'machina', true);
@@ -462,10 +482,16 @@ await withHarness(async (app) => {
   // rows (Thesis's list is empty). The original, verbatim:
   // ok(`L4: REACHABLE - the ${Object.keys(lists).length} lists reach every page and board of a Project or of the Notebook (${want4.length}), each in exactly one list; the two Unfiled entries in none`,
   //   Object.keys(lists).length === 4 && JSON.stringify([...all4].sort()) === JSON.stringify(want4) && !all4.includes('rr-l-1') && !all4.includes('rr-o-1'),
-  ok(`L4 [successor]: REACHABLE - every row of All projects opens a list (${Object.keys(lists).length}: the four of the fixture and P3's Thesis), and together they reach every page and board of a Project or of the Notebook (${want4.length}), each in exactly one list; the two Unfiled entries in none`,
+  // PARKED (PRESETS-B, Nov 30): P3 makes no "Thesis" now but "Empty Project", which holds one blank Page of its own. Verbatim, then the successor
+  //>  ok(`L4 [successor]: REACHABLE - every row of All projects opens a list (${Object.keys(lists).length}: the four of the fixture and P3's Thesis), and together they reach every page and board of a Project or of the Notebook (${want4.length}), each in exactly one list; the two Unfiled entries in none`,
+  //>    Object.keys(lists).length === (rowIds || []).length && [ids.topDrawer, ids.grants, ids.essays, 'notebook'].every((k) => !!lists[k])
+  //>    && JSON.stringify([...all4].sort()) === JSON.stringify(want4) && !all4.includes('rr-l-1') && !all4.includes('rr-o-1'),
+  //>    JSON.stringify({ lists: Object.fromEntries(Object.entries(lists).map(([k, v]) => [k, idsIn(v)])) }));
+  const want5 = [...want4, pNewPage].sort();
+  ok(`L4 [successor 2]: REACHABLE - every row of All projects opens a list (${Object.keys(lists).length}: the four of the fixture and P3's Empty Project), and together they reach every page and board of a Project or of the Notebook (${want5.length}, the Empty Project's blank Page among them), each in exactly one list; the two Unfiled entries in none`,
     Object.keys(lists).length === (rowIds || []).length && [ids.topDrawer, ids.grants, ids.essays, 'notebook'].every((k) => !!lists[k])
-    && JSON.stringify([...all4].sort()) === JSON.stringify(want4) && !all4.includes('rr-l-1') && !all4.includes('rr-o-1'),
-    JSON.stringify({ lists: Object.fromEntries(Object.entries(lists).map(([k, v]) => [k, idsIn(v)])) }));
+    && !!pNewPage && JSON.stringify([...all4].sort()) === JSON.stringify(want5) && !all4.includes('rr-l-1') && !all4.includes('rr-o-1'),
+    JSON.stringify({ pNewPage, lists: Object.fromEntries(Object.entries(lists).map(([k, v]) => [k, idsIn(v)])) }));
   const store3b = await app.evalJs(STORE);
   // SUPERSEDED (Nick's ruling Nov 18: a pin is saved; red in run 44408993606: L2 pins Grants inside this window, so the rail's copy changes). The original, verbatim:
   // ok('L7: opening the lists from the box, a pin and every row changes nothing stored', diffKeys(store3, store3b).length === 0, JSON.stringify(diffKeys(store3, store3b)));

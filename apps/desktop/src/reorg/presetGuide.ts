@@ -30,6 +30,9 @@ export interface GuideLanding {
   alt: GuidePick | null;
   /** Blank is the landing itself (she was not sure): the one line under it */
   blank: boolean;
+  /** the Projects guide's landing (reorg/projects/projectGuide.ts, the same machinery): the type, and its one alternative */
+  project?: string;
+  altProject?: string | null;
 }
 export interface GuideAnswer { id: string; word: GuideTermId; next: GuideNode }
 export interface GuideQuestion {
@@ -111,7 +114,7 @@ const STORY_LENGTH: readonly { id: string; word: GuideTermId; presets: readonly 
   { id: 'book', word: 'guideAnsStoryBook', presets: ['novel'] },
 ];
 // What she has so far picks the STRUCTURE, not the preset: [the Plan it suggests, the alternative]; null is "no Plan" (the Plan tick comes off).
-const STORY_SO_FAR: readonly { id: string; word: GuideTermId; plan: string | null; alt: string | null }[] = [
+export const STORY_SO_FAR: readonly { id: string; word: GuideTermId; plan: string | null; alt: string | null }[] = [
   { id: 'person', word: 'guideAnsSoFarPerson', plan: 'three', alt: 'hero' },
   { id: 'puzzle', word: 'guideAnsSoFarPuzzle', plan: 'mystery', alt: 'seven' },
   { id: 'two', word: 'guideAnsSoFarTwo', plan: 'romance', alt: 'three' },
@@ -137,7 +140,7 @@ export function resolveRow(r: { preset: string; alt?: string; only?: boolean }, 
   return null;
 }
 /** A structure against the app, the same way (null is "no Plan", always fine). */
-function resolvePlan(plan: string | null, alt: string | null, live: GuideLive): { ok: boolean; structure: string | null; alt: string | null } {
+export function resolvePlan(plan: string | null, alt: string | null, live: GuideLive): { ok: boolean; structure: string | null; alt: string | null } {
   const has = (id: string | null): id is string => !!id && live.structures.has(id);
   if (plan === null) return { ok: true, structure: null, alt: has(alt) ? alt : null };
   if (has(plan)) return { ok: true, structure: plan, alt: has(alt) && alt !== plan ? alt : null };
@@ -147,11 +150,11 @@ function resolvePlan(plan: string | null, alt: string | null, live: GuideLive): 
 
 const pick = (preset: string | null, structure: string | null = null, style: GuideStyle | null = null): GuidePick => ({ preset, structure, style });
 const landing = (p: GuidePick, alt: GuidePick | null, blank = false): GuideNode => ({ kind: 'landing', landing: { pick: p, alt, blank } });
-const ans = (id: string, word: GuideTermId, next: GuideNode): GuideAnswer => ({ id, word, next });
-const question = (id: string, word: GuideTermId, answers: readonly GuideAnswer[], more: readonly GuideAnswer[] = []): GuideQuestion => ({ kind: 'question', id, word, answers, more });
+export const ans = (id: string, word: GuideTermId, next: GuideNode): GuideAnswer => ({ id, word, next });
+export const question = (id: string, word: GuideTermId, answers: readonly GuideAnswer[], more: readonly GuideAnswer[] = []): GuideQuestion => ({ kind: 'question', id, word, answers, more });
 
 /** A question's node once pruned: no answers, no node (null); one answer, that answer's own node (the question is skipped); else the question. */
-function settle(q: GuideQuestion): GuideNode | null {
+export function settle(q: GuideQuestion): GuideNode | null {
   if (q.more.length) return q;   // the first question keeps its "Something else" even when thin
   if (q.answers.length === 0) return null;
   if (q.answers.length === 1) return q.answers[0].next;
