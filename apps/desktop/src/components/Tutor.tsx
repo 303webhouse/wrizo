@@ -31,6 +31,7 @@ import { setWritingSettings, useWritingSettings } from '../store/writingSettings
 import { BackPlan } from '../reorg/backMenu/BackPlan';
 import { BeforeExport } from '../reorg/BeforeExport';
 import { reorgFor, themeHas } from '../reorg/themeGate';
+import { isJournalPage } from '../reorg/railData';
 import { usePublishing } from '../reorg/publishPick';
 import { FeedbackLenses } from '../reorg/backMenu/LensPanel';
 import { SplitHost } from '../reorg/split/SplitHost';
@@ -171,21 +172,24 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText 
   const back = reorgFor(tutorTheme) && themeHas('back', tutorTheme) && pageKind !== 'board';   // reorgFor: the switch-over's Machina-only default (Fable, Nov 21, 9:40 pm)
   const splitOn = reorgFor(tutorTheme) && themeHas('split', tutorTheme);
   // SPRINT (Free Write, mode 'journal'): the Back menu keeps its handle but only FEEDBACK can be used, and it offers the one writing prompt (reorg/backMenu/SprintFeedback.tsx)
-  const sprint = back && mode === 'journal';
+  // THE JOURNAL'S BACK MENU (Nick, Nov 30; nov30-review-plan.md section 8): FEEDBACK only, in every stage, and it offers writing prompts and search, nothing else. A Journal page is railData's read; nothing is saved.
+  const inJournal = back && isJournalPage(entry);
+  const sprint = back && mode === 'journal' && !inJournal;   // a Journal page follows its own rule, so it never carries Sprint's marks (Flux hides search under them)
+  const promptsOnly = sprint || inJournal;
   // THE LENS FRAME (reorg/backMenu/feedbackLenses.ts; Nick's F2 and F3): in BUILD and EDIT the Back menu's FEEDBACK is Structure / Tone / Consistency (EDIT adds Usage / Punctuation / Citations above them) plus "Ask Your Own"; it replaces the four-ask roster and the three computed sections
-  const lensFrame = back && !sprint;
+  const lensFrame = back && !promptsOnly;
   const lensStage = mode === 'revise' ? 'edit' : 'build';
   // (the two source shapes drawers-p1 K5/K5b read stay verbatim: the state below opens on the TUTOR tab, and the tab body lines read `rightTab`; PLAN is its own flag, folded into `rightTab`)
   const [tabState, setTabState] = useState<RightTab>('tutor');
   const [planOn, setPlanOn] = useState(false);
   // BEFORE YOU EXPORT (reorg-plan-v2, INK queue item 4): a fourth Back menu tab that exists only while the publishing sheet is open on this page; with the sheet closed the drawer is back on a tab that is there
-  const publishing = usePublishing(entry.id);
+  const publishing = usePublishing(entry.id) && !inJournal;   // the Journal's menu has nothing about publishing
   const [exportOn, setExportOn] = useState(false);
   // Arbor and Flux fold it into their own main tab (arbor-reorg-spec section 5: "Before you publish in TUTOR", three tabs); Machina keeps it as a fourth tab
   const foldExport = tutorTheme !== 'machina';
   const exportTab = back && publishing && !foldExport;
-  const rightTab: RightTab | 'plan' | 'export' = sprint ? 'tutor' : exportOn && exportTab ? 'export' : planOn ? 'plan' : tabState;
-  const setRightTab = (v: RightTab | 'plan' | 'export'): void => { if (sprint) return; if (v === 'export') { setExportOn(true); return; } setExportOn(false); if (v === 'plan') setPlanOn(true); else { setPlanOn(false); setTabState(v); } };
+  const rightTab: RightTab | 'plan' | 'export' = promptsOnly ? 'tutor' : exportOn && exportTab ? 'export' : planOn ? 'plan' : tabState;
+  const setRightTab = (v: RightTab | 'plan' | 'export'): void => { if (promptsOnly) return; if (v === 'export') { setExportOn(true); return; } setExportOn(false); if (v === 'plan') setPlanOn(true); else { setPlanOn(false); setTabState(v); } };
   // the Back menu opens on ASSETS (the drawer is closed at mount, so nothing shows of the first render)
   useEffect(() => { if (back) setTabState('links'); }, []);   // eslint-disable-line react-hooks/exhaustive-deps
   // THE REORG'S SEARCH (reorg/search/, POLISH): while it is open it takes this menu's place (the tab row and every tab's body give way to the
@@ -205,9 +209,9 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText 
   useEffect(() => subscribeAssetsFocus(() => {
     const f = pendingAssetsFocus();
     if (!f) return;
-    if (!back) { takeAssetsFocus(f.tick); return; }
+    if (!back || inJournal) { takeAssetsFocus(f.tick); return; }
     setPlanOn(false); setTabState('links'); setOpen(true);
-  }), [back]);
+  }), [back, inJournal]);
   // ARBOR v2 MOCKUP (?arbor2=1, Arbor only; spec §9, Fable's ruling 3): a third cloth tab, BOARD - "connect this page to a board". It is a
   // VIEW of the Grafts pane (rightTab stays 'links'), showing only its board parts and the same "+ Graft..." picker: no new behaviour, no
   // new state beyond this in-session flag. Off the flag the drawer is byte-for-byte today's.
@@ -293,6 +297,8 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText 
   // Free Write is mode key 'journal' (ModeStrip.tsx maps t('modeFreeWrite') to
   // exactly this value). Absent mode (Board) is not Free Write.
   const freeWrite = mode === 'journal';
+  // the prompt press answers in Free Write and, on a Journal page, in any stage
+  const prompting = freeWrite || inJournal;
 
   // one standing draw for the whole roster - a second press replaces it; component state, not a message, because a press must not conjure a thread; it commits on the writer's Send [Tutor §15]
   const [draw, setDraw] = useState<{ preset: FreeWritePresetId; text: string } | null>(null);
@@ -652,7 +658,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText 
   // zero network calls on press. That assertion IS this phase's disclosure
   // obligation, discharged by proof rather than by prose.
   const pressPreset = (id: FreeWritePresetId) => {
-    if (!freeWrite) return;
+    if (!prompting) return;
     const used = drawCounts[id];
     // a spent ask answers a fourth press with a note, which is why the button is never `disabled` [Tutor §29]
     if (used >= DRAW_CEILING) { setRefillNote(id); return; }
@@ -679,7 +685,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText 
   const consultantOn = SPRINT_CONSULTANT && writerConsultant;   // the build has it AND the writer has not turned it off: only then does a press leave the page
   const pressSprint = () => {
     if (!consultantOn) { pressPreset('writingPrompt'); return; }
-    if (!freeWrite || sprintBusyRef.current) return;
+    if (!prompting || sprintBusyRef.current) return;
     const used = drawCounts.writingPrompt;
     if (used >= DRAW_CEILING) { setRefillNote('writingPrompt'); return; }   // the spent ask answers with its note and makes no request
     sprintBusyRef.current = true;
@@ -883,7 +889,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText 
     label: t('drawerRightTabsLabel'),
   } : undefined;
   const rightTabs: DrawerTabsConfig<RightTab | 'plan' | 'export'> = back ? {
-    items: [{ id: 'plan', label: t('reorgBackPlan'), locked: sprint, lockedNote: 'wz-sprint-note' }, { id: RIGHT_TABS[1], label: t('drawerLinks'), locked: sprint, lockedNote: 'wz-sprint-note' }, { id: RIGHT_TABS[0], label: t('tutorTabTutor') }, ...(exportTab ? [{ id: 'export' as const, label: t('reorgBackExport') }] : [])],
+    items: [{ id: 'plan' as const, label: t('reorgBackPlan'), locked: sprint, lockedNote: 'wz-sprint-note' }, { id: RIGHT_TABS[1], label: t('drawerLinks'), locked: sprint, lockedNote: 'wz-sprint-note' }, { id: RIGHT_TABS[0], label: t('tutorTabTutor') }, ...(exportTab ? [{ id: 'export' as const, label: t('reorgBackExport') }] : [])].filter((tab) => !inJournal || tab.id === RIGHT_TABS[0]),   // the Journal: Feedback only, so SideDrawer draws no tab row (never a single lonely tab)
     value: rightTab,
     onChange: setRightTab,
     label: t('reorgBackTabsLabel'),
@@ -939,8 +945,8 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText 
           {back && foldExport && publishing && !sprint && rightTab === 'tutor' && <BeforeExport entry={entry} />}
           {rightTab === 'tutor' && (
             <div className="wz-tutor-body">
-            {sprint ? (
-              <SprintFeedback t={t} prompt={draw && draw.preset === 'writingPrompt' ? draw.text : null} refillNote={refillNote === 'writingPrompt'} onPress={pressSprint} busy={sprintBusy} travels={consultantOn} use={SPRINT_CONSULTANT ? consultantOn : undefined} onUse={(next) => setWritingSettings({ consultant: next })} noteId="wz-sprint-note" />
+            {promptsOnly ? (
+              <SprintFeedback t={t} prompt={draw && draw.preset === 'writingPrompt' ? draw.text : null} refillNote={refillNote === 'writingPrompt'} onPress={pressSprint} busy={sprintBusy} travels={consultantOn} use={SPRINT_CONSULTANT ? consultantOn : undefined} onUse={(next) => setWritingSettings({ consultant: next })} noteId={inJournal ? undefined : 'wz-sprint-note'} />
             ) : (<>
             {/* no standing header (the tab row names it); the dock toggle is icon-only, its full wording on aria-label and title [Tutor §36] */}
             <button type="button" className="wz-tutor-dock-btn" aria-label={docked ? t('tutorClose') : t('tutorDockClose')} title={docked ? t('tutorClose') : t('tutorDockClose')} onClick={handleDockButton}>
