@@ -141,8 +141,14 @@ await withHarness(async (app) => {
   ok('MUT-FB17 with the "?" gone from the row, FB17\'s read goes red', noteMut === null, { noteMut });
   const rows = await app.evalJs("(() => { const out = []; for (const e of document.querySelectorAll('.wz-tutor-panel .wz-back-asset .wz-links-label, .wz-tutor-panel .wz-back-boardname')) { const r = e.getBoundingClientRect(); out.push({ t: (e.textContent || '').trim().slice(0, 28), w: Math.round(r.width), cut: e.scrollWidth > e.clientWidth + 1 }); } return out; })()");
   const tabBar = await app.evalJs(CS('#wz-tutor-tab-links', ['width', 'height', 'background-color'], '::before'));
-  ok('FB8 the row names keep their room (none cut: each label is at least 90 px wide and not clipped) and the open tab wears the 3 x 24 brass bar',
-    Array.isArray(rows) && rows.length >= 3 && rows.every((x) => x.w >= 90 && !x.cut) && !!tabBar && tabBar.width === '3px' && tabBar.height === '24px' && tabBar['background-color'] === 'rgb(255, 152, 0)', { rows, tabBar });
+  // SUPERSEDED (Nick, Nov 30, claude/nov30-review-plan.md section 5: drop the orange block and the blue underline; one orange line on the left marks what is selected, and a boxed tab turns only its left side). The original, verbatim:
+  // ok('FB8 the row names keep their room (none cut: each label is at least 90 px wide and not clipped) and the open tab wears the 3 x 24 brass bar',
+  //   Array.isArray(rows) && rows.length >= 3 && rows.every((x) => x.w >= 90 && !x.cut) && !!tabBar && tabBar.width === '3px' && tabBar.height === '24px' && tabBar['background-color'] === 'rgb(255, 152, 0)', { rows, tabBar });
+  const tabSide = await app.evalJs(CS('#wz-tutor-tab-links', ['border-left-color', 'border-left-width', 'border-top-color']));
+  const tabBlock = await app.evalJs(CS('#wz-tutor-tab-links', ['content'], '::before'));
+  ok('FB8-2 [successor] the row names keep their room (none cut: each label at least 90 px and not clipped) and the open tab turns its left side orange, with no brass block',
+    Array.isArray(rows) && rows.length >= 3 && rows.every((x) => x.w >= 90 && !x.cut) && !!tabSide && tabSide['border-left-color'] === 'rgb(255, 152, 0)' && parseFloat(tabSide['border-left-width']) >= 2 && tabSide['border-top-color'] !== 'rgb(255, 152, 0)'
+    && !!tabBlock && /^(none|normal)$/.test(tabBlock.content), { rows, tabSide, tabBlock, tabBar });
 
   // FB9 (REAL 2 and 3, and REAL 1's Uplink half): Uplink keeps the bar's one row and the page's rectangle; the view is dressed (node-dress buttons, cyan ticks), has no box of its own, and lies exactly over the page
   await open(app, 'fb-1', { lift: 'flux.back,flux.top,flux.uplink' });

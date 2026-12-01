@@ -169,13 +169,28 @@ await withHarness(async (app) => {
   // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: Free Write, Draft, Revise, Workshop (a new tab), Publish, then Boards →): the original, verbatim:
   // ok('T6 the strip reads WIRE IN · TEXT · PATCH · UPLINK then CIRCUITS →; the current one has the cyan underline and the 3 x 24 brass bar, no other stage has the bar',
   //   !!s0 && JSON.stringify(s0.tabs.map((x) => x.word.toUpperCase())) === JSON.stringify(['WIRE IN', 'TEXT', 'PATCH', 'UPLINK']) && /CIRCUITS\s*→/i.test(s0.text) && !!cur && cur.key === 'draft' && cur.under === CYAN && cur.underW >= 1 && JSON.stringify(cur.bar) === JSON.stringify(['3px', '24px', ORANGE]) && s0.tabs.filter((x) => !x.on).every((x) => !x.bar), s0);
-  ok('T6 [successor] the strip reads FREE WRITE · DRAFT · REVISE · WORKSHOP · PUBLISH then BOARDS →; the current one has the cyan underline and the 3 x 24 brass bar, no other stage has the bar',
-    !!s0 && JSON.stringify(s0.tabs.map((x) => x.word.toUpperCase())) === JSON.stringify(['FREE WRITE', 'DRAFT', 'REVISE', 'WORKSHOP', 'PUBLISH']) && /BOARDS\s*→/i.test(s0.text) && !!cur && cur.key === 'draft' && cur.under === CYAN && cur.underW >= 1 && JSON.stringify(cur.bar) === JSON.stringify(['3px', '24px', ORANGE]) && s0.tabs.filter((x) => !x.on).every((x) => !x.bar), s0);
+  // SUPERSEDED (Nick, Nov 30, claude/nov30-review-plan.md section 5: drop the orange block and the blue underline; one orange line on the left marks what is selected, and a boxed tab turns only its left side). The original, verbatim:
+  // ok('T6 the strip reads WIRE IN · TEXT · PATCH · UPLINK then CIRCUITS →; the current one has the cyan underline and the 3 x 24 brass bar, no other stage has the bar',
+  //   !!s0 && JSON.stringify(s0.tabs.map((x) => x.word.toUpperCase())) === JSON.stringify(['WIRE IN', 'TEXT', 'PATCH', 'UPLINK']) && /CIRCUITS\s*→/i.test(s0.text) && !!cur && cur.key === 'draft' && cur.under === CYAN && cur.underW >= 1 && JSON.stringify(cur.bar) === JSON.stringify(['3px', '24px', ORANGE]) && s0.tabs.filter((x) => !x.on).every((x) => !x.bar), s0);
+  // SUPERSEDED (Nov 30, INK's new chrome and the one set of words landing together): the two successors of the line above, verbatim:
+  // ok('T6 [successor] the strip reads FREE WRITE · DRAFT · REVISE · WORKSHOP · PUBLISH then BOARDS →; the current one has the cyan underline and the 3 x 24 brass bar, no other stage has the bar',
+  //   !!s0 && JSON.stringify(s0.tabs.map((x) => x.word.toUpperCase())) === JSON.stringify(['FREE WRITE', 'DRAFT', 'REVISE', 'WORKSHOP', 'PUBLISH']) && /BOARDS\s*→/i.test(s0.text) && !!cur && cur.key === 'draft' && cur.under === CYAN && cur.underW >= 1 && JSON.stringify(cur.bar) === JSON.stringify(['3px', '24px', ORANGE]) && s0.tabs.filter((x) => !x.on).every((x) => !x.bar), s0);
+  // ok('T6-2 [successor] the strip reads WIRE IN · TEXT · PATCH · UPLINK then CIRCUITS →; the current one turns its left side orange, no stage has an underline of another colour or a brass block',
+  //   !!s0 && JSON.stringify(s0.tabs.map((x) => x.word.toUpperCase())) === JSON.stringify(['WIRE IN', 'TEXT', 'PATCH', 'UPLINK']) && /CIRCUITS\s*→/i.test(s0.text) && !!cur && cur.key === 'draft' && s0.tabs.every((x) => !x.bar)
+  //   && Array.isArray(sides) && sides.some((x) => x.on && x.left === 'rgb(255, 152, 0)' && x.w >= 2 && x.bottom !== 'rgb(255, 152, 0)' && x.bottom !== 'rgb(0, 194, 255)') && sides.filter((x) => !x.on).every((x) => x.left !== 'rgb(255, 152, 0)'), { s0, sides });
+  const sides = await app.evalJs("[...document.querySelectorAll('.reorg-top .desk-mode-tab')].map((b) => { const s = getComputedStyle(b); return { key: b.getAttribute('data-mode-key'), on: b.getAttribute('aria-selected') === 'true', left: s.borderLeftColor, w: parseFloat(s.borderLeftWidth) || 0, bottom: s.borderBottomColor }; })");
+  ok('T6-3 [successor] the strip reads FREE WRITE · DRAFT · REVISE · WORKSHOP · PUBLISH then BOARDS →; the current one turns its left side orange, no stage has an underline of another colour or a brass block',
+    !!s0 && JSON.stringify(s0.tabs.map((x) => x.word.toUpperCase())) === JSON.stringify(['FREE WRITE', 'DRAFT', 'REVISE', 'WORKSHOP', 'PUBLISH']) && /BOARDS\s*→/i.test(s0.text) && !!cur && cur.key === 'draft' && s0.tabs.every((x) => !x.bar)
+    && Array.isArray(sides) && sides.some((x) => x.on && x.left === 'rgb(255, 152, 0)' && x.w >= 2 && x.bottom !== 'rgb(255, 152, 0)' && x.bottom !== 'rgb(0, 194, 255)') && sides.filter((x) => !x.on).every((x) => x.left !== 'rgb(255, 152, 0)'), { s0, sides });
   const patch = s0 && s0.tabs.find((x) => x.key === 'revise');
   if (patch) { await app.mouseMove(patch.cx, patch.cy); await sleep(350); }
   const s1 = await app.evalJs(STAGES);
   const hovered = s1 && s1.tabs.find((x) => x.key === 'revise'), still = s1 && s1.tabs.find((x) => x.on);
-  ok('T7 a hovered stage is never brass, and the current one keeps its bar', !!hovered && !hovered.bar && hovered.color !== ORANGE && !!still && !!still.bar, { hovered, still });
+  // SUPERSEDED (Nick, Nov 30, claude/nov30-review-plan.md section 5: drop the orange block and the blue underline; one orange line on the left marks what is selected, and a boxed tab turns only its left side). The original, verbatim:
+  // ok('T7 a hovered stage is never brass, and the current one keeps its bar', !!hovered && !hovered.bar && hovered.color !== ORANGE && !!still && !!still.bar, { hovered, still });
+  const sidesHover = await app.evalJs("[...document.querySelectorAll('.reorg-top .desk-mode-tab')].map((b) => { const s = getComputedStyle(b); return { key: b.getAttribute('data-mode-key'), on: b.getAttribute('aria-selected') === 'true', left: s.borderLeftColor, w: parseFloat(s.borderLeftWidth) || 0, bottom: s.borderBottomColor }; })");
+  ok('T7-2 [successor] a hovered stage is never orange, and the current one keeps its orange left side', !!hovered && !hovered.bar && hovered.color !== ORANGE && !!still
+    && Array.isArray(sidesHover) && sidesHover.filter((x) => x.key === 'revise').every((x) => x.left !== 'rgb(255, 152, 0)') && sidesHover.some((x) => x.on && x.left === 'rgb(255, 152, 0)'), { hovered, still, sidesHover });
   await app.mouseMove(700, 420); await sleep(250);
 
   // ---- every stage: one row, one height, and the page ----
@@ -207,7 +222,11 @@ await withHarness(async (app) => {
   if (other) { await app.mouseMove(other.cx, other.cy); await sleep(450); }
   const v1 = await app.evalJs(VIEWS);
   const hv = v1 && other && v1.views.find((x) => x.word === other.word);
-  ok('T11 the chosen view has the 3 x 24 brass bar; a hovered view is not brass', !!chosen && JSON.stringify(chosen.bar) === JSON.stringify(['3px', '24px', ORANGE]) && !!hv && !hv.bar && hv.color !== ORANGE, { chosen, hv });
+  // SUPERSEDED (Nick, Nov 30, claude/nov30-review-plan.md section 5: drop the orange block and the blue underline; one orange line on the left marks what is selected, and a boxed tab turns only its left side). The original, verbatim:
+  // ok('T11 the chosen view has the 3 x 24 brass bar; a hovered view is not brass', !!chosen && JSON.stringify(chosen.bar) === JSON.stringify(['3px', '24px', ORANGE]) && !!hv && !hv.bar && hv.color !== ORANGE, { chosen, hv });
+  const viewSides = await app.evalJs("[...document.querySelectorAll('.reorg-top .show-as button')].map((b) => ({ word: (b.innerText || '').trim().toUpperCase(), on: b.getAttribute('aria-pressed') === 'true', left: getComputedStyle(b).borderLeftColor }))");
+  ok('T11-2 [successor] the chosen view turns its left side orange, with no brass block; a hovered view is not orange', !!chosen && !chosen.bar && !!hv && !hv.bar && hv.color !== ORANGE
+    && Array.isArray(viewSides) && viewSides.some((x) => x.on && x.left === 'rgb(255, 152, 0)') && viewSides.filter((x) => !x.on).every((x) => x.left !== 'rgb(255, 152, 0)'), { chosen, hv, viewSides });
   await app.mouseMove(700, 420); await sleep(250);
   const cType = await app.evalJs(`(() => { const r = (s) => { const e = document.querySelector(s); if (!e) return null; const c = getComputedStyle(e); return { size: c.fontSize, family: c.fontFamily, ls: c.letterSpacing, tt: c.textTransform, color: c.color, word: (e.innerText || '').trim() }; }; return { name: r(".reorg-top [data-top-name='board'] button"), door: r('.reorg-top .board-door'), connect: r('.reorg-top [data-top-connect]'), pair: r('.sprint-nav .board-pair') }; })()`);
   ok('T14 on a Circuit its name is in the crumb\'s letter-spaced caps', !!cType && !!cType.name && cType.name.word === 'PLOT CIRCUIT' && cType.name.tt === 'uppercase' && parseFloat(cType.name.ls) >= 1, cType && cType.name);
