@@ -94,7 +94,7 @@ await withHarness(async (app) => {
     W.wrizoFlushNow();
     return null;
   })()`);
-  const stored = () => app.evalJs("window.wrizoFlushNow(); JSON.stringify((JSON.parse(localStorage.getItem('writer-studio-journal') || '[]')).filter((e) => ['act1','act2','title','notes','solo'].includes(e.id)).map((e) => [e.id, e.updatedAt, e.text, e.script ?? null]).sort())");
+  const stored = () => app.evalJs("window.wrizoFlushNow(); JSON.stringify((JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]')).filter((e) => ['act1','act2','title','notes','solo'].includes(e.id)).map((e) => [e.id, e.updatedAt, e.text, e.script ?? null]).sort())");
 
   // she types at the end of Act Two's last line, and asks for the file at once
   await openPage('act2');
