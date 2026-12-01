@@ -2,7 +2,7 @@ import type { JournalEntry, Project } from '../types';
 import { getJournalEntry, getProject, isAutoSet } from '../store/persistence';
 import { firstLine } from '../store/entryText';
 import { wordCount } from '../store/wordCount';
-import { colorHex, firstSlug, isPartColor, partsOfDoc as inkPartsOfDoc, renamePart as inkRenamePart, type PartColor, type PartHex, type PartLevel } from './parts';
+import { colorHex, firstSlug, scriptWordCount, isPartColor, partsOfDoc as inkPartsOfDoc, renamePart as inkRenamePart, type PartColor, type PartHex, type PartLevel } from './parts';
 
 // THE PARTS SEAM (agreed with INK, Nov 19): everything that reads Parts (the top rail, the Front menu's Parts list, the moves between Parts)
 // imports from here and from nowhere else. Since train D this file is the ADAPTER over INK's layer (reorg/parts.ts), which owns the model and
@@ -49,7 +49,7 @@ export function partsOfDoc(entry: JournalEntry): DocParts {
   const text = entry.text ?? '';
   const script = entry.pageType === 'script';
   const c = (entry.pageSettings as { color?: unknown } | undefined)?.color;
-  const only: PartRow = { id: entry.id, n: 1, name: own || (script ? firstSlug(entry) : firstLine(text).trim()), named: !!own, words: wordCount(text), level: 0, color: isPartColor(c) ? c : null, hex: colorHex(c), kind: script ? 'script' : 'text' };
+  const only: PartRow = { id: entry.id, n: 1, name: own || (script ? firstSlug(entry) : firstLine(text).trim()), named: !!own, words: script ? scriptWordCount(entry.id, text) : wordCount(text), level: 0, color: isPartColor(c) ? c : null, hex: colorHex(c), kind: script ? 'script' : 'text' };
   return { doc: { id: entry.id, name: only.name, set: null }, parts: [only], here: 1 };
 }
 

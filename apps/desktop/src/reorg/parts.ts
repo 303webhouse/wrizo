@@ -114,6 +114,15 @@ export const cleanName = (name: string): string => name.replace(/\s+/g, ' ').tri
 // SCRIPT batch 3, item 13: an unnamed screenplay Part reads its first slugline, in capitals ('' when it has none); any other Part, its first words
 export const firstSlug = (e: JournalEntry): string => cleanName(e.script?.scenes.find(s => s.heading?.t === 'scene' && s.heading.text.trim())?.heading.text ?? '').toUpperCase();
 const standIn = (e: JournalEntry): string => (e.pageType === 'script' ? firstSlug(e) : firstWords(e.text ?? ''));
+// a screenplay Part's words are counted once per save: the list is read again while she types, and a script's text is long
+const counted = new Map<string, { text: string; words: number }>();
+export function scriptWordCount(id: string, text: string): number {
+  const was = counted.get(id);
+  if (was && was.text === text) return was.words;
+  const words = wordCount(text);
+  counted.set(id, { text, words });
+  return words;
+}
 
 const carriesMore = (e: JournalEntry): boolean =>
   !!(e.strokes && e.strokes.length) || liveBoxes(e.boxes).length > 0 || !!(e.pageLinks && e.pageLinks.length) || !!(e.tutor && (e.tutor as { messages?: unknown[] }).messages?.length);
@@ -167,7 +176,7 @@ function toPart(e: JournalEntry, docId: string, index: number, level: PartLevel)
     template: (e.pageSettings?.template as PageTemplate | undefined) ?? null,
     lengthLimit: k.lengthLimit && typeof k.lengthLimit.max === 'number' && (k.lengthLimit.unit === 'words' || k.lengthLimit.unit === 'characters') ? { unit: k.lengthLimit.unit, max: k.lengthLimit.max } : null,
     kind: isScript ? 'script' : 'text',
-    words: wordCount(text), chars: text.length,
+    words: isScript ? scriptWordCount(e.id, text) : wordCount(text), chars: text.length,
     carries: carriesMore(e),
   };
 }
