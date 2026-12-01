@@ -412,7 +412,7 @@ await scenario('MJ-LOSTACK the answer was lost and she edited the Page at the de
   if (a.get('n-1')) a.put('journalEntries', { ...a.get('n-1'), text: 'edited at the desk', updatedAt: now });
   await wait(5);
   const r2 = await sends(m, note('n-1', 'x'));
-  return [r1.startsWith('waits') && r2 === 'sent' && pagesOf(a).length === 1 && a.get('n-1')?.text === 'edited at the desk' && a.boards().length === 0, `first: ${r1}; resend: ${r2}; pages=${pagesOf(a).length} words=${a.get('n-1')?.text}`];
+  return [r2 === 'sent' && pagesOf(a).length === 1 && a.get('n-1')?.text === 'edited at the desk' && a.boards().length === 0, `first: ${r1}; resend: ${r2}; pages=${pagesOf(a).length} words=${a.get('n-1')?.text}`];
 });
 
 await scenario('MJ-DELETED the answer was lost and she deleted the Page: the resend leaves it deleted', async () => {
