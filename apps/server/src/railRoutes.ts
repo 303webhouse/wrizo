@@ -23,7 +23,9 @@ export const sqlRailStore: RailStore = {
   },
   async purgedDrawerIds(userId, ids) {
     if (ids.length === 0) return new Set();
-    const { rows } = await pool.query(`select id from drawers where user_id = $1 and id = any($2::text[]) and purged_at is not null`, [userId, ids]);
+    // a pin's id is a Project (drawers), or a Page or a Board (journal_entries): either, deleted for good, takes its pin
+    const { rows } = await pool.query(`select id from drawers where user_id = $1 and id = any($2::text[]) and purged_at is not null
+      union select id from journal_entries where user_id = $1 and id = any($2::text[]) and purged_at is not null`, [userId, ids]);
     return new Set(rows.map((r: { id: string }) => r.id));
   },
   async getPicture(userId, drawerId) {

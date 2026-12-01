@@ -45,7 +45,7 @@ const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) +
 async function seed(app) {
   await app.emulateDpr(1, 1920, 1080);
   await app.goto('/');
-  await app.evalJs(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','4'); null`);
+  await app.evalJs(`localStorage.clear(); localStorage.setItem('wz.sources.open', JSON.stringify(['boards','cards','documents','images','linked'])); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','4'); null`);
   await app.reload();
   await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'Desk' });
   try { await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 }); } catch { /* the checks record what follows */ }
@@ -145,8 +145,25 @@ await withHarness(async (app) => {
   // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the original, verbatim:
   // ok('B5 the Assets tab: "Open Beside" on its rows, the own board\'s head starts "This Doc\'s Board · ", the doc group reads "Docs Linked Directly", the Colour menu ends "No Colour"',
   //   b5a.beside.length > 0 && b5a.beside.every((w) => w === 'Open Beside') && b5a.own.startsWith("This Doc's Board · ") && b5a.pages === 'Docs Linked Directly' && none === 'No Colour', { b5a, none });
-  ok('B5 the Sources tab: "Open Beside" on its rows, the own board\'s head starts "This Page\'s Board · ", the page group reads "Pages Linked Directly", the Colour menu ends "No Colour"',
-    b5a.beside.length > 0 && b5a.beside.every((w) => w === 'Open Beside') && b5a.own.startsWith("This Page's Board · ") && b5a.pages === 'Pages Linked Directly' && none === 'No Colour', { b5a, none });
+  // PARKED, NOT DELETED (PRESETS-B, Nov 30; Nick's Nov 30 review, section 10, ordered by Fable at 3:00 pm: Sources are grouped by KIND, each group closed unless she opened it before; the Plan Board is not
+  // listed there). The Nov 20 group per Section, its "+", its drop and the per-row kind icon are superseded. The old lines, verbatim, then their successors.
+  //>  ok('B5 the Assets tab: "Open Beside" on its rows, the own board\'s head starts "This Doc\'s Board · ", the doc group reads "Docs Linked Directly", the Colour menu ends "No Colour"',
+  //>    b5a.beside.length > 0 && b5a.beside.every((w) => w === 'Open Beside') && b5a.own.startsWith("This Doc's Board · ") && b5a.pages === 'Docs Linked Directly' && none === 'No Colour', { b5a, none });
+  // SUPERSEDED (Nov 30, Sources by kind (PRESETS-B) and the one set of words landing together): the live lines of both, verbatim:
+  // ok('B5 the Sources tab: "Open Beside" on its rows, the own board\'s head starts "This Page\'s Board · ", the page group reads "Pages Linked Directly", the Colour menu ends "No Colour"',
+  //   b5a.beside.length > 0 && b5a.beside.every((w) => w === 'Open Beside') && b5a.own.startsWith("This Page's Board · ") && b5a.pages === 'Pages Linked Directly' && none === 'No Colour', { b5a, none });
+  // const b5s = await app.evalJs(`(() => ({
+  //   ownListed: !!document.querySelector('[data-sources] [data-back-board="wb-own"]'),
+  //   linked: ${txt("document.querySelector('[data-sources] [data-source-group=linked] .wz-source-name')")},
+  // }))()`);
+  // ok('B5-S [successor] the Sources tab: "Open Beside" on its rows, the Plan Board is not listed, the linked-pages group reads "Linked Docs", the Colour menu ends "No Colour"',
+  //   !!b5a && b5a.beside.length > 0 && b5a.beside.every((w) => w === 'Open Beside') && b5s.ownListed === false && b5s.linked === 'Linked Docs' && none === 'No Colour', { b5a, b5s, none });
+  const b5s = await app.evalJs(`(() => ({
+    ownListed: !!document.querySelector('[data-sources] [data-back-board="wb-own"]'),
+    linked: ${txt("document.querySelector('[data-sources] [data-source-group=linked] .wz-source-name')")},
+  }))()`);
+  ok('B5-S [successor] the Sources tab: "Open Beside" on its rows, the Plan Board is not listed, the linked-pages group reads "Linked Pages", the Colour menu ends "No Colour"',
+    !!b5a && b5a.beside.length > 0 && b5a.beside.every((w) => w === 'Open Beside') && b5s.ownListed === false && b5s.linked === 'Linked Pages' && none === 'No Colour', { b5a, b5s, none });
 });
 
 // ---- GONE (source) -----------------------------------------------------------------------------------------------------------------------

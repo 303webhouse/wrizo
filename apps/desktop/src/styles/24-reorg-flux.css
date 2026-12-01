@@ -42,7 +42,7 @@
 :root[data-flux3][data-theme='flux'] .reorg-search-count{ flex:none; font-family:var(--font-chromeLabel, monospace); font-size:10.5px; color:var(--text-mid); }
 :root[data-flux3][data-theme='flux'] .reorg-search-scopes{ display:flex; gap:14px; padding:2px 12px 8px; border-bottom:1px solid var(--ink-border); }
 :root[data-flux3][data-theme='flux'] .reorg-search-scopes > button{ padding:0; border:0; background:none; font-family:var(--font-chromeLabel, monospace); font-size:10.5px; letter-spacing:.06em; color:var(--text-mid); cursor:pointer; }
-:root[data-flux3][data-theme='flux'] .reorg-search-scopes > button[aria-pressed='true']{ color:var(--text-hi); text-decoration:underline; text-underline-offset:3px; }
+:root[data-flux3][data-theme='flux'] .reorg-search-scopes > button[aria-pressed='true']{ color:var(--text-hi); box-shadow:-6px 0 0 -4px var(--orange); }
 :root[data-flux3][data-theme='flux'] .reorg-search-scopes > button[disabled]{ opacity:.45; cursor:default; }
 :root[data-flux3][data-theme='flux'] .reorg-search-body{ flex:1; min-height:0; overflow-y:auto; padding:4px 0 12px; }
 :root[data-flux3][data-theme='flux'] .reorg-search-quiet{ padding:10px 12px; font-size:12px; color:var(--text-mid); }
@@ -61,12 +61,11 @@
 :root[data-flux3][data-theme='flux'] :is(.reorg-search-field, .reorg-search-door) input::placeholder{ color:var(--text-low); opacity:1; }
 :root[data-flux3][data-theme='flux'] :is(.reorg-search-field, .reorg-search-door):focus-within{ border-color:var(--line-active); }
 :root[data-flux3][data-theme='flux'] :is(.reorg-search-field, .reorg-search-door):focus-within::before{ content:''; position:absolute; left:-1px; top:50%; width:3px; height:24px; margin-top:-12px; background:var(--orange); }
-/* the choice mark: the current Part and the current search hit wear a cyan edge and the 3 x 24 brass bar (brass marks the one she is on) */
-:root[data-flux3][data-theme='flux'] .wz-back-part.is-here > .wz-back-part-head{ position:relative; box-shadow:inset 0 0 0 1px var(--line-active); padding-left:10px; }
-:root[data-flux3][data-theme='flux'] .wz-back-part.is-here > .wz-back-part-head::before{ content:''; position:absolute; left:0; top:50%; width:3px; height:24px; margin-top:-12px; background:var(--orange); }
-:root[data-flux3][data-theme='flux'] .reorg-search-hit[aria-current='true']{ border-left-color:var(--orange); box-shadow:inset 0 0 0 1px var(--line-active); background:var(--ink-900); }
-/* the pressed sort and the focus rings are cyan ("live / here"), never brass */
-:root[data-flux3][data-theme='flux'] .wz-assets-sort > button[aria-pressed='true']{ color:var(--text-hi); border-color:var(--line-active); }
+/* the selected mark: the current Part and the current search hit wear one orange line on their left (Nick, Nov 30; it was a cyan edge and a short brass bar) */
+:root[data-flux3][data-theme='flux'] .wz-back-part.is-here > .wz-back-part-head{ box-shadow:inset 3px 0 0 var(--orange); padding-left:10px; }
+:root[data-flux3][data-theme='flux'] .reorg-search-hit[aria-current='true']{ border-left-color:var(--orange); box-shadow:none; background:var(--ink-900); }
+/* the pressed sort has an orange left side (Nick, Nov 30); the focus rings stay cyan ("live / here") */
+:root[data-flux3][data-theme='flux'] .wz-assets-sort > button[aria-pressed='true']{ color:var(--text-hi); border-left-color:var(--orange); }
 :root[data-flux3][data-theme='flux'] .wz-back-part-head:focus-visible{ outline:1px solid var(--line-active); outline-offset:-2px; }
 /* panels and pop-ups in node dress: fill #04141A, a 1 px #7EB4C4 edge */
 :root[data-flux3][data-theme='flux'] .wz-assets-add-pop{ background:#04141A; border:1px solid #7EB4C4; box-shadow:0 6px 18px rgba(0,0,0,.5); }
@@ -85,9 +84,8 @@
 :root[data-flux3][data-theme='flux'] .wz-back-asset .wz-links-label{ flex:1 1 calc(100% - 80px); }
 :root[data-flux3][data-theme='flux'] .wz-back-boardhead{ flex-wrap:wrap; row-gap:2px; }
 :root[data-flux3][data-theme='flux'] .wz-back-boardhead > .wz-back-boardname{ flex:1 1 calc(100% - 64px); }
-/* NIT 1: the open tab wears Flux's choice mark: its cyan edge (the tab dress's) and the thin 3 x 24 brass bar */
-:root[data-flux3][data-theme='flux'] .wz-drawer-slide--right .wz-drawer-tab[data-on='true']{ position:relative; }
-:root[data-flux3][data-theme='flux'] .wz-drawer-slide--right .wz-drawer-tab[data-on='true']::before{ content:''; position:absolute; left:-1px; top:50%; width:3px; height:24px; margin-top:-12px; background:var(--orange); }
+/* the open tab: only its left side is orange (Nick, Nov 30; it was a cyan edge and a short brass bar); flux3/flux-chrome.css draws the three tab boxes */
+:root[data-flux3][data-theme='flux'] .wz-drawer-slide--right .wz-drawer-tab[data-on='true']{ border-left-color:var(--orange); }
 /* the search row (a hit and its trailing control share one row; the hit keeps the room): the Arbor twin, in the same words */
 :root[data-flux3][data-theme='flux'] .reorg-search-row{ display:flex; align-items:flex-start; }
 :root[data-flux3][data-theme='flux'] .reorg-search-row > .reorg-search-hit{ flex:1; min-width:0; }

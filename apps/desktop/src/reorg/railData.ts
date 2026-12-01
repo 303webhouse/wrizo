@@ -21,6 +21,8 @@ export interface RailDoc { set: Project | null; parts: JournalEntry[]; boards: J
 
 const isBoard = (e: JournalEntry): boolean => e.pageType === 'board';
 const listable = (e: JournalEntry): boolean => !e.deletedAt && !e.purgedAt && !getSystemKind(e) && !isPairedPlanBoard(e.id);
+// A Project's own list also shows a Board paired with a Page (Fable, Nov 30 6:12 pm: it stays listed; the Shelf, `listable`, does not take it)
+const inProjectList = (e: JournalEntry): boolean => !e.deletedAt && !e.purgedAt && !getSystemKind(e);
 
 /** The Notebook's members: the Journal's own pages and boards. */
 export function notebookMembers(): JournalEntry[] {
@@ -44,14 +46,15 @@ export interface RailList { docs: RailDoc[]; boards: LooseBoard[] }
  * A Project's own list by the read-time rule, its sets in creation order. A set she made with pages is ONE Doc: its pages are its Parts, its
  * boards are that Doc's boards (reorg-plan-tech 2.1; until phase 3 both show indented under it). A set she made with boards only is no Doc, so
  * its boards are Boards with no Doc, with the set's name beside them. The app-made set gives a one-Part Doc per page, and its boards are Boards
- * with no Doc. The Notebook has no sets: each page a one-Part Doc, each board a Board with no Doc. Paired plan boards are never listed (as today).
+ * with no Doc. The Notebook has no sets: each page a one-Part Doc, each board a Board with no Doc. A Board paired with a Page is listed like any other Board.
  */
 export function listOf(id: string): RailList {
   if (id === NOTEBOOK) {
-    const mine = notebookMembers().sort(compareSections);
+    const plans = getJournalEntries().filter((e) => inProjectList(e) && isPairedPlanBoard(e.id) && e.projectId == null && inJournalView(e));
+    const mine = [...notebookMembers(), ...plans].sort(compareSections);
     return { docs: mine.filter((e) => !isBoard(e)).map((p) => ({ set: null, parts: [p], boards: [] })), boards: mine.filter(isBoard).map((board) => ({ board, setName: null })) };
   }
-  const live = getJournalEntries().filter(listable);
+  const live = getJournalEntries().filter(inProjectList);
   const docs: RailDoc[] = [];
   const boards: LooseBoard[] = [];
   for (const set of setsOfDrawer(id)) {
