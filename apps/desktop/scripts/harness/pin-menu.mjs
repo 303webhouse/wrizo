@@ -6,6 +6,7 @@
 //   P5  an icon, then Letters with her own letters, then a colour: the rail's box follows, and a reload keeps all three
 //   P6  a pin dragged onto another stands before it, and a reload keeps the order
 //   P7  clicking a Page pin takes her there, with one tap back
+//   P9  Alt+Up and Alt+Down move the focused pin one place (Fable, Dec 1, 10:26 am: "as the Sections list has"), focus stays on it, and a reload keeps the order
 //   P8  Unpin takes it away; her first page, unpinned, is not pinned again after a reload
 //   T1  Arbor and Flux draw the same pins and open the same menu
 //   F1  at 1536 x 706, in each theme, the doors and the foot keep the heights they have with no pin, and the pin is seen whole
@@ -96,6 +97,26 @@ await withHarness(async (app) => {
   const o2 = (await app.evalJs(PINS)).map((p) => p.id).join();
   ok('P6 a pin dragged onto another stands before it, and a reload keeps the order', o1 === 'bd-1,pg-1,pg-2' && o2 === o1, { o1, o2 });
 
+  // real keys, with Alt held
+  const altArrow = async (dir) => { for (const type of ['rawKeyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key: 'Arrow' + dir, code: 'Arrow' + dir, windowsVirtualKeyCode: dir === 'Up' ? 38 : 40, modifiers: 1 }); await sleep(500); };
+  const focusPin = (id) => app.evalJs(`document.querySelector('[data-reorg-rail] [data-reorg-pin="${id}"]')?.focus(); null`);
+  const order = async () => (await app.evalJs(PINS)).map((p) => p.id).join();
+  const held = () => app.evalJs("document.activeElement?.dataset?.reorgPin ?? null");
+  await focusPin('pg-2');
+  await altArrow('Up');
+  const k1 = await order(), f1 = await held();
+  await altArrow('Up');
+  const k2 = await order(), f2 = await held();
+  await altArrow('Up');
+  const k3 = await order();   // already first: it stays
+  await load(app, 'machina');
+  const k4 = await order();
+  await focusPin('pg-2');
+  await altArrow('Down');
+  await altArrow('Down');
+  const k5 = await order(), f5 = await held();
+  ok('P9 Alt+Up and Alt+Down move the focused pin one place, it keeps the focus, the first goes no higher, and a reload keeps the order', k1 === 'bd-1,pg-2,pg-1' && f1 === 'pg-2' && k2 === 'pg-2,bd-1,pg-1' && f2 === 'pg-2' && k3 === k2 && k4 === k2 && k5 === 'bd-1,pg-1,pg-2' && f5 === 'pg-2', { k1, f1, k2, f2, k3, k4, k5, f5 });
+
   await click(app, cell('pg-1'), 1800);
   const there = await app.evalJs("({ hash: location.hash, text: document.querySelector('.forward-only-editor')?.textContent || '', chip: [...document.querySelectorAll('button, a')].some((b) => /Second page/.test(b.textContent || '') && !!b.closest('.wz-return, .return-chip, [data-return-chip], .desk-frame-host')) })");
   ok('P7 clicking a Page pin takes her there, with one tap back to where she was', there.hash.includes('pg-1') && there.text.includes('My first hundred words') && there.chip, there);
@@ -130,7 +151,7 @@ await withHarness(async (app) => {
   }
 });
 
-const EXPECTED = 13;
+const EXPECTED = 14;
 const pass = checks.length === EXPECTED && checks.every((c) => c.pass);
 console.log(pass
   ? `\nPIN-MENU VERIFY: PASS (${checks.length} checks)`
