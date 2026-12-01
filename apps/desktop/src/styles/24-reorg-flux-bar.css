@@ -33,9 +33,9 @@
 :root[data-flux3][data-theme='flux'] .reorg-top-tag[data-top-tag='hex']{ position:relative; margin-left:1px; border-left-color:var(--part-hex); }
 :root[data-flux3][data-theme='flux'] .reorg-top-tag[data-top-tag='hex'][data-quiet]::before{ content:''; position:absolute; left:-4px; top:-1px; bottom:-1px; width:3px; box-sizing:content-box; border:1px solid var(--part-hex-edge-dark); }
 :root[data-flux3][data-theme='flux'] .reorg-top-tag[data-top-tag='hex']::after{ content:'[##]'; }
-/* the choice mark (spec section 0): the current stage's and the chosen view's thin 3 x 24 brass bar, beside their cyan; only the chosen one (section 11, rule 3) */
-:root[data-flux3][data-theme='flux'] .reorg-top .desk-mode-tab.active{ position:relative; }
-:root[data-flux3][data-theme='flux'] .reorg-top .desk-mode-tab.active::before{ content:''; position:absolute; left:-1px; top:50%; width:3px; height:24px; margin-top:-12px; background:var(--orange); }
+/* THE SELECTED MARK (Nick, Nov 30, the review plan section 5: "a single orange line on the left"; on a boxed tab, only its left side turns orange): the stage and the view she is in.
+   The short 3 x 24 brass bar and the cyan around them are gone (spec section 0's old choice mark); only the chosen one is marked (section 11, rule 3) */
+:root[data-flux3][data-theme='flux'] .reorg-top .desk-mode-tab.active{ border-left-color:var(--orange); color:var(--text-hi); }
 :root[data-flux3][data-theme='flux'] .reorg-top .show-as button{ position:relative; }
-:root[data-flux3][data-theme='flux'] .reorg-top .show-as:not(:has([data-flux3-stack-tab][aria-pressed='true'])) .show-as-btn[aria-pressed='true']::before{ content:''; position:absolute; left:-1px; top:50%; width:3px; height:24px; margin-top:-12px; background:var(--orange); }
-:root[data-flux3][data-theme='flux'] .reorg-top .show-as [data-flux3-stack-tab][aria-pressed='true']::before{ content:''; position:absolute; left:-1px; top:50%; width:3px; height:24px; margin-top:-12px; background:var(--orange); }
+:root[data-flux3][data-theme='flux'] .reorg-top .show-as:not(:has([data-flux3-stack-tab][aria-pressed='true'])) .show-as-btn[aria-pressed='true']{ border-left:2px solid var(--orange); }
+:root[data-flux3][data-theme='flux'] .reorg-top .show-as [data-flux3-stack-tab][aria-pressed='true']{ border-left:2px solid var(--orange); }

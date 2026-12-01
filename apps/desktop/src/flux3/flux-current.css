@@ -19,6 +19,10 @@
   background:radial-gradient(circle at 50% 50%, #BEEBFF 0 1.5px, rgba(0, 194, 255, .55) 1.5px 2.5px, transparent 3px);
   transform:translateX(-50%); animation:flux-hand-run-right 1.5s linear .22s infinite; }
 :root[data-flux3][data-theme='flux'] .wz-sliver-panel[data-open='true'][data-flux-hand]::after{ animation-name:flux-hand-run-left; }
+/* THE BEAM (Nick, Nov 30, the review plan section 5; flux-chrome.css): a menu with tabs draws its outline level with its tab row, so the line and the electron run there, through the gaps
+   between the three boxes (the boxes stand above them) */
+:root[data-flux3][data-theme='flux'] :is(.wz-sliver-panel, .wz-tutor-panel)[data-open='true'][data-flux-hand][data-flux-tabs]::before{ top:33px; z-index:0; }
+:root[data-flux3][data-theme='flux'] :is(.wz-sliver-panel, .wz-tutor-panel)[data-open='true'][data-flux-hand][data-flux-tabs]::after{ top:31.5px; z-index:0; }
 @keyframes flux-hand-draw{ from{ transform:scaleX(0); } to{ transform:scaleX(1); } }
 @keyframes flux-hand-run-right{ from{ transform:translateX(-50%); } to{ transform:translateX(50%); } }
 @keyframes flux-hand-run-left{ from{ transform:translateX(50%); } to{ transform:translateX(-50%); } }

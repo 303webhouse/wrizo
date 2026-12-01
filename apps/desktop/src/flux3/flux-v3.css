@@ -113,14 +113,8 @@
 :root[data-flux3][data-theme='flux'] .board-storyboard .board-sb-card::after{ right:-3px; bottom:-3px; border-left:none; border-top:none; }
 
 /* ==== S3: the doc ================================================================================================================================ */
-/* the gutter and the ports stand on the room beside the page, which stays dark in either Page tone, so they take the room's colours always */
+/* the ports stand on the room beside the page, which stays dark in either Page tone, so they take the room's colours always */
 :root[data-flux3][data-theme='flux']{ --f3-room-text:#E3F1EC; --f3-room-quiet:#7FA8A0; --f3-room-addr:#57D0F5; --f3-room-cyan:#00C2FF; --f3-room-hair:#1D4A52; --f3-room-fill:#071419; }
-
-/* ---- the schema gutter (FluxDoc.tsx): zero-width at its x; each row right-aligned to it, beside its paragraph's first line ---- */
-:root[data-flux3][data-theme='flux'] .flux3-gutter{ position:absolute; width:0; height:0; pointer-events:none; }
-:root[data-flux3][data-theme='flux'] .flux3-gutter-row{ position:absolute; right:0; white-space:nowrap; line-height:16px;
-  font-family:var(--font-chromeLabel); font-weight:600; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--f3-room-quiet); }
-:root[data-flux3][data-theme='flux'] .flux3-gutter-row b{ color:var(--f3-room-addr); font-weight:600; }
 
 /* ---- the per-doc link ports (FluxDoc.tsx): a row of squares under the page's right end, beside the + (#145, Nick Nov 27, home B); a press draws the line up into
    its box ---- */

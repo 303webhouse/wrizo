@@ -115,6 +115,9 @@ const INSTRUMENT = `(() => {
       ports: ports ? { op: +getComputedStyle(ports).opacity, list: [...ports.querySelectorAll('.flux3-port')].map((p) => ({ label: p.getAttribute('aria-label'), key: p.dataset.portKey, kind: p.dataset.portKind, r: rr(p.getBoundingClientRect()) })) } : null,
       box: box ? { head: box.querySelector('.flux3-port-head')?.textContent || '', acts: [...box.querySelectorAll('[data-port-act]')].map((b) => b.dataset.portAct) } : null,
       glitchbar: gb ? { filled: +gb.dataset.filled, goal: gb.dataset.goal, still: gb.dataset.still, letters: [...gb.querySelectorAll('.flux3-glitchbar-unit')].map((u) => u.textContent).join(''), count: gb.querySelector('.flux3-glitchbar-count')?.textContent || '' } : null,
+      // [Nov 30] the ladder is gone: the page header's counts, and how many times the page has been measured (the frame's mark carries it)
+      frame: (() => { const m = document.querySelector('[data-flux3-docframe]'); return m ? +m.dataset.measures : null; })(),
+      head: (() => { const h = document.querySelector('[data-flux3-dochead]'); return h ? { op: +getComputedStyle(h).opacity, text: (h.querySelector('.flux3-dochead-n') || {}).textContent || '' } : null; })(),
       progressBar: !!document.querySelector('.desk-frame-instrument .mode-progress'),
       idleLayer: !!document.querySelector('[data-flux3-idle]'), meter: !!document.querySelector('.glitch-meter-layer'),
       idleLive: document.querySelectorAll('[data-flux3-idle] .flux3-idle-word').length,
@@ -168,7 +171,9 @@ const MUTANTS = {
   //   gutterwork: [/=700,(\w+)=72,(\w+)=26,(\w+)=24/g, '=0,$1=72,$2=26,$3=24'],
   // SUPERSEDED (#145: the ports' own top constant is gone with the move, so the run of constants is one shorter), the original verbatim:
   // gutterwork: [/=700,([\w$]+)=72,([\w$]+)=26,([\w$]+)=24/g, '=0,$1=72,$2=26,$3=24'],
-  gutterwork: [/=700,([\w$]+)=26,([\w$]+)=24/g, '=0,$1=26,$2=24'],
+  // SUPERSEDED (Nov 30, the ladder and its GUTTER_GAP are gone, so the run of constants is one shorter again), verbatim:
+  // gutterwork: [/=700,([\w$]+)=26,([\w$]+)=24/g, '=0,$1=26,$2=24'],
+  gutterwork: [/=700,([\w$]+)=26\b/g, '=0,$1=26'],
   // PARKED, SUPERSEDED (Nov 12, the gutterwork fault: a minifier name may contain $, which \w does not match, so an anchor can land 0 times on a later build). The five originals, verbatim:
   // rate: [/=45,(\w+)=180,(\w+)=900,/g, '=45,$1=180,$2=0,'],
   // stop: [/\(\)=>\{(\w+)=performance\.now\(\),(\w+)\.size&&(\w+)\(\)\}/g, '()=>{$1=performance.now()}'],
@@ -294,9 +299,13 @@ try { await withHarness(async (app) => {
     }
   }
   const on0 = reads['on|dark|1920'].a, off0 = reads['off|dark|1920'].a;
-  ok('P flag on: the gutter (a row per paragraph), the ports (one per link), the Glitch bar in the lane (no ProgressBar), the idle layer',
-    on0.flag && on0.mode === 'draft' && on0.gutter && on0.gutter.rows.length === 4 && on0.ports && on0.ports.list.length === 2 && nLinks0 === 2 && on0.glitchbar && !on0.progressBar && on0.idleLayer,
-    JSON.stringify({ mode: on0.mode, rows: on0.gutter && on0.gutter.rows.length, ports: on0.ports && on0.ports.list.length, nLinks0, glitchbar: !!on0.glitchbar, progressBar: on0.progressBar, idle: on0.idleLayer }));
+  // SUPERSEDED (Nick, Nov 30, claude/nov30-review-plan.md section 5: drop the WORDS ladder down the left edge; the counting stays, in the page header). The original, verbatim:
+  // ok('P flag on: the gutter (a row per paragraph), the ports (one per link), the Glitch bar in the lane (no ProgressBar), the idle layer',
+  //   on0.flag && on0.mode === 'draft' && on0.gutter && on0.gutter.rows.length === 4 && on0.ports && on0.ports.list.length === 2 && nLinks0 === 2 && on0.glitchbar && !on0.progressBar && on0.idleLayer,
+  //   JSON.stringify({ mode: on0.mode, rows: on0.gutter && on0.gutter.rows.length, ports: on0.ports && on0.ports.list.length, nLinks0, glitchbar: !!on0.glitchbar, progressBar: on0.progressBar, idle: on0.idleLayer }));
+  ok('P2 [successor] flag on: the page header (no words-per-block ladder), the ports (one per link), the Glitch bar in the lane (no ProgressBar), the idle layer',
+    on0.flag && on0.mode === 'draft' && !on0.gutter && !!on0.head && on0.ports && on0.ports.list.length === 2 && nLinks0 === 2 && on0.glitchbar && !on0.progressBar && on0.idleLayer,
+    JSON.stringify({ mode: on0.mode, gutter: !!on0.gutter, head: on0.head, ports: on0.ports && on0.ports.list.length, nLinks0, glitchbar: !!on0.glitchbar, progressBar: on0.progressBar, idle: on0.idleLayer }));
   ok('OFF flag off: no gutter, no ports, no Glitch bar, no idle layer; the ProgressBar is in the lane',
     !off0.flag && off0.mode === 'draft' && !off0.gutter && !off0.ports && !off0.glitchbar && off0.progressBar && !off0.idleLayer,
     JSON.stringify({ gutter: !!off0.gutter, ports: !!off0.ports, glitchbar: !!off0.glitchbar, progressBar: off0.progressBar, idle: off0.idleLayer }));
@@ -312,12 +321,18 @@ try { await withHarness(async (app) => {
   ok(`R coverage: ${rCells}/4 cells compared`, rCells === 4);
 
   // ---- GUTTER / PORTS (dark 1920) ----------------------------------------------------------------------------------------------------------------
+  // SUPERSEDED (Nick, Nov 30, claude/nov30-review-plan.md section 5: drop the WORDS ladder down the left edge; the counting stays, in the page header). The original, verbatim:
+  // const expect = PARAS.filter((p) => p.trim()).map((p, i) => ({ n: i + 1, words: goalWords(p) }));
+  // const G = on0.gutter;
+  // const rowsOk = G && G.rows.length === expect.length && G.rows.every((r, i) => r.n === expect[i].n && new RegExp(`^0?${expect[i].n} · ${expect[i].words} words?$`).test(r.text.trim())
+  //   && Math.abs(r.top - on0.paras[i].top) <= 2 && r.right <= on0.page.x - 20);
+  // ok('GUTTER every paragraph\'s row: its number and its words, beside its first line (+-2 px), outside the page\'s left edge', rowsOk,
+  //   JSON.stringify({ expect, rows: G && G.rows, paras: on0.paras.map((p) => p.top), pageX: on0.page.x }));
   const expect = PARAS.filter((p) => p.trim()).map((p, i) => ({ n: i + 1, words: goalWords(p) }));
-  const G = on0.gutter;
-  const rowsOk = G && G.rows.length === expect.length && G.rows.every((r, i) => r.n === expect[i].n && new RegExp(`^0?${expect[i].n} · ${expect[i].words} words?$`).test(r.text.trim())
-    && Math.abs(r.top - on0.paras[i].top) <= 2 && r.right <= on0.page.x - 20);
-  ok('GUTTER every paragraph\'s row: its number and its words, beside its first line (+-2 px), outside the page\'s left edge', rowsOk,
-    JSON.stringify({ expect, rows: G && G.rows, paras: on0.paras.map((p) => p.top), pageX: on0.page.x }));
+  const totalWords = expect.reduce((a, e) => a + e.words, 0);
+  const headCounts = (h) => { const m = /(\d+)\s+words?\b.*?(\d+)\s+blocks?\b/i.exec((h && h.text) || ''); return m ? [+m[1], +m[2]] : null; };
+  ok('LADDER-GONE [successor of GUTTER] no paragraph row beside the page; the header counts every paragraph\'s words and blocks',
+    !on0.gutter && same(headCounts(on0.head), [totalWords, expect.length]), JSON.stringify({ want: [totalWords, expect.length], head: on0.head }));
   const P = on0.ports;
   const pageRight = on0.page.x + on0.page.w;
   // PARKED, SUPERSEDED Nov 24 (#125, Fable's 11:15 rule: "no control overlaps another control, the page, or its corner marks"; a straddling port
@@ -360,22 +375,34 @@ try { await withHarness(async (app) => {
     await app.mouseMove(400, 500); await app.mouseMove(30, 520); await sleep(700);
     await sleep(1600);
     const back = await st();
-    const r = { keys: span.n, measuresFirst: s0.gutter && s0.gutter.measures, measuresMid: mid && mid.gutter && mid.gutter.measures, measuresLast: last.gutter && last.gutter.measures,
-      measuresAfter: after.gutter && after.gutter.measures, opMid: mid && mid.gutter && [mid.gutter.op, mid.ports && mid.ports.op, mid.chrome], opAfter: after.gutter && [after.gutter.op, after.ports && after.ports.op, after.chrome],
-      opBack: back.gutter && [back.gutter.op, back.ports && back.ports.op, back.chrome],
+    // SUPERSEDED (Nick, Nov 30, claude/nov30-review-plan.md section 5: drop the WORDS ladder down the left edge; the counting stays, in the page header). The original, verbatim:
+    // const r = { keys: span.n, measuresFirst: s0.gutter && s0.gutter.measures, measuresMid: mid && mid.gutter && mid.gutter.measures, measuresLast: last.gutter && last.gutter.measures,
+    //   measuresAfter: after.gutter && after.gutter.measures, opMid: mid && mid.gutter && [mid.gutter.op, mid.ports && mid.ports.op, mid.chrome], opAfter: after.gutter && [after.gutter.op, after.ports && after.ports.op, after.chrome],
+    //   opBack: back.gutter && [back.gutter.op, back.ports && back.ports.op, back.chrome],
+    //   filled: [s0.glitchbar && s0.glitchbar.filled, after.glitchbar && after.glitchbar.filled], glitchDuring, glitchAfter: glitchAfter.length, grants: grants.length, grantsPerSec: maxIn1s(grants),
+    //   lastRowWords: after.gutter && after.gutter.rows.slice(-1)[0] };
+    const op = (o) => o && o.head && [o.head.op, o.ports && o.ports.op, o.chrome];
+    const wordsOf = (o) => { const m = /(\d+)\s+words?\b/i.exec((o && o.head && o.head.text) || ''); return m ? +m[1] : null; };
+    const r = { keys: span.n, measuresFirst: s0.frame, measuresMid: mid && mid.frame, measuresLast: last.frame, measuresAfter: after.frame, opMid: op(mid), opAfter: op(after), opBack: op(back),
       filled: [s0.glitchbar && s0.glitchbar.filled, after.glitchbar && after.glitchbar.filled], glitchDuring, glitchAfter: glitchAfter.length, grants: grants.length, grantsPerSec: maxIn1s(grants),
-      lastRowWords: after.gutter && after.gutter.rows.slice(-1)[0] };
+      words: [wordsOf(s0), wordsOf(after)] };
     r.zeroWork = r.measuresFirst === r.measuresLast && r.measuresMid === r.measuresFirst;
     r.pass = r.keys >= 120 && r.zeroWork && glitchDuring === 0;
     return r;
   };
   const Ty = await testType();
-  ok(`TYPE zero work while ${Ty.keys} keys land: the gutter measured nothing (first key to last), the Glitch bar changed no glyph`, Ty.pass, JSON.stringify(Ty));
+  // SUPERSEDED (Nick, Nov 30, claude/nov30-review-plan.md section 5: drop the WORDS ladder down the left edge; the counting stays, in the page header). The original, verbatim:
+  // ok(`TYPE zero work while ${Ty.keys} keys land: the gutter measured nothing (first key to last), the Glitch bar changed no glyph`, Ty.pass, JSON.stringify(Ty));
+  ok(`TYPE2 [successor] zero work while ${Ty.keys} keys land: the page was measured nothing (first key to last), the Glitch bar changed no glyph`, Ty.pass && Ty.measuresFirst > 0, JSON.stringify(Ty));
   // the recede rule is the page's own (data-chrome-receded: away while she types, back on her intent): the gutter and the ports move WITH the
   // page's chrome (its readouts) - at 0 together while she types, still together after the pause, and back together when she reaches
   const together = (o) => !!o && o[0] === o[2] && o[1] === o[2];
-  ok('TYPE the recede rule: the gutter and the ports go and come back with the page\'s own chrome (0 while she types, back when she reaches), and are measured again on the pause (her new words counted)',
-    together(Ty.opMid) && Ty.opMid[2] === 0 && together(Ty.opAfter) && together(Ty.opBack) && Ty.opBack[2] === 1 && Ty.measuresAfter > Ty.measuresLast && Ty.lastRowWords && /\b3[34] words$/.test(Ty.lastRowWords.text.trim()),
+  // SUPERSEDED (Nick, Nov 30, claude/nov30-review-plan.md section 5: drop the WORDS ladder down the left edge; the counting stays, in the page header). The original, verbatim:
+  // ok('TYPE the recede rule: the gutter and the ports go and come back with the page\'s own chrome (0 while she types, back when she reaches), and are measured again on the pause (her new words counted)',
+  //   together(Ty.opMid) && Ty.opMid[2] === 0 && together(Ty.opAfter) && together(Ty.opBack) && Ty.opBack[2] === 1 && Ty.measuresAfter > Ty.measuresLast && Ty.lastRowWords && /\b3[34] words$/.test(Ty.lastRowWords.text.trim()),
+  //   JSON.stringify(Ty));
+  ok('TYPE2 [successor] the recede rule: the header and the ports go and come back with the page\'s own chrome (0 while she types, back when she reaches), and the page is measured again on the pause (her 20 new words counted)',
+    together(Ty.opMid) && Ty.opMid[2] === 0 && together(Ty.opAfter) && together(Ty.opBack) && Ty.opBack[2] === 1 && Ty.measuresAfter > Ty.measuresLast && Ty.words[1] - Ty.words[0] === 20,
     JSON.stringify(Ty));
   ok('TYPE the unit she filled glitches on the pause and resolves, every change granted by the flash budget, at most 3 in any second',
     Ty.filled[0] === 2 && Ty.filled[1] === 3 && Ty.glitchAfter >= 1 && Ty.grants >= 1 && Ty.grantsPerSec <= 3, JSON.stringify(Ty));
@@ -386,9 +413,12 @@ try { await withHarness(async (app) => {
   const scrolled = await ev("(() => { const s = document.querySelector('.mode-page .mode-scroll'); if (!s || s.scrollHeight <= s.clientHeight + 60) return false; s.scrollTop = 60; return true; })()");
   await sleep(700);
   const gs = await st();
-  const row1 = gs.gutter && gs.gutter.rows[0];
-  ok('GUTTER a paragraph scrolled past the top keeps its row at the text\'s top edge (never above the page\'s text)',
-    scrolled && !!row1 && gs.scrollTop !== null && row1.top >= gs.scrollTop - 1 && row1.top <= gs.scrollTop + 4, JSON.stringify({ scrolled, row1, scrollTop: gs.scrollTop }));
+  // SUPERSEDED (Nick, Nov 30, claude/nov30-review-plan.md section 5: drop the WORDS ladder down the left edge; the counting stays, in the page header). The original, verbatim:
+  // const row1 = gs.gutter && gs.gutter.rows[0];
+  // ok('GUTTER a paragraph scrolled past the top keeps its row at the text\'s top edge (never above the page\'s text)',
+  //   scrolled && !!row1 && gs.scrollTop !== null && row1.top >= gs.scrollTop - 1 && row1.top <= gs.scrollTop + 4, JSON.stringify({ scrolled, row1, scrollTop: gs.scrollTop }));
+  ok('LADDER-GONE-SCROLL [successor of the scrolled row] scrolled past her first line: no row beside the page, and the header still counts every block',
+    scrolled && !gs.gutter && !!gs.head && /\bblocks?\b/i.test(gs.head.text), JSON.stringify({ scrolled, head: gs.head, gutter: !!gs.gutter }));
   await ev("(() => { const e = document.querySelector('.forward-only-editor'); if (!e) return; e.focus(); const s = getSelection(); s.selectAllChildren(e); s.collapseToEnd(); })()");
   await ev('window.__f3.watchBar()');
   for (const ch of ' done ok') { await app.typeKeys(ch); await sleep(60); }
@@ -554,14 +584,18 @@ try { await withHarness(async (app) => {
         head: box && getComputedStyle(box.querySelector('.flux3-port-head')).color, unitFg: unit && getComputedStyle(unit).color, unitBg: unit && getComputedStyle(unit).backgroundColor,
         cnt: cnt && getComputedStyle(cnt).color, cntBg: cnt ? bgOf(cnt) : null };
     })()`);
-    const n = { gutter: ratio(c.gutter, c.room, c.room), gutterN: ratio(c.gutterN, c.room, c.room), act: ratio(c.act, c.boxBg, c.room), head: ratio(c.head, c.boxBg, c.room),
-      unit: ratio(c.unitFg, c.unitBg, c.room), count: ratio(c.cnt, c.cntBg, c.cntBg) };
+    // SUPERSEDED (Nick, Nov 30, claude/nov30-review-plan.md section 5: drop the WORDS ladder down the left edge; the counting stays, in the page header). The original, verbatim:
+    // const n = { gutter: ratio(c.gutter, c.room, c.room), gutterN: ratio(c.gutterN, c.room, c.room), act: ratio(c.act, c.boxBg, c.room), head: ratio(c.head, c.boxBg, c.room),
+    //   unit: ratio(c.unitFg, c.unitBg, c.room), count: ratio(c.cnt, c.cntBg, c.cntBg) };
+    const n = { act: ratio(c.act, c.boxBg, c.room), head: ratio(c.head, c.boxBg, c.room), unit: ratio(c.unitFg, c.unitBg, c.room), count: ratio(c.cnt, c.cntBg, c.cntBg) };   // [Nov 30] no gutter to read
     return { n, raw: c, pass: Object.values(n).every((v) => v >= 4.5) };
   };
   for (const tone of TONES) {
     const c = await contrast(tone);
     console.log(`CONTRAST ${tone} ${JSON.stringify(c.n)}`);
-    ok(`C [${tone}] the gutter, the port box, the Glitch bar's letters and count: >= 4.5:1`, c.pass, JSON.stringify(c));
+    // SUPERSEDED (Nick, Nov 30, claude/nov30-review-plan.md section 5: drop the WORDS ladder down the left edge; the counting stays, in the page header). The original, verbatim:
+    // ok(`C [${tone}] the gutter, the port box, the Glitch bar's letters and count: >= 4.5:1`, c.pass, JSON.stringify(c));
+    ok(`C2 [successor] [${tone}] the port box, the Glitch bar's letters and count: >= 4.5:1`, c.pass, JSON.stringify(c));
   }
 
   // ---- the mutants, each landed in the served bundle ----------------------------------------------------------------------------------------------
@@ -572,7 +606,7 @@ try { await withHarness(async (app) => {
   ok('MUT-PAUSE (landed) the Glitch bar not waiting for the pause: TYPE fails (a glyph changed while keys landed)', mP.landed === 1 && mP.glitchDuring > 0, JSON.stringify({ landed: mP.landed, glitchDuring: mP.glitchDuring }));
   const mW = await withMutant('gutterwork', testType);
   ok('MUT-GUTTERWORK-ANCHOR the gutterwork mutant\'s anchor matched exactly once in the served bundle (a miss is a fault of the instrument, not a verdict on the product)', mW.landed === 1, JSON.stringify({ landed: mW.landed }));
-  ok('MUT-GUTTERWORK (landed) the gutter measuring on every change: TYPE fails (it measured while keys landed)', mW.landed === 1 && !mW.zeroWork, JSON.stringify({ landed: mW.landed, m: [mW.measuresFirst, mW.measuresMid, mW.measuresLast] }));
+  ok('MUT-GUTTERWORK (landed) the page measuring on every change: TYPE fails (it measured while keys landed)', mW.landed === 1 && !mW.zeroWork, JSON.stringify({ landed: mW.landed, m: [mW.measuresFirst, mW.measuresMid, mW.measuresLast] }));
   const mR = await withMutant('rate', () => testIdle({ stop: false }));
   ok('MUT-RATE-ANCHOR the rate mutant\'s anchor matched exactly once in the served bundle (a miss is a fault of the instrument, not a verdict on the product)', mR.landed === 1, JSON.stringify({ landed: mR.landed }));
   ok('MUT-RATE (landed) the idle glitch\'s gap at 0: IDLE fails (more than 3 changes in a second)', mR.landed === 1 && mR.maxPerSec > 3, JSON.stringify(mR));
