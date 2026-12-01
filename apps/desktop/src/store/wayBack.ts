@@ -24,6 +24,12 @@ export function getWayBack(): WayBackSession | null {
   } catch { return null; }
 }
 
+// the return chip's press, held in memory until the page it names has opened: that arrival is a return, not a fresh opening (PageEditor's Journal rule reads it)
+let asked: string | null = null;
+export function askReturn(entryId: string): void { asked = entryId; }
+export const askedReturn = (): string | null => asked;
+export function clearAskedReturn(): void { asked = null; }
+
 export function clearWayBack(): void {
   try { sessionStorage.removeItem(KEY); } catch { /* best-effort */ }
 }
