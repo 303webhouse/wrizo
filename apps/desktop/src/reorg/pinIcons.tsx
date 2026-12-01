@@ -8,7 +8,8 @@ const svg = (children: ReactNode, size: number, filled = false) => (
 );
 
 const SHAPES: Record<PinIcon, ReactNode> = {
-  quill: <><path d="M5 19c2-8 7-13 14-14-1 7-5 12-12 12" /><path d="M5 19l8-8" /></>,
+  // the quill is its nib, so it is not taken for the leaf
+  quill: <><path d="M12 3l6 9-3 6H9l-3-6z" /><path d="M12 3v8" /><circle cx="12" cy="12.5" r="1.5" /><path d="M9 21h6" /></>,
   map: <><path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2z" /><path d="M9 4v14M15 6v14" /></>,
   page: <><path d="M7 3h7l4 4v14H7z" /><path d="M14 3v4h4" /></>,
   book: <><path d="M6 4h12v16H6z" /><path d="M9 4v16M12 8h3" /></>,

@@ -8,6 +8,7 @@
 //   P7  clicking a Page pin takes her there, with one tap back
 //   P8  Unpin takes it away; her first page, unpinned, is not pinned again after a reload
 //   T1  Arbor and Flux draw the same pins and open the same menu
+//   F1  at 1536 x 706, in each theme, the doors and the foot keep the heights they have with no pin, and the pin is seen whole
 // Run (the Actions harness):  node apps/desktop/scripts/harness/pin-menu.mjs
 import { withHarness } from '../runtime-verify.mjs';
 
@@ -107,17 +108,29 @@ await withHarness(async (app) => {
   const u2 = (await app.evalJs(PINS)).map((p) => p.id).join();
   ok('P8 Unpin takes it away, and her first page is not pinned again', u1 === 'bd-1,pg-2' && u2 === u1, { u1, u2 });
 
+  // the doors' and the foot's heights, and whether the first pin's box stands whole inside the pin run
+  const FIT = "(() => { const rail = document.querySelector('[data-reorg-rail]'); const h = () => [...rail.querySelectorAll('.wz-reorg-doors .wz-strip-item, .wz-strip-foot .wz-strip-item')].map((b) => Math.round(b.getBoundingClientRect().height)).join(); const run = rail.querySelector('.wz-reorg-pins'); const box = run?.querySelector('.wz-reorg-box'); const rr = run?.getBoundingClientRect(), br = box?.getBoundingClientRect(); const withPin = h(); const whole = !!br && br.height > 20 && br.top >= rr.top - 0.5 && br.bottom <= rr.bottom + 0.5; if (run) run.style.display = 'none'; const without = h(); if (run) run.style.display = ''; const foot = rail.querySelector('.wz-strip-foot').getBoundingClientRect().bottom; return { withPin, without, whole, foot, inner: innerHeight }; })()";
+  await app.emulateDpr(1, 1536, 706);
+  for (const [theme, name] of [['machina', 'Machina'], ['plateau', 'Arbor'], ['flux', 'Flux']]) {
+    await load(app, theme);
+    // one pin, as on her first day: the other Page's pin comes off (in the first theme; the rail keeps it off)
+    if (theme === 'machina') { await rightClick(app, cell('pg-2')); await click(app, '[data-pin-menu] [data-pin-unpin]', 700); }
+    const fit = await app.evalJs(FIT);
+    ok(`F1 ${name} at 1536 x 706: the doors and the foot keep their heights with a pin on the rail, and the pin is seen whole`, fit.withPin === fit.without && fit.whole && fit.foot <= fit.inner, fit);
+  }
+  await app.emulateDpr(1, 1536, 864);
+
   for (const [theme, name] of [['plateau', 'Arbor'], ['flux', 'Flux']]) {
     await load(app, theme);
     const pins = (await app.evalJs(PINS)).map((p) => p.id).join();
     await rightClick(app, cell('bd-1'));
     const menu = await app.evalJs(MENU);
     await escape(app);
-    ok(`T1 ${name} draws the same pins and opens the same menu`, pins === 'bd-1,pg-2' && !!menu && menu.icons.length === 8 && menu.swatches >= 5 && menu.plus && menu.on, { pins, menu });
+    ok(`T1 ${name} draws the same pins and opens the same menu`, pins === 'bd-1' && !!menu && menu.icons.length === 8 && menu.swatches >= 5 && menu.plus && menu.on, { pins, menu });
   }
 });
 
-const EXPECTED = 10;
+const EXPECTED = 13;
 const pass = checks.length === EXPECTED && checks.every((c) => c.pass);
 console.log(pass
   ? `\nPIN-MENU VERIFY: PASS (${checks.length} checks)`
