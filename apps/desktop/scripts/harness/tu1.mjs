@@ -640,9 +640,13 @@ await withHarness(async (app) => {
   await app.evalJs("document.querySelector('.wz-tutor-convo-send').click()");
   await sleep(500);
   const afterSend = await rawEntry(app, convoPageId);
-  ok("S5 conversation: the writer's own message persists immediately (never lost even when the model is unreachable)",
-    afterSend?.tutor?.messages?.length >= 1 && afterSend.tutor.messages[0].role === 'writer' && afterSend.tutor.messages[0].text.includes('storm'),
-    JSON.stringify(afterSend?.tutor));
+  // SUPERSEDED (TUTOR-B, Dec 2; Nick, Dec 1, 3:26 pm, placed by Fable Dec 2, 5:03 am: only formal feedback is kept on the Page; general talk is held in memory for the visit and never written. The original, verbatim:)
+  //   ok("S5 conversation: the writer's own message persists immediately (never lost even when the model is unreachable)",
+  //     afterSend?.tutor?.messages?.length >= 1 && afterSend.tutor.messages[0].role === 'writer' && afterSend.tutor.messages[0].text.includes('storm'),
+  //     JSON.stringify(afterSend?.tutor));
+  const drawnAtOnce = await app.evalJs("document.querySelector('.wz-tutor-convo-log').innerText");
+  ok("S5 conversation: the writer's own message is drawn at once (never lost even when the model is unreachable) and, as general talk, is NOT written to the Page",
+    drawnAtOnce.includes('storm') && !afterSend?.tutor, JSON.stringify({ drawnAtOnce, tutor: afterSend?.tutor }));
   const statusText = await app.evalJs("document.querySelector('.wz-tutor-convo-status')?.textContent || ''");
   ok('S5 conversation: unconfigured/unreachable renders exactly one quiet status line (never a crash, never silent)',
     statusText.length > 0, statusText);
@@ -658,8 +662,11 @@ await withHarness(async (app) => {
   await sleep(250);
   await openTutor(app);
   const logAfterReload = await app.evalJs("document.querySelector('.wz-tutor-convo-log').innerText");
-  ok("S6: the thread survives a reload (the writer's message is still there)",
-    logAfterReload.includes('storm'), logAfterReload);
+  // SUPERSEDED (TUTOR-B, Dec 2; Nick, Dec 1, 3:26 pm, placed by Fable Dec 2, 5:03 am: only formal feedback is kept on the Page; general talk is held in memory for the visit and never written. The original, verbatim:)
+  //   ok("S6: the thread survives a reload (the writer's message is still there)",
+  //     logAfterReload.includes('storm'), logAfterReload);
+  ok('S6: after a reload (she left the Page) the general talk is gone, as it was never written',
+    !logAfterReload.includes('storm'), logAfterReload);
 
   // ==========================================================================
   // S1 — the grandfather clause: a null-tutor legacy fixture stays byte-
@@ -710,8 +717,11 @@ await withHarness(async (app) => {
   await app.evalJs("document.querySelector('.wz-tutor-convo-send').click()");
   await sleep(400);
   const legacyAfterFirstMessage = await rawEntry(app, 'tu1-legacy');
-  ok('Grandfather: the field is born on the FIRST real message, never a moment sooner, and holds exactly one message',
-    legacyAfterFirstMessage?.tutor?.messages?.length === 1, JSON.stringify(legacyAfterFirstMessage?.tutor));
+  // SUPERSEDED (TUTOR-B, Dec 2; Nick, Dec 1, 3:26 pm, placed by Fable Dec 2, 5:03 am: only formal feedback is kept on the Page; general talk is held in memory for the visit and never written. The original, verbatim:)
+  //   ok('Grandfather: the field is born on the FIRST real message, never a moment sooner, and holds exactly one message',
+  //     legacyAfterFirstMessage?.tutor?.messages?.length === 1, JSON.stringify(legacyAfterFirstMessage?.tutor));
+  ok('Grandfather: a first GENERAL message leaves the page with no tutor key (the field is born only on kept formal feedback: ai-history-dec2.mjs H1)',
+    !('tutor' in (legacyAfterFirstMessage ?? {})), JSON.stringify(legacyAfterFirstMessage?.tutor));
 
   return checks;
 });

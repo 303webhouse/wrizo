@@ -21,12 +21,18 @@ const listeners = new Set<() => void>();
 let version = 0;
 const bump = (): void => { version += 1; listeners.forEach((l) => { try { l(); } catch { /* a listener never breaks the talk */ } }); };
 
+// How much of the Page the Tutor has read THIS VISIT. The cursor on a kept thread (journal_entries.tutor.lastRead) only exists when feedback is kept, so a visit of general talk keeps its own, in memory,
+// and the next ask sends only what she has written since, as it always has. It goes with the talk.
+const cursors = new Map<string, { at: string; chars: number }>();
+export const visitCursor = (entryId: string): { at: string; chars: number } | undefined => cursors.get(entryId);
+export function setVisitCursor(entryId: string, chars: number): void { cursors.set(entryId, { at: new Date().toISOString(), chars }); }
+
 export const talkOf = (entryId: string): readonly TutorMessage[] => talk.get(entryId) ?? [];
 export function holdTalk(entryId: string, m: TutorMessage): void { talk.set(entryId, [...talkOf(entryId), m]); bump(); }
 /** She left this Page: its general talk goes. */
-export function clearTalk(entryId: string): void { if (talk.delete(entryId)) bump(); }
+export function clearTalk(entryId: string): void { cursors.delete(entryId); if (talk.delete(entryId)) bump(); }
 /** She signed out: all of it goes. */
-export function clearAllTalk(): void { if (talk.size) { talk.clear(); bump(); } }
+export function clearAllTalk(): void { cursors.clear(); if (talk.size) { talk.clear(); bump(); } }
 export const subscribeTalk = (l: () => void): (() => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
 export const talkVersion = (): number => version;
 

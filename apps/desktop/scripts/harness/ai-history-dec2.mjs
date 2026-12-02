@@ -61,7 +61,7 @@ const openFeedback = async (app) => {
   if ((await read(app, TABS)).includes('tutor')) { await click(app, '#wz-tutor-tab-tutor'); await sleep(600); }
 };
 const sendText = async (app, text) => {
-  await app.evalJs(`(() => { const t = document.querySelector('.wz-tutor-convo-input'); if (!t) return false; const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set; set.call(t, ${J(text)}); t.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`);
+  await app.evalJs(`(() => { const t = document.querySelector('.wz-tutor-convo-input'); if (!t) return false; const set = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(t), 'value').set; set.call(t, ${J(text)}); t.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`);
   await sleep(300);
   await click(app, '.wz-tutor-convo-send');
   await sleep(1400);

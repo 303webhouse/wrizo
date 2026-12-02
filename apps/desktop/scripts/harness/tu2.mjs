@@ -347,8 +347,19 @@ await withHarness(async (app) => {
     await app.evalJs("document.querySelector('.wz-tutor-convo-send').click()");
     await sleep(400);
     const afterSuccess = await rawEntry(app, pageId);
-    ok('Cursor: advances to the page\'s current length ONLY on a successful send',
-      afterSuccess?.tutor?.lastRead?.chars === pageTextLen, JSON.stringify({ got: afterSuccess?.tutor?.lastRead, expected: pageTextLen }));
+    // SUPERSEDED (TUTOR-B, Dec 2; Nick, Dec 1, 3:26 pm, placed by Fable Dec 2, 5:03 am: general talk is never written to the Page, so a visit of it keeps its read cursor in memory and a kept thread keeps it on the record. The original, verbatim:)
+    //   ok('Cursor: advances to the page\'s current length ONLY on a successful send',
+    //     afterSuccess?.tutor?.lastRead?.chars === pageTextLen, JSON.stringify({ got: afterSuccess?.tutor?.lastRead, expected: pageTextLen }));
+    // read on the wire: the success after the failure carried the WHOLE page (the failed send moved nothing), and the next send, with nothing new written, carries no delta (the success moved it)
+    const successBody = await lastTutorBody(app);
+    await app.evalJs("document.querySelector('.wz-tutor-convo-input').focus()");
+    await app.typeKeys('And once more, nothing new.');
+    await app.evalJs("document.querySelector('.wz-tutor-convo-send').click()");
+    await sleep(400);
+    const afterSuccessBody = await lastTutorBody(app);
+    ok('Cursor: advances to the page\'s current length ONLY on a successful send (read on the wire; general talk writes no cursor to the Page)',
+      typeof successBody?.delta === 'string' && successBody.delta.includes('advance-only-on-success') && !('delta' in (afterSuccessBody ?? {})) && !afterSuccess?.tutor,
+      JSON.stringify({ first: successBody?.delta?.length, second: afterSuccessBody, tutor: afterSuccess?.tutor }));
 
     // ========================================================================
     // CURSOR — persists across a reload/restart simulation.
@@ -358,9 +369,12 @@ await withHarness(async (app) => {
     await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'cursor-persistence page reloaded' });
     await sleep(250);
     const afterReload = await rawEntry(app, pageId);
-    ok('Cursor: persists across a reload/restart simulation — the SAME lastRead survives, byte-identical',
-      afterReload?.tutor?.lastRead?.chars === pageTextLen && afterReload?.tutor?.lastRead?.at === afterSuccess?.tutor?.lastRead?.at,
-      JSON.stringify(afterReload?.tutor?.lastRead));
+    // SUPERSEDED (TUTOR-B, Dec 2; Nick, Dec 1, 3:26 pm, placed by Fable Dec 2, 5:03 am: general talk is never written to the Page, so a visit of it keeps its read cursor in memory and a kept thread keeps it on the record. The original, verbatim:)
+    //   ok('Cursor: persists across a reload/restart simulation — the SAME lastRead survives, byte-identical',
+    //     afterReload?.tutor?.lastRead?.chars === pageTextLen && afterReload?.tutor?.lastRead?.at === afterSuccess?.tutor?.lastRead?.at,
+    //     JSON.stringify(afterReload?.tutor?.lastRead));
+    ok('Cursor: a reload (she left the Page) leaves no cursor behind for general talk: the Page still carries no tutor key',
+      !afterReload?.tutor, JSON.stringify(afterReload?.tutor));
   }
 
   // ==========================================================================

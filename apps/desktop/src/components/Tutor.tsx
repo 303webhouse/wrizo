@@ -35,7 +35,7 @@ import { reorgFor, themeHas } from '../reorg/themeGate';
 import { isJournalPage } from '../reorg/railData';
 import { usePublishing } from '../reorg/publishPick';
 import { useNoAi } from '../store/noAi';
-import { clearTalk, exchangeIds, exchangeText, holdTalk, isKept, routeMessage, subscribeTalk, talkVersion, threadOf } from '../store/tutorTalk';
+import { clearTalk, exchangeIds, exchangeText, holdTalk, isKept, routeMessage, setVisitCursor, subscribeTalk, talkVersion, threadOf, visitCursor } from '../store/tutorTalk';
 import type { TutorMessage } from '../types';
 import { FeedbackLenses } from '../reorg/backMenu/LensPanel';
 import { SplitHost } from '../reorg/split/SplitHost';
@@ -844,7 +844,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText 
     // provenance obviously tied to "what the Tutor had read as of the
     // moment the writer hit send," not an incidental side effect of
     // append ordering).
-    const lastRead = getJournalEntry(entry.id)?.tutor?.lastRead;
+    const lastRead = visitCursor(entry.id) ?? getJournalEntry(entry.id)?.tutor?.lastRead;   // this visit's cursor first (general talk keeps no thread), else the kept thread's
     const { delta, truncated } = assembleTutorDelta(pageText, lastRead);
     if (truncated) setDeltaTruncated(true);
     // the standing draw commits into the thread here, just ahead of the writer's message, so the model sees the spur it answers; a send does not refill the deck [Tutor §31]
@@ -896,7 +896,8 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText 
       // above, and never pre-emptively before the call. `pageText` is
       // this render's own live prop, the same value `assembleTutorDelta`
       // just read from above.
-      advanceTutorCursor(entry.id, pageText.length);
+      advanceTutorCursor(entry.id, pageText.length);   // a no-op unless the Page keeps a thread
+      setVisitCursor(entry.id, pageText.length);
       // TU2 S5 — the session meter. `result.usage`/`result.model` are only
       // ever set on tutor.ts's own success branch (see api.ts's own
       // comment), so this is naturally absent on the offline/error paths

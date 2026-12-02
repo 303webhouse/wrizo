@@ -52,7 +52,11 @@ const replyBlockMatch = tutorSrc.match(/if \(result\.reply\) \{\r?\n([\s\S]*?)\r
 ok('A8: the one call lives inside the result.reply success branch, between the tutor-role append and advanceTutorCursor — never beside the WRITER\'s own message append, never in the draw/offline/error branches',
   !!replyBlockMatch && /setReplyAnnouncement\(result\.reply\)/.test(replyBlockMatch[1]),
   replyBlockMatch ? replyBlockMatch[1].trim() : 'block not found');
-const writerAppendLine = tutorSrc.split(/\r?\n/).find((l) => l.includes('appendTutorMessage(entry.id, writerMsg)'));
+// SUPERSEDED (TUTOR-B, Dec 2; Nick, Dec 1, 3:26 pm, placed by Fable Dec 2, 5:03 am: a message is now routed, kept or held, through say(), so the writer's own append is that call). The original, verbatim:
+//   const writerAppendLine = tutorSrc.split(/\r?\n/).find((l) => l.includes('appendTutorMessage(entry.id, writerMsg)'));
+//   ok('A8: the writer\'s own message append (a separate line, earlier in the same function) does NOT also set the announcement — confirmed by reading that exact line in isolation',
+//     !!writerAppendLine && !writerAppendLine.includes('setReplyAnnouncement'), writerAppendLine ?? 'line not found');
+const writerAppendLine = tutorSrc.split(/\r?\n/).find((l) => l.includes('say(writerMsg)'));
 ok('A8: the writer\'s own message append (a separate line, earlier in the same function) does NOT also set the announcement — confirmed by reading that exact line in isolation',
   !!writerAppendLine && !writerAppendLine.includes('setReplyAnnouncement'), writerAppendLine ?? 'line not found');
 
