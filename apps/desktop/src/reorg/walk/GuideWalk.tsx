@@ -20,6 +20,7 @@ import { ScenesPopover } from '../../components/ScenesPopover';
 import { docNameOf, planOfPage, stepsOfPage, type PlanOfPage } from './walkData';
 import { walkPageRect } from './pageRect';
 import { WalkAi } from './WalkAi';
+import { useNoAi } from '../../store/noAi';
 
 // THE GUIDE AS A WALK (PRESETS-B, Nov 25; Fable 7:10 pm; the Wrizors' guide-walk frames): one step of her Plan at a time, in a card OVER the page. PAGE IS PRIMARY: the page is never moved or unmounted; the card is
 // placed from the page's own rectangle (40 px wider than the page). THE PLAN IS THE PROGRESS: every step, note, mark and skip is a card of the page's own Plan board, written through the board's own save, the
@@ -324,7 +325,8 @@ export function GuideWalk({ pageId, onLeave, onDone, onWrite }: GuideWalkProps) 
   const structure = structureOfPlan(planCards, t);
   const note = structure ? STRUCTURE_NOTES[structure.id] : undefined;
   // the AI is offered for a Plan made from a structure (the route needs its name and kind); a Plan of her own names has none
-  const aiHere = !!(structure && step && step.title);
+  const noAi = useNoAi();   // No AI (Settings): the walk's AI panel and its tab are gone, not greyed
+  const aiHere = !noAi && !!(structure && step && step.title);
   const aiOpen = aiHere && aiShown;
   const at = useWalkPlace(aiOpen);
   const stepCard = step ? planCards.find((b) => b.id === step.id) : undefined;

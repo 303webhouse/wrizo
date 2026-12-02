@@ -33,6 +33,7 @@ import { BeforeExport } from '../reorg/BeforeExport';
 import { reorgFor, themeHas } from '../reorg/themeGate';
 import { isJournalPage } from '../reorg/railData';
 import { usePublishing } from '../reorg/publishPick';
+import { useNoAi } from '../store/noAi';
 import { FeedbackLenses } from '../reorg/backMenu/LensPanel';
 import { SplitHost } from '../reorg/split/SplitHost';
 import { chromeK } from '../reorg/chromeScale';
@@ -176,6 +177,12 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText 
   const inJournal = back && isJournalPage(entry);
   const sprint = back && mode === 'journal' && !inJournal;   // a Journal page follows its own rule, so it never carries Sprint's marks (Flux hides search under them)
   const promptsOnly = sprint || inJournal;
+  // THE "NO AI" SWITCH (Settings; PANEL D6): the Tutor's Feedback tab holds nothing but the AI, so with it on the tab, its composer, lenses and notes are gone, not greyed. The prompts-only surfaces keep
+  // their button: it draws from the local deck and sends nothing, so it is no AI.
+  const noAi = useNoAi();
+  const noAiRef = useRef(noAi);
+  noAiRef.current = noAi;
+  const noAiHere = noAi && !promptsOnly;
   // THE LENS FRAME (reorg/backMenu/feedbackLenses.ts; Nick's F2 and F3): in BUILD and EDIT the Back menu's FEEDBACK is Structure / Tone / Consistency (EDIT adds Usage / Punctuation / Citations above them) plus "Ask Your Own"; it replaces the four-ask roster and the three computed sections
   const lensFrame = back && !promptsOnly;
   const lensStage = mode === 'revise' ? 'edit' : 'build';
@@ -188,7 +195,9 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText 
   // Arbor and Flux fold it into their own main tab (arbor-reorg-spec section 5: "Before you publish in TUTOR", three tabs); Machina keeps it as a fourth tab
   const foldExport = tutorTheme !== 'machina';
   const exportTab = back && publishing && !foldExport;
-  const rightTab: RightTab | 'plan' | 'export' = promptsOnly ? 'tutor' : exportOn && exportTab ? 'export' : planOn ? 'plan' : tabState;
+  // with No AI on, the tab stays only where Before you publish is folded into it (Arbor and Flux); anywhere else it is gone and the drawer rests on Sources
+  const noTutorTab = noAiHere && !(back && foldExport && publishing);
+  const rightTab: RightTab | 'plan' | 'export' = promptsOnly ? 'tutor' : exportOn && exportTab ? 'export' : planOn ? 'plan' : noTutorTab && tabState === 'tutor' ? 'links' : tabState;
   const setRightTab = (v: RightTab | 'plan' | 'export'): void => { if (promptsOnly) return; if (v === 'export') { setExportOn(true); return; } setExportOn(false); if (v === 'plan') setPlanOn(true); else { setPlanOn(false); setTabState(v); } };
   // the Back menu opens on ASSETS (the drawer is closed at mount, so nothing shows of the first render)
   useEffect(() => { if (back) setTabState('links'); }, []);   // eslint-disable-line react-hooks/exhaustive-deps
@@ -682,7 +691,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText 
   const sprintBusyRef = useRef(false);
   const sprintSeenRef = useRef<string[]>([]);
   const writerConsultant = useWritingSettings().consultant;
-  const consultantOn = SPRINT_CONSULTANT && writerConsultant;   // the build has it AND the writer has not turned it off: only then does a press leave the page
+  const consultantOn = SPRINT_CONSULTANT && writerConsultant && !noAi;   // the build has it AND the writer has not turned it off: only then does a press leave the page
   const pressSprint = () => {
     if (!consultantOn) { pressPreset('writingPrompt'); return; }
     if (!prompting || sprintBusyRef.current) return;
@@ -767,7 +776,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText 
   useEffect(() => {
     const onStage = (e: Event) => {
       const text = (e as CustomEvent<{ text?: string }>).detail?.text;
-      if (!text) return;
+      if (!text || noAiRef.current) return;   // No AI: a staged ask finds no door
       setRightTab('tutor');
       setOpen(true);
       setArmedSelection(null);
@@ -881,20 +890,20 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText 
 
   // the right drawer's tab row: TUTOR | the theme's links word (from the lexicon); its "?" is the shared HelpButton [Tutor §33]
   const arborRightTabs: DrawerTabsConfig<RightTab | 'board'> | undefined = arbor2 ? {
-    items: [{ id: RIGHT_TABS[0], label: t('tutorTabTutor') }, { id: RIGHT_TABS[1], label: t('drawerLinks') }, { id: 'board', label: t('railBoard') }],
+    items: [{ id: RIGHT_TABS[0], label: t('tutorTabTutor') }, { id: RIGHT_TABS[1], label: t('drawerLinks') }, { id: 'board', label: t('railBoard') }].filter((tab) => !(noTutorTab && tab.id === RIGHT_TABS[0])) as DrawerTabsConfig<RightTab | 'board'>['items'],
     // ARBOR v2 MOCKUP r18 (the Wrizors, Nov 4: a stray "?" stood in the room beside the GRAFTS folder tab): the Grafts "?" is drawn on the Grafts
     // pane's own first row instead (ConnectionsDrawerPanel's `help`), inside the drawer
-    value: rightTab === 'links' && arborBoard ? 'board' : (rightTab === 'plan' || rightTab === 'export' ? RIGHT_TABS[0] : rightTab),
+    value: rightTab === 'links' && arborBoard ? 'board' : (rightTab === 'plan' || rightTab === 'export' ? (noTutorTab ? RIGHT_TABS[1] : RIGHT_TABS[0]) : rightTab),
     onChange: (v: RightTab | 'board') => { setArborBoard(v === 'board'); setRightTab(v === 'board' ? 'links' : v); },
     label: t('drawerRightTabsLabel'),
   } : undefined;
   const rightTabs: DrawerTabsConfig<RightTab | 'plan' | 'export'> = back ? {
-    items: [{ id: 'plan' as const, label: t('reorgBackPlan'), locked: sprint, lockedNote: 'wz-sprint-note' }, { id: RIGHT_TABS[1], label: t('drawerLinks'), locked: sprint, lockedNote: 'wz-sprint-note' }, { id: RIGHT_TABS[0], label: t('tutorTabTutor') }, ...(exportTab ? [{ id: 'export' as const, label: t('reorgBackExport') }] : [])].filter((tab) => !inJournal || tab.id === RIGHT_TABS[0]),   // the Journal: Feedback only, so SideDrawer draws no tab row (never a single lonely tab)
+    items: [{ id: 'plan' as const, label: t('reorgBackPlan'), locked: sprint, lockedNote: 'wz-sprint-note' }, { id: RIGHT_TABS[1], label: t('drawerLinks'), locked: sprint, lockedNote: 'wz-sprint-note' }, { id: RIGHT_TABS[0], label: t('tutorTabTutor') }, ...(exportTab ? [{ id: 'export' as const, label: t('reorgBackExport') }] : [])].filter((tab) => (!inJournal || tab.id === RIGHT_TABS[0]) && !(noTutorTab && tab.id === RIGHT_TABS[0])),   // the Journal: Feedback only, so SideDrawer draws no tab row (never a single lonely tab)
     value: rightTab,
     onChange: setRightTab,
     label: t('reorgBackTabsLabel'),
   } : {
-    items: [{ id: RIGHT_TABS[0], label: t('tutorTabTutor') }, { id: RIGHT_TABS[1], label: t('drawerLinks') }],
+    items: [{ id: RIGHT_TABS[0], label: t('tutorTabTutor') }, { id: RIGHT_TABS[1], label: t('drawerLinks') }].filter((tab) => !(noTutorTab && tab.id === RIGHT_TABS[0])),
     notes: { links: <HelpButton helpKey="helpGrafts" subjectLabel={t('drawerLinks')} /> },
     value: rightTab,
     onChange: setRightTab,
@@ -943,7 +952,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText 
           <div className="wz-sr-only" role="status" aria-live="polite">{replyAnnouncement}</div>
           {/* the body renders unconditionally inside the faded panel (the Sliver's shape), so the close fades the content instead of unmounting it and fading an empty box [Tutor §35] */}
           {back && foldExport && publishing && !sprint && rightTab === 'tutor' && <BeforeExport entry={entry} />}
-          {rightTab === 'tutor' && (
+          {rightTab === 'tutor' && !noAiHere && (
             <div className="wz-tutor-body">
             {promptsOnly ? (
               <SprintFeedback t={t} prompt={draw && draw.preset === 'writingPrompt' ? draw.text : null} refillNote={refillNote === 'writingPrompt'} onPress={pressSprint} busy={sprintBusy} travels={consultantOn} use={SPRINT_CONSULTANT ? consultantOn : undefined} onUse={(next) => setWritingSettings({ consultant: next })} noteId={inJournal ? undefined : 'wz-sprint-note'} />
