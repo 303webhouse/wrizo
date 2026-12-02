@@ -78,6 +78,7 @@ jobs:
             scripts/harness/account-delete-unit.mjs \
             ../server/scripts/harness/account-delete.mjs \
             scripts/harness/saved-word-unit.mjs \
+            scripts/harness/flux-glow-once.mjs \
             scripts/writing-format-proof.mjs \
             scripts/writing-engine-audit.mjs \
             scripts/sync-incremental-pull-proof.mjs \
