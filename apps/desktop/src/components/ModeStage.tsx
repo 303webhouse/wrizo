@@ -97,6 +97,12 @@ function effectivePenInk(ink: string, theme: ThemeId, pageTone: PageTone): strin
     if (ink === PEN_DEFAULT_INK) return 'var(--ink-on-paper)';
     return PEN_INKS_MACHINA_DARK[ink] ?? ink;
   }
+  // NOMAD (Dec 2; found by its first frames: the walnut pen is black on the night ground): her words are the page's own ink, var(--ink-on-paper), in both rooms (Nomad's page tone is its room's,
+  // nomad/room.ts); red and blue lighten on the night ground as on Machina's dark page. Display-only: the stored swatch is still the hex.
+  if (theme === 'nomad') {
+    if (ink === PEN_DEFAULT_INK) return 'var(--ink-on-paper)';
+    return pageTone === 'dark' ? (PEN_INKS_MACHINA_DARK[ink] ?? ink) : ink;
+  }
   if (theme !== 'flux') return ink;
   if (pageTone === 'dark') return PEN_INKS_FLUX_DARK[ink] ?? ink;
   return PEN_INKS_FLUX_LIGHT[ink] ?? ink;

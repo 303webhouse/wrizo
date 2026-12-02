@@ -41,7 +41,7 @@ import { SprintFeedback } from '../reorg/backMenu/SprintFeedback';
 import { SearchMenu } from '../reorg/search/SearchMenu';
 import { SearchField } from '../reorg/search/SearchField';
 import { noteWasOpen, restoreAfterSearch, useSearch } from '../reorg/search/searchStore';
-import { requestOpen, noteClosed, registerDrawer } from '../store/menusDrawers';
+import { requestOpen, noteClosed, registerDrawer, registerOpener } from '../store/menusDrawers';
 import { DRAWER_MIN, fadeLeftMs, menusOpenInward } from '../store/menusDrawers';
 import { onePanelAt } from '../store/pageScale';
 import { getLinkDock, setLinkDock, useLinkDock } from '../store/linkDock';
@@ -233,6 +233,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText 
     else noteClosed('tutor');
   }, [open]);
   useEffect(() => registerDrawer('tutor', () => setOpen(false)), []);
+  useEffect(() => registerOpener('tutor', () => setOpen(true)), []);   // Nomad's doors, Ctrl+] and a right-click on the ground open this menu (store/menusDrawers.ts)
   // #147: Wire In has no menus - whatever asked for this one (search, a Part's link, a dock found on mount, a step's help), it is shut before it is painted
   const wired = useWriteQuiet();   // #149: Free Write and Sprint too
   useLayoutEffect(() => { if (wired && (open || docked)) { setOpen(false); setDocked(false); } }, [wired, open, docked]);

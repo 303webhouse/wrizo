@@ -1,3 +1,4 @@
+import ReactDOM from 'react-dom/client';
 import '../styles/nomad-v1.css';
 import { subscribeTheme } from '../store/theme';
 import { prefersReducedMotion } from '../store/ambianceDial';
@@ -5,6 +6,8 @@ import { distractionFree } from '../store/flourish';
 import { horizonColor, horizonHeight } from './horizon';
 import { initRoom, readRoom } from './room';
 import { isNomad } from './flag';
+import { DoorsLayer } from './DoorsLayer';
+import { initKeys } from './keys';
 
 // NOMAD'S ROOM, drawn once on its own layer (Fable's build brief S1; Nick, Dec 1: Nomad is built behind a hidden switch). Loaded by main.tsx when Nomad is the theme at boot or the first time she
 // switches to it, and only on a device the gate lets in (store/nomadGate.ts). It owns three small things and nothing else:
@@ -36,5 +39,11 @@ let painted = false;
 const tick = () => { if (painted && (distractionFree() || prefersReducedMotion())) return; painted = true; paintHorizon(); };
 initRoom((explicit) => { if (!painted || explicit) { painted = true; paintHorizon(); } else tick(); });
 setInterval(tick, 30000);
+// S2: the doors in the margins (nomad/DoorsLayer.tsx), Ctrl+[ / Ctrl+] and a right-click on the ground (nomad/keys.ts). The doors are their own small React root, apart from the page's.
+const doorsHost = document.createElement('div');
+doorsHost.id = 'nomad-doors';
+document.body.appendChild(doorsHost);
+ReactDOM.createRoot(doorsHost).render(<DoorsLayer />);
+initKeys();
 // a Page opening lets the horizon catch up, in reduced motion and in Distraction Free (an act of departure, not writing)
 window.addEventListener('hashchange', () => { if (/^#\/page\//.test(location.hash)) { painted = true; paintHorizon(); } });
