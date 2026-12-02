@@ -65,6 +65,13 @@ await withHarness(async (app) => {
     const none = await markOn(app);
     const label = await ev(`document.querySelector(${J(TAB)}).textContent.trim()`);
 
+    // PM0 (Fable, Dec 2 3:22 pm): looking at the Assets tab with nothing from the phone writes nothing
+    await pressTutorTab(app);
+    await ev(`document.querySelector(${J(TAB)}).click()`); await sleep(900);
+    const unread = await ev("localStorage.getItem('wz.phoneSeen')");
+    ok(`${th.name} PM0 opening the Assets tab with no phone note leaves wz.phoneSeen unwritten for this Doc`, !unread || !unread.includes(doc), J({ unread }));
+    await pressTutorTab(app); await sleep(500);
+
     // PM1 + PM2: a card from the phone arrives
     const t1 = new Date().toISOString();   // made now, so her look (a moment later) is after it
     await ev(`window.wrizoPatchEntry(${J('wall-' + th.id)}, { boxes: ${J([card('n-' + th.id + '-1', 'from the phone', t1)])} })`);

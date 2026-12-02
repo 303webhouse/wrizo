@@ -86,6 +86,19 @@ await withHarness(async (app) => {
 
     ok(`C4 [${name}]: with no card selected the key opens nothing of ours`, !k0 && !noneOpen, { k0, noneOpen });
     ok(`C5 [${name}]: Esc closes the menu, and the card is where it was`, gone && same(await app.evalJs(RECT('bm-b')), before), { gone, before });
+
+    // C6 (Fable, Dec 2 3:22 pm): a quick double press on the three dots opens only the menu. The premise: the same double press on the card itself does open its pop-up, so the check can see one.
+    const twice = async (p) => { await mouse(app, 'mouseMoved', p.x, p.y, 0, 0); for (const n of [1, 2]) { await mouse(app, 'mousePressed', p.x, p.y, n, 1); await mouse(app, 'mouseReleased', p.x, p.y, n, 0); await sleep(60); } await sleep(600); };
+    const SEEN = "({ menu: !!document.querySelector('.wz-ctx'), card: !!document.querySelector('.board-popup-editor') })";
+    await twice(await pointIn(app, 'bm-b', 14, 14));
+    const onCard = await app.evalJs(SEEN);
+    await open(app, theme);
+    await pick();
+    const dp2 = await app.evalJs("(() => { const b = document.querySelector('.board-card-more'); if (!b) return null; const r = b.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()");
+    if (dp2) await twice(dp2);
+    const onDots = await app.evalJs(SEEN);
+    ok(`C6 [${name}]: a quick double press on the three dots opens only the menu, never the card's own pop-up`, !!dp2 && onCard.card === true && onDots.card === false && onDots.menu === true, { onCard, onDots });
+    await esc(app); await sleep(300);
   }
 });
 
