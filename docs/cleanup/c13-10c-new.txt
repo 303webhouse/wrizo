@@ -1398,3 +1398,7 @@ pinIconBoard@flux=Circuit
 pinIconLeaf=Leaf
 pinIconFlag=Flag
 pinIconBulb=Bulb
+
+# SCRIPT batch 3, item 12 (Dec 1): the screenplay as Fountain and .fdx, in Publish beside the PDF
+publishFountain=Fountain
+publishFdx=Final Draft (.fdx)
