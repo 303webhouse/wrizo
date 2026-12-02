@@ -28,6 +28,8 @@ const READ = `(() => {
   return {
     zoom: col?.getAttribute('data-zoom') === 'true', tab: !!tab, tabLive: !!tab && tab.getAttribute('aria-disabled') !== 'true', tabOn: tab?.getAttribute('aria-selected') === 'true',
     sheet: sr ? [Math.round(sr.left), Math.round(sr.top), Math.round(sr.width)] : null,
+    seen: !!ar && !!cr && cr.bottom <= innerHeight + 1 && ar.top >= Math.max(0, cr.top) && ar.bottom <= Math.min(innerHeight, cr.bottom),   // the box fits the window and the writing line is in it, on screen
+    capH: cr ? Math.round(cr.height) : null,
     mid: ar && cr ? +(((ar.top + ar.height / 2) - cr.top) / cr.height).toFixed(3) : null,
     grips, count: document.querySelectorAll('.script-sheet .script-el').length,
     active: act ? { idx: act.getAttribute('data-doc-index'), type: act.getAttribute('data-type'), text: act.textContent, struck: [...act.querySelectorAll('.fo-struck')].map((s) => s.textContent).join(''), runs: act.querySelectorAll('.fo-run').length } : null,
@@ -100,7 +102,7 @@ await withHarness(async (app) => {
     const zoomed = await app.evalJs(READ);
     ok(`TAB ${tag}: Free Write is live on a screenplay and pressing it zooms the page`, !!flat?.tabLive && pressed && !!zoomed?.zoom && !!zoomed?.tabOn, { tab: flat?.tab, live: flat?.tabLive, pressed, zoom: zoomed?.zoom, on: zoomed?.tabOn });
     const ratio = flat?.sheet && zoomed?.sheet ? zoomed.sheet[2] / flat.sheet[2] : 0;
-    ok(`ZOOM ${tag}: the sheet is painted larger and the writing line is held mid-column`, ratio > 1.2 && ratio < 1.7 && zoomed?.mid != null && zoomed.mid > 0.3 && zoomed.mid < 0.7, { ratio: +ratio.toFixed(3), mid: zoomed?.mid, flat: flat?.sheet, zoomed: zoomed?.sheet });
+    ok(`ZOOM ${tag}: the sheet is painted larger and the writing line is held mid-column, on screen`, ratio > 1.2 && ratio < 1.7 && !!zoomed?.seen && zoomed?.mid != null && zoomed.mid > 0.3 && zoomed.mid < 0.7, { ratio: +ratio.toFixed(3), seen: zoomed?.seen, capH: zoomed?.capH, mid: zoomed?.mid, flat: flat?.sheet, zoomed: zoomed?.sheet });
     ok(`TUCK ${tag}: the Tools and Tutor handles are put away while she writes`, !!zoomed?.zoom && zoomed.grips.length > 0 && zoomed.grips.every((v) => v === 'hidden'), { grips: zoomed?.grips });
 
     // strike: three Backspaces on the open line
