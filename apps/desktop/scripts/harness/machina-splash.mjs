@@ -1,0 +1,150 @@
+// MACHINA'S SPLASH, EVERY MAJOR STEP (Wrizors' splash-dec1.md §4; Nick, Dec 1, 6:59 pm and 7:48 pm "Defaults approved"; Fable, Dec 1, 8:26 pm). The 20-unit Run strip keeps its
+// 2.6 s run, its box and the WRIZ[] wordmark; it gains five stations, the five steps of the other two charts, evenly spaced: IDEAS (start), TEXT (unit 5), FEEDBACK (unit 10), PAGE
+// (unit 15), FINAL DRAFT (end). Each is a 22-unit square on the strip with its word UNDER the strip. When the run reaches a station its outline turns orange and its word goes from
+// grey to white (the words never turn orange). FEEDBACK's loop back to TEXT is a thin bracket above the strip with an arrowhead at TEXT; it lights orange when the run passes
+// FEEDBACK. At the close the strip closes orange and FINAL DRAFT's square gives a small pop (about 0.5 s, 8%).
+//   M1  five stations, in order, each a 22-unit square (the wordmark's own square is 37), the words under the strip, nothing above it
+//   M2  evenly spaced along the strip, IDEAS at its start and FINAL DRAFT at its end
+//   M3  the run lights them in turn: TEXT with unit 5, FEEDBACK with unit 10, PAGE with unit 15, FINAL DRAFT at the close, never early, never un-lit; IDEAS from the start
+//   M4  a lit station's outline is the orange and its word white; an unlit one's outline is the quiet line and its word grey; NO word is ever orange
+//   M5  the loop: a bracket above the strip from FEEDBACK back to TEXT with an arrowhead at TEXT, quiet until the run passes FEEDBACK, then orange
+//   M6  the end: the strip closed orange, every station and the loop lit, FINAL DRAFT's square pops
+//   M7  unchanged: twenty units, the wordmark, the box, no loading line, the run closing at about 2.6 s
+//   M8  contrast on the splash's own ground: grey words 6.9:1, white 14.6:1, unlit squares and loop 3.1:1, orange 8.3:1
+// THE REAL APP, a real launch, 1400x900. Run: node scripts/harness/machina-splash.mjs   (from apps/desktop, dist-web built)
+import { withHarness } from '../runtime-verify.mjs';
+
+const checks = [];
+const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${typeof detail === 'string' ? detail : JSON.stringify(detail)}]` : ''}`); };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const NAMES = ['IDEAS', 'TEXT', 'FEEDBACK', 'PAGE', 'FINAL DRAFT'];
+const AT = [0, 5, 10, 15, Infinity];   // the unit whose lighting reaches each station
+
+const rgbOf = (c) => (String(c).match(/[\d.]+/g) || []).slice(0, 3).map(Number);
+const lum = (c) => c.map((v) => { const s = v / 255; return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; }).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+const same = (a, b) => a.length === 3 && b.length === 3 && a.every((v, i) => Math.abs(v - b[i]) <= 1);
+
+const SAMPLE = `(() => {
+  const root = document.querySelector('.wz-splash .wz-splash-machina');
+  if (!root) return null;
+  const st = [...root.querySelectorAll('.ma-station')];
+  const cs = (e) => getComputedStyle(e);
+  const loop = root.querySelector('.ma-loop');
+  return {
+    on: root.querySelectorAll('.ma-unit.on').length, closed: !!root.querySelector('.ma-strip.closed'),
+    lit: st.map((s) => s.classList.contains('on')),
+    sq: st.map((s) => cs(s.querySelector('.ma-sq')).stroke),
+    word: st.map((s) => cs(s.querySelector('.ma-end')).fill),
+    loopOn: loop ? loop.classList.contains('on') : null,
+    loopStroke: loop ? cs(loop.querySelector('path')).stroke : null,
+    pop: st.length ? st[st.length - 1].classList.contains('pop') : false,
+    popAnim: st.length ? cs(st[st.length - 1].querySelector('.ma-sq')).animationName : null,
+  };
+})()`;
+
+const GEOM = `(() => {
+  const root = document.querySelector('.wz-splash .wz-splash-machina');
+  const box = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width, h: r.height, cx: r.left + r.width / 2 }; };
+  const st = [...root.querySelectorAll('.ma-station')];
+  const units = [...root.querySelectorAll('.ma-unit')];
+  const strip = { t: Math.min(...units.map((u) => u.getBoundingClientRect().top)), b: Math.max(...units.map((u) => u.getBoundingClientRect().bottom)), l: units[0].getBoundingClientRect().left, r: units[units.length - 1].getBoundingClientRect().right };
+  const loop = root.querySelector('.ma-loop');
+  const wm = root.querySelector('.ma-square');
+  return {
+    names: st.map((s) => s.querySelector('.ma-end').textContent), n: st.length, units: units.length,
+    sq: st.map((s) => box(s.querySelector('.ma-sq'))), lab: st.map((s) => box(s.querySelector('.ma-end'))),
+    sqAttr: st.map((s) => s.querySelector('.ma-sq').getAttribute('width')), wm: wm ? { w: wm.getBoundingClientRect().width, attr: wm.getAttribute('width') } : null,
+    strip, loop: loop ? box(loop) : null, arrow: loop && loop.querySelector('polygon') ? box(loop.querySelector('polygon')) : null,
+    svg: { vb: root.getAttribute('viewBox'), w: root.getAttribute('width'), h: root.getAttribute('height') },
+    loading: document.querySelectorAll('.wz-splash .wz-splash-loading').length, word: (root.querySelector('.ma-word') || {}).textContent,
+  };
+})()`;
+
+await withHarness(async (app) => {
+  const ev = (js) => app.evalJs(js);
+  const tok = (v) => ev(`(() => { const p = document.createElement('i'); p.style.color = 'var(${v})'; document.body.appendChild(p); const c = getComputedStyle(p).color; p.remove(); return c; })()`);
+  await app.emulateDpr(1, 1400, 900);
+  await app.goto('/');
+  await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','4'); localStorage.setItem('wrizo-ambiance-dial','50'); localStorage.setItem('wrizo-theme','machina'); localStorage.setItem('wrizo-machina-cast','cool')");
+  await app.reload();
+  const seen = await app.waitFor("!!document.querySelector('.wz-splash[data-splash-theme=\"machina\"] .wz-splash-machina')", { label: 'the Machina splash', timeout: 8000 }).then(() => true, () => false);
+  ok('M0 (premise): the Machina splash is on screen', seen);
+
+  // the run, sampled until it closes
+  const samples = [];
+  const t0 = Date.now();
+  let closedAt = null, g = null;
+  while (Date.now() - t0 < 7000) {
+    const s = await ev(SAMPLE).catch(() => null);
+    if (s) { samples.push({ ...s, t: Date.now() - t0 }); if (s.closed && closedAt === null) { closedAt = Date.now() - t0; g = await ev(GEOM).catch(() => null); } if (closedAt !== null && Date.now() - t0 > closedAt + 450) break; }
+    else if (samples.length) break;
+    await sleep(50);
+  }
+  const first = samples[0] || null;
+
+  // ---- the geometry (read late in the run, the splash still up)
+  ok('M1 five stations in order, each a 22-unit square (the wordmark\'s is 37), the words under the strip, nothing above it',
+    !!g && g.n === 5 && g.names.join('|') === NAMES.join('|') && g.sqAttr.every((w) => w === '22') && g.wm && g.wm.attr === '37' && Math.abs(g.sq[0].w / g.wm.w - 22 / 37) < 0.03
+    && g.lab.every((l) => l.t >= g.strip.b - 1) && g.lab.every((l) => l.t > g.sq[0].b - 1), g ? { names: g.names, sq: g.sqAttr, strip: g.strip, labT: g.lab.map((l) => Math.round(l.t)) } : null);
+  const cx = g ? g.sq.map((s) => s.cx) : [];
+  const steps = cx.slice(1).map((v, i) => v - cx[i]);
+  ok('M2 evenly spaced, IDEAS at the strip\'s start and FINAL DRAFT at its end', !!g && steps.length === 4 && Math.max(...steps) - Math.min(...steps) <= 1.5 && Math.abs(g.sq[0].l - g.strip.l) <= 2 && Math.abs(g.sq[4].r - g.strip.r) <= 2, { steps: steps.map((v) => Math.round(v * 10) / 10), strip: g && [g.strip.l, g.strip.r], first: g && g.sq[0].l, last: g && g.sq[4].r });
+
+  // ---- the run
+  let early = [], late = [], unlit = [], back = [];
+  const everSeen = new Set();
+  for (let i = 0; i < samples.length; i++) {
+    const s = samples[i];
+    s.lit.forEach((v, k) => {
+      if (v) everSeen.add(k);
+      if (v && s.on < AT[k] + 1 && !(k === 4 && s.closed) && AT[k] !== 0) early.push({ k, on: s.on, t: s.t });   // lit before the run reached it
+      if (!v && AT[k] !== Infinity && s.on >= AT[k] + 1 + 1) late.push({ k, on: s.on, t: s.t });          // not lit a unit after the run passed it
+      if (i > 0 && samples[i - 1].lit[k] && !v) back.push({ k, t: s.t });
+    });
+    if (s.closed && s.lit.some((v) => !v)) unlit.push(s.t);
+  }
+  ok('M3 the run lights them in turn: TEXT at unit 5, FEEDBACK at 10, PAGE at 15, FINAL DRAFT at the close; never early, never undone, IDEAS from the start',
+    samples.length > 15 && early.length === 0 && late.length === 0 && back.length === 0 && [0, 1, 2, 3, 4].every((k) => everSeen.has(k)) && !!first && first.lit[0], { n: samples.length, early: early.slice(0, 3), late: late.slice(0, 3), back: back.slice(0, 3), seen: [...everSeen] });
+
+  const orange = rgbOf(await tok('--orange')), hi = rgbOf(await tok('--text-hi')), low = rgbOf(await tok('--text-low')), quiet = rgbOf(await tok('--ink-border-strong')), ground = rgbOf(await tok('--ink-950'));
+  const wrong = [];
+  let orangeWord = 0;
+  for (const s of samples) {
+    s.lit.forEach((v, k) => {
+      if (rgbOf(s.word[k]).length === 3 && same(rgbOf(s.word[k]), orange)) orangeWord += 1;
+      if (s.t < 400) return;   // the colours crossfade over .35 s: read the settled ones
+      const prev = samples.find((p) => p.t >= s.t - 450);
+      const settled = prev && prev.lit[k] === v;
+      if (!settled) return;
+      const sqOk = v ? same(rgbOf(s.sq[k]), orange) : same(rgbOf(s.sq[k]), quiet);
+      const wOk = v ? same(rgbOf(s.word[k]), hi) : same(rgbOf(s.word[k]), low);
+      if (!sqOk || !wOk) wrong.push({ k, v, t: s.t, sq: s.sq[k], word: s.word[k] });
+    });
+  }
+  ok('M4 lit: outline orange, word white; unlit: outline the quiet line, word grey; no word is ever orange', samples.length > 15 && wrong.length === 0 && orangeWord === 0, { wrong: wrong.slice(0, 3), orangeWord, orange, hi, low, quiet });
+
+  const loopEarly = samples.filter((s) => s.loopOn && s.on < 10);
+  const loopLate = samples.filter((s) => !s.loopOn && s.on >= 12);
+  const loopQuiet = samples.filter((s) => !s.loopOn && s.t > 400).every((s) => same(rgbOf(s.loopStroke), quiet));
+  const loopOrange = samples.filter((s) => s.loopOn && s.t > 400).slice(-1).every((s) => same(rgbOf(s.loopStroke), orange));
+  ok('M5 the loop: a bracket above the strip from FEEDBACK back to TEXT, an arrowhead at TEXT; quiet until the run passes FEEDBACK, then orange',
+    !!g && !!g.loop && g.loop.b <= g.strip.t + 1 && !!g.arrow && Math.abs(g.arrow.cx - g.sq[1].cx) <= 3 && g.loop.l <= g.sq[1].cx + 2 && g.loop.r >= g.sq[2].cx - 2
+    && loopEarly.length === 0 && loopLate.length === 0 && loopQuiet && loopOrange, g && g.loop ? { loop: [g.loop.l, g.loop.r, g.loop.t, g.loop.b], strip: g.strip.t, early: loopEarly.length, late: loopLate.length, loopQuiet, loopOrange } : null);
+
+  const last = samples[samples.length - 1];
+  const popSeen = samples.some((s) => s.pop && /ma-pop/.test(s.popAnim || ''));
+  ok('M6 the end: the strip closed orange, every station and the loop lit, FINAL DRAFT\'s square pops', !!last && last.closed && last.lit.every(Boolean) && last.loopOn === true && popSeen, last ? { closed: last.closed, lit: last.lit, loopOn: last.loopOn, popSeen } : null);
+
+  ok('M7 unchanged: twenty units, the WRIZ wordmark, the box, no loading line, the run closing at about 2.6 s',
+    !!g && g.units === 20 && g.word === 'WRIZ' && g.svg.vb === '0 0 1350 1080' && g.loading === 0 && closedAt !== null && closedAt > 2300 && closedAt < 3600, g ? { units: g.units, vb: g.svg.vb, closedAt } : null);
+
+  const ink = (a, b) => ratio(a, b);
+  ok('M8 contrast on the splash\'s ground: grey words 6.9:1, white 14.6:1, unlit squares and the loop 3.1:1, orange 8.3:1',
+    ink(low, ground) >= 6.8 && ink(hi, ground) >= 14.5 && ink(quiet, ground) >= 3.05 && ink(orange, ground) >= 8.2,
+    { grey: Math.round(ink(low, ground) * 10) / 10, white: Math.round(ink(hi, ground) * 10) / 10, quiet: Math.round(ink(quiet, ground) * 10) / 10, orange: Math.round(ink(orange, ground) * 10) / 10 });
+});
+
+const failed = checks.filter((c) => !c.pass).length;
+console.log(`\nMACHINA-SPLASH VERIFY: ${failed ? `FAIL - ${failed}/${checks.length} failed` : `PASS - ${checks.length}/${checks.length}`}`);
+process.exit(failed ? 1 : 0);
