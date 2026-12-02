@@ -297,7 +297,7 @@
    The struck letters of the open line are drawn as the prose page draws them. */
 .desk-frame-stage--screenplay:has(.mode-pagecol[data-zoom='true']) > .desk-frame-scroll-cap{ flex:1 1 auto; width:100%; }
 .desk-frame-scroll-cap[data-typewriter='true']{
-  --tw-anchor: 50%;
+  --tw-anchor: 50%; position:relative;   /* positioned: Wire In's compile layer is inside it and scrolls with the text */
   -webkit-mask-image:linear-gradient(to bottom, transparent 0,
     rgba(0,0,0,.12) calc(var(--tw-anchor) - 6.6 * var(--tw-lh, 43.52px) + var(--tw-lead, 0px)), rgba(0,0,0,.4) calc(var(--tw-anchor) - 4.2 * var(--tw-lh, 43.52px)),
     rgba(0,0,0,.72) calc(var(--tw-anchor) - 2.2 * var(--tw-lh, 43.52px)), #000 calc(var(--tw-anchor) - .15 * var(--tw-lh, 43.52px)),

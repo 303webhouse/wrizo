@@ -63,14 +63,34 @@ const blocksFor = (chars: string[], seed: number): boolean[] => {
   return chars.map(() => { h = (Math.imul(h, 1103515245) + 12345) | 0; return ((h >>> 16) & 7) < 5; });
 };
 const still = () => prefersReducedMotion() || getAmbianceDial() === 0 || distractionFree();
+// WIRE IN ON A SCREENPLAY (item 17b): the page is not one `.forward-only-editor` but a `.script-sequence` of sheets, and its lines are every `.script-el` in it. A prose page is read exactly as it was.
+const editorOf = (scroll: HTMLElement): HTMLElement | null => scroll.querySelector<HTMLElement>('.forward-only-editor') ?? scroll.querySelector<HTMLElement>('.script-sequence');
+const isSequence = (ed: HTMLElement): boolean => ed.classList.contains('script-sequence');
+// the words she has already written two lines up are drawn as signal, and the page's own text under each is made clear (the CSS Highlight API: the same Ranges that place the blocks), because a screenplay has no one
+// editor box to clip the finished lines out of. Nothing in the page's text, selection or copy changes.
+const SIGNAL_HIGHLIGHT = 'flux3-signal';
+const setSignalHighlight = (ranges: Range[]): void => {
+  try {
+    const css = CSS as unknown as { highlights?: Map<string, unknown> };
+    const H = (window as unknown as { Highlight?: new (...r: Range[]) => unknown }).Highlight;
+    if (!css.highlights || !H) return;
+    if (ranges.length) css.highlights.set(SIGNAL_HIGHLIGHT, new H(...ranges)); else css.highlights.delete(SIGNAL_HIGHLIGHT);
+  } catch { /* the page's own text stays as it is */ }
+};
 // the editor's lines: its direct children (Draft's are `.wz-row` spans, Free Write's plain line elements: useTypewriterFade's caretRow says the same)
 const rowsOf = (ed: HTMLElement): HTMLElement[] => {
+  if (isSequence(ed)) return [...ed.querySelectorAll<HTMLElement>('.script-el')];
   const kids = [...ed.children] as HTMLElement[];
   const rows = kids.filter((c) => c.classList.contains('wz-row'));
   return rows.length ? rows : kids;
 };
 // the line (a direct child of the editor) that holds a node
 const rowOf = (n: Node | null, ed: HTMLElement): HTMLElement | null => {
+  if (isSequence(ed)) {
+    const el = n && (n.nodeType === Node.ELEMENT_NODE ? (n as Element) : n.parentElement);
+    const row = el ? (el.closest('.script-el') as HTMLElement | null) : null;
+    return row && ed.contains(row) ? row : null;
+  }
   let e: Node | null = n;
   while (e && e.parentNode !== ed) e = e.parentNode;
   return e && e.nodeType === Node.ELEMENT_NODE ? (e as HTMLElement) : null;
@@ -136,7 +156,7 @@ export function FluxJackedIn({ on, scrollRef, unitCount }: Props) {
     let floor: number | null = null;
     const readFloor = () => {
       if (floor != null) return;
-      const ed = scroll.querySelector<HTMLElement>('.forward-only-editor');
+      const ed = editorOf(scroll);
       const sel = document.getSelection();
       if (!ed || !sel || !sel.rangeCount || !ed.contains(sel.anchorNode)) return;
       const box = caretBox(sel.getRangeAt(0), ed);
@@ -164,14 +184,14 @@ export function FluxJackedIn({ on, scrollRef, unitCount }: Props) {
     const compile = () => {
       timer = 0;
       if (!scroll.isConnected) { why('gone'); return; }
-      const ed = scroll.querySelector<HTMLElement>('.forward-only-editor');
+      const ed = editorOf(scroll);
       const sel = document.getSelection();
       if (!ed || !sel || !sel.rangeCount || !ed.contains(sel.anchorNode)) { why('no-caret'); return; }   // the writing line is the caret's; no caret here, no change
       const caret = caretBox(sel.getRangeAt(0), ed);
       if (!caret) { why('no-caret-box'); return; }
       const { L, s } = frame();
       Object.assign(snap, { left: L.left, top: L.top, s, w: layer.offsetWidth, scrollTop: scroll.scrollTop, now: scroll.scrollTop });
-      const lhLayout = parseFloat(getComputedStyle(ed).lineHeight);
+      const lhLayout = parseFloat(getComputedStyle(isSequence(ed) ? (rowOf(sel.anchorNode, ed) ?? ed) : ed).lineHeight);
       const lh = Number.isFinite(lhLayout) && lhLayout > 0 ? lhLayout * s : caret.height * 1.4;
       const limit = caret.top - (COMPILE_LINES - 0.5) * lh;   // a word whose top is above this sits two lines up or more
       const view = scroll.getBoundingClientRect();
@@ -211,6 +231,7 @@ export function FluxJackedIn({ on, scrollRef, unitCount }: Props) {
       if (!tryFlash('f3-compile')) { why('refused'); timer = window.setTimeout(compile, COMPILE_RETRY_MS); return; }
       why(`drawn ${found.length}`);
       sig = next;
+      if (isSequence(ed)) setSignalHighlight(found.map((f) => f.range));
       layer.replaceChildren();
       words.clear();
       // THE ROWS (Nick's refinement 1, the Wrizors' Corridor review B4): each finished row is ONE holder, scaled as a whole about the corridor's CENTRE LINE (7.5% a row, floor 40%) and faded 15% a row;
@@ -264,6 +285,7 @@ export function FluxJackedIn({ on, scrollRef, unitCount }: Props) {
     schedule();
 
     return () => {
+      setSignalHighlight([]);
       if (timer) window.clearTimeout(timer);
       document.removeEventListener('keydown', onFirst, opts);
       document.removeEventListener('selectionchange', onFirst, opts);

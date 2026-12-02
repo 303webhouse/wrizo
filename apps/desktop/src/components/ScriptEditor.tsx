@@ -32,6 +32,9 @@ import { useZoomEntry } from './useZoomEntry';
 import { useSheetZoom } from './script/useSheetZoom';
 import { ZOOM_ANCHOR } from '../store/pageScale';
 import { useForwardLock } from '../store/forwardLock';
+import { FluxJackedIn } from '../flux3/FluxJackedIn';
+import { WriteQuiet } from './WriteQuiet';
+import { LEAVE_JACK_EVENT } from '../flux3/jackIn';
 import { WorkshopSide } from '../reorg/split/WorkshopSide';
 import { closeSplit } from '../reorg/split/splitStore';
 import { Sliver, type SliverContent } from './Sliver';
@@ -107,10 +110,17 @@ export function ScriptEditor({ id }: { id: string }) {
   const [mode, setMode] = useState<EditorMode>('drafting');
   useEffect(() => { setMode('drafting'); }, [id]);
   const forwardLock = useForwardLock();
-  // Flux's Free Write is Wire In (item 17b): until a screenplay has it, Flux's tab stays "coming soon" and nothing here runs there
-  const freeWriteLive = barTheme !== 'flux';
-  const zoomed = framed && freeWriteLive && mode === 'journal';
+  // Flux's Free Write is Wire In (item 17b): the same zoom and forward-writing line, with the Corridor (flux3/FluxJackedIn.tsx) mounted below
+  const zoomed = framed && mode === 'journal';
   useZoomEntry(zoomed, scrollCapRef, '.script-el-active');
+  // Wire In's way out (an Esc tap, F9, the circled X: flux3/jackIn.ts leaveJackedIn) asks the page to go back to Draft on the same script, as a prose page does
+  const leaveRef = useRef<() => void>(() => {});
+  useEffect(() => {
+    if (!zoomed) return undefined;
+    const onLeave = () => leaveRef.current();
+    window.addEventListener(LEAVE_JACK_EVENT, onLeave);
+    return () => window.removeEventListener(LEAVE_JACK_EVENT, onLeave);
+  }, [zoomed]);
   useSheetZoom(scrollCapRef, zoomed);
   // leaving gives the page back as it stood: the scroll she had when she entered (the Typewriter moved it while she wrote), and, if her open line is not on screen there, the line [page primacy's one exception: the rect, scroll and caret return]
   useLayoutEffect(() => {
@@ -650,6 +660,7 @@ export function ScriptEditor({ id }: { id: string }) {
     quietMount.current = false;
     setMode(next);
   };
+  leaveRef.current = () => switchMode('drafting');
 
   const activateAt = (index: number, clientX: number, clientY: number, part?: Element) => {
     if (index === activeIndex) return;
@@ -1061,7 +1072,7 @@ export function ScriptEditor({ id }: { id: string }) {
         <div className="chrome-fade chrome-top sprint-nav" data-reorg-top-row={reorgTop ? 'true' : undefined}>
           {reorgTop ? (
             <TopRail kind="script" entry={initialEntry} beforeWrite={() => { flushScriptNow(); flushNow(); }}
-              stages={<ModeStrip mode={mode} onSwitch={switchMode} onPublish={() => { setWorkshop('off'); switchMode('drafting'); setShowPublish(true); }} freeWriteEnabled={freeWriteLive} reviseEnabled={false}
+              stages={<ModeStrip mode={mode} onSwitch={switchMode} onPublish={() => { setWorkshop('off'); switchMode('drafting'); setShowPublish(true); }} freeWriteEnabled reviseEnabled={false}
                 workshopActive={workshop !== 'off'} onWorkshop={() => { closeSplit(); setWorkshop('side'); }}
                 end={boardsSwitch ? <button type="button" className="btn-quiet page-plan-door" data-page-plan-door onClick={openPlanBoard}>{dt('pagePlanDoor')} <span aria-hidden="true">→</span></button> : undefined} />} />
           ) : <>
@@ -1073,7 +1084,7 @@ export function ScriptEditor({ id }: { id: string }) {
               would be a posture that does nothing when pressed. Revise flashes
               coming-soon here, exactly as Free Write does. The screenplay
               surface is byte-identical to pre-112-A in every other respect. */}
-          <ModeStrip mode={mode} onSwitch={switchMode} onPublish={() => { switchMode('drafting'); setShowPublish(true); }} freeWriteEnabled={freeWriteLive} reviseEnabled={false} />
+          <ModeStrip mode={mode} onSwitch={switchMode} onPublish={() => { switchMode('drafting'); setShowPublish(true); }} freeWriteEnabled reviseEnabled={false} />
           </>}
           <div className="sprint-actions">
             {/* the Pages/Plan toggle sits beside Done: a script page is a Pages view [ScriptEditor §17] */}
@@ -1115,6 +1126,9 @@ export function ScriptEditor({ id }: { id: string }) {
           </div>
         </DeskFrame>
 
+        {/* Free Write is her page and nothing else (WriteQuiet, #149); in Flux it is Wire In, the Corridor (item 17b) */}
+        <FluxJackedIn on={zoomed} scrollRef={scrollCapRef} unitCount={wordCount(goalText)} />
+        <WriteQuiet on={zoomed} />
         {portOpen && <PortToBoardSheet sourceIds={[id]} onClose={() => setPortOpen(false)} />}
         {pinOpen && <PinToBoardSheet entryId={id} onClose={() => setPinOpen(false)} />}
         {reorgTop && workshop === 'side' && <WorkshopSide onClose={() => setWorkshop('in')} />}
