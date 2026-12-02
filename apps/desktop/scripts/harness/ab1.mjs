@@ -162,7 +162,10 @@ await withHarness(async (app) => {
   await app.evalJs("document.querySelector('.gh-corner-glyph').click()"); // close it back
 
   // -- S4: "saved" is silent (SyncIndicator renders nothing on the happy path) -
-  ok('S4: no "All changes saved" / "Saving…" text speaks anywhere on the framed surface', await app.evalJs("!document.body.innerText.includes('All changes saved') && !document.body.innerText.includes('Saving…')"));
+  // T1 (Fable, Dec 1, 3:40 pm, option B): "Saving…" and "Saved" now speak quietly, so the old line below is PARKED (verbatim, in the parked block) and this is its successor: "All changes saved" still never speaks, and any save word sits
+  // outside the writing surface (it lives in the corner cluster / Settings' row, never in the page).
+  parkObs.saveWords = await app.evalJs("({ allChangesSaved: document.body.innerText.includes('All changes saved'), words: [...document.querySelectorAll('[data-save-word]')].map((e) => !!e.closest('.forward-only-editor')) })");
+  ok('S4 [saved-quiet successor]: "All changes saved" never speaks, and any Saving…/Saved word sits outside the writing surface', parkObs.saveWords.allChangesSaved === false && parkObs.saveWords.words.every((inEditor) => inEditor === false), JSON.stringify(parkObs.saveWords));
 
   // === 2. Vanishing law, generalized (S3) — keydown dissolves the frame's
   // own chrome (mode strip + corner glyph), pointer-driven resurface works. =
@@ -841,6 +844,12 @@ if (process.env.HARNESS_PARKED === '1') {
       JSON.stringify(parkObs.scriptStrip) === JSON.stringify(['Free Write', 'Draft', 'Revise', 'Publish']), JSON.stringify(parkObs.scriptStrip));
     pok('PARKED (was "Script: Free Write/Revise/Workshop are deferred (not silently live)") - hide-workshop: Workshop is absent, so only Free Write/Revise remain deferred; live successor: Script [hide-workshop successor]',
       JSON.stringify(parkObs.scriptDeferred) === JSON.stringify(['Free Write', 'Revise']), JSON.stringify(parkObs.scriptDeferred));
+
+    // T1 (Fable, Dec 1, 3:40 pm, option B) - the silent "saved" is retired. The old line, verbatim, was:
+    //   ok('S4: no "All changes saved" / "Saving…" text speaks anywhere on the framed surface', await app.evalJs("!document.body.innerText.includes('All changes saved') && !document.body.innerText.includes('Saving…')"));
+    // The new truth is re-verified from the default leg's observation (parkObs.saveWords): "All changes saved" is still never said; "Saving…" and "Saved" may be, outside the writing surface.
+    pok('PARKED (was "S4: no \"All changes saved\" / \"Saving…\" text speaks anywhere on the framed surface") - T1: Saving… and Saved now speak quietly in the corner cluster; live successor: S4 [saved-quiet successor]',
+      !!parkObs.saveWords && parkObs.saveWords.allChangesSaved === false && parkObs.saveWords.words.every((inEditor) => inEditor === false), JSON.stringify(parkObs.saveWords));
 
     return parkedChecks;
   });

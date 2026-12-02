@@ -9,7 +9,9 @@
 // Every pulse stamps a fresh `data-pulse` value on the element it pulses, at the moment it pulses - one per storm, cluster, shear, patch,
 // jump and dip, and one per second jump or dip. glitch-meter.mjs counts those stamps independently of the budget's own log (G4).
 
-export const SL_BLUE = 'rgba(0,194,255,.6)';
+import { glowAlpha } from './fluxGlow';
+
+export const SL_BLUE = glowAlpha('.6');   // the room's glow (store/fluxGlow.ts), as the sheet has it
 export const SL_LIME = 'rgba(166,255,61,.5)';
 
 function rand(min: number, max: number): number {
@@ -40,7 +42,7 @@ export function tearStorm(container: HTMLElement, op?: number, alive?: () => boo
       const lime = Math.random() < 0.35;
       if (op === undefined) el.style.background = lime ? SL_LIME : SL_BLUE;
       else {
-        el.style.background = lime ? `rgba(166,255,61,${op})` : `rgba(0,194,255,${op})`;
+        el.style.background = lime ? `rgba(166,255,61,${op})` : glowAlpha(op);
         el.style.setProperty('--op', String(op));
       }
       container.appendChild(el);
@@ -87,8 +89,8 @@ export function macroCluster(container: HTMLElement, alpha?: number): void {
     el.style.height = `${rand(8, 23).toFixed(0)}px`;
     const lime = Math.random() < 0.35;
     el.style.background = alpha === undefined
-      ? (lime ? 'rgba(166,255,61,.13)' : 'rgba(0,194,255,.14)')
-      : (lime ? `rgba(166,255,61,${alpha})` : `rgba(0,194,255,${alpha})`);
+      ? (lime ? 'rgba(166,255,61,.13)' : glowAlpha('.14'))
+      : (lime ? `rgba(166,255,61,${alpha})` : glowAlpha(alpha));
     container.appendChild(el);
     setTimeout(() => el.remove(), rand(80, 210));
   }

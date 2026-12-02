@@ -1202,10 +1202,10 @@ sessionTears=Screen tears
 sessionTearsHint=Bands that tear across the screen while you are still.
 # THE FIRST-OPEN CHOOSER (FIX, Nov 30; flourish-v3 section 4, components/ThemeChooser.tsx): Wrizo's plain voice, the same in every theme
 chooserHead=Pick where you'll write.
-chooserBody=Each theme changes everything around your words: the room, the menus, the names of things, the way your progress shows. Switch whenever you like; your writing comes with you.
+chooserBody=Each theme changes everything around your words: the room, the menus, the way your progress shows. Switch whenever you like; your writing comes with you.
 chooserStart=Start in {name}
 chooserReward=Wrizo rewards writing.
-chooserGate=Your first 100 words open your desk.
+chooserGate=Your first 100 words open the menus.
 chooserMore=More themes open as you keep going.
 chooserFluxAt=At 1,000 words
 # SCRIPT #16 (Nov 30): the screenplay PDF export
@@ -1402,3 +1402,55 @@ pinIconBulb=Bulb
 # SCRIPT batch 3, item 12 (Dec 1): the screenplay as Fountain and .fdx, in Publish beside the PDF
 publishFountain=Fountain
 publishFdx=Final Draft (.fdx)
+
+# The first-run gate's bar (FIX, Dec 1; Fable 12:32 pm)
+gateInstruction=Write {n} words to open the menus
+
+# The colour pickers (VISUAL-B, Dec 1; Nick's Nov 30 review section 7; Fable, Dec 1 10:26 am)
+themesTabs=Tab colours
+themesPagePick=Page
+themesPagePick@flux=Doc
+themesAccent=Accent
+themesGarden=Garden
+themesOlive=Olive
+themesBlue=Blue
+themesCream=Cream
+themesWhite=White
+themesParchment=Parchment
+themesHoney=Honey
+themesTaupe=Taupe
+themesNavy=Navy
+themesBlack=Black
+themesPale=Pale
+themesSteel=Steel
+themesSand=Sand
+themesSage=Sage
+themesIvory=Ivory
+themesSlate=Slate
+themesOwn=Yours
+themesOwnPick=Pick your own colour
+themesMovedPage=Moved to the nearest shade your words read on.
+themesMoved=Moved to the nearest shade that shows.
+themesPageTaken=The page colour in Customize is in use.
+themesAsSet=As set above
+themesGlow=Glow
+themesCyan=Cyan
+themesPink=Pink
+themesMint=Mint
+themesPageTaken@flux=The doc colour in Customize is in use.
+
+# TRUST T2 (Fable, Dec 1, 2:38 pm): Settings' "Download everything"
+settingsDownloadAll=Download everything
+settingsDownloadAllNote=All your writing and your account, in one download.
+settingsDownloadBusy=Getting it ready…
+settingsDownloadDone=Downloaded.
+settingsDownloadFailed=That did not work, and nothing was changed. Try again when you are online.
+settingsDeleteFailed=That did not work. Your account is still here.
+# TRUST T1 (Fable, Dec 1, 3:40 pm): the quiet "Saving…" and "Saved"
+syncSaving=Saving…
+syncSaved=Saved
+# TRUST T3 (Nick, Dec 1, 3:26 pm): Settings' "Delete my account", instant for her and kept 14 days
+settingsDeleteAccount=Delete my account
+settingsDeleteWhat=This signs you out everywhere and takes your account off every screen. We keep your work for 14 days in case you change your mind, then remove it for good. Your email address stays taken until then. You can download a copy first.
+settingsDeleteKeep=Keep my account
+settingsDeleteBusy=Deleting…

@@ -111,7 +111,7 @@ export type DeskTermId =
   // FLUX3 S2 - the Schema's Stack and hologram (src/flux3/FluxStack.tsx, behind ?flux3=1): the Stack button's word and the level readout's two words
   | 'flux3ViewStack' | 'flux3ViewHologram' | 'flux3WordOne' | 'flux3WordMany' | 'flux3BlockOne' | 'flux3BlockMany' | 'flux3PortConnectAnother' | 'flux3PortDisconnect' | 'flux3Checkpoint' | 'themeNotYet' | 'themeNomadNotYet' | 'themeVolantNotYet' | 'themeRunClosed'
   // THE FIRST-OPEN CHOOSER (flourish-v3 §4)
-  | 'chooserHead' | 'chooserBody' | 'chooserStart' | 'chooserReward' | 'chooserGate' | 'chooserMore' | 'chooserFluxAt'
+  | 'chooserHead' | 'chooserBody' | 'chooserStart' | 'chooserReward' | 'chooserGate' | 'chooserMore' | 'chooserFluxAt' | 'gateInstruction'
   // THE REORG'S RAIL (src/reorg/, behind ?reorg=1 in Machina): new words only, no rename; the rail mounts in Machina alone, so each reads its Machina word
   | 'reorgUnfiled' | 'reorgAllProjects' | 'reorgNewProject' | 'reorgDocOne' | 'reorgDocMany' | 'reorgPin' | 'reorgUnpin' | 'reorgPinnedGroup' | 'reorgUnpinnedGroup'
   | 'reorgPinsLabel' | 'reorgPinsAsList' | 'reorgPinsAsBoxes' | 'reorgWhereLabel' | 'reorgBoxOpen'
@@ -191,6 +191,12 @@ export type DeskTermId =
   | 'ctxEmptyTrash' | 'emptyTrashQuestionOne' | 'emptyTrashQuestionMany' | 'purgedElsewhere' | 'destructiveTypeToGo' | 'destructiveGo'
   // #76: the quiet line while the same page is open in another window (placeholder words until the Wrizors word it), and the line that says both versions were kept after a merge
   | 'samePageElsewhere' | 'samePageKeptBoth'
+  // TRUST T2: Settings' "Download everything" and what it says while it works
+  | 'settingsDownloadAll' | 'settingsDownloadAllNote' | 'settingsDownloadBusy' | 'settingsDownloadDone' | 'settingsDownloadFailed' | 'settingsDeleteFailed'
+  // TRUST T1: the quiet "Saving…" and "Saved" beside the sync notice
+  | 'syncSaving' | 'syncSaved'
+  // TRUST T3: Settings' "Delete my account"
+  | 'settingsDeleteAccount' | 'settingsDeleteWhat' | 'settingsDeleteKeep' | 'settingsDeleteBusy'
   | 'settingsAskBeforeDelete' | 'toastCardDeleted' | 'toastCardRestored' | 'trashCardBadge'
   // the Grafts / Links tab: the selected card's connections, each with an X that asks first [deskLexicon §6]
   | 'linksRemoveTitle' | 'linksRemoveAria' | 'linksKindPage' | 'linksKindBoard' | 'linksKindCard'
@@ -577,7 +583,7 @@ export type DeskTermId =
   | 'sessionMeterStyle' | 'sessionGlitchHint' | 'sessionBarHint' | 'sessionFlickerHint'
   // GLITCH v3: Flux's Screen tears
   | 'sessionTears' | 'sessionTearsHint'
-  | 'themesCustomize' | 'themesDfAbout' | 'themesDfHead' | 'themesDfArbor' | 'themesDfFlux' | 'themesDfMachina' | 'themesDfStays' | 'themesPergolaShadow' | 'themesPergolaShadowHint' | 'themesLeaves' | 'themesLeavesHint' | 'themesRhizome' | 'themesRhizomeHint' | 'themesGlitch' | 'themesGlitchHint' | 'themesFlickerHint' | 'themesTearsHint' | 'themesGround' | 'themesGroundHint' | 'themesHologram' | 'themesHologramHint' | 'themesGrid' | 'themesGridHint' | 'themesShade' | 'themesShadeCool' | 'themesShadeWarm' | 'themesRunStrip' | 'themesRunStripHint'
+  | 'themesCustomize' | 'themesDfAbout' | 'themesDfHead' | 'themesDfArbor' | 'themesDfFlux' | 'themesDfMachina' | 'themesDfStays' | 'themesPergolaShadow' | 'themesPergolaShadowHint' | 'themesLeaves' | 'themesLeavesHint' | 'themesRhizome' | 'themesRhizomeHint' | 'themesGlitch' | 'themesGlitchHint' | 'themesFlickerHint' | 'themesTearsHint' | 'themesGround' | 'themesGroundHint' | 'themesHologram' | 'themesHologramHint' | 'themesGrid' | 'themesGridHint' | 'themesShade' | 'themesShadeCool' | 'themesShadeWarm' | 'themesRunStrip' | 'themesRunStripHint' | 'themesTabs' | 'themesPagePick' | 'themesAccent' | 'themesGarden' | 'themesOlive' | 'themesBlue' | 'themesCream' | 'themesWhite' | 'themesParchment' | 'themesHoney' | 'themesTaupe' | 'themesNavy' | 'themesBlack' | 'themesPale' | 'themesSteel' | 'themesSand' | 'themesSage' | 'themesIvory' | 'themesSlate' | 'themesOwn' | 'themesOwnPick' | 'themesMovedPage' | 'themesMoved' | 'themesPageTaken' | 'themesAsSet' | 'themesGlow' | 'themesCyan' | 'themesPink' | 'themesMint'
   | 'progressStyleLabel' | 'progressStyleBar' | 'progressStyleRhizome' | 'progressDrawer'
   // the Recede-depth and Timer rows' own words, out of inline strings so a theme can name them [deskLexicon §18]
   | 'timerLabel'

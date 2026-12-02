@@ -3,6 +3,7 @@ import { getWayBack, type WayBackSession } from '../../store/wayBack';
 import { liveQuery, registerLiveSite } from '../../store/liveDom';
 import { setCaretOffset } from '../../store/caretOffset';
 import { endOpenSettles } from '../../store/caretInView';
+import type { ScriptPlace } from '../search/openScript';
 
 // FULL SCREEN ON A BOARD (reorg plan v2.1 §3b, ARBOR item 3; Nick, Team B row 2: "Full Screen on a Board opens the Board's own screen, with a Back
 // button to the page she came from"; Fable, Nov 21 11:45 am, RULED: the return restores scroll, caret, stage and split).
@@ -16,16 +17,16 @@ import { endOpenSettles } from '../../store/caretInView';
 // positions it tracked while she wrote, never a read at the moment of leaving); the Board's top rail takes a copy the moment it opens - before the
 // Board can write its own way back over it on leaving - so nothing in between can lose it.
 
-export interface BoardTrip { pageId: string; boardId: string; back: boolean; wb: WayBackSession | null }
+export interface BoardTrip { pageId: string; boardId: string; back: boolean; wb: WayBackSession | null; script: ScriptPlace | null }
 
 let trip: BoardTrip | null = null;
 const listeners = new Set<() => void>();
 const notify = () => listeners.forEach((l) => l());
 const subscribeTrip = (l: () => void): (() => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
 
-/** Full Screen pressed on Board `boardId` beside page `pageId`: the trip starts (replacing any other). */
-export function startBoardTrip(pageId: string, boardId: string): void {
-  trip = { pageId, boardId, back: false, wb: null };
+/** Full Screen pressed on Board `boardId` beside page `pageId`: the trip starts (replacing any other). A screenplay hands in her place: its way back carries none. */
+export function startBoardTrip(pageId: string, boardId: string, script: ScriptPlace | null = null): void {
+  trip = { pageId, boardId, back: false, wb: null, script };
   notify();
 }
 /** Back pressed on the Board's screen: the page it names will take the trip back. */

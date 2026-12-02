@@ -36,7 +36,7 @@
 [data-theme='machina'] .wz-row-mark::before, [data-theme='machina'] .wz-row-mark::after{ content:''; position:absolute; width:5px; height:5px; border:0 solid #9DB8CF; }
 [data-theme='machina'] .wz-row-mark::before{ left:-1px; top:-1px; border-width:1px 0 0 1px; }
 [data-theme='machina'] .wz-row-mark::after{ right:-1px; bottom:-1px; border-width:0 1px 1px 0; }
-:root[data-flux3][data-theme='flux'] .wz-row-mark{ border-color:#3F7480; color:#00C2FF; --wz-mark-ground:#04141A; background:#04141A; }
+:root[data-flux3][data-theme='flux'] .wz-row-mark{ border-color:#3F7480; color:var(--flux-glow); --wz-mark-ground:#04141A; background:#04141A; }
 :root[data-flux3][data-theme='flux'] .wz-row-mark::before, :root[data-flux3][data-theme='flux'] .wz-row-mark::after{ content:''; position:absolute; top:5px; bottom:5px; width:3px; border:0 solid #3F7480; border-width:1px 0; }   /* the chip's pins */
 :root[data-flux3][data-theme='flux'] .wz-row-mark::before{ left:-4px; }
 :root[data-flux3][data-theme='flux'] .wz-row-mark::after{ right:-4px; }
@@ -59,7 +59,7 @@
 [data-theme='machina'] .wz-note-mark{ color:#9DB8CF; --wz-mark-ground:#12141A; }
 :root[data-flux3][data-theme='flux'] .wz-note-head{ color:#9FD8E2; }
 :root[data-flux3][data-theme='flux'] .wz-note-eg{ border-left-color:#3F7480; }
-:root[data-flux3][data-theme='flux'] .wz-note-mark{ color:#00C2FF; --wz-mark-ground:#04141A; }
+:root[data-flux3][data-theme='flux'] .wz-note-mark{ color:var(--flux-glow); --wz-mark-ground:#04141A; }
 :root[data-arbor2][data-theme='plateau'] .wz-note-body, :root[data-arbor2][data-theme='plateau'] .wz-note-name{ font-family:var(--font-prose); }
 :root[data-arbor2][data-theme='plateau'] .wz-note-card .wz-doors-back{ margin-left:14px; }
 :root[data-arbor2][data-theme='plateau'] .wz-note-mark{ color:#FFF8EA; --wz-mark-ground:#5C6634; }
@@ -91,12 +91,12 @@
 .wz-plate-part[data-chip='2'] .wz-plate-chip{ background:var(--chip-2); }
 .wz-plate-part[data-chip='3'] .wz-plate-chip{ background:var(--chip-3); }
 /* Flux: [01] codes and 3 px bars */
-:root[data-flux3][data-theme='flux'] .wz-plate{ --chip-0:#00C2FF; --chip-1:#B6F23A; --chip-2:#FF3D8D; --chip-3:#E6FBFF; }
+:root[data-flux3][data-theme='flux'] .wz-plate{ --chip-0:var(--flux-glow); --chip-1:#B6F23A; --chip-2:#FF3D8D; --chip-3:#E6FBFF; }
 :root[data-flux3][data-theme='flux'] .wz-plate-chip{ width:3px; height:12px; }
 :root[data-flux3][data-theme='flux'] .wz-plate-part{ border-color:#1D4A52; }
 :root[data-flux3][data-theme='flux'] .wz-plate-label{ color:#9FD8E2; font-family:var(--font-chromeLabel); font-size:10px; letter-spacing:.14em; text-transform:uppercase; }
 :root[data-flux3][data-theme='flux'] .wz-plate-code{ color:#9FD8E2; font-family:var(--font-chromeLabel); }
-:root[data-flux3][data-theme='flux'] .wz-plate-mark{ color:#00C2FF; --wz-mark-ground:#04141A; }
+:root[data-flux3][data-theme='flux'] .wz-plate-mark{ color:var(--flux-glow); --wz-mark-ground:#04141A; }
 :root[data-flux3][data-theme='flux'] .wz-door-row[data-plated] > .wz-door-pick{ border-color:#6FE7F5; box-shadow:none; }
 /* Arbor: cream paper strips, each with its cloth */
 :root[data-arbor2][data-theme='plateau'] .wz-plate{ --chip-0:#556B2F; --chip-1:#1F4A5C; --chip-2:#A33A2A; --chip-3:#B98B45; }
@@ -155,7 +155,7 @@
 :root[data-flux3][data-theme='flux'] .wz-door-word{ font-size:13px; line-height:15px; }
 :root[data-flux3][data-theme='flux'] .wz-door-tag{ font-family:var(--font-chromeLabel); font-size:9px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; }
 :root[data-flux3][data-theme='flux'] .wz-door-channel{ font-family:var(--font-chromeLabel); font-size:9px; letter-spacing:.06em; color:#9FD8E2; }
-:root[data-flux3][data-theme='flux'] .wz-door-art{ width:44px; height:44px; margin:8px 0 6px; stroke:#00C2FF; stroke-width:.6; filter:drop-shadow(0 0 2px rgba(0,194,255,.7)); }
+:root[data-flux3][data-theme='flux'] .wz-door-art{ width:44px; height:44px; margin:8px 0 6px; stroke:var(--flux-glow); stroke-width:.6; filter:drop-shadow(0 0 2px rgba(var(--flux-glow-rgb), .7)); }
 :root[data-flux3][data-theme='flux'] .wz-door-hint{ font-family:var(--font-chromeLabel); font-size:10px; letter-spacing:.14em; color:#9FD8E2; }
 :root[data-flux3][data-theme='flux'] .wz-door:hover, :root[data-flux3][data-theme='flux'] .wz-door:focus-visible, :root[data-flux3][data-theme='flux'] .wz-door[aria-expanded='true']{ border-color:#6FE7F5; }
 :root[data-flux3][data-theme='flux'] .wz-door[aria-expanded='true']::before{ background:var(--choice); }

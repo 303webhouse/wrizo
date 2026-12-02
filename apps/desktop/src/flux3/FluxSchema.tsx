@@ -17,6 +17,7 @@ import { useAmbianceDial } from '../store/ambianceDial';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { useLexicon } from '../store/themeLexicon';
 import { FluxLayer, type FluxScene } from './flux3-layer';
+import { subscribeGlow } from '../store/fluxGlow';
 import { useLastTouched } from './lastTouched';
 import { nodeHex } from './FluxNodeRecord';
 import { FluxStack } from './FluxStack';
@@ -86,6 +87,8 @@ function Schema({ wrapRef, canvasRef, boxes, nodes, connections, selectedId, pag
       layerRef.current = null;
     };
   }, [wrapRef, canvasRef]);   // ref objects: stable, so the layer is made once per board frame
+
+  useEffect(() => subscribeGlow(() => layerRef.current?.repaintGlow()), []);   // she picked another glow (Customize): the canvas draws it again in the new one
 
   // S2: under the Stack the circuit stays faint and STILL behind the nodes (the layer's still frame; it dims in flux-v3.css)
   const quiet = useDistractionFree();   // Distraction Free (the flourish spec §7.2): the board's current and electrons stand still

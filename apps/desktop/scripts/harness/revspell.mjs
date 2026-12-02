@@ -103,13 +103,35 @@ const s1v2 = (all) => {
   return { pass: stray.length === 0 && off.length === 4 && JSON.stringify(fields) === JSON.stringify(['author', 'contact', 'words']) && phrase.length === 1 && !!titleLine && !/spellCheck/.test(titleLine), stray, fields, phrase: phrase.length };
 };
 const s1Now = s1v2(sites);
-ok('S1 [delete-for-good successor]: no PROSE editor host hardcodes spellCheck={false}; the ONLY hardcoded-off sites are the Title Page sheet AUTHOR, CONTACT and WORD LINE fields and the typed-confirmation PHRASE input (a command, not writing - Fable, Oct 19), each matched by name and each really there; the Title Page TITLE carries no spellCheck attribute',
-  s1Now.pass, JSON.stringify(s1Now));
+// PARKED 2026-12-01 (TRUST T3, Fable Dec 1, 7:53 pm: Settings' delete-my-account word input is a fifth hardcoded-off site, a typed-confirmation phrase). The line as it stood, verbatim; live successor: S1 [delete-my-account successor]:
+// ok('S1 [delete-for-good successor]: no PROSE editor host hardcodes spellCheck={false}; the ONLY hardcoded-off sites are the Title Page sheet AUTHOR, CONTACT and WORD LINE fields and the typed-confirmation PHRASE input (a command, not writing - Fable, Oct 19), each matched by name and each really there; the Title Page TITLE carries no spellCheck attribute',
+//   s1Now.pass, JSON.stringify(s1Now));
+// SUCCESSOR (TRUST T3, Fable Dec 1, 7:53 pm): the "Delete my account" box in Settings has its own typed-confirmation word input (SettingsPanel.tsx, value={word}) - a command, not writing, the category already allowed (DestructiveConfirm's phrase input). A fifth hardcoded-off site, by name.
+const ALLOWED_OFF_V3 = [...ALLOWED_OFF, { name: 'the delete-my-account word input in Settings, a typed-confirmation phrase (Fable, Dec 1)', test: (s) => s.startsWith('components/cascade/SettingsPanel.tsx:') && /value=\{word\}/.test(s) }];
+const s1v3 = (all) => {
+  const off = all.filter((x) => /spellCheck=\{false\}/.test(x));
+  const stray = off.filter((x) => !ALLOWED_OFF_V3.some((a) => a.test(x)));
+  const fields = off.map((x) => (/data-field="([a-z]+)"/.exec(x) || [])[1] || null).filter(Boolean).sort();
+  const phrase = off.filter((x) => ALLOWED_OFF_V3[1].test(x));
+  const word = off.filter((x) => ALLOWED_OFF_V3[2].test(x));
+  // liveness: each exemption is REALLY there, once per field - an exemption that matches nothing is not proof of anything
+  return { pass: stray.length === 0 && off.length === 5 && JSON.stringify(fields) === JSON.stringify(['author', 'contact', 'words']) && phrase.length === 1 && word.length === 1 && !!titleLine && !/spellCheck/.test(titleLine), stray, fields, phrase: phrase.length, word: word.length };
+};
+const s1Now3 = s1v3(sites);
+ok('S1 [delete-my-account successor]: no PROSE editor host hardcodes spellCheck={false}; the ONLY hardcoded-off sites are the Title Page sheet AUTHOR, CONTACT and WORD LINE fields, the typed-confirmation PHRASE input and the delete-my-account WORD input in Settings (both commands, not writing - Fable, Oct 19 and Dec 1), each matched by name and each really there; the Title Page TITLE carries no spellCheck attribute',
+  s1Now3.pass, JSON.stringify(s1Now3));
 // its mutants: a NEW hardcoded-off site anywhere else, and a SECOND one inside DestructiveConfirm on an unnamed element, must each turn it RED
 const s1MutOther = s1v2([...sites, 'components/SomeNewPanel.tsx:<textarea className="wz-new-notes" spellCheck={false} />']);
 const s1MutSameFile = s1v2([...sites, 'components/DestructiveConfirm.tsx:<textarea className="wz-destructive-note" spellCheck={false} />']);
-ok('S1 (mutants): a new spellCheck={false} in another file, or a second one in DestructiveConfirm.tsx on an element that is not the phrase input, turns the successor RED (both inputs really differ from the census)',
-  s1Now.pass && s1MutOther.pass === false && s1MutSameFile.pass === false && s1MutOther.stray.length === 1 && s1MutSameFile.stray.length === 1, JSON.stringify({ s1MutOther, s1MutSameFile }));
+// PARKED 2026-12-01 (same ruling): its mutants line, as it stood, verbatim; live successor: S1 (mutants) [delete-my-account successor]:
+// ok('S1 (mutants): a new spellCheck={false} in another file, or a second one in DestructiveConfirm.tsx on an element that is not the phrase input, turns the successor RED (both inputs really differ from the census)',
+//   s1Now.pass && s1MutOther.pass === false && s1MutSameFile.pass === false && s1MutOther.stray.length === 1 && s1MutSameFile.stray.length === 1, JSON.stringify({ s1MutOther, s1MutSameFile }));
+// its successor's mutants: a NEW hardcoded-off site anywhere else, a SECOND one inside DestructiveConfirm on an unnamed element, and a SECOND one inside SettingsPanel on an element that is not the word input, must each turn it RED
+const s1MutOther3 = s1v3([...sites, 'components/SomeNewPanel.tsx:<textarea className="wz-new-notes" spellCheck={false} />']);
+const s1MutSameFile3 = s1v3([...sites, 'components/DestructiveConfirm.tsx:<textarea className="wz-destructive-note" spellCheck={false} />']);
+const s1MutSettings3 = s1v3([...sites, 'components/cascade/SettingsPanel.tsx:<textarea className="wz-cascade-notes" spellCheck={false} />']);
+ok('S1 (mutants) [delete-my-account successor]: a new spellCheck={false} in another file, a second one in DestructiveConfirm.tsx, or a second one in SettingsPanel.tsx on an element that is not the word input, turns the successor RED (the inputs really differ from the census)',
+  s1Now3.pass && s1MutOther3.pass === false && s1MutSameFile3.pass === false && s1MutSettings3.pass === false && s1MutOther3.stray.length === 1 && s1MutSameFile3.stray.length === 1 && s1MutSettings3.stray.length === 1, JSON.stringify({ s1MutOther3, s1MutSameFile3, s1MutSettings3 }));
 // ARCHIVED PARK (#13 step 14): archive/revspell.mjs.parked.md record 3
 const STEP11_GONE = ['pages/JournalEntry.tsx'];
 const s2v2 = (list) => {
@@ -165,8 +187,9 @@ if (process.env.HARNESS_PARKED === '1') {
   //
   // console.log(`\nREVSPELL PARKED: ${s1Succ === true ? 'PASS' : 'FAIL'} (1 check) — HARNESS_PARKED=1 armed; ONE park: S1's "no editor host hardcodes spellCheck={false}" no longer holds for the Title Page sheet's author, contact and word-line fields (spell-check ON for the title, OFF for those three - Fable's ruling, Oct 17); its successor is the live S1 [page-templates successor].`);
   const parked = [
-    { name: 'PARKED (was "S1: NO editor host hardcodes spellCheck={false} any more") - the Title Page sheet\'s three fields (Oct 17) and the phrase input (Oct 19) are off by ruling; live successor: S1 [delete-for-good successor]', pass: s1Now.pass === true },
+    { name: 'PARKED (was "S1: NO editor host hardcodes spellCheck={false} any more") - the Title Page sheet\'s three fields (Oct 17) and the phrase input (Oct 19) are off by ruling; live successor: S1 [delete-for-good successor], itself parked Dec 1 for S1 [delete-my-account successor]', pass: s1Now3.pass === true },
     { name: 'PARKED (was "S1 [page-templates successor]: ... the ONLY hardcoded-off sites are the Title Page sheet AUTHOR, CONTACT and WORD LINE fields") - the typed-confirmation phrase input is a fourth, by name; live successor: S1 [delete-for-good successor]', pass: s1Succ === false && s1Now.phrase === 1 },
+    { name: 'PARKED (was "S1 [delete-for-good successor]: ... the ONLY hardcoded-off sites are the Title Page sheet AUTHOR, CONTACT and WORD LINE fields and the typed-confirmation PHRASE input") - Settings\' delete-my-account word input is a fifth, by name (Dec 1); live successor: S1 [delete-my-account successor]', pass: s1Now.pass === false && s1Now3.pass === true && s1Now3.word === 1 },
     { name: 'PARKED (was "S2: the only sites that can turn the checker ON are ForwardOnlyEditor ... and JournalEntry.tsx") - #13 step 11 deletes JournalEntry.tsx; live successor: S2 [step 11 successor]', pass: s2Now === true },
   ];
   for (const c of parked) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}`);

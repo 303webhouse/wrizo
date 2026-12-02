@@ -51,6 +51,7 @@ function load(): ThemePrefs {
 
 let current: ThemePrefs = load();
 const subs = new Set<(p: ThemePrefs) => void>();
+const toneSubs = new Set<() => void>();   // who hears the page tone in force move
 
 // NICK RULED (Nov 18, 10:06 am, via Fable): in Arbor's redesign the DAY room's page is always light - no Page: Dark is offered by day; at
 // NIGHT the light/dark choice stays. The SAVED choice is never touched (a 'dark' saved by night is still 'dark', and is the page again at
@@ -68,8 +69,27 @@ function arborDay(): boolean {
 }
 /** The page tone IN FORCE: the saved choice, except light in Arbor's day room (Nick, Nov 18). */
 export function effectivePage(prefs: ThemePrefs = current): PageTone {
+  return picked ?? rowTone(prefs);   // her own page colour (store/themeColours.ts) sets the tone whatever the row says (Fable, Dec 1)
+}
+/** The tone the Page row and the room would give, a page colour of hers aside: what the first Page swatch gives back. */
+function rowTone(prefs: ThemePrefs): PageTone {
   if (held) return held;   // #109: held while she writes
   return arborDay() ? 'light' : prefs.page;
+}
+// THE PAGE COLOUR'S TONE (the Themes panel's Page picker): set while she has a page colour in the theme in use, null otherwise. The saved row is never touched.
+let picked: PageTone | null = null;
+export function setPageOverride(tone: PageTone | null): void {
+  if (tone === picked) return;
+  picked = tone;
+  if (typeof document !== 'undefined') {
+    const root = document.documentElement;
+    if (!root.hasAttribute('data-flux3-jacked')) root.setAttribute('data-page', effectivePage());
+  }
+  toneSubs.forEach((fn) => fn());
+}
+/** True while the Page row waits: the page's colour, and so its tone, is the one she picked. */
+export function pageToneTaken(): boolean {
+  return picked !== null;
 }
 /** True while the page tone is not hers to choose (Arbor's day room): the Page row is not offered. */
 export function pageToneForced(): boolean {
@@ -136,8 +156,7 @@ export function useThemePrefs(): ThemePrefs {
 }
 
 // the page tone in force and whether it is hers to choose, for the rows that offer or read it (they re-render when the room moves it)
-const toneSubs = new Set<() => void>();
-export function usePageTone(): { page: PageTone; forced: boolean } {
+export function usePageTone(): { page: PageTone; forced: boolean; taken: boolean; row: PageTone } {
   const prefs = useThemePrefs();
   const [, tick] = useState(0);
   useEffect(() => {
@@ -145,7 +164,7 @@ export function usePageTone(): { page: PageTone; forced: boolean } {
     toneSubs.add(fn);
     return () => { toneSubs.delete(fn); };
   }, []);
-  return { page: effectivePage(prefs), forced: pageToneForced() };
+  return { page: effectivePage(prefs), forced: pageToneForced(), taken: pageToneTaken(), row: rowTone(prefs) };
 }
 
 // Test/inspection seam (the resumeVocab.ts / wrizoVocab pattern).

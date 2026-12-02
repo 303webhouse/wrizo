@@ -276,5 +276,7 @@ export const FLUX_OVERRIDES = {
     themesGroundHint: 'the circuit current under the doc',
     themesGridHint: 'the faint grid round the doc',
     themesRunStripHint: 'the run meter under the doc',
+    themesPagePick: 'Doc',
+    themesPageTaken: 'The doc colour in Customize is in use.',
   },
 } satisfies Partial<Record<ThemeId, Partial<Record<DeskTermId, string>>>>;

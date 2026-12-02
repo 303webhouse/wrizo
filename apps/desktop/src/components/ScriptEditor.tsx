@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { getJournalEntry, saveScriptDoc, saveJournalEntry, patchJournalEntry, flushNow, getDrawer, getProject, getBoardsConnecting, subscribe, isAutoSet } from '../store/persistence';
+import { getJournalEntry, saveScriptDoc, saveJournalEntry, patchJournalEntry, flushNow, getDrawer, getProject, getBoardsConnecting, subscribe, isAutoSet, getOrCreatePlanBoard } from '../store/persistence';
 import { describePageHome } from '../store/pageHome';
 import { flattenScenes, groupIntoScenes, createEmptyScriptDoc, newElement } from '../store/scriptDoc';
 import { serializeScriptDoc, plainScriptWords } from '../store/scriptText';
@@ -13,6 +13,8 @@ import { computeAutocomplete, applyAutocomplete } from '../store/scriptAutocompl
 import { MORE_MARK, contdCue, shouldPromoteToScene } from '../store/scriptSmartText';
 import { copyText } from '../store/clipboard';
 import { useDeskLexicon } from '../store/deskLexicon';
+import { oneWordsFor } from '../store/lexicon/overrides/oneWords';
+import { useTheme } from '../store/theme';
 import { escapeFromEditor, ESC_HINT_ID } from '../store/escapeExit';
 import { useActionToast } from './ActionToast';
 import { exportPageFiles, exportBinderDocument, exportEverythingDocument } from '../store/pageExport';
@@ -44,7 +46,7 @@ import { LocationCrumb } from './LocationCrumb';
 import { TopRail, useReorgTop } from '../reorg/TopRail';
 import { REORG_JOIN_STATE, type PartsHost } from '../reorg/PartsList';
 import { joinPart, splitScript } from '../reorg/parts';
-import { registerOpenScript, takeJump } from '../reorg/search/openScript';
+import { registerOpenScript, takeJump, type ScriptPlace } from '../reorg/search/openScript';
 import { mapCaretThrough } from '../store/textMerge';
 import { wordCount } from '../store/wordCount';
 import { getCaretOffset, getSelectionEndOffset, restNearTop, setCaretOffset } from './script/caret';
@@ -86,6 +88,9 @@ export function ScriptEditor({ id }: { id: string }) {
   // dialog uses (ActionToast, reused — not a second pattern).
   const publishToast = useActionToast();
   const { t: dt } = useDeskLexicon();
+  // THE BOARDS SWITCH, as on a prose page (pages/PageEditor.tsx): the writing modes end in it wherever the one set of words is on, and in Flux either way
+  const barTheme = useTheme();
+  const boardsSwitch = barTheme === 'flux' || oneWordsFor(barTheme);
   // AB2 S4 — the Structure picker's one-way warning (screenplay -> prose;
   // element types don't survive the trip). Switching an empty script is free.
   const [structureConfirm, setStructureConfirm] = useState(false);
@@ -143,6 +148,9 @@ export function ScriptEditor({ id }: { id: string }) {
   useEffect(() => { quietMount.current = false; }, [elements]);
   // SCRIPT batch 3, item 14: the scene list puts the caret at a line of this page (a scene's slugline); a Section opened for a scene goes there once it is up
   const goRef = useRef<(lineId: string) => void>(() => {});
+  // batch 3 item 18: where she is, for the trip to a Board's full screen and back
+  const placeRef = useRef<() => ScriptPlace | null>(() => null);
+  const restRef = useRef<(place: ScriptPlace) => void>(() => {});
   useEffect(() => {
     const line = takeJump(id);
     if (line) requestAnimationFrame(() => goRef.current(line));
@@ -277,7 +285,7 @@ export function ScriptEditor({ id }: { id: string }) {
     };
     const onHide = () => { if (document.visibilityState === 'hidden') { doFlush(); flushNow(); } };
     document.addEventListener('visibilitychange', onHide);
-    const closeOpenScript = registerOpenScript(id, { flush: doFlush, adopt: () => adoptRef.current(), go: (line) => goRef.current(line) });
+    const closeOpenScript = registerOpenScript(id, { flush: doFlush, adopt: () => adoptRef.current(), go: (line) => goRef.current(line), place: () => placeRef.current(), rest: (place) => restRef.current(place) });
     return () => {
       closeOpenScript();
       document.removeEventListener('visibilitychange', onHide);
@@ -635,6 +643,20 @@ export function ScriptEditor({ id }: { id: string }) {
     requestAnimationFrame(() => { const now = activeElRef.current; if (now) restNearTop(now); });
   };
 
+  placeRef.current = () => {
+    const el = elements[activeIndex], sc = scrollCapRef.current;
+    if (!el || !sc) return null;
+    const noted = liveCaret.current?.key === `${el.id}:${seedNonce}` ? liveCaret.current.offset : null;
+    return { line: el.id, offset: noted ?? el.text.length, scroll: sc.scrollTop };
+  };
+  restRef.current = (place) => {
+    const at = elementsRef.current.findIndex((el) => el.id === place.line);
+    const scroll = () => { if (scrollCapRef.current) scrollCapRef.current.scrollTop = place.scroll; };
+    if (at >= 0) { quietMount.current = false; moveActive(at, place.offset); }
+    requestAnimationFrame(scroll);
+    window.setTimeout(scroll, 200);                  // the line's own mount can nudge the page: her scroll is set again after it
+  };
+
   // one delegated handler reads the DOCUMENT index off the DOM, so it cannot drift from the flat element array; a press below the last element activates it with the caret at its end [ScriptEditor §10]
   const activateLastAtEnd = () => {
     const last = elements.length - 1;
@@ -756,6 +778,12 @@ export function ScriptEditor({ id }: { id: string }) {
     } catch {
       publishToast.show(dt('publishDownloadFailed'));
     }
+  };
+  // the page's Plan Board, made the first time she asks for it, with her last words saved first; the Board's own door brings her back
+  const openPlanBoard = () => {
+    flushScriptNow(); flushNow();
+    const board = getOrCreatePlanBoard(id);
+    if (board) navigate(`/page/${board.id}`);
   };
   const downloadBinder = () => {
     flushScriptNow();
@@ -984,7 +1012,8 @@ export function ScriptEditor({ id }: { id: string }) {
           {reorgTop ? (
             <TopRail kind="script" entry={initialEntry} beforeWrite={() => { flushScriptNow(); flushNow(); }}
               stages={<ModeStrip mode="drafting" onSwitch={() => setWorkshop('off')} onPublish={() => { setWorkshop('off'); setShowPublish(true); }} freeWriteEnabled={false} reviseEnabled={false}
-                workshopActive={workshop !== 'off'} onWorkshop={() => { closeSplit(); setWorkshop('side'); }} />} />
+                workshopActive={workshop !== 'off'} onWorkshop={() => { closeSplit(); setWorkshop('side'); }}
+                end={boardsSwitch ? <button type="button" className="btn-quiet page-plan-door" data-page-plan-door onClick={openPlanBoard}>{dt('pagePlanDoor')} <span aria-hidden="true">→</span></button> : undefined} />} />
           ) : <>
           {/* the address line: the same LocationCrumb the Page uses, in the board's row shape, so the framed surfaces cannot drift [ScriptEditor §16] */}
           <LocationCrumb entry={initialEntry} project={project} drawer={drawer} title={title} />

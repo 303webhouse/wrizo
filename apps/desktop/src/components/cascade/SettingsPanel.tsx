@@ -8,6 +8,9 @@ import { useTheme } from '../../store/theme';
 import { useCast, setCast } from '../../store/themeCast';
 import { useTurnSound, setTurnSound } from '../../store/pageTurnSound';
 import { FullscreenToggle, SyncIndicator } from '../ChromeControls';
+import { useState } from 'react';
+import { downloadEverything } from '../../store/accountExport';
+import { deleteMyAccount, deleteWordMatches } from '../../store/accountDelete';
 
 // ---------------------------------------------------------------------------
 // Settings (site-wide) — "what exists today ... invent nothing" (S3's own
@@ -24,6 +27,19 @@ export function CascadeSettingsPanel({ navigate }: { navigate: NavigateFunction 
   const theme = useTheme();
   const cast = useCast();
   const turnSound = useTurnSound(theme);
+  // TRUST T2: "Download everything" (store/accountExport.ts). It changes nothing; it says what it is doing and whether it worked.
+  const [download, setDownload] = useState<'idle' | 'busy' | 'done' | 'failed'>('idle');
+  const runDownload = () => {
+    setDownload('busy');
+    void downloadEverything().then((r) => setDownload(r === 'ok' ? 'done' : 'failed'));
+  };
+  // TRUST T3: "Delete my account" (store/accountDelete.ts). Inline, inside this panel (chrome, never the page): what happens, a way to download first, the word to type, and a way out. A yes signs her out here at once.
+  const [del, setDel] = useState<'closed' | 'open' | 'busy' | 'failed'>('closed');
+  const [word, setWord] = useState('');
+  const runDelete = () => {
+    setDel('busy');
+    void deleteMyAccount().then((r) => { if (r !== 'ok') setDel('failed'); });
+  };
   return (
     <div className="wz-cascade-panel-body">
       {/* the Cast row exists only under Machina: the stored value is kept across themes but means nothing outside it [CascadePanels §17] */}
@@ -48,6 +64,12 @@ export function CascadeSettingsPanel({ navigate }: { navigate: NavigateFunction 
       </div>
       <div className="wz-cascade-row"><FullscreenToggle /></div>
       <div className="wz-cascade-row"><SyncIndicator /></div>
+      <div className="wz-cascade-row wz-cascade-download" role="group" aria-label={t('settingsDownloadAll')}>
+        <button type="button" className="wz-cascade-action" data-download-everything onClick={runDownload} disabled={download === 'busy'}>{t('settingsDownloadAll')}</button>
+        <span role="status" aria-live="polite" className="wz-cascade-download-note">
+          {download === 'busy' ? t('settingsDownloadBusy') : download === 'done' ? t('settingsDownloadDone') : download === 'failed' ? t('settingsDownloadFailed') : t('settingsDownloadAllNote')}
+        </span>
+      </div>
       {/* BOARD CONTEXT MENU: the one setting for every delete - ticking "Don't ask me again" in the dialog turns it off; this turns it back on (per device) */}
       <button type="button" className="wz-cascade-switch" role="switch" aria-checked={askBeforeDelete ? 'true' : 'false'} onClick={() => setAskBeforeDelete(!askBeforeDelete)}>
         <span>{t('settingsAskBeforeDelete')}</span>
@@ -62,6 +84,25 @@ export function CascadeSettingsPanel({ navigate }: { navigate: NavigateFunction 
         >
           {signingOut ? t('logoutSigningOut') : t('cascadeSettingsSignOut')}
         </button>
+      )}
+      {authed && (
+        <div className="wz-cascade-row wz-cascade-delete" data-delete-account>
+          {del === 'closed' ? (
+            <button type="button" className="wz-cascade-action" data-delete-open onClick={() => setDel('open')}>{t('settingsDeleteAccount')}</button>
+          ) : (
+            <div role="group" aria-label={t('settingsDeleteAccount')} className="wz-cascade-delete-box">
+              <p>{t('settingsDeleteWhat')}</p>
+              <button type="button" className="wz-cascade-action" disabled={download === 'busy'} onClick={runDownload}>{t('settingsDownloadAll')}</button>
+              <label>
+                <span>{t('destructiveTypeToGo').replace('{phrase}', () => 'delete')}</span>
+                <input type="text" value={word} autoComplete="off" spellCheck={false} onChange={(e) => setWord(e.target.value)} />
+              </label>
+              <button type="button" className="wz-cascade-action" data-delete-go disabled={del === 'busy' || !deleteWordMatches(word)} onClick={runDelete}>{del === 'busy' ? t('settingsDeleteBusy') : t('settingsDeleteAccount')}</button>
+              <button type="button" className="wz-cascade-action" disabled={del === 'busy'} onClick={() => { setDel('closed'); setWord(''); }}>{t('settingsDeleteKeep')}</button>
+              {del === 'failed' && <span role="alert">{t('settingsDeleteFailed')}</span>}
+            </div>
+          )}
+        </div>
       )}
     </div>
   );

@@ -196,7 +196,9 @@ const COMPOSED = [
   ['harness/flux-v2.mjs', "sel + ' {'", 1, notBoard('grab(): a CSS rule by its selector, on index.css')],
   ['harness/flux-v2.mjs', "sel + '{'", 1, notBoard('grab(): a CSS rule by its selector, on index.css')],
   ['harness/flux-v2.mjs', '`--${name}:', 1, notBoard('tok(): a CSS custom property, on a CSS block')],
-  ['harness/flux-v2.mjs', '"  --choice: #00C2FF;" + String.fromCharCode(10)', 1, notBoard('a CSS mutant\'s anchor, on index.css')],
+  // SUPERSEDED (Dec 1, Flux's glow is one variable: the mutant's anchor reads --choice through it), kept verbatim:
+  // ['harness/flux-v2.mjs', '"  --choice: #00C2FF;" + String.fromCharCode(10)', 1, notBoard('a CSS mutant\'s anchor, on index.css')],
+  ['harness/flux-v2.mjs', '"  --choice: var(--flux-glow);" + String.fromCharCode(10)', 1, notBoard('a CSS mutant\'s anchor, on index.css')],
   ['harness/flux-v2.mjs', 'sliverSrc + modeStageSrc', 2, notBoard('the searched TEXT (the sliver and ModeStage), not a built pattern')],
   ['harness/guided-w1.mjs', 'a + f', 1, notBoard('the searched TEXT: two lexicon terms (L3)')],
   ['harness/guided-w5.mjs', 'a + f', 1, notBoard('the searched TEXT: two lexicon terms (Q1)')],

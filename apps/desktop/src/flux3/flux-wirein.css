@@ -3,7 +3,7 @@
    Flux theme AND to the marker data-wirein (src/flux3/wireIn.ts sets it), so no other theme matches one; the Corridor's own rules also need [data-flux3-jacked], which only a running Wire In sets.
    Nothing here is a Flux 3 piece: the Schema, the doc frame, the room ground, the rail dress, the Glitch bar and the idle glitch stay in flux-v3.css behind the flag. Her words keep today's page face. */
 
-:root[data-wirein][data-theme='flux']{ --f3-cyan:#00C2FF; --f3-lime:#B7FF3C; }   /* the dark tone's two tokens flux-v3.css defines (Wire In is always dark: it forces data-page=dark while it runs) */
+:root[data-wirein][data-theme='flux']{ --f3-cyan:var(--flux-glow); --f3-lime:#B7FF3C; }   /* the dark tone's two tokens flux-v3.css defines (Wire In is always dark: it forces data-page=dark while it runs) */
 /* ---- S4: JACKED IN (the spec's §6; src/flux3/FluxJackedIn.tsx, FluxBurstEdge.tsx). Overlays only: the compile layer sits inside the page's own
    scroller (its position is inline, so it scrolls, scales and fades with the text), and the burst edge is a line on <body>. Nothing here moves
    the page: the Typewriter's own zoom is the only rect change, as everywhere. ---- */

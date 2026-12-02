@@ -63,6 +63,8 @@ const PASS2 = `(() => { const se = document.scrollingElement; const bx = (e) => 
 const rgbOf = (c) => { const m = /rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/.exec(c || ''); return m ? [+m[1], +m[2], +m[3]] : null; };
 const lum = (c) => { const v = rgbOf(c); if (!v) return NaN; const [r, g, b] = v.map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
 const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+// (CHAT 1, Dec 1, Fable 7:53 pm: the close-up the pin mend of 21f4bb9be makes under 800 px high; the reading is pin-menu.mjs F2's)
+const FIT2 = "(() => { const rail = document.querySelector('[data-reorg-rail]'); const dots = document.querySelector('.gh-corner-glyph'); const boxes = [...rail.querySelectorAll('.wz-strip-item')].map((b) => { const r = b.getBoundingClientRect(); return [r.top, r.bottom, r.height]; }); const run = rail.querySelector('.wz-reorg-pins'); const box = run?.querySelector('.wz-reorg-box'); const rr = run?.getBoundingClientRect(), br = box?.getBoundingClientRect(); const dt = dots && dots.getBoundingClientRect().top > innerHeight / 2 ? dots.getBoundingClientRect().top : innerHeight; const last = Math.max(...boxes.map((b) => b[1])); return { n: boxes.length, last: Math.round(last), dots: Math.round(dt), over: boxes.filter((b, i) => i > 0 && b[0] < boxes[i - 1][1] - 0.5).length, thin: boxes.filter((b) => b[2] < 20).length, pinWhole: !!br && br.height > 20 && br.top >= rr.top - 0.5 && br.bottom <= rr.bottom + 0.5, inner: innerHeight }; })()";
 const OPEN = (sel) => `document.querySelector(${q(sel)})?.getAttribute('data-open') === 'true'`;
 
 async function seed(app) {
@@ -115,6 +117,7 @@ await withHarness(async (app) => {
     R.page0 = await app.evalJs(PAGE);
     R.pass2 = await app.evalJs(PASS2);
     R.runC = await app.evalJs("(() => { const r = document.querySelector('.machina-run'); const p = document.querySelector('.mode-page'); if (!r || !p) return null; const a = r.getBoundingClientRect(), b = p.getBoundingClientRect(); return { run: a.left + a.width / 2, page: b.left + b.width / 2 }; })()");
+    if (w === 1366) R.closeUp = await app.evalJs(FIT2);
     R.barH = await app.evalJs("(() => { const b = [...document.querySelectorAll('.chrome-top.sprint-nav')].find((x) => x.getBoundingClientRect().height > 0); return b ? b.getBoundingClientRect().height : null; })()");
     if (w === 2560) {
       // K12's reading: the extra and the page before, a 400 px block added at the page's foot (an overflow the budget does not govern), 2 s, then after
@@ -142,6 +145,9 @@ await withHarness(async (app) => {
     await app.evalJs("window.wrizoSplit && window.wrizoSplit.close(); null"); await sleep(500);
     read[w] = R;
   }
+  // K2's base (CHAT 1, Dec 1, Fable 7:53 pm): 1366 wide with the window above 800 px high, where the doors are open
+  await visit(app, 1366, 900);
+  const read900 = { rail: await app.evalJs(box('.desk-frame-strip')), door: await app.evalJs(box('.wz-reorg-rail button')) };
   // Machina without the reorg, at 2560: nothing published
   await visit(app, 2560, 1440, false);
   const plain = await app.evalJs(SCALE);
@@ -157,7 +163,13 @@ await withHarness(async (app) => {
     read[1366].scale.attr === 'base' && read[1920].scale.attr === 'on' && near(parseFloat(read[1920].scale.k), 1.406, 0.001) && read[2560].scale.attr === 'on' && near(parseFloat(read[2560].scale.k), 1.406, 0.001) && !plain.attr && !plain.k,
     { s: SIZES.map(([w]) => read[w].scale), plain });
   const k2 = (R, k) => !!R.rail && near(R.rail.w, 84 * k, 1.5) && !!R.door && ratioOk(R.door.h, b.door && b.door.h, k);
-  ok('K2 the rail is 84 x k px wide and its first door k times as tall as at 1366 (5%)', SIZES.every(([w]) => k2(read[w], WANT_K[w])), SIZES.map(([w]) => ({ w, rail: read[w].rail && read[w].rail.w, door: read[w].door && read[w].door.h })));
+  // PARKED 2026-12-01 (Fable 7:53 pm: at 1366 x 768 the window is under 800 px high while a pin stands, so the doors close up, as cleared in 21f4bb9be; K2 measured a closed-up door against an open one). The line as it stood, verbatim; live successors: K2-B and K14:
+  // ok('K2 the rail is 84 x k px wide and its first door k times as tall as at 1366 (5%)', SIZES.every(([w]) => k2(read[w], WANT_K[w])), SIZES.map(([w]) => ({ w, rail: read[w].rail && read[w].rail.w, door: read[w].door && read[w].door.h })));
+  const k2b = (R, k) => !!R.rail && near(R.rail.w, 84 * k, 1.5) && !!R.door && ratioOk(R.door.h, read900.door && read900.door.h, k);
+  const atSize = (w) => (w === 1366 ? read900 : read[w]);
+  ok('K2-B the rail is 84 x k px wide and its first door k times as tall as at 1366 x 900 (5%), the 1366 base read with the window above 800 px high', SIZES.every(([w]) => k2b(atSize(w), WANT_K[w])), SIZES.map(([w]) => ({ w, rail: atSize(w).rail && atSize(w).rail.w, door: atSize(w).door && atSize(w).door.h })));
+  const k14 = (c) => !!c && c.n >= 8 && c.last <= c.dots + 0.5 && c.last <= c.inner && c.over === 0 && c.thin === 0 && c.pinWhole === true;
+  ok('K14 at 1366 x 768 with her first pin on the rail, the doors close up and every door and the foot stand whole above the "..." box, none over another', k14(read[1366].closeUp), read[1366].closeUp);
   ok('K3 the bar\'s BUILD tab is k times as tall as at 1366 (5%)', SIZES.every(([w]) => !!read[w].tab && ratioOk(read[w].tab.h, b.tab && b.tab.h, WANT_K[w])), SIZES.map(([w]) => ({ w, tab: read[w].tab && read[w].tab.h })));
   const k4 = (R, k) => !!R.front.tab && ratioOk(R.front.tab.h, b.front.tab && b.front.tab.h, k) && !!R.front.panel && (k === 1 || R.front.panel.w > b.front.panel.w + 1) && R.front.spill !== null && R.front.spill <= b.front.spill;
   // SUPERSEDED (Nov 21, before this file's first green; Actions 44952123641, build 092aa428): K4's premise, the Front drawer's words at k, is false where the bigger page leaves
@@ -236,7 +248,11 @@ await withHarness(async (app) => {
   ok('R1 in the split the Run stands under her page (its middle inside the page, none of it under the Doc beside) at 1366, 1920 and 2560', runs.every((s) => r1(s)), runs);
   // MUTANTS on the readings (LANDED: the reading changed)
   const flat = { ...big, rail: big.rail ? { ...big.rail, w: 84 } : null };
-  ok('MUT-K2 a 2560 reading with the rail unscaled turns K2\'s test red', !!flat.rail && !!big.rail && flat.rail.w !== big.rail.w && !k2(flat, WANT_K[2560]), flat.rail);
+  // PARKED 2026-12-01 (with K2). The line as it stood, verbatim; live successors: MUT-K2-B and MUT-K14:
+  // ok('MUT-K2 a 2560 reading with the rail unscaled turns K2\'s test red', !!flat.rail && !!big.rail && flat.rail.w !== big.rail.w && !k2(flat, WANT_K[2560]), flat.rail);
+  ok('MUT-K2-B a 2560 reading with the rail unscaled turns the K2-B test red', !!flat.rail && !!big.rail && flat.rail.w !== big.rail.w && !k2b(flat, WANT_K[2560]), flat.rail);
+  const thin = read[1366].closeUp ? { ...read[1366].closeUp, over: 1 } : null;
+  ok('MUT-K14 a close-up with one door drawn over another turns the K14 test red', !!thin && thin.over !== read[1366].closeUp.over && !k14(thin), thin);
   const s0 = runs[0];
   const unshifted = s0 && s0.run && s0.page ? { ...s0, run: { ...s0.run, l: s0.split ? s0.split.l + 10 : s0.run.l, r: s0.split ? s0.split.l + 10 + s0.run.w : s0.run.r } } : null;
   ok('MUT-R1 a split reading with the Run under the Doc beside turns R1\'s test red', !!unshifted && unshifted.run.l !== s0.run.l && !r1(unshifted), unshifted && unshifted.run);
@@ -244,7 +260,7 @@ await withHarness(async (app) => {
 
 function J(v) { return JSON.stringify(v); }
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : '\n     ' + String(c.detail).slice(0, 1500)}`);
-const EXPECTED = 22;   // + K13, MUT-K13 (the readout centred, the Wrizors' pass 3 NIT)   // 13 + K9, K10, K11, MUT-K9, MUT-K10 (the Wrizors' pass 2, Nov 21) + K12, MUT-K12 (the cap, Fable 3:52 pm)   // 10 - K4 (parked before the first green, Nov 21) + K4-B + MUT-K4-B; + K8 + MUT-K8 (the Front track, Fable 3:05 pm)
+const EXPECTED = 24;   // + K13, MUT-K13 (the readout centred, the Wrizors' pass 3 NIT)   // 13 + K9, K10, K11, MUT-K9, MUT-K10 (the Wrizors' pass 2, Nov 21) + K12, MUT-K12 (the cap, Fable 3:52 pm)   // 10 - K4 (parked before the first green, Nov 21) + K4-B + MUT-K4-B; + K8 + MUT-K8 (the Front track, Fable 3:05 pm)
 const pass = checks.length === EXPECTED && checks.every((c) => c.pass);
 console.log(pass
   ? `\nREORG-CHROME-SCALE VERIFY: PASS (${checks.length} checks)`

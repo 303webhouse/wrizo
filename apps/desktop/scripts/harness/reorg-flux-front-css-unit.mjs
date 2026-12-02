@@ -102,7 +102,9 @@ function suite(front, tags, sliver, ftabs, words) {
   t('TAGS', () => {
     if (!TK6_RE) return { pass: false, detail: "TK6's matcher was not found in flux-v2.mjs" };
     const teal = TK6_RE.test('#7FA8A0') ? '#7EB4C4' : '#7FA8A0';
-    const want = { a: '#00C2FF', b: '#B7FF3C', c: '#FF2E97', d: '#E7F4F1', e: teal, f: '#3A8FA5' };
+    // SUPERSEDED (Dec 1, Flux's glow is one variable, --flux-glow: the first slot's edge reads it, upper-cased here like the rest), the original, verbatim:
+    // const want = { a: '#00C2FF', b: '#B7FF3C', c: '#FF2E97', d: '#E7F4F1', e: teal, f: '#3A8FA5' };
+    const want = { a: 'VAR(--FLUX-GLOW)', b: '#B7FF3C', c: '#FF2E97', d: '#E7F4F1', e: teal, f: '#3A8FA5' };
     // SUPERSEDED (Nov 22, spec draft 4, section 11 rule 2: beside its bar on the panel the code is text-hi; section 6: her own colour is a bar with the code [##]), the original, verbatim:
     // const bad = SLOTS.filter((s, i) => tk[`${s}-fill`] !== 'transparent' || (tk[`${s}-ink`] || '').toUpperCase() !== want[s] || (tk[`${s}-edge`] || '').toUpperCase() !== want[s] || tk[`${s}-num`] !== `'[0${i + 1}]'`);
     const bad = SLOTS.filter((s, i) => tk[`${s}-fill`] !== 'transparent' || (tk[`${s}-ink`] || '').toUpperCase() !== '#E7F4F1' || (tk[`${s}-edge`] || '').toUpperCase() !== want[s] || tk[`${s}-num`] !== `'[0${i + 1}]'`);

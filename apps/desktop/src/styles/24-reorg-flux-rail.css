@@ -120,7 +120,7 @@
 :root[data-flux3][data-theme='flux'] .wz-reorg-own-colour input{ width:18px; height:14px; padding:0; border:0; background:none; cursor:pointer; }
 :root[data-flux3][data-theme='flux'] .wz-reorg-swatches{ display:flex; gap:8px; }
 :root[data-flux3][data-theme='flux'] .wz-reorg-swatch{ width:22px; height:22px; padding:0; border:1px solid #5F8F95; cursor:pointer; }
-:root[data-flux3][data-theme='flux'] .wz-reorg-swatch[aria-checked='true']{ outline:2px solid #00C2FF; outline-offset:2px; }
+:root[data-flux3][data-theme='flux'] .wz-reorg-swatch[aria-checked='true']{ outline:2px solid var(--flux-glow); outline-offset:2px; }
 :root[data-flux3][data-theme='flux'] .wz-reorg-chip:focus-visible, :root[data-flux3][data-theme='flux'] .wz-reorg-swatch:focus-visible,
 :root[data-flux3][data-theme='flux'] .wz-reorg-letters:focus-visible{ outline:2px solid var(--accent-rest); outline-offset:2px; }
 
@@ -137,7 +137,7 @@
 :root[data-flux3][data-theme='flux'] .wz-reorg-toggle{ display:inline-flex; border:1px solid #5F8F95; }
 :root[data-flux3][data-theme='flux'] .wz-reorg-toggle button{ min-width:34px; padding:4px 6px; background:none; border:0; color:var(--text-mid); cursor:pointer;
   font-family:var(--font-chromeLabel); font-size:10px; letter-spacing:.08em; text-transform:uppercase; }
-:root[data-flux3][data-theme='flux'] .wz-reorg-toggle button[aria-pressed='true']{ background:#00C2FF; color:#04141A; }
+:root[data-flux3][data-theme='flux'] .wz-reorg-toggle button[aria-pressed='true']{ background:var(--flux-glow); color:#04141A; }
 :root[data-flux3][data-theme='flux'] .wz-reorg-toggle button:focus-visible{ outline:2px solid var(--accent-rest); outline-offset:1px; }
 
 /* UNFILED (step 6, frame R6): a row's two acts (File, Trash) as small boxed icons; the Trash is the row at the very foot */

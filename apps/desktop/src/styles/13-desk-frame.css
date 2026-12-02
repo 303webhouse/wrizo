@@ -1006,12 +1006,12 @@ html[data-wz-writing='true'] .chrome-handle{ opacity:0 !important; }   /* still 
 [data-theme='plateau'] .wz-mode-notice{ background:#F6EFDF; color:#2B1D12; border-color:#8A7455; }
 :root[data-theme='plateau'][data-arbor2-room='night'] .wz-mode-notice{ background:#2E2118; color:#F2E9DA; border-color:#6B5540; }
 :root[data-theme='plateau'] .wz-mode-notice button{ background:#56632E; color:#F6EFDF; border-color:#56632E; border-radius:3px; }
-:root[data-theme='flux'] .wz-mode-notice{ background:#0B141A; color:#D7F6FF; border:1px solid #00C2FF; text-transform:uppercase; letter-spacing:.08em; font-family:var(--font-mono); font-size:11px; }
-:root[data-theme='flux'] .wz-mode-notice button{ text-transform:uppercase; letter-spacing:.08em; color:#00C2FF; border-color:#00C2FF; }
+:root[data-theme='flux'] .wz-mode-notice{ background:#0B141A; color:#D7F6FF; border:1px solid var(--flux-glow); text-transform:uppercase; letter-spacing:.08em; font-family:var(--font-mono); font-size:11px; }
+:root[data-theme='flux'] .wz-mode-notice button{ text-transform:uppercase; letter-spacing:.08em; color:var(--flux-glow); border-color:var(--flux-glow); }
 :root[data-theme='machina'] .wz-mode-notice{ background:#1E262E; color:#E6E8EA; border-color:#46525E; border-radius:0; font-family:var(--font-mono); }
 .wz-glitch-switch{ pointer-events:auto; display:inline-flex; align-items:center; gap:5px; height:15px; margin:0 0 0 10px; padding:0 6px; vertical-align:middle; cursor:pointer; background:transparent; color:var(--text-mid); border:1px solid var(--ink-border-strong); font-family:var(--font-mono); font-size:9.5px; line-height:13px; letter-spacing:.14em; }
 .wz-glitch-switch-dot{ width:6px; height:6px; border-radius:50%; border:1px solid currentColor; box-sizing:border-box; }
-.wz-glitch-switch[aria-checked='true']{ color:#00C2FF; border-color:#00C2FF; }
+.wz-glitch-switch[aria-checked='true']{ color:var(--flux-glow); border-color:var(--flux-glow); }
 .wz-glitch-switch[aria-checked='true'] .wz-glitch-switch-dot{ background:currentColor; }
 /* the lane stands behind the writing column: while it holds the switch its layer is lifted over the column (the lane never overlaps the page; drawers stay above) - not in
    Wire In, whose edge and pop share that layer */

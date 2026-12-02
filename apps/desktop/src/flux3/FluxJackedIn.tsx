@@ -25,7 +25,7 @@ import { tryFlash } from '../store/flashBudget';
 import { distractionFree, useDistractionFree } from '../store/flourish';
 import { setJacked } from './jackIn';
 import { useLeaveKeys } from './useLeaveKeys';
-import { getThemePrefs } from '../store/themePrefs';
+import { effectivePage } from '../store/themePrefs';
 import { FluxCorridor } from './FluxCorridor';
 import { FluxJackedHints } from './FluxJackedHints';
 
@@ -109,7 +109,7 @@ export function FluxJackedIn({ on, scrollRef, unitCount }: Props) {
     const root = document.documentElement;
     if (jackedIn) { root.setAttribute('data-flux3-jacked', ''); root.setAttribute('data-page', 'dark'); } else root.removeAttribute('data-flux3-jacked');
     // ALWAYS DARK: the tone is the attribute alone, held for the session; leaving puts the writer's own saved tone back
-    return () => { setJacked(false); root.removeAttribute('data-flux3-jacked'); root.setAttribute('data-page', getThemePrefs().page); };
+    return () => { setJacked(false); root.removeAttribute('data-flux3-jacked'); root.setAttribute('data-page', effectivePage()); };
   }, [jackedIn]);
 
   // THE COMPILE and THE DECOMPILE
