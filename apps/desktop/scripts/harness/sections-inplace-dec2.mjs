@@ -5,6 +5,7 @@
 //   S1  a Section's row pressed: the Front menu stays open on Sections, and the pressed row is the current one
 //   S2  in every frame from the press on, the Front menu is open on Sections, where it was and as solid as it was (it never closes, slides or fades in)
 //   S3  in every frame, the page, the rail and the top row are where they were and as solid as they were
+//   S8  nothing in the menu, the page or the rail starts animating that was not already moving (a menu that unrolls again would not show as moved)
 //   S4  the new Section's words are on the page, with her caret in them
 //   S5  the same by the line at the Section's foot (Next), with the menu open
 //   S6  with the menu shut, the foot's line opens the next Section and leaves the menu shut
@@ -25,6 +26,7 @@ const READ = `(() => {
   const solid = (el) => { let o = 1; for (let e = el; e; e = e.parentElement) { const s = getComputedStyle(e); o *= parseFloat(s.opacity); if (s.visibility === 'hidden' || s.display === 'none') o = 0; } return Math.round(o * 20) / 20; };
   const box = (sel) => { const el = document.querySelector(sel); if (!el) return null; const r = el.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height), solid(el)]; };
   return { open: document.querySelector('.wz-sliver')?.getAttribute('data-open') ?? null, tab: document.getElementById('wz-sliver-tab-parts')?.getAttribute('aria-selected') ?? null,
+    anims: [...new Set(document.getAnimations().filter((a) => a.playState === 'running' && a.effect?.target?.closest?.('.wz-sliver, .mode-page, [data-reorg-rail], .reorg-top')).map((a) => a.animationName || a.transitionProperty || 'script'))].filter((x) => !/caret|blink/i.test(x)).sort(),
     menu: box('.wz-sliver-panel'), page: box('.mode-page'), rail: box('[data-reorg-rail]'), top: box('.reorg-top') };
 })()`;
 // read every frame for 1.6 s, from just before the press
@@ -87,6 +89,8 @@ await withHarness(async (app) => {
       const roomChanged = changed(frames, was, ['page', 'rail', 'top']);
       ok(`S3 ${tag}: in every frame the page, the rail and the top row are where they were and as solid`, frames.length > 20 && !!was.page && !!was.rail && !!was.top && roomChanged.length === 0,
         { frames: frames.length, was: { page: was.page, rail: was.rail, top: was.top }, first: roomChanged });
+      const moving = frames.map((f) => (f.anims || []).filter((a) => !(was.anims || []).includes(a))).flat();
+      ok(`S8 ${tag}: nothing starts animating that was not already moving`, frames.length > 20 && moving.length === 0, { was: was.anims, started: [...new Set(moving)] });
       ok(`S4 ${tag}: the new Section's words are on the page, with her caret in them`, st.hash.includes(ids[1]) && st.text === TEXTS[1] && st.caret === true, st);
 
       // by the line at the Section's foot, with the menu open
