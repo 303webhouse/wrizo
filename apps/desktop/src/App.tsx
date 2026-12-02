@@ -11,6 +11,7 @@ import { NomadMark } from './nomad/NomadMark';
 import { Arrival } from './components/Arrival';
 import { DrawersPage } from './pages/Drawers';
 import { LegalPage } from './pages/LegalPage';
+import { isLegalRoute } from './store/legalRoutes';
 import { DeskRail } from './components/DeskRail';
 import { CreateProject } from './pages/CreateProject';
 import { LegacyProjectRedirect } from './components/LegacyProjectRedirect';
@@ -216,6 +217,8 @@ function SignedOutRouteGuard({ authState }: { authState: AuthState }) {
   // redirecting at once avoids a flash of the old route. A device that is authed is never bounced.
   if (authState === 'authed' || !isSignedOutHere()) return null;
   if (pathname === '/' || pathname === '/guest') return null;
+  // TRUST T4 mend 1: the privacy notice and the terms open on a signed-out device too (they are read before there is an account, and after she deletes it)
+  if (isLegalRoute(pathname)) return null;
   return <Navigate to="/" replace />;
 }
 
