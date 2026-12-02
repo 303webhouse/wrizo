@@ -109,6 +109,7 @@ await withHarness(async (app) => {
     await sleep(250);
     const struck = await app.evalJs(READ);
     ok(`STRIKE ${tag}: Backspace strikes the open line, and the struck letters stay on screen`, !!struck?.active && struck.active.struck === 'world' && /She waits\. Hello brave world$/.test(struck.active.text) && struck.count === typed.count, { active: struck?.active, typedActive: typed?.active });
+    await sleep(2600);   // the page saves its lines a moment after the last key (AUTOSAVE_MS); what is read here is what a reader of the saved script would get
     const mid = await stored();
     ok(`SAVED ${tag}: the script keeps only the unstruck words, and no new field`, mid.found && mid.texts.some((t) => t.trimEnd() === 'She waits. Hello brave') && !mid.hasStruck && mid.keys === base.keys, { texts: mid.texts, hasStruck: mid.hasStruck, keys: mid.keys === base.keys });
 
@@ -130,14 +131,14 @@ await withHarness(async (app) => {
       { before: before.count, made: [made?.count, made?.active?.idx, made?.active?.type], tabbed: [tabbed?.count, tabbed?.active?.idx, tabbed?.active?.type], bs: [bs?.count, bs?.active?.idx], up: up?.active?.idx, left: [left?.active?.idx, left?.count] });
 
     // leave: Draft shows the script without the struck words, the sheet where it stood
-    await press('.reorg-top .desk-mode-strip [data-mode-key="drafting"]');
+    const pressedDraft = await press('.reorg-top .desk-mode-strip [data-mode-key="draft"]');
     await sleep(900);
     const back = await app.evalJs(READ);
     const end = await stored();
     const line = back.count > 0 ? await app.evalJs("[...document.querySelectorAll('.script-sheet .script-el')].map((e) => e.textContent.trimEnd())") : [];
     ok(`LEAVE ${tag}: Draft shows the script as she wrote it, without the struck words, the sheet exactly where it stood`,
-      !back?.zoom && !!back?.tabLive && JSON.stringify(back.sheet) === JSON.stringify(flat.sheet) && line.includes('She waits. Hello brave') && !line.some((t) => /world/.test(t)) && back.active?.runs === 0 && !back.active?.struck && !end.hasStruck && end.keys === base.keys,
-      { zoom: back?.zoom, sheet: back?.sheet, flat: flat?.sheet, line, active: back?.active, hasStruck: end?.hasStruck });
+      pressedDraft && !back?.zoom && !!back?.tabLive && JSON.stringify(back.sheet) === JSON.stringify(flat.sheet) && line.includes('She waits. Hello brave') && !line.some((t) => /world/.test(t)) && back.active?.runs === 0 && !back.active?.struck && !end.hasStruck && end.keys === base.keys,
+      { pressedDraft, zoom: back?.zoom, sheet: back?.sheet, flat: flat?.sheet, line, active: back?.active, hasStruck: end?.hasStruck });
   }
 
   // PROSE (control): a prose page's Free Write still zooms
