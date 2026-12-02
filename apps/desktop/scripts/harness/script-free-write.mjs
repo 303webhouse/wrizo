@@ -3,6 +3,7 @@
 //   TAB     the Free Write tab is live on a screenplay, and pressing it zooms the page (the same data-zoom the prose page carries)
 //   ZOOM    the sheet is painted larger, the same sheet (left of centre is not asked), and the writing line is held mid-column
 //   TUCK    the Tools and Tutor handles are put away while she writes, as on a prose page
+//   QUIET   and the page is all she sees (#149: data-wz-write, the leave X), as on a prose page
 //   STRIKE  Backspace strikes the open line: the struck letters stay on screen, struck
 //   SAVED   ... and the script keeps only the unstruck words, with no new field in anything saved
 //   KEYS    Enter makes the next element, Tab changes its type; Backspace never joins or removes an element and the arrows never go back to an earlier one
@@ -106,6 +107,9 @@ await withHarness(async (app) => {
     ok(`ZOOM ${tag}: the sheet is painted larger and the writing line is held mid-column, on screen`, ratio > 1.2 && ratio < 1.7 && !!zoomed?.seen && zoomed?.mid != null && zoomed.mid > 0.3 && zoomed.mid < 0.7, { ratio: +ratio.toFixed(3), seen: zoomed?.seen, capH: zoomed?.capH, mid: zoomed?.mid, flat: flat?.sheet, zoomed: zoomed?.sheet });
     ok(`TUCK ${tag}: the Tools and Tutor handles are put away while she writes`, !!zoomed?.zoom && zoomed.grips.length > 0 && zoomed.grips.every((v) => v === 'hidden'), { grips: zoomed?.grips });
 
+    const quiet = await app.evalJs("({ write: document.documentElement.hasAttribute('data-wz-write'), x: !!document.querySelector('.flux3-leave-x') })");
+    ok(`QUIET ${tag}: Free Write shows her page and nothing else, as on a prose page (#149), with the way out drawn`, !!zoomed?.zoom && quiet.write && quiet.x, quiet);
+
     // strike: three Backspaces on the open line
     await toEnd();
     for (let i = 0; i < 3; i += 1) { await app.key('Backspace'); await sleep(60); }
@@ -167,7 +171,7 @@ await withHarness(async (app) => {
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${String(c.detail).slice(0, 700)}]`}`);
 const passed = checks.filter((c) => c.pass).length;
-const EXPECTED = 30;
+const EXPECTED = 34;
 const counted = checks.length === EXPECTED;
 if (!counted) console.log(`COUNT: ${checks.length} checks ran, ${EXPECTED} expected`);
 console.log(passed === checks.length && counted ? `\nSCRIPT-FREE-WRITE VERIFY: PASS (${checks.length} checks)` : `\nSCRIPT-FREE-WRITE VERIFY: FAIL - ${checks.length - passed}/${checks.length} failed`);
