@@ -76,6 +76,8 @@ await withHarness(async (app) => {
     const text = await app.evalJs(TEXT_OF);
     ok(`P2 [${name}]: Bold from the menu wraps those words, as the bar's B does`, /\*\*Alpha beta\*\*/.test(text || '') && /gamma delta epsilon\.$/.test(text || ''), { text });
 
+    // Bold marked the words, which splits the editor's text; the rest reads plain words again
+    await app.evalJs("window.wrizoPatchEntry('pg-1', { text: 'Alpha beta gamma delta epsilon.' }); window.wrizoFlushNow(); null");
     await open(app, theme, 'drafting');
     await select(app, 0, 5); await sleep(300);              // one word
     const one = await rightClick(app, true); await sleep(300);
