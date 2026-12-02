@@ -188,7 +188,8 @@ authRouter.post('/login', asyncHandler(async (req: Request, res: Response) => {
   }
 
   const { rows } = await pool.query<UserRow>(
-    `select id, email, pass_hash, name from users where email = $1`,
+    // TRUST T3: a deleted account (account_deleted_at stamped) is refused like an unknown one: same compare, same 401, so nothing says an account was ever here
+    `select id, email, pass_hash, name from users where email = $1 and account_deleted_at is null`,
     [email],
   );
   const user = rows[0];
@@ -219,7 +220,7 @@ authRouter.get('/me', asyncHandler(async (req: Request, res: Response) => {
     return;
   }
   const { rows } = await pool.query<UserRow>(
-    `select id, email, pass_hash, name from users where id = $1`,
+    `select id, email, pass_hash, name from users where id = $1 and account_deleted_at is null`,
     [req.session.userId],
   );
   const user = rows[0];

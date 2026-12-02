@@ -1438,3 +1438,18 @@ themesCyan=Cyan
 themesPink=Pink
 themesMint=Mint
 themesPageTaken@flux=The doc colour in Customize is in use.
+
+# TRUST T2 (Fable, Dec 1, 2:38 pm): Settings' "Download everything"
+settingsDownloadAll=Download everything
+settingsDownloadAllNote=All your pages and your account, in one file you can keep.
+settingsDownloadBusy=Getting it ready…
+settingsDownloadDone=Downloaded. It is in your Downloads folder.
+settingsDownloadFailed=That did not work, and nothing was changed. Try again when you are online.
+# TRUST T1 (Fable, Dec 1, 3:40 pm): the quiet "Saving…" and "Saved"
+syncSaving=Saving…
+syncSaved=Saved
+# TRUST T3 (Nick, Dec 1, 3:26 pm): Settings' "Delete my account", instant for her and kept 14 days
+settingsDeleteAccount=Delete my account
+settingsDeleteWhat=This signs you out everywhere and takes your account off every screen. We keep your work for 14 days in case you change your mind, then remove it for good. Your email address stays taken until then. You can download a copy first.
+settingsDeleteKeep=Keep my account
+settingsDeleteBusy=Deleting…

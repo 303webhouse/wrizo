@@ -213,6 +213,10 @@ export async function runMigrations(): Promise<void> {
   //   prefs: { split?: { side: 'right', width: <0.2-0.8>, at }, linkedAssets?: { on, at }, searchWord?: { word, at }, templates?: { items: [...], at } ... }
   // The merge is the client's (apps/desktop/src/reorg/prefsSaved.ts); the server compares-and-swaps and checks the shape and the size (prefs.ts).
   await pool.query(`alter table users add column if not exists prefs jsonb`);
+  // TRUST T3 - DELETE MY ACCOUNT (Nick, Dec 1, 3:26 pm: instant for her, kept 14 days). ONE nullable column, the same recipe: no default, no CHECK, no backfill - null on every account, so nobody's row changes. Stamped by
+  // accountDelete.ts when she deletes her account; sign-in and /auth/me refuse a stamped account; the daily purge removes it for good after DELETE_GRACE_DAYS; scripts/restore-account.mjs clears it inside them.
+  // Not `deleted_at`: drawers and journal_entries already use that name for their Trash.
+  await pool.query(`alter table users add column if not exists account_deleted_at timestamptz`);
   // A box's picture: at most one row per Project, 64 KB at most, WebP/JPEG/PNG by its own first bytes (rail.ts). Last picked wins on picked_at.
   await pool.query(
     `create table if not exists box_pictures (
