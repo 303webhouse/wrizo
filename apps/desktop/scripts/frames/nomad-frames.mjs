@@ -23,6 +23,8 @@ async function onPage(app, ctx) {
   await intoNomad(app, ctx);
   await app.evalJs(`window.wrizoCreateJournalPage(${JSON.stringify({ id: 'nomad-fr', text: TEXT, createdAt: '2026-04-01T00:00:00.000Z', origin: 'loose', source: 'page' })})`);
   await sleep(500);
+  // Free Write and Sprint are the app's quiet modes (#147, #149: they have no menus), so a door opens nothing there; the frames take the page in Draft, where the Front and Back menus are
+  await app.evalJs("localStorage.setItem('wrizo-mode-page-nomad-fr', 'drafting')");
   await app.evalJs("location.hash = '#/page/nomad-fr'");
   await waitSoft(app, `!!document.querySelector('${ED}')`, { label: 'the page' });
   await sleep(1200);   // the doors measure the page after it lands

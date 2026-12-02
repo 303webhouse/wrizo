@@ -145,6 +145,12 @@ if (css !== null) {
   const wordsInk = (text) => parseRules(text).some((r) => !r.at && splitList(r.sel).some((s) => /\.forward-only-editor$/.test(s) && s.startsWith(SCOPE) && !/caret/.test(s)) && /(^|;)\s*color\s*:\s*var\(--ink-on-paper\)/.test(r.body));
   ok('S5 her words take the ink token in both rooms (the editor\'s own pen colour is walnut, black on the night ground)', wordsInk(css));
   ok('MUT8 the stylesheet without that rule turns S5 red', !wordsInk(css.replace(/\.mode-page \.forward-only-editor\{ color:var\(--ink-on-paper\); \}/, '')));
+  // S6: the pen's own colour is set INLINE by ModeStage.effectivePenInk, which a stylesheet rule cannot beat; Nomad must name it there (the first frames, Dec 2)
+  const ms = read('components/ModeStage.tsx') ?? '';
+  const penFn = /function effectivePenInk[\s\S]*?\n\}/.exec(ms);
+  const penOk = (fn) => /theme === 'nomad'[\s\S]*?ink === PEN_DEFAULT_INK\) return 'var\(--ink-on-paper\)'/.test(fn);
+  ok('S6 the pen\'s default ink becomes the page\'s ink in Nomad (ModeStage.effectivePenInk has a nomad branch)', !!penFn && penOk(penFn[0]));
+  ok('MUT9 effectivePenInk without that branch turns S6 red', !!penFn && !penOk(penFn[0].replace(/theme === 'nomad'/g, "theme === 'x'")));
   const t = tokens(css);
   for (const room of ['night', 'day']) {
     const T = t[room], g = T['--ink-950'];
