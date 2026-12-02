@@ -54,3 +54,8 @@
 +   // THE GUIDE WALK (Nov 25): a LOOSE page is its own Doc, so her place in the walk is kept here (a made Doc keeps it in docSettings). Absent = not walking. A fact about THIS page, never dress.
 +   walk?: { stepId: string };
 + export type DocSettings = { styleGuide?: StyleGuide; export?: { format?: 'md' | 'txt' | 'html'; /** the "Include the Plan" tick on the publishing view, remembered per Doc; absent = off */ includePlan?: boolean; /** the Doc's assets she ticked to go out, as docSettings.ts attachKey writes them; absent = none */ attach?: string[] }; assets?: DocAsset[]; /** colour B (Nick, Nov 21 4:53 pm): this Doc's colour scheme for its slots; absent = Default (each theme draws its own version) */ colourScheme?: 'default' | 'muted' | 'vivid'; /** her place in the Guide's walk (Nov 25): the Plan row she is on; absent = not walking. A loose page keeps it in its pageSettings, as styleGuide does */ walk?: { stepId: string } };
+# TUTOR-B (Nick, Dec 1, 3:26 pm; Fable, Dec 2, 5:03 am): TutorMessage gains two optional fields for kept formal feedback.
++   // THE AI'S HISTORY (Nick, Dec 1, 3:26 pm; Fable, Dec 2, 5:03 am): a message of FORMAL feedback about her text (a lens press or a Draft ask, and its reply) carries kind 'feedback' and the lens/ask it came from; only those
++   // are kept in this thread. General talk is held in memory for the visit and never reaches this record (store/tutorTalk.ts). Both fields are optional, so an older thread reads exactly as before.
++   kind?: 'feedback';
++   lens?: string;

@@ -4,6 +4,10 @@ export interface TutorMessage {
   role: 'writer' | 'tutor';
   text: string;
   at: string; // ISO timestamp
+  // THE AI'S HISTORY (Nick, Dec 1, 3:26 pm; Fable, Dec 2, 5:03 am): a message of FORMAL feedback about her text (a lens press or a Draft ask, and its reply) carries kind 'feedback' and the lens/ask it came from; only those
+  // are kept in this thread. General talk is held in memory for the visit and never reaches this record (store/tutorTalk.ts). Both fields are optional, so an older thread reads exactly as before.
+  kind?: 'feedback';
+  lens?: string;
 }
 
 export interface TutorThread {

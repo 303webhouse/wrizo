@@ -4,7 +4,7 @@ import { lensRoster, type LensStage } from './feedbackLenses';
 
 // THE FEEDBACK LENSES (feedbackLenses.ts has the rules): each lens is a disclosure, closed by default, that opens to its prompts. A press on a prompt STAGES it in the Consultant's composer as ordinary
 // editable text and sends nothing (the same arrival as a roster chip's press: the law that a counsel's button names what its press sends). Which lenses are open is a look, never stored.
-export function FeedbackLenses({ t, stage, onPress }: { t: (k: DeskTermId) => string; stage: LensStage; onPress: (text: string) => void }) {
+export function FeedbackLenses({ t, stage, onPress }: { t: (k: DeskTermId) => string; stage: LensStage; onPress: (text: string, lens: string) => void }) {
   const [open, setOpen] = useState<ReadonlySet<string>>(() => new Set());
   const roster = lensRoster(stage);
   if (roster.length === 0) return null;
@@ -21,7 +21,7 @@ export function FeedbackLenses({ t, stage, onPress }: { t: (k: DeskTermId) => st
             {isOpen && (
               <ul className="wz-lens-prompts" id={`wz-lens-body-${l.id}`} aria-labelledby={`wz-lens-head-${l.id}`}>
                 {l.prompts.map((p) => (
-                  <li key={p}><button type="button" className="wz-lens-prompt" data-lens-prompt={p} onClick={() => onPress(t(p))}>{t(p)}</button></li>
+                  <li key={p}><button type="button" className="wz-lens-prompt" data-lens-prompt={p} onClick={() => onPress(t(p), l.id)}>{t(p)}</button></li>
                 ))}
               </ul>
             )}

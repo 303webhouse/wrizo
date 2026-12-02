@@ -16,6 +16,10 @@ const TOP_STOP_MIN = 56;      // the zoomed band's .12 stop is never nearer the 
 // few lines of the start band rather than lagging for a dozen lines.
 export const CONTAINER_HOLD_BAND = 0.46;
 
+// a style write that would change nothing is not made, and a flag that is already set is not set again: a custom property written on a scroller is inherited by everything under it, so even an unchanged
+// write can restyle a whole screenplay (item 17c: 120 pages, six style recalcs a key, 48 ms) [useTypewriterFade §14]
+const setVar = (el: HTMLElement, name: string, value: string): void => { if (el.style.getPropertyValue(name) !== value) el.style.setProperty(name, value); };
+
 interface ScrollBox {
   top: number;                 // viewport-space top of the clipping box (0 for window)
   clientHeight: number;
@@ -106,7 +110,8 @@ export function useTypewriterFade({ enabled, containerRef, editorSelector, useWi
       const scrolled = useWindowScroll
         ? container.getBoundingClientRect().top < -4
         : (() => { const box = readBox(false, container); return box.scrollTop > 4; })();
-      scrolledEl.dataset.scrolled = scrolled ? 'true' : 'false';
+      const flag = scrolled ? 'true' : 'false';
+      if (scrolledEl.dataset.scrolled !== flag) scrolledEl.dataset.scrolled = flag;
     };
     const lineHeight = () => {
       const ed = container.querySelector(editorSelector) as HTMLElement | null;
@@ -207,28 +212,29 @@ export function useTypewriterFade({ enabled, containerRef, editorSelector, useWi
     const measure = () => {
       const stageEl = (useWindowScroll ? null : container.closest('.desk-frame-stage') || container.closest('.mode-stage')) as HTMLElement | null;
       const stageHeight = useWindowScroll ? window.innerHeight : (stageEl ?? container).clientHeight;
-      scrolledEl.style.setProperty('--tw-fade-band', `${Math.round(lineHeight() * FADE_LINES)}px`);
+      setVar(scrolledEl, '--tw-fade-band', `${Math.round(lineHeight() * FADE_LINES)}px`);
       // FX5 S1 (b) — "the fade band starts one line lower": the topmost
       // line-height now reads fully legible, unfaded; the ramp itself
       // (same depth, --tw-fade-band above) begins at this offset instead
       // of at the very top edge. Both CSS consumers (the container mask
       // and the Journal sticky overlay) add this into their own gradient
       // stops — see index.css.
-      scrolledEl.style.setProperty('--tw-fade-start', `${Math.round(lineHeight())}px`);
-      scrolledEl.style.setProperty('--tw-start-offset', `${Math.round(stageHeight * START_FRACTION)}px`);
+      setVar(scrolledEl, '--tw-fade-start', `${Math.round(lineHeight())}px`);
+      // zoomed, the start offset below is the one that stands: writing the stage's own first and then overwriting it flipped the property twice a key
+      if (!zoom?.holdRef.current) setVar(scrolledEl, '--tw-start-offset', `${Math.round(stageHeight * START_FRACTION)}px`);
       // the band mask's line unit in screen px (line height x paint scale); zoomed, the start offset puts a fresh page's first line at the anchor [useTypewriterFade §10]
       if (zoom?.holdRef.current) {
         const sc = zoomScale();
         const h = zoom.holdRef.current.getBoundingClientRect();
-        zoom.holdRef.current.style.setProperty('--tw-lh', `${(lineHeight() * sc).toFixed(2)}px`);
-        zoom.holdRef.current.style.setProperty('--tw-anchor', `${zoom.anchor * 100}%`);   // the ONE anchor: the hold below and the mask read it
+        setVar(zoom.holdRef.current, '--tw-lh', `${(lineHeight() * sc).toFixed(2)}px`);
+        setVar(zoom.holdRef.current, '--tw-anchor', `${zoom.anchor * 100}%`);   // the ONE anchor: the hold below and the mask read it
         // the band's first (.12) stop is 6.6 lines above the anchor: at a 50% anchor on a short column that is within a few px of the top, and the top rows
         // then keep a sliver of the page instead of ending in the theme's ground (polish10-ground G1 at 1366). The stop never sits nearer than TOP_STOP_MIN.
-        zoom.holdRef.current.style.setProperty('--tw-lead', `${Math.max(0, TOP_STOP_MIN - (h.height * zoom.anchor - 6.6 * lineHeight() * sc)).toFixed(1)}px`);
+        setVar(zoom.holdRef.current, '--tw-lead', `${Math.max(0, TOP_STOP_MIN - (h.height * zoom.anchor - 6.6 * lineHeight() * sc)).toFixed(1)}px`);
         const startPx = (h.top + h.height * zoom.anchor - container.getBoundingClientRect().top) / scrollScale();
-        scrolledEl.style.setProperty('--tw-start-offset', `${Math.max(0, Math.round(startPx))}px`);
+        setVar(scrolledEl, '--tw-start-offset', `${Math.max(0, Math.round(startPx))}px`);
         // room below the last line, so it can rise to the anchor: the column's own height in layout px [useTypewriterFade §11]
-        scrolledEl.style.setProperty('--tw-end-pad', `${Math.round(h.height / scrollScale())}px`);   // the column's own height in layout px (never the scroller's clientHeight: the padding counts in it, so it fed itself - A3 saw 463,400px)
+        setVar(scrolledEl, '--tw-end-pad', `${Math.round(h.height / scrollScale())}px`);   // the column's own height in layout px (never the scroller's clientHeight: the padding counts in it, so it fed itself - A3 saw 463,400px)
       }
     };
     const band = () => {
