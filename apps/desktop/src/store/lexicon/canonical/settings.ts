@@ -157,6 +157,11 @@ export const CANONICAL_SETTINGS = {
   authResetInvalid: 'This reset has expired or was already used. Ask for a new one.',
   authResetFailed: 'That did not go through, and nothing was changed. Try again in a moment.',
   authResetDone: 'Your password is changed. Sign in with the new one.',
+  // TRUST T4: under the create-account form: "By creating an account you accept the Terms and the Privacy notice."
+  authConsentLead: 'By creating an account you accept the',
+  authConsentTerms: 'Terms',
+  authConsentAnd: 'and the',
+  authConsentPrivacy: 'Privacy notice',
 
   // ITEM splash-hold, ROUND 3 — Arbor's own voice, a tree/garden register
   // matching the rest of this theme's own vocabulary (Graft, Rhizome).

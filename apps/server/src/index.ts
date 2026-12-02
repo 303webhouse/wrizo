@@ -10,6 +10,7 @@ import { prefsRouter, sqlPrefsStore } from './prefsRoutes';
 import { makeNoAiGate } from './noAiGate';
 import { accountRouter } from './accountRoutes';
 import { resetRouter } from './resetRoutes';
+import { contactRouter } from './contactRoutes';
 import { startAccountPurge } from './accountPurgeJob';
 import { cardHeldRouter } from './cardHeldRoutes';
 import { tutorNotesRouter } from './tutorNotesRoutes';
@@ -108,6 +109,8 @@ app.use(sessionMiddleware);
 app.use('/auth', authRouter);
 // TRUST T5: POST /auth/forgot and /auth/reset (password reset by email), public, each with its own limit.
 app.use('/auth', resetRouter);
+// TRUST T4: GET /auth/contact, public: the address the privacy notice and the terms tell writers to write to (the CONTACT_EMAIL setting).
+app.use('/auth', contactRouter);
 
 // ITEM 203 (P3): authenticate FIRST, then read the larger body.
 app.use('/api/sync', requireAuth, express.json({ limit: SYNC_BODY_LIMIT }));
