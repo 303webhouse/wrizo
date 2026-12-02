@@ -47,7 +47,11 @@ const PLEX = /'IBM Plex [^']*'(\s*,\s*[a-z-]+)*/g;
 /** Keep a declaration only if it is layout or type; null drops it. */
 function keep(prop, val) {
   const p = prop.trim().toLowerCase(), v = val.trim();
-  if (/^(border(?!-radius)|box-shadow|outline)/.test(p)) return /^(0|none)\b/.test(v) ? `${p}: ${v}` : null;
+  if (/^(border(?!-radius)|box-shadow|outline)/.test(p)) {
+    if (/^(0|none)\b/.test(v)) return `${p}: ${v}`;
+    // a visible border shorthand becomes none at all: dropped outright, the browser's own button border would show through (the frames, Dec 2)
+    return /^border(-top|-right|-bottom|-left)?$/.test(p) ? `${p}: 0` : null;
+  }
   if (/^(color|fill|stroke|background|background-color|background-image|caret-color|text-shadow)$/.test(p)) {
     if (COLOUR.test(v) && !/var\(/.test(v)) return /^(transparent|none)$/.test(v) ? `${p}: ${v}` : null;
     if (COLOUR.test(v)) return null;   // a gradient or fallback with a literal colour inside

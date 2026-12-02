@@ -116,6 +116,8 @@ if (doorSrc !== null) {
   const hasQuiet = (src) => /import \{[^}]*\buseWriteQuiet\b[^}]*\} from '\.\.\/flux3\/jackIn'/.test(src ?? '') && /const quiet = useWriteQuiet\(\)/.test(src ?? '') && /if \(quiet\) return null;/.test(src ?? '');
   ok('F9 in Free Write and Sprint (the app\'s quiet modes) no door is drawn: the layer reads useWriteQuiet and returns nothing', hasQuiet(layer));
   ok('MUT6 a layer that ignores the quiet mark turns F9 red', !hasQuiet((layer ?? '').replace(/useWriteQuiet/g, 'useNothing')));
+  // F10: found by the frames (Dec 2): the stars drew over the open Back menu
+  ok('F10 an open Front or Back menu takes its side of the margin: the layer measures them and keeps the doors clear', !!layer && /\.wz-tutor-panel/.test(layer) && /\.wz-sliver-panel/.test(layer) && /panelRight|panelLeft/.test(layer));
   // mutants
   const m2 = await checkDoors(doorSrc.replace("['left', 'right'] as const", "['left'] as const"));
   ok('MUT2 a field with only a left side turns F2 red', m2.bad.some((b) => /new Page|still set/.test(b)));
@@ -181,6 +183,10 @@ if (portCss !== null) {
     if (/^(border(?!-radius)|box-shadow|outline)/.test(p) && !/^(0|none)\b/.test(v)) boxes.push(`${p}: ${v}`);
     if (/^(color|fill|stroke|background|background-color|background-image)$/.test(p) && /#[0-9a-fA-F]{3,8}\b|\brgba?\(/.test(v) && !/var\(/.test(v)) colours.push(`${p}: ${v}`); }
   ok('P3 no border, box-shadow or outline and no literal colour survives the port (Nomad has no boxes and its own colours)', boxes.length === 0 && colours.length === 0, boxes.concat(colours).slice(0, 3).join(' | '));
+  // P5: found by the frames (Dec 2): dropping a Machina border left the browser's own button border showing (A-Z, Newest): a visible border becomes `0`, never nothing
+  const gen = await import(new URL('../nomad-reorg-css.mjs', import.meta.url));
+  const fake = gen.generate(() => "[data-theme='machina'] .x button{ border:1px solid #fff; border-top:2px solid var(--a); padding:4px; }");
+  ok('P5 a visible Machina border becomes `border: 0` in the port (the browser\'s own button border must not show through)', /border: 0; border-top: 0; padding: 4px/.test(fake), fake.split('\n').find((l) => l.includes('.x')) ?? '');
   const mnt = read('nomad/mount.tsx');
   ok('P4 Nomad\'s mount loads the port, so no other theme ever does', !!mnt && /import '\.\.\/styles\/nomad-reorg-port\.css'/.test(mnt));
 } else for (const n of ['P1', 'MUT7', 'P2', 'P3', 'P4']) ok(`${n} (needs styles/nomad-reorg-port.css)`, false);
