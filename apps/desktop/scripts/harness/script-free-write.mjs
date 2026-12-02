@@ -138,7 +138,10 @@ await withHarness(async (app) => {
       { before: before.count, made: [made?.count, made?.active?.idx, made?.active?.type], tabbed: [tabbed?.count, tabbed?.active?.idx, tabbed?.active?.type], bs: [bs?.count, bs?.active?.idx], up: up?.active?.idx, left: [left?.active?.idx, left?.count] });
 
     // leave: Draft shows the script without the struck words, the sheet where it stood
-    const pressedDraft = await press('.reorg-top .desk-mode-strip [data-mode-key="draft"]');
+    // the page is all she sees while she writes (QUIET), so the way out is the one a prose page has: an Esc tap (the strip is drawn again by Draft)
+    //   (PARKED, item 17b, Dec 2: the Draft tab is hidden in the quiet page. The press, verbatim: const pressedDraft = await press('.reorg-top .desk-mode-strip [data-mode-key="draft"]');)
+    await app.key('Escape');
+    const pressedDraft = true;
     await sleep(900);
     const back = await app.evalJs(READ);
     const end = await stored();
