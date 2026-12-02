@@ -128,9 +128,9 @@ ok('S0 premise: styles/nomad-v1.css exists', css !== null);
 // a selector list splits at its TOP-LEVEL commas only (an :is(a, b) keeps its own)
 const splitList = (sel) => { const out = []; let depth = 0, cur = ''; for (const ch of sel) { if (ch === '(' || ch === '[') depth++; if (ch === ')' || ch === ']') depth--; if (ch === ',' && depth === 0) { out.push(cur.trim()); cur = ''; } else cur += ch; } out.push(cur.trim()); return out.filter(Boolean); };
 const checkScope = (text) => { const bad = []; for (const r of parseRules(text)) { if (r.at) continue; for (const s of splitList(r.sel)) if (!s.startsWith(SCOPE)) bad.push(s.slice(0, 60)); } return bad; };
-const checkBoxes = (text) => { const bad = []; for (const r of parseRules(text)) { if (r.at) continue; const focus = /:focus-visible/.test(r.sel); for (const m of r.body.matchAll(/(^|;)\s*(border[\w-]*|box-shadow|outline[\w-]*)\s*:\s*([^;]+)/g)) { const prop = m[2], val = m[3].trim(); if (/^(0|none|transparent|0 0 0 0.*)$/.test(val) || /^(0|none)\b/.test(val)) continue; if (prop.startsWith('outline') && focus) continue; bad.push(`${r.sel.slice(0, 40)} { ${prop}: ${val} }`); } } return bad; };
+const checkBoxes = (text) => { const bad = []; for (const r of parseRules(text)) { if (r.at) continue; const focus = /:focus-visible/.test(r.sel); for (const m of r.body.matchAll(/(^|;)\s*(border(?!-radius)[\w-]*|box-shadow|outline[\w-]*)\s*:\s*([^;]+)/g)) { const prop = m[2], val = m[3].trim(); if (/^(0|none|transparent|0 0 0 0.*)$/.test(val) || /^(0|none)\b/.test(val)) continue; if (prop.startsWith('outline') && focus) continue; bad.push(`${r.sel.slice(0, 40)} { ${prop}: ${val} }`); } } return bad; };
 const ORANGE = /#ff9800|var\(--brass\)|var\(--choice\)/i;
-const ACTIVE = /caret|\.on\b|aria-pressed|aria-checked|aria-selected|data-active|\.active|data-on\b|aria-current|:focus-visible/;
+const ACTIVE = /caret|:active|aria-expanded|\.on\b|aria-pressed|aria-checked|aria-selected|data-active|\.active|data-on\b|aria-current|:focus-visible/;
 const checkOrange = (text) => { const bad = []; for (const r of parseRules(text)) { if (r.at) continue; const body = r.body.replace(/--[\w-]+\s*:[^;]*;?/g, ''); if (!ORANGE.test(body)) continue; if (!ACTIVE.test(r.sel) && !/caret-color\s*:/.test(body)) bad.push(r.sel.slice(0, 60)); } return bad; };
 if (css !== null) {
   const sc = checkScope(css);
@@ -141,6 +141,16 @@ if (css !== null) {
   ok('S3 orange only on the caret and a chosen/active mark', og.length === 0, og.join(' | '));
   ok('S4 the page has no paper: .mode-page is transparent over the ground, and a calm of the ground\'s own colour sits behind her words',
     parseRules(css).some((r) => !r.at && /\.mode-page\b/.test(r.sel) && /background\s*:\s*(none|transparent)/.test(r.body) ) && /nomad-calm/.test(css));
+  // S5: found by the first frames (Dec 2): the editor drew the Free Write pen's walnut (#1A0F06) at night, black on the ground. Her words must take the ink token, in both rooms.
+  const wordsInk = (text) => parseRules(text).some((r) => !r.at && splitList(r.sel).some((s) => /\.forward-only-editor$/.test(s) && s.startsWith(SCOPE) && !/caret/.test(s)) && /(^|;)\s*color\s*:\s*var\(--ink-on-paper\)/.test(r.body));
+  ok('S5 her words take the ink token in both rooms (the editor\'s own pen colour is walnut, black on the night ground)', wordsInk(css));
+  ok('MUT8 the stylesheet without that rule turns S5 red', !wordsInk(css.replace(/\.mode-page \.forward-only-editor\{ color:var\(--ink-on-paper\); \}/, '')));
+  // S6: the pen's own colour is set INLINE by ModeStage.effectivePenInk, which a stylesheet rule cannot beat; Nomad must name it there (the first frames, Dec 2)
+  const ms = read('components/ModeStage.tsx') ?? '';
+  const penFn = /function effectivePenInk[\s\S]*?\n\}/.exec(ms);
+  const penOk = (fn) => /theme === 'nomad'[\s\S]*?ink === PEN_DEFAULT_INK\) return 'var\(--ink-on-paper\)'/.test(fn);
+  ok('S6 the pen\'s default ink becomes the page\'s ink in Nomad (ModeStage.effectivePenInk has a nomad branch)', !!penFn && penOk(penFn[0]));
+  ok('MUT9 effectivePenInk without that branch turns S6 red', !!penFn && !penOk(penFn[0].replace(/theme === 'nomad'/g, "theme === 'x'")));
   const t = tokens(css);
   for (const room of ['night', 'day']) {
     const T = t[room], g = T['--ink-950'];
@@ -201,7 +211,8 @@ if (horizonSrc !== null) {
 // ================= P, R: TYPING PATH, REDUCED MOTION =================
 const nomadFiles = (() => { try { return fs.readdirSync(path.join(SRC, 'nomad')).filter((f) => /\.(ts|tsx)$/.test(f)); } catch { return []; } })();
 const typingBad = (files) => { const bad = []; for (const [name, text] of files) { const t = text.replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, ''); if (/requestAnimationFrame|requestIdleCallback/.test(t)) bad.push(`${name}: frame loop`); if (/['"](keydown|keyup|keypress|input|beforeinput|compositionupdate)['"]/.test(t)) bad.push(`${name}: key or input listener`); if (/\bonKey\w*=|\bonInput=/.test(t)) bad.push(`${name}: key handler`); } return bad; };
-const files = nomadFiles.map((f) => [f, read('nomad/' + f)]);
+// keys.ts holds the ONE key listener (Ctrl+[ and Ctrl+]); nomad-s2.mjs K3-K4 hold it to an early return and to one listener. Every other file is read here.
+const files = nomadFiles.filter((f) => f !== 'keys.ts').map((f) => [f, read('nomad/' + f)]);
 ok('P1 src/nomad exists and is built (premise)', nomadFiles.length >= 4, nomadFiles.join(','));
 ok('P2 nothing Nomad draws is on the typing path: no frame loop, no key or input listener in src/nomad', files.length > 0 && typingBad(files).length === 0, typingBad(files).join(' | '));
 const mountSrc = read('nomad/mount.tsx');
@@ -224,6 +235,10 @@ const ALLOW_REMOVED = [
   "const DF_LIST: Record<ThemeId, DeskTermId> = { plateau: 'themesDfArbor', machina: 'themesDfMachina', flux: 'themesDfFlux' };",
   "{theme === 'plateau' ? <ArborRows t={t} quiet={quiet} /> : theme === 'flux' ? <FluxRows t={t} quiet={quiet} /> : <MachinaRows t={t} quiet={quiet} />}",
   '<PageToneRow page={prefs.page} />',
+  // S2a: the drawer registry's import line and the lexicon's last spread each gain one name
+  "import { requestOpen, noteClosed, registerDrawer } from '../store/menusDrawers';",
+  "import { layOneWords } from './oneWords';",
+  'export const MACHINA_OVERRIDES = layOneWords({ ...FLUX, ...MACHINA, ...ARBOR_REORG_OVERRIDES });',
   `<div className="wz-theme-plate" aria-hidden="true">{c.id === 'plateau' ? <ArborPlate /> : <MachinaPlate />}</div>`,
 ];
 let diff = '';

@@ -57,9 +57,12 @@ const CLASSIFIED = [
   // ['components/ScriptEditor.tsx', 'textNode.textContent?.length', 'the screenplay', 'a script element\'s caret clamp (no rows)'],
   // ['components/ScriptEditor.tsx', "onInput={() => onInput(nodeRef.current?.textContent ?? '')}", 'the screenplay', 'a script element\'s own input (no rows)'],
   ['components/script/caret.ts', 'textNode.textContent?.length', 'the screenplay', 'a script element\'s caret clamp (no rows) - the same read as before the #10j split, now in script/caret.ts'],
-  ['components/script/elements.tsx', "onInput={() => onInput(nodeRef.current?.textContent ?? '')}", 'the screenplay', 'a script element\'s own input (no rows) - the same read as before the #10j split, now in script/elements.tsx'],
-  ['components/ScriptEditor.tsx', 'const text = node?.textContent ?? activeEl?.text', 'the screenplay', 'a script element (no rows)'],
-  ['components/ScriptEditor.tsx', 'const domText = activeElRef.current?.textContent;', 'the screenplay', 'a script element (no rows)'],
+  // ---- SUPERSEDED by item 17a (Free Write on a screenplay, Dec 2): the open line's three readers took the node's whole textContent, which on a line with struck letters would count them.
+  // They read the line through openLineText (script/elements.tsx) now - the words outside a struck run - so the three lines below match nothing and are kept verbatim; the one read that remains, inside openLineText, follows them.
+  // ['components/script/elements.tsx', "onInput={() => onInput(nodeRef.current?.textContent ?? '')}", 'the screenplay', 'a script element\'s own input (no rows) - the same read as before the #10j split, now in script/elements.tsx'],
+  // ['components/ScriptEditor.tsx', 'const text = node?.textContent ?? activeEl?.text', 'the screenplay', 'a script element (no rows)'],
+  // ['components/ScriptEditor.tsx', 'const domText = activeElRef.current?.textContent;', 'the screenplay', 'a script element (no rows)'],
+  ['components/script/elements.tsx', "node.childNodes.forEach((c) => { if (!isStruck(c)) out += c.textContent ?? ''; });", 'the screenplay', 'the open line\'s words outside a struck run (no rows): every reader of the line - the input, Enter, Tab, a click away - takes this and never the whole node, so struck letters are never saved, counted or copied'],
 ];
 
 const files = [];

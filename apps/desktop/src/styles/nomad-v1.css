@@ -29,7 +29,7 @@
   --paper:#140708; --paper-dim:#140708; --paper-border:rgba(240, 233, 214, .10); --ink-on-paper:#F0E9D6; --ink-on-paper-low:#C9A98A;
   --help:#C9A98A; --help-hi:#F0E9D6; --text-accent:#C9A98A; --accent-door:#C9A98A; --accent-rest:#C9A98A;
   --line-active:#FF9800; --choice:#FF9800; --signal-live:#C9A98A;
-  --nomad-calm:radial-gradient(ellipse closest-side, #140708 0, #140708 92%, rgba(20, 7, 8, 0) 100%);
+  --nomad-calm:radial-gradient(ellipse closest-side, #140708 0, #140708 84%, rgba(20, 7, 8, 0) 100%);
   --font-prose:var(--font-proseSans);
 }
 /* ---------- STEPPE DAY (the light room) ---------- */
@@ -44,7 +44,7 @@
   --paper:#F5F4E6; --paper-dim:#F5F4E6; --paper-border:rgba(51, 58, 36, .16); --ink-on-paper:#1F2415; --ink-on-paper-low:#50573A;
   --help:#50573A; --help-hi:#1F2415; --text-accent:#50573A; --accent-door:#50573A; --accent-rest:#50573A;
   --signal-live:#6E754F;
-  --nomad-calm:radial-gradient(ellipse closest-side, #F5F4E6 0, #F5F4E6 92%, rgba(245, 244, 230, 0) 100%);
+  --nomad-calm:radial-gradient(ellipse closest-side, #F5F4E6 0, #F5F4E6 84%, rgba(245, 244, 230, 0) 100%);
 }
 
 /* the ground is the room: no grain over it, no vignette round it ("almost no texture; one static dune arc at 6%" is S2's) */
@@ -89,6 +89,8 @@
   border:0; box-shadow:none;
 }
 :root[data-nomad][data-theme='nomad'] .mode-page.focused{ box-shadow:none; }
+/* her words are the ink, in both rooms: the Free Write pen's walnut (#1A0F06) is what the editor drew at night, black on the ground (the first frames, Dec 2) */
+:root[data-nomad][data-theme='nomad'] .mode-page .forward-only-editor{ color:var(--ink-on-paper); }
 /* each letter keeps a ground-coloured halo, so nothing behind it can cross a stroke */
 :root[data-nomad][data-theme='nomad'] .mode-page .forward-only-editor{ text-shadow:0 0 4px var(--nomad-ground), 0 0 1px var(--nomad-ground); }
 /* the caret: orange by night (one of the four sanctioned places); by day the ink, because orange is 1.95:1 on the sand and a native caret cannot carry a keyline */
@@ -112,3 +114,36 @@
 
 /* ---------- THE THEMES PANEL: Nomad's Room row ---------- */
 :root[data-nomad][data-theme='nomad'] .nomad-theme-room{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+
+/* ---------- THE DOORS (S2a; nomad/DoorsLayer.tsx): the Page's own fixed field in the two margins. A star by night, a small crystal in the sand by day, in the same places; each a 24 px press area.
+   They are chrome, not a flourish: Distraction Free never hides them (it holds them still). Never fainter than .62 (nomad-s2.mjs F6: 3:1 on the worst place behind them), never orange until pressed. ---------- */
+:root[data-nomad][data-theme='nomad'] .nomad-doors{ position:fixed; inset:0; z-index:3; pointer-events:none; }
+:root[data-nomad][data-theme='nomad'] .nomad-door{
+  position:fixed; width:24px; height:24px; margin:-12px 0 0 -12px; padding:0; border:0; background:none; cursor:pointer; pointer-events:auto;
+  color:var(--nomad-ink); opacity:calc(.62 + .38 * var(--tone, 0));
+}
+/* night: a star, a point with a soft halo */
+:root[data-nomad][data-theme='nomad'] .nomad-door::before{
+  content:''; position:absolute; left:50%; top:50%; width:8px; height:8px; margin:-4px 0 0 -4px; border-radius:50%;
+  background:radial-gradient(circle, currentColor 0, currentColor 34%, rgba(0, 0, 0, 0) 74%);
+}
+/* day: a small crystal in the sand, a cut stone that catches the light */
+:root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .nomad-door::before{
+  width:7px; height:9px; margin:-4.5px 0 0 -3.5px; border-radius:0; background:currentColor;
+  clip-path:polygon(50% 0, 100% 38%, 76% 100%, 24% 100%, 0 38%); transform:rotate(calc(var(--tone, 0) * 44deg - 22deg));
+  animation:nomad-glint 7s ease-in-out infinite; animation-delay:calc(var(--tone, 0) * -7s);
+}
+@keyframes nomad-glint{ 0%, 100%{ opacity:1; } 46%{ opacity:1; } 50%{ opacity:.7; } 54%{ opacity:1; } }
+:root[data-nomad][data-theme='nomad'] .nomad-door::after{
+  content:''; position:absolute; inset:3px; border-radius:50%; opacity:0; transition:opacity .2s ease;
+  background:radial-gradient(circle, rgba(0, 0, 0, 0) 56%, currentColor 60%, currentColor 70%, rgba(0, 0, 0, 0) 74%);
+}
+/* hover brightens and rings it; pressed, the ring takes the hand-stroked orange (orange only where she acted) */
+:root[data-nomad][data-theme='nomad'] .nomad-door:hover, :root[data-nomad][data-theme='nomad'] .nomad-door:focus-visible{ opacity:1; }
+:root[data-nomad][data-theme='nomad'] .nomad-door:hover::after, :root[data-nomad][data-theme='nomad'] .nomad-door:focus-visible::after{ opacity:1; }
+:root[data-nomad][data-theme='nomad'] .nomad-door:active::after{ opacity:1; color:var(--brass); }
+/* held still: Distraction Free, "flourish off" (data-still) and reduced motion keep the points, with no glint */
+:root[data-nomad][data-theme='nomad'] .nomad-doors[data-still='true'] .nomad-door::before, :root[data-nomad][data-theme='nomad'][data-distraction-free] .nomad-door::before{ animation:none; }
+@media (prefers-reduced-motion: reduce){
+  :root[data-nomad][data-theme='nomad'] .nomad-door::before{ animation:none; }
+}
