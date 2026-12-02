@@ -136,6 +136,22 @@ export const CANONICAL_SETTINGS = {
   authCreateFailed: 'Could not create your account',
   authAdultConfirm: "I'm 18 or older.",
   authAdultRequired: 'Wrizo accounts are for writers 18 and older, for now.',
+  // TRUST T5 (Fable, Dec 1, 3:26 and 3:40 pm): the two faces added to the sign-in pop-out. No Write noun in any of them, so no theme needs its own.
+  authForgot: 'Forgot your password?',
+  authForgotHeading: "Let's get you back in.",
+  authForgotSub: 'Type your email and we will send you a link to choose a new password.',
+  authForgotSend: 'Send me a link',
+  authForgotSent: 'If that address has an account, a link is on its way. It works for an hour.',
+  authForgotFailed: 'That did not go through. Try again in a moment.',
+  authResetHeading: 'Choose a new password.',
+  authResetPlaceholder: 'new password',
+  authResetAgainPlaceholder: 'the same password again',
+  authResetSubmit: 'Change my password',
+  authResetShort: 'Use at least 8 characters.',
+  authResetMismatch: 'The two do not match.',
+  authResetInvalid: 'This link has expired or was already used. Ask for a new one.',
+  authResetFailed: 'That did not go through, and nothing was changed. Try again in a moment.',
+  authResetDone: 'Your password is changed. Sign in with the new one.',
 
   // ITEM splash-hold, ROUND 3 — Arbor's own voice, a tree/garden register
   // matching the rest of this theme's own vocabulary (Graft, Rhizome).
