@@ -134,8 +134,12 @@ async function menuLaws(app, leg, tag, w, loads) {
   const picks = await app.evalJs(PICKS), groups = await app.evalJs(GROUPS), rows = await app.evalJs(ROWSOF);
   const wantIds = new Set(NEW_PRESETS.map((p) => p.id));
   ok(`${tag}1 ${L}: the Presets list holds the ${LIVE_STANDARD.length + NEW_PRESETS.length} standard picks in four groups (7, 9, 7, 11), the twenty new among them`,
+    // PARKED (PRESETS-B, Dec 1, the second wave: sixteen presets join the Presets list, Fable, Dec 1 8:52 pm). The original, verbatim:
+    //>Array.isArray(picks) && picks.length === LIVE_STANDARD.length + NEW_PRESETS.length && [...wantIds].every((id) => picks.includes(id)) && LIVE_STANDARD.every((p) => picks.includes(p.id))
     Array.isArray(picks) && picks.length === LIVE_STANDARD.length + NEW_PRESETS.length && [...wantIds].every((id) => picks.includes(id)) && LIVE_STANDARD.every((p) => picks.includes(p.id))
-      && JSON.stringify(groups) === JSON.stringify([['academic', 7], ['business', 9], ['web', 7], ['creative', 11]]), { n: picks && picks.length, groups });
+      // PARKED (PRESETS-B, Dec 1, the second wave: sixteen presets join the Presets list, Fable, Dec 1 8:52 pm). The original, verbatim:
+      //>&& JSON.stringify(groups) === JSON.stringify([['academic', 7], ['business', 9], ['web', 7], ['creative', 11]]), { n: picks && picks.length, groups });
+      && JSON.stringify(groups) === JSON.stringify([['academic', 8], ['business', 15], ['web', 9], ['creative', 18]]), { n: picks && picks.length, groups });
   const bad = (rows || []).filter((r) => (wantIds.has(r.id) ? !(r.row && r.note && r.shown && r.side) : (r.row || r.note)));
   ok(`${tag}2 ${L}: each of the twenty new presets wears a "?" beside its name, on the same line and drawn; the live fourteen stay a lone button`,
     (rows || []).length === picks.length && bad.length === 0, { bad: bad.slice(0, 4) });

@@ -23,7 +23,7 @@ export interface GuidePanelProps {
   /** The door that opened this panel: focus returns to it on close. */
   returnFocusTo?: HTMLElement | null;
   /** THE PROJECTS GUIDE (reorg/projects/): this same panel over the Projects table. Present, `onStart` is never called: a type or an empty Project is the host's to make. */
-  projects?: { onStart: (typeId: string, structure: string | null) => void; onEmpty: () => void };
+  projects?: { onStart: (typeId: string, structure: string | null, pilot?: string | null) => void; onEmpty: () => void };
 }
 
 type Variant = 'librarian' | 'diagnostic' | 'intake';

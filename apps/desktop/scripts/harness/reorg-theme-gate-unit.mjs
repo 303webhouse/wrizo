@@ -48,7 +48,9 @@ let fluxCells = FLUX_ON;
 // keep reading the real themeGate.ts and flag.ts with only Flux's row and Flux's default put back to off; the real table is held by TABLE, FLUX-LIVE and DEFAULT-FLUX.
 const FLUX_LINE = /  flux: \{[^}\n]*\},/;
 const withFluxOff = (t) => t.replace(FLUX_LINE, () => '  flux: { ...ALL_OFF },');
-const FLAG_FLUX_OFF = FLAG_SRC.replace('plateau: true, flux: true }', () => 'plateau: true, flux: false }');
+// PARKED 2026-12-02 (Fable, Dec 2 1:08 am: NOMAD S1 added a fourth theme id, nomad, gated to a device that asked; the product is right, the check read the app as it was before it). The line as it stood, verbatim; live successor below:
+// const FLAG_FLUX_OFF = FLAG_SRC.replace('plateau: true, flux: true }', () => 'plateau: true, flux: false }');
+const FLAG_FLUX_OFF = FLAG_SRC.replace('plateau: true, flux: true, nomad: true }', () => 'plateau: true, flux: false, nomad: true }');   // [successor] flag.ts's default row now carries Nomad's gated cell; only Flux's default is put back to off
 const onFluxOff = (fn) => { flagText = FLAG_FLUX_OFF; fluxCells = []; try { return fn(); } finally { flagText = FLAG_SRC; fluxCells = FLUX_ON; } };
 // the plateau line as the table holds it, whatever cells it carries (the anchor the ARBOR2 law and its mutant rewrite)
 // SUPERSEDED (Nov 22, all six on: the line is { ...ALL_ON }, no ALL_OFF in it): const PLATEAU_LINE = /  plateau: \{ \.\.\.ALL_OFF[^}\n]*\},/;

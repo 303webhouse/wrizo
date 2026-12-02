@@ -102,6 +102,20 @@ export function registerDrawer(id: DrawerId, close: () => void): () => void {
   return () => { if (closers.get(id) === close) closers.delete(id); };
 }
 
+// THE WAY IN FROM OUTSIDE (Nomad S2, Dec 1): a drawer also registers how to OPEN itself, so a door, Ctrl+[ / Ctrl+] or a right-click on the ground opens the Front menu ('tools') or the
+// Back menu ('tutor') the way her own press on its grip does. openDrawerNow is false when that drawer is not mounted on this surface (nothing happens, nothing is faked).
+const openers = new Map<DrawerId, () => void>();
+export function registerOpener(id: DrawerId, open: () => void): () => void {
+  openers.set(id, open);
+  return () => { if (openers.get(id) === open) openers.delete(id); };
+}
+export function openDrawerNow(id: DrawerId): boolean {
+  const open = openers.get(id);
+  if (!open) return false;
+  open();
+  return true;
+}
+
 // #133 - on a small screen the page takes most of the width, so one side panel stands at a time: a rail pop-out, the Front menu or the Back menu. Prose page only: the board and the screenplay keep their own sizing [menusDrawers §11]
 const onePanel = (): boolean => typeof window !== 'undefined' && onePanelAt(window.innerWidth) && !!menusStage()?.classList.contains('desk-frame-stage--prose');
 function closeOthers(keep: DrawerId): DrawerId | null {

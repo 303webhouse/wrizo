@@ -82,8 +82,11 @@ await withHarness(async (app) => {
   await boot(app, { theme: 'machina', splash: true });
   const seen = await app.waitFor("!!document.querySelector('.wz-splash[data-splash-theme=\"machina\"] .wz-splash-machina')", { label: 'the Machina splash', timeout: 8000 }).then(() => true, () => false);
   const sp = seen ? await app.evalJs(`(() => ({ units: document.querySelectorAll('.wz-splash .ma-unit').length, loading: document.querySelectorAll('.wz-splash .wz-splash-loading').length, word: (document.querySelector('.ma-word') || {}).textContent, ends: [...document.querySelectorAll('.ma-end')].map((e) => e.textContent) }))()`) : null;
-  ok('SP1: the Machina splash draws the WRIZ mark, IDEAS / FINAL DRAFT, and twenty units - and NO loading line (the Run strip is the readout)',
-    !!sp && sp.units === 20 && sp.loading === 0 && sp.word === 'WRIZ' && sp.ends.join('|') === 'IDEAS|FINAL DRAFT', JSON.stringify(sp));
+  // ---- PARKED - SUPERSEDED (Dec 1, Machina's splash gets its five stations, splash-dec1.md §4): kept VERBATIM below and no longer run; the live successor follows.
+  // ok('SP1: the Machina splash draws the WRIZ mark, IDEAS / FINAL DRAFT, and twenty units - and NO loading line (the Run strip is the readout)',
+  // !!sp && sp.units === 20 && sp.loading === 0 && sp.word === 'WRIZ' && sp.ends.join('|') === 'IDEAS|FINAL DRAFT', JSON.stringify(sp));
+  ok('SP1 [stations successor]: the Machina splash draws the WRIZ mark, the five stations IDEAS / TEXT / FEEDBACK / PAGE / FINAL DRAFT, and twenty units - and NO loading line (the Run strip is the readout)',
+    !!sp && sp.units === 20 && sp.loading === 0 && sp.word === 'WRIZ' && sp.ends.join('|') === 'IDEAS|TEXT|FEEDBACK|PAGE|FINAL DRAFT', JSON.stringify(sp));
   await frame(app, 'splash-early');
   await sleep(1800);
   await frame(app, 'splash-filling');

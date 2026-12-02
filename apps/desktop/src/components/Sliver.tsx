@@ -4,7 +4,7 @@ import { setFlourishOff, setThemeTracker, themeTrackerOn, useFlourish } from '..
 import { useDeskLexicon, type DeskTermId } from '../store/deskLexicon';
 import { useTheme, type ThemeId } from '../store/theme';
 import { TypeControl, type TypeControlProps } from './TypeControl';
-import { requestOpen, noteClosed, registerDrawer } from '../store/menusDrawers';
+import { requestOpen, noteClosed, registerDrawer, registerOpener } from '../store/menusDrawers';
 import { useWritingSettings, setWritingSettings } from '../store/writingSettings';
 import type { ProgressMetric, FadeDepth, ProgressStyle } from '../store/writingSettings';
 import { useWritingGoal, setWritingGoal, goalCount, goalFraction, DEFAULT_GOAL_LINES, type WritingGoal, type GoalUnit } from '../store/writingGoal';
@@ -250,6 +250,7 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
   // Register this drawer's own close path, so an exclusion handoff shuts it
   // exactly the way the writer's own click would.
   useEffect(() => registerDrawer('tools', () => setOpen(false)), []);
+  useEffect(() => registerOpener('tools', () => setOpen(true)), []);   // Nomad's doors, Ctrl+[ and a right-click on the ground open this menu (store/menusDrawers.ts)
   // #147: Wire In has no menus - however this one was asked open, it is shut before it is painted
   const wired = useWriteQuiet();   // #149: Free Write and Sprint too
   useLayoutEffect(() => { if (wired && open) setOpen(false); }, [wired, open]);
@@ -510,6 +511,7 @@ const THEME_UNIQUE_TEMPLATES: Record<ThemeId, ReadonlySet<TemplateKey>> = {
   flux: new Set(['blank', 'screenplay', 'outline', 'title', 'bibliography']),
   // Machina's forms do not map 1:1 onto the five template rows, so its rows keep the canonical words and get no "?" [Sliver §17]
   machina: new Set(),
+  nomad: new Set(),   // Nomad's rows keep the one set of words (Nomad, Dec 1)
 };
 const TEMPLATE_HELP_KEYS: Record<TemplateKey, DeskTermId> = {
   blank: 'helpTemplateBlank',

@@ -17,6 +17,12 @@ const DECKS = [
   { id: 'literature-map', counts: ['three', 'four', 'five'] },
   { id: 'interview-notes', counts: ['two', 'three', 'four'] },
   { id: 'memory-map', counts: ['three', 'five', 'seven'] },
+  // PRESETS-B, the second wave (Dec 1): the five counting decks, whose questions run longer than the first eight's (a Source's, a Book's, a Stakeholder's), dealt at every count they offer
+  { id: 'source-map', counts: ['three', 'four', 'five'] },
+  { id: 'fact-check-ledger', counts: ['three', 'five', 'seven'] },
+  { id: 'image-bank', counts: ['three', 'five', 'seven'] },
+  { id: 'comparable-books', counts: ['three', 'four', 'five'] },
+  { id: 'stakeholder-map', counts: ['three', 'four', 'five'] },
 ];
 const SIZES = [[1366, 768], [1920, 1080]];
 const THEMES = ['machina', 'plateau'];

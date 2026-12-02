@@ -10,12 +10,15 @@ import type { DeckDefinition, DealtCardSpec } from '../types';
 const COLS = 3;
 const W = colWidth(COLS);
 
-const titleOf = (text: string | undefined): string => (withoutFontMarks(text ?? '').trim().split('\n')[0] ?? '').trim().slice(0, 60) || deskTerm('boardThreadUntitled');
+const titleOfText = (text: string | undefined): string => (withoutFontMarks(text ?? '').trim().split('\n')[0] ?? '').trim().slice(0, 60) || deskTerm('boardThreadUntitled');
+
+/** a Page's title as a card's title (Collection Order reads it too) */
+export const titleOf = (id: string): string => titleOfText(getJournalEntry(id)?.text);
 
 function layout(ids: string[]): DealtCardSpec[] {
   return ids.map((id, i) => ({
     key: `page-${i}`,
-    ...guidedStep('from-my-pages', 'page', titleOf(getJournalEntry(id)?.text)),
+    ...guidedStep('from-my-pages', 'page', titleOf(id)),
     x: colX(i % COLS, COLS), y: rowY(Math.floor(i / COLS)), w: W, h: CARD_H,
     graftTo: id,
   }));

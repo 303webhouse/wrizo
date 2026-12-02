@@ -1,6 +1,7 @@
 import { WrizoMark } from './WrizoMark';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { apiForgot, apiReset, passwordProblem, resetTokenFromSearch } from '../store/passwordReset';
 import { unbornHref } from '../store/unbornPage';
 import { setForwardLock } from '../store/forwardLock';
 import { setWritingSettings } from '../store/writingSettings';
@@ -25,13 +26,20 @@ import { FluxFive, fluxBoxFor, onFluxRun, takeFluxCompose, useFluxRunning } from
 
 // the Threshold, route '/' for every boot: Write is local-first and never needs an account; Open resumes an authed session or reaches sign-in [Arrival §1]
 export type ArrivalAuthState = 'loading' | 'anon' | 'authed';
-type Stage = 'doors' | 'signin' | 'account';
+type Stage = 'doors' | 'signin' | 'account' | 'forgot' | 'reset';
 
 export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; onAuthed: (user: AuthUser) => void }) {
   const navigate = useNavigate();
   const { t } = useDeskLexicon();
-  // SIGNED OUT HERE — a device that signed out opens straight on the sign-in stage.
-  const [stage, setStage] = useState<Stage>(() => (isSignedOutHere() ? 'signin' : 'doors'));
+  // TRUST T5 - PASSWORD RESET. The emailed link opens `#/?reset=TOKEN`: the token is read ONCE here (only a token of the shape the server makes counts) and the address is cleaned at once, so it is not left in the address bar or the history.
+  const location = useLocation();
+  const [resetToken] = useState<string | null>(() => resetTokenFromSearch(location.search));
+  useEffect(() => { if (resetToken) navigate({ pathname: '/', search: '' }, { replace: true }); }, []);   // eslint-disable-line react-hooks/exhaustive-deps
+  const [again, setAgain] = useState('');
+  const [forgotState, setForgotState] = useState<'idle' | 'sent'>('idle');
+  const [resetState, setResetState] = useState<'form' | 'done' | 'invalid'>('form');
+  // SIGNED OUT HERE — a device that signed out opens straight on the sign-in stage. A reset link opens the choose-a-new-password face, whatever else is true.
+  const [stage, setStage] = useState<Stage>(() => (resetToken ? 'reset' : isSignedOutHere() ? 'signin' : 'doors'));
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -109,14 +117,15 @@ export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; 
     if (stage === 'doors') return undefined;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing) return;
-      if (stage === 'account') { e.preventDefault(); setError(''); setStage('signin'); return; }
+      if (stage === 'account' || stage === 'forgot' || stage === 'reset') { e.preventDefault(); setError(''); setStage('signin'); return; }
       if (stage === 'signin' && !locked) { e.preventDefault(); setError(''); setStage('doors'); }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [stage, locked]);
   // Signed in: the door is back to Write / Open, whatever stage the sign-in left behind.
-  useEffect(() => { if (authState === 'authed') setStage('doors'); }, [authState]);
+  // (a reset link opened on a device that is still signed in keeps its face: she is choosing a new password, not opening her work)
+  useEffect(() => { if (authState === 'authed') setStage((s) => (s === 'reset' ? s : 'doors')); }, [authState]);
   const framed = useDeskFrameViewport();
   // ARBOR v2 MOCKUP r14 (Fable, Nov 1: "retire the Arrival screen in Arbor under the flag. The splash's Sign in door opens the existing
   // sign-in / sign-up forms (keep the invite-code field)"). Under the flag in Arbor, the threshold's hero (its logo, tagline, load bar and
@@ -292,6 +301,38 @@ export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; 
     }
   };
 
+  // TRUST T5: ask for a link. The answer is the same whether or not the address has an account ('sent' only means the server took the request).
+  const handleForgot = async () => {
+    if (busy || submitting.current || !email.trim()) return;
+    submitting.current = true;
+    setError(''); setBusy(true);
+    try {
+      const r = await apiForgot(email.trim());
+      if (r === 'sent') setForgotState('sent'); else setError(t('authForgotFailed'));
+    } finally {
+      submitting.current = false;
+      setBusy(false);
+    }
+  };
+
+  // TRUST T5: spend the token on a new password. Her own checks first (short, then not the same), then one request.
+  const handleReset = async () => {
+    if (busy || submitting.current || !resetToken) return;
+    const problem = passwordProblem(password, again);
+    if (problem) { setError(problem === 'short' ? t('authResetShort') : t('authResetMismatch')); return; }
+    submitting.current = true;
+    setError(''); setBusy(true);
+    try {
+      const r = await apiReset(resetToken, password);
+      if (r === 'ok') { setPassword(''); setAgain(''); setResetState('done'); }
+      else if (r === 'invalid') setResetState('invalid');
+      else setError(r === 'weak' ? t('authResetShort') : t('authResetFailed'));
+    } finally {
+      submitting.current = false;
+      setBusy(false);
+    }
+  };
+
   const handleCreate = async () => {
     if (busy || submitting.current) return;
     // the 18+ tick: no tick, no account (and no call to the server); the line says why [Arrival §authAdult]
@@ -417,6 +458,72 @@ export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; 
                 unreachable by keyboard. A real <button>; index.css resets its
                 chrome so nothing looks different. */}
             <button type="button" className="wz-link wz-popout-switch" onClick={() => { setError(''); setStage('account'); }}>{t('authNewHere')}</button>
+            {/* TRUST T5: forgot-password, the same kind of quiet link as its neighbours */}
+            <button type="button" className="wz-link wz-popout-forgot" onClick={() => { setError(''); setForgotState('idle'); setStage('forgot'); }}>{t('authForgot')}</button>
+          </div>
+        </section>
+      )}
+
+      {/* TRUST T5: THE FORGOT FACE: her email, one button, and the same answer whoever she is. Built from the sign-in face's own parts. */}
+      {stage === 'forgot' && (
+        <section className="wz-screen show wz-popout" data-popout="forgot" data-squeeze={squeezed ? 'true' : undefined} role="dialog" aria-modal="true" aria-labelledby="wz-popout-head" style={{ zIndex: 8 }}>
+          {t('authPanelTag') && <div className="wz-popout-tag" aria-hidden="true">{t('authPanelTag')}</div>}
+          {(!squeezed || forgotState === 'sent') && <div className="wz-bighead" id="wz-popout-head">{t('authForgotHeading')}</div>}
+          {forgotState === 'sent' ? (
+            <div className="wz-sub" role="status">{t('authForgotSent')}</div>
+          ) : (
+            <>
+              <div className="wz-sub wz-popout-subline">{t('authForgotSub')}</div>
+              <form className="wz-form" onSubmit={(e) => { e.preventDefault(); void handleForgot(); }}>
+                <div className="wz-popout-scroll">
+                  {squeezed && <div className="wz-bighead" id="wz-popout-head">{t('authForgotHeading')}</div>}
+                  <div className="wz-fieldcol">
+                    <input className="wz-field" type="email" name="email" placeholder={t('authEmailPlaceholder')} autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} />
+                  </div>
+                  {squeezed && error && <div className="wz-error" role="alert">{error}</div>}
+                </div>
+                {!squeezed && error && <div className="wz-error" role="alert">{error}</div>}
+                <button type="submit" className="wz-btn" disabled={busy}>{busy ? t('authSigningIn') : t('authForgotSend')}</button>
+              </form>
+            </>
+          )}
+          <div className="wz-secondary">
+            <button type="button" className="wz-link wz-popout-back" onClick={() => { setError(''); setStage('signin'); }}>{t('authBack')}</button>
+          </div>
+        </section>
+      )}
+
+      {/* TRUST T5: THE CHOOSE-A-NEW-PASSWORD FACE, reached only by the emailed link. Three endings: the form, "changed" (then Sign in), "this link is no good" (then ask again). */}
+      {stage === 'reset' && (
+        <section className="wz-screen show wz-popout" data-popout="reset" data-squeeze={squeezed ? 'true' : undefined} role="dialog" aria-modal="true" aria-labelledby="wz-popout-head" style={{ zIndex: 8 }}>
+          {t('authPanelTag') && <div className="wz-popout-tag" aria-hidden="true">{t('authPanelTag')}</div>}
+          {(!squeezed || resetState !== 'form') && <div className="wz-bighead" id="wz-popout-head">{t('authResetHeading')}</div>}
+          {resetState === 'done' ? (
+            <>
+              <div className="wz-sub" role="status">{t('authResetDone')}</div>
+              <button type="button" className="wz-btn" onClick={() => { setError(''); setStage('signin'); }}>{t('authSignIn')}</button>
+            </>
+          ) : resetState === 'invalid' ? (
+            <>
+              <div className="wz-error" role="alert">{t('authResetInvalid')}</div>
+              <button type="button" className="wz-btn" onClick={() => { setError(''); setForgotState('idle'); setStage('forgot'); }}>{t('authForgotSend')}</button>
+            </>
+          ) : (
+            <form className="wz-form" onSubmit={(e) => { e.preventDefault(); void handleReset(); }}>
+              <div className="wz-popout-scroll">
+                {squeezed && <div className="wz-bighead" id="wz-popout-head">{t('authResetHeading')}</div>}
+                <div className="wz-fieldcol">
+                  <input className="wz-field" type="password" name="new-password" placeholder={t('authResetPlaceholder')} autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)} />
+                  <input className="wz-field" type="password" name="new-password-again" placeholder={t('authResetAgainPlaceholder')} autoComplete="new-password" value={again} onChange={e => setAgain(e.target.value)} />
+                </div>
+                {squeezed && error && <div className="wz-error" role="alert">{error}</div>}
+              </div>
+              {!squeezed && error && <div className="wz-error" role="alert">{error}</div>}
+              <button type="submit" className="wz-btn" disabled={busy}>{busy ? t('authSigningIn') : t('authResetSubmit')}</button>
+            </form>
+          )}
+          <div className="wz-secondary">
+            <button type="button" className="wz-link wz-popout-back" onClick={() => { setError(''); setStage('signin'); }}>{t('authBack')}</button>
           </div>
         </section>
       )}
