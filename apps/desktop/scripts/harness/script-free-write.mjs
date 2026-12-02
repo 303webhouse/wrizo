@@ -8,6 +8,7 @@
 //   KEYS    Enter makes the next element, Tab changes its type; Backspace never joins or removes an element and the arrows never go back to an earlier one
 //   LEAVE   Draft shows the script as it was, without the struck words, the sheet exactly where it stood
 //   PROSE   (control) a prose page's Free Write still zooms in the same room
+//   FLUX    (control) Flux's tab on a screenplay stays deferred until 17b: nothing here runs there
 //
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/script-free-write.mjs
 import { withHarness } from '../runtime-verify.mjs';
@@ -152,12 +153,21 @@ await withHarness(async (app) => {
   const p = await press('.reorg-top .desk-mode-strip [data-mode-key="freewrite"]');
   await sleep(900);
   ok('PROSE (control): a prose page\'s Free Write still zooms the same page', p && !!(await app.evalJs("document.querySelector('.mode-pagecol')?.getAttribute('data-zoom') === 'true'")), { pressed: p });
+
+  // FLUX (control, until 17b gives a screenplay Wire In): Flux's Free Write tab is still "coming soon" on a screenplay and pressing it zooms nothing
+  await open('flux', 1366, 768);
+  await toScript();
+  const fx = await app.evalJs(READ);
+  await press('.reorg-top .desk-mode-strip [data-mode-key="freewrite"]');
+  await sleep(700);
+  const fx2 = await app.evalJs(READ);
+  ok("FLUX (control): Flux's Free Write tab is still deferred on a screenplay and pressing it zooms nothing", !!fx?.tab && fx.tabLive === false && !fx2?.zoom, { tab: fx?.tab, live: fx?.tabLive, zoom: fx2?.zoom });
   return checks;
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${String(c.detail).slice(0, 700)}]`}`);
 const passed = checks.filter((c) => c.pass).length;
-const EXPECTED = 29;
+const EXPECTED = 30;
 const counted = checks.length === EXPECTED;
 if (!counted) console.log(`COUNT: ${checks.length} checks ran, ${EXPECTED} expected`);
 console.log(passed === checks.length && counted ? `\nSCRIPT-FREE-WRITE VERIFY: PASS (${checks.length} checks)` : `\nSCRIPT-FREE-WRITE VERIFY: FAIL - ${checks.length - passed}/${checks.length} failed`);

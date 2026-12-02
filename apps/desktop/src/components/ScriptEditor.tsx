@@ -107,7 +107,9 @@ export function ScriptEditor({ id }: { id: string }) {
   const [mode, setMode] = useState<EditorMode>('drafting');
   useEffect(() => { setMode('drafting'); }, [id]);
   const forwardLock = useForwardLock();
-  const zoomed = framed && mode === 'journal';
+  // Flux's Free Write is Wire In (item 17b): until a screenplay has it, Flux's tab stays "coming soon" and nothing here runs there
+  const freeWriteLive = barTheme !== 'flux';
+  const zoomed = framed && freeWriteLive && mode === 'journal';
   useZoomEntry(zoomed, scrollCapRef, '.script-el-active');
   useSheetZoom(scrollCapRef, zoomed);
   // leaving gives the page back as it stood: the scroll she had when she entered (the Typewriter moved it while she wrote), and, if her open line is not on screen there, the line [page primacy's one exception: the rect, scroll and caret return]
@@ -1059,7 +1061,7 @@ export function ScriptEditor({ id }: { id: string }) {
         <div className="chrome-fade chrome-top sprint-nav" data-reorg-top-row={reorgTop ? 'true' : undefined}>
           {reorgTop ? (
             <TopRail kind="script" entry={initialEntry} beforeWrite={() => { flushScriptNow(); flushNow(); }}
-              stages={<ModeStrip mode={mode} onSwitch={switchMode} onPublish={() => { setWorkshop('off'); switchMode('drafting'); setShowPublish(true); }} freeWriteEnabled reviseEnabled={false}
+              stages={<ModeStrip mode={mode} onSwitch={switchMode} onPublish={() => { setWorkshop('off'); switchMode('drafting'); setShowPublish(true); }} freeWriteEnabled={freeWriteLive} reviseEnabled={false}
                 workshopActive={workshop !== 'off'} onWorkshop={() => { closeSplit(); setWorkshop('side'); }}
                 end={boardsSwitch ? <button type="button" className="btn-quiet page-plan-door" data-page-plan-door onClick={openPlanBoard}>{dt('pagePlanDoor')} <span aria-hidden="true">→</span></button> : undefined} />} />
           ) : <>
@@ -1071,7 +1073,7 @@ export function ScriptEditor({ id }: { id: string }) {
               would be a posture that does nothing when pressed. Revise flashes
               coming-soon here, exactly as Free Write does. The screenplay
               surface is byte-identical to pre-112-A in every other respect. */}
-          <ModeStrip mode={mode} onSwitch={switchMode} onPublish={() => { switchMode('drafting'); setShowPublish(true); }} freeWriteEnabled reviseEnabled={false} />
+          <ModeStrip mode={mode} onSwitch={switchMode} onPublish={() => { switchMode('drafting'); setShowPublish(true); }} freeWriteEnabled={freeWriteLive} reviseEnabled={false} />
           </>}
           <div className="sprint-actions">
             {/* the Pages/Plan toggle sits beside Done: a script page is a Pages view [ScriptEditor §17] */}
