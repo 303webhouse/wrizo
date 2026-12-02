@@ -16,7 +16,7 @@ export const ACCOUNT_TABLES = [
 ] as const;
 
 /** Columns that never leave the server in a download: the password's hash is not hers to carry out, and nobody should be able to take it from a stolen file. */
-export const EXPORT_NEVER = ['pass_hash'] as const;
+export const EXPORT_NEVER = ['pass_hash', 'reset_token_hash', 'reset_expires_at', 'reset_requested_at'] as const;
 
 /** T3 (Nick, Dec 1, 3:26 pm): "Delete my account" is instant for her, and the server keeps the account, recoverable, for this many days before the daily purge removes it for good. scripts/restore-account.mjs mirrors it. */
 export const DELETE_GRACE_DAYS = 14;
