@@ -510,12 +510,20 @@ await withHarness(async (app) => {
 
     const after = await rawEntry(app, pageId);
     const msgs = after?.tutor?.messages ?? [];
-    ok('S5: on the writer\'s own Send the drawn line COMMITS into the thread, ahead of their message — the transcript reads in the order it happened: the spur, then the answer to it',
-      msgs.length === 3 && msgs[0].role === 'tutor' && msgs[0].text === drawnText && msgs[1].role === 'writer' && msgs[1].text === 'Taking that one.',
-      JSON.stringify(msgs.map(m => ({ role: m.role, text: m.text }))));
+    // SUPERSEDED (TUTOR-B, Dec 2; Nick, Dec 1, 3:26 pm, placed by Fable Dec 2, 5:03 am: general talk is held in memory for the visit and never written to the Page, so the transcript is read where she reads it, in the log. The original, verbatim:)
+    //   ok('S5: on the writer\'s own Send the drawn line COMMITS into the thread, ahead of their message — the transcript reads in the order it happened: the spur, then the answer to it',
+    //     msgs.length === 3 && msgs[0].role === 'tutor' && msgs[0].text === drawnText && msgs[1].role === 'writer' && msgs[1].text === 'Taking that one.',
+    //     JSON.stringify(msgs.map(m => ({ role: m.role, text: m.text }))));
+    //   ok('S5: conversation genuinely continues in that same window — the Tutor\'s reply lands as the next turn of the same thread',
+    //     msgs.length === 3 && msgs[2].role === 'tutor' && msgs[2].text === 'A stubbed continuation.',
+    //     JSON.stringify(msgs.map(m => m.role)));
+    const logLines = await app.evalJs("[...document.querySelectorAll('.wz-tutor-convo-log .wz-tutor-msg')].map((e) => [e.className.includes('writer') ? 'writer' : 'tutor', e.textContent])");
+    ok('S5: on the writer\'s own Send the drawn line COMMITS into the thread, ahead of their message — the transcript (as she reads it) is the spur, then the answer to it; and none of it is written to the Page',
+      logLines.length === 3 && logLines[0][0] === 'tutor' && logLines[0][1] === drawnText && logLines[1][0] === 'writer' && logLines[1][1] === 'Taking that one.' && !after?.tutor,
+      JSON.stringify({ logLines, tutor: after?.tutor ?? null }));
     ok('S5: conversation genuinely continues in that same window — the Tutor\'s reply lands as the next turn of the same thread',
-      msgs.length === 3 && msgs[2].role === 'tutor' && msgs[2].text === 'A stubbed continuation.',
-      JSON.stringify(msgs.map(m => m.role)));
+      logLines.length === 3 && logLines[2][0] === 'tutor' && logLines[2][1] === 'A stubbed continuation.',
+      JSON.stringify(logLines.map((m) => m[0])));
 
     const body = await lastTutorBody(app);
     const wireTexts = (body?.messages ?? []).map(m => m.text);
