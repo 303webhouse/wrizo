@@ -1623,3 +1623,6 @@ settingsDeleteAccount=Delete my account
 settingsDeleteWhat=This signs you out everywhere and takes your account off every screen. We keep your work for 14 days in case you change your mind, then remove it for good. Your email address stays taken until then. You can download a copy first.
 settingsDeleteKeep=Keep my account
 settingsDeleteBusy=Deleting…
+# TUTOR-B D6 (PANEL, Nick, Dec 1, 2:10 pm): Settings' "No AI" switch
+settingsNoAi=No AI
+settingsNoAiNote=When this is on, none of your words go to any AI, and its buttons are gone.
