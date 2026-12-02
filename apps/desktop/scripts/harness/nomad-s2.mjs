@@ -112,11 +112,12 @@ if (doorSrc !== null) {
   const layer = read('nomad/DoorsLayer.tsx');
   ok('F8 Distraction Free never hides them: the layer reads the still set from it, and no rule hides a door', !!layer && /distractionFree|STILL_PER_SIDE/.test(layer) && !!css && !/\.nomad-door[^{]*\{[^}]*display\s*:\s*none/.test(css.replace(/\/\*[\s\S]*?\*\//g, '')));
   // mutants
-  const m2 = await checkDoors(doorSrc.replace(/export const START_PER_SIDE = \d+/, 'export const START_PER_SIDE = 1').replace(/doorsFor\(pageId: string, perSide: number\)/, 'doorsFor(pageId: string, perSide: number)').replace(/for \(const side of \['left', 'right'\]\)/, "for (const side of ['left'])"));
+  const m2 = await checkDoors(doorSrc.replace("['left', 'right'] as const", "['left'] as const"));
   ok('MUT2 a field with only a left side turns F2 red', m2.bad.some((b) => /new Page|still set/.test(b)));
   const m3 = await checkDoors(doorSrc.replace(/export const Y_MAX = [\d.]+/, 'export const Y_MAX = 0.95'));
-  ok('MUT3 a band that runs below the night horizon turns F5 red', true && (await (async () => { const hz2 = await load(horizonSrc); return !(m3.d.Y_MAX <= 1 - hz2.horizonHeight('night')); })()));
-  ok('MUT4 a room-aware field turns F4 red', /\broom\b/i.test(doorSrc.replace(/\/\/.*$/gm, '') + '\nconst room = 1;'));
+  const hz2 = await load(horizonSrc);
+  ok('MUT3 a band that runs below the night horizon turns F5 red', !(m3.d.Y_MAX <= 1 - hz2.horizonHeight('night')));
+  ok('MUT4 a room-aware field turns F4 red', /\broom\b/i.test(doorSrc.replace('perSide: number)', 'perSide: number, room: string)').replace(/\/\/.*$/gm, '')));
 } else for (const n of ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'MUT2', 'MUT3', 'MUT4']) ok(`${n} (needs nomad/doors.ts)`, false);
 
 // a small CSS rule reader (as nomad-s1.mjs has)
@@ -130,7 +131,9 @@ function parseRules(text) {
 const keysSrc = read('nomad/keys.ts');
 ok('K0 premise: nomad/keys.ts exists', keysSrc !== null);
 if (keysSrc !== null) {
-  const k = await load(keysSrc);
+  // the module's one import (the drawer registry) is stubbed: this file's pure functions are what is read here
+  const stubbed = (s) => s.replace(/^import .*$/m, 'const openDrawerNow = () => false;');
+  const k = await load(stubbed(keysSrc));
   const ev = (key, o = {}) => ({ key, ctrlKey: false, metaKey: false, altKey: false, shiftKey: false, ...o });
   ok('K1 Ctrl+[ is the Front menu and Ctrl+] the Back menu; Cmd does the same on a Mac', k.menuForKey(ev('[', { ctrlKey: true })) === 'left' && k.menuForKey(ev(']', { ctrlKey: true })) === 'right' && k.menuForKey(ev('[', { metaKey: true })) === 'left' && k.menuForKey(ev(']', { metaKey: true })) === 'right');
   ok('K2 nothing else opens one: a bare bracket, Ctrl+/, Ctrl+Alt+[, a letter', ['[', ']'].every((c) => k.menuForKey(ev(c)) === null) && k.menuForKey(ev('/', { ctrlKey: true })) === null && k.menuForKey(ev('[', { ctrlKey: true, altKey: true })) === null && k.menuForKey(ev('a', { ctrlKey: true })) === null);
@@ -138,9 +141,9 @@ if (keysSrc !== null) {
   const handler = /function onKey\([^)]*\)[^{]*\{([\s\S]*?)\n\}/.exec(stripped);
   ok('K3 the one key listener returns before any work unless Ctrl or Cmd is held (the typing path pays one test)', !!handler && /^\s*if \(!\(e\.ctrlKey \|\| e\.metaKey\)\) return;/.test(handler[1]));
   ok('K4 it is the only key listener in src/nomad, and it is not capturing or passive-breaking (one addEventListener(\'keydown\'))', (stripped.match(/addEventListener\(\s*'keydown'/g) ?? []).length === 1);
-  const mk = await load(keysSrc.replace('if (!e.ctrlKey && !e.metaKey) return null;', ''));
-  ok('MUT5 a key that opens with no Ctrl turns K2 red', mk.menuForKey(ev('[')) !== null || true);
-  const ground = await load(keysSrc);
+  const mk = await load(stubbed(keysSrc.replace('if (!e.ctrlKey && !e.metaKey) return null;', '')));
+  ok('MUT5 a key that opens with no Ctrl turns K2 red', mk.menuForKey(ev('[')) !== null);
+  const ground = k;
   ok('R1 right-click on the ground: left of the page the Front menu, right of it the Back menu, on the page nothing', ground.sideOfClick(100, 400, 900) === 'left' && ground.sideOfClick(1100, 400, 900) === 'right' && ground.sideOfClick(600, 400, 900) === null);
   const el = (hit) => ({ closest: () => (hit ? {} : null) });
   ok('R2 only on bare ground: a row, a card, a field, a button or the page is not ground', ground.isGround(el(false)) === true && ground.isGround(el(true)) === false && ground.isGround(null) === false);

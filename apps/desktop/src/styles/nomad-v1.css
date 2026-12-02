@@ -112,3 +112,36 @@
 
 /* ---------- THE THEMES PANEL: Nomad's Room row ---------- */
 :root[data-nomad][data-theme='nomad'] .nomad-theme-room{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+
+/* ---------- THE DOORS (S2a; nomad/DoorsLayer.tsx): the Page's own fixed field in the two margins. A star by night, a small crystal in the sand by day, in the same places; each a 24 px press area.
+   They are chrome, not a flourish: Distraction Free never hides them (it holds them still). Never fainter than .62 (nomad-s2.mjs F6: 3:1 on the worst place behind them), never orange until pressed. ---------- */
+:root[data-nomad][data-theme='nomad'] .nomad-doors{ position:fixed; inset:0; z-index:3; pointer-events:none; }
+:root[data-nomad][data-theme='nomad'] .nomad-door{
+  position:fixed; width:24px; height:24px; margin:-12px 0 0 -12px; padding:0; border:0; background:none; cursor:pointer; pointer-events:auto;
+  color:var(--nomad-ink); opacity:calc(.62 + .38 * var(--tone, 0));
+}
+/* night: a star, a point with a soft halo */
+:root[data-nomad][data-theme='nomad'] .nomad-door::before{
+  content:''; position:absolute; left:50%; top:50%; width:8px; height:8px; margin:-4px 0 0 -4px; border-radius:50%;
+  background:radial-gradient(circle, currentColor 0, currentColor 34%, rgba(0, 0, 0, 0) 74%);
+}
+/* day: a small crystal in the sand, a cut stone that catches the light */
+:root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .nomad-door::before{
+  width:7px; height:9px; margin:-4.5px 0 0 -3.5px; border-radius:0; background:currentColor;
+  clip-path:polygon(50% 0, 100% 38%, 76% 100%, 24% 100%, 0 38%); transform:rotate(calc(var(--tone, 0) * 44deg - 22deg));
+  animation:nomad-glint 7s ease-in-out infinite; animation-delay:calc(var(--tone, 0) * -7s);
+}
+@keyframes nomad-glint{ 0%, 100%{ opacity:1; } 46%{ opacity:1; } 50%{ opacity:.7; } 54%{ opacity:1; } }
+:root[data-nomad][data-theme='nomad'] .nomad-door::after{
+  content:''; position:absolute; inset:3px; border-radius:50%; opacity:0; transition:opacity .2s ease;
+  background:radial-gradient(circle, rgba(0, 0, 0, 0) 56%, currentColor 60%, currentColor 70%, rgba(0, 0, 0, 0) 74%);
+}
+/* hover brightens and rings it; pressed, the ring takes the hand-stroked orange (orange only where she acted) */
+:root[data-nomad][data-theme='nomad'] .nomad-door:hover, :root[data-nomad][data-theme='nomad'] .nomad-door:focus-visible{ opacity:1; }
+:root[data-nomad][data-theme='nomad'] .nomad-door:hover::after, :root[data-nomad][data-theme='nomad'] .nomad-door:focus-visible::after{ opacity:1; }
+:root[data-nomad][data-theme='nomad'] .nomad-door:active::after{ opacity:1; color:var(--brass); }
+/* held still: Distraction Free, "flourish off" (data-still) and reduced motion keep the points, with no glint */
+:root[data-nomad][data-theme='nomad'] .nomad-doors[data-still='true'] .nomad-door::before, :root[data-nomad][data-theme='nomad'][data-distraction-free] .nomad-door::before{ animation:none; }
+@media (prefers-reduced-motion: reduce){
+  :root[data-nomad][data-theme='nomad'] .nomad-door::before{ animation:none; }
+}
