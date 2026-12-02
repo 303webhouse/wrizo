@@ -26,6 +26,12 @@ import { useChromeDissolve, LIVE_FADE_REFS } from './useChromeDissolve';
 import { useLexicon } from '../store/themeLexicon';
 import { DeskFrame, useDeskFrameViewport } from './DeskFrame';
 import { ModeStrip } from './ModeStrip';
+import type { EditorMode } from './ForwardOnlyEditor';
+import { useTypewriterFade, CONTAINER_HOLD_BAND } from './useTypewriterFade';
+import { useZoomEntry } from './useZoomEntry';
+import { useSheetZoom } from './script/useSheetZoom';
+import { ZOOM_ANCHOR } from '../store/pageScale';
+import { useForwardLock } from '../store/forwardLock';
 import { WorkshopSide } from '../reorg/split/WorkshopSide';
 import { closeSplit } from '../reorg/split/splitStore';
 import { Sliver, type SliverContent } from './Sliver';
@@ -50,7 +56,7 @@ import { registerOpenScript, takeJump, type ScriptPlace } from '../reorg/search/
 import { mapCaretThrough } from '../store/textMerge';
 import { wordCount } from '../store/wordCount';
 import { getCaretOffset, getSelectionEndOffset, restNearTop, setCaretOffset } from './script/caret';
-import { ActiveScriptElement, AutocompletePopover, type CaretHint, ScriptFurniture, StaticScriptElement, commitElement, partStart, textOfPart } from './script/elements';
+import { ActiveScriptElement, AutocompletePopover, type CaretHint, ScriptFurniture, StaticScriptElement, commitElement, openLineText, partStart, textOfPart } from './script/elements';
 import { createHistory, linesKey, noteChange, noteKeyCaret, stepBack, stepForward, type ScriptHistory } from './script/history';
 import { storedRowToken } from '../store/persistence/entries';
 import { useExternalPageText } from '../pages/pageEditor/useExternalPageText';
@@ -96,6 +102,17 @@ export function ScriptEditor({ id }: { id: string }) {
   const [structureConfirm, setStructureConfirm] = useState(false);
   // the screenplay surface does not run the typewriter (useTypewriterFade is not called here); the scroll cap is the containment fix and stays [ScriptEditor §5]
   const scrollCapRef = useRef<HTMLDivElement>(null);
+  // FREE WRITE ON A SCREENPLAY (item 17a; Fable, Dec 1, 12:32 pm): the Free Write tab zooms the page and the open line writes forward - Backspace strikes, struck words stay on screen and out of the script.
+  // Session state only: nothing of it is saved, and a page opens in Draft.
+  const [mode, setMode] = useState<EditorMode>('drafting');
+  useEffect(() => { setMode('drafting'); }, [id]);
+  const forwardLock = useForwardLock();
+  const zoomed = framed && mode === 'journal';
+  useZoomEntry(zoomed, scrollCapRef, '.script-el-active');
+  useSheetZoom(scrollCapRef, zoomed);
+  // the Typewriter holds the writing line at the middle of the column, the zoom's anchor (the same engine and the same band as the prose page)
+  useTypewriterFade({ enabled: zoomed, containerRef: scrollCapRef, editorSelector: '.script-el-active', holdBand: CONTAINER_HOLD_BAND,
+    zoom: zoomed ? { holdRef: scrollCapRef, anchor: ZOOM_ANCHOR } : undefined });
   // ITEM 84, TD4 — the selected stretch, read by this surface's owner exactly as
   // PageEditor reads its own, and handed to the Tutor as a plain read-only string.
   // A screenplay page IS a Draft page (this file mounts the Tutor with
@@ -256,7 +273,7 @@ export function ScriptEditor({ id }: { id: string }) {
   const named = activeEl && (activeEl.t === 'scene' || activeEl.t === 'character') && (rest.earlier.length || rest.later.length) ? [...rest.earlier, ...elements, ...rest.later] : elements;
   const ac = activeEl ? computeAutocomplete(activeEl.t, activeEl.text, named) : null;
   const acSig = ac ? `${activeIndex}:${ac.kind}:${ac.query}` : null;
-  const acVisible = !!ac && acSig !== acDismissed;
+  const acVisible = !!ac && acSig !== acDismissed && !zoomed;   // Free Write offers no suggestions
 
   useEffect(() => { setAcIndex(0); }, [acSig]);
 
@@ -380,6 +397,7 @@ export function ScriptEditor({ id }: { id: string }) {
     historyRef.current = createHistory(next, next[at]?.id ?? null, caret ?? 0);   // SCRIPT #4: a Replace keeps its own Undo in the search panel, so the page's undo never reaches behind it
     const text = next[at]?.text ?? '';
     if (!node || text === shown) return;
+    if (zoomed) { setSeedNonce(n => n + 1); return; }   // Free Write's open line is drawn from its runs: it is opened again on the stored words
     node.textContent = text;
     if (caret !== null) {
       const to = mapCaretThrough(shown, text, caret);
@@ -491,6 +509,8 @@ export function ScriptEditor({ id }: { id: string }) {
     // A1 (accessibility audit): this surface takes Tab too (it cycles the element type), so it gets the page's exit - Esc moves
     // focus to the current mode tab, after the autocomplete above or any other open popup has closed first (store/escapeExit.ts).
     if (escapeFromEditor(e.nativeEvent, e.currentTarget)) return;
+    // Free Write never goes back: Backspace and Delete do not join or remove a line, and ArrowUp does not leave it for the one above
+    if (zoomed && (e.key === 'Backspace' || e.key === 'Delete' || e.key === 'ArrowUp')) { e.preventDefault(); return; }
 
     const node = activeElRef.current;
     // The live DOM is ground truth for "what's actually typed right now" —
@@ -498,10 +518,11 @@ export function ScriptEditor({ id }: { id: string }) {
     // last processed input event, and Enter's keydown can in principle be
     // dispatched before that update flushes (e.g. a fast synthetic-event
     // harness). Reading textContent directly sidesteps any staleness.
-    const offset = node ? getCaretOffset(node) : 0;
-    const text = node?.textContent ?? activeEl?.text ?? '';
+    const text = node ? openLineText(node) : activeEl?.text ?? '';
+    // Free Write writes at the end of the line: the caret is always there, whatever the browser's own caret says of the struck letters
+    const offset = zoomed ? text.length : node ? getCaretOffset(node) : 0;
     // SCRIPT #3: `offset` is where a selection STARTS; a key that acts at the caret must know whether there is a selection at all
-    const selEnd = node ? getSelectionEndOffset(node) : offset;
+    const selEnd = zoomed ? offset : node ? getSelectionEndOffset(node) : offset;
     const collapsed = selEnd === offset;
     if (activeEl) noteKeyCaret(historyRef.current, activeEl.id, offset);
 
@@ -604,9 +625,19 @@ export function ScriptEditor({ id }: { id: string }) {
     }
   };
 
+  // Free Write or Draft (Revise has no door here). Both ends keep the page: the open line is drawn again for the other mode from the words the script holds, so what was struck is gone and the caret is at the end.
+  const switchMode = (next: EditorMode) => {
+    setWorkshop('off');
+    if (next !== 'journal' && next !== 'drafting') return;
+    if (next === mode) return;
+    liveCaret.current = null;
+    quietMount.current = false;
+    setMode(next);
+  };
+
   const activateAt = (index: number, clientX: number, clientY: number, part?: Element) => {
     if (index === activeIndex) return;
-    const domText = activeElRef.current?.textContent;
+    const domText = activeElRef.current ? openLineText(activeElRef.current) : undefined;
     setElements(prev => commitElement(
       domText != null ? prev.map((el, i) => (i === activeIndex ? { ...el, text: domText } : el)) : prev,
       activeIndex,
@@ -631,7 +662,7 @@ export function ScriptEditor({ id }: { id: string }) {
   goRef.current = (lineId) => {
     const at = elementsRef.current.findIndex((el) => el.id === lineId);
     if (at < 0) return;
-    const domText = activeElRef.current?.textContent;
+    const domText = activeElRef.current ? openLineText(activeElRef.current) : undefined;
     quietMount.current = false;
     if (at !== activeIndex) {
       setElements((prev) => commitElement(
@@ -661,7 +692,7 @@ export function ScriptEditor({ id }: { id: string }) {
   const activateLastAtEnd = () => {
     const last = elements.length - 1;
     if (last < 0) return;
-    const domText = activeElRef.current?.textContent;
+    const domText = activeElRef.current ? openLineText(activeElRef.current) : undefined;
     setElements(prev => commitElement(
       domText != null ? prev.map((el, i) => (i === activeIndex ? { ...el, text: domText } : el)) : prev,
       activeIndex,
@@ -669,6 +700,7 @@ export function ScriptEditor({ id }: { id: string }) {
     moveActive(last, 'end');
   };
   const onSequenceClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (zoomed) return;   // Free Write goes forward: a press elsewhere on the page does not take the writing back
     const target = (e.target as HTMLElement | null)?.closest?.('.script-el[data-doc-index]');
     if (!target) {
       // presses anywhere else are unchanged: only a press on bare paper LOWER than the last element's bottom edge is handled here - never one on
@@ -946,10 +978,10 @@ export function ScriptEditor({ id }: { id: string }) {
               // which would move the page count as the writer clicked around.
               if (p.continuedFrom) return null;
               return (
-                <Fragment key={`${el.id}:${seedNonce}:wrap`}>
+                <Fragment key={`${el.id}:${seedNonce}${zoomed ? ':f' : ''}:wrap`}>
                   {p.contd && <ScriptFurniture kind="contd" text={contdCue(cueTextOf(p))} />}
                   <ActiveScriptElement
-                    key={`${el.id}:${seedNonce}`}
+                    key={`${el.id}:${seedNonce}${zoomed ? ':f' : ''}`}
                     el={el}
                     docIndex={i}
                     sessionKey={`${el.id}:${seedNonce}`}
@@ -961,6 +993,8 @@ export function ScriptEditor({ id }: { id: string }) {
                     onKeyDown={handleKeyDown}
                     elRef={activeElRef}
                     stepHistory={stepHistoryRef}
+                    forward={zoomed}
+                    forwardLock={forwardLock}
                   />
                   {/* rendered as the active element's flow-sibling, so its absolute position resolves beneath this block wherever it sits [ScriptEditor §14] */}
                   {acVisible && ac && <AutocompletePopover state={ac} index={acIndex} indentCh={INDENT_CH[el.t]} />}
@@ -1011,7 +1045,7 @@ export function ScriptEditor({ id }: { id: string }) {
         <div className="chrome-fade chrome-top sprint-nav" data-reorg-top-row={reorgTop ? 'true' : undefined}>
           {reorgTop ? (
             <TopRail kind="script" entry={initialEntry} beforeWrite={() => { flushScriptNow(); flushNow(); }}
-              stages={<ModeStrip mode="drafting" onSwitch={() => setWorkshop('off')} onPublish={() => { setWorkshop('off'); setShowPublish(true); }} freeWriteEnabled={false} reviseEnabled={false}
+              stages={<ModeStrip mode={mode} onSwitch={switchMode} onPublish={() => { setWorkshop('off'); switchMode('drafting'); setShowPublish(true); }} freeWriteEnabled reviseEnabled={false}
                 workshopActive={workshop !== 'off'} onWorkshop={() => { closeSplit(); setWorkshop('side'); }}
                 end={boardsSwitch ? <button type="button" className="btn-quiet page-plan-door" data-page-plan-door onClick={openPlanBoard}>{dt('pagePlanDoor')} <span aria-hidden="true">→</span></button> : undefined} />} />
           ) : <>
@@ -1023,7 +1057,7 @@ export function ScriptEditor({ id }: { id: string }) {
               would be a posture that does nothing when pressed. Revise flashes
               coming-soon here, exactly as Free Write does. The screenplay
               surface is byte-identical to pre-112-A in every other respect. */}
-          <ModeStrip mode="drafting" onSwitch={() => {}} onPublish={() => setShowPublish(true)} freeWriteEnabled={false} reviseEnabled={false} />
+          <ModeStrip mode={mode} onSwitch={switchMode} onPublish={() => { switchMode('drafting'); setShowPublish(true); }} freeWriteEnabled reviseEnabled={false} />
           </>}
           <div className="sprint-actions">
             {/* the Pages/Plan toggle sits beside Done: a script page is a Pages view [ScriptEditor §17] */}
@@ -1056,12 +1090,12 @@ export function ScriptEditor({ id }: { id: string }) {
           strip={cascade.strip}
           cascadeLayers={cascade.layers}
           sliver={<Sliver content={sliverContent} goalText={goalText} front={reorgTop ? { entry: initialEntry, host: partsHost } : undefined} />}
-          tutor={<Tutor entry={initialEntry} project={project} pageText={goalText} pageKind="screenplay" mode="drafting" selectionText={scriptSelection} />}
+          tutor={<Tutor entry={initialEntry} project={project} pageText={goalText} pageKind="screenplay" mode={zoomed ? 'journal' : 'drafting'} selectionText={scriptSelection} />}
           goalGlow={<GoalGlow text={goalText} />}
           dissolved={scriptDissolve.dissolved}
         >
-          <div ref={scrollCapRef} className="desk-frame-scroll-cap" data-typewriter="false">
-            <div className="mode-pagecol">{scriptSheet}</div>
+          <div ref={scrollCapRef} className="desk-frame-scroll-cap" data-typewriter={zoomed ? 'true' : 'false'}>
+            <div className="mode-pagecol" data-zoom={zoomed ? 'true' : undefined}>{scriptSheet}</div>
           </div>
         </DeskFrame>
 

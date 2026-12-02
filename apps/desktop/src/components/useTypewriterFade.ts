@@ -114,7 +114,8 @@ export function useTypewriterFade({ enabled, containerRef, editorSelector, useWi
     // page's own two boxes - painted width over layout width - so no constant can drift from what is drawn. 1 whenever this call is not zoomed.
     const zoomScale = () => {
       if (!zoom) return 1;
-      const page = container.closest('.mode-page') as HTMLElement | null;
+      // a screenplay has no .mode-page: its sheets are drawn larger by a transform on the sequence (components/script/useSheetZoom.ts), and that is the page whose two boxes are read
+      const page = (container.closest('.mode-page') ?? container.querySelector('.script-sequence')) as HTMLElement | null;
       const s = page && page.offsetWidth > 0 ? page.getBoundingClientRect().width / page.offsetWidth : 1;
       return s > 0 ? s : 1;
     };
