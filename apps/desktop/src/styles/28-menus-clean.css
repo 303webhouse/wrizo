@@ -4,3 +4,10 @@
   .wz-reorg-list-row:hover .wz-row-more, .wz-reorg-list-row:focus-within .wz-row-more, .wz-reorg-list-row[aria-current] .wz-row-more, .wz-row-more:focus-visible{ opacity:1; }
 }
 .wz-reorg-list-row .wz-row-more{ letter-spacing:1px; }
+@media (hover:hover){
+  /* a Plan row shows one quiet three dots; its Section door and its remove wake on hover or focus (the same acts are in the row's menu) */
+  .wz-back-plan-row .wz-row-more{ opacity:0; transition:opacity .12s; }
+  .wz-back-plan-row:hover .wz-row-more, .wz-back-plan-row:focus-within .wz-row-more, .wz-back-plan-row .wz-row-more:focus-visible{ opacity:1; }
+  .wz-back-plan-row .wz-back-plan-part, .wz-back-plan-row .wz-back-plan-acts{ opacity:0; transition:opacity .12s; }
+  .wz-back-plan-row:hover .wz-back-plan-part, .wz-back-plan-row:focus-within .wz-back-plan-part, .wz-back-plan-row:hover .wz-back-plan-acts, .wz-back-plan-row:focus-within .wz-back-plan-acts{ opacity:1; }
+}

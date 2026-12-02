@@ -64,7 +64,7 @@ await withHarness(async (app) => {
     const btn = `${rowSel} [data-row-more="${rid}"]`;
     const n = await app.evalJs(`document.querySelectorAll('.wz-reorg-recent-rows .wz-row-more').length`);
     const named = await app.evalJs(`document.querySelector(${JSON.stringify(btn)})?.getAttribute('aria-label') || ''`);
-    ok(`M1 [${name}]: every Recent row has one "more" button, named for its row`, n >= 2 && n === ids.length && /project page/i.test(named), { n, ids, named });
+    ok(`M1 [${name}]: every Recent row has one "more" button, named for its row`, n >= 2 && n === ids.length && /^More for .+page/i.test(named), { n, ids, named });
 
     const page0 = await app.evalJs(PAGE);
     await click(app, btn); await sleep(400);
