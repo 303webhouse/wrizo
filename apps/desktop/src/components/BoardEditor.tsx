@@ -361,6 +361,22 @@ export function BoardEditor({ id }: { id: string }) {
   selectedIdRef.current = selectedId;
   const popupBoxIdRef = useRef(popupBoxId);
   popupBoxIdRef.current = popupBoxId;
+  // THE MENU KEY ON A SELECTED CARD (Nick, Dec 1, "defaults"; Fable, Dec 1 10:19 pm: "the menu key opens the SELECTED card's menu"): a card cannot take the focus, so the key reads the selection. The menu key and Shift+F10 open the
+  // card's menu (the same list as its right-click and its three dots) beside the card; while a card's own pop-up is open, or she is typing in a field, the key is left alone.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'ContextMenu' && !(e.shiftKey && e.key === 'F10')) return;
+      if (popupBoxIdRef.current || (e.target as HTMLElement | null)?.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+      const sel = selectedIdRef.current;
+      const el = sel ? canvasRef.current?.querySelector<HTMLElement>(`.board-box[data-box-id="${sel}"]`) : null;
+      if (!sel || !el) return;
+      const r = el.getBoundingClientRect();
+      e.preventDefault(); e.stopPropagation();
+      ctxActionsRef.current.card(r.left + 12, r.bottom, sel);
+    };
+    document.addEventListener('keydown', onKey, true);
+    return () => document.removeEventListener('keydown', onKey, true);
+  }, []);
   // click-to-create: a click on empty board makes a card, a click-drag sizes it first; refs, because the canvas's native pointer listeners must read the current answer [BoardEditor §23]
   const createAllowedRef = useRef(false);
   createAllowedRef.current = !isSystemBoard && boardMode === 'open';
@@ -1352,6 +1368,21 @@ export function BoardEditor({ id }: { id: string }) {
                   onClick={e => { e.stopPropagation(); toggleLayer(); }}
                 >
                   ⧉
+                </button>
+              )}
+              {/* THE CARD'S THREE DOTS (Nick, Dec 1): on the SELECTED card only, the same list as its right-click and the menu key. A press on it is its own (the canvas stands down, as for the layer toggle). */}
+              {selected && box.id === selectedId && (!isSystemBoard || systemKind === 'trash' || systemKind === 'shelf') && (
+                <button
+                  type="button"
+                  className="board-card-more"
+                  data-card-more={box.id}
+                  aria-haspopup="menu"
+                  title={t('reorgPartMore').replace('{part}', boxLabel(box))}
+                  aria-label={t('reorgPartMore').replace('{part}', boxLabel(box))}
+                  onMouseDown={e => e.stopPropagation()}
+                  onClick={e => { e.stopPropagation(); const r = e.currentTarget.getBoundingClientRect(); ctxActionsRef.current.card(r.left, r.bottom, box.id); }}
+                >
+                  ⋯
                 </button>
               )}
             </div>
