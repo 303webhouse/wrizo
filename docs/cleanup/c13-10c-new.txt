@@ -1446,6 +1446,22 @@ settingsDownloadBusy=Getting it ready…
 settingsDownloadDone=Downloaded.
 settingsDownloadFailed=That did not work, and nothing was changed. Try again when you are online.
 settingsDeleteFailed=That did not work. Your account is still here.
+# TRUST T5 (Fable, Dec 1, 3:26 and 3:40 pm): forgot-password and choose-a-new-password, two faces of the sign-in pop-out
+authForgot=Forgot your password?
+authForgotHeading=Let's get you back in.
+authForgotSub=Type your email and we will send you a link to choose a new password.
+authForgotSend=Send me a link
+authForgotSent=If that address has an account, a link is on its way. It works for an hour.
+authForgotFailed=That did not go through. Try again in a moment.
+authResetHeading=Choose a new password.
+authResetPlaceholder=new password
+authResetAgainPlaceholder=the same password again
+authResetSubmit=Change my password
+authResetShort=Use at least 8 characters.
+authResetMismatch=The two do not match.
+authResetInvalid=This link has expired or was already used. Ask for a new one.
+authResetFailed=That did not go through, and nothing was changed. Try again in a moment.
+authResetDone=Your password is changed. Sign in with the new one.
 # TRUST T1 (Fable, Dec 1, 3:40 pm): the quiet "Saving…" and "Saved"
 syncSaving=Saving…
 syncSaved=Saved

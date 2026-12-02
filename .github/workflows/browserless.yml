@@ -77,6 +77,8 @@ jobs:
             ../server/scripts/harness/account-tables.mjs \
             scripts/harness/account-delete-unit.mjs \
             ../server/scripts/harness/account-delete.mjs \
+            ../server/scripts/harness/password-reset.mjs \
+            scripts/harness/password-reset-unit.mjs \
             scripts/harness/saved-word-unit.mjs \
             scripts/writing-format-proof.mjs \
             scripts/writing-engine-audit.mjs \
