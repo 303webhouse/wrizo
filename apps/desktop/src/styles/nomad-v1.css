@@ -66,7 +66,11 @@
   background:radial-gradient(ellipse at 50% 100%, var(--nomad-ember-color) 0, rgba(0, 0, 0, 0) 62%);
   opacity:var(--nomad-ember-alpha);
   animation:nomad-breathe 7.5s ease-in-out infinite;
+  will-change:opacity;   /* its breath is the compositor's own layer, never a repaint of the room */
 }
+/* THE EMBER SLEEPS WHILE SHE TYPES (the latency run, Dec 2: its breath kept a frame running under her keys, +5 ms a letter and +9 ms a Space against Machina): it stays lit, and holds its breath
+   while <html data-wz-writing> is on; so do the day crystals' glints. */
+:root[data-nomad][data-theme='nomad'][data-wz-writing='true'] .nomad-ember, :root[data-nomad][data-theme='nomad'][data-wz-writing='true'] .nomad-door::before{ animation-play-state:paused; }
 @keyframes nomad-breathe{ 0%, 100%{ opacity:var(--nomad-ember-alpha); } 50%{ opacity:calc(var(--nomad-ember-alpha) * .72); } }
 @media (prefers-reduced-motion: reduce){
   :root[data-nomad][data-theme='nomad'] .nomad-ember{ animation:none; }

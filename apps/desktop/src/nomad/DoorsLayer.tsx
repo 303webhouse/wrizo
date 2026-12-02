@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { useDistractionFree, useFlourishChosen } from '../store/flourish';
+import { useWriteQuiet } from '../flux3/jackIn';
 import { doorsFor, START_PER_SIDE, STILL_PER_SIDE } from './doors';
 import { openMenu } from './keys';
 
@@ -38,6 +39,8 @@ export function DoorsLayer() {
   const df = useDistractionFree();
   const chosen = useFlourishChosen('nomad');
   const still = df || !chosen;
+  // FREE WRITE AND SPRINT ARE HER PAGE AND NOTHING ELSE (Fable, Dec 2; #147, #149: the app closes its menus there): the app's own quiet mark, the same in every theme, and no door is drawn
+  const quiet = useWriteQuiet();
 
   useEffect(() => {
     let page: Element | null = null;
@@ -56,6 +59,7 @@ export function DoorsLayer() {
     return () => { window.removeEventListener('hashchange', onHash); window.removeEventListener('resize', take); window.clearInterval(poll); ro?.disconnect(); };
   }, []);
 
+  if (quiet) return null;
   const id = pageIdOf(hash);
   if (!id || !box) return null;
   const doors = doorsFor(id, still ? STILL_PER_SIDE : START_PER_SIDE);
