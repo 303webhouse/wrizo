@@ -48,14 +48,14 @@ function boardsOfDoc(key: string): string[] {
   });
 }
 
-const phoneCards = (boxes: Box[] | undefined): Box[] => liveBoxes(boxes).filter((b) => b.kind === 'text' && PHONE_CARD.test(b.id));
+const phoneCards = (live: Box[]): Box[] => live.filter((b) => b.kind === 'text' && PHONE_CARD.test(b.id));
 
 /** Does a Board connected to this Doc hold a phone card newer than her last look at its Assets tab? (Never looked: any phone card counts.) */
 export function hasUnseenPhoneCards(entryId: string): boolean {
   const key = docKeyOf(entryId);
   if (!key) return false;
   const seen = readSeen()[key] ?? '';
-  return boardsOfDoc(key).some((id) => phoneCards(getJournalEntry(id)?.boxes).some((c) => (c.updatedAt ?? '') > seen));
+  return boardsOfDoc(key).some((id) => phoneCards(liveBoxes(getJournalEntry(id)?.boxes)).some((c) => (c.updatedAt ?? '') > seen));
 }
 
 /** She has looked at this Doc's Assets tab: remember it on this device. */

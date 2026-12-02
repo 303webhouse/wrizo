@@ -66,7 +66,7 @@ await withHarness(async (app) => {
     const label = await ev(`document.querySelector(${J(TAB)}).textContent.trim()`);
 
     // PM1 + PM2: a card from the phone arrives
-    const t1 = new Date(Date.now() + 2000).toISOString();
+    const t1 = new Date().toISOString();   // made now, so her look (a moment later) is after it
     await ev(`window.wrizoPatchEntry(${J('wall-' + th.id)}, { boxes: ${J([card('n-' + th.id + '-1', 'from the phone', t1)])} })`);
     await sleep(900);
     const shown = await markOn(app);
