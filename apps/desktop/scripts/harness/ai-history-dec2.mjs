@@ -60,11 +60,14 @@ const openFeedback = async (app) => {
   if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await click(app, '.wz-tutor-grip'); await sleep(900); }
   if ((await read(app, TABS)).includes('tutor')) { await click(app, '#wz-tutor-tab-tutor'); await sleep(600); }
 };
-const sendText = async (app, text) => {
+const until = (app, cond, label) => app.waitFor(cond, { label, timeout: 20000 }).catch(() => {});
+const LOGN = "document.querySelectorAll('.wz-tutor-convo-log .wz-tutor-msg').length";
+const sendText = async (app, text, expectLines) => {
   await app.evalJs(`(() => { const t = document.querySelector('.wz-tutor-convo-input'); if (!t) return false; const set = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(t), 'value').set; set.call(t, ${J(text)}); t.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`);
   await sleep(300);
   await click(app, '.wz-tutor-convo-send');
-  await sleep(1400);
+  await until(app, `${LOGN} >= ${expectLines}`, 'the reply');
+  await sleep(700);
 };
 
 async function perTheme(app, theme, name) {
@@ -73,24 +76,27 @@ async function perTheme(app, theme, name) {
   await app.evalJs(`(() => { window.wrizoCreateJournalPage({ id: 'ah-p', text: 'The train was late and the coat stayed on the seat. She waited, and the platform emptied.', createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'loose' }); window.wrizoFlushNow(); return true; })()`);
   await app.evalJs("localStorage.setItem('wrizo-mode-page-ah-p', 'drafting'); null");
   await openPage(app, 'ah-p', theme);
+  await until(app, "!!document.querySelector('.reorg-top [data-mode-key=\"draft\"]')", 'the mode strip');
   await click(app, '.reorg-top [data-mode-key="draft"]');
-  await sleep(700);
+  await sleep(900);
   await openFeedback(app);
 
   // H1: a lens prompt, staged and sent
+  await until(app, "!!document.querySelector('.wz-lens-head')", 'the lenses');
   await click(app, '.wz-lens-head');
-  await sleep(300);
+  await until(app, "!!document.querySelector('.wz-lens-prompt')", 'a lens prompt');
   await click(app, '.wz-lens-prompt');
-  await sleep(300);
+  await until(app, "!!(document.querySelector('.wz-tutor-convo-input') || {}).value", 'the staged prompt');
   await click(app, '.wz-tutor-convo-send');
-  await sleep(1500);
+  await until(app, `${LOGN} >= 2`, 'the kept reply');
+  await sleep(900);
   const t1 = await read(app, THREAD('ah-p'));
   const l1 = await read(app, LOG);
   ok('H1: a lens prompt sent: the ask and its reply are kept in the record, both marked feedback with the lens, and drawn as kept' + tag,
-    t1.length === 2 && t1.every((m) => m[2] === 'feedback' && m[3] === 'structure' || (m[2] === 'feedback' && !!m[3])) && l1.length === 2 && l1.every((m) => m[1] === 'feedback') && (await read(app, "document.querySelectorAll('[data-kept-delete]').length")) === 1, { t1, l1 });
+    t1.length === 2 && t1.every((m) => m[2] === 'feedback' && m[3] === 'structure' || (m[2] === 'feedback' && !!m[3])) && l1.length === 2 && l1.every((m) => m[1] === 'feedback') && (await read(app, "document.querySelectorAll('[data-kept-delete]').length")) === 1, { t1, l1, dbg: await read(app, "({ heads: document.querySelectorAll('.wz-lens-head').length, prompts: document.querySelectorAll('.wz-lens-prompt').length, composer: (document.querySelector('.wz-tutor-convo-input') || {}).value, send: !!document.querySelector('.wz-tutor-convo-send'), tabs: [...document.querySelectorAll('[role=tab]')].map((e) => e.id), mode: [...document.querySelectorAll('.reorg-top [data-mode-key]')].map((e) => e.getAttribute('data-mode-key') + ':' + e.getAttribute('aria-pressed')), asks: window.__asks })") });
 
   // H2: a general question is drawn and not written
-  await sendText(app, 'What should I have for supper?');
+  await sendText(app, 'What should I have for supper?', 4);
   const t2 = await read(app, THREAD('ah-p'));
   const l2 = await read(app, LOG);
   ok('H2: a general question and its reply are drawn, and not written: the stored thread still holds the two kept messages' + tag, l2.length === 4 && l2[2][1] === null && t2.length === 2, { t2, l2 });

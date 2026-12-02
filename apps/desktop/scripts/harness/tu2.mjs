@@ -720,8 +720,12 @@ await withHarness(async (app) => {
     ok('S1 quiet-degrade (new env shape): unconfigured still renders exactly one quiet status line, never a crash',
       statusText.length > 0, statusText);
     const afterUnconfigured = await rawEntry(app, pageId);
-    ok('S1 quiet-degrade (new env shape): the writer\'s own message still persists even when unconfigured',
-      afterUnconfigured?.tutor?.messages?.some((m) => m.text.includes('Is anyone there')));
+    // SUPERSEDED (TUTOR-B, Dec 2; Nick, Dec 1, 3:26 pm, placed by Fable Dec 2, 5:03 am: general talk is held in memory for the visit and never written to the Page, so her message is read where she reads it. The original, verbatim:)
+    // ok('S1 quiet-degrade (new env shape): the writer\'s own message still persists even when unconfigured',
+    //   afterUnconfigured?.tutor?.messages?.some((m) => m.text.includes('Is anyone there')));
+    const drawnUnconfigured = await app.evalJs("document.querySelector('.wz-tutor-convo-log')?.innerText ?? ''");
+    ok('S1 quiet-degrade (new env shape): the writer\'s own message is still drawn even when unconfigured, and is not written to the Page',
+      drawnUnconfigured.includes('Is anyone there') && !afterUnconfigured?.tutor, JSON.stringify({ drawnUnconfigured, tutor: afterUnconfigured?.tutor }));
     ok('S1 quiet-degrade (new env shape): the cursor never advances when unconfigured (no successful reply was ever received)',
       !afterUnconfigured?.tutor?.lastRead, JSON.stringify(afterUnconfigured?.tutor?.lastRead));
   }
