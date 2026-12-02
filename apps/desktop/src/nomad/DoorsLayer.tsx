@@ -20,8 +20,10 @@ const pageIdOf = (hash: string): string | null => {
   try { return decodeURIComponent(m[1]); } catch { return m[1]; }
 };
 
+// HER PAGE IS HER WORDS' COLUMN (the first frames, Dec 2: .mode-page spans 92 to 1264 px at 1366 wide while the words run 230 to 1107, so measuring the surface left no margin and every door crowded into one 44 px strip):
+// the margins are read from the writing column itself, the editor, falling back to the surface where a page has no editor
 function measure(): Box | null {
-  const page = document.querySelector('.mode-page');
+  const page = document.querySelector('.forward-only-editor') ?? document.querySelector('.mode-page');
   if (!page) return null;
   const r = page.getBoundingClientRect();
   if (!(r.width > 0)) return null;
@@ -43,7 +45,7 @@ export function DoorsLayer() {
     function take(): void {
       const next = measure();
       setBox((was) => (same(was, next) ? was : next));
-      const now = document.querySelector('.mode-page');
+      const now = document.querySelector('.forward-only-editor') ?? document.querySelector('.mode-page');
       if (now !== page) { if (page) ro?.unobserve(page); page = now; if (page) ro?.observe(page); }
     }
     const onHash = () => { setHash(location.hash); window.setTimeout(take, 150); window.setTimeout(take, 700); };

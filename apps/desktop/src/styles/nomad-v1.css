@@ -29,7 +29,7 @@
   --paper:#140708; --paper-dim:#140708; --paper-border:rgba(240, 233, 214, .10); --ink-on-paper:#F0E9D6; --ink-on-paper-low:#C9A98A;
   --help:#C9A98A; --help-hi:#F0E9D6; --text-accent:#C9A98A; --accent-door:#C9A98A; --accent-rest:#C9A98A;
   --line-active:#FF9800; --choice:#FF9800; --signal-live:#C9A98A;
-  --nomad-calm:radial-gradient(ellipse closest-side, #140708 0, #140708 92%, rgba(20, 7, 8, 0) 100%);
+  --nomad-calm:radial-gradient(ellipse closest-side, #140708 0, #140708 84%, rgba(20, 7, 8, 0) 100%);
   --font-prose:var(--font-proseSans);
 }
 /* ---------- STEPPE DAY (the light room) ---------- */
@@ -44,7 +44,7 @@
   --paper:#F5F4E6; --paper-dim:#F5F4E6; --paper-border:rgba(51, 58, 36, .16); --ink-on-paper:#1F2415; --ink-on-paper-low:#50573A;
   --help:#50573A; --help-hi:#1F2415; --text-accent:#50573A; --accent-door:#50573A; --accent-rest:#50573A;
   --signal-live:#6E754F;
-  --nomad-calm:radial-gradient(ellipse closest-side, #F5F4E6 0, #F5F4E6 92%, rgba(245, 244, 230, 0) 100%);
+  --nomad-calm:radial-gradient(ellipse closest-side, #F5F4E6 0, #F5F4E6 84%, rgba(245, 244, 230, 0) 100%);
 }
 
 /* the ground is the room: no grain over it, no vignette round it ("almost no texture; one static dune arc at 6%" is S2's) */
@@ -89,6 +89,8 @@
   border:0; box-shadow:none;
 }
 :root[data-nomad][data-theme='nomad'] .mode-page.focused{ box-shadow:none; }
+/* her words are the ink, in both rooms: the Free Write pen's walnut (#1A0F06) is what the editor drew at night, black on the ground (the first frames, Dec 2) */
+:root[data-nomad][data-theme='nomad'] .mode-page .forward-only-editor{ color:var(--ink-on-paper); }
 /* each letter keeps a ground-coloured halo, so nothing behind it can cross a stroke */
 :root[data-nomad][data-theme='nomad'] .mode-page .forward-only-editor{ text-shadow:0 0 4px var(--nomad-ground), 0 0 1px var(--nomad-ground); }
 /* the caret: orange by night (one of the four sanctioned places); by day the ink, because orange is 1.95:1 on the sand and a native caret cannot carry a keyline */
