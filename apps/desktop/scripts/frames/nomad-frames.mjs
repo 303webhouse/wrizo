@@ -40,6 +40,16 @@ const press = async (app, selector) => {
 
 export default {
   'nomad-desk': async (app, ctx) => { await intoNomad(app, ctx); await sleep(600); },
+  // Free Write is her page and nothing else: no door is drawn there (Fable, Dec 2)
+  'nomad-freewrite': async (app, ctx) => {
+    await intoNomad(app, ctx);
+    await app.evalJs(`window.wrizoCreateJournalPage(${JSON.stringify({ id: 'nomad-fw', text: TEXT, createdAt: '2026-04-01T00:00:00.000Z', origin: 'loose', source: 'page' })})`);
+    await sleep(500);
+    await app.evalJs("localStorage.setItem('wrizo-mode-page-nomad-fw', 'freewrite'); location.hash = '#/page/nomad-fw'");
+    await waitSoft(app, `!!document.querySelector('${ED}')`, { label: 'the page' });
+    await sleep(1400);
+    console.log('nomad-freewrite doors', await app.evalJs("document.querySelectorAll('.nomad-door').length"), await app.evalJs("document.querySelector('[data-mode-key][aria-selected=\"true\"]')?.getAttribute('data-mode-key')"));
+  },
   'nomad-page': async (app, ctx) => { await onPage(app, ctx); },
   // a door on the left opens the Front menu, one on the right the Back menu (where the drawers stand today; S2b draws them beside the door)
   'nomad-front': async (app, ctx) => {
