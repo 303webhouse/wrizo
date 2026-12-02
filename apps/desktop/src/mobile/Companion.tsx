@@ -1,7 +1,7 @@
 // THE COMPANION'S SCREENS (MOBILE slice 1, items 1 to 3), drawn as the test version Nick approved (Machina's dress, for every theme; the WORDS follow her desk's theme): Desk · a big + · Library at the bottom;
 // a Doc with Read · Plan · Assets and a strip of Parts; a Board as a wall or a list, a card opened; Library with Docs · Projects · Unfiled and Find. What each screen LISTS is read in shelf.ts, by the desk's own rules.
 // Every word comes from the lexicon; the + has none. The phone only READS her work, and ADDS a note. NOT here (not built, so not drawn, never greyed): Photo, Sketch, Voice, Write, Show, Picture, New Doc,
-// "On Your Desk", "from phone" (M1 unruled), ticking the Plan, Find inside a Doc, the room switch (the room follows the phone's own light or dark setting).
+// "from phone" (M1 unruled), ticking the Plan, Find inside a Doc, the room switch (the room follows the phone's own light or dark setting).
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useDeskLexicon } from '../store/deskLexicon';
@@ -21,7 +21,7 @@ import { sendWaiting, waitingNotes, writeNote } from './sendNote';
 import { ACCOUNT_POINTER_KEY, type WaitingNote, type NoteTarget } from './noteQueue';
 import { findMobileBoard } from './mobileBoard';
 import { noteText } from './noteText';
-import { allBoardLines, assetsView, boardDocName, boardName, cardColour, docCounts, docLines, docView, findLines, partColours, pinnedLines, placesFor, planView, projectContents, projectCounts, projectLines, unfiledLines, type AssetList, type Line } from './shelf';
+import { allBoardLines, assetsView, boardDocName, boardName, cardColour, docCounts, docLines, docView, findLines, onDeskDoc, partColours, pinnedLines, placesFor, planView, projectContents, projectCounts, projectLines, unfiledLines, type AssetList, type Line } from './shelf';
 
 type T = (term: DeskTermId) => string;
 /** The words every screen needs besides its own: the stand-in for a nameless thing, and the two Project names that are not hers. */
@@ -84,6 +84,7 @@ export function Companion(): ReactNode {
   const [waiting, setWaiting] = useState<WaitingNote[]>([]);
   const [rail, setRail] = useState<unknown>(null);
   const [adding, setAdding] = useState<string | null>(null);   // Add Card on a Board
+  const [toDesk, setToDesk] = useState<string | null>(null);   // Send To on the Desk's On Your Desk row: the Doc she is sending a note to
   const stale = useStaleClient();
 
   const refreshWaiting = () => setWaiting(waitingNotes());
@@ -116,7 +117,7 @@ export function Companion(): ReactNode {
     return () => { live = false; window.removeEventListener('online', back); window.removeEventListener('storage', other); window.clearInterval(tick); stopSync(); };
   }, []);
   // a newer build of Wrizo is out: this one has stopped syncing, so it reloads itself, once nothing is being typed
-  useEffect(() => { if (stale && !sheet && !adding) { flushForReload(); window.location.reload(); } }, [stale, sheet, adding]);
+  useEffect(() => { if (stale && !sheet && !adding && !toDesk) { flushForReload(); window.location.reload(); } }, [stale, sheet, adding, toDesk]);
 
   if (!who) return <div className="mc-shell" aria-busy="true" />;
   if (who.state === 'anon') {
@@ -141,7 +142,7 @@ export function Companion(): ReactNode {
   return (
     <div className="mc-shell">
       <main className="mc-main" id="mc-main">
-        {route.at === 'desk' && <Desk t={t} words={words} waiting={waiting} rail={rail} />}
+        {route.at === 'desk' && <Desk t={t} words={words} waiting={waiting} rail={rail} onSend={setToDesk} />}
         {route.at === 'library' && <Library t={t} words={words} tab={route.tab} />}
         {route.at === 'project' && <ProjectScreen t={t} words={words} id={route.id} />}
         {route.at === 'find' && <Find t={t} words={words} q={route.q} />}
@@ -158,7 +159,7 @@ export function Companion(): ReactNode {
         <button type="button" className={here ? 'mc-plus mc-plus-big' : 'mc-plus'} aria-label={t('mobileAddName')} onClick={() => setSheet(true)}><Icon name="plus" size={here ? 40 : 36} stroke={2.4} /></button>
         <div className="mc-slot">{here && door('library', t('mobileLibrary'), () => go('library', 'docs'))}</div>
       </nav>
-      {(sheet || adding) && <AddSheet t={t} words={words} defaultBoard={adding ?? sheetBoard} onClose={() => { setSheet(false); setAdding(null); }} onSent={() => { setSheet(false); setAdding(null); refreshWaiting(); }} />}
+      {(sheet || adding || toDesk) && <AddSheet t={t} words={words} defaultBoard={adding ?? (toDesk ? null : sheetBoard)} defaultDoc={toDesk} onClose={() => { setSheet(false); setAdding(null); setToDesk(null); }} onSent={() => { setSheet(false); setAdding(null); setToDesk(null); refreshWaiting(); }} />}
     </div>
   );
 }
@@ -207,8 +208,9 @@ function Nothing({ t }: { t: T }): ReactNode {
 }
 
 // ---- Desk, as the test version lays it out: Find at the top; notes still waiting; Pinned; Recent Docs and Boards together, newest first; the Mobile Board at the end ----
-function Desk({ t, words, waiting, rail }: { t: T; words: Words; waiting: WaitingNote[]; rail: unknown }): ReactNode {
+function Desk({ t, words, waiting, rail, onSend }: { t: T; words: Words; waiting: WaitingNote[]; rail: unknown; onSend: (docId: string) => void }): ReactNode {
   const mobile = findMobileBoard();
+  const onDesk = onDeskDoc(words.untitled);   // the Doc she was last working in at the desk
   const pinned = pinnedLines(rail, words.notebook, words.root);
   const recent = [
     ...docLines(words.untitled).map((d) => ({ ...d, to: toDoc(d.id), kind: t('mobileDoc') })),
@@ -224,6 +226,14 @@ function Desk({ t, words, waiting, rail }: { t: T; words: Words; waiting: Waitin
       </header>
       <div className="mc-body">
         {waiting.length > 0 && <WaitingList t={t} notes={waiting} />}
+        {onDesk && (
+          <Section title={t('mobileOnDesk')}>
+            <div className="mc-ondesk" data-on-desk>
+              <button type="button" className="mc-row mc-line" data-row={onDesk.id} onClick={() => go(...toDoc(onDesk.id))}><Rule /><Named name={onDesk.name} kind={[t('mobileDoc'), when(t, onDesk.updatedAt)].filter(Boolean).join(' · ')} /><span className="mc-chev"><Icon name="chevron" size={20} /></span></button>
+              <button type="button" className="mc-btn" data-send-desk onClick={() => onSend(onDesk.id)}>{t('mobileSendTo')}</button>
+            </div>
+          </Section>
+        )}
         {pinned.length > 0 && (
           <Section title={t('mobilePinned')}>
             <ul className="mc-tiles">{pinned.map((p) => <li key={p.id}><button type="button" className="mc-row mc-tile" data-row={p.id} onClick={() => go(...toProject(p.id))}><Named name={p.name} kind={projectSays(t, p.id)} /></button></li>)}</ul>
@@ -455,15 +465,17 @@ function Card({ t, words, board, box }: { t: T; words: Words; board: string; box
 // ---- The + : a Note, in two taps (type, Send). Send To is filled in: the Board she is on, else the last Board she used since opening the companion, else the Journal (a new Page there). ----
 let lastPlace: NoteTarget | null = null;   // kept in memory only: nothing new is saved on the phone
 
-function AddSheet({ t, words, defaultBoard, onClose, onSent }: { t: T; words: Words; defaultBoard: string | null; onClose: () => void; onSent: () => void }): ReactNode {
+function AddSheet({ t, words, defaultBoard, defaultDoc, onClose, onSent }: { t: T; words: Words; defaultBoard: string | null; defaultDoc: string | null; onClose: () => void; onSent: () => void }): ReactNode {
+  // opened by Send To on On Your Desk: that Doc is the place. One Board lands at once; several are listed; none says so (the same as choosing a Doc from the list below).
+  const deskPlaces = useMemo(() => (defaultDoc ? placesFor(defaultDoc) : null), [defaultDoc]);
   const [text, setText] = useState('');
   const [title, setTitle] = useState('');
   const body = useRef<HTMLTextAreaElement | null>(null);
-  const [place, setPlace] = useState<NoteTarget>(defaultBoard ? { kind: 'board', id: defaultBoard } : lastPlace && (lastPlace.kind !== 'board' || getJournalEntry(lastPlace.id)) ? lastPlace : { kind: 'unfiled' });
-  const [choosing, setChoosing] = useState(false);
+  const [place, setPlace] = useState<NoteTarget>(deskPlaces?.kind === 'one' ? { kind: 'board', id: deskPlaces.board.id } : defaultBoard ? { kind: 'board', id: defaultBoard } : lastPlace && (lastPlace.kind !== 'board' || getJournalEntry(lastPlace.id)) ? lastPlace : { kind: 'unfiled' });
+  const [choosing, setChoosing] = useState(!!deskPlaces && deskPlaces.kind !== 'one');
   const [notKept, setNotKept] = useState(false);
   // choosing a Doc: its own connected Boards (one lands at once; several are listed; none says so). Never a Mobile Board made for a Doc.
-  const [inDoc, setInDoc] = useState<string | null>(null);
+  const [inDoc, setInDoc] = useState<string | null>(deskPlaces && deskPlaces.kind !== 'one' ? defaultDoc : null);
   const sent = useRef(false);
   const boards = choosing ? allBoardLines(words.untitled).filter((b) => !b.plan) : [];   // a Plan is read only on the phone: a note is never sent to one
   const docs = choosing ? docLines(words.untitled) : [];
