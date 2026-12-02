@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { getJournalEntry, saveScriptDoc, saveJournalEntry, patchJournalEntry, flushNow, getDrawer, getProject, getBoardsConnecting, subscribe, isAutoSet, getOrCreatePlanBoard } from '../store/persistence';
 import { describePageHome } from '../store/pageHome';
@@ -110,6 +110,20 @@ export function ScriptEditor({ id }: { id: string }) {
   const zoomed = framed && mode === 'journal';
   useZoomEntry(zoomed, scrollCapRef, '.script-el-active');
   useSheetZoom(scrollCapRef, zoomed);
+  // leaving gives the page back as it stood: the scroll she had when she entered (the Typewriter moved it while she wrote), and, if her open line is not on screen there, the line [page primacy's one exception: the rect, scroll and caret return]
+  useLayoutEffect(() => {
+    const cap = scrollCapRef.current;
+    if (!cap || !zoomed) return;
+    const was = cap.scrollTop;
+    return () => {
+      requestAnimationFrame(() => {
+        const c = scrollCapRef.current;
+        if (!c) return;
+        c.scrollTo({ top: was, behavior: 'auto' });
+        (c.querySelector('.script-el-active') as HTMLElement | null)?.scrollIntoView({ block: 'nearest' });
+      });
+    };
+  }, [zoomed]);
   // the Typewriter holds the writing line at the middle of the column, the zoom's anchor (the same engine and the same band as the prose page)
   useTypewriterFade({ enabled: zoomed, containerRef: scrollCapRef, editorSelector: '.script-el-active', holdBand: CONTAINER_HOLD_BAND,
     zoom: zoomed ? { holdRef: scrollCapRef, anchor: ZOOM_ANCHOR, scrollerOutside: true } : undefined });
