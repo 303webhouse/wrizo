@@ -85,11 +85,11 @@ await withHarness(async (app) => {
 
   // ---- the geometry (read late in the run, the splash still up)
   ok('M1 five stations in order, each a 22-unit square (the wordmark\'s is 37), the words under the strip, nothing above it',
-    !!g && g.n === 5 && g.names.join('|') === NAMES.join('|') && g.sqAttr.every((w) => w === '22') && g.wm && g.wm.attr === '37' && Math.abs(g.sq[0].w / g.wm.w - 22 / 37) < 0.03
+    !!g && g.n === 5 && g.names.join('|') === NAMES.join('|') && g.sqAttr.every((w) => w === '22') && g.wm && g.wm.attr === '37' && !!g.sq[0] && Math.abs(g.sq[0].w / g.wm.w - 22 / 37) < 0.03
     && g.lab.every((l) => l.t >= g.strip.b - 1) && g.lab.every((l) => l.t > g.sq[0].b - 1), g ? { names: g.names, sq: g.sqAttr, strip: g.strip, labT: g.lab.map((l) => Math.round(l.t)) } : null);
   const cx = g ? g.sq.map((s) => s.cx) : [];
   const steps = cx.slice(1).map((v, i) => v - cx[i]);
-  ok('M2 evenly spaced, IDEAS at the strip\'s start and FINAL DRAFT at its end', !!g && steps.length === 4 && Math.max(...steps) - Math.min(...steps) <= 1.5 && Math.abs(g.sq[0].l - g.strip.l) <= 2 && Math.abs(g.sq[4].r - g.strip.r) <= 2, { steps: steps.map((v) => Math.round(v * 10) / 10), strip: g && [g.strip.l, g.strip.r], first: g && g.sq[0].l, last: g && g.sq[4].r });
+  ok('M2 evenly spaced, IDEAS at the strip\'s start and FINAL DRAFT at its end', !!g && steps.length === 4 && Math.max(...steps) - Math.min(...steps) <= 1.5 && !!g.sq[0] && !!g.sq[4] && Math.abs(g.sq[0].l - g.strip.l) <= 2 && Math.abs(g.sq[4].r - g.strip.r) <= 2, { steps: steps.map((v) => Math.round(v * 10) / 10), strip: g && [g.strip.l, g.strip.r], first: g && g.sq[0] && g.sq[0].l, last: g && g.sq[4] && g.sq[4].r });
 
   // ---- the run
   let early = [], late = [], unlit = [], back = [];
@@ -129,7 +129,7 @@ await withHarness(async (app) => {
   const loopQuiet = samples.filter((s) => !s.loopOn && s.t > 400).every((s) => same(rgbOf(s.loopStroke), quiet));
   const loopOrange = samples.filter((s) => s.loopOn && s.t > 400).slice(-1).every((s) => same(rgbOf(s.loopStroke), orange));
   ok('M5 the loop: a bracket above the strip from FEEDBACK back to TEXT, an arrowhead at TEXT; quiet until the run passes FEEDBACK, then orange',
-    !!g && !!g.loop && g.loop.b <= g.strip.t + 1 && !!g.arrow && Math.abs(g.arrow.cx - g.sq[1].cx) <= 3 && g.loop.l <= g.sq[1].cx + 2 && g.loop.r >= g.sq[2].cx - 2
+    !!g && !!g.loop && g.loop.b <= g.strip.t + 1 && !!g.arrow && g.sq.length === 5 && Math.abs(g.arrow.cx - g.sq[1].cx) <= 3 && g.loop.l <= g.sq[1].cx + 2 && g.loop.r >= g.sq[2].cx - 2
     && loopEarly.length === 0 && loopLate.length === 0 && loopQuiet && loopOrange, g && g.loop ? { loop: [g.loop.l, g.loop.r, g.loop.t, g.loop.b], strip: g.strip.t, early: loopEarly.length, late: loopLate.length, loopQuiet, loopOrange } : null);
 
   const last = samples[samples.length - 1];
