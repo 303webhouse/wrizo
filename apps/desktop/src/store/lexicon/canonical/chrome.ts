@@ -1030,7 +1030,7 @@ export const CANONICAL_CHROME = {
   destructiveTypeToGo: 'Type {phrase} to go on:',
   destructiveGo: 'Delete for good',
   settingsDownloadAll: 'Download everything',
-  settingsDownloadAllNote: 'All your pages and your account, in one download.',
+  settingsDownloadAllNote: 'All your writing and your account, in one download.',
   settingsDownloadBusy: 'Getting it ready…',
   settingsDownloadDone: 'Downloaded.',
   settingsDownloadFailed: 'That did not work, and nothing was changed. Try again when you are online.',
