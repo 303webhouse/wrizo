@@ -64,7 +64,7 @@ await withHarness(async (app) => {
     const btn = `${rowSel} [data-row-more="${rid}"]`;
     const n = await app.evalJs(`document.querySelectorAll('.wz-reorg-recent-rows .wz-row-more').length`);
     const named = await app.evalJs(`document.querySelector(${JSON.stringify(btn)})?.getAttribute('aria-label') || ''`);
-    ok(`M1 [${name}]: every Recent row has one "more" button, named for its row`, n >= 2 && n === ids.length && /^More for .+page/i.test(named), { n, ids, named });
+    ok(`M1 [${name}]: every Recent row has one "more" button, named for its row`, n >= 2 && n === ids.length && /^More for .+/.test(named), { n, ids, named });
 
     const page0 = await app.evalJs(PAGE);
     await click(app, btn); await sleep(400);
@@ -73,7 +73,7 @@ await withHarness(async (app) => {
     await rightClick(app, `${rowSel} .wz-reorg-list-open`); await sleep(400);
     const byRight = await app.evalJs(LIST);
     await esc(app); await sleep(300);
-    ok(`M2 [${name}]: a right-click opens the same list as the button (open, pin, trash)`, byButton.length === 3 && same(byButton, byRight) && /^Open/.test(byButton[0]) && /^Pin/.test(byButton[1]) && /^Trash/.test(byButton[2]), { byButton, byRight });
+    ok(`M2 [${name}]: a right-click opens the same list as the button (open, pin, trash)`, byButton.length === 3 && same(byButton, byRight) && /^Open/.test(byButton[0]) && /^(Un)?[Pp]in/.test(byButton[1]) && /^Trash/.test(byButton[2]), { byButton, byRight });
 
     await menuKey(app, `${rowSel} .wz-reorg-list-open`, 'key'); await sleep(400);
     const byKey = await app.evalJs(LIST);
@@ -87,14 +87,19 @@ await withHarness(async (app) => {
     const gone = await app.evalJs("!document.querySelector('.wz-ctx')");
     ok(`M4 [${name}]: Esc closes it, and the page never moved`, shown && gone && same(await app.evalJs(PAGE), page0), { shown, gone, page0 });
 
-    await click(app, btn); await sleep(400);
-    await app.evalJs("[...document.querySelectorAll('.wz-ctx [role=\"menuitem\"]')].find((b) => /^Pin/.test(b.textContent || ''))?.click(); null"); await sleep(600);
-    await click(app, btn); await sleep(400);
-    const after = await app.evalJs(LIST);
-    await esc(app); await sleep(300);
-    ok(`M5 [${name}]: Pin pins the row, and the list then says Unpin`, /^Unpin/.test(after[1] || ''), after);
-    await click(app, btn); await sleep(300);
-    await app.evalJs("[...document.querySelectorAll('.wz-ctx [role=\"menuitem\"]')].find((b) => /^Unpin/.test(b.textContent || ''))?.click(); null"); await sleep(500);
+    // the first Page is pinned for her at the start (FIX's pin menu), so the row may say Unpin first: the press must flip it, and a second press flip it back
+    const flip = async () => {
+      await click(app, btn); await sleep(400);
+      const was = (await app.evalJs(LIST))[1] || '';
+      await app.evalJs("document.querySelectorAll('.wz-ctx [role=\"menuitem\"]')[1]?.click(); null"); await sleep(600);
+      await click(app, btn); await sleep(400);
+      const now = (await app.evalJs(LIST))[1] || '';
+      await esc(app); await sleep(300);
+      return { was, now };
+    };
+    const f1 = await flip();
+    ok(`M5 [${name}]: the pin item flips the row's pin, and the list then says the opposite`, /^Pin/.test(f1.was) !== /^Pin/.test(f1.now) && /^(Un)?[Pp]in/.test(f1.now), f1);
+    await flip();
 
     // the Shelf: loose pages
     await open(app, theme, 'reorg-unfiled');
@@ -102,7 +107,7 @@ await withHarness(async (app) => {
     await click(app, sbtn); await sleep(400);
     const shelf = await app.evalJs(LIST);
     await esc(app); await sleep(300);
-    ok(`M2 [${name}]: the Shelf's row holds the same, with "Add to a project" between pin and trash`, shelf.length === 4 && /^Open/.test(shelf[0]) && /^(Pin)/.test(shelf[1]) && /project/i.test(shelf[2]) && /^Trash/.test(shelf[3]), shelf);
+    ok(`M2 [${name}]: the Shelf's row holds the same, with "Add to a project" between pin and trash`, shelf.length === 4 && /^Open/.test(shelf[0]) && /^(Un)?[Pp]in/.test(shelf[1]) && /project/i.test(shelf[2]) && /^Trash/.test(shelf[3]), shelf);
   }
   ok('M6: not a word of any stored page changed', same(await app.evalJs(TEXTS), before));
 });

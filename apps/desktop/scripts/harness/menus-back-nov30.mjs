@@ -82,7 +82,7 @@ await withHarness(async (app) => {
     const shown = byRightClick.length > 0;
     await esc(app); await sleep(300);
     const gone = await app.evalJs("!document.querySelector('.wz-ctx')");
-    ok(`B2 [${name}]: a Plan row has one three-dots button, its list holds its Section and Remove, and a right-click opens the same`, n >= 2 && byButton.length === 3 && same(byButton, byRightClick) && shown && gone, { n, byButton, byRightClick, gone });
+    ok(`B2 [${name}]: a Plan row has one three-dots button, its list holds its Section and Remove, and a right-click opens the same`, n >= 2 && byButton.length === 2 && /Section/.test(byButton[0]) && /Remove/.test(byButton[1]) && same(byButton, byRightClick) && shown && gone, { n, byButton, byRightClick, gone });
     ok(`B3 [${name}]: the page never moved`, same(pageAfterFront, page0) && same(await app.evalJs(PAGE), pageBack), { page0, pageAfterFront, pageBack });
   }
   ok('B4: not a word of any stored page changed', same(await app.evalJs(TEXTS), before));
