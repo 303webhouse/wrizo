@@ -227,12 +227,18 @@ const ALLOW_REMOVED = [
   `<div className="wz-theme-plate" aria-hidden="true">{c.id === 'plateau' ? <ArborPlate /> : <MachinaPlate />}</div>`,
 ];
 let diff = '';
-try { diff = execFileSync('git', ['diff', '--unified=0', 'origin/main', '--', 'apps/desktop/src'], { cwd: REPO, encoding: 'utf8', maxBuffer: 1 << 26 }); } catch { diff = ''; }
+// PARKED 2026-12-02 (Fable, Dec 2 1:08 am: NOMAD S1 added a fourth theme id, nomad, gated to a device that asked; the product is right, the check read the app as it was before it). The line as it stood, verbatim; live successor below:
+// try { diff = execFileSync('git', ['diff', '--unified=0', 'origin/main', '--', 'apps/desktop/src'], { cwd: REPO, encoding: 'utf8', maxBuffer: 1 << 26 }); } catch { diff = ''; }
+// [successor] what S1 itself changed: from the commit it branched on (L28's main) to its own tip, so another lane's changes in a train that carries S1 (TRUST's Arrival.tsx, in L29) are not read as Nomad's
+const S1_BASE = '35ab1dac9fb4ec98601b4ad0af8558d6da5bd658', S1_TIP = '105b8bbbc8eaa3656f6b130390bcbc389f4333ec';
+try { diff = execFileSync('git', ['diff', '--unified=0', S1_BASE, S1_TIP, '--', 'apps/desktop/src'], { cwd: REPO, encoding: 'utf8', maxBuffer: 1 << 26 }); } catch { diff = ''; }
 const removed = []; let cur = '';
 for (const line of diff.split('\n')) { if (line.startsWith('+++ ')) cur = line.slice(6); else if (line.startsWith('-') && !line.startsWith('--- ')) removed.push([cur, line.slice(1).trim()]); }
 const own = (f) => /\/nomad\/|nomad-v1\.css|nomadGate/.test(f);
 const stray = removed.filter(([f, l]) => !own(f) && l && !ALLOW_REMOVED.includes(l));
-ok('X1 the shared files lose only the allow-listed lines (Nomad is added, no other theme\'s cell changes)', stray.length === 0, stray.slice(0, 5).map(([f, l]) => `${f.split('/').pop()}: ${l.slice(0, 70)}`).join(' | '));
+// PARKED 2026-12-02 (Fable, Dec 2 1:08 am: NOMAD S1 added a fourth theme id, nomad, gated to a device that asked; the product is right, the check read the app as it was before it). The line as it stood, verbatim; live successor below:
+// ok('X1 the shared files lose only the allow-listed lines (Nomad is added, no other theme\'s cell changes)', stray.length === 0, stray.slice(0, 5).map(([f, l]) => `${f.split('/').pop()}: ${l.slice(0, 70)}`).join(' | '));
+ok('X1 [successor] the shared files S1 changed lose only the allow-listed lines (Nomad is added, no other theme\'s cell changes), read from S1\'s own commits, and the diff really was read', diff.length > 0 && removed.length > 0 && stray.length === 0, stray.slice(0, 5).map(([f, l]) => `${f.split('/').pop()}: ${l.slice(0, 70)}`).join(' | ') || `removed ${removed.length}`);
 
 // ================= MUT: mutants, in memory =================
 if (css !== null && gateSrc !== null && themeSrc !== null) {

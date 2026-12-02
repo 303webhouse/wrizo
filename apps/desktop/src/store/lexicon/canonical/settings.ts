@@ -144,9 +144,9 @@ export const CANONICAL_SETTINGS = {
   // TRUST T5 (Fable, Dec 1, 3:26 and 3:40 pm): the two faces added to the sign-in pop-out. No Write noun in any of them, so no theme needs its own.
   authForgot: 'Forgot your password?',
   authForgotHeading: "Let's get you back in.",
-  authForgotSub: 'Type your email and we will send you a link to choose a new password.',
-  authForgotSend: 'Send me a link',
-  authForgotSent: 'If that address has an account, a link is on its way. It works for an hour.',
+  authForgotSub: 'Type your email and we will send you a way to choose a new password.',
+  authForgotSend: 'Email me',
+  authForgotSent: 'If that address has an account, an email is on its way. It works for an hour.',
   authForgotFailed: 'That did not go through. Try again in a moment.',
   authResetHeading: 'Choose a new password.',
   authResetPlaceholder: 'new password',
@@ -154,7 +154,7 @@ export const CANONICAL_SETTINGS = {
   authResetSubmit: 'Change my password',
   authResetShort: 'Use at least 8 characters.',
   authResetMismatch: 'The two do not match.',
-  authResetInvalid: 'This link has expired or was already used. Ask for a new one.',
+  authResetInvalid: 'This reset has expired or was already used. Ask for a new one.',
   authResetFailed: 'That did not go through, and nothing was changed. Try again in a moment.',
   authResetDone: 'Your password is changed. Sign in with the new one.',
 

@@ -107,8 +107,11 @@ for (const cast of ['cool', 'neutral']) {
 
 // M4 - registration
 const th = src('store/theme.ts');
-ok('M4: machina is in ThemeId, REGISTERED and THEME_CONFIG (typewriterDefault false - the marked slot)',
-  /export type ThemeId = 'plateau' \| 'flux' \| 'machina';/.test(th) && /const REGISTERED: readonly ThemeId\[\] = \['plateau', 'flux', 'machina'\];/.test(th) && /machina: \{ typewriterDefault: false \}/.test(th), '');
+// PARKED 2026-12-02 (Fable, Dec 2 1:08 am: NOMAD S1 added a fourth theme id, nomad, gated to a device that asked; the product is right, the check read the app as it was before it). The line as it stood, verbatim; live successor below:
+// ok('M4: machina is in ThemeId, REGISTERED and THEME_CONFIG (typewriterDefault false - the marked slot)',
+//   /export type ThemeId = 'plateau' \| 'flux' \| 'machina';/.test(th) && /const REGISTERED: readonly ThemeId\[\] = \['plateau', 'flux', 'machina'\];/.test(th) && /machina: \{ typewriterDefault: false \}/.test(th), '');
+ok('M4 [successor]: machina is in ThemeId, REGISTERED and THEME_CONFIG (typewriterDefault false - the marked slot), with nomad beside it in the union and the table and not in REGISTERED (its gate admits it)',
+  /export type ThemeId = 'plateau' \| 'flux' \| 'machina' \| 'nomad';/.test(th) && /const REGISTERED: readonly ThemeId\[\] = \['plateau', 'flux', 'machina'\];/.test(th) && /machina: \{ typewriterDefault: false \}/.test(th) && /nomad: \{ typewriterDefault: false \}/.test(th), '');
 
 // ---------------------------------------------------------------- the real stores, bundled
 function bundle(overrides = []) {
@@ -293,6 +296,7 @@ ok('M11: themeFonts.ts (reached from store/theme.ts, which the harness loaders b
     const tmp = mkdtempSync(join(DESKTOP, 'node_modules', '.cache', 'wz-m11-')); tmps.push(tmp);
     writeFileSync(join(tmp, 'theme.ts'), srcText(SRC, 'store', 'theme.ts'));
     writeFileSync(join(tmp, 'themeFonts.ts'), themeFontsText);
+    writeFileSync(join(tmp, 'nomadGate.ts'), srcText(SRC, 'store', 'nomadGate.ts'));   // (Dec 2) theme.ts imports ./nomadGate, which imports nothing: the bundle resolves it beside theme.ts
     try { execFileSync(process.execPath, [bin, join(tmp, 'theme.ts'), '--bundle', '--format=esm', '--platform=node', `--outfile=${join(tmp, 'out.mjs')}`, '--log-level=error', '--external:react'], { stdio: 'pipe', cwd: DESKTOP }); return { ok: true }; }
     catch (e) { return { ok: false, err: String(e.stderr || e.message || e).slice(0, 200) }; }
   };
