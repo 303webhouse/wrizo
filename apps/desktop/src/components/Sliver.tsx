@@ -48,6 +48,7 @@ import { SymbolPicker, TextFold } from '../reorg/TextFolds';
 import { PageSetupZone } from './cascade/PagePanel';
 import { liveQuery } from '../store/liveDom';
 import { getJournalEntry } from '../store/persistence';
+import { frontCarry, frontScroll, noteFrontMenu, noteFrontScroll } from '../reorg/menuCarry';
 
 // the rosters and their lexicon keys in one place each, in order: Normal (preselected), Screenplay, Research; MLA (default), APA, Chicago, AP [Sliver §1]
 const PAGE_KINDS: readonly PageKindSetting[] = ['normal', 'screenplay', 'research'];
@@ -208,8 +209,15 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
   const { t } = useDeskLexicon();
   const settings = useWritingSettings();
   const target = useWritingGoal();
-  const [open, setOpen] = useState(!!startOpen);
+  // B4: her own move to another Section rebuilds the page view, so this menu is born as the last one stood (reorg/menuCarry.ts)
+  const [carried] = useState(() => (front?.entry ? frontCarry(front.entry.id) : null));
+  const [open, setOpen] = useState(!!startOpen || !!carried);
   const rootRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const panel = rootRef.current?.querySelector<HTMLElement>('.wz-sliver-panel');
+    if (carried && panel) panel.scrollTop = frontScroll();
+    return () => { noteFrontScroll(panel?.scrollTop ?? 0); };
+  }, [carried]);
   // ARBOR v2 MOCKUP (?arbor2=1, Arbor only): the Tools drawer's cloth tabs (src/arbor2/drawerTabs.ts). In-session state; off the flag
   // or on another theme this is unused and the drawer is byte-for-byte today's.
   const sliverTheme = useTheme();
@@ -217,7 +225,7 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
   const [arborPick, setArborPick] = useState<ArborToolTab>('format');
   // THE REORG'S FRONT MENU (plan step 3.1, ?reorg=1 in Machina): TEXT · INK · PARTS. In-session state; off the switch it is unused
   const reorgFront = useReorgPiece('front') && !!front;
-  const [frontPick, setFrontPick] = useState<FrontTab>('text');
+  const [frontPick, setFrontPick] = useState<FrontTab>((carried?.tab as FrontTab | undefined) ?? 'text');
 
   // the open/close announcement is a layout effect keyed on `open`: a setState updater stays pure, every path that changes `open` announces, and the one-drawer hand-over lands before paint [Sliver §7]
   useLayoutEffect(() => {
@@ -359,6 +367,7 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
     : front?.publishing ? 'parts'
     : frontInstrument?.value === 'ink' ? 'ink'
     : frontList.includes(frontPick) && frontPick !== 'ink' ? frontPick : 'text';
+  useLayoutEffect(() => { noteFrontMenu(open, frontTab ?? ''); }, [open, frontTab]);
   // THE ONE SET OF WORDS (Nick, Nov 30): the tabs read Text · Ink · Sections in every theme; with the switch off, a kind-head theme's first tab takes its Format word again
   const FRONT_WORD: Record<FrontTab, DeskTermId> = { text: frontKindHead(sliverTheme) && !oneWordsFor(sliverTheme) ? 'railFormat' : 'inkModeText', ink: 'inkModeInk', parts: 'reorgFrontParts' };
   const frontTabs: DrawerTabsConfig<FrontTab> | undefined = frontTab

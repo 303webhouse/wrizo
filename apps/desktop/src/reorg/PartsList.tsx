@@ -8,6 +8,7 @@ import { routeForEntry } from '../store/routeForEntry';
 import { unbornHref } from '../store/unbornPage';
 import { partsOfDoc, type PartRow } from './partsSeam';
 import { wantPartFocus } from './partFocus';
+import { movingToSection } from './menuCarry';
 import {
   ensureDoc, isPartColor, joinPart, movePart, orderShape, partById, partsOfDoc as inkPartsOf, restoreOrder, runOf, setPartColor, setPartLevel, undoJoin, undoSplit, MAX_PART_LEVEL, PART_COLORS,
   type JoinToken, type OrderShape, type PartColor, type SplitToken,
@@ -226,7 +227,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
     const r = makeDrop(docId, a.from, a.target, 'middle', true, stage === 'build', latest.id);
     flushNow();
     if (r.done === 'merged') { adoptOpenScript(r.token.keepId); say(fill(t('reorgDragMerged'), { part: a.part, target: a.into }), { kind: 'join', token: r.token }); }
-    else if (r.done === 'merge-open') { const target = getJournalEntry(a.target); if (target) navigate(routeForEntry(target), { state: { [REORG_JOIN_STATE]: a.from } }); }
+    else if (r.done === 'merge-open') { const target = getJournalEntry(a.target); if (target) { movingToSection(target.id); navigate(routeForEntry(target), { state: { [REORG_JOIN_STATE]: a.from } }); } }
     else { const why = (r as { why?: Refusal }).why; say(why === 'deep' ? fill(t('reorgDragNestNo'), { part: a.into }) : refusal(why ?? 'unknown')); }
   };
   const dropWords = (p: PartRow): string | null => {
@@ -322,7 +323,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
       if (!me || !above || p.n < 2) { say(refusal('unknown')); return; }
       if (me.carries) { say(refusal('carries')); return; }
       if ((me.kind === 'script') !== (above.pageType === 'script')) { say(refusal('not-text')); return; }
-      navigate(routeForEntry(above), { state: { [REORG_JOIN_STATE]: p.id } });
+      movingToSection(above.id); navigate(routeForEntry(above), { state: { [REORG_JOIN_STATE]: p.id } });
       return;
     }
     const r = joinPart(p.id);
