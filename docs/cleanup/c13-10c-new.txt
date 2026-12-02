@@ -1381,3 +1381,24 @@ themesShadeWarm=Warm
 themesRunStrip=Run strip
 themesRunStripHint=the run meter under the page
 themesRunStripHint@flux=the run meter under the doc
+
+# A pin's own menu (FIX, Dec 1; Nick Nov 30, the Wrizors' round 5)
+pinOptions={name}: pin options
+pinShow=Show
+pinIcon=Icon
+pinUnpin=Unpin
+pinMoveHint=Move by dragging
+pinIconQuill=Quill
+pinIconMap=Map
+pinIconPage=Page
+pinIconPage@flux=Doc
+pinIconBook=Book
+pinIconBoard=Board
+pinIconBoard@flux=Circuit
+pinIconLeaf=Leaf
+pinIconFlag=Flag
+pinIconBulb=Bulb
+
+# SCRIPT batch 3, item 12 (Dec 1): the screenplay as Fountain and .fdx, in Publish beside the PDF
+publishFountain=Fountain
+publishFdx=Final Draft (.fdx)

@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { REORG } from './flag';
-import { boxPictureUrl, getSavedRail, pinnedIdsOf, savedRailVersion, setBoxFactsSaved, setViewSaved, subscribeSavedRail, togglePinSaved, type PinView } from './railSaved';
+import { boxPictureUrl, getSavedRail, pinnedIdsOf, savedRailVersion, setBoxFactsSaved, setViewSaved, subscribeSavedRail, togglePinSaved, type PinIcon, type PinShow, type PinView } from './railSaved';
 
 // THE RAIL'S STATE (the reorg, phase 2, behind ?reorg=1 in Machina). Her pins and their order, the list-or-boxes switch and each box's look
 // are SAVED WITH THE ACCOUNT (Nick's ruling, Nov 18, 1:56 pm): they live in railSaved.ts, which keeps one local copy and merges it with the
@@ -69,6 +69,9 @@ export interface BoxLook {
   colour?: string;
   /** Where her picture is drawn from (railSaved.boxPictureUrl): this device's copy, else the server. */
   picture?: string;
+  /** How a pin shows, and its icon (a pin's own menu, PinMenu.tsx). */
+  show?: PinShow;
+  icon?: PinIcon;
 }
 // (named `looks`, not boxes: a board's boxes are another thing, and box-tombstones T11 counts every raw read of one)
 let looksAt = -1;
@@ -82,6 +85,8 @@ export function getBoxes(): Readonly<Record<string, BoxLook>> {
       if (facts.colourAt !== undefined && facts.colour) look.colour = facts.colour;
       const url = facts.picture ? boxPictureUrl(id) : undefined;
       if (url) look.picture = url;
+      if (facts.show) look.show = facts.show;
+      if (facts.icon) look.icon = facts.icon;
       next[id] = look;
     }
     looks = next;

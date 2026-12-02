@@ -78,6 +78,9 @@ export const CANONICAL_SETTINGS = {
   publishPdfScript: 'PDF, Whole Script',
   publishPdfMissing: 'No PDF made. The font can’t print: {letters}',
   publishPdfNoTitle: 'Downloading without the Title Page: its layout was changed by hand.',
+  // batch 3 item 12: the screenplay's other formats
+  publishFountain: 'Fountain',
+  publishFdx: 'Final Draft (.fdx)',
   publishComingSoon: 'More publishing options coming soon.',
 
   // ITEM 224 — the invite-code field.

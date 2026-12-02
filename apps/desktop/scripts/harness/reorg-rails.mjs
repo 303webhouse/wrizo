@@ -288,8 +288,11 @@ await withHarness(async (app) => {
   //   && JSON.stringify(shell.doors) === JSON.stringify([['reorg-docs', shell.words.docs], ['reorg-projects', shell.words.projects], ['reorg-unfiled', shell.words.unfiled]])
   //   && JSON.stringify(shell.foot) === JSON.stringify([['theme', shell.words.theme], ['settings', shell.words.settings]]), JSON.stringify(shell));
   const words30 = await app.evalJs("({ boards: window.wrizoDeskLexicon.t('stripPlan', 'machina'), journal: window.wrizoDeskLexicon.t('drawerPlaceJournal', 'machina'), trash: window.wrizoDeskLexicon.t('drawerPlaceTrash', 'machina') })");
-  ok('S1 [successor]: switch on in Machina - the rail sits in the strip\'s own track (the place block is gone) and reads where · PAGES, PROJECTS, BOARDS, JOURNAL, SHELF, TRASH · THEMES, SETTINGS, every word from the lexicon',
-    !!shell && shell.inStrip && !shell.placeBlock && JSON.stringify(shell.groups) === JSON.stringify(['where', 'doors', 'foot'])
+  // SUPERSEDED (Dec 1: her first Page is pinned for her once (Nick, Nov 30; Fable, 5:07 pm), so the rail holds a Page pin beside her Project pins): the original's first two lines, verbatim (its other lines stand unchanged below):
+  //   ok('S1 [successor]: switch on in Machina - the rail sits in the strip\'s own track (the place block is gone) and reads where · PAGES, PROJECTS, BOARDS, JOURNAL, SHELF, TRASH · THEMES, SETTINGS, every word from the lexicon',
+  //     !!shell && shell.inStrip && !shell.placeBlock && JSON.stringify(shell.groups) === JSON.stringify(['where', 'doors', 'foot'])
+  ok('S1 [successor 2]: switch on in Machina - the rail sits in the strip\'s own track (the place block is gone) and reads where · her first Page\'s pin · PAGES, PROJECTS, BOARDS, JOURNAL, SHELF, TRASH · THEMES, SETTINGS, every word from the lexicon',
+    !!shell && shell.inStrip && !shell.placeBlock && JSON.stringify(shell.groups) === JSON.stringify(['where', 'pins', 'doors', 'foot'])
     && JSON.stringify(shell.doors) === JSON.stringify([['reorg-docs', shell.words.docs], ['reorg-projects', shell.words.projects], ['plan', words30.boards], ['journal', words30.journal], ['reorg-unfiled', shell.words.unfiled], ['trash', words30.trash]])
     && JSON.stringify(shell.doors.map((d) => d[1])) === JSON.stringify(['Pages', 'Projects', 'Boards', 'Journal', 'Shelf', 'Trash'])
     && JSON.stringify(shell.foot) === JSON.stringify([['theme', shell.words.theme], ['settings', shell.words.settings]]), JSON.stringify({ shell, words30 }));
@@ -302,7 +305,10 @@ await withHarness(async (app) => {
     return { title: document.querySelector('.desk-frame-cascade-anchor .wz-cascade-panel-title')?.textContent, count: document.querySelector('[data-reorg-count]')?.textContent,
       groups: [...p.querySelectorAll('[data-reorg-group]')].map((g) => [g.dataset.reorgGroup, [...g.querySelectorAll('[data-reorg-project]')].map((r) => r.dataset.reorgProject)]),
       rows: [...p.querySelectorAll('[data-reorg-project]')].map((r) => ({ id: r.dataset.reorgProject, name: r.querySelector('.wz-reorg-row-name').textContent, docs: Number(r.querySelector('[data-reorg-docs]').dataset.reorgDocs), meta: r.querySelector('.wz-reorg-row-meta').textContent, notebook: r.dataset.notebook === 'true', current: r.getAttribute('aria-current') })) }; })()`;
-  const RAILPINS = "(() => { const g = document.querySelector('[data-reorg-rail] .wz-reorg-pins'); return g ? { view: g.dataset.pinView, pins: [...g.querySelectorAll('[data-reorg-pin]')].map((b) => b.dataset.reorgPin), named: g.querySelectorAll('.wz-reorg-pin-name').length } : null; })()";
+  // SUPERSEDED (Dec 1: her first Page is pinned for her once (Nick, Nov 30; Fable, 5:07 pm), so the rail holds a Page pin beside her Project pins). The original, verbatim:
+  // const RAILPINS = "(() => { const g = document.querySelector('[data-reorg-rail] .wz-reorg-pins'); return g ? { view: g.dataset.pinView, pins: [...g.querySelectorAll('[data-reorg-pin]')].map((b) => b.dataset.reorgPin), named: g.querySelectorAll('.wz-reorg-pin-name').length } : null; })()";
+  // SUCCESSOR: the same reading over her PROJECT pins (a Page's or a Board's pin is pin-menu.mjs's).
+  const RAILPINS = "(() => { const g = document.querySelector('[data-reorg-rail] .wz-reorg-pins'); if (!g) return null; const of = (s) => [...g.querySelectorAll('.wz-reorg-pin-cell[data-pin-kind=project] ' + s)]; return of('[data-reorg-pin]').length ? { view: g.dataset.pinView, pins: of('[data-reorg-pin]').map((b) => b.dataset.reorgPin), named: of('.wz-reorg-pin-name').length } : null; })()";
   const click = (sel) => app.evalJs(`(() => { const b = document.querySelector(${q(sel)}); if (!b) return false; b.click(); return true; })()`);
   await sleep(2500);   // the page settles (a mode's re-persist lands ~1.1 s after the mount) before the store is read
   const storeBefore = await app.evalJs(STORE);
@@ -357,7 +363,9 @@ await withHarness(async (app) => {
   //   acted.length === 0 && control.length === 0, JSON.stringify({ acted, control }));
   // the rail's own local copy, read out of a STORE snapshot; its pins in her order (the app's own rule: railSaved.pinnedIdsOf)
   const railCopy = (store) => { const e = JSON.parse(store)[0].find(([k]) => k === 'writer-studio-rail'); try { return e ? JSON.parse(e[1]) : null; } catch { return 'unreadable'; } };
-  const pinnedIn = (c) => (c && c.rail ? Object.entries(c.rail.pins || {}).filter(([, p]) => !(p.removedAt && p.removedAt >= p.at)).sort((a, b) => a[1].order - b[1].order || (a[0] < b[0] ? -1 : 1)).map(([id]) => id) : null);
+  // SUPERSEDED (Dec 1: her first Page is pinned for her once (Nick, Nov 30; Fable, 5:07 pm), so the rail holds a Page pin beside her Project pins). The original, verbatim:
+  // const pinnedIn = (c) => (c && c.rail ? Object.entries(c.rail.pins || {}).filter(([, p]) => !(p.removedAt && p.removedAt >= p.at)).sort((a, b) => a[1].order - b[1].order || (a[0] < b[0] ? -1 : 1)).map(([id]) => id) : null);
+  const pinnedIn = (c) => (c && c.rail ? Object.entries(c.rail.pins || {}).filter(([, p]) => !p.kind && !(p.removedAt && p.removedAt >= p.at)).sort((a, b) => a[1].order - b[1].order || (a[0] < b[0] ? -1 : 1)).map(([id]) => id) : null);
   const copyN1 = railCopy(storeAfter);
   ok('N1 [successor]: four pins, an unpin and both views change ONE stored key, the rail\'s own copy (writer-studio-rail), and nothing else; it holds the Notebook then Top Drawer pinned and the boxes view (a control of the same wait with no act changed: ' + (control.join(',') || 'nothing') + ')',
     JSON.stringify(acted) === JSON.stringify(['local:writer-studio-rail']) && control.length === 0 && JSON.stringify(pinnedIn(copyN1)) === JSON.stringify(['notebook', ids.topDrawer]) && !!copyN1 && copyN1.rail.view === 'boxes',

@@ -17,6 +17,7 @@ import { escapeFromEditor, ESC_HINT_ID } from '../store/escapeExit';
 import { useActionToast } from './ActionToast';
 import { exportPageFiles, exportBinderDocument, exportEverythingDocument } from '../store/pageExport';
 import { triggerDownload } from '../store/download';
+import { scriptFile } from '../store/scriptExport';
 import { useSessionLog } from './useSessionLog';
 import { useWayBack } from './useWayBack';
 import { useChromeDissolve, LIVE_FADE_REFS } from './useChromeDissolve';
@@ -745,6 +746,17 @@ export function ScriptEditor({ id }: { id: string }) {
       publishToast.show(dt('publishDownloadFailed'));
     }
   };
+  // batch 3 item 12: the whole script as Fountain or .fdx
+  const downloadScript = (format: 'fountain' | 'fdx') => {
+    try {
+      flushRef.current();   // only lines she has not saved are written: a download re-stamps nothing she left alone
+      const file = scriptFile(id, format);
+      const ok = triggerDownload(file.filename, file.content, file.mime);
+      publishToast.show(ok ? dt(file.titleUnread ? 'publishPdfNoTitle' : 'publishDownloadConfirm') : dt('publishDownloadFailed'));
+    } catch {
+      publishToast.show(dt('publishDownloadFailed'));
+    }
+  };
   const downloadBinder = () => {
     flushScriptNow();
     if (!project) return;
@@ -1042,6 +1054,8 @@ export function ScriptEditor({ id }: { id: string }) {
                 <button type="button" className="btn-quiet publish-download-everything" onClick={downloadEverything}>{dt('publishDownloadEverything')}</button>
                 <button type="button" className="btn-quiet publish-pdf-page" onClick={() => downloadPdf('page')}>{dt('publishPdfPage')}</button>
                 {project && !isAutoSet(project) && <button type="button" className="btn-quiet publish-pdf-script" onClick={() => downloadPdf('script')}>{dt('publishPdfScript')}</button>}
+                <button type="button" className="btn-quiet publish-fountain" onClick={() => downloadScript('fountain')}>{dt('publishFountain')}</button>
+                <button type="button" className="btn-quiet publish-fdx" onClick={() => downloadScript('fdx')}>{dt('publishFdx')}</button>
               </div>
               {/* AB2 S5 — copy-out comes home to Publish; "the existing
                   copy-script-text rendering" is Copy Formatted verbatim. */}

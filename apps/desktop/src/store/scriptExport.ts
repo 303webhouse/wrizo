@@ -1,0 +1,145 @@
+// SCRIPT batch 3, item 12: THE SCREENPLAY AS FOUNTAIN (fountain.io) AND AS .FDX (Final Draft's XML). Built from the stored script: her elements and their types, never the screen
+// or the prose shadow. The same Sections, the same Title Page and the same capitals as the PDF. Page breaks, (MORE) and (CONT'D) are left to the app that opens the file.
+// Reads the store and writes none of it.
+import type { ScriptEl, ScriptElType } from '../types';
+import { UPPERCASE_TYPES } from './scriptMetrics';
+import { parseTitlePage, type TitleSheetFields } from './titlePage';
+import { hasScriptWords, scriptElements, scriptSections } from './scriptWhole';
+import { exportPageFiles, safeFilenameBase, dateStampFallback } from './pageExport';
+import { compareSections } from './place';
+import { getBinderPages, getJournalEntry, getProject, isAutoSet } from './persistence';
+
+// her line as both formats take it: newlines one way, capitals where the screen draws capitals
+const said = (el: ScriptEl): string => {
+  const text = el.text.replace(/\r\n?/g, '\n');
+  return UPPERCASE_TYPES.has(el.t) ? text.toUpperCase() : text;
+};
+
+// ---- Fountain
+
+// the characters Fountain reads as marks inside a line, so her words stay words: emphasis, and so the boneyard with it; notes; the escape itself
+const words = (s: string): string => s.replace(/\\/g, '\\\\').replace(/\*/g, '\\*').replace(/_/g, '\\_').replace(/\[\[/g, '[\\[').replace(/\]\]/g, ']\\]');
+const oneLine = (s: string): string => s.replace(/\s*\n\s*/g, ' ').trim();
+const HEADING = /^(INT\.?\/EXT|INT\/EXT|I\/E|INT|EXT|EST)[. ]/i;
+const capitals = (line: string): boolean => /\p{L}/u.test(line) && line === line.toUpperCase();
+
+// a line of Action is forced with "!" only where it would otherwise read as something else
+const action = (text: string): string => words(text).split('\n')
+  .map((line) => (HEADING.test(line) || /^\s*[.!@>~#=]/.test(line) || capitals(line) ? `!${line}` : line)).join('\n');
+
+function heading(text: string): string {
+  let line = words(oneLine(text));
+  if (/#[^#]*#$/.test(line)) line = line.replace(/#/g, '\\#');       // "#3#" at the end would be read as a scene number
+  if (HEADING.test(line)) return line;
+  return line.startsWith('.') ? `.\\${line}` : `.${line}`;
+}
+
+function cue(text: string): string {
+  const line = words(oneLine(text)).replace(/\^$/, '\\^');           // a trailing "^" would make it dual dialogue
+  return !/\p{L}/u.test(line) || HEADING.test(line) || /^[.!>~#=]/.test(line) ? `@${line}` : line;
+}
+
+const paren = (text: string): string => {
+  let line = words(oneLine(text));
+  if (!line.startsWith('(')) line = `(${line}`;
+  return line.endsWith(')') ? line : `${line})`;
+};
+
+// an empty line inside a speech is two spaces, or the speech ends there
+const speech = (text: string): string => words(text).split('\n').map((line) => (line.trim() ? line : '  ')).join('\n');
+
+function transition(text: string): string {
+  const line = words(oneLine(text)).replace(/<$/, '\\<');            // "> … <" is a centred line
+  return /TO:$/.test(line) && !/^[.!@>~#=]/.test(line) ? line : `> ${line}`;
+}
+
+function fountainTitle(t: TitleSheetFields | null): string {
+  if (!t) return '';
+  const out: string[] = [];
+  if (t.title) out.push(`Title: ${words(t.title)}`);
+  if (t.author) out.push('Credit: by', `Author: ${words(t.author)}`);
+  const contact = t.contact.filter((l) => l.trim());
+  if (contact.length) out.push('Contact:', ...contact.map((l) => `    ${words(l.trim())}`));
+  return out.join('\n');
+}
+
+export function fountainText(sections: ScriptEl[][], title: TitleSheetFields | null): string {
+  const blocks: string[] = [];
+  for (const elements of sections) {
+    let speaking = false;                                            // inside a cue's speech: no blank line before its parentheticals and dialogue
+    for (const el of elements) {
+      const text = said(el);
+      if (!text.trim()) continue;
+      if (speaking && (el.t === 'paren' || el.t === 'dialogue')) {
+        blocks[blocks.length - 1] += `\n${el.t === 'paren' ? paren(text) : speech(text)}`;
+        continue;
+      }
+      speaking = el.t === 'character';
+      blocks.push(el.t === 'scene' ? heading(text) : el.t === 'character' ? cue(text) : el.t === 'transition' ? transition(text) : action(text));
+    }
+  }
+  const body = blocks.join('\n\n');
+  const head = fountainTitle(title);
+  if (head) return `${head}\n\n${body}${body ? '\n' : ''}`;
+  if (!body) return '';
+  // with no Title Page, a first line like "Note: …" would be read as one of its keys
+  return `${/^[^:\n]+:/.test(body) ? '\n' : ''}${body}\n`;
+}
+
+// ---- .fdx
+
+const FDX_TYPE: Record<ScriptElType, string> = {
+  scene: 'Scene Heading', action: 'Action', character: 'Character', paren: 'Parenthetical', dialogue: 'Dialogue', transition: 'Transition', shot: 'Shot', general: 'General',
+};
+
+// her words as XML text: what XML cannot hold at all (control characters, half a surrogate pair) is left out
+const xml = (s: string): string => s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]|\p{Surrogate}/gu, '')
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+const paragraph = (attr: string, text: string): string => `    <Paragraph ${attr}>\n      <Text>${xml(text)}</Text>\n    </Paragraph>`;
+
+export function fdxText(sections: ScriptEl[][], title: TitleSheetFields | null): string {
+  // one paragraph per line: a line break inside an element starts another of the same type
+  const body = sections.flat().flatMap((el) => said(el).split('\n').filter((l) => l.trim()).map((l) => paragraph(`Type="${FDX_TYPE[el.t] ?? 'General'}"`, l)));
+  const out = ['<?xml version="1.0" encoding="UTF-8" standalone="no" ?>', '<FinalDraft DocumentType="Script" Template="No" Version="1">', '  <Content>', ...body, '  </Content>'];
+  if (title) {
+    const centred = [title.title.toUpperCase(), title.author ? 'by' : '', title.author].filter(Boolean).map((l) => paragraph('Alignment="Center"', l));
+    const contact = title.contact.filter((l) => l.trim()).map((l) => paragraph('Alignment="Left"', l.trim()));
+    if (centred.length || contact.length) out.push('  <TitlePage>', '  <Content>', ...centred, ...contact, '  </Content>', '  </TitlePage>');
+  }
+  out.push('</FinalDraft>', '');
+  return out.join('\n');
+}
+
+// ---- the file
+
+export interface ScriptFile { filename: string; content: string; mime: string; titleUnread: boolean }
+
+/**
+ * The file for this screenplay page: the whole script (every screenplay Section in her order, an empty one adding nothing, the Title Page leading), or the page alone when it
+ * belongs to no Project. The caller flushes the open page's typing first.
+ */
+export function scriptFile(entryId: string, format: 'fountain' | 'fdx'): ScriptFile {
+  const entry = getJournalEntry(entryId);
+  if (!entry) throw new Error('no script');
+  const project = entry.projectId ? getProject(entry.projectId) : null;
+  let parts = [entry];
+  let title: TitleSheetFields | null = null;
+  let titleUnread = false;
+  let name = '';
+  if (project && !isAutoSet(project)) {
+    parts = scriptSections(project.id).filter(hasScriptWords);
+    const titlePart = getBinderPages(project.id).slice().sort(compareSections).find((e) => e.pageType !== 'script' && e.pageSettings?.template === 'title');
+    if (titlePart) {
+      title = parseTitlePage(titlePart.text ?? '');
+      titleUnread = !title;                                          // hand-edited out of the Title Page's shape: left off, and said
+    }
+    name = safeFilenameBase(project.title, dateStampFallback());
+  } else {
+    name = exportPageFiles(entry).base;
+  }
+  const sections = parts.map(scriptElements);
+  return format === 'fountain'
+    ? { filename: `${name}.fountain`, content: fountainText(sections, title), mime: 'text/plain', titleUnread }
+    : { filename: `${name}.fdx`, content: fdxText(sections, title), mime: 'application/xml', titleUnread };
+}

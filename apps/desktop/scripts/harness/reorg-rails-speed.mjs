@@ -105,10 +105,12 @@ await withHarness(async (app) => {
       for (const id of made.drawers) { await app.evalJs(`(() => { const b = document.querySelector('[data-reorg-pin-toggle="${id}"]'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); })()`); await sleep(120); }
       await app.evalJs("document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))"); await sleep(600);
     }
+    // SUPERSEDED (Dec 1: her first Page is pinned for her once (Nick, Nov 30; Fable, 5:07 pm), so the rail holds a Page pin beside her Project pins). The count's original line, verbatim; its successor counts her Project pins:
+    // pins: document.querySelectorAll('[data-reorg-rail] [data-reorg-pin]').length, placeBlock: !!document.querySelector('.desk-frame-strip .wz-place-block'),
     const where = await app.evalJs(`(() => { const root = document.documentElement, tab = document.querySelector('[data-mode-key][aria-selected="true"]'), tw = document.querySelector('.mode-scroll[data-typewriter]');
       const scripts = [...document.scripts].map((s) => s.getAttribute('src') || '').filter((s) => /index-/.test(s));
       return { theme: root.getAttribute('data-theme'), flag: new URLSearchParams(location.search).get('reorg'), rail: !!document.querySelector('[data-reorg-rail]'),
-        pins: document.querySelectorAll('[data-reorg-rail] [data-reorg-pin]').length, placeBlock: !!document.querySelector('.desk-frame-strip .wz-place-block'),
+        pins: document.querySelectorAll('[data-reorg-rail] .wz-reorg-pin-cell[data-pin-kind=project]').length, placeBlock: !!document.querySelector('.desk-frame-strip .wz-place-block'),
         open: !!document.querySelector('.desk-frame-cascade-anchor .wz-cascade-panel'), mode: tab ? tab.getAttribute('data-mode-key') : null, typewriter: tw ? tw.getAttribute('data-typewriter') : null,
         served: scripts.length ? scripts[0].replace(/^.*\\//, '') : null }; })()`);
     await app.evalJs("document.querySelector('.forward-only-editor')?.focus()");

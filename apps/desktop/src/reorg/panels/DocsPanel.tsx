@@ -23,6 +23,7 @@ import { openInText, pageStageOf } from '../pageStage';
 import { NewDoors } from '../doors/NewDoors';
 import type { SearchKind } from '../searchWords';
 import { SessionGroup } from '../session/SessionGroup';
+import { RowPin } from './RowPin';
 import { allDocRows, newTargetOf, projectOfEntry, RECENT_DOCS } from '../railData';
 import { useTheme } from '../../store/theme';
 import { useProjectName, useWhereSheIs } from '../ReorgRail';
@@ -190,6 +191,7 @@ export function DocsPanel({ subject, navigate, travelFromCascade, closeCascade }
                   <span className="wz-reorg-list-title">{title}</span>
                   <span className="wz-reorg-row-meta">{nameOf(projectOfEntry(e))} · {fill(t(words === 1 ? 'reorgWordsOne' : 'reorgWordsMany'), 'n', words.toLocaleString('en-US'))}</span>
                 </button>
+                <RowPin id={e.id} kind="page" name={title} />
               </li>
             );
           })}
