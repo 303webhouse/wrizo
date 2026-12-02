@@ -305,6 +305,8 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   doorPartMany: '{n} sections',
   doorTickPlan: 'Plan',
   doorTickBoard: 'Board',
+  pinIconPage: 'Page',
+  pinIconBoard: 'Board',
   deckNameFromMyPages: 'From my pages',
   deckRoomEvery: { m: 'Your pages' },
   deckFromMyPagesQPrompt: 'Which pages, in what order?',

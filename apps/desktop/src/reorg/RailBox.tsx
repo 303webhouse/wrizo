@@ -1,6 +1,8 @@
 import { lettersOf } from './railData';
 import { useBoxes } from './railMemory';
 import { useTheme } from '../store/theme';
+import { PinGlyph } from './pinIcons';
+import { iconOf, showOf, type Pin } from './pins';
 
 // A PROJECT'S BOX (frames R1 to R5): its two letters on its colour, or her picture. Its look is Box settings' (step 4), held in memory only
 // (railMemory.ts); absent, the defaults are derived and never stored: the letters from the name (railData.lettersOf) on the first swatch, no
@@ -28,6 +30,8 @@ export const FLUX_CODE_INK = '#04141A';
 /** The swatches in force: Arbor's six in Arbor, Flux's six signals in Flux, the ruled five elsewhere. */
 export function useSwatches(): readonly string[] { const theme = useTheme(); return theme === 'plateau' ? ARBOR_SWATCHES : theme === 'flux' ? FLUX_SWATCHES : SWATCHES; }
 const INKS = ['#1E262E', '#FFFFFF', '#000000'] as const;
+/** Her first Page's pin: the firm gold-brown edge round its honey (the Wrizors' round 5). */
+export const FIRST_EDGE = '#8A6A2E';
 
 function luminance(hex: string): number {
   const n = parseInt(hex.slice(1), 16);
@@ -45,24 +49,28 @@ export function letterInk(colour: string): string {
   return INKS.reduce((best, ink) => (contrast(ink, colour) > contrast(best, colour) ? ink : best), INKS[0] as string);
 }
 
-export function RailBox({ id, name, size = 'rail' }: { id: string | null; name: string; size?: 'rail' | 'pin' | 'row' }) {
+/** `pin`: what the pin is (a Page's or a Board's box shows an icon until she chooses otherwise, on parchment; her first Page's wears its edge). */
+export function RailBox({ id, name, size = 'rail', pin }: { id: string | null; name: string; size?: 'rail' | 'pin' | 'row'; pin?: Pick<Pin, 'kind' | 'first'> }) {
   const look = useBoxes()[id ?? ''] || {};
   const swatches = useSwatches();
   const flux = swatches === FLUX_SWATCHES;
-  const plain = !look.colour && (swatches === ARBOR_SWATCHES || flux);   // the uncoloured box: Arbor's cream with walnut letters, Flux's node dress
+  const kind = pin?.kind ?? 'project';
+  const plain = !look.colour && (swatches === ARBOR_SWATCHES || flux || kind !== 'project');   // the uncoloured box: Arbor's cream with walnut letters (and a Page's or a Board's parchment), Flux's node dress
   const colour = look.colour || (plain ? (flux ? FLUX_PLAIN_BOX : ARBOR_PLAIN_BOX) : swatches[0]);
+  const show = showOf(kind, { show: look.show, picture: look.picture });
+  const first = pin?.first ? { edge: { boxShadow: `inset 0 0 0 2px ${FIRST_EDGE}` } } : null;
   const ink = plain ? (flux ? FLUX_PLAIN_INK : ARBOR_PLAIN_INK) : letterInk(colour);
   const fluxEdge = plain && flux ? { border: `1px solid ${FLUX_PLAIN_EDGE}` } : {};
   // ARBOR: the letters' ink is also their text FILL. Arbor's night dim (arbor-v2.css section 6.2) letters every dimmed hook in --text-hi with a `color`
   // !important, which turned the cream box's walnut letters cream on cream (the frames on 2fc46347); the fill paints the letters and that rule does
   // not reach it, so they keep their ink and only the dim's opacity applies. Machina draws as before.
   const arborInk = swatches === ARBOR_SWATCHES ? { WebkitTextFillColor: ink } : {};
-  if (look.picture) {
+  if (show === 'picture' && look.picture) {
     return <span className={`wz-reorg-box wz-reorg-box--${size} wz-reorg-box--picture`} aria-hidden="true" data-box-picture="" style={{ backgroundImage: `url("${look.picture}")` }} />;
   }
   return (
-    <span className={`wz-reorg-box wz-reorg-box--${size}`} aria-hidden="true" style={{ background: colour, color: ink, ...arborInk, ...fluxEdge }}>
-      {look.letters !== undefined ? look.letters : lettersOf(name)}
+    <span className={`wz-reorg-box wz-reorg-box--${size}`} aria-hidden="true" data-first-pin={first ? '' : undefined} style={{ background: colour, color: ink, ...arborInk, ...fluxEdge, ...first?.edge }}>
+      {show === 'icon' ? <PinGlyph icon={iconOf({ kind, first: !!pin?.first }, { icon: look.icon })} size={size === 'row' ? 14 : 18} /> : look.letters !== undefined ? look.letters : lettersOf(name)}
     </span>
   );
 }

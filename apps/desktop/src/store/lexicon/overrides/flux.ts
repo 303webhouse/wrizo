@@ -247,6 +247,9 @@ export const FLUX_OVERRIDES = {
     authPanelTag: 'N.01 · INPUT',
     // THE DOOR CARDS: the Board tick's word. It sits here, in the live table, so Flux says Circuit with the reorg's words on or off
     doorTickBoard: 'Circuit',
+    // A PIN'S ICON NAMES (the pin menu, FIX Dec 1): Flux's own nouns for the two icons that name a thing, until the one set of words says Page and Board in every theme
+    pinIconPage: 'Doc',
+    pinIconBoard: 'Circuit',
     // SOURCES (Nov 30 review section 10): Flux's own word for a Page until the one set of words lands, which says Pages in every theme
     reorgSourcesLinked: 'Linked Docs',
     // THE PROJECTS GUIDE's lines in Flux's own nouns, until the one set of words lands (Pages, Boards, The Plan in every theme)
