@@ -10,7 +10,9 @@
 //   NA6  index.ts mounts the gate before the Tutor's router
 //   MUT1 the gate passes everything: NA1 goes RED
 //   MUT2 a failed read passes on: NA4 goes RED
+//   NA7  through Express itself: every spelling of either door (a trailing slash, another case, a query) is gated the same (Fable, Dec 1, 10:19 pm)
 //   MUT3 the sprint door left off the list: NA1 goes RED
+//   MUT4 the path compared exactly: NA7 goes RED
 // RED on the tree without the gate. Run (from apps/desktop): node scripts/harness/no-ai-server.mjs
 import fs from 'node:fs';
 import http from 'node:http';
@@ -151,6 +153,33 @@ const gateAt = idx.search(/app\.use\(\s*'\/api'\s*,\s*noAiGate\s*\)/);
 const tutorAt = idx.search(/app\.use\(\s*'\/api'\s*,\s*tutorRouter\s*\)/);
 const authAt = idx.search(/app\.use\(sessionMiddleware\)/);
 ok(gateAt > 0 && tutorAt > 0 && authAt > 0 && authAt < gateAt && gateAt < tutorAt, 'NA6 index.ts mounts the gate after the session and before the Tutor\'s router', JSON.stringify({ authAt, gateAt, tutorAt }));
+// ---- NA7 ---- (Fable, Dec 1, 10:19 pm: Express matches "/tutor/chat/" and "/Tutor/Chat" to the same route, so the gate must read the path the way Express does; run through Express itself)
+const express = svRequire('express');
+const VARIANTS = ['/api/tutor/chat', '/api/tutor/chat/', '/api/Tutor/Chat', '/api/TUTOR/CHAT/', '/api/tutor/sprint-prompt', '/api/tutor/sprint-prompt/', '/api/tutor/Sprint-Prompt', '/api/tutor/chat?x=1', '/api/tutor/chat/?x=1'];
+async function viaExpress(Lx, prefs) {
+  const app = express();
+  let hits = 0;
+  app.use((req, _res, next) => { req.session = { userId: 'writer-7' }; next(); });
+  app.use('/api', Lx.gate.makeNoAiGate(storeOf(prefs)));
+  const stub = express.Router();
+  stub.post('/tutor/chat', (_req, res) => { hits += 1; res.json({ reply: 'x' }); });
+  stub.post('/tutor/sprint-prompt', (_req, res) => { hits += 1; res.json({ prompt: 'x' }); });
+  app.use('/api', stub);
+  const server = await new Promise((r) => { const s = app.listen(0, '127.0.0.1', () => r(s)); });
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const out = [];
+  for (const p of VARIANTS) {
+    const before = hits;
+    const r = await fetch(base + p, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+    out.push([p, r.status, hits - before]);
+  }
+  await new Promise((r) => server.close(r));
+  return out;
+}
+const ctlOff = await viaExpress(L, null);
+const ctlOn = await viaExpress(L, ON);
+ok(ctlOff.every(([, s, h]) => s === 200 && h === 1) && ctlOn.every(([, s, h]) => s === 200 && h === 0),
+  'NA7 through Express itself: with it off every spelling of either door (trailing slash, other case, a query) reaches the route; with it on none does, whatever the spelling', JSON.stringify({ off: ctlOff.map((r) => r[2]), on: ctlOn }));
 fs.rmSync(L.tmp, { recursive: true, force: true });
 
 // ---- mutants ----
@@ -167,6 +196,10 @@ const m3 = load(mutate("'/tutor/sprint-prompt'", "'/tutor/not-a-door'"));
 const r3 = await through(m3, storeOf(ON), 'POST', '/tutor/sprint-prompt', 'writer-m3', DOORS[1][1]);
 ok(r3.passed === true, 'MUT3 the sprint door left off the list: NA1 goes RED');
 fs.rmSync(m3.tmp, { recursive: true, force: true });
+const m4 = load(mutate('doorOf(req.path)', 'req.path'));
+const r4 = await viaExpress(m4, ON);
+ok(r4.some(([, , h]) => h > 0), 'MUT4 the path compared exactly, as before the mend: a trailing slash or another case reaches the route and NA7 goes RED');
+fs.rmSync(m4.tmp, { recursive: true, force: true });
 
 model.close();
 verdict();

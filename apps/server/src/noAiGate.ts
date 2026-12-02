@@ -14,6 +14,9 @@ import type { Request, Response, NextFunction } from 'express';
 /** The two doors to a model. Anything else a writer does reaches no AI. */
 export const NO_AI_DOORS: readonly string[] = ['/tutor/chat', '/tutor/sprint-prompt'];
 
+/** The door a request path names, the way Express's own router reads it: case does not matter and one trailing slash makes no difference, so the gate must not either (Fable, Dec 1, 10:19 pm: "/tutor/chat/" reached the route past an exact compare). */
+export const doorOf = (path: string): string => path.toLowerCase().replace(/\/+$/, '');
+
 const isMap = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 
 /** Does her saved record say No AI is on? Only an explicit `on: true` does; a missing fact, `on: false` or any other shape means off. */
@@ -27,7 +30,7 @@ export interface NoAiStore {
 
 export function makeNoAiGate(store: NoAiStore) {
   return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
-    if (req.method !== 'POST' || !NO_AI_DOORS.includes(req.path)) { next(); return; }
+    if (req.method !== 'POST' || !NO_AI_DOORS.includes(doorOf(req.path))) { next(); return; }
     const userId = req.session?.userId;
     if (!userId) { next(); return; }
     let said = true;   // closed until her record has been read
