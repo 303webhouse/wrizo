@@ -329,8 +329,11 @@ ok('M13-B [successor]: Splash.tsx renders the loading element ONLY for a non-emp
 }
 // M14 - the splash mark
 const sm = src('components/SplashMark.tsx');
-ok('M14: SplashMark routes Machina to MachinaMark (the WRIZ[] wordmark, IDEAS / FINAL DRAFT end labels, twenty units that close orange once); Arbor and Flux routes unchanged',
-  /if \(theme === 'machina'\) return <MachinaMark \{\.\.\.rest\} \/>;/.test(sm) && /theme === 'flux' \? <FluxMark/.test(sm) && /const MA_UNITS = 20;/.test(sm) && />IDEAS</.test(sm) && />FINAL DRAFT</.test(sm) && />WRIZ</.test(sm), '');
+// ---- PARKED - SUPERSEDED (Dec 1, Machina's splash gets its five stations, splash-dec1.md §4): kept VERBATIM below and no longer run; the live successor follows.
+// ok('M14: SplashMark routes Machina to MachinaMark (the WRIZ[] wordmark, IDEAS / FINAL DRAFT end labels, twenty units that close orange once); Arbor and Flux routes unchanged',
+// /if \(theme === 'machina'\) return <MachinaMark \{\.\.\.rest\} \/>;/.test(sm) && /theme === 'flux' \? <FluxMark/.test(sm) && /const MA_UNITS = 20;/.test(sm) && />IDEAS</.test(sm) && />FINAL DRAFT</.test(sm) && />WRIZ</.test(sm), '');
+ok('M14 [stations successor]: SplashMark routes Machina to MachinaMark (the WRIZ[] wordmark, twenty units that close orange once, and the five stations IDEAS / TEXT / FEEDBACK / PAGE / FINAL DRAFT with FEEDBACK\'s loop back to TEXT); Arbor and Flux routes unchanged',
+  /if \(theme === 'machina'\) return <MachinaMark \{\.\.\.rest\} \/>;/.test(sm) && /theme === 'flux' \? <FluxMark/.test(sm) && /const MA_UNITS = 20;/.test(sm) && ['IDEAS', 'TEXT', 'FEEDBACK', 'PAGE', 'FINAL DRAFT'].every((w) => new RegExp(`name: '${w}'`).test(sm)) && /className="ma-loop"/.test(sm) && />WRIZ</.test(sm), '');
 ok('M14: the splash mark has a still state (reduced motion: the closed strip at once) and a floor trigger', /if \(reduced\) \{[\s\S]*?classList\.add\('closed'\)[\s\S]*?onFloorReached\(\);[\s\S]*?return;/.test(sm) && /window\.setTimeout\(onFloorReached, closeAt \+ 700\)/.test(sm), '');
 // M15 - the Run strip: Machina's own instrument, the gate Flux's Glitch uses, one celebration, sparks NEUTRAL only
 const rs = src('components/RunStrip.tsx');

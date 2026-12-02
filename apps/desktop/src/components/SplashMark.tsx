@@ -374,7 +374,8 @@ function FluxMark({ reduced, width, height, onFloorReached }: MarkProps) {
   );
 }
 
-// Machina: the WRIZ[] wordmark, IDEAS and FINAL DRAFT, and one twenty-unit Run strip that fills and closes orange; no loading lines (the strip is the readout) [SplashMark §6]
+// Machina: the WRIZ[] wordmark and one twenty-unit Run strip that fills and closes orange, with the five steps of the other two charts as stations on it (Wrizors' splash-dec1.md §4,
+// Nick Dec 1 "Defaults approved"); no loading lines (the strip is the readout) [SplashMark §6]
 const MA_UNITS = 20;
 const MA_UNIT_MS = 105;
 const MA_START_MS = 350;
@@ -387,16 +388,38 @@ const MA_GAP = 5;
 const MA_STRIP_Y = 626;
 const maNotchX = (i: number) => MA_X0 + Math.min(i, MA_UNITS - 1) * (MA_UNIT_W + MA_GAP) - 3;
 
+// THE STATIONS: IDEAS (start), TEXT (unit 5), FEEDBACK (unit 10), PAGE (unit 15), FINAL DRAFT (end): 22-unit squares on the strip, evenly spaced from the strip's start to its end, each word UNDER the
+// strip. A station lights (outline orange, word grey to white; the word never orange) when the run reaches its unit; FINAL DRAFT at the close, where it pops. FEEDBACK's loop back to TEXT is a thin
+// bracket above the strip with an arrowhead at TEXT, quiet until the run passes FEEDBACK.
+const MA_SQ = 22;
+const MA_STRIP_END = MA_X0 + MA_UNITS * MA_UNIT_W + (MA_UNITS - 1) * MA_GAP;   // 1225
+const MA_ST_X0 = MA_X0 + MA_SQ / 2;
+const MA_ST_STEP = (MA_STRIP_END - MA_SQ / 2 - MA_ST_X0) / 4;
+const MA_STATIONS: { name: string; unit: number }[] = [
+  { name: 'IDEAS', unit: 0 }, { name: 'TEXT', unit: 5 }, { name: 'FEEDBACK', unit: 10 }, { name: 'PAGE', unit: 15 }, { name: 'FINAL DRAFT', unit: MA_UNITS },
+];
+const maStX = (k: number) => MA_ST_X0 + k * MA_ST_STEP;
+const MA_SQ_TOP = MA_STRIP_Y + 4 - MA_SQ / 2;   // the strip's units are 8 tall: the square is centred on them
+const MA_LOOP_Y = MA_SQ_TOP - 26;
+
 function MachinaMark({ reduced, width, height, onFloorReached }: MarkProps) {
   const unitRefs = useRef<(SVGRectElement | null)[]>([]);
   const notchRef = useRef<SVGRectElement | null>(null);
   const stripRef = useRef<SVGGElement | null>(null);
+  const stationRefs = useRef<(SVGGElement | null)[]>([]);
+  const loopRef = useRef<SVGGElement | null>(null);
   const startedRef = useRef(false);
 
   useEffect(() => {
     if (startedRef.current) return;
     startedRef.current = true;
+    const light = (unit: number) => {
+      MA_STATIONS.forEach((s, k) => { if (s.unit === unit) stationRefs.current[k]?.classList.add('on'); });
+      if (unit === 10) loopRef.current?.classList.add('on');
+    };
     if (reduced) {
+      stationRefs.current.forEach((r) => r?.classList.add('on'));
+      loopRef.current?.classList.add('on');
       unitRefs.current.forEach((r) => r?.classList.add('on'));
       notchRef.current?.setAttribute('x', String(maNotchX(MA_UNITS - 1)));
       stripRef.current?.classList.add('closed');
@@ -407,10 +430,14 @@ function MachinaMark({ reduced, width, height, onFloorReached }: MarkProps) {
       window.setTimeout(() => {
         unitRefs.current[i]?.classList.add('on');
         notchRef.current?.setAttribute('x', String(maNotchX(i + 1)));
+        light(i);
       }, MA_START_MS + i * MA_UNIT_MS);
     }
     const closeAt = MA_START_MS + MA_UNITS * MA_UNIT_MS + 120;
-    window.setTimeout(() => stripRef.current?.classList.add('closed'), closeAt);
+    window.setTimeout(() => {
+      stripRef.current?.classList.add('closed');
+      stationRefs.current[MA_STATIONS.length - 1]?.classList.add('on', 'pop');
+    }, closeAt);
     window.setTimeout(onFloorReached, closeAt + 700);
   }, [reduced, onFloorReached]);
 
@@ -421,14 +448,22 @@ function MachinaMark({ reduced, width, height, onFloorReached }: MarkProps) {
     >
       <text x={740} y={491} textAnchor="end" className="ma-word">WRIZ</text>
       <rect x={746} y={452} width={37} height={37} className="ma-square" />
-      <text x={MA_X0} y={585} className="ma-end">IDEAS</text>
-      <text x={1225} y={585} textAnchor="end" className="ma-end">FINAL DRAFT</text>
       <g ref={stripRef} className="ma-strip">
         {Array.from({ length: MA_UNITS }, (_, i) => (
           <rect key={i} ref={(el) => { unitRefs.current[i] = el; }} x={MA_X0 + i * (MA_UNIT_W + MA_GAP)} y={MA_STRIP_Y} width={MA_UNIT_W} height={8} className="ma-unit" />
         ))}
-        <rect ref={notchRef} x={maNotchX(0)} y={MA_STRIP_Y - 11.5} width={6} height={31} className="ma-notch" />
       </g>
+      <g ref={loopRef} className="ma-loop">
+        <path d={`M${maStX(2)} ${MA_SQ_TOP} V${MA_LOOP_Y} H${maStX(1)} V${MA_SQ_TOP - 7}`} fill="none" />
+        <polygon points={`${maStX(1) - 5},${MA_SQ_TOP - 8} ${maStX(1) + 5},${MA_SQ_TOP - 8} ${maStX(1)},${MA_SQ_TOP - 1}`} />
+      </g>
+      {MA_STATIONS.map((s, k) => (
+        <g key={s.name} ref={(el) => { stationRefs.current[k] = el; }} className="ma-station" data-station={s.name}>
+          <rect x={maStX(k) - MA_SQ / 2} y={MA_SQ_TOP} width={MA_SQ} height={MA_SQ} className="ma-sq" />
+          <text x={maStX(k)} y={MA_SQ_TOP + MA_SQ + 34} textAnchor="middle" className="ma-end">{s.name}</text>
+        </g>
+      ))}
+      <rect ref={notchRef} x={maNotchX(0)} y={MA_STRIP_Y - 11.5} width={6} height={31} className="ma-notch" />
     </svg>
   );
 }

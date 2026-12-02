@@ -289,7 +289,21 @@
 .ma-unit{ fill:var(--ink-border); transition:fill .35s ease; }
 .ma-unit.on{ fill:var(--signal-live); }
 .ma-strip.closed .ma-unit{ fill:var(--orange); }
-@media (prefers-reduced-motion:reduce){ .ma-unit{ transition:none; } }
+/* THE STATIONS (splash-dec1.md §4): quiet squares and the loop in --ink-border-strong (3.1:1 on the ground; the light room takes --text-low), orange when the run reaches them; the word grey (--text-low) to white
+   (--text-hi) and NEVER orange; FINAL DRAFT's square pops once (0.5 s, 8%) at the close */
+.wz-splash-machina{ --ma-quiet:var(--ink-border-strong); }
+:root[data-machina2-room='light'] .wz-splash-machina{ --ma-quiet:var(--text-low); }
+.ma-sq{ fill:var(--ink-950); stroke:var(--ma-quiet); stroke-width:2.5; transition:stroke .35s ease; transform-box:fill-box; transform-origin:center; }
+.ma-station .ma-end{ fill:var(--text-low); transition:fill .35s ease; }
+.ma-station.on .ma-sq{ stroke:var(--orange); }
+.ma-station.on .ma-end{ fill:var(--text-hi); }
+.ma-station.pop .ma-sq{ animation:ma-pop .5s ease-out; }
+@keyframes ma-pop{ 0%{ transform:scale(1); } 40%{ transform:scale(1.08); } 100%{ transform:scale(1); } }
+.ma-loop path{ stroke:var(--ma-quiet); stroke-width:2.5; transition:stroke .35s ease; }
+.ma-loop polygon{ fill:var(--ma-quiet); transition:fill .35s ease; }
+.ma-loop.on path{ stroke:var(--orange); }
+.ma-loop.on polygon{ fill:var(--orange); }
+@media (prefers-reduced-motion:reduce){ .ma-unit, .ma-sq, .ma-station .ma-end, .ma-loop path, .ma-loop polygon{ transition:none; } .ma-station.pop .ma-sq{ animation:none; } }
 
 /* BOARD CONTEXT MENU: the small themed menu, the Send to Trash dialog and the Settings switch; all overlays (position:fixed in a portal), so none moves anything beneath it; tokens only [beginnings §15] */
 .wz-ctx{
