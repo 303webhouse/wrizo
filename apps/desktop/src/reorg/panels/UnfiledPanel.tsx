@@ -11,6 +11,7 @@ import { wordCount } from '../../store/wordCount';
 import { unfiledMembers } from '../railData';
 import { useTheme } from '../../store/theme';
 import { RowPin } from './RowPin';
+import { RowMenu } from './RowMenu';
 
 // UNFILED (step 6, frame R6): writing with no Project, and only that (Fable, Nov 14: the hidden Journal is the Notebook, a place of its own,
 // listed last in All projects; never here, so a whole Journal never sits one press from the Trash). Each row: its title, its words and its
@@ -52,6 +53,7 @@ export function UnfiledPanel({ subject, navigate, travelFromCascade }: CascadeCo
                     <span className="wz-reorg-row-meta">{fill(t(words === 1 ? 'reorgWordsOne' : 'reorgWordsMany'), 'n', words.toLocaleString('en-US'))} · {new Date(e.updatedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
                   </button>
                   <RowPin id={e.id} kind={e.pageType === 'board' ? 'board' : 'page'} name={title} />
+                  <RowMenu entry={e} name={title} open={() => travelFromCascade(e)} file={() => setFiling(e.id)} />
                   <button type="button" className="wz-reorg-icon-btn" data-unfiled-file={e.id} aria-label={fill(t('reorgFile'), 'name', title)} title={fill(t('reorgFile'), 'name', title)} onClick={() => setFiling(e.id)}>{named ? t('reorgFileShort') : <FileIcon />}</button>
                   <button type="button" className="wz-reorg-icon-btn" data-unfiled-trash={e.id} aria-label={fill(t('reorgTrashOne'), 'name', title)} title={fill(t('reorgTrashOne'), 'name', title)}
                     onClick={() => requestDelete(() => { softDeleteEntry(e.id); })}>{named ? t('reorgTrash') : <TrashIcon />}</button>

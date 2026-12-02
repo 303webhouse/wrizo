@@ -1,4 +1,6 @@
 import { memo, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent } from 'react';
+import { MoreMenu } from '../panels/MoreMenu';
+import type { ContextMenuItem } from '../../store/contextMenu';
 import { useNavigate } from 'react-router-dom';
 import type { Box, JournalEntry } from '../../types';
 import { useDeskLexicon } from '../../store/deskLexicon';
@@ -249,6 +251,14 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
               <span className="wz-back-plan-acts">
                 <button type="button" className="wz-back-plan-btn wz-links-x wz-graft-x" data-plan-remove="" aria-label={`${t('reorgPlanRemove')}: ${r.number}`} title={t('reorgPlanRemove')} onClick={() => remove(r.boxId, r.title)}>×</button>
               </span>
+              {/* the row's one menu: its three dots, a right-click and the menu key open the same list (Nick, Dec 1); the buttons above wake on hover or focus (28-menus-clean.css) */}
+              <MoreMenu id={r.boxId} name={r.number} row="li" items={() => {
+                const part = r.isPin || r.isInk ? null : partOfRow(snap.boardId, r.boxId, docNow);
+                return [
+                  ...(r.isPin || r.isInk ? [] : [{ label: part ? t('reorgPlanOpenPart') : t('reorgPlanToPart'), onSelect: () => toPart(r) } as ContextMenuItem, null]),
+                  { label: t('reorgPlanRemove'), onSelect: () => remove(r.boxId, r.title) },
+                ];
+              }} />
               {isSkipped(r.boxId) && <span className="wz-back-plan-skipped" data-plan-skipped="">{t('guideWalkStateSkipped')}</span>}
               {r.hint && !r.underIds.some((id) => partOfRow(snap.boardId, id, docNow)?.written) && <span className="wz-back-plan-hint" data-plan-hint="">{r.hint}</span>}
             </li>

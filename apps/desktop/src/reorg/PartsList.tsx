@@ -289,6 +289,8 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
     keepFocus.current = null;
   });
   const rowKey = (p: PartRow) => (e: ReactKeyboardEvent<HTMLLIElement>) => {
+    // the menu key and Shift+F10 open the row's one menu, the same list as its three dots (Nick, Dec 1: one menu, not two)
+    if (menus && (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10'))) { e.preventDefault(); e.stopPropagation(); setOpenMenu(p.id); return; }
     if (!canDrag || !e.altKey || e.ctrlKey || e.metaKey || !/^Arrow(Up|Down|Left|Right)$/.test(e.key)) return;
     e.preventDefault();
     e.stopPropagation();
@@ -440,7 +442,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
           const menuOpen = openMenu === p.id;
           const assets = assetCountOf(p.id);
           return (
-            <li key={p.id} className={canDrag ? 'wz-grip-row' : undefined} data-part-li={p.id} data-part-level={p.level} data-drop={drop && drop.id === p.id ? drop.kind : undefined} style={{ ['--part-level' as string]: p.level, ['--grip-at' as string]: `${p.level * 14}px` } as CSSProperties} onKeyDown={rowKey(p)}>
+            <li key={p.id} className={canDrag ? 'wz-grip-row' : undefined} data-part-li={p.id} data-part-level={p.level} onContextMenu={menus ? (e) => { e.preventDefault(); setOpenMenu(p.id); } : undefined} data-drop={drop && drop.id === p.id ? drop.kind : undefined} style={{ ['--part-level' as string]: p.level, ['--grip-at' as string]: `${p.level * 14}px` } as CSSProperties} onKeyDown={rowKey(p)}>
               <button type="button" className={`reorg-parts-row${on ? ' is-here' : ''}${over === p.id ? ' is-drop' : ''}`} data-part-row={p.id} aria-current={on ? 'true' : undefined}
                 data-here-bar={on && scheme === 'default' && !p.hex && (!p.color || isPartColor(p.color)) ? 'brass' : undefined} data-tint={on && p.hex ? 'hex' : on && p.color ? p.color : undefined}
                 style={p.hex ? (customVars(p.hex) as CSSProperties) : undefined}

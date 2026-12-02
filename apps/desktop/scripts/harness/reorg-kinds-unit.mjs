@@ -90,7 +90,9 @@ function suite(src) {
     const fi = names('screenplay-feature', 'none'), half = names('tv-half-hour', 'none'), hour = names('tv-hour', 'none'), film = names('short-film', 'none');
     const kinds = Object.fromEntries(K.LIVE_PRESETS.map((p) => [p.id, p.kind]));
     R.PRESETS = {
-      pass: J(groups) === J({ academic: 3, business: 4, web: 4, creative: 3, screenplay: 4 }) && K.LIVE_PRESETS.length === 18 && K.PRESETS.length === 38
+      // PARKED (PRESETS-B, Dec 1, the second wave: 16 presets join the 38, Fable, Dec 1 8:52 pm). The original, verbatim:
+      //>pass: J(groups) === J({ academic: 3, business: 4, web: 4, creative: 3, screenplay: 4 }) && K.LIVE_PRESETS.length === 18 && K.PRESETS.length === 38
+      pass: J(groups) === J({ academic: 3, business: 4, web: 4, creative: 3, screenplay: 4 }) && K.LIVE_PRESETS.length === 18 && K.PRESETS.length === 54
         && J(acad) === J(wantAcad) && J(acadMla) === J(['Heading Block', 'Introduction', 'Methods', 'Results', 'Discussion', 'Conclusion', 'Works Cited', 'Appendix'])
         && J(acadAp) === J(['Title Page', 'Abstract', 'Introduction', 'Methods', 'Results', 'Discussion', 'Conclusion', 'Appendix']) && acadNone[7] === 'Sources'
         && J(arg) === J(['Introduction', 'Background', 'Claim and Evidence 1', 'Claim and Evidence 2', 'Claim and Evidence 3', 'Counterargument', 'Rebuttal', 'Conclusion', 'Works Cited'])

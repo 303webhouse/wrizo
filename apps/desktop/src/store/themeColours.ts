@@ -29,6 +29,7 @@ export const SWATCHES: Record<ThemeId, Partial<Record<ColourKey, Swatch[]>>> = {
     accent: [{ hex: '#9DB8CF', name: 'themesSteel' }, { hex: '#D9C27A', name: 'themesSand' }, { hex: '#A9B8A0', name: 'themesSage' }],
     page: [{ hex: '#FFFFFF', name: 'themesWhite' }, { hex: '#F6F4EE', name: 'themesIvory' }, { hex: '#1A1D25', name: 'themesSlate' }],
   },
+  nomad: {},   // Nomad's page is the ground, so it has no colour pickers
 };
 
 /** Each theme's own page, light and dark, as its sheets draw it: what the first Page swatch gives back while another colour is picked. */
@@ -36,6 +37,7 @@ export const TODAY_PAGE: Record<ThemeId, Record<PageTone, string>> = {
   plateau: { light: '#F3EDE1', dark: '#1A1510' },
   flux: { light: '#F4F7F8', dark: '#0C1826' },
   machina: { light: '#FBFBFA', dark: '#1A1B1D' },
+  nomad: { light: '#F5F4E6', dark: '#140708' },   // the ground, day and night
 };
 
 // ---- the colour sums (WCAG's own) ------------------------------------------------------------------------------------
@@ -68,6 +70,7 @@ const INK: Record<ThemeId, Record<PageTone, [string, string]>> = {
   plateau: { light: ['#241A10', '#6B5F4E'], dark: ['#EFE4CB', '#B9AA8C'] },
   flux: { light: ['#042632', '#063848'], dark: ['#E8F6FA', '#57D0F5'] },
   machina: { light: ['#1C1C1C', '#5E666E'], dark: ['#E8E8E5', '#9AA1A8'] },
+  nomad: { light: ['#1F2415', '#5A6140'], dark: ['#F0E9D6', '#C9A98A'] },
 };
 function pageSet(theme: ThemeId, paper: string): Record<string, string> {
   const tone = toneOf(paper);

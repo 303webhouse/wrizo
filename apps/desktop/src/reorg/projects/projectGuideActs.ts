@@ -45,16 +45,17 @@ function boxesFor(b: ProjectBoard, t: (k: DeskTermId) => string): Box[] {
   return deck ? dealt(deck) : [];
 }
 
-/** Makes the whole Project. `structure`: the Plan question 3 picked (Novel). Returns null for a type that is not in the app. */
-export function startProject(typeId: string, structure: string | null, planTick: boolean, t: (k: DeskTermId) => string): ProjectStart | null {
+/** Makes the whole Project. `structure`: the Plan question 3 picked (Novel); `pilot`: the preset question 3 picked for the Page the type names as its pilot (TV Series). Returns null for a type that is not in the app. */
+export function startProject(typeId: string, structure: string | null, planTick: boolean, t: (k: DeskTermId) => string, pilot: string | null = null): ProjectStart | null {
   const type = projectType(typeId);
   if (!type) return null;
   const drawer = createDrawer(freeName(t(type.word), getDrawers().map((d) => d.name)));
 
   const sets: string[] = [];
-  const pageIds = type.pages.map((p) => {
+  const pageIds = type.pages.map((p, i) => {
     const set = createSet(drawer.id, pageName(p, t));
-    const preset = PRESETS.find((x) => x.id === p.preset);
+    const presetId = type.pilot && i === type.pilot.page && pilot && type.pilot.options.includes(pilot) ? pilot : p.preset;
+    const preset = PRESETS.find((x) => x.id === presetId);
     const screenplay = preset?.kind === 'screenplay';
     if (screenplay) saveProject({ ...set, kind: 'screenplay' });
     sets.push(set.id);

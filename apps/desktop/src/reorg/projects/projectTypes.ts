@@ -1,6 +1,6 @@
 import type { GuideTermId } from '../presetGuide';
 
-// THE PROJECT TYPES (Nick approved the list, Nov 30, 2:44 pm; fable-orders/project-presets.md section 3 and its appendix; Fable ordered the first 14). A type is a short recipe: at most three Pages and three Boards, and
+// THE PROJECT TYPES (Nick approved the list, Nov 30, 2:44 pm; fable-orders/project-presets.md section 3 and its appendix; Fable ordered the first 14, then the second wave's 14). A type is a short recipe: at most three Pages and three Boards, and
 // sometimes Plan cards. It is a fixed table: NOTHING about a type is saved, and once a Project has arrived it is an ordinary Project (Nick, 2:49 pm: "a Project does not remember its type").
 // Every piece is in the app or written here: a Page from a Pages preset (docKinds.ts), or blank with a name, or with the appendix's Section names; a Board from a deck (decks/library), empty with a name, or one of the
 // two small boards this file adds (projectCards.ts). The appendix's grey questions are NOT here: a Section cannot carry one yet (build item 11), and no field is added for them.
@@ -26,6 +26,8 @@ export interface ProjectType {
   plan?: ProjectPlan;
   /** a type whose work starts on a Board opens on its first one; the rest open on their first Page */
   opens?: 'board';
+  /** a Page whose preset one more question picks (TV Series: "Half-Hour or Hour?" picks the pilot's): the Page at `page` takes the chosen one of `options`, else its own preset */
+  pilot?: { page: number; options: readonly string[] };
 }
 
 const WORLD_BIBLE = ['The World', 'Rules', 'Peoples and Factions', 'Places', 'History', 'Open Questions'] as const;
@@ -79,6 +81,50 @@ export const PROJECT_TYPES: readonly ProjectType[] = [
   { id: 'grant', word: 'guideProjGrant', why: 'guideProjWhyGrant',
     pages: [{ preset: 'grant-application' }],
     boards: [{ name: 'guideProjBoardGrant', deck: 'grant' }, { name: 'guideProjBoardFunder' }] },
+  // THE SECOND WAVE (Fable, Dec 1, 8:52 pm: "§5's Project types come in as their pieces land"; project-presets.md section 3, the fourteen the second wave's sixteen presets and six decks unlock)
+  { id: 'investigation', word: 'guideProjInvestigation', why: 'guideProjWhyInvestigation',
+    pages: [{ preset: 'investigation' }],
+    boards: [{ name: 'guideProjBoardSourceMap', deck: 'source-map' }, { name: 'guideProjBoardTimeline', deck: 'timeline' }, { name: 'guideProjBoardFactCheck', deck: 'fact-check-ledger' }], },
+  { id: 'column', word: 'guideProjColumn', why: 'guideProjWhyColumn',
+    pages: [{ name: 'guideProjPageColumn', preset: 'column' }],
+    boards: [{ name: 'guideProjBoardStoryIdeas', cards: 'story-ideas' }], },
+  { id: 'course-i-teach', word: 'guideProjCourse', why: 'guideProjWhyCourse',
+    pages: [{ name: 'guideProjPageSyllabus' }, { name: 'guideProjPageWeek', preset: 'lesson-plan' }],
+    boards: [{ name: 'guideProjBoardHandouts' }], },
+  { id: 'tv-series', word: 'guideProjTvSeries', why: 'guideProjWhyTvSeries',
+    pages: [{ preset: 'series-bible' }, { name: 'guideProjPagePilot', preset: 'tv-half-hour' }],
+    boards: [{ name: 'guideProjBoardSeriesArc', cards: 'series-arc' }],
+    pilot: { page: 1, options: ['tv-half-hour', 'tv-hour'] }, },
+  { id: 'show', word: 'guideProjShow', why: 'guideProjWhyShow',
+    pages: [{ name: 'guideProjPageEpisode', preset: 'podcast-episode' }],
+    boards: [{ name: 'guideProjBoardStoryIdeas', cards: 'story-ideas' }], },
+  { id: 'poetry-collection', word: 'guideProjPoetryCollection', why: 'guideProjWhyPoetryCollection',
+    pages: [{ preset: 'poetry-collection' }],
+    boards: [{ name: 'guideProjBoardCollectionOrder', deck: 'collection-order' }, { name: 'guideProjBoardImageBank', deck: 'image-bank' }], },
+  { id: 'story-collection', word: 'guideProjStoryCollection', why: 'guideProjWhyStoryCollection',
+    pages: [{ preset: 'linked-stories' }],
+    boards: [{ name: 'guideProjBoardFromMyPages', deck: 'from-my-pages' }], },
+  { id: 'essay-collection', word: 'guideProjEssayCollection', why: 'guideProjWhyEssayCollection',
+    pages: [{ preset: 'memoir-in-essays' }],
+    boards: [{ name: 'guideProjBoardFromMyPages', deck: 'from-my-pages' }], },
+  { id: 'nonfiction-book', word: 'guideProjNonfictionBook', why: 'guideProjWhyNonfictionBook',
+    pages: [{ preset: 'nonfiction-book' }],
+    boards: [{ name: 'guideProjBoardInterviewNotes', deck: 'interview-notes' }, { name: 'guideProjBoardClippings' }], },
+  { id: 'business-proposal', word: 'guideProjBusinessProposal', why: 'guideProjWhyBusinessProposal',
+    pages: [{ preset: 'proposal' }, { preset: 'case-study' }],
+    boards: [{ name: 'guideProjBoardBusinessProposal', deck: 'business-proposal' }], },
+  { id: 'book-proposal', word: 'guideProjBookProposal', why: 'guideProjWhyBookProposal',
+    pages: [{ preset: 'nonfiction-book-proposal' }, { name: 'guideProjPageSampleChapter' }],
+    boards: [{ name: 'guideProjBoardComparableBooks', deck: 'comparable-books' }], },
+  { id: 'job-search', word: 'guideProjJobSearch', why: 'guideProjWhyJobSearch',
+    pages: [{ preset: 'cover-letter' }, { preset: 'bio' }],
+    boards: [], },
+  { id: 'work-project', word: 'guideProjWorkProject', why: 'guideProjWhyWorkProject',
+    pages: [{ preset: 'project-brief' }, { preset: 'status-update' }, { preset: 'meeting-minutes' }],
+    boards: [{ name: 'guideProjBoardStakeholderMap', deck: 'stakeholder-map' }], },
+  { id: 'product-launch', word: 'guideProjProductLaunch', why: 'guideProjWhyProductLaunch',
+    pages: [{ preset: 'product-spec' }, { preset: 'press-release' }, { preset: 'faq' }],
+    boards: [], },
 ];
 
 export const projectType = (id: string | null | undefined): ProjectType | undefined => PROJECT_TYPES.find((t) => t.id === id);

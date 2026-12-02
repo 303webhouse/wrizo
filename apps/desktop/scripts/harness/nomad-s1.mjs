@@ -1,0 +1,266 @@
+// nomad-s1.mjs - BROWSERLESS checks for NOMAD S1, the room (Fable's build brief, Dec 1 2026; Nick: Nomad is built behind a hidden switch).
+// Reads the sources, runs the pure modules through esbuild, and plants mutants in memory (no file is touched). No browser, no box turn.
+//   G1-G7  the gate: ?nomad=1 turns Nomad on for THIS device only (localStorage, nothing on the account); a device without it never sees the id;
+//          the desktop app (Electron) waits; ?nomad=0 clears it (test-only); no window is a plain "off", never a throw.
+//   T1-T3  the theme seam: 'nomad' joins the union, but isRegistered takes it only through the gate; the other three ids are untouched; a stored
+//          'nomad' on an ungated device loads as Arbor's look and is NEVER overwritten.
+//   C1-C6  the contrast floors, computed from the stylesheet's own tokens in both rooms: her words >= 13.9, labels >= 4.5, marks >= 3, text is ink or
+//          muted only (never faint or dim), the page has no paper (it is the ground), and orange by day carries an ink keyline (it is under 3:1 alone).
+//   S1-S4  the stylesheet: every rule sits under :root[data-nomad][data-theme='nomad'] (no other theme reads a line); no boxes, no borders, no shadows;
+//          orange only on the caret and the chosen/active marks.
+//   H1-H5  the horizon by the clock (nomad/horizon.ts): the ramps the brief names, never near brass, low by night and high by day, smooth over ~20 min.
+//   P1-P2  nothing Nomad draws is on the typing path: no frame loop, no key or input listener, anywhere in src/nomad.
+//   R1     reduced motion and Distraction Free are both read by the mount.
+//   X1     the shared files change by ADDING Nomad's cell only (every removed line is on the allow-list below).
+//   MUT    seven mutants (a border, a planted frame loop, the Electron guard gone, Foundation's day ink, an ungated isRegistered, a faint text token,
+//          an unscoped rule) each turn exactly their own check red.
+// Run: node apps/desktop/scripts/harness/nomad-s1.mjs  ->  "NOMAD-S1 VERIFY: PASS (n checks)" or "NOMAD-S1 VERIFY: FAIL (x of n)".
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const DESKTOP = path.resolve(here, '..', '..');
+const SRC = path.join(DESKTOP, 'src');
+const REPO = path.resolve(DESKTOP, '..', '..');
+const results = [];
+const ok = (name, pass, detail = '') => { results.push({ name, pass: !!pass }); console.log(`${pass ? 'ok  ' : 'FAIL'} ${name}${detail ? ' :: ' + detail : ''}`); };
+const read = (p) => { try { return fs.readFileSync(path.join(SRC, p), 'utf8').replace(/\r\n?/g, '\n'); } catch { return null; } };
+
+const require = createRequire(path.join(DESKTOP, 'package.json'));
+const { transform } = createRequire(require.resolve('vite'))('esbuild');
+let nonce = 0;
+const load = async (src) => {
+  const out = await transform(src, { loader: 'ts', format: 'esm' });
+  nonce += 1;
+  return import('data:text/javascript;base64,' + Buffer.from(`${out.code}\n// load ${nonce}`).toString('base64'));
+};
+const GLOBALS = ['location', 'localStorage', 'navigator', 'window', 'document'];
+async function withEnv(env, src) {
+  const saved = {};
+  for (const k of GLOBALS) { saved[k] = Object.getOwnPropertyDescriptor(globalThis, k); delete globalThis[k]; }
+  for (const [k, v] of Object.entries(env)) Object.defineProperty(globalThis, k, { value: v, configurable: true, writable: true });
+  try { return { mod: await load(src) }; } catch (e) { return { threw: String(e && e.message || e) }; }
+  finally { for (const k of GLOBALS) { delete globalThis[k]; if (saved[k]) Object.defineProperty(globalThis, k, saved[k]); } }
+}
+const store = (init = {}) => { const m = new Map(Object.entries(init)); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => { m.set(k, String(v)); }, removeItem: (k) => { m.delete(k); }, _m: m }; };
+const loc = (search) => ({ search, hash: '#/', href: 'http://localhost:5173/' + search });
+const BROWSER = { userAgent: 'Mozilla/5.0 (Windows NT 10.0) Chrome/126 Safari/537' };
+const ELECTRON = { userAgent: 'Mozilla/5.0 (Windows NT 10.0) wrizo/0.0.1 Chrome/126 Electron/31.0.0 Safari/537' };
+
+// ---------- colour and CSS helpers ----------
+const lum = (h) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+const stripComments = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '');
+function parseRules(css) {
+  const out = [];
+  const s = stripComments(css);
+  const walk = (text, media) => {
+    let i = 0;
+    while (i < text.length) {
+      const open = text.indexOf('{', i);
+      if (open < 0) break;
+      const head = text.slice(i, open).trim();
+      let depth = 1, j = open + 1;
+      while (j < text.length && depth) { if (text[j] === '{') depth++; else if (text[j] === '}') depth--; j++; }
+      const body = text.slice(open + 1, j - 1);
+      if (head.startsWith('@media') || head.startsWith('@supports')) walk(body, head);
+      else if (head.startsWith('@')) out.push({ at: head, sel: head, body, media });
+      else out.push({ sel: head, body, media });
+      i = j;
+    }
+  };
+  walk(s, null);
+  return out;
+}
+const varsOf = (body) => { const m = {}; for (const x of body.matchAll(/(--[\w-]+)\s*:\s*([^;]+);?/g)) m[x[1]] = x[2].trim(); return m; };
+const SCOPE = ":root[data-nomad][data-theme='nomad']";
+const NIGHT_SEL = SCOPE;
+const DAY_SEL = SCOPE + "[data-nomad-room='light']";
+function tokens(css) {
+  const rules = parseRules(css);
+  const night = {}, day = {};
+  for (const r of rules) {
+    const sels = splitList(r.sel);
+    if (sels.includes(NIGHT_SEL)) Object.assign(night, varsOf(r.body));
+    if (sels.includes(DAY_SEL)) Object.assign(day, varsOf(r.body));
+  }
+  const dayAll = { ...night, ...day };
+  const res = (map) => { const o = {}; for (const [k, v] of Object.entries(map)) { let x = v; for (let n = 0; n < 4; n++) { const m = /^var\((--[\w-]+)\)$/.exec(x); if (!m) break; x = map[m[1]] ?? x; } o[k] = x; } return o; };
+  return { night: res(night), day: res(dayAll) };
+}
+const HEX = /^#[0-9A-Fa-f]{6}$/;
+
+// ================= G: THE GATE =================
+const gateSrc = read('store/nomadGate.ts');
+ok('G0 premise: store/nomadGate.ts exists', gateSrc !== null);
+const gate = async (src, env) => { const r = await withEnv(env, src); return r.mod ? { on: r.mod.NOMAD_GATE, ls: env.localStorage } : r; };
+if (gateSrc !== null) {
+  const a = await gate(gateSrc, { location: loc('?nomad=1'), localStorage: store(), navigator: BROWSER, window: {} });
+  ok('G1 ?nomad=1 in a browser turns Nomad on', a.on === true, JSON.stringify(a.threw ?? a.on));
+  ok('G2 ...and remembers it on this device (localStorage), not on the account', a.ls && a.ls._m.get('wrizo-nomad') === '1');
+  const b = await gate(gateSrc, { location: loc(''), localStorage: store({ 'wrizo-nomad': '1' }), navigator: BROWSER, window: {} });
+  ok('G3 a later load with no query stays on (remembered)', b.on === true);
+  const c = await gate(gateSrc, { location: loc(''), localStorage: store(), navigator: BROWSER, window: {} });
+  ok('G4 a device that never asked: Nomad stays hidden', c.on === false);
+  const d = await gate(gateSrc, { location: loc('?nomad=1'), localStorage: store(), navigator: ELECTRON, window: {} });
+  ok('G5 the desktop app (Electron) waits: ?nomad=1 does nothing there', d.on === false && !(d.ls && d.ls._m.has('wrizo-nomad')));
+  const e = await gate(gateSrc, { location: loc('?nomad=0'), localStorage: store({ 'wrizo-nomad': '1' }), navigator: BROWSER, window: {} });
+  ok('G6 ?nomad=0 (test-only) clears it', e.on === false && !(e.ls && e.ls._m.has('wrizo-nomad')));
+  const f = await gate(gateSrc, {});
+  ok('G7 no window, no location: a plain off, never a throw (a Node read of the source)', f.on === false && !f.threw, JSON.stringify(f.threw ?? f.on));
+} else for (const n of ['G1', 'G2', 'G3', 'G4', 'G5', 'G6', 'G7']) ok(`${n} (needs store/nomadGate.ts)`, false);
+
+// ================= T: THE THEME SEAM =================
+const themeSrc = read('store/theme.ts');
+ok('T1 ThemeId names nomad, and the other three are still there', !!themeSrc && /export type ThemeId = [^;]*'plateau'[^;]*'flux'[^;]*'machina'[^;]*'nomad'/.test(themeSrc));
+const regLine = themeSrc && /function isRegistered[\s\S]*?\n}/.exec(themeSrc);
+const registered = (themeSrc && /const REGISTERED[^=]*= *\[([^\]]*)\]/.exec(themeSrc)) || null;
+ok('T2 isRegistered takes nomad only through the gate; REGISTERED lists no nomad', !!regLine && /NOMAD_GATE/.test(regLine[0]) && !!registered && !/nomad/.test(registered[1]) && /'plateau'.*'flux'.*'machina'/.test(registered[1]));
+const loadFn = themeSrc && /function load\(\): ThemeId \{[\s\S]*?\n\}/.exec(themeSrc);
+ok('T3 load() never writes the stored id (a stored nomad on an ungated device reads as Arbor and is kept)', !!loadFn && !/setItem|removeItem/.test(loadFn[0]) && /isRegistered\(raw\) \? raw : DEFAULT/.test(loadFn[0]));
+
+// ================= S + C: THE STYLESHEET =================
+const css = read('styles/nomad-v1.css');
+ok('S0 premise: styles/nomad-v1.css exists', css !== null);
+// a selector list splits at its TOP-LEVEL commas only (an :is(a, b) keeps its own)
+const splitList = (sel) => { const out = []; let depth = 0, cur = ''; for (const ch of sel) { if (ch === '(' || ch === '[') depth++; if (ch === ')' || ch === ']') depth--; if (ch === ',' && depth === 0) { out.push(cur.trim()); cur = ''; } else cur += ch; } out.push(cur.trim()); return out.filter(Boolean); };
+const checkScope = (text) => { const bad = []; for (const r of parseRules(text)) { if (r.at) continue; for (const s of splitList(r.sel)) if (!s.startsWith(SCOPE)) bad.push(s.slice(0, 60)); } return bad; };
+const checkBoxes = (text) => { const bad = []; for (const r of parseRules(text)) { if (r.at) continue; const focus = /:focus-visible/.test(r.sel); for (const m of r.body.matchAll(/(^|;)\s*(border[\w-]*|box-shadow|outline[\w-]*)\s*:\s*([^;]+)/g)) { const prop = m[2], val = m[3].trim(); if (/^(0|none|transparent|0 0 0 0.*)$/.test(val) || /^(0|none)\b/.test(val)) continue; if (prop.startsWith('outline') && focus) continue; bad.push(`${r.sel.slice(0, 40)} { ${prop}: ${val} }`); } } return bad; };
+const ORANGE = /#ff9800|var\(--brass\)|var\(--choice\)/i;
+const ACTIVE = /caret|\.on\b|aria-pressed|aria-checked|aria-selected|data-active|\.active|data-on\b|aria-current|:focus-visible/;
+const checkOrange = (text) => { const bad = []; for (const r of parseRules(text)) { if (r.at) continue; const body = r.body.replace(/--[\w-]+\s*:[^;]*;?/g, ''); if (!ORANGE.test(body)) continue; if (!ACTIVE.test(r.sel) && !/caret-color\s*:/.test(body)) bad.push(r.sel.slice(0, 60)); } return bad; };
+if (css !== null) {
+  const sc = checkScope(css);
+  ok('S1 every rule is under :root[data-nomad][data-theme=\'nomad\'] (no other theme reads a line)', sc.length === 0, sc.join(' | '));
+  const bx = checkBoxes(css);
+  ok('S2 no boxes, no borders, no shadows (only none/0/transparent; a focus ring only on :focus-visible)', bx.length === 0, bx.join(' | '));
+  const og = checkOrange(css);
+  ok('S3 orange only on the caret and a chosen/active mark', og.length === 0, og.join(' | '));
+  ok('S4 the page has no paper: .mode-page is transparent over the ground, and a calm of the ground\'s own colour sits behind her words',
+    parseRules(css).some((r) => !r.at && /\.mode-page\b/.test(r.sel) && /background\s*:\s*(none|transparent)/.test(r.body) ) && /nomad-calm/.test(css));
+  const t = tokens(css);
+  for (const room of ['night', 'day']) {
+    const T = t[room], g = T['--ink-950'];
+    const need = ['--ink-950', '--ink-on-paper', '--text-hi', '--text-mid', '--text-low', '--ink-on-paper-low', '--nomad-mark', '--signal-live', '--nomad-faint', '--nomad-dim'];
+    const have = need.every((k) => HEX.test(T[k] ?? ''));
+    ok(`C0 ${room}: the ground, her ink, the labels, the mark and the faint and dim tones are all plain hex in the sheet`, have, need.filter((k) => !HEX.test(T[k] ?? '')).join(','));
+    if (!have) { ok(`C1 ${room}: her words >= 13.9:1`, false); ok(`C2 ${room}: labels >= 4.5:1`, false); ok(`C3 ${room}: marks >= 3:1`, false); ok(`C4 ${room}: text is ink or muted only`, false); continue; }
+    const words = ratio(T['--ink-on-paper'], g);
+    ok(`C1 ${room}: her words >= 13.9:1 on the ground`, words >= 13.9, words.toFixed(2));
+    const labels = ['--text-hi', '--text-mid', '--text-low', '--ink-on-paper-low'].map((k) => [k, ratio(T[k], g)]);
+    ok(`C2 ${room}: every label >= 4.5:1`, labels.every(([, r]) => r >= 4.5), labels.map(([k, r]) => `${k} ${r.toFixed(2)}`).join(' '));
+    const marks = ['--nomad-mark', '--signal-live'].map((k) => [k, ratio(T[k], g)]);
+    ok(`C3 ${room}: marks >= 3:1`, marks.every(([, r]) => r >= 3), marks.map(([k, r]) => `${k} ${r.toFixed(2)}`).join(' '));
+    const textOk = ['--text-hi', '--text-mid', '--text-low', '--ink-on-paper', '--ink-on-paper-low'].every((k) => [T['--ink-on-paper'], T['--text-hi'], T['--text-mid']].map((x) => x.toLowerCase()).includes(T[k].toLowerCase()) && T[k].toLowerCase() !== T['--nomad-faint'].toLowerCase() && T[k].toLowerCase() !== T['--nomad-dim'].toLowerCase());
+    ok(`C4 ${room}: text is ink or muted only, never faint or dim`, textOk);
+  }
+  const dk = t.day['--nomad-choice-keyline'];
+  ok('C5 by day, orange alone is under 3:1 on the sand, so the choice carries an ink keyline that holds >= 3:1', !!dk && HEX.test(dk) && ratio(dk, t.day['--ink-950']) >= 3 && ratio('#FF9800', t.day['--ink-950']) < 3, dk ?? 'no --nomad-choice-keyline');
+  ok('C6 the ground is the page: --paper is the ground in both rooms', ['night', 'day'].every((r) => { const T = t[r]; return (T['--paper'] ?? '').toLowerCase() === (T['--ink-950'] ?? 'x').toLowerCase(); }));
+} else for (const n of ['S1', 'S2', 'S3', 'S4', 'C0', 'C1', 'C2', 'C3', 'C4', 'C5', 'C6']) ok(`${n} (needs styles/nomad-v1.css)`, false);
+
+// ================= H: THE HORIZON =================
+const TK = css !== null ? tokens(css) : null;
+const horizonSrc = read('nomad/horizon.ts');
+ok('H0 premise: nomad/horizon.ts exists', horizonSrc !== null);
+if (horizonSrc !== null) {
+  const hz = (await withEnv({}, horizonSrc)).mod;
+  const col = (room, min) => hz.horizonColor(room, min);
+  const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const [dr, dg, db] = rgb(col('night', 19 * 60));
+  const [mr, mg, mb] = rgb(col('night', 0));
+  const [vr, vg, vb] = rgb(col('night', 4 * 60 + 30));
+  ok('H1 night: red-orange at dusk, deep red at midnight, violet before dawn', dr > dg + 40 && dr > db + 40 && mr > mg + 15 && mr > mb + 15 && lum(col('night', 0)) < lum(col('night', 19 * 60)) && vb > vg + 25 && vr > vg);
+  const [pr, pg, pb] = rgb(col('day', 6 * 60 + 30));
+  const [nr, ng, nb] = rgb(col('day', 12 * 60));
+  const [ar, ag, ab] = rgb(col('day', 17 * 60));
+  ok('H2 day: peach at dawn, pale at noon, amber late', pr > pb + 30 && pr >= 200 && nr >= 215 && ng >= 205 && nb >= 170 && Math.abs(nr - ng) < 30 && ar > ab + 50 && ar >= 190 && lum(col('day', 12 * 60)) > lum(col('day', 17 * 60)));
+  let near = 1e9;
+  for (const room of ['night', 'day']) for (let m = 0; m < 1440; m += 5) { const [r, g, b] = rgb(col(room, m)); near = Math.min(near, Math.hypot(r - 255, g - 152, b - 0)); }
+  ok('H3 the horizon never reaches brass #FF9800 (every colour at least 60 away in RGB, any minute, either room)', near >= 60, near.toFixed(1));
+  ok('H4 low by night, high by day (the horizon\'s height, as a fraction of the screen from the bottom)', hz.horizonHeight('night') < 0.34 && hz.horizonHeight('day') > 0.5 && hz.horizonHeight('day') < 0.75);
+  let step = 0;
+  for (const room of ['night', 'day']) for (let m = 0; m < 1440; m++) { const a = rgb(col(room, m)), b = rgb(col(room, (m + 1) % 1440)); step = Math.max(step, Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])); }
+  ok('H5 it changes slowly: no colour moves more than 6 RGB units in a minute (a ~20 minute crossfade at the quickest)', step <= 6, step.toFixed(2));
+  // H6: the labels must hold 4.5:1 and the marks 3:1 on the worst place the horizon or the ember can lie behind them, every 15 minutes of the day, both rooms
+  if (TK) for (const [room, key] of [['night', 'night'], ['day', 'day']]) {
+    const T = TK[key], g = T['--ink-950'];
+    const mixHex = (f, b, a) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(f.slice(i, i + 2), 16) * a + parseInt(b.slice(i, i + 2), 16) * (1 - a)).toString(16).padStart(2, '0')).join('');
+    const ha = parseFloat(T['--nomad-horizon-alpha']), ea = parseFloat(T['--nomad-ember-alpha']);
+    let lab = 99, mark = 99;
+    const beds = [mixHex(T['--nomad-ember-color'] ?? '#000000', g, ea)];
+    for (let m = 0; m < 1440; m += 15) beds.push(mixHex(hz.horizonColor(room, m), g, ha));
+    for (const bed of beds) { for (const k of ['--text-hi', '--text-mid', '--text-low', '--ink-on-paper-low']) lab = Math.min(lab, ratio(T[k], bed)); mark = Math.min(mark, ratio(T['--nomad-mark'], bed)); }
+    ok(`H6 ${room}: labels >= 4.5:1 and the mark >= 3:1 on the worst horizon or ember behind them`, lab >= 4.5 && mark >= 3, `labels ${lab.toFixed(2)} mark ${mark.toFixed(2)}`);
+  }
+} else for (const n of ['H1', 'H2', 'H3', 'H4', 'H5']) ok(`${n} (needs nomad/horizon.ts)`, false);
+
+// ================= P, R: TYPING PATH, REDUCED MOTION =================
+const nomadFiles = (() => { try { return fs.readdirSync(path.join(SRC, 'nomad')).filter((f) => /\.(ts|tsx)$/.test(f)); } catch { return []; } })();
+const typingBad = (files) => { const bad = []; for (const [name, text] of files) { const t = text.replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, ''); if (/requestAnimationFrame|requestIdleCallback/.test(t)) bad.push(`${name}: frame loop`); if (/['"](keydown|keyup|keypress|input|beforeinput|compositionupdate)['"]/.test(t)) bad.push(`${name}: key or input listener`); if (/\bonKey\w*=|\bonInput=/.test(t)) bad.push(`${name}: key handler`); } return bad; };
+const files = nomadFiles.map((f) => [f, read('nomad/' + f)]);
+ok('P1 src/nomad exists and is built (premise)', nomadFiles.length >= 4, nomadFiles.join(','));
+ok('P2 nothing Nomad draws is on the typing path: no frame loop, no key or input listener in src/nomad', files.length > 0 && typingBad(files).length === 0, typingBad(files).join(' | '));
+const mountSrc = read('nomad/mount.tsx');
+ok('R1 the mount reads reduced motion (the horizon moves only when she opens a Page) and Distraction Free (it holds still)', !!mountSrc && /prefersReducedMotion/.test(mountSrc) && /distractionFree/.test(mountSrc) && /hashchange/.test(mountSrc));
+
+// ================= X: SHARED FILES CHANGE BY ADDING =================
+// Every line a shared file loses is named here; the check reads git diff against main. Nothing else may be taken away.
+const ALLOW_REMOVED = [
+  // each is a line that is re-added whole with Nomad's cell in it (a Record that must name every ThemeId), or the Page row now beside Nomad's Room row
+  "export type ThemeId = 'plateau' | 'flux' | 'machina';",
+  "return typeof v === 'string' && (REGISTERED as readonly string[]).includes(v);",
+  "export const REORG_DEFAULT_ON: Record<'machina' | 'plateau' | 'flux', boolean> = { machina: true, plateau: true, flux: true };",
+  "const CELL: Record<ThemeId, 'a' | 'f' | 'm'> = { plateau: 'a', flux: 'f', machina: 'm' };",
+  'const FILE: Record<ThemeId, string> = { plateau: arborPageTurn, machina: arborPageTurn, flux: fluxLineFeed };',
+  "export const TURN_SOUND_DEFAULT: Record<ThemeId, TurnSound> = { plateau: 'on', flux: 'on', machina: 'off' };",
+  "export type CustomKey = 'pergolaShadow' | 'leaves' | 'ground' | 'hologram' | 'grid';",
+  "export const CUSTOM_THEME: Record<CustomKey, ThemeId> = { pergolaShadow: 'plateau', leaves: 'plateau', ground: 'flux', hologram: 'flux', grid: 'flux' };",
+  "const MARKS: Partial<Record<CustomKey, string>> = { pergolaShadow: 'data-tc-no-pergola-shadow', leaves: 'data-tc-no-leaves', grid: 'data-tc-no-grid' };",
+  "const THEME_NAME: Record<ThemeId, string> = { plateau: 'Arbor', machina: 'Machina', flux: 'Flux' };",
+  "const DF_LIST: Record<ThemeId, DeskTermId> = { plateau: 'themesDfArbor', machina: 'themesDfMachina', flux: 'themesDfFlux' };",
+  "{theme === 'plateau' ? <ArborRows t={t} quiet={quiet} /> : theme === 'flux' ? <FluxRows t={t} quiet={quiet} /> : <MachinaRows t={t} quiet={quiet} />}",
+  '<PageToneRow page={prefs.page} />',
+  `<div className="wz-theme-plate" aria-hidden="true">{c.id === 'plateau' ? <ArborPlate /> : <MachinaPlate />}</div>`,
+];
+let diff = '';
+// PARKED 2026-12-02 (Fable, Dec 2 1:08 am: NOMAD S1 added a fourth theme id, nomad, gated to a device that asked; the product is right, the check read the app as it was before it). The line as it stood, verbatim; live successor below:
+// try { diff = execFileSync('git', ['diff', '--unified=0', 'origin/main', '--', 'apps/desktop/src'], { cwd: REPO, encoding: 'utf8', maxBuffer: 1 << 26 }); } catch { diff = ''; }
+// [successor] what S1 itself changed: from the commit it branched on (L28's main) to its own tip, so another lane's changes in a train that carries S1 (TRUST's Arrival.tsx, in L29) are not read as Nomad's
+const S1_BASE = '35ab1dac9fb4ec98601b4ad0af8558d6da5bd658', S1_TIP = '105b8bbbc8eaa3656f6b130390bcbc389f4333ec';
+try { diff = execFileSync('git', ['diff', '--unified=0', S1_BASE, S1_TIP, '--', 'apps/desktop/src'], { cwd: REPO, encoding: 'utf8', maxBuffer: 1 << 26 }); } catch { diff = ''; }
+const removed = []; let cur = '';
+for (const line of diff.split('\n')) { if (line.startsWith('+++ ')) cur = line.slice(6); else if (line.startsWith('-') && !line.startsWith('--- ')) removed.push([cur, line.slice(1).trim()]); }
+const own = (f) => /\/nomad\/|nomad-v1\.css|nomadGate/.test(f);
+const stray = removed.filter(([f, l]) => !own(f) && l && !ALLOW_REMOVED.includes(l));
+// PARKED 2026-12-02 (Fable, Dec 2 1:08 am: NOMAD S1 added a fourth theme id, nomad, gated to a device that asked; the product is right, the check read the app as it was before it). The line as it stood, verbatim; live successor below:
+// ok('X1 the shared files lose only the allow-listed lines (Nomad is added, no other theme\'s cell changes)', stray.length === 0, stray.slice(0, 5).map(([f, l]) => `${f.split('/').pop()}: ${l.slice(0, 70)}`).join(' | '));
+// a shallow clone (the browserless job) does not hold S1's commits: there the read is the harness run's, which has the whole history; where the commits are here, an empty diff is a failure, not a pass
+const haveCommit = (sha) => { try { execFileSync('git', ['cat-file', '-e', sha + '^{commit}'], { cwd: REPO, stdio: 'ignore' }); return true; } catch { return false; } };
+const s1Readable = haveCommit(S1_BASE) && haveCommit(S1_TIP);
+ok('X1 [successor] the shared files S1 changed lose only the allow-listed lines (Nomad is added, no other theme\'s cell changes), read from S1\'s own commits, and the diff really was read (where those commits are in this checkout)', !s1Readable || (diff.length > 0 && removed.length > 0 && stray.length === 0), stray.slice(0, 5).map(([f, l]) => `${f.split('/').pop()}: ${l.slice(0, 70)}`).join(' | ') || `removed ${removed.length}${s1Readable ? '' : ' (S1 commits not in this checkout: read by the harness run)'}`);
+
+// ================= MUT: mutants, in memory =================
+if (css !== null && gateSrc !== null && themeSrc !== null) {
+  const m1 = checkBoxes(css + `\n${SCOPE} .mode-page { border: 1px solid #fff; }`);
+  ok('MUT1 a planted border turns S2 red', m1.length > 0);
+  const m2 = typingBad([...files, ['planted.ts', 'const f = () => requestAnimationFrame(f);']]);
+  ok('MUT2 a planted frame loop turns P2 red', m2.length > 0);
+  const gm = await gate(gateSrc.replace(/Electron[^\n]*\n?/g, '\n').replace(/\/Electron\\\/\/\.test\([^)]*\)/g, 'false'), { location: loc('?nomad=1'), localStorage: store(), navigator: ELECTRON, window: {} });
+  ok('MUT3 the gate without its Electron guard turns G5 red (it goes on in the desktop app)', gm.on === true || !!gm.threw);
+  const tm = tokens(css.replace(/(--ink-on-paper\s*:\s*)#[0-9A-Fa-f]{6}(;[^}]*\[data-nomad-room='light'\])?/g, '$1#333A24$2'));
+  ok('MUT4 Foundation\'s day ink #333A24 (10.7:1) turns C1 red', ratio(tm.day['--ink-on-paper'], tm.day['--ink-950']) < 13.9 || !HEX.test(tm.day['--ink-on-paper'] ?? ''));
+  const um = themeSrc.replace(/function isRegistered[\s\S]*?\n}/, "function isRegistered(v: unknown): v is ThemeId { return typeof v === 'string'; }");
+  ok('MUT5 an isRegistered that ignores the gate turns T2 red', !/NOMAD_GATE/.test(/function isRegistered[\s\S]*?\n}/.exec(um)?.[0] ?? ''));
+  const tf = tokens(css + `\n${NIGHT_SEL}{ --text-low: var(--nomad-faint); }`);
+  ok('MUT6 a faint text token turns C4 red', ![ '--text-low' ].every((k) => [tf.night['--ink-on-paper'], tf.night['--text-hi'], tf.night['--text-mid']].map((x) => x.toLowerCase()).includes(tf.night[k].toLowerCase()) && tf.night[k].toLowerCase() !== tf.night['--nomad-faint'].toLowerCase()));
+  const sm = checkScope(css + '\n.mode-page { color: red; }');
+  ok('MUT7 an unscoped rule turns S1 red', sm.length > 0);
+} else ok('MUT (needs the stylesheet, the gate and theme.ts)', false);
+
+const failed = results.filter((r) => !r.pass);
+console.log(failed.length ? `NOMAD-S1 VERIFY: FAIL (${failed.length} of ${results.length})` : `NOMAD-S1 VERIFY: PASS (${results.length} checks)`);
+process.exit(failed.length ? 1 : 0);

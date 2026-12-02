@@ -77,4 +77,10 @@ export const env = {
   // shape) — an operator can pull this lever from Railway's own env panel,
   // no redeploy, no code change.
   tutorDisabled: process.env.TUTOR_DISABLED === '1',
+  // TRUST T5 - password reset by email. All three are Nick's, typed into Railway (never committed), and all three are NOT required(): unset means "no mail service", and a reset request then does nothing
+  // quietly (the route answers the same either way). RESEND_API_KEY is the key; MAIL_FROM is the sender line (e.g. `Wrizo <name@your-domain>`, on a domain verified at Resend);
+  // APP_BASE_URL is the app's own web address (no trailing slash), the ONLY place a reset link's address comes from: never a request's host, which can be forged.
+  resendApiKey: process.env.RESEND_API_KEY || null,
+  mailFrom: process.env.MAIL_FROM || null,
+  appBaseUrl: (process.env.APP_BASE_URL || '').trim().replace(/\/+$/, '') || null,
 };

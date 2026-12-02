@@ -95,7 +95,9 @@ function suite(src) {
       const expand = (style) => n.parts.flatMap((x) => (x === '{sources}' ? (k.sourcesName(style) ? [k.sourcesName(style)] : []) : [x]));
       if (p.group !== n.group || p.label !== n.label || p.kind !== 'standard' || J(none) !== J(expand('none')) || J(apa) !== J(expand('apa')) || J(ap) !== J(expand('ap'))) bad.push({ id: n.id, group: p.group, label: p.label, kind: p.kind, none });
     }
-    return { pass: bad.length === 0 && k.PRESETS.length === 38, detail: J({ n: k.PRESETS.length, bad: bad.slice(0, 3) }) };
+    // PARKED (PRESETS-B, Dec 1, the second wave: 16 presets join the 38, Fable, Dec 1 8:52 pm). The original, verbatim:
+    //>return { pass: bad.length === 0 && k.PRESETS.length === 38, detail: J({ n: k.PRESETS.length, bad: bad.slice(0, 3) }) };
+    return { pass: bad.length === 0 && k.PRESETS.length === 54, detail: J({ n: k.PRESETS.length, bad: bad.slice(0, 3) }) };
   });
   t('GROUPS', () => {
     const k = K();
@@ -106,7 +108,9 @@ function suite(src) {
       const liveN = ids.filter((id) => LIVE_PRESET_IDS.includes(id)).length;
       return ids.slice(0, liveN).every((id) => LIVE_PRESET_IDS.includes(id));
     });
-    return { pass: J(groups) === J({ academic: 7, business: 9, web: 7, creative: 11, screenplay: 4 }) && liveFirst, detail: J({ groups, liveFirst }) };
+    // PARKED (PRESETS-B, Dec 1, the second wave: 16 presets join the 38, Fable, Dec 1 8:52 pm). The original, verbatim:
+    //>return { pass: J(groups) === J({ academic: 7, business: 9, web: 7, creative: 11, screenplay: 4 }) && liveFirst, detail: J({ groups, liveFirst }) };
+    return { pass: J(groups) === J({ academic: 8, business: 15, web: 9, creative: 18, screenplay: 4 }) && liveFirst, detail: J({ groups, liveFirst }) };
   });
   t('LIVE', () => {
     const k = K();
@@ -151,7 +155,9 @@ const MUT = [
   ['the Zuihitsu is loaded in the Collage Essay\'s place', 'GATES', 'kinds', (t) => t.replace("std('collage-essay', 'creative', 'Collage Essay'", () => "std('zuihitsu', 'creative', 'Zuihitsu'")],
   ['the Game Design Document is loaded beside the How-To Guide', 'GATES', 'kinds', (t) => t.replace("  std('how-to-guide'", () => "  std('game-design-document', 'creative', 'Game Design Document', ['Pitch']),\n  std('how-to-guide'")],
   ['a live preset leaves the front of its group', 'LIVE', 'kinds', (t) => t.replace("std('memo', 'business', 'Memo'", () => "std('memo-2', 'business', 'Memo'")],
-  ['the new presets go in front of the live ones', 'GROUPS', 'kinds', (t) => t.replace('[...LIVE_PRESETS, ...FIRST_SLICE_PRESETS]', () => '[...FIRST_SLICE_PRESETS, ...LIVE_PRESETS]')],
+  // PARKED (PRESETS-B, Dec 1, the second wave: 16 presets join the 38, Fable, Dec 1 8:52 pm). The original, verbatim:
+  //>['the new presets go in front of the live ones', 'GROUPS', 'kinds', (t) => t.replace('[...LIVE_PRESETS, ...FIRST_SLICE_PRESETS]', () => '[...FIRST_SLICE_PRESETS, ...LIVE_PRESETS]')],
+  ['the new presets go in front of the live ones', 'GROUPS', 'kinds', (t) => t.replace('[...LIVE_PRESETS, ...FIRST_SLICE_PRESETS, ...SECOND_WAVE_PRESETS]', () => '[...FIRST_SLICE_PRESETS, ...LIVE_PRESETS, ...SECOND_WAVE_PRESETS]')],
   ['a heading is written into the component, not the lexicon', 'STRUCTS', 'plan', (t) => t.replace("title: 'reorgPreRogerianTheIssue'", () => "title: 'The Issue' as never")],
   ['a row is indented, as if it were under an Act', 'STRUCTS', 'plan', (t) => t.replace("depth: 0, title: 'reorgPreToulminClaim'", () => "depth: 1, title: 'reorgPreToulminClaim'")],
   ['CARS loses a row', 'STRUCTS', 'plan', (t) => t.replace(/ {4}\{ depth: 0, title: 'reorgPreCarsEstablishTheTerritory'.*\n/, () => '')],

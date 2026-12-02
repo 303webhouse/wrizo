@@ -47,7 +47,9 @@ const HINTS = {
   flux: { Blank: 'ONE PRESS', Story: '05 PRESETS', Script: '05 PRESETS', Paper: '05 PRESETS', Work: '05 PRESETS', Guide: '3 QUESTIONS' },
 };
 const DECK_IDS = ['three-act', 'worldbuilding', 'feature-screenplay', 'thesis', 'grant', 'feature-story', 'character-study', 'hero-journey', 'story-circle', 'scene-sequel', 'argument-essay', 'research-paper', 'business-proposal', 'from-my-pages',
-  'relationship-map', 'timeline', 'literature-map', 'narrow-my-question', 'pitch-story', 'logic-model', 'interview-notes', 'memory-map'];
+  'relationship-map', 'timeline', 'literature-map', 'narrow-my-question', 'pitch-story', 'logic-model', 'interview-notes', 'memory-map',
+  // PARKED (PRESETS-B, Dec 1, the second wave: six decks join the 22; Fable, Dec 1 8:52 pm); the six join the list the library lends
+  'source-map', 'fact-check-ledger', 'collection-order', 'image-bank', 'comparable-books', 'stakeholder-map'];
 
 function modules(src) {
   const kinds = load(src.kinds);
@@ -112,7 +114,11 @@ function suite(src) {
     const byName = find('  MEMO ').includes('preset:memo');
     const none = find('zzzz').length === 0 && find('   ').length === 0;
     const reads = /persistence|getJournalEntr|localStorage|\.text\b/.test(noComments(src.data));
-    return { pass: items.length === 38 + 15 + 22 && bySearchWord && byName && none && kinds.has('preset') && kinds.has('deck') && !reads, detail: J({ n: items.length, bySearchWord, byName, none, kinds: [...kinds], reads }) };
+    // PARKED (PRESETS-B, Dec 1, the second wave: 16 presets join the 38, Fable, Dec 1 8:52 pm). The original, verbatim:
+    //>return { pass: items.length === 38 + 15 + 22 && bySearchWord && byName && none && kinds.has('preset') && kinds.has('deck') && !reads, detail: J({ n: items.length, bySearchWord, byName, none, kinds: [...kinds], reads }) };
+    // PARKED (PRESETS-B, Dec 1, the second wave: six decks join the 22; Fable, Dec 1 8:52 pm). The original, verbatim:
+    //>return { pass: items.length === 54 + 15 + 22 && bySearchWord && byName && none && kinds.has('preset') && kinds.has('deck') && !reads, detail: J({ n: items.length, bySearchWord, byName, none, kinds: [...kinds], reads }) };
+    return { pass: items.length === 54 + 15 + 28 && bySearchWord && byName && none && kinds.has('preset') && kinds.has('deck') && !reads, detail: J({ n: items.length, bySearchWord, byName, none, kinds: [...kinds], reads }) };
   });
   t('TICKS', () => {
     const { kinds, data } = modules(src);

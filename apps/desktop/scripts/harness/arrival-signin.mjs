@@ -117,15 +117,20 @@ const flag = await import(`file://${dest.replace(/\\/g, '/')}?t=${Date.now()}`);
   ok('(C1m) MUTATION KILLED: the hero marked gone again is red', !C1s(arr.replace("'wz-hero behind'", "'wz-hero gone'")), '');
   ok('(C2m) MUTATION KILLED: a door with a literal word instead of the lexicon\'s is red', !C2s(arr.replace(/\{t\('authSignIn'\)\}/g, 'Sign in')), '');
   ok('(C3m) MUTATION KILLED: the switch with its word taken out of the lexicon is red', !C3s(arr.replace("{t('authNewHere')}", 'New here? Create an account')), '');
-  ok('(C4) the first stage follows the flag: a signed-out device opens on sign-in',
-    /useState<Stage>\(\(\) => \(isSignedOutHere\(\) \? 'signin' : 'doors'\)\)/.test(arr), '');
+// PARKED 2026-12-02 (Fable, Dec 2 1:08 am: TRUST T5 gave Arrival.tsx two more faces, forgot and reset; the product is right, the check read the screen as it was before them). The line as it stood, verbatim; live successor below:
+//   ok('(C4) the first stage follows the flag: a signed-out device opens on sign-in',
+//     /useState<Stage>\(\(\) => \(isSignedOutHere\(\) \? 'signin' : 'doors'\)\)/.test(arr), '');
+  ok('(C4) [successor] the first stage follows the flag: a signed-out device opens on sign-in, unless it came by a reset link (which opens the reset face)',
+    /useState<Stage>\(\(\) => \(resetToken \? 'reset' : isSignedOutHere\(\) \? 'signin' : 'doors'\)\)/.test(arr), '');
   // SUPERSEDED (review fixes) — by (C5b and C5c) below. Parked, not deleted: the account screen's back is no longer hidden when locked.
   // Kept verbatim; `if (false)` keeps it out of the verdict.
   if (false) ok('(C5) while locked there is no way back to the doors (both back links are behind !locked)',
     (arr.match(/\{!locked && \(/g) || []).length === 2, String((arr.match(/\{!locked && \(/g) || []).length));
   ok('(C6) a locked device is moved to sign-in if it lands on the doors stage',
     /if \(locked && stage === 'doors'\) setStage\('signin'\)/.test(arr), '');
-  ok('(C7) a sign-in returns the screen to the doors', /if \(authState === 'authed'\) setStage\('doors'\)/.test(arr), '');
+// PARKED 2026-12-02 (Fable, Dec 2 1:08 am: TRUST T5 gave Arrival.tsx two more faces, forgot and reset; the product is right, the check read the screen as it was before them). The line as it stood, verbatim; live successor below:
+//   ok('(C7) a sign-in returns the screen to the doors', /if \(authState === 'authed'\) setStage\('doors'\)/.test(arr), '');
+  ok('(C7) [successor] a sign-in returns the screen to the doors (the reset face, which a signed-in device may still be on, stays where it is)', /if \(authState === 'authed'\) setStage\(\(s\) => \(s === 'reset' \? s : 'doors'\)\)/.test(arr), '');
 }
 
 // =============================================================================
@@ -292,8 +297,11 @@ const flag = await import(`file://${dest.replace(/\\/g, '/')}?t=${Date.now()}`);
     (arr.match(/autoComplete="email"/g) || []).length >= 2 && /autoComplete="current-password"/.test(arr) && /autoComplete="new-password"/.test(arr), '');
   ok('(G6) both submit paths are guarded by a synchronous ref as well as the busy state (two Enters in one tick cannot both run); the create path stops at the 18+ tick first', G6s(arr), '');
   ok('(G6m) MUTATION KILLED: a create path that takes the ref before the busy check, or has no 18+ stop, is red', !G6s(arr.replace("if (!adult) { setError(t('authAdultRequired')); return; }", '')), '');
-  ok('(G7) the ref is released after the call returns, so a failed sign-in can be retried',
-    (arr.match(/submitting\.current = false;/g) || []).length === 2, String((arr.match(/submitting\.current = false;/g) || []).length));
+// PARKED 2026-12-02 (Fable, Dec 2 1:08 am: TRUST T5 gave Arrival.tsx two more faces, forgot and reset; the product is right, the check read the screen as it was before them). The line as it stood, verbatim; live successor below:
+//   ok('(G7) the ref is released after the call returns, so a failed sign-in can be retried',
+//     (arr.match(/submitting\.current = false;/g) || []).length === 2, String((arr.match(/submitting\.current = false;/g) || []).length));
+  ok('(G7) [successor] the ref is released after the call returns, so a failed sign-in can be retried; the same for the four handlers now (sign-in, forgot, reset, create)',
+    (arr.match(/submitting\.current = false;/g) || []).length === 4, String((arr.match(/submitting\.current = false;/g) || []).length));
   const css = read('index.css');
   ok('(G8) the form keeps the screen\'s own column and gap, so wrapping does not move anything',
     /\.wz-form\{ display:flex; flex-direction:column; align-items:center; gap:1\.5rem; margin:0; \}/.test(css), '');
@@ -533,12 +541,22 @@ const flag = await import(`file://${dest.replace(/\\/g, '/')}?t=${Date.now()}`);
   ok('(J7) both go through runAuthCall, not a bare await of apiLogin / apiRegister',
     /await runAuthCall\(\(\) => apiLogin\(/.test(signinFn) && /await runAuthCall\(\(\) => apiRegister\(/.test(createFn)
       && !/await apiLogin\(/.test(signinFn) && !/await apiRegister\(/.test(createFn), '');
-  ok('(J8) neither handler resets the ref or the busy state outside its finally (a throw cannot skip the reset)',
-    (signinFn.match(/submitting\.current = false;/g) || []).length === 1 && (createFn.match(/submitting\.current = false;/g) || []).length === 1, '');
+// PARKED 2026-12-02 (Fable, Dec 2 1:08 am: TRUST T5 gave Arrival.tsx two more faces, forgot and reset; the product is right, the check read the screen as it was before them). The line as it stood, verbatim; live successor below:
+//   ok('(J8) neither handler resets the ref or the busy state outside its finally (a throw cannot skip the reset)',
+//     (signinFn.match(/submitting\.current = false;/g) || []).length === 1 && (createFn.match(/submitting\.current = false;/g) || []).length === 1, '');
+  const ixF = arr.indexOf('const handleForgot'), ixR = arr.indexOf('const handleReset');
+  const signinOnly = arr.slice(arr.indexOf('const handleSignin'), ixF);
+  const forgotFn = arr.slice(ixF, ixR);
+  const resetFn = arr.slice(ixR, arr.indexOf('const handleCreate'));
+  ok('(J8) [successor] none of the four handlers (sign-in, forgot, reset, create) resets the ref or the busy state outside its own finally (a throw cannot skip the reset)',
+    [signinOnly, forgotFn, resetFn, createFn].every((fn) => (fn.match(/submitting\.current = false;/g) || []).length === 1 && FINALLY.test(fn)), '');
 
   // MUTATION 1: take the finally away from sign-in. J5 must go red on the mutant.
   const mutatedSignin = signinFn.replace(FINALLY, '}');
-  ok('(J9) MUTATION KILLED: without the finally, J5\'s predicate goes red', mutatedSignin !== signinFn && !FINALLY.test(mutatedSignin), '');
+// PARKED 2026-12-02 (Fable, Dec 2 1:08 am: TRUST T5 gave Arrival.tsx two more faces, forgot and reset; the product is right, the check read the screen as it was before them). The line as it stood, verbatim; live successor below:
+//   ok('(J9) MUTATION KILLED: without the finally, J5\'s predicate goes red', mutatedSignin !== signinFn && !FINALLY.test(mutatedSignin), '');
+  const mutatedSigninOnly = signinOnly.replace(FINALLY, '}');
+  ok('(J9) [successor] MUTATION KILLED: without the finally, J5\'s predicate goes red (sign-in read on its own; the forgot and reset handlers keep their own)', mutatedSigninOnly !== signinOnly && !FINALLY.test(mutatedSigninOnly), '');
   // MUTATION 2: take the catch out of runAuthCall, so a rejected call throws. J2 must go red on the mutant.
   const catchAt = helperSrc.indexOf('} catch {');
   if (catchAt < 0) throw new Error('runAuthCall catch anchor not found');

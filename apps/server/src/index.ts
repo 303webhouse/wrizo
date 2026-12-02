@@ -6,8 +6,10 @@ import { sessionMiddleware } from './session';
 import { authRouter, requireAuth } from './auth';
 import { syncRouter } from './sync';
 import { railRouter } from './railRoutes';
-import { prefsRouter } from './prefsRoutes';
+import { prefsRouter, sqlPrefsStore } from './prefsRoutes';
+import { makeNoAiGate } from './noAiGate';
 import { accountRouter } from './accountRoutes';
+import { resetRouter } from './resetRoutes';
 import { startAccountPurge } from './accountPurgeJob';
 import { cardHeldRouter } from './cardHeldRoutes';
 import { tutorNotesRouter } from './tutorNotesRoutes';
@@ -104,6 +106,8 @@ app.get('/healthz', (_req: Request, res: Response) => {
 app.use(sessionMiddleware);
 
 app.use('/auth', authRouter);
+// TRUST T5: POST /auth/forgot and /auth/reset (password reset by email), public, each with its own limit.
+app.use('/auth', resetRouter);
 
 // ITEM 203 (P3): authenticate FIRST, then read the larger body.
 app.use('/api/sync', requireAuth, express.json({ limit: SYNC_BODY_LIMIT }));
@@ -118,6 +122,9 @@ app.use('/api', accountRouter);
 app.use('/api', cardHeldRouter);
 // The Tutor's notes on file (item 7): /api/tutor/notes, each behind requireAuth, mounted BEFORE tutorRouter so the chat's 10-a-minute model limit never throttles her own notes screen.
 app.use('/api', tutorNotesRouter);
+// THE "NO AI" SWITCH (TUTOR-B; PANEL D6): in front of the Tutor's two model doors, so a writer who has turned it on never reaches a model (noAiGate.ts).
+const noAiGate = makeNoAiGate(sqlPrefsStore);
+app.use('/api', noAiGate);
 // TU1 S5 — the Tutor's one new route (POST /api/tutor/chat).
 app.use('/api', tutorRouter);
 
