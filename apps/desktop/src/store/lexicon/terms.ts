@@ -943,6 +943,7 @@ export type DeskTermId =
   | 'guideAnsGameBranching'
   // THE COMPANION (MOBILE-B)
   | 'mobileDesk'
+  | 'mobileOnDesk'
   | 'mobileLibrary'
   | 'mobileDocs'
   | 'mobileProjects'

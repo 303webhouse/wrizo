@@ -41,6 +41,14 @@ export function docLines(untitled: string): Line[] {
   return allDocRows().map((r) => docLine(r, untitled));
 }
 
+/** ON YOUR DESK (Send to Desk, Fable Dec 1, 8:55 pm): the Doc she was last working in at the desk. Read from the resume stamp the desk already saves with every Page edit in a Doc (a set's lastActivityAt), else its newest Part; nothing is saved.
+ *  Only a Doc of Parts (a set), so a note she sent from the phone, a new Journal Page, is never it. Its id is the Part changed last, the way in (as docLines gives). */
+export function onDeskDoc(untitled: string): Line | null {
+  const at = (r: DocRow): string => r.set?.lastActivityAt || r.lead.updatedAt;
+  const top = allDocRows().filter((r) => r.set).sort((a, b) => at(b).localeCompare(at(a)) || a.lead.id.localeCompare(b.lead.id))[0];
+  return top ? docLine(top, untitled) : null;
+}
+
 export interface DocView { name: string; setId: string | null; parts: Array<{ id: string; name: string; script: boolean }> }
 /** The Doc an entry is a Part of (a loose page is a Doc of one Part), or null when it is gone. */
 export function docView(entryId: string, untitled: string): DocView | null {

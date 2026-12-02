@@ -1088,6 +1088,7 @@ fluxGlitchSwitch=GLITCH
 fluxGlitchSwitchName=Glitch mode
 # MOBILE-B (Nov 26) - the companion's words (src/mobile, /m/), in canonical/chrome.ts
 mobileDesk=Desk
+mobileOnDesk=On Your Desk
 mobileLibrary=Library
 mobileDocs=Docs
 mobileProjects=Projects
