@@ -9,6 +9,7 @@
 //   SH-PLACES   choosing a loose page as the place offers the Boards linked to it, and never every Board of its app-made set
 //   SH-PINS     Pinned shows her pinned Projects in her order, an unpinned one left out
 //   SH-READONLY none of the above writes anything
+//   SD-DESK-*   (Send to Desk, Dec 2) ON YOUR DESK is the Doc she was last working in on the desktop: read from the resume stamp the desk already saves (a set's lastActivityAt), never a loose or Notebook page
 // Browserless. Run: node scripts/harness/mobile-shelf-unit.mjs   (from apps/desktop)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -78,6 +79,14 @@ docs.addDocAsset(p1, { entryId: freeBoard.id });
 const linked = s.createJournalPage({ text: 'Linked to the loose page', pageType: 'board', boxes: [], origin: 'loose' });
 s.addPageLink(loose.id, { bEntryId: linked.id });
 
+// ON YOUR DESK (Send to Desk): three sets whose resume stamps are set outright, so the order never depends on the clock; the newest one has a Board of its own
+const tales = s.createDrawer('Tales');   // its own drawer, so Novels stays as the checks above read it
+const older = s.createBinder('Older Tale', 'book', tales.id), newer = s.createBinder('Newer Tale', 'book', tales.id);
+const olderPart = part(older.id, 'Older words.'), newerPart = part(newer.id, 'Newer words.');
+const newerWall = s.createBoardPage(newer.id, 'Newer wall');
+const stamp = (id, at) => s.saveProject({ ...s.getProject(id), lastActivityAt: at });
+stamp(made.id, '2026-11-25T09:00:00.000Z'); stamp(older.id, '2026-12-01T10:00:00.000Z'); stamp(newer.id, '2026-12-01T12:00:00.000Z');
+
 const snapshot = () => JSON.stringify([s.getJournalEntries(), s.getProjects(), s.getDrawers()]);
 const before = snapshot();
 const names = (rows) => rows.map((r) => r.name).sort().join(' | ');
@@ -133,6 +142,29 @@ scenario('SH-PINS her pinned Projects in her order, an unpinned one left out', (
   return [p === 'Notebook,Novels' && h.pinnedLines(null, 'Notebook', 'Top Drawer').length === 0, p];
 });
 scenario('SH-READONLY nothing above wrote anything', () => [snapshot() === before, snapshot() === before ? 'unchanged' : 'CHANGED']);
+
+// ---- SEND TO DESK (Dec 2): ON YOUR DESK. RED FIRST: shelf.ts has no onDeskDoc yet. ----
+scenario('SD-DESK-NEWEST On Your Desk is the Doc whose resume stamp is newest, a set with Parts', () => {
+  const d = h.onDeskDoc('Untitled');
+  const v = d && h.docView(d.id, 'Untitled');
+  return [!!d && !!v && d.name === 'Newer Tale' && v.setId === newer.id && v.parts.some((x) => x.id === newerPart), JSON.stringify(d)];
+});
+scenario('SD-DESK-NOTEBOOK a note she just sent (a new Journal Page) is never On Your Desk, however new', () => {
+  const fresh = s.createJournalPage({ text: 'a note from the phone' });
+  const d = h.onDeskDoc('Untitled');
+  return [!!d && d.id !== fresh.id && d.name === 'Newer Tale' && h.docLines('Untitled').some((r) => r.id === fresh.id), JSON.stringify(d)];
+});
+scenario('SD-DESK-PLACE the note goes to its own Board: one lands at once, never a Board made for it', () => {
+  const d = h.onDeskDoc('Untitled');
+  const p = d ? h.placesFor(d.id) : { kind: 'none' };
+  return [p.kind === 'one' && p.board.id === newerWall.id, JSON.stringify(p)];
+});
+scenario('SD-DESK-FOLLOWS when she works in another Doc on the desk, that Doc is On Your Desk', () => {
+  stamp(older.id, '2026-12-02T08:00:00.000Z');
+  const d = h.onDeskDoc('Untitled');
+  const v = d && h.docView(d.id, 'Untitled');
+  return [!!d && d.name === 'Older Tale' && !!v && v.setId === older.id && v.parts.some((x) => x.id === olderPart), JSON.stringify(d)];
+});
 
 const bad = checks.filter((c) => !c.pass);
 for (const c of checks) console.log((c.pass ? 'PASS ' : 'FAIL ') + c.name + (c.detail ? '  [' + c.detail + ']' : ''));
