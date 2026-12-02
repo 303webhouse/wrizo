@@ -187,8 +187,16 @@ await withHarness(async (app) => {
     const g = s.querySelector('.wz-reorg-session-goal'), gs = g ? getComputedStyle(g) : null;
     const sort = [...document.querySelectorAll('.wz-cascade-panel .wz-reorg-recent-sort > button')].map((b) => { const c = getComputedStyle(b); return { pressed: b.getAttribute('aria-pressed'), bg: c.backgroundColor, border: c.borderTopWidth, line: c.textDecorationLine }; });
     return { foldBg: fs && fs.backgroundColor, foldBorder: fs && fs.borderTopWidth, open: f && f.getAttribute('aria-expanded'), rows, goal: gs && { edge: gs.borderTopColor, width: gs.borderTopWidth, ground: ground(g.parentElement) }, sort }; })()`;
+  // PARKED 2026-12-02 (POLISH, the Pages pop-out move: Page defaults and the Session are SETTINGS' now and "+ New Board" is the Boards pop-out's own door, Nick's yes Nov 30; Fable's Dec 2 12:56 pm entry). The two lines as they stood, verbatim; live successor below:
+  // await app.evalJs("document.querySelector('.wz-cascade-panel [data-session-fold]')?.click(); null"); await sleep(400);
+  // const sess = await app.evalJs(SESS);
+  const sortOfDocs = await app.evalJs("[...document.querySelectorAll('.wz-cascade-panel .wz-reorg-recent-sort > button')].map((b) => { const c = getComputedStyle(b); return { pressed: b.getAttribute('aria-pressed'), bg: c.backgroundColor, border: c.borderTopWidth, line: c.textDecorationLine }; })");
+  // PARKED 2026-12-02 (POLISH, the Pages pop-out move: Page defaults and the Session are SETTINGS' now and "+ New Board" is the Boards pop-out's own door, Nick's yes Nov 30; Fable's Dec 2 12:56 pm entry). The line as it stood, verbatim; live successor below:
+  // const sortLine = await app.evalJs("[...document.querySelectorAll('.wz-cascade-panel .wz-reorg-recent-sort > button')].map((b) => ({ pressed: b.getAttribute('aria-pressed'), shadow: getComputedStyle(b).boxShadow, line: getComputedStyle(b).textDecorationLine }))");
+  // (read above, in PAGES, before Settings' pop-out was opened)
+  await app.evalJs(door('settings')); await sleep(700);
   await app.evalJs("document.querySelector('.wz-cascade-panel [data-session-fold]')?.click(); null"); await sleep(400);
-  const sess = await app.evalJs(SESS);
+  const sess = { ...(await app.evalJs(SESS)), sort: sortOfDocs };
   // SUPERSEDED (Nick, Nov 30, claude/nov30-review-plan.md section 5: drop the orange block and the blue underline; one orange line on the left marks what is selected, and a boxed tab turns only its left side). The original, verbatim:
   // const r10 = (x) => !!x && x.open === 'true' && x.foldBg === 'rgba(0, 0, 0, 0)' && x.foldBorder === '0px' && x.rows.length >= 2 && x.rows.every((r) => !!r.ink && !!r.ground && contrast(r.ink, r.ground) >= 4.5)
   //   && !!x.goal && x.goal.width === '1px' && !!x.goal.ground && contrast(x.goal.edge, x.goal.ground) >= 3
@@ -270,6 +278,11 @@ await withHarness(async (app) => {
     return [thumb(document.querySelector('.wz-cascade-panel[data-category="reorg-docs"]')), thumb(document.querySelector('.wz-reorg-recent-rows'))]; })()`);
   ok('R17-B the pop-out\'s and Recent\'s scrollbar thumb is #5F8F95 (--wz-sb-thumb, drawn by ::-webkit-scrollbar: scrollbar-color auto, no arrows)', Array.isArray(bars2) && bars2.every((b) => !!b && /^rgb\(95, 143, 149\)/.test(b.thumb) && b.sc === 'auto'), bars2);
   const recent = await app.evalJs("[...document.querySelectorAll('.wz-reorg-recent-rows > li')].map((li) => ({ title: (li.querySelector('.wz-reorg-list-title')?.textContent || '').trim(), meta: (li.querySelector('.wz-reorg-row-meta')?.textContent || '').trim(), here: li.getAttribute('aria-current') }))");
+  // PARKED 2026-12-02 (POLISH, the Pages pop-out move: Page defaults and the Session are SETTINGS' now and "+ New Board" is the Boards pop-out's own door, Nick's yes Nov 30; Fable's Dec 2 12:56 pm entry). The line as they stood, verbatim; live successor below:
+  // await app.evalJs("document.querySelector('.wz-cascade-panel [data-session-fold]')?.click(); null"); await sleep(350);
+  // const meters =
+  await openDoor('settings');
+  await app.evalJs("document.querySelector('.wz-cascade-panel [data-defaults-fold]')?.click(); null"); await sleep(250);
   await app.evalJs("document.querySelector('.wz-cascade-panel [data-session-fold]')?.click(); null"); await sleep(350);
   const meters = await app.evalJs("(() => { const a = document.querySelector('[data-reorg-default=\"progress\"] .wz-reorg-default-label'), b = [...document.querySelectorAll('[data-session-row] .wz-reorg-default-label')].map((e) => e.textContent.trim()); return { doc: a ? a.textContent.trim() : null, session: b }; })()");
   // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: a "skin" is a "theme"): the original, verbatim:

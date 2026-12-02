@@ -18,11 +18,9 @@ import { liveBoxes } from '../../store/boxTombstones';
 import { setDocSetting } from '../docSettings';
 import { unbornHref, type UnbornDescriptor } from '../../store/unbornPage';
 import { wordCount } from '../../store/wordCount';
-import { setWritingSettings, useWritingSettings } from '../../store/writingSettings';
-import { openInText, pageStageOf } from '../pageStage';
+import { openInText } from '../pageStage';
 import { NewDoors } from '../doors/NewDoors';
 import type { SearchKind } from '../searchWords';
-import { SessionGroup } from '../session/SessionGroup';
 import { RowPin } from './RowPin';
 import { RowMenu } from './RowMenu';
 import { allDocRows, newTargetOf, projectOfEntry, RECENT_DOCS } from '../railData';
@@ -41,6 +39,7 @@ import { useProjectName, useWhereSheIs } from '../ReorgRail';
 // Front menu's foot. Its rows follow the stage table (accepted as drawn, Nick's walk Nov 20): SPRINT the goal, what it counts, the timer,
 // progress; BUILD the goal, the timer, progress; EDIT progress only. Each row writes today's own saved setting (store/writingGoal.ts, the
 // timer and Progress tracking in store/writingSettings.ts): nothing new is stored. A Board has no session.
+// MOVED (POLISH, Dec 2; Nick's yes, Nov 30): Page defaults and the Session are SETTINGS' now (reorg/panels/SettingsMore.tsx), and "+ New Board" is the Boards pop-out's own door (SectionsPopout); nothing here but the doors, the Guide's walks and Recent.
 
 const RECENT = RECENT_DOCS;
 /** the rows the box shows before it scrolls */
@@ -77,23 +76,10 @@ function sortRecent<R extends { title: string; words: number }>(rows: R[], by: R
   return rows;
 }
 
-function Toggle({ id, label, on, onPick, t }: { id: string; label: string; on: boolean; onPick: (on: boolean) => void; t: (k: DeskTermId) => string }) {
-  return (
-    <div className="wz-reorg-default" data-reorg-default={id}>
-      <span className="wz-reorg-default-label" id={`wz-reorg-default-${id}`}>{label}</span>
-      <span className="wz-reorg-toggle" role="group" aria-labelledby={`wz-reorg-default-${id}`}>
-        <button type="button" data-toggle="off" aria-pressed={!on} onClick={() => onPick(false)}>{t('reorgOff')}</button>
-        <button type="button" data-toggle="on" aria-pressed={on} onClick={() => onPick(true)}>{t('reorgOn')}</button>
-      </span>
-    </div>
-  );
-}
-
 export function DocsPanel({ subject, navigate, travelFromCascade, closeCascade }: CascadeContext) {
   const { t } = useDeskLexicon();
   const nameOf = useProjectName();
   const here = useWhereSheIs(subject.entry);
-  const settings = useWritingSettings();
   const [sort, setSort] = useState<RecentSort>('changed');
   const flux = useTheme() === 'flux';
   const recent = sortRecent<{ e: JournalEntry; title: string; words: number; ids?: string[] }>(flux ? recentByDoc(t) : recentDocs().map((e) => ({ e, title: titleOf(e, t), words: wordCount(e.text) })), sort);
@@ -173,7 +159,7 @@ export function DocsPanel({ subject, navigate, travelFromCascade, closeCascade }
           </ul>
         </section>
       )}
-      <NewDoors onBlank={() => go({})} onGuide={() => setGuideOpen(true)} onBoard={() => go({ kind: 'board' })} onMake={makeFromDoor} />
+      <NewDoors onBlank={() => go({})} onGuide={() => setGuideOpen(true)} onMake={makeFromDoor} />
       {guideOpen && <GuidePanel onStart={(p) => startFromGuide(p)} onStartGuided={(p) => startFromGuide(p, true)} onClose={() => setGuideOpen(false)} />}
       <section className="wz-reorg-group" data-reorg-group="recent" aria-label={t('reorgRecent')}>
         <div className="wz-reorg-group-head wz-reorg-recent-head">
@@ -199,11 +185,6 @@ export function DocsPanel({ subject, navigate, travelFromCascade, closeCascade }
           })}
         </ul>
       </section>
-      <section className="wz-reorg-group" data-reorg-group="defaults" aria-label={t('reorgDefaults')}>
-        <div className="wz-reorg-group-head">{t('reorgDefaults')}</div>
-        <Toggle id="progress" label={t('reorgProgressBars')} on={settings.instrumentsOn} onPick={(on) => setWritingSettings({ instrumentsOn: on })} t={t} />
-      </section>
-      {subject.entry.pageType !== 'board' && <SessionGroup stage={pageStageOf(subject.entry)} />}
     </div>
   );
 }

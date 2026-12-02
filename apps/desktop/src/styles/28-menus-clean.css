@@ -20,3 +20,6 @@
   .wz-back-asset:hover :is(.wz-back-beside, .wz-back-topart-wrap, .wz-links-x), .wz-back-asset:focus-within :is(.wz-back-beside, .wz-back-topart-wrap, .wz-links-x),
   .wz-back-boardhead:hover :is(.wz-back-beside, .wz-back-topart-wrap, .wz-back-openboard, .wz-links-x), .wz-back-boardhead:focus-within :is(.wz-back-beside, .wz-back-topart-wrap, .wz-back-openboard, .wz-links-x){ opacity:1; }
 }
+
+/* PAGE DEFAULTS and THE SESSION in Settings (reorg/panels/SettingsMore.tsx): their rows carry the rail's own 14px side padding, and the Settings panel already has it */
+.wz-settings-more{ margin:0 -14px; display:flex; flex-direction:column; }

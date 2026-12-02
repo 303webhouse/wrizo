@@ -295,7 +295,9 @@ await withHarness(async (app) => {
   // ---- HOW IT LOOKS AND READS ------------------------------------------------------------------------------------------------------------
   await section(['SL-ORANGE2', 'MUT-SL-ORANGE', 'SL-TARGETS'], async () => {
     await open('sl-1');
-    await ev("document.querySelector('[data-reorg-rail] [data-category=\"reorg-docs\"]')?.click(); null");
+    // PARKED 2026-12-02 (POLISH, the Pages pop-out move: Page defaults and the Session are SETTINGS' now and "+ New Board" is the Boards pop-out's own door, Nick's yes Nov 30; Fable's Dec 2 12:56 pm entry). The line as it stood, verbatim; live successor below:
+    // await ev("document.querySelector('[data-reorg-rail] [data-category=\"reorg-docs\"]')?.click(); null");
+    await ev("document.querySelector('[data-reorg-rail] [data-category=\"settings\"]')?.click(); null");
     await sleep(700);
     // SUPERSEDED (Nick, Nov 30, claude/nov30-review-plan.md section 5: drop the orange block and the blue underline; one orange line on the left marks what is selected, and a boxed tab turns only its left side). The original, verbatim:
     // const SCAN = `(() => { const O = /rgba?\\(\\s*255,\\s*152,\\s*0/; const bad = []; const allowed = (e) => e.closest('.flux-block-caret, .mode-pfill, .mode-pfill-sparks, [data-uplink], [data-flux-mark], .wz-logo, .wz-mark, .splash-mark, .brand-mark, .flux5-appmark') || e.closest('[aria-current]');
@@ -357,9 +359,13 @@ await withHarness(async (app) => {
   await section(['SL-PROGRESS'], async () => {
     await open('sl-1');
     const tw = await ev("[...document.querySelectorAll('.typewriter-toggle')].filter((e) => { const s = getComputedStyle(e), r = e.getBoundingClientRect(); return s.display !== 'none' && s.visibility !== 'hidden' && r.width > 0; }).length");
-    await ev("document.querySelector('[data-reorg-rail] [data-category=\"reorg-docs\"]')?.click(); null");
+    // PARKED 2026-12-02 (POLISH, the Pages pop-out move: Page defaults and the Session are SETTINGS' now and "+ New Board" is the Boards pop-out's own door, Nick's yes Nov 30; Fable's Dec 2 12:56 pm entry). The three lines as they stood, verbatim; live successor below:
+    // await ev("document.querySelector('[data-reorg-rail] [data-category=\"reorg-docs\"]')?.click(); null");
+    // await sleep(600);
+    // if (!(await ev("!!document.querySelector('[data-reorg-default=\"progress\"]')"))) { await ev("document.querySelector('.wz-cascade-panel [data-session-fold]')?.click(); null"); await sleep(350); }
+    await ev("document.querySelector('[data-reorg-rail] [data-category=\"settings\"]')?.click(); null");
     await sleep(600);
-    if (!(await ev("!!document.querySelector('[data-reorg-default=\"progress\"]')"))) { await ev("document.querySelector('.wz-cascade-panel [data-session-fold]')?.click(); null"); await sleep(350); }
+    if (!(await ev("!!document.querySelector('[data-reorg-default=\"progress\"]')"))) { await ev("document.querySelector('.wz-cascade-panel [data-defaults-fold]')?.click(); null"); await sleep(350); }
     const READ = "(() => { const on = document.querySelector('[data-reorg-default=\"progress\"] [data-toggle=on]'), off = document.querySelector('[data-reorg-default=\"progress\"] [data-toggle=off]'); return on && off ? { on: on.getAttribute('aria-pressed'), off: off.getAttribute('aria-pressed'), stored: (JSON.parse(localStorage.getItem('wrizo-writing-settings') || '{}')).instrumentsOn } : null; })()";
     const start = await ev(READ);
     await ev("document.querySelector('[data-reorg-default=\"progress\"] [data-toggle=off]')?.click(); null");

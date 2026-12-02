@@ -116,7 +116,9 @@ try { await withHarness(async (app) => {
   const wire = await watch(1000, 4500);
   ok('WIRE nothing in Wire In', wire.length === 0, J({ beats: wire.length }));
 
-  const session = async () => { await ev("document.querySelector('[data-reorg-rail] [data-category=\"reorg-docs\"]')?.click(); true"); await sleep(500); await ev("document.querySelector('[data-reorg-group=\"session\"] [data-session-fold]')?.click(); true"); await sleep(500); };
+  // PARKED 2026-12-02 (POLISH, the Pages pop-out move: Page defaults and the Session are SETTINGS' now and "+ New Board" is the Boards pop-out's own door, Nick's yes Nov 30; Fable's Dec 2 12:56 pm entry). The line as it stood, verbatim; live successor below:
+  // const session = async () => { await ev("document.querySelector('[data-reorg-rail] [data-category=\"reorg-docs\"]')?.click(); true"); await sleep(500);
+  const session = async () => { await ev("document.querySelector('[data-reorg-rail] [data-category=\"settings\"]')?.click(); true"); await sleep(500); await ev("document.querySelector('[data-reorg-group=\"session\"] [data-session-fold]')?.click(); true"); await sleep(500); };
   const ROWS = "(() => { const g = document.querySelector('[data-reorg-group=\"session\"]'); if (!g) return null; const rows = [...g.querySelectorAll('[data-session-row]')].map((e) => e.getAttribute('data-session-row')); const row = g.querySelector('[data-session-row=\"tears\"]'); const hint = g.querySelector('[data-session-hint=\"tears\"]'); const saved = (JSON.parse(localStorage.getItem('wrizo-reorg-prefs') || '{}').screenTears) || null; return { rows, label: row ? row.querySelector('.wz-reorg-default-label').textContent : null, hint: hint ? hint.textContent : null, pressed: row ? [...row.querySelectorAll('button')].map((b) => b.getAttribute('aria-pressed')) : null, disabled: row ? [...row.querySelectorAll('button')].map((b) => b.disabled) : null, line: row ? getComputedStyle(row).borderBottomWidth : null, saved: saved && saved.on }; })()";
   await open();
   await session();

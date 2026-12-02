@@ -38,7 +38,9 @@ async function boxSet(app) {
 
 // the Session in PAGES (spec section 7; POLISH's shared SessionGroup on train J): PAGES open, the Session unfolded
 async function session(app) {
-  await app.evalJs(`${door('reorg-docs')}?.click(); null`); await sleep(800);
+  // PARKED 2026-12-02 (POLISH, the Pages pop-out move: Page defaults and the Session are SETTINGS' now and "+ New Board" is the Boards pop-out's own door, Nick's yes Nov 30; Fable's Dec 2 12:56 pm entry). The line as it stood, verbatim; live successor below:
+  // await app.evalJs(`${door('reorg-docs')}?.click(); null`); await sleep(800);
+  await app.evalJs(`${door('settings')}?.click(); null`); await sleep(800);
   await app.evalJs("document.querySelector('.wz-cascade-panel [data-session-fold]')?.click(); null"); await sleep(500);
   await app.evalJs("document.querySelector('.wz-cascade-panel [data-reorg-group=\"session\"]')?.scrollIntoView({ block: 'nearest' }); null"); await sleep(300);
   await app.mouseMove(900, 400); await sleep(400);

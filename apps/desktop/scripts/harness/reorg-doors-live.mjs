@@ -110,7 +110,9 @@ async function suite(app, theme) {
     && Math.round(cards[1].x - cards[0].x) === 134 && Math.round(cards[2].y - cards[0].y) === 134;
   ok('REST: six door cards, 122 x 124, in two columns 12 px apart and 10 px between rows' + tag, J(cards.map((c) => c.id)) === J(['blank', 'story', 'script', 'paper', 'work', 'guide']) && geo, cards);
   const rest = await read(app, 'window.__d.rest()');
-  ok('REST: at 1366 x 768 all six cards, More and New Board are in view, with no ticks row' + tag, rest.six === 6 && rest.more && !rest.row && rest.board, rest);
+  // PARKED 2026-12-02 (POLISH, the Pages pop-out move: Page defaults and the Session are SETTINGS' now and "+ New Board" is the Boards pop-out's own door, Nick's yes Nov 30; Fable's Dec 2 12:56 pm entry). The line as it stood, verbatim; live successor below:
+  // ok('REST: at 1366 x 768 all six cards, More and New Board are in view, with no ticks row' + tag, rest.six === 6 && rest.more && !rest.row && rest.board, rest);
+  ok('REST [successor]: at 1366 x 768 all six cards and More are in view, with no ticks row, and no New Board (it is the Boards pop-out\'s door now)' + tag, rest.six === 6 && rest.more && !rest.row && !rest.board, rest);
   const ratios = await read(app, 'window.__d.contrast()');
   ok('FLOOR: every card word and hint reads 4.5:1 or better' + tag, ratios.length >= 12 && ratios.every((r) => r >= 4.5), ratios);
 
@@ -125,7 +127,9 @@ async function suite(app, theme) {
     && after.find((c) => c.id === 'story').expanded === 'true' && after.find((c) => c.id === 'script').expanded === 'false'
     && story.y > after[1].b - 1 && after[2].y > story.y && J(pageStory) === J(page0), { story, page0, pageStory });
   const stillTicks = await read(app, 'window.__d.rest()');
-  ok('OPEN: with a door open New Board stays in view' + tag, stillTicks.board, stillTicks);
+  // PARKED 2026-12-02 (POLISH, the Pages pop-out move: Page defaults and the Session are SETTINGS' now and "+ New Board" is the Boards pop-out's own door, Nick's yes Nov 30; Fable's Dec 2 12:56 pm entry). The line as it stood, verbatim; live successor below:
+  // ok('OPEN: with a door open New Board stays in view' + tag, stillTicks.board, stillTicks);
+  ok('OPEN [successor]: with a door open More stays in view' + tag, stillTicks.more, stillTicks);
   await press(app, '[data-door="script"]');
   const script = await read(app, 'window.__d.list()');
   await key(app, 'Escape');
@@ -203,12 +207,18 @@ async function suite(app, theme) {
   await press(app, '[data-new-kind="blank"]'); await sleep(1200);
   const blank = await read(app, 'location.hash');
   await backTo(app, id);
-  await press(app, '[data-new-kind="board"]'); await sleep(1200);
+  // PARKED 2026-12-02 (POLISH, the Pages pop-out move: Page defaults and the Session are SETTINGS' now and "+ New Board" is the Boards pop-out's own door, Nick's yes Nov 30; Fable's Dec 2 12:56 pm entry). The line as they stood, verbatim; live successor below:
+  // await press(app, '[data-new-kind="board"]'); await sleep(1200);
+  // const board = await read(app, 'location.hash');
+  await read(app, 'document.querySelector(\'[data-reorg-rail] [data-category="plan"]\').click()'); await sleep(900);
+  await press(app, '.wz-cascade-panel .wz-cascade-action-door'); await sleep(1200);
   const board = await read(app, 'location.hash');
   await backTo(app, id);
   await press(app, '[data-new-kind="guide"]'); await sleep(900);
   const guide = await read(app, '!!document.querySelector("[data-guide-panel], .wz-guide-panel, [role=dialog]")');
-  ok('OTHER: Blank opens an unborn page, New Board an unborn board, Guide its panel' + tag, /#\/page\/new\?/.test(blank) && !/kind=board/.test(blank) && /kind=board/.test(board) && guide, { blank, board, guide });
+  // PARKED 2026-12-02 (POLISH, the Pages pop-out move: Page defaults and the Session are SETTINGS' now and "+ New Board" is the Boards pop-out's own door, Nick's yes Nov 30; Fable's Dec 2 12:56 pm entry). The line as it stood, verbatim; live successor below:
+  // ok('OTHER: Blank opens an unborn page, New Board an unborn board, Guide its panel' + tag, /#\/page\/new\?/.test(blank) && !/kind=board/.test(blank) && /kind=board/.test(board) && guide, { blank, board, guide });
+  ok('OTHER [successor]: Blank opens an unborn page, the Boards pop-out\'s New Board door an unborn board, Guide its panel' + tag, /#\/page\/new\?/.test(blank) && !/kind=board/.test(blank) && /kind=board/.test(board) && guide, { blank, board, guide });
 }
 
 async function still(app, theme) {
@@ -263,7 +273,9 @@ async function wide(app, theme, width, height) {
   await origin(app, theme);
   await frame(app, `doors-${theme}-${width}-rest`);
   const rest = await read(app, 'window.__d.rest()');
-  ok(`REST: at ${width} x ${height} all six cards, More and New Board are in view, with no ticks row [${theme}]`, rest.six === 6 && rest.more && !rest.row && rest.board, rest);
+  // PARKED 2026-12-02 (POLISH, the Pages pop-out move: Page defaults and the Session are SETTINGS' now and "+ New Board" is the Boards pop-out's own door, Nick's yes Nov 30; Fable's Dec 2 12:56 pm entry). The line as it stood, verbatim; live successor below:
+  // ok(`REST: at ${width} x ${height} all six cards, More and New Board are in view, with no ticks row [${theme}]`, rest.six === 6 && rest.more && !rest.row && rest.board, rest);
+  ok(`REST [successor]: at ${width} x ${height} all six cards and More are in view, with no ticks row and no New Board [${theme}]`, rest.six === 6 && rest.more && !rest.row && !rest.board, rest);
   await move(app, '[data-door="script"]'); await sleep(700);
   await frame(app, `doors-${theme}-${width}-hover`);
   await press(app, '[data-door="story"]');
