@@ -118,7 +118,7 @@ try { await withHarness(async (app) => {
   for (let i = 1; i < run.length; i += 1) { const [t1, o1, g1] = run[i], [, o0, g0] = run[i - 1]; if (Math.abs(o1 - o0) >= 0.3 || Math.abs(lum(g1) - lum(g0)) >= 0.02) steps.push(t1); if (o1 > o0 + 1e-9 || lum(g1) > lum(g0) + 1e-9) rises += 1; }
   const worst = steps.reduce((m, t1) => Math.max(m, steps.filter((u) => u >= t1 && u < t1 + 1000).length), 0);
   ok('SP8 the flash law: two single steps down (3.9 s and 4.25 s), none up, never three changes in a second', run.length > 90 && steps.length === 2 && rises === 0 && worst < 3, { steps, rises, worst, samples: run.length });
-  const rest = await snap(3800);
+  const rest = await snap(3870);   // after the tear (3.4 to 3.85 s), before the brownout
   await open();
   await soft('!!document.querySelector(".wz-flux5")');
   const first = await at(0), mid = await at(1000), wired = await at(3000), before = await at(3300), late = await at(DONE - 100), end = await at(DONE + 1);
