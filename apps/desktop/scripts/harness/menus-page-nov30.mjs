@@ -36,7 +36,7 @@ const rightClick = (app, on) => app.evalJs(`(() => {
   const ed = document.querySelector('.forward-only-editor'); const s = window.getSelection();
   const r = s.rangeCount ? s.getRangeAt(0) : null; const b = r ? [...r.getClientRects()][0] : null;
   const er = ed.getBoundingClientRect();
-  const x = b && ${on} ? b.left + b.width / 2 : er.left + 10, y = b && ${on} ? b.top + b.height / 2 : er.bottom - 6;
+  const x = b && ${on} ? b.left + b.width / 2 : er.right - 12, y = b ? b.top + b.height / 2 : er.top + 10;
   const ev = new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: x, clientY: y, button: 2 });
   return !ed.dispatchEvent(ev); })()`);
 const key = (app, how) => app.evalJs(`(() => { const ed = document.querySelector('.forward-only-editor'); const ev = new KeyboardEvent('keydown', ${how === 'f10' ? "{ key: 'F10', shiftKey: true, bubbles: true, cancelable: true }" : "{ key: 'ContextMenu', bubbles: true, cancelable: true }"}); return !ed.dispatchEvent(ev); })()`);
@@ -46,6 +46,14 @@ async function open(app, theme, mode) {
   await app.reload();
   await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'the page', timeout: 20000 }).catch(() => {});
   await sleep(1200);
+}
+
+// the plain words, put back from the Desk (a route with no flush handler: the harness seeding law), then the page in `mode`
+async function fresh(app, theme, mode) {
+  await app.evalJs("history.replaceState(null, '', '/#/'); null"); await app.reload();
+  await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'Desk', timeout: 20000 }).catch(() => {});
+  await app.evalJs("window.wrizoPatchEntry('pg-1', { text: 'Alpha beta gamma delta epsilon.' }); window.wrizoFlushNow(); null");
+  await open(app, theme, mode);
 }
 
 await withHarness(async (app) => {
@@ -64,11 +72,7 @@ await withHarness(async (app) => {
   })()`);
 
   for (const [theme, name] of THEMES) {
-    // each theme reads plain words: Bold (P2, last) marks them, so the text is put back from the Desk, a route with no flush handler (the harness seeding law)
-    await app.evalJs("history.replaceState(null, '', '/#/'); null"); await app.reload();
-    await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'Desk', timeout: 20000 }).catch(() => {});
-    await app.evalJs("window.wrizoPatchEntry('pg-1', { text: 'Alpha beta gamma delta epsilon.' }); window.wrizoFlushNow(); null");
-    await open(app, theme, 'drafting');
+    await fresh(app, theme, 'drafting');
     const page0 = await app.evalJs(PAGE);
 
     await select(app, 0, 10); await sleep(300);             // "Alpha beta"
@@ -76,8 +80,13 @@ await withHarness(async (app) => {
     const list = await app.evalJs(LIST);
     ok(`P1 [${name}]: a right-click on two selected words opens Bold, Italic, Underline, and the page never moved`,
       cancelled && list.length === 3 && /^Bold/.test(list[0]) && /^Italic/.test(list[1]) && /^Underline/.test(list[2]) && same(await app.evalJs(PAGE), page0), { cancelled, list });
-    await esc(app); await sleep(300);
+    // the same menu, Bold picked (the bar's B through the bar's door)
+    await app.evalJs("[...document.querySelectorAll('.wz-ctx [role=\"menuitem\"]')].find((b) => /^Bold/.test(b.textContent || ''))?.click(); null"); await sleep(700);
+    const text = await app.evalJs(TEXT_OF);
+    ok(`P2 [${name}]: Bold from the menu wraps those words, as the bar's B does`, /\*\*Alpha beta\*\*/.test(text || '') && /gamma delta epsilon\.$/.test(text || ''), { text, list });
 
+    // Bold marked the words and split the editor's text: the plain-word cases start from fresh words
+    await fresh(app, theme, 'drafting');
     await select(app, 0, 5); await sleep(300);              // one word
     const one = await rightClick(app, true); await sleep(300);
     const oneOpen = await app.evalJs("!!document.querySelector('.wz-ctx')");
@@ -105,14 +114,6 @@ await withHarness(async (app) => {
     const fw = await rightClick(app, true); await sleep(300);
     const fwOpen = await app.evalJs("!!document.querySelector('.wz-ctx')");
     ok(`P5 [${name}]: in Free Write a selection keeps the browser's menu (there is no format there)`, !fw && !fwOpen, { fw, fwOpen });
-
-    // P2 last: Bold marks the words
-    await open(app, theme, 'drafting');
-    await select(app, 0, 10); await sleep(300);
-    await rightClick(app, true); await sleep(400);
-    await app.evalJs("[...document.querySelectorAll('.wz-ctx [role=\"menuitem\"]')].find((b) => /^Bold/.test(b.textContent || ''))?.click(); null"); await sleep(600);
-    const text = await app.evalJs(TEXT_OF);
-    ok(`P2 [${name}]: Bold from the menu wraps those words, as the bar's B does`, /\*\*Alpha beta\*\*/.test(text || '') && /gamma delta epsilon\.$/.test(text || ''), { text });
 
   }
 });
