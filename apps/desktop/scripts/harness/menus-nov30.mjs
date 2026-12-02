@@ -1,0 +1,109 @@
+// ONE MENU PER ROW: a right-click opens the same menu as the row's three dots (POLISH; Nick, Dec 1, "defaults"; Fable's 10:47 am and 2:38 pm entries; claude/nov30-review-plan.md section 4).
+// Read live in each theme on the redesign as it ships (?reorg=1), at 1366 x 768. Step 1: the rail's Pages (Recent) and Shelf rows, and the Page's own place.
+//
+//   M1  every Page row of Recent has one quiet "more" button (and the Shelf's rows too), with a name that says whose it is
+//   M2  a right-click on the row opens the SAME list as the button (open, pin, trash; the Shelf's adds "Add to a project")
+//   M3  the menu key and Shift+F10, on the row's open button, open that list too
+//   M4  Esc closes it and the page never moved (PAGE IS PRIMARY: it is an overlay)
+//   M5  a press on a list item acts: Pin pins the row (and says Unpin next time)
+//   M6  not a word of any stored page changed
+//
+// Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/menus-nov30.mjs
+import { withHarness } from '../runtime-verify.mjs';
+
+const checks = [];
+const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const THEMES = [['plateau', 'Arbor'], ['flux', 'Flux'], ['machina', 'Machina']];
+
+const TEXTS = "(JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]')).map((e) => [e.id, e.text]).sort()";
+const PAGE = "(() => { const e = document.querySelector('.mode-page'); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); })()";
+const ROW = (id) => `.wz-reorg-list-row[data-entry-id="${id}"]`;
+const LIST = "[...document.querySelectorAll('.wz-ctx [role=\"menuitem\"]')].map((b) => (b.textContent || '').trim())";
+const click = (app, sel) => app.evalJs(`(() => { const b = document.querySelector(${JSON.stringify(sel)}); if (!b) return false; b.click(); return true; })()`);
+const esc = (app) => app.evalJs("window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); null");
+const rightClick = (app, sel) => app.evalJs(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return false; const r = e.getBoundingClientRect(); e.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: r.left + 20, clientY: r.top + 10, button: 2 })); return true; })()`);
+const menuKey = (app, sel, how) => app.evalJs(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return false; e.focus(); e.dispatchEvent(new KeyboardEvent('keydown', ${how === 'f10' ? "{ key: 'F10', shiftKey: true, bubbles: true, cancelable: true }" : "{ key: 'ContextMenu', bubbles: true, cancelable: true }"})); return true; })()`);
+
+async function open(app, theme, door) {
+  await app.evalJs(`window.wrizoTheme.set('${theme}'); history.replaceState(null, '', '/?reorg=1#/page/mn-a'); null`);
+  await app.reload();
+  await app.waitFor("!!document.querySelector('.reorg-top')", { label: 'the page', timeout: 20000 }).catch(() => {});
+  await sleep(1200);
+  await click(app, `[data-reorg-rail] [data-category="${door}"]`);
+  await sleep(900);
+}
+
+await withHarness(async (app) => {
+  await app.emulateDpr(1, 1366, 768);
+  await app.goto('/');
+  await app.evalJs("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); null");
+  await app.reload();
+  await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'Desk' });
+  await app.evalJs(`(() => {
+    const W = window;
+    const d = W.wrizoCreateDrawer('Grants');
+    const p = W.wrizoCreateProject('Budget'); W.wrizoSetProjectDrawer(p.id, d.id);
+    W.wrizoCreateJournalPage({ id: 'mn-a', text: 'A project page.', createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'project', projectId: p.id, orderIndex: 0 });
+    W.wrizoCreateJournalPage({ id: 'mn-b', text: 'A second project page.', createdAt: '2026-04-02T00:00:00.000Z', source: 'page', origin: 'project', projectId: p.id, orderIndex: 1 });
+    W.wrizoCreateJournalPage({ id: 'mn-s', text: 'A loose page.', createdAt: '2026-04-03T00:00:00.000Z', source: 'page', origin: null, shelved: true });
+    W.wrizoFlushNow();
+    return true;
+  })()`);
+  const before = await app.evalJs(TEXTS);
+
+  for (const [theme, name] of THEMES) {
+    // Pages: the Recent rows
+    await open(app, theme, 'reorg-docs');
+    const rowSel = ROW('mn-b');
+    const btn = `${rowSel} [data-row-more="mn-b"]`;
+    const n = await app.evalJs(`document.querySelectorAll('.wz-reorg-recent-rows .wz-row-more').length`);
+    const named = await app.evalJs(`document.querySelector(${JSON.stringify(btn)})?.getAttribute('aria-label') || ''`);
+    ok(`M1 [${name}]: every Recent row has one "more" button, named for its row`, n >= 2 && n === (await app.evalJs("document.querySelectorAll('.wz-reorg-recent-rows > li').length")) && /second project page/i.test(named), { n, named });
+
+    const page0 = await app.evalJs(PAGE);
+    await click(app, btn); await sleep(400);
+    const byButton = await app.evalJs(LIST);
+    await esc(app); await sleep(300);
+    await rightClick(app, `${rowSel} .wz-reorg-list-open`); await sleep(400);
+    const byRight = await app.evalJs(LIST);
+    await esc(app); await sleep(300);
+    ok(`M2 [${name}]: a right-click opens the same list as the button (open, pin, trash)`, byButton.length === 3 && same(byButton, byRight) && /^Open/.test(byButton[0]) && /^Pin/.test(byButton[1]) && /^Trash/.test(byButton[2]), { byButton, byRight });
+
+    await menuKey(app, `${rowSel} .wz-reorg-list-open`, 'key'); await sleep(400);
+    const byKey = await app.evalJs(LIST);
+    await esc(app); await sleep(300);
+    await menuKey(app, `${rowSel} .wz-reorg-list-open`, 'f10'); await sleep(400);
+    const byF10 = await app.evalJs(LIST);
+    ok(`M3 [${name}]: the menu key and Shift+F10 open that list too`, byButton.length === 3 && same(byKey, byButton) && same(byF10, byButton), { byKey, byF10 });
+
+    const shown = await app.evalJs("!!document.querySelector('.wz-ctx')");
+    await esc(app); await sleep(300);
+    const gone = await app.evalJs("!document.querySelector('.wz-ctx')");
+    ok(`M4 [${name}]: Esc closes it, and the page never moved`, shown && gone && same(await app.evalJs(PAGE), page0), { shown, gone, page0 });
+
+    await click(app, btn); await sleep(400);
+    await app.evalJs("[...document.querySelectorAll('.wz-ctx [role=\"menuitem\"]')].find((b) => /^Pin/.test(b.textContent || ''))?.click(); null"); await sleep(600);
+    await click(app, btn); await sleep(400);
+    const after = await app.evalJs(LIST);
+    await esc(app); await sleep(300);
+    ok(`M5 [${name}]: Pin pins the row, and the list then says Unpin`, /^Unpin/.test(after[1] || ''), after);
+    await click(app, btn); await sleep(300);
+    await app.evalJs("[...document.querySelectorAll('.wz-ctx [role=\"menuitem\"]')].find((b) => /^Unpin/.test(b.textContent || ''))?.click(); null"); await sleep(500);
+
+    // the Shelf: loose pages
+    await open(app, theme, 'reorg-unfiled');
+    const sbtn = `${ROW('mn-s')} [data-row-more="mn-s"]`;
+    await click(app, sbtn); await sleep(400);
+    const shelf = await app.evalJs(LIST);
+    await esc(app); await sleep(300);
+    ok(`M2 [${name}]: the Shelf's row holds the same, with "Add to a project" between pin and trash`, shelf.length === 4 && /^Open/.test(shelf[0]) && /^(Pin)/.test(shelf[1]) && /project/i.test(shelf[2]) && /^Trash/.test(shelf[3]), shelf);
+  }
+  ok('M6: not a word of any stored page changed', same(await app.evalJs(TEXTS), before));
+});
+
+let bad = 0;
+for (const c of checks) { console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  -- ${c.detail.slice(0, 500)}`}`); if (!c.pass) bad += 1; }
+console.log(bad ? `\nMENUS-NOV30 VERIFY: FAIL - ${bad}/${checks.length} failed` : `\nMENUS-NOV30 VERIFY: PASS (${checks.length} checks)`);
+process.exit(bad || !checks.length ? 1 : 0);

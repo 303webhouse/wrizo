@@ -1,0 +1,6 @@
+/* THE MENU CLEAN-UP (Nov 30 review, section 4): a row shows its quiet icons on hover or focus, and a pointer-less screen shows them always (the row menu is reachable by the menu key too). */
+@media (hover:hover){
+  .wz-reorg-list-row .wz-row-more{ opacity:0; transition:opacity .12s; }
+  .wz-reorg-list-row:hover .wz-row-more, .wz-reorg-list-row:focus-within .wz-row-more, .wz-reorg-list-row[aria-current] .wz-row-more, .wz-row-more:focus-visible{ opacity:1; }
+}
+.wz-reorg-list-row .wz-row-more{ letter-spacing:1px; }
