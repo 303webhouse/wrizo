@@ -1,7 +1,7 @@
 // SEARCH WORDS (PRESETS-B item 5, Nov 23; the PRESETS load sheet v2, section 5, copied word for word - Fable: "the team's calls S1-S4 are accepted"). They let a writer find a preset, a structure or a deck by a word that is not its name ("dissertation" finds Thesis or Dissertation).
 // They are never shown: they only match what she types (the search box itself is build item 8, More; this stores the words beside each item, ready). The sheet's rules: all lower case; a word or a short phrase; an item's own name is not repeated (it always matches);
 // no product or brand name and no how-to book title (S2); a person's surname only where that item's "?" already credits them (S3); never a word that promises what the item does not do. Keyed by the item's own id: a preset's (reorg/docKinds.ts), a plan structure's
-// (reorg/backMenu/planPresets.ts), a deck's (decks/library). 38 presets, 15 structures and 22 decks are built; the four GATED items keep their words ready and are attached to nothing the app builds (S1: 79 items in all, not the whole catalogue).
+// (reorg/backMenu/planPresets.ts), a deck's (decks/library). 54 presets, 15 structures and 22 decks are built; the four GATED items keep their words ready and are attached to nothing the app builds (S1: 79 items in all, not the whole catalogue).
 // Results should show the kind and the family beside the name, because names repeat (there are two presets named Feature; a preset, a structure and a deck can share one name): finding-presets.md section 5, build item 8's.
 
 export type SearchKind = 'preset' | 'structure' | 'deck';
@@ -42,6 +42,23 @@ export const PRESET_SEARCH: Readonly<Record<string, readonly string[]>> = {
   "op-ed": ["opinion", "opinion piece", "editorial", "commentary"],
   profile: ["portrait", "interview piece", "person"],
   explainer: ["explain", "how it works", "background", "questions and answers"],
+  // THE SECOND WAVE (Dec 1; load-sheet-wave-2.md section 4.1, copied by script)
+  investigation: ["investigative", "exposé", "watchdog", "accountability"],
+  column: ["opinion column", "weekly column", "columnist", "commentary"],
+  "lesson-plan": ["lesson", "teaching", "class plan", "teacher"],
+  "series-bible": ["show bible", "tv bible", "series pitch", "pitch document"],
+  "podcast-episode": ["podcast", "audio", "episode script", "show notes"],
+  "poetry-collection": ["poems", "book of poems", "poetry manuscript"],
+  "linked-stories": ["story collection", "short story collection", "story cycle", "novel in stories"],
+  "memoir-in-essays": ["essay collection", "personal essays", "linked essays"],
+  "nonfiction-book": ["book", "manuscript", "chapters", "popular nonfiction"],
+  "case-study": ["customer story", "success story", "client story"],
+  "nonfiction-book-proposal": ["book proposal", "book pitch", "agent", "comp titles"],
+  "cover-letter": ["job application", "application letter", "applying"],
+  bio: ["about me", "author bio", "speaker bio", "short bio"],
+  "project-brief": ["brief", "creative brief", "kickoff", "scope"],
+  "press-release": ["news release", "media release", "announcement"],
+  faq: ["frequently asked questions", "questions and answers", "help page"],
   "screenplay-feature": ["screenplay", "film script", "movie", "script"],
   "tv-half-hour": ["sitcom", "comedy pilot", "tv script", "teleplay", "episode"],
   "tv-hour": ["drama pilot", "tv script", "teleplay", "episode"],

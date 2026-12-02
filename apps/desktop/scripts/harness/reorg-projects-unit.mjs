@@ -116,7 +116,9 @@ for (const law of Object.keys(LAWS)) { const [pass, detail] = run(law, SRC); ok(
 
 const swap = (file, a, b) => ({ ...SRC, [file]: SRC[file].split(a).join(b) });
 const MUTANTS = [
-  ['a type uses a preset the app does not have', 'PIECES', () => swap('types', "preset: 'blog-post'", "preset: 'column'")],
+  // PARKED (PRESETS-B, Dec 1, the second wave: Column is a preset the app has now, so the mutant names one it does not, Zine). The original, verbatim:
+  //>['a type uses a preset the app does not have', 'PIECES', () => swap('types', "preset: 'blog-post'", "preset: 'column'")],
+  ['a type uses a preset the app does not have', 'PIECES', () => swap('types', "preset: 'blog-post'", "preset: 'zine'")],
   ['a Section of the World Bible goes', 'ARRIVES', () => swap('types', "'Open Questions'", "'Open'")],
   ['an answer with no type is shown', 'PATHS', () => swap('guide', 'has(row.type)', 'true')],
   ["the Series Arc is not the Plan", 'PLAN', () => swap('types', 'plan: { page: 1, board: 0 }', 'plan: { page: 0, board: 1 }')],

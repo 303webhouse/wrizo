@@ -81,7 +81,11 @@ function suite(src) {
         if (a.next.kind === 'question') go(a.next, false, trail + '/' + a.id);
       }
     };
+    // PARKED (PRESETS-B, Dec 1, the second wave: the live Guide has no thin question now, Fable, Dec 1 8:52 pm). The original, verbatim:
+    //>go(tree, true, '');
     go(tree, true, '');
+    // [successor] the live tree has no one-answer question left (the app has the answers it held back), so the law is read on an app without Poetry Collection and Cover Letter too, where the Poem and Grant questions are thin
+    go(m.guideTree({ presets: new Set([...m.LIVE.presets].filter((id) => id !== 'poetry-collection' && id !== 'cover-letter')), structures: m.LIVE.structures }), true, '');
     const leaves = m.allPaths(m.LIVE, tree);
     const everyShownLeads = [...tree.answers, ...tree.more].every((a) => leaves.some((l) => l.path[0] === a.id));
     return { pass: bad.length === 0 && everyShownLeads, detail: J({ bad: bad.slice(0, 6), everyShownLeads }) };
@@ -103,7 +107,9 @@ function suite(src) {
       'paper/lab/not-sure': ['lab-report', null, null, ['class-essay', null]],
       'research/thesis/apa': ['thesis-or-dissertation', null, 'apa', null],
       'research/paper/chicago': ['academic-research', null, 'chicago', null],
-      'essay/book': ['memoir', null, null, null],
+      // PARKED (PRESETS-B, Dec 1, the second wave: Podcast Episode, Poetry Collection, Memoir in Essays and Cover Letter are in the app, so the Guide draws the answers it held back, Fable, Dec 1 8:52 pm). The original, verbatim:
+      //>'essay/book': ['memoir', null, null, null],
+      'essay/book': ['memoir', null, null, ['memoir-in-essays', null]],
       // CHANGED: the landing was not in the app, so its alternative is the landing (with no alternative)
       'story/book/puzzle': ['novel', 'seven', null, null],
       'story/book/two': ['novel', 'three', null, null],
@@ -111,9 +117,18 @@ function suite(src) {
       'paper/comparison/chicago': ['class-essay', null, 'chicago', null],
       'paper/not-sure/apa': ['class-essay', null, 'apa', null],
       // DROPPED then SKIPPED: a question left with one answer is not asked
-      'poem': ['poem', null, null, null],
-      'grant': ['grant-application', null, null, null],
-      'essay/essay': ['personal-essay', null, null, null],
+      // PARKED (PRESETS-B, Dec 1, the second wave: Podcast Episode, Poetry Collection, Memoir in Essays and Cover Letter are in the app, so the Guide draws the answers it held back, Fable, Dec 1 8:52 pm). The original, verbatim:
+      //>'poem': ['poem', null, null, null],
+      'poem/one': ['poem', null, null, null],
+      'poem/group': ['poetry-collection', null, null, null],
+      // PARKED (PRESETS-B, Dec 1, the second wave: Podcast Episode, Poetry Collection, Memoir in Essays and Cover Letter are in the app, so the Guide draws the answers it held back, Fable, Dec 1 8:52 pm). The original, verbatim:
+      //>'grant': ['grant-application', null, null, null],
+      'grant/foundation': ['grant-application', null, null, null],
+      'grant/job': ['cover-letter', null, null, null],
+      // PARKED (PRESETS-B, Dec 1, the second wave: Podcast Episode, Poetry Collection, Memoir in Essays and Cover Letter are in the app, so the Guide draws the answers it held back, Fable, Dec 1 8:52 pm). The original, verbatim:
+      //>'essay/essay': ['personal-essay', null, null, null],
+      'essay/essay/one-thread': ['personal-essay', null, null, ['memoir-in-essays', null]],
+      'essay/essay/several-threads': ['memoir-in-essays', null, null, null],
     };
     const got = {}; const bad = [];
     for (const [k, v] of Object.entries(want)) {
@@ -128,7 +143,13 @@ function suite(src) {
     const storyBook = tree.answers.find((a) => a.id === 'story').next.answers.find((a) => a.id === 'book').next;
     const soFar = storyBook.answers.map((a) => a.id).join();
     const soFarOk = soFar === 'person,puzzle,two,nothing';   // Kishotenketsu (image) and Braid (pieces) have neither landing nor alternative in the app: left out
-    const poemSkipped = m.walk(['poem'], m.LIVE, tree).kind === 'landing' && m.walk(['grant'], m.LIVE, tree).kind === 'landing';
+    // PARKED (PRESETS-B, Dec 1, the second wave: Podcast Episode, Poetry Collection, Memoir in Essays and Cover Letter are in the app, so the Guide draws the answers it held back, Fable, Dec 1 8:52 pm). The original, verbatim:
+    //>const poemSkipped = m.walk(['poem'], m.LIVE, tree).kind === 'landing' && m.walk(['grant'], m.LIVE, tree).kind === 'landing';
+    // [successor] the app has both now, so the two questions are asked; a question left with one answer is still not asked: read it on an app without Poetry Collection and Cover Letter
+    const thin = { presets: new Set([...m.LIVE.presets].filter((id) => id !== 'poetry-collection' && id !== 'cover-letter')), structures: m.LIVE.structures };
+    const thinTree = m.guideTree(thin);
+    const poemSkipped = m.walk(['poem'], m.LIVE, tree).kind === 'question' && m.walk(['poem', 'one'], m.LIVE, tree).kind === 'landing' && m.walk(['grant'], m.LIVE, tree).kind === 'question' && m.walk(['grant', 'foundation'], m.LIVE, tree).kind === 'landing'
+      && m.walk(['poem'], thin, thinTree).kind === 'landing' && m.walk(['grant'], thin, thinTree).kind === 'landing';
     return { pass: bad.length === 0 && droppedOk && soFarOk && poemSkipped, detail: J({ bad: bad.slice(0, 5), droppedOk, soFar, poemSkipped }) };
   });
   t('HIDDEN', () => {
@@ -139,7 +160,9 @@ function suite(src) {
     const then = ids(later);
     const tree = m.guideTree(later);
     const back = ['stage', 'audio'].map((id) => { const s = m.walk(['script', id], later, tree); return s.kind === 'landing' ? [s.landing.pick.preset, s.landing.alt?.preset ?? null] : null; });
-    return { pass: !now.includes('stage') && !now.includes('audio') && now.length >= 2 && then.includes('stage') && then.includes('audio') && J(back) === J([['stage-play', 'treatment'], ['podcast-episode', 'treatment']]), detail: J({ now, then, back }) };
+    // PARKED (PRESETS-B, Dec 1, the second wave: Podcast Episode, Poetry Collection, Memoir in Essays and Cover Letter are in the app, so the Guide draws the answers it held back, Fable, Dec 1 8:52 pm). The original, verbatim:
+    //>return { pass: !now.includes('stage') && !now.includes('audio') && now.length >= 2 && then.includes('stage') && then.includes('audio') && J(back) === J([['stage-play', 'treatment'], ['podcast-episode', 'treatment']]), detail: J({ now, then, back }) };
+    return { pass: !now.includes('stage') && now.includes('audio') && now.length >= 2 && then.includes('stage') && then.includes('audio') && J(back) === J([['stage-play', 'treatment'], ['podcast-episode', 'treatment']]), detail: J({ now, then, back }) };
   });
   t('DOOR', () => {
     const d = src.docs.replace(/\/\/.*$/gm, '');

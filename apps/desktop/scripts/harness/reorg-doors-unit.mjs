@@ -112,7 +112,9 @@ function suite(src) {
     const byName = find('  MEMO ').includes('preset:memo');
     const none = find('zzzz').length === 0 && find('   ').length === 0;
     const reads = /persistence|getJournalEntr|localStorage|\.text\b/.test(noComments(src.data));
-    return { pass: items.length === 38 + 15 + 22 && bySearchWord && byName && none && kinds.has('preset') && kinds.has('deck') && !reads, detail: J({ n: items.length, bySearchWord, byName, none, kinds: [...kinds], reads }) };
+    // PARKED (PRESETS-B, Dec 1, the second wave: 16 presets join the 38, Fable, Dec 1 8:52 pm). The original, verbatim:
+    //>return { pass: items.length === 38 + 15 + 22 && bySearchWord && byName && none && kinds.has('preset') && kinds.has('deck') && !reads, detail: J({ n: items.length, bySearchWord, byName, none, kinds: [...kinds], reads }) };
+    return { pass: items.length === 54 + 15 + 22 && bySearchWord && byName && none && kinds.has('preset') && kinds.has('deck') && !reads, detail: J({ n: items.length, bySearchWord, byName, none, kinds: [...kinds], reads }) };
   });
   t('TICKS', () => {
     const { kinds, data } = modules(src);
