@@ -6,9 +6,11 @@
 //   V3  Settings carries Page defaults and the Session, both closed when it opens; the Progress bars row and the Session rows are drawn once each is opened
 //   V4  the Progress bars row writes today's saved setting, both ways
 //   V5  on a Board, Settings carries Page defaults but no Session (a Board has no session)
+//   V7  the line that tells her where to turn Machina's Run back on names Settings, where the Session is now
 //   V6  the three pop-outs leave the page in the same place, yielding from the rail's side alone (PAGE IS PRIMARY, with its rail-side exception)
 //
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/menus-move-dec2.mjs
+import fs from 'node:fs';
 import { withHarness } from '../runtime-verify.mjs';
 
 const checks = [];
@@ -95,6 +97,11 @@ await withHarness(async (app) => {
     ok(`V5 [${name}]: on a Board, Settings carries Page defaults but no Session`, board.defaults && !board.session, board);
   }
 });
+
+// V7: the words that point her to the Session
+const words = fs.readFileSync(new URL('../../src/store/lexicon/overrides/oneWords.ts', import.meta.url), 'utf8');
+const where = /modeNoticeWhere: \{[^}]*\bm: '([^']*)'/.exec(words)?.[1] ?? null;
+ok("V7: the line that says where to turn Machina's Run back on names Settings, then Session", !!where && where.startsWith('Settings › Session › '), { where });
 
 let bad = 0;
 for (const c of checks) { console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  -- ${c.detail.slice(0, 500)}`}`); if (!c.pass) bad += 1; }
