@@ -147,7 +147,7 @@ await withHarness(async (app) => {
   // the room the run happened in (the clock and the Page row pick it): in the dark one the spec's numbers, in the light one the same floors the light tokens can hold
   ok('M8 contrast on the splash\'s ground (as drawn): grey words >= 4.6:1 (6.9 in the dark room), white >= 14.5:1, unlit squares and the loop >= 3.05:1, orange >= 4.6:1 (8.3 in the dark room)',
     ink(low, ground) >= (darkGround ? 6.8 : 4.6) && ink(hi, ground) >= 14.5 && ink(quiet, ground) >= 3.05 && ink(orange, ground) >= (darkGround ? 8.2 : 4.6),
-    { dark: darkGround, grey: Math.round(ink(low, ground) * 10) / 10, white: Math.round(ink(hi, ground) * 10) / 10, quiet: Math.round(ink(quiet, ground) * 10) / 10, orange: Math.round(ink(orange, ground) * 10) / 10 });
+    { dark: darkGround, ground, lumGround: lum(ground), low, hi, quiet, grey: Math.round(ink(low, ground) * 10) / 10, white: Math.round(ink(hi, ground) * 10) / 10, quiet: Math.round(ink(quiet, ground) * 10) / 10, orange: Math.round(ink(orange, ground) * 10) / 10 });
 
   // M8b the dark room's own numbers, from its tokens (the run above may have happened in the light room)
   const css = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../src/styles/machina-v2.css'), 'utf8');
