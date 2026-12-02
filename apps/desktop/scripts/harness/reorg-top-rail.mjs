@@ -459,7 +459,7 @@ if (CAPTURE) {
   process.exit(0);
 }
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : '\n     ' + String(c.detail).slice(0, 1500)}`);
-const EXPECTED = 1 + THEMES.length * 4 + 2 * 4 + 6 + 1 + 1 + 9 + 1 + 1 + 1 + 1 + 1;   // + MUT-G1-B (G1 parked, G1-B its successor; Nov 21, §3b item 4)
+const EXPECTED = 1 + THEMES.length * 4 + 2 * 4 + 6 + 1 + 1 + 9 + 1 + 1 + 1 + 1 + 1 + 1;   // + O0b (the screenplay header reference, Dec 2; CHAT 1)   // + MUT-G1-B (G1 parked, G1-B its successor; Nov 21, §3b item 4)
 const pass = checks.length === EXPECTED && checks.every((c) => c.pass);
 console.log(pass
   ? `\nREORG-TOP-RAIL VERIFY: PASS (${checks.length} checks)`
