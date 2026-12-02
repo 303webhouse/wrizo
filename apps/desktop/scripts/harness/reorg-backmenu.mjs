@@ -294,7 +294,7 @@ await withHarness(async (app) => {
   // [successor] the only thing the act may add is that one device key, and it holds nothing but "which doc, when": no word of hers, no row, no other key
   const s1New = diffKeys(control, after).filter((k) => !diffKeys(before, control).includes(k));
   const seenRaw = keysOf(after)['wz.phoneSeen'];
-  const plainMark = (raw) => { if (raw === undefined) return true; try { const v = JSON.parse(raw); return !!v && !Array.isArray(v) && Object.values(v).every((x) => typeof x === 'string' && /^d{4}-d{2}-d{2}T[d:.]+Z$/.test(x)); } catch { return false; } };
+  const plainMark = (raw) => { if (raw === undefined) return true; try { const v = JSON.parse(raw); return !!v && !Array.isArray(v) && Object.values(v).every((x) => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/.test(x)); } catch { return false; } };
   const onlyTheMark = (keys, raw) => keys.every((k) => k === 'wz.phoneSeen') && plainMark(raw);
   ok('S1b [successor]: opening the drawer and switching through the three tabs changes nothing stored beyond what the same wait with no act changes, but for the one device key wz.phoneSeen (a map of doc to the time she looked)',
     onlyTheMark(s1New, seenRaw), JSON.stringify({ control: diffKeys(before, control), act: diffKeys(control, after), added: s1New, seen: seenRaw ?? null }));
