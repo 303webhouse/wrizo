@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { openContextMenu } from '../store/contextMenu';
+import { pointOnRange, wordsSelectedIn } from './pageMenu';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { flushNow, getDrawer, getJournalEntry, getProject, saveJournalEntry, patchJournalEntry, getBoardsConnecting, inJournalView, getOrCreatePlanBoard } from '../store/persistence';
 import { setPageDress } from '../store/pageDress';
@@ -1140,6 +1142,30 @@ function PageEditorView({ id }: { id: string }) {
     if (typewriterForPage(id, textRef.current.trim().length === 0)) return;   // PHASE 1 (S4) / typewriter-scope: Format is greyed while THIS page's own Typewriter is on, and its shortcuts (Ctrl/Cmd+B/I/U) are blocked with it
     applyFormatAt(action);
   };
+  // THE PAGE'S OWN MENU (Nick, Dec 1): over selected words in Draft, a right-click (or the menu key, or Shift+F10) offers Bold, Italic and Underline, the bar's own three through the bar's own door.
+  // Nothing else opens it: a caret, a single word or a click off the selection keeps the browser's own menu (its spelling suggestions); Free Write and a held Typewriter have no format at all (pages/pageMenu.ts).
+  const pageMenuRef = useRef<(x: number | null, y: number | null) => boolean>(() => false);
+  pageMenuRef.current = (x, y) => {
+    const el = editorRef.current;
+    if (mode !== 'drafting' || !el || typewriterForPage(id, textRef.current.trim().length === 0)) return false;
+    const r = wordsSelectedIn(el);
+    if (!r || (x !== null && y !== null && !pointOnRange(r, x, y))) return false;
+    const at = r.getBoundingClientRect();
+    openContextMenu(x ?? at.left, y ?? at.bottom, [
+      { label: dt('stylingBold'), onSelect: () => applyRailFormat('bold') },
+      { label: dt('stylingItalic'), onSelect: () => applyRailFormat('italic') },
+      { label: dt('stylingUnderline'), onSelect: () => applyRailFormat('underline') },
+    ]);
+    return true;
+  };
+  useEffect(() => {
+    const inEditor = (e: Event) => !!editorRef.current && editorRef.current.contains(e.target as Node | null);
+    const onCtx = (e: MouseEvent) => { if (inEditor(e) && pageMenuRef.current(e.clientX, e.clientY)) { e.preventDefault(); e.stopPropagation(); } };
+    const onKey = (e: KeyboardEvent) => { if ((e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) && inEditor(e) && pageMenuRef.current(null, null)) { e.preventDefault(); e.stopPropagation(); } };
+    document.addEventListener('contextmenu', onCtx, true);
+    document.addEventListener('keydown', onKey, true);
+    return () => { document.removeEventListener('contextmenu', onCtx, true); document.removeEventListener('keydown', onKey, true); };
+  }, []);
 
 
 
