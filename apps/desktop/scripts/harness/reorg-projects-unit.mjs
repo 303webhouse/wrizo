@@ -37,6 +37,8 @@ const mods = (src) => {
 const word = (src, key) => { const m = new RegExp("\\n  " + key + ": '((?:[^'\\\\]|\\\\.)*)',").exec(src.chrome) || new RegExp('\\n  ' + key + ': "((?:[^"\\\\]|\\\\.)*)",').exec(src.chrome); return m ? m[1].replace(/\\'/g, "'") : `?${key}`; };
 
 const WAVE = ['worldbuilding', 'research', 'research-paper', 'thesis', 'blog', 'newsletter', 'class-assignments', 'serial', 'book-series', 'art-collection', 'novel', 'memoir', 'screenplay', 'grant'];
+const SECOND = ["investigation", "column", "course-i-teach", "tv-series", "show", "poetry-collection", "story-collection", "essay-collection", "nonfiction-book", "business-proposal", "book-proposal", "job-search", "work-project", "product-launch"];   // PRESETS-B, the second wave (Dec 1): read by reorg-wave2-types-unit.mjs
+const ALL_TYPES = WAVE.concat(SECOND);
 // [Pages as name(preset|sections), Boards as name(deck|cards)]
 const ARRIVES = {
   worldbuilding: [['World Bible(The World|Rules|Peoples and Factions|Places|History|Open Questions)'], ['Worldbuilding(worldbuilding)', 'Character Study(character-study)', 'Timeline(timeline)']],
@@ -60,7 +62,9 @@ const shapeOf = (src, m, t) => [
 ];
 
 const LAWS = {
-  WAVE: (src) => { const m = mods(src); const ids = m.types.PROJECT_TYPES.map((t) => t.id); const big = m.types.PROJECT_TYPES.filter((t) => t.pages.length > 3 || t.boards.length > 3).map((t) => t.id); return [J(ids) === J(WAVE) && big.length === 0, J({ ids, big })]; },
+  // PARKED (PRESETS-B, Dec 1, the second wave: the 14 Project types the sixteen presets and six decks unlock; Fable, Dec 1 8:52 pm). The original, verbatim:
+  //>WAVE: (src) => { const m = mods(src); const ids = m.types.PROJECT_TYPES.map((t) => t.id); const big = m.types.PROJECT_TYPES.filter((t) => t.pages.length > 3 || t.boards.length > 3).map((t) => t.id); return [J(ids) === J(WAVE) && big.length === 0, J({ ids, big })]; },
+  WAVE: (src) => { const m = mods(src); const ids = m.types.PROJECT_TYPES.map((t) => t.id); const big = m.types.PROJECT_TYPES.filter((t) => t.pages.length > 3 || t.boards.length > 3).map((t) => t.id); return [J(ids) === J(ALL_TYPES) && big.length === 0, J({ ids, big })]; },
   ARRIVES: (src) => { const m = mods(src); const wrong = WAVE.filter((id) => { const t = m.types.PROJECT_TYPES.find((x) => x.id === id); return !t || J(shapeOf(src, m, t)) !== J(ARRIVES[id]); }); return [wrong.length === 0, J(wrong.map((id) => { const t = m.types.PROJECT_TYPES.find((x) => x.id === id); return [id, t ? shapeOf(src, m, t) : null]; }).slice(0, 3))]; },
   PIECES: (src) => {
     const m = mods(src); const bad = [];
@@ -74,20 +78,32 @@ const LAWS = {
   TILES: (src) => {
     const m = mods(src); const tree = m.guide.projectTree();
     const first = tree.answers.map((a) => word(src, a.word)), more = tree.more.map((a) => word(src, a.word));
-    return [word(src, tree.word) === 'What Are You Starting?' && J(first) === J(['Worldbuilding', 'Research', 'Column or Blog', 'Class Assignments', 'Serial', 'Collection']) && J(more) === J(['Book', 'Screenplay', 'Grant or Pitch']), J({ first, more })];
+    // PARKED (PRESETS-B, Dec 1, the second wave: the 14 Project types the sixteen presets and six decks unlock; Fable, Dec 1 8:52 pm). The original, verbatim:
+    //>return [word(src, tree.word) === 'What Are You Starting?' && J(first) === J(['Worldbuilding', 'Research', 'Column or Blog', 'Class Assignments', 'Serial', 'Collection']) && J(more) === J(['Book', 'Screenplay', 'Grant or Pitch']), J({ first, more })];
+    return [word(src, tree.word) === 'What Are You Starting?' && J(first) === J(['Worldbuilding', 'Research', 'Column or Blog', 'Class Assignments', 'Serial', 'Collection']) && J(more) === J(['Book', 'Screenplay', 'Grant or Pitch', 'Work Project']), J({ first, more })];
   },
   PATHS: (src) => {
     const m = mods(src); const all = m.preset.allPaths(m.preset.LIVE, m.guide.projectTree());
-    const lost = all.filter((p) => !WAVE.includes(p.landing.project) || (p.landing.altProject && !WAVE.includes(p.landing.altProject)));
+    // PARKED (PRESETS-B, Dec 1, the second wave: the 14 Project types the sixteen presets and six decks unlock; Fable, Dec 1 8:52 pm). The original, verbatim:
+    //>const lost = all.filter((p) => !WAVE.includes(p.landing.project) || (p.landing.altProject && !WAVE.includes(p.landing.altProject)));
+    const lost = all.filter((p) => !ALL_TYPES.includes(p.landing.project) || (p.landing.altProject && !ALL_TYPES.includes(p.landing.altProject)));
     const of = (path) => { const hit = all.find((p) => p.path.join('/') === path); return hit ? [hit.landing.project, hit.landing.altProject || null] : null; };
     const want = {
       worldbuilding: ['worldbuilding', 'novel'], 'research/paper': ['research-paper', 'research'], 'research/thesis': ['thesis', 'research'], 'research/gathering': ['research', null],
-      'column-blog/blog': ['blog', null], 'column-blog/newsletter': ['newsletter', 'blog'], class: ['class-assignments', 'research-paper'], 'serial/web': ['serial', null], 'serial/books': ['book-series', 'serial'],
-      collection: ['art-collection', null], 'book/memoir': ['memoir', null], screenplay: ['screenplay', null], grant: ['grant', null],
+      // PARKED (PRESETS-B, Dec 1, the second wave: the 14 Project types the sixteen presets and six decks unlock; Fable, Dec 1 8:52 pm). The original, verbatim:
+      //>'column-blog/blog': ['blog', null], 'column-blog/newsletter': ['newsletter', 'blog'], class: ['class-assignments', 'research-paper'], 'serial/web': ['serial', null], 'serial/books': ['book-series', 'serial'],
+      'column-blog/blog': ['blog', null], 'column-blog/newsletter': ['newsletter', 'blog'], 'class/taking': ['class-assignments', 'research-paper'], 'serial/web': ['serial', null], 'serial/books': ['book-series', 'serial'],
+      // PARKED (PRESETS-B, Dec 1, the second wave: the 14 Project types the sixteen presets and six decks unlock; Fable, Dec 1 8:52 pm). The original, verbatim:
+      //>collection: ['art-collection', null], 'book/memoir': ['memoir', null], screenplay: ['screenplay', null], grant: ['grant', null],
+      'collection/art': ['art-collection', null], 'book/memoir': ['memoir', 'book-proposal'], screenplay: ['screenplay', 'tv-series'], 'grant/grant': ['grant', null],
     };
     const wrong = Object.entries(want).filter(([path, w]) => J(of(path)) !== J(w)).map(([path]) => [path, of(path)]);
-    const hidden = all.filter((p) => p.path.some((id) => ['reporting', 'column', 'teaching', 'tv', 'show', 'poems', 'stories', 'essays', 'nonfiction', 'picture', 'proposal', 'bookproposal', 'job', 'work', 'game'].includes(id))).map((p) => p.path.join('/'));
-    return [lost.length === 0 && wrong.length === 0 && hidden.length === 0 && all.length === 17, J({ n: all.length, lost: lost.map((p) => p.path.join('/')), wrong, hidden })];
+    // PARKED (PRESETS-B, Dec 1, the second wave: the 14 Project types the sixteen presets and six decks unlock; Fable, Dec 1 8:52 pm). The original, verbatim:
+    //>const hidden = all.filter((p) => p.path.some((id) => ['reporting', 'column', 'teaching', 'tv', 'show', 'poems', 'stories', 'essays', 'nonfiction', 'picture', 'proposal', 'bookproposal', 'job', 'work', 'game'].includes(id))).map((p) => p.path.join('/'));
+    const hidden = all.filter((p) => p.path.some((id) => ['picture', 'video', 'tabletop', 'game'].includes(id))).map((p) => p.path.join('/'));
+    // PARKED (PRESETS-B, Dec 1, the second wave: the 14 Project types the sixteen presets and six decks unlock; Fable, Dec 1 8:52 pm). The original, verbatim:
+    //>return [lost.length === 0 && wrong.length === 0 && hidden.length === 0 && all.length === 17, J({ n: all.length, lost: lost.map((p) => p.path.join('/')), wrong, hidden })];
+    return [lost.length === 0 && wrong.length === 0 && hidden.length === 0 && all.length === 32, J({ n: all.length, lost: lost.map((p) => p.path.join('/')), wrong, hidden })];
   },
   PLAN: (src) => {
     const m = mods(src); const T = (id) => m.types.PROJECT_TYPES.find((x) => x.id === id);
