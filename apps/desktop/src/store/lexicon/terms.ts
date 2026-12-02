@@ -212,7 +212,7 @@ export type DeskTermId =
   // TRUST T3: Settings' "Delete my account"
   | 'settingsDeleteAccount' | 'settingsDeleteWhat' | 'settingsDeleteKeep' | 'settingsDeleteBusy'
   // TUTOR-B D6 (PANEL, Nick, Dec 1, 2:10 pm): Settings' "No AI" switch
-  | 'settingsNoAi' | 'settingsNoAiNote'
+  | 'settingsNoAi' | 'settingsNoAiNote' | 'settingsRailNames'
   | 'settingsAskBeforeDelete' | 'toastCardDeleted' | 'toastCardRestored' | 'trashCardBadge'
   // the Grafts / Links tab: the selected card's connections, each with an X that asks first [deskLexicon §6]
   | 'linksRemoveTitle' | 'linksRemoveAria' | 'linksKindPage' | 'linksKindBoard' | 'linksKindCard'

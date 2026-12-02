@@ -1096,6 +1096,7 @@ export const CANONICAL_CHROME = {
   settingsDeleteBusy: 'Deleting…',
   settingsAskBeforeDelete: 'Ask before deleting',
   settingsNoAi: 'No AI',
+  settingsRailNames: 'Rail names',
   settingsNoAiNote: 'When this is on, none of your words go to any AI, and its buttons are gone.',
   toastCardDeleted: 'Card deleted',
   toastCardRestored: 'Card restored',

@@ -59,8 +59,7 @@ await withHarness(async (app) => {
   })()`);
 
   for (const [theme, name] of THEMES) {
-    // each theme starts untouched
-    await app.evalJs("(() => { for (let i = localStorage.length - 1; i >= 0; i -= 1) { const k = localStorage.key(i); try { const v = JSON.parse(localStorage.getItem(k)); if (v && v.railNames) { delete v.railNames; localStorage.setItem(k, JSON.stringify(v)); } } catch { /* not a record */ } } return true; })()");
+    // each theme starts untouched: the last theme's R6 turned the names back on
     await open(app, theme, 'settings');
     const on = await app.evalJs(NAMES);
     const sw = await app.evalJs(SWITCH);

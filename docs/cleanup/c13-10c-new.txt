@@ -1626,3 +1626,5 @@ settingsDeleteBusy=Deleting…
 # TUTOR-B D6 (PANEL, Nick, Dec 1, 2:10 pm): Settings' "No AI" switch
 settingsNoAi=No AI
 settingsNoAiNote=When this is on, none of your words go to any AI, and its buttons are gone.
+# POLISH D8 (PANEL, Nick, Dec 1, 2:10 pm): Settings' "Rail names" switch
+settingsRailNames=Rail names
