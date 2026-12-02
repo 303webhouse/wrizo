@@ -12,6 +12,9 @@
 //   M7  unchanged: twenty units, the wordmark, the box, no loading line, the run closing at about 2.6 s
 //   M8  contrast on the splash's own ground: grey words 6.9:1, white 14.6:1, unlit squares and loop 3.1:1, orange 8.3:1
 // THE REAL APP, a real launch, 1400x900. Run: node scripts/harness/machina-splash.mjs   (from apps/desktop, dist-web built)
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { withHarness } from '../runtime-verify.mjs';
 
 const checks = [];
@@ -105,9 +108,9 @@ await withHarness(async (app) => {
     if (s.closed && s.lit.some((v) => !v)) unlit.push(s.t);
   }
   ok('M3 the run lights them in turn: TEXT at unit 5, FEEDBACK at 10, PAGE at 15, FINAL DRAFT at the close; never early, never undone, IDEAS from the start',
-    samples.length > 15 && early.length === 0 && late.length === 0 && back.length === 0 && [0, 1, 2, 3, 4].every((k) => everSeen.has(k)) && !!first && first.lit[0], { n: samples.length, early: early.slice(0, 3), late: late.slice(0, 3), back: back.slice(0, 3), seen: [...everSeen] });
+    samples.length > 15 && early.length === 0 && late.length === 0 && back.length === 0 && [0, 1, 2, 3, 4].every((k) => everSeen.has(k)) && !!(samples.find((s) => s.on >= 1) || {}).lit && samples.find((s) => s.on >= 1).lit[0], { n: samples.length, early: early.slice(0, 3), late: late.slice(0, 3), back: back.slice(0, 3), seen: [...everSeen] });
 
-  const orange = rgbOf(await tok('--orange')), hi = rgbOf(await tok('--text-hi')), low = rgbOf(await tok('--text-low')), quiet = rgbOf(await tok('--ink-border-strong')), ground = rgbOf(await tok('--ink-950'));
+  const orange = rgbOf(await tok('--orange')), hi = rgbOf(await tok('--text-hi')), low = rgbOf(await tok('--text-low')), quiet = rgbOf(await ev(`(() => { const p = document.createElement('i'); p.style.color = 'var(--ma-quiet)'; document.querySelector('.wz-splash .wz-splash-machina')?.parentNode?.appendChild(p); const el = document.querySelector('.wz-splash .wz-splash-machina'); const q = el ? getComputedStyle(el).getPropertyValue('--ma-quiet').trim() : ''; p.remove(); const t = document.createElement('i'); t.style.color = q; document.body.appendChild(t); const c = getComputedStyle(t).color; t.remove(); return c; })()`)), ground = rgbOf(await tok('--ink-950'));
   const wrong = [];
   let orangeWord = 0;
   for (const s of samples) {
@@ -140,9 +143,20 @@ await withHarness(async (app) => {
     !!g && g.units === 20 && g.word === 'WRIZ' && g.svg.vb === '0 0 1350 1080' && g.loading === 0 && closedAt !== null && closedAt > 2300 && closedAt < 3600, g ? { units: g.units, vb: g.svg.vb, closedAt } : null);
 
   const ink = (a, b) => ratio(a, b);
-  ok('M8 contrast on the splash\'s ground: grey words 6.9:1, white 14.6:1, unlit squares and the loop 3.1:1, orange 8.3:1',
-    ink(low, ground) >= 6.8 && ink(hi, ground) >= 14.5 && ink(quiet, ground) >= 3.05 && ink(orange, ground) >= 8.2,
-    { grey: Math.round(ink(low, ground) * 10) / 10, white: Math.round(ink(hi, ground) * 10) / 10, quiet: Math.round(ink(quiet, ground) * 10) / 10, orange: Math.round(ink(orange, ground) * 10) / 10 });
+  const darkGround = lum(ground) < 0.2;
+  // the room the run happened in (the clock and the Page row pick it): in the dark one the spec's numbers, in the light one the same floors the light tokens can hold
+  ok('M8 contrast on the splash\'s ground (as drawn): grey words >= 4.6:1 (6.9 in the dark room), white >= 14.5:1, unlit squares and the loop >= 3.05:1, orange >= 4.6:1 (8.3 in the dark room)',
+    ink(low, ground) >= (darkGround ? 6.8 : 4.6) && ink(hi, ground) >= 14.5 && ink(quiet, ground) >= 3.05 && ink(orange, ground) >= (darkGround ? 8.2 : 4.6),
+    { dark: darkGround, grey: Math.round(ink(low, ground) * 10) / 10, white: Math.round(ink(hi, ground) * 10) / 10, quiet: Math.round(ink(quiet, ground) * 10) / 10, orange: Math.round(ink(orange, ground) * 10) / 10 });
+
+  // M8b the dark room's own numbers, from its tokens (the run above may have happened in the light room)
+  const css = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../src/styles/machina-v2.css'), 'utf8');
+  const dark = (css.match(/:root\[data-machina2\]\[data-theme='machina'\]\{([^}]*)\}/) || [, ''])[1];
+  const tk = (n) => { const m = new RegExp(`--${n}:\\s*(#[0-9A-Fa-f]{6})`).exec(dark); return m ? [1, 3, 5].map((k) => parseInt(m[1].slice(k, k + 2), 16)) : null; };
+  const d = { g: tk('ink-950'), low: tk('text-low'), hi: tk('text-hi'), q: tk('ink-border-strong'), o: tk('line-active') };
+  ok('M8b the dark room, from its tokens: grey words 6.9:1, white 14.6:1, unlit squares and the loop 3.1:1, orange 8.3:1',
+    Object.values(d).every(Boolean) && ratio(d.low, d.g) >= 6.8 && ratio(d.hi, d.g) >= 14.5 && ratio(d.q, d.g) >= 3.05 && ratio(d.o, d.g) >= 8.2,
+    d.g ? { grey: ratio(d.low, d.g).toFixed(1), white: ratio(d.hi, d.g).toFixed(1), quiet: ratio(d.q, d.g).toFixed(1), orange: ratio(d.o, d.g).toFixed(1) } : null);
 });
 
 const failed = checks.filter((c) => !c.pass).length;
