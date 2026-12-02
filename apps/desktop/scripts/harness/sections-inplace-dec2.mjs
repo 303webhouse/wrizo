@@ -1,0 +1,125 @@
+// SWITCHING SECTIONS FEELS LIKE ONE DOCUMENT (POLISH; Nick, Dec 2, note B4; Fable, Dec 2, 4:17 pm: "The new Section appears in place, and the Front menu stays open on Sections. Only the footer may arrive late").
+// Every frame from the press on is read: the Front menu, the page, the rail and the top row must be where they were, as they were. Read live in each theme on the redesign as it ships (?reorg=1),
+// at 1366 x 768 and 1920 x 1080, on a Doc of three Sections in Draft.
+//
+//   S1  a Section's row pressed: the Front menu stays open on Sections, and the pressed row is the current one
+//   S2  in every frame from the press on, the Front menu is open on Sections, where it was and as solid as it was (it never closes, slides or fades in)
+//   S3  in every frame, the page, the rail and the top row are where they were and as solid as they were
+//   S4  the new Section's words are on the page, with her caret in them
+//   S5  the same by the line at the Section's foot (Next), with the menu open
+//   S6  with the menu shut, the foot's line opens the next Section and leaves the menu shut
+//   S7  CONTROL: a Page opened by its address (not her own move) still arrives with the menu shut
+//
+// Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/sections-inplace-dec2.mjs
+import { withHarness } from '../runtime-verify.mjs';
+
+const checks = [];
+const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const THEMES = [['plateau', 'Arbor'], ['flux', 'Flux'], ['machina', 'Machina']];
+const SIZES = [[1366, 768], [1920, 1080]];
+const TEXTS = ['First Section, its own words.', 'Second Section, other words here.', 'Third Section, more of them.'];
+
+// one reading of what must not change: [left, top, width, height] and how solid each thing is
+const READ = `(() => {
+  const solid = (el) => { let o = 1; for (let e = el; e; e = e.parentElement) { const s = getComputedStyle(e); o *= parseFloat(s.opacity); if (s.visibility === 'hidden' || s.display === 'none') o = 0; } return Math.round(o * 20) / 20; };
+  const box = (sel) => { const el = document.querySelector(sel); if (!el) return null; const r = el.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height), solid(el)]; };
+  return { open: document.querySelector('.wz-sliver')?.getAttribute('data-open') ?? null, tab: document.getElementById('wz-sliver-tab-parts')?.getAttribute('aria-selected') ?? null,
+    menu: box('.wz-sliver-panel'), page: box('.mode-page'), rail: box('[data-reorg-rail]'), top: box('.reorg-top') };
+})()`;
+// read every frame for 1.6 s, from just before the press
+const record = (press) => `(() => { window.__frames = []; const t0 = performance.now(); const read = () => (${READ});
+  const tick = () => { window.__frames.push({ t: Math.round(performance.now() - t0), ...read() }); if (performance.now() - t0 < 1600) requestAnimationFrame(tick); };
+  const el = document.querySelector(${JSON.stringify(press)}); if (!el) return false; tick(); el.click(); return true; })()`;
+const near = (a, b) => (a === null || b === null ? a === b : a.every((v, i) => Math.abs(v - b[i]) <= (i === 4 ? 0.051 : 1)));
+const changed = (frames, was, keys) => frames.filter((f) => keys.some((k) => (typeof was[k] === 'object' ? !near(f[k], was[k]) : f[k] !== was[k]))).slice(0, 3);
+const STATE = `(() => { const ed = document.querySelector('.forward-only-editor'); const a = document.activeElement; const s = getSelection();
+  return { hash: location.hash, text: ed ? ed.innerText.replace(/\\u200b/g, '').trim() : null, caret: !!(a && a.closest && a.closest('.forward-only-editor') && s && s.rangeCount && ed.contains(s.anchorNode)),
+    here: document.querySelector('.wz-sliver-panel [data-part-row][aria-current="true"]')?.getAttribute('data-part-row') ?? null, open: document.querySelector('.wz-sliver')?.getAttribute('data-open') ?? null }; })()`;
+
+await withHarness(async (app) => {
+  const ev = (js) => app.evalJs(js);
+  await app.emulateDpr(1, 1366, 768);
+  await app.goto('/');
+  await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); null");
+  await app.reload();
+  await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'Desk', timeout: 20000 });
+
+  let n = 0;
+  const openDoc = async () => {
+    const tag = `si${n += 1}`;
+    await ev("location.hash = '#/'; null"); await sleep(300);
+    const ids = await ev(`(() => { const W = window; const set = W.wrizoCreateProject('Doc ${n}'); const ids = [];
+      ${JSON.stringify(TEXTS)}.forEach((t, i) => { const id = '${tag}-' + i; ids.push(id); W.wrizoCreateJournalPage({ id, text: t, createdAt: new Date(Date.now() + i).toISOString(), origin: 'project', source: 'page', projectId: set.id, orderIndex: i });
+        localStorage.setItem('wrizo-mode-page-' + id, 'drafting'); });
+      W.wrizoFlushNow(); return ids; })()`);
+    await ev(`location.hash = '#/page/${ids[0]}'; null`);
+    await app.waitFor("!!document.querySelector('.forward-only-editor') && !!document.querySelector('.mode-page') && !!document.querySelector('[data-reorg-rail]')", { label: 'the page', timeout: 20000 });
+    await sleep(1400);
+    return ids;
+  };
+  const openSections = async () => {
+    await ev("(() => { const s = document.querySelector('.wz-sliver'); if (s?.getAttribute('data-open') !== 'true') s?.querySelector('.wz-sliver-grip')?.click(); return true; })()"); await sleep(900);
+    await ev("document.getElementById('wz-sliver-tab-parts')?.click(); null"); await sleep(900);
+  };
+
+  for (const [w, h] of SIZES) {
+    await app.emulateDpr(1, w, h);
+    for (const [theme, name] of THEMES) {
+      const tag = `[${name} ${w}]`;
+      await ev(`window.wrizoTheme.set('${theme}'); history.replaceState(null, '', '/?reorg=1#/'); null`);
+      await app.reload();
+      await app.waitFor("typeof window.wrizoCreateProject === 'function'", { label: 'the seams', timeout: 20000 });
+      await sleep(600);
+
+      // by a Section's row in the Front menu
+      let ids = await openDoc();
+      await openSections();
+      const was = await ev(READ);
+      const pressed = await ev(record(`.wz-sliver-panel [data-part-row="${ids[1]}"]`));
+      await sleep(2200);
+      const frames = (await ev('window.__frames')) || [];
+      const st = await ev(STATE);
+      ok(`S1 ${tag}: a Section's row pressed, the Front menu stays open on Sections and that row is the current one`,
+        pressed === true && was.open === 'true' && was.tab === 'true' && st.open === 'true' && st.here === ids[1], { pressed, was, st });
+      const menuChanged = changed(frames, was, ['open', 'tab', 'menu']);
+      ok(`S2 ${tag}: in every frame the Front menu is open on Sections, where it was and as solid`, frames.length > 20 && menuChanged.length === 0, { frames: frames.length, was: { open: was.open, tab: was.tab, menu: was.menu }, first: menuChanged });
+      const roomChanged = changed(frames, was, ['page', 'rail', 'top']);
+      ok(`S3 ${tag}: in every frame the page, the rail and the top row are where they were and as solid`, frames.length > 20 && !!was.page && !!was.rail && !!was.top && roomChanged.length === 0,
+        { frames: frames.length, was: { page: was.page, rail: was.rail, top: was.top }, first: roomChanged });
+      ok(`S4 ${tag}: the new Section's words are on the page, with her caret in them`, st.hash.includes(ids[1]) && st.text === TEXTS[1] && st.caret === true, st);
+
+      // by the line at the Section's foot, with the menu open
+      const was2 = await ev(READ);
+      const pressed2 = await ev(record(`[data-part-go="${ids[2]}"]`));
+      await sleep(2200);
+      const frames2 = (await ev('window.__frames')) || [];
+      const st2 = await ev(STATE);
+      const changed2 = changed(frames2, was2, ['open', 'tab', 'menu', 'page', 'rail', 'top']);
+      ok(`S5 ${tag}: by the line at the foot, the same: the next Section in place, the menu still open on Sections`,
+        pressed2 === true && st2.text === TEXTS[2] && st2.open === 'true' && st2.here === ids[2] && frames2.length > 20 && changed2.length === 0, { pressed2, st2, was2, first: changed2 });
+
+      // with the menu shut, it stays shut
+      ids = await openDoc();
+      const shut = await ev(STATE);
+      const pressed3 = await ev(record(`[data-part-go="${ids[1]}"]`));
+      await sleep(2200);
+      const frames3 = (await ev('window.__frames')) || [];
+      const st3 = await ev(STATE);
+      ok(`S6 ${tag}: with the menu shut, the foot's line opens the next Section and the menu stays shut`,
+        shut.open === 'false' && pressed3 === true && st3.text === TEXTS[1] && frames3.length > 20 && frames3.every((f) => f.open !== 'true'), { shut: shut.open, pressed3, st3 });
+
+      // CONTROL: by the address, not her own move
+      ids = await openDoc();
+      await openSections();
+      await ev(`location.hash = '#/page/${ids[1]}'; null`); await sleep(1800);
+      const st4 = await ev(STATE);
+      ok(`S7 ${tag}: CONTROL: a Page opened by its address arrives with the menu shut, as before`, st4.text === TEXTS[1] && st4.open === 'false', st4);
+    }
+  }
+});
+
+let bad = 0;
+for (const c of checks) { console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  -- ${c.detail.slice(0, 700)}`}`); if (!c.pass) bad += 1; }
+console.log(bad ? `\nSECTIONS-INPLACE-DEC2 VERIFY: FAIL - ${bad}/${checks.length} failed` : `\nSECTIONS-INPLACE-DEC2 VERIFY: PASS (${checks.length} checks)`);
+process.exit(bad || !checks.length ? 1 : 0);
