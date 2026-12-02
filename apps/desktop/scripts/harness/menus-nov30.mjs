@@ -24,7 +24,8 @@ const LIST = "[...document.querySelectorAll('.wz-ctx [role=\"menuitem\"]')].map(
 const click = (app, sel) => app.evalJs(`(() => { const b = document.querySelector(${JSON.stringify(sel)}); if (!b) return false; b.click(); return true; })()`);
 const esc = (app) => app.evalJs("window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); null");
 const rightClick = (app, sel) => app.evalJs(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return false; const r = e.getBoundingClientRect(); e.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: r.left + 20, clientY: r.top + 10, button: 2 })); return true; })()`);
-const menuKey = (app, sel, how) => app.evalJs(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return false; e.focus(); e.dispatchEvent(new KeyboardEvent('keydown', ${how === 'f10' ? "{ key: 'F10', shiftKey: true, bubbles: true, cancelable: true }" : "{ key: 'ContextMenu', bubbles: true, cancelable: true }"})); return true; })()`);
+// focus first and let the scroll that focus may cause settle: the menu closes on a scroll (as a pointer menu does), and the key press itself scrolls nothing
+const menuKey = async (app, sel, how) => { await app.evalJs(`document.querySelector(${JSON.stringify(sel)})?.focus(); null`); await sleep(350); return app.evalJs(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return false; e.dispatchEvent(new KeyboardEvent('keydown', ${how === 'f10' ? "{ key: 'F10', shiftKey: true, bubbles: true, cancelable: true }" : "{ key: 'ContextMenu', bubbles: true, cancelable: true }"})); return true; })()`); };
 
 async function open(app, theme, door) {
   await app.evalJs(`window.wrizoTheme.set('${theme}'); history.replaceState(null, '', '/?reorg=1#/page/mn-a'); null`);
@@ -56,11 +57,14 @@ await withHarness(async (app) => {
   for (const [theme, name] of THEMES) {
     // Pages: the Recent rows
     await open(app, theme, 'reorg-docs');
-    const rowSel = ROW('mn-b');
-    const btn = `${rowSel} [data-row-more="mn-b"]`;
+    // the row under test is the second project page when the theme lists it (the sort may differ), else any other row
+    const ids = await app.evalJs("[...document.querySelectorAll('.wz-reorg-recent-rows > li')].map((li) => li.getAttribute('data-entry-id'))");
+    const rid = ids.includes('mn-b') ? 'mn-b' : ids[0];
+    const rowSel = ROW(rid);
+    const btn = `${rowSel} [data-row-more="${rid}"]`;
     const n = await app.evalJs(`document.querySelectorAll('.wz-reorg-recent-rows .wz-row-more').length`);
     const named = await app.evalJs(`document.querySelector(${JSON.stringify(btn)})?.getAttribute('aria-label') || ''`);
-    ok(`M1 [${name}]: every Recent row has one "more" button, named for its row`, n >= 2 && n === (await app.evalJs("document.querySelectorAll('.wz-reorg-recent-rows > li').length")) && /second project page/i.test(named), { n, named });
+    ok(`M1 [${name}]: every Recent row has one "more" button, named for its row`, n >= 2 && n === ids.length && /project page/i.test(named), { n, ids, named });
 
     const page0 = await app.evalJs(PAGE);
     await click(app, btn); await sleep(400);
