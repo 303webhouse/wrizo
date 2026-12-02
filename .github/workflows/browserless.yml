@@ -80,6 +80,7 @@ jobs:
             ../server/scripts/harness/password-reset.mjs \
             scripts/harness/password-reset-unit.mjs \
             scripts/harness/saved-word-unit.mjs \
+            scripts/harness/flux-glow-once.mjs \
             scripts/writing-format-proof.mjs \
             scripts/writing-engine-audit.mjs \
             scripts/sync-incremental-pull-proof.mjs \
