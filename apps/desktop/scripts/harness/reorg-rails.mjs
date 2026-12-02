@@ -250,7 +250,7 @@ await withHarness(async (app) => {
     // PARKED 2026-12-01 (Fable 7:53 pm: Settings' pop-out holds TRUST's Download everything and Delete my account rows, by design; the golden has neither). The line as it stood, verbatim; live successor below, which reads Settings against today's own reference:
     // return Object.keys(golden.surfaces[theme] || {}).filter((k) => noCards(k, unroomed(liveOf(k))) !== noCards(k, ruled(k, golden.surfaces[theme][k])));
     const wantOf = (k) => (k === 'settings' && settingsRef && settingsRef.surfaces && settingsRef.surfaces[theme] && typeof settingsRef.surfaces[theme].settings === 'string' ? settingsRef.surfaces[theme].settings : ruled(k, golden.surfaces[theme][k]));
-    return Object.keys(golden.surfaces[theme] || {}).filter((k) => noCards(k, unroomed(liveOf(k))) !== noCards(k, wantOf(k)));
+    return Object.keys(golden.surfaces[theme] || {}).filter((k) => noCards(k, unroomed(liveOf(k))) !== noCards(k, unroomed(wantOf(k))));
   };
   for (const theme of THEMES) {
     await openPage(app, theme, false);
