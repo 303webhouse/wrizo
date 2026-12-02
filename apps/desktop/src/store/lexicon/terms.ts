@@ -192,7 +192,7 @@ export type DeskTermId =
   // #76: the quiet line while the same page is open in another window (placeholder words until the Wrizors word it), and the line that says both versions were kept after a merge
   | 'samePageElsewhere' | 'samePageKeptBoth'
   // TRUST T2: Settings' "Download everything" and what it says while it works
-  | 'settingsDownloadAll' | 'settingsDownloadAllNote' | 'settingsDownloadBusy' | 'settingsDownloadDone' | 'settingsDownloadFailed'
+  | 'settingsDownloadAll' | 'settingsDownloadAllNote' | 'settingsDownloadBusy' | 'settingsDownloadDone' | 'settingsDownloadFailed' | 'settingsDeleteFailed'
   // TRUST T1: the quiet "Saving…" and "Saved" beside the sync notice
   | 'syncSaving' | 'syncSaved'
   // TRUST T3: Settings' "Delete my account"

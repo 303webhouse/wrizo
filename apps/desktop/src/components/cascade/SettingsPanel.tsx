@@ -99,7 +99,7 @@ export function CascadeSettingsPanel({ navigate }: { navigate: NavigateFunction 
               </label>
               <button type="button" className="wz-cascade-action" data-delete-go disabled={del === 'busy' || !deleteWordMatches(word)} onClick={runDelete}>{del === 'busy' ? t('settingsDeleteBusy') : t('settingsDeleteAccount')}</button>
               <button type="button" className="wz-cascade-action" disabled={del === 'busy'} onClick={() => { setDel('closed'); setWord(''); }}>{t('settingsDeleteKeep')}</button>
-              {del === 'failed' && <span role="alert">{t('settingsDownloadFailed')}</span>}
+              {del === 'failed' && <span role="alert">{t('settingsDeleteFailed')}</span>}
             </div>
           )}
         </div>

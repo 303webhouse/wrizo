@@ -81,6 +81,8 @@ import { withHarness } from '../runtime-verify.mjs';
 process.env.WS_PLACE = '1';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const GOLDEN_FILE = path.join(HERE, 'reorg-rails-off-golden.json');
+// CHAT 1, Dec 1 (Fable 7:53 pm, L28's reds): Settings' pop-out gained TRUST's "Download everything" and "Delete my account" rows - by design. Its reference is today's own pop-out, in its own file (captured from the tree it names); the rest of the golden is unchanged.
+const SETTINGS_REF_FILE = path.join(HERE, 'reorg-rails-settings-ref.json');
 const CAPTURE = process.env.REORG_RAILS_MODE === 'capture';
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });
@@ -216,6 +218,8 @@ await withHarness(async (app) => {
   // ---- OFF -----------------------------------------------------------------------------------------------------------------------------
   const golden = fs.existsSync(GOLDEN_FILE) ? JSON.parse(fs.readFileSync(GOLDEN_FILE, 'utf8')) : null;
   ok('O0: the golden of main\'s switch-off DOM is committed beside this file, with the tree it was captured from', !!golden && /^[0-9a-f]{40}$/.test(golden.capturedFrom || '') && !!golden.surfaces, GOLDEN_FILE);
+  const settingsRef = fs.existsSync(SETTINGS_REF_FILE) ? JSON.parse(fs.readFileSync(SETTINGS_REF_FILE, 'utf8')) : null;
+  ok('O0b: the reference of Settings\' pop-out, with its Download and Delete rows, is committed beside this file, with the tree it was captured from', !!settingsRef && /^[0-9a-f]{40}$/.test(settingsRef.capturedFrom || '') && THEMES.every((t) => typeof (settingsRef.surfaces && settingsRef.surfaces[t] && settingsRef.surfaces[t].settings) === 'string'), SETTINGS_REF_FILE);
   const diffOf = (got, theme) => {
     if (!golden) return ['no golden'];
     // SUPERSEDED (INK, Nov 23: FIX's splash work made Flux's Settings action read "Log out", declared in c13-10c as cascadeSettingsSignOut@flux; that one word is the only difference from the golden, read byte for byte). The original, verbatim:
@@ -243,7 +247,10 @@ await withHarness(async (app) => {
     // SUCCESSOR: the Page row's block is lifted out of both and held byte for byte on its own; what stands before the cards is held as before
     const fieldOf = (html) => { const s = String(html); const a = s.indexOf('<div class="wz-theme-picker-field">'); if (a < 0) return ['', s]; const re = new RegExp('<div[ >]|</div>', 'g'); re.lastIndex = a; let depth = 0; for (let m = re.exec(s); m; m = re.exec(s)) { depth += m[0] === '</div>' ? -1 : 1; if (depth === 0) return [s.slice(a, re.lastIndex), s.slice(0, a) + s.slice(re.lastIndex)]; } return ['', s]; };
     const noCards = (k, html) => { if (k !== 'theme') return html; const [field, rest] = fieldOf(html); return field + '|' + rest.split('<div class="wz-theme-cards">')[0]; };
-    return Object.keys(golden.surfaces[theme] || {}).filter((k) => noCards(k, unroomed(liveOf(k))) !== noCards(k, ruled(k, golden.surfaces[theme][k])));
+    // PARKED 2026-12-01 (Fable 7:53 pm: Settings' pop-out holds TRUST's Download everything and Delete my account rows, by design; the golden has neither). The line as it stood, verbatim; live successor below, which reads Settings against today's own reference:
+    // return Object.keys(golden.surfaces[theme] || {}).filter((k) => noCards(k, unroomed(liveOf(k))) !== noCards(k, ruled(k, golden.surfaces[theme][k])));
+    const wantOf = (k) => (k === 'settings' && settingsRef && settingsRef.surfaces && settingsRef.surfaces[theme] && typeof settingsRef.surfaces[theme].settings === 'string' ? settingsRef.surfaces[theme].settings : ruled(k, golden.surfaces[theme][k]));
+    return Object.keys(golden.surfaces[theme] || {}).filter((k) => noCards(k, unroomed(liveOf(k))) !== noCards(k, wantOf(k)));
   };
   for (const theme of THEMES) {
     await openPage(app, theme, false);
