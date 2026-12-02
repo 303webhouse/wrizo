@@ -233,6 +233,8 @@ const RAW_BASELINE = {
   'store/childSteps.ts': 1,          // Add scenes: addChildren's `[...boxes, ...made]` - a pure spread of the caller's own list (it reads no stored entry); the board appends only `added`, never this whole list
   'store/pageExport.ts': 1,          // the board-meta lookup (lane titles) - the cards themselves go through liveBoxes
   'store/unbornPage.ts': 3,          // building a NEW page's boxes (writes)
+  // CHAT 1, Dec 2 (L31's red; TUTOR-B's saveTalkToPlan): a read-modify-write on the Page's Plan Board. It SPREADS the stored list, so every tombstone is carried, and takes its place and depth from liveBoxes
+  'store/tutorSave.ts': 1,
   // the phone companion (MOBILE-B): both must see a card she deleted, so that a note is never added twice
   'mobile/addNote.ts': 2,            // "is this note's Card on any Board" (tombstones count: a deleted card is not added again), and the append, which SPREADS the stored list and so carries every tombstone
   'mobile/sendNote.ts': 1,           // "has this Card been written / taken already": a deleted card counts

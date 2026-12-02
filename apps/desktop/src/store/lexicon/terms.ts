@@ -213,6 +213,8 @@ export type DeskTermId =
   | 'settingsDeleteAccount' | 'settingsDeleteWhat' | 'settingsDeleteKeep' | 'settingsDeleteBusy'
   // TUTOR-B D6 (PANEL, Nick, Dec 1, 2:10 pm): Settings' "No AI" switch
   | 'settingsNoAi' | 'settingsNoAiNote'
+  // TUTOR-B (Nick, Dec 1, 3:26 pm; Fable, Dec 2, 5:03 am): the AI's history, kept feedback and saving a talk
+  | 'tutorKeptMark' | 'tutorKeptDelete' | 'tutorSaveTalk' | 'tutorSaveToPlan' | 'tutorSaveToSources' | 'tutorSavedNote' | 'tutorYouName'
   | 'settingsAskBeforeDelete' | 'toastCardDeleted' | 'toastCardRestored' | 'trashCardBadge'
   // the Grafts / Links tab: the selected card's connections, each with an X that asks first [deskLexicon §6]
   | 'linksRemoveTitle' | 'linksRemoveAria' | 'linksKindPage' | 'linksKindBoard' | 'linksKindCard'
@@ -1025,6 +1027,7 @@ export type DeskTermId =
   | 'guideAnsGameBranching'
   // THE COMPANION (MOBILE-B)
   | 'mobileDesk'
+  | 'mobileOnDesk'
   | 'mobileLibrary'
   | 'mobileDocs'
   | 'mobileProjects'

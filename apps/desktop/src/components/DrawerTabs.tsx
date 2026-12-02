@@ -13,6 +13,8 @@ export interface DrawerTabItem<T extends string> {
   locked?: boolean;
   /** The id of the note that says why it is locked. */
   lockedNote?: string;
+  /** A quiet dot on the tab: something new is behind it (the Assets tab, a note from the phone). Drawn by the tab's own colour; it moves and resizes nothing. */
+  mark?: boolean;
 }
 
 /** Which tab a key press chooses. Pure so it is tested without a DOM. Null = the key means nothing here. */
@@ -65,6 +67,7 @@ export function DrawerTabs<T extends string>({ items, notes, value, onChange, la
           aria-disabled={it.locked ? 'true' : undefined}
           aria-describedby={it.locked ? it.lockedNote : undefined}
           data-locked={it.locked ? 'true' : undefined}
+          data-mark={it.mark ? 'true' : undefined}
           aria-controls={`${idPrefix}-panel`}
           tabIndex={value === it.id ? 0 : -1}
           data-on={value === it.id ? 'true' : 'false'}
