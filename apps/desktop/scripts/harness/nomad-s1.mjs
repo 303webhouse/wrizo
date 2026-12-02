@@ -151,6 +151,12 @@ if (css !== null) {
   const penOk = (fn) => /theme === 'nomad'[\s\S]*?ink === PEN_DEFAULT_INK\) return 'var\(--ink-on-paper\)'/.test(fn);
   ok('S6 the pen\'s default ink becomes the page\'s ink in Nomad (ModeStage.effectivePenInk has a nomad branch)', !!penFn && penOk(penFn[0]));
   ok('MUT9 effectivePenInk without that branch turns S6 red', !!penFn && !penOk(penFn[0].replace(/theme === 'nomad'/g, "theme === 'x'")));
+  // S7: found by the latency run (Dec 2): the ember's 7.5 s breath kept a frame running under her keys, +5 ms a letter and +9 ms a Space against Machina on the same build. The brief's law: what Nomad draws
+  // sleeps while she types. The glow stays lit; its breath (and the day crystals' glint) holds while <html data-wz-writing> is on, and the breathing layer is the compositor's own.
+  const sleeps = (text, part) => parseRules(text).some((r) => !r.at && splitList(r.sel).some((s) => s.startsWith(SCOPE + "[data-wz-writing='true']") && s.includes(part)) && /animation-play-state\s*:\s*paused/.test(r.body));
+  const layered = (text) => parseRules(text).some((r) => !r.at && /\.nomad-ember$/.test(r.sel.trim()) && /will-change\s*:\s*opacity/.test(r.body));
+  ok('S7 the ember and the crystals sleep while she types, and the breathing layer is its own', sleeps(css, '.nomad-ember') && sleeps(css, '.nomad-door') && layered(css));
+  ok('MUT10 a sheet that lets them run under her keys turns S7 red', !sleeps(css.replace(/animation-play-state:\s*paused/g, 'animation-play-state: running'), '.nomad-ember'));
   const t = tokens(css);
   for (const room of ['night', 'day']) {
     const T = t[room], g = T['--ink-950'];
