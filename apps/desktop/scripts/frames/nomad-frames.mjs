@@ -10,7 +10,8 @@ const PARA = 'The morning light came in low across the table, and she began to w
 const TEXT = [PARA, 'By noon the road had gone pale, and the horizon had risen to meet it. She kept going. A page is a long walk if you are honest about it, and every word is a step you cannot take back.', PARA].join('\n\n');
 
 async function intoNomad(app, ctx) {
-  await app.evalJs(`localStorage.setItem('wrizo-nomad', '1'); localStorage.setItem('wrizo-theme', 'nomad');`);
+  // the frames driver pins the reorg OFF unless the URL asks (runtime-verify.mjs); Nomad is photographed with it ON, as a gated device would have it, and ?nomad=1 is what turns the gate on
+  await app.evalJs(`localStorage.setItem('wrizo-nomad', '1'); localStorage.setItem('wrizo-theme', 'nomad'); history.replaceState(null, '', '/?reorg=1&nomad=1#/');`);
   await app.reload();
   await waitSoft(app, "!!document.querySelector('.wz-arrival')", { label: 'Desk' });
   await waitSoft(app, "!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 });
@@ -25,6 +26,8 @@ async function onPage(app, ctx) {
   await app.evalJs("location.hash = '#/page/nomad-fr'");
   await waitSoft(app, `!!document.querySelector('${ED}')`, { label: 'the page' });
   await sleep(1200);   // the doors measure the page after it lands
+  // PROBE (printed in the job's log): what the page, the editor and the words really are, so a number can be fixed, not guessed
+  console.log('probe', ctx.tone, JSON.stringify(await app.evalJs(`(() => { const r = (el) => { if (!el) return null; const b = el.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.right), Math.round(b.bottom)]; }; const ed = document.querySelector('${ED}'); const cs = ed && getComputedStyle(ed); const kid = ed && (ed.querySelector('span, p, div') || ed); return { page: r(document.querySelector('.mode-page')), editor: r(ed), strip: r(document.querySelector('.desk-frame-strip')), edColor: cs && cs.color, edPadL: cs && cs.paddingLeft, kidColor: kid && getComputedStyle(kid).color, kidInline: kid && kid.getAttribute('style'), dataPage: document.documentElement.getAttribute('data-page'), room: document.documentElement.getAttribute('data-nomad-room'), nomad: document.documentElement.getAttribute('data-nomad'), reorg: !!document.querySelector('.wz-reorg-rail, .reorg-rail'), doors: document.querySelectorAll('.nomad-door').length }; })()`)));
 }
 const press = async (app, selector) => {
   const pt = await app.evalJs(`(() => { const b = document.querySelector(${JSON.stringify(selector)}); if (!b) return null; const r = b.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()`);
