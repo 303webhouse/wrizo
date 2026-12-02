@@ -146,6 +146,10 @@ async function perTheme(app, theme, name) {
   const tabsAfter = await read(app, TABS);
   ok('H8: with No AI on, kept feedback stays readable (the tab stays, no composer) and a Page with none kept has no tab' + tag, tabsOn.includes('tutor') && noAiLog.kept === 2 && noAiLog.composer === 0 && noAiLog.del === 1 && !tabsAfter.includes('tutor'), { tabsOn, noAiLog, tabsAfter });
   ok('H7: one press of delete on a kept ask takes it and its reply out of the record, and nothing else' + tag, t7.length === 0 && (await read(app, `!!(${STORED('ah-p')})`)) === true && (await read(app, `(${STORED('ah-p')}).text.startsWith('The train was late')`)) === true, { t7 });
+  // leave No AI OFF in the page's own memory as well as in storage: the reload that starts the next theme flushes the page's memory back over the cleared storage, so a stored 'on' would ride into it
+  await app.evalJs("localStorage.setItem('wrizo-reorg-prefs', JSON.stringify({ noAi: { on: false, at: new Date(Date.now() + 600000).toISOString() } })); null");
+  await app.reload();
+  await sleep(600);
 }
 
 await withHarness(async (app) => {
