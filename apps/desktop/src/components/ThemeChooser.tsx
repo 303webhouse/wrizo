@@ -5,6 +5,7 @@ import { ensureThemeFonts } from '../store/themeFonts';
 import { deskTerm } from '../store/deskLexicon';
 import { getAmbianceDial, prefersReducedMotion } from '../store/ambianceDial';
 import { ArborGrow, ArborPlate, FluxLockedPlate, MachinaPlate, NomadPlate, VolantPlate } from './ThemePicker';
+import { NOMAD_GATE } from '../store/nomadGate';
 
 // THE FIRST-OPEN CHOOSER (flourish-v3 brief §4, Nick, Nov 28): the splash, sign-up, THEN this, then the 100-word gate in the theme she picked, then the desk. Shown once: only on the first run, and only while
 // no theme has ever been chosen (store/theme.ts themeChosen). Her pick is saved as her theme, as every theme choice is; nothing new is saved. Wrizo's plain voice: no theme is on yet, so it follows her
@@ -13,6 +14,8 @@ import { ArborGrow, ArborPlate, FluxLockedPlate, MachinaPlate, NomadPlate, Volan
 const CHOICES: { id: ThemeId; name: string; card: string; wordmark: string }[] = [
   { id: 'plateau', name: 'Arbor', card: 'wz-theme-card-arbor', wordmark: 'wz-theme-wm-arbor' },
   { id: 'machina', name: 'Machina', card: 'wz-theme-card-machina', wordmark: 'wz-theme-wm-machina' },
+  // NOMAD (Dec 1): the third choice, only on a device that asked for it (?nomad=1, store/nomadGate.ts)
+  ...(NOMAD_GATE ? [{ id: 'nomad' as ThemeId, name: 'Nomad', card: 'wz-theme-card-nomad', wordmark: 'wz-theme-wm-nomad' }] : []),
 ];
 
 function useLightSystem(): boolean {
@@ -72,7 +75,7 @@ export function ThemeChooser({ onChosen }: { onChosen: () => void }) {
             const label = deskTerm('chooserStart').replace('{name}', c.name);
             return (
               <button key={c.id} type="button" className={`wz-theme-card wz-chooser-tile ${c.card}`} data-tone={tone} data-pick-theme={c.id} aria-label={label} onClick={() => pick(c.id)}>
-                <div className="wz-theme-plate" aria-hidden="true">{c.id === 'plateau' ? <ArborPlate /> : <MachinaPlate />}</div>
+                <div className="wz-theme-plate" aria-hidden="true">{c.id === 'plateau' ? <ArborPlate /> : c.id === 'nomad' ? <NomadPlate /> : <MachinaPlate />}</div>
                 <div className="wz-theme-nameblock" aria-hidden="true"><div className={`wz-theme-wm ${c.wordmark}`}>{c.name}</div></div>
                 {c.id === 'plateau' && <ArborGrow />}
                 <div className="wz-chooser-start" data-start-label>{label} ›</div>
@@ -87,11 +90,13 @@ export function ThemeChooser({ onChosen }: { onChosen: () => void }) {
             <div className="wz-theme-nameblock"><div className="wz-theme-wm wz-theme-wm-flux">Flux</div></div>
             <div className="wz-theme-band" data-locked-note>{deskTerm('chooserFluxAt')}</div>
           </div>
+          {!NOMAD_GATE && (
           <div className="wz-theme-card wz-chooser-small wz-theme-card-nomad locked" data-locked-tile>
             <div className="wz-theme-plate" aria-hidden="true"><NomadPlate /></div>
             <div className="wz-theme-nameblock"><div className="wz-theme-wm wz-theme-wm-nomad">Nomad</div></div>
             <div className="wz-theme-band" data-locked-note>{deskTerm('themeNotYet')}</div>
           </div>
+          )}
           {/* Fugue is the shown name (the brief); the code keeps `volant` */}
           <div className="wz-theme-card wz-chooser-small wz-theme-card-volant locked" data-locked-tile>
             <div className="wz-theme-plate" aria-hidden="true"><VolantPlate /></div>

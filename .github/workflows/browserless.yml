@@ -81,6 +81,7 @@ jobs:
             scripts/harness/password-reset-unit.mjs \
             scripts/harness/saved-word-unit.mjs \
             scripts/harness/flux-glow-once.mjs \
+            scripts/harness/nomad-s1.mjs \
             scripts/writing-format-proof.mjs \
             scripts/writing-engine-audit.mjs \
             scripts/sync-incremental-pull-proof.mjs \

@@ -1,0 +1,40 @@
+import '../styles/nomad-v1.css';
+import { subscribeTheme } from '../store/theme';
+import { prefersReducedMotion } from '../store/ambianceDial';
+import { distractionFree } from '../store/flourish';
+import { horizonColor, horizonHeight } from './horizon';
+import { initRoom, readRoom } from './room';
+import { isNomad } from './flag';
+
+// NOMAD'S ROOM, drawn once on its own layer (Fable's build brief S1; Nick, Dec 1: Nomad is built behind a hidden switch). Loaded by main.tsx when Nomad is the theme at boot or the first time she
+// switches to it, and only on a device the gate lets in (store/nomadGate.ts). It owns three small things and nothing else:
+//   data-nomad         on <html> while Nomad is the theme: every rule in styles/nomad-v1.css is scoped under it
+//   #nomad-room        a fixed layer at z-index -1 (the convention of Arbor's pool and Machina's sheet), pointer-events none, holding THE HORIZON and THE EMBER POOL. Plain DOM: no React render, no
+//                      frame loop, no key or input listener, so nothing here runs on the typing path (scripts/harness/nomad-s1.mjs P2).
+//   the horizon's colour and height, written on that layer alone (never on <html>, so a change restyles only these two boxes) from the device clock every 30 s (nomad/horizon.ts).
+// REDUCED MOTION: the horizon changes only when she opens a Page (#/page/<id>). DISTRACTION FREE: it holds still (painted once, then not touched). Nothing is saved.
+const root = document.documentElement;
+const mark = () => { if (isNomad()) root.setAttribute('data-nomad', 'true'); else root.removeAttribute('data-nomad'); };
+mark();
+subscribeTheme(mark);
+
+const host = document.createElement('div');
+host.id = 'nomad-room';
+host.setAttribute('aria-hidden', 'true');
+// the sand filter (nomad-rc3.html's #sandx: fractal noise, displaced) for the hand-stroked underline; the SVG is empty of shapes and zero-sized
+host.innerHTML = '<svg width="0" height="0" focusable="false"><defs><filter id="nomad-sandx"><feTurbulence type="fractalNoise" baseFrequency="0.008 0.016" numOctaves="2" seed="4" /><feDisplacementMap in="SourceGraphic" scale="3.4" /></filter></defs></svg><div class="nomad-horizon"></div><div class="nomad-ember"></div>';
+document.body.appendChild(host);
+
+const nowMinutes = (): number => { const d = new Date(); return d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60; };
+function paintHorizon(): void {
+  const room = readRoom().room === 'light' ? 'day' : 'night';
+  host.style.setProperty('--nomad-horizon', horizonColor(room, nowMinutes()));
+  host.style.setProperty('--nomad-horizon-y', String(horizonHeight(room)));
+}
+
+let painted = false;
+const tick = () => { if (painted && (distractionFree() || prefersReducedMotion())) return; painted = true; paintHorizon(); };
+initRoom((explicit) => { if (!painted || explicit) { painted = true; paintHorizon(); } else tick(); });
+setInterval(tick, 30000);
+// a Page opening lets the horizon catch up, in reduced motion and in Distraction Free (an act of departure, not writing)
+window.addEventListener('hashchange', () => { if (/^#\/page\//.test(location.hash)) { painted = true; paintHorizon(); } });

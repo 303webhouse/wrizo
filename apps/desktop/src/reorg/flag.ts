@@ -18,7 +18,7 @@ export const REORG_ASKED: boolean = asked === '1';
 // all six of its cells pass. Every reader of the bare REORG outside this file and themeGate.ts is a harness hook or listed harmless (reorg-bare-switch-census.mjs).
 // THE LAST ARBOR FLIP (Fable, Nov 22, 3:20 pm; Nick: Arbor goes default-on): all six plateau cells are on in reorg/themeGate.ts, so Arbor is ON by default too. Flux alone keeps ?reorg=1.
 // THE LAST FLUX FLIP (Fable, Nov 23, 8:20 am; Nick: the full Flux redesign and reorg live): all six flux cells are on in reorg/themeGate.ts, so Flux is ON by default too.
-export const REORG_DEFAULT_ON: Record<'machina' | 'plateau' | 'flux', boolean> = { machina: true, plateau: true, flux: true };
+export const REORG_DEFAULT_ON: Record<'machina' | 'plateau' | 'flux' | 'nomad', boolean> = { machina: true, plateau: true, flux: true, nomad: true };   // nomad: only a gated device ever has the id (store/nomadGate.ts)
 
 /** The reorg is on for this theme: the switch is on, and the theme is on by default or the page load asked for it (?reorg=1). */
 export function reorgFor(theme: string | null | undefined): boolean {
