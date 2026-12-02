@@ -53,7 +53,8 @@ interface Options {
   holdBand?: number;
   // PAGE-SIZE - the ZOOM (ModeStage, framed prose with Typewriter on): the page is transformed, and the writing line is held at `anchor` of
   // `holdRef`'s box (the page column the band mask is drawn in) instead of `holdBand` of the scroller. Omitted everywhere else - unchanged.
-  zoom?: { holdRef: React.RefObject<HTMLElement>; anchor: number };
+  // `scrollerOutside`: the scroller is NOT inside the scaled box (a screenplay's scroll cap holds the scaled sheets), so its scrollTop and clientHeight are painted pixels and no screen distance is divided by the zoom before it meets the scroller; the writing line is still `zoomScale` times its layout height on screen.
+  zoom?: { holdRef: React.RefObject<HTMLElement>; anchor: number; scrollerOutside?: boolean };
 }
 
 
@@ -81,10 +82,11 @@ export function useTypewriterFade({ enabled, containerRef, editorSelector, useWi
   const zoomOn = !!zoomOpt;
   const zoomHoldRef = zoomOpt?.holdRef;
   const zoomAnchor = zoomOpt?.anchor ?? 0;
+  const zoomOutside = !!zoomOpt?.scrollerOutside;
   useEffect(() => {
     const container = containerRef.current;
     if (!container || !enabled) return;
-    const zoom = zoomOn && zoomHoldRef ? { holdRef: zoomHoldRef, anchor: zoomAnchor } : undefined;
+    const zoom = zoomOn && zoomHoldRef ? { holdRef: zoomHoldRef, anchor: zoomAnchor, scrollerOutside: zoomOutside } : undefined;
     const holdBandValue = holdBand ?? TYPEWRITER_BAND;
     const scrolledEl = scrolledTarget?.current ?? container;
     const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -119,6 +121,9 @@ export function useTypewriterFade({ enabled, containerRef, editorSelector, useWi
       const s = page && page.offsetWidth > 0 ? page.getBoundingClientRect().width / page.offsetWidth : 1;
       return s > 0 ? s : 1;
     };
+    // the scale between a screen distance and the scroller's own pixels (the zoom, unless the scroller stands outside the scaled box), and one writing line in those pixels
+    const scrollScale = () => (zoom?.scrollerOutside ? 1 : zoomScale());
+    const lineScr = () => (lineHeight() * zoomScale()) / scrollScale();
     // one line per glide: the next step waits until the last glide has landed and steps from there; a glide that never lands stops waiting after GLIDE_MS [useTypewriterFade §6]
     let glideTarget: number | null = null;
     let glideAt = 0;
@@ -220,10 +225,10 @@ export function useTypewriterFade({ enabled, containerRef, editorSelector, useWi
         // the band's first (.12) stop is 6.6 lines above the anchor: at a 50% anchor on a short column that is within a few px of the top, and the top rows
         // then keep a sliver of the page instead of ending in the theme's ground (polish10-ground G1 at 1366). The stop never sits nearer than TOP_STOP_MIN.
         zoom.holdRef.current.style.setProperty('--tw-lead', `${Math.max(0, TOP_STOP_MIN - (h.height * zoom.anchor - 6.6 * lineHeight() * sc)).toFixed(1)}px`);
-        const startPx = (h.top + h.height * zoom.anchor - container.getBoundingClientRect().top) / sc;
+        const startPx = (h.top + h.height * zoom.anchor - container.getBoundingClientRect().top) / scrollScale();
         scrolledEl.style.setProperty('--tw-start-offset', `${Math.max(0, Math.round(startPx))}px`);
         // room below the last line, so it can rise to the anchor: the column's own height in layout px [useTypewriterFade §11]
-        scrolledEl.style.setProperty('--tw-end-pad', `${Math.round(h.height / sc)}px`);   // the column's own height in layout px (never the scroller's clientHeight: the padding counts in it, so it fed itself - A3 saw 463,400px)
+        scrolledEl.style.setProperty('--tw-end-pad', `${Math.round(h.height / scrollScale())}px`);   // the column's own height in layout px (never the scroller's clientHeight: the padding counts in it, so it fed itself - A3 saw 463,400px)
       }
     };
     const band = () => {
@@ -321,7 +326,7 @@ export function useTypewriterFade({ enabled, containerRef, editorSelector, useWi
       // PAGE-SIZE - zoomed, the page is TRANSFORMED: rects are screen pixels, the scroller's scrollTop and clientHeight are layout pixels. Every
       // screen distance is divided by the zoom before it meets the scroller, so one line of advance is still one LAYOUT line.
       const sc = zoomScale();
-      const within = (caretBottom - box.top) / sc;
+      const within = (caretBottom - box.top) / scrollScale();
       // the caret is tracked in document space (from the TEXT's top, not the scroller's padding), so a writer's own scroll is never snapped back and a scale change never shifts it [useTypewriterFade §13]
       const padTop = parseFloat(getComputedStyle(container).paddingTop) || 0;
       const docCaretBottom = within + box.scrollTop - padTop;
@@ -329,7 +334,7 @@ export function useTypewriterFade({ enabled, containerRef, editorSelector, useWi
       // in), as Cursor's mockup places it - so the caret's BOTTOM sits one line below that, inside the mask's full-strength band.
       const holdEl = zoom?.holdRef.current ?? null;
       const thresholdPx = holdEl
-        ? (holdEl.getBoundingClientRect().top + holdEl.getBoundingClientRect().height * zoom!.anchor - box.top) / sc + lineHeight()
+        ? (holdEl.getBoundingClientRect().top + holdEl.getBoundingClientRect().height * zoom!.anchor - box.top) / scrollScale() + lineScr()
         : box.clientHeight * holdBandValue;
 
       if (keyed) {
@@ -402,8 +407,8 @@ export function useTypewriterFade({ enabled, containerRef, editorSelector, useWi
         const nowMs = performance.now();
         if (owedSince == null) owedSince = nowMs;
         const glidesLeft = reduce ? 1 : Math.max(1, Math.floor((owedSince + BACKLOG_CAP_MS - nowMs) / (LINE_GLIDE_MS + 17)));
-        const linesPerGlide = reduce ? 1 : Math.min(MAX_STEP_LINES, Math.max(1, Math.ceil(advance / lineHeight() / glidesLeft)));
-        const step = Math.min(advance, lineHeight() * linesPerGlide);
+        const linesPerGlide = reduce ? 1 : Math.min(MAX_STEP_LINES, Math.max(1, Math.ceil(advance / lineScr() / glidesLeft)));
+        const step = Math.min(advance, lineScr() * linesPerGlide);
         // PAGE-SIZE - one line per glide: while the last glide is still travelling, WAIT for it (the next frame looks again; nothing owed is
         // lost - prevDocCaretBottom has not moved). Reduced motion moves instantly, so it never waits.
         const gliding = !reduce && glideTarget != null && Math.abs(box.scrollTop - glideTarget) > 1 && performance.now() - glideAt < GLIDE_MS;
@@ -494,5 +499,5 @@ export function useTypewriterFade({ enabled, containerRef, editorSelector, useWi
       stopGlide();
       if (verifyTimer) clearTimeout(verifyTimer);
     };
-  }, [enabled, containerRef, editorSelector, useWindowScroll, scrolledTarget, holdBand, zoomOn, zoomHoldRef, zoomAnchor]);
+  }, [enabled, containerRef, editorSelector, useWindowScroll, scrolledTarget, holdBand, zoomOn, zoomHoldRef, zoomAnchor, zoomOutside]);
 }

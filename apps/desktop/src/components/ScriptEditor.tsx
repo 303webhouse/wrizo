@@ -112,7 +112,7 @@ export function ScriptEditor({ id }: { id: string }) {
   useSheetZoom(scrollCapRef, zoomed);
   // the Typewriter holds the writing line at the middle of the column, the zoom's anchor (the same engine and the same band as the prose page)
   useTypewriterFade({ enabled: zoomed, containerRef: scrollCapRef, editorSelector: '.script-el-active', holdBand: CONTAINER_HOLD_BAND,
-    zoom: zoomed ? { holdRef: scrollCapRef, anchor: ZOOM_ANCHOR } : undefined });
+    zoom: zoomed ? { holdRef: scrollCapRef, anchor: ZOOM_ANCHOR, scrollerOutside: true } : undefined });
   // ITEM 84, TD4 — the selected stretch, read by this surface's owner exactly as
   // PageEditor reads its own, and handed to the Tutor as a plain read-only string.
   // A screenplay page IS a Draft page (this file mounts the Tutor with
