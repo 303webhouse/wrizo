@@ -5,6 +5,7 @@ import { useDeskLexicon } from '../../store/deskLexicon';
 import { flushNow, getJournalEntry, subscribe } from '../../store/persistence';
 import { routeForEntry } from '../../store/routeForEntry';
 import { restoreTripPage, startBoardTrip, takeTripBack } from './fullTrip';
+import { openScriptPlace, restOpenScript } from '../search/openScript';
 import { plainLines } from '../../store/entryText';
 import { liveBoxes } from '../../store/boxTombstones';
 import { recordShadow } from '../../store/voiceWall';
@@ -47,7 +48,11 @@ export function SplitHost({ pageId }: { pageId: string }) {
     const trip = takeTripBack(pageId);
     if (!trip) return;
     openSplit(pageId, { entryId: trip.boardId });
-    return restoreTripPage(trip.wb);
+    const place = trip.script;
+    if (!place) return restoreTripPage(trip.wb);
+    // a screenplay puts her back itself, once it has said it is open (after this, its child's, effect)
+    const timer = window.setTimeout(() => restOpenScript(pageId, place), 60);
+    return () => window.clearTimeout(timer);
   }, [pageId]);
   return ref ? <SplitOpen pageId={pageId} asset={ref} /> : null;
 }
@@ -66,7 +71,7 @@ function SplitOpen({ pageId, asset }: { pageId: string; asset: SplitRef }) {
     fullBtn.current = btn;
     const e = getJournalEntry(asset.entryId);
     if (e && e.pageType === 'board' && !asset.boxId) {
-      startBoardTrip(pageId, e.id);
+      startBoardTrip(pageId, e.id, openScriptPlace(pageId));
       flushNow();
       navigate(routeForEntry(e));
       return;

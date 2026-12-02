@@ -903,8 +903,8 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText 
 
   return (
     <>
-      {/* THE REORG'S SPLIT SCREEN (behind ?reorg=1, Machina, a prose page): an asset opened beside the page from the Assets tab; renders nothing until one is */}
-      {back && splitOn && pageKind === 'prose' && <SplitHost pageId={entry.id} />}
+      {/* THE REORG'S SPLIT SCREEN (behind ?reorg=1; a prose page, and a screenplay since batch 3 item 18): an asset opened beside the page from the Assets tab; renders nothing until one is */}
+      {back && splitOn && <SplitHost pageId={entry.id} />}
       <div className={`desk-frame-tutor-anchor desk-frame-tutor-anchor--${pageKind} wz-tutor-zone`} data-back={back ? 'true' : undefined} style={gripLeftPx != null ? { left: `${gripLeftPx}px`, right: 'auto' } : undefined}>
         <button
           type="button"
@@ -1198,9 +1198,9 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText 
             </>)}
             </div>
           )}
-          {back && rightTab === 'plan' && <BackPlan entry={entry} mode={mode} prose={pageKind === 'prose'} />}
+          {back && rightTab === 'plan' && <BackPlan entry={entry} mode={mode} />}
           {back && rightTab === 'export' && <BeforeExport entry={entry} onShowPlan={() => setRightTab('plan')} />}
-          {rightTab === 'links' && <ConnectionsDrawerPanel only={arbor2 && !back ? (arborBoard ? 'board' : 'grafts') : undefined} back={back} mode={mode} prose={pageKind === 'prose'}
+          {rightTab === 'links' && <ConnectionsDrawerPanel only={arbor2 && !back ? (arborBoard ? 'board' : 'grafts') : undefined} back={back} mode={mode} beside={pageKind !== 'board'}
             help={(arbor2 && !arborBoard) || (back && tutorTheme === 'flux') ? <HelpButton helpKey="helpGrafts" subjectLabel={t('drawerLinks')} /> : undefined} />}
           </SideDrawer>
           )}

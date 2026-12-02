@@ -55,9 +55,9 @@ let planRenders = 0;
 if (REORG && typeof window !== 'undefined') (window as unknown as { wrizoPlanRenders?: () => number }).wrizoPlanRenders = () => planRenders;
 
 // the parent re-renders with every page save (App's persistence subscription), and the entry it hands down is a new object each time: only the page's id matters here
-export const BackPlan = memo(BackPlanImpl, (a, b) => a.entry.id === b.entry.id && a.mode === b.mode && a.prose === b.prose);
+export const BackPlan = memo(BackPlanImpl, (a, b) => a.entry.id === b.entry.id && a.mode === b.mode);
 
-function BackPlanImpl({ entry, mode, prose }: { entry: JournalEntry; mode?: string; prose?: boolean }) {
+function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
   planRenders += 1;
   const { t } = useDeskLexicon();
   const navigate = useNavigate();
@@ -172,7 +172,7 @@ function BackPlanImpl({ entry, mode, prose }: { entry: JournalEntry; mode?: stri
   const splitWhy = splitBlocked(mode);
   const splitNote = splitWhy === 'freewrite' ? t('reorgSplitNoFreewrite') : splitWhy === 'typewriter' ? t('reorgSplitNoTypewriter') : null;
   const openFull = (): void => { if (!planBoard) return; flushNow(); navigate(routeForEntry(planBoard)); };
-  const openBeside = (): void => { if (planBoard && prose && !splitBlocked(mode)) openSplit(pageId, { entryId: planBoard.id }); };
+  const openBeside = (): void => { if (planBoard && !splitBlocked(mode)) openSplit(pageId, { entryId: planBoard.id }); };
   const toPart = (r: { boxId: string; title: string }): void => {
     const boardId = snap.boardId;
     flushNow();
@@ -193,7 +193,7 @@ function BackPlanImpl({ entry, mode, prose }: { entry: JournalEntry; mode?: stri
     <div className="wz-back-plan" data-back-plan="">
       <div className="wz-plan-top" data-plan-top="">
         <button type="button" className="wz-plan-icon" data-plan-full="" disabled={!planBoard} aria-label={t('reorgSplitFull')} title={t('reorgSplitFull')} onClick={openFull}><PlanIcon name="full" /></button>
-        <button type="button" className="wz-plan-icon" data-plan-split="" disabled={!planBoard || !prose || !!splitNote} aria-label={t('reorgPlanSplit')} title={splitNote ?? t('reorgPlanSplit')} onClick={openBeside}><PlanIcon name="split" /></button>
+        <button type="button" className="wz-plan-icon" data-plan-split="" disabled={!planBoard || !!splitNote} aria-label={t('reorgPlanSplit')} title={splitNote ?? t('reorgPlanSplit')} onClick={openBeside}><PlanIcon name="split" /></button>
       </div>
       {planBoard && (
         <div className="wz-plan-board" data-plan-board={planBoard.id}>

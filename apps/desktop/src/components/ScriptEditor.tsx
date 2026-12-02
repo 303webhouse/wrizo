@@ -44,7 +44,7 @@ import { LocationCrumb } from './LocationCrumb';
 import { TopRail, useReorgTop } from '../reorg/TopRail';
 import { REORG_JOIN_STATE, type PartsHost } from '../reorg/PartsList';
 import { joinPart, splitScript } from '../reorg/parts';
-import { registerOpenScript, takeJump } from '../reorg/search/openScript';
+import { registerOpenScript, takeJump, type ScriptPlace } from '../reorg/search/openScript';
 import { mapCaretThrough } from '../store/textMerge';
 import { wordCount } from '../store/wordCount';
 import { getCaretOffset, getSelectionEndOffset, restNearTop, setCaretOffset } from './script/caret';
@@ -143,6 +143,9 @@ export function ScriptEditor({ id }: { id: string }) {
   useEffect(() => { quietMount.current = false; }, [elements]);
   // SCRIPT batch 3, item 14: the scene list puts the caret at a line of this page (a scene's slugline); a Section opened for a scene goes there once it is up
   const goRef = useRef<(lineId: string) => void>(() => {});
+  // batch 3 item 18: where she is, for the trip to a Board's full screen and back
+  const placeRef = useRef<() => ScriptPlace | null>(() => null);
+  const restRef = useRef<(place: ScriptPlace) => void>(() => {});
   useEffect(() => {
     const line = takeJump(id);
     if (line) requestAnimationFrame(() => goRef.current(line));
@@ -277,7 +280,7 @@ export function ScriptEditor({ id }: { id: string }) {
     };
     const onHide = () => { if (document.visibilityState === 'hidden') { doFlush(); flushNow(); } };
     document.addEventListener('visibilitychange', onHide);
-    const closeOpenScript = registerOpenScript(id, { flush: doFlush, adopt: () => adoptRef.current(), go: (line) => goRef.current(line) });
+    const closeOpenScript = registerOpenScript(id, { flush: doFlush, adopt: () => adoptRef.current(), go: (line) => goRef.current(line), place: () => placeRef.current(), rest: (place) => restRef.current(place) });
     return () => {
       closeOpenScript();
       document.removeEventListener('visibilitychange', onHide);
@@ -633,6 +636,20 @@ export function ScriptEditor({ id }: { id: string }) {
     }
     moveActive(at, 'start');
     requestAnimationFrame(() => { const now = activeElRef.current; if (now) restNearTop(now); });
+  };
+
+  placeRef.current = () => {
+    const el = elements[activeIndex], sc = scrollCapRef.current;
+    if (!el || !sc) return null;
+    const noted = liveCaret.current?.key === `${el.id}:${seedNonce}` ? liveCaret.current.offset : null;
+    return { line: el.id, offset: noted ?? el.text.length, scroll: sc.scrollTop };
+  };
+  restRef.current = (place) => {
+    const at = elementsRef.current.findIndex((el) => el.id === place.line);
+    const scroll = () => { if (scrollCapRef.current) scrollCapRef.current.scrollTop = place.scroll; };
+    if (at >= 0) { quietMount.current = false; moveActive(at, place.offset); }
+    requestAnimationFrame(scroll);
+    window.setTimeout(scroll, 200);                  // the line's own mount can nudge the page: her scroll is set again after it
   };
 
   // one delegated handler reads the DOCUMENT index off the DOM, so it cannot drift from the flat element array; a press below the last element activates it with the caret at its end [ScriptEditor §10]

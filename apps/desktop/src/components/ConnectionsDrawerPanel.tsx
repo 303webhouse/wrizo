@@ -40,7 +40,7 @@ const titleOf = (text: string | undefined): string => (withoutFontMarks(text ?? 
 // ARBOR v2 MOCKUP r18 - `help`: a "?" drawn at the end of the "+ Graft..." row (the Arbor mockup's Grafts help, off the folder tab); absent = today's row.
 // THE REORG'S BACK MENU (`back`, ?reorg=1 in Machina, a page only): the SAME pane, the SAME + Graft control, picker, remove-with-undo and dock, but the list is the Assets tab's,
 // grouped by board (reorg/backMenu/assetGroups.ts). Absent (every other caller) = today's pane, byte for byte.
-export function ConnectionsDrawerPanel({ only, help, back, mode, prose }: { only?: 'board' | 'grafts'; help?: ReactNode; back?: boolean; mode?: string; prose?: boolean } = {}) {
+export function ConnectionsDrawerPanel({ only, help, back, mode, beside }: { only?: 'board' | 'grafts'; help?: ReactNode; back?: boolean; mode?: string; beside?: boolean } = {}) {
   const { t } = useDeskLexicon();
   const navigate = useNavigate();
   const snap = useBoardSnapshot();
@@ -209,7 +209,7 @@ export function ConnectionsDrawerPanel({ only, help, back, mode, prose }: { only
               ))}
             </div>
           )}
-          besideOffered={!!prose}
+          besideOffered={!!beside}
           besideNote={(() => { const why = splitBlocked(mode); return why === 'freewrite' ? t('reorgSplitNoFreewrite') : why === 'typewriter' ? t('reorgSplitNoTypewriter') : null; })()}
           kindWord={(k) => (k === 'card' ? t('linksKindCard') : k === 'board' ? t('linksKindBoard') : t('linksKindPage'))}
           onBeside={(entryId, boxId) => { if (!splitBlocked(mode)) openSplit(page.id, { entryId, ...(boxId ? { boxId } : {}) }); }}
