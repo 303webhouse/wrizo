@@ -3,6 +3,7 @@
 //
 //   B1  a Section row: a right-click opens the same menu as its three dots (move, join, colour: the row's one list), and the menu key does too
 //   B2  a Plan row carries one three-dots button; its list holds the way to its Section and Remove; a right-click on the row opens the same list; Esc closes it
+//   B5  a Source row (a card, a Page) and a Board's head each carry one three-dots button; the list holds Open beside, a Section to send it to, a colour and Remove, and a right-click opens the same
 //   B3  the page never moved while a row's menu was open (PAGE IS PRIMARY: an overlay)
 //   B4  not a word of any stored page changed
 //
@@ -39,6 +40,11 @@ await withHarness(async (app) => {
     ['one', 'two', 'three'].forEach((w, i) => page('mb-' + (i + 1), 'Chapter ' + w, { origin: 'project', projectId: novel.id, orderIndex: i }));
     page('mb-own', 'Ledger plan', { pageType: 'board', boxes: ${q([card('o1', 'Opening', 0, 0.05), card('o2', 'Midpoint', 1, 0.2)])} });
     W.wrizoPatchEntry('mb-1', { planBoardId: 'mb-own' });
+    page('mb-x', 'X board', { origin: 'loose', pageType: 'board', boxes: ${q([card('x1', 'X card', 0, 0.05)])} });
+    page('mb-doc', 'Imported letter', { origin: 'loose' });
+    W.wrizoPatchEntry('mb-doc', { importedAt: '2026-04-02T00:00:00.000Z' });
+    W.wrizoAddPageLink('mb-1', { bEntryId: 'mb-x' });
+    W.wrizoAddPageLink('mb-1', { bEntryId: 'mb-doc' });
     W.wrizoFlushNow();
     return true;
   })()`);
@@ -83,6 +89,21 @@ await withHarness(async (app) => {
     await esc(app); await sleep(300);
     const gone = await app.evalJs("!document.querySelector('.wz-ctx')");
     ok(`B2 [${name}]: a Plan row has one three-dots button, its list holds its Section and Remove, and a right-click opens the same`, n >= 2 && byButton.length === 2 && /Section/.test(byButton[0]) && /Remove/.test(byButton[1]) && same(byButton, byRightClick) && shown && gone, { n, byButton, byRightClick, gone });
+    // the Sources tab: every group open, then a row and a Board's head
+    await click(app, '#wz-tutor-tab-links'); await sleep(600);
+    await app.evalJs("document.querySelectorAll('[data-sources] [data-source-toggle][aria-expanded=\"false\"]').forEach((b) => b.click()); null"); await sleep(500);
+    const sdots = await app.evalJs("document.querySelectorAll('[data-sources] [data-back-asset] [data-row-more], [data-sources] .wz-back-boardhead [data-row-more]').length");
+    const srows = await app.evalJs("document.querySelectorAll('[data-sources] [data-back-asset], [data-sources] .wz-back-boardhead').length");
+    await click(app, '[data-sources] [data-back-asset] [data-row-more]'); await sleep(400);
+    const sBtn = await app.evalJs(LIST);
+    await esc(app); await sleep(300);
+    await rightClick(app, '[data-sources] [data-back-asset]'); await sleep(400);
+    const sRight = await app.evalJs(LIST);
+    await esc(app); await sleep(300);
+    await click(app, '[data-sources] .wz-back-boardhead [data-row-more]'); await sleep(400);
+    const bBtn = await app.evalJs(LIST);
+    await esc(app); await sleep(300);
+    ok(`B5 [${name}]: a Source row and a Board's head each carry one three-dots button, with Open beside first and a right-click that opens the same list`, srows >= 2 && sdots === srows && sBtn.length >= 3 && /beside/i.test(sBtn[0]) && same(sBtn, sRight) && bBtn.length >= 3 && /beside/i.test(bBtn[0]) && /^(Colour|Color)/i.test(sBtn.find((x) => /colo/i.test(x)) || ''), { srows, sdots, sBtn, sRight, bBtn });
     ok(`B3 [${name}]: the page never moved`, same(pageAfterFront, page0) && same(await app.evalJs(PAGE), pageBack), { page0, pageAfterFront, pageBack });
   }
   ok('B4: not a word of any stored page changed', same(await app.evalJs(TEXTS), before));
