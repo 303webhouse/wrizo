@@ -6,7 +6,7 @@
 //   H3  closing the Tutor's side and opening it again in the same visit keeps the general talk
 //   H4  leaving the Page and coming back: the kept feedback is there, the general talk is gone (and was never in storage)
 //   H5  "Save this talk" to the Plan: one text card on the Page's own Plan Board holds the exchange, her words and the Tutor's, in order; nothing else on the board changed
-//   H6  "Save this talk" to Sources: a new document of hers holds the exchange and is linked to this Page
+//   H6  "Save this talk" to Sources: a new Source (a Board, so the Tutor's words are never page text, which the server counts toward her totals) holds the exchange on one card and is linked to this Page
 //   H7  one press of the delete on a kept ask takes it and its reply out of the record, and nothing else
 //   H8  with No AI on, kept feedback is still readable and deletable (the tab stays, with no composer); with none kept the tab is gone
 // Run (from apps/desktop; dist-web built; needs a box turn):  node scripts/harness/ai-history-dec2.mjs
@@ -117,8 +117,8 @@ async function perTheme(app, theme, name) {
     Array.isArray(plan) && plan.length === boardBefore + 1 && /What should I have for supper\?/.test(planCard || '') && /REPLY 1/.test(planCard || '') && (planCard || '').indexOf('REPLY 1') < (planCard || '').indexOf('What should I have') && (await read(app, "!!document.querySelector('[data-save-talk-done]')")), { plan, boardBefore });
   await click(app, '[data-save-talk="source"]');
   await sleep(1300);
-  const src = await read(app, `(() => { const all = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]'); const p = all.find((x) => x.id === 'ah-p'); const links = ((p && p.pageLinks) || []).filter((l) => !l.deletedAt); const doc = links.length ? all.find((x) => x.id === links[links.length - 1].bEntryId) : null; return { links: links.length, text: doc ? doc.text : null }; })()`);
-  ok('H6: "Save this talk" to Sources makes a document of hers holding the exchange, linked to this Page' + tag, src.links >= 1 && /What should I have for supper\?/.test(src.text || '') && /REPLY 2/.test(src.text || ''), src);
+  const src = await read(app, `(() => { const all = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]'); const p = all.find((x) => x.id === 'ah-p'); const links = ((p && p.pageLinks) || []).filter((l) => !l.deletedAt); const doc = links.length ? all.find((x) => x.id === links[links.length - 1].bEntryId) : null; const card = doc && Array.isArray(doc.boxes) ? doc.boxes.find((b) => b.kind === 'text') : null; return { links: links.length, text: card ? card.text : null, pageType: doc ? doc.pageType : null, pageText: doc ? doc.text : null }; })()`);
+  ok('H6: "Save this talk" to Sources makes a Source holding the exchange on one card, linked to this Page, with no page text for the server to count' + tag, src.links >= 1 && src.pageType === 'board' && src.pageText === '' && /What should I have for supper\?/.test(src.text || '') && /REPLY 2/.test(src.text || ''), src);
 
   // H4: leave the Page and come back
   await app.evalJs("history.replaceState(null, '', '/?reorg=1#/'); null");

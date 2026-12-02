@@ -812,7 +812,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText 
   const deleteKept = (id: string): void => removeTutorMessages(entry.id, exchangeIds(keptMessages, id));
   // she saves this talk, as plain text, into a thing of her own (her press, nothing automatic)
   const saveTalk = (to: 'plan' | 'source'): void => {
-    const text = exchangeText(thread, { writer: t('tutorYouName'), tutor: t('tutorTitle').replace(/^Thes+/i, '') });
+    const text = exchangeText(thread, { writer: t('tutorYouName'), tutor: t('tutorTitle').replace(/^The\s+/i, '') });
     const done = to === 'plan' ? saveTalkToPlan(entry.id, text) : saveTalkToSources(entry.id, text);
     setSavedNote(done);
   };

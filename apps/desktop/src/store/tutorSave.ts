@@ -21,18 +21,22 @@ export function saveTalkToPlan(pageId: string, text: string): boolean {
   const board = getOrCreatePlanBoard(pageId);
   if (!board || !text.trim()) return false;
   const existing = board.boxes ?? [];
-  const live = liveBoxes(existing);
-  const box: Box = {
-    id: generateId(), kind: 'text', x: 0.05, y: live.reduce((m, b) => Math.max(m, b.y + b.h), 0) + BOARD_STACK_GAP, w: BOARD_TEXT_W,
-    h: Math.min(estimateTextBoxHeight(text), MAX_PORTED_TEXT_H), z: live.reduce((m, b) => Math.max(m, b.z), 0) + 1, text,
-  };
-  saveJournalEntry({ ...board, boxes: [...existing, box] });
+  saveJournalEntry({ ...board, boxes: [...existing, talkCard(text, liveBoxes(existing))] });
   return true;
 }
 
-/** Her press: this talk becomes a document of her own, linked to the Page as one of its Sources. */
+/** The talk as one text card, stacked below the live cards already on a Board. */
+function talkCard(text: string, live: Box[]): Box {
+  return {
+    id: generateId(), kind: 'text', x: 0.05, y: live.reduce((m, b) => Math.max(m, b.y + b.h), 0) + BOARD_STACK_GAP, w: BOARD_TEXT_W,
+    h: Math.min(estimateTextBoxHeight(text), MAX_PORTED_TEXT_H), z: live.reduce((m, b) => Math.max(m, b.z), 0) + 1, text,
+  };
+}
+
+/** Her press: this talk becomes a Source of her Page, a Board of its own with the exchange on one card. It is a Board, not a Page, because the Tutor's words are not hers: the server counts the text of every Page it
+ *  accepts (theme unlocks), and never a Board card's, so no word of the talk reaches her totals, with no new field to say so. */
 export function saveTalkToSources(pageId: string, text: string): boolean {
   if (!getJournalEntry(pageId) || !text.trim()) return false;
-  const doc = createJournalPage({ text, origin: 'loose' });
+  const doc = createJournalPage({ text: '', origin: 'loose', pageType: 'board', boxes: [talkCard(text, [])] });
   return addPageLink(pageId, { bEntryId: doc.id }) !== null;
 }

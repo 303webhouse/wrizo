@@ -9,6 +9,8 @@
 //   TL5  an exchange saved as text is her words and the Tutor's, in order, each led by its name, with nothing else added
 //   TL6  the server stores the thread as one opaque JSON value, so the two new fields need no server change
 //   TL7  the type carries both fields as optional (an older thread reads as before)
+//   TL8  a saved talk leads the Tutor's lines with the title minus its leading "The "
+//   TL9  a talk saved to Sources is NOT counted as her words: the document it makes holds no page text the server counts (users.words_written, the theme unlocks), the talk rides a text card on a Board linked as the Source
 // Run (from apps/desktop): node scripts/harness/ai-history-unit.mjs
 import fs from 'node:fs';
 import path from 'node:path';
@@ -108,6 +110,64 @@ await law('TL5 an exchange saved as text is her words and the Tutor\'s, in order
   ok(/JSON\.stringify\(e\.tutor \?\? null\)/.test(sync) && !/messages\.map|kind:\s*'feedback'.*whitelist/i.test(sync), 'TL6 the server stores the thread as one opaque JSON value (no per-key list), so kind and lens need no server change');
   const type = read('types/tutor.ts');
   ok(/kind\?: 'feedback';/.test(type) && /lens\?: string;/.test(type), 'TL7 TutorMessage carries kind and lens, both optional');
+}
+
+// TL8 the Tutor's name, as a saved talk leads its lines with it, loses its leading "The " and nothing else (Fable, Dec 2, 12:56 pm: the regex had lost its backslash, so "The " was never taken off).
+// The real line of Tutor.tsx is read, its regex literal is lifted out and run on the real title.
+{
+  const line = read('components/Tutor.tsx').split('\n').find((l) => l.includes("t('tutorTitle').replace(")) ?? '';
+  const lit = /\.replace\((\/(?:\\.|[^/\\])+\/[a-z]*),\s*''\)/.exec(line);
+  const run = (v) => { try { return lit ? new Function('t', 'return t.replace(' + lit[1] + ", '')")(v) : null; } catch { return null; } };
+  const name = run('The Tutor'); const keeps = run('Theodora');
+  ok(name === 'Tutor' && keeps === 'Theodora', 'TL8 the saved talk leads the Tutor\'s lines with the title minus its leading "The " ("The Tutor" -> "Tutor"), and a name that merely starts with "The" is left whole', J({ line: line.trim().slice(0, 160), name, keeps }));
+}
+
+// TL9 (Fable, Dec 2, 12:56 pm: "a saved talk 'To Sources' makes a Page of hers that holds the Tutor's words. Do its words count toward her totals (theme unlocks, goals, sittings)? They must not ... keep them
+// out with no new field"). The server counts the words of every accepted Page's text (users.words_written, sync.ts upsertJournalEntries: wordCount(e.text), a Board card's text is never asked about), so the
+// Source is made as a Board: no page text, the exchange on one text card, linked to the Page as a Source. The real tutorSave.ts is transpiled over a stub of the store; the real server wordCount.ts counts.
+{
+  const SAVE = 'store/tutorSave.ts';
+  const SERVER_WC = path.join(HERE, '..', '..', '..', 'server', 'src', 'wordCount.ts');
+  const run = (text) => {
+    const made = []; const linked = [];
+    const stub = {
+      './persistence': {
+        generateId: () => 'new-' + (made.length + linked.length + 1), saveJournalEntry: () => {}, getOrCreatePlanBoard: () => null,
+        getJournalEntry: (id) => (id === 'p' ? { id: 'p', text: 'Her page.' } : null),
+        createJournalPage: (seed) => { const e = { id: 'doc-' + (made.length + 1), ...seed }; made.push(e); return e; },
+        addPageLink: (pageId, end) => { linked.push([pageId, end.bEntryId]); return { id: 'l1' }; },
+      },
+      './persistence/boards': { BOARD_STACK_GAP: 0.02, BOARD_TEXT_W: 0.4, MAX_PORTED_TEXT_H: 0.5, estimateTextBoxHeight: () => 0.2 },
+      './boxTombstones': { liveBoxes: (b) => b },
+    };
+    const out = ts.transpileModule(text, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;
+    const m = { exports: {} };
+    new Function('require', 'module', 'exports', out)((p) => stub[p] ?? {}, m, m.exports);
+    const done = m.exports.saveTalkToSources('p', 'You: What should I eat?\n\nTutor: Soup, with bread.');
+    return { done, made, linked };
+  };
+  const wc = (() => {
+    if (!fs.existsSync(SERVER_WC)) return null;
+    const out = ts.transpileModule(fs.readFileSync(SERVER_WC, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;
+    const m = { exports: {} }; new Function('module', 'exports', out)(m, m.exports); return m.exports.wordCount;
+  })();
+  const verdict = (text) => {
+    try {
+      const { done, made, linked } = run(text);
+      const d = made[0];
+      const card = d && Array.isArray(d.boxes) ? d.boxes.find((b) => b.kind === 'text') : null;
+      const good = done === true && made.length === 1 && wc && wc(d.text) === 0 && d.pageType === 'board' && !!card && card.text === 'You: What should I eat?\n\nTutor: Soup, with bread.' && J(linked) === J([['p', d.id]]);
+      return good || J({ done, made: made.map((e) => ({ pageType: e.pageType, text: e.text, boxes: (e.boxes || []).length })), linked });
+    } catch (e) { return String(e && e.message); }
+  };
+  const src = read(SAVE);
+  const real = verdict(src);
+  ok(real === true, 'TL9 a talk saved to Sources makes a Board (no page text, so no word the server counts) with the exchange on one text card, linked to the Page as its Source', real);
+  // the mutant: the talk put back as the Page's text, the way the first build made it, which the server counts
+  const call = /createJournalPage\(\{ text: '', origin: 'loose', pageType: 'board'[^\n]*\}\);/;
+  const landed = call.test(src);
+  const mutated = landed ? verdict(src.replace(call, "createJournalPage({ text, origin: 'loose' });")) : null;
+  ok(landed && mutated !== true, '  mutant of TL9: the same talk as page text (as the first build made it, which the server counts) lands and turns it red', landed ? 'stayed green' : 'did not land');
 }
 
 console.log(fails === 0 ? `\nAI-HISTORY-UNIT VERIFY: PASS (${checks} checks)` : `\nAI-HISTORY-UNIT VERIFY: FAIL - ${fails}/${checks} failed`);
