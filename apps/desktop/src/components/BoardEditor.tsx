@@ -1148,7 +1148,7 @@ export function BoardEditor({ id }: { id: string }) {
             // e.target is the canvas (it captured the pointer on the first press), so a fresh hit-test at the event's point finds the card that was double-clicked [BoardEditor §50]
             const hitEl = document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null;
             // a double-click on the resize corner opens nothing (it enters connection mode), and one within 100ms of a resize or move is that gesture's own click, never a request to edit [BoardEditor §51]
-            if (hitEl?.closest('.board-handle, .board-step-help, .board-step-pop, .board-fit')) return;   // W3: a double-click on the step "?" (or in its popover) opens nothing
+            if (hitEl?.closest('.board-handle, .board-step-help, .board-step-pop, .board-fit, .board-card-more')) return;   // W3: a double-click on the step "?" (or in its popover) opens nothing
             if (performance.now() - lastGestureEndRef.current < 100) return;
             const boxEl = hitEl?.closest('.board-box') as HTMLElement | null;
             const boxId = boxEl?.dataset.boxId;

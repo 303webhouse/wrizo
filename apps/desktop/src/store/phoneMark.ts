@@ -80,7 +80,7 @@ export function usePhoneMark(entryId: string, looking: boolean): boolean {
     let timer: number | null = null;
     const read = () => {
       timer = null;
-      if (lookingRef.current) { markSeen(entryId); setMark(false); } else setMark(hasUnseenPhoneCards(entryId));
+      if (lookingRef.current) { if (hasUnseenPhoneCards(entryId)) markSeen(entryId); setMark(false); } else setMark(hasUnseenPhoneCards(entryId));   // looking writes nothing when nothing from the phone is new
     };
     read();
     const off = subscribe(() => { if (timer === null) timer = window.setTimeout(read, 400); });
