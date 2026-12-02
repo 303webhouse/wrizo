@@ -1,0 +1,120 @@
+import { LEGAL_FACTS as F } from './legalFacts';
+
+// TRUST T4: THE PRIVACY NOTICE AND THE TERMS, in plain words (Fable, Dec 1, 9:31 pm: "write them in plain words, saying only what the app really does"; they are not read by a lawyer before the Alpha of twelve invited writers, and one reads them
+// before any public launch or any school, D13). Every statement here is a fact checked against the code, EXCEPT the lines marked PROMISE, which are Wrizo's word, not the program's: they need Nick's yes. The numbers come from legalFacts.ts and are
+// tied to the server; the buttons the text names are the exact words on the Settings buttons; no address, web address or key is ever written here (the contact address is a Railway setting, shown only by LegalPage from GET /auth/contact).
+// scripts/harness/legal-pages-unit.mjs holds all of it, including plain-words limits on sentence length and a list of legal words that may not appear.
+export interface LegalSection { heading: string; body: string[] }
+export interface LegalDoc { title: string; updated: string; intro: string[]; sections: LegalSection[] }
+
+const UPDATED = 'Last changed: December 2, 2026';
+
+export const PRIVACY: LegalDoc = {
+  title: 'Privacy notice',
+  updated: UPDATED,
+  intro: [
+    'Wrizo is a place to write. This notice says, in plain words, what we keep about you, who else gets to see any of it, and what you can do about it.',
+    'Wrizo is in an early test, called the Alpha, with a small group of invited writers. This notice will change as Wrizo does. When it changes, the date above changes too.',
+  ],
+  sections: [
+    {
+      heading: 'What we keep',
+      body: [
+        'Your account: your email address, your name if you gave one, and your password. We never keep your password itself. We keep a scrambled form of it that cannot be turned back into the password.',
+        'Your writing, and what goes with it: your drafts, boards and plans, the pictures you add, and your settings. This is what makes it your account.',
+        `A short record of your writing sessions: when you wrote, for how long, how many words, and how soon you started typing. It is part of your account, like the rest.`,
+        'Notes the Tutor keeps for you, but only when you say yes.',
+      ],
+    },
+    {
+      heading: 'What stays on your device',
+      body: [
+        'Wrizo keeps a copy of your writing on the device you use, so you can write without a connection. When you sign out, Wrizo removes that copy from the device.',
+        `Wrizo sets one cookie, to keep you signed in. You stay signed in until you sign out, or until you have been away for ${F.cookieDays} days. We use no advertising or tracking cookies, no analytics, and no tools from other companies on our screens.`,
+      ],
+    },
+    {
+      heading: 'Who else gets to see it',
+      body: [
+        'Our hosting. Wrizo runs on Railway, and your account is kept in a database there.',
+        'Email. When you ask to reset your password, we give your email address to Resend, the company that sends the email. Nothing else goes to them.',
+        `The Tutor. When you ask the Tutor something, the words you send, and the part of your writing you point it at, go to Anthropic, the company that makes Claude, which writes the reply. Anthropic's terms for apps built on it say it does not train its models on what we send, and that it deletes what we send from its own systems within ${F.aiDeletesWithinDays} days. It may keep something longer only where it has to, to enforce its safety rules or to follow the law. If you never use the Tutor, nothing is sent.`,
+        'Our servers do not keep your talks with the Tutor. We keep a note only if you press to keep it.',
+        // PROMISE (needs Nick's yes): not sold, no ads
+        'Nobody else. We do not sell your information, and we do not show ads.',
+        // PROMISE (needs Nick's yes): the owner does not read writing
+        'The person who runs Wrizo can open the database. We do not read your writing. We look at your account only to fix a problem you have asked us about, or where the law makes us.',
+      ],
+    },
+    {
+      heading: 'What you can do',
+      body: [
+        'Take it with you. In Settings, press "Download everything". You get one download with all your writing and a copy of your account.',
+        `Delete your account. In Settings, press "Delete my account". You are signed out everywhere at once, and your account disappears from every screen. We keep it for ${F.graceDays} days in case you change your mind. Then it is removed from our database for good. During those ${F.graceDays} days your email address cannot be used for a new account.`,
+        `Reset your password. Press "Forgot your password?" on the sign-in screen. We email you a link that works once and lasts an hour.`,
+        'Ask us. For anything else, write to us at the address below.',
+      ],
+    },
+    {
+      heading: 'Who Wrizo is for',
+      body: [`Wrizo is for writers ${F.adultAge} and older, for now. If you are younger than ${F.adultAge}, please do not make an account.`],
+    },
+    {
+      heading: 'If this changes',
+      // PROMISE (needs Nick's yes): to tell writers inside Wrizo
+      body: ['If we change this in a way that matters, we will tell you inside Wrizo, and the date at the top will change.'],
+    },
+  ],
+};
+
+export const TERMS: LegalDoc = {
+  title: 'Terms',
+  updated: UPDATED,
+  intro: [
+    'These are the rules for using Wrizo, in plain words. When you make an account, you agree to them.',
+    'Wrizo is an early test, called the Alpha, so please read the part about that.',
+  ],
+  sections: [
+    {
+      heading: 'Your writing is yours',
+      body: [
+        'You own what you write. We do not.',
+        'You give us permission to do only what Wrizo needs. That means keeping your writing, showing it back to you, and moving it between your devices. It also means passing the part you choose to a service that makes a feature work, like the Tutor. We do not use your writing for anything else.',
+      ],
+    },
+    {
+      heading: 'This is an early test',
+      body: [
+        'Wrizo is in its Alpha. Things will change, break, and sometimes be lost. Please keep your own copy of anything you cannot lose. In Settings, "Download everything" gives you one in a moment.',
+        'We will do our best to look after your work. We cannot promise it will never go wrong.',
+      ],
+    },
+    {
+      heading: 'Using Wrizo',
+      body: [
+        `Wrizo is for writers ${F.adultAge} and older. One account is for one person. Please keep your password to yourself.`,
+        'Please do not use Wrizo to break the law, or to harm or harass anyone. Please do not attack or overload the service, and do not try to get into other people\'s accounts or take other people\'s writing.',
+      ],
+    },
+    {
+      heading: 'Ending your account',
+      body: [
+        'You can delete your account at any time, in Settings.',
+        'We can close an account that breaks these terms, or end the Alpha. If we can, we will tell you first and give you a way to download your writing.',
+      ],
+    },
+    {
+      heading: 'No promises beyond these',
+      body: [
+        'Wrizo is offered as it is. As far as the law allows, we are not responsible for what you lose or what goes wrong from using it during the Alpha, including lost writing. This does not take away any right the law gives you that cannot be given up.',
+      ],
+    },
+    {
+      heading: 'If these change',
+      body: ['If we change these in a way that matters, we will tell you inside Wrizo, and the date at the top will change. If you keep using Wrizo after that, you accept the new terms.'],
+    },
+  ],
+};
+
+/** the line above the address at the foot of each notice; the address itself comes from the server and is never written here */
+export const CONTACT_LEAD = `Questions, or to ask for your account back within ${F.graceDays} days, write to:`;

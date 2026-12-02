@@ -9,6 +9,7 @@ import { FLUX3 } from './flux3/flag';
 import { FluxAppMark } from './flux3/fluxMark';
 import { Arrival } from './components/Arrival';
 import { DrawersPage } from './pages/Drawers';
+import { LegalPage } from './pages/LegalPage';
 import { DeskRail } from './components/DeskRail';
 import { CreateProject } from './pages/CreateProject';
 import { LegacyProjectRedirect } from './components/LegacyProjectRedirect';
@@ -393,6 +394,9 @@ export function App() {
         <AppMain>
         <Routes>
         <Route path="/" element={<Arrival authState={authState} onAuthed={handleAuthed} />} />
+        {/* TRUST T4: the privacy notice and the terms: plain routes, read before there is an account, so no sign-in stands in front of them */}
+        <Route path="/privacy" element={<LegalPage kind="privacy" />} />
+        <Route path="/terms" element={<LegalPage kind="terms" />} />
         <Route path="/drawers" element={<DrawersPage />} />
         <Route path="/shelf" element={<Navigate to="/journal" replace />} />
         <Route path="/shelf-board" element={<ShelfBoardGate />} />

@@ -1462,6 +1462,14 @@ authResetMismatch=The two do not match.
 authResetInvalid=This link has expired or was already used. Ask for a new one.
 authResetFailed=That did not go through, and nothing was changed. Try again in a moment.
 authResetDone=Your password is changed. Sign in with the new one.
+# TRUST T4 (Fable, Dec 1, 9:31 pm): the consent line, the privacy and terms links, and who to write to inside the 14 days
+authConsentLead=By creating an account you accept the
+authConsentTerms=Terms
+authConsentAnd=and the
+authConsentPrivacy=Privacy notice
+settingsPrivacy=Privacy notice
+settingsTerms=Terms
+settingsDeleteWriteTo=To bring your account back within 14 days, write to {address}.
 # TRUST T1 (Fable, Dec 1, 3:40 pm): the quiet "Saving…" and "Saved"
 syncSaving=Saving…
 syncSaved=Saved
