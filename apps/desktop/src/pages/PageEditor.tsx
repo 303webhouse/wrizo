@@ -891,6 +891,16 @@ function PageEditorView({ id }: { id: string }) {
   // which is also what reconciled the two desks' disagreeing cold-load reports.
   // The slot lifecycle is worth fixing on its own; this guard makes the crash
   // impossible either way.
+  // THE PAGE'S OWN MENU (the hooks sit above the early return: the function it calls is set below, once the page's own format door exists)
+  const pageMenuRef = useRef<(x: number | null, y: number | null) => boolean>(() => false);
+  useEffect(() => {
+    const inEditor = (e: Event) => !!editorRef.current && editorRef.current.contains(e.target as Node | null);
+    const onCtx = (e: MouseEvent) => { if (inEditor(e) && pageMenuRef.current(e.clientX, e.clientY)) { e.preventDefault(); e.stopPropagation(); } };
+    const onKey = (e: KeyboardEvent) => { if ((e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) && inEditor(e) && pageMenuRef.current(null, null)) { e.preventDefault(); e.stopPropagation(); } };
+    document.addEventListener('contextmenu', onCtx, true);
+    document.addEventListener('keydown', onKey, true);
+    return () => { document.removeEventListener('contextmenu', onCtx, true); document.removeEventListener('keydown', onKey, true); };
+  }, []);
   if (!realEntry) return <Navigate to="/" replace />;
 
   // The template picker (Sliver, Templates; Draft and later strips, never Free Write): Blank, Screenplay, Outline, Title Page, Bibliography. The host owns the act: an EMPTY page (no words, no ink) takes the choice in place; a page WITH words or ink never moves, and the choice opens a NEW page in the same home, whose chip reads "Opened as a new page · Back". Pressing the current choice changes nothing. A template is a lens set through patchPageSettings, as `kind` is; on an unborn page it rides the address. [PageEditor §13]
@@ -1144,7 +1154,6 @@ function PageEditorView({ id }: { id: string }) {
   };
   // THE PAGE'S OWN MENU (Nick, Dec 1): over selected words in Draft, a right-click (or the menu key, or Shift+F10) offers Bold, Italic and Underline, the bar's own three through the bar's own door.
   // Nothing else opens it: a caret, a single word or a click off the selection keeps the browser's own menu (its spelling suggestions); Free Write and a held Typewriter have no format at all (pages/pageMenu.ts).
-  const pageMenuRef = useRef<(x: number | null, y: number | null) => boolean>(() => false);
   pageMenuRef.current = (x, y) => {
     const el = editorRef.current;
     if (mode !== 'drafting' || !el || typewriterForPage(id, textRef.current.trim().length === 0)) return false;
@@ -1158,14 +1167,6 @@ function PageEditorView({ id }: { id: string }) {
     ]);
     return true;
   };
-  useEffect(() => {
-    const inEditor = (e: Event) => !!editorRef.current && editorRef.current.contains(e.target as Node | null);
-    const onCtx = (e: MouseEvent) => { if (inEditor(e) && pageMenuRef.current(e.clientX, e.clientY)) { e.preventDefault(); e.stopPropagation(); } };
-    const onKey = (e: KeyboardEvent) => { if ((e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) && inEditor(e) && pageMenuRef.current(null, null)) { e.preventDefault(); e.stopPropagation(); } };
-    document.addEventListener('contextmenu', onCtx, true);
-    document.addEventListener('keydown', onKey, true);
-    return () => { document.removeEventListener('contextmenu', onCtx, true); document.removeEventListener('keydown', onKey, true); };
-  }, []);
 
 
 

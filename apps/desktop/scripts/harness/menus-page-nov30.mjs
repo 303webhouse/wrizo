@@ -64,6 +64,10 @@ await withHarness(async (app) => {
   })()`);
 
   for (const [theme, name] of THEMES) {
+    // each theme reads plain words: Bold (P2, last) marks them, so the text is put back from the Desk, a route with no flush handler (the harness seeding law)
+    await app.evalJs("history.replaceState(null, '', '/#/'); null"); await app.reload();
+    await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'Desk', timeout: 20000 }).catch(() => {});
+    await app.evalJs("window.wrizoPatchEntry('pg-1', { text: 'Alpha beta gamma delta epsilon.' }); window.wrizoFlushNow(); null");
     await open(app, theme, 'drafting');
     const page0 = await app.evalJs(PAGE);
 
@@ -72,13 +76,8 @@ await withHarness(async (app) => {
     const list = await app.evalJs(LIST);
     ok(`P1 [${name}]: a right-click on two selected words opens Bold, Italic, Underline, and the page never moved`,
       cancelled && list.length === 3 && /^Bold/.test(list[0]) && /^Italic/.test(list[1]) && /^Underline/.test(list[2]) && same(await app.evalJs(PAGE), page0), { cancelled, list });
-    await app.evalJs("[...document.querySelectorAll('.wz-ctx [role=\"menuitem\"]')].find((b) => /^Bold/.test(b.textContent || ''))?.click(); null"); await sleep(600);
-    const text = await app.evalJs(TEXT_OF);
-    ok(`P2 [${name}]: Bold from the menu wraps those words, as the bar's B does`, /\*\*Alpha beta\*\*/.test(text || '') && /gamma delta epsilon\.$/.test(text || ''), { text });
+    await esc(app); await sleep(300);
 
-    // Bold marked the words, which splits the editor's text; the rest reads plain words again
-    await app.evalJs("window.wrizoPatchEntry('pg-1', { text: 'Alpha beta gamma delta epsilon.' }); window.wrizoFlushNow(); null");
-    await open(app, theme, 'drafting');
     await select(app, 0, 5); await sleep(300);              // one word
     const one = await rightClick(app, true); await sleep(300);
     const oneOpen = await app.evalJs("!!document.querySelector('.wz-ctx')");
@@ -106,6 +105,15 @@ await withHarness(async (app) => {
     const fw = await rightClick(app, true); await sleep(300);
     const fwOpen = await app.evalJs("!!document.querySelector('.wz-ctx')");
     ok(`P5 [${name}]: in Free Write a selection keeps the browser's menu (there is no format there)`, !fw && !fwOpen, { fw, fwOpen });
+
+    // P2 last: Bold marks the words
+    await open(app, theme, 'drafting');
+    await select(app, 0, 10); await sleep(300);
+    await rightClick(app, true); await sleep(400);
+    await app.evalJs("[...document.querySelectorAll('.wz-ctx [role=\"menuitem\"]')].find((b) => /^Bold/.test(b.textContent || ''))?.click(); null"); await sleep(600);
+    const text = await app.evalJs(TEXT_OF);
+    ok(`P2 [${name}]: Bold from the menu wraps those words, as the bar's B does`, /\*\*Alpha beta\*\*/.test(text || '') && /gamma delta epsilon\.$/.test(text || ''), { text });
+
   }
 });
 
