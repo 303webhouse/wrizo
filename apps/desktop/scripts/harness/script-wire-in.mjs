@@ -3,7 +3,7 @@
 //   TAB     Flux's Free Write tab is live on a screenplay, and pressing it is Wire In: the page held dark, the zoom, the corridor
 //   ZOOM    the sheet is painted larger, the box fits the window and the writing line is on screen
 //   STRIKE  Backspace strikes the open line (struck letters stay on screen, struck), and the script keeps only the unstruck words, with no new field
-//   SIGNAL  on her pause the lines two up and beyond compile into signal blocks, and the words in the page under them are unchanged
+//   SIGNAL  on her pause the lines two up and beyond compile into signal blocks, the words in the page under them are unchanged in the page and made clear to the eye (a CSS highlight, never a change to the text)
 //   LEAVE   an Esc tap leaves Wire In for Draft: the tone is hers again, the zoom is gone, the script is as she wrote it without the struck words
 //   PROSE   (control) a prose page's Wire In in Flux still jacks in
 //
@@ -119,8 +119,8 @@ await withHarness(async (app) => {
     let rows = 0;
     for (let i = 0; i < 60 && rows < 2; i += 1) { await sleep(150); rows = await app.evalJs("document.querySelectorAll('[data-flux3-compile] .flux3-compile-word').length"); }
     const sig = await app.evalJs(`(() => { const ws = [...document.querySelectorAll('[data-flux3-compile] .flux3-compile-word')].map((g) => g.dataset.word); const page = [...document.querySelectorAll('.script-sheet .script-el')].map((e) => e.textContent).join(' ');
-      return { n: ws.length, words: ws.slice(0, 6), inPage: ws.every((x) => page.includes(x)), page: page.length }; })()`);
-    ok(`SIGNAL ${tag}: on her pause the lines two up and beyond compile into signal, and the words in the page under them are unchanged`, sig.n >= 2 && sig.inPage, sig);
+      const hl = CSS.highlights && CSS.highlights.get('flux3-signal'); return { n: ws.length, words: ws.slice(0, 6), inPage: ws.every((x) => page.includes(x)), page: page.length, cleared: hl ? hl.size : 0 }; })()`);
+    ok(`SIGNAL ${tag}: on her pause the lines two up and beyond compile into signal, and the words in the page under them are unchanged`, sig.n >= 2 && sig.inPage && sig.cleared >= sig.n, sig);
 
     await app.key('Escape');
     await sleep(1200);

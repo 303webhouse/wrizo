@@ -196,6 +196,8 @@ export function FluxJackedIn({ on, scrollRef, unitCount }: Props) {
       const limit = caret.top - (COMPILE_LINES - 0.5) * lh;   // a word whose top is above this sits two lines up or more
       const view = scroll.getBoundingClientRect();
       const found: { r: DOMRect; range: Range; text: string; fs: number; row: number }[] = [];
+      const hide: Range[] = [];   // a screenplay: every word two lines up and beyond, drawn as signal or not (older text, or past the sixth row), is made clear: prose clips them out of its one editor box
+      const seq = isSequence(ed);
       const rows = rowsOf(ed);
       const edR = ed.getBoundingClientRect();
       const edTop = edR.top;
@@ -215,6 +217,7 @@ export function FluxJackedIn({ on, scrollRef, unitCount }: Props) {
             if (rects.length !== 1) continue;   // a word broken across lines stays as it is
             const r = rects[0];
             if (r.top >= limit || r.bottom <= view.top || r.top >= view.bottom || r.width <= 0) continue;
+            if (seq) hide.push(range);
             if (floor != null && (r.top - edTop) / edK <= floor + 1) continue;   // the doc's older text: never signal
             const parent = n.parentElement;
             const row = Math.max(COMPILE_LINES, Math.round((caret.top - r.top) / lh));   // the line above the caret's it stands on
@@ -224,14 +227,14 @@ export function FluxJackedIn({ on, scrollRef, unitCount }: Props) {
         }
       }
       const next = found.map((f) => `${Math.round((f.r.left - L.left) / s)},${Math.round((f.r.top - L.top) / s)},${f.text}`).join('|');
-      if (next === sig) { why(found.length ? 'same' : 'none-found'); return; }   // the same words in the same places: nothing to change
+      if (next === sig) { why(found.length ? 'same' : 'none-found'); if (seq) setSignalHighlight(hide); return; }   // the same words in the same places: nothing to change
       // refused by the flash budget: asked again COMPILE_RETRY_MS later (the Wrizors' S4 r9 review: an open whose only pause was refused showed no rows at all until she paused again; Nov 9 r2: the
       // harness caught it 4 times in 10 - the idle glitch's flashes (sl-*, f3-glitchbar) were holding the budget at the moment of the pause, and a 700 ms retry could be refused again; a key still
       // resets the wait, so nothing compiles while keys land)
       if (!tryFlash('f3-compile')) { why('refused'); timer = window.setTimeout(compile, COMPILE_RETRY_MS); return; }
       why(`drawn ${found.length}`);
       sig = next;
-      if (isSequence(ed)) setSignalHighlight(found.map((f) => f.range));
+      if (seq) setSignalHighlight(hide);
       layer.replaceChildren();
       words.clear();
       // THE ROWS (Nick's refinement 1, the Wrizors' Corridor review B4): each finished row is ONE holder, scaled as a whole about the corridor's CENTRE LINE (7.5% a row, floor 40%) and faded 15% a row;
