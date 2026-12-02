@@ -11,7 +11,7 @@ import { withHarness } from '../runtime-verify.mjs';
 
 const STM_THEME = process.env.STM_THEME || 'machina', STM_MODE = process.env.STM_MODE || 'draft';
 const STM_CLOCK = process.env.STM_CLOCK || 'input';   // (Dec 2, turn 2) the Free Write and Wire In editors may take the text without an input event: the clock can start on the key itself (keydown)
-const TARGET_PAGES = 120, BAND = [112, 128], KEYS = 120, FIRST_UNITS = 300;
+const TARGET_PAGES = Number(process.env.STM_PAGES) || 120, BAND = [Math.round(TARGET_PAGES * 0.933), Math.round(TARGET_PAGES * 1.067)], KEYS = 120, FIRST_UNITS = 300;   // (Dec 2, 8:46 am order) STM_PAGES sizes the script: 120 (the default, band 112 to 128) or 20 (band 19 to 21)
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const q = (s) => JSON.stringify(s);
 const pct = (xs, p) => { const s = [...xs].sort((a, b) => a - b); return s.length ? s[Math.min(s.length - 1, Math.floor(s.length * p))] : NaN; };
