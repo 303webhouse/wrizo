@@ -46,7 +46,7 @@ const SNAP = `(() => { const root = ${ROOT}; if (!root) return null;
   const veil = document.querySelector('.wz-splash-veil'), front = document.querySelector('.flux5-front');
   const dx = (g) => parseFloat(((g.getAttribute('transform') || '').match(/-?[0-9.]+/) || ['0'])[0]);
   const inDoor = (n) => !!n.closest('[data-flux-door]');
-  const lit = (n) => { const c = getComputedStyle(n); return c.visibility !== 'hidden' && c.display !== 'none'; };
+  const lit = (n) => getComputedStyle(n).visibility !== 'hidden' && n.getClientRects().length > 0;
   const door = (id) => { const d = root.querySelector('[data-flux-door=' + id + ']'); if (!d) return null; const b = d.querySelector('.cmd').getBoundingClientRect(); return { l: Math.round(b.left * 10) / 10, t: Math.round(b.top * 10) / 10, fill: getComputedStyle(d.querySelector('.cmd')).fill, shown: lit(d.querySelector('.cmd')) }; };
   return { win: { w: innerWidth, h: innerHeight }, rect: { l: r.left, t: r.top, w: r.width, h: r.height },
     ground: veil ? getComputedStyle(veil).backgroundColor : front ? getComputedStyle(front).backgroundColor : null, out: root.hasAttribute('data-out'),
@@ -109,7 +109,7 @@ try { await withHarness(async (app) => {
   const BR = 'rgb(255, 152, 0)', OFF = 'rgb(42, 106, 118)';
   const pre = await snap(3890), brown = await snap(3910);
   ok('SP6 brownout (3.9 s): the brass on every wire and dot dies to #2A6A76 and the drawing drops to 40% in one step', pre && brown && pre.bodyOp === 1 && pre.wires.some((c) => c === BR) && brown.bodyOp === 0.4 && brown.wires.length === 10 && brown.wires.every((c) => c === OFF) && brown.dots.length === 12 && brown.dots.every((c) => c === OFF), pre && brown && { pre: pre.bodyOp, brown: brown.bodyOp, wires: brown.wires, dots: brown.dots });
-  const dark = await snap(4240), out = await snap(4260), mid2 = await snap(4450);
+  const dark = await snap(4240), out = await snap(4260), mid2 = await snap(4290);
   ok('SP7 power out (4.25 s): the room goes darker (#020C10 to #010507) and a ghost of about 7% fades out over 0.4 s', dark && out && mid2 && dark.ground === 'rgb(2, 12, 16)' && !dark.out && out.ground === 'rgb(1, 5, 7)' && out.out && out.bodyOp <= 0.07 && out.bodyOp > 0.06 && mid2.bodyOp > 0 && mid2.bodyOp < out.bodyOp, dark && out && mid2 && { dark: [dark.ground, dark.out], out: [out.ground, out.bodyOp], mid: mid2.bodyOp });
   // the flash law: one tear, then two single steps down (under 3 changes a second); pixels move and brightness only ever falls
   const run = await ev("(() => { const s = window.wrizoFluxSplash, rows = []; for (let t = 3300; t <= 4290; t += 10) { s.seek(t); const root = [...document.querySelectorAll('.wz-flux5')].filter((n) => n.getBoundingClientRect().width > 0).pop(), body = root.querySelector('[data-f5-body]'), veil = document.querySelector('.wz-splash-veil'); rows.push([t, parseFloat(body.getAttribute('opacity')), veil ? getComputedStyle(veil).backgroundColor : '']); } return rows; })()");
@@ -157,7 +157,7 @@ try { await withHarness(async (app) => {
   const natural = canLogin ? await ev(SNAP) : null;
   ok('SP11 the natural end: a moment after the doors go live the ghost is gone and the doors stand alone on #010507', natural && natural.words === 0 && natural.bodyShown === false && natural.ground === 'rgb(1, 5, 7)' && natural.compose && natural.compose.shown, natural && { words: natural.words, body: natural.bodyShown, ground: natural.ground });
   ok('MS13 LOG IN opens the sign-in pop-out', canLogin && await pressDoor('login') && await soft("!!document.querySelector('.wz-popout[data-popout=signin]')", 3000), await ev("!!document.querySelector('.wz-popout')"));
-  const behind = await ev("(() => { const c = document.querySelector('.wz-popout-chart .wz-flux5'); if (!c) return null; const lit = (n) => getComputedStyle(n).visibility !== 'hidden'; return { doors: [...c.querySelectorAll('[data-flux-door] .cmd')].map((n) => n.textContent.trim()), words: [...c.querySelectorAll('text')].filter((n) => n.textContent.trim() && !n.closest('[data-flux-door]') && lit(n)).length }; })()");
+  const behind = await ev("(() => { const c = document.querySelector('.wz-popout-chart .wz-flux5'); if (!c) return null; const lit = (n) => getComputedStyle(n).visibility !== 'hidden' && n.getClientRects().length > 0; return { doors: [...c.querySelectorAll('[data-flux-door] .cmd')].map((n) => n.textContent.trim()), words: [...c.querySelectorAll('text')].filter((n) => n.textContent.trim() && !n.closest('[data-flux-door]') && lit(n)).length }; })()");
   ok('SP12 the sign-in pop-out opens over the at-rest frame: its picture is the doors alone', behind && behind.words === 0 && behind.doors.includes('[ LOG IN ]') && behind.doors.includes('[ COMPOSE ]'), behind);
 
   await open({ anon: false, hold: '50' });

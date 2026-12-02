@@ -118,10 +118,10 @@ export function FluxFive({ mode, width, height, authed = null, ready = false, on
     // BROWNOUT: everything but the doors drops to 40%, in one step. POWER OUT: 7%, fading to nothing over 0.4 s, and the room goes darker (`data-out`; the veil and the front door read it).
     const torn = at >= T.tear && at < T.tearEnd, level = at >= T.out ? T.ghostAt * (1 - clamp((at - T.out) / T.ghost)) : at >= T.brown ? T.brownAt : 1;
     svg.querySelector('[data-f5-live]')?.setAttribute('visibility', torn ? 'hidden' : 'visible');
-    svg.querySelector('[data-f5-tear]')?.setAttribute('visibility', torn ? 'visible' : 'hidden');
+    svg.querySelector('[data-f5-tear]')?.setAttribute('display', torn ? 'inline' : 'none');   // display, not visibility: the copies hold the doors' own pointer-events
     if (torn) { const row = TEAR[Math.min(TEAR.length - 1, Math.floor((at - T.tear) / 75))]; svg.querySelectorAll('[data-f5-band]').forEach((g, i) => g.setAttribute('transform', `translate(${row[i]},0)`)); }
     const body = svg.querySelector('[data-f5-body]');
-    if (body) { body.setAttribute('opacity', level.toFixed(3)); body.setAttribute('visibility', level > 0 ? 'visible' : 'hidden'); }
+    if (body) { body.setAttribute('opacity', level.toFixed(3)); body.setAttribute('display', level > 0 ? 'inline' : 'none'); }
     if (at >= T.out) svg.setAttribute('data-out', ''); else svg.removeAttribute('data-out');
   };
   const paintRef = useRef(paint);
@@ -239,7 +239,7 @@ export function FluxFive({ mode, width, height, authed = null, ready = false, on
         </Fragment>
       )}
       </g></g>
-      <g data-f5-tear="" visibility="hidden" aria-hidden="true">
+      <g data-f5-tear="" display="none" aria-hidden="true">
         <use href={`#${allId}`} filter={`url(#${dotsId}-red)`} opacity={0.35} transform="translate(3,0)" />
         <use href={`#${allId}`} filter={`url(#${dotsId}-cyan)`} opacity={0.35} transform="translate(-3,0)" />
         {Array.from({ length: BANDS }, (_, b) => <g key={b} clipPath={`url(#${bandClip(b)})`}><g data-f5-band=""><use href={`#${allId}`} /></g></g>)}
