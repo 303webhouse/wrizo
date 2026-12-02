@@ -140,7 +140,11 @@ function suite(searchText) {
       const have = Object.keys(table[k]).sort(), want = built[k].slice().sort();
       if (!same(have, want)) bad.push(`${k}: missing ${want.filter((x) => !have.includes(x)).join(',') || '-'} / extra ${have.filter((x) => !want.includes(x)).join(',') || '-'}`);
     }
-    keep('COVER', bad.length === 0 && built.preset.length === 38 && built.structure.length === 15 && built.deck.length === 22, bad.join(' | ') + ` ${built.preset.length}/${built.structure.length}/${built.deck.length}`);
+    // PARKED (PRESETS-B, Dec 1, the second wave: 16 presets join the 38, Fable, Dec 1 8:52 pm). The original, verbatim:
+    //>keep('COVER', bad.length === 0 && built.preset.length === 38 && built.structure.length === 15 && built.deck.length === 22, bad.join(' | ') + ` ${built.preset.length}/${built.structure.length}/${built.deck.length}`);
+    // PARKED (PRESETS-B, Dec 1, the second wave: six decks join the 22; Fable, Dec 1 8:52 pm). The original, verbatim:
+    //>keep('COVER', bad.length === 0 && built.preset.length === 54 && built.structure.length === 15 && built.deck.length === 22, bad.join(' | ') + ` ${built.preset.length}/${built.structure.length}/${built.deck.length}`);
+    keep('COVER', bad.length === 0 && built.preset.length === 54 && built.structure.length === 15 && built.deck.length === 28, bad.join(' | ') + ` ${built.preset.length}/${built.structure.length}/${built.deck.length}`);
   }
   // WORDS
   {

@@ -44,6 +44,15 @@
   color:transparent !important;   /* !important: the editor sets its colour INLINE (the pen colour), which beats any rule; the text is painted by the gradient below */
   background-image:linear-gradient(to bottom, var(--f3-dim-ink) calc(100% - 1lh), var(--f3-ink) calc(100% - 1lh));
   -webkit-background-clip:text; background-clip:text; }
+/* WIRE IN ON A SCREENPLAY (item 17b): the same terminal. No paper (the sheets are clear), her words on the room's ground in the same two inks, and the finished lines are the signal's: FluxJackedIn makes the page's own
+   text under each compiled word clear with a CSS highlight (a screenplay has no one editor box to clip them out of). The sequence's own rect, zoom and text are untouched: paint only. */
+:root[data-wirein][data-theme='flux'][data-flux3-jacked] .desk-frame-scroll-cap[data-typewriter='true'] .script-sheet{ background:transparent; border-color:transparent; box-shadow:none; outline:none; }
+:root[data-wirein][data-theme='flux'][data-flux3-jacked] .desk-frame-scroll-cap[data-typewriter='true'] .script-sheet::before,
+:root[data-wirein][data-theme='flux'][data-flux3-jacked] .desk-frame-scroll-cap[data-typewriter='true'] .script-sheet::after{ display:none; }
+:root[data-wirein][data-theme='flux'][data-flux3-jacked] .desk-frame-scroll-cap[data-typewriter='true']{ --wz-sb-thumb:transparent; --wz-sb-track:transparent; }
+:root[data-wirein][data-theme='flux'][data-flux3-jacked] .desk-frame-scroll-cap[data-typewriter='true'] .script-el{ color:var(--f3-dim-ink); }
+:root[data-wirein][data-theme='flux'][data-flux3-jacked] .desk-frame-scroll-cap[data-typewriter='true'] .script-el-active{ color:var(--f3-ink); }
+::highlight(flux3-signal){ color:transparent; }
 /* DISTRACTION FREE (Fable, Nov 27, FIX Q1: A; Nick: it turns off "the more intrusive visuals"): no signal is drawn (FluxJackedIn), so her finished lines are not clipped away - they stand as plain text, in the dim ink */
 :root[data-wirein][data-theme='flux'][data-flux3-jacked][data-distraction-free] .mode-pagecol[data-zoom='true'] .forward-only-editor{ clip-path:none; }
 /* THE GOAL GLOW, ONE TOKEN (Nick, Nov 8: a lighter blue; the Wrizors' concepts file, Nov 9). The goal's glow (.wz-goal-glow, 13-desk-frame.css: rising

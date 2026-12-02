@@ -141,7 +141,8 @@ export function FluxCorridor({ scrollRef, unitCount }: Props) {
 
   // the corridor's box, FIRST in .mode-stage (so the page column and every other positioned piece of the stage paints above it) and FIXED to the window: nothing of the room or the sheet shows
   useLayoutEffect(() => {
-    const stage = scrollRef.current?.closest('.mode-stage') as HTMLElement | null;
+    // a screenplay has no .mode-stage: its desk frame's stage is the box the corridor stands first in (item 17b)
+    const stage = (scrollRef.current?.closest('.mode-stage') ?? scrollRef.current?.closest('.desk-frame-stage')) as HTMLElement | null;
     if (!stage) return undefined;
     const el = document.createElement('div');
     el.className = 'flux3-corridor';

@@ -726,6 +726,42 @@ export const DECK_CONTENT: Record<string, Record<string, StepContent>> = {
       "e": "A memory card holds one memory and marks which parts you are sure of and which you have filled in since.",
       "x": "The kitchen of the flat on Calle Alta: I am sure of the yellow oilcloth. I am not sure my grandmother was still alive that summer."
     }
+  },
+  // PRESETS-B, the second wave (load-sheet-wave-2.md section 3, copied by script); Collection Order has none: a poem's card carries no question
+  "source-map": {
+    "source": {
+      "q": "How do they know what they know, and who can confirm it?",
+      "e": "A source card records how one person or document knows what it tells you, and who else can back it up.",
+      "x": "The deputy clerk typed the minutes herself. The mayor's diary can confirm the meeting took place."
+    }
+  },
+  "fact-check-ledger": {
+    "claim": {
+      "q": "What is the claim, and what proves it?",
+      "e": "A claim card holds one statement from the piece beside the evidence that stands behind it.",
+      "x": "The land sold for a third of its valuation. Proof: the 2019 valuation, page 4, and the signed deed."
+    }
+  },
+  "image-bank": {
+    "image": {
+      "q": "What did you see, hear or touch?",
+      "e": "An image card keeps one thing you noticed, in plain words, before it means anything.",
+      "x": "A blue tarp over a woodpile, snapping in the wind."
+    }
+  },
+  "comparable-books": {
+    "book": {
+      "q": "What does it do, and what does yours do differently?",
+      "e": "A book card sets one published book beside yours and names the difference.",
+      "x": "Low Tide Towns tells one coast's history through its harbour masters. Yours follows the people who mended the nets."
+    }
+  },
+  "stakeholder-map": {
+    "stakeholder": {
+      "q": "What do they need to hear, and from whom?",
+      "e": "A stakeholder card names what one person needs to hear before they say yes, and who should say it.",
+      "x": "The head nurse needs to hear that weekend cover is funded. She needs to hear it from the finance lead, not from you."
+    }
   }
 };
 

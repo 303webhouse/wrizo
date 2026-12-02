@@ -291,6 +291,32 @@
 }
 .desk-frame-stage--prose .mode-pagecol[data-zoom='true'] .mode-scroll{ -webkit-mask-image:none; mask-image:none;
   padding-bottom:max(30vh, var(--tw-end-pad, 30vh)); }   /* room for the LAST line to rise to the anchor (the engine writes --tw-end-pad) */
+/* FREE WRITE ON A SCREENPLAY (item 17a): the prose zoom's twin. The same engine and the same band; what differs is the thing that scrolls. A prose page scrolls INSIDE the page (`.mode-scroll`), which is the box that is
+   scaled; a screenplay's sheets scroll inside the stage's scroll cap, so the cap is the column the band mask is drawn on and the SEQUENCE of sheets is what is scaled (useSheetZoom writes --wz-zoom and --seq-extra on the cap).
+   The cap takes the stage's width, the column keeps its own (the sheet's size derives from it), and a transform takes no room, so the scale's own extra height is handed back as the sequence's bottom margin.
+   The struck letters of the open line are drawn as the prose page draws them. */
+.desk-frame-stage--screenplay:has(.mode-pagecol[data-zoom='true']) > .desk-frame-scroll-cap{ flex:1 1 auto; width:100%; }
+.desk-frame-scroll-cap[data-typewriter='true']{
+  --tw-anchor: 50%; position:relative;   /* positioned: Wire In's compile layer is inside it and scrolls with the text */
+  -webkit-mask-image:linear-gradient(to bottom, transparent 0,
+    rgba(0,0,0,.12) calc(var(--tw-anchor) - 6.6 * var(--tw-lh, 43.52px) + var(--tw-lead, 0px)), rgba(0,0,0,.4) calc(var(--tw-anchor) - 4.2 * var(--tw-lh, 43.52px)),
+    rgba(0,0,0,.72) calc(var(--tw-anchor) - 2.2 * var(--tw-lh, 43.52px)), #000 calc(var(--tw-anchor) - .15 * var(--tw-lh, 43.52px)),
+    #000 calc(var(--tw-anchor) + 1.45 * var(--tw-lh, 43.52px)), rgba(0,0,0,.4) calc(var(--tw-anchor) + 2.8 * var(--tw-lh, 43.52px)),
+    transparent calc(var(--tw-anchor) + 4.4 * var(--tw-lh, 43.52px)), transparent 100%);
+          mask-image:linear-gradient(to bottom, transparent 0,
+    rgba(0,0,0,.12) calc(var(--tw-anchor) - 6.6 * var(--tw-lh, 43.52px) + var(--tw-lead, 0px)), rgba(0,0,0,.4) calc(var(--tw-anchor) - 4.2 * var(--tw-lh, 43.52px)),
+    rgba(0,0,0,.72) calc(var(--tw-anchor) - 2.2 * var(--tw-lh, 43.52px)), #000 calc(var(--tw-anchor) - .15 * var(--tw-lh, 43.52px)),
+    #000 calc(var(--tw-anchor) + 1.45 * var(--tw-lh, 43.52px)), rgba(0,0,0,.4) calc(var(--tw-anchor) + 2.8 * var(--tw-lh, 43.52px)),
+    transparent calc(var(--tw-anchor) + 4.4 * var(--tw-lh, 43.52px)), transparent 100%);
+}
+/* the start offset and the end room are the COLUMN's padding, never the cap's: the engine reads the cap's height to size them, and a padding on the cap itself is counted in that height (it fed itself: the cap grew to 2,252 px at 1366 x 768 and the page stood below the band) */
+.desk-frame-scroll-cap[data-typewriter='true'] .mode-pagecol{ margin:0 auto; padding-top:var(--tw-start-offset, 0px); padding-bottom:max(30vh, var(--tw-end-pad, 30vh)); }
+.desk-frame-scroll-cap[data-typewriter='true'] .script-sequence{
+  transform:scale(var(--wz-zoom, 1)); transform-origin:50% 0;
+  margin-bottom:calc(var(--fx3-paper-fence) + var(--seq-extra, 0px));
+}
+.desk-frame-scroll-cap[data-typewriter='true'] .script-sheet{ box-shadow:none; border-color:transparent; }
+.script-el-active .fo-struck{ text-decoration:line-through; text-decoration-thickness:1px; opacity:.5; }
 /* the script sheet grows to fill a short script's column (flex-grow on the sheet, flex-shrink 0 so a long script is never compressed; the scroll-cap scrolls it). The scroll-cap itself takes no main-axis flex-grow, mirroring .mode-stage: its width stays content-sized so the stage can centre the page, and the height fill comes from cross-axis stretch; min-width:0 and max-width:100% guard overflow near the floor (fx7.mjs S1) [desk-frame §15] */
 /* SC1 S4 — `scrollbar-gutter:stable both-edges` is the last piece of "the room
    is seated." A true 11in page is taller than the stage at every ordinary

@@ -107,8 +107,11 @@ for (const cast of ['cool', 'neutral']) {
 
 // M4 - registration
 const th = src('store/theme.ts');
-ok('M4: machina is in ThemeId, REGISTERED and THEME_CONFIG (typewriterDefault false - the marked slot)',
-  /export type ThemeId = 'plateau' \| 'flux' \| 'machina';/.test(th) && /const REGISTERED: readonly ThemeId\[\] = \['plateau', 'flux', 'machina'\];/.test(th) && /machina: \{ typewriterDefault: false \}/.test(th), '');
+// PARKED 2026-12-02 (Fable, Dec 2 1:08 am: NOMAD S1 added a fourth theme id, nomad, gated to a device that asked; the product is right, the check read the app as it was before it). The line as it stood, verbatim; live successor below:
+// ok('M4: machina is in ThemeId, REGISTERED and THEME_CONFIG (typewriterDefault false - the marked slot)',
+//   /export type ThemeId = 'plateau' \| 'flux' \| 'machina';/.test(th) && /const REGISTERED: readonly ThemeId\[\] = \['plateau', 'flux', 'machina'\];/.test(th) && /machina: \{ typewriterDefault: false \}/.test(th), '');
+ok('M4 [successor]: machina is in ThemeId, REGISTERED and THEME_CONFIG (typewriterDefault false - the marked slot), with nomad beside it in the union and the table and not in REGISTERED (its gate admits it)',
+  /export type ThemeId = 'plateau' \| 'flux' \| 'machina' \| 'nomad';/.test(th) && /const REGISTERED: readonly ThemeId\[\] = \['plateau', 'flux', 'machina'\];/.test(th) && /machina: \{ typewriterDefault: false \}/.test(th) && /nomad: \{ typewriterDefault: false \}/.test(th), '');
 
 // ---------------------------------------------------------------- the real stores, bundled
 function bundle(overrides = []) {
@@ -293,6 +296,7 @@ ok('M11: themeFonts.ts (reached from store/theme.ts, which the harness loaders b
     const tmp = mkdtempSync(join(DESKTOP, 'node_modules', '.cache', 'wz-m11-')); tmps.push(tmp);
     writeFileSync(join(tmp, 'theme.ts'), srcText(SRC, 'store', 'theme.ts'));
     writeFileSync(join(tmp, 'themeFonts.ts'), themeFontsText);
+    writeFileSync(join(tmp, 'nomadGate.ts'), srcText(SRC, 'store', 'nomadGate.ts'));   // (Dec 2) theme.ts imports ./nomadGate, which imports nothing: the bundle resolves it beside theme.ts
     try { execFileSync(process.execPath, [bin, join(tmp, 'theme.ts'), '--bundle', '--format=esm', '--platform=node', `--outfile=${join(tmp, 'out.mjs')}`, '--log-level=error', '--external:react'], { stdio: 'pipe', cwd: DESKTOP }); return { ok: true }; }
     catch (e) { return { ok: false, err: String(e.stderr || e.message || e).slice(0, 200) }; }
   };
@@ -329,8 +333,11 @@ ok('M13-B [successor]: Splash.tsx renders the loading element ONLY for a non-emp
 }
 // M14 - the splash mark
 const sm = src('components/SplashMark.tsx');
-ok('M14: SplashMark routes Machina to MachinaMark (the WRIZ[] wordmark, IDEAS / FINAL DRAFT end labels, twenty units that close orange once); Arbor and Flux routes unchanged',
-  /if \(theme === 'machina'\) return <MachinaMark \{\.\.\.rest\} \/>;/.test(sm) && /theme === 'flux' \? <FluxMark/.test(sm) && /const MA_UNITS = 20;/.test(sm) && />IDEAS</.test(sm) && />FINAL DRAFT</.test(sm) && />WRIZ</.test(sm), '');
+// ---- PARKED - SUPERSEDED (Dec 1, Machina's splash gets its five stations, splash-dec1.md §4): kept VERBATIM below and no longer run; the live successor follows.
+// ok('M14: SplashMark routes Machina to MachinaMark (the WRIZ[] wordmark, IDEAS / FINAL DRAFT end labels, twenty units that close orange once); Arbor and Flux routes unchanged',
+// /if \(theme === 'machina'\) return <MachinaMark \{\.\.\.rest\} \/>;/.test(sm) && /theme === 'flux' \? <FluxMark/.test(sm) && /const MA_UNITS = 20;/.test(sm) && />IDEAS</.test(sm) && />FINAL DRAFT</.test(sm) && />WRIZ</.test(sm), '');
+ok('M14 [stations successor]: SplashMark routes Machina to MachinaMark (the WRIZ[] wordmark, twenty units that close orange once, and the five stations IDEAS / TEXT / FEEDBACK / PAGE / FINAL DRAFT with FEEDBACK\'s loop back to TEXT); Arbor and Flux routes unchanged',
+  /if \(theme === 'machina'\) return <MachinaMark \{\.\.\.rest\} \/>;/.test(sm) && /theme === 'flux' \? <FluxMark/.test(sm) && /const MA_UNITS = 20;/.test(sm) && ['IDEAS', 'TEXT', 'FEEDBACK', 'PAGE', 'FINAL DRAFT'].every((w) => new RegExp(`name: '${w}'`).test(sm)) && /className="ma-loop"/.test(sm) && />WRIZ</.test(sm), '');
 ok('M14: the splash mark has a still state (reduced motion: the closed strip at once) and a floor trigger', /if \(reduced\) \{[\s\S]*?classList\.add\('closed'\)[\s\S]*?onFloorReached\(\);[\s\S]*?return;/.test(sm) && /window\.setTimeout\(onFloorReached, closeAt \+ 700\)/.test(sm), '');
 // M15 - the Run strip: Machina's own instrument, the gate Flux's Glitch uses, one celebration, sparks NEUTRAL only
 const rs = src('components/RunStrip.tsx');

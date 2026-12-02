@@ -47,16 +47,28 @@ ok('A2: no <span className="wz-link"> survives anywhere in Arrival.tsx — the e
 //     /New here\? Create an account/.test(arrivalSrc) && (arrivalSrc.match(/>← back<\/button>/g) || []).length === 2,
 //     '');
 // SUCCESSORS: the same three links are real buttons (their pop-out classes), and the same wording survives, read from the lexicon the buttons render
-const popoutButtons = [...arrivalSrc.matchAll(/<button type="button" className="wz-link wz-popout-(?:switch|back)"/g)];
+// PARKED 2026-12-02 (Fable, Dec 2 1:08 am: TRUST T5 gave Arrival.tsx two more faces, forgot and reset; the product is right, the check read the screen as it was before them). The line as it stood, verbatim; live successor below:
+// const popoutButtons = [...arrivalSrc.matchAll(/<button type="button" className="wz-link wz-popout-(?:switch|back)"/g)];
+const popoutButtons = [...arrivalSrc.matchAll(/<button type="button" className="wz-link wz-popout-(?:switch|back|forgot)"/g)];
 const lexSrc = srcText(SRC, 'store/lexicon/canonical/settings.ts');
 const backs = (arrivalSrc.match(/>\{t\('authBack'\)\}<\/button>/g) || []).length;
-const wordsOk = /authNewHere: 'New here\? Create an account'/.test(lexSrc) && /authBack: '← back'/.test(lexSrc) && /\{t\('authNewHere'\)\}/.test(arrivalSrc) && backs === 2;
-ok('A2: all THREE links the audit named are now real buttons — sign-in\'s "Create an account", sign-in\'s "← back", AND the account screen\'s own "← back" (the pop-out\'s own classes)',
-  popoutButtons.length === 3, `found ${popoutButtons.length}`);
-ok('A2: the exact wording survives unchanged (verbatim house copy, now the lexicon\'s: authNewHere, authBack) — read from the lexicon and counted in the rendered button text',
+// PARKED 2026-12-02 (Fable, Dec 2 1:08 am: TRUST T5 gave Arrival.tsx two more faces, forgot and reset; the product is right, the check read the screen as it was before them). The line as it stood, verbatim; live successor below:
+// const wordsOk = /authNewHere: 'New here\? Create an account'/.test(lexSrc) && /authBack: '← back'/.test(lexSrc) && /\{t\('authNewHere'\)\}/.test(arrivalSrc) && backs === 2;
+const wordsOk = /authNewHere: 'New here\? Create an account'/.test(lexSrc) && /authBack: '← back'/.test(lexSrc) && /\{t\('authNewHere'\)\}/.test(arrivalSrc) && backs === 4;
+// PARKED 2026-12-02 (Fable, Dec 2 1:08 am: TRUST T5 gave Arrival.tsx two more faces, forgot and reset; the product is right, the check read the screen as it was before them). The line as it stood, verbatim; live successor below:
+// ok('A2: all THREE links the audit named are now real buttons — sign-in\'s "Create an account", sign-in\'s "← back", AND the account screen\'s own "← back" (the pop-out\'s own classes)',
+//   popoutButtons.length === 3, `found ${popoutButtons.length}`);
+ok('A2 [successor]: the three links the audit named are real buttons (sign-in\'s "Create an account", sign-in\'s "← back", the account screen\'s "← back"), and so are the two new faces\' own: "Forgot your password?" and the forgot and reset faces\' "← back" (the pop-out\'s own classes: one switch, one forgot, four backs)',
+  popoutButtons.length === 6, `found ${popoutButtons.length}`);
+// PARKED 2026-12-02 (Fable, Dec 2 1:08 am: TRUST T5 gave Arrival.tsx two more faces, forgot and reset; the product is right, the check read the screen as it was before them). The line as it stood, verbatim; live successor below:
+// ok('A2: the exact wording survives unchanged (verbatim house copy, now the lexicon\'s: authNewHere, authBack) — read from the lexicon and counted in the rendered button text',
+//   wordsOk, `backs ${backs}`);
+ok('A2 [successor]: the exact wording survives unchanged (verbatim house copy, now the lexicon\'s: authNewHere, authBack) — read from the lexicon and counted in the rendered button text (four back buttons now: sign-in, account, forgot, reset)',
   wordsOk, `backs ${backs}`);
 ok('A2 MUTATION KILLED: a link that is a span again, or a word that left the lexicon, is red',
-  [...arrivalSrc.replace('<button type="button" className="wz-link wz-popout-switch"', '<span className="wz-link wz-popout-switch"').matchAll(/<button type="button" className="wz-link wz-popout-(?:switch|back)"/g)].length !== 3
+// PARKED 2026-12-02 (Fable, Dec 2 1:08 am: TRUST T5 gave Arrival.tsx two more faces, forgot and reset; the product is right, the check read the screen as it was before them). The line as it stood, verbatim; live successor below:
+//   [...arrivalSrc.replace('<button type="button" className="wz-link wz-popout-switch"', '<span className="wz-link wz-popout-switch"').matchAll(/<button type="button" className="wz-link wz-popout-(?:switch|back)"/g)].length !== 3
+  [...arrivalSrc.replace('<button type="button" className="wz-link wz-popout-switch"', '<span className="wz-link wz-popout-switch"').matchAll(/<button type="button" className="wz-link wz-popout-(?:switch|back|forgot)"/g)].length !== 6
   && !/authNewHere: 'New here\? Create an account'/.test(lexSrc.replace("authNewHere: 'New here? Create an account'", "authNewHere: 'New here'")), '');
 
 // ---- A2, the chrome reset: a real <button> must not grow native chrome ----

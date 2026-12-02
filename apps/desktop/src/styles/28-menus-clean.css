@@ -1,0 +1,22 @@
+/* THE MENU CLEAN-UP (Nov 30 review, section 4): a row shows its quiet icons on hover or focus, and a pointer-less screen shows them always (the row menu is reachable by the menu key too). */
+@media (hover:hover){
+  .wz-reorg-list-row .wz-row-more{ opacity:0; transition:opacity .12s; }
+  .wz-reorg-list-row:hover .wz-row-more, .wz-reorg-list-row:focus-within .wz-row-more, .wz-reorg-list-row[aria-current] .wz-row-more, .wz-row-more:focus-visible{ opacity:1; }
+}
+.wz-reorg-list-row .wz-row-more{ letter-spacing:1px; }
+@media (hover:hover){
+  /* a Plan row shows one quiet three dots; its Section door and its remove wake on hover or focus (the same acts are in the row's menu) */
+  .wz-back-plan-row .wz-row-more{ opacity:0; transition:opacity .12s; }
+  .wz-back-plan-row:hover .wz-row-more, .wz-back-plan-row:focus-within .wz-row-more, .wz-back-plan-row .wz-row-more:focus-visible{ opacity:1; }
+  .wz-back-plan-row .wz-back-plan-part, .wz-back-plan-row .wz-back-plan-acts{ opacity:0; transition:opacity .12s; }
+  .wz-back-plan-row:hover .wz-back-plan-part, .wz-back-plan-row:focus-within .wz-back-plan-part, .wz-back-plan-row:hover .wz-back-plan-acts, .wz-back-plan-row:focus-within .wz-back-plan-acts{ opacity:1; }
+}
+@media (hover:hover){
+  /* a Source row (and a Board's head) shows one quiet three dots; its Section door, Colour, Open beside and remove wake on hover or focus (the same acts are in the row's menu) */
+  .wz-back-asset .wz-row-more, .wz-back-boardhead .wz-row-more{ opacity:0; transition:opacity .12s; }
+  .wz-back-asset:hover .wz-row-more, .wz-back-asset:focus-within .wz-row-more, .wz-back-boardhead:hover .wz-row-more, .wz-back-boardhead:focus-within .wz-row-more{ opacity:1; }
+  .wz-back-asset .wz-back-beside, .wz-back-asset .wz-back-topart-wrap, .wz-back-asset .wz-links-x,
+  .wz-back-boardhead .wz-back-beside, .wz-back-boardhead .wz-back-topart-wrap, .wz-back-boardhead .wz-back-openboard, .wz-back-boardhead .wz-links-x{ opacity:0; transition:opacity .12s; }
+  .wz-back-asset:hover :is(.wz-back-beside, .wz-back-topart-wrap, .wz-links-x), .wz-back-asset:focus-within :is(.wz-back-beside, .wz-back-topart-wrap, .wz-links-x),
+  .wz-back-boardhead:hover :is(.wz-back-beside, .wz-back-topart-wrap, .wz-back-openboard, .wz-links-x), .wz-back-boardhead:focus-within :is(.wz-back-beside, .wz-back-topart-wrap, .wz-back-openboard, .wz-links-x){ opacity:1; }
+}

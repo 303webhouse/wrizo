@@ -118,6 +118,7 @@ const combos = (deck) => deck.questions.reduce((acc, q) => acc.flatMap((a) => (q
 const rectsOverlap = (a, b) => a.x < b.x + b.w - 1e-9 && b.x < a.x + a.w - 1e-9 && a.y < b.y + b.h - 1e-9 && b.y < a.y + a.h - 1e-9;
 const sentences = (s) => (s.match(/[.!?]["\u201d\u2019)]?(?=\s+[A-Z"\u201c(]|$)/g) || []).length;
 const ADDED8 = ['relationship-map', 'timeline', 'memory-map', 'literature-map', 'narrow-my-question', 'pitch-story', 'logic-model', 'interview-notes'];
+const ADDED_W2 = ["source-map", "fact-check-ledger", "image-bank", "comparable-books", "stakeholder-map"];   // PRESETS-B, the second wave (Dec 1): the five counting decks; Collection Order is From My Pages under a poet's name and deals nothing by default
 const NEW_DECKS = ['hero-journey', 'story-circle', 'scene-sequel', 'argument-essay', 'research-paper', 'business-proposal'];
 const FORBID = /\b(boards?|pages?|links?|grafts?|grafted|shelf|schematics?|drawers?|journals?|settings|themes?|tutor|sections?|binder)\b/i;
 const KEEP_FLUX = {   // the live decks' own pre-existing strings the Flux census already reviewed (flux-v2.mjs KEEP) - not part of W3
@@ -141,7 +142,10 @@ function suite(M, read, doc) {
     const nl = (b.text || '').indexOf('\n');
     const body = nl < 0 ? '' : b.text.slice(nl + 1);
     const content = b.deckStep && M.DECK_CONTENT[b.deckStep.deck] && M.DECK_CONTENT[b.deckStep.deck][b.deckStep.step];
-    if (body !== '' || !b.prompt || !b.deckStep || b.deckStep.deck !== d.id || !content) bad.push(`${d.id} ${JSON.stringify(a)} ${(b.text || '').split('\n')[0]}`);
+    // PARKED (PRESETS-B, Dec 1, the second wave: six decks join the 22; Fable, Dec 1 8:52 pm) (the poet's rule, W3: a poem's card in Collection Order carries no question). The original, verbatim:
+    //>if (body !== '' || !b.prompt || !b.deckStep || b.deckStep.deck !== d.id || !content) bad.push(`${d.id} ${JSON.stringify(a)} ${(b.text || '').split('\n')[0]}`);
+    if (d.id === 'collection-order') { if (body !== '' || b.prompt || b.deckStep) bad.push(`${d.id} a poem's card carries a question or a step: ${(b.text || '').split('\n')[0]}`); }
+    else if (body !== '' || !b.prompt || !b.deckStep || b.deckStep.deck !== d.id || !content) bad.push(`${d.id} ${JSON.stringify(a)} ${(b.text || '').split('\n')[0]}`);
   }
   keep('DC1', dealt > 150 && bad.length === 0, bad.slice(0, 3).join(' | ') || `${dealt} cards dealt across every deck and answer`);
 
@@ -171,7 +175,9 @@ function suite(M, read, doc) {
     for (const id of Object.keys(M.DECK_CONTENT[d.id] || {})) if (!dealtSteps.has(id) && !(d.id === 'from-my-pages' && id === 'gaps')) gaps.push(`${d.id}.${id} never dealt`);   // the doc's 'gaps' row is the local Gaps readout (W5): content for its "?", not a card
     for (const id of dealtSteps) if (!(M.DECK_CONTENT[d.id] || {})[id]) gaps.push(`${d.id}.${id} no content`);
   }
-  keep('DC4', decks.length === 22 && gaps.length === 0, gaps.slice(0, 4).join(', ') || `${decks.length} decks`);
+  // PARKED (PRESETS-B, Dec 1, the second wave: six decks join the 22; Fable, Dec 1 8:52 pm). The original, verbatim:
+  //>keep('DC4', decks.length === 22 && gaps.length === 0, gaps.slice(0, 4).join(', ') || `${decks.length} decks`);
+  keep('DC4', decks.length === 28 && gaps.length === 0, gaps.slice(0, 4).join(', ') || `${decks.length} decks`);
 
   // DC5 - the question varies where the doc says it does
   const q = (id, a, step) => (cardsOf(id, a).find((b) => b.deckStep && b.deckStep.step === step) || {}).prompt;
@@ -361,7 +367,9 @@ function suite(M, read, doc) {
   try {
     const w = globalThis.window.wrizoDecks;
     const all = w.ids().map((id) => [id, w.dealCount(id, w.defaultAnswers(id))]);
-    daOk = all.length === 22 && same(w.defaultAnswers('from-my-pages'), { pages: '' }) && all.find(([id]) => id === 'from-my-pages')[1] === 0 && all.filter(([id]) => id !== 'from-my-pages' && !ADDED8.includes(id)).every(([, n]) => n >= 5) && all.filter(([id]) => ADDED8.includes(id)).every(([, n]) => n >= 2);   // PRESETS-B item 4 (Nov 23): 22 decks; the eight added decks deal as few as two (Interview Notes' first answer)
+    // PARKED (PRESETS-B, Dec 1, the second wave: six decks join the 22; Fable, Dec 1 8:52 pm). The original, verbatim:
+    //>daOk = all.length === 22 && same(w.defaultAnswers('from-my-pages'), { pages: '' }) && all.find(([id]) => id === 'from-my-pages')[1] === 0 && all.filter(([id]) => id !== 'from-my-pages' && !ADDED8.includes(id)).every(([, n]) => n >= 5) && all.filter(([id]) => ADDED8.includes(id)).every(([, n]) => n >= 2);   // PRESETS-B item 4 (Nov 23): 22 decks; the eight added decks deal as few as two (Interview Notes' first answer)
+    daOk = all.length === 28 && same(w.defaultAnswers('from-my-pages'), { pages: '' }) && all.find(([id]) => id === 'from-my-pages')[1] === 0 && same(w.defaultAnswers('collection-order'), { pages: '' }) && all.find(([id]) => id === 'collection-order')[1] === 0 && all.filter(([id]) => id !== 'from-my-pages' && id !== 'collection-order' && !ADDED8.includes(id) && !ADDED_W2.includes(id)).every(([, n]) => n >= 5) && all.filter(([id]) => ADDED8.includes(id) || ADDED_W2.includes(id)).every(([, n]) => n >= 2);   // PRESETS-B item 4 (Nov 23): 22 decks; the eight added decks deal as few as two (Interview Notes' first answer)
     daDetail = JSON.stringify(all);
   } catch (e) { daDetail = String(e && e.message); }
   keep('DA1', daOk, daDetail);

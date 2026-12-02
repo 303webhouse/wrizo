@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { MoreMenu } from '../panels/MoreMenu';
+import type { ContextMenuItem } from '../../store/contextMenu';
 import type { DragEvent, KeyboardEvent, ReactNode } from 'react';
 import type { GraftRow, GraftTarget, SharedTagRow } from '../../store/grafts';
 import type { DeskTermId } from '../../store/deskLexicon';
@@ -144,6 +146,17 @@ export function SourceList({ sections, tags, t, kindWord, besideOffered, besideN
       <span className="wz-sr-only">{t('reorgSplitOpen')}</span>
     </button>
   );
+  // the row's one menu (Nick, Dec 1: its three dots, a right-click and the menu key open the same list). One flat list: open beside, a Section to send it to, a colour, remove.
+  // The buttons on the row wake on hover or focus (28-menus-clean.css) and stay for the keyboard; the list is what the frame draws, flat until the host grows a submenu.
+  const menuOf = (asset: GraftTarget, title: string, acts: OwnerActs, extra: { beside?: () => void; remove?: () => void; board?: () => void }): ContextMenuItem[] => [
+    ...(extra.beside ? [{ label: t('reorgSplitOpen'), disabled: !!besideNote, onSelect: extra.beside } as ContextMenuItem] : []),
+    ...(extra.board ? [{ label: t('reorgAssetsOpenBoard'), onSelect: extra.board } as ContextMenuItem] : []),
+    ...acts.parts.map((p) => ({ label: `${t('reorgToPart')} ${p.word}`, onSelect: () => acts.onToPart(asset, title, p.id) } as ContextMenuItem)),
+    null,
+    ...COLOUR_SLOTS.map((c) => ({ label: `${t('reorgColour')}: ${t(SLOT_WORD[c])}`, onSelect: () => onColour(asset, c) } as ContextMenuItem)),
+    ...(colourOf(asset) ? [{ label: t('reorgColourNone'), onSelect: () => onColour(asset, null) } as ContextMenuItem] : []),
+    ...(extra.remove ? [null, { label: t('linksRemoveAria').replace(/:?\s*$/, ''), onSelect: extra.remove } as ContextMenuItem] : []),
+  ];
   const sectionNote = (name: string | null) => name && <span className="wz-graft-place" data-source-section="">{name}</span>;
   const row = ({ owner, item }: SourceEntry & { item: AssetItem }) => {
     const acts = actsFor(owner);
@@ -164,6 +177,7 @@ export function SourceList({ sections, tags, t, kindWord, besideOffered, besideN
         {item.hideId
           ? <button type="button" className="wz-links-x wz-graft-x" data-graft-hide="" aria-label={`${t('graftHideAria')}: ${r.title}`} onClick={() => acts.onHide(item.hideId as string, r.title)}>×</button>
           : <button type="button" className="wz-links-x wz-graft-x" aria-label={`${t('linksRemoveAria')}: ${r.title}`} onClick={() => acts.onRemove(r)}>×</button>}
+        <MoreMenu id={r.boxId ?? r.entryId} name={r.title} items={() => menuOf(asset, r.title, acts, { beside: () => onBeside(r.entryId, r.boxId), remove: item.hideId ? () => acts.onHide(item.hideId as string, r.title) : () => acts.onRemove(r) })} />
       </li>
     );
   };
@@ -184,6 +198,7 @@ export function SourceList({ sections, tags, t, kindWord, besideOffered, besideN
           {grp.head && !grp.own && (
             <button type="button" className="wz-links-x wz-graft-x wz-back-headx" aria-label={`${t('linksRemoveAria')}: ${grp.title}`} onClick={() => acts.onRemove(grp.head as GraftRow)}>×</button>
           )}
+          <MoreMenu id={id} name={grp.title} row=".wz-back-boardhead" items={() => menuOf({ entryId: id }, grp.title, acts, { beside: () => onBeside(id, undefined), board: () => onOpenBoard(id), remove: grp.head && !grp.own ? () => acts.onRemove(grp.head as GraftRow) : undefined })} />
         </div>
       </li>
     );

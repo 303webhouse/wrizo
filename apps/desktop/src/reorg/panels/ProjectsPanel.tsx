@@ -88,7 +88,7 @@ export function ProjectsPanel({ subject, openCategory, navigate, closeCascade }:
         <span aria-hidden="true">+</span> {t('reorgNewProject')}
       </button>
       {guideOpen && <GuidePanel onStart={() => {}} onClose={() => setGuideOpen(false)}
-        projects={{ onStart: (id, structure) => arrive(startProject(id, structure, readTicksNow().plan, t)), onEmpty: () => arrive(startEmptyProject(t)) }} />}
+        projects={{ onStart: (id, structure, pilot) => arrive(startProject(id, structure, readTicksNow().plan, t, pilot)), onEmpty: () => arrive(startEmptyProject(t)) }} />}
       {pinned.length > 0 && (
         <section className="wz-reorg-group" data-reorg-group="pinned" aria-label={t('reorgPinnedGroup')}>
           <div className="wz-reorg-group-head" aria-hidden="true"><PinIcon filled /> {pinned.length}</div>

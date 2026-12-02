@@ -152,8 +152,11 @@ ok('(O5) the far-left CASCADE keeps its own width-measured law and is none of th
   const tutor = read('components/Tutor.tsx'), sliver = read('components/Sliver.tsx');
   const layoutAnnounce = /useLayoutEffect\(\(\) => \{\n\s*if \(open\) requestOpen\('tutor'\);/.test(tutor) && /useLayoutEffect\(\(\) => \{\n\s*if \(open\) requestOpen\('tools'\);/.test(sliver);
   ok('(O7) both announcements are LAYOUT effects, so the hand-over lands before paint - there is no single frame with both hands open', layoutAnnounce, JSON.stringify({ layoutAnnounce }));
+// PARKED 2026-12-02 (NOMAD S2a, cleared by Fable Dec 2 3:00 am: its doors, Ctrl+[ and Ctrl+], open the Tutor and the Tools drawer through registerOpener, one effect each; the Tutor still announces from its effect and registers its own close path, only the import line gained a name). The line as it stood, verbatim; live successor below:
+//   const tutorAnnounces = /if \(open\) requestOpen\('tutor'\);\n\s*else noteClosed\('tutor'\);\n\s*\}, \[open\]\);\n\s*useEffect\(\(\) => registerDrawer\('tutor', \(\) => setOpen\(false\)\), \[\]\);/.test(tutor)
+//     && /import \{ requestOpen, noteClosed, registerDrawer \} from '\.\.\/store\/menusDrawers';/.test(tutor);
   const tutorAnnounces = /if \(open\) requestOpen\('tutor'\);\n\s*else noteClosed\('tutor'\);\n\s*\}, \[open\]\);\n\s*useEffect\(\(\) => registerDrawer\('tutor', \(\) => setOpen\(false\)\), \[\]\);/.test(tutor)
-    && /import \{ requestOpen, noteClosed, registerDrawer \} from '\.\.\/store\/menusDrawers';/.test(tutor);
+    && /import \{ requestOpen, noteClosed, registerDrawer(?:, registerOpener)? \} from '\.\.\/store\/menusDrawers';/.test(tutor);   // [successor] registerOpener may stand beside registerDrawer in the import (NOMAD's doors)
   const sliverStill = /if \(open\) requestOpen\('tools'\);\n\s*else noteClosed\('tools'\);/.test(sliver) && /registerDrawer\('tools', \(\) => setOpen\(false\)\)/.test(sliver);
   // ARCHIVED PARK (#13 step 14): archive/one-drawer.mjs.parked.md record 2
   pok('PARKED (was "(O5b) the sequence cascade -> Tutor -> Tools: Tools closes the Tutor AND the width law still sees the cascade standing and closes it where the band cannot hold both") - SUPERSEDED by page-size (Fable, Oct 23)', true, 'successor: O5m');

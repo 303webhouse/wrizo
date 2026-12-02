@@ -23,12 +23,21 @@
 //   - the ground's current is occasional: at most three pulses at a time, on traces inside the links' box.
 
 // FLUX'S GLOW (store/fluxGlow.ts is the app's reader of it). This module imports nothing (the harness loads it alone), so it carries the same four readers and defaults:
-// the room's --flux-glow variables as they stand when it draws, or the defaults when there are none.
-const glowVar = (name: string): string => (typeof document === 'undefined' || !document.documentElement ? '' : getComputedStyle(document.documentElement).getPropertyValue(name).trim());
-const glowHex = (): string => glowVar('--flux-glow') || '#00C2FF';
-const glowRgb = (): string => glowVar('--flux-glow-rgb') || '0, 194, 255';
-const glowDeepHex = (): string => glowVar('--flux-glow-deep') || '#00719C';
-const glowEdgeRgb = (): string => glowVar('--flux-glow-edge-rgb') || '0, 150, 200';
+// the room's --flux-glow variables as they stood when it last read them, or the defaults when there are none. The four are read TOGETHER and KEPT (Fable, Dec 1, 4:46 pm):
+// one style read per refreshGlow(), which the layer calls when it is built, when she picks another glow (repaintGlow) and when a redraw starts (refresh); the getters in TONES
+// are then a lookup, however many links a draw walks. The animation's own frames never read the style.
+interface GlowNow { hex: string; rgb: string; deep: string; edge: string }
+let glowNow: GlowNow | null = null;
+export function refreshGlow(): GlowNow {
+  const cs = typeof document === 'undefined' || !document.documentElement ? null : getComputedStyle(document.documentElement);
+  const v = (name: string): string => (cs ? cs.getPropertyValue(name).trim() : '');
+  glowNow = { hex: v('--flux-glow') || '#00C2FF', rgb: v('--flux-glow-rgb') || '0, 194, 255', deep: v('--flux-glow-deep') || '#00719C', edge: v('--flux-glow-edge-rgb') || '0, 150, 200' };
+  return glowNow;
+}
+const glowHex = (): string => (glowNow ?? refreshGlow()).hex;
+const glowRgb = (): string => (glowNow ?? refreshGlow()).rgb;
+const glowDeepHex = (): string => (glowNow ?? refreshGlow()).deep;
+const glowEdgeRgb = (): string => (glowNow ?? refreshGlow()).edge;
 
 export type FluxTone = 'dark' | 'light';
 /** A node in board coordinates (the same rect the card has on the board). */
@@ -263,6 +272,7 @@ export class FluxLayer {
 
   /** She picked another glow (store/fluxGlow.ts): the electron's sprite, the ground's tone and every link are drawn again in it. */
   repaintGlow(): void {
+    refreshGlow();
     this.sprite = this.makeSprite();
     this.paintTone();
     this.groundDirty = true;
@@ -382,6 +392,7 @@ export class FluxLayer {
     if (this.state === 'destroyed') return;
     if (this.hidden()) { this.pause(); return; }
     if (this.damped()) { this.state = 'running'; this.hold(); return; }
+    refreshGlow();   // a redraw starts: the glow is read once for it
     if (this.groundDirty) this.drawGround();
     if (this.sceneDirty) this.layoutMotion();
     this.endFollow();

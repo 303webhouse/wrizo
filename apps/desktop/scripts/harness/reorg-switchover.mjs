@@ -163,7 +163,9 @@ await withHarness(async (app) => {
     // defaults: /REORG_DEFAULT_ON: Record<'machina' \| 'plateau' \| 'flux', boolean> = \{ machina: true, plateau: false, flux: false \}/.test(flagB),
     // SUPERSEDED (Nov 23, Fable 8:20 am: Flux is on by default too). The [successor], verbatim:
     // defaults: /REORG_DEFAULT_ON: Record<'machina' \| 'plateau' \| 'flux', boolean> = \{ machina: true, plateau: true, flux: false \}/.test(flagB),
-    defaults: /REORG_DEFAULT_ON: Record<'machina' \| 'plateau' \| 'flux', boolean> = \{ machina: true, plateau: true, flux: true \}/.test(flagB),
+// PARKED 2026-12-02 (Fable, Dec 2 1:08 am: NOMAD S1 added a fourth theme id, nomad, gated to a device that asked; the product is right, the check read the app as it was before it). The line as it stood, verbatim; live successor below:
+//     defaults: /REORG_DEFAULT_ON: Record<'machina' \| 'plateau' \| 'flux', boolean> = \{ machina: true, plateau: true, flux: true \}/.test(flagB),
+    defaults: /REORG_DEFAULT_ON: Record<'machina' \| 'plateau' \| 'flux' \| 'nomad', boolean> = \{ machina: true, plateau: true, flux: true, nomad: true \}/.test(flagB),   // [successor] Nomad's gated row sits beside the three; the rule for Machina, Arbor and Flux is unchanged
     reexport: gateB.includes("export { REORG_DEFAULT_ON, reorgFor } from './flag';"), hook: gateB.includes('return reorgFor(t) && themeHas(piece, t);'),
     fluxWords: /reorgFor\('flux'\) \? \{ flux: \{ \.\.\.LIVE\.flux, \.\.\.FLUX_REORG_WORDS \} \} : LIVE;/.test(fluxB),
     pageLoadDefault: /: \(typeof location !== 'undefined' && !pinnedOff\);/.test(flagB) };

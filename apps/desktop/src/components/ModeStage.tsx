@@ -28,7 +28,7 @@ import { usePageDress, dressVars } from '../store/pageDress';
 import { setCaretOffset } from '../store/caretOffset';
 import { isArbor2 } from '../arbor2/flag';   // ARBOR v2 mockup r7: the dark page's pen inks (below), only under ?arbor2=1
 import { editorPlainText, rowsFor, rowsOffsetOf } from '../store/lineRows';
-import { tuckDrawers } from '../store/menusDrawers';
+import { useZoomEntry } from './useZoomEntry';
 import { ZOOM_ANCHOR } from '../store/pageScale';
 import { usePageBreaks } from './usePageBreaks';
 import { PageCount } from './PageCount';
@@ -228,19 +228,8 @@ export function ModeStage({ mode, words, pageId, surfaceRef, focused, pageTitle,
   // the zoom: on the framed prose page Typewriter scales the same page ~1.6x by a transform, so no line reflows and the editor never unmounts (page primacy's one exception); entering tucks both drawers [ModeStage §7]
   const zoomed = !!framed && typewriterRun;
   const pagecolRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!zoomed) return;
-    // focus inside a drawer the zoom tucks would be stranded in an inert panel, so it goes to the page [ModeStage §8]
-    const a = document.activeElement as HTMLElement | null;
-    const stranded = !!a?.closest?.('.wz-sliver, .wz-tutor-panel, .desk-frame-tutor-panel-anchor');
-    tuckDrawers();
-    if (stranded) (scrollRef.current?.querySelector('.forward-only-editor') as HTMLElement | null)?.focus();
-  }, [zoomed]);
-  useEffect(() => {
-    // the caret moved under the Flux block caret; and the painted page's edge moved, which the Tutor's own width and grip measure against
-    const raf = requestAnimationFrame(() => { document.dispatchEvent(new Event('wz-caret-moved')); document.dispatchEvent(new Event('wz-zoom-changed')); });
-    return () => cancelAnimationFrame(raf);
-  }, [zoomed]);
+  // entering the zoom: the drawers tuck, a focus stranded in one goes to the page, and the caret and the page's edge are said to have moved [useZoomEntry; ModeStage §7, §8]
+  useZoomEntry(zoomed, scrollRef, '.forward-only-editor');
   // memoized so useChromeDissolve's rootRef keeps its identity (a fresh array each render tore down the edge-dwell listener); on the framed desk the root element joins, so --fade-dur reaches chrome outside the host [ModeStage §9]
   // bug #80 (Fable, Nov 12, option (a)): on the Arbor redesign --fade-dur is NOT written on <html>. That write re-styled the room's live shade drawing
   // (a <body> child, ~800 elements) inside the keystroke that starts writing (Actions: 1,095 elements -> ~250 without it). It goes instead to the app's

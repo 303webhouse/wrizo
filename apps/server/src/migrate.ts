@@ -217,6 +217,14 @@ export async function runMigrations(): Promise<void> {
   // accountDelete.ts when she deletes her account; sign-in and /auth/me refuse a stamped account; the daily purge removes it for good after DELETE_GRACE_DAYS; scripts/restore-account.mjs clears it inside them.
   // Not `deleted_at`: drawers and journal_entries already use that name for their Trash.
   await pool.query(`alter table users add column if not exists account_deleted_at timestamptz`);
+  // TRUST T5 - PASSWORD RESET BY EMAIL (Fable, Dec 1, 3:40 pm). THREE nullable columns on `users`, the same recipe: no default, no CHECK, no backfill - null on every account, so nobody's row changes. One reset may be pending per account:
+  //   reset_token_hash   sha256 of the emailed token (the token itself is never stored)
+  //   reset_expires_at   60 minutes after the ask; a spent or expired token matches nothing
+  //   reset_requested_at when she last asked, so a second ask inside a minute sends nothing (passwordReset.ts)
+  // None of the three goes into "Download everything" (accountTables.ts EXPORT_NEVER).
+  await pool.query(`alter table users add column if not exists reset_token_hash text`);
+  await pool.query(`alter table users add column if not exists reset_expires_at timestamptz`);
+  await pool.query(`alter table users add column if not exists reset_requested_at timestamptz`);
   // A box's picture: at most one row per Project, 64 KB at most, WebP/JPEG/PNG by its own first bytes (rail.ts). Last picked wins on picked_at.
   await pool.query(
     `create table if not exists box_pictures (

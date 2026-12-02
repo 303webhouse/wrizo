@@ -15,6 +15,7 @@ const rd = (p) => { try { return lf(fs.readFileSync(new URL('../../src/' + p, im
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });
 const J = (v) => JSON.stringify(v);
+const WAVE2_IDS = ["investigation", "column", "lesson-plan", "series-bible", "podcast-episode", "poetry-collection", "linked-stories", "memoir-in-essays", "nonfiction-book", "case-study", "nonfiction-book-proposal", "cover-letter", "bio", "project-brief", "press-release", "faq"];   // the second wave's sixteen (PRESETS-B, Dec 1), their notes read by reorg-wave2-presets-unit.mjs
 function load(src) {
   const out = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;
   const m = { exports: {} };
@@ -84,7 +85,9 @@ function suite(src) {
         if (J(got) !== J(want)) bad.push({ id: n.id, got: LINES.filter((k) => got[k] !== want[k]).map((k) => [k, String(got[k]).slice(0, 50)]) });
       }
     }
-    const ids = J(Object.keys(S).sort()) === J(STRUCT_NOTES.map((n) => n.id).sort()) && J(Object.keys(P).sort()) === J(PRESET_NOTES.map((n) => n.id).sort());
+    // PARKED (PRESETS-B, Dec 1, the second wave: 16 presets join the 38, Fable, Dec 1 8:52 pm). The original, verbatim:
+    //>const ids = J(Object.keys(S).sort()) === J(STRUCT_NOTES.map((n) => n.id).sort()) && J(Object.keys(P).sort()) === J(PRESET_NOTES.map((n) => n.id).sort());
+    const ids = J(Object.keys(S).sort()) === J(STRUCT_NOTES.map((n) => n.id).sort()) && J(Object.keys(P).sort()) === J(PRESET_NOTES.map((n) => n.id).concat(WAVE2_IDS).sort());
     const labels = ['reorgPreNoteLabel', 'reorgPreNoteEg', 'reorgPreNoteCredit', 'reorgPreNoteNames'].every((k) => typeof w[k] === 'string' && w[k].length > 0) && /\{name\}/.test(w.reorgPreNoteLabel || '');
     return { pass: bad.length === 0 && ids && labels, detail: J({ bad: bad.slice(0, 3), ids, labels }) };
   });
@@ -93,7 +96,9 @@ function suite(src) {
     const all = Object.values(S).concat(Object.values(P));
     const text = all.flatMap((n) => LINES.filter((k) => n[k]).map((k) => w[n[k]])).join('\n');
     const poem = P.poem, beats = S.beats, oration = S.oration;
-    const must = ['class-essay', 'thesis-or-dissertation', 'grant-application'].every((id) => P[id] && P[id].must) && Object.keys(P).filter((id) => P[id].must).length === 3;
+    // PARKED (PRESETS-B, Dec 1, the second wave: 16 presets join the 38, Fable, Dec 1 8:52 pm). The original, verbatim:
+    //>const must = ['class-essay', 'thesis-or-dissertation', 'grant-application'].every((id) => P[id] && P[id].must) && Object.keys(P).filter((id) => P[id].must).length === 3;
+    const must = ['class-essay', 'thesis-or-dissertation', 'grant-application'].every((id) => P[id] && P[id].must) && Object.keys(P).filter((id) => P[id].must).length === 3 + WAVE2_IDS.filter((id) => P[id] && P[id].must).length && WAVE2_IDS.filter((id) => P[id] && P[id].must).length === 5;
     const live = LIVE_PRESET_IDS.filter((id) => P[id]).concat(LIVE_PLAN_IDS.filter((id) => S[id]));
     const mustSay = P['class-essay'] && w[P['class-essay'].must] === 'Three body Parts is a starting point, not a rule. Add or remove one whenever your argument needs it.';
     const grant = P['grant-application'] && /New Part/.test(w[P['grant-application'].must]) && !/Quick Preset/.test(text);

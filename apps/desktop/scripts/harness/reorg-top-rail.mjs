@@ -56,6 +56,8 @@ process.env.WS_PLACE = '1';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SRC = path.join(HERE, '..', '..', 'src');
 const GOLDEN_FILE = path.join(HERE, 'reorg-top-rail-off-golden.json');
+// CHAT 1, Dec 2 (Fable 3:00 am, L30's reds): the screenplay's header row now has Free Write live (SCRIPT 17a). Its reference is today's own header, in its own file, captured by this harness from the tree it names (the DIFF lines of a red run); the other surfaces stay on the golden.
+const SCRIPT_REF_FILE = path.join(HERE, 'reorg-top-rail-script-ref.json');
 const CAPTURE = process.env.REORG_TOP_MODE === 'capture';
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
@@ -200,13 +202,20 @@ await withHarness(async (app) => {
 
   // ---- OFF ---------------------------------------------------------------------------------------------------------------------------
   const golden = fs.existsSync(GOLDEN_FILE) ? JSON.parse(fs.readFileSync(GOLDEN_FILE, 'utf8')) : null;
+  const scriptRef = fs.existsSync(SCRIPT_REF_FILE) ? JSON.parse(fs.readFileSync(SCRIPT_REF_FILE, 'utf8')) : null;
+  ok('O0b: the screenplay\'s header reference (Free Write live), is committed beside this file, with the tree it was captured from', !!scriptRef && /^[0-9a-f]{40}$/.test(scriptRef.capturedFrom || '') && THEMES.every((t) => typeof (scriptRef.surfaces && scriptRef.surfaces[t] && scriptRef.surfaces[t].script) === 'string'), SCRIPT_REF_FILE);
   ok('O0: the golden of main\'s switch-off header row is committed beside this file, with the tree it was captured from', !!golden && /^[0-9a-f]{40}$/.test(golden.capturedFrom || '') && !!golden.surfaces, GOLDEN_FILE);
   for (const theme of THEMES) {
     for (const [s, id] of Object.entries(SURFACES)) {
       await open(app, theme, false, id);
       const h = await app.evalJs(HEADER());
-      const want = golden && golden.surfaces[theme] && golden.surfaces[theme][s];
+// PARKED 2026-12-02 (SCRIPT 17a, cleared by Fable Dec 2 3:00 am: a screenplay has Free Write now, so its strip lists Free Write live beside Draft; the golden and T4 read the strip as it was). The line as it stood, verbatim; live successor below:
+//       const want = golden && golden.surfaces[theme] && golden.surfaces[theme][s];
+//       ok(`O1 [${theme}.${s}]: switch OFF - the header row is main's DOM exactly`, !!want && h === want, h === want ? '' : `got ${String(h).slice(0, 300)}`);
+      // [successor] the screenplay's header is read against its own reference (Free Write live); every other surface against the golden
+      const want = s === 'script' && scriptRef && scriptRef.surfaces && scriptRef.surfaces[theme] && typeof scriptRef.surfaces[theme].script === 'string' ? scriptRef.surfaces[theme].script : golden && golden.surfaces[theme] && golden.surfaces[theme][s];
       ok(`O1 [${theme}.${s}]: switch OFF - the header row is main's DOM exactly`, !!want && h === want, h === want ? '' : `got ${String(h).slice(0, 300)}`);
+      if (s === 'script' && h !== want) console.log(`DIFF ${theme}.script ${Buffer.from(String(h), 'utf8').toString('base64')}`);
       if (theme !== 'machina') {
         await open(app, theme, true, id);
         const hOn = await app.evalJs(HEADER());
@@ -268,8 +277,11 @@ await withHarness(async (app) => {
   // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: "Section"; Workshop is a new tab on a screenplay too): the original, verbatim:
   // ok('T4 a screenplay: its names, and the stage buttons as its strip has them (Build the only live one)',
   //   r.top && r.kind === 'script' && !!r.names.project && !!r.names.doc && r.partCount === 'Part 1 of 1' && r.stages.length === 4 && r.stages.filter((x) => x.live).map((x) => x.key).join(',') === 'draft,publish' && !r.pagesBtn && !r.oldCrumb, r);
-  ok('T4 [successor] a screenplay: its names, and the stage buttons as its strip has them (Draft the only live writing stage, beside Workshop and Publish)',
-    r.top && r.kind === 'script' && !!r.names.project && !!r.names.doc && r.partCount === 'Section 1 of 1' && r.stages.length === 5 && r.stages.filter((x) => x.live).map((x) => x.key).join(',') === 'draft,workshop,publish' && !r.pagesBtn && !r.oldCrumb, r);
+// PARKED 2026-12-02 (SCRIPT 17a, cleared by Fable Dec 2 3:00 am: a screenplay has Free Write now, so its strip lists Free Write live beside Draft; the golden and T4 read the strip as it was). The line as it stood, verbatim; live successor below:
+//   ok('T4 [successor] a screenplay: its names, and the stage buttons as its strip has them (Draft the only live writing stage, beside Workshop and Publish)',
+//     r.top && r.kind === 'script' && !!r.names.project && !!r.names.doc && r.partCount === 'Section 1 of 1' && r.stages.length === 5 && r.stages.filter((x) => x.live).map((x) => x.key).join(',') === 'draft,workshop,publish' && !r.pagesBtn && !r.oldCrumb, r);
+  ok('T4 [successor 2] a screenplay: its names, and the stage buttons as its strip has them (Free Write and Draft the live writing stages, beside Workshop and Publish; Revise not live)',
+    r.top && r.kind === 'script' && !!r.names.project && !!r.names.doc && r.partCount === 'Section 1 of 1' && r.stages.length === 5 && r.stages.filter((x) => x.live).map((x) => x.key).join(',') === 'freewrite,draft,workshop,publish' && !r.pagesBtn && !r.oldCrumb, r);
 
   await open(app, 'machina', true, 'tr-g-b');
   r = await app.evalJs(READ_TOP);
@@ -447,7 +459,7 @@ if (CAPTURE) {
   process.exit(0);
 }
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : '\n     ' + String(c.detail).slice(0, 1500)}`);
-const EXPECTED = 1 + THEMES.length * 4 + 2 * 4 + 6 + 1 + 1 + 9 + 1 + 1 + 1 + 1 + 1;   // + MUT-G1-B (G1 parked, G1-B its successor; Nov 21, §3b item 4)
+const EXPECTED = 1 + THEMES.length * 4 + 2 * 4 + 6 + 1 + 1 + 9 + 1 + 1 + 1 + 1 + 1 + 1;   // + O0b (the screenplay header reference, Dec 2; CHAT 1)   // + MUT-G1-B (G1 parked, G1-B its successor; Nov 21, §3b item 4)
 const pass = checks.length === EXPECTED && checks.every((c) => c.pass);
 console.log(pass
   ? `\nREORG-TOP-RAIL VERIFY: PASS (${checks.length} checks)`

@@ -1,4 +1,5 @@
 import { useAskBeforeDelete, setAskBeforeDelete } from '../../store/deleteGate';
+import { useNoAi, setNoAi } from '../../store/noAi';
 import type { NavigateFunction } from 'react-router-dom';
 import { useDeskLexicon } from '../../store/deskLexicon';
 import { getCurrentUser } from '../../store/currentUser';
@@ -24,6 +25,7 @@ export function CascadeSettingsPanel({ navigate }: { navigate: NavigateFunction 
   const authed = !!getCurrentUser();
   const signingOut = useSigningOut();
   const askBeforeDelete = useAskBeforeDelete();
+  const noAi = useNoAi();
   const theme = useTheme();
   const cast = useCast();
   const turnSound = useTurnSound(theme);
@@ -75,6 +77,12 @@ export function CascadeSettingsPanel({ navigate }: { navigate: NavigateFunction 
         <span>{t('settingsAskBeforeDelete')}</span>
         <span className="wz-cascade-switch-track" aria-hidden="true"><i /></span>
       </button>
+      {/* TUTOR-B D6 (PANEL; Nick, Dec 1, 2:10 pm): "No AI", saved with the account (store/noAi.ts). On, no word of hers goes to any AI and every AI door is gone, not greyed */}
+      <button type="button" className="wz-cascade-switch" role="switch" data-no-ai aria-checked={noAi ? 'true' : 'false'} onClick={() => setNoAi(!noAi)}>
+        <span>{t('settingsNoAi')}</span>
+        <span className="wz-cascade-switch-track" aria-hidden="true"><i /></span>
+      </button>
+      <div className="wz-cascade-row"><span className="wz-cascade-download-note">{t('settingsNoAiNote')}</span></div>
       {authed && (
         <button
           type="button"
