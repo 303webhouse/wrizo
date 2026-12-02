@@ -445,7 +445,10 @@ await withHarness(async (app) => {
   tm.barStrip = await app.evalJs(BARSTRIP); tm.mutRecede = await app.evalJs(TDUR); await app.evalJs(BARBACK);
   await app.key('Escape'); await sleep(250);
   tm.fReturn = await app.evalJs(FADES); tm.wReturn = (await app.evalJs(STATE)).writing;
-  tm.ret = await app.evalJs(TDUR); await app.evalJs(T2SIM(true)); tm.t2Ret = await app.evalJs(TDUR); await app.evalJs(T2SIM(false));
+  const R2 = `(() => { const els = [...document.querySelectorAll('*')]; return { d: els.map((el) => { const cs = getComputedStyle(el); return cs.transitionDuration + '|' + cs.transitionProperty + '|' + cs.animationDuration; }), n: els.map((el) => el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + '.' + String(el.getAttribute('class') || '').trim().split(' ').join('.') + ' in ' + String((el.parentElement && el.parentElement.getAttribute('class')) || '').trim().split(' ').join('.')) }; })()`;
+  const r1 = await app.evalJs(R2); tm.ret = r1.d; await app.evalJs(T2SIM(true)); const r2 = await app.evalJs(R2); tm.t2Ret = r2.d; await app.evalJs(T2SIM(false));
+  const only = (a, b) => { const c = [...b]; return a.filter((x) => { const i = c.indexOf(x); if (i < 0) return true; c.splice(i, 1); return false; }); };
+  console.log('KF-DIAG elements ' + r1.n.length + ' then ' + r2.n.length + ' | gone ' + JSON.stringify(only(r1.n, r2.n).slice(0, 8)) + ' | new ' + JSON.stringify(only(r2.n, r1.n).slice(0, 8)));
   // THE SLOW RETURN (the Wrizors, Nov 14, non-blocking: "the slow-return timing (120 s after the 3-minute pause)"): writing again, then no input for
   // the engine's whole pause (useChromeDissolve WAIT_MS 180 s) - the chrome comes back on its own over FADE_IN_S 120 s, and the same reads hold:
   // nothing on <html>, the root and the bar carry 120s, every element's timings as with T2's <html> write. Polls the writing state once a second
