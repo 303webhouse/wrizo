@@ -1,5 +1,5 @@
 {
- "note": "Settings' pop-out as it renders today, with TRUST's \"Download everything\" and \"Delete my account\" rows (signed out: the download row only), and TUTOR-B's "No AI" row (Dec 1, PANEL D6; it shows to everyone). Read by reorg-rails.mjs O1/O2/O0b in place of the golden's settings entry (Fable, Dec 1, 7:53 pm). Captured by the harness itself (its DIFF lines) from the tree below, both legs identical.",
+ "note": "Settings' pop-out as it renders today, with TRUST's \"Download everything\" and \"Delete my account\" rows (signed out: the download row only), and TUTOR-B's \"No AI\" row (Dec 1, PANEL D6; it shows to everyone). Read by reorg-rails.mjs O1/O2/O0b in place of the golden's settings entry (Fable, Dec 1, 7:53 pm). Captured by the harness itself (its DIFF lines) from the tree below, both legs identical.",
  "capturedFrom": "a6d8c6c784485db103e492a1bbf07915f974e42c",
  "run": "box turn Dec 1 (TUTOR-B, the No AI row): reorg-rails capture",
  "surfaces": {
