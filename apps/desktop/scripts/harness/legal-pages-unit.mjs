@@ -1,0 +1,137 @@
+// TRUST T4 - THE PRIVACY NOTICE AND THE TERMS, IN PLAIN WORDS (Fable, Dec 1, 9:31 and 10:34 pm: "saying only what the app really does"; the AI maker is Anthropic, which does not train on what is sent and keeps it up to 30 days). BROWSERLESS.
+// The real store/legalFacts.ts, legalText.ts and contact.ts are transpiled and run; the server, Arrival, Settings, App and the words are read as text. No address is used or printed; the examples are on a name that can never be real.
+//   L1  both notices exist, each with an opening and sections, and between them they name what the app really does: the account, the writing, the scrambled password, the sign-in cookie, no tracking, the device copy, Railway, Resend, Anthropic, 18+, the downloading and deleting
+//   L2  every number in the text is tied to the code: the days an account is kept, the minutes a reset link lasts, the shortest password, the days of the sign-in cookie all equal the server's own constants; the AI's 30 days is the one number that is someone else's, and is written down as such
+//   L3  plain words: no sentence over 38 words, an average under 20, and none of the legal words ordinary people do not use (hereinafter, notwithstanding, indemnify, pursuant, shall ...)
+//   L4  no email address, no web address and no key-like string anywhere in the text (the contact address is a setting and is shown only from the server)
+//   L5  the buttons the text names ("Download everything", "Delete my account") are the exact words the Settings buttons carry
+//   L6  the contact: GET /auth/contact; a plain address comes back, and everything else (a refusal, no network, a missing field, a non-address, an object) comes back as nothing; the contact line says nothing when there is none
+//   L7  the wiring: /privacy and /terms are plain routes (no sign-in needed); the create-account face carries the consent line with both links; Settings carries both links; the delete box says who to write to, only when there is an address
+//   L8  every new word is declared in the term list, the words and the declared-new file, and names no Write noun
+// Mutants (each asserted to have LANDED and to turn its own check red): ML1 a legal word in the text; ML2 an address in the text; ML3 a contact reader that returns whatever it is given; ML4 the kept-days fact changed to 7.
+// Run: node scripts/harness/legal-pages-unit.mjs   (from apps/desktop)
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const ts = require('typescript');
+const lf = (s) => s.split('\r\n').join('\n');
+const rd = (url) => (fs.existsSync(url) ? lf(fs.readFileSync(url, 'utf8')) : null);
+const srcD = (rel) => rd(new URL(`../../src/${rel}`, import.meta.url));
+const srcR = (rel) => rd(new URL(`../../../../${rel}`, import.meta.url));
+const TS_OPTS = { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } };
+function load(text, stubs = {}) {
+  const out = ts.transpileModule(text, TS_OPTS).outputText;
+  const m = { exports: {} };
+  new Function('require', 'module', 'exports', out)((p) => { if (p in stubs) return stubs[p]; throw new Error('unstubbed import ' + p); }, m, m.exports);
+  return m.exports;
+}
+const checks = [];
+const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });
+const J = (v) => JSON.stringify(v);
+const num = (text, re) => { const m = re.exec(text || ''); return m ? Number(m[1]) : null; };
+
+const NAMES = {
+  L1: 'L1 both notices exist and name what the app really does',
+  L2: 'L2 every number in the text is tied to the code (the AI maker\'s 30 days is written down as someone else\'s)',
+  L3: 'L3 plain words: short sentences, no legal words',
+  L4: 'L4 no email address, web address or key-like string in the text',
+  L5: 'L5 the buttons the text names are the exact words on the Settings buttons',
+};
+
+function suite(factsSrc, textSrc) {
+  const R = {};
+  const run = (k, fn) => { try { R[k] = fn(); } catch (e) { R[k] = { pass: false, detail: 'THREW ' + String(e.message).slice(0, 160) }; } };
+  const F = load(factsSrc);
+  const T = load(textSrc, { './legalFacts': F });
+  const all = (d) => [...d.intro, ...d.sections.flatMap((s) => [s.heading, ...s.body])];
+  const texts = [T.PRIVACY, T.TERMS];
+  const joined = (d) => all(d).join('\n');
+  run('L1', () => {
+    const shape = texts.every((d) => d.title && d.updated && d.intro.length > 0 && d.sections.length >= 4 && d.sections.every((s) => s.heading && s.body.length > 0));
+    const p = joined(T.PRIVACY); const t = joined(T.TERMS);
+    const want = { privacy: ['Anthropic', 'Resend', 'Railway', 'cookie', 'scrambled', 'Download everything', 'Delete my account', 'how soon you started typing', 'does not train', '18'], terms: ['Alpha', 'You own', 'Download everything', 'as it is', '18'] };
+    const miss = [...want.privacy.filter((w) => !p.includes(w)).map((w) => 'privacy:' + w), ...want.terms.filter((w) => !t.includes(w)).map((w) => 'terms:' + w)];
+    return { pass: shape && miss.length === 0, detail: J({ shape, miss }) };
+  });
+  run('L2', () => {
+    const srv = { grace: num(srcR('apps/server/src/accountTables.ts'), /DELETE_GRACE_DAYS = (\d+)/), reset: num(srcR('apps/server/src/passwordReset.ts'), /RESET_MINUTES = (\d+)/), minpw: num(srcR('apps/server/src/passwordHash.ts'), /MIN_PASSWORD_LENGTH = (\d+)/), cookie: num(srcR('apps/server/src/session.ts'), /THIRTY_DAYS_MS = (\d+) \* 24/) };
+    const same = F.LEGAL_FACTS.graceDays === srv.grace && F.LEGAL_FACTS.resetMinutes === srv.reset && F.LEGAL_FACTS.minPassword === srv.minpw && F.LEGAL_FACTS.cookieDays === srv.cookie;
+    const p = joined(T.PRIVACY); const t = joined(T.TERMS);
+    const used = p.includes(`${F.LEGAL_FACTS.graceDays} days`) && p.includes(`${F.LEGAL_FACTS.cookieDays} days`) && p.includes(`${F.LEGAL_FACTS.aiDeletesWithinDays} days`) && (p.includes('hour') || p.includes(`${F.LEGAL_FACTS.resetMinutes} minutes`)) && p.includes(`${F.LEGAL_FACTS.adultAge}`) && t.includes(`${F.LEGAL_FACTS.adultAge}`);
+    const external = typeof F.LEGAL_FACTS.aiDeletesWithinDaysSource === 'string' && /anthropic\.com|privacy\.claude\.com/.test(F.LEGAL_FACTS.aiDeletesWithinDaysSource);
+    return { pass: same && used && external, detail: J({ srv, facts: F.LEGAL_FACTS, used, external }) };
+  });
+  run('L3', () => {
+    const words = (s) => s.trim().split(/\s+/).filter(Boolean).length;
+    const sentences = texts.flatMap((d) => all(d).flatMap((para) => para.split(/(?<=[.!?])\s+/))).filter((s) => s.trim());
+    const counts = sentences.map(words); const longest = Math.max(...counts); const avg = counts.reduce((a, b) => a + b, 0) / counts.length;
+    const legalese = /\b(hereinafter|notwithstanding|indemnif\w*|whereas|pursuant|herein|aforementioned|thereof|hereby|heretofore|shall|sub-?licen[cs]\w*|perpetual|irrevocable|royalty|jurisdiction)\b/i;
+    const hit = sentences.filter((s) => legalese.test(s)).map((s) => s.slice(0, 40));
+    return { pass: longest <= 38 && avg < 20 && hit.length === 0, detail: J({ longest, avg: Math.round(avg * 10) / 10, hit }) };
+  });
+  run('L4', () => {
+    const body = texts.map(joined).join('\n');
+    const addr = body.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z0-9.-]+/g) ?? []; const urls = body.match(/https?:\/\/\S+|www\.\S+/gi) ?? []; const keyish = body.match(/\b[A-Za-z0-9_-]{32,}\b/g) ?? [];
+    return { pass: addr.length === 0 && urls.length === 0 && keyish.length === 0, detail: J({ addr, urls, keyish }) };
+  });
+  run('L5', () => {
+    const chrome = srcD('store/lexicon/canonical/chrome.ts') || '';
+    const dl = /settingsDownloadAll:\s*'([^']+)'/.exec(chrome)?.[1]; const del = /settingsDeleteAccount:\s*'([^']+)'/.exec(chrome)?.[1];
+    const p = joined(T.PRIVACY);
+    return { pass: !!dl && !!del && p.includes(`"${dl}"`) && p.includes(`"${del}"`), detail: J({ dl, del }) };
+  });
+  return R;
+}
+
+const NEW_KEYS = ['authConsentLead', 'authConsentTerms', 'authConsentAnd', 'authConsentPrivacy', 'settingsPrivacy', 'settingsTerms', 'settingsDeleteWriteTo'];
+const factsSrc = srcD('store/legalFacts.ts'); const textSrc = srcD('store/legalText.ts'); const contactSrc = srcD('store/contact.ts');
+if (!factsSrc || !textSrc || !contactSrc) {
+  for (const k of Object.keys(NAMES)) ok(NAMES[k], false, 'store/legalFacts.ts, legalText.ts or contact.ts missing');
+  for (const n of ['L6 the contact: a plain address in, everything else is nothing', 'L7 the wiring: routes, consent line, Settings links, the delete box', 'L8 every new word is declared in three places and names no Write noun', 'ML1 (mutant) a legal word is flagged (LANDED)', 'ML2 (mutant) an address in the text is flagged (LANDED)', 'ML3 (mutant) a contact reader that returns whatever it is given is flagged (LANDED)', 'ML4 (mutant) the kept-days fact changed to 7 is flagged (LANDED)']) ok(n, false, 'files missing');
+} else {
+  const R = suite(factsSrc, textSrc);
+  for (const k of Object.keys(NAMES)) ok(NAMES[k], R[k].pass, R[k].detail);
+
+  const C = load(contactSrc);
+  const contactSuite = async (C2) => {
+    const mk = (res) => async (url) => { if (res === 'throw') throw new Error('offline'); return { ...res, url }; };
+    let seen = ''; const f = (body, okv = true) => async (url) => { seen = url; return { ok: okv, status: okv ? 200 : 500, json: async () => body }; };
+    const good = await C2.fetchContact(f({ contact: 'hello@example.invalid' }));
+    const bads = [await C2.fetchContact(f({ contact: null })), await C2.fetchContact(f({})), await C2.fetchContact(f({ contact: 'not an address' })), await C2.fetchContact(f({ contact: { x: 1 } })), await C2.fetchContact(f({ contact: 'a@b' })), await C2.fetchContact(f({ contact: 'hello@example.invalid' }, false)), await C2.fetchContact(mk('throw')), await C2.fetchContact(async () => ({ ok: true, status: 200, json: async () => { throw new Error('bad json'); } }))];
+    const line = C2.contactLine('Write to {address}.', 'hello@example.invalid'); const none = C2.contactLine('Write to {address}.', null);
+    return { pass: good === 'hello@example.invalid' && bads.every((b) => b === null) && seen === '/auth/contact' && line === 'Write to hello@example.invalid.' && none === null, detail: J({ good, bads, seen, line, none }) };
+  };
+  let r6; try { r6 = await contactSuite(C); } catch (e) { r6 = { pass: false, detail: 'THREW ' + String(e.message).slice(0, 160) }; }
+  ok('L6 the contact: a plain address in, everything else is nothing', r6.pass, r6.detail);
+
+  const app = srcD('App.tsx') || ''; const arrival = srcD('components/Arrival.tsx') || ''; const panel = srcD('components/cascade/SettingsPanel.tsx') || '';
+  const routes = /<Route path="\/privacy" element=\{<LegalPage kind="privacy" \/>\} \/>/.test(app) && /<Route path="\/terms" element=\{<LegalPage kind="terms" \/>\} \/>/.test(app);
+  const consent = /t\('authConsentLead'\)/.test(arrival) && /href="#\/terms"/.test(arrival) && /href="#\/privacy"/.test(arrival);
+  const settingsLinks = /href="#\/privacy"/.test(panel) && /href="#\/terms"/.test(panel) && /t\('settingsPrivacy'\)/.test(panel) && /t\('settingsTerms'\)/.test(panel);
+  const deleteBox = /fetchContact\(/.test(panel) && /contactLine\(t\('settingsDeleteWriteTo'\), contact\)/.test(panel);
+  ok('L7 the wiring: routes, consent line, Settings links, the delete box', routes && consent && settingsLinks && deleteBox, J({ routes, consent, settingsLinks, deleteBox }));
+
+  const terms = srcD('store/lexicon/terms.ts') || ''; const wsettings = srcD('store/lexicon/canonical/settings.ts') || ''; const wchrome = srcD('store/lexicon/canonical/chrome.ts') || ''; const declared = srcR('docs/cleanup/c13-10c-new.txt') || '';
+  const missing = NEW_KEYS.filter((k) => !new RegExp(`'${k}'`).test(terms) || !(new RegExp(`^\\s*${k}:`, 'm').test(wsettings) || new RegExp(`^\\s*${k}:`, 'm').test(wchrome)) || !new RegExp(`^${k}=`, 'm').test(declared));
+  const nouns = NEW_KEYS.filter((k) => { const m = new RegExp(`^\\s*${k}:\\s*(['"\`])(.*)\\1,?\\s*$`, 'm').exec(wsettings + '\n' + wchrome); return m && /\b(page|pages|file|files|doc|docs|document|board|boards|card|cards|box|boxes|project|projects)\b/i.test(m[2]); });
+  ok('L8 every new word is declared in three places and names no Write noun', missing.length === 0 && nouns.length === 0, J({ missing, nouns }));
+
+  const mut = async (name, which, from, to, key) => {
+    const base = which === 'facts' ? factsSrc : textSrc;
+    if (!base.includes(from)) { ok(name, false, 'mutation point not found: ' + from.slice(0, 50)); return; }
+    const RM = which === 'facts' ? suite(base.replace(from, to), textSrc) : suite(factsSrc, base.replace(from, to));
+    ok(name, RM[key] && RM[key].pass === false, J({ turnedRed: key }));
+  };
+  await mut('ML1 (mutant) a legal word in the text: L3 turns red (LANDED)', 'text', "'Wrizo is a place to write. This notice says", "'Wrizo is a place to write, hereinafter. This notice says", 'L3');
+  await mut('ML2 (mutant) an address in the text: L4 turns red (LANDED)', 'text', "'Wrizo is a place to write. This notice says", "'Wrizo is a place to write. Write to someone@real-person.org. This notice says", 'L4');
+  await mut('ML4 (mutant) the kept-days fact changed to 7: L2 turns red (LANDED)', 'facts', 'graceDays: 14', 'graceDays: 7', 'L2');
+  // ML3 on the contact reader
+  if (!contactSrc.includes('return isAddress(raw) ? raw : null;')) ok('ML3 (mutant) a contact reader that returns whatever it is given is flagged (LANDED)', false, 'mutation point not found');
+  else { let rm; try { rm = await contactSuite(load(contactSrc.replace('return isAddress(raw) ? raw : null;', 'return (raw as string) ?? null;'))); } catch (e) { rm = { pass: false }; } ok('ML3 (mutant) a contact reader that returns whatever it is given is flagged: L6 turns red (LANDED)', rm.pass === false, ''); }
+}
+
+for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.detail ? `  [${String(c.detail).slice(0, 300)}]` : ''}`);
+const passed = checks.filter((c) => c.pass).length;
+console.log(passed === checks.length ? `\nLEGAL-PAGES VERIFY: PASS (${checks.length} checks)` : `\nLEGAL-PAGES VERIFY: FAIL - ${checks.length - passed}/${checks.length} failed`);
+process.exit(passed === checks.length ? 0 : 1);

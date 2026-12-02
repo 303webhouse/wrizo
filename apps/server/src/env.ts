@@ -1,5 +1,6 @@
 import dotenv from 'dotenv';
 import { resolve } from 'path';
+import { contactFromSetting } from './contactAddress';
 
 // Load apps/server/.env by explicit path so it works no matter the cwd
 // (Railway runs `node apps/server/dist/index.js` from the repo root). On
@@ -83,4 +84,7 @@ export const env = {
   resendApiKey: process.env.RESEND_API_KEY || null,
   mailFrom: process.env.MAIL_FROM || null,
   appBaseUrl: (process.env.APP_BASE_URL || '').trim().replace(/\/+$/, '') || null,
+  // TRUST T4 - the address a writer writes to (the privacy notice, the terms, the delete box). Nick's, typed into Railway; never in a file, a doc or a chat. Not required(): unset (or not a plain address) reads as null and the
+  // places that would show it say nothing (contactAddress.ts).
+  contactEmail: contactFromSetting(process.env.CONTACT_EMAIL),
 };
