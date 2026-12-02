@@ -129,7 +129,7 @@ async function suite(app, theme) {
   const stillTicks = await read(app, 'window.__d.rest()');
   // PARKED 2026-12-02 (POLISH, the Pages pop-out move: Page defaults and the Session are SETTINGS' now and "+ New Board" is the Boards pop-out's own door, Nick's yes Nov 30; Fable's Dec 2 12:56 pm entry). The line as it stood, verbatim; live successor below:
   // ok('OPEN: with a door open New Board stays in view' + tag, stillTicks.board, stillTicks);
-  ok('OPEN [successor]: with a door open More stays in view' + tag, stillTicks.more, stillTicks);
+  ok('OPEN [successor]: with a door open there is still no New Board in the Pages pop-out, and no ticks row' + tag, !stillTicks.board && !stillTicks.row, stillTicks);
   await press(app, '[data-door="script"]');
   const script = await read(app, 'window.__d.list()');
   await key(app, 'Escape');

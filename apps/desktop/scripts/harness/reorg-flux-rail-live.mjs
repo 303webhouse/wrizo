@@ -191,9 +191,8 @@ await withHarness(async (app) => {
   // await app.evalJs("document.querySelector('.wz-cascade-panel [data-session-fold]')?.click(); null"); await sleep(400);
   // const sess = await app.evalJs(SESS);
   const sortOfDocs = await app.evalJs("[...document.querySelectorAll('.wz-cascade-panel .wz-reorg-recent-sort > button')].map((b) => { const c = getComputedStyle(b); return { pressed: b.getAttribute('aria-pressed'), bg: c.backgroundColor, border: c.borderTopWidth, line: c.textDecorationLine }; })");
-  // PARKED 2026-12-02 (POLISH, the Pages pop-out move: Page defaults and the Session are SETTINGS' now and "+ New Board" is the Boards pop-out's own door, Nick's yes Nov 30; Fable's Dec 2 12:56 pm entry). The line as it stood, verbatim; live successor below:
-  // const sortLine = await app.evalJs("[...document.querySelectorAll('.wz-cascade-panel .wz-reorg-recent-sort > button')].map((b) => ({ pressed: b.getAttribute('aria-pressed'), shadow: getComputedStyle(b).boxShadow, line: getComputedStyle(b).textDecorationLine }))");
-  // (read above, in PAGES, before Settings' pop-out was opened)
+  // [Dec 2: Recent's sort is read here, in PAGES, before Settings' pop-out is opened; the line where it stood below is parked]
+  const sortLine = await app.evalJs("[...document.querySelectorAll('.wz-cascade-panel .wz-reorg-recent-sort > button')].map((b) => ({ pressed: b.getAttribute('aria-pressed'), shadow: getComputedStyle(b).boxShadow, line: getComputedStyle(b).textDecorationLine }))");
   await app.evalJs(door('settings')); await sleep(700);
   await app.evalJs("document.querySelector('.wz-cascade-panel [data-session-fold]')?.click(); null"); await sleep(400);
   const sess = { ...(await app.evalJs(SESS)), sort: sortOfDocs };
@@ -202,7 +201,8 @@ await withHarness(async (app) => {
   //   && !!x.goal && x.goal.width === '1px' && !!x.goal.ground && contrast(x.goal.edge, x.goal.ground) >= 3
   //   && x.sort.length >= 2 && x.sort.every((b) => b.bg === 'rgba(0, 0, 0, 0)' && b.border === '0px') && x.sort.filter((b) => b.pressed === 'true').length === 1 && x.sort.filter((b) => b.pressed === 'true').every((b) => /underline/.test(b.line));
   // ok('R10 in DOCS the Session\'s fold has no button face, its rows read 4.5:1, its Quota field has a 3:1 edge; Recent\'s sort is words, the chosen one underlined', r10(sess), sess);
-  const sortLine = await app.evalJs("[...document.querySelectorAll('.wz-cascade-panel .wz-reorg-recent-sort > button')].map((b) => ({ pressed: b.getAttribute('aria-pressed'), shadow: getComputedStyle(b).boxShadow, line: getComputedStyle(b).textDecorationLine }))");
+  // PARKED 2026-12-02 (POLISH, the Pages pop-out move). The line as it stood here, verbatim; live above, before Settings' pop-out is opened:
+  // const sortLine = await app.evalJs("[...document.querySelectorAll('.wz-cascade-panel .wz-reorg-recent-sort > button')].map((b) => ({ pressed: b.getAttribute('aria-pressed'), shadow: getComputedStyle(b).boxShadow, line: getComputedStyle(b).textDecorationLine }))");
   const r10 = (x) => !!x && x.open === 'true' && x.foldBg === 'rgba(0, 0, 0, 0)' && x.foldBorder === '0px' && x.rows.length >= 2 && x.rows.every((r) => !!r.ink && !!r.ground && contrast(r.ink, r.ground) >= 4.5)
     && !!x.goal && x.goal.width === '1px' && !!x.goal.ground && contrast(x.goal.edge, x.goal.ground) >= 3
     && x.sort.length >= 2 && x.sort.every((b) => b.bg === 'rgba(0, 0, 0, 0)' && b.border === '0px')
