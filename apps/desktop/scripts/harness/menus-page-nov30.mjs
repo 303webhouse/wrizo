@@ -83,7 +83,8 @@ await withHarness(async (app) => {
     // the same menu, Bold picked (the bar's B through the bar's door)
     await app.evalJs("[...document.querySelectorAll('.wz-ctx [role=\"menuitem\"]')].find((b) => /^Bold/.test(b.textContent || ''))?.click(); null"); await sleep(700);
     const text = await app.evalJs(TEXT_OF);
-    ok(`P2 [${name}]: Bold from the menu wraps those words, as the bar's B does`, /\*\*Alpha beta\*\*/.test(text || '') && /gamma delta epsilon\.$/.test(text || ''), { text, list });
+    const seen = await app.evalJs("({ html: (document.querySelector('.forward-only-editor')?.innerHTML || '').slice(0, 300), sel: String(window.getSelection()), active: document.activeElement?.className || '', mode: document.querySelector('.reorg-top .desk-mode-tab[aria-selected=\"true\"]')?.getAttribute('data-mode-key') })");
+    ok(`P2 [${name}]: Bold from the menu wraps those words, as the bar's B does`, /\*\*Alpha beta\*\*/.test(text || '') && /gamma delta epsilon\.$/.test(text || ''), { text, list, seen });
 
     // Bold marked the words and split the editor's text: the plain-word cases start from fresh words
     await fresh(app, theme, 'drafting');
