@@ -106,6 +106,10 @@
   border:0; box-shadow:none;
 }
 
+/* ---------- NO PROGRESS PICTURE YET: THE COUNT LINE ONLY (the S1 brief). The track and the metric word are not drawn; the count ("170 words · p. 1 of 1") stays. S3 brings the sky and the walk. ---------- */
+:root[data-nomad][data-theme='nomad'] .mode-ptrack{ display:none; }
+:root[data-nomad][data-theme='nomad'] .mode-pmetric > span:last-child{ display:none; }
+
 /* ---------- A CHOICE IS THE HAND-STROKED ORANGE UNDERLINE (through the sand filter), never a fill ---------- */
 :root[data-nomad][data-theme='nomad'] :is(.mode-seg button.on, .mode-seg button[aria-pressed='true'], .wz-sliver-mode-btn[aria-pressed='true'], .wz-type-scope[data-on='true']){
   position:relative; background:transparent; box-shadow:none; border-color:transparent; outline:none; color:var(--text-hi);
