@@ -48,7 +48,9 @@ const decls = (b) => Object.fromEntries([...(b || '').matchAll(/^\s*(--[\w-]+):\
 const lum = (h) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
 const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 
-const FLUX_ONLY = new Set(['--paper-edge', '--flux-offset']);
+  // ---- PARKED - SUPERSEDED (Fable, Dec 1: Flux's glow is ONE variable, --flux-glow, written once in 04-flux.css and read by every Flux rule): kept VERBATIM below and no longer run; the live successor follows.
+  // const FLUX_ONLY = new Set(['--paper-edge', '--flux-offset']);
+const FLUX_ONLY = new Set(['--paper-edge', '--flux-offset', '--flux-glow', '--flux-glow-rgb', '--flux-glow-deep', '--flux-glow-edge-rgb']);
 const fluxTokens = new Set([...Object.keys(decls(block(":root[data-theme='flux']"))), ...Object.keys(decls(block(":root[data-theme='flux'][data-page='dark']"))), ...Object.keys(decls(block(":root[data-theme='flux'][data-page='light']")))]
   .filter((t) => !FLUX_ONLY.has(t)));
 

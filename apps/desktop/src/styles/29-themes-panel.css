@@ -36,3 +36,22 @@
 /* CUSTOMIZE'S GRID (store/themeCustom.ts marks <html>): the faint ring of grid round Flux's page and board. Arbor's two switches are obeyed in
    arbor-v2.css, so that no rule of the mockup is loaded with the flag off (arbor2-1 F1). */
 :root[data-theme='flux'][data-tc-no-grid] .flux-frame{ background:none !important; }
+
+/* THE COLOUR PICKERS (store/themeColours.ts): the rows' swatches, and the page she picked. The accent and Arbor's tabs are obeyed in arbor-v2.css and
+   machina-v2.css, with the rest of each mockup's rules. */
+.wz-tc-rows .wz-tc-colour{ border-top:1px solid var(--ink-border); padding:4px 0; }
+.wz-tc-rows .wz-tc-colour .wz-tc-row{ border-top:0; padding:0; }
+.wz-tc-swatches{ display:inline-flex; align-items:center; gap:8px; flex:none; }
+.wz-tc-swatch, .wz-tc-own{ all:unset; cursor:pointer; box-sizing:border-box; flex:none; width:16px; height:16px; border-radius:50%; }
+.wz-tc-swatch{ border:1px solid var(--text-mid); }
+.wz-tc-swatch[aria-pressed='true'], .wz-tc-own[data-on='true']{ outline:2px solid var(--text-hi); outline-offset:2px; }
+.wz-tc-swatch:focus-visible, .wz-tc-own:focus-within{ outline:2px solid var(--accent-rest); outline-offset:2px; }
+.wz-tc-own{ position:relative; display:inline-flex; align-items:center; justify-content:center; font:15px/1 var(--font-contentLabel); color:var(--text-mid); }
+.wz-tc-own[data-on='true']{ border:1px solid var(--text-mid); }
+.wz-tc-own[data-on='true'] span{ visibility:hidden; }
+.wz-tc-own input{ position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; padding:0; border:0; }
+.wz-tc-moved{ margin:2px 0 0; font:11.5px/1.35 var(--font-contentLabel); color:var(--text-mid); text-align:left; }
+.wz-page-tone-taken{ border:0; margin:0; padding:0; min-width:0; opacity:.45; }
+/* her page colour: the page's own tokens, over every theme and tone rule; Flux's Jacked In stays dark for its session */
+:root[data-theme][data-tc-page]:not([data-flux3-jacked]){ --paper:var(--tc-paper) !important; --paper-dim:var(--tc-paper-dim) !important; --paper-border:var(--tc-paper-border) !important;
+  --ink-on-paper:var(--tc-ink) !important; --ink-on-paper-low:var(--tc-ink-low) !important; }

@@ -300,9 +300,13 @@ const CSS_MUT = [
   // { name: 'selection falls back to brass orange', edit: (c) => c.replace("--choice: #00C2FF;", "--choice: #FF9800;"), red: ['TK2', 'OR6'] },
   // SUPERSEDED (Nov 30, OR7 is parked: its successor is OR8), kept verbatim:
   // { name: 'selection falls back to brass orange', edit: (c) => c.replace("--choice: #00C2FF;", "--choice: #FF9800;"), red: ['TK2', 'OR7'] },
-  { name: 'selection falls back to brass orange', edit: (c) => c.replace("--choice: #00C2FF;", "--choice: #FF9800;"), red: ['TK2', 'OR8'] },
+  // SUPERSEDED (Dec 1, the glow is one variable), kept verbatim:
+  // { name: 'selection falls back to brass orange', edit: (c) => c.replace("--choice: #00C2FF;", "--choice: #FF9800;"), red: ['TK2', 'OR8'] },
+  { name: 'selection falls back to brass orange', edit: (c) => c.replace("--choice: var(--flux-glow);", "--choice: #FF9800;"), red: ['TK2', 'OR8'] },
   { name: 'a segmented control goes back to pointing at brass', edit: (c) => c.replace(".mode-seg button.on{ background:none; color:var(--choice); box-shadow:inset 0 0 0 1px var(--choice); }", ".mode-seg button.on{ background:none; color:var(--brass); box-shadow:inset 0 0 0 1px var(--brass); }"), red: ['SEL1'] },
-  { name: 'Flux overrides the locked brass', edit: (c) => c.replace("  --choice: #00C2FF;" + String.fromCharCode(10), "  --choice: #00C2FF;" + String.fromCharCode(10) + "  --brass: #00C2FF;" + String.fromCharCode(10)), red: ['TK2'] },
+  // SUPERSEDED (Dec 1, the glow is one variable), kept verbatim:
+  // { name: 'Flux overrides the locked brass', edit: (c) => c.replace("  --choice: #00C2FF;" + String.fromCharCode(10), "  --choice: #00C2FF;" + String.fromCharCode(10) + "  --brass: #00C2FF;" + String.fromCharCode(10)), red: ['TK2'] },
+  { name: 'Flux overrides the locked brass', edit: (c) => c.replace("  --choice: var(--flux-glow);" + String.fromCharCode(10), "  --choice: var(--flux-glow);" + String.fromCharCode(10) + "  --brass: #00C2FF;" + String.fromCharCode(10)), red: ['TK2'] },
   // SUPERSEDED (Nov 21, OR2 is parked: its successor is OR3), kept verbatim:
   // { name: 'orange leaks onto the active rail item', edit: (c) => `${c}\n[data-theme='flux'] .wz-strip-item.active{ color:var(--orange); border-left-color:var(--orange); }\n`, red: ['OR2'] },
   // SUPERSEDED (Nov 22, Flux piece 2 on the redesign: the open Back-menu tab is the third home of the choice mark's brass bar, spec section 0; only the CHOSEN tab gets it, section 11 rule 3): the mutant, verbatim (its check is parked):
@@ -352,7 +356,9 @@ const CSS_MUT = [
   // ---- PARKED - SUPERSEDED by polish #10 item 12 (INK, Oct 29): BD1 is parked (its first-line half expected capitals), so this mutant's red set moves to the
   // successor BD1b. Kept VERBATIM and no longer run:
   // { name: 'a board card goes back to cream stock', edit: (c) => c.replace('--card-stock:#0E1E31; --card-hairline:rgba(0, 194, 255, .55);', '--card-stock:#FBF6EA; --card-hairline:rgba(0, 194, 255, .55);'), red: ['BD1'] },
-  { name: 'a board card goes back to cream stock [item-12 successor]', edit: (c) => c.replace('--card-stock:#0E1E31; --card-hairline:rgba(0, 194, 255, .55);', '--card-stock:#FBF6EA; --card-hairline:rgba(0, 194, 255, .55);'), red: ['BD1b'] },
+  // SUPERSEDED (Dec 1, the glow is one variable), kept verbatim:
+  // { name: 'a board card goes back to cream stock [item-12 successor]', edit: (c) => c.replace('--card-stock:#0E1E31; --card-hairline:rgba(0, 194, 255, .55);', '--card-stock:#FBF6EA; --card-hairline:rgba(0, 194, 255, .55);'), red: ['BD1b'] },
+  { name: 'a board card goes back to cream stock [item-12 successor]', edit: (c) => c.replace('--card-stock:#0E1E31; --card-hairline:rgba(var(--flux-glow-rgb), .55);', '--card-stock:#FBF6EA; --card-hairline:rgba(var(--flux-glow-rgb), .55);'), red: ['BD1b'] },
   { name: 'a Flux card first line gets its capitals back', edit: (c) => c.replace("[data-theme='flux'] .board-text::first-line{ color:var(--text-accent); }", "[data-theme='flux'] .board-text::first-line{ color:var(--text-accent); text-transform:uppercase; }"), red: ['BD1b'] },
   { name: 'a Flux card first line loses its cyan', edit: (c) => c.replace("[data-theme='flux'] .board-text::first-line{ color:var(--text-accent); }", "[data-theme='flux'] .board-text::first-line{ }"), red: ['BD1b'] },
   { name: 'the acquire loses its still state under reduced motion', edit: (c) => c.replace(/@media \(prefers-reduced-motion:\s*reduce\)\s*\{\s*\.flux-brackets[^}]*\}\s*\}?/, ''), red: ['RC2'] },
@@ -405,9 +411,14 @@ function cssChecks(css) {
   //
   // keep('TK1', T('ink-950') === '#020c10' && T('chrome-surface') === '#101C24' && T('ink-border') === '#1D4A52' && T('line-active') === '#00C2FF' && T('signal-live') === '#A6FF3D' && tok(B.root, 'text-accent') === '#57D0F5',
   //   JSON.stringify({ ground: T('ink-950'), panel: T('chrome-surface'), line: T('ink-border'), active: T('line-active'), lime: T('signal-live'), accent: tok(B.root, 'text-accent') }));
-  keep('TK1', T('ink-950') === '#010811' && T('chrome-surface') === '#0F1926' && T('ink-border') === '#193556' && T('line-active') === '#00C2FF' && T('signal-live') === '#A6FF3D' && tok(B.root, 'text-accent') === '#57D0F5',
-    JSON.stringify({ ground: T('ink-950'), panel: T('chrome-surface'), line: T('ink-border'), active: T('line-active'), lime: T('signal-live'), accent: tok(B.root, 'text-accent') }));
-  keep('TK2', T('choice') === '#00C2FF' && T('brass') === null && /--choice:\s*var\(--brass\);/.test(css) && /--brass:\s*#ff9800;/.test(css) && T('orange') === 'var(--brass)', `Flux --choice = ${T('choice')}, Flux overrides --brass: ${T('brass') !== null}, --orange = ${T('orange')}`);
+    // ---- PARKED - SUPERSEDED (Fable, Dec 1: Flux's glow is ONE variable, --flux-glow, written once in 04-flux.css and read by every Flux rule): kept VERBATIM below and no longer run; the live successor follows.
+  // keep('TK1', T('ink-950') === '#010811' && T('chrome-surface') === '#0F1926' && T('ink-border') === '#193556' && T('line-active') === '#00C2FF' && T('signal-live') === '#A6FF3D' && tok(B.root, 'text-accent') === '#57D0F5',
+  // JSON.stringify({ ground: T('ink-950'), panel: T('chrome-surface'), line: T('ink-border'), active: T('line-active'), lime: T('signal-live'), accent: tok(B.root, 'text-accent') }));
+  keep('TK1', T('ink-950') === '#010811' && T('chrome-surface') === '#0F1926' && T('ink-border') === '#193556' && T('line-active') === 'var(--flux-glow)' && T('flux-glow') === '#00C2FF' && T('signal-live') === '#A6FF3D' && tok(B.root, 'text-accent') === '#57D0F5',
+    JSON.stringify({ ground: T('ink-950'), panel: T('chrome-surface'), line: T('ink-border'), active: T('line-active'), glow: T('flux-glow'), lime: T('signal-live'), accent: tok(B.root, 'text-accent') }));
+    // ---- PARKED - SUPERSEDED (Fable, Dec 1: Flux's glow is ONE variable, --flux-glow, written once in 04-flux.css and read by every Flux rule): kept VERBATIM below and no longer run; the live successor follows.
+  // keep('TK2', T('choice') === '#00C2FF' && T('brass') === null && /--choice:\s*var\(--brass\);/.test(css) && /--brass:\s*#ff9800;/.test(css) && T('orange') === 'var(--brass)', `Flux --choice = ${T('choice')}, Flux overrides --brass: ${T('brass') !== null}, --orange = ${T('orange')}`);
+  keep('TK2', T('choice') === 'var(--flux-glow)' && T('flux-glow') === '#00C2FF' && T('brass') === null && /--choice:\s*var\(--brass\);/.test(css) && /--brass:\s*#ff9800;/.test(css) && T('orange') === 'var(--brass)', `Flux --choice = ${T('choice')} (glow ${T('flux-glow')}), Flux overrides --brass: ${T('brass') !== null}, --orange = ${T('orange')}`);
   // SEL - the selection selectors point at --choice (never at the locked brass): a chosen / pressed / selected state is cyan under Flux, the same brass in Arbor
   const SEL = ['.mode-seg button.on', ".wz-template-row[aria-pressed='true']", '.board-box[data-selected="true"]', '.wz-cascade-action.active', ".wz-cascade-switch[aria-checked='true'] .wz-cascade-switch-track{", ".wz-sliver-mode-btn[aria-pressed='true']", '.import-kind.sel{', '.hb1-territory-offered.chosen', ".wz-action-btn[aria-pressed='true']", ".wz-switcher-item[aria-current='true']"];
   const usesBrass = (body) => /var\(--brass(?![-\w])/.test(body);
@@ -417,7 +428,9 @@ function cssChecks(css) {
   // Kept VERBATIM below and no longer run; the live successor follows.
   //
   // keep('TK3', tok(B.dark, 'paper') === '#0E1C24' && /rgba?\(0,\s*194,\s*255|#00C2FF/i.test(tok(B.dark, 'paper-edge') || ''), JSON.stringify({ paper: tok(B.dark, 'paper'), edge: tok(B.dark, 'paper-edge') }));
-  keep('TK3', tok(B.dark, 'paper') === '#0C1826' && /rgba?\(0,\s*194,\s*255|#00C2FF/i.test(tok(B.dark, 'paper-edge') || ''), JSON.stringify({ paper: tok(B.dark, 'paper'), edge: tok(B.dark, 'paper-edge') }));
+    // ---- PARKED - SUPERSEDED (Fable, Dec 1: Flux's glow is ONE variable, --flux-glow, written once in 04-flux.css and read by every Flux rule): kept VERBATIM below and no longer run; the live successor follows.
+  // keep('TK3', tok(B.dark, 'paper') === '#0C1826' && /rgba?\(0,\s*194,\s*255|#00C2FF/i.test(tok(B.dark, 'paper-edge') || ''), JSON.stringify({ paper: tok(B.dark, 'paper'), edge: tok(B.dark, 'paper-edge') }));
+  keep('TK3', tok(B.dark, 'paper') === '#0C1826' && /rgba\(var\(--flux-glow-rgb\)|var\(--flux-glow\)/.test(tok(B.dark, 'paper-edge') || ''), JSON.stringify({ paper: tok(B.dark, 'paper'), edge: tok(B.dark, 'paper-edge') }));
   // TK4 - no Arbor brown in Flux: the two surface tiers every input and panel reads (--ink-900 / --ink-800) are Flux glass (teal-family: blue above red)
   const teal = (h) => !!h && /^#[0-9a-f]{6}$/i.test(h) && (() => { const [r, , b] = hex(h); return b > r + 8; })();
   keep('TK4', teal(T('ink-900')) && teal(T('ink-800')), `--ink-900 ${T('ink-900')}, --ink-800 ${T('ink-800')}`);
@@ -430,7 +443,9 @@ function cssChecks(css) {
   const rl = rules(css).filter((x) => /\[data-theme='flux'\] \.(wz-strip-item|desk-rail-item)(:hover|\.active)/.test(x.sel));
   const rlHover = rl.find((x) => x.sel.includes("wz-strip-item:hover")), rlActive = rl.find((x) => x.sel.includes(".desk-rail-item.active"));
   const ownColor = /(?:^|[\s;{])color:\s*var\(--line-active\)/;   // the text colour itself - not the tail of border-left-color
-  keep('RL1', !!rlHover && ownColor.test(rlHover.body) && /rgba\(0,\s*194,\s*255/.test(rlHover.body) && !!rlActive && ownColor.test(rlActive.body) && /border-left-color:\s*var\(--line-active\)/.test(rlActive.body) && T('line-active') === '#00C2FF', rlActive ? rlActive.body.slice(0, 100) : 'no Flux rail state rule');
+    // ---- PARKED - SUPERSEDED (Fable, Dec 1: Flux's glow is ONE variable, --flux-glow, written once in 04-flux.css and read by every Flux rule): kept VERBATIM below and no longer run; the live successor follows.
+  // keep('RL1', !!rlHover && ownColor.test(rlHover.body) && /rgba\(0,\s*194,\s*255/.test(rlHover.body) && !!rlActive && ownColor.test(rlActive.body) && /border-left-color:\s*var\(--line-active\)/.test(rlActive.body) && T('line-active') === '#00C2FF', rlActive ? rlActive.body.slice(0, 100) : 'no Flux rail state rule');
+  keep('RL1', !!rlHover && ownColor.test(rlHover.body) && /rgba\(var\(--flux-glow-rgb\)/.test(rlHover.body) && !!rlActive && ownColor.test(rlActive.body) && /border-left-color:\s*var\(--line-active\)/.test(rlActive.body) && T('line-active') === 'var(--flux-glow)' && T('flux-glow') === '#00C2FF', rlActive ? rlActive.body.slice(0, 100) : 'no Flux rail state rule');
   // TK6 - the room reads BLUE (Nick's live screenshot: teal/green; the Voight mockup's tokens win): every surface has blue above green and a hue of 200 degrees or more (the mandated ground #020c10 is 197 - at least 195),
   // and the green-grey text tiers (#8FB4AC / #6E958D) are gone from every Flux block
   const hueOf = (h) => { const [r, g, b] = hex(h).map((v) => v / 255); const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if (!d) return 0; const k = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return (k * 60 + 360) % 360; };
@@ -487,7 +502,10 @@ function cssChecks(css) {
   // && !!firstLine && /text-transform:\s*uppercase/.test(firstLine.body) && /color:\s*var\(--text-accent\)/.test(firstLine.body), nodeTok ? nodeTok.body.slice(0, 120) : 'no Flux board-canvas token rule');
   //
   // BD1b - a board card is a dark-glass node: dark stock, a cyan edge, light ink, and a first line marked by the cyan COLOUR ONLY (no capitals, no letter-spacing, no font change: nothing that makes the line wider)
-  keep('BD1b', !!nodeStock && lum(hex(nodeStock[1])) < 0.05 && !!nodeInk && ratio(hex(nodeInk[1]), hex(nodeStock[1])) >= 7 && /--card-hairline:\s*rgba\(0,\s*194,\s*255/.test(nodeTok.body)
+    // ---- PARKED - SUPERSEDED (Fable, Dec 1: Flux's glow is ONE variable, --flux-glow, written once in 04-flux.css and read by every Flux rule): kept VERBATIM below and no longer run; the live successor follows.
+  // keep('BD1b', !!nodeStock && lum(hex(nodeStock[1])) < 0.05 && !!nodeInk && ratio(hex(nodeInk[1]), hex(nodeStock[1])) >= 7 && /--card-hairline:\s*rgba\(0,\s*194,\s*255/.test(nodeTok.body)
+  // && !!firstLine && /color:\s*var\(--text-accent\)/.test(firstLine.body) && !/text-transform|letter-spacing|font-family|font-size|font-weight|font-style/.test(firstLine.body), firstLine ? firstLine.body : 'no Flux board-text::first-line rule');
+  keep('BD1b', !!nodeStock && lum(hex(nodeStock[1])) < 0.05 && !!nodeInk && ratio(hex(nodeInk[1]), hex(nodeStock[1])) >= 7 && /--card-hairline:\s*rgba\(var\(--flux-glow-rgb\)/.test(nodeTok.body)
     && !!firstLine && /color:\s*var\(--text-accent\)/.test(firstLine.body) && !/text-transform|letter-spacing|font-family|font-size|font-weight|font-style/.test(firstLine.body), firstLine ? firstLine.body : 'no Flux board-text::first-line rule');
   // CD1 - a card, its pop-up and the deck wizard are dark glass in BOTH tones (the Flux root carries the card tokens; the dark tone no longer overrides a cream-card ink)
   const cs = T('card-stock'), ci = T('ink-on-card'), cm = T('ink-on-card-meta');
@@ -535,7 +553,9 @@ function cssChecks(css) {
   const leftLine = (body) => body.replace(/--orange\s*:[^;]+;/g, '').split(';').map((d) => d.trim()).filter((d) => ORANGE_RE.test(d)).every((d) => /^border-left(-color)?:\s*(\d+px solid )?var\(--(orange|brass)\)$/.test(d) || /^box-shadow:\s*(inset )?-?\d+px 0 0( -?\d+px)? var\(--(orange|brass)\)$/.test(d));
   const leftHomes = new Set(rules(css).filter((x) => x.sel.split(',').every((p) => SELECTED.test(p)) && leftLine(x.body)).map((x) => x.sel.slice(0, 90)));
   const badSide = badInk.filter((sel) => !leftHomes.has(sel));
-  keep('OR8', badSide.length === 0 && leftHomes.size > 0 && /--choice:\s*#00C2FF/i.test(B.root), badSide.join(' | '));
+    // ---- PARKED - SUPERSEDED (Fable, Dec 1: Flux's glow is ONE variable, --flux-glow, written once in 04-flux.css and read by every Flux rule): kept VERBATIM below and no longer run; the live successor follows.
+  // keep('OR8', badSide.length === 0 && leftHomes.size > 0 && /--choice:\s*#00C2FF/i.test(B.root), badSide.join(' | '));
+  keep('OR8', badSide.length === 0 && leftHomes.size > 0 && /--choice:\s*var\(--flux-glow\)/.test(B.root), badSide.join(' | '));
   // CT - contrast, computed from the tokens
   const ground = hex(T('ink-950') || '#000000');
   const chrome = rgbaOver(T('chrome-surface') || '#000', ground);
@@ -549,7 +569,9 @@ function cssChecks(css) {
   keep('CT2', dLow >= 4.5 && cMid >= 4.5 && cLow >= 4.5 && cHi >= 4.5, `dark meta ${dLow.toFixed(2)}, chrome hi/mid/low ${cHi.toFixed(2)}/${cMid.toFixed(2)}/${cLow.toFixed(2)} (floor 4.5)`);
   keep('CT3', lInk >= 7 && lLow >= 4.5, `LIGHT pair (measured, reported): ink ${lInk.toFixed(2)}:1, meta ${lLow.toFixed(2)}:1`);
   // CH - chromatic offset: cyan/blue, never red
-  const off = tok(B.root, 'flux-offset') || '';
+    // ---- PARKED - SUPERSEDED (Fable, Dec 1: Flux's glow is ONE variable, --flux-glow, written once in 04-flux.css and read by every Flux rule): kept VERBATIM below and no longer run; the live successor follows.
+  // const off = tok(B.root, 'flux-offset') || '';
+  const off = (tok(B.root, 'flux-offset') || '').replace('var(--flux-glow-rgb)', tok(B.root, 'flux-glow-rgb') || '');
   const nums = /rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/.exec(off);
   keep('CH1', !!nums && +nums[3] >= +nums[1] + 80 && +nums[2] >= +nums[1] + 40, off);
   // RC - recede and motion

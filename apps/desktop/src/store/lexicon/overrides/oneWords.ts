@@ -339,6 +339,8 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   themesGroundHint: { f: 'the circuit current under the page' },
   themesGridHint: { f: 'the faint grid round the page' },
   themesRunStripHint: { f: 'the run meter under the page' },
+  themesPagePick: { f: 'Page' },
+  themesPageTaken: { f: 'The page colour in Customize is in use.' },
 };
 
 const CELL: Record<ThemeId, 'a' | 'f' | 'm'> = { plateau: 'a', flux: 'f', machina: 'm' };

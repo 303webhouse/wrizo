@@ -16,6 +16,7 @@
 import { effectiveAmbianceDial } from '../store/ambianceDial';
 import { subscribePrefs } from '../reorg/prefsSaved';
 import { distractionFree } from '../store/flourish';
+import { glowFor } from '../store/fluxGlow';
 import { SPARK_MS, SPARK_PX, pathLength, sparkLayers, stagePaths, type Pt, type Rect } from './fluxCurrentPath';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -66,7 +67,7 @@ function drawSpark(paths: RunPath[]): void {
       const el = document.createElementNS(NS, 'path');
       el.setAttribute('d', d);
       el.setAttribute('fill', 'none');
-      el.setAttribute('stroke', layer.color);
+      el.setAttribute('stroke', glowFor(layer.color));
       el.setAttribute('stroke-opacity', String(layer.opacity));
       el.setAttribute('stroke-width', String(layer.width));
       el.setAttribute('stroke-dasharray', `${layer.len} ${Math.ceil(p.length) + 24}`);

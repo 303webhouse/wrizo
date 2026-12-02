@@ -6,7 +6,7 @@
    CHECKSUM OK, the level), cyan = the choice (links, a node's brackets, the readouts' values). */
 
 :root[data-flux3][data-theme='flux']{
-  --f3-addr:#57D0F5; --f3-quiet:#6E958D; --f3-cyan:#00C2FF; --f3-cyan-text:#00C2FF; --f3-lime:#B7FF3C; --f3-orange:#FF9800; --f3-orange-text:#FF9800;
+  --f3-addr:#57D0F5; --f3-quiet:#6E958D; --f3-cyan:var(--flux-glow); --f3-cyan-text:var(--flux-glow); --f3-lime:#B7FF3C; --f3-orange:#FF9800; --f3-orange-text:#FF9800;
   --f3-strip:rgba(9, 30, 36, .94); --f3-hair:#1D4A52; --f3-label:#E3F1EC;
   /* the command boxes' own edge (Fable, Nov 22, 10:50 pm: the rail's boxes were drawn in the hairline, 1.83:1 on the rail; a graphic holds 3:1): the edge colour TK6 and the field dress already use (4.8:1 and up on the rail's grounds); the hairline itself is unchanged for the rail's own right edge, the strip and the node records */
   --f3-box-edge:#5F8F95;
@@ -85,7 +85,7 @@
 :root[data-flux3][data-theme='flux'][data-page='light'] .flux3-holo{ background:radial-gradient(70% 60% at 50% 55%, rgba(232, 244, 249, .9), rgba(250, 252, 253, .97) 70%); }
 :root[data-flux3][data-theme='flux'] .flux3-holo[data-on='true']{ opacity:1; visibility:visible; pointer-events:auto; transition:opacity .4s; }
 :root[data-flux3][data-theme='flux'] .flux3-holo-beam{ position:absolute; left:50%; bottom:0; width:min(900px, 90%); height:62%; transform:translateX(-50%); pointer-events:none;
-  background:radial-gradient(50% 60% at 50% 100%, rgba(0, 194, 255, .16), rgba(0, 194, 255, .05) 55%, rgba(0, 194, 255, 0) 75%); }
+  background:radial-gradient(50% 60% at 50% 100%, rgba(var(--flux-glow-rgb), .16), rgba(var(--flux-glow-rgb), .05) 55%, rgba(var(--flux-glow-rgb), 0) 75%); }
 :root[data-flux3][data-theme='flux'][data-page='light'] .flux3-holo-beam{ background:radial-gradient(50% 60% at 50% 100%, rgba(0, 110, 145, .12), rgba(0, 110, 145, .04) 55%, rgba(0, 110, 145, 0) 75%); }
 :root[data-flux3][data-theme='flux'] .flux3-holo-count{ position:absolute; left:0; right:0; bottom:34px; text-align:center; pointer-events:none;
   font-family:var(--font-chromeLabel); font-weight:600; font-size:11px; letter-spacing:.3em; color:var(--f3-quiet); }
@@ -101,7 +101,7 @@
 /* ---- Sequence (the board's existing Storyboard view, which Flux names Sequence): lanes as buses, cards as nodes. Colour and overlays only: no
    size, padding, margin, font or letter-spacing changes, so no lane or card moves under the flag (flux3-s2.mjs: SEQ-RECT) ---- */
 /* Sequence has no drawing layer under it: it sits on the room, which stays dark in either Page tone, so it takes the dark tone's colours always */
-:root[data-flux3][data-theme='flux'] .board-storyboard{ --f3-seq-hair:#1D4A52; --f3-seq-lime:#B7FF3C; --f3-seq-cyan:#00C2FF; }
+:root[data-flux3][data-theme='flux'] .board-storyboard{ --f3-seq-hair:#1D4A52; --f3-seq-lime:#B7FF3C; --f3-seq-cyan:var(--flux-glow); }
 :root[data-flux3][data-theme='flux'] .board-storyboard .board-lane{ position:relative; border-color:var(--f3-seq-hair); }
 :root[data-flux3][data-theme='flux'] .board-storyboard .board-lane::before{ content:''; position:absolute; left:-1px; top:-1px; width:10px; height:10px;
   border:2px solid var(--f3-seq-lime); border-right:none; border-bottom:none; pointer-events:none; }
@@ -114,7 +114,7 @@
 
 /* ==== S3: the doc ================================================================================================================================ */
 /* the ports stand on the room beside the page, which stays dark in either Page tone, so they take the room's colours always */
-:root[data-flux3][data-theme='flux']{ --f3-room-text:#E3F1EC; --f3-room-quiet:#7FA8A0; --f3-room-addr:#57D0F5; --f3-room-cyan:#00C2FF; --f3-room-hair:#1D4A52; --f3-room-fill:#071419; }
+:root[data-flux3][data-theme='flux']{ --f3-room-text:#E3F1EC; --f3-room-quiet:#7FA8A0; --f3-room-addr:#57D0F5; --f3-room-cyan:var(--flux-glow); --f3-room-hair:#1D4A52; --f3-room-fill:#071419; }
 
 /* ---- the per-doc link ports (FluxDoc.tsx): a row of squares under the page's right end, beside the + (#145, Nick Nov 27, home B); a press draws the line up into
    its box ---- */
@@ -151,12 +151,12 @@
 :root[data-flux3][data-theme='flux'] .flux3-idle-layer{ position:fixed; inset:0; pointer-events:none; user-select:none; z-index:55; }   /* GLITCH v2: above the chrome it glitches, below the block caret (60) */
 /* GLITCH v2 - the screen band (flux3/glitchScreen.ts): the overlay that slips what is behind it, left and right of the page, and the two 1 px fringes (cyan at its top, pale steel at its foot, 55%) */
 :root[data-flux3][data-theme='flux'] .flux3-glitch-band{ position:absolute; pointer-events:none; }
-:root[data-flux3][data-theme='flux'] .flux3-glitch-fringe-top{ position:absolute; pointer-events:none; background:rgba(0, 194, 255, .55); }
+:root[data-flux3][data-theme='flux'] .flux3-glitch-fringe-top{ position:absolute; pointer-events:none; background:rgba(var(--flux-glow-rgb), .55); }
 :root[data-flux3][data-theme='flux'] .flux3-glitch-fringe-foot{ position:absolute; pointer-events:none; background:rgba(126, 180, 196, .55); }
 /* GLITCH v2 - the plain meter (the flourish off, or Distraction Free): a 4 px cyan fill on its track */
 :root[data-flux3][data-theme='flux'] .flux3-plainmeter{ display:flex; align-items:center; justify-content:center; gap:14px; pointer-events:none; }
 :root[data-flux3][data-theme='flux'] .flux3-plainmeter-track{ width:min(340px, 36vw); height:4px; background:#5F8F95; }
-:root[data-flux3][data-theme='flux'] .flux3-plainmeter-fill{ display:block; height:100%; background:#00C2FF; }
+:root[data-flux3][data-theme='flux'] .flux3-plainmeter-fill{ display:block; height:100%; background:var(--flux-glow); }
 :root[data-flux3][data-theme='flux'] .flux3-idle-word{ position:absolute; overflow:hidden; white-space:pre; pointer-events:none; user-select:none; }
 
 /* ---- the hands as lines (piece 5; Nick's rule: the opener tabs keep today's shape, place and arrow flip - colour and line only; FIX reviews
@@ -238,7 +238,7 @@
   font-family:var(--font-chromeLabel); font-weight:600; font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--ink-on-paper-low); }
 /* the header's foot (law 1, Fable, Nov 21, 6:54 pm, reading A): a SOFT hairline that fades out toward both ends, not a full rule, so a line the page's own scroll cuts at the
    clip edge just under it can never read as covered by the header */
-:root[data-flux3][data-theme='flux'] .flux3-dochead{ --f3-head-rule:rgba(0, 194, 255, .1);
+:root[data-flux3][data-theme='flux'] .flux3-dochead{ --f3-head-rule:rgba(var(--flux-glow-rgb), .1);
   background:linear-gradient(90deg, transparent, var(--f3-head-rule) 22%, var(--f3-head-rule) 78%, transparent) left bottom / 100% 1px no-repeat; }
 :root[data-flux3][data-theme='flux'][data-page='light'] .flux3-dochead{ --f3-head-rule:rgba(0, 110, 145, .14); }
 :root[data-flux3][data-theme='flux'] .flux3-dochead > span{ min-width:0; overflow:hidden; text-overflow:ellipsis; }
@@ -267,7 +267,7 @@
 /* ---- S4b L5: THE PORT BOX'S PREVIEW (flux3-s4b-plan.md L5; the doc mockup's .pbox .node): the linked node in the box a port opens, read-only. Its address in the box's
    quiet caps (the 0x stays lower case), its name in the chrome face's capitals, a short body clamped to three lines; a preset step in lime. Room colours (the box stands on the
    room, dark in both Page tones). Inside the box only: the page never moves. ---- */
-:root[data-flux3][data-theme='flux'] .flux3-port-node{ border:1px solid rgba(0, 194, 255, .5); padding:7px 9px; display:flex; flex-direction:column; gap:3px; min-width:0; }
+:root[data-flux3][data-theme='flux'] .flux3-port-node{ border:1px solid rgba(var(--flux-glow-rgb), .5); padding:7px 9px; display:flex; flex-direction:column; gap:3px; min-width:0; }
 :root[data-flux3][data-theme='flux'] .flux3-port-node[data-preset='true']{ border-color:rgba(183, 255, 60, .6); }
 :root[data-flux3][data-theme='flux'] .flux3-port-node-h{ font-family:var(--font-chromeLabel); font-weight:600; font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:var(--f3-room-quiet);
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -289,7 +289,7 @@
 
 /* FLUX'S SPLASH AND MARK, v5 (S5; flux3/FluxFive.tsx, flux3/fluxMark.tsx). A door is the whole node: pointing or Tab turns its command cyan with a thin brass bar beside it; the ring is Tab's. The cursor blinks at 1.05 s once the doors are open, and everywhere in the app; reduced motion holds it steady. */
 :root[data-flux3][data-theme='flux'] .wz-flux5 [data-flux-door]:not([data-wait]):hover .cmd,
-:root[data-flux3][data-theme='flux'] .wz-flux5 [data-flux-door]:not([data-wait]):focus-visible .cmd{ fill:#00C2FF; }
+:root[data-flux3][data-theme='flux'] .wz-flux5 [data-flux-door]:not([data-wait]):focus-visible .cmd{ fill:var(--flux-glow); }
 :root[data-flux3][data-theme='flux'] .wz-flux5 [data-flux-door]:not([data-wait]):hover .bar,
 :root[data-flux3][data-theme='flux'] .wz-flux5 [data-flux-door]:not([data-wait]):focus-visible .bar,
 :root[data-flux3][data-theme='flux'] .wz-flux5 [data-flux-door]:not([data-wait]):focus-visible .ring{ opacity:1; }

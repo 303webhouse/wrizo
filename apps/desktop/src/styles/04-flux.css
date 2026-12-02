@@ -9,6 +9,11 @@
    anywhere in the brief or canon, and Journal ink is its own sealed domain,
    out of TH2's scope. */
 :root[data-theme='flux'] {
+  /* FLUX'S GLOW (Fable, Dec 1: one variable, unchanged at the default): the cyan the room is drawn in, written once. Every Flux rule reads it; --flux-glow-rgb is the same colour for the translucent ones. The Glow picker (store/fluxGlow.ts) sets both on <html>. */
+  --flux-glow: #00C2FF;
+  --flux-glow-rgb: 0, 194, 255;
+  --flux-glow-edge-rgb: 0, 150, 200;   /* the glow, deepened, for the light page's edge and the light Schema's trail */
+  --flux-glow-deep: #00719C;   /* the glow's deeper shade, for the Schema's selected link on a light page (3:1 there) */
   --ink-950: #010811;             /* ground [flux §1] */
   /* the teal twin of --lamp-glow, so the backdrop is not Arbor brown under Flux [flux §2] */
   /* the room reads blue: every dark surface sits near hue 212; the warmth overlay grows with typing [flux §3] */
@@ -20,11 +25,11 @@
   --ink-800: #122336;
   --ink-border: #193556;          /* line (hue 212) */
   --ink-border-strong: #244D7C;   /* a brighter line tier — the dark page's own border value, reused */
-  --line-active: #00C2FF;         /* canon §3 new slot */
+  --line-active: var(--flux-glow);         /* canon §3 new slot */
   --signal-live: #A6FF3D;         /* canon §3 new slot */
   /* FLUX V2 - a CHOSEN state is cyan. --brass stays Arbor's locked orange; --choice (the colour of every selected / pressed / current state, root block) is overridden here, and the orange
      survives only where --orange is named (the caret, the sprint surge, Uplink, the mark, the current list item's left bar). */
-  --choice: #00C2FF;
+  --choice: var(--flux-glow);
   --orange: var(--brass);
   /* the ember is the typing-driven lamp (warmth overlay opacity = --sprint-warmth x --ambient-intensity, dark at rest): blue under Flux */
   --ember: #2B8CFF;
@@ -34,14 +39,14 @@
   --sage: #A6FF3D;          /* "saved, complete" - the only green in Flux is lime (progress), never Arbor's sage or olive */
   /* a card is dark glass, and so are its pop-up and the deck wizard, in both page tones [flux §4] */
   --card-stock: #0E1E31;
-  --card-hairline: rgba(0, 194, 255, .55);
+  --card-hairline: rgba(var(--flux-glow-rgb), .55);
   --ink-on-card: #E8F6FA;
   --ink-on-card-low: #57D0F5;
   --ink-on-card-meta: #8FD6EE;
   --badge-on-card: #57D0F5;   /* the pin badge: cyan on glass - never Arbor's olive #4F5730 */
-  --accent-rest: #00C2FF;   /* "where you are" (the chosen tab, a current row's cue) is cyan in Flux; Arbor's is olive */
+  --accent-rest: var(--flux-glow);   /* "where you are" (the chosen tab, a current row's cue) is cyan in Flux; Arbor's is olive */
   /* the chromatic offset: a faint cyan/blue hairline (never red) */
-  --flux-offset: 0.5px 0 0 rgba(0, 194, 255, .35);
+  --flux-offset: 0.5px 0 0 rgba(var(--flux-glow-rgb), .35);
   /* Flux's "?" colour: teal, never brass or olive [flux §5] */
   --help: #7EB4C4;
   --help-hi: #9AD7EA;
@@ -65,7 +70,7 @@
   --paper: #0C1826;
   --paper-dim: #081422;
   --paper-border: #244D7C;
-  --paper-edge: rgba(0, 194, 255, .55);   /* FLUX V2: the dark-glass page's thin cyan edge */
+  --paper-edge: rgba(var(--flux-glow-rgb), .55);   /* FLUX V2: the dark-glass page's thin cyan edge */
   --ink-on-paper: #E8F6FA;
   --ink-on-paper-low: #57D0F5;    /* canon's "meta" slot, dark */
   /* the door colour follows the ground: on Flux's dark glass it is the palette's text accent, never olive [flux §7] */
@@ -88,7 +93,7 @@
   --paper: #F4F7F8;
   --paper-dim: #E9EFF1;
   --paper-border: #B7D4CE;
-  --paper-edge: rgba(0, 150, 200, .5);    /* FLUX V2: the light page's edge (chrome stays dark) */
+  --paper-edge: rgba(var(--flux-glow-edge-rgb), .5);    /* FLUX V2: the light page's edge (chrome stays dark) */
   --accent-door: #096986;                 /* FLUX V2: the door on the light page - teal (5.6:1), never Arbor's olive */
   --ink-on-paper: #042632;
   /* the faint text tier is darkened one step down the teal ramp to clear 4.5:1 on the paper and on the card stock [flux §8] */

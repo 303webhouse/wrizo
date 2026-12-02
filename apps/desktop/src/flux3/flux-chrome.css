@@ -3,7 +3,7 @@
      - THE BEAMS are drawn as BACKGROUNDS behind the boxes, so a beam shows only in the gaps between them: it joins them and never crosses a word. They are still; the one thing that draws
        itself is a menu's outline, after a press of its tab (fluxCurrent.ts marks the panel; no mark under reduced motion, Ambiance 0 or Distraction Free, so there it is drawn still).
      - THE SELECTED MARK is one orange line on the left; a boxed tab turns only its left side orange. */
-:root[data-flux3][data-theme='flux']{ --f3-beam:#00C2FF; --f3-beam-quiet:rgba(0, 194, 255, .5); }
+:root[data-flux3][data-theme='flux']{ --f3-beam:var(--flux-glow); --f3-beam-quiet:rgba(var(--flux-glow-rgb), .5); }
 
 /* ---- 1. THE RAIL: a column of boxes joined by a beam that comes down from the logo, stopping short of it ---- */
 :root[data-flux3][data-theme='flux'] .wz-reorg-rail{ position:relative; box-sizing:border-box; padding-bottom:42px;   /* the foot's last box is the ... menu */
@@ -13,7 +13,7 @@
   height:calc(var(--fx3-chrome-budget) - 16px - 3rem - 38px); background:var(--f3-beam-quiet); pointer-events:none; }
 /* the boxes stand on the beam */
 :root[data-flux3][data-theme='flux'] .wz-reorg-rail :is(.wz-strip-item, .wz-reorg-pin, .wz-reorg-pin-view-btn){ position:relative; background:var(--desk-ground); }
-:root[data-flux3][data-theme='flux'] .wz-reorg-rail .wz-strip-item:hover{ background:linear-gradient(rgba(0, 194, 255, .08), rgba(0, 194, 255, .08)), var(--desk-ground); }
+:root[data-flux3][data-theme='flux'] .wz-reorg-rail .wz-strip-item:hover{ background:linear-gradient(rgba(var(--flux-glow-rgb), .08), rgba(var(--flux-glow-rgb), .08)), var(--desk-ground); }
 :root[data-flux3][data-theme='flux'] .wz-reorg-rail .wz-strip-item[aria-disabled='true']:hover{ background:var(--desk-ground); }
 :root[data-flux3][data-theme='flux'] .wz-reorg-rail .wz-reorg-where-item{ box-shadow:none; }
 /* the beam joins the groups, so the rules that set them apart are not drawn */

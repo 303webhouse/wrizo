@@ -300,3 +300,10 @@
 /* (the Wrizors' chrome scale pass 3, REAL, Nov 21 4:00 pm) the readout's "page n of m" under the page read #878E9C on the light room, 3.0:1: in the light room it is
    the quiet G4, --text-low #5E666E (4.75:1), as the spec's readouts are. Checked by machina-brass-chosen.mjs B3. */
 :root[data-machina2][data-theme='machina'][data-machina2-room='light'] .wz-pagecount{ color:var(--text-low); }
+
+/* HER ACCENT (store/themeColours.ts; the Themes panel): the steel family only - the guide, the "?" marks, text accents and the door. The choice orange is not touched. */
+:root[data-machina2][data-theme='machina'][data-tc-accent]{ --help:var(--tc-accent-lit) !important; --text-accent:var(--tc-accent-lit) !important; --machina2-guide:var(--tc-accent-lit) !important; --machina2-guide-mark:var(--tc-accent-lit) !important; --accent-door:var(--tc-accent-lit) !important; }
+:root[data-machina2][data-theme='machina'][data-tc-accent][data-machina2-room='light']{ --help:var(--tc-accent-deep) !important; --text-accent:var(--tc-accent-deep) !important; --machina2-guide:var(--tc-accent-deep) !important; --machina2-guide-mark:var(--tc-accent-deep) !important; }
+:root[data-machina2][data-theme='machina'][data-tc-accent][data-page='light']{ --accent-door:var(--tc-accent-deep) !important; }
+:root[data-machina2][data-theme='machina'][data-tc-accent][data-page='dark']{ --accent-door:var(--tc-accent-lit) !important; }
+:root[data-machina2][data-theme='machina'][data-tc-accent] :is(.chrome-top.sprint-nav, .desk-frame-strip, .desk-rail, .gh-corner-glyph, .gh-corner-menu){ --help:var(--tc-accent-lit) !important; --text-accent:var(--tc-accent-lit) !important; --machina2-guide:var(--tc-accent-lit) !important; --accent-door:var(--tc-accent-lit) !important; }

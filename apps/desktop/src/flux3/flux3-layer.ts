@@ -22,6 +22,14 @@
 //     the electron's glow is a sprite drawn once;
 //   - the ground's current is occasional: at most three pulses at a time, on traces inside the links' box.
 
+// FLUX'S GLOW (store/fluxGlow.ts is the app's reader of it). This module imports nothing (the harness loads it alone), so it carries the same four readers and defaults:
+// the room's --flux-glow variables as they stand when it draws, or the defaults when there are none.
+const glowVar = (name: string): string => (typeof document === 'undefined' || !document.documentElement ? '' : getComputedStyle(document.documentElement).getPropertyValue(name).trim());
+const glowHex = (): string => glowVar('--flux-glow') || '#00C2FF';
+const glowRgb = (): string => glowVar('--flux-glow-rgb') || '0, 194, 255';
+const glowDeepHex = (): string => glowVar('--flux-glow-deep') || '#00719C';
+const glowEdgeRgb = (): string => glowVar('--flux-glow-edge-rgb') || '0, 150, 200';
+
 export type FluxTone = 'dark' | 'light';
 /** A node in board coordinates (the same rect the card has on the board). */
 export interface FluxNode { id: string; x: number; y: number; w: number; h: number }
@@ -64,14 +72,14 @@ export const TONES: Record<FluxTone, { ground: string; glow: string; grid: strin
     glow: 'radial-gradient(70% 60% at 50% 48%, rgba(8,40,72,.45), rgba(2,12,16,0) 70%)',
     grid: '29,74,82', trace: '42,106,118', end: '87,208,245',
     // GUARD 6 (Fable, Nov 15): the Schema's links are drawn in the colours Nick approved for #57 (the board's own live links), at opacity 1: rest #3A8FA5, selected #00C2FF (were translucent cyan, .36 / .75)
-    link: '#3A8FA5', hot: '#00C2FF', flash: '166,240,255', cyan: '#00C2FF',
+    link: '#3A8FA5', get hot() { return glowHex(); }, flash: '166,240,255', get cyan() { return glowHex(); },
   },
   light: {
     ground: '#F7FAFA',
-    glow: 'radial-gradient(70% 60% at 50% 48%, rgba(0,194,255,.05), rgba(247,250,250,0) 70%)',
-    grid: '143,169,174', trace: '143,169,174', end: '0,150,200',
+    get glow() { return `radial-gradient(70% 60% at 50% 48%, rgba(${glowRgb()},.05), rgba(247,250,250,0) 70%)`; },
+    grid: '143,169,174', trace: '143,169,174', get end() { return glowEdgeRgb(); },
     // GUARD 6 (Fable, Nov 15): #57's approved colours, opacity 1: rest #35859E, selected #00719C (were translucent cyan, .55 / .95)
-    link: '#35859E', hot: '#00719C', flash: '0,194,255', cyan: '#00C2FF',
+    link: '#35859E', get hot() { return glowDeepHex(); }, get flash() { return glowRgb(); }, get cyan() { return glowHex(); },
   },
 };
 
@@ -144,7 +152,7 @@ export class FluxLayer {
   private readonly g: CanvasRenderingContext2D;
   private readonly m: CanvasRenderingContext2D;
   private readonly f: CanvasRenderingContext2D;
-  private readonly sprite: HTMLCanvasElement;
+  private sprite: HTMLCanvasElement;
   private readonly mq: MediaQueryList | null;
   private readonly ro: ResizeObserver | null;
 
@@ -248,6 +256,16 @@ export class FluxLayer {
     const tone = this.opts.tone;
     this.opts = { ...this.opts, ...options };
     if (this.opts.tone !== tone) { this.paintTone(); this.groundDirty = true; }
+    this.sceneDirty = true;
+    if (this.damped()) { this.hold(); return; }
+    this.refresh();
+  }
+
+  /** She picked another glow (store/fluxGlow.ts): the electron's sprite, the ground's tone and every link are drawn again in it. */
+  repaintGlow(): void {
+    this.sprite = this.makeSprite();
+    this.paintTone();
+    this.groundDirty = true;
     this.sceneDirty = true;
     if (this.damped()) { this.hold(); return; }
     this.refresh();
@@ -409,7 +427,7 @@ export class FluxLayer {
     const c = document.createElement('canvas');
     c.width = 32; c.height = 32;
     const x = c.getContext('2d') as CanvasRenderingContext2D;
-    x.shadowColor = '#00C2FF'; x.shadowBlur = 8; x.fillStyle = '#00C2FF';
+    x.shadowColor = glowHex(); x.shadowBlur = 8; x.fillStyle = glowHex();
     x.fillRect(11, 11, 10, 10);
     return c;
   }

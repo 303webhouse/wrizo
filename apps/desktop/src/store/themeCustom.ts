@@ -22,15 +22,26 @@ export function customOn(key: CustomKey): boolean {
   return !(isMap(mine) && mine[key] === false);
 }
 
+/** What is kept for this theme under this name, if anything (the colour pickers read it, store/themeColours.ts). */
+export function customValue(theme: ThemeId, key: string): unknown {
+  const mine = getPref(CUSTOM_FACT)?.[theme];
+  return isMap(mine) ? mine[key] : undefined;
+}
+
 /** Her act: this switch on or off. The same value again is no act. */
 export function setCustomOn(key: CustomKey, on: boolean): void {
   if (customOn(key) === on) return;
-  const theme = CUSTOM_THEME[key];
+  setCustomValue(CUSTOM_THEME[key], key, on ? undefined : false);
+}
+
+/** Keep one value for one theme, or drop it (undefined = today's look). The same value again is no act. */
+export function setCustomValue(theme: ThemeId, key: string, value: false | string | undefined): void {
+  if (customValue(theme, key) === value) return;
   const was = (getPref(CUSTOM_FACT) ?? { at: '' }) as Record<string, unknown>;
   const { at: _at, fieldAt, ...fields } = was;
   void _at;
   const mine: Record<string, unknown> = { ...(isMap(fields[theme]) ? (fields[theme] as Record<string, unknown>) : {}) };
-  if (on) delete mine[key]; else mine[key] = false;
+  if (value === undefined) delete mine[key]; else mine[key] = value;
   const stamps: Record<string, string> = { ...((fieldAt as Record<string, string>) ?? {}) };
   let t = Date.now();
   if (stamps[theme]) t = Math.max(t, Date.parse(stamps[theme]) + 1);

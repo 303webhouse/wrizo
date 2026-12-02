@@ -21,7 +21,7 @@
 [data-theme='plateau'][data-page='dark'] .wz-arrive{ --wz-arrive:#C9D39A; }
 [data-theme='plateau'] .wz-arrive-part text{ font-family:var(--font-prose); font-size:13px; }
 [data-theme='flux'] .wz-arrive{ --wz-arrive:#0090BF; }
-[data-theme='flux'][data-page='dark'] .wz-arrive{ --wz-arrive:#00C2FF; }
+[data-theme='flux'][data-page='dark'] .wz-arrive{ --wz-arrive:var(--flux-glow); }
 [data-theme='flux'] .wz-arrive-part text{ font-family:var(--font-chromeLabel); font-size:10px; letter-spacing:.1em; text-transform:uppercase; }
 /* a belt over the host's own gate: reduced motion draws nothing */
 @media (prefers-reduced-motion: reduce){ .wz-arrive{ display:none; } }
