@@ -325,9 +325,9 @@ export function GuideWalk({ pageId, onLeave, onDone, onWrite }: GuideWalkProps) 
   const structure = structureOfPlan(planCards, t);
   const note = structure ? STRUCTURE_NOTES[structure.id] : undefined;
   // the AI is offered for a Plan made from a structure (the route needs its name and kind); a Plan of her own names has none
+  const aiHere = !!(structure && step && step.title);
   const noAi = useNoAi();   // No AI (Settings): the walk's AI panel and its tab are gone, not greyed
-  const aiHere = !noAi && !!(structure && step && step.title);
-  const aiOpen = aiHere && aiShown;
+  const aiOpen = aiHere && aiShown && !noAi;
   const at = useWalkPlace(aiOpen);
   const stepCard = step ? planCards.find((b) => b.id === step.id) : undefined;
   const fill = (key: DeskTermId, values: Record<string, string | number>) => Object.entries(values).reduce((s, [k, v]) => s.replace(`{${k}}`, String(v)), t(key));
@@ -476,7 +476,7 @@ export function GuideWalk({ pageId, onLeave, onDone, onWrite }: GuideWalkProps) 
         {(['reorgBackPlan', 'drawerLinks'] as const).map((k) => (
           <button key={k} type="button" role="tab" aria-selected="false" aria-disabled="true" data-locked="true" tabIndex={-1} aria-describedby="wz-walk-locked-note" data-walk-locked={k}>{t(k)}</button>
         ))}
-        {aiHere && <button type="button" role="tab" aria-selected={aiOpen} className="wz-walk-aitab" data-walk-ai-tab="" onClick={() => setAiShown((v) => !v)}>{t('tutorTabTutor')}</button>}
+        {aiHere && !noAi && <button type="button" role="tab" aria-selected={aiOpen} className="wz-walk-aitab" data-walk-ai-tab="" onClick={() => setAiShown((v) => !v)}>{t('tutorTabTutor')}</button>}
         <span id="wz-walk-locked-note" className="wz-walk-sr">{t('guideWalkLocked')}</span>
       </div>
     </div>,
