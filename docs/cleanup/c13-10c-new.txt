@@ -1626,3 +1626,11 @@ settingsDeleteBusy=Deleting…
 # TUTOR-B D6 (PANEL, Nick, Dec 1, 2:10 pm): Settings' "No AI" switch
 settingsNoAi=No AI
 settingsNoAiNote=When this is on, none of your words go to any AI, and its buttons are gone.
+# TUTOR-B (Nick, Dec 1, 3:26 pm; Fable, Dec 2, 5:03 am): the AI's history, kept feedback and saving a talk
+tutorKeptMark=Kept
+tutorKeptDelete=Delete this feedback
+tutorSaveTalk=Save this talk
+tutorSaveToPlan=To the Plan
+tutorSaveToSources=To Sources
+tutorSavedNote=Saved.
+tutorYouName=You

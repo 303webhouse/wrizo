@@ -1,11 +1,12 @@
 import { liveBoxes } from '../store/boxTombstones';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { useWriteQuiet, WIRE_PROMPT_EVENT } from '../flux3/jackIn';
 import { useNavigate } from 'react-router-dom';
 import { useDeskLexicon } from '../store/deskLexicon';
 import type { JournalEntry, Project, Fact } from '../types';
 import { generateId, getBinderPages, getJournalEntry, appendTutorMessage, advanceTutorCursor, isUnborn } from '../store/persistence';
+import { removeTutorMessages, saveTalkToPlan, saveTalkToSources } from '../store/tutorSave';
 import { apiSprintPrompt, apiTutorChat } from '../store/api';
 import { computeConsistencyObservations } from '../store/tutorConsistency';
 import { computeStructureFacts, computeFragmentItems } from '../store/tutorLenses';
@@ -34,6 +35,8 @@ import { reorgFor, themeHas } from '../reorg/themeGate';
 import { isJournalPage } from '../reorg/railData';
 import { usePublishing } from '../reorg/publishPick';
 import { useNoAi } from '../store/noAi';
+import { clearTalk, exchangeIds, exchangeText, holdTalk, isKept, routeMessage, subscribeTalk, talkVersion, threadOf } from '../store/tutorTalk';
+import type { TutorMessage } from '../types';
 import { FeedbackLenses } from '../reorg/backMenu/LensPanel';
 import { SplitHost } from '../reorg/split/SplitHost';
 import { chromeK } from '../reorg/chromeScale';
@@ -158,6 +161,7 @@ interface DisplayMessage {
   id: string;
   role: 'writer' | 'tutor';
   text: string;
+  kind?: 'feedback';   // kept on the Page (formal feedback); the rest is this visit's talk
 }
 
 export function Tutor({ entry, project, pageText, pageKind, mode, selectionText }: TutorProps) {
@@ -196,7 +200,8 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText 
   const foldExport = tutorTheme !== 'machina';
   const exportTab = back && publishing && !foldExport;
   // with No AI on, the tab stays only where Before you publish is folded into it (Arbor and Flux); anywhere else it is gone and the drawer rests on Sources
-  const noTutorTab = noAiHere && !(back && foldExport && publishing);
+  const hasKept = (getJournalEntry(entry.id)?.tutor?.messages ?? entry.tutor?.messages ?? []).some(isKept);   // kept feedback stays readable and deletable with No AI on
+  const noTutorTab = noAiHere && !hasKept && !(back && foldExport && publishing);
   const rightTab: RightTab | 'plan' | 'export' = promptsOnly ? 'tutor' : exportOn && exportTab ? 'export' : planOn ? 'plan' : noTutorTab && tabState === 'tutor' ? 'links' : tabState;
   const setRightTab = (v: RightTab | 'plan' | 'export'): void => { if (promptsOnly) return; if (v === 'export') { setExportOn(true); return; } setExportOn(false); if (v === 'plan') setPlanOn(true); else { setPlanOn(false); setTabState(v); } };
   // the Back menu opens on ASSETS (the drawer is closed at mount, so nothing shows of the first render)
@@ -338,7 +343,10 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText 
   const composerRef = useRef<HTMLInputElement | null>(null);
   // ITEM word-diet — the last-attempted request, for "Try again" (see
   // `attemptSend`/`lastSendArgsRef.current` below).
-  const lastSendArgsRef = useRef<{ history: { role: 'writer' | 'tutor'; text: string }[]; delta?: string; bible?: string; selection?: string } | null>(null);
+  const lastSendArgsRef = useRef<{ history: { role: 'writer' | 'tutor'; text: string }[]; delta?: string; bible?: string; selection?: string; formal?: string } | null>(null);
+  // THE AI'S HISTORY: the lens or Draft ask she pressed and has not yet sent; it marks that send and its reply as formal feedback (kept). Anything else she sends is general talk (held in memory).
+  const armedFormalRef = useRef<string | null>(null);
+  const [savedNote, setSavedNote] = useState(false);
 
   // ==========================================================================
   // ITEM 84, THE DRAFT ROSTER — the Draft asks' own state.
@@ -593,7 +601,13 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText 
   // App.tsx force-render-on-any-write subscription already covers this —
   // appendTutorMessage's own saveJournalEntry call is what triggers it).
   const liveEntry = panelVisible ? getJournalEntry(entry.id) : null;
-  const messages: DisplayMessage[] = (liveEntry?.tutor?.messages ?? entry.tutor?.messages ?? []).map((m) => ({ id: m.id, role: m.role, text: m.text }));
+  // THE AI'S HISTORY (Nick, Dec 1, 3:26 pm; Fable, Dec 2, 5:03 am): what is KEPT on the Page (formal feedback, marked) plus this visit's general talk, held in memory and never written (store/tutorTalk.ts), in the order it happened
+  useSyncExternalStore(subscribeTalk, talkVersion);
+  const keptMessages = liveEntry?.tutor?.messages ?? entry.tutor?.messages ?? [];
+  const thread = threadOf(keptMessages, entry.id);
+  const messages: DisplayMessage[] = thread.map((m) => ({ id: m.id, role: m.role, text: m.text, kind: m.kind }));
+  // a Page's general talk goes when she leaves it
+  useEffect(() => () => clearTalk(entry.id), [entry.id]);
 
   // TU2 S5 — shows one meter line, replacing whatever line (if any) is
   // still showing, and restarts its own fade/removal clock from zero. Both
@@ -745,7 +759,8 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText 
   // must not inherit ask 4's payload. One chip cannot consent for another's wire,
   // and here that is a line of code rather than a paragraph of intent.
   // a lens prompt STAGES its words in the composer as ordinary editable text and sends nothing, in BUILD and in EDIT; like ask 1's press it names no selection, so any armed one is cleared
-  const pressLens = (text: string) => {
+  const pressLens = (text: string, lens?: string) => {
+    armedFormalRef.current = lens ?? 'lens';
     setArmedSelection(null);
     setSelectionTruncated(false);
     setSelectionSentWords(0);
@@ -754,6 +769,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText 
   };
   const pressAsk = (ask: typeof DRAFT_ASKS[number]) => {
     if (!drafting) return;
+    armedFormalRef.current = ask.id;
     const text = t(ask.term);
     if (ask.sendsSelection) {
       // The chip is `disabled` without a stretch; this is the belt to that brace.
@@ -790,6 +806,20 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText 
     return () => window.removeEventListener(TUTOR_STAGE_EVENT, onStage);
   }, []);
 
+  // where a message goes: formal feedback is KEPT on the Page's record, everything else is held in memory for this visit (store/tutorTalk.ts)
+  const say = (m: TutorMessage): void => { routeMessage(m, { keep: (k) => appendTutorMessage(entry.id, k), hold: (h) => holdTalk(entry.id, h) }); };
+  // she deletes kept feedback: the ask and its reply go together
+  const deleteKept = (id: string): void => removeTutorMessages(entry.id, exchangeIds(keptMessages, id));
+  // she saves this talk, as plain text, into a thing of her own (her press, nothing automatic)
+  const saveTalk = (to: 'plan' | 'source'): void => {
+    const text = exchangeText(thread, { writer: t('tutorYouName'), tutor: t('tutorTitle').replace(/^Thes+/i, '') });
+    const done = to === 'plan' ? saveTalkToPlan(entry.id, text) : saveTalkToSources(entry.id, text);
+    setSavedNote(done);
+  };
+
+  // a press that is no longer in the composer (she cleared it) marks nothing
+  useEffect(() => { if (!composerText.trim()) armedFormalRef.current = null; }, [composerText]);
+
   const send = async () => {
     const text = composerText.trim();
     if (!text || sending) return;
@@ -806,6 +836,8 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText 
     // request that is about to be assembled from it.
     const selection = armedSelection;
     setArmedSelection(null);
+    const formal = armedFormalRef.current;   // one press, one send: consumed here
+    armedFormalRef.current = null;
     // TU2 S2 — read the cursor BEFORE this send's own appendTutorMessage
     // call below (which, via its lastRead-preserving spread, wouldn't
     // disturb it anyway — but reading it first keeps the delta's
@@ -817,14 +849,14 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText 
     if (truncated) setDeltaTruncated(true);
     // the standing draw commits into the thread here, just ahead of the writer's message, so the model sees the spur it answers; a send does not refill the deck [Tutor §31]
     if (draw) {
-      appendTutorMessage(entry.id, { id: generateId(), role: 'tutor', text: draw.text, at: new Date().toISOString() });
+      say({ id: generateId(), role: 'tutor', text: draw.text, at: new Date().toISOString() });
       setDraw(null);
     }
-    const writerMsg = { id: generateId(), role: 'writer' as const, text, at: new Date().toISOString() };
-    appendTutorMessage(entry.id, writerMsg);
+    const writerMsg: TutorMessage = { id: generateId(), role: 'writer' as const, text, at: new Date().toISOString(), ...(formal ? { kind: 'feedback' as const, lens: formal } : {}) };
+    say(writerMsg);
     setSending(true);
     // send only the most recent messages within the server's cap, ending with the writer's; the stored thread is untouched [Tutor §32]
-    const fullHistory = getJournalEntry(entry.id)?.tutor?.messages ?? [];
+    const fullHistory = threadOf(getJournalEntry(entry.id)?.tutor?.messages, entry.id);
     const history = capTutorHistory(fullHistory).map((m) => ({ role: m.role, text: m.text }));
     // TU5 S4 — assemble the Bible at send time only (never ambiently): read the
     // project's saved facts fresh and join them; absent when there are none, so
@@ -834,7 +866,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText 
     // (never an empty string) unless the chip whose own words name it was the
     // press that staged this ask. `pageText` is not passed and never becomes a
     // key: it stays a render prop, per the lock record's own wire precision.
-    const args = { history, delta: delta ?? undefined, bible: bible ?? undefined, selection: selection ?? undefined };
+    const args = { history, delta: delta ?? undefined, bible: bible ?? undefined, selection: selection ?? undefined, formal: formal ?? undefined };
     // ITEM word-diet — the EXACT request just assembled, kept for "Try
     // again" (tutorConversationError's own new button): a retry replays
     // this SAME call rather than re-reading armedSelection/re-assembling
@@ -845,14 +877,14 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText 
     await attemptSend(args);
   };
 
-  const attemptSend = async (args: { history: { role: 'writer' | 'tutor'; text: string }[]; delta?: string; bible?: string; selection?: string }) => {
+  const attemptSend = async (args: { history: { role: 'writer' | 'tutor'; text: string }[]; delta?: string; bible?: string; selection?: string; formal?: string }) => {
     setSending(true);
     const result = await apiTutorChat(args.history, args.delta, args.bible, args.selection);
     setSending(false);
     if (!result.ok) { setStatus('error'); return; }
     if (!result.configured) { setStatus('offline'); return; }
     if (result.reply) {
-      appendTutorMessage(entry.id, { id: generateId(), role: 'tutor', text: result.reply, at: new Date().toISOString() });
+      say({ id: generateId(), role: 'tutor', text: result.reply, at: new Date().toISOString(), ...(args.formal ? { kind: 'feedback' as const, lens: args.formal } : {}) });
       // A11Y AUDIT A8 — the one and only place this fires: a genuine new
       // reply, received. A repeated identical reply (an edge case, not a
       // real one today) would not re-announce from React state alone
@@ -957,7 +989,17 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText 
             <div className="wz-tutor-body">
             {promptsOnly ? (
               <SprintFeedback t={t} prompt={draw && draw.preset === 'writingPrompt' ? draw.text : null} refillNote={refillNote === 'writingPrompt'} onPress={pressSprint} busy={sprintBusy} travels={consultantOn} use={SPRINT_CONSULTANT ? consultantOn : undefined} onUse={(next) => setWritingSettings({ consultant: next })} noteId={inJournal ? undefined : 'wz-sprint-note'} />
-            ) : noAiHere ? null : (<>
+            ) : noAiHere ? (
+              <div className="wz-tutor-kept-log" data-kept-log="">
+                {keptMessages.filter(isKept).map((m) => (
+                  <div key={m.id} className={`wz-tutor-msg wz-tutor-msg-${m.role}`} data-kept="feedback">
+                    {m.text}
+                    <span className="wz-tutor-kept-mark" data-kept-mark="">{t('tutorKeptMark')}</span>
+                    {m.role === 'writer' && <button type="button" className="wz-tutor-kept-del" data-kept-delete="" aria-label={t('tutorKeptDelete')} title={t('tutorKeptDelete')} onClick={() => deleteKept(m.id)}>{'×'}</button>}
+                  </div>
+                ))}
+              </div>
+            ) : (<>
             {/* no standing header (the tab row names it); the dock toggle is icon-only, its full wording on aria-label and title [Tutor §36] */}
             <button type="button" className="wz-tutor-dock-btn" aria-label={docked ? t('tutorClose') : t('tutorDockClose')} title={docked ? t('tutorClose') : t('tutorDockClose')} onClick={handleDockButton}>
               {docked ? '×' : '⊙'}
@@ -980,13 +1022,25 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText 
                 {messages.length === 0 && !draw
                   ? <div className="wz-tutor-empty">{t('tutorConversationEmpty')}</div>
                   : messages.map((m) => (
-                      <div key={m.id} className={`wz-tutor-msg wz-tutor-msg-${m.role}`}>{m.text}</div>
+                      <div key={m.id} className={`wz-tutor-msg wz-tutor-msg-${m.role}`} data-kept={m.kind ? 'feedback' : undefined}>
+                        {m.text}
+                        {m.kind && <span className="wz-tutor-kept-mark" data-kept-mark="">{t('tutorKeptMark')}</span>}
+                        {m.kind && m.role === 'writer' && <button type="button" className="wz-tutor-kept-del" data-kept-delete="" aria-label={t('tutorKeptDelete')} title={t('tutorKeptDelete')} onClick={() => deleteKept(m.id)}>{'×'}</button>}
+                      </div>
                     ))}
                 {/* the standing draw is the log's last turn, in this same window; there is one, never two; data-drawn is what the harness reads [Tutor §37] */}
                 {draw && (
                   <div className="wz-tutor-msg wz-tutor-msg-tutor wz-tutor-draw" data-drawn={draw.preset}>{draw.text}</div>
                 )}
               </div>
+              {thread.length > 0 && (
+                <div className="wz-tutor-save" role="group" aria-label={t('tutorSaveTalk')} data-save-talk-group="">
+                  <span>{t('tutorSaveTalk')}</span>
+                  <button type="button" className="wz-tutor-bible-btn" data-save-talk="plan" onClick={() => saveTalk('plan')}>{t('tutorSaveToPlan')}</button>
+                  <button type="button" className="wz-tutor-bible-btn" data-save-talk="source" onClick={() => saveTalk('source')}>{t('tutorSaveToSources')}</button>
+                  {savedNote && <span role="status" data-save-talk-done="">{t('tutorSavedNote')}</span>}
+                </div>
+              )}
               {status === 'offline' && <div className="wz-tutor-convo-status">{t('tutorConversationOffline')}</div>}
               {/* "Try again" replays the exact request that failed (lastSendArgsRef) [Tutor §38] */}
               {status === 'error' && (

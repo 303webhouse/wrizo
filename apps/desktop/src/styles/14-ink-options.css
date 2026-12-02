@@ -713,4 +713,7 @@
 .wz-cascade-thumb-menu-item.wz-cascade-inert:hover{ color:var(--text-low); }
 .wz-cascade-inert-why{ font-size:10px; color:var(--text-low); font-style:italic; margin-left:6px; }
 
-
+/* THE AI'S HISTORY (TUTOR-B; Nick, Dec 1, 3:26 pm): formal feedback is kept on the Page. Its small mark and its delete sit in the line, in the panel's own track. */
+.wz-tutor-kept-mark{ font-size:10px; color:var(--text-low); margin-left:6px; }
+.wz-tutor-kept-del{ background:none; border:0; color:var(--text-low); cursor:pointer; margin-left:4px; padding:0 2px; font-size:14px; line-height:1; }
+.wz-tutor-save{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:6px; font-size:11px; color:var(--text-low); }
