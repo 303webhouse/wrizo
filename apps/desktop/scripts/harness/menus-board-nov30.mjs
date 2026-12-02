@@ -68,12 +68,17 @@ await withHarness(async (app) => {
     await esc(app); await sleep(300);
     const gone = await app.evalJs("!document.querySelector('.wz-ctx')");
 
+    // Esc also puts the selection down (the Board's own Esc), so the card is picked again before each
+    const pick = async () => { await clickAt(app, await pointIn(app, 'bm-b', 14, 14)); await sleep(500); };
+    await pick();
     const k1 = await key(app, 'key'); await sleep(400);
     const byKey = await app.evalJs(LIST);
     await esc(app); await sleep(300);
+    await pick();
     const k2 = await key(app, 'f10'); await sleep(400);
     const byF10 = await app.evalJs(LIST);
     await esc(app); await sleep(300);
+    await pick();
     await rightClick(app, 'bm-b'); await sleep(400);
     const byRight = await app.evalJs(LIST);
     await esc(app); await sleep(300);
