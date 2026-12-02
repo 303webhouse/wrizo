@@ -6,7 +6,8 @@ import { type AutocompleteState } from '../../store/scriptAutocomplete';
 import { applyAutoContd, withParentheses } from '../../store/scriptSmartText';
 import { notePasteBlocked, shadowAllows, extractIncomingText } from '../../store/voiceWall';
 import { ESC_HINT_ID } from '../../store/escapeExit';
-import type { ScriptEl } from '../../types';
+import type { Run, ScriptEl } from '../../types';
+import { forwardBackspace, forwardSeed, forwardText, forwardType } from '../../store/scriptForward';
 import { FURNITURE_STYLE, GHOST_TEXT, PLAINTEXT_MODE, elementStyle, elementStyleStatic } from './styles';
 import { keepCaretVisible, setCaretOffset } from './caret';
 
@@ -25,9 +26,38 @@ export function commitElement(elements: ScriptEl[], index: number): ScriptEl[] {
 
 export type CaretHint = 'start' | 'end' | number;
 
+// FREE WRITE ON A SCREENPLAY (item 17a): the open line holds its words as runs (spans), the struck ones drawn struck. What the script keeps of the line is the words
+// outside a struck run, which is also what every reader of the open line (Enter, Tab, a click away, the save) must take - never the node's whole textContent.
+const isStruck = (n: Node): boolean => n.nodeType === 1 && (n as Element).classList.contains('fo-struck');
+export function openLineText(node: HTMLElement | null | undefined): string {
+  if (!node) return '';
+  let out = '';
+  node.childNodes.forEach((c) => { if (!isStruck(c)) out += c.textContent ?? ''; });
+  return out;
+}
+const paintRuns = (node: HTMLElement, runs: Run[]) => {
+  node.textContent = '';
+  for (const r of runs) {
+    if (!r.text) continue;
+    const s = document.createElement('span');
+    s.className = r.struck ? 'fo-run fo-struck' : 'fo-run';
+    s.textContent = r.text;
+    node.appendChild(s);
+  }
+};
+const caretToEnd = (node: HTMLElement) => {
+  const sel = window.getSelection();
+  if (!sel) return;
+  const r = document.createRange();
+  r.selectNodeContents(node);
+  r.collapse(false);
+  sel.removeAllRanges();
+  sel.addRange(r);
+};
+
 // -- the ONE live contenteditable block --------------------------------------
 export function ActiveScriptElement({
-  el, caretHint, onInput, onKeyDown, elRef, docIndex, sessionKey, liveCaret, noteCaret, quietMount, stepHistory,
+  el, caretHint, onInput, onKeyDown, elRef, docIndex, sessionKey, liveCaret, noteCaret, quietMount, stepHistory, forward, forwardLock = true,
 }: {
   el: ScriptEl;
   caretHint: CaretHint;
@@ -42,14 +72,23 @@ export function ActiveScriptElement({
   quietMount?: React.MutableRefObject<boolean>;
   /** SCRIPT #4: the page's own undo and redo, which the browser's Edit menu must reach too (true is back) */
   stepHistory?: React.MutableRefObject<(back: boolean) => void>;
+  /** item 17a, Free Write: the line writes forward - typing goes in at its end and Backspace strikes - and never moves back (the page remounts the line when this changes) */
+  forward?: boolean;
+  /** Settings' forward lock (store/forwardLock.ts): off, a Backspace erases a letter instead of striking it */
+  forwardLock?: boolean;
 }) {
   const nodeRef = useRef<HTMLDivElement | null>(null);
   const [seed] = useState(() => el.text);
+  const runsRef = useRef<Run[]>(forward ? forwardSeed(seed) : []);
+  const onInputRef = useRef(onInput);
+  onInputRef.current = onInput;
+  const lockRef = useRef(forwardLock);
+  lockRef.current = forwardLock;
 
   useEffect(() => {
     const node = nodeRef.current;
     if (!node) return;
-    node.textContent = seed;
+    if (forward) paintRuns(node, runsRef.current); else node.textContent = seed;
     if (!quietMount?.current) {
       // clause 1 of the vertical policy: focus never scrolls the page [ScriptEditor §3]
       node.focus({ preventScroll: true });
@@ -58,7 +97,7 @@ export function ActiveScriptElement({
       const offset = remembered !== null
         ? Math.max(0, Math.min(remembered, seed.length))
         : caretHint === 'start' ? 0 : caretHint === 'end' ? seed.length : caretHint;
-      setCaretOffset(node, offset);
+      if (forward) caretToEnd(node); else setCaretOffset(node, offset);
       keepCaretVisible(node);
     }
 
@@ -79,8 +118,70 @@ export function ActiveScriptElement({
 
     // Voice Wall — foreign paste/drop blocked + whispered; an allowed
     // own-shadow paste proceeds natively (BoardTextBox's pattern, verbatim).
+    // FORWARD (item 17a): the line's words are the runs, drawn by this component alone. Every insert is added at the end, every delete is a strike, and no key goes back.
+    let step = 0;
+    let composing = false;
+    let skipEnd = false;
+    const report = () => onInputRef.current(forwardText(runsRef.current));
+    const typed = (text: string) => {
+      if (!text) return;
+      step = 0;
+      runsRef.current = forwardType(runsRef.current, text);
+      paintRuns(node, runsRef.current);
+      caretToEnd(node);
+      keepCaretVisible(node);
+      report();
+    };
+    const backspace = () => {
+      const r = forwardBackspace(runsRef.current, step, lockRef.current);
+      step = r.step;
+      if (!r.changed) return;
+      runsRef.current = r.runs;
+      paintRuns(node, runsRef.current);
+      caretToEnd(node);
+      report();
+    };
+    const BACK_KEYS = new Set(['ArrowLeft', 'ArrowUp', 'Home', 'PageUp']);
+    const onForwardKey = (e: KeyboardEvent) => {
+      if (e.isComposing) return;
+      const mod = e.ctrlKey || e.metaKey;
+      const stop = () => { e.preventDefault(); e.stopPropagation(); };
+      if (e.key === 'Backspace') { stop(); backspace(); return; }
+      if (e.key === 'Delete' || BACK_KEYS.has(e.key) || (mod && !e.altKey && /^[zy]$/i.test(e.key))) { stop(); return; }
+    };
+    const onForwardPress = () => caretToEnd(node);   // a press inside the line never takes the caret back into it
+    const onCompStart = () => { composing = true; };
+    const onCompEnd = (e: CompositionEvent) => {
+      composing = false;
+      if (skipEnd) { skipEnd = false; paintRuns(node, runsRef.current); caretToEnd(node); return; }
+      typed(e.data || '');
+      if (!e.data) { paintRuns(node, runsRef.current); caretToEnd(node); }
+    };
+    const onForwardBeforeInput = (e: InputEvent) => {
+      const it = e.inputType || '';
+      if (it.startsWith('delete')) {
+        e.preventDefault();
+        if (it.toLowerCase().includes('forward')) return;
+        if (composing || e.isComposing) skipEnd = true;
+        composing = false;
+        backspace();
+        return;
+      }
+      if (composing || e.isComposing || it === 'insertCompositionText') return;
+      e.preventDefault();
+      if (it === 'insertFromPaste' || it === 'insertFromDrop') {
+        const text = extractIncomingText(e);
+        if (shadowAllows(text)) { typed(text); return; }
+        notePasteBlocked();
+        return;
+      }
+      if (it === 'insertParagraph' || it === 'insertLineBreak') return;   // Enter is the page's: it opens the next element
+      if (it.startsWith('insert') && e.data) typed(e.data);
+    };
+
     const onBeforeInput = (e: InputEvent) => {
       const it = e.inputType || '';
+      if (forward) { onForwardBeforeInput(e); return; }
       if (it === 'historyUndo' || it === 'historyRedo') {
         e.preventDefault();
         stepHistory?.current(it === 'historyUndo');
@@ -100,6 +201,13 @@ export function ActiveScriptElement({
     node.addEventListener('beforeinput', onBeforeInput as EventListener);
     node.addEventListener('paste', blockForeign);
     node.addEventListener('drop', blockForeign);
+    if (forward) {
+      node.addEventListener('keydown', onForwardKey);
+      node.addEventListener('mouseup', onForwardPress);
+      node.addEventListener('compositionstart', onCompStart);
+      node.addEventListener('compositionend', onCompEnd as EventListener);
+      node.addEventListener('cut', blockForeign);
+    }
 
     return () => {
       node.removeEventListener('pointerdown', neutralizePen, opts);
@@ -108,6 +216,11 @@ export function ActiveScriptElement({
       node.removeEventListener('beforeinput', onBeforeInput as EventListener);
       node.removeEventListener('paste', blockForeign);
       node.removeEventListener('drop', blockForeign);
+      node.removeEventListener('keydown', onForwardKey);
+      node.removeEventListener('mouseup', onForwardPress);
+      node.removeEventListener('compositionstart', onCompStart);
+      node.removeEventListener('compositionend', onCompEnd as EventListener);
+      node.removeEventListener('cut', blockForeign);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -124,7 +237,7 @@ export function ActiveScriptElement({
       aria-multiline="true"
       aria-label={`Script ${el.t} — active`}
       aria-describedby={ESC_HINT_ID}
-      onInput={() => onInput(nodeRef.current?.textContent ?? '')}
+      onInput={() => onInput(openLineText(nodeRef.current))}
       onKeyDown={onKeyDown}
       onKeyUp={noteCaret}
       onMouseUp={noteCaret}
