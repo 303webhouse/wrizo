@@ -1,7 +1,7 @@
 // SEARCH WORDS (PRESETS-B item 5, Nov 23; the PRESETS load sheet v2, section 5, copied word for word - Fable: "the team's calls S1-S4 are accepted"). They let a writer find a preset, a structure or a deck by a word that is not its name ("dissertation" finds Thesis or Dissertation).
 // They are never shown: they only match what she types (the search box itself is build item 8, More; this stores the words beside each item, ready). The sheet's rules: all lower case; a word or a short phrase; an item's own name is not repeated (it always matches);
 // no product or brand name and no how-to book title (S2); a person's surname only where that item's "?" already credits them (S3); never a word that promises what the item does not do. Keyed by the item's own id: a preset's (reorg/docKinds.ts), a plan structure's
-// (reorg/backMenu/planPresets.ts), a deck's (decks/library). 54 presets, 15 structures and 22 decks are built; the four GATED items keep their words ready and are attached to nothing the app builds (S1: 79 items in all, not the whole catalogue).
+// (reorg/backMenu/planPresets.ts), a deck's (decks/library). 54 presets, 15 structures and 28 decks are built; the four GATED items keep their words ready and are attached to nothing the app builds (S1: 79 items in all, not the whole catalogue).
 // Results should show the kind and the family beside the name, because names repeat (there are two presets named Feature; a preset, a structure and a deck can share one name): finding-presets.md section 5, build item 8's.
 
 export type SearchKind = 'preset' | 'structure' | 'deck';
@@ -108,6 +108,13 @@ export const DECK_SEARCH: Readonly<Record<string, readonly string[]>> = {
   "logic-model": ["theory of change", "inputs outputs outcomes", "programme plan", "evaluation"],
   "interview-notes": ["interviews", "sources", "quotes", "reporting"],
   "memory-map": ["memories", "memoir", "remembering", "life events"],
+  // THE SECOND WAVE (Dec 1; load-sheet-wave-2.md section 4.2, copied by script)
+  "source-map": ["sources", "sourcing", "who knows what", "contacts"],
+  "fact-check-ledger": ["fact check", "claims", "verification", "checking"],
+  "collection-order": ["order of poems", "running order", "arranging", "sequence"],
+  "image-bank": ["images", "observations", "noticing", "collecting"],
+  "comparable-books": ["comps", "comp titles", "similar books", "competing titles"],
+  "stakeholder-map": ["stakeholders", "decision makers", "who decides", "influence"],
 };
 
 /** GATED (a real reader has not yet seen the item's origin note, or the game family's owner has not read it): the words are ready, and attached to nothing the app builds */

@@ -56,6 +56,8 @@ const DECK_FAMILY: Readonly<Record<string, FamilyId>> = {
   'business-proposal': 'business', 'pitch-story': 'business',
   grant: 'business', 'logic-model': 'business',
   'feature-story': 'journalism', 'interview-notes': 'journalism',
+  // THE SECOND WAVE (Dec 1): the six decks' families
+  'source-map': 'journalism', 'fact-check-ledger': 'journalism', 'collection-order': 'poetry', 'image-bank': 'poetry', 'comparable-books': 'nonfiction', 'stakeholder-map': 'business',
 };
 const FAMILY_OF: Record<SearchKind, Readonly<Record<string, FamilyId>>> = { preset: PRESET_FAMILY, structure: STRUCTURE_FAMILY, deck: DECK_FAMILY };
 export const familyOf = (kind: SearchKind, id: string): FamilyId | null => FAMILY_OF[kind][id] ?? null;
