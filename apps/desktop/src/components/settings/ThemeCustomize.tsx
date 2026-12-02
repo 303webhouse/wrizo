@@ -13,8 +13,8 @@ import type { ThemeId } from '../../store/theme';
 // keeps her choice. Each switch here changes something the app really draws; a row the Wrizors drew with nothing behind it yet is not drawn.
 
 type T = (k: DeskTermId) => string;
-const THEME_NAME: Record<ThemeId, string> = { plateau: 'Arbor', machina: 'Machina', flux: 'Flux' };
-const DF_LIST: Record<ThemeId, DeskTermId> = { plateau: 'themesDfArbor', machina: 'themesDfMachina', flux: 'themesDfFlux' };
+const THEME_NAME: Record<ThemeId, string> = { plateau: 'Arbor', machina: 'Machina', flux: 'Flux', nomad: 'Nomad' };
+const DF_LIST: Record<ThemeId, DeskTermId> = { plateau: 'themesDfArbor', machina: 'themesDfMachina', flux: 'themesDfFlux', nomad: 'themesDfNomad' };
 const OPEN_KEY = 'wrizo-themes-customize-open';
 const readOpen = (): boolean => { try { return localStorage.getItem(OPEN_KEY) === '1'; } catch { return false; } };
 
@@ -158,6 +158,16 @@ function MachinaRows({ t, quiet }: { t: T; quiet: boolean }) {
   );
 }
 
+// NOMAD's list (S1: what it has so far; S3 adds the sky's). Both switches are ON by default and are hers to turn off; Distraction Free quiets them.
+function NomadRows({ t, quiet }: { t: T; quiet: boolean }) {
+  return (
+    <>
+      <CustomRow id="horizon" name="themesHorizon" hint="themesHorizonHint" t={t} off={quiet} />
+      <CustomRow id="ember" name="themesEmber" hint="themesEmberHint" t={t} off={quiet} />
+    </>
+  );
+}
+
 export function ThemeCustomize({ theme }: { theme: ThemeId }) {
   const { t } = useDeskLexicon();
   const quiet = useDistractionFree();
@@ -170,7 +180,7 @@ export function ThemeCustomize({ theme }: { theme: ThemeId }) {
         <button type="button" className="wz-tc-fold" data-tc-fold aria-expanded={open} onClick={toggle}>{t('themesCustomize').replace('{name}', THEME_NAME[theme])}</button>
         {open && (
           <div className="wz-tc-rows">
-            {theme === 'plateau' ? <ArborRows t={t} quiet={quiet} /> : theme === 'flux' ? <FluxRows t={t} quiet={quiet} /> : <MachinaRows t={t} quiet={quiet} />}
+            {theme === 'plateau' ? <ArborRows t={t} quiet={quiet} /> : theme === 'flux' ? <FluxRows t={t} quiet={quiet} /> : theme === 'nomad' ? <NomadRows t={t} quiet={quiet} /> : <MachinaRows t={t} quiet={quiet} />}
           </div>
         )}
       </section>

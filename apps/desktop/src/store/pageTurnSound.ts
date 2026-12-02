@@ -7,7 +7,7 @@ import type { ThemeId } from './theme';
 // only after she has set it there, so a default that changes later still reaches everyone who never touched it. Device-local, never synced.
 export type TurnSound = 'on' | 'off';
 
-export const TURN_SOUND_DEFAULT: Record<ThemeId, TurnSound> = { plateau: 'on', flux: 'on', machina: 'off' };
+export const TURN_SOUND_DEFAULT: Record<ThemeId, TurnSound> = { plateau: 'on', flux: 'on', machina: 'off', nomad: 'off' };
 const KEY = 'wrizo-page-turn-sound';
 const THEMES: ThemeId[] = ['plateau', 'flux', 'machina'];
 

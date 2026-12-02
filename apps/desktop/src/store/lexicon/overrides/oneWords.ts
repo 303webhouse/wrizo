@@ -343,7 +343,7 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   themesPageTaken: { f: 'The page colour in Customize is in use.' },
 };
 
-const CELL: Record<ThemeId, 'a' | 'f' | 'm'> = { plateau: 'a', flux: 'f', machina: 'm' };
+const CELL: Record<ThemeId, 'a' | 'f' | 'm'> = { plateau: 'a', flux: 'f', machina: 'm', nomad: 'a' };   // Nomad reads the one set in Arbor's casing (Nick, Dec 1: "Same word as every theme for now")
 
 /** The one set of words is on for this theme: the switch, and the theme's redesign words are the ones being read. */
 export const oneWordsFor = (theme: string | null | undefined): boolean =>

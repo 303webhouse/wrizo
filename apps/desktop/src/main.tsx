@@ -60,6 +60,12 @@ else if (arbor2Enabled()) { const off = subscribeTheme((t) => { if (t === 'plate
 // under the test-only ?machina2=0 nothing is fetched.
 if (isMachina2()) void import('./machina2/mount');
 else if (machina2Enabled()) { const off = subscribeTheme((t) => { if (t === 'machina') { off(); void import('./machina2/mount'); } }); }
+// NOMAD'S ROOM (src/nomad/mount.tsx; Fable's build brief, Dec 1): loaded only on a device that asked for Nomad (?nomad=1, store/nomadGate.ts), at boot when Nomad is the theme or the first time she switches to it.
+// On every other device this chunk is never fetched and nothing of Nomad runs.
+import { NOMAD_GATE } from './store/nomadGate';
+import { isNomad } from './nomad/flag';
+if (isNomad()) void import('./nomad/mount');
+else if (NOMAD_GATE) { const off = subscribeTheme((t) => { if (t === 'nomad') { off(); void import('./nomad/mount'); } }); }
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

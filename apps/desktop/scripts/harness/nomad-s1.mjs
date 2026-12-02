@@ -83,7 +83,7 @@ function tokens(css) {
   const rules = parseRules(css);
   const night = {}, day = {};
   for (const r of rules) {
-    const sels = r.sel.split(',').map((x) => x.trim());
+    const sels = splitList(r.sel);
     if (sels.includes(NIGHT_SEL)) Object.assign(night, varsOf(r.body));
     if (sels.includes(DAY_SEL)) Object.assign(day, varsOf(r.body));
   }
@@ -119,15 +119,19 @@ ok('T1 ThemeId names nomad, and the other three are still there', !!themeSrc && 
 const regLine = themeSrc && /function isRegistered[\s\S]*?\n}/.exec(themeSrc);
 const registered = (themeSrc && /const REGISTERED[^=]*= *\[([^\]]*)\]/.exec(themeSrc)) || null;
 ok('T2 isRegistered takes nomad only through the gate; REGISTERED lists no nomad', !!regLine && /NOMAD_GATE/.test(regLine[0]) && !!registered && !/nomad/.test(registered[1]) && /'plateau'.*'flux'.*'machina'/.test(registered[1]));
-ok('T3 load() never writes the stored id (a stored nomad on an ungated device reads as Arbor and is kept)', !!themeSrc && !/function load\(\)[\s\S]*?setItem[\s\S]*?\n}/.test(themeSrc));
+const loadFn = themeSrc && /function load\(\): ThemeId \{[\s\S]*?\n\}/.exec(themeSrc);
+ok('T3 load() never writes the stored id (a stored nomad on an ungated device reads as Arbor and is kept)', !!loadFn && !/setItem|removeItem/.test(loadFn[0]) && /isRegistered\(raw\) \? raw : DEFAULT/.test(loadFn[0]));
 
 // ================= S + C: THE STYLESHEET =================
 const css = read('styles/nomad-v1.css');
 ok('S0 premise: styles/nomad-v1.css exists', css !== null);
-const checkScope = (text) => { const bad = []; for (const r of parseRules(text)) { if (r.at && !r.at.startsWith('@keyframes') && !r.at.startsWith('@property')) continue; if (r.at) continue; for (const s of r.sel.split(',').map((x) => x.trim())) if (!s.startsWith(SCOPE)) bad.push(s.slice(0, 60)); } return bad; };
+// a selector list splits at its TOP-LEVEL commas only (an :is(a, b) keeps its own)
+const splitList = (sel) => { const out = []; let depth = 0, cur = ''; for (const ch of sel) { if (ch === '(' || ch === '[') depth++; if (ch === ')' || ch === ']') depth--; if (ch === ',' && depth === 0) { out.push(cur.trim()); cur = ''; } else cur += ch; } out.push(cur.trim()); return out.filter(Boolean); };
+const checkScope = (text) => { const bad = []; for (const r of parseRules(text)) { if (r.at) continue; for (const s of splitList(r.sel)) if (!s.startsWith(SCOPE)) bad.push(s.slice(0, 60)); } return bad; };
 const checkBoxes = (text) => { const bad = []; for (const r of parseRules(text)) { if (r.at) continue; const focus = /:focus-visible/.test(r.sel); for (const m of r.body.matchAll(/(^|;)\s*(border[\w-]*|box-shadow|outline[\w-]*)\s*:\s*([^;]+)/g)) { const prop = m[2], val = m[3].trim(); if (/^(0|none|transparent|0 0 0 0.*)$/.test(val) || /^(0|none)\b/.test(val)) continue; if (prop.startsWith('outline') && focus) continue; bad.push(`${r.sel.slice(0, 40)} { ${prop}: ${val} }`); } } return bad; };
 const ORANGE = /#ff9800|var\(--brass\)|var\(--choice\)/i;
-const checkOrange = (text) => { const bad = []; for (const r of parseRules(text)) { if (r.at) continue; if (!ORANGE.test(r.body)) continue; if (!/caret|:hover|\.on\b|aria-pressed|aria-checked|aria-selected|data-active|\.active|choice|\[data-on|aria-current|:focus-visible/.test(r.sel + r.body.match(/--nomad-[\w-]*orange[\w-]*/)?.[0])) bad.push(r.sel.slice(0, 60)); } return bad; };
+const ACTIVE = /caret|\.on\b|aria-pressed|aria-checked|aria-selected|data-active|\.active|data-on\b|aria-current|:focus-visible/;
+const checkOrange = (text) => { const bad = []; for (const r of parseRules(text)) { if (r.at) continue; const body = r.body.replace(/--[\w-]+\s*:[^;]*;?/g, ''); if (!ORANGE.test(body)) continue; if (!ACTIVE.test(r.sel) && !/caret-color\s*:/.test(body)) bad.push(r.sel.slice(0, 60)); } return bad; };
 if (css !== null) {
   const sc = checkScope(css);
   ok('S1 every rule is under :root[data-nomad][data-theme=\'nomad\'] (no other theme reads a line)', sc.length === 0, sc.join(' | '));
@@ -159,6 +163,7 @@ if (css !== null) {
 } else for (const n of ['S1', 'S2', 'S3', 'S4', 'C0', 'C1', 'C2', 'C3', 'C4', 'C5', 'C6']) ok(`${n} (needs styles/nomad-v1.css)`, false);
 
 // ================= H: THE HORIZON =================
+const TK = css !== null ? tokens(css) : null;
 const horizonSrc = read('nomad/horizon.ts');
 ok('H0 premise: nomad/horizon.ts exists', horizonSrc !== null);
 if (horizonSrc !== null) {
@@ -180,6 +185,17 @@ if (horizonSrc !== null) {
   let step = 0;
   for (const room of ['night', 'day']) for (let m = 0; m < 1440; m++) { const a = rgb(col(room, m)), b = rgb(col(room, (m + 1) % 1440)); step = Math.max(step, Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])); }
   ok('H5 it changes slowly: no colour moves more than 6 RGB units in a minute (a ~20 minute crossfade at the quickest)', step <= 6, step.toFixed(2));
+  // H6: the labels must hold 4.5:1 and the marks 3:1 on the worst place the horizon or the ember can lie behind them, every 15 minutes of the day, both rooms
+  if (TK) for (const [room, key] of [['night', 'night'], ['day', 'day']]) {
+    const T = TK[key], g = T['--ink-950'];
+    const mixHex = (f, b, a) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(f.slice(i, i + 2), 16) * a + parseInt(b.slice(i, i + 2), 16) * (1 - a)).toString(16).padStart(2, '0')).join('');
+    const ha = parseFloat(T['--nomad-horizon-alpha']), ea = parseFloat(T['--nomad-ember-alpha']);
+    let lab = 99, mark = 99;
+    const beds = [mixHex(T['--nomad-ember-color'] ?? '#000000', g, ea)];
+    for (let m = 0; m < 1440; m += 15) beds.push(mixHex(hz.horizonColor(room, m), g, ha));
+    for (const bed of beds) { for (const k of ['--text-hi', '--text-mid', '--text-low', '--ink-on-paper-low']) lab = Math.min(lab, ratio(T[k], bed)); mark = Math.min(mark, ratio(T['--nomad-mark'], bed)); }
+    ok(`H6 ${room}: labels >= 4.5:1 and the mark >= 3:1 on the worst horizon or ember behind them`, lab >= 4.5 && mark >= 3, `labels ${lab.toFixed(2)} mark ${mark.toFixed(2)}`);
+  }
 } else for (const n of ['H1', 'H2', 'H3', 'H4', 'H5']) ok(`${n} (needs nomad/horizon.ts)`, false);
 
 // ================= P, R: TYPING PATH, REDUCED MOTION =================
@@ -194,8 +210,21 @@ ok('R1 the mount reads reduced motion (the horizon moves only when she opens a P
 // ================= X: SHARED FILES CHANGE BY ADDING =================
 // Every line a shared file loses is named here; the check reads git diff against main. Nothing else may be taken away.
 const ALLOW_REMOVED = [
+  // each is a line that is re-added whole with Nomad's cell in it (a Record that must name every ThemeId), or the Page row now beside Nomad's Room row
   "export type ThemeId = 'plateau' | 'flux' | 'machina';",
-  'export const REORG_DEFAULT_ON: Record<\'machina\' | \'plateau\' | \'flux\', boolean> = { machina: true, plateau: true, flux: true };',
+  "return typeof v === 'string' && (REGISTERED as readonly string[]).includes(v);",
+  "export const REORG_DEFAULT_ON: Record<'machina' | 'plateau' | 'flux', boolean> = { machina: true, plateau: true, flux: true };",
+  "const CELL: Record<ThemeId, 'a' | 'f' | 'm'> = { plateau: 'a', flux: 'f', machina: 'm' };",
+  'const FILE: Record<ThemeId, string> = { plateau: arborPageTurn, machina: arborPageTurn, flux: fluxLineFeed };',
+  "export const TURN_SOUND_DEFAULT: Record<ThemeId, TurnSound> = { plateau: 'on', flux: 'on', machina: 'off' };",
+  "export type CustomKey = 'pergolaShadow' | 'leaves' | 'ground' | 'hologram' | 'grid';",
+  "export const CUSTOM_THEME: Record<CustomKey, ThemeId> = { pergolaShadow: 'plateau', leaves: 'plateau', ground: 'flux', hologram: 'flux', grid: 'flux' };",
+  "const MARKS: Partial<Record<CustomKey, string>> = { pergolaShadow: 'data-tc-no-pergola-shadow', leaves: 'data-tc-no-leaves', grid: 'data-tc-no-grid' };",
+  "const THEME_NAME: Record<ThemeId, string> = { plateau: 'Arbor', machina: 'Machina', flux: 'Flux' };",
+  "const DF_LIST: Record<ThemeId, DeskTermId> = { plateau: 'themesDfArbor', machina: 'themesDfMachina', flux: 'themesDfFlux' };",
+  "{theme === 'plateau' ? <ArborRows t={t} quiet={quiet} /> : theme === 'flux' ? <FluxRows t={t} quiet={quiet} /> : <MachinaRows t={t} quiet={quiet} />}",
+  '<PageToneRow page={prefs.page} />',
+  `<div className="wz-theme-plate" aria-hidden="true">{c.id === 'plateau' ? <ArborPlate /> : <MachinaPlate />}</div>`,
 ];
 let diff = '';
 try { diff = execFileSync('git', ['diff', '--unified=0', 'origin/main', '--', 'apps/desktop/src'], { cwd: REPO, encoding: 'utf8', maxBuffer: 1 << 26 }); } catch { diff = ''; }

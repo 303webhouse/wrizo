@@ -510,6 +510,7 @@ const THEME_UNIQUE_TEMPLATES: Record<ThemeId, ReadonlySet<TemplateKey>> = {
   flux: new Set(['blank', 'screenplay', 'outline', 'title', 'bibliography']),
   // Machina's forms do not map 1:1 onto the five template rows, so its rows keep the canonical words and get no "?" [Sliver §17]
   machina: new Set(),
+  nomad: new Set(),   // Nomad's rows keep the one set of words (Nomad, Dec 1)
 };
 const TEMPLATE_HELP_KEYS: Record<TemplateKey, DeskTermId> = {
   blank: 'helpTemplateBlank',

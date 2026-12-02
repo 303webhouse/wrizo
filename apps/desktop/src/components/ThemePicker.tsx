@@ -16,6 +16,8 @@ import { ArborThemeRoomRow } from '../arbor2/themeRoom';
 import { ThemeCustomize } from './settings/ThemeCustomize';
 import { isMachina2 } from '../machina2/flag';
 import { MachinaThemeRoomRow } from '../machina2/themeRoom';
+import { NOMAD_GATE } from '../store/nomadGate';
+import { NomadThemeRoomRow } from '../nomad/themeRoom';
 
 // the theme picker's body (flourish-spec.md §3): five tiles, two across, in narrative order - the three built themes, each in its own current look whatever theme is in use, then Nomad and Volant, grey and shut [ThemePicker §1]
 interface ThemeCardDef {
@@ -259,11 +261,20 @@ export function ThemePicker() {
           );
         })}
         {/* Nomad and Volant are not built: always grey, never opened, no hover animation */}
+        {/* NOMAD (Dec 1): on a device that asked for it (?nomad=1, store/nomadGate.ts) the Nomad tile is OPEN, and nothing in it unlocks by word count; everywhere else it stays grey as before. Its own look is S5. */}
+        {NOMAD_GATE && (
+          <button type="button" className="wz-theme-card wz-theme-card-nomad" data-tone="dark" aria-pressed={current === 'nomad'} onClick={() => setTheme('nomad')}>
+            <div className="wz-theme-plate" aria-hidden="true"><NomadPlate /></div>
+            <div className="wz-theme-nameblock"><div className="wz-theme-wm wz-theme-wm-nomad">Nomad</div></div>
+          </button>
+        )}
+        {!NOMAD_GATE && (
         <button type="button" className="wz-theme-card wz-theme-card-nomad locked" disabled aria-pressed={false} aria-label={deskTerm('themeNomadNotYet')}>
           <div className="wz-theme-plate" aria-hidden="true"><NomadPlate /></div>
           <div className="wz-theme-nameblock"><div className="wz-theme-wm wz-theme-wm-nomad">Nomad</div></div>
           <div className="wz-theme-band">{deskTerm('themeNotYet')}</div>
         </button>
+        )}
         <button type="button" className="wz-theme-card wz-theme-card-volant locked" disabled aria-pressed={false} aria-label={deskTerm('themeVolantNotYet')}>
           <div className="wz-theme-plate" aria-hidden="true"><VolantPlate /></div>
           <div className="wz-theme-nameblock">
@@ -276,7 +287,8 @@ export function ThemePicker() {
         </button>
       </div>
       <div className="wz-theme-picker-field">
-        <PageToneRow page={prefs.page} />
+        {/* NOMAD: her page is the ground, so the Room row stands in for Page (nomad/themeRoom.tsx) */}
+        {current === 'nomad' ? <NomadThemeRoomRow /> : <PageToneRow page={prefs.page} />}
         {/* ARBOR v2 MOCKUP r17 (Fable, Nov 2): the room's control right beside Page - Nick couldn't find "light mode" */}
         {isArbor2() && current === 'plateau' && <ArborThemeRoomRow />}
         {/* MACHINA'S LOOK (r8, Fable Nov 2; ships Nov 19): the room's control right beside Page - Nick couldn't find "light mode" */}

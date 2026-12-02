@@ -29,6 +29,8 @@ export const REORG_THEME_GATE: Record<ThemeId, Record<ReorgPiece, boolean>> = {
   plateau: { ...ALL_ON },
   // INK: all six Flux cells ON (Fable, Nov 23, 8:20 am: Flux live goes as one train; every piece has passed the Wrizors but the top bar's last line, which rides this join). The redesign's guard in themeHas still holds: ?flux3=0 has none of them
   flux: { ...ALL_ON },
+  // NOMAD (Dec 1 2026; Fable's build brief): every piece is on, for the one device that asked for Nomad (store/nomadGate.ts); the theme id is not registered anywhere else, so no other device reaches this cell
+  nomad: { ...ALL_ON },
 };
 
 // THE PREVIEW DOOR (Flux piece 2, Nov 21): a piece the table has not switched on for a theme can still be SEEN, by frames and by the Wrizors' review, with ?reorg=1&reorglift=flux.back (comma-separated theme.piece). Read once at load,

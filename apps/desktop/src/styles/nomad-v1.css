@@ -1,0 +1,114 @@
+/* ==========================================================================================================================================
+   NOMAD'S ROOM, S1 (Fable's build brief, Dec 1 2026; Nick: "move ahead with building Nomad", behind a hidden switch). Loaded by src/nomad/mount.tsx, only on a device
+   that asked for Nomad (?nomad=1, store/nomadGate.ts). EVERY rule below sits under :root[data-nomad][data-theme='nomad'], so Arbor, Flux and Machina never read a line of it
+   (scripts/harness/nomad-s1.mjs S1). Nomad-scoped values only: no shared token's base value is touched.
+
+   STEPPE, night and day, from the Foundation (docs/theme-foundations/nomad/nomad-foundation.md section 3), with TWO values deepened to hold the contrast floors that are law
+   here (her words >= 13.9:1, labels >= 4.5:1, marks >= 3:1; computed from this very sheet by nomad-s1.mjs C1-C3):
+        DAY ink   #333A24 is 10.71:1 on the sand          -> #1F2415, 14.35:1     (Foundation's value is under the 13.9 law)
+        DAY muted #6E754F is  4.39:1 on the sand          -> #50573A,  6.86:1     (Foundation's value is under the 4.5 label floor)
+   Text is INK or MUTED only, never faint or dim (the faint and dim tones below are for marks and hairlines, never a word).
+   THE PAGE HAS NO PAPER: --paper is the ground. Her words sit on the ground over THE CALM (--nomad-calm: a soft patch of the ground's own colour that hides whatever is behind
+   them; nothing is behind them yet in S1, the stars and the walk come in S3) and each letter keeps a ground-coloured halo.
+   NO BOXES, NO BORDERS: the structures below drop theirs. A choice is the hand-stroked orange underline through the sand filter (#nomad-sandx); orange appears only where she
+   acted (the caret, the chosen mark). By day orange alone is 1.95:1 on the sand, so its underline carries a 1 px ink keyline (--nomad-choice-keyline, nomad-s1.mjs C5) and the
+   day caret is the ink (a native caret cannot carry a keyline): both are named in the report for Fable.
+   THE HORIZON is a soft band on its own fixed layer (#nomad-room), low by night and high by day, feathered on every side and running to the screen's edges; the colour and height
+   are written on the layer by nomad/mount.tsx from the device clock. THE EMBER POOL is the low glow behind her words, which breathes (opacity only, 7.5 s).
+   ========================================================================================================================================== */
+
+/* ---------- STEPPE NIGHT (the base) ---------- */
+:root[data-nomad][data-theme='nomad']{
+  --nomad-ground:#140708; --nomad-ink:#F0E9D6; --nomad-muted:#C9A98A; --nomad-faint:#8A6450; --nomad-dim:#8C2F3F; --nomad-mark:#B7BC9A;
+  --nomad-choice-keyline:#140708;
+  --nomad-horizon-alpha:.36; --nomad-ember-color:#C8463C; --nomad-ember-alpha:.38;
+  --ink-950:#140708; --lamp-glow:linear-gradient(#140708, #140708);
+  --chrome-surface:#200D0E; --rail-surface:#140708; --ink-900:#200D0E; --ink-800:#351216;
+  --ink-border:rgba(240, 233, 214, .10); --ink-border-strong:rgba(240, 233, 214, .10);
+  --text-hi:#F0E9D6; --text-mid:#C9A98A; --text-low:#C9A98A;
+  --paper:#140708; --paper-dim:#140708; --paper-border:rgba(240, 233, 214, .10); --ink-on-paper:#F0E9D6; --ink-on-paper-low:#C9A98A;
+  --help:#C9A98A; --help-hi:#F0E9D6; --text-accent:#C9A98A; --accent-door:#C9A98A; --accent-rest:#C9A98A;
+  --line-active:#FF9800; --choice:#FF9800; --signal-live:#C9A98A;
+  --nomad-calm:radial-gradient(ellipse closest-side, #140708 0, #140708 92%, rgba(20, 7, 8, 0) 100%);
+  --font-prose:var(--font-proseSans);
+}
+/* ---------- STEPPE DAY (the light room) ---------- */
+:root[data-nomad][data-theme='nomad'][data-nomad-room='light']{
+  --nomad-ground:#F5F4E6; --nomad-ink:#1F2415; --nomad-muted:#50573A; --nomad-faint:#A7AC85; --nomad-dim:#7E8C5F; --nomad-mark:#6E754F;
+  --nomad-choice-keyline:#262B19;
+  --nomad-horizon-alpha:.30; --nomad-ember-color:#BEAA64; --nomad-ember-alpha:.14;
+  --ink-950:#F5F4E6; --lamp-glow:linear-gradient(#F5F4E6, #F5F4E6);
+  --chrome-surface:#EDECD8; --rail-surface:#F5F4E6; --ink-900:#EDECD8; --ink-800:#D8D8BE;
+  --ink-border:rgba(51, 58, 36, .16); --ink-border-strong:rgba(51, 58, 36, .16);
+  --text-hi:#1F2415; --text-mid:#50573A; --text-low:#50573A;
+  --paper:#F5F4E6; --paper-dim:#F5F4E6; --paper-border:rgba(51, 58, 36, .16); --ink-on-paper:#1F2415; --ink-on-paper-low:#50573A;
+  --help:#50573A; --help-hi:#1F2415; --text-accent:#50573A; --accent-door:#50573A; --accent-rest:#50573A;
+  --signal-live:#6E754F;
+  --nomad-calm:radial-gradient(ellipse closest-side, #F5F4E6 0, #F5F4E6 92%, rgba(245, 244, 230, 0) 100%);
+}
+
+/* the ground is the room: no grain over it, no vignette round it ("almost no texture; one static dune arc at 6%" is S2's) */
+:root[data-nomad][data-theme='nomad'] body::before{ display:none; }
+:root[data-nomad][data-theme='nomad'] body::after{ box-shadow:none; }
+
+/* ---------- THE LAYER: the horizon and the ember pool, behind everything, never on the typing path ---------- */
+:root[data-nomad][data-theme='nomad'] #nomad-room{ position:fixed; inset:0; z-index:-1; pointer-events:none; overflow:hidden; }
+:root[data-nomad][data-theme='nomad'] #nomad-room svg{ position:absolute; width:0; height:0; }
+/* THE HORIZON: wider than the screen so it runs to both edges, feathered top and bottom (and to the sides inside the overshoot); its height is the room's */
+:root[data-nomad][data-theme='nomad'] .nomad-horizon{
+  position:absolute; left:-14vw; right:-14vw; height:34vh; bottom:calc(var(--nomad-horizon-y, .26) * 100vh - 17vh);
+  background:radial-gradient(ellipse 55% 50% at 50% 50%, var(--nomad-horizon, #4A1218) 0, rgba(0, 0, 0, 0) 100%);
+  opacity:var(--nomad-horizon-alpha);
+}
+/* THE EMBER POOL: low behind her words, ~132vw by 48vh anchored to the bottom edge; it breathes (opacity only), and keeps breathing while she types ("the fire does the remembering") */
+:root[data-nomad][data-theme='nomad'] .nomad-ember{
+  position:absolute; left:-16vw; width:132vw; bottom:0; height:48vh;
+  background:radial-gradient(ellipse at 50% 100%, var(--nomad-ember-color) 0, rgba(0, 0, 0, 0) 62%);
+  opacity:var(--nomad-ember-alpha);
+  animation:nomad-breathe 7.5s ease-in-out infinite;
+}
+@keyframes nomad-breathe{ 0%, 100%{ opacity:var(--nomad-ember-alpha); } 50%{ opacity:calc(var(--nomad-ember-alpha) * .72); } }
+@media (prefers-reduced-motion: reduce){
+  :root[data-nomad][data-theme='nomad'] .nomad-ember{ animation:none; }
+}
+:root[data-nomad][data-theme='nomad'][data-distraction-free] .nomad-ember{ animation:none; }
+/* Customize: Horizon by the clock, Ember pool (store/themeCustom.ts; off = the layer is not drawn) */
+:root[data-nomad][data-theme='nomad'][data-tc-no-horizon] .nomad-horizon{ display:none; }
+:root[data-nomad][data-theme='nomad'][data-tc-no-ember] .nomad-ember{ display:none; }
+
+/* ---------- NICK'S WRIZO MARK, top left, used as is (nomad/NomadMark.tsx): sage by night, deep olive by day; it recedes while she types like the corner mark always has ---------- */
+:root[data-nomad][data-theme='nomad'] .brand-mark.nomad-mark{
+  top:12px; left:16px; bottom:auto; right:auto; width:76px; height:auto; aspect-ratio:1079 / 545; opacity:1;
+  -webkit-mask:none; mask:none; background:none; filter:none; color:var(--nomad-mark);
+}
+:root[data-nomad][data-theme='nomad'] .nomad-mark-svg{ display:block; width:100%; height:auto; }
+
+/* ---------- THE PAGE HAS NO PAPER: her words sit on the ground, over the calm ---------- */
+:root[data-nomad][data-theme='nomad'] .mode-page{
+  background:transparent; background-image:var(--nomad-calm); color:var(--ink-on-paper);
+  border:0; box-shadow:none;
+}
+:root[data-nomad][data-theme='nomad'] .mode-page.focused{ box-shadow:none; }
+/* each letter keeps a ground-coloured halo, so nothing behind it can cross a stroke */
+:root[data-nomad][data-theme='nomad'] .mode-page .forward-only-editor{ text-shadow:0 0 4px var(--nomad-ground), 0 0 1px var(--nomad-ground); }
+/* the caret: orange by night (one of the four sanctioned places); by day the ink, because orange is 1.95:1 on the sand and a native caret cannot carry a keyline */
+:root[data-nomad][data-theme='nomad'] .mode-page:not([data-instrument='ink']) .forward-only-editor{ caret-color:var(--brass) !important; }
+:root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .mode-page:not([data-instrument='ink']) .forward-only-editor{ caret-color:var(--ink-on-paper) !important; }
+
+/* ---------- NO BOXES, NO BORDERS: the chrome's structures drop theirs (the faint hairline token still serves the small widgets inside) ---------- */
+:root[data-nomad][data-theme='nomad'] :is(.wz-cascade-panel, .wz-sliver-panel, .wz-tutor-panel, .wz-theme-picker, .desk-rail, .chrome-top, .mode-rail, .desk-frame-strip, .wz-reorg-rail){
+  border:0; box-shadow:none;
+}
+
+/* ---------- A CHOICE IS THE HAND-STROKED ORANGE UNDERLINE (through the sand filter), never a fill ---------- */
+:root[data-nomad][data-theme='nomad'] :is(.mode-seg button.on, .mode-seg button[aria-pressed='true'], .wz-sliver-mode-btn[aria-pressed='true'], .wz-type-scope[data-on='true']){
+  position:relative; background:transparent; box-shadow:none; border-color:transparent; outline:none; color:var(--text-hi);
+}
+:root[data-nomad][data-theme='nomad'] :is(.mode-seg button.on, .mode-seg button[aria-pressed='true'], .wz-sliver-mode-btn[aria-pressed='true'], .wz-type-scope[data-on='true'])::after{
+  content:''; position:absolute; left:4px; right:4px; bottom:0; height:3px; pointer-events:none; filter:url(#nomad-sandx);
+  background:linear-gradient(var(--brass), var(--brass)) 0 0 / 100% 2px no-repeat, linear-gradient(var(--nomad-choice-keyline), var(--nomad-choice-keyline)) 0 100% / 100% 1px no-repeat;
+}
+:root[data-nomad][data-theme='nomad'] :focus-visible{ outline:1.5px solid var(--text-hi); outline-offset:2px; }
+
+/* ---------- THE THEMES PANEL: Nomad's Room row ---------- */
+:root[data-nomad][data-theme='nomad'] .nomad-theme-room{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
