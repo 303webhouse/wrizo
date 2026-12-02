@@ -38,6 +38,8 @@ const PRESET_FAMILY: Readonly<Record<string, FamilyId>> = {
   memo: 'business', report: 'business', proposal: 'business', 'meeting-minutes': 'business', 'one-pager': 'business', 'decision-memo': 'business', 'product-spec': 'business', 'status-update': 'business', 'how-to-guide': 'business',
   'grant-application': 'business',
   'blog-post': 'journalism', newsletter: 'journalism', 'news-story': 'journalism', feature: 'journalism', 'op-ed': 'journalism', profile: 'journalism', explainer: 'journalism',
+  // THE SECOND WAVE (Dec 1): which family of More each of the sixteen sits in
+  investigation: 'journalism', column: 'journalism', 'lesson-plan': 'academic', 'series-bible': 'script', 'podcast-episode': 'script', 'poetry-collection': 'poetry', 'linked-stories': 'fiction', 'memoir-in-essays': 'nonfiction', 'nonfiction-book': 'nonfiction', 'nonfiction-book-proposal': 'nonfiction', 'case-study': 'business', 'cover-letter': 'business', bio: 'business', 'project-brief': 'business', 'press-release': 'business', faq: 'business',
 };
 const STRUCTURE_FAMILY: Readonly<Record<string, FamilyId>> = {
   three: 'fiction', hero: 'fiction', circle: 'fiction', seven: 'fiction', freytag: 'fiction', scene: 'fiction',
@@ -54,6 +56,8 @@ const DECK_FAMILY: Readonly<Record<string, FamilyId>> = {
   'business-proposal': 'business', 'pitch-story': 'business',
   grant: 'business', 'logic-model': 'business',
   'feature-story': 'journalism', 'interview-notes': 'journalism',
+  // THE SECOND WAVE (Dec 1): the six decks' families
+  'source-map': 'journalism', 'fact-check-ledger': 'journalism', 'collection-order': 'poetry', 'image-bank': 'poetry', 'comparable-books': 'nonfiction', 'stakeholder-map': 'business',
 };
 const FAMILY_OF: Record<SearchKind, Readonly<Record<string, FamilyId>>> = { preset: PRESET_FAMILY, structure: STRUCTURE_FAMILY, deck: DECK_FAMILY };
 export const familyOf = (kind: SearchKind, id: string): FamilyId | null => FAMILY_OF[kind][id] ?? null;

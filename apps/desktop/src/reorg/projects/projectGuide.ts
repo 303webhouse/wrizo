@@ -9,12 +9,19 @@ interface Row { id: string; word: GuideTermId; type: string }
 const row = (id: string, word: GuideTermId, type: string): Row => ({ id, word, type });
 const has = (id: string): boolean => !!projectType(id);
 
-/** A landing on a type: its alternative only if that is another type in the app; Novel's carries the Plan question 3 picked. */
-const land = (type: string, alt: string | null, structure: string | null = null): GuideNode => ({
+/** A landing on a type: its alternative only if that is another type in the app; Novel's carries the Plan question 3 picked, TV Series' the pilot's preset ("Half-Hour or Hour?", `pick.preset`). */
+const land = (type: string, alt: string | null, structure: string | null = null, pilot: string | null = null): GuideNode => ({
   kind: 'landing',
-  landing: { pick: { ...BLANK, structure }, alt: null, blank: false, project: type, altProject: alt && alt !== type && has(alt) ? alt : null },
+  landing: { pick: { ...BLANK, structure, preset: pilot }, alt: null, blank: false, project: type, altProject: alt && alt !== type && has(alt) ? alt : null },
 });
 const answers = (rows: readonly Row[], alt: string | null): GuideAnswer[] => rows.flatMap((row) => (has(row.type) ? [ans(row.id, row.word, land(row.type, alt))] : []));
+/** Serial's answers: TV Series is the second place question 3 is asked (project-presets.md section 2): "Half-Hour or Hour?" picks the pilot's Page. */
+const serialAnswers = (): GuideAnswer[] => SERIAL.flatMap((row) => {
+  if (!has(row.type)) return [];
+  if (row.type !== 'tv-series') return [ans(row.id, row.word, land(row.type, 'serial'))];
+  const tv = settle(question('project-tv', 'guideProjQHalfHour', [ans('half', 'guideProjAnsHalfHour', land('tv-series', 'serial', null, 'tv-half-hour')), ans('hour', 'guideProjAnsHour', land('tv-series', 'serial', null, 'tv-hour'))]));
+  return tv ? [ans(row.id, row.word, tv)] : [];
+});
 
 const RESEARCH: readonly Row[] = [row('paper', 'guideProjAnsPaper', 'research-paper'), row('thesis', 'guideProjThesis', 'thesis'), row('reporting', 'guideProjAnsReporting', 'investigation'), row('gathering', 'guideProjAnsGathering', 'research')];
 const COLUMN_BLOG: readonly Row[] = [row('blog', 'guideProjBlog', 'blog'), row('column', 'guideProjAnsColumn', 'column'), row('newsletter', 'guideProjNewsletter', 'newsletter')];
@@ -42,7 +49,7 @@ export function projectTree(live: GuideLive = LIVE): GuideQuestion {
       ...first('research', 'guideProjResearch', ask('project-research', 'guideProjQForWhat', answers(RESEARCH, 'research'))),
       ...first('column-blog', 'guideProjAnsColumnBlog', ask('project-column', 'guideProjQWhich', answers(COLUMN_BLOG, 'blog'))),
       ...first('class', 'guideProjClass', ask('project-class', 'guideProjQTaking', answers(CLASS, 'research-paper'))),
-      ...first('serial', 'guideProjSerial', ask('project-serial', 'guideProjQKind', answers(SERIAL, 'serial'))),
+      ...first('serial', 'guideProjSerial', ask('project-serial', 'guideProjQKind', serialAnswers())),
       ...first('collection', 'guideProjAnsCollection', ask('project-collection', 'guideProjQOfWhat', answers(COLLECTION, null))),
     ],
     [

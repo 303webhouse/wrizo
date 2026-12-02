@@ -32,7 +32,7 @@ export const makesOfNode = (node: GuideNode): string | null => (node.kind === 'l
 
 export function ProjectLandingCard({ landing, said, t, theme, onStart, onEmpty, onWhy, onBack, onClose }: {
   landing: GuideLanding; said: readonly DeskTermId[]; t: T; theme: string;
-  onStart: (typeId: string, structure: string | null) => void; onEmpty: () => void; onWhy: () => void; onBack: () => void; onClose: () => void;
+  onStart: (typeId: string, structure: string | null, pilot?: string | null) => void; onEmpty: () => void; onWhy: () => void; onBack: () => void; onClose: () => void;
 }): ReactNode {
   const type = projectType(landing.project);
   const alt = projectType(landing.altProject);
@@ -51,7 +51,7 @@ export function ProjectLandingCard({ landing, said, t, theme, onStart, onEmpty, 
         </div>
         {!landing.blank && type && <ItMakes typeId={type.id} t={t} />}
         <div className="guide-card-act">
-          <button type="button" className="guide-start" data-guide-start onClick={() => (landing.blank || !type ? onEmpty() : onStart(type.id, structure))}>{t('guideStart')}</button>
+          <button type="button" className="guide-start" data-guide-start onClick={() => (landing.blank || !type ? onEmpty() : onStart(type.id, structure, landing.pick.preset))}>{t('guideStart')}</button>
         </div>
       </div>
       {!landing.blank && <div className="guide-or-head">{t('guideOr')}</div>}

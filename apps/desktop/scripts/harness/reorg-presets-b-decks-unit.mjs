@@ -87,7 +87,9 @@ function suite(M) {
     const missing = NEW_IDS.filter((id) => !byId[id]);
     const wrongRoom = SHEET.filter((d) => byId[d.id] && byId[d.id].room !== ROOM_BY_LINE[d.roomLine]).map((d) => d.id);
     const names = SHEET.filter((d) => byId[d.id] && T(byId[d.id].nameTerm) !== d.name).map((d) => d.id);
-    keep('REG', decks.length === 22 && missing.length === 0 && wrongRoom.length === 0 && names.length === 0 && new Set(decks.map((d) => d.id)).size === 22, JSON.stringify({ n: decks.length, missing, wrongRoom, names }));
+    // PARKED (PRESETS-B, Dec 1, the second wave: six decks join the 22; Fable, Dec 1 8:52 pm). The original, verbatim:
+    //>keep('REG', decks.length === 22 && missing.length === 0 && wrongRoom.length === 0 && names.length === 0 && new Set(decks.map((d) => d.id)).size === 22, JSON.stringify({ n: decks.length, missing, wrongRoom, names }));
+    keep('REG', decks.length === 28 && missing.length === 0 && wrongRoom.length === 0 && names.length === 0 && new Set(decks.map((d) => d.id)).size === 28, JSON.stringify({ n: decks.length, missing, wrongRoom, names }));
   }
 
   // DEAL: the deal question and its answers (D1), then every answer's cards in order

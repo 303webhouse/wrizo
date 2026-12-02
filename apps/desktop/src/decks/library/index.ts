@@ -20,6 +20,12 @@ import { pitchStoryDeck } from './pitchStory';
 import { logicModelDeck } from './logicModel';
 import { interviewNotesDeck } from './interviewNotes';
 import { memoryMapDeck } from './memoryMap';
+import { sourceMapDeck } from './sourceMap';
+import { factCheckLedgerDeck } from './factCheckLedger';
+import { collectionOrderDeck } from './collectionOrder';
+import { imageBankDeck } from './imageBank';
+import { comparableBooksDeck } from './comparableBooks';
+import { stakeholderMapDeck } from './stakeholderMap';
 import type { DeckDefinition, DeckRoom } from '../types';
 
 // the ship set: the six flagships plus Character Study, the threads demonstration. This array is the ONE place the set lives; every door (CreateProject.tsx, BoardEditor.tsx) reads it, never a hand-copied list. [index §1]
@@ -48,6 +54,13 @@ export const DECKS: DeckDefinition[] = [
   logicModelDeck,
   interviewNotesDeck,
   memoryMapDeck,
+  // PRESETS-B, the second wave (load-sheet-wave-2.md section 3): the six new decks
+  sourceMapDeck,
+  factCheckLedgerDeck,
+  collectionOrderDeck,
+  imageBankDeck,
+  comparableBooksDeck,
+  stakeholderMapDeck,
 ];
 
 // The catalog's own room order (fiction -> speculative -> screen -> academy

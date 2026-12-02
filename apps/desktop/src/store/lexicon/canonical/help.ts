@@ -140,4 +140,10 @@ export const CANONICAL_HELP = {
   helpCoverLogicModel: "The chain from what you put in to what changes.",
   helpCoverInterviewNotes: "One card for each person you spoke to.",
   helpCoverMemoryMap: "One card for each memory, with what you're not sure of.",
+  helpCoverSourceMap: "Who told you what, and who can back it up.",
+  helpCoverFactCheckLedger: "Every claim in the piece, and what proves it.",
+  helpCoverCollectionOrder: "Your poems laid out, so you can try a different order.",
+  helpCoverImageBank: "Things you noticed, kept until a poem wants them.",
+  helpCoverComparableBooks: "The books that sit beside yours on the shelf.",
+  helpCoverStakeholderMap: "Who decides, who influences, and what each needs to hear.",
 } satisfies Partial<Record<DeskTermId, string>>;

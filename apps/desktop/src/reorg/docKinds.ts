@@ -171,7 +171,29 @@ const FIRST_SLICE_PRESETS: readonly Preset[] = [
   std('treatment', 'creative', 'Treatment', ['Logline', 'The World', 'Characters', 'Act One', 'Act Two', 'Act Three', 'Tone']),
   std('how-to-guide', 'creative', 'How-To Guide', ['What You\'ll Be Able to Do', 'What You Need', 'Steps', 'If It Goes Wrong', 'What Next']),
 ];
-export const PRESETS: readonly Preset[] = [...LIVE_PRESETS, ...FIRST_SLICE_PRESETS];
+// THE SECOND WAVE (PRESETS-B, Dec 1; the load sheet load-sheet-wave-2.md section 2, copied by script; Fable, Dec 1 8:52 pm: "build the second wave", W1 to W7 accepted). Sixteen more presets, Sections only: each makes a Standard Page,
+// none a Screenplay Page, and none sets a Page Setup or chooses a Style Guide. A numbered Section ("Poem 1" to "Poem 5") is that many separate Sections. The Special Sections are the live ones (Title Page, Table of Contents,
+// Acknowledgements by name, and `S`, the sources Section wearing the style guide's word). W8: the sheet's grey questions are NOT loaded (a Section carries no placeholder, and Nick ruled no preset field, Nov 30 7:51 pm); the Sections only.
+// In the menu a group lists its live presets first, then the first slice, then these.
+const SECOND_WAVE_PRESETS: readonly Preset[] = [
+  std('investigation', 'web', 'Investigation', ['The Finding', 'How We Know', 'The Response', 'Why It Matters', 'How We Reported This']),
+  std('column', 'web', 'Column', ['The Hook', 'The Point', 'The Turn', 'The Landing']),
+  std('lesson-plan', 'academic', 'Lesson Plan', ['Goal', 'What They Already Know', 'Activity', 'Check', 'Next Time']),
+  std('series-bible', 'creative', 'Series Bible', ['Logline', 'The World', 'Characters', 'The Pilot', 'Season One', 'Future Seasons', 'Why Now']),
+  std('podcast-episode', 'creative', 'Podcast Episode', ['Cold Open', 'Intro', 'Segment 1', 'Segment 2', 'Segment 3', 'Outro']),
+  std('poetry-collection', 'creative', 'Poetry Collection', ['Title Page', 'Table of Contents', 'Poem 1', 'Poem 2', 'Poem 3', 'Poem 4', 'Poem 5', 'Notes', 'Acknowledgements']),
+  std('linked-stories', 'creative', 'Linked Stories', ['Title Page', 'Story 1', 'Story 2', 'Story 3', 'Story 4', 'Story 5', 'Acknowledgements']),
+  std('memoir-in-essays', 'creative', 'Memoir in Essays', ['Essay 1', 'Essay 2', 'Essay 3', 'Essay 4', 'Essay 5', 'Essay 6']),
+  std('nonfiction-book', 'creative', 'Nonfiction Book', ['Introduction', 'Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Conclusion', 'Notes', S]),
+  std('case-study', 'business', 'Case Study', ['The Client', 'The Challenge', 'What We Did', 'The Result', 'In Their Words']),
+  std('nonfiction-book-proposal', 'creative', 'Nonfiction Book Proposal', ['Overview', 'The Reader', 'Comparable Books', 'About the Author', 'Chapter Outline', 'Sample Chapter']),
+  std('cover-letter', 'business', 'Cover Letter', ['Why This Role', 'Why Me', 'The Ask']),
+  std('bio', 'business', 'Bio', ['Short', 'Long']),
+  std('project-brief', 'business', 'Project Brief', ['Goal', 'Audience', 'Scope', 'Deliverables', 'Timeline', 'Who Decides']),
+  std('press-release', 'business', 'Press Release', ['Headline', 'Dateline and Lead', 'Body', 'Quote', 'About', 'Contact']),
+  std('faq', 'business', 'FAQ', ['Question 1', 'Question 2', 'Question 3', 'Question 4', 'Question 5']),
+];
+export const PRESETS: readonly Preset[] = [...LIVE_PRESETS, ...FIRST_SLICE_PRESETS, ...SECOND_WAVE_PRESETS];
 
 /** The names of a preset's Parts under a style guide: the sources Part wears the style's word, and AP (which has none) leaves it out. */
 export function presetParts(preset: Preset, style: DocStyle): string[] {
