@@ -20,3 +20,8 @@
   .wz-back-asset:hover :is(.wz-back-beside, .wz-back-topart-wrap, .wz-links-x), .wz-back-asset:focus-within :is(.wz-back-beside, .wz-back-topart-wrap, .wz-links-x),
   .wz-back-boardhead:hover :is(.wz-back-beside, .wz-back-topart-wrap, .wz-back-openboard, .wz-links-x), .wz-back-boardhead:focus-within :is(.wz-back-beside, .wz-back-topart-wrap, .wz-back-openboard, .wz-links-x){ opacity:1; }
 }
+
+/* B4 (switching Sections is one document): a Front menu born open from the last Section stands still - no slide, and its handle does not glide into place (reorg/menuCarry.ts) */
+:root[data-theme] .wz-sliver[data-carried] .wz-sliver-panel > .wz-drawer-slide{ animation:none !important; }
+:root[data-theme] .wz-sliver[data-carried] .wz-sliver-grip{ transition:none !important; }
+:root[data-theme] .wz-sliver[data-carried] .wz-sliver-grip::before, :root[data-theme] .wz-sliver[data-carried] .wz-sliver-grip::after{ transition:none !important; }

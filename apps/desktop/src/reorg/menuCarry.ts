@@ -7,12 +7,16 @@ let shown: { open: boolean; tab: string } | null = null;
 let scrolled = 0;
 
 export function movingToSection(id: string): void { going = { id, at: Date.now() }; }
+/** She is between two Sections right now. */
+export function betweenSections(): boolean { return !!going && Date.now() - going.at < LIFE_MS; }
 export function noteFrontMenu(open: boolean, tab: string): void { shown = { open, tab }; }
 export function noteFrontScroll(top: number): void { scrolled = top; }
 export function frontScroll(): number { return scrolled; }
 
+/** Is this Page one she is moving to between Sections, just now? (What would greet a newly opened Page stays quiet for it.) */
+export function sectionMove(id: string): boolean { return !!going && going.id === id && Date.now() - going.at < LIFE_MS; }
+
 /** The open menu's tab, when this Page is the Section she is moving to and the menu was open; otherwise null. */
 export function frontCarry(id: string): { tab: string } | null {
-  if (!going || going.id !== id || Date.now() - going.at >= LIFE_MS || !shown?.open) return null;
-  return { tab: shown.tab };
+  return sectionMove(id) && shown?.open ? { tab: shown.tab } : null;
 }

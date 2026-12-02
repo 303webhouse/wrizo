@@ -26,7 +26,7 @@ const READ = `(() => {
   const solid = (el) => { let o = 1; for (let e = el; e; e = e.parentElement) { const s = getComputedStyle(e); o *= parseFloat(s.opacity); if (s.visibility === 'hidden' || s.display === 'none') o = 0; } return Math.round(o * 20) / 20; };
   const box = (sel) => { const el = document.querySelector(sel); if (!el) return null; const r = el.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height), solid(el)]; };
   return { open: document.querySelector('.wz-sliver')?.getAttribute('data-open') ?? null, tab: document.getElementById('wz-sliver-tab-parts')?.getAttribute('aria-selected') ?? null,
-    anims: [...new Set(document.getAnimations().filter((a) => a.playState === 'running' && a.effect?.target?.closest?.('.wz-sliver, .mode-page, [data-reorg-rail], .reorg-top')).map((a) => a.animationName || a.transitionProperty || 'script'))].filter((x) => !/caret|blink/i.test(x)).sort(),
+    anims: [...new Set(document.getAnimations().filter((a) => a.playState === 'running' && a.effect?.target?.closest?.('.wz-sliver, .mode-page, [data-reorg-rail], .reorg-top')).map((a) => (a.animationName || a.transitionProperty || 'script') + ' on ' + (a.effect.pseudoElement || '') + String(a.effect.target.className).split(' ')[0]))].filter((x) => !/caret|blink/i.test(x)).sort(),
     menu: box('.wz-sliver-panel'), page: box('.mode-page'), rail: box('[data-reorg-rail]'), top: box('.reorg-top') };
 })()`;
 // read every frame for 1.6 s, from just before the press
@@ -69,6 +69,7 @@ await withHarness(async (app) => {
     await app.emulateDpr(1, w, h);
     for (const [theme, name] of THEMES) {
       const tag = `[${name} ${w}]`;
+      await app.waitFor("typeof window.wrizoTheme === 'object' && !!window.wrizoTheme", { label: 'the theme seam', timeout: 20000 });
       await ev(`window.wrizoTheme.set('${theme}'); history.replaceState(null, '', '/?reorg=1#/'); null`);
       await app.reload();
       await app.waitFor("typeof window.wrizoCreateProject === 'function'", { label: 'the seams', timeout: 20000 });

@@ -212,6 +212,9 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
   // B4: her own move to another Section rebuilds the page view, so this menu is born as the last one stood (reorg/menuCarry.ts)
   const [carried] = useState(() => (front?.entry ? frontCarry(front.entry.id) : null));
   const [open, setOpen] = useState(!!startOpen || !!carried);
+  // born open from the last Section, it stands still (no slide, no handle gliding into place) until she shuts it
+  const [still, setStill] = useState(!!carried);
+  useEffect(() => { if (!open) setStill(false); }, [open]);
   const rootRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const panel = rootRef.current?.querySelector<HTMLElement>('.wz-sliver-panel');
@@ -385,7 +388,7 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
 
   return (
     // data-menus-dock / data-menus-handle are behaviour-free contract markers the menus probe binds to, so it keeps testing the invariant if class names change [Sliver §10]
-    <div className="wz-sliver" ref={rootRef} data-open={open ? 'true' : 'false'} data-menus-dock="">
+    <div className="wz-sliver" ref={rootRef} data-open={open ? 'true' : 'false'} data-carried={still ? '' : undefined} data-menus-dock="">
       <button
         type="button"
         data-menus-handle=""
