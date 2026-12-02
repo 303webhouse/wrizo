@@ -66,7 +66,7 @@ const looseWall = s.createJournalPage({ text: 'Loose page wall', pageType: 'boar
 s.addPageLink(loose.id, { bEntryId: looseWall.id });
 const rows = () => JSON.stringify([s.getJournalEntries(), s.getProjects(), s.getDrawers()]);
 
-scenario('PM-ONLY nothing yet: no phone card anywhere, no mark; her own cards, another Doc\'s and a Doc with no Board give none', () => {
+scenario('PM-ONLY her own card, a phone card on another Doc board, and a Doc with no Board give no mark here', () => {
   s.saveBoardBoxes(filed.id, [card('c-own', 'her own card', T(1))]);
   s.saveBoardBoxes(elsewhere.id, [card('n-theirs', 'a note for another Doc', T(2))]);
   const got = [m.hasUnseenPhoneCards(docPart), m.hasUnseenPhoneCards(otherPart) , m.hasUnseenPhoneCards(barePart)];
