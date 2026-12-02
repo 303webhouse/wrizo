@@ -238,7 +238,10 @@ const own = (f) => /\/nomad\/|nomad-v1\.css|nomadGate/.test(f);
 const stray = removed.filter(([f, l]) => !own(f) && l && !ALLOW_REMOVED.includes(l));
 // PARKED 2026-12-02 (Fable, Dec 2 1:08 am: NOMAD S1 added a fourth theme id, nomad, gated to a device that asked; the product is right, the check read the app as it was before it). The line as it stood, verbatim; live successor below:
 // ok('X1 the shared files lose only the allow-listed lines (Nomad is added, no other theme\'s cell changes)', stray.length === 0, stray.slice(0, 5).map(([f, l]) => `${f.split('/').pop()}: ${l.slice(0, 70)}`).join(' | '));
-ok('X1 [successor] the shared files S1 changed lose only the allow-listed lines (Nomad is added, no other theme\'s cell changes), read from S1\'s own commits, and the diff really was read', diff.length > 0 && removed.length > 0 && stray.length === 0, stray.slice(0, 5).map(([f, l]) => `${f.split('/').pop()}: ${l.slice(0, 70)}`).join(' | ') || `removed ${removed.length}`);
+// a shallow clone (the browserless job) does not hold S1's commits: there the read is the harness run's, which has the whole history; where the commits are here, an empty diff is a failure, not a pass
+const haveCommit = (sha) => { try { execFileSync('git', ['cat-file', '-e', sha + '^{commit}'], { cwd: REPO, stdio: 'ignore' }); return true; } catch { return false; } };
+const s1Readable = haveCommit(S1_BASE) && haveCommit(S1_TIP);
+ok('X1 [successor] the shared files S1 changed lose only the allow-listed lines (Nomad is added, no other theme\'s cell changes), read from S1\'s own commits, and the diff really was read (where those commits are in this checkout)', !s1Readable || (diff.length > 0 && removed.length > 0 && stray.length === 0), stray.slice(0, 5).map(([f, l]) => `${f.split('/').pop()}: ${l.slice(0, 70)}`).join(' | ') || `removed ${removed.length}${s1Readable ? '' : ' (S1 commits not in this checkout: read by the harness run)'}`);
 
 // ================= MUT: mutants, in memory =================
 if (css !== null && gateSrc !== null && themeSrc !== null) {
