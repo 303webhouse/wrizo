@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useWriteQuiet, WIRE_PROMPT_EVENT } from '../flux3/jackIn';
 import { useNavigate } from 'react-router-dom';
+import { usePhoneMark } from '../store/phoneMark';
 import { useDeskLexicon } from '../store/deskLexicon';
 import type { JournalEntry, Project, Fact } from '../types';
 import { generateId, getBinderPages, getJournalEntry, appendTutorMessage, advanceTutorCursor, isUnborn } from '../store/persistence';
@@ -189,6 +190,8 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText 
   const foldExport = tutorTheme !== 'machina';
   const exportTab = back && publishing && !foldExport;
   const rightTab: RightTab | 'plan' | 'export' = promptsOnly ? 'tutor' : exportOn && exportTab ? 'export' : planOn ? 'plan' : tabState;
+  // MOBILE-B (Send to Desk): a quiet dot on the Assets tab while a Board of this Doc holds a note from the phone she has not looked at yet; looking is device memory (store/phoneMark.ts)
+  const phoneMark = usePhoneMark(entry.id, open && rightTab === 'links');
   const setRightTab = (v: RightTab | 'plan' | 'export'): void => { if (promptsOnly) return; if (v === 'export') { setExportOn(true); return; } setExportOn(false); if (v === 'plan') setPlanOn(true); else { setPlanOn(false); setTabState(v); } };
   // the Back menu opens on ASSETS (the drawer is closed at mount, so nothing shows of the first render)
   useEffect(() => { if (back) setTabState('links'); }, []);   // eslint-disable-line react-hooks/exhaustive-deps
@@ -881,7 +884,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText 
 
   // the right drawer's tab row: TUTOR | the theme's links word (from the lexicon); its "?" is the shared HelpButton [Tutor §33]
   const arborRightTabs: DrawerTabsConfig<RightTab | 'board'> | undefined = arbor2 ? {
-    items: [{ id: RIGHT_TABS[0], label: t('tutorTabTutor') }, { id: RIGHT_TABS[1], label: t('drawerLinks') }, { id: 'board', label: t('railBoard') }],
+    items: [{ id: RIGHT_TABS[0], label: t('tutorTabTutor') }, { id: RIGHT_TABS[1], label: t('drawerLinks'), mark: phoneMark }, { id: 'board', label: t('railBoard') }],
     // ARBOR v2 MOCKUP r18 (the Wrizors, Nov 4: a stray "?" stood in the room beside the GRAFTS folder tab): the Grafts "?" is drawn on the Grafts
     // pane's own first row instead (ConnectionsDrawerPanel's `help`), inside the drawer
     value: rightTab === 'links' && arborBoard ? 'board' : (rightTab === 'plan' || rightTab === 'export' ? RIGHT_TABS[0] : rightTab),
@@ -889,12 +892,12 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText 
     label: t('drawerRightTabsLabel'),
   } : undefined;
   const rightTabs: DrawerTabsConfig<RightTab | 'plan' | 'export'> = back ? {
-    items: [{ id: 'plan' as const, label: t('reorgBackPlan'), locked: sprint, lockedNote: 'wz-sprint-note' }, { id: RIGHT_TABS[1], label: t('drawerLinks'), locked: sprint, lockedNote: 'wz-sprint-note' }, { id: RIGHT_TABS[0], label: t('tutorTabTutor') }, ...(exportTab ? [{ id: 'export' as const, label: t('reorgBackExport') }] : [])].filter((tab) => !inJournal || tab.id === RIGHT_TABS[0]),   // the Journal: Feedback only, so SideDrawer draws no tab row (never a single lonely tab)
+    items: [{ id: 'plan' as const, label: t('reorgBackPlan'), locked: sprint, lockedNote: 'wz-sprint-note' }, { id: RIGHT_TABS[1], label: t('drawerLinks'), mark: phoneMark, locked: sprint, lockedNote: 'wz-sprint-note' }, { id: RIGHT_TABS[0], label: t('tutorTabTutor') }, ...(exportTab ? [{ id: 'export' as const, label: t('reorgBackExport') }] : [])].filter((tab) => !inJournal || tab.id === RIGHT_TABS[0]),   // the Journal: Feedback only, so SideDrawer draws no tab row (never a single lonely tab)
     value: rightTab,
     onChange: setRightTab,
     label: t('reorgBackTabsLabel'),
   } : {
-    items: [{ id: RIGHT_TABS[0], label: t('tutorTabTutor') }, { id: RIGHT_TABS[1], label: t('drawerLinks') }],
+    items: [{ id: RIGHT_TABS[0], label: t('tutorTabTutor') }, { id: RIGHT_TABS[1], label: t('drawerLinks'), mark: phoneMark }],
     notes: { links: <HelpButton helpKey="helpGrafts" subjectLabel={t('drawerLinks')} /> },
     value: rightTab,
     onChange: setRightTab,

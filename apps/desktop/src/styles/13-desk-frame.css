@@ -863,6 +863,9 @@ html[data-wz-writing='true'] .chrome-handle{ opacity:0 !important; }   /* still 
 /* THE TAB ROW: the chosen tab and the drawer's arrow tab both mark where you are, so both are olive; brass stays for action controls [desk-frame §35] */
 .wz-drawer-tabbar{ position:relative; padding:14px 14px 0; }
 .wz-drawer-tabs{ display:flex; gap:6px; }
+/* the quiet dot on a tab with something new behind it (the Assets tab, a note from the phone): absolute, so the tab and the page never move */
+.wz-drawer-tab[data-mark='true']{ position:relative; }
+.wz-drawer-tab[data-mark='true']::after{ content:''; position:absolute; top:4px; right:4px; width:5px; height:5px; border-radius:50%; background:currentColor; opacity:.75; pointer-events:none; }
 .wz-drawer-tab{ flex:1; height:26px; padding:0; background:none; border:1px solid var(--ink-border); border-radius:0;
   color:var(--text-mid); font-family:var(--font-ui); font-size:10.5px; letter-spacing:.12em; text-transform:uppercase;
   cursor:pointer; transition:color .15s ease, border-color .15s ease; }
