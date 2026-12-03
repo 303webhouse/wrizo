@@ -1034,10 +1034,10 @@ function PageEditorView({ id }: { id: string }) {
           style={{ position: 'absolute', top: warm.rect.top, left: warm.rect.left, width: warm.rect.width, height: warm.rect.height }}
         />
       )}
-      {/* the ink stratum paints OVER the text (a later sibling: ink under type would be hidden). It renders in every mode, since the ink is the page's, framed only (below 1100px the page keeps its pre-ink terms). Mode varies permission, not presence (`inkPermission`); both canvases stay pointer-events:none and routing belongs to the sheet. [PageEditor §15] */}
-      {framed && (
+      {/* the ink stratum paints OVER the text (a later sibling: ink under type would be hidden). It renders in every mode, since the ink is the page's. Below 1100px there is no pen: saved ink is shown, inert, and a page without any stays as it was. Mode varies permission, not presence (`inkPermission`); both canvases stay pointer-events:none and routing belongs to the sheet. [PageEditor §15] */}
+      {(framed || strokes.length > 0) && (
         <InkLayer
-          permission={inkPermission}
+          permission={framed ? inkPermission : 'inert'}
           sheetRef={inkSheetRef}
           strokes={strokes}
           onCommit={persistStrokes}
