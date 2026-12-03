@@ -7,8 +7,9 @@ import { apiSync } from '../store/api';
 import { getCurrentUser } from '../store/currentUser';
 import { isSignedOutHere } from '../store/signedOutHere';
 import { deliverNote } from './addNote';
+import { sendWaitingFiles, waitingFiles, fileIdOf } from '../store/files';
 import type { Stroke } from '../types';
-import { createNoteQueue, wipeAllWaiting, type QueueStorage, type WaitingNote, type NoteTarget } from './noteQueue';
+import { createNoteQueue, wipeAllWaiting, type NotePhoto, type QueueStorage, type WaitingNote, type NoteTarget } from './noteQueue';
 
 const storage = (): QueueStorage | null => { try { return window.localStorage; } catch { return null; } };
 
@@ -42,6 +43,10 @@ const writtenHere = (id: string): boolean => !!getJournalEntryIncludingDeleted(i
 /** Send one note. Rejects (and so leaves the note waiting) unless the account holds it at the end. */
 export async function sendOne(note: WaitingNote): Promise<void> {
   await stillHers(note.account);
+  if (note.file) {   // the picture is up before the Card that names it
+    await sendWaitingFiles();
+    if (waitingFiles().some((f) => f.id === fileIdOf(note.file!))) throw new Error('the photo is not up yet');
+  }
   const triedBefore = writtenHere(note.id);                       // written here on an earlier try, and never heard to have arrived
   await syncOnce();                                               // anything of hers still unsent goes first, and the desk's changes come down
   const held = await accountHolds(note.id);                       // throws with no signal, and then NOTHING is written on the phone
@@ -67,11 +72,11 @@ export async function sendOne(note: WaitingNote): Promise<void> {
 }
 
 /** Write a note (kept on the phone at once), then try to send it. Null: it could NOT be kept (no account or no storage), and the caller must keep her words on the screen. */
-export function writeNote(text: string, to: NoteTarget): WaitingNote | null {
+export function writeNote(text: string, to: NoteTarget, photo?: NotePhoto): WaitingNote | null {
   const q = queueForSignedIn();
   if (!q) return null;
   let note: WaitingNote | null;
-  try { note = q.make(text, to); } catch { return null; }   // storage full or refused
+  try { note = q.make(text, to, undefined, photo); } catch { return null; }   // storage full or refused
   if (note) void sendWaiting();
   return note;
 }

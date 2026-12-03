@@ -1281,6 +1281,7 @@ export function BoardEditor({ id }: { id: string }) {
                   boxId={box.id}
                   initialText={box.text ?? ''}
                   textMarks={box.textMarks}
+                  file={box.file}
                   measureRef={measureRef}
                   sourceEntryId={box.sourceEntryId}
                   typeStyle={cardTypeStyle(box.fontFace, box.fontSize)}

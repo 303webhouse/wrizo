@@ -17,6 +17,9 @@ import { titleOfText } from '../reorg/backMenu/planOps';
 import { markdownToHtml, plainToHtml } from '../reorg/publishingHtml';
 import type { Box } from '../types';
 import { Icon, type IconName } from './icons';
+import { redrawPhoto, PHOTO_NAME, type Photo } from './photo';
+import { addFile, startFiles } from '../store/files';
+import { useFileUrl } from '../store/useFileUrl';
 import { whoIsHere, type Who } from './session';
 import { sendWaiting, waitingNotes, writeNote } from './sendNote';
 import { ACCOUNT_POINTER_KEY, type WaitingNote, type NoteTarget } from './noteQueue';
@@ -116,6 +119,7 @@ export function Companion(): ReactNode {
       if (!live) return;
       setWho(w);
       if (w.state !== 'authed') return;
+      startFiles();   // photos that waited on this phone go up, now and whenever the signal returns
       refreshWaiting();
       me = w.user.id;
       if (w.online) { void startSync(); pins(); dress(); }
@@ -273,7 +277,7 @@ function WaitingList({ t, notes }: { t: T; notes: WaitingNote[] }): ReactNode {
     <ul className="mc-list mc-waiting" aria-label={t('mobileWaiting')}>
       {notes.map((n) => (
         <li key={n.id} className="mc-note" data-waiting={n.id}>
-          <span className="mc-note-text">{!n.text && n.strokes ? t('mobileSketch') : n.text.length > 90 ? n.text.slice(0, 90) + '…' : n.text}</span>
+          <span className="mc-note-text">{!n.text && n.strokes ? t('mobileSketch') : !n.text && n.file ? t('mobilePhoto') : n.text.length > 90 ? n.text.slice(0, 90) + '…' : n.text}</span>
           <span className="mc-mark"><Icon name="waiting" size={14} stroke={2} />{t('mobileWaiting')}</span>
         </li>
       ))}
@@ -438,6 +442,11 @@ function CardWords({ text }: { text: string }): ReactNode {
   const rest = at < 0 ? '' : text.slice(at + 1);
   return rest.trim() ? <><b className="mc-card-name">{text.slice(0, at)}</b><span className="mc-card-body">{rest}</span></> : <span className="mc-card-body">{text}</span>;
 }
+/** A card's photo, where it has one. */
+function CardPhoto({ t, file }: { t: T; file: string }): ReactNode {
+  const src = useFileUrl(file);
+  return src ? <img className="mc-card-photo" src={src} alt={t('mobilePhoto')} /> : null;
+}
 const cardEdge = (boardId: string, boxId: string) => { const c = cardColour(boardId, boxId); return c ? { borderTopColor: c } : undefined; };
 
 function Board({ t, words, route, waiting }: { t: T; words: Words; route: Extract<Route, { at: 'board' }>; waiting: WaitingNote[] }): ReactNode {
@@ -458,7 +467,7 @@ function Board({ t, words, route, waiting }: { t: T; words: Words; route: Extrac
       <div className="mc-body mc-boardroom">
         {mine.length > 0 && <WaitingList t={t} notes={mine} />}
         <ul className={route.as === 'wall' ? 'mc-wall' : 'mc-list'}>
-          {cards.map((c) => <li key={c.id}><button type="button" className="mc-card" style={cardEdge(b.id, c.id)} data-card={c.id} onClick={() => go('card', b.id, c.id)}><CardWords text={cardText(c) || words.untitled} /></button></li>)}
+          {cards.map((c) => <li key={c.id}><button type="button" className="mc-card" style={cardEdge(b.id, c.id)} data-card={c.id} onClick={() => go('card', b.id, c.id)}>{c.file && <CardPhoto t={t} file={c.file} />}{(!c.file || cardText(c)) && <CardWords text={cardText(c) || words.untitled} />}</button></li>)}
         </ul>
         {cards.length + mine.length === 0 && <Nothing t={t} />}
       </div>
@@ -474,7 +483,7 @@ function Card({ t, words, board, box }: { t: T; words: Words; board: string; box
       <Head t={t} title={t('mobileCard')} sub={b ? boardName(b, words.untitled) : undefined} />
       <div className="mc-body mc-boardroom">
         {!c && <Nothing t={t} />}
-        {c && c.kind === 'text' && <div className="mc-card mc-card-open" style={cardEdge(board, box)}><CardWords text={c.text ?? ''} /></div>}
+        {c && c.kind === 'text' && <div className="mc-card mc-card-open" style={cardEdge(board, box)}>{c.file && <CardPhoto t={t} file={c.file} />}<CardWords text={c.text ?? ''} /></div>}
         {c && c.kind === 'page-pin' && <button type="button" className="mc-card" onClick={() => c.entryId && go('doc', c.entryId, 'read')}><CardWords text={cardText(c)} /></button>}
       </div>
     </>
@@ -496,6 +505,20 @@ function AddSheet({ t, words, defaultBoard, defaultDoc, onSketch, onClose, onSen
   // choosing a Doc: its own connected Boards (one lands at once; several are listed; none says so). Never a Mobile Board made for a Doc.
   const [inDoc, setInDoc] = useState<string | null>(deskPlaces && deskPlaces.kind !== 'one' ? defaultDoc : null);
   const sent = useRef(false);
+  // A PHOTO (step 4): redrawn here before anything else, shown, and sent to a Board only (a Journal Page has nowhere to keep it)
+  const picker = useRef<HTMLInputElement | null>(null);
+  const [photo, setPhoto] = useState<(Photo & { url: string }) | null>(null);
+  const [photoSays, setPhotoSays] = useState<DeskTermId | null>(null);
+  useEffect(() => () => { if (photo) URL.revokeObjectURL(photo.url); }, [photo]);
+  const needsBoard = !!photo && place.kind !== 'board';
+  const picked = async (file: File | undefined) => {
+    if (!file) return;
+    setPhotoSays(null);
+    const drawn = await redrawPhoto(file);
+    if (!drawn) { setPhoto(null); setPhotoSays('mobilePhotoUnreadable'); return; }
+    setPhoto({ ...drawn, url: URL.createObjectURL(drawn.blob) });
+    if (place.kind !== 'board') { setInDoc(null); setChoosing(true); }
+  };
   const boards = choosing ? allBoardLines(words.untitled).filter((b) => !b.plan) : [];   // a Plan is read only on the phone: a note is never sent to one
   const docs = choosing ? docLines(words.untitled) : [];
   const docPlaces = inDoc ? placesFor(inDoc) : null;
@@ -507,10 +530,18 @@ function AddSheet({ t, words, defaultBoard, defaultDoc, onSketch, onClose, onSen
   const nameOf = (id: string) => boardName(getJournalEntry(id), words.untitled);
   const placeName = place.kind === 'board' ? nameOf(place.id) : words.notebook;
   const note = noteText(title, text);
-  const send = () => {
-    if (!note.trim() || sent.current) return;
+  const nothing = !note.trim() && !photo;
+  const send = async () => {
+    if (nothing || needsBoard || sent.current) return;
     sent.current = true;   // two taps on Send are one note
-    if (writeNote(note, place)) { lastPlace = place.kind === 'board' ? place : null; onSent(); } else { sent.current = false; setNotKept(true); }   // not kept: her words stay on the screen
+    let attached: { file: string; tall: number } | undefined;
+    if (photo) {   // the file store holds it on this phone until it is up
+      setPhotoSays(null);
+      const added = await addFile(photo.blob, PHOTO_NAME);
+      if ('why' in added) { sent.current = false; setPhotoSays(added.why === 'full' ? 'mobilePhotoFull' : added.why === 'unreadable' ? 'mobilePhotoUnreadable' : 'mobilePhotoFailed'); return; }
+      attached = { file: added.ref, tall: photo.height / photo.width };
+    }
+    if (writeNote(note, place, attached)) { lastPlace = place.kind === 'board' ? place : null; onSent(); } else { sent.current = false; setNotKept(true); }   // not kept: her words stay on the screen
   };
   const boardRow = (id: string) => <li key={id}><button type="button" className="mc-row mc-line" data-place={id} aria-pressed={place.kind === 'board' && place.id === id} onClick={() => choose({ kind: 'board', id })}><Icon name="board" /><Named name={nameOf(id)} /></button></li>;
   return (
@@ -519,22 +550,27 @@ function AddSheet({ t, words, defaultBoard, defaultDoc, onSketch, onClose, onSen
         <div className="mc-sheet-top">
           <label className="mc-label" htmlFor="mc-note">{t('mobileNote')}</label>
           {/* only while the note is empty: leaving for the pad never drops words she typed */}
-          {onSketch && !title && !text && <button type="button" className="mc-btn mc-sketch-door" data-sketch onClick={onSketch}>{t('mobileSketch')}</button>}
+          {onSketch && !title && !text && !photo && <button type="button" className="mc-btn mc-sketch-door" data-sketch onClick={onSketch}>{t('mobileSketch')}</button>}
           <button type="button" className="mc-ib" data-sheet-back aria-label={t('mobileClose')} onClick={onClose}><Icon name="x" /></button>
         </div>
         <div className="mc-sheet-scroll">
           <input id="mc-title" type="text" className="mc-title" value={title} placeholder={t('mobileTitleHint')} aria-label={t('mobileTitle')} enterKeyHint="next" autoComplete="off"
             onChange={(e) => setTitle(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); body.current?.focus(); } }} />
           <textarea ref={body} id="mc-note" className="mc-text" rows={5} value={text} onChange={(e) => setText(e.target.value)} autoFocus aria-label={t('mobileNoteLabel')} />
+          <input ref={picker} type="file" accept="image/*" data-photo-input hidden onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; void picked(file); }} />
+          {photo
+            ? <div className="mc-photo"><img data-photo-preview src={photo.url} alt={t('mobilePhoto')} /><button type="button" className="mc-btn" data-photo-remove onClick={() => setPhoto(null)}>{t('mobileRemovePhoto')}</button></div>
+            : <button type="button" className="mc-btn mc-photo-door" data-photo onClick={() => picker.current?.click()}>{t('mobileAddPhoto')}</button>}
+          {photoSays && <p role="alert">{t(photoSays)}</p>}
           <div className="mc-h2">{t('mobileSendTo')}</div>
-          <button type="button" className="mc-dest" data-change aria-expanded={choosing} onClick={() => { setInDoc(null); setChoosing((c) => !c); }}>
+          {needsBoard ? <p className="mc-dim" data-photo-place>{t('mobilePhotoPlace')}</p> : <button type="button" className="mc-dest" data-change aria-expanded={choosing} onClick={() => { setInDoc(null); setChoosing((c) => !c); }}>
             {place.kind === 'board' ? <Icon name="board" /> : <Rule />}
             <span className="mc-tx"><b data-send-to>{placeName}</b>{place.kind === 'board' && <span className="mc-where">{t('mobileBoard')}</span>}</span>
             <u>{t('mobileChange')}</u>
-          </button>
+          </button>}
           {choosing && !inDoc && (
             <div className="mc-pick">
-              <ul className="mc-list"><li><button type="button" className="mc-row mc-line" data-place="journal" aria-pressed={place.kind !== 'board'} onClick={() => choose({ kind: 'unfiled' })}><Rule /><Named name={words.notebook} /></button></li></ul>
+              {!photo && <ul className="mc-list"><li><button type="button" className="mc-row mc-line" data-place="journal" aria-pressed={place.kind !== 'board'} onClick={() => choose({ kind: 'unfiled' })}><Rule /><Named name={words.notebook} /></button></li></ul>}
               <h2 className="mc-h2">{t('mobileDocs')}</h2>
               <ul className="mc-list">{docs.map((d) => <li key={d.id}><button type="button" className="mc-row mc-line" data-place-doc={d.id} onClick={() => pickDoc(d.id)}><Rule /><Named name={d.name} /></button></li>)}</ul>
               <h2 className="mc-h2">{t('mobileBoards')}</h2>
@@ -553,14 +589,14 @@ function AddSheet({ t, words, defaultBoard, defaultDoc, onSketch, onClose, onSen
                 <>
                   <p className="mc-dim">{t('mobileDocNoBoard')}</p>
                   <button type="button" className="mc-btn" onClick={() => setInDoc(null)}>{t('mobileBoards')}</button>
-                  <button type="button" className="mc-btn" data-to-journal onClick={() => choose({ kind: 'unfiled' })}>{words.notebook}</button>
+                  {!photo && <button type="button" className="mc-btn" data-to-journal onClick={() => choose({ kind: 'unfiled' })}>{words.notebook}</button>}
                 </>
               )}
             </div>
           )}
         </div>
         {notKept && <p role="alert">{t('mobileNotKept')}</p>}
-        <button type="button" className="mc-btn mc-solid" data-send disabled={!note.trim()} onClick={send}>{t('mobileSend')}</button>
+        <button type="button" className="mc-btn mc-solid" data-send disabled={nothing || needsBoard} onClick={() => void send()}>{t('mobileSend')}</button>
       </div>
     </div>
   );

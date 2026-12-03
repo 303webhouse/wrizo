@@ -59,3 +59,5 @@
 +   // are kept in this thread. General talk is held in memory for the visit and never reaches this record (store/tutorTalk.ts). Both fields are optional, so an older thread reads exactly as before.
 +   kind?: 'feedback';
 +   lens?: string;
+# PHONE PHOTOS (MOBILE-B step 4; Fable, Dec 3, 4:22 am): Box.file, one optional file:<id> on a text card, inside boxes; no column.
++   file?: string;      // kind 'text' — a photo in the file store, `file:<id>` (store/files.ts); her words are its caption. Additive inside `boxes`, absent on every other card (Fable, Dec 3, 4:22 am)

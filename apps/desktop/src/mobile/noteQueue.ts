@@ -13,10 +13,14 @@ export interface WaitingNote {
   id: string;            // made on the phone at write time; the Card's own id when it lands
   text: string;
   strokes?: Stroke[];    // a drawing (Sketch): then the words are empty
+  file?: string;         // a photo, already handed to the file store (`file:<id>`); the words are its caption
+  tall?: number;         // the photo's height over its width, so its Card is born the right shape
   to: NoteTarget;
   madeAt: string;        // ISO
   account: string;       // whose note it is
 }
+
+export interface NotePhoto { file: string; tall: number }
 
 /** The part of the browser's Storage the queue uses (so a check can hand it a stand-in). */
 export interface QueueStorage {
@@ -70,9 +74,9 @@ export function createNoteQueue({ storage, account }: { storage: QueueStorage; a
   };
 
   /** She writes a note: it gets its id now and is kept at once (so a dropped signal or a reload cannot lose it). A blank note is not a note. */
-  function make(text: string, to: NoteTarget, strokes?: Stroke[]): WaitingNote | null {
-    if (blank(text, strokes)) return null;
-    const note: WaitingNote = { id: makeNoteId(), text, ...(strokes?.length ? { strokes } : {}), to, madeAt: new Date().toISOString(), account };
+  function make(text: string, to: NoteTarget, strokes?: Stroke[], photo?: NotePhoto): WaitingNote | null {
+    if (blank(text, strokes) && !photo) return null;
+    const note: WaitingNote = { id: makeNoteId(), text, ...(strokes?.length ? { strokes } : {}), ...(photo ? { file: photo.file, tall: photo.tall } : {}), to, madeAt: new Date().toISOString(), account };
     write(read().concat([note]));
     return note;
   }

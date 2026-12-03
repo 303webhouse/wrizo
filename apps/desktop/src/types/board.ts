@@ -120,6 +120,7 @@ export interface Box {
   z: number;
   groupId?: string;
   text?: string;      // kind 'text'
+  file?: string;      // kind 'text' — a photo in the file store, `file:<id>` (store/files.ts); her words are its caption. Additive inside `boxes`, absent on every other card (Fable, Dec 3, 4:22 am)
   // a TEXT card's own face and size (the options live in the card's tool strip; the default is the everyday font). Additive inside `boxes` (jsonb), zero schema, and ABSENT on every card that never chose. [index §7]
   fontFace?: StoredFace;
   fontSize?: number;  // points; read through the default 11 (= today's card rendering)
