@@ -8,6 +8,7 @@
 //   L6  the contact: GET /auth/contact; a plain address comes back, and everything else (a refusal, no network, a missing field, a non-address, an object) comes back as nothing; the contact line says nothing when there is none
 //   L7  the wiring: /privacy and /terms are plain routes (no sign-in needed); the create-account face carries the consent line with both links; Settings carries both links; the delete box says who to write to, only when there is an address
 //   L8  every new word is declared in the term list, the words and the declared-new file, and names no Write noun
+//   L11 the notice says sign-out asks the browser to forget its kept copies (it asks; not every browser obeys), and both sign-out routes of the server really send the header that asks it
 // Mutants (each asserted to have LANDED and to turn its own check red): ML1 a legal word in the text; ML2 an address in the text; ML3 a contact reader that returns whatever it is given; ML4 the kept-days fact changed to 7.
 // Run: node scripts/harness/legal-pages-unit.mjs   (from apps/desktop)
 import fs from 'node:fs';
@@ -39,7 +40,11 @@ const NAMES = {
   L5: 'L5 the buttons the text names are the exact words on the Settings buttons',
   L9: 'L9 the notice names drawings and handwriting, and says what a stroke keeps (types/board.ts)',
   L10: 'L10 the notice covers everything the server adds to an account (migrate.ts), the words-written total and themes opened among it',
+  L11: 'L11 the notice says sign-out asks the browser to forget its kept copies, and both of the server\'s sign-outs ask it',
 };
+// TRUST (Fable, Dec 3, 7:51 am): his wording: sign-out "asks your browser to forget its kept copies", never that it always does.
+const authSrc = srcR('apps/server/src/auth.ts') || '';
+const accountSrc = srcR('apps/server/src/accountRoutes.ts') || '';
 
 // TRUST T4 mend 6 (Fable, Dec 3, 3:18 am): every column the migrations add to `users`, and the words in the notice that cover it. A new column fails L10 until someone has read the notice and named it here.
 // The three alpha_ columns are Q5's, whose own section covers them; a column is only asked about when migrate.ts really adds it.
@@ -57,7 +62,7 @@ const STROKE_LOOK = ['eraser', 'tip', 'nib', 'ink', 'size', 'hex', 'alpha', 'pre
 const boardSrc = srcD('types/board.ts') || '';
 const fieldsOf = (src, name) => { const m = new RegExp(`export interface ${name} \\{([\\s\\S]*?)\\n\\}`).exec(src); return m ? [...m[1].replace(/\/\/[^\n]*/g, '').matchAll(/^\s*(\w+)\??:/gm)].map((x) => x[1]) : []; };
 
-function suite(factsSrc, textSrc, typesSrc = boardSrc, schemaSrc = migrateSrc) {
+function suite(factsSrc, textSrc, typesSrc = boardSrc, schemaSrc = migrateSrc, logoutSrc = authSrc) {
   const R = {};
   const run = (k, fn) => { try { R[k] = fn(); } catch (e) { R[k] = { pass: false, detail: 'THREW ' + String(e.message).slice(0, 160) }; } };
   const F = load(factsSrc);
@@ -115,6 +120,12 @@ function suite(factsSrc, textSrc, typesSrc = boardSrc, schemaSrc = migrateSrc) {
     const unsaid = columns.filter((c) => c in ACCOUNT_COLUMN_WORDS && !p.includes(ACCOUNT_COLUMN_WORDS[c]));
     return { pass: said && columns.includes('words_written') && columns.includes('themes_opened') && unknown.length === 0 && unsaid.length === 0, detail: J({ said, columns: columns.length, unknown, unsaid }) };
   });
+  run('L11', () => {
+    const said = joined(T.PRIVACY).includes('When you sign out, Wrizo removes that copy from the device. It also asks your browser to forget its kept copies.');
+    const asks = (src) => (src.match(/res\.setHeader\('Clear-Site-Data', '"cache"'\)/g) ?? []).length;
+    const server = { logout: asks(logoutSrc), delete: asks(accountSrc) };
+    return { pass: said && server.logout === 1 && server.delete === 1, detail: J({ said, server }) };
+  });
   return R;
 }
 
@@ -122,7 +133,7 @@ const NEW_KEYS = ['authConsentLead', 'authConsentTerms', 'authConsentAnd', 'auth
 const factsSrc = srcD('store/legalFacts.ts'); const textSrc = srcD('store/legalText.ts'); const contactSrc = srcD('store/contact.ts');
 if (!factsSrc || !textSrc || !contactSrc) {
   for (const k of Object.keys(NAMES)) ok(NAMES[k], false, 'store/legalFacts.ts, legalText.ts or contact.ts missing');
-  for (const n of ['L6 the contact: a plain address in, everything else is nothing', 'L7 the wiring: routes, consent line, Settings links, the delete box', 'L8 every new word is declared in three places and names no Write noun', 'ML1 (mutant) a legal word is flagged (LANDED)', 'ML2 (mutant) an address in the text is flagged (LANDED)', 'ML3 (mutant) a contact reader that returns whatever it is given is flagged (LANDED)', 'ML4 (mutant) the kept-days fact changed to 7 is flagged (LANDED)', 'ML5 (mutant) a stroke that starts keeping a new thing is flagged (LANDED)', 'ML6 (mutant) an account that starts keeping a new thing is flagged (LANDED)']) ok(n, false, 'files missing');
+  for (const n of ['L6 the contact: a plain address in, everything else is nothing', 'L7 the wiring: routes, consent line, Settings links, the delete box', 'L8 every new word is declared in three places and names no Write noun', 'ML1 (mutant) a legal word is flagged (LANDED)', 'ML2 (mutant) an address in the text is flagged (LANDED)', 'ML3 (mutant) a contact reader that returns whatever it is given is flagged (LANDED)', 'ML4 (mutant) the kept-days fact changed to 7 is flagged (LANDED)', 'ML5 (mutant) a stroke that starts keeping a new thing is flagged (LANDED)', 'ML6 (mutant) an account that starts keeping a new thing is flagged (LANDED)', 'ML7 (mutant) a sign-out that stops asking is flagged (LANDED)']) ok(n, false, 'files missing');
 } else {
   const R = suite(factsSrc, textSrc);
   for (const k of Object.keys(NAMES)) ok(NAMES[k], R[k].pass, R[k].detail);
@@ -164,6 +175,8 @@ if (!factsSrc || !textSrc || !contactSrc) {
   ok('ML5 (mutant) a stroke that starts keeping a new thing: L9 turns red (LANDED)', grown !== boardSrc && suite(factsSrc, textSrc, grown).L9.pass === false, J({ turnedRed: 'L9' }));
   const wider = `${migrateSrc}\nawait pool.query(\`alter table users add column if not exists favourite_pen text\`);`;
   ok('ML6 (mutant) an account that starts keeping a new thing: L10 turns red (LANDED)', suite(factsSrc, textSrc, boardSrc, wider).L10.detail.includes('favourite_pen'), J({ turnedRed: 'L10' }));
+  const quiet = authSrc.replace(`res.setHeader('Clear-Site-Data', '"cache"');`, '');
+  ok('ML7 (mutant) a sign-out that stops asking: L11 turns red (LANDED)', quiet !== authSrc && suite(factsSrc, textSrc, boardSrc, migrateSrc, quiet).L11.pass === false, J({ turnedRed: 'L11' }));
   // ML3 on the contact reader
   if (!contactSrc.includes('return isAddress(raw) ? raw : null;')) ok('ML3 (mutant) a contact reader that returns whatever it is given is flagged (LANDED)', false, 'mutation point not found');
   else { let rm; try { rm = await contactSuite(load(contactSrc.replace('return isAddress(raw) ? raw : null;', 'return (raw as string) ?? null;'))); } catch (e) { rm = { pass: false }; } ok('ML3 (mutant) a contact reader that returns whatever it is given is flagged: L6 turns red (LANDED)', rm.pass === false, ''); }
