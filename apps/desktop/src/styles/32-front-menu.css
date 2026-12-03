@@ -17,6 +17,8 @@
 /* the foot: Find at its left and the three dots at its right, on one line at the foot of the menu, with nothing blank below them */
 :root[data-theme] .wz-sliver-panel > .wz-drawer-slide:has(.wz-front-find){ display:flex; flex-direction:column; }
 :root[data-theme] .wz-sliver-panel > .wz-drawer-slide:has(.wz-front-find) > .wz-sliver-instruments{ margin-top:auto; padding:8px 14px 10px; }
+/* it stays in sight on a long Text tab (Machina's, with Page setup): pinned to the menu's foot while its three-dot menu is shut */
+:root[data-theme] .wz-sliver-panel > .wz-drawer-slide:has(.wz-front-find) > .wz-sliver-instruments:not(:has(.wz-sliver-instruments-panel)){ position:sticky; bottom:0; z-index:3; background:var(--desk-ground); }
 :root[data-theme] .wz-sliver-instruments-head:has(> .wz-front-find){ justify-content:flex-start; gap:8px; }
 :root[data-theme] .wz-sliver-instruments-head:has(> .wz-front-find) > .wz-sliver-instruments-row{ margin-left:auto; }
 :root[data-theme] .wz-sliver-instruments-head:has(> .wz-front-find) > .wz-sliver-instruments-modes:empty{ display:none; }
