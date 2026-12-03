@@ -147,6 +147,12 @@ export const CANONICAL_CHROME = {
   inkSelectLoop: 'Loop',
   inkSelectCopy: 'Copy',
   inkSelectDelete: 'Delete',
+  // VISUAL 2.4: Studio's Shapes row (ink-tab-plan's own words)
+  inkRowShapes: 'Shapes',
+  inkShapeLine: 'Line',
+  inkShapeArrow: 'Arrow',
+  inkShapeBox: 'Box',
+  inkShapeCircle: 'Circle',
   // VISUAL 2.7: Export at the INK tab's foot (ink-tab-plan's own words)
   inkExport: 'Export',
   inkExportShown: 'As shown',

@@ -1,5 +1,7 @@
 import type { MutableRefObject } from 'react';
 import { darkSheetInk, inkColor, nearestNib, nibWidth, renderStroke, strokeColor, thinStraight } from '../../store/ink';
+import { roundEnd, shapeStroke } from '../../store/inkShape';
+import { inkToolNow } from './inkTool';
 import type { Stroke, StrokePoint } from '../../types';
 import { inkOriginY, paintBox, paintCommitted, syncCanvas, type InkPen } from '../InkStratum';
 import { inMargin, outsideColumn, paintMargins, paperOf } from './inkMargins';
@@ -28,6 +30,7 @@ export interface CaptureHost {
 // deliberate step is taken exactly. The stroke still ends where she lifts.
 const SMOOTH_PX = 12;
 const SMOOTH_MIN = 0.35;
+const SHAPE_MIN_PX = 4;   // VISUAL 2.4: a shape smaller than this was a tap, and draws nothing
 
 export function attachCapture(h: CaptureHost): () => void {
   const { sheet, committedRef, activeRef, ringRef, dotRef, strokesRef, activeStrokeRef, drawingRef, captureRectRef, penSeenRef, penRef, eraserArmedRef, onCommitRef, stepRef } = h;
@@ -102,6 +105,15 @@ export function attachCapture(h: CaptureHost): () => void {
     canvas.getContext('2d')?.clearRect(0, 0, box.width, box.height);
   };
 
+  // VISUAL 2.4 - SHAPES: the press is one end and the pointer is the other; the points are made again from the two as she drags. Nothing is smoothed and no pressure is kept.
+  const reshape = (e: PointerEvent) => {
+    const stroke = activeStrokeRef.current;
+    if (!stroke?.shape) return;
+    const { kind, a } = stroke.shape;
+    const to = normPoint(e, false);
+    activeStrokeRef.current = shapeStroke(stroke, { kind, a, b: kind === 'circle' ? roundEnd(a, to) : to }, captureRectRef.current?.width ?? 0);
+  };
+
   const onDown = (e: PointerEvent) => {
     // VISUAL 1b.1 - A RESTING HAND: a pen arriving drops the stroke a finger had begun; a finger arriving during any stroke is the hand, and is ignored
     if (e.pointerType === 'pen' && drawingRef.current && activeType === 'touch') cancelStroke();
@@ -148,9 +160,12 @@ export function attachCapture(h: CaptureHost): () => void {
       if (p.hex) stroke.hex = p.hex; else stroke.ink = p.ink;
       if (p.size != null && p.size !== nibWidth(p.tip, stroke.nib)) stroke.size = p.size;
       if (p.alpha != null && p.alpha < 1) stroke.alpha = p.alpha;
-      if (e.pointerType === 'pen' && p.tip !== 'marker') stroke.press = true;
+      const form = inkToolNow().form;
+      if (form) { const at = normPoint(e, false); stroke.shape = { kind: form, a: at, b: at }; }
+      else if (e.pointerType === 'pen' && p.tip !== 'marker') stroke.press = true;
     }
     stroke.points.push(normPoint(e, stroke.press));
+
     activeStrokeRef.current = stroke;
     // best effort only: move and release are heard on window, so a capture that fails or does not reroute can no longer lose a stroke [InkStratum §11]
     try { sheet.setPointerCapture(e.pointerId); } catch { /* best effort */ }
@@ -162,6 +177,7 @@ export function attachCapture(h: CaptureHost): () => void {
     if (!drawingRef.current || e.pointerId !== activeId) return;
     e.preventDefault();
     e.stopPropagation();
+    if (activeStrokeRef.current?.shape) { reshape(e); paintActive(); return; }
     const stroke = activeStrokeRef.current;
     if (stroke) {
       const raw = normPoint(e, stroke.press), last = stroke.points[stroke.points.length - 1];
@@ -188,15 +204,18 @@ export function attachCapture(h: CaptureHost): () => void {
     drawingRef.current = false;
     activeId = -1;
     restoreSheet();
+    reshape(e);
     const stroke = activeStrokeRef.current;
     activeStrokeRef.current = null;
     try { sheet.releasePointerCapture(e.pointerId); } catch { /* */ }
+    const ends = stroke?.shape;
+    const tapped = !!ends && Math.hypot(ends.b.x - ends.a.x, ends.b.y - ends.a.y) * (captureRectRef.current?.width || 1) < SHAPE_MIN_PX;
     // the smoothed line lags a little: it is carried to where she lifted
     const tail = stroke?.points[stroke.points.length - 1];
     if (stroke && tail && lifted && Math.hypot(lifted.x - tail.x, lifted.y - tail.y) * (captureRectRef.current?.width || 1) > 0.5) stroke.points.push(lifted);
     lifted = null;
     if (stroke?.press) stroke.points = thinStraight(stroke.points, captureRectRef.current?.width ?? 0);
-    if (stroke && stroke.points.length > 0) {
+    if (stroke && stroke.points.length > 0 && !tapped) {
       const before = strokesRef.current;
       const next = [...before, stroke];
       strokesRef.current = next;
@@ -206,6 +225,7 @@ export function attachCapture(h: CaptureHost): () => void {
       onCommitRef.current(next);
     } else {
       clearActive();
+      if (tapped) paintMargins(sheet, strokesRef.current);
     }
   };
 

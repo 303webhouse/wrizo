@@ -1650,3 +1650,9 @@ inkExportWhite=On white
 inkExportClear=No background
 inkExportPng=PNG
 inkExportPdf=PDF
+# VISUAL 2.4 (VISUAL-B, Dec 3): Shapes in the INK Studio; the words of ink-tab-plan, the same in all three themes
+inkRowShapes=Shapes
+inkShapeLine=Line
+inkShapeArrow=Arrow
+inkShapeBox=Box
+inkShapeCircle=Circle

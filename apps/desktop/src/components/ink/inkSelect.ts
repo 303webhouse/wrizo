@@ -1,13 +1,15 @@
 import type { MutableRefObject } from 'react';
 import { clampDelta, translateGroup } from '../../store/ink';
 import { boxShape, copySelection, deleteSelection, pickAt, pickInShape, scaleSelection, selectionBox, type Pt, type SelBox } from '../../store/inkSelection';
-import type { Stroke } from '../../types';
+import { moveHandle, shapeHandles, shapeOf, shapeStroke } from '../../store/inkShape';
+import type { Stroke, StrokeShape } from '../../types';
 import { inkOriginY, paintBox, paintCommitted, syncCanvas } from '../InkStratum';
 import { inMargin, paintMargins, paperBounds, paperOf } from './inkMargins';
 import type { SelectShape } from './inkTool';
 
 // VISUAL 1b.3 - SELECT'S POINTER. InkStratum attaches this INSTEAD of the stroke input while Select is in her hand, so a drag catches ink and draws nothing. Pointer events only.
 // A drag on bare paper draws a box or a loop; a tap takes the stroke under it. A drag inside the dashed box moves what was taken; a drag on a corner resizes it about the opposite corner.
+// VISUAL 2.4: one shape taken alone is held by its own ends or corners instead (round handles), and dragging one changes the shape; its width on the page stays.
 
 /** Where the selection stands, in the sheet's own layout px, and how many ink strokes are in it: what the Copy and Delete buttons are placed by. */
 export interface SelInfo { left: number; top: number; right: number; bottom: number; count: number }
@@ -33,7 +35,8 @@ const TAP = 4;          // px: less than this is a tap, not a drag
 type Gesture =
   | { kind: 'shape'; path: Pt[] }
   | { kind: 'move'; from: Pt; dx: number; dy: number }
-  | { kind: 'size'; anchor: Pt; corner: Pt; k: number };
+  | { kind: 'size'; anchor: Pt; corner: Pt; k: number }
+  | { kind: 'end'; i: number; shape: StrokeShape; handle: number; off: Pt; to: Pt | null };
 
 export function attachSelect(h: SelectHost): SelectApi {
   const { sheet, committedRef, activeRef, strokesRef, penSeenRef, shapeRef, onCommitRef, stepRef, onSelection } = h;
@@ -50,7 +53,17 @@ export function attachSelect(h: SelectHost): SelectApi {
     const g = gesture;
     if (g?.kind === 'move') return translateGroup(strokesRef.current, chosen, g.dx, g.dy);
     if (g?.kind === 'size') return scaleSelection(strokesRef.current, chosen, g.anchor, g.k);
+    if (g?.kind === 'end' && g.to) {
+      const to = g.to, w = sheet.getBoundingClientRect().width;
+      return strokesRef.current.map((s, i) => (i === g.i ? shapeStroke(s, moveHandle(g.shape, g.handle, to), w) : s));
+    }
     return strokesRef.current;
+  };
+  // the one shape taken, when it is the only ink taken (a rub that came with it does not count)
+  const lone = (strokes: Stroke[]): { i: number; shape: StrokeShape } | null => {
+    const ink = chosen.filter((i) => strokes[i] && !strokes[i].eraser);
+    const shape = ink.length === 1 ? shapeOf(strokes[ink[0]]) : null;
+    return shape ? { i: ink[0], shape } : null;
   };
 
   // the dashed box and its four corners, or the shape being drawn, on the active canvas
@@ -82,7 +95,9 @@ export function attachSelect(h: SelectHost): SelectApi {
       ctx.strokeRect(x0, y0, x1 - x0, y1 - y0);
       ctx.setLineDash([]);
       ctx.fillStyle = ctx.strokeStyle;
-      for (const [x, y] of [[x0, y0], [x1, y0], [x0, y1], [x1, y1]]) ctx.fillRect(x - 3.5, y - 3.5, 7, 7);
+      const one = lone(preview());
+      if (one) for (const h of shapeHandles(one.shape)) { ctx.beginPath(); ctx.arc(h.x * w, h.y * w + oy, 4.5, 0, Math.PI * 2); ctx.fill(); }
+      else for (const [x, y] of [[x0, y0], [x1, y0], [x0, y1], [x1, y1]]) ctx.fillRect(x - 3.5, y - 3.5, 7, 7);
       paintMargins(sheet, preview(), box);   // the part of the outline beside the column
     }
     ctx.restore();
@@ -119,6 +134,14 @@ export function attachSelect(h: SelectHost): SelectApi {
     }
     return null;
   };
+  // which handle of a lone shape a press took; a small shape keeps room between its handles to be moved by
+  const grip = (p: Pt & { w: number }, shape: StrokeShape, reach: number): { handle: number; off: Pt } | null => {
+    const at = shapeHandles(shape);
+    const span = Math.max(...at.map((q) => Math.hypot(q.x - at[0].x, q.y - at[0].y))) * p.w;
+    const near = at.map((q) => Math.hypot(p.x - q.x, p.y - q.y) * p.w);
+    const best = near.indexOf(Math.min(...near));
+    return near[best] <= Math.min(reach, Math.max(6, span * 0.3)) ? { handle: best, off: { x: at[best].x - p.x, y: at[best].y - p.y } } : null;
+  };
 
   const onDown = (e: PointerEvent) => {
     if ((e.target as Element | null)?.closest?.('.ink-undo, .ink-redo, .ink-sel-bar')) return;
@@ -132,9 +155,12 @@ export function attachSelect(h: SelectHost): SelectApi {
     sheet.style.setProperty('user-select', 'none');
     const p = norm(e);
     const box = selectionBox(strokesRef.current, chosen);
-    const took = box ? corner(p, box, e.pointerType === 'touch' ? GRIP_TOUCH : GRIP) : null;
+    const one = box ? lone(strokesRef.current) : null;
+    const held = one ? grip(p, one.shape, e.pointerType === 'touch' ? GRIP_TOUCH : GRIP) : null;
+    const took = box && !one ? corner(p, box, e.pointerType === 'touch' ? GRIP_TOUCH : GRIP) : null;
     const reach = (PAD + 2) / p.w;
-    if (took) gesture = { kind: 'size', ...took, k: 1 };
+    if (one && held) gesture = { kind: 'end', ...one, ...held, to: null };
+    else if (took) gesture = { kind: 'size', ...took, k: 1 };
     else if (box && p.x >= box.x0 - reach && p.x <= box.x1 + reach && p.y >= box.y0 - reach && p.y <= box.y1 + reach) gesture = { kind: 'move', from: p, dx: 0, dy: 0 };
     else { chosen = []; gesture = { kind: 'shape', path: [{ x: p.x, y: p.y }] }; }
     activeId = e.pointerId;
@@ -153,7 +179,10 @@ export function attachSelect(h: SelectHost): SelectApi {
     const box = selectionBox(strokesRef.current, chosen);
     if (!box) return;
     const edge = paperBounds(sheet) ?? undefined;     // on a Page the limit is the paper's edge
-    if (g.kind === 'move') {
+    if (g.kind === 'end') {
+      // the handle keeps its distance from the pointer, and stops at the paper's edge
+      g.to = { x: Math.min(edge?.maxX ?? 1, Math.max(edge?.minX ?? 0, p.x + g.off.x)), y: Math.min(maxY, Math.max(edge?.minY ?? 0, p.y + g.off.y)) };
+    } else if (g.kind === 'move') {
       const c = clampDelta(box, p.x - g.from.x, p.y - g.from.y, maxY, edge);
       g.dx = c.dx; g.dy = c.dy;
     } else {
@@ -190,7 +219,7 @@ export function attachSelect(h: SelectHost): SelectApi {
       show();
       return;
     }
-    const changed = g.kind === 'move' ? g.dx !== 0 || g.dy !== 0 : Math.abs(g.k - 1) > 0.001;
+    const changed = g.kind === 'move' ? g.dx !== 0 || g.dy !== 0 : g.kind === 'size' ? Math.abs(g.k - 1) > 0.001 : g.to !== null;
     const next = changed ? preview() : null;
     gesture = null;
     if (next) commit(next, chosen); else show();

@@ -47,8 +47,11 @@
     await v().setStudio(true);
     const door = q('.wz-ink-studio-body .wz-ink-door');
     const bodyText = text(q('.wz-ink-studio-body'));
-    ok('P3: Studio on a Page holds only built rows of the short set (Brushes, Colour) and the "Draw on a Board" door at its foot; no Effects, Frames, Pictures, Layers or Guides',
-      J(rows()) === J(['brushes', 'colour']) && !!door && /^Draw on a Board/.test(text(door)) && door === q('.wz-ink-studio-body').lastElementChild && !/effects|frames|pictures|layers|guides|shapes|lettering|select|export/i.test(bodyText), { rows: rows(), bodyText });
+    // PARKED - SUPERSEDED by VISUAL 2.4 (Dec 3: Studio has a third built row, Shapes). The original, verbatim:
+    // ok('P3: Studio on a Page holds only built rows of the short set (Brushes, Colour) and the "Draw on a Board" door at its foot; no Effects, Frames, Pictures, Layers or Guides',
+    //   J(rows()) === J(['brushes', 'colour']) && !!door && /^Draw on a Board/.test(text(door)) && door === q('.wz-ink-studio-body').lastElementChild && !/effects|frames|pictures|layers|guides|shapes|lettering|select|export/i.test(bodyText), { rows: rows(), bodyText });
+    ok('P3 [successor, 2.4]: Studio on a Page holds only built rows of the short set (Brushes, Colour, Shapes) and the "Draw on a Board" door at its foot; no Effects, Frames, Pictures, Layers or Guides',
+      J(rows()) === J(['brushes', 'colour', 'shapes']) && !!door && /^Draw on a Board/.test(text(door)) && door === q('.wz-ink-studio-body').lastElementChild && !/effects|frames|pictures|layers|guides|lettering|select|export/i.test(bodyText), { rows: rows(), bodyText });
     await v().openRow('brushes');
     ok('P4: with a row open the door folds away with the other rows', !q('.wz-ink-studio-body .wz-ink-door') && J(rows()) === J(['brushes']), { rows: rows() });
     await v().setStudio(false);
@@ -138,7 +141,9 @@
     await until(() => !!q('.wz-ink-face') && !!q('.wz-board-ink-sheet'));
     await sleep(700);
     await v().setStudio(true);
-    ok('B2: the INK tab on a Board is the face and the whole Studio that is built (Brushes, Colour), with no "Draw on a Board" door', J(rows()) === J(['brushes', 'colour']) && !q('.wz-ink-door'), { rows: rows() });
+    // PARKED - SUPERSEDED by VISUAL 2.4 (Dec 3: Studio has a third built row, Shapes). The original, verbatim:
+    // ok('B2: the INK tab on a Board is the face and the whole Studio that is built (Brushes, Colour), with no "Draw on a Board" door', J(rows()) === J(['brushes', 'colour']) && !q('.wz-ink-door'), { rows: rows() });
+    ok('B2 [successor, 2.4]: the INK tab on a Board is the face and the whole Studio that is built (Brushes, Colour, Shapes), with no "Draw on a Board" door', J(rows()) === J(['brushes', 'colour', 'shapes']) && !q('.wz-ink-door'), { rows: rows() });
     await v().setStudio(false);
 
     const sheet = q('.wz-board-ink-sheet'), canvas = q('.board-canvas');

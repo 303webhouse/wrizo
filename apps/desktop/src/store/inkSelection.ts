@@ -1,6 +1,6 @@
 // VISUAL 1b.3 - SELECT, the geometry alone (Fable, Dec 2, 2:08 pm: "loop, box, move, resize, copy, delete"). Pure, like ink.ts: no DOM, the sheet's width passed in, points normalized by it.
 // A selection is a list of stroke indices and lives for as long as it stands on her screen; nothing about it is stored. Every act answers with a new strokes array.
-import { ERASER_WIDTH, nearestNib, strokeAt, strokeBox, strokeWidth, tipOf } from './ink';
+import { ERASER_WIDTH, mapStroke, nearestNib, strokeAt, strokeBox, strokeWidth, tipOf } from './ink';
 import type { Stroke } from '../types';
 
 export interface Pt { x: number; y: number }
@@ -76,10 +76,10 @@ export function scaleSelection(strokes: Stroke[], indices: number[], anchor: Pt,
   const hundredth = (v: number) => Math.round(v * 100) / 100;
   return strokes.map((s, i) => {
     if (!set.has(i)) return s;
-    const points = s.points.map((p) => ({ ...p, x: anchor.x + (p.x - anchor.x) * k, y: anchor.y + (p.y - anchor.y) * k }));
-    if (s.eraser) return { ...s, points, size: hundredth(Math.min(512, Math.max(4, (strokeWidth(s) || ERASER_WIDTH) * k))) };
+    const at = mapStroke(s, (p) => ({ x: anchor.x + (p.x - anchor.x) * k, y: anchor.y + (p.y - anchor.y) * k }));
+    if (s.eraser) return { ...at, size: hundredth(Math.min(512, Math.max(4, (strokeWidth(s) || ERASER_WIDTH) * k))) };
     const size = hundredth(Math.min(64, Math.max(0.5, strokeWidth(s) * k)));
-    return { ...s, points, size, nib: nearestNib(tipOf(s), size) };
+    return { ...at, size, nib: nearestNib(tipOf(s), size) };
   });
 }
 
@@ -91,7 +91,7 @@ export function copySelection(strokes: Stroke[], indices: number[], sheetW: numb
   const rubbed = indices.some((i) => strokes[i].eraser);
   const step = COPY_PX / (sheetW || 1);
   const dx = rubbed ? 0 : step, dy = rubbed ? box.y1 - box.y0 + step * 3 : step;
-  const copies: Stroke[] = indices.map((i) => ({ ...strokes[i], points: strokes[i].points.map((p) => ({ ...p, x: p.x + dx, y: p.y + dy })) }));
+  const copies: Stroke[] = indices.map((i) => mapStroke(strokes[i], (p) => ({ x: p.x + dx, y: p.y + dy })));
   const next = rubbed ? [...copies, ...strokes] : [...strokes, ...copies];
   const first = rubbed ? 0 : strokes.length;
   return { next, indices: copies.map((_, i) => first + i) };

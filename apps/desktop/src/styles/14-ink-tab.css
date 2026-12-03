@@ -89,6 +89,9 @@
 .wz-ink-select svg{ display:block; }
 .wz-ink-select[aria-pressed='true'], .wz-ink-shape[aria-checked='true']{ border-color:var(--choice); }
 .wz-ink-shapes{ justify-content:flex-start; }
+/* VISUAL 2.4 - the shapes, under the face while one is in hand and in Studio's own row */
+.wz-ink-forms{ display:flex; flex-wrap:wrap; justify-content:flex-start; gap:4px; }
+.wz-ink-form[aria-pressed='true']{ border-color:var(--choice); }
 .ink-sel-bar{ display:flex; gap:4px; padding:3px; z-index:3; white-space:nowrap; background:var(--desk-ground); border:1px solid var(--ink-border-strong); color:var(--text-mid); pointer-events:auto; }
 
 /* VISUAL 2.7 - Export at the tab's foot: one door like Studio's, then the three papers and the two kinds of file */

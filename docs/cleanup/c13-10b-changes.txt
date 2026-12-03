@@ -62,3 +62,9 @@
 # VISUAL 1b.1 (VISUAL-B, Dec 3; data D1, ruled yes Nov 23): Stroke.press, written only for a real pen's stroke; inside the same jsonb; no migration.
 +   // VISUAL 1b.1 - drawn with a real pen: the line's width follows how hard she pressed (each point's p). Written only for a pen's pen or pencil stroke; absent = the flat line every older stroke is.
 +   press?: true;
+# VISUAL 2.4 (VISUAL-B, Dec 3; data D2, ruled yes Nov 23): Stroke.shape, one optional field inside the same jsonb; no migration.
++ // VISUAL 2.4 - a stroke that is a shape says which and where its two ends are (data D2, Nick, Nov 23: still changeable tomorrow). Normalized as points are.
++ export type StrokeShapeKind = 'line' | 'arrow' | 'box' | 'circle';
++ export interface StrokeShape { kind: StrokeShapeKind; a: { x: number; y: number }; b: { x: number; y: number } }
++   // VISUAL 2.4 - a line, arrow, box or circle: its points are made from these ends (store/inkShape.ts), so a client that knows no shapes paints it as ink. Absent on everything drawn freehand.
++   shape?: StrokeShape;

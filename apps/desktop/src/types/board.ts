@@ -33,6 +33,10 @@ export type StrokeNib = 'fine' | 'regular' | 'broad';
 // pack re-points them the way it re-points every other token.
 export type StrokeInk = 'walnut' | 'iron' | 'oxblood' | 'sea';
 
+// VISUAL 2.4 - a stroke that is a shape says which and where its two ends are (data D2, Nick, Nov 23: still changeable tomorrow). Normalized as points are.
+export type StrokeShapeKind = 'line' | 'arrow' | 'box' | 'circle';
+export interface StrokeShape { kind: StrokeShapeKind; a: { x: number; y: number }; b: { x: number; y: number } }
+
 export interface Stroke {
   points: StrokePoint[];
   // J2 — an erase IS a stroke: same geometry, painted destination-out (ink.ts).
@@ -57,6 +61,8 @@ export interface Stroke {
   alpha?: number;   // see-through: 0.05 to 1; absent = solid
   // VISUAL 1b.1 - drawn with a real pen: the line's width follows how hard she pressed (each point's p). Written only for a pen's pen or pencil stroke; absent = the flat line every older stroke is.
   press?: true;
+  // VISUAL 2.4 - a line, arrow, box or circle: its points are made from these ends (store/inkShape.ts), so a client that knows no shapes paints it as ink. Absent on everything drawn freehand.
+  shape?: StrokeShape;
 }
 
 // J4 — a Board's positioned content unit (I2/I3 realized): the first

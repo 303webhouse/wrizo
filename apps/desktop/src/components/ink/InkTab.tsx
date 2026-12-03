@@ -3,7 +3,8 @@ import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
 import { INKS, NIBS, SIZE_MAX, SIZE_MIN, TIPS, darkSheetInk, nibWidth } from '../../store/ink';
 import { isHexColour } from '../../reorg/parts';
 import { customVars, inkOn } from '../../reorg/colourScheme';
-import type { StrokeInk, StrokeNib, StrokeTip } from '../../types';
+import type { StrokeInk, StrokeNib, StrokeShapeKind, StrokeTip } from '../../types';
+import { SHAPE_KINDS } from '../../store/inkShape';
 import type { InkPen } from '../InkStratum';
 import { ERASER_ICON, SELECT_ICON, TIP_ICONS } from './inkIcons';
 import { inkDrawing, setInkTool, useInkTool, type SelectShape } from './inkTool';
@@ -12,7 +13,7 @@ import type { ExportKind, ExportPaper } from '../../store/inkExport';
 // VISUAL 1a.1 - THE INK TAB (VISUAL's ink-tab-plan §1, Nick's ruling of Nov 23). Loaded on the first INK open (InkTabSlot.tsx), never in the first download.
 //   the face    two lines: the brush in her hand (with her last brushes) and the size; the inks and the eraser. It never scrolls away. Move and Undo stay on the page until slice 1b.2.
 //   Studio      one door under the face, opening DOWN. Its arrow points the way things open: down closed, up open.
-//   the rows    only the built ones (DRAW: Brushes, Colour). When one opens the others fold away; pressing its name brings the list back; pressing Studio folds everything.
+//   the rows    only the built ones (DRAW: Brushes, Colour, Shapes). When one opens the others fold away; pressing its name brings the list back; pressing Studio folds everything.
 // Studio starts closed at every sitting and stays as she leaves it while she is here: module memory only, nothing saved (remembering it would be new saved data, Nick's call).
 
 export interface InkOpts {
@@ -26,7 +27,7 @@ export interface InkOpts {
   sheet?: () => Element | null;
 }
 
-type Row = 'brushes' | 'colour';
+type Row = 'brushes' | 'colour' | 'shapes';
 /** What a brush was last set to, this sitting. */
 type BrushSet = Pick<InkPen, 'nib' | 'size' | 'alpha'>;
 interface Sitting { studio: boolean; row: Row | null; recent: StrokeTip[]; byTip: Partial<Record<StrokeTip, BrushSet>>; lastHex: string | null }
@@ -57,6 +58,9 @@ const send = (paper: ExportPaper, kind: ExportKind) => {
 };
 let exportSitting: { open: boolean; paper: ExportPaper } = { open: false, paper: 'shown' };
 
+// VISUAL 2.4 - the shapes: one in her hand makes a drag draw it with the brush and ink she has; pressing it again puts it down
+const FORM_TERM: Record<StrokeShapeKind, DeskTermId> = { line: 'inkShapeLine', arrow: 'inkShapeArrow', box: 'inkShapeBox', circle: 'inkShapeCircle' };
+
 const SHAPES: readonly { id: SelectShape; term: DeskTermId }[] = [{ id: 'box', term: 'inkSelectBox' }, { id: 'loop', term: 'inkSelectLoop' }];
 
 /** Her brushes, newest first: the one in her hand, then the ones she used before it this sitting, then the rest. */
@@ -82,6 +86,15 @@ const ROWS: readonly { id: Row; term: DeskTermId; icon: React.ReactNode }[] = [
       </svg>
     ),
   },
+  {
+    id: 'shapes', term: 'inkRowShapes',
+    icon: (
+      <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" aria-hidden="true">
+        <path d="M2.5 2.5h6.4v6.4H2.5z" />
+        <circle cx="10.4" cy="10.4" r="3.4" />
+      </svg>
+    ),
+  },
 ];
 
 const Arrow = ({ open }: { open: boolean }) => <span className="wz-ink-arrow" aria-hidden="true">{open ? '▴' : '▾'}</span>;
@@ -100,12 +113,24 @@ export function InkTab({ opts }: { opts: InkOpts }) {
   const setExport = (next: Partial<typeof exportSitting>) => { exportSitting = { ...exportSitting, ...next }; setOut(exportSitting); };
   // VISUAL 1b.3: choosing anything to draw with puts Select down; taking Select up puts the eraser down
   const pick = (next: Partial<InkPen>) => { setInkTool({ select: false }); opts.onPick(next); };
+  // VISUAL 2.4: another ink or size keeps the shape in hand; taking up a brush, the eraser or Select puts it down, and a shape puts the eraser and Select down
+  const takeForm = (form: StrokeShapeKind) => {
+    if (tool.form === form) { setInkTool({ form: null }); return; }
+    if (opts.eraserArmed) opts.onToggleEraser();
+    setInkTool({ form, select: false });
+  };
+  const forms = SHAPE_KINDS.map((kind) => (
+    <button key={kind} type="button" className="mode-tbtn wz-ink-form" data-form={kind} aria-pressed={tool.form === kind} data-on={tool.form === kind ? 'true' : 'false'} onClick={() => takeForm(kind)}>
+      {t(FORM_TERM[kind])}
+    </button>
+  ));
   const dark = darkSheetInk(opts.sheet?.() ?? null);
   const chip = (ink: StrokeInk) => (dark && ink === INKS[0] ? dark : `var(--ink-${ink})`);   // the chip and the stroke never disagree
   const list = brushList(pen.tip, recent);
 
   // each brush keeps its own size and see-through while she is here: the one in her hand is remembered as she leaves it, and the one she picks comes back as she left it
   const pickTip = (tip: StrokeTip) => {
+    setInkTool({ form: null });
     if (tip === pen.tip) { setInkTool({ select: false }); set({ recent: brushList(tip, list) }); return; }
     const mine: BrushSet = { nib: pen.nib, size: pen.size, alpha: pen.alpha };
     const theirs: BrushSet = byTip[tip] ?? { nib: pen.nib, size: undefined, alpha: undefined };
@@ -206,7 +231,7 @@ export function InkTab({ opts }: { opts: InkOpts }) {
               data-on={opts.eraserArmed ? 'true' : 'false'}
               aria-label={t('inkEraser')}
               title={t('inkEraser')}
-              onClick={() => { setInkTool({ select: false }); opts.onToggleEraser(); }}
+              onClick={() => { setInkTool({ select: false, form: null }); opts.onToggleEraser(); }}
             >
               {ERASER_ICON}
             </button>
@@ -217,7 +242,7 @@ export function InkTab({ opts }: { opts: InkOpts }) {
               data-on={tool.select ? 'true' : 'false'}
               aria-label={t('inkSelect')}
               title={t('inkSelect')}
-              onClick={() => { if (!tool.select && opts.eraserArmed) opts.onToggleEraser(); setInkTool({ select: !tool.select }); }}
+              onClick={() => { if (!tool.select && opts.eraserArmed) opts.onToggleEraser(); setInkTool({ select: !tool.select, form: null }); }}
             >
               {SELECT_ICON}
             </button>
@@ -231,6 +256,9 @@ export function InkTab({ opts }: { opts: InkOpts }) {
               </button>
             ))}
           </div>
+        )}
+        {tool.form && (
+          <div className="wz-ink-face-line wz-ink-forms" role="group" aria-label={t('inkRowShapes')}>{forms}</div>
         )}
       </div>
 
@@ -278,6 +306,12 @@ export function InkTab({ opts }: { opts: InkOpts }) {
                 <span className="wz-ink-slide-head"><span>{t('inkSeeThrough')}</span><span>{clear}%</span></span>
                 <input type="range" className="wz-ink-clear-slide" min={0} max={90} step={5} value={clear} onChange={(e) => { const c = Number(e.target.value); pick({ alpha: c ? (100 - c) / 100 : undefined }); }} />
               </label>
+            </div>
+          )}
+
+          {row === 'shapes' && (
+            <div className="wz-ink-row-body" data-ink-row-body="shapes">
+              <div className="wz-ink-forms" role="group" aria-label={t('inkRowShapes')}>{forms}</div>
             </div>
           )}
 

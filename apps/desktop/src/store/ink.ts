@@ -11,7 +11,7 @@
 // always rendered as, so no existing page moves a pixel. Unknown values coerce
 // to those same defaults at paint time (the read boundary IS the validation —
 // see the note above tipOf below).
-import type { Stroke, StrokeInk, StrokeNib, StrokeTip } from '../types';
+import type { Stroke, StrokeInk, StrokeNib, StrokeShape, StrokeTip } from '../types';
 
 export const INK_LINE_WIDTH = 1.4; // thin
 export const ERASER_WIDTH = 22; // S25 pass tunes this
@@ -68,6 +68,19 @@ export function hexOf(stroke: Stroke): string | null {
 export function alphaOf(stroke: Stroke): number {
   const v: unknown = stroke.alpha;
   return typeof v === 'number' && v >= ALPHA_MIN && v <= 1 ? v : 1;
+}
+
+// VISUAL 2.4 - SHAPES, at the same read boundary: a `shape` that is not understood is not there, and the stroke is plain ink (store/inkShape.ts makes and changes them).
+const isPlace = (v: unknown): boolean => { const p = v as { x?: unknown; y?: unknown } | null; return !!p && Number.isFinite(p.x) && Number.isFinite(p.y); };
+export function shapeOf(stroke: Stroke): StrokeShape | null {
+  const v = stroke.shape;
+  return v && ['line', 'arrow', 'box', 'circle'].includes(v.kind) && isPlace(v.a) && isPlace(v.b) ? v : null;
+}
+/** Every act that moves ink moves a shape's two ends with its points, so the two never disagree. */
+export function mapStroke(stroke: Stroke, at: (p: { x: number; y: number }) => { x: number; y: number }): Stroke {
+  const points = stroke.points.map((p) => ({ ...p, ...at(p) }));
+  const v = stroke.shape;
+  return v && isPlace(v.a) && isPlace(v.b) ? { ...stroke, points, shape: { ...v, a: at(v.a), b: at(v.b) } } : { ...stroke, points };
 }
 
 // Read one CSS custom property off the root, with a hard fallback for the
@@ -407,9 +420,7 @@ export function groupBox(strokes: Stroke[], indices: number[]): { x0: number; y0
 // a move rewrites geometry and returns a new array; no per-group transform field, so the stored shape and every renderer stay unchanged (zero DDL) [ink §4]
 export function translateGroup(strokes: Stroke[], indices: number[], dx: number, dy: number): Stroke[] {
   const set = new Set(indices);
-  return strokes.map((st, i) => (set.has(i)
-    ? { ...st, points: st.points.map(pt => ({ ...pt, x: pt.x + dx, y: pt.y + dy })) }
-    : st));
+  return strokes.map((st, i) => (set.has(i) ? mapStroke(st, (pt) => ({ x: pt.x + dx, y: pt.y + dy })) : st));
 }
 
 /**
