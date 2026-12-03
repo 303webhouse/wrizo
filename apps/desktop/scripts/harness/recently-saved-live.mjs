@@ -66,6 +66,9 @@ async function perTheme(app, theme, name) {
     page('rs-p6', 'Damson story.', '06');
     page('rs-board', 'Loquat board', '18', { pageType: 'board' });
     page('rs-trash', 'Tamarind, thrown away.', '19');
+    // "last saved" is stamped by the store on every write, so the dates above never survive: the order is made real by touching (seams.ts, wrizoTouchInOrder).
+    // The Board, the open Page and the trashed one are saved AFTER the six, so leaving them out is a real test.
+    window.wrizoTouchInOrder(['rs-p1', 'rs-p2', 'rs-p3', 'rs-p4', 'rs-p5', 'rs-p6', 'rs-board', 'rs-here']);
     window.wrizoPatchEntry('rs-trash', { deletedAt: '2026-04-19T13:00:00.000Z' });
     window.wrizoFlushNow();
     return true;
