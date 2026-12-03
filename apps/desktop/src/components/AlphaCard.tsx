@@ -55,7 +55,7 @@ export function AlphaCard() {
   };
   return createPortal(
     <div ref={box} className="wz-alpha-card" role="dialog" aria-modal="false" aria-label={t('settingsShareDoors')} data-alpha-card>
-      <p>{t('alphaCardAsk')}</p>
+      <p>{t('alphaCardAsk').replace('{place}', () => t('stripSettings'))}</p>
       <div className="wz-alpha-card-row">
         {/* mousedown is prevented so her focus and caret stay in the page */}
         <button type="button" data-alpha-yes disabled={busy} onMouseDown={(e) => e.preventDefault()} onClick={() => say(true)}>{t('alphaCardYes')}</button>

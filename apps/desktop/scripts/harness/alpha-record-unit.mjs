@@ -10,6 +10,7 @@
 //   B8  the doors are wired: each rail place when it opens (not when it closes), each New door when it is pressed or opened by key
 //   B9  the card and the switch: only for an invited writer; the card never takes focus, links the notice in a new tab and waits while she free-writes; the words are the accepted ones, with no number of writers, and declared
 //   B10 the Privacy notice says what is kept, what is not, how to stop it and when it ends, and "no analytics" carries the exception; the table really holds only the door and the day
+//   B11 the card names Settings by the rail's own word (a {place} in the sentence), so a theme that calls it something else says that
 // Mutants (each asserted to have LANDED and to turn its own check red): MB1 a door noted without her yes; MB2 sent at once; MB3 any word queued; MB4 sign-out keeps the queue; MB5 the notice's section dropped.
 // Run: node scripts/harness/alpha-record-unit.mjs   (from apps/desktop)
 import fs from 'node:fs';
@@ -156,7 +157,7 @@ function notice(text) {
 
 if (!R0) {
   for (const n of Object.values(LABELS)) ok(n, false, 'store/alphaDoors.ts or alphaRecord.ts missing: ' + loadError);
-  for (const n of ['B7 nothing stored on the device', 'B8 the doors are wired', 'B9 the card and the switch', 'B10 the notice says what the code does', 'MB1 (mutant) a door noted without her yes (LANDED)', 'MB2 (mutant) sent at once (LANDED)', 'MB3 (mutant) any word queued (LANDED)', 'MB4 (mutant) sign-out keeps the queue (LANDED)', 'MB5 (mutant) the notice\'s section dropped (LANDED)']) ok(n, false, 'files missing');
+  for (const n of ['B7 nothing stored on the device', 'B8 the doors are wired', 'B9 the card and the switch', 'B10 the notice says what the code does', 'B11 the card takes the rail\'s own word for Settings', 'MB1 (mutant) a door noted without her yes (LANDED)', 'MB2 (mutant) sent at once (LANDED)', 'MB3 (mutant) any word queued (LANDED)', 'MB4 (mutant) sign-out keeps the queue (LANDED)', 'MB5 (mutant) the notice\'s section dropped (LANDED)']) ok(n, false, 'files missing');
 } else {
   const R = await suite(R0);
   for (const k of Object.keys(LABELS)) ok(LABELS[k], R[k].pass, R[k].detail);
@@ -195,11 +196,17 @@ if (!R0) {
     quiet: /useWriteQuiet\(\)/.test(card),
     portal: /createPortal\(/.test(card),
     switchOnlyInvited: /\{alpha\.invited && \(/.test(panel) && /role="switch" data-share-doors aria-checked=\{alpha\.on \? 'true' : 'false'\}/.test(panel),
-    words: word('alphaCardAsk') === CARD && word('alphaCardYes') === 'Yes, help' && word('alphaCardNo') === 'No thanks' && word('settingsShareDoors') === 'Share which doors I open',
+    words: (word('alphaCardAsk') || '').replace('{place}', 'Settings') === CARD && word('alphaCardYes') === 'Yes, help' && word('alphaCardNo') === 'No thanks' && word('settingsShareDoors') === 'Share which doors I open',
     noNumber: !/twelve|\b12\b|one of (a )?few/i.test(word('alphaCardAsk') || ''),
     declared: NEW_KEYS.every((k) => new RegExp(`'${k}'`).test(terms) && !!word(k) && new RegExp(`^${k}=`, 'm').test(declared)),
   };
   ok('B9 the card and the switch: invited only, no focus taken, the accepted words with no number, declared', Object.values(c).every(Boolean), J(c));
+  // B11: the card names Settings by the rail's own word, whatever a theme calls it (flux-v2 LX2b found the word written into the sentence)
+  const place = {
+    slot: (word('alphaCardAsk') || '').split('{place}').length === 2 && !/settings/i.test(word('alphaCardAsk') || 'settings'),
+    filled: /t\('alphaCardAsk'\)\.replace\('\{place\}', \(\) => t\('stripSettings'\)\)/.test(card),
+  };
+  ok('B11 the card takes the rail\'s own word for Settings', Object.values(place).every(Boolean), J(place));
 
   const migrate = srcR('apps/server/src/migrate.ts') || '';
   const table = /create table if not exists alpha_events \(([\s\S]*?)\n\s*\)[`;]/.exec(migrate)?.[1] ?? '';
