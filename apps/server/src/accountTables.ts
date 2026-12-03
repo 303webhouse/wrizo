@@ -13,6 +13,7 @@ export const ACCOUNT_TABLES = [
   { table: 'journal_entries', key: 'user_id' },
   { table: 'box_pictures', key: 'user_id' },
   { table: 'tutor_notes', key: 'user_id' },
+  { table: 'alpha_events', key: 'user_id' },
 ] as const;
 
 /** Columns that never leave the server in a download: the password's hash is not hers to carry out, and nobody should be able to take it from a stolen file. */

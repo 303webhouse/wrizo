@@ -1,6 +1,7 @@
 import dotenv from 'dotenv';
 import { resolve } from 'path';
 import { contactFromSetting } from './contactAddress';
+import { parseEndsOn } from './alphaRecord';
 
 // Load apps/server/.env by explicit path so it works no matter the cwd
 // (Railway runs `node apps/server/dist/index.js` from the repo root). On
@@ -87,4 +88,6 @@ export const env = {
   // TRUST T4 - the address a writer writes to (the privacy notice, the terms, the delete box). Nick's, typed into Railway; never in a file, a doc or a chat. Not required(): unset (or not a plain address) reads as null and the
   // places that would show it say nothing (contactAddress.ts).
   contactEmail: contactFromSetting(process.env.CONTACT_EMAIL),
+  // TRUST Q5 - the last day of the Alpha, typed into Railway as YYYY-MM-DD. After it the Alpha record is deleted and no one is invited (alphaRecord.ts). Unset or not a date: no end date yet.
+  alphaEndsOn: parseEndsOn(process.env.ALPHA_ENDS_ON),
 };

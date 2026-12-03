@@ -12,6 +12,7 @@ import { accountRouter } from './accountRoutes';
 import { resetRouter } from './resetRoutes';
 import { contactRouter } from './contactRoutes';
 import { startAccountPurge } from './accountPurgeJob';
+import { alphaRouter } from './alphaRoutes';
 import { cardHeldRouter } from './cardHeldRoutes';
 import { tutorNotesRouter } from './tutorNotesRoutes';
 import { tutorRouter } from './tutor';
@@ -121,6 +122,8 @@ app.use('/api', railRouter);
 app.use('/api', prefsRouter);
 // TRUST T2 (Fable, Dec 1, 2:38 pm): GET /api/account/export, "Download everything", behind requireAuth. T3 adds its delete to the same router.
 app.use('/api', accountRouter);
+// TRUST Q5 (the Alpha record): GET /api/alpha, POST /api/alpha/consent and /api/alpha/events, each behind requireAuth.
+app.use('/api', alphaRouter);
 // The phone companion's one question (MOBILE-B): GET /api/card-held/:id, yes or no for her own account, behind requireAuth.
 app.use('/api', cardHeldRouter);
 // The Tutor's notes on file (item 7): /api/tutor/notes, each behind requireAuth, mounted BEFORE tutorRouter so the chat's 10-a-minute model limit never throttles her own notes screen.

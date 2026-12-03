@@ -1,14 +1,23 @@
 import { pool } from './db';
+import { env } from './env';
 import { purgeDeletedAccounts } from './accountDelete';
+import { alphaEnd, alphaEnded } from './alphaRecord';
 
 // TRUST T3: the daily purge (the rules are accountDelete.ts's). A minute after the server starts, then every 24 hours. It logs a count, never a name, an address or an id.
+// TRUST Q5: the same daily run deletes the Alpha record once the Alpha is over (ALPHA_ENDS_ON; alphaRecord.ts). It logs a count, and only when something was removed.
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export function startAccountPurge(): void {
+  if (process.env.ALPHA_ENDS_ON && !env.alphaEndsOn) console.error('ALPHA_ENDS_ON is not a date written YYYY-MM-DD, so the Alpha has no end date yet');
   const run = () => {
     purgeDeletedAccounts(pool)
       .then((n) => { if (n > 0) console.log(`account purge: ${n} account${n === 1 ? '' : 's'} removed for good`); })
       .catch((err: { code?: string } | null) => console.error(`account purge failed (${err?.code ?? 'error'})`));
+    if (alphaEnded(env.alphaEndsOn)) {
+      alphaEnd(pool)
+        .then((r) => { if (r.rows > 0 || r.writers > 0) console.log(`alpha record: the Alpha is over; ${r.rows} rows removed`); })
+        .catch((err: { code?: string } | null) => console.error(`alpha record: could not be removed (${err?.code ?? 'error'}); it will be tried again`));
+    }
   };
   setTimeout(run, 60_000).unref();
   setInterval(run, DAY_MS).unref();
