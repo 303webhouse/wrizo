@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useWriteQuiet } from '../flux3/jackIn';
 import { setFlourishOff, setThemeTracker, themeTrackerOn, useFlourish } from '../store/flourish';
 import { useDeskLexicon, type DeskTermId } from '../store/deskLexicon';
@@ -414,6 +414,9 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
             comment on the dissolve law). */}
         {/* the foot is universal on page-writing surfaces (prose and screenplay): its menu mounts and its settings persist here; never on card or board tools [Sliver §14] */}
         <SliverInstrumentRow
+          // FIND (stage menus T3, Nick's word; Fable, Nov 21: "opens YOUR Find & Replace in this Doc (no second finder)"): in BUILD and EDIT only, on the Text tab; the one search, on this Page
+          lead={reorgFront && frontTab === 'text' && front?.entry && (content.kind === 'draft' || content.kind === 'revise')
+            ? <button type="button" className="wz-sliver-item wz-sliver-item-btn wz-front-find" data-front-find="" onClick={() => { openSearch('bar'); setSearchReach('doc'); }}>{t('reorgFrontFind')}</button> : null}
           hasMilestones={hasMilestones}
           pageId={content.kind === 'draft' ? content.pageId : undefined}
           pageEmpty={content.kind === 'draft' ? content.pageEmpty : undefined}
@@ -433,7 +436,7 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
 
 /** Line icons for the Draft strip. Alignment is a stack of lines. Indent is
  *  those lines with an arrow, so it does not read as Back or as a tab key. */
-function FormatMark({ kind }: { kind: 'outdent' | 'indent' | 'left' | 'center' | 'right' }) {
+function FormatMark({ kind }: { kind: 'outdent' | 'indent' | 'left' | 'center' | 'right' | 'quote' }) {
   const svg = {
     width: 16, height: 16, viewBox: '0 0 16 16', 'aria-hidden': true as const,
     fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const,
@@ -453,6 +456,8 @@ function FormatMark({ kind }: { kind: 'outdent' | 'indent' | 'left' | 'center' |
       </svg>
     );
   }
+  // a block quote: the bar down its side and the lines it holds (the bare quote character read as a stray dot, A10)
+  if (kind === 'quote') return <svg {...svg}><path d="M2.5 2.5v11M6 4.5h8M6 8h8M6 11.5h5" /></svg>;
   const arrow = kind === 'indent' ? 'M1.5 3.2H9.2M7.2 1.3 9.8 3.2 7.2 5.1' : 'M14.5 3.2H6.8M8.8 1.3 6.2 3.2 8.8 5.1';
   return (
     <svg {...svg}>
@@ -626,13 +631,19 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
                 const on = (content.format!.headingLevel ?? 0) === level;
                 return <button key={act} type="button" className="mode-tbtn" data-para-pick={act} data-on={on ? 'true' : 'false'} aria-pressed={on} title={t(word)} aria-label={t(word)} onClick={() => content.format!.onFormat(act)}>{glyph}</button>;
               })}
+              {/* A10: no row of its own for "H". On a heading line, the two steps through all six levels stand at the end of this row */}
+              {content.format.headingLevel ? (<>
+                <button type="button" className="mode-tbtn" data-heading-step="up" title={t('draftHeadingUp')} aria-label={t('draftHeadingUp')} onClick={() => content.format!.onFormat('heading-up')}>+</button>
+                <button type="button" className="mode-tbtn" data-heading-step="down" title={t('draftHeadingDown')} aria-label={t('draftHeadingDown')} onClick={() => content.format!.onFormat('heading-down')}>&minus;</button>
+              </>) : null}
             </div>
           )}
-          {textFolds && <div className="wz-sliver-format" onMouseDown={e => e.preventDefault()}>{headingControls}</div>}
           {/* lists and quotes ride the existing `- ` and `> ` conventions; indent and alignment are line-prefix directives (store/draftFormat.ts documents why they are not metadata) [Sliver §22] */}
           <div className="wz-sliver-format" onMouseDown={e => e.preventDefault()}>
             <BulletControl onFormat={content.format!.onFormat} t={t} />
-            <button type="button" className="mode-tbtn" title={t('draftQuote')} onClick={() => content.format!.onFormat('quote')}>&ldquo;</button>
+            {textFolds
+              ? <button type="button" className="mode-tbtn" data-format-glyph="quote" title={t('draftQuote')} aria-label={t('draftQuote')} onClick={() => content.format!.onFormat('quote')}><FormatMark kind="quote" /></button>
+              : <button type="button" className="mode-tbtn" title={t('draftQuote')} onClick={() => content.format!.onFormat('quote')}>&ldquo;</button>}
             {/* outdent, the exact decrement of Indent (floored at zero, counted in leading tabs, one shared helper); outdent before indent so the pair reads left to right [Sliver §23] */}
             <button type="button" className="mode-tbtn" data-format-glyph="outdent" title={t('draftOutdent')} aria-label={t('draftOutdent')} onClick={() => content.format!.onFormat('outdent')}><FormatMark kind="outdent" /></button>
             <button type="button" className="mode-tbtn" data-format-glyph="indent" title={t('draftIndent')} aria-label={t('draftIndent')} onClick={() => content.format!.onFormat('indent')}><FormatMark kind="indent" /></button>
@@ -662,7 +673,7 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
       {/* Structure is the tab's last zone before the foot; the `-zone` suffix is load-bearing: `wz-sliver-structure` is the retired tablist's class, whose absence a harness reads [Sliver §24] */}
       {/* ACTIONS sits between Format and Templates [Sliver §25] */}
       {content.kind === 'draft' && content.actions && allowed('actions') && (
-        <div className="wz-sliver-section wz-sliver-actions"><div className="wz-sliver-h">{t('railActions')}</div><DrawerActions actions={content.actions} /></div>
+        <div className="wz-sliver-section wz-sliver-actions"><div className="wz-sliver-h">{t('railActions')}</div><DrawerActions actions={content.actions} named={textFolds} /></div>
       )}
 
       {content.kind === 'draft' && allowed('templates') && (
@@ -774,13 +785,7 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
           {/* CONNECTOR-A: the "Show grafts" toggle is RETIRED - a card's connection footers are simply on. */}
         </div>
       )}
-      {/* FIND (stage menus T3, Nick's word; Fable, Nov 21: "opens YOUR Find & Replace in this Doc (no second finder)"): in BUILD and EDIT only, above Page setup.
-          It opens the one search the top rail opens (the Back menu as the search menu), on This Doc even when the search is already open on another scope. */}
-      {frontTab === 'text' && frontEntry && (content.kind === 'draft' || content.kind === 'revise') && (
-        <div className="wz-sliver-section wz-front-find-row">
-          <button type="button" className="wz-sliver-item wz-sliver-item-btn wz-front-find" data-front-find="" onClick={() => { openSearch('bar'); setSearchReach('doc'); }}>{t('reorgFrontFind')}</button>
-        </div>
-      )}
+      {/* FIND (stage menus T3) stands in the foot, beside its three dots (A10: no row of dots on its own): see the instruments row below */}
       {/* THE REORG'S FRONT MENU: Page setup moves in at the foot of TEXT (from the rail's Pages pop-out, which the reorg's rail no longer has); the same zone, the same act */}
       {frontTab === 'text' && frontEntry && !frontKindHead(theme) && <PageSetupZone entry={getJournalEntry(frontEntry.id) ?? frontEntry} />}
     </div>
@@ -862,7 +867,7 @@ function countPeriods(text: string): number {
   return n;
 }
 
-function SliverInstrumentRow({ hasMilestones, target, typewriterAvailable = true, session = true, pageId, pageEmpty, goalText, onPopoutHold }: { hasMilestones?: boolean; target: WritingGoal | null; typewriterAvailable?: boolean; session?: boolean; pageId?: string; pageEmpty?: boolean; goalText: string; onPopoutHold: (hold: boolean) => void }) {
+function SliverInstrumentRow({ lead, hasMilestones, target, typewriterAvailable = true, session = true, pageId, pageEmpty, goalText, onPopoutHold }: { lead?: ReactNode; hasMilestones?: boolean; target: WritingGoal | null; typewriterAvailable?: boolean; session?: boolean; pageId?: string; pageEmpty?: boolean; goalText: string; onPopoutHold: (hold: boolean) => void }) {
   const { t } = useDeskLexicon();
   const settings = useWritingSettings();
   const theme = useTheme();
@@ -902,6 +907,7 @@ function SliverInstrumentRow({ hasMilestones, target, typewriterAvailable = true
   return (
     <div className="wz-sliver-instruments">
       <div className="wz-sliver-instruments-head">
+      {lead}
       <div className="wz-sliver-instruments-row">
         <button type="button" className="wz-sliver-instruments-btn"
           aria-label={t('footSettings')} title={t('footSettings')}
