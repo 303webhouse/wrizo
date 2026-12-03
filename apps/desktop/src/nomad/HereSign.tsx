@@ -67,7 +67,11 @@ export function HereSign() {
   return (
     <button type="button" className="nomad-here" aria-expanded={open} aria-label={place ? `Here: ${place}` : 'Here'} title={place || 'Here'}
       onPointerDown={() => { wasOpen.current = document.documentElement.getAttribute(HERE_ATTR) === 'open'; }}
-      onClick={() => { if (wasOpen.current) { foldAll(); wasOpen.current = false; } else unfold(); }}
+      onClick={(e) => {
+        // A KEYBOARD PRESS (detail 0): the rail comes BEFORE the cairn in the page, so Tab alone could never reach it - open it and carry the focus into it; Esc folds it from there
+        if (e.detail === 0) { unfold(); window.setTimeout(() => document.querySelector<HTMLElement>('.wz-reorg-rail button')?.focus(), 60); return; }
+        if (wasOpen.current) { foldAll(); wasOpen.current = false; } else unfold();
+      }}
       onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) unfold(); }}
       onContextMenu={(e) => { e.preventDefault(); unfold(); }}>
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g filter="url(#nomad-sand)" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{glyph?.paths.map((d) => <path key={d} d={d} />)}</g></svg>
