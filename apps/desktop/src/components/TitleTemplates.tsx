@@ -16,7 +16,11 @@ const FIELD_WORD: Record<FieldId, DeskTermId> = {
   course: 'templFCourse', instructor: 'templFInstructor', date: 'templFDate', organization: 'templFOrganization', note: 'templFNote',
 };
 
-export function TitleTemplateButtons({ offers, onPick, onAway }: { offers: readonly TemplateId[]; onPick: (id: TemplateId) => void; onAway: () => void }) {
+/** The word of each Title Page button. */
+export const TEMPLATE_WORD = (id: TemplateId): DeskTermId => WORD[id];
+
+/** The buttons over an empty Special Section: the Title Page's templates, or the sources Section's (Import References, Start Typing). */
+export function TitleTemplateButtons({ offers, label, onPick, onAway }: { offers: readonly { id: string; word: DeskTermId }[]; label: DeskTermId; onPick: (id: string) => void; onAway: () => void }) {
   const { t } = useDeskLexicon();
   const box = useRef<HTMLDivElement>(null);
   // the caret waits at the top left while the buttons are up, so a key goes there; a press on the bare page sends it there too ("the caret starts at the top left as usual")
@@ -39,8 +43,8 @@ export function TitleTemplateButtons({ offers, onPick, onAway }: { offers: reado
   }, [onAway]);
   return (
     <div className="wz-templates" data-title-templates="">
-      <div ref={box} className="wz-templates-box" role="group" aria-label={t('templGroup')}>
-        {offers.map((id) => <button key={id} type="button" className="wz-templates-btn" data-template-pick={id} onClick={() => onPick(id)}>{t(WORD[id])}</button>)}
+      <div ref={box} className="wz-templates-box" role="group" aria-label={t(label)}>
+        {offers.map((o) => <button key={o.id} type="button" className="wz-templates-btn" data-template-pick={o.id} onClick={() => onPick(o.id)}>{t(o.word)}</button>)}
       </div>
     </div>
   );
