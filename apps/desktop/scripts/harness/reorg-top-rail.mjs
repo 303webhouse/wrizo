@@ -140,7 +140,9 @@ async function open(app, theme, reorg, id, w = 1366) {
   await app.evalJs(`window.wrizoTheme.set('${theme}'); null`);
   // SUPERSEDED (Nov 22, the Flux redesign is on by default: this file was written for the Flux of before, so its own address carries the pin ?flux3=0, as the Arbor files carry ?arbor2=0). The line as it stood, verbatim:
   // await app.evalJs(`history.replaceState(null, '', '${reorg ? '/?reorg=1&arbor2=0' : '/?arbor2=0'}#/page/${id}')`);
-  await app.evalJs(`history.replaceState(null, '', '${reorg ? '/?reorg=1&arbor2=0&flux3=0' : '/?arbor2=0&flux3=0'}#/page/${id}')`);
+  // PARKED 2026-12-02 (POLISH, D12, the Workshop gate: the tab stands only on a device that opened ?workshop=1, Nick's yes Dec 1; store/workshopGate.ts). The line as it stood, verbatim; live successor below:
+  // await app.evalJs(`history.replaceState(null, '', '${reorg ? '/?reorg=1&arbor2=0&flux3=0' : '/?arbor2=0&flux3=0'}#/page/${id}')`);
+  await app.evalJs(`history.replaceState(null, '', '${reorg ? '/?reorg=1&workshop=1&arbor2=0&flux3=0' : '/?arbor2=0&flux3=0'}#/page/${id}')`);
   await app.reload();
   await app.waitFor("!!document.querySelector('.desk-frame-host .sprint-nav') && !!document.querySelector('.desk-frame-strip')", { label: `the surface ${id}`, timeout: 15000 }).catch(() => {});
   await sleep(900);
