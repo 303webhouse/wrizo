@@ -1,6 +1,6 @@
 // nomad-s4a.mjs - BROWSERLESS checks for NOMAD S4a, the pure rules for her kept goals (Fable's S4 rules, Dec 1 9:31 pm; plan Dec 3 12:40 pm). No browser, no box turn.
 //   K1  two devices offline each keep theirs; the merge reads the same either way round, and merging again changes nothing (thousands of seeded pairs)
-//   K2  one goal seen on both sides is kept once, with its first time and its latest restore
+//   K2  one goal seen on both sides is kept once: the later keeping, or the latest restore, stands
 //   K3  "Clear the sky" is a stamp every copy obeys: an older goal never comes back, a later one stays
 //   K4  a clock that runs ahead or behind: the clear covers every goal it was looking at, and a goal kept after it stays
 //   K5  Undo brings the goals back on every device, including one that already saw the clear
@@ -60,7 +60,9 @@ const LINES = {
   },
   K2: (m) => {
     const out = m.mergeSky({ goals: [goal('p|0', 5)] }, { goals: [goal('p|0', 3, { kept: T(9) })] });
-    return out.goals.length === 1 && out.goals[0].at === T(3) && out.goals[0].kept === T(9) ? '' : J(out);
+    if (!(out.goals.length === 1 && out.goals[0].at === T(3) && out.goals[0].kept === T(9))) return `restored ${J(out)}`;
+    const two = m.mergeSky({ goals: [goal('p|0', 5)] }, { goals: [goal('p|0', 3)] });
+    return two.goals.length === 1 && two.goals[0].at === T(5) && !two.goals[0].kept ? '' : `two keepings ${J(two)}`;
   },
   K3: (m) => {
     const cleared = { goals: [], clearedAt: T(10) };
@@ -114,7 +116,7 @@ ok('K0 premise: store/keptSky.ts exists, pure (it imports nothing)', source !== 
 const run = (m, line) => { try { return LINES[line](m); } catch (e) { return String(e && e.message || e); } };
 const NAMES = {
   K1: 'two devices offline each keep theirs; the merge reads the same whatever the order or grouping, and again changes nothing',
-  K2: 'one goal seen on both sides is kept once, with its first time and its latest restore',
+  K2: 'one goal seen on both sides is kept once: the later keeping, or the latest restore, stands',
   K3: '"Clear the sky" is a stamp every copy obeys: an older goal never comes back, a later one stays',
   K4: 'a clock running ahead or behind: the clear covers what it was looking at, and a goal kept after it stays',
   K5: 'Undo brings the goals back on every device, one that already saw the clear included',
