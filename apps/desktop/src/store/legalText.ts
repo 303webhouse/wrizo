@@ -27,6 +27,8 @@ export const PRIVACY: LegalDoc = {
         'Your writing, and what goes with it: your drafts, boards and plans, your drawings and handwriting, the pictures you add, and your settings. This is what makes it your account.',
         "For drawings and handwriting we keep each line's path and look, and how hard you pressed where your pen or device reports it.",
         `A short record of your writing sessions: when you wrote, for how long, how many words, and how soon you started typing. It is part of your account, like the rest.`,
+        // users.words_written and users.themes_opened (migrate.ts; sync.ts keeps them): legal-pages-unit L10
+        'A running total of the words you have written, and which themes you have opened.',
         'Notes the Tutor keeps for you, but only when you say yes.',
       ],
     },
