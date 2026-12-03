@@ -78,8 +78,7 @@ jobs:
           I_LEG: ${{ inputs.leg }}
         run: |
           set -eu
-          echo "key=$(printf '%s
-' "$I_REF" "$I_FILES" "$I_LEG" | sha256sum | cut -c1-32)" >> "$GITHUB_OUTPUT"
+          echo "key=$(printf '%s|' "$I_REF" "$I_FILES" "$I_LEG" | sha256sum | cut -c1-32)" >> "$GITHUB_OUTPUT"
 
       - name: Check the inputs
         env:
