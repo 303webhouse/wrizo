@@ -70,6 +70,9 @@ function abstract(seed: string): Figure {
   return { name: 'abstract', stars, edges };
 }
 
+/** A kept figure, drawn again from its name; one made for a Page whose words named nothing comes out the same from that Page's id. */
+export const figureByName = (name: string, pageId: string): Figure => FIGURES.find((f) => f.name === name) ?? abstract(pageId);
+
 export interface FigureSource { sectionName: string; planRows: string[]; title: string; text: string; seed: string }
 export function pickFigure(src: FigureSource): Figure {
   const named = firstMatch(src.sectionName)

@@ -238,6 +238,7 @@
 /* a mark in the sand: a soft dent, a shadowed far wall and a pale near lip; no toes, no heels */
 :root[data-nomad][data-theme='nomad'] .nomad-dent-far{ fill:var(--nomad-muted); opacity:.9; }
 :root[data-nomad][data-theme='nomad'] .nomad-dent-lip{ fill:var(--nomad-ground); opacity:.85; }
+:root[data-nomad][data-theme='nomad'] .nomad-dent-kept{ opacity:.38; }   /* her kept walks stay, faint (S4c) */
 /* THE GOAL MOMENT, once: by night the lines join in brass and fade; by day thin orange lines run leg by leg, then the marks blow away */
 :root[data-nomad][data-theme='nomad'] .nomad-join{ stroke:var(--brass); stroke-width:1.4; fill:none; animation:nomad-join 1.9s ease-out 1 both; }
 @keyframes nomad-join{ 0%{ opacity:0; } 14%{ opacity:1; } 55%{ opacity:.9; } 100%{ opacity:0; } }
