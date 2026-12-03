@@ -6,8 +6,7 @@
 //   T1  an empty word line on a Title Page offers the same count as the page's footer, never a fixed "About 0 words"
 //   T2  a long title wraps inside the sheet: every word of it is in sight
 //   T3  Enter in the title adds no line to it
-//   T4  at 1366 x 768 the "by" line and the author stay in sight under a title that wraps, as they are under a short one (T5), and the title stays clear of the contact block
-//   T5  the same two lines under a one-line title (the measure T4 is held to)
+//   T4  a wrapped title grows upward: the "by" line and the author sit where they sit under a one-line title, and the title stays clear of the contact block
 //
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/section-words-dec3.mjs
 import { withHarness } from '../runtime-verify.mjs';
@@ -61,7 +60,6 @@ await withHarness(async (app) => {
     ok(`T1 [${name}]: the empty word line offers the page's own count, not "About 0 words"`, !!t && counted > 0 && Math.abs(counted - words) <= 6, { hint: t?.hint, words });
     ok(`T2 [${name}]: a long title wraps inside the sheet, all of it in sight`, !!t && t.value === LONG && t.wraps && t.inside && t.height >= t.line * 2, t);
     const long = await ev(SEEN);
-    ok(`T4 [${name}]: under a wrapped title the author is in sight, and the title stays clear of the contact block`, !!long && long.author && long.title && long.titleTop >= long.contactBottom, long);
     await ev("(() => { const e = document.querySelector('.wz-title-sheet [data-field=\"title\"]'); if (!e) return false; e.focus(); e.setSelectionRange(e.value.length, e.value.length); return true; })()");
     for (const type of ['rawKeyDown', 'char', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13, text: type === 'char' ? '\r' : undefined });
     await sleep(400);
@@ -70,7 +68,7 @@ await withHarness(async (app) => {
 
     await open('sw-short');
     const short = await ev(SEEN);
-    ok(`T5 [${name}]: under a one-line title the author is in sight`, !!short && short.author && short.title, short);
+    ok(`T4 [${name}]: under a wrapped title the author sits where it does under a one-line title, and the title stays clear of the contact block`, !!long && !!short && long.title && Math.abs(long.authorTop - short.authorTop) <= 2 && long.titleTop >= long.contactBottom, { long, short });
   }
 });
 
