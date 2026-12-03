@@ -1,6 +1,7 @@
 // FLUX'S PAGE FOOT (Nick, Dec 2: wrizors-dec2/notes-dec2-flux-and-bugs.md A5, A6, A7; Fable's C1). Read in the live page, Flux, a writing page with one connection.
 //   TOP    the page's top line ("PAGE // 0x...", words, blocks, connections) is gone, and so is the row of squares under the page
 //   HINT   the explaining line under the page is gone
+//   BOARD  a Board keeps its own line (components/FluxReadouts.tsx, FluxBoardFrame), seen at the top of its frame; hidden by a rule, the same read finds nothing
 //   FOOT   one footer line: "N words · 1 connection · PG n/m", under the page
 //   COUNT  N is the app's one wordCount (whitespace split: a lone dash counts, as it does everywhere else)
 //   SIZE   "PG n/m" is at the word count's size
@@ -132,10 +133,30 @@ try { await withHarness(async (app) => {
     const o = await S();
     ok(`LANES ${name}: the + opens the box beside the page`, !!o.box && o.box.rows.length === 1 && o.box.rect.l >= o.page.r - 0.5, { box: o.box, page: o.page });
   }
+
+  await ev("location.hash = '#/'"); await sleep(300);
+  await ev("window.wrizoCreateJournalPage({ id: 'foot-b1', text: 'A board', pageType: 'board', boxes: [{ id: 'c1', kind: 'text', text: 'Alpha', x: 0.05, y: 0.1, w: 0.22, h: 0.12, z: 0 }], createdAt: '2026-04-01T00:00:02.000Z', origin: 'loose', source: 'page' }); window.wrizoFlushNow(); true");
+  // what she can see of the Board's line: shown all the way up, with a size, inside the window
+  const LINE = `(() => [...document.querySelectorAll('[data-flux-board-frame] .flux-readout-hint')].filter((e) => { for (let n = e; n && n.nodeType === 1; n = n.parentElement) { const s = getComputedStyle(n); if (s.display === 'none' || s.visibility === 'hidden' || Number(s.opacity) === 0) return false; }
+    const r = e.getBoundingClientRect(); return r.width > 40 && r.height > 6 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; }).map((e) => e.textContent.trim()))()`;
+  for (const [w, h] of [[1920, 1080], [1366, 768]]) {
+    await app.emulateDpr(1, w, h);
+    await ev("history.replaceState(null, '', '/#/page/foot-b1')");
+    await app.reload();
+    await app.waitFor("!!document.querySelector('[data-flux-board-frame]')", { label: 'the board', timeout: 15000 }).catch(() => {});
+    await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 }).catch(() => {});
+    await app.mouseMove(8, 8); await sleep(2000);
+    const found = await ev(LINE);
+    await snap(`foot-board-${w}`);
+    await ev("(() => { const st = document.createElement('style'); st.id = 'foot-mutant'; st.textContent = '.flux-board-frame .flux-readout-hint{ display:none !important; }'; document.head.appendChild(st); })()");
+    const hidden = await ev(LINE);
+    await ev("document.getElementById('foot-mutant')?.remove()");
+    ok(`BOARD [${w}] a Board keeps its own line, seen on its frame (and not found once a rule hides it)`, found.length === 1 && /^drag a node ▪ drag its (source|input) to connect$/i.test(found[0]) && hidden.length === 0, { found, hidden });
+  }
 }); } catch (e) { console.log('HARNESS ERROR', (e && e.stack) || e); checks.push({ name: 'HARNESS', pass: false, detail: String((e && e.message) || e) }); }
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  ${c.detail.slice(0, 700)}`}`);
-const EXPECTED = 24;   // nine at each of two widths, and two for each of three lanes
+const EXPECTED = 26;   // nine at each of two widths, two for each of three lanes, and the Board's line at each width
 const pass = checks.length === EXPECTED && checks.every((c) => c.pass);
 console.log(pass ? `\nFLUX-DEC2-FOOT VERIFY: PASS (${checks.length} checks)` : `\nFLUX-DEC2-FOOT VERIFY: FAIL - ${checks.filter((c) => !c.pass).length}/${checks.length} failed${checks.length === EXPECTED ? '' : ` (expected ${EXPECTED} checks)`}`);
 process.exit(pass ? 0 : 1);
