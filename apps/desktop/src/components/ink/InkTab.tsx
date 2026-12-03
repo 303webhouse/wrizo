@@ -115,7 +115,10 @@ const Arrow = ({ open }: { open: boolean }) => <span className="wz-ink-arrow" ar
 
 export function InkTab({ opts }: { opts: InkOpts }) {
   const { t } = useDeskLexicon();
-  const { studio, row, recent, byTip, lastHex } = useSyncExternalStore(subscribe, read, read);
+  const { studio, row: openRow, recent, byTip, lastHex } = useSyncExternalStore(subscribe, read, read);
+  // the open row is one setting for every ink tab: one this tab does not offer counts as none, or its Studio would list nothing
+  const rows = ROWS.filter((r) => r.id !== 'sheets' || opts.onNewSheet);
+  const row = rows.some((r) => r.id === openRow) ? openRow : null;
   const [brushes, setBrushes] = useState(false);
   const [custom, setCustom] = useState(false);
   const [hex, setHex] = useState(lastHex ?? '#');
@@ -284,7 +287,7 @@ export function InkTab({ opts }: { opts: InkOpts }) {
       {studio && (
         <div className="wz-ink-studio-body">
           {row === null && <div className="wz-ink-group">{t('inkGroupDraw')}</div>}
-          {ROWS.filter((r) => (r.id !== 'sheets' || opts.onNewSheet) && (row === null || r.id === row)).map((r) => (
+          {rows.filter((r) => row === null || r.id === row).map((r) => (
             <button key={r.id} type="button" className="wz-ink-row" data-ink-row={r.id} aria-expanded={row === r.id} onClick={() => set({ row: row === r.id ? null : r.id })}>
               {r.icon}
               <span className="wz-ink-row-word">{t(r.term)}</span>
