@@ -1,8 +1,8 @@
 // A PHONE DRAWING, OPENED AT THE DESK (Fable, Dec 3, 7:51 am: "open one phone drawing on the desk and say what it shows"). The row is made as the phone makes it (mobile/addNote.ts journalPage): a Journal Page with no
 // words, `strokes` with no tip, nib or ink, each point in PAGE WIDTHS. A phone's pad is about 2 widths tall (390 x 788), so the drawing here runs from y 0.1 to a foot line at y 1.9.
 //   PSD-SHOWS  the desk's page for it paints the drawing
-//   PSD-WHOLE  the whole of it is painted, foot line included, in the drawing's own proportions (nothing squashed, nothing cut off)
-//   PSD-REACH  the foot line can be scrolled into view
+//   PSD-WHOLE  the whole of it is painted, foot line included, in the drawing's own proportions (nothing squashed, nothing cut off); the paper keeps an empty page's box
+//   PSD-REACH  the foot line can be scrolled into view; a drawing that already fits (the sun alone) leaves nothing to scroll
 // Frames: $RUNNER_TEMP/suite/mobile-b-frames/PHONE-SKETCH-desk-<size>-<top|foot>.png
 // Run: node scripts/harness/phone-sketch-desk.mjs   (from apps/desktop; dist-web built; needs a box turn on the PC)
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -33,6 +33,9 @@ const INKED = `(() => {
   return { left: x0 / k, top: y0 / k, right: x1 / k, bottom: y1 / k, canvasW: Math.round(r.width), canvasH: Math.round(r.height) };
 })()`;
 
+const PAPER = "(() => { const r = document.querySelector('.mode-page')?.getBoundingClientRect(); return r ? [r.left, r.top, r.width, r.height].map(Math.round).join(',') : null; })()";
+const SPARE = "(() => { const s = document.querySelector('.mode-scroll'); return s ? s.scrollHeight - s.clientHeight : null; })()";
+
 mkdirSync(FRAMES, { recursive: true });
 
 await withHarness(async (app) => {
@@ -45,7 +48,15 @@ await withHarness(async (app) => {
     await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'Desk before fixture' });
     await app.emulateDpr(1, w, h);
     await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 });   // nothing is read or framed under the opening drawing
-    const id = await app.evalJs(`(() => { const id = window.wrizoCreateJournalPage().id; window.wrizoPatchEntry(id, { text: '', strokes: ${JSON.stringify(STROKES)} }); return id; })()`);
+    const make = (strokes) => app.evalJs(`(() => { const id = window.wrizoCreateJournalPage().id; window.wrizoPatchEntry(id, { text: '', strokes: ${JSON.stringify(strokes)} }); return id; })()`);
+    const fits = await make([sun]);
+    await app.evalJs(`location.hash = '#/page/' + ${JSON.stringify(fits)}`);
+    await app.waitFor("!!document.querySelector('canvas.ink-committed') && !document.querySelector('.wz-splash')", { label: 'the page whose drawing fits', timeout: 15000 });
+    await sleep(2000);
+    const small = { paper: await app.evalJs(PAPER), spare: await app.evalJs(SPARE) };
+    await app.evalJs("location.hash = '#/'");
+    await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'Desk between pages' });
+    const id = await make(STROKES);
     await app.evalJs(`location.hash = '#/page/' + ${JSON.stringify(id)}`);
     await app.waitFor("!!document.querySelector('canvas.ink-committed')", { label: 'the page' });
     await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone over the page', timeout: 15000 });
@@ -56,13 +67,13 @@ await withHarness(async (app) => {
     await shot(`${size}-top`);
     ok(`PSD-SHOWS [${size}] the desk's page for a phone drawing paints it`, !!at, { at, mode, sheet });
     const shape = at ? (at.bottom - at.top) / (at.right - at.left) : 0;
-    ok(`PSD-WHOLE [${size}] the whole drawing is painted, foot line included, in its own proportions`, !!at && Math.abs(shape - WANT_SHAPE) < 0.05, { shape: Math.round(shape * 100) / 100, want: Math.round(WANT_SHAPE * 100) / 100, at });
+    ok(`PSD-WHOLE [${size}] the whole drawing is painted, foot line included, in its own proportions`, !!at && Math.abs(shape - WANT_SHAPE) < 0.05 && !!small.paper && await app.evalJs(PAPER) === small.paper, { shape: Math.round(shape * 100) / 100, want: Math.round(WANT_SHAPE * 100) / 100, at, paper: await app.evalJs(PAPER), emptyPaper: small.paper });
     // scroll the page to its end and see whether the foot line is on screen
     await app.evalJs("(() => { const s = document.querySelector('.mode-scroll'); if (s) s.scrollTop = s.scrollHeight; window.scrollTo(0, document.documentElement.scrollHeight); })()");
     await sleep(800);
     const foot = await app.evalJs(`(() => { const c = document.querySelector('canvas.ink-committed'); const s = document.querySelector('.mode-scroll'); const at = ${INKED}; if (!c || !s || !at) return null; const r = c.getBoundingClientRect(), v = s.getBoundingClientRect(); const y = r.top + at.bottom; return { y: Math.round(y), top: Math.round(v.top), bottom: Math.round(Math.min(v.bottom, window.innerHeight)), scrollable: s.scrollHeight - s.clientHeight }; })()`);
     await shot(`${size}-foot`);
-    ok(`PSD-REACH [${size}] the foot line can be scrolled into view`, !!foot && !!at && Math.abs((at.bottom - at.top) / (at.right - at.left) - WANT_SHAPE) < 0.05 && foot.y >= foot.top && foot.y <= foot.bottom, foot);
+    ok(`PSD-REACH [${size}] the foot line can be scrolled into view`, !!foot && !!at && Math.abs((at.bottom - at.top) / (at.right - at.left) - WANT_SHAPE) < 0.05 && foot.y >= foot.top && foot.y <= foot.bottom && small.spare === 0, { foot, spareWhenItFits: small.spare });
   }
   return checks;
 });
