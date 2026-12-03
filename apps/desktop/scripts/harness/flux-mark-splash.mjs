@@ -62,6 +62,7 @@ try { await withHarness(async (app) => {
   const soft = async (expr, timeout = 5000) => { try { await app.waitFor(expr, { timeout, label: expr.slice(0, 60) }); return true; } catch { return false; } };
   const open = async ({ w = 1366, h = 768, anon = true, reduced = false, quiet = false, flicker = true, theme = 'flux', tone = 'dark', query = 'flux3=1&reorg=1', hold = null, route = '' } = {}) => {
     process.env.WS_ANON = anon ? '1' : '0';
+    process.env.WS_FLOURISH = quiet ? '1' : '0';   // the harness pins the flourish facts off unless asked (runtime-verify.mjs): Distraction Free needs them read
     await app.emulateDpr(1, w, h);
     await app.emulateMedia([{ name: 'prefers-reduced-motion', value: reduced ? 'reduce' : 'no-preference' }]);
     await app.goto('/');
