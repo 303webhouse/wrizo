@@ -124,17 +124,8 @@
 /* the ports stand on the room beside the page, which stays dark in either Page tone, so they take the room's colours always */
 :root[data-flux3][data-theme='flux']{ --f3-room-text:#E3F1EC; --f3-room-quiet:#7FA8A0; --f3-room-addr:#57D0F5; --f3-room-cyan:var(--flux-glow); --f3-room-hair:#1D4A52; --f3-room-fill:#071419; }
 
-/* ---- the per-doc link ports (FluxDoc.tsx): a row of squares under the page's right end, beside the + (#145, Nick Nov 27, home B); a press draws the line up into
-   its box ---- */
-:root[data-flux3][data-theme='flux'] .flux3-ports{ position:absolute; z-index:3; width:0; height:0; }
-:root[data-flux3][data-theme='flux'] .flux3-port{ position:absolute; left:0; width:14px; height:14px; padding:0; margin:0; border-radius:0; box-shadow:none;
-  background:var(--f3-room-fill); border:1.5px solid var(--f3-room-cyan); cursor:pointer; }
-:root[data-flux3][data-theme='flux'] .flux3-port[aria-expanded='true']{ background:var(--f3-room-cyan); }
-:root[data-flux3][data-theme='flux'] .flux3-port:focus-visible{ outline:1px solid var(--f3-room-cyan); outline-offset:2px; }
-:root[data-flux3][data-theme='flux'] .flux3-port-more{ position:absolute; font-family:var(--font-chromeLabel); font-weight:600; font-size:10px; color:var(--f3-room-quiet); }
-:root[data-flux3][data-theme='flux'] .flux3-port-line{ position:absolute; top:7px; height:0; border-top:1px solid var(--f3-room-cyan); pointer-events:none; z-index:-1; }
-/* #145: the box rises from the row in the lane to the page's right (48 = the + , the row's gap and the gap off the page; its foot is the row's: -23 from the squares' anchor) */
-:root[data-flux3][data-theme='flux'] .flux3-port-box{ position:absolute; left:48px; bottom:-23px; width:max-content; min-width:180px; max-width:260px; padding:8px 10px; display:flex; flex-direction:column; gap:5px;
+/* ---- the box of the page's connections (FluxDoc.tsx), opened by the footer's + ---- */
+:root[data-flux3][data-theme='flux'] .flux3-port-box{ position:absolute; left:0; bottom:0; width:max-content; min-width:180px; max-width:260px; box-sizing:border-box; padding:8px 10px; display:flex; flex-direction:column; gap:5px; overflow-y:auto;
   background:var(--f3-room-fill); border:1px solid var(--f3-room-cyan); border-radius:0; box-shadow:none; }
 :root[data-flux3][data-theme='flux'] .flux3-port-head{ font-family:var(--font-chromeLabel); font-weight:600; font-size:11px; letter-spacing:.06em; color:var(--f3-room-text);
   overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -241,32 +232,32 @@
 :root[data-flux3][data-theme='flux'] .flux3-bracket{ position:absolute; z-index:2; width:16px; height:16px; box-sizing:border-box; border:2px solid var(--f3-room-cyan); pointer-events:none; }
 :root[data-flux3][data-theme='flux'] .flux3-bracket-tl{ border-right:none; border-bottom:none; }
 :root[data-flux3][data-theme='flux'] .flux3-bracket-br{ border-left:none; border-top:none; }
-:root[data-flux3][data-theme='flux'] .flux3-dochead{ position:absolute; z-index:2; box-sizing:border-box; display:flex; align-items:center; justify-content:space-between; gap:12px;
-  padding:0 18px; pointer-events:none; overflow:hidden; white-space:nowrap;
-  font-family:var(--font-chromeLabel); font-weight:600; font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--ink-on-paper-low); }
-/* the header's foot (law 1, Fable, Nov 21, 6:54 pm, reading A): a SOFT hairline that fades out toward both ends, not a full rule, so a line the page's own scroll cuts at the
-   clip edge just under it can never read as covered by the header */
-:root[data-flux3][data-theme='flux'] .flux3-dochead{ --f3-head-rule:rgba(var(--flux-glow-rgb), .1);
-  background:linear-gradient(90deg, transparent, var(--f3-head-rule) 22%, var(--f3-head-rule) 78%, transparent) left bottom / 100% 1px no-repeat; }
-:root[data-flux3][data-theme='flux'][data-page='light'] .flux3-dochead{ --f3-head-rule:rgba(0, 110, 145, .14); }
-:root[data-flux3][data-theme='flux'] .flux3-dochead > span{ min-width:0; overflow:hidden; text-overflow:ellipsis; }
-:root[data-flux3][data-theme='flux'] .flux3-dochead-id{ flex:0 0 auto; color:var(--f3-cyan-text); }
-:root[data-flux3][data-theme='flux'] .flux3-dochead-hex{ text-transform:none; }   /* the digits are capitals already; the 0x stays lower case, as the node records' */
-/* ---- S4b N5, moved by #145 under the page's right end: THE + (first: THE PAGE'S TOP CORNER (flux3-s4b-plan.md N5; flux-full-look-for-monday.md item 7, tier A; the mockup's .plus). A 32 px square beyond the page's top-right corner, clear
-   of the right hand's grip; pressed, a line runs down from it into the port box's own box (Connect another, the same picker). Room colours (the room is dark in both Page tones). An
-   overlay in the page's column with chrome-fade: it recedes while she types and nothing moves (flux3-s4b-n5.mjs RECT). ---- */
-:root[data-flux3][data-theme='flux'] .flux3-plus-wrap{ position:absolute; z-index:3; width:32px; height:32px; }
-:root[data-flux3][data-theme='flux'] .flux3-plus{ position:absolute; inset:0; width:32px; height:32px; padding:0; margin:0; border-radius:0; box-shadow:none; cursor:pointer;
+/* ---- THE FOOTER AND ITS ONE "+" (Nick, Dec 2: A5-A7; FluxFoot.tsx, DeskInstrument.tsx). "N WORDS · N CONNECTIONS · PG n/m" in one voice and one size, the + right after the
+   page number. The lane stands behind the writing column and takes no pointer, so while it holds the + its layer is lifted (the lane never overlaps the page), and the
+   + alone takes the press. No + while the Typewriter's zoom is on. ---- */
+:root[data-flux3][data-theme='flux'] .flux3-foot{ display:inline-flex; align-items:center; justify-content:center; white-space:nowrap; }
+:root[data-flux3][data-theme='flux'] :is(.flux3-foot, .flux3-foot .wz-pagecount, .flux3-foot-sep){ margin:0; font-family:var(--font-chromeLabel); font-weight:600; font-size:10px; line-height:18px; letter-spacing:.14em;
+  text-transform:uppercase; color:var(--f3-room-quiet); }
+:root[data-flux3][data-theme='flux'] .flux3-foot-sep{ white-space:pre; }
+:root[data-flux3][data-theme='flux'] .flux3-foot-sep:has(+ .flux3-plus){ display:none; }
+:root[data-flux3][data-theme='flux'] .flux3-plus{ position:relative; flex:none; display:inline-block; vertical-align:middle; pointer-events:auto; width:18px; height:18px; padding:0; margin:0 0 0 8px; border-radius:0; box-shadow:none; cursor:pointer;
   background:var(--f3-room-fill); border:1px solid var(--f3-room-cyan); color:var(--f3-room-cyan); }
 :root[data-flux3][data-theme='flux'] .flux3-plus::before,
 :root[data-flux3][data-theme='flux'] .flux3-plus::after{ content:''; position:absolute; left:50%; top:50%; background:currentColor; transform:translate(-50%, -50%); pointer-events:none; }
-:root[data-flux3][data-theme='flux'] .flux3-plus::before{ width:14px; height:2px; }
-:root[data-flux3][data-theme='flux'] .flux3-plus::after{ width:2px; height:14px; }
+:root[data-flux3][data-theme='flux'] .flux3-plus::before{ width:8px; height:2px; }
+:root[data-flux3][data-theme='flux'] .flux3-plus::after{ width:2px; height:8px; }
 :root[data-flux3][data-theme='flux'] .flux3-plus:hover,
 :root[data-flux3][data-theme='flux'] .flux3-plus[aria-expanded='true']{ background:var(--f3-room-cyan); color:var(--f3-room-fill); }
 :root[data-flux3][data-theme='flux'] .flux3-plus:focus-visible{ outline:1px solid var(--f3-room-cyan); outline-offset:2px; }
-:root[data-flux3][data-theme='flux'] .flux3-plus-line{ position:absolute; left:32px; top:15.5px; width:8px; height:0; border-top:1px solid var(--f3-room-cyan); pointer-events:none; }
-:root[data-flux3][data-theme='flux'] .flux3-plus-box{ left:40px; bottom:0; }
+:root[data-flux3][data-theme='flux'] .desk-frame-stage:not(:has(.mode-pagecol[data-zoom='true'])) > .desk-frame-rhizome-anchor:has(.flux3-plus){ z-index:3; }
+:root[data-flux3][data-theme='flux'] .desk-frame-stage:has(.mode-pagecol[data-zoom='true']) .flux3-plus{ display:none; }
+/* the box the + opens: beside the page, its foot level with the page's (FluxDoc.tsx) */
+:root[data-flux3][data-theme='flux'] .flux3-footbox{ position:absolute; z-index:3; width:0; height:0; }
+:root[data-flux3][data-theme='flux'] .flux3-conn{ text-align:left; background:none; border:1px solid var(--f3-room-hair); border-radius:0; box-shadow:none; padding:4px 8px; cursor:pointer;
+  font-family:var(--font-chromeLabel); font-weight:600; font-size:11px; letter-spacing:.06em; color:var(--f3-room-text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:none; }
+:root[data-flux3][data-theme='flux'] .flux3-conn[aria-expanded='true']{ border-color:var(--f3-room-cyan); }
+:root[data-flux3][data-theme='flux'] .flux3-conn:focus-visible{ outline:1px solid var(--f3-room-cyan); outline-offset:2px; }
+:root[data-flux3][data-theme='flux'] .flux3-conn-open{ display:flex; flex-direction:column; gap:5px; flex:none; }
 /* ---- S4b L6: THE NODE VOICE, the overlay half (flux3-s4b-plan.md L6; Fable, Nov 21, 6:54 pm: the caps titles HELD, S1's cards never move). From the board mockup:
    a preset step's first line in the preset's lime (colour only: the line's box, wrap and the card's height are untouched), and the footer's status theatre
    (FluxNodeRecord data-st: UNRESOLVED // HUMAN, RASTER // HUMAN; under the Ambiance dial only) in the footer's quiet ink where CHECKSUM OK stands for a lit node. ---- */

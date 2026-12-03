@@ -1,35 +1,32 @@
-// FLUX3 S3 - THE DOC'S FRAME: the page header and the per-doc link ports (flux-rulings-oct31.md q10; the spec's §5; Fable's S3 rulings C, D).
+// FLUX3 S3 - THE DOC'S FRAME: the two corner brackets, and the box of the page's connections (flux-rulings-oct31.md q10; the spec's §5; Fable's S3 rulings C, D).
 // Behind ?flux3=1, in Flux, on a writing page. Both are OVERLAYS in the page's column (.mode-pagecol, the page's positioned parent, which stands
 // under the hands): they sit outside the page's edges, so the page's rect, scroll, caret and text never move, and the page is never their parent
-// (its overflow clips). Both carry chrome-fade, so they follow the recede rule: 0 while she types, back on the pause (the host's
-// data-chrome-receded).
-//   - THE COUNTS (for the header): her words and blocks (a blank line is no block), counted from the editor's rows only when she pauses (a mutation
-//     only restarts a timer) and on resize: zero work while keys land. The words-per-block ladder this also drew down the page's left edge is gone
-//     (Nick, Nov 30, the review plan section 5: drop the WORDS ladder).
-//   - THE PORTS (ruling C): one square port per linked item under the page's right end, in a row beside the + (#145, Nick Nov 27: beside the page they stood where the Back menu opens), from the page's grafts (store/grafts.ts graftsOf: the same
-//     list the Grafts pane shows; nothing new is stored). A press draws the line into a box: the item's kind and name; Dock (a card or page, the
-//     pane's own dock); Connect another (the pane's own graft picker); Disconnect (the pane's own remove, through the same confirm; it never
-//     deletes). Flux's words are the connect register (flux-v2 LX2b forbids "link" in Flux strings).
+// (its overflow clips). The brackets carry chrome-fade, so they follow the recede rule: 0 while she types, back on the pause.
+//   - THE PAGE'S TOP LINE AND THE ROW OF SQUARES ARE GONE (Nick, Dec 2: A5-A7). The counts are in the footer (flux3/FluxFoot.tsx), from the app's one word
+//     count; the one "+" stands there too, beside the page number.
+//   - THE BOX (ruling C; #145: never over the page): pressed, the + opens it beside the page. It lists the page's connections, from its grafts
+//     (store/grafts.ts graftsOf: the same list the Grafts pane shows; nothing new is stored). A connection opens to its preview; Dock (a card or page, the
+//     pane's own dock); Disconnect (the pane's own remove, through the same confirm; it never deletes). Connect another is the pane's own graft picker.
+//     Flux's words are the connect register (flux-v2 LX2b forbids "link" in Flux strings).
 //     No "Open as hologram" (C), and no "Go to the Schema": a board has no return chip back to a page, so it would be a departure without a
 //     return (page primacy, law 3) - handed up.
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { useTheme } from '../store/theme';
 import { useDeskLexicon } from '../store/deskLexicon';
-import { countGoalWords } from '../store/writingGoal';
-import { rowsFor } from '../store/lineRows';
-import { graftsOf, type GraftRow } from '../store/grafts';
-import { getJournalEntry, removePageLink, subscribe } from '../store/persistence';
+import type { GraftRow } from '../store/grafts';
+import { getJournalEntry, removePageLink } from '../store/persistence';
 import { requestDelete } from '../store/deleteGate';
 import { setLinkDock } from '../store/linkDock';
 import { closeDrawer } from '../store/menusDrawers';
 import { GraftPicker } from '../components/GraftPicker';
 import { nodeHex } from './FluxNodeRecord';
 import { liveBoxes } from '../store/boxTombstones';
+import { useConnections } from './FluxFoot';
+import { setFootBox, useFootBox } from './footBox';
 
 /** A typing pause: the page is measured again this long after the last change to the text. */
 export const GUTTER_PAUSE_MS = 700;
-const PORT_STEP = 26;
 
 interface Props {
   /** The page (.mode-page). */
@@ -43,57 +40,25 @@ export function FluxDoc(props: Props) {
   return theme === 'flux' ? <Doc {...props} /> : null;
 }
 
-interface Frame { left: number; right: number; top: number; height: number; zoomed: boolean; textTop: number }
-/** S4b L4: the header keeps this far clear of the first place text can show, and is not drawn at all when the page's top padding leaves less room than HEAD_MIN. */
-const HEAD_GAP = 3;
-const HEAD_MIN = 14;
-/** S4b L4: the whole page's reading for the header (every block, not only the ones in view), taken on the pause. */
-interface Totals { blocks: number; words: number }
+interface Frame { left: number; right: number; top: number; height: number; zoomed: boolean }
 
 function Doc({ paperRef, entryId }: Props) {
-  const { t } = useDeskLexicon();
   const [host, setHost] = useState<HTMLElement | null>(null);
   const [frame, setFrame] = useState<Frame | null>(null);
-  const [totals, setTotals] = useState<Totals>({ blocks: 0, words: 0 });
-  const [, setTick] = useState(0);
   const measures = useRef(0);
+  const boxFor = useFootBox();
 
   // the column the page stands in: the overlay's positioned parent (it does not clip, and it stands under the hands)
   useEffect(() => { setHost(paperRef.current?.parentElement ?? null); }, [paperRef]);
-  useEffect(() => subscribe(() => setTick((n) => n + 1)), []);   // a link made or removed anywhere redraws the ports
+  // the box belongs to this page: leaving it closes the box
+  useEffect(() => () => setFootBox(null), [entryId]);
 
   const measure = useCallback(() => {
     const page = paperRef.current;
     if (!page || !host) return;
     measures.current += 1;
     const hr = host.getBoundingClientRect(), pr = page.getBoundingClientRect();
-    const scroller = page.querySelector<HTMLElement>('.mode-scroll');
-    const sr = (scroller ?? page).getBoundingClientRect();
-    // the words come from the editor's MODEL (store/lineRows.ts: one line per row), never from the rendered rows' text (the typing-latency
-    // readers law: no count path reads the DOM). A stale map (a composition, a native edit not yet re-rendered) is skipped: the next pause
-    // measures again
-    const ed = page.querySelector<HTMLElement>('.forward-only-editor');
-    const R = ed ? rowsFor(ed) : undefined;
-    if (!R || R.stale) return;
-    let n = 0, total = 0;
-    for (const line of R.lines) {
-      if (!line.trim()) continue;
-      n += 1;
-      total += countGoalWords(line);
-    }
-    setTotals((was) => (was.blocks === n && was.words === total ? was : { blocks: n, words: total }));
-    // law 1 (Fable, Nov 21, 6:00 pm: the header "must never cover a line of text, at any size or scroll"): the header ends where the page's text can first
-    // appear ON SCREEN, measured, never the CSS padding (the page is drawn scaled, so its padding in screen pixels is not its CSS number): the top of the
-    // page's first in-flow child (the scroller, or a title above it), whose top edge is also where scrolled text is clipped
-    let textTop = sr.top;
-    for (const el of Array.from(page.children)) {
-      const s = getComputedStyle(el);
-      if (s.position === 'absolute' || s.position === 'fixed' || s.display === 'none') continue;
-      const r = el.getBoundingClientRect();
-      if (r.height > 0) textTop = Math.min(textTop, r.top);
-    }
-    setFrame({ left: pr.left - hr.left, right: pr.right - hr.left, top: pr.top - hr.top, height: pr.height, zoomed: host.dataset.zoom === 'true',
-      textTop: textTop - hr.top });
+    setFrame({ left: pr.left - hr.left, right: pr.right - hr.left, top: pr.top - hr.top, height: pr.height, zoomed: host.dataset.zoom === 'true' });
   }, [paperRef, host]);
 
   useEffect(() => {
@@ -112,7 +77,7 @@ function Doc({ paperRef, entryId }: Props) {
     ro?.observe(page);
     ro?.observe(host);
     later();
-    document.addEventListener('wz-board-moved', soon);   // #145: the row stands under the page, so it follows the page when a menu narrows it
+    document.addEventListener('wz-board-moved', soon);   // #145: the box and the brackets follow the page when it gives way
     return () => {
       document.removeEventListener('wz-board-moved', soon);
       window.clearTimeout(timer);
@@ -124,47 +89,28 @@ function Doc({ paperRef, entryId }: Props) {
     };
   }, [paperRef, host, measure]);
 
+  const zoomed = !!frame?.zoomed;
+  useEffect(() => { if (zoomed) setFootBox(null); }, [zoomed]);   // the Typewriter's zoom has no box
+
   if (!host || !frame) return null;
   // S4b L4: the mark says "this page wears the Flux 3 frame", so plain Flux's in-page ring, inset brackets and head stand down (flux-v3.css); it stays while the
-  // page is zoomed (the Typewriter), where the frame itself is off as the gutter and ports are, so the old frame never comes back in its place
+  // page is zoomed (the Typewriter), where the frame itself is off, so the old frame never comes back in its place
   const mark = <i className="flux3-docframe-mark" data-flux3-docframe="" data-measures={measures.current} hidden />;
   if (frame.zoomed) return createPortal(mark, host);
-  const g = graftsOf({ entryId });
-  const ports: GraftRow[] = [...g.Cards, ...g.Boards, ...g.Pages, ...g.Sources];
-  const room = Math.max(1, Math.floor(((frame.right - frame.left) * ROW_SHARE) / PORT_STEP));   // the row keeps to the page's right end, clear of the centred count
-  const shown = ports.slice(0, room);
-  const hidden = ports.length - shown.length;
-  // the header's height: from the glass's top edge down to HEAD_GAP above where text first shows; with less room than HEAD_MIN it is not drawn (it never covers a line)
-  const headH = Math.floor(frame.textTop - (frame.top + 1)) - HEAD_GAP;
   return createPortal(
     <>
       {mark}
-      {/* S4b L4 - THE PAGE'S FRAME (the mockup's #page::before/::after and #page .hd): two corner brackets just outside the glass (top-left and bottom-right,
-          the room's cyan), and a readout header across the page's top edge inside its top padding, so it never covers a word: the page's address and its
-          true counts (every block's words, the blocks, its connections: the same reading the gutter and the ports take, on the same pause; never per key) */}
+      {/* S4b L4 - THE PAGE'S FRAME (the mockup's #page::before/::after): two corner brackets just outside the glass, in the room's cyan */}
       <span className="flux3-bracket flux3-bracket-tl chrome-fade" aria-hidden="true" data-flux3-bracket="tl" style={{ left: frame.left - 5, top: frame.top - 5 }} />
       <span className="flux3-bracket flux3-bracket-br chrome-fade" aria-hidden="true" data-flux3-bracket="br" style={{ left: frame.right - 11, top: frame.top + frame.height - 11 }} />
-      {headH >= HEAD_MIN && (
-        <div className="flux3-dochead chrome-fade" aria-hidden="true" data-flux3-dochead="" style={{ left: frame.left + 1, top: frame.top + 1, width: Math.max(0, frame.right - frame.left - 2), height: headH }}>
-          <span className="flux3-dochead-id">{t('linksKindPage')} // <span className="flux3-dochead-hex">0x{nodeHex(entryId)}</span></span>
-          <span className="flux3-dochead-n">
-            {totals.words} {totals.words === 1 ? t('flux3WordOne') : t('flux3WordMany')} · {totals.blocks} {totals.blocks === 1 ? t('flux3BlockOne') : t('flux3BlockMany')} · {ports.length} {ports.length === 1 ? t('flux3LinkOne') : t('flux3LinkMany')}
-          </span>
-        </div>
-      )}
-      <Ports ports={shown} hidden={hidden} entryId={entryId} x={frame.right - PLUS_SIZE - ROW_GAP} y={frame.top + frame.height + ROW_DOWN + (PLUS_SIZE - PORT_SIZE) / 2} />
-      <PlusCorner entryId={entryId} connections={ports.length} x={frame.right - PLUS_SIZE} y={frame.top + frame.height + ROW_DOWN} />
+      {boxFor === entryId && <FootBox entryId={entryId} x={frame.right + BOX_GAP} y={frame.top + frame.height} most={frame.height} />}
     </>,
     host,
   );
 }
 
-/** #145 (Nick, Nov 27, home B): the + and the squares stand in one row under the page's right end, ROW_DOWN below its foot; their boxes open upward. */
-const PLUS_SIZE = 32, PORT_SIZE = 14, ROW_DOWN = 6, ROW_GAP = 8;
-const ROW_SHARE = 0.2;   // how much of the page's width the squares may take before the rest are counted as +N
-/** #145 (Fable, Nov 27: an opened box never lies over the page): a box stands in the lane to the page's right, rising from the row; BOX_GAP off the page's edge. */
+/** #145 (Fable, Nov 27: an opened box never lies over the page): the box stands in the lane to the page's right, its foot level with the page's; BOX_GAP off the page's edge. */
 const BOX_GAP = 8;
-const BOX_FROM_PORTS = PLUS_SIZE + ROW_GAP + BOX_GAP;   // from the squares' own anchor
 
 /** A box standing open beside the page: the Back menu gives that lane up, and the page gives way if the lane is too narrow (DeskFrame, told as for a rail pop-out). */
 function useBesidePage(open: boolean): void {
@@ -174,46 +120,6 @@ function useBesidePage(open: boolean): void {
     document.dispatchEvent(new Event('wz-rail-popout'));
     return () => { window.setTimeout(() => document.dispatchEvent(new Event('wz-rail-popout')), 0); };   // gone from the page: it comes back
   }, [open]);
-}
-
-// S4b N5 - THE + AT THE PAGE'S TOP CORNER (the mockup's .plus: "Its menu draws a line down the page's side and opens into a box"). It REUSES the port box: the same box
-// dress, the same Connect another (the Grafts pane's own picker, GraftPicker, with this page as its subject). It adds no action and writes nothing of its own: a
-// connection made in the picker is the picker's. Esc or a press elsewhere closes it. A chrome overlay in the page's column, beyond the page: no rect moves.
-function PlusCorner({ entryId, connections, x, y }: { entryId: string; connections: number; x: number; y: number }) {
-  const { t } = useDeskLexicon();
-  const [open, setOpen] = useState(false);
-  const [picking, setPicking] = useState(false);
-  const wrapRef = useRef<HTMLDivElement>(null);
-  const linkRef = useRef<HTMLButtonElement>(null);
-  useBesidePage(open);
-  useEffect(() => {
-    if (!open || picking) return;
-    const away = (e: PointerEvent) => { if (!(e.target instanceof Node) || !wrapRef.current?.contains(e.target)) setOpen(false); };
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
-    document.addEventListener('pointerdown', away, true);
-    document.addEventListener('keydown', esc);
-    return () => { document.removeEventListener('pointerdown', away, true); document.removeEventListener('keydown', esc); };
-  }, [open, picking]);
-  return (
-    <div ref={wrapRef} className="flux3-plus-wrap chrome-fade" style={{ left: x, top: y }}>
-      <button type="button" className="flux3-plus" data-flux3-plus="" aria-expanded={open} aria-label={t('flux3PortConnectAnother')} title={t('flux3PortConnectAnother')}
-        onClick={() => { setPicking(false); setOpen((o) => !o); }} />
-      {open && (
-        <>
-          <i className="flux3-plus-line" data-flux3-plus-line="" aria-hidden="true" />
-          <div className="flux3-port-box flux3-plus-box" data-flux3-plus-box="">
-            <div className="flux3-port-head" data-flux3-plus-head="">
-              <span className="flux3-port-kind">{t('linksKindPage')}</span> · {connections} {connections === 1 ? t('flux3LinkOne') : t('flux3LinkMany')}
-            </div>
-            <button ref={linkRef} type="button" className="flux3-port-act" data-port-act="link" aria-expanded={picking} onClick={() => setPicking((v) => !v)}>
-              {t('flux3PortConnectAnother')}
-            </button>
-          </div>
-        </>
-      )}
-      {open && picking && <GraftPicker subject={{ entryId }} anchor={linkRef.current} cameFrom={null} onClose={() => setPicking(false)} />}
-    </div>
-  );
 }
 
 // S4b L5 - THE PORT BOX'S PREVIEW (the doc mockup's .pbox .node): the linked node itself, read-only, from what is already loaded (the stored page through getJournalEntry;
@@ -236,63 +142,69 @@ function PortPreview({ row, kind, kindWord }: { row: GraftRow; kind: 'card' | 'b
   );
 }
 
-function Ports({ ports, hidden, entryId, x, y }: { ports: GraftRow[]; hidden: number; entryId: string; x: number; y: number }) {
+// THE BOX THE "+" OPENS: the page's connections, one row each; a row pressed shows that connection's preview and its acts; Connect another at the foot. It adds no
+// action and writes nothing of its own. Esc or a press elsewhere closes it. A chrome overlay in the page's column, beside the page: no rect of hers is its to move
+// (the page gives way through DeskFrame, as for any box beside it).
+function FootBox({ entryId, x, y, most }: { entryId: string; x: number; y: number; most: number }) {
   const { t } = useDeskLexicon();
-  const [open, setOpen] = useState<string | null>(null);
+  const rows = useConnections(entryId);
+  const [at, setAt] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
   const boxRef = useRef<HTMLDivElement>(null);
   const linkRef = useRef<HTMLButtonElement>(null);
-  useBesidePage(!!open);
+  useBesidePage(true);
   const kindOf = (r: GraftRow) => (r.group === 'Cards' ? 'card' : r.group === 'Boards' ? 'board' : 'page');
   const kindWord = (k: string) => (k === 'page' ? t('linksKindPage') : k === 'board' ? t('linksKindBoard') : t('linksKindCard'));
 
-  // a press anywhere else, or Esc, closes the box (the picker keeps its own)
+  // a press anywhere else, or Esc, closes the box (the picker keeps its own; the + closes it by its own press)
   useEffect(() => {
-    if (!open || picking) return;
-    const away = (e: PointerEvent) => { if (!(e.target instanceof Node) || !boxRef.current?.parentElement?.contains(e.target)) setOpen(null); };
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(null); };
+    if (picking) return undefined;
+    const away = (e: PointerEvent) => {
+      const el = e.target instanceof Element ? e.target : null;
+      if (!el || (!boxRef.current?.contains(el) && !el.closest('[data-flux3-plus]'))) setFootBox(null);
+    };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setFootBox(null); };
     document.addEventListener('pointerdown', away, true);
     document.addEventListener('keydown', esc);
     return () => { document.removeEventListener('pointerdown', away, true); document.removeEventListener('keydown', esc); };
-  }, [open, picking]);
-  useEffect(() => { if (open && !ports.some((p) => p.key === open)) setOpen(null); }, [open, ports]);
+  }, [picking]);
 
-  const at = ports.findIndex((p) => p.key === open);
-  const row = at >= 0 ? ports[at] : null;
-  const along = (i: number) => -(ports.length - i) * PORT_STEP;   // in reading order, the last one nearest the +
   return (
-    <div className="flux3-ports chrome-fade" data-flux3-ports="" style={{ left: x, top: y }}>
-      {ports.map((p, i) => (
-        <button key={p.key} type="button" className="flux3-port" data-port-kind={kindOf(p)} data-port-key={p.key} aria-expanded={open === p.key}
-          aria-label={`${kindWord(kindOf(p))}: ${p.title}`} title={`${kindWord(kindOf(p))}: ${p.title}`} style={{ left: along(i), top: 0 }}
-          onClick={() => { setPicking(false); setOpen((o) => (o === p.key ? null : p.key)); }} />
-      ))}
-      {hidden > 0 && <span className="flux3-port-more" aria-hidden="true" style={{ left: along(-1), top: 0 }}>+{hidden}</span>}
-      {row && (
-        <>
-          <i className="flux3-port-line" aria-hidden="true" style={{ left: along(at) + PORT_SIZE, width: BOX_FROM_PORTS - along(at) - PORT_SIZE }} />
-          <div ref={boxRef} className="flux3-port-box" data-flux3-port-box="">
-            <div className="flux3-port-head"><span className="flux3-port-kind">{kindWord(kindOf(row))}</span> {row.title}</div>
-            <PortPreview row={row} kind={kindOf(row)} kindWord={kindWord(kindOf(row))} />
-            {kindOf(row) !== 'board' && (
-              <button type="button" className="flux3-port-act" data-port-act="dock"
-                onClick={() => { setLinkDock(entryId, { entryId: row.entryId, ...(row.boxId ? { boxId: row.boxId } : {}) }); document.dispatchEvent(new Event('wz-link-dock-open')); setOpen(null); }}>
-                {t('graftDock')}
-              </button>
-            )}
-            <button ref={linkRef} type="button" className="flux3-port-act" data-port-act="link" aria-expanded={picking} onClick={() => setPicking((v) => !v)}>
-              {t('flux3PortConnectAnother')}
+    <div className="flux3-footbox chrome-fade" style={{ left: x, top: y }}>
+      <div ref={boxRef} className="flux3-port-box flux3-plus-box" data-flux3-plus-box="" style={{ maxHeight: most }}>
+        <div className="flux3-port-head" data-flux3-plus-head="">
+          <span className="flux3-port-kind">{t('linksKindPage')}</span> · {rows.length} {rows.length === 1 ? t('flux3LinkOne') : t('flux3LinkMany')}
+        </div>
+        {rows.map((row) => (
+          <Fragment key={row.key}>
+            <button type="button" className="flux3-conn" data-flux3-conn="" data-port-kind={kindOf(row)} data-port-key={row.key} aria-expanded={at === row.key}
+              onClick={() => { setPicking(false); setAt((o) => (o === row.key ? null : row.key)); }}>
+              <span className="flux3-port-kind">{kindWord(kindOf(row))}</span> {row.title}
             </button>
-            {row.linkId && (
-              <button type="button" className="flux3-port-act" data-port-act="unlink"
-                onClick={() => { const id = row.linkId as string; setOpen(null); requestDelete(() => { removePageLink(id); }, { title: t('linksRemoveTitle'), always: true, noDontAsk: true }); }}>
-                {t('flux3PortDisconnect')}
-              </button>
+            {at === row.key && (
+              <div className="flux3-conn-open">
+                <PortPreview row={row} kind={kindOf(row)} kindWord={kindWord(kindOf(row))} />
+                {kindOf(row) !== 'board' && (
+                  <button type="button" className="flux3-port-act" data-port-act="dock"
+                    onClick={() => { setLinkDock(entryId, { entryId: row.entryId, ...(row.boxId ? { boxId: row.boxId } : {}) }); document.dispatchEvent(new Event('wz-link-dock-open')); setFootBox(null); }}>
+                    {t('graftDock')}
+                  </button>
+                )}
+                {row.linkId && (
+                  <button type="button" className="flux3-port-act" data-port-act="unlink"
+                    onClick={() => { const id = row.linkId as string; setFootBox(null); requestDelete(() => { removePageLink(id); }, { title: t('linksRemoveTitle'), always: true, noDontAsk: true }); }}>
+                    {t('flux3PortDisconnect')}
+                  </button>
+                )}
+              </div>
             )}
-          </div>
-        </>
-      )}
-      {row && picking && <GraftPicker subject={{ entryId }} anchor={linkRef.current} cameFrom={null} onClose={() => setPicking(false)} />}
+          </Fragment>
+        ))}
+        <button ref={linkRef} type="button" className="flux3-port-act" data-port-act="link" aria-expanded={picking} onClick={() => setPicking((v) => !v)}>
+          {t('flux3PortConnectAnother')}
+        </button>
+      </div>
+      {picking && <GraftPicker subject={{ entryId }} anchor={linkRef.current} cameFrom={null} onClose={() => setPicking(false)} />}
     </div>
   );
 }

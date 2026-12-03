@@ -183,8 +183,11 @@ await withHarness(async (app) => {
     !!beforeU && !!afterU && beforeU.bar === afterU.bar && beforeU.page === afterU.page && afterU.doc <= beforeU.doc && !!dressU && dressU.cover === true && dressU.outline === 'none' && dressU.border === '0px' && dressU.btns >= 6 && dressU.btnsDark === true && dressU.ticks.length >= 1 && dressU.ticks.every((x) => /0, 194, 255|00c2ff/i.test(x)), { beforeU, afterU, dressU });
 
   // FB10 (the Wrizors' Flux Uplink frames, Nov 23): the sheet's label row starts BELOW the page's L4 readout header (DOC // address, the counts), never running into it; the sheet still covers the paper (FB9)
-  const head = await app.evalJs("(() => { const h = document.querySelector('[data-flux3-dochead]'), l = document.querySelector('.reorg-pub-label'); if (!h || !l) return null; const hb = h.getBoundingClientRect(), lb = l.getBoundingClientRect(); return { headBottom: Math.round(hb.bottom * 10) / 10, labelTop: Math.round(lb.top * 10) / 10, labelBottom: Math.round(lb.bottom * 10) / 10 }; })()");
-  ok('FB10 Uplink: the label row starts below the readout header of the page (no overlap)', !!head && head.labelTop >= head.headBottom - 1, head);
+  // SUPERSEDED (Nick, Dec 2: wrizors-dec2 notes A5-A7: the page's top line is gone; the redesign shows its corner marks and its footer). The original, verbatim:
+  // const head = await app.evalJs("(() => { const h = document.querySelector('[data-flux3-dochead]'), l = document.querySelector('.reorg-pub-label'); if (!h || !l) return null; const hb = h.getBoundingClientRect(), lb = l.getBoundingClientRect(); return { headBottom: Math.round(hb.bottom * 10) / 10, labelTop: Math.round(lb.top * 10) / 10, labelBottom: Math.round(lb.bottom * 10) / 10 }; })()");
+  // ok('FB10 Uplink: the label row starts below the readout header of the page (no overlap)', !!head && head.labelTop >= head.headBottom - 1, head);
+  const head = await app.evalJs("(() => { const l = document.querySelector('.reorg-pub-label'), p = document.querySelector('.mode-page'), f = document.querySelector('[data-flux3-foot]'); if (!l || !p) return null; const lb = l.getBoundingClientRect(), pb = p.getBoundingClientRect(); return { header: !!document.querySelector('[data-flux3-dochead]'), paperTop: Math.round(pb.top * 10) / 10, labelTop: Math.round(lb.top * 10) / 10, labelBottom: Math.round(lb.bottom * 10) / 10, footTop: f ? Math.round(f.getBoundingClientRect().top * 10) / 10 : null }; })()");
+  ok('FB10b [successor] Uplink: no header stands on the page; the label row starts inside the paper and ends above the footer', !!head && !head.header && head.labelTop >= head.paperTop - 1 && (head.footTop === null || head.labelBottom <= head.footTop + 1), head);
 
   await open(app, 'fb-1', { lift: '' });
   await drawer(app);
