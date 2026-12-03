@@ -180,7 +180,8 @@ await withHarness(async (app) => {
   ok('H11 saved and standing after a reload; the card shows it', after.length === 2 && JSON.stringify(after) === JSON.stringify(before) && !!card && shows > 0.03, { n: after.length, shows });
 
   const themes = [];
-  for (const theme of ['flux', 'arbor']) {
+  // parked (Arbor never ran: 'arbor' is no theme id, its id is 'plateau'): for (const theme of ['flux', 'arbor']) {
+  for (const theme of ['flux', 'plateau']) {
     await app.goto('/');
     await sleep(800);
     board = await openBoard(theme);
