@@ -34,7 +34,8 @@ async function open(app, id) {
 }
 const click = async (app, sel, wait = 400) => { const hit = await app.evalJs(`(() => { const b = document.querySelector(${q(sel)}); if (!b) return false; b.click(); return true; })()`); await sleep(wait); return hit; };
 const pressAt = async (app, x, y) => { await app.mouseDown(x, y); await sleep(40); await app.mouseUp(x, y); await sleep(400); };
-const fill = async (app, field, value) => { await app.setText(value, `.wz-template-sheet [data-field="${field}"]`); await sleep(150); };
+// a missing field is left for the check to read (on a tree with no template sheet the run still ends with its verdict)
+const fill = async (app, field, value) => { const sel = `.wz-template-sheet [data-field="${field}"]`; if (await app.evalJs(`!!document.querySelector(${q(sel)})`)) await app.setText(value, sel); await sleep(150); };
 
 await withHarness(async (app) => {
   await app.emulateDpr(1, 1920, 1080);
