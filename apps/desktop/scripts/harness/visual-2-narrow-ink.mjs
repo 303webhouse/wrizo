@@ -41,7 +41,7 @@ await withHarness(async (app) => {
   // what stands painted: the ink canvas's inked rows, as places on the sheet (css px from its top)
   const read = () => run(app, `
     const sheet = document.querySelector('.wz-ink-sheet'), c = document.querySelector('canvas.ink-committed');
-    const framed = !!document.querySelector('.desk-frame-stage');
+    const framed = !!document.querySelector('.desk-frame');   // the narrow layout has a stage of its own, never the frame
     const out = { framed, W: innerWidth, canvas: !!c, permission: c?.getAttribute('data-ink-permission') ?? null, undo: !!document.querySelector('.ink-undo'), inkTab: !!document.querySelector('#wz-sliver-tab-ink'), canvases: document.querySelectorAll('.wz-ink-sheet canvas').length, sheetW: sheet?.offsetWidth ?? 0, sheetH: sheet?.offsetHeight ?? 0, rows: [] };
     if (!c || c.width < 2) return out;
     const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, k = c.height / c.offsetHeight;
@@ -91,6 +91,9 @@ await withHarness(async (app) => {
     const pressed = await press('.forward-only-editor', 500, { fy: 0.05 });
     await app.type(' Rain.');
     await sleep(900);
+    const dom = await run(app, "return document.querySelector('.forward-only-editor').textContent;");
+    const shown = await read();
+    await sleep(1500);
     const typed = await saved(near);
 
     const bare = await make(theme, 'No drawing here.', null);
@@ -104,14 +107,14 @@ await withHarness(async (app) => {
     await size(900);
     const again = await read();
 
-    seen.push({ theme, a, b, low, foot, after, noPen, pressed, typed, none, wide, again });
+    seen.push({ theme, a, b, low, foot, after, noPen, pressed, dom, shown, typed, none, wide, again });
   }
 
   const each = (f) => seen.length === 3 && seen.every(f);
   ok('N1 under 1100 px the Page shows its drawing: both lines painted', each((t) => !t.a.framed && t.a.W === 900 && t.a.rows.length === 2), seen.map((t) => ({ theme: t.theme, W: t.a.W, framed: t.a.framed, rows: t.a.rows })));
   ok('N2 a tall phone drawing on a Page with no words: the paper takes its height and the lowest line can be seen', each((t) => t.b.rows.length === 2 && t.b.sheetH >= 1.8 * t.b.sheetW && !!t.foot && t.foot.inPaper && t.foot.y > 0 && t.foot.y < t.foot.H && t.foot.y > t.foot.top && t.foot.y < t.foot.bottom), seen.map((t) => ({ theme: t.theme, sheet: [t.b.sheetW, t.b.sheetH], rows: t.b.rows, foot: t.foot })));
   ok('N3 there is no pen: the ink lies inert, no Undo, no INK tab, and a drag changes nothing', each((t) => t.noPen.canvas && t.noPen.permission === 'inert' && !t.noPen.undo && !t.noPen.inkTab && JSON.stringify(t.after?.strokes) === JSON.stringify(NEAR)), seen.map((t) => ({ theme: t.theme, permission: t.noPen.permission, undo: t.noPen.undo, inkTab: t.noPen.inkTab, strokes: t.after?.strokes?.length })));
-  ok('N4 her typing is kept and leaves the drawing as it was, still shown', each((t) => t.pressed && !!t.typed?.text.includes('Rain.') && JSON.stringify(t.typed.strokes) === JSON.stringify(NEAR) && t.noPen.rows.length === 2), seen.map((t) => ({ theme: t.theme, text: t.typed?.text, rows: t.noPen.rows })));
+  ok('N4 her typing is kept and leaves the drawing as it was, still shown', each((t) => t.pressed && !!t.typed?.text.includes('Rain.') && JSON.stringify(t.typed.strokes) === JSON.stringify(NEAR) && t.shown.rows.length === 2), seen.map((t) => ({ theme: t.theme, dom: t.dom, text: t.typed?.text, rows: t.shown.rows })));
   ok('N5 a Page with no drawing gets no ink layer in a narrow window', each((t) => !t.none.framed && t.none.canvases === 0), seen.map((t) => ({ theme: t.theme, canvases: t.none.canvases })));
   ok('N6 widened to the desk and narrowed again, the drawing stays', each((t) => t.wide.framed && t.wide.rows.length === 2 && !t.again.framed && t.again.rows.length === 2), seen.map((t) => ({ theme: t.theme, wide: [t.wide.framed, t.wide.rows], again: [t.again.framed, t.again.rows] })));
   ok('R every press landed on a control she can see and reach', unreached.length === 0, unreached);
