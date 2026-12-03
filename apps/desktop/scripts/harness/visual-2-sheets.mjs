@@ -12,6 +12,8 @@
 //   H10 Export from the open sheet sends the whole sheet
 //   H11 the sheets, their drawing and notes are saved and stand after a reload
 //   H12 Flux and Arbor: the sheet opens and her ink stands out on it
+//   H13 the open Sheet's Studio lists its rows though the Board left its Sheets row open
+//   H14 after that, a Page's Studio still lists its rows and its door to a Board
 // THE REAL APP, trusted pointer events. Run: node scripts/harness/visual-2-sheets.mjs   (from apps/desktop; dist-web built)
 import fs from 'node:fs';
 process.env.WS_REORG = '1';
@@ -46,7 +48,8 @@ await withHarness(async (app) => {
   };
   let { board, onPage } = await openBoard('machina');
 
-  const entry = () => run(app, `if (window.wrizoFlushNow) window.wrizoFlushNow(); await new Promise((r) => setTimeout(r, 250)); const e = window.__vi3.entry(${JSON.stringify(board)}); return { boxes: (e && e.boxes) || [], strokes: (e && e.strokes) || [] };`);
+  // a Board saves 2 s after her last change (components/board/geometry.ts AUTOSAVE_MS): wait that out, then flush
+  const entry = () => run(app, `await new Promise((r) => setTimeout(r, 2400)); if (window.wrizoFlushNow) window.wrizoFlushNow(); const e = window.__vi3.entry(${JSON.stringify(board)}); return { boxes: (e && e.boxes) || [], strokes: (e && e.strokes) || [] };`);
   const live = (e) => e.boxes.filter((b) => !b.deletedAt && !b.purgedAt);
   const sheets = (e) => live(e).filter((b) => b.sheet);
   const rect = (sel) => run(app, `const el = document.querySelector(${JSON.stringify(sel)}); if (!el) return null; const r = el.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, r: r.right, b: r.bottom, W: innerWidth, H: innerHeight };`);
@@ -84,6 +87,10 @@ await withHarness(async (app) => {
   let d = await rect('.wz-sheet-pop .wz-sheet-draw');
   const popped = await rect('.wz-sheet-pop');
   ok('H2 Page makes a sheet card and opens it large, 2 by 3, whole on the screen', sheets(e).length === 1 && first.kind === 'ink' && first.sheet === 'page' && first.strokes.length === 0 && !!d && Math.abs(d.h / d.w - 1.5) < 0.015 && d.h >= d.H * 0.5 && d.x >= 0 && d.y >= 0 && d.r <= d.W && d.b <= d.H && !!popped, { first: first && { kind: first.kind, sheet: first.sheet }, d });
+
+  // which row is open is one setting for every ink tab: a tab that has no such row must show its others, not nothing
+  const inSheet = await run(app, "return [...document.querySelectorAll('.wz-sheet-tools [data-ink-row]')].map((e) => e.getAttribute('data-ink-row'));");
+  ok("H13 the open Sheet's Studio lists its rows, though the Board left its Sheets row open",['brushes', 'colour', 'shapes'].every((r) => inSheet.includes(r)), { inSheet });
 
   d = d ?? { x: 0, y: 0, w: 1, h: 1 };
   const at = (u, v) => [d.x + u * d.w, d.y + v * d.w];   // u, v: both in the sheet's widths, as points are saved
@@ -176,9 +183,11 @@ await withHarness(async (app) => {
   for (const theme of ['flux', 'arbor']) {
     await app.goto('/');
     await sleep(800);
-    ({ board } = await openBoard(theme));
+    const opened = await openBoard(theme);
+    board = opened.board;
     await newSheet('frame');
     d = await rect('.wz-sheet-pop .wz-sheet-draw');
+    const stood = await run(app, "return { theme: document.documentElement.getAttribute('data-theme'), board: !!document.querySelector('.board-canvas'), rows: [...document.querySelectorAll('.wz-sliver-panel [data-ink-row]')].map((e) => e.getAttribute('data-ink-row')), studio: document.querySelector('.wz-sliver-panel .wz-ink-studio')?.getAttribute('aria-expanded') ?? null, made: !!document.querySelector('.wz-sheet-new'), pop: !!document.querySelector('.wz-sheet-pop') };");
     let px = null, bg = null;
     if (d) {
       await drag([[d.x + 0.2 * d.w, d.y + 0.3 * d.h], [d.x + 0.8 * d.w, d.y + 0.3 * d.h]]);
@@ -187,10 +196,12 @@ await withHarness(async (app) => {
     }
     const lum = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
     const solid = !!bg && (bg.length === 3 || bg[3] > 0.9);
-    themes.push({ theme, d: !!d && d.b <= d.H && d.r <= d.W, solid, diff: px && bg ? Math.round(Math.abs(lum(px) - lum(bg)) * (px[3] / 255)) : null });
+    themes.push({ theme, stood, hash: board, onPage: opened.onPage, d: !!d && d.b <= d.H && d.r <= d.W, solid, diff: px && bg ? Math.round(Math.abs(lum(px) - lum(bg)) * (px[3] / 255)) : null });
     if (d) await click('.wz-sheet-pop .board-popup-done', 900);
   }
   ok('H12 Flux and Arbor: the sheet opens whole and her ink stands out on it', themes.every((t) => t.d && t.solid && t.diff > 60), themes);
+  // the second theme starts from a Board whose Sheets row was left open
+  ok("H14 after that, a Page's Studio still lists its rows and its door leads to a Board",themes.every((t) => t.onPage.includes('brushes') && t.onPage.includes('shapes') && !!t.hash), themes.map((t) => ({ theme: t.theme, onPage: t.onPage, hash: t.hash })));
 });
 
 const failed = checks.filter((c) => !c.pass).length;
