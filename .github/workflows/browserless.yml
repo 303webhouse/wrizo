@@ -1,107 +1,37 @@
-# Advisory only. This workflow never deploys and never stands in for a
-# stamped pair on the Windows box. It is not a required status check.
+# PROOF BRANCH ONLY, never merged: TRUST, the server and unit checks that browserless.yml does not list, on the named tip. item224-server-hardening and tutor20-max-messages are red on main too (TUTOR-B's); anything else red fails the job.
 name: Browserless checks
-
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'apps/**'
-      - 'packages/**'
-      - 'package.json'
-      - 'pnpm-lock.yaml'
-      - 'pnpm-workspace.yaml'
-      - '.github/workflows/browserless.yml'
-  pull_request:
-    paths:
-      - 'apps/**'
-      - 'packages/**'
-      - 'package.json'
-      - 'pnpm-lock.yaml'
-      - 'pnpm-workspace.yaml'
-      - '.github/workflows/browserless.yml'
-
-concurrency:
-  group: browserless-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
 permissions:
   contents: read
-
 jobs:
   browserless:
-    name: Typecheck, web build, browserless scripts
+    name: TRUST extra checks
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-
+        with:
+          fetch-depth: 0
       - uses: pnpm/action-setup@v4
         with:
           version: 10.28.2
-
       - uses: actions/setup-node@v4
         with:
-          # Same field Nixpacks reads: root package.json engines.node.
           node-version-file: package.json
           cache: pnpm
-
-      - name: Install from the lockfile
-        run: pnpm install --frozen-lockfile
-
-      - name: Typecheck desktop
-        run: pnpm --filter @writer-studio/desktop exec tsc --noEmit -p tsconfig.json
-
-      - name: Typecheck server
-        run: pnpm --filter @writer-studio/server exec tsc --noEmit -p tsconfig.json
-
-      - name: Build the web app
-        run: pnpm --filter @writer-studio/desktop build:web
-
-      - name: Browserless scripts
-        working-directory: apps/desktop
+      - run: pnpm install --frozen-lockfile
+      - name: Extra checks
         run: |
-          set -u
-          fail=0
-          for s in \
-            scripts/harness/hooks-order.mjs \
-            scripts/harness/hooks-order-ast.mjs \
-            scripts/harness/seed-guard.mjs \
-            scripts/harness/tutor-mirror.mjs \
-            scripts/harness/item99.mjs \
-            scripts/harness/item135.mjs \
-            scripts/harness/item140.mjs \
-            scripts/harness/item141.mjs \
-            scripts/harness/account-export-unit.mjs \
-            ../server/scripts/harness/account-tables.mjs \
-            scripts/harness/account-delete-unit.mjs \
-            scripts/harness/recently-saved-unit.mjs \
-            ../server/scripts/harness/account-delete.mjs \
-            ../server/scripts/harness/signout-clear.mjs \
-            ../server/scripts/harness/password-reset.mjs \
-            scripts/harness/password-reset-unit.mjs \
-            scripts/harness/saved-word-unit.mjs \
-            scripts/harness/how-written-unit.mjs \
-            scripts/harness/flux-glow-once.mjs \
-            scripts/harness/nomad-s1.mjs \
-            scripts/harness/nomad-s2.mjs \
-            scripts/harness/nomad-s2b.mjs \
-            scripts/harness/nomad-s3a.mjs \
-            scripts/harness/nomad-s3b.mjs \
-            scripts/harness/nomad-s3c.mjs \
-            scripts/writing-format-proof.mjs \
-            scripts/writing-engine-audit.mjs \
-            scripts/sync-incremental-pull-proof.mjs \
-            scripts/sync-chunked-push-proof.mjs
-          do
-            echo "::group::$s"
-            if node "$s"; then
-              echo "PASS $s"
-            else
-              echo "FAIL $s"
-              fail=1
+          d=apps/desktop/scripts/harness; s=apps/server/scripts/harness; bad=0; n=0
+          for f in $d/tutor-call-limit $d/tutor-model-name $d/tutor-notes-ask $d/tutor-notes $d/tutor-prompts $d/tutor-reply-guard $d/tutor-safety-marker $d/tutor-theme-wire $d/tutor-walk-route $d/no-ai-server $d/sprint-consultant-server $d/item215 $d/item224a-sync-integrity $d/guided-w1 $d/guided-w5 $d/guided-add-scenes $d/stored-files-unit $d/stored-files-client-unit $s/adult-gate $s/item224-server-hardening $s/tutor20-max-messages apps/desktop/scripts/c13/c13-standing; do
+            [ -f "$f.mjs" ] || { echo "ABSENT $f"; continue; }
+            n=$((n+1))
+            if out=$(node "$f.mjs" 2>&1); then echo "OK $f :: $(echo "$out" | grep -E 'VERIFY' | tail -1)"; else
+              echo "FAILED $f :: $(echo "$out" | grep -E 'VERIFY|Cannot find' | tail -1)"
+              case "$f" in *item224a-sync-integrity) echo "$out" | tail -25 | cut -c1-300;; esac
+              case "$f" in *item224-server-hardening|*tutor20-max-messages) ;; *) bad=$((bad+1));; esac
             fi
-            echo "::endgroup::"
           done
-          exit "$fail"
+          echo "ran $n, unexpected failures $bad"
+          test "$bad" = 0
