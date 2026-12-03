@@ -5,6 +5,7 @@
 //   F3  the request: PUT /api/file/<id>, bytes as application/octet-stream, her file's name percent-encoded and its type in their headers, credentials included; the ref handed back is file:<id>
 //   F4  offline (or the server busy, or signed out there): the file WAITS on this device and is sent later, once; until then its address is the copy on the device
 //   F5  refused for good (too large, full, not a picture): nothing is left waiting, and the answer says why
+//   F10 a file already WAITING is named by a record of hers: a later 507 (her room, or the whole store's) never drops it; it waits and goes once there is room
 //   F6  only HER waiting files are sent or counted: another writer's stay untouched on the same device
 //   F7  removing: the waiting copy goes and the server is asked to delete; dropping (sign-out) empties only her waiting files
 //   F8  the wiring: App sends waiting files after sign-in and when the network returns, a sign-out counts them as unsaved and drops them only once it goes through
@@ -66,6 +67,7 @@ const NAMES = {
   F5: 'F5 refused for good: nothing is left waiting, and the answer says why',
   F6: 'F6 only her own waiting files are sent or counted',
   F7: 'F7 remove drops the copy and asks the server; a sign-out drops only hers',
+  F10: 'F10 a waiting file that is then refused for room stays on the device and goes once there is room',
 };
 
 async function suite(text) {
@@ -135,6 +137,14 @@ async function suite(text) {
     await F.dropWaiting('u-a');
     return { pass: gone === true && J(asked) === J(['DELETE /api/file/0000000-test-id-1']) && state.box.size === 1 && [...state.box.values()][0].user === 'u-b' && F.waitingNow() === 0, detail: J({ gone, asked, left: [...state.box.values()].map((x) => x.user) }) };
   });
+  await run('F10', async () => {
+    const { state, deps } = world({ answers: ['offline', 507, 507, 201] }); const F = M.createFiles(deps);
+    const r = await F.addFile(pdf(), 'a.pdf');
+    await F.sendWaiting(); const n1 = F.waitingNow(); await F.sendWaiting(); const n2 = F.waitingNow();   // refused for room, twice
+    const url = await F.fileUrl(r.ref);
+    await F.sendWaiting(); const n3 = F.waitingNow();   // room again
+    return { pass: r.ok && r.waiting === true && J([n1, n2, n3]) === J([1, 1, 0]) && /^blob:/.test(url) && state.sent.length === 4, detail: J({ n: [n1, n2, n3], url, puts: state.sent.length, left: state.box.size }) };
+  });
   return R;
 }
 
@@ -196,7 +206,7 @@ for (const [name, target, from, to] of mutants) {
 }
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `\n      ${String(c.detail).slice(0, 700)}`}`);
-const EXPECTED = 12;
+const EXPECTED = 13;
 const failed = checks.filter((c) => !c.pass).length;
 const pass = checks.length === EXPECTED && failed === 0;
 console.log(pass ? `\nSTORED-FILES-CLIENT-UNIT VERIFY: PASS (${checks.length} checks)` : `\nSTORED-FILES-CLIENT-UNIT VERIFY: FAIL - ${failed}/${checks.length} failed${checks.length === EXPECTED ? '' : ` (expected ${EXPECTED} checks)`}`);
