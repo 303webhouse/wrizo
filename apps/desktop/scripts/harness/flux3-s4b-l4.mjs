@@ -52,6 +52,9 @@ const INSTRUMENT = `(() => {
     const rows = [...ed.querySelectorAll('.wz-row')].map((r) => r.getBoundingClientRect()).filter((r) => r.height > 0 && r.bottom > clip + 1);
     const first = rows[0] || null, shown = vis(head);
     return { shown, foot: shown ? head.getBoundingClientRect().bottom : null, clip, firstTop: first ? first.top : null, seen: first ? Math.max(first.top, clip) : null, scrollTop: sc.scrollTop, rows: rows.length }; };
+  // [Dec 2] the one footer under the page
+  I.foot = () => { const page = document.querySelector('.mode-page'), f = document.querySelector('[data-flux3-foot]'); if (!page || !f) return null; const pr = page.getBoundingClientRect(), fr = f.getBoundingClientRect();
+    return { shown: vis(f), top: fr.top, bottom: fr.bottom, pageBottom: pr.bottom, text: f.textContent.replace(/\\s+/g, ' ').trim() }; };
   I.rects = () => { const q = (s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map((n) => Math.round(n * 10) / 10).join(','); };
     return { col: q('.mode-pagecol'), page: q('.mode-page'), editor: q('.forward-only-editor'), host: q('.desk-frame-host') }; };
   // the control arm: the L4 frame away (its overlays and every flag-scoped rule naming them), the same page without the frame
@@ -66,6 +69,7 @@ const brackets = (f) => !!f && !!f.tl && !!f.br && f.tl.vis && f.br.vis && !f.in
   && f.tl.top === CYAN && f.tl.left === CYAN && f.tl.right === 'none' && f.tl.bottom === 'none' && f.br.topS === 'none' && f.br.leftS === 'none';
 const noGrid = (f) => !!f && !f.ringVis && Object.values(f.bgs).every((b) => !b || b === 'none');
 const headRe = (id, words, blocks, links) => new RegExp(`^DOC // 0x${nodeHex(id)}\\s+${words} WORDS · ${blocks} BLOCKS · ${links} CONNECTIONS?$`);
+const footed = (ft, words, links) => !!ft && ft.shown && ft.top >= ft.pageBottom - 0.5 && new RegExp(`^${words} words · ${links} connections?\\b`, 'i').test(ft.text);   // [Dec 2]
 const head = (f, id, words, blocks, links) => !!f && !!f.head && f.head.vis && headRe(id, words, blocks, links).test(f.head.shown)
   && f.head.rect.t >= f.page.t && f.head.rect.b <= f.firstRow.t + 0.5 && f.head.rect.l >= f.page.l && f.head.rect.r <= f.page.r && f.head.tt === 'uppercase' && norm(f.head.ff) === norm(f.head.chrome);
 
@@ -111,6 +115,7 @@ try { await withHarness(async (app) => {
     await sleep(1600);   // past the gutter's pause (FluxDoc GUTTER_PAUSE_MS 700), so the frame has measured
   };
   const frame = () => ev('window.__l4.frame()');
+  const footOf = () => ev('window.__l4.foot()');
   const rects = () => ev('window.__l4.rects()');
 
   // ---- BRACKETS, GRID, HEAD at 1920; RECT and MUT through the same page's control arm, at 1920 and 1366 ------------------------------------------------------------------
@@ -119,8 +124,11 @@ try { await withHarness(async (app) => {
   await snap('l4-p1-1920');
   ok('BRACKETS two corner brackets OUTSIDE the glass (top-left beyond the top-left corner, bottom-right beyond the bottom-right), cyan; the page\'s inset brackets not drawn', brackets(f), { seeded, tl: f && f.tl, br: f && f.br, page: f && f.page, insetVis: f && f.insetVis });
   ok('GRID no grid under the words: plain Flux\'s grid ring is not drawn, and the page, its scroller and the editor paint no background image', noGrid(f), { ringVis: f && f.ringVis, ringBg: f && f.ringBg, bgs: f && f.bgs });
-  ok(`HEAD the readout header across the page's top, inside its top padding: DOC // 0x${nodeHex('l4-p1')} and ${WORDS0} WORDS · ${BLOCKS} BLOCKS · 1 CONNECTION, in the chrome face's capitals`,
-    seeded.links === 1 && head(f, 'l4-p1', WORDS0, BLOCKS, 1), { head: f && f.head, firstRow: f && f.firstRow, page: f && f.page });
+  // SUPERSEDED (Nick, Dec 2: wrizors-dec2 notes A5-A7: the page's top line is gone; one footer under the page counts). The original, verbatim:
+  // ok(`HEAD the readout header across the page's top, inside its top padding: DOC // 0x${nodeHex('l4-p1')} and ${WORDS0} WORDS · ${BLOCKS} BLOCKS · 1 CONNECTION, in the chrome face's capitals`,
+  // seeded.links === 1 && head(f, 'l4-p1', WORDS0, BLOCKS, 1), { head: f && f.head, firstRow: f && f.firstRow, page: f && f.page });
+  const ft = await footOf();
+  ok(`FOOT [successor] no header across the page's top; the footer under the page reads ${WORDS0} words · 1 connection`, seeded.links === 1 && !!f && !f.head && footed(ft, WORDS0, 1), { head: f && f.head, foot: ft });
   const r1920 = await rects();
   const removed1920 = await ev('window.__l4.undress()'); await sleep(300);
   const r1920off = await rects(), fOff = await frame();
@@ -128,13 +136,17 @@ try { await withHarness(async (app) => {
 
   await open('l4-p1', { w: 1366, h: 768 });
   const f1366 = await frame();
+  const ft1366 = await footOf();
   await snap('l4-p1-1366');
   const r1366 = await rects();
   const removed1366 = await ev('window.__l4.undress()'); await sleep(300);
   const r1366off = await rects();
   const same = (a, b) => ['col', 'page', 'editor', 'host'].every((k) => a[k] !== null && a[k] === b[k]);
-  ok('RECT the page\'s rects (column, page, editor, host) are the same with the L4 frame taken away, at 1920 and 1366; and the frame is drawn at 1366 too',
-    removed1920 > 0 && removed1366 > 0 && same(r1920, r1920off) && same(r1366, r1366off) && brackets(f1366) && head(f1366, 'l4-p1', WORDS0, BLOCKS, 1), { r1920, r1920off, r1366, r1366off, f1366h: f1366 && f1366.head });
+  // SUPERSEDED (Nick, Dec 2: wrizors-dec2 notes A5-A7: the page's top line is gone; one footer under the page counts). The original, verbatim:
+  // ok('RECT the page\'s rects (column, page, editor, host) are the same with the L4 frame taken away, at 1920 and 1366; and the frame is drawn at 1366 too',
+  // removed1920 > 0 && removed1366 > 0 && same(r1920, r1920off) && same(r1366, r1366off) && brackets(f1366) && head(f1366, 'l4-p1', WORDS0, BLOCKS, 1), { r1920, r1920off, r1366, r1366off, f1366h: f1366 && f1366.head });
+  ok('RECT2 [successor] the page\'s rects (column, page, editor, host) are the same with the L4 frame taken away, at 1920 and 1366; and the frame and the footer are drawn at 1366 too',
+    removed1920 > 0 && removed1366 > 0 && same(r1920, r1920off) && same(r1366, r1366off) && brackets(f1366) && footed(ft1366, WORDS0, 1), { r1920, r1920off, r1366, r1366off, ft1366 });
 
   // ---- PAUSE: two words typed; the header follows on the pause ---------------------------------------------------------------------------------------------------------------
   await open('l4-p1');
@@ -144,25 +156,36 @@ try { await withHarness(async (app) => {
   await app.mouseMove(12, 12);
   await sleep(2400);
   const fp = await frame();
-  ok(`PAUSE the header follows her words on the pause: two words typed, it reads ${WORDS0 + 2} WORDS`, head(fp, 'l4-p1', WORDS0 + 2, BLOCKS, 1), { head: fp && fp.head });
+  // SUPERSEDED (Nick, Dec 2: wrizors-dec2 notes A5-A7: the page's top line is gone; one footer under the page counts). The original, verbatim:
+  // ok(`PAUSE the header follows her words on the pause: two words typed, it reads ${WORDS0 + 2} WORDS`, head(fp, 'l4-p1', WORDS0 + 2, BLOCKS, 1), { head: fp && fp.head });
+  const ftp = await footOf();
+  ok(`PAUSE2 [successor] the footer follows her words: two words typed, it reads ${WORDS0 + 2} words`, footed(ftp, WORDS0 + 2, 1), { foot: ftp });
 
   // ---- CLEAR (law 1): the header never covers a line, at 1366, 1920 and 2560, unscrolled and scrolled mid-line; and its mutant ----------------------------------------------------
   const clearOf = (c) => !!c && c.shown && c.rows > 0 && c.foot !== null && c.seen !== null && c.foot <= c.seen + 0.5 && c.foot <= c.clip + 0.5;
   const readings = {};
   for (const [w, h] of [[1366, 768], [1920, 1080], [2560, 1440]]) {
     await open('l4-long', { w, h });
-    const flat = await ev('window.__l4.clear()');
+    const flat = await ev('window.__l4.clear()'), footFlat = await footOf();
     await ev("(() => { const sc = document.querySelector('.mode-page .mode-scroll'); if (sc) sc.scrollTop = 37; return null; })()");
     await sleep(700);
-    const scrolled = await ev('window.__l4.clear()');
+    const scrolled = await ev('window.__l4.clear()'), footScrolled = await footOf();
     await snap(`l4-long-${w}-scrolled`);
-    readings[w] = { flat, scrolled, ok: clearOf(flat) && flat.firstTop !== null && flat.foot <= flat.firstTop + 0.5 && clearOf(scrolled) && scrolled.scrollTop > 0 };
+    readings[w] = { flat, scrolled, footFlat, footScrolled, ok: clearOf(flat) && flat.firstTop !== null && flat.foot <= flat.firstTop + 0.5 && clearOf(scrolled) && scrolled.scrollTop > 0 };
   }
-  ok('CLEAR (law 1) the header is drawn and never covers a line: at 1366, 1920 and 2560, unscrolled and scrolled mid-line, the first line she can see starts at or below its foot',
-    Object.values(readings).every((r) => r.ok), readings);
-  const mut = await ev("(() => { const h = document.querySelector('[data-flux3-dochead]'); if (!h) return null; h.style.height = (h.getBoundingClientRect().height + 40) + 'px'; return true; })()");
-  const cm = await ev('window.__l4.clear()');
-  ok('CLEAR-MUT the reader can go red: the same header 40 px taller reads as covering', mut === true && !clearOf(cm), { mut, cm });
+  // SUPERSEDED (Nick, Dec 2: wrizors-dec2 notes A5-A7: the page's top line is gone; one footer under the page counts). The original, verbatim:
+  // ok('CLEAR (law 1) the header is drawn and never covers a line: at 1366, 1920 and 2560, unscrolled and scrolled mid-line, the first line she can see starts at or below its foot',
+  // Object.values(readings).every((r) => r.ok), readings);
+  const under = (ft) => !!ft && ft.shown && ft.top >= ft.pageBottom - 0.5;
+  ok('CLEAR2 (law 1) [successor] the footer is drawn and covers no line: at 1366, 1920 and 2560, unscrolled and scrolled mid-line, it stands wholly under the page',
+    Object.values(readings).every((r) => under(r.footFlat) && under(r.footScrolled) && r.scrolled && r.scrolled.scrollTop > 0), readings);
+  // SUPERSEDED (Nick, Dec 2: wrizors-dec2 notes A5-A7: the page's top line is gone; one footer under the page counts). The original, verbatim:
+  // const mut = await ev("(() => { const h = document.querySelector('[data-flux3-dochead]'); if (!h) return null; h.style.height = (h.getBoundingClientRect().height + 40) + 'px'; return true; })()");
+  // const cm = await ev('window.__l4.clear()');
+  // ok('CLEAR-MUT the reader can go red: the same header 40 px taller reads as covering', mut === true && !clearOf(cm), { mut, cm });
+  const mut = await ev("(() => { const h = document.querySelector('[data-flux3-foot]'); if (!h) return null; h.style.position = 'relative'; h.style.top = '-60px'; return true; })()");
+  const cm = await footOf();
+  ok('CLEAR-MUT2 [successor] the reader can go red: the same footer lifted 60 px reads as covering the page', mut === true && !!cm && !(cm.top >= cm.pageBottom - 0.5), { mut, cm });
 
   // INFO (no check): Fable's 1366 frame, the frames job's own scene (its doc, in Draft, at 1366 x 768), with the flag and without: where the header ends, where the
   // scroller clips, where the first row stands and how far the page rests scrolled (a line cut at the clip edge is the scroll's, not the header's)
