@@ -23,7 +23,9 @@ export const PRIVACY: LegalDoc = {
       heading: 'What we keep',
       body: [
         'Your account: your email address, your name if you gave one, and your password. We never keep your password itself. We keep a scrambled form of it that cannot be turned back into the password.',
-        'Your writing, and what goes with it: your drafts, boards and plans, the pictures you add, and your settings. This is what makes it your account.',
+        // WHAT A STROKE KEEPS (types/board.ts): legal-pages-unit L9 fails when it keeps something new, so these two lines are read again then
+        'Your writing, and what goes with it: your drafts, boards and plans, your drawings and handwriting, the pictures you add, and your settings. This is what makes it your account.',
+        "For drawings and handwriting we keep each line's path and look, and how hard you pressed where your pen or device reports it.",
         `A short record of your writing sessions: when you wrote, for how long, how many words, and how soon you started typing. It is part of your account, like the rest.`,
         'Notes the Tutor keeps for you, but only when you say yes.',
       ],
