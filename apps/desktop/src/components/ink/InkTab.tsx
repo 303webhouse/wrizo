@@ -5,7 +5,8 @@ import { isHexColour } from '../../reorg/parts';
 import { customVars, inkOn } from '../../reorg/colourScheme';
 import type { StrokeInk, StrokeNib, StrokeTip } from '../../types';
 import type { InkPen } from '../InkStratum';
-import { ERASER_ICON, TIP_ICONS } from './inkIcons';
+import { ERASER_ICON, SELECT_ICON, TIP_ICONS } from './inkIcons';
+import { setInkTool, useInkTool, type SelectShape } from './inkTool';
 
 // VISUAL 1a.1 - THE INK TAB (VISUAL's ink-tab-plan §1, Nick's ruling of Nov 23). Loaded on the first INK open (InkTabSlot.tsx), never in the first download.
 //   the face    two lines: the brush in her hand (with her last brushes) and the size; the inks and the eraser. It never scrolls away. Move and Undo stay on the page until slice 1b.2.
@@ -46,6 +47,7 @@ const shown = (n: number) => Math.round(n * 100 + 0.001) / 100;   // the pencil'
 
 // a code as she types or pastes it: the field opens holding '#', so her own '#' (or none) is forgiven
 const asCode = (v: string) => '#' + v.trim().replace(/#/g, '').slice(0, 6);
+const SHAPES: readonly { id: SelectShape; term: DeskTermId }[] = [{ id: 'box', term: 'inkSelectBox' }, { id: 'loop', term: 'inkSelectLoop' }];
 
 /** Her brushes, newest first: the one in her hand, then the ones she used before it this sitting, then the rest. */
 function brushList(inHand: StrokeTip, recent: readonly StrokeTip[]): StrokeTip[] {
@@ -83,29 +85,32 @@ export function InkTab({ opts }: { opts: InkOpts }) {
   const lineRef = useRef<HTMLDivElement>(null);
   const brushRef = useRef<HTMLButtonElement>(null);
   const { pen } = opts;
+  const tool = useInkTool();
+  // VISUAL 1b.3: choosing anything to draw with puts Select down; taking Select up puts the eraser down
+  const pick = (next: Partial<InkPen>) => { setInkTool({ select: false }); opts.onPick(next); };
   const dark = darkSheetInk(opts.sheet?.() ?? null);
   const chip = (ink: StrokeInk) => (dark && ink === INKS[0] ? dark : `var(--ink-${ink})`);   // the chip and the stroke never disagree
   const list = brushList(pen.tip, recent);
 
   // each brush keeps its own size and see-through while she is here: the one in her hand is remembered as she leaves it, and the one she picks comes back as she left it
   const pickTip = (tip: StrokeTip) => {
-    if (tip === pen.tip) { set({ recent: brushList(tip, list) }); return; }
+    if (tip === pen.tip) { setInkTool({ select: false }); set({ recent: brushList(tip, list) }); return; }
     const mine: BrushSet = { nib: pen.nib, size: pen.size, alpha: pen.alpha };
     const theirs: BrushSet = byTip[tip] ?? { nib: pen.nib, size: undefined, alpha: undefined };
     set({ recent: brushList(tip, list), byTip: { ...byTip, [pen.tip]: mine } });
-    opts.onPick({ tip, nib: theirs.nib, size: theirs.size, alpha: theirs.alpha });
+    pick({ tip, nib: theirs.nib, size: theirs.size, alpha: theirs.alpha });
   };
   const width = pen.size ?? nibWidth(pen.tip, pen.nib);
   const smaller = [...SIZE_STEPS].reverse().find((v) => v < width - 0.001);
   const larger = SIZE_STEPS.find((v) => v > width + 0.001);
-  const setSize = (v: number) => opts.onPick({ size: tenth(v) });
+  const setSize = (v: number) => pick({ size: tenth(v) });
   const clear = Math.round((1 - (pen.alpha ?? 1)) * 100);   // how see-through, in percent
-  const pickInk = (ink: StrokeInk) => opts.onPick({ ink, hex: undefined });
+  const pickInk = (ink: StrokeInk) => pick({ ink, hex: undefined });
   const pickHex = (value: string) => {
     if (!isHexColour(value)) return;
     const own = value.toUpperCase();
     set({ lastHex: own });
-    opts.onPick({ hex: own });
+    pick({ hex: own });
   };
 
   // the short list closes on a press anywhere else
@@ -179,7 +184,7 @@ export function InkTab({ opts }: { opts: InkOpts }) {
               aria-checked={!!pen.hex && pen.hex === lastHex}
               aria-label={lastHex ? `${t('inkLastColour')} ${lastHex}` : t('inkLastColour')}
               title={t('inkLastColour')}
-              onClick={() => { if (lastHex) opts.onPick({ hex: lastHex }); else { set({ studio: true, row: 'colour' }); setCustom(true); } }}
+              onClick={() => { if (lastHex) pick({ hex: lastHex }); else { set({ studio: true, row: 'colour' }); setCustom(true); } }}
             />
             {/* the eraser is a real two-state toggle and tip-agnostic: it erases whatever tip laid the ink [Sliver §15] */}
             <button
@@ -189,12 +194,32 @@ export function InkTab({ opts }: { opts: InkOpts }) {
               data-on={opts.eraserArmed ? 'true' : 'false'}
               aria-label={t('inkEraser')}
               title={t('inkEraser')}
-              onClick={opts.onToggleEraser}
+              onClick={() => { setInkTool({ select: false }); opts.onToggleEraser(); }}
             >
               {ERASER_ICON}
             </button>
+            <button
+              type="button"
+              className="mode-tbtn wz-ink-select"
+              aria-pressed={tool.select}
+              data-on={tool.select ? 'true' : 'false'}
+              aria-label={t('inkSelect')}
+              title={t('inkSelect')}
+              onClick={() => { if (!tool.select && opts.eraserArmed) opts.onToggleEraser(); setInkTool({ select: !tool.select }); }}
+            >
+              {SELECT_ICON}
+            </button>
           </div>
         </div>
+        {tool.select && (
+          <div className="wz-ink-face-line wz-ink-shapes" role="radiogroup" aria-label={t('inkSelect')}>
+            {SHAPES.map((s) => (
+              <button key={s.id} type="button" role="radio" className="mode-tbtn wz-ink-shape" data-shape={s.id} aria-checked={tool.shape === s.id} data-on={tool.shape === s.id ? 'true' : 'false'} onClick={() => setInkTool({ shape: s.id })}>
+                {t(s.term)}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       <button type="button" className="wz-ink-studio" aria-expanded={studio} onClick={() => set({ studio: !studio, row: null })}>
@@ -231,7 +256,7 @@ export function InkTab({ opts }: { opts: InkOpts }) {
                 {NIBS.map((nib) => {
                   const on = pen.size === undefined && pen.nib === nib;
                   return (
-                    <button key={nib} type="button" role="radio" className="mode-tbtn wz-ink-nib" aria-checked={on} data-on={on ? 'true' : 'false'} onClick={() => opts.onPick({ nib, size: undefined })}>
+                    <button key={nib} type="button" role="radio" className="mode-tbtn wz-ink-nib" aria-checked={on} data-on={on ? 'true' : 'false'} onClick={() => pick({ nib, size: undefined })}>
                       {t(NIB_TERM[nib])}
                     </button>
                   );
@@ -239,7 +264,7 @@ export function InkTab({ opts }: { opts: InkOpts }) {
               </div>
               <label className="wz-ink-slide">
                 <span className="wz-ink-slide-head"><span>{t('inkSeeThrough')}</span><span>{clear}%</span></span>
-                <input type="range" className="wz-ink-clear-slide" min={0} max={90} step={5} value={clear} onChange={(e) => { const c = Number(e.target.value); opts.onPick({ alpha: c ? (100 - c) / 100 : undefined }); }} />
+                <input type="range" className="wz-ink-clear-slide" min={0} max={90} step={5} value={clear} onChange={(e) => { const c = Number(e.target.value); pick({ alpha: c ? (100 - c) / 100 : undefined }); }} />
               </label>
             </div>
           )}

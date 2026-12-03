@@ -2,7 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { ERASER_WIDTH, clampDelta, darkSheetInk, groupBox, inkColor, renderStroke, strokeGroupAt, translateGroup } from '../store/ink';
 import type { Stroke, StrokeInk, StrokeNib, StrokeTip } from '../types';
 import { useInkKit } from './ink/inkKit';
-import { inkHistoryFor, inkMeet, inkStep, inkTurn, type InkHistory } from '../store/inkHistory';
+import { inkHistoryFor, inkMark, inkMeet, inkStep, inkTurn, type InkHistory } from '../store/inkHistory';
+import { useDeskLexicon } from '../store/deskLexicon';
+import { setInkTool, useInkTool } from './ink/inkTool';
+import type { SelInfo, SelectApi } from './ink/inkSelect';
 import { detachMargins, inMargin, paintMargins, paperBounds, paperOf } from './ink/inkMargins';
 
 // the ink stratum renders in every mode; mode decides permission (edit in INK, inert in TEXT, movable in Draft and Revise); the sheet is the scroller's content wrapper, so ink scrolls with the text; routing lives on the sheet, never a pointer-events flip [InkStratum §1]
@@ -157,10 +160,22 @@ export function InkStratum({ permission, sheetRef, strokes, onCommit, pen, erase
   // Session-scoped by construction (a ref, not storage), like J2's pen re-arm.
   const penSeenRef = useRef(false);
 
+  // VISUAL 1b.3 - SELECT: while it is in her hand the drawing listens for catching, not drawing (ink/inkSelect.ts, fetched when first taken up)
+  const { t } = useDeskLexicon();
+  const tool = useInkTool();
+  const selecting = permission === 'edit' && tool.select;
+  const shapeRef = useRef(tool.shape);
+  shapeRef.current = tool.shape;
+  const selectRef = useRef<SelectApi | null>(null);
+  const [sel, setSel] = useState<SelInfo | null>(null);
+  useEffect(() => () => setInkTool({ select: false }), [historyKey]);   // put down when she goes to another drawing
+
   // Repaint committed ink whenever the stroke set changes. Nothing animates —
   // this is a static repaint, so `prefers-reduced-motion` needs no branch.
   useEffect(() => {
+    const another = inkMark(strokes) !== inkMark(strokesRef.current);
     strokesRef.current = strokes;
+    if (another) selectRef.current?.drop();   // its indices would point elsewhere
     // ink that changed by another road (not by these steps) empties them
     if (historyRef.current) { inkMeet(historyRef.current, strokes); setSteps((n) => n + 1); }
     paintCommitted(committedRef.current, sheetRef.current, strokes);
@@ -208,16 +223,28 @@ export function InkStratum({ permission, sheetRef, strokes, onCommit, pen, erase
     if (permission !== 'edit' || !sheet) return;
     let detach: (() => void) | null = null;
     let gone = false;
-    import('./ink/inkCapture')
-      .then(({ attachCapture }) => {
-        if (gone) return;
-        detach = attachCapture({
-          sheet, committedRef, activeRef, ringRef, dotRef, strokesRef, activeStrokeRef, drawingRef, captureRectRef, penSeenRef, penRef, eraserArmedRef, onCommitRef, stepRef,
-        });
-      })
-      .catch(() => { /* the next INK open tries again */ });
+    const failed = () => { /* the next INK open tries again */ };
+    if (selecting) {
+      import('./ink/inkSelect')
+        .then(({ attachSelect }) => {
+          if (gone) return;
+          const api = attachSelect({ sheet, committedRef, activeRef, strokesRef, penSeenRef, shapeRef, onCommitRef, stepRef, onSelection: setSel });
+          selectRef.current = api;
+          detach = () => { selectRef.current = null; api.detach(); };
+        })
+        .catch(failed);
+    } else {
+      import('./ink/inkCapture')
+        .then(({ attachCapture }) => {
+          if (gone) return;
+          detach = attachCapture({
+            sheet, committedRef, activeRef, ringRef, dotRef, strokesRef, activeStrokeRef, drawingRef, captureRectRef, penSeenRef, penRef, eraserArmedRef, onCommitRef, stepRef,
+          });
+        })
+        .catch(failed);
+    }
     return () => { gone = true; detach?.(); };
-  }, [permission, sheetRef, kit]);
+  }, [permission, sheetRef, kit, selecting]);
 
   // the move attaches only under `movable` (Draft and Revise), never "whenever not drawing", which would reach Free Write's TEXT half; it listens on the sheet so the text keeps every click [InkStratum §12]
   useEffect(() => {
@@ -422,6 +449,7 @@ export function InkStratum({ permission, sheetRef, strokes, onCommit, pen, erase
   const turn = (way: 'undo' | 'redo') => {
     const next = historyRef.current && inkTurn(historyRef.current, strokesRef.current, way);
     if (!next) return;
+    selectRef.current?.drop();
     if (armedRef.current) { armedRef.current = null; setArmed(null); activeRef.current?.getContext('2d')?.clearRect(0, 0, activeRef.current.width, activeRef.current.height); }
     strokesRef.current = next;
     // An armed group is let go first: a step may add or remove strokes, and its indices would point elsewhere.
@@ -463,6 +491,13 @@ export function InkStratum({ permission, sheetRef, strokes, onCommit, pen, erase
         }}
       />
       <div ref={dotRef} className="ink-dot" aria-hidden="true" style={{ position: 'absolute', display: 'none', borderRadius: '50%', transform: 'translate(-50%, -50%)', boxShadow: '0 0 0 1px var(--paper, #fff)', pointerEvents: 'none' }} />
+      {/* VISUAL 1b.3: Copy and Delete stand by what Select caught: above it, or below when it is at the sheet's head */}
+      {sel && (
+        <div className="ink-sel-bar" data-count={sel.count} style={{ position: 'absolute', left: Math.max(0, sel.left - 6), top: sel.top > 44 ? sel.top - 40 : sel.bottom + 12 }}>
+          <button type="button" className="mode-tbtn ink-sel-copy" onClick={() => selectRef.current?.copy()}>{t('inkSelectCopy')}</button>
+          <button type="button" className="mode-tbtn ink-sel-delete" onClick={() => selectRef.current?.remove()}>{t('inkSelectDelete')}</button>
+        </div>
+      )}
       {/* ITEM 126 B4 — offered under `edit` (a stroke to reverse) and `movable`
           (a move to reverse), never under `inert`: Free Write's TEXT half is
           forward-only and has nothing of its own to undo, which is what

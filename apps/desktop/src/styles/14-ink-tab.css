@@ -84,9 +84,16 @@
 .wz-ink-fail{ display:flex; flex-direction:column; align-items:flex-start; gap:8px; font-size:12px; line-height:1.5; color:var(--text-mid); }
 .wz-ink-retry{ border-color:var(--ink-border-strong); }
 
+/* VISUAL 1b.3 - Select: its button by the eraser, its two ways under the face line, and Copy / Delete by what it caught */
+.wz-ink-face-line--ink .wz-ink-select, .wz-ink-face-line--ink .wz-ink-eraser{ min-width:22px; padding:0 2px; flex:0 0 auto; }
+.wz-ink-select svg{ display:block; }
+.wz-ink-select[aria-pressed='true'], .wz-ink-shape[aria-checked='true']{ border-color:var(--choice); }
+.wz-ink-shapes{ justify-content:flex-start; }
+.ink-sel-bar{ display:flex; gap:4px; padding:3px; z-index:3; white-space:nowrap; background:var(--desk-ground); border:1px solid var(--ink-border-strong); color:var(--text-mid); pointer-events:auto; }
+
 /* VISUAL 1a - TOUCH SCREENS ONLY (Fable, Nov 26: the kit's §9, "every tool at least 44 px on a touch screen"). With a mouse nothing here applies. Bigger tools need more lines, so the face's two lines wrap instead of squeezing. */
 @media (pointer: coarse){
-  .wz-ink-tab.wz-ink-tab :is(button, input), .wz-ink-fail .wz-ink-retry, .ink-undo, .ink-redo{ min-width:44px; min-height:44px; }
+  .wz-ink-tab.wz-ink-tab :is(button, input), .wz-ink-fail .wz-ink-retry, .ink-undo, .ink-redo, .ink-sel-bar button{ min-width:44px; min-height:44px; }
   /* #138: the Undo arrow stands on the sheet, which is painted smaller while a menu is open (--wz-k under 1): it is sized so that painted it is still 44 */
   .wz-ink-sheet > :is(.ink-undo, .ink-redo){ min-width:max(44px, calc(44px / var(--wz-k, 1))); min-height:max(44px, calc(44px / var(--wz-k, 1))); }
   .wz-ink-sheet{ --ink-step:calc(max(44px, calc(44px / var(--wz-k, 1))) + 4px); }

@@ -145,7 +145,8 @@ const TIP_ALPHA: Record<StrokeTip, number> = {
  * how a marker ends up thin in browse and broad on the page.
  */
 export function strokeWidth(stroke: Stroke): number {
-  if (stroke.eraser) return ERASER_WIDTH; // the eraser ignores tip and nib
+  // the eraser ignores tip and nib. VISUAL 1b.3: it carries a width only once Select has RESIZED the drawing it rubbed (the gap grows with the ink); an erase as drawn has none
+  if (stroke.eraser) { const own: unknown = stroke.size; return typeof own === 'number' && own >= 4 && own <= 512 ? own : ERASER_WIDTH; }
   return sizeOf(stroke) ?? NIB_WIDTHS[tipOf(stroke)][nibOf(stroke)];
 }
 

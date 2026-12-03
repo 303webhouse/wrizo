@@ -1637,3 +1637,9 @@ tutorSavedNote=Saved.
 tutorYouName=You
 # POLISH D8 (PANEL, Nick, Dec 1, 2:10 pm): Settings' "Rail names" switch
 settingsRailNames=Rail names
+# VISUAL 1b.3 (VISUAL-B, Dec 3): Select, a tool in the INK tab; plain words in all three themes until Nick and the Wrizors choose.
+inkSelect=Select
+inkSelectBox=Box
+inkSelectLoop=Loop
+inkSelectCopy=Copy
+inkSelectDelete=Delete
