@@ -653,8 +653,13 @@ await withHarness(async (app) => {
       s13.splashTheme === theme, JSON.stringify(s13));
     const expectArbor = theme === 'plateau';
     // v5 (Flux live, S5): FLUX3 is on by default, so Flux's mark is the v5 run (svg.wz-flux5), not the schematic (.wz-splash-flux, kept only under ?flux3=0).
-    ok(`S13 (${theme}): ${expectArbor ? 'the Arbor sketch (.wz-splash-arbor)' : 'the Flux v5 mark (.wz-flux5)'} renders, and the OTHER marks do not mount at all`,
-      expectArbor ? (s13.arbor === true && s13.flux === false && s13.flux5 === false) : (s13.flux5 === true && s13.flux === false && s13.arbor === false),
+    // PARKED 2026-12-03 (SUPERSEDED - Fable's 3:18 am ruling: since Nov 23 the harness driver pins ?flux3=0 for a file that does not ask for the Flux redesign (runtime-verify.mjs), so Flux
+    // draws its schematic here and .wz-flux5 never mounts; red on L30, L32 and L33 alike). Original, verbatim:
+    // ok(`S13 (${theme}): ${expectArbor ? 'the Arbor sketch (.wz-splash-arbor)' : 'the Flux v5 mark (.wz-flux5)'} renders, and the OTHER marks do not mount at all`,
+    //   expectArbor ? (s13.arbor === true && s13.flux === false && s13.flux5 === false) : (s13.flux5 === true && s13.flux === false && s13.arbor === false),
+    //   JSON.stringify(s13));
+    ok(`S13 (${theme}) [Dec 3 successor]: ${expectArbor ? 'the Arbor sketch (.wz-splash-arbor)' : 'under the ?flux3=0 pin the Flux schematic (.wz-splash-flux; the v5 run by default is flux-mark-splash.mjs\'s)'} renders, and the OTHER marks do not mount at all`,
+      expectArbor ? (s13.arbor === true && s13.flux === false && s13.flux5 === false) : (s13.flux === true && s13.flux5 === false && s13.arbor === false),
       JSON.stringify(s13));
   }
   await app.evalJs("localStorage.clear(); localStorage.setItem('wrizo-first-run-complete', '1')");
@@ -860,7 +865,10 @@ await withHarness(async (app) => {
     await sleep(80); // one frame's worth of headroom — reduced motion sets the end state synchronously in SplashMark's own mount effect
     const s17 = theme === 'plateau'
       ? await app.evalJs(`(() => {
-          const stages = [...document.querySelectorAll('[data-stage]')].map((el) => Math.round(parseFloat(getComputedStyle(el).opacity) * 100) / 100);
+          // PARKED 2026-12-03 (SUPERSEDED: it counted EVERY [data-stage] on the page; since Nov 18 the arrival screen behind the splash carries data-stage itself (Arrival.tsx), so it read
+          // six, all at opacity 1, against five stages). Successor below reads the sketch's own. Original, verbatim:
+          // const stages = [...document.querySelectorAll('[data-stage]')].map((el) => Math.round(parseFloat(getComputedStyle(el).opacity) * 100) / 100);
+          const stages = [...document.querySelectorAll('.wz-splash-arbor [data-stage]')].map((el) => Math.round(parseFloat(getComputedStyle(el).opacity) * 100) / 100);
           const dashoffsets = [...document.querySelectorAll('.wz-splash-arbor mask path')].map((p) => getComputedStyle(p).strokeDashoffset);
           return { stages, dashoffsets };
         })()`)
