@@ -1639,3 +1639,5 @@ tutorYouName=You
 settingsRailNames=Rail names
 # SCRIPT D7 (Fable, Dec 2, 3:00 am): Word (.docx) in the Publish view's Export row
 reorgPubWord=Word (.docx)
+# SCRIPT D7 PDF (Fable, Dec 2, 3:00 am): the prose PDF in the Publish view's Export row
+reorgPubPdf=PDF
