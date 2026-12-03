@@ -7,6 +7,7 @@
 // S4  the chosen scope's orange line is its own left border, inside the button (not a loose tick standing before the word)
 // S5  "Close" and the panel's title are set in one style
 // A1-A4, M1-M4  Arbor and Machina had the same fault (Fable, Dec 3, 1:10 am: "mend the found word there too"): S1's reading on each page tone, and S3's reading beside it
+//        Their rooms are pinned with the page: a light page in the day room, a dark page in the night room (the harness's own pins), so the clock cannot change a verdict.
 // "Letters" is the contrast her letters reach on at least one pixel in a hundred of the word's box (it read only the twelve commonest colours, which thin letters seldom make).
 //
 // Run (repo root; a box turn, or the Actions harness):  node apps/desktop/scripts/harness/flux-dec2-search.mjs
@@ -37,11 +38,13 @@ async function seed(app) {
 async function open(app, tone, theme = 'flux') {
   await app.emulateDpr(1, 1366, 768);
   await app.evalJs(`localStorage.setItem('wrizo-theme-prefs', ${q(JSON.stringify({ voice: 'serif', page: tone, fade: 'on' }))}); localStorage.setItem('wrizo-theme', ${q(theme)}); null`);
-  await app.evalJs("history.replaceState(null, '', '/?reorg=1#/page/ds-1'); null");
+  const pin = theme === 'plateau' ? `&arbor2=1&arbor2room=${tone === 'light' ? 'day' : 'night'}` : '';
+  await app.evalJs(`history.replaceState(null, '', ${q(`/?reorg=1${pin}#/page/ds-1`)}); null`);
   await app.reload();
   await app.waitFor("!!document.querySelector('.forward-only-editor') && !!document.querySelector('[data-top-search]')", { label: `the page (${theme}, ${tone})`, timeout: 20000 }).catch(() => {});
   await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 }).catch(() => {});
   await sleep(1400);
+  if (theme === 'machina') { await app.evalJs(`document.documentElement.setAttribute('data-room', ${q(tone)}); null`); await sleep(900); }   // her Room row: Always day / Always night
   await app.evalJs("document.querySelector('[data-top-search]').click(); null");
   await app.waitFor("!!document.querySelector('.reorg-search-field input')", { label: 'the search menu', timeout: 8000 }).catch(() => {});
   await sleep(700);
