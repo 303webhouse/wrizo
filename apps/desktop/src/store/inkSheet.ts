@@ -41,7 +41,8 @@ export function withNotes(boxes: Box[], sheetId: string, text: string, noteId: s
   if (!text.trim()) return boxes;
   const link = sheet.groupId ?? groupId;
   const made: Box = { id: noteId, kind: 'text', x: sheet.x, y: sheet.y + sheet.h + NOTES_GAP, w: sheet.w, h: NOTES_H, z: sheet.z, groupId: link, text };
-  return [...boxes.map((b) => (b.id === sheetId ? { ...b, groupId: link } : b)), made];
+  const linked = boxes.map((b) => (b.id === sheetId ? { ...b, groupId: link } : b));
+  return [...linked, made];
 }
 
 /** On closing: a notes card made in this opening and left blank goes, with the link that only it needed. */
