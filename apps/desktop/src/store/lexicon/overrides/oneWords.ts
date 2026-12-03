@@ -288,7 +288,7 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   guidePartsMany: '{n} Sections to Start',
   guidePlanRowsOne: { f: 'Plan {n} Row' },
   guidePlanRowsMany: { f: 'Plan {n} Rows' },
-  modeNoticeWhere: { f: 'the GLITCH switch below the Page', m: 'Pages › Session › Use Theme Progress Tracker' },
+  modeNoticeWhere: { f: 'the GLITCH switch below the Page', m: 'Settings › Session › Use Theme Progress Tracker' },
   sessionQuietHint: 'Turns off every flourish, meter and moving background, in every theme.',
   mobileDocs: 'Pages',
   mobileUnfiled: 'Shelf',
