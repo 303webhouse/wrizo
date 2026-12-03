@@ -15,6 +15,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = JSON.stringify;
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
+// Every page this file opens, as [the theme it set, the theme the page wears]: a check that sets a theme reads it back (Fable, Dec 3).
+const worn = [];
+const wear = async (set, run) => { await run("document.documentElement.setAttribute('data-theme','plateau'); null"); worn.push([set, await run("document.documentElement.getAttribute('data-theme')")]); };
 
 // the menu's slide, its tab boxes and the glow's colour, as drawn
 const GEO = (side) => `(() => {
@@ -55,6 +58,7 @@ try { await withHarness(async (app) => {
       await app.reload();
       await app.waitFor("!!document.querySelector('.desk-frame-stage .forward-only-editor')", { label: 'the page', timeout: 15000 });
       await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 }).catch(() => {});
+      await wear('flux', ev);
       await sleep(1200);
       await ev(`document.querySelector('${side === 'front' ? '.wz-sliver-grip' : '.wz-tutor-grip'}')?.click()`);
       await sleep(2600);
@@ -84,8 +88,9 @@ try { await withHarness(async (app) => {
   }
 }); } catch (e) { console.log('HARNESS ERROR', (e && e.stack) || e); checks.push({ name: 'HARNESS', pass: false, detail: String((e && e.message) || e) }); }
 
+ok('THEME every page this file opened wore the theme it had set', worn.length > 0 && worn.every(([set, wears]) => set === wears), { opened: worn.length, wrong: worn.filter(([set, wears]) => set !== wears).slice(0, 4) });
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  ${c.detail.slice(0, 900)}`}`);
-const EXPECTED = 10;   // five at each of two widths
+const EXPECTED = 11;   // five at each of two widths, and THEME
 const pass = checks.length === EXPECTED && checks.every((c) => c.pass);
 console.log(pass ? `\nFLUX-DEC2-BEAM VERIFY: PASS (${checks.length} checks)` : `\nFLUX-DEC2-BEAM VERIFY: FAIL - ${checks.filter((c) => !c.pass).length}/${checks.length} failed${checks.length === EXPECTED ? '' : ` (expected ${EXPECTED} checks)`}`);
 process.exit(pass ? 0 : 1);

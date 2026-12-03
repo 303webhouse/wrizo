@@ -16,6 +16,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = JSON.stringify;
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
+// Every page this file opens, as [the theme it set, the theme the page wears]: a check that sets a theme reads it back (Fable, Dec 3).
+const worn = [];
+const wear = async (set, run) => { await run("document.documentElement.setAttribute('data-theme','plateau'); null"); worn.push([set, await run("document.documentElement.getAttribute('data-theme')")]); };
 
 // colours as drawn: any CSS colour read through a canvas, laid over what is behind it
 const PROBE = `(() => {
@@ -67,6 +70,7 @@ try { await withHarness(async (app) => {
     await app.reload();
     await app.waitFor("!!document.querySelector('.board-box .board-text')", { label: 'the Board', timeout: 20000 });
     await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 }).catch(() => {});
+    await wear('flux', ev);
     await sleep(1600);
     const card = await ev('window.__board.card()');
     await snap(`board-${tone}-${w}`);
@@ -91,8 +95,9 @@ try { await withHarness(async (app) => {
   }
 }); } catch (e) { console.log('HARNESS ERROR', (e && e.stack) || e); checks.push({ name: 'HARNESS', pass: false, detail: String((e && e.message) || e) }); }
 
+ok('THEME every page this file opened wore the theme it had set', worn.length > 0 && worn.every(([set, wears]) => set === wears), { opened: worn.length, wrong: worn.filter(([set, wears]) => set !== wears).slice(0, 4) });
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  ${c.detail.slice(0, 700)}`}`);
-const EXPECTED = 24;   // six in each of two tones at two widths
+const EXPECTED = 25;   // six in each of two tones at two widths, and THEME
 const pass = checks.length === EXPECTED && checks.every((c) => c.pass);
 console.log(pass ? `\nFLUX-DEC2-BOARD VERIFY: PASS (${checks.length} checks)` : `\nFLUX-DEC2-BOARD VERIFY: FAIL - ${checks.filter((c) => !c.pass).length}/${checks.length} failed${checks.length === EXPECTED ? '' : ` (expected ${EXPECTED} checks)`}`);
 process.exit(pass ? 0 : 1);
