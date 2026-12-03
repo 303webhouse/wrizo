@@ -93,3 +93,6 @@
   .wz-ink-face-line--brush, .wz-ink-face-line--ink .wz-sliver-inks{ flex-wrap:wrap; }
   .wz-ink-face-line--ink .wz-sliver-inks{ justify-content:flex-start; }
 }
+
+/* under 1100 px, a Page with words keeps its drawing out of sight: the one line that says so takes the 16px gap above the paper, which therefore does not move */
+.wz-ink-away{ min-height:16px; margin:0; line-height:16px; text-align:center; font-family:var(--font-ui); font-size:13px; color:var(--text-low); }

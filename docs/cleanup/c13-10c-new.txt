@@ -1696,3 +1696,5 @@ backBoxLast=Last places
 backBoxBoard=the board
 # Flux's own noun for it (Fable, Dec 3 8:55 am)
 backBoxBoard@flux=the circuit
+# VISUAL (Fable, Dec 3, 1:55 pm): the line a narrow window says for a drawing kept out of sight
+pageInkAway=This Page has a drawing. Widen the window to see it.

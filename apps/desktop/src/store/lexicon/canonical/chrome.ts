@@ -78,6 +78,8 @@ export const CANONICAL_CHROME = {
   pagePlanDoor: 'Plan',
   // A1 (accessibility audit): Tab indents on the page, so the way out is said aloud. Screen-reader-only; never drawn.
   pageEscHint: 'Press Escape to leave the page',
+  // VISUAL: under 1100 px, a Page with words says its drawing is there (the words wrap differently there)
+  pageInkAway: 'This Page has a drawing. Widen the window to see it.',
   boardLaneDefault: 'Cards',
   boardStoryboardEmpty: 'No cards yet. Add cards in Open, then arrange them into order here.',
   boardOutlineEmpty: 'No cards yet. Add cards in Open, then shape them into an outline here.',

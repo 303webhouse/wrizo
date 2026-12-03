@@ -704,6 +704,7 @@ export type DeskTermId =
   // TOOLS #9 - MACHINA STEP (m1-m4): the readout row above the Block, the keys hint under it, the Plans row's kind word, the "?" box's example label. Canonical English; only Machina draws them.
   | 'walkReadoutAgenda' | 'walkReadoutPlan' | 'walkBlockOf' | 'walkKeysHint' | 'deckFactKind' | 'deckStepHelpEg'
   | 'boardPageDoor' | 'boardPlanFlag' | 'pagePlanDoor' | 'pageEscHint'
+  | 'pageInkAway'
   | 'boardLaneDefault' | 'boardStoryboardEmpty' | 'boardOutlineEmpty'
   | 'boardPairWithPage'
   | 'boardRenameLabel'
