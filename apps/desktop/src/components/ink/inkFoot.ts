@@ -1,5 +1,5 @@
 // A DRAWING TALLER THAN ITS PAGE'S WORDS (MOBILE step 3b; a phone's pad is about two page widths tall): a Page's sheet ends where its text ends and ink is painted no lower than the sheet, so the foot of such a drawing
-// was neither painted nor reachable. When saved ink reaches below what an empty page shows, the sheet takes the ink's height (18-desk-rail.css reads the two set here), inside the paper's own scroll.
+// was neither painted nor reachable. When saved ink reaches below what an empty page shows, the sheet takes the ink's height (14-ink-tab.css reads the two set here), inside the paper's own scroll.
 // The paper never moves or resizes. A page with no ink, or ink that already fits, is not touched.
 import { useEffect } from 'react';
 import type { Stroke } from '../../types';
