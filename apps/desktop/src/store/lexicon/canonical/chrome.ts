@@ -1784,6 +1784,8 @@ export const CANONICAL_CHROME = {
   mobileOnDesk: 'On Your Desk',
   mobileWrite: 'Write',
   mobileDone: 'Done',
+  mobileSketch: 'Sketch',
+  mobileUndo: 'Undo',
   mobileLibrary: 'Library',
   mobileDocs: 'Docs',
   mobileProjects: 'Projects',

@@ -1030,6 +1030,8 @@ export type DeskTermId =
   | 'mobileOnDesk'
   | 'mobileWrite'
   | 'mobileDone'
+  | 'mobileSketch'
+  | 'mobileUndo'
   | 'mobileLibrary'
   | 'mobileDocs'
   | 'mobileProjects'
