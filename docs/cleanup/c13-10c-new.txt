@@ -1635,5 +1635,8 @@ tutorSaveToPlan=To the Plan
 tutorSaveToSources=To Sources
 tutorSavedNote=Saved.
 tutorYouName=You
+# FIX D10 (Fable, Dec 2, 12:56 pm): Flux for one sitting
+themeFluxSitting=Try Flux for one sitting
+themeFluxForGood=Flux opens for good at 1,000 words
 # POLISH D8 (PANEL, Nick, Dec 1, 2:10 pm): Settings' "Rail names" switch
 settingsRailNames=Rail names
