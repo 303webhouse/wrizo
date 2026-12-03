@@ -24,6 +24,7 @@ const WHAT: Record<string, string> = {
   journal_entries: 'your pages and boards',
   box_pictures: 'the pictures on your boxes',
   tutor_notes: 'notes the Tutor kept, with your yes',
+  stored_files: 'the pictures and files you added',
 };
 
 function stripNever(value: unknown): unknown {
@@ -51,7 +52,9 @@ export function buildExportFiles({ everythingMd, server, at = new Date() }: { ev
     '  Every page you have written, in one file. Any text editor opens it.',
   ];
   if (server) {
-    lines.push('', 'account-data.json', '  A complete copy of what Wrizo keeps for your account, in a form other programs can read.', '  Your password is not in it, and was never kept in a form that could be read back.', '', 'What is in account-data.json:');
+    lines.push('', 'account-data.json', '  A complete copy of what Wrizo keeps for your account, in a form other programs can read.', '  Your password is not in it, and was never kept in a form that could be read back.');
+    if ((server.tables.stored_files ?? []).length > 0) lines.push('', 'files/', '  The pictures and files you added, under their own names. If there are many, the rest are in the archives numbered after this one.');
+    lines.push('', 'What is in account-data.json:');
     for (const [table, list] of Object.entries(server.tables)) {
       const what = WHAT[table];
       lines.push(`  ${table}${what ? ` (${what})` : ''}: ${rows(list.length)}`);

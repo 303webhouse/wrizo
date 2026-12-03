@@ -362,4 +362,22 @@ export async function runMigrations(): Promise<void> {
      )`,
   );
   await pool.query(`create index if not exists tutor_notes_user_created on tutor_notes (user_id, created_at)`);
+
+  // THE FILE STORE (INK; Nick, Nov 30: her dropped pictures and files are kept in Wrizo's own database, like the box pictures; the plan accepted by Fable, Dec 2). ONE new table, one row a file, the box_pictures
+  // recipe: no change to any older table, so nobody's row changes. A record of hers names a file as `file:<id>`. Never in /sync; a delete is a real delete; the account's own delete removes the rows
+  // (accountTables.ts). The rules and the limits are files.ts's.
+  // `unnamed_since`: when the daily sweep first found no row of hers naming the file (null while one does); marked long enough, it goes (fileRoutes.ts).
+  await pool.query(
+    `create table if not exists stored_files (
+       user_id uuid not null references users(id),
+       id text not null,
+       name text not null,
+       mime text not null,
+       size int not null,
+       sha text not null,
+       bytes bytea not null,
+       created_at timestamptz not null default now(),
+       unnamed_since timestamptz,
+       primary key (user_id, id)
+     )`);
 }

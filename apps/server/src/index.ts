@@ -4,7 +4,8 @@ import { env } from './env';
 import { runMigrations } from './migrate';
 import { sessionMiddleware } from './session';
 import { authRouter, requireAuth } from './auth';
-import { syncRouter } from './sync';
+import { syncRouter, watchPurges } from './sync';
+import { filesRouter, releaseOnPurge } from './fileRoutes';
 import { railRouter } from './railRoutes';
 import { prefsRouter, sqlPrefsStore } from './prefsRoutes';
 import { makeNoAiGate } from './noAiGate';
@@ -121,6 +122,9 @@ app.use('/api', railRouter);
 app.use('/api', prefsRouter);
 // TRUST T2 (Fable, Dec 1, 2:38 pm): GET /api/account/export, "Download everything", behind requireAuth. T3 adds its delete to the same router.
 app.use('/api', accountRouter);
+// The file store (INK; Nick, Nov 30): PUT/GET/DELETE /api/file/:id, each behind requireAuth. A Page or Project deleted for good takes the files it alone named.
+app.use('/api', filesRouter);
+watchPurges(releaseOnPurge);
 // The phone companion's one question (MOBILE-B): GET /api/card-held/:id, yes or no for her own account, behind requireAuth.
 app.use('/api', cardHeldRouter);
 // The Tutor's notes on file (item 7): /api/tutor/notes, each behind requireAuth, mounted BEFORE tutorRouter so the chat's 10-a-minute model limit never throttles her own notes screen.
