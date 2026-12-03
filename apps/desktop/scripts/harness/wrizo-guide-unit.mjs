@@ -8,6 +8,7 @@
 //   WG5  the chat route sends it after the built prompt for a typed ask in a named theme; the Guide's walk and an ask with no known theme get exactly the prompt as before
 //   WG6  the writing prompt (/tutor/sprint-prompt) does not carry it
 //   WG7  it is small: under 900 tokens (3600 characters) a theme
+//   WG8  it names nothing a writer cannot reach today: not Workshop (hidden from L33), not Nomad, not Fugue (Fable, Dec 2, 11:14 pm)
 // Run (from apps/desktop): node scripts/harness/wrizo-guide-unit.mjs
 import fs from 'node:fs';
 import path from 'node:path';
@@ -49,6 +50,15 @@ ok(['wired in', 'the Corridor', 'the tunnel', 'Wire In', 'Unplug'].every((x) => 
 ok(Object.values(guide).every((g) => g.includes('Answer only from this list.') && g.includes('Never invent a button, a menu or a setting.') && !/\b(I|I'm|my|we|our)\b/.test(g)),
   'WG4 each guide carries its one rule and never says "I" or "we"');
 ok(Object.values(guide).every((g) => g.length <= 3600), 'WG7 each theme\'s guide is at most 3600 characters (about 900 tokens)', Object.entries(guide).map(([k, g]) => `${k} ${g.length}`).join(', '));
+
+{
+  const OUT_OF_REACH = /\b(workshop|nomad|fugue)\b/i;
+  const found = Object.entries(guide).filter(([, g]) => OUT_OF_REACH.test(g)).map(([k, g]) => k + ': ' + OUT_OF_REACH.exec(g)[0]);
+  ok(found.length === 0, 'WG8 no guide names a thing a writer cannot reach today (Workshop, Nomad, Fugue)', found.join(' '));
+  const one = fs.readFileSync(path.join(SCRIPTS, '..', 'src', 'store', 'lexicon', 'overrides', 'oneWords.ts'), 'utf8').split('\r\n').join('\n');
+  const bad = G.buildGuide({ 'store/lexicon/overrides/oneWords.ts': one.split("modeRevise: 'Revise',").join("modeRevise: 'Workshop',") });
+  ok(Object.values(bad).every((g) => OUT_OF_REACH.test(g)), '  mutant of WG8: a hidden mode named in the guide lands and turns it red', 'stayed green');
+}
 
 // ---- the real route, a stand-in model ----
 const evalDir = path.join(SCRIPTS, '..', '..', 'server', 'scripts', 'tutor-eval');
