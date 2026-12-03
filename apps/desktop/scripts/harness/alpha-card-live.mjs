@@ -92,7 +92,6 @@ async function perTheme(app, theme, name) {
   await app.evalJs(STUB);
   await run(app, `window.wrizoTheme?.set(${J(theme)}); return true;`);
   await newPage(app, 'al-a');
-  await newPage(app, 'al-b');
   await openPage(app, 'al-a');
   await click(app, '.reorg-top [data-mode-key="draft"]');
   await sleep(900);
@@ -131,18 +130,18 @@ async function perTheme(app, theme, name) {
   const back = await card(app);
   ok('A4: the card is not on the front door, and is there again on her page' + tag, atDoor && front === null && !!back, { atDoor, front, back: !!back });
 
-  // A5
-  await openPage(app, 'al-b');
-  const onB = await card(app);
+  // A5: from Draft (a new Page with no saved stage opens writing, where the card waits already, so this starts from the page that is in Draft)
+  const isWriting = () => read(app, "document.documentElement.hasAttribute('data-wz-write')");
+  const inDraft = !(await isWriting()) && !!(await card(app));
   await click(app, '.reorg-top [data-mode-key="freewrite"]');
   await sleep(1200);
-  const writing = await read(app, "document.documentElement.hasAttribute('data-wz-write') || !!document.querySelector('[data-wz-write]')");
+  const writing = await isWriting();
   const quietCard = await card(app);
-  await openPage(app, 'al-a');
-  const afterQuiet = await card(app);
-  ok('A5: the card waits while she free-writes, and returns when she leaves it' + tag, !!onB && writing && quietCard === null && !!afterQuiet, { onB: !!onB, writing, quietCard: !!quietCard, afterQuiet: !!afterQuiet });
   await click(app, '.reorg-top [data-mode-key="draft"]');
-  await sleep(700);
+  await sleep(1200);
+  const left = !(await isWriting());
+  const afterQuiet = await card(app);
+  ok('A5: the card waits while she free-writes, and returns when she leaves it' + tag, inDraft && writing && quietCard === null && left && !!afterQuiet, { inDraft, writing, quietCard: !!quietCard, left, afterQuiet: !!afterQuiet });
 
   // A6
   await clearPosts(app);
