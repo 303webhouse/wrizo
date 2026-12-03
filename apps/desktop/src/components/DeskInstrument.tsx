@@ -140,7 +140,7 @@ function DeskGoalLane({ unitCount, entryId, runShown, foot }: { unitCount: numbe
           label={`${unitCount} word${unitCount === 1 ? '' : 's'}`}
           metricLabel="words"
           samePageLine={theme !== 'flux'}   /* Flux carries the line in its page frame's header readouts instead */
-          labelAfter={<><span className="wz-pagecount-sep" aria-hidden="true"> · </span>{count}{theme === 'flux' && foot ? <FluxFootPlus entryId={entryId} /> : null}</>}
+          labelAfter={<><span className="wz-pagecount-sep" aria-hidden="true"> · </span>{count}</>}
         />
       )}
       {!(settings.progressStyle === 'bar' && theme !== 'machina') && !runShown && <div className="wz-pagecount-alone-inline">{footLine ?? count}{glitchSwitch}</div>}
