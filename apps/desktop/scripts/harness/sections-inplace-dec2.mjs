@@ -6,6 +6,7 @@
 //   S2  in every frame from the press on, the Front menu is open on Sections, where it was and as solid as it was (it never closes, slides or fades in)
 //   S3  in every frame, the page, the rail and the top row are where they were and as solid as they were
 //   S8  nothing in the menu, the page or the rail starts animating that was not already moving (a menu that unrolls again would not show as moved)
+//   S9  no frame is blank (Fable, Dec 2, 5:21 pm): the page always holds one Section's words or the other's, the menu always lists the Sections, the rail always holds its doors
 //   S4  the new Section's words are on the page, with her caret in them
 //   S5  the same by the line at the Section's foot (Next), with the menu open
 //   S6  with the menu shut, the foot's line opens the next Section and leaves the menu shut
@@ -26,7 +27,9 @@ const READ = `(() => {
   const solid = (el) => { let o = 1; for (let e = el; e; e = e.parentElement) { const s = getComputedStyle(e); o *= parseFloat(s.opacity); if (s.visibility === 'hidden' || s.display === 'none') o = 0; } return Math.round(o * 20) / 20; };
   const box = (sel) => { const el = document.querySelector(sel); if (!el) return null; const r = el.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height), solid(el)]; };
   return { open: document.querySelector('.wz-sliver')?.getAttribute('data-open') ?? null, tab: document.getElementById('wz-sliver-tab-parts')?.getAttribute('aria-selected') ?? null,
-    anims: [...new Set(document.getAnimations().filter((a) => a.playState === 'running' && a.effect?.target?.closest?.('.wz-sliver, .mode-page, [data-reorg-rail], .reorg-top')).map((a) => a.animationName || a.transitionProperty || 'script'))].filter((x) => !/caret|blink/i.test(x)).sort(),
+    anims: [...new Set(document.getAnimations().filter((a) => a.playState === 'running' && a.effect?.target?.closest?.('.wz-sliver, .mode-page, [data-reorg-rail], .reorg-top')).map((a) => (a.animationName || a.transitionProperty || 'script') + ' on ' + (a.effect.pseudoElement || '') + String(a.effect.target.className).split(' ')[0]))].filter((x) => !/caret|blink/i.test(x)).sort(),
+    words: (document.querySelector('.mode-page .forward-only-editor')?.textContent || '').replace(/\u200b/g, '').trim(), rows: document.querySelectorAll('.wz-sliver-panel [data-part-row]').length,
+    doors: document.querySelectorAll('[data-reorg-rail] [data-category]').length,
     menu: box('.wz-sliver-panel'), page: box('.mode-page'), rail: box('[data-reorg-rail]'), top: box('.reorg-top') };
 })()`;
 // read every frame for 1.6 s, from just before the press
@@ -69,6 +72,7 @@ await withHarness(async (app) => {
     await app.emulateDpr(1, w, h);
     for (const [theme, name] of THEMES) {
       const tag = `[${name} ${w}]`;
+      await app.waitFor("typeof window.wrizoTheme === 'object' && !!window.wrizoTheme", { label: 'the theme seam', timeout: 20000 });
       await ev(`window.wrizoTheme.set('${theme}'); history.replaceState(null, '', '/?reorg=1#/'); null`);
       await app.reload();
       await app.waitFor("typeof window.wrizoCreateProject === 'function'", { label: 'the seams', timeout: 20000 });
@@ -89,8 +93,11 @@ await withHarness(async (app) => {
       const roomChanged = changed(frames, was, ['page', 'rail', 'top']);
       ok(`S3 ${tag}: in every frame the page, the rail and the top row are where they were and as solid`, frames.length > 20 && !!was.page && !!was.rail && !!was.top && roomChanged.length === 0,
         { frames: frames.length, was: { page: was.page, rail: was.rail, top: was.top }, first: roomChanged });
-      const moving = frames.map((f) => (f.anims || []).filter((a) => !(was.anims || []).includes(a))).flat();
+      // one thing may: the page's own glow, which comes up as her caret arrives, exactly as when she clicks into it (12-studio-chrome.css .mode-page.focused; seen in Flux)
+      const moving = frames.map((f) => (f.anims || []).filter((a) => !(was.anims || []).includes(a) && a !== 'box-shadow on mode-page')).flat();
       ok(`S8 ${tag}: nothing starts animating that was not already moving`, frames.length > 20 && moving.length === 0, { was: was.anims, started: [...new Set(moving)] });
+      const blank = frames.filter((f) => !TEXTS.includes(f.words) || f.rows !== was.rows || f.doors !== was.doors).slice(0, 3);
+      ok(`S9 ${tag}: no frame is blank: one Section's words or the other's on the page, the Sections listed, the rail's doors there`, frames.length > 20 && was.rows === TEXTS.length && was.doors > 0 && blank.length === 0, { rows: was.rows, doors: was.doors, first: blank.map((f) => ({ t: f.t, words: f.words, rows: f.rows, doors: f.doors })) });
       ok(`S4 ${tag}: the new Section's words are on the page, with her caret in them`, st.hash.includes(ids[1]) && st.text === TEXTS[1] && st.caret === true, st);
 
       // by the line at the Section's foot, with the menu open
@@ -110,8 +117,9 @@ await withHarness(async (app) => {
       await sleep(2200);
       const frames3 = (await ev('window.__frames')) || [];
       const st3 = await ev(STATE);
-      ok(`S6 ${tag}: with the menu shut, the foot's line opens the next Section and the menu stays shut`,
-        shut.open === 'false' && pressed3 === true && st3.text === TEXTS[1] && frames3.length > 20 && frames3.every((f) => f.open !== 'true'), { shut: shut.open, pressed3, st3 });
+      const blank3 = frames3.filter((f) => !TEXTS.includes(f.words) || !f.page || !f.rail || f.page[4] < 0.9).slice(0, 3);
+      ok(`S6 ${tag}: with the menu shut, the foot's line opens the next Section, the menu stays shut, and no frame is blank`,
+        shut.open === 'false' && pressed3 === true && st3.text === TEXTS[1] && frames3.length > 20 && frames3.every((f) => f.open !== 'true') && blank3.length === 0, { shut: shut.open, pressed3, st3, first: blank3.map((f) => ({ t: f.t, words: f.words, page: f.page })) });
 
       // CONTROL: by the address, not her own move
       ids = await openDoc();
