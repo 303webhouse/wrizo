@@ -1,4 +1,4 @@
-import { useRef, useState, type FocusEvent, type KeyboardEvent, type Ref } from 'react';
+import { useLayoutEffect, useRef, useState, type FocusEvent, type KeyboardEvent, type Ref } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getJournalEntry } from '../store/persistence';
 import { routeForEntry } from '../store/routeForEntry';
@@ -22,7 +22,14 @@ export function BackBox({ words, name, here, hereName, to, onBack, leave, button
   const [more, setMore] = useState(false);
   const wrap = useRef<HTMLSpanElement>(null);
   const shut = () => { setOpen(false); setMore(false); };
+  // the card hangs from the box's left edge, or from its right edge when that would carry it out of the window (the box stands at the end of the top row)
+  const card = useRef<HTMLDivElement>(null);
+  const [fromRight, setFromRight] = useState(false);
   const places = open ? placesBut(here, to).map((id) => getJournalEntry(id)).filter((e) => !!e && !e.deletedAt).slice(0, MOST) : [];
+  useLayoutEffect(() => {
+    if (!open || !card.current || !wrap.current) return;
+    setFromRight(wrap.current.getBoundingClientRect().left + card.current.getBoundingClientRect().width > window.innerWidth - 8);
+  }, [open, more, places.length]);
   const blur = (e: FocusEvent) => { if (!wrap.current?.contains(e.relatedTarget as Node)) shut(); };
   const key = (e: KeyboardEvent) => { if (e.key === 'Escape' && open) { e.stopPropagation(); shut(); } };
   return (
@@ -34,7 +41,7 @@ export function BackBox({ words, name, here, hereName, to, onBack, leave, button
         <span className="wz-sr-only">{words}</span>
       </button>
       {open && (
-        <div className="wz-back-tip" data-back-tip="">
+        <div ref={card} className={`wz-back-tip${fromRight ? ' is-right' : ''}`} data-back-tip="">
           <div className="wz-back-tip-name">{t('backBoxTo').replace('{name}', () => name)}</div>
           {places.length > 0 && (
             <>
