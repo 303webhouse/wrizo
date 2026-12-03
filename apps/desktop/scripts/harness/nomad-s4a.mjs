@@ -108,6 +108,7 @@ const LINES = {
     if (!b || b.size !== 11 || seeds(b.nomadSky) !== 'p|0') return `a page that lost its blob ${J(b)}`;
     if (m.carrySky({ pageSettings: { size: 14 } }, { pageSettings: { size: 11 } }) !== null) return 'a page with no sky was touched';
     if (m.carrySky({}, {}) !== null) return 'two bare pages were touched';
+    if (m.carrySky({ purgedAt: T(1) }, other) !== null) return 'a page deleted for good was given settings';
     return m.carrySky(other, { pageSettings: { nomadSky: sky } }) === null ? '' : 'nothing new, yet it was written';
   },
 };
