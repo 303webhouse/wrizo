@@ -1,9 +1,12 @@
-// SCRIPT #16: a small PDF writer for monospaced text, and nothing else a PDF can do: US Letter pages, 12pt, every character 600 units
+// SCRIPT #16: a small PDF writer for monospaced text, and nothing else a PDF can do (D7 added a run's size and faces, and level lines): US Letter pages, 12pt, every character 600 units
 // (7.2pt) wide, runs of text placed at points, and the fonts embedded whole. Text is written as glyph numbers, and each font carries the
 // map back to characters (ToUnicode), so the words can be selected, searched and read aloud. Pure but for the one inflate in readWoff.
 
-/** One run of text: `x`, `y` are its baseline start in points from the page's bottom left. */
-export interface PdfRun { x: number; y: number; text: string }
+/** One run of text: `x`, `y` are its baseline start in points from the page's bottom left. `size` is its point size (12 when absent; a character is 0.6 of it wide); `fonts` are the fonts it may be drawn from,
+ *  by their place in the list (a bold run names the bold faces), every font when absent. */
+export interface PdfRun { x: number; y: number; text: string; size?: number; fonts?: readonly number[] }
+/** A thin level line (an underline, a strike), from `x1` to `x2` at `y`. */
+export interface PdfRule { x1: number; x2: number; y: number }
 
 export interface PdfFont {
   /** the TrueType file as it is embedded */
@@ -114,7 +117,7 @@ export function missingGlyphs(fonts: PdfFont[], texts: string[]): string[] {
 }
 
 /** The file. Every character must be in one of the fonts (see missingGlyphs). */
-export function writePdf(pages: PdfRun[][], fonts: PdfFont[]): Uint8Array<ArrayBuffer> {
+export function writePdf(pages: PdfRun[][], fonts: PdfFont[], rules: PdfRule[][] = []): Uint8Array<ArrayBuffer> {
   const objects: Uint8Array[] = [];          // object n is objects[n - 1]
   const reserve = (): number => objects.push(new Uint8Array(0));
   const set = (n: number, body: string) => { objects[n - 1] = ascii(body); };
@@ -128,14 +131,17 @@ export function writePdf(pages: PdfRun[][], fonts: PdfFont[]): Uint8Array<ArrayB
   const catalog = reserve(), tree = reserve();
   const used = fonts.map(() => new Map<number, number>());   // per font: glyph number to code point
 
-  const contents = pages.map((runs) => {
+  const contents = pages.map((runs, page) => {
     let ops = '';
     for (const run of runs) {
       const chars = [...run.text];
+      const size = run.size ?? 12;
+      const step = (CHAR_PT * size) / 12;
+      const allowed = run.fonts ?? fonts.map((_, i) => i);
       let from = 0;
       while (from < chars.length) {
         // one operator for each stretch of characters that one font draws
-        const pick = (c: string) => fonts.findIndex((f) => f.glyphs.has(c.codePointAt(0)!));
+        const pick = (c: string) => allowed.find((i) => fonts[i].glyphs.has(c.codePointAt(0)!)) ?? -1;
         const font = pick(chars[from]);
         let hex = '', to = from;
         for (; to < chars.length && pick(chars[to]) === font; to++) {
@@ -144,10 +150,11 @@ export function writePdf(pages: PdfRun[][], fonts: PdfFont[]): Uint8Array<ArrayB
           if (!used[font].has(glyph)) used[font].set(glyph, code);
           hex += hex4(glyph);
         }
-        ops += `BT /F${font + 1} 12 Tf ${(run.x + from * CHAR_PT).toFixed(2)} ${run.y.toFixed(2)} Td <${hex}> Tj ET\n`;
+        ops += `BT /F${font + 1} ${size} Tf ${(run.x + from * step).toFixed(2)} ${run.y.toFixed(2)} Td <${hex}> Tj ET\n`;
         from = to;
       }
     }
+    for (const r of rules[page] ?? []) ops += `0.6 w ${r.x1.toFixed(2)} ${r.y.toFixed(2)} m ${r.x2.toFixed(2)} ${r.y.toFixed(2)} l S\n`;
     return addStream(ascii(ops));
   });
 

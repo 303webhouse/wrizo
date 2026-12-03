@@ -40,7 +40,9 @@ try {
   const marks = run(read('../../src/store/markRuns.ts'), {});
   const zip = run(read('../../src/store/zipStore.ts'), {});
   T = run(read('../../src/reorg/publishingText.ts'), {});
-  D = run(read('../../src/store/proseDocx.ts'), { './markRuns': marks, './zipStore': zip, '../reorg/publishingText': T, './fontRoster': { faceForSlug: (s) => ({ name: s === 'ebgaramond' ? 'EB Garamond' : s }) } });
+  // the walk lives in store/proseDoc.ts since the PDF (the same words, the same order); proseDocx writes it as Word. Every check below is unchanged.
+  const model = run(read('../../src/store/proseDoc.ts'), { './markRuns': marks, '../reorg/publishingText': T, './fontRoster': { faceForSlug: (s) => ({ name: s === 'ebgaramond' ? 'EB Garamond' : s }) } });
+  D = run(read('../../src/store/proseDocx.ts'), { './zipStore': zip, './proseDoc': model });
 } catch (e) {
   for (const n of NAMES) ok(`${n}: the module loads`, false, String((e && e.message) || e));
   done();
