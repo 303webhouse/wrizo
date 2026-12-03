@@ -8,6 +8,8 @@
 //   R5  the next ask that is not about lost work takes the list away
 //   R6  with the Tutor unreachable the list still comes
 //   R7  a row opens that Page in Draft, though she left it in Free Write; the open Page's words are untouched
+//   R8  the list stands directly under the Tutor's answer, above "Save this talk" (Fable, Dec 3, 9:45 am)
+//   R0  every control pressed here was first seen and reached by a real pointer, and pressed with one; nothing is clicked by script (the same entry's rule for every lane)
 // Run (from apps/desktop; dist-web built; needs a box turn, or the Actions harness):  node scripts/harness/recently-saved-live.mjs
 process.env.WS_REORG = '1';
 process.env.WS_ARBOR2 = 'default';
@@ -26,7 +28,21 @@ const checks = [];
 const J = (v) => JSON.stringify(v);
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const click = (app, sel) => app.evalJs(`(() => { const b = document.querySelector(${J(sel)}); if (!b || b.disabled) return false; b.click(); return true; })()`);
+// A press is a real pointer's. She may scroll to the control first, as her wheel would; then it must be shown, and be the topmost thing where it stands, or it is not pressed and R0 says why.
+let unreached = [];
+const press = async (app, sel) => {
+  const spot = () => app.evalJs(`(() => { const e = document.querySelector(${J(sel)}); if (!e || e.disabled) return null; const r = e.getBoundingClientRect(); return r.width && r.height ? { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) } : null; })()`);
+  await app.evalJs(`document.querySelector(${J(sel)})?.scrollIntoView({ block: 'nearest' }); null`);
+  const first = await spot();
+  if (!first) { unreached.push(sel + ': not there, or off'); return false; }
+  await app.mouseMove(first.x, first.y);
+  await sleep(500);
+  const at = (await spot()) || first;
+  const why = await app.evalJs(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return 'gone'; const hit = document.elementFromPoint(${at.x}, ${at.y}); if (!hit || !(e === hit || e.contains(hit))) return 'covered by ' + (hit ? hit.tagName + '.' + hit.className : 'nothing'); for (let n = e; n; n = n.parentElement) { const st = getComputedStyle(n); if (st.visibility === 'hidden' || Number(st.opacity) < 0.2) return 'not shown: ' + n.tagName + '.' + n.className; } return ''; })()`);
+  if (why) { unreached.push(sel + ': ' + why); return false; }
+  await app.mouseMove(at.x, at.y); await app.mouseDown(at.x, at.y); await app.mouseUp(at.x, at.y);
+  return true;
+};
 const until = (app, cond, label) => app.waitFor(cond, { label, timeout: 20000 }).catch(() => {});
 
 const SPY = `(() => {
@@ -49,13 +65,14 @@ const send = async (app, text) => {
   const before = await app.evalJs('window.__asks.length');
   await app.evalJs(`(() => { const t = document.querySelector('.wz-tutor-convo-input'); if (!t) return false; const set = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(t), 'value').set; set.call(t, ${J(text)}); t.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`);
   await sleep(300);
-  await click(app, '.wz-tutor-convo-send');
+  await press(app, '.wz-tutor-convo-send');
   await until(app, `window.__asks.length > ${before}`, 'the ask');
   await sleep(900);
 };
 
 async function perTheme(app, theme, name) {
   const tag = ` [${name}]`;
+  unreached = [];
   await app.goto('/');
   await app.evalJs("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete', '1'); localStorage.setItem('wrizo-splash-hold', '50'); localStorage.setItem('wrizo-tutor-disclosure-seen', '1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version', '4')");
   await app.reload();
@@ -85,8 +102,8 @@ async function perTheme(app, theme, name) {
   await until(app, "!!document.querySelector('.wz-tutor-grip') && !!document.querySelector('.reorg-top')", 'the page');
   await sleep(1200);
   await app.evalJs(SPY);
-  if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await click(app, '.wz-tutor-grip'); await sleep(900); }
-  await click(app, '#wz-tutor-tab-tutor');
+  if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await press(app, '.wz-tutor-grip'); await sleep(900); }
+  await press(app, '#wz-tutor-tab-tutor');
   await until(app, "!!document.querySelector('.wz-tutor-convo-input')", 'the Ask box');
   await sleep(600);
 
@@ -97,11 +114,14 @@ async function perTheme(app, theme, name) {
   await send(app, 'Where is my marmalade page?');
   await until(app, `${ROWS}.length === 5`, 'the list');
   const r2 = await app.evalJs(ROWS);
-  const under = await app.evalJs("(() => { const last = [...document.querySelectorAll('.wz-tutor-convo-log .wz-tutor-msg')].pop(); const list = document.querySelector('[data-recent-list]'); if (!last || !list) return false; list.scrollIntoView({ block: 'nearest' }); return list.getBoundingClientRect().top >= last.getBoundingClientRect().bottom - 1; })()");
+  const under = await app.evalJs("(() => { const last = [...document.querySelectorAll('.wz-tutor-convo-log .wz-tutor-msg')].pop(); const list = document.querySelector('[data-recent-list]'); if (!last || !list) return false; return list.getBoundingClientRect().top >= last.getBoundingClientRect().bottom - 1; })()");
   const heading = await app.evalJs("(document.querySelector('[data-recent-list]')?.textContent || '')");
   ok('R2: five rows under the answer, newest first, without the open Page, the Board or the trashed one' + tag, J(r2) === J(['rs-p6', 'rs-p5', 'rs-p4', 'rs-p3', 'rs-p2']) && under === true && heading.includes('Recently saved') && heading.includes('Damson story'), { r2, under, heading });
 
   await shot(app, `${name}-list`);
+  const place = await app.evalJs("(() => { const log = document.querySelector('.wz-tutor-convo-log'); const list = document.querySelector('[data-recent-list]'); const save = document.querySelector('[data-save-talk-group]'); const panel = document.querySelector('.wz-tutor-panel'); if (!log || !list || !save || !panel) return null; const l = list.getBoundingClientRect(); const p = panel.getBoundingClientRect(); const answer = [...log.querySelectorAll('.wz-tutor-msg')].pop().getBoundingClientRect(); return { afterLog: list.previousElementSibling === log, beforeSave: list.nextElementSibling === save, gapUnderAnswer: Math.round(l.top - answer.bottom), saveUnderList: save.getBoundingClientRect().top >= l.bottom - 1, panelScrolled: Math.round(panel.scrollTop), listTop: Math.round(l.top), listBottom: Math.round(l.bottom), panelBottom: Math.round(p.bottom) }; })()");
+  console.log(`info ${name}: the list as she finds it ${J(place)}`);
+  ok('R8: the list stands directly under the answer, above "Save this talk"' + tag, !!place && place.afterLog && place.beforeSave && place.saveUnderList && place.gapUnderAnswer >= 0 && place.gapUnderAnswer <= 48, place);
 
   const posted = await app.evalJs("window.__asks[window.__asks.length - 1] || ''");
   const leaked = ['Kumquat', 'Marmalade for the fair', 'Quince', 'Persimmon', 'Medlar', 'Damson', 'Loquat', 'Tamarind', 'rs-p'].filter((w) => posted.includes(w));
@@ -120,12 +140,13 @@ async function perTheme(app, theme, name) {
   const r6 = await app.evalJs(ROWS);
   ok('R6: with the Tutor unreachable the list still comes' + tag, r6.length === 5, r6);
 
-  const pressed = await click(app, '[data-recent-saved="rs-p6"]');
+  const pressed = await press(app, '[data-recent-saved="rs-p6"]');
   await until(app, "location.hash.includes('rs-p6') && !!document.querySelector('.reorg-top')", 'the opened page');
   await sleep(1200);
   const hash = await app.evalJs('location.hash');
   const stage = await app.evalJs(STAGE);
   const kept = await app.evalJs("(JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => e.id === 'rs-here') || {}).text || ''");
+  ok('R0: every control pressed was seen and reached by a real pointer' + tag, unreached.length === 0, unreached);
   ok('R7: a row opens that Page in Draft though she left it in Free Write; the page she came from is untouched' + tag, pressed === true && hash.includes('rs-p6') && J(stage) === J(['draft']) && kept === 'The page she is on, about the harbour.', { pressed, hash, stage, kept });
 }
 
