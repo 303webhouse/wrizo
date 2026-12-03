@@ -1,6 +1,6 @@
 import dotenv from 'dotenv';
 import { resolve } from 'path';
-import { contactFromSetting } from './contactAddress';
+// This file imports no file of ours, on purpose: many checks load env.ts alone, and an import here crashes them. A setting that needs reading carefully is read where it is used.
 
 // Load apps/server/.env by explicit path so it works no matter the cwd
 // (Railway runs `node apps/server/dist/index.js` from the repo root). On
@@ -87,6 +87,6 @@ export const env = {
   // THE FILE STORE'S WHOLE ROOM, every account together, in MB (FILES_TOTAL_MAX_MB in Railway): anyone can sign up, and each account may hold 500 MB. 2000 unless a number is set; 0 closes uploads.
   filesTotalMaxMb: /^\d+$/.test((process.env.FILES_TOTAL_MAX_MB || '').trim()) ? Number(process.env.FILES_TOTAL_MAX_MB) : 2000,
   // TRUST T4 - the address a writer writes to (the privacy notice, the terms, the delete box). Nick's, typed into Railway; never in a file, a doc or a chat. Not required(): unset (or not a plain address) reads as null and the
-  // places that would show it say nothing (contactAddress.ts).
-  contactEmail: contactFromSetting(process.env.CONTACT_EMAIL),
+  // places that would show it say nothing (contactAddress.ts). Held here as typed; contactRoutes.ts reads it through the validator before anyone sees it.
+  contactEmail: process.env.CONTACT_EMAIL ?? null,
 };
