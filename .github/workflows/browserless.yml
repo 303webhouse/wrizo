@@ -85,6 +85,7 @@ jobs:
             scripts/harness/nomad-s2.mjs \
             scripts/harness/nomad-s2b.mjs \
             scripts/harness/nomad-s3a.mjs \
+            scripts/harness/nomad-s3b.mjs \
             scripts/writing-format-proof.mjs \
             scripts/writing-engine-audit.mjs \
             scripts/sync-incremental-pull-proof.mjs \

@@ -11,6 +11,8 @@ import { isNomad } from './flag';
 import { DoorsLayer } from './DoorsLayer';
 import { HereSign } from './HereSign';
 import { initKeys } from './keys';
+import { SkyLayer } from './SkyLayer';
+import { initCalm } from './calm';
 
 // NOMAD'S ROOM, drawn once on its own layer (Fable's build brief S1; Nick, Dec 1: Nomad is built behind a hidden switch). Loaded by main.tsx when Nomad is the theme at boot or the first time she
 // switches to it, and only on a device the gate lets in (store/nomadGate.ts). It owns three small things and nothing else:
@@ -30,6 +32,13 @@ host.setAttribute('aria-hidden', 'true');
 // the sand filter (nomad-rc3.html's #sandx: fractal noise, displaced) for the hand-stroked underline; the SVG is empty of shapes and zero-sized
 host.innerHTML = '<svg width="0" height="0" focusable="false"><defs><filter id="nomad-sandx"><feTurbulence type="fractalNoise" baseFrequency="0.008 0.016" numOctaves="2" seed="4" /><feDisplacementMap in="SourceGraphic" scale="3.4" /></filter><filter id="nomad-sand"><feTurbulence type="fractalNoise" baseFrequency="0.014 0.026" numOctaves="2" seed="11" /><feDisplacementMap in="SourceGraphic" scale="2.2" /></filter></defs></svg><div class="nomad-horizon"></div><div class="nomad-ember"></div>';
 document.body.appendChild(host);
+// S3b: HER PROGRESS, drawn on its own layer above the room and behind her words (nomad/SkyLayer.tsx), and the calm's lift (nomad/calm.ts)
+const skyHost = document.createElement('div');
+skyHost.id = 'nomad-sky';
+skyHost.setAttribute('aria-hidden', 'true');
+document.body.appendChild(skyHost);
+ReactDOM.createRoot(skyHost).render(<SkyLayer />);
+initCalm();
 
 const nowMinutes = (): number => { const d = new Date(); return d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60; };
 function paintHorizon(): void {

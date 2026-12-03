@@ -47,7 +47,7 @@ ok('T0 premise: nomad/progress.ts exists', prog !== null);
 const onSave = (src) => /subscribe\(\(\) => \{ ([^}]*) \}\)/.exec(strip(src))?.[1] ?? null;
 const cheap = (src) => { const body = onSave(src); return !!body && /^changedAt = Date\.now\(\);( onChange\(\);)?$/.test(body.trim()); };
 ok('T1 a save only stamps the time: nothing is read or counted inside the save\'s own call', !!prog && cheap(prog), onSave(prog) ?? 'no subscribe');
-ok('T2 the text is read only after about 1.5 s without a save', !!prog && /export const PAUSE_MS = 1500/.test(prog) && /Date\.now\(\) - changedAt < PAUSE_MS\) return/.test(prog));
+ok('T2 the text is read only after about 1.5 s without a save', !!prog && /export const PAUSE_MS = 1500/.test(prog) && /Date\.now\(\) - changedAt < PAUSE_MS\)+ return/.test(prog));
 ok('MUT2 a save that counts at once turns T1 red', !!prog && !cheap(prog.replace('changedAt = Date.now();', 'changedAt = Date.now(); countNow();')));
 
 // ================= L, G: THE LAYER AND THE MOMENT =================

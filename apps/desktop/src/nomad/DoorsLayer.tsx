@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { useDistractionFree, useFlourishChosen } from '../store/flourish';
 import { useWriteQuiet } from '../flux3/jackIn';
-import { doorsFor, START_PER_SIDE, STILL_PER_SIDE } from './doors';
+import { doorsFor, STILL_PER_SIDE, Y_MIN, Y_MAX } from './doors';
+import { dimSpan, DIM_CAP } from './stars';
+import { useProgress } from './progress';
 import { openMenu } from './keys';
 
 // THE DOORS, drawn (Nomad sky spec §0e; Fable's build brief S2): the Page's own fixed field (nomad/doors.ts) in the two margins, a star by night and a small crystal by day, each a button with a 24 px
@@ -51,6 +53,8 @@ export function DoorsLayer() {
   const still = df || !chosen;
   // FREE WRITE AND SPRINT ARE HER PAGE AND NOTHING ELSE (Fable, Dec 2; #147, #149: the app closes its menus there): the app's own quiet mark, the same in every theme, and no door is drawn
   const quiet = useWriteQuiet();
+  // MORE DOORS ARRIVE AS SHE WRITES (S3b; §0e: "With the flourish on, more arrive... they are doors too"): her words as read at her last pause
+  const progress = useProgress();
 
   useEffect(() => {
     let page: Element | null = null;
@@ -72,10 +76,15 @@ export function DoorsLayer() {
   if (quiet) return null;
   const id = pageIdOf(hash);
   if (!id || !box) return null;
-  const doors = doorsFor(id, still ? STILL_PER_SIDE : START_PER_SIDE);
   const left = [Math.max(box.railRight, box.panelLeft) + EDGE, box.pageLeft - GAP];
   const right = [box.pageRight + GAP, Math.min(box.vw, box.panelRight) - EDGE];
   const lane = { left, right };
+  // a side holds what its margin can (about one door to each 30 px square of the band), never more than DIM_CAP; past that the oldest fade first. Distraction Free and "flourish off" hold six, still.
+  const words = progress && progress.pageId === id ? progress.words : 0;
+  const holds = (side: 'left' | 'right') => Math.max(1, Math.min(DIM_CAP, Math.floor(Math.max(0, lane[side][1] - lane[side][0]) / 30) * Math.floor((box.vh * (Y_MAX - Y_MIN)) / 30)));
+  const spans = { left: dimSpan(words, holds('left')), right: dimSpan(words, holds('right')) };
+  const doors = still ? doorsFor(id, STILL_PER_SIDE) : doorsFor(id, spans.left.to).filter((d) => { const span = spans[d.side]; return d.index >= span.from && d.index < span.to; });
+  const firstOf = { left: doors.find((d) => d.side === 'left')?.id, right: doors.find((d) => d.side === 'right')?.id };
   return (
     <div className="nomad-doors" data-still={still ? 'true' : 'false'}>
       {doors.map((d) => {
@@ -84,7 +93,7 @@ export function DoorsLayer() {
         const px = lo + d.x * (hi - lo);
         const style = { left: `${Math.round(px)}px`, top: `${Math.round(d.y * box.vh)}px`, '--tone': d.tone } as CSSProperties;
         return (
-          <button key={d.id} type="button" className="nomad-door" data-side={d.side} data-door={d.id} style={style} tabIndex={d.index === 0 ? 0 : -1}
+          <button key={d.id} type="button" className="nomad-door" data-side={d.side} data-door={d.id} style={style} tabIndex={d.id === firstOf[d.side] ? 0 : -1}
             aria-label={d.side === 'left' ? 'Front menu' : 'Back menu'} aria-haspopup="menu" onClick={() => openMenu(d.side)} />
         );
       })}

@@ -206,3 +206,28 @@
 
 /* the mode she is in stays where she pressed it: the others blow out to its left, so a second press never lands on another door */
 :root[data-nomad][data-theme='nomad'][data-nomad-folds] .desk-mode-strip > .desk-mode-tab[aria-selected='true']{ order:10; }
+
+/* ---------- S3b: HER PROGRESS (nomad/SkyLayer.tsx): above the room, behind her words, taking no pointer. Land colours: her stars are the ink, the walk's marks the muted; orange only at the goal ---------- */
+:root[data-nomad][data-theme='nomad'] #nomad-sky{ position:fixed; inset:0; z-index:-1; pointer-events:none; overflow:hidden; }
+:root[data-nomad][data-theme='nomad'] .nomad-star{ fill:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] .nomad-star-old{ opacity:.66; }
+:root[data-nomad][data-theme='nomad'] .nomad-halo{ fill:var(--nomad-ink); opacity:.16; }
+:root[data-nomad][data-theme='nomad'] .nomad-glint{ stroke:var(--nomad-ink); stroke-width:.8; opacity:.75; fill:none; }
+/* a mark in the sand: a soft dent, a shadowed far wall and a pale near lip; no toes, no heels */
+:root[data-nomad][data-theme='nomad'] .nomad-dent-far{ fill:var(--nomad-muted); opacity:.9; }
+:root[data-nomad][data-theme='nomad'] .nomad-dent-lip{ fill:var(--nomad-ground); opacity:.85; }
+/* THE GOAL MOMENT, once: by night the lines join in brass and fade; by day thin orange lines run leg by leg, then the marks blow away */
+:root[data-nomad][data-theme='nomad'] .nomad-join{ stroke:var(--brass); stroke-width:1.4; fill:none; animation:nomad-join 1.9s ease-out 1 both; }
+@keyframes nomad-join{ 0%{ opacity:0; } 14%{ opacity:1; } 55%{ opacity:.9; } 100%{ opacity:0; } }
+:root[data-nomad][data-theme='nomad'] .nomad-leg{ stroke:var(--brass); stroke-width:1; fill:none; animation:nomad-leg 2.4s ease-out 1 both; animation-delay:calc(var(--leg, 0) * 1s); }
+@keyframes nomad-leg{ 0%{ opacity:0; } 8%{ opacity:1; } 45%{ opacity:.85; } 100%{ opacity:0; } }
+:root[data-nomad][data-theme='nomad'] .nomad-blow{ animation:nomad-blow 1.6s ease-in 1 both; animation-delay:1.8s; }
+@keyframes nomad-blow{ from{ opacity:1; transform:translate(0, 0); } to{ opacity:0; transform:translate(46px, -4px); } }
+@keyframes nomad-hold{ 0%, 80%{ opacity:1; } 100%{ opacity:0; } }
+@media (prefers-reduced-motion: reduce){
+  :root[data-nomad][data-theme='nomad'] .nomad-join{ animation:nomad-hold 2.4s linear 1 both; }
+  :root[data-nomad][data-theme='nomad'] .nomad-leg{ animation:nomad-hold 2.4s linear 1 both; animation-delay:0s; }
+  :root[data-nomad][data-theme='nomad'] .nomad-blow{ animation:nomad-hold 2.4s linear 1 both; animation-delay:0s; }
+}
+/* THE CALM LIFTS (nomad/calm.ts): while her pointer is off the page, or at the goal; each letter keeps its ground-coloured halo */
+:root[data-nomad][data-theme='nomad'][data-nomad-lift] .mode-page{ background-image:none; }
