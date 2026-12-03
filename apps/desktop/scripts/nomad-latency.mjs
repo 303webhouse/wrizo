@@ -2,6 +2,7 @@
 // turns list item 1: "Run it on nomad/s2 with ?nomad=1, night and day rooms, beside Machina on the same build as the control. Report p50 and p95 for typing, Space and Enter at 50k words, each beside the
 // control. Nomad stays behind its gate whatever the numbers say; a slow-down is reported, not a blocker (Nick's rule).").
 // A TIMING FILE: it runs on the box, on a granted turn (scripts/box-take.mjs), never on a hosted runner.
+// A MEASUREMENT, NOT A CHECK, so it stands in scripts/ and NOT in scripts/harness/ (run-suite runs every .mjs there: it sat in harness/ and ran in L32's pair, about 400 s a leg).
 // THE METHOD is flux3-latency.mjs's and rhizome-latency's, verbatim in what it reads: keydown -> the second animation frame after that key's `beforeinput` (this editor never fires `input` on a key).
 //   ARMS, interleaved in rounds (the order rotates each round; round 0 is a discarded warm-up), each on the SAME 50,000-word page in Draft, caret at the end, at 1920 x 1080, with the reorg ON in every arm:
 //     C  the control: Machina, on this build.
@@ -10,15 +11,15 @@
 //   KEYS per round: 44 letters, 24 Spaces and 24 Enters, one every ~90 ms. Each kind is read apart.
 //   PREMISES (each arm stood where it claims): the theme, the Nomad mark on <html>, the room in force, the doors drawn (Nomad arms), Draft, the 50k page as rows, and at least 90% of the keys metered.
 //   THE VERDICT LINE says whether the RUN is sound (premises hold); the NUMBERS are information, printed beside the control, and never a blocker.
-// Run: WS_BOX_TURN=<token> node scripts/harness/nomad-latency.mjs   (from apps/desktop; dist-web built from the branch; NOMAD_ROUNDS=<n>, default 6)
+// Run: WS_BOX_TURN=<token> node scripts/nomad-latency.mjs   (from apps/desktop; dist-web built from the branch; NOMAD_ROUNDS=<n>, default 6)
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { withHarness } from '../runtime-verify.mjs';
+import { withHarness } from './runtime-verify.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const DESKTOP = path.resolve(here, '..', '..');
+const DESKTOP = path.resolve(here, '..');
 const REPO = path.resolve(DESKTOP, '..', '..');
 const ROUNDS = Math.max(3, Number(process.env.NOMAD_ROUNDS || 6));
 const VIEW = [1920, 1080];

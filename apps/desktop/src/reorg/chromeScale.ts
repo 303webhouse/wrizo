@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useTheme } from '../store/theme';
 import { reorgFor } from './flag';
 import { liveQuery } from '../store/liveDom';
+import { betweenSections } from './menuCarry';
 
 // THE CHROME GROWS WITH THE WINDOW (reorg plan v2.1 §3b, ARBOR item 4; Team B row 5, Nick: "the page takes a much larger share of the width";
 // the Wrizors: "the whole layout grows with the window, from 1366 up, by one zoom"; Fable, Nov 21 11:45 am, RULED: one chrome scale from the
@@ -58,6 +59,11 @@ export function chromeK(): number {
   return Number.isFinite(k) && k >= 1 ? k : 1;
 }
 
+// B4 (switching Sections is one document): the page view is rebuilt for each Section, so one rail leaves as the next arrives. The scale and the room it measured are taken away only when no rail
+// takes over, or the window's chrome would drop for a frame and come back (at 1920 the layout jumped by a scrollbar).
+let mounted = 0;
+let kept = { scale: '', extra: 0 };
+
 /** Mounted by the reorg's rail: publishes k while Machina is the theme, takes it away on leaving (another theme, or no rail). */
 export function useChromeScale(): void {
   const theme = useTheme();
@@ -108,6 +114,9 @@ export function useChromeScale(): void {
       lastFront = fk;
       r.style.setProperty(FRONT_VAR, fk);
     };
+    mounted += 1;
+    // between two Sections, the rail before this one left the scale standing: carry on from what it had measured, and measure again from there
+    if (betweenSections() && r.hasAttribute(ATTR) && r.style.getPropertyValue(VAR) === kept.scale) { last = kept.scale; extra = kept.extra; settleUntil = performance.now() + SETTLE_MS; }
     const set = () => {
       const k = chromeScaleFor(window.innerWidth);
       const s = String(k);
@@ -131,12 +140,17 @@ export function useChromeScale(): void {
     return () => {
       window.removeEventListener('resize', set);
       window.clearInterval(tick);
-      r.style.removeProperty(VAR);
-      r.style.removeProperty(FRONT_VAR);
-      r.style.removeProperty(DESK_VAR);
-      r.style.removeProperty(EXTRA_VAR);
-      r.removeAttribute(ATTR);
-      window.dispatchEvent(new Event('wz-chrome-scale'));
+      mounted -= 1;
+      kept = { scale: last, extra };
+      queueMicrotask(() => {
+        if (mounted > 0) return;
+        r.style.removeProperty(VAR);
+        r.style.removeProperty(FRONT_VAR);
+        r.style.removeProperty(DESK_VAR);
+        r.style.removeProperty(EXTRA_VAR);
+        r.removeAttribute(ATTR);
+        window.dispatchEvent(new Event('wz-chrome-scale'));
+      });
     };
   }, [theme]);
 }

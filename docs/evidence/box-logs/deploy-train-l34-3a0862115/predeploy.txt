@@ -1,0 +1,5 @@
+﻿pre-deploy 2026-12-03 14:10:27 UTC head 3a086211550a1ea1623ab41b25a9abfacc78f2e8 branch train-l34-2 tracked-changes 0
+box-grant files 0, healthz 200, status.railway.com Fully Operational, live before: 6c01c4cc (L33), built bundle index-C68c-KHi.js
+smoke before: SMOKE: PASS (6/6)
+tests: harness 47106560301 (90 files, both legs): red only flux-v2-part2 (allowed) and flux-chrome TIMEOUT (default leg, empty output); flux-chrome alone 47116082041 PASS 18 both legs; browserless 47106565045 green
+word: Fable, Dec 3 7:08 am, deploy train-l34-2 @ 3a0862115 now

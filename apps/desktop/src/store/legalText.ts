@@ -35,7 +35,8 @@ export const PRIVACY: LegalDoc = {
     {
       heading: 'What stays on your device',
       body: [
-        'Wrizo keeps a copy of your writing on the device you use, so you can write without a connection. When you sign out, Wrizo removes that copy from the device.',
+        // ASKS, not does: not every browser obeys the header (legal-pages-unit L11 holds the line to the server's two sign-outs)
+        'Wrizo keeps a copy of your writing on the device you use, so you can write without a connection. When you sign out, Wrizo removes that copy from the device. It also asks your browser to forget its kept copies.',
         `Wrizo sets one cookie, to keep you signed in. You stay signed in until you sign out, or until you have been away for ${F.cookieDays} days. We use no advertising or tracking cookies, no analytics except the Alpha record described below, and no tools from other companies on our screens.`,
       ],
     },

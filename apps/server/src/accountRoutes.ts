@@ -43,6 +43,7 @@ accountRouter.post('/account/delete', rateLimit(5, 60_000), asyncHandler(async (
   await softDeleteAccount(pool, req.session.userId as string);
   req.session.destroy(() => {
     res.clearCookie('connect.sid');
+    res.setHeader('Clear-Site-Data', '"cache"');   // a sign-out like any other (auth.ts's /logout says why)
     res.status(204).end();
   });
 }));
