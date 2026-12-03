@@ -175,11 +175,13 @@ await withHarness(async (app) => {
   ok('H11 the sheets, their drawing and notes are saved and stand after a reload', sheets(e).length === 2 && sheets(e)[0].strokes.length === 2 && pick(e) === pick(was), { sheets: sheets(e).length, strokes: sheets(e)[0]?.strokes.length });
 
   const themes = [];
-  for (const theme of ['flux', 'arbor']) {
+  // parked (Arbor never ran: 'arbor' is no theme id, its id is 'plateau'): for (const theme of ['flux', 'arbor']) {
+  for (const theme of ['flux', 'plateau']) {
     await app.goto('/');
     await sleep(800);
     const opened = await openBoard(theme);
     board = opened.board;
+    const worn = await run(app, "return document.documentElement.getAttribute('data-theme');");   // setTheme ignores an unknown id: say which theme this really is
     await newSheet('frame');
     d = await rect('.wz-sheet-pop .wz-sheet-draw');
     const stood = await run(app, "return { theme: document.documentElement.getAttribute('data-theme'), board: !!document.querySelector('.board-canvas'), rows: [...document.querySelectorAll('.wz-sliver-panel [data-ink-row]')].map((e) => e.getAttribute('data-ink-row')), studio: document.querySelector('.wz-sliver-panel .wz-ink-studio')?.getAttribute('aria-expanded') ?? null, made: !!document.querySelector('.wz-sheet-new'), pop: !!document.querySelector('.wz-sheet-pop') };");
@@ -191,28 +193,30 @@ await withHarness(async (app) => {
     }
     const lum = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
     const solid = !!bg && (bg.length === 3 || bg[3] > 0.9);
-    themes.push({ theme, stood, hash: board, onPage: opened.onPage, d: !!d && d.b <= d.H && d.r <= d.W, solid, diff: px && bg ? Math.round(Math.abs(lum(px) - lum(bg)) * (px[3] / 255)) : null });
+    themes.push({ theme, worn, stood, hash: board, onPage: opened.onPage, d: !!d && d.b <= d.H && d.r <= d.W, solid, diff: px && bg ? Math.round(Math.abs(lum(px) - lum(bg)) * (px[3] / 255)) : null });
     if (d) await click('.wz-sheet-pop .board-popup-done', 900);
   }
-  ok('H12 Flux and Arbor: the sheet opens whole and her ink stands out on it', themes.every((t) => t.d && t.solid && t.diff > 60), themes);
+  ok('H12 Flux and Arbor: the sheet opens whole and her ink stands out on it', themes.every((t) => t.worn === t.theme && t.d && t.solid && t.diff > 60), themes);
   // the second theme starts from a Board whose Sheets row was left open
   ok("H14 after that, a Page's Studio still lists its rows and its door leads to a Board",themes.every((t) => t.onPage.includes('brushes') && t.onPage.includes('shapes') && !!t.hash), themes.map((t) => ({ theme: t.theme, onPage: t.onPage, hash: t.hash })));
 
   // Escape is for the Sheet alone: the drawer behind it stays out and the Board stays in ink, so her tool stays in her hand
   const behind = () => run(app, "return { pop: !!document.querySelector('.wz-sheet-pop'), drawer: document.querySelector('.wz-sliver-panel')?.getAttribute('data-open') ?? null, ink: document.querySelector('.wz-board-ink-sheet')?.getAttribute('data-ink') ?? null };");
   const escapes = [];
-  for (const theme of ['machina', 'flux', 'arbor']) {
+  // parked (Arbor never ran: 'arbor' is no theme id, its id is 'plateau'): for (const theme of ['machina', 'flux', 'arbor']) {
+  for (const theme of ['machina', 'flux', 'plateau']) {
     await app.goto('/');
     await sleep(800);
     board = (await openBoard(theme)).board;
+    const worn = await run(app, "return document.documentElement.getAttribute('data-theme');");   // setTheme ignores an unknown id: say which theme this really is
     await newSheet('frame');
     const open = await behind();
     await esc();
     await sleep(600);
-    escapes.push({ theme, open, shut: await behind() });
+    escapes.push({ theme, worn, open, shut: await behind() });
   }
   const stays = (b) => b.drawer === 'true' && b.ink === 'true';
-  ok('H15 Escape closes the Sheet only: the drawer stays out and the Board stays in ink', escapes.length === 3 && escapes.every((t) => t.open.pop && stays(t.open) && !t.shut.pop && stays(t.shut)), escapes);
+  ok('H15 Escape closes the Sheet only: the drawer stays out and the Board stays in ink', escapes.length === 3 && escapes.every((t) => t.worn === t.theme && t.open.pop && stays(t.open) && !t.shut.pop && stays(t.shut)), escapes);
   ok('R every press landed on a control she can see and reach', unreached.length === 0, unreached);
 });
 
