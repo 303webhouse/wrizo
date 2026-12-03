@@ -20,7 +20,7 @@ const clear = (c) => c === 'transparent' || /rgba\([^)]*,\s*0(\.0+)?\)$/.test(c 
 const RAIL = `(() => { const strip = document.querySelector('.desk-frame-strip'), rail = document.querySelector('[data-reorg-rail]'); if (!strip || !rail) return null; const s = getComputedStyle(strip);
   const edge = [['borderTopWidth', 'borderTopColor'], ['borderRightWidth', 'borderRightColor'], ['borderBottomWidth', 'borderBottomColor'], ['borderLeftWidth', 'borderLeftColor']].map(([w, c]) => [parseFloat(s[w]), s[c]]);
   return { panel: s.backgroundColor, edge, spine: getComputedStyle(rail).backgroundImage, boxes: [...rail.querySelectorAll('.wz-strip-item')].map((b) => { const c = getComputedStyle(b); return { bg: c.backgroundColor, w: parseFloat(c.borderTopWidth) }; }) }; })()`;
-const FOOT = `[...document.querySelectorAll('[data-reorg-rail] .wz-strip-foot .wz-strip-item')].map((b) => ({ name: (b.innerText || '').trim().replace(/\\s+/g, ' '), hint: b.getAttribute('title'),
+const FOOT = `[...document.querySelectorAll('[data-reorg-rail] .wz-strip-foot [data-category]')].map((b) => ({ name: (b.innerText || '').trim().replace(/\\s+/g, ' '), hint: b.getAttribute('title'),
   read: (() => { const r = b.querySelector('.wz-strip-readout'); return r ? { shown: r.getClientRects().length > 0 && getComputedStyle(r).visibility !== 'hidden', text: r.textContent } : null; })() }))`;
 const ROW = `(() => { const t = document.querySelector('.reorg-top'); if (!t) return null; const r = (e) => { const b = e.getBoundingClientRect(); return { left: b.left, right: b.right }; };
   const names = t.querySelector('.reorg-top-names'), modes = [...t.querySelectorAll('.desk-mode-tab, .board-door, .page-plan-door:not([data-top-strut])')], search = t.querySelector('.reorg-top-search');
