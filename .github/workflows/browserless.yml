@@ -69,7 +69,6 @@ jobs:
             scripts/harness/hooks-order-ast.mjs \
             scripts/harness/seed-guard.mjs \
             scripts/harness/tutor-mirror.mjs \
-            scripts/harness/how-written-unit.mjs \
             scripts/harness/item99.mjs \
             scripts/harness/item135.mjs \
             scripts/harness/item140.mjs \
@@ -81,6 +80,7 @@ jobs:
             ../server/scripts/harness/password-reset.mjs \
             scripts/harness/password-reset-unit.mjs \
             scripts/harness/saved-word-unit.mjs \
+            scripts/harness/how-written-unit.mjs \
             scripts/harness/flux-glow-once.mjs \
             scripts/harness/nomad-s1.mjs \
             scripts/harness/nomad-s2.mjs \
