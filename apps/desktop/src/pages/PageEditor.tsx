@@ -26,6 +26,7 @@ import { requestBoardInk } from '../components/ink/boardInkIntent';
 import { getBoardTrip, startBoardTrip } from '../reorg/split/fullTrip';
 import { askedReturn, clearAskedReturn } from '../store/wayBack';
 import { useListOpen } from '../store/listOpen';
+import { freeWriteCarry, noteFreeWrite } from '../reorg/menuCarry';
 import { InkLayer } from '../components/ink/InkLayer';
 import { INK_DEFAULT_PEN } from '../store/ink';
 import { useWarmStart } from '../components/useWarmStart';
@@ -200,6 +201,10 @@ function PageEditorView({ id }: { id: string }) {
   // becomes Draft too (a resume, a reload or a return keeps it). The old defaults stand only for a page with no row yet: the first-run door, a card's "Write this", a brand-new Journal Page.
   const listed = useListOpen(() => reorgTop && !unborn && !!realEntry && !isReturn());
   const [mode, setMode] = useState<EditorMode>(() => {
+    if (reorgTop && freeWriteCarry(id)) {   // her own move between Sections from Free Write: this Section opens in Free Write too, and that is its saved stage
+      try { localStorage.setItem(modeKey, 'journal'); } catch { /* blocked: a reload opens it in Draft */ }
+      return 'journal';
+    }
     if (listed) {   // the stage a list opened her in is this page's saved stage at once, so a reload and the menus that read it (reorg/pageStage.ts) agree with the page
       const stage: EditorMode = localStorage.getItem(modeKey) === 'revise' ? 'revise' : 'drafting';
       try { localStorage.setItem(modeKey, stage); } catch { /* blocked: the page opens in Draft again next time */ }
@@ -214,6 +219,7 @@ function PageEditorView({ id }: { id: string }) {
     // #146: the Guide's "Write this" asks for Draft (`openText`), against the Free Write rule below
     return !unborn.descriptor.openText && (entry?.pageType === 'manuscript' || entry?.origin === 'loose' || unborn.descriptor.graft) ? 'journal' : 'drafting';
   });
+  useEffect(() => { noteFreeWrite(mode === 'journal'); return () => noteFreeWrite(false); }, [mode]);   // read by the next Section on her own move (reorg/menuCarry.ts)
   // a page born where it stands keeps the stage it was born in, so a reload or a return restores it (the same device key; nothing new is saved)
   const wasUnborn = useRef(!!unborn);
   useEffect(() => {

@@ -16,6 +16,11 @@ export function frontScroll(): number { return scrolled; }
 /** Is this Page one she is moving to between Sections, just now? (What would greet a newly opened Page stays quiet for it.) */
 export function sectionMove(id: string): boolean { return !!going && going.id === id && Date.now() - going.at < LIFE_MS; }
 
+// HER OWN MOVE KEEPS FREE WRITE (FIX; Fable, Dec 3: she chose Free Write, and a Section move is one document). The Page she is on notes whether it stands in Free Write; the Section she moves to reads it.
+let freeWrite = false;
+export function noteFreeWrite(on: boolean): void { freeWrite = on; }
+export function freeWriteCarry(id: string): boolean { return freeWrite && sectionMove(id); }
+
 /** The open menu's tab, when this Page is the Section she is moving to and the menu was open; otherwise null. */
 export function frontCarry(id: string): { tab: string } | null {
   return sectionMove(id) && shown?.open ? { tab: shown.tab } : null;
