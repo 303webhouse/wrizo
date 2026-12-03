@@ -38,7 +38,11 @@ try {
   let bootErr = null;
   try { await runMigrations(); await runMigrations(); } catch (e) { bootErr = String((e && e.message) || e).slice(0, 200); }
   const cols = (await pool.query(`select column_name, data_type, is_nullable from information_schema.columns where table_name = 'stored_files' order by ordinal_position`)).rows;
-  ok('PG1 the boot path makes stored_files, and runs again with no error', bootErr === null && cols.map((c) => c.column_name).join(',') === 'user_id,id,name,mime,size,sha,bytes,created_at' && cols.every((c) => c.is_nullable === 'NO'), bootErr || cols.map((c) => `${c.column_name}:${c.data_type}`).join(' '));
+  // PARKED (Fable, Dec 3, 7:51 am: the sweep's mark is one more column, the only one that may be empty). The old line, verbatim; PG1-S is its successor.
+  // ok('PG1 the boot path makes stored_files, and runs again with no error', bootErr === null && cols.map((c) => c.column_name).join(',') === 'user_id,id,name,mime,size,sha,bytes,created_at' && cols.every((c) => c.is_nullable === 'NO'), bootErr || cols.map((c) => `${c.column_name}:${c.data_type}`).join(' '));
+  ok('PG1-S the boot path makes stored_files with the sweep\'s mark, and runs again with no error; only the mark may be empty',
+    bootErr === null && cols.map((c) => c.column_name).join(',') === 'user_id,id,name,mime,size,sha,bytes,created_at,unnamed_since' && cols.every((c) => c.is_nullable === (c.column_name === 'unnamed_since' ? 'YES' : 'NO')),
+    bootErr || cols.map((c) => `${c.column_name}:${c.data_type}:${c.is_nullable}`).join(' '));
 
   if (!existsSync(path.join(s.tmp, 'fileRoutes.js'))) throw new Error('apps/server/src/fileRoutes.ts is missing');
   const routes = s.load('fileRoutes.ts');
