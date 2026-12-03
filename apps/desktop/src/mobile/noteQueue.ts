@@ -72,16 +72,27 @@ export function createNoteQueue({ storage, account }: { storage: QueueStorage; a
   /** Her unsent notes, oldest first. */
   const waiting = (): WaitingNote[] => read();
 
+  /** The same note with her newest words (Write rewrites its note at every keystroke). Emptied, it is taken away. False: there is no such note any more (sent, or wiped), and nothing is written. */
+  function rewrite(id: string, text: string): boolean {
+    const notes = read();
+    if (!notes.some((n) => n.id === id)) return false;
+    write(text.trim() ? notes.map((n) => (n.id === id ? { ...n, text } : n)) : notes.filter((n) => n.id !== id));
+    return true;
+  }
+
   /** Send what waits, oldest first. EACH NOTE SENDS ON ITS OWN (Fable, Nov 24): a note leaves the queue only after its own send resolves; one that rejects (no signal, a lost answer, no place to go yet) stays waiting
    *  and the run goes on to the next, so one note never blocks the rest. `stopped` says at least one stayed. One run at a time. */
-  function flush(send: (note: WaitingNote) => Promise<void>): Promise<FlushResult> {
+  function flush(send: (note: WaitingNote) => Promise<void>, skip?: (note: WaitingNote) => boolean): Promise<FlushResult> {
     if (running) return running;
     running = (async (): Promise<FlushResult> => {
       let sent = 0;
       let stopped = false;
-      for (const note of read()) {
+      for (const { id } of read()) {
+        const note = read().find((n) => n.id === id);   // her newest words, as they are when its turn comes
+        if (!note || skip?.(note)) continue;           // gone meanwhile, or still being written
         try { await send(note); } catch { stopped = true; continue; }
-        write(read().filter((n) => n.id !== note.id));
+        // rewritten while it was out: the account took the old words, so the new ones stay, as a note of their own
+        write(read().flatMap((n) => (n.id !== id ? [n] : n.text === note.text ? [] : [{ ...n, id: makeNoteId() }])));
         sent += 1;
       }
       return { sent, left: read().length, stopped };
@@ -89,7 +100,7 @@ export function createNoteQueue({ storage, account }: { storage: QueueStorage; a
     return running;
   }
 
-  return { make, waiting, flush };
+  return { make, rewrite, waiting, flush };
 }
 
 /** A different account is signed in: every waiting note that is not that account's goes (hers is kept). */
