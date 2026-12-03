@@ -11,6 +11,7 @@ import { FluxGlitchSwitch } from '../flux3/FluxGlitchSwitch';
 import { flourishPinned, useDistractionFree, useFlourish } from '../store/flourish';
 import { QuietCount } from './QuietCount';
 import { useTheme } from '../store/theme';
+import { useDeskLexicon } from '../store/deskLexicon';
 // FLUX3 S3 - mount points only: under ?flux3=1 the idle glitch takes GlitchMeter's place, the Glitch bar the bar style's, and the doc's frame
 // (gutter + ports) stands beside the page (src/flux3/); without the flag every line below renders exactly as before
 import { FLUX3 } from '../flux3/flag';
@@ -18,6 +19,7 @@ import { FluxIdleGlitch } from '../flux3/FluxIdleGlitch';
 import { FluxGlitchBar } from '../flux3/FluxGlitchBar';
 import { FluxPlainMeter } from '../flux3/FluxPlainMeter';
 import { FluxDoc } from '../flux3/FluxDoc';
+import { FluxFoot, FluxFootPlus } from '../flux3/FluxFoot';   // Nick, Dec 2: the footer's words, connections, page and one +
 import { FluxRoomGround } from '../flux3/FluxRoomGround';   // S4b L1: the circuit ground across the room (a box behind the framed host's content)
 // FLUX3 S4 - a mount point only: Jacked In's burst edge, which drains with this lane's own lap (src/flux3/FluxBurstEdge.tsx)
 import { FluxBurstEdge } from '../flux3/FluxBurstEdge';
@@ -47,12 +49,15 @@ export function DeskInstrument({ unitCount, text, seedKey, paperRef, glitch = fa
   // DISTRACTION FREE (the flourish spec §7.2, §7.3): no meter, flourish, reward or notice - one still count line. Flux's page frame (still readouts) and room
   // ground stay mounted; what they do while it is on is theirs
   const quiet = useDistractionFree();
+  // Flux's footer and its "+" belong to a writing page, where FluxDoc draws the box the + opens
+  const footId = FLUX3 && glitch && laneTheme === 'flux' ? seedKey : null;
+  const plus = footId ? <FluxFootPlus entryId={footId} /> : undefined;
   if (quiet) {
     return (
       <>
         {FLUX3 && glitch && <FluxDoc paperRef={paperRef} entryId={seedKey} />}
         {FLUX3 && glitch && !jacked && <FluxRoomGround />}
-        <QuietCount text={text} entryId={seedKey} />
+        <QuietCount text={text} entryId={seedKey} end={plus} />
       </>
     );
   }
@@ -70,7 +75,7 @@ export function DeskInstrument({ unitCount, text, seedKey, paperRef, glitch = fa
       {FLUX3 && glitch && !jacked && <FluxRoomGround />}   {/* Jacked In is the whole window (the corridor covers the room): the room's ground and its drifting points are not drawn behind it */}
       {glitch && <FluxBurstEdge unitCount={unitCount} />}   {/* Wire In's own: self-gated on Flux and a running Wire In, no flag */}
       {glitch && <FluxCheckpointPop unitCount={unitCount} />}   {/* likewise: the CHECKPOINT letters and the pop */}
-      {plain || runQuiet ? <PlainTracker text={text} /> : <DeskGoalLane unitCount={unitCount} entryId={seedKey} runShown={glitch && runOn} />}
+      {plain || runQuiet ? <PlainTracker text={text} end={plus} /> : <DeskGoalLane unitCount={unitCount} entryId={seedKey} runShown={glitch && runOn} foot={!!footId} />}
       {glitch && <ModeNotice />}   {/* writing pages only, as the meters are */}
     </>
   );
@@ -84,9 +89,10 @@ export function DeskInstrument({ unitCount, text, seedKey, paperRef, glitch = fa
 // it. Time / Drawer / Off keep the framed home they have today (none): the
 // brief names the bar-and-rhizome PAIR, and giving the other three metrics a
 // framed home is a different question from the one SV15 answered.
-function DeskGoalLane({ unitCount, entryId, runShown }: { unitCount: number; entryId: string; runShown: boolean }) {
+function DeskGoalLane({ unitCount, entryId, runShown, foot }: { unitCount: number; entryId: string; runShown: boolean; foot: boolean }) {
   const saved = useWritingSettings();
   const theme = useTheme();
+  const { t } = useDeskLexicon();
   // Arbor's lane follows its flourish (the Rhizome on until she turns it off), not the shared style; Flux's still reads the style until Glitch v2 (store/flourish.ts)
   const arborRhizome = useFlourish('plateau');
   const settings = theme === 'plateau' ? { ...saved, progressStyle: arborRhizome ? 'rhizome' as const : 'bar' as const } : saved;
@@ -100,7 +106,11 @@ function DeskGoalLane({ unitCount, entryId, runShown }: { unitCount: number; ent
   // Flux's GLITCH switch (the flourish spec §4.1) stands at the page's bottom right corner wherever the lane counts words, and hides while she writes (Nick, Dec 2: A8)
   const glitchSwitch = FLUX3 && theme === 'flux' && settings.instrumentsOn && settings.progress === 'words' ? <FluxGlitchSwitch /> : null;
   const fluxFlourish = useFlourish('flux');
-  const alone = <div className="desk-frame-instrument wz-pagecount-alone" data-style="count">{count}</div>;
+  // Flux's footer line: her words (the app's one count, handed in), her connections, the page, one "+"
+  const footLine = foot
+    ? <FluxFoot entryId={entryId} page={count} words={<span className="flux3-glitchbar-count">{unitCount} {unitCount === 1 ? t('flux3WordOne') : t('flux3WordMany')}</span>} />
+    : null;
+  const alone = <div className="desk-frame-instrument wz-pagecount-alone" data-style="count">{footLine ?? count}</div>;
   if (settings.progress !== 'words') return runShown ? null : alone;
   // FLUX3 S3 - under ?flux3=1 in Flux, the bar style's lane carries the Glitch bar instead of the bar (ruling A); its own return, so the lane
   // below stays exactly as it is for every other case (th-machina-source M19 reads its gate)
@@ -112,8 +122,8 @@ function DeskGoalLane({ unitCount, entryId, runShown }: { unitCount: number; ent
       <div className="desk-frame-instrument" data-style={checkpoint ? 'bar' : 'plain'}>
         <div className={`desk-frame-goalflare${celebrating ? ' lit' : ''}`} aria-hidden="true" />
         {checkpoint
-          ? <FluxGlitchBar unitCount={unitCount} frac={frac} celebrating={celebrating} pageCount={count} />
-          : <FluxPlainMeter frac={frac} celebrating={celebrating} label={`${unitCount} word${unitCount === 1 ? '' : 's'}`} pageCount={count} />}
+          ? <FluxGlitchBar unitCount={unitCount} frac={frac} celebrating={celebrating} foot={footLine} pageCount={footLine ? null : count} />
+          : <FluxPlainMeter frac={frac} celebrating={celebrating} label={`${unitCount} word${unitCount === 1 ? '' : 's'}`} pageCount={footLine ?? count} />}
         {glitchSwitch}
       </div>
     );
@@ -134,7 +144,7 @@ function DeskGoalLane({ unitCount, entryId, runShown }: { unitCount: number; ent
           labelAfter={<><span className="wz-pagecount-sep" aria-hidden="true"> · </span>{count}</>}
         />
       )}
-      {!(settings.progressStyle === 'bar' && theme !== 'machina') && !runShown && <div className="wz-pagecount-alone-inline">{count}</div>}
+      {!(settings.progressStyle === 'bar' && theme !== 'machina') && !runShown && <div className="wz-pagecount-alone-inline">{footLine ?? count}</div>}
     </div>
   );
 }
