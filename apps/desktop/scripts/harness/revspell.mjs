@@ -139,8 +139,16 @@ const s2v2 = (list) => {
   return live.length === 1 && live[0].startsWith('components/ForwardOnlyEditor.tsx:') && live[0].includes("spellCheck={mode === 'revise'}");
 };
 const s2Now = s2v2(truthy);
-ok('S2 [step 11 successor]: the ONLY live site that can turn the checker ON is ForwardOnlyEditor (spellCheck={mode === \'revise\'}, gated); JournalEntry.tsx, the one other, goes with step 11 - and a NEW host that enables it fails this run',
-  s2Now && s2v2([...truthy, 'components/SomeNewHost.tsx:<div contentEditable spellCheck={true} />']) === false, JSON.stringify(truthy));
+// PARKED 2026-12-03 (PRESETS-B, the title templates: their field writes spellCheck={k === 'title' || k === 'subtitle' || k === 'note' ? undefined : false}, which never turns the checker ON - undefined is
+// the browser's own, as the Title Page sheet's TITLE has - but is not the literal 'false' this census sets aside). The line as it stood, verbatim; successor below:
+// ok('S2 [step 11 successor]: the ONLY live site that can turn the checker ON is ForwardOnlyEditor (spellCheck={mode === \'revise\'}, gated); JournalEntry.tsx, the one other, goes with step 11 - and a NEW host that enables it fails this run',
+//   s2Now && s2v2([...truthy, 'components/SomeNewHost.tsx:<div contentEditable spellCheck={true} />']) === false, JSON.stringify(truthy));
+// SUCCESSOR: that one field, matched whole, is set aside by name; any other host, and the same field changed in any way, still fails. Which of its fields have the checker off (all but title, subtitle and note: names, course, instructor, date) is Fable's to read.
+const TEMPLATE_FIELD = (x) => x.startsWith('components/TitleTemplates.tsx:') && x.includes('className="wz-template-field"') && x.includes("spellCheck={k === 'title' || k === 'subtitle' || k === 'note' ? undefined : false}");
+const s2v3 = (list) => list.filter(TEMPLATE_FIELD).length === 1 && s2v2(list.filter((x) => !TEMPLATE_FIELD(x)));
+ok('S2 [title-templates successor]: the ONLY live site that can turn the checker ON is ForwardOnlyEditor (spellCheck={mode === \'revise\'}, gated); the title templates\' field, matched whole and there once, can only leave it as the browser has it or turn it off; a NEW host that enables it fails this run, and so does that field made able to turn it on',
+  s2v3(truthy) && s2v3([...truthy, 'components/SomeNewHost.tsx:<div contentEditable spellCheck={true} />']) === false
+    && s2v3(truthy.map((x) => (TEMPLATE_FIELD(x) ? x.replace('? undefined : false', '? true : false') : x))) === false, JSON.stringify(truthy));
 
 await withHarness(async (app) => {
   await freshProsePage(app, 1366, 768);
