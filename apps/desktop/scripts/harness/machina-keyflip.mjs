@@ -60,7 +60,7 @@ const analyse = (raw) => {
 const STATE = "(() => ({ theme: document.documentElement.getAttribute('data-theme'), writing: document.documentElement.getAttribute('data-wz-writing'), docEls: document.getElementsByTagName('*').length, editor: !!document.querySelector('.forward-only-editor') }))()";
 const LOOK = `(() => { const row = document.querySelector('.forward-only-editor .wz-row') || document.querySelector('.forward-only-editor'); if (!row) return null;
   const a = getComputedStyle(row, '::highlight(wz-search)'), b = getComputedStyle(row, '::highlight(wz-search-cur)');
-  return { hit: a.backgroundColor, cur: b.backgroundColor, curInk: b.color }; })()`;
+  return { hit: a.backgroundColor, cur: b.backgroundColor, curInk: b.color, page: document.documentElement.getAttribute('data-page') }; })()`;
 const inject = (css) => `(() => { const s = document.createElement('style'); s.setAttribute('data-mkf-mut', ''); s.textContent = ${JSON.stringify(css)}; document.head.appendChild(s); return true; })()`;
 const flipOk = (m) => !!m && !!m.tr && m.tr.keyEls != null && !!m.before && m.tr.keyEls <= SHARE * m.before.docEls;
 
@@ -144,8 +144,13 @@ await withHarness(async (app) => {
   ok(`MKF-FLIP [successor] the first key (a letter), every one of ${REOPENS} reopens: its largest restyle is at most half of the same key with the old highlight rules put back (the highlight's share removed)`,
     base != null && fix.every(shareOk), { base, fix: fix.map((m) => m.tr && m.tr.keyEls) });
   ok(`MKF-FLIP-SP [successor] the same for a Space as the first key, every one of ${SP_REOPENS} reopens`, base != null && sp.every(shareOk), { base, sp: sp.map((m) => m.tr && m.tr.keyEls) });
-  ok('MKF-LOOK the search\'s highlights still paint in Machina: wz-search rgba(246, 236, 190, 0.6), wz-search-cur rgba(232, 196, 92, 0.85) with ink rgb(28, 28, 28)',
-    !!look && look.hit === 'rgba(246, 236, 190, 0.6)' && look.cur === 'rgba(232, 196, 92, 0.85)' && look.curInk === 'rgb(28, 28, 28)', look);
+  // SUPERSEDED (Nick, Dec 2: C10; Fable, Dec 3: the found word is solid and edged in Machina too, by page tone). The original, verbatim:
+  // ok('MKF-LOOK the search\'s highlights still paint in Machina: wz-search rgba(246, 236, 190, 0.6), wz-search-cur rgba(232, 196, 92, 0.85) with ink rgb(28, 28, 28)',
+  // !!look && look.hit === 'rgba(246, 236, 190, 0.6)' && look.cur === 'rgba(232, 196, 92, 0.85)' && look.curInk === 'rgb(28, 28, 28)', look);
+  // [successor] the same paint, in the page tone's own solid colours: brass with dark letters on the dark page, deep brass with white letters on the light page
+  const want = look && look.page === 'light' ? { hit: 'rgb(122, 84, 0)', ink: 'rgb(255, 255, 255)' } : { hit: 'rgb(232, 196, 92)', ink: 'rgb(28, 28, 28)' };
+  ok('MKF-LOOK [successor] the search highlights still paint in Machina: wz-search and wz-search-cur wear the solid brass of that page tone, the current one with its own letters',
+    !!look && look.hit === want.hit && look.cur === want.hit && look.curInk === want.ink, look);
   // SUPERSEDED (with MKF-FLIP, Fable, Nov 22, 9:35 am): its reading moves to the successor's terms. The original, verbatim:
   // ok('MUT-MKF-FLIP the two old rules put back into the running page: MKF-FLIP is RED (the reader can go red)', !!mut && !!mut.tr && mut.tr.keyEls != null && !flipOk(mut),
   //   { keyEls: mut && mut.tr && mut.tr.keyEls, docEls: mut && mut.before && mut.before.docEls });
