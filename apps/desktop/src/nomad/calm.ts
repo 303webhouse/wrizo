@@ -39,6 +39,6 @@ export function initCalm(): void {
     const t = e.target as Element | null;
     if (!document.querySelector('.mode-page')) { set(false); return; }
     // off the page: not over her writing column, nor over any menu, rail or sign
-    set(!t?.closest?.('.forward-only-editor, .wz-sliver-panel, .wz-tutor-panel, .wz-cascade-panel, .desk-frame-strip, .desk-mode-strip, button, input, [role=dialog], [role=menu]'));
+    set(!t?.closest?.('.forward-only-editor, .wz-sliver-panel, .wz-tutor-panel, .wz-cascade-panel, .desk-frame-strip, .desk-mode-strip, button:not(.nomad-kept-star), input, [role=dialog], [role=menu]'));
   }, { passive: true });
 }

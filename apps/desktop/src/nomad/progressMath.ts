@@ -15,8 +15,15 @@ export function goalState({ count, goal, words }: { count: number; goal: number 
   return { number, frac: null, wordsInFigure: words - number * WORDS_PER_FIGURE };
 }
 
-/** The number of the goal just finished (to be joined and shown), or null when this reading is no moment. */
-export function reached(was: { pageId: string; number: number } | null, next: { pageId: string; number: number }): number | null {
-  if (!was || was.pageId !== next.pageId) return null;
+/** The number of the goal just finished (to be joined, shown and kept), or null when this reading is no moment. `goalKey` is the goal's size: a goal she changed renumbers the Page and finishes nothing. */
+export function reached(was: { pageId: string; number: number; goalKey?: string } | null, next: { pageId: string; number: number; goalKey?: string }): number | null {
+  if (!was || was.pageId !== next.pageId || was.goalKey !== next.goalKey) return null;
   return next.number > was.number ? next.number - 1 : null;
+}
+
+/** A goal's own name, the same on every device: its Page, its number on that Page and the goal's size. It places the figure in the sky and shapes the walk, and it is what two copies are matched by. */
+export const goalSeed = (pageId: string, k: number, goalKey: string): string => `${pageId}|${k}|${goalKey}`;
+export function seedParts(seed: string): { pageId: string; k: number } {
+  const parts = seed.split('|');
+  return { pageId: parts.slice(0, -2).join('|'), k: Number(parts[parts.length - 2]) || 0 };
 }

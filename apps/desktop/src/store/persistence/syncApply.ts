@@ -1,4 +1,5 @@
-import { clearSyncBases, getSyncBase, setSyncBase } from './syncBase';
+import { clearSyncBases, getSyncBase, noteSyncBase, setSyncBase } from './syncBase';
+import { carrySky } from '../keptSky';
 import type { Project, StoryPlan, SessionLog, Draft, JournalEntry, Drawer } from '../../types';
 import { clearProofingLocal } from '../proofing';
 import { clearRailLocal } from '../../reorg/railSavedKey';
@@ -24,6 +25,17 @@ export interface RemoteRecords {
   drafts?: Draft[];
   journalEntries?: JournalEntry[];
   drawers?: Drawer[];
+}
+
+// HER KEPT GOALS (Nomad S4; store/keptSky.ts). The copy of a Page that wins brings the other copy's goals with it; nothing here happens on a Page that keeps none. When a copy that came from elsewhere wins AND
+// gains a goal, it must go back: stamped ONE MILLISECOND after the copy it is (the account takes only a newer stamp, and any real edit made elsewhere since is newer still), its words the merge base, as for any
+// Page about to be unsynced.
+function sendSkyBack(name: CollectionName, page: JournalEntry, from: JournalEntry): void {
+  page.updatedAt = new Date(Date.parse(from.updatedAt) + 1).toISOString();
+  noteSyncBase(from.id, from.text);
+  dirty[name].add(from.id);
+  persistDirty();
+  scheduleFlush(name);
 }
 
 function applyCollection<T extends { id: string; updatedAt: string }>(
@@ -58,6 +70,9 @@ function applyCollection<T extends { id: string; updatedAt: string }>(
           const loc = collection[idx] as unknown as JournalEntry, rem = rec as unknown as JournalEntry;
           if (mergeBoxesInto(loc, loc, rem)) changed = true;
           if (mergeRemoteTextInto(loc, rem)) changed = true;
+          // the goals unite; the words and who wins them stay as above. The time moves only when this copy already beats the pulled one, so a push already on its way cannot leave the goals behind.
+          const sky = carrySky(loc, rem);
+          if (sky) { loc.pageSettings = sky; if (loc.updatedAt > rem.updatedAt) loc.updatedAt = new Date(Date.parse(loc.updatedAt) + 1).toISOString(); changed = true; }
         }
       }
       continue;
@@ -75,9 +90,16 @@ function applyCollection<T extends { id: string; updatedAt: string }>(
           const merged = mergeBoxLists(inc.boxes, loc.boxes);
           if (JSON.stringify(merged) !== JSON.stringify(inc.boxes ?? [])) { inc.boxes = merged; dirty[name].add(rec.id); persistDirty(); }
         }
+        const sky = carrySky(inc, loc);
+        if (sky) { inc.pageSettings = sky; sendSkyBack(name, inc, rec as unknown as JournalEntry); }
       }
       collection[index] = incoming;
       changed = true;
+    } else if (name === 'journalEntries' && rec.updatedAt === collection[index].updatedAt) {
+      // two devices answered the same copy: equal times, the same words, different goals
+      const loc = collection[index] as unknown as JournalEntry, rem = rec as unknown as JournalEntry;
+      const sky = loc.text === rem.text ? carrySky(loc, rem) : null;
+      if (sky) { loc.pageSettings = sky; sendSkyBack(name, loc, rem); changed = true; }
     }
   }
   if (changed && flushAfter) scheduleFlush(name);
@@ -183,6 +205,8 @@ function mergeUnflushedPages(rows: JournalEntry[], mineById: Map<string, Journal
     out.text = script ? script.text : r.text;
     out.updatedAt = stamp;
     mergeBoxesInto(out, mine, theirs);
+    const sky = carrySky(out, winner === theirs ? mine : theirs);
+    if (sky) out.pageSettings = sky;
     const i = cache.journalEntries.findIndex((x) => x.id === theirs.id);
     if (i < 0) continue;
     cache.journalEntries[i] = out;

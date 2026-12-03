@@ -1707,6 +1707,12 @@ themesCalmGoal=At the goal
 themesLastGoal=Last finished goal
 themesLastGoalHint=see its lines again
 themesLookUp=Look up
+themesClearEach=Clear the sky at each goal
+themesClearEachHint=every goal starts a clean sky
+themesClearSky=Clear the sky
+themesClearSkyHint=take down the kept figures and walks
+themesClearSkyDo=Clear
+themesClearSkyUndo=Undo
 # POLISH item 4 (Nick, Dec 2, A2): the back box's card
 backBoxTo=Back to {name}
 backBoxLast=Last places

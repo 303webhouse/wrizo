@@ -73,3 +73,6 @@
 + export type SheetShape = 'page' | 'frame' | 'spread';
 +   // VISUAL 2.1 - this ink card is a Sheet of a fixed shape, drawn on when opened large (store/inkSheet.ts). Absent on every other card; her notes are a text card sharing its groupId.
 +   sheet?: SheetShape;  // kind 'ink'
+# NOMAD S4 (Fable, Dec 1, 9:31 pm and Dec 3, 1:02 pm): her kept goals, a Page's own settings blob; a type only, no column.
++   // HER KEPT GOALS (Nomad S4; Fable, Dec 1 9:31 pm): one small record a finished goal, and the stamp of "Clear the sky" (store/keptSky.ts merges two copies). Absent = none. A fact about THIS page, never dress.
++   nomadSky?: KeptSky;
