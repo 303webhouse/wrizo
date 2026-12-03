@@ -6,6 +6,7 @@
 //   H3  neither lies over another control
 //   H4  Machina's name plate still sits on its bar
 //   H5  at 1366, where the corner holds the "...", Arbor's and Machina's bar is still drawn flush at the window's top
+//   H6  Arbor and Machina, scrolled down: the words are not left lying over the bar (the check's own Machina Page loads scrolled by 48 px)
 //
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/header-corner-dec3.mjs
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default' });
@@ -37,6 +38,8 @@ const PROBE = `(() => {
   return { worn: document.documentElement.getAttribute('data-theme'), full: read('Full screen'), out: read('Sign out'), bar: box('.chrome-top.sprint-nav'), plate: box('.machina2-nameplate') };
 })()`;
 
+// scroll the window and every scroller to `to`; answers how far the document could be scrolled
+const SCROLL = (to) => `(() => { const all = [document.scrollingElement, ...document.querySelectorAll('*')].filter((e) => e && e.scrollHeight > e.clientHeight + 1 && (e === document.scrollingElement || /auto|scroll/.test(getComputedStyle(e).overflowY))); let room = 0; for (const e of all) { room = Math.max(room, e.scrollHeight - e.clientHeight); e.scrollTop = ${to}; } return room; })()`;
 await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
   await app.cdp('Page.addScriptToEvaluateOnNewDocument', { source: ACCOUNT });
@@ -53,16 +56,22 @@ await withHarness(async (app) => {
     await app.reload();
     await app.waitFor("!!document.querySelector('.forward-only-editor') && !document.querySelector('.wz-splash')", { label: 'the page', timeout: 20000 }).catch(() => {});
     await sleep(1800);
+    await ev(SCROLL('0'));
+    await sleep(600);
     const m = await ev(PROBE);
-    const state = () => ev(`(() => { const root = document.documentElement, cs = getComputedStyle(root), b = [...document.querySelectorAll('.chrome-top.sprint-nav')].map((e) => ({ top: Math.round(e.getBoundingClientRect().top), h: Math.round(e.getBoundingClientRect().height), t: getComputedStyle(e).transform })); return JSON.stringify({ url: location.search + location.hash, machina2: root.hasAttribute('data-machina2'), cast: root.getAttribute('data-cast'), lift: cs.getPropertyValue('--machina2-bar-lift'), barTop: cs.getPropertyValue('--machina2-bar-top'), arborLift: cs.getPropertyValue('--arbor2-bar-lift'), inline: !!document.querySelector('[data-corner-inline]'), glyph: !!document.querySelector('.gh-corner-glyph'), bars: b }); })()`);
-    console.log(`STATE [${name}] ${await state()}`);
-    await sleep(2500);
-    console.log(`STATE+2.5s [${name}] ${await state()}`);
     for (const [word, r] of [['Full screen', m.full], ['Sign out', m.out]]) {
       ok(`H1 [${name}]: "${word}" reads at 4.5:1 or more`, m.worn === theme && !!r && r.ratio >= 4.5, { worn: m.worn, r });
       ok(`H2 [${name}]: "${word}" can be seen and hit`, !!r && r.hit, r);
       ok(`H3 [${name}]: "${word}" lies over no other control`, !!r && r.over.length === 0, r);
       console.log(`MEASURE [${name}] ${word}: ${r ? `${r.ratio}:1 ink ${r.ink} on ${r.ground} over ${JSON.stringify(r.over)}` : 'not found'}`);
+    }
+    if (theme !== 'flux') {
+      const room = await ev(SCROLL('e.scrollHeight'));
+      await sleep(600);
+      const down = await ev(PROBE);
+      const fine = (r) => !r || r.box[3] <= 0 || (r.ratio >= 4.5 && r.over.length === 0);
+      ok(`H6 [${name}]: scrolled down, neither word is left lying over the page's bar (they leave with the page, or still read and cover nothing)`, room > 20 && fine(down.full) && fine(down.out), { room, full: down.full, out: down.out });
+      await ev(SCROLL('0'));
     }
     if (theme === 'machina') ok(`H4 [${name}]: the name plate sits on the bar`, !!m.bar && !!m.plate && (m.plate[1] + m.plate[3]) / 2 > m.bar[1] && (m.plate[1] + m.plate[3]) / 2 < m.bar[3], { bar: m.bar, plate: m.plate });
     if (theme !== 'flux') {

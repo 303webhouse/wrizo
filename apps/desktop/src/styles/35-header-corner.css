@@ -1,0 +1,4 @@
+/* THE NARROW DESK'S CORNER (Fable, Dec 3, 3:25 pm): under 1100 px "Full screen", the offline word and "Sign out" stand in the corner themselves. In Arbor and Machina the dark bar passed under them when the Page scrolled, and they
+   could not be read; they now scroll away with the Page. (At rest the bar stands below them: arbor2/chrome.ts, machina2/chrome.ts.) Placement only. */
+:root[data-arbor2][data-theme='plateau'] [data-corner-inline],
+:root[data-machina2][data-theme='machina'] [data-corner-inline]{ position:absolute !important; }
