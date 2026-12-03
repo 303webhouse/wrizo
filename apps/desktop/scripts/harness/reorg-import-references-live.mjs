@@ -5,6 +5,7 @@
 //   R3  one entry unticked, "Add 1" writes the other into the Section (hanging-indent list), and a Board "References" with that one card is linked to the Page as a Source; a reload keeps both
 //   R4  a pasted plain list is said to be kept as typed, and its lines are written exactly
 //   R5  Start Typing puts the buttons away and writes nothing; AP offers nothing
+//   R7  every control pressed above was seen and reached by a real pointer (no scripted click)
 //   R6  a list of more than 500 entries is refused with a plain line: nothing is listed and nothing is written (Fable, Dec 3, 7:51 am)
 // Run (the Actions harness):  node apps/desktop/scripts/harness/reorg-import-references-live.mjs
 import { withHarness } from '../runtime-verify.mjs';
@@ -30,7 +31,16 @@ async function open(app, id) {
   await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'the page', timeout: 20000 }).catch(() => {});
   await sleep(900);
 }
-const click = async (app, sel, wait = 500) => { const hit = await app.evalJs(`(() => { const b = document.querySelector(${q(sel)}); if (!b) return false; b.click(); return true; })()`); await sleep(wait); return hit; };
+// A REAL POINTER, AND ONLY ON WHAT SHE CAN SEE AND REACH (Fable, Dec 3, 9:45 am: "a check that presses something must first show it can be seen and reached by a real pointer. No scripted click()"). The control must have a box,
+// no transparent or hidden ancestor, and be what the browser finds at its own middle; then the mouse goes down and up there. Anything that fails is listed and read by R7.
+const unreachable = [];
+const click = async (app, sel, wait = 500) => {
+  const at = await app.evalJs(`(() => { const el = document.querySelector(${q(sel)}); if (!el) return null; if (el.closest('.wz-refs')) el.scrollIntoView({ block: 'nearest' }); const r = el.getBoundingClientRect(); if (!r.width || !r.height) return null;
+    for (let n = el; n && n.nodeType === 1; n = n.parentElement) { const cs = getComputedStyle(n); if (cs.visibility === 'hidden' || cs.display === 'none' || parseFloat(cs.opacity) < 0.05) return null; }
+    const x = Math.round(r.left + r.width / 2), y = Math.round(r.top + r.height / 2); const hit = document.elementFromPoint(x, y); return hit && (hit === el || el.contains(hit)) ? { x, y } : null; })()`);
+  if (!at) { unreachable.push(sel); await sleep(wait); return false; }
+  await app.mouseDown(at.x, at.y); await sleep(40); await app.mouseUp(at.x, at.y); await sleep(wait); return true;
+};
 const paste = async (app, text) => { if (await app.evalJs("!!document.querySelector('[data-refs-paste]')")) await app.setText(text, '[data-refs-paste]'); await sleep(200); await click(app, '[data-refs-read]', 600); };
 const LIST_VIEW = "(() => ({ items: [...document.querySelectorAll('[data-refs] [data-refs-item] .wz-refs-line')].map((e) => e.textContent), checks: [...document.querySelectorAll('[data-refs] [data-refs-check]')].map((e) => e.textContent), typed: !!document.querySelector('[data-refs] [data-refs-typed]'), add: (document.querySelector('[data-refs-add]') || {}).textContent || null }))()";
 
@@ -57,7 +67,7 @@ await withHarness(async (app) => {
   ok('R2 a pasted .bib text is listed laid out in APA with a missing year marked; the page does not move and nothing is written',
     JSON.stringify(v.items) === JSON.stringify(['Cole, B. (n.d.). Tides. Harbour Studies.', 'Vale, M. (2020). Dock rules. Quay Press.']) && v.checks.length === 1 && /year/.test(v.checks[0]) && !v.typed && !!p0 && p0 === p1 && !!e0 && e0.text === '' && e0.boards.length === 0, { v, p0, p1, e0 });
 
-  await app.evalJs("document.querySelector('[data-refs] [data-refs-item] input')?.click(); null"); await sleep(300);
+  await click(app, '[data-refs] [data-refs-item] input', 300);
   const v2 = await app.evalJs(LIST_VIEW);
   await click(app, '[data-refs-add]', 3000);
   const e1 = await app.evalJs(ENTRY('ir-apa'));
@@ -87,9 +97,10 @@ await withHarness(async (app) => {
   await paste(app, Array.from({ length: 501 }, (_, i) => 'Entry number ' + i).join('\n'));
   const v7 = await app.evalJs("({ refused: (document.querySelector('[data-refs-refused]') || {}).textContent || null, items: document.querySelectorAll('[data-refs-item]').length, add: !!document.querySelector('[data-refs-add]') })"), e7 = await app.evalJs(ENTRY('ir-big'));
   ok('R6 a list of more than 500 entries is refused with a plain line: nothing listed, nothing written', !!v7.refused && /too large/.test(v7.refused) && v7.items === 0 && !v7.add && !!e7 && e7.text === '' && e7.boards.length === 0, { v7, e7 });
+  ok('R7 every control these checks pressed was seen and reached by a real pointer', unreachable.length === 0, unreachable);
   return checks;
 });
 
 const passed = checks.filter((c) => c.pass).length;
-console.log(passed === checks.length && checks.length === 6 ? `\nREORG-IMPORT-REFERENCES-LIVE VERIFY: PASS (${checks.length} checks)` : `\nREORG-IMPORT-REFERENCES-LIVE VERIFY: FAIL - ${checks.length - passed}/${checks.length} failed`);
-process.exit(passed === checks.length && checks.length === 6 ? 0 : 1);
+console.log(passed === checks.length && checks.length === 7 ? `\nREORG-IMPORT-REFERENCES-LIVE VERIFY: PASS (${checks.length} checks)` : `\nREORG-IMPORT-REFERENCES-LIVE VERIFY: FAIL - ${checks.length - passed}/${checks.length} failed`);
+process.exit(passed === checks.length && checks.length === 7 ? 0 : 1);
