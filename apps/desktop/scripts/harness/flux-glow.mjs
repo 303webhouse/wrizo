@@ -93,8 +93,12 @@ await withHarness(async (app) => {
   ok('G2 Flux\'s root holds the glow: #00C2FF and 0, 194, 255', p.theme === 'flux' && /^#00c2ff$/i.test(p.glow) && /^0,\s*194,\s*255$/.test(p.glowRgb), { glow: p.glow, rgb: p.glowRgb });
   const T = p.tokens;
   const isGlow = (s, a) => (a === undefined ? /^#00c2ff$/i.test(s) : new RegExp(`^rgba\\(\\s*0,\\s*194,\\s*255,\\s*0?${String(a).replace('0.', '.')}\\s*\\)$`).test(s));
-  ok('G3 the room\'s tokens are the glow: line, choice, rest, beam, cyan; the edge, hairline, highlight and offset are its translucent form',
-    isGlow(T.line) && isGlow(T.choice) && isGlow(T.rest) && isGlow(T.beam) && isGlow(T.cyan) && /^rgba\(\s*0,\s*150,\s*200,\s*0?\.5\s*\)$/.test(T.edge) && isGlow(T.hair, .55) && isGlow(T.hl, .25) && /0,\s*194,\s*255/.test(T.offset), T);
+  // SUPERSEDED (Nick's Dec 2 notes, C10: the found word is solid in both rooms, not a wash. On a light page it is the glow's deeper shade, darkened). The original, verbatim:
+  // ok('G3 the room\'s tokens are the glow: line, choice, rest, beam, cyan; the edge, hairline, highlight and offset are its translucent form',
+  // isGlow(T.line) && isGlow(T.choice) && isGlow(T.rest) && isGlow(T.beam) && isGlow(T.cyan) && /^rgba\(\s*0,\s*150,\s*200,\s*0?\.5\s*\)$/.test(T.edge) && isGlow(T.hair, .55) && isGlow(T.hl, .25) && /0,\s*194,\s*255/.test(T.offset), T);
+  const solid = (s, deep) => new RegExp(`^color-mix\\(in srgb,\\s*${deep} 80%,\\s*#000\\)$`, 'i').test(String(s).trim());
+  ok('G3 [successor] the room\'s tokens are the glow: line, choice, rest, beam, cyan; the edge, hairline and offset are its translucent form; the found word on this light page is its deeper shade, solid',
+    isGlow(T.line) && isGlow(T.choice) && isGlow(T.rest) && isGlow(T.beam) && isGlow(T.cyan) && /^rgba\(\s*0,\s*150,\s*200,\s*0?\.5\s*\)$/.test(T.edge) && isGlow(T.hair, .55) && solid(T.hl, '#00719C') && /0,\s*194,\s*255/.test(T.offset), T);
   const edge = rgb(p.pageEdge);
   ok('G4 nothing moved at the default: the light page\'s edge is drawn rgba(0, 150, 200, .5)', !!edge && edge[0] === 0 && edge[1] === 150 && edge[2] === 200 && Math.abs((edge[3] ?? 1) - 0.5) < 0.02, p.pageEdge);
 
@@ -104,7 +108,14 @@ await withHarness(async (app) => {
   const q = await ev(PROBE);
   const pink = (s, a) => (a === undefined ? /^#ff3e9e$/i.test(s) : new RegExp(`^rgba\\(\\s*255,\\s*62,\\s*158,\\s*0?${String(a).replace('0.', '.')}\\s*\\)$`).test(s));
   const U = q.tokens;
-  ok('G5 pink: every token follows', pink(U.line) && pink(U.choice) && pink(U.rest) && pink(U.beam) && pink(U.cyan) && nearRgb(rgbOf(U.edge), PINK_EDGE) && pink(U.hair, .55) && pink(U.hl, .25) && /255,\s*62,\s*158/.test(U.offset), U);
+  // SUPERSEDED (C10, as G3): the original, verbatim:
+  // ok('G5 pink: every token follows', pink(U.line) && pink(U.choice) && pink(U.rest) && pink(U.beam) && pink(U.cyan) && nearRgb(rgbOf(U.edge), PINK_EDGE) && pink(U.hair, .55) && pink(U.hl, .25) && /255,\s*62,\s*158/.test(U.offset), U);
+  // the picker sets the deeper shade with the other three (themeColours.ts glowSet): set it here too, and read the found word's colour again
+  await ev("document.documentElement.style.setProperty('--flux-glow-deep', '#C4307A')");
+  await sleep(300);
+  const deeper = (await ev(PROBE)).tokens.hl;
+  await ev("document.documentElement.style.removeProperty('--flux-glow-deep')");
+  ok('G5 [successor] pink: every token follows, the found word with the deeper shade', pink(U.line) && pink(U.choice) && pink(U.rest) && pink(U.beam) && pink(U.cyan) && nearRgb(rgbOf(U.edge), PINK_EDGE) && pink(U.hair, .55) && solid(deeper, '#C4307A') && /255,\s*62,\s*158/.test(U.offset), { U, deeper });
   const e2 = rgb(q.pageEdge);
   ok('G5b pink: the light page\'s edge is drawn in the pink\'s deeper shade on the screen', nearRgb(e2, PINK_EDGE), q.pageEdge);
   await ev("document.documentElement.style.removeProperty('--flux-glow'); document.documentElement.style.removeProperty('--flux-glow-rgb'); document.documentElement.style.removeProperty('--flux-glow-edge-rgb')");
