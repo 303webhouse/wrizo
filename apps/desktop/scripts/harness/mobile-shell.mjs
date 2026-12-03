@@ -236,7 +236,9 @@ try {
     // ok('LOOK a Board is a light wall of white cards under its name and Doc', board?.room === 'rgb(243, 244, 245)' && board.card === 'rgb(255, 255, 255)' && board.rule === '4px' && board.sub === 'Canvas · The Salt Road', JSON.stringify(board));
     ok('LOOK a Board is a light wall of white cards under its name and Page', board?.room === 'rgb(243, 244, 245)' && board.card === 'rgb(255, 255, 255)' && board.rule === '4px' && board.sub === 'Board · The Salt Road', JSON.stringify(board));
     const boardDoors = await doors();
-    ok('LOOK Add Card is in the bottom row, with a word and an icon', boardDoors.length === 1 && boardDoors[0].word === 'Add Card' && boardDoors[0].icon && (await js("!!document.querySelector('.mc-bar [data-add-card]')")), JSON.stringify(boardDoors));
+    // PARKED 2026-12-03 (POLISH's words, C5 `393f8f27e`, Fable Dec 3: with the one set on, a card is a Card; the phone's button now reads 'Add card' in every theme). The line as it stood, verbatim; successor below:
+    // ok('LOOK Add Card is in the bottom row, with a word and an icon', boardDoors.length === 1 && boardDoors[0].word === 'Add Card' && boardDoors[0].icon && (await js("!!document.querySelector('.mc-bar [data-add-card]')")), JSON.stringify(boardDoors));
+    ok('LOOK [one-set successor] Add card is in the bottom row, with a word and an icon', boardDoors.length === 1 && boardDoors[0].word === 'Add card' && boardDoors[0].icon && (await js("!!document.querySelector('.mc-bar [data-add-card]')")), JSON.stringify(boardDoors));
     await goto('#/desk'); await click('.mc-plus'); fills.push(...(await filled()));
     const sheetLook = [await css('.mc-sheet-in', ['backgroundColor']), await css('.mc-sheet [data-change]', ['borderTopColor', 'borderTopWidth']), await js("document.querySelector('.mc-sheet [data-sheet-back]')?.getAttribute('aria-label') ?? null")];
     ok('LOOK the + sheet: Send To is outlined in brass, and it closes by its X', sheetLook[0]?.backgroundColor === 'rgb(28, 34, 39)' && sheetLook[1]?.borderTopColor === BRASS && sheetLook[1].borderTopWidth === '2px' && sheetLook[2] === 'Close', JSON.stringify(sheetLook));
