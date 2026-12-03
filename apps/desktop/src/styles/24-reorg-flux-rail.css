@@ -56,8 +56,8 @@
 :root[data-flux3][data-theme='flux'] .wz-reorg-recent-rows{ overflow-y:auto; overscroll-behavior:contain; }
 :root[data-flux3][data-theme='flux'] .wz-reorg-recent-head{ justify-content:space-between; }
 :root[data-flux3][data-theme='flux'] .wz-reorg-recent-sort{ display:inline-flex; gap:8px; }
-:root[data-flux3][data-theme='flux'] .wz-reorg-recent-sort > button{ padding:0; border:0; background:none; font:inherit; color:var(--text-mid); cursor:pointer; }
-:root[data-flux3][data-theme='flux'] .wz-reorg-recent-sort > button[aria-pressed='true']{ color:var(--text-hi); box-shadow:-6px 0 0 -4px var(--orange); }
+:root[data-flux3][data-theme='flux'] .wz-reorg-recent-sort > button{ padding:0 0 0 6px; border:0; border-left:2px solid transparent; background:none; font:inherit; color:var(--text-mid); cursor:pointer; }
+:root[data-flux3][data-theme='flux'] .wz-reorg-recent-sort > button[aria-pressed='true']{ color:var(--text-hi); border-left-color:var(--orange); }
 :root[data-flux3][data-theme='flux'] .wz-reorg-recent-sort > button:focus-visible{ outline:1px solid var(--accent-rest); outline-offset:2px; }
 /* DOCS' Session (reorg/panels/DocsPanel.tsx): its head is the fold (closed when DOCS opens); its rows are the defaults' rows */
 :root[data-flux3][data-theme='flux'] .wz-reorg-session-fold{ width:100%; justify-content:space-between; background:none; border:0; cursor:pointer; text-align:left; }
