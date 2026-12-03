@@ -5,7 +5,7 @@
 //   D1  a pin carries its kind (page, board); a Project's pin has none, so old records read unchanged; the Project list holds only Projects
 //   D2  the merge keeps a kind from either side, and is the same from either side
 //   D3  a pin's look: show (letters, icon, picture) and icon are facts of their own, merged beside letters and colour
-//   D4  her first Page is pinned for her once, in honey; unpinned, it is never pinned again, whichever device asks
+//   D4  her first Page is pinned for her once (no colour saved since C11, Dec 2); unpinned, it is never pinned again, whichever device asks
 //   S1  an older app, which drops what it does not know, cannot erase kinds, looks or the first-pin record by writing back
 //   S2  a Page deleted for good loses its pin and look, cannot be sent back, and takes no picture
 //   S3  the server counts a purged Page or Board (journal_entries) and clears its pin when it is deleted for good
@@ -88,8 +88,13 @@ attempt(() => client.togglePinSaved('page-first', 'page'));
 const f2 = attempt(() => client.pinFirstPageSaved('page-other'));
 const done = rec();
 const merged = client.mergeRail({ pins: {}, boxes: {} }, done);
-ok('D4 her first Page is pinned once, in honey; unpinned, it is never pinned again, and the record of it survives a merge',
-  f1 === true && after.first?.id === 'page-first' && after.pins['page-first']?.kind === 'page' && after.boxes['page-first']?.colour === client.HONEY
+// PARKED, NOT DELETED (FIX, Dec 2; Nick's C11: the pale honey goes; the first pin's colour is worked out when drawn, not saved). The old lines, verbatim, then the successor.
+//>  ok('D4 her first Page is pinned once, in honey; unpinned, it is never pinned again, and the record of it survives a merge',
+//>    f1 === true && after.first?.id === 'page-first' && after.pins['page-first']?.kind === 'page' && after.boxes['page-first']?.colour === client.HONEY
+//>    && f2 === false && !done.pins['page-other'] && client.isPinnedFact(done.pins['page-first']) === false && merged.first?.id === 'page-first',
+//>    { f1, f2, first: after.first, box: after.boxes['page-first'] });
+ok('D4 [successor] her first Page is pinned once, with no colour saved (its colour is drawn per theme); unpinned, it is never pinned again, and the record of it survives a merge',
+  f1 === true && after.first?.id === 'page-first' && after.pins['page-first']?.kind === 'page' && after.boxes['page-first']?.colour === undefined
   && f2 === false && !done.pins['page-other'] && client.isPinnedFact(done.pins['page-first']) === false && merged.first?.id === 'page-first',
   { f1, f2, first: after.first, box: after.boxes['page-first'] });
 
