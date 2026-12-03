@@ -14,8 +14,10 @@
 :root[data-theme] .wz-actions[data-named] .wz-action-btn svg{ flex:0 0 auto; }
 :root[data-theme] .wz-actions[data-named] .wz-action-word{ min-width:0; }
 
-/* the foot: Find and the three dots on one line, at the foot of the menu, with nothing blank below them */
+/* the foot: Find at its left and the three dots at its right, on one line at the foot of the menu, with nothing blank below them */
 :root[data-theme] .wz-sliver-panel > .wz-drawer-slide:has(.wz-front-find){ display:flex; flex-direction:column; }
-:root[data-theme] .wz-sliver-panel > .wz-drawer-slide:has(.wz-front-find) > .wz-sliver-instruments{ margin-top:auto; }
-:root[data-theme] .wz-sliver-instruments-head:has(> .wz-front-find){ justify-content:space-between; }
-:root[data-theme] .wz-sliver-instruments-head > .wz-front-find{ width:auto; margin:0; }
+:root[data-theme] .wz-sliver-panel > .wz-drawer-slide:has(.wz-front-find) > .wz-sliver-instruments{ margin-top:auto; padding:8px 14px 10px; }
+:root[data-theme] .wz-sliver-instruments-head:has(> .wz-front-find){ justify-content:flex-start; gap:8px; }
+:root[data-theme] .wz-sliver-instruments-head:has(> .wz-front-find) > .wz-sliver-instruments-row{ margin-left:auto; }
+:root[data-theme] .wz-sliver-instruments-head:has(> .wz-front-find) > .wz-sliver-instruments-modes:empty{ display:none; }
+:root[data-theme] .wz-sliver-panel .wz-sliver-instruments-head > button.wz-front-find{ flex:0 0 auto; width:auto; height:26px; min-height:0; margin:0; padding:0 12px; display:inline-flex; align-items:center; line-height:1; }
