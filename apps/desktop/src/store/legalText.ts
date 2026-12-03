@@ -24,6 +24,8 @@ export const PRIVACY: LegalDoc = {
         // WHAT A STROKE KEEPS (types/board.ts): legal-pages-unit L9 fails when it keeps something new, so these two lines are read again then
         'Your writing, and what goes with it: your drafts, boards and plans, your drawings and handwriting, the pictures you add, and your settings. This is what makes it your account.',
         "For drawings and handwriting we keep each line's path and look, and how hard you pressed where your pen or device reports it.",
+        // THE FILE STORE (stored_files; store/filesCore.ts): legal-pages-unit L13 fails when a file keeps something new or a picture is sent without being redrawn
+        'A picture or file you add is kept in your account, with its name, its kind, its size and when you added it. A JPEG, PNG or WebP picture is redrawn on your device before it is sent. This leaves out what your camera noted in it, such as where it was taken. Any other file is kept just as it is, with whatever is inside it.',
         `A short record of your writing sessions: when you wrote, for how long, how many words, and how soon you started typing. It is part of your account, like the rest.`,
         // users.words_written and users.themes_opened (migrate.ts; sync.ts keeps them): legal-pages-unit L10
         'A running total of the words you have written, and which themes you have opened.',
@@ -35,6 +37,7 @@ export const PRIVACY: LegalDoc = {
       body: [
         // ASKS, not does: not every browser obeys the header (legal-pages-unit L11 holds the line to the server's two sign-outs)
         'Wrizo keeps a copy of your writing on the device you use, so you can write without a connection. When you sign out, Wrizo removes that copy from the device. It also asks your browser to forget its kept copies.',
+        'A picture or file that cannot be sent yet waits there too, and goes when it can.',
         `Wrizo sets one cookie, to keep you signed in. You stay signed in until you sign out, or until you have been away for ${F.cookieDays} days. We use no advertising or tracking cookies, no analytics, and no tools from other companies on our screens.`,
       ],
     },
@@ -62,7 +65,7 @@ export const PRIVACY: LegalDoc = {
     {
       heading: 'What you can do',
       body: [
-        'Take it with you. In Settings, press "Download everything". You get one download with all your writing and a copy of your account.',
+        'Take it with you. In Settings, press "Download everything". You get your writing, the pictures and files you added, and a copy of your account. A very large download comes in parts.',
         `Delete your account. In Settings, press "Delete my account". You are signed out everywhere at once, and your account disappears from every screen. We keep it for ${F.graceDays} days in case you change your mind. Then it is removed from our database for good. During those ${F.graceDays} days your email address cannot be used for a new account.`,
         `Reset your password. Press "Forgot your password?" on the sign-in screen. We email you a link that works once and lasts an hour.`,
         'Ask us. For anything else, write to us at the address below.',
