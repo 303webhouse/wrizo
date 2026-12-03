@@ -121,7 +121,11 @@ function suite(css) {
   });
   t('HIGHLIGHT', () => {
     // arbor-keyflip: what the search finds is lit in Arbor's honey through custom properties on the root and two BARE ::highlight() consumers (no ancestor in front, so no document-wide dependency on the root's attributes)
-    const vars = rs.some((x) => x.sel === `${AR}` && /--wz-search-hl:\s*rgba\(201, 164, 107, \.35\)/.test(x.body) && /--wz-search-hl-cur:\s*rgba\(201, 164, 107, \.7\)/.test(x.body));
+    // SUPERSEDED (Nick, Dec 2: C10; Fable, Dec 3: the found word is solid and edged in Arbor too). The original, verbatim:
+    // const vars = rs.some((x) => x.sel === `${AR}` && /--wz-search-hl:\s*rgba\(201, 164, 107, \.35\)/.test(x.body) && /--wz-search-hl-cur:\s*rgba\(201, 164, 107, \.7\)/.test(x.body));
+    // [successor] the root carries a solid olive on the cream page and the brass honey on the dark page, each with its letters and its edge
+    const vars = rs.some((x) => x.sel === `${AR}` && /--wz-search-hl:\s*#56632E/.test(x.body) && /--wz-search-hl-ink:\s*#F6F1E4/.test(x.body) && /--wz-search-edge:\s*#241912/.test(x.body))
+      && rs.some((x) => x.sel === `${AR}[data-page='dark']` && /--wz-search-hl:\s*#C9A46B/.test(x.body) && /--wz-search-hl-ink:\s*#241912/.test(x.body) && /--wz-search-edge:\s*#F6F1E4/.test(x.body));
     const hit = rs.some((x) => x.sel === '::highlight(wz-search)' && /background-color:\s*var\(--wz-search-hl, transparent\)/.test(x.body));
     const cur = rs.some((x) => x.sel === '::highlight(wz-search-cur)' && /background-color:\s*var\(--wz-search-hl-cur, transparent\)/.test(x.body));
     const none = !rs.some((x) => /[^\s]\s+::highlight\(|\S::highlight\(/.test(x.sel));
