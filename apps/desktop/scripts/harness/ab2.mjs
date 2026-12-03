@@ -13,6 +13,7 @@
 // successors stay in this file's own S2 DoD section (the least-disruptive
 // home, per this file's own established pattern for in-place successors).
 import { withHarness } from '../runtime-verify.mjs';
+import { freeWriteStage } from './helpers/free-write-stage.mjs';
 
 const checks = [];
 let s4RowsSeen = null;   // S4's picker rows (PAGE TEMPLATES R2), kept for its parked record
@@ -37,6 +38,7 @@ const freshProsePage = async (app) => {
   await app.evalJs("document.querySelector('[data-kind=\"book\"]').click()");
   await app.click('Start writing');
   await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'PageEditor mounted, framed' });
+  await freeWriteStage(app);   // B2: she chooses Free Write (helpers/free-write-stage.mjs)
   await sleep(200);
 };
 

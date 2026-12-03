@@ -54,6 +54,7 @@ import { withHarness } from '../runtime-verify.mjs';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { freeWriteStage } from './helpers/free-write-stage.mjs';
 
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass, detail });
@@ -121,6 +122,7 @@ const freshProsePage = async (app, width = 1400, height = 900, opts = {}) => {
   await app.evalJs("document.querySelector('[data-kind=\"book\"]').click()");
   await app.click('Start writing');
   await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'PageEditor mounted, framed' });
+  await freeWriteStage(app);   // B2: she chooses Free Write (helpers/free-write-stage.mjs)
   // 400ms, not 250: store/persistence.ts's own writes are debounced
   // (FLUSH_DELAY=300ms) — any caller that reads raw localStorage right
   // after this returns (several call sites in this file do, for project/

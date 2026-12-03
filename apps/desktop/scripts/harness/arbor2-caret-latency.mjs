@@ -22,6 +22,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { withHarness } from '../runtime-verify.mjs';
+import { freeWriteStage } from './helpers/free-write-stage.mjs';
 
 // RETIRED 2026-11-15 (NICK RULED, Nov 14, 8:15 pm, via Fable 8:24 pm: "The drawn caret is SCRAPPED: the browser's own caret, brass on the dark page,
 // ink #241A10 on the light page"; src/arbor2/edgedCaret.tsx is removed). This file measured the drawn caret (arms T and M) against the native one (C);
@@ -96,6 +97,7 @@ try { await withHarness(async (app) => {
   await app.evalJs("document.querySelector('[data-kind=\"book\"]').click()");
   await app.click('Start writing');
   await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'PageEditor mounted' });
+  await freeWriteStage(app);   // B2: she chooses Free Write (helpers/free-write-stage.mjs)
   await splashGone();
   const pageId = (await app.evalJs('location.hash')).replace(/^#\/page\//, '');
 

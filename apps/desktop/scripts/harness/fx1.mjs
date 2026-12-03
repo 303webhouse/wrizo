@@ -17,6 +17,7 @@
 // range. Both parked verbatim below; live successors are in fx3.mjs's own
 // S3 section.
 import { withHarness } from '../runtime-verify.mjs';
+import { freeWriteStage } from './helpers/free-write-stage.mjs';
 
 let fx1C2Seen = null;   // S1 (C2)'s reading, kept for its parked record
 const checks = [];
@@ -47,6 +48,7 @@ const freshProsePage = async (app) => {
   await app.evalJs("document.querySelector('[data-kind=\"book\"]').click()");
   await app.click('Start writing');
   await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'PageEditor mounted, framed' });
+  await freeWriteStage(app);   // B2: she chooses Free Write (helpers/free-write-stage.mjs)
   await sleep(300);
 };
 

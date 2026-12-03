@@ -30,6 +30,7 @@
 //   the run (item 85 / item 129).
 import { withHarness } from '../runtime-verify.mjs';
 import { hittablePointBy, hittablePoint } from '../trusted-point.mjs';
+import { freeWriteStage } from './helpers/free-write-stage.mjs';
 
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass, detail });
@@ -150,6 +151,7 @@ const freshProsePage = async (app, width = 1400, height = 900) => {
   await app.evalJs("document.querySelector('[data-kind=\"book\"]').click()");
   await app.click('Start writing');
   await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'PageEditor mounted, framed' });
+  await freeWriteStage(app);   // B2: she chooses Free Write (helpers/free-write-stage.mjs)
   await sleep(250);
 };
 

@@ -23,6 +23,7 @@
 // to the strip's Page category, via the new `openPageCategory` helper
 // below) — the fx2.mjs "plain selector update, no park" precedent applies.
 import { withHarness } from '../runtime-verify.mjs';
+import { freeWriteStage } from './helpers/free-write-stage.mjs';
 
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass, detail });
@@ -94,6 +95,7 @@ const freshProjectPage = async (app, marker) => {
   await app.evalJs("document.querySelector('[data-kind=\"book\"]').click()");
   await app.click('Start writing');
   await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'PageEditor mounted, framed' });
+  await freeWriteStage(app);   // B2: she chooses Free Write (helpers/free-write-stage.mjs)
   await sleep(200);
   if (marker) {
     await app.evalJs("document.querySelector('.forward-only-editor').focus()");

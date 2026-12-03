@@ -26,6 +26,7 @@ try { await withHarness(async (app) => {
     prepare: async () => {
       const id = `lmethod-${Date.now()}-${seq += 1}`;
       await ev(`window.wrizoCreateJournalPage(${JSON.stringify({ id, text: LAT_TEXT, createdAt: new Date().toISOString(), origin: 'loose', source: 'page' })})`);
+      await ev(`localStorage.setItem('wrizo-mode-page-${id}', 'journal'); null`);   // B2: a page with a row and no saved stage now opens in Draft; this file reads Free Write, so it is saved, as her own choice would be
       await sleep(300);
       await ev(`history.replaceState(null, '', '/#/page/${id}')`);
       await app.reload();

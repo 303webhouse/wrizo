@@ -21,6 +21,7 @@ import { withHarness } from '../runtime-verify.mjs';
 // sets its own - and the pin is cleared in a finally (scripts/frames/mockup-kit.mjs pinClock / unpinClock; held by arbor2-room-guard.mjs G4)
 import { pinClock, unpinClock } from '../frames/mockup-kit.mjs';
 import { zoomProof, holeOf, stopsOf } from '../frames/arbor2.mjs';
+import { freeWriteStage } from './helpers/free-write-stage.mjs';
 
 const SHOTS = process.env.ARBOR_SHOTS || null;
 if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
@@ -65,6 +66,7 @@ const openPage = async (app) => {
   await app.evalJs("document.querySelector('[data-kind=\"book\"]').click()");
   await app.click('Start writing');
   await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'PageEditor mounted' });
+  await freeWriteStage(app);   // B2: she chooses Free Write (helpers/free-write-stage.mjs)
   await splashGone(app); await sleep(500);
   await app.evalJs("history.replaceState(null, '', '/?arbor2=1' + location.hash)");
 };

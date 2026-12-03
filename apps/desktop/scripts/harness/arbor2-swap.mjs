@@ -27,6 +27,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { withHarness } from '../runtime-verify.mjs';
+import { freeWriteStage } from './helpers/free-write-stage.mjs';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const checks = [];
@@ -81,6 +82,7 @@ await withHarness(async (app) => {
   await app.evalJs("document.querySelector('[data-kind=\"book\"]').click()");
   await app.click('Start writing');
   await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'PageEditor mounted' });
+  await freeWriteStage(app);   // B2: she chooses Free Write (helpers/free-write-stage.mjs)
   await splashGone(app);
   await app.waitFor("!!document.querySelector('.arbor2-pergola .arbor2-still') && /^url\\(\"blob:/.test(document.querySelector('.arbor2-pergola .arbor2-still').style.backgroundImage)", { label: 'still picture drawn', timeout: 6000 }).catch(() => {});
   await app.evalJs(METER);

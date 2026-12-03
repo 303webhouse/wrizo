@@ -89,7 +89,8 @@ await withHarness(async (app) => {
     await app.reload();
     await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams', timeout: 20000 });
     await soft("!document.querySelector('.wz-splash')");
-    await ev(`document.documentElement.setAttribute('data-room', ${J(room)}); const p = window.wrizoCreateJournalPage({ origin: 'loose', source: 'page', text: 'The coat stayed on the seat.' }); window.wrizoFlushNow(); location.hash = '#/page/' + p.id; true`);
+    // B2: a page with a row and no saved stage now opens in Draft; this file reads Free Write, so it is saved, as her own choice would be
+    await ev(`document.documentElement.setAttribute('data-room', ${J(room)}); const p = window.wrizoCreateJournalPage({ origin: 'loose', source: 'page', text: 'The coat stayed on the seat.' }); window.wrizoFlushNow(); localStorage.setItem('wrizo-mode-page-' + p.id, 'journal'); location.hash = '#/page/' + p.id; true`);
     await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'the page', timeout: 20000 });
     await sleep(1200);
     // `draft` goes to Draft / Build (Flux's Text); `default` stays where a new page opens, Free Write or Wire In, where the wide page used to squeeze the pop-out

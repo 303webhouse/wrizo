@@ -44,6 +44,7 @@ try { await withHarness(async (app) => {
   await app.reload();
   await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams', timeout: 20000 });
   await ev(`window.wrizoCreateJournalPage(${J({ id: 'p140', text: 'The tunnel waits for her.', createdAt: new Date().toISOString(), origin: 'loose', source: 'page' })}); window.wrizoFlushNow(); true`);
+  await ev("localStorage.setItem('wrizo-mode-page-p140', 'journal'); null");   // B2: a page with a row and no saved stage now opens in Draft; this file reads Free Write, so it is saved, as her own choice would be
   await ev("history.replaceState(null, '', '/#/page/p140'); true");
   await app.reload();
   await soft("!!document.querySelector('[data-flux3-corridor]')");
