@@ -5,6 +5,7 @@
 //   usually (about 4 in 5) the other side from the last zag.
 //   EACH LEG'S LENGTH is lopsided (log-normal): most middling, some very short, a few long.
 //   IT ALWAYS GETS SOMEWHERE: no heading points away (never past ±85), so every leg moves her toward the horizon; a leg that would leave the screen is cut at the edge and the next turns back.
+//   IT ALWAYS ENDS: just under the horizon every step left is tiny, so the last one is kept however short (thrown away, the loop never ended: a frozen app, Dec 3), and the tries are counted besides.
 //   THE HORIZON IS THE GOAL: the walk ends there; its marks keep one stride on the ground and arrive evenly over her words.
 export interface Leg { from: [u: number, z: number]; to: [u: number, z: number]; heading: number; length: number; cut: boolean }
 export interface Walk { legs: Leg[] }
@@ -27,7 +28,7 @@ export function walkFor(pageId: string, goalNumber: number): Walk {
   let side = u < 0 ? 1 : -1;                            // the first zag goes inward
   let straightLeft = 0;
   let forced = 0;                                        // after a cut: turn back
-  while (z < 1 - 1e-9 && legs.length < 200) {
+  for (let tries = 0; z < 1 - 1e-9 && legs.length < 200 && tries < 2000; tries++) {
     let heading: number;
     if (forced) { side = forced; forced = 0; heading = side * (40 + r() * 45); }
     else if (straightLeft > 0) { straightLeft--; heading = (r() * 2 - 1) * 15; }
@@ -41,7 +42,7 @@ export function walkFor(pageId: string, goalNumber: number): Walk {
     if (u + du * length > 0.96) { length = (0.96 - u) / du; cut = true; forced = -1; }
     else if (u + du * length < -0.96) { length = (-0.96 - u) / du; cut = true; forced = 1; }
     if (z + dz * length >= 1) { length = (1 - z) / dz; cut = true; forced = 0; }
-    if (length < 0.004) continue;
+    if (length < 0.004 && z + dz * length < 1 - 1e-9) continue;
     const to: [number, number] = [u + du * length, Math.min(1, z + dz * length)];
     legs.push({ from: [u, z], to, heading, length, cut });
     [u, z] = to;
