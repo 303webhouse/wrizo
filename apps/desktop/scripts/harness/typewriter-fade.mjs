@@ -28,6 +28,7 @@ await withHarness(async (app) => {
   // typewriter is a separate question, measured by scripts/typewriter-splash-probe.mjs.
   await app.waitFor("!document.querySelector('.wz-splash')", { label: 'the splash gone', timeout: 15000 });
   await app.evalJs(`window.wrizoCreateJournalPage(${JSON.stringify({ id: 'twf', text: LINES, createdAt: '2026-04-01T00:00:00.000Z', origin: 'loose', source: 'page' })})`);
+  await app.evalJs("localStorage.setItem('wrizo-mode-page-twf', 'journal'); null");   // B2: a page with a row and no saved stage now opens in Draft; this file reads Free Write, so it is saved, as her own choice would be
   await sleep(400);
   await app.evalJs("location.hash = '#/page/twf'");
   await app.waitFor(`!!document.querySelector('${ED}')`, { label: 'the page' });

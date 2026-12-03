@@ -1,10 +1,10 @@
 // THE JOURNAL OPENS IN FREE WRITE, AND HAS NO SECTIONS TAB (POLISH; Nick, Nov 30; claude/nov30-review-plan.md section 8; Fable's order of Nov 30 2:15 pm).
 // Read live in each theme on the redesign as it ships (?reorg=1), at 1366 x 768. The control is a Page of a Project, which must behave as before.
 //
-//   J1  a Journal page she last left in Draft opens in Free Write (the control, left the same way, opens in Draft)
+//   J1  a Journal page she last left in Draft opens in Draft, as the control left the same way does (B2, Dec 2; it opened in Free Write from Nov 30)
 //   J2  she may change stage once it is open; in Draft its Front menu has no Sections tab (the control has Text and Sections)
 //   J3  its breadcrumb count opens no Sections list (the control's does)
-//   J4  left in Draft again and reopened, it opens in Free Write again
+//   J4  left in Draft again and reopened, it is in Draft again
 //   J5  not a word of any stored page changed
 //   J6  a return is not an opening (AGENTS.md, PAGE IS PRIMARY: a return restores the mode): "Draw on a Board" from the Journal page in Draft, then the Board's Back,
 //       and she is in Draft again
@@ -74,7 +74,9 @@ await withHarness(async (app) => {
     const c = await inDraft(app);
     await open(app, theme, 'jn-j');
     const jStage = await app.evalJs(STAGE);
-    ok(`J1 [${name}]: a Journal page left in Draft opens in Free Write; the Project's page, left the same way, opens in Draft`, same(jStage, ['freewrite']) && same(cStage, ['draft']), { jStage, cStage });
+    // PARKED, NOT DELETED (FIX, Dec 2; Nick's B2 and Fable's order of Dec 2, 11:14 pm: a Page with a row opens in its saved stage, or Draft, on every road; this replaces "the Journal always opens in Free Write"). The old lines, verbatim, then the successor.
+    //>  ok(`J1 [${name}]: a Journal page left in Draft opens in Free Write; the Project's page, left the same way, opens in Draft`, same(jStage, ['freewrite']) && same(cStage, ['draft']), { jStage, cStage });
+    ok(`J1 [B2 successor] [${name}]: a Journal page left in Draft reopens in Draft, as the Project's page does`, same(jStage, ['draft']) && same(cStage, ['draft']), { jStage, cStage });
     const j = await inDraft(app);
     const jAfter = await app.evalJs(STAGE);
     ok(`J2 [${name}]: she changes to Draft; the Journal page's Front menu has no Sections tab, the control's has it`,
@@ -83,7 +85,9 @@ await withHarness(async (app) => {
     await open(app, theme, 'jn-c');
     await open(app, theme, 'jn-j');
     const again = await app.evalJs(STAGE);
-    ok(`J4 [${name}]: reopened, the Journal page is in Free Write again`, same(again, ['freewrite']), { again });
+    // PARKED, NOT DELETED (FIX, Dec 2; Nick's B2 and Fable's order of Dec 2, 11:14 pm: a Page with a row opens in its saved stage, or Draft, on every road; this replaces "the Journal always opens in Free Write"). The old lines, verbatim, then the successor.
+    //>  ok(`J4 [${name}]: reopened, the Journal page is in Free Write again`, same(again, ['freewrite']), { again });
+    ok(`J4 [B2 successor] [${name}]: reopened, the Journal page is in the stage she left it in, Draft`, same(again, ['draft']), { again });
     const after = await app.evalJs(TEXTS);
     ok(`J5 [${name}]: not a word of any stored page changed`, same(before, after) && before.length >= 2, { n: before.length });
 

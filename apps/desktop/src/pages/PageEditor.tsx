@@ -25,6 +25,7 @@ import type { InkOpts } from '../components/ink/InkTab';
 import { requestBoardInk } from '../components/ink/boardInkIntent';
 import { getBoardTrip, startBoardTrip } from '../reorg/split/fullTrip';
 import { askedReturn, clearAskedReturn } from '../store/wayBack';
+import { useListOpen } from '../store/listOpen';
 import { InkLayer } from '../components/ink/InkLayer';
 import { INK_DEFAULT_PEN } from '../store/ink';
 import { useWarmStart } from '../components/useWarmStart';
@@ -46,6 +47,8 @@ import { specialOf } from '../reorg/docKinds';
 import { styleGuideOf } from '../reorg/docSettings';
 import { useWayBack } from '../components/useWayBack';
 import { takePartFocus } from '../reorg/partFocus';
+import { BackBox } from '../reorg/BackBox';
+import { notePlace } from '../store/lastPlaces';
 import { setCaretOffset, setSelectionOffsets, getCaretOffset, getSelectionOffsets, rangeFromPlainOffsets } from '../store/caretOffset';
 import { endOpenSettles, openCaret } from '../store/caretInView';
 import type { Stroke } from '../types';
@@ -201,18 +204,32 @@ function PageEditorView({ id }: { id: string }) {
   // — a writer reaches Revise by the strip, and only ever returns to it because
   // they themselves left the page in it.
   const modeKey = `wrizo-mode-page-${id}`;
+  // A RETURN IS NOT AN OPENING (PAGE IS PRIMARY: a return restores the stage she left): the Board's Back (the trip) and the return chip come back to her saved stage
+  const isReturn = () => { const trip = getBoardTrip(); return (trip?.back === true && trip.pageId === id) || askedReturn() === id; };
+  // B2 (Nick, Dec 2; Fable, Dec 2, 11:14 pm): a Page that has a row restores its saved stage on every road, and with none saved opens in Draft, whatever its type or origin. From a menu or list a saved Free Write
+  // becomes Draft too (a resume, a reload or a return keeps it). The old defaults stand only for a page with no row yet: the first-run door, a card's "Write this", a brand-new Journal Page.
+  const listed = useListOpen(() => reorgTop && !unborn && !!realEntry && !isReturn());
   const [mode, setMode] = useState<EditorMode>(() => {
-    // THE JOURNAL ALWAYS OPENS IN FREE WRITE (Nick, Nov 30; nov30-review-plan.md section 8), whatever stage she last left that page in; she may change stage once it is open
-    // A RETURN IS NOT AN OPENING (PAGE IS PRIMARY: a return restores the stage she left): the Board's Back (the trip) and the return chip come back to her saved stage
-    const trip = getBoardTrip();
-    const returning = (trip?.back === true && trip.pageId === id) || askedReturn() === id;
-    if (reorgTop && realEntry && isJournalPage(realEntry) && !returning) return 'journal';
+    if (listed) {   // the stage a list opened her in is this page's saved stage at once, so a reload and the menus that read it (reorg/pageStage.ts) agree with the page
+      const stage: EditorMode = localStorage.getItem(modeKey) === 'revise' ? 'revise' : 'drafting';
+      try { localStorage.setItem(modeKey, stage); } catch { /* blocked: the page opens in Draft again next time */ }
+      return stage;
+    }
     const saved = localStorage.getItem(modeKey);
     if (saved === 'journal' || saved === 'drafting' || saved === 'revise') return saved;
+    if (!unborn) return 'drafting';
+    // no row yet. THE JOURNAL OPENS IN FREE WRITE (Nick, Nov 30; nov30-review-plan.md section 8)
+    if (reorgTop && realEntry && isJournalPage(realEntry)) return 'journal';
     // W2: a page opened by "Write this" is written FOR a card, in Free Write (birth() leaves the device its own `journal` mark, so a reload agrees)
     // #146: the Guide's "Write this" asks for Draft (`openText`), against the Free Write rule below
-    return !unborn?.descriptor.openText && (entry?.pageType === 'manuscript' || entry?.origin === 'loose' || unborn?.descriptor.graft) ? 'journal' : 'drafting';
+    return !unborn.descriptor.openText && (entry?.pageType === 'manuscript' || entry?.origin === 'loose' || unborn.descriptor.graft) ? 'journal' : 'drafting';
   });
+  // a page born where it stands keeps the stage it was born in, so a reload or a return restores it (the same device key; nothing new is saved)
+  const wasUnborn = useRef(!!unborn);
+  useEffect(() => {
+    if (!wasUnborn.current || unborn) return;
+    try { if (!localStorage.getItem(modeKey)) localStorage.setItem(modeKey, mode); } catch { /* blocked: a reload opens it in Draft */ }
+  }, [!!unborn]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   // ITEM 84, TD4 — the selected stretch, read HERE (this surface's owner) and
   // handed to the Tutor as a plain read-only string. The panel gets text, never a
@@ -1529,7 +1546,13 @@ function PageEditorView({ id }: { id: string }) {
                   <button type="button" role="tab" aria-selected="true" className="sprint-toggle-btn active" onClick={() => { flush(); flushNow(); navigate(`/project/${project.id}`); }}>{lexMany('page')}</button>
                 </div>
               )}
-              {fromBoard && (
+              {fromBoard && reorgTop && (
+                // A2: under the new rail the words are a square arrow box with a card (reorg/BackBox.tsx); what a press does is unchanged
+                <BackBox words={openedByTemplate ? `‹ ${dt('templateOpenedNewBack')}` : fromBoardTitle ? `‹ Back to ${fromBoardTitle}` : '‹ Back to the board'}
+                  name={fromBoardTitle || dt('backBoxBoard')} here={id} hereName={pageTitle} to={fromBoard} leave={() => { flush(); flushNow(); }} onBack={() => { flush(); flushNow(); navigate(`/page/${fromBoard}`); }}
+                  buttonRef={fromStepLabel ? glowStepChip : undefined} step={!!fromStepLabel} stepTitle={fromStepLabel ?? undefined} ariaLabel={openedByTemplate && fromBoardTitle ? `Back to ${fromBoardTitle}` : undefined} />
+              )}
+              {fromBoard && !reorgTop && (
                 /* W5 - a page born from a step (data-return-chip="step"): ONE glow on the chip as the page opens (store/deckRewards.ts celebrateReturnChip: once per element, still under reduced motion / Ambiance 0). */
                 <button type="button" ref={fromStepLabel ? glowStepChip : undefined} className="btn-quiet wz-back-to-board" data-return-chip={fromStepLabel ? 'step' : undefined} title={fromStepLabel ?? undefined}
                   aria-label={openedByTemplate && fromBoardTitle ? `Back to ${fromBoardTitle}` : undefined} onClick={() => { flush(); flushNow(); navigate(`/page/${fromBoard}`); }}>
@@ -1705,6 +1728,8 @@ function PageEditorView({ id }: { id: string }) {
 // itself is still AB2).
 export function PageEditor() {
   const { id } = useParams<{ id: string }>();
+  // A2: where she has been this session, for the back box's "Last places" (store/lastPlaces.ts; in memory only)
+  useEffect(() => { if (id) notePlace(id); }, [id]);
   if (!id) return <Navigate to="/" replace />;
   const entry = getJournalEntry(id);
   if (entry?.pageType === 'board') return <BoardEditor key={id} id={id} />;

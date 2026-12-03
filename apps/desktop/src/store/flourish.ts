@@ -45,8 +45,8 @@ export function useFlourishChosen(theme: ThemeId): boolean {
 
 /** Her act: this theme's flourish off or on. The other themes' choices stay as they are. */
 export function setFlourishOff(theme: ThemeId, off: boolean): void {
-  // Arbor's and Flux's older style follows, so what reads it still agrees (Machina draws one instrument and has no style)
-  if (theme !== 'machina') setWritingSettings({ progressStyle: off ? 'bar' : 'rhizome' });
+  // Arbor's and Flux's older style follows, so what reads it still agrees (Machina draws one instrument and has no style; Nomad's stars off must not change what Flux draws)
+  if (theme === 'plateau' || theme === 'flux') setWritingSettings({ progressStyle: off ? 'bar' : 'rhizome' });
   if (flourishPinned()) return;
   const was = (getPref(FLOURISH_FACT) ?? { at: '' }) as Record<string, unknown>;
   const { at: _at, fieldAt, ...fields } = was;

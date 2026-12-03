@@ -349,8 +349,11 @@ await withHarness(async (app) => {
   await app.evalJs("document.querySelector('.wz-split-asset [role=separator]')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))"); await sleep(600);
   const moved = await app.evalJs(GEO);
   const savedPrefs = await app.evalJs("localStorage.getItem('wrizo-reorg-prefs')");
-  ok('SP5: the grip moves 16 px on an arrow key (the page re-centres in its side, size unchanged) and the width is kept in the prefs record { split: { side: "right", width } }',
-    !!moved.asset && Math.abs(moved.asset[0] - (aLeft + 16)) <= 1 && moved.page[2] === sp.page[2] && /"split":\{"side":"right","width":0\.\d+/.test(savedPrefs || '') && prefsBefore === null, JSON.stringify({ moved, savedPrefs, prefsBefore }));
+  // SUPERSEDED (MOBILE step 3; Nick, Dec 3: "A: follow my desk": the desk saves her theme to the same preference record as `deskTheme`, so the record may already stand before the first split; what SP5 guarded is that no split width was in it): the original, verbatim:
+  // ok('SP5: the grip moves 16 px on an arrow key (the page re-centres in its side, size unchanged) and the width is kept in the prefs record { split: { side: "right", width } }',
+  //   !!moved.asset && Math.abs(moved.asset[0] - (aLeft + 16)) <= 1 && moved.page[2] === sp.page[2] && /"split":\{"side":"right","width":0\.\d+/.test(savedPrefs || '') && prefsBefore === null, JSON.stringify({ moved, savedPrefs, prefsBefore }));
+  ok('SP5-S [successor]: the grip moves 16 px on an arrow key (the page re-centres in its side, size unchanged) and the width, not there before, is kept in the prefs record { split: { side: "right", width } }',
+    !!moved.asset && Math.abs(moved.asset[0] - (aLeft + 16)) <= 1 && moved.page[2] === sp.page[2] && /"split":\{"side":"right","width":0\.\d+/.test(savedPrefs || '') && !/"split"/.test(prefsBefore || ''), JSON.stringify({ moved, savedPrefs, prefsBefore }));
   // close: the page is where it was; the menus are as she left them (the drawer open on ASSETS)
   await click(app, '[data-split-close]'); await sleep(900);
   const back = await app.evalJs(GEO);

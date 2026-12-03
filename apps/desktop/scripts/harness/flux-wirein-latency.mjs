@@ -176,10 +176,12 @@ try { await withHarness(async (app) => {
     await hashTo('#/');
     await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'Desk before seed' });
     await app.evalJs(`window.wrizoPatchEntry(${JSON.stringify(pageId)}, { text: ${JSON.stringify(SEED)} })`);
+    // PARKED, NOT DELETED (FIX B2; Nick and Fable, Dec 2): with no saved stage a page with a row now opens in Draft, so Free Write is saved, as her own choice would be. The old line, verbatim, then the successor.
+    //>  ${arm.mode ? `localStorage.setItem('wrizo-mode-page-${pageId}', 'drafting');` : `localStorage.removeItem('wrizo-mode-page-${pageId}');`}`);
     await app.evalJs(`localStorage.setItem('wrizo-theme', ${JSON.stringify(arm.theme)}); localStorage.setItem('wrizo-theme-prefs', JSON.stringify({ voice: 'serif', page: 'dark', fade: 'on' }));
       (() => { const w = JSON.parse(localStorage.getItem('wrizo-writing-settings') || '{}'); Object.assign(w, { typewriter: false }); localStorage.setItem('wrizo-writing-settings', JSON.stringify(w)); })();
       localStorage.setItem('wrizo-typewriter-page-${pageId}', 'off');
-      ${arm.mode ? `localStorage.setItem('wrizo-mode-page-${pageId}', 'drafting');` : `localStorage.removeItem('wrizo-mode-page-${pageId}');`}`);
+      ${arm.mode ? `localStorage.setItem('wrizo-mode-page-${pageId}', 'drafting');` : `localStorage.setItem('wrizo-mode-page-${pageId}', 'journal');`}`);
     // (arm C's own address carries the harness's pin, ?arbor2=0 - FABLE RULED, Nov 15, 10:40 pm: a file that doesn't ask for the redesign tests today's
     // Arbor. This address skipped the pin, so arm C ran the redesign, whose day room has had no dark page since Nick's page-tone ruling (Nov 18):
     // P1's Page: Dark read light on train-22b, Actions 44365317556. The Flux arms' address is unchanged.)

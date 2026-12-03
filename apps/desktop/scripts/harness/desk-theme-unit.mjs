@@ -1,0 +1,113 @@
+// MOBILE-B (Dec 3) - THE PHONE FOLLOWS HER DESK'S THEME, THE DESK'S HALF. RED FIRST: written before src/store/deskTheme.ts existed.
+// Nick, Dec 3: "A: follow my desk". NEW SAVED DATA, as placed in the report of Dec 3, 1:09 am: one account fact `deskTheme: { id, at }` in users.prefs. No column, no server change. The desk writes it when she
+// picks a theme (and once if the account has none); only the phone reads it.
+//   DT-PICK    her pick on the desk becomes the fact; the next pick replaces it
+//   DT-ONCE    an account with no fact gets this desk's chosen theme once, only after the account has answered
+//   DT-NONE    a device where no theme was ever chosen writes nothing
+//   DT-KEPT    a theme the account already holds is never written over by this device's own
+//   DT-SAVED   the fact is saved whatever the reorg's switch (switchless), in the preferences the account already keeps
+//   DT-WEAR    wearing a theme (the phone) applies it and saves no theme on the device
+//   DT-WIRED   the desk's entry loads the bridge; nothing of the phone does
+// Browserless. Run: node scripts/harness/desk-theme-unit.mjs   (from apps/desktop)
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const DESKTOP = path.resolve(here, '..', '..');
+const SRC = path.join(DESKTOP, 'src');
+const require = createRequire(path.join(DESKTOP, 'package.json'));
+const { build } = createRequire(require.resolve('vite'))('esbuild');
+
+if (!fs.existsSync(path.join(SRC, 'store', 'deskTheme.ts'))) {
+  console.log('FAIL src/store/deskTheme.ts does not exist yet\n\n0/7 pass\nDESK-THEME VERIFY: FAIL (0 checks run)');
+  process.exit(1);
+}
+
+const bundled = await build({
+  stdin: { contents: ["export * as theme from './store/theme';", "export * as prefs from './reorg/prefsSaved';", "import './store/deskTheme';"].join('\n'), resolveDir: SRC, loader: 'ts' },
+  bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'silent',
+  nodePaths: [path.join(DESKTOP, 'node_modules')],
+  loader: { '.css': 'empty', '.png': 'empty', '.svg': 'empty', '.woff2': 'empty' },
+  define: { 'import.meta.env.DEV': 'false', 'import.meta.env.PROD': 'true', 'import.meta.env.MODE': '"production"' },
+});
+const code = bundled.outputFiles[0].text;
+
+const map = new Map();
+const storage = { getItem: (k) => (map.has(k) ? map.get(k) : null), setItem: (k, v) => { map.set(k, String(v)); }, removeItem: (k) => { map.delete(k); }, clear: () => map.clear(), key: (i) => [...map.keys()][i] ?? null, get length() { return map.size; } };
+globalThis.window = { addEventListener() {}, removeEventListener() {}, dispatchEvent() {}, localStorage: storage, location: { hash: '', search: '' }, setTimeout, clearTimeout };
+globalThis.document = { visibilityState: 'visible', addEventListener() {}, removeEventListener() {}, querySelectorAll: () => [], querySelector: () => null, documentElement: { getAttribute: () => null, setAttribute() {}, removeAttribute() {} } };
+globalThis.location = { protocol: 'https:', origin: 'https://app.test', href: 'https://app.test/', search: '', hash: '' };
+globalThis.localStorage = storage;
+Object.defineProperty(globalThis, 'navigator', { value: { userAgent: 'Mozilla/5.0 Chrome/128' }, configurable: true, writable: true });
+
+// the stand-in account: GET answers what it holds, PUT keeps what it is given
+const world = { remote: null, puts: 0 };
+globalThis.fetch = async (_url, o = {}) => {
+  if (o.method === 'PUT') { world.remote = JSON.parse(o.body).prefs; world.puts += 1; }
+  return { ok: true, status: 200, json: async () => ({ prefs: world.remote }) };
+};
+
+let n = 0;
+/** A desk freshly opened: its storage holds `keys`, the account holds `remote`. */
+async function open(keys = {}, remote = null) {
+  map.clear();
+  for (const [k, v] of Object.entries(keys)) map.set(k, v);
+  world.remote = remote; world.puts = 0;
+  n += 1;
+  return import('data:text/javascript;base64,' + Buffer.from(`${code}\n// desk ${n}`).toString('base64'));
+}
+const fact = (m) => m.prefs.getPref('deskTheme');
+
+const checks = [];
+const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });
+const scenario = async (name, fn) => { try { const [pass, detail] = await fn(); ok(name, pass, detail); } catch (e) { ok(name, false, 'the check threw: ' + (e && e.message || e)); } };
+
+await scenario('DT-PICK her pick on the desk becomes the account fact, and the next pick replaces it', async () => {
+  const m = await open();
+  m.theme.setTheme('flux');
+  const a = fact(m)?.id;
+  m.theme.setTheme('machina');
+  const b = fact(m)?.id;
+  await m.prefs.syncPrefs();
+  return [a === 'flux' && b === 'machina' && world.remote?.deskTheme?.id === 'machina', JSON.stringify({ a, b, account: world.remote?.deskTheme?.id })];
+});
+await scenario('DT-ONCE an account with no theme gets this desk\'s chosen one, only after the account has answered', async () => {
+  const m = await open({ 'wrizo-theme': 'machina' });
+  const before = fact(m);
+  await m.prefs.syncPrefs();
+  return [!before && fact(m)?.id === 'machina' && world.remote?.deskTheme?.id === 'machina', JSON.stringify({ before, after: fact(m)?.id, account: world.remote?.deskTheme?.id })];
+});
+await scenario('DT-NONE a device where no theme was ever chosen writes nothing', async () => {
+  const m = await open();
+  await m.prefs.syncPrefs();
+  return [!fact(m) && !world.remote?.deskTheme && !map.has('wrizo-theme'), JSON.stringify({ fact: fact(m), account: world.remote })];
+});
+await scenario('DT-KEPT a theme the account already holds is never written over by this device\'s own', async () => {
+  const m = await open({ 'wrizo-theme': 'machina' }, { deskTheme: { id: 'flux', at: '2026-12-01T10:00:00.000Z' } });
+  await m.prefs.syncPrefs();
+  return [fact(m)?.id === 'flux' && world.remote?.deskTheme?.id === 'flux' && world.puts === 0, JSON.stringify({ fact: fact(m)?.id, account: world.remote?.deskTheme?.id, puts: world.puts })];
+});
+await scenario('DT-SAVED the fact is saved whatever the reorg switch, in the preferences the account already keeps', async () => {
+  const m = await open();
+  m.theme.setTheme('plateau');
+  const kept = JSON.parse(map.get(m.prefs.PREFS_KEY) ?? '{}').deskTheme?.id;
+  return [m.prefs.SWITCHLESS.has('deskTheme') && kept === 'plateau', JSON.stringify({ switchless: m.prefs.SWITCHLESS.has('deskTheme'), kept })];
+});
+await scenario('DT-WEAR wearing a theme applies it and saves no theme on the device', async () => {
+  const m = await open({ 'wrizo-theme': 'plateau' });
+  m.theme.wearTheme('flux');
+  return [m.theme.getTheme() === 'flux' && map.get('wrizo-theme') === 'plateau', JSON.stringify({ worn: m.theme.getTheme(), key: map.get('wrizo-theme') })];
+});
+await scenario('DT-WIRED the desk\'s entry loads the bridge, and nothing of the phone does', async () => {
+  const main = fs.readFileSync(path.join(SRC, 'main.tsx'), 'utf8');
+  const phone = fs.readdirSync(path.join(SRC, 'mobile')).filter((f) => /store\/deskTheme['"]/.test(fs.readFileSync(path.join(SRC, 'mobile', f), 'utf8')));
+  return [/^import '\.\/store\/deskTheme';/m.test(main) && phone.length === 0, JSON.stringify({ phone })];
+});
+
+const bad = checks.filter((c) => !c.pass);
+for (const c of checks) console.log((c.pass ? 'PASS ' : 'FAIL ') + c.name + (c.detail ? '  [' + c.detail + ']' : ''));
+console.log(`\n${checks.length - bad.length}/${checks.length} pass`);
+console.log(`DESK-THEME VERIFY: ${bad.length ? 'FAIL' : 'PASS'} (${checks.length} checks)`);
+process.exit(bad.length ? 1 : 0);
