@@ -14,7 +14,7 @@
 :root[data-flux3][data-theme='flux'] .reorg-top .board-door{ font-family:var(--font-ui); font-size:10.4px; padding:9px 12.8px; letter-spacing:.08em; text-transform:uppercase; }
 /* the readout and the bar's two buttons at the chrome's 11 px; the buttons stay in sentence case (spec section 0) */
 :root[data-flux3][data-theme='flux'] .reorg-top-part-count{ font-family:var(--font-chromeLabel); font-size:11px; letter-spacing:.08em; color:var(--text-mid); }
-:root[data-flux3][data-theme='flux'] .reorg-top-connect:not(.is-icon), :root[data-flux3][data-theme='flux'] .sprint-nav[data-reorg-top-row] .board-pair{ font-family:var(--font-chromeLabel); font-size:11px; letter-spacing:.04em; text-transform:none; }
+:root[data-flux3][data-theme='flux'] .reorg-top-connect:not(.is-icon), :root[data-flux3][data-theme='flux'] .sprint-nav[data-reorg-top-row] :is(.board-pair, .sprint-actions > button){ font-family:var(--font-chromeLabel); font-size:11px; letter-spacing:.04em; text-transform:none; }
 /* a Track's tag: its code in text-hi beside a 3 px bar in its signal, no chip (spec section 6; section 11, rule 2) */
 :root[data-flux3][data-theme='flux'] .reorg-top-tag{ flex:none; display:inline-flex; align-items:center; box-sizing:border-box; height:16px; padding:0 0 0 5px; background:transparent; border:0; border-left:3px solid var(--text-low); color:var(--text-hi); font-family:var(--font-chromeLabel); font-size:11px; font-weight:600; letter-spacing:.06em; line-height:1; }
 :root[data-flux3][data-theme='flux'] .reorg-top-tag[data-top-tag='a']{ border-left-color:var(--reorg-tag-a-edge); }

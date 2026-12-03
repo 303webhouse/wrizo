@@ -53,7 +53,7 @@
   .reorg-top-place, .desk-mode-tab, .show-as-btn, .board-door, .page-plan-door:not([data-top-strut]), .reorg-top-search, .reorg-top-connect, .reorg-top-back){
   box-sizing:border-box; height:28px; background-color:var(--desk-ground); border:1px solid var(--f3-box-edge); border-radius:0; }
 /* the Board's other door in the row (outside the crumb's own strip) stands in the same box; its views keep a gap, so the beam shows between them */
-:root[data-flux3][data-theme='flux'] .sprint-nav[data-reorg-top-row] .board-pair{ box-sizing:border-box; height:28px; background-color:var(--desk-ground); border:1px solid var(--f3-box-edge); border-radius:0; }
+:root[data-flux3][data-theme='flux'] .sprint-nav[data-reorg-top-row] :is(.board-pair, .sprint-actions > button){ box-sizing:border-box; height:28px; background-color:var(--desk-ground); border:1px solid var(--f3-box-edge); border-radius:0; }
 :root[data-flux3][data-theme='flux'] .reorg-top .show-as{ gap:8px; background:none; border:0; }
 :root[data-flux3][data-theme='flux'] .reorg-top :is(.reorg-top-name[data-top-name='project'], .reorg-top-name[data-top-name='doc'], .reorg-top-place){ padding:0 9px; line-height:26px; }
 :root[data-flux3][data-theme='flux'] .reorg-top :is(.reorg-top-part, .reorg-top-name[data-top-name='board']){ padding:0 9px; }

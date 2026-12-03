@@ -139,14 +139,15 @@ const keysSrc = read('nomad/keys.ts');
 ok('K0 premise: nomad/keys.ts exists', keysSrc !== null);
 if (keysSrc !== null) {
   // the module's one import (the drawer registry) is stubbed: this file's pure functions are what is read here
-  const stubbed = (s) => s.replace(/^import .*$/m, 'const openDrawerNow = () => false;');
+  const stubbed = (s) => s.replace(/^import .*menusDrawers.*$/m, 'const openDrawerNow = () => false;').replace(/^import .*folds.*$/m, 'const foldAll = () => false;');
   const k = await load(stubbed(keysSrc));
   const ev = (key, o = {}) => ({ key, ctrlKey: false, metaKey: false, altKey: false, shiftKey: false, ...o });
   ok('K1 Ctrl+[ is the Front menu and Ctrl+] the Back menu; Cmd does the same on a Mac', k.menuForKey(ev('[', { ctrlKey: true })) === 'left' && k.menuForKey(ev(']', { ctrlKey: true })) === 'right' && k.menuForKey(ev('[', { metaKey: true })) === 'left' && k.menuForKey(ev(']', { metaKey: true })) === 'right');
   ok('K2 nothing else opens one: a bare bracket, Ctrl+/, Ctrl+Alt+[, a letter', ['[', ']'].every((c) => k.menuForKey(ev(c)) === null) && k.menuForKey(ev('/', { ctrlKey: true })) === null && k.menuForKey(ev('[', { ctrlKey: true, altKey: true })) === null && k.menuForKey(ev('a', { ctrlKey: true })) === null);
   const stripped = keysSrc.replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
   const handler = /function onKey\([^)]*\)[^{]*\{([\s\S]*?)\n\}/.exec(stripped);
-  ok('K3 the one key listener returns before any work unless Ctrl or Cmd is held (the typing path pays one test)', !!handler && /^\s*if \(!\(e\.ctrlKey \|\| e\.metaKey\)\) return;/.test(handler[1]));
+  // (was, until S2b: the first statement `if (!(e.ctrlKey || e.metaKey)) return;` - S2b's Esc joins that one test)
+  ok('K3 the one key listener returns before any work unless the key is Escape or Ctrl or Cmd is held (the typing path pays one test)', !!handler && /^\s*if \(e\.key !== 'Escape' && !\(e\.ctrlKey \|\| e\.metaKey\)\) return;/.test(handler[1]));
   ok('K4 it is the only key listener in src/nomad, and it is not capturing or passive-breaking (one addEventListener(\'keydown\'))', (stripped.match(/addEventListener\(\s*'keydown'/g) ?? []).length === 1);
   const mk = await load(stubbed(keysSrc.replace('if (!e.ctrlKey && !e.metaKey) return null;', '')));
   ok('MUT5 a key that opens with no Ctrl turns K2 red', mk.menuForKey(ev('[')) !== null);

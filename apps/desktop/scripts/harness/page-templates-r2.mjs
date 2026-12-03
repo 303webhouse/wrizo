@@ -278,8 +278,12 @@ ok('P11 an EMPTY Screenplay converts in place (Q2): the same row, pageType manus
 const tps = read('components/TitlePageSheet.tsx');
 ok('P12 the Title Page sheet writes ONLY the canonical text: every field edit goes serializeTitlePage -> the host\'s one onChange; it keeps no second model and touches no storage',
   /serializeTitlePage\(next\)/.test(tps) && /onChange\(t\)/.test(tps) && !/localStorage|saveJournalEntry|persistence/.test(tps), '');
-ok('P13 the host mounts the sheet ONLY in Draft, for template "title", while the text parses (otherwise plain Draft text - a decline loses nothing)',
-  /const titleSheet = mode === 'drafting' && entry\.pageSettings\?\.template === 'title' && isTitlePageText\(text\);/.test(pe) && /\{titleSheet \? \(\s*<TitlePageSheet/.test(pe), '');
+// PARKED (PRESETS-B, Dec 3, the title templates; Fable accepted the plan Dec 2, 11:14 pm: a chosen layout is drawn as a sheet of its own, so the five-field sheet now stands second in that choice). The original, verbatim:
+//>ok('P13 the host mounts the sheet ONLY in Draft, for template "title", while the text parses (otherwise plain Draft text - a decline loses nothing)',
+//>  /const titleSheet = mode === 'drafting' && entry\.pageSettings\?\.template === 'title' && isTitlePageText\(text\);/.test(pe) && /\{titleSheet \? \(\s*<TitlePageSheet/.test(pe), '');
+ok('P13 [title-templates successor] the host mounts the five-field sheet ONLY in Draft, for template "title", while the text parses, and a chosen layout\'s sheet only in Draft too; otherwise the editor',
+  /const titleSheet = mode === 'drafting' && entry\.pageSettings\?\.template === 'title' && isTitlePageText\(text\);/.test(pe) && /: titleSheet \? \(\s*<TitlePageSheet/.test(pe)
+    && /const layoutPick = mode === 'drafting' && layout && layout\.id === id \? layout\.pick : null;/.test(pe) && /\{layoutPick \? \(\s*<TemplateSheet/.test(pe), '');
 // typewriter-scope (Fable, Oct 21) - P14's own gate-text match read the shared `typewriter`
 // field directly (`!getWritingSettings().typewriter`); that ticket's fix moves this exact gate
 // (among others) onto typewriterForPage(id, ...) - THIS page's own per-page memory, never a

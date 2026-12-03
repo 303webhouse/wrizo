@@ -307,6 +307,7 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   doorTickBoard: 'Board',
   pinIconPage: 'Page',
   pinIconBoard: 'Board',
+  backBoxBoard: 'the board',   // the back box's card (Fable, Dec 3 8:55 am): the one set says the board in every theme
   deckNameFromMyPages: 'From my pages',
   deckRoomEvery: { m: 'Your pages' },
   deckFromMyPagesQPrompt: 'Which pages, in what order?',
