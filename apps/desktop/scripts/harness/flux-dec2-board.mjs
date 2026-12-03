@@ -97,7 +97,7 @@ try { await withHarness(async (app) => {
 
 ok('THEME every page this file opened wore the theme it had set', worn.length > 0 && worn.every(([set, wears]) => set === wears), { opened: worn.length, wrong: worn.filter(([set, wears]) => set !== wears).slice(0, 4) });
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  ${c.detail.slice(0, 700)}`}`);
-const EXPECTED = 25;   // six in each of two tones at two widths, and THEME
+const EXPECTED = 25;   // six in each of two tones at two widths, and THEME
 const pass = checks.length === EXPECTED && checks.every((c) => c.pass);
 console.log(pass ? `\nFLUX-DEC2-BOARD VERIFY: PASS (${checks.length} checks)` : `\nFLUX-DEC2-BOARD VERIFY: FAIL - ${checks.filter((c) => !c.pass).length}/${checks.length} failed${checks.length === EXPECTED ? '' : ` (expected ${EXPECTED} checks)`}`);
 process.exit(pass ? 0 : 1);
