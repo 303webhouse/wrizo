@@ -486,6 +486,7 @@ await withHarness(async (app) => {
     // seam's default would have made it journal-homed and quietly destroyed the
     // grandfather case this section exists to test.
     window.wrizoCreateJournalPage({ id: 'ab3-legacy-page', text: '', projectId: project.id, pageType: 'manuscript', createdAt: now, origin: null });
+    localStorage.setItem('wrizo-mode-page-ab3-legacy-page', 'journal');   // B2: a page with a row and no saved stage now opens in Draft; this file reads Free Write, so it is saved, as her own choice would be
   })()`);
   await app.reload();
   await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'Desk after legacy seed' });
@@ -812,6 +813,7 @@ if (process.env.HARNESS_PARKED === '1') {
       const project = window.wrizoCreateProject('Legacy Book (parked)');
       // origin: null — the same grandfather shape as the live section above.
       window.wrizoCreateJournalPage({ id: 'ab3-legacy-page-parked', text: '', projectId: project.id, pageType: 'manuscript', createdAt: now, origin: null });
+      localStorage.setItem('wrizo-mode-page-ab3-legacy-page-parked', 'journal');   // B2: a page with a row and no saved stage now opens in Draft; this file reads Free Write, so it is saved, as her own choice would be
     })()`);
     await app.reload();
     await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'Desk after legacy seed (PARKED)' });

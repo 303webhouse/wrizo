@@ -242,6 +242,7 @@ await withHarness(async (app) => { await pinClock(app, 12); try {
 
   // L2b: the ZOOMED Free Write page (seeded through the seam; the flag stays, it sits before the hash)
   await app.evalJs(`window.wrizoCreateJournalPage(${JSON.stringify({ id: 'arbor6-zoom', text: 'The morning light came in low across the table, and she began to write. The kettle ticked as it cooled.', createdAt: '2026-04-01T00:00:00.000Z', origin: 'loose', source: 'page' })})`);
+  await app.evalJs("localStorage.setItem('wrizo-mode-page-arbor6-zoom', 'journal'); null");   // B2: a page with a row and no saved stage now opens in Draft; this file reads Free Write, so it is saved, as her own choice would be
   await app.evalJs("location.hash = '#/page/arbor6-zoom'");
   const zoomed = await app.waitFor("!!document.querySelector('.mode-pagecol[data-zoom=\"true\"]')", { label: 'typewriter zoom', timeout: 6000 }).then(() => true, () => false);
   await sleep(700);
