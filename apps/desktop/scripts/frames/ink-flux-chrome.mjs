@@ -16,7 +16,7 @@ async function seed(app) {
   await sleep(400);
 }
 async function many(app) {
-  await app.evalJs(`(() => { const W = window; for (let i = 1; i <= 8; i++) { const id = 'src-' + i; W.wrizoCreateJournalPage({ id, text: 'A source with a rather long name about railway timetables, number ' + i + '\nwords', createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'loose' }); W.wrizoAddPageLink('fl-1', { bEntryId: id }); } W.wrizoFlushNow(); return true; })()`);
+  await app.evalJs(`(() => { const W = window; for (let i = 1; i <= 8; i++) { const id = 'src-' + i; W.wrizoCreateJournalPage({ id, text: 'A source with a rather long name about railway timetables, number ' + i + '\\nwords', createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'loose' }); W.wrizoAddPageLink('fl-1', { bEntryId: id }); } W.wrizoFlushNow(); return true; })()`);
   await sleep(500);
 }
 // the reorg is asked for in the URL: the frames job serves the bundle with the harness's reorg-off flag, which the URL overrides
