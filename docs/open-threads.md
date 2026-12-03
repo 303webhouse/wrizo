@@ -4762,3 +4762,9 @@ Evidence: `docs/evidence/box-logs/arbor-turn4-82f4bed2/` (the turn log with the 
 **The pair:** 47043991120 on `99272dc21`: red only in default shards 1 and 8 and parked shards 1 and 8: the allowed `flux-v2-part2` and `polish10-14-frames`; `script-typing-wi` (parked leg, Wire In 6.1 ms over Draft against a limit of 5) and `arbor2-9-unit` (parked leg, 900 s timeout after all 16 checks passed). Both green alone on both legs on the head (47067767734); the same two files also green on main and on the three product tips (47059619281, 47059630173, 47059640539, 47059651999). Browserless 47043994475 green. Ruled in advance by Fable (1:10 am).
 **Open:** the L31/L32 box turn is still owed (a game has been running). Nick opens the app once with `?workshop=1` to keep seeing Workshop.
 **Not tried:** by Nick on the live site. No live AI call was made. Evidence: `docs/evidence/box-logs/deploy-train-l33-99272dc21/`, `docs/evidence/actions-l33-1/`, `docs/evidence/actions-l33-headsolo/`.
+
+## (353) THE OWED BOX TURNS: L32 against L30, `ab3920c5d` against L32, L33 against L32 — Dec 3 09:48 to 10:25 UTC / 2:48 to 3:25 AM MT (chat 1)
+**Screenplay, 120 pages, WORK median ms, the mode minus Draft:** Free Write L30 +27.1, L32 -2.3; Wire In L30 +28.3, L32 -0.9, L33 -0.5. SCRIPT's mend (L31) holds on the box. POLISH's first paint `ab3920c5d` costs nothing on a key.
+**Prose:** `space-enter-cost` 20k and 50k and `typing-latency-scroll` show no slow-down, L32 against L30 or L33 against L32; the 50k letter lean is not there (35.4 to 33.9).
+**`splash.mjs` (box-only): 2 of 90 red on L30, L32 and L33 alike** (S13 flux, S17 plateau): older than L31, not traced further.
+**Machine:** Nick's new graphics card (RTX 5060 Ti), so these numbers compare only within a turn. Logs stay on F: (`docs/evidence/box-turn-owed/`, `box-turn-l33/`).
