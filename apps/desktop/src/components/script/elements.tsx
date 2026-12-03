@@ -126,10 +126,20 @@ export function ActiveScriptElement({
     const typed = (text: string) => {
       if (!text) return;
       step = 0;
-      runsRef.current = forwardType(runsRef.current, text);
-      paintRuns(node, runsRef.current);
-      caretToEnd(node);
-      keepCaretVisible(node);
+      const before = runsRef.current;
+      runsRef.current = forwardType(before, text);
+      // a letter on a line that ends in her own unstruck run goes onto that run's text: nothing is rebuilt, and the caret moves by one call. (Rebuilding the line and resetting the selection on every key, and asking
+      // where the caret is, each made the page lay out again: on a 120-page screenplay that was most of Free Write's extra cost a key, item 17c.) The scroll is the Typewriter's own; it needs no second look here.
+      const tail = node.lastChild as HTMLElement | null;
+      const last = before[before.length - 1];
+      const body = tail && tail.nodeType === 1 && tail.classList.contains('fo-run') && !tail.classList.contains('fo-struck') && tail.childNodes.length === 1 ? (tail.firstChild as Text) : null;
+      if (last && !last.struck && body && body.nodeType === 3) {
+        body.appendData(text);
+        window.getSelection()?.collapse(body, body.length);
+      } else {
+        paintRuns(node, runsRef.current);
+        caretToEnd(node);
+      }
       report();
     };
     const backspace = () => {

@@ -504,3 +504,12 @@
 .wz-arrival .wz-popout .wz-popout-scroll > *{ flex:none; }
 .wz-arrival .wz-screen.wz-popout[data-squeeze]{ padding-top:12px; padding-bottom:12px; gap:8px; }
 .wz-arrival .wz-popout[data-squeeze] .wz-form{ gap:8px; }
+/* the selected card's three dots (Nick, Dec 1): below the layer toggle on the card's right edge, a small square like it; the same list as the card's right-click and the menu key */
+.board-card-more{
+  position:absolute; right:-7px; top:13px; width:16px; height:16px; z-index:6;
+  display:flex; align-items:center; justify-content:center; padding:0; line-height:1;
+  background:var(--card-stock); border:1px solid var(--ink-border-strong); border-radius:0;
+  color:var(--ink-on-card-meta); font-size:11px; cursor:pointer;
+}
+.board-card-more:focus-visible{ outline:1px solid var(--badge-on-card); outline-offset:1px; }
+[data-chrome-receded='true'] .board-box .board-card-more{ opacity:0; pointer-events:none; visibility:hidden; }

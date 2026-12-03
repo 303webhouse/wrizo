@@ -8,6 +8,7 @@
 //   TWICE  the same note sent again makes no second Card
 //   MOBILE it lands on the Board named Mobile; renamed, the next note makes a new one
 //   OUT    a waiting note is gone after sign-out at the desk, and after another account signs in
+//   DESK   (Fable, Dec 1, 8:55 pm: Send to Desk) the Desk's On Your Desk row names the Doc she was last working in; its Send To lists that Doc's own Boards, and a note lands as a Card on the one she picks, once
 //   LOOK   (Fable, Nov 28) the test version Nick approved: Machina's dark blue-black bars and room, the light page in Lora, Plex Sans and Plex Mono, brass only for her choice (never a fill),
 //          the big light + with no word, doors with a word and an icon, the light room by the phone's own setting; Arbor's companion says Canvas as its desk does
 // FRAMES: $RUNNER_TEMP/suite/mobile-b-frames (else the OS temp): MOBILE-B-frame-<screen>-<dark|light>.jpg, every screen at 390x844.
@@ -304,6 +305,19 @@ try {
     const leave = await js("[...document.querySelectorAll('.mc-pick .mc-btn')].map((b) => b.textContent)");
     ok('SENDTO a Doc with no Board offers her Boards or the Journal', leave.join(' · ') === 'Boards · Journal' || leave.join(' · ') === 'Canvases · Journal', JSON.stringify(leave));
     await click('[data-sheet-back]');
+
+    // SEND TO DESK (Fable, Dec 1, 8:55 pm, step 1): ON YOUR DESK is the Doc she was last working in at the desk. Her one set is The Salt Road, with two Boards, so Send To lists them and nothing lands until she picks one.
+    await goto('#/desk');
+    ok('DESK On Your Desk names the Doc she was last working in', await until("document.querySelector('[data-on-desk]')?.textContent.includes('The Salt Road')", 'On Your Desk', 8000), await js("document.querySelector('[data-on-desk]')?.textContent ?? 'no row'"));
+    await click('[data-send-desk]'); await until("document.querySelector('.mc-sheet')", 'the sheet');
+    const offered = await js("[...document.querySelectorAll('.mc-pick [data-place]')].map((b) => b.dataset.place).sort()");
+    ok("DESK Send To lists that Doc's own Boards when it has several", offered.join() === 'b-research,b-weather', JSON.stringify(offered));
+    await click('[data-place="b-research"]'); await type('for the harbour wall'); await click('[data-send]'); await sleep(400);
+    await until("!document.querySelector('[data-waiting]')", 'the note to be sent', 30000);
+    for (let i = 0; i < 60 && landed('for the harbour wall') === 0; i++) await sleep(500);
+    ok('DESK the note lands as one Card on the Board she picked, and nowhere else', landed('for the harbour wall') === 1 && cardsWithText('for the harbour wall')[0]?.board.id === 'b-research', `copies=${landed('for the harbour wall')} board=${cardsWithText('for the harbour wall')[0]?.board.id}`);
+    await js("document.querySelector('[data-sheet-back]')?.click()");
+    await reload();   // the phone remembers the last Board she sent to until it is reopened; the checks after this one start from the Journal again
 
     await size(360, 800);
     await tour('360x800', false);

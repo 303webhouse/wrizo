@@ -31,6 +31,7 @@ import { DestructiveConfirm } from './components/DestructiveConfirm';
 import { PurgedElsewhereNotice } from './components/PurgedElsewhereNotice';
 import { SamePageNotice } from './components/SamePageNotice';
 import { WritingSessionProvider, useWritingSession } from './components/WritingSession';
+import { clearAllTalk } from './store/tutorTalk';
 import { subscribe, resetLocalData, getOrCreateSystemBoard, countDirtyRecords, getDirtyRecords } from './store/persistence';
 import { apiMe, apiLogout, type AuthUser } from './store/api';
 import { setCurrentUser } from './store/currentUser';
@@ -323,6 +324,7 @@ export function App() {
       stopSync();
       clearLastSyncAt();
       resetLocalData();
+      clearAllTalk();   // the Tutor's general talk (held in memory, never written) goes with her
       forgetThemeUnlock();   // #132: one account's open themes are never shown to the next
       setCurrentUser(null);
       setAuthState('anon');
@@ -352,6 +354,7 @@ export function App() {
         stopSync();
         clearLastSyncAt();
         resetLocalData();
+        clearAllTalk();   // the Tutor's general talk (held in memory, never written) goes with her
         forgetThemeUnlock();
         setCurrentUser(null);
         setAuthState('anon');

@@ -318,3 +318,6 @@
 :root[data-flux3][data-theme='flux'] .desk-frame-stage--board :is(.desk-frame-sliver-anchor--board .wz-sliver-panel, .desk-frame-tutor-panel-anchor--board .wz-tutor-panel)[data-open='true']{ background:var(--f3-room-ground, var(--desk-ground)); }
 /* the arrows point the way the menu will travel: inward while closed, outward on the closing tab */
 :root[data-flux3][data-theme='flux'] .desk-frame-stage--board :is(.desk-frame-sliver-anchor--board .wz-sliver-grip-glyph, .desk-frame-tutor-anchor--board .wz-tutor-grip-glyph){ display:inline-block; transform:scaleX(-1); }
+
+/* THE POWER CUT (Nick, Dec 1): at 4.25 s the room goes darker (#020C10 to #010507) and stays so; the front door's own room is the same colour (Arrival.tsx). The veil carries an inline ground, so this needs !important. */
+:root[data-flux3][data-theme='flux'] .wz-splash:has(.wz-flux5[data-out]) .wz-splash-veil{ background:#010507 !important; }

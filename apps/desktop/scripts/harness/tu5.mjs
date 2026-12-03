@@ -313,12 +313,20 @@ await withHarness(async (app) => {
     // (c) The persisted thread is byte-free of any bible turn; roles writer|tutor only.
     const pageId = await app.evalJs("location.hash.split('/page/')[1]");
     const thread = (await rawEntry(app, pageId))?.tutor;
-    ok('Wire: the persisted thread carries ONLY writer|tutor roles — no bible/user turn ever enters it',
-      Array.isArray(thread?.messages) && thread.messages.every((m) => m.role === 'writer' || m.role === 'tutor'),
+    // SUPERSEDED (TUTOR-B, Dec 2; Nick, Dec 1, 3:26 pm, placed by Fable Dec 2, 5:03 am: general talk is held in memory and never written to the Page, so there is no persisted thread after a general question; what is read here is the log she sees, and a thread that exists (kept feedback) must still be clean. The original, verbatim:)
+    //   ok('Wire: the persisted thread carries ONLY writer|tutor roles — no bible/user turn ever enters it',
+    //     Array.isArray(thread?.messages) && thread.messages.every((m) => m.role === 'writer' || m.role === 'tutor'),
+    //     JSON.stringify(thread?.messages?.map((m) => m.role)));
+    //   ok('Wire: no persisted message contains any bible content or a <book-bible> delimiter (the bible turn is wire-only)',
+    //     thread.messages.every((m) => !m.text.includes('<book-bible>') && !m.text.includes('lighthouse keeper')),
+    //     JSON.stringify(thread?.messages?.map((m) => m.text)));
+    const shownLines = await app.evalJs("[...document.querySelectorAll('.wz-tutor-convo-log .wz-tutor-msg')].map((e) => [e.className.includes('writer') ? 'writer' : 'tutor', e.textContent])");
+    ok('Wire: any persisted thread carries ONLY writer|tutor roles — no bible/user turn ever enters it (a general question persists none)',
+      !thread || (Array.isArray(thread.messages) && thread.messages.every((m) => m.role === 'writer' || m.role === 'tutor')),
       JSON.stringify(thread?.messages?.map((m) => m.role)));
-    ok('Wire: no persisted message contains any bible content or a <book-bible> delimiter (the bible turn is wire-only)',
-      thread.messages.every((m) => !m.text.includes('<book-bible>') && !m.text.includes('lighthouse keeper')),
-      JSON.stringify(thread?.messages?.map((m) => m.text)));
+    ok('Wire: no message she sees or any persisted one contains any bible content or a <book-bible> delimiter (the bible turn is wire-only)',
+      shownLines.length >= 1 && shownLines.every((m) => !m[1].includes('<book-bible>') && !m[1].includes('lighthouse keeper')) && (thread?.messages ?? []).every((m) => !m.text.includes('<book-bible>') && !m.text.includes('lighthouse keeper')),
+      JSON.stringify(shownLines));
 
     // (d) Truncation: enough facts to exceed the 8000-char content cap.
     await freshProsePage(app, LAPTOP_W, 900);
