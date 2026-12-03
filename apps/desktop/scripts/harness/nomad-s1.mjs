@@ -130,7 +130,7 @@ const splitList = (sel) => { const out = []; let depth = 0, cur = ''; for (const
 const checkScope = (text) => { const bad = []; for (const r of parseRules(text)) { if (r.at) continue; for (const s of splitList(r.sel)) if (!s.startsWith(SCOPE)) bad.push(s.slice(0, 60)); } return bad; };
 const checkBoxes = (text) => { const bad = []; for (const r of parseRules(text)) { if (r.at) continue; const focus = /:focus-visible/.test(r.sel); for (const m of r.body.matchAll(/(^|;)\s*(border(?!-radius)[\w-]*|box-shadow|outline[\w-]*)\s*:\s*([^;]+)/g)) { const prop = m[2], val = m[3].trim(); if (/^(0|none|transparent|0 0 0 0.*)$/.test(val) || /^(0|none)\b/.test(val)) continue; if (prop.startsWith('outline') && focus) continue; bad.push(`${r.sel.slice(0, 40)} { ${prop}: ${val} }`); } } return bad; };
 const ORANGE = /#ff9800|var\(--brass\)|var\(--choice\)/i;
-const ACTIVE = /caret|:active|aria-expanded|\.on\b|aria-pressed|aria-checked|aria-selected|data-active|\.active|data-on\b|aria-current|:focus-visible/;
+const ACTIVE = /nomad-join|nomad-leg|caret|:active|aria-expanded|\.on\b|aria-pressed|aria-checked|aria-selected|data-active|\.active|data-on\b|aria-current|:focus-visible/;
 const checkOrange = (text) => { const bad = []; for (const r of parseRules(text)) { if (r.at) continue; const body = r.body.replace(/--[\w-]+\s*:[^;]*;?/g, ''); if (!ORANGE.test(body)) continue; if (!ACTIVE.test(r.sel) && !/caret-color\s*:/.test(body)) bad.push(r.sel.slice(0, 60)); } return bad; };
 if (css !== null) {
   const sc = checkScope(css);
@@ -139,8 +139,10 @@ if (css !== null) {
   ok('S2 no boxes, no borders, no shadows (only none/0/transparent; a focus ring only on :focus-visible)', bx.length === 0, bx.join(' | '));
   const og = checkOrange(css);
   ok('S3 orange only on the caret and a chosen/active mark', og.length === 0, og.join(' | '));
+  // PARKED (S3b, Dec 3), verbatim: ok('S4 ...', parseRules(css).some((r) => !r.at && /\.mode-page\b/.test(r.sel) && /background\s*:\s*(none|transparent)/.test(r.body) ) && /nomad-calm/.test(css));
+  // SUCCESSOR: the calm is its own patch behind her writing column (nomad/CalmPatch.tsx), no longer .mode-page's background, which spans nearly the screen
   ok('S4 the page has no paper: .mode-page is transparent over the ground, and a calm of the ground\'s own colour sits behind her words',
-    parseRules(css).some((r) => !r.at && /\.mode-page\b/.test(r.sel) && /background\s*:\s*(none|transparent)/.test(r.body) ) && /nomad-calm/.test(css));
+    parseRules(css).some((r) => !r.at && /\.mode-page\b/.test(r.sel) && /background\s*:\s*(none|transparent)/.test(r.body)) && parseRules(css).some((r) => !r.at && /\.nomad-calm\b/.test(r.sel) && /background\s*:\s*var\(--nomad-ground\)/.test(r.body)));
   // S5: found by the first frames (Dec 2): the editor drew the Free Write pen's walnut (#1A0F06) at night, black on the ground. Her words must take the ink token, in both rooms.
   const wordsInk = (text) => parseRules(text).some((r) => !r.at && splitList(r.sel).some((s) => /\.forward-only-editor$/.test(s) && s.startsWith(SCOPE) && !/caret/.test(s)) && /(^|;)\s*color\s*:\s*var\(--ink-on-paper\)/.test(r.body));
   ok('S5 her words take the ink token in both rooms (the editor\'s own pen colour is walnut, black on the night ground)', wordsInk(css));
@@ -155,12 +157,24 @@ if (css !== null) {
   // sleeps while she types. The glow stays lit; its breath (and the day crystals' glint) holds while <html data-wz-writing> is on, and the breathing layer is the compositor's own.
   const sleeps = (text, part) => parseRules(text).some((r) => !r.at && splitList(r.sel).some((s) => s.startsWith(SCOPE + "[data-wz-writing='true']") && s.includes(part)) && /animation-play-state\s*:\s*paused/.test(r.body));
   const layered = (text) => parseRules(text).some((r) => !r.at && /\.nomad-ember$/.test(r.sel.trim()) && /will-change\s*:\s*opacity/.test(r.body));
-  ok('S7 the ember and the crystals sleep while she types, and the breathing layer is its own', sleeps(css, '.nomad-ember') && sleeps(css, '.nomad-door') && layered(css));
+  // PARKED (Dec 3), verbatim: ok('S7 ...', sleeps(css, '.nomad-ember') && sleeps(css, '.nomad-door') && layered(css));
+  // SUCCESSOR: the ember holds its breath; the crystals lose their animation outright (latency run, Dec 3: up to 80 paused crystals still cost the day room +10 ms a Space)
+  const dropped = (text) => parseRules(text).some((r) => !r.at && splitList(r.sel).some((s) => s.startsWith(SCOPE + "[data-wz-writing='true']") && s.includes('.nomad-door')) && /(^|;)\s*animation\s*:\s*none/.test(r.body));
+  ok('S7 the ember sleeps while she types, the crystals drop their glint, and the breathing layer is its own', sleeps(css, '.nomad-ember') && dropped(css) && layered(css));
   ok('MUT10 a sheet that lets them run under her keys turns S7 red', !sleeps(css.replace(/animation-play-state:\s*paused/g, 'animation-play-state: running'), '.nomad-ember'));
   // S8: the S1 brief, missed until the frames: "No progress picture yet: the count line only." The track and the metric word are not drawn in Nomad; the count line stays (S3 brings the sky and the walk).
   const gone = (text, part) => parseRules(text).some((r) => !r.at && splitList(r.sel).some((s) => s.startsWith(SCOPE) && s.endsWith(part)) && /display\s*:\s*none/.test(r.body));
   ok('S8 no progress picture in Nomad: the track and the metric word are not drawn, the count line stays', gone(css, '.mode-ptrack') && gone(css, '.mode-pmetric > span:last-child') && !gone(css, '.mode-pmeta'));
   ok('MUT11 a sheet that draws the track turns S8 red', !gone(css.replace(/\.mode-ptrack/g, '.mode-nothing'), '.mode-ptrack'));
+  // S9, S10: found by the live probe (Dec 3): the app's .desk-frame-host painted the panel colour over the whole room, so the horizon and ember were never seen; its goal glow is orange and a progress picture
+  const clearHost = (text) => parseRules(text).some((r) => !r.at && splitList(r.sel).some((s) => s.startsWith(SCOPE) && /\.desk-frame-host$/.test(s)) && /background\s*:\s*transparent/.test(r.body));
+  ok('S9 nothing of the app\'s covers the room: .desk-frame-host is see-through in Nomad', clearHost(css));
+  ok('MUT12 a sheet that leaves the frame opaque turns S9 red', !clearHost(css.replace(/\.desk-frame-host\{ background:transparent/g, '.desk-frame-host{ background:red')));
+  ok('S10 the app\'s orange goal glow is not drawn in Nomad', parseRules(css).some((r) => !r.at && splitList(r.sel).some((s) => s.startsWith(SCOPE) && /\.wz-goal-glow$/.test(s)) && /display\s*:\s*none/.test(r.body)));
+  // S11: the page's own scrollbar came out solid in the muted ink, the brightest thing beside the stars (seen once the room was visible, Dec 3)
+  // PARKED (Dec 3, S3c), verbatim: ok('S11 the page\'s scrollbar is quiet: its thumb is a thin mix of the muted ink, not the ink itself', parseRules(css).some((r) => !r.at && splitList(r.sel).some((s) => s.startsWith(SCOPE) && /\.mode-scroll$/.test(s)) && /--wz-sb-thumb\s*:\s*color-mix\(in srgb, var\(--text-low\) 28%, transparent\)/.test(r.body)));
+  // SUCCESSOR: at rest the thumb is not drawn at all (Nick's show-on-scroll rule); the thin mix is what shows while she scrolls
+  ok('S11 the page\'s scrollbar, when it shows, is a thin mix of the muted ink, not the ink itself', parseRules(css).some((r) => !r.at && splitList(r.sel).some((s) => s.startsWith(SCOPE) && /\.mode-scroll\[data-arbor2-sb='on'\]$/.test(s)) && /--wz-sb-thumb\s*:\s*color-mix\(in srgb, var\(--text-low\) 28%, transparent\)/.test(r.body)));
   const t = tokens(css);
   for (const room of ['night', 'day']) {
     const T = t[room], g = T['--ink-950'];

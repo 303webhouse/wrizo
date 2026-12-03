@@ -21,8 +21,9 @@
 :root[data-flux3][data-theme='flux'] .wz-sliver-panel[data-open='true'][data-flux-hand]::after{ animation-name:flux-hand-run-left; }
 /* THE BEAM (Nick, Nov 30, the review plan section 5; flux-chrome.css): a menu with tabs draws its outline level with its tab row, so the line and the electron run there, through the gaps
    between the three boxes (the boxes stand above them) */
-:root[data-flux3][data-theme='flux'] :is(.wz-sliver-panel, .wz-tutor-panel)[data-open='true'][data-flux-hand][data-flux-tabs]::before{ top:33px; z-index:0; }
-:root[data-flux3][data-theme='flux'] :is(.wz-sliver-panel, .wz-tutor-panel)[data-open='true'][data-flux-hand][data-flux-tabs]::after{ top:31.5px; z-index:0; }
+/* A9 (Nick, Dec 2): it lies ON the outline's own top line - 34 px down (the tab row's 33 and the slide's 1 px border) and 1 px in at each end - so the top is one line that stops at the far side, on both menus alike */
+:root[data-flux3][data-theme='flux'] :is(.wz-sliver-panel, .wz-tutor-panel)[data-open='true'][data-flux-hand][data-flux-tabs]::before{ top:34px; margin:0 1px -1px; z-index:0; }
+:root[data-flux3][data-theme='flux'] :is(.wz-sliver-panel, .wz-tutor-panel)[data-open='true'][data-flux-hand][data-flux-tabs]::after{ top:32.5px; z-index:0; }
 @keyframes flux-hand-draw{ from{ transform:scaleX(0); } to{ transform:scaleX(1); } }
 @keyframes flux-hand-run-right{ from{ transform:translateX(-50%); } to{ transform:translateX(50%); } }
 @keyframes flux-hand-run-left{ from{ transform:translateX(50%); } to{ transform:translateX(-50%); } }

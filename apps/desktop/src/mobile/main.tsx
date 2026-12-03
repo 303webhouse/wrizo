@@ -11,6 +11,8 @@ import '@fontsource-variable/lora/wght-italic.css';
 import './mobile.css';
 import { initTheme } from '../store/theme';
 import { initThemePrefs } from '../store/themePrefs';
+import { initDress } from './dress';
+import { DRESS_FACES } from './dressFaces';
 import { Companion } from './Companion';
 
 export const DESK_MIN_WIDTH = 1100;
@@ -20,6 +22,7 @@ if (window.matchMedia(`(min-width: ${DESK_MIN_WIDTH}px)`).matches) {
 } else {
   initTheme();
   initThemePrefs();
+  initDress(DRESS_FACES);
   if ('serviceWorker' in navigator) {
     // the app's own files only, so the companion opens with no signal (public/m/sw.js)
     navigator.serviceWorker.register('/m/sw.js', { scope: '/m/' }).catch(() => { /* no helper: it still works with a signal */ });

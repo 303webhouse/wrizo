@@ -1192,6 +1192,8 @@ fluxGlitchSwitchName=Glitch mode
 # MOBILE-B (Nov 26) - the companion's words (src/mobile, /m/), in canonical/chrome.ts
 mobileDesk=Desk
 mobileOnDesk=On Your Desk
+mobileWrite=Write
+mobileDone=Done
 mobileLibrary=Library
 mobileDocs=Docs
 mobileProjects=Projects
@@ -1426,6 +1428,26 @@ guideProjBoardFifteenBeats=Fifteen Beats
 guideProjBoardMemoryMap=Memory Map
 guideProjBoardGrant=Grant
 guideProjBoardFunder=Funder's Guidelines
+templGroup=Title Templates
+templManuscript=Manuscript
+templBookTitle=Book Title
+templReportCover=Report Cover
+templCustom=Custom
+templApaStudent=APA Student
+templApaPro=APA Professional
+templChicago=Chicago Style
+templMla=MLA Heading and Title
+templShow=Show Templates
+templFTitle=Title
+templFSubtitle=Subtitle
+templFAuthor=Author
+templFName=Your Name
+templFAffiliation=School or Organization
+templFCourse=Course
+templFInstructor=Instructor
+templFDate=Date
+templFOrganization=Organization
+templFNote=Author Note
 guideProjPageColumn=Column 1
 guideProjPageSyllabus=Syllabus
 guideProjPageWeek=Week 1
@@ -1635,5 +1657,35 @@ tutorSaveToPlan=To the Plan
 tutorSaveToSources=To Sources
 tutorSavedNote=Saved.
 tutorYouName=You
+# FIX D10 (Fable, Dec 2, 12:56 pm): Flux for one sitting
+themeFluxSitting=Try Flux for one sitting
+themeFluxForGood=Flux opens for good at 1,000 words
+# TUTOR-B (Fable, Dec 2, 2:15 am): the "how this was written" note and its preview
+howWrittenTitle=How this was written
+howWrittenStarted=Started
+howWrittenImported=Brought in with Import
+howWrittenChanged=Last changed
+howWrittenSittings=Recorded sittings
+howWrittenStruck=Words struck out and kept
+howWrittenOwn=From the writer
+howWrittenLimit=This is what Wrizo recorded. It is a record, not proof: it cannot tell how each word got in, or what was written somewhere else.
+howWrittenOwnAsk=A line of your own (optional)
+howWrittenClose=Close
 # POLISH D8 (PANEL, Nick, Dec 1, 2:10 pm): Settings' "Rail names" switch
 settingsRailNames=Rail names
+# SCRIPT D7 (Fable, Dec 2, 3:00 am): Word (.docx) in the Publish view's Export row
+reorgPubWord=Word (.docx)
+# NOMAD S3c (Fable, Dec 3, 5:25 am): the sky’s three rows in the Themes panel
+themesSky=Stars and walk
+themesSkyHint=your progress, night and day
+themesCalm=Calm lifts
+themesCalmHint=for this sitting only
+themesCalmPointer=Pointer away
+themesCalmGoal=At the goal
+themesLastGoal=Last finished goal
+themesLastGoalHint=see its lines again
+themesLookUp=Look up
+# POLISH item 4 (Nick, Dec 2, A2): the back box's card
+backBoxTo=Back to {name}
+backBoxLast=Last places
+backBoxBoard=the board
