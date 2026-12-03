@@ -73,6 +73,20 @@ export function setTheme(theme: ThemeId): void {
   subs.forEach(fn => fn(current));
 }
 
+/** The theme chosen ON THIS DEVICE, or null when none ever was. */
+export function savedTheme(): ThemeId | null {
+  return themeChosen() ? load() : null;
+}
+
+/** WEAR a theme without choosing it (the phone follows the desk's, src/mobile/dress.ts): applied and followed like a pick, and NOTHING is saved on the device. null puts this device's own back. */
+export function wearTheme(theme: ThemeId | null): void {
+  const next = theme ?? load();
+  if (!isRegistered(next) || next === current) return;
+  current = next;
+  applyAttribute(current);
+  subs.forEach(fn => fn(current));
+}
+
 // Called once at app boot (main.tsx) — puts the attribute on <html> before
 // first paint-adjacent render so there is never a themeless flash.
 export function initTheme(): void {
