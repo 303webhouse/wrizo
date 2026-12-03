@@ -1,15 +1,17 @@
 import express, { Router, type NextFunction, type Request, type Response } from 'express';
 import { pool } from './db';
+import { env } from './env';
 import { requireAuth } from './auth';
 import { asyncHandler } from './asyncHandler';
 import { rateLimit } from './rateLimit';
 import { logError } from './logSafe';
-import { FILE_MAX_BYTES, RELEASE_AFTER_HOURS, fileGet, filePut, fileRemove, hasRoom, namedFileIds, type FileStore, type Reply } from './files';
+import { FILE_MAX_BYTES, RELEASE_AFTER_HOURS, fileGet, filePut, fileRemove, hasRoom, namedFileIds, storeHasRoom, type FileStore, type Reply } from './files';
 
 // THE FILE STORE, the routes and the SQL (the rules are files.ts's). PUT/GET/DELETE /api/file/:id, every one behind requireAuth and scoped to the session's own user id. The bytes go up raw
 // (Content-Type application/octet-stream, so the app's JSON reader never touches a file), with her file's name and type in X-File-Name (percent-encoded) and X-File-Type.
 
 const FILE_LOCK_KEY = 7240115;   // any one number; with her id's hash it makes one lock a writer
+const STORE_LOCK_KEY = 7240116;  // any other number; alone it makes one lock every writer shares
 
 export const sqlFileStore: FileStore = {
   async get(userId, id) {
@@ -27,6 +29,10 @@ export const sqlFileStore: FileStore = {
       if (have.rows[0]) { await client.query('rollback'); return have.rows[0].sha === file.sha ? 'same' : 'conflict'; }
       const used = await client.query(`select count(*)::int as n, coalesce(sum(size), 0)::float8 as total from stored_files where user_id = $1`, [userId]);
       if (!hasRoom(used.rows[0].n, used.rows[0].total, file.bytes.length)) { await client.query('rollback'); return 'full'; }
+      // the whole store's room: one upload at a time, anyone's, from here to the commit (always taken after her own lock, so the two never deadlock)
+      await client.query('select pg_advisory_xact_lock($1)', [STORE_LOCK_KEY]);
+      const all = await client.query(`select coalesce(sum(size), 0)::float8 as total from stored_files`);
+      if (!storeHasRoom(all.rows[0].total, file.bytes.length, env.filesTotalMaxMb * 1024 * 1024)) { await client.query('rollback'); return 'store-full'; }
       await client.query(`insert into stored_files (user_id, id, name, mime, size, sha, bytes) values ($1, $2, $3, $4, $5, $6, $7)`,
         [userId, file.id, file.name, file.mime, file.bytes.length, file.sha, Buffer.from(file.bytes)]);
       await client.query('commit');

@@ -6,7 +6,7 @@ import { sniffPicture } from './rail';
 // One table, `stored_files`, one row a file. A record of hers (a Page, a card, a Source) names a file with the string `file:<id>`; the id is made on her device.
 //   1. NEVER OVERWRITTEN. The same id and bytes again is a no-op; the same id with other bytes is refused.
 //   2. ONLY A PICTURE SHOWS. PNG, JPEG and WebP, by their own first bytes, are served inline; every other file comes down as an attachment of plain bytes, so an HTML or SVG file can never run.
-//   3. THE LIMITS ARE THE SERVER'S. A picture: 2 MB and 2560 px a side (the browser shrinks it first). Any other file: 10 MB. An account: 500 MB and 2,000 files.
+//   3. THE LIMITS ARE THE SERVER'S. A picture: 2 MB and 2560 px a side (the browser shrinks it first). Any other file: 10 MB. An account: 500 MB and 2,000 files. All accounts together: FILES_TOTAL_MAX_MB.
 //   4. HERS ONLY. Every statement is scoped by her session's user id, so another writer's id answers 404.
 // Not part of /sync. No database here: the SQL is behind FileStore (fileRoutes.ts), so these rules run unchanged in the browserless check (apps/desktop/scripts/harness/stored-files-unit.mjs).
 
@@ -25,8 +25,8 @@ const TYPE_RE = /^[a-z0-9][a-z0-9.+-]{0,60}\/[a-z0-9][a-z0-9.+-]{0,60}$/;
 export interface StoredFile { id: string; name: string; mime: string; sha: string; bytes: Uint8Array }
 export interface FileStore {
   get(userId: string, id: string): Promise<StoredFile | null>;
-  /** Keeps it if the id is free and the account has room, in one transaction. 'same': that id already holds these bytes. */
-  put(userId: string, file: StoredFile): Promise<'stored' | 'same' | 'conflict' | 'full'>;
+  /** Keeps it if the id is free and both the account and the whole store have room, in one transaction. 'same': that id already holds these bytes. */
+  put(userId: string, file: StoredFile): Promise<'stored' | 'same' | 'conflict' | 'full' | 'store-full'>;
   remove(userId: string, id: string): Promise<number>;
 }
 export interface Reply { status: number; json?: any; bytes?: Uint8Array; headers?: Record<string, string> }
@@ -90,6 +90,11 @@ export function hasRoom(files: number, bytes: number, adding: number): boolean {
   return files < ACCOUNT_MAX_FILES && bytes + adding <= ACCOUNT_MAX_BYTES;
 }
 
+/** The whole table's room, every account together. */
+export function storeHasRoom(total: number, adding: number, maxBytes: number): boolean {
+  return total + adding <= maxBytes;
+}
+
 const sha256Hex = (b: Uint8Array): string => createHash('sha256').update(b).digest('hex');
 const tooLarge = (limitBytes: number): Reply => ({ status: 413, json: { error: 'payload too large', limitBytes } });
 const BAD: Reply = { status: 400, json: { error: 'bad request' } };
@@ -114,6 +119,7 @@ export async function filePut(store: FileStore, userId: string, id: unknown, bod
   const result = await store.put(userId, file);
   if (result === 'conflict') return { status: 409, json: { error: 'that id holds another file' } };
   if (result === 'full') return { status: 507, json: { error: 'full', limitBytes: ACCOUNT_MAX_BYTES, limitFiles: ACCOUNT_MAX_FILES } };
+  if (result === 'store-full') return { status: 507, json: { error: 'store full' } };
   return { status: result === 'stored' ? 201 : 200, json: { id, name: file.name, mime, size: body.length, sha: file.sha } };
 }
 
