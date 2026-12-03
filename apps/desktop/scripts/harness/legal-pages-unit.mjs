@@ -9,6 +9,8 @@
 //   L7  the wiring: /privacy and /terms are plain routes (no sign-in needed); the create-account face carries the consent line with both links; Settings carries both links; the delete box says who to write to, only when there is an address
 //   L8  every new word is declared in the term list, the words and the declared-new file, and names no Write noun
 //   L11 the notice says sign-out asks the browser to forget its kept copies (it asks; not every browser obeys), and both sign-out routes of the server really send the header that asks it
+//   L12 every table that holds her rows (accountTables.ts) has words in the notice: a new table fails until someone has read the notice and named it here
+//   L13 the file store's words (Fable accepted the five, Dec 3, 7:08 am), tied to the code: what is kept of a file, that the three kinds of picture are redrawn before they are sent, that an unsent one waits, and that the download holds the files
 // Mutants (each asserted to have LANDED and to turn its own check red): ML1 a legal word in the text; ML2 an address in the text; ML3 a contact reader that returns whatever it is given; ML4 the kept-days fact changed to 7.
 // Run: node scripts/harness/legal-pages-unit.mjs   (from apps/desktop)
 import fs from 'node:fs';
@@ -41,7 +43,25 @@ const NAMES = {
   L9: 'L9 the notice names drawings and handwriting, and says what a stroke keeps (types/board.ts)',
   L10: 'L10 the notice covers everything the server adds to an account (migrate.ts), the words-written total and themes opened among it',
   L11: 'L11 the notice says sign-out asks the browser to forget its kept copies, and both of the server\'s sign-outs ask it',
+  L12: 'L12 every table that holds her rows has words in the notice (accountTables.ts)',
+  L13: 'L13 the notice says what is kept of a file, how a picture is redrawn, that an unsent one waits, and that the download holds her files',
 };
+// TRUST (Fable, Dec 3, 7:08 am): the words for the file store. A new table, a new column on stored_files, or a picture kind that is not redrawn fails here until the notice is read again.
+const ACCOUNT_TABLE_WORDS = {
+  users: 'Your account:', projects: 'your drafts, boards and plans', story_plans: 'your drafts, boards and plans', drafts: 'your drafts, boards and plans',
+  drawers: 'Your writing, and what goes with it', journal_entries: 'Your writing, and what goes with it', sessions_log: 'A short record of your writing sessions',
+  box_pictures: 'the pictures you add', tutor_notes: 'Notes the Tutor keeps for you', stored_files: 'A picture or file you add is kept in your account', alpha_events: 'The Alpha record',
+};
+const FILE_COLUMNS = ['user_id', 'id', 'name', 'mime', 'size', 'sha', 'bytes', 'created_at', 'unnamed_since'];
+const FILE_WORDS = [
+  'A picture or file you add is kept in your account, with its name, its kind, its size and when you added it.',
+  'A JPEG, PNG or WebP picture is redrawn on your device before it is sent. This leaves out what your camera noted in it, such as where it was taken.',
+  'Any other file is kept just as it is, with whatever is inside it.',
+  'A picture or file that cannot be sent yet waits there too, and goes when it can.',
+  'You get your writing, the pictures and files you added, and a copy of your account. A very large download comes in parts.',
+];
+const tablesSrc = srcR('apps/server/src/accountTables.ts') || '';
+const filesCoreSrc = srcD('store/filesCore.ts') || '';
 // TRUST (Fable, Dec 3, 7:51 am): his wording: sign-out "asks your browser to forget its kept copies", never that it always does.
 const authSrc = srcR('apps/server/src/auth.ts') || '';
 const accountSrc = srcR('apps/server/src/accountRoutes.ts') || '';
@@ -62,7 +82,7 @@ const STROKE_LOOK = ['eraser', 'tip', 'nib', 'ink', 'size', 'hex', 'alpha', 'pre
 const boardSrc = srcD('types/board.ts') || '';
 const fieldsOf = (src, name) => { const m = new RegExp(`export interface ${name} \\{([\\s\\S]*?)\\n\\}`).exec(src); return m ? [...m[1].replace(/\/\/[^\n]*/g, '').matchAll(/^\s*(\w+)\??:/gm)].map((x) => x[1]) : []; };
 
-function suite(factsSrc, textSrc, typesSrc = boardSrc, schemaSrc = migrateSrc, logoutSrc = authSrc) {
+function suite(factsSrc, textSrc, typesSrc = boardSrc, schemaSrc = migrateSrc, logoutSrc = authSrc, listSrc = tablesSrc, coreSrc = filesCoreSrc) {
   const R = {};
   const run = (k, fn) => { try { R[k] = fn(); } catch (e) { R[k] = { pass: false, detail: 'THREW ' + String(e.message).slice(0, 160) }; } };
   const F = load(factsSrc);
@@ -126,6 +146,27 @@ function suite(factsSrc, textSrc, typesSrc = boardSrc, schemaSrc = migrateSrc, l
     const server = { logout: asks(logoutSrc), delete: asks(accountSrc) };
     return { pass: said && server.logout === 1 && server.delete === 1, detail: J({ said, server }) };
   });
+  run('L12', () => {
+    const p = joined(T.PRIVACY);
+    const tables = [...listSrc.matchAll(/\{ table: '(\w+)', key: '\w+' \}/g)].map((m) => m[1]);
+    const unknown = tables.filter((x) => !(x in ACCOUNT_TABLE_WORDS));
+    const unsaid = tables.filter((x) => x in ACCOUNT_TABLE_WORDS && !p.includes(ACCOUNT_TABLE_WORDS[x]));
+    return { pass: tables.length >= 9 && unknown.length === 0 && unsaid.length === 0, detail: J({ tables: tables.length, unknown, unsaid }) };
+  });
+  run('L13', () => {
+    const p = joined(T.PRIVACY);
+    const unsaid = FILE_WORDS.filter((w) => !p.includes(w)).map((w) => w.slice(0, 40));
+    const made = /create table if not exists stored_files \(([\s\S]*?)primary key/.exec(schemaSrc)?.[1] ?? '';
+    const columns = [...made.matchAll(/^\s*(\w+)\s+\w+/gm)].map((m) => m[1]);
+    const code = {
+      columns: J([...columns].sort()) === J([...FILE_COLUMNS].sort()),
+      kinds: coreSrc.includes("export type PictureKind = 'image/png' | 'image/jpeg' | 'image/webp';"),
+      redrawn: /if \(kind\) \{\s*const shrunk = await deps\.shrink\(file, kind\)/.test(coreSrc),
+      waits: coreSrc.includes("if (verdict === 'wait') return { sent: false };"),
+      download: /server\?\.tables\.stored_files/.test(srcD('store/accountExport.ts') || '') && /ARCHIVE_LIMIT/.test(srcD('store/fileArchives.ts') || ''),
+    };
+    return { pass: unsaid.length === 0 && Object.values(code).every(Boolean), detail: J({ unsaid: unsaid.length, code }) };
+  });
   return R;
 }
 
@@ -133,7 +174,7 @@ const NEW_KEYS = ['authConsentLead', 'authConsentTerms', 'authConsentAnd', 'auth
 const factsSrc = srcD('store/legalFacts.ts'); const textSrc = srcD('store/legalText.ts'); const contactSrc = srcD('store/contact.ts');
 if (!factsSrc || !textSrc || !contactSrc) {
   for (const k of Object.keys(NAMES)) ok(NAMES[k], false, 'store/legalFacts.ts, legalText.ts or contact.ts missing');
-  for (const n of ['L6 the contact: a plain address in, everything else is nothing', 'L7 the wiring: routes, consent line, Settings links, the delete box', 'L8 every new word is declared in three places and names no Write noun', 'ML1 (mutant) a legal word is flagged (LANDED)', 'ML2 (mutant) an address in the text is flagged (LANDED)', 'ML3 (mutant) a contact reader that returns whatever it is given is flagged (LANDED)', 'ML4 (mutant) the kept-days fact changed to 7 is flagged (LANDED)', 'ML5 (mutant) a stroke that starts keeping a new thing is flagged (LANDED)', 'ML6 (mutant) an account that starts keeping a new thing is flagged (LANDED)', 'ML7 (mutant) a sign-out that stops asking is flagged (LANDED)']) ok(n, false, 'files missing');
+  for (const n of ['L6 the contact: a plain address in, everything else is nothing', 'L7 the wiring: routes, consent line, Settings links, the delete box', 'L8 every new word is declared in three places and names no Write noun', 'ML1 (mutant) a legal word is flagged (LANDED)', 'ML2 (mutant) an address in the text is flagged (LANDED)', 'ML3 (mutant) a contact reader that returns whatever it is given is flagged (LANDED)', 'ML4 (mutant) the kept-days fact changed to 7 is flagged (LANDED)', 'ML5 (mutant) a stroke that starts keeping a new thing is flagged (LANDED)', 'ML6 (mutant) an account that starts keeping a new thing is flagged (LANDED)', 'ML7 (mutant) a sign-out that stops asking is flagged (LANDED)', 'ML8 (mutant) a new table of hers is flagged (LANDED)', 'ML9 (mutant) a picture sent without being redrawn is flagged (LANDED)', 'ML10 (mutant) a file that starts keeping a new thing is flagged (LANDED)']) ok(n, false, 'files missing');
 } else {
   const R = suite(factsSrc, textSrc);
   for (const k of Object.keys(NAMES)) ok(NAMES[k], R[k].pass, R[k].detail);
@@ -177,6 +218,12 @@ if (!factsSrc || !textSrc || !contactSrc) {
   ok('ML6 (mutant) an account that starts keeping a new thing: L10 turns red (LANDED)', suite(factsSrc, textSrc, boardSrc, wider).L10.detail.includes('favourite_pen'), J({ turnedRed: 'L10' }));
   const quiet = authSrc.replace(`res.setHeader('Clear-Site-Data', '"cache"');`, '');
   ok('ML7 (mutant) a sign-out that stops asking: L11 turns red (LANDED)', quiet !== authSrc && suite(factsSrc, textSrc, boardSrc, migrateSrc, quiet).L11.pass === false, J({ turnedRed: 'L11' }));
+  const more = tablesSrc.replace("{ table: 'users', key: 'id' },", "{ table: 'users', key: 'id' },\n  { table: 'pen_pals', key: 'user_id' },");
+  ok('ML8 (mutant) a new table of hers: L12 turns red (LANDED)', more !== tablesSrc && suite(factsSrc, textSrc, boardSrc, migrateSrc, authSrc, more).L12.detail.includes('pen_pals'), J({ turnedRed: 'L12' }));
+  const raw = filesCoreSrc.replace('await deps.shrink(file, kind)', 'Promise.resolve({ blob: file })');
+  ok('ML9 (mutant) a picture sent without being redrawn: L13 turns red (LANDED)', raw !== filesCoreSrc && suite(factsSrc, textSrc, boardSrc, migrateSrc, authSrc, tablesSrc, raw).L13.detail.includes('"redrawn":false'), J({ turnedRed: 'L13' }));
+  const wide = migrateSrc.replace('unnamed_since timestamptz,', 'unnamed_since timestamptz,\n       taken_at text,');
+  ok('ML10 (mutant) a file that starts keeping a new thing: L13 turns red (LANDED)', wide !== migrateSrc && suite(factsSrc, textSrc, boardSrc, wide).L13.detail.includes('"columns":false'), J({ turnedRed: 'L13' }));
   // ML3 on the contact reader
   if (!contactSrc.includes('return isAddress(raw) ? raw : null;')) ok('ML3 (mutant) a contact reader that returns whatever it is given is flagged (LANDED)', false, 'mutation point not found');
   else { let rm; try { rm = await contactSuite(load(contactSrc.replace('return isAddress(raw) ? raw : null;', 'return (raw as string) ?? null;'))); } catch (e) { rm = { pass: false }; } ok('ML3 (mutant) a contact reader that returns whatever it is given is flagged: L6 turns red (LANDED)', rm.pass === false, ''); }
