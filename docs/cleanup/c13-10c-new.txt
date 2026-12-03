@@ -1689,3 +1689,5 @@ themesLookUp=Look up
 backBoxTo=Back to {name}
 backBoxLast=Last places
 backBoxBoard=the board
+# Flux's own noun for it (Fable, Dec 3 8:55 am)
+backBoxBoard@flux=the circuit
