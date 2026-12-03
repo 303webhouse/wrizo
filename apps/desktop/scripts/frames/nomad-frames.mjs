@@ -43,6 +43,8 @@ const press = async (app, selector) => {
 const ORCHARD = Array.from({ length: 30 }, (_, i) => ['the orchard held its light and the old trees stood', 'she walked among the branches and counted the roots', 'a leaf turned over in the grove while the evening came'][i % 3]).join(' ');
 const words = (n) => ORCHARD.split(' ').slice(0, n).join(' ') + '.';
 async function skyPage(app, ctx, count) {
+  // the driver pins every flourish OFF unless a file asks (runtime-verify.mjs, read per request): the sky is Nomad's flourish, so these screens ask. In the app it is on by default.
+  process.env.WS_FLOURISH = '1';
   await intoNomad(app, ctx);
   await app.evalJs("window.wrizoSetWritingGoal({ n: 200, unit: 'words' })");
   await app.evalJs(`window.wrizoCreateJournalPage(${JSON.stringify({ id: 'nomad-sky', text: words(count), createdAt: '2026-04-01T00:00:00.000Z', origin: 'loose', source: 'page' })})`);
