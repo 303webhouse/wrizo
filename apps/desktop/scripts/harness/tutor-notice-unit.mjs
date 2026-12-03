@@ -30,6 +30,7 @@ const CODE = {
   tutorTsx: rd('apps/desktop/src/components/Tutor.tsx'), assemble: rd('apps/desktop/src/components/tutor/assemble.ts'), api: rd('apps/desktop/src/store/api.ts'), walkAsk: rd('apps/desktop/src/reorg/walk/walkAsk.ts'),
   server: rd('apps/server/src/tutor.ts'), prompts: rd('apps/server/src/tutorPrompts.ts'), sync: rd('apps/server/src/sync.ts'), notes: rd('apps/server/src/tutorNotesRoutes.ts'),
   talk: rd('apps/desktop/src/store/tutorTalk.ts'), save: rd('apps/desktop/src/store/tutorSave.ts'), types: rd('apps/desktop/src/types/tutor.ts'),
+  gate: rd('apps/server/src/noAiGate.ts'), index: rd('apps/server/src/index.ts'), chrome: rd('apps/desktop/src/store/lexicon/canonical/chrome.ts'),
 };
 // every other server file, to prove the model is called from tutor.ts alone
 const serverDir = new URL('../../../server/src/', import.meta.url);
@@ -73,7 +74,7 @@ function words(code) {
       sprint: `the last ${NUMBER_WORDS[f.seen] ?? '__no count__'} prompts`, 'sprint-none': 'None of your writing goes', anthropic: 'Anthropic',
     },
     kept: {
-      'kept-feedback': 'Feedback you ask for about your writing is kept with that page', 'kept-old': 'Talks from before December 2, 2026 are still kept', 'kept-facts': 'story facts you save',
+      'kept-feedback': 'Feedback you ask for about your writing is kept with that page', 'kept-old': 'Talks from December 2, 2026 or earlier may still be kept', 'kept-facts': 'story facts you save',
       'kept-notes': 'notes you let the Tutor keep', 'kept-mark': 'how far the Tutor has read', 'saved-talk': 'press to save it',
     },
   };
@@ -121,6 +122,17 @@ function suite(code, privacy, terms) {
     const t = terms.includes('passing what a feature needs to the service that makes it work, as the Privacy notice describes') && !terms.includes('the part you choose');
     return { pass: gone && t, detail: J({ gone, terms: t }) };
   });
+  // the No AI line is a promise the SERVER keeps: its gate must name both doors, stand in front of the Tutor's routes, and close when her record cannot be read; the notice names the switch by its own word
+  run('S6', () => {
+    const doors = (/NO_AI_DOORS[^=]*=\s*\[([^\]]*)\]/.exec(code.gate || '')?.[1] ?? '').match(/'[^']+'/g)?.map((d) => d.slice(1, -1)).sort() ?? [];
+    const routes = [...(code.server || '').matchAll(/tutorRouter\.post\('([^']+)'/g)].map((m) => m[1]).sort();
+    const gateAt = (code.index || '').indexOf("app.use('/api', noAiGate);"); const routerAt = (code.index || '').indexOf("app.use('/api', tutorRouter);");
+    const front = gateAt >= 0 && routerAt > gateAt;
+    const closed = /let said = true;/.test(code.gate || '') && /catch \{ said = true; \}/.test(code.gate || '');
+    const name = /settingsNoAi:\s*'([^']+)'/.exec(code.chrome || '')?.[1];
+    const said = !!name && privacy.includes(`Settings has a ${name} switch, and with it on none of this is sent.`);
+    return { pass: J(doors) === J(routes) && doors.length === 2 && front && closed && said, detail: J({ doors, front, closed, name, said }) };
+  });
   return { R, w };
 }
 
@@ -135,6 +147,7 @@ const NAMES = {
   S3: 'S3 the notice names every thing that is sent',
   S4: 'S4 the notice names every thing that is kept',
   S5: 'S5 the wrong sentences are gone and the Terms match',
+  S6: 'S6 the No AI line is true: the gate names both doors, stands in front of them, closes on doubt, and the notice says so by the switch\'s own word',
 };
 const { R, w } = suite(CODE, privacy, terms);
 for (const k of Object.keys(NAMES)) ok(NAMES[k], R[k].pass, R[k].detail);
@@ -154,6 +167,12 @@ const codeMut = (name, file, from, to, key) => {
 };
 codeMut('MC1 (mutant) a new server wrapper nobody listed: S2 turns red (LANDED)', 'server', 'content: wrapNotes(noteLines)', 'content: wrapTitles(noteLines)', 'S2');
 codeMut('MC2 (mutant) a new key in the chat request: S2 turns red (LANDED)', 'api', 'theme: tutorThemeName(),\n    });', 'theme: tutorThemeName(),\n      titles: [],\n    });', 'S2');
+{
+  const line = 'Settings has a No AI switch, and with it on none of this is sent.';
+  ok('M-no-ai (mutant) the No AI line dropped from the notice: S6 turns red (LANDED)', privacy.includes(line) && suite(CODE, privacy.split(line).join(''), terms).R.S6.pass === false, privacy.includes(line) ? '' : 'words not in the notice');
+}
+codeMut('MC4 (mutant) the gate lets one door by: S6 turns red (LANDED)', 'gate', "'/tutor/chat', '/tutor/sprint-prompt'", "'/tutor/chat'", 'S6');
+codeMut('MC5 (mutant) the gate mounted behind the routes: S6 turns red (LANDED)', 'index', "app.use('/api', noAiGate);", '', 'S6');
 codeMut('MC3 (mutant) a third model call: S1 turns red (LANDED)', 'server', 'const askModel = () => client().messages.create({', 'const extra = () => client().messages.create({}); const askModel = () => client().messages.create({', 'S1');
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.detail ? `  [${String(c.detail).slice(0, 320)}]` : ''}`);

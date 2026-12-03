@@ -43,8 +43,10 @@ export const PRIVACY: LegalDoc = {
         "The Guide's walk. When you ask for help with a step, Anthropic gets your note for that step and what you type there. It also gets the name of the structure and of the step, the kind of work, the step's question and explanation, and the names of the steps around it.",
         'Writing prompts. When you ask the Tutor for one, Anthropic gets the last three prompts it gave you, so it does not repeat itself. None of your writing goes with that.',
         `With these go our own instructions to the Tutor, which change a little with your theme. Anthropic's terms for apps built on it say it does not train its models on what we send, and that it deletes what we send from its own systems within ${F.aiDeletesWithinDays} days. It may keep something longer only where it has to, to enforce its safety rules or to follow the law. If you use none of these, nothing is sent to Anthropic.`,
+        // the switch's own word (lexicon settingsNoAi); the promise is the server's gate (noAiGate.ts), which tutor-notice-unit.mjs ties to this line
+        'Settings has a No AI switch, and with it on none of this is sent.',
         // WHAT WE KEEP of it: the page's thread (journal_entries.tutor, synced), the Project's story facts (projects.tutor), the kept notes (tutor_notes)
-        'Feedback you ask for about your writing is kept with that page, in your account. Other talk with the Tutor is no longer saved, unless you press to save it into your writing. Talks from before December 2, 2026 are still kept with their pages.',
+        'Feedback you ask for about your writing is kept with that page, in your account. Other talk with the Tutor is no longer saved, unless you press to save it into your writing. Talks from December 2, 2026 or earlier may still be kept with their pages.',
         'We also keep the story facts you save for a Project, any notes you let the Tutor keep, and a note of how far the Tutor has read each page.',
         // PROMISE (needs Nick's yes): not sold, no ads
         'Nobody else. We do not sell your information, and we do not show ads.',
