@@ -1,5 +1,5 @@
 import type { MutableRefObject } from 'react';
-import { darkSheetInk, inkColor, nearestNib, nibWidth, renderStroke } from '../../store/ink';
+import { darkSheetInk, inkColor, nearestNib, nibWidth, renderStroke, strokeColor } from '../../store/ink';
 import type { Stroke, StrokePoint } from '../../types';
 import { inkOriginY, paintBox, paintCommitted, syncCanvas, type InkPen } from '../InkStratum';
 import { inMargin, outsideColumn, paintMargins, paperOf } from './inkMargins';
@@ -12,6 +12,7 @@ export interface CaptureHost {
   committedRef: MutableRefObject<HTMLCanvasElement | null>;
   activeRef: MutableRefObject<HTMLCanvasElement | null>;
   ringRef: MutableRefObject<HTMLDivElement | null>;
+  dotRef: MutableRefObject<HTMLDivElement | null>;
   strokesRef: MutableRefObject<Stroke[]>;
   activeStrokeRef: MutableRefObject<Stroke | null>;
   drawingRef: MutableRefObject<boolean>;
@@ -23,12 +24,19 @@ export interface CaptureHost {
   stepRef: MutableRefObject<(before: Stroke[], after: Stroke[]) => void>;
 }
 
+// VISUAL 1b.1 - SMOOTHING is done as the points are taken, so nothing already drawn ever moves: a step shorter than this (painted px) is only partly followed, which calms a shaky hand; a longer,
+// deliberate step is taken exactly. The stroke still ends where she lifts.
+const SMOOTH_PX = 12;
+const SMOOTH_MIN = 0.35;
+
 export function attachCapture(h: CaptureHost): () => void {
-  const { sheet, committedRef, activeRef, ringRef, strokesRef, activeStrokeRef, drawingRef, captureRectRef, penSeenRef, penRef, eraserArmedRef, onCommitRef, stepRef } = h;
+  const { sheet, committedRef, activeRef, ringRef, dotRef, strokesRef, activeStrokeRef, drawingRef, captureRectRef, penSeenRef, penRef, eraserArmedRef, onCommitRef, stepRef } = h;
 
   // The pointer that started the current stroke, or -1. Per-attach state in a
   // closure, because the listeners below are attached once per permission.
   let activeId = -1;
+  let activeType = '';                      // what that pointer is: a finger's stroke gives way to a pen (a resting hand)
+  let lifted: StrokePoint | null = null;   // where the pointer really is: the stroke's end when she lifts
 
   const normPoint = (e: PointerEvent): StrokePoint => {
     const rect = captureRectRef.current ?? sheet.getBoundingClientRect();
@@ -95,6 +103,9 @@ export function attachCapture(h: CaptureHost): () => void {
   };
 
   const onDown = (e: PointerEvent) => {
+    // VISUAL 1b.1 - A RESTING HAND: a pen arriving drops the stroke a finger had begun; a finger arriving during any stroke is the hand, and is ignored
+    if (e.pointerType === 'pen' && drawingRef.current && activeType === 'touch') cancelStroke();
+    if (e.pointerType === 'touch' && drawingRef.current) return;
     if (!draws(e)) return; // falls through to the page — finger scroll
     // The on-sheet ink controls (undo) are real buttons; a press on one is
     // not a stroke. Same guard the Journal carries for its own.
@@ -121,6 +132,8 @@ export function attachCapture(h: CaptureHost): () => void {
     if (ac) { const box = paintBox(sheet, captureRectRef.current); syncCanvas(ac, box.width, box.height); }
     drawingRef.current = true;
     activeId = e.pointerId;   // only THIS pointer may drive or end the stroke
+    activeType = e.pointerType;
+    lifted = null;
     // the toggle is the guaranteed path; the eraser tip (buttons bit 32) is a bonus; the barrel button is left unread [InkStratum §9]
     const hwErase = (e.buttons & 32) !== 0;
     const p = penRef.current;
@@ -147,7 +160,15 @@ export function attachCapture(h: CaptureHost): () => void {
     if (!drawingRef.current || e.pointerId !== activeId) return;
     e.preventDefault();
     e.stopPropagation();
-    activeStrokeRef.current?.points.push(normPoint(e));
+    const stroke = activeStrokeRef.current;
+    if (stroke) {
+      const raw = normPoint(e), last = stroke.points[stroke.points.length - 1];
+      lifted = raw;
+      // an eraser rubs exactly where it is put; ink is calmed
+      const far = Math.hypot(raw.x - last.x, raw.y - last.y) * (captureRectRef.current?.width || 1);
+      const k = stroke.eraser ? 1 : Math.min(1, Math.max(SMOOTH_MIN, far / SMOOTH_PX));
+      stroke.points.push(k >= 1 ? raw : { ...raw, x: last.x + (raw.x - last.x) * k, y: last.y + (raw.y - last.y) * k });
+    }
     paintActive();
   };
 
@@ -166,6 +187,10 @@ export function attachCapture(h: CaptureHost): () => void {
     const stroke = activeStrokeRef.current;
     activeStrokeRef.current = null;
     try { sheet.releasePointerCapture(e.pointerId); } catch { /* */ }
+    // the smoothed line lags a little: it is carried to where she lifted
+    const tail = stroke?.points[stroke.points.length - 1];
+    if (stroke && tail && lifted && Math.hypot(lifted.x - tail.x, lifted.y - tail.y) * (captureRectRef.current?.width || 1) > 0.5) stroke.points.push(lifted);
+    lifted = null;
     if (stroke && stroke.points.length > 0) {
       const before = strokesRef.current;
       const next = [...before, stroke];
@@ -207,7 +232,25 @@ export function attachCapture(h: CaptureHost): () => void {
   // Render-only: bubble-phase, PASSIVE, never intercepts input or changes
   // capture behaviour; positioned imperatively (not React state) so a
   // pointermove never costs a render.
+  const placeDot = (e: PointerEvent) => {
+    // VISUAL 1b.1 - THE DOT: where the stroke will land, the pen's own width and colour; for a pen or a mouse (a finger has no hover), never with the eraser in hand (its ring says that)
+    const dot = dotRef.current;
+    if (!dot) return;
+    if (eraserArmedRef.current || e.pointerType === 'touch') { dot.style.display = 'none'; return; }
+    const rect = sheet.getBoundingClientRect(), box = paintBox(sheet, rect), p = penRef.current;
+    const sc = sheet.offsetWidth > 0 ? rect.width / sheet.offsetWidth : 1;
+    const size = Math.max(3, (p.size ?? nibWidth(p.tip, p.nib)) / (box.scale || 1));
+    dot.style.display = 'block';
+    dot.style.width = `${size}px`;
+    dot.style.height = `${size}px`;
+    dot.style.background = strokeColor({ points: [], ink: p.ink, hex: p.hex }, inkColor(), darkSheetInk(sheet));
+    dot.style.left = `${(e.clientX - rect.left) / (sc || 1)}px`;
+    dot.style.top = `${(e.clientY - rect.top) / (sc || 1)}px`;
+  };
   const onHover = (e: PointerEvent) => {
+    // a pen seen hovering is a pen in the room: the finger's stroke under way was her hand
+    if (e.pointerType === 'pen') { penSeenRef.current = true; if (drawingRef.current && activeType === 'touch') cancelStroke(); }
+    placeDot(e);
     const ring = ringRef.current;
     if (!ring) return;
     if (!eraserArmedRef.current) { ring.style.display = 'none'; return; }
@@ -219,7 +262,7 @@ export function attachCapture(h: CaptureHost): () => void {
     ring.style.left = `${(e.clientX - rect.left) / (sc || 1)}px`;
     ring.style.top = `${(e.clientY - rect.top) / (sc || 1)}px`;
   };
-  const onLeave = () => { const ring = ringRef.current; if (ring) ring.style.display = 'none'; };
+  const onLeave = () => { const ring = ringRef.current; if (ring) ring.style.display = 'none'; if (dotRef.current) dotRef.current.style.display = 'none'; };
 
   // ITEM 126 — WHERE EACH LISTENER LIVES, AND WHY THAT MOVED.
   // The PRESS stays on the sheet: whether a stroke begins is a question about
@@ -238,6 +281,7 @@ export function attachCapture(h: CaptureHost): () => void {
   // INK REACHES THE PAPER'S EDGE (Nov 30): a press in the paper's margins is outside the sheet, so it is heard on the paper
   const paper = paperOf(sheet);
   const onPaperDown = (e: PointerEvent) => { if (inMargin(sheet, e)) onDown(e); };
+  const onPaperHover = (e: PointerEvent) => { if (inMargin(sheet, e)) onHover(e); };
   paper?.addEventListener('pointerdown', onPaperDown, opts);
   window.addEventListener('pointermove', onMove, opts);
   window.addEventListener('pointerup', onUp, opts);
@@ -246,7 +290,12 @@ export function attachCapture(h: CaptureHost): () => void {
   const hoverOpts = { passive: true } as const;
   sheet.addEventListener('pointermove', onHover, hoverOpts);
   sheet.addEventListener('pointerleave', onLeave, hoverOpts);
+  paper?.addEventListener('pointermove', onPaperHover, hoverOpts);
+  paper?.addEventListener('pointerleave', onLeave, hoverOpts);
   return () => {
+    paper?.removeEventListener('pointermove', onPaperHover);
+    paper?.removeEventListener('pointerleave', onLeave);
+    onLeave();
     sheet.removeEventListener('pointerdown', onDown, opts);
     paper?.removeEventListener('pointerdown', onPaperDown, opts);
     window.removeEventListener('pointermove', onMove, opts);

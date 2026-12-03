@@ -115,6 +115,7 @@ export function InkStratum({ permission, sheetRef, strokes, onCommit, pen, erase
   const committedRef = useRef<HTMLCanvasElement | null>(null);
   const activeRef = useRef<HTMLCanvasElement | null>(null);
   const ringRef = useRef<HTMLDivElement | null>(null);
+  const dotRef = useRef<HTMLDivElement | null>(null);   // VISUAL 1b.1: where the next stroke will land
   const strokesRef = useRef<Stroke[]>(strokes);
   const activeStrokeRef = useRef<Stroke | null>(null);
   const drawingRef = useRef(false);
@@ -196,6 +197,7 @@ export function InkStratum({ permission, sheetRef, strokes, onCommit, pen, erase
   // next pointermove) — J2's own rule.
   useEffect(() => {
     if ((!eraserArmed || permission !== 'edit') && ringRef.current) ringRef.current.style.display = 'none';
+    if ((eraserArmed || permission !== 'edit') && dotRef.current) dotRef.current.style.display = 'none';
   }, [eraserArmed, permission]);
 
   const kit = useInkKit();
@@ -210,7 +212,7 @@ export function InkStratum({ permission, sheetRef, strokes, onCommit, pen, erase
       .then(({ attachCapture }) => {
         if (gone) return;
         detach = attachCapture({
-          sheet, committedRef, activeRef, ringRef, strokesRef, activeStrokeRef, drawingRef, captureRectRef, penSeenRef, penRef, eraserArmedRef, onCommitRef, stepRef,
+          sheet, committedRef, activeRef, ringRef, dotRef, strokesRef, activeStrokeRef, drawingRef, captureRectRef, penSeenRef, penRef, eraserArmedRef, onCommitRef, stepRef,
         });
       })
       .catch(() => { /* the next INK open tries again */ });
@@ -460,6 +462,7 @@ export function InkStratum({ permission, sheetRef, strokes, onCommit, pen, erase
           border: '1.5px solid var(--ink-on-paper-low)', pointerEvents: 'none',
         }}
       />
+      <div ref={dotRef} className="ink-dot" aria-hidden="true" style={{ position: 'absolute', display: 'none', borderRadius: '50%', transform: 'translate(-50%, -50%)', boxShadow: '0 0 0 1px var(--paper, #fff)', pointerEvents: 'none' }} />
       {/* ITEM 126 B4 — offered under `edit` (a stroke to reverse) and `movable`
           (a move to reverse), never under `inert`: Free Write's TEXT half is
           forward-only and has nothing of its own to undo, which is what
