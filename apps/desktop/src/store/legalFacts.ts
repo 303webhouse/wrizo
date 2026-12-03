@@ -12,6 +12,8 @@ export const LEGAL_FACTS = {
   minPassword: 8,
   cookieDays: 30,
   adultAge: 18,
+  // how much of a page the Tutor reads on its first message about it (components/tutor/assemble.ts DELTA_TOKEN_CAP * CHARS_PER_TOKEN_APPROX); tutor-notice-unit.mjs ties it to the code
+  tutorFirstReadChars: 16000,
   aiDeletesWithinDays: 30,
   aiDeletesWithinDaysSource: "Anthropic's privacy center (privacy.claude.com), 'How do you handle data from the API': API inputs and outputs are deleted from its backend within 30 days, longer only to enforce its usage policy or the law; its commercial terms (anthropic.com/legal/commercial-terms): it may not train models on customer content. Checked Dec 2, 2026.",
 } as const;
