@@ -165,7 +165,8 @@ await withHarness(async (app) => {
     await app.typeKeys(' and still it burned');
     await sleep(1700);
     const typing = await ev(HID), boxes1 = await ev(BOXES);
-    await app.mouseMove(40, 40); await app.mouseMove(220, 160);
+    // she stops: the chrome comes back on a deliberate reach (a rest at the window's edge, components/useChromeDissolve.ts), not on a passing move
+    await app.mouseMove(300, 300); await app.mouseMove(20, 300);
     await sleep(1800);
     const back = await ev(HID);
     ok(`Flux ${w} S4: the switch hides when she starts writing (the checkpoint boxes stay) and comes back when she stops`, corner(rest) && boxes0 && !!typing && typing.opacity === 0 && typing.taps === 'none' && boxes1 && !!back && back.opacity === 1, { sw: rest.sw, boxes: [boxes0, boxes1], typing, back });
