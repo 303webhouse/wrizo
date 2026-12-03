@@ -78,11 +78,17 @@ async function run(anon) {
     //>    && a.text.includes('Wrizo rewards writing.') && a.text.includes('Your first 100 words open your desk.') && a.text.includes('More themes open as you keep going.')
     //>    && J(names) === J(['Start in Arbor', 'Start in Machina']) && a.focus === 'Start in Arbor' && a.text.includes('Start in Arbor ›') && a.text.includes('Start in Machina ›')
     //>    && a.text.includes('At 1,000 words') && /Fugue/.test(a.text) && (a.text.match(/Not yet available/g) || []).length === 2 && !/Volant/i.test(a.text) && !/fugue state/i.test(a.text), J(a));
-    ok(`C1 [successor] [${who}] the first Write shows the chooser with its words, two tiles named for their themes, the first focused, and the three shut ones`,
+    // PARKED, NOT DELETED (FIX, Dec 2; Nick's D11: the greyed Nomad and Fugue tiles are not drawn). The old lines, verbatim, then the successor.
+    //>  ok(`C1 [successor] [${who}] the first Write shows the chooser with its words, two tiles named for their themes, the first focused, and the three shut ones`,
+    //>    a.open && a.role === 'dialog' && a.text.includes("Pick where you'll write.") && a.text.includes('Each theme changes everything around your words: the room, the menus, the way your progress shows. Switch whenever you like; your writing comes with you.') && !/names of things/i.test(a.text)
+    //>    && a.text.includes('Wrizo rewards writing.') && a.text.includes('Your first 100 words open the menus.') && !/your desk/i.test(a.text) && a.text.includes('More themes open as you keep going.')
+    //>    && J(names) === J(['Start in Arbor', 'Start in Machina']) && a.focus === 'Start in Arbor' && a.text.includes('Start in Arbor ›') && a.text.includes('Start in Machina ›')
+    //>    && a.text.includes('At 1,000 words') && /Fugue/.test(a.text) && (a.text.match(/Not yet available/g) || []).length === 2 && !/Volant/i.test(a.text) && !/fugue state/i.test(a.text), J(a));
+    ok(`C1 [D11 successor] [${who}] the first Write shows the chooser with its words, two tiles named for their themes, the first focused, and Flux the one shut tile`,
       a.open && a.role === 'dialog' && a.text.includes("Pick where you'll write.") && a.text.includes('Each theme changes everything around your words: the room, the menus, the way your progress shows. Switch whenever you like; your writing comes with you.') && !/names of things/i.test(a.text)
       && a.text.includes('Wrizo rewards writing.') && a.text.includes('Your first 100 words open the menus.') && !/your desk/i.test(a.text) && a.text.includes('More themes open as you keep going.')
       && J(names) === J(['Start in Arbor', 'Start in Machina']) && a.focus === 'Start in Arbor' && a.text.includes('Start in Arbor ›') && a.text.includes('Start in Machina ›')
-      && a.text.includes('At 1,000 words') && /Fugue/.test(a.text) && (a.text.match(/Not yet available/g) || []).length === 2 && !/Volant/i.test(a.text) && !/fugue state/i.test(a.text), J(a));
+      && a.text.includes('At 1,000 words') && !/Fugue/.test(a.text) && !/Not yet available/.test(a.text) && !/Nomad/.test(a.text) && !/Volant/i.test(a.text) && !/fugue state/i.test(a.text), J(a));
 
     await key('Tab', 'Tab', 9); await key('Tab', 'Tab', 9); await key('Tab', 'Tab', 9);
     const t = await S();
@@ -144,8 +150,11 @@ async function run(anon) {
             const locked = [...d.querySelectorAll('[data-locked-tile] .wz-theme-wm, [data-locked-tile] .wz-chooser-fugue')].map((e) => { const s = getComputedStyle(e), a = lum(s.color); return { o: Number(s.opacity), f: s.filter, c: Math.round(100 * (Math.max(a, g) + 0.05) / (Math.min(a, g) + 0.05)) / 100 }; });
             return { art, locked, inside: parts.every((r) => r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 0.5 && r.bottom <= innerHeight + 0.5), n: parts.length, scroll: d.scrollHeight - d.clientHeight, ground, light: g > 0.5, contrast }; })()`);
           await shot(`chooser-${scheme}-${w}x${h}`);
-          ok(`C8 [${w}x${h} ${scheme}] everything stands inside the window, in her system's setting, its words at 4.5:1 or more`, !!g && g.inside && g.n >= 8 && g.scroll <= 1 && g.light === (scheme === 'light') && g.contrast.length >= 5 && g.contrast.every((c) => c >= 4.5), J(g));
-          ok(`C8b [${w}x${h} ${scheme}] Arbor's roots are not stretched wide and stop above its label; the three shut tiles' names read at 4.5:1`, !!g && g.art.wide <= 1.05 && g.art.clear && g.locked.length === 3 && g.locked.every((n) => n.o === 1 && n.f === 'none' && n.c >= 4.5), J({ art: g && g.art, locked: g && g.locked }));
+          // PARKED, NOT DELETED (FIX, Dec 2; Nick's D11: the greyed Nomad and Fugue tiles are not drawn). The old lines, verbatim, then the successor.
+          //>  ok(`C8 [${w}x${h} ${scheme}] everything stands inside the window, in her system's setting, its words at 4.5:1 or more`, !!g && g.inside && g.n >= 8 && g.scroll <= 1 && g.light === (scheme === 'light') && g.contrast.length >= 5 && g.contrast.every((c) => c >= 4.5), J(g));
+          //>  ok(`C8b [${w}x${h} ${scheme}] Arbor's roots are not stretched wide and stop above its label; the three shut tiles' names read at 4.5:1`, !!g && g.art.wide <= 1.05 && g.art.clear && g.locked.length === 3 && g.locked.every((n) => n.o === 1 && n.f === 'none' && n.c >= 4.5), J({ art: g && g.art, locked: g && g.locked }));
+          ok(`C8 [D11 successor] [${w}x${h} ${scheme}] everything stands inside the window, in her system's setting, its words at 4.5:1 or more`, !!g && g.inside && g.n >= 6 && g.scroll <= 1 && g.light === (scheme === 'light') && g.contrast.length >= 5 && g.contrast.every((c) => c >= 4.5), J(g));
+          ok(`C8b [D11 successor] [${w}x${h} ${scheme}] Arbor's roots are not stretched wide and stop above its label; the one shut tile's name reads at 4.5:1`, !!g && g.art.wide <= 1.05 && g.art.clear && g.locked.length === 1 && g.locked.every((n) => n.o === 1 && n.f === 'none' && n.c >= 4.5), J({ art: g && g.art, locked: g && g.locked }));
         }
       }
 

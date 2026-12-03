@@ -133,8 +133,11 @@ await withHarness(async (app) => {
   // SUPERSEDED (VISUAL 2 (flourish-spec §3, Nov 26): the picker shows five tiles - Nomad and Volant stand there, grey and shut). The original, verbatim:
   // ok('D1 [Machina successor]: exactly three cards render, in the arc\'s order (Arbor, Machina, Flux) - the built themes, nothing grayed in their place (Nomad / Volant absent)',
   //   cards.length === 3 && cards.map((c) => c.name).join(',') === 'Arbor,Machina,Flux', JSON.stringify(cards));
-  ok('D1 [tiles successor]: five tiles, in narrative order (Arbor, Machina, Flux, Nomad, Volant), the last two shut',
-    cards.length === 5 && cards.map((c) => c.name).join(',') === 'Arbor,Machina,Flux,Nomad,Volant' && cards.slice(3).every((c) => c.locked && c.disabled), JSON.stringify(cards));
+  // PARKED, NOT DELETED (FIX, Dec 2; Nick's D11: the greyed Nomad and Fugue tiles are not drawn). The old lines, verbatim, then the successor.
+  //>  ok('D1 [tiles successor]: five tiles, in narrative order (Arbor, Machina, Flux, Nomad, Volant), the last two shut',
+  //>    cards.length === 5 && cards.map((c) => c.name).join(',') === 'Arbor,Machina,Flux,Nomad,Volant' && cards.slice(3).every((c) => c.locked && c.disabled), JSON.stringify(cards));
+  ok('D1 [D11 successor]: three tiles, in narrative order (Arbor, Machina, Flux); no greyed Nomad or Fugue tile',
+    cards.length === 3 && cards.map((c) => c.name).join(',') === 'Arbor,Machina,Flux', JSON.stringify(cards));
 
   // D2 — the current theme (Arbor) is unlocked
   const arbor = cards.find((c) => c.name === 'Arbor');
@@ -241,13 +244,20 @@ await withHarness(async (app) => {
   // const themeAfter = await app.evalJs("localStorage.getItem('wrizo-theme')");
   // ok('D6: the disabled Arbor card refuses focus outright (`.focus()` does not move document.activeElement onto it), and a trusted Enter/Space afterward changes nothing',
   //   focusedArbor === false && themeAfter === 'flux', JSON.stringify({ focusedArbor, themeAfter }));
-  await app.evalJs("[...document.querySelectorAll('.wz-theme-card')].find((b) => b.classList.contains('wz-theme-card-nomad'))?.focus()");
-  const focusedNomad = await app.evalJs("!!document.activeElement?.classList?.contains('wz-theme-card-nomad')");
+  // PARKED, NOT DELETED (FIX, Dec 2; Nick's D11: the greyed Nomad and Fugue tiles are not drawn). The old lines, verbatim, then the successor.
+  //>  await app.evalJs("[...document.querySelectorAll('.wz-theme-card')].find((b) => b.classList.contains('wz-theme-card-nomad'))?.focus()");
+  //>  const focusedNomad = await app.evalJs("!!document.activeElement?.classList?.contains('wz-theme-card-nomad')");
+  //>  await trustedKey('Enter', 'Enter', 13, '\r');
+  //>  await trustedKey(' ', 'Space', 32, ' ');
+  //>  const themeAfter = await app.evalJs("localStorage.getItem('wrizo-theme')");
+  //>  ok('D6 [v3 successor]: a shut card (Nomad) refuses focus outright, and a trusted Enter/Space afterward changes nothing',
+  //>    focusedNomad === false && themeAfter === 'flux', JSON.stringify({ focusedNomad, themeAfter }));
+  const unbuilt = await app.evalJs("document.querySelectorAll('.wz-theme-card-nomad, .wz-theme-card-volant').length");
   await trustedKey('Enter', 'Enter', 13, '\r');
   await trustedKey(' ', 'Space', 32, ' ');
   const themeAfter = await app.evalJs("localStorage.getItem('wrizo-theme')");
-  ok('D6 [v3 successor]: a shut card (Nomad) refuses focus outright, and a trusted Enter/Space afterward changes nothing',
-    focusedNomad === false && themeAfter === 'flux', JSON.stringify({ focusedNomad, themeAfter }));
+  ok('D6 [D11 successor]: no unbuilt tile stands to be focused, and a trusted Enter/Space on the current tile changes nothing',
+    unbuilt === 0 && themeAfter === 'flux', JSON.stringify({ unbuilt, themeAfter }));
 
   // D8 — note (e): the Flux card's hover glitch is a single, rate-limited pulse, not an infinite
   // loop. Flux is the CURRENT theme at this point in the scenario (set via D5 above), so it is
