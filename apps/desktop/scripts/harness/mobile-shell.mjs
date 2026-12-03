@@ -453,7 +453,7 @@ try {
         done: 'SKETCH Undo takes the last stroke; Done makes one Journal Page of the strokes, measured in page widths, with no words',
         empty: 'SKETCH an empty pad leaves nothing, on the phone or the account',
         wait: 'SKETCH with no signal the drawing waits with its mark, named Sketch, and is sent when the signal returns',
-        seen: 'SKETCH the phone shows a page that holds only a drawing',
+        seen: 'SKETCH a page that holds only a drawing is listed on the phone and shown there',
         fits: 'SKETCH the pad fits: nothing sideways, targets 48px or more',
       };
       const queued = () => js("Object.keys(localStorage).filter((k) => k.startsWith('wrizo.mobile.waiting.')).flatMap((k) => JSON.parse(localStorage.getItem(k)).notes)");
@@ -473,9 +473,13 @@ try {
       await size(390, 844); await room('dark'); await reload(); await goto('#/desk'); await sleep(1200);
       await click('.mc-plus');
       const door = await js("(() => { const d = document.querySelector('[data-sketch]'); if (!d) return null; const b = d.getBoundingClientRect(); return { word: d.textContent.trim(), w: Math.round(b.width), h: Math.round(b.height) }; })()");
+      // the sheet with its new button, at both widths
+      problems.length = 0;
+      if (door) { await look('22-add-sketch', '390x844', 'dark'); await size(360, 800); await look('22-add-sketch', '360x800'); await size(390, 844); }
+      const crowded = problems.join(' ; ');
       if (door) await type('a few words');
       const gone = !!door && await js("!document.querySelector('[data-sketch]')");
-      ok(NAMES.door, !!door && door.word === 'Sketch' && door.h >= 48 && door.w >= 48 && gone, JSON.stringify({ door, gone }));
+      ok(NAMES.door, !!door && door.word === 'Sketch' && door.h >= 48 && door.w >= 48 && gone && !crowded, JSON.stringify({ door, gone, crowded }));
       if (door) await click('[data-sheet-back]');
       if (door && await openPad()) {
         const bare = await js("(() => ({ bar: !!document.querySelector('.mc-bar'), back: !!document.querySelector('.mc-head .mc-back'), undo: document.querySelector('[data-undo]')?.textContent.trim(), undoOff: !!document.querySelector('[data-undo]')?.disabled, done: document.querySelector('[data-done]')?.textContent.trim(), name: document.querySelector('.mc-head .mc-h')?.textContent, sub: document.querySelector('.mc-head .mc-sub')?.textContent, scroll: getComputedStyle(document.querySelector('canvas[data-sketch-page]')).touchAction }))()");
@@ -504,12 +508,14 @@ try {
         for (let i = 0; i < 60 && drawings().length === count; i++) await sleep(500);
         ok(NAMES.wait, marked && drawings().length === count + 1, JSON.stringify({ marked, added: drawings().length - count }));
         if (made[0]) {
+          await goto('#/desk');
+          const listed = await until(`document.querySelector('[data-row="${made[0].id}"]')`, 'the drawing in Recent', 8000);
           await goto('#/doc/' + made[0].id + '/read');
           const shown = await until("document.querySelector('canvas[data-drawing]')", 'the drawing to read', 8000);
           await sleep(600);
           const seen = shown ? await inked() : 0;
           await look('21-sketch-read', '390x844', 'dark');
-          ok(NAMES.seen, shown && seen > 200, JSON.stringify({ shown, seen }));
+          ok(NAMES.seen, listed && shown && seen > 200, JSON.stringify({ listed, shown, seen }));
         } else ok(NAMES.seen, false, 'no drawing to open');
       } else {
         for (const k of ['bare', 'held', 'fits', 'done', 'empty', 'wait', 'seen']) ok(NAMES[k], false, 'there is no Sketch to open');
