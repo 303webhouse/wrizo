@@ -181,7 +181,9 @@ await withHarness(async (app) => {
   }
 });
 
-const EXPECTED = 17;
+// PARKED, NOT DELETED (FIX, Dec 3; C11 added C11a in three themes and C11b). The old line, verbatim, then the successor.
+//>  const EXPECTED = 17;
+const EXPECTED = 21;
 const pass = checks.length === EXPECTED && checks.every((c) => c.pass);
 console.log(pass
   ? `\nPIN-MENU VERIFY: PASS (${checks.length} checks)`
