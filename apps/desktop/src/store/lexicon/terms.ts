@@ -23,6 +23,7 @@ export type DeskTermId =
   | 'inkBrush' | 'inkSizeSmaller' | 'inkSizeLarger' | 'inkStudio' | 'inkGroupDraw' | 'inkRowBrushes' | 'inkRowColour' | 'inkSize' | 'inkSeeThrough' | 'inkLastColour' | 'inkDrawOnBoard' | 'inkLoadFail' | 'inkRetry'
   // VISUAL 1b.3: Select (a tool in the INK tab; Copy and Delete stand by what it caught)
   | 'inkSelect' | 'inkSelectBox' | 'inkSelectLoop' | 'inkSelectCopy' | 'inkSelectDelete'
+  | 'inkExport' | 'inkExportShown' | 'inkExportWhite' | 'inkExportClear' | 'inkExportPng' | 'inkExportPdf'
   // CD1 S2/S6 — the sliver's goal block (components/Sliver.tsx's foot). The
   // sliver's own keyboard shortcut (Ctrl/Cmd+/, SLIVER_SHORTCUT_LABEL in
   // that file) is a chord constant, not user-facing prose, so it does NOT

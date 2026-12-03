@@ -6,7 +6,8 @@ import { customVars, inkOn } from '../../reorg/colourScheme';
 import type { StrokeInk, StrokeNib, StrokeTip } from '../../types';
 import type { InkPen } from '../InkStratum';
 import { ERASER_ICON, SELECT_ICON, TIP_ICONS } from './inkIcons';
-import { setInkTool, useInkTool, type SelectShape } from './inkTool';
+import { inkDrawing, setInkTool, useInkTool, type SelectShape } from './inkTool';
+import type { ExportKind, ExportPaper } from '../../store/inkExport';
 
 // VISUAL 1a.1 - THE INK TAB (VISUAL's ink-tab-plan §1, Nick's ruling of Nov 23). Loaded on the first INK open (InkTabSlot.tsx), never in the first download.
 //   the face    two lines: the brush in her hand (with her last brushes) and the size; the inks and the eraser. It never scrolls away. Move and Undo stay on the page until slice 1b.2.
@@ -47,6 +48,15 @@ const shown = (n: number) => Math.round(n * 100 + 0.001) / 100;   // the pencil'
 
 // a code as she types or pastes it: the field opens holding '#', so her own '#' (or none) is forgiven
 const asCode = (v: string) => '#' + v.trim().replace(/#/g, '').slice(0, 6);
+// VISUAL 2.7 - the three papers and the two kinds of file; which paper, and whether Export is open, last the sitting and are never saved
+const PAPERS: readonly { id: ExportPaper; term: DeskTermId }[] = [{ id: 'shown', term: 'inkExportShown' }, { id: 'white', term: 'inkExportWhite' }, { id: 'clear', term: 'inkExportClear' }];
+const KINDS: readonly { id: ExportKind; term: DeskTermId }[] = [{ id: 'png', term: 'inkExportPng' }, { id: 'pdf', term: 'inkExportPdf' }];
+const send = (paper: ExportPaper, kind: ExportKind) => {
+  const drawing = inkDrawing();
+  if (drawing) void import('./inkExportRun').then((m) => m.exportDrawing(drawing, paper, kind)).catch(() => {});
+};
+let exportSitting: { open: boolean; paper: ExportPaper } = { open: false, paper: 'shown' };
+
 const SHAPES: readonly { id: SelectShape; term: DeskTermId }[] = [{ id: 'box', term: 'inkSelectBox' }, { id: 'loop', term: 'inkSelectLoop' }];
 
 /** Her brushes, newest first: the one in her hand, then the ones she used before it this sitting, then the rest. */
@@ -86,6 +96,8 @@ export function InkTab({ opts }: { opts: InkOpts }) {
   const brushRef = useRef<HTMLButtonElement>(null);
   const { pen } = opts;
   const tool = useInkTool();
+  const [out, setOut] = useState(exportSitting);
+  const setExport = (next: Partial<typeof exportSitting>) => { exportSitting = { ...exportSitting, ...next }; setOut(exportSitting); };
   // VISUAL 1b.3: choosing anything to draw with puts Select down; taking Select up puts the eraser down
   const pick = (next: Partial<InkPen>) => { setInkTool({ select: false }); opts.onPick(next); };
   const dark = darkSheetInk(opts.sheet?.() ?? null);
@@ -302,6 +314,30 @@ export function InkTab({ opts }: { opts: InkOpts }) {
           )}
         </div>
       )}
+
+      {/* VISUAL 2.7: Export at the tab's foot (ink-tab-plan): this drawing, or what Select holds. Nothing drawn, nothing offered: the tab shows no resting control */}
+      {tool.drawn && <div className="wz-ink-foot">
+        <button type="button" className="wz-ink-export" aria-expanded={out.open} onClick={() => setExport({ open: !out.open })}>
+          <span>{t('inkExport')}</span>
+          <Arrow open={out.open} />
+        </button>
+        {out.open && (
+          <div className="wz-ink-export-body">
+            <div className="wz-ink-papers" role="radiogroup" aria-label={t('inkExport')}>
+              {PAPERS.map((p) => (
+                <button key={p.id} type="button" role="radio" className="mode-tbtn wz-ink-paper-choice" data-paper={p.id} aria-checked={out.paper === p.id} data-on={out.paper === p.id ? 'true' : 'false'} onClick={() => setExport({ paper: p.id })}>
+                  {t(p.term)}
+                </button>
+              ))}
+            </div>
+            <div className="wz-ink-export-kinds">
+              {KINDS.map((k) => (
+                <button key={k.id} type="button" className="mode-tbtn wz-ink-export-kind" data-kind={k.id} onClick={() => send(out.paper, k.id)}>{t(k.term)}</button>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>}
     </div>
   );
 }

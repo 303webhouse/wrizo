@@ -147,6 +147,13 @@ export const CANONICAL_CHROME = {
   inkSelectLoop: 'Loop',
   inkSelectCopy: 'Copy',
   inkSelectDelete: 'Delete',
+  // VISUAL 2.7: Export at the INK tab's foot (ink-tab-plan's own words)
+  inkExport: 'Export',
+  inkExportShown: 'As shown',
+  inkExportWhite: 'On white',
+  inkExportClear: 'No background',
+  inkExportPng: 'PNG',
+  inkExportPdf: 'PDF',
   drawerPage: 'Pages', // ITEM word-diet, pages-rename bucket (a)
   // describePageHome's words, in the lexicon; pageHomeProject interpolates the place name [deskLexicon §30]
   pageHomeLoose: 'Unfiled',

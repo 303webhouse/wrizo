@@ -1643,3 +1643,10 @@ inkSelectBox=Box
 inkSelectLoop=Loop
 inkSelectCopy=Copy
 inkSelectDelete=Delete
+# VISUAL 2.7 (VISUAL-B, Dec 3): Export at the INK tab's foot; the words of ink-tab-plan, the same in all three themes
+inkExport=Export
+inkExportShown=As shown
+inkExportWhite=On white
+inkExportClear=No background
+inkExportPng=PNG
+inkExportPdf=PDF

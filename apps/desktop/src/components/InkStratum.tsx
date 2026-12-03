@@ -4,7 +4,7 @@ import type { Stroke, StrokeInk, StrokeNib, StrokeTip } from '../types';
 import { useInkKit } from './ink/inkKit';
 import { inkHistoryFor, inkMark, inkMeet, inkStep, inkTurn, type InkHistory } from '../store/inkHistory';
 import { useDeskLexicon } from '../store/deskLexicon';
-import { setInkTool, useInkTool } from './ink/inkTool';
+import { holdInkDrawing, setInkTool, useInkTool } from './ink/inkTool';
 import type { SelInfo, SelectApi } from './ink/inkSelect';
 import { detachMargins, inMargin, paintMargins, paperBounds, paperOf } from './ink/inkMargins';
 
@@ -169,6 +169,12 @@ export function InkStratum({ permission, sheetRef, strokes, onCommit, pen, erase
   const selectRef = useRef<SelectApi | null>(null);
   const [sel, setSel] = useState<SelInfo | null>(null);
   useEffect(() => () => setInkTool({ select: false }), [historyKey]);   // put down when she goes to another drawing
+  // VISUAL 2.7: while she can draw here, the INK tab may ask for this drawing (Export); whether it holds ink is all the tab is told until she presses
+  useEffect(() => {
+    if (permission !== 'edit') return;
+    return holdInkDrawing({ sheet: () => sheetRef.current, strokes: () => strokesRef.current, selection: () => selectRef.current?.taken() ?? [] });
+  }, [permission, sheetRef, historyKey]);
+  useEffect(() => { if (permission === 'edit') setInkTool({ drawn: strokes.some((s) => !s.eraser) }); }, [permission, strokes, historyKey]);
 
   // Repaint committed ink whenever the stroke set changes. Nothing animates —
   // this is a static repaint, so `prefers-reduced-motion` needs no branch.

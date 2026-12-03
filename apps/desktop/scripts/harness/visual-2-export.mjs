@@ -1,6 +1,6 @@
 // THE INK STUDIO 2.7, EXPORT, on the real Page (Fable, Dec 3, 4:22 am: "this sheet or the selection as a picture (PNG) or PDF, from Export at the tab's foot. Three papers: as shown · on white · no background").
 // The downloads are caught at the app's own download seam (the blob it makes and the name it gives it) and the pictures are opened and read pixel by pixel.
-//   E1  Export stands at the INK tab's foot, closed; with nothing drawn it rests
+//   E1  with nothing drawn no Export is offered (the tab shows no resting control); with ink it stands at the tab's foot, closed
 //   E2  open: As shown, On white, No background, then PNG and PDF
 //   E3  PNG as shown: her drawing's box at twice her size, the paper her page's colour, her ink on it
 //   E4  On white: white paper; a rubbed gap is paper, not a hole
@@ -64,8 +64,7 @@ await withHarness(async (app) => {
       return { ...out, w: c.width, h: c.height, corner: px(2, 2), at: ${JSON.stringify(at)}.map((f) => ({ col: col(f * c.width), alpha: solid(f * c.width) })) };`);
   };
 
-  let f = await foot();
-  ok('E1 Export stands at the foot of the INK tab, closed, and rests with nothing drawn', f.there && f.word === 'Export' && f.below && f.off === true && f.open === 'false', f);
+  const empty = await foot();
 
   const b = await box();
   const X = Math.round(b.x + b.w * 0.2), Y = Math.round(b.y + b.h * 0.4);
@@ -78,6 +77,9 @@ await withHarness(async (app) => {
   const base = await strokes();
   const keys = () => app.evalJs('Object.keys(localStorage).sort().join()');
   const keys0 = await keys();
+
+  let f = await foot();
+  ok('E1 no Export with nothing drawn; with ink it stands at the foot of the INK tab, closed', !empty.there && f.there && f.word === 'Export' && f.below && f.off === false && f.open === 'false', { empty: empty.there, f });
 
   await click('.wz-ink-export');
   f = await foot();
@@ -97,7 +99,8 @@ await withHarness(async (app) => {
   ok('E4 On white: white paper, and the rubbed gap is paper, not a hole', !!white && near(white.corner, [255, 255, 255]) && white.corner[3] === 255 && white.at[0].col.lum < 140 && !!gapWhite && gapWhite.low > 240 && gapWhite.clear === 0, { white, gapWhite });
 
   const clear = await take('clear', 'png', places);
-  ok('E5 No background: paper and gap see-through, ink not', !!clear && clear.corner[3] === 0 && clear.at[0].alpha > 200 && clear.at[1].alpha > 200 === false || (!!clear && clear.corner[3] === 0 && clear.at[0].alpha > 200), clear);
+  // (the column at the second place crosses only the rubbed line: the one below stops short of it)
+  ok('E5 No background: the paper and the rubbed gap see-through, her ink not', !!clear && clear.corner[3] === 0 && clear.at[0].alpha > 200 && clear.at[1].alpha < 20, clear);
 
   const pdf = await take('white', 'pdf'), pdfClear = await take('clear', 'pdf');
   ok('E6 a real PDF holding the picture, named .pdf; the see-through one carries its mask', !!pdf && /\.pdf$/.test(pdf.name) && pdf.type === 'application/pdf' && pdf.head === '%PDF-1.' && pdf.image && pdf.end && !pdf.mask && !!pdfClear && pdfClear.mask, { pdf, pdfClear });

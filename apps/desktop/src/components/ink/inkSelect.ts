@@ -11,7 +11,7 @@ import type { SelectShape } from './inkTool';
 
 /** Where the selection stands, in the sheet's own layout px, and how many ink strokes are in it: what the Copy and Delete buttons are placed by. */
 export interface SelInfo { left: number; top: number; right: number; bottom: number; count: number }
-export interface SelectApi { detach: () => void; copy: () => void; remove: () => void; drop: () => void }
+export interface SelectApi { detach: () => void; copy: () => void; remove: () => void; drop: () => void; taken: () => number[] }
 
 export interface SelectHost {
   sheet: HTMLElement;
@@ -225,6 +225,7 @@ export function attachSelect(h: SelectHost): SelectApi {
       commit(deleteSelection(strokesRef.current, chosen), []);
     },
     drop,
+    taken: () => [...chosen],
     detach: () => {
       sheet.removeEventListener('pointerdown', onDown, opts);
       paper?.removeEventListener('pointerdown', onPaperDown, opts);

@@ -91,6 +91,15 @@
 .wz-ink-shapes{ justify-content:flex-start; }
 .ink-sel-bar{ display:flex; gap:4px; padding:3px; z-index:3; white-space:nowrap; background:var(--desk-ground); border:1px solid var(--ink-border-strong); color:var(--text-mid); pointer-events:auto; }
 
+/* VISUAL 2.7 - Export at the tab's foot: one door like Studio's, then the three papers and the two kinds of file */
+.wz-ink-foot{ margin-top:8px; padding-top:6px; border-top:1px solid var(--ink-border); }
+.wz-ink-export{ display:flex; align-items:center; justify-content:space-between; gap:9px; width:100%; min-height:30px; padding:4px 6px; background:none; border:1px solid transparent; color:inherit; font:inherit; font-size:12px; letter-spacing:.04em; text-align:left; cursor:pointer; }
+.wz-ink-export[aria-expanded='true']{ color:var(--wz-ink-open); border-color:var(--wz-ink-open); }
+.wz-ink-export-body{ display:flex; flex-direction:column; gap:8px; padding:8px 6px 2px; }
+.wz-ink-papers, .wz-ink-export-kinds{ display:flex; flex-wrap:wrap; gap:4px; }
+.wz-ink-paper-choice[aria-checked='true']{ border-color:var(--choice); }
+[data-theme='flux'] .wz-ink-export{ text-transform:uppercase; letter-spacing:.08em; }
+
 /* VISUAL 1a - TOUCH SCREENS ONLY (Fable, Nov 26: the kit's §9, "every tool at least 44 px on a touch screen"). With a mouse nothing here applies. Bigger tools need more lines, so the face's two lines wrap instead of squeezing. */
 @media (pointer: coarse){
   .wz-ink-tab.wz-ink-tab :is(button, input), .wz-ink-fail .wz-ink-retry, .ink-undo, .ink-redo, .ink-sel-bar button{ min-width:44px; min-height:44px; }
