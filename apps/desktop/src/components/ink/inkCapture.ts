@@ -1,5 +1,5 @@
 import type { MutableRefObject } from 'react';
-import { darkSheetInk, inkColor, nearestNib, nibWidth, renderStroke, strokeColor } from '../../store/ink';
+import { darkSheetInk, inkColor, nearestNib, nibWidth, renderStroke, strokeColor, thinStraight } from '../../store/ink';
 import type { Stroke, StrokePoint } from '../../types';
 import { inkOriginY, paintBox, paintCommitted, syncCanvas, type InkPen } from '../InkStratum';
 import { inMargin, outsideColumn, paintMargins, paperOf } from './inkMargins';
@@ -38,14 +38,14 @@ export function attachCapture(h: CaptureHost): () => void {
   let activeType = '';                      // what that pointer is: a finger's stroke gives way to a pen (a resting hand)
   let lifted: StrokePoint | null = null;   // where the pointer really is: the stroke's end when she lifts
 
-  const normPoint = (e: PointerEvent): StrokePoint => {
+  const normPoint = (e: PointerEvent, press: boolean | undefined): StrokePoint => {
     const rect = captureRectRef.current ?? sheet.getBoundingClientRect();
     const w = rect.width || 1;
     // Normalized by WIDTH on both axes (J8) — the same scale, so a circle
     // stays a circle. y may exceed 1.0 on a page taller than it is wide.
     const point: StrokePoint = { x: (e.clientX - rect.left) / w, y: (e.clientY - rect.top - inkOriginY(sheet, rect)) / w };
-    // pressure is captured but not yet read by the renderer, so a later pressure slice has data [InkStratum §7]
-    if (e.pressure > 0) point.p = Math.round(e.pressure * 1000) / 1000;
+    // VISUAL 1b.1 (data D1): how hard she pressed is kept for a real pen's stroke only (`press`); a mouse or a finger has no true pressure to keep
+    if (press && e.pressure > 0) point.p = Math.round(e.pressure * 1000) / 1000;
     return point;
   };
 
@@ -137,7 +137,7 @@ export function attachCapture(h: CaptureHost): () => void {
     // the toggle is the guaranteed path; the eraser tip (buttons bit 32) is a bonus; the barrel button is left unread [InkStratum §9]
     const hwErase = (e.buttons & 32) !== 0;
     const p = penRef.current;
-    const stroke: Stroke = { points: [normPoint(e)] };
+    const stroke: Stroke = { points: [] };
     if (eraserArmedRef.current || hwErase) {
       // an eraser carries no tip, nib or ink: the geometry is the whole of it [InkStratum §10]
       stroke.eraser = true;
@@ -148,7 +148,9 @@ export function attachCapture(h: CaptureHost): () => void {
       if (p.hex) stroke.hex = p.hex; else stroke.ink = p.ink;
       if (p.size != null && p.size !== nibWidth(p.tip, stroke.nib)) stroke.size = p.size;
       if (p.alpha != null && p.alpha < 1) stroke.alpha = p.alpha;
+      if (e.pointerType === 'pen' && p.tip !== 'marker') stroke.press = true;
     }
+    stroke.points.push(normPoint(e, stroke.press));
     activeStrokeRef.current = stroke;
     // best effort only: move and release are heard on window, so a capture that fails or does not reroute can no longer lose a stroke [InkStratum §11]
     try { sheet.setPointerCapture(e.pointerId); } catch { /* best effort */ }
@@ -162,7 +164,9 @@ export function attachCapture(h: CaptureHost): () => void {
     e.stopPropagation();
     const stroke = activeStrokeRef.current;
     if (stroke) {
-      const raw = normPoint(e), last = stroke.points[stroke.points.length - 1];
+      const raw = normPoint(e, stroke.press), last = stroke.points[stroke.points.length - 1];
+      // pressure is calmed too, so a nervous sensor does not bead the line
+      if (raw.p != null && last.p != null) raw.p = Math.round((last.p + (raw.p - last.p) * 0.5) * 1000) / 1000;
       lifted = raw;
       // an eraser rubs exactly where it is put; ink is calmed
       const far = Math.hypot(raw.x - last.x, raw.y - last.y) * (captureRectRef.current?.width || 1);
@@ -191,6 +195,7 @@ export function attachCapture(h: CaptureHost): () => void {
     const tail = stroke?.points[stroke.points.length - 1];
     if (stroke && tail && lifted && Math.hypot(lifted.x - tail.x, lifted.y - tail.y) * (captureRectRef.current?.width || 1) > 0.5) stroke.points.push(lifted);
     lifted = null;
+    if (stroke?.press) stroke.points = thinStraight(stroke.points, captureRectRef.current?.width ?? 0);
     if (stroke && stroke.points.length > 0) {
       const before = strokesRef.current;
       const next = [...before, stroke];

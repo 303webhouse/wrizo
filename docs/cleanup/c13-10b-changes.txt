@@ -59,3 +59,6 @@
 +   // are kept in this thread. General talk is held in memory for the visit and never reaches this record (store/tutorTalk.ts). Both fields are optional, so an older thread reads exactly as before.
 +   kind?: 'feedback';
 +   lens?: string;
+# VISUAL 1b.1 (VISUAL-B, Dec 3; data D1, ruled yes Nov 23): Stroke.press, written only for a real pen's stroke; inside the same jsonb; no migration.
++   // VISUAL 1b.1 - drawn with a real pen: the line's width follows how hard she pressed (each point's p). Written only for a pen's pen or pencil stroke; absent = the flat line every older stroke is.
++   press?: true;

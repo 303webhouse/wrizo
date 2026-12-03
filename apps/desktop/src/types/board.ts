@@ -55,6 +55,8 @@ export interface Stroke {
   size?: number;    // the line's width in px
   hex?: string;     // her own colour, #RRGGBB
   alpha?: number;   // see-through: 0.05 to 1; absent = solid
+  // VISUAL 1b.1 - drawn with a real pen: the line's width follows how hard she pressed (each point's p). Written only for a pen's pen or pencil stroke; absent = the flat line every older stroke is.
+  press?: true;
 }
 
 // J4 — a Board's positioned content unit (I2/I3 realized): the first
