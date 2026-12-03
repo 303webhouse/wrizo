@@ -47,7 +47,7 @@ export function ImportReferences({ style, onAdd, onClose }: { style: LayoutStyle
               <span>{t('refsPick')}</span>
               <input type="file" accept=".bib,.ris,.txt" data-refs-file="" onChange={(e) => { const f = e.target.files?.[0]; if (!f) return; if (f.size > LIMIT_BYTES) { setRefused(true); return; } void f.text().then(take); }} />
             </label>
-            <textarea className="wz-refs-paste" data-refs-paste="" rows={6} spellCheck={false} aria-label={t('refsPaste')} placeholder={t('refsPaste')} value={pasted} onChange={(e) => setPasted(e.target.value)} />
+            <textarea className="wz-refs-paste" data-refs-paste="" rows={6} aria-label={t('refsPaste')} placeholder={t('refsPaste')} value={pasted} onChange={(e) => setPasted(e.target.value)} />
             <div className="wz-refs-acts">
               <button type="button" data-refs-read="" disabled={!pasted.trim()} onClick={() => take(pasted)}>{t('refsRead')}</button>
               <button type="button" data-refs-cancel="" onClick={onClose}>{t('refsCancel')}</button>
