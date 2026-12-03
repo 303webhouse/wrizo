@@ -59,3 +59,6 @@
 +   // are kept in this thread. General talk is held in memory for the visit and never reaches this record (store/tutorTalk.ts). Both fields are optional, so an older thread reads exactly as before.
 +   kind?: 'feedback';
 +   lens?: string;
+# NOMAD S4 (Fable, Dec 1, 9:31 pm and Dec 3, 1:02 pm): her kept goals, a Page's own settings blob; a type only, no column.
++   // HER KEPT GOALS (Nomad S4; Fable, Dec 1 9:31 pm): one small record a finished goal, and the stamp of "Clear the sky" (store/keptSky.ts merges two copies). Absent = none. A fact about THIS page, never dress.
++   nomadSky?: KeptSky;
