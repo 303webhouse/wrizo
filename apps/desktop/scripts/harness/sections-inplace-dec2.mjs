@@ -121,7 +121,7 @@ await withHarness(async (app) => {
       const st3 = await ev(STATE);
       const blank3 = frames3.filter((f) => !TEXTS.includes(f.words) || !f.page || !f.rail || f.page[4] < 0.9).slice(0, 3);
       ok(`S6 ${tag}: with the menu shut, the foot's line opens the next Section, the menu stays shut, and no frame is blank`,
-        shut.open === 'false' && pressed3 === true && st3.text === TEXTS[1] && frames3.length > 20 && frames3.every((f) => f.open !== 'true') && blank3.length === 0, { shut: shut.open, pressed3, st3, first: blank3.map((f) => ({ t: f.t, words: f.words, page: f.page })) });
+        shut.open === 'false' && pressed3 === true && st3.text === TEXTS[1] && frames3.length > 20 && frames3.every((f) => f.open !== 'true') && blank3.length === 0, { frames: frames3.length, everyShut: frames3.every((f) => f.open !== 'true'), shut: shut.open, pressed3, st3, first: blank3.map((f) => ({ t: f.t, words: f.words, page: f.page })) });
 
       // CONTROL: by the address, not her own move
       ids = await openDoc();
