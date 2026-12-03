@@ -8,6 +8,7 @@
 //   B5  the box does what the words did: it goes back
 //   B6  keyboard focus brings the card, Escape puts it away
 //   B7  nothing is saved by any of it
+//   B8  the card stands whole inside the window, open to its list (seen in the first frames: it ran off the right edge)
 //
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/back-box-dec2.mjs
 import { withHarness } from '../runtime-verify.mjs';
@@ -24,6 +25,7 @@ const BOX = `(() => { const b = document.querySelector('.wz-back-to-board'); if 
 const TIP = `(() => { const t = document.querySelector('[data-back-tip]'); if (!t) return null; return { name: (t.querySelector('.wz-back-tip-name')?.textContent || '').trim(), last: !!t.querySelector('[data-back-last]'),
   places: [...t.querySelectorAll('[data-back-place]')].map((b) => (b.textContent || '').trim()) }; })()`;
 const move = (app, x, y) => app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, button: 'none', pointerType: 'mouse' });
+const INSIDE = "(() => { const t = document.querySelector('[data-back-tip]'); if (!t) return null; const r = t.getBoundingClientRect(); return { left: Math.round(r.left), right: Math.round(r.right), bottom: Math.round(r.bottom), w: innerWidth, h: innerHeight }; })()";
 const KEYS = "JSON.stringify(Object.keys(localStorage).filter((k) => !/draft|resume|ttfk|session|sync|wrizo-mode-page|wz-recent|first/i.test(k)).sort())";
 
 await withHarness(async (app) => {
@@ -63,6 +65,8 @@ await withHarness(async (app) => {
 
     await click(app, '[data-back-last]'); await sleep(400);
     const open = await ev(TIP);
+    const in8 = await ev(INSIDE);
+    ok(`B8 [${name}]: the card stands whole inside the window, open to its list`, !!in8 && in8.left >= 0 && in8.right <= in8.w - 2 && in8.bottom <= in8.h, in8);
     ok(`B3 [${name}]: Last places lists the last three others, newest first`, !!open && JSON.stringify(open.places) === JSON.stringify([NAMES.b, NAMES.a, NAMES.y]), open);
 
     await click(app, '[data-back-place="bb-a"]'); await sleep(1500);
