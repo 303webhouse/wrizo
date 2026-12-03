@@ -54,6 +54,10 @@ await withHarness(async (app) => {
     await app.waitFor("!!document.querySelector('.forward-only-editor') && !document.querySelector('.wz-splash')", { label: 'the page', timeout: 20000 }).catch(() => {});
     await sleep(1800);
     const m = await ev(PROBE);
+    const state = () => ev(`(() => { const root = document.documentElement, cs = getComputedStyle(root), b = [...document.querySelectorAll('.chrome-top.sprint-nav')].map((e) => ({ top: Math.round(e.getBoundingClientRect().top), h: Math.round(e.getBoundingClientRect().height), t: getComputedStyle(e).transform })); return JSON.stringify({ url: location.search + location.hash, machina2: root.hasAttribute('data-machina2'), cast: root.getAttribute('data-cast'), lift: cs.getPropertyValue('--machina2-bar-lift'), barTop: cs.getPropertyValue('--machina2-bar-top'), arborLift: cs.getPropertyValue('--arbor2-bar-lift'), inline: !!document.querySelector('[data-corner-inline]'), glyph: !!document.querySelector('.gh-corner-glyph'), bars: b }); })()`);
+    console.log(`STATE [${name}] ${await state()}`);
+    await sleep(2500);
+    console.log(`STATE+2.5s [${name}] ${await state()}`);
     for (const [word, r] of [['Full screen', m.full], ['Sign out', m.out]]) {
       ok(`H1 [${name}]: "${word}" reads at 4.5:1 or more`, m.worn === theme && !!r && r.ratio >= 4.5, { worn: m.worn, r });
       ok(`H2 [${name}]: "${word}" can be seen and hit`, !!r && r.hit, r);
