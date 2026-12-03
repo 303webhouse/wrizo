@@ -127,10 +127,10 @@
 :root[data-nomad][data-theme='nomad'] .mode-pmetric > span:last-child{ display:none; }
 
 /* ---------- A CHOICE IS THE HAND-STROKED ORANGE UNDERLINE (through the sand filter), never a fill ---------- */
-:root[data-nomad][data-theme='nomad'] :is(.mode-seg button.on, .mode-seg button[aria-pressed='true'], .wz-sliver-mode-btn[aria-pressed='true'], .wz-type-scope[data-on='true']){
+:root[data-nomad][data-theme='nomad'] :is(.mode-seg button.on, .mode-seg button[aria-pressed='true'], .wz-sliver-mode-btn[aria-pressed='true'], .wz-type-scope[data-on='true'], .wz-tc-seg button[aria-pressed='true']){
   position:relative; background:transparent; box-shadow:none; border-color:transparent; outline:none; color:var(--text-hi);
 }
-:root[data-nomad][data-theme='nomad'] :is(.mode-seg button.on, .mode-seg button[aria-pressed='true'], .wz-sliver-mode-btn[aria-pressed='true'], .wz-type-scope[data-on='true'])::after{
+:root[data-nomad][data-theme='nomad'] :is(.mode-seg button.on, .mode-seg button[aria-pressed='true'], .wz-sliver-mode-btn[aria-pressed='true'], .wz-type-scope[data-on='true'], .wz-tc-seg button[aria-pressed='true'])::after{
   content:''; position:absolute; left:4px; right:4px; bottom:0; height:3px; pointer-events:none; filter:url(#nomad-sandx);
   background:linear-gradient(var(--brass), var(--brass)) 0 0 / 100% 2px no-repeat, linear-gradient(var(--nomad-choice-keyline), var(--nomad-choice-keyline)) 0 100% / 100% 1px no-repeat;
 }
@@ -138,6 +138,10 @@
 
 /* ---------- THE THEMES PANEL: Nomad's Room row ---------- */
 :root[data-nomad][data-theme='nomad'] .nomad-theme-room{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+/* the sky's rows (S3c): no box round a choice; the calm's two choices keep to one line each and drop under their name where the panel is narrow */
+:root[data-nomad][data-theme='nomad'] .wz-tc-seg{ border-color:transparent; }
+:root[data-nomad][data-theme='nomad'] .wz-tc-seg button{ white-space:nowrap; }
+:root[data-nomad][data-theme='nomad'] .wz-tc-row[data-tc-row='calm']{ flex-wrap:wrap; }
 
 /* ---------- THE DOORS (S2a; nomad/DoorsLayer.tsx): the Page's own fixed field in the two margins. A star by night, a small crystal in the sand by day, in the same places; each a 24 px press area.
    They are chrome, not a flourish: Distraction Free never hides them (it holds them still). Never fainter than .62 (nomad-s2.mjs F6: 3:1 on the worst place behind them), never orange until pressed. ---------- */
