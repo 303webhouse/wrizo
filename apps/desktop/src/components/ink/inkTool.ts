@@ -25,4 +25,4 @@ export function setInkTool(next: Partial<InkTool>): void {
   tool = to;
   listeners.forEach((fn) => fn());
 }
-export const useInkTool = (): InkTool => useSyncExternalStore(subscribe, read, read);
+export function useInkTool(): InkTool { return useSyncExternalStore(subscribe, read, read); }   // a function of its own: hooks-order.mjs reads functions, and would count an arrow's hook against the one above
