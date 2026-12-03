@@ -6,6 +6,8 @@
 //   T1  an empty word line on a Title Page offers the same count as the page's footer, never a fixed "About 0 words"
 //   T2  a long title wraps inside the sheet: every word of it is in sight
 //   T3  Enter in the title adds no line to it
+//   T4  at 1366 x 768 the "by" line and the author stay in sight under a title that wraps, as they are under a short one (T5), and the title stays clear of the contact block
+//   T5  the same two lines under a one-line title (the measure T4 is held to)
 //
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/section-words-dec3.mjs
 import { withHarness } from '../runtime-verify.mjs';
@@ -14,6 +16,7 @@ const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const THEMES = [['plateau', 'Arbor'], ['flux', 'Flux'], ['machina', 'Machina']];
+const SEEN = `(() => { const hit = (e) => { if (!e) return false; const r = e.getBoundingClientRect(); const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return at === e; }; const a = document.querySelector('.wz-title-sheet [data-field="author"]'), t = document.querySelector('.wz-title-sheet [data-field="title"]'), c = document.querySelector('.wz-title-sheet [data-field="contact"]'); if (!a || !t || !c) return null; const b = (e) => Math.round(e.getBoundingClientRect().bottom), top = (e) => Math.round(e.getBoundingClientRect().top); return { author: hit(a), title: hit(t), authorTop: top(a), titleTop: top(t), titleBottom: b(t), contactBottom: b(c) }; })()`;
 const LONG = 'The Hour Replaces the Day: Railway Timetables and the Remaking of Time in Nineteenth Century Britain';
 const FOOT = `(() => { const f = document.querySelector('[data-part-foot]'); if (!f) return null; const text = (e) => (e?.textContent || '').replace(/\\s+/g, ' ').trim(); const box = (e) => { if (!e) return null; const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)]; };
   const prev = f.querySelector('.reorg-part-foot-go:not(.is-next)'), next = f.querySelector('.reorg-part-foot-go.is-next'), end = f.querySelector('.reorg-part-foot-end');
@@ -33,6 +36,9 @@ await withHarness(async (app) => {
     const q = W.wrizoCreateProject('A paper');
     W.wrizoCreateJournalPage({ id: 'sw-title', text: '>> \\n\\n>< ${LONG}\\n>< by\\n>< Ada Marsh', createdAt: '2026-04-05T00:00:00.000Z', source: 'page', origin: 'project', projectId: q.id, orderIndex: 0 });
     W.wrizoPatchEntry('sw-title', { pageSettings: { margins: 'normal', lineSpacing: 1.6, pageNumbers: { on: false, placement: 'bottom-center' }, headers: { on: false, text: '' }, footers: { on: false, text: '' }, template: 'title' } });
+    const s = W.wrizoCreateProject('A short one');
+    W.wrizoCreateJournalPage({ id: 'sw-short', text: '>> \n\n>< The Mill\n>< by\n>< Ada Marsh', createdAt: '2026-04-06T00:00:00.000Z', source: 'page', origin: 'project', projectId: s.id, orderIndex: 0 });
+    W.wrizoPatchEntry('sw-short', { pageSettings: { margins: 'normal', lineSpacing: 1.6, pageNumbers: { on: false, placement: 'bottom-center' }, headers: { on: false, text: '' }, footers: { on: false, text: '' }, template: 'title' } });
     W.wrizoFlushNow(); return true; })()`);
 
   for (const [theme, name] of THEMES) {
@@ -54,11 +60,17 @@ await withHarness(async (app) => {
     const counted = Number((/^About ([\d,]+) words?$/.exec(t?.hint || '') || [])[1]?.replace(/,/g, ''));
     ok(`T1 [${name}]: the empty word line offers the page's own count, not "About 0 words"`, !!t && counted > 0 && Math.abs(counted - words) <= 6, { hint: t?.hint, words });
     ok(`T2 [${name}]: a long title wraps inside the sheet, all of it in sight`, !!t && t.value === LONG && t.wraps && t.inside && t.height >= t.line * 2, t);
+    const long = await ev(SEEN);
+    ok(`T4 [${name}]: under a wrapped title the author is in sight, and the title stays clear of the contact block`, !!long && long.author && long.title && long.titleTop >= long.contactBottom, long);
     await ev("(() => { const e = document.querySelector('.wz-title-sheet [data-field=\"title\"]'); if (!e) return false; e.focus(); e.setSelectionRange(e.value.length, e.value.length); return true; })()");
     for (const type of ['rawKeyDown', 'char', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13, text: type === 'char' ? '\r' : undefined });
     await sleep(400);
     const after = await ev(TITLE);
     ok(`T3 [${name}]: Enter adds no line to the title`, !!after && after.value === LONG, after);
+
+    await open('sw-short');
+    const short = await ev(SEEN);
+    ok(`T5 [${name}]: under a one-line title the author is in sight`, !!short && short.author && short.title, short);
   }
 });
 
