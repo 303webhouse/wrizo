@@ -8,6 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -88,7 +89,21 @@ if (walkSrc !== null) {
   ok('W6 it stays on the screen, and the marks alternate a little left and right of the line', off === 0 && marks.every((x) => Math.abs(x.u) <= 1.05) && marks.slice(1).every((x, i) => x.side !== marks[i].side), `off ${off}`);
   const mm = await load(walkSrc.replace('const MAX_HEADING = 85', 'const MAX_HEADING = 120').replace('40 + r() * 45', '40 + r() * 80'));
   ok('MUT3 a walk allowed to turn back turns W2 red', mm.walkFor('seed1', 0).legs.concat(...[2, 3, 4, 5].map((i) => mm.walkFor('seed' + i, 0).legs)).some((l) => Math.abs(l.heading) > 85.001));
-} else for (const n of ['W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'MUT3']) ok(`${n} (needs nomad/walk.ts)`, false);
+  // W7: A WALK ALWAYS ENDS. Found Dec 3 (while building S3c): just under the horizon every leg left was too short to keep, so some pages looped for ever. In the day room that is a frozen app,
+  // frozen again at every reopening, and W1-W6 never met such a seed. Run under a clock, so the check itself cannot hang.
+  const endless = async (src, ms) => {
+    const out = await transform(src, { loader: 'ts', format: 'cjs' });
+    const box = { module: { exports: {} } };
+    vm.createContext(box);
+    vm.runInContext(out.code, box);
+    try { vm.runInContext("for (let i = 1; i <= 3000; i++) for (let g = 0; g < 2; g++) { const k = module.exports.walkFor('nc-' + i, g); if (k.legs[k.legs.length - 1].to[1] < 0.999) throw new Error('short ' + i + ' goal ' + g); }", box, { timeout: ms }); return ''; }
+    catch (e) { return String(e.message).slice(0, 80); }
+  };
+  const stuck = await endless(walkSrc, 30000);
+  ok('W7 a walk always ends, at the horizon: 3000 pages, two goals each, none loops', stuck === '', stuck);
+  const looping = walkSrc.replace(' && z + dz * length < 1 - 1e-9) continue;', ') continue;').replace(' && tries < 2000', '');
+  ok('MUT4 a walk that throws away its last short step turns W7 red', looping !== walkSrc && (await endless(looping, 4000)) !== '');
+} else for (const n of ['W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7', 'MUT3', 'MUT4']) ok(`${n} (needs nomad/walk.ts)`, false);
 
 const failed = results.filter((r) => !r.pass);
 console.log(failed.length ? `NOMAD-S3A VERIFY: FAIL (${failed.length} of ${results.length})` : `NOMAD-S3A VERIFY: PASS (${results.length} checks)`);
