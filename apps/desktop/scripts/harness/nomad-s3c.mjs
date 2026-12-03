@@ -108,6 +108,12 @@ const aside = (src) => { const s = strip(src); return s.includes("shown('.wz-cas
 ok('D1 the doors step aside for the rail\'s pop-out panels, at once (the app says when one changes)', aside(doorsSrc));
 ok('MUT3 doors that know only the Front and Back menus turn D1 red', !aside(doorsSrc.replace("shown('.wz-cascade-panel')", 'null')));
 
+// ================= P: HOW THE ROWS LOOK =================
+const nomadRules = parseRules(css).filter((r) => r.sel.includes(SCOPE));
+ok('P1 a choice in a panel row is Nomad\'s orange underline and no box, and its words stay on one line', nomadRules.some((r) => /::after$/.test(r.sel) && r.sel.includes(".wz-tc-seg button[aria-pressed='true']") && /var\(--brass\)/.test(r.body))
+  && nomadRules.some((r) => r.sel.includes(".wz-tc-seg button[aria-pressed='true']") && !/::after/.test(r.sel) && /box-shadow\s*:\s*none/.test(r.body))
+  && nomadRules.some((r) => /\.wz-tc-seg button$/.test(r.sel) && /white-space\s*:\s*nowrap/.test(r.body)));
+
 const failed = results.filter((r) => !r.pass);
 console.log(failed.length ? `NOMAD-S3C VERIFY: FAIL (${failed.length} of ${results.length})` : `NOMAD-S3C VERIFY: PASS (${results.length} checks)`);
 process.exit(failed.length ? 1 : 0);
