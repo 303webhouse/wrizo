@@ -11,7 +11,7 @@ export function startAccountPurge(): void {
       .then((n) => { if (n > 0) console.log(`account purge: ${n} account${n === 1 ? '' : 's'} removed for good`); })
       .catch((err: { code?: string } | null) => console.error(`account purge failed (${err?.code ?? 'error'})`));
     sweepUnnamedFiles()
-      .then((n) => { if (n > 0) console.log(`file sweep: ${n} file${n === 1 ? '' : 's'} nothing named, removed`); })
+      .then((n) => { if (n > 0) console.log(`file sweep: ${n} file${n === 1 ? '' : 's'} nothing had named for a week, removed`); })
       .catch((err: { code?: string } | null) => console.error(`file sweep failed (${err?.code ?? 'error'})`));
   };
   setTimeout(run, 60_000).unref();

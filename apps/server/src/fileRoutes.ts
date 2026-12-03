@@ -6,7 +6,7 @@ import { requireAuth } from './auth';
 import { asyncHandler } from './asyncHandler';
 import { rateLimit } from './rateLimit';
 import { logError } from './logSafe';
-import { FILE_MAX_BYTES, RELEASE_AFTER_HOURS, fileGet, filePut, fileRemove, hasRoom, namedFileIds, storeHasRoom, type FileStore, type Reply } from './files';
+import { FILE_MAX_BYTES, RELEASE_AFTER_HOURS, SWEEP_AFTER_DAYS, fileGet, filePut, fileRemove, hasRoom, namedFileIds, storeHasRoom, type FileStore, type Reply } from './files';
 
 // THE FILE STORE, the routes and the SQL (the rules are files.ts's). PUT/GET/DELETE /api/file/:id, every one behind requireAuth and scoped to the session's own user id. The bytes go up raw
 // (Content-Type application/octet-stream, so the app's JSON reader never touches a file), with her file's name and type in X-File-Name (percent-encoded) and X-File-Type.
@@ -79,12 +79,16 @@ export async function releaseOnPurge(table: string, userId: string, id: string):
   };
 }
 
-// THE DAILY SWEEP (TRUST's A): the purge above leaves a file added less than a day before its Page was deleted for good, and nothing would look again. Once a day (accountPurgeJob.ts): a file more than a day
-// old that no row of hers names goes. "Her rows" is every table in accountTables.ts, so a table added there is read too (a picture's bytes name nothing). One pass of each table, then one statement.
+// THE DAILY SWEEP (TRUST's A; the wait is Fable's, Dec 3): the purge above leaves a file added less than a day before its Page was deleted for good, and nothing would look again. Once a day
+// (accountPurgeJob.ts): a file no row of hers names is MARKED (unnamed_since); named again, its mark is cleared; only one marked SWEEP_AFTER_DAYS days, and still unnamed, goes. "Her rows" is every
+// table in accountTables.ts, so a table added there is read too (a picture's bytes name nothing).
 export async function sweepUnnamedFiles(): Promise<number> {
   const named = ACCOUNT_TABLES.filter((t) => t.table !== 'stored_files' && t.table !== 'box_pictures').map(({ table, key }) =>
     `select t.${key} as user_id, r.m[1] as id from ${table} t, regexp_matches(t::text, 'file:([A-Za-z0-9_-]{8,64})', 'g') as r(m) where t.${key} in (select user_id from stored_files)`).join(' union ');
-  const r = await pool.query(`with named as (${named}) delete from stored_files f where f.created_at < now() - make_interval(hours => $1) and not exists (select 1 from named n where n.user_id = f.user_id and n.id = f.id)`, [RELEASE_AFTER_HOURS]);
+  const isNamed = 'exists (select 1 from named n where n.user_id = f.user_id and n.id = f.id)';
+  // only the rows whose mark is wrong are written: unmarked and unnamed, or marked and named
+  await pool.query(`with named as (${named}) update stored_files f set unnamed_since = case when ${isNamed} then null else now() end where (f.unnamed_since is null) <> ${isNamed}`);
+  const r = await pool.query(`with named as (${named}) delete from stored_files f where f.unnamed_since < now() - make_interval(days => $1) and not ${isNamed}`, [SWEEP_AFTER_DAYS]);
   return r.rowCount ?? 0;
 }
 
