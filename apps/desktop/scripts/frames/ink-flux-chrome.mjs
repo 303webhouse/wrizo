@@ -19,6 +19,10 @@ async function many(app) {
   await app.evalJs(`(() => { const W = window; for (let i = 1; i <= 8; i++) { const id = 'src-' + i; W.wrizoCreateJournalPage({ id, text: 'A source with a rather long name about railway timetables, number ' + i + '\\nwords', createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'loose' }); W.wrizoAddPageLink('fl-1', { bEntryId: id }); } W.wrizoFlushNow(); return true; })()`);
   await sleep(500);
 }
+async function sources(app) {
+  await app.evalJs(`(() => { const W = window; for (let i = 1; i <= 8; i++) { const id = 'res-' + i; W.wrizoCreateJournalPage({ id, text: 'A source with a rather long name about railway timetables, number ' + i + '\nwords', createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'loose' }); W.wrizoPatchEntry(id, { pageSettings: { kind: 'research' } }); W.wrizoAddPageLink('fl-1', { bEntryId: id }); } W.wrizoFlushNow(); return true; })()`);
+  await sleep(500);
+}
 // the reorg is asked for in the URL: the frames job serves the bundle with the harness's reorg-off flag, which the URL overrides
 async function openPage(app, ctx, id = 'fl-1', search = '?reorg=1&flux3=1') {
   await seed(app);
@@ -48,7 +52,8 @@ export default {
   'ink-back-2560': async (app, ctx) => { await openPage(app, ctx); await app.emulateDpr(1, 2560, 1440); await sleep(1200); await press(app, '.wz-tutor-grip'); await press(app, '#wz-tutor-tab-assets'); },
   'ink-front-2560': async (app, ctx) => { await openPage(app, ctx); await app.emulateDpr(1, 2560, 1440); await sleep(1200); await press(app, '.wz-sliver-grip'); },
   // Sources with many rows and long names, and the Plan
-  'ink-back-many': async (app, ctx) => { await seed(app); await many(app); await openPage(app, ctx); await app.emulateDpr(1, 2560, 1440); await sleep(1200); await press(app, '.wz-tutor-grip'); await press(app, '#wz-tutor-tab-assets'); },
+  // eight research Pages joined AFTER the seed (a re-seed drops them), so the Back menu's Sources list is long
+  'ink-back-many': async (app, ctx) => { await openPage(app, ctx); await sources(app); await app.reload(); await app.waitFor(`!!document.querySelector('.desk-frame-strip') && !document.querySelector('.wz-splash')`, { label: 'the framed page', timeout: 20000 }); await sleep(1600); await press(app, '.wz-tutor-grip'); await press(app, '#wz-tutor-tab-assets', 2200); },
   'ink-back-plan': async (app, ctx) => { await openPage(app, ctx); await press(app, '.wz-tutor-grip'); await press(app, '#wz-tutor-tab-plan'); },
   // the Search panel with results, a found word on the page
   'ink-search': async (app, ctx) => { await openPage(app, ctx); await press(app, '[data-top-search]'); await app.evalJs("document.querySelector('.reorg-search-field input')?.focus(); null"); await app.type('river'); await sleep(1400); },
