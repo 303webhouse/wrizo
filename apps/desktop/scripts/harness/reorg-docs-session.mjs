@@ -1,3 +1,4 @@
+// DEC 2 (POLISH, the Pages pop-out move; Nick's yes, Nov 30): the Session is SETTINGS' now, not DOCS' (reorg/panels/SettingsMore.tsx hosts it, after Page defaults); every "DOCS" below reads Settings' pop-out. The edits are parked in place, verbatim.
 // THE SESSION, IN DOCS (POLISH; Fable, Nov 20, 12:15 pm: "the session moves into the rail's DOCS menu as its last item, closed by default (goal,
 // what it counts, timer, progress)"). Machina only, behind ?reorg=1. The Front menu's foot no longer carries the session (the goal's hairline and
 // clock, the Progress switch beside the "...", the Progress block in its menu); the Typewriter's own block stays in the "..." menu. DOCS ends with
@@ -38,9 +39,13 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const q = (s) => JSON.stringify(s);
 
 const PAGES = [['ss-1', 'Session one opens here'], ['ss-2', 'Session two opens here'], ['ss-3', 'Session three opens here']];
-const DOCS_OPEN = "(() => { const p = document.querySelector('.desk-frame-cascade-anchor .wz-reorg-docs'); const c = p && p.closest('.wz-cascade-panel'); return !!p && (!c || c.getAttribute('data-visible') !== 'false'); })()";
+// PARKED 2026-12-02 (POLISH, the Pages pop-out move: Page defaults and the Session are SETTINGS' now and "+ New Board" is the Boards pop-out's own door, Nick's yes Nov 30; Fable's Dec 2 12:56 pm entry). The line as it stood, verbatim; live successor below:
+// const DOCS_OPEN = "(() => { const p = document.querySelector('.desk-frame-cascade-anchor .wz-reorg-docs'); const c = p && p.closest('.wz-cascade-panel'); return !!p && (!c || c.getAttribute('data-visible') !== 'false'); })()";
+const DOCS_OPEN = "(() => { const p = document.querySelector('.desk-frame-cascade-anchor [data-settings-more]'); const c = p && p.closest('.wz-cascade-panel'); return !!p && (!c || c.getAttribute('data-visible') !== 'false'); })()";   // the name stays: it now reads SETTINGS' pop-out, where the Session lives
 const SESSION = `(() => {
-  const p = document.querySelector('.desk-frame-cascade-anchor .wz-reorg-docs');
+  // PARKED 2026-12-02 (POLISH, the Pages pop-out move: Page defaults and the Session are SETTINGS' now and "+ New Board" is the Boards pop-out's own door, Nick's yes Nov 30; Fable's Dec 2 12:56 pm entry). The line as it stood, verbatim; live successor below:
+  // const p = document.querySelector('.desk-frame-cascade-anchor .wz-reorg-docs');
+  const p = document.querySelector('.desk-frame-cascade-anchor [data-settings-more]');
   if (!p) return null;
   const groups = [...p.querySelectorAll(':scope > [data-reorg-group]')].map((g) => g.getAttribute('data-reorg-group'));
   const s = p.querySelector('[data-reorg-group="session"]');
@@ -90,7 +95,9 @@ async function stage(app, key) {
   await sleep(900);
 }
 async function docs(app) {
-  if (!(await app.evalJs(DOCS_OPEN))) await app.evalJs(click('[data-reorg-rail] [data-category="reorg-docs"]'));
+  // PARKED 2026-12-02 (POLISH, the Pages pop-out move: Page defaults and the Session are SETTINGS' now and "+ New Board" is the Boards pop-out's own door, Nick's yes Nov 30; Fable's Dec 2 12:56 pm entry). The line as it stood, verbatim; live successor below:
+  // if (!(await app.evalJs(DOCS_OPEN))) await app.evalJs(click('[data-reorg-rail] [data-category="reorg-docs"]'));
+  if (!(await app.evalJs(DOCS_OPEN))) await app.evalJs(click('[data-reorg-rail] [data-category="settings"]'));
   await app.waitFor(DOCS_OPEN, { label: 'DOCS open', timeout: 4000 }).catch(() => {});
   await sleep(600);
   return app.evalJs(SESSION);
@@ -155,7 +162,10 @@ await withHarness(async (app) => {
   //  ok('D2 [successor 2]: SPRINT - the tracker switch, the goal, what it counts, the timer, progress, in that order', !!d2 && q(d2.rows) === q(['tracker', 'goal', 'counts', 'timer', 'progress']), d2);
   //  ok('R1: the page\'s rect is the same with DOCS closed and with the Session open (1366)', !!pageShut && pageShut === pageOpen, { pageShut, pageOpen });
   ok('D2 [successor 3]: BUILD (SPRINT has no menus) - the tracker switch, the goal, what it counts, the timer, progress, in that order', !!d2 && q(d2.rows) === q(['tracker', 'goal', 'counts', 'timer', 'progress']), d2);
-  await app.evalJs(click('[data-reorg-rail] [data-category="reorg-docs"]'));
+  // PARKED 2026-12-02 (POLISH, the Pages pop-out move: Page defaults and the Session are SETTINGS' now and "+ New Board" is the Boards pop-out's own door, Nick's yes Nov 30; Fable's Dec 2 12:56 pm entry). The line as they stood, verbatim; live successor below:
+  // await app.evalJs(click('[data-reorg-rail] [data-category="reorg-docs"]'));
+  // await sleep(900);
+  await app.evalJs(click('[data-reorg-rail] [data-category="settings"]'));
   await sleep(900);
   const pageAfter = await app.evalJs(PAGE);
   ok('R1 [successor]: closing DOCS puts the page back where it was (in BUILD an open menu may narrow the page from its side)', !!pageShut && pageShut === pageAfter, { pageShut, pageOpen, pageAfter });
@@ -186,7 +196,10 @@ await withHarness(async (app) => {
   ok('D8: progress Off, then On, is the stored Progress tracking setting', !!p1 && p1.instrumentsOn === false && !!p2 && p2.instrumentsOn === true && (await app.evalJs(WRITING)) === writing0, { p1, p2 });
 
   // closing and opening DOCS again
-  await app.evalJs(click('[data-reorg-rail] [data-category="reorg-docs"]'));
+  // PARKED 2026-12-02 (POLISH, the Pages pop-out move: Page defaults and the Session are SETTINGS' now and "+ New Board" is the Boards pop-out's own door, Nick's yes Nov 30; Fable's Dec 2 12:56 pm entry). The line as they stood, verbatim; live successor below:
+  // await app.evalJs(click('[data-reorg-rail] [data-category="reorg-docs"]'));
+  // await sleep(700);
+  await app.evalJs(click('[data-reorg-rail] [data-category="settings"]'));
   await sleep(700);
   const closed = !(await app.evalJs(DOCS_OPEN));
   const d9 = await docs(app);
@@ -212,7 +225,10 @@ await withHarness(async (app) => {
   ok('D4 [successor 2]: EDIT - the tracker switch, progress', !!d4 && q(d4.rows) === q(['tracker', 'progress']), d4);
 
   const chrome = fs.readFileSync(path.join(SRC, 'store', 'lexicon', 'canonical', 'chrome.ts'), 'utf8');
+  // PARKED 2026-12-02 (POLISH, the Pages pop-out move: Page defaults and the Session are SETTINGS' now and "+ New Board" is the Boards pop-out's own door, Nick's yes Nov 30; Fable's Dec 2 12:56 pm entry). The line as it stood, verbatim; live successor below:
+  // const panel = fs.readFileSync(path.join(SRC, 'reorg', 'panels', 'DocsPanel.tsx'), 'utf8');
   const panel = fs.readFileSync(path.join(SRC, 'reorg', 'panels', 'DocsPanel.tsx'), 'utf8');
+  const settingsMore = fs.readFileSync(path.join(SRC, 'reorg', 'panels', 'SettingsMore.tsx'), 'utf8');   // the Session's host since the move (Dec 2)
   const keys = [['reorgSession', 'Session'], ['reorgSessionGoal', 'Goal'], ['reorgSessionCounts', 'Counts'], ['reorgSessionTimer', 'Timer'], ['reorgSessionProgress', 'Progress'],
     ['reorgSessionLines', 'Lines'], ['reorgSessionWords', 'Words']];
   const declared = keys.map(([k, v]) => [k, new RegExp(`\\b${k}: '([^']*)'`).exec(chrome)?.[1] ?? null, v]);
@@ -224,13 +240,19 @@ await withHarness(async (app) => {
   // [successor] the same words, used in the shared module; neither the module nor DocsPanel writes one itself
   const groupSrc = fs.existsSync(path.join(SRC, 'reorg', 'session', 'SessionGroup.tsx')) ? fs.readFileSync(path.join(SRC, 'reorg', 'session', 'SessionGroup.tsx'), 'utf8') : '';
   const usedG = keys.map(([k]) => groupSrc.includes(`'${k}'`));
-  const literalG = /['">](Session|Goal|Counts|Timer|Progress|Lines)['"<]/.test(groupSrc + panel);
+  // PARKED 2026-12-02 (POLISH, the Pages pop-out move: Page defaults and the Session are SETTINGS' now and "+ New Board" is the Boards pop-out's own door, Nick's yes Nov 30; Fable's Dec 2 12:56 pm entry). The line as it stood, verbatim; live successor below:
+  // const literalG = /['">](Session|Goal|Counts|Timer|Progress|Lines)['"<]/.test(groupSrc + panel);
+  const literalG = /['">](Session|Goal|Counts|Timer|Progress|Lines)['"<]/.test(groupSrc + panel + settingsMore);   // the host's own source is read as well
   ok('W1 [successor]: every word the Session draws is a lexicon key used in reorg/session/SessionGroup.tsx; neither it nor DocsPanel.tsx writes one itself',
     !!groupSrc && declared.every(([, got, want]) => got === want) && usedG.every(Boolean) && !literalG, { declared, usedG, literalG, found: !!groupSrc });
   // X1 the Session is ONE shared module (Arbor's PAGES mounts the same one; ARBOR dresses it): DocsPanel renders it and keeps no session of its own
-  ok('X1: the Session is the shared reorg/session/SessionGroup.tsx (it exports SessionGroup and the stage table); DocsPanel renders it and has no Session of its own',
-    /export function SessionGroup\(/.test(groupSrc) && /export const SESSION_ROWS/.test(groupSrc) && /import \{[^}]*\bSessionGroup\b[^}]*\} from '\.\.\/session\/SessionGroup';/.test(panel)
-      && /<SessionGroup /.test(panel) && !/function Session\(/.test(panel) && !/const SESSION_ROWS/.test(panel), { found: !!groupSrc });
+  // PARKED 2026-12-02 (POLISH, the Pages pop-out move: Page defaults and the Session are SETTINGS' now and "+ New Board" is the Boards pop-out's own door, Nick's yes Nov 30; Fable's Dec 2 12:56 pm entry). The line as they stood, verbatim; live successor below:
+  // ok('X1: the Session is the shared reorg/session/SessionGroup.tsx (it exports SessionGroup and the stage table); DocsPanel renders it and has no Session of its own',
+  // /export function SessionGroup\(/.test(groupSrc) && /export const SESSION_ROWS/.test(groupSrc) && /import \{[^}]*\bSessionGroup\b[^}]*\} from '\.\.\/session\/SessionGroup';/.test(panel)
+  // && /<SessionGroup /.test(panel) && !/function Session\(/.test(panel) && !/const SESSION_ROWS/.test(panel), { found: !!groupSrc });
+  ok('X1 [successor]: the Session is the shared reorg/session/SessionGroup.tsx (it exports SessionGroup and the stage table); SETTINGS renders it (SettingsMore.tsx) and DocsPanel has none',
+    /export function SessionGroup\(/.test(groupSrc) && /export const SESSION_ROWS/.test(groupSrc) && /import \{[^}]*\bSessionGroup\b[^}]*\} from '\.\.\/session\/SessionGroup';/.test(settingsMore)
+      && /<SessionGroup /.test(settingsMore) && !/<SessionGroup /.test(panel) && !/function Session\(/.test(panel) && !/const SESSION_ROWS/.test(panel), { found: !!groupSrc });
   // X2 it writes only her existing settings: the goal (setWritingGoal) and the writing settings (setWritingSettings); no storage of its own, no new key
   ok('X2: the shared Session writes only her existing settings (setWritingGoal, setWritingSettings) and touches no storage of its own',
     !!groupSrc && /setWritingGoal\(/.test(groupSrc) && /setWritingSettings\(/.test(groupSrc) && !/localStorage|sessionStorage|indexedDB|setPref\(|saveProject\(/.test(groupSrc), {});

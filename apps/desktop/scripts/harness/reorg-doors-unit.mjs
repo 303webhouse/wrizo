@@ -128,7 +128,9 @@ function suite(src) {
     const saved = mem.includes("'newTicks'") && mem.includes('setPref(') && !/localStorage|sessionStorage/.test(mem);
     const d = noComments(src.doors);
     const grey = d.includes('aria-disabled') && d.includes('data-tick');
-    const idle = data.ticksHaveAJob() === false && d.includes('{ticksHaveAJob() && (');
+    // PARKED 2026-12-02 (POLISH, the Pages pop-out move: Page defaults and the Session are SETTINGS' now and "+ New Board" is the Boards pop-out's own door, Nick's yes Nov 30; Fable's Dec 2 12:56 pm entry). The line as it stood, verbatim; live successor below:
+    // const idle = data.ticksHaveAJob() === false && d.includes('{ticksHaveAJob() && (');
+    const idle = data.ticksHaveAJob() === false && d.includes('{!card && ticksHaveAJob() && <div className="wz-doors-foot"');   // the foot is drawn only when the ticks have a job
     return { pass: dflt && nothing && saved && grey && idle, detail: J({ dflt, nothing, saved, grey, idle }) };
   });
   // "IT MAKES" (part 2, section B2): resting on a preset opens that one row into a plate of the Doc's Parts
@@ -229,7 +231,9 @@ const MUTANTS = [
   ['the old list comes back', 'PANEL', swap('panel', '<NewDoors', '<OldDoors')],
   ['a deck loses its family', 'FAMILY', swap('data', "'memory-map': 'nonfiction'", "'memory-map-x': 'nonfiction'")],
   ['an empty family is shown', 'FAMILY', swap('doors', 'if (!here.length) return null;', '')],
-  ['the ticks row is shown with no job', 'TICKS', swap('doors', '{ticksHaveAJob() && (', '{true && (')],
+  // PARKED 2026-12-02 (POLISH, the Pages pop-out move: Page defaults and the Session are SETTINGS' now and "+ New Board" is the Boards pop-out's own door, Nick's yes Nov 30; Fable's Dec 2 12:56 pm entry). The line as it stood, verbatim; live successor below:
+  // ['the ticks row is shown with no job', 'TICKS', swap('doors', '{ticksHaveAJob() && (', '{true && (')],
+  ['the ticks row is shown with no job', 'TICKS', swap('doors', '{!card && ticksHaveAJob() && <div', '{!card && <div')],
   ['a finger opens the plate', 'PLATE', swap('doors', "if (e.pointerType !== 'touch') rest(id, e.clientY);", 'rest(id, e.clientY);')],
   ['the rested preset is let jump', 'PLATE', swap('doors', 'held.current = { id, y };', 'held.current = null;')],
   ['the plate stays when she moves off', 'PLATE', swap('doors', 'unplate(e.currentTarget)', 'undefined')],
