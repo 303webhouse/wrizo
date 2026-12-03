@@ -70,8 +70,8 @@ const LAWS = {
     return [bad.length === 0 && !/Author Note/.test(noNote), J({ bad, noNote: /Author Note/.test(noNote) })];
   },
   WORDS: (src) => {
-    const want = { templGroup: 'Title Page Templates', templManuscript: 'Manuscript', templBookTitle: 'Book Title', templReportCover: 'Report Cover', templCustom: 'Custom', templApaStudent: 'APA Student', templApaPro: 'APA Professional',
-      templChicago: 'Chicago Title Page', templMla: 'MLA Heading and Title', templShow: 'Show Templates', templFTitle: 'Title', templFSubtitle: 'Subtitle', templFAuthor: 'Author', templFName: 'Your Name', templFAffiliation: 'School or Organization',
+    const want = { templGroup: 'Title Templates', templManuscript: 'Manuscript', templBookTitle: 'Book Title', templReportCover: 'Report Cover', templCustom: 'Custom', templApaStudent: 'APA Student', templApaPro: 'APA Professional',
+      templChicago: 'Chicago Style', templMla: 'MLA Heading and Title', templShow: 'Show Templates', templFTitle: 'Title', templFSubtitle: 'Subtitle', templFAuthor: 'Author', templFName: 'Your Name', templFAffiliation: 'School or Organization',
       templFCourse: 'Course', templFInstructor: 'Instructor', templFDate: 'Date', templFOrganization: 'Organization', templFNote: 'Author Note' };
     const bad = Object.entries(want).filter(([k, w]) => !src.chrome.includes(`\n  ${k}: '${w}',`)).map(([k]) => k);
     return [bad.length === 0, J(bad)];
