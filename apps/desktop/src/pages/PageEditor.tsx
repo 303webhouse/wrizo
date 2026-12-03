@@ -1005,7 +1005,7 @@ function PageEditorView({ id }: { id: string }) {
           pen={inkPen}
           eraserArmed={eraserArmed}
           onToggleEraser={() => setEraserArmed(a => !a)}
-          letterKeys={!pageInk}
+          letterKeys={false}
           historyKey={entry.id}
         />
       )}

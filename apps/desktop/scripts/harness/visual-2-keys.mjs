@@ -1,5 +1,5 @@
 // VISUAL 2.8 - THE DRAWING'S KEYS (Fable, Dec 3, 4:19 pm): P, E and S, and Ctrl+Z with Ctrl+Shift+Z for the drawing, only while the pen is on and no text holds the caret. With a caret in
-// her words every key is hers. On a Doc page a typed letter already puts the pen down and lands in her words (Fable, Nov 25, "typing lands, always"), so the three letters are not taken there.
+// her words every key is hers. On a Page the three letters are not taken: on a Doc page a typed letter puts the pen down and lands in her words (Fable, Nov 25, "typing lands, always").
 // Each theme runs whole (Machina, Flux, Arbor by its id 'plateau') and reads back the theme the page wears.
 //   K1  a Page, pen on: Ctrl+Z steps back one stroke, Ctrl+Shift+Z brings it, her words untouched
 //   K2  a Page, pen on: a typed "e" still puts the pen down and lands in her words, no stroke changed
@@ -8,7 +8,7 @@
 //   K5  a Board, pen on: E takes the eraser, S Select, P the brush again, and the next stroke is what the key said
 //   K6  Ctrl+E and Shift+E are not the keys: no tool changes
 //   K7  a Board, pen on: Ctrl+Z and Ctrl+Shift+Z step the drawing, and the Board's own Ctrl+Z never hears them
-//   K8  an open Sheet, caret in her notes: "pes" is typed into the notes, no tool changes, Ctrl+Z changes no stroke
+//   K8  an open Sheet, caret in her notes: "pes" is typed into the notes, no tool changes, Ctrl+Z changes no stroke (it is her notes' own Undo)
 //   K9  an open Sheet, focus on a tool: E, S, P and Ctrl+Z, Ctrl+Shift+Z work on the Sheet's drawing
 // THE REAL APP, a real mouse and real key events. Run: node scripts/harness/visual-2-keys.mjs   (from apps/desktop; dist-web built)
 import fs from 'node:fs';
@@ -150,8 +150,9 @@ await withHarness(async (app) => {
     const inNotes = await focused();
     for (const k of ['p', 'e', 's']) await key(k);
     await sleep(900);
-    await undoKey();
     const note = await noteOf();
+    // Ctrl+Z with the caret there is her notes' own Undo, not the drawing's
+    await undoKey();
     const k8 = await tools('.wz-sheet-tools');
     ok('K8 an open Sheet, caret in her notes: "pes" is typed into the notes, no tool changes, Ctrl+Z changes no stroke', drawn.length === 2 && note.includes('pes') && is(k8, false, false) && shape(await strokesOf()) === shape(drawn), { inNotes, note, k8 });
     // what a stroke does to the caret in her notes is said here, not judged

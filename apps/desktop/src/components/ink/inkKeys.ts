@@ -2,7 +2,7 @@
 // attaches under `edit`) and only when no text holds the caret: with a caret in her words every key is hers.
 export type InkKey = 'pen' | 'eraser' | 'select' | 'undo' | 'redo';
 
-/** The act a key asks of the drawing, or null. `letters` is false where a typed letter already puts the pen down and lands in her words (a Doc page: "typing lands, always"). */
+/** The act a key asks of the drawing, or null. `letters` is false on a Page: there a letter is never a tool (on a Doc page it puts the pen down and lands in her words, "typing lands, always"). */
 export function inkKeyOf(e: KeyboardEvent, letters: boolean): InkKey | null {
   if (e.defaultPrevented || e.altKey || e.isComposing) return null;
   const k = e.key.toLowerCase();

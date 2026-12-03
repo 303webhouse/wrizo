@@ -43,7 +43,7 @@ export interface InkStratumProps {
   eraserArmed: boolean;
   /** VISUAL 2.8: E and P ask for the eraser to be taken up or put down. */
   onToggleEraser?: () => void;
-  /** VISUAL 2.8: false where a typed letter puts the pen down and lands in her words, so P, E and S are not taken there. */
+  /** VISUAL 2.8: false on a Page, where a typed letter is never a tool (on a Doc page it puts the pen down and lands in her words). */
   letterKeys?: boolean;
   /** VISUAL 1b.2: which drawing this is (the Page's or the Board's id), so her Undo steps last the sitting. */
   historyKey: string;
