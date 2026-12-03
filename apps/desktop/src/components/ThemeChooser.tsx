@@ -4,7 +4,7 @@ import { setTheme, type ThemeId } from '../store/theme';
 import { ensureThemeFonts } from '../store/themeFonts';
 import { deskTerm } from '../store/deskLexicon';
 import { getAmbianceDial, prefersReducedMotion } from '../store/ambianceDial';
-import { ArborGrow, ArborPlate, FluxLockedPlate, MachinaPlate, NomadPlate, VolantPlate } from './ThemePicker';
+import { ArborGrow, ArborPlate, FluxLockedPlate, MachinaPlate, NomadPlate, UNBUILT_TILES, VolantPlate } from './ThemePicker';
 import { NOMAD_GATE } from '../store/nomadGate';
 
 // THE FIRST-OPEN CHOOSER (flourish-v3 brief §4, Nick, Nov 28): the splash, sign-up, THEN this, then the 100-word gate in the theme she picked, then the desk. Shown once: only on the first run, and only while
@@ -90,19 +90,21 @@ export function ThemeChooser({ onChosen }: { onChosen: () => void }) {
             <div className="wz-theme-nameblock"><div className="wz-theme-wm wz-theme-wm-flux">Flux</div></div>
             <div className="wz-theme-band" data-locked-note>{deskTerm('chooserFluxAt')}</div>
           </div>
-          {!NOMAD_GATE && (
+          {UNBUILT_TILES && !NOMAD_GATE && (
           <div className="wz-theme-card wz-chooser-small wz-theme-card-nomad locked" data-locked-tile>
             <div className="wz-theme-plate" aria-hidden="true"><NomadPlate /></div>
             <div className="wz-theme-nameblock"><div className="wz-theme-wm wz-theme-wm-nomad">Nomad</div></div>
             <div className="wz-theme-band" data-locked-note>{deskTerm('themeNotYet')}</div>
           </div>
           )}
-          {/* Fugue is the shown name (the brief); the code keeps `volant` */}
+          {/* Fugue is the shown name (the brief); the code keeps `volant`. D11: not drawn */}
+          {UNBUILT_TILES && (
           <div className="wz-theme-card wz-chooser-small wz-theme-card-volant locked" data-locked-tile>
             <div className="wz-theme-plate" aria-hidden="true"><VolantPlate /></div>
             <div className="wz-theme-nameblock"><div className="wz-chooser-fugue">Fugue</div></div>
             <div className="wz-theme-band" data-locked-note>{deskTerm('themeNotYet')}</div>
           </div>
+          )}
         </div>
       </div>
     </div>,

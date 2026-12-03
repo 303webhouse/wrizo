@@ -97,7 +97,7 @@ function DeskGoalLane({ unitCount, entryId, runShown }: { unitCount: number; ent
   // PAGE BREAKS (spec draft 3, section 3): the count is shown in all three themes - after the word count (Arbor, Flux), right of the Run's count
   // (Machina, drawn by RunStrip), and where neither is drawn, alone, centred under the page
   const count = <PageCount entryId={entryId} />;
-  // Flux's GLITCH switch stands beside the count wherever the lane counts words (the flourish spec §4.1)
+  // Flux's GLITCH switch (the flourish spec §4.1) stands at the page's bottom right corner wherever the lane counts words, and hides while she writes (Nick, Dec 2: A8)
   const glitchSwitch = FLUX3 && theme === 'flux' && settings.instrumentsOn && settings.progress === 'words' ? <FluxGlitchSwitch /> : null;
   const fluxFlourish = useFlourish('flux');
   const alone = <div className="desk-frame-instrument wz-pagecount-alone" data-style="count">{count}</div>;
@@ -112,8 +112,9 @@ function DeskGoalLane({ unitCount, entryId, runShown }: { unitCount: number; ent
       <div className="desk-frame-instrument" data-style={checkpoint ? 'bar' : 'plain'}>
         <div className={`desk-frame-goalflare${celebrating ? ' lit' : ''}`} aria-hidden="true" />
         {checkpoint
-          ? <FluxGlitchBar unitCount={unitCount} frac={frac} celebrating={celebrating} pageCount={<>{count}{glitchSwitch}</>} />
-          : <FluxPlainMeter frac={frac} celebrating={celebrating} label={`${unitCount} word${unitCount === 1 ? '' : 's'}`} pageCount={<>{count}{glitchSwitch}</>} />}
+          ? <FluxGlitchBar unitCount={unitCount} frac={frac} celebrating={celebrating} pageCount={count} />
+          : <FluxPlainMeter frac={frac} celebrating={celebrating} label={`${unitCount} word${unitCount === 1 ? '' : 's'}`} pageCount={count} />}
+        {glitchSwitch}
       </div>
     );
   }
@@ -133,7 +134,7 @@ function DeskGoalLane({ unitCount, entryId, runShown }: { unitCount: number; ent
           labelAfter={<><span className="wz-pagecount-sep" aria-hidden="true"> · </span>{count}</>}
         />
       )}
-      {!(settings.progressStyle === 'bar' && theme !== 'machina') && !runShown && <div className="wz-pagecount-alone-inline">{count}{glitchSwitch}</div>}
+      {!(settings.progressStyle === 'bar' && theme !== 'machina') && !runShown && <div className="wz-pagecount-alone-inline">{count}</div>}
     </div>
   );
 }

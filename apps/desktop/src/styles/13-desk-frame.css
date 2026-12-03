@@ -1028,8 +1028,8 @@ html[data-wz-writing='true'] .chrome-handle{ opacity:0 !important; }   /* still 
    back left the sheet ending above where it did, and the drawer standing past it (visual-1a-touch R7) */
 .desk-frame-stage--prose[data-yield] .mode-page{ flex-shrink:0; }
 /* THE "MODE ON" NOTICE (components/ModeNotice.tsx; the flourish spec §2): fixed on <body>, placed by the component (under the meter, else the lower right clear of
-   the page); a plain line that never animates, in each theme's own dress. FLUX'S GLITCH SWITCH (§4.1, flux3/FluxGlitchSwitch.tsx) beside the page count: its box is no
-   taller than the count's line, so the lane keeps its height. */
+   the page); a plain line that never animates, in each theme's own dress. FLUX'S GLITCH SWITCH (§4.1, flux3/FluxGlitchSwitch.tsx) at the page's bottom right corner (A8, Dec 2): the
+   lane is the page's width, so it stands on the lane's right edge, out of the lane's flow, and hides while she writes. */
 .wz-mode-notice{ position:fixed; z-index:70; display:flex; flex-wrap:wrap; align-items:center; column-gap:8px; row-gap:2px; box-sizing:border-box; max-width:min(560px, calc(100vw - 16px)); padding:5px 10px; font-size:12px; line-height:1.4; background:var(--paper); color:var(--ink-on-paper, var(--text-hi)); border:1px solid var(--ink-border-strong); }
 .wz-mode-notice button{ font:inherit; cursor:pointer; padding:1px 8px; background:transparent; color:inherit; border:1px solid currentColor; }
 [data-theme='plateau'] .wz-mode-notice{ background:#F6EFDF; color:#2B1D12; border-color:#8A7455; }
@@ -1038,7 +1038,8 @@ html[data-wz-writing='true'] .chrome-handle{ opacity:0 !important; }   /* still 
 :root[data-theme='flux'] .wz-mode-notice{ background:#0B141A; color:#D7F6FF; border:1px solid var(--flux-glow); text-transform:uppercase; letter-spacing:.08em; font-family:var(--font-mono); font-size:11px; }
 :root[data-theme='flux'] .wz-mode-notice button{ text-transform:uppercase; letter-spacing:.08em; color:var(--flux-glow); border-color:var(--flux-glow); }
 :root[data-theme='machina'] .wz-mode-notice{ background:#1E262E; color:#E6E8EA; border-color:#46525E; border-radius:0; font-family:var(--font-mono); }
-.wz-glitch-switch{ pointer-events:auto; display:inline-flex; align-items:center; gap:5px; height:15px; margin:0 0 0 10px; padding:0 6px; vertical-align:middle; cursor:pointer; background:transparent; color:var(--text-mid); border:1px solid var(--ink-border-strong); font-family:var(--font-mono); font-size:9.5px; line-height:13px; letter-spacing:.14em; }
+.wz-glitch-switch{ position:absolute; right:0; bottom:0; transition:opacity var(--fade-dur,1.2s) ease; pointer-events:auto; display:inline-flex; align-items:center; gap:5px; height:15px; margin:0; padding:0 6px; cursor:pointer; background:transparent; color:var(--text-mid); border:1px solid var(--ink-border-strong); font-family:var(--font-mono); font-size:9.5px; line-height:13px; letter-spacing:.14em; }
+html[data-wz-writing='true'] .wz-glitch-switch{ opacity:0; pointer-events:none; }
 .wz-glitch-switch-dot{ width:6px; height:6px; border-radius:50%; border:1px solid currentColor; box-sizing:border-box; }
 .wz-glitch-switch[aria-checked='true']{ color:var(--flux-glow); border-color:var(--flux-glow); }
 .wz-glitch-switch[aria-checked='true'] .wz-glitch-switch-dot{ background:currentColor; }

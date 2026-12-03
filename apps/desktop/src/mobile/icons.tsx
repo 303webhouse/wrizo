@@ -11,6 +11,7 @@ const PATHS = {
   library: <><rect x="4" y="4" width="4" height="16" /><rect x="10" y="4" width="4" height="16" /><path d="M16.5 6l3.5 13.5" /></>,
   board: <><rect x="3" y="4" width="8" height="7" /><rect x="13" y="4" width="8" height="5" /><rect x="3" y="13" width="8" height="7" /><rect x="13" y="11" width="8" height="9" /></>,
   addCard: <><rect x="4" y="5" width="16" height="14" /><path d="M12 9v6M9 12h6" /></>,
+  write: <><path d="M4 20l1-4L16 5l3 3L8 19z" /><path d="M14 7l3 3" /></>,
   waiting: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
 };
 export type IconName = keyof typeof PATHS;
