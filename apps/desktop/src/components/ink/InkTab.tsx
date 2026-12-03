@@ -5,6 +5,7 @@ import { isHexColour } from '../../reorg/parts';
 import { customVars, inkOn } from '../../reorg/colourScheme';
 import type { SheetShape, StrokeInk, StrokeNib, StrokeShapeKind, StrokeTip } from '../../types';
 import { SHEET_SHAPES } from '../../store/inkSheet';
+import { GUTTERS, SCREEN_SHAPES, type Gutter, type ScreenShape } from '../../store/inkFrame';
 import { SHAPE_KINDS } from '../../store/inkShape';
 import type { InkPen } from '../InkStratum';
 import { ERASER_ICON, SELECT_ICON, TIP_ICONS } from './inkIcons';
@@ -26,11 +27,13 @@ export interface InkOpts {
   onDrawOnBoard?: () => void;
   /** VISUAL 2.1 - a Board only: make a Sheet of this shape and open it. Absent on a Page and on an open Sheet. */
   onNewSheet?: (shape: SheetShape) => void;
+  /** VISUAL 2.2 - an open Sheet only: the Frames row. */
+  frames?: boolean;
   /** the sheet she is drawing on, so a chip shows the colour the stroke will have there (a dark sheet's default ink) */
   sheet?: () => Element | null;
 }
 
-type Row = 'brushes' | 'colour' | 'shapes' | 'sheets';
+type Row = 'brushes' | 'colour' | 'shapes' | 'sheets' | 'frames';
 /** What a brush was last set to, this sitting. */
 type BrushSet = Pick<InkPen, 'nib' | 'size' | 'alpha'>;
 interface Sitting { studio: boolean; row: Row | null; recent: StrokeTip[]; byTip: Partial<Record<StrokeTip, BrushSet>>; lastHex: string | null }
@@ -62,7 +65,8 @@ const send = (paper: ExportPaper, kind: ExportKind) => {
 let exportSitting: { open: boolean; paper: ExportPaper } = { open: false, paper: 'shown' };
 
 // VISUAL 2.4 - the shapes: one in her hand makes a drag draw it with the brush and ink she has; pressing it again puts it down
-const FORM_TERM: Record<StrokeShapeKind, DeskTermId> = { line: 'inkShapeLine', arrow: 'inkShapeArrow', box: 'inkShapeBox', circle: 'inkShapeCircle' };
+const FORM_TERM: Record<StrokeShapeKind, DeskTermId> = { line: 'inkShapeLine', arrow: 'inkShapeArrow', box: 'inkShapeBox', circle: 'inkShapeCircle', frame: 'inkFrameDraw' };
+const GUTTER_TERM: Record<Gutter, DeskTermId> = { narrow: 'inkGutterNarrow', medium: 'inkGutterMedium', wide: 'inkGutterWide' };
 
 const SHEET_WORD: Record<SheetShape, DeskTermId> = { page: 'inkSheetPage', frame: 'inkSheetFrame', spread: 'inkSheetSpread' };
 
@@ -97,6 +101,15 @@ const ROWS: readonly { id: Row; term: DeskTermId; icon: React.ReactNode }[] = [
       <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" aria-hidden="true">
         <path d="M2.5 2.5h6.4v6.4H2.5z" />
         <circle cx="10.4" cy="10.4" r="3.4" />
+      </svg>
+    ),
+  },
+  {
+    id: 'frames', term: 'inkRowFrames',
+    icon: (
+      <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" aria-hidden="true">
+        <path d="M2 2.5h12v4.5H2z" />
+        <path d="M2 9h5v4.5H2zM9 9h5v4.5H9z" />
       </svg>
     ),
   },
@@ -138,6 +151,17 @@ export function InkTab({ opts }: { opts: InkOpts }) {
       {t(FORM_TERM[kind])}
     </button>
   ));
+  // VISUAL 2.2 - FRAMES: a screen shape in hand draws frames of it, Cut parts them; pressing the one in hand puts it down
+  const hold = (form: 'frame' | 'cut', screen: ScreenShape = tool.screen) => {
+    if (tool.form === form && (form === 'cut' || tool.screen === screen)) { setInkTool({ form: null }); return; }
+    if (opts.eraserArmed) opts.onToggleEraser();
+    setInkTool({ form, screen, select: false });
+  };
+  const framing = tool.form === 'frame' || tool.form === 'cut';
+  const held = (key: string, on: boolean, word: string, press: () => void, data: Record<string, string>) => (
+    <button key={key} type="button" className="mode-tbtn wz-ink-form" {...data} aria-pressed={on} data-on={on ? 'true' : 'false'} onClick={press}>{word}</button>
+  );
+  const cutButton = held('cut', tool.form === 'cut', t('inkFrameCut'), () => hold('cut'), { 'data-form': 'cut' });
   const dark = darkSheetInk(opts.sheet?.() ?? null);
   const chip = (ink: StrokeInk) => (dark && ink === INKS[0] ? dark : `var(--ink-${ink})`);   // the chip and the stroke never disagree
   const list = brushList(pen.tip, recent);
@@ -271,8 +295,14 @@ export function InkTab({ opts }: { opts: InkOpts }) {
             ))}
           </div>
         )}
-        {tool.form && (
+        {tool.form && !framing && (
           <div className="wz-ink-face-line wz-ink-forms" role="group" aria-label={t('inkRowShapes')}>{forms}</div>
+        )}
+        {framing && opts.frames && (
+          <div className="wz-ink-face-line wz-ink-forms" role="group" aria-label={t('inkRowFrames')}>
+            {held('frame', tool.form === 'frame', t('inkFrameDraw'), () => hold('frame'), { 'data-form': 'frame' })}
+            {cutButton}
+          </div>
         )}
       </div>
 
@@ -284,7 +314,7 @@ export function InkTab({ opts }: { opts: InkOpts }) {
       {studio && (
         <div className="wz-ink-studio-body">
           {row === null && <div className="wz-ink-group">{t('inkGroupDraw')}</div>}
-          {ROWS.filter((r) => (r.id !== 'sheets' || opts.onNewSheet) && (row === null || r.id === row)).map((r) => (
+          {ROWS.filter((r) => (r.id !== 'sheets' || opts.onNewSheet) && (r.id !== 'frames' || opts.frames) && (row === null || r.id === row)).map((r) => (
             <button key={r.id} type="button" className="wz-ink-row" data-ink-row={r.id} aria-expanded={row === r.id} onClick={() => set({ row: row === r.id ? null : r.id })}>
               {r.icon}
               <span className="wz-ink-row-word">{t(r.term)}</span>
@@ -326,6 +356,23 @@ export function InkTab({ opts }: { opts: InkOpts }) {
           {row === 'shapes' && (
             <div className="wz-ink-row-body" data-ink-row-body="shapes">
               <div className="wz-ink-forms" role="group" aria-label={t('inkRowShapes')}>{forms}</div>
+            </div>
+          )}
+
+          {row === 'frames' && opts.frames && (
+            <div className="wz-ink-row-body" data-ink-row-body="frames">
+              <div className="wz-ink-forms wz-frame-screens" role="group" aria-label={t('inkRowFrames')}>
+                {SCREEN_SHAPES.map((s) => held(s.id, tool.form === 'frame' && tool.screen === s.id, s.ratio ? s.id : t('inkFrameFree'), () => hold('frame', s.id), { 'data-screen': s.id }))}
+              </div>
+              <div className="wz-ink-forms">{cutButton}</div>
+              <div className="wz-ink-group">{t('inkFrameGutter')}</div>
+              <div className="wz-ink-forms" role="radiogroup" aria-label={t('inkFrameGutter')}>
+                {GUTTERS.map((g) => (
+                  <button key={g} type="button" role="radio" className="mode-tbtn wz-frame-gutter" data-gutter={g} aria-checked={tool.gutter === g} data-on={tool.gutter === g ? 'true' : 'false'} onClick={() => setInkTool({ gutter: g })}>
+                    {t(GUTTER_TERM[g])}
+                  </button>
+                ))}
+              </div>
             </div>
           )}
 

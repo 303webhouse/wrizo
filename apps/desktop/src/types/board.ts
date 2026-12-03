@@ -34,7 +34,7 @@ export type StrokeNib = 'fine' | 'regular' | 'broad';
 export type StrokeInk = 'walnut' | 'iron' | 'oxblood' | 'sea';
 
 // VISUAL 2.4 - a stroke that is a shape says which and where its two ends are (data D2, Nick, Nov 23: still changeable tomorrow). Normalized as points are.
-export type StrokeShapeKind = 'line' | 'arrow' | 'box' | 'circle';
+export type StrokeShapeKind = 'line' | 'arrow' | 'box' | 'circle' | 'frame';
 export interface StrokeShape { kind: StrokeShapeKind; a: { x: number; y: number }; b: { x: number; y: number } }
 
 export interface Stroke {

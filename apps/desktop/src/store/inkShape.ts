@@ -17,7 +17,7 @@ const NEARLY_ROUND = 0.12;
 const sharp = (path: Pt[]): StrokePoint[] => path.flatMap((p, i) => (i === 0 || i === path.length - 1 ? [{ x: p.x, y: p.y }] : [{ x: p.x, y: p.y }, { x: p.x, y: p.y }]));
 
 export function shapePoints({ kind, a, b }: StrokeShape, width: number, sheetW: number): StrokePoint[] {
-  if (kind === 'box') return sharp([a, { x: b.x, y: a.y }, b, { x: a.x, y: b.y }, a]);
+  if (kind === 'box' || kind === 'frame') return sharp([a, { x: b.x, y: a.y }, b, { x: a.x, y: b.y }, a]);
   if (kind === 'circle') {
     const cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2, rx = Math.abs(b.x - a.x) / 2, ry = Math.abs(b.y - a.y) / 2;
     return Array.from({ length: OVAL_STEPS + 1 }, (_, i) => { const t = (i / OVAL_STEPS) * Math.PI * 2; return { x: cx + rx * Math.cos(t), y: cy + ry * Math.sin(t) }; });

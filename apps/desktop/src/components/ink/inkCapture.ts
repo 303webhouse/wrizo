@@ -1,5 +1,6 @@
 import type { MutableRefObject } from 'react';
 import { darkSheetInk, inkColor, nearestNib, nibWidth, renderStroke, strokeColor, thinStraight } from '../../store/ink';
+import { GUTTER_PX, cutFrames, frameEnd, screenRatio } from '../../store/inkFrame';
 import { roundEnd, shapeStroke } from '../../store/inkShape';
 import { inkToolNow } from './inkTool';
 import type { Stroke, StrokePoint } from '../../types';
@@ -40,6 +41,7 @@ export function attachCapture(h: CaptureHost): () => void {
   let activeId = -1;
   let activeType = '';                      // what that pointer is: a finger's stroke gives way to a pen (a resting hand)
   let lifted: StrokePoint | null = null;   // where the pointer really is: the stroke's end when she lifts
+  let cutting = false;                     // VISUAL 2.2: the line being drawn is a cut, shown as she drags and never kept
 
   const normPoint = (e: PointerEvent, press: boolean | undefined): StrokePoint => {
     const rect = captureRectRef.current ?? sheet.getBoundingClientRect();
@@ -111,7 +113,8 @@ export function attachCapture(h: CaptureHost): () => void {
     if (!stroke?.shape) return;
     const { kind, a } = stroke.shape;
     const to = normPoint(e, false);
-    activeStrokeRef.current = shapeStroke(stroke, { kind, a, b: kind === 'circle' ? roundEnd(a, to) : to }, paintBox(sheet, captureRectRef.current ?? undefined).width);
+    const b = kind === 'circle' ? roundEnd(a, to) : kind === 'frame' ? frameEnd(a, to, screenRatio(inkToolNow().screen)) : to;
+    activeStrokeRef.current = shapeStroke(stroke, { kind, a, b }, paintBox(sheet, captureRectRef.current ?? undefined).width);
   };
 
   const onDown = (e: PointerEvent) => {
@@ -153,6 +156,7 @@ export function attachCapture(h: CaptureHost): () => void {
     if (eraserArmedRef.current || hwErase) {
       // an eraser carries no tip, nib or ink: the geometry is the whole of it [InkStratum §10]
       stroke.eraser = true;
+      cutting = false;
     } else {
       stroke.tip = p.tip;
       // VISUAL 1a.2: a stroke of any size keeps the nearest nib, and her own colour goes in place of the named ink, so a client that reads only the old fields still paints it sensibly
@@ -161,7 +165,8 @@ export function attachCapture(h: CaptureHost): () => void {
       if (p.size != null && p.size !== nibWidth(p.tip, stroke.nib)) stroke.size = p.size;
       if (p.alpha != null && p.alpha < 1) stroke.alpha = p.alpha;
       const form = inkToolNow().form;
-      if (form) { const at = normPoint(e, false); stroke.shape = { kind: form, a: at, b: at }; }
+      cutting = form === 'cut';
+      if (form) { const at = normPoint(e, false); stroke.shape = { kind: form === 'cut' ? 'line' : form, a: at, b: at }; }
       else if (e.pointerType === 'pen' && p.tip !== 'marker') stroke.press = true;
     }
     stroke.points.push(normPoint(e, stroke.press));
@@ -215,9 +220,11 @@ export function attachCapture(h: CaptureHost): () => void {
     if (stroke && tail && lifted && Math.hypot(lifted.x - tail.x, lifted.y - tail.y) * (captureRectRef.current?.width || 1) > 0.5) stroke.points.push(lifted);
     lifted = null;
     if (stroke?.press) stroke.points = thinStraight(stroke.points, captureRectRef.current?.width ?? 0);
-    if (stroke && stroke.points.length > 0 && !tapped) {
-      const before = strokesRef.current;
-      const next = [...before, stroke];
+    const cut = cutting && ends ? ends : null;
+    cutting = false;
+    const before = strokesRef.current;
+    const next = cut ? cutFrames(before, cut.a, cut.b, GUTTER_PX[inkToolNow().gutter] / (paintBox(sheet).width || 1)) : stroke ? [...before, stroke] : before;
+    if (stroke && stroke.points.length > 0 && !tapped && next !== before) {
       strokesRef.current = next;
       paintCommitted(committedRef.current, sheet, next); // paint now — no 1-frame gap
       clearActive();

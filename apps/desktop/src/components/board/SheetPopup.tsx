@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
+import { readingOrder } from '../../store/inkFrame';
 import { SHEET_PX } from '../../store/inkSheet';
 import type { SheetShape, Stroke, TextMark } from '../../types';
 import type { InkPen } from '../InkStratum';
 import { InkLayer } from '../ink/InkLayer';
 import { InkTabSlot } from '../ink/InkTabSlot';
+import { useInkTool } from '../ink/inkTool';
 import { BoardCardPopup } from './BoardCardPopup';
 
 // VISUAL 2.1 - A SHEET OPENED LARGE, in the place the text pop-up opens (data B1). The drawing keeps its own units (SHEET_PX) and is scaled to fit, so the ink code sees one sheet on every screen. Her
@@ -35,6 +37,9 @@ export function SheetPopup({ shape, strokes, historyKey, onStrokes, pen, onPick,
   const dialogRef = useRef<HTMLDivElement>(null);
   const [k, setK] = useState(() => fit(shape));
   const [firstNotes] = useState(notes.text);
+  // VISUAL 2.2: while a frame tool is in her hand the frames show their reading order; the numbers are never part of the drawing
+  const { form } = useInkTool();
+  const numbered = form === 'frame' || form === 'cut' ? readingOrder(strokes) : [];
   useEffect(() => {
     const size = () => setK(fit(shape));
     window.addEventListener('resize', size);
@@ -60,7 +65,7 @@ export function SheetPopup({ shape, strokes, historyKey, onStrokes, pen, onPick,
     <div className="board-popup-backdrop wz-sheet-backdrop" role="presentation">
       <div ref={dialogRef} className="wz-sheet-pop" role="dialog" aria-modal="true" aria-label={`${t('inkRowSheets')}: ${t(SHEET_TERM[shape])}`} data-sheet={shape}>
         <div className="wz-sheet-tools">
-          <InkTabSlot opts={{ pen, onPick, eraserArmed, onToggleEraser, sheet: () => sheetRef.current }} />
+          <InkTabSlot opts={{ pen, onPick, eraserArmed, onToggleEraser, frames: true, sheet: () => sheetRef.current }} />
         </div>
         <div className="wz-sheet-main">
           <div className="board-popup-strip">
@@ -72,6 +77,10 @@ export function SheetPopup({ shape, strokes, historyKey, onStrokes, pen, onPick,
           <div className="wz-sheet-fit" style={{ width: w * k, height: h * k }}>
             <div ref={sheetRef} className="wz-sheet-draw" data-ink-paint="layout" data-ink-whole="" style={{ width: w, height: h, transform: `scale(${k})`, '--wz-k': k } as React.CSSProperties}>
               <InkLayer permission="edit" sheetRef={sheetRef} strokes={strokes} onCommit={onStrokes} pen={pen} eraserArmed={eraserArmed} historyKey={historyKey} />
+              {numbered.map((i, n) => {
+                const { a, b } = strokes[i].shape!;
+                return <span key={i} className="wz-frame-no" aria-hidden="true" style={{ left: Math.min(a.x, b.x) * w, top: Math.min(a.y, b.y) * w }}>{n + 1}</span>;
+              })}
             </div>
           </div>
           <div className="wz-sheet-notes" style={{ width: w * k }}>

@@ -92,6 +92,9 @@
 /* VISUAL 2.4 - the shapes, under the face while one is in hand and in Studio's own row */
 .wz-ink-forms{ display:flex; flex-wrap:wrap; justify-content:flex-start; gap:4px; }
 .wz-ink-form[aria-pressed='true']{ border-color:var(--choice); }
+.wz-frame-gutter[aria-checked='true']{ border-color:var(--choice); }
+/* VISUAL 2.2: a frame's place in the reading order, the same size on screen however the sheet is scaled; over the drawing, never part of it */
+.wz-frame-no{ position:absolute; margin:calc(6px / var(--wz-k, 1)) 0 0 calc(6px / var(--wz-k, 1)); min-width:calc(22px / var(--wz-k, 1)); height:calc(22px / var(--wz-k, 1)); box-sizing:border-box; padding:0 calc(5px / var(--wz-k, 1)); display:flex; align-items:center; justify-content:center; border-radius:calc(11px / var(--wz-k, 1)); border:calc(1px / var(--wz-k, 1)) solid currentColor; background:var(--card-stock); color:var(--ink-on-card); font-size:calc(13px / var(--wz-k, 1)); font-weight:600; line-height:1; pointer-events:none; user-select:none; z-index:2; }
 .ink-sel-bar{ display:flex; gap:4px; padding:3px; z-index:3; white-space:nowrap; background:var(--desk-ground); border:1px solid var(--ink-border-strong); color:var(--text-mid); pointer-events:auto; }
 
 /* VISUAL 2.7 - Export at the tab's foot: one door like Studio's, then the three papers and the two kinds of file */

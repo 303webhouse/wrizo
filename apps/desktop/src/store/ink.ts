@@ -74,7 +74,7 @@ export function alphaOf(stroke: Stroke): number {
 const isPlace = (v: unknown): boolean => { const p = v as { x?: unknown; y?: unknown } | null; return !!p && Number.isFinite(p.x) && Number.isFinite(p.y); };
 export function shapeOf(stroke: Stroke): StrokeShape | null {
   const v = stroke.shape;
-  return v && ['line', 'arrow', 'box', 'circle'].includes(v.kind) && isPlace(v.a) && isPlace(v.b) ? v : null;
+  return v && ['line', 'arrow', 'box', 'circle', 'frame'].includes(v.kind) && isPlace(v.a) && isPlace(v.b) ? v : null;
 }
 /** Every act that moves ink moves a shape's two ends with its points, so the two never disagree. */
 export function mapStroke(stroke: Stroke, at: (p: { x: number; y: number }) => { x: number; y: number }): Stroke {

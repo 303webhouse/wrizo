@@ -160,6 +160,15 @@ export const CANONICAL_CHROME = {
   inkSheetSpread: 'Spread',
   inkSheetNotes: 'Notes',
   boardSheetOpen: 'Open',
+  // VISUAL 2.2: Frames on an open Sheet (slice 2's own words: draw, Cut, gutters, screen shapes)
+  inkRowFrames: 'Frames',
+  inkFrameDraw: 'Frame',
+  inkFrameFree: 'Free',
+  inkFrameCut: 'Cut',
+  inkFrameGutter: 'Gutter',
+  inkGutterNarrow: 'Narrow',
+  inkGutterMedium: 'Medium',
+  inkGutterWide: 'Wide',
   // VISUAL 2.7: Export at the INK tab's foot (ink-tab-plan's own words)
   inkExport: 'Export',
   inkExportShown: 'As shown',
