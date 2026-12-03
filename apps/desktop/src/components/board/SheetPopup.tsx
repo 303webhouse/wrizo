@@ -42,6 +42,7 @@ export function SheetPopup({ shape, strokes, historyKey, onStrokes, pen, onPick,
   }, [shape]);
   // Esc closes unless something inside used it first (the INK tab's lists); Tab stays within the sheet. Listened for once: another Esc listener may redraw the Board during the same
   // key press, and a listener added then is not called for it, so this one must not be taken off and put back.
+  // On the body, not the document: it is then heard before the drawer behind, which stands down once this one has used the key.
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
   useEffect(() => {
@@ -54,8 +55,8 @@ export function SheetPopup({ shape, strokes, historyKey, onStrokes, pen, onPick,
       if (e.shiftKey && (at === first || !dialogRef.current.contains(at))) { e.preventDefault(); last.focus(); }
       else if (!e.shiftKey && (at === last || !dialogRef.current.contains(at))) { e.preventDefault(); first.focus(); }
     };
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
+    document.body.addEventListener('keydown', onKeyDown);
+    return () => document.body.removeEventListener('keydown', onKeyDown);
   }, []);
 
   const { w, h } = SHEET_PX[shape];
