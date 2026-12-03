@@ -8,6 +8,7 @@
 //       before the fade back in has finished (the drawing is awake for the whole return)
 //   S5  nothing stored: localStorage byte-equal from rest to the return
 import { withHarness } from '../runtime-verify.mjs';
+import { freeWriteStage } from './helpers/free-write-stage.mjs';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const checks = [];
@@ -33,6 +34,7 @@ await withHarness(async (app) => {
   await app.evalJs("document.querySelector('[data-kind=\"book\"]').click()");
   await app.click('Start writing');
   await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'PageEditor mounted' });
+  await freeWriteStage(app);   // B2: she chooses Free Write (helpers/free-write-stage.mjs)
   await splashGone(app);
   await app.waitFor("[...document.querySelectorAll(\".arbor2-pagesh[data-bitmap='true'] .arbor2-pergola-drift\")].some((d) => /^url\\(\"blob:/.test(getComputedStyle(d).backgroundImage))", { label: 'bitmap drawn', timeout: 5000 }).catch(() => {});
   await sleep(3500);

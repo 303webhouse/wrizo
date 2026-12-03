@@ -66,6 +66,14 @@ try { await withHarness(async (app) => {
       // PF0-B (#128): no next-Part arrow on the scrollbar - the move between Parts is the foot's and the Parts list's
       { await openDoc(mode); const gone = await ev("!document.querySelector('[data-part-step], .reorg-part-arrow')"); ok(`PF0-B [${cfg.name} ${stage}] no next-Part arrow sits on the scrollbar (#128): her doors to the next Part are the foot and the Parts list`, gone === true, JSON.stringify({ gone })); }
       for (const door of DOORS) {
+        // PARKED, NOT DELETED (FIX; Nick, Dec 3, 9:01 am: no Section foot in Free Write, anywhere): the foot is no longer a door from Free Write, so its PF1, PF3 and PF4 there do not run; the lines below
+        // stand as they were for the Parts list and for Draft. The Free Write case, as it ran: the 'foot' door of DOORS, then PF1, PF3 and PF4 exactly as written below. Successor:
+        //>  else ok(`PF3 [B2 successor] ${tag}: moving on from Free Write opens the Part in Draft, so a Q typed after the move is the first character of its words`, t.startsWith('Q' + TEXTS[1].slice(0, 10)), JSON.stringify(t.slice(0, 40)));
+        if (door.id === 'foot' && mode === 'journal') {
+          await openDoc(mode); const none = await ev("!document.querySelector('[data-part-foot], [data-part-go]')");
+          ok(`PF3 [no-foot successor] [${cfg.name} ${stage}] there is no foot line in Free Write, so no move to the next Part by it`, none === true, JSON.stringify({ none }));
+          continue;
+        }
         const ids = await openDoc(mode);
         // her caret in the first Part: she is writing there (a few characters typed first)
         await ev("(() => { const ed = document.querySelector('.forward-only-editor'); ed.focus({ preventScroll: true }); return true; })()");
@@ -83,7 +91,9 @@ try { await withHarness(async (app) => {
         const typed = await ev(STATE());
         const t = (typed.text || '').trim();
         if (mode === 'drafting') ok(`PF2 ${tag}: the caret is at the START of the Part: a Q typed after the move is the first character of its words`, t.startsWith('Q' + TEXTS[1].slice(0, 10)), JSON.stringify(t.slice(0, 40)));
-        else ok(`PF3 ${tag}: a Q typed after the move lands at the end of the Part's words (forward-only)`, t.endsWith('Q') && t.includes(TEXTS[1].slice(0, 10)), JSON.stringify(t.slice(-40)));
+        // PARKED, NOT DELETED (FIX B2; Nick and Fable, Dec 2): a Page opened from a menu or list opens in Draft, never in Free Write. The old line, verbatim, then the successor.
+        //>  else ok(`PF3 ${tag}: a Q typed after the move lands at the end of the Part's words (forward-only)`, t.endsWith('Q') && t.includes(TEXTS[1].slice(0, 10)), JSON.stringify(t.slice(-40)));
+        else ok(`PF3 [B2 successor] ${tag}: moving on from Free Write opens the Part in Draft, so a Q typed after the move is the first character of its words`, t.startsWith('Q' + TEXTS[1].slice(0, 10)), JSON.stringify(t.slice(0, 40)));
         // PF4: the first Part kept its '!' and nothing else of the move
         await ev(`location.hash = '#/page/${ids[0]}'`);
         const back = await ev(`new Promise((res) => { let i = 0; const f = () => { const ed = document.querySelector('.forward-only-editor'); const tx = ed ? ed.innerText.replace(/\\u200b/g, '') : ''; if (tx.startsWith('First Part') || i > 40) res(tx); else { i += 1; setTimeout(f, 250); } }; f(); })`);

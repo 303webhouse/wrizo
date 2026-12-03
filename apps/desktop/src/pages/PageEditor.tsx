@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { openContextMenu } from '../store/contextMenu';
 import { pointOnRange, wordsSelectedIn } from './pageMenu';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -13,7 +13,7 @@ import { useReorgPiece } from '../reorg/themeGate';
 import { PartFoot } from '../reorg/PartMoves';
 import { PublishView } from '../reorg/PublishView';
 import { REORG_JOIN_STATE, type PartsHost } from '../reorg/PartsList';
-import { joinPart, splitPart } from '../reorg/parts';
+import { joinPart, setPartTemplate, splitPart } from '../reorg/parts';
 import { FluxReadouts } from '../components/FluxReadouts';
 import { firstLine } from '../store/entryText';
 import { ForwardOnlyEditor, type EditorMode } from '../components/ForwardOnlyEditor';
@@ -25,6 +25,7 @@ import type { InkOpts } from '../components/ink/InkTab';
 import { requestBoardInk } from '../components/ink/boardInkIntent';
 import { getBoardTrip, startBoardTrip } from '../reorg/split/fullTrip';
 import { askedReturn, clearAskedReturn } from '../store/wayBack';
+import { useListOpen } from '../store/listOpen';
 import { InkLayer } from '../components/ink/InkLayer';
 import { INK_DEFAULT_PEN } from '../store/ink';
 import { useWarmStart } from '../components/useWarmStart';
@@ -36,8 +37,15 @@ import { TEMPLATE_ORDER, type TemplateKey } from '../components/TemplateSketch';
 import { outlineNextRowPrefix, outlineShift } from '../store/outlineText';
 import { isTitlePageText } from '../store/titlePage';
 import { TitlePageSheet } from '../components/TitlePageSheet';
+import { TemplateSheet, TitleTemplateButtons } from '../components/TitleTemplates';
+import { isLayout, titleOffers, type LayoutId, type TemplateId } from '../store/titleTemplates';
+import { putTemplatesAway, subscribeTemplates, takeAsk, templatesPutAway, templatesVersion } from '../reorg/templateAsk';
+import { specialOf } from '../reorg/docKinds';
+import { styleGuideOf } from '../reorg/docSettings';
 import { useWayBack } from '../components/useWayBack';
 import { takePartFocus } from '../reorg/partFocus';
+import { BackBox } from '../reorg/BackBox';
+import { notePlace } from '../store/lastPlaces';
 import { setCaretOffset, setSelectionOffsets, getCaretOffset, getSelectionOffsets, rangeFromPlainOffsets } from '../store/caretOffset';
 import { endOpenSettles, openCaret } from '../store/caretInView';
 import type { Stroke } from '../types';
@@ -193,18 +201,32 @@ function PageEditorView({ id }: { id: string }) {
   // — a writer reaches Revise by the strip, and only ever returns to it because
   // they themselves left the page in it.
   const modeKey = `wrizo-mode-page-${id}`;
+  // A RETURN IS NOT AN OPENING (PAGE IS PRIMARY: a return restores the stage she left): the Board's Back (the trip) and the return chip come back to her saved stage
+  const isReturn = () => { const trip = getBoardTrip(); return (trip?.back === true && trip.pageId === id) || askedReturn() === id; };
+  // B2 (Nick, Dec 2; Fable, Dec 2, 11:14 pm): a Page that has a row restores its saved stage on every road, and with none saved opens in Draft, whatever its type or origin. From a menu or list a saved Free Write
+  // becomes Draft too (a resume, a reload or a return keeps it). The old defaults stand only for a page with no row yet: the first-run door, a card's "Write this", a brand-new Journal Page.
+  const listed = useListOpen(() => reorgTop && !unborn && !!realEntry && !isReturn());
   const [mode, setMode] = useState<EditorMode>(() => {
-    // THE JOURNAL ALWAYS OPENS IN FREE WRITE (Nick, Nov 30; nov30-review-plan.md section 8), whatever stage she last left that page in; she may change stage once it is open
-    // A RETURN IS NOT AN OPENING (PAGE IS PRIMARY: a return restores the stage she left): the Board's Back (the trip) and the return chip come back to her saved stage
-    const trip = getBoardTrip();
-    const returning = (trip?.back === true && trip.pageId === id) || askedReturn() === id;
-    if (reorgTop && realEntry && isJournalPage(realEntry) && !returning) return 'journal';
+    if (listed) {   // the stage a list opened her in is this page's saved stage at once, so a reload and the menus that read it (reorg/pageStage.ts) agree with the page
+      const stage: EditorMode = localStorage.getItem(modeKey) === 'revise' ? 'revise' : 'drafting';
+      try { localStorage.setItem(modeKey, stage); } catch { /* blocked: the page opens in Draft again next time */ }
+      return stage;
+    }
     const saved = localStorage.getItem(modeKey);
     if (saved === 'journal' || saved === 'drafting' || saved === 'revise') return saved;
+    if (!unborn) return 'drafting';
+    // no row yet. THE JOURNAL OPENS IN FREE WRITE (Nick, Nov 30; nov30-review-plan.md section 8)
+    if (reorgTop && realEntry && isJournalPage(realEntry)) return 'journal';
     // W2: a page opened by "Write this" is written FOR a card, in Free Write (birth() leaves the device its own `journal` mark, so a reload agrees)
     // #146: the Guide's "Write this" asks for Draft (`openText`), against the Free Write rule below
-    return !unborn?.descriptor.openText && (entry?.pageType === 'manuscript' || entry?.origin === 'loose' || unborn?.descriptor.graft) ? 'journal' : 'drafting';
+    return !unborn.descriptor.openText && (entry?.pageType === 'manuscript' || entry?.origin === 'loose' || unborn.descriptor.graft) ? 'journal' : 'drafting';
   });
+  // a page born where it stands keeps the stage it was born in, so a reload or a return restores it (the same device key; nothing new is saved)
+  const wasUnborn = useRef(!!unborn);
+  useEffect(() => {
+    if (!wasUnborn.current || unborn) return;
+    try { if (!localStorage.getItem(modeKey)) localStorage.setItem(modeKey, mode); } catch { /* blocked: a reload opens it in Draft */ }
+  }, [!!unborn]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   // ITEM 84, TD4 — the selected stretch, read HERE (this surface's owner) and
   // handed to the Tutor as a plain read-only string. The panel gets text, never a
@@ -523,6 +545,11 @@ function PageEditorView({ id }: { id: string }) {
   // her text. The event comes from src/flux3/FluxJackedIn.tsx; nothing else sends it, so every other theme is untouched.
   const switchModeRef = useRef(switchMode);
   switchModeRef.current = switchMode;
+  // THE TITLE PAGE'S TEMPLATE BUTTONS (PRESETS-B; store/titleTemplates.ts). What she picked lasts until she leaves the stage or the page, and the dismissal lasts the visit (reorg/templateAsk.ts): nothing is saved.
+  const templatesTick = useSyncExternalStore(subscribeTemplates, templatesVersion, templatesVersion);
+  const [layout, setLayout] = useState<{ id: string; pick: LayoutId } | null>(null);
+  useEffect(() => { setLayout(null); }, [mode, id]);
+  useEffect(() => { if (takeAsk(id)) switchModeRef.current('drafting'); }, [id, templatesTick]);   // "Show Templates" from a Section's row: the buttons are a Draft thing
   // Free Write, however she gets there, is outside Workshop
   useEffect(() => { if (mode === 'journal') setWorkshop('off'); }, [mode]);
   // #146: the Guide sends her here to write (reorg/pageStage.ts openInText): a page already on screen in Free Write leaves it for Draft
@@ -945,11 +972,22 @@ function PageEditorView({ id }: { id: string }) {
       className="wz-ink-sheet"
       style={{ position: 'relative', width: '100%', minHeight: '100%' }}
     >
-      {titleSheet ? (
+      {layoutPick ? (
+        <TemplateSheet
+          key={`${id}-${layoutPick}`}
+          layout={layoutPick}
+          text={text}
+          onChange={onTextChange}
+          onGone={() => { setModeSeed(textRef.current); setLayout(null); }}
+          onForward={() => { lastTypedAtRef.current = Date.now(); noteWrite(); warm.release(); noteSessionKeystroke(); }}
+          onFocus={() => setFocused(true)}
+          onBlur={() => { setFocused(false); flush(); }}
+        />
+      ) : titleSheet ? (
         <TitlePageSheet
           key={`${id}-title`}
           text={text}
-          autoFocus={initialText.trim() === ''}
+          autoFocus={offered.length === 0 && initialText.trim() === ''}
           onChange={onTextChange}
           onForward={() => { lastTypedAtRef.current = Date.now(); noteWrite(); warm.release(); noteSessionKeystroke(); }}
           onFocus={() => setFocused(true)}
@@ -986,8 +1024,9 @@ function PageEditorView({ id }: { id: string }) {
       {/* A1: said to a screen reader, never drawn (1px, clipped) - so it cannot move or resize the page. AFTER the editor, never
           the sheet's first child, so no first-child rule can ever take it for the page. */}
       <span id={ESC_HINT_ID} className="wz-sr-only">{dt('pageEscHint')}</span>
-      {/* THE REORG - the quiet line at a Part's foot, after her words in the same scroll (only under the switch, only in a Doc of 2+ Parts) */}
-      {reorgTop && framed && !unborn && !titleSheet && <PartFoot entry={entry} beforeLeave={leaveStable} />}
+      {offered.length > 0 && <TitleTemplateButtons key={id} offers={offered} onPick={pickTemplate} onAway={() => putTemplatesAway(id)} />}
+      {/* THE REORG - the quiet line at a Part's foot, after her words in the same scroll (only under the switch, only in a Doc of 2+ Parts). Never in Free Write (Nick, Dec 3): it is for the sentence, not for organizing; to move she X's out to Draft */}
+      {reorgTop && framed && !unborn && !titleSheet && !layoutPick && mode !== 'journal' && <PartFoot entry={entry} beforeLeave={leaveStable} />}
       {warm.rect && (
         <div
           aria-hidden="true"
@@ -1117,6 +1156,17 @@ function PageEditorView({ id }: { id: string }) {
   // The Title Page is not a lens on the flowing editor: in Draft its five fields are a small structured editor over the same text (components/TitlePageSheet.tsx),
   // mounted only while the text parses as a Title Page (otherwise the page draws as plain Draft text and nothing is lost). Free Write and Revise draw the text plain.
   const titleSheet = mode === 'drafting' && entry.pageSettings?.template === 'title' && isTitlePageText(text);
+  // An EMPTY Title Page offers its templates first, by its style guide (AP has no title page and offers none)
+  const layoutPick = mode === 'drafting' && layout && layout.id === id ? layout.pick : null;
+  const offered = reorgTop && mode === 'drafting' && !publishing && !unborn && !layoutPick && text === '' && !templatesPutAway(id)
+    && specialOf({ id, name: entry.pageSettings?.name ?? '', template: entry.pageSettings?.template ?? null }) === 'title' ? titleOffers(styleGuideOf(id) ?? 'none') : [];
+  const pickTemplate = (pick: TemplateId) => {
+    // Custom is the plain page: the Section lets go of the five-field sheet (the template key it already has, cleared)
+    if (pick === 'custom') { if (entry.pageSettings?.template === 'title') setPartTemplate(id, null); setModeSeed(textRef.current); }
+    else if (pick === 'manuscript') { if (entry.pageSettings?.template !== 'title') setPartTemplate(id, 'title'); }
+    else if (isLayout(pick)) setLayout({ id, pick });
+    putTemplatesAway(id);
+  };
   const lensActive: 'outline' | 'bibliography' | null = mode !== 'journal' && (entry.pageSettings?.template === 'outline' || entry.pageSettings?.template === 'bibliography') ? entry.pageSettings.template : null;
   const applyLensKey = (e: KeyboardEvent): boolean => {
     if (lensActive !== 'outline' || mode !== 'drafting' || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return false;
@@ -1477,7 +1527,13 @@ function PageEditorView({ id }: { id: string }) {
                   <button type="button" role="tab" aria-selected="true" className="sprint-toggle-btn active" onClick={() => { flush(); flushNow(); navigate(`/project/${project.id}`); }}>{lexMany('page')}</button>
                 </div>
               )}
-              {fromBoard && (
+              {fromBoard && reorgTop && (
+                // A2: under the new rail the words are a square arrow box with a card (reorg/BackBox.tsx); what a press does is unchanged
+                <BackBox words={openedByTemplate ? `‹ ${dt('templateOpenedNewBack')}` : fromBoardTitle ? `‹ Back to ${fromBoardTitle}` : '‹ Back to the board'}
+                  name={fromBoardTitle || dt('backBoxBoard')} here={id} hereName={pageTitle} to={fromBoard} leave={() => { flush(); flushNow(); }} onBack={() => { flush(); flushNow(); navigate(`/page/${fromBoard}`); }}
+                  buttonRef={fromStepLabel ? glowStepChip : undefined} step={!!fromStepLabel} stepTitle={fromStepLabel ?? undefined} ariaLabel={openedByTemplate && fromBoardTitle ? `Back to ${fromBoardTitle}` : undefined} />
+              )}
+              {fromBoard && !reorgTop && (
                 /* W5 - a page born from a step (data-return-chip="step"): ONE glow on the chip as the page opens (store/deckRewards.ts celebrateReturnChip: once per element, still under reduced motion / Ambiance 0). */
                 <button type="button" ref={fromStepLabel ? glowStepChip : undefined} className="btn-quiet wz-back-to-board" data-return-chip={fromStepLabel ? 'step' : undefined} title={fromStepLabel ?? undefined}
                   aria-label={openedByTemplate && fromBoardTitle ? `Back to ${fromBoardTitle}` : undefined} onClick={() => { flush(); flushNow(); navigate(`/page/${fromBoard}`); }}>
@@ -1653,6 +1709,8 @@ function PageEditorView({ id }: { id: string }) {
 // itself is still AB2).
 export function PageEditor() {
   const { id } = useParams<{ id: string }>();
+  // A2: where she has been this session, for the back box's "Last places" (store/lastPlaces.ts; in memory only)
+  useEffect(() => { if (id) notePlace(id); }, [id]);
   if (!id) return <Navigate to="/" replace />;
   const entry = getJournalEntry(id);
   if (entry?.pageType === 'board') return <BoardEditor key={id} id={id} />;

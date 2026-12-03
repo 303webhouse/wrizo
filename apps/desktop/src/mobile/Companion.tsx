@@ -1,9 +1,10 @@
-// THE COMPANION'S SCREENS (MOBILE slice 1, items 1 to 3), drawn as the test version Nick approved (Machina's dress, for every theme; the WORDS follow her desk's theme): Desk · a big + · Library at the bottom;
+// THE COMPANION'S SCREENS (MOBILE slice 1, items 1 to 3), drawn as the test version Nick approved (Machina's dress there; Arbor and Flux have their own since step 3, and the colours and WORDS follow the theme her desk saves, mobile/dress.ts): Desk · a big + · Library at the bottom;
 // a Doc with Read · Plan · Assets and a strip of Parts; a Board as a wall or a list, a card opened; Library with Docs · Projects · Unfiled and Find. What each screen LISTS is read in shelf.ts, by the desk's own rules.
-// Every word comes from the lexicon; the + has none. The phone only READS her work, and ADDS a note. NOT here (not built, so not drawn, never greyed): Photo, Sketch, Voice, Write, Show, Picture, New Doc,
+// Every word comes from the lexicon; the + has none. The phone only READS her work, and ADDS a note. It also WRITES a new Journal Page (Write.tsx) and DRAWS one (Sketch.tsx). NOT here (not built, so not drawn, never greyed): Photo, Voice, Show, Picture, New Doc,
 // "from phone" (M1 unruled), ticking the Plan, Find inside a Doc, the room switch (the room follows the phone's own light or dark setting).
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
+import { followDesk } from './dress';
 import { useDeskLexicon } from '../store/deskLexicon';
 import type { DeskTermId } from '../store/deskLexicon';
 import { useLexicon } from '../store/themeLexicon';
@@ -21,6 +22,8 @@ import { sendWaiting, waitingNotes, writeNote } from './sendNote';
 import { ACCOUNT_POINTER_KEY, type WaitingNote, type NoteTarget } from './noteQueue';
 import { findMobileBoard } from './mobileBoard';
 import { noteText } from './noteText';
+import { Write } from './Write';
+import { Drawing, Sketch } from './Sketch';
 import { allBoardLines, assetsView, boardDocName, boardName, cardColour, docCounts, docLines, docView, findLines, onDeskDoc, partColours, pinnedLines, placesFor, planView, projectContents, projectCounts, projectLines, unfiledLines, type AssetList, type Line } from './shelf';
 
 type T = (term: DeskTermId) => string;
@@ -35,11 +38,15 @@ type Route =
   | { at: 'find'; q: string }
   | { at: 'doc'; id: string; view: View; part?: string }
   | { at: 'board'; id: string; as: 'wall' | 'list' }
-  | { at: 'card'; board: string; box: string };
+  | { at: 'card'; board: string; box: string }
+  | { at: 'write' }
+  | { at: 'sketch' };
 
-// ---- the address: #/desk, #/library/<tab>, #/project/<id>, #/find/<q>, #/doc/<id>/<view>/<part>, #/board/<id>/<as>, #/card/<board>/<box>  (the phone's Back button walks it) ----
+// ---- the address: #/desk, #/library/<tab>, #/project/<id>, #/find/<q>, #/doc/<id>/<view>/<part>, #/board/<id>/<as>, #/card/<board>/<box>, #/write, #/sketch  (the phone's Back button walks it) ----
 function parse(hash: string): Route {
   const p = hash.replace(/^#\/?/, '').split('/').map((s) => { try { return decodeURIComponent(s); } catch { return s; } });
+  if (p[0] === 'write') return { at: 'write' };
+  if (p[0] === 'sketch') return { at: 'sketch' };
   if (p[0] === 'library') return { at: 'library', tab: p[1] === 'projects' || p[1] === 'unfiled' ? p[1] : 'docs' };
   if (p[0] === 'project' && p[1]) return { at: 'project', id: p[1] };
   if (p[0] === 'find') return { at: 'find', q: p[1] ?? '' };
@@ -100,13 +107,18 @@ export function Companion(): ReactNode {
       void fetch('/api/rail', { credentials: 'include' }).then(async (r) => (r.ok ? ((await r.json()) as { rail?: unknown }).rail ?? null : null)).then((x) => { if (live && x) setRail(x); }).catch(() => { /* no signal: no Pinned this time */ });
     };
     const send = () => { void sendWaiting().then(() => { if (live) refreshWaiting(); }); refreshWaiting(); };
-    const back = () => { void startSync(); pins(); send(); };   // the signal returned (startSync does nothing when it is already running)
+    let me: string | null = null;
+    const dress = () => { if (me) void followDesk(me); };   // her desk's theme (mobile/dress.ts): asked on opening, when the signal returns and when she comes back to the phone
+    const back = () => { void startSync(); pins(); send(); dress(); };   // the signal returned (startSync does nothing when it is already running)
+    const shown = () => { if (document.visibilityState === 'visible') dress(); };
+    document.addEventListener('visibilitychange', shown);
     void whoIsHere().then((w) => {
       if (!live) return;
       setWho(w);
       if (w.state !== 'authed') return;
       refreshWaiting();
-      if (w.online) { void startSync(); pins(); }
+      me = w.user.id;
+      if (w.online) { void startSync(); pins(); dress(); }
       send();
     });
     window.addEventListener('online', back);
@@ -114,10 +126,10 @@ export function Companion(): ReactNode {
     // signed out, or another account in, in another window of this phone: this screen is no longer hers to show
     const other = (e: StorageEvent) => { if (e.key === SIGNED_OUT_KEY || (e.key === ACCOUNT_POINTER_KEY && e.oldValue && e.newValue !== e.oldValue)) window.location.reload(); };
     window.addEventListener('storage', other);
-    return () => { live = false; window.removeEventListener('online', back); window.removeEventListener('storage', other); window.clearInterval(tick); stopSync(); };
+    return () => { live = false; document.removeEventListener('visibilitychange', shown); window.removeEventListener('online', back); window.removeEventListener('storage', other); window.clearInterval(tick); stopSync(); };
   }, []);
   // a newer build of Wrizo is out: this one has stopped syncing, so it reloads itself, once nothing is being typed
-  useEffect(() => { if (stale && !sheet && !adding && !toDesk) { flushForReload(); window.location.reload(); } }, [stale, sheet, adding, toDesk]);
+  useEffect(() => { if (stale && !sheet && !adding && !toDesk && route.at !== 'write' && route.at !== 'sketch') { flushForReload(); window.location.reload(); } }, [stale, sheet, adding, toDesk, route.at]);
 
   if (!who) return <div className="mc-shell" aria-busy="true" />;
   if (who.state === 'anon') {
@@ -139,9 +151,13 @@ export function Companion(): ReactNode {
     <button type="button" className="mc-door" data-door={name} aria-current={here === name ? 'page' : undefined} onClick={to}><Icon name={name} /><span>{word}</span></button>
   );
 
+  const bare = route.at === 'write' || route.at === 'sketch';   // her page and nothing else: no bottom bar
+  const leavePage = () => { if (window.history.length > 1) window.history.back(); else go('desk'); };
   return (
     <div className="mc-shell">
-      <main className="mc-main" id="mc-main">
+      <main className="mc-main" id="mc-main" data-bare={bare || undefined}>
+        {route.at === 'write' && <Write t={t} onLeave={leavePage} />}
+        {route.at === 'sketch' && <Sketch t={t} place={words.notebook} onLeave={leavePage} />}
         {route.at === 'desk' && <Desk t={t} words={words} waiting={waiting} rail={rail} onSend={setToDesk} />}
         {route.at === 'library' && <Library t={t} words={words} tab={route.tab} />}
         {route.at === 'project' && <ProjectScreen t={t} words={words} id={route.id} />}
@@ -151,15 +167,15 @@ export function Companion(): ReactNode {
         {route.at === 'card' && <Card t={t} words={words} board={route.board} box={route.box} />}
       </main>
       {/* the bottom row, in thumb reach: Desk and Library where she is finding her way; Add Card on a Board; the + everywhere. A door that is not built is not drawn. */}
-      <nav className="mc-bar" aria-label="Wrizo">
+      {!bare && <nav className="mc-bar" aria-label="Wrizo">
         <div className="mc-slot">
           {here && door('desk', t('mobileDesk'), () => go('desk'))}
           {openBoard && <button type="button" className="mc-door" data-add-card onClick={() => setAdding(openBoard)}><Icon name="addCard" /><span>{t('mobileAddCard')}</span></button>}
         </div>
         <button type="button" className={here ? 'mc-plus mc-plus-big' : 'mc-plus'} aria-label={t('mobileAddName')} onClick={() => setSheet(true)}><Icon name="plus" size={here ? 40 : 36} stroke={2.4} /></button>
         <div className="mc-slot">{here && door('library', t('mobileLibrary'), () => go('library', 'docs'))}</div>
-      </nav>
-      {(sheet || adding || toDesk) && <AddSheet t={t} words={words} defaultBoard={adding ?? (toDesk ? null : sheetBoard)} defaultDoc={toDesk} onClose={() => { setSheet(false); setAdding(null); setToDesk(null); }} onSent={() => { setSheet(false); setAdding(null); setToDesk(null); refreshWaiting(); }} />}
+      </nav>}
+      {(sheet || adding || toDesk) && <AddSheet t={t} words={words} defaultBoard={adding ?? (toDesk ? null : sheetBoard)} defaultDoc={toDesk} onSketch={adding || toDesk ? undefined : () => { setSheet(false); go('sketch'); }} onClose={() => { setSheet(false); setAdding(null); setToDesk(null); }} onSent={() => { setSheet(false); setAdding(null); setToDesk(null); refreshWaiting(); }} />}
     </div>
   );
 }
@@ -225,6 +241,7 @@ function Desk({ t, words, waiting, rail, onSend }: { t: T; words: Words; waiting
         </div>
       </header>
       <div className="mc-body">
+        <button type="button" className="mc-btn mc-solid mc-write-door" data-write onClick={() => go('write')}><Icon name="write" /><span>{t('mobileWrite')}</span></button>
         {waiting.length > 0 && <WaitingList t={t} notes={waiting} />}
         {onDesk && (
           <Section title={t('mobileOnDesk')}>
@@ -256,7 +273,7 @@ function WaitingList({ t, notes }: { t: T; notes: WaitingNote[] }): ReactNode {
     <ul className="mc-list mc-waiting" aria-label={t('mobileWaiting')}>
       {notes.map((n) => (
         <li key={n.id} className="mc-note" data-waiting={n.id}>
-          <span className="mc-note-text">{n.text.length > 90 ? n.text.slice(0, 90) + '…' : n.text}</span>
+          <span className="mc-note-text">{!n.text && n.strokes ? t('mobileSketch') : n.text.length > 90 ? n.text.slice(0, 90) + '…' : n.text}</span>
           <span className="mc-mark"><Icon name="waiting" size={14} stroke={2} />{t('mobileWaiting')}</span>
         </li>
       ))}
@@ -359,7 +376,9 @@ function Doc({ t, words, route }: { t: T; words: Words; route: Extract<Route, { 
 /** One Part, to read. The app's own pure reader of her marks (the one Publish uses) makes the markup, and escapes every word. A screenplay's text is its lines: read only. */
 function ReadPart({ t, id, script, heading }: { t: T; id: string; script: boolean; heading: string }): ReactNode {
   const text = getJournalEntry(id)?.text ?? '';
-  if (!text.trim()) return <Nothing t={t} />;
+  const drawn = getJournalEntry(id)?.strokes;
+  // a page that holds only a drawing is shown as one; with words as well, the words (her ink sits over the desk's own line breaks, which the phone does not have)
+  if (!text.trim()) return drawn?.length ? <article className="mc-page">{heading && <div className="mc-ph">{heading}</div>}<Drawing strokes={drawn} label={t('mobileSketch')} /></article> : <Nothing t={t} />;
   return (
     <article className={script ? 'mc-page mc-script' : 'mc-page'}>
       {heading && <div className="mc-ph">{heading}</div>}
@@ -465,7 +484,7 @@ function Card({ t, words, board, box }: { t: T; words: Words; board: string; box
 // ---- The + : a Note, in two taps (type, Send). Send To is filled in: the Board she is on, else the last Board she used since opening the companion, else the Journal (a new Page there). ----
 let lastPlace: NoteTarget | null = null;   // kept in memory only: nothing new is saved on the phone
 
-function AddSheet({ t, words, defaultBoard, defaultDoc, onClose, onSent }: { t: T; words: Words; defaultBoard: string | null; defaultDoc: string | null; onClose: () => void; onSent: () => void }): ReactNode {
+function AddSheet({ t, words, defaultBoard, defaultDoc, onSketch, onClose, onSent }: { t: T; words: Words; defaultBoard: string | null; defaultDoc: string | null; onSketch?: () => void; onClose: () => void; onSent: () => void }): ReactNode {
   // opened by Send To on On Your Desk: that Doc is the place. One Board lands at once; several are listed; none says so (the same as choosing a Doc from the list below).
   const deskPlaces = useMemo(() => (defaultDoc ? placesFor(defaultDoc) : null), [defaultDoc]);
   const [text, setText] = useState('');
@@ -499,6 +518,8 @@ function AddSheet({ t, words, defaultBoard, defaultDoc, onClose, onSent }: { t: 
       <div className="mc-sheet-in">
         <div className="mc-sheet-top">
           <label className="mc-label" htmlFor="mc-note">{t('mobileNote')}</label>
+          {/* only while the note is empty: leaving for the pad never drops words she typed */}
+          {onSketch && !title && !text && <button type="button" className="mc-btn mc-sketch-door" data-sketch onClick={onSketch}>{t('mobileSketch')}</button>}
           <button type="button" className="mc-ib" data-sheet-back aria-label={t('mobileClose')} onClick={onClose}><Icon name="x" /></button>
         </div>
         <div className="mc-sheet-scroll">

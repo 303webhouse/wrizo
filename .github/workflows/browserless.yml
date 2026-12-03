@@ -76,6 +76,7 @@ jobs:
             scripts/harness/account-export-unit.mjs \
             ../server/scripts/harness/account-tables.mjs \
             scripts/harness/account-delete-unit.mjs \
+            scripts/harness/recently-saved-unit.mjs \
             ../server/scripts/harness/account-delete.mjs \
             ../server/scripts/harness/signout-clear.mjs \
             ../server/scripts/harness/password-reset.mjs \
@@ -87,10 +88,14 @@ jobs:
             ../server/scripts/harness/alpha-record.mjs \
             scripts/harness/alpha-record-unit.mjs \
             scripts/harness/saved-word-unit.mjs \
+            scripts/harness/how-written-unit.mjs \
             scripts/harness/flux-glow-once.mjs \
             scripts/harness/nomad-s1.mjs \
             scripts/harness/nomad-s2.mjs \
             scripts/harness/nomad-s2b.mjs \
+            scripts/harness/nomad-s3a.mjs \
+            scripts/harness/nomad-s3b.mjs \
+            scripts/harness/nomad-s3c.mjs \
             scripts/writing-format-proof.mjs \
             scripts/writing-engine-audit.mjs \
             scripts/sync-incremental-pull-proof.mjs \

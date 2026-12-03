@@ -56,7 +56,9 @@ try { await withHarness(async (app) => {
     await app.emulateDpr(1, arm.w, arm.h);
     await ev("location.hash = '#/'; true"); await sleep(300);
     await ev(`window.wrizoCreateJournalPage(${J({ id, text: LONG, createdAt: new Date().toISOString(), origin: journal ? 'journal' : 'loose', source: 'page' })}); window.wrizoFlushNow(); true`);
-    await ev(`localStorage.setItem('wrizo-theme', ${J(arm.theme)}); ${journal ? `localStorage.setItem('wrizo-mode-page-${id}', 'journal')` : `localStorage.removeItem('wrizo-mode-page-${id}')`}; history.replaceState(null, '', '/#/'); true`);
+    // PARKED, NOT DELETED (FIX B2; Nick and Fable, Dec 2): with no saved stage a page with a row now opens in Draft, so Free Write is saved, as her own choice would be. The old line, verbatim, then the successor.
+    //>  await ev(`localStorage.setItem('wrizo-theme', ${J(arm.theme)}); ${journal ? `localStorage.setItem('wrizo-mode-page-${id}', 'journal')` : `localStorage.removeItem('wrizo-mode-page-${id}')`}; history.replaceState(null, '', '/#/'); true`);
+    await ev(`localStorage.setItem('wrizo-theme', ${J(arm.theme)}); localStorage.setItem('wrizo-mode-page-${id}', 'journal'); history.replaceState(null, '', '/#/'); true`);
     await app.reload();
     await soft("!!document.querySelector('.wz-arrival')"); await soft("!document.querySelector('.wz-splash')"); await sleep(500);
     const open = async (wait) => {

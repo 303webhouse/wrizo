@@ -119,6 +119,11 @@ const INSTRUMENT = `(() => {
       frame: (() => { const m = document.querySelector('[data-flux3-docframe]'); return m ? +m.dataset.measures : null; })(),
       head: (() => { const h = document.querySelector('[data-flux3-dochead]'); return h ? { op: +getComputedStyle(h).opacity, text: (h.querySelector('.flux3-dochead-n') || {}).textContent || '' } : null; })(),
       progressBar: !!document.querySelector('.desk-frame-instrument .mode-progress'),
+      // [Dec 2] the one footer and the box its + opens
+      foot: (() => { const f = document.querySelector('[data-flux3-foot]'), p = document.querySelector('[data-flux3-plus]'); if (!f) return null;
+        let op = p ? 1 : 0; for (let n = p; n && n.nodeType === 1; n = n.parentElement) op *= +getComputedStyle(n).opacity; return { text: f.textContent.replace(/\\s+/g, ' ').trim(), op: +op.toFixed(2) }; })(),
+      plusBox: (() => { const b = document.querySelector('[data-flux3-plus-box]'); return b ? { head: b.querySelector('[data-flux3-plus-head]')?.textContent || '',
+        rows: [...b.querySelectorAll('[data-flux3-conn]')].map((r) => ({ label: r.textContent.replace(/\\s+/g, ' ').trim(), kind: r.dataset.portKind })), acts: [...b.querySelectorAll('[data-port-act]')].map((x) => x.dataset.portAct) } : null; })(),
       idleLayer: !!document.querySelector('[data-flux3-idle]'), meter: !!document.querySelector('.glitch-meter-layer'),
       idleLive: document.querySelectorAll('[data-flux3-idle] .flux3-idle-word').length,
       sliver: grip('.wz-sliver-grip', '.wz-sliver-panel'), tutor: grip('.wz-tutor-grip', '.wz-tutor-panel'),
@@ -173,7 +178,10 @@ const MUTANTS = {
   // gutterwork: [/=700,([\w$]+)=72,([\w$]+)=26,([\w$]+)=24/g, '=0,$1=72,$2=26,$3=24'],
   // SUPERSEDED (Nov 30, the ladder and its GUTTER_GAP are gone, so the run of constants is one shorter again), verbatim:
   // gutterwork: [/=700,([\w$]+)=26,([\w$]+)=24/g, '=0,$1=26,$2=24'],
-  gutterwork: [/=700,([\w$]+)=26\b/g, '=0,$1=26'],
+  // SUPERSEDED (Dec 2: the ports are gone, so the constant after the pause is the box's gap), verbatim:
+  // gutterwork: [/=700,([\w$]+)=26\b/g, '=0,$1=26'],
+  // (the pause's constant now stands alone in the bundle, so the anchor is the timer that uses it: the page's own clear-and-set before its animation frame)
+  gutterwork: [/(window\.clearTimeout\(([\w$]+)\),\2=window\.setTimeout\([\w$]+,)[\w$]+(\)\},[\w$]+=\(\)=>\{[\w$]+\|\|\([\w$]+=requestAnimationFrame)/g, '$1 0$3'],
   // PARKED, SUPERSEDED (Nov 12, the gutterwork fault: a minifier name may contain $, which \w does not match, so an anchor can land 0 times on a later build). The five originals, verbatim:
   // rate: [/=45,(\w+)=180,(\w+)=900,/g, '=45,$1=180,$2=0,'],
   // stop: [/\(\)=>\{(\w+)=performance\.now\(\),(\w+)\.size&&(\w+)\(\)\}/g, '()=>{$1=performance.now()}'],
@@ -271,6 +279,10 @@ try { await withHarness(async (app) => {
     await sleep(2200);   // the gutter measures on the pause (700 ms) and the chrome comes back
   };
   const openBox = async (i) => { const p = await ev(`(() => { const e = document.querySelectorAll('.flux3-port')[${i}]; if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()`); if (p) { await click(p.x, p.y); await sleep(400); } return !!p; };
+  // [Dec 2] the + opens the box; a connection's row opens that connection
+  const openPlus = async () => { const p = await centreOf('[data-flux3-plus]'); if (p) { await click(p.x, p.y); await sleep(500); } return !!p; };
+  const openConn = async (i) => { const p = await ev(`(() => { const e = document.querySelectorAll('[data-flux3-conn]')[${i}]; if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()`); if (p) { await click(p.x, p.y); await sleep(400); } return !!p; };
+  const footWords = (o) => { const m = /(\d+)\s+words?\b/i.exec((o && o.foot && o.foot.text) || ''); return m ? +m[1] : null; };
   const toggleHand = async () => { const p = await centreOf('.wz-sliver-grip'); if (p) { await click(p.x, p.y); await app.mouseMove(8, 8); await sleep(900); } return !!p; };
 
   // ---- P / OFF / R -------------------------------------------------------------------------------------------------------------------------------
@@ -287,7 +299,7 @@ try { await withHarness(async (app) => {
         if (flagOn) await snap(`s3-${tone}-${view[0]}-doc`);
         let withBox = null, withHand = null;
         if (flagOn) {
-          await openBox(0); withBox = await st();
+          await openPlus(); await openConn(0); withBox = await st();   // [Dec 2] was openBox(0), a port's box
           if (tone === 'dark' && view[0] === 1920) await snap('s3-dark-1920-portbox');
           await ev("document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))"); await sleep(300);
         }
@@ -303,9 +315,14 @@ try { await withHarness(async (app) => {
   // ok('P flag on: the gutter (a row per paragraph), the ports (one per link), the Glitch bar in the lane (no ProgressBar), the idle layer',
   //   on0.flag && on0.mode === 'draft' && on0.gutter && on0.gutter.rows.length === 4 && on0.ports && on0.ports.list.length === 2 && nLinks0 === 2 && on0.glitchbar && !on0.progressBar && on0.idleLayer,
   //   JSON.stringify({ mode: on0.mode, rows: on0.gutter && on0.gutter.rows.length, ports: on0.ports && on0.ports.list.length, nLinks0, glitchbar: !!on0.glitchbar, progressBar: on0.progressBar, idle: on0.idleLayer }));
-  ok('P2 [successor] flag on: the page header (no words-per-block ladder), the ports (one per link), the Glitch bar in the lane (no ProgressBar), the idle layer',
-    on0.flag && on0.mode === 'draft' && !on0.gutter && !!on0.head && on0.ports && on0.ports.list.length === 2 && nLinks0 === 2 && on0.glitchbar && !on0.progressBar && on0.idleLayer,
-    JSON.stringify({ mode: on0.mode, gutter: !!on0.gutter, head: on0.head, ports: on0.ports && on0.ports.list.length, nLinks0, glitchbar: !!on0.glitchbar, progressBar: on0.progressBar, idle: on0.idleLayer }));
+  // SUPERSEDED (Nick, Dec 2: wrizors-dec2 notes A5-A7: the page's top line and the row of squares are gone; one footer counts, one + beside the page number opens the connections). The original, verbatim:
+  // ok('P2 [successor] flag on: the page header (no words-per-block ladder), the ports (one per link), the Glitch bar in the lane (no ProgressBar), the idle layer',
+  // on0.flag && on0.mode === 'draft' && !on0.gutter && !!on0.head && on0.ports && on0.ports.list.length === 2 && nLinks0 === 2 && on0.glitchbar && !on0.progressBar && on0.idleLayer,
+  // JSON.stringify({ mode: on0.mode, gutter: !!on0.gutter, head: on0.head, ports: on0.ports && on0.ports.list.length, nLinks0, glitchbar: !!on0.glitchbar, progressBar: on0.progressBar, idle: on0.idleLayer }));
+  // [successor] the footer counts her words and her connections; no top line, no ports; the Glitch bar in the lane, the idle layer
+  ok('P3 [successor] flag on: no page header and no ports; the footer counts her connections; the Glitch bar in the lane (no ProgressBar), the idle layer',
+    on0.flag && on0.mode === 'draft' && !on0.gutter && !on0.head && !on0.ports && !!on0.foot && /\b2 connections\b/i.test(on0.foot.text) && nLinks0 === 2 && on0.glitchbar && !on0.progressBar && on0.idleLayer,
+    JSON.stringify({ mode: on0.mode, head: on0.head, ports: !!on0.ports, foot: on0.foot, nLinks0, glitchbar: !!on0.glitchbar, progressBar: on0.progressBar, idle: on0.idleLayer }));
   ok('OFF flag off: no gutter, no ports, no Glitch bar, no idle layer; the ProgressBar is in the lane',
     !off0.flag && off0.mode === 'draft' && !off0.gutter && !off0.ports && !off0.glitchbar && off0.progressBar && !off0.idleLayer,
     JSON.stringify({ gutter: !!off0.gutter, ports: !!off0.ports, glitchbar: !!off0.glitchbar, progressBar: off0.progressBar, idle: off0.idleLayer }));
@@ -314,9 +331,13 @@ try { await withHarness(async (app) => {
     const a = reads[`off|${tone}|${w}`], b = reads[`on|${tone}|${w}`];
     if (!a || !b) continue;
     rCells += 1;
-    ok(`R [${tone} ${w}] the page's rect and text are identical with the flag on and off, with a port's box open, and with the TOOLS hand open`,
-      !!a.a.page && same(a.a.page, b.a.page) && a.a.text === b.a.text && !!b.withBox && !!b.withBox.box && same(b.withBox.page, b.a.page) && same(a.withHand.page, b.withHand.page) && same(b.withHand.page, b.a.page),
-      JSON.stringify({ off: a.a.page, on: b.a.page, box: b.withBox && [b.withBox.page, !!b.withBox.box], hand: [a.withHand.page, b.withHand.page], text: a.a.text === b.a.text }));
+    // SUPERSEDED (Nick, Dec 2: wrizors-dec2 notes A5-A7: the page's top line and the row of squares are gone; one footer counts, one + beside the page number opens the connections). The original, verbatim:
+    // ok(`R [${tone} ${w}] the page's rect and text are identical with the flag on and off, with a port's box open, and with the TOOLS hand open`,
+    // !!a.a.page && same(a.a.page, b.a.page) && a.a.text === b.a.text && !!b.withBox && !!b.withBox.box && same(b.withBox.page, b.a.page) && same(a.withHand.page, b.withHand.page) && same(b.withHand.page, b.a.page),
+    // JSON.stringify({ off: a.a.page, on: b.a.page, box: b.withBox && [b.withBox.page, !!b.withBox.box], hand: [a.withHand.page, b.withHand.page], text: a.a.text === b.a.text }));
+    ok(`R2 [successor] [${tone} ${w}] the page's rect and text are identical with the flag on and off, with the + box and a connection open, and with the TOOLS hand open`,
+      !!a.a.page && same(a.a.page, b.a.page) && a.a.text === b.a.text && !!b.withBox && !!b.withBox.plusBox && same(b.withBox.page, b.a.page) && same(a.withHand.page, b.withHand.page) && same(b.withHand.page, b.a.page),
+      JSON.stringify({ off: a.a.page, on: b.a.page, box: b.withBox && [b.withBox.page, !!b.withBox.plusBox], hand: [a.withHand.page, b.withHand.page], text: a.a.text === b.a.text }));
   }
   ok(`R coverage: ${rCells}/4 cells compared`, rCells === 4);
 
@@ -331,8 +352,11 @@ try { await withHarness(async (app) => {
   const expect = PARAS.filter((p) => p.trim()).map((p, i) => ({ n: i + 1, words: goalWords(p) }));
   const totalWords = expect.reduce((a, e) => a + e.words, 0);
   const headCounts = (h) => { const m = /(\d+)\s+words?\b.*?(\d+)\s+blocks?\b/i.exec((h && h.text) || ''); return m ? [+m[1], +m[2]] : null; };
-  ok('LADDER-GONE [successor of GUTTER] no paragraph row beside the page; the header counts every paragraph\'s words and blocks',
-    !on0.gutter && same(headCounts(on0.head), [totalWords, expect.length]), JSON.stringify({ want: [totalWords, expect.length], head: on0.head }));
+  // SUPERSEDED (Nick, Dec 2: wrizors-dec2 notes A5-A7: the page's top line and the row of squares are gone; one footer counts, one + beside the page number opens the connections). The original, verbatim:
+  // ok('LADDER-GONE [successor of GUTTER] no paragraph row beside the page; the header counts every paragraph\'s words and blocks',
+  // !on0.gutter && same(headCounts(on0.head), [totalWords, expect.length]), JSON.stringify({ want: [totalWords, expect.length], head: on0.head }));
+  const footN = PARAS.join(' ').split(/\s+/).filter(Boolean).length;   // the app's one count (store/wordCount.ts: split on spaces)
+  ok('LADDER-GONE2 [successor] no paragraph row beside the page; the footer counts every word', !on0.gutter && footWords({ foot: on0.foot }) === footN, JSON.stringify({ want: footN, foot: on0.foot }));
   const P = on0.ports;
   const pageRight = on0.page.x + on0.page.w;
   // PARKED, SUPERSEDED Nov 24 (#125, Fable's 11:15 rule: "no control overlaps another control, the page, or its corner marks"; a straddling port
@@ -345,12 +369,18 @@ try { await withHarness(async (app) => {
   // ok('PORTS-BEYOND (successor of "PORTS ... straddling the page\'s right edge", SUPERSEDED Nov 24 by #125) one per link, named for it, each wholly beyond the page\'s right edge and within 40 px of it',
   // P && P.list.length === 2 && P.list.some((p) => /Linked card/.test(p.label)) && P.list.some((p) => /Other page/.test(p.label)) && P.list.every((p) => p.r.x >= pageRight && p.r.x < pageRight + 40),
   // JSON.stringify({ ports: P && P.list, pageRight }));
-  ok('PORTS-UNDER [#145 successor] one per link, named for it, each under the page\'s foot, in its right half and not past its right edge',
-    P && P.list.length === 2 && P.list.some((p) => /Linked card/.test(p.label)) && P.list.some((p) => /Other page/.test(p.label)) && P.list.every((p) => p.r.y >= on0.page.y + on0.page.h - 0.5 && p.r.x >= on0.page.x + on0.page.w / 2 && p.r.x + p.r.w <= pageRight + 1),
-    JSON.stringify({ ports: P && P.list, page: on0.page }));
+  // SUPERSEDED (Nick, Dec 2: wrizors-dec2 notes A5-A7: the page's top line and the row of squares are gone; one footer counts, one + beside the page number opens the connections). The original, verbatim:
+  // ok('PORTS-UNDER [#145 successor] one per link, named for it, each under the page\'s foot, in its right half and not past its right edge',
+  // P && P.list.length === 2 && P.list.some((p) => /Linked card/.test(p.label)) && P.list.some((p) => /Other page/.test(p.label)) && P.list.every((p) => p.r.y >= on0.page.y + on0.page.h - 0.5 && p.r.x >= on0.page.x + on0.page.w / 2 && p.r.x + p.r.w <= pageRight + 1),
+  // JSON.stringify({ ports: P && P.list, page: on0.page }));
+  const bx2 = reads['on|dark|1920'].withBox && reads['on|dark|1920'].withBox.plusBox;
+  ok('PORTS-LIST [successor] no row of squares; the + box lists one row per link, named for it',
+    !on0.ports && !!bx2 && bx2.rows.length === 2 && bx2.rows.some((r) => /Linked card/.test(r.label)) && bx2.rows.some((r) => /Other page/.test(r.label)), JSON.stringify(bx2));
   const bx = reads['on|dark|1920'].withBox;
-  ok('PORTS a press draws the box: the item\'s name, Dock, Connect another, Disconnect',
-    bx && bx.box && /Linked card|Other page/.test(bx.box.head) && ['dock', 'link', 'unlink'].every((a) => bx.box.acts.includes(a)), JSON.stringify(bx && bx.box));
+  // SUPERSEDED (Nick, Dec 2: wrizors-dec2 notes A5-A7: the page's top line and the row of squares are gone; one footer counts, one + beside the page number opens the connections). The original, verbatim:
+  // ok('PORTS a press draws the box: the item\'s name, Dock, Connect another, Disconnect',
+  // bx && bx.box && /Linked card|Other page/.test(bx.box.head) && ['dock', 'link', 'unlink'].every((a) => bx.box.acts.includes(a)), JSON.stringify(bx && bx.box));
+  ok('PORTS2 [successor] a connection pressed shows its acts: Dock, Connect another, Disconnect', !!bx2 && ['dock', 'link', 'unlink'].every((a) => bx2.acts.includes(a)), JSON.stringify(bx2));
 
   // ---- TYPE: the recede rule, zero work while keys land, the Glitch bar's glitch on the pause ---------------------------------------------------
   const testType = async () => {
@@ -386,6 +416,8 @@ try { await withHarness(async (app) => {
     const r = { keys: span.n, measuresFirst: s0.frame, measuresMid: mid && mid.frame, measuresLast: last.frame, measuresAfter: after.frame, opMid: op(mid), opAfter: op(after), opBack: op(back),
       filled: [s0.glitchbar && s0.glitchbar.filled, after.glitchbar && after.glitchbar.filled], glitchDuring, glitchAfter: glitchAfter.length, grants: grants.length, grantsPerSec: maxIn1s(grants),
       words: [wordsOf(s0), wordsOf(after)] };
+    const pl = (o) => o && o.foot && [o.foot.op, o.chrome];   // [Dec 2] the + beside the footer, and the page's own chrome
+    Object.assign(r, { plusMid: pl(mid), plusAfter: pl(after), plusBack: pl(back), footWords: [footWords(s0), footWords(after)] });
     r.zeroWork = r.measuresFirst === r.measuresLast && r.measuresMid === r.measuresFirst;
     r.pass = r.keys >= 120 && r.zeroWork && glitchDuring === 0;
     return r;
@@ -401,8 +433,14 @@ try { await withHarness(async (app) => {
   // ok('TYPE the recede rule: the gutter and the ports go and come back with the page\'s own chrome (0 while she types, back when she reaches), and are measured again on the pause (her new words counted)',
   //   together(Ty.opMid) && Ty.opMid[2] === 0 && together(Ty.opAfter) && together(Ty.opBack) && Ty.opBack[2] === 1 && Ty.measuresAfter > Ty.measuresLast && Ty.lastRowWords && /\b3[34] words$/.test(Ty.lastRowWords.text.trim()),
   //   JSON.stringify(Ty));
-  ok('TYPE2 [successor] the recede rule: the header and the ports go and come back with the page\'s own chrome (0 while she types, back when she reaches), and the page is measured again on the pause (her 20 new words counted)',
-    together(Ty.opMid) && Ty.opMid[2] === 0 && together(Ty.opAfter) && together(Ty.opBack) && Ty.opBack[2] === 1 && Ty.measuresAfter > Ty.measuresLast && Ty.words[1] - Ty.words[0] === 20,
+  // SUPERSEDED (Nick, Dec 2: wrizors-dec2 notes A5-A7: the page's top line and the row of squares are gone; one footer counts, one + beside the page number opens the connections). The original, verbatim:
+  // ok('TYPE2 [successor] the recede rule: the header and the ports go and come back with the page\'s own chrome (0 while she types, back when she reaches), and the page is measured again on the pause (her 20 new words counted)',
+  // together(Ty.opMid) && Ty.opMid[2] === 0 && together(Ty.opAfter) && together(Ty.opBack) && Ty.opBack[2] === 1 && Ty.measuresAfter > Ty.measuresLast && Ty.words[1] - Ty.words[0] === 20,
+  // JSON.stringify(Ty));
+  // [successor] the + goes and comes back with the page's own chrome (the footer's one control); the page is measured again on the pause and the footer counts her new words
+  const plusWith = (o) => !!o && o[0] === o[1];
+  ok('TYPE3 [successor] the recede rule: the + goes and comes back with the page\'s own chrome (0 while she types, back when she reaches), the page is measured again on the pause, and the footer counts her 20 new words',
+    plusWith(Ty.plusMid) && Ty.plusMid[1] === 0 && plusWith(Ty.plusAfter) && plusWith(Ty.plusBack) && Ty.plusBack[1] === 1 && Ty.measuresAfter > Ty.measuresLast && Ty.footWords[1] - Ty.footWords[0] === 20,
     JSON.stringify(Ty));
   ok('TYPE the unit she filled glitches on the pause and resolves, every change granted by the flash budget, at most 3 in any second',
     Ty.filled[0] === 2 && Ty.filled[1] === 3 && Ty.glitchAfter >= 1 && Ty.grants >= 1 && Ty.grantsPerSec <= 3, JSON.stringify(Ty));
@@ -417,8 +455,11 @@ try { await withHarness(async (app) => {
   // const row1 = gs.gutter && gs.gutter.rows[0];
   // ok('GUTTER a paragraph scrolled past the top keeps its row at the text\'s top edge (never above the page\'s text)',
   //   scrolled && !!row1 && gs.scrollTop !== null && row1.top >= gs.scrollTop - 1 && row1.top <= gs.scrollTop + 4, JSON.stringify({ scrolled, row1, scrollTop: gs.scrollTop }));
-  ok('LADDER-GONE-SCROLL [successor of the scrolled row] scrolled past her first line: no row beside the page, and the header still counts every block',
-    scrolled && !gs.gutter && !!gs.head && /\bblocks?\b/i.test(gs.head.text), JSON.stringify({ scrolled, head: gs.head, gutter: !!gs.gutter }));
+  // SUPERSEDED (Nick, Dec 2: wrizors-dec2 notes A5-A7: the page's top line and the row of squares are gone; one footer counts, one + beside the page number opens the connections). The original, verbatim:
+  // ok('LADDER-GONE-SCROLL [successor of the scrolled row] scrolled past her first line: no row beside the page, and the header still counts every block',
+  // scrolled && !gs.gutter && !!gs.head && /\bblocks?\b/i.test(gs.head.text), JSON.stringify({ scrolled, head: gs.head, gutter: !!gs.gutter }));
+  ok('LADDER-GONE-SCROLL2 [successor] scrolled past her first line: no row beside the page, and the footer still counts her words',
+    scrolled && !gs.gutter && footWords(gs) > 0, JSON.stringify({ scrolled, foot: gs.foot, gutter: !!gs.gutter }));
   await ev("(() => { const e = document.querySelector('.forward-only-editor'); if (!e) return; e.focus(); const s = getSelection(); s.selectAllChildren(e); s.collapseToEnd(); })()");
   await ev('window.__f3.watchBar()');
   for (const ch of ' done ok') { await app.typeKeys(ch); await sleep(60); }
@@ -558,26 +599,32 @@ try { await withHarness(async (app) => {
 
   // ---- DISCONNECT ------------------------------------------------------------------------------------------------------------------------------
   await open(true, 'dark');
-  const before = (await st()).ports;
-  const iOther = before ? before.list.findIndex((p) => /Other page/.test(p.label)) : -1;
-  if (iOther >= 0) await openBox(iOther);
+  await openPlus();   // [Dec 2] the connection is opened from the + box (was its port)
+  const before = (await st()).plusBox;
+  const iOther = before ? before.rows.findIndex((p) => /Other page/.test(p.label)) : -1;
+  if (iOther >= 0) await openConn(iOther);
   const un = await centreOf('[data-port-act="unlink"]');
   if (un) { await click(un.x, un.y); await sleep(500); }
   const go = await centreOf('.wz-delete-go');
   if (go) { await click(go.x, go.y); await sleep(900); }
-  const afterD = await st();
+  await openPlus(); const afterD = await st();
   const linksAfter = await ev(`window.wrizoPageLinksOf(${JSON.stringify(PAGE)}).map((l) => l.bEntryId)`);
-  ok('DISCONNECT through the app\'s own confirm removes that one link (its port goes) and nothing else',
-    iOther >= 0 && !!go && afterD.ports && afterD.ports.list.length === 1 && /Linked card/.test(afterD.ports.list[0].label) && same(linksAfter, [BOARD]),
-    JSON.stringify({ iOther, confirm: !!go, ports: afterD.ports && afterD.ports.list.map((p) => p.label), linksAfter }));
+  // SUPERSEDED (Nick, Dec 2: wrizors-dec2 notes A5-A7: the page's top line and the row of squares are gone; one footer counts, one + beside the page number opens the connections). The original, verbatim:
+  // ok('DISCONNECT through the app\'s own confirm removes that one link (its port goes) and nothing else',
+  // iOther >= 0 && !!go && afterD.ports && afterD.ports.list.length === 1 && /Linked card/.test(afterD.ports.list[0].label) && same(linksAfter, [BOARD]),
+  // JSON.stringify({ iOther, confirm: !!go, ports: afterD.ports && afterD.ports.list.map((p) => p.label), linksAfter }));
+  ok('DISCONNECT2 [successor] through the app\'s own confirm removes that one link (its row goes, the footer counts one) and nothing else',
+    iOther >= 0 && !!go && !!afterD.plusBox && afterD.plusBox.rows.length === 1 && /Linked card/.test(afterD.plusBox.rows[0].label) && /\b1 connection\b/i.test((afterD.foot && afterD.foot.text) || '') && same(linksAfter, [BOARD]),
+    JSON.stringify({ iOther, confirm: !!go, rows: afterD.plusBox && afterD.plusBox.rows, foot: afterD.foot, linksAfter }));
 
   // ---- C: contrast, both tones -------------------------------------------------------------------------------------------------------------------
   const contrast = async (tone) => {
     await open(true, tone);
-    await openBox(0);
+    await openPlus(); await openConn(0);   // [Dec 2] was openBox(0)
     const c = await ev(`(() => {
       const bgOf = (e) => { while (e) { const b = getComputedStyle(e).backgroundColor; if (b && b !== 'rgba(0, 0, 0, 0)' && b !== 'transparent') return b; e = e.parentElement; } return 'rgb(0, 0, 0)'; };
       const g = document.querySelector('.flux3-gutter-row'), gb = g && g.querySelector('b'), box = document.querySelector('.flux3-port-box'), act = document.querySelector('.flux3-port-act');
+      // [Dec 2] the box's head is [data-flux3-plus-head] (was .flux3-port-head, still its class)
       const unit = document.querySelector('.flux3-glitchbar-unit[data-on="true"]'), cnt = document.querySelector('.flux3-glitchbar-count');
       const room = bgOf(document.querySelector('.mode-pagecol'));
       return { room, gutter: g && getComputedStyle(g).color, gutterN: gb && getComputedStyle(gb).color, boxBg: box && getComputedStyle(box).backgroundColor, act: act && getComputedStyle(act).color,

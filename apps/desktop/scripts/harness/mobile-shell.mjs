@@ -8,6 +8,10 @@
 //   TWICE  the same note sent again makes no second Card
 //   MOBILE it lands on the Board named Mobile; renamed, the next note makes a new one
 //   OUT    a waiting note is gone after sign-out at the desk, and after another account signs in
+//   WRITE  (Fable, Dec 2, 12:56 pm: Write on the phone) a Write door opens a bare editor (Back, Done, her words); what she types is on the phone at once and nothing of it reaches the account while she writes;
+//          closed mid-writing it goes to the Journal when it next opens; Done makes one Journal Page of exactly her words; an emptied page leaves nothing
+//   DRESS  (Fable, Dec 1, 8:55 pm: the Arbor and Flux dress; Nick, Dec 3: "follow my desk") the phone wears Arbor's and Flux's colours and faces, words still 4.5:1; the theme comes from the account fact the desk
+//          saves (deskTheme), kept for no signal, never written by the phone; with no theme known it keeps Machina's dress
 //   DESK   (Fable, Dec 1, 8:55 pm: Send to Desk) the Desk's On Your Desk row names the Doc she was last working in; its Send To lists that Doc's own Boards, and a note lands as a Card on the one she picks, once
 //   LOOK   (Fable, Nov 28) the test version Nick approved: Machina's dark blue-black bars and room, the light page in Lora, Plex Sans and Plex Mono, brass only for her choice (never a fill),
 //          the big light + with no word, doors with a word and an icon, the light room by the phone's own setting; Arbor's companion says Canvas as its desk does
@@ -32,7 +36,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ---- the stand-in account ----------------------------------------------------------------------------------------------------------------------------------
 const COLLECTIONS = ['projects', 'storyPlans', 'sessions', 'drafts', 'journalEntries', 'drawers'];
-const A = { who: 'main', offline: false, asked: 0, wholeReads: 0, tick: 0, rows: Object.fromEntries(COLLECTIONS.map((c) => [c, new Map()])), rail: null };
+const A = { who: 'main', offline: false, asked: 0, wholeReads: 0, tick: 0, rows: Object.fromEntries(COLLECTIONS.map((c) => [c, new Map()])), rail: null, prefs: null, prefsPuts: 0 };
 const stamp = () => new Date(Date.now() + (A.tick++ % 50)).toISOString();
 const put = (coll, row) => A.rows[coll].set(row.id, { row: JSON.parse(JSON.stringify(row)), at: stamp() });
 const rows = (coll) => [...A.rows[coll].values()].map((v) => v.row);
@@ -81,6 +85,11 @@ function serve() {
     }
     if (p.startsWith('/api/card-held/')) { A.asked += 1; const id = p.slice('/api/card-held/'.length); return A.who ? send(res, 200, { held: rows('journalEntries').some((r) => r.id === id || (r.boxes || []).some((x) => x.id === id)) }) : send(res, 401, { error: 'unauthorized' }); }
     if (p === '/api/rail') return req.method === 'GET' ? send(res, 200, { rail: A.rail }) : send(res, 200, { rail: A.rail });
+    if (p === '/api/prefs') {   // the account's preferences: kept as given, every PUT counted
+      if (!A.who) return send(res, 401, { error: 'unauthorized' });
+      if (req.method === 'PUT') { A.prefs = JSON.parse(body || '{}').prefs ?? null; A.prefsPuts += 1; }
+      return send(res, 200, { prefs: A.prefs });
+    }
     if (p.startsWith('/api/')) return send(res, 404, { error: 'not found' });
     let file = path.join(DIST, p);
     if (!file.startsWith(DIST)) { res.writeHead(404); return res.end(); }
@@ -184,6 +193,10 @@ try {
     // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the original, verbatim:
     // ok('DESKWORDS in Arbor: Plan, Grafts, No Section yet', inArbor === 'Plan · Grafts · No Section yet', inArbor);
     ok('DESKWORDS in Arbor: The Plan, Sources, No Section yet', inArbor === 'The Plan · Sources · No Section yet', inArbor);
+
+    // SUPERSEDED (Fable, Dec 1, 8:55 pm: the Arbor and Flux dress; Nick, Dec 3: the phone follows her desk's theme). Until now the LOOK checks below ran with Arbor chosen (the last DESKWORDS step) and expected
+    // Machina's colours there ("Machina's dress, for every theme"). Arbor and Flux have their own now (DRESS, below), so the same checks, unchanged, run with Machina chosen.
+    await docSays('machina');
 
     // LOOK (Fable, Nov 28, 3:27 pm): as the test version draws it
     const BRASS = 'rgb(255, 152, 0)';
@@ -386,6 +399,243 @@ try {
     await sleep(3000);
     ok('BOARD the Card lands on it', cardsWithText('added on the board')[0]?.board.id === 'b-research', cardsWithText('added on the board')[0]?.board.id);
 
+    // ---- WRITE (Fable, Dec 2, 12:56 pm, step 2): a Write door on the phone opens a new Journal Page in a bare editor, saved as a phone note is ----
+    const PAD = 'textarea[data-write-page]';
+    const write = (value) => app.setText(value, PAD);
+    const pages = () => rows('journalEntries').filter((r) => r.pageType !== 'board' && !r.deletedAt).length;
+    const queued = () => js("Object.keys(localStorage).filter((k) => k.startsWith('wrizo.mobile.waiting.')).flatMap((k) => JSON.parse(localStorage.getItem(k)).notes)");
+    const openWrite = async () => { await goto('#/desk'); return (await click('[data-write]')) && (await until(`document.querySelector(${JSON.stringify(PAD)})`, 'the writing page', 8000)); };
+    await reload(); await goto('#/desk'); await sleep(1200);
+    const door = await js("(() => { const d = document.querySelector('[data-write]'); if (!d) return null; const b = d.getBoundingClientRect(); return { word: d.textContent.trim(), icon: !!d.querySelector('svg'), w: Math.round(b.width), h: Math.round(b.height), top: Math.round(b.top), fill: getComputedStyle(d).backgroundColor }; })()");
+    ok('WRITE the Desk has a Write door: a sign and the word, a full-size target near the top, never filled with brass', !!door && door.word === 'Write' && door.icon && door.h >= 48 && door.w >= 280 && door.top < 200 && door.fill !== BRASS, JSON.stringify(door));
+    if (door && await openWrite()) {
+      const bare = await js(`(() => { const p = document.querySelector('${PAD}'); return { bar: !!document.querySelector('.mc-bar'), back: !!document.querySelector('.mc-head .mc-back'), done: document.querySelector('[data-done]')?.textContent.trim(), fields: [...document.querySelectorAll('.mc-shell input, .mc-shell textarea')].length, focused: document.activeElement === p, value: p.value, spoken: p.getAttribute('aria-label') }; })()`);
+      ok('WRITE it is a bare editor: Back, Done and the page, the cursor in it, no bottom bar and no title field', !bare.bar && bare.back && bare.done === 'Done' && bare.fields === 1 && bare.focused && bare.value === '' && !!bare.spoken, JSON.stringify(bare));
+      await room('light'); problems.length = 0; await look('19-write', '390x844', 'light'); await room('dark'); await look('19-write', '390x844', 'dark');
+      const before = pages(); A.asked = 0;
+      await write('Writing on the bus,'); await write('Writing on the bus, the window fogged.');
+      const q1 = await queued();
+      await signal(); await sleep(9500);   // a signal, and longer than the companion's own 8 s try
+      ok('WRITE what she types is on the phone at once, and nothing of it reaches the account while she writes', q1.length === 1 && q1[0].text === 'Writing on the bus, the window fogged.' && q1[0].to.kind === 'unfiled' && landed('Writing on the bus, the window fogged.') === 0 && landed('Writing on the bus,') === 0 && pages() === before && A.asked === 0, `queued=${JSON.stringify(q1.map((n) => n.text))} asked=${A.asked} pages=${pages() - before}`);
+      await reload();   // closed mid-writing
+      for (let i = 0; i < 60 && journalNotes('Writing on the bus, the window fogged.').length === 0; i++) await sleep(500);
+      ok('WRITE closed mid-writing, her words go to the Journal when it next opens, once', journalNotes('Writing on the bus, the window fogged.').length === 1 && landed('Writing on the bus, the window fogged.') === 1 && journalNotes('Writing on the bus, the window fogged.')[0].id === q1[0]?.id, `pages=${pagesWithText('Writing on the bus, the window fogged.').length}`);
+      const mine = 'First line of the page.\n\n  A second paragraph, kept as typed.  ';
+      await openWrite();
+      const blank = await js(`document.querySelector('${PAD}').value`);
+      await write(mine); await click('[data-done]');
+      const back = await until("document.querySelector('[data-write]') && document.querySelector('.mc-bar')", 'the Desk after Done', 8000);
+      for (let i = 0; i < 60 && journalNotes(mine).length === 0; i++) await sleep(500);
+      await sleep(1500); await signal(); await sleep(1500);
+      ok('WRITE each opening is a new page; Done goes back to the Desk and makes one Journal Page of exactly her words', blank === '' && back && journalNotes(mine).length === 1 && landed(mine) === 1 && (await queued()).length === 0, `blank=${blank === ''} back=${back} pages=${journalNotes(mine).length}`);
+      const count = pages();
+      await openWrite(); await write('never mind'); await write(''); await click('.mc-head .mc-back');
+      await until("document.querySelector('[data-write]')", 'the Desk after Back', 8000); await sleep(2500);
+      ok('WRITE an emptied page leaves nothing, on the phone or the account', (await queued()).length === 0 && pages() === count && landed('never mind') === 0, `queued=${(await queued()).length} new pages=${pages() - count}`);
+      await openWrite(); A.offline = true; await write('left by Back, with no signal'); await click('.mc-head .mc-back');
+      const marked = await until("document.querySelector('[data-waiting]') && document.body.innerText.includes('left by Back, with no signal')", 'the waiting mark', 8000);
+      A.offline = false; await signal();
+      for (let i = 0; i < 60 && journalNotes('left by Back, with no signal').length === 0; i++) await sleep(500);
+      ok('WRITE Back keeps it too: with no signal it waits with its mark, and is sent when the signal returns', marked && journalNotes('left by Back, with no signal').length === 1, `marked=${marked} pages=${journalNotes('left by Back, with no signal').length}`);
+      ok('WRITE the writing page fits: nothing sideways, targets 48px or more', problems.length === 0, problems.join(' ; '));
+    } else {
+      for (const name of ['WRITE it is a bare editor: Back, Done and the page, the cursor in it, no bottom bar and no title field', 'WRITE what she types is on the phone at once, and nothing of it reaches the account while she writes', 'WRITE closed mid-writing, her words go to the Journal when it next opens, once', 'WRITE each opening is a new page; Done goes back to the Desk and makes one Journal Page of exactly her words', 'WRITE an emptied page leaves nothing, on the phone or the account', 'WRITE Back keeps it too: with no signal it waits with its mark, and is sent when the signal returns', 'WRITE the writing page fits: nothing sideways, targets 48px or more']) ok(name, false, 'no Write door yet');
+    }
+    await goto('#/desk');
+
+    // ---- SKETCH (Fable, Dec 3, 6:14 am): a drawing pad from the + sheet; the drawing is a new Journal Page's strokes, kept and sent as Write is ----
+    {
+      const CANVAS = 'canvas[data-sketch-page]';
+      const NAMES = {
+        door: 'SKETCH the + sheet offers Sketch while the note is empty, a full-size target; typing takes it away',
+        bare: 'SKETCH it is a bare pad: Back, Undo and Done, "Journal" under the name, no bottom bar, nothing to undo yet',
+        held: 'SKETCH what she draws is on the phone at each stroke, and nothing of it reaches the account while she draws',
+        done: 'SKETCH Undo takes the last stroke; Done makes one Journal Page of the strokes, measured in page widths, with no words',
+        empty: 'SKETCH an empty pad leaves nothing, on the phone or the account',
+        wait: 'SKETCH with no signal the drawing waits with its mark, named Sketch, and is sent when the signal returns',
+        seen: 'SKETCH a page that holds only a drawing is listed on the phone and shown there',
+        fits: 'SKETCH the pad fits: nothing sideways, targets 48px or more',
+      };
+      const queued = () => js("Object.keys(localStorage).filter((k) => k.startsWith('wrizo.mobile.waiting.')).flatMap((k) => JSON.parse(localStorage.getItem(k)).notes)");
+      const drawings = () => rows('journalEntries').filter((r) => r.pageType !== 'board' && !r.deletedAt && Array.isArray(r.strokes) && r.strokes.length > 0);
+      const mouse = (type, x, y) => app.cdp('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1 });
+      const box = () => js(`(() => { const r = document.querySelector('${CANVAS}')?.getBoundingClientRect(); return r ? { x: r.left, y: r.top, w: r.width, h: r.height } : null; })()`);
+      // every press in this block is a real one, and only on a control that is first shown to be drawn and on top at its middle (Fable, Dec 3, 9:45 am)
+      const press = async (sel) => {
+        const at = `(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e || !e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) return null; const r = e.getBoundingClientRect(); if (!r.width || !r.height) return null; const x = r.left + r.width / 2, y = r.top + r.height / 2; const hit = document.elementFromPoint(x, y); return hit && (hit === e || e.contains(hit)) ? { x, y } : null; })()`;
+        if (!(await until(at, `${sel} seen and reachable`))) return false;
+        const p = await js(at); if (!p) return false;
+        await mouse('mousePressed', p.x, p.y); await mouse('mouseReleased', p.x, p.y); await sleep(150); return true;
+      };
+      // one line across the pad, in fractions of its WIDTH
+      const stroke = async (from, to) => {
+        const b = await box();
+        await mouse('mousePressed', b.x + from[0] * b.w, b.y + from[1] * b.w);
+        for (let i = 1; i <= 4; i++) await mouse('mouseMoved', b.x + (from[0] + (to[0] - from[0]) * i / 4) * b.w, b.y + (from[1] + (to[1] - from[1]) * i / 4) * b.w);
+        await mouse('mouseReleased', b.x + to[0] * b.w, b.y + to[1] * b.w);
+        await sleep(200);
+      };
+      const inked = () => js(`(() => { const c = document.querySelector('canvas[data-sketch-page], canvas[data-drawing]'); if (!c || !c.width) return 0; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++; return n; })()`);
+      const openPad = async () => { await goto('#/desk'); return (await press('.mc-plus')) && (await press('[data-sketch]')) && (await until(`document.querySelector('${CANVAS}')`, 'the drawing pad', 8000)); };
+      await size(390, 844); await room('dark'); await reload(); await goto('#/desk'); await sleep(1200);
+      await press('.mc-plus');
+      const door = await js("(() => { const d = document.querySelector('[data-sketch]'); if (!d) return null; const b = d.getBoundingClientRect(); return { word: d.textContent.trim(), w: Math.round(b.width), h: Math.round(b.height) }; })()");
+      // the sheet with its new button, at both widths
+      problems.length = 0;
+      if (door) { await look('22-add-sketch', '390x844', 'dark'); await size(360, 800); await look('22-add-sketch', '360x800'); await size(390, 844); }
+      const crowded = problems.join(' ; ');
+      if (door) await type('a few words');
+      const gone = !!door && await js("!document.querySelector('[data-sketch]')");
+      ok(NAMES.door, !!door && door.word === 'Sketch' && door.h >= 48 && door.w >= 48 && gone && !crowded, JSON.stringify({ door, gone, crowded }));
+      if (door) await press('[data-sheet-back]');
+      if (door && await openPad()) {
+        const bare = await js("(() => ({ bar: !!document.querySelector('.mc-bar'), back: !!document.querySelector('.mc-head .mc-back'), undo: document.querySelector('[data-undo]')?.textContent.trim(), undoOff: !!document.querySelector('[data-undo]')?.disabled, done: document.querySelector('[data-done]')?.textContent.trim(), name: document.querySelector('.mc-head .mc-h')?.textContent, sub: document.querySelector('.mc-head .mc-sub')?.textContent, scroll: getComputedStyle(document.querySelector('canvas[data-sketch-page]')).touchAction }))()");
+        ok(NAMES.bare, !bare.bar && bare.back && bare.undo === 'Undo' && bare.undoOff && bare.done === 'Done' && bare.name === 'Sketch' && bare.sub === 'Journal' && bare.scroll === 'none', JSON.stringify(bare));
+        problems.length = 0;
+        const before = drawings().length;
+        await stroke([0.1, 0.1], [0.9, 0.1]); await stroke([0.2, 0.3], [0.2, 0.8]);
+        const q1 = await queued(); const painted = await inked();
+        await signal(); await sleep(9500);
+        ok(NAMES.held, q1.length === 1 && q1[0].text === '' && q1[0].strokes?.length === 2 && q1[0].to.kind === 'unfiled' && drawings().length === before && painted > 200, JSON.stringify({ queued: q1.length, strokes: q1[0]?.strokes?.length, sent: drawings().length - before, painted }));
+        await look('20-sketch', '390x844', 'dark'); await room('light'); await look('20-sketch', '390x844', 'light'); await room('dark');
+        ok(NAMES.fits, problems.length === 0, problems.join(' ; '));
+        await press('[data-undo]'); await stroke([0.5, 0.5], [0.7, 0.9]); await press('[data-undo]'); await press('[data-done]');
+        for (let i = 0; i < 60 && drawings().length === before; i++) await sleep(500);
+        await sleep(1500); await signal(); await sleep(1500);
+        const made = drawings().filter((r) => r.id.startsWith('n-') && r.strokes.length === 1);
+        const pts = made[0]?.strokes[0].points ?? [];
+        const measured = pts.length > 1 && Math.abs(pts[0].x - 0.1) < 0.01 && Math.abs(pts[0].y - 0.1) < 0.01 && Math.abs(pts.at(-1).x - 0.9) < 0.01;
+        ok(NAMES.done, drawings().length === before + 1 && made.length === 1 && made[0].text === '' && made[0].origin === 'journal' && made[0].projectId === null && measured && (await queued()).length === 0, JSON.stringify({ added: drawings().length - before, first: pts[0], last: pts.at(-1), text: made[0]?.text }));
+        const count = drawings().length;
+        await openPad(); await stroke([0.1, 0.1], [0.3, 0.3]); await press('[data-undo]'); await press('.mc-head .mc-back'); await sleep(2500);
+        ok(NAMES.empty, (await queued()).length === 0 && drawings().length === count, JSON.stringify({ queued: (await queued()).length, added: drawings().length - count }));
+        await openPad(); A.offline = true; await stroke([0.3, 0.2], [0.6, 0.6]); await press('[data-done]');
+        const marked = await until("document.querySelector('[data-waiting] .mc-note-text')?.textContent === 'Sketch'", 'the waiting drawing', 8000);
+        A.offline = false; await signal();
+        for (let i = 0; i < 60 && drawings().length === count; i++) await sleep(500);
+        ok(NAMES.wait, marked && drawings().length === count + 1, JSON.stringify({ marked, added: drawings().length - count }));
+        if (made[0]) {
+          await goto('#/desk');
+          const listed = await until(`document.querySelector('[data-row="${made[0].id}"]')`, 'the drawing in Recent', 8000);
+          await goto('#/doc/' + made[0].id + '/read');
+          const shown = await until("document.querySelector('canvas[data-drawing]')", 'the drawing to read', 8000);
+          await sleep(600);
+          const seen = shown ? await inked() : 0;
+          await look('21-sketch-read', '390x844', 'dark');
+          ok(NAMES.seen, listed && shown && seen > 200, JSON.stringify({ listed, shown, seen }));
+        } else ok(NAMES.seen, false, 'no drawing to open');
+      } else {
+        for (const k of ['bare', 'held', 'fits', 'done', 'empty', 'wait', 'seen']) ok(NAMES[k], false, 'there is no Sketch to open');
+      }
+      await goto('#/desk');
+    }
+
+    // ---- DRESS (Fable, Dec 1, 8:55 pm; Nick, Dec 3: follow my desk) -------------------------------------------------------------------------------------------------
+    {
+      const dressNow = () => js("document.documentElement.getAttribute('data-dress')");
+      const bg = (sel) => js(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); return e ? getComputedStyle(e).backgroundColor : null; })()`);
+      const wears = (dress) => until(`document.documentElement.getAttribute('data-dress') === '${dress}'`, `the ${dress} dress`, 10000);
+      // a fresh open: `key` is the phone's own theme key (or none), `account` the theme the account holds (or none)
+      const openAs = async ({ key = null, account = null }) => {
+        A.prefs = account ? { deskTheme: { id: account, at: stamp() } } : null;
+        await js(key ? `localStorage.setItem('wrizo-theme', '${key}')` : "localStorage.removeItem('wrizo-theme')");
+        await goto('#/desk'); await reload(); await until("document.querySelector('.mc-bar')", 'the companion'); await sleep(900);
+      };
+      // every piece of text on the screen against what is behind it
+      const faint = () => js(`(() => {
+        const lum = (c) => { const m = c.match(/[0-9.]+/g).map(Number); const f = (v) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }; return 0.2126 * f(m[0]) + 0.7152 * f(m[1]) + 0.0722 * f(m[2]); };
+        const behind = (e) => { for (; e; e = e.parentElement) { const b = getComputedStyle(e).backgroundColor; const p = b.match(/[0-9.]+/g); if (p && (p.length < 4 || Number(p[3]) > 0.5)) return b; } return getComputedStyle(document.body).backgroundColor; };
+        const scope = document.querySelector('.mc-sheet') || document.querySelector('.mc-shell');
+        const bad = [];
+        for (const e of scope.querySelectorAll('*')) {
+          const typed = (e.tagName === 'TEXTAREA' || e.tagName === 'INPUT');
+          if (!typed && ![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+          const r = e.getBoundingClientRect(); if (!r.width || !r.height || e.disabled) continue;
+          const a = lum(getComputedStyle(e).color), b = lum(behind(e)); const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+          if (ratio < 4.5) bad.push((e.getAttribute('class') || e.tagName) + ' ' + (e.textContent || '').trim().slice(0, 18) + ' ' + ratio.toFixed(2));
+        }
+        return bad;
+      })()`);
+      const sweep = async (label) => {
+        const bad = [];
+        const see = async (name) => { const f = await faint(); if (f.length) bad.push(name + ': ' + f.slice(0, 4).join(', ')); };
+        await goto('#/desk'); await see('desk');
+        await goto('#/library/docs'); await see('library');
+        await goto('#/doc/part-1/read/part-1'); await see('read');
+        await goto('#/doc/part-1/plan/part-1'); await see('plan');
+        await goto('#/board/b-research/wall'); await see('board');
+        await goto('#/write'); await see('write'); await goto('#/desk');
+        await click('.mc-plus'); await see('add'); await click('[data-sheet-back]');
+        return bad.length ? label + ' ' + bad.join(' ; ') : '';
+      };
+      const fontsLoaded = () => js("document.fonts.ready.then(() => [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family).join('|'))");
+      const family = (sel) => js(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); return e ? getComputedStyle(e).fontFamily : ''; })()`);
+
+      A.prefsPuts = 0;
+      await room('dark'); await openAs({});
+      ok('DRESS with no theme known the phone keeps the Machina dress', (await dressNow()) === 'machina' && (await bg('body')) === 'rgb(20, 24, 28)', `${await dressNow()} ${await bg('body')}`);
+
+      const WANT = {
+        plateau: { name: 'Arbor', ui: 'Alegreya Sans', prose: 'EB Garamond', dark: { room: 'rgb(18, 10, 6)', bar: 'rgb(36, 25, 18)', page: 'rgb(243, 237, 225)' }, light: { room: 'rgb(241, 234, 216)', bar: 'rgb(58, 67, 34)', page: 'rgb(243, 237, 225)' } },
+        flux: { name: 'Flux', ui: 'Chakra Petch', prose: 'Titillium Web', dark: { room: 'rgb(1, 8, 17)', bar: 'rgb(15, 25, 38)', page: 'rgb(12, 24, 38)' }, light: { room: 'rgb(1, 8, 17)', bar: 'rgb(15, 25, 38)', page: 'rgb(244, 247, 248)' } },
+      };
+      for (const [id, want] of Object.entries(WANT)) {
+        await openAs({ key: id });
+        const colours = [], unread = [];
+        for (const scheme of ['dark', 'light']) {
+          await room(scheme); await goto('#/desk');
+          const got = { room: await bg('body'), bar: await bg('.mc-bar') };
+          await goto('#/doc/part-1/read/part-1'); got.page = await bg('.mc-page');
+          for (const k of ['room', 'bar', 'page']) if (got[k] !== want[scheme][k]) colours.push(`${scheme} ${k} ${got[k]} (want ${want[scheme][k]})`);
+          const bad = await sweep(scheme); if (bad) unread.push(bad);
+        }
+        await room('dark'); await goto('#/doc/part-1/read/part-1'); await sleep(500);
+        const faces = [await family('.mc-shell'), await family('.mc-page')];
+        const loaded = await fontsLoaded();
+        ok(`DRESS ${want.name}: its own room, bars and page, in the phone's dark and light`, (await dressNow()) === id && colours.length === 0, colours.join(' ; ') || await dressNow());
+        ok(`DRESS ${want.name}: its own faces, loaded from the app itself`, faces[0].includes(want.ui) && faces[1].includes(want.prose) && loaded.includes(want.ui) && loaded.includes(want.prose), JSON.stringify({ faces, loaded: loaded.slice(0, 300) }));
+        ok(`DRESS ${want.name}: every word is 4.5 to 1 or better, dark and light`, unread.length === 0, unread.join(' || '));
+        const fills = await js("(() => { const hex = (v) => { const h = v.trim().replace('#', ''); return 'rgb(' + [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)).join(', ') + ')'; }; const root = getComputedStyle(document.documentElement).getPropertyValue('--mc-brass'); const bar = document.querySelector('.mc-bar') ? getComputedStyle(document.querySelector('.mc-bar')).getPropertyValue('--mc-brass') : root; const bad = [root, bar].map(hex); return [...document.querySelectorAll('.mc-shell *')].filter((e) => bad.includes(getComputedStyle(e).backgroundColor)).map((e) => String(e.className || e.tagName)); })()");
+        ok(`DRESS ${want.name}: the colour that marks her choice is never a fill`, (await dressNow()) === id && fills.length === 0, JSON.stringify(fills.slice(0, 6)));
+        problems.length = 0;
+        await room('light'); await tour('390x844', `${want.name.toLowerCase()}-light`);
+        await room('dark'); await tour('390x844', `${want.name.toLowerCase()}-dark`);
+        ok(`DRESS ${want.name}: nothing sideways, targets 48px or more`, (await dressNow()) === id && problems.length === 0, problems.join(' ; '));
+      }
+
+      // FOLLOW: the account's theme wins over the phone's own key, and the key is left as it was
+      await room('dark'); await openAs({ key: 'plateau', account: 'flux' });
+      const followed = await wears('flux');
+      const attrs = await js("[document.documentElement.getAttribute('data-theme'), localStorage.getItem('wrizo-theme')].join(' ')");
+      ok("FOLLOW the phone wears the theme her account holds, words and colours, and leaves its own key alone", followed && attrs === 'flux plateau' && (await bg('body')) === 'rgb(1, 8, 17)', `${await dressNow()} ${attrs}`);
+      A.prefs = { deskTheme: { id: 'machina', at: stamp() } };
+      await signal();
+      ok('FOLLOW she changes theme at the desk: the open companion follows', (await wears('machina')) && (await bg('body')) === 'rgb(20, 24, 28)', await dressNow());
+      await openAs({ account: 'flux' }); await wears('flux');
+      A.offline = true; await reload(); await until("document.querySelector('.mc-bar')", 'the companion with no signal'); await sleep(600);
+      ok('FOLLOW with no signal it still wears her theme', (await dressNow()) === 'flux', await dressNow());
+      A.offline = false; await signal();
+      // the desk saves her theme to the account, and the phone then wears it
+      A.prefs = null;
+      await js("localStorage.setItem('wrizo-theme', 'flux')");
+      await size(1280, 800); await open('/');
+      for (let i = 0; i < 40 && A.prefs?.deskTheme?.id !== 'flux'; i++) await sleep(500);
+      const saved = A.prefs?.deskTheme?.id ?? null;
+      await js("localStorage.removeItem('wrizo-theme')");
+      await size(390, 844); await open('/m/'); await until("document.querySelector('.mc-bar')", 'the companion');
+      ok("FOLLOW the desk saves her theme to the account, and the phone wears it", saved === 'flux' && (await wears('flux')), `saved=${saved} worn=${await dressNow()}`);
+      // another account on this phone never wears hers
+      await openAs({ account: 'flux' }); await wears('flux');
+      A.who = 'sample'; await openAs({});
+      ok('FOLLOW another account on the same phone does not wear her theme', (await dressNow()) === 'machina', await dressNow());
+      A.who = 'main'; await openAs({});
+      // the phone only reads: counted around the phone's own screens (the desk's visit above is the desk's save)
+      A.prefsPuts = 0; await openAs({ account: 'flux' }); await signal(); await sleep(2500);
+      ok('FOLLOW the phone only reads the account preferences: it never writes them', (await dressNow()) === 'flux' && A.prefsPuts === 0, `worn=${await dressNow()} writes=${A.prefsPuts}`);
+      await openAs({});
+    }
+    await goto('#/desk');
+
     // ---- the widths ----
     await size(1099, 800); await open('/m/');
     ok('WIDTH at 1099px /m/ is the companion', await until("location.pathname.startsWith('/m') && document.querySelector('.mc-bar')", 'companion at 1099'));
@@ -453,6 +703,7 @@ if (process.env.HARNESS_PARKED === '1') {
   pok("PARKED (was \"WAIT it is on the account exactly once, on the Board named Mobile\") — SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page); live successor: WAIT it is on the account exactly once, as a Journal Page with the note's own id", green("WAIT it is on the account exactly once, as a Journal Page with the note's own id"));
   pok("PARKED (was \"TWICE one note sent twice makes one Card\") — SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page); live successor: TWICE one note sent twice makes one Journal Page", green("TWICE one note sent twice makes one Journal Page"));
   pok("PARKED (was \"MOBILE after she renames it, the next note makes a new Mobile Board\") — SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page); live successor: MOBILE her old Mobile Board is left alone by unfiled notes, and no other is made", green("MOBILE her old Mobile Board is left alone by unfiled notes, and no other is made"));
+  pok("PARKED (was \"LOOK dark: Machina's blue-black room and bars\" and the rest of LOOK, run with Arbor chosen) — SUPERSEDED (Fable, Dec 1, 8:55 pm: the Arbor and Flux dress; Nick, Dec 3: follow my desk); live successor: the same names, run with Machina chosen", green("LOOK dark: Machina's blue-black room and bars") && green('LOOK the light room: a light room between the same dark bars'));
   pok("PARKED (was \"OUT nothing of it ever reached the account\") — SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page); live successor: OUT nothing of it ever reached the account, as a Page or a Card", green("OUT nothing of it ever reached the account, as a Page or a Card"));
   pok("PARKED (was \"OUT another account signing in wipes what waited under hers, and never sends it\") — SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page); live successor: OUT another account signing in wipes what waited under hers, and never sends it anywhere", green("OUT another account signing in wipes what waited under hers, and never sends it anywhere"));
 }

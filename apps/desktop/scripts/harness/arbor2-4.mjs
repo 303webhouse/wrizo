@@ -18,6 +18,7 @@ import { withHarness } from '../runtime-verify.mjs';
 // census (a), Nov 10 (Fable's ruling; Chat 1's option (1)): this file runs with the browser clock pinned to midday - the room is DAY unless a step
 // sets its own - and the pin is cleared in a finally (scripts/frames/mockup-kit.mjs pinClock / unpinClock; held by arbor2-room-guard.mjs G4)
 import { pinClock, unpinClock } from '../frames/mockup-kit.mjs';
+import { freeWriteStage } from './helpers/free-write-stage.mjs';
 
 const SHOTS = process.env.ARBOR_SHOTS || null;
 if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
@@ -102,6 +103,7 @@ await withHarness(async (app) => { await pinClock(app, 12); try {
   await app.evalJs("document.querySelector('[data-kind=\"book\"]').click()");
   await app.click('Start writing');
   await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'PageEditor mounted' });
+  await freeWriteStage(app);   // B2: she chooses Free Write (helpers/free-write-stage.mjs)
   await splashGone(app); await sleep(600);
 
   // ---- baseline, flag off: shut, then each drawer open

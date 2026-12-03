@@ -191,7 +191,8 @@
 [data-theme='machina'] .reorg-search-hit{ display:block; width:100%; padding:5px 12px 5px 9px; border:0; border-left:3px solid transparent; background:none; font:inherit; font-size:12.5px; line-height:1.45; color:var(--text-hi); text-align:left; cursor:pointer; }
 [data-theme='machina'] .reorg-search-hit:hover{ background:var(--ink-900); }
 [data-theme='machina'] .reorg-search-hit[aria-current='true']{ border-left-color:var(--accent-rest); background:var(--ink-900); }
-[data-theme='machina'] .reorg-search-hit mark{ background:#F6ECBE; color:#1C1C1C; }
+[data-theme='machina'] .reorg-search-hit mark{ background:#E8C45C; color:#1C1C1C; border-bottom:2px solid #FFFFFF; }
+:root[data-theme='machina'][data-machina2-room='light'] .reorg-search-hit mark{ background:#7A5400; color:#FFFFFF; border-bottom-color:#1C1C1C; }
 [data-theme='machina'] :is(.reorg-search-more, .reorg-search-widen){ display:block; margin:4px 12px; padding:0; border:0; background:none; font:inherit; font-size:12px; color:var(--accent-rest); cursor:pointer; }
 [data-theme='machina'] :is(.reorg-search-back, .reorg-search-scopes > button, .reorg-search-hit, .reorg-search-more, .reorg-search-widen):focus-visible{ outline:1px solid var(--accent-rest); outline-offset:-1px; }
 /* MACHINA-KEYFLIP (Fable, Nov 22, 2:58 am; INK's cause in Arbor): a ::highlight() rule has a universal subject, so one with a root-attribute ancestor in front of it
@@ -199,9 +200,11 @@
    restyled most of the page for every Machina writer. The colours ride custom properties set on the root itself (a plain subject) and the two ::highlight()
    rules are bare, reading them: the names INK's Arbor fix reads (25-reorg-arbor-back.css), so the two themes share one pair of rules; Machina adds the
    current hit's ink. A theme that sets none paints nothing (transparent). */
-:root[data-theme='machina']{ --wz-search-hl:rgba(246, 236, 190, .6); --wz-search-hl-cur:rgba(232, 196, 92, .85); --wz-search-hl-cur-ink:#1C1C1C; }
-::highlight(wz-search){ background-color:var(--wz-search-hl, transparent); }
-::highlight(wz-search-cur){ background-color:var(--wz-search-hl-cur, transparent); color:var(--wz-search-hl-cur-ink); }
+/* C10 (Nick, Dec 2; Fable, Dec 3): the found word is solid and edged - brass on the dark page, deep brass on the light page; the list's mark above follows the room (its panel) */
+:root[data-theme='machina']{ --wz-search-hl:#E8C45C; --wz-search-hl-ink:#1C1C1C; --wz-search-hl-cur:#E8C45C; --wz-search-hl-cur-ink:#1C1C1C; --wz-search-edge:#FFFFFF; }
+:root[data-theme='machina'][data-page='light']{ --wz-search-hl:#7A5400; --wz-search-hl-ink:#FFFFFF; --wz-search-hl-cur:#7A5400; --wz-search-hl-cur-ink:#FFFFFF; --wz-search-edge:#1C1C1C; }
+::highlight(wz-search){ background-color:var(--wz-search-hl, transparent); color:var(--wz-search-hl-ink, currentColor); text-decoration:underline 2px var(--wz-search-edge, transparent); }
+::highlight(wz-search-cur){ background-color:var(--wz-search-hl-cur, transparent); color:var(--wz-search-hl-cur-ink); text-decoration:underline 4px var(--wz-search-edge, transparent); }
 /* AN ASSET ONTO A PART (reorg/assetConnect.ts): a Part row under an asset drag wears a dashed edge (a shape, never colour alone; not brass, which
    marks the Part she is on); the line below the list says what happened, inside the drawer, so the page never moves. */
 [data-theme='machina'] .reorg-parts-row.is-drop{ outline:1px dashed var(--text-hi); outline-offset:-3px; }

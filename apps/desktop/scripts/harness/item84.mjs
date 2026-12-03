@@ -80,6 +80,7 @@
 // overflow across every panel descendant — the new roster row declares no
 // overflow of any kind and wraps instead. NOTHING PARKED.
 import { withHarness } from '../runtime-verify.mjs';
+import { freeWriteStage } from './helpers/free-write-stage.mjs';
 
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass, detail });
@@ -126,6 +127,7 @@ const freshProsePage = async (app, width = 1400, height = 900, opts = {}) => {
   await app.evalJs("document.querySelector('[data-kind=\"book\"]').click()");
   await app.click('Start writing');
   await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'PageEditor mounted, framed' });
+  await freeWriteStage(app);   // B2: she chooses Free Write (helpers/free-write-stage.mjs)
   await sleep(400); // store/persistence.ts's FLUSH_DELAY (300ms) — tu1.mjs's own note
 };
 
@@ -137,6 +139,7 @@ const freshScriptPage = async (app, width = 1400, height = 900) => {
   await app.evalJs('document.querySelector(\'[data-kind="screenplay"]\').click()');
   await app.click('Start writing');
   await app.waitFor("!!document.querySelector('.script-el-active')", { label: 'screenplay surface' });
+  await freeWriteStage(app);   // B2: she chooses Free Write (helpers/free-write-stage.mjs)
   await sleep(400);
 };
 

@@ -272,6 +272,199 @@ async function main() {
     ok('WQ-ONLY only her own unsent notes are kept, and nothing but notes', noCopy && st2.length === 0 && kinds.length === 1, `after send: keys=${st2.length}, copy=${noCopy ? 'none' : 'left'}; one waiting note uses ${kinds.length} key(s)`);
   }
 
+  // WRITE ON THE PHONE (Fable, Dec 2, 12:56 pm, step 2): a Write door opens a new Journal Page in a bare editor, saved as a phone note is. The first keystroke makes a waiting note, every keystroke rewrites it on
+  // the phone, and it is not sent while she writes.
+  //   WQ-REWRITE  the same note rewritten keeps its id and the time it was begun; an emptied one leaves nothing behind; a note that is gone is not brought back by a rewrite
+  //   WQ-WRITING  a note still being written is not sent, and holds nothing else up; once let go it is sent
+  //   WQ-NEWEST   a note rewritten while a run is out goes with her newest words, and one rewritten while it is itself being sent is not lost: the new words stay waiting, under a new id
+  //   PG-HELD     the writing page: each keystroke is kept on the phone at once and nothing is sent while she writes; Done or Back sends it; a second page is a second note
+  //   PG-OUT      signed out, the writing page keeps nothing, and says so
+  //   PG-WINDOWS  another window of the same phone (the app and a tab) does not send a page still being written; closed or Done, it may
+  {
+    const NAME = 'WQ-REWRITE the same note rewritten keeps its id and time; emptied it leaves nothing; a gone note is not brought back';
+    if (qwhy || typeof mk(makeStorage()).rewrite !== 'function') ok(NAME, false, qwhy || 'noteQueue.ts has no rewrite yet');
+    else {
+      const st = makeStorage(); const q = mk(st); const n = q.make('She', { kind: 'unfiled' });
+      const r1 = q.rewrite(n.id, 'She opened the door.');
+      const a = mk(st).waiting();
+      const same = r1 === true && a.length === 1 && a[0].id === n.id && a[0].madeAt === n.madeAt && a[0].text === 'She opened the door.';
+      const r2 = q.rewrite(n.id, '   ');
+      const emptied = r2 === true && mk(st).waiting().length === 0 && st.length === 0;
+      const r3 = q.rewrite(n.id, 'back again');
+      ok(NAME, same && emptied && r3 === false && st.length === 0, `same=${same} emptied=${emptied} gone=${r3} keys=${st.length}`);
+    }
+  }
+  {
+    const NAME = 'WQ-WRITING a note still being written is not sent and holds nothing else up; once let go it is sent';
+    if (qwhy) ok(NAME, false, 'noteQueue.ts: ' + qwhy);
+    else {
+      const st = makeStorage(); const q = mk(st);
+      const writing = q.make('half a sen', { kind: 'unfiled' }); const other = q.make('a finished note', { kind: 'unfiled' });
+      const sent = [];
+      const r1 = await q.flush(async (n) => { sent.push(n.id); }, (n) => n.id === writing.id);
+      const held = sent.join() === other.id && mk(st).waiting().map((n) => n.id).join() === writing.id && r1.stopped === false;
+      await mk(st).flush(async (n) => { sent.push(n.id); });
+      ok(NAME, held && sent.join() === [other.id, writing.id].join() && mk(st).waiting().length === 0, `held=${held} sent=${sent.length} stopped=${r1.stopped} left=${mk(st).waiting().length}`);
+    }
+  }
+  {
+    const NAME = 'WQ-NEWEST a run sends her newest words, and words typed while a note is being sent are not lost: they stay waiting under a new id';
+    if (qwhy || typeof mk(makeStorage()).rewrite !== 'function') ok(NAME, false, qwhy || 'noteQueue.ts has no rewrite yet');
+    else {
+      const st = makeStorage(); const q = mk(st);
+      const a = q.make('first', { kind: 'unfiled' }); const b = q.make('old words', { kind: 'unfiled' });
+      const got = [];
+      await q.flush(async (n) => { if (n.id === a.id) mk(st).rewrite(b.id, 'new words'); got.push(n.text); });
+      const newest = got.join('|') === 'first|new words' && mk(st).waiting().length === 0;
+      const st2 = makeStorage(); const q2 = mk(st2); const c = q2.make('one line', { kind: 'unfiled' });
+      await q2.flush(async () => { mk(st2).rewrite(c.id, 'one line and another'); });
+      const left = mk(st2).waiting();
+      const kept = left.length === 1 && left[0].text === 'one line and another' && left[0].id !== c.id && left[0].madeAt === c.madeAt;
+      ok(NAME, newest && kept, `newest=${got.join('|')} leftover=${JSON.stringify(left.map((n) => [n.text, n.id !== c.id]))}`);
+    }
+  }
+  {
+    const NAME1 = 'PG-HELD each keystroke is kept on the phone at once and nothing is sent while she writes; Done sends it; a second page is a second note';
+    const NAME2 = 'PG-OUT signed out, the writing page keeps nothing and says so';
+    const st = makeStorage(); let out = false; const asked = [];
+    const had = { window: globalThis.window, fetch: globalThis.fetch };
+    globalThis.window = { localStorage: st };
+    globalThis.fetch = async (u) => { asked.push(String(u)); throw new Error('no signal'); };
+    const never = () => { throw new Error('nothing is written here'); };
+    const S = qwhy ? { missing: true } : load('mobile/sendNote.ts', {
+      '../store/persistence': { applyRemoteRecords: never, getJournalEntries: () => [], getJournalEntry: () => null, getJournalEntryIncludingDeleted: () => null, saveJournalEntry: never },
+      '../store/sync': { getSyncStatus: () => 'offline', syncOnce: async () => {} }, '../store/api': { apiSync: never },
+      '../store/currentUser': { getCurrentUser: () => ({ id: 'main' }) }, '../store/signedOutHere': { isSignedOutHere: () => out },
+      './addNote': { deliverNote: never }, './noteQueue': Q.M || {},
+    });
+    const gap = () => new Promise((r) => setTimeout(r, 5));
+    const waiting = () => mk(st).waiting();
+    if (S.missing || S.error || typeof S.M.openPage !== 'function') { const d = why(S) || 'sendNote.ts has no openPage yet'; ok(NAME1, false, d); ok(NAME2, false, d); }
+    else {
+      try {
+        const page = S.M.openPage();
+        const k1 = page.keep('T'); const k2 = page.keep('The tide'); await S.M.sendWaiting(); await gap();
+        const during = waiting();
+        const held = k1 === true && k2 === true && during.length === 1 && during[0].text === 'The tide' && during[0].to.kind === 'unfiled' && asked.length === 0;
+        page.finish(); await gap();
+        const tried = asked.length >= 1 && waiting().length === 1;
+        const second = S.M.openPage(); second.keep('Another page');
+        const two = waiting().map((n) => n.text).join('|') === 'The tide|Another page' && waiting()[0].id !== waiting()[1].id;
+        second.keep(''); second.finish(); await gap();
+        const emptied = waiting().map((n) => n.text).join('|') === 'The tide';
+        ok(NAME1, held && tried && two && emptied, `held=${held} (asked while writing=${held ? 0 : asked.length}) triedAfterDone=${tried} two=${two} emptiedPageLeavesNothing=${emptied}`);
+        // signed out at the desk while a writing page is still open here: the wipe took her notes, and a keystroke must not write them back
+        const third = S.M.openPage(); third.keep('before sign-out'); Q.M.wipeAllWaiting(st); out = true;
+        const said = third.keep('before sign-out, and after');
+        third.finish(); await gap();
+        ok(NAME2, said === false && st.length === 0, `keep=${said} keys=${st.length}`);
+      } catch (e) { ok(NAME1, false, 'threw: ' + e.message); ok(NAME2, false, 'threw: ' + e.message); }
+    }
+    globalThis.window = had.window; globalThis.fetch = had.fetch;
+  }
+
+  {
+    const NAME = 'PG-WINDOWS another window of this phone does not send a page still being written, and may once she leaves it';
+    const st = makeStorage(); const asked = []; const locks = new Set();
+    const had = { window: globalThis.window, fetch: globalThis.fetch, navigator: Object.getOwnPropertyDescriptor(globalThis, 'navigator') };
+    globalThis.window = { localStorage: st };
+    // the browser's own named locks, as far as the page uses them
+    Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { locks: {
+      request: (name, fn) => { locks.add(name); return Promise.resolve(fn()).finally(() => locks.delete(name)); },
+      query: async () => ({ held: [...locks].map((name) => ({ name })) }),
+    } } });
+    let who = 'A';
+    globalThis.fetch = async () => { asked.push(who); throw new Error('no signal'); };
+    const never = () => { throw new Error('nothing is written here'); };
+    const windowOf = () => load('mobile/sendNote.ts', {
+      '../store/persistence': { applyRemoteRecords: never, getJournalEntries: () => [], getJournalEntry: () => null, getJournalEntryIncludingDeleted: () => null, saveJournalEntry: never },
+      '../store/sync': { getSyncStatus: () => 'offline', syncOnce: async () => {} }, '../store/api': { apiSync: never },
+      '../store/currentUser': { getCurrentUser: () => ({ id: 'main' }) }, '../store/signedOutHere': { isSignedOutHere: () => false },
+      './addNote': { deliverNote: never }, './noteQueue': Q.M || {},
+    });
+    const gap = () => new Promise((r) => setTimeout(r, 5));
+    const A = qwhy ? { missing: true } : windowOf(); const B = qwhy ? { missing: true } : windowOf();
+    if (A.missing || A.error || typeof A.M.openPage !== 'function') ok(NAME, false, why(A) || 'sendNote.ts has no openPage yet');
+    else {
+      try {
+        const page = A.M.openPage(); page.keep('still writing this');
+        who = 'B'; await B.M.sendWaiting(); await gap();
+        const left = asked.length === 0 && mk(st).waiting().length === 1;
+        who = 'A'; page.finish(); await gap();
+        const own = asked.join() === 'A';
+        who = 'B'; await B.M.sendWaiting(); await gap();
+        ok(NAME, left && own && asked.join() === 'A,B', `otherSentWhileWriting=${!left} tries=${asked.join()}`);
+      } catch (e) { ok(NAME, false, 'threw: ' + e.message); }
+    }
+    globalThis.window = had.window; globalThis.fetch = had.fetch; Object.defineProperty(globalThis, 'navigator', had.navigator);
+  }
+
+  // ---- THE PHONE'S SKETCH (Fable, Dec 3, 6:14 am): a drawing is a note with strokes and no words, kept, held and sent as the others are; it lands as ONE Journal Page holding the strokes ----
+  {
+    const line = (x) => ({ points: [{ x, y: 0.1 }, { x: x + 0.2, y: 0.3 }] });
+    const KEEP = 'SK-KEEP a drawing with no words is kept on the phone, follows each stroke, and an emptied one leaves nothing';
+    const NEWEST = 'SK-NEWEST a stroke drawn while the drawing was being sent is not lost';
+    const PAGE = 'SK-PAGE a drawing lands as one Journal Page with its strokes and no words, never on a Board, and is not added twice';
+    const OPEN = 'SK-OPEN the pad holds the drawing while she draws and sends it when she leaves';
+    try {
+      if (qwhy) throw new Error('noteQueue.ts: ' + qwhy);
+      const st = makeStorage(); const q = mk(st);
+      const none = q.make('', { kind: 'unfiled' }, []);
+      const n = q.make('', { kind: 'unfiled' }, [line(0.1)]);
+      const kept = !!n && mk(st).waiting().length === 1 && mk(st).waiting()[0].strokes.length === 1;
+      if (n) q.rewrite(n.id, '', [line(0.1), line(0.4)]);
+      const follows = kept && mk(st).waiting()[0].strokes.length === 2;
+      if (n) q.rewrite(n.id, '', []);
+      ok(KEEP, none === null && follows && st.length === 0, `blankMade=${none !== null} kept=${kept} follows=${follows} keysAfterEmpty=${st.length}`);
+    } catch (e) { ok(KEEP, false, e.message); }
+    try {
+      if (qwhy) throw new Error('noteQueue.ts: ' + qwhy);
+      const st = makeStorage(); const q = mk(st);
+      const n = q.make('', { kind: 'unfiled' }, [line(0.1)]);
+      if (!n) throw new Error('a drawing could not be made');
+      await q.flush(async () => { q.rewrite(n.id, '', [line(0.1), line(0.5)]); });
+      const left = mk(st).waiting();
+      ok(NEWEST, left.length === 1 && left[0].id !== n.id && left[0].strokes.length === 2, `left=${left.length} strokes=${left[0]?.strokes?.length}`);
+    } catch (e) { ok(NEWEST, false, e.message); }
+    {
+      const { S, api } = makeBoards(); seedBoard(api);
+      const A = loadAdd(api); const awhy = why(A);
+      if (awhy) ok(PAGE, false, 'addNote.ts: ' + awhy);
+      else {
+        try {
+          const drawing = { id: 'n-draw-1', text: '', madeAt: '2026-12-03T01:00:00.000Z', to, strokes: [line(0.2)] };
+          const r1 = A.M.deliverNote(drawing); const r2 = A.M.deliverNote(drawing);
+          const page = S.rows.filter((r) => r.id === drawing.id);
+          ok(PAGE, r1.result === 'added' && r2.result === 'already' && page.length === 1 && page[0].origin === 'journal' && page[0].projectId === null && page[0].text === '' && JSON.stringify(page[0].strokes) === JSON.stringify(drawing.strokes) && liveCards(S, BOARD).length === 0,
+            `results=${r1.result}/${r2.result} pages=${page.length} strokes=${page[0]?.strokes?.length} cards=${liveCards(S, BOARD).length}`);
+        } catch (e) { ok(PAGE, false, e.message); }
+      }
+    }
+    {
+      const st = makeStorage(); const asked = [];
+      const had = { window: globalThis.window, fetch: globalThis.fetch };
+      globalThis.window = { localStorage: st };
+      globalThis.fetch = async (u) => { asked.push(String(u)); throw new Error('no signal'); };
+      const never = () => { throw new Error('nothing is written here'); };
+      const S = qwhy ? { missing: true } : load('mobile/sendNote.ts', {
+        '../store/persistence': { applyRemoteRecords: never, getJournalEntries: () => [], getJournalEntry: () => null, getJournalEntryIncludingDeleted: () => null, saveJournalEntry: never },
+        '../store/sync': { getSyncStatus: () => 'offline', syncOnce: async () => {} }, '../store/api': { apiSync: never },
+        '../store/currentUser': { getCurrentUser: () => ({ id: 'main' }) }, '../store/signedOutHere': { isSignedOutHere: () => false },
+        './addNote': { deliverNote: never }, './noteQueue': Q.M || {},
+      });
+      const gap = () => new Promise((r) => setTimeout(r, 5));
+      try {
+        if (S.missing || S.error) throw new Error(why(S));
+        const page = S.M.openPage();
+        const k = page.keep('', [line(0.3)]); await S.M.sendWaiting(); await gap();
+        const held = k === true && mk(st).waiting().length === 1 && mk(st).waiting()[0].strokes?.length === 1 && asked.length === 0;
+        page.finish(); await gap();
+        ok(OPEN, held && asked.length >= 1 && mk(st).waiting().length === 1, `held=${held} triedAfter=${asked.length >= 1}`);
+      } catch (e) { ok(OPEN, false, e.message); }
+      globalThis.window = had.window; globalThis.fetch = had.fetch;
+    }
+  }
+
   // PARKED (HARNESS_PARKED=1): retired above, each kept verbatim as comments; a record reads its live successor's own verdict
   if (process.env.HARNESS_PARKED === '1') {
     const green = (name) => checks.some((c) => c.name.startsWith(name + ' ') && c.pass);

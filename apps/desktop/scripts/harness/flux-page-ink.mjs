@@ -104,6 +104,7 @@ const freshPage = async (app, theme, page, { width = 1400, id = 'fpi-page' } = {
     id, text: 'Line one of a loose page.\nLine two.\nLine three.\nLine four.\nLine five, the active one.',
     origin: 'loose', source: 'page', createdAt: '2026-05-01T00:00:00.000Z',
   })})`);
+  await app.evalJs(`localStorage.setItem('wrizo-mode-page-${id}', 'journal'); null`);   // B2: a page with a row and no saved stage now opens in Draft; this file reads Free Write, so it is saved, as her own choice would be
   await sleep(300);
   await app.evalJs(`location.hash = '#/page/${id}'`);
   await app.waitFor(`!!document.querySelector('${ED}')`, { label: 'the page' });

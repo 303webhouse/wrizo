@@ -26,6 +26,7 @@ import './index.css';
 // FLUX WIRE IN - the Corridor's stylesheet and its root marker (data-wirein), for every writer; every rule in it is scoped to the Flux theme (src/flux3/wireIn.ts)
 import './flux3/wireIn';
 import { initTheme } from './store/theme';
+import { endFluxSittingAtBoot } from './store/fluxSitting';
 import { initThemePrefs } from './store/themePrefs';
 import { initThemeCast } from './store/themeCast';
 // Machina's faces register here (and ONLY here - see store/themeFonts.ts); they load on the theme's first use, never at boot.
@@ -41,6 +42,7 @@ import { installFileSeams } from './store/files';
 installFileSeams();
 // THE ROOM, SAVED TO THE ACCOUNT (Fable, Nov 19): the saved choice onto <html data-room> before either theme's room module loads, and her picks into the account
 import './store/roomPref';
+import './store/deskTheme';   // the theme she last chose at the desk, saved to her account for her phone (MOBILE)
 // THE SESSION'S WRITING SETTINGS, SAVED TO THE ACCOUNT (Fable, Nov 20): the device key mirrored into the `writing` fact, in every theme and with the reorg's switch off
 import './store/writingPref';
 // FLUX3 - the redesign's styles and root mark load only under ?flux3=1 (a separate chunk, never fetched without the flag)
@@ -53,6 +55,7 @@ import { subscribeTheme } from './store/theme';
 // TH1 — apply the theme + preference attributes to <html> before the first
 // render so there is never a themeless/wrong-voice flash.
 initTheme();
+endFluxSittingAtBoot();   // D10: a later open ends her one sitting in Flux, before the first paint (store/fluxSitting.ts)
 initThemePrefs();
 initThemeCast();
 // THE ARBOR REDESIGN (src/arbor2/flag.ts): on by default in Arbor (Nick, Nov 15). Its CSS and modules load when Arbor is the theme at boot, or the

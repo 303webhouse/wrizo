@@ -3,6 +3,7 @@ import { useBoxes } from './railMemory';
 import { useTheme } from '../store/theme';
 import { PinGlyph } from './pinIcons';
 import { iconOf, showOf, type Pin } from './pins';
+import { HONEY } from './railSaved';
 
 // A PROJECT'S BOX (frames R1 to R5): its two letters on its colour, or her picture. Its look is Box settings' (step 4), held in memory only
 // (railMemory.ts); absent, the defaults are derived and never stored: the letters from the name (railData.lettersOf) on the first swatch, no
@@ -30,7 +31,11 @@ export const FLUX_CODE_INK = '#04141A';
 /** The swatches in force: Arbor's six in Arbor, Flux's six signals in Flux, the ruled five elsewhere. */
 export function useSwatches(): readonly string[] { const theme = useTheme(); return theme === 'plateau' ? ARBOR_SWATCHES : theme === 'flux' ? FLUX_SWATCHES : SWATCHES; }
 const INKS = ['#1E262E', '#FFFFFF', '#000000'] as const;
-/** Her first Page's pin: the firm gold-brown edge round its honey (the Wrizors' round 5). */
+/** Her first Page's pin when she has chosen no colour for it (C11, Dec 2: the pale honey is gone): one per theme, worked out when drawn. */
+export const firstPinFill = (swatches: readonly string[]): string => (swatches === FLUX_SWATCHES ? '#FF4FB0' : swatches === ARBOR_SWATCHES ? '#C9D19F' : '#2F5F86');
+/** A saved colour that is the old pale honey reads as no choice: it was the first pin's own fill. Nothing stored is rewritten. */
+export const chosenColour = (colour: string | undefined): string | undefined => (colour?.toUpperCase() === HONEY ? undefined : colour);
+/** Her first Page's pin: the firm gold-brown edge round it (the Wrizors' round 5). */
 export const FIRST_EDGE = '#8A6A2E';
 
 function luminance(hex: string): number {
@@ -55,8 +60,9 @@ export function RailBox({ id, name, size = 'rail', pin }: { id: string | null; n
   const swatches = useSwatches();
   const flux = swatches === FLUX_SWATCHES;
   const kind = pin?.kind ?? 'project';
-  const plain = !look.colour && (swatches === ARBOR_SWATCHES || flux || kind !== 'project');   // the uncoloured box: Arbor's cream with walnut letters (and a Page's or a Board's parchment), Flux's node dress
-  const colour = look.colour || (plain ? (flux ? FLUX_PLAIN_BOX : ARBOR_PLAIN_BOX) : swatches[0]);
+  const chosen = chosenColour(look.colour), firstDefault = !chosen && (!!pin?.first || look.colour !== undefined);
+  const plain = !chosen && !firstDefault && (swatches === ARBOR_SWATCHES || flux || kind !== 'project');   // the uncoloured box: Arbor's cream with walnut letters (and a Page's or a Board's parchment), Flux's node dress
+  const colour = chosen || (firstDefault ? firstPinFill(swatches) : plain ? (flux ? FLUX_PLAIN_BOX : ARBOR_PLAIN_BOX) : swatches[0]);
   const show = showOf(kind, { show: look.show, picture: look.picture });
   const first = pin?.first ? { edge: { boxShadow: `inset 0 0 0 2px ${FIRST_EDGE}` } } : null;
   const ink = plain ? (flux ? FLUX_PLAIN_INK : ARBOR_PLAIN_INK) : letterInk(colour);

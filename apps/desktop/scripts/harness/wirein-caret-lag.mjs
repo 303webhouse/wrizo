@@ -118,6 +118,7 @@ try { await withHarness(async (app) => {
     await app.emulateDpr(arm.dpr, 1536, 864);
     await ev("location.hash = '#/'; true"); await sleep(300);
     await ev(`window.wrizoCreateJournalPage(${J({ id, text: SEEDS[arm.page], createdAt: new Date().toISOString(), origin: 'loose', source: 'page' })}); window.wrizoFlushNow(); true`);
+    await ev(`localStorage.setItem('wrizo-mode-page-${id}', 'journal'); null`);   // B2: a page with a row and no saved stage now opens in Draft; this file reads Free Write, so it is saved, as her own choice would be
     await ev(`localStorage.setItem('wrizo-theme', 'flux'); history.replaceState(null, '', '/#/page/${id}'); true`);
     await app.reload();
     await soft("!!document.querySelector('.forward-only-editor')");

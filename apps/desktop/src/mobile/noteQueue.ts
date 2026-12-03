@@ -5,11 +5,14 @@
 //   3. Only her own unsent notes are kept. A sent note leaves no copy; nothing but notes is stored; an empty queue leaves no key behind.
 // The queue lives in the phone's own storage only. It is never synced and never reaches the server except as the note being sent.
 
+import type { Stroke } from '../types';
+
 export type NoteTarget = { kind: 'board'; id: string } | { kind: 'assets'; id: string } | { kind: 'unfiled' };
 
 export interface WaitingNote {
   id: string;            // made on the phone at write time; the Card's own id when it lands
   text: string;
+  strokes?: Stroke[];    // a drawing (Sketch): then the words are empty
   to: NoteTarget;
   madeAt: string;        // ISO
   account: string;       // whose note it is
@@ -27,8 +30,13 @@ export interface QueueStorage {
 export const WAITING_KEY_PREFIX = 'wrizo.mobile.waiting.';
 /** The one other thing kept with the queue: which account the waiting notes are tagged with, so a phone with no signal still knows whose notes it holds. An id only; it goes with the notes at sign-out. */
 export const ACCOUNT_POINTER_KEY = 'wrizo.mobile.account';
+/** The desk's theme as the account last said it, kept for no signal (mobile/dress.ts). Tagged with the account; it goes at sign-out. */
+export const PHONE_THEME_KEY = 'wz.phoneTheme';
 
 const keyOf = (account: string): string => WAITING_KEY_PREFIX + account;
+
+/** Neither words nor a drawing: not a note. */
+const blank = (text: string, strokes?: Stroke[]): boolean => !text.trim() && !strokes?.length;
 
 function makeNoteId(): string {
   const c = (globalThis as { crypto?: { randomUUID?: () => string } }).crypto;
@@ -62,9 +70,9 @@ export function createNoteQueue({ storage, account }: { storage: QueueStorage; a
   };
 
   /** She writes a note: it gets its id now and is kept at once (so a dropped signal or a reload cannot lose it). A blank note is not a note. */
-  function make(text: string, to: NoteTarget): WaitingNote | null {
-    if (!text.trim()) return null;
-    const note: WaitingNote = { id: makeNoteId(), text, to, madeAt: new Date().toISOString(), account };
+  function make(text: string, to: NoteTarget, strokes?: Stroke[]): WaitingNote | null {
+    if (blank(text, strokes)) return null;
+    const note: WaitingNote = { id: makeNoteId(), text, ...(strokes?.length ? { strokes } : {}), to, madeAt: new Date().toISOString(), account };
     write(read().concat([note]));
     return note;
   }
@@ -72,16 +80,27 @@ export function createNoteQueue({ storage, account }: { storage: QueueStorage; a
   /** Her unsent notes, oldest first. */
   const waiting = (): WaitingNote[] => read();
 
+  /** The same note with her newest words, or drawing (Write rewrites its note at every keystroke, Sketch at every stroke). Emptied, it is taken away. False: there is no such note any more (sent, or wiped), and nothing is written. */
+  function rewrite(id: string, text: string, strokes?: Stroke[]): boolean {
+    const notes = read();
+    if (!notes.some((n) => n.id === id)) return false;
+    write(blank(text, strokes) ? notes.filter((n) => n.id !== id) : notes.map((n) => (n.id === id ? { ...n, text, ...(strokes ? { strokes } : {}) } : n)));
+    return true;
+  }
+
   /** Send what waits, oldest first. EACH NOTE SENDS ON ITS OWN (Fable, Nov 24): a note leaves the queue only after its own send resolves; one that rejects (no signal, a lost answer, no place to go yet) stays waiting
    *  and the run goes on to the next, so one note never blocks the rest. `stopped` says at least one stayed. One run at a time. */
-  function flush(send: (note: WaitingNote) => Promise<void>): Promise<FlushResult> {
+  function flush(send: (note: WaitingNote) => Promise<void>, skip?: (note: WaitingNote) => boolean): Promise<FlushResult> {
     if (running) return running;
     running = (async (): Promise<FlushResult> => {
       let sent = 0;
       let stopped = false;
-      for (const note of read()) {
+      for (const { id } of read()) {
+        const note = read().find((n) => n.id === id);   // her newest words, as they are when its turn comes
+        if (!note || skip?.(note)) continue;           // gone meanwhile, or still being written
         try { await send(note); } catch { stopped = true; continue; }
-        write(read().filter((n) => n.id !== note.id));
+        // rewritten while it was out: the account took the old words (or drawing), so the new ones stay, as a note of their own
+        write(read().flatMap((n) => (n.id !== id ? [n] : n.text === note.text && JSON.stringify(n.strokes) === JSON.stringify(note.strokes) ? [] : [{ ...n, id: makeNoteId() }])));
         sent += 1;
       }
       return { sent, left: read().length, stopped };
@@ -89,7 +108,7 @@ export function createNoteQueue({ storage, account }: { storage: QueueStorage; a
     return running;
   }
 
-  return { make, waiting, flush };
+  return { make, rewrite, waiting, flush };
 }
 
 /** A different account is signed in: every waiting note that is not that account's goes (hers is kept). */
@@ -102,7 +121,7 @@ export function wipeWaitingExcept(storage: QueueStorage, account: string): void 
   for (const k of doomed) storage.removeItem(k);
 }
 
-/** Sign-out: every waiting note on this phone, of any account, goes. Nothing else in storage is touched. */
+/** Sign-out: every waiting note on this phone, of any account, goes, and with it the account's pointer and its kept theme. Nothing else in storage is touched. */
 export function wipeAllWaiting(storage: QueueStorage): void {
   const doomed: string[] = [];
   for (let i = 0; i < storage.length; i += 1) {
@@ -111,4 +130,5 @@ export function wipeAllWaiting(storage: QueueStorage): void {
   }
   for (const k of doomed) storage.removeItem(k);
   storage.removeItem(ACCOUNT_POINTER_KEY);
+  storage.removeItem(PHONE_THEME_KEY);
 }

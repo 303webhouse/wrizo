@@ -1,0 +1,8 @@
+﻿Starting Container
+Writer Studio server listening on :8080
+--- read again at 2026-12-03T21:09:49Z
+Starting Container
+Writer Studio server listening on :8080
+--- read again at 2026-12-03T21:12:13Z (well past the sweep's first run, a minute after start)
+Starting Container
+Writer Studio server listening on :8080

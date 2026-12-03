@@ -27,6 +27,7 @@ await withHarness(async (app) => {
   await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'Desk' });
   await app.waitFor("!document.querySelector('.wz-splash')", { label: 'the splash gone', timeout: 15000 });
   await app.evalJs(`window.wrizoCreateJournalPage(${JSON.stringify({ id: 'twf', text: LINES, createdAt: '2026-04-01T00:00:00.000Z', origin: 'loose', source: 'page' })})`);
+  await app.evalJs("localStorage.setItem('wrizo-mode-page-twf', 'journal'); null");   // B2: a page with a row and no saved stage now opens in Draft; this file reads Free Write, so it is saved, as her own choice would be
   await sleep(400);
   // read once, when the hook mounts; stamped with the page clock so the engine's steps can be lined up with the scroll events
   await app.evalJs("(() => { const a = []; a.push = function (e) { e.t = Math.round(performance.now()); return Array.prototype.push.call(this, e); }; window.__wzTwTrace = a; return true; })()");

@@ -27,10 +27,13 @@ const INSTRUMENT = `(() => {
   const I = window.__n5 = {};
   const R = (e) => { if (!e) return null; const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
   I.state = () => { const page = document.querySelector('.mode-page'); if (!page) return null; const col = page.parentElement;
-    const plus = col.querySelector('[data-flux3-plus]'), box = col.querySelector('[data-flux3-plus-box]'), line = col.querySelector('[data-flux3-plus-line]');
+    // SUPERSEDED (Nick, Dec 2: wrizors-dec2 notes A5-A7: the + stands in the footer right after the page number; the squares and the + corner's line are gone). The original, verbatim:
+    // const plus = col.querySelector('[data-flux3-plus]'), box = col.querySelector('[data-flux3-plus-box]'), line = col.querySelector('[data-flux3-plus-line]');
+    const plus = document.querySelector('[data-flux3-plus]'), box = document.querySelector('[data-flux3-plus-box]'), line = col.querySelector('[data-flux3-plus-line]');   // [Dec 2] the + is in the footer, outside the page's column
+    const inFoot = !!plus && !!plus.closest('[data-flux3-foot]') && !plus.nextElementSibling;
     const grip = document.querySelector('.wz-tutor-grip'), ports = [...col.querySelectorAll('.flux3-port')].map(R);
     let hit = false; if (plus) { const r = plus.getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); hit = !!e && (e === plus || plus.contains(e)); }
-    return { page: R(page), plus: R(plus), plusLabel: plus ? plus.getAttribute('aria-label') : null, expanded: plus ? plus.getAttribute('aria-expanded') : null, hit, grip: R(grip), ports,
+    return { inFoot, page: R(page), plus: R(plus), plusLabel: plus ? plus.getAttribute('aria-label') : null, expanded: plus ? plus.getAttribute('aria-expanded') : null, hit, grip: R(grip), ports,
       box: box ? { rect: R(box), head: (box.querySelector('[data-flux3-plus-head]') || {}).textContent || null, acts: [...box.querySelectorAll('[data-port-act]')].map((b) => [b.getAttribute('data-port-act'), (b.textContent || '').trim()]) } : null,
       line: R(line), picker: !!document.querySelector('.graft-picker, [data-graft-picker]') }; };
   I.rects = () => { const q = (s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map((n) => Math.round(n * 10) / 10).join(','); };
@@ -77,15 +80,20 @@ try { await withHarness(async (app) => {
   // SUPERSEDED (#145, Nick Nov 27, home B: the + and the squares stand in one row under the page's right end, their boxes opening upward), the original verbatim:
   // const placeOk = (s) => !!s && !!s.plus && s.hit && s.plus.l > s.page.r && Math.abs(s.plus.t - s.page.t) <= 2 && s.plus.w >= 24 && Math.abs(s.plus.w - s.plus.h) < 1
   // && apart(s.plus, s.grip) && s.ports.every((p) => apart(s.plus, p));
-  const placeOk = (s) => !!s && !!s.plus && s.hit && s.plus.t >= s.page.b - 0.5 && Math.abs(s.plus.r - s.page.r) <= 2 && s.plus.w >= 24 && Math.abs(s.plus.w - s.plus.h) < 1
-    && apart(s.plus, s.grip) && s.ports.every((p) => apart(s.plus, p));
+  // SUPERSEDED (Nick, Dec 2: wrizors-dec2 notes A5-A7: the + stands in the footer right after the page number; the squares and the + corner's line are gone). The original, verbatim:
+  // const placeOk = (s) => !!s && !!s.plus && s.hit && s.plus.t >= s.page.b - 0.5 && Math.abs(s.plus.r - s.page.r) <= 2 && s.plus.w >= 24 && Math.abs(s.plus.w - s.plus.h) < 1
+  //   && apart(s.plus, s.grip) && s.ports.every((p) => apart(s.plus, p));
+  const placeOk = (s) => !!s && !!s.plus && s.hit && s.inFoot && s.plus.t >= s.page.b - 0.5 && s.plus.r <= s.page.r + 0.5 && s.plus.w >= 18 && Math.abs(s.plus.w - s.plus.h) < 1
+    && apart(s.plus, s.grip) && s.ports.length === 0;
   for (const [w, h] of [[1920, 1080], [1366, 768]]) {
     await open('n5-p1', { w, h });
     const s = await state();
     await snap(`n5-rest-${w}`);
     // SUPERSEDED (#145, Nick Nov 27, home B: the + and the squares stand in one row under the page's right end, their boxes opening upward), the original verbatim:
     // ok(`PLACE [${w}] one square + just beyond the page's top-right corner, level with its top, clear of the right hand's grip and the ports, and hit-testable`, placeOk(s), { seeded, s });
-    ok(`PLACE [${w}] [#145 successor] one square + under the page's right end, clear of the right hand's grip and the ports, and hit-testable`, placeOk(s), { seeded, s });
+    // SUPERSEDED (Nick, Dec 2: wrizors-dec2 notes A5-A7: the + stands in the footer right after the page number; the squares and the + corner's line are gone). The original, verbatim:
+    // ok(`PLACE [${w}] [#145 successor] one square + under the page's right end, clear of the right hand's grip and the ports, and hit-testable`, placeOk(s), { seeded, s });
+    ok(`PLACE2 [successor] [${w}] one square + at the end of the footer, right after the page number, under the page, clear of the right hand's grip, hit-testable; no squares`, placeOk(s), { seeded, s });
   }
 
   // ---- OPEN, PICK, CLOSE, RECT (1920) ----------------------------------------------------------------------------------------------------------------------------------------
@@ -104,9 +112,13 @@ try { await withHarness(async (app) => {
   // ok('OPEN [#145 successor] pressed, the + draws a line up into a box: its head names the page and its connections (Doc · 1 connection), and it offers the port box\'s own Connect another',
   // !!so && so.expanded === 'true' && !!so.line && !!so.box && /^doc\s*·\s*1 connection$/i.test(String(so.box.head || '').replace(/\s+/g, ' ').trim())
   // && so.box.acts.length === 1 && so.box.acts[0][0] === 'link' && so.box.acts[0][1] === 'Connect another' && so.line.b <= so.plus.t + 1 && so.box.rect.b <= so.line.t + 1, so);
-  ok('OPEN [#145 successor 2] pressed, the + draws a line across into a box beside the page: its head names the page and its connections (Doc · 1 connection), and it offers the port box\'s own Connect another',
-    !!so && so.expanded === 'true' && !!so.line && !!so.box && /^doc\s*·\s*1 connection$/i.test(String(so.box.head || '').replace(/\s+/g, ' ').trim())
-      && so.box.acts.length === 1 && so.box.acts[0][0] === 'link' && so.box.acts[0][1] === 'Connect another' && so.line.l >= so.plus.r - 1 && so.box.rect.l >= so.line.r - 1 && so.box.rect.l >= so.page.r - 0.5, so);
+  // SUPERSEDED (Nick, Dec 2: wrizors-dec2 notes A5-A7: the + stands in the footer right after the page number; the squares and the + corner's line are gone). The original, verbatim:
+  // ok('OPEN [#145 successor 2] pressed, the + draws a line across into a box beside the page: its head names the page and its connections (Doc · 1 connection), and it offers the port box\'s own Connect another',
+  //   !!so && so.expanded === 'true' && !!so.line && !!so.box && /^doc\s*·\s*1 connection$/i.test(String(so.box.head || '').replace(/\s+/g, ' ').trim())
+  //     && so.box.acts.length === 1 && so.box.acts[0][0] === 'link' && so.box.acts[0][1] === 'Connect another' && so.line.l >= so.plus.r - 1 && so.box.rect.l >= so.line.r - 1 && so.box.rect.l >= so.page.r - 0.5, so);
+  ok('OPEN2 [successor] pressed, the + opens a box beside the page: its head names the page and its connections (Doc · 1 connection), and it offers Connect another',
+    !!so && so.expanded === 'true' && !!so.box && /^doc\s*·\s*1 connection$/i.test(String(so.box.head || '').replace(/\s+/g, ' ').trim())
+      && so.box.acts.length === 1 && so.box.acts[0][0] === 'link' && so.box.acts[0][1] === 'Connect another' && so.box.rect.l >= so.page.r - 0.5, so);
   await press('[data-flux3-plus-box] [data-port-act="link"]'); await sleep(600);
   const sp = await state();
   ok('PICK Connect another opens the same picker the ports open (GraftPicker)', !!sp && sp.picker, sp);
@@ -133,12 +145,21 @@ try { await withHarness(async (app) => {
 // ---- SOURCE: the + reuses the port box's picker and writes nothing of its own ----------------------------------------------------------------------------------------------
 {
   const doc = fs.existsSync(path.join(SRC, 'flux3', 'FluxDoc.tsx')) ? fs.readFileSync(path.join(SRC, 'flux3', 'FluxDoc.tsx'), 'utf8').replace(/\r\n/g, '\n') : '';
-  const at = doc.indexOf('function PlusCorner(');
-  const end = at >= 0 ? doc.indexOf('\nfunction ', at + 10) : -1;
-  const body = at >= 0 ? doc.slice(at, end > 0 ? end : undefined) : '';
-  const picker = /<GraftPicker subject=\{\{ entryId \}\}/.test(body);
-  const writes = /\b(addPageLink|removePageLink|saveJournalEntry|saveProject|setLinkDock|requestDelete)\s*\(/.test(body);
-  ok('SOURCE the + (PlusCorner) opens GraftPicker with the page as its subject and calls nothing that writes of its own', at >= 0 && picker && !writes, { found: at >= 0, picker, writes });
+  // SUPERSEDED (Nick, Dec 2: wrizors-dec2 notes A5-A7: the + stands in the footer right after the page number; the squares and the + corner's line are gone). The original, verbatim:
+  // const at = doc.indexOf('function PlusCorner(');
+  // const end = at >= 0 ? doc.indexOf('\nfunction ', at + 10) : -1;
+  // const body = at >= 0 ? doc.slice(at, end > 0 ? end : undefined) : '';
+  // const picker = /<GraftPicker subject=\{\{ entryId \}\}/.test(body);
+  // const writes = /\b(addPageLink|removePageLink|saveJournalEntry|saveProject|setLinkDock|requestDelete)\s*\(/.test(body);
+  // ok('SOURCE the + (PlusCorner) opens GraftPicker with the page as its subject and calls nothing that writes of its own', at >= 0 && picker && !writes, { found: at >= 0, picker, writes });
+  const foot = fs.existsSync(path.join(SRC, 'flux3', 'FluxFoot.tsx')) ? fs.readFileSync(path.join(SRC, 'flux3', 'FluxFoot.tsx'), 'utf8').replace(/\r\n/g, '\n') : '';
+  const part = (src, head) => { const at = src.indexOf(head); if (at < 0) return ''; const end = src.slice(at + 10).search(/\n(export )?function /); return src.slice(at, end < 0 ? undefined : at + 10 + end); };
+  const plus = part(foot, 'function FluxFootPlus('), box = part(doc, 'function FootBox(');
+  const picker = /<GraftPicker subject=\{\{ entryId \}\}/.test(box);
+  const plusWrites = /\b(addPageLink|removePageLink|saveJournalEntry|saveProject|setLinkDock|requestDelete)\s*\(/.test(plus);
+  const boxAdds = /\b(addPageLink|saveJournalEntry|saveProject)\s*\(/.test(box);   // Dock and Disconnect are the acts the port box had
+  ok('SOURCE2 [successor] the + (FluxFootPlus) only opens the box; the box (FootBox) opens GraftPicker with the page as its subject and writes nothing new of its own',
+    /setFootBox\(/.test(plus) && !plusWrites && picker && !boxAdds, { plus: !!plus, box: !!box, picker, plusWrites, boxAdds });
 }
 
 const EXPECTED = 8;
