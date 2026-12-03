@@ -59,7 +59,8 @@ async function wordPixels(app) {
     const r = ${q(rect)}; const count = (x, y, w, h) => { const d = g.getImageData(Math.round(x), Math.round(y), Math.max(1, Math.round(w)), Math.max(1, Math.round(h))).data; const m = new Map(); for (let i = 0; i < d.length; i += 4) { const k = d[i] + ',' + d[i + 1] + ',' + d[i + 2]; m.set(k, (m.get(k) || 0) + 1); } return [...m].sort((a, b) => b[1] - a[1]).map(([k, n]) => ({ rgb: k.split(',').map(Number), n })); };
     const box = count(r.x + 1, r.y + 1, r.w - 2, r.h - 2); const paper = count(r.x + r.w + 160, r.y - 2, 6, 6)[0];
     const rows = []; for (let y = Math.floor(r.y + r.h * 0.6); y <= Math.ceil(r.y + r.h + 3); y++) rows.push(count(r.x + 2, y, r.w - 4, 1)[0]);
-    res({ box: box.slice(0, 12), paper: paper.rgb, rows: rows.map((x) => x.rgb), rect: r }); }; img.src = 'data:image/png;base64,' + ${q(png)}; })`);
+    const cut = document.createElement('canvas'); cut.width = Math.ceil(r.w) + 8; cut.height = Math.ceil(r.h) + 8; cut.getContext('2d').drawImage(img, Math.floor(r.x) - 4, Math.floor(r.y) - 4, cut.width, cut.height, 0, 0, cut.width, cut.height);
+    res({ box: box.slice(0, 12), paper: paper.rgb, rows: rows.map((x) => x.rgb), rect: r, crop: cut.toDataURL() }); }; img.src = 'data:image/png;base64,' + ${q(png)}; })`);
 }
 const judge = (p) => {
   if (!p) return { pass: false, why: 'no found word on the page' };
@@ -69,7 +70,8 @@ const judge = (p) => {
   const letters = Math.max(...p.box.map((c) => ratio(c.rgb, ground)));
   // the edge: a whole row, at the word's foot, mostly one colour that is neither the ground nor the paper
   const edge = p.rows.some((c) => ratio(c, ground) >= 1.5 && ratio(c, p.paper) >= 1.2);
-  return { pass: vsPaper >= 3 && letters >= 4.5 && edge, ground, paper: p.paper, vsPaper, letters, edge };
+  const pass = vsPaper >= 3 && letters >= 4.5 && edge;
+  return { pass, ground, paper: p.paper, vsPaper, letters, edge, ...(pass ? {} : { top: p.box.map((c) => `${c.rgb.join('.')}x${c.n}`), crop: p.crop }) };
 };
 
 await withHarness(async (app) => {
@@ -91,7 +93,7 @@ await withHarness(async (app) => {
   ok('S5 "Close" and the title are set in one style', Array.isArray(head) && !!head[0] && head[0] === head[1], head);
 });
 
-for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : '\n     ' + String(c.detail).slice(0, 1500)}`);
+for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : '\n     ' + String(c.detail).slice(0, 9000)}`);
 const EXPECTED = 5;
 const pass = checks.length === EXPECTED && checks.every((c) => c.pass);
 console.log(pass ? `\nFLUX-DEC2-SEARCH VERIFY: PASS (${checks.length} checks)` : `\nFLUX-DEC2-SEARCH VERIFY: FAIL - ${checks.filter((c) => !c.pass).length}/${checks.length} failed${checks.length === EXPECTED ? '' : ` (expected ${EXPECTED} checks)`}`);
