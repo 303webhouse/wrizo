@@ -36,9 +36,15 @@ const STATE = () => `(() => {
     caret: !!(sel && sel.rangeCount && ed && ed.contains(sel.anchorNode) && sel.isCollapsed) };
 })()`;
 
+// the top rail's Section count, which opens the Sections list: is it on screen to be seen (shown, at half opacity or more all the way up), and would a pointer at its middle reach it?
+const COUNT_REACH = `(() => { const el = document.querySelector('[data-top-part-count]'); if (!el) return { there: false }; const r = el.getBoundingClientRect(); let o = 1; for (let n = el; n; n = n.parentElement) o *= +getComputedStyle(n).opacity;
+  const seen = r.width > 0 && r.height > 0 && getComputedStyle(el).visibility === 'visible' && o >= 0.5; const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+  return { there: true, seen, reached: !!hit && (el === hit || el.contains(hit)), under: hit ? String(hit.className || hit.tagName).slice(0, 40) : null }; })()`;
+
 try { await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
   const waitText = async (t) => { for (let i = 0; i < 60; i += 1) { const s = await ev(STATE()); if (s && s.text && s.text.trim() === t) return s; await sleep(250); } return null; };
+  const look = async () => { for (const [x, y] of [[420, 300], [480, 350], [540, 400]]) { await app.mouseMove(x, y); await sleep(80); } await sleep(1600); };   // she moves the mouse, as to look for a control
   await app.emulateDpr(1, 1920, 1080);
   for (const cfg of CFGS) {
     await app.goto('/');
@@ -65,6 +71,7 @@ try { await withHarness(async (app) => {
     for (const [stage, mode] of [['Draft', 'drafting'], ['Free Write', 'journal']]) {
       // PF0-B (#128): no next-Part arrow on the scrollbar - the move between Parts is the foot's and the Parts list's
       { await openDoc(mode); const gone = await ev("!document.querySelector('[data-part-step], .reorg-part-arrow')"); ok(`PF0-B [${cfg.name} ${stage}] no next-Part arrow sits on the scrollbar (#128): her doors to the next Part are the foot and the Parts list`, gone === true, JSON.stringify({ gone })); }
+      if (mode === 'drafting') { await openDoc(mode); await look(); const at = await ev(COUNT_REACH); ok(`PF0-C [${cfg.name} ${stage}] CONTROL: a real pointer sees and reaches the top rail's Sections list`, at.there === true && at.seen === true && at.reached === true, JSON.stringify(at)); }
       for (const door of DOORS) {
         // PARKED, NOT DELETED (FIX; Nick, Dec 3, 9:01 am: no Section foot in Free Write, anywhere): the foot is no longer a door from Free Write, so its PF1, PF3 and PF4 there do not run; the lines below
         // stand as they were for the Parts list and for Draft. The Free Write case, as it ran: the 'foot' door of DOORS, then PF1, PF3 and PF4 exactly as written below. Successor:
@@ -72,6 +79,14 @@ try { await withHarness(async (app) => {
         if (door.id === 'foot' && mode === 'journal') {
           await openDoc(mode); const none = await ev("!document.querySelector('[data-part-foot], [data-part-go]')");
           ok(`PF3 [no-foot successor] [${cfg.name} ${stage}] there is no foot line in Free Write, so no move to the next Part by it`, none === true, JSON.stringify({ none }));
+          continue;
+        }
+        // PARKED, NOT DELETED (FIX; Fable, Dec 3, 12:06 pm: the top rail's Sections list is hidden in Free Write since #149, and these lines pressed it by script): the 'rail' door's PF1, PF3 and PF4 in Free Write do not run.
+        // They stand as they were for Draft. The Free Write case, as it ran: the 'rail' door of DOORS (its two scripted presses), then PF1, PF3 and PF4 exactly as written below; the PF3 line, verbatim:
+        //>  else ok(`PF3 [B2 successor] ${tag}: moving on from Free Write opens the Part in Draft, so a Q typed after the move is the first character of its words`, t.startsWith('Q' + TEXTS[1].slice(0, 10)), JSON.stringify(t.slice(0, 40)));
+        if (door.id === 'rail' && mode === 'journal') {
+          await openDoc(mode); await look(); const at = await ev(COUNT_REACH);
+          ok(`PF3 [no-reach successor] [${cfg.name} ${stage}] a real pointer can't see or reach the top rail's Sections list in Free Write`, at.there === true && at.seen === false && at.reached === false, JSON.stringify(at));
           continue;
         }
         const ids = await openDoc(mode);
