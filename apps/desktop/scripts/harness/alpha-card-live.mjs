@@ -12,6 +12,7 @@
 //   A9  the switch off: {yes:false}, and what had been counted but not sent is dropped
 //   A10 "Yes, help" on the card: one {yes:true}, the card goes
 //   A11 when the server does not take her answer, the card stays and says so
+//   A12 at 1366 the card covers neither her page nor a button
 // Run (from apps/desktop; dist-web built; needs a box turn):  node scripts/harness/alpha-card-live.mjs
 process.env.WS_REORG = '1';
 process.env.WS_ARBOR2 = 'default';
@@ -116,6 +117,16 @@ async function perTheme(app, theme, name) {
   ok('A1: invited and not yet asked, the card stands on her page with the accepted words, "Yes, help", "No thanks" and a Privacy notice link to a new tab' + tag,
     !!c1 && c1.words === ASK && c1.yes === 'Yes, help' && c1.no === 'No thanks' && !!c1.link && c1.link[1] === '#/privacy' && c1.link[2] === '_blank', c1);
   ok('A2: the page does not move when the card appears, and the card is inside the window' + tag, !!c1 && c1.inWindow && !!before && J(before) === J(after), { before, after, card: c1?.rect });
+  const covers = await read(app, `(() => { const c = document.querySelector('[data-alpha-card]'); if (!c) return null; const a = c.getBoundingClientRect();
+    const meets = (r) => r.width > 0 && r.height > 0 && r.left < a.right - 1 && r.right > a.left + 1 && r.top < a.bottom - 1 && r.bottom > a.top + 1;
+    const seen = (e) => { const s = getComputedStyle(e); if (s.visibility === 'hidden' || s.pointerEvents === 'none' || Number(s.opacity) === 0) return false; for (let n = e; n; n = n.parentElement) if (Number(getComputedStyle(n).opacity) === 0) return false; return true; };
+    const page = document.querySelector('.desk-frame-stage .mode-page')?.getBoundingClientRect();
+    const buttons = [...document.querySelectorAll('button, a[href], input, [role="button"], [role="tab"]')].filter((e) => !c.contains(e) && meets(e.getBoundingClientRect()) && seen(e))
+      .map((e) => (e.getAttribute('aria-label') || e.textContent.trim() || e.className).toString().slice(0, 40));
+    const r = (x) => x ? [Math.round(x.left), Math.round(x.top), Math.round(x.right), Math.round(x.bottom)] : null;
+    return { card: r(a), page: r(page), onPage: !!page && meets(page), buttons }; })()`);
+  ok('A12: at 1366 the card covers neither her page nor a button' + tag, !!covers && !!covers.page && !covers.onPage && covers.buttons.length === 0, covers);
+  console.log(`info card${tag} ${J(covers)}`);
   const stillIn = await inEditor(app);
   await app.typeKeys(' Still typing.');
   await sleep(300);
