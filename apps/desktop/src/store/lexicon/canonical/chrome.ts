@@ -147,6 +147,8 @@ export const CANONICAL_CHROME = {
   inkSelectLoop: 'Loop',
   inkSelectCopy: 'Copy',
   inkSelectDelete: 'Delete',
+  inkUndoStroke: 'Undo the last stroke',
+  inkRedoStroke: 'Redo the last stroke',
   // VISUAL 2.4: Studio's Shapes row (ink-tab-plan's own words)
   inkRowShapes: 'Shapes',
   inkShapeLine: 'Line',

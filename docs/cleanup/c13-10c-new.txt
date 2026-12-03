@@ -1681,3 +1681,5 @@ inkLetterLabel=Label
 inkLetterUpright=Upright
 inkLetterWords=Words
 inkLetterDone=Done
+inkUndoStroke=Undo the last stroke
+inkRedoStroke=Redo the last stroke
