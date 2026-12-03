@@ -20,10 +20,12 @@ const CFGS = [
   { name: 'Flux', theme: 'flux', q: 'reorg=1&flux3=1' },
 ];
 const STAGE = "[...document.querySelectorAll('.reorg-top .desk-mode-tab[aria-selected=\"true\"]')].map((b) => b.getAttribute('data-mode-key')).join(',')";
-// where an element is, and whether the pointer would reach it at its middle
+// where an element is, whether it can be SEEN (shown, at half opacity or more all the way up) and whether the pointer would reach it at its middle. Nothing is pressed unless both are so.
 const reach = (sel) => `(() => { const el = document.querySelector(${JSON.stringify(sel)}); if (!el) return { there: false }; const r = el.getBoundingClientRect();
   const x = Math.round(r.left + r.width / 2), y = Math.round(r.top + r.height / 2); const hit = document.elementFromPoint(x, y);
-  return { there: true, x, y, reachable: r.width > 0 && !!hit && (el === hit || el.contains(hit)), under: hit ? String(hit.className || hit.tagName).slice(0, 50) : null }; })()`;
+  let o = 1; for (let n = el; n; n = n.parentElement) o *= +getComputedStyle(n).opacity;
+  const seen = r.width > 0 && r.height > 0 && getComputedStyle(el).visibility === 'visible' && o >= 0.5;
+  return { there: true, x, y, seen, opacity: Math.round(o * 100) / 100, reachable: seen && !!hit && (el === hit || el.contains(hit)), under: hit ? String(hit.className || hit.tagName).slice(0, 50) : null }; })()`;
 // every place on screen the pointer could be: does any of them belong to a foot line?
 const SWEEP = `(() => { let found = 0; for (let y = 4; y < innerHeight; y += 8) for (let x = 8; x < innerWidth; x += 24) { const h = document.elementFromPoint(x, y); if (h && h.closest('[data-part-foot]')) found += 1; }
   return { inDom: document.querySelectorAll('[data-part-foot], [data-part-go]').length, found }; })()`;
