@@ -38,8 +38,9 @@ async function seed(app) {
   await app.evalJs(`(() => { const W = window; const page = (id, text, extra) => W.wrizoCreateJournalPage({ id, text, createdAt: '2026-04-01T00:00:00.000Z', source: 'page', ...extra });
     const d = W.wrizoCreateDrawer('Fiction'); const mill = W.wrizoCreateProject('The Mill'); W.wrizoSetProjectDrawer(mill.id, d.id);
     page('dc-1', 'Dawn\\nThe rain had not stopped.', { origin: 'project', projectId: mill.id, orderIndex: 0 });
-    page('dc-2', ${q(LONG + '\nThe river rose.')}, { origin: 'project', projectId: mill.id, orderIndex: 1 });
+    page('dc-2', 'Dusk\\nThe river rose.', { origin: 'project', projectId: mill.id, orderIndex: 1 });
     page('dc-3', 'Noon\\nThe water fell.', { origin: 'project', projectId: mill.id, orderIndex: 2 });
+    W.wrizoPatchEntry('dc-2', { pageSettings: { name: ${q(LONG)} } });   // her own name for the Section (a stand-in from its words is only a few of them)
     W.wrizoFlushNow(); return true; })()`);
   await sleep(400);
 }
