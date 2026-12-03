@@ -7,6 +7,7 @@
 //   M4  the block quote has a drawn mark, not a bare character that reads as a stray dot
 //   M5  the four commands wear their names, each one visible
 //   M6  Find and the three dots share one line at the foot of the menu, with nothing blank below them
+//   M7  at that foot, Find stands inside the menu's left margin and whole, and the three dots at its right (seen in the first frames: Find ran into the edge and the dots stood mid-foot)
 //
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/front-menu-dec3.mjs
 import { withHarness } from '../runtime-verify.mjs';
@@ -34,7 +35,7 @@ const COMMANDS = `[...document.querySelectorAll('${PANEL} .wz-actions .wz-action
   return { says: w ? w.textContent.trim() : '', label: b.getAttribute('aria-label'), seen: !!r && r.width > 8 && r.height > 6 && r.right <= b.getBoundingClientRect().right + 1 }; })`;
 const FOOT = `(() => { const find = document.querySelector('${PANEL} [data-front-find]'), dots = document.querySelector('${PANEL} .wz-sliver-instruments-btn'), panel = document.querySelector('${PANEL}'); if (!find || !dots || !panel) return { find: !!find, dots: !!dots };
   const mid = (el) => { const r = el.getBoundingClientRect(); return Math.round(r.top + r.height / 2); }; const foot = dots.closest('.wz-sliver-instruments').getBoundingClientRect(); const p = panel.getBoundingClientRect();
-  return { find: true, dots: true, apart: Math.abs(mid(find) - mid(dots)), below: Math.round(p.bottom - foot.bottom), scrolls: panel.scrollHeight - panel.clientHeight }; })()`;
+  return { find: true, dots: true, apart: Math.abs(mid(find) - mid(dots)), below: Math.round(p.bottom - foot.bottom), findLeft: Math.round(find.getBoundingClientRect().left - p.left), findBottom: Math.round(p.bottom - find.getBoundingClientRect().bottom), dotsRight: Math.round(p.right - dots.getBoundingClientRect().right), scrolls: panel.scrollHeight - panel.clientHeight }; })()`;
 
 await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
@@ -58,6 +59,7 @@ await withHarness(async (app) => {
 
     const foot = await ev(FOOT);
     ok(`M6 [${name}]: Find and the three dots share one line at the foot of the menu, nothing blank below`, foot.find && foot.dots && foot.apart <= 6 && foot.below <= 24, foot);
+    ok(`M7 [${name}]: Find stands inside the left margin and whole, the three dots at the right`, foot.find && foot.findLeft >= 8 && foot.findLeft <= 24 && foot.findBottom >= 4 && foot.dotsRight >= 4 && foot.dotsRight <= 28, foot);
     const ss = await ev(SUPSUB);
     ok(`M1 [${name}]: x² and x₂ read as two things`, !!ss && ss.sub - ss.sup >= 3, ss);
     const heads = await ev(HEADS);
