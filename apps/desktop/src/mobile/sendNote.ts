@@ -7,6 +7,7 @@ import { apiSync } from '../store/api';
 import { getCurrentUser } from '../store/currentUser';
 import { isSignedOutHere } from '../store/signedOutHere';
 import { deliverNote } from './addNote';
+import type { Stroke } from '../types';
 import { createNoteQueue, wipeAllWaiting, type QueueStorage, type WaitingNote, type NoteTarget } from './noteQueue';
 
 const storage = (): QueueStorage | null => { try { return window.localStorage; } catch { return null; } };
@@ -94,21 +95,22 @@ async function writtenElsewhere(id: string): Promise<boolean> {
   return !!state?.held?.some((l) => l.name === lockName(id));
 }
 
-/** One writing page. keep() puts her words on the phone at every keystroke (false: they could NOT be kept, and the page must stay on screen); finish() lets the note go and sends it. */
+/** One writing page, or drawing pad. keep() puts her words (or strokes) on the phone at every keystroke (or stroke) (false: they could NOT be kept, and the page must stay on screen); finish() lets the note go and sends it. */
 export function openPage() {
   let id: string | null = null;
   let free: (() => void) | null = null;
   const letGo = (): void => { if (id) writing.delete(id); free?.(); free = null; id = null; };
   return {
-    keep(text: string): boolean {
+    keep(text: string, strokes?: Stroke[]): boolean {
+      const empty = !text.trim() && !strokes?.length;
       const q = isSignedOutHere() ? null : queueForSignedIn();   // signed out elsewhere: her notes were wiped, and a keystroke must not write them back
-      if (!q) return !text.trim();
+      if (!q) return empty;
       try {
-        const there = id !== null && q.rewrite(id, text);       // blank takes the note away
-        if (there && text.trim()) return true;
+        const there = id !== null && q.rewrite(id, text, strokes);   // blank takes the note away
+        if (there && !empty) return true;
         letGo();                                                // emptied, or not begun yet
-        if (!text.trim()) return true;
-        const note = q.make(text, { kind: 'unfiled' });
+        if (empty) return true;
+        const note = q.make(text, { kind: 'unfiled' }, strokes);
         if (!note) return false;
         id = note.id; writing.add(id); wrote.add(id); free = holdOpen(id);
         return true;

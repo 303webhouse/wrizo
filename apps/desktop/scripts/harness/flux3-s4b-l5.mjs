@@ -36,6 +36,14 @@ const INSTRUMENT = `(() => {
         body: body ? (body.textContent || '').trim() : null, bodyH: body ? body.getBoundingClientRect().height : 0, lineH: lh,
         fields: p.querySelectorAll('input, textarea, select, button, [contenteditable="true"], a').length }; })() : null;
     return { preview: pv, acts: [...b.querySelectorAll(':scope > [data-port-act]')].map((x) => x.getAttribute('data-port-act')), text: (b.textContent || '') }; };
+  // [Dec 2] the box the + opens: its head, the opened connection's preview and every act in the box
+  I.plusBox = () => { const b = document.querySelector('[data-flux3-plus-box]'); if (!b) return null; const p = b.querySelector('.flux3-conn-open [data-flux3-port-node]');
+    const pv = p ? (() => { const h = p.querySelector('[data-port-node-h]'), n = p.querySelector('[data-port-node-name]'), body = p.querySelector('[data-port-node-body]');
+      const lh = body ? parseFloat(getComputedStyle(body).lineHeight) : 0;
+      return { h: h ? (h.innerText || '').replace(/\\s+/g, ' ').trim() : null, name: n ? (n.textContent || '').trim() : null, nameTT: n ? getComputedStyle(n).textTransform : null, nameColor: n ? getComputedStyle(n).color : null,
+        body: body ? (body.textContent || '').trim() : null, bodyH: body ? body.getBoundingClientRect().height : 0, lineH: lh,
+        fields: p.querySelectorAll('input, textarea, select, button, [contenteditable="true"], a').length }; })() : null;
+    return { preview: pv, acts: [...b.querySelectorAll('[data-port-act]')].map((x) => x.getAttribute('data-port-act')), text: (b.textContent || '') }; };
   I.rects = () => { const q = (s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map((n) => Math.round(n * 10) / 10).join(','); };
     return { col: q('.mode-pagecol'), page: q('.mode-page'), editor: q('.forward-only-editor') }; };
 })()`;
@@ -70,36 +78,65 @@ try { await withHarness(async (app) => {
   await ev(`(() => { const p = JSON.parse(localStorage.getItem('wrizo-theme-prefs') || '{}'); p.page = 'dark'; localStorage.setItem('wrizo-theme-prefs', JSON.stringify(p)); localStorage.setItem('wrizo-theme', 'flux'); localStorage.setItem('wrizo-mode-page-l5-p1', 'drafting'); })()`);
   await ev(`history.replaceState(null, '', '/?flux3=1#/page/l5-p1')`);
   await app.reload();
-  await app.waitFor("!!document.querySelector('.forward-only-editor') && document.querySelectorAll('.flux3-port').length >= 3", { timeout: 15000, label: 'the page and its ports' }).catch(() => {});
+  // SUPERSEDED (Nick, Dec 2: wrizors-dec2 notes A5-A7: the row of squares is gone; one + beside the page number opens the connections, and a row opens one). The original, verbatim:
+  // await app.waitFor("!!document.querySelector('.forward-only-editor') && document.querySelectorAll('.flux3-port').length >= 3", { timeout: 15000, label: 'the page and its ports' }).catch(() => {});
+  await app.waitFor("!!document.querySelector('.forward-only-editor') && !!document.querySelector('[data-flux3-plus]')", { timeout: 15000, label: 'the page and its +' }).catch(() => {});
   await splashGone();
   await app.mouseMove(8, 8);
   await sleep(1600);
 
-  const openPort = async (kind) => { await ev("document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); null"); await sleep(250);
-    await press(`.flux3-port[data-port-kind="${kind}"]`); await sleep(500); return ev('window.__l5.box()'); };
+  // SUPERSEDED (Nick, Dec 2: wrizors-dec2 notes A5-A7: the row of squares is gone; one + beside the page number opens the connections, and a row opens one). The original, verbatim:
+  // const openPort = async (kind) => { await ev("document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); null"); await sleep(250);
+  //   await press(`.flux3-port[data-port-kind="${kind}"]`); await sleep(500); return ev('window.__l5.box()'); };
+  // const r0 = await ev('window.__l5.rects()');
+  // await ev("(() => { const n = document.querySelector('.forward-only-editor'); if (n) n.__l5Mark = 1; return null; })()");
+  //
+  // const pg = await openPort('page');
+  // const r1 = await ev('window.__l5.rects()');
+  // const kept = await ev("!!(document.querySelector('.forward-only-editor') || {}).__l5Mark");
+  // const pagePv = (b) => !!b && !!b.preview && b.preview.h === `DOC 0x${nodeHex('l5-p2')}` && b.preview.name === 'The other page' && b.preview.nameTT === 'uppercase' && !!b.preview.body && b.preview.body.startsWith('Line 1 of the other page');
+  // ok(`PAGE the page's port previews it: DOC 0x${nodeHex('l5-p2')}, its first line as its name in capitals, the lines after it as its body`, seeded.links === 3 && pagePv(pg), { seeded, pg });
+  // ok('SHORT a long body is clamped to three lines', !!pg && !!pg.preview && pg.preview.lineH > 0 && pg.preview.bodyH <= pg.preview.lineH * 3 + 1 && pg.preview.bodyH >= pg.preview.lineH * 2, pg && pg.preview);
+  // ok('ONLY the preview is read-only (no field, button, link or editable), and the page\'s box keeps its acts: Dock, Connect another, Disconnect; no hologram, no Go to the Schema',
+  //   !!pg && !!pg.preview && pg.preview.fields === 0 && JSON.stringify(pg.acts) === '["dock","link","unlink"]' && !/hologram|schema/i.test(pg.text), pg);
+  // ok('RECT the page\'s rects and its editor node are the same with a box open and its preview drawn', !!r0 && JSON.stringify(r0) === JSON.stringify(r1) && kept && !!pg && !!pg.preview, { r0, r1, kept });
+  //
+  // const cd = await openPort('card');
+  // ok(`CARD the card's port previews it: NODE 0x${nodeHex('l5-k')}, "The hook" as its name and its body after it; a preset step drawn in lime`,
+  //   !!cd && !!cd.preview && /^NODE 0x/.test(cd.preview.h) && cd.preview.h.includes(nodeHex('l5-k')) && cd.preview.name === 'The hook' && cd.preview.body === 'The step body.' && cd.preview.nameColor === LIME, cd);
+  // const bd = await openPort('board');
+  // ok('BOARD the board\'s port previews its address and its name, and no body', !!bd && !!bd.preview && bd.preview.h.includes(nodeHex('l5-b2')) && bd.preview.name === 'Cast board' && !bd.preview.body, bd);
+  //
+  // const pg2 = await openPort('page');
+  // await ev("document.querySelectorAll('[data-flux3-port-node]').forEach((e) => e.remove()); null");
+  // const gone = await ev('window.__l5.box()');
+  // ok('MUT with the preview taken away, PAGE reads false (the reader can go red)', pagePv(pg2) && !pagePv(gone), { gone });
+  // [successor] Esc closes the box; the + opens it; the row of that kind opens that connection
+  const openConn = async (kind) => { await ev("document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); null"); await sleep(250);
+    await press('[data-flux3-plus]'); await sleep(500); await press(`[data-flux3-conn][data-port-kind="${kind}"]`); await sleep(500); return ev('window.__l5.plusBox()'); };
   const r0 = await ev('window.__l5.rects()');
   await ev("(() => { const n = document.querySelector('.forward-only-editor'); if (n) n.__l5Mark = 1; return null; })()");
 
-  const pg = await openPort('page');
+  const pg = await openConn('page');
   const r1 = await ev('window.__l5.rects()');
   const kept = await ev("!!(document.querySelector('.forward-only-editor') || {}).__l5Mark");
   const pagePv = (b) => !!b && !!b.preview && b.preview.h === `DOC 0x${nodeHex('l5-p2')}` && b.preview.name === 'The other page' && b.preview.nameTT === 'uppercase' && !!b.preview.body && b.preview.body.startsWith('Line 1 of the other page');
-  ok(`PAGE the page's port previews it: DOC 0x${nodeHex('l5-p2')}, its first line as its name in capitals, the lines after it as its body`, seeded.links === 3 && pagePv(pg), { seeded, pg });
-  ok('SHORT a long body is clamped to three lines', !!pg && !!pg.preview && pg.preview.lineH > 0 && pg.preview.bodyH <= pg.preview.lineH * 3 + 1 && pg.preview.bodyH >= pg.preview.lineH * 2, pg && pg.preview);
-  ok('ONLY the preview is read-only (no field, button, link or editable), and the page\'s box keeps its acts: Dock, Connect another, Disconnect; no hologram, no Go to the Schema',
-    !!pg && !!pg.preview && pg.preview.fields === 0 && JSON.stringify(pg.acts) === '["dock","link","unlink"]' && !/hologram|schema/i.test(pg.text), pg);
-  ok('RECT the page\'s rects and its editor node are the same with a box open and its preview drawn', !!r0 && JSON.stringify(r0) === JSON.stringify(r1) && kept && !!pg && !!pg.preview, { r0, r1, kept });
+  ok(`PAGE2 [successor] the page's connection previews it: DOC 0x${nodeHex('l5-p2')}, its first line as its name in capitals, the lines after it as its body`, seeded.links === 3 && pagePv(pg), { seeded, pg });
+  ok('SHORT2 [successor] a long body is clamped to three lines', !!pg && !!pg.preview && pg.preview.lineH > 0 && pg.preview.bodyH <= pg.preview.lineH * 3 + 1 && pg.preview.bodyH >= pg.preview.lineH * 2, pg && pg.preview);
+  ok('ONLY2 [successor] the preview is read-only (no field, button, link or editable), and the box keeps the acts: Dock, Disconnect and Connect another; no hologram, no Go to the Schema',
+    !!pg && !!pg.preview && pg.preview.fields === 0 && JSON.stringify(pg.acts) === '["dock","unlink","link"]' && !/hologram|schema/i.test(pg.text), pg);
+  ok('RECT2 [successor] the page\'s rects and its editor node are the same with the box open and a preview drawn', !!r0 && JSON.stringify(r0) === JSON.stringify(r1) && kept && !!pg && !!pg.preview, { r0, r1, kept });
 
-  const cd = await openPort('card');
-  ok(`CARD the card's port previews it: NODE 0x${nodeHex('l5-k')}, "The hook" as its name and its body after it; a preset step drawn in lime`,
+  const cd = await openConn('card');
+  ok(`CARD2 [successor] the card's connection previews it: NODE 0x${nodeHex('l5-k')}, "The hook" as its name and its body after it; a preset step drawn in lime`,
     !!cd && !!cd.preview && /^NODE 0x/.test(cd.preview.h) && cd.preview.h.includes(nodeHex('l5-k')) && cd.preview.name === 'The hook' && cd.preview.body === 'The step body.' && cd.preview.nameColor === LIME, cd);
-  const bd = await openPort('board');
-  ok('BOARD the board\'s port previews its address and its name, and no body', !!bd && !!bd.preview && bd.preview.h.includes(nodeHex('l5-b2')) && bd.preview.name === 'Cast board' && !bd.preview.body, bd);
+  const bd = await openConn('board');
+  ok('BOARD2 [successor] the board\'s connection previews its address and its name, and no body', !!bd && !!bd.preview && bd.preview.h.includes(nodeHex('l5-b2')) && bd.preview.name === 'Cast board' && !bd.preview.body, bd);
 
-  const pg2 = await openPort('page');
+  const pg2 = await openConn('page');
   await ev("document.querySelectorAll('[data-flux3-port-node]').forEach((e) => e.remove()); null");
-  const gone = await ev('window.__l5.box()');
-  ok('MUT with the preview taken away, PAGE reads false (the reader can go red)', pagePv(pg2) && !pagePv(gone), { gone });
+  const gone = await ev('window.__l5.plusBox()');
+  ok('MUT2 [successor] with the preview taken away, PAGE reads false (the reader can go red)', pagePv(pg2) && !pagePv(gone), { gone });
 }); } catch (e) { console.log('HARNESS ERROR', e && e.stack || e); checks.push({ name: 'HARNESS', pass: false, detail: String(e && e.message || e) }); }
 
 // ---- SOURCE: the preview reads the stored page and writes nothing ------------------------------------------------------------------------------------------------------------

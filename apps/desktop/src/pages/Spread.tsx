@@ -420,7 +420,7 @@ export function Spread() {
           {/* never a number directly before "Pages"; the selected-count beside Select already shows it [Spread §3] */}
           {selectMode && selected.size > 0 && (
             <button type="button" className="btn-quiet spread-port" onClick={() => setPortOpen(true)}>
-              Port these {lexMany('page')}…
+              Copy these {lexMany('page')} to a Board…
             </button>
           )}
           {/* J5 Slice 2/3 — "Add to…" joins Select-mode beside "Port…". */}

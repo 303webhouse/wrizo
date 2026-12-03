@@ -1,14 +1,15 @@
 // MOBILE slice 1, item 2 - ADD: NOTE, the receiving end. Fable, Nov 30, 5:07 pm: AN UNFILED PHONE NOTE IS A NEW JOURNAL PAGE (origin 'journal'), and the Page's id IS the note's id (made on the phone, see noteQueue.ts). A Board she picks herself still gets a Card, with that id.
 // A note whose Board is gone becomes a Journal Page too, so nothing is ever held back for want of a place. "A note is never added twice": a row with that id (live or deleted), or any Board already holding a box with it (live, a tombstone, or a marker),
 // means the note has arrived before, so nothing is added and what she deleted is never brought back by a second arrival. No new saved field: the Page carries only what a Page born in the Journal at the desk carries.
+// A DRAWING (Sketch; Fable, Dec 3) is always a Journal Page: its strokes in `strokes`, as the desk saves them, and no words.
 // On a Board nothing else is touched: the new Card goes below the lowest live one, with its own updatedAt (the per-box merge key).
-import type { Box, JournalEntry } from '../types';
+import type { Box, JournalEntry, Stroke } from '../types';
 import { getJournalEntries, getJournalEntry, getJournalEntryIncludingDeleted, saveJournalEntry } from '../store/persistence';
 import { bornPageSettings } from '../store/pageDefaults';
 import { liveBoxes } from '../store/boxTombstones';
 import type { NoteTarget } from './noteQueue';
 
-export interface NoteToAdd { id: string; text: string; madeAt: string; to: NoteTarget }
+export interface NoteToAdd { id: string; text: string; strokes?: Stroke[]; madeAt: string; to: NoteTarget }
 export type AddResult = 'added' | 'already' | 'no-place';
 
 const CARD_X = 0.05;
@@ -25,12 +26,12 @@ function boardHolding(id: string): string | null {
 
 /** The note as a Page born in the Journal (the desk's createJournalPage, with the note's id and the time she wrote it). */
 function journalPage(note: NoteToAdd): JournalEntry {
-  return { id: note.id, text: note.text, projectId: null, source: 'page', origin: 'journal', pageSettings: bornPageSettings(), createdAt: note.madeAt, updatedAt: note.madeAt };
+  return { id: note.id, text: note.text, ...(note.strokes?.length ? { strokes: note.strokes } : {}), projectId: null, source: 'page', origin: 'journal', pageSettings: bornPageSettings(), createdAt: note.madeAt, updatedAt: note.madeAt };
 }
 
 /** Deliver a note to its place: the Board she picked, else a new Journal Page. */
 export function deliverNote(note: NoteToAdd): Delivery {
-  const toBoard = note.to.kind === 'board' ? note.to.id : null;
+  const toBoard = note.to.kind === 'board' && !note.strokes?.length ? note.to.id : null;
   const has = boardHolding(note.id);
   if (has) return { result: 'already', entryId: has, rerouted: toBoard !== has };
   if (getJournalEntryIncludingDeleted(note.id)) return { result: 'already', entryId: note.id, rerouted: toBoard !== null };

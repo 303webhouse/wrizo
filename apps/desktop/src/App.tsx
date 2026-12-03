@@ -34,9 +34,10 @@ import { WritingSessionProvider, useWritingSession } from './components/WritingS
 import { clearAllTalk } from './store/tutorTalk';
 import { subscribe, resetLocalData, getOrCreateSystemBoard, countDirtyRecords, getDirtyRecords } from './store/persistence';
 import { apiMe, apiLogout, type AuthUser } from './store/api';
-import { setCurrentUser } from './store/currentUser';
+import { setCurrentUser, getCurrentUser } from './store/currentUser';
 import { installBeforeUnloadGuard } from './store/beforeUnloadGuard';
 import { startSync, stopSync, syncOnce, clearLastSyncAt, getRejectedRecords } from './store/sync';
+import { startFiles, waitingFilesAfterSending, dropWaitingFiles } from './store/files';
 import { forgetThemeUnlock } from './store/themeUnlock';
 import { useDeskFrameMounted } from './store/deskFrameActive';
 import { useFirstRunGateActive } from './store/firstRunGateActive';
@@ -269,6 +270,7 @@ export function App() {
         setCurrentUser(user);
         setAuthState('authed');
         void startSync();
+        startFiles();   // the file store: what waited on this device goes up (store/files.ts)
       } else {
         setAuthState('anon');
       }
@@ -284,6 +286,7 @@ export function App() {
     setCurrentUser(user);
     setAuthState('authed');
     void startSync();
+    startFiles();
   };
 
   // LOGOUT SAFETY — never wipe this device while the account is missing writing. One last push is tried; if ANY record
@@ -303,15 +306,19 @@ export function App() {
       flushAll();
       if (force !== true) {
         const attempt = await attemptSignOut(() => syncOnce(), countDirtyRecords);
+        // a file still waiting to upload is unsaved work like any other (the file store)
+        const waiting = await waitingFilesAfterSending();
         if (attempt.kind === 'blocked') {
           // Names the records the account refused, and only those that are still unsaved.
           const dirtyIds = new Set(Object.values(getDirtyRecords()).flat().map((r) => (r as { id: string }).id));
           showLogoutBlock({
-            count: attempt.count,
+            count: attempt.count + waiting,
             rejectedTitles: getRejectedRecords().filter((r) => dirtyIds.has(r.id)).map((r) => r.title),
           });
           return;
         }
+        // every word is saved but a file is not: the same refusal
+        if (waiting > 0) { showLogoutBlock({ count: waiting, rejectedTitles: [] }); return; }
       }
       clearLogoutBlock();
       // Capped (~5 s): a hung server logout must not leave "Signing out…" up. On a timeout the sign-out finishes on
@@ -323,7 +330,9 @@ export function App() {
       window.location.hash = '#/';
       stopSync();
       clearLastSyncAt();
+      const leaving = getCurrentUser()?.id;
       resetLocalData();
+      await dropWaitingFiles(leaving).catch(() => {});   // her files that never went up leave with her, as her unsaved words do
       clearAllTalk();   // the Tutor's general talk (held in memory, never written) goes with her
       forgetThemeUnlock();   // #132: one account's open themes are never shown to the next
       setCurrentUser(null);
