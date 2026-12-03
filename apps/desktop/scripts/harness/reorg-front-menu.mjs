@@ -224,8 +224,12 @@ await withHarness(async (app) => {
   // ok('F3 [successor 2]: [Draft Part, screenplay] TEXT holds exactly the switch-off drawer\'s sections, in order, then Find (BUILD), then Page setup at its foot',
   //   ['draft', 'script'].every((s) => Array.isArray(offSections[s]) && JSON.stringify(onSections[s].sec) === JSON.stringify([...offSections[s], findRow]) && onSections[s].setup), { offSections, onSections });
   const oneWords = (list) => list.map((h) => (h === 'Docs Kind' ? 'Pages Kind' : h));
-  ok('F3 [successor 3]: [Draft Section, screenplay] TEXT holds exactly the switch-off drawer\'s sections, in order ("Docs Kind" headed "Pages Kind"), then Find (Draft), then Page setup at its foot',
-    ['draft', 'script'].every((s) => Array.isArray(offSections[s]) && JSON.stringify(onSections[s].sec) === JSON.stringify([...oneWords(offSections[s]), findRow]) && onSections[s].setup), { offSections, onSections });
+  // PARKED 2026-12-03 (POLISH, item 3, A10/C4: no row of its own for "H" or for the three dots; Fable, Dec 2, 4:17 pm). The lines as they stood, verbatim; live successor below:
+  // ok('F3 [successor 3]: [Draft Section, screenplay] TEXT holds exactly the switch-off drawer\'s sections, in order ("Docs Kind" headed "Pages Kind"), then Find (Draft), then Page setup at its foot',
+  // ['draft', 'script'].every((s) => Array.isArray(offSections[s]) && JSON.stringify(onSections[s].sec) === JSON.stringify([...oneWords(offSections[s]), findRow]) && onSections[s].setup), { offSections, onSections });
+  const footFind = await app.evalJs("!!document.querySelector('.wz-sliver-instruments-head > [data-front-find]')");
+  ok('F3 [successor 4]: [Draft Section, screenplay] TEXT holds exactly the switch-off sections, in order ("Docs Kind" headed "Pages Kind"), then Page setup; Find stands at the foot of the menu, beside the three dots',
+    ['draft', 'script'].every((s) => Array.isArray(offSections[s]) && JSON.stringify(onSections[s].sec) === JSON.stringify(oneWords(offSections[s])) && onSections[s].setup) && footFind === true, { offSections, onSections, footFind });
 
   await open(app, 'machina', true, 'tr-g-2'); await openDrawer(app);
   const s0 = await app.evalJs(COLLECTIONS);
