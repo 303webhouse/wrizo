@@ -46,7 +46,8 @@ await withHarness(async (app) => {
   };
   let { board, onPage } = await openBoard('machina');
 
-  const entry = () => run(app, `if (window.wrizoFlushNow) window.wrizoFlushNow(); await new Promise((r) => setTimeout(r, 250)); const e = window.__vi3.entry(${JSON.stringify(board)}); return { boxes: (e && e.boxes) || [], strokes: (e && e.strokes) || [] };`);
+  // a Board saves 2 s after her last change (components/board/geometry.ts AUTOSAVE_MS): wait that out, then flush
+  const entry = () => run(app, `await new Promise((r) => setTimeout(r, 2400)); if (window.wrizoFlushNow) window.wrizoFlushNow(); const e = window.__vi3.entry(${JSON.stringify(board)}); return { boxes: (e && e.boxes) || [], strokes: (e && e.strokes) || [] };`);
   const live = (e) => e.boxes.filter((b) => !b.deletedAt && !b.purgedAt);
   const sheets = (e) => live(e).filter((b) => b.sheet);
   const rect = (sel) => run(app, `const el = document.querySelector(${JSON.stringify(sel)}); if (!el) return null; const r = el.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, r: r.right, b: r.bottom, W: innerWidth, H: innerHeight };`);
@@ -179,6 +180,7 @@ await withHarness(async (app) => {
     ({ board } = await openBoard(theme));
     await newSheet('frame');
     d = await rect('.wz-sheet-pop .wz-sheet-draw');
+    const stood = await run(app, "return { theme: document.documentElement.getAttribute('data-theme'), board: !!document.querySelector('.board-canvas'), rows: [...document.querySelectorAll('.wz-sliver-panel [data-ink-row]')].map((e) => e.getAttribute('data-ink-row')), studio: document.querySelector('.wz-sliver-panel .wz-ink-studio')?.getAttribute('aria-expanded') ?? null, made: !!document.querySelector('.wz-sheet-new'), pop: !!document.querySelector('.wz-sheet-pop') };");
     let px = null, bg = null;
     if (d) {
       await drag([[d.x + 0.2 * d.w, d.y + 0.3 * d.h], [d.x + 0.8 * d.w, d.y + 0.3 * d.h]]);
@@ -187,7 +189,7 @@ await withHarness(async (app) => {
     }
     const lum = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
     const solid = !!bg && (bg.length === 3 || bg[3] > 0.9);
-    themes.push({ theme, d: !!d && d.b <= d.H && d.r <= d.W, solid, diff: px && bg ? Math.round(Math.abs(lum(px) - lum(bg)) * (px[3] / 255)) : null });
+    themes.push({ theme, stood, hash: board, d: !!d && d.b <= d.H && d.r <= d.W, solid, diff: px && bg ? Math.round(Math.abs(lum(px) - lum(bg)) * (px[3] / 255)) : null });
     if (d) await click('.wz-sheet-pop .board-popup-done', 900);
   }
   ok('H12 Flux and Arbor: the sheet opens whole and her ink stands out on it', themes.every((t) => t.d && t.solid && t.diff > 60), themes);
