@@ -1685,3 +1685,7 @@ themesCalmGoal=At the goal
 themesLastGoal=Last finished goal
 themesLastGoalHint=see its lines again
 themesLookUp=Look up
+# POLISH item 4 (Nick, Dec 2, A2): the back box's card
+backBoxTo=Back to {name}
+backBoxLast=Last places
+backBoxBoard=the board
