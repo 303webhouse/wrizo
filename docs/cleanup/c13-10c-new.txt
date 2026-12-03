@@ -1767,3 +1767,6 @@ inkLetterWords=Words
 inkLetterDone=Done
 # VISUAL (Fable, Dec 3, 1:55 pm): the line a narrow window says for a drawing kept out of sight
 pageInkAway=This Page has a drawing. Widen the window to see it.
+# Flux's and Machina's noun for a Page in that line (flux-v2 LX2b)
+pageInkAway@flux=This Doc has a drawing. Widen the window to see it.
+pageInkAway@machina=This Doc has a drawing. Widen the window to see it.

@@ -280,5 +280,7 @@ export const FLUX_OVERRIDES = {
     themesRunStripHint: 'the run meter under the doc',
     themesPagePick: 'Doc',
     themesPageTaken: 'The doc colour in Customize is in use.',
+    // VISUAL's narrow window (Dec 3): the same line in Flux's word for a Page (flux-v2 LX2b)
+    pageInkAway: 'This Doc has a drawing. Widen the window to see it.',
   },
 } satisfies Partial<Record<ThemeId, Partial<Record<DeskTermId, string>>>>;

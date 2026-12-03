@@ -201,6 +201,8 @@ export const MACHINA_OVERRIDES = {
     reorgSplitOpen: 'Open Beside',
     reorgSplitLabel: 'Opened Beside',
     reorgAssetsOwnBoard: "This Doc's Board",
+    // VISUAL's narrow window (Dec 3): Machina's word for a Page
+    pageInkAway: 'This Doc has a drawing. Widen the window to see it.',
     reorgAssetsLinkedDirectly: 'Docs Linked Directly',
     reorgSourcesLinked: 'Linked Docs',
     reorgColourNone: 'No Colour',
