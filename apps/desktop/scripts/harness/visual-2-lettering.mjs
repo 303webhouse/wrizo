@@ -42,7 +42,8 @@ await withHarness(async (app) => {
   };
   let board = await openBoard('machina');
 
-  const entry = () => run(app, `if (window.wrizoFlushNow) window.wrizoFlushNow(); await new Promise((r) => setTimeout(r, 250)); const e = window.__vi3.entry(${JSON.stringify(board)}); return { boxes: (e && e.boxes) || [] };`);
+  // a Board saves 2 s after her last change (components/board/geometry.ts AUTOSAVE_MS): wait that out, then flush
+  const entry = () => run(app, `await new Promise((r) => setTimeout(r, 2400)); if (window.wrizoFlushNow) window.wrizoFlushNow(); const e = window.__vi3.entry(${JSON.stringify(board)}); return { boxes: (e && e.boxes) || [] };`);
   const sheetNow = async () => (await entry()).boxes.find((b) => b.sheet && !b.deletedAt);
   const strokesNow = async () => (await sheetNow())?.strokes ?? [];
   const liveCards = async () => (await entry()).boxes.filter((b) => !b.deletedAt).length;
