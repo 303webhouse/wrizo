@@ -58,13 +58,6 @@
 :root[data-flux3][data-theme='flux'] .reorg-top :is(.reorg-top-name[data-top-name='project'], .reorg-top-name[data-top-name='doc'], .reorg-top-name[data-top-name='board'], .reorg-top-part,
   .reorg-top-place, .desk-mode-tab, .show-as-btn, .board-door, .page-plan-door:not([data-top-strut]), .reorg-top-search, .reorg-top-connect, .reorg-top-back){
   box-sizing:border-box; height:28px; background-color:var(--desk-ground); border:1px solid var(--f3-box-edge); border-radius:0; }
-/* A3 (Nick, Dec 2): the writing modes and the search box stand beside the crumb, not at the far end of the screen; the beam ends with them */
-:root[data-flux3][data-theme='flux'] .chrome-top.sprint-nav[data-reorg-top-row]{ justify-content:flex-start; }
-:root[data-flux3][data-theme='flux'] .reorg-top{ flex:0 1 auto; }
-:root[data-flux3][data-theme='flux'] .reorg-top-spring{ display:none; }
-/* THE ROW HOLDS STILL (Fable, Dec 3): a page's crumb has a set room whatever the Section is called, so the modes never move; a long name gives way first and is cut with an ellipsis inside it */
-:root[data-flux3][data-theme='flux'] .reorg-top:not([data-reorg-top='board']) .reorg-top-names{ flex:0 1 auto; width:clamp(320px, 30vw, 520px); }
-:root[data-flux3][data-theme='flux'] .reorg-top:not([data-reorg-top='board']) .reorg-top-names > .reorg-top-part{ flex-shrink:12; }
 /* the Board's other door in the row (outside the crumb's own strip) stands in the same box; its views keep a gap, so the beam shows between them */
 :root[data-flux3][data-theme='flux'] .sprint-nav[data-reorg-top-row] :is(.board-pair, .sprint-actions > button){ box-sizing:border-box; height:28px; background-color:var(--desk-ground); border:1px solid var(--f3-box-edge); border-radius:0; }
 :root[data-flux3][data-theme='flux'] .reorg-top .show-as{ gap:8px; background:none; border:0; }
