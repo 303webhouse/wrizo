@@ -7,6 +7,7 @@
 //   H4  Machina's name plate still sits on its bar
 //   H5  at 1366, where the corner holds the "...", Arbor's and Machina's bar is still drawn flush at the window's top
 //   H6  Arbor and Machina, scrolled down: the words are not left lying over the bar (the check's own Machina Page loads scrolled by 48 px)
+//   H7  Arbor and Machina, on a screen with no top bar (Drawers at 900): the words stand fixed in the corner as before
 //
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/header-corner-dec3.mjs
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default' });
@@ -80,6 +81,10 @@ await withHarness(async (app) => {
       const wide = await ev(PROBE);
       ok(`H5 [${name}]: at 1366 the bar is still drawn flush at the window's top`, !!wide.bar && Math.abs(wide.bar[1]) <= 1, { bar: wide.bar });
       await app.emulateDpr(1, 900, 700);
+      await ev("location.hash = '#/drawers'; null");
+      await sleep(1500);
+      const away = await ev("(() => { const c = document.querySelector('[data-corner-inline]'); return { at: location.hash, worn: document.documentElement.getAttribute('data-theme'), bar: !!document.querySelector('.chrome-top.sprint-nav'), position: c ? getComputedStyle(c).position : null }; })()");
+      ok(`H7 [${name}]: on a screen with no top bar (Drawers) the words stand fixed in the corner as before`, away.at === '#/drawers' && away.worn === theme && !away.bar && away.position === 'fixed', away);
     }
   }
 });
