@@ -32,7 +32,10 @@ const hold = async (app, shift, wanted) => {
 const session = async (app, w) => {
   await open(app, { w });
   const click = (sel) => app.evalJs(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return false; e.click(); return true; })()`);
-  await click('[data-reorg-rail] [data-category="reorg-docs"]'); await sleep(600);
+  // PARKED 2026-12-02 (POLISH, the Pages pop-out move: Page defaults and the Session are SETTINGS' now and "+ New Board" is the Boards pop-out's own door, Nick's yes Nov 30; Fable's Dec 2 12:56 pm entry). The line as they stood, verbatim; live successor below:
+  // await click('[data-reorg-rail] [data-category="reorg-docs"]'); await sleep(600);
+  // await click('[data-reorg-group="session"] [data-session-fold]'); await sleep(600);
+  await click('[data-reorg-rail] [data-category="settings"]'); await sleep(600);
   await click('[data-reorg-group="session"] [data-session-fold]'); await sleep(600);
   await app.evalJs("(() => { const e = document.querySelector('[data-session-hint=\"flicker\"]'); if (e) e.scrollIntoView({ block: 'end' }); return !!e; })()"); await sleep(400);
 };

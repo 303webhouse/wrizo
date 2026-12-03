@@ -58,8 +58,11 @@ const keys = [...itemsBlock(strip).matchAll(/key: '([a-z]+)'/g)].map((m) => m[1]
 // ---- PARKED - SUPERSEDED (Nov 30, Nick: Workshop gets its tab and its split, nov30-review-plan.md sections 1.1 and 2; POLISH). The original, verbatim:
 // ok('T1: ModeStrip\'s item list is freewrite / draft / revise / publish - no workshop item', JSON.stringify(keys) === JSON.stringify(['freewrite', 'draft', 'revise', 'publish']), JSON.stringify(keys));
 // Successor T1-B: the strip reads Free Write, Draft, Revise, Workshop, Publish, and the Workshop tab is drawn only where a host gives it a door.
-ok('T1-B: ModeStrip\'s items are freewrite / draft / revise / workshop / publish, and Workshop only with a host\'s door',
-  JSON.stringify(keys) === JSON.stringify(['freewrite', 'draft', 'revise', 'workshop', 'publish']) && /\.\.\.\(onWorkshop \? \[\{\s*key: 'workshop'/.test(itemsBlock(strip)), JSON.stringify(keys));
+// PARKED 2026-12-02 (POLISH, D12, the Workshop gate: the tab stands only on a device that opened ?workshop=1, Nick's yes Dec 1; store/workshopGate.ts). The lines as they stood, verbatim; live successor below:
+// ok('T1-B: ModeStrip\'s items are freewrite / draft / revise / workshop / publish, and Workshop only with a host\'s door',
+// JSON.stringify(keys) === JSON.stringify(['freewrite', 'draft', 'revise', 'workshop', 'publish']) && /\.\.\.\(onWorkshop \? \[\{\s*key: 'workshop'/.test(itemsBlock(strip)), JSON.stringify(keys));
+ok('T1-C: ModeStrip\'s items are freewrite / draft / revise / workshop / publish, and Workshop only with a host\'s door AND the device\'s ?workshop=1 gate (D12)',
+  JSON.stringify(keys) === JSON.stringify(['freewrite', 'draft', 'revise', 'workshop', 'publish']) && /\.\.\.\(onWorkshop && WORKSHOP_GATE \? \[\{\s*key: 'workshop'/.test(itemsBlock(strip)), JSON.stringify(keys));
 
 // T2
 const peActions = actionsBlock(pe);
@@ -107,8 +110,11 @@ ok('T5: the flash machinery SURVIVES for the other deferred postures (screenplay
   // const k1 = [...itemsBlock(m1).matchAll(/key: '([a-z]+)'/g)].map((m) => m[1]);
   // ok('MUTANT: Workshop re-added to ModeStrip - T1 must go RED', m1 !== strip && JSON.stringify(k1) !== JSON.stringify(['freewrite', 'draft', 'revise', 'publish']), JSON.stringify(k1));
   // Successor: the door's condition dropped, so a host with no Workshop would draw a dead tab - T1-B must go RED.
-  const m1 = strip.replace('...(onWorkshop ? [{', '...([{').replace('}] : []),', '}]),');
-  ok('MUTANT: the Workshop tab drawn without a host\'s door - T1-B must go RED', m1 !== strip && !/\.\.\.\(onWorkshop \? \[\{\s*key: 'workshop'/.test(itemsBlock(m1)), '');
+  // PARKED 2026-12-02 (POLISH, D12, the Workshop gate: the tab stands only on a device that opened ?workshop=1, Nick's yes Dec 1; store/workshopGate.ts). The lines as they stood, verbatim; live successor below:
+  // const m1 = strip.replace('...(onWorkshop ? [{', '...([{').replace('}] : []),', '}]),');
+  // ok('MUTANT: the Workshop tab drawn without a host\'s door - T1-B must go RED', m1 !== strip && !/\.\.\.\(onWorkshop \? \[\{\s*key: 'workshop'/.test(itemsBlock(m1)), '');
+  const m1 = strip.replace('...(onWorkshop && WORKSHOP_GATE ? [{', '...(onWorkshop ? [{');
+  ok('MUTANT: the Workshop tab drawn without the device\'s gate - T1-C must go RED', m1 !== strip && !/\.\.\.\(onWorkshop && WORKSHOP_GATE \? \[\{\s*key: 'workshop'/.test(itemsBlock(m1)), '');
   const m2 = pe.replace("            { label: lex('publish')", "            { label: 'Workshop', sub: 'coming soon', deferred: true },\n            { label: lex('publish')");
   ok('MUTANT: Workshop re-added to PageEditor\'s actions - T2 must go RED', m2 !== pe && /Workshop/i.test(actionsBlock(m2)), '');
   // ARCHIVED PARK (#13 step 14): archive/hide-workshop-source.mjs.parked.md record 1
