@@ -200,8 +200,8 @@
    rules are bare, reading them: the names INK's Arbor fix reads (25-reorg-arbor-back.css), so the two themes share one pair of rules; Machina adds the
    current hit's ink. A theme that sets none paints nothing (transparent). */
 :root[data-theme='machina']{ --wz-search-hl:rgba(246, 236, 190, .6); --wz-search-hl-cur:rgba(232, 196, 92, .85); --wz-search-hl-cur-ink:#1C1C1C; }
-::highlight(wz-search){ background-color:var(--wz-search-hl, transparent); }
-::highlight(wz-search-cur){ background-color:var(--wz-search-hl-cur, transparent); color:var(--wz-search-hl-cur-ink); }
+::highlight(wz-search){ background-color:var(--wz-search-hl, transparent); color:var(--wz-search-hl-ink, currentColor); text-decoration:underline 2px var(--wz-search-edge, transparent); }
+::highlight(wz-search-cur){ background-color:var(--wz-search-hl-cur, transparent); color:var(--wz-search-hl-cur-ink); text-decoration:underline 4px var(--wz-search-edge, transparent); }
 /* AN ASSET ONTO A PART (reorg/assetConnect.ts): a Part row under an asset drag wears a dashed edge (a shape, never colour alone; not brass, which
    marks the Part she is on); the line below the list says what happened, inside the drawer, so the page never moves. */
 [data-theme='machina'] .reorg-parts-row.is-drop{ outline:1px dashed var(--text-hi); outline-offset:-3px; }
