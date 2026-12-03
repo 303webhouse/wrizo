@@ -1,0 +1,14 @@
+/* THE TITLE PAGE'S TEMPLATE BUTTONS AND SHEETS (PRESETS-B; components/TitleTemplates.tsx). Plain dress for now: the Wrizors draw the buttons after Fable reads the tip.
+   The buttons lie OVER the empty page and take no room in it; only they take a press, so a press anywhere else goes to the page. */
+.wz-templates{ position:absolute; inset:0; display:flex; justify-content:center; align-items:flex-start; padding-top:9em; pointer-events:none; z-index:2; }
+.wz-templates-box{ pointer-events:auto; display:flex; flex-direction:column; align-items:stretch; gap:.55em; min-width:15em; max-width:90%; }
+.wz-templates-btn{ font:inherit; font-size:.8em; color:var(--ink-on-paper); background:transparent; border:1px solid color-mix(in srgb, var(--ink-on-paper) 35%, transparent); border-radius:4px; padding:.45em 1em; cursor:pointer; }
+.wz-templates-btn:hover, .wz-templates-btn:focus-visible{ border-color:var(--ink-on-paper); }
+
+.wz-template-sheet{ display:flex; flex-direction:column; gap:.35em; padding-top:5em; }
+.wz-template-sheet .wz-template-field{ text-align:center; line-height:1.7; }
+.wz-template-sheet[data-layout="chicago"] [data-field="name"]{ margin-top:8em; }
+.wz-template-sheet[data-layout="apa-student"] [data-field="title"], .wz-template-sheet[data-layout="apa-pro"] [data-field="title"]{ font-weight:700; margin-bottom:1.7em; }
+.wz-template-sheet[data-layout="apa-pro"] [data-field="note"]{ margin-top:5em; text-align:left; }
+.wz-template-sheet[data-layout="mla"]{ padding-top:0; }
+.wz-template-sheet[data-layout="mla"] .wz-template-field:not([data-field="title"]){ text-align:left; }
