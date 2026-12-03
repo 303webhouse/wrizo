@@ -432,7 +432,11 @@ await withHarness(async (app) => {
   await sleep(800);
   const undone = await strokesOf(app, moveId);
   const undoneBox = undone.length ? bboxOf(undone[0].points) : null;
-  ok('C9: undo restores the PRE-MOVE geometry exactly — one level, and it reverses a MOVE (item 121\'s slice-the-last-stroke undo could not have expressed this, which is why it became a snapshot)',
+  // ---- PARKED - SUPERSEDED (Dec 2, Studio 1b.2: Undo for drawing is many steps now, with Redo; Fable, Dec 2, 2:08 pm): kept VERBATIM below and no longer run; the live successor follows.
+  // ok('C9: undo restores the PRE-MOVE geometry exactly — one level, and it reverses a MOVE (item 121\'s slice-the-last-stroke undo could not have expressed this, which is why it became a snapshot)',
+  // !!undoneBox && Math.abs(undoneBox.x0 - beforeBox.x0) < 1e-9 && Math.abs(undoneBox.y0 - beforeBox.y0) < 1e-9,
+  // JSON.stringify({ beforeBox, undoneBox }));
+  ok('C9 [many-step successor]: Undo restores the PRE-MOVE geometry exactly - one press reverses a MOVE as one step',
     !!undoneBox && Math.abs(undoneBox.x0 - beforeBox.x0) < 1e-9 && Math.abs(undoneBox.y0 - beforeBox.y0) < 1e-9,
     JSON.stringify({ beforeBox, undoneBox }));
 
