@@ -10,6 +10,8 @@
 // Run (the Actions harness):  node apps/desktop/scripts/harness/reorg-title-templates-live.mjs
 import { withHarness } from '../runtime-verify.mjs';
 
+// the reorg is on from the first load, so the seams that exist only under it (wrizoDocSettings) are there at the Desk
+process.env.WS_REORG = '1';
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${String(typeof detail === 'string' ? detail : JSON.stringify(detail)).slice(0, 600)}]` : ''}`); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
