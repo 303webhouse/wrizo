@@ -23,15 +23,26 @@ export function startFluxSitting(): void {
   setTheme('flux');
 }
 
-/** The server says Flux is open: no later open takes it from her. */
-export function noteFluxForGood(): void { const s = read(); if (s && !s.forGood) write({ ...s, forGood: true }); }
+// What her desk's saved theme needs to know (store/deskTheme.ts; FIX, MOBILE-B's two edges, Dec 3): a later open putting her earlier theme back is not a pick, and Flux earned is hers.
+let puttingBack = false;
+export const fluxPuttingBack = (): boolean => puttingBack;
+/** Flux is only being tried: this tab's sitting runs and the server has not said it is hers. */
+export const fluxOnTrial = (): boolean => fluxSittingRunning() && !read()?.forGood;
+const goodSubs = new Set<() => void>();
+export function onFluxForGood(fn: () => void): void { goodSubs.add(fn); }
+
+/** The server says Flux is open: no later open takes it from her. Told to the followers once. */
+export function noteFluxForGood(): void { const s = read(); if (s && !s.forGood) { write({ ...s, forGood: true }); goodSubs.forEach((fn) => fn()); } }
 
 /** At boot, before the first paint: a later open puts her back on her earlier theme. If the server then says she has earned Flux, she is put back in it. */
 export function endFluxSittingAtBoot(): void {
   const s = read();
   if (!s || s.forGood || getTheme() !== 'flux' || fluxSittingRunning()) return;
-  setTheme(s.from);
-  if (getTheme() === 'flux') setTheme('machina');   // the earlier theme is one this device no longer takes
+  puttingBack = true;
+  try {
+    setTheme(s.from);
+    if (getTheme() === 'flux') setTheme('machina');   // the earlier theme is one this device no longer takes
+  } finally { puttingBack = false; }
   const now = getTheme();
   void readThemeUnlock().then((status) => { if (status?.open?.flux) { noteFluxForGood(); if (getTheme() === now) setTheme('flux'); } });
 }

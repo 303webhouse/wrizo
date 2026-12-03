@@ -225,8 +225,11 @@ await withHarness(async (app) => {
   // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: the foot's end line reads Section): the original, verbatim:
   //   ok('F1 on Budget two the foot reads "< 1 · Budget one" / "end of Part 2" / "Next · 3 · Budget three >", after her words in the page\'s own scroll, and dissolves with the chrome',
   //   !!f1 && f1.kids.length === 3 && f1.kids[0] === '‹ 1 · Budget one' && f1.kids[1] === 'end of Part 2' && f1.kids[2] === 'Next · 3 · Budget three ›' && f1.inScroll && f1.afterWords && f1.dissolve, f1);
-  ok('F1 on Budget two the foot reads "< 1 · Budget one" / "end of Section 2" / "Next · 3 · Budget three >", after her words in the page\'s own scroll, and dissolves with the chrome',
-    !!f1 && f1.kids.length === 3 && f1.kids[0] === '‹ 1 · Budget one' && f1.kids[1] === 'end of Section 2' && f1.kids[2] === 'Next · 3 · Budget three ›' && f1.inScroll && f1.afterWords && f1.dissolve, f1);
+  // PARKED 2026-12-03 (POLISH, item 6, C9: the Section's foot names the Sections with no numbers; Nick, Dec 2; Fable, Dec 2, 4:17 pm). The lines as they stood, verbatim; live successor below:
+  // ok('F1 on Budget two the foot reads "< 1 · Budget one" / "end of Section 2" / "Next · 3 · Budget three >", after her words in the page\'s own scroll, and dissolves with the chrome',
+  // !!f1 && f1.kids.length === 3 && f1.kids[0] === '‹ 1 · Budget one' && f1.kids[1] === 'end of Section 2' && f1.kids[2] === 'Next · 3 · Budget three ›' && f1.inScroll && f1.afterWords && f1.dissolve, f1);
+  ok('F1 [successor] on Budget two the foot reads "< Budget one" / "end of Section 2" / "Budget three >", after her words in the page\'s own scroll, and dissolves with the chrome',
+    !!f1 && f1.kids.length === 3 && f1.kids[0] === '‹ Budget one' && f1.kids[1] === 'end of Section 2' && f1.kids[2] === 'Budget three ›' && f1.inScroll && f1.afterWords && f1.dissolve, f1);
 
   const sQ0 = await app.evalJs(ENTRIES);
   const went = await app.evalJs(press('[data-part-foot] [data-part-go="pm-g-3"]'));

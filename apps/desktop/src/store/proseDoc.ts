@@ -1,0 +1,158 @@
+import { readEscapes, readLead, readMarks, closeMark, type MarkRun } from './markRuns';
+import { chosenParts, type PubAsset, type PubAttach, type PubNote, type PubPart, type PubPlan } from '../reorg/publishingText';
+import { faceForSlug } from './fontRoster';
+
+// HER PROSE AS A DOCUMENT (D7): the one walk Word and the PDF both read (store/proseDocx.ts writes XML from it, store/prosePdf.ts sets it on pages), laid out as the other formats lay it
+// (reorg/publishingText.ts): title, the Plan if she ticked it, each ticked Section under the name she gave it, its footnotes at its end, the endnotes after the last, then what she attached.
+// Her marks are read by the one reader of marks (store/markRuns.ts), the same one the page paints from, so what is not a mark on the page is not one here. Pure: no store, no React.
+
+/** A Section as a document takes it: `plain` for a screenplay, a board or a template that is not prose (its characters go as they are); `face` and `size` are the page's own, when she chose them. */
+export type DocxPart = PubPart & { plain?: boolean; face?: string; size?: number };
+export type DocxAsset = PubAsset & { plain?: boolean };
+
+/** A stretch of one look. `font` and `points` are hers (Word names them; the PDF keeps its own one face). A `\n` or `\t` inside `text` is a break or a tab. */
+export interface Seg { text: string; bold?: boolean; italic?: boolean; underline?: boolean; strike?: boolean; sup?: boolean; sub?: boolean; font?: string; points?: number }
+/** One paragraph: its lines (joined by a break), and what it is. */
+export interface Block {
+  heading?: number;
+  quote?: boolean;
+  /** 1 round, 2 hollow, 3 square */
+  bullet?: 1 | 2 | 3;
+  /** a Plan row: set tight, as a list is */
+  list?: boolean;
+  align?: 'center' | 'right';
+  /** block indents, one per level */
+  block?: number;
+  /** a leading tab, one per level: the first line only */
+  tabs?: number;
+  /** a Plan row's depth */
+  depth?: number;
+  lines: Seg[][];
+}
+
+interface Face { font?: string; points?: number }
+const seg = (text: string, face: Face, more: Omit<Seg, 'text' | 'font' | 'points'> = {}): Seg => ({ text, ...(face.font ? { font: face.font } : {}), ...(face.points != null ? { points: face.points } : {}), ...more });
+
+/** One line's words (its structure already taken off): the marks the reader accepts become the stretch's look, every marker and escape backslash is gone. A note's private marker becomes its raised number. */
+function inline(rest: string, face: Face, labels: ReadonlyMap<string, string>): Seg[] {
+  const marks = readMarks(rest);
+  const opens = new Map<number, MarkRun>(), closes = new Map<number, MarkRun>();
+  for (const r of marks) { opens.set(r.open, r); closes.set(r.close, r); }
+  const escapes = new Set(readEscapes(rest));
+  const on: MarkRun[] = [];
+  const out: Seg[] = [];
+  let text = '';
+  const look = (raised = false): Seg => {
+    const s: Seg = seg('', face);
+    for (const r of on) {
+      if (r.kind === 'font') { if (r.face) s.font = faceForSlug(r.face).name; if (r.points != null) s.points = r.points; }
+      else s[r.kind] = true;
+    }
+    if (raised) { s.sup = true; delete s.sub; }
+    return s;
+  };
+  const flush = () => { if (text) out.push({ ...look(), text }); text = ''; };
+  for (let i = 0; i < rest.length;) {
+    const c = closes.get(i);
+    if (c) { flush(); const at = on.indexOf(c); if (at >= 0) on.splice(at, 1); i += closeMark(c).length; continue; }
+    const o = opens.get(i);
+    if (o) { flush(); on.push(o); i += o.mark.length; continue; }
+    if (rest[i] === '\u0001') {
+      const end = rest.indexOf('\u0002', i);
+      if (end > i) { flush(); const k = labels.get(rest.slice(i + 1, end)); if (k) out.push({ ...look(true), text: k }); i = end + 1; continue; }
+    }
+    if (!escapes.has(i)) text += rest[i];
+    i += 1;
+  }
+  flush();
+  return out;
+}
+
+// the page's text block by block, as the web export reads it (reorg/publishingHtml.ts): a blank line ends a paragraph, lines of one look are one paragraph
+function prose(text: string, face: Face, labels: ReadonlyMap<string, string>): Block[] {
+  const blocks: Array<{ key: string; block: Block; rests: string[] }> = [];
+  let gap = true;
+  for (const line of text.split('\n')) {
+    const lead = readLead(line);
+    const rest = line.slice(lead.length).replace(/\r$/, '');
+    if (!rest.trim() && lead.tokens.every((t) => t.kind === 'tab')) { gap = true; continue; }
+    let tabs = 0, indent = 0, level = 0, bullet: 0 | 1 | 2 | 3 = 0, quote = false, align: 'center' | 'right' | undefined;
+    for (const t of lead.tokens) {
+      if (t.kind === 'tab') tabs += t.text.length;
+      else if (t.kind === 'block') indent += 1;
+      else if (t.kind === 'align-center') align = 'center';
+      else if (t.kind === 'align-right') align = 'right';
+      else if (t.kind === 'quote') quote = true;
+      else if (t.kind === 'heading') level = Math.max(1, Math.min(6, t.text.trim().length));
+      else bullet = t.kind === 'bullet-circle' ? 2 : t.kind === 'bullet-square' ? 3 : 1;
+    }
+    const block: Block = { ...(level ? { heading: level } : {}), ...(quote ? { quote } : {}), ...(bullet && !level ? { bullet } : {}), ...(align ? { align } : {}), ...(indent ? { block: indent } : {}), ...(tabs ? { tabs } : {}), lines: [] };
+    const key = JSON.stringify(block);
+    const prev = blocks[blocks.length - 1];
+    const alone = (b: Block) => !b.heading && !b.bullet;
+    if (!gap && prev && prev.key === key && alone(block)) prev.rests.push(rest);
+    else blocks.push({ key, block, rests: [rest] });
+    gap = false;
+  }
+  return blocks.map((b) => ({ ...b.block, lines: b.rests.map((r) => inline(r, b.block.heading ? { font: face.font } : face, labels)) }));
+}
+
+// text that is not prose: its characters exactly as they are, a blank line between paragraphs
+function literal(text: string, face: Face): Block[] {
+  const t = text.replace(/\r/g, '').replace(/\s+$/, '');
+  return t ? t.split(/\n{2,}/).map((p) => ({ lines: [[seg(p, face)]] })) : [];
+}
+
+// footnotes 1, 2, 3 in the order they are cited across the chosen Sections, endnotes i, ii, iii (reorg/publishingText.ts layNotes' own rule)
+const roman = (n: number): string => { const T: Array<[number, string]> = [[10, 'x'], [9, 'ix'], [5, 'v'], [4, 'iv'], [1, 'i']]; let r = ''; let k = n; for (const [v, s] of T) while (k >= v) { r += s; k -= v; } return r; };
+function numbered(p: DocxPart, counters: { fn: number; en: number }): { labels: Map<string, string>; foot: Array<{ k: string; note: PubNote }>; end: Array<{ k: string; note: PubNote }> } {
+  const notes = p.notes ?? [];
+  const nums = new Map<string, { n: number; k: string; note: PubNote }>();
+  const give = (note: PubNote) => {
+    if (nums.has(note.label)) return;
+    const n = note.endnote ? ++counters.en : ++counters.fn;
+    nums.set(note.label, { n, k: note.endnote ? roman(n) : String(n), note });
+  };
+  for (const m of p.md.matchAll(/\u0001([\w-]+)\u0002/g)) { const note = notes.find((x) => x.label === m[1]); if (note) give(note); }
+  for (const note of notes) give(note);
+  const all = [...nums.values()].sort((a, b) => a.n - b.n);
+  return { labels: new Map([...nums.entries()].map(([l, x]) => [l, x.k])), foot: all.filter((x) => !x.note.endnote), end: all.filter((x) => x.note.endnote) };
+}
+
+const noteBlock = (k: string, note: PubNote, face: Face): Block => ({ lines: [[seg(k, face, { sup: true }), seg(' ', face), ...inline(note.md, face, new Map())]] });
+
+/** The document for the Sections chosen (`ids` null: every one), in the Page's own order. Nothing chosen: null. The arguments are Publish's own. */
+export function proseDoc(title: string | null, parts: readonly DocxPart[], ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null): Block[] | null {
+  const chosen = chosenParts(parts, ids) as DocxPart[];
+  if (chosen.length === 0) return null;
+  const body: Block[] = [];
+  const base = title === null ? 1 : 2;
+  const head = (name: string, level: number, font?: string): Block => ({ heading: Math.min(6, level), lines: [[seg(name, { font })]] });
+  if (title !== null) body.push(head(title, 1));
+  if (plan && plan.rows.length > 0) {
+    body.push(head(plan.label, base));
+    for (const r of plan.rows) body.push({ list: true, ...(r.depth ? { depth: r.depth } : {}), lines: [[seg(`${r.number} ${r.title}`, {})]] });
+  }
+  const counters = { fn: 0, en: 0 };
+  const ends: Block[] = [];
+  for (const p of chosen) {
+    const face = { font: p.face, points: p.size };
+    const n = numbered(p, counters);
+    const words = p.plain ? literal(p.txt, face) : prose(p.md.replace(/\s+$/, ''), face, n.labels);
+    const foot = n.foot.map((x) => noteBlock(x.k, x.note, face));
+    ends.push(...n.end.map((x) => noteBlock(x.k, x.note, face)));
+    const name = p.name.trim();
+    if (words.length === 0 && !name && foot.length === 0) continue;
+    if (name) body.push(head(name, base + Math.max(0, Math.min(2, p.level)), p.face));
+    body.push(...words, ...foot);
+  }
+  body.push(...ends);
+  if (attach && attach.items.length > 0) {
+    body.push(head(attach.label, base));
+    for (const a of attach.items as DocxAsset[]) {
+      body.push(head(a.title, base + 1));
+      body.push(...(a.plain ? literal(a.txt, {}) : prose(a.md.replace(/\s+$/, ''), {}, new Map())));
+    }
+  }
+  return body;
+}

@@ -5,6 +5,7 @@ import { removeFile } from '../files';
 import { saveJournalEntry } from './journal';
 import { getJournalEntry } from './entries';
 import { getSystemKind } from './systemBoards';
+import { mapStroke } from '../ink';
 
 // --- J4 — the Board + the port ---------------------------------------------
 // The Board is a new page species (pageType 'board'): a canvas of positioned
@@ -59,10 +60,7 @@ function strokesBBox(strokes: Stroke[]): { minX: number; minY: number; w: number
 export function renormalizeStrokesForBox(strokes: Stroke[]): { strokes: Stroke[]; aspect: number; bboxW: number } {
   const bbox = strokesBBox(strokes);
   const scale = 1 / bbox.w;
-  const normalized = strokes.map(s => ({
-    ...s,
-    points: s.points.map(p => ({ x: (p.x - bbox.minX) * scale, y: (p.y - bbox.minY) * scale, ...(p.p != null ? { p: p.p } : null) })),
-  }));
+  const normalized = strokes.map(s => mapStroke(s, p => ({ x: (p.x - bbox.minX) * scale, y: (p.y - bbox.minY) * scale })));   // a point keeps its pressure; a shape's ends go with its points
   return { strokes: normalized, aspect: bbox.h / bbox.w, bboxW: bbox.w };
 }
 

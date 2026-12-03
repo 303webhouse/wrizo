@@ -61,3 +61,17 @@
 +   lens?: string;
 # PHONE PHOTOS (MOBILE-B step 4; Fable, Dec 3, 4:22 am): Box.file, one optional file:<id> on a text card, inside boxes; no column.
 +   file?: string;      // kind 'text' — a photo in the file store, `file:<id>` (store/files.ts); her words are its caption. Additive inside `boxes`, absent on every other card (Fable, Dec 3, 4:22 am)
+# VISUAL 1b.1 (VISUAL-B, Dec 3; data D1, ruled yes Nov 23): Stroke.press, written only for a real pen's stroke; inside the same jsonb; no migration.
++   // VISUAL 1b.1 - drawn with a real pen: the line's width follows how hard she pressed (each point's p). Written only for a pen's pen or pencil stroke; absent = the flat line every older stroke is.
++   press?: true;
+# VISUAL 2.4 (VISUAL-B, Dec 3; data D2, ruled yes Nov 23): Stroke.shape, one optional field inside the same jsonb; no migration.
++ // VISUAL 2.4 - a stroke that is a shape says which and where its two ends are (data D2, Nick, Nov 23: still changeable tomorrow). Normalized as points are.
++ export type StrokeShapeKind = 'line' | 'arrow' | 'box' | 'circle' | 'frame';
++ export interface StrokeShape { kind: StrokeShapeKind; a: { x: number; y: number }; b: { x: number; y: number } }
++   // VISUAL 2.4 - a line, arrow, box or circle: its points are made from these ends (store/inkShape.ts), so a client that knows no shapes paints it as ink. Absent on everything drawn freehand.
++   shape?: StrokeShape;
+# VISUAL 2.1 (VISUAL-B, Dec 3; data B1, ruled yes Nov 23): Box.sheet, one optional field inside the Board's boxes jsonb; no migration.
++ // VISUAL 2.1 - a Sheet's fixed shape (data B1, Nick, Nov 23).
++ export type SheetShape = 'page' | 'frame' | 'spread';
++   // VISUAL 2.1 - this ink card is a Sheet of a fixed shape, drawn on when opened large (store/inkSheet.ts). Absent on every other card; her notes are a text card sharing its groupId.
++   sheet?: SheetShape;  // kind 'ink'

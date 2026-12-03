@@ -72,9 +72,12 @@
 .wz-board-ink-sheet{ position:absolute; top:0; left:0; width:100%; height:100%; z-index:99999; pointer-events:none; }
 .wz-board-ink-sheet[data-ink='true']{ pointer-events:auto; touch-action:none; cursor:crosshair; }
 /* a Board is often wider than its window and scrolls: the Undo arrow keeps to the corner she can see. `position` is set on the element, hence the !important (its own top and right become the sticky offsets) */
-.wz-board-ink-sheet > .ink-undo{ position:sticky !important; display:block; width:max-content; margin:4px 4px 0 auto; }
+.wz-board-ink-sheet > :is(.ink-undo, .ink-redo){ position:sticky !important; display:block; width:max-content; margin:4px 4px 0 auto; }
+.wz-board-ink-sheet > .ink-undo{ top:4px; right:4px; }
+.wz-board-ink-sheet > .ink-redo{ top:calc(4px + var(--ink-step, 26px)); right:4px; }
 /* the Page's Undo arrow stands in the right margin, off her words (Fable, Nov 25: the no-overlap rule). `right` is set on the element, hence the !important */
-.wz-ink-sheet > .ink-undo{ left:calc(100% + 6px); right:auto !important; }
+.wz-ink-sheet > :is(.ink-undo, .ink-redo){ position:absolute; left:calc(100% + 6px); top:4px; }
+.wz-ink-sheet > .ink-redo{ top:calc(4px + var(--ink-step, 26px)); }
 /* a Board with ink keeps its drawing inside its own frame: the layer never paints over a drawer or the Tutor */
 .board-canvas-wrap:has(.wz-board-ink-sheet){ isolation:isolate; }
 /* where the margin beside a Board is too narrow for the INK tab (Arbor keeps the Board's width), the drawer lies over the Board at its full width, as the Typewriter's drawer does over the page
@@ -85,11 +88,50 @@
 .wz-ink-fail{ display:flex; flex-direction:column; align-items:flex-start; gap:8px; font-size:12px; line-height:1.5; color:var(--text-mid); }
 .wz-ink-retry{ border-color:var(--ink-border-strong); }
 
+/* VISUAL 1b.3 - Select: its button by the eraser, its two ways under the face line, and Copy / Delete by what it caught */
+.wz-ink-face-line--ink .wz-ink-select, .wz-ink-face-line--ink .wz-ink-eraser{ min-width:22px; padding:0 2px; flex:0 0 auto; }
+.wz-ink-select svg{ display:block; }
+.wz-ink-select[aria-pressed='true'], .wz-ink-shape[aria-checked='true']{ border-color:var(--choice); }
+.wz-ink-shapes{ justify-content:flex-start; }
+/* VISUAL 2.4 - the shapes, under the face while one is in hand and in Studio's own row */
+.wz-ink-forms{ display:flex; flex-wrap:wrap; justify-content:flex-start; gap:4px; }
+.wz-ink-form[aria-pressed='true']{ border-color:var(--choice); }
+.wz-frame-gutter[aria-checked='true']{ border-color:var(--choice); }
+/* VISUAL 2.2: a frame's place in the reading order, the same size on screen however the sheet is scaled; over the drawing, never part of it */
+.wz-frame-no{ position:absolute; margin:calc(6px / var(--wz-k, 1)) 0 0 calc(6px / var(--wz-k, 1)); min-width:calc(22px / var(--wz-k, 1)); height:calc(22px / var(--wz-k, 1)); box-sizing:border-box; padding:0 calc(5px / var(--wz-k, 1)); display:flex; align-items:center; justify-content:center; border-radius:calc(11px / var(--wz-k, 1)); border:calc(1px / var(--wz-k, 1)) solid currentColor; background:var(--card-stock); color:var(--ink-on-card); font-size:calc(13px / var(--wz-k, 1)); font-weight:600; line-height:1; pointer-events:none; user-select:none; z-index:2; }
+.ink-sel-bar{ display:flex; gap:4px; padding:3px; z-index:3; white-space:nowrap; background:var(--desk-ground); border:1px solid var(--ink-border-strong); color:var(--text-mid); pointer-events:auto; }
+
+/* VISUAL 2.7 - Export at the tab's foot: one door like Studio's, then the three papers and the two kinds of file */
+.wz-ink-foot{ margin-top:8px; padding-top:6px; border-top:1px solid var(--ink-border); }
+.wz-ink-export{ display:flex; align-items:center; justify-content:space-between; gap:9px; width:100%; min-height:30px; padding:4px 6px; background:none; border:1px solid transparent; color:inherit; font:inherit; font-size:12px; letter-spacing:.04em; text-align:left; cursor:pointer; }
+.wz-ink-export[aria-expanded='true']{ color:var(--wz-ink-open); border-color:var(--wz-ink-open); }
+.wz-ink-export-body{ display:flex; flex-direction:column; gap:8px; padding:8px 6px 2px; }
+.wz-ink-papers, .wz-ink-export-kinds{ display:flex; flex-wrap:wrap; gap:4px; }
+.wz-ink-paper-choice[aria-checked='true']{ border-color:var(--choice); }
+[data-theme='flux'] .wz-ink-export{ text-transform:uppercase; letter-spacing:.08em; }
+
 /* VISUAL 1a - TOUCH SCREENS ONLY (Fable, Nov 26: the kit's §9, "every tool at least 44 px on a touch screen"). With a mouse nothing here applies. Bigger tools need more lines, so the face's two lines wrap instead of squeezing. */
 @media (pointer: coarse){
-  .wz-ink-tab.wz-ink-tab :is(button, input), .wz-ink-fail .wz-ink-retry, .ink-undo{ min-width:44px; min-height:44px; }
+  .wz-ink-tab.wz-ink-tab :is(button, input), .wz-ink-fail .wz-ink-retry, .ink-undo, .ink-redo, .ink-sel-bar button{ min-width:44px; min-height:44px; }
   /* #138: the Undo arrow stands on the sheet, which is painted smaller while a menu is open (--wz-k under 1): it is sized so that painted it is still 44 */
-  .wz-ink-sheet > .ink-undo{ min-width:max(44px, calc(44px / var(--wz-k, 1))); min-height:max(44px, calc(44px / var(--wz-k, 1))); }
+  .wz-ink-sheet > :is(.ink-undo, .ink-redo){ min-width:max(44px, calc(44px / var(--wz-k, 1))); min-height:max(44px, calc(44px / var(--wz-k, 1))); }
+  .wz-ink-sheet{ --ink-step:calc(max(44px, calc(44px / var(--wz-k, 1))) + 4px); }
+  .wz-board-ink-sheet{ --ink-step:48px; }
   .wz-ink-face-line--brush, .wz-ink-face-line--ink .wz-sliver-inks{ flex-wrap:wrap; }
   .wz-ink-face-line--ink .wz-sliver-inks{ justify-content:flex-start; }
 }
+
+/* VISUAL 2.1 - SHEETS: a sheet opened large, its tools beside it and her notes under it; as a card on the Board it is its drawing made small */
+.board-popup-backdrop.wz-sheet-backdrop{ align-items:center; padding:10px; }
+.wz-sheet-pop{ display:flex; align-items:flex-start; gap:10px; margin:auto; }
+.wz-sheet-tools{ flex:0 0 auto; width:236px; max-height:calc(100vh - 20px); overflow-y:auto; box-sizing:border-box; padding:8px; background:var(--desk-ground); color:var(--text-mid); border:1px solid var(--ink-border-strong); }
+.wz-sheet-main{ background:var(--card-stock); color:var(--ink-on-card); border:1px solid var(--card-hairline); border-top:2px solid var(--accent-rest); box-shadow:0 14px 44px rgba(0,0,0,.5); }
+.wz-sheet-fit{ position:relative; margin:10px 44px 0 12px; }
+.wz-sheet-draw{ position:absolute; top:0; left:0; transform-origin:0 0; background:var(--card-stock); --ink-on-paper:var(--ink-on-card); outline:1px solid var(--card-hairline); touch-action:none; cursor:crosshair; }
+.wz-sheet-draw > :is(.ink-undo, .ink-redo){ position:absolute; left:calc(100% + 4px / var(--wz-k, 1)); top:0; min-width:calc(30px / var(--wz-k, 1)); min-height:calc(30px / var(--wz-k, 1)); }
+.wz-sheet-draw > .ink-redo{ top:calc(34px / var(--wz-k, 1)); }
+.wz-sheet-notes{ box-sizing:content-box; padding:8px 44px 10px 12px; }
+.wz-sheet-notes .board-popup-editor{ min-height:46px; max-height:76px; overflow-y:auto; margin-top:4px; padding:6px 8px; border:1px solid var(--card-hairline); }
+.board-ink-canvas.board-sheet-canvas{ --ink-on-paper:var(--ink-on-card); }
+@media (max-width:720px){ .wz-sheet-pop{ flex-direction:column; align-items:stretch; } .wz-sheet-tools{ width:auto; max-height:34vh; } }
+@media (pointer: coarse){ .wz-sheet-draw > :is(.ink-undo, .ink-redo){ min-width:calc(44px / var(--wz-k, 1)); min-height:calc(44px / var(--wz-k, 1)); } .wz-sheet-draw > .ink-redo{ top:calc(48px / var(--wz-k, 1)); } }

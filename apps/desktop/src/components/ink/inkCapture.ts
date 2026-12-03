@@ -1,5 +1,8 @@
 import type { MutableRefObject } from 'react';
-import { darkSheetInk, inkColor, nearestNib, nibWidth, renderStroke } from '../../store/ink';
+import { darkSheetInk, inkColor, nearestNib, nibWidth, renderStroke, strokeColor, thinStraight } from '../../store/ink';
+import { GUTTER_PX, cutFrames, frameEnd, screenRatio } from '../../store/inkFrame';
+import { roundEnd, shapeStroke } from '../../store/inkShape';
+import { inkToolNow } from './inkTool';
 import type { Stroke, StrokePoint } from '../../types';
 import { inkOriginY, paintBox, paintCommitted, syncCanvas, type InkPen } from '../InkStratum';
 import { inMargin, outsideColumn, paintMargins, paperOf } from './inkMargins';
@@ -12,33 +15,42 @@ export interface CaptureHost {
   committedRef: MutableRefObject<HTMLCanvasElement | null>;
   activeRef: MutableRefObject<HTMLCanvasElement | null>;
   ringRef: MutableRefObject<HTMLDivElement | null>;
+  dotRef: MutableRefObject<HTMLDivElement | null>;
   strokesRef: MutableRefObject<Stroke[]>;
   activeStrokeRef: MutableRefObject<Stroke | null>;
   drawingRef: MutableRefObject<boolean>;
   captureRectRef: MutableRefObject<DOMRect | null>;
   penSeenRef: MutableRefObject<boolean>;
-  undoSnapshotRef: MutableRefObject<Stroke[] | null>;
   penRef: MutableRefObject<InkPen>;
   eraserArmedRef: MutableRefObject<boolean>;
   onCommitRef: MutableRefObject<(next: Stroke[]) => void>;
-  setCanUndo: (v: boolean) => void;
+  stepRef: MutableRefObject<(before: Stroke[], after: Stroke[]) => void>;
 }
 
+// VISUAL 1b.1 - SMOOTHING is done as the points are taken, so nothing already drawn ever moves: a step shorter than this (painted px) is only partly followed, which calms a shaky hand; a longer,
+// deliberate step is taken exactly. The stroke still ends where she lifts.
+const SMOOTH_PX = 12;
+const SMOOTH_MIN = 0.35;
+const SHAPE_MIN_PX = 4;   // VISUAL 2.4: a shape smaller than this was a tap, and draws nothing
+
 export function attachCapture(h: CaptureHost): () => void {
-  const { sheet, committedRef, activeRef, ringRef, strokesRef, activeStrokeRef, drawingRef, captureRectRef, penSeenRef, undoSnapshotRef, penRef, eraserArmedRef, onCommitRef, setCanUndo } = h;
+  const { sheet, committedRef, activeRef, ringRef, dotRef, strokesRef, activeStrokeRef, drawingRef, captureRectRef, penSeenRef, penRef, eraserArmedRef, onCommitRef, stepRef } = h;
 
   // The pointer that started the current stroke, or -1. Per-attach state in a
   // closure, because the listeners below are attached once per permission.
   let activeId = -1;
+  let activeType = '';                      // what that pointer is: a finger's stroke gives way to a pen (a resting hand)
+  let lifted: StrokePoint | null = null;   // where the pointer really is: the stroke's end when she lifts
+  let cutting = false;                     // VISUAL 2.2: the line being drawn is a cut, shown as she drags and never kept
 
-  const normPoint = (e: PointerEvent): StrokePoint => {
+  const normPoint = (e: PointerEvent, press: boolean | undefined): StrokePoint => {
     const rect = captureRectRef.current ?? sheet.getBoundingClientRect();
     const w = rect.width || 1;
     // Normalized by WIDTH on both axes (J8) — the same scale, so a circle
     // stays a circle. y may exceed 1.0 on a page taller than it is wide.
     const point: StrokePoint = { x: (e.clientX - rect.left) / w, y: (e.clientY - rect.top - inkOriginY(sheet, rect)) / w };
-    // pressure is captured but not yet read by the renderer, so a later pressure slice has data [InkStratum §7]
-    if (e.pressure > 0) point.p = Math.round(e.pressure * 1000) / 1000;
+    // VISUAL 1b.1 (data D1): how hard she pressed is kept for a real pen's stroke only (`press`); a mouse or a finger has no true pressure to keep
+    if (press && e.pressure > 0) point.p = Math.round(e.pressure * 1000) / 1000;
     return point;
   };
 
@@ -95,11 +107,24 @@ export function attachCapture(h: CaptureHost): () => void {
     canvas.getContext('2d')?.clearRect(0, 0, box.width, box.height);
   };
 
+  // VISUAL 2.4 - SHAPES: the press is one end and the pointer is the other; the points are made again from the two as she drags. Nothing is smoothed and no pressure is kept.
+  const reshape = (e: PointerEvent) => {
+    const stroke = activeStrokeRef.current;
+    if (!stroke?.shape) return;
+    const { kind, a } = stroke.shape;
+    const to = normPoint(e, false);
+    const b = kind === 'circle' ? roundEnd(a, to) : kind === 'frame' ? frameEnd(a, to, screenRatio(inkToolNow().screen)) : to;
+    activeStrokeRef.current = shapeStroke(stroke, { kind, a, b }, paintBox(sheet, captureRectRef.current ?? undefined).width);
+  };
+
   const onDown = (e: PointerEvent) => {
+    // VISUAL 1b.1 - A RESTING HAND: a pen arriving drops the stroke a finger had begun; a finger arriving during any stroke is the hand, and is ignored
+    if (e.pointerType === 'pen' && drawingRef.current && activeType === 'touch') cancelStroke();
+    if (e.pointerType === 'touch' && drawingRef.current) return;
     if (!draws(e)) return; // falls through to the page — finger scroll
     // The on-sheet ink controls (undo) are real buttons; a press on one is
     // not a stroke. Same guard the Journal carries for its own.
-    if ((e.target as Element | null)?.closest?.('.ink-undo')) return;
+    if ((e.target as Element | null)?.closest?.('.ink-undo, .ink-redo')) return;
     // Keep the pointer off the editable text node entirely: no caret, no
     // selection, and — with the capture-phase intercept firing first — no OS
     // handwriting-to-text, which is the whole point of I0's hardening.
@@ -122,13 +147,16 @@ export function attachCapture(h: CaptureHost): () => void {
     if (ac) { const box = paintBox(sheet, captureRectRef.current); syncCanvas(ac, box.width, box.height); }
     drawingRef.current = true;
     activeId = e.pointerId;   // only THIS pointer may drive or end the stroke
+    activeType = e.pointerType;
+    lifted = null;
     // the toggle is the guaranteed path; the eraser tip (buttons bit 32) is a bonus; the barrel button is left unread [InkStratum §9]
     const hwErase = (e.buttons & 32) !== 0;
     const p = penRef.current;
-    const stroke: Stroke = { points: [normPoint(e)] };
+    const stroke: Stroke = { points: [] };
     if (eraserArmedRef.current || hwErase) {
       // an eraser carries no tip, nib or ink: the geometry is the whole of it [InkStratum §10]
       stroke.eraser = true;
+      cutting = false;
     } else {
       stroke.tip = p.tip;
       // VISUAL 1a.2: a stroke of any size keeps the nearest nib, and her own colour goes in place of the named ink, so a client that reads only the old fields still paints it sensibly
@@ -136,7 +164,13 @@ export function attachCapture(h: CaptureHost): () => void {
       if (p.hex) stroke.hex = p.hex; else stroke.ink = p.ink;
       if (p.size != null && p.size !== nibWidth(p.tip, stroke.nib)) stroke.size = p.size;
       if (p.alpha != null && p.alpha < 1) stroke.alpha = p.alpha;
+      const form = inkToolNow().form;
+      cutting = form === 'cut';
+      if (form) { const at = normPoint(e, false); stroke.shape = { kind: form === 'cut' ? 'line' : form, a: at, b: at }; }
+      else if (e.pointerType === 'pen' && p.tip !== 'marker') stroke.press = true;
     }
+    stroke.points.push(normPoint(e, stroke.press));
+
     activeStrokeRef.current = stroke;
     // best effort only: move and release are heard on window, so a capture that fails or does not reroute can no longer lose a stroke [InkStratum §11]
     try { sheet.setPointerCapture(e.pointerId); } catch { /* best effort */ }
@@ -148,7 +182,18 @@ export function attachCapture(h: CaptureHost): () => void {
     if (!drawingRef.current || e.pointerId !== activeId) return;
     e.preventDefault();
     e.stopPropagation();
-    activeStrokeRef.current?.points.push(normPoint(e));
+    if (activeStrokeRef.current?.shape) { reshape(e); paintActive(); return; }
+    const stroke = activeStrokeRef.current;
+    if (stroke) {
+      const raw = normPoint(e, stroke.press), last = stroke.points[stroke.points.length - 1];
+      // pressure is calmed too, so a nervous sensor does not bead the line
+      if (raw.p != null && last.p != null) raw.p = Math.round((last.p + (raw.p - last.p) * 0.5) * 1000) / 1000;
+      lifted = raw;
+      // an eraser rubs exactly where it is put; ink is calmed
+      const far = Math.hypot(raw.x - last.x, raw.y - last.y) * (captureRectRef.current?.width || 1);
+      const k = stroke.eraser ? 1 : Math.min(1, Math.max(SMOOTH_MIN, far / SMOOTH_PX));
+      stroke.points.push(k >= 1 ? raw : { ...raw, x: last.x + (raw.x - last.x) * k, y: last.y + (raw.y - last.y) * k });
+    }
     paintActive();
   };
 
@@ -164,20 +209,30 @@ export function attachCapture(h: CaptureHost): () => void {
     drawingRef.current = false;
     activeId = -1;
     restoreSheet();
+    reshape(e);
     const stroke = activeStrokeRef.current;
     activeStrokeRef.current = null;
     try { sheet.releasePointerCapture(e.pointerId); } catch { /* */ }
-    if (stroke && stroke.points.length > 0) {
-      const before = strokesRef.current;
-      const next = [...before, stroke];
-      undoSnapshotRef.current = before;   // one level: the array as it stood
+    const ends = stroke?.shape;
+    const tapped = !!ends && Math.hypot(ends.b.x - ends.a.x, ends.b.y - ends.a.y) * (captureRectRef.current?.width || 1) < SHAPE_MIN_PX;
+    // the smoothed line lags a little: it is carried to where she lifted
+    const tail = stroke?.points[stroke.points.length - 1];
+    if (stroke && tail && lifted && Math.hypot(lifted.x - tail.x, lifted.y - tail.y) * (captureRectRef.current?.width || 1) > 0.5) stroke.points.push(lifted);
+    lifted = null;
+    if (stroke?.press) stroke.points = thinStraight(stroke.points, captureRectRef.current?.width ?? 0);
+    const cut = cutting && ends ? ends : null;
+    cutting = false;
+    const before = strokesRef.current;
+    const next = cut ? cutFrames(before, cut.a, cut.b, GUTTER_PX[inkToolNow().gutter] / (paintBox(sheet).width || 1)) : stroke ? [...before, stroke] : before;
+    if (stroke && stroke.points.length > 0 && !tapped && next !== before) {
       strokesRef.current = next;
       paintCommitted(committedRef.current, sheet, next); // paint now — no 1-frame gap
       clearActive();
-      setCanUndo(true);
+      stepRef.current(before, next);   // a step: the array as it stood
       onCommitRef.current(next);
     } else {
       clearActive();
+      if (tapped) paintMargins(sheet, strokesRef.current);
     }
   };
 
@@ -209,7 +264,25 @@ export function attachCapture(h: CaptureHost): () => void {
   // Render-only: bubble-phase, PASSIVE, never intercepts input or changes
   // capture behaviour; positioned imperatively (not React state) so a
   // pointermove never costs a render.
+  const placeDot = (e: PointerEvent) => {
+    // VISUAL 1b.1 - THE DOT: where the stroke will land, the pen's own width and colour; for a pen or a mouse (a finger has no hover), never with the eraser in hand (its ring says that)
+    const dot = dotRef.current;
+    if (!dot) return;
+    if (eraserArmedRef.current || e.pointerType === 'touch') { dot.style.display = 'none'; return; }
+    const rect = sheet.getBoundingClientRect(), box = paintBox(sheet, rect), p = penRef.current;
+    const sc = sheet.offsetWidth > 0 ? rect.width / sheet.offsetWidth : 1;
+    const size = Math.max(3, (p.size ?? nibWidth(p.tip, p.nib)) / (box.scale || 1));
+    dot.style.display = 'block';
+    dot.style.width = `${size}px`;
+    dot.style.height = `${size}px`;
+    dot.style.background = strokeColor({ points: [], ink: p.ink, hex: p.hex }, inkColor(), darkSheetInk(sheet));
+    dot.style.left = `${(e.clientX - rect.left) / (sc || 1)}px`;
+    dot.style.top = `${(e.clientY - rect.top) / (sc || 1)}px`;
+  };
   const onHover = (e: PointerEvent) => {
+    // a pen seen hovering is a pen in the room: the finger's stroke under way was her hand
+    if (e.pointerType === 'pen') { penSeenRef.current = true; if (drawingRef.current && activeType === 'touch') cancelStroke(); }
+    placeDot(e);
     const ring = ringRef.current;
     if (!ring) return;
     if (!eraserArmedRef.current) { ring.style.display = 'none'; return; }
@@ -221,7 +294,7 @@ export function attachCapture(h: CaptureHost): () => void {
     ring.style.left = `${(e.clientX - rect.left) / (sc || 1)}px`;
     ring.style.top = `${(e.clientY - rect.top) / (sc || 1)}px`;
   };
-  const onLeave = () => { const ring = ringRef.current; if (ring) ring.style.display = 'none'; };
+  const onLeave = () => { const ring = ringRef.current; if (ring) ring.style.display = 'none'; if (dotRef.current) dotRef.current.style.display = 'none'; };
 
   // ITEM 126 — WHERE EACH LISTENER LIVES, AND WHY THAT MOVED.
   // The PRESS stays on the sheet: whether a stroke begins is a question about
@@ -240,6 +313,7 @@ export function attachCapture(h: CaptureHost): () => void {
   // INK REACHES THE PAPER'S EDGE (Nov 30): a press in the paper's margins is outside the sheet, so it is heard on the paper
   const paper = paperOf(sheet);
   const onPaperDown = (e: PointerEvent) => { if (inMargin(sheet, e)) onDown(e); };
+  const onPaperHover = (e: PointerEvent) => { if (inMargin(sheet, e)) onHover(e); };
   paper?.addEventListener('pointerdown', onPaperDown, opts);
   window.addEventListener('pointermove', onMove, opts);
   window.addEventListener('pointerup', onUp, opts);
@@ -248,7 +322,12 @@ export function attachCapture(h: CaptureHost): () => void {
   const hoverOpts = { passive: true } as const;
   sheet.addEventListener('pointermove', onHover, hoverOpts);
   sheet.addEventListener('pointerleave', onLeave, hoverOpts);
+  paper?.addEventListener('pointermove', onPaperHover, hoverOpts);
+  paper?.addEventListener('pointerleave', onLeave, hoverOpts);
   return () => {
+    paper?.removeEventListener('pointermove', onPaperHover);
+    paper?.removeEventListener('pointerleave', onLeave);
+    onLeave();
     sheet.removeEventListener('pointerdown', onDown, opts);
     paper?.removeEventListener('pointerdown', onPaperDown, opts);
     window.removeEventListener('pointermove', onMove, opts);

@@ -63,6 +63,7 @@ export const MODULE_PARTS = {
   // the order their lines stood in it
   'components/BoardEditor.tsx': [
     'components/board/geometry.ts', 'components/board/BoardBoxes.tsx', 'components/board/BoardCardPopup.tsx', 'components/BoardEditor.tsx',
+    'components/board/SheetPopup.tsx',   // VISUAL 2.1: a Sheet opened large
     'components/board/useBoardMeasure.ts', 'components/board/useBoardBox.ts', 'components/board/useBoardSave.ts', 'components/board/useBoardReflow.ts',
     'components/board/useRailLinkDrag.ts', 'components/board/useBoardGestures.ts', 'components/board/useBoardKeys.ts',
   ],

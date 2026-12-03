@@ -30,6 +30,14 @@ export const TIP_ICONS: Record<StrokeTip, React.ReactNode> = {
   ),
 };
 
+// Select: a dashed catch with a corner held.
+export const SELECT_ICON: React.ReactNode = (
+  <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden="true">
+    <path d="M2.5 2.5h11v11h-11z" strokeDasharray="3 2" />
+    <path d="M11.5 11.5h4v4h-4z" fill="currentColor" stroke="none" />
+  </svg>
+);
+
 // The eraser, drawn like the tips (Fable, Nov 25: it was a typed character, U+2393, which some machines show as an empty box): a slanted block, its band, and the line it has rubbed.
 export const ERASER_ICON: React.ReactNode = (
   <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden="true">

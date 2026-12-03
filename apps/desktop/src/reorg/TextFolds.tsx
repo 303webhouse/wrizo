@@ -14,7 +14,7 @@ export function TextFold({ k, on, label, children }: { k: string; on: boolean; l
     <div className="reorg-text-fold" data-text-fold-wrap={k}>
       <button type="button" className="reorg-text-fold-btn" data-text-fold={k} aria-expanded={open ? 'true' : 'false'}
         onMouseDown={(e) => e.preventDefault()} onClick={() => setOpen((o) => !o)}>
-        <span>{label}</span><span className="reorg-text-fold-mark" aria-hidden="true">{open ? '▾' : '▸'}</span>
+        <span className="wz-sliver-h reorg-text-fold-word">{label}</span><span className="reorg-text-fold-mark" aria-hidden="true">{open ? '▾' : '▸'}</span>
       </button>
       <div className="reorg-text-fold-body" data-text-fold-body={k} hidden={!open}>{children}</div>
     </div>

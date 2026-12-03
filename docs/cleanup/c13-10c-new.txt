@@ -1456,6 +1456,23 @@ templFInstructor=Instructor
 templFDate=Date
 templFOrganization=Organization
 templFNote=Author Note
+refsTitle=Import References
+refsTyping=Start Typing
+refsPick=Choose a .bib or .ris File
+refsPaste=Or Paste a List
+refsRead=Read the List
+refsNone=There is nothing to read in that.
+refsAsTyped=Kept as you typed them.
+refsCheck=Check this: {fields}
+refsAdd=Add {n}
+refsCancel=Cancel
+refsBoard=References
+refsFAuthors=author
+refsFYear=year
+refsFTitle=title
+refsFContainer=where it appeared
+refsFPublisher=publisher
+refsTooBig=That is too large to import. Use up to 2 MB and 500 entries.
 guideProjPageColumn=Column 1
 guideProjPageSyllabus=Syllabus
 guideProjPageWeek=Week 1
@@ -1702,3 +1719,39 @@ backBoxLast=Last places
 backBoxBoard=the board
 # Flux's own noun for it (Fable, Dec 3 8:55 am)
 backBoxBoard@flux=the circuit
+# VISUAL 1b.3 (VISUAL-B, Dec 3): Select, a tool in the INK tab; plain words in all three themes until Nick and the Wrizors choose.
+inkSelect=Select
+inkSelectBox=Box
+inkSelectLoop=Loop
+inkSelectCopy=Copy
+inkSelectDelete=Delete
+# VISUAL 2.7 (VISUAL-B, Dec 3): Export at the INK tab's foot; the words of ink-tab-plan, the same in all three themes
+inkExport=Export
+inkExportShown=As shown
+inkExportWhite=On white
+inkExportClear=No background
+inkExportPng=PNG
+inkExportPdf=PDF
+# VISUAL 2.4 (VISUAL-B, Dec 3): Shapes in the INK Studio; the words of ink-tab-plan, the same in all three themes
+inkRowShapes=Shapes
+inkShapeLine=Line
+inkShapeArrow=Arrow
+inkShapeBox=Box
+inkShapeCircle=Circle
+# VISUAL 2.1 (VISUAL-B, Dec 3): Sheets; plain words, the same in all three themes
+inkRowSheets=Sheets
+inkSheetPage=Page
+inkSheetFrame=Frame
+inkSheetSpread=Spread
+inkSheetNotes=Notes
+boardSheetOpen=Open
+inkRowFrames=Frames
+inkFrameDraw=Frame
+inkFrameFree=Free
+inkFrameCut=Cut
+inkFrameGutter=Gutter
+inkGutterNarrow=Narrow
+inkGutterMedium=Medium
+inkGutterWide=Wide
+# SCRIPT D7 PDF (Fable, Dec 2, 3:00 am): the prose PDF in the Publish view's Export row
+reorgPubPdf=PDF

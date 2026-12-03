@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { getJournalEntryIncludingDeleted, getTombstonedBox } from '../../store/persistence';
 import { boardDrawerLine } from '../../store/pageHome';
 import { darkSheetInk, inkColor, renderStroke } from '../../store/ink';
+import { SHEET_PX, sheetOf } from '../../store/inkSheet';
 import { decorateMarkdownForCard } from '../../store/draftDecoration';
 import { useLexicon } from '../../store/themeLexicon';
 import { useDeskLexicon } from '../../store/deskLexicon';
@@ -40,6 +41,9 @@ export function BoardInkBox({ box, pageWidthPx }: { box: Box; pageWidthPx: numbe
     const wPx = Math.max(1, box.w * pageWidthPx);
     const hPx = Math.max(1, box.h * pageWidthPx);
     const dpr = window.devicePixelRatio || 1;
+    // VISUAL 2.1: a Sheet's card is its large drawing made small, lines and all
+    const shape = sheetOf(box);
+    const drawW = shape ? SHEET_PX[shape].w : wPx;
     canvas.width = Math.max(1, Math.round(wPx * dpr));
     canvas.height = Math.max(1, Math.round(hPx * dpr));
     const ctx = canvas.getContext('2d');
@@ -49,9 +53,10 @@ export function BoardInkBox({ box, pageWidthPx }: { box: Box; pageWidthPx: numbe
     const root = getComputedStyle(document.documentElement);
     const color = root.getPropertyValue('--ink-stroke').trim() || root.getPropertyValue('--ink-on-paper').trim() || '#1A1206';
     const dark = darkSheetInk(canvas);
-    for (const s of box.strokes ?? []) renderStroke(ctx, s, wPx, color, undefined, dark);
-  }, [box.strokes, box.w, box.h, pageWidthPx]);
-  return <canvas ref={ref} aria-hidden="true" className="board-ink-canvas" style={{ width: '100%', height: '100%', display: 'block' }} />;
+    ctx.scale(wPx / drawW, wPx / drawW);
+    for (const s of box.strokes ?? []) renderStroke(ctx, s, drawW, color, undefined, dark);
+  }, [box.strokes, box.w, box.h, box.sheet, pageWidthPx]);
+  return <canvas ref={ref} aria-hidden="true" className={sheetOf(box) ? 'board-ink-canvas board-sheet-canvas' : 'board-ink-canvas'} style={{ width: '100%', height: '100%', display: 'block' }} />;
 }
 
 // a page-pin reads its entry LIVE each render, deleted-inclusive so a Trash card shows its real title (travel stays live-only); a board-card's drawer line comes from store/pageHome.ts [BoardEditor §5]
