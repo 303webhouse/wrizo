@@ -175,7 +175,8 @@ await withHarness(async (app) => {
   ok('H11 the sheets, their drawing and notes are saved and stand after a reload', sheets(e).length === 2 && sheets(e)[0].strokes.length === 2 && pick(e) === pick(was), { sheets: sheets(e).length, strokes: sheets(e)[0]?.strokes.length });
 
   const themes = [];
-  for (const theme of ['flux', 'arbor']) {
+  // parked (Arbor never ran: 'arbor' is no theme id, its id is 'plateau'): for (const theme of ['flux', 'arbor']) {
+  for (const theme of ['flux', 'plateau']) {
     await app.goto('/');
     await sleep(800);
     const opened = await openBoard(theme);
@@ -202,7 +203,8 @@ await withHarness(async (app) => {
   // Escape is for the Sheet alone: the drawer behind it stays out and the Board stays in ink, so her tool stays in her hand
   const behind = () => run(app, "return { pop: !!document.querySelector('.wz-sheet-pop'), drawer: document.querySelector('.wz-sliver-panel')?.getAttribute('data-open') ?? null, ink: document.querySelector('.wz-board-ink-sheet')?.getAttribute('data-ink') ?? null };");
   const escapes = [];
-  for (const theme of ['machina', 'flux', 'arbor']) {
+  // parked (Arbor never ran: 'arbor' is no theme id, its id is 'plateau'): for (const theme of ['machina', 'flux', 'arbor']) {
+  for (const theme of ['machina', 'flux', 'plateau']) {
     await app.goto('/');
     await sleep(800);
     board = (await openBoard(theme)).board;

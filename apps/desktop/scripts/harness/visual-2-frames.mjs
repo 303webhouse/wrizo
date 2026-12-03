@@ -137,7 +137,8 @@ await withHarness(async (app) => {
   ok('H9 the frames are saved and stand after a reload', after.length === 4 && after.every((x) => x.shape?.kind === 'frame') && JSON.stringify(after) === JSON.stringify(was), { n: after.length });
 
   const themes = [];
-  for (const theme of ['flux', 'arbor']) {
+  // parked (Arbor never ran: 'arbor' is no theme id, its id is 'plateau'): for (const theme of ['flux', 'arbor']) {
+  for (const theme of ['flux', 'plateau']) {
     await app.goto('/');
     await sleep(800);
     board = await openBoard(theme);

@@ -174,7 +174,8 @@ await withHarness(async (app) => {
   ok('H10 the shapes are saved and stand after a reload', before.filter((x) => x.shape).length === 5 && JSON.stringify(after) === JSON.stringify(before), { shapes: after.filter((x) => x.shape).length });
 
   const themes = [];
-  for (const theme of ['flux', 'arbor']) {
+  // parked (Arbor never ran: 'arbor' is no theme id, its id is 'plateau'): for (const theme of ['flux', 'arbor']) {
+  for (const theme of ['flux', 'plateau']) {
     await app.goto('/');
     await sleep(800);
     id = await open(theme);
