@@ -1,6 +1,6 @@
 // THE FILE STORE, HER DEVICE'S HALF, IN A REAL BROWSER (INK): the real canvas that shrinks a picture and the real device box that keeps a file waiting. The server is a stand-in inside the page (as free-write-signed-in.mjs
 // does it): /auth/me answers a signed-in writer, and /api/file keeps what it is sent. The rules are checked browserless in stored-files-client-unit.mjs; the server in apps/server/scripts/stored-files-pg.mjs.
-//   L1  a 4000 x 3000 picture goes up as 2560 x 1920 and under 2 MB
+//   L1  a 4000 x 3000 picture (a camera's JPEG, within the 10 MB she may add) goes up as 2560 x 1920 and under 2 MB; over 10 MB is refused first (the unit check's rule: the first fixture, a 12 MB PNG, met it here)
 //   L2  a JPEG that carries an EXIF block goes up without it (the place a photo was taken does not travel)
 //   L3  a GIF goes up byte for byte
 //   L4  offline it waits on the device through a reload, shows from the device's copy, and goes when the network is back; then its address is /api/file/<id>
@@ -51,9 +51,9 @@ await withHarness(async (app) => {
   await sleep(1500);
   await ev(PAGE + 'null');
 
-  const l1 = await ev(`(async () => { if (!window.wrizoFiles) return { missing: true }; const big = await __draw(4000, 3000, 'image/png'); const r = await wrizoFiles.addFile(big, 'big.png'); const s = __sent().at(-1);
+  const l1 = await ev(`(async () => { if (!window.wrizoFiles) return { missing: true }; const big = await __draw(4000, 3000, 'image/jpeg'); const r = await wrizoFiles.addFile(big, 'big.png'); const s = __sent().at(-1);
     return { ok: r.ok, why: r.why, from: big.size, sent: s ? s.bytes.length : null, type: s && s.type, size: s ? await __sizeOf(s.bytes) : null }; })()`);
-  ok('L1 a 4000 x 3000 picture goes up as 2560 x 1920, under 2 MB', l1.ok === true && l1.sent <= 2 * 1024 * 1024 && String(l1.size) === '2560,1920', l1);
+  ok('L1 a 4000 x 3000 picture goes up as 2560 x 1920, under 2 MB', l1.ok === true && l1.from <= 10 * 1024 * 1024 && l1.sent <= 2 * 1024 * 1024 && String(l1.size) === '2560,1920', l1);
 
   const l2 = await ev(`(async () => { if (!window.wrizoFiles) return { missing: true }; const plain = new Uint8Array(await (await __draw(640, 480, 'image/jpeg')).arrayBuffer());
     const exif = new TextEncoder().encode('Exif\\0\\0MM-TEST-PLACE-39.7392N-104.9903W'); const seg = [0xff, 0xe1, ((exif.length + 2) >> 8) & 255, (exif.length + 2) & 255];
