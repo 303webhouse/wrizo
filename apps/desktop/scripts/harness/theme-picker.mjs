@@ -362,7 +362,9 @@ if (process.env.HARNESS_PARKED === '1') {
   const names = (parkReads.cards || []).map((c) => c.name).join(',');
   pok('PARKED (was "D1: exactly two cards render (Arbor, Flux) - today\'s only built themes, nothing grayed in their place") - Machina\'s build (Oct 23): Machina joined with its own ThemeId and card, in the arc\'s order; live successor: D1 [Machina successor]',
     names.startsWith('Arbor,Machina,Flux'), names);
-  pok('PARKED (was "D1 [Machina successor]: exactly three cards render, Nomad / Volant absent") - VISUAL 2: they stand there, shut; live successor: D1 [tiles successor]', names === 'Arbor,Machina,Flux,Nomad,Volant', names);
+  // PARKED, NOT DELETED (FIX, Dec 3; D11: the greyed tiles are not drawn). The old line, verbatim, then the successor.
+  //>  pok('PARKED (was "D1 [Machina successor]: exactly three cards render, Nomad / Volant absent") - VISUAL 2: they stand there, shut; live successor: D1 [tiles successor]', names === 'Arbor,Machina,Flux,Nomad,Volant', names);
+  pok('PARKED (was "D1 [Machina successor]: exactly three cards render, Nomad / Volant absent") - D11 (Dec 2): the greyed tiles are no longer drawn; live successor: D1 [D11 successor]', names === 'Arbor,Machina,Flux', names);
   pok('PARKED (was "D7: the reduced-motion block ... disables the Flux tick animation" and "D7: the SAME still rules ... tick") - VISUAL 2: the tick is gone; live successors: D7 [tiles successor]', !CSS.includes('wz-theme-plate-tick'), '');
   pok('PARKED (was "D8: a real pointer move onto the Flux card grants a pulse" and "D8: the pulse ends on its own") - VISUAL 2: CHECKPOINT fills instead; live successors: D8 [tiles successor]', !CSS.includes('wz-theme-glitching'), '');
   // eslint-disable-next-line no-console
