@@ -11,6 +11,7 @@
 //   MUT    mutants (a door over the page, one door, a room-aware field, a key that opens with no Ctrl, a glyph outside its box) each turn exactly their own line red.
 // Run: node apps/desktop/scripts/harness/nomad-s2.mjs  ->  "NOMAD-S2 VERIFY: PASS (n checks)" or "NOMAD-S2 VERIFY: FAIL (x of n)".
 import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
@@ -111,6 +112,12 @@ if (doorSrc !== null) {
   ok('F7 every door has a 24 px press area (the sheet\'s .nomad-door is at least 24 by 24)', !!press);
   const layer = read('nomad/DoorsLayer.tsx');
   ok('F8 Distraction Free never hides them: the layer reads the still set from it, and no rule hides a door', !!layer && /distractionFree|STILL_PER_SIDE/.test(layer) && !!css && !/\.nomad-door[^{]*\{[^}]*display\s*:\s*none/.test(css.replace(/\/\*[\s\S]*?\*\//g, '')));
+  // F9 (Fable, Dec 2: "Free Write and Sprint: hide the doors. Those modes are her page and nothing else (#147, #149)"): the app's own quiet mark (flux3/jackIn.ts useWriteQuiet, set by WriteQuiet in Free Write and Sprint, every theme)
+  const hasQuiet = (src) => /import \{[^}]*\buseWriteQuiet\b[^}]*\} from '\.\.\/flux3\/jackIn'/.test(src ?? '') && /const quiet = useWriteQuiet\(\)/.test(src ?? '') && /if \(quiet\) return null;/.test(src ?? '');
+  ok('F9 in Free Write and Sprint (the app\'s quiet modes) no door is drawn: the layer reads useWriteQuiet and returns nothing', hasQuiet(layer));
+  ok('MUT6 a layer that ignores the quiet mark turns F9 red', !hasQuiet((layer ?? '').replace(/useWriteQuiet/g, 'useNothing')));
+  // F10: found by the frames (Dec 2): the stars drew over the open Back menu
+  ok('F10 an open Front or Back menu takes its side of the margin: the layer measures them and keeps the doors clear', !!layer && /\.wz-tutor-panel/.test(layer) && /\.wz-sliver-panel/.test(layer) && /panelRight|panelLeft/.test(layer));
   // mutants
   const m2 = await checkDoors(doorSrc.replace("['left', 'right'] as const", "['left'] as const"));
   ok('MUT2 a field with only a left side turns F2 red', m2.bad.some((b) => /new Page|still set/.test(b)));
@@ -132,14 +139,15 @@ const keysSrc = read('nomad/keys.ts');
 ok('K0 premise: nomad/keys.ts exists', keysSrc !== null);
 if (keysSrc !== null) {
   // the module's one import (the drawer registry) is stubbed: this file's pure functions are what is read here
-  const stubbed = (s) => s.replace(/^import .*$/m, 'const openDrawerNow = () => false;');
+  const stubbed = (s) => s.replace(/^import .*menusDrawers.*$/m, 'const openDrawerNow = () => false;').replace(/^import .*folds.*$/m, 'const foldAll = () => false;');
   const k = await load(stubbed(keysSrc));
   const ev = (key, o = {}) => ({ key, ctrlKey: false, metaKey: false, altKey: false, shiftKey: false, ...o });
   ok('K1 Ctrl+[ is the Front menu and Ctrl+] the Back menu; Cmd does the same on a Mac', k.menuForKey(ev('[', { ctrlKey: true })) === 'left' && k.menuForKey(ev(']', { ctrlKey: true })) === 'right' && k.menuForKey(ev('[', { metaKey: true })) === 'left' && k.menuForKey(ev(']', { metaKey: true })) === 'right');
   ok('K2 nothing else opens one: a bare bracket, Ctrl+/, Ctrl+Alt+[, a letter', ['[', ']'].every((c) => k.menuForKey(ev(c)) === null) && k.menuForKey(ev('/', { ctrlKey: true })) === null && k.menuForKey(ev('[', { ctrlKey: true, altKey: true })) === null && k.menuForKey(ev('a', { ctrlKey: true })) === null);
   const stripped = keysSrc.replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
   const handler = /function onKey\([^)]*\)[^{]*\{([\s\S]*?)\n\}/.exec(stripped);
-  ok('K3 the one key listener returns before any work unless Ctrl or Cmd is held (the typing path pays one test)', !!handler && /^\s*if \(!\(e\.ctrlKey \|\| e\.metaKey\)\) return;/.test(handler[1]));
+  // (was, until S2b: the first statement `if (!(e.ctrlKey || e.metaKey)) return;` - S2b's Esc joins that one test)
+  ok('K3 the one key listener returns before any work unless the key is Escape or Ctrl or Cmd is held (the typing path pays one test)', !!handler && /^\s*if \(e\.key !== 'Escape' && !\(e\.ctrlKey \|\| e\.metaKey\)\) return;/.test(handler[1]));
   ok('K4 it is the only key listener in src/nomad, and it is not capturing or passive-breaking (one addEventListener(\'keydown\'))', (stripped.match(/addEventListener\(\s*'keydown'/g) ?? []).length === 1);
   const mk = await load(stubbed(keysSrc.replace('if (!e.ctrlKey && !e.metaKey) return null;', '')));
   ok('MUT5 a key that opens with no Ctrl turns K2 red', mk.menuForKey(ev('[')) !== null);
@@ -157,6 +165,32 @@ ok('O2 the Front menu (Sliver) and the Back menu (Tutor) each register theirs', 
 // ================= W: NOMAD'S OWN WORDS =================
 const own = read('store/lexicon/overrides/nomad.ts');
 ok('W1 Nomad\'s own words sit in its theme table: Wander, Trek, Reflect, Commune, Share for the five modes', !!own && ['Wander', 'Trek', 'Reflect', 'Commune', 'Share'].every((w) => own.includes(`'${w}'`)) && /modeFreeWrite/.test(own) && /modePublish/.test(own));
+
+// ================= P: THE GENERATED PORT OF THE REORG CHROME (Fable, Dec 2: "the generated port. Yes... the output is committed, and a check fails on drift") =================
+const portCss = read('styles/nomad-reorg-port.css');
+ok('P0 premise: styles/nomad-reorg-port.css exists', portCss !== null);
+if (portCss !== null) {
+  let printed = null;
+  try { printed = execFileSync(process.execPath, [path.join(DESKTOP, 'scripts', 'nomad-reorg-css.mjs')], { encoding: 'utf8', maxBuffer: 1 << 26 }).replace(/\r\n?/g, '\n'); } catch { printed = null; }
+  ok('P1 the committed port is exactly what scripts/nomad-reorg-css.mjs prints (no drift)', printed !== null && printed === portCss);
+  ok('MUT7 a hand-edited port turns P1 red', printed !== null && printed !== portCss + '\n/* hand edit */');
+  const PORT_SCOPE = ":root[data-nomad][data-theme='nomad']";
+  const splitSel = (sel) => { const out = []; let d = 0, c = ''; for (const ch of sel) { if (ch === '(' || ch === '[') d++; if (ch === ')' || ch === ']') d--; if (ch === ',' && d === 0) { out.push(c.trim()); c = ''; } else c += ch; } out.push(c.trim()); return out.filter(Boolean); };
+  const rules = parseRules(portCss);
+  const outside = rules.flatMap((r) => splitSel(r.sel)).filter((s) => !s.startsWith(PORT_SCOPE));
+  ok('P2 every rule of the port sits under Nomad\'s scope (no other theme reads a line)', rules.length > 20 && outside.length === 0, `${rules.length} rules; ${outside.slice(0, 3).join(' | ')}`);
+  const boxes = [], colours = [];
+  for (const r of rules) for (const d of r.body.split(';')) { const k = d.indexOf(':'); if (k < 0) continue; const p = d.slice(0, k).trim().toLowerCase(), v = d.slice(k + 1).trim();
+    if (/^(border(?!-radius)|box-shadow|outline)/.test(p) && !/^(0|none)\b/.test(v)) boxes.push(`${p}: ${v}`);
+    if (/^(color|fill|stroke|background|background-color|background-image)$/.test(p) && /#[0-9a-fA-F]{3,8}\b|\brgba?\(/.test(v) && !/var\(/.test(v)) colours.push(`${p}: ${v}`); }
+  ok('P3 no border, box-shadow or outline and no literal colour survives the port (Nomad has no boxes and its own colours)', boxes.length === 0 && colours.length === 0, boxes.concat(colours).slice(0, 3).join(' | '));
+  // P5: found by the frames (Dec 2): dropping a Machina border left the browser's own button border showing (A-Z, Newest): a visible border becomes `0`, never nothing
+  const gen = await import(new URL('../nomad-reorg-css.mjs', import.meta.url));
+  const fake = gen.generate(() => "[data-theme='machina'] .x button{ border:1px solid #fff; border-top:2px solid var(--a); padding:4px; }");
+  ok('P5 a visible Machina border becomes `border: 0` in the port (the browser\'s own button border must not show through)', /border: 0; border-top: 0; padding: 4px/.test(fake), fake.split('\n').find((l) => l.includes('.x')) ?? '');
+  const mnt = read('nomad/mount.tsx');
+  ok('P4 Nomad\'s mount loads the port, so no other theme ever does', !!mnt && /import '\.\.\/styles\/nomad-reorg-port\.css'/.test(mnt));
+} else for (const n of ['P1', 'MUT7', 'P2', 'P3', 'P4']) ok(`${n} (needs styles/nomad-reorg-port.css)`, false);
 
 const failed = results.filter((r) => !r.pass);
 console.log(failed.length ? `NOMAD-S2 VERIFY: FAIL (${failed.length} of ${results.length})` : `NOMAD-S2 VERIFY: PASS (${results.length} checks)`);

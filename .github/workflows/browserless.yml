@@ -83,6 +83,7 @@ jobs:
             scripts/harness/flux-glow-once.mjs \
             scripts/harness/nomad-s1.mjs \
             scripts/harness/nomad-s2.mjs \
+            scripts/harness/nomad-s2b.mjs \
             scripts/writing-format-proof.mjs \
             scripts/writing-engine-audit.mjs \
             scripts/sync-incremental-pull-proof.mjs \

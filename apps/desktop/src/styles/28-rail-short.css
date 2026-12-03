@@ -19,3 +19,7 @@
 @media (max-width:1600px){
   :root[data-theme='machina'] .desk-frame-host .reorg-top .desk-mode-strip > :is(.desk-mode-tab, .page-plan-door){ padding-left:8px; padding-right:8px; }
 }
+
+/* MACHINA'S FOOT NAMES (Fable, Dec 2, 5:21 pm): "Themes" and "Settings" were about 7 px, a third under the places (14-ink-options.css's foot rule); they take the places' own label size.
+   Arbor and Flux already did. The foot's boxes are held at 44 px or more (above), so the larger word costs a short rail nothing. */
+:root[data-theme='machina'] .desk-frame-strip .wz-strip.wz-reorg-rail .wz-strip-foot .wz-strip-label{ font-size:10.8px; }

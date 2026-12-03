@@ -66,7 +66,11 @@
   background:radial-gradient(ellipse at 50% 100%, var(--nomad-ember-color) 0, rgba(0, 0, 0, 0) 62%);
   opacity:var(--nomad-ember-alpha);
   animation:nomad-breathe 7.5s ease-in-out infinite;
+  will-change:opacity;   /* its breath is the compositor's own layer, never a repaint of the room */
 }
+/* THE EMBER SLEEPS WHILE SHE TYPES (the latency run, Dec 2: its breath kept a frame running under her keys, +5 ms a letter and +9 ms a Space against Machina): it stays lit, and holds its breath
+   while <html data-wz-writing> is on; so do the day crystals' glints. */
+:root[data-nomad][data-theme='nomad'][data-wz-writing='true'] .nomad-ember, :root[data-nomad][data-theme='nomad'][data-wz-writing='true'] .nomad-door::before{ animation-play-state:paused; }
 @keyframes nomad-breathe{ 0%, 100%{ opacity:var(--nomad-ember-alpha); } 50%{ opacity:calc(var(--nomad-ember-alpha) * .72); } }
 @media (prefers-reduced-motion: reduce){
   :root[data-nomad][data-theme='nomad'] .nomad-ember{ animation:none; }
@@ -101,6 +105,10 @@
 :root[data-nomad][data-theme='nomad'] :is(.wz-cascade-panel, .wz-sliver-panel, .wz-tutor-panel, .wz-theme-picker, .desk-rail, .chrome-top, .mode-rail, .desk-frame-strip, .wz-reorg-rail){
   border:0; box-shadow:none;
 }
+
+/* ---------- NO PROGRESS PICTURE YET: THE COUNT LINE ONLY (the S1 brief). The track and the metric word are not drawn; the count ("170 words · p. 1 of 1") stays. S3 brings the sky and the walk. ---------- */
+:root[data-nomad][data-theme='nomad'] .mode-ptrack{ display:none; }
+:root[data-nomad][data-theme='nomad'] .mode-pmetric > span:last-child{ display:none; }
 
 /* ---------- A CHOICE IS THE HAND-STROKED ORANGE UNDERLINE (through the sand filter), never a fill ---------- */
 :root[data-nomad][data-theme='nomad'] :is(.mode-seg button.on, .mode-seg button[aria-pressed='true'], .wz-sliver-mode-btn[aria-pressed='true'], .wz-type-scope[data-on='true']){
@@ -147,3 +155,54 @@
 @media (prefers-reduced-motion: reduce){
   :root[data-nomad][data-theme='nomad'] .nomad-door::before{ animation:none; }
 }
+
+/* ---------- S2b: THE RAIL FOLDS INTO "HERE" (nomad/HereSign.tsx). It folds ONLY while the cairn is on the page (data-nomad-folds), so it is never hidden with no way back. Opening it moves nothing on
+   her page: the rail's column keeps its width. It stands again while data-nomad-here is 'open', or while one of its own buttons holds the focus. ---------- */
+:root[data-nomad][data-theme='nomad'][data-nomad-folds] .wz-reorg-rail{
+  visibility:hidden; opacity:0; translate:0 22px; transition:opacity .25s ease, translate .25s ease, visibility 0s linear .25s;
+}
+:root[data-nomad][data-theme='nomad'][data-nomad-folds][data-nomad-here='open'] .wz-reorg-rail, :root[data-nomad][data-theme='nomad'][data-nomad-folds] .wz-reorg-rail:focus-within{
+  visibility:visible; opacity:1; translate:0 0; transition:opacity .25s ease, translate .25s ease;
+}
+/* "a little scattered, as if by wind" */
+:root[data-nomad][data-theme='nomad'][data-nomad-folds] .wz-reorg-rail .wz-reorg-doors > .wz-strip-item:nth-child(odd){ translate:5px 0; }
+:root[data-nomad][data-theme='nomad'][data-nomad-folds] .wz-reorg-rail .wz-reorg-doors > .wz-strip-item:nth-child(even){ translate:-3px 0; }
+:root[data-nomad][data-theme='nomad'] .nomad-here{
+  position:fixed; left:20px; bottom:12px; z-index:5; display:flex; align-items:center; gap:10px; padding:6px; margin:0; border:0; background:none; cursor:pointer; color:var(--text-hi); transition:opacity .7s ease;
+}
+:root[data-nomad][data-theme='nomad'] .nomad-here svg{ width:30px; height:30px; flex:0 0 auto; }
+:root[data-nomad][data-theme='nomad'] .nomad-here-word{ opacity:0; font:11px/1 var(--font-ui); letter-spacing:.16em; text-transform:uppercase; color:var(--text-mid); white-space:nowrap; transition:opacity .2s ease; }
+:root[data-nomad][data-theme='nomad'] .nomad-here:hover .nomad-here-word, :root[data-nomad][data-theme='nomad'] .nomad-here:focus-visible .nomad-here-word{ opacity:1; }
+:root[data-nomad][data-theme='nomad'][data-wz-writing='true'] .nomad-here{ opacity:.05; }
+
+/* ---------- S2b: THE MODES FOLD INTO THE ONE SHE IS IN, bottom right, with its orange underline; a press, a keyboard focus or a held press blows the others out along the ground (the focus is the
+   fold: no mark, no listener) ---------- */
+:root[data-nomad][data-theme='nomad'][data-nomad-folds] .desk-mode-strip{ position:fixed; right:22px; bottom:12px; z-index:5; display:flex; align-items:center; gap:8px; margin:0; }
+:root[data-nomad][data-theme='nomad'][data-nomad-folds] .desk-mode-strip > .desk-mode-tab[aria-selected='false'], :root[data-nomad][data-theme='nomad'][data-nomad-folds] .desk-mode-strip > .page-plan-door{ display:none; }
+:root[data-nomad][data-theme='nomad'][data-nomad-folds] .desk-mode-strip:focus-within > .desk-mode-tab, :root[data-nomad][data-theme='nomad'][data-nomad-folds] .desk-mode-strip:focus-within > .page-plan-door{ display:inline-flex; }
+:root[data-nomad][data-theme='nomad'][data-wz-writing='true'][data-nomad-folds] .desk-mode-strip{ opacity:.05; }
+@media (prefers-reduced-motion: reduce){
+  :root[data-nomad][data-theme='nomad'] .wz-reorg-rail, :root[data-nomad][data-theme='nomad'] .nomad-here{ transition:none; }
+}
+
+/* ---------- S2b: THE FRONT AND BACK MENUS HAVE NO BOX: they stand on the ground's own colour, a breath behind their glyphs ---------- */
+:root[data-nomad][data-theme='nomad'] .wz-sliver-panel, :root[data-nomad][data-theme='nomad'] .wz-tutor-panel{ background:var(--ink-950); }
+
+/* ---------- THE CHOSEN TEMPLATE IN THE DAY ROOM (Fable, Dec 2: orange text on the sand is about 2:1): ink, with the hand-stroked orange underline and its ink keyline ---------- */
+:root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .wz-template-row[aria-pressed='true']{ position:relative; color:var(--ink-on-paper); background:transparent; border-color:transparent; }
+:root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .wz-template-row[aria-pressed='true'] .wz-template-sketch-page{ stroke:var(--ink-on-paper); }
+:root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .wz-template-row[aria-pressed='true']::after{
+  content:''; position:absolute; left:8px; right:8px; bottom:0; height:3px; pointer-events:none; filter:url(#nomad-sandx);
+  background:linear-gradient(var(--brass), var(--brass)) 0 0 / 100% 2px no-repeat, linear-gradient(var(--nomad-choice-keyline), var(--nomad-choice-keyline)) 0 100% / 100% 1px no-repeat;
+}
+
+/* ---------- the mode she is in carries the hand-stroked orange underline (the app's own tab line gives way to it; by day with its ink keyline) ---------- */
+:root[data-nomad][data-theme='nomad'] .desk-mode-strip .desk-mode-tab{ border-color:transparent; box-shadow:none; }
+:root[data-nomad][data-theme='nomad'] .desk-mode-strip .desk-mode-tab[aria-selected='true']{ position:relative; }
+:root[data-nomad][data-theme='nomad'] .desk-mode-strip .desk-mode-tab[aria-selected='true']::after{
+  content:''; position:absolute; left:3px; right:3px; top:auto; bottom:0; width:auto; height:3px; opacity:1; transform:none; pointer-events:none; filter:url(#nomad-sandx);
+  background:linear-gradient(var(--brass), var(--brass)) 0 0 / 100% 2px no-repeat, linear-gradient(var(--nomad-choice-keyline), var(--nomad-choice-keyline)) 0 100% / 100% 1px no-repeat;
+}
+
+/* the mode she is in stays where she pressed it: the others blow out to its left, so a second press never lands on another door */
+:root[data-nomad][data-theme='nomad'][data-nomad-folds] .desk-mode-strip > .desk-mode-tab[aria-selected='true']{ order:10; }

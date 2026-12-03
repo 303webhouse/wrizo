@@ -1,5 +1,7 @@
 import ReactDOM from 'react-dom/client';
+import '../styles/nomad-reorg-port.css';
 import '../styles/nomad-v1.css';
+import '../styles/nomad-glyphs.css';
 import { subscribeTheme } from '../store/theme';
 import { prefersReducedMotion } from '../store/ambianceDial';
 import { distractionFree } from '../store/flourish';
@@ -7,6 +9,7 @@ import { horizonColor, horizonHeight } from './horizon';
 import { initRoom, readRoom } from './room';
 import { isNomad } from './flag';
 import { DoorsLayer } from './DoorsLayer';
+import { HereSign } from './HereSign';
 import { initKeys } from './keys';
 
 // NOMAD'S ROOM, drawn once on its own layer (Fable's build brief S1; Nick, Dec 1: Nomad is built behind a hidden switch). Loaded by main.tsx when Nomad is the theme at boot or the first time she
@@ -25,7 +28,7 @@ const host = document.createElement('div');
 host.id = 'nomad-room';
 host.setAttribute('aria-hidden', 'true');
 // the sand filter (nomad-rc3.html's #sandx: fractal noise, displaced) for the hand-stroked underline; the SVG is empty of shapes and zero-sized
-host.innerHTML = '<svg width="0" height="0" focusable="false"><defs><filter id="nomad-sandx"><feTurbulence type="fractalNoise" baseFrequency="0.008 0.016" numOctaves="2" seed="4" /><feDisplacementMap in="SourceGraphic" scale="3.4" /></filter></defs></svg><div class="nomad-horizon"></div><div class="nomad-ember"></div>';
+host.innerHTML = '<svg width="0" height="0" focusable="false"><defs><filter id="nomad-sandx"><feTurbulence type="fractalNoise" baseFrequency="0.008 0.016" numOctaves="2" seed="4" /><feDisplacementMap in="SourceGraphic" scale="3.4" /></filter><filter id="nomad-sand"><feTurbulence type="fractalNoise" baseFrequency="0.014 0.026" numOctaves="2" seed="11" /><feDisplacementMap in="SourceGraphic" scale="2.2" /></filter></defs></svg><div class="nomad-horizon"></div><div class="nomad-ember"></div>';
 document.body.appendChild(host);
 
 const nowMinutes = (): number => { const d = new Date(); return d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60; };
@@ -43,7 +46,7 @@ setInterval(tick, 30000);
 const doorsHost = document.createElement('div');
 doorsHost.id = 'nomad-doors';
 document.body.appendChild(doorsHost);
-ReactDOM.createRoot(doorsHost).render(<DoorsLayer />);
+ReactDOM.createRoot(doorsHost).render(<><DoorsLayer /><HereSign /></>);   // S2b: "Here", the cairn the rail folds into (nomad/HereSign.tsx)
 initKeys();
 // a Page opening lets the horizon catch up, in reduced motion and in Distraction Free (an act of departure, not writing)
 window.addEventListener('hashchange', () => { if (/^#\/page\//.test(location.hash)) { painted = true; paintHorizon(); } });
