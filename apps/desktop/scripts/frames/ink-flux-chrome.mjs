@@ -20,7 +20,7 @@ async function many(app) {
   await sleep(500);
 }
 async function sources(app) {
-  await app.evalJs(`(() => { const W = window; for (let i = 1; i <= 8; i++) { const id = 'res-' + i; W.wrizoCreateJournalPage({ id, text: 'A source with a rather long name about railway timetables, number ' + i + '\nwords', createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'loose' }); W.wrizoPatchEntry(id, { pageSettings: { kind: 'research' } }); W.wrizoAddPageLink('fl-1', { bEntryId: id }); } W.wrizoFlushNow(); return true; })()`);
+  await app.evalJs(`(() => { const W = window; for (let i = 1; i <= 8; i++) { const id = 'res-' + i; W.wrizoCreateJournalPage({ id, text: 'A source with a rather long name about railway timetables, number ' + i + '\\nwords', createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'loose' }); W.wrizoPatchEntry(id, { pageSettings: { kind: 'research' } }); W.wrizoAddPageLink('fl-1', { bEntryId: id }); } W.wrizoFlushNow(); return true; })()`);
   await sleep(500);
 }
 // the reorg is asked for in the URL: the frames job serves the bundle with the harness's reorg-off flag, which the URL overrides
@@ -58,5 +58,7 @@ export default {
   // the Search panel with results, a found word on the page
   'ink-search': async (app, ctx) => { await openPage(app, ctx); await press(app, '[data-top-search]'); await app.evalJs("document.querySelector('.reorg-search-field input')?.focus(); null"); await app.type('river'); await sleep(1400); },
   // a Board's column view (Sequence)
+  // a Board with several columns (the column view's left edge)
+  'ink-board-lanes': async (app, ctx) => { await seed(app); await app.evalJs(`(() => { const W = window; const card = (n, lane) => ({ id: 'c' + n, kind: 'text', x: 0.05, y: 0.05, w: 0.25, h: 0.1, z: n, text: 'A card with a longer first line about the mill and the river, number ' + n, laneId: lane }); const lanes = [1, 2, 3, 4, 5, 6, 7].map((i) => ({ id: 'l' + i, title: 'Cards ' + i })); W.wrizoCreateJournalPage({ id: 'fl-lanes', text: 'Wide circuit', createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'loose', pageType: 'board', boxes: [...lanes.map((l, i) => card(i + 1, l.id)), { id: 'm1', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, lanes }] }); W.wrizoFlushNow(); return true; })()`); await app.evalJs(`history.replaceState(null, '', '/?reorg=1&flux3=1#/page/fl-lanes'); null`); await app.reload(); await app.waitFor(`!!document.querySelector('.board-box .board-text') && !document.querySelector('.wz-splash')`, { label: 'the Board', timeout: 20000 }); await sleep(1600); await press(app, '.show-as-btn[data-view="storyboard"]', 1800); },
   'ink-board-seq': async (app, ctx) => { await openPage(app, ctx, 'fl-c'); await press(app, '.show-as-btn[data-view="storyboard"]', 1500); },
 };
