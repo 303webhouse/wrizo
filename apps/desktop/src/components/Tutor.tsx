@@ -36,6 +36,8 @@ import { reorgFor, themeHas } from '../reorg/themeGate';
 import { isJournalPage } from '../reorg/railData';
 import { usePublishing } from '../reorg/publishPick';
 import { useNoAi } from '../store/noAi';
+import { asksWhereItWent } from '../store/recentlySaved';
+import { RecentlySaved } from './tutor/RecentlySaved';
 import { clearTalk, exchangeIds, exchangeText, holdTalk, isKept, routeMessage, setVisitCursor, subscribeTalk, talkVersion, threadOf, visitCursor } from '../store/tutorTalk';
 import type { TutorMessage } from '../types';
 import { FeedbackLenses } from '../reorg/backMenu/LensPanel';
@@ -290,6 +292,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText 
   // reason `status` isn't: it describes what just happened, not a
   // standing page property.
   const [deltaTruncated, setDeltaTruncated] = useState(false);
+  const [lostOn, setLostOn] = useState<string | null>(null);   // the Page on which her last typed ask was where something went (B3: the app's own list, drawn below the answer)
   // TU5 S3 — the book's Bible: writer-authored facts read off the project
   // record (reactive via the store's own subscribe seam). The gate is
   // `entry.projectId` — a loose/journal page has none, so the section below
@@ -826,6 +829,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText 
   const send = async () => {
     const text = composerText.trim();
     if (!text || sending) return;
+    setLostOn(asksWhereItWent(text) ? entry.id : null);   // read here, on this device: a new blank page may be where she asks it, and what is sent is unchanged
     // an unborn surface refuses a send out loud and keeps the composer's text: a chat message must not birth the row [Tutor §30]
     if (isUnborn(entry.id)) { setStatus('unborn'); return; }
     setComposerText('');
@@ -1057,6 +1061,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText 
               )}
               {status === 'unborn' && <div className="wz-tutor-convo-status">{t('tutorConversationUnborn')}</div>}
               {sending && <div className="wz-tutor-convo-status">{t('tutorConversationSending')}</div>}
+              {lostOn === entry.id && !sending && <RecentlySaved hereId={entry.id} searchDoor={back} />}
               {deltaTruncated && <div className="wz-tutor-convo-status">{t('tutorDeltaTruncated')}</div>}
               {selectionTruncated && <div className="wz-tutor-convo-status">{t('tutorSelectionTruncated').replace('{n}', () => String(selectionSentWords))}</div>}
               {/* the Free Write roster mounts in the shared chip row above the composer; absent outright in Draft, on screenplay and on a board [Tutor §39] */}

@@ -228,6 +228,7 @@
 .wz-tutor-frag-item{ background:none; border:0; color:var(--text-mid); text-align:left;
   font-family:var(--font-ui); font-size:13px; cursor:pointer; padding:6px 4px; transition:.15s; }
 .wz-tutor-frag-item:hover{ color:var(--text-hi); background:var(--ink-800); }
+.wz-tutor-recent-meta{ display:block; font-size:11px; color:var(--text-low); }
 /* TU5 S3 — the book's Bible section. Writer-authored facts, a plain add input,
    per-fact edit/delete. Nothing brass at rest: the edit/delete controls are
    text-scale quiet buttons (background:none, no border — the dock toggle

@@ -1102,6 +1102,9 @@ export const CANONICAL_CHROME = {
   tutorSaveToPlan: 'To the Plan',
   tutorSaveToSources: 'To Sources',
   tutorSavedNote: 'Saved.',
+  // TUTOR-B (B3 part 2; Fable, Dec 2, 11:14 pm): "Recently saved" under the Tutor's answer, and its line about Search
+  tutorRecentTitle: 'Recently saved',
+  tutorRecentSearch: 'Not here? {search}, at the top of this menu, looks through your writing. Choose {all}.',
   tutorYouName: 'You',
   settingsRailNames: 'Rail names',
   settingsNoAiNote: 'When this is on, none of your words go to any AI, and its buttons are gone.',

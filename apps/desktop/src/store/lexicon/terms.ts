@@ -213,6 +213,8 @@ export type DeskTermId =
   | 'settingsDeleteAccount' | 'settingsDeleteWhat' | 'settingsDeleteKeep' | 'settingsDeleteBusy'
   // TUTOR-B D6 (PANEL, Nick, Dec 1, 2:10 pm): Settings' "No AI" switch
   | 'settingsNoAi' | 'settingsNoAiNote' | 'settingsRailNames'
+  // TUTOR-B (B3 part 2; Fable, Dec 2, 11:14 pm): "Recently saved" under the Tutor's answer, and its line about Search
+  | 'tutorRecentTitle' | 'tutorRecentSearch'
   // TUTOR-B (Nick, Dec 1, 3:26 pm; Fable, Dec 2, 5:03 am): the AI's history, kept feedback and saving a talk
   | 'tutorKeptMark' | 'tutorKeptDelete' | 'tutorSaveTalk' | 'tutorSaveToPlan' | 'tutorSaveToSources' | 'tutorSavedNote' | 'tutorYouName'
   | 'settingsAskBeforeDelete' | 'toastCardDeleted' | 'toastCardRestored' | 'trashCardBadge'
