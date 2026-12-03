@@ -88,13 +88,13 @@ async function roundTrip(mutate) {
   const sync = loadSync(db, mutate);
   const pushed = await sync({ lastSyncAt: null, push: { journalEntries: [page, board] }, pull: false });
   const pulled = await sync({ lastSyncAt: null, push: {} });
-  const back = (id) => (pulled.body?.journalEntries ?? []).find((e) => e.id === id) ?? {};
+  const back = (id) => (pulled.body?.pull?.journalEntries ?? []).find((e) => e.id === id) ?? {};
   return { pushed, pulled, page: back('p1'), board: back('b1') };
 }
 
 try {
   const r = await roundTrip();
-  ok('S1 the push is taken, nothing refused', r.pushed.status === 200 && !r.pushed.body.rejected && r.pulled.status === 200, { pushed: r.pushed.body.rejected ?? null, status: [r.pushed.status, r.pulled.status] });
+  ok('S1 the push is taken, nothing refused, and both come back', r.pushed.status === 200 && !r.pushed.body.rejected && r.pulled.status === 200 && r.page.id === 'p1' && r.board.id === 'b1', { pushed: r.pushed.body.rejected ?? null, status: [r.pushed.status, r.pulled.status], back: [r.page.id ?? null, r.board.id ?? null] });
   ok("S2 a Page's strokes come back whole: press, shape, letter", isDeepStrictEqual(r.page.strokes, page.strokes), r.page.strokes ?? 'none');
   ok("S3 a Board's own ink comes back whole", isDeepStrictEqual(r.board.strokes, board.strokes), r.board.strokes ?? 'none');
   ok('S4 ink cards come back whole: sheet (page, frame, spread) and the strokes inside', isDeepStrictEqual(r.board.boxes, board.boxes), r.board.boxes ?? 'none');
@@ -107,7 +107,9 @@ try {
       .replace(boxes, 'JSON.stringify(e.boxes?.map((b: any) => ({ ...b, sheet: undefined })) ?? null)');
   };
   const m = await roundTrip(lossy);
-  ok('S5 the same check fails on a server that drops those fields', !isDeepStrictEqual(m.page.strokes, page.strokes) && !isDeepStrictEqual(m.board.strokes, board.strokes) && !isDeepStrictEqual(m.board.boxes, board.boxes), { strokes: m.page.strokes?.[0] ?? null });
+  // the records must be there with the fields gone: an empty answer would prove nothing
+  const found = m.page.strokes?.length === 3 && m.board.strokes?.length === 2 && m.board.boxes?.length === 3;
+  ok('S5 the same check fails on a server that drops those fields', found && !m.page.strokes[0].press && !isDeepStrictEqual(m.page.strokes, page.strokes) && !isDeepStrictEqual(m.board.strokes, board.strokes) && !m.board.boxes[0].sheet && !isDeepStrictEqual(m.board.boxes, board.boxes), { found, strokes: m.page.strokes?.[0] ?? null });
 } catch (err) {
   ok('S0 the server handler loads and answers', false, String(err?.stack || err).slice(0, 600));
 } finally {
