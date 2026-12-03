@@ -905,7 +905,7 @@ export type DeskTermId =
   | 'refsTitle' | 'refsTyping' | 'refsPick' | 'refsPaste' | 'refsRead'
   | 'refsNone' | 'refsAsTyped' | 'refsCheck' | 'refsAdd' | 'refsCancel'
   | 'refsBoard' | 'refsFAuthors' | 'refsFYear' | 'refsFTitle' | 'refsFContainer'
-  | 'refsFPublisher'
+  | 'refsFPublisher' | 'refsTooBig'
   | 'guideProjPageColumn' | 'guideProjPageSyllabus' | 'guideProjPageWeek' | 'guideProjPagePilot'
   | 'guideProjPageSampleChapter' | 'guideProjBoardSourceMap' | 'guideProjBoardFactCheck' | 'guideProjBoardCollectionOrder'
   | 'guideProjBoardImageBank' | 'guideProjBoardFromMyPages' | 'guideProjBoardInterviewNotes' | 'guideProjBoardBusinessProposal'

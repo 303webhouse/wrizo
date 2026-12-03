@@ -33,6 +33,12 @@ export type RefField = 'authors' | 'year' | 'title' | 'container' | 'publisher';
 const empty = (): Reference => ({ kind: 'other', authors: [], editors: [], year: '', month: '', day: '', title: '', container: '', database: '', publisher: '', volume: '', issue: '', pages: '', doi: '', url: '' });
 const one = (s: string): string => s.replace(/\s+/g, ' ').trim();
 
+// A HUGE FILE MUST NOT FREEZE HER PAGE (Fable, Dec 3, 7:51 am): over 2 MB or over 500 entries is refused, whole, with a plain line. The readers below look no further back than a field name's length and never
+// across a run of lines, so a strange file is read in a time that grows with its size and no faster.
+export const LIMIT_BYTES = 2 * 1024 * 1024;
+export const LIMIT_ENTRIES = 500;
+export const tooMuch = (bytes: number, entries: number): boolean => bytes > LIMIT_BYTES || entries > LIMIT_ENTRIES;
+
 // ---------------------------------------------------------------- names
 
 /** "Family, Given" or "Given Family" (an organisation written in braces keeps its whole name as the family). */
@@ -121,7 +127,7 @@ export function parseBibtex(text: string): Reference[] {
     if (type === 'comment' || type === 'preamble' || type === 'string') continue;
     const body = whole.value;
     const fields: Record<string, string> = {};
-    const field = /([a-zA-Z][\w-]*)\s*=\s*/g;
+    const field = /([a-zA-Z][\w-]{0,60})\s*=\s*/g;
     let f: RegExpExecArray | null;
     while ((f = field.exec(body))) {
       const v = readValue(body, f.index + f[0].length);
@@ -191,7 +197,7 @@ export function parseRis(text: string): Reference[] {
 
 /** What a picked file is, by what it holds (a `.txt` of RIS or BibTeX reads as what it is); null for neither. */
 export function readReferences(text: string): Reference[] | null {
-  if (/^\s*TY {1,2}- /m.test(text)) return parseRis(text);
+  if (/^[ \t]*TY {1,2}- /m.test(text)) return parseRis(text);
   if (/@[a-zA-Z]+\s*\{/.test(text)) return parseBibtex(text);
   return null;
 }

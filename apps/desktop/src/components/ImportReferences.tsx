@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useDeskLexicon, type DeskTermId } from '../store/deskLexicon';
-import { cardText, layOut, pastedEntries, readReferences, sortKey, type LayoutStyle, type RefField } from '../store/references';
+import { LIMIT_BYTES, cardText, layOut, pastedEntries, readReferences, sortKey, tooMuch, type LayoutStyle, type RefField } from '../store/references';
 
 // IMPORT REFERENCES (PRESETS-B; Fable accepted the plan Dec 2, 11:14 pm, items 9 and 10). A sheet over the page: she picks a .bib or .ris file, or pastes; code reads it (store/references.ts: no AI, nothing sent
 // anywhere) and lists each entry laid out in her style. NOTHING IS WRITTEN until she says which entries to add.
@@ -24,9 +24,16 @@ export function ImportReferences({ style, onAdd, onClose }: { style: LayoutStyle
   const [pasted, setPasted] = useState('');
   const [read, setRead] = useState<{ items: RefItem[]; asTyped: boolean } | null>(null);
   const [off, setOff] = useState<ReadonlySet<number>>(new Set());
+  const [refused, setRefused] = useState(false);   // too large: nothing of it is listed or written
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => { box.current?.focus({ preventScroll: true }); }, []);
-  const take = (text: string) => { setRead(itemsOf(text, style)); setOff(new Set()); };
+  // the size is asked BEFORE anything is read, the count before anything is listed (store/references.ts)
+  const take = (text: string) => {
+    if (text.length > LIMIT_BYTES) { setRefused(true); return; }
+    const next = itemsOf(text, style);
+    if (tooMuch(text.length, next.items.length)) { setRefused(true); return; }
+    setRefused(false); setRead(next); setOff(new Set());
+  };
   const chosen = read ? read.items.filter((_, i) => !off.has(i)) : [];
   // in the body, so no scaled or scrolled box around the page holds it
   return createPortal(
@@ -35,9 +42,10 @@ export function ImportReferences({ style, onAdd, onClose }: { style: LayoutStyle
         <div className="wz-refs-head">{t('refsTitle')}</div>
         {!read && (
           <>
+            {refused && <p className="wz-refs-note" data-refs-refused="" role="alert">{t('refsTooBig')}</p>}
             <label className="wz-refs-file">
               <span>{t('refsPick')}</span>
-              <input type="file" accept=".bib,.ris,.txt" data-refs-file="" onChange={(e) => { const f = e.target.files?.[0]; if (f) void f.text().then(take); }} />
+              <input type="file" accept=".bib,.ris,.txt" data-refs-file="" onChange={(e) => { const f = e.target.files?.[0]; if (!f) return; if (f.size > LIMIT_BYTES) { setRefused(true); return; } void f.text().then(take); }} />
             </label>
             <textarea className="wz-refs-paste" data-refs-paste="" rows={6} spellCheck={false} aria-label={t('refsPaste')} placeholder={t('refsPaste')} value={pasted} onChange={(e) => setPasted(e.target.value)} />
             <div className="wz-refs-acts">

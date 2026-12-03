@@ -9,6 +9,8 @@
 //   PASTE     a pasted list is kept line for line, as typed
 //   STYLE     no style guide lays out as MLA; AP has no list
 //   PURE      the module reads and writes nothing: no store, no network
+//   LIMIT     over 2 MB or over 500 entries is refused (Fable, Dec 3, 7:51 am: "a huge file must not freeze her page")
+//   FAST      a long word with no "=" and a long run of blank lines are read at once, not in a time that grows with the square of their length
 // VERIFY: the verdict line at the foot (REORG-REFERENCES-UNIT VERIFY).
 // Run: node scripts/harness/reorg-references-unit.mjs   (from apps/desktop)
 import fs from 'node:fs';
@@ -114,6 +116,18 @@ const LAWS = {
     const [a, b] = R.parseRis(RIS);
     return [J(got) === J(['mla', 'apa', 'mla', 'chicago', null]) && R.sortKey(b) < R.sortKey(a) && R.cardText(b) === 'Dock rules\nMarsh, Ada\n2017\nQuay Press', J({ got, card: R.cardText(b) })];
   },
+  LIMIT: (R) => {
+    const ok = R.LIMIT_BYTES === 2 * 1024 * 1024 && R.LIMIT_ENTRIES === 500 && R.tooMuch(R.LIMIT_BYTES, 500) === false && R.tooMuch(R.LIMIT_BYTES + 1, 1) === true && R.tooMuch(10, 501) === true;
+    return [ok, J({ b: R.LIMIT_BYTES, n: R.LIMIT_ENTRIES })];
+  },
+  FAST: (R) => {
+    const t0 = Date.now();
+    const a = R.parseBibtex('@book{x, ' + 'a'.repeat(20000) + ' }');
+    const t1 = Date.now();
+    const b = R.readReferences('\n'.repeat(20000) + 'words');
+    const t2 = Date.now();
+    return [Array.isArray(a) && b === null && t1 - t0 < 150 && t2 - t1 < 150, J({ bib: t1 - t0, blank: t2 - t1 })];
+  },
   PURE: (R, src) => { const hit = /localStorage|sessionStorage|indexedDB|fetch\(|XMLHttpRequest|document\.|window\.|from 'react|persistence/.exec(src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '')); return [!hit && src.length > 0, hit ? hit[0] : '']; },
 };
 
@@ -130,6 +144,9 @@ const MUTANTS = [
   ['a missing year is invented', 'NOTHING', sub("dateText(r, style) : r.year}).` : '(n.d.).';", "dateText(r, style) : r.year}).` : '(2026).';")],
   ['a pasted line is restyled', 'PASTE', sub('.map((l) => l.trim()).filter(Boolean);\n', ".map((l) => l.trim().replace(/\\.$/, '')).filter(Boolean);\n")],
   ['AP is laid out', 'STYLE', sub("(style === 'ap' ? null :", "(style === 'ap' ? 'apa' :")],
+  ['a file twice the size is let in', 'LIMIT', sub('export const LIMIT_BYTES = 2 * 1024 * 1024;', 'export const LIMIT_BYTES = 4 * 1024 * 1024;')],
+  ['the entry count is not checked', 'LIMIT', sub('bytes > LIMIT_BYTES || entries > LIMIT_ENTRIES', 'bytes > LIMIT_BYTES')],
+  ['a field name may be any length again', 'FAST', sub('([a-zA-Z][\\w-]{0,60})', '([a-zA-Z][\\w-]*)')],
   ['the module fetches a detail', 'PURE', sub('const empty = (): Reference =>', "void fetch('https://example.org');\nconst empty = (): Reference =>")],
 ];
 

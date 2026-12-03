@@ -5,6 +5,7 @@
 //   R3  one entry unticked, "Add 1" writes the other into the Section (hanging-indent list), and a Board "References" with that one card is linked to the Page as a Source; a reload keeps both
 //   R4  a pasted plain list is said to be kept as typed, and its lines are written exactly
 //   R5  Start Typing puts the buttons away and writes nothing; AP offers nothing
+//   R6  a list of more than 500 entries is refused with a plain line: nothing is listed and nothing is written (Fable, Dec 3, 7:51 am)
 // Run (the Actions harness):  node apps/desktop/scripts/harness/reorg-import-references-live.mjs
 import { withHarness } from '../runtime-verify.mjs';
 
@@ -14,7 +15,7 @@ const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); c
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const q = (s) => JSON.stringify(s);
 
-const IDS = ['ir-apa', 'ir-list', 'ir-type', 'ir-ap'];
+const IDS = ['ir-apa', 'ir-list', 'ir-type', 'ir-ap', 'ir-big'];
 const BIB = '@book{vale2020, author={Vale, Mira}, title={Dock rules}, publisher={Quay Press}, year={2020}}\n@article{cole, author={Ben Cole}, title={Tides}, journal={Harbour Studies}}';
 const LIST = 'Vale, Mira. Dock rules, my own words.\n\nCole, Ben (2019) tides';
 const BUTTONS = "[...document.querySelectorAll('[data-title-templates] [data-template-pick]')].map((b) => b.getAttribute('data-template-pick')).join('|')";
@@ -80,9 +81,15 @@ await withHarness(async (app) => {
   await open(app, 'ir-ap');
   const b6 = await app.evalJs(BUTTONS);
   ok('R5 Start Typing puts the buttons away and writes nothing; AP offers nothing', b5 === '' && !!e5 && e5.text === '' && e5.boards.length === 0 && b6 === '', { b5, e5, b6 });
+
+  await open(app, 'ir-big');
+  await click(app, '[data-template-pick="import"]');
+  await paste(app, Array.from({ length: 501 }, (_, i) => 'Entry number ' + i).join('\n'));
+  const v7 = await app.evalJs("({ refused: (document.querySelector('[data-refs-refused]') || {}).textContent || null, items: document.querySelectorAll('[data-refs-item]').length, add: !!document.querySelector('[data-refs-add]') })"), e7 = await app.evalJs(ENTRY('ir-big'));
+  ok('R6 a list of more than 500 entries is refused with a plain line: nothing listed, nothing written', !!v7.refused && /too large/.test(v7.refused) && v7.items === 0 && !v7.add && !!e7 && e7.text === '' && e7.boards.length === 0, { v7, e7 });
   return checks;
 });
 
 const passed = checks.filter((c) => c.pass).length;
-console.log(passed === checks.length && checks.length === 5 ? `\nREORG-IMPORT-REFERENCES-LIVE VERIFY: PASS (${checks.length} checks)` : `\nREORG-IMPORT-REFERENCES-LIVE VERIFY: FAIL - ${checks.length - passed}/${checks.length} failed`);
-process.exit(passed === checks.length && checks.length === 5 ? 0 : 1);
+console.log(passed === checks.length && checks.length === 6 ? `\nREORG-IMPORT-REFERENCES-LIVE VERIFY: PASS (${checks.length} checks)` : `\nREORG-IMPORT-REFERENCES-LIVE VERIFY: FAIL - ${checks.length - passed}/${checks.length} failed`);
+process.exit(passed === checks.length && checks.length === 6 ? 0 : 1);

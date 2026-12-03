@@ -1624,6 +1624,7 @@ export const CANONICAL_CHROME = {
   refsFTitle: 'title',
   refsFContainer: 'where it appeared',
   refsFPublisher: 'publisher',
+  refsTooBig: 'That is too large to import. Use up to 2 MB and 500 entries.',
   guideProjPageColumn: "Column 1",
   guideProjPageSyllabus: "Syllabus",
   guideProjPageWeek: "Week 1",
