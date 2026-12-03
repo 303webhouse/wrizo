@@ -1,0 +1,3 @@
+﻿pre-deploy 2026-12-03 09:30:48 UTC head 99272dc21d50e659636dda5cadd96eb4f33240fa branch train-l33-1 tracked-changes 0
+box-grant-files 0, healthz 200, status.railway.com Fully Operational, live before: bdb26a58 (L32), built bundle index-dejeniL6.js
+smoke before: SMOKE: PASS (6/6)
