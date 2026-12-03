@@ -1645,3 +1645,10 @@ tutorSavedNote=Saved.
 tutorYouName=You
 # POLISH D8 (PANEL, Nick, Dec 1, 2:10 pm): Settings' "Rail names" switch
 settingsRailNames=Rail names
+# TRUST Q5 (Nick, Dec 1; Fable, Dec 2, 10:24 pm): the Alpha record's card and its Settings switch
+alphaCardAsk=Help us learn how Wrizo is used? You are one of the invited writers. If you say yes, Wrizo notes which doors you open, and on which days, so we can see what helps and what gets in the way. It never notes what you write or the names of anything you make. You can turn this off in Settings at any time, and that deletes what we have. When the Alpha ends, all of it is deleted.
+alphaCardYes=Yes, help
+alphaCardNo=No thanks
+alphaCardFailed=That did not save. Try again.
+settingsShareDoors=Share which doors I open
+settingsShareDoorsNote=Turning it off deletes what we have.

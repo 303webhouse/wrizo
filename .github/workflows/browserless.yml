@@ -83,6 +83,8 @@ jobs:
             scripts/harness/legal-pages-unit.mjs \
             scripts/harness/signed-out-legal-routes-unit.mjs \
             scripts/harness/tutor-notice-unit.mjs \
+            ../server/scripts/harness/alpha-record.mjs \
+            scripts/harness/alpha-record-unit.mjs \
             scripts/harness/saved-word-unit.mjs \
             scripts/harness/flux-glow-once.mjs \
             scripts/harness/nomad-s1.mjs \

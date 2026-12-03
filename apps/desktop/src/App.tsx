@@ -11,6 +11,7 @@ import { NomadMark } from './nomad/NomadMark';
 import { Arrival } from './components/Arrival';
 import { DrawersPage } from './pages/Drawers';
 import { LegalPage } from './pages/LegalPage';
+import { AlphaCard } from './components/AlphaCard';
 import { isLegalRoute } from './store/legalRoutes';
 import { DeskRail } from './components/DeskRail';
 import { CreateProject } from './pages/CreateProject';
@@ -391,6 +392,8 @@ export function App() {
         <PurgedElsewhereNotice />
         {/* #76 part 2: the one quiet line while this page is open in another window too. A line beside the routes, never inside one: it cannot move or resize the page. */}
         <SamePageNotice />
+        {/* TRUST Q5: the one-time card for an invited Alpha writer, drawn on <body> beside the routes: it cannot move or resize the page */}
+        <AlphaCard />
         <SignedOutRouteGuard authState={authState} />
         {/* RESUME ON OPEN: remembers the open Page/board and, on the first signed-in boot, lands there instead of the front door. Renders nothing. */}
         <LandingGate authState={authState} />

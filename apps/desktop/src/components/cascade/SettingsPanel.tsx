@@ -11,6 +11,7 @@ import { useTurnSound, setTurnSound } from '../../store/pageTurnSound';
 import { FullscreenToggle, SyncIndicator } from '../ChromeControls';
 import { useEffect, useState, type ReactNode } from 'react';
 import { contactLine, fetchContact } from '../../store/contact';
+import { alphaStore, useAlpha } from '../../store/alphaRecord';
 import { downloadEverything } from '../../store/accountExport';
 import { deleteMyAccount, deleteWordMatches } from '../../store/accountDelete';
 
@@ -48,6 +49,8 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
     return () => { live = false; };
   }, [del]);
   const writeTo = contactLine(t('settingsDeleteWriteTo'), contact);
+  const alpha = useAlpha();
+  const [shareFailed, setShareFailed] = useState(false);
   const runDelete = () => {
     setDel('busy');
     void deleteMyAccount().then((r) => { if (r !== 'ok') setDel('failed'); });
@@ -98,6 +101,16 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
         <span className="wz-cascade-switch-track" aria-hidden="true"><i /></span>
       </button>
       <div className="wz-cascade-row"><span className="wz-cascade-download-note">{t('settingsNoAiNote')}</span></div>
+      {/* TRUST Q5: only for an invited Alpha writer: the doors she opens, on or off (store/alphaRecord.ts). Off deletes what is held, at once. Everyone else sees nothing here */}
+      {alpha.invited && (
+        <>
+          <button type="button" className="wz-cascade-switch" role="switch" data-share-doors aria-checked={alpha.on ? 'true' : 'false'} onClick={() => { setShareFailed(false); void alphaStore.answer(!alpha.on).then((r) => setShareFailed(r !== 'ok')); }}>
+            <span>{t('settingsShareDoors')}</span>
+            <span className="wz-cascade-switch-track" aria-hidden="true"><i /></span>
+          </button>
+          <div className="wz-cascade-row"><span className="wz-cascade-download-note" role="status">{shareFailed ? t('alphaCardFailed') : t('settingsShareDoorsNote')}</span></div>
+        </>
+      )}
       {more}
       {authed && (
         <button

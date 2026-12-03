@@ -8,10 +8,12 @@ export interface LegalSection { heading: string; body: string[] }
 export interface LegalDoc { title: string; updated: string; intro: string[]; sections: LegalSection[] }
 
 const UPDATED = 'Last changed: December 2, 2026';
+// TRUST Q5 changed the notice and not the Terms, so each carries its own date
+const PRIVACY_UPDATED = 'Last changed: December 3, 2026';
 
 export const PRIVACY: LegalDoc = {
   title: 'Privacy notice',
-  updated: UPDATED,
+  updated: PRIVACY_UPDATED,
   intro: [
     'Wrizo is a place to write. This notice says, in plain words, what we keep about you, who else gets to see any of it, and what you can do about it.',
     'Wrizo is in an early test, called the Alpha, with a small group of invited writers. This notice will change as Wrizo does. When it changes, the date above changes too.',
@@ -30,7 +32,16 @@ export const PRIVACY: LegalDoc = {
       heading: 'What stays on your device',
       body: [
         'Wrizo keeps a copy of your writing on the device you use, so you can write without a connection. When you sign out, Wrizo removes that copy from the device.',
-        `Wrizo sets one cookie, to keep you signed in. You stay signed in until you sign out, or until you have been away for ${F.cookieDays} days. We use no advertising or tracking cookies, no analytics, and no tools from other companies on our screens.`,
+        `Wrizo sets one cookie, to keep you signed in. You stay signed in until you sign out, or until you have been away for ${F.cookieDays} days. We use no advertising or tracking cookies, no analytics except the Alpha record described below, and no tools from other companies on our screens.`,
+      ],
+    },
+    {
+      // TRUST Q5: the Alpha record. scripts/harness/alpha-record-unit.mjs (B10) holds these words to the code and the table.
+      heading: 'The Alpha record',
+      body: [
+        'If you are one of the invited writers, Wrizo asks you once whether it may note which doors you open. Nothing is noted unless you say yes.',
+        'A door is one of the buttons for making something new, or one of the places on the side rail. Each time you open one, we keep which door it was and the day. We never keep your words, a title, the name of anything you make, or anything about your device in this record.',
+        'You can turn it on or off in Settings, with "Share which doors I open". Turning it off deletes what we have, at once. When the Alpha ends, all of it is deleted. It is part of "Download everything", and it is removed when your account is removed.',
       ],
     },
     {
