@@ -83,7 +83,7 @@ const LAWS = {
     const got = [book, art, web].map((r) => R.layOut(r, 'apa').text);
     const want = ['Marsh, A. J. (2020). *The Ferry Ledgers*. Quay Press.',
       'Cole, B., van der Berg, M., & Quay Harbour and Dock Board. (2019). Tolls & tides. *Harbour Studies*, *12*(3), 41–58. https://doi.org/10.1000/hs.12',
-      'Lin, W. (2021). *Night boats*. River Notes. https://example.org/night'];
+      'Lin, W. (2021, March 2). *Night boats*. River Notes. https://example.org/night'];
     return [J(got) === J(want), J(got)];
   },
   MLA: (R) => {
@@ -91,7 +91,7 @@ const LAWS = {
     const got = [book, art, web].map((r) => R.layOut(r, 'mla').text);
     const want = ['Marsh, Ada Jane. *The Ferry Ledgers*. Quay Press, 2020.',
       'Cole, Ben, et al. "Tolls & tides." *Harbour Studies*, vol. 12, no. 3, 2019, pp. 41–58, https://doi.org/10.1000/hs.12.',
-      'Lin, Wen. "Night boats." *River Notes*, 2021, https://example.org/night.'];
+      'Lin, Wen. "Night boats." *River Notes*, 2 Mar. 2021, example.org/night.'];
     return [J(got) === J(want), J(got)];
   },
   CHICAGO: (R) => {
@@ -127,7 +127,7 @@ const MUTANTS = [
   ['MLA names all three authors', 'MLA', sub('return `${inverted(authors[0])}, et al`;', "return authors.map(inverted).join(', ');")],
   ['Chicago puts the year with the publisher in an article', 'CHICAGO', sub("push(dot(`${head}${r.year ? ` (${r.year})` : ''}", "push(dot(`${head}${r.year ? `, ${r.year}` : ''}")],
   ['a missing year is not flagged', 'NOTHING', sub("if (!r.year) check.push('year');", '')],
-  ['a missing year is invented', 'NOTHING', sub("const date = r.year ? `(${r.year}).` : '(n.d.).';", "const date = r.year ? `(${r.year}).` : '(2026).';")],
+  ['a missing year is invented', 'NOTHING', sub("dateText(r, style) : r.year}).` : '(n.d.).';", "dateText(r, style) : r.year}).` : '(2026).';")],
   ['a pasted line is restyled', 'PASTE', sub('.map((l) => l.trim()).filter(Boolean);\n', ".map((l) => l.trim().replace(/\\.$/, '')).filter(Boolean);\n")],
   ['AP is laid out', 'STYLE', sub("(style === 'ap' ? null :", "(style === 'ap' ? 'apa' :")],
   ['the module fetches a detail', 'PURE', sub('const empty = (): Reference =>', "void fetch('https://example.org');\nconst empty = (): Reference =>")],
