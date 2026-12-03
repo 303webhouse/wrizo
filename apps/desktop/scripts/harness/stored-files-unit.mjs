@@ -9,6 +9,7 @@
 //   U7  the same id with the same bytes is kept once (200); with other bytes it is refused (409) and nothing changes; another writer's id is 404 to read and removes nothing
 //   U9  the whole store's room (anyone can sign up): an upload that would take the table past its setting is refused 507 'store full'
 //   U10 that room is one Railway setting, FILES_TOTAL_MAX_MB (2000 unless set), checked under a lock every writer shares, in the same transaction as the insert
+//   U11 the daily sweep (TRUST's A): the daily job also removes files more than a day old that no row of hers names, reading every table of hers (accountTables.ts)
 //   U8  the wiring: the server mounts the routes behind requireAuth, tells sync to watch purges, the account's table list holds stored_files, "Download everything" leaves the bytes out, the boot path makes the table
 // Mutants (each asserted to have LANDED and to turn its own check red): MU4 no side limit; MU5 inline decided by what she claims; MU7 the same id overwrites.
 // Run: node apps/desktop/scripts/harness/stored-files-unit.mjs
@@ -178,6 +179,17 @@ for (const k of Object.keys(NAMES)) ok(NAMES[k], R[k] && R[k].pass, R[k] && R[k]
   ok('U10 one setting, FILES_TOTAL_MAX_MB (2000 unless set), checked under a lock all writers share, before the insert and inside its transaction', Object.values(w).every(Boolean), w);
 }
 
+{
+  const job = src('src/accountPurgeJob.ts') || ''; const routes = src('src/fileRoutes.ts') || '';
+  const fn = routes.slice(routes.indexOf('export async function sweepUnnamedFiles'));
+  const w = {
+    daily: /const run = \(\) => \{[\s\S]*sweepUnnamedFiles\(\)[\s\S]*\n  \};/.test(job),
+    everyTable: routes.includes('export async function sweepUnnamedFiles') && /ACCOUNT_TABLES/.test(fn.slice(0, 900)),
+    aDayOld: /created_at < now\(\) - make_interval\(hours => \$1\)/.test(fn.slice(0, 1600)) && /\[RELEASE_AFTER_HOURS\]/.test(fn.slice(0, 1600)),
+  };
+  ok('U11 the daily job also sweeps: a file more than a day old that no row of hers names, looked for in every table of hers', Object.values(w).every(Boolean), w);
+}
+
 const mutants = [
   ['MU4', 'U4', 'IMAGE_MAX_SIDE = 2560', 'IMAGE_MAX_SIDE = 999999'],
   ['MU5', 'U5', 'const shown = sniffPicture(file.bytes);', 'const shown = /^image\\//.test(file.mime) ? file.mime : null;'],
@@ -190,7 +202,7 @@ for (const [name, target, from, to] of mutants) {
 }
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `\n      ${String(c.detail).slice(0, 700)}`}`);
-const EXPECTED = 13;
+const EXPECTED = 14;
 const failed = checks.filter((c) => !c.pass).length;
 const pass = checks.length === EXPECTED && failed === 0;
 console.log(pass ? `\nSTORED-FILES-UNIT VERIFY: PASS (${checks.length} checks)` : `\nSTORED-FILES-UNIT VERIFY: FAIL - ${failed}/${checks.length} failed${checks.length === EXPECTED ? '' : ` (expected ${EXPECTED} checks)`}`);

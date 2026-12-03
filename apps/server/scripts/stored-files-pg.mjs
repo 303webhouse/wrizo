@@ -148,6 +148,24 @@ try {
   await sync.upsertProjects(P, [{ id: `pg-pr-${stamp}`, title: '', type: 'creative', createdAt: now, updatedAt: now, deletedAt: now, purgedAt: now }], []);
   ok('PG10 a Project deleted for good takes the file it alone named, its scratch draft\'s too', !(await has(P, ids.inProject)) && !(await has(P, ids.inDraft)) && (await has(P, ids.shared)), { inProject: await has(P, ids.inProject), inDraft: await has(P, ids.inDraft) });
 
+  // PG13 - the daily sweep (TRUST's A): a file more than a day old that no row of hers names goes. P's `fresh` is that case: added under a day before its Page was deleted for good, so the purge left it.
+  const Q = await mk('q'); const R = await mk('r');
+  const q = { page: 'sweep-page-001', trashed: 'sweep-trash-01', pref: 'sweep-pref-001', draft: 'sweep-draft-01', project: 'sweep-proj-001', theirs: 'sweep-their-01', lost: 'sweep-lost-001', young: 'sweep-young-01' };
+  for (const id of Object.values(q)) await call('PUT', id, Q, Buffer.from(`q ${id}`));
+  await call('PUT', q.theirs, R, Buffer.from('r holds the same id, and no row of theirs names it'));
+  await pool.query(`update stored_files set created_at = now() - interval '2 days' where (user_id = any($1::uuid[]) and id <> $2) or (user_id = $3 and id = $4)`, [[Q, R], q.young, P, ids.fresh]);
+  await pool.query(`insert into journal_entries (id, user_id, text, created_at, updated_at) values ($1, $2, $3, $4, $4)`, [`pg-q1-${stamp}`, Q, `![](file:${q.page}) and file:${q.theirs}`, now]);
+  await pool.query(`insert into journal_entries (id, user_id, text, boxes, deleted_at, created_at, updated_at) values ($1, $2, '', $3::jsonb, $4, $4, $4)`, [`pg-q2-${stamp}`, Q, JSON.stringify([{ id: 'b', src: `file:${q.trashed}` }]), now]);
+  await pool.query(`update users set prefs = $2::jsonb where id = $1`, [Q, JSON.stringify({ pic: `file:${q.pref}` })]);
+  await pool.query(`insert into projects (id, user_id, title, type, tutor, created_at, updated_at) values ($1, $2, 'T', 'creative', $3::jsonb, $4, $4)`, [`pg-qr-${stamp}`, Q, JSON.stringify({ pic: `file:${q.project}` }), now]);
+  await pool.query(`insert into drafts (id, user_id, text, updated_at) values ($1, $2, $3, $4)`, [`pg-qr-${stamp}`, Q, `see file:${q.draft}`, now]);
+  const sweep = s.load('fileRoutes.ts').sweepUnnamedFiles;
+  const removed = sweep ? await sweep() : null;
+  const kept = {}; for (const [k, id] of Object.entries(q)) kept[k] = await has(Q, id);
+  const other = await has(R, q.theirs); const trustA = await has(P, ids.fresh); const twice = sweep ? await sweep() : null;
+  ok('PG13 the daily sweep removes a file more than a day old that no row of hers names, and only that: named by a Page, a trashed Page, her settings, a Project or a draft it stays; a young one stays; another writer\'s naming does not count',
+    kept.page && kept.trashed && kept.pref && kept.draft && kept.project && kept.theirs && kept.young && !kept.lost && !other && !trustA && removed >= 3 && twice === 0, { removed, twice, kept, other, trustA });
+
   // PG11 - "Download everything" and "Delete my account"
   const tables = s.load('accountTables.ts');
   const columns = tables.EXPORT_COLUMNS && tables.EXPORT_COLUMNS.stored_files;
@@ -175,7 +193,7 @@ try {
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : '  [' + String(c.detail).slice(0, 500) + ']'}`);
 const failed = checks.filter((c) => !c.pass);
-const EXPECTED = 16;
+const EXPECTED = 17;
 const pass = checks.length === EXPECTED && failed.length === 0;
 console.log(`\nSTORED-FILES-PG VERIFY: ${pass ? `PASS (${checks.length} checks)` : `FAIL (${failed.length} of ${checks.length}${checks.length === EXPECTED ? '' : `, expected ${EXPECTED}`})`}`);
 process.exit(pass ? 0 : 1);
