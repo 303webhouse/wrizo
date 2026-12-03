@@ -54,7 +54,10 @@ if (!real) {
   const R = suite(real);
   for (const k of Object.keys(NAMES)) ok(NAMES[k], R[k].pass, R[k].detail);
   const env = src('apps/server/src/env.ts') || ''; const routes = src('apps/server/src/contactRoutes.ts') || ''; const index = src('apps/server/src/index.ts') || ''; const example = src('apps/server/.env.example') || '';
-  const envOk = /contactFromSetting\(process\.env\.CONTACT_EMAIL\)/.test(env);
+  // PARKED (Dec 3: env.ts importing a file of ours crashed the 14 checks that load env.ts alone, so the address is validated where it is served), the old line verbatim:
+  //   const envOk = /contactFromSetting\(process\.env\.CONTACT_EMAIL\)/.test(env);
+  // SUCCESSOR: env.ts holds the setting as typed and imports no file of ours; the route reads it through the validator.
+  const envOk = /contactEmail: process\.env\.CONTACT_EMAIL \?\? null/.test(env) && !/from '\.\.?\//.test(env) && /contactReply\(contactFromSetting\(env\.contactEmail\)\)/.test(src('apps/server/src/contactRoutes.ts') || '');
   const routeOk = /get\('\/contact'/.test(routes) && /contactReply\(/.test(routes) && /app\.use\('\/auth', contactRouter\)/.test(index) && !/app\.use\('\/api', contactRouter\)/.test(index);
   const exampleOk = /CONTACT_EMAIL/.test(example) && !/^\s*CONTACT_EMAIL=\S*@(?!your-domain)/m.test(example);
   ok('K3 the wiring: env, a public route under /auth, the example names the setting only', envOk && routeOk && exampleOk, J({ envOk, routeOk, exampleOk }));
