@@ -60,13 +60,14 @@ const SNAP = `(() => { const root = ${ROOT}; if (!root) return null;
 try { await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
   const soft = async (expr, timeout = 5000) => { try { await app.waitFor(expr, { timeout, label: expr.slice(0, 60) }); return true; } catch { return false; } };
-  const open = async ({ w = 1366, h = 768, anon = true, reduced = false, theme = 'flux', tone = 'dark', query = 'flux3=1&reorg=1', hold = null, route = '' } = {}) => {
+  const open = async ({ w = 1366, h = 768, anon = true, reduced = false, quiet = false, theme = 'flux', tone = 'dark', query = 'flux3=1&reorg=1', hold = null, route = '' } = {}) => {
     process.env.WS_ANON = anon ? '1' : '0';
     await app.emulateDpr(1, w, h);
     await app.emulateMedia([{ name: 'prefers-reduced-motion', value: reduced ? 'reduce' : 'no-preference' }]);
     await app.goto('/');
     await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','4');
       localStorage.setItem('wrizo-theme', ${JSON.stringify(theme)}); localStorage.setItem('wrizo-theme-prefs', ${JSON.stringify(JSON.stringify({ page: tone }))}); ${hold ? `localStorage.setItem('wrizo-splash-hold', '${hold}');` : ''}
+      ${quiet ? "localStorage.setItem('wrizo-reorg-prefs', JSON.stringify({ distractionFree: { on: true, at: new Date().toISOString() } }));" : ''}
       history.replaceState(null, '', ${JSON.stringify(`/?${query}#/${route}`)}); null`);
     await app.reload();
     await soft("!!document.querySelector('.wz-splash') || !!document.querySelector('.wz-arrival')", 15000);
@@ -183,6 +184,13 @@ try { await withHarness(async (app) => {
   // PARKED, NOT DELETED (FIX, Dec 2; at rest the chart and the mark are gone and only the doors stay lit). The old line, verbatim, then the successor.
   //>  ok('MS16 reduced motion: the finished frame at once, a steady cursor, no glitch', still && still.compose && !still.compose.wait && still.status === '' && still.cursor.shown && stillLater.cursor.shown && !still.glitch && !stillLater.glitch, still && { compose: still.compose, status: still.status, glitch: still.glitch });
   ok('MS16 [successor] reduced motion: the finished frame at once, the doors alone on a dark room, no chart and no mark, no status, no glitch', still && still.compose && !still.compose.wait && still.status === '' && stillRest && stillRest.words === 0 && stillRest.bodyShown === false && stillRest.ground === 'rgb(1, 5, 7)' && !still.glitch && !stillLater.glitch, still && { compose: still.compose, status: still.status, glitch: still.glitch, rest: stillRest && { words: stillRest.words, body: stillRest.bodyShown, ground: stillRest.ground } });
+
+  // DISTRACTION FREE (Fable, Dec 2, 12:56 pm): her switch skips the run like reduced motion does: no splash, no tear, the doors alone on the dark room at once
+  await open({ quiet: true });
+  await soft('!!document.querySelector(".wz-flux5")', 3000);
+  await live();
+  const calm = await ev(SNAP), calmSplash = await ev("!!document.querySelector('.wz-splash')"), calmOn = await ev("!!(JSON.parse(localStorage.getItem('wrizo-reorg-prefs') || '{}').distractionFree || {}).on");
+  ok('SP13 Distraction Free (motion allowed): no run and no tear, the at-rest frame at once, the doors alone', calmOn && !calmSplash && calm && calm.words === 0 && calm.bodyShown === false && calm.tearShown === false && calm.ground === 'rgb(1, 5, 7)' && calm.compose && calm.compose.shown, { calmOn, calmSplash, rest: calm && { words: calm.words, body: calm.bodyShown, tear: calm.tearShown, ground: calm.ground } });
 
   for (const [w, h] of [[1366, 768], [1024, 560]]) {
     await open({ w, h, reduced: true });
