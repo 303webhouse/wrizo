@@ -3,8 +3,11 @@
 // A screenplay has only Draft, and a surface that is not a Page has no stage: both are left alone. Not a test file (run-suite reads harness/*.mjs only).
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// the page's id, read from the address. No pattern, so no backslash can be lost on the way into the page.
+export const PAGE_ID = "location.hash.indexOf('#/page/') === 0 ? location.hash.slice(7).split('?')[0].split('/')[0] : null";
+
 export async function freeWriteStage(app) {
-  const id = await app.evalJs("(location.hash.match(/^#\/page\/([^?\/]+)/) || [])[1] || null");
+  const id = await app.evalJs(PAGE_ID);
   if (!id || id === 'new' || (await app.evalJs("!!document.querySelector('.script-sheet')"))) return false;
   await app.evalJs(`localStorage.setItem(${JSON.stringify(`wrizo-mode-page-${id}`)}, 'journal'); window.wrizoFlushNow && window.wrizoFlushNow(); null`);
   await app.reload();
