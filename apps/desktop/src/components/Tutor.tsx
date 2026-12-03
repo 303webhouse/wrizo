@@ -1041,6 +1041,8 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText 
                   <div className="wz-tutor-msg wz-tutor-msg-tutor wz-tutor-draw" data-drawn={draw.preset}>{draw.text}</div>
                 )}
               </div>
+              {/* directly under her answer, above the talk's own acts (Fable, Dec 3); with no answer it stands under the line that says why, below */}
+              {lostOn === entry.id && !sending && status === 'idle' && <RecentlySaved hereId={entry.id} searchDoor={back} />}
               {thread.length > 0 && (
                 <div className="wz-tutor-save" role="group" aria-label={t('tutorSaveTalk')} data-save-talk-group="">
                   <span>{t('tutorSaveTalk')}</span>
@@ -1061,7 +1063,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText 
               )}
               {status === 'unborn' && <div className="wz-tutor-convo-status">{t('tutorConversationUnborn')}</div>}
               {sending && <div className="wz-tutor-convo-status">{t('tutorConversationSending')}</div>}
-              {lostOn === entry.id && !sending && <RecentlySaved hereId={entry.id} searchDoor={back} />}
+              {lostOn === entry.id && !sending && status !== 'idle' && <RecentlySaved hereId={entry.id} searchDoor={back} />}
               {deltaTruncated && <div className="wz-tutor-convo-status">{t('tutorDeltaTruncated')}</div>}
               {selectionTruncated && <div className="wz-tutor-convo-status">{t('tutorSelectionTruncated').replace('{n}', () => String(selectionSentWords))}</div>}
               {/* the Free Write roster mounts in the shared chip row above the composer; absent outright in Draft, on screenplay and on a board [Tutor §39] */}
