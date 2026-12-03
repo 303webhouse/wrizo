@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { openContextMenu } from '../store/contextMenu';
 import { pointOnRange, wordsSelectedIn } from './pageMenu';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -13,7 +13,7 @@ import { useReorgPiece } from '../reorg/themeGate';
 import { PartFoot } from '../reorg/PartMoves';
 import { PublishView } from '../reorg/PublishView';
 import { REORG_JOIN_STATE, type PartsHost } from '../reorg/PartsList';
-import { joinPart, splitPart } from '../reorg/parts';
+import { joinPart, setPartTemplate, splitPart } from '../reorg/parts';
 import { FluxReadouts } from '../components/FluxReadouts';
 import { firstLine } from '../store/entryText';
 import { ForwardOnlyEditor, type EditorMode } from '../components/ForwardOnlyEditor';
@@ -36,6 +36,11 @@ import { TEMPLATE_ORDER, type TemplateKey } from '../components/TemplateSketch';
 import { outlineNextRowPrefix, outlineShift } from '../store/outlineText';
 import { isTitlePageText } from '../store/titlePage';
 import { TitlePageSheet } from '../components/TitlePageSheet';
+import { TemplateSheet, TitleTemplateButtons } from '../components/TitleTemplates';
+import { isLayout, titleOffers, type LayoutId, type TemplateId } from '../store/titleTemplates';
+import { putTemplatesAway, subscribeTemplates, takeAsk, templatesPutAway, templatesVersion } from '../reorg/templateAsk';
+import { specialOf } from '../reorg/docKinds';
+import { styleGuideOf } from '../reorg/docSettings';
 import { useWayBack } from '../components/useWayBack';
 import { takePartFocus } from '../reorg/partFocus';
 import { setCaretOffset, setSelectionOffsets, getCaretOffset, getSelectionOffsets, rangeFromPlainOffsets } from '../store/caretOffset';
@@ -523,6 +528,11 @@ function PageEditorView({ id }: { id: string }) {
   // her text. The event comes from src/flux3/FluxJackedIn.tsx; nothing else sends it, so every other theme is untouched.
   const switchModeRef = useRef(switchMode);
   switchModeRef.current = switchMode;
+  // THE TITLE PAGE'S TEMPLATE BUTTONS (PRESETS-B; store/titleTemplates.ts). What she picked lasts until she leaves the stage or the page, and the dismissal lasts the visit (reorg/templateAsk.ts): nothing is saved.
+  const templatesTick = useSyncExternalStore(subscribeTemplates, templatesVersion, templatesVersion);
+  const [layout, setLayout] = useState<{ id: string; pick: LayoutId } | null>(null);
+  useEffect(() => { setLayout(null); }, [mode, id]);
+  useEffect(() => { if (takeAsk(id)) switchModeRef.current('drafting'); }, [id, templatesTick]);   // "Show Templates" from a Section's row: the buttons are a Draft thing
   // Free Write, however she gets there, is outside Workshop
   useEffect(() => { if (mode === 'journal') setWorkshop('off'); }, [mode]);
   // #146: the Guide sends her here to write (reorg/pageStage.ts openInText): a page already on screen in Free Write leaves it for Draft
@@ -945,11 +955,22 @@ function PageEditorView({ id }: { id: string }) {
       className="wz-ink-sheet"
       style={{ position: 'relative', width: '100%', minHeight: '100%' }}
     >
-      {titleSheet ? (
+      {layoutPick ? (
+        <TemplateSheet
+          key={`${id}-${layoutPick}`}
+          layout={layoutPick}
+          text={text}
+          onChange={onTextChange}
+          onGone={() => { setModeSeed(textRef.current); setLayout(null); }}
+          onForward={() => { lastTypedAtRef.current = Date.now(); noteWrite(); warm.release(); noteSessionKeystroke(); }}
+          onFocus={() => setFocused(true)}
+          onBlur={() => { setFocused(false); flush(); }}
+        />
+      ) : titleSheet ? (
         <TitlePageSheet
           key={`${id}-title`}
           text={text}
-          autoFocus={initialText.trim() === ''}
+          autoFocus={offered.length === 0 && initialText.trim() === ''}
           onChange={onTextChange}
           onForward={() => { lastTypedAtRef.current = Date.now(); noteWrite(); warm.release(); noteSessionKeystroke(); }}
           onFocus={() => setFocused(true)}
@@ -986,8 +1007,9 @@ function PageEditorView({ id }: { id: string }) {
       {/* A1: said to a screen reader, never drawn (1px, clipped) - so it cannot move or resize the page. AFTER the editor, never
           the sheet's first child, so no first-child rule can ever take it for the page. */}
       <span id={ESC_HINT_ID} className="wz-sr-only">{dt('pageEscHint')}</span>
+      {offered.length > 0 && <TitleTemplateButtons key={id} offers={offered} onPick={pickTemplate} onAway={() => putTemplatesAway(id)} />}
       {/* THE REORG - the quiet line at a Part's foot, after her words in the same scroll (only under the switch, only in a Doc of 2+ Parts) */}
-      {reorgTop && framed && !unborn && !titleSheet && <PartFoot entry={entry} beforeLeave={leaveStable} />}
+      {reorgTop && framed && !unborn && !titleSheet && !layoutPick && <PartFoot entry={entry} beforeLeave={leaveStable} />}
       {warm.rect && (
         <div
           aria-hidden="true"
@@ -1117,6 +1139,17 @@ function PageEditorView({ id }: { id: string }) {
   // The Title Page is not a lens on the flowing editor: in Draft its five fields are a small structured editor over the same text (components/TitlePageSheet.tsx),
   // mounted only while the text parses as a Title Page (otherwise the page draws as plain Draft text and nothing is lost). Free Write and Revise draw the text plain.
   const titleSheet = mode === 'drafting' && entry.pageSettings?.template === 'title' && isTitlePageText(text);
+  // An EMPTY Title Page offers its templates first, by its style guide (AP has no title page and offers none)
+  const layoutPick = mode === 'drafting' && layout && layout.id === id ? layout.pick : null;
+  const offered = reorgTop && mode === 'drafting' && !publishing && !unborn && !layoutPick && text === '' && !templatesPutAway(id)
+    && specialOf({ id, name: entry.pageSettings?.name ?? '', template: entry.pageSettings?.template ?? null }) === 'title' ? titleOffers(styleGuideOf(id) ?? 'none') : [];
+  const pickTemplate = (pick: TemplateId) => {
+    // Custom is the plain page: the Section lets go of the five-field sheet (the template key it already has, cleared)
+    if (pick === 'custom') { if (entry.pageSettings?.template === 'title') setPartTemplate(id, null); setModeSeed(textRef.current); }
+    else if (pick === 'manuscript') { if (entry.pageSettings?.template !== 'title') setPartTemplate(id, 'title'); }
+    else if (isLayout(pick)) setLayout({ id, pick });
+    putTemplatesAway(id);
+  };
   const lensActive: 'outline' | 'bibliography' | null = mode !== 'journal' && (entry.pageSettings?.template === 'outline' || entry.pageSettings?.template === 'bibliography') ? entry.pageSettings.template : null;
   const applyLensKey = (e: KeyboardEvent): boolean => {
     if (lensActive !== 'outline' || mode !== 'drafting' || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return false;

@@ -1,3 +1,7 @@
+import { askTemplates } from './templateAsk';
+import { specialOf } from './docKinds';
+import { styleGuideOf } from './docSettings';
+import { titleOffers } from '../store/titleTemplates';
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import type { DragEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -480,6 +484,10 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
                     {stage === 'build' && <button type="button" data-part-act="in" disabled={!docId || p.level >= cap} onClick={() => level(p, 1)}>{t('reorgPartIn')}</button>}
                     {stage === 'build' && <button type="button" data-part-act="out" disabled={!docId || p.level === 0} onClick={() => level(p, -1)}>{t('reorgPartOut')}</button>}
                     <button type="button" data-part-act="join" disabled={i === 0} onClick={() => join(p)}>{t('reorgPartJoin')}</button>
+                    {p.words === 0 && specialOf({ id: p.id, name: p.name, template: partById(p.id)?.template ?? null }) === 'title' && titleOffers(styleGuideOf(p.id) ?? 'none').length > 0 && (
+                      // her way back to an empty Title Page's template buttons (components/TitleTemplates.tsx)
+                      <button type="button" data-part-act="templates" onClick={() => { setOpenMenu(null); askTemplates(p.id); open(p.id); }}>{t('templShow')}</button>
+                    )}
                   </div>
                   <div className="reorg-part-colours" role="group" aria-label={t('reorgPartColour')}>
                     <button type="button" className="reorg-part-colour-open" data-part-act="colour" onClick={(e) => openPicker(p.id, e.currentTarget)}>{t('reorgColourOpen')}</button>
