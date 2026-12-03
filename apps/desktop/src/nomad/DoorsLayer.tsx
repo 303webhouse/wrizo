@@ -40,8 +40,12 @@ function measure(): Box | null {
     return null;
   };
   const front = shown('.wz-sliver-panel'), back = shown('.wz-tutor-panel');
+  // S3c (its frames: doors lay on the open Themes panel's switches): the rail's own pop-out panels take their side too, whichever side the rail is on
+  const pop = shown('.wz-cascade-panel');
+  const popLeft = pop && pop.left + pop.width / 2 < r.left + r.width / 2 ? pop.right : 0;
+  const popRight = pop && !popLeft ? pop.left : window.innerWidth;
   return { railRight: rail && rail.width > 0 && rail.right < r.left ? rail.right : 0, pageLeft: r.left, pageRight: r.right,
-    panelLeft: front && front.left < r.left ? front.right : 0, panelRight: back && back.right > r.right ? back.left : window.innerWidth, vw: window.innerWidth, vh: window.innerHeight };
+    panelLeft: Math.max(front && front.left < r.left ? front.right : 0, popLeft), panelRight: Math.min(back && back.right > r.right ? back.left : window.innerWidth, popRight), vw: window.innerWidth, vh: window.innerHeight };
 }
 const same = (a: Box | null, b: Box | null): boolean => a === b || (!!a && !!b && a.railRight === b.railRight && a.pageLeft === b.pageLeft && a.pageRight === b.pageRight && a.panelLeft === b.panelLeft && a.panelRight === b.panelRight && a.vw === b.vw && a.vh === b.vh);
 
@@ -70,7 +74,10 @@ export function DoorsLayer() {
     window.addEventListener('hashchange', onHash);
     window.addEventListener('resize', take);
     const poll = window.setInterval(take, 2000);   // a menu opening narrows the page from its side (AGENTS.md, Nov 26): read again, set state only when the box moved
-    return () => { window.removeEventListener('hashchange', onHash); window.removeEventListener('resize', take); window.clearInterval(poll); ro?.disconnect(); };
+    // the app says when a pop-out panel opens, changes or goes: look at once, and again when it has settled
+    const onPop = () => { window.setTimeout(take, 30); window.setTimeout(take, 350); };
+    document.addEventListener('wz-rail-popout', onPop);
+    return () => { document.removeEventListener('wz-rail-popout', onPop); window.removeEventListener('hashchange', onHash); window.removeEventListener('resize', take); window.clearInterval(poll); ro?.disconnect(); };
   }, []);
 
   if (quiet) return null;
