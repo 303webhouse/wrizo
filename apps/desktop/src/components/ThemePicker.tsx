@@ -120,6 +120,9 @@ function FluxPlate({ word, run }: { word: string; run: ReturnType<typeof useChec
   );
 }
 
+/** D11 (Nick, Dec 2): the grey tiles of the themes that are not built (Nomad, Volant / Fugue) are not drawn, here or in the first-open chooser. Their code stays; true draws them again. */
+export const UNBUILT_TILES: boolean = false;
+
 /** Flux's tile at rest, for a theme not yet open: the corner brackets, no run (flourish-v3 §4: the chooser's small locked tile). */
 export function FluxLockedPlate() {
   return (
@@ -260,7 +263,7 @@ export function ThemePicker() {
             </button>
           );
         })}
-        {/* Nomad and Volant are not built: always grey, never opened, no hover animation */}
+        {/* Nomad and Volant are not built. D11 (Nick, Dec 2): their grey tiles are not drawn (UNBUILT_TILES); the code is kept */}
         {/* NOMAD (Dec 1): on a device that asked for it (?nomad=1, store/nomadGate.ts) the Nomad tile is OPEN, and nothing in it unlocks by word count; everywhere else it stays grey as before. Its own look is S5. */}
         {NOMAD_GATE && (
           <button type="button" className="wz-theme-card wz-theme-card-nomad" data-tone="dark" aria-pressed={current === 'nomad'} onClick={() => setTheme('nomad')}>
@@ -268,13 +271,14 @@ export function ThemePicker() {
             <div className="wz-theme-nameblock"><div className="wz-theme-wm wz-theme-wm-nomad">Nomad</div></div>
           </button>
         )}
-        {!NOMAD_GATE && (
+        {UNBUILT_TILES && !NOMAD_GATE && (
         <button type="button" className="wz-theme-card wz-theme-card-nomad locked" disabled aria-pressed={false} aria-label={deskTerm('themeNomadNotYet')}>
           <div className="wz-theme-plate" aria-hidden="true"><NomadPlate /></div>
           <div className="wz-theme-nameblock"><div className="wz-theme-wm wz-theme-wm-nomad">Nomad</div></div>
           <div className="wz-theme-band">{deskTerm('themeNotYet')}</div>
         </button>
         )}
+        {UNBUILT_TILES && (
         <button type="button" className="wz-theme-card wz-theme-card-volant locked" disabled aria-pressed={false} aria-label={deskTerm('themeVolantNotYet')}>
           <div className="wz-theme-plate" aria-hidden="true"><VolantPlate /></div>
           <div className="wz-theme-nameblock">
@@ -285,6 +289,7 @@ export function ThemePicker() {
           </div>
           <div className="wz-theme-band">{deskTerm('themeNotYet')}</div>
         </button>
+        )}
       </div>
       <div className="wz-theme-picker-field">
         {/* NOMAD: her page is the ground, so the Room row stands in for Page (nomad/themeRoom.tsx) */}
