@@ -71,11 +71,14 @@ await withHarness(async (app) => {
 
   // V4 (focus is the keyboard's own way in; nothing is pressed)
   const stops = ['left', 'right'].map((side) => all.filter((t) => t.side === side && t.tab === 0).length - (all.some((t) => t.side === side) ? 1 : 0));
-  await app.evalJs("document.querySelector('.nomad-kept-star[tabindex=\"0\"]')?.focus()"); await sleep(500);
+  // the press above left its button focused, and focusing what already has focus says nothing: focus is let go first
+  const held = await app.evalJs("(() => { const was = document.activeElement?.className ?? ''; document.activeElement?.blur(); return was; })()");
+  await sleep(300);
+  const landed = await app.evalJs("(() => { const b = document.querySelector('.nomad-kept-star[tabindex=\"0\"]'); b?.focus(); return !!b && document.activeElement === b; })()"); await sleep(500);
   const focused = await state();
   await app.evalJs('document.activeElement?.blur()'); await sleep(400);
   const blurred = await state();
-  ok('V4 one tab stop a side, and its focus shows the lines and the name', stops[0] === 0 && stops[1] === 0 && focused.lines >= 8 && focused.name === 'II · The orchard' && blurred.lines === 0, JSON.stringify({ stops, focused, blurred }));
+  ok('V4 one tab stop a side, and its focus shows the lines and the name', stops[0] === 0 && stops[1] === 0 && landed === true && focused.lines >= 8 && focused.name === 'II · The orchard' && blurred.lines === 0, JSON.stringify({ stops, held, landed, focused, blurred }));
 
   // V5
   await app.mouseMove(first.x, first.y); await sleep(200);
