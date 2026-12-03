@@ -212,7 +212,7 @@ export type DeskTermId =
   // TRUST T3: Settings' "Delete my account"
   | 'settingsDeleteAccount' | 'settingsDeleteWhat' | 'settingsDeleteKeep' | 'settingsDeleteBusy'
   // TUTOR-B D6 (PANEL, Nick, Dec 1, 2:10 pm): Settings' "No AI" switch
-  | 'settingsNoAi' | 'settingsNoAiNote' | 'settingsRailNames'
+  | 'settingsNoAi' | 'settingsNoAiNote' | 'settingsRailNames' | 'backBoxTo' | 'backBoxLast' | 'backBoxBoard'
   // TUTOR-B (Nick, Dec 1, 3:26 pm; Fable, Dec 2, 5:03 am): the AI's history, kept feedback and saving a talk
   | 'tutorKeptMark' | 'tutorKeptDelete' | 'tutorSaveTalk' | 'tutorSaveToPlan' | 'tutorSaveToSources' | 'tutorSavedNote' | 'tutorYouName'
   // TUTOR-B (Fable, Dec 2, 2:15 am): the "how this was written" note and its preview
