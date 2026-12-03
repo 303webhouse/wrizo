@@ -1622,7 +1622,7 @@ export const CANONICAL_CHROME = {
   refsFAuthors: 'author',
   refsFYear: 'year',
   refsFTitle: 'title',
-  refsFContainer: 'journal or book',
+  refsFContainer: 'where it appeared',
   refsFPublisher: 'publisher',
   guideProjPageColumn: "Column 1",
   guideProjPageSyllabus: "Syllabus",
