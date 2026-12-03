@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useWriteQuiet } from '../flux3/jackIn';
+import { useDeskLexicon } from '../store/deskLexicon';
 import { glyphByName } from './glyphs';
 import { HERE_ATTR, foldAll } from './folds';
 
@@ -10,10 +11,17 @@ import { HERE_ATTR, foldAll } from './folds';
 //   data-nomad-here    'open' while the rail stands
 // Its word is her place's own name (the rail's "where" row), heard by a screen reader as "Here: <place>" and shown beside it on hover or keyboard focus. Free Write and Sprint are her page and nothing
 // else (#147, #149), so no sign is drawn there. It reads no key (Esc is nomad/keys.ts's) and runs no frame loop.
-const placeName = (): string => document.querySelector('.wz-reorg-rail .wz-reorg-where-name')?.textContent?.trim() || '';
+// her place's name, from the rail row's own label ("You are in {name}", the lexicon's reorgWhereLabel) with the words round {name} taken off: no page text is read (typing-latency-readers-guard)
+function placeName(template: string): string {
+  const label = document.querySelector('.wz-reorg-rail .wz-reorg-where-item')?.getAttribute('aria-label') ?? '';
+  const [pre, post = ''] = template.split('{name}');
+  return label.startsWith(pre) && label.endsWith(post) ? label.slice(pre.length, label.length - post.length).trim() : '';
+}
 
 export function HereSign() {
   const quiet = useWriteQuiet();
+  const { t } = useDeskLexicon();
+  const template = t('reorgWhereLabel');
   const [place, setPlace] = useState('');
   const [rail, setRail] = useState(false);
   const [open, setOpen] = useState(false);
@@ -23,7 +31,7 @@ export function HereSign() {
 
   // is there a rail on this surface, and what is the place called? read on arrival, on each route and every two seconds (no key, no frame loop)
   useEffect(() => {
-    const look = () => { const el = document.querySelector('.wz-reorg-rail'); setRail(!!el); if (el) setPlace(placeName()); setOpen(document.documentElement.getAttribute(HERE_ATTR) === 'open'); };
+    const look = () => { const el = document.querySelector('.wz-reorg-rail'); setRail(!!el); if (el) setPlace(placeName(template)); setOpen(document.documentElement.getAttribute(HERE_ATTR) === 'open'); };
     const later = () => { foldAll(); window.setTimeout(look, 150); window.setTimeout(look, 700); };
     look();
     window.addEventListener('hashchange', later);

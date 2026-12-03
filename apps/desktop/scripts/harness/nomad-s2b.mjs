@@ -63,6 +63,11 @@ if (sheet !== null && registry !== null) {
   ok('W1 a mode or tab keeps its word for a screen reader (shrunk, never removed) and shows it on hover or keyboard focus', shrunk && never && shows);
 } else for (const n of ['G1', 'G2', 'MUT1', 'G3', 'G4', 'W1']) ok(`${n} (needs the glyph sheet)`, false);
 
+// F: found by the first S2b frames (Dec 2): the Boards switch still showed its word (the ported top bar's rule outranked the sheet), her place stayed a grey "SH" tile, and the current mode's line was not orange.
+ok('F1 the shrunk word beats the ported top bar\'s own type (the Boards switch showed its word)', !!sheet && has(sheet, '.page-plan-door[data-page-plan-door]', /font-size\s*:\s*0 !important/));
+ok('F2 her place at the head of the rail is the cairn: the initials tile is not drawn', !!sheet && has(sheet, '.wz-reorg-where-item > :not(.wz-strip-label)', /display\s*:\s*none/) && has(sheet, '.wz-reorg-where-item::before', /mask/));
+{ const c = read('styles/nomad-v1.css'); ok('F3 the mode she is in carries the orange underline (with the ink keyline by day)', !!c && has(c, ".desk-mode-tab[aria-selected='true']::after", /var\(--brass\)/) && has(c, ".desk-mode-tab[aria-selected='true']::after", /--nomad-choice-keyline/)); }
+
 // ================= H, M, N, T: THE FOLDS =================
 const css = read('styles/nomad-v1.css');
 const sign = read('nomad/HereSign.tsx');

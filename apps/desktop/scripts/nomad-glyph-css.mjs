@@ -53,15 +53,14 @@ export async function generate() {
     lines.push(`${at}::before{ ${box(24)}; ${mask(name)}; }`);
   }
   lines.push('/* ---- her place, at the head of the rail: the cairn ---- */');
-  lines.push(`${SCOPE} .wz-reorg-rail .wz-reorg-where-item > .wz-strip-glyph{ background:none; color:inherit; font-size:0; }`);
-  lines.push(`${SCOPE} .wz-reorg-rail .wz-reorg-where-item > .wz-strip-glyph > *{ display:none; }`);
-  lines.push(`${SCOPE} .wz-reorg-rail .wz-reorg-where-item > .wz-strip-glyph::before{ ${box(24)}; ${mask('Here')}; }`);
+  lines.push(`${SCOPE} .wz-reorg-rail .wz-reorg-where-item > :not(.wz-strip-label):not(.wz-strip-readout){ display:none; }`);
+  lines.push(`${SCOPE} .wz-reorg-rail .wz-reorg-where-item::before{ ${box(24)}; ${mask('Here')}; }`);
   lines.push('/* ---- the modes, the Boards switch and the menu tabs: glyphs only; the word is shrunk, never removed, and returns on hover or keyboard focus ---- */');
   // only the places in the table lose their word: a tab with no glyph must never go blank
-  lines.push(`${TABS.map(([sel]) => `${SCOPE} ${sel}`).join(', ')}{ font-size:0; display:inline-flex; align-items:center; justify-content:center; gap:7px; min-width:34px; min-height:34px; letter-spacing:.14em; }`);
+  lines.push(`${TABS.map(([sel]) => `${SCOPE} ${sel}`).join(', ')}{ font-size:0 !important; display:inline-flex; align-items:center; justify-content:center; gap:7px; min-width:34px; min-height:34px; letter-spacing:.14em; }`);
   lines.push(`${SCOPE} .page-plan-door[data-page-plan-door] > *{ display:none; }`);
   for (const [sel, name] of TABS) lines.push(`${SCOPE} ${sel}::before{ ${box(22)}; ${mask(name)}; }`);
-  lines.push(`${TABS.flatMap(([sel]) => [`${SCOPE} ${sel}:hover`, `${SCOPE} ${sel}:focus-visible`]).join(', ')}{ font-size:11px; }`);
+  lines.push(`${TABS.flatMap(([sel]) => [`${SCOPE} ${sel}:hover`, `${SCOPE} ${sel}:focus-visible`]).join(', ')}{ font-size:11px !important; }`);
   return lines.join('\n') + '\n';
 }
 

@@ -195,3 +195,11 @@
   content:''; position:absolute; left:8px; right:8px; bottom:0; height:3px; pointer-events:none; filter:url(#nomad-sandx);
   background:linear-gradient(var(--brass), var(--brass)) 0 0 / 100% 2px no-repeat, linear-gradient(var(--nomad-choice-keyline), var(--nomad-choice-keyline)) 0 100% / 100% 1px no-repeat;
 }
+
+/* ---------- the mode she is in carries the hand-stroked orange underline (the app's own tab line gives way to it; by day with its ink keyline) ---------- */
+:root[data-nomad][data-theme='nomad'] .desk-mode-strip .desk-mode-tab{ border-color:transparent; box-shadow:none; }
+:root[data-nomad][data-theme='nomad'] .desk-mode-strip .desk-mode-tab[aria-selected='true']{ position:relative; }
+:root[data-nomad][data-theme='nomad'] .desk-mode-strip .desk-mode-tab[aria-selected='true']::after{
+  content:''; position:absolute; left:3px; right:3px; top:auto; bottom:0; width:auto; height:3px; opacity:1; transform:none; pointer-events:none; filter:url(#nomad-sandx);
+  background:linear-gradient(var(--brass), var(--brass)) 0 0 / 100% 2px no-repeat, linear-gradient(var(--nomad-choice-keyline), var(--nomad-choice-keyline)) 0 100% / 100% 1px no-repeat;
+}
