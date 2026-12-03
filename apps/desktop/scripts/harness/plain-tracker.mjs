@@ -139,7 +139,9 @@ await withHarness(async (app) => {
   await app.evalJs("(() => { const b = [...document.querySelectorAll('.wz-sliver [data-tracker-switch] button')].find((x) => /off/i.test(x.textContent || '')); if (b) b.click(); return null; })()"); await sleep(400);
   const foot1 = await app.evalJs(STORE);
   await open(app, 'machina', { goal: 1000, timer: false, reorg: true });
-  await app.evalJs("document.querySelector('[data-reorg-rail] [data-category=\"reorg-docs\"]')?.click(); null"); await sleep(600);
+  // PARKED 2026-12-02 (POLISH, the Pages pop-out move: Page defaults and the Session are SETTINGS' now and "+ New Board" is the Boards pop-out's own door, Nick's yes Nov 30; Fable's Dec 2 12:56 pm entry). The line as it stood, verbatim; live successor below:
+  // await app.evalJs("document.querySelector('[data-reorg-rail] [data-category=\"reorg-docs\"]')?.click(); null"); await sleep(600);
+  await app.evalJs("document.querySelector('[data-reorg-rail] [data-category=\"settings\"]')?.click(); null"); await sleep(600);
   await app.evalJs("document.querySelector('[data-reorg-group=\"session\"] [data-session-fold]')?.click(); null"); await sleep(400);
   const docsHas = await app.evalJs("!!document.querySelector('[data-session-row=\"tracker\"]')");
   // the account's writing fact (FIX's) puts the stored false back after a reload: the DOCS half presses On first, then Off

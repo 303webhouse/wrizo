@@ -159,7 +159,9 @@ await withHarness(async (app) => {
   await openIn('machina', { off: ['machina'] });
   // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the rail's Docs door reads Pages; it is pressed by its data-category. The original, verbatim:
   // await ev("[...document.querySelectorAll('.desk-frame-strip button')].find((b) => /docs/i.test(b.textContent))?.click()"); await sleep(900);
-  await ev("document.querySelector('.desk-frame-strip button[data-category=\"reorg-docs\"]')?.click()"); await sleep(900);
+  // PARKED 2026-12-02 (POLISH, the Pages pop-out move: Page defaults and the Session are SETTINGS' now and "+ New Board" is the Boards pop-out's own door, Nick's yes Nov 30; Fable's Dec 2 12:56 pm entry). The line as it stood, verbatim; live successor below:
+  // await ev("document.querySelector('.desk-frame-strip button[data-category=\"reorg-docs\"]')?.click()"); await sleep(900);
+  await ev("document.querySelector('.desk-frame-strip button[data-category=\"settings\"]')?.click()"); await sleep(900);
   await ev("document.querySelector('[data-session-fold]')?.click()"); await sleep(600);
   const row = await ev("(() => { const r = document.querySelector('[data-session-row=\"tracker\"]'); return r ? r.querySelector('[data-toggle=\"on\"]').getAttribute('aria-pressed') : null; })()");
   await ev("document.querySelector('[data-session-row=\"tracker\"] [data-toggle=\"on\"]')?.click()"); await sleep(700);
