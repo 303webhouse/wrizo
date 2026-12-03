@@ -38,8 +38,14 @@ export const PRIVACY: LegalDoc = {
       body: [
         'Our hosting. Wrizo runs on Railway, and your account is kept in a database there.',
         'Email. When you ask to reset your password, we give your email address to Resend, the company that sends the email. Nothing else goes to them.',
-        `The Tutor. When you ask the Tutor something, the words you send, and the part of your writing you point it at, go to Anthropic, the company that makes Claude, which writes the reply. Anthropic's terms for apps built on it say it does not train its models on what we send, and that it deletes what we send from its own systems within ${F.aiDeletesWithinDays} days. It may keep something longer only where it has to, to enforce its safety rules or to follow the law. If you never use the Tutor, nothing is sent.`,
-        'Our servers do not keep your talks with the Tutor. We keep a note only if you press to keep it.',
+        // EVERY DOOR TO THE AI, and exactly what each sends (Fable, Dec 2, 4:39 pm). scripts/harness/tutor-notice-unit.mjs reads the code and fails when it sends or keeps something not named here.
+        `The Tutor. When you send the Tutor a message, it goes to Anthropic, the company that makes Claude, which writes the reply. With it go the conversation so far and the writing on that page that the Tutor has not read yet. The first time, that is the whole page, up to about ${F.tutorFirstReadChars.toLocaleString('en-US')} characters. Your saved story facts for that Project and any notes you let the Tutor keep go too. If you point at a passage, that goes as well.`,
+        "The Guide's walk. When you ask for help with a step, Anthropic gets your note for that step and what you type there. It also gets the name of the structure and of the step, the kind of work, the step's question and explanation, and the names of the steps around it.",
+        'Writing prompts. When you ask the Tutor for one, Anthropic gets the last three prompts it gave you, so it does not repeat itself. None of your writing goes with that.',
+        `With these go our own instructions to the Tutor, which change a little with your theme. Anthropic's terms for apps built on it say it does not train its models on what we send, and that it deletes what we send from its own systems within ${F.aiDeletesWithinDays} days. It may keep something longer only where it has to, to enforce its safety rules or to follow the law. If you use none of these, nothing is sent to Anthropic.`,
+        // WHAT WE KEEP of it: the page's thread (journal_entries.tutor, synced), the Project's story facts (projects.tutor), the kept notes (tutor_notes)
+        'Feedback you ask for about your writing is kept with that page, in your account. Other talk with the Tutor is no longer saved, unless you press to save it into your writing. Talks from before December 2, 2026 are still kept with their pages.',
+        'We also keep the story facts you save for a Project, any notes you let the Tutor keep, and a note of how far the Tutor has read each page.',
         // PROMISE (needs Nick's yes): not sold, no ads
         'Nobody else. We do not sell your information, and we do not show ads.',
         // PROMISE (needs Nick's yes): the owner does not read writing
@@ -79,7 +85,7 @@ export const TERMS: LegalDoc = {
       heading: 'Your writing is yours',
       body: [
         'You own what you write. We do not.',
-        'You give us permission to do only what Wrizo needs. That means keeping your writing, showing it back to you, and moving it between your devices. It also means passing the part you choose to a service that makes a feature work, like the Tutor. We do not use your writing for anything else.',
+        'You give us permission to do only what Wrizo needs. That means keeping your writing, showing it back to you, and moving it between your devices. It also means passing what a feature needs to the service that makes it work, as the Privacy notice describes. We do not use your writing for anything else.',
       ],
     },
     {
