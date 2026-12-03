@@ -19,6 +19,7 @@ process.env.WS_ARBOR2 = 'default';
 process.env.WS_MACHINA2 = 'default';
 process.env.WS_FLUX3 = 'default';
 const { withHarness } = await import('../runtime-verify.mjs');
+const { presser } = await import('./visual-ink/press.mjs');
 
 const PAGE = fs.readFileSync(new URL('./visual-ink/page.js', import.meta.url), 'utf8');
 const PAGE3 = fs.readFileSync(new URL('./visual-ink/page-1a3.js', import.meta.url), 'utf8');
@@ -55,12 +56,9 @@ await withHarness(async (app) => {
     await mouse('mouseReleased', pts.at(-1)[0], pts.at(-1)[1]);
     await sleep(800);
   };
-  const dbl = async (x, y) => {
-    await mouse('mousePressed', x, y, 1); await mouse('mouseReleased', x, y, 1);
-    await mouse('mousePressed', x, y, 2); await mouse('mouseReleased', x, y, 2);
-    await sleep(900);
-  };
-  const click = async (selector, ms = 600) => { await app.evalJs(`document.querySelector(${JSON.stringify(selector)})?.click()`); await sleep(ms); };
+  const { press: click, doublePress, unreached } = presser(app, sleep);
+  // a double tap on the open sheet's middle, v sheet-widths down: the sheet must be seen there and be what the pointer meets
+  const dblOnSheet = (v, box) => doublePress('.wz-sheet-draw', 900, { fy: (v * box.w) / box.h });
   const exists = (sel) => run(app, `return !!document.querySelector(${JSON.stringify(sel)});`);
   const esc = async () => { await app.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await sleep(700); };
   const studioRow = async (scope, row) => {
@@ -116,7 +114,7 @@ await withHarness(async (app) => {
   ok('H4 Done: the notes come back, and the words made no notes card', notesBack && (await liveCards()) === cards, { notesBack, added: (await liveCards()) - cards });
 
   d = (await rect('.wz-sheet-pop .wz-sheet-draw')) ?? d;
-  await dbl(...at(0.5, 0.35));
+  await dblOnSheet(0.35, d);
   const reopened = await wordsText();
   await esc();
   const escaped = !(await exists('.wz-sheet-words')) && await exists('.wz-sheet-pop');
@@ -124,7 +122,7 @@ await withHarness(async (app) => {
   ok('H5 a double tap opens the words; Esc closes the words, not the sheet', reopened === 'I kept the coat.' && escaped && s.length === 1 && s[0].letter.text === 'I kept the coat.', { reopened, escaped, n: s.length });
 
   d = (await rect('.wz-sheet-pop .wz-sheet-draw')) ?? d;
-  await dbl(...at(0.5, 0.35));
+  await dblOnSheet(0.35, d);
   const pasted = await run(app, `const el = document.querySelector(${JSON.stringify(words)}); if (!el) return null; el.focus(); const data = new DataTransfer(); data.setData('text/plain', 'Somebody else wrote this.'); const e = new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }); el.dispatchEvent(e); return e.defaultPrevented;`);
   await done();
   s = await strokesNow();
@@ -201,6 +199,7 @@ await withHarness(async (app) => {
     await click('.wz-sheet-pop .board-popup-done', 900);
   }
   ok('H12 Flux and Arbor: the words stand out inside the balloon', themes.every((t) => t.diff > 90 && t.solid > 0.9), themes);
+  ok('R every press landed on a control she can see and reach', unreached.length === 0, unreached);
 });
 
 const failed = checks.filter((c) => !c.pass).length;
