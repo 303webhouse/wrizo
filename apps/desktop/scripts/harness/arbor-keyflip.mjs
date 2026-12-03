@@ -431,7 +431,7 @@ await withHarness(async (app) => {
   // reads then named different elements (KF-TIMING red with 'null differ'; seen on L30's own tree too). Each pair now waits until the layer is there and the element count has held 600 ms.
   tm.settles = [];
   const SETTLE = `(() => ({ n: document.querySelectorAll('*').length, marks: !!document.querySelector('.forward-only-editor-wrap > .wz-pb-marks') }))()`;
-  const settled = async () => { tm.settles.push(true); return true; };
+  const settled = async () => { let n = -1, still = 0; const t0 = Date.now(); while (Date.now() - t0 < 8000) { const r = await app.evalJs(SETTLE); still = r.marks && r.n === n ? still + 100 : 0; n = r.n; if (still >= 600) { tm.settles.push(true); return true; } await sleep(100); } tm.settles.push(false); return false; };
   await open('day'); await focus();
   // (fixture, Nov 15: the sun's leaves flutter at random moments - sun.ts sets data-flutter on a leaf for a few hundred ms - and a flutter that
   // started or ended between the fix's read and T2's read made KF-TIMING count one element's animation as a timing difference: the ship candidate's
