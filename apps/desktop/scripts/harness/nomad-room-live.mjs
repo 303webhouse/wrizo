@@ -2,7 +2,8 @@
 // and the sky of S3b were in the page and never seen; the warm glow in the frames was the app's own goal glow. Every source-reading check passed.) This reads the screen's own stack, on a real Page:
 //   R1  nothing between her page and the room paints an opaque background: at four places beside and under her words, every element above <body> there is see-through;
 //   R2  the room and the sky are there, with the horizon, the ember, and the calm behind her words;
-//   R3  the app's orange goal glow is not drawn in Nomad.
+//   R3  the app's orange goal glow is not drawn in Nomad;
+//   R4, R5  in the day room the crystals have no animation while she writes, or under reduced motion.
 // Run: node scripts/harness/nomad-room-live.mjs   (from apps/desktop, dist-web built; a box turn on the box, or the harness job on Actions)
 import { withHarness } from '../runtime-verify.mjs';
 
@@ -38,9 +39,23 @@ await withHarness(async (app) => {
   ok('R1 nothing between her page and the room paints an opaque background', seen.covered.length === 0, JSON.stringify(seen.covered));
   ok('R2 the room (horizon, ember), the sky and the calm are all there', seen.room && seen.sky && seen.calm, JSON.stringify({ room: seen.room, sky: seen.sky, calm: seen.calm }));
   ok('R3 the app\'s orange goal glow is not drawn in Nomad', !seen.glow, JSON.stringify({ glow: seen.glow }));
+  // R4, R5: the day room's crystals. The sheet said they sleep while she writes, and a later rule of the same weight gave them their glint back (Dec 3); only the computed style shows which rule wins.
+  await app.evalJs("document.documentElement.setAttribute('data-room', 'light')");
+  await app.waitFor("document.documentElement.getAttribute('data-nomad-room') === 'light' && !!document.querySelector('.nomad-door')", { label: 'the day room', timeout: 8000 }).catch(() => {});
+  const glints = () => app.evalJs("[...document.querySelectorAll('.nomad-door')].map((d) => getComputedStyle(d, '::before').animationName)");
+  await app.evalJs("document.documentElement.removeAttribute('data-wz-writing')");
+  const rest = await glints();
+  await app.evalJs("document.documentElement.setAttribute('data-wz-writing', 'true')");
+  const writing = await glints();
+  ok('R4 day room: the crystals glint at rest, and have no animation at all while she writes', rest.length > 0 && rest.some((n) => n === 'nomad-glint') && writing.length > 0 && writing.every((n) => n === 'none'), JSON.stringify({ doors: rest.length, rest: [...new Set(rest)], writing: [...new Set(writing)] }));
+  await app.evalJs("document.documentElement.removeAttribute('data-wz-writing')");
+  await app.emulateMedia([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+  const still = await glints();
+  await app.emulateMedia([]);
+  ok('R5 day room: reduced motion stops the glint', still.length > 0 && still.every((n) => n === 'none'), JSON.stringify({ still: [...new Set(still)] }));
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.detail ? `  [${c.detail}]` : ''}`);
 const passed = checks.filter((c) => c.pass).length;
-console.log(passed === checks.length && checks.length === 3 ? 'NOMAD-ROOM-LIVE VERIFY: PASS (3 checks)' : `NOMAD-ROOM-LIVE VERIFY: FAIL (${checks.length - passed} of ${checks.length})`);
-process.exit(passed === checks.length && checks.length === 3 ? 0 : 1);
+console.log(passed === checks.length && checks.length === 5 ? 'NOMAD-ROOM-LIVE VERIFY: PASS (5 checks)' : `NOMAD-ROOM-LIVE VERIFY: FAIL (${checks.length - passed} of ${checks.length})`);
+process.exit(passed === checks.length && checks.length === 5 ? 0 : 1);
