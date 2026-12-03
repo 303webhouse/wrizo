@@ -261,6 +261,9 @@ export const CANONICAL_CHROME = {
   themeNomadNotYet: 'Nomad: not yet available',
   themeVolantNotYet: 'Volant: not yet available',
   themeRunClosed: 'Run closed',
+  // D10 (Fable, Dec 2): Flux's one sitting before 1,000 words, under the picker's tiles
+  themeFluxSitting: 'Try Flux for one sitting',
+  themeFluxForGood: 'Flux opens for good at 1,000 words',
   // THE FIRST-OPEN CHOOSER (flourish-v3 §4; components/ThemeChooser.tsx). Wrizo's plain voice: the same in every theme. {name} is the theme's name
   chooserHead: "Pick where you'll write.",
   chooserBody: 'Each theme changes everything around your words: the room, the menus, the way your progress shows. Switch whenever you like; your writing comes with you.',
