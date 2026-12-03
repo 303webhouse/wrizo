@@ -78,14 +78,16 @@ await withHarness(async (app) => {
   for (const room of ['light', 'dark']) {
   const R = room === 'light' ? 'day' : 'night';
   // her own room choice, saved by the app (store/roomPref.ts); the next launch draws the splash in it
+  // the pick is made only once the app is up to hear it (its own seam and Machina's room are there), and the reload waits until the app says it is saved
+  await app.waitFor("!!window.wrizoPrefs && !!document.documentElement.getAttribute('data-machina2-room')", { label: 'the app up, to hear the room pick', timeout: 15000 });
   await ev(`document.documentElement.setAttribute('data-room', '${room}')`);
-  await sleep(400);
+  const saved = await app.waitFor(`window.wrizoPrefs.pref('room')?.value === '${room}'`, { label: 'the room pick saved', timeout: 5000 }).then(() => true, () => false);
   await ev("sessionStorage.clear()");
   await app.reload();
   const seen = await app.waitFor("!!document.querySelector('.wz-splash[data-splash-theme=\"machina\"] .wz-splash-machina')", { label: 'the Machina splash', timeout: 8000 }).then(() => true, () => false);
   await app.waitFor(`document.documentElement.getAttribute('data-machina2-room') === '${room}'`, { label: 'the pinned room', timeout: 5000 }).catch(() => {});
   const inForce = await ev("document.documentElement.getAttribute('data-machina2-room')");
-  ok(`[${R}] M0 (premise): the Machina splash is on screen, in the room asked for`, seen && inForce === room, { inForce });
+  ok(`[${R}] M0 (premise): the Machina splash is on screen, in the room asked for`, seen && saved && inForce === room, { inForce, saved, dataRoom: await ev("document.documentElement.getAttribute('data-room')"), fact: await ev("window.wrizoPrefs?.pref('room')?.value ?? null") });
 
   // the run, sampled until it closes
   const samples = [];
