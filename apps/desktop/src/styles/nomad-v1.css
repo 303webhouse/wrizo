@@ -203,3 +203,6 @@
   content:''; position:absolute; left:3px; right:3px; top:auto; bottom:0; width:auto; height:3px; opacity:1; transform:none; pointer-events:none; filter:url(#nomad-sandx);
   background:linear-gradient(var(--brass), var(--brass)) 0 0 / 100% 2px no-repeat, linear-gradient(var(--nomad-choice-keyline), var(--nomad-choice-keyline)) 0 100% / 100% 1px no-repeat;
 }
+
+/* the mode she is in stays where she pressed it: the others blow out to its left, so a second press never lands on another door */
+:root[data-nomad][data-theme='nomad'][data-nomad-folds] .desk-mode-strip > .desk-mode-tab[aria-selected='true']{ order:10; }
