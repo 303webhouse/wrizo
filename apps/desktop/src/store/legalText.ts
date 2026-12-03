@@ -25,7 +25,7 @@ export const PRIVACY: LegalDoc = {
         'Your writing, and what goes with it: your drafts, boards and plans, your drawings and handwriting, the pictures you add, and your settings. This is what makes it your account.',
         "For drawings and handwriting we keep each line's path and look, and how hard you pressed where your pen or device reports it.",
         // THE FILE STORE (stored_files; store/filesCore.ts): legal-pages-unit L13 fails when a file keeps something new or a picture is sent without being redrawn
-        'A picture or file you add is kept in your account, with its name, its kind, its size and when you added it. A JPEG, PNG or WebP picture is redrawn on your device before it is sent. This leaves out what your camera noted in it, such as where it was taken. Any other file is kept just as it is, with whatever is inside it.',
+        'A picture or file you add is kept in your account, with its name, its kind, its size and when you added it. A JPEG, PNG or WebP picture is redrawn on your device before it is sent. This leaves out what your camera noted in it, such as where it was taken. Any other file is kept just as it is, with whatever is inside it. A file that nothing of yours points to any more is removed after about a week.',
         `A short record of your writing sessions: when you wrote, for how long, how many words, and how soon you started typing. It is part of your account, like the rest.`,
         // users.words_written and users.themes_opened (migrate.ts; sync.ts keeps them): legal-pages-unit L10
         'A running total of the words you have written, and which themes you have opened.',
