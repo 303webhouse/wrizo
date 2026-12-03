@@ -15,7 +15,8 @@ process.env.WS_FLOURISH = '1';   // the sky is Nomad's flourish; the driver pins
 const WORDS = (n) => Array.from({ length: n }, (_, i) => ['the', 'orchard', 'held', 'its', 'light'][i % 5]).join(' ');
 
 await withHarness(async (app) => {
-  const ready = async () => { await app.waitFor("!!document.querySelector('.forward-only-editor') && !document.querySelector('.wz-splash')", { label: 'the page', timeout: 20000 }); };
+  // the page must wear Nomad, or nothing below says anything about it (Fable, Dec 3 2:38 pm)
+  const ready = async () => { await app.waitFor("!!document.querySelector('.forward-only-editor') && !document.querySelector('.wz-splash')", { label: 'the page', timeout: 20000 }); const worn = await app.evalJs("document.documentElement.getAttribute('data-theme')"); if (worn !== 'nomad') throw new Error(`the page wears ${worn}, not nomad`); };
   const room = async (r) => { await app.evalJs(`document.documentElement.setAttribute('data-room', '${r}')`); await app.waitFor(`document.documentElement.getAttribute('data-nomad-room') === '${r}'`, { timeout: 8000, label: 'the room' }).catch(() => {}); };
   await app.emulateDpr(1, 1366, 768);
   await app.goto('/');

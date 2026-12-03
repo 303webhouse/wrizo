@@ -19,7 +19,8 @@ const FIRST = ' and then the long grass moved again';       // 7 more words: pas
 const SECOND = ' while she kept on writing';
 
 await withHarness(async (app) => {
-  const ready = async () => { await app.waitFor("!!document.querySelector('.forward-only-editor') && !document.querySelector('.wz-splash')", { label: 'the page', timeout: 20000 }); };
+  // the page must wear Nomad, or nothing below says anything about it (Fable, Dec 3 2:38 pm)
+  const ready = async () => { await app.waitFor("!!document.querySelector('.forward-only-editor') && !document.querySelector('.wz-splash')", { label: 'the page', timeout: 20000 }); const worn = await app.evalJs("document.documentElement.getAttribute('data-theme')"); if (worn !== 'nomad') throw new Error(`the page wears ${worn}, not nomad`); };
   const room = async (r) => { await app.evalJs(`document.documentElement.setAttribute('data-room', '${r}')`); await app.waitFor(`document.documentElement.getAttribute('data-nomad-room') === '${r === 'dark' ? 'dark' : 'light'}'`, { label: `the ${r} room`, timeout: 8000 }); };
   const stored = () => app.evalJs("(() => { const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'nk-1'); return e ? { text: e.text, s: e.pageSettings ?? null } : null; })()");
   const skyNow = () => app.evalJs("(() => { const el = document.querySelector('.nomad-sky'); return el ? { kept: Number(el.getAttribute('data-kept')), old: el.querySelectorAll('.nomad-star-old').length, faint: el.querySelectorAll('.nomad-dent-kept').length } : null; })()");
