@@ -157,12 +157,20 @@ if (css !== null) {
   // sleeps while she types. The glow stays lit; its breath (and the day crystals' glint) holds while <html data-wz-writing> is on, and the breathing layer is the compositor's own.
   const sleeps = (text, part) => parseRules(text).some((r) => !r.at && splitList(r.sel).some((s) => s.startsWith(SCOPE + "[data-wz-writing='true']") && s.includes(part)) && /animation-play-state\s*:\s*paused/.test(r.body));
   const layered = (text) => parseRules(text).some((r) => !r.at && /\.nomad-ember$/.test(r.sel.trim()) && /will-change\s*:\s*opacity/.test(r.body));
-  ok('S7 the ember and the crystals sleep while she types, and the breathing layer is its own', sleeps(css, '.nomad-ember') && sleeps(css, '.nomad-door') && layered(css));
+  // PARKED (Dec 3), verbatim: ok('S7 ...', sleeps(css, '.nomad-ember') && sleeps(css, '.nomad-door') && layered(css));
+  // SUCCESSOR: the ember holds its breath; the crystals lose their animation outright (latency run, Dec 3: up to 80 paused crystals still cost the day room +10 ms a Space)
+  const dropped = (text) => parseRules(text).some((r) => !r.at && splitList(r.sel).some((s) => s.startsWith(SCOPE + "[data-wz-writing='true']") && s.includes('.nomad-door')) && /(^|;)\s*animation\s*:\s*none/.test(r.body));
+  ok('S7 the ember sleeps while she types, the crystals drop their glint, and the breathing layer is its own', sleeps(css, '.nomad-ember') && dropped(css) && layered(css));
   ok('MUT10 a sheet that lets them run under her keys turns S7 red', !sleeps(css.replace(/animation-play-state:\s*paused/g, 'animation-play-state: running'), '.nomad-ember'));
   // S8: the S1 brief, missed until the frames: "No progress picture yet: the count line only." The track and the metric word are not drawn in Nomad; the count line stays (S3 brings the sky and the walk).
   const gone = (text, part) => parseRules(text).some((r) => !r.at && splitList(r.sel).some((s) => s.startsWith(SCOPE) && s.endsWith(part)) && /display\s*:\s*none/.test(r.body));
   ok('S8 no progress picture in Nomad: the track and the metric word are not drawn, the count line stays', gone(css, '.mode-ptrack') && gone(css, '.mode-pmetric > span:last-child') && !gone(css, '.mode-pmeta'));
   ok('MUT11 a sheet that draws the track turns S8 red', !gone(css.replace(/\.mode-ptrack/g, '.mode-nothing'), '.mode-ptrack'));
+  // S9, S10: found by the live probe (Dec 3): the app's .desk-frame-host painted the panel colour over the whole room, so the horizon and ember were never seen; its goal glow is orange and a progress picture
+  const clearHost = (text) => parseRules(text).some((r) => !r.at && splitList(r.sel).some((s) => s.startsWith(SCOPE) && /\.desk-frame-host$/.test(s)) && /background\s*:\s*transparent/.test(r.body));
+  ok('S9 nothing of the app\'s covers the room: .desk-frame-host is see-through in Nomad', clearHost(css));
+  ok('MUT12 a sheet that leaves the frame opaque turns S9 red', !clearHost(css.replace(/\.desk-frame-host\{ background:transparent/g, '.desk-frame-host{ background:red')));
+  ok('S10 the app\'s orange goal glow is not drawn in Nomad', parseRules(css).some((r) => !r.at && splitList(r.sel).some((s) => s.startsWith(SCOPE) && /\.wz-goal-glow$/.test(s)) && /display\s*:\s*none/.test(r.body)));
   const t = tokens(css);
   for (const room of ['night', 'day']) {
     const T = t[room], g = T['--ink-950'];
