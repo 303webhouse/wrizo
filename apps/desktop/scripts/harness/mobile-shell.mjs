@@ -443,6 +443,80 @@ try {
     }
     await goto('#/desk');
 
+    // ---- SKETCH (Fable, Dec 3, 6:14 am): a drawing pad from the + sheet; the drawing is a new Journal Page's strokes, kept and sent as Write is ----
+    {
+      const CANVAS = 'canvas[data-sketch-page]';
+      const NAMES = {
+        door: 'SKETCH the + sheet offers Sketch while the note is empty, a full-size target; typing takes it away',
+        bare: 'SKETCH it is a bare pad: Back, Undo and Done, "Journal" under the name, no bottom bar, nothing to undo yet',
+        held: 'SKETCH what she draws is on the phone at each stroke, and nothing of it reaches the account while she draws',
+        done: 'SKETCH Undo takes the last stroke; Done makes one Journal Page of the strokes, measured in page widths, with no words',
+        empty: 'SKETCH an empty pad leaves nothing, on the phone or the account',
+        wait: 'SKETCH with no signal the drawing waits with its mark, named Sketch, and is sent when the signal returns',
+        seen: 'SKETCH the phone shows a page that holds only a drawing',
+        fits: 'SKETCH the pad fits: nothing sideways, targets 48px or more',
+      };
+      const queued = () => js("Object.keys(localStorage).filter((k) => k.startsWith('wrizo.mobile.waiting.')).flatMap((k) => JSON.parse(localStorage.getItem(k)).notes)");
+      const drawings = () => rows('journalEntries').filter((r) => r.pageType !== 'board' && !r.deletedAt && Array.isArray(r.strokes) && r.strokes.length > 0);
+      const mouse = (type, x, y) => app.cdp('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1 });
+      const box = () => js(`(() => { const r = document.querySelector('${CANVAS}')?.getBoundingClientRect(); return r ? { x: r.left, y: r.top, w: r.width, h: r.height } : null; })()`);
+      // one line across the pad, in fractions of its WIDTH
+      const stroke = async (from, to) => {
+        const b = await box();
+        await mouse('mousePressed', b.x + from[0] * b.w, b.y + from[1] * b.w);
+        for (let i = 1; i <= 4; i++) await mouse('mouseMoved', b.x + (from[0] + (to[0] - from[0]) * i / 4) * b.w, b.y + (from[1] + (to[1] - from[1]) * i / 4) * b.w);
+        await mouse('mouseReleased', b.x + to[0] * b.w, b.y + to[1] * b.w);
+        await sleep(200);
+      };
+      const inked = () => js(`(() => { const c = document.querySelector('canvas[data-sketch-page], canvas[data-drawing]'); if (!c || !c.width) return 0; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++; return n; })()`);
+      const openPad = async () => { await goto('#/desk'); return (await click('.mc-plus')) && (await click('[data-sketch]')) && (await until(`document.querySelector('${CANVAS}')`, 'the drawing pad', 8000)); };
+      await size(390, 844); await room('dark'); await reload(); await goto('#/desk'); await sleep(1200);
+      await click('.mc-plus');
+      const door = await js("(() => { const d = document.querySelector('[data-sketch]'); if (!d) return null; const b = d.getBoundingClientRect(); return { word: d.textContent.trim(), w: Math.round(b.width), h: Math.round(b.height) }; })()");
+      if (door) await type('a few words');
+      const gone = !!door && await js("!document.querySelector('[data-sketch]')");
+      ok(NAMES.door, !!door && door.word === 'Sketch' && door.h >= 48 && door.w >= 48 && gone, JSON.stringify({ door, gone }));
+      if (door) await click('[data-sheet-back]');
+      if (door && await openPad()) {
+        const bare = await js("(() => ({ bar: !!document.querySelector('.mc-bar'), back: !!document.querySelector('.mc-head .mc-back'), undo: document.querySelector('[data-undo]')?.textContent.trim(), undoOff: !!document.querySelector('[data-undo]')?.disabled, done: document.querySelector('[data-done]')?.textContent.trim(), name: document.querySelector('.mc-head .mc-h')?.textContent, sub: document.querySelector('.mc-head .mc-sub')?.textContent, scroll: getComputedStyle(document.querySelector('canvas[data-sketch-page]')).touchAction }))()");
+        ok(NAMES.bare, !bare.bar && bare.back && bare.undo === 'Undo' && bare.undoOff && bare.done === 'Done' && bare.name === 'Sketch' && bare.sub === 'Journal' && bare.scroll === 'none', JSON.stringify(bare));
+        problems.length = 0;
+        const before = drawings().length;
+        await stroke([0.1, 0.1], [0.9, 0.1]); await stroke([0.2, 0.3], [0.2, 0.8]);
+        const q1 = await queued(); const painted = await inked();
+        await signal(); await sleep(9500);
+        ok(NAMES.held, q1.length === 1 && q1[0].text === '' && q1[0].strokes?.length === 2 && q1[0].to.kind === 'unfiled' && drawings().length === before && painted > 200, JSON.stringify({ queued: q1.length, strokes: q1[0]?.strokes?.length, sent: drawings().length - before, painted }));
+        await look('20-sketch', '390x844', 'dark'); await room('light'); await look('20-sketch', '390x844', 'light'); await room('dark');
+        ok(NAMES.fits, problems.length === 0, problems.join(' ; '));
+        await click('[data-undo]'); await stroke([0.5, 0.5], [0.7, 0.9]); await click('[data-undo]'); await click('[data-done]');
+        for (let i = 0; i < 60 && drawings().length === before; i++) await sleep(500);
+        await sleep(1500); await signal(); await sleep(1500);
+        const made = drawings().filter((r) => r.id.startsWith('n-') && r.strokes.length === 1);
+        const pts = made[0]?.strokes[0].points ?? [];
+        const measured = pts.length > 1 && Math.abs(pts[0].x - 0.1) < 0.01 && Math.abs(pts[0].y - 0.1) < 0.01 && Math.abs(pts.at(-1).x - 0.9) < 0.01;
+        ok(NAMES.done, drawings().length === before + 1 && made.length === 1 && made[0].text === '' && made[0].origin === 'journal' && made[0].projectId === null && measured && (await queued()).length === 0, JSON.stringify({ added: drawings().length - before, first: pts[0], last: pts.at(-1), text: made[0]?.text }));
+        const count = drawings().length;
+        await openPad(); await stroke([0.1, 0.1], [0.3, 0.3]); await click('[data-undo]'); await click('.mc-head .mc-back'); await sleep(2500);
+        ok(NAMES.empty, (await queued()).length === 0 && drawings().length === count, JSON.stringify({ queued: (await queued()).length, added: drawings().length - count }));
+        await openPad(); A.offline = true; await stroke([0.3, 0.2], [0.6, 0.6]); await click('[data-done]');
+        const marked = await until("document.querySelector('[data-waiting] .mc-note-text')?.textContent === 'Sketch'", 'the waiting drawing', 8000);
+        A.offline = false; await signal();
+        for (let i = 0; i < 60 && drawings().length === count; i++) await sleep(500);
+        ok(NAMES.wait, marked && drawings().length === count + 1, JSON.stringify({ marked, added: drawings().length - count }));
+        if (made[0]) {
+          await goto('#/doc/' + made[0].id + '/read');
+          const shown = await until("document.querySelector('canvas[data-drawing]')", 'the drawing to read', 8000);
+          await sleep(600);
+          const seen = shown ? await inked() : 0;
+          await look('21-sketch-read', '390x844', 'dark');
+          ok(NAMES.seen, shown && seen > 200, JSON.stringify({ shown, seen }));
+        } else ok(NAMES.seen, false, 'no drawing to open');
+      } else {
+        for (const k of ['bare', 'held', 'fits', 'done', 'empty', 'wait', 'seen']) ok(NAMES[k], false, 'there is no Sketch to open');
+      }
+      await goto('#/desk');
+    }
+
     // ---- DRESS (Fable, Dec 1, 8:55 pm; Nick, Dec 3: follow my desk) -------------------------------------------------------------------------------------------------
     {
       const dressNow = () => js("document.documentElement.getAttribute('data-dress')");

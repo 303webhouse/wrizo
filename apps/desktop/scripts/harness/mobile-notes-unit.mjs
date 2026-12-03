@@ -399,6 +399,72 @@ async function main() {
     globalThis.window = had.window; globalThis.fetch = had.fetch; Object.defineProperty(globalThis, 'navigator', had.navigator);
   }
 
+  // ---- THE PHONE'S SKETCH (Fable, Dec 3, 6:14 am): a drawing is a note with strokes and no words, kept, held and sent as the others are; it lands as ONE Journal Page holding the strokes ----
+  {
+    const line = (x) => ({ points: [{ x, y: 0.1 }, { x: x + 0.2, y: 0.3 }] });
+    const KEEP = 'SK-KEEP a drawing with no words is kept on the phone, follows each stroke, and an emptied one leaves nothing';
+    const NEWEST = 'SK-NEWEST a stroke drawn while the drawing was being sent is not lost';
+    const PAGE = 'SK-PAGE a drawing lands as one Journal Page with its strokes and no words, never on a Board, and is not added twice';
+    const OPEN = 'SK-OPEN the pad holds the drawing while she draws and sends it when she leaves';
+    try {
+      if (qwhy) throw new Error('noteQueue.ts: ' + qwhy);
+      const st = makeStorage(); const q = mk(st);
+      const none = q.make('', { kind: 'unfiled' }, []);
+      const n = q.make('', { kind: 'unfiled' }, [line(0.1)]);
+      const kept = !!n && mk(st).waiting().length === 1 && mk(st).waiting()[0].strokes.length === 1;
+      if (n) q.rewrite(n.id, '', [line(0.1), line(0.4)]);
+      const follows = kept && mk(st).waiting()[0].strokes.length === 2;
+      if (n) q.rewrite(n.id, '', []);
+      ok(KEEP, none === null && follows && st.length === 0, `blankMade=${none !== null} kept=${kept} follows=${follows} keysAfterEmpty=${st.length}`);
+    } catch (e) { ok(KEEP, false, e.message); }
+    try {
+      if (qwhy) throw new Error('noteQueue.ts: ' + qwhy);
+      const st = makeStorage(); const q = mk(st);
+      const n = q.make('', { kind: 'unfiled' }, [line(0.1)]);
+      if (!n) throw new Error('a drawing could not be made');
+      await q.flush(async () => { q.rewrite(n.id, '', [line(0.1), line(0.5)]); });
+      const left = mk(st).waiting();
+      ok(NEWEST, left.length === 1 && left[0].id !== n.id && left[0].strokes.length === 2, `left=${left.length} strokes=${left[0]?.strokes?.length}`);
+    } catch (e) { ok(NEWEST, false, e.message); }
+    {
+      const { S, api } = makeBoards(); seedBoard(api);
+      const A = loadAdd(api); const awhy = why(A);
+      if (awhy) ok(PAGE, false, 'addNote.ts: ' + awhy);
+      else {
+        try {
+          const drawing = { id: 'n-draw-1', text: '', madeAt: '2026-12-03T01:00:00.000Z', to, strokes: [line(0.2)] };
+          const r1 = A.M.deliverNote(drawing); const r2 = A.M.deliverNote(drawing);
+          const page = S.rows.filter((r) => r.id === drawing.id);
+          ok(PAGE, r1.result === 'added' && r2.result === 'already' && page.length === 1 && page[0].origin === 'journal' && page[0].projectId === null && page[0].text === '' && JSON.stringify(page[0].strokes) === JSON.stringify(drawing.strokes) && liveCards(S, BOARD).length === 0,
+            `results=${r1.result}/${r2.result} pages=${page.length} strokes=${page[0]?.strokes?.length} cards=${liveCards(S, BOARD).length}`);
+        } catch (e) { ok(PAGE, false, e.message); }
+      }
+    }
+    {
+      const st = makeStorage(); const asked = [];
+      const had = { window: globalThis.window, fetch: globalThis.fetch };
+      globalThis.window = { localStorage: st };
+      globalThis.fetch = async (u) => { asked.push(String(u)); throw new Error('no signal'); };
+      const never = () => { throw new Error('nothing is written here'); };
+      const S = qwhy ? { missing: true } : load('mobile/sendNote.ts', {
+        '../store/persistence': { applyRemoteRecords: never, getJournalEntries: () => [], getJournalEntry: () => null, getJournalEntryIncludingDeleted: () => null, saveJournalEntry: never },
+        '../store/sync': { getSyncStatus: () => 'offline', syncOnce: async () => {} }, '../store/api': { apiSync: never },
+        '../store/currentUser': { getCurrentUser: () => ({ id: 'main' }) }, '../store/signedOutHere': { isSignedOutHere: () => false },
+        './addNote': { deliverNote: never }, './noteQueue': Q.M || {},
+      });
+      const gap = () => new Promise((r) => setTimeout(r, 5));
+      try {
+        if (S.missing || S.error) throw new Error(why(S));
+        const page = S.M.openPage();
+        const k = page.keep('', [line(0.3)]); await S.M.sendWaiting(); await gap();
+        const held = k === true && mk(st).waiting().length === 1 && mk(st).waiting()[0].strokes?.length === 1 && asked.length === 0;
+        page.finish(); await gap();
+        ok(OPEN, held && asked.length >= 1 && mk(st).waiting().length === 1, `held=${held} triedAfter=${asked.length >= 1}`);
+      } catch (e) { ok(OPEN, false, e.message); }
+      globalThis.window = had.window; globalThis.fetch = had.fetch;
+    }
+  }
+
   // PARKED (HARNESS_PARKED=1): retired above, each kept verbatim as comments; a record reads its live successor's own verdict
   if (process.env.HARNESS_PARKED === '1') {
     const green = (name) => checks.some((c) => c.name.startsWith(name + ' ') && c.pass);
