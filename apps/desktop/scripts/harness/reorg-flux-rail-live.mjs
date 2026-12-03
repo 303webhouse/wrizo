@@ -193,6 +193,8 @@ await withHarness(async (app) => {
   const sortOfDocs = await app.evalJs("[...document.querySelectorAll('.wz-cascade-panel .wz-reorg-recent-sort > button')].map((b) => { const c = getComputedStyle(b); return { pressed: b.getAttribute('aria-pressed'), bg: c.backgroundColor, border: c.borderTopWidth, line: c.textDecorationLine }; })");
   // [Dec 2: Recent's sort is read here, in PAGES, before Settings' pop-out is opened; the line where it stood below is parked]
   const sortLine = await app.evalJs("[...document.querySelectorAll('.wz-cascade-panel .wz-reorg-recent-sort > button')].map((b) => ({ pressed: b.getAttribute('aria-pressed'), shadow: getComputedStyle(b).boxShadow, line: getComputedStyle(b).textDecorationLine }))");
+  // [Dec 3: the Dec 2 successor's reading, taken here too, while Recent is on screen]
+  const sortSide = await app.evalJs("[...document.querySelectorAll('.wz-cascade-panel .wz-reorg-recent-sort > button')].map((b) => { const s = getComputedStyle(b); return { pressed: b.getAttribute('aria-pressed'), left: s.borderLeftColor, width: parseFloat(s.borderLeftWidth) || 0, pad: parseFloat(s.paddingLeft) || 0, shadow: s.boxShadow, line: s.textDecorationLine }; })");
   await app.evalJs(door('settings')); await sleep(700);
   await app.evalJs("document.querySelector('.wz-cascade-panel [data-session-fold]')?.click(); null"); await sleep(400);
   const sess = { ...(await app.evalJs(SESS)), sort: sortOfDocs };
@@ -209,7 +211,8 @@ await withHarness(async (app) => {
     && Array.isArray(sortLine) && sortLine.filter((b) => b.pressed === 'true').length === 1 && sortLine.every((b) => !/underline/.test(b.line) && (b.pressed === 'true' ? b.shadow.startsWith(ORANGE) : b.shadow === 'none'));
   // SUPERSEDED (Nick's Dec 2 notes, C10: the loose tick before the chosen word read as a stray mark; the orange line is now the button's own left side). The successor before this one, verbatim (it read sortLine, a box-shadow):
   // ok('R10-2 [successor] in DOCS the Session\'s fold has no button face, its rows read 4.5:1, its Quota field has a 3:1 edge; Recent\'s sort is words, the chosen one with an orange line on its left, none underlined', r10(sess), { sess, sortLine });
-  const sortSide = await app.evalJs("[...document.querySelectorAll('.wz-cascade-panel .wz-reorg-recent-sort > button')].map((b) => { const s = getComputedStyle(b); return { pressed: b.getAttribute('aria-pressed'), left: s.borderLeftColor, width: parseFloat(s.borderLeftWidth) || 0, pad: parseFloat(s.paddingLeft) || 0, shadow: s.boxShadow, line: s.textDecorationLine }; })");
+  // PARKED 2026-12-03 (CHAT 1, L35's merge: Recent's sort is in PAGES' pop-out since Dec 2, so read here, with Settings' open, it was empty). The line as it stood here, verbatim; it reads above:
+  // const sortSide = await app.evalJs("[...document.querySelectorAll('.wz-cascade-panel .wz-reorg-recent-sort > button')].map((b) => { const s = getComputedStyle(b); return { pressed: b.getAttribute('aria-pressed'), left: s.borderLeftColor, width: parseFloat(s.borderLeftWidth) || 0, pad: parseFloat(s.paddingLeft) || 0, shadow: s.boxShadow, line: s.textDecorationLine }; })");
   const sided = (x) => !!x && x.open === 'true' && x.foldBg === 'rgba(0, 0, 0, 0)' && x.foldBorder === '0px' && x.rows.length >= 2 && x.rows.every((r) => !!r.ink && !!r.ground && contrast(r.ink, r.ground) >= 4.5)
     && !!x.goal && x.goal.width === '1px' && !!x.goal.ground && contrast(x.goal.edge, x.goal.ground) >= 3
     && x.sort.length >= 2 && x.sort.every((b) => b.bg === 'rgba(0, 0, 0, 0)')

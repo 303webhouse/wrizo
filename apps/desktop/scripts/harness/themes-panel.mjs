@@ -16,11 +16,13 @@ const THEMES = [
 ];
 const PANEL = '.wz-theme-picker';
 
+// PARKED 2026-12-03 (FIX D10's one-sitting row is named by its own word, no longer 'other'). The probe's line as it stood, verbatim:
+// const kids = P ? [...P.children].map((e) => e.matches('.wz-theme-cards') ? 'themes' : e.matches('.wz-theme-picker-field') ? 'page' : e.matches('.wz-tc-df') ? 'df' : e.matches('.wz-tc') ? 'customize' : 'other') : [];
 const PROBE = `(() => {
   const q = (s) => document.querySelector(s);
   const R = (e) => { if (!e) return false; const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.display === 'none') return false; const b = e.getBoundingClientRect(); return b.width > 1 && b.height > 1; };
   const P = q('${PANEL}:not(.wz-chooser)');
-  const kids = P ? [...P.children].map((e) => e.matches('.wz-theme-cards') ? 'themes' : e.matches('.wz-theme-picker-field') ? 'page' : e.matches('.wz-tc-df') ? 'df' : e.matches('.wz-tc') ? 'customize' : 'other') : [];
+  const kids = P ? [...P.children].map((e) => e.matches('.wz-theme-cards') ? 'themes' : e.matches('.wz-flux-sitting') ? 'sitting' : e.matches('.wz-theme-picker-field') ? 'page' : e.matches('.wz-tc-df') ? 'df' : e.matches('.wz-tc') ? 'customize' : 'other') : [];
   const box = q('.wz-tc-df-box');
   const leaf = q('.arbor2-pergola .wz-leaf');
   const frame = q('.desk-frame-stage .flux-frame, .flux-frame');
@@ -74,7 +76,19 @@ await withHarness(async (app) => {
     const start = await S();
     ok(`${t.name} (premise): the theme menu opens`, await openPanel(), start.open);
     const p = await S();
-    ok(`${t.name} T1: from the top - the themes, the page and room rows, Distraction Free, Customize ${t.name}, closed`, J(p.kids) === J(['themes', 'page', 'df', 'customize']) && p.fold === 'false' && p.foldWord === `Customize ${t.name}` && p.rows.length === 0, { kids: p.kids, fold: p.fold, word: p.foldWord });
+    // PARKED 2026-12-03 (FIX D10, Fable Dec 2 12:56 pm: Flux for one sitting adds its row under the themes; Fable's Dec 3 8:55 am words). The line as it stood here, verbatim; successor below:
+    // ok(`${t.name} T1: from the top - the themes, the page and room rows, Distraction Free, Customize ${t.name}, closed`, J(p.kids) === J(['themes', 'page', 'df', 'customize']) && p.fold === 'false' && p.foldWord === `Customize ${t.name}` && p.rows.length === 0, { kids: p.kids, fold: p.fold, word: p.foldWord });
+    const sitting = t.id !== 'flux';   // on a fresh device the one-sitting row shows in every theme but Flux itself
+    const order = ['themes', ...(sitting ? ['sitting'] : []), 'page', 'df', 'customize'];
+    const inOrder = (kids) => J(kids) === J(order);
+    ok(`${t.name} T1 [one-sitting successor]: from the top - the themes, ${sitting ? "Flux's one-sitting row, " : ''}the page and room rows, Distraction Free, Customize ${t.name}, closed`, inOrder(p.kids) && p.fold === 'false' && p.foldWord === `Customize ${t.name}` && p.rows.length === 0, { kids: p.kids, fold: p.fold, word: p.foldWord });
+    if (sitting) {
+      // MUTANT: the one-sitting row put last instead; that order must be refused. The row is then put back where it was.
+      const moved = await ev(`(() => { const P = document.querySelector('${PANEL}:not(.wz-chooser)'); const row = P?.querySelector(':scope > .wz-flux-sitting'); if (!row) return false; window.__tpNext = row.nextSibling; P.appendChild(row); return true; })()`);
+      const bad = await S();
+      await ev(`(() => { const P = document.querySelector('${PANEL}:not(.wz-chooser)'); const row = P?.querySelector(':scope > .wz-flux-sitting'); if (row) P.insertBefore(row, window.__tpNext || null); return true; })()`);
+      ok(`${t.name} T1 mutant: the one-sitting row anywhere else is refused`, moved === true && !inOrder(bad.kids) && inOrder((await S()).kids), bad.kids);
+    }
     ok(`${t.name} T2: nothing saved by looking`, p.custom === null, p.custom);
 
     const hidden = !p.boxShown;

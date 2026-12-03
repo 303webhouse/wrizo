@@ -250,6 +250,8 @@ export const FLUX_OVERRIDES = {
     // A PIN'S ICON NAMES (the pin menu, FIX Dec 1): Flux's own nouns for the two icons that name a thing, until the one set of words says Page and Board in every theme
     pinIconPage: 'Doc',
     pinIconBoard: 'Circuit',
+    // THE BACK BOX's card (POLISH item 4; Fable, Dec 3 8:55 am): Flux's own noun for a Board, until the one set of words says "the board" in every theme
+    backBoxBoard: 'the circuit',
     // SOURCES (Nov 30 review section 10): Flux's own word for a Page until the one set of words lands, which says Pages in every theme
     reorgSourcesLinked: 'Linked Docs',
     // THE PROJECTS GUIDE's lines in Flux's own nouns, until the one set of words lands (Pages, Boards, The Plan in every theme)
