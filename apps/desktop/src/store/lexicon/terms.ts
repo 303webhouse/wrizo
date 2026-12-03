@@ -207,6 +207,8 @@ export type DeskTermId =
   | 'samePageElsewhere' | 'samePageKeptBoth'
   // TRUST T2: Settings' "Download everything" and what it says while it works
   | 'settingsDownloadAll' | 'settingsDownloadAllNote' | 'settingsDownloadBusy' | 'settingsDownloadDone' | 'settingsDownloadFailed' | 'settingsDeleteFailed'
+  // TUTOR-B (B3 part 2; Fable, Dec 2, 11:14 pm): "Recently saved" under the Tutor's answer, and its line about Search
+  | 'tutorRecentTitle' | 'tutorRecentSearch'
   // TRUST T1: the quiet "Saving…" and "Saved" beside the sync notice
   | 'syncSaving' | 'syncSaved'
   // TRUST T3: Settings' "Delete my account"

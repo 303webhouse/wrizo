@@ -1106,6 +1106,9 @@ export const CANONICAL_CHROME = {
   tutorSaveToPlan: 'To the Plan',
   tutorSaveToSources: 'To Sources',
   tutorSavedNote: 'Saved.',
+  // TUTOR-B (B3 part 2; Fable, Dec 2, 11:14 pm): "Recently saved" under the Tutor's answer, and its line about Search
+  tutorRecentTitle: 'Recently saved',
+  tutorRecentSearch: 'Not here? {search}, at the top of this menu, looks through your writing. Choose {all}.',
   tutorYouName: 'You',
   // TUTOR-B (Fable, Dec 2, 2:15 am): the "how this was written" note and its preview
   howWrittenTitle: 'How this was written',
