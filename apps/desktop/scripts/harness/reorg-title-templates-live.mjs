@@ -48,7 +48,12 @@ await withHarness(async (app) => {
   await app.evalJs(`(() => { for (const id of ${q(IDS)}) { window.wrizoCreateJournalPage({ id, text: '', createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'loose' }); window.wrizoPatchEntry(id, { pageSettings: { template: 'title', name: 'Title Page' } }); }
     window.wrizoDocSettings.set('tt-apa', { styleGuide: 'apa' }); window.wrizoDocSettings.set('tt-ap', { styleGuide: 'ap' }); window.wrizoFlushNow(); return null; })()`);
 
+  const thrown = [];
+  const untap = app.tap((method, params) => { if (method === 'Runtime.exceptionThrown') thrown.push(String(params?.exceptionDetails?.exception?.description || params?.exceptionDetails?.text || '').slice(0, 500)); if (method === 'Runtime.consoleAPICalled' && params?.type === 'error') thrown.push(String((params.args || []).map((x) => x.value || x.description || '').join(' ')).slice(0, 500)); });
   await open(app, 'tt-none');
+  console.log('DIAG ' + JSON.stringify(await app.evalJs("({ href: location.href, body: document.body.innerText.slice(0, 300), root: (document.getElementById('root') || {}).innerHTML?.length, entry: JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'tt-none') })")));
+  console.log('DIAG-ERR ' + JSON.stringify(thrown.slice(0, 6)));
+  untap();
   const s1 = await app.evalJs(STATE), p1 = await app.evalJs(PAGE), e1 = await app.evalJs(ENTRY('tt-none'));
   await app.evalJs("document.querySelector('[data-title-templates]')?.setAttribute('style', 'display:none'); null"); await sleep(200);
   const p1b = await app.evalJs(PAGE);
