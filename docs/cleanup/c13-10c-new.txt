@@ -1637,3 +1637,5 @@ tutorSavedNote=Saved.
 tutorYouName=You
 # POLISH D8 (PANEL, Nick, Dec 1, 2:10 pm): Settings' "Rail names" switch
 settingsRailNames=Rail names
+# SCRIPT D7 (Fable, Dec 2, 3:00 am): Word (.docx) in the Publish view's Export row
+reorgPubWord=Word (.docx)

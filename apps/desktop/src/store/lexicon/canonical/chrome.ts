@@ -1014,6 +1014,7 @@ export const CANONICAL_CHROME = {
   reorgPubCopyFormatted: 'Copy as Formatted',
   reorgPubExport: 'Export',
   reorgPubHtml: 'Web (HTML)',
+  reorgPubWord: 'Word (.docx)',
   reorgPubFrozen: 'Publishing: the words are fixed here. Text and Ink come back when you return to writing.',
   reorgPubOnePart: 'One Part: there is nothing to order.',
   reorgPubPartsHint: 'Tick what goes out. Move a Part up or down to put it in order.',
