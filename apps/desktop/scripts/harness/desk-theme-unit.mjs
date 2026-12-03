@@ -9,6 +9,9 @@
 //   DT-WEAR    wearing a theme (the phone) applies it and saves no theme on the device
 //   DT-WIRED   the desk's entry loads the bridge; nothing of the phone does
 //   DT-SIT     Flux's one sitting (store/fluxSitting.ts) is not her desk's theme: neither the pick nor the once-only write saves it; a theme she picks herself during it is saved (Fable, Dec 3, 6:14 am)
+//   DT-BACK    (FIX, from MOBILE-B's edge 1) a later open puts her earlier theme back without saving it again: a pick she made on a second desk in between stands
+//   DT-GOOD    (FIX, edge 2) when the server says Flux is hers for good while she wears it, Flux is saved as her desk's theme, once; on another theme nothing is saved; a later pick of Flux in that tab is saved
+//   DT-EARNED  CONTROL: a later open where the server says she has earned Flux puts her back in it, and saves it
 // Browserless. Run: node scripts/harness/desk-theme-unit.mjs   (from apps/desktop)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -46,8 +49,9 @@ globalThis.sessionStorage = { getItem: (k) => (tab.has(k) ? tab.get(k) : null), 
 Object.defineProperty(globalThis, 'navigator', { value: { userAgent: 'Mozilla/5.0 Chrome/128' }, configurable: true, writable: true });
 
 // the stand-in account: GET answers what it holds, PUT keeps what it is given
-const world = { remote: null, puts: 0 };
-globalThis.fetch = async (_url, o = {}) => {
+const world = { remote: null, puts: 0, unlock: null };
+globalThis.fetch = async (url, o = {}) => {
+  if (String(url).includes('theme-unlock')) return world.unlock ? { ok: true, status: 200, json: async () => world.unlock } : { ok: false, status: 503, json: async () => ({}) };
   if (o.method === 'PUT') { world.remote = JSON.parse(o.body).prefs; world.puts += 1; }
   return { ok: true, status: 200, json: async () => ({ prefs: world.remote }) };
 };
@@ -58,7 +62,7 @@ async function open(keys = {}, remote = null) {
   map.clear();
   tab.clear();
   for (const [k, v] of Object.entries(keys)) map.set(k, v);
-  world.remote = remote; world.puts = 0;
+  world.remote = remote; world.puts = 0; world.unlock = null;
   n += 1;
   return import('data:text/javascript;base64,' + Buffer.from(`${code}\n// desk ${n}`).toString('base64'));
 }
@@ -123,6 +127,51 @@ await scenario("DT-SIT Flux's one sitting is never saved as her desk's theme, an
   await m2.prefs.syncPrefs();
   const none = { fact: fact(m2)?.id ?? null, account: world.remote?.deskTheme?.id ?? null };
   return [sitting.worn === 'flux' && sitting.fact === 'machina' && sitting.account === 'machina' && picked === 'plateau' && !none.fact && !none.account, JSON.stringify({ sitting, picked, none })];
+});
+
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const stamped = (id) => ({ deskTheme: { id, at: '2026-12-02T10:00:00.000Z' } });
+const sat = (from) => ({ 'wrizo-theme': 'flux', 'wrizo-flux-sitting': JSON.stringify({ from }) });   // a device that took the sitting, opened again in a new tab
+await scenario("DT-BACK a later open puts her earlier theme back without saving it: the pick from her second desk stands", async () => {
+  const got = [];
+  for (const from of ['machina', 'nomad']) {   // 'nomad' is a theme this device no longer takes: the fall-back to Machina is a putting-back too
+    const m = await open(sat(from), stamped('plateau'));
+    m.sit.endFluxSittingAtBoot();
+    await wait(20);
+    await m.prefs.syncPrefs();
+    got.push({ from, worn: m.theme.getTheme(), fact: fact(m)?.id, account: world.remote?.deskTheme?.id });
+  }
+  return [got.every((g) => g.worn === 'machina' && g.fact === 'plateau' && g.account === 'plateau'), JSON.stringify(got)];
+});
+await scenario("DT-GOOD Flux is saved as her desk's theme once the server says it is hers for good, only while she wears it", async () => {
+  const m = await open({ 'wrizo-theme': 'machina' }, stamped('machina'));
+  await m.prefs.syncPrefs();
+  m.sit.startFluxSitting();
+  m.sit.noteFluxForGood();
+  const first = fact(m);
+  await wait(20);
+  m.sit.noteFluxForGood();
+  const again = fact(m);
+  await m.prefs.syncPrefs();
+  const account = world.remote?.deskTheme?.id;
+  m.theme.setTheme('plateau');
+  m.theme.setTheme('flux');
+  const repicked = fact(m)?.id;
+  const other = await open({ 'wrizo-theme': 'machina' }, stamped('machina'));
+  await other.prefs.syncPrefs();
+  other.sit.startFluxSitting();
+  other.theme.setTheme('plateau');   // she went back to another theme inside the sitting
+  other.sit.noteFluxForGood();
+  const elsewhere = fact(other)?.id;
+  return [first?.id === 'flux' && again?.at === first?.at && account === 'flux' && repicked === 'flux' && elsewhere === 'plateau', JSON.stringify({ first, again, account, repicked, elsewhere })];
+});
+await scenario('DT-EARNED CONTROL: a later open where she has earned Flux puts her back in it and saves it', async () => {
+  const m = await open(sat('machina'), stamped('plateau'));
+  world.unlock = { open: { flux: true } };
+  m.sit.endFluxSittingAtBoot();
+  await wait(60);
+  await m.prefs.syncPrefs();
+  return [m.theme.getTheme() === 'flux' && fact(m)?.id === 'flux' && world.remote?.deskTheme?.id === 'flux', JSON.stringify({ worn: m.theme.getTheme(), fact: fact(m)?.id, account: world.remote?.deskTheme?.id })];
 });
 
 const bad = checks.filter((c) => !c.pass);
