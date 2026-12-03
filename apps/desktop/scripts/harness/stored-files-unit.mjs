@@ -7,6 +7,8 @@
 //   U5  only PNG, JPEG and WebP (by their first bytes, whatever she says the type is) are shown inline; every other file comes down as an attachment, as plain bytes; every answer has nosniff and a sandbox
 //   U6  the account's room: 500 MB and 2,000 files
 //   U7  the same id with the same bytes is kept once (200); with other bytes it is refused (409) and nothing changes; another writer's id is 404 to read and removes nothing
+//   U9  the whole store's room (anyone can sign up): an upload that would take the table past its setting is refused 507 'store full'
+//   U10 that room is one Railway setting, FILES_TOTAL_MAX_MB (2000 unless set), checked under a lock every writer shares, in the same transaction as the insert
 //   U8  the wiring: the server mounts the routes behind requireAuth, tells sync to watch purges, the account's table list holds stored_files, "Download everything" leaves the bytes out, the boot path makes the table
 // Mutants (each asserted to have LANDED and to turn its own check red): MU4 no side limit; MU5 inline decided by what she claims; MU7 the same id overwrites.
 // Run: node apps/desktop/scripts/harness/stored-files-unit.mjs
@@ -73,6 +75,7 @@ const NAMES = {
   U5: 'U5 only PNG, JPEG and WebP are shown inline; all else is an attachment of plain bytes; nosniff and sandbox always',
   U6: 'U6 room: 500 MB and 2,000 files an account',
   U7: 'U7 kept once; never overwritten; another writer gets 404 and removes nothing',
+  U9: 'U9 the whole store has its own room: an upload that would pass it is 507, store full',
 };
 
 async function suite(text) {
@@ -136,6 +139,12 @@ async function suite(text) {
     const got = [a.status, again.status, other.status, M.pictureSize(kept.bytes).width, theirs.status, drop.json.deleted, mine.json.deleted, after.status];
     return { pass: J(got) === J([201, 200, 409, 10, 404, 0, 1, 404]) && a.json.size === 64 && /^[0-9a-f]{64}$/.test(a.json.sha) && a.json.mime === 'image/png', detail: J(got) };
   });
+  await run('U9', async () => {
+    const got = [M.storeHasRoom(0, 100, 100), M.storeHasRoom(0, 101, 100), M.storeHasRoom(60, 40, 100), M.storeHasRoom(60, 41, 100), M.storeHasRoom(0, 1, 0)];
+    const s = memory(); s.put = async () => 'store-full';
+    const r = await put(s, png(10, 10));
+    return { pass: J(got) === J([true, false, true, false, false]) && r.status === 507 && r.json.error === 'store full', detail: J({ got, status: r.status, json: r.json }) };
+  });
   return R;
 }
 
@@ -157,6 +166,18 @@ for (const k of Object.keys(NAMES)) ok(NAMES[k], R[k] && R[k].pass, R[k] && R[k]
   ok('U8 the wiring: mounted behind requireAuth and a 60-a-minute limit, purges watched, listed with the account, bytes left out of the download, the table made at boot', Object.values(w).every(Boolean), w);
 }
 
+{
+  const env = src('src/env.ts') || ''; const routes = src('src/fileRoutes.ts') || ''; const example = src('.env.example') || '';
+  const at = (t) => routes.indexOf(t);
+  const w = {
+    setting: /filesTotalMaxMb:[\s\S]{0,160}FILES_TOTAL_MAX_MB[\s\S]{0,80}2000/.test(env) || /FILES_TOTAL_MAX_MB[\s\S]{0,200}filesTotalMaxMb:[\s\S]{0,160}2000/.test(env),
+    named: /FILES_TOTAL_MAX_MB/.test(example),
+    shared: /pg_advisory_xact_lock\(\$1\)', \[STORE_LOCK_KEY\]/.test(routes),
+    inOrder: at('[STORE_LOCK_KEY]') > at("query('begin')") && at('storeHasRoom(') > at('[STORE_LOCK_KEY]') && at('storeHasRoom(', at('[STORE_LOCK_KEY]')) < at('insert into stored_files'),
+  };
+  ok('U10 one setting, FILES_TOTAL_MAX_MB (2000 unless set), checked under a lock all writers share, before the insert and inside its transaction', Object.values(w).every(Boolean), w);
+}
+
 const mutants = [
   ['MU4', 'U4', 'IMAGE_MAX_SIDE = 2560', 'IMAGE_MAX_SIDE = 999999'],
   ['MU5', 'U5', 'const shown = sniffPicture(file.bytes);', 'const shown = /^image\\//.test(file.mime) ? file.mime : null;'],
@@ -169,7 +190,7 @@ for (const [name, target, from, to] of mutants) {
 }
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `\n      ${String(c.detail).slice(0, 700)}`}`);
-const EXPECTED = 11;
+const EXPECTED = 13;
 const failed = checks.filter((c) => !c.pass).length;
 const pass = checks.length === EXPECTED && failed === 0;
 console.log(pass ? `\nSTORED-FILES-UNIT VERIFY: PASS (${checks.length} checks)` : `\nSTORED-FILES-UNIT VERIFY: FAIL - ${failed}/${checks.length} failed${checks.length === EXPECTED ? '' : ` (expected ${EXPECTED} checks)`}`);
