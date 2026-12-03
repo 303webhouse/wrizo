@@ -10,6 +10,8 @@
 //   S4  the new Section's words are on the page, with her caret in them
 //   S5  the same by the line at the Section's foot (Next), with the menu open
 //   S6  with the menu shut, the foot's line opens the next Section and leaves the menu shut
+//   P1-P5  the same on a screenplay of two Sections (Fable, Dec 2, 6:25 pm): the menu stays open on Sections, no frame of it, the page, the rail or the top row moves, starts animating or is blank, and the new
+//          Section's lines are on the page. Where her caret lands there is printed, not judged: a screenplay never took the Section caret (only the prose page does).
 //   S7  CONTROL: a Page opened by its address (not her own move) still arrives with the menu shut
 //
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/sections-inplace-dec2.mjs
@@ -28,9 +30,9 @@ const READ = `(() => {
   const box = (sel) => { const el = document.querySelector(sel); if (!el) return null; const r = el.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height), solid(el)]; };
   return { open: document.querySelector('.wz-sliver')?.getAttribute('data-open') ?? null, tab: document.getElementById('wz-sliver-tab-parts')?.getAttribute('aria-selected') ?? null,
     anims: [...new Set(document.getAnimations().filter((a) => a.playState === 'running' && a.effect?.target?.closest?.('.wz-sliver, .mode-page, [data-reorg-rail], .reorg-top')).map((a) => (a.animationName || a.transitionProperty || 'script') + ' on ' + (a.effect.pseudoElement || '') + String(a.effect.target.className).split(' ')[0]))].filter((x) => !/caret|blink/i.test(x)).sort(),
-    words: (document.querySelector('.mode-page .forward-only-editor')?.textContent || '').replace(/\u200b/g, '').trim(), rows: document.querySelectorAll('.wz-sliver-panel [data-part-row]').length,
+    words: document.querySelector('.script-sheet') ? [...document.querySelectorAll('.script-sheet .script-el')].map((e) => (e.textContent || '').trim()).join(' | ') : (document.querySelector('.mode-page .forward-only-editor')?.textContent || '').replace(/\u200b/g, '').trim(), rows: document.querySelectorAll('.wz-sliver-panel [data-part-row]').length,
     doors: document.querySelectorAll('[data-reorg-rail] [data-category]').length,
-    menu: box('.wz-sliver-panel'), page: box('.mode-page'), rail: box('[data-reorg-rail]'), top: box('.reorg-top') };
+    menu: box('.wz-sliver-panel'), page: box('.mode-page') || box('.script-sheet'), rail: box('[data-reorg-rail]'), top: box('.reorg-top') };
 })()`;
 // read every frame for 1.6 s, from just before the press
 const record = (press) => `(() => { window.__frames = []; const t0 = performance.now(); const read = () => (${READ});
@@ -127,6 +129,58 @@ await withHarness(async (app) => {
       await ev(`location.hash = '#/page/${ids[1]}'; null`); await sleep(1800);
       const st4 = await ev(STATE);
       ok(`S7 ${tag}: CONTROL: a Page opened by its address arrives with the menu shut, as before`, st4.text === TEXTS[1] && st4.open === 'false', st4);
+    }
+  }
+});
+
+// A SCREENPLAY of two Sections (its own pass, the same readings)
+await withHarness(async (app) => {
+  const ev = (js) => app.evalJs(js);
+  await app.emulateDpr(1, 1366, 768);
+  await app.goto('/');
+  await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); null");
+  await app.reload();
+  await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'Desk', timeout: 20000 });
+  const HEADS = ['INT. MILL - DAY', 'EXT. RIVER - NIGHT'];
+  let n = 0;
+  for (const [w, h] of SIZES) {
+    await app.emulateDpr(1, w, h);
+    for (const [theme, name] of THEMES) {
+      const tag = `[${name} ${w} screenplay]`;
+      await app.waitFor("typeof window.wrizoTheme === 'object' && !!window.wrizoTheme", { label: 'the theme seam', timeout: 20000 });
+      await ev(`window.wrizoTheme.set('${theme}'); history.replaceState(null, '', '/?reorg=1#/'); null`);
+      await app.reload();
+      await app.waitFor("typeof window.wrizoCreateProject === 'function'", { label: 'the seams', timeout: 20000 });
+      await sleep(600);
+      const pre = `sp${n += 1}`;
+      const ids = await ev(`(() => { const W = window; const set = W.wrizoCreateProject('Film ${n}'); const ids = [];
+        ${JSON.stringify(HEADS)}.forEach((head, i) => { const id = '${pre}-' + i; ids.push(id);
+          W.wrizoCreateJournalPage({ id, text: head, pageType: 'script', createdAt: new Date(Date.now() + i).toISOString(), origin: 'project', source: 'page', projectId: set.id, orderIndex: i });
+          W.wrizoPatchEntry(id, { script: { v: 1, scenes: [{ id: id + 's', heading: { id: id + 's', t: 'scene', text: head }, body: [{ id: id + 'a', t: 'action', text: 'A line in it.' }] }] } }); });
+        W.wrizoFlushNow(); return ids; })()`);
+      await ev(`location.hash = '#/page/${ids[0]}'; null`);
+      await app.waitFor("!!document.querySelector('.script-sheet') && !!document.querySelector('[data-reorg-rail]')", { label: 'the screenplay', timeout: 20000 }).catch(() => {});
+      await sleep(1400);
+      await ev("(() => { const s = document.querySelector('.wz-sliver'); if (s?.getAttribute('data-open') !== 'true') s?.querySelector('.wz-sliver-grip')?.click(); return true; })()"); await sleep(900);
+      await ev("document.getElementById('wz-sliver-tab-parts')?.click(); null"); await sleep(900);
+      const was = await ev(READ);
+      const pressed = await ev(record(`.wz-sliver-panel [data-part-row="${ids[1]}"]`));
+      await sleep(2200);
+      const frames = (await ev('window.__frames')) || [];
+      const st = await ev(`({ hash: location.hash, open: document.querySelector('.wz-sliver')?.getAttribute('data-open') ?? null,
+        here: document.querySelector('.wz-sliver-panel [data-part-row][aria-current="true"]')?.getAttribute('data-part-row') ?? null,
+        words: [...document.querySelectorAll('.script-sheet .script-el')].map((e) => (e.textContent || '').trim()).join(' | '),
+        caretInScript: !!document.activeElement?.closest?.('.script-sheet') })`);
+      console.log(`CARET ${tag}: after the move her caret is ${st.caretInScript ? 'in the screenplay' : 'not in the screenplay'}`);
+      ok(`P1 ${tag}: a Section's row pressed, the Front menu stays open on Sections and that row is the current one`, pressed === true && was.open === 'true' && was.tab === 'true' && st.open === 'true' && st.here === ids[1], { pressed, was, st });
+      const moved = changed(frames, was, ['open', 'tab', 'menu', 'rail', 'top']);
+      ok(`P2 ${tag}: in every frame the menu, the rail and the top row are where they were and as solid`, frames.length > 20 && !!was.menu && !!was.rail && !!was.top && moved.length === 0, { frames: frames.length, was, first: moved });
+      const pageMoved = frames.filter((f) => !f.page || !was.page || Math.abs(f.page[0] - was.page[0]) > 1 || Math.abs(f.page[1] - was.page[1]) > 1 || Math.abs(f.page[2] - was.page[2]) > 1 || f.page[4] < 0.9).slice(0, 3);
+      ok(`P3 ${tag}: in every frame the page stands where it stood, as wide and as solid (its height is the script's own)`, frames.length > 20 && pageMoved.length === 0, { was: was.page, first: pageMoved });
+      const blank = frames.filter((f) => !HEADS.some((x) => (f.words || '').includes(x)) || f.rows !== was.rows || f.doors !== was.doors).slice(0, 3);
+      const moving = frames.map((f) => (f.anims || []).filter((a) => !(was.anims || []).includes(a) && a !== 'box-shadow on mode-page')).flat();
+      ok(`P4 ${tag}: no frame is blank and nothing starts animating`, frames.length > 20 && was.rows === 2 && was.doors > 0 && blank.length === 0 && moving.length === 0, { rows: was.rows, doors: was.doors, blank: blank.map((f) => ({ t: f.t, words: f.words, rows: f.rows })), started: [...new Set(moving)] });
+      ok(`P5 ${tag}: the new Section's lines are on the page`, st.hash.includes(ids[1]) && st.words.includes(HEADS[1]) && !st.words.includes(HEADS[0]), st);
     }
   }
 });
