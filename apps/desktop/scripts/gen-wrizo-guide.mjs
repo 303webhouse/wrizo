@@ -19,7 +19,7 @@ export const THEMES = { arbor: 'plateau', flux: 'flux', machina: 'machina' };
 export function guideFor(voice, w) {
   const writeModes = voice === 'flux'
     ? [`- Flux draws ${w('modeFreeWrite')} "wired in": her finished lines run back as the Corridor (writers also call it the tunnel; an older name is Wire In). A line on screen names the key that leaves it, and ${w('flux3JackedLeave')} does the same.`]
-    : [`- ${w('reorgTypewriter')}: zooms in on the Page while she types. It is among the settings in the left menu.`];
+    : [`- ${w('modeFreeWrite')} runs as a typewriter: the Page is shown close up, on the line she is writing. Its settings are under ${w('footMenuTypewriter')} in the left menu there.`];
   return [
     'WRIZO · THE APP · v0.1',
     'Use this list to answer a question about the app itself: where something is, what one of its words means, how to do a thing here.',

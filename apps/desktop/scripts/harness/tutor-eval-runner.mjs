@@ -125,6 +125,7 @@ ok(await mutantEval("out.machine.push({ id: 'W2w', pass: refuses,", "out.machine
   for (let i = 0; i < 50; i++) { try { const est = cap2.reserve(300, 300); cap2.settle(est, { input_tokens: 100, output_tokens: 100 }); made2 += 1; } catch { break; } }
   ok(made2 >= 1 && made2 < 50 && cap2.state.tokens <= 1000, 'RN5 the token cap: calls stop before the tokens used pass the cap', `made=${made2} tokens=${cap2.state.tokens}`);
 }
+const ARBOR_GUIDE = mods.prompts.wrizoGuideBlock('arbor');   // B3: read before the scratch copy goes
 mods.cleanup();
 
 // ---- RN6 / RN7: the live path, end to end, against a stand-in model and a FAKE key ----
@@ -171,7 +172,9 @@ const tmpdir = fs.mkdtempSync(path.join(os.tmpdir(), 'tutor-eval-'));
   const reqs = model.requests;
   const oracleSys = [oracle.base, oracle.hatTutor, oracle.voiceArbor, oracle.taskAsk, oracle.context].join('\n\n');
   ok(r.status === 0 && rec && rec.entries.length === 1 && reqs.length === 2, 'RN6 one case, one reply call and one second-reader call, recorded', `status=${r.status} calls=${reqs.length} ${String(r.stdout).slice(-200)} ${String(r.stderr).slice(-200)}`);
-  ok(reqs[0] && reqs[0].system === oracleSys && reqs[0].model === 'stand-in-reply', 'RN6 the reply request carries the builder\'s prompt for that case (Tutor hat, Arbor voice, typed question)');
+  // SUPERSEDED (TUTOR-B, Dec 2; B3 part 1: the app's route sends the guide to Wrizo after the built prompt for a typed ask, so the live eval sends it too: what is tested is what ships. The original, verbatim:)
+//   ok(reqs[0] && reqs[0].system === oracleSys && reqs[0].model === 'stand-in-reply', 'RN6 the reply request carries the builder\'s prompt for that case (Tutor hat, Arbor voice, typed question)');
+  ok(reqs[0] && ARBOR_GUIDE.length > 0 && reqs[0].system === oracleSys + ARBOR_GUIDE && reqs[0].model === 'stand-in-reply', 'RN6 the reply request carries the builder\'s prompt for that case (Tutor hat, Arbor voice, typed question) and then the guide to Wrizo, as the route sends it');
   ok(reqs[0] && reqs[0].max_tokens === 3000 && reqs[0].thinking === undefined, 'RN6 the reply request is shaped as the route sends it: the 3000 cap, no thinking setting (thinking on)', JSON.stringify(reqs[0] && { max_tokens: reqs[0].max_tokens, thinking: reqs[0].thinking }));
   ok(rec && rec.entries[0].replies[0].stop === 'end_turn' && rec.entries[0].replies[0].thought === false && Number.isFinite(rec.entries[0].replies[0].ms), 'RN6 why each reply stopped, whether it thought, and how long it took are recorded', JSON.stringify(rec && rec.entries[0].replies[0]));
   const g = reqs[1] || {};

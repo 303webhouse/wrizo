@@ -126,7 +126,9 @@ async function run(mutate) {
     need('WR11', safety !== b.P.SAFETY_MARKER ? marker.calls === 1 && marker.r.body.reply === safety : false, marker.r.body?.reply);
 
     const w = await send(b, { messages: [{ role: 'writer', text: 'Where does this drag?' }], theme: 'arbor' });
-    need('WR14', w.system === b.P.buildSystemPrompt({ hat: 'tutor', voice: 'arbor', task: 'ask' }) && w.all.includes('NOTE-ON-FILE-SENTINEL') && !w.all.includes('<walk-step>'), `reads=${w.reads}`);
+    // SUPERSEDED (TUTOR-B, Dec 2; B3 part 1, Fable, Dec 2, 4:17 pm: "a guide to Wrizo inside the Tutor's own instructions": a typed ask in a named theme now sends the built prompt and then that theme's guide, which wrizo-guide-unit.mjs holds to the word tables. The original, verbatim:)
+    //   need('WR14', w.system === b.P.buildSystemPrompt({ hat: 'tutor', voice: 'arbor', task: 'ask' }) && w.all.includes('NOTE-ON-FILE-SENTINEL') && !w.all.includes('<walk-step>'), `reads=${w.reads}`);
+    need('WR14', w.system === b.P.buildSystemPrompt({ hat: 'tutor', voice: 'arbor', task: 'ask' }) + b.P.wrizoGuideBlock('arbor') && w.all.includes('NOTE-ON-FILE-SENTINEL') && !w.all.includes('<walk-step>'), `reads=${w.reads}`);
   } finally { b.s.cleanup(); }
   return wrong;
 }
