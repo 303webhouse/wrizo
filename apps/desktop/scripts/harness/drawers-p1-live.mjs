@@ -93,6 +93,7 @@ const open = async (app, th, kind, w = W, h = H) => {
   await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'Desk' });
   await waitSoft(app, "!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 14000 });
   await app.evalJs(`window.wrizoCreateJournalPage(${s.row})`);
+  if (s.id === 'live-free') await app.evalJs("localStorage.setItem('wrizo-mode-page-live-free', 'journal'); null");   // B2: a page with a row and no saved stage now opens in Draft; this file reads Free Write, so it is saved, as her own choice would be
   await sleep(450);
   await app.evalJs(`location.hash = '#/page/${s.id}'`);
   const there = await waitSoft(app, `!!document.querySelector('${s.ready}')`, { label: `${kind} surface`, timeout: 9000 });

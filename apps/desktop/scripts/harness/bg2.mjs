@@ -74,6 +74,7 @@ const freshPage = async (app, pageId, text = '', width = 1400, height = 900) => 
   await app.evalJs(`(() => {
     const now = new Date().toISOString();
     window.wrizoCreateJournalPage({ id: ${JSON.stringify(pageId)}, text: ${JSON.stringify(text)}, projectId: null, origin: 'loose', createdAt: now });
+    localStorage.setItem('wrizo-mode-page-' + ${JSON.stringify(pageId)}, 'journal');   // B2: a page with a row and no saved stage now opens in Draft; this file reads Free Write, so it is saved, as her own choice would be
   })()`);
   await app.reload();
   await app.evalJs(`location.hash = '#/page/' + ${JSON.stringify(pageId)}`);

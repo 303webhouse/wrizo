@@ -109,10 +109,12 @@ try { await withHarness(async (app) => {
   let seq = 0;
   const fresh = async (text) => { const id = `fwi-${Date.now()}-${seq += 1}`; await ev(`window.wrizoCreateJournalPage(${JSON.stringify({ id, text, createdAt: new Date().toISOString(), origin: 'loose', source: 'page' })})`); await sleep(300); return id; };
   const open = async ({ id, theme = 'flux', tone = 'dark', flag = false, mode = null, prefs = {}, pageTw = null } = {}) => {
+    // PARKED, NOT DELETED (FIX B2; Nick and Fable, Dec 2): with no saved stage a page with a row now opens in Draft, so Free Write is saved, as her own choice would be. The old line, verbatim, then the successor.
+    //>  ${mode ? `localStorage.setItem('wrizo-mode-page-${id}', ${JSON.stringify(mode)});` : `localStorage.removeItem('wrizo-mode-page-${id}');`}
     await ev(`(() => { const p = JSON.parse(localStorage.getItem('wrizo-theme-prefs') || '{}'); p.page = ${JSON.stringify(tone)}; localStorage.setItem('wrizo-theme-prefs', JSON.stringify(p));
       localStorage.setItem('wrizo-theme', ${JSON.stringify(theme)}); localStorage.setItem('wrizo-ambiance-dial', '50');
       const w = JSON.parse(localStorage.getItem('wrizo-writing-settings') || '{}'); Object.assign(w, { flicker: true, progressStyle: 'bar', progress: 'words', instrumentsOn: true, typewriter: false }, ${JSON.stringify(prefs)}); localStorage.setItem('wrizo-writing-settings', JSON.stringify(w));
-      ${mode ? `localStorage.setItem('wrizo-mode-page-${id}', ${JSON.stringify(mode)});` : `localStorage.removeItem('wrizo-mode-page-${id}');`}
+      localStorage.setItem('wrizo-mode-page-${id}', ${JSON.stringify(mode || 'journal')});
       ${pageTw === null ? '' : `localStorage.setItem('wrizo-typewriter-page-${id}', ${JSON.stringify(pageTw ? 'on' : 'off')});`} })()`);
     await app.cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
     // [the Flux pin, Fable Nov 23 2:30 pm: FLUX3 is on by default, so "off" must be asked with ?flux3=0] was: await ev(`history.replaceState(null, '', ${JSON.stringify(flag ? '/?flux3=1' : '/')} + '#/page/${id}')`);

@@ -241,7 +241,9 @@ const RAW_BASELINE = {
   // the saved rail (reorg-rail-saved): NOT a board's cards. The rail record keeps a map named `boxes` (each Project's box look on the left rail: two letters,
   // a colour, a picture, keyed by Project id), so these reads share the word only; none of them touches a board entry or a card, stored or live.
   'reorg/railMemory.ts': 1,          // the rail's Project box looks, read to hand the left rail its letters / colour / picture
-  'reorg/railSaved.ts': 21,          // 20, then +1 Dec 1: boxFactsOf, one box's facts for Box settings (its pin may be set to show something else than a picture). the rail record's `boxes` map: its shape check, canonical form, merge, the box acts, the picture queue and the round (18, then +2 with pins for Pages and Boards, Nov 30: the once-only first Page's box read and written)
+  // PARKED 2026-12-03 (FIX C11: the first Page's honey fill is no longer saved, so one read and one write of `boxes` are gone). The entry as it stood, verbatim:
+  // 'reorg/railSaved.ts': 21,          // 20, then +1 Dec 1: boxFactsOf, one box's facts for Box settings (its pin may be set to show something else than a picture). the rail record's `boxes` map: its shape check, canonical form, merge, the box acts, the picture queue and the round (18, then +2 with pins for Pages and Boards, Nov 30: the once-only first Page's box read and written)
+  'reorg/railSaved.ts': 19,          // 21 less 2 (C11, Dec 2): the once-only first Page's box is neither read nor written
 };
 
 const base = await load();

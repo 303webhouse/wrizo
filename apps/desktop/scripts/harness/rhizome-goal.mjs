@@ -7,6 +7,7 @@
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { withHarness } from '../runtime-verify.mjs';
+import { freeWriteStage } from './helpers/free-write-stage.mjs';
 
 const core = spawnSync(process.execPath, [fileURLToPath(new URL('./rhizome-goal-core.mjs', import.meta.url))], { stdio: 'inherit' });
 if (core.status !== 0) process.exit(core.status ?? 1);
@@ -33,6 +34,7 @@ const openRhizomePage = async (app) => {
   await app.evalJs("document.querySelector('[data-kind=\"book\"]').click()");
   await app.click('Start writing');
   await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'PageEditor mounted' });
+  await freeWriteStage(app);   // B2: she chooses Free Write (helpers/free-write-stage.mjs)
   const pageId = (await app.evalJs('location.hash')).replace(/^#\/page\//, '');
   await app.evalJs("localStorage.setItem('wrizo-writing-settings', JSON.stringify({ ...JSON.parse(localStorage.getItem('wrizo-writing-settings') || '{}'), progress: 'words', progressStyle: 'rhizome' }))");
   await app.reload();

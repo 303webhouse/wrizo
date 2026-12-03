@@ -1,5 +1,6 @@
 // HER PINS AND A PIN'S OWN MENU, LIVE (Nick, Nov 30; the Wrizors' round 5; Fable Nov 30, 5:07 pm). Signed out. Two loose pages and a loose board; she is on the newer page.
-//   P1  her FIRST page (the oldest) is pinned for her: honey, the gold-brown edge, a leaf. It is the only pin
+//   P1  her FIRST page (the oldest) is pinned for her: the theme's own colour (pale honey until C11, Dec 2), the gold-brown edge, a leaf. It is the only pin
+//   C11 that colour in each theme; no pale honey among its choices; a record that already saved honey draws the theme's colour
 //   P2  a Page's row (Pages, Recent) and a Board's row carry the pin; pressing one puts a pin of that kind in the rail
 //   P3  right-click on a pin opens its menu: its name; Show: Letters, Icon, Picture; eight icons; the swatches and "+"; Unpin; "Move by dragging". The page, its scroller and the editor do not move
 //   P4  Escape closes it; the "..." button opens it again
@@ -56,7 +57,27 @@ await withHarness(async (app) => {
 
   await load(app, 'machina');
   const p1 = await app.evalJs(PINS);
-  ok('P1 her first page is pinned for her, honey, with the gold-brown edge and a leaf, and it is the only pin', p1.length === 1 && p1[0].id === 'pg-1' && p1[0].kind === 'page' && p1[0].first && p1[0].bg === 'rgb(224, 182, 106)' && /rgb\(138, 106, 46\)/.test(p1[0].edge) && p1[0].icon === 'leaf', p1);
+  // PARKED, NOT DELETED (FIX, Dec 2; Nick's C11: the pale honey goes, in every theme). The old line, verbatim, then the successor.
+  //>  ok('P1 her first page is pinned for her, honey, with the gold-brown edge and a leaf, and it is the only pin', p1.length === 1 && p1[0].id === 'pg-1' && p1[0].kind === 'page' && p1[0].first && p1[0].bg === 'rgb(224, 182, 106)' && /rgb\(138, 106, 46\)/.test(p1[0].edge) && p1[0].icon === 'leaf', p1);
+  ok('P1 [successor] her first page is pinned for her in the theme’s own colour (Machina #2F5F86), with the gold-brown edge and a leaf, and it is the only pin', p1.length === 1 && p1[0].id === 'pg-1' && p1[0].kind === 'page' && p1[0].first && p1[0].bg === 'rgb(47, 95, 134)' && /rgb\(138, 106, 46\)/.test(p1[0].edge) && p1[0].icon === 'leaf', p1);
+
+  // C11: the same pin in Arbor and Flux; honey is not among its choices; a record that already saved honey draws the theme's colour
+  const HONEY_RGB = 'rgb(224, 182, 106)';
+  const SWATCHES = "(() => [...document.querySelectorAll('[data-pin-menu] [data-pin-colour]')].map((s) => [s.dataset.pinColour.toUpperCase(), s.getAttribute('aria-checked')]))()";
+  for (const [theme, name, hex, rgb] of [['plateau', 'Arbor', '#C9D19F', 'rgb(201, 209, 159)'], ['flux', 'Flux', '#FF4FB0', 'rgb(255, 79, 176)'], ['machina', 'Machina', '#2F5F86', 'rgb(47, 95, 134)']]) {
+    await load(app, theme);
+    const pin = (await app.evalJs(PINS)).find((p) => p.id === 'pg-1');
+    await rightClick(app, cell('pg-1'));
+    const offered = await app.evalJs(SWATCHES);
+    await escape(app);
+    ok(`C11a [${name}] the first pin is ${hex}; its menu offers that first, checked, and no pale honey`, !!pin && pin.bg === rgb && offered.length >= 6 && offered[0][0] === hex && offered[0][1] === 'true' && !offered.some(([c]) => c === '#E0B66A'), { bg: pin && pin.bg, offered });
+  }
+  await rightClick(app, cell('pg-1'));
+  const typed = await app.evalJs("(() => { const i = document.querySelector('[data-pin-menu] [data-pin-own-colour]'); if (!i) return false; Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, '#e0b66a'); i.dispatchEvent(new Event('input', { bubbles: true })); return true; })()");
+  await sleep(500);
+  await escape(app);
+  const old = (await app.evalJs(PINS)).find((p) => p.id === 'pg-1');
+  ok('C11b a pin whose record holds the pale honey draws the theme’s colour instead',typed === true && !!old && old.bg === 'rgb(47, 95, 134)' && old.bg !== HONEY_RGB, { typed, bg: old && old.bg });
 
   await click(app, '[data-reorg-rail] [data-category=reorg-docs]', 900);
   const rowPage = await click(app, '.wz-reorg-docs [data-reorg-pin-toggle="pg-2"]', 600);
@@ -160,7 +181,9 @@ await withHarness(async (app) => {
   }
 });
 
-const EXPECTED = 17;
+// PARKED, NOT DELETED (FIX, Dec 3; C11 added C11a in three themes and C11b). The old line, verbatim, then the successor.
+//>  const EXPECTED = 17;
+const EXPECTED = 21;
 const pass = checks.length === EXPECTED && checks.every((c) => c.pass);
 console.log(pass
   ? `\nPIN-MENU VERIFY: PASS (${checks.length} checks)`

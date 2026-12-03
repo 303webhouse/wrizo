@@ -125,6 +125,7 @@ await withHarness(async (app) => {
   await app.emulateDpr(1, 1400, 900);
   await app.waitFor("typeof window.wrizoCreateJournalPage === 'function' && typeof window.wrizoTheme === 'object'", { label: 'the seams', timeout: 20000 });
   await app.evalJs(`window.wrizoCreateJournalPage({ id: 'kl-1', text: ${JSON.stringify(PAGE_TEXT)}, createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'loose' }); window.wrizoFlushNow(); null`);
+  await app.evalJs("localStorage.setItem('wrizo-mode-page-kl-1', 'journal'); null");   // B2: a page with a row and no saved stage now opens in Draft; this file reads Free Write, so it is saved, as her own choice would be
   await sleep(500);
 
   const measure = async (theme, search, { mutate = false, busy = false } = {}) => {

@@ -51,6 +51,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { srcText } from '../global-css.mjs';
+import { freeWriteStage } from './helpers/free-write-stage.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SRC = path.resolve(here, '..', '..', 'src');
@@ -159,6 +160,7 @@ async function part2() {
       await app.evalJs("document.querySelector('[data-kind=\"book\"]').click()");
       await app.click('Start writing');
       await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'PageEditor mounted' });
+      await freeWriteStage(app);   // B2: she chooses Free Write (helpers/free-write-stage.mjs)
       const pageId = (await app.evalJs('location.hash')).replace(/^#\/page\//, '');
       await app.evalJs("localStorage.setItem('wrizo-writing-settings', JSON.stringify({ ...JSON.parse(localStorage.getItem('wrizo-writing-settings') || '{}'), progress: 'words', progressStyle: 'rhizome' }))");
       await app.reload();
