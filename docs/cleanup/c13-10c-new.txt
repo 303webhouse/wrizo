@@ -1765,3 +1765,5 @@ inkLetterLabel=Label
 inkLetterUpright=Upright
 inkLetterWords=Words
 inkLetterDone=Done
+# VISUAL (Fable, Dec 3, 1:55 pm): the line a narrow window says for a drawing kept out of sight
+pageInkAway=This Page has a drawing. Widen the window to see it.

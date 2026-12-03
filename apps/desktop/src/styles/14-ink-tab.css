@@ -138,3 +138,5 @@
 .board-ink-canvas.board-sheet-canvas{ --ink-on-paper:var(--ink-on-card); }
 @media (max-width:720px){ .wz-sheet-pop{ flex-direction:column; align-items:stretch; } .wz-sheet-tools{ width:auto; max-height:34vh; } }
 @media (pointer: coarse){ .wz-sheet-draw > :is(.ink-undo, .ink-redo){ min-width:calc(44px / var(--wz-k, 1)); min-height:calc(44px / var(--wz-k, 1)); } .wz-sheet-draw > .ink-redo{ top:calc(48px / var(--wz-k, 1)); } }
+/* under 1100 px, a Page with words keeps its drawing out of sight: the one line that says so takes the 16px gap above the paper, which therefore does not move */
+.wz-ink-away{ min-height:16px; margin:0; line-height:16px; text-align:center; font-family:var(--font-ui); font-size:13px; color:var(--text-low); }
