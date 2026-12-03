@@ -175,6 +175,18 @@ await withHarness(async (app) => {
   await ev("document.querySelector('[data-mode-notice-off]')?.click()"); await sleep(600);
   const both = await S();
   ok('K2: Arbor turned off leaves Machina\'s off as it was and Flux on', both.off.plateau === true && both.off.machina === true && both.off.flux === false, both.off);
+  // K3 (CHAT 1, Dec 3; Fable 9:45 am; NOMAD's 9:32 am cause): K2's race, made to happen. She turns Flux off, the seed is written while the app is still open, and a preference
+  // save (her theme) lands before the reload. The seed must win: Flux reads on.
+  await openIn('flux');
+  const sw3 = await ev("(() => { const b = document.querySelector('[data-glitch-switch]'); if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()");
+  if (sw3) { await app.mouseMove(sw3.x, sw3.y); await app.mouseDown(sw3.x, sw3.y); await app.mouseUp(sw3.x, sw3.y); }
+  await sleep(700);
+  const held = (await S()).off.flux;
+  await ev("location.hash = '#/'"); await sleep(200);
+  await ev(seed({ off: ['machina'] }));
+  await ev("window.wrizoTheme.set('machina'); window.wrizoTheme.set('plateau')"); await sleep(200);
+  const raced = await ev("(JSON.parse(localStorage.getItem('wrizo-reorg-prefs') || '{}').flourishOff || {}).flux === true");
+  ok('K3: a preference save landing between the seed and the reload cannot bring back an older "Flux off"', held === true && raced === false, { held, raced });
   await openIn('machina', { off: ['machina'] });
   // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the rail's Docs door reads Pages; it is pressed by its data-category. The original, verbatim:
   // await ev("[...document.querySelectorAll('.desk-frame-strip button')].find((b) => /docs/i.test(b.textContent))?.click()"); await sleep(900);
