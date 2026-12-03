@@ -1,0 +1,76 @@
+import { useEffect, useRef, useState } from 'react';
+import { useDeskLexicon, type DeskTermId } from '../store/deskLexicon';
+import { LAYOUT_FIELDS, layoutText, type FieldId, type Fields, type LayoutId, type TemplateId } from '../store/titleTemplates';
+
+// THE TITLE PAGE'S TEMPLATE BUTTONS AND SHEETS (PRESETS-B; store/titleTemplates.ts is the pure half). Plain dress for now: the Wrizors draw the buttons after Fable reads this tip.
+//
+// THE BUTTONS lie over the empty page and never move it. A press anywhere else, or a key, puts them away: the press and the key go to the page as they would have, and the listeners are gone after the first one,
+// so nothing of this runs while she types.
+
+const WORD: Record<TemplateId, DeskTermId> = {
+  manuscript: 'templManuscript', book: 'templBookTitle', report: 'templReportCover', custom: 'templCustom',
+  'apa-student': 'templApaStudent', 'apa-pro': 'templApaPro', chicago: 'templChicago', mla: 'templMla',
+};
+const FIELD_WORD: Record<FieldId, DeskTermId> = {
+  title: 'templFTitle', subtitle: 'templFSubtitle', author: 'templFAuthor', name: 'templFName', affiliation: 'templFAffiliation',
+  course: 'templFCourse', instructor: 'templFInstructor', date: 'templFDate', organization: 'templFOrganization', note: 'templFNote',
+};
+
+export function TitleTemplateButtons({ offers, onPick, onAway }: { offers: readonly TemplateId[]; onPick: (id: TemplateId) => void; onAway: () => void }) {
+  const { t } = useDeskLexicon();
+  const box = useRef<HTMLDivElement>(null);
+  // the caret waits at the top left while the buttons are up, so a key goes there; a press on the bare page sends it there too ("the caret starts at the top left as usual")
+  const sheet = () => box.current?.closest('.wz-ink-sheet') ?? null;
+  const toTopLeft = (from: Element | null) => from?.querySelector<HTMLElement>('[data-field="contact"], [contenteditable="true"]')?.focus({ preventScroll: true });
+  useEffect(() => { toTopLeft(sheet()); }, []);
+  useEffect(() => {
+    const outside = (e: Event) => {
+      const target = e.target as Element;
+      if (box.current?.contains(target)) return;
+      const page = sheet();
+      if (page?.contains(target) && !target.closest('input, textarea, [contenteditable="true"]')) setTimeout(() => toTopLeft(page), 0);
+      onAway();
+    };
+    // a modifier or Tab on its own is not writing: she may Tab to the buttons and press one with the keyboard
+    const key = (e: KeyboardEvent) => { if (['Tab', 'Shift', 'Control', 'Alt', 'Meta'].includes(e.key) || box.current?.contains(e.target as Node)) return; onAway(); };
+    document.addEventListener('pointerdown', outside, true);
+    document.addEventListener('keydown', key, true);
+    return () => { document.removeEventListener('pointerdown', outside, true); document.removeEventListener('keydown', key, true); };
+  }, [onAway]);
+  return (
+    <div className="wz-templates" data-title-templates="">
+      <div ref={box} className="wz-templates-box" role="group" aria-label={t('templGroup')}>
+        {offers.map((id) => <button key={id} type="button" className="wz-templates-btn" data-template-pick={id} onClick={() => onPick(id)}>{t(WORD[id])}</button>)}
+      </div>
+    </div>
+  );
+}
+
+/** A layout as a sheet she fills: its fields are grey placeholders on screen and never her words. Mounted only on an empty page; every edit writes the layout's own text. */
+export function TemplateSheet({ layout, text, onChange, onGone, onForward, onFocus, onBlur }: {
+  layout: LayoutId; text: string; onChange: (next: string) => void;
+  /** the page's words changed from somewhere else (a sync, an undo): the sheet gives way to the plain page rather than write over them */
+  onGone: () => void; onForward?: () => void; onFocus?: () => void; onBlur?: () => void;
+}) {
+  const { t } = useDeskLexicon();
+  const [fields, setFields] = useState<Fields>({});
+  const first = useRef<HTMLInputElement>(null);
+  useEffect(() => { first.current?.focus({ preventScroll: true }); }, []);
+  const mine = useRef(text);
+  useEffect(() => { if (text !== mine.current) onGone(); }, [text, onGone]);
+  const set = (k: FieldId, v: string) => {
+    const next = { ...fields, [k]: v };
+    setFields(next);
+    onForward?.();
+    mine.current = layoutText(layout, next);
+    onChange(mine.current);
+  };
+  return (
+    <div className="wz-title-sheet wz-template-sheet" data-lens="title-template" data-layout={layout} role="group" aria-label={t(WORD[layout])}>
+      {LAYOUT_FIELDS[layout].map((k, i) => (
+        <input key={k} ref={i === 0 ? first : undefined} className="wz-template-field" data-field={k} type="text" spellCheck={k === 'title' || k === 'subtitle' || k === 'note' ? undefined : false}
+          aria-label={t(FIELD_WORD[k])} placeholder={t(FIELD_WORD[k])} value={fields[k] ?? ''} onChange={(e) => set(k, e.target.value)} onFocus={onFocus} onBlur={onBlur} />
+      ))}
+    </div>
+  );
+}
