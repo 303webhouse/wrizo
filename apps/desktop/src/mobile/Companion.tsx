@@ -511,6 +511,7 @@ function AddSheet({ t, words, defaultBoard, defaultDoc, onSketch, onClose, onSen
   const [photoSays, setPhotoSays] = useState<DeskTermId | null>(null);
   useEffect(() => () => { if (photo) URL.revokeObjectURL(photo.url); }, [photo]);
   const needsBoard = !!photo && place.kind !== 'board';
+  const placeLine = useRef<HTMLParagraphElement | null>(null);
   const picked = async (file: File | undefined) => {
     if (!file) return;
     setPhotoSays(null);
@@ -559,11 +560,11 @@ function AddSheet({ t, words, defaultBoard, defaultDoc, onSketch, onClose, onSen
           <textarea ref={body} id="mc-note" className="mc-text" rows={5} value={text} onChange={(e) => setText(e.target.value)} autoFocus aria-label={t('mobileNoteLabel')} />
           <input ref={picker} type="file" accept="image/*" data-photo-input hidden onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; void picked(file); }} />
           {photo
-            ? <div className="mc-photo"><img data-photo-preview src={photo.url} alt={t('mobilePhoto')} /><button type="button" className="mc-btn" data-photo-remove onClick={() => setPhoto(null)}>{t('mobileRemovePhoto')}</button></div>
+            ? <div className="mc-photo"><img data-photo-preview src={photo.url} alt={t('mobilePhoto')} onLoad={() => placeLine.current?.scrollIntoView({ block: 'start' })} /><button type="button" className="mc-btn" data-photo-remove onClick={() => setPhoto(null)}>{t('mobileRemovePhoto')}</button></div>
             : <button type="button" className="mc-btn mc-photo-door" data-photo onClick={() => picker.current?.click()}>{t('mobileAddPhoto')}</button>}
           {photoSays && <p role="alert">{t(photoSays)}</p>}
           <div className="mc-h2">{t('mobileSendTo')}</div>
-          {needsBoard ? <p className="mc-dim" data-photo-place>{t('mobilePhotoPlace')}</p> : <button type="button" className="mc-dest" data-change aria-expanded={choosing} onClick={() => { setInDoc(null); setChoosing((c) => !c); }}>
+          {needsBoard ? <p ref={placeLine} className="mc-dim" data-photo-place>{t('mobilePhotoPlace')}</p> : <button type="button" className="mc-dest" data-change aria-expanded={choosing} onClick={() => { setInDoc(null); setChoosing((c) => !c); }}>
             {place.kind === 'board' ? <Icon name="board" /> : <Rule />}
             <span className="mc-tx"><b data-send-to>{placeName}</b>{place.kind === 'board' && <span className="mc-where">{t('mobileBoard')}</span>}</span>
             <u>{t('mobileChange')}</u>

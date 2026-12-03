@@ -17,9 +17,10 @@ const CARD_X = 0.05;
 const CARD_W = 0.3;
 const CARD_H = 0.12;
 const GAP = 0.02;
+const CAPTION_H = 0.06;
 
 /** A photo's Card is as tall as the photo at the card's width, with room under it for her words. */
-const photoCardH = (note: NoteToAdd): number => CARD_W * (note.tall ?? 0.75) + (note.text.trim() ? CARD_H : GAP);
+const photoCardH = (note: NoteToAdd): number => CARD_W * (note.tall ?? 0.75) + (note.text.trim() ? CAPTION_H : GAP);
 
 export type Delivery = { result: 'added' | 'already'; entryId: string; rerouted: boolean };
 
