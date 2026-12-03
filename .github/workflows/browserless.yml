@@ -69,6 +69,7 @@ jobs:
             scripts/harness/hooks-order-ast.mjs \
             scripts/harness/seed-guard.mjs \
             scripts/harness/tutor-mirror.mjs \
+            scripts/harness/how-written-unit.mjs \
             scripts/harness/item99.mjs \
             scripts/harness/item135.mjs \
             scripts/harness/item140.mjs \

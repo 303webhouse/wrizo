@@ -1635,5 +1635,16 @@ tutorSaveToPlan=To the Plan
 tutorSaveToSources=To Sources
 tutorSavedNote=Saved.
 tutorYouName=You
+# TUTOR-B (Fable, Dec 2, 2:15 am): the "how this was written" note and its preview
+howWrittenTitle=How this was written
+howWrittenStarted=Started
+howWrittenImported=Brought in with Import
+howWrittenChanged=Last changed
+howWrittenSittings=Recorded sittings
+howWrittenStruck=Words struck out and kept
+howWrittenOwn=From the writer
+howWrittenLimit=This is what Wrizo recorded. It is a record, not proof: it cannot tell how each word got in, or what was written somewhere else.
+howWrittenOwnAsk=A line of your own (optional)
+howWrittenClose=Close
 # POLISH D8 (PANEL, Nick, Dec 1, 2:10 pm): Settings' "Rail names" switch
 settingsRailNames=Rail names

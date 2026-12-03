@@ -215,6 +215,8 @@ export type DeskTermId =
   | 'settingsNoAi' | 'settingsNoAiNote' | 'settingsRailNames'
   // TUTOR-B (Nick, Dec 1, 3:26 pm; Fable, Dec 2, 5:03 am): the AI's history, kept feedback and saving a talk
   | 'tutorKeptMark' | 'tutorKeptDelete' | 'tutorSaveTalk' | 'tutorSaveToPlan' | 'tutorSaveToSources' | 'tutorSavedNote' | 'tutorYouName'
+  // TUTOR-B (Fable, Dec 2, 2:15 am): the "how this was written" note and its preview
+  | 'howWrittenTitle' | 'howWrittenStarted' | 'howWrittenImported' | 'howWrittenChanged' | 'howWrittenSittings' | 'howWrittenStruck' | 'howWrittenOwn' | 'howWrittenLimit' | 'howWrittenOwnAsk' | 'howWrittenClose'
   | 'settingsAskBeforeDelete' | 'toastCardDeleted' | 'toastCardRestored' | 'trashCardBadge'
   // the Grafts / Links tab: the selected card's connections, each with an X that asks first [deskLexicon §6]
   | 'linksRemoveTitle' | 'linksRemoveAria' | 'linksKindPage' | 'linksKindBoard' | 'linksKindCard'
