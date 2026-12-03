@@ -18,6 +18,8 @@ const THEMES = [['plateau', 'Arbor'], ['flux', 'Flux'], ['machina', 'Machina']];
 const NOT_A_CARD = {
   draftQuote: 'the block quote of her text',
   samePageKeptBoth: 'a block of her text, kept twice when two windows wrote it',
+  flux3BlockOne: "the paragraphs of her text, counted in the page header of Flux (INK's footer replaces that line)",
+  flux3BlockMany: "the same, more than one",
 };
 
 await withHarness(async (app) => {

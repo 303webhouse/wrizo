@@ -22,10 +22,10 @@ export function PortToBoardSheet({ sourceIds, onClose }: { sourceIds: string[]; 
 
   if (anyInk && includeInk === null) {
     return (
-      <div className="board-sheet" role="dialog" aria-label={`Port to a ${lex('board')}`}>
+      <div className="board-sheet" role="dialog" aria-label={`Copy to a ${lex('board')}`}>
         <div className="board-sheet-inner">
           {/* "these Pages": capitalized, with no number before it [PortToBoardSheet §1] */}
-          <div className="board-sheet-title">Port these {lexMany('page')} to a {lex('board')}</div>
+          <div className="board-sheet-title">Copy these {lexMany('page')} to a {lex('board')}</div>
           <p style={{ color: 'var(--text-mid)', marginBottom: 16 }}>This selection has ink.</p>
           <div style={{ display: 'flex', gap: 12, marginBottom: 16 }}>
             <button type="button" className="btn-quiet" onClick={() => setIncludeInk(false)}>Text only</button>
@@ -45,7 +45,7 @@ export function PortToBoardSheet({ sourceIds, onClose }: { sourceIds: string[]; 
   const unsorted = projects.filter(p => !p.drawerId || !drawers.some(d => d.id === p.drawerId));
 
   return (
-    <div className="board-sheet" role="dialog" aria-label={`Port to a ${lex('board')} — choose a destination`}>
+    <div className="board-sheet" role="dialog" aria-label={`Copy to a ${lex('board')} — choose a destination`}>
       <div className="board-sheet-inner">
         <div className="board-sheet-title">Choose a destination</div>
         {/* B2.1 S6 — "Binder", not "Drawer": this same tree groups projects
