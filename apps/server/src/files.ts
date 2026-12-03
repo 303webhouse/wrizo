@@ -8,6 +8,7 @@ import { sniffPicture } from './rail';
 //   2. ONLY A PICTURE SHOWS. PNG, JPEG and WebP, by their own first bytes, are served inline; every other file comes down as an attachment of plain bytes, so an HTML or SVG file can never run.
 //   3. THE LIMITS ARE THE SERVER'S. A picture: 2 MB and 2560 px a side (the browser shrinks it first). Any other file: 10 MB. An account: 500 MB and 2,000 files. All accounts together: FILES_TOTAL_MAX_MB.
 //   4. HERS ONLY. Every statement is scoped by her session's user id, so another writer's id answers 404.
+//   5. NOT LOST BY A LATE DAY. A file nothing of hers names is only marked; named again, the mark clears; marked 7 days and still unnamed, it goes.
 // Not part of /sync. No database here: the SQL is behind FileStore (fileRoutes.ts), so these rules run unchanged in the browserless check (apps/desktop/scripts/harness/stored-files-unit.mjs).
 
 const MB = 1024 * 1024;
@@ -19,6 +20,8 @@ export const ACCOUNT_MAX_FILES = 2000;
 export const NAME_MAX = 200;
 /** A file is removed with a purged Page or Project only once it is this old: a record on another device may not have arrived yet. */
 export const RELEASE_AFTER_HOURS = 24;
+/** How long a file must stay marked as unnamed before the daily sweep removes it: a day offline, or a card brought back, loses her nothing (Fable, Dec 3). */
+export const SWEEP_AFTER_DAYS = 7;
 const ID_RE = /^[A-Za-z0-9_-]{8,64}$/;
 const TYPE_RE = /^[a-z0-9][a-z0-9.+-]{0,60}\/[a-z0-9][a-z0-9.+-]{0,60}$/;
 
