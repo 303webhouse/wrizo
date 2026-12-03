@@ -37,7 +37,7 @@ await withHarness(async (app) => {
     W.wrizoCreateJournalPage({ id: 'sw-title', text: '>> \\n\\n>< ${LONG}\\n>< by\\n>< Ada Marsh', createdAt: '2026-04-05T00:00:00.000Z', source: 'page', origin: 'project', projectId: q.id, orderIndex: 0 });
     W.wrizoPatchEntry('sw-title', { pageSettings: { margins: 'normal', lineSpacing: 1.6, pageNumbers: { on: false, placement: 'bottom-center' }, headers: { on: false, text: '' }, footers: { on: false, text: '' }, template: 'title' } });
     const s = W.wrizoCreateProject('A short one');
-    W.wrizoCreateJournalPage({ id: 'sw-short', text: '>> \n\n>< The Mill\n>< by\n>< Ada Marsh', createdAt: '2026-04-06T00:00:00.000Z', source: 'page', origin: 'project', projectId: s.id, orderIndex: 0 });
+    W.wrizoCreateJournalPage({ id: 'sw-short', text: '>> \\n\\n>< The Mill\\n>< by\\n>< Ada Marsh', createdAt: '2026-04-06T00:00:00.000Z', source: 'page', origin: 'project', projectId: s.id, orderIndex: 0 });
     W.wrizoPatchEntry('sw-short', { pageSettings: { margins: 'normal', lineSpacing: 1.6, pageNumbers: { on: false, placement: 'bottom-center' }, headers: { on: false, text: '' }, footers: { on: false, text: '' }, template: 'title' } });
     W.wrizoFlushNow(); return true; })()`);
 
