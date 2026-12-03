@@ -202,8 +202,8 @@ for (const line of Object.keys(NAMES)) { const why = await run(line); ok(`${line
 
 const MUTANTS = [
   ['MUT1 no union on save: W1 goes red', 'W1', 'store/persistence/journal.ts', 'next.pageSettings = sky;', ';'],
-  ['MUT2 a pulled copy is not marked to go back: W3 goes red', 'W3', 'store/persistence/syncApply.ts', 'sendSkyBack(name, inc, rec);', ';'],
-  ['MUT3 no merge base when marked: W3 goes red', 'W3', 'store/persistence/syncApply.ts', 'noteSyncBase(rec.id, ', 'void (rec.id, '],
+  ['MUT2 a pulled copy is not marked to go back: W3 goes red', 'W3', 'store/persistence/syncApply.ts', 'sendSkyBack(name, inc, rec as unknown as JournalEntry);', ';'],
+  ['MUT3 no merge base when marked: W3 goes red', 'W3', 'store/persistence/syncApply.ts', 'noteSyncBase(from.id, from.text);', ';'],
   ['MUT4 the time moved even when the pulled copy was newer: W5 goes red', 'W5', 'store/persistence/syncApply.ts', 'if (loc.updatedAt > rem.updatedAt)', 'if (true)'],
 ];
 for (const [name, line, file, from, to] of MUTANTS) {

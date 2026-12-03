@@ -85,7 +85,8 @@ export function undoClear(sky: unknown, removed: readonly KeptGoal[], now: strin
 
 /** For two copies of one Page: the settings blob the winning copy should hold so that no kept goal is lost, or null when there is nothing to write. Only `nomadSky` is merged; the rest of the blob is the winner's (a
  *  winner with no blob at all takes the other's). */
-export function carrySky<S extends object>(winner: { pageSettings?: S | null }, other: { pageSettings?: S | null }): S | null {
+export function carrySky<S extends object>(winner: { pageSettings?: S | null; purgedAt?: string | null }, other: { pageSettings?: S | null }): S | null {
+  if (winner.purgedAt) return null;   // a Page deleted for good gets nothing back
   const mine = winner.pageSettings ?? undefined, theirs = other.pageSettings ?? undefined;
   const brought = readSky((theirs as Record<string, unknown> | undefined)?.nomadSky);
   if (!brought) return null;
