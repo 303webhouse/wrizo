@@ -60,7 +60,9 @@ await withHarness(async (app) => {
     return true;
   })()`);
 
-  await app.evalJs("history.replaceState(null, '', '/?reorg=1#/'); null");
+  // PARKED 2026-12-02 (POLISH, D12, the Workshop gate: the tab stands only on a device that opened ?workshop=1, Nick's yes Dec 1; store/workshopGate.ts). The line as it stood, verbatim; live successor below:
+  // await app.evalJs("history.replaceState(null, '', '/?reorg=1#/'); null");
+  await app.evalJs("history.replaceState(null, '', '/?reorg=1&workshop=1#/'); null");
   await app.reload();
   await app.waitFor("!!window.wrizoDeskLexicon", { label: 'the lexicon seam' });
   const ruled = await app.evalJs("({ root: ['plateau', 'flux', 'machina'].map((th) => window.wrizoDeskLexicon.t('placeRootName', th)), splash: window.wrizoDeskLexicon.t('splashLoading4', 'flux') })");
