@@ -765,8 +765,15 @@ async function callRoute(router, routePath, method, body, session) {
   const logErrorCount = (sources.tutor.match(/logError\(/g) || []).length
     + (sources.index.match(/logError\(/g) || []).length
     + (sources.sync.match(/logError\(/g) || []).length;
-  ok('(5) logError(...) is used at every one of the 9 sites this round touched (1 tutor.ts + 2 index.ts + 6 sync.ts)',
-    logErrorCount === 9, String(logErrorCount));
+  // PARKED (TUTOR-B, Dec 3: SPRINT's POST /tutor/sprint-prompt, Nov 21, added a tenth site, which logs the same way). The original, verbatim:
+  //>ok('(5) logError(...) is used at every one of the 9 sites this round touched (1 tutor.ts + 2 index.ts + 6 sync.ts)',
+  //>  logErrorCount === 9, String(logErrorCount));
+  const count = (src) => (src.match(/logError\(/g) || []).length;
+  const allTen = (s) => count(s.tutor) === 2 && count(s.index) === 2 && count(s.sync) === 6;
+  ok('(5b) logError(...) is used at every one of the 10 sites (2 tutor.ts: the ask and the Sprint prompt; 2 index.ts; 6 sync.ts)',
+    allTen(sources) && logErrorCount === 10, JSON.stringify({ tutor: count(sources.tutor), index: count(sources.index), sync: count(sources.sync) }));
+  ok('(5b) mutant: a Sprint prompt site that stops logging reads red',
+    !allTen({ ...sources, tutor: sources.tutor.replace("logError('tutor-sprint', err)", '') }), '');
   ok('(5) dotenv is configured quiet (env.ts)',
     /dotenv\.config\(\{[^}]*quiet:\s*true/.test(fs.readFileSync(path.join(SRC, 'env.ts'), 'utf8')), '');
 }
@@ -788,7 +795,11 @@ fs.rmSync(tmp, { recursive: true, force: true });
 console.log(JSON.stringify(checks, null, 2));
 if (process.env.HARNESS_PARKED === '1') {
   // eslint-disable-next-line no-console
-  console.log('\nITEM224 PARKED: PASS (0 checks) — HARNESS_PARKED=1 armed; this file parks nothing: item 224 is new, falsifying no earlier check.');
+  const live = checks.some((c) => c.name.startsWith('(5b) logError') && c.pass);
+  // eslint-disable-next-line no-console
+  console.log(live
+    ? '\nITEM224 PARKED: PASS (1 checks) — HARNESS_PARKED=1 armed; "(5) logError at 9 sites" SUPERSEDED (Dec 3), live successor (5b) green'
+    : '\nITEM224 PARKED: FAIL — 1/1 failed');
 }
 const pass = checks.every((c) => c.pass);
 // eslint-disable-next-line no-console
