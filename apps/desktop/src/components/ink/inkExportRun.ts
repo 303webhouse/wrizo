@@ -23,7 +23,9 @@ export async function exportDrawing(drawing: InkDrawing, paper: ExportPaper, kin
   if (!sheet) return false;
   const strokes = exportPick(drawing.strokes(), drawing.selection());
   const sheetW = paintBox(sheet).width;
-  const box = exportBox(strokes, sheetW);
+  // VISUAL 2.1: from an open Sheet with nothing selected, the whole sheet goes, as she sees it
+  const whole = !drawing.selection().length && sheet.hasAttribute('data-ink-whole');
+  const box = whole ? { x0: 0, y0: 0, w: sheetW, h: paintBox(sheet).height } : exportBox(strokes, sheetW);
   if (!box) return false;
   const scale = exportScale(box.w, box.h);
   const w = Math.max(1, Math.round(box.w * scale)), h = Math.max(1, Math.round(box.h * scale));

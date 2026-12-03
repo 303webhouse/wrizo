@@ -113,3 +113,18 @@
   .wz-ink-face-line--brush, .wz-ink-face-line--ink .wz-sliver-inks{ flex-wrap:wrap; }
   .wz-ink-face-line--ink .wz-sliver-inks{ justify-content:flex-start; }
 }
+
+/* VISUAL 2.1 - SHEETS: a sheet opened large, its tools beside it and her notes under it; as a card on the Board it is its drawing made small */
+.board-popup-backdrop.wz-sheet-backdrop{ align-items:center; padding:10px; }
+.wz-sheet-pop{ display:flex; align-items:flex-start; gap:10px; margin:auto; }
+.wz-sheet-tools{ flex:0 0 auto; width:236px; max-height:calc(100vh - 20px); overflow-y:auto; box-sizing:border-box; padding:8px; background:var(--desk-ground); color:var(--text-mid); border:1px solid var(--ink-border-strong); }
+.wz-sheet-main{ background:var(--card-stock); color:var(--ink-on-card); border:1px solid var(--card-hairline); border-top:2px solid var(--accent-rest); box-shadow:0 14px 44px rgba(0,0,0,.5); }
+.wz-sheet-fit{ position:relative; margin:10px 44px 0 12px; }
+.wz-sheet-draw{ position:absolute; top:0; left:0; transform-origin:0 0; background:var(--card-stock); --ink-on-paper:var(--ink-on-card); outline:1px solid var(--card-hairline); touch-action:none; cursor:crosshair; }
+.wz-sheet-draw > :is(.ink-undo, .ink-redo){ position:absolute; left:calc(100% + 4px / var(--wz-k, 1)); top:0; min-width:calc(30px / var(--wz-k, 1)); min-height:calc(30px / var(--wz-k, 1)); }
+.wz-sheet-draw > .ink-redo{ top:calc(34px / var(--wz-k, 1)); }
+.wz-sheet-notes{ box-sizing:content-box; padding:8px 44px 10px 12px; }
+.wz-sheet-notes .board-popup-editor{ min-height:46px; max-height:76px; overflow-y:auto; margin-top:4px; padding:6px 8px; border:1px solid var(--card-hairline); }
+.board-ink-canvas.board-sheet-canvas{ --ink-on-paper:var(--ink-on-card); }
+@media (max-width:720px){ .wz-sheet-pop{ flex-direction:column; align-items:stretch; } .wz-sheet-tools{ width:auto; max-height:34vh; } }
+@media (pointer: coarse){ .wz-sheet-draw > :is(.ink-undo, .ink-redo){ min-width:calc(44px / var(--wz-k, 1)); min-height:calc(44px / var(--wz-k, 1)); } .wz-sheet-draw > .ink-redo{ top:calc(48px / var(--wz-k, 1)); } }

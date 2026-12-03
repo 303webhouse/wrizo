@@ -1656,3 +1656,10 @@ inkShapeLine=Line
 inkShapeArrow=Arrow
 inkShapeBox=Box
 inkShapeCircle=Circle
+# VISUAL 2.1 (VISUAL-B, Dec 3): Sheets; plain words, the same in all three themes
+inkRowSheets=Sheets
+inkSheetPage=Page
+inkSheetFrame=Frame
+inkSheetSpread=Spread
+inkSheetNotes=Notes
+boardSheetOpen=Open

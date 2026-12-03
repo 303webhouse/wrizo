@@ -153,6 +153,13 @@ export const CANONICAL_CHROME = {
   inkShapeArrow: 'Arrow',
   inkShapeBox: 'Box',
   inkShapeCircle: 'Circle',
+  // VISUAL 2.1: Sheets (data B1): the Studio's row on a Board, the open sheet's name and notes, and the card menu's door
+  inkRowSheets: 'Sheets',
+  inkSheetPage: 'Page',
+  inkSheetFrame: 'Frame',
+  inkSheetSpread: 'Spread',
+  inkSheetNotes: 'Notes',
+  boardSheetOpen: 'Open',
   // VISUAL 2.7: Export at the INK tab's foot (ink-tab-plan's own words)
   inkExport: 'Export',
   inkExportShown: 'As shown',

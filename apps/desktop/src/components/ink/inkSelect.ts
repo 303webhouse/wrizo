@@ -54,7 +54,7 @@ export function attachSelect(h: SelectHost): SelectApi {
     if (g?.kind === 'move') return translateGroup(strokesRef.current, chosen, g.dx, g.dy);
     if (g?.kind === 'size') return scaleSelection(strokesRef.current, chosen, g.anchor, g.k);
     if (g?.kind === 'end' && g.to) {
-      const to = g.to, w = sheet.getBoundingClientRect().width;
+      const to = g.to, w = paintBox(sheet).width;
       return strokesRef.current.map((s, i) => (i === g.i ? shapeStroke(s, moveHandle(g.shape, g.handle, to), w) : s));
     }
     return strokesRef.current;

@@ -3,7 +3,8 @@ import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
 import { INKS, NIBS, SIZE_MAX, SIZE_MIN, TIPS, darkSheetInk, nibWidth } from '../../store/ink';
 import { isHexColour } from '../../reorg/parts';
 import { customVars, inkOn } from '../../reorg/colourScheme';
-import type { StrokeInk, StrokeNib, StrokeShapeKind, StrokeTip } from '../../types';
+import type { SheetShape, StrokeInk, StrokeNib, StrokeShapeKind, StrokeTip } from '../../types';
+import { SHEET_SHAPES } from '../../store/inkSheet';
 import { SHAPE_KINDS } from '../../store/inkShape';
 import type { InkPen } from '../InkStratum';
 import { ERASER_ICON, SELECT_ICON, TIP_ICONS } from './inkIcons';
@@ -23,11 +24,13 @@ export interface InkOpts {
   onToggleEraser: () => void;
   /** VISUAL 1a.3 - a Page in BUILD and EDIT only: the quiet door at Studio's foot, to this Doc's Board. Absent everywhere else. */
   onDrawOnBoard?: () => void;
+  /** VISUAL 2.1 - a Board only: make a Sheet of this shape and open it. Absent on a Page and on an open Sheet. */
+  onNewSheet?: (shape: SheetShape) => void;
   /** the sheet she is drawing on, so a chip shows the colour the stroke will have there (a dark sheet's default ink) */
   sheet?: () => Element | null;
 }
 
-type Row = 'brushes' | 'colour' | 'shapes';
+type Row = 'brushes' | 'colour' | 'shapes' | 'sheets';
 /** What a brush was last set to, this sitting. */
 type BrushSet = Pick<InkPen, 'nib' | 'size' | 'alpha'>;
 interface Sitting { studio: boolean; row: Row | null; recent: StrokeTip[]; byTip: Partial<Record<StrokeTip, BrushSet>>; lastHex: string | null }
@@ -61,6 +64,8 @@ let exportSitting: { open: boolean; paper: ExportPaper } = { open: false, paper:
 // VISUAL 2.4 - the shapes: one in her hand makes a drag draw it with the brush and ink she has; pressing it again puts it down
 const FORM_TERM: Record<StrokeShapeKind, DeskTermId> = { line: 'inkShapeLine', arrow: 'inkShapeArrow', box: 'inkShapeBox', circle: 'inkShapeCircle' };
 
+const SHEET_WORD: Record<SheetShape, DeskTermId> = { page: 'inkSheetPage', frame: 'inkSheetFrame', spread: 'inkSheetSpread' };
+
 const SHAPES: readonly { id: SelectShape; term: DeskTermId }[] = [{ id: 'box', term: 'inkSelectBox' }, { id: 'loop', term: 'inkSelectLoop' }];
 
 /** Her brushes, newest first: the one in her hand, then the ones she used before it this sitting, then the rest. */
@@ -92,6 +97,15 @@ const ROWS: readonly { id: Row; term: DeskTermId; icon: React.ReactNode }[] = [
       <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" aria-hidden="true">
         <path d="M2.5 2.5h6.4v6.4H2.5z" />
         <circle cx="10.4" cy="10.4" r="3.4" />
+      </svg>
+    ),
+  },
+  {
+    id: 'sheets', term: 'inkRowSheets',
+    icon: (
+      <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" aria-hidden="true">
+        <path d="M4 2.5h8.5v11H4z" />
+        <path d="M2 4.5v10h7.5" />
       </svg>
     ),
   },
@@ -270,7 +284,7 @@ export function InkTab({ opts }: { opts: InkOpts }) {
       {studio && (
         <div className="wz-ink-studio-body">
           {row === null && <div className="wz-ink-group">{t('inkGroupDraw')}</div>}
-          {ROWS.filter((r) => row === null || r.id === row).map((r) => (
+          {ROWS.filter((r) => (r.id !== 'sheets' || opts.onNewSheet) && (row === null || r.id === row)).map((r) => (
             <button key={r.id} type="button" className="wz-ink-row" data-ink-row={r.id} aria-expanded={row === r.id} onClick={() => set({ row: row === r.id ? null : r.id })}>
               {r.icon}
               <span className="wz-ink-row-word">{t(r.term)}</span>
@@ -312,6 +326,16 @@ export function InkTab({ opts }: { opts: InkOpts }) {
           {row === 'shapes' && (
             <div className="wz-ink-row-body" data-ink-row-body="shapes">
               <div className="wz-ink-forms" role="group" aria-label={t('inkRowShapes')}>{forms}</div>
+            </div>
+          )}
+
+          {row === 'sheets' && opts.onNewSheet && (
+            <div className="wz-ink-row-body" data-ink-row-body="sheets">
+              <div className="wz-ink-forms" role="group" aria-label={t('inkRowSheets')}>
+                {SHEET_SHAPES.map((s) => (
+                  <button key={s} type="button" className="mode-tbtn wz-sheet-new" data-sheet={s} onClick={() => opts.onNewSheet?.(s)}>{t(SHEET_WORD[s])}</button>
+                ))}
+              </div>
             </div>
           )}
 

@@ -78,9 +78,11 @@ import { usePlace } from '../store/usePlace';
 import { materializeDeck } from '../decks/engine';
 import type { DeckDefinition, DeckAnswers } from '../decks/types';
 import { armStartHere, getStartHereCardId, noteDealtCardEdited } from '../store/deckHint';
-import type { JournalEntry, Box, Project, StoredFace, Stroke } from '../types';
+import type { JournalEntry, Box, Project, SheetShape, StoredFace, Stroke } from '../types';
 import type { InkPen } from './InkStratum';
 import { InkLayer } from './ink/InkLayer';
+import { SheetPopup } from './board/SheetPopup';
+import { dropBlankNotes, newSheet, notesOf, sheetOf, withNotes } from '../store/inkSheet';
 import { useReorgPiece } from '../reorg/themeGate';
 import { boardInkWanted, clearBoardInk } from './ink/boardInkIntent';
 import { INK_DEFAULT_PEN } from '../store/ink';
@@ -133,6 +135,8 @@ import { FluxRoomGround } from '../flux3/FluxRoomGround';   // S4b L1: the circu
 // S5 finally wires the cascade (strip/cascadeLayers) and the sliver (Add
 // card, Connect toggle) — BoardEditor declares `pageKind="board"` instead
 // of the standing `pageKind="prose"` placeholder a prior ticket flagged.
+
+const NO_STROKES: Stroke[] = [];   // VISUAL 2.1: a Sheet with nothing drawn yet, the same list each render
 
 export function BoardEditor({ id }: { id: string }) {
   const navigate = useNavigate();
@@ -242,6 +246,7 @@ export function BoardEditor({ id }: { id: string }) {
   const [boardPen, setBoardPen] = useState<InkPen>(INK_DEFAULT_PEN);
   const [boardEraser, setBoardEraser] = useState(false);
   const boardInkRef = useRef<HTMLDivElement>(null);
+  const madeNotesRef = useRef<{ id: string; group: string } | null>(null);   // VISUAL 2.1: the notes card an open Sheet may make
   const [boardSheetH, setBoardSheetH] = useState(0);
   // FX4 S5 — the card popup (inline contenteditable editing RETIRES whole):
   // the id of the text card currently open in BoardCardPopup, or null. The
@@ -954,6 +959,7 @@ export function BoardEditor({ id }: { id: string }) {
     const box = boxesRef.current.find(b => b.id === boxId);
     if (!box || box.kind === 'connection' || box.kind === 'board-meta') return;
     const items: ContextMenuItem[] = [];
+    if (sheetOf(box) && !isSystemBoard) items.push({ label: t('boardSheetOpen'), onSelect: () => setPopupBoxId(box.id) });
     if (box.groupId) items.push({ label: t('ctxUngroup'), onSelect: ungroup });
     if (box.kind === 'text' && box.sourceEntryId) items.push({ label: t('boardEditCopy'), onSelect: () => setPopupBoxId(box.id) });
     // W5 - the writer's finished-mark, on a Deck's text cards: "Mark lit" / "Unmark" (Flux [LOCK] / [UNLOCK]) - the same door as the Walk's, last of the card's own acts
@@ -1161,6 +1167,7 @@ export function BoardEditor({ id }: { id: string }) {
             // unchanged edit-popup behavior.
             if (box?.kind === 'text' && box.sourceEntryId) { travelToEntry(box.sourceEntryId); }
             else if (box?.kind === 'text') { setSelectedId(boxId); setPopupBoxId(boxId); }
+            else if (box && sheetOf(box)) { setSelectedId(boxId); setPopupBoxId(boxId); }   // VISUAL 2.1: a Sheet opens large
             else if (box?.kind === 'page-pin') { travelToPin(box); }
           }}
         >
@@ -1256,6 +1263,7 @@ export function BoardEditor({ id }: { id: string }) {
               key={box.id}
               className="board-box"
               data-box-id={box.id}
+              data-sheet={sheetOf(box) ?? undefined}
               data-kind={box.kind}
               data-selected={selected ? 'true' : 'false'}
               data-grouped={box.groupId ? 'true' : 'false'}
@@ -1392,7 +1400,7 @@ export function BoardEditor({ id }: { id: string }) {
         {!isSystemBoard && (boardStrokes.length > 0 || inkNow === 'ink') && (
           <div ref={boardInkRef} className="wz-board-ink-sheet" data-ink={inkNow === 'ink' ? 'true' : 'false'} data-ink-paint="layout"
             onPointerDown={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()} onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); }}>
-            <InkLayer permission={inkNow === 'ink' ? 'edit' : 'inert'} sheetRef={boardInkRef} strokes={boardStrokes} onCommit={persistBoardStrokes} pen={boardPen} eraserArmed={boardEraser} historyKey={id} />
+            <InkLayer permission={inkNow === 'ink' && !popupBoxId ? 'edit' : 'inert'} sheetRef={boardInkRef} strokes={boardStrokes} onCommit={persistBoardStrokes} pen={boardPen} eraserArmed={boardEraser} historyKey={id} />
           </div>
         )}
       </div>
@@ -1440,7 +1448,35 @@ export function BoardEditor({ id }: { id: string }) {
           <FluxBoardFrame />
         </div>
       </div>
-      {popupBox && (
+      {popupBox && sheetOf(popupBox) && (
+        <SheetPopup
+          key={popupBox.id}
+          shape={sheetOf(popupBox)!}
+          strokes={popupBox.strokes ?? NO_STROKES}
+          historyKey={`${id}:${popupBox.id}`}
+          onStrokes={(next) => setBoxes(prev => prev.map(b => (b.id === popupBox.id ? { ...b, strokes: next } : b)))}
+          pen={boardPen}
+          onPick={(n) => setBoardPen((p) => ({ ...p, ...n }))}
+          eraserArmed={boardEraser}
+          onToggleEraser={() => setBoardEraser((a) => !a)}
+          notes={{ text: notesOf(boxes, popupBox.id)?.text ?? '' }}
+          onNotes={(text) => {
+            const note = notesOf(boxesRef.current, popupBox.id);
+            if (note) { commitText(note.id, text); return; }
+            madeNotesRef.current ??= { id: generateId(), group: generateId() };
+            const made = madeNotesRef.current;
+            setBoxes(prev => withNotes(prev, popupBox.id, text, made.id, made.group));
+          }}
+          onType={() => { /* the notes have no face or size of their own to pick */ }}
+          onClose={() => {
+            const made = madeNotesRef.current?.id ?? null;
+            madeNotesRef.current = null;
+            setBoxes(prev => dropBlankNotes(prev, popupBox.id, made));
+            setPopupBoxId(null);
+          }}
+        />
+      )}
+      {popupBox && !sheetOf(popupBox) && (
         <BoardCardPopup
           initialText={popupBox.text ?? ''}
           prompt={popupBox.kind === 'text' && !popupBox.sourceEntryId ? popupBox.prompt : undefined}
@@ -1638,11 +1674,19 @@ export function BoardEditor({ id }: { id: string }) {
           rowHint={planPresets ? planRowHint : undefined}
           beginnings={<BeginningsRow surface="projection" doors={beginningDoors} />} />;
 
+  // VISUAL 2.1 - A SHEET (data B1): made below what is on the Board and opened at once; her notes are a text card locked to it by the group link (store/inkSheet.ts)
+  const onNewSheet = (shape: SheetShape) => {
+    const maxZ = boxesRef.current.reduce((m, b) => Math.max(m, b.z), 0);
+    const box = newSheet(shape, generateId(), maxBottom(boxesRef.current) + ADD_CARD_GAP, maxZ + 1);
+    setBoxes(prev => [...prev, box]);
+    setSelectedId(null);
+    setPopupBoxId(box.id);
+  };
   const boardInkTab = canInk
     ? {
         instrument: { value: inkNow, onChange: setBoardInstrument },
         inkOptions: inkNow === 'ink'
-          ? { pen: boardPen, onPick: (n: Partial<InkPen>) => setBoardPen((p) => ({ ...p, ...n })), eraserArmed: boardEraser, onToggleEraser: () => setBoardEraser((a) => !a), sheet: () => boardInkRef.current ?? canvasRef.current }
+          ? { pen: boardPen, onPick: (n: Partial<InkPen>) => setBoardPen((p) => ({ ...p, ...n })), eraserArmed: boardEraser, onToggleEraser: () => setBoardEraser((a) => !a), sheet: () => boardInkRef.current ?? canvasRef.current, onNewSheet }
           : undefined,
       }
     : {};

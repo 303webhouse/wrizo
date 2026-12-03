@@ -111,7 +111,7 @@ export function attachCapture(h: CaptureHost): () => void {
     if (!stroke?.shape) return;
     const { kind, a } = stroke.shape;
     const to = normPoint(e, false);
-    activeStrokeRef.current = shapeStroke(stroke, { kind, a, b: kind === 'circle' ? roundEnd(a, to) : to }, captureRectRef.current?.width ?? 0);
+    activeStrokeRef.current = shapeStroke(stroke, { kind, a, b: kind === 'circle' ? roundEnd(a, to) : to }, paintBox(sheet, captureRectRef.current ?? undefined).width);
   };
 
   const onDown = (e: PointerEvent) => {

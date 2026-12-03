@@ -118,6 +118,9 @@ export interface Stroke {
 /** A stretch of a card's text drawn bold, italic, underlined or struck (store/textMarks.ts). */
 export interface TextMark { start: number; end: number; b?: true; i?: true; u?: true; s?: true }
 
+// VISUAL 2.1 - a Sheet's fixed shape (data B1, Nick, Nov 23).
+export type SheetShape = 'page' | 'frame' | 'spread';
+
 export interface Box {
   id: string;
   kind: 'text' | 'ink' | 'page-pin' | 'connection' | 'board-meta';
@@ -148,6 +151,8 @@ export interface Box {
   // The writer sized this card by hand. One additive optional field inside the board's `boxes` jsonb (zero schema: sync stores the blob whole, like lit / seq / deckStep). `true` = hand-sized, the card KEEPS its size; ABSENT = auto, the card fits its content (grows and, once the writer has acted on it, shrinks). Set ONLY by a resize the writer performs on a text card; resizing back to its content height CLEARS it (the key is removed, so there is one way to be auto). Never set by a deal, a move, an edit or the reflow. [index §10]
   sizedByHand?: true;
   strokes?: Stroke[];  // kind 'ink' (incl. erases) — re-normalized to the box on port
+  // VISUAL 2.1 - this ink card is a Sheet of a fixed shape, drawn on when opened large (store/inkSheet.ts). Absent on every other card; her notes are a text card sharing its groupId.
+  sheet?: SheetShape;  // kind 'ink'
   sourceEntryId?: string;
   portedAt?: string;
   entryId?: string;    // kind 'page-pin' — the referenced JournalEntry's id
