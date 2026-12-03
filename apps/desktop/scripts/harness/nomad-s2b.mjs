@@ -80,9 +80,9 @@ ok('N1 the Front and Back menus have no box: they stand on the ground\'s own col
 const tmpl = (c) => has(c, "[data-nomad-room='light'] .wz-template-row[aria-pressed='true']", /color\s*:\s*var\(--ink-on-paper\)/) && has(c, ".wz-template-row[aria-pressed='true']::after", /var\(--brass\)/);
 ok('T1 the chosen template in the day room is ink with the orange underline, never orange text', !!css && tmpl(css));
 if (css) {
-  ok('MUT2 a rail that never opens turns H1 red', !hidesRail(css.replace(/visibility\s*:\s*visible/g, 'visibility:hidden')));
-  ok('MUT3 modes left unfolded turn M1 red', !foldsModes(css.replace(/\[aria-selected='false'\]/g, "[aria-selected='x']")));
-  ok('MUT4 a template left orange turns T1 red', !tmpl(css.replace(/color\s*:\s*var\(--ink-on-paper\)/g, 'color:var(--choice)')));
+  ok('MUT2 a rail that never opens turns H1 red', hidesRail(css) && !hidesRail(css.replace(/visibility\s*:\s*visible/g, 'visibility:hidden')));
+  ok('MUT3 modes left unfolded turn M1 red', foldsModes(css) && !foldsModes(css.replace(/\[aria-selected='false'\]/g, "[aria-selected='x']")));
+  ok('MUT4 a template left orange turns T1 red', tmpl(css) && !tmpl(css.replace(/color\s*:\s*var\(--ink-on-paper\)/g, 'color:var(--choice)')));
 } else for (const n of ['MUT2', 'MUT3', 'MUT4']) ok(`${n} (needs the stylesheet)`, false);
 
 const failed = results.filter((r) => !r.pass);

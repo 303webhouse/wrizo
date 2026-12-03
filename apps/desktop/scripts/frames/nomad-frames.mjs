@@ -41,6 +41,19 @@ const press = async (app, selector) => {
 
 export default {
   'nomad-desk': async (app, ctx) => { await intoNomad(app, ctx); await sleep(600); },
+  // S2b: "Here" pressed (the rail blown up the left edge), and the mode she is in pressed (the others out along the ground)
+  'nomad-here': async (app, ctx) => {
+    await onPage(app, ctx);
+    const hit = await press(app, '.nomad-here');
+    await sleep(900);
+    console.log('nomad-here', hit, JSON.stringify(await app.evalJs(`(() => { const r = (s) => { const el = document.querySelector(s); if (!el) return null; const b = el.getBoundingClientRect(); const c = getComputedStyle(el); return { box: [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)], vis: c.visibility, op: c.opacity }; }; return { open: document.documentElement.getAttribute('data-nomad-here'), folds: document.documentElement.hasAttribute('data-nomad-folds'), rail: r('.wz-reorg-rail'), here: r('.nomad-here'), strip: r('.desk-mode-strip') }; })()`)));
+  },
+  'nomad-modes': async (app, ctx) => {
+    await onPage(app, ctx);
+    const hit = await press(app, ".desk-mode-tab[aria-selected='true']");
+    await sleep(900);
+    console.log('nomad-modes', hit, JSON.stringify(await app.evalJs(`(() => [...document.querySelectorAll('.desk-mode-strip > *')].map((el) => { const b = el.getBoundingClientRect(); return [el.getAttribute('data-mode-key') || el.className, Math.round(b.left), Math.round(b.top), Math.round(b.width), getComputedStyle(el).display]; }))()`)));
+  },
   // Free Write is her page and nothing else: no door is drawn there (Fable, Dec 2)
   'nomad-freewrite': async (app, ctx) => {
     await intoNomad(app, ctx);
