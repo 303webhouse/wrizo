@@ -165,6 +165,8 @@ function GlobalHeader({ onLogout, authed }: { onLogout: () => void; authed: bool
       data-chrome-receded={isWriting ? 'true' : 'false'}
       // Flux, with a desk on screen, stands this at the foot of its rail (flux3/flux-chrome.css; Nick, Nov 30, the review plan section 5); no other theme gets the mark
       data-flux-corner={deskFrameActive && theme === 'flux' ? 'true' : undefined}
+      // the words stand in the corner themselves (no desk frame, so no "..."): Arbor and Machina then leave their top bar below them (arbor2/chrome.ts, machina2/chrome.ts)
+      data-corner-inline={deskFrameActive ? undefined : 'true'}
       style={{
         position: 'fixed', top: 0, right: 0, zIndex: 50,
         display: 'flex', alignItems: 'center', gap: '0.75rem',

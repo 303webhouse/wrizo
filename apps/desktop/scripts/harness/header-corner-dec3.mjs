@@ -4,6 +4,8 @@
 //   H1  each of the two can be read: its words at 4.5:1 or more against what is drawn behind it
 //   H2  each can be seen and hit by a pointer
 //   H3  neither lies over another control
+//   H4  Machina's name plate still sits on its bar
+//   H5  at 1366, where the corner holds the "...", Arbor's and Machina's bar is still drawn flush at the window's top
 //
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/header-corner-dec3.mjs
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default' });
@@ -31,7 +33,8 @@ const PROBE = `(() => {
     const others = [];
     for (const px of [r.left + 2, x, r.right - 2]) for (const e of document.elementsFromPoint(px, y)) { const c = e.closest('button, a, input, select, [role="button"], [role="tab"]'); if (c && c !== b && !others.includes(c)) others.push(c); }
     return { ratio: ratio(ink, ground), ink, ground, hit: mine === 0, box: [r.left, r.top, r.right, r.bottom].map(Math.round), over: others.map((c) => (c.textContent.trim() || c.getAttribute('aria-label') || c.className).slice(0, 30)) }; };
-  return { worn: document.documentElement.getAttribute('data-theme'), full: read('Full screen'), out: read('Sign out') };
+  const box = (s) => { const e = [...document.querySelectorAll(s)].find((n) => n.getBoundingClientRect().height > 1); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); };
+  return { worn: document.documentElement.getAttribute('data-theme'), full: read('Full screen'), out: read('Sign out'), bar: box('.chrome-top.sprint-nav'), plate: box('.machina2-nameplate') };
 })()`;
 
 await withHarness(async (app) => {
@@ -56,6 +59,14 @@ await withHarness(async (app) => {
       ok(`H2 [${name}]: "${word}" can be seen and hit`, !!r && r.hit, r);
       ok(`H3 [${name}]: "${word}" lies over no other control`, !!r && r.over.length === 0, r);
       console.log(`MEASURE [${name}] ${word}: ${r ? `${r.ratio}:1 ink ${r.ink} on ${r.ground} over ${JSON.stringify(r.over)}` : 'not found'}`);
+    }
+    if (theme === 'machina') ok(`H4 [${name}]: the name plate sits on the bar`, !!m.bar && !!m.plate && (m.plate[1] + m.plate[3]) / 2 > m.bar[1] && (m.plate[1] + m.plate[3]) / 2 < m.bar[3], { bar: m.bar, plate: m.plate });
+    if (theme !== 'flux') {
+      await app.emulateDpr(1, 1366, 768);
+      await sleep(1500);
+      const wide = await ev(PROBE);
+      ok(`H5 [${name}]: at 1366 the bar is still drawn flush at the window's top`, !!wide.bar && Math.abs(wide.bar[1]) <= 1, { bar: wide.bar });
+      await app.emulateDpr(1, 900, 700);
     }
   }
 });
