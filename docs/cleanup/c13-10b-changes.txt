@@ -73,3 +73,9 @@
 + export type SheetShape = 'page' | 'frame' | 'spread';
 +   // VISUAL 2.1 - this ink card is a Sheet of a fixed shape, drawn on when opened large (store/inkSheet.ts). Absent on every other card; her notes are a text card sharing its groupId.
 +   sheet?: SheetShape;  // kind 'ink'
+# VISUAL 2.3 (VISUAL-B, Dec 3; data D2, ruled yes Nov 23; plan read by Fable, Dec 3, 7:08 am): Stroke.letter, one optional field inside the same jsonb; no migration.
++ // VISUAL 2.3 - lettering on a drawing: where its box stands, a balloon's tail, her words and their size. Normalized as points are (data D2, Nick, Nov 23: still changeable tomorrow).
++ export type LetterKind = 'text' | 'speech' | 'thought' | 'caption' | 'sound' | 'label';
++ export interface Letter { kind: LetterKind; a: { x: number; y: number }; b: { x: number; y: number }; tail?: { x: number; y: number }; text: string; size: number; upright?: true }
++   // VISUAL 2.3 - lettering: its points draw the balloon or box (store/inkLetter.ts), so a client that knows no lettering shows the outline; her words are here. Absent on every drawn line.
++   letter?: Letter;

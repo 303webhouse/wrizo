@@ -33,6 +33,8 @@ const KNOWN = [
   ['arbor2/shoots.ts', "(r.getAttribute('data-arbor2-off') || '').split(/\\s+/)", "the Mood switch list (<html data-arbor2-off>, switch names such as 'variation'), not words"],
   // (Nov 20, train C's local gate, via Chat 1: the page-breaks measure copies the page column's chain; it splits each level's class attribute)
   ['store/pageMeasure.ts', "(e.getAttribute('class') || '').split(/\\s+/)", "liveChain: an element's class list (the measuring copy's classes), not words"],
+  // (Dec 3, VISUAL 2.3: lettering on a drawing wraps her words to a balloon's width as it paints them; nothing is counted, and words in a drawing are not the page's words, ruled Dec 3, 7:08 am)
+  ['store/ink.ts', "for (const word of line.split(' ')) {", "wrapped: a balloon's words laid in lines as they are painted, not a count"],
 ];
 const SURFACES = ['components/FirstRunGate.tsx', 'components/HomeFlow.tsx', 'components/ScriptEditor.tsx', 'components/Sliver.tsx', 'pages/JournalEntry.tsx', 'pages/PageEditor.tsx', 'pages/QuickSprint.tsx'];
 

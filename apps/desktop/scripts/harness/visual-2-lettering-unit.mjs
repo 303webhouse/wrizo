@@ -69,8 +69,9 @@ ok('U2 a speech balloon\'s points reach its tail; a thought is a cloud; the rest
   const speech = make('speech'), thought = make('thought'), caption = make('caption');
   const tail = speech.letter.tail;
   const reaches = speech.points.some((p) => near(p.x, tail.x) && near(p.y, tail.y));
-  const b = bounds(thought), c = bounds(caption);
-  return { pass: reaches && tail.y > 0.4 && thought.points.length > 40 && !!thought.letter.tail && b.x0 >= 0.2 - 1e-9 && b.x1 <= 0.6 + 1e-9 && b.y1 <= 0.4 + 1e-9 && caption.points.length === 8 && !caption.letter.tail && near(c.x0, 0.2) && near(c.x1, 0.6) && ['text', 'sound', 'label'].every((k) => make(k).points.length === 8), detail: { reaches, tail, thought: thought.points.length, caption: caption.points.length } };
+  const inPlace = thought.points.every((p) => p.x >= 0.2 - 1e-9 && p.x <= 0.6 + 1e-9 && p.y >= 0.2 - 1e-9 && p.y <= 0.4 + 1e-9);
+  const b = bounds(thought), c = bounds(caption);   // its bounds reach the tail, where its bubbles go
+  return { pass: reaches && tail.y > 0.4 && thought.points.length > 40 && !!thought.letter.tail && inPlace && near(b.y1, thought.letter.tail.y) && caption.points.length === 8 && !caption.letter.tail && near(c.x0, 0.2) && near(c.x1, 0.6) && ['text', 'sound', 'label'].every((k) => make(k).points.length === 8), detail: { reaches, tail, thought: thought.points.length, caption: caption.points.length } };
 });
 ok('U3 words wrap to their room, shrink when many; her breaks stay', () => {
   const short = L.letterLayout({ kind: 'text', text: 'one two', upright: false }, 200, 100, 20, measure);
