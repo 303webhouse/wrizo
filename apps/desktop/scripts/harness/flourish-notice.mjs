@@ -62,11 +62,15 @@ await withHarness(async (app) => {
 
   // seed her device: Progress counting words, the tracker on, a goal, the older style saying BAR (it no longer decides), and exactly the account facts given
   // (the saved copy of the writing settings is forgotten, or an earlier act would be applied over these at start-up)
-  const seed = ({ off = [], df = false } = {}) => `(() => { const s = JSON.parse(localStorage.getItem('wrizo-writing-settings') || '{}'); Object.assign(s, { instrumentsOn: true, progress: 'words', themeTracker: true, progressStyle: 'bar' }); localStorage.setItem('wrizo-writing-settings', JSON.stringify(s));
+  // MENDED 2026-12-03 (CHAT 1; Fable 9:45 am): the seed stated only the themes it turned off, so an older "Flux off" still in the app's memory could be saved back before the reload (K2, red 4 of 10 on
+  // main). It now states all three, with a fresh stamp, off or not. `bare` leaves no fact at all, for F1's "by default". The two lines as they stood, verbatim:
+  //> const seed = ({ off = [], df = false } = {}) => `(() => { const s = JSON.parse(localStorage.getItem('wrizo-writing-settings') || '{}'); Object.assign(s, { instrumentsOn: true, progress: 'words', themeTracker: true, progressStyle: 'bar' }); localStorage.setItem('wrizo-writing-settings', JSON.stringify(s));
+  //> const off = ${J(off)}; if (off.length) p.flourishOff = Object.assign({ at, fieldAt: Object.fromEntries(off.map((k) => [k, at])) }, Object.fromEntries(off.map((k) => [k, true])));
+  const seed = ({ off = [], df = false, bare = false } = {}) => `(() => { const s = JSON.parse(localStorage.getItem('wrizo-writing-settings') || '{}'); Object.assign(s, { instrumentsOn: true, progress: 'words', themeTracker: true, progressStyle: 'bar' }); localStorage.setItem('wrizo-writing-settings', JSON.stringify(s));
     localStorage.setItem('wrizo-writing-goal-lines', JSON.stringify({ n: 500, unit: 'words' }));
     const p = JSON.parse(localStorage.getItem('wrizo-reorg-prefs') || '{}'); delete p.writing; delete p.flourishOff; delete p.distractionFree; const at = new Date().toISOString();
     p.split = { side: 'right', width: 0.4, at };
-    const off = ${J(off)}; if (off.length) p.flourishOff = Object.assign({ at, fieldAt: Object.fromEntries(off.map((k) => [k, at])) }, Object.fromEntries(off.map((k) => [k, true])));
+    const off = ${J(off)}; const all = ['plateau', 'flux', 'machina']; if (!${J(bare)}) p.flourishOff = Object.assign({ at, fieldAt: Object.fromEntries(all.map((k) => [k, at])) }, Object.fromEntries(all.map((k) => [k, off.includes(k)])));
     if (${J(df)}) p.distractionFree = { on: true, at };
     localStorage.setItem('wrizo-reorg-prefs', JSON.stringify(p)); })()`;
   // THE THEME OPENS: the app starts in it, on a writing page, her caret in the page
@@ -84,7 +88,7 @@ await withHarness(async (app) => {
   };
 
   for (const th of THEMES) {
-    await openIn(th.id);
+    await openIn(th.id, { bare: true });
     const s = await S();
     ok(`${th.name} F1: by default the flourish is drawn (the older style still says Bar)`, th.drawn(s), { rhizome: s.rhizome, bar: s.bar, run: s.run, plain: s.plain, checked: s.checked });
     // PARKED 2026-11-30 (Nick's Nov 30 review §7: the switch moved from Session to the theme menu, and the notice says so). Original, verbatim:
