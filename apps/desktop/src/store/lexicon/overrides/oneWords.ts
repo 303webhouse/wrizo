@@ -175,7 +175,7 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   reorgNoProjectHeading: 'Writing on the Shelf',
   reorgFile: { a: 'Put {name} in a project…', f: 'File {name} to a project…' },
   reorgUnfiledEmpty: 'Nothing on the Shelf.',
-  reorgTopPartOf: 'Section {n} of {m}',
+  reorgTopPartOf: { a: 'Section {n} of {m}', f: 'Sec {n}/{m}', m: 'Section {n} of {m}' },   // Flux's crumb is the short one (Nick, Dec 2: wrizors-dec2 notes A4)
   reorgTopPlaceNoDoc: 'Board · no page yet',
   reorgTopPlaceOne: 'Board · {name}',
   reorgTopPlaceMany: 'Board · {n} pages',
