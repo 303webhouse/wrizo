@@ -153,25 +153,25 @@ await withHarness(async (app) => {
   await drag([at(0.1, 1.3), at(0.5, 1.35), at(0.9, 1.3)]);   // a line, then undone
   await click('.wz-sheet-draw > .ink-undo', 900);
   const kept = await strokesNow();
-  ok('H8 Undo takes a new one away, Redo brings it with its words; undoing a later line keeps them', gone.length === 1 && back.length === 2 && back[1].letter?.text === 'Dusk' && kept.length === 2 && kept[0].letter.text === 'I kept the coat.' && kept[1].letter.text === 'Dusk', { gone: gone.length, back: back.map((x) => x.letter?.text), kept: kept.map((x) => x.letter?.text) });
+  ok('H8 Undo takes a new one away, Redo brings it with its words; undoing a later line keeps them', gone.length === 1 && back.length === 2 && back[1].letter?.text === 'Dusk' && kept.length === 2 && kept[0].letter?.text === 'I kept the coat.' && kept[1].letter?.text === 'Dusk', { gone: gone.length, back: back.map((x) => x.letter?.text), kept: kept.map((x) => x.letter?.text) });
 
   await click('.wz-sheet-tools .wz-ink-select');
   d = (await rect('.wz-sheet-pop .wz-sheet-draw')) ?? d;
-  const was = (await strokesNow())[0].letter;
+  const was = (await strokesNow())[0]?.letter ?? null;
   await drag([at(0.5, 0.35), at(0.5, 0.35)]);   // a tap takes it
   await drag([at(0.5, 0.35), at(0.55, 0.38), at(0.6, 0.4)]);
-  const now = (await strokesNow())[0].letter;
-  ok('H9 Select moves a balloon, tail and words with it', Math.abs(now.a.x - was.a.x - 0.1) < 0.008 && Math.abs(now.tail.y - was.tail.y - 0.05) < 0.008 && now.text === was.text, { dx: now.a.x - was.a.x, dy: now.tail.y - was.tail.y });
+  const now = (await strokesNow())[0]?.letter ?? null;
+  ok('H9 Select moves a balloon, tail and words with it', !!now?.tail && !!was?.tail && Math.abs(now.a.x - was.a.x - 0.1) < 0.008 && Math.abs(now.tail.y - was.tail.y - 0.05) < 0.008 && now.text === was.text, { dx: now && was ? now.a.x - was.a.x : null, dy: now?.tail && was?.tail ? now.tail.y - was.tail.y : null });
   await click('.wz-sheet-tools .wz-ink-select');
 
   await app.evalJs("(() => { window.__out = []; const made = new Map(); const was = URL.createObjectURL; URL.createObjectURL = (b) => { const u = was.call(URL, b); made.set(u, b); return u; }; const click = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { if (this.download) { window.__out.push({ name: this.download, blob: made.get(this.href) }); return; } return click.call(this); }; return true; })()");
   await click('.wz-sheet-tools .wz-ink-export');
   await click('.wz-sheet-tools .wz-ink-export-kind[data-kind="png"]', 1500);
-  const middle = await run(app, `const o = window.__out.at(-1); if (!o) return null; const bmp = await createImageBitmap(o.blob); const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height; const g = c.getContext('2d'); g.drawImage(bmp, 0, 0); const k = bmp.width; const x = Math.round((${now.a.x + now.b.x} / 2) * k), y = Math.round((${now.a.y + now.b.y} / 2) * k), h = Math.round(0.12 * k); const p = g.getImageData(x - h, y - h, h * 2, h * 2).data; let lo = 999, hi = -1; for (let i = 0; i < p.length; i += 4) { const l = 0.2126 * p[i] + 0.7152 * p[i + 1] + 0.0722 * p[i + 2]; if (l < lo) lo = l; if (l > hi) hi = l; } return { lo, hi };`);
-  ok('H10 Export carries the words', !!middle && middle.hi - middle.lo > 90, middle ?? '');
+  const middle = await run(app, `const o = window.__out.at(-1); if (!o) return null; const bmp = await createImageBitmap(o.blob); const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height; const g = c.getContext('2d'); g.drawImage(bmp, 0, 0); const k = bmp.width; const x = Math.round((${now ? now.a.x + now.b.x : 1} / 2) * k), y = Math.round((${now ? now.a.y + now.b.y : 1} / 2) * k), h = Math.round(0.12 * k); const p = g.getImageData(x - h, y - h, h * 2, h * 2).data; let lo = 999, hi = -1; for (let i = 0; i < p.length; i += 4) { const l = 0.2126 * p[i] + 0.7152 * p[i + 1] + 0.0722 * p[i + 2]; if (l < lo) lo = l; if (l > hi) hi = l; } return { lo, hi };`);
+  ok('H10 Export carries the words', !!now && !!middle && middle.hi - middle.lo > 90, middle ?? '');
 
   const before = await strokesNow();
-  const sid = (await sheetNow()).id;
+  const sid = (await sheetNow())?.id ?? null;
   await click('.wz-sheet-pop .board-popup-done', 900);
   await app.reload();
   await sleep(3000);
