@@ -6,6 +6,7 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useSyncExternalStore, type KeyboardEvent } from 'react';
 import { useDeskLexicon } from '../store/deskLexicon';
 import type { DeskTermId } from '../store/deskLexicon';
+import { getWritingSettings } from '../store/writingSettings';
 import { FX, FX_HEAD, FX_LABEL, FluxMarkArt, GLYPHS, WORD, paintFluxMark, useFluxMetrics, useMarkIdle } from './fluxMark';
 
 const T = { boot: 200, step: 170, sw: 55, n: 5, tiles: 975, tag: 1500, tch: 50, sig: 2900, doors: 3350, dch: 35, tear: 3400, tearEnd: 3850, brown: 3900, out: 4250, ghost: 400, ghostAt: 0.07, brownAt: 0.4 };
@@ -114,9 +115,9 @@ export function FluxFive({ mode, width, height, authed = null, ready = false, on
     const a = svg.querySelector('[data-status-a]'), b = svg.querySelector('[data-status-b]');
     if (a) a.textContent = done ? '' : w.wiring;
     if (b) b.textContent = done ? '' : ` // ${w.lines[Math.min(3, Math.floor(at / 950))]}`;
-    // THE ENDING. TEAR: the original steps aside and six clipped copies of the whole drawing (the doors typing with it) slide sideways, with a faint red and cyan split; pixels move, nothing flashes.
+    // THE ENDING. TEAR: the original steps aside and six clipped copies of the whole drawing (the doors typing with it) slide sideways, with a faint red and cyan split; pixels move, nothing flashes. With her Flicker off there is no tear: the finished drawing holds until the brownout.
     // BROWNOUT: everything but the doors drops to 40%, in one step. POWER OUT: 7%, fading to nothing over 0.4 s, and the room goes darker (`data-out`; the veil and the front door read it).
-    const torn = at >= T.tear && at < T.tearEnd, level = at >= T.out ? T.ghostAt * (1 - clamp((at - T.out) / T.ghost)) : at >= T.brown ? T.brownAt : 1;
+    const torn = getWritingSettings().flicker && at >= T.tear && at < T.tearEnd, level = at >= T.out ? T.ghostAt * (1 - clamp((at - T.out) / T.ghost)) : at >= T.brown ? T.brownAt : 1;
     svg.querySelector('[data-f5-live]')?.setAttribute('visibility', torn ? 'hidden' : 'visible');
     svg.querySelector('[data-f5-tear]')?.setAttribute('display', torn ? 'inline' : 'none');   // display, not visibility: the copies hold the doors' own pointer-events
     if (torn) { const row = TEAR[Math.min(TEAR.length - 1, Math.floor((at - T.tear) / 75))]; svg.querySelectorAll('[data-f5-band]').forEach((g, i) => g.setAttribute('transform', `translate(${row[i]},0)`)); }
