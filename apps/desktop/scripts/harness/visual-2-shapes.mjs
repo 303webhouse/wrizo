@@ -178,14 +178,15 @@ await withHarness(async (app) => {
     await app.goto('/');
     await sleep(800);
     id = await open(theme);
+    const worn = await run(app, "return document.documentElement.getAttribute('data-theme');");   // setTheme ignores an unknown id: say which theme this really is
     await take('line');
     b = await box();
     const x = Math.round(b.x + b.w * 0.2), y = Math.round(b.y + b.h * 0.35);
     await drag([[x, y], [x + 60, y + 50], [x + 160, y]]);
     const one = await strokes(), line = await face();
-    themes.push({ theme, kind: one[0]?.shape?.kind ?? null, n: one.length, seen: !!line?.seen, ink: await inkAt(x + 80, y) });
+    themes.push({ theme, worn, kind: one[0]?.shape?.kind ?? null, n: one.length, seen: !!line?.seen, ink: await inkAt(x + 80, y) });
   }
-  ok('H11 Flux and Arbor have the row and draw a line', themes.every((t) => t.kind === 'line' && t.n === 1 && t.seen && t.ink), themes);
+  ok('H11 Flux and Arbor have the row and draw a line', themes.every((t) => t.worn === t.theme && t.kind === 'line' && t.n === 1 && t.seen && t.ink), themes);
   ok('R every press landed on a control she can see and reach', unreached.length === 0, unreached);
 });
 

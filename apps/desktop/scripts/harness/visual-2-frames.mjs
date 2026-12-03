@@ -141,6 +141,7 @@ await withHarness(async (app) => {
     await app.goto('/');
     await sleep(800);
     board = await openBoard(theme);
+    const worn = await run(app, "return document.documentElement.getAttribute('data-theme');");   // setTheme ignores an unknown id: say which theme this really is
     await run(app, 'await window.__vi.setStudio(true); await window.__vi.sleep(300);');
     await studioRow('.wz-sliver-panel', 'sheets');
     await click('.wz-sliver-panel .wz-sheet-new[data-sheet="frame"]', 1500);
@@ -150,10 +151,10 @@ await withHarness(async (app) => {
     await drag([at(0.1, 0.08), at(0.9, 0.48)]);
     const look = await run(app, "const n = document.querySelector('.wz-sheet-draw .wz-frame-no'); if (!n) return null; const c = (v) => (v.match(/[\\d.]+/g) || []).map(Number); const cs = getComputedStyle(n), r = n.getBoundingClientRect(); return { text: c(cs.color), back: c(cs.backgroundColor), sheet: c(getComputedStyle(document.querySelector('.wz-sheet-draw')).backgroundColor), h: r.height };");
     const lum = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
-    themes.push(look ? { theme, text: Math.round(Math.abs(lum(look.text) - lum(look.back.length === 4 && look.back[3] < 0.9 ? look.sheet : look.back))), h: Math.round(look.h) } : { theme, text: null });
+    themes.push(look ? { theme, worn, text: Math.round(Math.abs(lum(look.text) - lum(look.back.length === 4 && look.back[3] < 0.9 ? look.sheet : look.back))), h: Math.round(look.h) } : { theme, worn, text: null });
     await click('.wz-sheet-pop .board-popup-done', 900);
   }
-  ok('H10 Flux and Arbor: the numbers stand out and are large enough to read', themes.every((x) => x.text > 90 && x.h >= 16), themes);
+  ok('H10 Flux and Arbor: the numbers stand out and are large enough to read', themes.every((x) => x.worn === x.theme && x.text > 90 && x.h >= 16), themes);
   ok('R every press landed on a control she can see and reach', unreached.length === 0, unreached);
 });
 
