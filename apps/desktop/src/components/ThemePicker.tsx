@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTheme, setTheme, type ThemeId } from '../store/theme';
 import { useThemePrefs, setThemePrefs } from '../store/themePrefs';
 import { useThemeUnlockStatus, isThemeOpen, wordsToUnlock } from '../store/themeUnlock';
+import { fluxSittingRunning, fluxSittingUsed, noteFluxForGood, startFluxSitting } from '../store/fluxSitting';
 import { subscribeSyncStatus } from '../store/sync';
 import { useAmbianceDial, prefersReducedMotion } from '../store/ambianceDial';
 import { createFluxCardGlitchController, FLUX_CARD_GLITCH_MS } from '../store/fluxCardGlitch';
@@ -220,6 +221,12 @@ export function ThemePicker() {
   // data attribute (same combination GlitchMeter.tsx:60 already uses: `prefersReducedMotion() ||
   // getAmbianceDial() === 0`).
   const stillFrame = ambianceDial === 0 || prefersReducedMotion();
+  // D10: before 1,000 words Flux is shut, with one sitting to be had (store/fluxSitting.ts). `open.flux` from the server ends the whole matter.
+  const forGood = !!status?.open?.flux;
+  useEffect(() => { if (forGood) noteFluxForGood(); }, [forGood]);
+  const sat = fluxSittingUsed();
+  const canSit = !forGood && current !== 'flux' && (!sat || fluxSittingRunning());
+  const forGoodLine = !forGood && (sat || canSit);
   const checkpoint = deskTerm('flux3Checkpoint', 'flux').toUpperCase();
   const flux = useCheckpoint([...checkpoint].length, stillFrame);
 
@@ -291,6 +298,12 @@ export function ThemePicker() {
         </button>
         )}
       </div>
+      {forGoodLine && (
+        <div className="wz-flux-sitting">
+          {canSit && <div className="mode-seg"><button type="button" data-flux-sitting onClick={startFluxSitting}>{deskTerm('themeFluxSitting')}</button></div>}
+          <p>{deskTerm('themeFluxForGood')}</p>
+        </div>
+      )}
       <div className="wz-theme-picker-field">
         {/* NOMAD: her page is the ground, so the Room row stands in for Page (nomad/themeRoom.tsx) */}
         {current === 'nomad' ? <NomadThemeRoomRow /> : <PageToneRow page={prefs.page} />}
