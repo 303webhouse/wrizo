@@ -140,8 +140,10 @@ await withHarness(async (app) => {
   d = await rect('.wz-sheet-pop .wz-sheet-draw');
   const again = d ? there(await inkAt('.wz-sheet-draw', d.x + 0.2 * d.w, d.y + 0.6 * d.w)) : false;
   const noteShown = await run(app, "return document.querySelector('.wz-sheet-notes .board-popup-editor')?.textContent.trim() ?? null;");
+  await run(app, "const log = window.__esc = []; const say = (at) => (e) => { if (e.key === 'Escape') log.push({ at, pd: e.defaultPrevented, to: e.target?.className || e.target?.tagName, active: document.activeElement?.className || document.activeElement?.tagName, pops: document.querySelectorAll('.wz-sheet-pop').length, open: [...document.querySelectorAll('[role=dialog],[role=menu]')].map((x) => x.className) }); }; window.addEventListener('keydown', say('window-capture'), true); document.addEventListener('keydown', say('document-capture'), true); document.addEventListener('keydown', say('document-late')); window.addEventListener('keydown', say('window-late')); new MutationObserver((list) => { for (const m of list) { for (const n of m.addedNodes) if (n.classList?.contains('wz-sheet-backdrop')) log.push({ added: true }); for (const n of m.removedNodes) if (n.classList?.contains('wz-sheet-backdrop')) log.push({ removed: true }); } }).observe(document.body, { childList: true });");
   await esc();
   const shut = !(await exists('.wz-sheet-pop'));
+  console.log('DIAG esc', JSON.stringify(await run(app, 'return window.__esc;')));
   ok('H7 a double click opens it again with its drawing and notes; Esc closes', again && noteShown === 'Wide shot, dusk' && shut, { again, noteShown, shut });
 
   const c8 = await rect(`.board-box[data-box-id="${sid}"]`);
