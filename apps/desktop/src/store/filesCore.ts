@@ -2,6 +2,7 @@
 //   * signed in only; a picture (PNG, JPEG, WebP by its first bytes) is shrunk before it goes, which also leaves behind what the camera wrote into it;
 //   * every file is put in the device's waiting box before it is sent, so a lost network or a closed tab loses nothing, and leaves the box once the server has it;
 //   * a refusal for good (too large, no room, not a picture) empties the box again and says why; anything else waits and is tried again;
+//   * except a file that has ALREADY been waiting: a record of hers names it, so "no room" (hers, or the whole store's) leaves it in the box to be tried again;
 //   * the box is per writer: only the signed-in writer's own waiting files are ever sent, counted or shown.
 // No browser here: the network, the box and the shrinker are handed in (store/files.ts), so scripts/harness/stored-files-client-unit.mjs runs these rules as they ship.
 
@@ -71,7 +72,7 @@ export function createFiles(deps: FileDeps) {
     try { known = await deps.box.all(); } catch { known = []; }
   }
 
-  async function send(record: Waiting): Promise<{ sent: boolean; why?: FileRefusal }> {
+  async function send(record: Waiting, waited = false): Promise<{ sent: boolean; why?: FileRefusal }> {
     let status = 0;
     try {
       const res = await deps.fetch(`/api/file/${record.id}`, {
@@ -84,6 +85,7 @@ export function createFiles(deps: FileDeps) {
     } catch { /* no network: it waits */ }
     const verdict = judge(status);
     if (verdict === 'wait') return { sent: false };
+    if (verdict === 'full' && waited) return { sent: false };
     await deps.box.remove(record.id).catch(() => {});
     return verdict === 'done' ? { sent: true } : { sent: false, why: verdict };
   }
@@ -121,7 +123,7 @@ export function createFiles(deps: FileDeps) {
       await refresh();
       for (const record of known.filter(mine).sort((a, b) => a.at - b.at)) {
         if (!mine(record)) break;   // signed out while sending
-        await send(record);
+        await send(record, true);
       }
       await refresh();
     })().finally(() => { sending = null; });
