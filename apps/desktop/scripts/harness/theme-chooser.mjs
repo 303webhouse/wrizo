@@ -155,6 +155,8 @@ async function run(anon) {
           //>  ok(`C8b [${w}x${h} ${scheme}] Arbor's roots are not stretched wide and stop above its label; the three shut tiles' names read at 4.5:1`, !!g && g.art.wide <= 1.05 && g.art.clear && g.locked.length === 3 && g.locked.every((n) => n.o === 1 && n.f === 'none' && n.c >= 4.5), J({ art: g && g.art, locked: g && g.locked }));
           ok(`C8 [D11 successor] [${w}x${h} ${scheme}] everything stands inside the window, in her system's setting, its words at 4.5:1 or more`, !!g && g.inside && g.n >= 6 && g.scroll <= 1 && g.light === (scheme === 'light') && g.contrast.length >= 5 && g.contrast.every((c) => c >= 4.5), J(g));
           ok(`C8b [D11 successor] [${w}x${h} ${scheme}] Arbor's roots are not stretched wide and stop above its label; the one shut tile's name reads at 4.5:1`, !!g && g.art.wide <= 1.05 && g.art.clear && g.locked.length === 1 && g.locked.every((n) => n.o === 1 && n.f === 'none' && n.c >= 4.5), J({ art: g && g.art, locked: g && g.locked }));
+          const mid = await ev("(() => { const d = document.querySelector('[data-theme-chooser]'); const row = d.querySelector('.wz-chooser-locked'), tiles = [...d.querySelectorAll('[data-locked-tile]')]; if (!row || !tiles.length) return null; const a = row.parentElement.getBoundingClientRect(), f = tiles[0].getBoundingClientRect(), l = tiles[tiles.length - 1].getBoundingClientRect(); return { n: tiles.length, off: Math.round(Math.abs((f.left + l.right) / 2 - (a.left + a.right) / 2) * 10) / 10, w: Math.round(f.width) }; })()");
+          ok(`C8c [${w}x${h} ${scheme}] the one shut tile stands in the middle of its row, 148 wide`, !!mid && mid.n === 1 && mid.off <= 2 && mid.w === 148, J(mid));
         }
       }
 
