@@ -46,6 +46,8 @@ async function main() {
   try {
     await runMigrations();
     await runMigrations();
+    // the sign-ins table is not the migrations': the server's session store makes it at start (session.ts). The account purge reads it, so it is made here in the store's own shape.
+    await q('create table if not exists session (sid varchar not null primary key, sess json not null, expire timestamp(6) not null)');
     const cols = (await q(`select table_name, column_name from information_schema.columns where table_schema = 'public' and (table_name = 'alpha_events' or column_name like 'alpha%') order by 1, 2`)).rows.map((r) => `${r.table_name}.${r.column_name}`);
     ok('D1: the boot migrations run on an empty database and run again; the three marks and the four columns of the record are there',
       J(cols) === J(['alpha_events.at', 'alpha_events.door', 'alpha_events.id', 'alpha_events.user_id', 'users.alpha_asked_at', 'users.alpha_consent_at', 'users.alpha_invited_at']), cols);
@@ -54,7 +56,7 @@ async function main() {
     const { purgeDeletedAccounts } = require('../../dist/accountDelete.js');
     const { inviteAlpha } = await import('../invite-alpha.mjs');
     const { endAlpha } = await import('../end-alpha.mjs');
-    const make = async (name) => (await q('insert into users (email, password_hash) values ($1, $2) returning id', [`${name}@harness.invalid`, 'x'])).rows[0].id;
+    const make = async (name) => (await q('insert into users (email, pass_hash) values ($1, $2) returning id', [`${name}@harness.invalid`, 'x'])).rows[0].id;
     const a = await make('a');
     const b = await make('b');
 
