@@ -84,7 +84,9 @@ try { await withHarness(async (app) => {
       await sleep(400);
       if (first) { await ev(`window.wrizoCreateJournalPage(${JSON.stringify({ id: ID, text: SEED, strokes: INK, createdAt: new Date().toISOString(), origin: 'loose', source: 'page' })}); window.wrizoFlushNow(); true`); first = false; }
       else await ev(`window.wrizoPatchEntry(${JSON.stringify(ID)}, { text: ${JSON.stringify(SEED)}, strokes: ${JSON.stringify(INK)} }); window.wrizoFlushNow(); true`);
-      await ev(`localStorage.setItem('wrizo-theme', ${JSON.stringify(theme)}); localStorage.setItem('wrizo-theme-prefs', JSON.stringify({ voice: 'serif', page: 'dark', fade: 'on' })); localStorage.removeItem('wrizo-mode-page-${ID}'); history.replaceState(null, '', '/#/page/${ID}'); true`);
+      // PARKED, NOT DELETED (FIX B2; Nick and Fable, Dec 2): with no saved stage a page with a row now opens in Draft, so Free Write is saved, as her own choice would be. The old line, verbatim, then the successor.
+      //>  await ev(`localStorage.setItem('wrizo-theme', ${JSON.stringify(theme)}); localStorage.setItem('wrizo-theme-prefs', JSON.stringify({ voice: 'serif', page: 'dark', fade: 'on' })); localStorage.removeItem('wrizo-mode-page-${ID}'); history.replaceState(null, '', '/#/page/${ID}'); true`);
+      await ev(`localStorage.setItem('wrizo-theme', ${JSON.stringify(theme)}); localStorage.setItem('wrizo-theme-prefs', JSON.stringify({ voice: 'serif', page: 'dark', fade: 'on' })); localStorage.setItem('wrizo-mode-page-${ID}', 'journal'); history.replaceState(null, '', '/#/page/${ID}'); true`);
       await app.reload();
       await app.waitFor("!!document.querySelector('.forward-only-editor')", { timeout: 25000, label: `the page (${tag})` }).catch(() => {});
       await splashGone();

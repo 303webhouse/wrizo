@@ -64,6 +64,7 @@
 // against this ticket's build, both HARNESS_PARKED settings — see
 // tu2.mjs's own header + PARKED section for the full six-check writeup.
 import { withHarness } from '../runtime-verify.mjs';
+import { freeWriteStage } from './helpers/free-write-stage.mjs';
 
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass, detail });
@@ -114,6 +115,7 @@ const freshProsePage = async (app, width = 1400, height = 900, opts = {}) => {
   await app.evalJs("document.querySelector('[data-kind=\"book\"]').click()");
   await app.click('Start writing');
   await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'PageEditor mounted, framed' });
+  await freeWriteStage(app);   // B2: she chooses Free Write (helpers/free-write-stage.mjs)
   await sleep(400); // store/persistence.ts's own FLUSH_DELAY (300ms), + margin
 };
 

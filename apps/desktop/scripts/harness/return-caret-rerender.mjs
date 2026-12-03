@@ -44,7 +44,8 @@ try { await withHarness(async (app) => {
   await app.reload();
   await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'Desk', timeout: 15000 });
   await app.waitFor("!document.querySelector('.wz-splash')", { timeout: 15000, label: 'splash gone' }).catch(() => {});
-  await ev(`window.wrizoCreateJournalPage(${JSON.stringify({ id: ID, text: LINES, createdAt: new Date().toISOString(), origin: 'loose', source: 'page' })}); window.wrizoFlushNow(); location.hash = '#/page/${ID}'; true`);
+  // B2: a page with a row and no saved stage now opens in Draft; this file reads Free Write, so it is saved, as her own choice would be
+  await ev(`window.wrizoCreateJournalPage(${JSON.stringify({ id: ID, text: LINES, createdAt: new Date().toISOString(), origin: 'loose', source: 'page' })}); window.wrizoFlushNow(); localStorage.setItem('wrizo-mode-page-${ID}', 'journal'); location.hash = '#/page/${ID}'; true`);
   await app.waitFor("!!document.querySelector('.forward-only-editor')", { timeout: 15000, label: 'the page' });
   await sleep(900);
   await ev(HELPERS);
