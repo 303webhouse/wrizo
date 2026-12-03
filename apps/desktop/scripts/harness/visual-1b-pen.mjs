@@ -1,11 +1,14 @@
 // THE INK STUDIO, SLICE 1b.1, THE PART THAT SAVES NOTHING NEW (Fable, Dec 2, 2:08 pm: "pen pressure, smoothing, and the dot that shows where the pen will land; a resting hand is
-// ignored"). Pressure waits for data D1's wording. Smoothing is done as the points are taken, so no page already drawn moves a pixel.
+// ignored"). Pressure is data D1, ruled yes Nov 23 ("how hard she pressed"): `press: true` and the points' p, for a real pen only. Smoothing is done as the points are taken, so no page already drawn moves a pixel.
 //   P1  smoothing: a shaky line drawn in small steps is saved calmer than it was drawn; it starts where the pen went down and ends where it lifted
 //   P2  long, deliberate steps are saved exactly as drawn
 //   P3  the dot: a hovering pointer in INK shows a dot where the stroke will land, the pen's width and colour; none with the eraser in hand, none off the sheet, none in the words
 //   P4  a resting hand: a finger's stroke under way is dropped when the pen arrives, and only the pen's stroke is saved
 //   P5  once the pen has been seen, a finger draws nothing
-//   P6  nothing new is saved: a stroke's fields and a point's fields are the old ones
+//   P6  the only new thing saved is `press`: otherwise a stroke's fields and a point's fields are the old ones
+//   P7  pressure: a pen pressing harder as it goes is saved with press and p, and is painted visibly thicker where she pressed harder
+//   P8  only a pen: a mouse stroke carries no press and no p
+//   P9  a straight pen line keeps far fewer points than the pen reported, with both ends where she put them
 // THE REAL APP, trusted pointer events. Run: node scripts/harness/visual-1b-pen.mjs   (from apps/desktop; dist-web built)
 import fs from 'node:fs';
 process.env.WS_REORG = '1';
@@ -114,7 +117,38 @@ await withHarness(async (app) => {
   s = await strokes();
   const fields = [...new Set(s.flatMap((x) => Object.keys(x)))].sort();
   const pointFields = [...new Set(s.flatMap((x) => x.points.flatMap((p) => Object.keys(p))))].sort();
-  ok('P6 nothing new is saved: the old stroke and point fields only', s.length >= 3 && fields.every((k) => ['points', 'tip', 'nib', 'ink', 'hex', 'size', 'alpha', 'eraser'].includes(k)) && pointFields.every((k) => ['x', 'y', 'p'].includes(k)), { fields, pointFields });
+  ok('P6 the only new thing saved is press: otherwise the old stroke and point fields', s.length >= 3 && fields.every((k) => ['points', 'tip', 'nib', 'ink', 'hex', 'size', 'alpha', 'eraser', 'press'].includes(k)) && pointFields.every((k) => ['x', 'y', 'p'].includes(k)), { fields, pointFields });
+
+  // pressure: one level line, pressing harder as it goes
+  b = await box();
+  const n7 = s.length;
+  const ax = b.x + b.w * 0.2, ay = b.y + b.h * 0.28, len = 240;
+  await mouse('mousePressed', ax, ay, { pointerType: 'pen', force: 0.1 });
+  for (let i = 1; i <= 48; i++) await mouse('mouseMoved', ax + (len * i) / 48, ay, { pointerType: 'pen', force: 0.1 + (0.9 * i) / 48 });
+  await mouse('mouseReleased', ax + len, ay, { pointerType: 'pen', force: 0 });
+  await sleep(900);
+  s = await strokes();
+  b = await box();
+  const hard = s[n7] || { points: [] };
+  const thick = (sx) => run(app, `const cvs = [...document.querySelectorAll('.wz-ink-sheet canvas.ink-canvas')]; const cv = cvs[0]; const r = cv.getBoundingClientRect(); const k = cv.width / r.width; const x = Math.round((${sx} - r.left) * k), y = Math.round((${ay} - r.top) * k); const d = cv.getContext('2d').getImageData(x, y - Math.round(8 * k), 1, Math.round(16 * k)).data; let sum = 0; for (let i = 3; i < d.length; i += 4) sum += d[i] / 255; return sum / k;`);
+  const t1 = await thick(ax + len * 0.15), t2 = await thick(ax + len * 0.9);
+  const ps = hard.points.map((p) => p.p);
+  ok('P7 a pen pressing harder is saved with press and p, and painted thicker where pressed harder',
+    hard.press === true && ps.length > 2 && ps.every((v) => typeof v === 'number') && ps[ps.length - 1] > ps[0] + 0.4 && t1 > 0.3 && t2 >= t1 * 1.5, { press: hard.press, first: ps[0], last: ps[ps.length - 1], thinPx: r1(t1), thickPx: r1(t2) });
+  const mouseStrokes = s.slice(0, 2);
+  ok('P8 a mouse stroke carries no press and no p', mouseStrokes.length === 2 && mouseStrokes.every((x) => !('press' in x) && x.points.every((p) => !('p' in p))), { keys: mouseStrokes.map((x) => Object.keys(x)), p: mouseStrokes.map((x) => x.points[0]) });
+
+  const n9 = s.length;
+  const cx = b.x + b.w * 0.2, cy = b.y + b.h * 0.33;
+  await mouse('mousePressed', cx, cy, { pointerType: 'pen', force: 0.5 });
+  for (let i = 1; i <= 60; i++) await mouse('mouseMoved', cx + i * 5, cy, { pointerType: 'pen', force: 0.5 });
+  await mouse('mouseReleased', cx + 300, cy, { pointerType: 'pen', force: 0 });
+  await sleep(900);
+  s = await strokes();
+  b = await box();
+  const flat = s[n9] ? toPx(s[n9], b).map(([x, y]) => [x + b.x, y + b.y]) : [];
+  ok('P9 a straight pen line of 61 reports keeps 24 points or fewer, both ends where she put them',
+    flat.length > 1 && flat.length <= 24 && Math.hypot(flat[0][0] - cx, flat[0][1] - cy) <= 1 && Math.hypot(flat.at(-1)[0] - (cx + 300), flat.at(-1)[1] - cy) <= 1, { n: flat.length });
 });
 
 const failed = checks.filter((c) => !c.pass).length;
