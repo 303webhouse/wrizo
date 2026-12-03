@@ -24,22 +24,22 @@ export const FIGURES: Figure[] = [
 ];
 
 // each figure's words, lower case; a plural or a possessive finds them too (see `stem`)
-const WORDS: Record<string, string> = {
-  tree: 'tree orchard forest wood woods leaf root branch garden grove oak pine willow apple seed',
-  tower: 'tower city town street building skyline castle spire wall office apartment',
-  flame: 'flame fire kiln ember burn candle lamp hearth torch ash smoke forge furnace spark',
-  book: 'book ledger letter library diary archive manuscript codex scroll',   // not page, chapter, story or journal: those are what her Sections are CALLED, not what they are about
-  wave: 'wave sea ocean river tide water rain lake shore flood harbour harbor stream',
-  boat: 'boat ship sail voyage ferry raft oar anchor sailor harbourmaster',
-  key: 'key lock secret locked unlock cipher vault',
-  bird: 'bird wing flight feather nest sparrow crow raven gull heron hawk owl song',
-  mountain: 'mountain hill ridge peak climb summit valley cliff stone rock quarry',
-  door: 'door gate threshold house home room window doorway entrance hall porch',
-  eye: 'eye sight watch witness mirror vision gaze look see seeing portrait',
-  crown: 'crown king queen throne kingdom prince princess empire ruler court',
+const WORDS: Record<string, string[]> = {
+  tree: ['tree', 'orchard', 'forest', 'wood', 'woods', 'leaf', 'root', 'branch', 'garden', 'grove', 'oak', 'pine', 'willow', 'apple', 'seed'],
+  tower: ['tower', 'city', 'town', 'street', 'building', 'skyline', 'castle', 'spire', 'wall', 'office', 'apartment'],
+  flame: ['flame', 'fire', 'kiln', 'ember', 'burn', 'candle', 'lamp', 'hearth', 'torch', 'ash', 'smoke', 'forge', 'furnace', 'spark'],
+  book: ['book', 'ledger', 'letter', 'library', 'diary', 'archive', 'manuscript', 'codex', 'scroll'],   // not page, chapter, story or journal: those are what her Sections are CALLED, not what they are about
+  wave: ['wave', 'sea', 'ocean', 'river', 'tide', 'water', 'rain', 'lake', 'shore', 'flood', 'harbour', 'harbor', 'stream'],
+  boat: ['boat', 'ship', 'sail', 'voyage', 'ferry', 'raft', 'oar', 'anchor', 'sailor', 'harbourmaster'],
+  key: ['key', 'lock', 'secret', 'locked', 'unlock', 'cipher', 'vault'],
+  bird: ['bird', 'wing', 'flight', 'feather', 'nest', 'sparrow', 'crow', 'raven', 'gull', 'heron', 'hawk', 'owl', 'song'],
+  mountain: ['mountain', 'hill', 'ridge', 'peak', 'climb', 'summit', 'valley', 'cliff', 'stone', 'rock', 'quarry'],
+  door: ['door', 'gate', 'threshold', 'house', 'home', 'room', 'window', 'doorway', 'entrance', 'hall', 'porch'],
+  eye: ['eye', 'sight', 'watch', 'witness', 'mirror', 'vision', 'gaze', 'look', 'see', 'seeing', 'portrait'],
+  crown: ['crown', 'king', 'queen', 'throne', 'kingdom', 'prince', 'princess', 'empire', 'ruler', 'court'],
 };
-const DICTIONARY: ReadonlyMap<string, string> = new Map(Object.entries(WORDS).flatMap(([fig, words]) => words.split(' ').map((w) => [w, fig] as [string, string])));
-const COMMON: ReadonlySet<string> = new Set('the a an and or but of to in on at for with from by as is are was were be been being it its this that these those he she they them his her their i you we my your our me him us not no so if then than there here what which who when where how all any some one two out up down over under into about again just very can could would should will shall may might must do does did done have has had having got get go went come came like said say says'.split(' '));
+const DICTIONARY: ReadonlyMap<string, string> = new Map(Object.entries(WORDS).flatMap(([fig, words]) => words.map((w) => [w, fig] as [string, string])));
+const COMMON: ReadonlySet<string> = new Set(['the', 'a', 'an', 'and', 'or', 'but', 'of', 'to', 'in', 'on', 'at', 'for', 'with', 'from', 'by', 'as', 'is', 'are', 'was', 'were', 'be', 'been', 'being', 'it', 'its', 'this', 'that', 'these', 'those', 'he', 'she', 'they', 'them', 'his', 'her', 'their', 'i', 'you', 'we', 'my', 'your', 'our', 'me', 'him', 'us', 'not', 'no', 'so', 'if', 'then', 'than', 'there', 'here', 'what', 'which', 'who', 'when', 'where', 'how', 'all', 'any', 'some', 'one', 'two', 'out', 'up', 'down', 'over', 'under', 'into', 'about', 'again', 'just', 'very', 'can', 'could', 'would', 'should', 'will', 'shall', 'may', 'might', 'must', 'do', 'does', 'did', 'done', 'have', 'has', 'had', 'having', 'got', 'get', 'go', 'went', 'come', 'came', 'like', 'said', 'say', 'says']);
 
 const stem = (w: string): string[] => { const b = w.replace(/['’]s?$/, ''); return [b, b.replace(/ies$/, 'y'), b.replace(/es$/, ''), b.replace(/s$/, '')]; };
 const wordsIn = (s: string): string[] => (s.toLowerCase().match(/[\p{L}'’]+/gu) ?? []);
