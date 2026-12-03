@@ -85,7 +85,10 @@ const migrateSrc = srcR('apps/server/src/migrate.ts') || '';
 
 // TRUST T4 mend 5 (Fable, Dec 3, 2:13 am): what a stroke keeps, field by field. A new field fails L9 until someone has read the notice again and named it here. `press` is VISUAL-B's (1b.1): the line's width follows her pen's pressure,
 // which is part of its look; it is allowed here before it lands, and nothing requires it.
-const STROKE_LOOK = ['eraser', 'tip', 'nib', 'ink', 'size', 'hex', 'alpha', 'press'];
+// TRUST (Dec 3): `shape` (a line's two ends: its path and look; Fable accepted no new words) and `letter` (her words in a balloon; the sentence says them) are VISUAL's, allowed before they land. PARKED, the old line verbatim:
+//   const STROKE_LOOK = ['eraser', 'tip', 'nib', 'ink', 'size', 'hex', 'alpha', 'press'];
+// SUCCESSOR:
+const STROKE_LOOK = ['eraser', 'tip', 'nib', 'ink', 'size', 'hex', 'alpha', 'press', 'shape', 'letter'];
 const boardSrc = srcD('types/board.ts') || '';
 const fieldsOf = (src, name) => { const m = new RegExp(`export interface ${name} \\{([\\s\\S]*?)\\n\\}`).exec(src); return m ? [...m[1].replace(/\/\/[^\n]*/g, '').matchAll(/^\s*(\w+)\??:/gm)].map((x) => x[1]) : []; };
 
@@ -133,7 +136,10 @@ function suite(factsSrc, textSrc, typesSrc = boardSrc, schemaSrc = migrateSrc, l
   });
   run('L9', () => {
     const p = joined(T.PRIVACY);
-    const named = p.includes('your drawings and handwriting') && p.includes("For drawings and handwriting we keep each line's path and look, and how hard you pressed where your pen or device reports it.");
+    // PARKED (Dec 3: VISUAL's lettering saves her words inside a drawing, so the sentence now says so), the old line verbatim:
+    //   const named = p.includes('your drawings and handwriting') && p.includes("For drawings and handwriting we keep each line's path and look, and how hard you pressed where your pen or device reports it.");
+    // SUCCESSOR:
+    const named = p.includes('your drawings and handwriting') && p.includes("For drawings and handwriting we keep each line's path and look, the words you letter on them, and how hard you pressed where your pen or device reports it.");
     const point = fieldsOf(typesSrc, 'StrokePoint'); const stroke = fieldsOf(typesSrc, 'Stroke');
     const pointOk = J([...point].sort()) === J(['p', 'x', 'y']);
     const unnamed = stroke.filter((f) => f !== 'points' && !STROKE_LOOK.includes(f));
@@ -242,6 +248,7 @@ if (!factsSrc || !textSrc || !contactSrc) {
   ok('ML10 (mutant) a file that starts keeping a new thing: L13 turns red (LANDED)', wide !== migrateSrc && suite(factsSrc, textSrc, boardSrc, wide).L13.detail.includes('"columns":false'), J({ turnedRed: 'L13' }));
   const slow = filesServerSrc.replace('export const SWEEP_AFTER_DAYS = 7;', 'export const SWEEP_AFTER_DAYS = 30;');
   ok('ML11 (mutant) a sweep that waits a month: L14 turns red (LANDED)', slow !== filesServerSrc && suite(factsSrc, textSrc, boardSrc, migrateSrc, authSrc, tablesSrc, filesCoreSrc, slow).L14.detail.includes('"days":false'), J({ turnedRed: 'L14' }));
+  await mut('ML12 (mutant) a notice that leaves out the lettered words: L9 turns red (LANDED)', 'text', 'the words you letter on them, ', '', 'L9');
   // ML3 on the contact reader
   if (!contactSrc.includes('return isAddress(raw) ? raw : null;')) ok('ML3 (mutant) a contact reader that returns whatever it is given is flagged (LANDED)', false, 'mutation point not found');
   else { let rm; try { rm = await contactSuite(load(contactSrc.replace('return isAddress(raw) ? raw : null;', 'return (raw as string) ?? null;'))); } catch (e) { rm = { pass: false }; } ok('ML3 (mutant) a contact reader that returns whatever it is given is flagged: L6 turns red (LANDED)', rm.pass === false, ''); }
