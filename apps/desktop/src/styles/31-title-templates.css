@@ -12,3 +12,18 @@
 .wz-template-sheet[data-layout="apa-pro"] [data-field="note"]{ margin-top:5em; text-align:left; }
 .wz-template-sheet[data-layout="mla"]{ padding-top:0; }
 .wz-template-sheet[data-layout="mla"] .wz-template-field:not([data-field="title"]){ text-align:left; }
+
+/* IMPORT REFERENCES (components/ImportReferences.tsx): a sheet over the window, so the page under it neither moves nor changes size. */
+.wz-refs-veil{ position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:color-mix(in srgb, #000 38%, transparent); z-index:60; }
+.wz-refs{ width:min(38em, 92vw); max-height:82vh; overflow:auto; display:flex; flex-direction:column; gap:.8em; padding:1.2em 1.4em; background:var(--paper, #f6f1e6); color:var(--ink-on-paper); border:1px solid color-mix(in srgb, var(--ink-on-paper) 25%, transparent); border-radius:8px; font-size:14px; outline:none; }
+.wz-refs-head{ font-weight:600; }
+.wz-refs-file{ display:flex; gap:.8em; align-items:center; flex-wrap:wrap; }
+.wz-refs-paste{ font:inherit; color:inherit; background:transparent; border:1px solid color-mix(in srgb, var(--ink-on-paper) 30%, transparent); border-radius:4px; padding:.5em .7em; resize:vertical; }
+.wz-refs-acts{ display:flex; gap:.6em; justify-content:flex-end; }
+.wz-refs-acts button{ font:inherit; color:inherit; background:transparent; border:1px solid color-mix(in srgb, var(--ink-on-paper) 35%, transparent); border-radius:4px; padding:.35em .9em; cursor:pointer; }
+.wz-refs-acts button:disabled{ opacity:.45; cursor:default; }
+.wz-refs-list{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:.7em; }
+.wz-refs-list label{ display:flex; gap:.6em; align-items:flex-start; }
+.wz-refs-line{ overflow-wrap:anywhere; }
+.wz-refs-check, .wz-refs-note{ display:block; margin:0; font-size:.9em; opacity:.7; }
+.wz-refs-check{ margin-left:1.9em; }

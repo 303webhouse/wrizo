@@ -8,6 +8,10 @@
 //   DT-SAVED   the fact is saved whatever the reorg's switch (switchless), in the preferences the account already keeps
 //   DT-WEAR    wearing a theme (the phone) applies it and saves no theme on the device
 //   DT-WIRED   the desk's entry loads the bridge; nothing of the phone does
+//   DT-SIT     Flux's one sitting (store/fluxSitting.ts) is not her desk's theme: neither the pick nor the once-only write saves it; a theme she picks herself during it is saved (Fable, Dec 3, 6:14 am)
+//   DT-BACK    (FIX, from MOBILE-B's edge 1) a later open puts her earlier theme back without saving it again: a pick she made on a second desk in between stands
+//   DT-GOOD    (FIX, edge 2) when the server says Flux is hers for good while she wears it, Flux is saved as her desk's theme, once; on another theme nothing is saved; a later pick of Flux in that tab is saved
+//   DT-EARNED  CONTROL: a later open where the server says she has earned Flux puts her back in it, and saves it
 // Browserless. Run: node scripts/harness/desk-theme-unit.mjs   (from apps/desktop)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -26,7 +30,7 @@ if (!fs.existsSync(path.join(SRC, 'store', 'deskTheme.ts'))) {
 }
 
 const bundled = await build({
-  stdin: { contents: ["export * as theme from './store/theme';", "export * as prefs from './reorg/prefsSaved';", "import './store/deskTheme';"].join('\n'), resolveDir: SRC, loader: 'ts' },
+  stdin: { contents: ["export * as theme from './store/theme';", "export * as prefs from './reorg/prefsSaved';", "export * as sit from './store/fluxSitting';", "import './store/deskTheme';"].join('\n'), resolveDir: SRC, loader: 'ts' },
   bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'silent',
   nodePaths: [path.join(DESKTOP, 'node_modules')],
   loader: { '.css': 'empty', '.png': 'empty', '.svg': 'empty', '.woff2': 'empty' },
@@ -40,11 +44,14 @@ globalThis.window = { addEventListener() {}, removeEventListener() {}, dispatchE
 globalThis.document = { visibilityState: 'visible', addEventListener() {}, removeEventListener() {}, querySelectorAll: () => [], querySelector: () => null, documentElement: { getAttribute: () => null, setAttribute() {}, removeAttribute() {} } };
 globalThis.location = { protocol: 'https:', origin: 'https://app.test', href: 'https://app.test/', search: '', hash: '' };
 globalThis.localStorage = storage;
+const tab = new Map();   // this tab's session
+globalThis.sessionStorage = { getItem: (k) => (tab.has(k) ? tab.get(k) : null), setItem: (k, v) => { tab.set(k, String(v)); }, removeItem: (k) => { tab.delete(k); } };
 Object.defineProperty(globalThis, 'navigator', { value: { userAgent: 'Mozilla/5.0 Chrome/128' }, configurable: true, writable: true });
 
 // the stand-in account: GET answers what it holds, PUT keeps what it is given
-const world = { remote: null, puts: 0 };
-globalThis.fetch = async (_url, o = {}) => {
+const world = { remote: null, puts: 0, unlock: null };
+globalThis.fetch = async (url, o = {}) => {
+  if (String(url).includes('theme-unlock')) return world.unlock ? { ok: true, status: 200, json: async () => world.unlock } : { ok: false, status: 503, json: async () => ({}) };
   if (o.method === 'PUT') { world.remote = JSON.parse(o.body).prefs; world.puts += 1; }
   return { ok: true, status: 200, json: async () => ({ prefs: world.remote }) };
 };
@@ -53,8 +60,9 @@ let n = 0;
 /** A desk freshly opened: its storage holds `keys`, the account holds `remote`. */
 async function open(keys = {}, remote = null) {
   map.clear();
+  tab.clear();
   for (const [k, v] of Object.entries(keys)) map.set(k, v);
-  world.remote = remote; world.puts = 0;
+  world.remote = remote; world.puts = 0; world.unlock = null;
   n += 1;
   return import('data:text/javascript;base64,' + Buffer.from(`${code}\n// desk ${n}`).toString('base64'));
 }
@@ -104,6 +112,66 @@ await scenario('DT-WIRED the desk\'s entry loads the bridge, and nothing of the 
   const main = fs.readFileSync(path.join(SRC, 'main.tsx'), 'utf8');
   const phone = fs.readdirSync(path.join(SRC, 'mobile')).filter((f) => /store\/deskTheme['"]/.test(fs.readFileSync(path.join(SRC, 'mobile', f), 'utf8')));
   return [/^import '\.\/store\/deskTheme';/m.test(main) && phone.length === 0, JSON.stringify({ phone })];
+});
+
+await scenario("DT-SIT Flux's one sitting is never saved as her desk's theme, and a theme she picks herself during it is", async () => {
+  const m = await open({ 'wrizo-theme': 'machina' }, { deskTheme: { id: 'machina', at: '2026-12-01T10:00:00.000Z' } });
+  await m.prefs.syncPrefs();
+  m.sit.startFluxSitting();
+  await m.prefs.syncPrefs();
+  const sitting = { worn: m.theme.getTheme(), fact: fact(m)?.id, account: world.remote?.deskTheme?.id };
+  m.theme.setTheme('plateau');
+  const picked = fact(m)?.id;
+  const m2 = await open({ 'wrizo-theme': 'machina' });   // an account that holds no theme yet
+  m2.sit.startFluxSitting();
+  await m2.prefs.syncPrefs();
+  const none = { fact: fact(m2)?.id ?? null, account: world.remote?.deskTheme?.id ?? null };
+  return [sitting.worn === 'flux' && sitting.fact === 'machina' && sitting.account === 'machina' && picked === 'plateau' && !none.fact && !none.account, JSON.stringify({ sitting, picked, none })];
+});
+
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const stamped = (id) => ({ deskTheme: { id, at: '2026-12-02T10:00:00.000Z' } });
+const sat = (from) => ({ 'wrizo-theme': 'flux', 'wrizo-flux-sitting': JSON.stringify({ from }) });   // a device that took the sitting, opened again in a new tab
+await scenario("DT-BACK a later open puts her earlier theme back without saving it: the pick from her second desk stands", async () => {
+  const got = [];
+  for (const from of ['machina', 'nomad']) {   // 'nomad' is a theme this device no longer takes: the fall-back to Machina is a putting-back too
+    const m = await open(sat(from), stamped('plateau'));
+    m.sit.endFluxSittingAtBoot();
+    await wait(20);
+    await m.prefs.syncPrefs();
+    got.push({ from, worn: m.theme.getTheme(), fact: fact(m)?.id, account: world.remote?.deskTheme?.id });
+  }
+  return [got.every((g) => g.worn === 'machina' && g.fact === 'plateau' && g.account === 'plateau'), JSON.stringify(got)];
+});
+await scenario("DT-GOOD Flux is saved as her desk's theme once the server says it is hers for good, only while she wears it", async () => {
+  const m = await open({ 'wrizo-theme': 'machina' }, stamped('machina'));
+  await m.prefs.syncPrefs();
+  m.sit.startFluxSitting();
+  m.sit.noteFluxForGood();
+  const first = fact(m);
+  await wait(20);
+  m.sit.noteFluxForGood();
+  const again = fact(m);
+  await m.prefs.syncPrefs();
+  const account = world.remote?.deskTheme?.id;
+  m.theme.setTheme('plateau');
+  m.theme.setTheme('flux');
+  const repicked = fact(m)?.id;
+  const other = await open({ 'wrizo-theme': 'machina' }, stamped('machina'));
+  await other.prefs.syncPrefs();
+  other.sit.startFluxSitting();
+  other.theme.setTheme('plateau');   // she went back to another theme inside the sitting
+  other.sit.noteFluxForGood();
+  const elsewhere = fact(other)?.id;
+  return [first?.id === 'flux' && again?.at === first?.at && account === 'flux' && repicked === 'flux' && elsewhere === 'plateau', JSON.stringify({ first, again, account, repicked, elsewhere })];
+});
+await scenario('DT-EARNED CONTROL: a later open where she has earned Flux puts her back in it and saves it', async () => {
+  const m = await open(sat('machina'), stamped('plateau'));
+  world.unlock = { open: { flux: true } };
+  m.sit.endFluxSittingAtBoot();
+  await wait(60);
+  await m.prefs.syncPrefs();
+  return [m.theme.getTheme() === 'flux' && fact(m)?.id === 'flux' && world.remote?.deskTheme?.id === 'flux', JSON.stringify({ worn: m.theme.getTheme(), fact: fact(m)?.id, account: world.remote?.deskTheme?.id })];
 });
 
 const bad = checks.filter((c) => !c.pass);

@@ -92,13 +92,23 @@
       !all('.wz-sliver-body .wz-sliver-h').some((h) => /^(tip|nib|ink)$/i.test(h.textContent.trim())), all('.wz-sliver-body .wz-sliver-h').map(text));
 
     await setStudio(true);
-    ok('F4: Studio opens DOWN onto the built rows only - DRAW: Brushes, Colour - each one word and one icon, arrows down, the door\'s arrow up',
-      studioOpen() && arrow('.wz-ink-studio') === '▴' && J(rows()) === J(['brushes', 'colour']) && text(q('.wz-ink-studio-body .wz-ink-group')) === 'Draw'
+    // PARKED - SUPERSEDED by VISUAL 2.4 (Dec 3: Studio has a third built row, Shapes). The original, verbatim:
+    // ok('F4: Studio opens DOWN onto the built rows only - DRAW: Brushes, Colour - each one word and one icon, arrows down, the door\'s arrow up',
+    //   studioOpen() && arrow('.wz-ink-studio') === '▴' && J(rows()) === J(['brushes', 'colour']) && text(q('.wz-ink-studio-body .wz-ink-group')) === 'Draw'
+    //     && all('.wz-ink-studio-body [data-ink-row]').every((b) => b.querySelector('svg') && text(b.querySelector('.wz-ink-arrow')) === '▾')
+    //     && rect('.wz-ink-studio-body').top >= rect('.wz-ink-studio').bottom - 1,
+    //   { rows: rows(), group: text(q('.wz-ink-studio-body .wz-ink-group')) });
+    ok('F4 [successor, 2.4]: Studio opens DOWN onto the built rows only - DRAW: Brushes, Colour, Shapes - each one word and one icon, arrows down, the door\'s arrow up',
+      studioOpen() && arrow('.wz-ink-studio') === '▴' && J(rows()) === J(['brushes', 'colour', 'shapes']) && text(q('.wz-ink-studio-body .wz-ink-group')) === 'Draw'
         && all('.wz-ink-studio-body [data-ink-row]').every((b) => b.querySelector('svg') && text(b.querySelector('.wz-ink-arrow')) === '▾')
         && rect('.wz-ink-studio-body').top >= rect('.wz-ink-studio').bottom - 1,
       { rows: rows(), group: text(q('.wz-ink-studio-body .wz-ink-group')) });
-    ok('F5: no unbuilt row is shown, and nothing is greyed as coming soon',
-      !!q('.wz-ink-studio-body') && !/effects|shapes|frames|lettering|pictures|select|layers|guides|export|soon/i.test(q('.wz-ink-studio-body').textContent) && all('.wz-ink-tab [disabled]:not(.wz-ink-size-down):not(.wz-ink-size-up)').length === 0,
+    // PARKED - SUPERSEDED by VISUAL 2.4 (Dec 3: Studio has a third built row, Shapes). The original, verbatim:
+    // ok('F5: no unbuilt row is shown, and nothing is greyed as coming soon',
+    //   !!q('.wz-ink-studio-body') && !/effects|shapes|frames|lettering|pictures|select|layers|guides|export|soon/i.test(q('.wz-ink-studio-body').textContent) && all('.wz-ink-tab [disabled]:not(.wz-ink-size-down):not(.wz-ink-size-up)').length === 0,
+    //   text(q('.wz-ink-studio-body')));
+    ok('F5 [successor, 2.4]: no unbuilt row is shown, and nothing is greyed as coming soon',
+      !!q('.wz-ink-studio-body') && !/effects|frames|lettering|pictures|select|layers|guides|export|soon/i.test(q('.wz-ink-studio-body').textContent) && all('.wz-ink-tab [disabled]:not(.wz-ink-size-down):not(.wz-ink-size-up)').length === 0,
       text(q('.wz-ink-studio-body')));
 
     await openRow('brushes');
@@ -108,7 +118,9 @@
       J(rows()) === J(['brushes']) && rowOpen() === 'brushes' && arrow('[data-ink-row="brushes"]') === '▴' && J(tips) === J(['Pen', 'Pencil', 'Marker']) && J(nibs) === J(['Fine', 'Regular', 'Broad']),
       { rows: rows(), tips, nibs });
     await click('[data-ink-row="brushes"]');
-    ok('F7: pressing the open row\'s name folds it and brings the list back', J(rows()) === J(['brushes', 'colour']) && rowOpen() === null && !q('.wz-ink-row-body'), { rows: rows() });
+    // PARKED - SUPERSEDED by VISUAL 2.4 (Dec 3: Studio has a third built row, Shapes). The original, verbatim:
+    // ok('F7: pressing the open row\'s name folds it and brings the list back', J(rows()) === J(['brushes', 'colour']) && rowOpen() === null && !q('.wz-ink-row-body'), { rows: rows() });
+    ok('F7 [successor, 2.4]: pressing the open row\'s name folds it and brings the list back', J(rows()) === J(['brushes', 'colour', 'shapes']) && rowOpen() === null && !q('.wz-ink-row-body'), { rows: rows() });
     await openRow('colour');
     const inks = all('.wz-ink-row-body .wz-ink-colours .wz-ink-colour').map((b) => b.getAttribute('aria-label'));
     ok('F8: opening Colour folds Brushes away and shows the theme\'s four inks by name', J(rows()) === J(['colour']) && J(inks) === J(['Walnut', 'Iron', 'Oxblood', 'Sea']), { rows: rows(), inks });

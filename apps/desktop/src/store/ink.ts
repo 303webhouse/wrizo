@@ -11,7 +11,7 @@
 // always rendered as, so no existing page moves a pixel. Unknown values coerce
 // to those same defaults at paint time (the read boundary IS the validation —
 // see the note above tipOf below).
-import type { Stroke, StrokeInk, StrokeNib, StrokeTip } from '../types';
+import type { Stroke, StrokeInk, StrokeNib, StrokeShape, StrokeTip } from '../types';
 
 export const INK_LINE_WIDTH = 1.4; // thin
 export const ERASER_WIDTH = 22; // S25 pass tunes this
@@ -68,6 +68,19 @@ export function hexOf(stroke: Stroke): string | null {
 export function alphaOf(stroke: Stroke): number {
   const v: unknown = stroke.alpha;
   return typeof v === 'number' && v >= ALPHA_MIN && v <= 1 ? v : 1;
+}
+
+// VISUAL 2.4 - SHAPES, at the same read boundary: a `shape` that is not understood is not there, and the stroke is plain ink (store/inkShape.ts makes and changes them).
+const isPlace = (v: unknown): boolean => { const p = v as { x?: unknown; y?: unknown } | null; return !!p && Number.isFinite(p.x) && Number.isFinite(p.y); };
+export function shapeOf(stroke: Stroke): StrokeShape | null {
+  const v = stroke.shape;
+  return v && ['line', 'arrow', 'box', 'circle', 'frame'].includes(v.kind) && isPlace(v.a) && isPlace(v.b) ? v : null;
+}
+/** Every act that moves ink moves a shape's two ends with its points, so the two never disagree. */
+export function mapStroke(stroke: Stroke, at: (p: { x: number; y: number }) => { x: number; y: number }): Stroke {
+  const points = stroke.points.map((p) => ({ ...p, ...at(p) }));
+  const v = stroke.shape;
+  return v && isPlace(v.a) && isPlace(v.b) ? { ...stroke, points, shape: { ...v, a: at(v.a), b: at(v.b) } } : { ...stroke, points };
 }
 
 // Read one CSS custom property off the root, with a hard fallback for the
@@ -145,13 +158,88 @@ const TIP_ALPHA: Record<StrokeTip, number> = {
  * how a marker ends up thin in browse and broad on the page.
  */
 export function strokeWidth(stroke: Stroke): number {
-  if (stroke.eraser) return ERASER_WIDTH; // the eraser ignores tip and nib
+  // the eraser ignores tip and nib. VISUAL 1b.3: it carries a width only once Select has RESIZED the drawing it rubbed (the gap grows with the ink); an erase as drawn has none
+  if (stroke.eraser) { const own: unknown = stroke.size; return typeof own === 'number' && own >= 4 && own <= 512 ? own : ERASER_WIDTH; }
   return sizeOf(stroke) ?? NIB_WIDTHS[tipOf(stroke)][nibOf(stroke)];
 }
 
 /** A nib stop as a width, and the stop nearest a width (what a stroke of any size carries for a client that reads only the nib). */
 export const nibWidth = (tip: StrokeTip, nib: StrokeNib): number => NIB_WIDTHS[tip][nib];
 export const nearestNib = (tip: StrokeTip, width: number): StrokeNib => NIBS.reduce((best, nib) => (Math.abs(nibWidth(tip, nib) - width) < Math.abs(nibWidth(tip, best) - width) ? nib : best), NIBS[0]);
+
+// VISUAL 1b.1 - PEN PRESSURE (data D1). A stroke with `press` was drawn with a real pen: half pressure is the tip's own width, a feather touch about 0.4 of it, the hardest 1.6. A marker is a flat nib
+// and an eraser a flat rubber, whatever a row says.
+export const pressedOf = (stroke: Stroke): boolean => stroke.press === true && !stroke.eraser && tipOf(stroke) !== 'marker';
+const pressWidth = (width: number, p: number | undefined): number => width * (0.4 + 1.2 * (typeof p === 'number' && p >= 0 && p <= 1 ? p : 0.5));
+
+// one filled shape (a round end at every sample, joined by quads, all wound the same way), so a see-through ink never paints a joint twice. It follows the same curve the flat line does.
+function fillPressed(ctx: CanvasRenderingContext2D, P: { x: number; y: number }[], points: Stroke['points'], width: number): void {
+  const r = points.map((q) => pressWidth(width, q.p) / 2);
+  const dots: { x: number; y: number; r: number }[] = [{ x: P[0].x, y: P[0].y, r: r[0] }];
+  const step = Math.max(width * 0.5, 1e-6);
+  const curve = (c: { x: number; y: number }, e: { x: number; y: number }, er: number) => {
+    const s = dots[dots.length - 1];
+    const n = Math.min(64, Math.max(1, Math.ceil((Math.hypot(c.x - s.x, c.y - s.y) + Math.hypot(e.x - c.x, e.y - c.y)) / step)));
+    for (let k = 1; k <= n; k++) {
+      const t = k / n, u = 1 - t;
+      dots.push({ x: u * u * s.x + 2 * u * t * c.x + t * t * e.x, y: u * u * s.y + 2 * u * t * c.y + t * t * e.y, r: s.r + (er - s.r) * t });
+    }
+  };
+  for (let i = 1; i < P.length - 1; i++) curve(P[i], { x: (P[i].x + P[i + 1].x) / 2, y: (P[i].y + P[i + 1].y) / 2 }, (r[i] + r[i + 1]) / 2);
+  const end = P[P.length - 1], from = dots[dots.length - 1];
+  if (P.length > 1) curve({ x: (from.x + end.x) / 2, y: (from.y + end.y) / 2 }, end, r[r.length - 1]);
+  ctx.beginPath();
+  for (let i = 0; i < dots.length; i++) {
+    const b = dots[i];
+    ctx.moveTo(b.x + b.r, b.y);
+    ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+    const a = dots[i - 1];
+    const len = a ? Math.hypot(b.x - a.x, b.y - a.y) : 0;
+    if (!a || len === 0) continue;
+    const nx = -(b.y - a.y) / len, ny = (b.x - a.x) / len;
+    ctx.moveTo(a.x - nx * a.r, a.y - ny * a.r);
+    ctx.lineTo(b.x - nx * b.r, b.y - ny * b.r);
+    ctx.lineTo(b.x + nx * b.r, b.y + ny * b.r);
+    ctx.lineTo(a.x + nx * a.r, a.y + ny * a.r);
+    ctx.closePath();
+  }
+  ctx.fill();
+}
+
+// FEWER POINTS ON STRAIGHT RUNS (Fable's note on D1), done once as a pen stroke is finished. A run is straight while every point in it lies within STRAIGHT_PX of its chord and its pressure
+// follows the chord's. A run keeps its ends and the point beside each end (so the curve drawn through a corner is the same), and one point at least every STRAIGHT_GAP_PX.
+const STRAIGHT_PX = 0.35;
+const STRAIGHT_P = 0.06;
+const STRAIGHT_GAP_PX = 24;
+export function thinStraight(points: Stroke['points'], sheetW: number): Stroke['points'] {
+  const n = points.length;
+  if (n < 5 || !(sheetW > 0)) return points;
+  const straight = (a: number, c: number): boolean => {
+    const A = points[a], C = points[c];
+    const vx = (C.x - A.x) * sheetW, vy = (C.y - A.y) * sheetW, len2 = vx * vx + vy * vy;
+    const pa = A.p ?? 0.5, pc = C.p ?? 0.5;
+    for (let i = a + 1; i < c; i++) {
+      const wx = (points[i].x - A.x) * sheetW, wy = (points[i].y - A.y) * sheetW;
+      const t = len2 === 0 ? 0 : Math.max(0, Math.min(1, (wx * vx + wy * vy) / len2));
+      if (Math.hypot(wx - t * vx, wy - t * vy) > STRAIGHT_PX) return false;
+      if (Math.abs((points[i].p ?? 0.5) - (pa + (pc - pa) * t)) > STRAIGHT_P) return false;
+    }
+    return true;
+  };
+  const apart = (i: number, j: number) => Math.hypot(points[j].x - points[i].x, points[j].y - points[i].y) * sheetW;
+  const keep = new Array<boolean>(n).fill(false);
+  for (let a = 0; a < n - 1;) {
+    let b = a + 1;
+    while (b + 1 < n && straight(a, b + 1)) b++;
+    keep[a] = keep[b] = true;
+    if (b - a > 1) keep[a + 1] = keep[b - 1] = true;
+    for (let i = a + 2, last = a + 1; i < b - 1; i++) {
+      if (apart(last, i + 1) > STRAIGHT_GAP_PX) { keep[i] = true; last = i; }
+    }
+    a = b;
+  }
+  return points.filter((_, i) => keep[i]);
+}
 
 // ITEM 126 B3/B4 — HIT-TESTING AND GROUPING, and why they live in THIS file.
 //
@@ -332,9 +420,7 @@ export function groupBox(strokes: Stroke[], indices: number[]): { x0: number; y0
 // a move rewrites geometry and returns a new array; no per-group transform field, so the stored shape and every renderer stay unchanged (zero DDL) [ink §4]
 export function translateGroup(strokes: Stroke[], indices: number[], dx: number, dy: number): Stroke[] {
   const set = new Set(indices);
-  return strokes.map((st, i) => (set.has(i)
-    ? { ...st, points: st.points.map(pt => ({ ...pt, x: pt.x + dx, y: pt.y + dy })) }
-    : st));
+  return strokes.map((st, i) => (set.has(i) ? mapStroke(st, (pt) => ({ x: pt.x + dx, y: pt.y + dy })) : st));
 }
 
 /**
@@ -399,14 +485,17 @@ export function renderStroke(
   }
 
   const P = pts.map(p => ({ x: p.x * sheetW, y: p.y * sheetW }));
+  const pressed = pressedOf(stroke);
   if (P.length === 1) {
     ctx.beginPath();
-    ctx.arc(P[0].x, P[0].y, lineWidth / 2, 0, Math.PI * 2);
+    ctx.arc(P[0].x, P[0].y, (pressed ? pressWidth(lineWidth, pts[0].p) : lineWidth) / 2, 0, Math.PI * 2);
     ctx.fillStyle = paint;
     ctx.fill();
     ctx.restore();
     return;
   }
+  // a pressed stroke's body is a filled shape of changing width; the path below is then only the pencil's grain
+  if (pressed) { ctx.fillStyle = paint; fillPressed(ctx, P, pts, lineWidth); }
   ctx.beginPath();
   ctx.moveTo(P[0].x, P[0].y);
   for (let i = 1; i < P.length - 1; i++) {
@@ -416,7 +505,7 @@ export function renderStroke(
   }
   const last = P[P.length - 1];
   ctx.lineTo(last.x, last.y);
-  ctx.stroke();
+  if (!pressed) ctx.stroke();
   // ITEM 121 I5 — PENCIL'S GRAIN, the brief's "a subtle grain IF cheap", and
   // it is cheap: one extra pass over a path already built. A dash ALONE would
   // read as a dotted line, not as graphite, so the solid pass above stays and

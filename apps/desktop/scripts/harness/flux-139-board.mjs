@@ -70,7 +70,9 @@ await withHarness(async (app) => {
       }
       ok(`${at} (premise): a Board with two cards and its readings strip, both menus closed`, !!rest.board && rest.cards.length >= 2 && !!rest.controls[0] && !rest.frontOpen && !rest.backOpen, rest);
       if (!rest.board) continue;
-      ok(`${at} W: the Board takes the screen`, rest.board[0] - rest.rail <= 24 && rest.vw - rest.board[2] <= 24 && rest.board[0] >= rest.rail && rest.board[2] <= rest.vw, { board: rest.board, rail: rest.rail, vw: rest.vw });
+      // SUPERSEDED (Nick, Dec 2, A11: the Board a little narrower so the Back menu's tab stays visible on large screens): the Back's side now keeps 40 px, not 20. The original line, verbatim:
+      // ok(`${at} W: the Board takes the screen`, rest.board[0] - rest.rail <= 24 && rest.vw - rest.board[2] <= 24 && rest.board[0] >= rest.rail && rest.board[2] <= rest.vw, { board: rest.board, rail: rest.rail, vw: rest.vw });
+      ok(`${at} W [successor]: the Board takes the screen, its Back side 32 to 48 px from the window's edge`, rest.board[0] - rest.rail <= 24 && rest.vw - rest.board[2] >= 32 && rest.vw - rest.board[2] <= 48 && rest.board[0] >= rest.rail && rest.board[2] <= rest.vw, { board: rest.board, rail: rest.rail, vw: rest.vw });
       ok(`${at} H: the header bar ends where the Board ends`, !!rest.head && Math.abs(rest.head[2] - rest.board[2]) <= 1.5, { head: rest.head, board: rest.board });
       for (const side of ['front', 'back']) {
         const out = side === 'front' ? rest.frontGrip : rest.backGrip;

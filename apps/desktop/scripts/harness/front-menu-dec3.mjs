@@ -1,0 +1,90 @@
+// THE FRONT MENU'S TEXT TAB, TIDIED (POLISH; Nick, Dec 2, notes A10 and C4; Fable, Dec 2, 4:17 pm item 3: "superscript and subscript look different; one case for the headings; no lone 'H' row; no stray '·';
+// names on the four COMMANDS icons; no empty '···' row or blank box"). Read live in each theme on the redesign as it ships (?reorg=1), at 1366 x 768, on a Draft Page.
+//
+//   M1  x² and x₂ read as two things: the raised 2 stands above the lowered one
+//   M2  the folds' words (Paragraph, More) are drawn as the sections' headings are
+//   M3  no row of its own for "H": the picker holds P to H3, and on a heading line the + and - join that row
+//   M4  the block quote has a drawn mark, not a bare character that reads as a stray dot
+//   M5  the four commands wear their names, each one visible
+//   M6  Find and the three dots share one line at the foot of the menu, with nothing blank below them
+//   M7  at that foot, Find stands inside the menu's left margin and whole, and the three dots at its right (seen in the first frames: Find ran into the edge and the dots stood mid-foot)
+//
+// Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/front-menu-dec3.mjs
+import { withHarness } from '../runtime-verify.mjs';
+
+const checks = [];
+const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const THEMES = [['plateau', 'Arbor'], ['flux', 'Flux'], ['machina', 'Machina']];
+const click = (app, sel) => app.evalJs(`(() => { const b = document.querySelector(${JSON.stringify(sel)}); if (!b) return false; b.click(); return true; })()`);
+const PANEL = '.wz-sliver-panel';
+
+const SUPSUB = `(() => { const a = document.querySelector('${PANEL} [data-style-pick="sup"] sup'), b = document.querySelector('${PANEL} [data-style-pick="sub"] sub'); if (!a || !b) return null;
+  const m = (el) => { const r = el.getBoundingClientRect(); return Math.round((r.top + r.height / 2) * 10) / 10; }; return { sup: m(a), sub: m(b) }; })()`;
+const HEADS = `(() => { const look = (el) => { if (!el) return null; const s = getComputedStyle(el); return [s.textTransform, s.fontVariantCaps, s.fontFamily, s.fontSize, s.letterSpacing].join(' | '); };
+  const section = [...document.querySelectorAll('${PANEL} .wz-sliver-section > .wz-sliver-h')][0];
+  const fold = (k) => document.querySelector('${PANEL} [data-text-fold="' + k + '"] > span:first-child');
+  return { section: look(section), paragraph: look(fold('paragraph')), more: look(fold('more')) }; })()`;
+const PARA = `(() => { const f = document.querySelector('${PANEL} [data-text-fold-body="paragraph"]'); if (!f) return null;
+  const buttons = [...f.querySelectorAll('button')]; const top = (b) => Math.round(b.getBoundingClientRect().top);
+  const pick = f.querySelector('[data-para-pick="h1"]'); const q = buttons.find((b) => /quote/i.test(b.getAttribute('title') || ''));
+  return { loneH: buttons.filter((b) => (b.textContent || '').trim() === 'H').length,
+    steps: buttons.filter((b) => ['+', '\\u2212'].includes((b.textContent || '').trim())).map((b) => Math.abs(top(b) - top(pick))),
+    quoteDrawn: !!q && !!q.querySelector('svg') && (q.textContent || '').trim() === '' }; })()`;
+const COMMANDS = `[...document.querySelectorAll('${PANEL} .wz-actions .wz-action-btn')].map((b) => { const w = [...b.querySelectorAll('span')].map((s) => s).find((s) => (s.textContent || '').trim()); const r = w ? w.getBoundingClientRect() : null;
+  return { says: w ? w.textContent.trim() : '', label: b.getAttribute('aria-label'), seen: !!r && r.width > 8 && r.height > 6 && r.right <= b.getBoundingClientRect().right + 1 }; })`;
+const FOOT = `(() => { const find = document.querySelector('${PANEL} [data-front-find]'), dots = document.querySelector('${PANEL} .wz-sliver-instruments-btn'), panel = document.querySelector('${PANEL}'); if (!find || !dots || !panel) return { find: !!find, dots: !!dots };
+  const mid = (el) => { const r = el.getBoundingClientRect(); return Math.round(r.top + r.height / 2); }; const foot = dots.closest('.wz-sliver-instruments').getBoundingClientRect(); const p = panel.getBoundingClientRect();
+  return { find: true, dots: true, apart: Math.abs(mid(find) - mid(dots)), below: Math.round(p.bottom - foot.bottom), findLeft: Math.round(find.getBoundingClientRect().left - p.left), findBottom: Math.round(p.bottom - find.getBoundingClientRect().bottom), dotsRight: Math.round(p.right - dots.getBoundingClientRect().right), scrolls: panel.scrollHeight - panel.clientHeight }; })()`;
+
+await withHarness(async (app) => {
+  const ev = (js) => app.evalJs(js);
+  await app.emulateDpr(1, 1366, 768);
+  await app.goto('/');
+  await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); null");
+  await app.reload();
+  await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'Desk', timeout: 20000 });
+  await ev(`(() => { const W = window; const p = W.wrizoCreateProject('The Mill');
+    ['fm-plateau', 'fm-flux', 'fm-machina'].forEach((id, i) => W.wrizoCreateJournalPage({ id, text: 'The rain had not stopped for three days.', createdAt: '2026-04-0' + (i + 1) + 'T00:00:00.000Z', source: 'page', origin: 'project', projectId: p.id, orderIndex: i }));
+    W.wrizoFlushNow(); return true; })()`);
+
+  for (const [theme, name] of THEMES) {
+    await app.waitFor("typeof window.wrizoTheme === 'object' && !!window.wrizoTheme", { label: 'the theme seam', timeout: 20000 });
+    await ev(`window.wrizoTheme.set('${theme}'); localStorage.setItem('wrizo-mode-page-fm-${theme}', 'drafting'); history.replaceState(null, '', '/?reorg=1#/page/fm-${theme}'); null`);
+    await app.reload();
+    await app.waitFor("!!document.querySelector('.wz-sliver-grip') && !!document.querySelector('.forward-only-editor')", { label: 'the page', timeout: 20000 }).catch(() => {});
+    await sleep(1200);
+    await click(app, '.wz-sliver-grip'); await sleep(900);
+    await click(app, '#wz-sliver-tab-text'); await sleep(600);
+
+    // a long tab (Machina's) is read at its end: the foot stands there
+    await ev("(() => { const p = document.querySelector('.wz-sliver-panel'); if (p) p.scrollTop = p.scrollHeight; return true; })()"); await sleep(300);
+    const foot = await ev(FOOT);
+    ok(`M6 [${name}]: Find and the three dots share one line at the foot of the menu, nothing blank below`, foot.find && foot.dots && foot.apart <= 6 && foot.below <= 24, foot);
+    ok(`M7 [${name}]: Find stands inside the left margin and whole, the three dots at the right`, foot.find && foot.findLeft >= 8 && foot.findLeft <= 24 && foot.findBottom >= 4 && foot.dotsRight >= 4 && foot.dotsRight <= 28, foot);
+    await ev("(() => { const p = document.querySelector('.wz-sliver-panel'); if (p) p.scrollTop = 0; return true; })()"); await sleep(200);
+    const ss = await ev(SUPSUB);
+    ok(`M1 [${name}]: x² and x₂ read as two things`, !!ss && ss.sub - ss.sup >= 3, ss);
+    const heads = await ev(HEADS);
+    ok(`M2 [${name}]: the folds' words are drawn as the sections' headings`, !!heads.section && heads.paragraph === heads.section && heads.more === heads.section, heads);
+
+    await click(app, `${PANEL} [data-text-fold="paragraph"]`); await sleep(500);
+    const plain = await ev(PARA);
+    // her caret into the line, then a heading: the two steps come
+    await ev("(() => { const ed = document.querySelector('.forward-only-editor'); ed.focus(); const s = getSelection(); s.selectAllChildren(ed); s.collapseToStart(); return true; })()");
+    await click(app, `${PANEL} [data-para-pick="h2"]`); await sleep(700);
+    const headed = await ev(PARA);
+    ok(`M3 [${name}]: no row of its own for "H"; the + and - show only on a heading line, in the picker's row`,
+      !!plain && plain.loneH === 0 && plain.steps.length === 0 && headed.loneH === 0 && headed.steps.length === 2 && headed.steps.every((d) => d <= 6), { plain, headed });
+    ok(`M4 [${name}]: the block quote has a drawn mark`, !!plain && plain.quoteDrawn === true, plain);
+    await click(app, `${PANEL} [data-para-pick="para"]`); await sleep(500);
+
+    const cmds = await ev(COMMANDS);
+    ok(`M5 [${name}]: the four commands wear their names`, cmds.length === 4 && cmds.every((c) => c.seen && c.says === c.label), cmds);
+  }
+});
+
+let bad = 0;
+for (const c of checks) { console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  -- ${c.detail.slice(0, 600)}`}`); if (!c.pass) bad += 1; }
+console.log(bad ? `\nFRONT-MENU-DEC3 VERIFY: FAIL - ${bad}/${checks.length} failed` : `\nFRONT-MENU-DEC3 VERIFY: PASS (${checks.length} checks)`);
+process.exit(bad || !checks.length ? 1 : 0);
