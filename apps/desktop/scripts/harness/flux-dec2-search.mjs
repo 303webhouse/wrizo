@@ -6,10 +6,11 @@
 // S3  the same words in the list of results wear a solid mark (3:1 against the panel) with an edge
 // S4  the chosen scope's orange line is its own left border, inside the button (not a loose tick standing before the word)
 // S5  "Close" and the panel's title are set in one style
+// A1-A4, M1-M4  Arbor and Machina had the same fault (Fable, Dec 3, 1:10 am: "mend the found word there too"): S1's reading on each page tone, and S3's reading beside it
+// "Letters" is the contrast her letters reach on at least one pixel in a hundred of the word's box (it read only the twelve commonest colours, which thin letters seldom make).
 //
 // Run (repo root; a box turn, or the Actions harness):  node apps/desktop/scripts/harness/flux-dec2-search.mjs
-process.env.WS_PLACE = '1';
-process.env.WS_REORG = '1';
+Object.assign(process.env, { WS_PLACE: '1', WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default' });   // the live defaults
 const { withHarness } = await import('../runtime-verify.mjs');
 
 const checks = [];
@@ -33,12 +34,12 @@ async function seed(app) {
     W.wrizoFlushNow(); return true; })()`);
   await sleep(400);
 }
-async function open(app, tone) {
+async function open(app, tone, theme = 'flux') {
   await app.emulateDpr(1, 1366, 768);
-  await app.evalJs(`localStorage.setItem('wrizo-theme-prefs', ${q(JSON.stringify({ voice: 'serif', page: tone, fade: 'on' }))}); localStorage.setItem('wrizo-theme', 'flux'); null`);
+  await app.evalJs(`localStorage.setItem('wrizo-theme-prefs', ${q(JSON.stringify({ voice: 'serif', page: tone, fade: 'on' }))}); localStorage.setItem('wrizo-theme', ${q(theme)}); null`);
   await app.evalJs("history.replaceState(null, '', '/?reorg=1#/page/ds-1'); null");
   await app.reload();
-  await app.waitFor("!!document.querySelector('.forward-only-editor') && !!document.querySelector('[data-top-search]')", { label: `the page (${tone})`, timeout: 20000 }).catch(() => {});
+  await app.waitFor("!!document.querySelector('.forward-only-editor') && !!document.querySelector('[data-top-search]')", { label: `the page (${theme}, ${tone})`, timeout: 20000 }).catch(() => {});
   await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 }).catch(() => {});
   await sleep(1400);
   await app.evalJs("document.querySelector('[data-top-search]').click(); null");
@@ -60,19 +61,31 @@ async function wordPixels(app) {
     const box = count(r.x + 1, r.y + 1, r.w - 2, r.h - 2); const paper = count(r.x + r.w + 160, r.y - 2, 6, 6)[0];
     const rows = []; for (let y = Math.floor(r.y + r.h * 0.6); y <= Math.ceil(r.y + r.h + 3); y++) rows.push(count(r.x + 2, y, r.w - 4, 1)[0]);
     const cut = document.createElement('canvas'); cut.width = Math.ceil(r.w) + 8; cut.height = Math.ceil(r.h) + 8; cut.getContext('2d').drawImage(img, Math.floor(r.x) - 4, Math.floor(r.y) - 4, cut.width, cut.height, 0, 0, cut.width, cut.height);
-    res({ box: box.slice(0, 12), paper: paper.rgb, rows: rows.map((x) => x.rgb), rect: r, crop: cut.toDataURL() }); }; img.src = 'data:image/png;base64,' + ${q(png)}; })`);
+    res({ box, paper: paper.rgb, rows: rows.map((x) => x.rgb), rect: r, crop: cut.toDataURL() }); }; img.src = 'data:image/png;base64,' + ${q(png)}; })`);
 }
 const judge = (p) => {
   if (!p) return { pass: false, why: 'no found word on the page' };
   const ground = p.box[0].rgb;
   const vsPaper = ratio(ground, p.paper);
-  // her letters: the colour in the box that stands furthest from the ground
-  const letters = Math.max(...p.box.map((c) => ratio(c.rgb, ground)));
+  // her letters: walk the box's colours from the furthest from the ground, until one pixel in a hundred (six at least) is counted
+  const total = p.box.reduce((n, c) => n + c.n, 0);
+  let seen = 0, letters = 1;
+  for (const c of p.box.map((c) => ({ r: ratio(c.rgb, ground), n: c.n })).sort((a, b) => b.r - a.r)) { seen += c.n; letters = c.r; if (seen >= Math.max(6, total * 0.01)) break; }
   // the edge: a whole row, at the word's foot, mostly one colour that is neither the ground nor the paper
   const edge = p.rows.some((c) => ratio(c, ground) >= 1.5 && ratio(c, p.paper) >= 1.2);
   const pass = vsPaper >= 3 && letters >= 4.5 && edge;
-  return { pass, ground, paper: p.paper, vsPaper, letters, edge, ...(pass ? {} : { top: p.box.map((c) => `${c.rgb.join('.')}x${c.n}`), crop: p.crop }) };
+  return { pass, ground, paper: p.paper, vsPaper, letters, edge, ...(pass ? {} : { top: p.box.slice(0, 12).map((c) => `${c.rgb.join('.')}x${c.n}`), crop: p.crop }) };
 };
+
+// the found word in the list of results: its mark against the panel behind it, her letters on the mark, and an edge under it
+async function listMark(app) {
+  const list = await app.evalJs(`(() => { const m = document.querySelector('.reorg-search-hit mark'), p = document.querySelector('.wz-tutor-panel'); if (!m || !p) return null; const s = getComputedStyle(m);
+    let ground = null; for (let x = m.parentElement; x && !ground; x = x.parentElement) { const c = getComputedStyle(x).backgroundColor; if (c && !/rgba\\([^)]*,\\s*0\\)$/.test(c) && c !== 'transparent') ground = c; }
+    return { mark: s.backgroundColor, ink: s.color, ground, edge: [s.borderBottomWidth, s.borderBottomColor] }; })()`);
+  if (!list) return { pass: false, why: 'no marked word in the list' };
+  const vsPanel = ratio(rgbOf(list.mark), rgbOf(list.ground)), letters = ratio(rgbOf(list.ink), rgbOf(list.mark));
+  return { pass: vsPanel >= 3 && letters >= 4.5 && parseFloat(list.edge[0]) >= 1, vsPanel, letters, ...list };
+}
 
 await withHarness(async (app) => {
   await seed(app);
@@ -81,20 +94,28 @@ await withHarness(async (app) => {
     const r = judge(await wordPixels(app));
     ok(`${id} [${tone} page] the found word: its ground 3:1 against the paper, its letters 4.5:1 on that ground, a line under it`, r.pass, r);
   }
-  const list = await app.evalJs(`(() => { const m = document.querySelector('.reorg-search-hit mark'), p = document.querySelector('.wz-tutor-panel'); if (!m || !p) return null; const s = getComputedStyle(m);
-    let ground = null; for (let x = m.parentElement; x && !ground; x = x.parentElement) { const c = getComputedStyle(x).backgroundColor; if (c && !/rgba\\([^)]*,\\s*0\\)$/.test(c) && c !== 'transparent') ground = c; }
-    return { mark: s.backgroundColor, ink: s.color, ground, edge: [s.borderBottomWidth, s.borderBottomColor] }; })()`);
-  ok('S3 in the list of results the found word wears a solid mark, 3:1 against the panel, with an edge', !!list && ratio(rgbOf(list.mark), rgbOf(list.ground)) >= 3 && ratio(rgbOf(list.ink), rgbOf(list.mark)) >= 4.5 && parseFloat(list.edge[0]) >= 1, list);
+  const s3 = await listMark(app);
+  ok('S3 in the list of results the found word wears a solid mark, 3:1 against the panel, with an edge', s3.pass, s3);
 
   const scope = await app.evalJs("(() => { const b = document.querySelector('.reorg-search-scopes > button[aria-pressed=\"true\"]'); if (!b) return null; const s = getComputedStyle(b); return { left: s.borderLeftColor, w: parseFloat(s.borderLeftWidth) || 0, pad: parseFloat(s.paddingLeft) || 0, shadow: s.boxShadow }; })()");
   ok('S4 the chosen scope\'s orange line is its own left border, with room before the word, not a loose tick', !!scope && scope.left === 'rgb(255, 152, 0)' && scope.w >= 2 && scope.pad >= 5 && scope.shadow === 'none', scope);
 
   const head = await app.evalJs("['.reorg-search-back', '.reorg-search-title'].map((q) => { const e = document.querySelector(q); if (!e) return null; const s = getComputedStyle(e); return [s.fontFamily, s.fontSize, s.letterSpacing, s.textTransform, s.fontWeight].join(' | '); })");
   ok('S5 "Close" and the title are set in one style', Array.isArray(head) && !!head[0] && head[0] === head[1], head);
+
+  for (const [id, theme, name] of [['A', 'plateau', 'Arbor'], ['M', 'machina', 'Machina']]) {
+    for (const [n, tone] of [[1, 'light'], [3, 'dark']]) {
+      await open(app, tone, theme);
+      const r = judge(await wordPixels(app));
+      ok(`${id}${n} [${name}, ${tone} page] the found word: its ground 3:1 against the paper, its letters 4.5:1 on that ground, a line under it`, r.pass, r);
+      const l = await listMark(app);
+      ok(`${id}${n + 1} [${name}, ${tone} page] in the list of results the found word wears a solid mark, 3:1 against the panel, with an edge`, l.pass, l);
+    }
+  }
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : '\n     ' + String(c.detail).slice(0, 9000)}`);
-const EXPECTED = 5;
+const EXPECTED = 13;
 const pass = checks.length === EXPECTED && checks.every((c) => c.pass);
 console.log(pass ? `\nFLUX-DEC2-SEARCH VERIFY: PASS (${checks.length} checks)` : `\nFLUX-DEC2-SEARCH VERIFY: FAIL - ${checks.filter((c) => !c.pass).length}/${checks.length} failed${checks.length === EXPECTED ? '' : ` (expected ${EXPECTED} checks)`}`);
 process.exit(pass ? 0 : 1);
