@@ -15,15 +15,22 @@ process.env.WS_ARBOR2 = 'default';
 process.env.WS_MACHINA2 = 'default';
 process.env.WS_FLUX3 = 'default';
 const { withHarness } = await import('../runtime-verify.mjs');
+const { presser } = await import('./visual-ink/press.mjs');
+// Machina, Flux and Arbor (its theme id is 'plateau'); every theme's run reads back the theme the page wears
+const THEMES = ['machina', 'flux', 'plateau'];
 
 const PAGE = fs.readFileSync(new URL('./visual-ink/page.js', import.meta.url), 'utf8');
 const PAGE3 = fs.readFileSync(new URL('./visual-ink/page-1a3.js', import.meta.url), 'utf8');
 const checks = [];
-const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${typeof detail === 'string' ? detail : JSON.stringify(detail)}]` : ''}`); };
+let theme = '';
+const ok = (called, pass, detail = '') => mark(`[${theme}] ${called}`, pass, detail);
+const mark = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${typeof detail === 'string' ? detail : JSON.stringify(detail)}]` : ''}`); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const run = (app, js) => app.evalJs(`(async () => { ${js} })()`);
 
 await withHarness(async (app) => {
+  for (theme of THEMES) {
+  const { press: tap, unreached } = presser(app, sleep);
   await app.goto('/');
   await app.evalJs("localStorage.clear(); localStorage.setItem('wrizo-first-run-complete', '1')");
   await app.reload();
@@ -31,8 +38,10 @@ await withHarness(async (app) => {
   await app.emulateDpr(1, 1366, 768);
   await app.evalJs(PAGE);
   await app.evalJs(PAGE3);
-  const id = await run(app, "const id = await window.__vi3.buildPage('machina', 'The coat stayed on the seat.'); await window.__vi.sleep(1500); return id;");
+  const id = await run(app, "const id = await window.__vi3.buildPage('" + theme + "', 'The coat stayed on the seat.'); await window.__vi.sleep(1500); return id;");
   await run(app, 'await window.__vi3.inkOnPaper(); await window.__vi.sleep(900);');
+  const worn = await app.evalJs("document.documentElement.getAttribute('data-theme')");
+  ok('T the page wears the theme asked for', worn === theme, { worn });
 
   const strokes = () => run(app, `const e = window.__vi3.entry(${JSON.stringify(id)}); return (e && e.strokes) || [];`);
   const box = () => run(app, "const b = document.querySelector('.wz-ink-sheet').getBoundingClientRect(); return { x: b.left, y: b.top, w: b.width, h: b.height };");
@@ -43,7 +52,7 @@ await withHarness(async (app) => {
     await mouse('mouseReleased', pts.at(-1)[0], pts.at(-1)[1]);
     await sleep(700);
   };
-  const click = async (selector) => { await app.evalJs(`document.querySelector(${JSON.stringify(selector)})?.click()`); await sleep(600); };
+  const click = (selector) => tap(selector, 600);
   const state = () => run(app, "const q = (s) => document.querySelector(s); const bar = q('.ink-sel-bar'); return { tool: q('.wz-ink-select')?.getAttribute('aria-pressed') ?? null, eraser: q('.wz-ink-eraser')?.getAttribute('aria-pressed') ?? null, shapes: [...document.querySelectorAll('.wz-ink-shape')].map((e) => e.textContent.trim()), bar: bar ? { n: Number(bar.dataset.count), words: [...bar.querySelectorAll('button')].map((e) => e.textContent.trim()) } : null };");
   // a stroke's ink box on the screen
   const on = (s, b) => { const xs = s.points.map((p) => b.x + p.x * b.w), ys = s.points.map((p) => b.y + p.y * b.w); return { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) }; };
@@ -136,6 +145,8 @@ await withHarness(async (app) => {
   b = await box();
   await drag([[b.x + b.w * 0.2, b.y + b.h * 0.8], [b.x + b.w * 0.3, b.y + b.h * 0.82]]);
   ok('S9 picking an ink puts Select down: nothing selected, and the next drag draws', st.tool === 'false' && !st.bar && (await strokes()).length === n9 + 1, st);
+  ok('R every press landed on a control she can see and reach', unreached.length === 0, unreached);
+  }
 });
 
 const failed = checks.filter((c) => !c.pass).length;
