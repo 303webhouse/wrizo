@@ -37,6 +37,9 @@ import './store/themeFontFaces';
 import './store/fluxThemeFx';
 // DELETE FOR GOOD: window.wrizoDelete + window.wrizoDestructive (store/deleteSeams.ts), registered once at start like the other seams
 import './store/deleteSeams';
+// THE FILE STORE (store/files.ts): window.wrizoFiles, as the other seams
+import { installFileSeams } from './store/files';
+installFileSeams();
 // THE ROOM, SAVED TO THE ACCOUNT (Fable, Nov 19): the saved choice onto <html data-room> before either theme's room module loads, and her picks into the account
 import './store/roomPref';
 import './store/deskTheme';   // the theme she last chose at the desk, saved to her account for her phone (MOBILE)

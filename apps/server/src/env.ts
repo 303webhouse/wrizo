@@ -83,4 +83,6 @@ export const env = {
   resendApiKey: process.env.RESEND_API_KEY || null,
   mailFrom: process.env.MAIL_FROM || null,
   appBaseUrl: (process.env.APP_BASE_URL || '').trim().replace(/\/+$/, '') || null,
+  // THE FILE STORE'S WHOLE ROOM, every account together, in MB (FILES_TOTAL_MAX_MB in Railway): anyone can sign up, and each account may hold 500 MB. 2000 unless a number is set; 0 closes uploads.
+  filesTotalMaxMb: /^\d+$/.test((process.env.FILES_TOTAL_MAX_MB || '').trim()) ? Number(process.env.FILES_TOTAL_MAX_MB) : 2000,
 };

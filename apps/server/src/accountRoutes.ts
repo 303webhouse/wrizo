@@ -3,7 +3,7 @@ import { pool } from './db';
 import { requireAuth } from './auth';
 import { asyncHandler } from './asyncHandler';
 import { rateLimit } from './rateLimit';
-import { ACCOUNT_TABLES, EXPORT_NEVER } from './accountTables';
+import { ACCOUNT_TABLES, EXPORT_COLUMNS, EXPORT_NEVER } from './accountTables';
 import { softDeleteAccount } from './accountDelete';
 
 // TRUST T2 - DOWNLOAD EVERYTHING, the server's half. GET /api/account/export gives the signed-in writer every row she owns, from every table in accountTables.ts, as one JSON
@@ -17,7 +17,7 @@ function plain(value: unknown): unknown {
 
 /** her rows from one table, minus the never-exported columns. The table and key names come from the fixed list in accountTables.ts, never from the request. */
 export async function readAccountTable(table: string, key: string, userId: string): Promise<Record<string, unknown>[]> {
-  const { rows } = await pool.query(`select * from ${table} where ${key} = $1`, [userId]);
+  const { rows } = await pool.query(`select ${EXPORT_COLUMNS[table] ?? '*'} from ${table} where ${key} = $1`, [userId]);
   return rows.map((row: Record<string, unknown>) => {
     const out: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(row)) {
@@ -43,6 +43,7 @@ accountRouter.post('/account/delete', rateLimit(5, 60_000), asyncHandler(async (
   await softDeleteAccount(pool, req.session.userId as string);
   req.session.destroy(() => {
     res.clearCookie('connect.sid');
+    res.setHeader('Clear-Site-Data', '"cache"');   // a sign-out like any other (auth.ts's /logout says why)
     res.status(204).end();
   });
 }));
