@@ -169,6 +169,17 @@ export const CANONICAL_CHROME = {
   inkGutterNarrow: 'Narrow',
   inkGutterMedium: 'Medium',
   inkGutterWide: 'Wide',
+  // VISUAL 2.3: Lettering on an open Sheet (slice 2's own words)
+  inkRowLettering: 'Lettering',
+  inkLetterText: 'Text',
+  inkLetterSpeech: 'Speech',
+  inkLetterThought: 'Thought',
+  inkLetterCaption: 'Caption',
+  inkLetterSound: 'Sound',
+  inkLetterLabel: 'Label',
+  inkLetterUpright: 'Upright',
+  inkLetterWords: 'Words',
+  inkLetterDone: 'Done',
   // VISUAL 2.7: Export at the INK tab's foot (ink-tab-plan's own words)
   inkExport: 'Export',
   inkExportShown: 'As shown',

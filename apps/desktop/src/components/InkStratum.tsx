@@ -93,7 +93,7 @@ export function paintCommitted(canvas: HTMLCanvasElement | null, sheet: HTMLElem
   const color = dark ?? inkColor();   // what the default ink paints as here (also what a repeat paint compares)
   // the backing store reaches the LOWEST stroke (not the page's foot: 739 x 22 400 at 5 000 words, 739 x 50 458 at 12 000, allocated and cleared on every Enter): below the ink there is nothing to hold. An erase adds nothing below the ink it rubs out.
   let low = 0;
-  for (const st of strokes) { if (st.eraser) continue; for (const p of st.points) if (p.y > low) low = p.y; }
+  for (const st of strokes) { if (st.eraser) continue; for (const p of st.points) if (p.y > low) low = p.y; if (st.letter?.tail && st.letter.tail.y > low) low = st.letter.tail.y; }
   // ... and never less than the paper's visible foot (#111): the scroller's visible height, so a stroke drawn anywhere on the paper she sees shows whole
   const scale = rect.scale;
   const scroller = sheet.closest('.mode-scroll') as HTMLElement | null;

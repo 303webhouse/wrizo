@@ -1,12 +1,12 @@
 import { useSyncExternalStore } from 'react';
 import type { Gutter, ScreenShape } from '../../store/inkFrame';
-import type { Stroke, StrokeShapeKind } from '../../types';
+import type { LetterKind, Stroke, StrokeShapeKind } from '../../types';
 
 // VISUAL 1b.3 - whether Select is in her hand, and which way it catches. The INK tab sets it, the drawing reads it. Memory only: it is put down when the drawing she is on changes, and nothing is saved.
 export type SelectShape = 'box' | 'loop';
 /** `drawn`: the drawing in front of her holds ink (VISUAL 2.7, so Export can rest when there is nothing to send). */
 /** `form` (VISUAL 2.4): the shape in her hand, which a drag then draws, or `cut` (VISUAL 2.2), which a drag cuts frames with; null is freehand. `screen` and `gutter` are what frames are drawn and cut by. */
-export interface InkTool { select: boolean; shape: SelectShape; drawn: boolean; form: StrokeShapeKind | 'cut' | null; screen: ScreenShape; gutter: Gutter }
+export interface InkTool { select: boolean; shape: SelectShape; drawn: boolean; form: StrokeShapeKind | 'cut' | 'letter' | null; screen: ScreenShape; gutter: Gutter; letter: LetterKind; upright: boolean }
 
 // VISUAL 2.7 - the drawing in front of her, as the tab may ask for it: set while she can draw on it. Read only when she presses a button.
 export interface InkDrawing { sheet: () => HTMLElement | null; strokes: () => Stroke[]; selection: () => number[] }
@@ -17,7 +17,7 @@ export function holdInkDrawing(next: InkDrawing): () => void {
   return () => { if (drawing === next) { drawing = null; setInkTool({ drawn: false }); } };
 }
 
-let tool: InkTool = { select: false, shape: 'box', drawn: false, form: null, screen: 'free', gutter: 'medium' };
+let tool: InkTool = { select: false, shape: 'box', drawn: false, form: null, screen: 'free', gutter: 'medium', letter: 'speech', upright: false };
 const listeners = new Set<() => void>();
 const subscribe = (fn: () => void) => { listeners.add(fn); return () => { listeners.delete(fn); }; };
 const read = () => tool;
@@ -29,3 +29,11 @@ export function setInkTool(next: Partial<InkTool>): void {
   listeners.forEach((fn) => fn());
 }
 export function useInkTool(): InkTool { return useSyncExternalStore(subscribe, read, read); }   // a function of its own: hooks-order.mjs reads functions, and would count an arrow's hook against the one above
+
+// VISUAL 2.3 - where a new piece of lettering asks for its words: the open Sheet listens, and the drawing calls as one is made.
+let wordsDoor: ((index: number) => void) | null = null;
+export function holdWordsDoor(next: (index: number) => void): () => void {
+  wordsDoor = next;
+  return () => { if (wordsDoor === next) wordsDoor = null; };
+}
+export const askWords = (index: number): void => wordsDoor?.(index);

@@ -1755,3 +1755,13 @@ inkGutterMedium=Medium
 inkGutterWide=Wide
 # SCRIPT D7 PDF (Fable, Dec 2, 3:00 am): the prose PDF in the Publish view's Export row
 reorgPubPdf=PDF
+inkRowLettering=Lettering
+inkLetterText=Text
+inkLetterSpeech=Speech
+inkLetterThought=Thought
+inkLetterCaption=Caption
+inkLetterSound=Sound
+inkLetterLabel=Label
+inkLetterUpright=Upright
+inkLetterWords=Words
+inkLetterDone=Done

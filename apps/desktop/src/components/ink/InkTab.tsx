@@ -3,8 +3,9 @@ import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
 import { INKS, NIBS, SIZE_MAX, SIZE_MIN, TIPS, darkSheetInk, nibWidth } from '../../store/ink';
 import { isHexColour } from '../../reorg/parts';
 import { customVars, inkOn } from '../../reorg/colourScheme';
-import type { SheetShape, StrokeInk, StrokeNib, StrokeShapeKind, StrokeTip } from '../../types';
+import type { LetterKind, SheetShape, StrokeInk, StrokeNib, StrokeShapeKind, StrokeTip } from '../../types';
 import { SHEET_SHAPES } from '../../store/inkSheet';
+import { LETTER_KINDS } from '../../store/inkLetter';
 import { GUTTERS, SCREEN_SHAPES, type Gutter, type ScreenShape } from '../../store/inkFrame';
 import { SHAPE_KINDS } from '../../store/inkShape';
 import type { InkPen } from '../InkStratum';
@@ -27,13 +28,13 @@ export interface InkOpts {
   onDrawOnBoard?: () => void;
   /** VISUAL 2.1 - a Board only: make a Sheet of this shape and open it. Absent on a Page and on an open Sheet. */
   onNewSheet?: (shape: SheetShape) => void;
-  /** VISUAL 2.2 - an open Sheet only: the Frames row. */
-  frames?: boolean;
+  /** an open Sheet only: the Frames row (VISUAL 2.2) and the Lettering row (2.3). */
+  onSheet?: boolean;
   /** the sheet she is drawing on, so a chip shows the colour the stroke will have there (a dark sheet's default ink) */
   sheet?: () => Element | null;
 }
 
-type Row = 'brushes' | 'colour' | 'shapes' | 'sheets' | 'frames';
+type Row = 'brushes' | 'colour' | 'shapes' | 'sheets' | 'frames' | 'lettering';
 /** What a brush was last set to, this sitting. */
 type BrushSet = Pick<InkPen, 'nib' | 'size' | 'alpha'>;
 interface Sitting { studio: boolean; row: Row | null; recent: StrokeTip[]; byTip: Partial<Record<StrokeTip, BrushSet>>; lastHex: string | null }
@@ -66,6 +67,7 @@ let exportSitting: { open: boolean; paper: ExportPaper } = { open: false, paper:
 
 // VISUAL 2.4 - the shapes: one in her hand makes a drag draw it with the brush and ink she has; pressing it again puts it down
 const FORM_TERM: Record<StrokeShapeKind, DeskTermId> = { line: 'inkShapeLine', arrow: 'inkShapeArrow', box: 'inkShapeBox', circle: 'inkShapeCircle', frame: 'inkFrameDraw' };
+const LETTER_TERM: Record<LetterKind, DeskTermId> = { text: 'inkLetterText', speech: 'inkLetterSpeech', thought: 'inkLetterThought', caption: 'inkLetterCaption', sound: 'inkLetterSound', label: 'inkLetterLabel' };
 const GUTTER_TERM: Record<Gutter, DeskTermId> = { narrow: 'inkGutterNarrow', medium: 'inkGutterMedium', wide: 'inkGutterWide' };
 
 const SHEET_WORD: Record<SheetShape, DeskTermId> = { page: 'inkSheetPage', frame: 'inkSheetFrame', spread: 'inkSheetSpread' };
@@ -114,6 +116,15 @@ const ROWS: readonly { id: Row; term: DeskTermId; icon: React.ReactNode }[] = [
     ),
   },
   {
+    id: 'lettering', term: 'inkRowLettering',
+    icon: (
+      <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M2.5 3h11v8H8l-3.5 3v-3h-2z" />
+        <path d="M5 6h6M5 8.5h4" />
+      </svg>
+    ),
+  },
+  {
     id: 'sheets', term: 'inkRowSheets',
     icon: (
       <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" aria-hidden="true">
@@ -130,7 +141,7 @@ export function InkTab({ opts }: { opts: InkOpts }) {
   const { t } = useDeskLexicon();
   const { studio, row: openRow, recent, byTip, lastHex } = useSyncExternalStore(subscribe, read, read);
   // the open row is one setting for every ink tab: one this tab does not offer counts as none, or its Studio would list nothing
-  const rows = ROWS.filter((r) => (r.id !== 'sheets' || opts.onNewSheet) && (r.id !== 'frames' || opts.frames));
+  const rows = ROWS.filter((r) => (r.id !== 'sheets' || opts.onNewSheet) && ((r.id !== 'frames' && r.id !== 'lettering') || opts.onSheet));
   const row = rows.some((r) => r.id === openRow) ? openRow : null;
   const [brushes, setBrushes] = useState(false);
   const [custom, setCustom] = useState(false);
@@ -165,6 +176,13 @@ export function InkTab({ opts }: { opts: InkOpts }) {
     <button key={key} type="button" className="mode-tbtn wz-ink-form" {...data} aria-pressed={on} data-on={on ? 'true' : 'false'} onClick={press}>{word}</button>
   );
   const cutButton = held('cut', tool.form === 'cut', t('inkFrameCut'), () => hold('cut'), { 'data-form': 'cut' });
+  // VISUAL 2.3 - LETTERING: a kind in hand, a drag places one and its words open; pressing the one in hand puts it down. Upright stays as she left it.
+  const takeLetter = (kind: LetterKind) => {
+    if (tool.form === 'letter' && tool.letter === kind) { setInkTool({ form: null }); return; }
+    if (opts.eraserArmed) opts.onToggleEraser();
+    setInkTool({ form: 'letter', letter: kind, select: false });
+  };
+  const letters = LETTER_KINDS.map((kind) => held(kind, tool.form === 'letter' && tool.letter === kind, t(LETTER_TERM[kind]), () => takeLetter(kind), { 'data-letter': kind }));
   const dark = darkSheetInk(opts.sheet?.() ?? null);
   const chip = (ink: StrokeInk) => (dark && ink === INKS[0] ? dark : `var(--ink-${ink})`);   // the chip and the stroke never disagree
   const list = brushList(pen.tip, recent);
@@ -298,10 +316,13 @@ export function InkTab({ opts }: { opts: InkOpts }) {
             ))}
           </div>
         )}
-        {tool.form && !framing && (
+        {tool.form && !framing && tool.form !== 'letter' && (
           <div className="wz-ink-face-line wz-ink-forms" role="group" aria-label={t('inkRowShapes')}>{forms}</div>
         )}
-        {framing && opts.frames && (
+        {tool.form === 'letter' && opts.onSheet && (
+          <div className="wz-ink-face-line wz-ink-forms" role="group" aria-label={t('inkRowLettering')}>{letters}</div>
+        )}
+        {framing && opts.onSheet && (
           <div className="wz-ink-face-line wz-ink-forms" role="group" aria-label={t('inkRowFrames')}>
             {held('frame', tool.form === 'frame', t('inkFrameDraw'), () => hold('frame'), { 'data-form': 'frame' })}
             {cutButton}
@@ -362,7 +383,16 @@ export function InkTab({ opts }: { opts: InkOpts }) {
             </div>
           )}
 
-          {row === 'frames' && opts.frames && (
+          {row === 'lettering' && opts.onSheet && (
+            <div className="wz-ink-row-body" data-ink-row-body="lettering">
+              <div className="wz-ink-forms" role="group" aria-label={t('inkRowLettering')}>{letters}</div>
+              <div className="wz-ink-forms">
+                {held('upright', tool.upright, t('inkLetterUpright'), () => setInkTool({ upright: !tool.upright }), { 'data-upright': '' })}
+              </div>
+            </div>
+          )}
+
+          {row === 'frames' && opts.onSheet && (
             <div className="wz-ink-row-body" data-ink-row-body="frames">
               <div className="wz-ink-forms wz-frame-screens" role="group" aria-label={t('inkRowFrames')}>
                 {SCREEN_SHAPES.map((s) => held(s.id, tool.form === 'frame' && tool.screen === s.id, s.ratio ? s.id : t('inkFrameFree'), () => hold('frame', s.id), { 'data-screen': s.id }))}
