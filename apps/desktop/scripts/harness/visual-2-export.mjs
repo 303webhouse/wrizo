@@ -18,7 +18,7 @@ process.env.WS_FLUX3 = 'default';
 const { withHarness } = await import('../runtime-verify.mjs');
 const { presser } = await import('./visual-ink/press.mjs');
 // Machina, Flux and Arbor (its theme id is 'plateau'); every theme's run reads back the theme the page wears
-const THEMES = ['machina', 'flux', 'arbor'];
+const THEMES = ['machina', 'flux', 'plateau'];
 
 const PAGE = fs.readFileSync(new URL('./visual-ink/page.js', import.meta.url), 'utf8');
 const PAGE3 = fs.readFileSync(new URL('./visual-ink/page-1a3.js', import.meta.url), 'utf8');
