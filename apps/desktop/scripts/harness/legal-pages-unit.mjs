@@ -37,9 +37,16 @@ const NAMES = {
   L3: 'L3 plain words: short sentences, no legal words',
   L4: 'L4 no email address, web address or key-like string in the text',
   L5: 'L5 the buttons the text names are the exact words on the Settings buttons',
+  L9: 'L9 the notice names drawings and handwriting, and says what a stroke keeps (types/board.ts)',
 };
 
-function suite(factsSrc, textSrc) {
+// TRUST T4 mend 5 (Fable, Dec 3, 2:13 am): what a stroke keeps, field by field. A new field fails L9 until someone has read the notice again and named it here. `press` is VISUAL-B's (1b.1): the line's width follows her pen's pressure,
+// which is part of its look; it is allowed here before it lands, and nothing requires it.
+const STROKE_LOOK = ['eraser', 'tip', 'nib', 'ink', 'size', 'hex', 'alpha', 'press'];
+const boardSrc = srcD('types/board.ts') || '';
+const fieldsOf = (src, name) => { const m = new RegExp(`export interface ${name} \\{([\\s\\S]*?)\\n\\}`).exec(src); return m ? [...m[1].replace(/\/\/[^\n]*/g, '').matchAll(/^\s*(\w+)\??:/gm)].map((x) => x[1]) : []; };
+
+function suite(factsSrc, textSrc, typesSrc = boardSrc) {
   const R = {};
   const run = (k, fn) => { try { R[k] = fn(); } catch (e) { R[k] = { pass: false, detail: 'THREW ' + String(e.message).slice(0, 160) }; } };
   const F = load(factsSrc);
@@ -81,6 +88,14 @@ function suite(factsSrc, textSrc) {
     const p = joined(T.PRIVACY);
     return { pass: !!dl && !!del && p.includes(`"${dl}"`) && p.includes(`"${del}"`), detail: J({ dl, del }) };
   });
+  run('L9', () => {
+    const p = joined(T.PRIVACY);
+    const named = p.includes('your drawings and handwriting') && p.includes("For drawings and handwriting we keep each line's path and look, and how hard you pressed where your pen or device reports it.");
+    const point = fieldsOf(typesSrc, 'StrokePoint'); const stroke = fieldsOf(typesSrc, 'Stroke');
+    const pointOk = J([...point].sort()) === J(['p', 'x', 'y']);
+    const unnamed = stroke.filter((f) => f !== 'points' && !STROKE_LOOK.includes(f));
+    return { pass: named && pointOk && stroke.includes('points') && unnamed.length === 0, detail: J({ named, point, unnamed, strokeFields: stroke.length }) };
+  });
   return R;
 }
 
@@ -88,7 +103,7 @@ const NEW_KEYS = ['authConsentLead', 'authConsentTerms', 'authConsentAnd', 'auth
 const factsSrc = srcD('store/legalFacts.ts'); const textSrc = srcD('store/legalText.ts'); const contactSrc = srcD('store/contact.ts');
 if (!factsSrc || !textSrc || !contactSrc) {
   for (const k of Object.keys(NAMES)) ok(NAMES[k], false, 'store/legalFacts.ts, legalText.ts or contact.ts missing');
-  for (const n of ['L6 the contact: a plain address in, everything else is nothing', 'L7 the wiring: routes, consent line, Settings links, the delete box', 'L8 every new word is declared in three places and names no Write noun', 'ML1 (mutant) a legal word is flagged (LANDED)', 'ML2 (mutant) an address in the text is flagged (LANDED)', 'ML3 (mutant) a contact reader that returns whatever it is given is flagged (LANDED)', 'ML4 (mutant) the kept-days fact changed to 7 is flagged (LANDED)']) ok(n, false, 'files missing');
+  for (const n of ['L6 the contact: a plain address in, everything else is nothing', 'L7 the wiring: routes, consent line, Settings links, the delete box', 'L8 every new word is declared in three places and names no Write noun', 'ML1 (mutant) a legal word is flagged (LANDED)', 'ML2 (mutant) an address in the text is flagged (LANDED)', 'ML3 (mutant) a contact reader that returns whatever it is given is flagged (LANDED)', 'ML4 (mutant) the kept-days fact changed to 7 is flagged (LANDED)', 'ML5 (mutant) a stroke that starts keeping a new thing is flagged (LANDED)']) ok(n, false, 'files missing');
 } else {
   const R = suite(factsSrc, textSrc);
   for (const k of Object.keys(NAMES)) ok(NAMES[k], R[k].pass, R[k].detail);
@@ -126,6 +141,8 @@ if (!factsSrc || !textSrc || !contactSrc) {
   await mut('ML1 (mutant) a legal word in the text: L3 turns red (LANDED)', 'text', "'Wrizo is a place to write. This notice says", "'Wrizo is a place to write, hereinafter. This notice says", 'L3');
   await mut('ML2 (mutant) an address in the text: L4 turns red (LANDED)', 'text', "'Wrizo is a place to write. This notice says", "'Wrizo is a place to write. Write to someone@real-person.org. This notice says", 'L4');
   await mut('ML4 (mutant) the kept-days fact changed to 7: L2 turns red (LANDED)', 'facts', 'graceDays: 14', 'graceDays: 7', 'L2');
+  const grown = boardSrc.replace('points: StrokePoint[];', 'points: StrokePoint[];\n  at?: number;');
+  ok('ML5 (mutant) a stroke that starts keeping a new thing: L9 turns red (LANDED)', grown !== boardSrc && suite(factsSrc, textSrc, grown).L9.pass === false, J({ turnedRed: 'L9' }));
   // ML3 on the contact reader
   if (!contactSrc.includes('return isAddress(raw) ? raw : null;')) ok('ML3 (mutant) a contact reader that returns whatever it is given is flagged (LANDED)', false, 'mutation point not found');
   else { let rm; try { rm = await contactSuite(load(contactSrc.replace('return isAddress(raw) ? raw : null;', 'return (raw as string) ?? null;'))); } catch (e) { rm = { pass: false }; } ok('ML3 (mutant) a contact reader that returns whatever it is given is flagged: L6 turns red (LANDED)', rm.pass === false, ''); }
