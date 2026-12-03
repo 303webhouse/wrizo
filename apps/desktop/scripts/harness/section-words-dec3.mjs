@@ -32,7 +32,7 @@ await withHarness(async (app) => {
     [['sw-1', 'The ferry\\nWords.'], ['sw-2', 'The flood\\nMore words here.'], ['sw-3', 'The orchard\\nLast.']].forEach(([id, text], i) => W.wrizoCreateJournalPage({ id, text, createdAt: '2026-04-0' + (i + 1) + 'T00:00:00.000Z', source: 'page', origin: 'project', projectId: p.id, orderIndex: i }));
     const q = W.wrizoCreateProject('A paper');
     W.wrizoCreateJournalPage({ id: 'sw-title', text: '>> \\n\\n>< ${LONG}\\n>< by\\n>< Ada Marsh', createdAt: '2026-04-05T00:00:00.000Z', source: 'page', origin: 'project', projectId: q.id, orderIndex: 0 });
-    W.wrizoPatchEntry('sw-title', { pageSettings: { template: 'title' } });
+    W.wrizoPatchEntry('sw-title', { pageSettings: { margins: 'normal', lineSpacing: 1.6, pageNumbers: { on: false, placement: 'bottom-center' }, headers: { on: false, text: '' }, footers: { on: false, text: '' }, template: 'title' } });
     W.wrizoFlushNow(); return true; })()`);
 
   for (const [theme, name] of THEMES) {
@@ -54,7 +54,7 @@ await withHarness(async (app) => {
     const counted = Number((/^About ([\d,]+) words?$/.exec(t?.hint || '') || [])[1]?.replace(/,/g, ''));
     ok(`T1 [${name}]: the empty word line offers the page's own count, not "About 0 words"`, !!t && counted > 0 && Math.abs(counted - words) <= 6, { hint: t?.hint, words });
     ok(`T2 [${name}]: a long title wraps inside the sheet, all of it in sight`, !!t && t.value === LONG && t.wraps && t.inside && t.height >= t.line * 2, t);
-    await ev("(() => { const e = document.querySelector('.wz-title-sheet [data-field=\"title\"]'); e.focus(); e.setSelectionRange(e.value.length, e.value.length); return true; })()");
+    await ev("(() => { const e = document.querySelector('.wz-title-sheet [data-field=\"title\"]'); if (!e) return false; e.focus(); e.setSelectionRange(e.value.length, e.value.length); return true; })()");
     for (const type of ['rawKeyDown', 'char', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13, text: type === 'char' ? '\r' : undefined });
     await sleep(400);
     const after = await ev(TITLE);
