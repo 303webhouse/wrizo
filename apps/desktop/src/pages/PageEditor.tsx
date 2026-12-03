@@ -38,6 +38,8 @@ import { isTitlePageText } from '../store/titlePage';
 import { TitlePageSheet } from '../components/TitlePageSheet';
 import { useWayBack } from '../components/useWayBack';
 import { takePartFocus } from '../reorg/partFocus';
+import { BackBox } from '../reorg/BackBox';
+import { notePlace } from '../store/lastPlaces';
 import { setCaretOffset, setSelectionOffsets, getCaretOffset, getSelectionOffsets, rangeFromPlainOffsets } from '../store/caretOffset';
 import { endOpenSettles, openCaret } from '../store/caretInView';
 import type { Stroke } from '../types';
@@ -1477,7 +1479,13 @@ function PageEditorView({ id }: { id: string }) {
                   <button type="button" role="tab" aria-selected="true" className="sprint-toggle-btn active" onClick={() => { flush(); flushNow(); navigate(`/project/${project.id}`); }}>{lexMany('page')}</button>
                 </div>
               )}
-              {fromBoard && (
+              {fromBoard && reorgTop && (
+                // A2: under the new rail the words are a square arrow box with a card (reorg/BackBox.tsx); what a press does is unchanged
+                <BackBox words={openedByTemplate ? `‹ ${dt('templateOpenedNewBack')}` : fromBoardTitle ? `‹ Back to ${fromBoardTitle}` : '‹ Back to the board'}
+                  name={fromBoardTitle || dt('backBoxBoard')} here={id} hereName={pageTitle} to={fromBoard} leave={() => { flush(); flushNow(); }} onBack={() => { flush(); flushNow(); navigate(`/page/${fromBoard}`); }}
+                  buttonRef={fromStepLabel ? glowStepChip : undefined} step={!!fromStepLabel} stepTitle={fromStepLabel ?? undefined} ariaLabel={openedByTemplate && fromBoardTitle ? `Back to ${fromBoardTitle}` : undefined} />
+              )}
+              {fromBoard && !reorgTop && (
                 /* W5 - a page born from a step (data-return-chip="step"): ONE glow on the chip as the page opens (store/deckRewards.ts celebrateReturnChip: once per element, still under reduced motion / Ambiance 0). */
                 <button type="button" ref={fromStepLabel ? glowStepChip : undefined} className="btn-quiet wz-back-to-board" data-return-chip={fromStepLabel ? 'step' : undefined} title={fromStepLabel ?? undefined}
                   aria-label={openedByTemplate && fromBoardTitle ? `Back to ${fromBoardTitle}` : undefined} onClick={() => { flush(); flushNow(); navigate(`/page/${fromBoard}`); }}>
@@ -1653,6 +1661,8 @@ function PageEditorView({ id }: { id: string }) {
 // itself is still AB2).
 export function PageEditor() {
   const { id } = useParams<{ id: string }>();
+  // A2: where she has been this session, for the back box's "Last places" (store/lastPlaces.ts; in memory only)
+  useEffect(() => { if (id) notePlace(id); }, [id]);
   if (!id) return <Navigate to="/" replace />;
   const entry = getJournalEntry(id);
   if (entry?.pageType === 'board') return <BoardEditor key={id} id={id} />;

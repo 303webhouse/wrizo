@@ -1637,3 +1637,7 @@ tutorSavedNote=Saved.
 tutorYouName=You
 # POLISH D8 (PANEL, Nick, Dec 1, 2:10 pm): Settings' "Rail names" switch
 settingsRailNames=Rail names
+# POLISH item 4 (Nick, Dec 2, A2): the back box's card
+backBoxTo=Back to {name}
+backBoxLast=Last places
+backBoxBoard=the board
