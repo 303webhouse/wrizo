@@ -1,5 +1,5 @@
 // THE INK STUDIO, SLICE 1b.2 - MANY-STEP UNDO AND REDO FOR DRAWING (Fable, Dec 2, 2:08 pm: "many-step Undo and Redo for drawing, apart from her words' Undo; a stack of
-// changes for the sitting, nothing saved"). Two buttons where the one arrow stood; no keys.
+// changes for the sitting, nothing saved"). Two buttons where the one arrow stood (keys came with 2.8).
 //   U1  three strokes, then Undo three times: 2, 1, 0 strokes, each step saved as drawn
 //   U2  Redo three times: the three strokes return, point for point
 //   U3  a new stroke after an Undo empties Redo
@@ -100,10 +100,16 @@ await withHarness(async (app) => {
 
   const text = await run(app, `return window.__vi3.entry(${JSON.stringify(id)}).text;`);
   const n7 = (await strokes()).length;
-  await app.cdp('Input.dispatchKeyEvent', { type: 'rawKeyDown', modifiers: 2, windowsVirtualKeyCode: 90, key: 'z', code: 'KeyZ' });
-  await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', modifiers: 2, windowsVirtualKeyCode: 90, key: 'z', code: 'KeyZ' });
-  await sleep(600);
-  ok('U7 apart from her words: her text is as it was, and Ctrl+Z in INK changes no stroke (no key does this)', text === WORDS && (await strokes()).length === n7, { text, n7 });
+  // PARKED 2026-12-03 (VISUAL 2.8, Fable 4:19 pm: Ctrl+Z and Ctrl+Shift+Z are the drawing's while the pen is on and no text holds the caret). The lines as they stood, verbatim:
+  //  await app.cdp('Input.dispatchKeyEvent', { type: 'rawKeyDown', modifiers: 2, windowsVirtualKeyCode: 90, key: 'z', code: 'KeyZ' });
+  //  await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', modifiers: 2, windowsVirtualKeyCode: 90, key: 'z', code: 'KeyZ' });
+  //  await sleep(600);
+  //  ok('U7 apart from her words: her text is as it was, and Ctrl+Z in INK changes no stroke (no key does this)', text === WORDS && (await strokes()).length === n7, { text, n7 });
+  const ctrlZ = async (shift) => { const k = { modifiers: shift ? 10 : 2, windowsVirtualKeyCode: 90, key: shift ? 'Z' : 'z', code: 'KeyZ' }; await app.cdp('Input.dispatchKeyEvent', { type: 'rawKeyDown', ...k }); await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', ...k }); await sleep(600); };
+  await ctrlZ(false);
+  const k1 = (await strokes()).length;
+  await ctrlZ(true);
+  ok('U7 [successor, 2.8]: apart from her words: Ctrl+Z in INK steps back one stroke and Ctrl+Shift+Z brings it, her text as it was', text === WORDS && k1 === n7 - 1 && (await strokes()).length === n7, { text, n7, k1 });
 
   const keys = await app.evalJs("Object.keys(localStorage).filter((k) => /undo|redo|history|step/i.test(k)).join()");
   await app.evalJs('window.wrizoFlushNow && window.wrizoFlushNow()');
