@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { UPPERCASE_TYPES, widthChFor } from '../../store/scriptMetrics';
 import { wrapToLines } from '../../store/scriptLedger';
 import { type Placed } from '../../store/scriptPaginate';
@@ -85,10 +85,16 @@ export function ActiveScriptElement({
   const lockRef = useRef(forwardLock);
   lockRef.current = forwardLock;
 
+  // her words are on the line before it is first painted (as an effect they came a frame late: the line stood blank, seen on a Section switch). Everything else a new line does stays in the effect below
+  useLayoutEffect(() => {
+    const node = nodeRef.current;
+    if (node) { if (forward) paintRuns(node, runsRef.current); else node.textContent = seed; }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   useEffect(() => {
     const node = nodeRef.current;
     if (!node) return;
-    if (forward) paintRuns(node, runsRef.current); else node.textContent = seed;
     if (!quietMount?.current) {
       // clause 1 of the vertical policy: focus never scrolls the page [ScriptEditor §3]
       node.focus({ preventScroll: true });
