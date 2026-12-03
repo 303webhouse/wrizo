@@ -11,6 +11,7 @@
 //   L11 the notice says sign-out asks the browser to forget its kept copies (it asks; not every browser obeys), and both sign-out routes of the server really send the header that asks it
 //   L12 every table that holds her rows (accountTables.ts) has words in the notice: a new table fails until someone has read the notice and named it here
 //   L13 the file store's words (Fable accepted the five, Dec 3, 7:08 am), tied to the code: what is kept of a file, that the three kinds of picture are redrawn before they are sent, that an unsent one waits, and that the download holds the files
+//   L14 the sweep sentence (Fable, Dec 3, 12:06 pm), tied to the code: a file nothing of hers points to is removed after a week (SWEEP_AFTER_DAYS is 7, the sweep deletes only what has been unnamed that long and still is, and the daily job runs it)
 // Mutants (each asserted to have LANDED and to turn its own check red): ML1 a legal word in the text; ML2 an address in the text; ML3 a contact reader that returns whatever it is given; ML4 the kept-days fact changed to 7.
 // Run: node scripts/harness/legal-pages-unit.mjs   (from apps/desktop)
 import fs from 'node:fs';
@@ -45,7 +46,13 @@ const NAMES = {
   L11: 'L11 the notice says sign-out asks the browser to forget its kept copies, and both of the server\'s sign-outs ask it',
   L12: 'L12 every table that holds her rows has words in the notice (accountTables.ts)',
   L13: 'L13 the notice says what is kept of a file, how a picture is redrawn, that an unsent one waits, and that the download holds her files',
+  L14: 'L14 the notice says a file nothing of hers points to is removed after about a week, and the sweep does just that',
 };
+// TRUST (Fable, Dec 3, 12:06 pm): the sweep sentence, his words.
+const SWEEP_WORDS = 'A file that nothing of yours points to any more is removed after about a week.';
+const filesServerSrc = srcR('apps/server/src/files.ts') || '';
+const fileRoutesSrc = srcR('apps/server/src/fileRoutes.ts') || '';
+const purgeJobSrc = srcR('apps/server/src/accountPurgeJob.ts') || '';
 // TRUST (Fable, Dec 3, 7:08 am): the words for the file store. A new table, a new column on stored_files, or a picture kind that is not redrawn fails here until the notice is read again.
 const ACCOUNT_TABLE_WORDS = {
   users: 'Your account:', projects: 'your drafts, boards and plans', story_plans: 'your drafts, boards and plans', drafts: 'your drafts, boards and plans',
@@ -82,7 +89,7 @@ const STROKE_LOOK = ['eraser', 'tip', 'nib', 'ink', 'size', 'hex', 'alpha', 'pre
 const boardSrc = srcD('types/board.ts') || '';
 const fieldsOf = (src, name) => { const m = new RegExp(`export interface ${name} \\{([\\s\\S]*?)\\n\\}`).exec(src); return m ? [...m[1].replace(/\/\/[^\n]*/g, '').matchAll(/^\s*(\w+)\??:/gm)].map((x) => x[1]) : []; };
 
-function suite(factsSrc, textSrc, typesSrc = boardSrc, schemaSrc = migrateSrc, logoutSrc = authSrc, listSrc = tablesSrc, coreSrc = filesCoreSrc) {
+function suite(factsSrc, textSrc, typesSrc = boardSrc, schemaSrc = migrateSrc, logoutSrc = authSrc, listSrc = tablesSrc, coreSrc = filesCoreSrc, daysSrc = filesServerSrc) {
   const R = {};
   const run = (k, fn) => { try { R[k] = fn(); } catch (e) { R[k] = { pass: false, detail: 'THREW ' + String(e.message).slice(0, 160) }; } };
   const F = load(factsSrc);
@@ -167,6 +174,15 @@ function suite(factsSrc, textSrc, typesSrc = boardSrc, schemaSrc = migrateSrc, l
     };
     return { pass: unsaid.length === 0 && Object.values(code).every(Boolean), detail: J({ unsaid: unsaid.length, code }) };
   });
+  run('L14', () => {
+    const said = joined(T.PRIVACY).includes(SWEEP_WORDS);
+    const code = {
+      days: /export const SWEEP_AFTER_DAYS = 7;/.test(daysSrc),
+      sweeps: fileRoutesSrc.includes('where f.unnamed_since < now() - make_interval(days => $1) and not ${isNamed}`, [SWEEP_AFTER_DAYS]'),
+      daily: /sweepUnnamedFiles\(\)/.test(purgeJobSrc) && /setInterval\(run, DAY_MS\)/.test(purgeJobSrc),
+    };
+    return { pass: said && Object.values(code).every(Boolean), detail: J({ said, code }) };
+  });
   return R;
 }
 
@@ -224,6 +240,8 @@ if (!factsSrc || !textSrc || !contactSrc) {
   ok('ML9 (mutant) a picture sent without being redrawn: L13 turns red (LANDED)', raw !== filesCoreSrc && suite(factsSrc, textSrc, boardSrc, migrateSrc, authSrc, tablesSrc, raw).L13.detail.includes('"redrawn":false'), J({ turnedRed: 'L13' }));
   const wide = migrateSrc.replace('unnamed_since timestamptz,', 'unnamed_since timestamptz,\n       taken_at text,');
   ok('ML10 (mutant) a file that starts keeping a new thing: L13 turns red (LANDED)', wide !== migrateSrc && suite(factsSrc, textSrc, boardSrc, wide).L13.detail.includes('"columns":false'), J({ turnedRed: 'L13' }));
+  const slow = filesServerSrc.replace('export const SWEEP_AFTER_DAYS = 7;', 'export const SWEEP_AFTER_DAYS = 30;');
+  ok('ML11 (mutant) a sweep that waits a month: L14 turns red (LANDED)', slow !== filesServerSrc && suite(factsSrc, textSrc, boardSrc, migrateSrc, authSrc, tablesSrc, filesCoreSrc, slow).L14.detail.includes('"days":false'), J({ turnedRed: 'L14' }));
   // ML3 on the contact reader
   if (!contactSrc.includes('return isAddress(raw) ? raw : null;')) ok('ML3 (mutant) a contact reader that returns whatever it is given is flagged (LANDED)', false, 'mutation point not found');
   else { let rm; try { rm = await contactSuite(load(contactSrc.replace('return isAddress(raw) ? raw : null;', 'return (raw as string) ?? null;'))); } catch (e) { rm = { pass: false }; } ok('ML3 (mutant) a contact reader that returns whatever it is given is flagged: L6 turns red (LANDED)', rm.pass === false, ''); }
