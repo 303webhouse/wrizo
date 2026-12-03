@@ -43,9 +43,9 @@ await withHarness(async (app) => {
   await app.reload();
   await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'Desk' });
   try { await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 }); } catch { /* the checks record what follows */ }
-  await app.waitFor("typeof window.wrizoCreateJournalPage === 'function' && !!window.wrizoDocSettings && !!window.wrizoTheme", { label: 'the seams' });
+  await app.waitFor("typeof window.wrizoCreateJournalPage === 'function' && !!window.wrizoParts && !!window.wrizoDocSettings && !!window.wrizoTheme", { label: 'the seams' });
   await app.evalJs("window.wrizoTheme.set('machina'); null");
-  await app.evalJs(`(() => { for (const id of ${q(IDS)}) { window.wrizoCreateJournalPage({ id, text: '', createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'loose' }); window.wrizoPatchEntry(id, { pageSettings: { template: 'title', name: 'Title Page' } }); }
+  await app.evalJs(`(() => { for (const id of ${q(IDS)}) { window.wrizoCreateJournalPage({ id, text: '', createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'loose' }); window.wrizoParts.setPartTemplate(id, 'title'); window.wrizoParts.renamePart(id, 'Title Page'); }
     window.wrizoDocSettings.set('tt-apa', { styleGuide: 'apa' }); window.wrizoDocSettings.set('tt-ap', { styleGuide: 'ap' }); window.wrizoFlushNow(); return null; })()`);
 
   await open(app, 'tt-none');
