@@ -2,6 +2,7 @@
 // A saved Draft or Revise is restored; everything else opens in Draft. Every page here is opened through a real door on the redesign (?reorg=1) at 1366 x 768:
 // a row of the Docs pop-out's Recent list, a Search hit, and a pin on the rail. For an opening from a list this replaces the Journal rule of Nov 30;
 // a return (the return chip) and a reload are not list openings and are read here as controls.
+// Fable, Dec 2, 11:14 pm: on every road a Page with a row opens in its saved stage, and with none saved in Draft; the old defaults stay only for a page with no row yet.
 //
 //   L1  [Docs] a Journal page with no saved stage opens in Draft, and Draft is then its saved stage
 //   L2  [Docs] a Journal page she left in Free Write opens in Draft
@@ -11,8 +12,12 @@
 //   L6  [Search] a hit on a Journal page she left in Free Write opens in Draft
 //   L7  [Pin] a pinned page she left in Free Write opens in Draft
 //   L8  Free Write still starts when she chooses it, and the return chip brings her back to it (control)
-//   L9  a reload is not a list opening: the Journal page keeps the Nov 30 rule (control)
+//   L9  a reload restores her saved stage: a Journal page left in Draft stays there
 //   L10 not a word of any stored page changed
+//   L11 a reload of a Page with no saved stage opens in Draft: Journal, loose and manuscript
+//   L12 a reload of a page she left in Free Write comes back in Free Write (control)
+//   L13 [New] a brand-new Journal page, no row yet, opens in Free Write
+//   L14 once it has words, a reload keeps it in Free Write
 //
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/list-open-draft.mjs
 import { withHarness } from '../runtime-verify.mjs';
@@ -23,7 +28,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const q = (s) => JSON.stringify(s);
 
-const TEXTS = "(JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]')).filter((e) => e.source === 'page').map((e) => [e.id, e.text]).sort()";
+// the seeded pages only: L13 and L14 make one of their own
+const TEXTS = "(JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]')).filter((e) => e.source === 'page' && e.id.startsWith('lo-')).map((e) => [e.id, e.text]).sort()";
 const STAGE = "[...document.querySelectorAll('.reorg-top .desk-mode-tab[aria-selected=\"true\"]')].map((b) => b.getAttribute('data-mode-key'))";
 const click = (sel) => `(() => { const b = document.querySelector(${q(sel)}); if (!b || b.disabled) return false; b.click(); return true; })()`;
 const saved = (id) => `localStorage.getItem(${q(`wrizo-mode-page-${id}`)})`;
@@ -76,6 +82,7 @@ await withHarness(async (app) => {
     page('lo-jfree', 'A journal page about marmalade.', { origin: 'journal' });
     page('lo-jrev', 'A journal page under revision.', { origin: 'journal' });
     page('lo-loose', 'A loose page.', { origin: 'loose' });
+    page('lo-man', 'A manuscript page.', { origin: 'project', projectId: p.id, orderIndex: 2, pageType: 'manuscript' });
     W.wrizoFlushNow();
     return true;
   })()`);
@@ -136,16 +143,53 @@ await withHarness(async (app) => {
   const chipped = { stage: await app.evalJs(STAGE), hash: await app.evalJs('location.hash') };
   ok('L8 Free Write still starts when she chooses it, and the return chip brings her back to it', l8a.pressed === true && same(chose, ['freewrite']) && chip === true && chipped.hash.includes('lo-jfree') && same(chipped.stage, ['freewrite']), { chose, chip, chipped });
 
-  // CONTROL: a reload is not a list opening
-  await app.evalJs(`${keep('lo-jnew', 'drafting')}; history.replaceState(null, '', '/?reorg=1#/page/lo-jnew'); null`);
+  // a reload of a page, at the stage this device has saved for it (or none)
+  const reloadAt = async (id, stage) => {
+    await app.evalJs(`${keep(id, stage)}; history.replaceState(null, '', '/?reorg=1#/page/${id}'); null`);
+    await app.reload();
+    await app.waitFor("!!document.querySelector('.reorg-top')", { label: 'the reloaded page', timeout: 20000 }).catch(() => {});
+    await sleep(1200);
+    return app.evalJs(STAGE);
+  };
+  // PARKED, NOT DELETED (FIX, Dec 2; Fable's order of 11:14 pm: a Page with a row opens in its saved stage, or Draft, on every road). The old lines, verbatim, then the successor.
+  //>  // CONTROL: a reload is not a list opening
+  //>  await app.evalJs(`${keep('lo-jnew', 'drafting')}; history.replaceState(null, '', '/?reorg=1#/page/lo-jnew'); null`);
+  //>  await app.reload();
+  //>  await app.waitFor("!!document.querySelector('.reorg-top')", { label: 'the reloaded page', timeout: 20000 }).catch(() => {});
+  //>  await sleep(1200);
+  //>  const reloaded = await app.evalJs(STAGE);
+  //>  ok('L9 a reload is not a list opening: the Journal page keeps the Nov 30 rule', same(reloaded, ['freewrite']), { reloaded });
+  const reloaded = await reloadAt('lo-jnew', 'drafting');
+  ok('L9 [successor] a reload restores her saved stage: a Journal page left in Draft stays there', same(reloaded, ['draft']), { reloaded });
+  const bare = { journal: await reloadAt('lo-jnew', null), loose: await reloadAt('lo-loose', null), manuscript: await reloadAt('lo-man', null) };
+  ok('L11 a reload of a Page with no saved stage opens in Draft: Journal, loose and manuscript', same(bare, { journal: ['draft'], loose: ['draft'], manuscript: ['draft'] }), bare);
+  const free = await reloadAt('lo-jfree', 'journal');
+  ok('L12 a reload of a page she left in Free Write comes back in Free Write', same(free, ['freewrite']), { free });
+
+  // A BRAND-NEW PAGE has no row yet: New Doc's Blank, from a Journal page
+  await viaDocs(app, 'lo-jrev', 'drafting');
+  await openDocs(app);
+  const pressedNew = await app.evalJs(click('[data-new-kind="blank"]'));
+  await app.waitFor("location.hash.includes('/page/new')", { label: 'the new page', timeout: 10000 }).catch(() => {});
+  await sleep(1500);
+  const born = { pressed: pressedNew, hash: await app.evalJs('location.hash'), stage: await app.evalJs(STAGE) };
+  ok('L13 [New] a brand-new Journal page, no row yet, opens in Free Write', born.pressed === true && born.hash.includes('origin=journal') && same(born.stage, ['freewrite']), born);
+  await app.evalJs("(() => { const e = document.querySelector('.forward-only-editor'); if (e) e.focus(); return !!e; })()");
+  await app.typeKeys('Fresh words');
+  await sleep(1500);
+  await app.evalJs('window.wrizoFlushNow(); null');
+  const bornHash = await app.evalJs('location.hash');
+  await app.evalJs("history.replaceState(null, '', '/?reorg=1' + location.hash); null");
   await app.reload();
-  await app.waitFor("!!document.querySelector('.reorg-top')", { label: 'the reloaded page', timeout: 20000 }).catch(() => {});
+  await app.waitFor("!!document.querySelector('.reorg-top')", { label: 'the born page', timeout: 20000 }).catch(() => {});
   await sleep(1200);
-  const reloaded = await app.evalJs(STAGE);
-  ok('L9 a reload is not a list opening: the Journal page keeps the Nov 30 rule', same(reloaded, ['freewrite']), { reloaded });
+  const kept = { was: bornHash, hash: await app.evalJs('location.hash'), stage: await app.evalJs(STAGE) };
+  ok('L14 once it has words, a reload keeps it in Free Write', !kept.hash.includes('/page/new') && kept.hash.includes('/page/') && same(kept.stage, ['freewrite']), kept);
 
   const after = await app.evalJs(TEXTS);
-  ok('L10 not a word of any stored page changed', same(before, after) && before.length === 6, { before: before.length, after: after.length });
+  // PARKED, NOT DELETED (FIX, Dec 2; Fable's order of 11:14 pm: a Page with a row opens in its saved stage, or Draft, on every road). The old lines, verbatim, then the successor.
+  //>  ok('L10 not a word of any stored page changed', same(before, after) && before.length === 6, { before: before.length, after: after.length });
+  ok('L10 [successor] not a word of any seeded page changed', same(before, after) && before.length === 7, { before: before.length, after: after.length });
 });
 
 let bad = 0;
