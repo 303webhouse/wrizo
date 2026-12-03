@@ -3,7 +3,8 @@
 //   V2  the page's scrollbar rests unseen, shows when the page scrolls, and goes again;
 //   V3  the Themes panel carries Nomad's three rows; "Stars and walk" off takes the sky away and on brings it back, and the old progress style is not touched;
 //   V4  "At the goal" keeps the calm down when her pointer leaves the page; "Pointer away" lifts it;
-//   V5  "Look up" waits for a finished goal, then plays it again.
+//   V5  "Look up" waits for a finished goal, then plays it again;
+//   V6  no door lies over the open Themes panel.
 // Run: node scripts/harness/nomad-s3c-live.mjs   (from apps/desktop, dist-web built; a box turn on the box, or the harness job on Actions)
 import { withHarness } from '../runtime-verify.mjs';
 
@@ -57,6 +58,16 @@ await withHarness(async (app) => {
   const back = await app.evalJs("!!document.querySelector('.nomad-sky')");
   ok('V3 the three rows are there; "Stars and walk" off takes the sky away and on brings it back, the old progress style untouched', rows.length === 3 && offed && gone && back && before === after, JSON.stringify({ rows, gone, back, before, after }));
 
+  // V6: found in the S3c frames - the doors were drawn over the open Themes panel, on its switches (they stepped aside for the Front and Back menus only)
+  await openPanel();
+  const over = await app.evalJs(`(() => {
+    const p = document.querySelector('.wz-cascade-panel'); if (!p) return null;
+    const r = p.getBoundingClientRect();
+    const doors = [...document.querySelectorAll('.nomad-door')].map((d) => d.getBoundingClientRect());
+    return { doors: doors.length, over: doors.filter((b) => b.right > r.left && b.left < r.right && b.bottom > r.top && b.top < r.bottom).length };
+  })()`);
+  ok('V6 no door lies over the open Themes panel', !!over && over.doors > 0 && over.over === 0, JSON.stringify(over));
+
   // V5, first half: nothing finished yet
   const waits = await app.evalJs("(() => { const b = document.querySelector(\"[data-tc-row='lookUp'] button\"); return b ? b.disabled : null; })()");
 
@@ -99,5 +110,5 @@ await withHarness(async (app) => {
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.detail ? `  [${c.detail}]` : ''}`);
 const passed = checks.filter((c) => c.pass).length;
-console.log(passed === checks.length && checks.length === 5 ? 'NOMAD-S3C-LIVE VERIFY: PASS (5 checks)' : `NOMAD-S3C-LIVE VERIFY: FAIL (${checks.length - passed} of ${checks.length})`);
-process.exit(passed === checks.length && checks.length === 5 ? 0 : 1);
+console.log(passed === checks.length && checks.length === 6 ? 'NOMAD-S3C-LIVE VERIFY: PASS (6 checks)' : `NOMAD-S3C-LIVE VERIFY: FAIL (${checks.length - passed} of ${checks.length})`);
+process.exit(passed === checks.length && checks.length === 6 ? 0 : 1);

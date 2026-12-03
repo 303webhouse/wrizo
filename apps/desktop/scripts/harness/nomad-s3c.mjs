@@ -6,6 +6,7 @@
 //   C1-C2  "Look up" lifts the calm in either mode, and a pointer moving over the page does not cut the reveal short; her writing does
 //   K1     a footprint is never pressed onto the word count
 //   B1-B2  the page's scrollbar shows only while she scrolls, hovers on it or drags it, and never while she writes
+//   D1     the doors step aside for the rail's pop-out panels (Themes among them), at once, as they do for the Front and Back menus
 //   MUT    mutants each turn their own line red.
 // Run: node apps/desktop/scripts/harness/nomad-s3c.mjs  ->  "NOMAD-S3C VERIFY: PASS (n checks)" or "NOMAD-S3C VERIFY: FAIL (x of n)".
 import fs from 'node:fs';
@@ -100,6 +101,12 @@ const on = rules.findIndex((r) => /\.mode-scroll\[data-arbor2-sb='on'\]$/.test(r
 const writing = rules.findIndex((r) => /data-wz-writing='true'/.test(r.sel) && /\.mode-scroll$/.test(r.sel) && /transparent/.test(r.body));
 ok('B1 the scrollbar rests unseen and shows while she scrolls, hovers on it or drags it (the app\'s one reveal, started for Nomad)', rest >= 0 && on > rest && /mountScrollReveal\(\)/.test(mount), JSON.stringify({ rest, on }));
 ok('B2 it never shows while she writes: that rule weighs the same as the "on" rule, so it stands after it', writing > on && on >= 0, JSON.stringify({ on, writing }));
+
+// ================= D: THE DOORS AND THE PANELS =================
+const doorsSrc = read('nomad/DoorsLayer.tsx') ?? '';
+const aside = (src) => { const s = strip(src); return s.includes("shown('.wz-cascade-panel')") && s.includes("document.addEventListener('wz-rail-popout'") && s.includes("document.removeEventListener('wz-rail-popout'"); };
+ok('D1 the doors step aside for the rail\'s pop-out panels, at once (the app says when one changes)', aside(doorsSrc));
+ok('MUT3 doors that know only the Front and Back menus turn D1 red', !aside(doorsSrc.replace("shown('.wz-cascade-panel')", 'null')));
 
 const failed = results.filter((r) => !r.pass);
 console.log(failed.length ? `NOMAD-S3C VERIFY: FAIL (${failed.length} of ${results.length})` : `NOMAD-S3C VERIFY: PASS (${results.length} checks)`);
