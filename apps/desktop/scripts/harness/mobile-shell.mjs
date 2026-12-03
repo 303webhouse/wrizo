@@ -10,6 +10,8 @@
 //   OUT    a waiting note is gone after sign-out at the desk, and after another account signs in
 //   WRITE  (Fable, Dec 2, 12:56 pm: Write on the phone) a Write door opens a bare editor (Back, Done, her words); what she types is on the phone at once and nothing of it reaches the account while she writes;
 //          closed mid-writing it goes to the Journal when it next opens; Done makes one Journal Page of exactly her words; an emptied page leaves nothing
+//   DRESS  (Fable, Dec 1, 8:55 pm: the Arbor and Flux dress; Nick, Dec 3: "follow my desk") the phone wears Arbor's and Flux's colours and faces, words still 4.5:1; the theme comes from the account fact the desk
+//          saves (deskTheme), kept for no signal, never written by the phone; with no theme known it keeps Machina's dress
 //   DESK   (Fable, Dec 1, 8:55 pm: Send to Desk) the Desk's On Your Desk row names the Doc she was last working in; its Send To lists that Doc's own Boards, and a note lands as a Card on the one she picks, once
 //   LOOK   (Fable, Nov 28) the test version Nick approved: Machina's dark blue-black bars and room, the light page in Lora, Plex Sans and Plex Mono, brass only for her choice (never a fill),
 //          the big light + with no word, doors with a word and an icon, the light room by the phone's own setting; Arbor's companion says Canvas as its desk does
@@ -34,7 +36,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ---- the stand-in account ----------------------------------------------------------------------------------------------------------------------------------
 const COLLECTIONS = ['projects', 'storyPlans', 'sessions', 'drafts', 'journalEntries', 'drawers'];
-const A = { who: 'main', offline: false, asked: 0, wholeReads: 0, tick: 0, rows: Object.fromEntries(COLLECTIONS.map((c) => [c, new Map()])), rail: null };
+const A = { who: 'main', offline: false, asked: 0, wholeReads: 0, tick: 0, rows: Object.fromEntries(COLLECTIONS.map((c) => [c, new Map()])), rail: null, prefs: null, prefsPuts: 0 };
 const stamp = () => new Date(Date.now() + (A.tick++ % 50)).toISOString();
 const put = (coll, row) => A.rows[coll].set(row.id, { row: JSON.parse(JSON.stringify(row)), at: stamp() });
 const rows = (coll) => [...A.rows[coll].values()].map((v) => v.row);
@@ -83,6 +85,11 @@ function serve() {
     }
     if (p.startsWith('/api/card-held/')) { A.asked += 1; const id = p.slice('/api/card-held/'.length); return A.who ? send(res, 200, { held: rows('journalEntries').some((r) => r.id === id || (r.boxes || []).some((x) => x.id === id)) }) : send(res, 401, { error: 'unauthorized' }); }
     if (p === '/api/rail') return req.method === 'GET' ? send(res, 200, { rail: A.rail }) : send(res, 200, { rail: A.rail });
+    if (p === '/api/prefs') {   // the account's preferences: kept as given, every PUT counted
+      if (!A.who) return send(res, 401, { error: 'unauthorized' });
+      if (req.method === 'PUT') { A.prefs = JSON.parse(body || '{}').prefs ?? null; A.prefsPuts += 1; }
+      return send(res, 200, { prefs: A.prefs });
+    }
     if (p.startsWith('/api/')) return send(res, 404, { error: 'not found' });
     let file = path.join(DIST, p);
     if (!file.startsWith(DIST)) { res.writeHead(404); return res.end(); }
@@ -186,6 +193,10 @@ try {
     // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the original, verbatim:
     // ok('DESKWORDS in Arbor: Plan, Grafts, No Section yet', inArbor === 'Plan · Grafts · No Section yet', inArbor);
     ok('DESKWORDS in Arbor: The Plan, Sources, No Section yet', inArbor === 'The Plan · Sources · No Section yet', inArbor);
+
+    // SUPERSEDED (Fable, Dec 1, 8:55 pm: the Arbor and Flux dress; Nick, Dec 3: the phone follows her desk's theme). Until now the LOOK checks below ran with Arbor chosen (the last DESKWORDS step) and expected
+    // Machina's colours there ("Machina's dress, for every theme"). Arbor and Flux have their own now (DRESS, below), so the same checks, unchanged, run with Machina chosen.
+    await docSays('machina');
 
     // LOOK (Fable, Nov 28, 3:27 pm): as the test version draws it
     const BRASS = 'rgb(255, 152, 0)';
@@ -432,6 +443,112 @@ try {
     }
     await goto('#/desk');
 
+    // ---- DRESS (Fable, Dec 1, 8:55 pm; Nick, Dec 3: follow my desk) -------------------------------------------------------------------------------------------------
+    {
+      const dressNow = () => js("document.documentElement.getAttribute('data-dress')");
+      const bg = (sel) => js(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); return e ? getComputedStyle(e).backgroundColor : null; })()`);
+      const wears = (dress) => until(`document.documentElement.getAttribute('data-dress') === '${dress}'`, `the ${dress} dress`, 10000);
+      // a fresh open: `key` is the phone's own theme key (or none), `account` the theme the account holds (or none)
+      const openAs = async ({ key = null, account = null }) => {
+        A.prefs = account ? { deskTheme: { id: account, at: stamp() } } : null;
+        await js(key ? `localStorage.setItem('wrizo-theme', '${key}')` : "localStorage.removeItem('wrizo-theme')");
+        await goto('#/desk'); await reload(); await until("document.querySelector('.mc-bar')", 'the companion'); await sleep(900);
+      };
+      // every piece of text on the screen against what is behind it
+      const faint = () => js(`(() => {
+        const lum = (c) => { const m = c.match(/[0-9.]+/g).map(Number); const f = (v) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }; return 0.2126 * f(m[0]) + 0.7152 * f(m[1]) + 0.0722 * f(m[2]); };
+        const behind = (e) => { for (; e; e = e.parentElement) { const b = getComputedStyle(e).backgroundColor; const p = b.match(/[0-9.]+/g); if (p && (p.length < 4 || Number(p[3]) > 0.5)) return b; } return getComputedStyle(document.body).backgroundColor; };
+        const scope = document.querySelector('.mc-sheet') || document.querySelector('.mc-shell');
+        const bad = [];
+        for (const e of scope.querySelectorAll('*')) {
+          const typed = (e.tagName === 'TEXTAREA' || e.tagName === 'INPUT');
+          if (!typed && ![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+          const r = e.getBoundingClientRect(); if (!r.width || !r.height || e.disabled) continue;
+          const a = lum(getComputedStyle(e).color), b = lum(behind(e)); const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+          if (ratio < 4.5) bad.push((e.getAttribute('class') || e.tagName) + ' ' + (e.textContent || '').trim().slice(0, 18) + ' ' + ratio.toFixed(2));
+        }
+        return bad;
+      })()`);
+      const sweep = async (label) => {
+        const bad = [];
+        const see = async (name) => { const f = await faint(); if (f.length) bad.push(name + ': ' + f.slice(0, 4).join(', ')); };
+        await goto('#/desk'); await see('desk');
+        await goto('#/library/docs'); await see('library');
+        await goto('#/doc/part-1/read/part-1'); await see('read');
+        await goto('#/doc/part-1/plan/part-1'); await see('plan');
+        await goto('#/board/b-research/wall'); await see('board');
+        await goto('#/write'); await see('write'); await goto('#/desk');
+        await click('.mc-plus'); await see('add'); await click('[data-sheet-back]');
+        return bad.length ? label + ' ' + bad.join(' ; ') : '';
+      };
+      const fontsLoaded = () => js("document.fonts.ready.then(() => [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family).join('|'))");
+      const family = (sel) => js(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); return e ? getComputedStyle(e).fontFamily : ''; })()`);
+
+      A.prefsPuts = 0;
+      await room('dark'); await openAs({});
+      ok('DRESS with no theme known the phone keeps the Machina dress', (await dressNow()) === 'machina' && (await bg('body')) === 'rgb(20, 24, 28)', `${await dressNow()} ${await bg('body')}`);
+
+      const WANT = {
+        plateau: { name: 'Arbor', ui: 'Alegreya Sans', prose: 'EB Garamond', dark: { room: 'rgb(18, 10, 6)', bar: 'rgb(36, 25, 18)', page: 'rgb(243, 237, 225)' }, light: { room: 'rgb(241, 234, 216)', bar: 'rgb(58, 67, 34)', page: 'rgb(243, 237, 225)' } },
+        flux: { name: 'Flux', ui: 'Chakra Petch', prose: 'Titillium Web', dark: { room: 'rgb(1, 8, 17)', bar: 'rgb(15, 25, 38)', page: 'rgb(12, 24, 38)' }, light: { room: 'rgb(1, 8, 17)', bar: 'rgb(15, 25, 38)', page: 'rgb(244, 247, 248)' } },
+      };
+      for (const [id, want] of Object.entries(WANT)) {
+        await openAs({ key: id });
+        const colours = [], unread = [];
+        for (const scheme of ['dark', 'light']) {
+          await room(scheme); await goto('#/desk');
+          const got = { room: await bg('body'), bar: await bg('.mc-bar') };
+          await goto('#/doc/part-1/read/part-1'); got.page = await bg('.mc-page');
+          for (const k of ['room', 'bar', 'page']) if (got[k] !== want[scheme][k]) colours.push(`${scheme} ${k} ${got[k]} (want ${want[scheme][k]})`);
+          const bad = await sweep(scheme); if (bad) unread.push(bad);
+        }
+        await room('dark'); await goto('#/doc/part-1/read/part-1'); await sleep(500);
+        const faces = [await family('.mc-shell'), await family('.mc-page')];
+        const loaded = await fontsLoaded();
+        ok(`DRESS ${want.name}: its own room, bars and page, in the phone's dark and light`, (await dressNow()) === id && colours.length === 0, colours.join(' ; ') || await dressNow());
+        ok(`DRESS ${want.name}: its own faces, loaded from the app itself`, faces[0].includes(want.ui) && faces[1].includes(want.prose) && loaded.includes(want.ui) && loaded.includes(want.prose), JSON.stringify({ faces, loaded: loaded.slice(0, 300) }));
+        ok(`DRESS ${want.name}: every word is 4.5 to 1 or better, dark and light`, unread.length === 0, unread.join(' || '));
+        const fills = await js("(() => { const hex = (v) => { const h = v.trim().replace('#', ''); return 'rgb(' + [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)).join(', ') + ')'; }; const root = getComputedStyle(document.documentElement).getPropertyValue('--mc-brass'); const bar = document.querySelector('.mc-bar') ? getComputedStyle(document.querySelector('.mc-bar')).getPropertyValue('--mc-brass') : root; const bad = [root, bar].map(hex); return [...document.querySelectorAll('.mc-shell *')].filter((e) => bad.includes(getComputedStyle(e).backgroundColor)).map((e) => String(e.className || e.tagName)); })()");
+        ok(`DRESS ${want.name}: the colour that marks her choice is never a fill`, (await dressNow()) === id && fills.length === 0, JSON.stringify(fills.slice(0, 6)));
+        problems.length = 0;
+        await room('light'); await tour('390x844', `${want.name.toLowerCase()}-light`);
+        await room('dark'); await tour('390x844', `${want.name.toLowerCase()}-dark`);
+        ok(`DRESS ${want.name}: nothing sideways, targets 48px or more`, (await dressNow()) === id && problems.length === 0, problems.join(' ; '));
+      }
+
+      // FOLLOW: the account's theme wins over the phone's own key, and the key is left as it was
+      await room('dark'); await openAs({ key: 'plateau', account: 'flux' });
+      const followed = await wears('flux');
+      const attrs = await js("[document.documentElement.getAttribute('data-theme'), localStorage.getItem('wrizo-theme')].join(' ')");
+      ok("FOLLOW the phone wears the theme her account holds, words and colours, and leaves its own key alone", followed && attrs === 'flux plateau' && (await bg('body')) === 'rgb(1, 8, 17)', `${await dressNow()} ${attrs}`);
+      A.prefs = { deskTheme: { id: 'machina', at: stamp() } };
+      await signal();
+      ok('FOLLOW she changes theme at the desk: the open companion follows', (await wears('machina')) && (await bg('body')) === 'rgb(20, 24, 28)', await dressNow());
+      await openAs({ account: 'flux' }); await wears('flux');
+      A.offline = true; await reload(); await until("document.querySelector('.mc-bar')", 'the companion with no signal'); await sleep(600);
+      ok('FOLLOW with no signal it still wears her theme', (await dressNow()) === 'flux', await dressNow());
+      A.offline = false; await signal();
+      // the desk saves her theme to the account, and the phone then wears it
+      A.prefs = null;
+      await js("localStorage.setItem('wrizo-theme', 'flux')");
+      await size(1280, 800); await open('/');
+      for (let i = 0; i < 40 && A.prefs?.deskTheme?.id !== 'flux'; i++) await sleep(500);
+      const saved = A.prefs?.deskTheme?.id ?? null;
+      await js("localStorage.removeItem('wrizo-theme')");
+      await size(390, 844); await open('/m/'); await until("document.querySelector('.mc-bar')", 'the companion');
+      ok("FOLLOW the desk saves her theme to the account, and the phone wears it", saved === 'flux' && (await wears('flux')), `saved=${saved} worn=${await dressNow()}`);
+      // another account on this phone never wears hers
+      await openAs({ account: 'flux' }); await wears('flux');
+      A.who = 'sample'; await openAs({});
+      ok('FOLLOW another account on the same phone does not wear her theme', (await dressNow()) === 'machina', await dressNow());
+      A.who = 'main'; await openAs({});
+      // the phone only reads: counted around the phone's own screens (the desk's visit above is the desk's save)
+      A.prefsPuts = 0; await openAs({ account: 'flux' }); await signal(); await sleep(2500);
+      ok('FOLLOW the phone only reads the account preferences: it never writes them', (await dressNow()) === 'flux' && A.prefsPuts === 0, `worn=${await dressNow()} writes=${A.prefsPuts}`);
+      await openAs({});
+    }
+    await goto('#/desk');
+
     // ---- the widths ----
     await size(1099, 800); await open('/m/');
     ok('WIDTH at 1099px /m/ is the companion', await until("location.pathname.startsWith('/m') && document.querySelector('.mc-bar')", 'companion at 1099'));
@@ -499,6 +616,7 @@ if (process.env.HARNESS_PARKED === '1') {
   pok("PARKED (was \"WAIT it is on the account exactly once, on the Board named Mobile\") — SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page); live successor: WAIT it is on the account exactly once, as a Journal Page with the note's own id", green("WAIT it is on the account exactly once, as a Journal Page with the note's own id"));
   pok("PARKED (was \"TWICE one note sent twice makes one Card\") — SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page); live successor: TWICE one note sent twice makes one Journal Page", green("TWICE one note sent twice makes one Journal Page"));
   pok("PARKED (was \"MOBILE after she renames it, the next note makes a new Mobile Board\") — SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page); live successor: MOBILE her old Mobile Board is left alone by unfiled notes, and no other is made", green("MOBILE her old Mobile Board is left alone by unfiled notes, and no other is made"));
+  pok("PARKED (was \"LOOK dark: Machina's blue-black room and bars\" and the rest of LOOK, run with Arbor chosen) — SUPERSEDED (Fable, Dec 1, 8:55 pm: the Arbor and Flux dress; Nick, Dec 3: follow my desk); live successor: the same names, run with Machina chosen", green("LOOK dark: Machina's blue-black room and bars") && green('LOOK the light room: a light room between the same dark bars'));
   pok("PARKED (was \"OUT nothing of it ever reached the account\") — SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page); live successor: OUT nothing of it ever reached the account, as a Page or a Card", green("OUT nothing of it ever reached the account, as a Page or a Card"));
   pok("PARKED (was \"OUT another account signing in wipes what waited under hers, and never sends it\") — SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page); live successor: OUT another account signing in wipes what waited under hers, and never sends it anywhere", green("OUT another account signing in wipes what waited under hers, and never sends it anywhere"));
 }
