@@ -36,6 +36,12 @@
   :root[data-flux3][data-theme='flux'] .wz-reorg-rail .wz-reorg-box--rail{ width:30px; height:30px; }
 }
 
+/* NICK'S DEC 2 TWEAKS (wrizors-dec2/notes-dec2-flux-and-bugs.md): A1, the dark panel behind the whole rail goes; the items' own boxes stand on the spine, over the room */
+:root[data-flux3][data-theme='flux'] .desk-frame-strip{ background:transparent; border-color:transparent; }
+/* C6: Themes and Settings read their name alone (the setting under each read as a second label); the hint still says it, and the box keeps its 44 px */
+:root[data-flux3][data-theme='flux'] .wz-reorg-rail .wz-strip-foot .wz-strip-readout{ display:none; }
+:root[data-flux3][data-theme='flux'] .wz-reorg-rail .wz-strip-foot > .wz-strip-section > .wz-strip-item{ min-height:44px; justify-content:center; }
+
 /* ---- THE ... MENU, THE LAST BOX AT THE RAIL'S FOOT (App.tsx marks it data-flux-corner while a desk is on screen; its place is set inline there, hence !important) ---- */
 :root[data-flux3][data-theme='flux'] [data-flux-corner]{ top:auto !important; right:auto !important; left:0 !important; bottom:6px !important; padding:0 !important; gap:0 !important;
   width:var(--strip-width); justify-content:center; }
