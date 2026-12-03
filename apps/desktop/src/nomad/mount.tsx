@@ -12,6 +12,7 @@ import { DoorsLayer } from './DoorsLayer';
 import { HereSign } from './HereSign';
 import { initKeys } from './keys';
 import { SkyLayer } from './SkyLayer';
+import { CalmPatch } from './CalmPatch';
 import { initCalm } from './calm';
 
 // NOMAD'S ROOM, drawn once on its own layer (Fable's build brief S1; Nick, Dec 1: Nomad is built behind a hidden switch). Loaded by main.tsx when Nomad is the theme at boot or the first time she
@@ -37,7 +38,7 @@ const skyHost = document.createElement('div');
 skyHost.id = 'nomad-sky';
 skyHost.setAttribute('aria-hidden', 'true');
 document.body.appendChild(skyHost);
-ReactDOM.createRoot(skyHost).render(<SkyLayer />);
+ReactDOM.createRoot(skyHost).render(<><SkyLayer /><CalmPatch /></>);   // the calm after the sky: it covers what lies behind her writing column
 initCalm();
 
 const nowMinutes = (): number => { const d = new Date(); return d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60; };

@@ -89,8 +89,15 @@
 
 /* ---------- THE PAGE HAS NO PAPER: her words sit on the ground, over the calm ---------- */
 :root[data-nomad][data-theme='nomad'] .mode-page{
-  background:transparent; background-image:var(--nomad-calm); color:var(--ink-on-paper);
+  background:transparent; color:var(--ink-on-paper);
   border:0; box-shadow:none;
+}
+/* THE CALM (nomad/CalmPatch.tsx): the ground's own colour behind her writing column only, feathered at its edges - it was the whole page surface's background until S3b's frames showed it hiding the sky */
+:root[data-nomad][data-theme='nomad'] .nomad-calm{
+  position:fixed; pointer-events:none; background:var(--nomad-ground);
+  -webkit-mask-image:linear-gradient(to right, transparent 0, #000 44px, #000 calc(100% - 44px), transparent 100%), linear-gradient(to bottom, transparent 0, #000 40px, #000 calc(100% - 56px), transparent 100%);
+  mask-image:linear-gradient(to right, transparent 0, #000 44px, #000 calc(100% - 44px), transparent 100%), linear-gradient(to bottom, transparent 0, #000 40px, #000 calc(100% - 56px), transparent 100%);
+  -webkit-mask-composite:source-in; mask-composite:intersect;
 }
 :root[data-nomad][data-theme='nomad'] .mode-page.focused{ box-shadow:none; }
 /* her words are the ink, in both rooms: the Free Write pen's walnut (#1A0F06) is what the editor drew at night, black on the ground (the first frames, Dec 2) */
@@ -230,4 +237,6 @@
   :root[data-nomad][data-theme='nomad'] .nomad-blow{ animation:nomad-hold 2.4s linear 1 both; animation-delay:0s; }
 }
 /* THE CALM LIFTS (nomad/calm.ts): while her pointer is off the page, or at the goal; each letter keeps its ground-coloured halo */
-:root[data-nomad][data-theme='nomad'][data-nomad-lift] .mode-page{ background-image:none; }
+:root[data-nomad][data-theme='nomad'][data-nomad-lift] .nomad-calm{ display:none; }
+/* another theme's flourish notice ("The Rhizome is on") is not Nomad's; its own words come with S3c's switch */
+:root[data-nomad][data-theme='nomad'] .wz-mode-notice{ display:none; }
