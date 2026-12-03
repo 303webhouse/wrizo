@@ -60,7 +60,7 @@ const SNAP = `(() => { const root = ${ROOT}; if (!root) return null;
 try { await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
   const soft = async (expr, timeout = 5000) => { try { await app.waitFor(expr, { timeout, label: expr.slice(0, 60) }); return true; } catch { return false; } };
-  const open = async ({ w = 1366, h = 768, anon = true, reduced = false, quiet = false, theme = 'flux', tone = 'dark', query = 'flux3=1&reorg=1', hold = null, route = '' } = {}) => {
+  const open = async ({ w = 1366, h = 768, anon = true, reduced = false, quiet = false, flicker = true, theme = 'flux', tone = 'dark', query = 'flux3=1&reorg=1', hold = null, route = '' } = {}) => {
     process.env.WS_ANON = anon ? '1' : '0';
     await app.emulateDpr(1, w, h);
     await app.emulateMedia([{ name: 'prefers-reduced-motion', value: reduced ? 'reduce' : 'no-preference' }]);
@@ -68,6 +68,7 @@ try { await withHarness(async (app) => {
     await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','4');
       localStorage.setItem('wrizo-theme', ${JSON.stringify(theme)}); localStorage.setItem('wrizo-theme-prefs', ${JSON.stringify(JSON.stringify({ page: tone }))}); ${hold ? `localStorage.setItem('wrizo-splash-hold', '${hold}');` : ''}
       ${quiet ? "localStorage.setItem('wrizo-reorg-prefs', JSON.stringify({ distractionFree: { on: true, at: new Date().toISOString() } }));" : ''}
+      ${flicker ? '' : "localStorage.setItem('wrizo-writing-settings', JSON.stringify({ flicker: false }));"}
       history.replaceState(null, '', ${JSON.stringify(`/?${query}#/${route}`)}); null`);
     await app.reload();
     await soft("!!document.querySelector('.wz-splash') || !!document.querySelector('.wz-arrival')", 15000);
@@ -191,6 +192,14 @@ try { await withHarness(async (app) => {
   await live();
   const calm = await ev(SNAP), calmSplash = await ev("!!document.querySelector('.wz-splash')"), calmOn = await ev("!!(JSON.parse(localStorage.getItem('wrizo-reorg-prefs') || '{}').distractionFree || {}).on");
   ok('SP13 Distraction Free (motion allowed): no run and no tear, the at-rest frame at once, the doors alone', calmOn && !calmSplash && calm && calm.words === 0 && calm.bodyShown === false && calm.tearShown === false && calm.ground === 'rgb(1, 5, 7)' && calm.compose && calm.compose.shown, { calmOn, calmSplash, rest: calm && { words: calm.words, body: calm.bodyShown, tear: calm.tearShown, ground: calm.ground } });
+
+  // FLICKER OFF (Fable, Dec 2, 11:14 pm): she turned flicker off, and a tear is the same kind of motion: the run skips it and goes on to the brownout and the power-out on the same clock
+  await open({ flicker: false });
+  await soft('!!document.querySelector(".wz-flux5")');
+  const quietRun = [];
+  for (const ms of [3380, 3500, 3620, 3740, 3830, 3950, 4260]) quietRun.push(await snap(ms));
+  const noTear = quietRun.slice(0, 5), [dimmed, cut] = quietRun.slice(5);
+  ok('SP14 Flicker off: no tear at any moment, then the brownout (40%) and the power-out as before', noTear.every((s) => s && !s.tearShown && s.liveShown && s.bodyOp === 1) && dimmed && dimmed.bodyOp === 0.4 && !dimmed.tearShown && cut && cut.out && cut.bodyOp > 0 && cut.bodyOp <= 0.07, { tear: noTear.map((s) => s && s.tearShown), dimmed: dimmed && dimmed.bodyOp, cut: cut && [cut.out, cut.bodyOp] });
 
   for (const [w, h] of [[1366, 768], [1024, 560]]) {
     await open({ w, h, reduced: true });
