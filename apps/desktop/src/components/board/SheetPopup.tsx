@@ -45,10 +45,13 @@ export function SheetPopup({ shape, strokes, historyKey, onStrokes, pen, onPick,
     window.addEventListener('resize', size);
     return () => window.removeEventListener('resize', size);
   }, [shape]);
-  // Esc closes unless something inside used it first (the INK tab's lists); Tab stays within the sheet
+  // Esc closes unless something inside used it first (the INK tab's lists); Tab stays within the sheet. Listened for once: another Esc listener may redraw the Board during the same
+  // key press, and a listener added then is not called for it, so this one must not be taken off and put back.
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { if (!e.defaultPrevented) { e.preventDefault(); onClose(); } return; }
+      if (e.key === 'Escape') { if (!e.defaultPrevented) { e.preventDefault(); closeRef.current(); } return; }
       if (e.key !== 'Tab' || !dialogRef.current) return;
       const all = [...dialogRef.current.querySelectorAll<HTMLElement>('button:not(:disabled), input, [contenteditable="true"]')];
       if (!all.length) return;
@@ -58,7 +61,7 @@ export function SheetPopup({ shape, strokes, historyKey, onStrokes, pen, onPick,
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
-  }, [onClose]);
+  }, []);
 
   const { w, h } = SHEET_PX[shape];
   return createPortal(
