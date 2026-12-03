@@ -1,6 +1,7 @@
 import express, { Router, type NextFunction, type Request, type Response } from 'express';
 import { pool } from './db';
 import { env } from './env';
+import { ACCOUNT_TABLES } from './accountTables';
 import { requireAuth } from './auth';
 import { asyncHandler } from './asyncHandler';
 import { rateLimit } from './rateLimit';
@@ -76,6 +77,15 @@ export async function releaseOnPurge(table: string, userId: string, id: string):
       await pool.query(`delete from stored_files f where f.user_id = $1 and f.id = any($2::text[]) and f.created_at < now() - make_interval(hours => $3) and ${stillNamed}`, [userId, named, RELEASE_AFTER_HOURS]);
     } catch (err) { logError('files-purge', err); }
   };
+}
+
+// THE DAILY SWEEP (TRUST's A): the purge above leaves a file added less than a day before its Page was deleted for good, and nothing would look again. Once a day (accountPurgeJob.ts): a file more than a day
+// old that no row of hers names goes. "Her rows" is every table in accountTables.ts, so a table added there is read too (a picture's bytes name nothing). One pass of each table, then one statement.
+export async function sweepUnnamedFiles(): Promise<number> {
+  const named = ACCOUNT_TABLES.filter((t) => t.table !== 'stored_files' && t.table !== 'box_pictures').map(({ table, key }) =>
+    `select t.${key} as user_id, r.m[1] as id from ${table} t, regexp_matches(t::text, 'file:([A-Za-z0-9_-]{8,64})', 'g') as r(m) where t.${key} in (select user_id from stored_files)`).join(' union ');
+  const r = await pool.query(`with named as (${named}) delete from stored_files f where f.created_at < now() - make_interval(hours => $1) and not exists (select 1 from named n where n.user_id = f.user_id and n.id = f.id)`, [RELEASE_AFTER_HOURS]);
+  return r.rowCount ?? 0;
 }
 
 function send(res: Response, reply: Reply): void {
