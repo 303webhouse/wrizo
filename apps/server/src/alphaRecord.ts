@@ -21,9 +21,10 @@ export function parseEndsOn(raw: string | undefined | null): string | null {
   const d = new Date(`${s}T00:00:00Z`);
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s ? s : null;
 }
-/** The Alpha lasts through its last day (UTC) and is over from the next. No date set: not over. */
+/** The Alpha lasts through its last day (UTC) and is over from the next. It takes the setting as typed (env.ts holds it so): what is not a real date is no date. No date: not over. */
 export function alphaEnded(endsOn: string | null, now: Date = new Date()): boolean {
-  return endsOn !== null && now.toISOString().slice(0, 10) > endsOn;
+  const last = parseEndsOn(endsOn);
+  return last !== null && now.toISOString().slice(0, 10) > last;
 }
 
 async function inOneTransaction<T>(pool: Connectable, work: (client: Client) => Promise<T>): Promise<T> {
