@@ -78,7 +78,7 @@ const NAMES = {
 async function suite(text) {
   const R = {};
   let M = null; let why = '';
-  try { M = load(text); } catch (e) { why = String(e.message).slice(0, 160); }
+  try { M = load(text, { './rail': load(src('src/rail.ts')) }); } catch (e) { why = String(e.message).slice(0, 160); }
   const run = async (k, fn) => { if (!M) { R[k] = { pass: false, detail: 'apps/server/src/files.ts missing: ' + why }; return; } try { R[k] = await fn(); } catch (e) { R[k] = { pass: false, detail: 'THREW ' + String(e.message).slice(0, 200) }; } };
   const put = (store, bytes, { u = 'a', id = 'file-0001', name = 'a.png', type = 'image/png' } = {}) => M.filePut(store, u, id, bytes, name, type);
 
@@ -90,7 +90,7 @@ async function suite(text) {
   });
   await run('U2', async () => {
     const c = (v) => M.cleanName(v);
-    const got = [c('plain.pdf'), c(encodeURIComponent('Notes — María.docx')), c('a/b\\c.txt'), c('x\u0000\u0007y‮gpj.exe'), c('   '), c(undefined), c('..'), c('é'.repeat(300)).length, c('100% sure.txt')];
+    const got = [c('plain.pdf'), c(encodeURIComponent('Notes — María.docx')), c('a/b\\c.txt'), c('x\u0000\u0007y\u202Egpj.exe'), c('   '), c(undefined), c('..'), c('é'.repeat(300)).length, c('100% sure.txt')];
     const want = ['plain.pdf', 'Notes — María.docx', 'a_b_c.txt', 'xygpj.exe', 'file', 'file', 'file', 200, '100% sure.txt'];
     return { pass: J(got) === J(want), detail: J(got) };
   });

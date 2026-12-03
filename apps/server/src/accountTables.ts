@@ -13,7 +13,13 @@ export const ACCOUNT_TABLES = [
   { table: 'journal_entries', key: 'user_id' },
   { table: 'box_pictures', key: 'user_id' },
   { table: 'tutor_notes', key: 'user_id' },
+  { table: 'stored_files', key: 'user_id' },
 ] as const;
+
+/** A table whose download is not every column: her files are listed without their bytes (500 MB cannot ride in one JSON answer; the desktop fetches each file itself). */
+export const EXPORT_COLUMNS: Readonly<Record<string, string>> = {
+  stored_files: 'user_id, id, name, mime, size, sha, created_at',
+};
 
 /** Columns that never leave the server in a download: the password's hash is not hers to carry out, and nobody should be able to take it from a stolen file. */
 export const EXPORT_NEVER = ['pass_hash', 'reset_token_hash', 'reset_expires_at', 'reset_requested_at'] as const;
