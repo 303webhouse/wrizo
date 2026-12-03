@@ -14,6 +14,12 @@ process.env.WS_ARBOR2 = 'default';
 process.env.WS_MACHINA2 = 'default';
 process.env.WS_FLUX3 = 'default';
 const { withHarness } = await import('../runtime-verify.mjs');
+const fs = await import('node:fs');
+const path = await import('node:path');
+// pictures for a person to look at, on a hosted run only (nothing goes on the box's C: drive); a picture is evidence, not a verdict
+const OUT = process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'recently-saved') : null;
+if (OUT) fs.mkdirSync(OUT, { recursive: true });
+const shot = async (app, tag) => { if (!OUT) return; try { fs.writeFileSync(path.join(OUT, `${tag}.png`), Buffer.from((await app.cdp('Page.captureScreenshot', { format: 'png' })).data, 'base64')); } catch { /* no picture */ } };
 
 const THEMES = [['plateau', 'Arbor'], ['flux', 'Flux'], ['machina', 'Machina']];
 const checks = [];
@@ -94,6 +100,8 @@ async function perTheme(app, theme, name) {
   const under = await app.evalJs("(() => { const last = [...document.querySelectorAll('.wz-tutor-convo-log .wz-tutor-msg')].pop(); const list = document.querySelector('[data-recent-list]'); if (!last || !list) return false; list.scrollIntoView({ block: 'nearest' }); return list.getBoundingClientRect().top >= last.getBoundingClientRect().bottom - 1; })()");
   const heading = await app.evalJs("(document.querySelector('[data-recent-list]')?.textContent || '')");
   ok('R2: five rows under the answer, newest first, without the open Page, the Board or the trashed one' + tag, J(r2) === J(['rs-p6', 'rs-p5', 'rs-p4', 'rs-p3', 'rs-p2']) && under === true && heading.includes('Recently saved') && heading.includes('Damson story'), { r2, under, heading });
+
+  await shot(app, `${name}-list`);
 
   const posted = await app.evalJs("window.__asks[window.__asks.length - 1] || ''");
   const leaked = ['Kumquat', 'Marmalade for the fair', 'Quince', 'Persimmon', 'Medlar', 'Damson', 'Loquat', 'Tamarind', 'rs-p'].filter((w) => posted.includes(w));
