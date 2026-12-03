@@ -13,8 +13,6 @@ const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); c
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const run = (app, js) => app.evalJs(`(async () => { ${js} })()`);
 const SAYS = 'This Page has a drawing. Widen the window to see it.';
-// Flux and Machina call a Page a Doc, so each says the line in its own noun (flux-v2 LX2b, L38)
-const SAYS_DOC = 'This Doc has a drawing. Widen the window to see it.';
 
 await withHarness(async (app) => {
   await app.goto('/');
@@ -50,8 +48,7 @@ await withHarness(async (app) => {
     const sheet = document.querySelector('.wz-ink-sheet'), c = document.querySelector('canvas.ink-committed');
     const framed = !!document.querySelector('.desk-frame');   // the narrow layout has a stage of its own, never the frame
     const box = (e) => { if (!e) return null; const r = e.getBoundingClientRect(); return [r.left, r.top, r.width].map(Math.round); };
-    // parked (one noun for all three themes): const said = [...document.querySelectorAll('p, div, span')].find((e) => !e.children.length && e.textContent.trim() === ${JSON.stringify(SAYS)});
-    const said = [...document.querySelectorAll('p, div, span')].find((e) => !e.children.length && e.textContent.trim() === (['flux', 'machina'].includes(document.documentElement.getAttribute('data-theme')) ? ${JSON.stringify(SAYS_DOC)} : ${JSON.stringify(SAYS)}));
+    const said = [...document.querySelectorAll('p, div, span')].find((e) => !e.children.length && e.textContent.trim() === ${JSON.stringify(SAYS)});
     let line = null;
     if (said) {
       const r = said.getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);

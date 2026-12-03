@@ -375,6 +375,8 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   // Fable, Dec 3, 1:55 pm: a label that names a card is in Title Case. The row as it stood: helpBlocksN: '{n} cards',
   helpBlocksN: '{n} Cards',
   formsFootBlocks: 'Cards',
+  // the line a narrow window says for a drawing kept out of sight (Fable, Dec 3 4:47 pm): she reads the one set, so every theme says Page
+  pageInkAway: 'This Page has a drawing. Widen the window to see it.',
 };
 
 const CELL: Record<ThemeId, 'a' | 'f' | 'm'> = { plateau: 'a', flux: 'f', machina: 'm', nomad: 'a' };   // Nomad reads the one set in Arbor's casing (Nick, Dec 1: "Same word as every theme for now")
