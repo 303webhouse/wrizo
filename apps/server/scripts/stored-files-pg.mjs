@@ -110,6 +110,22 @@ try {
   const over = await call('PUT', 'one-too-many', D, png);
   ok('PG8 the 2,001st file is refused 507', over.status === 507 && (await count(D)) === 2000, { over: over.status });
 
+  // PG12 - the whole store's room, across writers: room for one more 6 MB, four writers at once
+  const env = s.load('env.ts').env; const was = env.filesTotalMaxMb;
+  const stored = async () => (await pool.query('select coalesce(sum(size), 0)::float8 as t from stored_files')).rows[0].t;
+  const four = [await mk('f'), await mk('g'), await mk('h'), await mk('i')];
+  const cap = (await stored()) + 10 * MB; env.filesTotalMaxMb = cap / MB;
+  const body = (i) => Buffer.alloc(6 * MB, 10 + i);
+  const tries = await Promise.all(four.map((u, i) => call('PUT', `store-000000${i}`, u, body(i))));
+  const won = tries.findIndex((r) => r.status === 201); const lost = tries.findIndex((r) => r.status === 507);
+  const full = await stored();
+  const again = won < 0 ? null : await call('PUT', `store-000000${won}`, four[won], body(won));
+  env.filesTotalMaxMb = was;
+  const later = lost < 0 ? null : await call('PUT', `store-000000${lost}`, four[lost], body(lost));
+  ok('PG12 the whole store (2000 MB unless set): four writers at once for its last room, one is kept and three are 507 store full; the same file again is still 200; with room again it goes',
+    was === 2000 && tries.map((r) => r.status).sort().join(',') === '201,507,507,507' && tries[lost].json.error === 'store full' && full <= cap && again.status === 200 && later.status === 201,
+    { was, statuses: tries.map((r) => r.status), over: full - cap, again: again && again.status, later: later && later.status });
+
   const E = await mk('e'); const rates = [];
   for (let i = 0; i < 61; i++) rates.push((await call('PUT', `rate-${String(i).padStart(7, '0')}`, E, Buffer.from(`n${i}`))).status);
   ok('PG9 60 uploads a minute, the 61st is 429; another writer is not slowed', rates.slice(0, 60).every((x) => x === 201) && rates[60] === 429 && (await call('PUT', 'picture-0002', B, png)).status === 201, { first: rates.slice(0, 3), last: rates.slice(58) });
@@ -159,7 +175,7 @@ try {
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : '  [' + String(c.detail).slice(0, 500) + ']'}`);
 const failed = checks.filter((c) => !c.pass);
-const EXPECTED = 15;
+const EXPECTED = 16;
 const pass = checks.length === EXPECTED && failed.length === 0;
 console.log(`\nSTORED-FILES-PG VERIFY: ${pass ? `PASS (${checks.length} checks)` : `FAIL (${failed.length} of ${checks.length}${checks.length === EXPECTED ? '' : `, expected ${EXPECTED}`})`}`);
 process.exit(pass ? 0 : 1);
