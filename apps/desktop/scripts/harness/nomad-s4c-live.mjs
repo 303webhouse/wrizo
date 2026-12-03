@@ -51,7 +51,8 @@ await withHarness(async (app) => {
   const openPanel = async () => {
     let why = '';
     if (!(await app.evalJs("!!document.querySelector('[data-tc-fold]')"))) {
-      why = await press('.wz-reorg-rail [data-category="theme"]');
+      // the rail is folded behind the corner sign (S2b): the pointer opens that first
+      why = (await press('.nomad-here')) || (await press(".wz-strip-foot .wz-strip-item[data-category='theme']"));
       await app.waitFor("!!document.querySelector('[data-tc-fold]')", { label: 'the Themes panel', timeout: 6000 }).catch(() => {});
     }
     if (await app.evalJs("document.querySelector('[data-tc-fold]')?.getAttribute('aria-expanded') !== 'true'")) why = (await press('[data-tc-fold]')) || why;

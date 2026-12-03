@@ -39,7 +39,7 @@ export default {
   'nomad-kept': async (app, ctx) => { await keptPage(app, ctx); await app.mouseMove(40, 60); await sleep(900); await seen(app, 'kept ' + ctx.tone); },
   'nomad-rows': async (app, ctx) => {
     await keptPage(app, ctx);
-    const rail = await press(app, '.wz-reorg-rail [data-category="theme"]');
+    const rail = await press(app, '.nomad-here') && await press(app, ".wz-strip-foot .wz-strip-item[data-category='theme']");
     await waitSoft(app, "!!document.querySelector('[data-tc-fold]')", { label: 'the Themes panel', timeout: 6000 });
     const fold = await app.evalJs("document.querySelector('[data-tc-fold]')?.getAttribute('aria-expanded') === 'true'") || await press(app, '[data-tc-fold]');
     await app.evalJs("document.querySelector(\"[data-tc-row='clear']\")?.scrollIntoView({ block: 'end' })");

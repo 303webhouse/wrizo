@@ -86,6 +86,9 @@ await withHarness(async (app) => {
 
   // V2: a long Page scrolls
   await app.evalJs(`window.wrizoCreateJournalPage(${JSON.stringify({ id: 'nc-long', text: Array.from({ length: 60 }, () => WORDS(20)).join('\n\n'), createdAt: '2026-04-02T00:00:00.000Z', origin: 'loose', source: 'page' })})`);
+  // one goal she finished before, kept on this Page (S4c)
+  await app.evalJs(`window.wrizoPatchEntry('nc-long', ${JSON.stringify({ pageSettings: { margins: 'normal', lineSpacing: 1.6, pageNumbers: { on: false, placement: 'bottom-center' }, headers: { on: false, text: '' }, footers: { on: false, text: '' }, nomadSky: { goals: [{ seed: 'nc-long|0|200words', section: '', figure: 'tree', at: '2026-04-02T00:00:00.000Z' }] } } })})`);
+  await sleep(500);
   await app.evalJs("localStorage.setItem('wrizo-mode-page-nc-long','drafting'); location.hash = '#/page/nc-long'");
   await sleep(2500);
   await app.mouseMove(40, 60);
@@ -103,9 +106,16 @@ await withHarness(async (app) => {
   await openPanel();
   await app.evalJs("window.__nomadJoins = 0; new MutationObserver(() => { if (document.querySelector('.nomad-join, .nomad-leg')) window.__nomadJoins++; }).observe(document.querySelector('#nomad-sky'), { childList: true, subtree: true })");
   const still = await app.evalJs("!!document.querySelector('.nomad-join, .nomad-leg')");
-  const asked = await click("[data-tc-row='lookUp'] button"); await sleep(700);
+  // a real pointer, on a button first shown to be what that spot hits
+  const spot = await app.evalJs(`(() => { const el = document.querySelector("[data-tc-row='lookUp'] button"); if (!el) return { why: 'not there' }; el.scrollIntoView({ block: 'nearest' }); const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; const hit = document.elementFromPoint(x, y); if (!r.width || !hit || !(el === hit || el.contains(hit))) return { why: 'not reachable' }; if (el.disabled) return { why: 'disabled' }; return { x, y }; })()`);
+  const asked = spot.why ?? '';
+  if (!asked) { await app.mouseMove(spot.x, spot.y); await app.mouseDown(spot.x, spot.y); await app.mouseUp(spot.x, spot.y); }
+  await sleep(700);
   const playing = await app.evalJs("({ legs: document.querySelectorAll('.nomad-leg').length, lift: document.documentElement.hasAttribute('data-nomad-lift') })");
-  ok('V5 "Look up" waits for a finished goal, then plays it again with the calm lifted', waits === true && !still && asked && playing.legs > 0 && playing.lift === true, JSON.stringify({ waits, still, asked, playing }));
+  // PARKED 2026-12-03 (S4c; Fable's S4 plan item 5, accepted Dec 3 1:02 pm: figures are drawn from her kept goals, not counted from the words, so a long Page that kept none has nothing to look up).
+  // The line as it stood here, verbatim; successor below:
+  // ok('V5 "Look up" waits for a finished goal, then plays it again with the calm lifted', waits === true && !still && asked && playing.legs > 0 && playing.lift === true, JSON.stringify({ waits, still, asked, playing }));
+  ok('V5b "Look up" waits for a finished goal, then plays the kept one again with the calm lifted', waits === true && !still && asked === '' && playing.legs > 0 && playing.lift === true, JSON.stringify({ waits, still, asked, playing }));
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.detail ? `  [${c.detail}]` : ''}`);
