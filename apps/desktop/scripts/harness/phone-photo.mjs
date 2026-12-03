@@ -3,14 +3,15 @@
 // IT SERVES ITSELF, as mobile-shell does: the built app, a stand-in account that keeps what is pushed (newer wins), a stand-in file store that keeps the bytes it is given, and a switch that cuts the signal.
 // Every press is a real one, on a control first shown to be drawn and on top at its middle; only the picture itself is handed to the file input (no script can drive the phone's camera or library).
 //   PHOTO-DOOR   the + sheet offers Add Photo, and pressing it asks for a picture
-//   PHOTO-PLACE  from Home, a photo needs a Board: Send waits, one line says so, the Journal is not offered, and a Board to choose is on screen without scrolling
+//   PHOTO-PLACE  (Fable, Dec 3, 3:25 pm: a photo goes to a Board; with none picked, her Mobile Board) from Home, Send To names Mobile, on screen without scrolling; the Journal is not offered
+//   PHOTO-MOBILE with no Board picked it lands on her Mobile Board, made if she has none; the next one lands on the same Board
 //   PHOTO-JPEG   what reaches the account is a JPEG of 2560 px or less, 2 MB or less, with nothing the camera wrote in it
 //   PHOTO-CARD   it is one Card on the Board she picked: her words the caption, `file` naming that picture
 //   PHOTO-ALONE  a photo with no words sends; a PNG goes up as a JPEG too
 //   PHOTO-BAD    a file that cannot be drawn is not sent, and she is told
 //   PHOTO-WAIT   with no signal it waits with its mark; later the picture goes up before its Card does
 //   PHOTO-SHOWS  the phone draws it on the Board and on the Card
-//   PHOTO-GONE   its Board deleted before it arrives: it keeps waiting, and no Page is made without it
+//   PHOTO-GONE   its Board deleted before it arrives: it goes to her Mobile Board, and no Page is made
 //   DESK-DRAWS   the desk's Board draws it on the card, whole, her words under it (1366 and 1920)
 //   DESK-FILE    a copied card keeps the picture; Trash keeps it; deleted for good it is removed only when nothing of hers names it
 // FRAMES: $RUNNER_TEMP/suite/mobile-b-frames (else the OS temp): PHONE-PHOTO-<name>.png
@@ -31,14 +32,15 @@ mkdirSync(SHOTS, { recursive: true });
 
 const NAMES = {
   door: 'PHOTO-DOOR the + sheet offers Add Photo, and pressing it asks for a picture',
-  place: 'PHOTO-PLACE from Home a photo needs a Board: Send waits, one line says so, the Journal is not offered',
+  place: 'PHOTO-PLACE from Home Send To names Mobile, on screen without scrolling, and the Journal is not offered',
+  mobile: 'PHOTO-MOBILE with no Board picked it lands on her Mobile Board, made once, and the next lands there too',
   jpeg: 'PHOTO-JPEG what reaches the account is a JPEG, 2560 px and 2 MB at most, with nothing the camera wrote',
   card: 'PHOTO-CARD it is one Card on the Board she picked: her words the caption, `file` naming that picture',
   alone: 'PHOTO-ALONE a photo with no words sends, and a PNG goes up as a JPEG',
   bad: 'PHOTO-BAD a file that cannot be drawn is not sent, and she is told',
   wait: 'PHOTO-WAIT with no signal it waits with its mark, and the picture goes up before its Card',
   shows: 'PHOTO-SHOWS the phone draws it on the Board and on the Card',
-  gone: 'PHOTO-GONE its Board deleted before it arrives: it keeps waiting, and no Page is made without it',
+  gone: 'PHOTO-GONE its Board deleted before it arrives: it goes to her Mobile Board, and no Page is made',
   draws1366: 'DESK-DRAWS [1366x768] the Board draws it on the card, whole, her words under it',
   draws1920: 'DESK-DRAWS [1920x1080] the Board draws it on the card, whole, her words under it',
   copy: 'DESK-FILE a copied card keeps the picture, and Trash keeps it',
@@ -58,6 +60,8 @@ const rows = (coll) => [...A.rows[coll].values()].map((v) => v.row);
 const row = (id) => A.rows.journalEntries.get(id)?.row;
 const live = (boardId) => (row(boardId)?.boxes ?? []).filter((b) => !b.deletedAt && !b.purgedAt);
 const photoCards = (boardId) => live(boardId).filter((b) => b.file);
+const mobileBoards = () => rows('journalEntries').filter((r) => r.pageType === 'board' && !r.deletedAt && r.text === 'Mobile');
+const mobilePhotos = () => mobileBoards().flatMap((b) => photoCards(b.id));
 const T = (n) => new Date(Date.UTC(2026, 10, 20, 9, n)).toISOString();
 const entry = (id, text, n, extra = {}) => ({ id, text, projectId: null, source: 'page', createdAt: T(n), updatedAt: T(n), ...extra });
 const card = (id, text, n) => ({ id, kind: 'text', x: 0.05, y: 0.05 + n * 0.14, w: 0.3, h: 0.12, z: n + 1, text });
@@ -181,9 +185,31 @@ try {
     if (!door) return;   // nothing further can be tried: every other check stays "not reached"
 
     await choose(pictures.jpg);
-    const place = await js("(() => ({ preview: document.querySelector('img[data-photo-preview]')?.naturalWidth > 0, sendOff: !!document.querySelector('[data-send]')?.disabled, line: document.querySelector('[data-photo-place]')?.textContent.trim(), journal: !!document.querySelector('[data-place=\"journal\"], [data-to-journal]'), boards: !!document.querySelector('[data-place=\"b-wall\"]'), sketch: !!document.querySelector('[data-sketch]'), seen: (() => { const v = document.querySelector('.mc-sheet-scroll').getBoundingClientRect(); return [...document.querySelectorAll('.mc-pick [data-place]')].filter((e) => { const r = e.getBoundingClientRect(); return r.top >= v.top - 1 && r.bottom <= v.bottom + 1; }).length; })() }))()");
-    await shot('1-sheet-needs-board');
-    ok('place', place.preview && place.sendOff && place.line === 'Choose where the photo goes.' && !place.journal && place.boards && !place.sketch && place.seen > 0, place);
+    const place = await js("(() => { const v = document.querySelector('.mc-sheet-scroll').getBoundingClientRect(); const d = document.querySelector('[data-change]'); const r = d?.getBoundingClientRect(); return { preview: document.querySelector('img[data-photo-preview]')?.naturalWidth > 0, sendOff: !!document.querySelector('[data-send]')?.disabled, to: document.querySelector('[data-send-to]')?.textContent.trim(), seen: !!r && r.top >= v.top - 1 && r.bottom <= v.bottom + 1, sketch: !!document.querySelector('[data-sketch]') }; })()");
+    await shot('1-sheet-to-mobile');
+    await press('[data-change]');
+    const journal = await js("!!document.querySelector('[data-place=\"journal\"], [data-to-journal]')");
+    await press('[data-change]');
+    ok('place', place.preview && !place.sendOff && place.to === 'Mobile' && place.seen && !journal && !place.sketch, { ...place, journal });
+    const had = mobileBoards().length;
+    await press('[data-send]');
+    for (let i = 0; i < 60 && mobilePhotos().length === 0; i += 1) await sleep(300);
+    await sleep(800);
+    await goto('#/desk');
+    await press('.mc-plus');
+    await choose(pictures.png);
+    await until(preview, 'the second preview', 8000);
+    await press('[data-send]');
+    for (let i = 0; i < 60 && mobilePhotos().length < 2; i += 1) await sleep(300);
+    await sleep(800);
+    const home = mobileBoards();
+    ok('mobile', had === 0 && home.length === 1 && home[0].origin === 'loose' && home[0].projectId === null && mobilePhotos().length === 2 && (await queued()).length === 0, { had, boards: home.length, photos: mobilePhotos().length });
+    const filesSoFar = A.files.size;
+    await goto('#/desk');
+    await press('.mc-plus');
+    await choose(pictures.jpg);
+    await until(preview, 'the preview again', 8000);
+    await press('[data-change]');
     await press('[data-place="b-wall"]');
     await app.setText('The ferry at dawn', '#mc-note');
     await shot('2-sheet-ready');
@@ -194,7 +220,7 @@ try {
     const bytes = first ? A.files.get(first.file.slice(5)) : null;
     const dims = bytes ? jpegSize(bytes) : null;
     ok('jpeg', isJpeg(bytes) && !!dims && Math.max(dims.width, dims.height) <= 2560 && Math.abs(dims.width / dims.height - 4 / 3) < 0.01 && bytes.length <= 2 * 1024 * 1024 && !bytes.includes('GPSMARK') && !bytes.includes('Exif'), { dims, bytes: bytes?.length });
-    ok('card', photoCards('b-wall').length === 1 && first.kind === 'text' && first.text === 'The ferry at dawn' && /^file:[A-Za-z0-9_-]{8,64}$/.test(first.file) && A.files.size === 1 && first.h > 0.2 && (await queued()).length === 0, { cards: photoCards('b-wall'), files: A.files.size });
+    ok('card', photoCards('b-wall').length === 1 && first.kind === 'text' && first.text === 'The ferry at dawn' && /^file:[A-Za-z0-9_-]{8,64}$/.test(first.file) && A.files.size === filesSoFar + 1 && first.h > 0.2 && (await queued()).length === 0, { cards: photoCards('b-wall'), files: A.files.size });
 
     // ---- from a Board: a photo alone, a PNG ---------------------------------------------------------------------------------------------------------------
     await goto('#/board/b-other/wall');
@@ -254,10 +280,11 @@ try {
     await press('[data-send]');
     await sleep(800);
     const pagesBefore = rows('journalEntries').length;
+    const mobileBefore = mobilePhotos().length;
     put('journalEntries', { ...row('b-doomed'), deletedAt: stamp(), updatedAt: stamp() });
     A.offline = false; await signal(); await sleep(9500); await signal(); await sleep(2000);
     const still = await queued();
-    ok('gone', still.length === 1 && !!still[0].file && rows('journalEntries').length === pagesBefore && photoCards('b-doomed').length === 0, { queued: still.length, rows: rows('journalEntries').length - pagesBefore });
+    ok('gone', still.length === 0 && mobilePhotos().length === mobileBefore + 1 && rows('journalEntries').length === pagesBefore && photoCards('b-doomed').length === 0, { queued: still.length, onMobile: mobilePhotos().length - mobileBefore, rows: rows('journalEntries').length - pagesBefore });
     await js("Object.keys(localStorage).filter((k) => k.startsWith('wrizo.mobile.waiting.')).forEach((k) => localStorage.removeItem(k))");
 
     // ---- the desk ------------------------------------------------------------------------------------------------------------------------------------------
