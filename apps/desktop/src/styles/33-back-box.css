@@ -11,3 +11,5 @@
 :root[data-theme] .wz-back-tip-list{ list-style:none; margin:2px 0 0; padding:0; }
 :root[data-theme] .wz-back-tip-list button{ display:block; width:100%; padding:5px 0; background:none; border:0; font:inherit; color:var(--text-hi); text-align:left; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer; text-transform:none; letter-spacing:0; }
 :root[data-theme] .wz-back-tip :is(.wz-back-tip-more, .wz-back-tip-list button):focus-visible{ outline:2px solid var(--accent-rest); outline-offset:-2px; }
+/* while the card is open the top bar stands above the room: a translated bar (Arbor, Machina) is a layer of its own, and the menus' tabs drawn after it would lie over the card. Position only; nothing moves. */
+:root[data-theme] .chrome-top.sprint-nav:has(.wz-back-tip){ position:relative; z-index:230; }
