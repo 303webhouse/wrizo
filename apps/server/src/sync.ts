@@ -130,7 +130,7 @@ export function rowToJournalEntry(r: any) {
     pageType: r.page_type ?? undefined,
     orderIndex: r.order_index ?? undefined,
     importedAt: iso(r.imported_at) ?? undefined,
-    boxes: r.boxes ?? undefined,
+    boxes: r.boxes?.map((b: any) => ({ ...b, sheet: undefined })) ?? undefined,
     script: r.script ?? undefined,
     origin: r.origin ?? undefined,
     // BM1 S2 — the pairing pointer, the exact origin/script null↔undefined
@@ -150,7 +150,7 @@ export function rowToJournalEntry(r: any) {
     pageLinks: Array.isArray(r.page_links) && r.page_links.length > 0 ? r.page_links : undefined,
     tags: r.tags ?? undefined,
     routedProjectIds: r.routed_project_ids ?? undefined,
-    strokes: r.strokes ?? undefined,
+    strokes: r.strokes?.map((s: any) => ({ points: s.points })) ?? undefined,
     deletedAt: iso(r.deleted_at) ?? undefined,
     purgedAt: iso(r.purged_at) ?? undefined,
     createdAt: iso(r.created_at),
