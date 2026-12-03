@@ -1106,6 +1106,7 @@ export const CANONICAL_CHROME = {
   tutorSaveToSources: 'To Sources',
   tutorSavedNote: 'Saved.',
   tutorYouName: 'You',
+  settingsRailNames: 'Rail names',
   settingsNoAiNote: 'When this is on, none of your words go to any AI, and its buttons are gone.',
   toastCardDeleted: 'Card deleted',
   toastCardRestored: 'Card restored',

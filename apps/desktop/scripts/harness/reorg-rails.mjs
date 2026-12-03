@@ -669,7 +669,12 @@ await withHarness(async (app) => {
     routes[name] = await app.evalJs('location.hash');
   };
   await fromDocs('blank', () => click('[data-new-kind="blank"]'));
-  await fromDocs('board', () => click('[data-new-kind="board"]'));
+  // PARKED 2026-12-02 (POLISH, the Pages pop-out move: Page defaults and the Session are SETTINGS' now and "+ New Board" is the Boards pop-out's own door, Nick's yes Nov 30; Fable's Dec 2 12:56 pm entry). The line as it stood, verbatim; live successor below:
+  // await fromDocs('board', () => click('[data-new-kind="board"]'));
+  await openPage(app, 'machina', true);
+  await click('[data-reorg-rail] [data-category="plan"]'); await sleep(900);
+  await click('.desk-frame-cascade-anchor .wz-cascade-action-door'); await sleep(1000);
+  routes.board = await app.evalJs('location.hash');
   await fromDocs('screenplay', () => click('[data-door="script"]'), () => click('[data-door-preset="screenplay-feature"]'));
   await fromDocs('research-paper', () => click('[data-new-kind="more"]'), async () => { await app.evalJs("document.querySelector('[data-more-search]')?.focus()"); await app.typeKeys('research paper'); }, () => click('[data-more-result="deck:research-paper"]'));
   const S = ids.topSet;
@@ -696,8 +701,14 @@ await withHarness(async (app) => {
   //   && routes.blank === `#/page/new?binder=${S}` && routes.board === `#/page/new?kind=board&binder=${S}` && routes.more === `#/page/new?kind=board&binder=${S}&deck=library`
   //   && !!bornScreen && bornScreen.projectId === S && bornScreen.pageType !== 'board' && !!bornResearch && bornResearch.projectId === S && bornResearch.pageType === 'board',
   //   JSON.stringify({ kinds: d0 && d0.kinds, routes, bornScreen, bornResearch }));
-  ok('D1 [successor 3]: NEW DOC - the six door cards (Blank, Story, Script, Paper, Work, Guide), then More, then New Board; Blank and New Board are unborn pages in Top Drawer\'s set; Feature behind Script makes a screenplay page at once; the research-paper deck, found in More, makes its board in that set',
-    !!d0 && JSON.stringify(d0.kinds.map((k) => k[0])) === JSON.stringify(['blank', 'story', 'script', 'paper', 'work', 'guide', 'more', 'board'])
+  // PARKED 2026-12-02 (POLISH, the Pages pop-out move: Page defaults and the Session are SETTINGS' now and "+ New Board" is the Boards pop-out's own door, Nick's yes Nov 30; Fable's Dec 2 12:56 pm entry). The check as they stood, verbatim; live successor below:
+  // ok('D1 [successor 3]: NEW DOC - the six door cards (Blank, Story, Script, Paper, Work, Guide), then More, then New Board; Blank and New Board are unborn pages in Top Drawer\'s set; Feature behind Script makes a screenplay page at once; the research-paper deck, found in More, makes its board in that set',
+  // !!d0 && JSON.stringify(d0.kinds.map((k) => k[0])) === JSON.stringify(['blank', 'story', 'script', 'paper', 'work', 'guide', 'more', 'board'])
+  // && routes.blank === `#/page/new?binder=${S}` && routes.board === `#/page/new?kind=board&binder=${S}`
+  // && !!bornScreen && !!bornScreen.projectId && bornScreen.pageType === 'script' && !!bornResearch && bornResearch.projectId === S && bornResearch.pageType === 'board',
+  // JSON.stringify({ kinds: d0 && d0.kinds, routes, bornScreen, bornResearch }));
+  ok('D1 [successor 4]: NEW DOC - the six door cards (Blank, Story, Script, Paper, Work, Guide), then More, and no New Board (it is the Boards pop-out\'s own door since Dec 2); Blank is an unborn page, and the Boards pop-out\'s New Board door an unborn board, in Top Drawer\'s set; Feature behind Script makes a screenplay page at once; the research-paper deck, found in More, makes its board in that set',
+    !!d0 && JSON.stringify(d0.kinds.map((k) => k[0])) === JSON.stringify(['blank', 'story', 'script', 'paper', 'work', 'guide', 'more'])
     && routes.blank === `#/page/new?binder=${S}` && routes.board === `#/page/new?kind=board&binder=${S}`
     && !!bornScreen && !!bornScreen.projectId && bornScreen.pageType === 'script' && !!bornResearch && bornResearch.projectId === S && bornResearch.pageType === 'board',
     JSON.stringify({ kinds: d0 && d0.kinds, routes, bornScreen, bornResearch }));
@@ -730,7 +741,11 @@ await withHarness(async (app) => {
   // D3: the two defaults are today's saved settings, and only that key changes
   await openPage(app, 'machina', true);
   await sleep(2500);
-  await click('[data-reorg-rail] [data-category="reorg-docs"]'); await sleep(600);
+  // PARKED 2026-12-02 (POLISH, the Pages pop-out move: Page defaults and the Session are SETTINGS' now and "+ New Board" is the Boards pop-out's own door, Nick's yes Nov 30; Fable's Dec 2 12:56 pm entry). The line as they stood, verbatim; live successor below:
+  // await click('[data-reorg-rail] [data-category="reorg-docs"]'); await sleep(600);
+  // const ws0 = await app.evalJs("JSON.parse(localStorage.getItem('wrizo-writing-settings') || '{}')");
+  await click('[data-reorg-rail] [data-category="settings"]'); await sleep(600);
+  await click('[data-defaults-fold]'); await sleep(300);
   const ws0 = await app.evalJs("JSON.parse(localStorage.getItem('wrizo-writing-settings') || '{}')");
   const st0 = await app.evalJs(STORE);
   const tw = ws0.typewriter === true, pr = ws0.instrumentsOn !== false;
@@ -738,7 +753,9 @@ await withHarness(async (app) => {
   await click(`[data-reorg-default="progress"] [data-toggle="${pr ? 'off' : 'on'}"]`); await sleep(200);
   const ws1 = await app.evalJs("JSON.parse(localStorage.getItem('wrizo-writing-settings') || '{}')");
   const st1 = await app.evalJs(STORE);
-  const d3 = await app.evalJs(DOCS);
+  // PARKED 2026-12-02 (POLISH, the Pages pop-out move: Page defaults and the Session are SETTINGS' now and "+ New Board" is the Boards pop-out's own door, Nick's yes Nov 30; Fable's Dec 2 12:56 pm entry). The line as it stood, verbatim; live successor below:
+  // const d3 = await app.evalJs(DOCS);
+  const d3 = await app.evalJs("(() => ({ defaults: [...document.querySelectorAll('[data-settings-more] [data-reorg-default]')].map((d) => [d.dataset.reorgDefault, d.querySelector('[aria-pressed=\"true\"]')?.dataset.toggle]) }))()");
   // SUPERSEDED (mutant d3-progress-writes-metric SURVIVED it, run 43650287019: with nothing stored before the press, "nothing else changed"
   // compared no key at all). The original, verbatim:
   // ok('D3: PAGE DEFAULTS - each switch flips today\'s own setting (typewriter, instrumentsOn) and nothing else is stored',

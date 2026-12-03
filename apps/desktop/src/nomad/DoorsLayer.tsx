@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { useDistractionFree, useFlourishChosen } from '../store/flourish';
+import { useWriteQuiet } from '../flux3/jackIn';
 import { doorsFor, START_PER_SIDE, STILL_PER_SIDE } from './doors';
 import { openMenu } from './keys';
 
@@ -9,7 +10,7 @@ import { openMenu } from './keys';
 // never hide them, they hold them still at six a side (STILL_PER_SIDE); a new Page shows two, one a side. Only the margins are used: x runs between the rail and the page's left edge, and between the
 // page's right edge and the screen's edge, so no door is ever over her page, the rail or the modes; a margin too narrow for a 24 px door (a phone, a wide open menu) has none, and the keys and the
 // rail still reach both menus. This layer reads the page's box when it opens, on resize and when the page resizes; it listens to no key and runs no frame loop (nomad-s1.mjs P2).
-interface Box { railRight: number; pageLeft: number; pageRight: number; vw: number; vh: number }
+interface Box { railRight: number; pageLeft: number; pageRight: number; panelLeft: number; panelRight: number; vw: number; vh: number }
 const GAP = 28;      // clear air between a door's column and the page
 const EDGE = 20;     // and between a door's column and the screen or the rail
 const MIN_MARGIN = 44;
@@ -28,9 +29,19 @@ function measure(): Box | null {
   const r = page.getBoundingClientRect();
   if (!(r.width > 0)) return null;
   const rail = document.querySelector('.desk-frame-strip')?.getBoundingClientRect();
-  return { railRight: rail && rail.width > 0 && rail.right < r.left ? rail.right : 0, pageLeft: r.left, pageRight: r.right, vw: window.innerWidth, vh: window.innerHeight };
+  // an OPEN Front or Back menu takes its side of the margin (the frames, Dec 2: the stars drew over the open Back menu): panelLeft is the Front menu's right edge, panelRight the Back menu's left edge
+  const shown = (sel: string): DOMRect | null => {
+    for (const el of document.querySelectorAll(sel)) {
+      const b = el.getBoundingClientRect();
+      if (b.width > 40 && b.right > 0 && b.left < window.innerWidth && getComputedStyle(el).visibility !== 'hidden') return b;
+    }
+    return null;
+  };
+  const front = shown('.wz-sliver-panel'), back = shown('.wz-tutor-panel');
+  return { railRight: rail && rail.width > 0 && rail.right < r.left ? rail.right : 0, pageLeft: r.left, pageRight: r.right,
+    panelLeft: front && front.left < r.left ? front.right : 0, panelRight: back && back.right > r.right ? back.left : window.innerWidth, vw: window.innerWidth, vh: window.innerHeight };
 }
-const same = (a: Box | null, b: Box | null): boolean => a === b || (!!a && !!b && a.railRight === b.railRight && a.pageLeft === b.pageLeft && a.pageRight === b.pageRight && a.vw === b.vw && a.vh === b.vh);
+const same = (a: Box | null, b: Box | null): boolean => a === b || (!!a && !!b && a.railRight === b.railRight && a.pageLeft === b.pageLeft && a.pageRight === b.pageRight && a.panelLeft === b.panelLeft && a.panelRight === b.panelRight && a.vw === b.vw && a.vh === b.vh);
 
 export function DoorsLayer() {
   const [hash, setHash] = useState(() => location.hash);
@@ -38,6 +49,8 @@ export function DoorsLayer() {
   const df = useDistractionFree();
   const chosen = useFlourishChosen('nomad');
   const still = df || !chosen;
+  // FREE WRITE AND SPRINT ARE HER PAGE AND NOTHING ELSE (Fable, Dec 2; #147, #149: the app closes its menus there): the app's own quiet mark, the same in every theme, and no door is drawn
+  const quiet = useWriteQuiet();
 
   useEffect(() => {
     let page: Element | null = null;
@@ -56,11 +69,12 @@ export function DoorsLayer() {
     return () => { window.removeEventListener('hashchange', onHash); window.removeEventListener('resize', take); window.clearInterval(poll); ro?.disconnect(); };
   }, []);
 
+  if (quiet) return null;
   const id = pageIdOf(hash);
   if (!id || !box) return null;
   const doors = doorsFor(id, still ? STILL_PER_SIDE : START_PER_SIDE);
-  const left = [box.railRight + EDGE, box.pageLeft - GAP];
-  const right = [box.pageRight + GAP, box.vw - EDGE];
+  const left = [Math.max(box.railRight, box.panelLeft) + EDGE, box.pageLeft - GAP];
+  const right = [box.pageRight + GAP, Math.min(box.vw, box.panelRight) - EDGE];
   const lane = { left, right };
   return (
     <div className="nomad-doors" data-still={still ? 'true' : 'false'}>
