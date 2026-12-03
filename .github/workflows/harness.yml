@@ -48,12 +48,6 @@ on:
         required: false
         default: ''
 
-# Only a RE-SEND of the same thing cancels (Fable, Dec 3 9:45 am): same workflow branch, same ref, same files, same leg. Two lanes testing different files on one ref no longer cancel each other.
-# The run's own id is left out on purpose: it would make every group unique, and then a re-send would cancel nothing either.
-concurrency:
-  group: harness-${{ github.ref }}-${{ inputs.ref }}-${{ inputs.files }}-${{ inputs.leg }}
-  cancel-in-progress: true
-
 permissions:
   contents: read
 
@@ -73,7 +67,20 @@ jobs:
     timeout-minutes: 5
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
+      key: ${{ steps.key.outputs.key }}
     steps:
+      # one short name for "the same thing" (ref, files, leg), for the shard jobs' concurrency group. A group made of the file list itself is too long: GitHub fails the run.
+      - id: key
+        name: Name this dispatch
+        env:
+          I_REF: ${{ inputs.ref }}
+          I_FILES: ${{ inputs.files }}
+          I_LEG: ${{ inputs.leg }}
+        run: |
+          set -eu
+          echo "key=$(printf '%s
+' "$I_REF" "$I_FILES" "$I_LEG" | sha256sum | cut -c1-32)" >> "$GITHUB_OUTPUT"
+
       - name: Check the inputs
         env:
           I_REF: ${{ inputs.ref }}
@@ -117,6 +124,11 @@ jobs:
     needs: plan
     runs-on: ubuntu-24.04
     timeout-minutes: 90
+    # Only a RE-SEND of the same thing cancels (Fable, Dec 3 9:45 am): same workflow branch, ref, files and leg, shard by shard. Two lanes testing different files on one ref no longer cancel each other.
+    # The run's own id is left out on purpose: it would make every group unique, and then a re-send would cancel nothing either.
+    concurrency:
+      group: harness-${{ github.ref }}-${{ needs.plan.outputs.key }}-${{ matrix.leg }}-${{ matrix.shard }}
+      cancel-in-progress: true
     # CAP: at most 16 shard jobs at once (the free tier allows 20 per account); a pair is 2 legs x 8 shards.
     strategy:
       fail-fast: false
