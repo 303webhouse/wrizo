@@ -5,11 +5,14 @@
 //   3. Only her own unsent notes are kept. A sent note leaves no copy; nothing but notes is stored; an empty queue leaves no key behind.
 // The queue lives in the phone's own storage only. It is never synced and never reaches the server except as the note being sent.
 
+import type { Stroke } from '../types';
+
 export type NoteTarget = { kind: 'board'; id: string } | { kind: 'assets'; id: string } | { kind: 'unfiled' };
 
 export interface WaitingNote {
   id: string;            // made on the phone at write time; the Card's own id when it lands
   text: string;
+  strokes?: Stroke[];    // a drawing (Sketch): then the words are empty
   to: NoteTarget;
   madeAt: string;        // ISO
   account: string;       // whose note it is
@@ -31,6 +34,9 @@ export const ACCOUNT_POINTER_KEY = 'wrizo.mobile.account';
 export const PHONE_THEME_KEY = 'wz.phoneTheme';
 
 const keyOf = (account: string): string => WAITING_KEY_PREFIX + account;
+
+/** Neither words nor a drawing: not a note. */
+const blank = (text: string, strokes?: Stroke[]): boolean => !text.trim() && !strokes?.length;
 
 function makeNoteId(): string {
   const c = (globalThis as { crypto?: { randomUUID?: () => string } }).crypto;
@@ -64,9 +70,9 @@ export function createNoteQueue({ storage, account }: { storage: QueueStorage; a
   };
 
   /** She writes a note: it gets its id now and is kept at once (so a dropped signal or a reload cannot lose it). A blank note is not a note. */
-  function make(text: string, to: NoteTarget): WaitingNote | null {
-    if (!text.trim()) return null;
-    const note: WaitingNote = { id: makeNoteId(), text, to, madeAt: new Date().toISOString(), account };
+  function make(text: string, to: NoteTarget, strokes?: Stroke[]): WaitingNote | null {
+    if (blank(text, strokes)) return null;
+    const note: WaitingNote = { id: makeNoteId(), text, ...(strokes?.length ? { strokes } : {}), to, madeAt: new Date().toISOString(), account };
     write(read().concat([note]));
     return note;
   }
@@ -74,11 +80,11 @@ export function createNoteQueue({ storage, account }: { storage: QueueStorage; a
   /** Her unsent notes, oldest first. */
   const waiting = (): WaitingNote[] => read();
 
-  /** The same note with her newest words (Write rewrites its note at every keystroke). Emptied, it is taken away. False: there is no such note any more (sent, or wiped), and nothing is written. */
-  function rewrite(id: string, text: string): boolean {
+  /** The same note with her newest words, or drawing (Write rewrites its note at every keystroke, Sketch at every stroke). Emptied, it is taken away. False: there is no such note any more (sent, or wiped), and nothing is written. */
+  function rewrite(id: string, text: string, strokes?: Stroke[]): boolean {
     const notes = read();
     if (!notes.some((n) => n.id === id)) return false;
-    write(text.trim() ? notes.map((n) => (n.id === id ? { ...n, text } : n)) : notes.filter((n) => n.id !== id));
+    write(blank(text, strokes) ? notes.filter((n) => n.id !== id) : notes.map((n) => (n.id === id ? { ...n, text, ...(strokes ? { strokes } : {}) } : n)));
     return true;
   }
 
@@ -93,8 +99,8 @@ export function createNoteQueue({ storage, account }: { storage: QueueStorage; a
         const note = read().find((n) => n.id === id);   // her newest words, as they are when its turn comes
         if (!note || skip?.(note)) continue;           // gone meanwhile, or still being written
         try { await send(note); } catch { stopped = true; continue; }
-        // rewritten while it was out: the account took the old words, so the new ones stay, as a note of their own
-        write(read().flatMap((n) => (n.id !== id ? [n] : n.text === note.text ? [] : [{ ...n, id: makeNoteId() }])));
+        // rewritten while it was out: the account took the old words (or drawing), so the new ones stay, as a note of their own
+        write(read().flatMap((n) => (n.id !== id ? [n] : n.text === note.text && JSON.stringify(n.strokes) === JSON.stringify(note.strokes) ? [] : [{ ...n, id: makeNoteId() }])));
         sent += 1;
       }
       return { sent, left: read().length, stopped };
