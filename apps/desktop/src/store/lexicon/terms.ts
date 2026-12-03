@@ -1039,7 +1039,7 @@ export type DeskTermId =
   | 'mobileOnDesk'
   | 'mobileWrite'
   | 'mobileDone'
-  | 'mobileSketch' | 'mobilePhoto' | 'mobileAddPhoto' | 'mobileRemovePhoto' | 'mobilePhotoPlace' | 'mobilePhotoUnreadable' | 'mobilePhotoFailed' | 'mobilePhotoFull'
+  | 'mobileSketch' | 'mobilePhoto' | 'mobileAddPhoto' | 'mobileRemovePhoto' | 'mobilePhotoUnreadable' | 'mobilePhotoFailed' | 'mobilePhotoFull'
   | 'mobileUndo'
   | 'mobileLibrary'
   | 'mobileDocs'

@@ -60,7 +60,7 @@ function load(rel, mods) {
 }
 const tombstones = { isTombstoned: (b) => !!b.deletedAt, isHiddenSelf: (b) => !!(b.deletedAt || b.purgedAt), liveBoxes: (b) => (b ?? []).filter((x) => !x.deletedAt && !x.purgedAt) };
 const loadQueue = () => load('mobile/noteQueue.ts', {});
-const loadAdd = (api) => load('mobile/addNote.ts', { '../store/persistence': api, '../store/persistence/core': api, '../store/persistence/journal': api, '../store/persistence/entries': api, '../store/boxTombstones': tombstones, '../store/pageDefaults': { bornPageSettings: () => ({ size: 11 }) } });
+const loadAdd = (api) => load('mobile/addNote.ts', { './mobileBoard': { homeForPhoto: () => { throw new Error('no photo here'); } }, '../store/persistence': api, '../store/persistence/core': api, '../store/persistence/journal': api, '../store/persistence/entries': api, '../store/boxTombstones': tombstones, '../store/pageDefaults': { bornPageSettings: () => ({ size: 11 }) } });
 const why = (L) => (L.missing ? 'the module does not exist yet' : L.error ? 'would not load: ' + L.error : '');
 const rejects = async (p) => { try { await p; return false; } catch { return true; } };
 
