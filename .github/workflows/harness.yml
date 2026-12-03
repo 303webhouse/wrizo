@@ -48,8 +48,10 @@ on:
         required: false
         default: ''
 
+# Only a RE-SEND of the same thing cancels (Fable, Dec 3 9:45 am): same workflow branch, same ref, same files, same leg. Two lanes testing different files on one ref no longer cancel each other.
+# The run's own id is left out on purpose: it would make every group unique, and then a re-send would cancel nothing either.
 concurrency:
-  group: harness-${{ github.ref }}-${{ inputs.ref }}
+  group: harness-${{ github.ref }}-${{ inputs.ref }}-${{ inputs.files }}-${{ inputs.leg }}
   cancel-in-progress: true
 
 permissions:
