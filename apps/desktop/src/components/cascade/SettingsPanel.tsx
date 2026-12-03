@@ -9,7 +9,7 @@ import { useTheme } from '../../store/theme';
 import { useCast, setCast } from '../../store/themeCast';
 import { useTurnSound, setTurnSound } from '../../store/pageTurnSound';
 import { FullscreenToggle, SyncIndicator } from '../ChromeControls';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { downloadEverything } from '../../store/accountExport';
 import { deleteMyAccount, deleteWordMatches } from '../../store/accountDelete';
 
@@ -20,7 +20,7 @@ import { deleteMyAccount, deleteWordMatches } from '../../store/accountDelete';
 // rebuilt. Explicitly distinct from the sliver-foot gear (page/writing
 // customization, FX3's own addition) — this category never touches it.
 // ---------------------------------------------------------------------------
-export function CascadeSettingsPanel({ navigate }: { navigate: NavigateFunction }) {
+export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFunction; /** the rail's own foot groups (Page defaults, the Session), where a theme has the new rail */ more?: ReactNode }) {
   const { t } = useDeskLexicon();
   const authed = !!getCurrentUser();
   const signingOut = useSigningOut();
@@ -83,6 +83,7 @@ export function CascadeSettingsPanel({ navigate }: { navigate: NavigateFunction 
         <span className="wz-cascade-switch-track" aria-hidden="true"><i /></span>
       </button>
       <div className="wz-cascade-row"><span className="wz-cascade-download-note">{t('settingsNoAiNote')}</span></div>
+      {more}
       {authed && (
         <button
           type="button"
