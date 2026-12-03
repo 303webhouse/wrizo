@@ -3,7 +3,7 @@
 // IT SERVES ITSELF, as mobile-shell does: the built app, a stand-in account that keeps what is pushed (newer wins), a stand-in file store that keeps the bytes it is given, and a switch that cuts the signal.
 // Every press is a real one, on a control first shown to be drawn and on top at its middle; only the picture itself is handed to the file input (no script can drive the phone's camera or library).
 //   PHOTO-DOOR   the + sheet offers Add Photo, and pressing it asks for a picture
-//   PHOTO-PLACE  from Home, a photo needs a Board: Send waits, one line says so, the Journal is not offered
+//   PHOTO-PLACE  from Home, a photo needs a Board: Send waits, one line says so, the Journal is not offered, and a Board to choose is on screen without scrolling
 //   PHOTO-JPEG   what reaches the account is a JPEG of 2560 px or less, 2 MB or less, with nothing the camera wrote in it
 //   PHOTO-CARD   it is one Card on the Board she picked: her words the caption, `file` naming that picture
 //   PHOTO-ALONE  a photo with no words sends; a PNG goes up as a JPEG too
@@ -181,9 +181,9 @@ try {
     if (!door) return;   // nothing further can be tried: every other check stays "not reached"
 
     await choose(pictures.jpg);
-    const place = await js("(() => ({ preview: document.querySelector('img[data-photo-preview]')?.naturalWidth > 0, sendOff: !!document.querySelector('[data-send]')?.disabled, line: document.querySelector('[data-photo-place]')?.textContent.trim(), journal: !!document.querySelector('[data-place=\"journal\"], [data-to-journal]'), boards: !!document.querySelector('[data-place=\"b-wall\"]'), sketch: !!document.querySelector('[data-sketch]') }))()");
+    const place = await js("(() => ({ preview: document.querySelector('img[data-photo-preview]')?.naturalWidth > 0, sendOff: !!document.querySelector('[data-send]')?.disabled, line: document.querySelector('[data-photo-place]')?.textContent.trim(), journal: !!document.querySelector('[data-place=\"journal\"], [data-to-journal]'), boards: !!document.querySelector('[data-place=\"b-wall\"]'), sketch: !!document.querySelector('[data-sketch]'), seen: (() => { const v = document.querySelector('.mc-sheet-scroll').getBoundingClientRect(); return [...document.querySelectorAll('.mc-pick [data-place]')].filter((e) => { const r = e.getBoundingClientRect(); return r.top >= v.top - 1 && r.bottom <= v.bottom + 1; }).length; })() }))()");
     await shot('1-sheet-needs-board');
-    ok('place', place.preview && place.sendOff && place.line === 'Choose where the photo goes.' && !place.journal && place.boards && !place.sketch, place);
+    ok('place', place.preview && place.sendOff && place.line === 'Choose where the photo goes.' && !place.journal && place.boards && !place.sketch && place.seen > 0, place);
     await press('[data-place="b-wall"]');
     await app.setText('The ferry at dawn', '#mc-note');
     await shot('2-sheet-ready');
@@ -274,10 +274,10 @@ try {
         if (!card) return null;
         const face = card.querySelector('.board-text'), img = card.querySelector('img.board-photo'), words = card.querySelector('.board-photo-words');
         const c = card.getBoundingClientRect(), i = img.getBoundingClientRect(), t = words?.getBoundingClientRect();
-        return { drawn: img.complete && img.naturalWidth > 0, shape: i.width / i.height, inside: i.left >= c.left - 1 && i.right <= c.right + 1 && i.top >= c.top - 1 && i.bottom <= c.bottom + 1, whole: face.scrollHeight - face.clientHeight <= 2, under: !!t && t.top >= i.bottom - 1 && t.bottom <= c.bottom + 1, words: words?.textContent, top: document.elementFromPoint(i.left + i.width / 2, i.top + i.height / 2)?.closest('.board-box') === card };
+        return { drawn: img.complete && img.naturalWidth > 0, shape: i.width / i.height, inside: i.left >= c.left - 1 && i.right <= c.right + 1 && i.top >= c.top - 1 && i.bottom <= c.bottom + 1, whole: face.scrollHeight - face.clientHeight <= 2, under: !!t && t.top >= i.bottom - 1 && t.bottom <= c.bottom + 1, words: words?.textContent, spare: t ? Math.round(c.bottom - t.bottom) : null, top: document.elementFromPoint(i.left + i.width / 2, i.top + i.height / 2)?.closest('.board-box') === card };
       })()`);
       await shot(`6-desk-${w}x${h}`);
-      ok(`draws${w}`, !!at && at.drawn && Math.abs(at.shape - 4 / 3) < 0.03 && at.inside && at.whole && at.under && at.words === 'The ferry at dawn' && at.top, at ?? cardSel);
+      ok(`draws${w}`, !!at && at.drawn && Math.abs(at.shape - 4 / 3) < 0.03 && at.inside && at.whole && at.under && at.words === 'The ferry at dawn' && at.spare < 80 && at.top, at ?? cardSel);
     }
     const fileId = first.file.slice(5);
     const copied = await js(`(() => { const c = window.wrizoCopyCardToBoard('b-wall', ${JSON.stringify(first.id)}, 'b-other'); return c ? { id: c.id, file: c.file ?? null } : null; })()`);
