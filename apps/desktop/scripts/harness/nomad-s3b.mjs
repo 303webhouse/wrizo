@@ -60,7 +60,14 @@ ok('L4 nothing is saved: no pref, no storage, no record written by the drawing f
 ok('G1 the goal moment joins in brass once and fades: one animation, one run (inside the flash budget)', has('.nomad-join', /var\(--brass\)/) && has('.nomad-join', /animation\s*:\s*nomad-join [\d.]+s ease-out 1 /) && has('.nomad-leg', /var\(--brass\)/) && has('.nomad-leg', /animation\s*:\s*nomad-leg [\d.]+s ease-out 1 /));
 ok('G2 reduced motion: the lines appear, hold and go with no pulse', has('.nomad-join', /animation\s*:\s*nomad-hold/, 'prefers-reduced-motion') && has('.nomad-leg', /animation\s*:\s*nomad-hold/, 'prefers-reduced-motion'));
 const calm = read('nomad/calm.ts');
-ok('C1 the calm lifts only while her pointer is off the page (default) or at the goal (test), and a save brings it back', !!calm && /data-nomad-lift/.test(calm) && /'pointer'/.test(calm) && /'goal'/.test(calm) && /pointermove/.test(calm) && /export function settle\(/.test(calm) && !!prog && /settle\(\)/.test(prog) && has('[data-nomad-lift]', /background-image\s*:\s*none/));
+ok('C1 the calm lifts only while her pointer is off the page (default) or at the goal (test), and a save brings it back', !!calm && /data-nomad-lift/.test(calm) && /'pointer'/.test(calm) && /'goal'/.test(calm) && /pointermove/.test(calm) && /export function settle\(/.test(calm) && !!prog && /settle\(\)/.test(prog) && has('[data-nomad-lift] .nomad-calm', /display\s*:\s*none/));
+// C2: found by the first S3b frames (Dec 3): the calm sat on .mode-page, which spans 92 to 1264 px at 1366 wide, so it hid every star and mark. It belongs behind HER WORDS only, and it stands whether or not the
+// flourish is on (her words' contrast rests on it).
+const patch = read('nomad/CalmPatch.tsx');
+const pageCalm = parseRules(css).some((r) => /\.mode-page(\.focused)?$/.test(r.sel.trim()) && /background-image\s*:\s*var\(--nomad-calm\)/.test(r.body));
+ok('C2 the calm stands behind her writing column only (not the whole page surface), flourish on or off', !pageCalm && !!patch && /\.forward-only-editor/.test(patch) && !/useFlourishChosen|useDistractionFree/.test(patch) && has('.nomad-calm', /background\s*:\s*var\(--nomad-ground\)/) && !!mount && /<CalmPatch \/>/.test(mount));
+// N2: the app's mode notice is worded for another theme's flourish ("The Rhizome is on"); Nomad's own words come with S3c's switch
+ok('N2 the other themes\' flourish notice is not shown in Nomad', has('.wz-mode-notice', /display\s*:\s*none/));
 const doors = read('nomad/DoorsLayer.tsx');
 ok('D1 the doors arrive as she writes, from the Page\'s own sequence, capped by what the margin holds', !!doors && /dimSpan\(/.test(doors) && /DIM_CAP/.test(doors) && /d\.index >= span\.from/.test(doors));
 
