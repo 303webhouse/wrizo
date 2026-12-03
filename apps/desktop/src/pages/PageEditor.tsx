@@ -1025,8 +1025,8 @@ function PageEditorView({ id }: { id: string }) {
           the sheet's first child, so no first-child rule can ever take it for the page. */}
       <span id={ESC_HINT_ID} className="wz-sr-only">{dt('pageEscHint')}</span>
       {offered.length > 0 && <TitleTemplateButtons key={id} offers={offered} onPick={pickTemplate} onAway={() => putTemplatesAway(id)} />}
-      {/* THE REORG - the quiet line at a Part's foot, after her words in the same scroll (only under the switch, only in a Doc of 2+ Parts) */}
-      {reorgTop && framed && !unborn && !titleSheet && !layoutPick && <PartFoot entry={entry} beforeLeave={leaveStable} />}
+      {/* THE REORG - the quiet line at a Part's foot, after her words in the same scroll (only under the switch, only in a Doc of 2+ Parts). Never in Free Write (Nick, Dec 3): it is for the sentence, not for organizing; to move she X's out to Draft */}
+      {reorgTop && framed && !unborn && !titleSheet && !layoutPick && mode !== 'journal' && <PartFoot entry={entry} beforeLeave={leaveStable} />}
       {warm.rect && (
         <div
           aria-hidden="true"
