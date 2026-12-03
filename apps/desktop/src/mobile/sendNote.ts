@@ -75,6 +75,49 @@ export function writeNote(text: string, to: NoteTarget): WaitingNote | null {
   return note;
 }
 
+// ---- the page she is writing on (Write): saved as a phone note is, and not sent while she writes ---------------------------------------------------------------
+const writing = new Set<string>();   // notes still being written here. In memory only: if the app is closed mid-writing the hold goes with it, and her words go to the Journal at the next opening
+const wrote = new Set<string>();     // every note this window has written on a page, held or let go
+const lockName = (id: string): string => 'wz.writing.' + id;
+
+/** The same hold, told to the phone's other windows (the app and a tab): a named lock, which the browser drops by itself when this window closes. Returns what lets it go. */
+function holdOpen(id: string): () => void {
+  let free = (): void => {};
+  const done = new Promise<void>((resolve) => { free = resolve; });
+  void globalThis.navigator?.locks?.request(lockName(id), () => done)?.catch(() => { /* no locks here: this window's own hold still stands */ });
+  return free;
+}
+
+async function writtenElsewhere(id: string): Promise<boolean> {
+  if (wrote.has(id)) return false;
+  const state = await globalThis.navigator?.locks?.query();
+  return !!state?.held?.some((l) => l.name === lockName(id));
+}
+
+/** One writing page. keep() puts her words on the phone at every keystroke (false: they could NOT be kept, and the page must stay on screen); finish() lets the note go and sends it. */
+export function openPage() {
+  let id: string | null = null;
+  let free: (() => void) | null = null;
+  const letGo = (): void => { if (id) writing.delete(id); free?.(); free = null; id = null; };
+  return {
+    keep(text: string): boolean {
+      const q = isSignedOutHere() ? null : queueForSignedIn();   // signed out elsewhere: her notes were wiped, and a keystroke must not write them back
+      if (!q) return !text.trim();
+      try {
+        const there = id !== null && q.rewrite(id, text);       // blank takes the note away
+        if (there && text.trim()) return true;
+        letGo();                                                // emptied, or not begun yet
+        if (!text.trim()) return true;
+        const note = q.make(text, { kind: 'unfiled' });
+        if (!note) return false;
+        id = note.id; writing.add(id); wrote.add(id); free = holdOpen(id);
+        return true;
+      } catch { return false; }                                 // storage full or refused
+    },
+    finish(): void { letGo(); void sendWaiting(); },
+  };
+}
+
 // ONE run at a time for the whole companion (each call of createNoteQueue has its own guard, so it is kept here): a note written while a run is out is picked up by the run that follows it.
 let running: Promise<unknown> | null = null;
 let again = false;
@@ -84,7 +127,11 @@ export function sendWaiting(): Promise<unknown> {
   if (running) { again = true; return running; }
   const q = queueForSignedIn();
   if (!q) return Promise.resolve();
-  running = q.flush(sendOne).finally(() => {
+  const send = async (note: WaitingNote): Promise<void> => {
+    if (await writtenElsewhere(note.id)) throw new Error('being written');
+    await sendOne(note);
+  };
+  running = q.flush(send, (note) => writing.has(note.id)).finally(() => {
     running = null;
     if (again) { again = false; void sendWaiting(); }
   });

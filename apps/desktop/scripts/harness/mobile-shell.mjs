@@ -8,6 +8,8 @@
 //   TWICE  the same note sent again makes no second Card
 //   MOBILE it lands on the Board named Mobile; renamed, the next note makes a new one
 //   OUT    a waiting note is gone after sign-out at the desk, and after another account signs in
+//   WRITE  (Fable, Dec 2, 12:56 pm: Write on the phone) a Write door opens a bare editor (Back, Done, her words); what she types is on the phone at once and nothing of it reaches the account while she writes;
+//          closed mid-writing it goes to the Journal when it next opens; Done makes one Journal Page of exactly her words; an emptied page leaves nothing
 //   DESK   (Fable, Dec 1, 8:55 pm: Send to Desk) the Desk's On Your Desk row names the Doc she was last working in; its Send To lists that Doc's own Boards, and a note lands as a Card on the one she picks, once
 //   LOOK   (Fable, Nov 28) the test version Nick approved: Machina's dark blue-black bars and room, the light page in Lora, Plex Sans and Plex Mono, brass only for her choice (never a fill),
 //          the big light + with no word, doors with a word and an icon, the light room by the phone's own setting; Arbor's companion says Canvas as its desk does
@@ -385,6 +387,50 @@ try {
     await type('added on the board'); await click('[data-send]');
     await sleep(3000);
     ok('BOARD the Card lands on it', cardsWithText('added on the board')[0]?.board.id === 'b-research', cardsWithText('added on the board')[0]?.board.id);
+
+    // ---- WRITE (Fable, Dec 2, 12:56 pm, step 2): a Write door on the phone opens a new Journal Page in a bare editor, saved as a phone note is ----
+    const PAD = 'textarea[data-write-page]';
+    const write = (value) => app.setText(value, PAD);
+    const pages = () => rows('journalEntries').filter((r) => r.pageType !== 'board' && !r.deletedAt).length;
+    const queued = () => js("Object.keys(localStorage).filter((k) => k.startsWith('wrizo.mobile.waiting.')).flatMap((k) => JSON.parse(localStorage.getItem(k)).notes)");
+    const openWrite = async () => { await goto('#/desk'); return (await click('[data-write]')) && (await until(`document.querySelector(${JSON.stringify(PAD)})`, 'the writing page', 8000)); };
+    await reload(); await goto('#/desk'); await sleep(1200);
+    const door = await js("(() => { const d = document.querySelector('[data-write]'); if (!d) return null; const b = d.getBoundingClientRect(); return { word: d.textContent.trim(), icon: !!d.querySelector('svg'), w: Math.round(b.width), h: Math.round(b.height), top: Math.round(b.top), fill: getComputedStyle(d).backgroundColor }; })()");
+    ok('WRITE the Desk has a Write door: a sign and the word, a full-size target near the top, never filled with brass', !!door && door.word === 'Write' && door.icon && door.h >= 48 && door.w >= 280 && door.top < 200 && door.fill !== BRASS, JSON.stringify(door));
+    if (door && await openWrite()) {
+      const bare = await js(`(() => { const p = document.querySelector('${PAD}'); return { bar: !!document.querySelector('.mc-bar'), back: !!document.querySelector('.mc-head .mc-back'), done: document.querySelector('[data-done]')?.textContent.trim(), fields: [...document.querySelectorAll('.mc-shell input, .mc-shell textarea')].length, focused: document.activeElement === p, value: p.value, spoken: p.getAttribute('aria-label') }; })()`);
+      ok('WRITE it is a bare editor: Back, Done and the page, the cursor in it, no bottom bar and no title field', !bare.bar && bare.back && bare.done === 'Done' && bare.fields === 1 && bare.focused && bare.value === '' && !!bare.spoken, JSON.stringify(bare));
+      await room('light'); problems.length = 0; await look('19-write', '390x844', 'light'); await room('dark'); await look('19-write', '390x844', 'dark');
+      const before = pages(); A.asked = 0;
+      await write('Writing on the bus,'); await write('Writing on the bus, the window fogged.');
+      const q1 = await queued();
+      await signal(); await sleep(9500);   // a signal, and longer than the companion's own 8 s try
+      ok('WRITE what she types is on the phone at once, and nothing of it reaches the account while she writes', q1.length === 1 && q1[0].text === 'Writing on the bus, the window fogged.' && q1[0].to.kind === 'unfiled' && landed('Writing on the bus, the window fogged.') === 0 && landed('Writing on the bus,') === 0 && pages() === before && A.asked === 0, `queued=${JSON.stringify(q1.map((n) => n.text))} asked=${A.asked} pages=${pages() - before}`);
+      await reload();   // closed mid-writing
+      for (let i = 0; i < 60 && journalNotes('Writing on the bus, the window fogged.').length === 0; i++) await sleep(500);
+      ok('WRITE closed mid-writing, her words go to the Journal when it next opens, once', journalNotes('Writing on the bus, the window fogged.').length === 1 && landed('Writing on the bus, the window fogged.') === 1 && journalNotes('Writing on the bus, the window fogged.')[0].id === q1[0]?.id, `pages=${pagesWithText('Writing on the bus, the window fogged.').length}`);
+      const mine = 'First line of the page.\n\n  A second paragraph, kept as typed.  ';
+      await openWrite();
+      const blank = await js(`document.querySelector('${PAD}').value`);
+      await write(mine); await click('[data-done]');
+      const back = await until("document.querySelector('[data-write]') && document.querySelector('.mc-bar')", 'the Desk after Done', 8000);
+      for (let i = 0; i < 60 && journalNotes(mine).length === 0; i++) await sleep(500);
+      await sleep(1500); await signal(); await sleep(1500);
+      ok('WRITE each opening is a new page; Done goes back to the Desk and makes one Journal Page of exactly her words', blank === '' && back && journalNotes(mine).length === 1 && landed(mine) === 1 && (await queued()).length === 0, `blank=${blank === ''} back=${back} pages=${journalNotes(mine).length}`);
+      const count = pages();
+      await openWrite(); await write('never mind'); await write(''); await click('.mc-head .mc-back');
+      await until("document.querySelector('[data-write]')", 'the Desk after Back', 8000); await sleep(2500);
+      ok('WRITE an emptied page leaves nothing, on the phone or the account', (await queued()).length === 0 && pages() === count && landed('never mind') === 0, `queued=${(await queued()).length} new pages=${pages() - count}`);
+      await openWrite(); A.offline = true; await write('left by Back, with no signal'); await click('.mc-head .mc-back');
+      const marked = await until("document.querySelector('[data-waiting]') && document.body.innerText.includes('left by Back, with no signal')", 'the waiting mark', 8000);
+      A.offline = false; await signal();
+      for (let i = 0; i < 60 && journalNotes('left by Back, with no signal').length === 0; i++) await sleep(500);
+      ok('WRITE Back keeps it too: with no signal it waits with its mark, and is sent when the signal returns', marked && journalNotes('left by Back, with no signal').length === 1, `marked=${marked} pages=${journalNotes('left by Back, with no signal').length}`);
+      ok('WRITE the writing page fits: nothing sideways, targets 48px or more', problems.length === 0, problems.join(' ; '));
+    } else {
+      for (const name of ['WRITE it is a bare editor: Back, Done and the page, the cursor in it, no bottom bar and no title field', 'WRITE what she types is on the phone at once, and nothing of it reaches the account while she writes', 'WRITE closed mid-writing, her words go to the Journal when it next opens, once', 'WRITE each opening is a new page; Done goes back to the Desk and makes one Journal Page of exactly her words', 'WRITE an emptied page leaves nothing, on the phone or the account', 'WRITE Back keeps it too: with no signal it waits with its mark, and is sent when the signal returns', 'WRITE the writing page fits: nothing sideways, targets 48px or more']) ok(name, false, 'no Write door yet');
+    }
+    await goto('#/desk');
 
     // ---- the widths ----
     await size(1099, 800); await open('/m/');

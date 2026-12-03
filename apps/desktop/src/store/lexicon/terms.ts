@@ -1028,6 +1028,8 @@ export type DeskTermId =
   // THE COMPANION (MOBILE-B)
   | 'mobileDesk'
   | 'mobileOnDesk'
+  | 'mobileWrite'
+  | 'mobileDone'
   | 'mobileLibrary'
   | 'mobileDocs'
   | 'mobileProjects'
