@@ -47,12 +47,11 @@ type Open = ListedDoor | 'more' | null;
 export interface NewDoorsProps {
   onBlank: () => void;
   onGuide: () => void;
-  onBoard: () => void;
   /** a preset, a structure or a deck she picked */
   onMake: (kind: SearchKind, id: string) => void;
 }
 
-export function NewDoors({ onBlank, onGuide, onBoard, onMake }: NewDoorsProps) {
+export function NewDoors({ onBlank, onGuide, onMake }: NewDoorsProps) {
   const { t } = useDeskLexicon();
   const theme = useTheme();
   const arbor = theme === 'plateau';
@@ -390,8 +389,7 @@ export function NewDoors({ onBlank, onGuide, onBoard, onMake }: NewDoorsProps) {
         </>
         )}
       </section>
-      {!card && <div className="wz-doors-foot" data-doors-foot="">
-        {ticksHaveAJob() && (
+      {!card && ticksHaveAJob() && <div className="wz-doors-foot" data-doors-foot="">
         <div className="wz-doors-ticks" role="group" aria-label={t('doorTicksLabel')} data-new-ticks="">
           {TICK_IDS.map((k) => {
             const grey = !!pointed && !presetBrings(pointed)[k];
@@ -403,8 +401,6 @@ export function NewDoors({ onBlank, onGuide, onBoard, onMake }: NewDoorsProps) {
             );
           })}
         </div>
-        )}
-        <button type="button" className="wz-doors-board" data-new-kind="board" onClick={onBoard}><span aria-hidden="true">+</span> {t('reorgNewBoard')}</button>
       </div>}
     </>
   );

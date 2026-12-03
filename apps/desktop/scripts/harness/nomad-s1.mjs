@@ -151,6 +151,16 @@ if (css !== null) {
   const penOk = (fn) => /theme === 'nomad'[\s\S]*?ink === PEN_DEFAULT_INK\) return 'var\(--ink-on-paper\)'/.test(fn);
   ok('S6 the pen\'s default ink becomes the page\'s ink in Nomad (ModeStage.effectivePenInk has a nomad branch)', !!penFn && penOk(penFn[0]));
   ok('MUT9 effectivePenInk without that branch turns S6 red', !!penFn && !penOk(penFn[0].replace(/theme === 'nomad'/g, "theme === 'x'")));
+  // S7: found by the latency run (Dec 2): the ember's 7.5 s breath kept a frame running under her keys, +5 ms a letter and +9 ms a Space against Machina on the same build. The brief's law: what Nomad draws
+  // sleeps while she types. The glow stays lit; its breath (and the day crystals' glint) holds while <html data-wz-writing> is on, and the breathing layer is the compositor's own.
+  const sleeps = (text, part) => parseRules(text).some((r) => !r.at && splitList(r.sel).some((s) => s.startsWith(SCOPE + "[data-wz-writing='true']") && s.includes(part)) && /animation-play-state\s*:\s*paused/.test(r.body));
+  const layered = (text) => parseRules(text).some((r) => !r.at && /\.nomad-ember$/.test(r.sel.trim()) && /will-change\s*:\s*opacity/.test(r.body));
+  ok('S7 the ember and the crystals sleep while she types, and the breathing layer is its own', sleeps(css, '.nomad-ember') && sleeps(css, '.nomad-door') && layered(css));
+  ok('MUT10 a sheet that lets them run under her keys turns S7 red', !sleeps(css.replace(/animation-play-state:\s*paused/g, 'animation-play-state: running'), '.nomad-ember'));
+  // S8: the S1 brief, missed until the frames: "No progress picture yet: the count line only." The track and the metric word are not drawn in Nomad; the count line stays (S3 brings the sky and the walk).
+  const gone = (text, part) => parseRules(text).some((r) => !r.at && splitList(r.sel).some((s) => s.startsWith(SCOPE) && s.endsWith(part)) && /display\s*:\s*none/.test(r.body));
+  ok('S8 no progress picture in Nomad: the track and the metric word are not drawn, the count line stays', gone(css, '.mode-ptrack') && gone(css, '.mode-pmetric > span:last-child') && !gone(css, '.mode-pmeta'));
+  ok('MUT11 a sheet that draws the track turns S8 red', !gone(css.replace(/\.mode-ptrack/g, '.mode-nothing'), '.mode-ptrack'));
   const t = tokens(css);
   for (const room of ['night', 'day']) {
     const T = t[room], g = T['--ink-950'];

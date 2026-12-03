@@ -53,9 +53,15 @@ export default {
   },
   // the Session, open, scrolled so its group starts on a whole row
   'flux-rail-session': async (app) => {
-    await seed(app); await open(app); await door(app, 'reorg-docs');
+    // PARKED 2026-12-02 (POLISH, the Pages pop-out move: Page defaults and the Session are SETTINGS' now and "+ New Board" is the Boards pop-out's own door, Nick's yes Nov 30; Fable's Dec 2 12:56 pm entry). The line as they stood, verbatim; live successor below:
+    // await seed(app); await open(app); await door(app, 'reorg-docs');
+    // await app.evalJs(press('.wz-cascade-panel [data-session-fold]')); await sleep(350);
+    await seed(app); await open(app); await door(app, 'settings');
+    await app.evalJs(press('.wz-cascade-panel [data-defaults-fold]')); await sleep(250);
     await app.evalJs(press('.wz-cascade-panel [data-session-fold]')); await sleep(350);
-    await app.evalJs("(() => { const p = document.querySelector('.wz-cascade-panel[data-category=\"reorg-docs\"]'), g = p && p.querySelector('[data-reorg-group=\"defaults\"]'); if (p && g) p.scrollTop += g.getBoundingClientRect().top - p.getBoundingClientRect().top; return null; })()");
+    // PARKED 2026-12-02 (POLISH, the Pages pop-out move: Page defaults and the Session are SETTINGS' now and "+ New Board" is the Boards pop-out's own door, Nick's yes Nov 30; Fable's Dec 2 12:56 pm entry). The line as it stood, verbatim; live successor below:
+    // await app.evalJs("(() => { const p = document.querySelector('.wz-cascade-panel[data-category=\"reorg-docs\"]'), g = p && p.querySelector('[data-reorg-group=\"defaults\"]'); if (p && g) p.scrollTop += g.getBoundingClientRect().top - p.getBoundingClientRect().top; return null; })()");
+    await app.evalJs("(() => { const p = document.querySelector('.wz-cascade-panel[data-category=\"settings\"]'), g = p && p.querySelector('[data-reorg-group=\"defaults\"]'); if (p && g) p.scrollTop += g.getBoundingClientRect().top - p.getBoundingClientRect().top; return null; })()");
     await rest(app);
   },
   // spec section 10: a door opened with reduced motion

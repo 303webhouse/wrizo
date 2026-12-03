@@ -28,6 +28,7 @@ async function onPage(app, ctx) {
   await app.evalJs("location.hash = '#/page/nomad-fr'");
   await waitSoft(app, `!!document.querySelector('${ED}')`, { label: 'the page' });
   await sleep(1200);   // the doors measure the page after it lands
+  console.log('beside', JSON.stringify(await app.evalJs(`(() => { const ed = document.querySelector('${ED}'); const b = ed.getBoundingClientRect(); const out = []; for (let x = Math.round(b.right) + 40; x < Math.round(b.right) + 160; x += 2) { const el = document.elementFromPoint(x, Math.round(b.top) + 80); if (el && el !== document.body) { const r = el.getBoundingClientRect(); if (r.width > 1 && r.width < 20 && r.height > 100) { out.push({ cls: String(el.className), tag: el.tagName, w: Math.round(r.width), h: Math.round(r.height), bg: getComputedStyle(el).backgroundColor, parent: String(el.parentElement && el.parentElement.className) }); break; } } } return out; })()`)));
   // PROBE (printed in the job's log): what the page, the editor and the words really are, so a number can be fixed, not guessed
   console.log('probe', ctx.tone, JSON.stringify(await app.evalJs(`(() => { const r = (el) => { if (!el) return null; const b = el.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.right), Math.round(b.bottom)]; }; const ed = document.querySelector('${ED}'); const cs = ed && getComputedStyle(ed); const kid = ed && (ed.querySelector('span, p, div') || ed); return { page: r(document.querySelector('.mode-page')), editor: r(ed), strip: r(document.querySelector('.desk-frame-strip')), edColor: cs && cs.color, edPadL: cs && cs.paddingLeft, kidColor: kid && getComputedStyle(kid).color, kidInline: kid && kid.getAttribute('style'), dataPage: document.documentElement.getAttribute('data-page'), room: document.documentElement.getAttribute('data-nomad-room'), nomad: document.documentElement.getAttribute('data-nomad'), reorg: !!document.querySelector('.wz-reorg-rail, .reorg-rail'), doors: document.querySelectorAll('.nomad-door').length }; })()`)));
 }
@@ -40,6 +41,16 @@ const press = async (app, selector) => {
 
 export default {
   'nomad-desk': async (app, ctx) => { await intoNomad(app, ctx); await sleep(600); },
+  // Free Write is her page and nothing else: no door is drawn there (Fable, Dec 2)
+  'nomad-freewrite': async (app, ctx) => {
+    await intoNomad(app, ctx);
+    await app.evalJs(`window.wrizoCreateJournalPage(${JSON.stringify({ id: 'nomad-fw', text: TEXT, createdAt: '2026-04-01T00:00:00.000Z', origin: 'loose', source: 'page' })})`);
+    await sleep(500);
+    await app.evalJs("localStorage.setItem('wrizo-mode-page-nomad-fw', 'freewrite'); location.hash = '#/page/nomad-fw'");
+    await waitSoft(app, `!!document.querySelector('${ED}')`, { label: 'the page' });
+    await sleep(1400);
+    console.log('nomad-freewrite doors', await app.evalJs("document.querySelectorAll('.nomad-door').length"), await app.evalJs("document.querySelector('[data-mode-key][aria-selected=\"true\"]')?.getAttribute('data-mode-key')"));
+  },
   'nomad-page': async (app, ctx) => { await onPage(app, ctx); },
   // a door on the left opens the Front menu, one on the right the Back menu (where the drawers stand today; S2b draws them beside the door)
   'nomad-front': async (app, ctx) => {

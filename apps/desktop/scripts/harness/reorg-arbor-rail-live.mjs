@@ -37,6 +37,7 @@
 //             its sentence case) Box settings' buttons render as written - No letters, Your own colour, Choose a picture (innerText, which carries any
 //             text-transform)
 //         MUT-A14  the same reading in capitals turns A14's test red  [A14 parked Nov 22: Arbor's own-colour word is "Custom…" (INK's d574943d)]
+// [DEC 2, POLISH's Pages pop-out move: the Session is SETTINGS' pop-out's now, so A15 reads it there; the Recent sort (A16) and the night door (A18, A19-B) are still read in the opened PAGES pop-out. The loop's order is parked in place, verbatim.]
 // SESSION A15 (spec section 7: the session as PAGES' last item; POLISH's shared SessionGroup on train J) by day and by night, in the opened PAGES pop-out the
 //             Session's fold is a full-width row with no button face (no background, no border) and its arrow (closed, open); opened, it shows its rows,
 //             each label 4.5:1 or better on the pop-out's ground, and its goal field is dressed (a 1 px edge, the pop-out's ground, its words 4.5:1)
@@ -297,15 +298,32 @@ await withHarness(async (app) => {
   const sortR = {};
   for (const room of ['day', 'night']) {
     await visit(app, `/?reorg=1&arbor2room=${room}`);
+    // PARKED 2026-12-02 (POLISH, the Pages pop-out move: Page defaults and the Session are SETTINGS' now and "+ New Board" is the Boards pop-out's own door, Nick's yes Nov 30; Fable's Dec 2 12:56 pm entry). The block as they stood, verbatim; live successor below:
+    // await app.evalJs("document.querySelector('[data-reorg-rail] [data-category=\"reorg-docs\"]')?.click(); null"); await sleep(700);
+    // await app.waitFor("!!document.querySelector('.wz-cascade-panel [data-reorg-group=\"session\"]')", { label: `the Session in PAGES (${room})`, timeout: 6000 }).catch(() => {});
+    // const closed = await app.evalJs(SESS);
+    // sortR[room] = await app.evalJs(`(() => { const b = [...document.querySelectorAll('.wz-cascade-panel .wz-reorg-recent-sort > button')]; if (!b.length) return null;
+    // const ground = (e) => { for (let x = e; x; x = x.parentElement) { const c = getComputedStyle(x).backgroundColor; if (c && !/rgba\\([^)]*,\\s*0\\)$/.test(c) && c !== 'transparent') return c; } return null; };
+    // return b.map((x) => { const s = getComputedStyle(x); return { word: (x.textContent || '').trim(), pressed: x.getAttribute('aria-pressed'), bg: s.backgroundColor, border: s.borderTopWidth, ink: s.color, line: s.textDecorationLine, ground: ground(x.parentElement) }; }); })()`);
+    // await app.evalJs("document.querySelector('.wz-cascade-panel [data-session-fold]')?.click(); null"); await sleep(400);
+    // const opened = await app.evalJs(SESS);
+    // goalEdge[room] = await app.evalJs("(() => { const g = document.querySelector('.wz-cascade-panel .wz-reorg-session-goal'); if (!g) return null; let bg = null; for (let x = g.parentElement; x; x = x.parentElement) { const c = getComputedStyle(x).backgroundColor; if (c && !/rgba\\([^)]*,\\s*0\\)$/.test(c)) { bg = c; break; } } return { edge: getComputedStyle(g).borderTopColor, ground: bg }; })()");
+    // if (room === 'night') {
+    // // A18 / A19: PAGES open, the focus off the rail (so the rail is at rest and dims), the pointer on the page
+    // await app.evalJs('document.activeElement && document.activeElement.blur && document.activeElement.blur(); null'); await app.mouseMove(900, 400); await sleep(600);
+    // const doorBox = await app.evalJs("(() => { const d = document.querySelector('[data-reorg-rail] [data-category=\\\"reorg-docs\\\"]'); if (!d || d.getAttribute('aria-pressed') !== 'true') return null; const l = d.querySelector('.wz-strip-label'); const r = (l || d).getBoundingClientRect(); return { x: Math.round(r.left) - 2, y: Math.round(r.top) - 2, w: Math.round(r.width) + 4, h: Math.round(r.height) + 4 }; })()");
+    // nightDoor = await paintedBox(app, doorBox);
+    // const whereBox = await app.evalJs("(() => { const b = document.querySelector('[data-reorg-rail] .wz-reorg-where .wz-reorg-box'); if (!b) return null; const r = b.getBoundingClientRect(); return { x: Math.round(r.left) + 2, y: Math.round(r.top) + 2, w: Math.round(r.width) - 4, h: Math.round(r.height) - 4 }; })()");
+    // nightBox = await paintedBox(app, whereBox);
+    // if (nightBox) nightBox.own = await app.evalJs("(() => { const b = document.querySelector('[data-reorg-rail] .wz-reorg-where .wz-reorg-box'); return b ? getComputedStyle(b).backgroundColor : null; })()");
+    // }
+    // sess[room] = { closed, opened };
+    // await app.evalJs("document.querySelector('[data-reorg-rail] [data-category=\"reorg-docs\"]')?.click(); null"); await sleep(500);
     await app.evalJs("document.querySelector('[data-reorg-rail] [data-category=\"reorg-docs\"]')?.click(); null"); await sleep(700);
-    await app.waitFor("!!document.querySelector('.wz-cascade-panel [data-reorg-group=\"session\"]')", { label: `the Session in PAGES (${room})`, timeout: 6000 }).catch(() => {});
-    const closed = await app.evalJs(SESS);
+    await app.waitFor("!!document.querySelector('.wz-cascade-panel .wz-reorg-recent-sort')", { label: `Recent's sort in PAGES (${room})`, timeout: 6000 }).catch(() => {});
     sortR[room] = await app.evalJs(`(() => { const b = [...document.querySelectorAll('.wz-cascade-panel .wz-reorg-recent-sort > button')]; if (!b.length) return null;
       const ground = (e) => { for (let x = e; x; x = x.parentElement) { const c = getComputedStyle(x).backgroundColor; if (c && !/rgba\\([^)]*,\\s*0\\)$/.test(c) && c !== 'transparent') return c; } return null; };
       return b.map((x) => { const s = getComputedStyle(x); return { word: (x.textContent || '').trim(), pressed: x.getAttribute('aria-pressed'), bg: s.backgroundColor, border: s.borderTopWidth, ink: s.color, line: s.textDecorationLine, ground: ground(x.parentElement) }; }); })()`);
-    await app.evalJs("document.querySelector('.wz-cascade-panel [data-session-fold]')?.click(); null"); await sleep(400);
-    const opened = await app.evalJs(SESS);
-    goalEdge[room] = await app.evalJs("(() => { const g = document.querySelector('.wz-cascade-panel .wz-reorg-session-goal'); if (!g) return null; let bg = null; for (let x = g.parentElement; x; x = x.parentElement) { const c = getComputedStyle(x).backgroundColor; if (c && !/rgba\\([^)]*,\\s*0\\)$/.test(c)) { bg = c; break; } } return { edge: getComputedStyle(g).borderTopColor, ground: bg }; })()");
     if (room === 'night') {
       // A18 / A19: PAGES open, the focus off the rail (so the rail is at rest and dims), the pointer on the page
       await app.evalJs('document.activeElement && document.activeElement.blur && document.activeElement.blur(); null'); await app.mouseMove(900, 400); await sleep(600);
@@ -315,8 +333,14 @@ await withHarness(async (app) => {
       nightBox = await paintedBox(app, whereBox);
       if (nightBox) nightBox.own = await app.evalJs("(() => { const b = document.querySelector('[data-reorg-rail] .wz-reorg-where .wz-reorg-box'); return b ? getComputedStyle(b).backgroundColor : null; })()");
     }
+    await app.evalJs("document.querySelector('[data-reorg-rail] [data-category=\"settings\"]')?.click(); null"); await sleep(700);
+    await app.waitFor("!!document.querySelector('.wz-cascade-panel [data-reorg-group=\"session\"]')", { label: `the Session in SETTINGS (${room})`, timeout: 6000 }).catch(() => {});
+    const closed = await app.evalJs(SESS);
+    await app.evalJs("document.querySelector('.wz-cascade-panel [data-session-fold]')?.click(); null"); await sleep(400);
+    const opened = await app.evalJs(SESS);
+    goalEdge[room] = await app.evalJs("(() => { const g = document.querySelector('.wz-cascade-panel .wz-reorg-session-goal'); if (!g) return null; let bg = null; for (let x = g.parentElement; x; x = x.parentElement) { const c = getComputedStyle(x).backgroundColor; if (c && !/rgba\\([^)]*,\\s*0\\)$/.test(c)) { bg = c; break; } } return { edge: getComputedStyle(g).borderTopColor, ground: bg }; })()");
     sess[room] = { closed, opened };
-    await app.evalJs("document.querySelector('[data-reorg-rail] [data-category=\"reorg-docs\"]')?.click(); null"); await sleep(500);
+    await app.evalJs("document.querySelector('[data-reorg-rail] [data-category=\"settings\"]')?.click(); null"); await sleep(500);
   }
   const bareFold = (r) => !!r && r.foldBg === 'rgba(0, 0, 0, 0)' && r.foldBorder === '0px' && r.foldWide === true;
   const goalOk = (gl) => !!gl && gl.edgeW === '1px' && gl.edgeStyle === 'solid' && (gl.bg === 'rgba(0, 0, 0, 0)' || gl.bg === gl.ground) && !!gl.ground && contrast(gl.ink, gl.ground) >= 4.5;
