@@ -196,22 +196,30 @@ function PageEditorView({ id }: { id: string }) {
   const modeKey = `wrizo-mode-page-${id}`;
   // A RETURN IS NOT AN OPENING (PAGE IS PRIMARY: a return restores the stage she left): the Board's Back (the trip) and the return chip come back to her saved stage
   const isReturn = () => { const trip = getBoardTrip(); return (trip?.back === true && trip.pageId === id) || askedReturn() === id; };
-  // B2 (Nick, Dec 2): a Page she already has, opened from a menu or list, restores a saved Draft or Revise and otherwise opens in Draft: never Free Write. A brand-new page (no row yet) is not one.
-  const listed = useListOpen(() => reorgTop && !!realEntry && !isReturn());
+  // B2 (Nick, Dec 2; Fable, Dec 2, 11:14 pm): a Page that has a row restores its saved stage on every road, and with none saved opens in Draft, whatever its type or origin. From a menu or list a saved Free Write
+  // becomes Draft too (a resume, a reload or a return keeps it). The old defaults stand only for a page with no row yet: the first-run door, a card's "Write this", a brand-new Journal Page.
+  const listed = useListOpen(() => reorgTop && !unborn && !!realEntry && !isReturn());
   const [mode, setMode] = useState<EditorMode>(() => {
     if (listed) {   // the stage a list opened her in is this page's saved stage at once, so a reload and the menus that read it (reorg/pageStage.ts) agree with the page
       const stage: EditorMode = localStorage.getItem(modeKey) === 'revise' ? 'revise' : 'drafting';
       try { localStorage.setItem(modeKey, stage); } catch { /* blocked: the page opens in Draft again next time */ }
       return stage;
     }
-    // THE JOURNAL OPENS IN FREE WRITE (Nick, Nov 30; nov30-review-plan.md section 8) on every opening that is not from a list (B2) or a return
-    if (reorgTop && realEntry && isJournalPage(realEntry) && !isReturn()) return 'journal';
     const saved = localStorage.getItem(modeKey);
     if (saved === 'journal' || saved === 'drafting' || saved === 'revise') return saved;
+    if (!unborn) return 'drafting';
+    // no row yet. THE JOURNAL OPENS IN FREE WRITE (Nick, Nov 30; nov30-review-plan.md section 8)
+    if (reorgTop && realEntry && isJournalPage(realEntry)) return 'journal';
     // W2: a page opened by "Write this" is written FOR a card, in Free Write (birth() leaves the device its own `journal` mark, so a reload agrees)
     // #146: the Guide's "Write this" asks for Draft (`openText`), against the Free Write rule below
-    return !unborn?.descriptor.openText && (entry?.pageType === 'manuscript' || entry?.origin === 'loose' || unborn?.descriptor.graft) ? 'journal' : 'drafting';
+    return !unborn.descriptor.openText && (entry?.pageType === 'manuscript' || entry?.origin === 'loose' || unborn.descriptor.graft) ? 'journal' : 'drafting';
   });
+  // a page born where it stands keeps the stage it was born in, so a reload or a return restores it (the same device key; nothing new is saved)
+  const wasUnborn = useRef(!!unborn);
+  useEffect(() => {
+    if (!wasUnborn.current || unborn) return;
+    try { if (!localStorage.getItem(modeKey)) localStorage.setItem(modeKey, mode); } catch { /* blocked: a reload opens it in Draft */ }
+  }, [!!unborn]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   // ITEM 84, TD4 — the selected stretch, read HERE (this surface's owner) and
   // handed to the Tutor as a plain read-only string. The panel gets text, never a
