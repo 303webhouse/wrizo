@@ -11,7 +11,8 @@
 // FOOT_SHOTS=<dir> writes frames. Run: node scripts/harness/flux-dec2-foot.mjs (from apps/desktop; Actions or a box turn).
 import fs from 'node:fs';
 import path from 'node:path';
-process.env.WS_FLOURISH = '1';   // the footer's own lanes follow her flourish, which the older checks pin off
+// the footer as she gets it: the live defaults, and her flourish read for real (the older checks pin it off)
+Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_FLOURISH: '1', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
 
 const SHOTS = process.env.FOOT_SHOTS || null;
@@ -129,6 +130,7 @@ try { await withHarness(async (app) => {
 }); } catch (e) { console.log('HARNESS ERROR', (e && e.stack) || e); checks.push({ name: 'HARNESS', pass: false, detail: String((e && e.message) || e) }); }
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  ${c.detail.slice(0, 700)}`}`);
-const failed = checks.filter((c) => !c.pass).length;
-console.log(`\nFLUX-DEC2-FOOT VERIFY: ${failed || !checks.length ? `FAIL - ${failed}/${checks.length} failed` : `PASS - ${checks.length}/${checks.length}`}`);
-if (failed || !checks.length) process.exit(1);
+const EXPECTED = 24;   // nine at each of two widths, and two for each of three lanes
+const pass = checks.length === EXPECTED && checks.every((c) => c.pass);
+console.log(pass ? `\nFLUX-DEC2-FOOT VERIFY: PASS (${checks.length} checks)` : `\nFLUX-DEC2-FOOT VERIFY: FAIL - ${checks.filter((c) => !c.pass).length}/${checks.length} failed${checks.length === EXPECTED ? '' : ` (expected ${EXPECTED} checks)`}`);
+process.exit(pass ? 0 : 1);
