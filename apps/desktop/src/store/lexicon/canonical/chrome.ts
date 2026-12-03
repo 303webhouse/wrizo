@@ -1797,6 +1797,8 @@ export const CANONICAL_CHROME = {
   // THE COMPANION'S WORDS (src/mobile, MOBILE slice 1): the kit's slice-1 words (companion-mockups.md, section 3, Machina's voice) and plain working lines the screens need; the "+" has no word (mobileAddName is spoken only); the word "Catch" is never used.
   mobileDesk: 'Desk',
   mobileOnDesk: 'On Your Desk',
+  mobileWrite: 'Write',
+  mobileDone: 'Done',
   mobileLibrary: 'Library',
   mobileDocs: 'Docs',
   mobileProjects: 'Projects',
