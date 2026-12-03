@@ -90,7 +90,8 @@ await withHarness(async (app) => {
       const roomChanged = changed(frames, was, ['page', 'rail', 'top']);
       ok(`S3 ${tag}: in every frame the page, the rail and the top row are where they were and as solid`, frames.length > 20 && !!was.page && !!was.rail && !!was.top && roomChanged.length === 0,
         { frames: frames.length, was: { page: was.page, rail: was.rail, top: was.top }, first: roomChanged });
-      const moving = frames.map((f) => (f.anims || []).filter((a) => !(was.anims || []).includes(a))).flat();
+      // one thing may: the page's own glow, which comes up as her caret arrives, exactly as when she clicks into it (12-studio-chrome.css .mode-page.focused; seen in Flux)
+      const moving = frames.map((f) => (f.anims || []).filter((a) => !(was.anims || []).includes(a) && a !== 'box-shadow on mode-page')).flat();
       ok(`S8 ${tag}: nothing starts animating that was not already moving`, frames.length > 20 && moving.length === 0, { was: was.anims, started: [...new Set(moving)] });
       ok(`S4 ${tag}: the new Section's words are on the page, with her caret in them`, st.hash.includes(ids[1]) && st.text === TEXTS[1] && st.caret === true, st);
 
