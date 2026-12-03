@@ -1,9 +1,10 @@
-// THE COMPANION'S SCREENS (MOBILE slice 1, items 1 to 3), drawn as the test version Nick approved (Machina's dress, for every theme; the WORDS follow her desk's theme): Desk · a big + · Library at the bottom;
+// THE COMPANION'S SCREENS (MOBILE slice 1, items 1 to 3), drawn as the test version Nick approved (Machina's dress there; Arbor and Flux have their own since step 3, and the colours and WORDS follow the theme her desk saves, mobile/dress.ts): Desk · a big + · Library at the bottom;
 // a Doc with Read · Plan · Assets and a strip of Parts; a Board as a wall or a list, a card opened; Library with Docs · Projects · Unfiled and Find. What each screen LISTS is read in shelf.ts, by the desk's own rules.
 // Every word comes from the lexicon; the + has none. The phone only READS her work, and ADDS a note. It also WRITES a new Journal Page (Write.tsx). NOT here (not built, so not drawn, never greyed): Photo, Sketch, Voice, Show, Picture, New Doc,
 // "from phone" (M1 unruled), ticking the Plan, Find inside a Doc, the room switch (the room follows the phone's own light or dark setting).
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
+import { followDesk } from './dress';
 import { useDeskLexicon } from '../store/deskLexicon';
 import type { DeskTermId } from '../store/deskLexicon';
 import { useLexicon } from '../store/themeLexicon';
@@ -103,13 +104,18 @@ export function Companion(): ReactNode {
       void fetch('/api/rail', { credentials: 'include' }).then(async (r) => (r.ok ? ((await r.json()) as { rail?: unknown }).rail ?? null : null)).then((x) => { if (live && x) setRail(x); }).catch(() => { /* no signal: no Pinned this time */ });
     };
     const send = () => { void sendWaiting().then(() => { if (live) refreshWaiting(); }); refreshWaiting(); };
-    const back = () => { void startSync(); pins(); send(); };   // the signal returned (startSync does nothing when it is already running)
+    let me: string | null = null;
+    const dress = () => { if (me) void followDesk(me); };   // her desk's theme (mobile/dress.ts): asked on opening, when the signal returns and when she comes back to the phone
+    const back = () => { void startSync(); pins(); send(); dress(); };   // the signal returned (startSync does nothing when it is already running)
+    const shown = () => { if (document.visibilityState === 'visible') dress(); };
+    document.addEventListener('visibilitychange', shown);
     void whoIsHere().then((w) => {
       if (!live) return;
       setWho(w);
       if (w.state !== 'authed') return;
       refreshWaiting();
-      if (w.online) { void startSync(); pins(); }
+      me = w.user.id;
+      if (w.online) { void startSync(); pins(); dress(); }
       send();
     });
     window.addEventListener('online', back);
@@ -117,7 +123,7 @@ export function Companion(): ReactNode {
     // signed out, or another account in, in another window of this phone: this screen is no longer hers to show
     const other = (e: StorageEvent) => { if (e.key === SIGNED_OUT_KEY || (e.key === ACCOUNT_POINTER_KEY && e.oldValue && e.newValue !== e.oldValue)) window.location.reload(); };
     window.addEventListener('storage', other);
-    return () => { live = false; window.removeEventListener('online', back); window.removeEventListener('storage', other); window.clearInterval(tick); stopSync(); };
+    return () => { live = false; document.removeEventListener('visibilitychange', shown); window.removeEventListener('online', back); window.removeEventListener('storage', other); window.clearInterval(tick); stopSync(); };
   }, []);
   // a newer build of Wrizo is out: this one has stopped syncing, so it reloads itself, once nothing is being typed
   useEffect(() => { if (stale && !sheet && !adding && !toDesk && route.at !== 'write') { flushForReload(); window.location.reload(); } }, [stale, sheet, adding, toDesk, route.at]);

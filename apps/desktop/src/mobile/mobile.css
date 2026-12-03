@@ -1,4 +1,4 @@
-/* THE COMPANION'S LOOK (MOBILE slice 1): the test version Nick approved. Machina's dress for every theme: blue-black bars and room, a light reading page in Lora, Plex Sans chrome, Plex Mono readouts,
+/* THE COMPANION'S LOOK (MOBILE slice 1): the test version Nick approved, Machina's dress (Arbor's and Flux's are at the foot, step 3): blue-black bars and room, a light reading page in Lora, Plex Sans chrome, Plex Mono readouts,
    BRASS ONLY FOR HER CHOICE (an outline or a rule, never a fill), the big light +, targets 48px+, words 4.5:1, a visible focus ring, reduced motion = still. The room follows the phone's own light or dark
    setting; the bars stay dark in both. Scoped to .mc-* so nothing here touches the desk. Her colour tags are Machina's own (styles/23-reorg-back.css). */
 :root {
@@ -6,6 +6,10 @@
   --mc-room: #14181c; --mc-surf: #1c2227; --mc-line: #2e363d; --mc-line2: #5b6772; --mc-tx: #e8e8e5; --mc-dim: #a9b4be; --mc-label: #8fa3b8;
   --mc-page: #f7f7f5; --mc-solid: #e8e8e5; --mc-solidtx: #14181c; --mc-focus: #6fa8dc; --mc-ring: transparent;
   --mc-brass: #ff9800; --mc-bar: #0e1114;
+  --mc-ui: 'IBM Plex Sans', system-ui, sans-serif; --mc-read: 'IBM Plex Mono', ui-monospace, monospace; --mc-prose: 'Lora Variable', Lora, Georgia, serif;
+  --mc-pageink: #23272b; --mc-pagedim: #525252; --mc-pageline: #c9ced3;
+  --mc-wallbg: #f3f4f5; --mc-wallink: #23272b; --mc-walldim: #3b4248; --mc-wallline: #c9ced3; --mc-wallfocus: #1f5fa8;
+  --mc-cardbg: #fff; --mc-cardink: #23272b; --mc-cardsub: #3b4248; --mc-cardline: #c9ced3; --mc-cardtop: #6b747c;
   --mc-tag-a: #9aa1a8; --mc-tag-b: #9aa1a8; --mc-tag-c: #8fa9c4; --mc-tag-d: #cdb75a; --mc-tag-e: #9aa1a8; --mc-tag-f: #f4f5f6;
 }
 @media (prefers-color-scheme: light) {
@@ -23,7 +27,7 @@
 }
 
 html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
-.mc-shell { min-height: 100dvh; display: flex; flex-direction: column; font: 16px/1.4 'IBM Plex Sans', system-ui, sans-serif; }
+.mc-shell { min-height: 100dvh; display: flex; flex-direction: column; font: 16px/1.4 var(--mc-ui); }
 .mc-shell *, .mc-shell *::before, .mc-shell *::after { box-sizing: border-box; }
 .mc-shell button, .mc-shell input, .mc-shell textarea { font: inherit; color: inherit; }
 .mc-shell button { background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: left; }
@@ -41,7 +45,7 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 .mc-ttl { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 6px 4px; }
 .mc-ttl:first-child { padding-left: 12px; }
 .mc-shell .mc-h { font-size: 18px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
-.mc-sub { font: 400 12px/1.3 'IBM Plex Mono', ui-monospace, monospace; color: var(--mc-dim); overflow-wrap: anywhere; }
+.mc-sub { font: 400 12px/1.3 var(--mc-read); color: var(--mc-dim); overflow-wrap: anywhere; }
 .mc-shell .mc-brand { flex: 1; padding-left: 12px; font-size: 18px; font-weight: 600; letter-spacing: .22em; }
 .mc-shell button.mc-ib { width: 48px; height: 48px; flex: none; display: flex; align-items: center; justify-content: center; }
 
@@ -76,7 +80,7 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 .mc-c { flex: none; width: 4px; height: 34px; background: var(--mc-line2); }
 .mc-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; }
 .mc-name { font-size: 16px; font-weight: 500; }
-.mc-where { font: 400 12px/1.35 'IBM Plex Mono', ui-monospace, monospace; color: var(--mc-dim); }
+.mc-where { font: 400 12px/1.35 var(--mc-read); color: var(--mc-dim); }
 .mc-chev { flex: none; display: flex; color: var(--mc-dim); }
 .mc-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .mc-shell button.mc-tile { width: 100%; height: 100%; min-height: 72px; display: flex; padding: 12px; background: var(--mc-surf); border: 1px solid var(--mc-line); border-radius: 4px; }
@@ -93,12 +97,12 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 /* the reading page: light, in Lora, in both rooms */
 .mc-body.mc-reading { display: flex; flex-direction: column; padding: 16px 16px 0; }
 .mc-reading > .mc-dim { padding: 4px; }
-.mc-page { flex: 1; background: var(--mc-page); color: #23272b; border-radius: 2px 2px 0 0; padding: 26px 22px; font-family: 'Lora Variable', Lora, Georgia, serif; font-size: 17px; line-height: 1.65; overflow-wrap: anywhere; }
+.mc-page { flex: 1; background: var(--mc-page); color: var(--mc-pageink); border-radius: 2px 2px 0 0; padding: 26px 22px; font-family: var(--mc-prose); font-size: 17px; line-height: 1.65; overflow-wrap: anywhere; }
 .mc-shell .mc-page p { margin: 0 0 16px; }
-.mc-ph { margin: 0 0 16px; font: 600 13px/1.4 'IBM Plex Sans', system-ui, sans-serif; color: #525252; }
+.mc-ph { margin: 0 0 16px; font: 600 13px/1.4 var(--mc-ui); color: var(--mc-pagedim); }
 .mc-page h1, .mc-page h2, .mc-page h3 { font-size: 21px; font-weight: 600; line-height: 1.3; margin: 0 0 12px; }
 .mc-page ul, .mc-page ol { margin: 0 0 16px; padding-left: 1.2em; }
-.mc-page blockquote { margin: 0 0 16px; padding-left: 12px; border-left: 3px solid #c9ced3; }
+.mc-page blockquote { margin: 0 0 16px; padding-left: 12px; border-left: 3px solid var(--mc-pageline); }
 .mc-shell .mc-script p { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px; white-space: pre-wrap; }
 
 /* the Plan, read only */
@@ -109,18 +113,18 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 .mc-plan-head { font-weight: 600; }
 .mc-plan[data-done]:not([data-here]) .mc-plan-text { color: var(--mc-dim); }
 .mc-plan[data-here] .mc-plan-text { font-weight: 600; }
-.mc-shell button.mc-plan-part { flex: none; max-width: 42%; min-height: 48px; padding: 0 2px; text-align: right; font: 400 12px/1.35 'IBM Plex Mono', ui-monospace, monospace; color: var(--mc-dim); text-decoration: underline; }
+.mc-shell button.mc-plan-part { flex: none; max-width: 42%; min-height: 48px; padding: 0 2px; text-align: right; font: 400 12px/1.35 var(--mc-read); color: var(--mc-dim); text-decoration: underline; }
 .mc-plan[data-here] button.mc-plan-part { color: var(--mc-tx); }
 .mc-plan > .mc-where { flex: none; max-width: 42%; text-align: right; }
 
 /* a Board: a light wall in both rooms */
-.mc-body.mc-boardroom { background: #f3f4f5; color: #23272b; padding: 16px; --mc-dim: #3b4248; --mc-line: #c9ced3; --mc-focus: #1f5fa8; }
+.mc-body.mc-boardroom { background: var(--mc-wallbg); color: var(--mc-wallink); padding: 16px; --mc-dim: var(--mc-walldim); --mc-line: var(--mc-wallline); --mc-focus: var(--mc-wallfocus); }
 .mc-wall { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
 .mc-boardroom .mc-list > li { margin-bottom: 10px; }
-.mc-shell .mc-card { width: 100%; min-height: 96px; display: flex; flex-direction: column; gap: 6px; padding: 12px; background: #fff; color: #23272b; border: 1px solid #c9ced3; border-top: 4px solid #6b747c; border-radius: 2px; box-shadow: 0 1px 2px rgba(35, 39, 43, .12); text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; }
+.mc-shell .mc-card { width: 100%; min-height: 96px; display: flex; flex-direction: column; gap: 6px; padding: 12px; background: var(--mc-cardbg); color: var(--mc-cardink); border: 1px solid var(--mc-cardline); border-top: 4px solid var(--mc-cardtop); border-radius: 2px; box-shadow: 0 1px 2px rgba(35, 39, 43, .12); text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; }
 .mc-shell .mc-wall .mc-card { max-height: 16em; overflow: hidden; }
 .mc-card-name { font-size: 15px; font-weight: 600; }
-.mc-card-body { font-size: 13px; line-height: 1.45; color: #3b4248; }
+.mc-card-body { font-size: 13px; line-height: 1.45; color: var(--mc-cardsub); }
 .mc-shell .mc-card-open { min-height: 200px; }
 .mc-card-open .mc-card-name { font-size: 18px; }
 .mc-card-open .mc-card-body { font-size: 16px; }
@@ -129,7 +133,7 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 .mc-waiting { margin-bottom: 18px; }
 .mc-note { display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 8px 0; border-bottom: 1px solid var(--mc-line); }
 .mc-note-text { flex: 1; min-width: 0; font-size: 15px; overflow-wrap: anywhere; }
-.mc-mark { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 8px; border: 1px dashed var(--mc-dim); border-radius: 4px; font: 400 12px/1 'IBM Plex Mono', ui-monospace, monospace; }
+.mc-mark { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 8px; border: 1px dashed var(--mc-dim); border-radius: 4px; font: 400 12px/1 var(--mc-read); }
 
 /* buttons */
 .mc-shell .mc-btn { min-height: 48px; display: inline-flex; align-items: center; justify-content: center; padding: 0 16px; margin: 8px 8px 0 0; border: 1px solid var(--mc-line2); border-radius: 4px; font-size: 15px; font-weight: 500; text-align: center; text-decoration: none; color: inherit; }
@@ -153,7 +157,7 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 .mc-write { height: 100dvh; display: flex; flex-direction: column; }
 .mc-shell .mc-head button.mc-done { margin: 0 4px 0 0; flex: none; }
 .mc-unkept { padding: 10px 20px; }
-.mc-shell textarea.mc-pad { flex: 1; min-height: 0; width: 100%; resize: none; border: 0; border-radius: 0; padding: 22px 22px calc(22px + env(safe-area-inset-bottom)); background: var(--mc-page); color: #23272b; caret-color: #23272b; font-family: 'Lora Variable', Lora, Georgia, serif; font-size: 18px; line-height: 1.65; }
+.mc-shell textarea.mc-pad { flex: 1; min-height: 0; width: 100%; resize: none; border: 0; border-radius: 0; padding: 22px 22px calc(22px + env(safe-area-inset-bottom)); background: var(--mc-page); color: var(--mc-pageink); caret-color: var(--mc-pageink); font-family: var(--mc-prose); font-size: 18px; line-height: 1.65; }
 .mc-shell textarea.mc-pad:focus-visible { outline: none; }   /* the page is the one field; its cursor shows where she is */
 
 /* the + sheet */
@@ -178,3 +182,56 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 
 .mc-shell :focus-visible { outline: 3px solid var(--mc-focus); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+
+/* ---------- ARBOR'S AND FLUX'S DRESS (step 3). <html data-dress> is set by mobile/dress.ts; with none, or 'machina', the rules above stand. The colours are the desks' own (arbor-v2.css night and day; 04-flux.css).
+   Words are 4.5:1 or better in both rooms; the colour that marks her choice is an outline, a rule or a word, never a fill. ---------- */
+
+/* Arbor, by night: espresso, cream lettering, the olive lit for the dark; the page stays light paper */
+:root[data-dress='plateau'] {
+  --mc-room: #120a06; --mc-surf: #1b120c; --mc-line: #3a2a1c; --mc-line2: #8a7455; --mc-tx: #efe4cb; --mc-dim: #b9aa8c; --mc-label: #a7b27e;
+  --mc-page: #f3ede1; --mc-pageink: #241a10; --mc-pagedim: #6b5f4e; --mc-pageline: #d8c8b4;
+  --mc-solid: #efe4cb; --mc-solidtx: #1b120c; --mc-focus: #c9a46b; --mc-ring: transparent; --mc-brass: #85914c; --mc-bar: #241912;
+  --mc-ui: 'Alegreya Sans', system-ui, sans-serif; --mc-read: 'Alegreya Sans', system-ui, sans-serif; --mc-prose: 'EB Garamond Variable', 'EB Garamond', Georgia, serif;
+  --mc-wallbg: #e8dfc8; --mc-wallink: #2b2014; --mc-walldim: #4a4030; --mc-wallline: #a77f45; --mc-wallfocus: #4f6b2c;
+  --mc-cardbg: #fbf6ea; --mc-cardink: #2b2014; --mc-cardsub: #4a4030; --mc-cardline: #d8c8b4; --mc-cardtop: #8a6a38;
+  --mc-tag-a: #85914c; --mc-tag-b: #4c8a95; --mc-tag-c: #7fa0bc; --mc-tag-d: #d0675c; --mc-tag-e: #c9a46b; --mc-tag-f: #9aa1a8;
+}
+:root[data-dress='plateau'] .mc-head, :root[data-dress='plateau'] .mc-bar {
+  --mc-surf: #241912; --mc-line: #35271c; --mc-line2: #8a7455; --mc-tx: #efe4cb; --mc-dim: #b9aa8c; --mc-label: #a7b27e; --mc-solid: #efe4cb; --mc-solidtx: #1b120c; --mc-focus: #c9a46b; --mc-brass: #85914c;
+}
+/* Arbor, by day: plaster, deep olive lettering, olive bars with honey for her choice there */
+@media (prefers-color-scheme: light) {
+  :root[data-dress='plateau'] {
+    --mc-room: #f1ead8; --mc-surf: #e8dfc8; --mc-line: #a77f45; --mc-line2: #8a6a38; --mc-tx: #33401f; --mc-dim: #4a5533; --mc-label: #46602a;
+    --mc-solid: #33401f; --mc-solidtx: #f1ead8; --mc-focus: #4f6b2c; --mc-brass: #55612d; --mc-bar: #3a4322;
+    --mc-tag-a: #56632e; --mc-tag-b: #17454e; --mc-tag-c: #7fa0bc; --mc-tag-d: #a8392f; --mc-tag-e: #977b50; --mc-tag-f: #39414a;
+  }
+  :root[data-dress='plateau'] .mc-head, :root[data-dress='plateau'] .mc-bar {
+    --mc-surf: #3a4322; --mc-line: #4e5a30; --mc-line2: #a7b27e; --mc-tx: #f1ead8; --mc-dim: #d9cfb0; --mc-label: #d9cfb0; --mc-solid: #f1ead8; --mc-solidtx: #33401f; --mc-focus: #d4b377; --mc-brass: #d4b377;
+  }
+}
+/* Arbor has no 600 cut: the nearest real weight is used, never a faked bold */
+:root[data-dress='plateau'] .mc-shell { font-synthesis: none; }
+@font-face { font-family: 'Alegreya Sans'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/arbor2/alegreya-sans-latin-400-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Alegreya Sans'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/arbor2/alegreya-sans-latin-ext-400-normal.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Alegreya Sans'; font-style: normal; font-weight: 500; font-display: swap; src: url('/fonts/arbor2/alegreya-sans-latin-500-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Alegreya Sans'; font-style: normal; font-weight: 500; font-display: swap; src: url('/fonts/arbor2/alegreya-sans-latin-ext-500-normal.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+/* Flux: the blue-black room in both settings (its chrome stays dark at the desk too); the page follows the phone, dark glass or light, with its thin cyan edge */
+:root[data-dress='flux'] {
+  color-scheme: dark;
+  --mc-room: #010811; --mc-surf: #0f1926; --mc-line: #193556; --mc-line2: #3a6ca8; --mc-tx: #e7f4f1; --mc-dim: #9ad7ea; --mc-label: #7eb4c4;
+  --mc-page: #0c1826; --mc-pageink: #e8f6fa; --mc-pagedim: #8fd6ee; --mc-pageline: #244d7c;
+  --mc-solid: #e7f4f1; --mc-solidtx: #010811; --mc-focus: #57d0f5; --mc-ring: transparent; --mc-brass: #00c2ff; --mc-bar: #0f1926;
+  --mc-ui: 'Chakra Petch', system-ui, sans-serif; --mc-read: 'Rajdhani', system-ui, sans-serif; --mc-prose: 'Titillium Web', system-ui, sans-serif;
+  --mc-wallbg: #010811; --mc-wallink: #e8f6fa; --mc-walldim: #9ad7ea; --mc-wallline: #193556; --mc-wallfocus: #57d0f5;
+  --mc-cardbg: #0e1e31; --mc-cardink: #e8f6fa; --mc-cardsub: #8fd6ee; --mc-cardline: rgba(0, 194, 255, .55); --mc-cardtop: #00c2ff;
+  --mc-tag-a: #00c2ff; --mc-tag-b: #b7ff3c; --mc-tag-c: #ff2e97; --mc-tag-d: #e7f4f1; --mc-tag-e: #7fa8a0; --mc-tag-f: #3a8fa5;
+}
+:root[data-dress='flux'] .mc-head, :root[data-dress='flux'] .mc-bar {
+  --mc-surf: #0f1926; --mc-line: #193556; --mc-line2: #3a6ca8; --mc-tx: #e7f4f1; --mc-dim: #9ad7ea; --mc-label: #7eb4c4; --mc-solid: #e7f4f1; --mc-solidtx: #010811; --mc-focus: #57d0f5; --mc-brass: #00c2ff;
+}
+:root[data-dress='flux'] .mc-page { border: 1px solid rgba(0, 194, 255, .55); border-bottom: 0; }
+@media (prefers-color-scheme: light) {
+  :root[data-dress='flux'] { --mc-page: #f4f7f8; --mc-pageink: #042632; --mc-pagedim: #063848; --mc-pageline: #b7d4ce; }
+}
