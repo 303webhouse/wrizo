@@ -16,16 +16,23 @@ process.env.WS_ARBOR2 = 'default';
 process.env.WS_MACHINA2 = 'default';
 process.env.WS_FLUX3 = 'default';
 const { withHarness } = await import('../runtime-verify.mjs');
+const { presser } = await import('./visual-ink/press.mjs');
+// Machina, Flux and Arbor (its theme id is 'plateau'); every theme's run reads back the theme the page wears
+const THEMES = ['machina', 'flux', 'arbor'];
 
 const PAGE = fs.readFileSync(new URL('./visual-ink/page.js', import.meta.url), 'utf8');
 const PAGE3 = fs.readFileSync(new URL('./visual-ink/page-1a3.js', import.meta.url), 'utf8');
 const checks = [];
-const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${typeof detail === 'string' ? detail : JSON.stringify(detail)}]` : ''}`); };
+let theme = '';
+const ok = (called, pass, detail = '') => mark(`[${theme}] ${called}`, pass, detail);
+const mark = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${typeof detail === 'string' ? detail : JSON.stringify(detail)}]` : ''}`); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const run = (app, js) => app.evalJs(`(async () => { ${js} })()`);
 const r1 = (v) => Math.round(v * 10) / 10;
 
 await withHarness(async (app) => {
+  for (theme of THEMES) {
+  const { press: tap, unreached } = presser(app, sleep);
   await app.goto('/');
   await app.evalJs("localStorage.clear(); localStorage.setItem('wrizo-first-run-complete', '1')");
   await app.reload();
@@ -33,8 +40,10 @@ await withHarness(async (app) => {
   await app.emulateDpr(1, 1366, 768);
   await app.evalJs(PAGE);
   await app.evalJs(PAGE3);
-  const id = await run(app, "const id = await window.__vi3.buildPage('machina', 'The coat stayed on the seat.'); await window.__vi.sleep(1500); return id;");
+  const id = await run(app, "const id = await window.__vi3.buildPage(${JSON.stringify(theme)}, 'The coat stayed on the seat.'); await window.__vi.sleep(1500); return id;");
   await run(app, 'await window.__vi3.inkOnPaper(); await window.__vi.sleep(900);');
+  const worn = await app.evalJs("document.documentElement.getAttribute('data-theme')");
+  ok('T the page wears the theme asked for', worn === theme, { worn });
 
   const strokes = () => run(app, `const e = window.__vi3.entry(${JSON.stringify(id)}); return (e && e.strokes) || [];`);
   const box = () => run(app, "const b = document.querySelector('.wz-ink-sheet').getBoundingClientRect(); return { x: b.left, y: b.top, w: b.width, h: b.height };");
@@ -74,13 +83,11 @@ await withHarness(async (app) => {
   await app.mouseMove(hx, hy);
   await sleep(250);
   const d1 = await dot();
-  await app.evalJs("document.querySelector('.wz-ink-eraser')?.click()");
-  await sleep(300);
+  await tap('.wz-ink-eraser', 300);
   await app.mouseMove(hx + 6, hy + 6);
   await sleep(250);
   const d2 = await dot();
-  await app.evalJs("document.querySelector('.wz-ink-eraser')?.click()");
-  await sleep(300);
+  await tap('.wz-ink-eraser', 300);
   await app.mouseMove(hx, hy);
   await sleep(250);
   await app.mouseMove(4, 4);
@@ -149,6 +156,8 @@ await withHarness(async (app) => {
   const flat = s[n9] ? toPx(s[n9], b).map(([x, y]) => [x + b.x, y + b.y]) : [];
   ok('P9 a straight pen line of 61 reports keeps 24 points or fewer, both ends where she put them',
     flat.length > 1 && flat.length <= 24 && Math.hypot(flat[0][0] - cx, flat[0][1] - cy) <= 1 && Math.hypot(flat.at(-1)[0] - (cx + 300), flat.at(-1)[1] - cy) <= 1, { n: flat.length });
+  ok('R every press landed on a control she can see and reach', unreached.length === 0, unreached);
+  }
 });
 
 const failed = checks.filter((c) => !c.pass).length;
