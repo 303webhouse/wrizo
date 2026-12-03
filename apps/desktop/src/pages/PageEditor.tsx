@@ -25,6 +25,7 @@ import type { InkOpts } from '../components/ink/InkTab';
 import { requestBoardInk } from '../components/ink/boardInkIntent';
 import { getBoardTrip, startBoardTrip } from '../reorg/split/fullTrip';
 import { askedReturn, clearAskedReturn } from '../store/wayBack';
+import { useListOpen } from '../store/listOpen';
 import { InkLayer } from '../components/ink/InkLayer';
 import { INK_DEFAULT_PEN } from '../store/ink';
 import { useWarmStart } from '../components/useWarmStart';
@@ -193,12 +194,18 @@ function PageEditorView({ id }: { id: string }) {
   // — a writer reaches Revise by the strip, and only ever returns to it because
   // they themselves left the page in it.
   const modeKey = `wrizo-mode-page-${id}`;
+  // A RETURN IS NOT AN OPENING (PAGE IS PRIMARY: a return restores the stage she left): the Board's Back (the trip) and the return chip come back to her saved stage
+  const isReturn = () => { const trip = getBoardTrip(); return (trip?.back === true && trip.pageId === id) || askedReturn() === id; };
+  // B2 (Nick, Dec 2): a Page she already has, opened from a menu or list, restores a saved Draft or Revise and otherwise opens in Draft: never Free Write. A brand-new page (no row yet) is not one.
+  const listed = useListOpen(() => reorgTop && !!realEntry && !isReturn());
   const [mode, setMode] = useState<EditorMode>(() => {
-    // THE JOURNAL ALWAYS OPENS IN FREE WRITE (Nick, Nov 30; nov30-review-plan.md section 8), whatever stage she last left that page in; she may change stage once it is open
-    // A RETURN IS NOT AN OPENING (PAGE IS PRIMARY: a return restores the stage she left): the Board's Back (the trip) and the return chip come back to her saved stage
-    const trip = getBoardTrip();
-    const returning = (trip?.back === true && trip.pageId === id) || askedReturn() === id;
-    if (reorgTop && realEntry && isJournalPage(realEntry) && !returning) return 'journal';
+    if (listed) {   // the stage a list opened her in is this page's saved stage at once, so a reload and the menus that read it (reorg/pageStage.ts) agree with the page
+      const stage: EditorMode = localStorage.getItem(modeKey) === 'revise' ? 'revise' : 'drafting';
+      try { localStorage.setItem(modeKey, stage); } catch { /* blocked: the page opens in Draft again next time */ }
+      return stage;
+    }
+    // THE JOURNAL OPENS IN FREE WRITE (Nick, Nov 30; nov30-review-plan.md section 8) on every opening that is not from a list (B2) or a return
+    if (reorgTop && realEntry && isJournalPage(realEntry) && !isReturn()) return 'journal';
     const saved = localStorage.getItem(modeKey);
     if (saved === 'journal' || saved === 'drafting' || saved === 'revise') return saved;
     // W2: a page opened by "Write this" is written FOR a card, in Free Write (birth() leaves the device its own `journal` mark, so a reload agrees)
