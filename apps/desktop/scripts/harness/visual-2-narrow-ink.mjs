@@ -81,7 +81,8 @@ await withHarness(async (app) => {
   const write = async (words) => { const pressed = await press('.forward-only-editor', 500, { fy: 0.05 }); await app.type(words); await sleep(900); return pressed; };
 
   const seen = [];
-  for (const theme of ['machina', 'flux', 'arbor']) {
+  // parked (Arbor never ran: 'arbor' is no theme id, its id is 'plateau'): for (const theme of ['machina', 'flux', 'arbor']) {
+  for (const theme of ['machina', 'flux', 'plateau']) {
     await size(900);
     // a Page without a drawing: the yardstick for where a narrow Page's paper stands
     const bareId = await make(theme, 'The coat stayed on the seat.', null);
