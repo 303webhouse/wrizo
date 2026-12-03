@@ -1,0 +1,11 @@
+/* THE SECTION'S FOOT AND THE TITLE (Nick, Dec 2, notes C9 and C3; Fable, Dec 2, 4:17 pm item 6). */
+
+/* the foot: the Section before at the left, the one after at the right, whole or cut with an ellipsis; "end of Section" on its own quiet line below */
+:root[data-theme] .reorg-part-foot{ display:grid !important; grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:16px; row-gap:8px; }
+:root[data-theme] .reorg-part-foot > span:not([class]){ display:none; }
+:root[data-theme] .reorg-part-foot > .reorg-part-foot-go{ grid-row:1; grid-column:1; justify-self:start; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+:root[data-theme] .reorg-part-foot > .reorg-part-foot-go.is-next{ grid-column:2; justify-self:end; }
+:root[data-theme] .reorg-part-foot > .reorg-part-foot-end{ grid-row:2; grid-column:1 / -1; justify-self:center; font-size:.85em; }
+
+/* a long title wraps on its sheet */
+:root[data-theme] .wz-title-sheet textarea.wz-ts-title{ display:block; box-sizing:border-box; width:100%; resize:none; overflow:hidden; line-height:1.45; field-sizing:content; }
