@@ -16,6 +16,7 @@ process.env.WS_ARBOR2 = 'default';
 process.env.WS_MACHINA2 = 'default';
 process.env.WS_FLUX3 = 'default';
 const { withHarness } = await import('../runtime-verify.mjs');
+const { presser } = await import('./visual-ink/press.mjs');
 
 const PAGE = fs.readFileSync(new URL('./visual-ink/page.js', import.meta.url), 'utf8');
 const PAGE3 = fs.readFileSync(new URL('./visual-ink/page-1a3.js', import.meta.url), 'utf8');
@@ -50,7 +51,7 @@ await withHarness(async (app) => {
     await mouse('mouseReleased', pts.at(-1)[0], pts.at(-1)[1]);
     await sleep(700);
   };
-  const click = async (selector, ms = 600) => { await app.evalJs(`document.querySelector(${JSON.stringify(selector)})?.click()`); await sleep(ms); };
+  const { press: click, unreached } = presser(app, sleep);
   const studioRow = async (scope, row) => {
     const studio = `${scope} .wz-ink-studio`;
     if (await run(app, `return document.querySelector(${JSON.stringify(studio)})?.getAttribute('aria-expanded') !== 'true';`)) await click(studio);
@@ -70,7 +71,7 @@ await withHarness(async (app) => {
   const onBoard = await rows('.wz-sliver-panel');
   await studioRow('.wz-sliver-panel', 'sheets');
   await click('.wz-sliver-panel .wz-sheet-new[data-sheet="page"]', 1500);
-  await run(app, "const s = document.querySelector('.wz-sheet-tools .wz-ink-studio'); if (s && s.getAttribute('aria-expanded') !== 'true') s.click(); await new Promise((r) => setTimeout(r, 500));");
+  if (await run(app, "return document.querySelector('.wz-sheet-tools .wz-ink-studio')?.getAttribute('aria-expanded') !== 'true';")) await click('.wz-sheet-tools .wz-ink-studio');
   const onSheet = await rows('.wz-sheet-tools');
   ok('H1 a Frames row in an open Sheet, not on the Board', onSheet.includes('frames') && !onBoard.includes('frames'), { onSheet, onBoard });
 
@@ -153,6 +154,7 @@ await withHarness(async (app) => {
     await click('.wz-sheet-pop .board-popup-done', 900);
   }
   ok('H10 Flux and Arbor: the numbers stand out and are large enough to read', themes.every((x) => x.text > 90 && x.h >= 16), themes);
+  ok('R every press landed on a control she can see and reach', unreached.length === 0, unreached);
 });
 
 const failed = checks.filter((c) => !c.pass).length;
