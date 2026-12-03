@@ -17,15 +17,14 @@ export interface CaptureHost {
   drawingRef: MutableRefObject<boolean>;
   captureRectRef: MutableRefObject<DOMRect | null>;
   penSeenRef: MutableRefObject<boolean>;
-  undoSnapshotRef: MutableRefObject<Stroke[] | null>;
   penRef: MutableRefObject<InkPen>;
   eraserArmedRef: MutableRefObject<boolean>;
   onCommitRef: MutableRefObject<(next: Stroke[]) => void>;
-  setCanUndo: (v: boolean) => void;
+  stepRef: MutableRefObject<(before: Stroke[], after: Stroke[]) => void>;
 }
 
 export function attachCapture(h: CaptureHost): () => void {
-  const { sheet, committedRef, activeRef, ringRef, strokesRef, activeStrokeRef, drawingRef, captureRectRef, penSeenRef, undoSnapshotRef, penRef, eraserArmedRef, onCommitRef, setCanUndo } = h;
+  const { sheet, committedRef, activeRef, ringRef, strokesRef, activeStrokeRef, drawingRef, captureRectRef, penSeenRef, penRef, eraserArmedRef, onCommitRef, stepRef } = h;
 
   // The pointer that started the current stroke, or -1. Per-attach state in a
   // closure, because the listeners below are attached once per permission.
@@ -99,7 +98,7 @@ export function attachCapture(h: CaptureHost): () => void {
     if (!draws(e)) return; // falls through to the page — finger scroll
     // The on-sheet ink controls (undo) are real buttons; a press on one is
     // not a stroke. Same guard the Journal carries for its own.
-    if ((e.target as Element | null)?.closest?.('.ink-undo')) return;
+    if ((e.target as Element | null)?.closest?.('.ink-undo, .ink-redo')) return;
     // Keep the pointer off the editable text node entirely: no caret, no
     // selection, and — with the capture-phase intercept firing first — no OS
     // handwriting-to-text, which is the whole point of I0's hardening.
@@ -170,11 +169,10 @@ export function attachCapture(h: CaptureHost): () => void {
     if (stroke && stroke.points.length > 0) {
       const before = strokesRef.current;
       const next = [...before, stroke];
-      undoSnapshotRef.current = before;   // one level: the array as it stood
       strokesRef.current = next;
       paintCommitted(committedRef.current, sheet, next); // paint now — no 1-frame gap
       clearActive();
-      setCanUndo(true);
+      stepRef.current(before, next);   // a step: the array as it stood
       onCommitRef.current(next);
     } else {
       clearActive();

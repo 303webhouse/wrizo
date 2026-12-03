@@ -1004,6 +1004,7 @@ function PageEditorView({ id }: { id: string }) {
           onCommit={persistStrokes}
           pen={inkPen}
           eraserArmed={eraserArmed}
+          historyKey={entry.id}
         />
       )}
     </div>

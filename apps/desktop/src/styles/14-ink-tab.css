@@ -68,9 +68,12 @@
 .wz-board-ink-sheet{ position:absolute; top:0; left:0; width:100%; height:100%; z-index:99999; pointer-events:none; }
 .wz-board-ink-sheet[data-ink='true']{ pointer-events:auto; touch-action:none; cursor:crosshair; }
 /* a Board is often wider than its window and scrolls: the Undo arrow keeps to the corner she can see. `position` is set on the element, hence the !important (its own top and right become the sticky offsets) */
-.wz-board-ink-sheet > .ink-undo{ position:sticky !important; display:block; width:max-content; margin:4px 4px 0 auto; }
+.wz-board-ink-sheet > :is(.ink-undo, .ink-redo){ position:sticky !important; display:block; width:max-content; margin:4px 4px 0 auto; }
+.wz-board-ink-sheet > .ink-undo{ top:4px; right:4px; }
+.wz-board-ink-sheet > .ink-redo{ top:calc(4px + var(--ink-step, 26px)); right:4px; }
 /* the Page's Undo arrow stands in the right margin, off her words (Fable, Nov 25: the no-overlap rule). `right` is set on the element, hence the !important */
-.wz-ink-sheet > .ink-undo{ left:calc(100% + 6px); right:auto !important; }
+.wz-ink-sheet > :is(.ink-undo, .ink-redo){ position:absolute; left:calc(100% + 6px); top:4px; }
+.wz-ink-sheet > .ink-redo{ top:calc(4px + var(--ink-step, 26px)); }
 /* a Board with ink keeps its drawing inside its own frame: the layer never paints over a drawer or the Tutor */
 .board-canvas-wrap:has(.wz-board-ink-sheet){ isolation:isolate; }
 /* where the margin beside a Board is too narrow for the INK tab (Arbor keeps the Board's width), the drawer lies over the Board at its full width, as the Typewriter's drawer does over the page
@@ -83,9 +86,11 @@
 
 /* VISUAL 1a - TOUCH SCREENS ONLY (Fable, Nov 26: the kit's §9, "every tool at least 44 px on a touch screen"). With a mouse nothing here applies. Bigger tools need more lines, so the face's two lines wrap instead of squeezing. */
 @media (pointer: coarse){
-  .wz-ink-tab.wz-ink-tab :is(button, input), .wz-ink-fail .wz-ink-retry, .ink-undo{ min-width:44px; min-height:44px; }
+  .wz-ink-tab.wz-ink-tab :is(button, input), .wz-ink-fail .wz-ink-retry, .ink-undo, .ink-redo{ min-width:44px; min-height:44px; }
   /* #138: the Undo arrow stands on the sheet, which is painted smaller while a menu is open (--wz-k under 1): it is sized so that painted it is still 44 */
-  .wz-ink-sheet > .ink-undo{ min-width:max(44px, calc(44px / var(--wz-k, 1))); min-height:max(44px, calc(44px / var(--wz-k, 1))); }
+  .wz-ink-sheet > :is(.ink-undo, .ink-redo){ min-width:max(44px, calc(44px / var(--wz-k, 1))); min-height:max(44px, calc(44px / var(--wz-k, 1))); }
+  .wz-ink-sheet{ --ink-step:calc(max(44px, calc(44px / var(--wz-k, 1))) + 4px); }
+  .wz-board-ink-sheet{ --ink-step:48px; }
   .wz-ink-face-line--brush, .wz-ink-face-line--ink .wz-sliver-inks{ flex-wrap:wrap; }
   .wz-ink-face-line--ink .wz-sliver-inks{ justify-content:flex-start; }
 }

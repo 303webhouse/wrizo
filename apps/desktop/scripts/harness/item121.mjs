@@ -584,8 +584,19 @@ await withHarness(async (app) => {
   await app.evalJs("document.querySelector('.wz-ink-sheet .ink-undo')?.click()");
   await sleep(600);
   const afterUndo = (await strokesOf(app, undoPageId)).length;
-  ok('S8: undo reverses exactly ONE stroke and persists that — one level, the last action, never a history stack',
+  // ---- PARKED - SUPERSEDED (Dec 2, Studio 1b.2: Undo for drawing is many steps now, with Redo; Fable, Dec 2, 2:08 pm): kept VERBATIM below and no longer run; the live successor follows.
+  // ok('S8: undo reverses exactly ONE stroke and persists that — one level, the last action, never a history stack',
+  // afterUndo === twoStrokes - 1, JSON.stringify({ twoStrokes, afterUndo }));
+  ok('S8 [many-step successor]: one press of Undo reverses exactly ONE stroke and persists that',
     afterUndo === twoStrokes - 1, JSON.stringify({ twoStrokes, afterUndo }));
+  await app.evalJs("document.querySelector('.wz-ink-sheet .ink-undo')?.click()");
+  await sleep(600);
+  const afterSecond = (await strokesOf(app, undoPageId)).length;
+  await app.evalJs("document.querySelector('.wz-ink-sheet .ink-redo')?.click()");
+  await sleep(600);
+  const afterRedo = (await strokesOf(app, undoPageId)).length;
+  ok('S8 [many-step successor]: a second press reverses the stroke before it, and Redo brings one back',
+    afterSecond === twoStrokes - 2 && afterRedo === twoStrokes - 1, JSON.stringify({ twoStrokes, afterSecond, afterRedo }));
   await setInstrument(app, 'text');
   const undoInText = await app.evalJs("!!document.querySelector('.wz-ink-sheet .ink-undo')");
   ok('S8: and in TEXT the undo is ABSENT — Free Write is forward-only and offers no typed-run undo, so an undo button on the typewriter would promise a permanence reversal the surface does not grant',

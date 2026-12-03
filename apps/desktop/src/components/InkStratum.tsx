@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ERASER_WIDTH, clampDelta, darkSheetInk, groupBox, inkColor, renderStroke, strokeGroupAt, translateGroup } from '../store/ink';
 import type { Stroke, StrokeInk, StrokeNib, StrokeTip } from '../types';
 import { useInkKit } from './ink/inkKit';
+import { inkHistoryFor, inkMeet, inkStep, inkTurn, type InkHistory } from '../store/inkHistory';
 import { detachMargins, inMargin, paintMargins, paperBounds, paperOf } from './ink/inkMargins';
 
 // the ink stratum renders in every mode; mode decides permission (edit in INK, inert in TEXT, movable in Draft and Revise); the sheet is the scroller's content wrapper, so ink scrolls with the text; routing lives on the sheet, never a pointer-events flip [InkStratum §1]
@@ -36,6 +37,8 @@ export interface InkStratumProps {
   /** The drawer's current pen — stamped onto every new stroke (I1/I4). */
   pen: InkPen;
   eraserArmed: boolean;
+  /** VISUAL 1b.2: which drawing this is (the Page's or the Board's id), so her Undo steps last the sitting. */
+  historyKey: string;
 }
 
 // Size a canvas's backing store to its CSS box scaled by devicePixelRatio so
@@ -108,7 +111,7 @@ export function paintCommitted(canvas: HTMLCanvasElement | null, sheet: HTMLElem
   painted.set(canvas, { strokes, w: rect.width, dpr, oy, color, cssH });
 }
 
-export function InkStratum({ permission, sheetRef, strokes, onCommit, pen, eraserArmed }: InkStratumProps) {
+export function InkStratum({ permission, sheetRef, strokes, onCommit, pen, eraserArmed, historyKey }: InkStratumProps) {
   const committedRef = useRef<HTMLCanvasElement | null>(null);
   const activeRef = useRef<HTMLCanvasElement | null>(null);
   const ringRef = useRef<HTMLDivElement | null>(null);
@@ -116,7 +119,7 @@ export function InkStratum({ permission, sheetRef, strokes, onCommit, pen, erase
   const activeStrokeRef = useRef<Stroke | null>(null);
   const drawingRef = useRef(false);
   const captureRectRef = useRef<DOMRect | null>(null);
-  const [canUndo, setCanUndo] = useState(false);
+  const [, setSteps] = useState(0);   // redraws the two buttons when the steps move
 
   // ITEM 126 B4 — THE ARMED GROUP. `armed` is state (the outline must re-render
   // with it); `armedRef` mirrors it for the once-per-permission listener effect,
@@ -129,8 +132,11 @@ export function InkStratum({ permission, sheetRef, strokes, onCommit, pen, erase
   // pointermove and a render per move is exactly the cost J2's ring avoided.
   const dragRef = useRef<{ x: number; y: number; dx: number; dy: number } | null>(null);
 
-  // undo is a snapshot of the whole strokes array before the last undoable act, so one mechanism reverses a stroke and a move [InkStratum §4]
-  const undoSnapshotRef = useRef<Stroke[] | null>(null);
+  // a step is the whole strokes array as it stood before an act, so one mechanism reverses a stroke, an erase and a move [InkStratum §4]; the steps are held by drawing for the sitting (store/inkHistory.ts)
+  const historyRef = useRef<InkHistory | null>(null);
+  const keyRef = useRef('');
+  if (keyRef.current !== historyKey) { keyRef.current = historyKey; historyRef.current = inkHistoryFor(historyKey, strokes); }
+  const stepRef = useRef((before: Stroke[], after: Stroke[]) => { if (historyRef.current) inkStep(historyRef.current, before, after); setSteps((n) => n + 1); });
 
   // Refs the once-per-`active` listener effect reads, so it never needs to
   // re-attach when the pen or the eraser changes (the Journal's own pattern —
@@ -154,6 +160,8 @@ export function InkStratum({ permission, sheetRef, strokes, onCommit, pen, erase
   // this is a static repaint, so `prefers-reduced-motion` needs no branch.
   useEffect(() => {
     strokesRef.current = strokes;
+    // ink that changed by another road (not by these steps) empties them
+    if (historyRef.current) { inkMeet(historyRef.current, strokes); setSteps((n) => n + 1); }
     paintCommitted(committedRef.current, sheetRef.current, strokes);
   }, [strokes, sheetRef]);
 
@@ -202,7 +210,7 @@ export function InkStratum({ permission, sheetRef, strokes, onCommit, pen, erase
       .then(({ attachCapture }) => {
         if (gone) return;
         detach = attachCapture({
-          sheet, committedRef, activeRef, ringRef, strokesRef, activeStrokeRef, drawingRef, captureRectRef, penSeenRef, undoSnapshotRef, penRef, eraserArmedRef, onCommitRef, setCanUndo,
+          sheet, committedRef, activeRef, ringRef, strokesRef, activeStrokeRef, drawingRef, captureRectRef, penSeenRef, penRef, eraserArmedRef, onCommitRef, stepRef,
         });
       })
       .catch(() => { /* the next INK open tries again */ });
@@ -329,9 +337,8 @@ export function InkStratum({ permission, sheetRef, strokes, onCommit, pen, erase
       if (!d || !a || (d.dx === 0 && d.dy === 0)) { repaint(); return; }
       const before = strokesRef.current;
       const next = translateGroup(before, a, d.dx, d.dy);
-      undoSnapshotRef.current = before;     // one level, and it reverses a MOVE
       strokesRef.current = next;
-      setCanUndo(true);
+      stepRef.current(before, next);     // a MOVE is a step like a stroke
       repaint();
       // merged with live text by the host, exactly as a stroke is [InkStratum §16]
       onCommitRef.current(next);
@@ -409,18 +416,18 @@ export function InkStratum({ permission, sheetRef, strokes, onCommit, pen, erase
     return () => { if (sheet) detachMargins(sheet); };
   }, [sheetRef]);
 
-  // one level, the last stroke only: Free Write is forward-only, so typing is not undoable and does not consume it [InkStratum §17]
-  const undo = () => {
-    const next = undoSnapshotRef.current;
+  // her drawing's own Undo and Redo, many steps, buttons only (no key does this): Free Write is forward-only, so typing is not undoable and never touches these [InkStratum §17]
+  const turn = (way: 'undo' | 'redo') => {
+    const next = historyRef.current && inkTurn(historyRef.current, strokesRef.current, way);
     if (!next) return;
-    undoSnapshotRef.current = null;
+    if (armedRef.current) { armedRef.current = null; setArmed(null); activeRef.current?.getContext('2d')?.clearRect(0, 0, activeRef.current.width, activeRef.current.height); }
     strokesRef.current = next;
-    // A move can be undone while its group is still armed; the indices stay
-    // valid because a move never adds or removes strokes, only relocates them.
+    // An armed group is let go first: a step may add or remove strokes, and its indices would point elsewhere.
     paintCommitted(committedRef.current, sheetRef.current, next);
-    setCanUndo(false);
+    setSteps((n) => n + 1);
     onCommitRef.current(next);
   };
+  const canUndo = !!historyRef.current?.undo.length, canRedo = !!historyRef.current?.redo.length;
 
   return (
     <>
@@ -457,21 +464,31 @@ export function InkStratum({ permission, sheetRef, strokes, onCommit, pen, erase
           (a move to reverse), never under `inert`: Free Write's TEXT half is
           forward-only and has nothing of its own to undo, which is what
           item121.mjs's S8 already asserts and still does. */}
-      {permission !== 'inert' && canUndo && (
-        <button
-          type="button"
-          className="btn-quiet ink-undo"
-          onClick={undo}
-          aria-label="Undo the last stroke"
-          title="Undo the last stroke"
-          style={{
-            position: 'absolute', top: 4, right: 4, lineHeight: 1, fontSize: 16,
-            color: 'var(--ink-on-paper-low)', background: 'transparent', border: 'none',
-            cursor: 'pointer', padding: 4, pointerEvents: 'auto',
-          }}
-        >
-          ↺
-        </button>
+      {permission !== 'inert' && (canUndo || canRedo) && (
+        <>
+          <button
+            type="button"
+            className="btn-quiet ink-undo"
+            onClick={() => turn('undo')}
+            disabled={!canUndo}
+            aria-label="Undo the last stroke"
+            title="Undo the last stroke"
+            style={{ lineHeight: 1, fontSize: 16, color: 'var(--ink-on-paper-low)', background: 'transparent', border: 'none', cursor: canUndo ? 'pointer' : 'default', opacity: canUndo ? 1 : 0.35, padding: 4, pointerEvents: 'auto' }}
+          >
+            ↺
+          </button>
+          <button
+            type="button"
+            className="btn-quiet ink-redo"
+            onClick={() => turn('redo')}
+            disabled={!canRedo}
+            aria-label="Redo the last stroke"
+            title="Redo the last stroke"
+            style={{ lineHeight: 1, fontSize: 16, color: 'var(--ink-on-paper-low)', background: 'transparent', border: 'none', cursor: canRedo ? 'pointer' : 'default', opacity: canRedo ? 1 : 0.35, padding: 4, pointerEvents: 'auto' }}
+          >
+            ↻
+          </button>
+        </>
       )}
     </>
   );
