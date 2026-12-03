@@ -53,7 +53,7 @@ export default {
   'ink-front-2560': async (app, ctx) => { await openPage(app, ctx); await app.emulateDpr(1, 2560, 1440); await sleep(1200); await press(app, '.wz-sliver-grip'); },
   // Sources with many rows and long names, and the Plan
   // eight research Pages joined AFTER the seed (a re-seed drops them), so the Back menu's Sources list is long
-  'ink-back-many': async (app, ctx) => { await openPage(app, ctx); await sources(app); await app.reload(); await app.waitFor(`!!document.querySelector('.desk-frame-strip') && !document.querySelector('.wz-splash')`, { label: 'the framed page', timeout: 20000 }); await sleep(1600); await press(app, '.wz-tutor-grip'); await press(app, '#wz-tutor-tab-assets', 2200); },
+  'ink-back-many': async (app, ctx) => { await openPage(app, ctx); await sources(app); await app.reload(); await app.waitFor(`!!document.querySelector('.desk-frame-strip') && !document.querySelector('.wz-splash')`, { label: 'the framed page', timeout: 20000 }); await sleep(1600); await press(app, '.wz-tutor-grip'); await press(app, '#wz-tutor-tab-assets', 2200);; await app.evalJs("[...document.querySelectorAll('.wz-source-name')].forEach((n) => { const b = n.closest('button'); if (b && b.getAttribute('aria-expanded') !== 'true') b.click(); }); null"); await sleep(1500); },
   'ink-back-plan': async (app, ctx) => { await openPage(app, ctx); await press(app, '.wz-tutor-grip'); await press(app, '#wz-tutor-tab-plan'); },
   // the Search panel with results, a found word on the page
   'ink-search': async (app, ctx) => { await openPage(app, ctx); await press(app, '[data-top-search]'); await app.evalJs("document.querySelector('.reorg-search-field input')?.focus(); null"); await app.type('river'); await sleep(1400); },
