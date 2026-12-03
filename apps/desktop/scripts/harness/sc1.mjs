@@ -53,6 +53,7 @@
 //        framed and legacy widths.
 import { withHarness } from '../runtime-verify.mjs';
 import { trustedDispatch } from '../trusted-point.mjs';
+import { freeWriteStage } from './helpers/free-write-stage.mjs';
 
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass, detail });
@@ -85,6 +86,7 @@ const freshScriptPage = async (app, width = LAPTOP_W, height = 900, theme = 'pla
   await app.evalJs('document.querySelector(\'[data-kind="screenplay"]\').click()');
   await app.click('Start writing');
   await app.waitFor("!!document.querySelector('.script-el-active')", { label: 'screenplay surface' });
+  await freeWriteStage(app);   // B2: she chooses Free Write (helpers/free-write-stage.mjs)
   await sleep(300);
 };
 
@@ -545,6 +547,7 @@ await withHarness(async (app) => {
   await app.evalJs('document.querySelector(\'[data-kind="book"]\').click()');
   await app.click('Start writing');
   await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'prose surface' });
+  await freeWriteStage(app);   // B2: she chooses Free Write (helpers/free-write-stage.mjs)
   await sleep(300);
   await app.evalJs("document.querySelector('.wz-sliver-grip')?.click()");
   await sleep(250);

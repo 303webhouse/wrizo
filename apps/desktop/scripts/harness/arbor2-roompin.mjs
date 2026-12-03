@@ -10,6 +10,7 @@
 //   P6  the top bar's and the rail's copies draw the ONE bitmap: no svg inside, a blob: background, the drift box at 0.034, the literal-pixel
 //       drift (arbor2-pergola-drift-px) started at the room drift's own start time, the box on the room's drift box (+-1.5 px)
 import { withHarness } from '../runtime-verify.mjs';
+import { freeWriteStage } from './helpers/free-write-stage.mjs';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const checks = [];
@@ -50,6 +51,7 @@ await withHarness(async (app) => {
   await app.evalJs("document.querySelector('[data-kind=\"book\"]').click()");
   await app.click('Start writing');
   await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'PageEditor mounted' });
+  await freeWriteStage(app);   // B2: she chooses Free Write (helpers/free-write-stage.mjs)
   await splashGone(app);
   await app.waitFor("!!document.querySelector('.arbor2-bar')", { label: 'flagged', timeout: 10000 }).catch(() => {});
   // the copies attach on the next frame and the bitmap is drawn once, asynchronously: wait on it (observable state), at most 5 s

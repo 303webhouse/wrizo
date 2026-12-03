@@ -38,6 +38,7 @@
 // the successor assertion (opening the RELOCATED gear still never moves the
 // paper) lives in fx3.mjs, the file that owns the relocation.
 import { withHarness } from '../runtime-verify.mjs';
+import { freeWriteStage } from './helpers/free-write-stage.mjs';
 
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass, detail });
@@ -64,6 +65,7 @@ await withHarness(async (app) => {
   await app.evalJs("document.querySelector('[data-kind=\"book\"]').click()");
   await app.click('Start writing');
   await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'PageEditor mounted, framed' });
+  await freeWriteStage(app);   // B2: she chooses Free Write (helpers/free-write-stage.mjs)
   await sleep(200);
 
   ok('DeskFrame mounts at >=1100px on the text surface', await app.evalJs("!!document.querySelector('.desk-frame')"));
@@ -364,6 +366,7 @@ await withHarness(async (app) => {
   await app.evalJs("document.querySelector('[data-kind=\"book\"]').click()");
   await app.click('Start writing');
   await app.waitFor("!!document.querySelector('.desk-frame')", { label: 'DeskFrame at exactly 1100px' });
+  await freeWriteStage(app);   // B2: she chooses Free Write (helpers/free-write-stage.mjs)
   await sleep(200);
   // rectOf only returns {left,top,width,height} (no .right) — derive right
   // edges explicitly rather than reading a property that doesn't exist.
@@ -398,6 +401,7 @@ await withHarness(async (app) => {
   await app.evalJs("document.querySelector('[data-kind=\"book\"]').click()");
   await app.click('Start writing');
   await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'PageEditor mounted, mobile' });
+  await freeWriteStage(app);   // B2: she chooses Free Write (helpers/free-write-stage.mjs)
   await sleep(200);
   ok('below 1100px: DeskFrame does NOT mount (non-goal — mobile keeps current behavior)', await app.evalJs("!document.querySelector('.desk-frame')"));
   ok('below 1100px: the legacy 3-tab ModeSwitcher renders instead of the 5-string strip', await app.evalJs("!!document.querySelector('.mode-tabs') && !document.querySelector('.desk-mode-strip')"));
@@ -442,6 +446,7 @@ if (process.env.HARNESS_PARKED === '1') {
     await app.evalJs("document.querySelector('[data-kind=\"book\"]').click()");
     await app.click('Start writing');
     await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'PageEditor mounted, framed, PARKED' });
+    await freeWriteStage(app);   // B2: she chooses Free Write (helpers/free-write-stage.mjs)
     await sleep(200);
 
     // ORIGINAL (AB1): ok('S2: no flourish (typewriter/progress-bar/
@@ -556,6 +561,7 @@ if (process.env.HARNESS_PARKED === '1') {
     await app.evalJs("document.querySelector('[data-kind=\"book\"]').click()");
     await app.click('Start writing');
     await app.waitFor("!!document.querySelector('.desk-frame')", { label: 'DeskFrame framed, PARKED wayfinding' });
+    await freeWriteStage(app);   // B2: she chooses Free Write (helpers/free-write-stage.mjs)
     await sleep(200);
     const wayfindingGoneNow = await app.evalJs("!!document.querySelector('.desk-rail')");
     pok('PARKED (was "S1: four zone tracks present (wayfinding+toolrail+stage+corkboard)") — CD1 S4: wayfinding (.desk-rail) is ABSENT while framed, not present',
@@ -596,6 +602,7 @@ if (process.env.HARNESS_PARKED === '1') {
     await app.evalJs("document.querySelector('[data-kind=\"book\"]').click()");
     await app.click('Start writing');
     await app.waitFor("!!document.querySelector('.desk-frame')", { label: 'DeskFrame at 1100px, PARKED gate floor' });
+    await freeWriteStage(app);   // B2: she chooses Free Write (helpers/free-write-stage.mjs)
     await sleep(200);
     const corkboardStillGoneAtFloor = await app.evalJs("!document.querySelector('.desk-frame-corkboard')");
     pok('PARKED (was "PAGE IS PRIMARY at the gate floor (1100px): the page column never overlaps the corkboard", a rect read that now crashes on the retired track) — CD1 S5: the corkboard track is simply ABSENT at the gate floor, nothing to overlap',
@@ -691,6 +698,7 @@ if (process.env.HARNESS_PARKED === '1') {
     await app.evalJs("document.querySelector('[data-kind=\"book\"]').click()");
     await app.click('Start writing');
     await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'PageEditor mounted, framed, CD2 park' });
+    await freeWriteStage(app);   // B2: she chooses Free Write (helpers/free-write-stage.mjs)
     await sleep(200);
     const zonesNow = await app.evalJs(`({
       wayfinding: !!document.querySelector('.desk-rail'),
@@ -759,6 +767,7 @@ if (process.env.HARNESS_PARKED === '1') {
     await app.evalJs("document.querySelector('[data-kind=\"book\"]').click()");
     await app.click('Start writing');
     await app.waitFor("!!document.querySelector('.desk-frame')", { label: 'DeskFrame at exactly 1100px, CD2 park' });
+    await freeWriteStage(app);   // B2: she chooses Free Write (helpers/free-write-stage.mjs)
     await sleep(200);
     const gateFloorRectsNow = await app.evalJs(`({
       strip: ${rectOf('.desk-frame-strip')},

@@ -73,7 +73,9 @@ await withHarness(async (app) => {
   const arbor = (cards || []).find((c) => c.name === 'Arbor');
   // SUPERSEDED (VISUAL 2 (flourish-spec §3, Nov 26): the picker shows five tiles - Nomad and Volant stand there, grey and shut). The original, verbatim:
   // ok(`G2 THEME PICKER: the rail's Themes item opens the picker (pressed ${opened}): ${J((cards || []).map((c) => c.name))}, Arbor the current choice`, opened && (cards || []).length === 3 && ['Arbor', 'Flux', 'Machina'].every((n) => cards.some((c) => c.name === n)) && !!arbor && arbor.pressed === 'true' && !arbor.locked, J(cards));
-  ok(`G2 THEME PICKER [tiles successor]: the rail's Themes item opens the picker (pressed ${opened}): ${J((cards || []).map((c) => c.name))}, Arbor the current choice`, opened && (cards || []).length === 5 && ['Arbor', 'Flux', 'Machina', 'Nomad', 'Volant'].every((n) => cards.some((c) => c.name === n)) && !!arbor && arbor.pressed === 'true' && !arbor.locked, J(cards));
+  // PARKED, NOT DELETED (FIX, Dec 2; Nick's D11: the greyed Nomad and Fugue tiles are not drawn). The old lines, verbatim, then the successor.
+  //>  ok(`G2 THEME PICKER [tiles successor]: the rail's Themes item opens the picker (pressed ${opened}): ${J((cards || []).map((c) => c.name))}, Arbor the current choice`, opened && (cards || []).length === 5 && ['Arbor', 'Flux', 'Machina', 'Nomad', 'Volant'].every((n) => cards.some((c) => c.name === n)) && !!arbor && arbor.pressed === 'true' && !arbor.locked, J(cards));
+  ok(`G2 THEME PICKER [D11 successor]: the rail's Themes item opens the picker (pressed ${opened}): ${J((cards || []).map((c) => c.name))}, Arbor the current choice`, opened && (cards || []).length === 3 && ['Arbor', 'Flux', 'Machina'].every((n) => cards.some((c) => c.name === n)) && !!arbor && arbor.pressed === 'true' && !arbor.locked, J(cards));
   await app.key('Escape'); await sleep(400);
 
   // G3 PAGE TEMPLATES (Presets) - on an empty page

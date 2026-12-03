@@ -83,7 +83,9 @@ try { await withHarness(async (app) => {
         const typed = await ev(STATE());
         const t = (typed.text || '').trim();
         if (mode === 'drafting') ok(`PF2 ${tag}: the caret is at the START of the Part: a Q typed after the move is the first character of its words`, t.startsWith('Q' + TEXTS[1].slice(0, 10)), JSON.stringify(t.slice(0, 40)));
-        else ok(`PF3 ${tag}: a Q typed after the move lands at the end of the Part's words (forward-only)`, t.endsWith('Q') && t.includes(TEXTS[1].slice(0, 10)), JSON.stringify(t.slice(-40)));
+        // PARKED, NOT DELETED (FIX B2; Nick and Fable, Dec 2): a Page opened from a menu or list opens in Draft, never in Free Write. The old line, verbatim, then the successor.
+        //>  else ok(`PF3 ${tag}: a Q typed after the move lands at the end of the Part's words (forward-only)`, t.endsWith('Q') && t.includes(TEXTS[1].slice(0, 10)), JSON.stringify(t.slice(-40)));
+        else ok(`PF3 [B2 successor] ${tag}: moving on from Free Write opens the Part in Draft, so a Q typed after the move is the first character of its words`, t.startsWith('Q' + TEXTS[1].slice(0, 10)), JSON.stringify(t.slice(0, 40)));
         // PF4: the first Part kept its '!' and nothing else of the move
         await ev(`location.hash = '#/page/${ids[0]}'`);
         const back = await ev(`new Promise((res) => { let i = 0; const f = () => { const ed = document.querySelector('.forward-only-editor'); const tx = ed ? ed.innerText.replace(/\\u200b/g, '') : ''; if (tx.startsWith('First Part') || i > 40) res(tx); else { i += 1; setTimeout(f, 250); } }; f(); })`);

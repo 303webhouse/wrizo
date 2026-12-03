@@ -23,6 +23,7 @@
 // to the strip's Page category, via the new `openPageCategory` helper
 // below) — the fx2.mjs "plain selector update, no park" precedent applies.
 import { withHarness } from '../runtime-verify.mjs';
+import { freeWriteStage } from './helpers/free-write-stage.mjs';
 
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass, detail });
@@ -94,6 +95,7 @@ const freshProjectPage = async (app, marker) => {
   await app.evalJs("document.querySelector('[data-kind=\"book\"]').click()");
   await app.click('Start writing');
   await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'PageEditor mounted, framed' });
+  await freeWriteStage(app);   // B2: she chooses Free Write (helpers/free-write-stage.mjs)
   await sleep(200);
   if (marker) {
     await app.evalJs("document.querySelector('.forward-only-editor').focus()");
@@ -484,6 +486,7 @@ await withHarness(async (app) => {
     // seam's default would have made it journal-homed and quietly destroyed the
     // grandfather case this section exists to test.
     window.wrizoCreateJournalPage({ id: 'ab3-legacy-page', text: '', projectId: project.id, pageType: 'manuscript', createdAt: now, origin: null });
+    localStorage.setItem('wrizo-mode-page-ab3-legacy-page', 'journal');   // B2: a page with a row and no saved stage now opens in Draft; this file reads Free Write, so it is saved, as her own choice would be
   })()`);
   await app.reload();
   await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'Desk after legacy seed' });
@@ -810,6 +813,7 @@ if (process.env.HARNESS_PARKED === '1') {
       const project = window.wrizoCreateProject('Legacy Book (parked)');
       // origin: null — the same grandfather shape as the live section above.
       window.wrizoCreateJournalPage({ id: 'ab3-legacy-page-parked', text: '', projectId: project.id, pageType: 'manuscript', createdAt: now, origin: null });
+      localStorage.setItem('wrizo-mode-page-ab3-legacy-page-parked', 'journal');   // B2: a page with a row and no saved stage now opens in Draft; this file reads Free Write, so it is saved, as her own choice would be
     })()`);
     await app.reload();
     await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'Desk after legacy seed (PARKED)' });

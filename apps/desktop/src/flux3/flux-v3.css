@@ -111,6 +111,14 @@
 :root[data-flux3][data-theme='flux'] .board-storyboard .board-sb-card::after{ content:''; position:absolute; width:8px; height:8px; border:2px solid var(--f3-seq-cyan); pointer-events:none; }
 :root[data-flux3][data-theme='flux'] .board-storyboard .board-sb-card::before{ left:-3px; top:-3px; border-right:none; border-bottom:none; }
 :root[data-flux3][data-theme='flux'] .board-storyboard .board-sb-card::after{ right:-3px; bottom:-3px; border-left:none; border-top:none; }
+/* C8 (Nick, Dec 2): the column view's own controls, in the room's colours (the view stands on the dark room in either Page tone): "+ Cards" is a box like the top row's, the arrows are boxed and bright */
+:root[data-flux3][data-theme='flux'] .board-storyboard .board-add-lane{ box-sizing:border-box; min-height:28px; padding:0 12px; background:var(--desk-ground); border:1px solid var(--f3-box-edge); border-radius:0; box-shadow:none;
+  font-family:var(--font-chromeLabel); font-weight:600; font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--f3-room-text); }
+:root[data-flux3][data-theme='flux'] .board-storyboard .board-sb-card-ctl button{ box-sizing:border-box; min-width:22px; height:22px; margin-block:-3px; padding:0; background:var(--desk-ground); border:1px solid var(--f3-box-edge); border-radius:0; box-shadow:none;
+  color:var(--flux-glow); font-size:14px; line-height:20px; }
+:root[data-flux3][data-theme='flux'] .board-storyboard .board-sb-card-ctl button:disabled{ opacity:.35; }
+:root[data-flux3][data-theme='flux'] .board-storyboard :is(.board-add-lane, .board-sb-card-ctl button:not(:disabled)):hover{ border-color:var(--flux-glow); }
+:root[data-flux3][data-theme='flux'] .board-storyboard :is(.board-add-lane, .board-sb-card-ctl button):focus-visible{ outline:1px solid var(--flux-glow); outline-offset:2px; }
 
 /* ==== S3: the doc ================================================================================================================================ */
 /* the ports stand on the room beside the page, which stays dark in either Page tone, so they take the room's colours always */
@@ -263,6 +271,7 @@
    a preset step's first line in the preset's lime (colour only: the line's box, wrap and the card's height are untouched), and the footer's status theatre
    (FluxNodeRecord data-st: UNRESOLVED // HUMAN, RASTER // HUMAN; under the Ambiance dial only) in the footer's quiet ink where CHECKSUM OK stands for a lit node. ---- */
 :root[data-flux3][data-theme='flux'] .board-box[data-flux3-preset] .board-text::first-line{ color:var(--f3-lime); }   /* the mark is set by FluxNodeRecord; never a :has() here (this one restyled the whole document at the first key) */
+:root[data-flux3][data-theme='flux'][data-page='light'] .board-box[data-flux3-preset] .board-text::first-line{ color:#456508; }   /* the preset's lime, deepened for a white card (A11) */
 :root[data-flux3][data-theme='flux'] .flux3-node-f[data-st]:not([data-ok])::after{ content:attr(data-st); color:var(--f3-quiet); }
 /* ---- S4b L5: THE PORT BOX'S PREVIEW (flux3-s4b-plan.md L5; the doc mockup's .pbox .node): the linked node in the box a port opens, read-only. Its address in the box's
    quiet caps (the 0x stays lower case), its name in the chrome face's capitals, a short body clamped to three lines; a preset step in lime. Room colours (the box stands on the

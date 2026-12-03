@@ -60,6 +60,11 @@
 [data-theme='flux'] .board-text, [data-theme='flux'] .board-ink-canvas{ border:1px solid var(--card-hairline); box-shadow:0 0 0 1px rgba(var(--flux-glow-rgb), .08), 0 6px 18px rgba(0, 0, 0, .45); }
 /* Flux marks a card's first line by colour only: capitals, spacing or another face would widen the line and make the card taller; a skin changes only the skin [flux-v2 §5] */
 [data-theme='flux'] .board-text::first-line{ color:var(--text-accent); }
+/* A11 (Nick, Dec 2): a card's default ground is white on a light Board and dark (above) on a dark one; its inks go dark with it, the first line and the position in the glow's deeper shade */
+[data-theme='flux'][data-page='light'] .board-canvas{ --card-stock:#FFFFFF; --card-hairline:rgba(0, 113, 156, .6); --ink-on-card:#0F2430; --ink-on-card-low:#00566F; --ink-on-card-meta:#3F5D6B; --badge-on-card:#00566F; }
+[data-theme='flux'][data-page='light'] .board-text, [data-theme='flux'][data-page='light'] .board-ink-canvas{ box-shadow:0 0 0 1px rgba(0, 113, 156, .12), 0 6px 18px rgba(12, 40, 56, .18); }
+[data-theme='flux'][data-page='light'] .board-text::first-line{ color:color-mix(in srgb, var(--flux-glow-deep) 80%, #000); }
+[data-theme='flux'][data-page='light'] .board-canvas .flux-card-coord{ color:color-mix(in srgb, var(--flux-glow-deep) 80%, #000); }
 [data-theme='flux'] .board-canvas-blur-wrap{ position:relative; }
 /* LIVE BOARD LINKS (bug #57; Nick approved the colours, Flux spec §4 'Link colours', draft 27). A link in connection mode was drawn in Arbor's brass (--brass #ff9800 at .9) in every theme; read from drawn pixels under Flux
    it fell under the graphics floor (3:1, law 3): dark resting 2.59, light resting 1.39, light selected 1.99. Flux draws it in its own blues, opacity 1 so the drawn colour IS the colour (a 1 px line at .9 mixes with the board):
