@@ -13,7 +13,8 @@
 //   PHOTO-SHOWS  the phone draws it on the Board and on the Card
 //   PHOTO-GONE   its Board deleted before it arrives: it goes to her Mobile Board, and no Page is made
 //   DESK-DRAWS   the desk's Board draws it on the card, whole, her words under it (1366 and 1920)
-//   DESK-FILE    a copied card keeps the picture; Trash keeps it; deleted for good it is removed only when nothing of hers names it
+//   PHOTO-CLOSED (Fable, Dec 3, 4:19 pm) the app closed while the picture is still going up: it is kept on the phone, and its Card arrives, once, at the next opening
+//   DESK-FILE    (Fable, Dec 3, 4:19 pm: the app removes no file; the server's daily sweep does, and it sees every device's cards) a copied card keeps the picture; Trash and delete for good send no removal
 // FRAMES: $RUNNER_TEMP/suite/mobile-b-frames (else the OS temp): PHONE-PHOTO-<name>.png
 // Run (from apps/desktop): node scripts/harness/phone-photo.mjs   (dist-web built; needs a box turn on the PC)
 import http from 'node:http';
@@ -44,8 +45,8 @@ const NAMES = {
   draws1366: 'DESK-DRAWS [1366x768] the Board draws it on the card, whole, her words under it',
   draws1920: 'DESK-DRAWS [1920x1080] the Board draws it on the card, whole, her words under it',
   copy: 'DESK-FILE a copied card keeps the picture, and Trash keeps it',
-  shared: 'DESK-FILE deleted for good while a copy still names it, the picture stays',
-  removed: 'DESK-FILE deleted for good with nothing else naming it, the picture is removed',
+  kept: 'DESK-FILE deleted for good, the card and its copy, the app removes no file (the daily sweep does)',
+  closed: 'PHOTO-CLOSED the app closed mid-upload: kept on the phone, and its Card arrives once at the next opening',
 };
 const results = new Map();
 const ok = (key, pass, detail = '') => results.set(key, { pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
@@ -53,7 +54,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ---- the stand-in account and file store -------------------------------------------------------------------------------------------------------------------
 const COLLECTIONS = ['projects', 'storyPlans', 'sessions', 'drafts', 'journalEntries', 'drawers'];
-const A = { offline: false, tick: 0, rows: Object.fromEntries(COLLECTIONS.map((c) => [c, new Map()])), files: new Map(), removed: [], log: [] };
+const A = { offline: false, tick: 0, rows: Object.fromEntries(COLLECTIONS.map((c) => [c, new Map()])), files: new Map(), removed: [], log: [], stall: false, held: [] };
 const stamp = () => new Date(Date.now() + (A.tick++ % 50)).toISOString();
 const put = (coll, row) => A.rows[coll].set(row.id, { row: JSON.parse(JSON.stringify(row)), at: stamp() });
 const rows = (coll) => [...A.rows[coll].values()].map((v) => v.row);
@@ -93,6 +94,7 @@ function serve() {
     if (p.startsWith('/api/card-held/')) { const id = p.slice('/api/card-held/'.length); return send(res, 200, { held: rows('journalEntries').some((r) => r.id === id || (r.boxes || []).some((x) => x.id === id)) }); }
     if (p.startsWith('/api/file/')) {
       const id = p.slice('/api/file/'.length);
+      if (req.method === 'PUT' && A.stall) { A.held.push(res); return; }   // the upload that never finishes
       if (req.method === 'PUT') { A.files.set(id, raw); A.log.push(['file', `file:${id}`]); return send(res, 201, { id }); }
       if (req.method === 'DELETE') { A.removed.push(id); return send(res, 200, { deleted: A.files.delete(id) ? 1 : 0 }); }
       const have = A.files.get(id);
@@ -271,6 +273,28 @@ try {
     await shot('5-phone-card');
     ok('shows', onWall && onCard && caption === 'The ferry at dawn', { onWall, onCard, caption });
 
+    // ---- the app is closed while the picture is still going up -------------------------------------------------------------------------------------------
+    await goto('#/desk'); await goto('#/board/b-wall/wall');
+    A.stall = true;
+    await press('[data-add-card]');
+    await choose(pictures.png);
+    await until(preview, 'the preview before closing', 8000);
+    await app.setText('Kept through closing', '#mc-note');
+    await press('[data-send]');
+    for (let i = 0; i < 40 && A.held.length === 0; i += 1) await sleep(200);
+    await sleep(800);
+    const going = A.held.length;
+    const arrivedEarly = live('b-wall').filter((c) => c.text === 'Kept through closing').length;
+    await open('/m/');   // closed and opened again
+    A.stall = false; for (const r of A.held.splice(0)) r.destroy();
+    await until("document.querySelector('.mc-bar')", 'the companion again');
+    await sleep(1500); await signal();
+    const later = () => live('b-wall').filter((c) => c.text === 'Kept through closing');
+    for (let i = 0; i < 60 && later().length === 0; i += 1) await sleep(500);
+    await sleep(1500);
+    const [kept] = later();
+    ok('closed', going >= 1 && arrivedEarly === 0 && later().length === 1 && !!kept.file && A.files.has(kept.file.slice(5)) && (await queued()).length === 0, { going, arrivedEarly, cards: later().length, queued: (await queued()).length });
+
     // ---- its Board goes before it arrives -----------------------------------------------------------------------------------------------------------------
     await goto('#/board/b-doomed/wall');
     await press('[data-add-card]');
@@ -312,11 +336,10 @@ try {
     await sleep(1500);
     ok('copy', !!copied && copied.file === first.file && !A.removed.includes(fileId) && A.files.has(fileId), { copied, removed: A.removed });
     await js(`window.wrizoPurgeDeleted('b-wall', ${JSON.stringify(first.id)})`);
-    await sleep(1500);
-    ok('shared', !!copied?.file && !A.removed.includes(fileId) && A.files.has(fileId), { removed: A.removed });
+    await sleep(800);
     if (copied) { await js(`window.wrizoStashDeleted('b-other', [${JSON.stringify(copied.id)}])`); await js(`window.wrizoPurgeDeleted('b-other', ${JSON.stringify(copied.id)})`); }
-    await sleep(2000);
-    ok('removed', A.removed.includes(fileId) && !A.files.has(fileId), { removed: A.removed });
+    await sleep(2500);
+    ok('kept', !!copied?.file && A.removed.length === 0 && A.files.has(fileId), { removed: A.removed });
   }, { targetUrl: url });
 } catch (e) {
   console.log(`the walk stopped: ${e && e.stack ? e.stack.split('\n').slice(0, 4).join(' | ') : String(e)}`);
