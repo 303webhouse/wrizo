@@ -1,4 +1,4 @@
-import { memo, useEffect, useState, type DragEvent, type KeyboardEvent, type ReactNode } from 'react';
+import { memo, useEffect, useRef, useState, type DragEvent, type KeyboardEvent, type ReactNode } from 'react';
 import type { JournalEntry } from '../types';
 import type { CategoryId } from '../components/cascade/shared';
 import { useDeskLexicon, type DeskTermId } from '../store/deskLexicon';
@@ -14,6 +14,8 @@ import { usePlace } from '../store/usePlace';
 import { NOTEBOOK, projectOfEntry, railCounts } from './railData';
 import { setOpenList, setPinView, useOpenList, useRailMemory } from './railMemory';
 import { RailBox } from './RailBox';
+import { useRailNames } from './railNames';
+import { RailTip } from './RailTip';
 import { REORG } from './flag';
 import { useChromeScale } from './chromeScale';
 import { useTheme } from '../store/theme';
@@ -102,6 +104,9 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
   const nameOf = useProjectName();
   const here = useWhereSheIs(entry);
   const memory = useRailMemory();
+  // D8: Rail names off leaves icons only; a name comes out beside the rail (RailTip.tsx)
+  const named = useRailNames();
+  const railRef = useRef<HTMLDivElement>(null);
   // her pins, as she pinned them (Projects, Pages and Boards); what is gone drops out, and the Project she is in shows once, at the top
   const pins = usePins().filter((p) => pinStands(p.id, p.kind) && !(p.kind === 'project' && p.id === here));
   useEffect(() => { pinFirstPageOnce(); });   // her first Page, once; it asks nothing once that has happened
@@ -209,10 +214,11 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
     { id: 'settings', term: 'stripSettings', icon: flux ? <SetIcon id="config" fallback={<SettingsIcon />} /> : arbor ? <ArborSettingsIcon /> : <SettingsIcon />, read: reads?.settings },
   ];
   return (
-    <div className="wz-strip wz-reorg-rail" data-reorg-rail="">
+    <div className="wz-strip wz-reorg-rail" data-reorg-rail="" data-rail-names={named ? undefined : 'off'} ref={railRef}>
+      {!named && <RailTip rail={railRef} />}
       {/* 1. where she is: her Project's box and name; it opens her Project's own list (Unfiled writing has no list: its door is UNFILED) */}
       {!logIsHere && <div className="wz-strip-section wz-reorg-where">
-        <button type="button" className="wz-strip-item wz-reorg-where-item" data-reorg-where={here ?? 'unfiled'}
+        <button type="button" className="wz-strip-item wz-reorg-where-item" data-reorg-where={here ?? 'unfiled'} data-rail-word={hereName}
           aria-disabled={here == null ? 'true' : undefined} aria-pressed={here == null ? undefined : listShown(here)} onClick={here == null ? undefined : () => openListOf(here)}
           aria-label={fill(t('reorgWhereLabel'), hereName)} aria-current="location" title={placeRead?.hint}>
           <RailBox id={here} name={hereName} size="rail" />
@@ -251,7 +257,7 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
       {/* 3. the places, each a pop-out (the Trash also keeps its row at the foot of the Shelf's) */}
       <div className="wz-strip-section wz-reorg-doors">
         {doors.map((d) => (
-          <button key={d.id} type="button" data-category={d.id} data-cloth={d.cloth} className={`wz-strip-item${open === d.id ? ' active' : ''}`} aria-pressed={open === d.id} aria-current={logIsHere && d.id === 'journal' ? 'location' : undefined}
+          <button key={d.id} type="button" data-category={d.id} data-rail-word={d.label} data-cloth={d.cloth} className={`wz-strip-item${open === d.id ? ' active' : ''}`} aria-pressed={open === d.id} aria-current={logIsHere && d.id === 'journal' ? 'location' : undefined}
             aria-disabled={d.lit ? undefined : 'true'} onClick={d.lit ? () => toggle(d.id) : undefined} title={d.read?.hint}>
             <span className="wz-strip-glyph" aria-hidden="true">{d.icon}</span>
             <span className="wz-strip-label">{d.label}</span>
@@ -264,7 +270,7 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
         <div className="wz-strip-sep" role="separator" aria-orientation="horizontal" />
         <div className="wz-strip-section">
           {foot.map((f) => (
-            <button key={f.id} type="button" data-category={f.id} className={`wz-strip-item${open === f.id ? ' active' : ''}`} aria-pressed={open === f.id} onClick={() => toggle(f.id)} title={f.read?.hint}>
+            <button key={f.id} type="button" data-category={f.id} data-rail-word={t(f.term)} className={`wz-strip-item${open === f.id ? ' active' : ''}`} aria-pressed={open === f.id} onClick={() => toggle(f.id)} title={f.read?.hint}>
               <span className="wz-strip-glyph" aria-hidden="true">{f.icon}</span>
               <span className="wz-strip-label">{t(f.term)}</span>
               {f.read ? <span className="wz-strip-readout" aria-hidden="true">{f.read.count}</span> : null}
