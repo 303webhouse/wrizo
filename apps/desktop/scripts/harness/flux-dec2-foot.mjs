@@ -7,7 +7,7 @@
 //   PLUS   one "+" just right of the page number, on its line, hit-testable
 //   BOX    pressed, it opens a box beside the page (never over it) listing the connections; a connection opens to its preview, Dock and Disconnect; Connect another is there
 //   RECT   the page, its column and the editor keep their rects, and the editor is the same node
-//   LANES  the plain meter, Distraction Free and the plain tracker keep the connections and the "+"
+//   LANES  the plain meter reads the same footer; Distraction Free and the plain tracker keep their own lines (their wording is ruled) and gain only the "+"
 // FOOT_SHOTS=<dir> writes frames. Run: node scripts/harness/flux-dec2-foot.mjs (from apps/desktop; Actions or a box turn).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -46,6 +46,7 @@ const PROBE = `(() => {
     feet: foot.length, foot: R(f), text: f ? f.textContent.replace(/\\s+/g, ' ').trim() : null,
     pg: R(pg), pgSize: pg ? getComputedStyle(pg).fontSize : null, wordsSize: words ? getComputedStyle(words).fontSize : null,
     pluses: plus.length, plus: R(p), hit,
+    own: all('.wz-quiet-count, [data-plain-tracker]').filter(seen).map((e) => ({ lane: e.hasAttribute('data-plain-tracker') ? 'tracker' : 'quiet', text: e.textContent.replace(/\s+/g, ' ').trim(), plus: !!e.querySelector('[data-flux3-plus]') })),
     box: box ? { rect: R(box), rows: [...box.querySelectorAll('[data-flux3-conn]')].map((b) => b.textContent.replace(/\\s+/g, ' ').trim()), preview: !!box.querySelector('[data-flux3-port-node]'),
       acts: [...box.querySelectorAll('[data-port-act]')].map((b) => b.getAttribute('data-port-act')).sort() } : null,
     rects: ['.mode-pagecol', '.mode-page', '.forward-only-editor'].map((s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map((n) => Math.round(n)).join(','); }).join(' | '),
@@ -117,12 +118,16 @@ try { await withHarness(async (app) => {
     ok(`RECT [${w}] Esc closes it, the page is back where it stood and the editor is the same node`, !c.box && c.rects === s.rects && kept, { before: s.rects, after: c.rects, kept, box: c.box });
   }
 
-  const lanes = [['the plain meter (the flourish off)', { off: true }, true], ['Distraction Free', { quiet: true }, true], ['the plain tracker', { tracker: false }, false]];
-  for (const [name, opts, whole] of lanes) {
+  const lanes = [
+    ['the plain meter (the flourish off)', { off: true }, 'off', (s) => s.feet === 1 && footRe.test(s.text || '')],
+    ['Distraction Free', { quiet: true }, 'quiet', (s) => s.own.length === 1 && s.own[0].lane === 'quiet' && s.own[0].plus && new RegExp(`^${WORDS} words · pg 1/1$`, 'i').test(s.own[0].text)],
+    ['the plain tracker', { tracker: false }, 'tracker', (s) => s.own.length === 1 && s.own[0].lane === 'tracker' && s.own[0].plus],
+  ];
+  for (const [name, opts, tag, lineOk] of lanes) {
     const s = await open(opts);
-    await snap(`foot-lane-${Object.keys(opts)[0]}`);
-    ok(`LANES ${name}: the connections and one hit-testable + are there, and no top line or squares`,
-      s.feet === 1 && s.pluses === 1 && s.hit && (whole ? footRe.test(s.text || '') : /^1 connection$/i.test(s.text || '')) && s.head === 0 && s.squares === 0, { text: s.text, feet: s.feet, pluses: s.pluses, hit: s.hit, head: s.head, squares: s.squares });
+    await snap(`foot-lane-${tag}`);
+    ok(`LANES ${name}: its line, one hit-testable + in it, and no top line or squares`, lineOk(s) && s.pluses === 1 && s.hit && s.head === 0 && s.squares === 0,
+      { text: s.text, own: s.own, pluses: s.pluses, hit: s.hit, head: s.head, squares: s.squares });
     await press('[data-flux3-plus]'); await sleep(900);
     const o = await S();
     ok(`LANES ${name}: the + opens the box beside the page`, !!o.box && o.box.rows.length === 1 && o.box.rect.l >= o.page.r - 0.5, { box: o.box, page: o.page });
