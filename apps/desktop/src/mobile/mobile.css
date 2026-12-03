@@ -222,16 +222,16 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
   color-scheme: dark;
   --mc-room: #010811; --mc-surf: #0f1926; --mc-line: #193556; --mc-line2: #3a6ca8; --mc-tx: #e7f4f1; --mc-dim: #9ad7ea; --mc-label: #7eb4c4;
   --mc-page: #0c1826; --mc-pageink: #e8f6fa; --mc-pagedim: #8fd6ee; --mc-pageline: #244d7c;
-  --mc-solid: #e7f4f1; --mc-solidtx: #010811; --mc-focus: #57d0f5; --mc-ring: transparent; --mc-brass: #00c2ff; --mc-bar: #0f1926;
+  --mc-solid: #e7f4f1; --mc-solidtx: #010811; --mc-focus: #57d0f5; --mc-ring: transparent; --mc-brass: var(--flux-glow); --mc-bar: #0f1926;
   --mc-ui: 'Chakra Petch', system-ui, sans-serif; --mc-read: 'Rajdhani', system-ui, sans-serif; --mc-prose: 'Titillium Web', system-ui, sans-serif;
   --mc-wallbg: #010811; --mc-wallink: #e8f6fa; --mc-walldim: #9ad7ea; --mc-wallline: #193556; --mc-wallfocus: #57d0f5;
-  --mc-cardbg: #0e1e31; --mc-cardink: #e8f6fa; --mc-cardsub: #8fd6ee; --mc-cardline: rgba(0, 194, 255, .55); --mc-cardtop: #00c2ff;
-  --mc-tag-a: #00c2ff; --mc-tag-b: #b7ff3c; --mc-tag-c: #ff2e97; --mc-tag-d: #e7f4f1; --mc-tag-e: #7fa8a0; --mc-tag-f: #3a8fa5;
+  --mc-cardbg: #0e1e31; --mc-cardink: #e8f6fa; --mc-cardsub: #8fd6ee; --mc-cardline: rgba(var(--flux-glow-rgb), .55); --mc-cardtop: var(--flux-glow);
+  --mc-tag-a: var(--flux-glow); --mc-tag-b: #b7ff3c; --mc-tag-c: #ff2e97; --mc-tag-d: #e7f4f1; --mc-tag-e: #7fa8a0; --mc-tag-f: #3a8fa5;
 }
 :root[data-dress='flux'] .mc-head, :root[data-dress='flux'] .mc-bar {
-  --mc-surf: #0f1926; --mc-line: #193556; --mc-line2: #3a6ca8; --mc-tx: #e7f4f1; --mc-dim: #9ad7ea; --mc-label: #7eb4c4; --mc-solid: #e7f4f1; --mc-solidtx: #010811; --mc-focus: #57d0f5; --mc-brass: #00c2ff;
+  --mc-surf: #0f1926; --mc-line: #193556; --mc-line2: #3a6ca8; --mc-tx: #e7f4f1; --mc-dim: #9ad7ea; --mc-label: #7eb4c4; --mc-solid: #e7f4f1; --mc-solidtx: #010811; --mc-focus: #57d0f5; --mc-brass: var(--flux-glow);
 }
-:root[data-dress='flux'] .mc-page { border: 1px solid rgba(0, 194, 255, .55); border-bottom: 0; }
+:root[data-dress='flux'] .mc-page { border: 1px solid rgba(var(--flux-glow-rgb), .55); border-bottom: 0; }
 @media (prefers-color-scheme: light) {
   :root[data-dress='flux'] { --mc-page: #f4f7f8; --mc-pageink: #042632; --mc-pagedim: #063848; --mc-pageline: #b7d4ce; }
 }

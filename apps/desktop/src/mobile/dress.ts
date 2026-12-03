@@ -4,6 +4,7 @@
 // A theme is WORN here, never chosen: no theme is written on the phone, and nothing is written to the account.
 import { savedTheme, wearTheme, type ThemeId } from '../store/theme';
 import { isSignedOutHere } from '../store/signedOutHere';
+import { GLOW_DEFAULT, GLOW_RGB_DEFAULT } from '../store/fluxGlow';
 import { ACCOUNT_POINTER_KEY, PHONE_THEME_KEY } from './noteQueue';
 
 export type Dress = 'plateau' | 'flux' | 'machina';
@@ -43,6 +44,9 @@ function kept(account: string | null): string | null {
 /** Before the first paint: the theme kept for whoever's phone this is. */
 export function initDress(dressFaces: DressFaces): void {
   faces = dressFaces;
+  // Flux's glow, the default cyan: only the Flux rules read it. Her own glow colour from the desk does not come to the phone.
+  document.documentElement.style.setProperty('--flux-glow', GLOW_DEFAULT);
+  document.documentElement.style.setProperty('--flux-glow-rgb', GLOW_RGB_DEFAULT);
   let account: string | null = null;
   try { account = isSignedOutHere() ? null : localStorage.getItem(ACCOUNT_POINTER_KEY); } catch { /* no storage: nothing kept */ }
   wear(kept(account));
