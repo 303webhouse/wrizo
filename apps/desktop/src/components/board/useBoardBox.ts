@@ -31,8 +31,9 @@ export function useBoardBox({ wrapRef }: {
       let box = { l, r, natural };
       // #139: the Board runs from the rail to the window's edge, past the stage's own padding, less a lane each side for the closed menus' tabs; it never moves for a menu
       if (inward) {
-        const LANE = 20;
-        const from = Math.max(strip?.right ?? 0, 0) + LANE, to = document.documentElement.clientWidth - LANE;
+        // the Back's side keeps a wider lane, so its closed tab stands clear of the window's edge on a large screen (Nick, Dec 2, A11)
+        const LANE = 20, BACK_LANE = 40;
+        const from = Math.max(strip?.right ?? 0, 0) + LANE, to = document.documentElement.clientWidth - BACK_LANE;
         w = Math.max(240, to - from);
         box = { l: from - s.left, r: s.right - to, natural: w };
       }
