@@ -26,12 +26,17 @@ export function TitlePageSheet({
   }, [text]);
 
   const titleRef = useRef<HTMLTextAreaElement>(null);
-  // C3 (Nick, Dec 2): a long title wraps; the box stands as tall as its lines
+  // C3 (Nick, Dec 2): a long title wraps; the box stands as tall as its lines and grows UPWARD, so "by" and the author stay where a one-line title leaves them (never up into the contact block)
   useLayoutEffect(() => {
     const el = titleRef.current;
-    if (!el) return;
+    const mid = el?.parentElement;
+    const contact = mid?.parentElement?.querySelector<HTMLElement>('.wz-ts-contact');
+    if (!el || !mid || !contact) return;
     el.style.height = 'auto';
     el.style.height = `${el.scrollHeight}px`;
+    const extra = el.scrollHeight - parseFloat(getComputedStyle(el).lineHeight);
+    const room = mid.offsetTop - (contact.offsetTop + contact.offsetHeight);
+    el.style.marginTop = `${-Math.max(0, Math.min(extra, room))}px`;
   });
   // C2: the word line's hint is the page's own count, the one its footer shows (an empty line used to offer "About 0 words" whatever the page held)
   const counted = wordCount(text);
