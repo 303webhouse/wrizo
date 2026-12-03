@@ -184,6 +184,7 @@ await withHarness(async (app) => {
     await app.goto('/');
     await sleep(800);
     board = await openBoard(theme);
+    const worn = await run(app, "return document.documentElement.getAttribute('data-theme');");   // setTheme ignores an unknown id: say which theme this really is
     await run(app, 'await window.__vi.setStudio(true); await window.__vi.sleep(300);');
     await studioRow('.wz-sliver-panel', 'sheets');
     await click('.wz-sliver-panel .wz-sheet-new[data-sheet="frame"]', 1500);
@@ -195,10 +196,10 @@ await withHarness(async (app) => {
     await done();
     d = (await rect('.wz-sheet-pop .wz-sheet-draw')) ?? d;
     const seen = await patch(...at(0.5, 0.22), d.w * 0.07);
-    themes.push({ theme, diff: seen ? Math.round(seen.hi - seen.lo) : null, solid: seen ? +seen.solid.toFixed(2) : null });
+    themes.push({ theme, worn, diff: seen ? Math.round(seen.hi - seen.lo) : null, solid: seen ? +seen.solid.toFixed(2) : null });
     await click('.wz-sheet-pop .board-popup-done', 900);
   }
-  ok('H12 Flux and Arbor: the words stand out inside the balloon', themes.every((t) => t.diff > 90 && t.solid > 0.9), themes);
+  ok('H12 Flux and Arbor: the words stand out inside the balloon', themes.every((t) => t.worn === t.theme && t.diff > 90 && t.solid > 0.9), themes);
   ok('R every press landed on a control she can see and reach', unreached.length === 0, unreached);
 });
 
