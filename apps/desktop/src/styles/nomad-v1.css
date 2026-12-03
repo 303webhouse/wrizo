@@ -52,6 +52,8 @@
 :root[data-nomad][data-theme='nomad'] .desk-frame-host{ background:transparent; }
 /* the app's goal glow is orange, and a picture of progress: Nomad's progress is the sky and the walk, and orange is only hers */
 :root[data-nomad][data-theme='nomad'] .wz-goal-glow{ display:none; }
+/* the page's own scrollbar stays, quiet: the app draws it in --ink-on-paper-low, solid, which here is the muted ink */
+:root[data-nomad][data-theme='nomad'] .mode-scroll{ --wz-sb-thumb:color-mix(in srgb, var(--text-low) 28%, transparent); }
 :root[data-nomad][data-theme='nomad'] body::before{ display:none; }
 :root[data-nomad][data-theme='nomad'] body::after{ box-shadow:none; }
 
