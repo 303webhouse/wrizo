@@ -33,7 +33,7 @@ const PROBE = `(() => {
   const foot = all('[data-flux3-foot]').filter(seen);
   const f = foot[0] || null;
   const pg = f && f.querySelector('.wz-pagecount');
-  const words = f && f.querySelector('[data-foot-words]');
+  const words = f && f.querySelector('.flux3-glitchbar-count');
   const plus = all('[data-flux3-plus]').filter(seen);
   const p = plus[0] || null;
   let hit = false; if (p) { const r = p.getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); hit = !!e && (e === p || p.contains(e)); }

@@ -40,7 +40,7 @@ const PROBE = `(() => {
   const off = prefs.flourishOff || {};
   return { notice: R(n), kind: n ? n.getAttribute('data-mode-notice') : null, text: n ? n.textContent.replace(/\\s+/g, ' ').trim() : null, role: n ? n.getAttribute('role') : null,
     anim: n ? getComputedStyle(n).animationName : null, button: n && n.querySelector('[data-mode-notice-off]') ? n.querySelector('[data-mode-notice-off]').textContent.trim() : null,
-    page: R(page), count: R(count), win: [innerWidth, innerHeight], inEditor: !!document.activeElement && !!document.activeElement.closest('.forward-only-editor'),
+    page: R(page), count: R(count), plus: R(document.querySelector('[data-flux3-plus]')), win: [innerWidth, innerHeight], inEditor: !!document.activeElement && !!document.activeElement.closest('.forward-only-editor'),
     text0: (document.querySelector('.forward-only-editor')?.textContent || ''), sw: R(sw), checked: sw ? sw.getAttribute('aria-checked') : null, swName: sw ? (sw.getAttribute('aria-label') || '') : null, swRole: sw ? sw.getAttribute('role') : null,
     splash: !!document.querySelector('.wz-splash'), off: { plateau: off.plateau === true, flux: off.flux === true, machina: off.machina === true }, split: prefs.split ? prefs.split.width : null,
     rhizome: !!document.querySelector('.wz-rhizome-field'), bar: !!document.querySelector('.desk-frame-instrument .mode-progress'), run: !!document.querySelector('.machina-run'), plain: !!document.querySelector('[data-plain-tracker]') };
@@ -143,7 +143,10 @@ await withHarness(async (app) => {
   for (const [w, h] of [[1366, 768], [1536, 864], [2560, 1440]]) {
     await openIn('flux', { off: ['flux'] }, w, h);
     const a = await S();
-    const beside = (s) => !!s.sw && !!s.count && s.sw[1] < s.count[3] && s.count[1] < s.sw[3] && Math.min(Math.abs(s.sw[0] - s.count[2]), Math.abs(s.count[0] - s.sw[2])) <= 40;
+    // SUPERSEDED (Nick, Dec 2: wrizors-dec2 notes A5-A7: the footer's + stands right after the page number, between the count and the switch). The original, verbatim:
+    // const beside = (s) => !!s.sw && !!s.count && s.sw[1] < s.count[3] && s.count[1] < s.sw[3] && Math.min(Math.abs(s.sw[0] - s.count[2]), Math.abs(s.count[0] - s.sw[2])) <= 40;
+    const near = (s, b) => !!b && s.sw[1] < b[3] && b[1] < s.sw[3] && Math.min(Math.abs(s.sw[0] - b[2]), Math.abs(b[0] - s.sw[2])) <= 40;
+    const beside = (s) => !!s.sw && !!s.count && (near(s, s.count) || near(s, s.plus));   // [successor] same row, within 40 px of the count or of its +
     ok(`Flux ${w} S1: the GLITCH switch stands beside the page count, off the page, named "Glitch mode", off`, beside(a) && !cross(a.sw, a.page) && a.swRole === 'switch' && a.swName === 'Glitch mode' && a.checked === 'false', { sw: a.sw, count: a.count, page: a.page, name: a.swName, checked: a.checked });
     const press = async () => { const p = await ev("(() => { const b = document.querySelector('[data-glitch-switch]'); if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()"); if (p) { await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y); } await sleep(700); };
     await press();

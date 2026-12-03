@@ -147,7 +147,10 @@ await withHarness(async (app) => {
         const open = await ev(OPEN);
         drawers.push([`${arm} ${state}`, S === 'R' ? !open.back && !open.front : S === 'B' ? open.back && !open.front : open.front && !open.back, open]);
         const c = await ev(CENSUS);
-        if (S === 'R') counts.push([arm, c.controls.length, c.marks.filter((m) => m.shown).length, !!c.page, await ev("document.querySelectorAll('.flux3-port').length")]);
+        // SUPERSEDED (Nick, Dec 2: wrizors-dec2 notes A5-A7: the squares on the page's edge are gone; the footer counts the connections and one + opens them). The original, verbatim:
+        // if (S === 'R') counts.push([arm, c.controls.length, c.marks.filter((m) => m.shown).length, !!c.page, await ev("document.querySelectorAll('.flux3-port').length")]);
+        if (S === 'R') counts.push([arm, c.controls.length, c.marks.filter((m) => m.shown).length, !!c.page,
+          await ev("(() => { const f = document.querySelector('[data-flux3-foot]'); return !!f && /\\b4 connections\\b/i.test(f.textContent) && document.querySelectorAll('[data-flux3-plus]').length === 1 && !document.querySelector('.flux3-port'); })()")]);
         console.log(`DIAG 125 [${arm} ${state}] page ${q(c.page)} marks ${q(c.marks)}`);
         console.log(`DIAG 125 [${arm} ${state}] controls ${c.controls.length}: ${q(c.controls)} | under an opaque sheet ${c.under.length}: ${q(c.under)} | inside one menu ${c.inMenu.length}: ${q(c.inMenu)}`);
         // SUPERSEDED at 1600 and narrower (#133 A: over the page or a corner mark only an open panel's own controls, in the page's margin, never its text or a header readout), the original verbatim:
@@ -166,7 +169,9 @@ await withHarness(async (app) => {
     }
   }
   ok('P0 (premise) every arm is the live Flux at its width (read back), the Doc of two Parts seeded, and the view it names open', seeded && lives.length === 6 && lives.every((l) => l[1]), { seeded, lives });
-  ok('P1 (premise) every arm found the page, both corner marks drawn, at least 8 drawn controls, and the page\'s four ports (its four connections) drawn in TEXT', counts.length === 6 && counts.every((c) => c[1] >= 8 && c[2] === 2 && c[3] && (!/TEXT/.test(c[0]) || c[4] === 4)), counts);
+  // SUPERSEDED (Nick, Dec 2: wrizors-dec2 notes A5-A7: the squares on the page's edge are gone; the footer counts the connections and one + opens them). The original, verbatim:
+  // ok('P1 (premise) every arm found the page, both corner marks drawn, at least 8 drawn controls, and the page\'s four ports (its four connections) drawn in TEXT', counts.length === 6 && counts.every((c) => c[1] >= 8 && c[2] === 2 && c[3] && (!/TEXT/.test(c[0]) || c[4] === 4)), counts);
+  ok('P1b (premise) [successor] every arm found the page, both corner marks drawn, at least 8 drawn controls, and in TEXT the footer reads its 4 connections with one + and no squares', counts.length === 6 && counts.every((c) => c[1] >= 8 && c[2] === 2 && c[3] && (!/TEXT/.test(c[0]) || c[4] === true)), counts);
   ok('P2 (premise) every state is the one it names: at rest neither drawer open, then the Back menu alone, then the Front menu alone (read back)', drawers.length === 18 && drawers.every((d) => d[1]), drawers);
 });
 
