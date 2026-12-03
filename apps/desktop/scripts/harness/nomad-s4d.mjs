@@ -1,5 +1,5 @@
 // nomad-s4d.mjs - BROWSERLESS checks for NOMAD S4d: hovering a star of a kept figure faintly redraws its lines, with the Section's name; a press plays its reveal again (sky spec §0b, "after the fade", and §0c
-// "Look up"; Fable's brief S3; plan accepted Dec 3 1:02 pm). The pure arithmetic is nomad/keptStars.ts. No browser, no box turn on a hosted runner. The half on the screen is nomad-s4d-live.mjs.
+// "Look up"; Fable's brief S3; plan accepted Dec 3 1:02 pm). The pure arithmetic is nomad/keptTargets.ts. No browser, no box turn on a hosted runner. The half on the screen is nomad-s4d-live.mjs.
 //   N1  a Section's number is written in Roman figures
 //   N2  the name: "II · The orchard" in a Doc of several Sections (her name as it is now, else as it was at the goal), the name alone in a Doc of one, nothing for a loose Page with no name
 //   A1  only a star she can see in a margin is a target: never over her words, the rail, a menu, the top or the foot
@@ -45,7 +45,7 @@ async function load(source, world = {}) {
 const attempt = async (fn) => { try { return await fn(); } catch (e) { return String(e && e.message || e).split('\n')[0]; } };
 
 // ================= N, A: THE ARITHMETIC =================
-const starsSrc = read('nomad/keptStars.ts');
+const starsSrc = read('nomad/keptTargets.ts');
 const LANES = { left: [12, 218], right: [1119, 1354], top: 72, bottom: 696 };
 const fig = (seed, pts) => ({ seed, pts });
 const LINES = {
@@ -86,7 +86,7 @@ const NAMES = {
   A5: 'the name stands inside its margin, under the figure\'s stars',
 };
 const line = async (name, src) => attempt(async () => LINES[name](await load(src)));
-ok('N0 premise: nomad/keptStars.ts exists', starsSrc !== '');
+ok('N0 premise: nomad/keptTargets.ts exists', starsSrc !== '');
 for (const name of Object.keys(NAMES)) { const got = await line(name, starsSrc); ok(`${name} ${NAMES[name]}`, got === true, got === true ? '' : String(got)); }
 
 // ================= B, K, C: THE BRIDGE, THE GROUND, THE CALM =================

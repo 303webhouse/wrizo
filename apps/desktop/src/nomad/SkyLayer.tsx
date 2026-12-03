@@ -7,7 +7,7 @@ import { litCount, lightOrder } from './stars';
 import { walkFor, walkMarks, marksShown, clearOf, type Box, type Mark } from './walk';
 import { horizonHeight } from './horizon';
 import { liftForGoal, reveal } from './calm';
-import { onLookUp, setFinishedGoals, onClearSky, onUndoClear, setSkyKept } from './lookUp';
+import { onLookUp, setFinishedGoals, onClearSky, onUndoClear, setSkyKept, useShownKept } from './lookUp';
 import { figureByName, type Figure } from './figures';
 import { goalSeed, seedParts } from './progressMath';
 import { clearDocSky, undoDocSky, type Taken } from './keep';
@@ -19,6 +19,7 @@ import { readAgain } from './progress';
 //   DAY:   marks pressed into the sand, zig-zagging toward the high horizon. At the goal thin orange lines join them leg by leg; then the marks blow away as the lines fade.
 //   Distraction Free and "flourish off" hide all of it (the doors stay; they are chrome, not a flourish).
 //   KEPT (S4c): the Doc's finished figures stay in the night sky as ordinary stars, every one; by day its newest few walks stay, faint. Both are drawn from her record, never counted from her words.
+//   SHOWN (S4d): while she is on a star of a kept figure (nomad/KeptStars.tsx), its lines are redrawn here, faint, behind her words; a press plays its reveal again.
 const MOMENT_MS = 3600;
 const KEPT_WALKS = 3;   // the older ones the wind has smoothed away
 
@@ -28,7 +29,7 @@ const useSize = (): Size => {
   useEffect(() => { const on = () => setS({ w: window.innerWidth, h: window.innerHeight }); window.addEventListener('resize', on); return () => window.removeEventListener('resize', on); }, []);
   return s;
 };
-const useRoom = (): string => {
+export const useRoom = (): string => {
   const [room, setRoom] = useState(() => document.documentElement.getAttribute('data-nomad-room') ?? 'dark');
   useEffect(() => {
     const read = () => setRoom(document.documentElement.getAttribute('data-nomad-room') ?? 'dark');
@@ -46,7 +47,7 @@ const readoutBoxes = (): Box[] => [...document.querySelectorAll('.desk-frame-ins
 const unit = (s: string): number => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; };
 
 /** Where goal k's figure stands: in one margin or the other, in the sky above the low night horizon, so that most of it is beside her page. */
-function place(f: Figure, seed: string, s: Size): [number, number][] {
+export function place(f: Figure, seed: string, s: Size): [number, number][] {
   const side = unit(`side|${seed}`) < 0.5 ? 0.17 : 0.83;
   const box = Math.min(s.w, s.h) * 0.34;
   const cx = s.w * side, cy = s.h * (0.24 + unit(`high|${seed}`) * 0.3);
@@ -55,16 +56,23 @@ function place(f: Figure, seed: string, s: Size): [number, number][] {
 
 /** A finished goal as it is drawn: its seed places it, its name is its figure. */
 interface Done { seed: string; figure: string }
-const keptDone = (g: { seed: string; figure?: unknown }): Done => ({ seed: g.seed, figure: typeof g.figure === 'string' ? g.figure : 'abstract' });
-const figureOf = (d: Done): Figure => figureByName(d.figure, seedParts(d.seed).pageId);
+export const keptDone = (g: { seed: string; figure?: unknown }): Done => ({ seed: g.seed, figure: typeof g.figure === 'string' ? g.figure : 'abstract' });
+export const figureOf = (d: Done): Figure => figureByName(d.figure, seedParts(d.seed).pageId);
 
-function Stars({ snap, s, moment }: { snap: Snapshot; s: Size; moment: Done | null }) {
+function Stars({ snap, s, moment, shown }: { snap: Snapshot; s: Size; moment: Done | null; shown: string }) {
   const { pageId, state, figure, kept } = snap;
   const out: JSX.Element[] = [];
   // her kept figures, as ordinary stars (not the one being joined right now)
   for (const done of kept.map(keptDone)) {
     if (done.seed === moment?.seed) continue;
     place(figureOf(done), done.seed, s).forEach(([x, y], i) => out.push(<circle key={`old${done.seed}-${i}`} className="nomad-star nomad-star-old" cx={x} cy={y} r={1.9} />));
+  }
+  // the kept figure she is pointing at: its lines again, faint (not while it is being joined)
+  const asked = shown && shown !== moment?.seed ? kept.find((g) => g.seed === shown) : undefined;
+  if (asked) {
+    const done = keptDone(asked), shape = figureOf(done), at = place(shape, done.seed, s);
+    out.push(<g key="shown" className="nomad-shown" data-shown={done.seed}>{shape.edges.map(([a, b], i) => <line key={i} className="nomad-shown-line" x1={at[a][0]} y1={at[a][1]} x2={at[b][0]} y2={at[b][1]} />)}
+      {at.map(([x, y], i) => <circle key={`s${i}`} className="nomad-star" cx={x} cy={y} r={2.2} />)}</g>);
   }
   const live = goalSeed(pageId, state.number, snap.goalKey);
   const pts = place(figure, live, s);
@@ -155,23 +163,27 @@ export function SkyLayer() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [at]);
 
-  // S3c: "Look up" (the Themes panel) plays her last finished goal again, the calm lifted: this sitting's, else the newest kept
+  // S3c: "Look up" (the Themes panel) plays her last finished goal again, the calm lifted: this sitting's, else the newest kept. S4d: a press on a kept star asks for that figure.
+  const shown = useShownKept();
   const replay = useRef<number>();
   const newest = snap?.kept.length ? keptDone(snap.kept[snap.kept.length - 1]) : null;
   const last: Done | null = snap?.moment ?? newest;
   const lastSeed = last?.seed ?? '', lastFigure = last?.figure ?? '';
   useEffect(() => { setFinishedGoals(lastSeed ? 1 : 0); }, [lastSeed]);
-  useEffect(() => onLookUp(() => {
-    if (!lastSeed) return;
+  const keptNow = snap?.kept;
+  useEffect(() => onLookUp((seed) => {
+    const asked = seed ? keptNow?.find((g) => g.seed === seed) : undefined;
+    const pick: Done | null = asked ? keptDone(asked) : lastSeed ? { seed: lastSeed, figure: lastFigure } : null;
+    if (!pick) return;
     window.clearTimeout(replay.current);
     setMoment(null);
     reveal(MOMENT_MS);
     // taken down and drawn again a moment later, so its one animation runs from the start
     replay.current = window.setTimeout(() => {
-      setMoment({ seed: lastSeed, figure: lastFigure });
+      setMoment(pick);
       replay.current = window.setTimeout(() => setMoment(null), MOMENT_MS);
     }, 30);
-  }), [lastSeed, lastFigure]);
+  }), [lastSeed, lastFigure, keptNow]);
 
   // S4c: "Clear the sky" and its Undo (the Themes panel asks; nomad/keep.ts writes). What was cleared is held for this sitting only, and offered on its own Doc.
   const [taken, setTaken] = useState<Taken[]>([]);
@@ -194,7 +206,7 @@ export function SkyLayer() {
   if (!snap) return null;
   return (
     <svg className="nomad-sky" width={s.w} height={s.h} viewBox={`0 0 ${s.w} ${s.h}`} aria-hidden="true" focusable="false" data-goal={snap.state.number} data-words={snap.words} data-figure={snap.figure.name} data-kept={snap.kept.length}>
-      {room === 'dark' ? <Stars snap={snap} s={s} moment={moment} /> : <WalkByDay snap={snap} s={s} moment={moment} />}
+      {room === 'dark' ? <Stars snap={snap} s={s} moment={moment} shown={shown} /> : <WalkByDay snap={snap} s={s} moment={moment} />}
     </svg>
   );
 }

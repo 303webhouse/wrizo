@@ -233,6 +233,13 @@
 :root[data-nomad][data-theme='nomad'] #nomad-sky{ position:fixed; inset:0; z-index:-1; pointer-events:none; overflow:hidden; }
 :root[data-nomad][data-theme='nomad'] .nomad-star{ fill:var(--nomad-ink); }
 :root[data-nomad][data-theme='nomad'] .nomad-star-old{ opacity:.66; }
+/* the kept figure she points at (S4d): its lines again, faint, in the ink, never brass (nothing finished just now); a 24 px target over each of its stars in a margin, ringed like a door; and its name */
+:root[data-nomad][data-theme='nomad'] .nomad-shown-line{ stroke:var(--nomad-ink); stroke-width:.9; fill:none; opacity:.45; }
+:root[data-nomad][data-theme='nomad'] .nomad-kept-star{ position:fixed; width:24px; height:24px; margin:-12px 0 0 -12px; padding:0; border:0; background:none; cursor:pointer; pointer-events:auto; color:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] .nomad-kept-star::after{ content:''; position:absolute; inset:5px; border-radius:50%; opacity:0; background:radial-gradient(circle, rgba(0, 0, 0, 0) 56%, currentColor 60%, currentColor 70%, rgba(0, 0, 0, 0) 74%); }
+:root[data-nomad][data-theme='nomad'] .nomad-kept-star:hover::after, :root[data-nomad][data-theme='nomad'] .nomad-kept-star:focus-visible::after{ opacity:.8; }
+:root[data-nomad][data-theme='nomad'] .nomad-kept-star:active::after{ opacity:1; color:var(--brass); }
+:root[data-nomad][data-theme='nomad'] .nomad-kept-name{ position:fixed; transform:translateX(-50%); pointer-events:none; text-align:center; overflow-wrap:anywhere; font:12px/1.4 var(--font-ui); letter-spacing:.06em; color:var(--nomad-ink); text-shadow:0 0 4px var(--nomad-ground), 0 0 4px var(--nomad-ground); }
 :root[data-nomad][data-theme='nomad'] .nomad-halo{ fill:var(--nomad-ink); opacity:.16; }
 :root[data-nomad][data-theme='nomad'] .nomad-glint{ stroke:var(--nomad-ink); stroke-width:.8; opacity:.75; fill:none; }
 /* a mark in the sand: a soft dent, a shadowed far wall and a pale near lip; no toes, no heels */

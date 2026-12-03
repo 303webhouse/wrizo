@@ -15,7 +15,7 @@ export const PAUSE_MS = 1500;
 
 /** The goal just finished: its number, its seed and the figure it finished (nomad/progressMath.ts). */
 export interface Moment { goal: number; at: number; seed: string; figure: string }
-export interface Snapshot { pageId: string; words: number; state: GoalState; goalKey: string; figure: Figure; section: string; partIds: string[]; kept: KeptGoal[]; moment: Moment | null }
+export interface Snapshot { pageId: string; words: number; state: GoalState; goalKey: string; figure: Figure; section: string; partIds: string[]; partNames: string[]; kept: KeptGoal[]; moment: Moment | null }
 
 let changedAt = 0;
 let pending = false;
@@ -42,7 +42,8 @@ function readNow(pageId: string, goal: WritingGoal | null): Omit<Snapshot, 'mome
   const planRows = entry.projectId ? (getStoryPlanByProjectId(entry.projectId)?.beatNotes ?? []).flatMap((b) => b.notes) : [];
   const title = entry.projectId ? getProject(entry.projectId)?.title ?? '' : '';
   const partIds = doc.parts.map((p) => p.id);
-  return { pageId, words, state, goalKey: goal ? `${goal.n}${goal.unit}` : '0', figure: pickFigure({ sectionName, planRows, title, text, seed: pageId }), section: sectionName, partIds, kept: skyOf(partIds) };
+  const partNames = doc.parts.map((p) => p.name);
+  return { pageId, words, state, goalKey: goal ? `${goal.n}${goal.unit}` : '0', figure: pickFigure({ sectionName, planRows, title, text, seed: pageId }), section: sectionName, partIds, partNames, kept: skyOf(partIds) };
 }
 
 let current: Snapshot | null = null;
