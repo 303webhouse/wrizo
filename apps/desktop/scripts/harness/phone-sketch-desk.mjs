@@ -44,14 +44,17 @@ await withHarness(async (app) => {
     await app.reload();
     await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'Desk before fixture' });
     await app.emulateDpr(1, w, h);
+    await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 });   // nothing is read or framed under the opening drawing
     const id = await app.evalJs(`(() => { const id = window.wrizoCreateJournalPage().id; window.wrizoPatchEntry(id, { text: '', strokes: ${JSON.stringify(STROKES)} }); return id; })()`);
     await app.evalJs(`location.hash = '#/page/' + ${JSON.stringify(id)}`);
     await app.waitFor("!!document.querySelector('canvas.ink-committed')", { label: 'the page' });
+    await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone over the page', timeout: 15000 });
     await sleep(2000);
+    const sheet = await app.evalJs("(() => { const c = document.querySelector('canvas.ink-committed'), s = document.querySelector('.mode-scroll'); const p = c && c.parentElement; return p && s ? { sheetH: Math.round(p.getBoundingClientRect().height), seen: s.clientHeight, scrollH: s.scrollHeight } : null; })()");
     const at = await app.evalJs(INKED);
     const mode = await app.evalJs("document.querySelector('.desk-mode-tab[aria-selected=\"true\"], .desk-mode-tab[aria-pressed=\"true\"]')?.getAttribute('data-mode-key') ?? null");
     await shot(`${size}-top`);
-    ok(`PSD-SHOWS [${size}] the desk's page for a phone drawing paints it`, !!at, { at, mode });
+    ok(`PSD-SHOWS [${size}] the desk's page for a phone drawing paints it`, !!at, { at, mode, sheet });
     const shape = at ? (at.bottom - at.top) / (at.right - at.left) : 0;
     ok(`PSD-WHOLE [${size}] the whole drawing is painted, foot line included, in its own proportions`, !!at && Math.abs(shape - WANT_SHAPE) < 0.05, { shape: Math.round(shape * 100) / 100, want: Math.round(WANT_SHAPE * 100) / 100, at });
     // scroll the page to its end and see whether the foot line is on screen
