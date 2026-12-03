@@ -208,7 +208,11 @@ if (!R0) {
     mounted: /app\.use\('\/api', alphaRouter\);/.test(index),
     daily: /alphaEnded\(env\.alphaEndsOn/.test(job) && /alphaEnd\(pool\)/.test(job),
     countOnly: !/console\.(log|error)\([^)]*\b(email|userId|\.id)\b/.test(job + routes),
-    setting: /alphaEndsOn: parseEndsOn\(process\.env\.ALPHA_ENDS_ON\)/.test(env) && /^#? ?ALPHA_ENDS_ON=$/m.test(example),
+    // PARKED (Dec 3: env.ts importing a file of ours crashed the checks that load env.ts alone, so the date is read where it is used), the old line verbatim:
+    //   setting: /alphaEndsOn: parseEndsOn\(process\.env\.ALPHA_ENDS_ON\)/.test(env) && /^#? ?ALPHA_ENDS_ON=$/m.test(example),
+    // SUCCESSOR: env.ts holds the setting as typed and imports no file of ours; the end of the Alpha reads it through the same rule (what is not a real date is no end date); the server still says so at start.
+    setting: /alphaEndsOn: process\.env\.ALPHA_ENDS_ON \?\? null/.test(env) && !/from '\.\.?\//.test(env) && /env\.alphaEndsOn && !parseEndsOn\(env\.alphaEndsOn\)/.test(job) && /^#? ?ALPHA_ENDS_ON=$/m.test(example),
+    typed: R0.alphaEnded('soon', new Date('2030-01-01T00:00:00Z')) === false && R0.alphaEnded('31/12/2026', new Date('2030-01-01T00:00:00Z')) === false && R0.alphaEnded('2026-13-01', new Date('2030-01-01T00:00:00Z')) === false && R0.alphaEnded(' 2026-12-31 ', new Date('2030-01-01T00:00:00Z')) === true,
   };
   ok('A9 the wiring: columns, the table that goes with her account, the table list, three signed-in rate-limited routes, the daily job, the setting', Object.values(w).every(Boolean), J(w));
 
