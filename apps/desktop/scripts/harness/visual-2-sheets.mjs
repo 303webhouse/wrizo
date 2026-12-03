@@ -21,6 +21,7 @@ process.env.WS_ARBOR2 = 'default';
 process.env.WS_MACHINA2 = 'default';
 process.env.WS_FLUX3 = 'default';
 const { withHarness } = await import('../runtime-verify.mjs');
+const { presser } = await import('./visual-ink/press.mjs');
 
 const PAGE = fs.readFileSync(new URL('./visual-ink/page.js', import.meta.url), 'utf8');
 const PAGE3 = fs.readFileSync(new URL('./visual-ink/page-1a3.js', import.meta.url), 'utf8');
@@ -60,7 +61,7 @@ await withHarness(async (app) => {
     await mouse('mouseReleased', pts.at(-1)[0], pts.at(-1)[1]);
     await sleep(700);
   };
-  const click = async (selector, ms = 600) => { await app.evalJs(`document.querySelector(${JSON.stringify(selector)})?.click()`); await sleep(ms); };
+  const { press: click, doublePress, unreached } = presser(app, sleep);
   const exists = (sel) => run(app, `return !!document.querySelector(${JSON.stringify(sel)});`);
   const esc = async () => { await app.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await sleep(700); };
   // is there ink on a canvas inside `within`, at this point of the screen: the strongest pixel of a 3 x 3 patch
@@ -129,12 +130,7 @@ await withHarness(async (app) => {
   const dbl = async () => {
     await run(app, `document.querySelector('.board-box[data-box-id="${sid}"]')?.scrollIntoView({ block: 'center', inline: 'center' });`);
     await sleep(400);
-    const c = await rect(`.board-box[data-box-id="${sid}"]`);
-    if (!c) return;
-    const x = c.x + c.w / 2, y = c.y + c.h * 0.4;
-    await mouse('mousePressed', x, y, 1); await mouse('mouseReleased', x, y, 1);
-    await mouse('mousePressed', x, y, 2); await mouse('mouseReleased', x, y, 2);
-    await sleep(1500);
+    await doublePress(`.board-box[data-box-id="${sid}"]`, 1500, { fy: 0.4 });
   };
   await dbl();
   d = await rect('.wz-sheet-pop .wz-sheet-draw');
@@ -144,12 +140,11 @@ await withHarness(async (app) => {
   const shut = !(await exists('.wz-sheet-pop'));
   ok('H7 a double click opens it again with its drawing and notes; Esc closes', again && noteShown === 'Wide shot, dusk' && shut, { again, noteShown, shut });
 
-  const c8 = await rect(`.board-box[data-box-id="${sid}"]`);
-  if (c8) await app.evalJs(`document.querySelector('.board-box[data-box-id="${sid}"]').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: ${c8.x + c8.w / 2}, clientY: ${c8.y + c8.h * 0.4} }))`);
-  await sleep(700);
+  // her right button on the card, then the menu's own line
+  await click(`.board-box[data-box-id="${sid}"]`, 700, { button: 'right', fy: 0.4 });
   const items = await run(app, "return [...document.querySelectorAll('[role=\"menu\"] [role=\"menuitem\"]')].map((x) => x.textContent.trim());");
-  await run(app, "[...document.querySelectorAll('[role=\"menu\"] [role=\"menuitem\"]')].find((x) => x.textContent.trim() === 'Open')?.click();");
-  await sleep(1500);
+  await run(app, "[...document.querySelectorAll('[role=\"menu\"] [role=\"menuitem\"]')].find((x) => x.textContent.trim() === 'Open')?.setAttribute('data-vb-press', 'open');");
+  await click('[data-vb-press="open"]', 1500);
   const byMenu = await exists('.wz-sheet-pop');
   ok('H8 the card\'s menu has Open', items.includes('Open') && byMenu, { items, byMenu });
   if (byMenu) await click('.wz-sheet-pop .board-popup-done', 900);
@@ -202,6 +197,23 @@ await withHarness(async (app) => {
   ok('H12 Flux and Arbor: the sheet opens whole and her ink stands out on it', themes.every((t) => t.d && t.solid && t.diff > 60), themes);
   // the second theme starts from a Board whose Sheets row was left open
   ok("H14 after that, a Page's Studio still lists its rows and its door leads to a Board",themes.every((t) => t.onPage.includes('brushes') && t.onPage.includes('shapes') && !!t.hash), themes.map((t) => ({ theme: t.theme, onPage: t.onPage, hash: t.hash })));
+
+  // Escape is for the Sheet alone: the drawer behind it stays out and the Board stays in ink, so her tool stays in her hand
+  const behind = () => run(app, "return { pop: !!document.querySelector('.wz-sheet-pop'), drawer: document.querySelector('.wz-sliver-panel')?.getAttribute('data-open') ?? null, ink: document.querySelector('.wz-board-ink-sheet')?.getAttribute('data-ink') ?? null };");
+  const escapes = [];
+  for (const theme of ['machina', 'flux', 'arbor']) {
+    await app.goto('/');
+    await sleep(800);
+    board = (await openBoard(theme)).board;
+    await newSheet('frame');
+    const open = await behind();
+    await esc();
+    await sleep(600);
+    escapes.push({ theme, open, shut: await behind() });
+  }
+  const stays = (b) => b.drawer === 'true' && b.ink === 'true';
+  ok('H15 Escape closes the Sheet only: the drawer stays out and the Board stays in ink', escapes.length === 3 && escapes.every((t) => t.open.pop && stays(t.open) && !t.shut.pop && stays(t.shut)), escapes);
+  ok('R every press landed on a control she can see and reach', unreached.length === 0, unreached);
 });
 
 const failed = checks.filter((c) => !c.pass).length;

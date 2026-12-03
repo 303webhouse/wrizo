@@ -17,6 +17,7 @@ process.env.WS_ARBOR2 = 'default';
 process.env.WS_MACHINA2 = 'default';
 process.env.WS_FLUX3 = 'default';
 const { withHarness } = await import('../runtime-verify.mjs');
+const { presser } = await import('./visual-ink/press.mjs');
 
 const PAGE = fs.readFileSync(new URL('./visual-ink/page.js', import.meta.url), 'utf8');
 const PAGE3 = fs.readFileSync(new URL('./visual-ink/page-1a3.js', import.meta.url), 'utf8');
@@ -50,7 +51,7 @@ await withHarness(async (app) => {
     await mouse('mouseReleased', pts.at(-1)[0], pts.at(-1)[1]);
     await sleep(700);
   };
-  const click = async (selector) => { await app.evalJs(`document.querySelector(${JSON.stringify(selector)})?.click()`); await sleep(600); };
+  const { press: click, unreached } = presser(app, sleep);
   // is there ink at this point of the screen: any drawing canvas, a 3 x 3 patch
   const inkAt = (x, y) => run(app, `let a = 0; for (const c of document.querySelectorAll('canvas')) { const r = c.getBoundingClientRect(); if (!r.width || ${x} < r.left || ${x} > r.right || ${y} < r.top || ${y} > r.bottom) continue; const g = c.getContext('2d'); if (!g) continue; const d = g.getImageData(Math.round((${x} - r.left) * c.width / r.width) - 1, Math.round((${y} - r.top) * c.height / r.height) - 1, 3, 3).data; for (let i = 3; i < d.length; i += 4) a = Math.max(a, d[i]); } return a > 40;`);
   // the face's own line of shapes, as she sees it
@@ -185,6 +186,7 @@ await withHarness(async (app) => {
     themes.push({ theme, kind: one[0]?.shape?.kind ?? null, n: one.length, seen: !!line?.seen, ink: await inkAt(x + 80, y) });
   }
   ok('H11 Flux and Arbor have the row and draw a line', themes.every((t) => t.kind === 'line' && t.n === 1 && t.seen && t.ink), themes);
+  ok('R every press landed on a control she can see and reach', unreached.length === 0, unreached);
 });
 
 const failed = checks.filter((c) => !c.pass).length;
