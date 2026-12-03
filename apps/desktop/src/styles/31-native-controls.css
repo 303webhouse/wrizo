@@ -1,0 +1,29 @@
+/* NO CONTROL WEARS THE BROWSER'S OWN LOOK (POLISH; Nick, Dec 2, notes C8 and C10; Fable, Dec 2, 4:17 pm: "every white browser control takes the theme's own style, in every theme").
+   Found by scripts/harness/native-controls-dec2.mjs: Find and Replace's buttons in Arbor and Flux, the Board's lane drop-down in every theme, the session's Goal box in Machina. Dress only. */
+
+/* FIND AND REPLACE in Arbor and Flux (Machina's is 23-reorg-top.css, Nomad's is nomad-reorg-port.css): the line under the scopes, its two words, and a Replace beside each find */
+:root:is([data-theme='plateau'], [data-theme='flux']) .reorg-replace{ border-bottom:1px solid var(--ink-border); }
+:root:is([data-theme='plateau'], [data-theme='flux']) .reorg-replace-line{ display:flex; align-items:center; gap:6px; width:100%; padding:8px 12px; border:0; background:none; font-family:var(--font-ui); font-size:12px; color:var(--text-mid); text-align:left; cursor:pointer; }
+:root:is([data-theme='plateau'], [data-theme='flux']) .reorg-replace-line::before{ content:'\203A'; }
+:root:is([data-theme='plateau'], [data-theme='flux']) .reorg-replace-line[aria-expanded='true']::before{ content:'\2304'; }
+:root:is([data-theme='plateau'], [data-theme='flux']) .reorg-replace-acts{ display:flex; flex-wrap:wrap; gap:6px 14px; padding:2px 12px 8px; }
+:root:is([data-theme='plateau'], [data-theme='flux']) :is(.reorg-replace-acts > button, .reorg-replace-one){ padding:0; border:0; background:none; font-family:var(--font-ui); font-size:12px; color:var(--text-hi); text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+:root:is([data-theme='plateau'], [data-theme='flux']) :is(.reorg-replace-acts > button, .reorg-replace-one)[disabled]{ color:var(--text-mid); opacity:.55; cursor:default; }
+:root:is([data-theme='plateau'], [data-theme='flux']) .reorg-replace-said{ padding:0 12px 8px; font-size:12px; color:var(--text-mid); }
+:root:is([data-theme='plateau'], [data-theme='flux']) .reorg-search-row{ display:flex; align-items:flex-start; }
+:root:is([data-theme='plateau'], [data-theme='flux']) .reorg-search-row > .reorg-search-hit{ flex:1; min-width:0; }
+:root:is([data-theme='plateau'], [data-theme='flux']) .reorg-replace-one{ flex:none; padding:5px 12px 5px 6px; }
+:root:is([data-theme='plateau'], [data-theme='flux']) :is(.reorg-replace-line, .reorg-replace-acts > button, .reorg-replace-one):focus-visible{ outline:2px solid var(--accent-rest); outline-offset:-2px; }
+
+/* THE BOARD'S LANE DROP-DOWN (a card's "Cards" in the storyboard view), every theme */
+:root[data-theme] .board-sb-lane{ max-width:140px; padding:1px 4px; font-family:var(--font-ui); font-size:12px; color:var(--text-hi); background-color:var(--desk-ground); border:1px solid var(--ink-border-strong); border-radius:0; cursor:pointer; }
+:root[data-theme] .board-sb-lane:focus-visible{ outline:2px solid var(--accent-rest); outline-offset:1px; }
+
+/* MACHINA'S GOAL BOX (Arbor and Flux dress theirs in their rail sheets) */
+:root[data-theme='machina'] .wz-reorg-session-goal{ box-sizing:border-box; padding:3px 6px; border:1px solid var(--ink-border-strong); border-radius:0; background:transparent; color:var(--text-hi); }
+:root[data-theme='machina'] .wz-reorg-session-goal:focus-visible{ outline:2px solid var(--accent-rest); outline-offset:1px; }
+
+/* WHAT AN OPEN DROP-DOWN LISTS, and the ticks and sliders: the theme's ground and accent instead of the browser's white. Where a part dresses its own, its rule wins (these weigh nothing) */
+:where(:root[data-theme]) select option{ background-color:var(--desk-ground); color:var(--text-hi); }
+:where(:root[data-theme]) input:where([type='checkbox'], [type='radio'], [type='range']){ accent-color:var(--accent-rest); }
+:root[data-theme] .reorg-compare-select option{ background-color:var(--desk-ground); color:var(--text-hi); }
