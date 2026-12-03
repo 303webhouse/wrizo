@@ -71,6 +71,7 @@ export function FluxIdleGlitch({ paperRef }: { paperRef: RefObject<HTMLElement |
     const opts = { capture: true, passive: true } as const;
     const EVENTS = ['keydown', 'beforeinput', 'pointermove', 'pointerdown', 'wheel', 'scroll', 'selectionchange'] as const;
     EVENTS.forEach((ev) => document.addEventListener(ev, active, opts));
+    window.setInterval(() => document.dispatchEvent(new Event('scroll')), 10000);   // THROWAWAY MUTANT (never merge): something in the app breaks her stillness every 10 s
     document.addEventListener('visibilitychange', onVis);
 
     // the caret's line (its rect's vertical band), wherever the caret is
