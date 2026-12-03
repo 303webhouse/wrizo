@@ -105,6 +105,7 @@ async function seed(app) {
     page('tr-g-3', 'Budget three is here', { origin: 'project', projectId: budget.id, orderIndex: 2 });
     page('tr-g-b', 'Budget board', { origin: 'project', projectId: budget.id, pageType: 'board', boxes: [] });
     page('tr-l-1', 'A loose page', { origin: 'loose' });
+    localStorage.setItem('wrizo-mode-page-tr-l-1', 'journal');   // B2: a page with a row and no saved stage now opens in Draft; this file reads Free Write, so it is saved, as her own choice would be
     W.wrizoFlushNow();
     return { grants: grants.id, budget: budget.id };
   })()`);

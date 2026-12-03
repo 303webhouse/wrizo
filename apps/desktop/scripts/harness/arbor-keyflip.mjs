@@ -35,6 +35,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { freeWriteStage } from './helpers/free-write-stage.mjs';
 
 // the room pin, carried in this file's own navigations (Page.navigate to base + pin + hash). Was: the env set here before runtime-verify loaded,
 // which U5b forbids (Actions run 43653510960) - the pin and every page it opens are the same as before.
@@ -281,6 +282,7 @@ await withHarness(async (app) => {
   await app.evalJs("document.querySelector('[data-kind=\"book\"]').click()");
   await app.click('Start writing');
   await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'PageEditor mounted' });
+  await freeWriteStage(app);   // B2: she chooses Free Write (helpers/free-write-stage.mjs)
   const pageId = (await app.evalJs('location.hash')).replace(/^#\/page\//, '').split('?')[0];
   await app.evalJs("localStorage.setItem('wrizo-writing-settings', JSON.stringify({ ...JSON.parse(localStorage.getItem('wrizo-writing-settings') || '{}'), progress: 'words', progressStyle: 'rhizome' }))");
   await app.reload();
