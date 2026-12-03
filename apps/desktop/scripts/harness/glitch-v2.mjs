@@ -139,7 +139,9 @@ try { await withHarness(async (app) => {
 
   await open();
   const clickEl = (sel) => ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return false; e.click(); return true; })()`);
-  await clickEl('[data-reorg-rail] [data-category="reorg-docs"]'); await sleep(500);
+  // PARKED 2026-12-02 (POLISH, the Pages pop-out move: Page defaults and the Session are SETTINGS' now and "+ New Board" is the Boards pop-out's own door, Nick's yes Nov 30; Fable's Dec 2 12:56 pm entry). The line as it stood, verbatim; live successor below:
+  // await clickEl('[data-reorg-rail] [data-category="reorg-docs"]'); await sleep(500);
+  await clickEl('[data-reorg-rail] [data-category="settings"]'); await sleep(500);
   await clickEl('[data-reorg-group="session"] [data-session-fold]'); await sleep(400);
   const rows = await ev("({ rows: [...document.querySelectorAll('[data-reorg-group=\"session\"] [data-session-row]')].map((e) => e.getAttribute('data-session-row')), text: document.querySelector('[data-reorg-group=\"session\"]')?.textContent || '' })");
   await shot('session-1366');

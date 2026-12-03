@@ -20,3 +20,18 @@
   .wz-back-asset:hover :is(.wz-back-beside, .wz-back-topart-wrap, .wz-links-x), .wz-back-asset:focus-within :is(.wz-back-beside, .wz-back-topart-wrap, .wz-links-x),
   .wz-back-boardhead:hover :is(.wz-back-beside, .wz-back-topart-wrap, .wz-back-openboard, .wz-links-x), .wz-back-boardhead:focus-within :is(.wz-back-beside, .wz-back-topart-wrap, .wz-back-openboard, .wz-links-x){ opacity:1; }
 }
+
+/* PAGE DEFAULTS and THE SESSION in Settings (reorg/panels/SettingsMore.tsx): their rows carry the rail's own 14px side padding, and the Settings panel already has it */
+.wz-settings-more{ margin:0 -14px; display:flex; flex-direction:column; }
+
+/* RAIL NAMES (D8, reorg/railNames.ts). Off: her place, the places and the foot show their icons only. The word stays in the button (screen readers read it) but is not drawn;
+   RailTip.tsx brings it out beside the rail on hover or keyboard focus. The rail keeps its width, so nothing else moves. Her pins keep their own list-or-boxes switch. */
+:root[data-theme] .wz-reorg-rail[data-rail-names='off'] :is(.wz-reorg-where-item, .wz-reorg-doors > .wz-strip-item, .wz-strip-foot .wz-strip-item) > .wz-strip-label{
+  position:absolute !important; width:1px !important; height:1px !important; min-height:0 !important; margin:-1px !important; padding:0 !important; border:0 !important; overflow:hidden !important; clip-path:inset(50%); white-space:nowrap !important; }
+:root[data-theme] .wz-rail-tip{ position:fixed; z-index:215; transform:translateY(-50%); pointer-events:none; white-space:nowrap; padding:5px 10px; background:var(--desk-ground); color:var(--text-hi);
+  border:1px solid var(--ink-border-strong); box-shadow:0 4px 14px rgba(0,0,0,.3); font-family:var(--font-ui); font-size:13px; line-height:1.2; }
+
+/* B4 (switching Sections is one document): a Front menu born open from the last Section stands still - no slide, and its handle does not glide into place (reorg/menuCarry.ts) */
+:root[data-theme] .wz-sliver[data-carried] .wz-sliver-panel > .wz-drawer-slide{ animation:none !important; }
+:root[data-theme] .wz-sliver[data-carried] .wz-sliver-grip{ transition:none !important; }
+:root[data-theme] .wz-sliver[data-carried] .wz-sliver-grip::before, :root[data-theme] .wz-sliver[data-carried] .wz-sliver-grip::after{ transition:none !important; }
