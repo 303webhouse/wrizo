@@ -87,6 +87,7 @@ await withHarness(async (app) => {
     const bareId = await make(theme, 'The coat stayed on the seat.', null);
     await open(bareId);
     const bare = await read();
+    const worn = await run(app, "return document.documentElement.getAttribute('data-theme');");   // setTheme ignores an unknown id: say which theme this really is
 
     const worded = await make(theme, 'The coat stayed on the seat.', NEAR);
     await open(worded);
@@ -129,10 +130,10 @@ await withHarness(async (app) => {
     await size(900);
     const again = await read();
 
-    seen.push({ theme, bare, a, a2, pressed, typed, b, low, foot, after, c, pressed2, c2, sketched, c3, wide, again });
+    seen.push({ theme, worn, bare, a, a2, pressed, typed, b, low, foot, after, c, pressed2, c2, sketched, c3, wide, again });
   }
 
-  const each = (f) => seen.length === 3 && seen.every(f);
+  const each = (f) => seen.length === 3 && seen.every((t) => t.worn === t.theme && f(t));
   const same = (p, q) => JSON.stringify(p) === JSON.stringify(q);
   const away = (r) => !r.framed && r.canvases === 0 && !!r.line?.seen;
   ok('N1 under 1100 px a Page with words keeps its drawing out of sight and one line says so, the paper standing where it stands without a drawing', each((t) => t.a.W === 900 && away(t.a) && same(t.a.paper, t.bare.paper)), seen.map((t) => ({ theme: t.theme, canvases: t.a.canvases, line: t.a.line, paper: t.a.paper, bare: t.bare.paper })));
