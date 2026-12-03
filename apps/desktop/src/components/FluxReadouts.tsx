@@ -5,6 +5,7 @@ import { firstLine } from '../store/entryText';
 import { coordReadout, docReadout, hintFor, sectionReadout, shouldAcquire, type HintSurface } from '../store/fluxReadouts';
 import { docNumberOf, trackOf } from '../store/place';
 import { useTheme } from '../store/theme';
+import { FLUX3 } from '../flux3/flag';
 import type { JournalEntry } from '../types';
 import { SamePageLine } from './SamePageNotice';
 
@@ -31,7 +32,8 @@ export function FluxReadouts({ entry, surface }: { entry: JournalEntry | null; s
   const doc = docNumberOf(entry);
   const trk = trackOf(entry);
   const title = firstLine(entry.text).slice(0, 48).trim() || 'Untitled';
-  const hint = hintFor(surface);
+  // Nick, Dec 2 (A6): the explaining line under the page is gone; the Board keeps its own
+  const hint = FLUX3 ? null : hintFor(surface);
   return (
     <div className="flux-readouts chrome-fade" data-flux-readouts="true" aria-hidden="true">
       <div className="flux-frame" />

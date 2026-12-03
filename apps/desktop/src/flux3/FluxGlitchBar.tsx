@@ -16,9 +16,10 @@ const GLITCH_STEPS = 3;               // glyph changes before the letter resolve
 const GLITCH_STEP_MS = 360;           // their spacing (each also asks the flash budget)
 const CODE = '01#%&$@/\\<>=+*';
 
-interface Props { unitCount: number; frac: number; celebrating: boolean; pageCount?: React.ReactNode }
+/** `foot`: the footer line under a writing page (flux3/FluxFoot.tsx), which carries the word count itself. */
+interface Props { unitCount: number; frac: number; celebrating: boolean; foot?: React.ReactNode; pageCount?: React.ReactNode }
 
-export function FluxGlitchBar({ unitCount, frac, celebrating, pageCount }: Props) {
+export function FluxGlitchBar({ unitCount, frac, celebrating, foot, pageCount }: Props) {
   const { t } = useDeskLexicon();
   const dial = useAmbianceDial();
   const word = t('flux3Checkpoint').toUpperCase();
@@ -75,7 +76,7 @@ export function FluxGlitchBar({ unitCount, frac, celebrating, pageCount }: Props
           </span>
         ))}
       </span>
-      <span className="flux3-glitchbar-count" aria-hidden="true">{unitCount} {unitCount === 1 ? t('flux3WordOne') : t('flux3WordMany')}</span>
+      {foot ?? <span className="flux3-glitchbar-count" aria-hidden="true">{unitCount} {unitCount === 1 ? t('flux3WordOne') : t('flux3WordMany')}</span>}
       {pageCount}   {/* PAGE BREAKS: spec draft 3, section 3 */}
     </div>
   );
