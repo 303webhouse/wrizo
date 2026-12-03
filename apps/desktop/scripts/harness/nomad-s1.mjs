@@ -172,7 +172,9 @@ if (css !== null) {
   ok('MUT12 a sheet that leaves the frame opaque turns S9 red', !clearHost(css.replace(/\.desk-frame-host\{ background:transparent/g, '.desk-frame-host{ background:red')));
   ok('S10 the app\'s orange goal glow is not drawn in Nomad', parseRules(css).some((r) => !r.at && splitList(r.sel).some((s) => s.startsWith(SCOPE) && /\.wz-goal-glow$/.test(s)) && /display\s*:\s*none/.test(r.body)));
   // S11: the page's own scrollbar came out solid in the muted ink, the brightest thing beside the stars (seen once the room was visible, Dec 3)
-  ok('S11 the page\'s scrollbar is quiet: its thumb is a thin mix of the muted ink, not the ink itself', parseRules(css).some((r) => !r.at && splitList(r.sel).some((s) => s.startsWith(SCOPE) && /\.mode-scroll$/.test(s)) && /--wz-sb-thumb\s*:\s*color-mix\(in srgb, var\(--text-low\) 28%, transparent\)/.test(r.body)));
+  // PARKED (Dec 3, S3c), verbatim: ok('S11 the page\'s scrollbar is quiet: its thumb is a thin mix of the muted ink, not the ink itself', parseRules(css).some((r) => !r.at && splitList(r.sel).some((s) => s.startsWith(SCOPE) && /\.mode-scroll$/.test(s)) && /--wz-sb-thumb\s*:\s*color-mix\(in srgb, var\(--text-low\) 28%, transparent\)/.test(r.body)));
+  // SUCCESSOR: at rest the thumb is not drawn at all (Nick's show-on-scroll rule); the thin mix is what shows while she scrolls
+  ok('S11 the page\'s scrollbar, when it shows, is a thin mix of the muted ink, not the ink itself', parseRules(css).some((r) => !r.at && splitList(r.sel).some((s) => s.startsWith(SCOPE) && /\.mode-scroll\[data-arbor2-sb='on'\]$/.test(s)) && /--wz-sb-thumb\s*:\s*color-mix\(in srgb, var\(--text-low\) 28%, transparent\)/.test(r.body)));
   const t = tokens(css);
   for (const room of ['night', 'day']) {
     const T = t[room], g = T['--ink-950'];

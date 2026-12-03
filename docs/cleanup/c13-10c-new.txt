@@ -1637,3 +1637,13 @@ tutorSavedNote=Saved.
 tutorYouName=You
 # POLISH D8 (PANEL, Nick, Dec 1, 2:10 pm): Settings' "Rail names" switch
 settingsRailNames=Rail names
+# NOMAD S3c (Fable, Dec 3, 5:25 am): the sky’s three rows in the Themes panel
+themesSky=Stars and walk
+themesSkyHint=your progress, night and day
+themesCalm=Calm lifts
+themesCalmHint=for this sitting only
+themesCalmPointer=Pointer away
+themesCalmGoal=At the goal
+themesLastGoal=Last finished goal
+themesLastGoalHint=see its lines again
+themesLookUp=Look up

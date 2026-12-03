@@ -14,6 +14,7 @@ import { initKeys } from './keys';
 import { SkyLayer } from './SkyLayer';
 import { CalmPatch } from './CalmPatch';
 import { initCalm } from './calm';
+import { mountScrollReveal } from '../arbor2/scrollReveal';
 
 // NOMAD'S ROOM, drawn once on its own layer (Fable's build brief S1; Nick, Dec 1: Nomad is built behind a hidden switch). Loaded by main.tsx when Nomad is the theme at boot or the first time she
 // switches to it, and only on a device the gate lets in (store/nomadGate.ts). It owns three small things and nothing else:
@@ -40,6 +41,8 @@ skyHost.setAttribute('aria-hidden', 'true');
 document.body.appendChild(skyHost);
 ReactDOM.createRoot(skyHost).render(<><SkyLayer /><CalmPatch /></>);   // the calm after the sky: it covers what lies behind her writing column
 initCalm();
+// S3c: the page's scrollbar shows only while she scrolls, hovers on it or drags it (Nick's Nov 4 rule; the app's one reveal, which stands still while she writes). styles/nomad-v1.css paints it.
+mountScrollReveal();
 
 const nowMinutes = (): number => { const d = new Date(); return d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60; };
 function paintHorizon(): void {

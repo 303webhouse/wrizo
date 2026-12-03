@@ -1,12 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { useDistractionFree, useFlourishChosen } from '../store/flourish';
 import { useWritingGoal } from '../store/writingGoal';
 import { useDriveProgress, type Snapshot } from './progress';
 import { litCount, lightOrder } from './stars';
-import { walkFor, walkMarks, marksShown, type Mark } from './walk';
+import { walkFor, walkMarks, marksShown, clearOf, type Box, type Mark } from './walk';
 import { horizonHeight } from './horizon';
-import { liftForGoal } from './calm';
+import { liftForGoal, reveal } from './calm';
+import { onLookUp, setFinishedGoals } from './lookUp';
 import type { Figure } from './figures';
 
 // ONE PROGRESS, TWO PICTURES, ON THEIR OWN LAYER (S3b; sky spec §0a, §0d, §0e). Behind her words and above the room, taking no pointer. It draws from a reading made at her pause (nomad/progress.ts):
@@ -33,6 +34,9 @@ const useRoom = (): string => {
   }, []);
   return room;
 };
+
+/** Where the word count stands (S3c: a footprint was pressed across it). Measured when the sky is drawn, which is at her pause. */
+const readoutBoxes = (): Box[] => [...document.querySelectorAll('.desk-frame-instrument span')].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0);
 
 const unit = (s: string): number => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; };
 
@@ -90,16 +94,24 @@ const Dent = ({ m, s, i }: { m: Mark; s: Size; i: number }) => {
 
 function WalkByDay({ snap, s, moment }: { snap: Snapshot; s: Size; moment: number | null }) {
   const { pageId, state } = snap;
+  // the readout settles a little after the Page does (its page count is measured), so it is looked at twice
+  const [boxes, setBoxes] = useState<Box[]>(readoutBoxes);
+  useEffect(() => {
+    const look = () => setBoxes(readoutBoxes());
+    const soon = window.setTimeout(look, 300), later = window.setTimeout(look, 1800);
+    return () => { window.clearTimeout(soon); window.clearTimeout(later); };
+  }, [snap, s]);
+  const clear = (m: Mark) => { const p = ground(m.u, m.z, s); return clearOf(p.x, p.y, boxes); };
   const marks = walkMarks(walkFor(pageId, state.number));
   const frac = state.frac ?? Math.min(1, state.wordsInFigure / 450);
   const shown = marks.slice(0, marksShown(marks.length, frac));
   const done = moment === null ? null : walkMarks(walkFor(pageId, moment));
   return (
     <>
-      {shown.map((m, i) => <Dent key={i} m={m} s={s} i={i} />)}
+      {shown.map((m, i) => (clear(m) ? <Dent key={i} m={m} s={s} i={i} /> : null))}
       {done && (
         <g key={`walk${moment}`} className="nomad-moment">
-          <g className="nomad-blow">{done.map((m, i) => <Dent key={i} m={m} s={s} i={i} />)}</g>
+          <g className="nomad-blow">{done.map((m, i) => (clear(m) ? <Dent key={i} m={m} s={s} i={i} /> : null))}</g>
           {done.slice(1).map((m, i) => { const a = ground(done[i].u, done[i].z, s), b = ground(m.u, m.z, s); return <line key={i} className="nomad-leg" style={{ '--leg': i / done.length } as CSSProperties} x1={a.x} y1={a.y} x2={b.x} y2={b.y} />; })}
         </g>
       )}
@@ -126,6 +138,22 @@ export function SkyLayer() {
     return () => window.clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [at]);
+
+  // S3c: "Look up" (the Themes panel) plays her last finished goal again, the calm lifted
+  const replay = useRef<number>();
+  const finished = snap?.state.number ?? 0;
+  useEffect(() => { setFinishedGoals(finished); }, [finished]);
+  useEffect(() => onLookUp(() => {
+    if (finished < 1) return;
+    window.clearTimeout(replay.current);
+    setMoment(null);
+    reveal(MOMENT_MS);
+    // taken down and drawn again a moment later, so its one animation runs from the start
+    replay.current = window.setTimeout(() => {
+      setMoment(finished - 1);
+      replay.current = window.setTimeout(() => setMoment(null), MOMENT_MS);
+    }, 30);
+  }), [finished]);
 
   if (df || !chosen) return null;
   if (!snap) return null;

@@ -71,6 +71,12 @@ export function walkMarks(walk: Walk): Mark[] {
   return out;
 }
 
+export interface Box { left: number; top: number; right: number; bottom: number }
+/** Is a footprint at this point of the screen clear of these boxes (the word count's)? The mark's own half-width is the margin. */
+export function clearOf(x: number, y: number, boxes: Box[], pad = 10): boolean {
+  return boxes.every((b) => x < b.left - pad || x > b.right + pad || y < b.top - pad || y > b.bottom + pad);
+}
+
 /** How many marks are pressed into the sand at this progress (0..1): they arrive evenly over her goal, the last at the goal. */
 export function marksShown(total: number, frac: number): number {
   return frac >= 1 ? total : Math.max(0, Math.floor(total * frac));

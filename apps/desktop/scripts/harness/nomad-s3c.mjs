@@ -30,7 +30,7 @@ function parseRules(text) { const out = []; const s = (text ?? '').replace(/\/\*
 // ================= W, R: THE WORDS AND THE ROWS =================
 const WORDS = ['themesSky', 'themesSkyHint', 'themesCalm', 'themesCalmHint', 'themesCalmPointer', 'themesCalmGoal', 'themesLastGoal', 'themesLastGoalHint', 'themesLookUp'];
 const canon = read('store/lexicon/canonical/settings.ts') ?? '', terms = read('store/lexicon/terms.ts') ?? '';
-let added = ''; try { added = fs.readFileSync(path.join(DESKTOP, 'scripts', 'c13', 'c13-10c-new.txt'), 'utf8'); } catch { /* no list: W1 is red */ }
+let added = ''; try { added = fs.readFileSync(path.resolve(DESKTOP, '..', '..', 'docs', 'cleanup', 'c13-10c-new.txt'), 'utf8'); } catch { /* no list: W1 is red */ }
 const missing = WORDS.filter((w) => !new RegExp(`\\b${w}: '`).test(canon) || !terms.includes(`'${w}'`) || !new RegExp(`\\b${w}\\b`).test(added));
 ok('W1 every new word is canonical, in the id list and in the c13 additions', missing.length === 0, missing.join(' '));
 

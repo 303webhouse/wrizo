@@ -14,24 +14,28 @@ function set(on: boolean): void {
   lifted = on;
   document.documentElement.toggleAttribute(ATTR, on);
 }
+let held = false;   // a reveal is playing: her pointer does not cut it short
+const end = (): void => { held = false; set(false); };
 export const calmMode = (): CalmMode => mode;
-export function setCalmMode(next: CalmMode): void { mode = next; set(false); }
+export function setCalmMode(next: CalmMode): void { mode = next; window.clearTimeout(timer); end(); }
 /** She wrote (a save): the calm comes back at once. */
-export function settle(): void { if (lifted) { window.clearTimeout(timer); set(false); } }
-/** The goal was reached: in 'goal' mode the calm lifts for a few seconds. */
-export function liftForGoal(ms = 3200): void {
-  if (mode !== 'goal') return;
+export function settle(): void { if (lifted) { window.clearTimeout(timer); end(); } }
+/** The calm lifts for a few seconds, in either mode ("Look up", and the goal in 'goal' mode). */
+export function reveal(ms = 3200): void {
   window.clearTimeout(timer);
+  held = true;
   set(true);
-  timer = window.setTimeout(() => set(false), ms);
+  timer = window.setTimeout(end, ms);
 }
+/** The goal was reached: in 'goal' mode the calm lifts for a few seconds. */
+export function liftForGoal(ms = 3200): void { if (mode === 'goal') reveal(ms); }
 
 let started = false;
 export function initCalm(): void {
   if (started || typeof document === 'undefined') return;
   started = true;
   document.addEventListener('pointermove', (e) => {
-    if (mode !== 'pointer' || e.pointerType !== 'mouse') return;
+    if (held || mode !== 'pointer' || e.pointerType !== 'mouse') return;
     const t = e.target as Element | null;
     if (!document.querySelector('.mode-page')) { set(false); return; }
     // off the page: not over her writing column, nor over any menu, rail or sign
