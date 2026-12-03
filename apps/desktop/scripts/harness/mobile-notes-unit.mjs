@@ -279,6 +279,7 @@ async function main() {
   //   WQ-NEWEST   a note rewritten while a run is out goes with her newest words, and one rewritten while it is itself being sent is not lost: the new words stay waiting, under a new id
   //   PG-HELD     the writing page: each keystroke is kept on the phone at once and nothing is sent while she writes; Done or Back sends it; a second page is a second note
   //   PG-OUT      signed out, the writing page keeps nothing, and says so
+  //   PG-WINDOWS  another window of the same phone (the app and a tab) does not send a page still being written; closed or Done, it may
   {
     const NAME = 'WQ-REWRITE the same note rewritten keeps its id and time; emptied it leaves nothing; a gone note is not brought back';
     if (qwhy || typeof mk(makeStorage()).rewrite !== 'function') ok(NAME, false, qwhy || 'noteQueue.ts has no rewrite yet');
@@ -360,6 +361,42 @@ async function main() {
       } catch (e) { ok(NAME1, false, 'threw: ' + e.message); ok(NAME2, false, 'threw: ' + e.message); }
     }
     globalThis.window = had.window; globalThis.fetch = had.fetch;
+  }
+
+  {
+    const NAME = 'PG-WINDOWS another window of this phone does not send a page still being written, and may once she leaves it';
+    const st = makeStorage(); const asked = []; const locks = new Set();
+    const had = { window: globalThis.window, fetch: globalThis.fetch, navigator: Object.getOwnPropertyDescriptor(globalThis, 'navigator') };
+    globalThis.window = { localStorage: st };
+    // the browser's own named locks, as far as the page uses them
+    Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { locks: {
+      request: (name, fn) => { locks.add(name); return Promise.resolve(fn()).finally(() => locks.delete(name)); },
+      query: async () => ({ held: [...locks].map((name) => ({ name })) }),
+    } } });
+    let who = 'A';
+    globalThis.fetch = async () => { asked.push(who); throw new Error('no signal'); };
+    const never = () => { throw new Error('nothing is written here'); };
+    const windowOf = () => load('mobile/sendNote.ts', {
+      '../store/persistence': { applyRemoteRecords: never, getJournalEntries: () => [], getJournalEntry: () => null, getJournalEntryIncludingDeleted: () => null, saveJournalEntry: never },
+      '../store/sync': { getSyncStatus: () => 'offline', syncOnce: async () => {} }, '../store/api': { apiSync: never },
+      '../store/currentUser': { getCurrentUser: () => ({ id: 'main' }) }, '../store/signedOutHere': { isSignedOutHere: () => false },
+      './addNote': { deliverNote: never }, './noteQueue': Q.M || {},
+    });
+    const gap = () => new Promise((r) => setTimeout(r, 5));
+    const A = qwhy ? { missing: true } : windowOf(); const B = qwhy ? { missing: true } : windowOf();
+    if (A.missing || A.error || typeof A.M.openPage !== 'function') ok(NAME, false, why(A) || 'sendNote.ts has no openPage yet');
+    else {
+      try {
+        const page = A.M.openPage(); page.keep('still writing this');
+        who = 'B'; await B.M.sendWaiting(); await gap();
+        const left = asked.length === 0 && mk(st).waiting().length === 1;
+        who = 'A'; page.finish(); await gap();
+        const own = asked.join() === 'A';
+        who = 'B'; await B.M.sendWaiting(); await gap();
+        ok(NAME, left && own && asked.join() === 'A,B', `otherSentWhileWriting=${!left} tries=${asked.join()}`);
+      } catch (e) { ok(NAME, false, 'threw: ' + e.message); }
+    }
+    globalThis.window = had.window; globalThis.fetch = had.fetch; Object.defineProperty(globalThis, 'navigator', had.navigator);
   }
 
   // PARKED (HARNESS_PARKED=1): retired above, each kept verbatim as comments; a record reads its live successor's own verdict
