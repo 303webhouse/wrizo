@@ -48,6 +48,10 @@
 }
 
 /* the ground is the room: no grain over it, no vignette round it ("almost no texture; one static dune arc at 6%" is S2's) */
+/* NOTHING OF THE APP'S COVERS THE ROOM (Dec 3): .desk-frame-host paints --desk-ground over the whole window, which hid the horizon, the ember and the sky from S1 on; here the ground under it is body's own */
+:root[data-nomad][data-theme='nomad'] .desk-frame-host{ background:transparent; }
+/* the app's goal glow is orange, and a picture of progress: Nomad's progress is the sky and the walk, and orange is only hers */
+:root[data-nomad][data-theme='nomad'] .wz-goal-glow{ display:none; }
 :root[data-nomad][data-theme='nomad'] body::before{ display:none; }
 :root[data-nomad][data-theme='nomad'] body::after{ box-shadow:none; }
 
@@ -70,7 +74,9 @@
 }
 /* THE EMBER SLEEPS WHILE SHE TYPES (the latency run, Dec 2: its breath kept a frame running under her keys, +5 ms a letter and +9 ms a Space against Machina): it stays lit, and holds its breath
    while <html data-wz-writing> is on; so do the day crystals' glints. */
-:root[data-nomad][data-theme='nomad'][data-wz-writing='true'] .nomad-ember, :root[data-nomad][data-theme='nomad'][data-wz-writing='true'] .nomad-door::before{ animation-play-state:paused; }
+:root[data-nomad][data-theme='nomad'][data-wz-writing='true'] .nomad-ember{ animation-play-state:paused; }
+/* the crystals drop their glint outright while she writes: a paused one still gives each its own layer (the day room, +10 ms a Space with up to 80 doors, Dec 3) */
+:root[data-nomad][data-theme='nomad'][data-wz-writing='true'] .nomad-door::before{ animation:none; }
 @keyframes nomad-breathe{ 0%, 100%{ opacity:var(--nomad-ember-alpha); } 50%{ opacity:calc(var(--nomad-ember-alpha) * .72); } }
 @media (prefers-reduced-motion: reduce){
   :root[data-nomad][data-theme='nomad'] .nomad-ember{ animation:none; }
