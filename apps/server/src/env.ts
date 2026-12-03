@@ -1,5 +1,6 @@
 import dotenv from 'dotenv';
 import { resolve } from 'path';
+import './fileRoutes';
 
 // Load apps/server/.env by explicit path so it works no matter the cwd
 // (Railway runs `node apps/server/dist/index.js` from the repo root). On
