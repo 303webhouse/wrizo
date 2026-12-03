@@ -78,16 +78,17 @@ await withHarness(async (app) => {
   await press('.ink-undo');
   ok('U4 an erase is a step like any other', erased.length === beforeErase.length + 1 && erased.at(-1).eraser === true && shape(await strokes()) === shape(beforeErase), { armed, before: beforeErase.length, erased: erased.length });
 
-  // for the sitting
+  // for the sitting. A Journal Page comes back in Free Write, which never shows drawing buttons: go to Draft and INK again, and say whether that was reached (so U5 and U6 ask where buttons can be)
+  const inkAgain = () => run(app, "await window.__vi3.stage('draft'); await window.__vi.openDrawer(); await window.__vi3.inkOnPaper(); await window.__vi.sleep(900); return !!document.querySelector('.wz-ink-face');");
   await app.evalJs("location.hash = '#/'");
   await sleep(900);
   await app.evalJs(`location.hash = '#/page/${id}'`);
   await app.waitFor("!!document.querySelector('.wz-ink-sheet')", { label: 'the Page again' });
   await sleep(900);
-  await run(app, 'await window.__vi3.inkOnPaper(); await window.__vi.sleep(900);');
+  const in5 = await inkAgain();
   const n5 = (await strokes()).length;
   const did5 = await press('.ink-undo');
-  ok('U5 for the sitting: after leaving the Page and coming back, Undo still steps back', did5 && n5 === 3 && (await strokes()).length === 2, { n5, did5 });
+  ok('U5 for the sitting: after leaving the Page and coming back, Undo still steps back', in5 && did5 && n5 === 3 && (await strokes()).length === 2, { in5, n5, did5 });
 
   const text = await run(app, `return window.__vi3.entry(${JSON.stringify(id)}).text;`);
   const n7 = (await strokes()).length;
@@ -103,9 +104,9 @@ await withHarness(async (app) => {
   await app.evalJs(PAGE);
   await app.evalJs(PAGE3);
   await app.waitFor("!!document.querySelector('.wz-ink-sheet')", { label: 'the Page after a reload' });
-  await run(app, 'await window.__vi3.inkOnPaper(); await window.__vi.sleep(900);');
+  const in6 = await inkAgain();
   const b6 = await buttons();
-  ok('U6 nothing saved: no new key in storage, and after a reload neither button is offered', keys === '' && (await strokes()).length === 2 && !b6.undo && !b6.redo, { keys, b6 });
+  ok('U6 nothing saved: no new key in storage, and after a reload neither button is offered', in6 && keys === '' && (await strokes()).length === 2 && !b6.undo && !b6.redo, { in6, keys, b6 });
 
   await draw(line(0.5));
   await run(app, "await window.__vi3.stage('freewrite'); await window.__vi.sleep(900);");
