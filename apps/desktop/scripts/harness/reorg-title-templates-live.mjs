@@ -72,7 +72,7 @@ await withHarness(async (app) => {
   await open(app, 'tt-book');
   await click(app, '[data-template-pick="book"]');
   const s4 = await app.evalJs(STATE);
-  await fill(app, 'title', 'The Late Ferry'); await fill(app, 'author', 'Ada Marsh'); await sleep(900);
+  await fill(app, 'title', 'The Late Ferry'); await fill(app, 'author', 'Ada Marsh'); await sleep(2800);   // the page's own autosave waits 2 s
   const e4 = await app.evalJs(ENTRY('tt-book'));
   await app.reload(); await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'the plain page', timeout: 20000 }).catch(() => {}); await sleep(900);
   const s4b = await app.evalJs(STATE);
@@ -83,7 +83,7 @@ await withHarness(async (app) => {
   const s5 = await app.evalJs(STATE);
   await click(app, '[data-template-pick="apa-student"]');
   for (const [k, v] of [['title', 'On Ferries'], ['author', 'Ada Marsh'], ['affiliation', 'Quay College'], ['course', 'Writing 2'], ['instructor', 'Dr. Vale'], ['date', 'May 3']]) await fill(app, k, v);
-  await sleep(900);
+  await sleep(2800);
   const e5 = await app.evalJs(ENTRY('tt-apa'));
   ok('B5 APA offers Student and Professional; Student writes the APA lines, the title bold',
     s5.buttons.join('|') === 'apa-student|apa-pro' && !!e5 && e5.text === '\n\n\n>< **On Ferries**\n>< \n>< Ada Marsh\n>< Quay College\n>< Writing 2\n>< Dr. Vale\n>< May 3', { s5: s5.buttons, text: e5 && e5.text });
