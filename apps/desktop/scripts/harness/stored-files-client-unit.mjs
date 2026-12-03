@@ -147,15 +147,16 @@ for (const k of Object.keys(NAMES)) ok(NAMES[k], R[k] && R[k].pass, R[k] && R[k]
   const w = {
     sendsAfterSignIn: (app.match(/startFiles\(\)/g) || []).length >= 2,
     online: /addEventListener\('online'/.test(files),
-    counted: /countDirtyRecords\(\) \+ waitingFilesNow\(\)/.test(app),
+    counted: /const waiting = await waitingFilesAfterSending\(\);/.test(app) && /count: attempt\.count \+ waiting,/.test(app) && /if \(waiting > 0\) \{ showLogoutBlock\(/.test(app),
     dropped: /dropWaitingFiles\(/.test(app) && app.indexOf('dropWaitingFiles(') > app.indexOf('resetLocalData();'),
   };
   ok('F8 the wiring: sent after sign-in and when the network returns, counted as unsaved at sign-out, dropped only once it goes through', Object.values(w).every(Boolean), w);
 }
 
 // F9 - the download
+const archives = (text) => load(text, { './zipStore': load(src('store/zipStore.ts') || '') });
 async function download(text) {
-  const M = load(text, { './zipStore': load(src('store/zipStore.ts') || '') });
+  const M = archives(text);
   const rows = [
     { id: 'aaaaaaaa1', name: 'map.png', size: 120 * MB }, { id: 'aaaaaaaa2', name: 'map.png', size: 90 * MB }, { id: 'aaaaaaaa3', name: '../x.pdf', size: 10 * MB },
   ];
@@ -164,9 +165,9 @@ async function download(text) {
 }
 {
   let detail = ''; let pass = false;
-  const exportSrc = src('store/accountExportFiles.ts') || '';
+  const exportSrc = src('store/fileArchives.ts') || '';
   try {
-    const M = load(exportSrc, { './zipStore': load(src('store/zipStore.ts') || '') });
+    const M = archives(exportSrc);
     const plan = await download(exportSrc);
     const names = M.fileEntryNames([{ name: 'map.png' }, { name: 'map.png' }, { name: '../x.pdf' }, { name: '' }]);
     const act = src('store/accountExport.ts') || '';
@@ -187,7 +188,7 @@ for (const [name, target, from, to] of mutants) {
   ok(`${name} (mutant) turns ${target} red (LANDED)`, landed && M[target] && M[target].pass === false, landed ? (M[target] || {}).detail : 'anchor not found');
 }
 {
-  const exportSrc = src('store/accountExportFiles.ts') || '';
+  const exportSrc = src('store/fileArchives.ts') || '';
   const from = 'if (group.length && total + row.size > limit) {'; const landed = exportSrc.includes(from);
   let red = false;
   if (landed) { try { red = (await download(exportSrc.replace(from, 'if (false) {'))).length === 1; } catch { red = false; } }
