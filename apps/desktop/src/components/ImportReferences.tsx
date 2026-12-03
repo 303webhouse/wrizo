@@ -1,0 +1,74 @@
+import { Fragment, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { useDeskLexicon, type DeskTermId } from '../store/deskLexicon';
+import { cardText, layOut, pastedEntries, readReferences, sortKey, type LayoutStyle, type RefField } from '../store/references';
+
+// IMPORT REFERENCES (PRESETS-B; Fable accepted the plan Dec 2, 11:14 pm, items 9 and 10). A sheet over the page: she picks a .bib or .ris file, or pastes; code reads it (store/references.ts: no AI, nothing sent
+// anywhere) and lists each entry laid out in her style. NOTHING IS WRITTEN until she says which entries to add.
+
+export interface RefItem { line: string; card: string; check: RefField[] }
+
+const FIELD_WORD: Record<RefField, DeskTermId> = { authors: 'refsFAuthors', year: 'refsFYear', title: 'refsFTitle', container: 'refsFContainer', publisher: 'refsFPublisher' };
+
+/** A line as it will read: the *slanted* parts slanted. */
+const shown = (line: string) => line.split('*').map((part, i) => (i % 2 ? <em key={i}>{part}</em> : <Fragment key={i}>{part}</Fragment>));
+
+function itemsOf(text: string, style: LayoutStyle): { items: RefItem[]; asTyped: boolean } {
+  const refs = readReferences(text);
+  if (refs) return { items: [...refs].sort((a, b) => sortKey(a).localeCompare(sortKey(b))).map((r) => ({ ...layOut(r, style), card: cardText(r) })).map((x) => ({ line: x.text, card: x.card, check: x.check })), asTyped: false };
+  return { items: pastedEntries(text).map((line) => ({ line, card: line, check: [] })), asTyped: true };
+}
+
+export function ImportReferences({ style, onAdd, onClose }: { style: LayoutStyle; onAdd: (items: RefItem[]) => void; onClose: () => void }) {
+  const { t } = useDeskLexicon();
+  const [pasted, setPasted] = useState('');
+  const [read, setRead] = useState<{ items: RefItem[]; asTyped: boolean } | null>(null);
+  const [off, setOff] = useState<ReadonlySet<number>>(new Set());
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => { box.current?.focus({ preventScroll: true }); }, []);
+  const take = (text: string) => { setRead(itemsOf(text, style)); setOff(new Set()); };
+  const chosen = read ? read.items.filter((_, i) => !off.has(i)) : [];
+  // in the body, so no scaled or scrolled box around the page holds it
+  return createPortal(
+    <div className="wz-refs-veil" data-refs="">
+      <div ref={box} tabIndex={-1} className="wz-refs" role="dialog" aria-modal="true" aria-label={t('refsTitle')} onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Escape') { e.preventDefault(); onClose(); } }}>
+        <div className="wz-refs-head">{t('refsTitle')}</div>
+        {!read && (
+          <>
+            <label className="wz-refs-file">
+              <span>{t('refsPick')}</span>
+              <input type="file" accept=".bib,.ris,.txt" data-refs-file="" onChange={(e) => { const f = e.target.files?.[0]; if (f) void f.text().then(take); }} />
+            </label>
+            <textarea className="wz-refs-paste" data-refs-paste="" rows={6} spellCheck={false} aria-label={t('refsPaste')} placeholder={t('refsPaste')} value={pasted} onChange={(e) => setPasted(e.target.value)} />
+            <div className="wz-refs-acts">
+              <button type="button" data-refs-read="" disabled={!pasted.trim()} onClick={() => take(pasted)}>{t('refsRead')}</button>
+              <button type="button" data-refs-cancel="" onClick={onClose}>{t('refsCancel')}</button>
+            </div>
+          </>
+        )}
+        {read && (
+          <>
+            {read.items.length === 0 && <p className="wz-refs-note">{t('refsNone')}</p>}
+            {read.asTyped && read.items.length > 0 && <p className="wz-refs-note" data-refs-typed="">{t('refsAsTyped')}</p>}
+            <ul className="wz-refs-list">
+              {read.items.map((item, i) => (
+                <li key={i}>
+                  <label data-refs-item="">
+                    <input type="checkbox" checked={!off.has(i)} onChange={() => setOff((was) => { const next = new Set(was); if (next.has(i)) next.delete(i); else next.add(i); return next; })} />
+                    <span className="wz-refs-line">{shown(item.line)}</span>
+                  </label>
+                  {item.check.length > 0 && <span className="wz-refs-check" data-refs-check="">{t('refsCheck').replace('{fields}', item.check.map((f) => t(FIELD_WORD[f])).join(', '))}</span>}
+                </li>
+              ))}
+            </ul>
+            <div className="wz-refs-acts">
+              <button type="button" data-refs-add="" disabled={!chosen.length} onClick={() => onAdd(chosen)}>{t('refsAdd').replace('{n}', String(chosen.length))}</button>
+              <button type="button" data-refs-cancel="" onClick={onClose}>{t('refsCancel')}</button>
+            </div>
+          </>
+        )}
+      </div>
+    </div>,
+    document.body,
+  );
+}

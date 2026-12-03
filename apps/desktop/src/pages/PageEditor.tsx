@@ -36,7 +36,10 @@ import { TEMPLATE_ORDER, type TemplateKey } from '../components/TemplateSketch';
 import { outlineNextRowPrefix, outlineShift } from '../store/outlineText';
 import { isTitlePageText } from '../store/titlePage';
 import { TitlePageSheet } from '../components/TitlePageSheet';
-import { TemplateSheet, TitleTemplateButtons } from '../components/TitleTemplates';
+import { TEMPLATE_WORD, TemplateSheet, TitleTemplateButtons } from '../components/TitleTemplates';
+import { ImportReferences, type RefItem } from '../components/ImportReferences';
+import { layoutStyleFor } from '../store/references';
+import { addReferenceBoard } from '../store/referenceActs';
 import { isLayout, titleOffers, type LayoutId, type TemplateId } from '../store/titleTemplates';
 import { putTemplatesAway, subscribeTemplates, takeAsk, templatesPutAway, templatesVersion } from '../reorg/templateAsk';
 import { specialOf } from '../reorg/docKinds';
@@ -531,7 +534,8 @@ function PageEditorView({ id }: { id: string }) {
   // THE TITLE PAGE'S TEMPLATE BUTTONS (PRESETS-B; store/titleTemplates.ts). What she picked lasts until she leaves the stage or the page, and the dismissal lasts the visit (reorg/templateAsk.ts): nothing is saved.
   const templatesTick = useSyncExternalStore(subscribeTemplates, templatesVersion, templatesVersion);
   const [layout, setLayout] = useState<{ id: string; pick: LayoutId } | null>(null);
-  useEffect(() => { setLayout(null); }, [mode, id]);
+  const [importing, setImporting] = useState<string | null>(null);   // Import References' sheet, over this Section
+  useEffect(() => { setLayout(null); setImporting(null); }, [mode, id]);
   useEffect(() => { if (takeAsk(id)) switchModeRef.current('drafting'); }, [id, templatesTick]);   // "Show Templates" from a Section's row: the buttons are a Draft thing
   // Free Write, however she gets there, is outside Workshop
   useEffect(() => { if (mode === 'journal') setWorkshop('off'); }, [mode]);
@@ -1007,7 +1011,9 @@ function PageEditorView({ id }: { id: string }) {
       {/* A1: said to a screen reader, never drawn (1px, clipped) - so it cannot move or resize the page. AFTER the editor, never
           the sheet's first child, so no first-child rule can ever take it for the page. */}
       <span id={ESC_HINT_ID} className="wz-sr-only">{dt('pageEscHint')}</span>
-      {offered.length > 0 && <TitleTemplateButtons key={id} offers={offered} onPick={pickTemplate} onAway={() => putTemplatesAway(id)} />}
+      {offered.length > 0 && <TitleTemplateButtons key={id} label="templGroup" offers={offered.map((o) => ({ id: o, word: TEMPLATE_WORD(o) }))} onPick={(o) => pickTemplate(o as TemplateId)} onAway={() => putTemplatesAway(id)} />}
+      {offersRefs && <TitleTemplateButtons key={`${id}-refs`} label="refsTitle" offers={[{ id: 'import', word: 'refsTitle' }, { id: 'typing', word: 'refsTyping' }]} onPick={(o) => { if (o === 'import') setImporting(id); putTemplatesAway(id); }} onAway={() => putTemplatesAway(id)} />}
+      {importing === id && refStyle && mode === 'drafting' && <ImportReferences style={refStyle} onAdd={addReferences} onClose={() => setImporting(null)} />}
       {/* THE REORG - the quiet line at a Part's foot, after her words in the same scroll (only under the switch, only in a Doc of 2+ Parts) */}
       {reorgTop && framed && !unborn && !titleSheet && !layoutPick && <PartFoot entry={entry} beforeLeave={leaveStable} />}
       {warm.rect && (
@@ -1141,8 +1147,21 @@ function PageEditorView({ id }: { id: string }) {
   const titleSheet = mode === 'drafting' && entry.pageSettings?.template === 'title' && isTitlePageText(text);
   // An EMPTY Title Page offers its templates first, by its style guide (AP has no title page and offers none)
   const layoutPick = mode === 'drafting' && layout && layout.id === id ? layout.pick : null;
-  const offered = reorgTop && mode === 'drafting' && !publishing && !unborn && !layoutPick && text === '' && !templatesPutAway(id)
-    && specialOf({ id, name: entry.pageSettings?.name ?? '', template: entry.pageSettings?.template ?? null }) === 'title' ? titleOffers(styleGuideOf(id) ?? 'none') : [];
+  const offering = reorgTop && mode === 'drafting' && !publishing && !unborn && !layoutPick && text === '' && !templatesPutAway(id);
+  const specialHere = offering ? specialOf({ id, name: entry.pageSettings?.name ?? '', template: entry.pageSettings?.template ?? null }) : null;
+  const offered = specialHere === 'title' ? titleOffers(styleGuideOf(id) ?? 'none') : [];
+  // the sources Section's two (item 4), where its style keeps a list (AP has none)
+  const refStyle = reorgTop ? layoutStyleFor(styleGuideOf(id) ?? 'none') : null;
+  const offersRefs = specialHere === 'sources' && !!refStyle;
+  const addReferences = (items: RefItem[]) => {
+    const next = items.map((x) => x.line).join('\n');
+    if (entry.pageSettings?.template !== 'bibliography') setPartTemplate(id, 'bibliography');
+    onTextChange(next);
+    setModeSeed(next);
+    setRemount((n) => n + 1);   // the editor mounts again on the written list
+    addReferenceBoard(id, items.map((x) => x.card), dt('refsBoard'));
+    setImporting(null);
+  };
   const pickTemplate = (pick: TemplateId) => {
     // Custom is the plain page: the Section lets go of the five-field sheet (the template key it already has, cleared)
     if (pick === 'custom') { if (entry.pageSettings?.template === 'title') setPartTemplate(id, null); setModeSeed(textRef.current); }
