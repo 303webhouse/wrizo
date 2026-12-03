@@ -460,6 +460,13 @@ try {
       const drawings = () => rows('journalEntries').filter((r) => r.pageType !== 'board' && !r.deletedAt && Array.isArray(r.strokes) && r.strokes.length > 0);
       const mouse = (type, x, y) => app.cdp('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1 });
       const box = () => js(`(() => { const r = document.querySelector('${CANVAS}')?.getBoundingClientRect(); return r ? { x: r.left, y: r.top, w: r.width, h: r.height } : null; })()`);
+      // every press in this block is a real one, and only on a control that is first shown to be drawn and on top at its middle (Fable, Dec 3, 9:45 am)
+      const press = async (sel) => {
+        const at = `(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e || !e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) return null; const r = e.getBoundingClientRect(); if (!r.width || !r.height) return null; const x = r.left + r.width / 2, y = r.top + r.height / 2; const hit = document.elementFromPoint(x, y); return hit && (hit === e || e.contains(hit)) ? { x, y } : null; })()`;
+        if (!(await until(at, `${sel} seen and reachable`))) return false;
+        const p = await js(at); if (!p) return false;
+        await mouse('mousePressed', p.x, p.y); await mouse('mouseReleased', p.x, p.y); await sleep(150); return true;
+      };
       // one line across the pad, in fractions of its WIDTH
       const stroke = async (from, to) => {
         const b = await box();
@@ -469,9 +476,9 @@ try {
         await sleep(200);
       };
       const inked = () => js(`(() => { const c = document.querySelector('canvas[data-sketch-page], canvas[data-drawing]'); if (!c || !c.width) return 0; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++; return n; })()`);
-      const openPad = async () => { await goto('#/desk'); return (await click('.mc-plus')) && (await click('[data-sketch]')) && (await until(`document.querySelector('${CANVAS}')`, 'the drawing pad', 8000)); };
+      const openPad = async () => { await goto('#/desk'); return (await press('.mc-plus')) && (await press('[data-sketch]')) && (await until(`document.querySelector('${CANVAS}')`, 'the drawing pad', 8000)); };
       await size(390, 844); await room('dark'); await reload(); await goto('#/desk'); await sleep(1200);
-      await click('.mc-plus');
+      await press('.mc-plus');
       const door = await js("(() => { const d = document.querySelector('[data-sketch]'); if (!d) return null; const b = d.getBoundingClientRect(); return { word: d.textContent.trim(), w: Math.round(b.width), h: Math.round(b.height) }; })()");
       // the sheet with its new button, at both widths
       problems.length = 0;
@@ -480,7 +487,7 @@ try {
       if (door) await type('a few words');
       const gone = !!door && await js("!document.querySelector('[data-sketch]')");
       ok(NAMES.door, !!door && door.word === 'Sketch' && door.h >= 48 && door.w >= 48 && gone && !crowded, JSON.stringify({ door, gone, crowded }));
-      if (door) await click('[data-sheet-back]');
+      if (door) await press('[data-sheet-back]');
       if (door && await openPad()) {
         const bare = await js("(() => ({ bar: !!document.querySelector('.mc-bar'), back: !!document.querySelector('.mc-head .mc-back'), undo: document.querySelector('[data-undo]')?.textContent.trim(), undoOff: !!document.querySelector('[data-undo]')?.disabled, done: document.querySelector('[data-done]')?.textContent.trim(), name: document.querySelector('.mc-head .mc-h')?.textContent, sub: document.querySelector('.mc-head .mc-sub')?.textContent, scroll: getComputedStyle(document.querySelector('canvas[data-sketch-page]')).touchAction }))()");
         ok(NAMES.bare, !bare.bar && bare.back && bare.undo === 'Undo' && bare.undoOff && bare.done === 'Done' && bare.name === 'Sketch' && bare.sub === 'Journal' && bare.scroll === 'none', JSON.stringify(bare));
@@ -492,7 +499,7 @@ try {
         ok(NAMES.held, q1.length === 1 && q1[0].text === '' && q1[0].strokes?.length === 2 && q1[0].to.kind === 'unfiled' && drawings().length === before && painted > 200, JSON.stringify({ queued: q1.length, strokes: q1[0]?.strokes?.length, sent: drawings().length - before, painted }));
         await look('20-sketch', '390x844', 'dark'); await room('light'); await look('20-sketch', '390x844', 'light'); await room('dark');
         ok(NAMES.fits, problems.length === 0, problems.join(' ; '));
-        await click('[data-undo]'); await stroke([0.5, 0.5], [0.7, 0.9]); await click('[data-undo]'); await click('[data-done]');
+        await press('[data-undo]'); await stroke([0.5, 0.5], [0.7, 0.9]); await press('[data-undo]'); await press('[data-done]');
         for (let i = 0; i < 60 && drawings().length === before; i++) await sleep(500);
         await sleep(1500); await signal(); await sleep(1500);
         const made = drawings().filter((r) => r.id.startsWith('n-') && r.strokes.length === 1);
@@ -500,9 +507,9 @@ try {
         const measured = pts.length > 1 && Math.abs(pts[0].x - 0.1) < 0.01 && Math.abs(pts[0].y - 0.1) < 0.01 && Math.abs(pts.at(-1).x - 0.9) < 0.01;
         ok(NAMES.done, drawings().length === before + 1 && made.length === 1 && made[0].text === '' && made[0].origin === 'journal' && made[0].projectId === null && measured && (await queued()).length === 0, JSON.stringify({ added: drawings().length - before, first: pts[0], last: pts.at(-1), text: made[0]?.text }));
         const count = drawings().length;
-        await openPad(); await stroke([0.1, 0.1], [0.3, 0.3]); await click('[data-undo]'); await click('.mc-head .mc-back'); await sleep(2500);
+        await openPad(); await stroke([0.1, 0.1], [0.3, 0.3]); await press('[data-undo]'); await press('.mc-head .mc-back'); await sleep(2500);
         ok(NAMES.empty, (await queued()).length === 0 && drawings().length === count, JSON.stringify({ queued: (await queued()).length, added: drawings().length - count }));
-        await openPad(); A.offline = true; await stroke([0.3, 0.2], [0.6, 0.6]); await click('[data-done]');
+        await openPad(); A.offline = true; await stroke([0.3, 0.2], [0.6, 0.6]); await press('[data-done]');
         const marked = await until("document.querySelector('[data-waiting] .mc-note-text')?.textContent === 'Sketch'", 'the waiting drawing', 8000);
         A.offline = false; await signal();
         for (let i = 0; i < 60 && drawings().length === count; i++) await sleep(500);
