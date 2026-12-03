@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import type { EditorMode } from './ForwardOnlyEditor';
 import { useDeskLexicon } from '../store/deskLexicon';
+import { WORKSHOP_GATE } from '../store/workshopGate';
 
 // the framed mode strip: Free Write, Draft and Revise are live; Workshop stands where the host gives it a door (the reorg); Publish opens the stub dialog; freeWriteEnabled and reviseEnabled let the screenplay surface keep Draft as its only posture [ModeStrip §1]
 export interface ModeStripProps {
@@ -38,7 +39,8 @@ export function ModeStrip({ mode, onSwitch, onPublish, freeWriteEnabled = true, 
       onClick: () => (reviseEnabled ? onSwitch('revise') : flashSoon(t('modeRevise'))),
     },
     // Workshop, after Revise and before Publish (the order of Nick's Nov 30 review); it stood absent until built [ModeStrip §2]
-    ...(onWorkshop ? [{
+    // D12: its readers' side is not built, so the tab stands only on a device that asked for it (store/workshopGate.ts)
+    ...(onWorkshop && WORKSHOP_GATE ? [{
       key: 'workshop', label: t('modeWorkshop'), live: true, active: !!workshopActive && !publishActive,
       onClick: () => { const why = onWorkshop(); if (why) flashSoon(why); },
     }] : []),
