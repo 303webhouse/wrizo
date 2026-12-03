@@ -1,7 +1,6 @@
 import type { JournalEntry, Box, Stroke } from '../../types';
 import { carryHiddenOnSave, tombstone, restoreBox, purgeMarker, isTombstoned, isHiddenSelf } from '../boxTombstones';
 import { cache, clone, generateId } from './core';
-import { removeFile } from '../files';
 import { saveJournalEntry } from './journal';
 import { getJournalEntry } from './entries';
 import { getSystemKind } from './systemBoards';
@@ -125,12 +124,6 @@ export function restoreDeletedBox(boardId: string, boxId: string): boolean {
   return true;
 }
 
-// A card's photo goes with it only when nothing else of hers on this device names it (a copied card keeps it). The server being unreachable loses nothing: its daily sweep removes an unnamed file.
-function releaseCardFile(ref: string): void {
-  const named = JSON.stringify([cache.journalEntries, cache.projects, cache.storyPlans, cache.drawers, cache.drafts]).includes(`"${ref}"`);
-  if (!named) void removeFile(ref);
-}
-
 // Permanent delete from Trash: the box is replaced by an id-only marker, so a stale save can never bring the card back.
 export function purgeDeletedBox(boardId: string, boxId: string): boolean {
   const board = getJournalEntry(boardId);
@@ -140,7 +133,6 @@ export function purgeDeletedBox(boardId: string, boxId: string): boolean {
   if (!b || !isTombstoned(b)) return false;
   const now = new Date().toISOString();
   saveJournalEntry({ ...board, boxes: boxes.map(x => (x.id === boxId ? purgeMarker(x, now) : x)) });
-  if (b.file) releaseCardFile(b.file);
   return true;
 }
 

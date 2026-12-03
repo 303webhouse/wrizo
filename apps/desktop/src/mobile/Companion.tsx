@@ -18,10 +18,10 @@ import { markdownToHtml, plainToHtml } from '../reorg/publishingHtml';
 import type { Box } from '../types';
 import { Icon, type IconName } from './icons';
 import { redrawPhoto, PHOTO_NAME, type Photo } from './photo';
-import { addFile, startFiles } from '../store/files';
+import { startFiles } from '../store/files';
 import { useFileUrl } from '../store/useFileUrl';
 import { whoIsHere, type Who } from './session';
-import { sendWaiting, waitingNotes, writeNote } from './sendNote';
+import { sendPhoto, sendWaiting, waitingNotes, writeNote } from './sendNote';
 import { ACCOUNT_POINTER_KEY, type WaitingNote, type NoteTarget } from './noteQueue';
 import { findMobileBoard, MOBILE_BOARD_NAME } from './mobileBoard';
 import { noteText } from './noteText';
@@ -534,14 +534,14 @@ function AddSheet({ t, words, defaultBoard, defaultDoc, onSketch, onClose, onSen
   const send = async () => {
     if (nothing || sent.current) return;
     sent.current = true;   // two taps on Send are one note
-    let attached: { file: string; tall: number } | undefined;
-    if (photo) {   // the file store holds it on this phone until it is up
-      setPhotoSays(null);
-      const added = await addFile(photo.blob, PHOTO_NAME);
-      if ('why' in added) { sent.current = false; setPhotoSays(added.why === 'full' ? 'mobilePhotoFull' : added.why === 'unreadable' ? 'mobilePhotoUnreadable' : 'mobilePhotoFailed'); return; }
-      attached = { file: added.ref, tall: photo.height / photo.width };
-    }
-    if (writeNote(note, place, attached)) { lastPlace = place.kind === 'board' ? place : null; onSent(); } else { sent.current = false; setNotKept(true); }   // not kept: her words stay on the screen
+    const kept = () => { lastPlace = place.kind === 'board' ? place : null; onSent(); };
+    const notKeptHere = () => { sent.current = false; setNotKept(true); };   // not kept: her words stay on the screen
+    if (!photo) { if (writeNote(note, place)) kept(); else notKeptHere(); return; }
+    setPhotoSays(null);
+    const refused = await sendPhoto(photo.blob, PHOTO_NAME, note, place, photo.height / photo.width);
+    if (!refused) kept();
+    else if (refused === 'not-kept') notKeptHere();
+    else { sent.current = false; setPhotoSays(refused === 'full' ? 'mobilePhotoFull' : refused === 'unreadable' ? 'mobilePhotoUnreadable' : 'mobilePhotoFailed'); }
   };
   const boardRow = (id: string) => <li key={id}><button type="button" className="mc-row mc-line" data-place={id} aria-pressed={place.kind === 'board' && place.id === id} onClick={() => choose({ kind: 'board', id })}><Icon name="board" /><Named name={nameOf(id)} /></button></li>;
   return (

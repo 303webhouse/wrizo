@@ -90,7 +90,8 @@ export function createFiles(deps: FileDeps) {
     return verdict === 'done' ? { sent: true } : { sent: false, why: verdict };
   }
 
-  async function addFile(file: Blob, name?: string): Promise<AddedFile> {
+  /** `held` is told the ref once the device box has the file and before it is sent, so a record can name it even if the app is closed mid-upload. Not called when there is no device box. */
+  async function addFile(file: Blob, name?: string, held?: (ref: string) => void): Promise<AddedFile> {
     const user = deps.user();
     if (!user) return { ok: false, why: 'signed-out' };
     if (file.size === 0) return { ok: false, why: 'unreadable' };
@@ -108,6 +109,7 @@ export function createFiles(deps: FileDeps) {
     const record: Waiting = { id: deps.newId(), user, name: name ?? (file as Blob & { name?: string }).name ?? 'file', type, blob, at: Date.now() };
     let kept = true;
     try { await deps.box.put(record); } catch { kept = false; }   // no device box (a private window, a full disk): it has to go now or not at all
+    if (kept) held?.(`file:${record.id}`);
     const out = await send(record);
     await refresh();
     const added = { ref: `file:${record.id}`, name: record.name, type, size: blob.size };

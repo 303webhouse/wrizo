@@ -112,7 +112,10 @@ export function createNoteQueue({ storage, account }: { storage: QueueStorage; a
     return running;
   }
 
-  return { make, rewrite, waiting, flush };
+  /** Take one waiting note back (a photo the store then refused). */
+  const drop = (id: string): void => write(read().filter((n) => n.id !== id));
+
+  return { make, rewrite, drop, waiting, flush };
 }
 
 /** A different account is signed in: every waiting note that is not that account's goes (hers is kept). */

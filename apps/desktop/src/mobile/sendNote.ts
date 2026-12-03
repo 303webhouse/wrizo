@@ -7,7 +7,7 @@ import { apiSync } from '../store/api';
 import { getCurrentUser } from '../store/currentUser';
 import { isSignedOutHere } from '../store/signedOutHere';
 import { deliverNote } from './addNote';
-import { sendWaitingFiles, waitingFiles, fileIdOf } from '../store/files';
+import { addFile, sendWaitingFiles, waitingFiles, fileIdOf, type FileRefusal } from '../store/files';
 import type { Stroke } from '../types';
 import { createNoteQueue, wipeAllWaiting, type NotePhoto, type QueueStorage, type WaitingNote, type NoteTarget } from './noteQueue';
 
@@ -79,6 +79,22 @@ export function writeNote(text: string, to: NoteTarget, photo?: NotePhoto): Wait
   try { note = q.make(text, to, undefined, photo); } catch { return null; }   // storage full or refused
   if (note) void sendWaiting();
   return note;
+}
+
+/** A photo and its words (Fable, Dec 3, 4:19 pm: closing the app mid-upload must not lose it). The note is kept as soon as the file store holds the picture, and held back while this window is still handing it over; closed then, the hold
+ *  goes with the window and both are sent at the next opening. Null: sent or waiting. A refusal takes the note back; 'not-kept' as writeNote's null: her words must stay on the screen. */
+export async function sendPhoto(picture: Blob, name: string, text: string, to: NoteTarget, tall: number): Promise<FileRefusal | 'not-kept' | null> {
+  let id: string | null = null;
+  let free = (): void => {};
+  const added = await addFile(picture, name, (file) => {
+    try { id = queueForSignedIn()?.make(text, to, undefined, { file, tall })?.id ?? null; } catch { id = null; }   // storage full or refused: tried again below
+    if (id) { writing.add(id); wrote.add(id); free = holdOpen(id); }
+  });
+  if (id) { writing.delete(id); free(); }
+  if ('why' in added) { if (id) queueForSignedIn()?.drop(id); return added.why; }
+  if (!id && !writeNote(text, to, { file: added.ref, tall })) return 'not-kept';
+  void sendWaiting();
+  return null;
 }
 
 // ---- the page she is writing on (Write): saved as a phone note is, and not sent while she writes ---------------------------------------------------------------
