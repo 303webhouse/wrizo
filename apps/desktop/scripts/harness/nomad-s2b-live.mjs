@@ -4,7 +4,8 @@
 //   A1-A2  press: the cairn opens the rail; Esc folds it.
 //   B1-B3  keyboard: Tab onto the cairn opens the rail; Enter carries the focus INTO it (the rail comes before the cairn in the page, so Tab alone could never reach it); Esc folds it.
 //   C1-C2  modes: a press on the one she is in blows the others out; Esc folds them.
-//   D1-D2  long-press (a touch held 900 ms): on the cairn, on the mode she is in.
+//   D1-D2  a held touch (900 ms): on the cairn, on the mode she is in. NOTE: neither the box nor the hosted browser makes a long press of it (no `contextmenu` is heard, the lift is a tap), so these show that a
+//          HELD touch opens them, not what a phone's own long press does; that is for a real device.
 //   E1-E2  folding on leave: the pointer gone to her page, the rail folds back; a press on the page folds it too.
 //   F1   Rail names off (Settings): the words go, the glyphs stay.
 // Run: node scripts/harness/nomad-s2b-live.mjs   (from apps/desktop, dist-web built; a box turn on the box, or the harness job on Actions)
@@ -27,8 +28,13 @@ await withHarness(async (app) => {
   const away = () => app.mouseMove(683, 300);
   const hold = async (sel) => {
     const p = await centre(sel); if (!p) return false;
+    // a real held touch: finger down, 900 ms, finger up (the browser's own gesture recognizer makes the long press); what the page heard is kept for the line's detail
+    await app.evalJs("window.__ev = []; if (!window.__evOn) { window.__evOn = 1; for (const t of ['pointerdown', 'pointercancel', 'pointerup', 'contextmenu', 'click', 'focusin']) addEventListener(t, (e) => window.__ev.push(t), true); }");
     await app.cdp('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 });
-    await app.cdp('Input.synthesizeTapGesture', { x: p.x, y: p.y, duration: 900, tapCount: 1, gestureSourceType: 'touch' });
+    await app.cdp('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: p.x, y: p.y }] });
+    await sleep(900);
+    await app.cdp('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await sleep(150);
     await app.cdp('Emulation.setTouchEmulationEnabled', { enabled: false });
     return true;
   };
@@ -64,7 +70,7 @@ await withHarness(async (app) => {
   await app.evalJs("(() => { const d = [...document.querySelectorAll('.nomad-door[tabindex=\"0\"]')]; d[d.length - 1]?.focus(); })()");
   await app.key('Tab'); await settle(); s = await state();
   ok('B1 Tab onto the cairn opens the rail', s.onCairn && s.rail === 'visible', JSON.stringify(s));
-  await app.key('Enter'); await settle(); s = await state();
+  await app.typeKeys('\n'); await settle(); s = await state();   // a real Enter (key() sends no text, so it presses no button)
   ok('B2 Enter carries the focus into the rail', s.inRail && s.rail === 'visible', JSON.stringify(s));
   await app.key('Escape'); await settle(); s = await state();
   ok('B3 Esc folds it away from inside', s.rail === 'hidden' && !s.inRail, JSON.stringify(s));
@@ -77,10 +83,10 @@ await withHarness(async (app) => {
   await reset();
 
   await hold('.nomad-here'); await settle(); s = await state();
-  ok('D1 a long-press on the cairn opens the rail (and it stays open when the finger lifts)', s.rail === 'visible', JSON.stringify(s));
+  ok('D1 a held touch (900 ms) on the cairn opens the rail, and it stays open when the finger lifts', s.rail === 'visible', JSON.stringify({ ...s, heard: await app.evalJs('window.__ev') }));
   await reset();
   await hold(".desk-mode-tab[aria-selected='true']"); await settle(); s = await state();
-  ok('D2 a long-press on the mode she is in blows the others out', s.shown === s.tabs, JSON.stringify(s));
+  ok('D2 a held touch (900 ms) on the mode she is in blows the others out', s.shown === s.tabs, JSON.stringify({ ...s, heard: await app.evalJs('window.__ev') }));
   await reset();
 
   await press('.nomad-here'); await settle();
