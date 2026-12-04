@@ -91,7 +91,8 @@ await withHarness(async (app) => {
     const out = await signOutNow(typedAt);
     ok('N0: nothing is waiting to be sent, the word is on the screen, and it is not yet in the device\'s copy', state.waiting === 0 && state.shown && !state.early, state);
     ok('N1: Settings and Sign out are pressed by a real pointer inside the screenplay\'s 2 s autosave', out.opened && out.pressed && out.after < 1900, out);
-    const gone = await until("document.querySelector('.wz-arrival .wz-arrival-signin')", 15000);
+    // signed out: the door, with its sign-in form or the button that opens it
+    const gone = await until("document.querySelector('.wz-arrival input[name=\"email\"], .wz-arrival .wz-arrival-signin')", 15000);
     const sent = await ev(`JSON.stringify(((window.__account || {}).journalEntries || {})['${ID}'] || null)`);
     ok('N2: she is signed out, and the account was sent the word before the device was wiped', gone && sent.toLowerCase().includes('quartzloft'), { gone, sent: sent.slice(0, 300), recordFailed: await ev('window.__recordFailed || null') });
     await sleep(3500);   // past the autosave and the editor's own unmount save, which runs after the wipe
@@ -99,8 +100,9 @@ await withHarness(async (app) => {
     ok('N3: after the wipe and the unmount nothing is written back on the device', left === 0 && (await dirty()) === 0 && (await stored()) === '', { left });
     // sign in again: the double hands back exactly what it was sent
     await ev(`(() => { const pull = {}; for (const [k, rows] of Object.entries(window.__account)) pull[k] = Object.values(rows); return fetch('/api/_sync_mode', { method: 'POST', body: JSON.stringify({ pull }) }).then((r) => r.ok); })()`);
-    const door = await press(app, one('.wz-arrival button.wz-arrival-signin'));
+    const door = (await ev("!!document.querySelector('.wz-arrival input[name=\"email\"]')")) || await press(app, one('.wz-arrival button.wz-arrival-signin'));
     await until("document.querySelector('.wz-arrival input[name=\"email\"]')", 8000);
+    await sleep(600);
     await press(app, one('.wz-arrival input[name="email"]'));
     await app.typeKeys('writer@example.test');
     await press(app, one('.wz-arrival input[name="password"]'));
