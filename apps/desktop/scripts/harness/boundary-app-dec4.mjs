@@ -94,6 +94,7 @@ await withHarness(async (app) => {
     }
     // G: the fault still on
     await open(theme);
+    await ev(MARK);
     let had = await broke('help');
     const did = await press('[data-part-failed] button');
     await sleep(900);
@@ -129,6 +130,7 @@ await withHarness(async (app) => {
   await app.emulateDpr(1, 1100, 700);
   for (const part of ['header', 'desk-rail']) {
     await open('plateau');
+    await ev(MARK);
     const had = await broke(part);
     const s = await ev(LOOK);
     ok(`H [Arbor 1100] ${part}: the line is whole and can be pressed`, had && s.seen && s.part === part && s.same, { had, ...s });
