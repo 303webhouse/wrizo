@@ -32,11 +32,11 @@ const docOf = (id, units) => {
   return { v: 1, scenes };
 };
 
-let report = null;
+let report = null, theme = null;
 await withHarness(async (app) => {
   await app.emulateDpr(1, 1366, 768);
   await app.goto('/');
-  await app.evalJs("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-theme','flux'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','4'); localStorage.setItem('wrizo-theme','machina');");
+  await app.evalJs("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-theme','flux'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','4'); ");
   await app.evalJs("history.replaceState(null, '', '/?reorg=1#/'); null");
   await app.reload();
   await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'Desk', timeout: 20000 });
@@ -83,12 +83,13 @@ await withHarness(async (app) => {
   const after = await app.evalJs("document.querySelector('.script-el-active').textContent.length");
   const worn = await app.evalJs("({ theme: document.documentElement.getAttribute('data-theme'), foot: document.querySelectorAll('[data-flux3-foot]').length, ground: document.querySelectorAll('[data-flux3-room-ground]').length })");
   console.log('FLUX-SCRIPT-TYPING: the page wears ' + JSON.stringify(worn));
+  theme = worn.theme;
   report = { firstPages, units, pages, elements, landed: after - before, work: st.work, paint: st.paint };
   return [];
 });
 
 const r = report ?? {};
-const good = !r.error && r.pages >= BAND[0] && r.pages <= BAND[1] && r.landed === KEYS && r.work?.length === KEYS && r.paint?.length === KEYS;
+const good = theme === 'flux' && !r.error && r.pages >= BAND[0] && r.pages <= BAND[1] && r.landed === KEYS && r.work?.length === KEYS && r.paint?.length === KEYS;
 console.log(`SCRIPT-TYPING-120: pages ${r.pages} (units ${r.units}, from ${r.firstPages} pages at ${FIRST_UNITS}), lines ${r.elements}, keys landed ${r.landed}/${KEYS}, timed ${r.work?.length ?? 0}/${r.paint?.length ?? 0}${r.error ? `, ${r.error}` : ''}`);
 if (r.work?.length) console.log(`SCRIPT-TYPING-120: WORK ms  median ${ms(pct(r.work, 0.5))}  p95 ${ms(pct(r.work, 0.95))}  max ${ms(Math.max(...r.work))}`);
 if (r.paint?.length) console.log(`SCRIPT-TYPING-120: PAINT ms median ${ms(pct(r.paint, 0.5))}  p95 ${ms(pct(r.paint, 0.95))}  max ${ms(Math.max(...r.paint))}`);
