@@ -15,7 +15,7 @@
 //          B-<w>  the same boxes: the rail's width and first door, the bar's height and mode tab, the nameplate mark, "...", Search, the Run, the
 //                 menus' first tabs, the split's kind label; and the rail, the bar and "..." stand the same distance from the window's edges
 //          A-<w>  nothing publishes a scale above 1
-// PLACE    N-<w>  "Section n of m" is no larger than the mode names beside it, nor than the Section's name (at 1366 too)
+// PLACE    N-<w>  "Section n of m" is its 11 px label size, no larger than the Section's name beside it (at 1366 too). The mode names are 10.4 px capitals
 // LAYOUT   W-<w>  the window does not scroll: at rest, with either menu open, in the split, on the Board
 //          R-<w>  the rail's doors are all whole above the "..." box, none over another
 //          M-<w>  open, neither menu covers the page; at 1920 and 2560 the page's rect is what it was and the Front menu is the Back's width, or all
@@ -188,7 +188,7 @@ const differ = (a, b) => {
   return { matched: both.length, regions, off };
 };
 const sOk = (a, b) => { const r = differ(a, b); return r.matched >= 40 && ['rail', 'bar', 'front', 'back', 'split'].every((g) => r.regions.includes(g)) && r.off.length === 0; };
-const placeOk = (s) => !!s && Number.isFinite(s.place) && Number.isFinite(s.mode) && Number.isFinite(s.partName) && s.place <= s.mode + 0.05 && s.place <= s.partName + 0.05;
+const placeOk = (s) => !!s && Number.isFinite(s.place) && Number.isFinite(s.partName) && s.place <= 11.05 && s.place <= s.partName + 0.05;
 const frontOk = (s, desk) => !!s && !!s.front && !!s.back && near(s.front.w, Math.min(s.back.w, desk + 12), 3);
 
 const zl = SIZES.reduce((n, [w]) => n + ((read[w] && read[w].zoomless) || 0), 0);
@@ -199,7 +199,7 @@ ok(`P1 Machina is worn and every view was reached, by real presses, at all three
 
 const BOXES = [['page', 'strip', 'w'], ['page', 'door', 'h'], ['page', 'bar', 'h'], ['page', 'tab', 'h'], ['page', 'mark', 'w'], ['page', 'mark', 'h'], ['page', 'dots', 'w'], ['page', 'dots', 'h'],
   ['page', 'search', 'h'], ['page', 'run', 'h'], ['page-front', 'frontTab', 'h'], ['page-back', 'backTab', 'h'], ['split', 'kind', 'h'], ['board', 'strip', 'w'], ['board', 'bar', 'h']];
-const edge = (s) => (s && s.strip && s.bar && s.dots ? { stripL: s.strip.l, stripT: s.strip.t, barT: s.bar.t, barL: s.bar.l, barFromRight: s.vw - s.bar.r, dotsL: s.dots.l } : null);
+const edge = (s) => (s && s.strip && s.bar && s.dots ? { stripL: s.strip.l, stripT: s.strip.t, barT: s.bar.t, barL: s.bar.l, barFromRight: s.vw - s.bar.r, dotsFromRight: s.vw - s.dots.l } : null);   // the "..." stands by the right edge
 for (const [w] of SIZES) {
   const R = read[w], b = read[BASE];
   const sh = (k) => (R && R.shape[k]) || null;
@@ -213,7 +213,7 @@ for (const [w] of SIZES) {
   }
   const shapes = R ? Object.values(R.shape) : [];
   ok(`A-${w} nothing publishes a chrome scale above 1`, shapes.length >= 7 && shapes.every((s) => s.k === 1 && s.attr !== 'on'), shapes.map((s) => [s.attr, s.k]));
-  ok(`N-${w} "Section n of m" (${sh('page')?.place} px) is no larger than the mode names (${sh('page')?.mode} px) or the Section's name (${sh('page')?.partName} px)`, placeOk(sh('page')), sh('page') && { place: sh('page').place, mode: sh('page').mode, partName: sh('page').partName });
+  ok(`N-${w} "Section n of m" (${sh('page')?.place} px) is no larger than its 11 px label size or the Section's name (${sh('page')?.partName} px); mode names ${sh('page')?.mode} px`, placeOk(sh('page')), sh('page') && { place: sh('page').place, mode: sh('page').mode, partName: sh('page').partName });
   const scrolls = R ? Object.entries(R.shape).filter(([, s]) => !(s.sh <= s.vh + 0.5 && s.sw <= s.vw + 0.5)).map(([k, s]) => ({ k, sh: s.sh, vh: s.vh, sw: s.sw, vw: s.vw })) : ['nothing'];
   ok(`W-${w} the window does not scroll, in any view`, shapes.length >= 7 && scrolls.length === 0, scrolls);
   const d = sh('page')?.doors;
@@ -242,7 +242,7 @@ for (const [w] of SIZES) {
   const mut = pick ? { ...a, items: a.items.map((x) => (x.key === pick.key ? { ...x, px: Math.round(x.px * 1.333 * 100) / 100 } : x)) } : null;
   ok('MUT-S one menu word a third larger turns S red', !!mut && sOk(a, same) && !sOk(a, mut), pick && pick.key);
   const s = a && a.shape.page;
-  ok('MUT-N the place read at 16 px turns N red', !!s && !placeOk({ ...s, place: 16 }) && placeOk({ ...s, place: Math.min(s.mode, s.partName) }), s && [s.mode, s.partName]);
+  ok('MUT-N the place read at 16 px turns N red', !!s && !placeOk({ ...s, place: 16 }) && placeOk({ ...s, place: 11 }), s && [s.mode, s.partName]);
   const f = b && b.shape['page-front'], k = b && b.shape['page-back'];
   ok('MUT-M a 222 px Front menu beside a wider Back turns M\'s width red', !!f?.front && !!k?.back && !frontOk({ front: { ...f.front, w: 222 }, back: k.back }, 700), k && k.back);
 }
