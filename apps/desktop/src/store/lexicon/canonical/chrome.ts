@@ -84,6 +84,8 @@ export const CANONICAL_CHROME = {
   partNotDrawn: 'This part could not be drawn.',
   partWordsSaved: 'Your words are saved.',
   partToPages: 'Your Pages',
+  partClose: 'Close',
+  partReload: 'Reload',
   boardLaneDefault: 'Cards',
   boardStoryboardEmpty: 'No cards yet. Add cards in Open, then arrange them into order here.',
   boardOutlineEmpty: 'No cards yet. Add cards in Open, then shape them into an outline here.',

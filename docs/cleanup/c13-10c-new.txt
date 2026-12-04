@@ -1806,3 +1806,5 @@ settingsShareDoorsNote=Turning it off deletes what we have.
 tutorAgreeLine=What you ask, and the writing that goes with it, goes to DeepSeek, a company in China, which writes the reply with AI.
 tutorAgreeYes=I Agree
 tutorMadeByAi=Replies are made by AI.
+partClose=Close
+partReload=Reload
