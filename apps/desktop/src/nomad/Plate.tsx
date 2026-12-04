@@ -7,11 +7,11 @@ type Pt = [number, number];
 const W = 120, H = 56, HORIZON = 3;   // about the tile's own pixels, so a glyph keeps its size on screen
 type Node = { name: string; x: number; y: number; size: number };
 const NODES: Node[] = [
-  { name: 'Ideas', x: 28, y: 44, size: 22 },
-  { name: 'Text', x: 92, y: 35.5, size: 18 },
-  { name: 'Feedback', x: 38, y: 25.5, size: 14.5 },
-  { name: 'Page', x: 79, y: 17.5, size: 12 },
-  { name: 'Final draft', x: 59, y: 9, size: 10.5 },
+  { name: 'Ideas', x: 28, y: 45, size: 17 },
+  { name: 'Text', x: 92, y: 36, size: 14 },
+  { name: 'Feedback', x: 38, y: 26, size: 11.5 },
+  { name: 'Page', x: 78, y: 17.5, size: 9.5 },
+  { name: 'Final draft', x: 60, y: 9, size: 8 },
 ];
 const at = (i: number): Pt => [NODES[i].x, NODES[i].y];
 const keep = (v: number, hi: number, lo: number) => Math.round(Math.max(lo, Math.min(hi, v)) * 10) / 10;
@@ -36,7 +36,7 @@ const DRY: { d: string; w: number }[] = [
 ];
 
 // one node of either drawing: its seat in the ground, and the registry's glyph on it
-const Seat = ({ n }: { n: Node }) => <circle className="seat" cx={n.x} cy={n.y} r={n.size * 0.5} />;
+const Seat = ({ n, wide }: { n: Node; wide: number }) => <circle className="seat" cx={n.x} cy={n.y} r={n.size * wide} />;
 const Stage = ({ n }: { n: Node }) => (
   <g className="gl" data-stage={n.name} data-x={n.x} data-y={n.y} data-size={n.size} transform={`translate(${n.x - n.size / 2} ${n.y - n.size / 2}) scale(${n.size / 24})`}>
     {(glyphByName(n.name)?.paths ?? []).map((d) => <path key={d} d={d} />)}
@@ -63,7 +63,7 @@ function NomadRow() {
     <svg className="wz-nomad-braid wz-nomad-braid-row" aria-hidden="true" viewBox={`0 0 ${ROW_W} ${ROW_H}`} preserveAspectRatio="xMidYMid meet">
       {ROW_ROUTE.map((bow, i) => <path key={i} className="ch" d={reach(ROW[i], ROW[i + 1], -bow * 1.2)} strokeWidth={0.8} />)}
       {ROW_ROUTE.map((bow, i) => <path key={i} className="go" d={reach(ROW[i], ROW[i + 1], bow)} strokeWidth={1.5 - i * 0.15} />)}
-      {ROW.map((n) => <Seat key={n.name} n={n} />)}
+      {ROW.map((n) => <Seat key={n.name} n={n} wide={0.5} />)}
       {ROW.map((n) => <Stage key={n.name} n={n} />)}
     </svg>
   );
@@ -75,7 +75,7 @@ function NomadTall() {
       <path className="hz" d={`M0 ${HORIZON} H${W}`} />
       {DRY.map((s) => <path key={s.d} className="ch" d={s.d} strokeWidth={s.w} />)}
       {ROUTE.map((bow, i) => <path key={bow} className="go" d={channel(at(i), at(i + 1), bow)} strokeWidth={WIDE[i]} />)}
-      {NODES.map((n) => <Seat key={n.name} n={n} />)}
+      {NODES.map((n) => <Seat key={n.name} n={n} wide={0.56} />)}
       {NODES.map((n) => <Stage key={n.name} n={n} />)}
     </svg>
   );

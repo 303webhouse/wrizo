@@ -57,7 +57,7 @@ await withHarness(async (app) => {
   await part('V1-V4', async () => {
     await open({ theme: 'machina', room: 'dark' });
     const night = await ev(READ('.wz-theme-cards'));
-    ok('V1 in the theme list the drawing is inside Nomad\'s tile, under its name, with five glyphs, and on no other tile', placed(night) && night.nearest >= 11 && night.elsewhere === 0, JSON.stringify(night));
+    ok('V1 in the theme list the drawing is inside Nomad\'s tile, under its name, with five glyphs, and on no other tile', placed(night) && night.nearest >= 9 && night.elsewhere === 0, JSON.stringify(night));
     await ev("document.documentElement.setAttribute('data-room','light')"); await sleep(700);
     const day = await ev(READ('.wz-theme-cards'));
     ok('V2 the tile wears the room: Nomad\'s night ground and ink, and its day ones; the route is orange in both',
