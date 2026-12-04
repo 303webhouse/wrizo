@@ -12,6 +12,7 @@
 //   L12 every table that holds her rows (accountTables.ts) has words in the notice: a new table fails until someone has read the notice and named it here
 //   L13 the file store's words (Fable accepted the five, Dec 3, 7:08 am), tied to the code: what is kept of a file, that the three kinds of picture are redrawn before they are sent, that an unsent one waits, and that the download holds the files
 //   L14 the sweep sentence (Fable, Dec 3, 12:06 pm), tied to the code: a file nothing of hers points to is removed after a week (SWEEP_AFTER_DAYS is 7, the sweep deletes only what has been unnamed that long and still is, and the daily job runs it)
+//   L15 the phone photo sentence (Fable, Dec 3, 5:15 pm): a photo added on a phone is redrawn whatever its kind; and, where mobile/photo.ts is in the tree (it lands with MOBILE-B's photos), only a JPEG it drew itself comes out of it
 // Mutants (each asserted to have LANDED and to turn its own check red): ML1 a legal word in the text; ML2 an address in the text; ML3 a contact reader that returns whatever it is given; ML4 the kept-days fact changed to 7.
 // Run: node scripts/harness/legal-pages-unit.mjs   (from apps/desktop)
 import fs from 'node:fs';
@@ -47,7 +48,12 @@ const NAMES = {
   L12: 'L12 every table that holds her rows has words in the notice (accountTables.ts)',
   L13: 'L13 the notice says what is kept of a file, how a picture is redrawn, that an unsent one waits, and that the download holds her files',
   L14: 'L14 the notice says a file nothing of hers points to is removed after about a week, and the sweep does just that',
+  L15: 'L15 the notice says a photo added on a phone is redrawn whatever its kind, and the phone does just that',
 };
+// TRUST (Fable, Dec 3, 5:15 pm): the phone photo sentence, his words.
+const PHOTO_WORDS = 'A photo you add on a phone is redrawn too, whatever kind it is.';
+const phonePhotoSrc = srcD('mobile/photo.ts') || '';
+const redrawsPhotos = (src) => src === '' || (src.includes("canvas.toBlob(resolve, 'image/jpeg', quality)") && src.includes("if (blob && blob.type === 'image/jpeg' && blob.size <= IMAGE_MAX_BYTES) return") && /if \(!picture\) return null;/.test(src));
 // TRUST (Fable, Dec 3, 12:06 pm): the sweep sentence, his words.
 const SWEEP_WORDS = 'A file that nothing of yours points to any more is removed after about a week.';
 const filesServerSrc = srcR('apps/server/src/files.ts') || '';
@@ -92,7 +98,7 @@ const STROKE_LOOK = ['eraser', 'tip', 'nib', 'ink', 'size', 'hex', 'alpha', 'pre
 const boardSrc = srcD('types/board.ts') || '';
 const fieldsOf = (src, name) => { const m = new RegExp(`export interface ${name} \\{([\\s\\S]*?)\\n\\}`).exec(src); return m ? [...m[1].replace(/\/\/[^\n]*/g, '').matchAll(/^\s*(\w+)\??:/gm)].map((x) => x[1]) : []; };
 
-function suite(factsSrc, textSrc, typesSrc = boardSrc, schemaSrc = migrateSrc, logoutSrc = authSrc, listSrc = tablesSrc, coreSrc = filesCoreSrc, daysSrc = filesServerSrc) {
+function suite(factsSrc, textSrc, typesSrc = boardSrc, schemaSrc = migrateSrc, logoutSrc = authSrc, listSrc = tablesSrc, coreSrc = filesCoreSrc, daysSrc = filesServerSrc, photoSrc = phonePhotoSrc) {
   const R = {};
   const run = (k, fn) => { try { R[k] = fn(); } catch (e) { R[k] = { pass: false, detail: 'THREW ' + String(e.message).slice(0, 160) }; } };
   const F = load(factsSrc);
@@ -189,6 +195,11 @@ function suite(factsSrc, textSrc, typesSrc = boardSrc, schemaSrc = migrateSrc, l
     };
     return { pass: said && Object.values(code).every(Boolean), detail: J({ said, code }) };
   });
+  run('L15', () => {
+    const said = joined(T.PRIVACY).includes(PHOTO_WORDS);
+    const redrawn = redrawsPhotos(photoSrc);
+    return { pass: said && redrawn, detail: J({ said, redrawn, photoCode: photoSrc === '' ? 'not in this tree yet' : 'read' }) };
+  });
   return R;
 }
 
@@ -249,6 +260,8 @@ if (!factsSrc || !textSrc || !contactSrc) {
   const slow = filesServerSrc.replace('export const SWEEP_AFTER_DAYS = 7;', 'export const SWEEP_AFTER_DAYS = 30;');
   ok('ML11 (mutant) a sweep that waits a month: L14 turns red (LANDED)', slow !== filesServerSrc && suite(factsSrc, textSrc, boardSrc, migrateSrc, authSrc, tablesSrc, filesCoreSrc, slow).L14.detail.includes('"days":false'), J({ turnedRed: 'L14' }));
   await mut('ML12 (mutant) a notice that leaves out the lettered words: L9 turns red (LANDED)', 'text', 'the words you letter on them, ', '', 'L9');
+  const asIs = 'export async function redrawPhoto(file) { return { blob: file }; }';
+  ok('ML13 (mutant) a phone photo handed over as it is: L15 turns red (LANDED)', suite(factsSrc, textSrc, boardSrc, migrateSrc, authSrc, tablesSrc, filesCoreSrc, filesServerSrc, asIs).L15.detail.includes('"redrawn":false'), J({ turnedRed: 'L15' }));
   // ML3 on the contact reader
   if (!contactSrc.includes('return isAddress(raw) ? raw : null;')) ok('ML3 (mutant) a contact reader that returns whatever it is given is flagged (LANDED)', false, 'mutation point not found');
   else { let rm; try { rm = await contactSuite(load(contactSrc.replace('return isAddress(raw) ? raw : null;', 'return (raw as string) ?? null;'))); } catch (e) { rm = { pass: false }; } ok('ML3 (mutant) a contact reader that returns whatever it is given is flagged: L6 turns red (LANDED)', rm.pass === false, ''); }
