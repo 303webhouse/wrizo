@@ -22,3 +22,13 @@
 :root[data-theme] .wz-sliver-instruments-head:has(> .wz-front-find) > .wz-sliver-instruments-row{ margin-left:auto; }
 :root[data-theme] .wz-sliver-instruments-head:has(> .wz-front-find) > .wz-sliver-instruments-modes:empty{ display:none; }
 :root[data-theme] .wz-sliver-panel .wz-sliver-instruments-head > button.wz-front-find{ flex:0 0 auto; width:auto; height:26px; min-height:0; margin:0; padding:0 12px; display:inline-flex; align-items:center; line-height:1; }
+
+/* PAGE SETUP IS WHOLE IN ITS MENU (Fable, Dec 4, from FIX's Machina sweep). A screenplay's page does not give the menu room as a prose Page does, so its menu
+   can be 147 px: a row that does not fit wraps, and nothing runs past the side. scripts/harness/front-setup-whole-dec4.mjs. */
+:root[data-theme] .wz-sliver-panel :is(.wz-page-setup, .wz-page-setup-row){ min-width:0; }
+:root[data-theme] .wz-sliver-panel .wz-page-setup-row{ flex-wrap:wrap; row-gap:4px; }
+:root[data-theme] .wz-sliver-panel .wz-page-setup-seg{ flex-wrap:wrap; max-width:100%; }
+:root[data-theme] .wz-sliver-panel .wz-page-setup-range{ min-width:0; width:100%; flex:1 1 80px; }
+/* and where the desk beside a screenplay is wider than the menu, the menu takes it (up to 320 px and its tab). Arbor sizes its own (arbor-v2.css). */
+:root:is([data-theme='machina'], [data-theme='flux']) .desk-frame-stage:not(:has(.mode-pagecol[data-zoom='true'])) .desk-frame-sliver-anchor--screenplay{
+  --sliver-anchor-w:min(336px, calc(var(--sliver-margin) + var(--sliver-overflow))); }

@@ -309,3 +309,7 @@
 :root[data-machina2][data-theme='machina'][data-tc-accent][data-page='light']{ --accent-door:var(--tc-accent-deep) !important; }
 :root[data-machina2][data-theme='machina'][data-tc-accent][data-page='dark']{ --accent-door:var(--tc-accent-lit) !important; }
 :root[data-machina2][data-theme='machina'][data-tc-accent] :is(.chrome-top.sprint-nav, .desk-frame-strip, .desk-rail, .gh-corner-glyph, .gh-corner-menu){ --help:var(--tc-accent-lit) !important; --text-accent:var(--tc-accent-lit) !important; --machina2-guide:var(--tc-accent-lit) !important; --accent-door:var(--tc-accent-lit) !important; }
+
+/* THE FOOT OF THE WINDOW (Fable, Dec 4, from FIX's Machina sweep): the height budget counts a 63 px top bar and Machina's is 52, so the desk ended 11 px short
+   and the darker ground showed under it. The desk now reaches the foot; nothing above it moves. Not on a narrow window, where the rail is a bar down there. */
+@media (min-width:721px){ :root[data-machina2][data-theme='machina'] .desk-frame-host{ min-height:100vh; } }
