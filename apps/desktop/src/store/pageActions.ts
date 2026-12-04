@@ -1,5 +1,5 @@
 import type { JournalEntry, PageSettings } from '../types';
-import { PAGE_SETTINGS_FALLBACK } from '../types';
+import { wholePageSettings } from './wholePageSettings';
 import { softDeleteEntry, flushNow } from './persistence';
 import { getResumeTarget } from './resume';
 
@@ -15,13 +15,13 @@ export interface PageActions {
 
 /** Headers and footers read as ONE switch: on only when both are. (A page with either alone off reads off, and toggling turns both on.) */
 export function headerFooterOn(settings: Pick<PageSettings, 'headers' | 'footers'> | undefined): boolean {
-  const s = settings ?? PAGE_SETTINGS_FALLBACK;
+  const s = wholePageSettings(settings);
   return !!s.headers?.on && !!s.footers?.on;
 }
 
 /** The patch that turns BOTH to `on`, keeping each one's own text. */
 export function headerFooterPatch(settings: Pick<PageSettings, 'headers' | 'footers'> | undefined, on: boolean): Pick<PageSettings, 'headers' | 'footers'> {
-  const s = settings ?? PAGE_SETTINGS_FALLBACK;
+  const s = wholePageSettings(settings);
   return { headers: { ...s.headers, on }, footers: { ...s.footers, on } };
 }
 
