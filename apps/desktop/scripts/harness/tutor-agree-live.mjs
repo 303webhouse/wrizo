@@ -7,11 +7,11 @@
 //   A3  "I Agree": the ask goes, the saved version is 5, still nothing has left; her next Send leaves once
 //   A4  asked once: after a reload her Send leaves at once
 //   A5  "Replies are made by AI." stands under the Ask box, in view
-//   S1  a prompt request in Sprint: nothing leaves, the agreement shows; after "I Agree" one request leaves; the AI line is in view
+//   S1  Free Write's prompt button (Wire In's in Flux; no Back menu stands there, #149): the card shows the agreement and nothing leaves; after "I Agree" one press sends one request, the AI line in the card
 //   S2  (control) her Consultant switch off: a press draws a local prompt, sends nothing and asks nothing
+//   JP1 a Journal page's own prompt press, in its Feedback panel: the same
 //   W1  the walk's ask: a question and her own Enter send nothing, the agreement shows; after "I Agree" one ask leaves
 //   W2  the AI line stands under the walk's Ask box, in view
-//   J1  Wire In's prompt (Flux): the card shows the agreement and nothing leaves; after "I Agree" a press sends one request, the AI line in the card
 //   O1  a shared computer (TRUST, Dec 4, 1:24 am): she agrees and signs out by Settings' own button; another writer signs in on the same browser and asks: she is shown the agreement and nothing is sent
 //   G0  every control pressed was reached by a real pointer, in the theme the check set
 //   G1  (read in the source) the three sends are made in two files only, and the disclosure version is 5
@@ -144,27 +144,66 @@ async function ask(app, theme, tag) {
   return worn;
 }
 
-async function sprint(app, theme, tag) {
-  // control first: her Consultant switch off
-  await fresh(app, theme, { mode: 'journal', settings: { consultant: false } });
-  await openTutor(app);
-  await press(app, '.wz-sprint-press');
+const CARD = '[data-flux3-prompt-card]';
+// a Page in Free Write (wired in under Flux): only her page, and on demand the X with the prompt button
+const freeWritePage = async (app, theme, settings) => {
+  await fresh(app, theme, { mode: 'journal', settings: { instrumentsOn: true, ...settings } });
+  await app.evalJs("history.replaceState(null, '', '/#/page/ag-p'); null");
+  await app.reload();
+  const mark = theme === 'flux' ? 'data-flux3-jacked' : 'data-wz-write';
+  const there = await until(app, `document.documentElement.hasAttribute('${mark}') && !!document.querySelector('.forward-only-editor')`, 'Free Write');
+  await until(app, "!document.querySelector('.wz-splash')", 'splash gone', 15000);
   await sleep(900);
-  const off = { agree: await agreement(app, PANEL), sent: await sent(app), prompt: await app.evalJs("document.querySelector('.wz-sprint-prompt[data-drawn]')?.textContent ?? null") };
-  ok('S2 (control): her Consultant switch off: a local prompt, nothing sent, nothing asked' + tag, off.agree === null && off.sent.length === 0 && !!off.prompt, off);
+  await app.evalJs(SPY);
+  return there;
+};
+const promptButton = async (app) => { await app.mouseMove(600, 300); await app.mouseMove(620, 320); await sleep(600); return press(app, '[data-flux3-prompt]'); };
+const cardText = (app) => app.evalJs(`document.querySelector('${CARD} [data-prompt-text]')?.textContent ?? null`);
 
-  await fresh(app, theme, { mode: 'journal' });
-  await openTutor(app);
-  await press(app, '.wz-sprint-press');
+async function freeWrite(app, theme, tag) {
+  // control first: her Consultant switch off
+  const there0 = await freeWritePage(app, theme, { consultant: false });
+  await promptButton(app);
   await sleep(900);
-  const s1 = { agree: await agreement(app, PANEL), sent: await sent(app), version: await version(app) };
-  await press(app, YES);
+  const off = { agree: await agreement(app, CARD), sent: await sent(app), text: await cardText(app), line: await made(app, CARD, null) };
+  ok('S2 (control): her Consultant switch off: a local prompt, nothing sent, nothing asked' + tag, there0 && off.agree === null && off.sent.length === 0 && (off.text || '').length > 3 && off.line === null, off);
+
+  const there = await freeWritePage(app, theme, {});
+  await promptButton(app);
+  await sleep(900);
+  const s1 = { agree: await agreement(app, CARD), sent: await sent(app), version: await version(app) };
+  await press(app, `${CARD} ${YES}`);
   await sleep(700);
   const still = await sent(app);
-  await press(app, '.wz-sprint-press');
+  await promptButton(app);
   await sleep(1500);
-  const s1b = { agree: await agreement(app, PANEL), sent: await sent(app), line: await made(app, PANEL, '.wz-sprint-press') };
-  ok('S1: a prompt request sends nothing until "I Agree"; then one request leaves, the AI line in view' + tag, asAsked(s1.agree) && s1.sent.length === 0 && s1.version === '4' && still.length === 0 && s1b.agree === null && J(s1b.sent) === J(['prompt']) && asMade(s1b.line), { s1, still, s1b });
+  const s1b = { agree: await agreement(app, CARD), sent: await sent(app), text: await cardText(app), line: await made(app, CARD, null) };
+  ok('S1: Free Write\'s prompt button sends nothing until "I Agree"; then one request leaves, the AI line in the card' + tag,
+    there && asAsked(s1.agree) && s1.sent.length === 0 && s1.version === '4' && still.length === 0 && s1b.agree === null && J(s1b.sent) === J(['prompt']) && /empty/.test(s1b.text || '') && asMade(s1b.line), { there, s1, still, s1b });
+}
+
+async function journalPrompt(app, theme, tag) {
+  await fresh(app, theme);
+  await app.evalJs(`window.wrizoCreateJournalPage(${J({ id: 'ag-j', text: 'A journal page.', createdAt: '2026-04-02T00:00:00.000Z', source: 'page', origin: 'journal' })}); window.wrizoFlushNow(); localStorage.setItem('wrizo-mode-page-ag-j', 'drafting'); history.replaceState(null, '', '/?reorg=1#/page/ag-j'); null`);
+  await app.reload();
+  await until(app, "!!document.querySelector('.reorg-top') && !!document.querySelector('.wz-tutor-grip')", 'the Journal page');
+  await until(app, "!document.querySelector('.wz-splash')", 'splash gone', 15000);
+  await sleep(1200);
+  await press(app, '.reorg-top [data-mode-key="draft"]');   // a Journal page opens in Free Write; she moves on from there
+  await sleep(800);
+  await openTutor(app);
+  const BUTTON = '.wz-tutor-panel .wz-sprint-press';
+  await press(app, BUTTON);
+  await sleep(900);
+  const p1 = { agree: await agreement(app, PANEL), sent: await sent(app) };
+  await press(app, `${PANEL} ${YES}`);
+  await sleep(700);
+  const still = await sent(app);
+  await press(app, BUTTON);
+  await sleep(1500);
+  const p2 = { agree: await agreement(app, PANEL), sent: await sent(app), line: await made(app, PANEL, BUTTON) };
+  ok('JP1: a Journal page\'s prompt press sends nothing until "I Agree"; then one request leaves, the AI line in view' + tag,
+    asAsked(p1.agree) && p1.sent.length === 0 && still.length === 0 && p2.agree === null && J(p2.sent) === J(['prompt']) && asMade(p2.line), { p1, still, p2 });
 }
 
 async function walk(app, theme, tag) {
@@ -203,29 +242,6 @@ async function walk(app, theme, tag) {
     asAsked(w1.agree) && w1.sent.length === 0 && w1.questions === 4 && own.sent.length === 0 && own.box === 'Why does the middle sag' && still.length === 0 && w1b.agree === null && J(w1b.sent) === J(['chat']) && w1b.replies === 1, { w1, own, still, w1b });
   const later = await made(app, WALK, '[data-walk-own]');
   ok('W2: the AI line stands under the walk\'s Ask box, in view' + tag, asMade(line) && asMade(later), { line, later });
-}
-
-async function wireIn(app, tag) {
-  await fresh(app, 'flux', { mode: 'journal', settings: { instrumentsOn: true } });
-  await app.evalJs("history.replaceState(null, '', '/#/page/ag-p'); null");
-  await app.reload();
-  const jacked = await until(app, "document.documentElement.hasAttribute('data-flux3-jacked') && !!document.querySelector('.forward-only-editor')", 'Wire In');
-  await until(app, "!document.querySelector('.wz-splash')", 'splash gone', 15000);
-  await sleep(900);
-  await app.evalJs(SPY);
-  const button = async () => { await app.mouseMove(600, 300); await app.mouseMove(620, 320); await sleep(600); return press(app, '[data-flux3-prompt]'); };
-  await button();
-  await sleep(900);
-  const CARD = '[data-flux3-prompt-card]';
-  const j = { agree: await agreement(app, CARD), sent: await sent(app) };
-  await press(app, YES);
-  await sleep(700);
-  const still = await sent(app);
-  await button();
-  await sleep(1500);
-  const jb = { agree: await agreement(app, CARD), sent: await sent(app), text: await app.evalJs(`document.querySelector('${CARD} [data-prompt-text]')?.textContent ?? null`), line: await made(app, CARD, null) };
-  ok('J1: Wire In\'s prompt sends nothing until "I Agree"; then one request leaves, the AI line in the card' + tag,
-    jacked && asAsked(j.agree) && j.sent.length === 0 && still.length === 0 && jb.agree === null && J(jb.sent) === J(['prompt']) && /empty/.test(jb.text || '') && asMade(jb.line), { jacked, j, still, jb });
 }
 
 // a stood-in account server: who is signed in sits in sessionStorage, so a reload keeps her; nothing leaves the page
@@ -288,7 +304,7 @@ await withHarness(async (app) => {
     const tag = ` [${name}]`;
     unreached = [];
     let worn = null;
-    for (const [part, go] of [['the Ask', async () => { worn = await ask(app, theme, tag); }], ['Sprint', () => sprint(app, theme, tag)], ['the walk', () => walk(app, theme, tag)], ...(theme === 'flux' ? [['Wire In', () => wireIn(app, tag)]] : [])]) {
+    for (const [part, go] of [['the Ask', async () => { worn = await ask(app, theme, tag); }], ['Free Write', () => freeWrite(app, theme, tag)], ['the Journal page', () => journalPrompt(app, theme, tag)], ['the walk', () => walk(app, theme, tag)]]) {
       try { await go(); }
       catch (e) { ok(`RUN [${name}]: ${part} ran to the end`, false, String(e && e.message).slice(0, 900)); }
     }
@@ -303,7 +319,7 @@ await withHarness(async (app) => {
   ok('G0: every press on the shared computer was reached by a real pointer', unreached.length === 0, unreached);
   const src = new URL('../../src/', import.meta.url);
   const callers = [];
-  const walkDir = (dir) => { for (const e of fs.readdirSync(new URL(dir, src), { withFileTypes: true })) { const p = dir + e.name; if (e.isDirectory()) walkDir(p + '/'); else if (/\.tsx?$/.test(e.name) && p !== 'store/api.ts' && /\bapi(TutorChat|TutorWalk|SprintPrompt)\b/.test(fs.readFileSync(new URL(p, src), 'utf8'))) callers.push(p); } };
+  const walkDir = (dir) => { for (const e of fs.readdirSync(new URL(dir, src), { withFileTypes: true })) { const p = dir + e.name; if (e.isDirectory()) walkDir(p + '/'); else if (/\.tsx?$/.test(e.name) && p !== 'store/api.ts' && /\bapi(TutorChat|TutorWalk|SprintPrompt)\b/.test(fs.readFileSync(new URL(p, src), 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, ''))) callers.push(p); } };
   walkDir('');
   const flag = fs.readFileSync(new URL('store/tutorDisclosure.ts', src), 'utf8');
   ok('G1: the three sends are made from Tutor.tsx and the walk only, and the disclosure version is 5', J(callers.sort()) === J(['components/Tutor.tsx', 'reorg/walk/WalkAi.tsx']) && /CURRENT_DISCLOSURE_VERSION = 5;/.test(flag), callers);
