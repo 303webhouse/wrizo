@@ -20,7 +20,7 @@ const THEMES = [['plateau', 'Arbor'], ['flux', 'Flux'], ['machina', 'Machina']];
 const HEAD = 'This part could not be drawn.';
 const SAVED = 'This part could not be drawn. Your words are saved.';
 const ROWS = 'writer-studio-journal-entries';
-const POPS = ['ctx', 'delete', 'destroy', 'help', 'logout', 'stale', 'purged', 'samepage', 'walk'];
+const POPS = ['ctx', 'delete', 'destroy', 'help', 'logout', 'stale', 'purged', 'samepage', 'walk', 'alpha'];   // 'alpha': the Alpha card (Fable, Dec 4, 6:28 am)
 const DECO = ['splash', 'effects', 'caret', 'mark', 'whisper', 'arrival'];
 
 // what stands on the screen. The WHOLE box of the line must be what a pointer meets: nine points of it
