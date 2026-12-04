@@ -26,6 +26,9 @@
 //   (2) the panel is the open dock's own .wz-drawer-slide when it stands (drawn, at least 150 x 200); the bordered-element search is the fallback. The
 //       search alone missed Machina's panels at 1920 and 2560 (P1).
 // FRAMES: $RUNNER_TEMP/suite/arbor-129 (else the OS temp), one per arm. Run: node scripts/harness/arbor-129-overlaps.mjs (from apps/desktop; Actions or a box turn)
+// READS BOTH ROOMS (Fable, Dec 4: the harness pins Arbor's and Machina's room to night; this file runs whole by night, then whole by day, each read back).
+import { bothRooms } from './helpers/both-rooms.mjs';
+await bothRooms(import.meta.url);
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';

@@ -9,6 +9,9 @@
 //   E  where the second layer stands alone (no room for both), Escape brings the first back
 // Not read here: the zoomed page (Free Write / Wire In), which waits with #138's Q1.
 // Run: node scripts/harness/page-142.mjs   (from apps/desktop, dist-web built)
+// READS BOTH ROOMS (Fable, Dec 4: the harness pins Arbor's and Machina's room to night; this file runs whole by night, then whole by day, each read back).
+import { bothRooms } from './helpers/both-rooms.mjs';
+await bothRooms(import.meta.url);
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default' });
 const { withHarness } = await import('../runtime-verify.mjs');
 
