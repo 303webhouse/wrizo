@@ -5,8 +5,10 @@ import { firstLine } from '../store/entryText';
 import { coordReadout, docReadout, hintFor, sectionReadout, shouldAcquire, type HintSurface } from '../store/fluxReadouts';
 import { docNumberOf, trackOf } from '../store/place';
 import { useTheme } from '../store/theme';
+import { FLUX3 } from '../flux3/flag';
 import type { JournalEntry } from '../types';
 import { SamePageLine } from './SamePageNotice';
+import { sectionMove } from '../reorg/menuCarry';
 
 // FLUX V2 - THE PAGE FRAME'S READOUTS. Flux only (Arbor renders nothing). Mounted inside the lit page (ModeStage's `readouts` slot), absolutely positioned in the paper's own padding, so the page's
 // rect never moves (PAGE IS PRIMARY). Three things: a frame ring (a faint grid on the page FRAME only, never under text) with four corner brackets; a header with the page's true reading
@@ -20,7 +22,7 @@ export function FluxReadouts({ entry, surface }: { entry: JournalEntry | null; s
   const theme = useTheme();
   const id = entry ? entry.id : null;
   const last = useRef<string | null>(null);
-  const [acquire, setAcquire] = useState(() => { last.current = id; return shouldAcquire(null, id) && motionAllowed(); });
+  const [acquire, setAcquire] = useState(() => { last.current = id; return shouldAcquire(null, id) && motionAllowed() && !sectionMove(id ?? ''); });   // B4: moving between Sections is one document: the brackets stand
   useEffect(() => {
     if (last.current === id) return;
     const go = shouldAcquire(last.current, id) && motionAllowed();
@@ -31,7 +33,8 @@ export function FluxReadouts({ entry, surface }: { entry: JournalEntry | null; s
   const doc = docNumberOf(entry);
   const trk = trackOf(entry);
   const title = firstLine(entry.text).slice(0, 48).trim() || 'Untitled';
-  const hint = hintFor(surface);
+  // Nick, Dec 2 (A6): the explaining line under the page is gone; the Board keeps its own
+  const hint = FLUX3 ? null : hintFor(surface);
   return (
     <div className="flux-readouts chrome-fade" data-flux-readouts="true" aria-hidden="true">
       <div className="flux-frame" />

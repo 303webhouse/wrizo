@@ -25,4 +25,13 @@ export function flushAll(): void {
   }
 }
 
+/** The same run, saying false if any editor's flush threw (store/saveHerWords.ts: the line may only say her words are saved when they are). */
+export function flushAllSaying(): boolean {
+  let all = true;
+  for (const entry of [...entries]) {
+    try { entry.fn(); } catch { all = false; }
+  }
+  return all;
+}
+
 export function registeredFlushCount(): number { return entries.size; }

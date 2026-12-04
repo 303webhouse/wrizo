@@ -207,9 +207,12 @@ authRouter.post('/login', asyncHandler(async (req: Request, res: Response) => {
   res.json({ id: user.id, email: user.email, name: user.name });
 }));
 
+// TRUST (Fable, Dec 3): signing out also tells the browser to drop its kept copies (pictures and files are served for a year, so they could outlive the sign-in on a shared computer). The cache only: "storage" would
+// erase what is still waiting on the device. accountRoutes.ts's delete sends the same; scripts/harness/signout-clear.mjs holds both.
 authRouter.post('/logout', (req: Request, res: Response) => {
   req.session.destroy(() => {
     res.clearCookie('connect.sid');
+    res.setHeader('Clear-Site-Data', '"cache"');
     res.status(204).end();
   });
 });

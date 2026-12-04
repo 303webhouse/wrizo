@@ -19,9 +19,12 @@ const SIZES = [[1280, 800], [1366, 768], [1536, 706], [1920, 885]];
 const PROBE = `(() => {
   const R = (e) => { if (!e) return null; const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom].map((n) => Math.round(n * 10) / 10); };
   const page = document.querySelector('.desk-frame-stage .mode-page'), plus = document.querySelector('[data-flux3-plus]'), ports = [...document.querySelectorAll('.flux3-port')];
-  const count = [...document.querySelectorAll('.desk-frame-instrument *')].filter((e) => !e.children.length && e.textContent.trim() && e.getBoundingClientRect().width > 0).map(R);
+  // SUPERSEDED (Nick, Dec 2: wrizors-dec2 notes A5-A7: the squares are gone; one + stands in the footer right after the page number). The original, verbatim:
+  // const count = [...document.querySelectorAll('.desk-frame-instrument *')].filter((e) => !e.children.length && e.textContent.trim() && e.getBoundingClientRect().width > 0).map(R);
+  const mine = (e) => !!plus && (e === plus || e.contains(plus));   // [Dec 2] the + is in the lane now: it and its holders are not "the count and its meter"
+  const count = [...document.querySelectorAll('.desk-frame-instrument *')].filter((e) => !mine(e) && !e.children.length && e.textContent.trim() && e.getBoundingClientRect().width > 0).map(R);
   const pw = page.getBoundingClientRect().width;   // the lane's rows are as wide as the page: only what is drawn in them is read
-  const meter = [...document.querySelectorAll('.desk-frame-instrument *')].filter((e) => { const b = e.getBoundingClientRect(); const cs = getComputedStyle(e); return b.width > 0 && b.height > 0 && b.width < pw * 0.5 && cs.visibility !== 'hidden' && (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' || parseFloat(cs.borderLeftWidth) > 0); }).map(R);
+  const meter = [...document.querySelectorAll('.desk-frame-instrument *')].filter((e) => { const b = e.getBoundingClientRect(); const cs = getComputedStyle(e); return !mine(e) && b.width > 0 && b.height > 0 && b.width < pw * 0.5 && cs.visibility !== 'hidden' && (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' || parseFloat(cs.borderLeftWidth) > 0); }).map(R);
   const hit = (e) => { const b = e.getBoundingClientRect(); const h = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return !!h && (h === e || e.contains(h)) && getComputedStyle(e).visibility !== 'hidden'; };
   return { page: R(page), plus: R(plus), ports: ports.map(R), lane: count.concat(meter), seen: !!plus && hit(plus) && ports.every(hit),
     box: R(document.querySelector('[data-flux3-port-box], [data-flux3-plus-box]')), back: document.querySelector('.wz-tutor-grip')?.getAttribute('aria-expanded') === 'true', vw: innerWidth, vh: innerHeight };
@@ -48,22 +51,32 @@ await withHarness(async (app) => {
     await app.emulateDpr(1, w, h);
     await ev("location.hash = '#/'"); await sleep(300);
     await ev("location.hash = '#/page/p145'");
-    await app.waitFor("document.querySelectorAll('.flux3-port').length >= 2 && !!document.querySelector('[data-flux3-plus]')", { label: 'the plus and the squares', timeout: 15000 });
+    // SUPERSEDED (Nick, Dec 2: wrizors-dec2 notes A5-A7: the squares are gone; one + stands in the footer right after the page number). The original, verbatim:
+    // await app.waitFor("document.querySelectorAll('.flux3-port').length >= 2 && !!document.querySelector('[data-flux3-plus]')", { label: 'the plus and the squares', timeout: 15000 });
+    await app.waitFor("!!document.querySelector('[data-flux3-foot] [data-flux3-plus]')", { label: 'the footer and its +', timeout: 15000 });
     await app.mouseMove(w / 2, 20);
     await sleep(1800);
     const r = await S();
     const all = [r.plus, ...r.ports];
-    ok(`${at} H: "+" and the squares stand under the page at its right end`, all.every((b) => b && b[1] >= r.page[3] - 0.5 && b[2] <= r.page[2] + 1 && b[0] >= r.page[0] + (r.page[2] - r.page[0]) / 2) && Math.abs(r.plus[2] - r.page[2]) <= 2, { page: r.page, plus: r.plus, ports: r.ports });
-    ok(`${at} N: they cross neither the count and its meter nor each other`, r.lane.length > 0 && all.every((b, i) => r.lane.every((l) => !cross(b, l)) && all.every((c, j) => i === j || !cross(b, c))), { all, lane: r.lane });
+    // SUPERSEDED (Nick, Dec 2: wrizors-dec2 notes A5-A7: the squares are gone; one + stands in the footer right after the page number). The original, verbatim:
+    // ok(`${at} H: "+" and the squares stand under the page at its right end`, all.every((b) => b && b[1] >= r.page[3] - 0.5 && b[2] <= r.page[2] + 1 && b[0] >= r.page[0] + (r.page[2] - r.page[0]) / 2) && Math.abs(r.plus[2] - r.page[2]) <= 2, { page: r.page, plus: r.plus, ports: r.ports });
+    ok(`${at} H2 [successor]: one "+" stands under the page, within its width, and no squares`, !!r.plus && r.ports.length === 0 && r.plus[1] >= r.page[3] - 0.5 && r.plus[0] >= r.page[0] && r.plus[2] <= r.page[2] + 1, { page: r.page, plus: r.plus, ports: r.ports });
+    // SUPERSEDED (Nick, Dec 2: wrizors-dec2 notes A5-A7: the squares are gone; one + stands in the footer right after the page number). The original, verbatim:
+    // ok(`${at} N: they cross neither the count and its meter nor each other`, r.lane.length > 0 && all.every((b, i) => r.lane.every((l) => !cross(b, l)) && all.every((c, j) => i === j || !cross(b, c))), { all, lane: r.lane });
+    ok(`${at} N2 [successor]: the "+" crosses neither the count and its meter`, r.lane.length > 0 && all.every((b) => r.lane.every((l) => !cross(b, l))), { all, lane: r.lane });
     for (const [side, grip] of [['Back', '.wz-tutor-grip'], ['Front', '.wz-sliver-grip']]) {
       await press(grip); await sleep(600);
       const o = await S();
-      ok(`${at} S: with the ${side} menu open they are still seen and a press lands`, o.seen && [o.plus, ...o.ports].every((b) => b[1] >= o.page[3] - 0.5 && b[2] <= o.page[2] + 1), { seen: o.seen, page: o.page, plus: o.plus, ports: o.ports });
+      // SUPERSEDED (Nick, Dec 2: wrizors-dec2 notes A5-A7: the squares are gone; one + stands in the footer right after the page number). The original, verbatim:
+      // ok(`${at} S: with the ${side} menu open they are still seen and a press lands`, o.seen && [o.plus, ...o.ports].every((b) => b[1] >= o.page[3] - 0.5 && b[2] <= o.page[2] + 1), { seen: o.seen, page: o.page, plus: o.plus, ports: o.ports });
+      ok(`${at} S2 [successor]: with the ${side} menu open the "+" is still seen under the page and a press lands`, o.seen && o.plus[1] >= o.page[3] - 0.5 && o.plus[2] <= o.page[2] + 1, { seen: o.seen, page: o.page, plus: o.plus });
       await press(grip); await sleep(600);
     }
     {
       await press('.wz-tutor-grip'); await sleep(600);
-      await press('.flux3-port');
+      // SUPERSEDED (Nick, Dec 2: wrizors-dec2 notes A5-A7: the squares are gone; one + stands in the footer right after the page number). The original, verbatim:
+      // await press('.flux3-port');
+      await press('[data-flux3-plus]');
       const o = await S();
       ok(`${at} U: pressed with the Back menu open, the Back menu gives the lane up and the box stands clear of the page`, !o.back && !!o.box && !cross(o.box, o.page), { back: o.back, box: o.box, page: o.page });
       await ev("document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))"); await sleep(900);
@@ -71,7 +84,9 @@ await withHarness(async (app) => {
       const c = await S();
       ok(`${at} U: closed again, the page stands as it stood`, !c.box && JSON.stringify(c.page) === JSON.stringify(r.page), { rest: r.page, now: c.page });
     }
-    for (const [what, sel] of [["a square's", '.flux3-port'], ['the "+"', '[data-flux3-plus]']]) {
+    // SUPERSEDED (Nick, Dec 2: wrizors-dec2 notes A5-A7: the squares are gone; one + stands in the footer right after the page number). The original, verbatim:
+    // for (const [what, sel] of [["a square's", '.flux3-port'], ['the "+"', '[data-flux3-plus]']]) {
+    for (const [what, sel] of [['the "+"', '[data-flux3-plus]']]) {
       await app.mouseMove(w / 2, 20); await sleep(300);
       const before = await ev(`document.querySelector(${J(sel)}).getBoundingClientRect().top`);
       await press(sel);

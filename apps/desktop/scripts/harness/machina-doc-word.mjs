@@ -51,7 +51,9 @@ const FILE_WORD = /\bfiles?\b/i;
 const census = (table, allow) => Object.entries(table).filter(([k, v]) => typeof v === 'string' && FILE_WORD.test(v) && !allow.includes(k)).map(([k, v]) => `${k}: ${v}`);
 // SUPERSEDED (L9, the Tutor's notes on file: three new lines say "on file", meaning the Tutor's own record, not a page); original, verbatim:
 //   const ALLOW = ['placesNewDrawer', 'helpPublish'];        // placesNewDrawer: "File" is the verb; helpPublish: a file is the export, not the page
-const ALLOW = ['placesNewDrawer', 'helpPublish', 'tutorNotesTitle', 'tutorNotesEmpty', 'tutorNotesProposed'];        // placesNewDrawer: "File" is the verb; helpPublish: a file is the export, not the page; tutorNotes*: "on file" = kept by the Tutor, not a page
+// SUPERSEDED (L37, Import References: the file button names a .bib or .ris file on her computer); original, verbatim:
+//   const ALLOW = ['placesNewDrawer', 'helpPublish', 'tutorNotesTitle', 'tutorNotesEmpty', 'tutorNotesProposed'];        // placesNewDrawer: "File" is the verb; helpPublish: a file is the export, not the page; tutorNotes*: "on file" = kept by the Tutor, not a page
+const ALLOW = ['placesNewDrawer', 'helpPublish', 'tutorNotesTitle', 'tutorNotesEmpty', 'tutorNotesProposed', 'refsPick'];        // placesNewDrawer: "File" is the verb; helpPublish: a file is the export, not the page; tutorNotes*: "on file" = kept by the Tutor, not a page; refsPick: a .bib or .ris file on her computer, not a page
 const nounOk = (f) => f.machina.page.one === 'Doc' && f.machina.page.many === 'Docs' && f.plateau.page.one === 'Pages' && f.flux.page.one === 'Doc' && f.flux.page.many === 'Docs';
 
 const left = census(machina, ALLOW);

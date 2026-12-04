@@ -1,0 +1,24 @@
+/* THE FRONT MENU'S TEXT TAB, TIDIED (POLISH; Nick, Dec 2, notes A10 and C4; Fable, Dec 2, 4:17 pm item 3). Under the new rail, every theme. */
+
+/* superscript and subscript read as two things: one letter, its small 2 above or below */
+:root[data-theme] .wz-sliver-format [data-style-pick='sup'] sup, :root[data-theme] .wz-sliver-format [data-style-pick='sub'] sub{ position:relative; vertical-align:baseline; font-size:.68em; line-height:0; margin-left:1px; }
+:root[data-theme] .wz-sliver-format [data-style-pick='sup'] sup{ top:-.55em; }
+:root[data-theme] .wz-sliver-format [data-style-pick='sub'] sub{ top:.35em; }
+
+/* one case for the headings: a fold's word is drawn as the sections' headings are (it carries their class) */
+:root[data-theme] .reorg-text-fold-btn > .reorg-text-fold-word{ margin:0; }
+
+/* the four commands with their names, two to a row */
+:root[data-theme] .wz-actions[data-named] .wz-actions-row{ display:grid; grid-template-columns:1fr 1fr; }
+:root[data-theme] .wz-actions[data-named] .wz-action-btn{ justify-content:flex-start; gap:7px; min-width:0; height:auto; min-height:30px; padding:4px 8px; font-family:var(--font-ui); font-size:12px; line-height:1.2; text-align:left; }
+:root[data-theme] .wz-actions[data-named] .wz-action-btn svg{ flex:0 0 auto; }
+:root[data-theme] .wz-actions[data-named] .wz-action-word{ min-width:0; }
+
+/* the foot: Find at its left and the three dots at its right, on one line at the foot of the menu, with nothing blank below them */
+:root[data-theme] .wz-sliver-panel > .wz-drawer-slide:has(.wz-front-find){ display:flex; flex-direction:column; }
+:root[data-theme] .wz-sliver-panel > .wz-drawer-slide:has(.wz-front-find) > .wz-sliver-instruments{ margin-top:auto; padding:8px 14px 10px; }
+/* on a long Text tab (Machina's, with Page setup) the foot stands at the end of what scrolls, as Find did before it moved here. It is not pinned over the menu: nothing may lie over another control (arbor-129-overlaps) */
+:root[data-theme] .wz-sliver-instruments-head:has(> .wz-front-find){ justify-content:flex-start; gap:8px; }
+:root[data-theme] .wz-sliver-instruments-head:has(> .wz-front-find) > .wz-sliver-instruments-row{ margin-left:auto; }
+:root[data-theme] .wz-sliver-instruments-head:has(> .wz-front-find) > .wz-sliver-instruments-modes:empty{ display:none; }
+:root[data-theme] .wz-sliver-panel .wz-sliver-instruments-head > button.wz-front-find{ flex:0 0 auto; width:auto; height:26px; min-height:0; margin:0; padding:0 12px; display:inline-flex; align-items:center; line-height:1; }

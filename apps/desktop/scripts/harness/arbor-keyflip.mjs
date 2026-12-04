@@ -35,6 +35,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { freeWriteStage } from './helpers/free-write-stage.mjs';
 
 // the room pin, carried in this file's own navigations (Page.navigate to base + pin + hash). Was: the env set here before runtime-verify loaded,
 // which U5b forbids (Actions run 43653510960) - the pin and every page it opens are the same as before.
@@ -281,6 +282,7 @@ await withHarness(async (app) => {
   await app.evalJs("document.querySelector('[data-kind=\"book\"]').click()");
   await app.click('Start writing');
   await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'PageEditor mounted' });
+  await freeWriteStage(app);   // B2: she chooses Free Write (helpers/free-write-stage.mjs)
   const pageId = (await app.evalJs('location.hash')).replace(/^#\/page\//, '').split('?')[0];
   await app.evalJs("localStorage.setItem('wrizo-writing-settings', JSON.stringify({ ...JSON.parse(localStorage.getItem('wrizo-writing-settings') || '{}'), progress: 'words', progressStyle: 'rhizome' }))");
   await app.reload();
@@ -427,6 +429,11 @@ await withHarness(async (app) => {
   const BARSTRIP = `(() => { const h = document.getElementById('arbor2-mockup-bar'); const v = h ? h.style.getPropertyValue('--fade-dur') : ''; if (h) h.style.removeProperty('--fade-dur'); window.__kfBar = v; return v; })()`;
   const BARBACK = `(() => { const h = document.getElementById('arbor2-mockup-bar'); if (h && window.__kfBar) h.style.setProperty('--fade-dur', window.__kfBar); return true; })()`;
   const tm = {};
+  // (fixture, Dec 2 - Fable's ruling: the page-break marks layer (div.wz-pb-marks, drawn 400 ms after a change: usePageBreaks.ts) could arrive between the first read and T2's, and the two
+  // reads then named different elements (KF-TIMING red with 'null differ'; seen on L30's own tree too). Each pair now waits until the layer is there and the element count has held 600 ms.
+  tm.settles = [];
+  const SETTLE = `(() => ({ n: document.querySelectorAll('*').length, marks: !!document.querySelector('.forward-only-editor-wrap > .wz-pb-marks') }))()`;
+  const settled = async () => { let n = -1, still = 0; const t0 = Date.now(); while (Date.now() - t0 < 8000) { const r = await app.evalJs(SETTLE); still = r.marks && r.n === n ? still + 100 : 0; n = r.n; if (still >= 600) { tm.settles.push(true); return true; } await sleep(100); } tm.settles.push(false); return false; };
   await open('day'); await focus();
   // (fixture, Nov 15: the sun's leaves flutter at random moments - sun.ts sets data-flutter on a leaf for a few hundred ms - and a flutter that
   // started or ended between the fix's read and T2's read made KF-TIMING count one element's animation as a timing difference: the ship candidate's
@@ -435,9 +442,15 @@ await withHarness(async (app) => {
   // flutter's moment. No assertion changed.)
   tm.sunStill = await app.evalJs("(() => { const s = document.querySelector('.arbor2-sun'); if (!s) return 'no sun'; s.setAttribute('data-still', 'true'); return s.getAttribute('data-still'); })()");
   tm.fRest = await app.evalJs(FADES);
+  // PARKED 2026-12-02 (SUPERSEDED - Fable: the rest pair's first read now waits for the marks layer; successor below). Original, verbatim:
+  // tm.rest = await app.evalJs(TDUR); await app.evalJs(T2SIM(true)); tm.t2Rest = await app.evalJs(TDUR); await app.evalJs(T2SIM(false));
+  await settled();
   tm.rest = await app.evalJs(TDUR); await app.evalJs(T2SIM(true)); tm.t2Rest = await app.evalJs(TDUR); await app.evalJs(T2SIM(false));
   await app.typeKeys('a'); await sleep(250);
   tm.fRecede = await app.evalJs(FADES); tm.wRecede = (await app.evalJs(STATE)).writing;
+  // PARKED 2026-12-02 (SUPERSEDED - Fable: the recede pair's first read now waits for the marks layer; successor below). Original, verbatim:
+  // tm.names = await app.evalJs(ALLNAMES);
+  await settled();
   tm.names = await app.evalJs(ALLNAMES);
   tm.recede = await app.evalJs(TDUR);
   tm.t2Html = await app.evalJs(T2SIM(true)); tm.t2Recede = await app.evalJs(TDUR); await app.evalJs(T2SIM(false));
@@ -445,7 +458,15 @@ await withHarness(async (app) => {
   tm.barStrip = await app.evalJs(BARSTRIP); tm.mutRecede = await app.evalJs(TDUR); await app.evalJs(BARBACK);
   await app.key('Escape'); await sleep(250);
   tm.fReturn = await app.evalJs(FADES); tm.wReturn = (await app.evalJs(STATE)).writing;
+  // PARKED 2026-12-02 (SUPERSEDED - Fable: the return pair's first read now waits for the marks layer; successor below). Original, verbatim:
+  // tm.ret = await app.evalJs(TDUR); await app.evalJs(T2SIM(true)); tm.t2Ret = await app.evalJs(TDUR); await app.evalJs(T2SIM(false));
+  await settled();
   tm.ret = await app.evalJs(TDUR); await app.evalJs(T2SIM(true)); tm.t2Ret = await app.evalJs(TDUR); await app.evalJs(T2SIM(false));
+  // KF-TIMING-LAYER (Dec 2): the layer taken off and put back late by the product itself (removing it is a change, so the count settles and draws it again 400 ms later)
+  const KILL = "(() => { const L = document.querySelector('.forward-only-editor-wrap > .wz-pb-marks'); if (!L) return false; L.remove(); return true; })()";
+  const late = {};
+  await settled(); late.bareKill = await app.evalJs(KILL); late.bareA = await app.evalJs(TDUR); await sleep(900); late.bareB = await app.evalJs(TDUR);
+  await settled(); late.kill = await app.evalJs(KILL); await settled(); late.a = await app.evalJs(TDUR); await sleep(900); late.b = await app.evalJs(TDUR);
   // THE SLOW RETURN (the Wrizors, Nov 14, non-blocking: "the slow-return timing (120 s after the 3-minute pause)"): writing again, then no input for
   // the engine's whole pause (useChromeDissolve WAIT_MS 180 s) - the chrome comes back on its own over FADE_IN_S 120 s, and the same reads hold:
   // nothing on <html>, the root and the bar carry 120s, every element's timings as with T2's <html> write. Polls the writing state once a second
@@ -455,6 +476,9 @@ await withHarness(async (app) => {
   { const t0 = Date.now(); while (Date.now() - t0 < 200000) { await sleep(1000); if ((await app.evalJs(STATE)).writing !== 'true') break; } tm.slowAfterMs = Date.now() - t0; }
   await sleep(250);
   tm.fSlow = await app.evalJs(FADES); tm.wSlow = (await app.evalJs(STATE)).writing;
+  // PARKED 2026-12-02 (SUPERSEDED - Fable: the slow return pair's first read now waits for the marks layer; successor below). Original, verbatim:
+  // tm.slow = await app.evalJs(TDUR); await app.evalJs(T2SIM(true)); tm.t2Slow = await app.evalJs(TDUR); await app.evalJs(T2SIM(false));
+  await settled();
   tm.slow = await app.evalJs(TDUR); await app.evalJs(T2SIM(true)); tm.t2Slow = await app.evalJs(TDUR); await app.evalJs(T2SIM(false));
   tm.barStripSlow = await app.evalJs(BARSTRIP); tm.mutSlow = await app.evalJs(TDUR); await app.evalJs(BARBACK);
   // the readers of --fade-dur on this page, by name, with their durations: the fix's, and with no --fade-dur anywhere (for the Wrizors)
@@ -635,6 +659,10 @@ await withHarness(async (app) => {
     JSON.stringify({ TS, fSlow: tm.fSlow, writing: [tm.wSlowStart, tm.wSlow], afterMs: tm.slowAfterMs }));
   ok(`MUT-KF-TIMING-SLOW the mockup bar's --fade-dur taken out during the slow return (${tm.barStripSlow}): KF-TIMING-SLOW is RED (${TS.mut} elements' timings differ from T2's)`,
     tm.barStripSlow === '120s' && TS.mut >= 1, JSON.stringify({ barStripSlow: tm.barStripSlow, mut: TS.mut }));
+  ok(`KF-TIMING-LAYER the page-break marks layer taken off and put back late: after the wait, two reads 900 ms apart name the same elements (${tdiff(late.a, late.b)} timings differ; every wait settled: ${tm.settles.every(Boolean)})`,
+    late.kill === true && tm.settles.length >= 6 && tm.settles.every(Boolean) && tdiff(late.a, late.b) === 0, JSON.stringify({ kill: late.kill, a: late.a && late.a.length, b: late.b && late.b.length, settles: tm.settles }));
+  ok(`MUT-KF-TIMING-LAYER with no wait after the layer is taken off, it arrives between the two reads and they cannot be compared (${late.bareA && late.bareA.length} then ${late.bareB && late.bareB.length} elements): RED`,
+    late.bareKill === true && tdiff(late.bareA, late.bareB) === null && late.bareB.length === late.bareA.length + 1, JSON.stringify({ kill: late.bareKill, a: late.bareA && late.bareA.length, b: late.bareB && late.bareB.length }));
   ok(`MUT-KF-FLIP-ROOT with T2's <html> write put back (${mutRoot.copied} writes copied onto <html>), KF-FLIP is RED (printed: ${mutRoot.tr.keyEls}/${mutRoot.before.docEls})`,
     mutRoot.copied >= 1 && mutRoot.tr && mutRoot.tr.keyEls != null && !flipOk(mutRoot), JSON.stringify({ copied: mutRoot.copied, tr: mutRoot.tr, docEls: mutRoot.before.docEls }));
   ok(`KF-SCAN-HAS no selector in src/**/*.css has a universal subject under a :has() (${hasHits.length}); the scanner finds T2's rule 642 (${oldHasHits.length} of 1, liveness)`,
@@ -645,7 +673,7 @@ await withHarness(async (app) => {
   console.log('KF BUNDLE: ' + fix[0].before.bundle);
 }, { label: 'arbor-keyflip' });
 
-const WANT_CHECKS = 25;   // 23 with MUT-KF-FLIP-HAS-SP parked, +2 for its successor pair (Backspace strike, Nov 23); 24 before MUT-KF-FLIP-HAS-SP was parked (Nov 23, bug #110; its successor, a Backspace strike, adds one back when it is proven red). A check that never ran is a failure, never a quiet pass (10, + 7 for the second pass, + 1 for the third, + 3 for option (a), Nov 12, + 2 for the slow return, Nov 15, + 1 for the Space successor pair net of the parked MUT-KF-FLIP-HAS, Nov 19)
+const WANT_CHECKS = 27;   // 25 + 2 for KF-TIMING-LAYER and its mutant (Dec 2, the late marks layer); before that: 23 with MUT-KF-FLIP-HAS-SP parked, +2 for its successor pair (Backspace strike, Nov 23); 24 before MUT-KF-FLIP-HAS-SP was parked (Nov 23, bug #110; its successor, a Backspace strike, adds one back when it is proven red). A check that never ran is a failure, never a quiet pass (10, + 7 for the second pass, + 1 for the third, + 3 for option (a), Nov 12, + 2 for the slow return, Nov 15, + 1 for the Space successor pair net of the parked MUT-KF-FLIP-HAS, Nov 19)
 const failed = checks.filter((c) => !c.pass);
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : '  -- ' + c.detail}`);
 const pass = checks.length === WANT_CHECKS && !failed.length;

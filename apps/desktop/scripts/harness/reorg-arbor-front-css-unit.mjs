@@ -140,10 +140,18 @@ function suite(css) {
     const r = rs.filter((x) => /wz-sliver-goal-name/.test(x.sel));
     return { pass: r.length === 0, detail: J({ n: r.length }) };
   });
+  // PARKED (Nick approved the wood, Nov 30: an open handle is brass; Fable, Dec 3, 5:50 pm; Nick's yes to the parking, Dec 3). The original, verbatim:
+  // t('OPENER', () => {
+  //   // the Wrizors' pass 1, NIT 1 (Nick, Oct 9: an opener is not a choice, so it never takes brass), the left opener's mirror of the Back menu's: with the Front menu on, the Tools drawer's opener keeps its olive when the drawer is open (arbor-v2.css turns an open opener brass)
+  //   const r = rs.filter((x) => /\.desk-frame-sliver-anchor:has\(:is\(#wz-sliver-tab-text, #wz-sliver-tab-parts\)\) \.wz-sliver\[data-open='true'\] \.wz-sliver-grip$/.test(x.sel) && /background:\s*#6B7A3A/i.test(x.body) && /border-color:\s*#6B7A3A/i.test(x.body) && !/brass|#FF9800/i.test(x.body));
+  //   return { pass: r.length === 1, detail: J({ n: r.length }) };
+  // });
   t('OPENER', () => {
-    // the Wrizors' pass 1, NIT 1 (Nick, Oct 9: an opener is not a choice, so it never takes brass), the left opener's mirror of the Back menu's: with the Front menu on, the Tools drawer's opener keeps its olive when the drawer is open (arbor-v2.css turns an open opener brass)
-    const r = rs.filter((x) => /\.desk-frame-sliver-anchor:has\(:is\(#wz-sliver-tab-text, #wz-sliver-tab-parts\)\) \.wz-sliver\[data-open='true'\] \.wz-sliver-grip$/.test(x.sel) && /background:\s*#6B7A3A/i.test(x.body) && /border-color:\s*#6B7A3A/i.test(x.body) && !/brass|#FF9800/i.test(x.body));
-    return { pass: r.length === 1, detail: J({ n: r.length }) };
+    // the successor: what an opener wears is said once, in 35-arbor-wood.css (wood while shut, flat brass while open); no rule in this sheet paints the Tools opener
+    const here = rs.filter((x) => /\.wz-sliver-grip/.test(splitSel(x.sel).map((p) => p.split(' ').pop()).join(' ')) && /(^|;|\s)(background|border-color)\s*:/.test(x.body));
+    const wood = rd('styles/35-arbor-wood.css').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ');
+    const brass = /\.wz-sliver\[data-open='true'\] \.wz-sliver-grip\[data-front='true'\][^{}]*\{ background:#F2A23A; border-color:#F2A23A; color:#2B1A0C;/.test(wood);
+    return { pass: here.length === 0 && brass, detail: J({ here: here.map((x) => x.sel.slice(0, 90)), brass }) };
   });
   t('PALETTE', () => {
     const allowed = new Set(['#56632E', '#7FA0BC', '#2B1D12', '#F6F1E4', '#261A12', '#6B7A3A', '#EFE4CB', '#4A6076', ...Object.values(CLOTH)]);
@@ -185,8 +193,12 @@ const MUT = [
   // SUPERSEDED (Nov 22, with NAMED): the original, verbatim:
   // ['the goal bar loses its name', 'NAMED', (t) => t.replace('.wz-sliver-goal-name{', () => '.wz-sliver-goal-nameless{')],
   ['the named goal bar rule comes back', 'NAMED', (t) => `${t}\n${AR} .wz-sliver-goal-name{ color:var(--text-mid); }\n`],
-  ['the open Tools opener goes brass again', 'OPENER', (t) => t.replace(/(\.wz-sliver\[data-open='true'\] \.wz-sliver-grip\{ background:)#6B7A3A; border-color:#6B7A3A/, (m, a) => a + 'var(--brass); border-color:var(--brass)')],
-  ['the open Tools opener rule is dropped', 'OPENER', (t) => t.replace(".wz-sliver[data-open='true'] .wz-sliver-grip{", () => ".wz-sliver[data-docked='true'] .wz-sliver-grip{")],
+  // PARKED (with the OPENER line above). The two originals, verbatim:
+  // ['the open Tools opener goes brass again', 'OPENER', (t) => t.replace(/(\.wz-sliver\[data-open='true'\] \.wz-sliver-grip\{ background:)#6B7A3A; border-color:#6B7A3A/, (m, a) => a + 'var(--brass); border-color:var(--brass)')],
+  // ['the open Tools opener rule is dropped', 'OPENER', (t) => t.replace(".wz-sliver[data-open='true'] .wz-sliver-grip{", () => ".wz-sliver[data-docked='true'] .wz-sliver-grip{")],
+  // their successors
+  ['the open Tools opener is painted olive here again', 'OPENER', (t) => `${t}\n${AR} .wz-sliver[data-open='true'] .wz-sliver-grip{ background:#6B7A3A; border-color:#6B7A3A; }\n`],
+  ['this sheet edges the Tools opener itself', 'OPENER', (t) => `${t}\n${AR} .wz-sliver-grip{ border-color:var(--text-low); }\n`],
   ['the day badge edge goes back to the pale cloth edge', 'BADGE', (t) => t.replace('border-color:#4A6076', () => 'border-color:#5F788D')],
   ['the night badge edge loses its cloth', 'BADGE', (t) => t.replace("[data-arbor2-room='night'] button.reorg-parts-assets{ border-color:var(--reorg-tag-c-fill);", () => "[data-arbor2-room='night'] button.reorg-parts-assets{ border-color:var(--text-low);")],
   ['the badge loses its cloth edge', 'BADGE', (t) => t.replace('border:1px solid var(--reorg-tag-c-edge)', () => 'border:1px solid var(--text-low)')],

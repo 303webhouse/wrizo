@@ -17,8 +17,12 @@ const CFGS = [
   { id: 'FD4', theme: 'machina', q: '', wantOn: false, what: 'Machina with no query' },
   { id: 'FD4', theme: 'plateau', q: '', wantOn: false, what: 'Arbor with no query' },
 ];
+// SUPERSEDED (Nick, Dec 2: wrizors-dec2 notes A5-A7: the page's top line is gone; the redesign shows its corner marks and its footer). The original, verbatim:
+// const READ = `(() => { const head = document.querySelector('[data-flux3-dochead]'); const tele = document.querySelector('.flux3-tele'); const ed = document.querySelector('.forward-only-editor');
+//   return { root: document.documentElement.hasAttribute('data-flux3'), head: !!head, tele: !!tele, editor: !!ed, theme: document.documentElement.getAttribute('data-theme') }; })()`;
 const READ = `(() => { const head = document.querySelector('[data-flux3-dochead]'); const tele = document.querySelector('.flux3-tele'); const ed = document.querySelector('.forward-only-editor');
-  return { root: document.documentElement.hasAttribute('data-flux3'), head: !!head, tele: !!tele, editor: !!ed, theme: document.documentElement.getAttribute('data-theme') }; })()`;
+  return { root: document.documentElement.hasAttribute('data-flux3'), head: !!head, tele: !!tele, editor: !!ed, theme: document.documentElement.getAttribute('data-theme'),
+    foot: !!document.querySelector('[data-flux3-foot]'), marks: document.querySelectorAll('[data-flux3-bracket]').length }; })()`;
 
 try { await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
@@ -38,9 +42,13 @@ try { await withHarness(async (app) => {
     await app.waitFor("!!document.querySelector('.forward-only-editor') && !!document.querySelector('.mode-page')", { label: 'the page', timeout: 20000 }).catch(() => {});
     await sleep(2200);   // past the gutter's pause: the frame has measured
     const r = await ev(READ);
-    if (c.wantOn) ok(`${c.id} ${c.what}: the redesign is on (root marked, the doc's header drawn)`, r.theme === c.theme && r.root && r.head, JSON.stringify(r));
-    else if (c.theme === 'flux') ok(`${c.id} ${c.what}: the redesign is off (no root mark, no doc header)`, r.theme === c.theme && !r.root && !r.head && r.editor, JSON.stringify(r));
-    else ok(`${c.id} ${c.what}: nothing of the redesign is drawn (no doc header, no readout strip)`, r.theme === c.theme && !r.head && !r.tele && r.editor, JSON.stringify(r));
+    // SUPERSEDED (Nick, Dec 2: wrizors-dec2 notes A5-A7: the page's top line is gone; the redesign shows its corner marks and its footer). The original, verbatim:
+    // if (c.wantOn) ok(`${c.id} ${c.what}: the redesign is on (root marked, the doc's header drawn)`, r.theme === c.theme && r.root && r.head, JSON.stringify(r));
+    // else if (c.theme === 'flux') ok(`${c.id} ${c.what}: the redesign is off (no root mark, no doc header)`, r.theme === c.theme && !r.root && !r.head && r.editor, JSON.stringify(r));
+    // else ok(`${c.id} ${c.what}: nothing of the redesign is drawn (no doc header, no readout strip)`, r.theme === c.theme && !r.head && !r.tele && r.editor, JSON.stringify(r));
+    if (c.wantOn) ok(`${c.id} [successor] ${c.what}: the redesign is on (root marked, the two corner marks and the footer drawn, no header)`, r.theme === c.theme && r.root && !r.head && r.marks === 2 && r.foot, JSON.stringify(r));
+    else if (c.theme === 'flux') ok(`${c.id} [successor] ${c.what}: the redesign is off (no root mark, no corner mark, no footer of its own)`, r.theme === c.theme && !r.root && !r.head && !r.foot && r.marks === 0 && r.editor, JSON.stringify(r));
+    else ok(`${c.id} [successor] ${c.what}: nothing of the redesign is drawn (no corner mark, no footer of Flux's, no readout strip)`, r.theme === c.theme && !r.head && !r.foot && r.marks === 0 && !r.tele && r.editor, JSON.stringify(r));
   }
 }); } catch (e) { console.log('HARNESS ERROR', e && e.stack || e); checks.push({ name: 'HARNESS', pass: false, detail: String(e && e.message || e) }); }
 

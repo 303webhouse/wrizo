@@ -139,8 +139,16 @@ const s2v2 = (list) => {
   return live.length === 1 && live[0].startsWith('components/ForwardOnlyEditor.tsx:') && live[0].includes("spellCheck={mode === 'revise'}");
 };
 const s2Now = s2v2(truthy);
-ok('S2 [step 11 successor]: the ONLY live site that can turn the checker ON is ForwardOnlyEditor (spellCheck={mode === \'revise\'}, gated); JournalEntry.tsx, the one other, goes with step 11 - and a NEW host that enables it fails this run',
-  s2Now && s2v2([...truthy, 'components/SomeNewHost.tsx:<div contentEditable spellCheck={true} />']) === false, JSON.stringify(truthy));
+// PARKED 2026-12-03 (PRESETS-B, the title templates: their field writes spellCheck={k === 'title' || k === 'subtitle' || k === 'note' ? undefined : false}, which never turns the checker ON - undefined is
+// the browser's own, as the Title Page sheet's TITLE has - but is not the literal 'false' this census sets aside). The line as it stood, verbatim; successor below:
+// ok('S2 [step 11 successor]: the ONLY live site that can turn the checker ON is ForwardOnlyEditor (spellCheck={mode === \'revise\'}, gated); JournalEntry.tsx, the one other, goes with step 11 - and a NEW host that enables it fails this run',
+//   s2Now && s2v2([...truthy, 'components/SomeNewHost.tsx:<div contentEditable spellCheck={true} />']) === false, JSON.stringify(truthy));
+// SUCCESSOR: that one field, matched whole, is set aside by name; any other host, and the same field changed in any way, still fails. Which of its fields have the checker off (all but title, subtitle and note: names, course, instructor, date) is Fable's to read.
+const TEMPLATE_FIELD = (x) => x.startsWith('components/TitleTemplates.tsx:') && x.includes('className="wz-template-field"') && x.includes("spellCheck={k === 'title' || k === 'subtitle' || k === 'note' ? undefined : false}");
+const s2v3 = (list) => list.filter(TEMPLATE_FIELD).length === 1 && s2v2(list.filter((x) => !TEMPLATE_FIELD(x)));
+ok('S2 [title-templates successor]: the ONLY live site that can turn the checker ON is ForwardOnlyEditor (spellCheck={mode === \'revise\'}, gated); the title templates\' field, matched whole and there once, can only leave it as the browser has it or turn it off; a NEW host that enables it fails this run, and so does that field made able to turn it on',
+  s2v3(truthy) && s2v3([...truthy, 'components/SomeNewHost.tsx:<div contentEditable spellCheck={true} />']) === false
+    && s2v3(truthy.map((x) => (TEMPLATE_FIELD(x) ? x.replace('? undefined : false', '? true : false') : x))) === false, JSON.stringify(truthy));
 
 await withHarness(async (app) => {
   await freshProsePage(app, 1366, 768);
@@ -190,13 +198,17 @@ if (process.env.HARNESS_PARKED === '1') {
     { name: 'PARKED (was "S1: NO editor host hardcodes spellCheck={false} any more") - the Title Page sheet\'s three fields (Oct 17) and the phrase input (Oct 19) are off by ruling; live successor: S1 [delete-for-good successor], itself parked Dec 1 for S1 [delete-my-account successor]', pass: s1Now3.pass === true },
     { name: 'PARKED (was "S1 [page-templates successor]: ... the ONLY hardcoded-off sites are the Title Page sheet AUTHOR, CONTACT and WORD LINE fields") - the typed-confirmation phrase input is a fourth, by name; live successor: S1 [delete-for-good successor]', pass: s1Succ === false && s1Now.phrase === 1 },
     { name: 'PARKED (was "S1 [delete-for-good successor]: ... the ONLY hardcoded-off sites are the Title Page sheet AUTHOR, CONTACT and WORD LINE fields and the typed-confirmation PHRASE input") - Settings\' delete-my-account word input is a fifth, by name (Dec 1); live successor: S1 [delete-my-account successor]', pass: s1Now.pass === false && s1Now3.pass === true && s1Now3.word === 1 },
-    { name: 'PARKED (was "S2: the only sites that can turn the checker ON are ForwardOnlyEditor ... and JournalEntry.tsx") - #13 step 11 deletes JournalEntry.tsx; live successor: S2 [step 11 successor]', pass: s2Now === true },
+    // PARKED 2026-12-03 (CHAT 1, L35: the parked leg's copy of S2 still read s2Now, which the title templates' field (item 4, Fable Dec 3 9:01 am) makes false; red on 47146675869). The entry as it stood, verbatim:
+    // { name: 'PARKED (was "S2: the only sites that can turn the checker ON are ForwardOnlyEditor ... and JournalEntry.tsx") - #13 step 11 deletes JournalEntry.tsx; live successor: S2 [step 11 successor]', pass: s2Now === true },
+    { name: 'PARKED (was "S2: the only sites that can turn the checker ON are ForwardOnlyEditor ... and JournalEntry.tsx") - #13 step 11 deletes JournalEntry.tsx, and the title templates field is set aside by name; live successor: S2 [title-templates successor]', pass: s2v3(truthy) === true },
   ];
   for (const c of parked) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}`);
   // ---- PARKED - SUPERSEDED (#13 step 11, Fable Nov 5): this file now parks THREE checks - S1, its page-templates successor, and S2. Kept VERBATIM.
   //
   // console.log(`\nREVSPELL PARKED: ${parked.every((c) => c.pass) ? 'PASS' : 'FAIL'} (${parked.length} checks) - HARNESS_PARKED=1 armed; TWO parks: S1 (no hardcoded-off site at all) and its page-templates successor (only the Title Page sheet); the live successor is S1 [delete-for-good successor].`);
-  console.log(`\nREVSPELL PARKED: ${parked.every((c) => c.pass) ? 'PASS' : 'FAIL'} (${parked.length} checks) - HARNESS_PARKED=1 armed; THREE parks: S1 (no hardcoded-off site at all), its page-templates successor (only the Title Page sheet), and S2 (JournalEntry.tsx as a second host, deleted in #13 step 11); the live successors are S1 [delete-for-good successor] and S2 [step 11 successor].`);
+  // PARKED 2026-12-03 (the same: its last words named the step 11 successor). The line as it stood, verbatim:
+  // console.log(`\nREVSPELL PARKED: ${parked.every((c) => c.pass) ? 'PASS' : 'FAIL'} (${parked.length} checks) - HARNESS_PARKED=1 armed; THREE parks: S1 (no hardcoded-off site at all), its page-templates successor (only the Title Page sheet), and S2 (JournalEntry.tsx as a second host, deleted in #13 step 11); the live successors are S1 [delete-for-good successor] and S2 [step 11 successor].`);
+  console.log(`\nREVSPELL PARKED: ${parked.every((c) => c.pass) ? 'PASS' : 'FAIL'} (${parked.length} checks) - HARNESS_PARKED=1 armed; THREE parks: S1 (no hardcoded-off site at all), its page-templates successor (only the Title Page sheet), and S2 (JournalEntry.tsx as a second host, deleted in #13 step 11); the live successors are S1 [delete-for-good successor] and S2 [title-templates successor].`);
 }
 const pass = checks.every((c) => c.pass);
 // eslint-disable-next-line no-console

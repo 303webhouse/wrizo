@@ -15,7 +15,8 @@ import { wordCount } from '../store/wordCount';
 const fill = (s: string, vals: Record<string, string | number>): string => Object.entries(vals).reduce((acc, [k, v]) => acc.replace(`{${k}}`, String(v)), s);
 const num = (n: number): string => n.toLocaleString('en-US');
 
-export function PlainTracker({ text }: { text: string }) {
+// `end`: what a theme stands after the row (Flux's "+", flux3/FluxFoot.tsx)
+export function PlainTracker({ text, end }: { text: string; end?: React.ReactNode }) {
   const { t } = useDeskLexicon();
   const settings = useWritingSettings();
   const goal = useWritingGoal();
@@ -50,6 +51,7 @@ export function PlainTracker({ text }: { text: string }) {
         </span>
       )}
       {settings.timer && <span className="plain-tracker-time">{clock}</span>}
+      {end}
     </div>
   );
 }

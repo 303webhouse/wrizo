@@ -1,5 +1,5 @@
 /* NOMAD'S REORG CHROME, GENERATED. Do not edit: scripts/nomad-reorg-css.mjs writes this file from Machina's reorg sheets (22-reorg-rail.css, 23-reorg-top.css, 23-reorg-back.css, 18-desk-rail.css) and nomad-s2.mjs P1 fails if it drifts.
-   Layout and type only: Machina's scope is rewritten to Nomad's, and every border, shadow, outline and literal colour is dropped (Nomad has no boxes and its colours are its own tokens). 385 rules kept, 455 left behind. */
+   Layout and type only: Machina's scope is rewritten to Nomad's, and every border, shadow, outline and literal colour is dropped (Nomad has no boxes and its colours are its own tokens). 387 rules kept, 455 left behind. */
 /* ---- from 22-reorg-rail.css ---- */
 :root[data-nomad][data-theme='nomad'] .wz-reorg-where, :root[data-nomad][data-theme='nomad'] .wz-reorg-pins{ border-bottom: 0; padding-bottom: 6px; margin-bottom: 6px; }
 :root[data-nomad][data-theme='nomad'] .wz-reorg-where-item{ cursor: pointer; padding-top: 8px; }
@@ -142,7 +142,7 @@
 :root[data-nomad][data-theme='nomad'] .reorg-parts-list > li{ display: flex; flex-wrap: wrap; align-items: center; }
 :root[data-nomad][data-theme='nomad'] .reorg-parts-list > li > .reorg-parts-row{ flex: 1 1 0; width: auto; min-width: 0; padding-left: calc(12px + var(--part-level, 0) * 14px); }
 :root[data-nomad][data-theme='nomad'] .reorg-parts-list > li > .reorg-parts-row{ overflow: hidden; container: reorg-part-row / inline-size; }
-:root[data-nomad][data-theme='nomad'] .reorg-parts-list > li > .reorg-parts-row .reorg-parts-words{ flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:root[data-nomad][data-theme='nomad'] .reorg-parts-list > li > .reorg-parts-row .reorg-parts-words{ flex: 0 0 auto; white-space: nowrap; }
 :root[data-nomad][data-theme='nomad'] .reorg-parts-tag{ flex: none; display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; box-sizing: border-box; font-family: var(--font-chromeLabel, monospace); font-size: 9.5px; font-weight: 500; letter-spacing: .04em; }
 :root[data-nomad][data-theme='nomad'] :is(.reorg-parts-tag, .reorg-part-swatch)[data-colour]{ border: 0; }
 :root[data-nomad][data-theme='nomad'] :is(.reorg-parts-tag, .reorg-part-swatch)[data-colour='a']{ background: var(--reorg-tag-a-fill); color: var(--reorg-tag-a-ink); }
@@ -195,8 +195,10 @@
 :root[data-nomad][data-theme='nomad'] .reorg-search-hit{ display: block; width: 100%; padding: 5px 12px 5px 9px; border: 0; border-left: 0; background: none; font: inherit; font-size: 12.5px; line-height: 1.45; color: var(--text-hi); text-align: left; cursor: pointer; }
 :root[data-nomad][data-theme='nomad'] .reorg-search-hit:hover{ background: var(--ink-900); }
 :root[data-nomad][data-theme='nomad'] .reorg-search-hit[aria-current='true']{ background: var(--ink-900); }
+:root[data-nomad][data-theme='nomad'] .reorg-search-hit mark{ border-bottom: 0; }
 :root[data-nomad][data-theme='nomad'] :is(.reorg-search-more, .reorg-search-widen){ display: block; margin: 4px 12px; padding: 0; border: 0; background: none; font: inherit; font-size: 12px; color: var(--accent-rest); cursor: pointer; }
-:root[data-nomad][data-theme='nomad']{ --wz-search-hl: rgba(246, 236, 190, .6); --wz-search-hl-cur: rgba(232, 196, 92, .85); --wz-search-hl-cur-ink: #1C1C1C; }
+:root[data-nomad][data-theme='nomad']{ --wz-search-hl: #E8C45C; --wz-search-hl-ink: #1C1C1C; --wz-search-hl-cur: #E8C45C; --wz-search-hl-cur-ink: #1C1C1C; --wz-search-edge: #FFFFFF; }
+:root[data-nomad][data-theme='nomad'][data-page='light']{ --wz-search-hl: #7A5400; --wz-search-hl-ink: #FFFFFF; --wz-search-hl-cur: #7A5400; --wz-search-hl-cur-ink: #FFFFFF; --wz-search-edge: #1C1C1C; }
 :root[data-nomad][data-theme='nomad'] .reorg-parts-list > li{ position: relative; }
 :root[data-nomad][data-theme='nomad'] .reorg-parts-list > li[data-drop='no'] > .reorg-parts-row{ cursor: no-drop; }
 :root[data-nomad][data-theme='nomad'] .reorg-parts-droplabel{ position: absolute; z-index: 2; right: 6px; bottom: calc(100% - 6px); max-width: calc(100% - 12px); box-sizing: border-box; padding: 2px 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; pointer-events: none; font-family: var(--font-ui); font-size: 11px; color: var(--text-hi); background: var(--desk-ground); border: 0; }

@@ -45,7 +45,9 @@ const rgbOf = (c) => { const m = /rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)
 const lum = (c) => { const v = rgbOf(c); if (!v) return NaN; const [r, g, b] = v.map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
 const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
 const DOOR = '&reorglift=flux.top';
-const BASE = `/?arbor2=0&reorg=1&flux3=1${DOOR}`;
+// PARKED 2026-12-02 (POLISH, D12, the Workshop gate: the tab stands only on a device that opened ?workshop=1, Nick's yes Dec 1; store/workshopGate.ts). The line as it stood, verbatim; live successor below:
+// const BASE = `/?arbor2=0&reorg=1&flux3=1${DOOR}`;
+const BASE = `/?arbor2=0&reorg=1&workshop=1&flux3=1${DOOR}`;
 const CYAN = 'rgb(0, 194, 255)', ORANGE = 'rgb(255, 152, 0)', FIELD = 'rgb(95, 143, 149)';
 const SIGNALS = { a: ['[01]', 'rgb(0, 194, 255)'], b: ['[02]', 'rgb(183, 255, 60)'], c: ['[03]', 'rgb(255, 46, 151)'], d: ['[04]', 'rgb(231, 244, 241)'], e: ['[05]', 'rgb(127, 168, 160)'], f: ['[06]', 'rgb(58, 143, 165)'] };
 const PS = "{ margins: 'normal', lineSpacing: 1.6, pageNumbers: { on: false, placement: 'bottom-center' }, headers: { on: false, text: '' }, footers: { on: false, text: '' }";
@@ -123,7 +125,9 @@ await withHarness(async (app) => {
   const doc = await app.evalJs(TOP);
   // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: every theme's crumb reads Project / Page / "Section n of m" · name; Flux keeps its tag): the original, verbatim:
   // ok('T1 on Track 2 the bar reads FICTION ▸ THE MILL // [03] SECOND MORNING TRK 2/3, left to right', !!doc && JSON.stringify(doc.seq) === JSON.stringify(['FICTION', '▸', 'THE MILL', '//', '[03]', 'SECOND MORNING', 'TRK 2/3']), doc && doc.seq);
-  ok('T1 [successor] on Section 2 the bar reads FICTION / THE MILL / Section 2 of 3 [03] SECOND MORNING, left to right', !!doc && JSON.stringify(doc.seq) === JSON.stringify(['FICTION', '/', 'THE MILL', '/', 'Section 2 of 3', '[03]', 'SECOND MORNING']), doc && doc.seq);
+  // SUPERSEDED (Dec 2, Nick's notes A4: Flux's crumb counts short, "Sec 1/4"): the successor before this one, verbatim:
+  // ok('T1 [successor] on Section 2 the bar reads FICTION / THE MILL / Section 2 of 3 [03] SECOND MORNING, left to right', !!doc && JSON.stringify(doc.seq) === JSON.stringify(['FICTION', '/', 'THE MILL', '/', 'Section 2 of 3', '[03]', 'SECOND MORNING']), doc && doc.seq);
+  ok('T1 [successor 2] on Section 2 the bar reads FICTION / THE MILL / Sec 2/3 [03] SECOND MORNING, left to right', !!doc && JSON.stringify(doc.seq) === JSON.stringify(['FICTION', '/', 'THE MILL', '/', 'Sec 2/3', '[03]', 'SECOND MORNING']), doc && doc.seq);
   ok('T2 the three names are letter-spaced capitals and no bare buttons, and the bar holds one row', t2(doc), doc && { names: doc.names.map((n) => [n.id, n.tt, n.ls, n.bg, n.border]), bar: doc.bar, search: doc.search, namesBox: doc.namesBox });
   const faced = doc && doc.names.length ? { ...doc, names: doc.names.map((n, i) => (i === 0 ? { ...n, bg: 'rgb(239, 239, 239)', border: '2px' } : n)) } : null;
   ok('MUT-T2 the same reading with a browser button face on a name turns T2\'s test red', !!faced && !t2(faced), faced && faced.names[0].bg);

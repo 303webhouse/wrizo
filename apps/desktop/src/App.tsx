@@ -34,9 +34,10 @@ import { WritingSessionProvider, useWritingSession } from './components/WritingS
 import { clearAllTalk } from './store/tutorTalk';
 import { subscribe, resetLocalData, getOrCreateSystemBoard, countDirtyRecords, getDirtyRecords } from './store/persistence';
 import { apiMe, apiLogout, type AuthUser } from './store/api';
-import { setCurrentUser } from './store/currentUser';
+import { setCurrentUser, getCurrentUser } from './store/currentUser';
 import { installBeforeUnloadGuard } from './store/beforeUnloadGuard';
 import { startSync, stopSync, syncOnce, clearLastSyncAt, getRejectedRecords } from './store/sync';
+import { startFiles, waitingFilesAfterSending, dropWaitingFiles } from './store/files';
 import { forgetThemeUnlock } from './store/themeUnlock';
 import { useDeskFrameMounted } from './store/deskFrameActive';
 import { useFirstRunGateActive } from './store/firstRunGateActive';
@@ -51,6 +52,7 @@ import { clearLastPlace } from './store/lastPlace';
 import { SyncIndicator, FullscreenToggle } from './components/ChromeControls';
 import { WalkHost } from './reorg/walk/WalkHost';
 import { PresetArrivalHost } from './reorg/PresetArrival';
+import { Boundary, Fault } from './components/Boundary';
 
 // B1 S5 — the old Journal module surface (pages/Journal.tsx, the list/home
 // experience) RETIRES here, the same day its replacement ships
@@ -164,6 +166,8 @@ function GlobalHeader({ onLogout, authed }: { onLogout: () => void; authed: bool
       data-chrome-receded={isWriting ? 'true' : 'false'}
       // Flux, with a desk on screen, stands this at the foot of its rail (flux3/flux-chrome.css; Nick, Nov 30, the review plan section 5); no other theme gets the mark
       data-flux-corner={deskFrameActive && theme === 'flux' ? 'true' : undefined}
+      // the words stand in the corner themselves (no desk frame, so no "..."): Arbor and Machina then leave their top bar below them (arbor2/chrome.ts, machina2/chrome.ts)
+      data-corner-inline={deskFrameActive ? undefined : 'true'}
       style={{
         position: 'fixed', top: 0, right: 0, zIndex: 50,
         display: 'flex', alignItems: 'center', gap: '0.75rem',
@@ -269,6 +273,7 @@ export function App() {
         setCurrentUser(user);
         setAuthState('authed');
         void startSync();
+        startFiles();   // the file store: what waited on this device goes up (store/files.ts)
       } else {
         setAuthState('anon');
       }
@@ -284,6 +289,7 @@ export function App() {
     setCurrentUser(user);
     setAuthState('authed');
     void startSync();
+    startFiles();
   };
 
   // LOGOUT SAFETY — never wipe this device while the account is missing writing. One last push is tried; if ANY record
@@ -303,15 +309,19 @@ export function App() {
       flushAll();
       if (force !== true) {
         const attempt = await attemptSignOut(() => syncOnce(), countDirtyRecords);
+        // a file still waiting to upload is unsaved work like any other (the file store)
+        const waiting = await waitingFilesAfterSending();
         if (attempt.kind === 'blocked') {
           // Names the records the account refused, and only those that are still unsaved.
           const dirtyIds = new Set(Object.values(getDirtyRecords()).flat().map((r) => (r as { id: string }).id));
           showLogoutBlock({
-            count: attempt.count,
+            count: attempt.count + waiting,
             rejectedTitles: getRejectedRecords().filter((r) => dirtyIds.has(r.id)).map((r) => r.title),
           });
           return;
         }
+        // every word is saved but a file is not: the same refusal
+        if (waiting > 0) { showLogoutBlock({ count: waiting, rejectedTitles: [] }); return; }
       }
       clearLogoutBlock();
       // Capped (~5 s): a hung server logout must not leave "Signing out…" up. On a timeout the sign-out finishes on
@@ -323,7 +333,9 @@ export function App() {
       window.location.hash = '#/';
       stopSync();
       clearLastSyncAt();
+      const leaving = getCurrentUser()?.id;
       resetLocalData();
+      await dropWaitingFiles(leaving).catch(() => {});   // her files that never went up leave with her, as her unsaved words do
       clearAllTalk();   // the Tutor's general talk (held in memory, never written) goes with her
       forgetThemeUnlock();   // #132: one account's open themes are never shown to the next
       setCurrentUser(null);
@@ -397,6 +409,9 @@ export function App() {
         {/* B10.1 - the stale-client banner: App level, every route and auth state; a portal, so it displaces nothing. */}
         <StaleClientBanner />
         <AppMain>
+        {/* a part that cannot be drawn takes only its own place: the shell stays (components/Boundary.tsx; each menu has its own in DeskFrame) */}
+        <Boundary part="page">
+        <Fault part="page" />
         <Routes>
         <Route path="/" element={<Arrival authState={authState} onAuthed={handleAuthed} />} />
         <Route path="/drawers" element={<DrawersPage />} />
@@ -420,6 +435,7 @@ export function App() {
         <Route path="/page/new" element={<UnbornPage />} />
         <Route path="/page/:id" element={<PageEditor />} />
         </Routes>
+        </Boundary>
         </AppMain>
         {/* the Guide's walk and its way-back chip: beside the routes, never around them (reorg/walk/WalkHost.tsx) */}
         <WalkHost />

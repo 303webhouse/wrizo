@@ -21,6 +21,13 @@ export type DeskTermId =
   | 'inkEraser' | 'inkWalnut' | 'inkIron' | 'inkOxblood' | 'inkSea'
   // VISUAL 1a.1: the INK tab's face and Studio (ink/InkTab.tsx); plain words in all three themes until Nick and the Wrizors choose (VISUAL's ruling log, Nov 23)
   | 'inkBrush' | 'inkSizeSmaller' | 'inkSizeLarger' | 'inkStudio' | 'inkGroupDraw' | 'inkRowBrushes' | 'inkRowColour' | 'inkSize' | 'inkSeeThrough' | 'inkLastColour' | 'inkDrawOnBoard' | 'inkLoadFail' | 'inkRetry'
+  // VISUAL 1b.3: Select (a tool in the INK tab; Copy and Delete stand by what it caught)
+  | 'inkSelect' | 'inkSelectBox' | 'inkSelectLoop' | 'inkSelectCopy' | 'inkSelectDelete' | 'inkUndoStroke' | 'inkRedoStroke'
+  | 'inkRowShapes' | 'inkShapeLine' | 'inkShapeArrow' | 'inkShapeBox' | 'inkShapeCircle'
+  | 'inkRowSheets' | 'inkSheetPage' | 'inkSheetFrame' | 'inkSheetSpread' | 'inkSheetNotes' | 'boardSheetOpen'
+  | 'inkRowFrames' | 'inkFrameDraw' | 'inkFrameFree' | 'inkFrameCut' | 'inkFrameGutter' | 'inkGutterNarrow' | 'inkGutterMedium' | 'inkGutterWide'
+  | 'inkRowLettering' | 'inkLetterText' | 'inkLetterSpeech' | 'inkLetterThought' | 'inkLetterCaption' | 'inkLetterSound' | 'inkLetterLabel' | 'inkLetterUpright' | 'inkLetterWords' | 'inkLetterDone'
+  | 'inkExport' | 'inkExportShown' | 'inkExportWhite' | 'inkExportClear' | 'inkExportPng' | 'inkExportPdf'
   // CD1 S2/S6 — the sliver's goal block (components/Sliver.tsx's foot). The
   // sliver's own keyboard shortcut (Ctrl/Cmd+/, SLIVER_SHORTCUT_LABEL in
   // that file) is a chord constant, not user-facing prose, so it does NOT
@@ -109,7 +116,7 @@ export type DeskTermId =
   // FLUX3 S1 - the Schema's node records and readouts (src/flux3/, behind ?flux3=1): new words only, no rename; TOOLS' lexicon pass sets their values
   | 'flux3LinkOne' | 'flux3LinkMany' | 'flux3ChecksumOk' | 'flux3TheatreHuman' | 'flux3TheatreInk' | 'flux3ReadLevel' | 'flux3ReadZoom' | 'flux3ZoomReset' | 'flux3ReadLast' | 'flux3KindPreset'
   // FLUX3 S2 - the Schema's Stack and hologram (src/flux3/FluxStack.tsx, behind ?flux3=1): the Stack button's word and the level readout's two words
-  | 'flux3ViewStack' | 'flux3ViewHologram' | 'flux3WordOne' | 'flux3WordMany' | 'flux3BlockOne' | 'flux3BlockMany' | 'flux3PortConnectAnother' | 'flux3PortDisconnect' | 'flux3Checkpoint' | 'themeNotYet' | 'themeNomadNotYet' | 'themeVolantNotYet' | 'themeRunClosed'
+  | 'flux3ViewStack' | 'flux3ViewHologram' | 'flux3WordOne' | 'flux3WordMany' | 'flux3BlockOne' | 'flux3BlockMany' | 'flux3PortConnectAnother' | 'flux3PortDisconnect' | 'flux3Checkpoint' | 'themeNotYet' | 'themeNomadNotYet' | 'themeVolantNotYet' | 'themeRunClosed' | 'themeFluxSitting' | 'themeFluxForGood'
   // THE FIRST-OPEN CHOOSER (flourish-v3 §4)
   | 'chooserHead' | 'chooserBody' | 'chooserStart' | 'chooserReward' | 'chooserGate' | 'chooserMore' | 'chooserFluxAt' | 'gateInstruction'
   // THE REORG'S RAIL (src/reorg/, behind ?reorg=1 in Machina): new words only, no rename; the rail mounts in Machina alone, so each reads its Machina word
@@ -129,7 +136,7 @@ export type DeskTermId =
   // PUBLISHING AS A VIEW (src/reorg/PublishView.tsx, behind ?reorg=1 in Machina)
   | 'reorgPubLabel' | 'reorgPubBack' | 'reorgPubEmptyPart' | 'reorgPubTick' | 'reorgPubCount' | 'reorgPubAll' | 'reorgPubNone' | 'reorgPubMd' | 'reorgPubTxt'
   | 'reorgPartsNew' | 'reorgPartsSplit' | 'reorgPartsNewNo' | 'reorgPartsSplitCaret' | 'reorgPartsSplitNo' | 'reorgPartsSplitDone' | 'reorgPartJoinCarries' | 'reorgPartJoinScript' | 'reorgPartJoinNo' | 'reorgPartsJoinDone' | 'reorgPartsUndo' | 'reorgPartsUndone' | 'reorgPartsUndoNo' | 'reorgPartMore' | 'reorgPartMenu' | 'reorgPartUp' | 'reorgPartDown' | 'reorgPartIn' | 'reorgPartOut' | 'reorgPartJoin' | 'reorgPartColour' | 'reorgPartColourNone' | 'reorgColourHead' | 'reorgColourScheme' | 'reorgSchemeDefault' | 'reorgSchemeMuted' | 'reorgSchemeVivid' | 'reorgSchemeLine' | 'reorgColourThisPart' | 'reorgColourCustom' | 'reorgColourHex' | 'reorgColourUse' | 'reorgColourOpen'
-  | 'reorgPubCopyText' | 'reorgPubCopyFormatted' | 'reorgPubExport' | 'reorgPubHtml' | 'reorgPubFrozen' | 'reorgPubOnePart' | 'reorgPubPartsHint' | 'reorgPubPartsLabel' | 'reorgPubUp' | 'reorgPubDown'
+  | 'reorgPubCopyText' | 'reorgPubCopyFormatted' | 'reorgPubExport' | 'reorgPubHtml' | 'reorgPubWord' | 'reorgPubPdf' | 'reorgPubFrozen' | 'reorgPubOnePart' | 'reorgPubPartsHint' | 'reorgPubPartsLabel' | 'reorgPubUp' | 'reorgPubDown'
   // THE REORG'S BACK MENU (src/reorg/backMenu/, behind ?reorg=1 in Machina): new words only; the tab row reads PLAN, ASSETS (drawerLinks), FEEDBACK (tutorTabTutor)
   | 'reorgBackPlan' | 'reorgBackTabsLabel'
   // BEFORE YOU EXPORT (src/reorg/BeforeExport.tsx: the Back menu's tab while the publishing sheet is open)
@@ -207,14 +214,18 @@ export type DeskTermId =
   | 'samePageElsewhere' | 'samePageKeptBoth'
   // TRUST T2: Settings' "Download everything" and what it says while it works
   | 'settingsDownloadAll' | 'settingsDownloadAllNote' | 'settingsDownloadBusy' | 'settingsDownloadDone' | 'settingsDownloadFailed' | 'settingsDeleteFailed'
+  // TUTOR-B (B3 part 2; Fable, Dec 2, 11:14 pm): "Recently saved" under the Tutor's answer, and its line about Search
+  | 'tutorRecentTitle' | 'tutorRecentSearch'
   // TRUST T1: the quiet "Saving…" and "Saved" beside the sync notice
   | 'syncSaving' | 'syncSaved'
   // TRUST T3: Settings' "Delete my account"
   | 'settingsDeleteAccount' | 'settingsDeleteWhat' | 'settingsDeleteKeep' | 'settingsDeleteBusy'
   // TUTOR-B D6 (PANEL, Nick, Dec 1, 2:10 pm): Settings' "No AI" switch
-  | 'settingsNoAi' | 'settingsNoAiNote' | 'settingsRailNames'
+  | 'settingsNoAi' | 'settingsNoAiNote' | 'settingsRailNames' | 'backBoxTo' | 'backBoxLast' | 'backBoxBoard'
   // TUTOR-B (Nick, Dec 1, 3:26 pm; Fable, Dec 2, 5:03 am): the AI's history, kept feedback and saving a talk
   | 'tutorKeptMark' | 'tutorKeptDelete' | 'tutorSaveTalk' | 'tutorSaveToPlan' | 'tutorSaveToSources' | 'tutorSavedNote' | 'tutorYouName'
+  // TUTOR-B (Fable, Dec 2, 2:15 am): the "how this was written" note and its preview
+  | 'howWrittenTitle' | 'howWrittenStarted' | 'howWrittenImported' | 'howWrittenChanged' | 'howWrittenSittings' | 'howWrittenStruck' | 'howWrittenOwn' | 'howWrittenLimit' | 'howWrittenOwnAsk' | 'howWrittenClose'
   | 'settingsAskBeforeDelete' | 'toastCardDeleted' | 'toastCardRestored' | 'trashCardBadge'
   // the Grafts / Links tab: the selected card's connections, each with an X that asks first [deskLexicon §6]
   | 'linksRemoveTitle' | 'linksRemoveAria' | 'linksKindPage' | 'linksKindBoard' | 'linksKindCard'
@@ -647,6 +658,7 @@ export type DeskTermId =
   | 'sessionTears' | 'sessionTearsHint'
   | 'themesCustomize' | 'themesDfAbout' | 'themesDfHead' | 'themesDfArbor' | 'themesDfFlux' | 'themesDfMachina' | 'themesDfStays' | 'themesPergolaShadow' | 'themesPergolaShadowHint' | 'themesLeaves' | 'themesLeavesHint' | 'themesRhizome' | 'themesRhizomeHint' | 'themesGlitch' | 'themesGlitchHint' | 'themesFlickerHint' | 'themesTearsHint' | 'themesGround' | 'themesGroundHint' | 'themesHologram' | 'themesHologramHint' | 'themesGrid' | 'themesGridHint' | 'themesShade' | 'themesShadeCool' | 'themesShadeWarm' | 'themesRunStrip' | 'themesRunStripHint' | 'themesTabs' | 'themesPagePick' | 'themesAccent' | 'themesGarden' | 'themesOlive' | 'themesBlue' | 'themesCream' | 'themesWhite' | 'themesParchment' | 'themesHoney' | 'themesTaupe' | 'themesNavy' | 'themesBlack' | 'themesPale' | 'themesSteel' | 'themesSand' | 'themesSage' | 'themesIvory' | 'themesSlate' | 'themesOwn' | 'themesOwnPick' | 'themesMovedPage' | 'themesMoved' | 'themesPageTaken' | 'themesAsSet' | 'themesGlow' | 'themesCyan' | 'themesPink' | 'themesMint'
   | 'themesDfNomad' | 'themesHorizon' | 'themesHorizonHint' | 'themesEmber' | 'themesEmberHint'
+  | 'themesSky' | 'themesSkyHint' | 'themesCalm' | 'themesCalmHint' | 'themesCalmPointer' | 'themesCalmGoal' | 'themesLastGoal' | 'themesLastGoalHint' | 'themesLookUp' | 'themesClearEach' | 'themesClearEachHint' | 'themesClearSky' | 'themesClearSkyHint' | 'themesClearSkyDo' | 'themesClearSkyUndo'
   | 'progressStyleLabel' | 'progressStyleBar' | 'progressStyleRhizome' | 'progressDrawer'
   // the Recede-depth and Timer rows' own words, out of inline strings so a theme can name them [deskLexicon §18]
   | 'timerLabel'
@@ -699,6 +711,8 @@ export type DeskTermId =
   // TOOLS #9 - MACHINA STEP (m1-m4): the readout row above the Block, the keys hint under it, the Plans row's kind word, the "?" box's example label. Canonical English; only Machina draws them.
   | 'walkReadoutAgenda' | 'walkReadoutPlan' | 'walkBlockOf' | 'walkKeysHint' | 'deckFactKind' | 'deckStepHelpEg'
   | 'boardPageDoor' | 'boardPlanFlag' | 'pagePlanDoor' | 'pageEscHint'
+  | 'pageInkAway'
+  | 'partNotDrawn' | 'partWordsSaved' | 'partToPages'
   | 'boardLaneDefault' | 'boardStoryboardEmpty' | 'boardOutlineEmpty'
   | 'boardPairWithPage'
   | 'boardRenameLabel'
@@ -898,6 +912,14 @@ export type DeskTermId =
   | 'guideWalkSkip'
   | 'guideWalkChip'
   | 'guideProjQWhat' | 'guideProjHead' | 'guideProjAnsColumnBlog' | 'guideProjAnsCollection' | 'guideProjAnsBook' | 'guideProjAnsGrantPitch' | 'guideProjAnsWorkProject' | 'guideProjAnsGame' | 'guideProjHintWorldbuilding' | 'guideProjHintResearch' | 'guideProjHintColumnBlog' | 'guideProjHintClass' | 'guideProjHintSerial' | 'guideProjHintCollection' | 'guideProjQForWhat' | 'guideProjQWhich' | 'guideProjQTaking' | 'guideProjQKind' | 'guideProjQOfWhat' | 'guideProjAnsPaper' | 'guideProjAnsReporting' | 'guideProjAnsGathering' | 'guideProjAnsColumn' | 'guideProjAnsTaking' | 'guideProjAnsTeaching' | 'guideProjAnsWebSerial' | 'guideProjAnsTvSeries' | 'guideProjAnsShow' | 'guideProjAnsArt' | 'guideProjAnsPoems' | 'guideProjAnsStories' | 'guideProjAnsEssays' | 'guideProjAnsNonfiction' | 'guideProjAnsPictureBook' | 'guideProjAnsBusinessProposal' | 'guideProjAnsBookProposal' | 'guideProjAnsJobSearch' | 'guideProjAnsProjectRun' | 'guideProjAnsProductLaunch' | 'guideProjAnsVideoGame' | 'guideProjAnsTabletop' | 'guideProjWorldbuilding' | 'guideProjResearch' | 'guideProjResearchPaper' | 'guideProjThesis' | 'guideProjBlog' | 'guideProjNewsletter' | 'guideProjClass' | 'guideProjSerial' | 'guideProjBookSeries' | 'guideProjArtCollection' | 'guideProjNovel' | 'guideProjMemoir' | 'guideProjScreenplay' | 'guideProjGrant' | 'guideProjWhyWorldbuilding' | 'guideProjWhyResearch' | 'guideProjWhyResearchPaper' | 'guideProjWhyThesis' | 'guideProjWhyBlog' | 'guideProjWhyNewsletter' | 'guideProjWhyClass' | 'guideProjWhySerial' | 'guideProjWhyBookSeries' | 'guideProjWhyArtCollection' | 'guideProjWhyNovel' | 'guideProjWhyMemoir' | 'guideProjWhyScreenplay' | 'guideProjWhyGrant' | 'guideProjPageWorldBible' | 'guideProjPageNotes' | 'guideProjPagePost' | 'guideProjPageIssue' | 'guideProjPageAssignment' | 'guideProjPageClassNotes' | 'guideProjPageEpisode' | 'guideProjPageStoryBible' | 'guideProjPageBookOne' | 'guideProjPageStatement' | 'guideProjPageListOfWorks' | 'guideProjPageFeature' | 'guideProjBoardWorldbuilding' | 'guideProjBoardCharacterStudy' | 'guideProjBoardTimeline' | 'guideProjBoardNarrow' | 'guideProjBoardClippings' | 'guideProjBoardLiteratureMap' | 'guideProjBoardThesis' | 'guideProjBoardStoryIdeas' | 'guideProjBoardHandouts' | 'guideProjBoardSeriesArc' | 'guideProjBoardPieces' | 'guideProjBoardSketches' | 'guideProjBoardFifteenBeats' | 'guideProjBoardMemoryMap' | 'guideProjBoardGrant' | 'guideProjBoardFunder' | 'guideProjEmpty' | 'guideProjEmptyLine' | 'guideProjCardLong' | 'guideProjCardLongQ' | 'guideProjCardEpisode' | 'guideProjCardBook' | 'guideProjCardTurnQ' | 'guideProjCardIdea' | 'guideProjCardIdeaQ' | 'guideWalkOpenPlan'
+  | 'templGroup' | 'templManuscript' | 'templBookTitle' | 'templReportCover' | 'templCustom'
+  | 'templApaStudent' | 'templApaPro' | 'templChicago' | 'templMla' | 'templShow'
+  | 'templFTitle' | 'templFSubtitle' | 'templFAuthor' | 'templFName' | 'templFAffiliation'
+  | 'templFCourse' | 'templFInstructor' | 'templFDate' | 'templFOrganization' | 'templFNote'
+  | 'refsTitle' | 'refsTyping' | 'refsPick' | 'refsPaste' | 'refsRead'
+  | 'refsNone' | 'refsAsTyped' | 'refsCheck' | 'refsAdd' | 'refsCancel'
+  | 'refsBoard' | 'refsFAuthors' | 'refsFYear' | 'refsFTitle' | 'refsFContainer'
+  | 'refsFPublisher' | 'refsTooBig'
   | 'guideProjPageColumn' | 'guideProjPageSyllabus' | 'guideProjPageWeek' | 'guideProjPagePilot'
   | 'guideProjPageSampleChapter' | 'guideProjBoardSourceMap' | 'guideProjBoardFactCheck' | 'guideProjBoardCollectionOrder'
   | 'guideProjBoardImageBank' | 'guideProjBoardFromMyPages' | 'guideProjBoardInterviewNotes' | 'guideProjBoardBusinessProposal'
@@ -1028,6 +1050,10 @@ export type DeskTermId =
   // THE COMPANION (MOBILE-B)
   | 'mobileDesk'
   | 'mobileOnDesk'
+  | 'mobileWrite'
+  | 'mobileDone'
+  | 'mobileSketch' | 'mobilePhoto' | 'mobileAddPhoto' | 'mobileRemovePhoto' | 'mobilePhotoUnreadable' | 'mobilePhotoFailed' | 'mobilePhotoFull'
+  | 'mobileUndo'
   | 'mobileLibrary'
   | 'mobileDocs'
   | 'mobileProjects'

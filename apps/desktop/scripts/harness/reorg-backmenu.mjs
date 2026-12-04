@@ -179,8 +179,11 @@ await withHarness(async (app) => {
   const kinds = await app.evalJs(BYKIND);
   const shapeK = (ks) => JSON.stringify(ks.map((g) => [g[0], g[1], g[2]]));
   const want = JSON.stringify([['boards', ['bm-x', 'bm-y'], []], ['cards', [], ['Alpha', 'Beta', 'Gamma', 'Xcard one']], ['linked', [], ['A linked doc']]]);
-  ok("A1-S [successor] Sources lists by kind: Boards (X board and Y board, never the Plan Board), then the cards (the Plan Board's three in order, then X's linked card), then the linked Page; kinds in Machina's words; each board has its Open",
-    Array.isArray(kinds) && shapeK(kinds) === want && kinds[1][3].every((w) => w === 'Block') && kinds[2][3][0] === 'Page' && kinds[0][4] === true, JSON.stringify(kinds));
+  // PARKED 2026-12-03 (POLISH, item 5, C5: a card is a Card in every theme with the one set on; Nick, Dec 2; Fable, Dec 2, 4:17 pm). The lines as they stood, verbatim; live successor below:
+  // ok("A1-S [successor] Sources lists by kind: Boards (X board and Y board, never the Plan Board), then the cards (the Plan Board's three in order, then X's linked card), then the linked Page; kinds in Machina's words; each board has its Open",
+  // Array.isArray(kinds) && shapeK(kinds) === want && kinds[1][3].every((w) => w === 'Block') && kinds[2][3][0] === 'Page' && kinds[0][4] === true, JSON.stringify(kinds));
+  ok("A1-S [successor 2] Sources lists by kind: Boards (X board and Y board, never the Plan Board), then the cards (the Plan Board's three in order, then X's linked card), then the linked Page; a card's kind said as Card; each board has its Open",
+    Array.isArray(kinds) && shapeK(kinds) === want && kinds[1][3].every((w) => w === 'Card') && kinds[2][3][0] === 'Page' && kinds[0][4] === true, JSON.stringify(kinds));
   const mutated = Array.isArray(kinds) && kinds.length ? [[kinds[0][0], ['bm-own', ...kinds[0][1]], kinds[0][2]], ...kinds.slice(1)] : [];
   ok("A1-M-S [successor] the same read with the Plan Board listed under Boards goes red (the mutant is read by A1-S's own predicate)", Array.isArray(kinds) && shapeK(mutated) !== want, shapeK(mutated));
 
@@ -343,14 +346,19 @@ await withHarness(async (app) => {
     !!sp.page && !!pageBefore && sp.page[1] === pageBefore[1] && sp.page[2] === pageBefore[2] && sp.page[3] === pageBefore[3] && Math.abs(sideMid - wantMid) <= 1.5 && sp.stageMark === 'true', JSON.stringify({ before: pageBefore, page: sp.page, sideMid, wantMid }));
   ok("SP3: both menus are off in a split (hidden, not closed): the Tutor's and the Tools' anchors are not visible", sp.tutorGrip === 'hidden' && sp.sliverGrip === 'hidden', JSON.stringify({ t: sp.tutorGrip, s: sp.sliverGrip }));
   const body = await app.evalJs("document.querySelector('.wz-split-asset .wz-link-dock-title')?.textContent + '|' + document.querySelector('.wz-split-asset .wz-link-dock-kind')?.textContent");
-  ok("SP4: the asset is read in its side: the Block's name, and its kind in Machina's word", body === 'Xcard one|Block', body);
+  // PARKED 2026-12-03 (POLISH, item 5, C5: a card is a Card in every theme with the one set on; Nick, Dec 2; Fable, Dec 2, 4:17 pm). The lines as they stood, verbatim; live successor below:
+  // ok("SP4: the asset is read in its side: the Block's name, and its kind in Machina's word", body === 'Xcard one|Block', body);
+  ok("SP4 [successor] the asset is read in its side: the card's name, and its kind as Card", body === 'Xcard one|Card', body);
   // the grip: a key moves it 16 px and the width is kept
   await app.evalJs("document.querySelector('.wz-split-asset [role=separator]')?.focus()");
   await app.evalJs("document.querySelector('.wz-split-asset [role=separator]')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))"); await sleep(600);
   const moved = await app.evalJs(GEO);
   const savedPrefs = await app.evalJs("localStorage.getItem('wrizo-reorg-prefs')");
-  ok('SP5: the grip moves 16 px on an arrow key (the page re-centres in its side, size unchanged) and the width is kept in the prefs record { split: { side: "right", width } }',
-    !!moved.asset && Math.abs(moved.asset[0] - (aLeft + 16)) <= 1 && moved.page[2] === sp.page[2] && /"split":\{"side":"right","width":0\.\d+/.test(savedPrefs || '') && prefsBefore === null, JSON.stringify({ moved, savedPrefs, prefsBefore }));
+  // SUPERSEDED (MOBILE step 3; Nick, Dec 3: "A: follow my desk": the desk saves her theme to the same preference record as `deskTheme`, so the record may already stand before the first split; what SP5 guarded is that no split width was in it): the original, verbatim:
+  // ok('SP5: the grip moves 16 px on an arrow key (the page re-centres in its side, size unchanged) and the width is kept in the prefs record { split: { side: "right", width } }',
+  //   !!moved.asset && Math.abs(moved.asset[0] - (aLeft + 16)) <= 1 && moved.page[2] === sp.page[2] && /"split":\{"side":"right","width":0\.\d+/.test(savedPrefs || '') && prefsBefore === null, JSON.stringify({ moved, savedPrefs, prefsBefore }));
+  ok('SP5-S [successor]: the grip moves 16 px on an arrow key (the page re-centres in its side, size unchanged) and the width, not there before, is kept in the prefs record { split: { side: "right", width } }',
+    !!moved.asset && Math.abs(moved.asset[0] - (aLeft + 16)) <= 1 && moved.page[2] === sp.page[2] && /"split":\{"side":"right","width":0\.\d+/.test(savedPrefs || '') && !/"split"/.test(prefsBefore || ''), JSON.stringify({ moved, savedPrefs, prefsBefore }));
   // close: the page is where it was; the menus are as she left them (the drawer open on ASSETS)
   await click(app, '[data-split-close]'); await sleep(900);
   const back = await app.evalJs(GEO);

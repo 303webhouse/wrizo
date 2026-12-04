@@ -1,0 +1,4 @@
+﻿POST /auth/logout (no session) -> 204 | Clear-Site-Data: "cache" | expected 204 and "cache"
+GET /api/file/<id> (signed out) -> 401 (expected 401)
+DELETE /api/file/<id> (signed out) -> 401 (expected 401)
+PUT /api/file/<id> (signed out) -> 401 (expected 401)

@@ -60,7 +60,9 @@ await withHarness(async (app) => {
     return true;
   })()`);
 
-  await app.evalJs("history.replaceState(null, '', '/?reorg=1#/'); null");
+  // PARKED 2026-12-02 (POLISH, D12, the Workshop gate: the tab stands only on a device that opened ?workshop=1, Nick's yes Dec 1; store/workshopGate.ts). The line as it stood, verbatim; live successor below:
+  // await app.evalJs("history.replaceState(null, '', '/?reorg=1#/'); null");
+  await app.evalJs("history.replaceState(null, '', '/?reorg=1&workshop=1#/'); null");
   await app.reload();
   await app.waitFor("!!window.wrizoDeskLexicon", { label: 'the lexicon seam' });
   const ruled = await app.evalJs("({ root: ['plateau', 'flux', 'machina'].map((th) => window.wrizoDeskLexicon.t('placeRootName', th)), splash: window.wrizoDeskLexicon.t('splashLoading4', 'flux') })");
@@ -83,7 +85,10 @@ await withHarness(async (app) => {
     ok(`MODES [${name}]: ${MODES.join(' · ')}, then the Boards switch last`, same(modes, MODES) && door.length === 1 && /^Boards\b/.test(door[0]) && last === true, { modes, door, last });
 
     const crumb = await app.evalJs(words('.reorg-top-names'));
-    ok(`CRUMB [${name}]: Project / Page / Section n of N`, /^Grants\s*\/\s*Budget\s*\/\s*Section 2 of 2\b/.test(crumb[0] || ''), { crumb });
+    // SUPERSEDED for Flux (Nick's Dec 2 notes, A4: Flux's crumb counts short, "Sec 1/4"; Arbor and Machina keep the sentence): the original, verbatim:
+    // ok(`CRUMB [${name}]: Project / Page / Section n of N`, /^Grants\s*\/\s*Budget\s*\/\s*Section 2 of 2\b/.test(crumb[0] || ''), { crumb });
+    const part = name === 'Flux' ? 'Sec 2/2' : 'Section 2 of 2';
+    ok(`CRUMB [${name}] [successor]: Project / Page / ${part}`, new RegExp(`^Grants\\s*/\\s*Budget\\s*/\\s*${part}(?![\\d/])`).test(crumb[0] || ''), { crumb });
 
     await press(app, '.wz-sliver[data-open="false"] .wz-sliver-grip');
     await sleep(700);

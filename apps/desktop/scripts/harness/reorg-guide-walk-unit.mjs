@@ -293,7 +293,9 @@ function suite(src) {
       fresh: h.includes("=== 'script' ? 'screenplay' : null, true));") && pp.includes('inText = false): string {') && pp.includes('openText: inText'),
       address: u.includes("if (d.openText) q.set('in', 'text');") && u.includes("openText: q.get('in') === 'text',"),
       born: /if \(d\.openText && born\.pageType !== 'script'\) \{ try \{ localStorage\.setItem\(`wrizo-mode-page-\$\{born\.id\}`, 'drafting'\)/.test(u),
-      editor: pe.includes("!unborn?.descriptor.openText && (entry?.pageType === 'manuscript'") && pe.includes('window.addEventListener(OPEN_IN_TEXT, onText);'),
+      // PARKED, NOT DELETED (FIX B2; Nick and Fable, Dec 2): a Page opened from a menu or list opens in Draft, never in Free Write. The old line, verbatim, then the successor. (B2 asks the unborn page only, so the source text lost its "?")
+      //>  editor: pe.includes("!unborn?.descriptor.openText && (entry?.pageType === 'manuscript'") && pe.includes('window.addEventListener(OPEN_IN_TEXT, onText);'),
+      editor: pe.includes("!unborn.descriptor.openText && (entry?.pageType === 'manuscript'") && pe.includes('window.addEventListener(OPEN_IN_TEXT, onText);'),
       mark: st.includes("localStorage.setItem(`wrizo-mode-page-${pageId}`, 'drafting')") && st.includes('window.dispatchEvent(new CustomEvent(OPEN_IN_TEXT, { detail: pageId }));'),
       // SUPERSEDED (#151; Nick, Nov 28, 1:47 pm: the Plan tab's "→ Part" opens Text too, the same rule and path as #146). The original, verbatim:
       // planTabAsItWas: bp.includes("=== 'script' ? 'screenplay' : null));"),
@@ -344,7 +346,9 @@ MUTANTS.push(
   ['the Plan tab sends a new Part to Free Write',       'TEXT', sub('reorg/backMenu/BackPlan.tsx', "null, true));", "null));")],
   ['the Plan tab leaves an old Part in Free Write',     'TEXT', sub('reorg/backMenu/BackPlan.tsx', 'openInText(have.id);', '')],
   ['a new Part forgets Text after a reload', 'TEXT', sub('store/unbornPage.ts', "if (d.openText && born.pageType !== 'script')", "if (false)")],
-  ['the editor opens the door in Free Write', 'TEXT', sub('pages/PageEditor.tsx', '!unborn?.descriptor.openText && (', '(')],
+  // PARKED, NOT DELETED (FIX B2; Nick and Fable, Dec 2): a Page opened from a menu or list opens in Draft, never in Free Write. The old line, verbatim, then the successor. (the same source text)
+  //>  ['the editor opens the door in Free Write', 'TEXT', sub('pages/PageEditor.tsx', '!unborn?.descriptor.openText && (', '(')],
+  ['the editor opens the door in Free Write', 'TEXT', sub('pages/PageEditor.tsx', '!unborn.descriptor.openText && (', '(')],
   ['the chip is lost on a new Part', 'BACK', sub('reorg/walk/WalkHost.tsx', ' || (newInDoc && newInDoc === docOfPage(left))', '')],
 );
 

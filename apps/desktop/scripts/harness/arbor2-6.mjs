@@ -21,6 +21,7 @@ import { withHarness } from '../runtime-verify.mjs';
 // sets its own - and the pin is cleared in a finally (scripts/frames/mockup-kit.mjs pinClock / unpinClock; held by arbor2-room-guard.mjs G4)
 import { pinClock, unpinClock } from '../frames/mockup-kit.mjs';
 import { zoomProof, holeOf, stopsOf } from '../frames/arbor2.mjs';
+import { freeWriteStage } from './helpers/free-write-stage.mjs';
 
 const SHOTS = process.env.ARBOR_SHOTS || null;
 if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
@@ -65,6 +66,7 @@ const openPage = async (app) => {
   await app.evalJs("document.querySelector('[data-kind=\"book\"]').click()");
   await app.click('Start writing');
   await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'PageEditor mounted' });
+  await freeWriteStage(app);   // B2: she chooses Free Write (helpers/free-write-stage.mjs)
   await splashGone(app); await sleep(500);
   await app.evalJs("history.replaceState(null, '', '/?arbor2=1' + location.hash)");
 };
@@ -240,6 +242,7 @@ await withHarness(async (app) => { await pinClock(app, 12); try {
 
   // L2b: the ZOOMED Free Write page (seeded through the seam; the flag stays, it sits before the hash)
   await app.evalJs(`window.wrizoCreateJournalPage(${JSON.stringify({ id: 'arbor6-zoom', text: 'The morning light came in low across the table, and she began to write. The kettle ticked as it cooled.', createdAt: '2026-04-01T00:00:00.000Z', origin: 'loose', source: 'page' })})`);
+  await app.evalJs("localStorage.setItem('wrizo-mode-page-arbor6-zoom', 'journal'); null");   // B2: a page with a row and no saved stage now opens in Draft; this file reads Free Write, so it is saved, as her own choice would be
   await app.evalJs("location.hash = '#/page/arbor6-zoom'");
   const zoomed = await app.waitFor("!!document.querySelector('.mode-pagecol[data-zoom=\"true\"]')", { label: 'typewriter zoom', timeout: 6000 }).then(() => true, () => false);
   await sleep(700);

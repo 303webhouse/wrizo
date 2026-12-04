@@ -1,12 +1,16 @@
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { SWATCHES, TODAY_PAGE, fitPick, setColour, toneOf, useColour, type ColourKey } from '../../store/themeColours';
 import { usePageTone } from '../../store/themePrefs';
 import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
 import { setDistractionFree, setFlourishOff, setScreenTears, useDistractionFree, useFlourishChosen, useScreenTears } from '../../store/flourish';
-import { setCustomOn, useCustomOn, type CustomKey } from '../../store/themeCustom';
+import { customValue, setCustomOn, setCustomValue, useCustomOn, type CustomKey } from '../../store/themeCustom';
+import { subscribePrefs } from '../../reorg/prefsSaved';
 import { setWritingSettings, useWritingSettings } from '../../store/writingSettings';
 import { setCast, useCast } from '../../store/themeCast';
 import type { ThemeId } from '../../store/theme';
+// Nomad's two small bridges: neither imports anything but React, so the other themes load nothing more of Nomad's
+import { calmMode, setCalmMode, type CalmMode } from '../../nomad/calm';
+import { askClearSky, askLookUp, askUndoClear, useCanUndoClear, useFinishedGoals, useSkyKept } from '../../nomad/lookUp';
 
 // THE THEMES PANEL BELOW ITS THEMES (Nick's Nov 30 review §7; themes-panel-v1.png and nov30-frames §3): DISTRACTION FREE, shared by every theme, with a box that
 // lists what it turns off in this one; then CUSTOMIZE, a fold closed until she has opened it on this device. A switch DF overrides is greyed while DF is on and
@@ -158,12 +162,39 @@ function MachinaRows({ t, quiet }: { t: T; quiet: boolean }) {
   );
 }
 
-// NOMAD's list (S1: what it has so far; S3 adds the sky's). Both switches are ON by default and are hers to turn off; Distraction Free quiets them.
+// NOMAD's list. The switches are ON by default and are hers to turn off; Distraction Free quiets them. S3c adds the sky's: "Stars and walk" (its flourish), the calm test switch (Fable's brief: both
+// behaviours, nothing saved, so Nick can try them) and "Look up", which plays her last finished goal again and waits for one to exist.
 function NomadRows({ t, quiet }: { t: T; quiet: boolean }) {
+  const sky = useFlourishChosen('nomad');
+  const [calm, setCalm] = useState<CalmMode>(calmMode);
+  const finished = useFinishedGoals();
+  const kept = useSkyKept();
+  const canUndo = useCanUndoClear();
+  const clearEach = useSyncExternalStore(subscribePrefs, () => customValue('nomad', 'clearEachGoal') === 'on');   // off unless she picks it
+  const pickCalm = (next: CalmMode) => { setCalmMode(next); setCalm(next); };
   return (
     <>
       <CustomRow id="horizon" name="themesHorizon" hint="themesHorizonHint" t={t} off={quiet} />
       <CustomRow id="ember" name="themesEmber" hint="themesEmberHint" t={t} off={quiet} />
+      <Switch id="sky" off={quiet} name={t('themesSky')} hint={t('themesSkyHint')} on={sky} onPick={(v) => setFlourishOff('nomad', !v)} />
+      <div className="wz-tc-row" data-tc-row="calm">
+        <span className="wz-tc-label"><span className="wz-tc-name" id="wz-tc-calm">{t('themesCalm')}</span><span className="wz-tc-hint">{t('themesCalmHint')}</span></span>
+        <span className="wz-tc-seg" role="group" aria-labelledby="wz-tc-calm">
+          <button type="button" data-pick="pointer" aria-pressed={calm === 'pointer'} onClick={() => pickCalm('pointer')}>{t('themesCalmPointer')}</button>
+          <button type="button" data-pick="goal" aria-pressed={calm === 'goal'} onClick={() => pickCalm('goal')}>{t('themesCalmGoal')}</button>
+        </span>
+      </div>
+      <div className="wz-tc-row" data-tc-row="lookUp">
+        <span className="wz-tc-label"><span className="wz-tc-name">{t('themesLastGoal')}</span><span className="wz-tc-hint">{t('themesLastGoalHint')}</span></span>
+        <span className="wz-tc-seg"><button type="button" disabled={quiet || !sky || finished < 1} onClick={() => askLookUp()}>{t('themesLookUp')}</button></span>
+      </div>
+      <Switch id="clearEach" off={quiet} name={t('themesClearEach')} hint={t('themesClearEachHint')} on={clearEach} onPick={(v) => setCustomValue('nomad', 'clearEachGoal', v ? 'on' : undefined)} />
+      <div className="wz-tc-row" data-tc-row="clear">
+        <span className="wz-tc-label"><span className="wz-tc-name">{t('themesClearSky')}</span><span className="wz-tc-hint">{t('themesClearSkyHint')}</span></span>
+        <span className="wz-tc-seg">{!kept && canUndo
+          ? <button type="button" data-pick="undo" disabled={quiet} onClick={() => askUndoClear()}>{t('themesClearSkyUndo')}</button>
+          : <button type="button" data-pick="clear" disabled={quiet || !kept} onClick={() => askClearSky()}>{t('themesClearSkyDo')}</button>}</span>
+      </div>
     </>
   );
 }

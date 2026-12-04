@@ -49,6 +49,7 @@
 // there directly.
 import { withHarness } from '../runtime-verify.mjs';
 import { assertHittable } from '../trusted-point.mjs';
+import { freeWriteStage } from './helpers/free-write-stage.mjs';
 
 const checks = [];
 let fx5SbSeen = [];   // #128: S3 (a)'s board-wrap readings, kept for their parked records
@@ -95,6 +96,7 @@ const freshProsePage = async (app, width = 1400, height = 900) => {
   await app.evalJs('window.__wzTwTrace = []');   // the engine reads it once, at mount: S1 (c) prints its own account of the move when it fails
   await app.click('Start writing');
   await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'PageEditor mounted, framed' });
+  await freeWriteStage(app);   // B2: she chooses Free Write (helpers/free-write-stage.mjs)
   await sleep(250);
 };
 

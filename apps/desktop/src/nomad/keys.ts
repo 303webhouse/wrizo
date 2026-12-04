@@ -1,9 +1,11 @@
 import { openDrawerNow } from '../store/menusDrawers';
+import { foldAll } from './folds';
 
 // THE WAYS IN BESIDE THE DOORS (Nomad sky spec §2; Fable's build brief S2): Ctrl+[ opens the Front menu and Ctrl+] the Back menu (Cmd on a Mac); a right-click on the bare ground opens the
 // Front menu from the left of the page and the Back menu from the right (Nick, Oct 22). The Front and Back menus are the app's own drawers (components/Sliver.tsx, Tutor.tsx), opened through the
 // openers they register (store/menusDrawers.ts); where they open and how they are drawn beside a door is S2b. Esc closing them, and focus returning, is the drawers' own.
-// THE TYPING PATH: this is the ONE key listener in src/nomad, and its first statement returns unless Ctrl or Cmd is held (nomad-s2.mjs K3): every plain key she types pays one test and nothing else.
+// Esc folds away "Here" and the modes (S2b); it counts as used only when something was open, so the drawers' own Esc is untouched.
+// THE TYPING PATH: this is the ONE key listener in src/nomad, and its first statement returns unless the key is Escape or Ctrl or Cmd is held (nomad-s2.mjs K3): every key she writes with pays one test.
 export type Side = 'left' | 'right';
 
 interface KeyLike { key: string; ctrlKey: boolean; metaKey: boolean; altKey: boolean; shiftKey: boolean }
@@ -26,15 +28,19 @@ export function sideOfClick(x: number, pageLeft: number, pageRight: number): Sid
   return null;
 }
 
-// what is NOT ground: the page, the rails and menus, a row or card (POLISH's app-wide right-click menu is theirs), a field, a button, a link
-const NOT_GROUND = '.mode-page, .desk-frame-strip, .wz-sliver, .wz-tutor, .wz-cascade-panel, .wz-reorg-rail, .nomad-door, input, textarea, select, button, a, [contenteditable], [role=menu], [role=dialog], [role=row], .wz-row, .board-card, .board-canvas-wrap';
+// what is NOT ground: the page, the rails and menus, a row or card (POLISH's app-wide right-click menu is theirs), a field, a button, a link. A kept star (S4d) is part of the sky, so it is ground.
+const NOT_GROUND = '.mode-page, .desk-frame-strip, .wz-sliver, .wz-tutor, .wz-cascade-panel, .wz-reorg-rail, .nomad-door, input, textarea, select, button:not(.nomad-kept-star), a, [contenteditable], [role=menu], [role=dialog], [role=row], .wz-row, .board-card, .board-canvas-wrap';
 /** The click landed on bare ground: nothing the app already answers a right-click on is under it. */
 export function isGround(target: { closest: (sel: string) => unknown } | null): boolean {
   return !!target && typeof target.closest === 'function' && !target.closest(NOT_GROUND);
 }
 
 function onKey(e: KeyboardEvent): void {
-  if (!(e.ctrlKey || e.metaKey)) return;
+  if (e.key !== 'Escape' && !(e.ctrlKey || e.metaKey)) return;
+  if (e.key === 'Escape') {
+    if (foldAll()) e.preventDefault();
+    return;
+  }
   const side = menuForKey(e);
   if (!side) return;
   if (document.documentElement.getAttribute('data-theme') !== 'nomad') return;

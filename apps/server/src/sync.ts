@@ -167,6 +167,10 @@ export function rowToJournalEntry(r: any) {
 //      stops an offline device - with any clock - bringing the record back.
 //   3. Every ordinary upsert also requires `purged_at is null` (a purge landing between the check and the write still wins).
 const SHELL_TEXT = '';
+// What else goes when a row is deleted for good (the file store, fileRoutes.ts, wired in index.ts). Called before the row is emptied, so it can read what the row names; what it hands back runs after.
+export type PurgeWatcher = (table: string, userId: string, id: string) => Promise<() => Promise<void>>;
+let purgeWatcher: PurgeWatcher | null = null;
+export function watchPurges(watcher: PurgeWatcher): void { purgeWatcher = watcher; }
 async function purgedIdsOf(table: string, userId: string, ids: string[]): Promise<Set<string>> {
   if (ids.length === 0) return new Set();
   const { rows } = await pool.query(`select id from ${table} where user_id = $1 and id = any($2::text[]) and purged_at is not null`, [userId, ids]);
@@ -178,7 +182,9 @@ async function purgeGate(table: string, userId: string, rec: any, purged: Set<st
   const existingPurged = purged.has(rec.id);
   if (existingPurged && !incomingPurge) { acked.push(rec.id); return 'done'; }
   if (!incomingPurge) return 'normal';
+  const after = purgeWatcher ? await purgeWatcher(table, userId, rec.id) : null;
   await writeShell(table, userId, rec);
+  if (after) await after();
   return 'done';
 }
 async function writeShell(table: string, userId: string, r: any): Promise<void> {
