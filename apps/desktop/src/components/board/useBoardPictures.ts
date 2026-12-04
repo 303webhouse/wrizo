@@ -6,7 +6,8 @@
 import { useEffect, useRef, type DragEvent, type Dispatch, type MutableRefObject, type RefObject, type SetStateAction } from 'react';
 import { addFile } from '../../store/files';
 import { pictureKind, FILE_MAX_BYTES, type FileRefusal } from '../../store/filesCore';
-import { generateId, getJournalEntry, saveJournalEntry } from '../../store/persistence';
+import { generateId, getJournalEntry, saveBoardBoxes } from '../../store/persistence';
+import { liveBoxes } from '../../store/boxTombstones';
 import { type Box } from '../../types';
 import { BOARD_BREATHING_ROOM, BOARD_MAX_Y } from './geometry';
 
@@ -45,7 +46,7 @@ export function useBoardPictures({ id, canvasRef, wrapRef, createAllowedRef, pop
   const change = (next: (boxes: Box[]) => Box[]) => {
     if (here.current) { setBoxes(next); return; }
     const board = getJournalEntry(id);
-    if (board && board.pageType === 'board' && !board.deletedAt && !board.purgedAt) saveJournalEntry({ ...board, boxes: next(board.boxes ?? []) });
+    if (board && board.pageType === 'board' && !board.deletedAt && !board.purgedAt) saveBoardBoxes(id, next(liveBoxes(board.boxes)));   // the Board's own save: her deleted cards stay as they are
   };
 
   /** One file. Resolves `placed` once the next may start (the Card is made, or there is none), and `line` with what to tell her, if anything. */
