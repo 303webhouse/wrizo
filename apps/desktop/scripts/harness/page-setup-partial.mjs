@@ -17,10 +17,10 @@ const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); c
 const J = (v) => JSON.stringify(v);
 const CATCH = `window.__errs = []; addEventListener('error', (e) => window.__errs.push(String((e.error && e.error.stack) || e.message).slice(0, 400)));`;
 const STATE = `(() => { const root = document.getElementById('root'); const setup = [...document.querySelectorAll('.wz-page-setup')].find((e) => e.getClientRects().length);
-  return { theme: document.documentElement.getAttribute('data-theme'), kids: root ? root.children.length : 0, errs: (window.__errs || []).slice(0, 2),
+  return { open: !!document.querySelector('.wz-sliver[data-open="true"]'), theme: document.documentElement.getAttribute('data-theme'), kids: root ? root.children.length : 0, errs: (window.__errs || []).slice(0, 2),
     setup: !!setup, leading: setup ? (setup.querySelector('.wz-page-setup-value') || {}).textContent : null,
     chosen: setup ? [...setup.querySelectorAll('.wz-page-setup-seg [role="radio"][aria-checked="true"]')].map((b) => b.textContent.trim()) : [] }; })()`;
-const reads = (s, theme) => !!s && s.theme === theme && s.kids > 0 && s.errs.length === 0 && s.setup && s.leading === '1.6' && s.chosen.includes('Normal');
+const reads = (s, theme) => !!s && s.open && s.theme === theme && s.kids > 0 && s.errs.length === 0 && s.setup && s.leading === '1.6' && s.chosen.includes('Normal');
 
 try { await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
@@ -44,7 +44,7 @@ try { await withHarness(async (app) => {
     await sleep(1400);
   };
   const frontOpen = async () => {
-    const shut = await ev("![...document.querySelectorAll('.wz-sliver-panel')].some((p) => p.getClientRects().length && p.getBoundingClientRect().width > 40)");
+    const shut = await ev("!document.querySelector('.wz-sliver[data-open=\"true\"]')");
     return shut ? press("document.querySelector('.wz-sliver-grip')", 'the Front grip') : true;
   };
 
