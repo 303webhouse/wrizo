@@ -60,10 +60,15 @@ await withHarness(async (app) => {
 
   for (const [theme, name] of THEMES) {
     // each theme starts untouched: the last theme's R6 turned the names back on
-    await open(app, theme, 'settings');
-    const on = await app.evalJs(NAMES);
+    // Arbor's diamonds: the names step aside while a pop-out is open, so hers are read with it shut and the switch with it open
+    let on = null;
+    if (theme === 'plateau') { await open(app, theme, null); await move(app, 700, 400); await sleep(400); on = await app.evalJs(NAMES); await click(app, door('settings')); await sleep(900); }
+    else { await open(app, theme, 'settings'); on = await app.evalJs(NAMES); }
     const sw = await app.evalJs(SWITCH);
-    ok(`R1 [${name}]: untouched, every rail name is drawn and Settings has the Rail names switch, on`,
+    // PARKED (Nick approved the diamond rail, Nov 30; Fable, Dec 3, 9:25 pm; Nick's yes to the parking, Dec 3). The check, verbatim (Arbor now reads `on` with the pop-out shut):
+    //  ok(`R1 [${name}]: untouched, every rail name is drawn and Settings has the Rail names switch, on`,
+    //  !!on && on.items.length >= 8 && on.items.every((i) => i.word && i.drawn) && !!sw && sw.role === 'switch' && sw.on === 'true' && sw.word === 'Rail names', { on, sw });
+    ok(`R1 [successor] [${name}]: untouched, every rail name is drawn and Settings has the Rail names switch, on`,
       !!on && on.items.length >= 8 && on.items.every((i) => i.word && i.drawn) && !!sw && sw.role === 'switch' && sw.on === 'true' && sw.word === 'Rail names', { on, sw });
 
     const page0 = await app.evalJs(PAGE);
@@ -112,8 +117,13 @@ await withHarness(async (app) => {
     await move(app, s2.x, s2.y); await sleep(350);
     const tip2 = await app.evalJs(TIP);
     await move(app, 700, 400);
-    ok(`R6 [${name}]: switched on again, every name is drawn, and hovering brings nothing out`,
-      !!back && back.items.every((i) => i.drawn) && fact2?.on === true && tip2 === null, { back, fact2, tip2 });
+    await sleep(350);
+    const seenBack = theme === 'plateau' ? await app.evalJs(NAMES) : back;
+    // PARKED (Nick approved the diamond rail, Nov 30; Fable, Dec 3, 9:25 pm; Nick's yes to the parking, Dec 3). The check, verbatim:
+    //  ok(`R6 [${name}]: switched on again, every name is drawn, and hovering brings nothing out`,
+    //  !!back && back.items.every((i) => i.drawn) && fact2?.on === true && tip2 === null, { back, fact2, tip2 });
+    ok(`R6 [successor] [${name}]: switched on again, every name is drawn, and hovering brings nothing out`,
+      !!seenBack && seenBack.items.every((i) => i.drawn) && fact2?.on === true && tip2 === null, { back: seenBack, fact2, tip2 });
   }
 });
 

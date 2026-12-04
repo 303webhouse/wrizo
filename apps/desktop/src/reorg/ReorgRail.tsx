@@ -15,10 +15,12 @@ import { NOTEBOOK, projectOfEntry, railCounts } from './railData';
 import { setOpenList, setPinView, useOpenList, useRailMemory } from './railMemory';
 import { RailBox } from './RailBox';
 import { useRailNames } from './railNames';
+import { useStandingHands } from '../store/menusDrawers';
 import { RailTip } from './RailTip';
 import { REORG } from './flag';
 import { useChromeScale } from './chromeScale';
 import { useTheme } from '../store/theme';
+import { useCustomOn } from '../store/themeCustom';
 import { ThemeIcon as SetIcon } from '../components/ThemeIcon';
 import { JournalIcon as ArborJournalIcon, PageIcon as ArborPageIcon, PlanIcon as ArborPlanIcon, SettingsIcon as ArborSettingsIcon, SkinIcon as ArborSkinIcon, TrashIcon as ArborTrashIcon } from '../components/Cascade';
 import './parts';   // a side-effect import on purpose: the Parts layer installs its harness door (window.wrizoParts) when the bundle loads; nothing here draws it yet (the Parts list is POLISH's)
@@ -106,6 +108,9 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
   const memory = useRailMemory();
   // D8: Rail names off leaves icons only; a name comes out beside the rail (RailTip.tsx)
   const named = useRailNames();
+  // Arbor's diamonds carry their names beside them, over the room: a name steps aside while something she is using stands there (a pop-out, the Front menu),
+  // and then comes out under the pointer like any hidden name
+  const hands = useStandingHands();
   const railRef = useRef<HTMLDivElement>(null);
   // her pins, as she pinned them (Projects, Pages and Boards); what is gone drops out, and the Project she is in shows once, at the top
   const pins = usePins().filter((p) => pinStands(p.id, p.kind) && !(p.kind === 'project' && p.id === here));
@@ -169,6 +174,12 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
     if (open !== 'reorg-list') toggle('reorg-list');
   };
   const arbor = theme === 'plateau';
+  // ARBOR'S WOOD (Nick, Nov 30; nov30-frames.md section 2): with "Pergola" on (themeCustom, on by default) the rail is a crosscut of diamonds
+  // (styles/36-arbor-diamonds.css): the places before her pins, the Trash at the foot, neighbours standing to either side in turn (data-zig). Off, the plain rail.
+  const pergola = useCustomOn('pergola');
+  const wood = arbor && pergola;
+  const away = wood && (open !== null || hands.tools);
+  const zig = (i: number): 'l' | 'r' | undefined => (wood ? (i % 2 ? 'r' : 'l') : undefined);
   const flux = theme === 'flux';
   // THE LOG ONCE (Fable, Nov 23, 6:14 pm; the L2 plan's "duplicate-Log fix"): in Flux, on a Log page, her place IS the LOG door, so it wears the place mark and the separate place box (which would read LOG again) is not drawn
   const logIsHere = flux && here === NOTEBOOK;
@@ -214,8 +225,9 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
     { id: 'settings', term: 'stripSettings', icon: flux ? <SetIcon id="config" fallback={<SettingsIcon />} /> : arbor ? <ArborSettingsIcon /> : <SettingsIcon />, read: reads?.settings },
   ];
   return (
-    <div className="wz-strip wz-reorg-rail" data-reorg-rail="" data-rail-names={named ? undefined : 'off'} ref={railRef}>
-      {!named && <RailTip rail={railRef} />}
+    <div className="wz-strip wz-reorg-rail" data-reorg-rail="" data-pergola={wood ? '' : undefined} data-names-away={away ? '' : undefined} data-rail-names={named ? undefined : 'off'} ref={railRef}>
+      {/* on the diamonds a pin has no name beside it: it comes out under the pointer whether Rail names is on or off */}
+      {(!named || wood) && <RailTip rail={railRef} doors={!named || away} pins={wood} wood={wood} />}
       {/* 1. where she is: her Project's box and name; it opens her Project's own list (Unfiled writing has no list: its door is UNFILED) */}
       {!logIsHere && <div className="wz-strip-section wz-reorg-where">
         <button type="button" className="wz-strip-item wz-reorg-where-item" data-reorg-where={here ?? 'unfiled'} data-rail-word={hereName}
@@ -226,20 +238,64 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
           {placeRead ? <span className="wz-strip-readout" aria-hidden="true">{placeRead.count}</span> : null}
         </button>
       </div>}
-      {/* 2. her pins (none on day one, frame R3), as boxes or as a list, with the small switch under them */}
-      {pins.length > 0 && (
-        <div className="wz-strip-section wz-reorg-pins" data-pin-view={memory.pinView} role="group" aria-label={t('reorgPinsLabel')}>
+      {/* the plain rail: her pins, then the places. The diamonds: the places first, the pins carrying the same zigzag on */}
+      {wood ? <>{placesSection()}{pinsSection()}</> : <>{pinsSection()}{placesSection()}</>}
+      {menu && menuPin ? <PinMenu pin={menuPin} name={nameOfPin(menuPin)} at={menu} onClose={closeMenu} /> : null}
+      {/* 4. THEME, SETTINGS: today's two pop-outs, unchanged (on the diamonds the Trash stands with them) */}
+      <div className="wz-strip-foot">
+        <div className="wz-strip-sep" role="separator" aria-orientation="horizontal" />
+        <div className="wz-strip-section">
+          {wood && doors.filter((d) => d.id === 'trash').map((d) => placeButton(d, zig(0)))}
+          {foot.map((f, i) => (
+            <button key={f.id} type="button" data-category={f.id} data-rail-word={t(f.term)} data-zig={zig(i + 1)} className={`wz-strip-item${open === f.id ? ' active' : ''}`} aria-pressed={open === f.id} onClick={() => toggle(f.id)} title={f.read?.hint}>
+              <span className="wz-strip-glyph" aria-hidden="true">{f.icon}</span>
+              <span className="wz-strip-label">{t(f.term)}</span>
+              {f.read ? <span className="wz-strip-readout" aria-hidden="true">{f.read.count}</span> : null}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+
+  // a place's own button (the Trash is one of them, wherever it stands)
+  function placeButton(d: Door, side: 'l' | 'r' | undefined) {
+    return (
+      <button key={d.id} type="button" data-category={d.id} data-rail-word={d.label} data-cloth={wood ? undefined : d.cloth} data-zig={side} className={`wz-strip-item${open === d.id ? ' active' : ''}`} aria-pressed={open === d.id} aria-current={logIsHere && d.id === 'journal' ? 'location' : undefined}
+        aria-disabled={d.lit ? undefined : 'true'} onClick={d.lit ? () => toggle(d.id) : undefined} title={d.read?.hint}>
+        <span className="wz-strip-glyph" aria-hidden="true">{d.icon}</span>
+        <span className="wz-strip-label">{d.label}</span>
+        {d.read ? <span className="wz-strip-readout" aria-hidden="true">{d.read.count}</span> : null}
+      </button>
+    );
+  }
+
+  /* 3. the places, each a pop-out (the Trash also keeps its row at the foot of the Shelf's) */
+  function placesSection() {
+    return (
+      <div key="places" className="wz-strip-section wz-reorg-doors">
+        {(wood ? doors.filter((d) => d.id !== 'trash') : doors).map((d, i) => placeButton(d, zig(i)))}
+      </div>
+    );
+  }
+
+  /* 2. her pins (none on day one, frame R3), as boxes or as a list, with the small switch under them */
+  function pinsSection() {
+    const before = doors.length - 1;   // the places above the pins on the diamonds: the zigzag carries on from them
+    if (!pins.length) return null;
+    return (
+        <div key="pins" className="wz-strip-section wz-reorg-pins" data-pin-view={memory.pinView} role="group" aria-label={t('reorgPinsLabel')}>
           <div className="wz-reorg-pin-grid">
-            {pins.map((p) => {
+            {pins.map((p, i) => {
               const name = nameOfPin(p);
               return (
-                <div key={p.id} className="wz-reorg-pin-cell" data-pin-kind={p.kind} draggable
+                <div key={p.id} className="wz-reorg-pin-cell" data-pin-kind={p.kind} data-zig={zig(before + i)} draggable
                   onDragStart={(e) => { setMenu(null); e.dataTransfer.setData(PIN_DRAG, p.id); e.dataTransfer.effectAllowed = 'move'; }} onDragOver={dragOver} onDrop={(e) => drop(e, p.id)}
                   onContextMenu={(e) => { e.preventDefault(); openMenu(p.id, e.currentTarget); }} onKeyDown={(e) => nudge(e, p.id)}>
                   <button type="button" className="wz-reorg-pin" data-reorg-pin={p.id} aria-pressed={p.kind === 'project' ? listShown(p.id) : undefined} aria-current={p.kind !== 'project' && p.id === entry.id ? 'page' : undefined}
-                    aria-label={fill(t('reorgBoxOpen'), name)} title={name} onClick={() => openPin(p)}>
+                    aria-label={fill(t('reorgBoxOpen'), name)} title={wood ? undefined : name} data-rail-word={wood ? name : undefined} onClick={() => openPin(p)}>
                     <RailBox id={p.id} name={name} size="pin" pin={p} />
-                    {memory.pinView === 'list' ? <span className="wz-strip-label wz-reorg-pin-name">{name}</span> : null}
+                    {memory.pinView === 'list' && !wood ? <span className="wz-strip-label wz-reorg-pin-name">{name}</span> : null}
                   </button>
                   <button type="button" className="wz-reorg-pin-more" data-pin-more={p.id} aria-haspopup="dialog" aria-expanded={menu?.id === p.id} aria-label={fill(t('pinOptions'), name)} title={fill(t('pinOptions'), name)}
                     onClick={(e) => { if (menu?.id === p.id) { setMenu(null); return; } openMenu(p.id, e.currentTarget); }}>&#8943;</button>
@@ -252,34 +308,8 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
             <button type="button" className="wz-reorg-pin-view-btn" data-pin-view-btn="boxes" aria-pressed={memory.pinView === 'boxes'} aria-label={t('reorgPinsAsBoxes')} title={t('reorgPinsAsBoxes')} onClick={() => setPinView('boxes')}><BoxesIcon /></button>
           </div>
         </div>
-      )}
-      {menu && menuPin ? <PinMenu pin={menuPin} name={nameOfPin(menuPin)} at={menu} onClose={closeMenu} /> : null}
-      {/* 3. the places, each a pop-out (the Trash also keeps its row at the foot of the Shelf's) */}
-      <div className="wz-strip-section wz-reorg-doors">
-        {doors.map((d) => (
-          <button key={d.id} type="button" data-category={d.id} data-rail-word={d.label} data-cloth={d.cloth} className={`wz-strip-item${open === d.id ? ' active' : ''}`} aria-pressed={open === d.id} aria-current={logIsHere && d.id === 'journal' ? 'location' : undefined}
-            aria-disabled={d.lit ? undefined : 'true'} onClick={d.lit ? () => toggle(d.id) : undefined} title={d.read?.hint}>
-            <span className="wz-strip-glyph" aria-hidden="true">{d.icon}</span>
-            <span className="wz-strip-label">{d.label}</span>
-            {d.read ? <span className="wz-strip-readout" aria-hidden="true">{d.read.count}</span> : null}
-          </button>
-        ))}
-      </div>
-      {/* 4. THEME, SETTINGS: today's two pop-outs, unchanged */}
-      <div className="wz-strip-foot">
-        <div className="wz-strip-sep" role="separator" aria-orientation="horizontal" />
-        <div className="wz-strip-section">
-          {foot.map((f) => (
-            <button key={f.id} type="button" data-category={f.id} data-rail-word={t(f.term)} className={`wz-strip-item${open === f.id ? ' active' : ''}`} aria-pressed={open === f.id} onClick={() => toggle(f.id)} title={f.read?.hint}>
-              <span className="wz-strip-glyph" aria-hidden="true">{f.icon}</span>
-              <span className="wz-strip-label">{t(f.term)}</span>
-              {f.read ? <span className="wz-strip-readout" aria-hidden="true">{f.read.count}</span> : null}
-            </button>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
+    );
+  }
 }
 
 // Machina's stroke (1.25, square caps, mitred), drawn from the frames: a doc, two stacked boxes, a tray, a half-filled circle, two sliders; then three linked

@@ -64,6 +64,9 @@ inkDrawOnBoard=Draw on a Board
 inkDrawOnBoard@flux=Draw on a Circuit
 inkLoadFail=The drawing tools did not load.
 inkRetry=Retry
+# VISUAL-B Arbor wood (Fable, Dec 3): the Pergola switch under Customize
+themesPergola=Pergola
+themesPergolaHint=the rail as a crosscut of diamonds
 # FLUX3 S1 (INK) - the Schema's node records and readouts, behind ?flux3=1
 flux3LinkOne=connection
 flux3LinkMany=connections
