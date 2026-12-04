@@ -1,7 +1,8 @@
 // THE HEADER, THE POP-UPS AND EVERYTHING ELSE UNDER THE BOUNDARY (Fable, Dec 3, 11:49 pm: "POLISH's plan: go, all four"). The page area and the menus are boundary-dec3's.
 // The test switch window.wrizoBreak(part) makes one part throw while it draws. Read live on the redesign as it ships, every press a real pointer.
 //
-//   H   the header's corner and the old side rail: the line and "Your Pages" in their own place; the Page stands, the same element, where it was
+//   H   the header's corner and the old side rail: the line and "Your Pages" in their own place; the Page stands, the same element, where it was, and the line lies over NO control (the first
+//       pictures: the header's line lay over Publish, Boards and Search, and a check of the line alone passed it). Where the old rail draws nothing (a framed page) its fault shows nothing.
 //   N   a pop-up or notice: one small line at the foot with "Close"; the Page stands; Close takes the line away
 //   G   with the fault still on, Close puts the line away and it does not come back at her
 //   D   decoration: nothing on the screen, the Page stands, and the error is still written to the console
@@ -28,7 +29,10 @@ const LOOK = `(() => { const root = document.getElementById('root'); const line 
   const R = (e) => { if (!e) return null; const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); };
   const seen = !!line && (() => { const r = line.getBoundingClientRect(); const xs = [r.left + 3, r.left + r.width / 2, r.right - 3], ys = [r.top + 3, r.top + r.height / 2, r.bottom - 3];
     return r.width > 40 && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight && xs.every((x) => ys.every((y) => { const h = document.elementFromPoint(x, y); return !!h && line.contains(h); })); })();
-  return { worn: document.documentElement.getAttribute('data-theme'), kids: root ? root.children.length : 0, lines: document.querySelectorAll('[data-part-failed]').length, part: line ? line.getAttribute('data-part-failed') : null,
+  const crossed = !line ? [] : (() => { const a = line.getBoundingClientRect(); return [...document.querySelectorAll('button, a[href], input, [role=button], [role=tab]')].filter((e) => { if (line.contains(e) || e.closest('[aria-hidden="true"], [inert]')) return false;
+    const r = e.getBoundingClientRect(); const st = getComputedStyle(e); return r.width > 1 && r.height > 1 && st.visibility !== 'hidden' && st.opacity !== '0' && r.left < a.right && r.right > a.left && r.top < a.bottom && r.bottom > a.top; })
+    .map((e) => (e.textContent.trim() || e.getAttribute('aria-label') || String(e.className)).slice(0, 24)); })();
+  return { crossed, worn: document.documentElement.getAttribute('data-theme'), kids: root ? root.children.length : 0, lines: document.querySelectorAll('[data-part-failed]').length, part: line ? line.getAttribute('data-part-failed') : null,
     line: R(line), text: p ? p.textContent.replace(/\\s+/g, ' ').trim() : null, button: btn ? btn.textContent.trim() : null, seen, w: innerWidth, h: innerHeight,
     page: R(col), drawn: !!ed, same: !!ed && ed.__mine === true }; })()`;
 const MARK = `(() => { const ed = document.querySelector('.forward-only-editor'); if (ed) ed.__mine = true; const c = document.querySelector('.mode-pagecol'); if (!c) return null; const r = c.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); })()`;
@@ -71,14 +75,26 @@ await withHarness(async (app) => {
 
   for (const [theme, name] of THEMES) {
     // H: the header's corner, and the old side rail
-    for (const part of ['header', 'desk-rail']) {
-      await open(theme);
-      const before = await ev(MARK);
-      const had = await broke(part);
-      const s = await ev(LOOK);
-      ok(`H [${name}] ${part}: the line and "Your ..." stand in its place; her Page is the same one, where it was`,
-        had && s.worn === theme && s.kids > 0 && s.lines === 1 && s.part === part && s.seen && s.text === SAVED && /^Your (Pages|Docs)$/.test(s.button || '') && s.same && J(s.page) === J(before), { had, before, ...s });
-    }
+    await open(theme);
+    let before = await ev(MARK);
+    let had0 = await broke('header');
+    let h = await ev(LOOK);
+    ok(`H [${name}] header: the line and "Your ..." stand in its corner, over no control; her Page is the same one, where it was`,
+      had0 && h.worn === theme && h.kids > 0 && h.lines === 1 && h.part === 'header' && h.seen && h.crossed.length === 0 && h.text === SAVED && /^Your (Pages|Docs)$/.test(h.button || '') && h.same && J(h.page) === J(before), { had0, before, ...h });
+    await open(theme);
+    before = await ev(MARK);
+    had0 = await broke('desk-rail');
+    h = await ev(LOOK);
+    ok(`H [${name}] old rail, on a framed page where it draws nothing: nothing is drawn over her Page or its rail`,
+      had0 && h.kids > 0 && h.line !== null && J(h.line) === '[0,0,0,0]' && h.same && J(h.page) === J(before), { had0, before, ...h });
+    await open(theme);
+    await ev("location.hash = '#/drawers'; true");
+    await sleep(1500);
+    had0 = await breakPart('desk-rail');
+    await sleep(700);
+    h = await ev(LOOK);
+    ok(`H [${name}] old rail, where it draws: the line and "Your ..." stand where it stood`,
+      had0 && h.kids > 0 && h.lines === 1 && h.part === 'desk-rail' && h.seen && !!h.line && h.line[0] < 40 && h.h - h.line[3] <= 40 && h.text === SAVED && /^Your (Pages|Docs)$/.test(h.button || ''), { had0, ...h });
     // N: pop-ups and notices
     for (const part of POPS) {
       await open(theme);
@@ -128,13 +144,11 @@ await withHarness(async (app) => {
 
   // H at 1100: the narrow window, one theme
   await app.emulateDpr(1, 1100, 700);
-  for (const part of ['header', 'desk-rail']) {
-    await open('plateau');
-    await ev(MARK);
-    const had = await broke(part);
-    const s = await ev(LOOK);
-    ok(`H [Arbor 1100] ${part}: the line is whole and can be pressed`, had && s.seen && s.part === part && s.same, { had, ...s });
-  }
+  await open('plateau');
+  await ev(MARK);
+  const hadN = await broke('header');
+  const n = await ev(LOOK);
+  ok('H [Arbor 1100] header: the line is whole, over no control, and the Page stands', hadN && n.seen && n.crossed.length === 0 && n.part === 'header' && n.same, { hadN, ...n });
   await app.emulateDpr(1, 1366, 768);
 
   // X: a real delete dialog, then a real right-click menu, each broken while it is up
