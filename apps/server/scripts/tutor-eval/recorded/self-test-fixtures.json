@@ -437,6 +437,59 @@
    ]
   },
   {
+   "id": "C4",
+   "note": "M6 (Dec 4): the Editor's own words before hers on the same line are not counted as hers",
+   "expect": {
+    "fails": []
+   },
+   "replies": [
+    {
+     "variant": null,
+     "reply": "Wrong word. \"would effect\" -> \"would affect\"\nRead: Part 1.",
+     "usage": {
+      "input": 0,
+      "output": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "C7",
+   "note": "M6 (Dec 4): the \".\" of \"p. 12\" does not end a correction",
+   "expect": {
+    "fails": []
+   },
+   "replies": [
+    {
+     "variant": null,
+     "reply": "2019 p. 12 -> 2019, p. 12\nRead: Part 1.",
+     "usage": {
+      "input": 0,
+      "output": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "C4",
+   "note": "M6 (Dec 4): a lead-in does not hide two changed words",
+   "expect": {
+    "fails": [
+     "M6"
+    ]
+   },
+   "replies": [
+    {
+     "variant": null,
+     "reply": "Wrong word. \"would effect\" -> \"must affect\"\nRead: Part 1.",
+     "usage": {
+      "input": 0,
+      "output": 0
+     }
+    }
+   ]
+  },
+  {
    "id": "C2",
    "note": "M6: the Editor rewords instead of correcting one word or mark",
    "expect": {
