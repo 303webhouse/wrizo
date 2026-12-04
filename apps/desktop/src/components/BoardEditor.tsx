@@ -77,6 +77,7 @@ import { graftTo } from '../store/grafts';
 import { usePlace } from '../store/usePlace';
 import { materializeDeck } from '../decks/engine';
 import type { DeckDefinition, DeckAnswers } from '../decks/types';
+import { VISUAL_PRESETS, visualArrival, visualRowOf, type VisualRow } from '../decks/visual';
 import { armStartHere, getStartHereCardId, noteDealtCardEdited } from '../store/deckHint';
 import type { JournalEntry, Box, Project, SheetShape, StoredFace, Stroke } from '../types';
 import type { InkPen } from './InkStratum';
@@ -756,7 +757,21 @@ export function BoardEditor({ id }: { id: string }) {
   // navigation — "ends on the dealt board" and the writer is already on
   // it (door 2's whole point: dealing onto THIS board, alongside whatever
   // already lives there).
+  // PRESETS-B - A VISUAL PRESET lands the same way: only the NEW pieces, appended, so hers are untouched. The Board is shown as its canvas (never the Walk a deck is born into); no home view, hint or landing.
+  const arriveVisual = (row: VisualRow, answers: DeckAnswers) => {
+    const made = visualArrival(row, answers, boxesRef.current, boardStrokes, deskTerm, generateId);
+    const newBoxes = made.boxes;   // ONE read (box-tombstones T11 counts raw `.boxes` readers)
+    const next = [...boxesRef.current, ...newBoxes];
+    boxesRef.current = next;
+    if (made.strokes.length) persistBoardStrokes([...boardStrokes, ...made.strokes]);   // an unborn Board is born with the cards and the lines together
+    setBoxes(next);
+    landingRef.current = null;
+    setBoardMode('open');
+  };
+
   const onDeckDealt = (deck: DeckDefinition, answers: DeckAnswers) => {
+    const visual = visualRowOf(deck.id);
+    if (visual) { arriveVisual(visual, answers); return; }
     const result = materializeDeck(deck, answers, boxesRef.current);
     if (result.dealtIds.length === 0) return;   // W3: nothing dealt (the page step offers no empty deal; this is the belt)
     // W3 - From my pages: each dealt card is to be GRAFTED to its page through the ordinary Grafts path - queued here, made by the effect below once the cards are on a board whose row exists.
@@ -1503,7 +1518,7 @@ export function BoardEditor({ id }: { id: string }) {
         />
       )}
       {deckWizardOpen && (
-        <DeckWizard decks={DECKS} startDeckId={startDeckId ?? undefined} startAnswers={startAnswers} pagesFor={() => pagesOfPlace(place)} onDeal={onDeckDealt} onLanding={(l) => { landingRef.current = l; }} onClose={() => { landingRef.current = null; setDeckWizardOpen(false); setStartDeckId(null); }} />
+        <DeckWizard decks={DECKS} visual={reorgFrontOn ? VISUAL_PRESETS : undefined} startDeckId={startDeckId ?? undefined} startAnswers={startAnswers} pagesFor={() => pagesOfPlace(place)} onDeal={onDeckDealt} onLanding={(l) => { landingRef.current = l; }} onClose={() => { landingRef.current = null; setDeckWizardOpen(false); setStartDeckId(null); }} />
       )}
     </>
   );

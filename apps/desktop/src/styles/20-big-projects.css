@@ -45,4 +45,14 @@
 .wz-sections-presets{ display:flex; flex-direction:column; gap:2px; margin-top:4px; }
 .wz-sections-preset{ display:flex; align-items:center; gap:10px; background:none; border:0; cursor:pointer; color:var(--text-mid, var(--text-hi)); font:inherit; font-size:13px; padding:4px 2px; text-align:left; }
 .wz-sections-preset:hover{ color:var(--text-hi); }
+/* PRESETS-B: a Board's Visual presets, in the pop-out and in the deck picker: the row's name with "It Makes" under it, and its "?" beside */
+.wz-sections-visual{ display:flex; flex-direction:column; gap:2px; margin-top:6px; }
+.wz-visual-row{ display:flex; align-items:center; gap:6px; }
+.wz-visual-row > button{ flex:1; min-width:0; }
+.wz-visual-row .reorg-preset-note{ flex:none; }
+/* on the picker's card the "?" takes the card's own ink */
+.deck-wizard-dialog .wz-visual-row .wz-drawer-note-btn:not([aria-expanded='true']){ color:inherit; border-color:currentColor; }
+.deck-wizard-dialog .wz-visual-row .wz-drawer-note-btn{ transition:none; }   /* nothing in the picker moves (machina-forms M1) */
+.wz-visual-row .wz-visual-name, .wz-visual-row .wz-visual-makes{ display:block; }
+.wz-visual-row .deck-wizard-deck-row .wz-visual-makes, .wz-sections-preset .wz-visual-makes{ font-size:12px; line-height:1.35; margin-top:2px; }
 

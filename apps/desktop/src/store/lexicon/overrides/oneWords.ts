@@ -381,6 +381,22 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   formsFootBlocks: 'Cards',
   // the line a narrow window says for a drawing kept out of sight (Fable, Dec 3 4:47 pm): she reads the one set, so every theme says Page
   pageInkAway: 'This Page has a drawing. Widen the window to see it.',
+  // PRESETS-B: a Board's four Visual presets: every new word that names a Page, a Board or a Card, the same in every theme (Fable, Dec 3)
+  visualComicName: "Comic Pages",
+  visualThumbMakes: "Small page Sheets, eight to a row, each with a note.",
+  visualComicMakes: "Full-size page Sheets, four to a row, ready for panels.",
+  visualMapMakes: "An open Board with a compass and a scale bar.",
+  visualAskPages: "How many pages?",
+  visualThumbPrompt: "What is the one thing this page must show?",
+  visualThumbLine: "A whole comic or picture book at a glance, one small page at a time.",
+  visualThumbDoes: "Each small Sheet stands for one page. You rough in where the panels and the big shapes go, and note what the page is for. Because they are small and side by side, you can see the pacing of the whole story before drawing any page properly.",
+  visualThumbEg: "A sixteen-page comic about a lost dog, with the dog found on page twelve.",
+  visualComicLine: "Blank comic pages to rough in, one Sheet for each page.",
+  visualComicDoes: "Each Sheet opens large to draw on. You add panels from Frames, rough the figures, and letter the dialogue with balloons and captions. The pages stay in order on the Board.",
+  visualComicMust: "These are for roughs. Take a page out with Export when you are ready to finish it in your art app.",
+  visualComicEg: "The first eight pages of a comic about a night ferry.",
+  visualMapLine: "An open Board to draw a place on, with a compass and a scale to start from.",
+  visualMapDoes: "You draw the coast, the roads and the rooms straight onto the Board. The compass and the scale bar are ordinary shapes: move them, change them or delete them. Add a text Card wherever a place needs a note.",
 };
 
 const CELL: Record<ThemeId, 'a' | 'f' | 'm'> = { plateau: 'a', flux: 'f', machina: 'm', nomad: 'a' };   // Nomad reads the one set in Arbor's casing (Nick, Dec 1: "Same word as every theme for now")
