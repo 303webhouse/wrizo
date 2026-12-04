@@ -6,6 +6,9 @@
 //   K   closed by her typing, her pointer moving straight after: no bad frame
 //   C   afterwards the page stands exactly where it stood
 // Run: node scripts/harness/page-144.mjs   (from apps/desktop, dist-web built)
+// READS BOTH ROOMS (Fable, Dec 4: the harness pins Arbor's and Machina's room to night; this file runs whole by night, then whole by day, each read back).
+import { bothRooms } from './helpers/both-rooms.mjs';
+await bothRooms(import.meta.url);
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default' });
 const { withHarness } = await import('../runtime-verify.mjs');
 

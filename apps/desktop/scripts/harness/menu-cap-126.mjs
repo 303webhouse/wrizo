@@ -18,6 +18,9 @@
 // INFO      the page's rect at 1920 and 2560 in each theme (the page keeps its own rule; information only)
 //
 // Run: node apps/desktop/scripts/harness/menu-cap-126.mjs   (Actions, or a box turn)
+// READS BOTH ROOMS (Fable, Dec 4: the harness pins Arbor's and Machina's room to night; this file runs whole by night, then whole by day, each read back).
+import { bothRooms } from './helpers/both-rooms.mjs';
+await bothRooms(import.meta.url);
 process.env.WS_MACHINA2 = 'default';
 process.env.WS_ARBOR2 = 'default';
 process.env.WS_FLUX3 = 'default';

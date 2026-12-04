@@ -1065,6 +1065,15 @@ export async function withHarness(scenario, opts = {}) {
     // (returns at once when the page is already there; a deployment under test has an https origin and passes the same test).
     for (let i = 0; i < 100; i += 1) { let origin = null; try { origin = await app.evalJs('location.origin'); } catch { /* the page is between documents */ } if (origin && /^https?:/.test(origin)) break; await sleep(100); }
     const result = await scenario(app);
+    // THE ROOM'S READ-BACK for a file that reads both rooms (helpers/both-rooms.mjs): what the Arbor and Machina pages of this run really wore. A run that opened neither says nothing.
+    if (process.env.WS_ROOM_CHECK === '1' && room !== 'clock') {
+      const worn = await app.roomsWorn().catch(() => []);
+      if (worn.length) {
+        const off = worn.filter((w) => !w.endsWith(`:${room}`));
+        // eslint-disable-next-line no-console
+        console.log(off.length ? `\nROOM VERIFY: FAIL - asked ${room}, pages wore ${worn.join(' ')}` : `\nROOM VERIFY: PASS (asked ${room}, every Arbor or Machina page wore it: ${worn.join(' ')})`);
+      }
+    }
     if (verifyRows) {
       const checked = await app.evalJs("(() => { try { return Number(sessionStorage.getItem('wz-rows-checks') || 0); } catch { return 0; } })()").catch(() => 0);
       if (shadowMismatches.length > 0) {

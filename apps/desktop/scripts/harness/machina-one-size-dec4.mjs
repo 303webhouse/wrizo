@@ -27,6 +27,9 @@
 // INFO     the page's rect at each size (the page keeps its own rule)
 //
 // Run: node apps/desktop/scripts/harness/machina-one-size-dec4.mjs   (Actions, or a box turn)
+// READS BOTH ROOMS (Fable, Dec 4: the harness pins Arbor's and Machina's room to night; this file runs whole by night, then whole by day, each read back).
+import { bothRooms } from './helpers/both-rooms.mjs';
+await bothRooms(import.meta.url);
 process.env.WS_MACHINA2 = 'default';
 process.env.WS_ARBOR2 = 'default';
 process.env.WS_FLUX3 = 'default';
