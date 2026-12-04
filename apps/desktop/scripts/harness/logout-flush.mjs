@@ -195,12 +195,27 @@ function makeEditor(m, id) {
   const app = read('App.tsx');
   const hs = app.indexOf('const handleLogout');
   const body = app.slice(hs, app.indexOf('  // CD2 S3', hs));
-  const flushAt = body.indexOf('flushAll();');
+  // ---- PARKED - SUPERSEDED (Dec 3, Fable 9:02 pm: a screenplay keeps its own save, which the editors' list does not hold, so sign-out wiped its last
+  // words). Sign-out now calls saveHerWords(), the boundary's save. The two rows, verbatim and no longer run; the successors follow:
+  //
+  // const flushAt = body.indexOf('flushAll();');
+  // const forceIf = body.indexOf('if (force !== true)');
+  // ok('(D1) handleLogout calls flushAll() BEFORE the force check, so it runs on BOTH the normal and the force path',
+  //   flushAt > 0 && forceIf > 0 && flushAt < forceIf, JSON.stringify({ flushAt, forceIf }));
+  // ok('(D2) and before the unsaved decision, the server logout, the flag and the wipe',
+  //   flushAt < body.indexOf('attemptSignOut(') && flushAt < body.indexOf('endServerSession(apiLogout)') && flushAt < body.indexOf('markSignedOutHere()') && flushAt < body.indexOf('resetLocalData()'), '');
+  const flushAt = body.indexOf('saveHerWords();');
   const forceIf = body.indexOf('if (force !== true)');
-  ok('(D1) handleLogout calls flushAll() BEFORE the force check, so it runs on BOTH the normal and the force path',
+  ok('(D1) [signout-script successor] handleLogout calls saveHerWords() BEFORE the force check, so it runs on BOTH the normal and the force path',
     flushAt > 0 && forceIf > 0 && flushAt < forceIf, JSON.stringify({ flushAt, forceIf }));
-  ok('(D2) and before the unsaved decision, the server logout, the flag and the wipe',
-    flushAt < body.indexOf('attemptSignOut(') && flushAt < body.indexOf('endServerSession(apiLogout)') && flushAt < body.indexOf('markSignedOutHere()') && flushAt < body.indexOf('resetLocalData()'), '');
+  ok('(D2) [signout-script successor] and before the unsaved decision, the server logout, the flag and the wipe',
+    flushAt > 0 && flushAt < body.indexOf('attemptSignOut(') && flushAt < body.indexOf('endServerSession(apiLogout)') && flushAt < body.indexOf('markSignedOutHere()') && flushAt < body.indexOf('resetLocalData()'), '');
+  // that save is the editors' list, then the open screenplays, then the write to storage
+  const saves = (t) => { const i = t.indexOf('flushAllSaying()'), j = t.indexOf('flushOpenScripts();'), k = t.indexOf('flushNow();'); return i > 0 && j > i && k > j; };
+  const save = read('store/saveHerWords.ts');
+  const saveBody = save.slice(save.indexOf('export function saveHerWords'));
+  ok('(D5) saveHerWords runs every editor in the list, then the open screenplays, then writes to storage', saves(saveBody), '');
+  ok('(D5m) MUTATION KILLED: without the screenplays\' save, D5\'s predicate goes red', !saves(saveBody.replace('flushOpenScripts();', '')), '');
 
   // ---- PARKED - RETIRED by #13 step 12a (Nick's dormant answers, Oct 29): QuickSprint and BeatWizard are deleted, so their two D3 rows
   // have no surface left to register a flush. The list, kept VERBATIM below and no longer run; the live successor follows: the same
@@ -334,11 +349,18 @@ function makeEditor(m, id) {
   ok('(M2) MUTATION KILLED: with flushAll made a no-op, C2\'s predicate goes red (the sign-out would clear past the pending text)',
     decision.kind === 'clear', JSON.stringify(decision));
 
-  // M3: handleLogout without the flushAll call. D1 must go red.
+  // ---- PARKED - SUPERSEDED with D1 (Dec 3): the call it takes out is saveHerWords() now. Verbatim and no longer run; the successor follows:
+  //
+  // // M3: handleLogout without the flushAll call. D1 must go red.
+  // const app = read('App.tsx');
+  // const mutated = app.replace('      flushAll();\n', '').replace('      flushAll();\r\n', '');
+  // ok('(M3) MUTATION KILLED: without the flushAll() call in handleLogout, D1\'s predicate goes red',
+  //   mutated !== app && !/flushAll\(\);/.test(mutated.slice(mutated.indexOf('const handleLogout'), mutated.indexOf('  // CD2 S3', mutated.indexOf('const handleLogout')))), '');
+  // M3 [signout-script successor]: handleLogout without the saveHerWords call. D1 must go red.
   const app = read('App.tsx');
-  const mutated = app.replace('      flushAll();\n', '').replace('      flushAll();\r\n', '');
-  ok('(M3) MUTATION KILLED: without the flushAll() call in handleLogout, D1\'s predicate goes red',
-    mutated !== app && !/flushAll\(\);/.test(mutated.slice(mutated.indexOf('const handleLogout'), mutated.indexOf('  // CD2 S3', mutated.indexOf('const handleLogout')))), '');
+  const mutated = app.replace('      saveHerWords();\n', '').replace('      saveHerWords();\r\n', '');
+  ok('(M3) [signout-script successor] MUTATION KILLED: without the saveHerWords() call in handleLogout, D1\'s predicate goes red',
+    mutated !== app && !/saveHerWords\(\);/.test(mutated.slice(mutated.indexOf('const handleLogout'), mutated.indexOf('  // CD2 S3', mutated.indexOf('const handleLogout')))), '');
 }
 
 // eslint-disable-next-line no-console
