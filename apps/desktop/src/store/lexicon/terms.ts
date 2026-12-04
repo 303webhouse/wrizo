@@ -1051,7 +1051,7 @@ export type DeskTermId =
   | 'mobileOnDesk'
   | 'mobileWrite'
   | 'mobileDone'
-  | 'mobileSketch'
+  | 'mobileSketch' | 'mobilePhoto' | 'mobileAddPhoto' | 'mobileRemovePhoto' | 'mobilePhotoUnreadable' | 'mobilePhotoFailed' | 'mobilePhotoFull'
   | 'mobileUndo'
   | 'mobileLibrary'
   | 'mobileDocs'

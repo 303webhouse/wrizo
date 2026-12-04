@@ -271,6 +271,7 @@ export function copyCardToBoard(sourceBoardId: string, boxId: string, targetBoar
     w: box.w, h: box.h,
     ...(box.text !== undefined ? { text: box.text } : {}),
     ...(box.strokes !== undefined ? { strokes: box.strokes } : {}),
+    ...(box.file !== undefined ? { file: box.file } : {}),
     ...(box.fontFace !== undefined ? { fontFace: box.fontFace } : {}),
     ...(box.fontSize !== undefined ? { fontSize: box.fontSize } : {}),
     copiedFromBoardId: sourceBoardId,

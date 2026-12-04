@@ -43,6 +43,14 @@ export function useBoardReflow({ pageWidthPx, widthMeasured, touchedRef, boxes, 
     return () => { live = false; f.removeEventListener('loadingdone', bump); };
   }, []);
 
+  // A CARD'S PHOTO arrives after the card is drawn, and its height is not known before then: each load measures again (a load does not bubble, so it is caught on the way down)
+  const [photoTick, setPhotoTick] = useState(0);
+  useEffect(() => {
+    const loaded = (e: Event) => { if ((e.target as Element | null)?.classList?.contains('board-photo')) setPhotoTick(t => t + 1); };
+    document.addEventListener('load', loaded, true);
+    return () => document.removeEventListener('load', loaded, true);
+  }, []);
+
   useLayoutEffect(() => {
     if (pageWidthPx <= 0 || !widthMeasured) return;
     // BUG 32c - sizedByHand: which cards are fitted to their content (grown AND shrunk) in this pass. A card is, when it is AUTO (no `sizedByHand`), not a ported notecard, and the writer has acted on it in this
@@ -78,5 +86,5 @@ export function useBoardReflow({ pageWidthPx, widthMeasured, touchedRef, boxes, 
     if (boxes === lastSavedRef.current) lastSavedRef.current = fitted;
     setBoxes(fitted);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [boxes, pageWidthPx, popupBoxId, fontTick, widthMeasured]);
+  }, [boxes, pageWidthPx, popupBoxId, fontTick, photoTick, widthMeasured]);
 }

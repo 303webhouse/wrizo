@@ -7,6 +7,7 @@ import { decorateMarkdownForCard } from '../../store/draftDecoration';
 import { useLexicon } from '../../store/themeLexicon';
 import { useDeskLexicon } from '../../store/deskLexicon';
 import { markedHtml } from '../../store/textMarks';
+import { useFileUrl } from '../../store/useFileUrl';
 import type { Box, Stroke, TextMark } from '../../types';
 import { notecardExcerpt } from './geometry';
 
@@ -113,8 +114,9 @@ export function BoardPinBox({ box }: { box: Box }) {
 
 // a read-only face (a double-click opens BoardCardPopup); a ported card (sourceEntryId) shows the bounded excerpt, so its full stored text cannot inflate the reflow floor [BoardEditor §7]
 export function BoardTextBox({
-  boxId, initialText, measureRef, sourceEntryId, typeStyle, prompt, textMarks,
+  boxId, initialText, measureRef, sourceEntryId, typeStyle, prompt, textMarks, file,
 }: {
+  file?: string;   // a photo card: the picture, then her words as its caption
   boxId: string;
   initialText: string;
   // the Guide walk's bold, italic, underline and strike (store/textMarks.ts): ABSENT on every card that never had them, which then draws exactly as before
@@ -129,6 +131,17 @@ export function BoardTextBox({
   typeStyle?: React.CSSProperties;
 }) {
   const { t } = useDeskLexicon();
+  const photo = useFileUrl(file);
+  const words = (): { __html: string } => ({ __html: textMarks?.length ? markedHtml(initialText, textMarks) : decorateMarkdownForCard(initialText, null) });
+  if (file) {
+    // the whole face is measured (the picture and the words), so the card grows to hold both (useBoardReflow listens for the picture's load); textContent stays her stored words
+    return (
+      <div ref={el => measureRef(boxId, el)} className="board-text board-photo-card" style={typeStyle} data-marked={textMarks?.length ? '' : undefined}>
+        {photo && <img className="board-photo" src={photo} alt={t('mobilePhoto')} draggable={false} />}
+        {initialText && <div className="board-photo-words" dangerouslySetInnerHTML={words()} />}
+      </div>
+    );
+  }
   if (sourceEntryId) {
     const { title, excerpt } = notecardExcerpt(initialText);
     return (
