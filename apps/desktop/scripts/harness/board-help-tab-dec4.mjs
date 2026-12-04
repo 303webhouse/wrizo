@@ -26,11 +26,11 @@ const SIZES = [[1366, 768], [1920, 1080], [2560, 1440]];
 const THEMES = [['machina', 'Machina'], ['flux', 'Flux'], ['plateau', 'Arbor']];
 const READ = `(() => {
   const box = (e) => { if (!e) return null; const r = e.getBoundingClientRect(); return r.width && r.height ? { x: Math.round(r.left * 10) / 10, y: Math.round(r.top * 10) / 10, w: Math.round(r.width * 10) / 10, h: Math.round(r.height * 10) / 10 } : null; };
-  const anchor = document.querySelector('.wz-tutor-zone');
-  const tabs = anchor ? [...anchor.querySelectorAll('.wz-drawer-tab')].map((t) => ({ id: t.id, text: (t.textContent || '').trim(), on: t.getAttribute('aria-selected') === 'true', box: box(t) })).filter((t) => t.box) : [];
-  const helps = anchor ? [...anchor.querySelectorAll('.wz-drawer-tabnotes .wz-help')].map(box).filter(Boolean) : [];
-  const allHelps = anchor ? [...anchor.querySelectorAll('.wz-help, .wz-drawer-note-btn')].map(box).filter(Boolean) : [];
-  return { theme: document.documentElement.getAttribute('data-theme'), open: document.querySelector('.wz-tutor-panel')?.getAttribute('data-open'), tabs, helps, allHelps, bar: box(anchor?.querySelector('.wz-drawer-tabbar')) };
+  const menu = document.querySelector('.wz-tutor-panel');   // two elements wear .wz-tutor-zone (the grip's and the panel's): ask for the panel itself
+  const tabs = [...document.querySelectorAll('.wz-drawer-tab[id^="wz-tutor-tab-"]')].map((t) => ({ id: t.id, text: (t.textContent || '').trim(), on: t.getAttribute('aria-selected') === 'true', box: box(t) })).filter((t) => t.box);
+  const helps = menu ? [...menu.querySelectorAll('.wz-drawer-tabnotes .wz-help')].map(box).filter(Boolean) : [];
+  const allHelps = menu ? [...menu.querySelectorAll('.wz-help, .wz-drawer-note-btn')].map(box).filter(Boolean) : [];
+  return { theme: document.documentElement.getAttribute('data-theme'), open: document.querySelector('.wz-tutor-panel')?.getAttribute('data-open'), tabs, helps, allHelps, bar: box(menu?.querySelector('.wz-drawer-tabbar')), vw: window.innerWidth };
 })()`;
 const touches = (a, b) => a.x < b.x + b.w - 0.5 && b.x < a.x + a.w - 0.5 && a.y < b.y + b.h - 0.5 && b.y < a.y + a.h - 0.5;
 const clear = (r) => !!r && r.tabs.length > 1 && r.allHelps.every((h) => r.tabs.every((t) => !touches(h, t.box)));
@@ -74,12 +74,12 @@ try {
           out.note = await app.evalJs("(document.querySelector('.wz-help-pop')?.textContent || '').trim().slice(0, 60)");
           await press(app, hx, hy);
           await press(app, tx, ty);
-          out.chosen = await app.evalJs("document.querySelector('.wz-tutor-zone .wz-drawer-tab[aria-selected=\"true\"]')?.id || null");
+          out.chosen = await app.evalJs("document.querySelector('.wz-drawer-tab[id^=\"wz-tutor-tab-\"][aria-selected=\"true\"]')?.id || null");
           out.after = await app.evalJs(READ);
           pressed[key] = out;
           console.log(`INFO  ${key} pressed ${JSON.stringify({ helpHit: out.helpHit, tabHit: out.tabHit, note: out.note, chosen: out.chosen })}`);
           if (!mutant) {
-            await app.evalJs("(() => { const s = document.createElement('style'); s.id = 'bh-mut'; s.textContent = '.wz-tutor-zone .wz-drawer-tabbar > .wz-drawer-tabs{ margin-right:0 !important; }'; document.head.appendChild(s); return true; })()");
+            await app.evalJs("(() => { const s = document.createElement('style'); s.id = 'bh-mut'; s.textContent = '.wz-tutor-panel .wz-drawer-tabbar > .wz-drawer-tabs{ margin-right:0 !important; }'; document.head.appendChild(s); return true; })()");
             await sleep(200);
             mutant = await app.evalJs(READ);
             await app.evalJs("document.getElementById('bh-mut')?.remove(); null");
