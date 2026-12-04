@@ -21,7 +21,10 @@ export function mountChrome(root: HTMLElement): void {
     }
     const lifted = parseFloat(getComputedStyle(root).getPropertyValue('--machina2-bar-lift')) || 0;
     const r = bar.getBoundingClientRect();
-    const lift = Math.max(0, Math.round((r.top + lifted) * 10) / 10);
+    // no lift while the corner holds words instead of the "..." (under 1100 px): drawn at the window's top, the bar would pass under them
+    const laid = Math.round((r.top + lifted) * 10) / 10;
+    const lift = document.querySelector('[data-corner-inline]') ? 0 : Math.max(0, laid);
+    const barTop = Math.max(0, laid - lift);
     const glyph = document.querySelector<HTMLElement>('.gh-corner-glyph');
     const gb = glyph?.getBoundingClientRect();
     const gh = gb?.height || 30, gw = gb?.width || 30;
@@ -30,10 +33,11 @@ export function mountChrome(root: HTMLElement): void {
     const plate = document.querySelector<HTMLElement>('.machina2-nameplate');
     const pw = plate ? Math.round(plate.getBoundingClientRect().width * 10) / 10 : 0;
     const left = Math.round(r.left * 10) / 10;
-    const key = `${lift}|${top}|${right}|${gw}|${left}|${pw}`;
+    const key = `${lift}|${barTop}|${top}|${right}|${gw}|${left}|${pw}`;
     if (key === last) return;
     last = key;
     root.style.setProperty('--machina2-bar-lift', `${lift}px`);
+    root.style.setProperty('--machina2-bar-top', `${barTop}px`);
     root.style.setProperty('--machina2-dots-top', `${Math.round(top * 10) / 10}px`);
     root.style.setProperty('--machina2-dots-right', `${Math.round(right * 10) / 10}px`);
     root.style.setProperty('--machina2-bar-h', `${Math.round(r.height * 10) / 10}px`);

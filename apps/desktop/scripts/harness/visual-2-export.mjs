@@ -16,15 +16,22 @@ process.env.WS_ARBOR2 = 'default';
 process.env.WS_MACHINA2 = 'default';
 process.env.WS_FLUX3 = 'default';
 const { withHarness } = await import('../runtime-verify.mjs');
+const { presser } = await import('./visual-ink/press.mjs');
+// Machina, Flux and Arbor (its theme id is 'plateau'); every theme's run reads back the theme the page wears
+const THEMES = ['machina', 'flux', 'plateau'];
 
 const PAGE = fs.readFileSync(new URL('./visual-ink/page.js', import.meta.url), 'utf8');
 const PAGE3 = fs.readFileSync(new URL('./visual-ink/page-1a3.js', import.meta.url), 'utf8');
 const checks = [];
-const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${typeof detail === 'string' ? detail : JSON.stringify(detail)}]` : ''}`); };
+let theme = '';
+const ok = (called, pass, detail = '') => mark(`[${theme}] ${called}`, pass, detail);
+const mark = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${typeof detail === 'string' ? detail : JSON.stringify(detail)}]` : ''}`); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const run = (app, js) => app.evalJs(`(async () => { ${js} })()`);
 
 await withHarness(async (app) => {
+  for (theme of THEMES) {
+  const { press: tap, unreached } = presser(app, sleep);
   await app.goto('/');
   await app.evalJs("localStorage.clear(); localStorage.setItem('wrizo-first-run-complete', '1')");
   await app.reload();
@@ -32,8 +39,10 @@ await withHarness(async (app) => {
   await app.emulateDpr(1, 1366, 768);
   await app.evalJs(PAGE);
   await app.evalJs(PAGE3);
-  const id = await run(app, "const id = await window.__vi3.buildPage('machina', 'The coat stayed on the seat.'); await window.__vi.sleep(1500); return id;");
+  const id = await run(app, "const id = await window.__vi3.buildPage('" + theme + "', 'The coat stayed on the seat.'); await window.__vi.sleep(1500); return id;");
   await run(app, 'await window.__vi3.inkOnPaper(); await window.__vi.sleep(900);');
+  const worn = await app.evalJs("document.documentElement.getAttribute('data-theme')");
+  ok('T the page wears the theme asked for', worn === theme, { worn });
   // the downloads, caught where the app makes them: the blob and the name; nothing leaves the page
   await app.evalJs("(() => { window.__out = []; const made = new Map(); const was = URL.createObjectURL; URL.createObjectURL = (b) => { const u = was.call(URL, b); made.set(u, b); return u; }; const click = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { if (this.download) { window.__out.push({ name: this.download, blob: made.get(this.href) }); return; } return click.call(this); }; return true; })()");
 
@@ -46,7 +55,7 @@ await withHarness(async (app) => {
     await mouse('mouseReleased', pts.at(-1)[0], pts.at(-1)[1]);
     await sleep(700);
   };
-  const click = async (selector) => { const did = await run(app, `const e = document.querySelector(${JSON.stringify(selector)}); if (!e || e.disabled) return false; e.click(); return true;`); await sleep(600); return did; };
+  const click = async (selector) => { const live = await run(app, `const e = document.querySelector(${JSON.stringify(selector)}); return !!e && !e.disabled;`); if (!live) { await sleep(600); return false; } return tap(selector, 600); };
   const foot = () => run(app, "const q = (s) => document.querySelector(s); const b = q('.wz-ink-export'); const studio = q('.wz-ink-studio'); return { there: !!b, word: b ? b.textContent.replace(/[▴▾]/g, '').trim() : null, off: b ? b.disabled : null, open: b ? b.getAttribute('aria-expanded') : null, below: !!(b && studio && b.getBoundingClientRect().top >= studio.getBoundingClientRect().bottom - 1), papers: [...document.querySelectorAll('.wz-ink-paper-choice')].map((e) => [e.textContent.trim(), e.getAttribute('aria-checked')]), kinds: [...document.querySelectorAll('.wz-ink-export-kind')].map((e) => e.textContent.trim()) };");
   // press a kind, wait for the download, and read it: a PNG is opened and sampled at the places asked (in the drawing's own px, from the picture's top-left)
   const take = async (paper, kind, at = []) => {
@@ -119,9 +128,10 @@ await withHarness(async (app) => {
   ok('E8 on a dark sheet, On white paints the default ink dark', !!dark && near(dark.corner, [255, 255, 255]) && !!dark.at[0].col && dark.at[0].col.lum < 140, dark);
 
   ok('E9 exporting changes nothing: strokes as they were, no new key', JSON.stringify(await strokes()) === JSON.stringify(base) && base.length === 3 && (await keys()) === keys0, { n: base.length });
-  return [];
+  ok('R every press landed on a control she can see and reach', unreached.length === 0, unreached);
+  }
 });
 
 const failed = checks.filter((c) => !c.pass).length;
-console.log(`\nVISUAL-2-EXPORT VERIFY: ${failed || checks.length < 9 ? `FAIL - ${failed}/${checks.length} failed` : `PASS - ${checks.length}/${checks.length}`}`);
-process.exit(failed || checks.length < 9 ? 1 : 0);
+console.log(`\nVISUAL-2-EXPORT VERIFY: ${failed || checks.length < 33 ? `FAIL - ${failed}/${checks.length} failed` : `PASS - ${checks.length}/${checks.length}`}`);
+process.exit(failed || checks.length < 33 ? 1 : 0);

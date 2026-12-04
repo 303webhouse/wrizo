@@ -1,8 +1,9 @@
 import type { MutableRefObject } from 'react';
 import { darkSheetInk, inkColor, nearestNib, nibWidth, renderStroke, strokeColor, thinStraight } from '../../store/ink';
 import { GUTTER_PX, cutFrames, frameEnd, screenRatio } from '../../store/inkFrame';
+import { letterStroke, newLetter } from '../../store/inkLetter';
 import { roundEnd, shapeStroke } from '../../store/inkShape';
-import { inkToolNow } from './inkTool';
+import { askWords, inkToolNow } from './inkTool';
 import type { Stroke, StrokePoint } from '../../types';
 import { inkOriginY, paintBox, paintCommitted, syncCanvas, type InkPen } from '../InkStratum';
 import { inMargin, outsideColumn, paintMargins, paperOf } from './inkMargins';
@@ -42,6 +43,7 @@ export function attachCapture(h: CaptureHost): () => void {
   let activeType = '';                      // what that pointer is: a finger's stroke gives way to a pen (a resting hand)
   let lifted: StrokePoint | null = null;   // where the pointer really is: the stroke's end when she lifts
   let cutting = false;                     // VISUAL 2.2: the line being drawn is a cut, shown as she drags and never kept
+  let lettering: { x: number; y: number } | null = null;   // VISUAL 2.3: where the press that drags out a piece of lettering landed
 
   const normPoint = (e: PointerEvent, press: boolean | undefined): StrokePoint => {
     const rect = captureRectRef.current ?? sheet.getBoundingClientRect();
@@ -110,6 +112,11 @@ export function attachCapture(h: CaptureHost): () => void {
   // VISUAL 2.4 - SHAPES: the press is one end and the pointer is the other; the points are made again from the two as she drags. Nothing is smoothed and no pressure is kept.
   const reshape = (e: PointerEvent) => {
     const stroke = activeStrokeRef.current;
+    if (stroke?.letter && lettering) {
+      const { letter, upright } = inkToolNow();
+      activeStrokeRef.current = letterStroke(stroke, newLetter(letter, lettering, normPoint(e, false), paintBox(sheet, captureRectRef.current ?? undefined).width, upright));
+      return;
+    }
     if (!stroke?.shape) return;
     const { kind, a } = stroke.shape;
     const to = normPoint(e, false);
@@ -157,6 +164,7 @@ export function attachCapture(h: CaptureHost): () => void {
       // an eraser carries no tip, nib or ink: the geometry is the whole of it [InkStratum §10]
       stroke.eraser = true;
       cutting = false;
+      lettering = null;
     } else {
       stroke.tip = p.tip;
       // VISUAL 1a.2: a stroke of any size keeps the nearest nib, and her own colour goes in place of the named ink, so a client that reads only the old fields still paints it sensibly
@@ -166,7 +174,12 @@ export function attachCapture(h: CaptureHost): () => void {
       if (p.alpha != null && p.alpha < 1) stroke.alpha = p.alpha;
       const form = inkToolNow().form;
       cutting = form === 'cut';
-      if (form) { const at = normPoint(e, false); stroke.shape = { kind: form === 'cut' ? 'line' : form, a: at, b: at }; }
+      lettering = null;
+      if (form === 'letter') {
+        const { letter, upright } = inkToolNow();
+        lettering = normPoint(e, false);
+        stroke.letter = newLetter(letter, lettering, lettering, paintBox(sheet, captureRectRef.current ?? undefined).width, upright);
+      } else if (form) { const at = normPoint(e, false); stroke.shape = { kind: form === 'cut' ? 'line' : form, a: at, b: at }; }
       else if (e.pointerType === 'pen' && p.tip !== 'marker') stroke.press = true;
     }
     stroke.points.push(normPoint(e, stroke.press));
@@ -182,7 +195,7 @@ export function attachCapture(h: CaptureHost): () => void {
     if (!drawingRef.current || e.pointerId !== activeId) return;
     e.preventDefault();
     e.stopPropagation();
-    if (activeStrokeRef.current?.shape) { reshape(e); paintActive(); return; }
+    if (activeStrokeRef.current?.shape || activeStrokeRef.current?.letter) { reshape(e); paintActive(); return; }
     const stroke = activeStrokeRef.current;
     if (stroke) {
       const raw = normPoint(e, stroke.press), last = stroke.points[stroke.points.length - 1];
@@ -213,7 +226,7 @@ export function attachCapture(h: CaptureHost): () => void {
     const stroke = activeStrokeRef.current;
     activeStrokeRef.current = null;
     try { sheet.releasePointerCapture(e.pointerId); } catch { /* */ }
-    const ends = stroke?.shape;
+    const ends = stroke?.shape ?? stroke?.letter;
     const tapped = !!ends && Math.hypot(ends.b.x - ends.a.x, ends.b.y - ends.a.y) * (captureRectRef.current?.width || 1) < SHAPE_MIN_PX;
     // the smoothed line lags a little: it is carried to where she lifted
     const tail = stroke?.points[stroke.points.length - 1];
@@ -221,6 +234,7 @@ export function attachCapture(h: CaptureHost): () => void {
     lifted = null;
     if (stroke?.press) stroke.points = thinStraight(stroke.points, captureRectRef.current?.width ?? 0);
     const cut = cutting && ends ? ends : null;
+    lettering = null;
     cutting = false;
     const before = strokesRef.current;
     const next = cut ? cutFrames(before, cut.a, cut.b, GUTTER_PX[inkToolNow().gutter] / (paintBox(sheet).width || 1)) : stroke ? [...before, stroke] : before;
@@ -230,6 +244,7 @@ export function attachCapture(h: CaptureHost): () => void {
       clearActive();
       stepRef.current(before, next);   // a step: the array as it stood
       onCommitRef.current(next);
+      if (stroke.letter) askWords(next.length - 1);
     } else {
       clearActive();
       if (tapped) paintMargins(sheet, strokesRef.current);

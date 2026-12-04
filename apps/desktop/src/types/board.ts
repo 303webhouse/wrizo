@@ -37,6 +37,10 @@ export type StrokeInk = 'walnut' | 'iron' | 'oxblood' | 'sea';
 export type StrokeShapeKind = 'line' | 'arrow' | 'box' | 'circle' | 'frame';
 export interface StrokeShape { kind: StrokeShapeKind; a: { x: number; y: number }; b: { x: number; y: number } }
 
+// VISUAL 2.3 - lettering on a drawing: where its box stands, a balloon's tail, her words and their size. Normalized as points are (data D2, Nick, Nov 23: still changeable tomorrow).
+export type LetterKind = 'text' | 'speech' | 'thought' | 'caption' | 'sound' | 'label';
+export interface Letter { kind: LetterKind; a: { x: number; y: number }; b: { x: number; y: number }; tail?: { x: number; y: number }; text: string; size: number; upright?: true }
+
 export interface Stroke {
   points: StrokePoint[];
   // J2 — an erase IS a stroke: same geometry, painted destination-out (ink.ts).
@@ -63,6 +67,8 @@ export interface Stroke {
   press?: true;
   // VISUAL 2.4 - a line, arrow, box or circle: its points are made from these ends (store/inkShape.ts), so a client that knows no shapes paints it as ink. Absent on everything drawn freehand.
   shape?: StrokeShape;
+  // VISUAL 2.3 - lettering: its points draw the balloon or box (store/inkLetter.ts), so a client that knows no lettering shows the outline; her words are here. Absent on every drawn line.
+  letter?: Letter;
 }
 
 // J4 — a Board's positioned content unit (I2/I3 realized): the first
@@ -131,6 +137,7 @@ export interface Box {
   z: number;
   groupId?: string;
   text?: string;      // kind 'text'
+  file?: string;      // kind 'text' — a photo in the file store, `file:<id>` (store/files.ts); her words are its caption. Additive inside `boxes`, absent on every other card (Fable, Dec 3, 4:22 am)
   // a TEXT card's own face and size (the options live in the card's tool strip; the default is the everyday font). Additive inside `boxes` (jsonb), zero schema, and ABSENT on every card that never chose. [index §7]
   fontFace?: StoredFace;
   fontSize?: number;  // points; read through the default 11 (= today's card rendering)

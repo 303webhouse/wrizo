@@ -15,6 +15,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = JSON.stringify;
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
+// Every page this file opens, as [the theme it set, the theme the page wears]: a check that sets a theme reads it back (Fable, Dec 3).
+const worn = [];
+const wear = async (set, run) => { worn.push([set, await run("document.documentElement.getAttribute('data-theme')")]); };
 
 // the menu's slide, its tab boxes and the glow's colour, as drawn
 const GEO = (side) => `(() => {
@@ -55,6 +58,7 @@ try { await withHarness(async (app) => {
       await app.reload();
       await app.waitFor("!!document.querySelector('.desk-frame-stage .forward-only-editor')", { label: 'the page', timeout: 15000 });
       await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 }).catch(() => {});
+      await wear('flux', ev);
       await sleep(1200);
       await ev(`document.querySelector('${side === 'front' ? '.wz-sliver-grip' : '.wz-tutor-grip'}')?.click()`);
       await sleep(2600);
@@ -64,7 +68,16 @@ try { await withHarness(async (app) => {
       await sleep(400);
       const g = await ev(GEO(side));
       if (!g) { got[side] = null; ok(`ONE [${w} ${side}] the menu is open`, false, 'no slide'); ok(`CORNER [${w} ${side}] the menu is open`, false, 'no slide'); continue; }
-      const b64 = (await app.cdp('Page.captureScreenshot', { format: 'png' })).data;
+      // the line draws itself in; on a busy machine it can start late. Wait for it (10 s at most), then judge the shot as before
+      let b64, waited = 0;
+      for (;;) {
+        b64 = (await app.cdp('Page.captureScreenshot', { format: 'png' })).data;
+        const at = Math.round(side === 'front' ? g.l + g.bl + 3 : g.r - g.br - 4), top = Math.round(g.t + g.bt + g.beamY);
+        const there = await lit(b64, [[at, Math.round(g.b - g.bb - 1)], ...[-3, -2, -1, 0, 1, 2, 3].map((d) => [at, top + d])], g.glow);
+        if ((there[0] && there.slice(1).some((v) => v)) || waited >= 10000) break;
+        await sleep(500); waited += 500;
+      }
+      console.log(`  (${w} ${side}: the outline ${waited ? `took ${waited} ms more` : 'was there at once'})`);
       if (SHOTS) fs.writeFileSync(path.join(SHOTS, `beam-${side}-${w}.png`), Buffer.from(b64, 'base64'));
       const line = Math.round(g.t + g.bt + g.beamY);                                             // the row the slide draws its top on
       const sideX = Math.round(side === 'front' ? g.l + g.bl : g.r - g.br - 1);                 // the far side line's column
@@ -84,8 +97,9 @@ try { await withHarness(async (app) => {
   }
 }); } catch (e) { console.log('HARNESS ERROR', (e && e.stack) || e); checks.push({ name: 'HARNESS', pass: false, detail: String((e && e.message) || e) }); }
 
+ok('THEME every page this file opened wore the theme it had set', worn.length > 0 && worn.every(([set, wears]) => set === wears), { opened: worn.length, wrong: worn.filter(([set, wears]) => set !== wears).slice(0, 4) });
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  ${c.detail.slice(0, 900)}`}`);
-const EXPECTED = 10;   // five at each of two widths
+const EXPECTED = 11;   // five at each of two widths, and THEME
 const pass = checks.length === EXPECTED && checks.every((c) => c.pass);
 console.log(pass ? `\nFLUX-DEC2-BEAM VERIFY: PASS (${checks.length} checks)` : `\nFLUX-DEC2-BEAM VERIFY: FAIL - ${checks.filter((c) => !c.pass).length}/${checks.length} failed${checks.length === EXPECTED ? '' : ` (expected ${EXPECTED} checks)`}`);
 process.exit(pass ? 0 : 1);

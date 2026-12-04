@@ -36,6 +36,8 @@ const KNOWN = [
   // (Dec 3, PRESETS-B's Import References: an author's NAME from a .bib or .ris file is split into family and given names, and the given names into their initials; neither counts words of any page)
   ['store/references.ts', "const words = s.split(' ');", "parseAuthor: an author's name split into family and given names, not words of a page"],
   ['store/references.ts', 'given.split(/\\s+/)', "initials: an author's given names, for APA's initials, not words of a page"],
+  // (Dec 3, VISUAL 2.3: lettering on a drawing wraps her words to a balloon's width as it paints them; nothing is counted, and words in a drawing are not the page's words, ruled Dec 3, 7:08 am)
+  ['store/ink.ts', "for (const word of line.split(' ')) {", "wrapped: a balloon's words laid in lines as they are painted, not a count"],
 ];
 const SURFACES = ['components/FirstRunGate.tsx', 'components/HomeFlow.tsx', 'components/ScriptEditor.tsx', 'components/Sliver.tsx', 'pages/JournalEntry.tsx', 'pages/PageEditor.tsx', 'pages/QuickSprint.tsx'];
 

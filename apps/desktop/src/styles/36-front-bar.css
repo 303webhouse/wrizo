@@ -1,0 +1,5 @@
+/* THE FRONT MENU'S BAR (reorg/FrontBar.tsx; Nick, Dec 3, 4:54 pm): the browser's bar stood outside the menu's drawn edge, a tall grey strip beside Flux's menu. It is not drawn on the redesigned Front menu; a thin one,
+   in the theme's colour, shows inside the box while she scrolls. The wheel, a finger and the keys scroll as before. */
+:root[data-theme] .wz-sliver[data-thin-bar] > .wz-sliver-panel::-webkit-scrollbar{ width:0; height:0; }
+:root[data-theme] .wz-front-bar{ display:none; position:absolute; z-index:3; width:3px; background:var(--accent-rest); opacity:.7; pointer-events:none; }
+:root[data-theme] .wz-sliver[data-open='true'] > .wz-front-bar[data-on]{ display:block; }

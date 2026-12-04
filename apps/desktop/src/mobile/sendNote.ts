@@ -7,8 +7,9 @@ import { apiSync } from '../store/api';
 import { getCurrentUser } from '../store/currentUser';
 import { isSignedOutHere } from '../store/signedOutHere';
 import { deliverNote } from './addNote';
+import { addFile, sendWaitingFiles, waitingFiles, fileIdOf, type FileRefusal } from '../store/files';
 import type { Stroke } from '../types';
-import { createNoteQueue, wipeAllWaiting, type QueueStorage, type WaitingNote, type NoteTarget } from './noteQueue';
+import { createNoteQueue, wipeAllWaiting, type NotePhoto, type QueueStorage, type WaitingNote, type NoteTarget } from './noteQueue';
 
 const storage = (): QueueStorage | null => { try { return window.localStorage; } catch { return null; } };
 
@@ -42,6 +43,10 @@ const writtenHere = (id: string): boolean => !!getJournalEntryIncludingDeleted(i
 /** Send one note. Rejects (and so leaves the note waiting) unless the account holds it at the end. */
 export async function sendOne(note: WaitingNote): Promise<void> {
   await stillHers(note.account);
+  if (note.file) {   // the picture is up before the Card that names it
+    await sendWaitingFiles();
+    if (waitingFiles().some((f) => f.id === fileIdOf(note.file!))) throw new Error('the photo is not up yet');
+  }
   const triedBefore = writtenHere(note.id);                       // written here on an earlier try, and never heard to have arrived
   await syncOnce();                                               // anything of hers still unsent goes first, and the desk's changes come down
   const held = await accountHolds(note.id);                       // throws with no signal, and then NOTHING is written on the phone
@@ -67,13 +72,29 @@ export async function sendOne(note: WaitingNote): Promise<void> {
 }
 
 /** Write a note (kept on the phone at once), then try to send it. Null: it could NOT be kept (no account or no storage), and the caller must keep her words on the screen. */
-export function writeNote(text: string, to: NoteTarget): WaitingNote | null {
+export function writeNote(text: string, to: NoteTarget, photo?: NotePhoto): WaitingNote | null {
   const q = queueForSignedIn();
   if (!q) return null;
   let note: WaitingNote | null;
-  try { note = q.make(text, to); } catch { return null; }   // storage full or refused
+  try { note = q.make(text, to, undefined, photo); } catch { return null; }   // storage full or refused
   if (note) void sendWaiting();
   return note;
+}
+
+/** A photo and its words (Fable, Dec 3, 4:19 pm: closing the app mid-upload must not lose it). The note is kept as soon as the file store holds the picture, and held back while this window is still handing it over; closed then, the hold
+ *  goes with the window and both are sent at the next opening. Null: sent or waiting. A refusal takes the note back; 'not-kept' as writeNote's null: her words must stay on the screen. */
+export async function sendPhoto(picture: Blob, name: string, text: string, to: NoteTarget, tall: number): Promise<FileRefusal | 'not-kept' | null> {
+  let id: string | null = null;
+  let free = (): void => {};
+  const added = await addFile(picture, name, (file) => {
+    try { id = queueForSignedIn()?.make(text, to, undefined, { file, tall })?.id ?? null; } catch { id = null; }   // storage full or refused: tried again below
+    if (id) { writing.add(id); wrote.add(id); free = holdOpen(id); }
+  });
+  if (id) { writing.delete(id); free(); }
+  if ('why' in added) { if (id) queueForSignedIn()?.drop(id); return added.why; }
+  if (!id && !writeNote(text, to, { file: added.ref, tall })) return 'not-kept';
+  void sendWaiting();
+  return null;
 }
 
 // ---- the page she is writing on (Write): saved as a phone note is, and not sent while she writes ---------------------------------------------------------------

@@ -11,7 +11,7 @@
 // always rendered as, so no existing page moves a pixel. Unknown values coerce
 // to those same defaults at paint time (the read boundary IS the validation —
 // see the note above tipOf below).
-import type { Stroke, StrokeInk, StrokeNib, StrokeShape, StrokeTip } from '../types';
+import type { Letter, Stroke, StrokeInk, StrokeNib, StrokeShape, StrokeTip } from '../types';
 
 export const INK_LINE_WIDTH = 1.4; // thin
 export const ERASER_WIDTH = 22; // S25 pass tunes this
@@ -76,11 +76,141 @@ export function shapeOf(stroke: Stroke): StrokeShape | null {
   const v = stroke.shape;
   return v && ['line', 'arrow', 'box', 'circle', 'frame'].includes(v.kind) && isPlace(v.a) && isPlace(v.b) ? v : null;
 }
-/** Every act that moves ink moves a shape's two ends with its points, so the two never disagree. */
+// VISUAL 2.3 - LETTERING, at the same read boundary: a `letter` that is not understood is not there, and the stroke is its plain outline (store/inkLetter.ts makes and changes them).
+export function letterOf(stroke: Stroke): Letter | null {
+  const v = stroke.letter;
+  return v && !stroke.eraser && ['text', 'speech', 'thought', 'caption', 'sound', 'label'].includes(v.kind) && isPlace(v.a) && isPlace(v.b) && typeof v.text === 'string' && v.size > 0 ? v : null;
+}
+/** Every act that moves ink moves a shape's two ends, and lettering's corners and tail, with its points, so they never disagree; lettering resized or ported takes its letters' size with it. */
 export function mapStroke(stroke: Stroke, at: (p: { x: number; y: number }) => { x: number; y: number }): Stroke {
-  const points = stroke.points.map((p) => ({ ...p, ...at(p) }));
+  const out: Stroke = { ...stroke, points: stroke.points.map((p) => ({ ...p, ...at(p) })) };
   const v = stroke.shape;
-  return v && isPlace(v.a) && isPlace(v.b) ? { ...stroke, points, shape: { ...v, a: at(v.a), b: at(v.b) } } : { ...stroke, points };
+  if (v && isPlace(v.a) && isPlace(v.b)) out.shape = { ...v, a: at(v.a), b: at(v.b) };
+  const l = stroke.letter;
+  if (l && isPlace(l.a) && isPlace(l.b)) {
+    const grown = Math.abs(at({ x: 1, y: 0 }).x - at({ x: 0, y: 0 }).x) || 1;
+    out.letter = { ...l, a: at(l.a), b: at(l.b), size: l.size * grown };
+    if (l.tail && isPlace(l.tail)) out.letter.tail = at(l.tail);
+  }
+  return out;
+}
+
+// VISUAL 2.3 - HOW HER WORDS STAND in a place `maxW` by `maxH`: wrapped at the spaces and made smaller when they are many (never under a third of their size), a sound effect as large as its place takes,
+// upright text in columns of letters from the left. Her own line breaks stay.
+type Measure = (text: string, size: number) => number;
+const LEAD = 1.15;
+const STACK = 1.1;
+const SMALLEST = 0.35;
+const wrapped = (text: string, maxW: number, size: number, measure: Measure): string[] => text.split('\n').flatMap((line) => {
+  const out: string[] = [];
+  let now = '';
+  for (const word of line.split(' ')) {
+    const next = now ? `${now} ${word}` : word;
+    if (now && measure(next, size) > maxW) { out.push(now); now = word; } else now = next;
+  }
+  return [...out, now];
+});
+const stacked = (text: string, most: number): string[] => text.split('\n').flatMap((line) => {
+  const out: string[] = [];
+  let rest = Array.from(line);
+  while (rest.length > most) {
+    const space = rest.slice(0, most + 1).lastIndexOf(' ');
+    const take = space > 0 ? space : most;
+    out.push(rest.slice(0, take).join(''));
+    rest = rest.slice(space > 0 ? take + 1 : take);
+  }
+  return [...out, rest.join('')];
+});
+export function letterLayout({ kind, text, upright }: { kind: Letter['kind']; text: string; upright?: boolean }, maxW: number, maxH: number, size: number, measure: Measure): { size: number; lines: string[]; columns: string[] } {
+  if (kind === 'sound') {
+    const lines = text.split('\n');
+    if (upright) {
+      const longest = Math.max(1, ...lines.map((l) => Array.from(l).length));
+      return { size: Math.min(maxW / (lines.length * STACK), maxH / (longest * STACK)), lines: [], columns: lines };
+    }
+    const widest = Math.max(1, ...lines.map((l) => measure(l, 100))) / 100;
+    return { size: Math.min(maxW / widest, maxH / (lines.length * STACK)), lines, columns: [] };
+  }
+  for (let s = size; ; s *= 0.92) {
+    const last = s * 0.92 < size * SMALLEST;
+    if (upright) {
+      const columns = stacked(text, Math.max(1, Math.floor(maxH / (s * STACK))));
+      if (last || (columns.length * s * STACK <= maxW && s * STACK <= maxH)) return { size: s, lines: [], columns };
+    } else {
+      const lines = wrapped(text, maxW, s, measure);
+      if (last || (lines.length * s * LEAD <= maxH && lines.every((l) => measure(l, s) <= maxW))) return { size: s, lines, columns: [] };
+    }
+  }
+}
+
+// the paper a balloon is filled with and the face her words are set in: named for a canvas nothing styles (Export), otherwise read from the styles where the canvas stands
+interface LetterLook { paper?: string; family?: string }
+const looks = new WeakMap<object, LetterLook>();
+export function setLetterLook(ctx: CanvasRenderingContext2D, look: LetterLook): void { looks.set(ctx, look); }
+function lookOf(ctx: CanvasRenderingContext2D): { paper: string; family: string } {
+  const named = looks.get(ctx) ?? {};
+  const el = ctx.canvas as HTMLCanvasElement | undefined;
+  const css = typeof getComputedStyle !== 'undefined' && el?.isConnected ? getComputedStyle(el) : null;
+  return {
+    paper: named.paper || css?.getPropertyValue('--ink-letter-paper').trim() || '#ffffff',
+    family: named.family || css?.getPropertyValue('--ink-letter-face').trim() || 'serif',
+  };
+}
+
+// worked in a thousandth of the sheet's width, so the letters are a real size to the canvas whatever the sheet is painted at (a thumbnail paints a sheet 1 wide)
+function paintLetter(ctx: CanvasRenderingContext2D, letter: Letter, points: Stroke['points'], sheetW: number, paint: string, lineWidth: number): void {
+  const U = 1000, k = sheetW / U;
+  const { paper, family } = lookOf(ctx);
+  const { kind } = letter;
+  ctx.scale(k, k);
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.lineWidth = lineWidth / (k || 1);
+  const edged = kind === 'speech' || kind === 'thought' || kind === 'caption';
+  const filled = edged || kind === 'label';
+  const x0 = letter.a.x * U, y0 = letter.a.y * U, w = letter.b.x * U - x0, h = letter.b.y * U - y0, cx = x0 + w / 2, cy = y0 + h / 2;
+  const shut = () => { ctx.fillStyle = paper; ctx.fill(); if (edged) ctx.stroke(); };
+  if (filled && points.length > 1) {
+    const P = points.map((p) => ({ x: p.x * U, y: p.y * U }));
+    ctx.beginPath();
+    ctx.moveTo(P[0].x, P[0].y);
+    for (let i = 1; i < P.length - 1; i++) ctx.quadraticCurveTo(P[i].x, P[i].y, (P[i].x + P[i + 1].x) / 2, (P[i].y + P[i + 1].y) / 2);
+    ctx.lineTo(P[P.length - 1].x, P[P.length - 1].y);
+    shut();
+  }
+  // a thought's trail of bubbles, from the cloud's edge to its tail
+  if (kind === 'thought' && letter.tail && w > 0 && h > 0) {
+    const tx = letter.tail.x * U, ty = letter.tail.y * U;
+    const way = Math.atan2((ty - cy) / (h / 2), (tx - cx) / (w / 2));
+    const ex = cx + (w / 2) * Math.cos(way), ey = cy + (h / 2) * Math.sin(way);
+    for (const [far, round] of [[0.2, 0.14], [0.55, 0.1], [0.9, 0.06]]) {
+      ctx.beginPath();
+      ctx.arc(ex + (tx - ex) * far, ey + (ty - ey) * far, (Math.min(w, h) / 2) * round, 0, Math.PI * 2);
+      shut();
+    }
+  }
+  if (!letter.text) return;
+  const base = letter.size * U;
+  const font = (s: number) => `${kind === 'sound' ? 900 : 400} ${s}px ${family}`;
+  const measure: Measure = (text, s) => { ctx.font = font(s); return ctx.measureText(text).width; };
+  const pad = kind === 'caption' || kind === 'label' ? base * 0.45 : 0;
+  const share = kind === 'speech' || kind === 'thought' ? 0.74 : 1;
+  const lay = letterLayout(letter, Math.max(1, w * share - pad * 2), Math.max(1, h * share - pad * 2), base, measure);
+  const s = lay.size;
+  ctx.font = font(s);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = paint;
+  const put = (text: string, x: number, y: number) => {
+    // a sound effect lies over the art: a rim of paper keeps it readable
+    if (kind === 'sound') { ctx.strokeStyle = paper; ctx.lineWidth = s * 0.1; ctx.lineJoin = 'round'; ctx.strokeText(text, x, y); }
+    ctx.fillText(text, x, y);
+  };
+  lay.lines.forEach((line, i) => { if (line) put(line, cx, cy + (i - (lay.lines.length - 1) / 2) * s * LEAD); });
+  const tall = Math.max(0, ...lay.columns.map((c) => Array.from(c).length));
+  lay.columns.forEach((column, i) => {
+    const x = cx + (i - (lay.columns.length - 1) / 2) * s * STACK;
+    Array.from(column).forEach((letterOfIt, j) => { if (letterOfIt !== ' ') put(letterOfIt, x, cy + (j + 0.5 - tall / 2) * s * STACK); });
+  });
 }
 
 // Read one CSS custom property off the root, with a hard fallback for the
@@ -301,6 +431,8 @@ export function strokeAt(strokes: Stroke[], x: number, y: number, sheetW: number
     if (st.eraser) continue;
     const pts = st.points;
     if (!pts || pts.length === 0) continue;
+    // VISUAL 2.3: lettering is taken anywhere within it, not only on its outline
+    if (letterOf(st)) { const b = strokeBox(st); if (b && x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1) return i; }
     const tol = strokeWidth(st) / 2 + HIT_SLOP_PX;
     const tol2 = tol * tol;
     if (pts.length === 1) {
@@ -327,6 +459,8 @@ export function strokeBox(stroke: Stroke): { x0: number; y0: number; x1: number;
     if (p.y < y0) y0 = p.y;
     if (p.y > y1) y1 = p.y;
   }
+  const tail = stroke.letter?.tail;   // VISUAL 2.3: a thought's bubbles trail to its tail, past its outline
+  if (tail) { x0 = Math.min(x0, tail.x); x1 = Math.max(x1, tail.x); y0 = Math.min(y0, tail.y); y1 = Math.max(y1, tail.y); }
   return { x0, y0, x1, y1 };
 }
 
@@ -483,6 +617,9 @@ export function renderStroke(
       ctx.globalCompositeOperation = 'multiply';
     }
   }
+
+  const letter = letterOf(stroke);   // VISUAL 2.3: lettering paints its balloon and her words
+  if (letter) { paintLetter(ctx, letter, pts, sheetW, paint, lineWidth); ctx.restore(); return; }
 
   const P = pts.map(p => ({ x: p.x * sheetW, y: p.y * sheetW }));
   const pressed = pressedOf(stroke);
