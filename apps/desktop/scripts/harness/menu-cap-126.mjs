@@ -101,6 +101,8 @@ async function visit(app, theme, w, h) {
   await app.evalJs("document.querySelector('.reorg-top .desk-mode-tab[data-mode-key=\"draft\"]')?.click(); null");
   await app.evalJs('document.fonts && document.fonts.ready.then(() => true)');
   await sleep(1200);
+  // PROBE ONLY (never merge): never
+  await app.evalJs(`(() => { const s = document.createElement('style'); s.textContent = ${q(".wz-tutor-panel{ opacity:0 !important; }")}; document.head.appendChild(s); return true; })()`);
 }
 async function setDrawer(app, d, want) {
   const is = await app.evalJs(OPEN(d.root));
