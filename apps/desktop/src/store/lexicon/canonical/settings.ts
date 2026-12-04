@@ -15,8 +15,8 @@ export const CANONICAL_SETTINGS = {
   sessionTearsHint: 'Bands that tear across the screen while you are still.',
   // THE THEMES PANEL (Nick's Nov 30 review §7; the Wrizors' words, nov30-frames §3): the Customize rows and the Distraction Free box. A box list's lines are split on |
   themesCustomize: 'Customize {name}',
-  themesDfAbout: 'What Distraction Free turns off',
-  themesDfHead: 'Distraction Free turns off',
+  themesDfAbout: 'What Minimal turns off',
+  themesDfHead: 'Minimal turns off',
   themesDfArbor: 'The Rhizome’s vines|Leaves, gusts and the pergola’s shadow|Progress meters, goals and timers|The goal flash and the Deck’s rewards|Menus that unroll (they just appear)|The moving splash and corner mark',
   themesDfFlux: 'Glitch, Flicker and screen tears|The moving ground and its current|The corridor and the hologram show|The frame closing in|Meters, goals, timers and CHECKPOINT|Beams that draw (menus just appear)',
   themesDfMachina: 'The Run strip and its close|Progress meters, goals and timers|Deck rewards|Menu motion (menus just appear)|The moving corner mark',
