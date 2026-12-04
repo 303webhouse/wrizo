@@ -22,6 +22,7 @@ import '@fontsource/chakra-petch/500.css';
 // text, never a body face.
 import '@fontsource/silkscreen/400.css';
 import { App } from './App';
+import { LastResort } from './components/Boundary';
 import './index.css';
 // FLUX WIRE IN - the Corridor's stylesheet and its root marker (data-wirein), for every writer; every rule in it is scoped to the Flux theme (src/flux3/wireIn.ts)
 import './flux3/wireIn';
@@ -75,6 +76,6 @@ else if (NOMAD_GATE) { const off = subscribeTheme((t) => { if (t === 'nomad') { 
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <App />
+    <LastResort><App /></LastResort>
   </React.StrictMode>,
 );

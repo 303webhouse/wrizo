@@ -52,7 +52,12 @@ import { clearLastPlace } from './store/lastPlace';
 import { SyncIndicator, FullscreenToggle } from './components/ChromeControls';
 import { WalkHost } from './reorg/walk/WalkHost';
 import { PresetArrivalHost } from './reorg/PresetArrival';
-import { Boundary, Fault } from './components/Boundary';
+import { Boundary, Fault, Covered, CoveredPop, CoveredQuiet } from './components/Boundary';
+import { closeContextMenu } from './store/contextMenu';
+import { resolveDelete } from './store/deleteGate';
+import { cancelDestructiveConfirm } from './store/destructiveGate';
+import { closeHelp } from './store/help';
+import { forgetWalk } from './reorg/walk/walkDoor';
 
 // B1 S5 — the old Journal module surface (pages/Journal.tsx, the list/home
 // experience) RETIRES here, the same day its replacement ships
@@ -380,34 +385,35 @@ export function App() {
   return (
     <WritingSessionProvider>
       <HashRouter>
-        <DeskRail />
-        <GlobalHeader onLogout={() => { void handleLogout(); }} authed={authState === 'authed'} />
-        <BrandMark />
+        {/* EVERYTHING ROUND THE PAGE IS COVERED TOO (components/Boundary.tsx): a part that cannot be drawn takes only its own place, a pop-up closes, decoration shows nothing */}
+        <Covered part="desk-rail"><DeskRail /></Covered>
+        <Covered part="header"><GlobalHeader onLogout={() => { void handleLogout(); }} authed={authState === 'authed'} /></Covered>
+        <CoveredQuiet part="mark"><BrandMark /></CoveredQuiet>
         {/* The splash, mounted at the app root rather than on a route: it belongs to every app OPENING, not to '/'. It renders once per load, is pointer-events:none throughout, and dims whatever is mounted behind it (Arrival at boot). `ready` is Arrival's own boot-bar derivation (authState !== 'loading'), so the splash holds longer while the app is not ready. [App §5] */}
-        <Splash ready={authState !== 'loading'} authed={authState === 'loading' ? null : authState === 'authed'} />
-        <VoiceWallWhisper />
-        <ThemeEffectsLayer />
-        <FluxBlockCaret />
+        <CoveredQuiet part="splash"><Splash ready={authState !== 'loading'} authed={authState === 'loading' ? null : authState === 'authed'} /></CoveredQuiet>
+        <CoveredQuiet part="whisper"><VoiceWallWhisper /></CoveredQuiet>
+        <CoveredQuiet part="effects"><ThemeEffectsLayer /></CoveredQuiet>
+        <CoveredQuiet part="caret"><FluxBlockCaret /></CoveredQuiet>
         {/* BOARD CONTEXT MENU: the one small menu and the one "Send to Trash?" dialog, mounted once - every surface asks for them through store/contextMenu.ts and store/deleteGate.ts */}
-        <ContextMenuHost />
-        <DeleteDialog />
+        <CoveredPop part="ctx" close={closeContextMenu}><ContextMenuHost /></CoveredPop>
+        <CoveredPop part="delete" close={() => resolveDelete(false)}><DeleteDialog /></CoveredPop>
         {/* HELP BUTTONS: the one shared "?" sentence overlay, mounted once - every HelpButton asks for it through store/help.ts. An overlay beside the routes, never inside one: it cannot move or resize the page. */}
-        <HelpPop />
+        <CoveredPop part="help" close={closeHelp}><HelpPop /></CoveredPop>
         {/* DELETE FOR GOOD: the in-app typed confirmation for the account-wide paths (change 1), and the quiet line when a page open here was
             deleted for good on another device (Q3) - both portals or a toast line, mounted once, displacing nothing */}
-        <DestructiveConfirm />
-        <PurgedElsewhereNotice />
+        <CoveredPop part="destroy" close={cancelDestructiveConfirm}><DestructiveConfirm /></CoveredPop>
+        <CoveredPop part="purged"><PurgedElsewhereNotice /></CoveredPop>
         {/* #76 part 2: the one quiet line while this page is open in another window too. A line beside the routes, never inside one: it cannot move or resize the page. */}
-        <SamePageNotice />
+        <CoveredPop part="samepage"><SamePageNotice /></CoveredPop>
         <SignedOutRouteGuard authState={authState} />
         {/* RESUME ON OPEN: remembers the open Page/board and, on the first signed-in boot, lands there instead of the front door. Renders nothing. */}
         <LandingGate authState={authState} />
         {/* BIG PROJECTS 1a: Top Drawer for an account that has never had a Drawer - after the first pull, once. Renders nothing. */}
         <PlaceBootstrap authState={authState} />
         {/* LOGOUT SAFETY — an overlay beside the routes, never inside one: it cannot unmount the page. */}
-        <LogoutBlockedSheet />
+        <CoveredPop part="logout" close={clearLogoutBlock}><LogoutBlockedSheet /></CoveredPop>
         {/* B10.1 - the stale-client banner: App level, every route and auth state; a portal, so it displaces nothing. */}
-        <StaleClientBanner />
+        <CoveredPop part="stale"><StaleClientBanner /></CoveredPop>
         <AppMain>
         {/* a part that cannot be drawn takes only its own place: the shell stays (components/Boundary.tsx; each menu has its own in DeskFrame) */}
         <Boundary part="page">
@@ -438,9 +444,9 @@ export function App() {
         </Boundary>
         </AppMain>
         {/* the Guide's walk and its way-back chip: beside the routes, never around them (reorg/walk/WalkHost.tsx) */}
-        <WalkHost />
+        <CoveredPop part="walk" close={forgetWalk}><WalkHost /></CoveredPop>
         {/* the second after a preset is pressed: an overlay only, beside the routes (reorg/PresetArrival.tsx) */}
-        <PresetArrivalHost />
+        <CoveredQuiet part="arrival"><PresetArrivalHost /></CoveredQuiet>
       </HashRouter>
     </WritingSessionProvider>
   );

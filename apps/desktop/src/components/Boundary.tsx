@@ -48,3 +48,9 @@ export function Fault({ part }: { part: Part }) {
   if (broken === part) throw new Error(`test fault: ${part}`);
   return null;
 }
+
+type Under = { part: Part; children: ReactNode };
+export function Covered({ part, children }: Under) { return <><Fault part={part} />{children}</>; }
+export function CoveredPop({ part, children }: Under & { close?: () => void }) { return <><Fault part={part} />{children}</>; }
+export function CoveredQuiet({ part, children }: Under) { return <><Fault part={part} />{children}</>; }
+export function LastResort({ children }: { children: ReactNode }) { return <><Fault part="app" />{children}</>; }
