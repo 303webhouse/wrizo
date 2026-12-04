@@ -47,7 +47,7 @@ export function WalkAi({ pageId, step, steps, structure, note, stepOf, style }: 
   // her focus goes to the box at every press: the button she pressed greys or goes away, and a focus left nowhere is outside the walk
   const toBox = () => boxRef.current?.focus({ preventScroll: true });
   // her step as it stands now, the moment she presses
-  const ask = (text: string): boolean => {
+  const ask = (text: string) => {
     if (sending) return false;
     if (!getTutorDisclosureSeen()) { setAgreeAsked(true); return false; }   // nothing is sent before "I Agree"; her words and the questions stay
     setOpen(false);   // the questions fold away under the lens's name while she reads (frame H); pressing the name brings them back
