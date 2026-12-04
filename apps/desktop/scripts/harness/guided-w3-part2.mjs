@@ -197,7 +197,9 @@ await withHarness(async (app) => {
   await q(`(() => { for (const [id, text] of ${JSON.stringify(seedPages)}) window.wrizoCreateJournalPage({ id, text, projectId: window.__gw3Project, origin: 'project', source: 'page' }); window.wrizoFlushNow(); })()`);
   await q("location.hash = '#/page/gw3-board'"); await sleep(900);
   await click('.wz-strip [data-category="plan"]'); await sleep(700);
-  const presetIds = await q("[...document.querySelectorAll('.wz-sections-preset')].map((b) => b.getAttribute('data-preset'))");
+  // PARKED (PRESETS-B, Dec 4: a Board's four Visual presets stand under their own heading after the decks, with no deck id; Fable, Dec 4, 12:19 and 12:53 am). The original, verbatim:
+  //>const presetIds = await q("[...document.querySelectorAll('.wz-sections-preset')].map((b) => b.getAttribute('data-preset'))");
+  const presetIds = await q("[...document.querySelectorAll('.wz-sections-preset[data-preset]')].map((b) => b.getAttribute('data-preset'))");
   // SUPERSEDED (PRESETS-B items 4-5, Nov 24: 14 decks became 22, the eight new ones appended in the library's order after Business Proposal); original, verbatim:
   // ok('From my pages is in the Presets list, first in Arbor (the pantser\'s door), and the rest keep the library order', presetIds[0] === 'from-my-pages' && presetIds.length === 14 && presetIds[1] === 'three-act', JSON.stringify(presetIds));
   // PARKED (PRESETS-B, Dec 1, the second wave: six decks join the 22; Fable, Dec 1 8:52 pm). The original, verbatim:

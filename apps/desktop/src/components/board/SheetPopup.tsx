@@ -26,7 +26,7 @@ const fit = (shape: SheetShape, beside = 0) => Math.min(LARGEST, Math.max(0.2, M
 // VISUAL 2.3: the piece of lettering whose words are open: its place in the drawing, the words as they stood, whether she has only just drawn it, and whether her typing is a step of its own yet
 interface Words { i: number; first: string; fresh: boolean; stepped: boolean; n: number }
 
-export function SheetPopup({ shape, strokes, historyKey, onStrokes, pen, onPick, eraserArmed, onToggleEraser, notes, onNotes, onType, onClose }: {
+export function SheetPopup({ shape, strokes, historyKey, onStrokes, pen, onPick, eraserArmed, onToggleEraser, notes, hint, onNotes, onType, onClose }: {
   shape: SheetShape;
   strokes: Stroke[];
   historyKey: string;
@@ -36,6 +36,7 @@ export function SheetPopup({ shape, strokes, historyKey, onStrokes, pen, onPick,
   eraserArmed: boolean;
   onToggleEraser: () => void;
   notes: { text: string; textMarks?: TextMark[] };
+  hint?: string;   // VISUAL 2.5: the grey question its notes card arrived with, shown while the notes are empty and never saved as hers
   onNotes: (text: string) => void;
   onType: () => void;
   onClose: () => void;
@@ -171,7 +172,7 @@ export function SheetPopup({ shape, strokes, historyKey, onStrokes, pen, onPick,
           {/* the notes stay mounted while her words are open, so they keep their place and their Undo */}
           <div className="wz-sheet-notes" style={{ width: w * k }} hidden={!!words}>
             <span className="eyebrow">{t('inkSheetNotes')}</span>
-            <BoardCardPopup inline initialText={firstNotes} onCommit={onNotes} onClose={close} onType={onType} />
+            <BoardCardPopup inline initialText={firstNotes} prompt={hint} whole onCommit={onNotes} onClose={close} onType={onType} />
           </div>
           {words && (
             <div className="wz-sheet-notes wz-sheet-words" style={{ width: w * k }}>

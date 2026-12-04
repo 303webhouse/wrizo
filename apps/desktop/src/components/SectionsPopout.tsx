@@ -17,6 +17,8 @@ import { routeForEntry } from '../store/routeForEntry';
 import { firstLine } from '../store/entryText';
 import { TEMPLATE_ORDER, TemplateSketch, type TemplateKey } from './TemplateSketch';
 import { DECKS } from '../decks/library';
+import { VISUAL_PRESETS } from '../decks/visual';
+import { PresetNoteButton } from '../reorg/PresetNote';
 import { thumbKind } from '../store/boardKind';
 import { isPlanBoard, PlanFlag, planName } from './PlanFlag';
 import { RowPin } from '../reorg/panels/RowPin';
@@ -89,6 +91,7 @@ export function SectionsPopout({ view, currentId, navigate, boardId, journalLabe
   // FLUX V2: Root while the top drawer is untouched (render-time), and in Flux the header reads RACK ▸ <name> for a real drawer. Arbor shows the name as before.
   const theme = useTheme();
   const newRail = useReorgPiece('rail');   // the pins are the new rail's; where a theme has none, this list is untouched
+  const inkStudio = useReorgPiece('front');   // PRESETS-B: the Visual presets are offered where a Board's Ink Studio is
   // From my pages is in the Presets list; Arbor leads with it, every other theme keeps the library's order [SectionsPopout §2]
   const presetDecks = theme === 'plateau' ? [...DECKS].sort((a, b) => Number(b.id === 'from-my-pages') - Number(a.id === 'from-my-pages')) : DECKS;
   const shownName = drawer ? (isDefaultRoot(drawer) ? t('placeRootName') : drawer.name) : '';
@@ -320,6 +323,19 @@ export function SectionsPopout({ view, currentId, navigate, boardId, journalLabe
               <span>{t(TEMPLATE_TERM[k])}</span>
             </button>
           ))}
+        {mode === 'boards' && inkStudio && (
+          <div className="wz-sections-visual" data-visual-group="">
+            <div className="wz-sections-heading">{t('visualHeading')}</div>
+            {VISUAL_PRESETS.map(v => (
+              <div className="wz-visual-row" key={v.id}>
+                <button type="button" className="wz-sections-preset" data-visual-id={v.id} onClick={() => deckPreset(v.id)}>
+                  <span><span className="wz-visual-name">{t(v.nameTerm)}</span><span className="wz-visual-makes">{t(v.makesTerm)}</span></span>
+                </button>
+                <PresetNoteButton id={v.id} name={t(v.nameTerm)} note={v.note} />
+              </div>
+            ))}
+          </div>
+        )}
       </div>
       {helpOpen && <HelpMeChoose onBegin={helpBegin} onBrowse={helpBrowse} onClose={() => setHelpOpen(false)} returnFocusTo={helpDoorRef.current} />}
     </div>
