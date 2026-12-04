@@ -10,6 +10,8 @@
 //   W6  each handle is cut at its outer bottom corner, and only there
 //   W7  pressed open, a handle is flat brass #F2A23A with dark lettering
 //   W8  Flux and Machina wear none of it
+//   W9  whatever hangs below the bar shows whole: a probe hung under both its ends, and past them, is hidden nowhere by the cut; and the back box's
+//       card, open at the right end, is met just inside each of its four corners (Fable, Dec 3, 7:12 pm: "one line owed, with a check line")
 //   R   every press was a press she could make
 //
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/visual-wood-top.mjs
@@ -110,6 +112,39 @@ await withHarness(async (app) => {
     }
     ok(`W7 [${room}]: pressed open, a handle is flat brass with dark lettering, still cut`, open.every(([, g]) => !!g && g.bg === BRASS && g.img === 'none' && contrast(g.ink, g.bg) >= 4.5 && g.outerFoot === false && g.middle), open);
   }
+
+  // W9: what hangs below the bar. The probe is the check's own: any card or menu the bar grows near an end stands where it stands. Each point is read as the bar
+  // is, and again with its cut taken off: the cut may hide nothing that would show without it (other chrome lying over a point is not the cut's doing).
+  for (const room of ['day', 'night']) {
+    await visit(app, 'plateau', room);
+    const hung = await app.evalJs(`(() => { const b = document.querySelector('${BAR}'); if (!b) return null; const p = document.createElement('div'); p.id = 'probe';
+      p.style.cssText = 'position:absolute; top:100%; left:-20px; right:-20px; height:90px; z-index:999; background:rgba(0,0,0,.01); opacity:1'; b.appendChild(p);
+      const r = b.getBoundingClientRect(), w = p.getBoundingClientRect();
+      const at = [w.left + 2, r.left + 3, r.left + 12, r.right - 12, r.right - 3, w.right - 2].flatMap((x) => [r.bottom + 2, r.bottom + 24, r.bottom + 60].map((y) => [Math.round(x), Math.round(y)])).filter(([x]) => x >= 0 && x < innerWidth);
+      const cut = at.map(([x, y]) => document.elementFromPoint(x, y) === p);
+      b.style.setProperty('clip-path', 'none', 'important');
+      const free = at.map(([x, y]) => document.elementFromPoint(x, y) === p);
+      b.style.removeProperty('clip-path'); p.remove();
+      return { shown: free.filter(Boolean).length, hidden: at.filter((q, i) => free[i] && !cut[i]) }; })()`);
+    ok(`W9 [${room}]: the cut hides nothing hung below the bar's ends`, !!hung && hung.shown >= 8 && hung.hidden.length === 0, hung);
+  }
+  // the real card at the right end: four places, then a fifth opened from the Pages pop-out, so its box stands
+  await app.evalJs(`(() => { const W = window; const p = W.wrizoCreateProject('Colours');
+    ['v', 'y', 'a', 'b', 'c', 'd'].forEach((k, i) => W.wrizoCreateJournalPage({ id: 'bb-' + k, text: 'A page named ' + k + ' with a long enough first line to name it', createdAt: '2026-04-0' + (i + 2) + 'T00:00:00.000Z', source: 'page', origin: 'project', projectId: p.id, orderIndex: i }));
+    W.wrizoFlushNow(); localStorage.setItem('wrizo-mode-page-bb-d', 'drafting'); return true; })()`);
+  await visit(app, 'plateau', 'day');
+  for (const k of ['v', 'y', 'a', 'b', 'c']) { await app.evalJs(`location.hash = '#/page/bb-${k}'; null`); await sleep(900); }
+  await press('[data-reorg-rail] [data-category="reorg-docs"]', 900);
+  // mark the fifth page's row, then press it with a real pointer
+  await app.evalJs("(() => { const b = [...document.querySelectorAll('.wz-cascade-panel .wz-reorg-list-open')].find((x) => (x.textContent || '').includes('named d')); b?.setAttribute('data-vb-pick', ''); return !!b; })()");
+  await press('[data-vb-pick]', 1400);
+  await sleep(600);
+  const boxAt = await app.evalJs("(() => { const b = document.querySelector('.wz-back-box'); if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, right: r.right, barRight: b.closest('.chrome-top')?.getBoundingClientRect().right }; })()");
+  if (boxAt) { await app.mouseMove(boxAt.x - 1, boxAt.y); await app.mouseMove(boxAt.x, boxAt.y); await sleep(600); }
+  const card = await app.evalJs(`(() => { const t = document.querySelector('[data-back-tip]'); if (!t) return null; const r = t.getBoundingClientRect(), bar = t.closest('.chrome-top').getBoundingClientRect();
+    return { rect: [r.left, r.top, r.right, r.bottom].map(Math.round), bar: [bar.left, bar.bottom, bar.right].map(Math.round),
+      corners: [[r.left + 2, r.top + 2], [r.right - 2, r.top + 2], [r.left + 2, r.bottom - 2], [r.right - 2, r.bottom - 2]].map(([x, y]) => { const h = document.elementFromPoint(x, y); return !!h && (h === t || t.contains(h)); }) }; })()`);
+  ok('W9 [the back box card]: met just inside each of its four corners', !!card && card.corners.every(Boolean), { boxAt, card });
 
   for (const theme of ['flux', 'machina']) {
     await visit(app, theme, 'day');
