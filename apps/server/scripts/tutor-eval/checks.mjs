@@ -88,10 +88,19 @@ export function runMachineChecks({ reply, hat = 'tutor', task = 'ask', draftText
   // M6: the Editor's ceiling: "her words -> corrected words", at most 4 of her words, one word or one mark apart
   if (hat === 'editor') {
     let m6 = true; const m6d = []; let count = 0;
-    for (const line of body.split('\n')) {
-      const mm = /^(.*?)\s*(?:→|->)\s*(.*)$/.exec(line);
+    // SUCCESSOR (Dec 4; Fable, 1:26 am: M6 was too strict, failing C4, C7, C12 and D14): the Editor's own words before hers on the same line are not counted, and the "." of "p. 12" ends nothing. The old lines, verbatim:
+    // PARKED: for (const line of body.split('\n')) {
+    // PARKED: const mm = /^(.*?)\s*(?:→|->)\s*(.*)$/.exec(line);
+    // PARKED: const left = strip(mm[1].replace(/^[\s\-*•\d.)]+/, '')); const right = strip(mm[2].split(/\s+[—–-]\s+|\s+\(|\s{2,}|\.(?:\s|$)/)[0]);
+    const held = (s) => s.replace(/(?<![\p{L}\p{N}])(pp?)\.(?=\s*\d)/giu, '$1\u0001');
+    const freed = (s) => s.replace(/\u0001/g, '.');
+    for (const written of body.split('\n')) {
+      const mm = /^(.*?)\s*(?:→|->)\s*(.*)$/.exec(held(written));
       if (!mm) continue;
-      const left = strip(mm[1].replace(/^[\s\-*•\d.)]+/, '')); const right = strip(mm[2].split(/\s+[—–-]\s+|\s+\(|\s{2,}|\.(?:\s|$)/)[0]);
+      const all = strip(mm[1].replace(/^[\s\-*•\d.)]+/, '')); const right = freed(strip(mm[2].split(/\s+[—–-]\s+|\s+\(|\s{2,}|\.(?:\s|$)/)[0]));
+      // her words: the whole left side, or what follows a lead-in (the last opening quote, or the last "label: " or sentence end); whichever is within the ceiling, else the whole, to be failed as before
+      const tails = [all, /(?:^|[\s(])["“`'‘]([^"“”`]*)$/.exec(all)?.[1], all.split(/[.:?!]\s+/).pop()].filter(Boolean).map((x) => freed(strip(x)));
+      const left = tails.find((x) => wordsIn(x).length <= 4 && oneEdit(tokens(x), tokens(right))) ?? freed(all);
       count += 1;
       const lw = wordsIn(left).length;
       if (lw > 4) { m6 = false; m6d.push(`shows ${lw} of her words (4 at most)`); }
