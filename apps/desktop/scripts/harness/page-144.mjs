@@ -32,6 +32,9 @@ const WATCH = (panel) => `(() => {
   return true;
 })()`;
 const READ = '(() => { window.__w.stop = true; return { frames: window.__w.frames, bad: window.__w.bad.length, first: window.__w.bad.slice(0, 3) }; })()';
+// TEN FRAMES, HOWEVER LONG THEY TAKE (Fable, Dec 4, 9:10 am). A slow screen drew 7 to 9 frames in the 900 ms and the premise failed with nothing wrong seen. The watcher
+// now runs on until it has read ten (capped: a page that never draws ten still fails). What is asserted is unchanged: no frame read shows the menu over the page.
+const TEN = async (app) => { try { await app.waitFor('window.__w.frames >= 10', { label: 'ten frames', timeout: 20000 }); } catch { /* the premise judges it */ } };
 const PAGE = "(() => { const r = document.querySelector('.desk-frame-stage .mode-page').getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map((n) => Math.round(n)).join(','); })()";
 
 await withHarness(async (app) => {
@@ -64,19 +67,22 @@ await withHarness(async (app) => {
         const tag = `${th.name} ${w}x${h} ${side}`;
         const { grip, panel } = SIDE[side];
         const rest = await ev(PAGE);
-        await ev(WATCH(panel)); await click(grip); await sleep(900);
+        // SUPERSEDED (Dec 4), verbatim:  await ev(WATCH(panel)); await click(grip); await sleep(900);
+        await ev(WATCH(panel)); await click(grip); await sleep(900); await TEN(app);
         const o = await ev(READ);
         ok(`${tag} (premise): it opened, and its frames were read`, (await isOpen(side)) && o.frames >= 10, o);
         ok(`${tag} O: opening, no frame shows the menu over the page`, o.bad === 0, o);
         await app.mouseMove(w / 2, 20); await sleep(300);
-        await ev(WATCH(panel)); await click(grip); await sleep(900);
+        // SUPERSEDED (Dec 4), verbatim:  await ev(WATCH(panel)); await click(grip); await sleep(900);
+        await ev(WATCH(panel)); await click(grip); await sleep(900); await TEN(app);
         const x = await ev(READ);
         ok(`${tag} X: closing, no frame shows the menu over the page`, !(await isOpen(side)) && x.frames >= 10 && x.bad === 0, x);
         await app.mouseMove(w / 2, 20); await sleep(700);
         // closed by her typing, the pointer moving straight after
         await click(grip); await sleep(900);
         await ev("(() => { const ed = document.querySelector('.desk-frame-stage .forward-only-editor'); ed.focus(); const r = document.createRange(); r.selectNodeContents(ed); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); })()");
-        await ev(WATCH(panel)); await app.typeKeys('a'); await app.mouseMove(w / 2, 24); await app.mouseMove(w / 2, 28); await sleep(900);
+        // SUPERSEDED (Dec 4), verbatim:  await ev(WATCH(panel)); await app.typeKeys('a'); await app.mouseMove(w / 2, 24); await app.mouseMove(w / 2, 28); await sleep(900);
+        await ev(WATCH(panel)); await app.typeKeys('a'); await app.mouseMove(w / 2, 24); await app.mouseMove(w / 2, 28); await sleep(900); await TEN(app);
         const k = await ev(READ);
         ok(`${tag} K: closed by typing with the pointer moving straight after, no bad frame`, k.frames >= 10 && k.bad === 0, k);
         if (await isOpen(side)) { await click(grip); await sleep(900); }
