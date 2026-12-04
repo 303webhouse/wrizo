@@ -7,6 +7,8 @@ import type { HelpLanding } from '../decks/helpMeChoose';
 import { useTheme } from '../store/theme';
 import { FORMS_GROUPS, blockRangeLabel, coverTermKey } from '../decks/formCounts';
 import type { DeckDefinition, DeckAnswers, DeckRoom } from '../decks/types';
+import type { VisualRow } from '../decks/visual';
+import { PresetNoteButton } from '../reorg/PresetNote';
 
 // B3 S1 — the deck engine's own UI: ONE generic wizard runtime any deck
 // definition rides (never seven bespoke wizards). Binds the R6 rulings
@@ -44,6 +46,8 @@ export interface DeckWizardProps {
   // W3 - the pages a `kind: 'pages'` question (From my pages) may pick from, in the order to list them. ABSENT = this door has no pages to offer (the new-project door), and a deck that asks
   // for pages is left out of the library there - absent, not greyed. An empty list hides it the same way.
   pagesFor?: () => { id: string; title: string }[];
+  // PRESETS-B - a Board's four Visual presets, offered under their own heading after the decks. ABSENT = this door is not a Board's (the new-project door) or the Ink Studio is off.
+  visual?: readonly VisualRow[];
 }
 
 type Step =
@@ -60,12 +64,12 @@ const ROOM_TERM: Record<DeckRoom, DeskTermId> = {
   every: 'deckRoomEvery',
 };
 
-export function DeckWizard({ decks, onDeal, onClose, onLanding, startDeckId, startAnswers, pagesFor }: DeckWizardProps) {
+export function DeckWizard({ decks, onDeal, onClose, onLanding, startDeckId, startAnswers, pagesFor, visual }: DeckWizardProps) {
   const { t } = useDeskLexicon();
   const machina = useTheme() === 'machina';
   // W3 - the pages picked so far, in the order picked (the page step of From my pages)
   const [picked, setPicked] = useState<string[]>([]);
-  const startDeck = startDeckId ? decks.find(d => d.id === startDeckId) ?? null : null;
+  const startDeck = startDeckId ? [...decks, ...(visual ?? [])].find(d => d.id === startDeckId) ?? null : null;
   // W4 - the first question the librarian has not already answered (-1 = every question is settled, or the deck asks none)
   const firstOpen = (deck: DeckDefinition, answers: DeckAnswers) => deck.questions.findIndex((q) => answers[q.id] == null);
   const seeded = startDeck ? Object.fromEntries(Object.entries(startAnswers ?? {}).filter(([qid, oid]) => startDeck.questions.some((q) => q.id === qid && q.options.some((o) => o.id === oid)))) : {};
@@ -130,7 +134,9 @@ export function DeckWizard({ decks, onDeal, onClose, onLanding, startDeckId, sta
   // MACHINA FORMS: Esc closes the panel (not while Intake is open over it - Intake owns that Esc), and the arrow keys walk the rows
   useEffect(() => {
     if (!machina) return undefined;
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !helpOpen) { e.stopPropagation(); onClose(); } };
+    // an open "?" note takes that Esc itself (DrawerNote)
+    const noteOpen = () => !!document.querySelector('.deck-wizard-dialog .wz-drawer-note-btn[aria-expanded="true"]');
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !helpOpen && !noteOpen()) { e.stopPropagation(); onClose(); } };
     document.addEventListener('keydown', onKey, true);
     return () => document.removeEventListener('keydown', onKey, true);
   }, [machina, helpOpen, onClose]);
@@ -189,6 +195,20 @@ export function DeckWizard({ decks, onDeal, onClose, onLanding, startDeckId, sta
                   </div>
                 );
               })}
+              {visual && (
+                <div className="forms-group" data-visual-group="">
+                  <div className="forms-kicker">{t('visualHeading')}</div>
+                  {visual.map((v) => (
+                    <div className="wz-visual-row" key={v.id}>
+                      <button type="button" className="forms-row" data-visual-id={v.id} onClick={() => chooseDeck(v)}>
+                        <span className="forms-name wz-visual-name">{t(v.nameTerm)}</span>
+                        <span className="forms-cover wz-visual-makes">{t(v.makesTerm)}</span>
+                      </button>
+                      <PresetNoteButton id={v.id} name={t(v.nameTerm)} note={v.note} />
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
             <div className="deck-wizard-foot forms-foot">
               <span>{t('formsFoot')}</span><span>{t('formsFootBlocks')}</span>
@@ -222,6 +242,20 @@ export function DeckWizard({ decks, onDeal, onClose, onLanding, startDeckId, sta
                   ))}
                 </div>
               ))}
+              {visual && (
+                <div className="deck-wizard-room-group" data-visual-group="">
+                  <div className="deck-wizard-room-heading">{t('visualHeading')}</div>
+                  {visual.map((v) => (
+                    <div className="wz-visual-row" key={v.id}>
+                      <button type="button" className="deck-wizard-deck-row" data-visual-id={v.id} onClick={() => chooseDeck(v)}>
+                        <span className="wz-visual-name">{t(v.nameTerm)}</span>
+                        <span className="wz-visual-makes">{t(v.makesTerm)}</span>
+                      </button>
+                      <PresetNoteButton id={v.id} name={t(v.nameTerm)} note={v.note} />
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
             <div className="deck-wizard-foot">
               <button type="button" className="btn-quiet deck-wizard-cancel" onClick={onClose}>{t('deckWizardCancel')}</button>

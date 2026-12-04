@@ -129,6 +129,14 @@ export const GATED_SEARCH: { readonly presets: Readonly<Record<string, readonly 
   },
 };
 
+/** PRESETS-B: the search words of a Board's four Visual presets (load-sheet-visual.md section 3). No search covers a Board's presets yet, so they are kept here and attached to none (Fable, Dec 4, 12:53 am) */
+export const VISUAL_SEARCH: Readonly<Record<string, readonly string[]>> = {
+  "visual-thumbnail": ["thumbnails", "page roughs", "page layouts", "pacing"],
+  "visual-comic": ["comic", "manga", "graphic novel", "panels"],
+  "visual-storyboard": ["storyboards", "shots", "frames", "shot list"],
+  "visual-map": ["world map", "places", "geography", "floor plan"],
+};
+
 const TABLE: Record<SearchKind, Readonly<Record<string, readonly string[]>>> = { preset: PRESET_SEARCH, structure: STRUCTURE_SEARCH, deck: DECK_SEARCH };
 /** An item's search words; none for an item the app does not build (a gated one, or an id it does not know). */
 export function searchWordsOf(kind: SearchKind, id: string): readonly string[] {

@@ -4,7 +4,8 @@
 //   S1  nothing of Page Setup runs past either side of the menu
 //   S2  Wide is pressed with a real pointer, and the Page saves it
 //   S3  Machina, wider than 1366: no Form's name is cut short (at 1366 a screenplay's desk is 163 px; printed, not counted)
-//   S4  a screenplay's page stays where it was when the menu opens, and the menu lies over neither it nor the rail
+//   (parked) S4    a screenplay's page stays where it was when the menu opens, and the menu lies over neither it nor the rail
+//   S4-B a screenplay's page keeps its right edge and top when the menu opens, and the menu lies over neither it nor the rail
 //  The press scrolls up and down only: a writer cannot scroll a menu sideways, so a control past its side is not reached
 //   B1  Machina: no darker strip is drawn along the bottom of the window, and the window does not scroll (a screenplay, a prose Page, a Board)
 // Run (repo root; the Actions harness): node apps/desktop/scripts/harness/front-setup-whole-dec4.mjs
@@ -16,6 +17,7 @@ import path from 'node:path';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const checks = [];
+const parked = [];   // printed on the parked leg (HARNESS_PARKED=1), never counted in the default verdict
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'} ${name}${pass || !detail ? '' : '  ' + String(detail).slice(0, 900)}`); };
 const J = (v) => JSON.stringify(v);
 const SIZES = [[1366, 768], [1920, 1080], [2560, 1440]];
@@ -103,7 +105,10 @@ try { await withHarness(async (app) => {
     await press(chip('Normal'), 'Normal');
     if (theme === 'machina' && (w > 1366 || kind === 'prose')) ok(`S3 [${tag}]: no Form's name is cut short`, m.names > 0 && m.cut.length === 0, J({ names: m.names, cut: m.cut, panel: m.panel }));
     else if (theme === 'machina') console.log(`  NOTE [${tag}]: Forms names cut ${J(m.cut)} in a menu ${J(m.panel)}`);
-    if (kind === 'screenplay') ok(`S4 [${tag}]: the page stays where it was, and the menu lies over neither it nor the rail`, !!shut.col && J(shut.col) === J(m.col) && m.panel[2] <= m.col[0] + 1 && !!m.rail && m.panel[0] >= m.rail[2], J({ shut: shut.col, open: m.col, panel: m.panel, rail: m.rail }));
+    // ---- PARKED - SUPERSEDED (Fable, Dec 4 5:52 am: a screenplay's page now gives the menu its room, as a prose Page does; script-front-yield-dec4.mjs). The original, verbatim:
+    // if (kind === 'screenplay') ok(`S4 [${tag}]: the page stays where it was, and the menu lies over neither it nor the rail`, !!shut.col && J(shut.col) === J(m.col) && m.panel[2] <= m.col[0] + 1 && !!m.rail && m.panel[0] >= m.rail[2], J({ shut: shut.col, open: m.col, panel: m.panel, rail: m.rail }));
+    if (kind === 'screenplay') ok(`S4-B [successor] [${tag}]: the page's right edge and top stay where they were, and the menu lies over neither it nor the rail`, !!shut.col && !!m.col && Math.abs(shut.col[2] - m.col[2]) <= 1 && Math.abs(shut.col[1] - m.col[1]) <= 1 && m.panel[2] <= m.col[0] + 1 && !!m.rail && m.panel[0] >= m.rail[2], J({ shut: shut.col, open: m.col, panel: m.panel, rail: m.rail }));
+    if (kind === 'screenplay' && w === 1366) parked.push({ name: `PARKED (was "S4 [${tag}]: the page stays where it was ...") - the page now gives the menu its room; live successor: S4-B`, pass: !!shut.col && !!m.col && J(shut.col) !== J(m.col) });
   }
   await ev("localStorage.setItem('wrizo-theme', 'machina'); window.wrizoCreateJournalPage({ id: 'fs-board', text: '', createdAt: '2026-04-03T00:00:00.000Z', source: 'page', origin: 'loose', pageType: 'board', boxes: [{ id: 'c1', type: 'text', x: .1, y: .1, w: .2, h: .12, text: 'The flood' }] }); window.wrizoFlushNow(); true");
   for (const [w, h] of SIZES) {
@@ -117,6 +122,7 @@ try { await withHarness(async (app) => {
 }); } catch (e) { console.log('HARNESS ERROR', (e && e.stack) || e); ok('HARNESS ' + String((e && e.message) || e).slice(0, 300), false); }
 
 const bad = checks.filter((c) => !c.pass).length;
-if (process.env.HARNESS_PARKED === '1') console.log('\nFRONT-SETUP-WHOLE-DEC4 PARKED: PASS (0 records) - a new file; it parks nothing of its own');
+const parkedBad = parked.filter((c) => !c.pass).length;
+if (process.env.HARNESS_PARKED === '1') { for (const c of parked) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}`); console.log(`\nFRONT-SETUP-WHOLE-DEC4 PARKED: ${parkedBad || !parked.length ? 'FAIL' : 'PASS'} (${parked.length} records)`); }
 console.log(bad ? `\nFRONT-SETUP-WHOLE-DEC4 VERIFY: FAIL - ${bad}/${checks.length} failed` : `\nFRONT-SETUP-WHOLE-DEC4 VERIFY: PASS (${checks.length} checks)`);
 process.exit(bad || !checks.length ? 1 : 0);

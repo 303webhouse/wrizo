@@ -66,7 +66,7 @@ import { kindOf, homeViewOf, isDeck, withHomeView, doorHome, type BoardView } fr
 import { addPlacement, viewsFor, walkOrder, setWalkPos } from '../store/walk';
 import { useTheme } from '../store/theme';
 import { getNotebookPages } from '../store/persistence';
-import { promptToShow, bodyIsEmpty, pagesOfPlace, kindled, isLit, withLit } from '../store/guided';
+import { greyToShow, bodyIsEmpty, pagesOfPlace, kindled, isLit, withLit } from '../store/guided';
 import { fitDealtRows } from '../decks/rowFit';
 import { CARD_H } from '../decks/layout';
 import { DeckGaps } from './DeckGaps';
@@ -78,6 +78,7 @@ import { graftTo } from '../store/grafts';
 import { usePlace } from '../store/usePlace';
 import { materializeDeck } from '../decks/engine';
 import type { DeckDefinition, DeckAnswers } from '../decks/types';
+import { VISUAL_PRESETS, visualArrival, visualRowOf, type VisualRow } from '../decks/visual';
 import { armStartHere, getStartHereCardId, noteDealtCardEdited } from '../store/deckHint';
 import type { JournalEntry, Box, Project, SheetShape, StoredFace, Stroke } from '../types';
 import type { InkPen } from './InkStratum';
@@ -759,7 +760,20 @@ export function BoardEditor({ id }: { id: string }) {
   // navigation — "ends on the dealt board" and the writer is already on
   // it (door 2's whole point: dealing onto THIS board, alongside whatever
   // already lives there).
+  // PRESETS-B - A VISUAL PRESET lands the same way: only the NEW pieces, appended, so hers are untouched. The Board is shown as its canvas (never the Walk a deck is born into); no home view, hint or landing.
+  const arriveVisual = (row: VisualRow, answers: DeckAnswers) => {
+    const { boxes: newBoxes, strokes: newStrokes } = visualArrival(row, answers, boxesRef.current, boardStrokes, deskTerm, generateId);
+    const next = [...boxesRef.current, ...newBoxes];
+    boxesRef.current = next;
+    if (newStrokes.length) persistBoardStrokes([...boardStrokes, ...newStrokes]);   // an unborn Board is born with the cards and the lines together
+    setBoxes(next);
+    landingRef.current = null;
+    setBoardMode('open');
+  };
+
   const onDeckDealt = (deck: DeckDefinition, answers: DeckAnswers) => {
+    const visual = visualRowOf(deck.id);
+    if (visual) { arriveVisual(visual, answers); return; }
     const result = materializeDeck(deck, answers, boxesRef.current);
     if (result.dealtIds.length === 0) return;   // W3: nothing dealt (the page step offers no empty deal; this is the belt)
     // W3 - From my pages: each dealt card is to be GRAFTED to its page through the ordinary Grafts path - queued here, made by the effect below once the cards are on a board whose row exists.
@@ -1297,7 +1311,7 @@ export function BoardEditor({ id }: { id: string }) {
                   sourceEntryId={box.sourceEntryId}
                   talk={box.talk}
                   typeStyle={cardTypeStyle(box.fontFace, box.fontSize)}
-                  prompt={promptToShow(box)}
+                  prompt={greyToShow(box)}
                 />
               )}
               {/* W3 / W11a - the step's "?" at its title's end (components/StepHelp.tsx): only on a card DEALT from a Tier 1 deck (deckStep), never on a ported mirror. */}
@@ -1465,6 +1479,7 @@ export function BoardEditor({ id }: { id: string }) {
           eraserArmed={boardEraser}
           onToggleEraser={() => setBoardEraser((a) => !a)}
           notes={{ text: notesOf(boxes, popupBox.id)?.text ?? '' }}
+          hint={notesOf(boxes, popupBox.id)?.prompt}
           onNotes={(text) => {
             const note = notesOf(boxesRef.current, popupBox.id);
             if (note) { commitText(note.id, text); return; }
@@ -1486,6 +1501,7 @@ export function BoardEditor({ id }: { id: string }) {
           initialText={popupBox.text ?? ''}
           talk={popupBox.talk}
           prompt={popupBox.kind === 'text' && !popupBox.sourceEntryId ? popupBox.prompt : undefined}
+          whole={!popupBox.deckStep}
           onCommit={text => commitText(popupBox.id, text)}
           fontFace={popupBox.fontFace}
           fontSize={popupBox.fontSize}
@@ -1506,7 +1522,7 @@ export function BoardEditor({ id }: { id: string }) {
         />
       )}
       {deckWizardOpen && (
-        <DeckWizard decks={DECKS} startDeckId={startDeckId ?? undefined} startAnswers={startAnswers} pagesFor={() => pagesOfPlace(place)} onDeal={onDeckDealt} onLanding={(l) => { landingRef.current = l; }} onClose={() => { landingRef.current = null; setDeckWizardOpen(false); setStartDeckId(null); }} />
+        <DeckWizard decks={DECKS} visual={reorgFrontOn ? VISUAL_PRESETS : undefined} startDeckId={startDeckId ?? undefined} startAnswers={startAnswers} pagesFor={() => pagesOfPlace(place)} onDeal={onDeckDealt} onLanding={(l) => { landingRef.current = l; }} onClose={() => { landingRef.current = null; setDeckWizardOpen(false); setStartDeckId(null); }} />
       )}
     </>
   );
@@ -1645,6 +1661,7 @@ export function BoardEditor({ id }: { id: string }) {
           initialText={box.text ?? ''}
           talk={box.talk}
           prompt={box.kind === 'text' && !box.sourceEntryId ? box.prompt : undefined}
+          whole={!box.deckStep}
           onCommit={text => commitText(box.id, text)}
           onClose={() => undefined}
           fontFace={box.fontFace}

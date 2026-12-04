@@ -6,6 +6,7 @@ import { chromeK } from '../reorg/chromeScale';
 import { setDeskFrameMounted } from '../store/deskFrameActive';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { Boundary, Fault } from './Boundary';
+import { useScriptYield } from '../store/scriptYield';
 
 // AB1 S1 — the Page and its Desk. One component owning the viewport at
 // >=1100px (DESKFRAME_MIN_WIDTH). Below that, per the ticket's own non-goal
@@ -312,6 +313,7 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
     document.addEventListener('wz-rail-popout', apply);   // #142
     return () => { window.clearTimeout(fading); ro.disconnect(); window.removeEventListener('resize', apply); document.removeEventListener('wz-zoom-changed', apply); document.removeEventListener('wz-rail-popout', apply); document.removeEventListener('keydown', onType, true); document.removeEventListener('pointermove', release, true); document.removeEventListener('pointerdown', release, true); };
   }, [pageKind, hands.tools, hands.tutor]);
+  useScriptYield(stageRef, rootRef, pageKind === 'screenplay', hands.tools);   // a screenplay's page gives the Front menu its room (store/scriptYield.ts)
 
   return (
     <div ref={rootRef} className="desk-frame" data-writing={dissolved ? 'true' : 'false'}>
