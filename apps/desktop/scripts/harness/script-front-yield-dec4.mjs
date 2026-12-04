@@ -8,6 +8,7 @@
 //   Y5  shutting the menu gives back the exact page, scroll and caret
 //   Y6  1920: the page does not move at all, and the menu is whole beside it
 //   Y7  typing with the menu opened does not move or resize the page
+//   Y8  1366: Free Write entered with the menu open, then left, gives back the exact page, scroll and caret
 // Run (repo root; the Actions harness): node apps/desktop/scripts/harness/script-front-yield-dec4.mjs
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_FLOURISH: '1', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
@@ -107,6 +108,22 @@ try { await withHarness(async (app) => {
     await grip();
     const back = await ev(MEASURE);
     ok(`Y5 [${tag}]: shutting the menu gives back the exact page, scroll and caret`, !back.open && J(back.col) === J(shut.col) && J(back.sheet) === J(shut.sheet) && Math.abs(back.scroll - shut.scroll) <= 1 && back.caret === shut.caret, J({ shut: [shut.col, shut.scroll, shut.caret], back: [back.col, back.scroll, back.caret] }));
+    if (w === 1366) {
+      await grip();
+      const tab = '.reorg-top .desk-mode-strip [data-mode-key="freewrite"]';
+      const at = await ev(`(() => { const e = document.querySelector('${tab}'); if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()`);
+      if (at) for (const dx of [-60, -8, 0]) { await app.mouseMove(at.x + dx, at.y); await sleep(150); }
+      const entered = await press(`document.querySelector('${tab}')`, 'the Free Write tab');
+      await sleep(1800);
+      const zoomed = await ev("!!document.querySelector('.mode-pagecol[data-zoom]')");
+      await app.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'F9', code: 'F9', windowsVirtualKeyCode: 120 }); await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'F9', code: 'F9', windowsVirtualKeyCode: 120 });
+      await sleep(2200);
+      if (await ev("!!document.querySelector('.wz-sliver[data-open=\"true\"]')")) await grip();
+      await sleep(800);
+      const left = await ev(MEASURE);
+      await shot(`${theme}-${w}-after-free-write`);
+      ok(`Y8 [${tag}]: Free Write entered with the menu open, then left, gives back the exact page, scroll and caret`, entered && zoomed && J(left.col) === J(shut.col) && J(left.sheet) === J(shut.sheet) && Math.abs(left.scroll - shut.scroll) <= 2 && left.caret === shut.caret, J({ entered, zoomed, shut: [shut.col, shut.scroll, shut.caret], left: [left.col, left.scroll, left.caret, left.open] }));
+    }
     // she opens the menu again, goes back to her line and types
     await grip();
     await press(line, 'her line again');
