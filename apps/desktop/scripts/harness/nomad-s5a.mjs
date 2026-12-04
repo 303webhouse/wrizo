@@ -126,7 +126,7 @@ const R1 = async (source) => {
 };
 const r1 = await attempt(() => R1(roomSrc));
 ok('R1 the tile in the theme list wears the room Nomad would wear',
-  r1 === true && /tileTone\(\s*current === 'nomad'/.test(picker) && /wz-theme-card-nomad" data-tone=\{tones\.nomad\}/.test(picker) && /attributeFilter:[^\]]*'data-nomad-room'/.test(picker), r1 === true || r1 === false ? '' : String(r1));
+  r1 === true && /nomadTileTone\(\s*current === 'nomad'/.test(picker) && /wz-theme-card-nomad" data-tone=\{tones\.nomad\}/.test(picker) && /attributeFilter:[^\]]*'data-nomad-room'/.test(picker), r1 === true || r1 === false ? '' : String(r1));
 
 // ================= MUT =================
 const muts = [

@@ -1,0 +1,22 @@
+/* NOMAD'S TILE (S5), in the chooser and the theme list. It comes with the drawing (nomad/Plate.tsx), only where the tile shows, and every rule is Nomad's own.
+   The ground, the word and the glyphs are Nomad's two rooms (styles/nomad-v1.css; nomad-s5a.mjs C1 holds them equal). Orange is the route's alone. */
+.wz-theme-card.wz-theme-card-nomad{ --nt-ground:#140708; --nt-ink:#F0E9D6; --nt-glyph:#C9A98A; --nt-channel:rgba(201,169,138,.28); --nt-horizon:rgba(201,169,138,.22); --nt-ember:rgba(160,50,60,.46); }
+.wz-theme-card.wz-theme-card-nomad[data-tone='light']{ --nt-ground:#F5F4E6; --nt-ink:#1F2415; --nt-glyph:#50573A; --nt-channel:rgba(110,117,79,.36); --nt-horizon:rgba(110,117,79,.30); --nt-ember:rgba(176,120,80,.30); }
+.wz-theme-card.wz-theme-card-nomad .wz-theme-plate{ background-color:var(--nt-ground); background-image:radial-gradient(70% 26% at 50% 62%, var(--nt-ember), transparent 100%); }
+.wz-theme-card.wz-theme-card-nomad .wz-theme-wm-nomad{ color:var(--nt-ink); }
+
+.wz-theme-card-nomad .wz-nomad-braid{ position:absolute; left:6%; width:88%; bottom:6%; height:34%; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+.wz-nomad-braid .hz{ stroke:var(--nt-horizon); stroke-width:.6; }
+.wz-nomad-braid .ch{ stroke:var(--nt-channel); }
+.wz-nomad-braid .go{ stroke:#FF9800; }
+.wz-nomad-braid .seat{ fill:var(--nt-ground); stroke:none; }
+.wz-nomad-braid .gl{ stroke:var(--nt-glyph); stroke-width:2; }
+
+/* the first-open chooser: its "Start with Nomad" line stands at the foot, so the drawing stands above it */
+.wz-chooser-tile.wz-theme-card-nomad .wz-nomad-braid{ bottom:calc(6% + 30px); height:30%; }
+.wz-chooser .wz-chooser-tile.wz-theme-card-nomad .wz-theme-plate{ background-image:radial-gradient(70% 26% at 50% 56%, var(--nt-ember), transparent 100%); }
+/* the narrow room's short tiles (styles/14-ink-options.css, #142): the name higher, the drawing its own strip below it */
+@container wz-theme-pop (max-width:250px){
+  .wz-theme-card.wz-theme-card-nomad .wz-nomad-braid{ bottom:2px; height:24px; }
+  .wz-theme-card.wz-theme-card-nomad .wz-theme-nameblock{ bottom:22px; }
+}
