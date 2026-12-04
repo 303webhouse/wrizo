@@ -150,7 +150,7 @@ ok('R1 the tile in the theme list wears the room Nomad would wear',
 // ================= MUT =================
 const muts = [
   ['T1', async () => !LINES.T1(await render(plateSrc.replace("name: 'Page'", "name: 'Text'")), reg)],
-  ['T2', async () => !LINES.T2(await render(plateSrc.replace('className="go"', 'className="ch"')))],
+  ['T2', async () => !LINES.T2(await render(plateSrc.replaceAll('className="go"', 'className="ch"')))],
   ['C2', async () => !C.C2(css.replace(/--nt-channel\s*:\s*[^;]+;/, '--nt-channel:#FF9800;'))],
   ['C3', async () => !C.C3(`${css}\n.wz-theme-plate{ opacity:.5; }`)],
 ];
