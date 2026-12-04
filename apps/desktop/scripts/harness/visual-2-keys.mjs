@@ -10,6 +10,9 @@
 //   K7  a Board, pen on: Ctrl+Z and Ctrl+Shift+Z step the drawing, and the Board's own Ctrl+Z never hears them
 //   K8  an open Sheet, caret in her notes: "pes" is typed into the notes, no tool changes, Ctrl+Z changes no stroke (it is her notes' own Undo)
 //   K9  an open Sheet, focus on a tool: E, S, P and Ctrl+Z, Ctrl+Shift+Z work on the Sheet's drawing
+//   K10 caret in her notes, then a stroke on the Sheet: the caret is out of her notes, the focus stays on the Sheet (2.8b, Fable, Dec 3, 5:50 pm)
+//   K11 then the keys act on the Sheet's drawing, not on her notes and not on the Board behind
+//   K12 a press in her notes puts the caret back
 // THE REAL APP, a real mouse and real key events. Run: node scripts/harness/visual-2-keys.mjs   (from apps/desktop; dist-web built)
 import fs from 'node:fs';
 process.env.WS_REORG = '1';
@@ -155,9 +158,36 @@ await withHarness(async (app) => {
     await undoKey();
     const k8 = await tools('.wz-sheet-tools');
     ok('K8 an open Sheet, caret in her notes: "pes" is typed into the notes, no tool changes, Ctrl+Z changes no stroke', drawn.length === 2 && note.includes('pes') && is(k8, false, false) && shape(await strokesOf()) === shape(drawn), { inNotes, note, k8 });
-    // what a stroke does to the caret in her notes is said here, not judged
+    // VISUAL 2.8b: a stroke that starts on a Sheet takes the caret out of her notes
+    const where = () => run(app, "const a = document.activeElement; return { notes: !!a?.closest?.('.wz-sheet-notes'), sheet: !!a?.closest?.('.wz-sheet-pop') };");
+    const boardWas = shape((await entry()).strokes);
+    const noteWas = await noteOf();
+    await tap('.wz-sheet-notes .board-popup-editor', 500);
+    const was = await where();
     await draw('.wz-sheet-pop .wz-sheet-draw', 0.2, 0.8, 0.7);
-    console.log(`NOTE  [${theme}] after a stroke on the Sheet the focus is on ${await focused()}`);
+    const now = await where();
+    ok('K10 an open Sheet, caret in her notes: a stroke on the Sheet takes the caret out, and the focus stays on the Sheet', was.notes && !now.notes && now.sheet && (await strokesOf()).length === 3, { was, now });
+
+    await key('e');
+    const a1 = await tools('.wz-sheet-tools');
+    await key('s');
+    const a2 = await tools('.wz-sheet-tools');
+    await key('p');
+    const a3 = await tools('.wz-sheet-tools');
+    await undoKey();
+    const aBack = (await strokesOf()).length;
+    await redoKey();
+    const aAgain = (await strokesOf()).length;
+    const noteNow = await noteOf();
+    ok("K11 then E, S, P and Ctrl+Z, Ctrl+Shift+Z act on the Sheet's drawing: nothing typed into her notes, the Board's drawing untouched", is(a1, true, false) && is(a2, false, true) && is(a3, false, false) && aBack === 2 && aAgain === 3 && noteNow === noteWas && shape((await entry()).strokes) === boardWas, { a1, a2, a3, n: [aBack, aAgain], noteWas, noteNow });
+
+    await tap('.wz-sheet-notes .board-popup-editor', 500);
+    const pressed = await where();
+    await key('s');
+    await sleep(900);
+    const noteBack = await noteOf();
+    const k12 = await tools('.wz-sheet-tools');
+    ok('K12 a press in her notes puts the caret back: letters type there and are no tool', pressed.notes && noteBack.length === noteWas.length + 1 && is(k12, false, false), { pressed, noteWas, noteBack, k12 });
 
     const three = await strokesOf();
     await tap('.wz-sheet-tools .wz-ink-select', 400);
@@ -178,5 +208,5 @@ await withHarness(async (app) => {
 });
 
 const failed = checks.filter((c) => !c.pass).length;
-console.log(`\nVISUAL-2-KEYS VERIFY: ${failed || checks.length < 33 ? `FAIL - ${failed}/${checks.length} failed` : `PASS - ${checks.length}/${checks.length}`}`);
-process.exit(failed || checks.length < 33 ? 1 : 0);
+console.log(`\nVISUAL-2-KEYS VERIFY: ${failed || checks.length < 42 ? `FAIL - ${failed}/${checks.length} failed` : `PASS - ${checks.length}/${checks.length}`}`);
+process.exit(failed || checks.length < 42 ? 1 : 0);
