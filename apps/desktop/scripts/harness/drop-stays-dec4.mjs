@@ -4,11 +4,12 @@
 // WHAT THIS BROWSER CANNOT SHOW, found out first (a one-off probe, Dec 4): driven by the DevTools protocol it never opens a dropped link or file, not even on a blank page with
 // no listener at all. So "she did not leave" would pass with no guard, and is not what is asked here. What is asked is the thing that stops a browser opening it:
 //   HELD-<where>-<what>  over a spot that takes no words, the dragover ends cancelled with dropEffect "none" and no drop follows; over a field, a file's drop happens and
-//                        ends cancelled. Either way nothing is left for the browser to do with it. (Also: the same document, at the same address.)
+//                        ends cancelled (so does a link on a Page's words, by the wall). Either way nothing is left for the browser to do with it. (Also: the same document,
+//                        at the same address.)
 //   LAND   words dropped into the Import field still land there (a field's own drop is not taken from her).
 //   WALL   a link dropped on the Page's words is still refused: the words are unchanged.
 //   OWN    a drag of Wrizo's own is not looked at: over a spot that takes nothing, its dragover is left uncancelled.
-// Each drag is the browser's own (CDP Input.dispatchDragEvent, no event made in the page; OWN aside), at a spot first shown to be what a pointer would reach there. The
+// Each drag is the browser's own (CDP Input.dispatchDragEvent, no event made in the page), at a spot first shown to be what a pointer would reach there. The
 // readings are taken by a listener added after the app's, so they are how the event ENDS.
 //
 // Run (repo root; a box turn, or the Actions harness):  node apps/desktop/scripts/harness/drop-stays-dec4.mjs
@@ -67,7 +68,7 @@ async function drag(app, p, data) {
   for (const type of ['dragEnter', 'dragOver', 'dragOver', 'drop']) await app.cdp('Input.dispatchDragEvent', { type, x: p.x, y: p.y, data });
 }
 
-const LISTEN = "if (!window.__dropLog) { window.__dropLog = []; for (const t of ['dragover', 'drop']) addEventListener(t, (e) => window.__dropLog.push([t, e.defaultPrevented, e.dataTransfer?.dropEffect ?? null])); } window.__dropLog.length = 0; null";
+const LISTEN = "if (!window.__dropLog) { window.__dropLog = []; for (const t of ['dragover', 'drop']) addEventListener(t, (e) => window.__dropLog.push([t, e.defaultPrevented, e.dataTransfer?.dropEffect ?? null, [...(e.dataTransfer?.types ?? [])].join(' ')])); } window.__dropLog.length = 0; null";
 
 /** Drop it, and say how the browser's own events ended there. */
 async function held(app, name, where, p, data) {
@@ -79,7 +80,7 @@ async function held(app, name, where, p, data) {
   const after = await app.evalJs("({ href: location.href, mark: window.__stayMark ?? null, log: window.__dropLog ?? [] })").catch((e) => ({ href: String(e && e.message), mark: null, log: [] }));
   const overs = after.log.filter((l) => l[0] === 'dragover'), drops = after.log.filter((l) => l[0] === 'drop'), last = overs[overs.length - 1];
   const refused = !!last && last[1] === true && last[2] === 'none' && drops.length === 0;
-  const cancelled = p.inField && data.files?.length > 0 && drops.length === 1 && drops[0][1] === true;
+  const cancelled = p.inField && drops.length === 1 && drops[0][1] === true;
   ok(name, after.mark === 'here' && after.href === before && (p.inField ? cancelled : refused), { where, inField: p.inField, lastDragover: last ?? null, drops, sameDocument: after.mark === 'here', hit: p.hit });
 }
 
@@ -129,9 +130,13 @@ await withHarness(async (app) => {
   ok("WALL a link dropped on the Page's words is still refused: the words are unchanged", words.reached && words.inField && typeof was === 'string' && was.includes('The rain') && now === was, { words, was, now });
 
   // Wrizo's own drags carry their own kinds: over something that takes nothing, the guard leaves them as they were
-  const own = await app.evalJs(`(() => { const data = new DataTransfer(); data.setData('application/x-wz-own-check', '1');
-    const over = new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: data }); document.body.dispatchEvent(over); return { prevented: over.defaultPrevented, types: [...data.types] }; })()`);
-  ok("OWN a drag of Wrizo's own kind is left alone over a spot that takes nothing", own && own.prevented === false && own.types.length === 1, own);
+  await at(app, '#/page/dp-1', '.forward-only-editor');
+  const bare = await spot(app, '[data-reorg-rail], .desk-rail, .desk-frame-strip');
+  await app.evalJs(LISTEN);
+  if (bare.reached) await drag(app, bare, { items: [{ mimeType: 'application/x-wz-own-check', data: '1' }], dragOperationsMask: 19 });
+  await sleep(900);
+  const own = await app.evalJs("window.__dropLog.filter((l) => l[0] === 'dragover').pop() ?? null");
+  ok("OWN a drag of Wrizo's own kind is left alone over a spot that takes nothing", bare.reached && !bare.inField && !!own && own[1] === false && own[3].includes('application/x-wz-own-check'), { bare, own });
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : '\n     ' + String(c.detail).slice(0, 1200)}`);
