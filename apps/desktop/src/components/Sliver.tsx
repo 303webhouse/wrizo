@@ -393,6 +393,7 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
         type="button"
         data-menus-handle=""
         className="wz-sliver-grip"
+        data-front={reorgFront ? 'true' : undefined}
         aria-expanded={open}
         aria-label={open ? t('sliverClose') : t('sliverOpen')}
         title={`${open ? t('sliverClose') : t('sliverOpen')} (${SLIVER_SHORTCUT_LABEL})`}

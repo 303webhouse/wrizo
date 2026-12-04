@@ -1,0 +1,37 @@
+/* ==========================================================================================================================================
+   ARBOR'S WOOD (Nick approved, Nov 30; claude/wrizors/nov30-frames.md section 2, draft 6; VISUAL-B's job from Fable, Dec 3). Arbor only, on the
+   redesign. Nothing is laid out again and the page never moves: cuts, colours and one mark. No gradients. The pergola shadow is not touched.
+   Brass marks only her own choices: the mode she picked, the menu she opened. Checked by scripts/harness/visual-wood-top.mjs.
+   ========================================================================================================================================== */
+
+/* THE TOP BAR'S ENDS ARE CUT at 45 degrees, like a pergola beam's. Only the two bottom corners go; anything that hangs below the middle of the bar is left whole. */
+:root[data-arbor2][data-theme='plateau'] .chrome-top.sprint-nav[data-reorg-top-row='true']{ clip-path:polygon(0 -100vh, 100% -100vh, 100% calc(100% - 14px), calc(100% - 14px) 100%, calc(100% - 14px) 200vh, 14px 200vh, 14px 100%, 0 calc(100% - 14px)); }
+
+/* THE WRITING MODES HAVE NO BOX: plain words, the open one bright, and one brass "/" at the crosscut's angle about 14 px left of it. */
+:root[data-arbor2][data-theme='plateau'] .reorg-top .desk-mode-tab[aria-selected='true']{ position:relative; background:transparent; border-color:transparent; color:#FFF4DA; -webkit-text-fill-color:#FFF4DA; }
+:root[data-arbor2][data-theme='plateau'] .reorg-top .desk-mode-tab[aria-selected='true']::before{ content:''; position:absolute; left:0; top:calc(50% - 8.5px); width:2.5px; height:17px; background:#F2A23A; transform:rotate(45deg); pointer-events:none; }
+/* in the dark room the open word is brass, with a soft glow and a faint pool behind it */
+:root[data-arbor2][data-theme='plateau'][data-arbor2-room='night'] .reorg-top .desk-mode-tab[aria-selected='true']{ color:#FFC067; -webkit-text-fill-color:#FFC067; text-shadow:0 0 6px rgba(255,176,74,.28); background:rgba(255,176,74,.10); border-radius:50%; box-shadow:0 0 8px 2px rgba(255,176,74,.10); }
+
+/* THE OPEN AND CLOSE HANDLES are cut like the beam, on the outer bottom corner: wood while the menu is shut (olive by day, brown by night), flat brass while it is open. */
+:root[data-arbor2][data-theme='plateau']:not([data-arbor2-off~='tabs']) :is(.wz-sliver-grip[data-front='true'], .wz-tutor-grip[data-back='true']){ background:#46512A; border-color:#46512A; color:#EFE4CB; border-radius:0; }
+:root[data-arbor2][data-theme='plateau'][data-arbor2-room='night']:not([data-arbor2-off~='tabs']) :is(.wz-sliver-grip[data-front='true'], .wz-tutor-grip[data-back='true']){ background:#86643F; border-color:#86643F; color:#FFF8EC; }
+:root[data-arbor2][data-theme='plateau']:not([data-arbor2-off~='tabs']) .wz-sliver[data-open='true'] .wz-sliver-grip[data-front='true'],
+:root[data-arbor2][data-theme='plateau']:not([data-arbor2-off~='tabs']) .wz-tutor-grip[data-back='true'][data-open='true']{ background:#F2A23A; border-color:#F2A23A; color:#2B1A0C; }
+:root[data-arbor2][data-theme='plateau'] .wz-sliver-grip[data-front='true']{ clip-path:polygon(0 0, 100% 0, 100% 100%, 50% 100%, 0 calc(100% - 12px)); }
+:root[data-arbor2][data-theme='plateau'] .wz-tutor-grip[data-back='true']{ clip-path:polygon(0 0, 100% 0, 100% calc(100% - 12px), 50% 100%, 0 100%); }
+/* the cut would take an outside focus ring with it: the ring goes inside */
+:root[data-arbor2][data-theme='plateau'] :is(.wz-sliver-grip[data-front='true'], .wz-tutor-grip[data-back='true']):focus-visible{ outline-offset:-3px; }
+
+/* BRASS ON HER OWN CHOICES, THE FRONT AND BACK MENUS (Nick, Nov 30: "bringing brass back to hers"). The open tab is flat brass with dark lettering, even over a tab colour of her
+   own; the others keep their cloth. A brass outline runs round the open menu in place of the tab-coloured frame. By day the outline is the burnished brass, and the open tab wears a
+   1.5 px edge of it: the tab is that colour with the flat brass laid over it, 1.5 px in from its cut sides. Tab shapes, places and words are unchanged. */
+:root:root[data-arbor2][data-theme='plateau']:not([data-arbor2-off~='tabs']){ --wood-edge:#F2A23A; }
+:root:root[data-arbor2][data-theme='plateau']:not([data-arbor2-room='night']):not([data-arbor2-off~='tabs']){ --wood-edge:#B36B0B; }
+:root:root[data-arbor2][data-theme='plateau']:not([data-arbor2-off~='tabs']) :is(.arbor2-c2--left:has(#wz-sliver-tab-text), .desk-frame-tutor-anchor:has(.wz-tutor-grip[data-back='true']) .arbor2-c2--right) .wz-drawer-tab[data-on='true']{ background:var(--wood-edge) !important; color:#2B1A0C !important; -webkit-text-fill-color:#2B1A0C !important; }
+:root:root[data-arbor2][data-theme='plateau']:not([data-arbor2-room='night']):not([data-arbor2-off~='tabs']) :is(.arbor2-c2--left:has(#wz-sliver-tab-text), .desk-frame-tutor-anchor:has(.wz-tutor-grip[data-back='true']) .arbor2-c2--right) .wz-drawer-tab[data-on='true']::before{ content:''; position:absolute; inset:0; z-index:-1; background:#F2A23A; pointer-events:none; }
+:root:root[data-arbor2][data-theme='plateau']:not([data-arbor2-room='night']):not([data-arbor2-off~='tabs']) .arbor2-c2--left:has(#wz-sliver-tab-text) .wz-drawer-tab[data-on='true']::before{ clip-path:polygon(1.6px 100%, 9.4px 4.5px, 12.3px 1.5px, calc(100% - 12.3px) 1.5px, calc(100% - 9.4px) 4.5px, calc(100% - 1.6px) 100%); }
+:root:root[data-arbor2][data-theme='plateau']:not([data-arbor2-room='night']):not([data-arbor2-off~='tabs']) .desk-frame-tutor-anchor:has(.wz-tutor-grip[data-back='true']) .arbor2-c2--right .wz-drawer-tab[data-on='true']::before{ clip-path:path('M0 1.55 L31.2 9.85 Q34.5 11 34.5 14 L34.5 92 Q34.5 95 31.2 96.15 L0 104.45 Z'); }
+:root:root[data-arbor2][data-theme='plateau']:not([data-arbor2-off~='tabs']) .desk-frame-sliver-anchor:has(#wz-sliver-tab-text) .wz-drawer-slide--left{ box-shadow:inset 0 3px 0 var(--wood-edge), inset 3px 0 0 var(--wood-edge), inset 0 -3px 0 var(--wood-edge) !important; }
+/* the Back menu's outline reads the panel's own attribute: never a :has() on the root or the stage (a typing cost; reorg-arbor-no-stage-has-unit) */
+:root:root[data-arbor2][data-theme='plateau']:not([data-arbor2-off~='tabs']) .wz-tutor-panel[data-back-tab] .wz-drawer-slide--right{ box-shadow:inset 0 3px 0 var(--wood-edge), inset -3px 0 0 var(--wood-edge), inset 0 -3px 0 var(--wood-edge) !important; }

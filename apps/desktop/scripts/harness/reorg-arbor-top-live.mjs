@@ -298,14 +298,22 @@ await withHarness(async (app) => {
   //  const s1 = (all) => Object.keys(all).length === 8 && Object.entries(all).every(([k, c]) => s1Cell(c, k.split('.')[1]));
   //  ok('S1 for each stage, by day and by night, the current tab hangs below the bar in its cloth and its word reads 4.5:1 or better on it, as painted', s1(stages), stages);
   const s1 = (all) => Object.keys(all).length === 6 && Object.entries(all).every(([k, c]) => s1Cell(c, k.split('.')[1]));
-  ok('S1 [successor] for Draft, Revise and Publish, by day and by night, the current tab hangs below the bar in its cloth and reads 4.5:1 or better as painted; Free Write draws no bar', s1(stages) && barGone.day === true && barGone.night === true, { stages, barGone });
-  const noHang = Object.fromEntries(Object.entries(stages).map(([k, c]) => [k, c && { ...c, hang: c.hang && { ...c.hang, med: 'rgb(36, 25, 18)' } }]));
-  ok('MUT-S1 the same reading with no hang (the ground below the bar) turns S1\'s test red', Object.values(stages).every((c) => !!c) && !s1(noHang), Object.keys(noHang));
+  // PARKED (Nick approved the wood, Nov 30: the writing modes have no box; Fable, Dec 3, 5:50 pm; Nick's yes to the parking, Dec 3). The line, verbatim:
+  //  ok('S1 [successor] for Draft, Revise and Publish, by day and by night, the current tab hangs below the bar in its cloth and reads 4.5:1 or better as painted; Free Write draws no bar', s1(stages) && barGone.day === true && barGone.night === true, { stages, barGone });
+  const noBox = (all) => Object.keys(all).length === 6 && Object.entries(all).every(([k, c]) => !!c && !!c.hang && !near(c.hang.med, STAGE_CLOTH[k.split('.')[1]]) && !!c.word && c.word.r >= 4.5);
+  ok('S1-B for Draft, Revise and Publish, by day and by night, no cloth hangs below the bar under the current mode and its word reads 4.5:1 or better as painted; Free Write draws no bar', noBox(stages) && barGone.day === true && barGone.night === true, { stages, barGone });
+  // PARKED (Fable, Dec 3, 6:15 pm: with S1 parked its mutant proves nothing). The two lines, verbatim:
+  //  const noHang = Object.fromEntries(Object.entries(stages).map(([k, c]) => [k, c && { ...c, hang: c.hang && { ...c.hang, med: 'rgb(36, 25, 18)' } }]));
+  //  ok('MUT-S1 the same reading with no hang (the ground below the bar) turns S1\'s test red', Object.values(stages).every((c) => !!c) && !s1(noHang), Object.keys(noHang));
+  const hung = Object.fromEntries(Object.entries(stages).map(([k, c]) => [k, c && { ...c, hang: c.hang && { ...c.hang, med: STAGE_CLOTH[k.split('.')[1]] } }]));
+  ok('MUT-S1-B the same reading with each cloth hanging again turns S1-B\'s test red', Object.values(stages).every((c) => !!c) && noBox(stages) && !noBox(hung), Object.keys(hung));
   await visit(app, '/?arbor2room=day');
   await app.mouseMove(700, 400); await sleep(400);
   const liveBx = await app.evalJs(hangBox('draft'));
   const liveHang = liveBx ? await paintedInk(app, liveBx.hang) : null;
-  ok('S2 live Arbor (no reorg) is unchanged: below the bar under its current tab there is no cloth', !!liveHang && !near(liveHang.med, STAGE_CLOTH.draft), liveHang);
+  // PARKED (with S1: there is no hanging cloth left on either side to tell apart). The line, verbatim:
+  //  ok('S2 live Arbor (no reorg) is unchanged: below the bar under its current tab there is no cloth', !!liveHang && !near(liveHang.med, STAGE_CLOTH.draft), liveHang);
+  ok('S2-B the redesign hangs no cloth under the current mode, and live Arbor (no reorg) still hangs none', !!liveHang && !near(liveHang.med, STAGE_CLOTH.draft) && noBox(stages), { liveHang, stages });
 
   await visit(app, '/?reorg=1&arbor2=0', 'at-2', 'machina');
   const machina = await app.evalJs("({ top: !!document.querySelector('.reorg-top'), tags: document.querySelectorAll('.reorg-top-tag').length })");
