@@ -392,7 +392,7 @@ async function removeDir(dir) {
 function launchBrowser(browser, udd, url, { headful = process.env.WS_HEADFUL === '1' } = {}) {
   const proc = spawn(browser, [
     ...(headful ? [] : ['--headless=new']),
-    ...(process.env.WS_PROBE_GPU === '1' ? [] : ['--disable-gpu']), '--no-first-run', '--no-default-browser-check',
+    ...(process.env.WS_PROBE_GPU === '1' ? ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] : ['--disable-gpu']), '--no-first-run', '--no-default-browser-check',
     '--disable-extensions', '--disable-background-networking',
     // GitHub-hosted Linux runners (WS_CI_RUNNER=1, set only by .github/workflows/harness.yml): the sandbox needs user namespaces the runner image denies, and /dev/shm is small. Never on the box.
     ...(process.env.WS_CI_RUNNER === '1' && process.platform === 'linux' ? ['--no-sandbox', '--disable-dev-shm-usage'] : []),
