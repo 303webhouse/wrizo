@@ -13,6 +13,9 @@
 //   D9   a pin's name comes out beside the rail under the pointer
 //   D10  a pin's "..." is reached from its diamond and opens the pin's menu
 //   D11  at 1366 x 768 every item is whole on the screen; at 1280 and 1120 wide no name lies over the page (below 1100 there is no desk frame, so no rail)
+//   D14  a pop-out, the Front menu, a Board and Free Write never have a name over them; while the names are away one comes out under the pointer
+//   D15  a pin's "..." stands on its own diamond and on no other
+//   D16  nothing paints a block of its own behind the rail's foot
 //   D12  Customize has "Pergola", first and on; off gives the plain rail back, kept after a reload; the page never moves
 //   D13  Flux and Machina wear none of it
 //   MUT  a place drawn square turns D1's test red; a place out of its row turns D2's test red
@@ -67,6 +70,15 @@ const PANEL = `(() => { const a = document.querySelector('.desk-frame-strip'), r
   return [a, r].map((e) => { const s = getComputedStyle(e); return { bg: s.backgroundColor, img: s.backgroundImage, edges: ['Top', 'Right', 'Bottom', 'Left'].map((x) => parseFloat(s['border' + x + 'Width']) > 0 ? s['border' + x + 'Color'] : 'none') }; }); })()`;
 const TIP = `(() => { const t = document.querySelector('[data-rail-tip]'); if (!t) return null; const r = t.getBoundingClientRect(); const rail = document.querySelector('${RAIL}').getBoundingClientRect();
   return { word: (t.textContent || '').trim(), beside: r.left >= rail.right - 1, top: r.top, height: r.height }; })()`;
+
+// the names that are drawn, and those of them that lie over something she is using
+const STANDING = `(() => { const rail = document.querySelector('${RAIL}'); if (!rail) return null;
+  const seen = (e) => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 4 && r.height > 4 && s.visibility !== 'hidden' && s.display !== 'none'; };
+  const names = [...rail.querySelectorAll('.wz-strip-label')].filter(seen).map((e) => [e.textContent.trim(), e.getBoundingClientRect()]);
+  const taken = [['pop-out', '.wz-cascade-panel:not([data-visible="false"])'], ['second', '.wz-cascade-survey'], ['front', '.wz-sliver[data-open="true"] .wz-sliver-panel'], ['board', '.board-canvas-wrap'], ['page', '.mode-page']]
+    .flatMap(([k, q]) => [...document.querySelectorAll(q)].filter(seen).map((e) => [k, e.getBoundingClientRect()]));
+  const hits = (a, b) => a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1;
+  return { names: names.length, taken: taken.map(([k, r]) => [k, Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)]), under: names.filter(([, r]) => taken.some(([, t]) => hits(r, t))).map(([w]) => w), zoomed: !!document.querySelector('[data-zoom="true"]') }; })()`;
 
 const diamond = (i) => !!i && near(i.w, i.h, 1.2) && i.middle && i.points.every(Boolean) && i.corners.every((c) => !c);
 // one run of neighbours: each stands half a diamond to the other side of the last, and half a diamond down
@@ -186,12 +198,15 @@ await withHarness(async (app) => {
   // D11: the smaller screens
   await visit(app, 'plateau', 'day', [1366, 768]);
   const small = await app.evalJs(READ);
-  // the rail has no room to scroll: nothing of it hangs past its own foot (and if something does, which element it is)
+  // nothing scrolls, and nothing of the rail stands past its own foot (a name turned twice counts as height to the browser, but cannot be scrolled to)
   const spill = await app.evalJs(`(() => { const r = document.querySelector('${RAIL}'), b = r.getBoundingClientRect();
     const labels = [...r.querySelectorAll('.wz-strip-label')]; labels.forEach((e) => { e.style.display = 'none'; }); const bare = r.scrollHeight - r.clientHeight; labels.forEach((e) => { e.style.display = ''; });
-    return { over: r.scrollHeight - r.clientHeight, overWithoutNames: bare, rail: [Math.round(b.top), Math.round(b.bottom)], parts: [...r.children].map((c) => { const q = c.getBoundingClientRect(); return [String(c.className).split(' ').pop(), Math.round(q.top), Math.round(q.bottom)]; }),
+    // can anything be moved up or down: the rail, what holds it, or the window
+    const chain = [document.scrollingElement]; for (let n = r; n && n !== document.documentElement; n = n.parentElement) chain.push(n);
+    const moved = chain.filter((n) => { const was = n.scrollTop; n.scrollTop = was + 60; const did = n.scrollTop !== was; n.scrollTop = was; return did; }).map((n) => String(n.className || n.tagName).split(' ')[0]);
+    return { moved, over: r.scrollHeight - r.clientHeight, overWithoutNames: bare, rail: [Math.round(b.top), Math.round(b.bottom)], parts: [...r.children].map((c) => { const q = c.getBoundingClientRect(); return [String(c.className).split(' ').pop(), Math.round(q.top), Math.round(q.bottom)]; }),
       past: [...r.querySelectorAll('*')].filter((e) => e.getBoundingClientRect().bottom > b.bottom + 1).slice(0, 6).map((e) => [String(e.getAttribute('class')).split(' ')[0], Math.round(e.getBoundingClientRect().bottom)]) }; })()`);
-  const whole = !!small && small.items.length >= 12 && small.items.every((i) => i.left >= 0 && i.bottom <= 768 && i.middle) && !!spill && spill.over <= 1;
+  const whole = !!small && small.items.length >= 12 && small.items.every((i) => i.left >= 0 && i.bottom <= 768 && i.middle) && !!spill && spill.moved.length === 0 && spill.past.length === 0 && spill.overWithoutNames <= 1;
   const tight = [];
   for (const w of [1280, 1120]) {
     await visit(app, 'plateau', 'day', [w, 700]);
@@ -200,6 +215,61 @@ await withHarness(async (app) => {
   }
   ok('D11: at 1366 x 768 every item is whole on the screen; at 1280 and 1120 wide no name lies over the page', whole && tight.every((t) => !!t.page && t.items >= 12 && t.over.length === 0),
     { spill, cut: small?.items.filter((i) => !(i.bottom <= 768 && i.middle)).map((i) => [i.id, Math.round(i.bottom), i.middle]), tight });
+
+  // D14: a name never lies over what she is using
+  const states = [
+    ['a pop-out', 'drafting', 'wr-a', async () => { await press(door('reorg-docs'), 1100); }],
+    ['the Front menu', 'drafting', 'wr-a', async () => { if (!(await app.evalJs("!!document.querySelector('.wz-sliver[data-open=\"true\"] .wz-sliver-panel')"))) await press(".wz-sliver-grip[data-front='true']", 1100); }],
+    ['a Board', 'drafting', 'wr-b', async () => {}],
+    ['Free Write', 'journal', 'wr-a', async () => {}],
+  ];
+  await app.evalJs("(() => { const p = window.wrizoCreateProject('Maps'); window.wrizoCreateJournalPage({ id: 'wr-b', text: '', pageType: 'board', boxes: [], createdAt: '2026-04-03T00:00:00.000Z', source: 'page', origin: 'project', projectId: p.id, orderIndex: 0 }); window.wrizoFlushNow(); return true; })()");
+  for (const [what, mode, id, act] of states) {
+    for (const size of [[1366, 768], [1536, 864]]) {
+      await app.emulateDpr(1, size[0], size[1]);
+      await app.evalJs(`localStorage.setItem('wrizo-theme', 'plateau'); localStorage.setItem('wrizo-mode-page-${id}', '${mode}'); history.replaceState(null, '', '/?reorg=1&arbor2room=day#/page/${id}'); null`);
+      await app.reload();
+      await app.waitFor(`!!document.querySelector('${RAIL}')`, { label: `the rail (${what})`, timeout: 20000 }).catch(() => {});
+      await sleep(1500);
+      await app.mouseMove(800, 420); await sleep(500);
+      await act();
+      await app.mouseMove(801, 421); await app.mouseMove(800, 420); await sleep(700);
+      const got = await app.evalJs(STANDING);
+      let tip = null;
+      if (what === 'a pop-out') { await move(door('reorg-unfiled')); tip = await app.evalJs(TIP); }
+      const here = { 'a pop-out': 'pop-out', 'the Front menu': 'front', 'a Board': 'board', 'Free Write': 'page' }[what];
+      ok(`D14 [${what} ${size[0]}]: no name stands over it${what === 'a pop-out' ? ', and a door still says its name under the pointer' : ''}`,
+        !!got && got.taken.some((t) => t[0] === here) && got.under.length === 0 && (what !== 'a pop-out' || (!!tip && /shelf/i.test(tip.word))), { got, tip });
+      await app.key('Escape'); await sleep(400);
+    }
+  }
+
+  // D15: a pin's "..." is its own
+  await visit(app, 'plateau', 'day');
+  const all = (await app.evalJs(READ))?.items ?? [];
+  const own = [];
+  for (const pin of all.filter((i) => i.kind === 'pin')) {
+    await move(pinSel(pin.id));
+    const m = await app.evalJs(`(() => { const e = document.querySelector('${RAIL} [data-pin-more="${pin.id}"]'); if (!e) return null; const r = e.getBoundingClientRect(); const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return { box: [r.left, r.top, r.right, r.bottom], hit: !!h && (h === e || e.contains(h)) }; })()`);
+    const spots = m ? [[m.box[0], m.box[1]], [m.box[2], m.box[1]], [m.box[0], m.box[3]], [m.box[2], m.box[3]], [(m.box[0] + m.box[2]) / 2, (m.box[1] + m.box[3]) / 2]] : [];
+    const on = all.filter((o) => o.id !== pin.id && spots.some(([x, y]) => Math.abs(x - o.x) + Math.abs(y - o.y) < o.w / 2 - 1)).map((o) => o.id);
+    own.push({ pin: pin.id, hit: m?.hit ?? false, inside: !!m && m.box[0] >= 0 && m.box[2] <= 84, on, box: m?.box.map(Math.round) });
+    await app.mouseMove(800, 420); await sleep(300);
+  }
+  ok('D15: each pin\'s "..." is met by the pointer, stands on the screen and covers no other diamond', own.length >= 4 && own.every((o) => o.hit && o.inside && o.on.length === 0), own);
+
+  // D16: the foot wears no block of its own
+  const blocks = await app.evalJs(`(() => { const H = innerHeight; const found = new Map();
+    for (const [x, y] of [[4, H - 30], [4, H - 90], [78, H - 30], [78, H - 90]]) for (const e of document.elementsFromPoint(x, y)) {
+      const s = getComputedStyle(e), r = e.getBoundingClientRect(); if (r.width > 100) continue;
+      const paint = [s.backgroundColor, s.backgroundImage === 'none' ? '' : s.backgroundImage.slice(0, 40), s.boxShadow === 'none' ? '' : s.boxShadow.slice(0, 40), s.backdropFilter && s.backdropFilter !== 'none' ? s.backdropFilter : ''];
+      for (const q of ['::before', '::after']) { const p = getComputedStyle(e, q); if (p.content !== 'none') paint.push(q + ' ' + p.backgroundColor + ' ' + p.backgroundImage.slice(0, 30)); }
+      if (e.closest('.wz-strip-item')) continue;
+      if (paint.some((v) => v && !/rgba\\([^)]*,\\s*0\\)/.test(v))) found.set(String(e.getAttribute('class') || e.tagName).slice(0, 60), { box: [r.left, r.top, r.width, r.height].map(Math.round), paint });
+    }
+    return [...found]; })()`);
+  ok('D16: nothing paints a block of its own behind the rail\'s foot', Array.isArray(blocks) && blocks.length === 0, blocks);
 
   // D12: her own switch
   await visit(app, 'plateau', 'day');
