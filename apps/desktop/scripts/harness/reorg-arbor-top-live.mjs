@@ -302,8 +302,11 @@ await withHarness(async (app) => {
   //  ok('S1 [successor] for Draft, Revise and Publish, by day and by night, the current tab hangs below the bar in its cloth and reads 4.5:1 or better as painted; Free Write draws no bar', s1(stages) && barGone.day === true && barGone.night === true, { stages, barGone });
   const noBox = (all) => Object.keys(all).length === 6 && Object.entries(all).every(([k, c]) => !!c && !!c.hang && !near(c.hang.med, STAGE_CLOTH[k.split('.')[1]]) && !!c.word && c.word.r >= 4.5);
   ok('S1-B for Draft, Revise and Publish, by day and by night, no cloth hangs below the bar under the current mode and its word reads 4.5:1 or better as painted; Free Write draws no bar', noBox(stages) && barGone.day === true && barGone.night === true, { stages, barGone });
-  const noHang = Object.fromEntries(Object.entries(stages).map(([k, c]) => [k, c && { ...c, hang: c.hang && { ...c.hang, med: 'rgb(36, 25, 18)' } }]));
-  ok('MUT-S1 the same reading with no hang (the ground below the bar) turns S1\'s test red', Object.values(stages).every((c) => !!c) && !s1(noHang), Object.keys(noHang));
+  // PARKED (Fable, Dec 3, 6:15 pm: with S1 parked its mutant proves nothing). The two lines, verbatim:
+  //  const noHang = Object.fromEntries(Object.entries(stages).map(([k, c]) => [k, c && { ...c, hang: c.hang && { ...c.hang, med: 'rgb(36, 25, 18)' } }]));
+  //  ok('MUT-S1 the same reading with no hang (the ground below the bar) turns S1\'s test red', Object.values(stages).every((c) => !!c) && !s1(noHang), Object.keys(noHang));
+  const hung = Object.fromEntries(Object.entries(stages).map(([k, c]) => [k, c && { ...c, hang: c.hang && { ...c.hang, med: STAGE_CLOTH[k.split('.')[1]] } }]));
+  ok('MUT-S1-B the same reading with each cloth hanging again turns S1-B\'s test red', Object.values(stages).every((c) => !!c) && noBox(stages) && !noBox(hung), Object.keys(hung));
   await visit(app, '/?arbor2room=day');
   await app.mouseMove(700, 400); await sleep(400);
   const liveBx = await app.evalJs(hangBox('draft'));
