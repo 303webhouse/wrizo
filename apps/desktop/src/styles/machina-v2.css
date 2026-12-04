@@ -144,6 +144,8 @@
 :root[data-machina2][data-theme='machina'] .sprint-nav .sprint-crumb,
 :root[data-machina2][data-theme='machina'] .sprint-nav .sprint-crumb :is(.crumb-item, .crumb-here, .wz-crumb-home, .crumb-sep){ font-family:'IBM Plex Sans', sans-serif; font-size:13px; letter-spacing:0; }
 :root[data-machina2][data-theme='machina'] .sprint-nav .sprint-crumb .crumb-here{ font-weight:600; }
+/* one size at every width (Dec 4): the 1700 px type ramp (18-desk-rail.css) left "Start Pages" and "Undo" at 15 px here */
+:root[data-machina2][data-theme='machina'] .sprint-nav .sprint-actions .btn-quiet:not(.page-plan-door){ font-size:13px; }
 :root[data-machina2][data-theme='machina'] .sprint-nav .sprint-toggle-btn{ font-family:'IBM Plex Sans', sans-serif; font-size:12px; letter-spacing:.04em; }
 
 /* ---------- THE MOCKUP'S OWN PANEL (not product: TEST-ONLY, drawn only under the explicit ?machina2=1). Square, hairline, no shadow, bottom-right above the corner;
