@@ -52,6 +52,10 @@ import { isArbor2, arbor2Enabled } from './arbor2/flag';
 import { isMachina2, machina2Enabled } from './machina2/flag';
 import { subscribeTheme } from './store/theme';
 
+// AN OUTSIDE DROP NEVER LEAVES WRIZO (store/dropGuard.ts): a link or a file dropped where nothing takes it is refused, never opened
+import { installDropGuard } from './store/dropGuard';
+installDropGuard();
+
 // TH1 — apply the theme + preference attributes to <html> before the first
 // render so there is never a themeless/wrong-voice flash.
 initTheme();
