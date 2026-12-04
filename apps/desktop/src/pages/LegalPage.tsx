@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useDeskLexicon } from '../store/deskLexicon';
-import { PRIVACY, TERMS, CONTACT_LEAD } from '../store/legalText';
+import { PRIVACY, TERMS, CONTACT_LEAD, shownLines } from '../store/legalText';
 import { fetchContact } from '../store/contact';
 
 // TRUST T4: THE PRIVACY NOTICE AND THE TERMS, one plain reading page for both (/privacy and /terms). No sign-in is needed: a writer reads them before she has an account. The words are store/legalText.ts's; the contact address is not
-// written anywhere in the app, it is read from the server (store/contact.ts) and the line is simply absent when there is none. The page sits in its own scrolling layer, so it reads the same whatever the theme does to the page behind it.
+// written anywhere in the app, it is read from the server (store/contact.ts) and the line is simply absent when there is none, and so is any sentence that points at it. The page sits in its own scrolling layer, so it reads the same whatever the theme does to the page behind it.
 export function LegalPage({ kind }: { kind: 'privacy' | 'terms' }) {
   const { t } = useDeskLexicon();
   const doc = kind === 'privacy' ? PRIVACY : TERMS;
@@ -24,7 +24,7 @@ export function LegalPage({ kind }: { kind: 'privacy' | 'terms' }) {
         {doc.sections.map((s) => (
           <section key={s.heading}>
             <h2 style={{ margin: '2rem 0 0.5rem', fontSize: '1.15rem' }}>{s.heading}</h2>
-            {s.body.map((p) => <p key={p}>{p}</p>)}
+            {shownLines(s.body, contact).map((p) => <p key={p}>{p}</p>)}
           </section>
         ))}
         {contact !== null && (
