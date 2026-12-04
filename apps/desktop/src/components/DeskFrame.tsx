@@ -5,6 +5,7 @@ import { DRAWER_MIN, fadeLeftMs, useStandingHands } from '../store/menusDrawers'
 import { chromeK } from '../reorg/chromeScale';
 import { setDeskFrameMounted } from '../store/deskFrameActive';
 import { useDeskLexicon } from '../store/deskLexicon';
+import { Fault } from './Boundary';
 
 // AB1 S1 — the Page and its Desk. One component owning the viewport at
 // >=1100px (DESKFRAME_MIN_WIDTH). Below that, per the ticket's own non-goal
@@ -321,7 +322,7 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
             comment for the root-cause diagnosis and CD2 S1's superseded
             "never dissolving" law). */}
         <aside className="desk-frame-strip chrome-fade desk-dissolve" aria-label={t('zoneStrip')}>
-          {strip}
+          <Fault part="rail" />{strip}
         </aside>
         <div className="desk-frame-stagecol">
           <div ref={stageRef} className={`desk-frame-stage desk-frame-stage--${pageKind}`}>
@@ -342,7 +343,7 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
             {/* CD1 S2 — the sliver overlays the stage margin, left-anchored
                 to the paper's own canonical width. Absolutely positioned:
                 structurally cannot move `children`'s box below. */}
-            {sliver && <div className={`desk-frame-sliver-anchor desk-frame-sliver-anchor--${pageKind}`}>{sliver}</div>}
+            {sliver && <div className={`desk-frame-sliver-anchor desk-frame-sliver-anchor--${pageKind}`}><Fault part="front" />{sliver}</div>}
             {/* TU1 S2 — the Tutor's own overlay. Rendered BARE (no wrapping
                 anchor div here, unlike sliver/cascade/goalGlow above):
                 Tutor.tsx owns TWO of its own sibling anchors internally (the
@@ -354,7 +355,7 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
                 for their own `position:absolute` math to resolve against
                 the correct 100%-of-stage reference box — an intervening
                 wrapper div here would break that. */}
-            {tutor}
+            {tutor && <Fault part="back" />}{tutor}
             {children}
           </div>
           {/* FX1 S5 — render nothing instead of an empty vessel (see the
