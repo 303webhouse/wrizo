@@ -190,7 +190,7 @@ await withHarness(async (app) => {
           return { t: Math.round(performance.now() - t0), tx: Math.round(m.m41 * 10) / 10, op: Math.round(parseFloat(getComputedStyle(p).opacity) * 1000) / 1000, grip: [r.left, r.top, r.width, r.height].map(n => Math.round(n * 100) / 100), panelLeft: Math.round(pr.left * 100) / 100, glyph: (g.textContent || '').trim() }; };
         out.push(read()); g.click();
         await new Promise((res) => { const tick = () => { out.push(read()); if (performance.now() - t0 < 520) requestAnimationFrame(tick); else res(); }; requestAnimationFrame(tick); });
-        return { samples: out }; })()`;
+        return { samples: out, duration: getComputedStyle(p).transitionDuration.split(',')[0].trim() }; })()`;
       const together = (samples, from, to) => {
         const lo = Math.min(from, to), hi = Math.max(from, to);
         return samples.some((s) => s.tx > lo + 1 && s.tx < hi - 1 && s.op > 0.03 && s.op < 0.97);
@@ -256,8 +256,18 @@ await withHarness(async (app) => {
       if (rr.missing) { ok(`L2 ${T} (reduced): the drawer's parts exist`, false); return; }
       const rs = rr.samples; const fadeSamples = rs.filter((x) => x.op > 0.03 && x.op < 0.97);
       const reachedFull = rs.find((x) => x.op === 1);
-      ok(`L2 ${T} (REDUCED MOTION): the layer never travels (transform none at every sample) and the fade still happens, over a short time (full by <= ~250 ms with frame slack)`,
-        rs.every((x) => x.tx === 0) && !!reachedFull && reachedFull.t <= 250, JSON.stringify({ fadeSamples: fadeSamples.length, reachedFullAt: reachedFull && reachedFull.t, travelled: rs.filter((x) => x.tx !== 0).length }));
+      // PARKED (Dec 4, FIX; the bug list: "an old timing edge"): the 250 ms ran from the click, so it also timed how long a hosted runner took to answer it (Flux: 252 to 269 ms, with a fade of 6 frames).
+      // The law is the fade's own length, so the successor times the fade from its last unfaded frame. The old check, verbatim:
+      // ok(`L2 ${T} (REDUCED MOTION): the layer never travels (transform none at every sample) and the fade still happens, over a short time (full by <= ~250 ms with frame slack)`,
+      // rs.every((x) => x.tx === 0) && !!reachedFull && reachedFull.t <= 250, JSON.stringify({ fadeSamples: fadeSamples.length, reachedFullAt: reachedFull && reachedFull.t, travelled: rs.filter((x) => x.tx !== 0).length }));
+      pok(`PARKED (was "L2 ${T} (REDUCED MOTION): the layer never travels (transform none at every sample) and the fade still happens, over a short time (full by <= ~250 ms with frame slack)") - SUPERSEDED: timed from the click; live successor: L2 [fade clock successor]`, true, 'successor: L2 [fade clock]');
+      const firstSeen = rs.findIndex((x) => x.op > 0.03);
+      const fadeFrom = firstSeen > 0 ? rs[firstSeen - 1].t : null;
+      const fadeTook = fadeFrom !== null && reachedFull ? reachedFull.t - fadeFrom : null;
+      const measure = { fadeTook, fadeFrom, reachedFullAt: reachedFull && reachedFull.t, fadeSamples: fadeSamples.length, duration: rr.duration, travelled: rs.filter((x) => x.tx !== 0).length };
+      console.log(`  L2 ${T} reduced motion: ${JSON.stringify(measure)}`);
+      ok(`L2 ${T} (REDUCED MOTION) [fade clock successor]: the layer never travels, and the panel fades in on the reduced length (0.12s), done within 250 ms of its last unfaded frame`,
+        measure.travelled === 0 && fadeSamples.length > 0 && rr.duration === '0.12s' && fadeTook !== null && fadeTook <= 250, JSON.stringify(measure));
       await sleep(300);
     });
 
@@ -538,7 +548,7 @@ if (process.env.HARNESS_PARKED === '1') {
   const parkedPass = parkedChecks.length > 0 && parkedChecks.every((c) => c.pass);
   // eslint-disable-next-line no-console
   console.log(parkedPass
-    ? `\nDRAWERS-P1-LIVE PARKED: PASS (${parkedChecks.length} records) - this FILE parks 5 (page-size, Oct 23-24, the drawer mirror, Oct 24, and #128, Nov 24: L8's THIN bar, now drawn by ::-webkit-scrollbar): L7's two Oct 12 one-drawer-at-every-width checks, L9's Space-flips-back (the zoom tucks its drawer; Arbor only now) and L2's right-hand tab move (the tab never moves now), each recorded once per theme, and L8 once per theme; plus Wire In (Nov 12), Flux only: L9's focus / Enter-flips / Space-flips-back on the retired Typewriter toggle (3 records, in place of the Space one there); plus VISUAL 1a.1 (Nov 25): the L5 INK read, once per theme; the older two-drawer law above L7 stays a comment-only park from Oct 12`
+    ? `\nDRAWERS-P1-LIVE PARKED: PASS (${parkedChecks.length} records) - this FILE parks 6 (page-size, Oct 23-24, the drawer mirror, Oct 24, and #128, Nov 24: L8's THIN bar, now drawn by ::-webkit-scrollbar): L7's two Oct 12 one-drawer-at-every-width checks, L9's Space-flips-back (the zoom tucks its drawer; Arbor only now) and L2's right-hand tab move (the tab never moves now), each recorded once per theme, and L8 once per theme; plus Wire In (Nov 12), Flux only: L9's focus / Enter-flips / Space-flips-back on the retired Typewriter toggle (3 records, in place of the Space one there); plus VISUAL 1a.1 (Nov 25): the L5 INK read, once per theme; plus the fade clock (Dec 4): the L2 reduced-motion time from the click, once per theme; the older two-drawer law above L7 stays a comment-only park from Oct 12`
     : `\nDRAWERS-P1-LIVE PARKED: FAIL - ${parkedChecks.filter((c) => !c.pass).length}/${parkedChecks.length} failed (or none recorded)`);
 }
 const failed = checks.filter((c) => !c.pass);
