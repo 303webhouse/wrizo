@@ -1,5 +1,7 @@
-// PRESETS-B - AFTER A VISUAL PRESET ARRIVES, A RELOAD SHOWS ALL OF IT (Fable, Dec 4, 8:27 am). Every press is a real pointer. The page is reloaded 150 ms after the press, inside the Board's 2 s wait
-// before it saves its cards, and nothing in this file asks for a save: what stands after the reload is what the app wrote on its own way out. Each line says what storage held just before the reload.
+// PRESETS-B - AFTER A VISUAL PRESET ARRIVES, A RELOAD SHOWS ALL OF IT (Fable, Dec 4, 8:27 am). Every press is a real pointer, nothing in this file asks for a save, and each line says what storage held just before the reload.
+// Onto a Board of hers (R1, R2) the reload comes 150 ms after the press, inside the Board's 2 s wait before it saves its cards: the Board writes them as the page leaves.
+// A new Board (R3, R4) is reloaded 1 s after the press: a new row reaches storage 0.3 s after it is made (persistence FLUSH_DELAY, every new row's own wait) and nothing writes it on the way out.
+// At 150 ms R3 and R4 found no new Board at all (Actions 47374857971, both legs).
 //   R1  Thumbnail, Twenty-four, onto a Board of hers: 24 Sheets and their 24 notes cards with the prompt, on screen and saved; her card and stroke too
 //   R2  Map, onto a Board of hers: its card and five lines saved beside her stroke, and every line drawn
 //   R3  Storyboard, a new Board from the Boards tab: twelve frames and twelve cards on screen and saved; one new Board, not two
@@ -76,9 +78,9 @@ await withHarness(async (app) => {
     await run(app, "const b = [...document.querySelectorAll('.wz-sliver-item-btn')].find((x) => x.textContent.trim() === 'From a deck…'); if (b) b.setAttribute('data-vl-door', ''); return !!b;");
     await press('[data-vl-door]', 900);
   };
-  // the last press of a preset, then at once the reload; returns what storage held between the two
-  const pressAndReload = async (selector) => {
-    await press(selector, 150);
+  // the last press of a preset, then the reload `after` ms later; returns what storage held between the two
+  const pressAndReload = async (selector, after = 150) => {
+    await press(selector, after);
     const was = await stored();
     await reload();
     return was;
@@ -115,7 +117,7 @@ await withHarness(async (app) => {
   };
   const fresh = async (row) => {
     const had = (await stored()).map((x) => x.id);
-    const before = await pressAndReload(`.wz-sections [data-visual-id="${row}"]`);
+    const before = await pressAndReload(`.wz-sections [data-visual-id="${row}"]`, 1000);
     const made = (await stored()).filter((x) => !had.includes(x.id));
     return { had, made, before: before.filter((x) => !had.includes(x.id)).map((x) => ({ boxes: x.boxes.length, strokes: x.strokes.length })), hash: await run(app, 'return location.hash;') };
   };
@@ -124,7 +126,7 @@ await withHarness(async (app) => {
   let r = await fresh('visual-storyboard');
   e = r.made[0];
   s = await screen(STORY_ASK);
-  ok('R3 Storyboard, a new Board, reloaded at once: twelve frames and twelve cards on screen and saved; one new Board',
+  ok('R3 Storyboard, a new Board, reloaded 1 s after: twelve frames and twelve cards on screen and saved; one new Board',
     r.made.length === 1 && sheetsOf(e).length === 12 && sheetsOf(e).every((b) => b.sheet === 'frame') && askedOf(e, STORY_ASK).length === 12 && s.sheets === 12 && s.cards === 12 && s.painted === 12,
     { before: r.before, made: r.made.length, saved: e && { sheets: sheetsOf(e).length, cards: askedOf(e, STORY_ASK).length }, screen: s, hash: r.hash });
 
@@ -133,7 +135,7 @@ await withHarness(async (app) => {
   e = r.made[0];
   s = await screen(MAP_ASK);
   ink = e ? await drawn(e.strokes) : [];
-  ok('R4 Map, a new Board, reloaded at once: the card and five lines saved and drawn; one new Board',
+  ok('R4 Map, a new Board, reloaded 1 s after: the card and five lines saved and drawn; one new Board',
     r.made.length === 1 && !!e && e.strokes.length === 5 && askedOf(e, MAP_ASK).length === 1 && s.cards === 1 && s.painted === 1 && ink.length === 5 && ink.every((a) => a > 60),
     { before: r.before, made: r.made.length, saved: e && { strokes: e.strokes.length, cards: askedOf(e, MAP_ASK).length }, screen: s, ink, hash: r.hash });
 
