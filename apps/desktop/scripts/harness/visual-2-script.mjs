@@ -92,7 +92,8 @@ await withHarness(async (app) => {
     const sid = (await entry()).find((b) => b.sheet)?.id;
     // the same Sheet, closed and opened again by her double press on its card
     const reopen = async () => {
-      await run(app, "await window.__vi.instrument('text'); await window.__vi.sleep(700);");   // with the pen on, the Board's own ink lies over the card
+      // the Front menu shut by its own grip: that puts the pen down (the Board's ink lies over the card) and takes the menu off the card
+      if (await app.evalJs("!!document.querySelector('.wz-sliver-grip[aria-expanded=\"true\"]')")) await tap('.wz-sliver-grip[aria-expanded="true"]', 900);
       await run(app, `document.querySelector('.board-box[data-box-id="${sid}"]')?.scrollIntoView({ block: 'center', inline: 'center' });`);
       await sleep(400);
       await doublePress(`.board-box[data-box-id="${sid}"]`, 1500, { fy: 0.4 });
@@ -106,7 +107,8 @@ await withHarness(async (app) => {
 
     const look = async () => { await app.mouseMove(4, 760); await sleep(500); return app.evalJs(LOOK); };
     const unpressed = await look();
-    const keys = () => run(app, 'return JSON.stringify(Object.keys(localStorage).sort());');
+    // sync keeps copies of its own as it goes (wrizo-sync-...): they are not the Sheet's
+    const keys = () => run(app, "return JSON.stringify(Object.keys(localStorage).filter((k) => !k.startsWith('wrizo-sync-')).sort());");
     const keysWere = await keys();
     const were = await scripts();
     await tap(DOOR, 900);
