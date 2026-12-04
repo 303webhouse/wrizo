@@ -813,6 +813,13 @@ if (process.env.HARNESS_PARKED === '1') {
   for (const o of fx10Board) {
     parkedChecks.push({ name: `PARKED for the board surface (was "S1 geometry @${o.width}px/board: grip-clears-panel (open) [tutor-drawer-arrow successor] — the grip MOVES once the panel opens, landing 16px outside the panel's own near edge (never inside its tab row)") — polish #10 items 1 + 16: the board narrows, [board][tab][panel]; live successor: [board-mirror successor]`,
       pass: !!o.gripOpen && Math.abs(o.paperOpen.right - o.gripOpen.left) < 1.5 && Math.abs(o.panelLeft - o.gripOpen.right) < 1.5, detail: JSON.stringify(o) });
+    if (o.width > 1600) {   // [wide-board successor]: the two records below are the narrowing ones, for 1600 and narrower
+      parkedChecks.push({ name: `PARKED for the board surface (was "S1 geometry @${o.width}px/board: paper rect BYTE-IDENTICAL, closed -> open") — wider than 1600 it holds again (Fable, Dec 3: Machina's Board at 2560); live successor: [wide-board successor]`,
+        pass: JSON.stringify(o.paperClosed) === JSON.stringify(o.paperOpen), detail: JSON.stringify(o) });
+      parkedChecks.push({ name: `PARKED for the board surface (was "S1 geometry @${o.width}px/board: paper rect BYTE-IDENTICAL after invoking the dock control (whether it genuinely docks or, below the floor, falls back to closing — either way the paper never moves)") — wider than 1600 it holds again (Fable, Dec 3: Machina's Board at 2560); live successor: [wide-board successor]`,
+        pass: JSON.stringify(o.paperClosed) === JSON.stringify(o.paperAfterDock), detail: JSON.stringify(o) });
+      continue;
+    }
     parkedChecks.push({ name: `PARKED for the board surface (was "S1 geometry @${o.width}px/board: paper rect BYTE-IDENTICAL, closed -> open") — polish #10 item 1: the board narrows beside open drawers; live successor: [polish #10 item 1 successor]`,
       pass: boardBesideOk(o.paperClosed, o.paperOpen, o.gripOpen, o.panelLeft), detail: JSON.stringify(o) });
     parkedChecks.push({ name: `PARKED for the board surface (was "S1 geometry @${o.width}px/board: paper rect BYTE-IDENTICAL after invoking the dock control (whether it genuinely docks or, below the floor, falls back to closing — either way the paper never moves)") — polish #10 item 1; live successor: [polish #10 item 1 successor]`,

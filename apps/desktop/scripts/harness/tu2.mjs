@@ -499,6 +499,7 @@ await withHarness(async (app) => {
       } else {
       // SUPERSEDED WIDER THAN 1600 (Fable, Dec 3, 11:19 pm: Machina's Board at 2560; the page-primacy law lets an open menu narrow a page at 1600 and narrower only): where the window has room beside it the Board
       // keeps its whole rect and the drawer stands out past it. The line above is the original, verbatim, and still runs at 1600 and narrower; the successor below runs wider.
+        tu2Board.push({ width, paperClosed, paperOpen, gripOpen: gripOpenTu2, panelLeft: panelOpen && panelOpen.left });
         const panelWide = await rectOf(app, '.wz-tutor-panel');
         ok(`Geometry @${width}px/board: the board KEEPS its whole rect beside the open drawer [wide-board successor] — its right edge on the tab, the panel starting at the tab and inside the window`,
           boardKeptOk(paperClosed, paperOpen, gripOpenTu2, panelWide, width), JSON.stringify({ paperClosed, paperOpen, grip: gripOpenTu2, panel: panelWide }));
@@ -820,6 +821,13 @@ if (process.env.HARNESS_PARKED === '1') {
   // POLISH #10 item 1 (Oct 26) - SIX parks: the paper rect's two BYTE-IDENTICAL checks on the BOARD surface at the three reference widths. Each record
   // re-verifies the new truth (the board beside the drawer) from the default leg's own reads.
   for (const o of tu2Board) {
+    if (o.width > 1600) {   // [wide-board successor]: the two records below are the narrowing ones, for 1600 and narrower
+      pok(`PARKED for the board surface (was "Geometry @${o.width}px/board: paper rect BYTE-IDENTICAL, closed -> open") — wider than 1600 it holds again (Fable, Dec 3: Machina's Board at 2560); live successor: [wide-board successor]`,
+        JSON.stringify(o.paperClosed) === JSON.stringify(o.paperOpen), JSON.stringify(o));
+      pok(`PARKED for the board surface (was "Geometry @${o.width}px/board: paper rect BYTE-IDENTICAL after invoking the dock control (whether it genuinely docks or, below the floor, falls back to closing — either way the paper never moves)") — wider than 1600 it holds again (Fable, Dec 3: Machina's Board at 2560); live successor: [wide-board successor]`,
+        JSON.stringify(o.paperClosed) === JSON.stringify(o.paperAfterDock), JSON.stringify(o));
+      continue;
+    }
     pok(`PARKED for the board surface (was "Geometry @${o.width}px/board: paper rect BYTE-IDENTICAL, closed -> open") — polish #10 item 1: the board narrows beside open drawers; live successor: [polish #10 item 1 successor]`,
       boardBesideOk(o.paperClosed, o.paperOpen, o.gripOpen, o.panelLeft), JSON.stringify(o));
     pok(`PARKED for the board surface (was "Geometry @${o.width}px/board: paper rect BYTE-IDENTICAL after invoking the dock control (whether it genuinely docks or, below the floor, falls back to closing — either way the paper never moves)") — polish #10 item 1; live successor: [polish #10 item 1 successor]`,
