@@ -71,7 +71,7 @@ const VIEWS = `(() => { const t = document.querySelector('.reorg-top'); if (!t) 
 const PAGE = "(() => ['.mode-pagecol', '.mode-page'].map((s) => { const p = document.querySelector(s); if (!p) return '-'; const r = p.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map((v) => Math.round(v * 10) / 10).join(','); }).join('|'))()";
 
 async function visit(app, search, id = 'ft-2', theme = 'flux') {
-  await app.evalJs(`localStorage.setItem('wrizo-theme', ${q(theme)}); history.replaceState(null, '', ${q(`${search}#/page/${id}`)}); null`);
+  await app.evalJs(`localStorage.setItem('wrizo-theme', ${q(theme === 'flux' ? 'machina' : theme)}); history.replaceState(null, '', ${q(`${search}#/page/${id}`)}); null`);
   await app.reload();
   await app.waitFor("!!document.querySelector('.sprint-nav')", { label: `the bar (${theme} ${search})`, timeout: 20000 }).catch(() => {});
   await sleep(1300);

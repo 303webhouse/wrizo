@@ -99,7 +99,7 @@ async function seed(app) {
 async function open(app, search, { theme = 'flux', id = 'fl-1', w = 1366, h = 768 } = {}) {
   await app.emulateDpr(1, w, h);
   await app.waitFor("typeof window.wrizoTheme === 'object'", { label: 'the theme seam', timeout: 15000 }).catch(() => {});
-  await app.evalJs(`window.wrizoTheme.set(${q(theme)}); null`);
+  await app.evalJs(`window.wrizoTheme.set(${q(theme === 'flux' ? 'machina' : theme)}); null`);
   await app.evalJs(`history.replaceState(null, '', ${q(`/${search}#/page/${id}`)}); null`);
   await app.reload();
   await app.waitFor("!!document.querySelector('.forward-only-editor') && !!document.querySelector('.desk-frame-strip')", { label: `the page (${theme} ${search})`, timeout: 20000 }).catch(() => {});

@@ -64,7 +64,7 @@ async function seed(app) {
 async function open(app, id, { w = 1366, lift = 'flux.back', flux3 = true, reorg = 1 } = {}) {
   await app.emulateDpr(1, w, 768);
   await app.waitFor("typeof window.wrizoTheme === 'object'", { label: 'the theme seam', timeout: 15000 });   // item141: the seam is read only after a settle
-  await app.evalJs("window.wrizoTheme.set('flux'); null");
+  await app.evalJs("window.wrizoTheme.set('machina'); null");
   await app.evalJs(`history.replaceState(null, '', '/?reorg=${reorg}&arbor2=0${flux3 ? '&flux3=1' : '&flux3=0'}${lift ? '&reorglift=' + lift : ''}#/page/${id}')`);
   await app.reload();
   await app.waitFor("!!document.querySelector('.forward-only-editor') && !!document.querySelector('.wz-tutor-grip')", { label: 'the page', timeout: 15000 }).catch(() => {});
