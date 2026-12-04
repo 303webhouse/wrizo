@@ -18,6 +18,9 @@
 :root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-strip-section{ display:flex; flex-direction:column; align-items:flex-start; }
 :root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-strip-foot{ margin-top:auto; padding-top:18px; }
 
+/* the Pergola shadow is drawn once more on every panel (arbor2/pergola.ts); there is no panel here, so the second drawing would only darken a block over the room's own */
+:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip:has(> .wz-reorg-rail[data-pergola]) .arbor2-pagesh{ display:none; }
+
 /* ONE DIAMOND: a 31 px square turned 45 degrees (44 px point to point). It takes 22 px of the column, so the next one shares its edge.
    The left column's middle stands 31 px from the rail's edge, the right column's 22 px further. */
 :root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] :is(.wz-reorg-doors > .wz-strip-item, .wz-strip-foot .wz-strip-section > .wz-strip-item, .wz-reorg-pin){
@@ -71,7 +74,7 @@
 :root:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-reorg-pin:is([aria-pressed='true'], [aria-current='page']){ background:var(--dia-focus); border:3px solid var(--dia-focus); }
 /* a pin's "..." stands on its diamond's outer point (the one no neighbour shares), and takes a pointer only while the pin is under one or holds the focus */
 :root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-reorg-pin-more{ top:3.5px; left:-8.5px; right:auto; pointer-events:none; z-index:3; }
-:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-reorg-pin-cell[data-zig='r'] > .wz-reorg-pin-more{ left:35.5px; }
+:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-reorg-pin-cell[data-zig='r'] > .wz-reorg-pin-more{ left:33.5px; }
 :root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] :is(.wz-reorg-pin-cell:hover, .wz-reorg-pin-cell:focus-within) > .wz-reorg-pin-more,
 :root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-reorg-pin-more[aria-expanded='true']{ pointer-events:auto; }
 
