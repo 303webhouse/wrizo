@@ -1,6 +1,8 @@
 // PHOTOS FROM THE PHONE (MOBILE-B step 4; Fable placed it Dec 3, 4:22 am: one optional `file: 'file:<id>'` on a text Box, inside `boxes`; the phone redraws every photo to JPEG itself, so where it was taken never leaves the
 // phone; if it can't be redrawn it isn't sent and she is told; the desk draws it on the card; a card in Trash keeps its file; the app removes no file, as DESK-FILE says below). RED FIRST.
-//   PHOTO-GATE   (Fable, Dec 3, 5:15 pm: until the privacy notice that names files is live) Add Photo shows only on a device that has opened ?photos=1 once, remembered there; ?photos=0 is for tests
+//   PHOTO-OPEN   (Fable, Dec 4, 12:13 am: the privacy notice that names files is live) Add Photo stands on every device, with no switch to open it or shut it
+// PARKED 2026-12-04 (Fable, Dec 4, 12:13 am: "When T4 is live, the notice is in force: MOBILE-B's two-line tip takes the photo gate out"). The line as it stood, verbatim; live successor PHOTO-OPEN above:
+// //   PHOTO-GATE   (Fable, Dec 3, 5:15 pm: until the privacy notice that names files is live) Add Photo shows only on a device that has opened ?photos=1 once, remembered there; ?photos=0 is for tests
 // IT SERVES ITSELF, as mobile-shell does: the built app, a stand-in account that keeps what is pushed (newer wins), a stand-in file store that keeps the bytes it is given, and a switch that cuts the signal.
 // Every press is a real one, on a control first shown to be drawn and on top at its middle; only the picture itself is handed to the file input (no script can drive the phone's camera or library).
 //   PHOTO-DOOR   the + sheet offers Add Photo, and pressing it asks for a picture
@@ -34,7 +36,9 @@ const SHOTS = path.join(FRAMES, 'photo-inputs');
 mkdirSync(SHOTS, { recursive: true });
 
 const NAMES = {
-  gate: 'PHOTO-GATE Add Photo stands only on a device that has opened ?photos=1 once, and it is remembered there',
+  open: 'PHOTO-OPEN Add Photo stands on every device, with no switch to open it or shut it',
+  // PARKED 2026-12-04 (Fable, Dec 4, 12:13 am: "When T4 is live, the notice is in force: MOBILE-B's two-line tip takes the photo gate out"). The line as it stood, verbatim; live successor `open`, above:
+  // gate: 'PHOTO-GATE Add Photo stands only on a device that has opened ?photos=1 once, and it is remembered there',
   door:'PHOTO-DOOR the + sheet offers Add Photo, and pressing it asks for a picture',
   place: 'PHOTO-PLACE from Home Send To names Mobile, on screen without scrolling, and the Journal is not offered',
   mobile: 'PHOTO-MOBILE with no Board picked it lands on her Mobile Board, made once, and the next lands there too',
@@ -182,7 +186,7 @@ try {
     await until("document.querySelector('.mc-bar')", 'the companion');
     await sleep(1200);
 
-    // ---- the switch: a device that has not asked is offered no photo ---------------------------------------------------------------------------------------
+    // ---- no switch: a device that never asked is offered a photo ----------------------------------------------------------------------------------------------
     const offered = async (to) => {
       await open(to);
       await until("document.querySelector('.mc-bar')", 'the companion');
@@ -193,9 +197,12 @@ try {
       await press('[data-sheet-back]');
       return there;
     };
-    const gate = { never: await offered('/m/'), asked: await offered('/m/?photos=1'), after: await offered('/m/'), off: await offered('/m/?photos=0'), again: await offered('/m/?photos=1') };
-    ok('gate', gate.never === 'no' && gate.asked === 'yes' && gate.after === 'yes' && gate.off === 'no' && gate.again === 'yes', gate);
-    await open('/m/');   // the rest of the walk is on a device that has asked
+    // PARKED 2026-12-04 (Fable, Dec 4, 12:13 am: "When T4 is live, the notice is in force: MOBILE-B's two-line tip takes the photo gate out"). The line as it stood, verbatim; live successor follows:
+    // const gate = { never: await offered('/m/'), asked: await offered('/m/?photos=1'), after: await offered('/m/'), off: await offered('/m/?photos=0'), again: await offered('/m/?photos=1') };
+    // ok('gate', gate.never === 'no' && gate.asked === 'yes' && gate.after === 'yes' && gate.off === 'no' && gate.again === 'yes', gate);
+    const free = { never: await offered('/m/'), oldOff: await offered('/m/?photos=0') };
+    ok('open', free.never === 'yes' && free.oldOff === 'yes', free);
+    await open('/m/');
     await until("document.querySelector('.mc-bar')", 'the companion');
     await sleep(1200);
     await app.cdp('Page.setInterceptFileChooserDialog', { enabled: true });
