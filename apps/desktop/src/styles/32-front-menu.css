@@ -35,4 +35,5 @@
 .desk-frame-stage--screenplay[data-yield~='l'] .desk-frame-sliver-anchor--screenplay{ --sliver-paper-half:var(--wz-script-half-l); }
 .desk-frame-stage--screenplay[data-yield~='l'] .wz-sliver .wz-sliver-panel{ left:auto; right:16px; width:var(--wz-front-yield); max-width:none; }
 :root[data-wz2-drawer-edge][data-theme] .desk-frame-stage--screenplay[data-yield~='l'] .wz-sliver .wz-sliver-panel{ right:0; }
-:root[data-wz2-drawer-edge][data-theme] .desk-frame-stage--screenplay[data-yield~='l'] .wz-sliver[data-open='true'] .wz-sliver-grip{ right:var(--wz-front-yield); }
+/* Arbor's and Machina's own tab rule (right:calc(100% - 16px), through :not(:has())) is one class heavier than the plain form: the stage and the attribute are named twice, with no new :has(). */
+:root[data-wz2-drawer-edge][data-theme] .desk-frame-stage.desk-frame-stage--screenplay[data-yield~='l'][data-yield] .wz-sliver[data-open='true'] .wz-sliver-grip{ right:var(--wz-front-yield); }

@@ -2,7 +2,7 @@
 // menu's side while the menu is open, right edge, top and line breaks unmoved, back when it closes. Red at 1366 and 1600 ... her scroll and caret held").
 // The caret is put in a line well down a script of a few pages with a real pointer; the Front menu is then opened and shut with a real pointer.
 //   Y1  1366 and 1600: the menu is at least 320 wide and lies over neither the page nor the rail
-//   Y9  1366, 1600 and 1920: the menu's pull tab lies over neither the menu nor the page
+//   Y9  1366, 1600 and 1920: the menu's pull tab lies over neither the menu nor the page (the first build left Arbor's tab inside the menu, over "Screenplay")
 //   Y2  the page's right edge and top do not move, and its left edge gives the room
 //   Y3  every line breaks where it did
 //   Y4  with the menu open her caret stands where it was, in a line still on screen at the same height
