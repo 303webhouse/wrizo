@@ -403,6 +403,7 @@ export function ScriptEditor({ id }: { id: string }) {
   // reported one would have moved the crash rather than removed it. (The census
   // found one other, `JournalEntryView`, on a surface that has been unrouted
   // since FX14; it is left alone and recorded rather than touched.)
+  const placeIn = useRef<{ id: string; text: string; at: number } | null>(null);   // her place going into Free Write (switchMode); a hook, so above this return
   if (!initialEntry) return null;
 
   // SCRIPT #1 — take the stored lines after a replace or its Undo (the page has already saved its typing). The live line is rewritten in place, the way an
@@ -474,6 +475,7 @@ export function ScriptEditor({ id }: { id: string }) {
     const node = activeElRef.current;
     const el = elements[activeIndex];
     if (!node || !el) return;
+    if (!node.contains(window.getSelection()?.anchorNode ?? null)) return;   // a key let up before the new line holds the caret says nothing about it
     liveCaret.current = { key: `${el.id}:${seedNonce}`, offset: getCaretOffset(node) };
   };
 
@@ -656,11 +658,22 @@ export function ScriptEditor({ id }: { id: string }) {
     }
   };
 
-  // Free Write or Draft (Revise has no door here). Both ends keep the page: the open line is drawn again for the other mode from the words the script holds, so what was struck is gone and the caret is at the end.
+  // Free Write or Draft (Revise has no door here). Both ends keep the page: the open line is drawn again for the other mode from the words the script holds, so what was struck is gone.
+  // Her place comes back (Fable, Dec 4, 6:28 am): noted going into Free Write, and given again on the way out if that line is open with the same words; if she wrote, the caret stands after them.
   const switchMode = (next: EditorMode) => {
     setWorkshop('off');
     if (next !== 'journal' && next !== 'drafting') return;
     if (next === mode) return;
+    const el = elements[activeIndex], node = activeElRef.current;
+    if (next === 'journal') {
+      const noted = el && liveCaret.current?.key === `${el.id}:${seedNonce}` ? liveCaret.current.offset : null;
+      const at = noted ?? (node && node.contains(window.getSelection()?.anchorNode ?? null) ? getCaretOffset(node) : null);
+      placeIn.current = el && node && at !== null ? { id: el.id, text: openLineText(node), at } : null;
+    } else if (el && node) {
+      const was = placeIn.current, text = openLineText(node);
+      setCaretHint(was && was.id === el.id && was.text === text ? was.at : text.length);
+      setSeedNonce((n) => n + 1);   // a new edit session: the offset noted in Free Write is not spent on it
+    }
     liveCaret.current = null;
     quietMount.current = false;
     setMode(next);
