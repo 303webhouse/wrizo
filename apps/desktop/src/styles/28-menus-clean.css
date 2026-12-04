@@ -35,3 +35,19 @@
 :root[data-theme] .wz-sliver[data-carried] .wz-sliver-panel > .wz-drawer-slide{ animation:none !important; }
 :root[data-theme] .wz-sliver[data-carried] .wz-sliver-grip{ transition:none !important; }
 :root[data-theme] .wz-sliver[data-carried] .wz-sliver-grip::before, :root[data-theme] .wz-sliver[data-carried] .wz-sliver-grip::after{ transition:none !important; }
+
+/* A BOARD'S ROW SHOWS ITS COLOUR'S TAG (VISUAL 2.9). Machina and Arbor draw it as their Sources does (.wz-back-tag). Flux had no tag style, so a row draws its own: a 3 px bar and the bracketed code (24-reorg-flux-tags.css). */
+:root[data-theme] .wz-row-tag{ vertical-align:text-bottom; }
+:root[data-flux3][data-theme='flux'] .wz-row-tag{ display:inline-flex; align-items:center; box-sizing:border-box; height:14px; margin-right:6px; padding-left:4px; border-left:3px solid transparent; font-family:var(--font-mono, 'IBM Plex Mono', monospace); font-size:0; line-height:1; }
+:root[data-flux3][data-theme='flux'] .wz-row-tag[data-colour-slot='a']{ border-left-color:var(--reorg-tag-a-edge); color:var(--reorg-tag-a-ink); }
+:root[data-flux3][data-theme='flux'] .wz-row-tag[data-colour-slot='b']{ border-left-color:var(--reorg-tag-b-edge); color:var(--reorg-tag-b-ink); }
+:root[data-flux3][data-theme='flux'] .wz-row-tag[data-colour-slot='c']{ border-left-color:var(--reorg-tag-c-edge); color:var(--reorg-tag-c-ink); }
+:root[data-flux3][data-theme='flux'] .wz-row-tag[data-colour-slot='d']{ border-left-color:var(--reorg-tag-d-edge); color:var(--reorg-tag-d-ink); }
+:root[data-flux3][data-theme='flux'] .wz-row-tag[data-colour-slot='e']{ border-left-color:var(--reorg-tag-e-edge); color:var(--reorg-tag-e-ink); }
+:root[data-flux3][data-theme='flux'] .wz-row-tag[data-colour-slot='f']{ border-left-color:var(--reorg-tag-f-edge); color:var(--reorg-tag-f-ink); }
+:root[data-flux3][data-theme='flux'] .wz-row-tag[data-colour-slot='a']::after{ content:var(--reorg-tag-a-num); font-size:10px; }
+:root[data-flux3][data-theme='flux'] .wz-row-tag[data-colour-slot='b']::after{ content:var(--reorg-tag-b-num); font-size:10px; }
+:root[data-flux3][data-theme='flux'] .wz-row-tag[data-colour-slot='c']::after{ content:var(--reorg-tag-c-num); font-size:10px; }
+:root[data-flux3][data-theme='flux'] .wz-row-tag[data-colour-slot='d']::after{ content:var(--reorg-tag-d-num); font-size:10px; }
+:root[data-flux3][data-theme='flux'] .wz-row-tag[data-colour-slot='e']::after{ content:var(--reorg-tag-e-num); font-size:10px; }
+:root[data-flux3][data-theme='flux'] .wz-row-tag[data-colour-slot='f']::after{ content:var(--reorg-tag-f-num); font-size:10px; }

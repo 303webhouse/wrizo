@@ -11,7 +11,7 @@ import { wordCount } from '../../store/wordCount';
 import { unfiledMembers } from '../railData';
 import { useTheme } from '../../store/theme';
 import { RowPin } from './RowPin';
-import { RowMenu } from './RowMenu';
+import { RowMenu, RowTag } from './RowMenu';
 
 // UNFILED (step 6, frame R6): writing with no Project, and only that (Fable, Nov 14: the hidden Journal is the Notebook, a place of its own,
 // listed last in All projects; never here, so a whole Journal never sits one press from the Trash). Each row: its title, its words and its
@@ -49,7 +49,7 @@ export function UnfiledPanel({ subject, navigate, travelFromCascade }: CascadeCo
               return (
                 <li key={e.id} className="wz-reorg-list-row wz-reorg-unfiled-row" data-entry-id={e.id} aria-current={e.id === subject.entry.id ? 'page' : undefined}>
                   <button type="button" className="wz-reorg-list-open wz-reorg-two-line" onClick={() => travelFromCascade(e)}>
-                    <span className="wz-reorg-list-title">{title}</span>
+                    <span className="wz-reorg-list-title"><RowTag entry={e} />{title}</span>
                     <span className="wz-reorg-row-meta">{fill(t(words === 1 ? 'reorgWordsOne' : 'reorgWordsMany'), 'n', words.toLocaleString('en-US'))} · {new Date(e.updatedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
                   </button>
                   <RowPin id={e.id} kind={e.pageType === 'board' ? 'board' : 'page'} name={title} />

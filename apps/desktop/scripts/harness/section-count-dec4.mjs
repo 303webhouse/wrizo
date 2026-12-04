@@ -8,6 +8,7 @@
 // N-<theme>-<w>  the count ("Section n of m", Flux "Sec n/m") is its theme's label size (11 px) and no larger than the Section's name beside it
 // F-<theme>-<w>  it is drawn in the face of the bar's labels: Arbor the chrome face of the Section's name beside it; Flux the label face of the Project's
 //               name and the mode tabs (Rajdhani). Flux's count was 11 px already on main, so its lines guard it; Arbor's went red there.
+// L-Arbor  the count's figures are lining figures (Alegreya Sans draws old-style ones, and its "1" read as a small letter; Fable, Dec 4 4:36 am)
 // MUT   the count read at 16 px turns N red
 // INFO  every reading
 //
@@ -26,7 +27,7 @@ const SIZES = [[1366, 768], [2560, 1440]];
 const THEMES = [['plateau', 'Arbor'], ['flux', 'Flux']];
 const READ = `(() => {
   const one = (e) => { if (!e) return null; const cs = getComputedStyle(e); const r = e.getBoundingClientRect(); if (!r.width) return null;
-    return { text: (e.textContent || '').trim().slice(0, 30), px: Math.round(parseFloat(cs.fontSize) * (e.currentCSSZoom || 1) * 100) / 100, face: cs.fontFamily.split(',')[0].replace(/["']/g, ''), tt: cs.textTransform, ls: cs.letterSpacing, wt: cs.fontWeight, h: Math.round(r.height * 10) / 10 }; };
+    return { text: (e.textContent || '').trim().slice(0, 30), px: Math.round(parseFloat(cs.fontSize) * (e.currentCSSZoom || 1) * 100) / 100, face: cs.fontFamily.split(',')[0].replace(/["']/g, ''), tt: cs.textTransform, ls: cs.letterSpacing, wt: cs.fontWeight, nums: cs.fontVariantNumeric, h: Math.round(r.height * 10) / 10 }; };
   const bar = document.querySelector('.chrome-top.sprint-nav');
   const q = (s) => one(document.querySelector('.reorg-top ' + s) || document.querySelector('.chrome-top ' + s));
   return { theme: document.documentElement.getAttribute('data-theme'), count: q('.reorg-top-part-count'), project: q('[data-top-name="project"]'), doc: q('[data-top-name="doc"]'), part: q('[data-top-name="part"]'),
@@ -71,13 +72,14 @@ for (const [theme, name] of THEMES) {
     ok(`F-${name}-${w} the count (${r?.count?.face}) is drawn in the face of the bar's labels (${beside(theme, r)?.face})`, faceOk(theme, r), r && { count: r.count, label: beside(theme, r) });
   }
 }
+ok('L-Arbor the count is drawn in lining figures, at 1366 and 2560', SIZES.every(([w]) => /lining-nums/.test(read[`plateau-${w}`]?.count?.nums || '')), SIZES.map(([w]) => [w, read[`plateau-${w}`]?.count?.nums]));
 {
   const r = read['plateau-1366'];
   ok('MUT the count read at 16 px turns N red', !!r && !!r.count && !!r.part && !sizeOk({ ...r, count: { ...r.count, px: 16 } }) && sizeOk({ ...r, count: { ...r.count, px: 11 }, part: { ...r.part, px: 12 } }), r && r.count);
 }
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : '\n     ' + String(c.detail).slice(0, 900)}`);
-const EXPECTED = 10;
+const EXPECTED = 11;
 const pass = checks.length === EXPECTED && checks.every((c) => c.pass);
 console.log(pass ? `\nSECTION-COUNT-DEC4 VERIFY: PASS (${checks.length} checks)` : `\nSECTION-COUNT-DEC4 VERIFY: FAIL - ${checks.filter((c) => !c.pass).length}/${checks.length} failed${checks.length === EXPECTED ? '' : ` (expected ${EXPECTED} checks)`}`);
 process.exit(pass ? 0 : 1);
