@@ -1749,3 +1749,7 @@ inkGutterMedium=Medium
 inkGutterWide=Wide
 # SCRIPT D7 PDF (Fable, Dec 2, 3:00 am): the prose PDF in the Publish view's Export row
 reorgPubPdf=PDF
+# POLISH (Fable, Dec 3, 7:12 pm): the line where a part of the screen could not be drawn, and the way to her Pages. One word in every theme (oneWords.ts).
+partNotDrawn=This part could not be drawn.
+partWordsSaved=Your words are saved.
+partToPages=Your Pages

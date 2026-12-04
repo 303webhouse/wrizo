@@ -78,6 +78,10 @@ export const CANONICAL_CHROME = {
   pagePlanDoor: 'Plan',
   // A1 (accessibility audit): Tab indents on the page, so the way out is said aloud. Screen-reader-only; never drawn.
   pageEscHint: 'Press Escape to leave the page',
+  // a part of the screen that could not be drawn (components/Boundary.tsx): the line, what it may add once her words are in storage, and the way to her Pages
+  partNotDrawn: 'This part could not be drawn.',
+  partWordsSaved: 'Your words are saved.',
+  partToPages: 'Your Pages',
   boardLaneDefault: 'Cards',
   boardStoryboardEmpty: 'No cards yet. Add cards in Open, then arrange them into order here.',
   boardOutlineEmpty: 'No cards yet. Add cards in Open, then shape them into an outline here.',
