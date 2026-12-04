@@ -17,6 +17,9 @@
 /* the header's corner and the old side rail: where they stood */
 .wz-part-failed--header{ position:fixed; top:8px; right:8px; z-index:1000; width:max-content; max-width:300px; }
 .wz-part-failed--desk-rail{ position:fixed; left:8px; bottom:16px; z-index:1000; width:140px; }
+/* on a framed page the corner is only the menu glyph and the top bar's own controls stand beside it: the line stands narrow under the bar, beside the Page, and below an open Back menu. The old rail draws nothing there, so neither does its line. */
+body:has(.desk-frame-strip) .wz-part-failed--header{ top:96px; right:6px; width:140px; z-index:50; }
+body:has(.desk-frame-strip) .wz-part-failed--desk-rail{ display:none; }
 /* a pop-up or notice: one small line at the foot */
 .wz-part-failed--pop{ position:fixed; left:50%; bottom:16px; transform:translateX(-50%); z-index:1000; width:max-content; max-width:calc(100% - 32px); display:flex; gap:14px; align-items:baseline; }
 .wz-part-failed--pop p{ margin:0; }
