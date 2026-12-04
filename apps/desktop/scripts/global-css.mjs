@@ -65,6 +65,7 @@ export const MODULE_PARTS = {
     'components/board/geometry.ts', 'components/board/BoardBoxes.tsx', 'components/board/BoardCardPopup.tsx', 'components/BoardEditor.tsx',
     'components/board/SheetPopup.tsx',   // VISUAL 2.1: a Sheet opened large
     'components/board/SheetScript.tsx',   // VISUAL 2.6: a Script beside a Sheet
+    'components/board/useLetterWords.ts', 'components/board/BoardLetters.tsx',   // VISUAL 2.3: her words in a drawing, and on a Board's own
     'components/board/useBoardMeasure.ts', 'components/board/useBoardBox.ts', 'components/board/useBoardSave.ts', 'components/board/useBoardReflow.ts',
     'components/board/useRailLinkDrag.ts', 'components/board/useBoardGestures.ts', 'components/board/useBoardKeys.ts',
   ],

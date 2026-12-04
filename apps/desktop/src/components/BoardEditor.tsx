@@ -83,6 +83,7 @@ import type { JournalEntry, Box, Project, SheetShape, StoredFace, Stroke } from 
 import type { InkPen } from './InkStratum';
 import { InkLayer } from './ink/InkLayer';
 import { SheetPopup } from './board/SheetPopup';
+import { BoardLetterWords } from './board/BoardLetters';
 import { dropBlankNotes, newSheet, notesOf, sheetOf, withNotes } from '../store/inkSheet';
 import { useReorgPiece } from '../reorg/themeGate';
 import { boardInkWanted, clearBoardInk } from './ink/boardInkIntent';
@@ -1464,6 +1465,8 @@ export function BoardEditor({ id }: { id: string }) {
           <FluxBoardFrame />
         </div>
       </div>
+      {/* VISUAL 2.3 on a Board: the words of lettering on its own drawing, while the pen is on and nothing stands open over it */}
+      {inkNow === 'ink' && !popupBoxId && !deckWizardOpen && <BoardLetterWords key={id} sheetRef={boardInkRef} strokes={boardStrokes} historyKey={id} onStrokes={persistBoardStrokes} />}
       {popupBox && sheetOf(popupBox) && (
         <SheetPopup
           key={popupBox.id}
@@ -1707,7 +1710,7 @@ export function BoardEditor({ id }: { id: string }) {
     ? {
         instrument: { value: inkNow, onChange: setBoardInstrument },
         inkOptions: inkNow === 'ink'
-          ? { pen: boardPen, onPick: (n: Partial<InkPen>) => setBoardPen((p) => ({ ...p, ...n })), eraserArmed: boardEraser, onToggleEraser: () => setBoardEraser((a) => !a), sheet: () => boardInkRef.current ?? canvasRef.current, onNewSheet }
+          ? { pen: boardPen, onPick: (n: Partial<InkPen>) => setBoardPen((p) => ({ ...p, ...n })), eraserArmed: boardEraser, onToggleEraser: () => setBoardEraser((a) => !a), sheet: () => boardInkRef.current ?? canvasRef.current, onNewSheet, lettering: true }
           : undefined,
       }
     : {};
