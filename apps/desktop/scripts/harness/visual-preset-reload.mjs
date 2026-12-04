@@ -24,7 +24,6 @@ const STORY_ASK = 'What does the camera see?';
 const MAP_ASK = 'How far does this line stand for?';
 const HERS = { id: 'vl-hers', kind: 'text', x: 0.1, y: 0.05, w: 0.3, h: 0.1, z: 1, text: 'Hers' };
 const STROKE = { points: [{ x: 0.5, y: 0.1, p: 0.5 }, { x: 0.7, y: 0.2, p: 0.5 }], width: 2 };
-const RED_FIRST = "Storage.prototype.setItem = function () {};";   // RED FIRST ONLY: the page may no longer write storage, so nothing the press made can survive
 
 await withHarness(async (app) => {
   await app.goto('/');
@@ -79,7 +78,6 @@ await withHarness(async (app) => {
   };
   // the last press of a preset, then at once the reload; returns what storage held between the two
   const pressAndReload = async (selector) => {
-    await run(app, RED_FIRST);
     await press(selector, 150);
     const was = await stored();
     await reload();
