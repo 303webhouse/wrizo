@@ -4824,3 +4824,11 @@ Evidence: `docs/evidence/box-logs/arbor-turn4-82f4bed2/` (the turn log with the 
 **The tests:** the full pair 47250457652 on `bb5df59b2`: 715/721 and 716/721; red only `item141`, `machina-doc-word`, `scrollbar-flush-source` (mended after), `flux-v2-part2`, `polish10-14-frames` (allowed), `drawers-p1-live` L2 [flux] 252 ms (the standing timing edge). The 28 files of the adds on `9cd2c8d4e`: 28/28 on both legs (47261320586). Browserless 47261323539 green. c13 11/11, tsc both, the browser-free sweep.
 **Open:** chat 1's train gate rebuilt the Nomad sheet and discarded the result, so it could not catch a stale one; it now fails on any change. TRUST's T4 and Q5 wait for Nick's Haiku "done".
 **Not tried:** by Nick on the live site. No live AI call was made. Evidence: `docs/evidence/box-logs/deploy-train-l39-9cd2c8d4e/`, `docs/evidence/l39-pair/`.
+
+## (361) TRAIN L40 IS LIVE: `git 32c394ad9 (train-l40-1) · railway 7f4dfff3-9909-44cc-80d2-b0fd9c3e0787`, bundle `index-B7FedyXz`, smoke PASS 6/6, served files identical to the tested build — 2026-12-04T05:39Z / Dec 3, 10:39 pm MT (chat 1)
+
+**Healthz + bundle + smoke for Fable:** healthz 200; live bundle `index-B7FedyXz`; 469 served files against the build, 0 differ; `smoke-login.mjs` PASS 6/6 (about 65 s after Railway said SUCCESS). Boot log: the container starts and listens. Roll-back: L39 `9cd2c8d4e` / `42902cd0`.
+**What is in it (client only, on L39):** INK's ground and screenplay foot `3b2f3dcb2`; POLISH's error boundary `46b4ff544` (a part that cannot be drawn shows one line and a way back, instead of a blank window).
+**The tests:** the full pair 47264414505 on the train head: 722/724 and 721/724; red only `flux-v2-part2`, `polish10-14-frames` (allowed) and `drawers-p1-live` L2 [flux] reduced motion on the parked leg (the standing timing edge). Browserless 47264417734 green. c13 11/11, tsc both, the browser-free sweep clean.
+**Open:** the header and App-level pop-ups are not inside a boundary (on the bug list, Fable). TRUST's T4 and Q5 wait for Nick's Haiku "done".
+**Not tried:** by Nick on the live site. No live AI call was made. Evidence: `docs/evidence/box-logs/deploy-train-l40-32c394ad9/`, `docs/evidence/l40-pair/`.
