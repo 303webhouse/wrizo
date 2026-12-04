@@ -4885,3 +4885,12 @@ Evidence: `docs/evidence/box-logs/arbor-turn4-82f4bed2/` (the turn log with the 
 **Box:** `splash.mjs` on NOMAD's `215215519`, both legs PASS 90/90 (21:13 to 21:15 UTC).
 **Open:** `CONTACT_EMAIL` is not set in Railway (Nick types it). A real pen's eraser end is not proven by any check: Nick is asked to try it.
 **Not tried:** by Nick on the live site. Evidence: `docs/evidence/box-logs/deploy-train-l46-cc391746a/`, `docs/evidence/pair-l46/`, `docs/evidence/box-turn-splash/`.
+
+## (368) TRAIN L47 IS LIVE: `git 2667a0446 (train-l47-1) · railway 9b9ce482-9b54-4918-b5ef-69de63513afd`, bundle `index-DGfCJDOn`, smoke PASS 6/6, served files identical to the tested build — 2026-12-04T23:34Z / Dec 4, 4:34 pm MT (chat 1)
+
+**Healthz + bundle + smoke for Fable:** healthz 200; live bundle `index-DGfCJDOn`; 469 served files against the build, 0 differ; `smoke-login.mjs` PASS 6/6. Boot log: `[migrate] done: nothing new`, then the server listens. No server change. Roll-back: L46 `cc391746a` / `398e5eb8`.
+**What is in it:** INK's pictures dropped or pasted onto a Board `b1bbdf5a0` (a JPEG, PNG or WebP becomes a picture Card; other files are refused with one line); POLISH's "Add a font…" row at the list's size and the zoom's exponent `66be4a6b5`.
+**The tests:** pair 47429992683 on the live head, 10 shards, CLEAN: 755/755 default, 755/755 parked. Browserless 47429997853, `c13-standing` 11/11, tsc, the browser-free sweep clean.
+**Found:** a 10-shard pair is 20 jobs and `harness.yml` allows 16 (`max-parallel`), so the last four wait. Raising it to 20 waits for Nick's yes.
+**Open:** `CONTACT_EMAIL` is not set in Railway (Nick types it).
+**Not tried:** by Nick on the live site; a real file dragged in from the desktop, and a copied picture pasted, no check can show. Evidence: `docs/evidence/box-logs/deploy-train-l47-2667a0446/`, `docs/evidence/pair-l47/`.
