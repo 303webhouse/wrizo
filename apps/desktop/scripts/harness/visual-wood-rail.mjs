@@ -12,7 +12,7 @@
 //   D8   with Rail names off, no name stands, and one comes out beside the rail under the pointer
 //   D9   a pin's name comes out beside the rail under the pointer
 //   D10  a pin's "..." is reached from its diamond and opens the pin's menu
-//   D11  at 1366 x 768 every item is whole on the screen; at 1024 x 700 no name lies over the page
+//   D11  at 1366 x 768 every item is whole on the screen; at 1280 and 1120 wide no name lies over the page (below 1100 there is no desk frame, so no rail)
 //   D12  Customize has "Pergola", first and on; off gives the plain rail back, kept after a reload; the page never moves
 //   D13  Flux and Machina wear none of it
 //   MUT  a place drawn square turns D1's test red; a place out of its row turns D2's test red
@@ -187,11 +187,14 @@ await withHarness(async (app) => {
   await visit(app, 'plateau', 'day', [1366, 768]);
   const small = await app.evalJs(READ);
   const whole = !!small && small.items.length >= 12 && small.items.every((i) => i.left >= 0 && i.bottom <= 768 && i.middle);
-  await visit(app, 'plateau', 'day', [1024, 700]);
-  const narrow = await app.evalJs(READ);
-  const over = narrow?.items.filter((i) => i.name && i.name.right > (narrow.page?.[0] ?? 0)).map((i) => [i.id, Math.round(i.name.right)]) ?? null;
-  ok('D11: at 1366 x 768 every item is whole on the screen; at 1024 x 700 no name lies over the page', whole && !!narrow && over.length === 0,
-    { cut: small?.items.filter((i) => !(i.bottom <= 768 && i.middle)).map((i) => [i.id, Math.round(i.bottom), i.middle]), page1024: narrow?.page, over });
+  const tight = [];
+  for (const w of [1280, 1120]) {
+    await visit(app, 'plateau', 'day', [w, 700]);
+    const n = await app.evalJs(READ);
+    tight.push({ w, page: n?.page ?? null, items: n?.items.length ?? 0, over: n?.items.filter((i) => i.name && i.name.right > (n.page?.[0] ?? 0)).map((i) => [i.id, Math.round(i.name.right)]) ?? null });
+  }
+  ok('D11: at 1366 x 768 every item is whole on the screen; at 1280 and 1120 wide no name lies over the page', whole && tight.every((t) => !!t.page && t.items >= 12 && t.over.length === 0),
+    { cut: small?.items.filter((i) => !(i.bottom <= 768 && i.middle)).map((i) => [i.id, Math.round(i.bottom), i.middle]), tight });
 
   // D12: her own switch
   await visit(app, 'plateau', 'day');
