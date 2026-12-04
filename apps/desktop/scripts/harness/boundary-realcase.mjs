@@ -1,7 +1,7 @@
 // THE REAL CASE (Nick, Dec 3: "switched from Arbor to Machina and got a blank screen, and it stays blank after a refresh"). Lives on the side branch polish/boundary-realcase only: the code that blanked
 // (train L37) with the error boundary on top. Never merged. A Page whose settings are only partly written makes Page Setup throw inside Machina's Front menu. No test switch is used.
 //   R0  the Page holds the partial record
-//   R1  the TEXT tab is pressed: the window stays drawn, the Front menu shows the line, her Page is the same element
+//   R1  the Page opens: the window is drawn, the Front menu shows the line, her Page stands
 //   R2  Change theme and Settings still open
 //   R3  after a reload the window draws
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default' });
@@ -33,13 +33,13 @@ await withHarness(async (app) => {
   ok('R0: the Page holds the partial record: a kind and nothing else', held === JSON.stringify({ kind: 'research' }), { held });
   await ev("localStorage.setItem('wrizo-mode-page-ps', 'drafting'); history.replaceState(null, '', '/?reorg=1#/page/ps'); null");
   await app.reload();
-  await until("!!document.querySelector('.forward-only-editor') && !document.querySelector('.wz-splash')", 20000);
-  await sleep(1500);
-  await ev("(() => { document.querySelector('.forward-only-editor').__mine = true; return true; })()");
-  const grip = await press(app, '.wz-sliver-grip'); await sleep(1100);
-  const tab = await press(app, '#wz-sliver-tab-text'); await sleep(1500);
+  await until("!!document.querySelector('.forward-only-editor') && !document.querySelector('.wz-splash')", 8000);
+  await sleep(2500);
+  await ev("(() => { const e = document.querySelector('.forward-only-editor'); if (e) e.__mine = true; return !!e; })()");
+  await sleep(800);
+  // the partial record is read as the Front menu is first drawn, so it throws as the Page opens: nothing needs pressing
   const s = await ev(STATE);
-  ok('R1 [Machina]: the TEXT tab is pressed: the window stays drawn, the Front menu shows the line, her Page is the same element', grip && tab && s.worn === 'machina' && s.kids > 0 && s.same && s.text === 'This part could not be drawn. Your words are saved.', { grip, tab, ...s });
+  ok('R1 [Machina]: the Page opens: the window is drawn, the Front menu shows the line, and her Page stands', s.worn === 'machina' && s.kids > 0 && s.drawn && s.same && s.text === 'This part could not be drawn. Your words are saved.', s);
   const reached = {};
   for (const cat of ['theme', 'settings']) {
     const did = await press(app, `[data-reorg-rail] [data-category="${cat}"]`);
