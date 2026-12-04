@@ -42,7 +42,7 @@ export function makeClients(env) {
 // ONE reply, built the way the route builds it: the SAME prompt builder, the draft as the delta turn, her words last
 export async function liveReply({ clients, cap, prompts, c, variant, draftText }) {
   // B3: the guide to Wrizo rides every ask but the walk, as the route sends it (a case that names no voice takes the builder's default, Arbor)
-  const system = prompts.buildSystemPrompt({ hat: c.hat, voice: variant ?? c.voice, task: c.task }) + (c.task === 'walk' ? '' : prompts.wrizoGuideBlock(variant === undefined && c.voice === undefined ? 'arbor' : (variant ?? c.voice)));
+  const system = prompts.buildSystemPrompt({ hat: c.hat, voice: variant ?? c.voice, task: c.task });
   const messages = [];
   if (c.notes && c.notes.length) messages.push({ role: 'user', content: prompts.wrapNotes(c.notes) });   // her notes on file, first of the wire turns (tutor.ts, item 7 step 2)
   if (draftText) messages.push({ role: 'user', content: prompts.wrapDelta(draftText) });
