@@ -68,7 +68,16 @@ try { await withHarness(async (app) => {
       await sleep(400);
       const g = await ev(GEO(side));
       if (!g) { got[side] = null; ok(`ONE [${w} ${side}] the menu is open`, false, 'no slide'); ok(`CORNER [${w} ${side}] the menu is open`, false, 'no slide'); continue; }
-      const b64 = (await app.cdp('Page.captureScreenshot', { format: 'png' })).data;
+      // the line draws itself in; on a busy machine it can start late. Wait for it (10 s at most), then judge the shot as before
+      let b64, waited = 0;
+      for (;;) {
+        b64 = (await app.cdp('Page.captureScreenshot', { format: 'png' })).data;
+        const at = Math.round(side === 'front' ? g.l + g.bl + 3 : g.r - g.br - 4), top = Math.round(g.t + g.bt + g.beamY);
+        const there = await lit(b64, [[at, Math.round(g.b - g.bb - 1)], ...[-3, -2, -1, 0, 1, 2, 3].map((d) => [at, top + d])], g.glow);
+        if ((there[0] && there.slice(1).some((v) => v)) || waited >= 10000) break;
+        await sleep(500); waited += 500;
+      }
+      console.log(`  (${w} ${side}: the outline ${waited ? `took ${waited} ms more` : 'was there at once'})`);
       if (SHOTS) fs.writeFileSync(path.join(SHOTS, `beam-${side}-${w}.png`), Buffer.from(b64, 'base64'));
       const line = Math.round(g.t + g.bt + g.beamY);                                             // the row the slide draws its top on
       const sideX = Math.round(side === 'front' ? g.l + g.bl : g.r - g.br - 1);                 // the far side line's column

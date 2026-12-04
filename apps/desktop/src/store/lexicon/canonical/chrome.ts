@@ -1902,7 +1902,7 @@ export const CANONICAL_CHROME = {
   mobileRemovePhoto: 'Remove Photo',
   mobilePhotoUnreadable: 'That photo could not be read, so it was not sent.',
   mobilePhotoFailed: 'That photo could not be added, so it was not sent.',
-  mobilePhotoFull: 'Your file space is full, so the photo was not sent.',
+  mobilePhotoFull: 'Your storage is full, so the photo was not sent.',
   mobileUndo: 'Undo',
   mobileLibrary: 'Library',
   mobileDocs: 'Docs',

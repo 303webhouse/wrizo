@@ -107,10 +107,20 @@ const webkitSelectors = exceptionRules.map(([s]) => s).filter((s) => /::-webkit-
 //   ok('T5 [successor]: the webkit mechanism lives in EXACTLY ONE place - inside @supports selector(::-webkit-scrollbar){} (so Firefox keeps `thin`), and every ::-webkit-scrollbar selector there is on `.desk-frame-stage--prose .mode-scroll` - none anywhere else in index.css',
 //     exceptionBlock.length > 0 && !/::-webkit-scrollbar/.test(outsideException) && webkitSelectors.length === 3 && webkitSelectors.every((s) => s.startsWith(EXC + '::-webkit-scrollbar')), JSON.stringify({ outside: (outsideException.match(/::-webkit-scrollbar[\w-]*/g) || []), inside: webkitSelectors }));
 const appWideSel = ["::-webkit-scrollbar","::-webkit-scrollbar-track","::-webkit-scrollbar-thumb","::-webkit-scrollbar-corner","::-webkit-scrollbar-button"];
-const t5c = exceptionBlock.length > 0 && !/::-webkit-scrollbar/.test(outsideException) && appWideSel.every((x) => webkitSelectors.includes(x)) && webkitSelectors.filter((x) => x.startsWith(EXC + '::-webkit-scrollbar')).length === 3
+// PARKED (Fable, Dec 3, 7:40 pm: the Front menu's native bar is hidden in one named place, styles/36-front-bar.css, and nowhere else; the thin bar stands as read, reorg/FrontBar.tsx). Verbatim:
+//   const t5c = exceptionBlock.length > 0 && !/::-webkit-scrollbar/.test(outsideException) && appWideSel.every((x) => webkitSelectors.includes(x)) && webkitSelectors.filter((x) => x.startsWith(EXC + '::-webkit-scrollbar')).length === 3
+//     && webkitSelectors.every((x) => appWideSel.includes(x) || x.startsWith(EXC + '::-webkit-scrollbar')) && exceptionRules.some(([x, b]) => x === '::-webkit-scrollbar-button' && /display:\s*none/.test(b));
+//   ok('T5-C [#128]: the webkit mechanism lives in EXACTLY ONE place - inside @supports selector(::-webkit-scrollbar){} (Firefox keeps the standard pair) - and holds the app-wide bar (::-webkit-scrollbar, -track, -thumb, -corner, and -button hidden: no arrows) plus the page\'s own three on `.desk-frame-stage--prose .mode-scroll`; none anywhere else in index.css',
+//     t5c, JSON.stringify({ outside: (outsideException.match(/::-webkit-scrollbar[\w-]*/g) || []), inside: webkitSelectors }));
+// the one rule outside the standard exception: it takes the native bar off the redesigned Front menu (a thin one is drawn inside the box instead)
+const FRONT_BAR = ':root[data-theme] .wz-sliver[data-thin-bar] > .wz-sliver-panel::-webkit-scrollbar';
+const barRulesIn = (text) => [...text.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => [m[1].trim(), m[2].trim()]).filter(([sel]) => /::-webkit-scrollbar/.test(sel));
+const frontBarOnly = (text) => { const r = barRulesIn(text); return r.length === 1 && r[0][0] === FRONT_BAR && /^width:\s*0;\s*height:\s*0;?$/.test(r[0][1]); };
+const frontBarFile = readFileSync(join(here, '..', '..', 'src', 'styles', '36-front-bar.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+const t5c = exceptionBlock.length > 0 && frontBarOnly(outsideException) && frontBarOnly(frontBarFile) && appWideSel.every((x) => webkitSelectors.includes(x)) && webkitSelectors.filter((x) => x.startsWith(EXC + '::-webkit-scrollbar')).length === 3
   && webkitSelectors.every((x) => appWideSel.includes(x) || x.startsWith(EXC + '::-webkit-scrollbar')) && exceptionRules.some(([x, b]) => x === '::-webkit-scrollbar-button' && /display:\s*none/.test(b));
-ok('T5-C [#128]: the webkit mechanism lives in EXACTLY ONE place - inside @supports selector(::-webkit-scrollbar){} (Firefox keeps the standard pair) - and holds the app-wide bar (::-webkit-scrollbar, -track, -thumb, -corner, and -button hidden: no arrows) plus the page\'s own three on `.desk-frame-stage--prose .mode-scroll`; none anywhere else in index.css',
-  t5c, JSON.stringify({ outside: (outsideException.match(/::-webkit-scrollbar[\w-]*/g) || []), inside: webkitSelectors }));
+ok('T5-C [successor, back-three]: the webkit mechanism lives inside @supports selector(::-webkit-scrollbar){} (the app-wide bar, no arrows, and the page\'s own three) and, outside it, in ONE named place only: styles/36-front-bar.css takes the native bar off the redesigned Front menu (width and height 0)',
+  t5c, JSON.stringify({ outside: barRulesIn(outsideException), inside: webkitSelectors }));
 const resetRule = exceptionRules.find(([s]) => s === EXC);
 ok('T5 [successor]: the exception RESETS scrollbar-width and scrollbar-color to auto on that element (the pseudo rules are ignored wherever either is set - the dead-code trap this ticket\'s one-mechanism note records)',
   !!resetRule && /scrollbar-width:\s*auto/.test(resetRule[1]) && /scrollbar-color:\s*auto/.test(resetRule[1]), JSON.stringify(resetRule));
@@ -161,12 +171,20 @@ ok('T6: .board-canvas-wrap paints var(--paper) (the canvas\'s own surface) besid
   ok('MUTANT: the wrap loses its paper background (the dark-gutter, invisible-in-Flux-light state) - T6 must go RED', m !== css && !/\n\.board-canvas-wrap\{ scrollbar-gutter:stable; background:var\(--paper\); \}/.test(m), '');
 }
 
-// MUTANT - the dead webkit width rule comes back (the old 8px), OUTSIDE the one exception - T5 [successor] must go RED
+// PARKED with T5-C (Fable, Dec 3, 7:40 pm). Verbatim:
+//   // MUTANT - the dead webkit width rule comes back (the old 8px), OUTSIDE the one exception - T5 [successor] must go RED
+//   {
+//     const mutated = (css + '\n::-webkit-scrollbar{ width:8px; height:8px; }\n').replace(/\/\*[\s\S]*?\*\//g, '');
+//     const outside = mutated.replace(/@supports selector\(::-webkit-scrollbar\)\{[\s\S]*?\n\}/, '');
+//     ok('MUTANT: a ::-webkit-scrollbar{width:8px} rule is re-added OUTSIDE the exception - T5 [successor] must go RED (the mutation LANDED, and the real source has none outside)',
+//       mutated !== cssRules && /::-webkit-scrollbar/.test(outside) && !/::-webkit-scrollbar/.test(outsideException), '');
+//   }
+// MUTANT - the dead webkit width rule comes back (the old 8px), outside the exception and outside the one named place - T5-C [successor] must go RED
 {
   const mutated = (css + '\n::-webkit-scrollbar{ width:8px; height:8px; }\n').replace(/\/\*[\s\S]*?\*\//g, '');
   const outside = mutated.replace(/@supports selector\(::-webkit-scrollbar\)\{[\s\S]*?\n\}/, '');
-  ok('MUTANT: a ::-webkit-scrollbar{width:8px} rule is re-added OUTSIDE the exception - T5 [successor] must go RED (the mutation LANDED, and the real source has none outside)',
-    mutated !== cssRules && /::-webkit-scrollbar/.test(outside) && !/::-webkit-scrollbar/.test(outsideException), '');
+  ok('MUTANT: a ::-webkit-scrollbar{width:8px} rule is re-added outside the exception and the one named place - T5-C [successor] must go RED (the mutation LANDED, and the real source has only the named rule outside)',
+    mutated !== cssRules && barRulesIn(outside).length === 2 && !frontBarOnly(outside) && frontBarOnly(outsideException), '');
 }
 // MUTANTS of the exception itself - each rewrites the real CSS, asserts the mutation LANDED, and the successor's own predicate goes false
 {
@@ -219,8 +237,11 @@ if (process.env.HARNESS_PARKED === '1') {
   pok('PARKED (was "T5 [law-3 successor]: the thumb is the paper-toned --ink-on-paper-low, the track clear") - SUPERSEDED by #128 (Fable, Nov 24): every bar drawn by ::-webkit-scrollbar with its buttons hidden, colours on --wz-sb-thumb / --wz-sb-track', t5d, ''); // live successor: T5-D
   pok('PARKED (was "T5: ...and the standard mechanism IS present: the systemic `*` rule sets scrollbar-width:thin and a theme-token scrollbar-color") - SUPERSEDED by #128 (Fable, Nov 24): every bar drawn by ::-webkit-scrollbar with its buttons hidden, colours on --wz-sb-thumb / --wz-sb-track', t5e, ''); // live successor: T5-E
   pok('PARKED (was "T5: ...and the paper-toned group (.mode-scroll, .desk-frame-scroll-cap, .board-canvas-wrap) and the card text keep their scrollbar-color") - SUPERSEDED by #128 (Fable, Nov 24): every bar drawn by ::-webkit-scrollbar with its buttons hidden, colours on --wz-sb-thumb / --wz-sb-track', t5f, ''); // live successor: T5-F
+  pok('PARKED (was "T5-C [#128]: the webkit mechanism lives in EXACTLY ONE place - inside @supports selector(::-webkit-scrollbar){} (Firefox keeps the standard pair) - and holds the app-wide bar (::-webkit-scrollbar, -track, -thumb, -corner, and -button hidden: no arrows) plus the page\'s own three on `.desk-frame-stage--prose .mode-scroll`; none anywhere else in index.css") - SUPERSEDED (Fable, Dec 3, 7:40 pm): one more rule outside, in one named place (styles/36-front-bar.css); live successor: T5-C [successor, back-three]', t5c, '');
+  pok('PARKED (was "MUTANT: a ::-webkit-scrollbar{width:8px} rule is re-added OUTSIDE the exception - T5 [successor] must go RED (the mutation LANDED, and the real source has none outside)") - SUPERSEDED with T5-C; live successor: the MUTANT outside the one named place',
+    !frontBarOnly(outsideException + '\n::-webkit-scrollbar{ width:8px; height:8px; }\n') && frontBarOnly(outsideException), '');
   console.log(JSON.stringify(parkedChecks, null, 2));
-  console.log(parkedChecks.every((c) => c.pass) ? `\nSCROLLBAR-FLUSH-SOURCE PARKED: PASS (${parkedChecks.length} checks) - this FILE parks 6: T5's no-webkit claim; T5's bar-width expression (item 3 r2); and #128 (Nov 24): T5's one-place selector set, its paper thumb, the standard * pair and the paper group's scrollbar-color` : '\nSCROLLBAR-FLUSH-SOURCE PARKED: FAIL');
+  console.log(parkedChecks.every((c) => c.pass) ? `\nSCROLLBAR-FLUSH-SOURCE PARKED: PASS (${parkedChecks.length} checks) - this FILE parks 8: T5-C and its mutant (Dec 3, the one named Front menu rule); T5's no-webkit claim; T5's bar-width expression (item 3 r2); and #128 (Nov 24): T5's one-place selector set, its paper thumb, the standard * pair and the paper group's scrollbar-color` : '\nSCROLLBAR-FLUSH-SOURCE PARKED: FAIL');
 }
 
 const bad = checks.filter((c) => !c.pass).length;
