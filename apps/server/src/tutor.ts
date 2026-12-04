@@ -326,7 +326,9 @@ tutorRouter.post('/tutor/chat', asyncHandler(async (req: Request, res: Response)
       .trim();
     let response = await ask();
     let text = textOf(response);
-    let inputTokens = response.usage.input_tokens;
+    // `input_tokens` leaves out what the model read from its cache or wrote to it, and the cache holds most of a repeated ask, so all three are what was sent.
+    const inputOf = (u: Anthropic.Usage): number => u.input_tokens + (u.cache_read_input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0);
+    let inputTokens = inputOf(response.usage);
     let outputTokens = response.usage.output_tokens;
     // TUTOR-B ITEM 3 — THE REPLY GUARD. A reply that says "I" or flatters (tutorGuard.ts: the kit's M1 and M2 lists) is asked for again ONCE, and if the second one fails too she sees the plain
     // fallback line instead. The retry is a second model call, so it is paid for from the SAME two daily budgets as any other (consumeTutorBudget, then consumeGlobalTutorBudget): those refuse
@@ -342,7 +344,7 @@ tutorRouter.post('/tutor/chat', asyncHandler(async (req: Request, res: Response)
       if (retryAllowed) {
         response = await ask();
         text = textOf(response);
-        inputTokens += response.usage.input_tokens;
+        inputTokens += inputOf(response.usage);
         outputTokens += response.usage.output_tokens;
       }
       if (!retryAllowed || failsGuard(response, text)) text = FALLBACK_LINE;
