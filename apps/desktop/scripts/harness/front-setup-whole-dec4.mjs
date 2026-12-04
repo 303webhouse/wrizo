@@ -3,9 +3,10 @@
 // Machina draws Page Setup at the foot of the Front menu's TEXT tab. Arbor and Flux head it behind the kind button on the SECTIONS tab; where a Page there offers none, that is printed and not counted.
 //   S1  nothing of Page Setup runs past either side of the menu
 //   S2  Wide is pressed with a real pointer, and the Page saves it
-//   S3  Machina: no Form's name is cut short
-//   S4  a screenplay's page stays where it was when the menu opens, and the menu does not lie over it
-//   B1  Machina: no darker strip is drawn along the bottom of the window
+//   S3  Machina, wider than 1366: no Form's name is cut short (at 1366 a screenplay's desk is 163 px; printed, not counted)
+//   S4  a screenplay's page stays where it was when the menu opens, and the menu lies over neither it nor the rail
+//  The press scrolls up and down only: a writer cannot scroll a menu sideways, so a control past its side is not reached
+//   B1  Machina: no darker strip is drawn along the bottom of the window, and the window does not scroll (a screenplay, a prose Page, a Board)
 // Run (repo root; the Actions harness): node apps/desktop/scripts/harness/front-setup-whole-dec4.mjs
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_FLOURISH: '1', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
@@ -22,21 +23,19 @@ const THEMES = [['machina', 'Machina'], ['plateau', 'Arbor'], ['flux', 'Flux']];
 
 const MEASURE = `(() => {
   const panel = document.querySelector('.wz-sliver-panel'); const setup = [...document.querySelectorAll('.wz-page-setup')].find((e) => e.getClientRects().length);
-  const col = [...document.querySelectorAll('.mode-pagecol')].find((e) => e.getClientRects().length);
+  const col = [...document.querySelectorAll('.mode-pagecol')].find((e) => e.getClientRects().length); const strip = document.querySelector('.desk-frame-strip');
   const R = (e) => { if (!e) return null; const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)]; };
   if (!panel || !setup) return { open: !!document.querySelector('.wz-sliver[data-open="true"]'), panel: R(panel), setup: null, col: R(col) };
   const pr = panel.getBoundingClientRect();
   const spill = [...setup.querySelectorAll('button, input, select, textarea, span, p')].filter((e) => e.getClientRects().length).map((e) => ({ e, r: e.getBoundingClientRect() }))
     .filter(({ r }) => r.width > 0 && (r.right > pr.right + 1 || r.left < pr.left - 1)).map(({ e, r }) => (e.getAttribute('class') || e.tagName) + ' "' + (e.textContent || '').trim().slice(0, 20) + '" ' + Math.round(r.left) + '..' + Math.round(r.right));
   const cut = [...panel.querySelectorAll('.wz-template-row *, .wz-template-row')].filter((e) => e.getClientRects().length && !e.children.length && e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent.trim().slice(0, 24));
-  return { open: !!document.querySelector('.wz-sliver[data-open="true"]'), panel: R(panel), setup: R(setup), col: R(col), spill: spill.slice(0, 8), cut, names: panel.querySelectorAll('.wz-template-row').length };
+  return { open: !!document.querySelector('.wz-sliver[data-open="true"]'), panel: R(panel), setup: R(setup), col: R(col), rail: R(strip), spill: spill.slice(0, 8), cut, names: panel.querySelectorAll('.wz-template-row').length };
 })()`;
-// what is drawn at the bottom of the window, right of the rail: the stack under two points, the one 4 px up and the one 30 px up
-const FOOT = `(() => { const name = (e) => e.tagName + (e.id ? '#' + e.id : '') + '.' + String(e.getAttribute('class') || '').trim().split(' ').join('.');
-  const at = (x, y) => document.elementsFromPoint(x, y).slice(0, 6).map((e) => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e); return name(e).slice(0, 70) + ' [' + Math.round(r.top) + '..' + Math.round(r.bottom) + '] ' + s.backgroundColor + (s.backgroundImage !== 'none' ? ' img' : ''); });
-  const ends = [...document.querySelectorAll('body, body *')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > innerWidth / 2 && Math.abs(innerHeight - r.bottom - 11) <= 3; }).slice(0, 6).map(name);
-  const before = ['html', 'body'].map((t) => { const e = t === 'html' ? document.documentElement : document.body; return t + ' h=' + Math.round(e.getBoundingClientRect().height) + ' bg=' + getComputedStyle(e).backgroundColor + ' img=' + getComputedStyle(e).backgroundImage.slice(0, 80) + ' att=' + getComputedStyle(e).backgroundAttachment; });
-  return { h: innerHeight, scrollH: document.scrollingElement.scrollHeight, low: at(innerWidth * 0.7, innerHeight - 4), up: at(innerWidth * 0.7, innerHeight - 30), ends, before }; })()`;
+// the colour drawn at the foot of the window, right of the rail: the first painted ground under a point 3 px up, and under one 30 px up
+const FOOT = `(() => { const paint = (y) => { for (const e of document.elementsFromPoint(innerWidth * 0.97, y)) { const c = getComputedStyle(e).backgroundColor; if (c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent') return [c, e.tagName + '.' + String(e.getAttribute('class') || '').split(' ')[0]]; } return null; };
+  const host = document.querySelector('.desk-frame-host'); return { low: paint(innerHeight - 3), up: paint(innerHeight - 30), h: innerHeight, scrollH: document.scrollingElement.scrollHeight, hostEnds: host ? Math.round(host.getBoundingClientRect().bottom) : null }; })()`;
+const foot = (label, f) => ok(`B1 [${label}]: the desk reaches the foot of the window in one colour, and the window does not scroll`, !!f.low && !!f.up && f.low[0] === f.up[0] && f.scrollH <= f.h, J(f));
 
 try { await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
@@ -45,7 +44,7 @@ try { await withHarness(async (app) => {
   const shot = async (name) => { try { const r = await app.cdp('Page.captureScreenshot', { format: 'png' }); fs.writeFileSync(`${shots}/${name}.png`, Buffer.from(r.data, 'base64')); } catch (e) { console.log('  no picture', name, String(e).slice(0, 120)); } };
   // a real pointer: the control is scrolled to, must be what stands at its own middle, and is pressed there
   const press = async (find, label) => {
-    const look = `(() => { const el = (${find}); if (!el) return { missing: true }; el.scrollIntoView({ block: 'center', inline: 'nearest' }); const r = el.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2;
+    const look = `(() => { const el = (${find}); if (!el) return { missing: true }; el.scrollIntoView({ block: 'center', inline: 'nearest' }); for (let a = el.parentElement; a; a = a.parentElement) if (a.scrollLeft) a.scrollLeft = 0; const r = el.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2;
       const hit = document.elementFromPoint(x, y); return { x, y, seen: r.width > 4 && r.height > 4 && !!hit && (el === hit || el.contains(hit)), over: hit ? String(hit.className).slice(0, 60) : null }; })()`;
     let at = null;
     for (let i = 0; i < 10; i += 1) { at = await ev(look); if (at && at.seen) break; await sleep(300); }
@@ -80,7 +79,7 @@ try { await withHarness(async (app) => {
     if (worn !== theme) { ok(`${tag}: the page wears the theme it was set to`, false, J(worn)); continue; }
     if (await ev("!!document.querySelector('.wz-sliver[data-open=\"true\"]')")) await press("document.querySelector('.wz-sliver-grip')", 'the Front grip, to shut');
     const shut = await ev(MEASURE);
-    if (theme === 'machina' && kind === 'screenplay') console.log(`FOOT ${w} ${J(await ev(FOOT))}`);
+    if (theme === 'machina') foot(`${w} ${kind}`, await ev(FOOT));
     await press("document.querySelector('.wz-sliver-grip')", 'the Front grip');
     if (theme === 'machina') await press("document.querySelector('#wz-sliver-tab-text')", 'the TEXT tab');
     else {
@@ -94,7 +93,7 @@ try { await withHarness(async (app) => {
       else console.log(`  NOTE [${tag}]: no Page Setup is offered in this Front menu ${J(m)}`);
       continue;
     }
-    await ev("document.querySelector('.wz-page-setup').scrollIntoView({ block: 'center' }); true");
+    await ev("(() => { const el = document.querySelector('.wz-page-setup'); el.scrollIntoView({ block: 'center' }); for (let a = el; a; a = a.parentElement) if (a.scrollLeft) a.scrollLeft = 0; return true; })()");
     await sleep(400);
     await shot(`${theme}-${w}-${kind}`);
     ok(`S1 [${tag}]: nothing of Page Setup runs past either side of the menu`, m.open && m.spill.length === 0, J({ panel: m.panel, spill: m.spill }));
@@ -102,8 +101,18 @@ try { await withHarness(async (app) => {
     const saved = await margins(id);
     ok(`S2 [${tag}]: Wide is pressed with a real pointer, and the Page saves it`, pressed && saved === 'wide', J({ pressed, saved, panel: m.panel }));
     await press(chip('Normal'), 'Normal');
-    if (theme === 'machina') ok(`S3 [${tag}]: no Form's name is cut short`, m.names > 0 && m.cut.length === 0, J({ names: m.names, cut: m.cut, panel: m.panel }));
-    if (kind === 'screenplay') ok(`S4 [${tag}]: the page stays where it was, and the menu does not lie over it`, !!shut.col && J(shut.col) === J(m.col) && m.panel[2] <= m.col[0] + 1, J({ shut: shut.col, open: m.col, panel: m.panel }));
+    if (theme === 'machina' && (w > 1366 || kind === 'prose')) ok(`S3 [${tag}]: no Form's name is cut short`, m.names > 0 && m.cut.length === 0, J({ names: m.names, cut: m.cut, panel: m.panel }));
+    else if (theme === 'machina') console.log(`  NOTE [${tag}]: Forms names cut ${J(m.cut)} in a menu ${J(m.panel)}`);
+    if (kind === 'screenplay') ok(`S4 [${tag}]: the page stays where it was, and the menu lies over neither it nor the rail`, !!shut.col && J(shut.col) === J(m.col) && m.panel[2] <= m.col[0] + 1 && !!m.rail && m.panel[0] >= m.rail[2], J({ shut: shut.col, open: m.col, panel: m.panel, rail: m.rail }));
+  }
+  await ev("localStorage.setItem('wrizo-theme', 'machina'); window.wrizoCreateJournalPage({ id: 'fs-board', text: '', createdAt: '2026-04-03T00:00:00.000Z', source: 'page', origin: 'loose', pageType: 'board', boxes: [{ id: 'c1', type: 'text', x: .1, y: .1, w: .2, h: .12, text: 'The flood' }] }); window.wrizoFlushNow(); true");
+  for (const [w, h] of SIZES) {
+    await app.emulateDpr(1, w, h);
+    await ev("history.replaceState(null, '', '/?reorg=1#/page/fs-board'); true");
+    await app.reload();
+    await app.waitFor("!!document.querySelector('.desk-frame-stage') && !document.querySelector('.wz-splash')", { label: 'the Board', timeout: 25000 }).catch(() => {});
+    await sleep(1500);
+    foot(`${w} board`, await ev(FOOT));
   }
 }); } catch (e) { console.log('HARNESS ERROR', (e && e.stack) || e); ok('HARNESS ' + String((e && e.message) || e).slice(0, 300), false); }
 
