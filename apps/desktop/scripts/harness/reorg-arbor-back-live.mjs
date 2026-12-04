@@ -2,6 +2,7 @@
 // Fable clears it; the door only shows the piece). The stylesheet's half is reorg-arbor-back-css-unit.mjs, the Tutor.tsx sites' reorg-arbor-back-sites-unit.mjs; this proves what only the app can.
 // The fixture (seams only; WS_PLACE=1): a set she made, "Brief": two pages -> two Sections, ab-1 "Arrival" (its Plan is the canvas ab-own: three cards, one attached to it), ab-2 "The town"; the Page's own grafts: a page and a card.
 //   AB1  the tab row reads PLAN, GRAFTS, TUTOR, in that order, and the drawer opens on GRAFTS (the Back menu opens on its grafts tab, as Machina's does)
+//   AB2-B (parks AB2: the open tab is brass, the outline brass, the others keep their cloth)
 //   AB2  the cloths: PLAN madder (#A8392F), GRAFTS cold blue (#7FA0BC), TUTOR olive (#56632E); the open tab comes forward and the drawer's edge takes its cloth (--arbor2-chosen-r)
 //   AB3  the search door heads each tab in the drawer's own field style: 1 px, --arbor-line; and nothing is left raw (the sort row, the group heads and the "+" are drawn in Arbor's dress, no browser-grey fill or border)
 //   AB4  Arbor's words show: "→ Section", "Grafts", "This Page"; the box's placeholder reads Arbor's
@@ -81,10 +82,25 @@ await withHarness(async (app) => {
   // SUPERSEDED (Nov 22, arbor-keyflip: the Back menu's rules no longer set --arbor2-chosen-r on the stage; the edge is read from what is drawn). The original, verbatim:
   // for (const id of ['plan', 'links', 'tutor']) { await tab(app, id); cloth[id] = { tab: await app.evalJs(rgb(id)), edge: await app.evalJs("(() => { const s = document.querySelector('.desk-frame-stage'); return s ? getComputedStyle(s).getPropertyValue('--arbor2-chosen-r').trim() : null; })()") }; }
   for (const id of ['plan', 'links', 'tutor']) { await tab(app, id); cloth[id] = { tab: await app.evalJs(rgb(id)), edge: await app.evalJs("(() => { const s = document.querySelector('.wz-tutor-panel .wz-drawer-slide--right'); const m = s ? /rgb\\(\\d+, \\d+, \\d+\\)/.exec(getComputedStyle(s).boxShadow) : null; return m ? m[0] : null; })()") }; }
-  const want = { plan: ['rgb(168, 57, 47)', '#A8392F'], links: ['rgb(127, 160, 188)', '#7FA0BC'], tutor: ['rgb(86, 99, 46)', '#56632E'] };
-  // const clothOk = Object.entries(want).every(([id, [bg, hex]]) => cloth[id].tab && cloth[id].tab['background-color'] === bg && String(cloth[id].edge).toUpperCase() === hex && cloth[id].tab['z-index'] === '3');
-  const clothOk = Object.entries(want).every(([id, [bg]]) => cloth[id].tab && cloth[id].tab['background-color'] === bg && cloth[id].edge === bg && cloth[id].tab['z-index'] === '3');
-  ok('AB2 the cloths: PLAN madder, GRAFTS cold blue, TUTOR olive; the open tab comes forward (z-index 3) and the drawer\'s edge takes its cloth', clothOk, cloth);
+  // PARKED (Nick approved the wood, Nov 30: brass on her own choices; Fable, Dec 3, 9:25 pm; Nick's yes to the parking, Dec 3). The check, verbatim:
+  // const want = { plan: ['rgb(168, 57, 47)', '#A8392F'], links: ['rgb(127, 160, 188)', '#7FA0BC'], tutor: ['rgb(86, 99, 46)', '#56632E'] };
+  // // const clothOk = Object.entries(want).every(([id, [bg, hex]]) => cloth[id].tab && cloth[id].tab['background-color'] === bg && String(cloth[id].edge).toUpperCase() === hex && cloth[id].tab['z-index'] === '3');
+  // const clothOk = Object.entries(want).every(([id, [bg]]) => cloth[id].tab && cloth[id].tab['background-color'] === bg && cloth[id].edge === bg && cloth[id].tab['z-index'] === '3');
+  // ok('AB2 the cloths: PLAN madder, GRAFTS cold blue, TUTOR olive; the open tab comes forward (z-index 3) and the drawer\'s edge takes its cloth', clothOk, cloth);
+  const room = await app.evalJs("document.documentElement.getAttribute('data-arbor2-room')");
+  const edge = room === 'night' ? 'rgb(242, 162, 58)' : 'rgb(179, 107, 11)';
+  const CLOTHS = { plan: 'rgb(168, 57, 47)', links: 'rgb(127, 160, 188)', tutor: 'rgb(86, 99, 46)' };
+  const wood = {};
+  for (const id of Object.keys(CLOTHS)) {
+    await tab(app, id);
+    const one = {};
+    for (const t of Object.keys(CLOTHS)) one[t] = { ...await app.evalJs(CS('#wz-tutor-tab-' + t, ['background-color', '-webkit-text-fill-color', 'z-index'])), layer: await app.evalJs(CS('#wz-tutor-tab-' + t, ['content', 'background-color'], '::before')) };
+    one.outline = await app.evalJs("(() => { const s = document.querySelector('.wz-tutor-panel .wz-drawer-slide--right'); return s ? getComputedStyle(s).boxShadow : null; })()");
+    wood[id] = one;
+  }
+  const brass = (t) => (t.layer && t.layer.content !== 'none' ? t.layer['background-color'] : t['background-color']) === 'rgb(242, 162, 58)' && t['background-color'] === edge && t['-webkit-text-fill-color'] === 'rgb(43, 26, 12)' && t['z-index'] === '3';
+  const woodOk = Object.keys(CLOTHS).every((id) => { const w = wood[id]; return !!w && brass(w[id]) && Object.keys(CLOTHS).filter((o) => o !== id).every((o) => w[o]['background-color'] === CLOTHS[o]) && String(w.outline).split(edge).length - 1 === 3; });
+  ok('AB2-B the open tab is brass and comes forward (z-index 3), the others keep their cloth (PLAN madder, GRAFTS cold blue, TUTOR olive), and a brass outline runs round the drawer', woodOk, { room, wood });
 
   await tab(app, 'plan');
   const door = await app.evalJs(CS('.reorg-search-door', ['border-top-width', 'border-top-style', 'border-top-color']));

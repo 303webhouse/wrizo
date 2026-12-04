@@ -3,6 +3,7 @@ import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
 import { useTheme } from '../../store/theme';
 import { effectiveAmbianceDial, useAmbianceDial } from '../../store/ambianceDial';
 import { useDistractionFree } from '../../store/flourish';
+import { noteDoor } from '../../store/alphaRecord';
 import { DECKS } from '../../decks/library';
 import { PRESETS, presetParts } from '../docKinds';
 import { PRESET_NOTES } from '../presetNotes';
@@ -147,6 +148,7 @@ export function NewDoors({ onBlank, onGuide, onMake }: NewDoorsProps) {
   const openMore = (at: FamilyId | null) => { shut(); setQuery(''); setFamily(at); setAll(false); setOpen('more'); wanted.current = '[data-more-search]'; };
   const make = (kind: SearchKind, id: string) => { rememberUsed({ kind, id }); setPointed(null); onMake(kind, id); };
   const press = (d: DoorId) => {
+    if (!isListed(d) || open !== d) noteDoor(`new:${d}`);   // TRUST Q5: counted for a writer who said yes; closing a list is not opening a door
     if (d === 'blank') onBlank();
     else if (d === 'guide') onGuide();
     else if (isListed(d)) toggleDoor(d);
@@ -184,7 +186,7 @@ export function NewDoors({ onBlank, onGuide, onMake }: NewDoorsProps) {
     if (el instanceof HTMLInputElement) return;   // Left and Right are the search box's own
     const d = el.getAttribute('data-door') as DoorId | null;
     // stopPropagation as well: the list closes before the key reaches the drawer's own listener, which would then find a key from a node no longer inside it and shut the whole tab
-    if (e.key === 'ArrowRight' && d && isListed(d)) { e.preventDefault(); e.stopPropagation(); openDoor(d); }
+    if (e.key === 'ArrowRight' && d && isListed(d)) { e.preventDefault(); e.stopPropagation(); if (open !== d) noteDoor(`new:${d}`); openDoor(d); }
     else if (e.key === 'ArrowLeft' && open && open !== 'more') { e.preventDefault(); e.stopPropagation(); wanted.current = `[data-door="${open}"]`; setOpen(null); shut(); }
   };
 

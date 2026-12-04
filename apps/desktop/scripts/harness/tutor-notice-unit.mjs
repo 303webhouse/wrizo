@@ -1,0 +1,184 @@
+// TRUST T4, MEND 3 (Fable, Dec 2, 4:39 pm): THE PRIVACY NOTICE NAMES EVERYTHING THE CODE SENDS TO THE AI OR KEEPS FROM IT. The first notice said less than the code does (it said our servers do not keep her talks, and that only what she types or points
+// at is sent). BROWSERLESS and DATABASE-FREE: this reads Tutor.tsx, the assemble file, the client's calls (api.ts), the walk's body (walkAsk.ts), the server's tutor.ts and tutorPrompts.ts, sync.ts, the notes route and the talk/save stores, works out what is
+// sent and kept, and fails when the notice (store/legalText.ts, run) does not name it, or when the code sends or calls something this list does not know (so a new send cannot slip past it).
+//   S1  the doors: only /tutor/chat and /tutor/sprint-prompt call the model, from tutor.ts alone, with two model calls; the client posts to no other AI address
+//   S2  every thing each door sends is on this list: the chat's and the walk's and the sprint's request keys, the walk's fields, the server's wrappers, the walk step's lines
+//   S3  every sent thing is named in the notice (the conversation, the unread page writing and how much of it, the story facts, a pointed passage, kept notes, our instructions and the theme; the walk's note, names, kind, question, neighbours, what she types; the last prompts)
+//   S4  every kept thing is named: feedback kept with the page, talks from before the change, story facts, kept notes, how far the Tutor has read, a talk she saves
+//   S5  the sentences that were wrong are gone, and the Terms say a feature gets what it needs, as the notice describes (not "the part you choose")
+// Mutants (each asserted to have LANDED and to turn its check red): M-<thing> for EVERY named thing: its words dropped from the notice -> S3 or S4 red; MC1 a new server wrapper; MC2 a new key in the chat request; MC3 a third model call.
+// Run: node scripts/harness/tutor-notice-unit.mjs   (from apps/desktop)
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const ts = require('typescript');
+const lf = (s) => s.split('\r\n').join('\n');
+const rd = (rel) => { const u = new URL(`../../../../${rel}`, import.meta.url); return fs.existsSync(u) ? lf(fs.readFileSync(u, 'utf8')) : null; };
+const TS_OPTS = { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } };
+function load(text, stubs = {}) {
+  const out = ts.transpileModule(text, TS_OPTS).outputText;
+  const m = { exports: {} };
+  new Function('require', 'module', 'exports', out)((p) => { if (p in stubs) return stubs[p]; throw new Error('unstubbed import ' + p); }, m, m.exports);
+  return m.exports;
+}
+const checks = [];
+const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });
+const J = (v) => JSON.stringify(v);
+
+const CODE = {
+  tutorTsx: rd('apps/desktop/src/components/Tutor.tsx'), assemble: rd('apps/desktop/src/components/tutor/assemble.ts'), api: rd('apps/desktop/src/store/api.ts'), walkAsk: rd('apps/desktop/src/reorg/walk/walkAsk.ts'),
+  server: rd('apps/server/src/tutor.ts'), prompts: rd('apps/server/src/tutorPrompts.ts'), sync: rd('apps/server/src/sync.ts'), notes: rd('apps/server/src/tutorNotesRoutes.ts'),
+  talk: rd('apps/desktop/src/store/tutorTalk.ts'), save: rd('apps/desktop/src/store/tutorSave.ts'), types: rd('apps/desktop/src/types/tutor.ts'),
+  gate: rd('apps/server/src/noAiGate.ts'), index: rd('apps/server/src/index.ts'), chrome: rd('apps/desktop/src/store/lexicon/canonical/chrome.ts'),
+};
+// every other server file, to prove the model is called from tutor.ts alone
+const serverDir = new URL('../../../server/src/', import.meta.url);
+const otherServer = fs.readdirSync(serverDir).filter((f) => f.endsWith('.ts') && f !== 'tutor.ts').map((f) => lf(fs.readFileSync(new URL(f, serverDir), 'utf8'))).join('\n');
+
+// the top-level keys of an object literal that starts right after `marker`
+function keysAfter(text, marker) {
+  const at = text.indexOf(marker); if (at < 0) return null;
+  // the contents of quoted strings and comments are emptied first: a brace inside '{.font-' must not count
+  const rest = text.slice(text.indexOf('{', at + marker.length - 1)).replace(/'(?:[^'\\\n]|\\.)*'/g, "''").replace(/\/\/[^\n]*/g, '');
+  let depth = 0; let end = 0;
+  for (let i = 0; i < rest.length; i++) { const c = rest[i]; if ('{(['.includes(c)) depth++; else if ('})]'.includes(c)) { depth--; if (depth === 0) { end = i; break; } } }
+  const body = rest.slice(1, end);
+  const parts = []; let d = 0; let cur = '';
+  for (const c of body) { if ('{(['.includes(c)) d++; else if ('})]'.includes(c)) d--; if (c === ',' && d === 0) { parts.push(cur); cur = ''; } else cur += c; }
+  parts.push(cur);
+  return parts.map((p) => p.split(':')[0].trim()).filter(Boolean);
+}
+function fnBody(text, signature) { const at = text.indexOf(signature); if (at < 0) return ''; const end = text.indexOf('\n}\n', at); return text.slice(at, end < 0 ? undefined : end); }
+
+// ---- what the code sends and keeps, and the words the notice must use for each ------------------------------------------------------------------------------------------------------------------------------
+const NUMBER_WORDS = { 1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five' };
+const chatKeyIs = { messages: 'conversation', delta: 'delta', bible: 'bible', selection: 'selection', theme: 'theme' };
+const walkReqKeyIs = { messages: 'walk-typed', theme: 'theme', walk: 'walk-note' };
+const walkKeyIs = { structure: 'walk-names', preset: 'walk-names', step: 'walk-names', kind: 'walk-kind', question: 'walk-question', about: 'walk-question', note: 'walk-note', before: 'walk-around', after: 'walk-around' };
+const sprintKeyIs = { seen: 'sprint' };
+const wrapperIs = { wrapNotes: 'notes', wrapBible: 'bible', wrapDelta: 'delta', wrapSelection: 'selection', wrapWalkStep: 'walk-note' };
+
+function facts(code) {
+  const cap = (() => { const a = /DELTA_TOKEN_CAP = (\d+)/.exec(code.assemble || ''); const b = /CHARS_PER_TOKEN_APPROX = (\d+)/.exec(code.assemble || ''); return a && b ? Number(a[1]) * Number(b[1]) : null; })();
+  const seen = /sprintSeenRef\.current\.slice\(-(\d+)\)/.exec(code.tutorTsx || '');
+  return { cap, seen: seen ? Number(seen[1]) : null };
+}
+function words(code) {
+  const f = facts(code);
+  return {
+    sent: {
+      conversation: 'the conversation so far', delta: 'the writing on that page that the Tutor has not read yet', 'delta-cap': f.cap ? `about ${f.cap.toLocaleString('en-US')} characters` : '__no cap__',
+      bible: 'saved story facts for that Project', selection: 'point at a passage', notes: 'notes you let the Tutor keep', instructions: 'our own instructions', theme: 'change a little with your theme',
+      'walk-typed': 'what you type there', 'walk-note': 'your note for that step', 'walk-names': 'name of the structure and of the step', 'walk-kind': 'kind of work', 'walk-question': 'question and explanation', 'walk-around': 'names of the steps around it',
+      // PARKED (Dec 4, Nick ruled A: the maker is DeepSeek), the old line verbatim:
+      //   sprint: `the last ${NUMBER_WORDS[f.seen] ?? '__no count__'} prompts`, 'sprint-none': 'None of your writing goes', anthropic: 'Anthropic',
+      // SUCCESSOR:
+      sprint: `the last ${NUMBER_WORDS[f.seen] ?? '__no count__'} prompts`, 'sprint-none': 'None of your writing goes', maker: 'DeepSeek', 'maker-where': 'a company in China',
+    },
+    kept: {
+      'kept-feedback': 'Feedback you ask for about your writing is kept with that page', 'kept-old': 'Talks from December 2, 2026 or earlier may still be kept', 'kept-facts': 'story facts you save',
+      'kept-notes': 'notes you let the Tutor keep', 'kept-mark': 'how far the Tutor has read', 'saved-talk': 'press to save it',
+    },
+  };
+}
+
+function suite(code, privacy, terms) {
+  const R = {};
+  const run = (k, fn) => { try { R[k] = fn(); } catch (e) { R[k] = { pass: false, detail: 'THREW ' + String(e.message).slice(0, 200) }; } };
+  const w = words(code);
+  run('S1', () => {
+    const routes = [...(code.server || '').matchAll(/tutorRouter\.post\('([^']+)'/g)].map((m) => m[1]).sort();
+    const calls = ((code.server || '').match(/messages\.create\(/g) || []).length;
+    const elsewhere = /messages\.create\(|@anthropic-ai\/sdk/.test(otherServer);
+    const posts = [...new Set([...(code.api || '').matchAll(/postJson\('(\/api\/tutor\/[^']+)'/g)].map((m) => m[1]))].sort();
+    return { pass: J(routes) === J(['/tutor/chat', '/tutor/sprint-prompt']) && calls === 2 && !elsewhere && J(posts) === J(['/api/tutor/chat', '/api/tutor/sprint-prompt']), detail: J({ routes, calls, elsewhere, posts }) };
+  });
+  run('S2', () => {
+    const chat = keysAfter(fnBody(code.api, 'export async function apiTutorChat('), "postJson('/api/tutor/chat', {");
+    const walkReq = keysAfter(fnBody(code.api, 'export async function apiTutorWalk('), "postJson('/api/tutor/chat', {");
+    const sprint = keysAfter(fnBody(code.api, 'export async function apiSprintPrompt('), "postJson('/api/tutor/sprint-prompt', {");
+    const walkBodyText = fnBody(code.walkAsk, 'export function walkBody(');
+    const walk = [...(keysAfter(walkBodyText, 'const body: WalkBody = {') ?? []), ...[...walkBodyText.matchAll(/\['(\w+)', \d+\]/g)].map((m) => m[1])];
+    const wrappers = [...new Set([...(code.server || '').matchAll(/content: (wrap[A-Z]\w*)\(/g)].map((m) => m[1]))];
+    const stepLines = [...new Set([...fnBody(code.prompts, 'export function wrapWalkStep(').matchAll(/\bm\.(\w+)/g)].map((m) => m[1]))];
+    const unknown = [
+      ...(chat ?? ['?']).filter((k) => !chatKeyIs[k]).map((k) => 'chat:' + k), ...(walkReq ?? ['?']).filter((k) => !walkReqKeyIs[k]).map((k) => 'walk-request:' + k), ...(sprint ?? ['?']).filter((k) => !sprintKeyIs[k]).map((k) => 'sprint:' + k),
+      ...walk.filter((k) => !walkKeyIs[k]).map((k) => 'walk:' + k), ...wrappers.filter((k) => !wrapperIs[k]).map((k) => 'wrapper:' + k), ...stepLines.filter((k) => !walkKeyIs[k]).map((k) => 'step-line:' + k),
+    ];
+    const seenAll = (chat?.length ?? 0) >= 5 && walk.length >= 9 && wrappers.length >= 5 && stepLines.length >= 8 && (sprint?.length ?? 0) === 1;
+    const attached = /assembleTutorDelta\(pageText/.test(code.tutorTsx) && /assembleBible\(getBibleFacts/.test(code.tutorTsx) && /readNotesForAsk\(/.test(code.server);
+    return { pass: unknown.length === 0 && seenAll && attached, detail: J({ unknown, chat, walk: walk.length, wrappers, stepLines: stepLines.length, attached }) };
+  });
+  run('S3', () => { const miss = Object.entries(w.sent).filter(([, phrase]) => !privacy.includes(phrase)).map(([k]) => k); return { pass: miss.length === 0, detail: J({ miss }) }; });
+  run('S4', () => {
+    const keeps = {
+      'kept-feedback': /kind === 'feedback'/.test(code.talk || '') && /tutor = excluded\.tutor/.test(code.sync || ''), 'kept-old': /tutor: r\.tutor/.test(code.sync || ''), 'kept-facts': /coalesce\(excluded\.tutor, projects\.tutor\)/.test(code.sync || ''),
+      'kept-notes': /insert into tutor_notes/i.test(code.notes || ''), 'kept-mark': /lastRead\?:/.test(code.types || ''), 'saved-talk': !!code.save,
+    };
+    const miss = Object.entries(w.kept).filter(([k, phrase]) => keeps[k] && !privacy.includes(phrase)).map(([k]) => k);
+    const evidence = Object.values(keeps).every(Boolean);
+    return { pass: miss.length === 0 && evidence, detail: J({ miss, keeps }) };
+  });
+  run('S5', () => {
+    const gone = !/do not keep your talks/i.test(privacy) && !/the part of your writing you point it at/.test(privacy);
+    const t = terms.includes('passing what a feature needs to the service that makes it work, as the Privacy notice describes') && !terms.includes('the part you choose');
+    return { pass: gone && t, detail: J({ gone, terms: t }) };
+  });
+  // the No AI line is a promise the SERVER keeps: its gate must name both doors, stand in front of the Tutor's routes, and close when her record cannot be read; the notice names the switch by its own word
+  run('S6', () => {
+    const doors = (/NO_AI_DOORS[^=]*=\s*\[([^\]]*)\]/.exec(code.gate || '')?.[1] ?? '').match(/'[^']+'/g)?.map((d) => d.slice(1, -1)).sort() ?? [];
+    const routes = [...(code.server || '').matchAll(/tutorRouter\.post\('([^']+)'/g)].map((m) => m[1]).sort();
+    const gateAt = (code.index || '').indexOf("app.use('/api', noAiGate);"); const routerAt = (code.index || '').indexOf("app.use('/api', tutorRouter);");
+    const front = gateAt >= 0 && routerAt > gateAt;
+    const closed = /let said = true;/.test(code.gate || '') && /catch \{ said = true; \}/.test(code.gate || '');
+    const name = /settingsNoAi:\s*'([^']+)'/.exec(code.chrome || '')?.[1];
+    const said = !!name && privacy.includes(`Settings has a ${name} switch, and with it on none of this is sent.`);
+    return { pass: J(doors) === J(routes) && doors.length === 2 && front && closed && said, detail: J({ doors, front, closed, name, said }) };
+  });
+  return { R, w };
+}
+
+const factsSrc = rd('apps/desktop/src/store/legalFacts.ts'); const textSrc = rd('apps/desktop/src/store/legalText.ts');
+const F = load(factsSrc); const T = load(textSrc, { './legalFacts': F });
+const joined = (d) => [...d.intro, ...d.sections.flatMap((s) => [s.heading, ...s.body])].join('\n');
+const privacy = joined(T.PRIVACY); const terms = joined(T.TERMS);
+
+const NAMES = {
+  S1: 'S1 the AI doors are the two Tutor routes, two model calls, from tutor.ts alone',
+  S2: 'S2 everything each door sends is on this list (nothing unknown)',
+  S3: 'S3 the notice names every thing that is sent',
+  S4: 'S4 the notice names every thing that is kept',
+  S5: 'S5 the wrong sentences are gone and the Terms match',
+  S6: 'S6 the No AI line is true: the gate names both doors, stands in front of them, closes on doubt, and the notice says so by the switch\'s own word',
+};
+const { R, w } = suite(CODE, privacy, terms);
+for (const k of Object.keys(NAMES)) ok(NAMES[k], R[k].pass, R[k].detail);
+
+// one mutant per named thing: its words dropped from the rendered notice must turn S3 (sent) or S4 (kept) red. A phrase that is not in the notice to begin with cannot count as landed.
+for (const [group, key] of [['sent', 'S3'], ['kept', 'S4']]) {
+  for (const [thing, phrase] of Object.entries(w[group])) {
+    const landed = privacy.includes(phrase);
+    const mutated = privacy.split(phrase).join('');
+    ok(`M-${thing} (mutant) "${phrase}" dropped from the notice: ${key} turns red (LANDED)`, landed && suite(CODE, mutated, terms).R[key].pass === false, landed ? '' : 'words not in the notice');
+  }
+}
+const codeMut = (name, file, from, to, key) => {
+  if (!(CODE[file] || '').includes(from)) { ok(name, false, 'mutation point not found: ' + from.slice(0, 50)); return; }
+  const RM = suite({ ...CODE, [file]: CODE[file].replace(from, to) }, privacy, terms).R;
+  ok(name, RM[key] && RM[key].pass === false, J({ turnedRed: key }));
+};
+codeMut('MC1 (mutant) a new server wrapper nobody listed: S2 turns red (LANDED)', 'server', 'content: wrapNotes(noteLines)', 'content: wrapTitles(noteLines)', 'S2');
+codeMut('MC2 (mutant) a new key in the chat request: S2 turns red (LANDED)', 'api', 'theme: tutorThemeName(),\n    });', 'theme: tutorThemeName(),\n      titles: [],\n    });', 'S2');
+{
+  const line = 'Settings has a No AI switch, and with it on none of this is sent.';
+  ok('M-no-ai (mutant) the No AI line dropped from the notice: S6 turns red (LANDED)', privacy.includes(line) && suite(CODE, privacy.split(line).join(''), terms).R.S6.pass === false, privacy.includes(line) ? '' : 'words not in the notice');
+}
+codeMut('MC4 (mutant) the gate lets one door by: S6 turns red (LANDED)', 'gate', "'/tutor/chat', '/tutor/sprint-prompt'", "'/tutor/chat'", 'S6');
+codeMut('MC5 (mutant) the gate mounted behind the routes: S6 turns red (LANDED)', 'index', "app.use('/api', noAiGate);", '', 'S6');
+codeMut('MC3 (mutant) a third model call: S1 turns red (LANDED)', 'server', 'const askModel = () => client().messages.create({', 'const extra = () => client().messages.create({}); const askModel = () => client().messages.create({', 'S1');
+
+for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.detail ? `  [${String(c.detail).slice(0, 320)}]` : ''}`);
+const passed = checks.filter((c) => c.pass).length;
+console.log(passed === checks.length ? `\nTUTOR-NOTICE VERIFY: PASS (${checks.length} checks)` : `\nTUTOR-NOTICE VERIFY: FAIL - ${checks.length - passed}/${checks.length} failed`);
+process.exit(passed === checks.length ? 0 : 1);

@@ -39,6 +39,8 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
+// Every page this file opens, as [the theme it set, the theme the page wears]: a check that sets a theme reads it back (Fable, Dec 3).
+const worn = [];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const q = (s) => JSON.stringify(s);
 const rgbOf = (c) => { const m = /rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/.exec(c || ''); return m ? [+m[1], +m[2], +m[3]] : null; };
@@ -73,6 +75,7 @@ async function visit(app, search, id = 'ft-2', theme = 'flux') {
   await app.reload();
   await app.waitFor("!!document.querySelector('.sprint-nav')", { label: `the bar (${theme} ${search})`, timeout: 20000 }).catch(() => {});
   await sleep(1300);
+  worn.push([theme, await app.evalJs("document.documentElement.getAttribute('data-theme')")]);
 }
 // a box AS PAINTED: its median pixel (the ground)
 async function paintedGround(app, b) {
@@ -251,8 +254,9 @@ await withHarness(async (app) => {
   ok('T13 Machina\'s top bar is as it was: separators "/", the Part count before the Part\'s name, no tag', !!m && m.seps.length === 2 && m.seps.every((s) => s === '/') && m.countFirst && !m.tag, m);
 });
 
+ok('THEME every page this file opened wore the theme it had set', worn.length > 0 && worn.every(([set, wears]) => set === wears), { opened: worn.length, wrong: worn.filter(([set, wears]) => set !== wears).slice(0, 4) });
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : '\n     ' + String(c.detail).slice(0, 1600)}`);
-const EXPECTED = 25;   // + T18, MUT-T18 (the Wrizors' NIT on the DOCS door, Nov 23). Was: const EXPECTED = 23;   // + T14, T15, T16, T17, MUT-T17 (my read of the frames on 4aed8c4d, Nov 23). Was: const EXPECTED = 18;   // T4 and MUT-T4 parked: + T4-B, MUT-T4-B, MUT-T4-C (Nov 23). Was: const EXPECTED = 17;   // T0 to T13, MUT-T2, MUT-T4, MUT-T8
+const EXPECTED = 26;   // + THEME (Fable, Dec 4: the theme set is read back). Was: const EXPECTED = 25;   // + T18, MUT-T18 (the Wrizors' NIT on the DOCS door, Nov 23). Was: const EXPECTED = 23;   // + T14, T15, T16, T17, MUT-T17 (my read of the frames on 4aed8c4d, Nov 23). Was: const EXPECTED = 18;   // T4 and MUT-T4 parked: + T4-B, MUT-T4-B, MUT-T4-C (Nov 23). Was: const EXPECTED = 17;   // T0 to T13, MUT-T2, MUT-T4, MUT-T8
 const pass = checks.length === EXPECTED && checks.every((c) => c.pass);
 console.log(pass ? `\nREORG-FLUX-TOP-LIVE VERIFY: PASS (${checks.length} checks)` : `\nREORG-FLUX-TOP-LIVE VERIFY: FAIL - ${checks.filter((c) => !c.pass).length}/${checks.length} failed${checks.length === EXPECTED ? '' : ` (expected ${EXPECTED} checks)`}`);
 process.exit(pass ? 0 : 1);

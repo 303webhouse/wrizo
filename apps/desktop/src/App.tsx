@@ -10,6 +10,9 @@ import { FluxAppMark } from './flux3/fluxMark';
 import { NomadMark } from './nomad/NomadMark';
 import { Arrival } from './components/Arrival';
 import { DrawersPage } from './pages/Drawers';
+import { LegalPage } from './pages/LegalPage';
+import { AlphaCard } from './components/AlphaCard';
+import { isLegalRoute } from './store/legalRoutes';
 import { DeskRail } from './components/DeskRail';
 import { CreateProject } from './pages/CreateProject';
 import { LegacyProjectRedirect } from './components/LegacyProjectRedirect';
@@ -220,6 +223,8 @@ function SignedOutRouteGuard({ authState }: { authState: AuthState }) {
   // redirecting at once avoids a flash of the old route. A device that is authed is never bounced.
   if (authState === 'authed' || !isSignedOutHere()) return null;
   if (pathname === '/' || pathname === '/guest') return null;
+  // TRUST T4 mend 1: the privacy notice and the terms open on a signed-out device too (they are read before there is an account, and after she deletes it)
+  if (isLegalRoute(pathname)) return null;
   return <Navigate to="/" replace />;
 }
 
@@ -400,6 +405,8 @@ export function App() {
         <PurgedElsewhereNotice />
         {/* #76 part 2: the one quiet line while this page is open in another window too. A line beside the routes, never inside one: it cannot move or resize the page. */}
         <SamePageNotice />
+        {/* TRUST Q5: the one-time card for an invited Alpha writer, drawn on <body> beside the routes: it cannot move or resize the page */}
+        <AlphaCard />
         <SignedOutRouteGuard authState={authState} />
         {/* RESUME ON OPEN: remembers the open Page/board and, on the first signed-in boot, lands there instead of the front door. Renders nothing. */}
         <LandingGate authState={authState} />
@@ -415,6 +422,9 @@ export function App() {
         <Fault part="page" />
         <Routes>
         <Route path="/" element={<Arrival authState={authState} onAuthed={handleAuthed} />} />
+        {/* TRUST T4: the privacy notice and the terms: plain routes, read before there is an account, so no sign-in stands in front of them */}
+        <Route path="/privacy" element={<LegalPage kind="privacy" />} />
+        <Route path="/terms" element={<LegalPage kind="terms" />} />
         <Route path="/drawers" element={<DrawersPage />} />
         <Route path="/shelf" element={<Navigate to="/journal" replace />} />
         <Route path="/shelf-board" element={<ShelfBoardGate />} />
