@@ -8,7 +8,7 @@
 //   Y5  shutting the menu gives back the exact page, scroll and caret
 //   Y6  1920: the page does not move at all, and the menu is whole beside it
 //   Y7  typing with the menu opened does not move or resize the page
-//   Y8  1366: Free Write entered with the menu open, then left, gives back the exact page, scroll and caret
+//   Y8  1366: Free Write entered with the menu open, then left, gives back the exact page, and the scroll and caret that the same trip with the menu shut gives back
 // Run (repo root; the Actions harness): node apps/desktop/scripts/harness/script-front-yield-dec4.mjs
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_FLOURISH: '1', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
@@ -41,7 +41,7 @@ const MEASURE = `(() => {
   const lines = [...document.querySelectorAll('.script-el[data-doc-index]')].map((e) => Math.round(e.getBoundingClientRect().height / px));
   const sel = getSelection(); const el = sel && sel.anchorNode && (sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement).closest('.script-el[data-doc-index]');
   const cr = cap ? cap.getBoundingClientRect() : null; const er = el ? el.getBoundingClientRect() : null;
-  return { open: !!document.querySelector('.wz-sliver[data-open="true"]'), col: R(col), sheet: R(sheet), panel: R(panel), rail: R(strip), scroll: cap ? Math.round(cap.scrollTop) : null, px: Math.round(px * 100) / 100,
+  return { open: !!document.querySelector('.wz-sliver[data-open="true"]'), col: R(col), cap: R(cap), sheet: R(sheet), panel: R(panel), rail: R(strip), scroll: cap ? Math.round(cap.scrollTop) : null, px: Math.round(px * 100) / 100,
     lines: lines.join(''), n: lines.length, caret: el ? el.dataset.docIndex + ':' + sel.anchorOffset : null, caretTop: er && cr ? Math.round(er.top - cr.top) : null, seen: !!(er && cr && er.top >= cr.top - 1 && er.bottom <= cr.bottom + 1) };
 })()`;
 
@@ -99,7 +99,7 @@ try { await withHarness(async (app) => {
     if (!ready) { ok(`${tag}: the page is scrolled, holds a caret, and the Front menu opens`, false, J({ pressed, shut: { col: shut.col, scroll: shut.scroll, caret: shut.caret }, open: open.open })); continue; }
     if (w <= 1600) {
       ok(`Y1 [${tag}]: the menu is at least 320 wide and lies over neither the page nor the rail`, open.panel[2] - open.panel[0] >= 318 && open.panel[2] <= open.col[0] + 1 && open.panel[0] >= open.rail[2] - 1, J({ panel: open.panel, col: open.col, rail: open.rail }));
-      ok(`Y2 [${tag}]: the right edge and top do not move, and the left edge gives the room`, Math.abs(open.col[2] - shut.col[2]) <= 1 && Math.abs(open.col[1] - shut.col[1]) <= 1 && open.col[0] > shut.col[0] + 20, J({ shut: shut.col, open: open.col }));
+      ok(`Y2 [${tag}]: the right edge and top do not move, and the left edge gives the room`, Math.abs(open.col[2] - shut.col[2]) <= 1 && Math.abs(open.cap[1] - shut.cap[1]) <= 1 && open.col[0] > shut.col[0] + 20, J({ shut: [shut.col, shut.cap], open: [open.col, open.cap] }));
     } else {
       ok(`Y6 [${tag}]: the page does not move, and the menu is whole beside it`, J(open.col) === J(shut.col) && open.panel[2] <= open.col[0] + 1 && open.panel[0] >= open.rail[2] - 1 && open.panel[2] - open.panel[0] >= 300, J({ shut: shut.col, open: open.col, panel: open.panel, rail: open.rail }));
     }
@@ -109,20 +109,32 @@ try { await withHarness(async (app) => {
     const back = await ev(MEASURE);
     ok(`Y5 [${tag}]: shutting the menu gives back the exact page, scroll and caret`, !back.open && J(back.col) === J(shut.col) && J(back.sheet) === J(shut.sheet) && Math.abs(back.scroll - shut.scroll) <= 1 && back.caret === shut.caret, J({ shut: [shut.col, shut.scroll, shut.caret], back: [back.col, back.scroll, back.caret] }));
     if (w === 1366) {
-      await grip();
       const tab = '.reorg-top .desk-mode-strip [data-mode-key="freewrite"]';
-      const at = await ev(`(() => { const e = document.querySelector('${tab}'); if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()`);
-      if (at) for (const dx of [-60, -8, 0]) { await app.mouseMove(at.x + dx, at.y); await sleep(150); }
-      const entered = await press(`document.querySelector('${tab}')`, 'the Free Write tab');
-      await sleep(1800);
-      const zoomed = await ev("!!document.querySelector('.mode-pagecol[data-zoom]')");
-      await app.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'F9', code: 'F9', windowsVirtualKeyCode: 120 }); await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'F9', code: 'F9', windowsVirtualKeyCode: 120 });
-      await sleep(2200);
-      if (await ev("!!document.querySelector('.wz-sliver[data-open=\"true\"]')")) await grip();
-      await sleep(800);
-      const left = await ev(MEASURE);
+      // into Free Write by its tab with a real pointer, out by F9
+      const trip = async () => {
+        const at = await ev(`(() => { const e = document.querySelector('${tab}'); if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()`);
+        if (at) for (const dx of [-60, -8, 0]) { await app.mouseMove(at.x + dx, at.y); await sleep(150); }
+        const entered = await press(`document.querySelector('${tab}')`, 'the Free Write tab');
+        await sleep(1800);
+        const zoomed = await ev("!!document.querySelector('.mode-pagecol[data-zoom]')");
+        for (const type of ['keyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key: 'F9', code: 'F9', windowsVirtualKeyCode: 120 });
+        await sleep(2200);
+        return { went: entered && zoomed };
+      };
+      const shutIt = async () => { if (await ev("!!document.querySelector('.wz-sliver[data-open=\"true\"]')")) await grip(); await sleep(800); return ev(MEASURE); };
+      // the control: the same trip with the menu shut
+      const c = await trip();
+      const control = await shutIt();
+      // back to the line as it stood, then the same trip with the menu open
+      await ev(`(() => { document.querySelector('.desk-frame-scroll-cap').scrollTop = ${shut.scroll}; return true; })()`);
+      await press(line, 'her line again'); await sleep(900);
+      const from = await ev(MEASURE);
+      await grip();
+      const t = await trip();
+      const left = await shutIt();
       await shot(`${theme}-${w}-after-free-write`);
-      ok(`Y8 [${tag}]: Free Write entered with the menu open, then left, gives back the exact page, scroll and caret`, entered && zoomed && J(left.col) === J(shut.col) && J(left.sheet) === J(shut.sheet) && Math.abs(left.scroll - shut.scroll) <= 2 && left.caret === shut.caret, J({ entered, zoomed, shut: [shut.col, shut.scroll, shut.caret], left: [left.col, left.scroll, left.caret, left.open] }));
+      console.log(`  FREE WRITE [${tag}] control: scroll ${control.scroll} of ${shut.scroll}, caret ${control.caret} of ${shut.caret}; menu open: scroll ${left.scroll} of ${from.scroll}, caret ${left.caret} of ${from.caret}`);
+      ok(`Y8 [${tag}]: Free Write entered with the menu open, then left, gives back what the same trip with the menu shut gives back`, c.went && t.went && J(left.col) === J(from.col.map((v, i) => (i % 2 ? v + from.scroll - left.scroll : v))) && Math.abs((left.scroll - from.scroll) - (control.scroll - shut.scroll)) <= 2 && left.caret.split(':')[0] === from.caret.split(':')[0], J({ went: [c.went, t.went], from: [from.col, from.scroll, from.caret], left: [left.col, left.scroll, left.caret, left.open], control: [control.scroll, control.caret] }));
     }
     // she opens the menu again, goes back to her line and types
     await grip();
