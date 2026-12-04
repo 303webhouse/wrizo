@@ -19,7 +19,6 @@ async function splash(app, ctx, wait) {
   console.log('splash', wait, ctx.tone, JSON.stringify(await app.evalJs("({ art: !!document.querySelector('.wz-nomad-splash'), still: !!document.querySelector('.wz-nomad-splash.still'), room: document.documentElement.getAttribute('data-nomad-room') })")));
 }
 
-export default {
-  'nomad-splash-mid': (app, ctx) => splash(app, ctx, 1300),
-  'nomad-splash-done': (app, ctx) => splash(app, ctx, 3700),
-};
+// these screens ARE the opening splash: ci-frames refuses a frame with it on screen unless the screen says so
+const live = (wait) => Object.assign((app, ctx) => splash(app, ctx, wait), { liveSplash: true });
+export default { 'nomad-splash-mid': live(1300), 'nomad-splash-done': live(3700) };
