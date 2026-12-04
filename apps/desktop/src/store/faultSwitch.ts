@@ -1,0 +1,16 @@
+// A TEST-ONLY SWITCH: makes one part of the screen throw while it draws, so a check can see what a broken part leaves standing (components/Boundary.tsx).
+// Only the seam window.wrizoBreak (store/persistence/seams.ts) sets it. It lives in memory: a reload clears it.
+export type Part = 'page' | 'rail' | 'front' | 'back';
+
+let broken: Part | null = null;
+const listeners = new Set<() => void>();
+
+export function breakPart(part: Part | null): void {
+  broken = part;
+  listeners.forEach((l) => l());
+}
+export const brokenPart = (): Part | null => broken;
+export function subscribeBroken(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
+}

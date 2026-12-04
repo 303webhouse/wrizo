@@ -80,6 +80,10 @@ export const CANONICAL_CHROME = {
   pageEscHint: 'Press Escape to leave the page',
   // VISUAL: under 1100 px, a Page with words says its drawing is there (the words wrap differently there)
   pageInkAway: 'This Page has a drawing. Widen the window to see it.',
+  // a part of the screen that could not be drawn (components/Boundary.tsx): the line, what it may add once her words are in storage, and the way to her Pages
+  partNotDrawn: 'This part could not be drawn.',
+  partWordsSaved: 'Your words are saved.',
+  partToPages: 'Your Pages',
   boardLaneDefault: 'Cards',
   boardStoryboardEmpty: 'No cards yet. Add cards in Open, then arrange them into order here.',
   boardOutlineEmpty: 'No cards yet. Add cards in Open, then shape them into an outline here.',

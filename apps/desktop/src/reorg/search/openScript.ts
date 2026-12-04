@@ -11,6 +11,7 @@ export function registerOpenScript(id: string, host: OpenScript): () => void {
   return () => { if (open.get(id) === host) open.delete(id); };
 }
 export const flushOpenScript = (id: string): void => { open.get(id)?.flush(); };
+export const flushOpenScripts = (): void => { open.forEach((host) => host.flush()); };
 export const adoptOpenScript = (id: string): void => { open.get(id)?.adopt(); };
 
 // SCRIPT batch 3, item 18: where she is on a screenplay, kept across the trip to a Board's full screen (../split/fullTrip.ts): her line, the caret in it, and how far the
