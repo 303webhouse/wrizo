@@ -15,6 +15,7 @@
 //   L13 saved, and painted after a reload with the pen down; her card stands where it stood
 //   L14 a narrow window: the lettering is shown, and there is no pen and no words box
 //   T   each theme, read back: the words stand out in the balloon on the Board, and on the Board beside her page
+// Every place is right of u = 0.28: the INK drawer lies over the Board's left side where the margin is too narrow for it.
 // THE REAL APP, trusted pointer and key events. Run: node scripts/harness/visual-2-board-lettering.mjs   (from apps/desktop; dist-web built)
 import fs from 'node:fs';
 process.env.WS_REORG = '1';
@@ -124,7 +125,7 @@ await withHarness(async (app) => {
 
   const cards = JSON.stringify((await entry()).boxes);
   await take('speech');
-  await drag([[0.12, 0.05], [0.22, 0.09], [0.34, 0.14]]);
+  await drag([[0.30, 0.05], [0.40, 0.09], [0.52, 0.14]]);
   let s = await strokesNow();
   const L0 = s[0]?.letter;
   const W = await run(app, `return document.querySelector(${JSON.stringify(SHEET)})?.offsetWidth ?? 0;`);
@@ -134,45 +135,45 @@ await withHarness(async (app) => {
   const win = await run(app, 'return { w: innerWidth, h: innerHeight };');
   const inWindow = !!box && box.x >= 0 && box.y >= 0 && box.x + box.w <= win.w + 1 && box.y + box.h <= win.h + 1;
   const clearOf = !!box && !!L0?.tail && (box.y >= d.y + Math.max(L0.b.y, L0.tail.y) * d.w - 1 || box.y + box.h <= d.y + L0.a.y * d.w + 1);
-  ok('L2 Speech: its place dragged out on the Board, the words open in a box by it, in the window, off the balloon, with the caret', s.length === 1 && L0?.kind === 'speech' && Math.abs(L0.a.x - 0.12) < 0.006 && Math.abs(L0.b.y - 0.14) < 0.006 && L0.text === '' && Math.abs(L0.size * W - 22) < 0.5 && focused && inWindow && clearOf, { n: s.length, L0, W, box, focused, inWindow, clearOf });
+  ok('L2 Speech: its place dragged out on the Board, the words open in a box by it, in the window, off the balloon, with the caret', s.length === 1 && L0?.kind === 'speech' && Math.abs(L0.a.x - 0.30) < 0.006 && Math.abs(L0.b.y - 0.14) < 0.006 && L0.text === '' && Math.abs(L0.size * W - 22) < 0.5 && focused && inWindow && clearOf, { n: s.length, L0, W, box, focused, inWindow, clearOf });
 
   await measure();
   const half = d.w * 0.035;
-  const bare = await patch(COMMITTED, ...at(0.23, 0.095), half);
+  const bare = await patch(COMMITTED, ...at(0.41, 0.095), half);
   await app.type('pes: I kept it');
   await sleep(900);
   const penStill = await run(app, "return { eraser: document.querySelector('.wz-sliver-panel .wz-ink-eraser')?.getAttribute('aria-pressed'), select: document.querySelector('.wz-sliver-panel .wz-ink-select')?.getAttribute('aria-pressed') };");
   s = await strokesNow();
   await measure();
-  const inked = await patch(COMMITTED, ...at(0.23, 0.095), half);
-  const under = await fillAndGround(...at(0.23, 0.062));
+  const inked = await patch(COMMITTED, ...at(0.41, 0.095), half);
+  const under = await fillAndGround(...at(0.41, 0.062));
   ok('L3 the words are typed as letters, kept in the balloon and painted inside it on the Board\'s paper', s[0]?.letter?.text === 'pes: I kept it' && penStill.eraser !== 'true' && penStill.select !== 'true' && !!bare && !!inked && bare.solid > 0.9 && bare.hi - bare.lo < 20 && inked.hi - inked.lo > 90 && inked.seen && sameColour(under), { text: s[0]?.letter?.text, penStill, bare, inked, under });
 
   await done();
   ok('L4 Done: the box goes, and no card was made or moved', !(await exists(BOX)) && JSON.stringify((await entry()).boxes) === cards, { box: await exists(BOX), cards: (await entry()).boxes.length });
 
-  await doubleTap(0.23, 0.095);
+  await doubleTap(0.41, 0.095);
   const reopened = await wordsText();
   await esc();
   const escaped = !(await exists(BOX)) && (await run(app, `return document.querySelector(${JSON.stringify(SHEET)})?.getAttribute('data-ink') === 'true';`));
   ok('L5 a double tap opens the words; Esc closes them, and the pen stays on', reopened === 'pes: I kept it' && escaped && (await words()).join('|') === 'pes: I kept it', { reopened, escaped, words: await words() });
 
-  await doubleTap(0.23, 0.095);
+  await doubleTap(0.41, 0.095);
   const pasted = await run(app, `const el = document.querySelector(${JSON.stringify(WORDS)}); if (!el) return null; el.focus(); const data = new DataTransfer(); data.setData('text/plain', 'Somebody else wrote this.'); const e = new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }); el.dispatchEvent(e); return e.defaultPrevented;`);
   await done();
   ok('L6 the paste wall stands in the words', pasted === true && (await words()).join('|') === 'pes: I kept it', { pasted, words: await words() });
 
   await take('caption');
-  await drag([[0.12, 0.25], [0.22, 0.28], [0.34, 0.31]]);
+  await drag([[0.30, 0.25], [0.40, 0.28], [0.50, 0.31]]);
   const open7 = await exists(BOX);
   await done();
   ok('L7 one left with no words goes', open7 && (await words()).join('|') === 'pes: I kept it', { open7, words: await words() });
 
   await take('text');
-  await drag([[0.12, 0.25], [0.22, 0.28], [0.34, 0.31]]);
+  await drag([[0.30, 0.25], [0.40, 0.28], [0.50, 0.31]]);
   await app.type('Dusk');
   await sleep(800);
-  await drag([[0.42, 0.25], [0.5, 0.28], [0.6, 0.31]]);
+  await drag([[0.54, 0.25], [0.60, 0.28], [0.68, 0.31]]);
   const nextOpen = (await wordsText()) === '';
   await app.type('Dawn');
   await sleep(800);
@@ -187,8 +188,8 @@ await withHarness(async (app) => {
 
   await press('.wz-sliver-panel .wz-ink-select');
   const was = (await strokesNow())[0]?.letter ?? null;
-  await drag([[0.23, 0.095], [0.23, 0.095]]);   // a tap takes it
-  await drag([[0.23, 0.095], [0.26, 0.115], [0.29, 0.135]]);
+  await drag([[0.41, 0.095], [0.41, 0.095]]);   // a tap takes it
+  await drag([[0.41, 0.095], [0.44, 0.115], [0.47, 0.135]]);
   const now = (await strokesNow())[0]?.letter ?? null;
   ok('L10 Select moves a balloon, tail and words with it', !!now?.tail && !!was?.tail && Math.abs(now.a.x - was.a.x - 0.06) < 0.008 && Math.abs(now.tail.y - was.tail.y - 0.04) < 0.008 && now.text === was.text, { dx: now && was ? now.a.x - was.a.x : null, dy: now?.tail && was?.tail ? now.tail.y - was.tail.y : null });
   await press('.wz-sliver-panel .wz-ink-select');
@@ -217,7 +218,7 @@ await withHarness(async (app) => {
   await sleep(900);
   await press('.wz-sheet-pop .board-popup-done', 1200);
   await take('caption');
-  await drag([[0.66, 0.25], [0.75, 0.29], [0.86, 0.33]]);
+  await drag([[0.74, 0.25], [0.82, 0.29], [0.90, 0.33]]);
   const boardAgain = await exists(BOX);
   await app.type('Later');
   await sleep(800);
@@ -226,7 +227,7 @@ await withHarness(async (app) => {
   ok('L11 a Sheet keeps its own words box; closed, the Board\'s opens again', inSheet.sheetWords && !inSheet.boardBox && boardAgain && onBoardNow.join('|') === 'pes: I kept it|Dusk|Dawn|Later', { inSheet, boardAgain, onBoardNow });
 
   // the pen put down with words open
-  await doubleTap(0.29, 0.135);
+  await doubleTap(0.47, 0.135);
   const wasOpen = await exists(BOX);
   const boardTab = await run(app, "const t = [...document.querySelectorAll('[id^=\"wz-sliver-tab-\"]')].find((e) => e.id !== 'wz-sliver-tab-ink'); return t ? '#' + t.id : null;");
   await press(boardTab, 1200);
@@ -240,16 +241,16 @@ await withHarness(async (app) => {
   await open();
   const after = await entry();
   await measure();
-  const standing = await patch(COMMITTED, ...at(0.29, 0.135), d.w * 0.035);
+  const standing = await patch(COMMITTED, ...at(0.47, 0.135), d.w * 0.035);
   const cardNow = JSON.stringify(after.boxes.find((b) => b.id === CARD.id));
   ok('L13 saved and painted after a reload with the pen down; her card stands where it stood', after.strokes.length === 4 && JSON.stringify(after.strokes) === JSON.stringify(before.strokes) && !!standing && standing.hi - standing.lo > 90 && standing.seen && cardNow === JSON.stringify(before.boxes.find((b) => b.id === CARD.id)), { n: after.strokes.length, standing });
 
   await app.emulateDpr(1, 900, 768);
   await sleep(1500);
   await measure();
-  const narrow = await patch(COMMITTED, ...at(0.29, 0.135), d.w * 0.035);
+  const narrow = await patch(COMMITTED, ...at(0.47, 0.135), d.w * 0.035);
   const noPen = { tab: await exists('#wz-sliver-tab-ink'), live: await run(app, `return document.querySelector(${JSON.stringify(SHEET)})?.getAttribute('data-ink') === 'true';`) };
-  const p = at(0.29, 0.135);
+  const p = at(0.47, 0.135);
   for (const n of [1, 2]) for (const type of ['mousePressed', 'mouseReleased']) await mouse(type, ...p, n);
   await sleep(900);
   ok('L14 a narrow window shows the lettering, with no pen and no words box', !!narrow && narrow.hi - narrow.lo > 60 && narrow.seen && !noPen.tab && !noPen.live && !(await exists(BOX)) && JSON.stringify((await entry()).strokes) === JSON.stringify(before.strokes), { narrow, noPen });
@@ -266,17 +267,17 @@ await withHarness(async (app) => {
     const made = await run(app, 'const b = await window.__vi3.throughTheDoor(); await window.__vi.sleep(900); return b;');
     const worn = await run(app, "return document.documentElement.getAttribute('data-theme');");
     await take('speech');
-    await drag([[0.12, 0.05], [0.22, 0.09], [0.34, 0.14]]);
+    await drag([[0.30, 0.05], [0.40, 0.09], [0.52, 0.14]]);
     if (await exists(BOX)) { await app.type('Wait'); await sleep(900); }
     await done();
     await measure();
-    const here = await patch(COMMITTED, ...at(0.23, 0.095), d.w * 0.035);
-    const under2 = await fillAndGround(...at(0.23, 0.062));
+    const here = await patch(COMMITTED, ...at(0.41, 0.095), d.w * 0.035);
+    const under2 = await fillAndGround(...at(0.41, 0.062));
     await run(app, 'await window.__vi3.back();');
     await sleep(1500);
     const own = '.wz-split-asset canvas.wz-board-own-ink';
     const r = await rect(own);
-    const beside = r ? await patch(own, r.x + 0.23 * r.w, r.y + 0.095 * r.w, r.w * 0.035) : null;
+    const beside = r ? await patch(own, r.x + 0.41 * r.w, r.y + 0.095 * r.w, r.w * 0.035) : null;
     themes.push({ theme, worn, made: !!made, here: here ? Math.round(here.hi - here.lo) : null, solid: here ? +here.solid.toFixed(2) : null, seen: !!here?.seen, paper: sameColour(under2), beside: beside ? Math.round(beside.hi - beside.lo) : null, besideSolid: beside ? +beside.solid.toFixed(2) : null, besideSeen: !!beside?.seen });
   }
   ok('T each theme, read back: the words stand out in the balloon on the Board and on the Board beside her page', themes.every((t) => t.worn === t.theme && t.here > 90 && t.solid > 0.9 && t.seen && t.paper && t.beside > 60 && t.besideSolid > 0.7 && t.besideSeen), themes);
