@@ -17,7 +17,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const FRAMES = process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'sweep-frames') : path.join(os.tmpdir(), 'sweep-frames');
 fs.mkdirSync(FRAMES, { recursive: true });
-const SIZES = [[1920, 1080], [2560, 1440]];
+const SIZES = [[1366, 768], [1920, 1080], [2560, 1440]];
 const LINES = Array.from({ length: 24 }, (_, i) => `Paragraph ${i + 1}. The rain had not stopped for three days, and the river was up past the second step of the mill.`);
 let screens = 0; const missed = [];
 
@@ -49,12 +49,19 @@ const READ = `(() => {
     const s = getComputedStyle(e); if (s.overflow === 'visible' && s.textOverflow !== 'ellipsis') continue;
     if (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 3) clipped.push(name(e) + ' "' + words(e) + '" ' + e.scrollWidth + '/' + e.clientWidth);
   }
+  const spill = [];
+  for (const panel of document.querySelectorAll('.wz-sliver-panel, .wz-tutor-panel, .wz-cascade-panel')) {
+    const pr = vis(panel); if (!pr || (panel.matches('.wz-sliver-panel') && !document.querySelector('.wz-sliver[data-open="true"]')) || (panel.matches('.wz-tutor-panel') && !panel.matches('[data-open="true"]'))) continue;
+    for (const e of panel.querySelectorAll('button, input, select, textarea, label, .wz-page-setup-value')) {
+      const r = vis(e); if (!r) continue; if (r.right > pr.right + 1 || r.left < pr.left - 1) spill.push(name(e) + ' "' + words(e) + '" ' + Math.round(r.left) + '..' + Math.round(r.right) + ' in ' + Math.round(pr.left) + '..' + Math.round(pr.right));
+    }
+  }
   const box = (sel) => { const e = [...document.querySelectorAll(sel)].find((x) => vis(x)); if (!e) return null; const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)]; };
   return {
     scroll: se.scrollWidth > innerWidth + 1 || se.scrollHeight > innerHeight + 1 ? [se.scrollWidth, se.scrollHeight, innerWidth, innerHeight] : null,
     k: document.documentElement.style.getPropertyValue('--wz-chrome-k') || null,
     boxes: { bar: box('.chrome-top.sprint-nav'), rail: box('.desk-frame-strip'), front: box('.wz-sliver[data-open="true"] .wz-sliver-panel'), back: box('.wz-tutor-panel[data-open="true"]'), pop: box('.wz-cascade-panel'), split: box('.wz-split-asset'), page: box('.mode-page'), board: box('.board-canvas, .board-surface'), run: box('.machina-run'), corner: box('.gh-corner-glyph') },
-    small: [...small].slice(0, 25).map(([a, b]) => a + 'px "' + b + '"'), overlap: overlap.slice(0, 15), clipped: clipped.slice(0, 15),
+    small: [...small].slice(0, 25).map(([a, b]) => a + 'px "' + b + '"'), overlap: overlap.slice(0, 15), clipped: clipped.slice(0, 15), spill: spill.slice(0, 15),
   };
 })()`;
 
