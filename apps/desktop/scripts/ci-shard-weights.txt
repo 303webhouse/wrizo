@@ -57,7 +57,6 @@ flux-card-ink.mjs 41
 flux-ghost-probe.mjs 27
 flux-page-ink.mjs 57
 flux-screens.mjs 0
-flux-v2-part2.mjs 0
 flux-v2.mjs 123
 font-span.mjs 74
 fx1.mjs 26

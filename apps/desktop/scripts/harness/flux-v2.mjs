@@ -651,7 +651,7 @@ ok(`all ${total} mutations landed and ${total} were killed`, landed === total &&
 
 // PART 2 is appended with the build (it needs the DOM contract the build meets)
 if (process.env.BROWSERLESS_ONLY !== '1') {
-  try { const mod = await import('./flux-v2-part2.mjs').catch(() => null); if (mod && mod.part2) await mod.part2({ ok, sleepMs }); else ok('PART 2 exists (RED until the build)', false, 'flux-v2-part2.mjs missing'); } catch (err) { ok('PART 2 ran to the end', false, String((err && err.stack) || err).split('\n').slice(0, 3).join(' | ')); }
+  try { const mod = await import('./helpers/flux-v2-part2.mjs').catch(() => null); if (mod && mod.part2) await mod.part2({ ok, sleepMs }); else ok('PART 2 exists (RED until the build)', false, 'helpers/flux-v2-part2.mjs missing'); } catch (err) { ok('PART 2 ran to the end', false, String((err && err.stack) || err).split('\n').slice(0, 3).join(' | ')); }
 } else console.log('(BROWSERLESS_ONLY: PART 2 skipped - the live checks need a box turn)');
 
 const failed = checks.filter((c) => !c.pass);
