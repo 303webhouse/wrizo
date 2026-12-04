@@ -60,10 +60,11 @@
 :root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-reorg-pin-grid{ display:block; padding:0; }
 :root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-reorg-pin-cell{ display:flex; justify-content:flex-start; align-items:flex-start; flex:none; width:44px; height:22px; margin-left:9px; pointer-events:none; }
 :root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-reorg-pin-cell[data-zig='r']{ margin-left:31px; }
-:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-reorg-pin-cell > .wz-reorg-pin{ margin:-4.5px 0 0 6.5px; pointer-events:auto; background:var(--dia-pin-edge); border:1px solid var(--dia-pin-edge); }
+:root:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-reorg-pin-cell > .wz-reorg-pin{ margin:-4.5px 0 0 6.5px; pointer-events:auto; background:var(--dia-pin-edge); border:1px solid var(--dia-pin-edge); }
+/* (three :root, here and below: these must outweigh the diamond's own rule above, whose :is() carries the foot's heavier selector) */
 /* her first Page's pin keeps its gold-brown edge, a little heavier */
-:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-reorg-pin:has(> [data-first-pin]){ background:#8A6A2E; border:2px solid #8A6A2E; }
-:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-reorg-pin:is([aria-pressed='true'], [aria-current='page']){ background:var(--dia-focus); border:3px solid var(--dia-focus); }
+:root:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-reorg-pin:has(> [data-first-pin]){ background:#8A6A2E; border:2px solid #8A6A2E; }
+:root:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-reorg-pin:is([aria-pressed='true'], [aria-current='page']){ background:var(--dia-focus); border:3px solid var(--dia-focus); }
 /* a pin's "..." stands on its diamond's upper right edge, and takes a pointer only while the pin is under one or holds the focus */
 :root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-reorg-pin-more{ top:-13px; right:-4px; pointer-events:none; z-index:3; }
 :root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] :is(.wz-reorg-pin-cell:hover, .wz-reorg-pin-cell:focus-within) > .wz-reorg-pin-more,

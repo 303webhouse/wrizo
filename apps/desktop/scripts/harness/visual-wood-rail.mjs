@@ -186,7 +186,11 @@ await withHarness(async (app) => {
   // D11: the smaller screens
   await visit(app, 'plateau', 'day', [1366, 768]);
   const small = await app.evalJs(READ);
-  const whole = !!small && small.items.length >= 12 && small.items.every((i) => i.left >= 0 && i.bottom <= 768 && i.middle);
+  // the rail has no room to scroll: nothing of it hangs past its own foot (and if something does, which element it is)
+  const spill = await app.evalJs(`(() => { const r = document.querySelector('${RAIL}'), b = r.getBoundingClientRect();
+    return { over: r.scrollHeight - r.clientHeight, rail: [Math.round(b.top), Math.round(b.bottom)], parts: [...r.children].map((c) => { const q = c.getBoundingClientRect(); return [String(c.className).split(' ').pop(), Math.round(q.top), Math.round(q.bottom)]; }),
+      past: [...r.querySelectorAll('*')].filter((e) => e.getBoundingClientRect().bottom > b.bottom + 1).slice(0, 6).map((e) => [String(e.getAttribute('class')).split(' ')[0], Math.round(e.getBoundingClientRect().bottom)]) }; })()`);
+  const whole = !!small && small.items.length >= 12 && small.items.every((i) => i.left >= 0 && i.bottom <= 768 && i.middle) && !!spill && spill.over <= 1;
   const tight = [];
   for (const w of [1280, 1120]) {
     await visit(app, 'plateau', 'day', [w, 700]);
@@ -194,13 +198,13 @@ await withHarness(async (app) => {
     tight.push({ w, page: n?.page ?? null, items: n?.items.length ?? 0, over: n?.items.filter((i) => i.name && i.name.right > (n.page?.[0] ?? 0)).map((i) => [i.id, Math.round(i.name.right)]) ?? null });
   }
   ok('D11: at 1366 x 768 every item is whole on the screen; at 1280 and 1120 wide no name lies over the page', whole && tight.every((t) => !!t.page && t.items >= 12 && t.over.length === 0),
-    { cut: small?.items.filter((i) => !(i.bottom <= 768 && i.middle)).map((i) => [i.id, Math.round(i.bottom), i.middle]), tight });
+    { spill, cut: small?.items.filter((i) => !(i.bottom <= 768 && i.middle)).map((i) => [i.id, Math.round(i.bottom), i.middle]), tight });
 
   // D12: her own switch
   await visit(app, 'plateau', 'day');
   const on = await app.evalJs(READ);
   await press(door('theme'), 900);
-  await press('[data-tc-fold]', 600);
+  if (await app.evalJs("document.querySelector('[data-tc-fold]')?.getAttribute('aria-expanded') !== 'true'")) await press('[data-tc-fold]', 600);
   const sw = await app.evalJs("(() => { const rows = [...document.querySelectorAll('[data-tc-row]')].map((e) => e.getAttribute('data-tc-row')); const b = document.querySelector('[data-tc-row=\"pergola\"] [role=\"switch\"]'); return { rows, on: b?.getAttribute('aria-checked') ?? null, word: document.querySelector('[data-tc-row=\"pergola\"]')?.textContent ?? null }; })()");
   await press('[data-tc-row="pergola"] [role="switch"]', 900);
   await press(door('theme'), 900);
@@ -211,7 +215,7 @@ await withHarness(async (app) => {
   await visit(app, 'plateau', 'day');
   const kept = await app.evalJs(PLAIN);
   await press(door('theme'), 900);
-  await press('[data-tc-fold]', 600);
+  if (await app.evalJs("document.querySelector('[data-tc-fold]')?.getAttribute('aria-expanded') !== 'true'")) await press('[data-tc-fold]', 600);
   await press('[data-tc-row="pergola"] [role="switch"]', 900);
   await press(door('theme'), 900);
   await app.mouseMove(800, 420); await sleep(500);
