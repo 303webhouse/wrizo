@@ -1,0 +1,7 @@
+﻿signed out GET /privacy -> 200
+signed out GET /terms -> 200
+signed out GET /api/alpha -> 401
+signed out POST /api/alpha/consent -> 401
+signed out POST /api/alpha/events -> 401
+signed out GET /auth/contact -> 200, contact set: False
+live bundle names 'DeepSeek, a company in China': True

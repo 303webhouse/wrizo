@@ -45,9 +45,12 @@ export const frontScaleFor = (k: number, anchorW: number): number => (Number.isF
 
 // #126 (Fable, Nov 24 11:15 am, RULED, from Nick's 30" 4K screen: at 2560 the menus' words overwhelmed the page): the menus and rails stop growing
 // at their 1920-wide size, k = 1920 / 1366 = 1.406 at every wider window; the page keeps its own rule (store/pageScale.ts). scripts/harness/menu-cap-126.mjs.
-export const CHROME_CAP_W = 1920;
+// MACHINA'S CHROME IS ONE SIZE (Nick, Dec 4 12:46 am, "we still haven't fixed the enormous fonts/icons in Machina"; Fable, 12:47 am, RULED: k = 1 at
+// every window width; the page keeps its own rule). The cap stands at the base width, so k is 1 everywhere, 'on' is never published and the rules and
+// measures above that wait for it stay idle. #126's line as it stood: export const CHROME_CAP_W = 1920;  scripts/harness/machina-one-size-dec4.mjs.
+export const CHROME_CAP_W = CHROME_BASE_W;
 
-/** The chrome scale for a window this wide: 1 at 1366 and below, growing to the 1920 window's 1.406 and no further, rounded to three places. */
+/** The chrome scale for a window this wide: 1 at every width while the cap stands at the base width (it grew to 1.406 at 1920 until Dec 4). */
 export const chromeScaleFor = (w: number): number => (Number.isFinite(w) && w > CHROME_BASE_W ? Math.round((Math.min(w, CHROME_CAP_W) / CHROME_BASE_W) * 1000) / 1000 : 1);
 
 /** The scale in force now: 1 unless the chrome scale is on (read from <html>, so a caller outside React needs no hook). */

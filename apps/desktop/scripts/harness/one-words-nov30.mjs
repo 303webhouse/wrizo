@@ -77,7 +77,11 @@ await withHarness(async (app) => {
 
     const rail = await app.evalJs(words('.wz-reorg-rail .wz-reorg-doors .wz-strip-label'));
     const foot = await app.evalJs(words('.wz-reorg-rail .wz-strip-foot .wz-strip-label'));
-    ok(`RAIL [${name}]: the places read ${RAIL.join(' · ')}, the foot ${FOOT.join(' · ')}`, same(rail, RAIL) && same(foot, FOOT), { rail, foot });
+    // PARKED (Nick approved the diamond rail, Nov 30; Fable, Dec 3, 9:25 pm; Nick's yes to the parking, Dec 3). The line, verbatim:
+    //  ok(`RAIL [${name}]: the places read ${RAIL.join(' · ')}, the foot ${FOOT.join(' · ')}`, same(rail, RAIL) && same(foot, FOOT), { rail, foot });
+    // Arbor's diamonds put Trash first at the foot, above Themes and Settings
+    const [places, ends] = theme === 'plateau' ? [RAIL.slice(0, -1), [RAIL[RAIL.length - 1], ...FOOT]] : [RAIL, FOOT];
+    ok(`RAIL [successor] [${name}]: the places read ${places.join(' · ')}, the foot ${ends.join(' · ')}`, same(rail, places) && same(foot, ends), { rail, foot });
 
     const modes = await app.evalJs(words('.reorg-top .desk-mode-tab[data-mode-key]'));
     const door = await app.evalJs(words('.reorg-top .page-plan-door:not([data-top-strut])'));
@@ -142,9 +146,14 @@ await withHarness(async (app) => {
     await app.reload();
     await app.waitFor("!!document.querySelector('.reorg-top') && !!document.querySelector('.wz-reorg-rail')", { label: `${name}: the short window`, timeout: 20000 }).catch(() => {});
     await sleep(1200);
-    const boxes = await app.evalJs("[...document.querySelectorAll('.wz-reorg-rail .wz-strip-item')].map((b) => { const r = b.getBoundingClientRect(); return { id: b.getAttribute('data-category') || 'where', top: Math.round(r.top), bottom: Math.round(r.bottom) }; })");
+    const boxes = await app.evalJs("[...document.querySelectorAll('.wz-reorg-rail .wz-strip-item')].map((b) => { const r = b.getBoundingClientRect(); return { id: b.getAttribute('data-category') || 'where', top: Math.round(r.top), bottom: Math.round(r.bottom), cx: r.left + r.width / 2, cy: r.top + r.height / 2, w: r.width, h: r.height, wood: !!b.closest('[data-pergola]') }; })");
     const over = boxes.filter((b, i) => b.bottom > 706 || (i > 0 && b.top < boxes[i - 1].bottom - 1));
-    ok(`FIT [${name}]: at 1536 x 706 every rail box stands whole inside the window, none over another`, boxes.length >= 9 && over.length === 0, { n: boxes.length, over });
+    // PARKED (Nick approved the diamond rail, Nov 30; Fable, Dec 3, 9:25 pm; Nick's yes to the parking, Dec 3). The line, verbatim:
+    //  ok(`FIT [${name}]: at 1536 x 706 every rail box stands whole inside the window, none over another`, boxes.length >= 9 && over.length === 0, { n: boxes.length, over });
+    // a diamond's face is what lies within half its width of its centre, across and down together: two faces meet only where the centres are nearer than that
+    const faces = boxes.filter((b, i) => b.bottom > 706 || boxes.slice(0, i).some((o) => Math.abs(b.cx - o.cx) + Math.abs(b.cy - o.cy) < (b.w + o.w) / 2 - 1));
+    const stands = theme === 'plateau' ? boxes.every((b) => b.wood && Math.abs(b.w - b.h) <= 1.5) && faces.length === 0 : over.length === 0;
+    ok(`FIT [successor] [${name}]: at 1536 x 706 every rail box stands whole inside the window, none over another (Arbor: no diamond over another's face)`, boxes.length >= 9 && stands, { n: boxes.length, over: theme === 'plateau' ? faces : over });
     const names706 = await app.evalJs(CUT);
     ok(`NAMES [${name}]: the Project's and the Page's names are whole at 1366 and at 1536 x 706`, names1366.length === 0 && names706.length === 0, { names1366, names706 });
     await app.emulateDpr(1, 1366, 768);

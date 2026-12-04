@@ -490,6 +490,12 @@
 [data-theme='machina'] .wz-arrival .wz-popout[data-popout='account'] .wz-error{ grid-column:1 / -1; grid-row:3; margin-bottom:6px; }
 [data-theme='machina'] .wz-arrival .wz-popout[data-popout='account'] .wz-form > .wz-btn{ grid-column:1; grid-row:4; justify-self:start; align-self:center; }
 [data-theme='machina'] .wz-arrival .wz-popout[data-popout='account'] > .wz-secondary{ grid-column:2; grid-row:4; justify-self:end; align-self:center; margin:0; }
+/* TRUST (Fable, Dec 4, 2:30 am): the consent line pushed Create account's tick and links under a scroll at 1366x768. This face alone gives back the room in its spacing; the line keeps the 18+ line's size, on whole pixels (signin-popout P16, P17, P29). */
+[data-theme='machina'] .wz-arrival .wz-screen.wz-popout[data-popout='account']{ padding-top:12px; padding-bottom:12px; }
+[data-theme='machina'] .wz-arrival .wz-popout[data-popout='account'] .wz-bighead{ margin-bottom:6px; }
+[data-theme='machina'] .wz-arrival .wz-popout[data-popout='account'] .wz-fieldcol{ gap:6px; }
+[data-theme='machina'] .wz-arrival .wz-popout[data-popout='account'] .wz-adult{ margin:4px 0 2px; }
+[data-theme='machina'] .wz-arrival .wz-popout[data-popout='account'] .wz-consent{ line-height:18px; }
 /* a scrolling panel anywhere keeps a visible thumb: Arbor's and Flux's edge colours on their own grounds (>= 3:1) */
 .wz-arrival .wz-screen.wz-popout{ --wz-sb-thumb:#9C8A6E; --wz-sb-track:#241811; }
 [data-theme='flux'] .wz-arrival .wz-screen.wz-popout{ --wz-sb-thumb:#5F8F95; --wz-sb-track:#04141A; }

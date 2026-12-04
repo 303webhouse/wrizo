@@ -153,6 +153,8 @@ export interface Box {
   // textMarks: bold, italic, underline, strike as ranges of offsets into `text`, which stays PLAIN (store/textMarks.ts keeps them on their words through every edit).
   textMarks?: TextMark[];
   deckStep?: { deck: string; step: string };
+  // A Card made by "Save this talk" holds the Tutor's words (TUTOR-B; Nick, Dec 4, "talk: true"). Additive inside `boxes`, absent on every other card: a copy from it is not recorded as hers (store/voiceWall.ts).
+  talk?: true;
   // The writer marks a step FINISHED by hand. One additive optional field inside the board's `boxes` jsonb (zero schema: sync stores the blob whole, like seq / onCanvas / deckStep). `true` = lit; ABSENT = not lit (unmarking REMOVES the key, so there is one way to be unlit), unmarked from the same door. A statement of the writer's, never a measurement: it never counts toward coverage (kindled() ignores it), never completes a Deck and never celebrates (store/guided.ts withLit, store/deckRewards.ts). [index §9]
   lit?: boolean;
   // The writer sized this card by hand. One additive optional field inside the board's `boxes` jsonb (zero schema: sync stores the blob whole, like lit / seq / deckStep). `true` = hand-sized, the card KEEPS its size; ABSENT = auto, the card fits its content (grows and, once the writer has acted on it, shrinks). Set ONLY by a resize the writer performs on a text card; resizing back to its content height CLEARS it (the key is removed, so there is one way to be auto). Never set by a deal, a move, an edit or the reflow. [index §10]

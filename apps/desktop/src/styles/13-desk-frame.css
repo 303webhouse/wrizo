@@ -599,7 +599,7 @@
 }
 /* the Tutor's tab rides the board's right edge, its panel standing against it [desk-frame §22] */
 .desk-frame-stage--board .desk-frame-tutor-anchor--board{ --tutor-paper-half: calc(50% - var(--board-r, 0px)); }
-.desk-frame-stage--board .desk-frame-tutor-panel-anchor--board{ --tutor-panel-paper-half: calc(50% - var(--board-r, 0px)); }
+.desk-frame-stage--board .desk-frame-tutor-panel-anchor--board{ right:calc(-1 * var(--board-over, 0px)); --tutor-panel-paper-half: calc(50% - var(--board-r, 0px) - var(--board-over, 0px)); }
 .desk-frame-tutor-panel-anchor{
   /* raised with the grip anchor above, one below it [desk-frame §23] */
   position:absolute; top:0; left:0; right:0; height:100%; z-index:55;
@@ -1034,6 +1034,16 @@ html[data-wz-writing='true'] .chrome-handle{ opacity:0 !important; }   /* still 
 :root[data-theme='flux'] .wz-mode-notice{ background:#0B141A; color:#D7F6FF; border:1px solid var(--flux-glow); text-transform:uppercase; letter-spacing:.08em; font-family:var(--font-mono); font-size:11px; }
 :root[data-theme='flux'] .wz-mode-notice button{ text-transform:uppercase; letter-spacing:.08em; color:var(--flux-glow); border-color:var(--flux-glow); }
 :root[data-theme='machina'] .wz-mode-notice{ background:#1E262E; color:#E6E8EA; border-color:#46525E; border-radius:0; font-family:var(--font-mono); }
+/* TRUST Q5: the Alpha card (components/AlphaCard.tsx), dressed as the mode notice is, in each theme's own ground */
+.wz-alpha-card{ position:fixed; right:8px; bottom:8px; z-index:71; box-sizing:border-box; width:340px; max-width:min(340px, calc(100vw - 16px)); max-height:calc(100vh - 16px); overflow:auto; padding:10px 12px; font-size:12px; line-height:1.5; background:var(--paper); color:var(--ink-on-paper, var(--text-hi)); border:1px solid var(--ink-border-strong); }
+.wz-alpha-card p{ margin:0 0 8px; }
+.wz-alpha-card-row{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.wz-alpha-card button{ font:inherit; cursor:pointer; padding:2px 10px; background:transparent; color:inherit; border:1px solid currentColor; }
+.wz-alpha-card a{ color:inherit; margin-left:auto; }
+[data-theme='plateau'] .wz-alpha-card{ background:#F6EFDF; color:#2B1D12; border-color:#8A7455; }
+:root[data-theme='plateau'][data-arbor2-room='night'] .wz-alpha-card{ background:#2E2118; color:#F2E9DA; border-color:#6B5540; }
+:root[data-theme='flux'] .wz-alpha-card{ background:#0B141A; color:#D7F6FF; border:1px solid var(--flux-glow); }
+:root[data-theme='machina'] .wz-alpha-card{ background:#1E262E; color:#E6E8EA; border-color:#46525E; border-radius:0; font-family:var(--font-mono); }
 .wz-glitch-switch{ position:absolute; right:0; bottom:0; transition:opacity var(--fade-dur,1.2s) ease; pointer-events:auto; display:inline-flex; align-items:center; gap:5px; height:15px; margin:0; padding:0 6px; cursor:pointer; background:transparent; color:var(--text-mid); border:1px solid var(--ink-border-strong); font-family:var(--font-mono); font-size:9.5px; line-height:13px; letter-spacing:.14em; }
 html[data-wz-writing='true'] .wz-glitch-switch{ opacity:0; pointer-events:none; }
 .wz-glitch-switch-dot{ width:6px; height:6px; border-radius:50%; border:1px solid currentColor; box-sizing:border-box; }

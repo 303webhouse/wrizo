@@ -1151,6 +1151,15 @@ export const CANONICAL_CHROME = {
   settingsDeleteAccount: 'Delete my account',
   settingsDeleteWhat: 'This signs you out everywhere and takes your account off every screen. We keep your work for 14 days in case you change your mind, then remove it for good. Your email address stays taken until then. You can download a copy first.',
   settingsDeleteKeep: 'Keep my account',
+  settingsDeleteWriteTo: 'To bring your account back within 14 days, write to {address}.',
+  settingsPrivacy: 'Privacy notice',
+  settingsTerms: 'Terms',
+  alphaCardAsk: 'Help us learn how Wrizo is used? You are one of the invited writers. If you say yes, Wrizo notes which doors you open, and on which days, so we can see what helps and what gets in the way. It never notes what you write or the names of anything you make. You can turn this off in {place} at any time, and that deletes what we have. When the Alpha ends, all of it is deleted.',
+  alphaCardYes: 'Yes, help',
+  alphaCardNo: 'No thanks',
+  alphaCardFailed: 'That did not save. Try again.',
+  settingsShareDoors: 'Share which doors I open',
+  settingsShareDoorsNote: 'Turning it off deletes what we have.',
   settingsDeleteBusy: 'Deleting…',
   settingsAskBeforeDelete: 'Ask before deleting',
   settingsNoAi: 'No AI',
@@ -1319,6 +1328,10 @@ export const CANONICAL_CHROME = {
   tutorDisclosureBodyV3: "When you ask the Tutor, your question — and any new writing on this page since the Tutor last read it, and any facts you've saved in this book's Bible — travels to the language model provider configured for this app. Nothing is ever sent unless you ask. Your pages remain yours.",
   // behind a "?" beside the Ask box, no standing text [deskLexicon §43]
   tutorDisclosureBodyV4: "Nothing leaves your desk unasked. An ask sends your words, these Pages' recent changes, and your Bible. A counsel that reads more names it on its button, and sends only that, only when pressed.",
+  // before her first send, and always under Ask (TUTOR-B with TRUST, Dec 4; Fable's words)
+  tutorAgreeLine: 'What you ask, and the writing that goes with it, goes to DeepSeek, a company in China, which writes the reply with AI.',
+  tutorAgreeYes: 'I Agree',
+  tutorMadeByAi: 'Replies are made by AI.',
   // ITEM word-diet.
   tutorDeltaTruncated: 'Only new writing was sent.',
   tutorMeterTurnCost: 'This turn, est.:',

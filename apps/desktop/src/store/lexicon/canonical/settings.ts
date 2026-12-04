@@ -22,6 +22,8 @@ export const CANONICAL_SETTINGS = {
   themesDfMachina: 'The Run strip and its close|Progress meters, goals and timers|Deck rewards|Menu motion (menus just appear)|The moving corner mark',
   themesDfNomad: 'The horizon’s slow change by the clock|The ember pool’s breathing|Progress meters, goals and timers|The moving splash and corner mark',
   themesDfStays: 'Stays: your page, your words, the rail and top bar, and one still count line.',
+  themesPergola: 'Pergola',
+  themesPergolaHint: 'the rail as a crosscut of diamonds',
   themesPergolaShadow: 'Pergola shadow',
   themesPergolaShadowHint: 'on the floor, light room only',
   themesLeaves: 'Leaves in the wind',
@@ -172,6 +174,11 @@ export const CANONICAL_SETTINGS = {
   authResetInvalid: 'This reset has expired or was already used. Ask for a new one.',
   authResetFailed: 'That did not go through, and nothing was changed. Try again in a moment.',
   authResetDone: 'Your password is changed. Sign in with the new one.',
+  // TRUST T4: under the create-account form: "By creating an account you accept the Terms and the Privacy notice."
+  authConsentLead: 'By creating an account you accept the',
+  authConsentTerms: 'Terms',
+  authConsentAnd: 'and the',
+  authConsentPrivacy: 'Privacy notice',
 
   // ITEM splash-hold, ROUND 3 — Arbor's own voice, a tree/garden register
   // matching the rest of this theme's own vocabulary (Graft, Rhizome).

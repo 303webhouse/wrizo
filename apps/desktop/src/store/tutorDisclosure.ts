@@ -38,7 +38,9 @@ const KEY = 'wrizo-tutor-disclosure-seen-version';
 const LEGACY_BOOLEAN_KEY = 'wrizo-tutor-disclosure-seen';
 
 // bump this, and add a new body id, the day the disclosure's wording changes: a device with a lower seenVersion sees it once more, with no other change [tutorDisclosure §1]
-export const CURRENT_DISCLOSURE_VERSION = 4;
+// 5 (Dec 4; DeepSeek's terms 3.3): the words are `tutorAgreeLine`, shown before her first send with "I Agree" (components/TutorAgree.tsx), and nothing is sent below this version. When the maker changes, that line
+// changes with the privacy notice and this number goes up, so she is asked again.
+export const CURRENT_DISCLOSURE_VERSION = 5;
 
 function load(): number {
   try {

@@ -108,7 +108,10 @@ await withHarness(async (app) => {
 
     await press('[data-tc-fold]');
     const open = await S();
-    ok(`${t.name} T5: Customize opens with this theme's rows`, open.fold === 'true' && J(open.rows) === J(t.rows), open.rows);
+    // PARKED (Nick approved the diamond rail, Nov 30; Fable, Dec 3, 9:25 pm; Nick's yes to the parking, Dec 3). The line, verbatim:
+    //  ok(`${t.name} T5: Customize opens with this theme's rows`, open.fold === 'true' && J(open.rows) === J(t.rows), open.rows);
+    const rows = t.id === 'plateau' ? ['pergola', ...t.rows] : t.rows;
+    ok(`${t.name} T5 [pergola successor]: Customize opens with this theme's rows (Arbor's led by Pergola)`, open.fold === 'true' && J(open.rows) === J(rows), open.rows);
     // Nick's one set of words (Nov 30) reaches the panel: a page is a Page in every theme, so neither the box nor a row says Flux's old "doc"
     const said = [over.boxText, ...open.rowText].join(' | ');
     ok(`${t.name} W1: the box and the rows say the one set's word for a page: "your page", and no "doc"`, /your page, your words/.test(over.boxText) && !/docs?/i.test(said), said);

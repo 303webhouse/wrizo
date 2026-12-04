@@ -18,7 +18,11 @@ const READ = `(() => { const rail = document.querySelector('[data-reorg-rail]');
   const sr = rail.getBoundingClientRect();
   return { doors: [...new Set(doors.map(size))], pins: rail.querySelectorAll('[data-reorg-pin]').length,
     foot: foot.map((b) => { const l = b.querySelector('.wz-strip-label'); const r = l.getBoundingClientRect(); const br = b.getBoundingClientRect();
-      return { id: b.getAttribute('data-category'), size: size(l), whole: l.scrollWidth <= l.clientWidth + 1 && r.left >= sr.left - 1 && r.right <= sr.right + 1, bottom: Math.round(br.bottom) }; }),
+      const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return { id: b.getAttribute('data-category'), size: size(l), whole: l.scrollWidth <= l.clientWidth + 1 && r.left >= sr.left - 1 && r.right <= sr.right + 1, seen: r.width > 4 && l.scrollWidth <= l.clientWidth + 1 && r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && !!h && (b === h || b.contains(h)), bottom: Math.round(br.bottom) }; }),
+    wood: rail.hasAttribute('data-pergola'),
+    // can anything be moved up or down: the rail, what holds it, or the window
+    moved: (() => { const chain = [document.scrollingElement]; for (let n = rail; n && n !== document.documentElement; n = n.parentElement) chain.push(n); return chain.filter((n) => { const was = n.scrollTop; n.scrollTop = was + 60; const did = n.scrollTop !== was; n.scrollTop = was; return did; }).length; })(),
     over: rail.scrollHeight - rail.clientHeight, inner: innerHeight }; })()`;
 
 await withHarness(async (app) => {
@@ -57,8 +61,15 @@ await withHarness(async (app) => {
       const s = await app.evalJs(READ);
       const tag = `[${name} ${w}x${h}]`;
       const same = !!s && s.doors.length === 1 && s.foot.length === 2 && s.foot.every((f) => Math.abs(f.size - s.doors[0]) <= 0.05 && f.whole);
-      ok(`${theme === 'machina' ? 'F1' : 'F3'} ${tag}: Themes and Settings are drawn at the size of the places' names, and whole`, same, s);
-      ok(`F2 ${tag}: the rail still fits, with pins: the foot is on the screen and the rail does not scroll`, !!s && s.pins >= 2 && s.foot.every((f) => f.bottom <= s.inner) && s.over <= 1, s);
+      // PARKED (Nick approved the diamond rail, Nov 30; Fable, Dec 3, 9:25 pm; Nick's yes to the parking, Dec 3). The line, verbatim:
+      //  ok(`${theme === 'machina' ? 'F1' : 'F3'} ${tag}: Themes and Settings are drawn at the size of the places' names, and whole`, same, s);
+      // Arbor's diamonds: three at the foot (Trash with Themes and Settings), their names beside them
+      const named = theme === 'plateau' ? !!s && s.wood && s.doors.length === 1 && s.foot.length === 3 && s.foot.every((f) => Math.abs(f.size - s.doors[0]) <= 0.05 && f.seen) : same;
+      ok(`${theme === 'machina' ? 'F1' : 'F3'} [successor] ${tag}: Themes and Settings are drawn at the size of the places' names, and whole (Arbor: beside the diamonds)`, named, s);
+      // PARKED (Nick approved the diamond rail, Nov 30; Fable, Dec 3, 9:25 pm; Nick's yes to the parking, Dec 3). The line, verbatim:
+      //  ok(`F2 ${tag}: the rail still fits, with pins: the foot is on the screen and the rail does not scroll`, !!s && s.pins >= 2 && s.foot.every((f) => f.bottom <= s.inner) && s.over <= 1, s);
+      const still = !!s && (theme === 'plateau' ? s.wood && s.moved === 0 : s.over <= 1);
+      ok(`F2 [successor] ${tag}: the rail still fits, with pins: the foot is on the screen and the rail does not scroll (Arbor: nothing can be moved)`, !!s && s.pins >= 2 && s.foot.every((f) => f.bottom <= s.inner) && still, s);
     }
   }
 });

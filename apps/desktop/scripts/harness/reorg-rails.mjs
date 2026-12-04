@@ -96,15 +96,18 @@ const CATEGORIES = ['page', 'plan', 'journal', 'drawers', 'settings', 'theme', '
 // it by its own width, 100 px and more). Within the reorg every state is still compared as the same string.
 const BAR = "(() => { const b = [...document.querySelectorAll('.chrome-top.sprint-nav')].find((e) => e.getBoundingClientRect().height > 0); return b ? Math.round(b.getBoundingClientRect().bottom * 10) / 10 : null; })()";
 const rectsOf = (s) => String(s || '').split('|').map((r) => r.trim());
-const scaledSame = (w, off, on, g) => {
-  if (!off || !on) return false;
-  if (w <= 1366) return on === off;
-  const a = rectsOf(off), b = rectsOf(on);
-  if (a.length !== b.length || !(g > 0)) return false;
-  return a.every((r, i) => { if (r === '-' || b[i] === '-') return r === b[i]; const p = r.split(',').map(Number), q = b[i].split(',').map(Number);
-    if (p.length !== 4 || q.length !== 4 || [...p, ...q].some((x) => !Number.isFinite(x))) return false;
-    return Math.abs((q[1] - p[1]) - g) <= 1 && Math.abs(q[0] - p[0]) <= g && Math.abs(q[2] - p[2]) <= g && Math.abs(q[3] - p[3]) <= g; });
-};
+// SUPERSEDED (Nick, Dec 4 12:46 am; Fable 12:47 am, RULED: Machina's chrome is one size at every width, so the bar no longer grows above 1366: the successor
+// asks the switch off's own rects at every width, with the bar's growth g at 0). The function as it stood, verbatim:
+//   const scaledSame = (w, off, on, g) => {
+//     if (!off || !on) return false;
+//     if (w <= 1366) return on === off;
+//     const a = rectsOf(off), b = rectsOf(on);
+//     if (a.length !== b.length || !(g > 0)) return false;
+//     return a.every((r, i) => { if (r === '-' || b[i] === '-') return r === b[i]; const p = r.split(',').map(Number), q = b[i].split(',').map(Number);
+//       if (p.length !== 4 || q.length !== 4 || [...p, ...q].some((x) => !Number.isFinite(x))) return false;
+//       return Math.abs((q[1] - p[1]) - g) <= 1 && Math.abs(q[0] - p[0]) <= g && Math.abs(q[2] - p[2]) <= g && Math.abs(q[3] - p[3]) <= g; });
+//   };
+const scaledSame = (w, off, on, g) => !!off && !!on && on === off && (w <= 1366 || g === 0);
 const shiftRects = (s, dl, dt) => rectsOf(s).map((r) => (r === '-' ? r : r.split(',').map(Number).map((x, j) => Math.round((x + (j === 0 ? dl : j === 1 ? dt : 0)) * 10) / 10).join(','))).join(' | ');
 const PAGE = "(() => { const els = ['.mode-pagecol', '.mode-page', '.forward-only-editor'].map((s) => document.querySelector(s)); if (!els[1] && !els[0]) return null; return els.map((p) => { if (!p) return '-'; const r = p.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map((x) => Math.round(x * 10) / 10).join(','); }).join(' | '); })()";
 // #142: the page gave way to a rail pop-out: from the left only (same top, height and right edge, no wider), its column's layout untouched and its words scaled with the

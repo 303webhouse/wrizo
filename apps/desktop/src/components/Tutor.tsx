@@ -25,6 +25,8 @@ import { SideDrawer, type DrawerTabsConfig } from './SideDrawer';
 import { isArbor2 } from '../arbor2/flag';
 import { useTheme } from '../store/theme';
 import { DrawerNote } from './DrawerNote';
+import { TutorAgree, MadeByAi } from './TutorAgree';
+import { getTutorDisclosureSeen } from '../store/tutorDisclosure';
 import { HelpButton } from './HelpButton';
 import { ConnectionsDrawerPanel } from './ConnectionsDrawerPanel';
 import { RIGHT_TABS, type RightTab } from '../store/drawerSet';
@@ -468,7 +470,8 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText 
       // §3b item 4 (reorg/chromeScale.ts): under the reorg's chrome scale the drawer opens k times as wide (its words are k times as large); k is 1 everywhere else
       const ck = chromeK();
       const openW = Math.max(320 * ck, Math.min(0.34 * window.innerWidth, 460 * ck)); // --tutor-panel-open-w
-      const geoMargin = stage.getBoundingClientRect().right - paper.getBoundingClientRect().right;
+      const over = pageKind === 'board' ? parseFloat((stage as HTMLElement).style.getPropertyValue('--board-over')) || 0 : 0;   // a Board's Back may run past the stage into the window (board/useBoardBox.ts)
+      const geoMargin = stage.getBoundingClientRect().right + over - paper.getBoundingClientRect().right;
       // a drawer narrows to fit beside the page down to DRAWER_MIN before it overlays; where it fits, tab and panel are anchored to the page's right edge, so the tab never moves [Tutor §22]
       // #138: on a writing page at 1600 and narrower the page yields to the open drawer (DeskFrame), and the drawer takes ALL the room beside it, never over the page.
       // (Wider windows, the zoom, Boards and the other surfaces keep their older measure.)
@@ -708,6 +711,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText 
   // SPRINT'S PROMPT FROM THE CONSULTANT (FIX's queue item 6; behind ?sprint=consultant, default OFF: the deck press above is what ships for Monday and stays untouched). The press asks the server for ONE prompt under the strict rules
   // (server/tutor.ts POST /tutor/sprint-prompt): the body is exactly { seen: [the last prompts shown] }, nothing of her page. The ceiling is the deck's. Any failure answers from the local deck, so a press always answers. A press in flight
   // is ignored (busy), so one press is one request.
+  const [agreeAsked, setAgreeAsked] = useState(false);   // she has tried to send and has not agreed yet (components/TutorAgree.tsx)
   const [sprintBusy, setSprintBusy] = useState(false);
   const sprintBusyRef = useRef(false);
   const sprintSeenRef = useRef<string[]>([]);
@@ -718,6 +722,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText 
     if (!prompting || sprintBusyRef.current) return;
     const used = drawCounts.writingPrompt;
     if (used >= DRAW_CEILING) { setRefillNote('writingPrompt'); return; }   // the spent ask answers with its note and makes no request
+    if (!getTutorDisclosureSeen()) { setAgreeAsked(true); return; }   // nothing is sent before "I Agree"
     sprintBusyRef.current = true;
     setSprintBusy(true);
     void apiSprintPrompt(sprintSeenRef.current.slice(-3)).then((text) => {
@@ -745,7 +750,12 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText 
   const cardText = draw && draw.preset === 'writingPrompt' ? draw.text : null;
   const promptCard = wired && card && typeof document !== 'undefined' ? createPortal(
     <div className="flux3-prompt-card" data-flux3-prompt-card="" role="status" aria-live="polite" aria-busy={sprintBusy ? 'true' : undefined}>
-      <p data-prompt-text="">{refillNote === 'writingPrompt' ? t('tutorFreeWriteRefill') : cardText ?? '\u2026'}</p>
+      <div className="flux3-prompt-body">
+        {agreeAsked && !getTutorDisclosureSeen()
+          ? <TutorAgree asked onAgree={() => setCard(false)} />
+          : <p data-prompt-text="">{refillNote === 'writingPrompt' ? t('tutorFreeWriteRefill') : cardText ?? '\u2026'}</p>}
+        {consultantOn && <MadeByAi />}
+      </div>
       <button type="button" data-prompt-close="" aria-label={t('tutorClose')} title={t('tutorClose')} onMouseDown={(e) => e.preventDefault()} onClick={() => setCard(false)}>{'\u00d7'}</button>
     </div>,
     document.body,
@@ -832,6 +842,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText 
     setLostOn(asksWhereItWent(text) ? entry.id : null);   // read here, on this device: a new blank page may be where she asks it, and what is sent is unchanged
     // an unborn surface refuses a send out loud and keeps the composer's text: a chat message must not birth the row [Tutor §30]
     if (isUnborn(entry.id)) { setStatus('unborn'); return; }
+    if (!getTutorDisclosureSeen()) { setAgreeAsked(true); return; }   // nothing is sent before "I Agree"; her words stay in the box
     setComposerText('');
     setStatus('idle');
     setDeltaTruncated(false);
@@ -995,9 +1006,11 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText 
           {back && foldExport && publishing && !sprint && rightTab === 'tutor' && <BeforeExport entry={entry} />}
           {rightTab === 'tutor' && (
             <div className="wz-tutor-body">
-            {promptsOnly ? (
+            {promptsOnly ? (<>
               <SprintFeedback t={t} prompt={draw && draw.preset === 'writingPrompt' ? draw.text : null} refillNote={refillNote === 'writingPrompt'} onPress={pressSprint} busy={sprintBusy} travels={consultantOn} use={SPRINT_CONSULTANT ? consultantOn : undefined} onUse={(next) => setWritingSettings({ consultant: next })} noteId={inJournal ? undefined : 'wz-sprint-note'} />
-            ) : noAiHere ? (
+              <TutorAgree asked={agreeAsked && consultantOn} />
+              {consultantOn && <MadeByAi />}
+            </>) : noAiHere ? (
               <div className="wz-tutor-kept-log" data-kept-log="">
                 {keptMessages.filter(isKept).map((m) => (
                   <div key={m.id} className={`wz-tutor-msg wz-tutor-msg-${m.role}`} data-kept="feedback">
@@ -1125,6 +1138,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText 
                   })}
                 </div>
               )}
+              <TutorAgree asked={agreeAsked} />
               <div className="wz-tutor-convo-row">
                 <input
                   ref={composerRef}
@@ -1141,6 +1155,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText 
                 {/* what travels when you ask: behind a "?" beside the Ask box, no standing text [Tutor §42] */}
                 <DrawerNote label="What travels when you ask">{t('tutorDisclosureBodyV4')}</DrawerNote>
               </div>
+              <MadeByAi />
               {/* #147, #149: her "Prompts from the Operator" (Consultant) switch stands here, since Wire In, Free Write and Sprint draw no menu to hold it */}
               {back && SPRINT_CONSULTANT && (
                 <button type="button" role="switch" className="wz-sprint-use" data-sprint-use aria-checked={consultantOn ? 'true' : 'false'} onClick={() => setWritingSettings({ consultant: !consultantOn })}>

@@ -45,6 +45,8 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
+// Every page this file opens, as [the theme it set, the theme the page wears]: a check that sets a theme reads it back (Fable, Dec 3).
+const worn = [];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const q = (s) => JSON.stringify(s);
 const rgbOf = (c) => { const m = /rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/.exec(c || ''); return m ? [+m[1], +m[2], +m[3]] : null; };
@@ -102,6 +104,7 @@ async function open(app, search, { theme = 'flux', id = 'fl-1', w = 1366, h = 76
   await app.reload();
   await app.waitFor("!!document.querySelector('.forward-only-editor') && !!document.querySelector('.desk-frame-strip')", { label: `the page (${theme} ${search})`, timeout: 20000 }).catch(() => {});
   await sleep(1100);
+  worn.push([theme, await app.evalJs("document.documentElement.getAttribute('data-theme')")]);
 }
 const door = (cat) => `document.querySelector('[data-reorg-rail] [data-category="${cat}"]')?.click(); null`;
 
@@ -356,8 +359,9 @@ await withHarness(async (app) => {
   ok('R11 [successor] Machina\'s reorg rail reads PAGES · PROJECTS · BOARDS · JOURNAL · SHELF · TRASH, with its own five swatches', !!dm && JSON.stringify(dm.doors.map((x) => x.word)) === JSON.stringify(['PAGES', 'PROJECTS', 'BOARDS', 'JOURNAL', 'SHELF', 'TRASH']) && JSON.stringify(sm) === JSON.stringify(['Pale', 'Grey', 'Blue', 'Brass', 'Orange']), { doors: dm && dm.doors.map((x) => x.word), sm });
 });
 
+ok('THEME every page this file opened wore the theme it had set', worn.length > 0 && worn.every(([set, wears]) => set === wears), { opened: worn.length, wrong: worn.filter(([set, wears]) => set !== wears).slice(0, 4) });
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : '\n     ' + String(c.detail).slice(0, 1800)}`);
-const EXPECTED = 28;   // R17 parked for R17-B (#128, Nov 24): the count is unchanged.   // + R23, R24, MUT-R23 (the double LOG, Nov 23). Was: const EXPECTED = 25;   // R3-B and MUT-R3-B parked: + R15, MUT-R15, R16 to R22 (the Wrizors' pass 1, Nov 23). Was: const EXPECTED = 18;   // R3 parked: + R3-B, MUT-R3-B (Nov 23). Was: const EXPECTED = 17;   // R0 to R14, MUT-R2, MUT-R6
+const EXPECTED = 29;   // + THEME (Fable, Dec 4: the theme set is read back). Was: const EXPECTED = 28;   // R17 parked for R17-B (#128, Nov 24): the count is unchanged.   // + R23, R24, MUT-R23 (the double LOG, Nov 23). Was: const EXPECTED = 25;   // R3-B and MUT-R3-B parked: + R15, MUT-R15, R16 to R22 (the Wrizors' pass 1, Nov 23). Was: const EXPECTED = 18;   // R3 parked: + R3-B, MUT-R3-B (Nov 23). Was: const EXPECTED = 17;   // R0 to R14, MUT-R2, MUT-R6
 const pass = checks.length === EXPECTED && checks.every((c) => c.pass);
 console.log(pass ? `\nREORG-FLUX-RAIL-LIVE VERIFY: PASS (${checks.length} checks)` : `\nREORG-FLUX-RAIL-LIVE VERIFY: FAIL - ${checks.filter((c) => !c.pass).length}/${checks.length} failed${checks.length === EXPECTED ? '' : ` (expected ${EXPECTED} checks)`}`);
 process.exit(pass ? 0 : 1);

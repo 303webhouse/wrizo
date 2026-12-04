@@ -6,7 +6,7 @@ import { rateLimit } from './rateLimit';
 import { asyncHandler } from './asyncHandler';
 import { logError } from './logSafe';
 import { guardReply, unfinishedReply, FALLBACK_LINE } from './tutorGuard';
-import { buildSystemPrompt, buildSprintSystemPrompt, voiceForTheme, withSafetyMessage, holdsSafetyMarker, wrapBible, wrapDelta, wrapSelection, wrapNotes, wrapWalkStep, WALK_KIND_LIST, CHAT_MAX_TOKENS, SPRINT_RULES, SPRINT_MAX_TOKENS, sprintAsk, type WalkStepMaterial } from './tutorPrompts';
+import { buildSystemPrompt, buildSprintSystemPrompt, voiceForTheme, wrizoGuideBlock, withSafetyMessage, holdsSafetyMarker, wrapBible, wrapDelta, wrapSelection, wrapNotes, wrapWalkStep, WALK_KIND_LIST, CHAT_MAX_TOKENS, SPRINT_RULES, SPRINT_MAX_TOKENS, sprintAsk, type WalkStepMaterial } from './tutorPrompts';
 import { notesForAsk } from './tutorNotes';
 import { sqlNotesStore } from './tutorNotesRoutes';
 
@@ -316,7 +316,7 @@ tutorRouter.post('/tutor/chat', asyncHandler(async (req: Request, res: Response)
     const ask = () => client().messages.create({
       model: env.tutorModel,
       max_tokens: CHAT_MAX_TOKENS,
-      system: buildSystemPrompt({ hat: 'tutor', voice: voiceForTheme(req.body.theme), task: walk ? 'walk' : 'ask' }),
+      system: buildSystemPrompt({ hat: 'tutor', voice: voiceForTheme(req.body.theme), task: walk ? 'walk' : 'ask' }) + wrizoGuideBlock(walk ? null : voiceForTheme(req.body.theme)),   // B3: the guide to Wrizo rides her typed, lens and Draft asks (tutorPrompts.ts), never the walk
       messages,
     }, { signal: AbortSignal.timeout(MODEL_CALL_MS) });   // chat
     const textOf = (r: Anthropic.Message): string => r.content
@@ -326,7 +326,9 @@ tutorRouter.post('/tutor/chat', asyncHandler(async (req: Request, res: Response)
       .trim();
     let response = await ask();
     let text = textOf(response);
-    let inputTokens = response.usage.input_tokens;
+    // `input_tokens` leaves out what the model read from its cache or wrote to it, and the cache holds most of a repeated ask, so all three are what was sent.
+    const inputOf = (u: Anthropic.Usage): number => u.input_tokens + (u.cache_read_input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0);
+    let inputTokens = inputOf(response.usage);
     let outputTokens = response.usage.output_tokens;
     // TUTOR-B ITEM 3 — THE REPLY GUARD. A reply that says "I" or flatters (tutorGuard.ts: the kit's M1 and M2 lists) is asked for again ONCE, and if the second one fails too she sees the plain
     // fallback line instead. The retry is a second model call, so it is paid for from the SAME two daily budgets as any other (consumeTutorBudget, then consumeGlobalTutorBudget): those refuse
@@ -342,7 +344,7 @@ tutorRouter.post('/tutor/chat', asyncHandler(async (req: Request, res: Response)
       if (retryAllowed) {
         response = await ask();
         text = textOf(response);
-        inputTokens += response.usage.input_tokens;
+        inputTokens += inputOf(response.usage);
         outputTokens += response.usage.output_tokens;
       }
       if (!retryAllowed || failsGuard(response, text)) text = FALLBACK_LINE;

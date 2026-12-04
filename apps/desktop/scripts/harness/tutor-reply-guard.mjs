@@ -274,6 +274,35 @@ const sp11u = await callRoute(r.sprint, { seen: [] }, 'u-rg11-unit');
 ok(sp11u.status === 502 && model.requests.length === 1, 'RG11 with no unit left the SPRINT ask is not repeated: the plain failure, one call', `${sp11u.status} calls=${model.requests.length}`);
 done(r);
 
+// ---- RG12: the meter counts cached input too (Fable, Dec 4, 1:26 am) ----
+// The model's `input_tokens` leaves out what it read from or wrote to its cache (live probe 47294577812: 231 counted, 1792 read from cache), so the session meter read low.
+const CACHED = { input_tokens: 10, output_tokens: 10, cache_read_input_tokens: 1000, cache_creation_input_tokens: 5 };
+const PLAIN = { input_tokens: 10, output_tokens: 10 };
+r = fresh();
+const meter = async (usage, user, ...replies) => {
+  model.setUsage(usage); model.reset(); model.say(...replies);
+  const x = await callRoute(r.chat, BODY, user);
+  return x.body && x.body.usage ? `${x.body.usage.inputTokens}/${x.body.usage.outputTokens}` : JSON.stringify(x.body);
+};
+const one = await meter(CACHED, 'u-rg12a', GOOD);
+ok(one === '1015/10', 'RG12 input is what was sent: uncached, read from the cache and written to it', one);
+const two = await meter(CACHED, 'u-rg12b', bad('I'), GOOD);
+ok(two === '2030/20', 'RG12 a retried reply adds the second call the same way', two);
+const none = await meter({ ...PLAIN, cache_read_input_tokens: null, cache_creation_input_tokens: null }, 'u-rg12c', GOOD);
+ok(none === '10/10', 'RG12 empty cache counts add nothing', none);
+model.setUsage(PLAIN);
+done(r);
+{
+  try {
+    const m11 = loadServerMut({ 'tutor.ts': swap('(u.cache_read_input_tokens ?? 0)', '0') });
+    model.setUsage(CACHED); model.reset(); model.say(GOOD);
+    const x = await callRoute(m11.chat, BODY, 'u-m11');
+    ok(!(x.body && x.body.usage && x.body.usage.inputTokens === 1015), 'MUT11 the cache reads left out: RG12 goes RED', JSON.stringify(x.body && x.body.usage));
+    done(m11);
+  } catch (e) { ok(false, 'MUT11 could not be built', String(e.message)); }
+  model.setUsage(PLAIN);
+}
+
 // ---- mutants ----
 for (const [name, find, put, first, red] of [
   ['MUT9 SPRINT reading a cut-off line as finished: RG11 goes RED', 'const unfinished = unfinishedReply(text, first.stop_reason);', 'const unfinished = false;', SPRINT_CUT, (x) => model.requests.length === 1 && x.body.prompt === SPRINT_CUT.text],
