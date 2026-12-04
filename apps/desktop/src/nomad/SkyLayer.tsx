@@ -7,15 +7,21 @@ import { litCount, lightOrder } from './stars';
 import { walkFor, walkMarks, marksShown, clearOf, type Box, type Mark } from './walk';
 import { horizonHeight } from './horizon';
 import { liftForGoal, reveal } from './calm';
-import { onLookUp, setFinishedGoals } from './lookUp';
-import type { Figure } from './figures';
+import { onLookUp, setFinishedGoals, onClearSky, onUndoClear, setSkyKept, useShownKept } from './lookUp';
+import { figureByName, type Figure } from './figures';
+import { goalSeed, seedParts } from './progressMath';
+import { clearDocSky, undoDocSky, type Taken } from './keep';
+import { readAgain } from './progress';
 
 // ONE PROGRESS, TWO PICTURES, ON THEIR OWN LAYER (S3b; sky spec §0a, §0d, §0e). Behind her words and above the room, taking no pointer. It draws from a reading made at her pause (nomad/progress.ts):
-// nothing here runs while she types, there is no frame loop, and nothing is saved.
+// nothing here runs while she types, there is no frame loop, and nothing here is saved (the finished goal is kept by nomad/keep.ts).
 //   NIGHT: the figure's stars light one at a time, extra bright, in a scattered order; no lines until the goal. At the goal the lines join once in brass, then fade, and the stars settle to ordinary ones.
 //   DAY:   marks pressed into the sand, zig-zagging toward the high horizon. At the goal thin orange lines join them leg by leg; then the marks blow away as the lines fade.
-//   Distraction Free and "flourish off" hide all of it (the doors stay; they are chrome, not a flourish). The finished figures of this Page stay in the night sky as ordinary stars (the last two).
+//   Distraction Free and "flourish off" hide all of it (the doors stay; they are chrome, not a flourish).
+//   KEPT (S4c): the Doc's finished figures stay in the night sky as ordinary stars, every one; by day its newest few walks stay, faint. Both are drawn from her record, never counted from her words.
+//   SHOWN (S4d): while she is on a star of a kept figure (nomad/KeptStars.tsx), its lines are redrawn here, faint, behind her words; a press plays its reveal again.
 const MOMENT_MS = 3600;
+const KEPT_WALKS = 3;   // the older ones the wind has smoothed away
 
 interface Size { w: number; h: number }
 const useSize = (): Size => {
@@ -23,7 +29,7 @@ const useSize = (): Size => {
   useEffect(() => { const on = () => setS({ w: window.innerWidth, h: window.innerHeight }); window.addEventListener('resize', on); return () => window.removeEventListener('resize', on); }, []);
   return s;
 };
-const useRoom = (): string => {
+export const useRoom = (): string => {
   const [room, setRoom] = useState(() => document.documentElement.getAttribute('data-nomad-room') ?? 'dark');
   useEffect(() => {
     const read = () => setRoom(document.documentElement.getAttribute('data-nomad-room') ?? 'dark');
@@ -41,23 +47,36 @@ const readoutBoxes = (): Box[] => [...document.querySelectorAll('.desk-frame-ins
 const unit = (s: string): number => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; };
 
 /** Where goal k's figure stands: in one margin or the other, in the sky above the low night horizon, so that most of it is beside her page. */
-function place(f: Figure, seed: string, s: Size): [number, number][] {
+export function place(f: Figure, seed: string, s: Size): [number, number][] {
   const side = unit(`side|${seed}`) < 0.5 ? 0.17 : 0.83;
   const box = Math.min(s.w, s.h) * 0.34;
   const cx = s.w * side, cy = s.h * (0.24 + unit(`high|${seed}`) * 0.3);
   return f.stars.map(([x, y]) => [cx + (x - 0.5) * box, cy + (y - 0.5) * box]);
 }
 
-function Stars({ snap, s, moment }: { snap: Snapshot; s: Size; moment: number | null }) {
-  const { pageId, state, figure } = snap;
+/** A finished goal as it is drawn: its seed places it, its name is its figure. */
+interface Done { seed: string; figure: string }
+export const keptDone = (g: { seed: string; figure?: unknown }): Done => ({ seed: g.seed, figure: typeof g.figure === 'string' ? g.figure : 'abstract' });
+export const figureOf = (d: Done): Figure => figureByName(d.figure, seedParts(d.seed).pageId);
+
+function Stars({ snap, s, moment, shown }: { snap: Snapshot; s: Size; moment: Done | null; shown: string }) {
+  const { pageId, state, figure, kept } = snap;
   const out: JSX.Element[] = [];
-  // the finished figures of this Page, as ordinary stars (not the one being joined right now)
-  for (let k = Math.max(0, state.number - 2); k < state.number; k++) {
-    if (k === moment) continue;
-    place(figure, `${pageId}|${k}`, s).forEach(([x, y], i) => out.push(<circle key={`old${k}-${i}`} className="nomad-star nomad-star-old" cx={x} cy={y} r={1.9} />));
+  // her kept figures, as ordinary stars (not the one being joined right now)
+  for (const done of kept.map(keptDone)) {
+    if (done.seed === moment?.seed) continue;
+    place(figureOf(done), done.seed, s).forEach(([x, y], i) => out.push(<circle key={`old${done.seed}-${i}`} className="nomad-star nomad-star-old" cx={x} cy={y} r={1.9} />));
   }
-  const pts = place(figure, `${pageId}|${state.number}`, s);
-  const lit = lightOrder(`${pageId}|${state.number}`, pts.length).slice(0, litCount({ frac: state.frac, words: state.wordsInFigure }));
+  // the kept figure she is pointing at: its lines again, faint (not while it is being joined)
+  const asked = shown && shown !== moment?.seed ? kept.find((g) => g.seed === shown) : undefined;
+  if (asked) {
+    const done = keptDone(asked), shape = figureOf(done), at = place(shape, done.seed, s);
+    out.push(<g key="shown" className="nomad-shown" data-shown={done.seed}>{shape.edges.map(([a, b], i) => <line key={i} className="nomad-shown-line" x1={at[a][0]} y1={at[a][1]} x2={at[b][0]} y2={at[b][1]} />)}
+      {at.map(([x, y], i) => <circle key={`s${i}`} className="nomad-star" cx={x} cy={y} r={2.2} />)}</g>);
+  }
+  const live = goalSeed(pageId, state.number, snap.goalKey);
+  const pts = place(figure, live, s);
+  const lit = lightOrder(live, pts.length).slice(0, litCount({ frac: state.frac, words: state.wordsInFigure }));
   for (const i of lit) {
     const [x, y] = pts[i];
     out.push(
@@ -69,12 +88,15 @@ function Stars({ snap, s, moment }: { snap: Snapshot; s: Size; moment: number | 
     );
   }
   if (moment !== null) {
-    const done = place(figure, `${pageId}|${moment}`, s);
-    out.push(<g key={`join${moment}`} className="nomad-moment">{figure.edges.map(([a, b], i) => <line key={i} className="nomad-join" x1={done[a][0]} y1={done[a][1]} x2={done[b][0]} y2={done[b][1]} />)}
+    const shape = figureOf(moment);
+    const done = place(shape, moment.seed, s);
+    out.push(<g key={`join${moment.seed}`} className="nomad-moment">{shape.edges.map(([a, b], i) => <line key={i} className="nomad-join" x1={done[a][0]} y1={done[a][1]} x2={done[b][0]} y2={done[b][1]} />)}
       {done.map(([x, y], i) => <circle key={`d${i}`} className="nomad-star" cx={x} cy={y} r={2.8} />)}</g>);
   }
   return <>{out}</>;
 }
+
+const walkOf = (seed: string): Mark[] => { const { pageId, k } = seedParts(seed); return walkMarks(walkFor(pageId, k)); };
 
 /** A point of the ground on the screen: z 0 is near her (the foot of the screen), 1 is the high horizon; far things are smaller and closer to the middle. */
 function ground(u: number, z: number, s: Size): { x: number; y: number; k: number } {
@@ -82,17 +104,17 @@ function ground(u: number, z: number, s: Size): { x: number; y: number; k: numbe
   const k = 1 / (1 + 3.5 * z);
   return { x: s.w / 2 + u * (s.w * 0.47) * (0.45 + 0.55 * k), y: horizon + (near - horizon) * ((1 - z) * k), k: 0.28 + 0.72 * k };
 }
-const Dent = ({ m, s, i }: { m: Mark; s: Size; i: number }) => {
+const Dent = ({ m, s, i, kept }: { m: Mark; s: Size; i: number; kept?: boolean }) => {
   const p = ground(m.u, m.z, s);
   return (
-    <g className="nomad-dent" data-mark={i} transform={`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${(m.side * 14).toFixed(0)}) scale(${p.k.toFixed(3)})`}>
+    <g className={kept ? 'nomad-dent nomad-dent-kept' : 'nomad-dent'} data-mark={i} transform={`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${(m.side * 14).toFixed(0)}) scale(${p.k.toFixed(3)})`}>
       <ellipse className="nomad-dent-far" cx={0} cy={-1.4} rx={7} ry={3.6} />
       <ellipse className="nomad-dent-lip" cx={0} cy={1.6} rx={6} ry={2.4} />
     </g>
   );
 };
 
-function WalkByDay({ snap, s, moment }: { snap: Snapshot; s: Size; moment: number | null }) {
+function WalkByDay({ snap, s, moment }: { snap: Snapshot; s: Size; moment: Done | null }) {
   const { pageId, state } = snap;
   // the readout settles a little after the Page does (its page count is measured), so it is looked at twice
   const [boxes, setBoxes] = useState<Box[]>(readoutBoxes);
@@ -105,12 +127,14 @@ function WalkByDay({ snap, s, moment }: { snap: Snapshot; s: Size; moment: numbe
   const marks = walkMarks(walkFor(pageId, state.number));
   const frac = state.frac ?? Math.min(1, state.wordsInFigure / 450);
   const shown = marks.slice(0, marksShown(marks.length, frac));
-  const done = moment === null ? null : walkMarks(walkFor(pageId, moment));
+  const done = moment === null ? null : walkOf(moment.seed);
+  const old = snap.kept.filter((g) => g.seed !== moment?.seed).slice(-KEPT_WALKS);
   return (
     <>
+      {old.map((g) => <g key={`kept${g.seed}`}>{walkOf(g.seed).map((m, i) => (clear(m) ? <Dent key={i} m={m} s={s} i={i} kept /> : null))}</g>)}
       {shown.map((m, i) => (clear(m) ? <Dent key={i} m={m} s={s} i={i} /> : null))}
       {done && (
-        <g key={`walk${moment}`} className="nomad-moment">
+        <g key={`walk${moment?.seed}`} className="nomad-moment">
           <g className="nomad-blow">{done.map((m, i) => (clear(m) ? <Dent key={i} m={m} s={s} i={i} /> : null))}</g>
           {done.slice(1).map((m, i) => { const a = ground(done[i].u, done[i].z, s), b = ground(m.u, m.z, s); return <line key={i} className="nomad-leg" style={{ '--leg': i / done.length } as CSSProperties} x1={a.x} y1={a.y} x2={b.x} y2={b.y} />; })}
         </g>
@@ -126,40 +150,63 @@ export function SkyLayer() {
   const snap = useDriveProgress(goal);
   const s = useSize();
   const room = useRoom();
-  const [moment, setMoment] = useState<number | null>(null);
+  const [moment, setMoment] = useState<Done | null>(null);
 
   // the goal moment shows once, at the reading that reached it
   const at = snap?.moment?.at ?? 0;
   useEffect(() => {
     if (!snap?.moment || Date.now() - snap.moment.at > MOMENT_MS) { setMoment(null); return undefined; }
-    setMoment(snap.moment.goal);
+    setMoment({ seed: snap.moment.seed, figure: snap.moment.figure });
     liftForGoal();
     const t = window.setTimeout(() => setMoment(null), MOMENT_MS);
     return () => window.clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [at]);
 
-  // S3c: "Look up" (the Themes panel) plays her last finished goal again, the calm lifted
+  // S3c: "Look up" (the Themes panel) plays her last finished goal again, the calm lifted: this sitting's, else the newest kept. S4d: a press on a kept star asks for that figure.
+  const shown = useShownKept();
   const replay = useRef<number>();
-  const finished = snap?.state.number ?? 0;
-  useEffect(() => { setFinishedGoals(finished); }, [finished]);
-  useEffect(() => onLookUp(() => {
-    if (finished < 1) return;
+  const newest = snap?.kept.length ? keptDone(snap.kept[snap.kept.length - 1]) : null;
+  const last: Done | null = snap?.moment ?? newest;
+  const lastSeed = last?.seed ?? '', lastFigure = last?.figure ?? '';
+  useEffect(() => { setFinishedGoals(lastSeed ? 1 : 0); }, [lastSeed]);
+  const keptNow = snap?.kept;
+  useEffect(() => onLookUp((seed) => {
+    const asked = seed ? keptNow?.find((g) => g.seed === seed) : undefined;
+    const pick: Done | null = asked ? keptDone(asked) : lastSeed ? { seed: lastSeed, figure: lastFigure } : null;
+    if (!pick) return;
     window.clearTimeout(replay.current);
     setMoment(null);
     reveal(MOMENT_MS);
     // taken down and drawn again a moment later, so its one animation runs from the start
     replay.current = window.setTimeout(() => {
-      setMoment(finished - 1);
+      setMoment(pick);
       replay.current = window.setTimeout(() => setMoment(null), MOMENT_MS);
     }, 30);
-  }), [finished]);
+  }), [lastSeed, lastFigure, keptNow]);
+
+  // S4c: "Clear the sky" and its Undo (the Themes panel asks; nomad/keep.ts writes). What was cleared is held for this sitting only, and offered on its own Doc.
+  const [taken, setTaken] = useState<Taken[]>([]);
+  const pageId = snap?.pageId ?? '';
+  const here = (snap?.partIds ?? []).join();
+  const keptCount = snap?.kept.length ?? 0;
+  const canUndo = taken.some((t) => here.split(',').includes(t.id));
+  useEffect(() => { setSkyKept(keptCount, canUndo); }, [keptCount, canUndo]);
+  useEffect(() => onClearSky(() => {
+    if (!pageId) return;
+    window.clearTimeout(replay.current);
+    setMoment(null);
+    const gone = clearDocSky(pageId);
+    if (gone.length) setTaken(gone);
+    readAgain(true);
+  }), [pageId]);
+  useEffect(() => onUndoClear(() => { undoDocSky(taken); setTaken([]); readAgain(false); }), [taken]);
 
   if (df || !chosen) return null;
   if (!snap) return null;
   return (
-    <svg className="nomad-sky" width={s.w} height={s.h} viewBox={`0 0 ${s.w} ${s.h}`} aria-hidden="true" focusable="false" data-goal={snap.state.number} data-words={snap.words} data-figure={snap.figure.name}>
-      {room === 'dark' ? <Stars snap={snap} s={s} moment={moment} /> : <WalkByDay snap={snap} s={s} moment={moment} />}
+    <svg className="nomad-sky" width={s.w} height={s.h} viewBox={`0 0 ${s.w} ${s.h}`} aria-hidden="true" focusable="false" data-goal={snap.state.number} data-words={snap.words} data-figure={snap.figure.name} data-kept={snap.kept.length}>
+      {room === 'dark' ? <Stars snap={snap} s={s} moment={moment} shown={shown} /> : <WalkByDay snap={snap} s={s} moment={moment} />}
     </svg>
   );
 }

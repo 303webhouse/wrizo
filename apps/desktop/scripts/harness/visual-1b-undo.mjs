@@ -1,5 +1,5 @@
 // THE INK STUDIO, SLICE 1b.2 - MANY-STEP UNDO AND REDO FOR DRAWING (Fable, Dec 2, 2:08 pm: "many-step Undo and Redo for drawing, apart from her words' Undo; a stack of
-// changes for the sitting, nothing saved"). Two buttons where the one arrow stood; no keys.
+// changes for the sitting, nothing saved"). Two buttons where the one arrow stood (keys came with 2.8).
 //   U1  three strokes, then Undo three times: 2, 1, 0 strokes, each step saved as drawn
 //   U2  Redo three times: the three strokes return, point for point
 //   U3  a new stroke after an Undo empties Redo
@@ -15,17 +15,24 @@ process.env.WS_ARBOR2 = 'default';
 process.env.WS_MACHINA2 = 'default';
 process.env.WS_FLUX3 = 'default';
 const { withHarness } = await import('../runtime-verify.mjs');
+const { presser } = await import('./visual-ink/press.mjs');
+// Machina, Flux and Arbor (its theme id is 'plateau'); every theme's run reads back the theme the page wears
+const THEMES = ['machina', 'flux', 'plateau'];
 
 const PAGE = fs.readFileSync(new URL('./visual-ink/page.js', import.meta.url), 'utf8');
 const PAGE3 = fs.readFileSync(new URL('./visual-ink/page-1a3.js', import.meta.url), 'utf8');
 const checks = [];
-const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${typeof detail === 'string' ? detail : JSON.stringify(detail)}]` : ''}`); };
+let theme = '';
+const ok = (called, pass, detail = '') => mark(`[${theme}] ${called}`, pass, detail);
+const mark = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${typeof detail === 'string' ? detail : JSON.stringify(detail)}]` : ''}`); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const run = (app, js) => app.evalJs(`(async () => { ${js} })()`);
 const WORDS = 'The coat stayed on the seat.';
 const line = (y) => [{ x: 0.3, y }, { x: 0.45, y: y + 0.02 }, { x: 0.6, y }];
 
 await withHarness(async (app) => {
+  for (theme of THEMES) {
+  const { press: tap, unreached } = presser(app, sleep);
   await app.goto('/');
   await app.evalJs("localStorage.clear(); localStorage.setItem('wrizo-first-run-complete', '1')");
   await app.reload();
@@ -33,8 +40,10 @@ await withHarness(async (app) => {
   await app.emulateDpr(1, 1366, 768);
   await app.evalJs(PAGE);
   await app.evalJs(PAGE3);
-  const id = await run(app, `const id = await window.__vi3.buildPage('machina', ${JSON.stringify(WORDS)}); await window.__vi.sleep(1500); return id;`);
+  const id = await run(app, `const id = await window.__vi3.buildPage(${JSON.stringify(theme)}, ${JSON.stringify(WORDS)}); await window.__vi.sleep(1500); return id;`);
   await run(app, 'await window.__vi3.inkOnPaper(); await window.__vi.sleep(900);');
+  const worn = await app.evalJs("document.documentElement.getAttribute('data-theme')");
+  ok('T the page wears the theme asked for', worn === theme, { worn });
 
   const strokes = () => run(app, `const e = window.__vi3.entry(${JSON.stringify(id)}); return (e && e.strokes) || [];`);
   const shape = (list) => JSON.stringify(list.map((s) => [!!s.eraser, s.points.map((p) => [p.x, p.y])]));
@@ -47,7 +56,7 @@ await withHarness(async (app) => {
     await sleep(700);
   };
   const buttons = () => run(app, "const b = (s) => { const e = document.querySelector('.wz-ink-sheet > ' + s); if (!e) return null; const r = e.getBoundingClientRect(); return { off: e.disabled, name: e.getAttribute('aria-label'), x: r.left, y: r.top, w: r.width, h: r.height }; }; return { undo: b('.ink-undo'), redo: b('.ink-redo') };");
-  const press = async (sel) => { const did = await run(app, `const b = document.querySelector('.wz-ink-sheet > ${sel}'); if (!b || b.disabled) return false; b.click(); return true;`); await sleep(700); return did; };
+  const press = async (sel) => { const live = await run(app, `const b = document.querySelector('.wz-ink-sheet > ${sel}'); return !!b && !b.disabled;`); if (!live) { await sleep(700); return false; } return tap('.wz-ink-sheet > ' + sel, 700); };
 
   const atStart = await buttons();
   ok('U0 (premise): INK is on a Page with her words, nothing drawn, neither button offered', (await strokes()).length === 0 && !atStart.undo && !atStart.redo, atStart);
@@ -70,8 +79,7 @@ await withHarness(async (app) => {
   ok('U3 a new stroke after an Undo empties Redo', (await strokes()).length === 3 && !!b3.redo && b3.redo.off && !!b3.undo && !b3.undo.off, b3);
 
   const beforeErase = await strokes();
-  await app.evalJs("document.querySelector('.wz-ink-eraser')?.click()");
-  await sleep(300);
+  await tap('.wz-ink-eraser', 300);
   const armed = await app.evalJs("!!document.querySelector('.wz-ink-eraser[aria-pressed=\"true\"]')");
   await draw([{ x: 0.4, y: 0.4 }, { x: 0.42, y: 0.8 }]);
   const erased = await strokes();
@@ -92,10 +100,16 @@ await withHarness(async (app) => {
 
   const text = await run(app, `return window.__vi3.entry(${JSON.stringify(id)}).text;`);
   const n7 = (await strokes()).length;
-  await app.cdp('Input.dispatchKeyEvent', { type: 'rawKeyDown', modifiers: 2, windowsVirtualKeyCode: 90, key: 'z', code: 'KeyZ' });
-  await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', modifiers: 2, windowsVirtualKeyCode: 90, key: 'z', code: 'KeyZ' });
-  await sleep(600);
-  ok('U7 apart from her words: her text is as it was, and Ctrl+Z in INK changes no stroke (no key does this)', text === WORDS && (await strokes()).length === n7, { text, n7 });
+  // PARKED 2026-12-03 (VISUAL 2.8, Fable 4:19 pm: Ctrl+Z and Ctrl+Shift+Z are the drawing's while the pen is on and no text holds the caret). The lines as they stood, verbatim:
+  //  await app.cdp('Input.dispatchKeyEvent', { type: 'rawKeyDown', modifiers: 2, windowsVirtualKeyCode: 90, key: 'z', code: 'KeyZ' });
+  //  await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', modifiers: 2, windowsVirtualKeyCode: 90, key: 'z', code: 'KeyZ' });
+  //  await sleep(600);
+  //  ok('U7 apart from her words: her text is as it was, and Ctrl+Z in INK changes no stroke (no key does this)', text === WORDS && (await strokes()).length === n7, { text, n7 });
+  const ctrlZ = async (shift) => { const k = { modifiers: shift ? 10 : 2, windowsVirtualKeyCode: 90, key: shift ? 'Z' : 'z', code: 'KeyZ' }; await app.cdp('Input.dispatchKeyEvent', { type: 'rawKeyDown', ...k }); await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', ...k }); await sleep(600); };
+  await ctrlZ(false);
+  const k1 = (await strokes()).length;
+  await ctrlZ(true);
+  ok('U7 [successor, 2.8]: apart from her words: Ctrl+Z in INK steps back one stroke and Ctrl+Shift+Z brings it, her text as it was', text === WORDS && k1 === n7 - 1 && (await strokes()).length === n7, { text, n7, k1 });
 
   const keys = await app.evalJs("Object.keys(localStorage).filter((k) => /undo|redo|history|step/i.test(k)).join()");
   await app.evalJs('window.wrizoFlushNow && window.wrizoFlushNow()');
@@ -113,6 +127,8 @@ await withHarness(async (app) => {
   const b8 = await buttons();
   const sheetThere = await app.evalJs("!!document.querySelector('.wz-ink-sheet')");
   ok('U8 neither button in Free Write\'s typing half', sheetThere && !b8.undo && !b8.redo, b8);
+  ok('R every press landed on a control she can see and reach', unreached.length === 0, unreached);
+  }
 });
 
 const failed = checks.filter((c) => !c.pass).length;

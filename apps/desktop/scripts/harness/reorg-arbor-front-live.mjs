@@ -131,8 +131,12 @@ await withHarness(async (app) => {
   // ok('AF4 SECTIONS: the kind menu at the head (Normal; its items Style guide, Presets, Page setup, Special Sections), "Sections (3)", "New section", Structure closed by default',
   // !!sec && sec.kind === 'Normal' && sec.head === 'Sections (3)' && sec.fresh === 'New section' && !!sec.structure && sec.structure.open === 'false' && sec.structure.hidden === true && sec.rows === 3
   // && !!menu && ['Style', 'Presets', 'Page', 'Special'].every((w) => menu.items.some((x) => x.startsWith(w))), { sec, items: menu && menu.items });
-  ok('AF4 SECTIONS: the kind menu at the head (Normal; its items Style guide, Presets, Page setup, Special sections), "Sections (3)", "New section", Structure closed by default',
-    !!sec && sec.kind === 'Normal' && sec.head === 'Sections (3)' && sec.fresh === 'New section' && !!sec.structure && sec.structure.open === 'false' && sec.structure.hidden === true && sec.rows === 3
+  // SUPERSEDED (Fable, Dec 3, 7:12 pm: a button is in Title Case in every theme): the original, verbatim:
+  // ok('AF4 SECTIONS: the kind menu at the head (Normal; its items Style guide, Presets, Page setup, Special sections), "Sections (3)", "New section", Structure closed by default',
+  //   !!sec && sec.kind === 'Normal' && sec.head === 'Sections (3)' && sec.fresh === 'New section' && !!sec.structure && sec.structure.open === 'false' && sec.structure.hidden === true && sec.rows === 3
+  //     && !!menu && ['Style guide', 'Presets', 'Page setup', 'Special sections'].every((w) => menu.items.some((x) => x === w || x.startsWith(w + ' '))), { sec, items: menu && menu.items });
+  ok('AF4 SECTIONS: the kind menu at the head (Normal; its items Style guide, Presets, Page setup, Special sections), "Sections (3)", "New Section", Structure closed by default',
+    !!sec && sec.kind === 'Normal' && sec.head === 'Sections (3)' && sec.fresh === 'New Section' && !!sec.structure && sec.structure.open === 'false' && sec.structure.hidden === true && sec.rows === 3
       && !!menu && ['Style guide', 'Presets', 'Page setup', 'Special sections'].every((w) => menu.items.some((x) => x === w || x.startsWith(w + ' '))), { sec, items: menu && menu.items });
 
   // AF5: tags, tint, chosen row, by night and by day, measured from the drawn colours

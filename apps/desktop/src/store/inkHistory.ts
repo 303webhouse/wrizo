@@ -13,6 +13,7 @@ export function inkMark(strokes: Stroke[]): string {
   for (const s of strokes) {
     const a = s.points[0], z = s.points[s.points.length - 1];
     mark += `;${s.points.length}${s.eraser ? 'e' : ''}${a ? `,${a.x.toFixed(5)},${a.y.toFixed(5)},${z.x.toFixed(5)},${z.y.toFixed(5)}` : ''}`;
+    if (s.letter) mark += JSON.stringify(s.letter.text);   // VISUAL 2.3: words changed elsewhere are changed ink too
   }
   return mark;
 }
@@ -36,6 +37,19 @@ export function inkStep(h: InkHistory, before: Stroke[], after: Stroke[]): void 
   h.undo.push(before);
   if (h.undo.length > INK_STEPS_MAX) h.undo.shift();
   h.redo.length = 0;
+  h.now = inkMark(after);
+}
+/** VISUAL 2.3 - words typed into a drawing, outside the drawing's own acts: `before` makes them a step (the first change to words already there); without it they belong to the step that drew their balloon. */
+export function inkTyped(key: string, after: Stroke[], before?: Stroke[]): void {
+  const h = kept.get(key);
+  if (!h) return;
+  if (before) inkStep(h, before, after); else h.now = inkMark(after);
+}
+/** VISUAL 2.3 - a balloon just drawn and left with no words was never made: the step that drew it goes too. */
+export function inkForget(key: string, after: Stroke[]): void {
+  const h = kept.get(key);
+  if (!h) return;
+  h.undo.pop();
   h.now = inkMark(after);
 }
 /** One step back (or forward): the strokes to show, or null when there is none. */

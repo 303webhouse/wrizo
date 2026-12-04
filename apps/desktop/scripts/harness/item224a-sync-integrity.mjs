@@ -139,7 +139,8 @@ const project = (id, title) => ({ id, title, type: 'creative', createdAt: NOW, u
   ok('(A3) when NOTHING is rejected, the `rejected` key is ABSENT entirely — not an empty object — the same "absence is the healthy state" convention delta/bible/selection already use',
     r3.status === 200 && !('rejected' in (r3.body ?? {})), JSON.stringify(Object.keys(r3.body ?? {})));
 
-  const realSrc = fs.readFileSync(path.join(SERVER_SRC, 'sync.ts'), 'utf8');
+  // The mutation anchor below is written with CRLF, as a Windows checkout reads; an LF checkout (the Actions runner) is read the same way (TUTOR-B, Dec 3).
+  const realSrc = fs.readFileSync(path.join(SERVER_SRC, 'sync.ts'), 'utf8').replace(/\r?\n/g, '\r\n');
   const anchor = "    } catch (err) {\r\n      logError('sync', err, { kind: 'project', id: p.id });\r\n      rejected.push(p.id);\r\n    }\r\n  }\r\n  return rejected;\r\n}";
   if (!realSrc.includes(anchor)) throw new Error('(A) mutation anchor not found — update this harness');
   const mutatedSrc = realSrc.replace(anchor, "    } catch (err) {\r\n      logError('sync', err, { kind: 'project', id: p.id });\r\n    }\r\n  }\r\n  return rejected;\r\n}");

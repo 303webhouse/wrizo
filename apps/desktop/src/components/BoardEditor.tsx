@@ -1289,6 +1289,7 @@ export function BoardEditor({ id }: { id: string }) {
                   boxId={box.id}
                   initialText={box.text ?? ''}
                   textMarks={box.textMarks}
+                  file={box.file}
                   measureRef={measureRef}
                   sourceEntryId={box.sourceEntryId}
                   typeStyle={cardTypeStyle(box.fontFace, box.fontSize)}
@@ -1400,7 +1401,7 @@ export function BoardEditor({ id }: { id: string }) {
         {!isSystemBoard && (boardStrokes.length > 0 || inkNow === 'ink') && (
           <div ref={boardInkRef} className="wz-board-ink-sheet" data-ink={inkNow === 'ink' ? 'true' : 'false'} data-ink-paint="layout"
             onPointerDown={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()} onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); }}>
-            <InkLayer permission={inkNow === 'ink' && !popupBoxId ? 'edit' : 'inert'} sheetRef={boardInkRef} strokes={boardStrokes} onCommit={persistBoardStrokes} pen={boardPen} eraserArmed={boardEraser} historyKey={id} />
+            <InkLayer permission={inkNow === 'ink' && !popupBoxId ? 'edit' : 'inert'} sheetRef={boardInkRef} strokes={boardStrokes} onCommit={persistBoardStrokes} pen={boardPen} eraserArmed={boardEraser} onToggleEraser={() => setBoardEraser((a) => !a)} historyKey={id} />
           </div>
         )}
       </div>

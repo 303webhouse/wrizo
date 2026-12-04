@@ -78,6 +78,12 @@ export const CANONICAL_CHROME = {
   pagePlanDoor: 'Plan',
   // A1 (accessibility audit): Tab indents on the page, so the way out is said aloud. Screen-reader-only; never drawn.
   pageEscHint: 'Press Escape to leave the page',
+  // VISUAL: under 1100 px, a Page with words says its drawing is there (the words wrap differently there)
+  pageInkAway: 'This Page has a drawing. Widen the window to see it.',
+  // a part of the screen that could not be drawn (components/Boundary.tsx): the line, what it may add once her words are in storage, and the way to her Pages
+  partNotDrawn: 'This part could not be drawn.',
+  partWordsSaved: 'Your words are saved.',
+  partToPages: 'Your Pages',
   boardLaneDefault: 'Cards',
   boardStoryboardEmpty: 'No cards yet. Add cards in Open, then arrange them into order here.',
   boardOutlineEmpty: 'No cards yet. Add cards in Open, then shape them into an outline here.',
@@ -147,6 +153,8 @@ export const CANONICAL_CHROME = {
   inkSelectLoop: 'Loop',
   inkSelectCopy: 'Copy',
   inkSelectDelete: 'Delete',
+  inkUndoStroke: 'Undo the last stroke',
+  inkRedoStroke: 'Redo the last stroke',
   // VISUAL 2.4: Studio's Shapes row (ink-tab-plan's own words)
   inkRowShapes: 'Shapes',
   inkShapeLine: 'Line',
@@ -169,6 +177,17 @@ export const CANONICAL_CHROME = {
   inkGutterNarrow: 'Narrow',
   inkGutterMedium: 'Medium',
   inkGutterWide: 'Wide',
+  // VISUAL 2.3: Lettering on an open Sheet (slice 2's own words)
+  inkRowLettering: 'Lettering',
+  inkLetterText: 'Text',
+  inkLetterSpeech: 'Speech',
+  inkLetterThought: 'Thought',
+  inkLetterCaption: 'Caption',
+  inkLetterSound: 'Sound',
+  inkLetterLabel: 'Label',
+  inkLetterUpright: 'Upright',
+  inkLetterWords: 'Words',
+  inkLetterDone: 'Done',
   // VISUAL 2.7: Export at the INK tab's foot (ink-tab-plan's own words)
   inkExport: 'Export',
   inkExportShown: 'As shown',
@@ -1864,10 +1883,10 @@ export const CANONICAL_CHROME = {
   modeNoticeOff: 'The Rhizome is off',
   modeNoticeBack: 'Turn it back on: {where}.',
   modeNoticeWhere: 'the ⋯ menu › Progress style',
-  modeNoticeQuiet: 'Or turn on Distraction free in the theme menu.',   // its switch moved there from Session (Nick's Nov 30 review §7)
-  sessionQuiet: 'Distraction free',
+  modeNoticeQuiet: 'Or turn on Minimal in the theme menu.',   // its switch moved there from Session (Nick's Nov 30 review §7)
+  sessionQuiet: 'Minimal',
   sessionQuietHint: 'Turns off every flourish, meter and moving background, in every theme.',
-  sessionQuietOn: 'Distraction free is on.',
+  sessionQuietOn: 'Minimal is on.',
   quietWords: '{n} words',
   quietWord: '1 word',
   fluxGlitchSwitch: 'GLITCH',
@@ -1878,6 +1897,12 @@ export const CANONICAL_CHROME = {
   mobileWrite: 'Write',
   mobileDone: 'Done',
   mobileSketch: 'Sketch',
+  mobilePhoto: 'Photo',
+  mobileAddPhoto: 'Add Photo',
+  mobileRemovePhoto: 'Remove Photo',
+  mobilePhotoUnreadable: 'That photo could not be read, so it was not sent.',
+  mobilePhotoFailed: 'That photo could not be added, so it was not sent.',
+  mobilePhotoFull: 'Your storage is full, so the photo was not sent.',
   mobileUndo: 'Undo',
   mobileLibrary: 'Library',
   mobileDocs: 'Docs',

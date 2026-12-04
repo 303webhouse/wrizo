@@ -25,6 +25,9 @@ import { useWayBack } from './useWayBack';
 import { useChromeDissolve, LIVE_FADE_REFS } from './useChromeDissolve';
 import { useLexicon } from '../store/themeLexicon';
 import { DeskFrame, useDeskFrameViewport } from './DeskFrame';
+import { FluxPageRoom } from '../flux3/FluxPageRoom';
+import { FluxScriptFoot } from '../flux3/FluxScriptFoot';
+import { FLUX3 } from '../flux3/flag';
 import { ModeStrip } from './ModeStrip';
 import type { EditorMode } from './ForwardOnlyEditor';
 import { useTypewriterFade, CONTAINER_HOLD_BAND } from './useTypewriterFade';
@@ -106,6 +109,7 @@ export function ScriptEditor({ id }: { id: string }) {
   const [structureConfirm, setStructureConfirm] = useState(false);
   // the screenplay surface does not run the typewriter (useTypewriterFade is not called here); the scroll cap is the containment fix and stays [ScriptEditor §5]
   const scrollCapRef = useRef<HTMLDivElement>(null);
+  const fluxPaperRef = useRef<HTMLDivElement>(null);   // Flux's frame and foot are measured against her sheets (flux3/FluxScriptFoot.tsx)
   // FREE WRITE ON A SCREENPLAY (item 17a; Fable, Dec 1, 12:32 pm): the Free Write tab zooms the page and the open line writes forward - Backspace strikes, struck words stay on screen and out of the script.
   // Session state only: nothing of it is saved, and a page opens in Draft.
   const [mode, setMode] = useState<EditorMode>('drafting');
@@ -975,7 +979,7 @@ export function ScriptEditor({ id }: { id: string }) {
   // Page NUMBERS are not here: they are S4's slice (R1), and nothing in SC2
   // shows an aggregate count anywhere.
   const scriptSheet = (
-    <div className="script-sequence" onClick={onSequenceClick}>
+    <div className="script-sequence" ref={fluxPaperRef} onClick={onSequenceClick}>
       {/* A1: the Esc hint, said to a screen reader and never drawn. Rendered ONCE here, outside every `.script-sheet` and absolutely
           positioned, so it is never a sheet's first child (`.script-sheet > *:first-child` takes the page's top margin away) and never
           takes the sequence's flex gap. aria-describedby on the active element finds it by id. */}
@@ -1127,11 +1131,14 @@ export function ScriptEditor({ id }: { id: string }) {
           tutor={<Tutor entry={initialEntry} project={project} pageText={goalText} pageKind="screenplay" mode={zoomed ? 'journal' : 'drafting'} selectionText={scriptSelection} />}
           goalGlow={<GoalGlow text={goalText} />}
           dissolved={scriptDissolve.dissolved}
+          rhizome={FLUX3 && barTheme === 'flux' ? <FluxScriptFoot entryId={id} paperRef={fluxPaperRef} total={rest.before + pages.length + rest.after}
+            page={rest.before + Math.max(0, pages.findIndex((s) => s.placed.some((p) => docIndexById.get(p.entry.id) === activeIndex))) + 1} /> : undefined}
         >
           <div ref={scrollCapRef} className="desk-frame-scroll-cap" data-typewriter={zoomed ? 'true' : 'false'}>
             <div className="mode-pagecol" data-zoom={zoomed ? 'true' : undefined}>{scriptSheet}</div>
           </div>
         </DeskFrame>
+        <FluxPageRoom />
 
         {/* Free Write is her page and nothing else (WriteQuiet, #149); in Flux it is Wire In, the Corridor (item 17b) */}
         <FluxJackedIn on={zoomed} scrollRef={scrollCapRef} unitCount={wordCount(goalText)} />
