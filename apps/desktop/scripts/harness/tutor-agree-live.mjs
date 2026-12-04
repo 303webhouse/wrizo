@@ -24,7 +24,7 @@ process.env.WS_FLUX3 = 'default';
 const { withHarness } = await import('../runtime-verify.mjs');
 
 const THEMES = [['plateau', 'Arbor'], ['flux', 'Flux'], ['machina', 'Machina']];
-const LINE = 'What you ask goes to DeepSeek, a company in China, which writes the reply with AI.';
+const LINE = 'What you ask, and the writing that goes with it, goes to DeepSeek, a company in China, which writes the reply with AI.';
 const MADE = 'Replies are made by AI.';
 const KEY = 'wrizo-tutor-disclosure-seen-version';
 const WALK_PAGES = ['./visual-ink/page.js', './visual-ink/page-1a3.js', './guide-walk/page.js'].map((f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8'));
