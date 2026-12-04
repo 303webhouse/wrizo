@@ -265,7 +265,7 @@ await withHarness(async (app) => {
       const s = getComputedStyle(e), r = e.getBoundingClientRect(); if (r.width > 100) continue;
       const paint = [s.backgroundColor, s.backgroundImage === 'none' ? '' : s.backgroundImage.slice(0, 40), s.boxShadow === 'none' ? '' : s.boxShadow.slice(0, 40), s.backdropFilter && s.backdropFilter !== 'none' ? s.backdropFilter : ''];
       for (const q of ['::before', '::after']) { const p = getComputedStyle(e, q); if (p.content !== 'none') paint.push(q + ' ' + p.backgroundColor + ' ' + p.backgroundImage.slice(0, 30)); }
-      if (e.closest('.wz-strip-item')) continue;
+      if (e.closest('button[data-category]')) continue;
       if (paint.some((v) => v && !/rgba\\([^)]*,\\s*0\\)/.test(v))) found.set(String(e.getAttribute('class') || e.tagName).slice(0, 60), { box: [r.left, r.top, r.width, r.height].map(Math.round), paint });
     }
     return [...found]; })()`);

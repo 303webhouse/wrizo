@@ -18,8 +18,9 @@
 :root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-strip-section{ display:flex; flex-direction:column; align-items:flex-start; }
 :root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-strip-foot{ margin-top:auto; padding-top:18px; }
 
-/* the Pergola shadow is drawn once more on every panel (arbor2/pergola.ts); there is no panel here, so the second drawing would only darken a block over the room's own */
-:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip:has(> .wz-reorg-rail[data-pergola]) .arbor2-pagesh{ display:none; }
+/* the Pergola shadow is drawn once more on every panel (arbor2/pergola.ts); there is no panel here, so the second drawing would only darken a block over the room's own.
+   Read by the copy's data-bitmap mark: no sheet outside arbor-v2.css names a class of the mockup's (arbor2-1 F1) */
+:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip:has(> .wz-reorg-rail[data-pergola]) > [data-bitmap='true']{ display:none; }
 
 /* ONE DIAMOND: a 31 px square turned 45 degrees (44 px point to point). It takes 22 px of the column, so the next one shares its edge.
    The left column's middle stands 31 px from the rail's edge, the right column's 22 px further. */
@@ -48,8 +49,10 @@
   :root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-strip-item > .wz-strip-label{ width:1px; height:1px; clip-path:inset(50%); }
 }
 
-/* ...and while something she is using stands where they would be (reorg/ReorgRail.tsx: a pop-out, the Front menu), the names step aside the same way */
-:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola][data-names-away] .wz-strip-item > .wz-strip-label{ width:1px; height:1px; clip-path:inset(50%); }
+/* ...and while something she is using stands where they would be (reorg/ReorgRail.tsx: a pop-out, the Front menu; or the line for a Front menu that cannot be drawn,
+   components/Boundary.tsx), the names step aside the same way */
+:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola][data-names-away] .wz-strip-item > .wz-strip-label,
+:root:root[data-arbor2][data-theme='plateau'] .desk-frame-grid:has(> .desk-frame-stagecol > .desk-frame-stage > .wz-part-failed--front) .wz-strip.wz-reorg-rail[data-pergola] .wz-strip-item > .wz-strip-label{ width:1px; height:1px; clip-path:inset(50%); }
 
 /* HER PROJECT: the larger diamond (52 px point to point), its box the diamond's own face */
 :root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-reorg-where{ padding:0 0 10px; }
