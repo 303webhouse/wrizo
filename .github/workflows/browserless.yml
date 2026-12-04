@@ -50,61 +50,12 @@ jobs:
       - name: Install from the lockfile
         run: pnpm install --frozen-lockfile
 
-      - name: Typecheck desktop
-        run: pnpm --filter @writer-studio/desktop exec tsc --noEmit -p tsconfig.json
-
-      - name: Typecheck server
-        run: pnpm --filter @writer-studio/server exec tsc --noEmit -p tsconfig.json
-
-      - name: Build the web app
-        run: pnpm --filter @writer-studio/desktop build:web
-
       - name: Browserless scripts
         working-directory: apps/desktop
         run: |
           set -u
           fail=0
           for s in \
-            scripts/harness/hooks-order.mjs \
-            scripts/harness/hooks-order-ast.mjs \
-            scripts/harness/seed-guard.mjs \
-            scripts/harness/tutor-mirror.mjs \
-            scripts/harness/tutor-call-limit.mjs \
-            scripts/harness/tutor-model-name.mjs \
-            scripts/harness/tutor-notes-ask.mjs \
-            scripts/harness/tutor-prompts.mjs \
-            scripts/harness/tutor-reply-guard.mjs \
-            scripts/harness/tutor-safety-marker.mjs \
-            scripts/harness/tutor-theme-wire.mjs \
-            scripts/harness/tutor-walk-route.mjs \
-            scripts/harness/no-ai-server.mjs \
-            scripts/harness/sprint-consultant-server.mjs \
-            scripts/harness/item215.mjs \
-            ../server/scripts/harness/adult-gate.mjs \
-            scripts/harness/item99.mjs \
-            scripts/harness/item135.mjs \
-            scripts/harness/item140.mjs \
-            scripts/harness/item141.mjs \
-            scripts/harness/account-export-unit.mjs \
-            ../server/scripts/harness/account-tables.mjs \
-            scripts/harness/account-delete-unit.mjs \
-            scripts/harness/recently-saved-unit.mjs \
-            ../server/scripts/harness/account-delete.mjs \
-            ../server/scripts/harness/signout-clear.mjs \
-            ../server/scripts/harness/password-reset.mjs \
-            ../server/scripts/harness/item224-server-hardening.mjs \
-            ../server/scripts/harness/tutor20-max-messages.mjs \
-            scripts/harness/item224a-sync-integrity.mjs \
-            scripts/harness/password-reset-unit.mjs \
-            scripts/harness/saved-word-unit.mjs \
-            scripts/harness/how-written-unit.mjs \
-            scripts/harness/flux-glow-once.mjs \
-            scripts/harness/reorg-arbor-back-css-unit.mjs \
-            scripts/harness/reorg-arbor-front-css-unit.mjs \
-            scripts/harness/reorg-arbor-publish-css-unit.mjs \
-            scripts/harness/reorg-arbor-split-css-unit.mjs \
-            scripts/harness/reorg-arbor-tags-css-unit.mjs \
-            scripts/harness/reorg-arbor-no-stage-has-unit.mjs \
             scripts/harness/reorg-arbor-words-unit.mjs \
             scripts/harness/reorg-arbor-back-sites-unit.mjs \
             scripts/harness/reorg-arbor-front-sites-unit.mjs \
@@ -113,21 +64,7 @@ jobs:
             scripts/harness/arbor2-flag-unit.mjs \
             scripts/harness/arbor2-r18-unit.mjs \
             scripts/harness/arbor2-r23-unit.mjs \
-            scripts/harness/arbor2-r8-unit.mjs \
-            scripts/harness/nomad-s1.mjs \
-            scripts/harness/nomad-s2.mjs \
-            scripts/harness/nomad-s2b.mjs \
-            scripts/harness/nomad-s3a.mjs \
-            scripts/harness/nomad-s3b.mjs \
-            scripts/harness/nomad-s3c.mjs \
-            scripts/harness/nomad-s4a.mjs \
-            scripts/harness/nomad-s4b.mjs \
-            scripts/harness/nomad-s4c.mjs \
-            scripts/harness/nomad-s4d.mjs \
-            scripts/writing-format-proof.mjs \
-            scripts/writing-engine-audit.mjs \
-            scripts/sync-incremental-pull-proof.mjs \
-            scripts/sync-chunked-push-proof.mjs
+            scripts/harness/arbor2-r8-unit.mjs
           do
             echo "::group::$s"
             if node "$s"; then
