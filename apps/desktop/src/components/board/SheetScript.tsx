@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useDeskLexicon } from '../../store/deskLexicon';
 import { getJournalEntries, getProject, isAutoSet } from '../../store/persistence';
+import { UPPERCASE_TYPES } from '../../store/scriptMetrics';
 import { hasScriptWords, scriptElements, scriptSections } from '../../store/scriptWhole';
 import type { JournalEntry } from '../../types';
 import { itemTitle } from '../cascade/shared';
@@ -11,7 +12,15 @@ import { elementStyleStatic } from '../script/styles';
 export interface BesideScript { id: string; name: string; at: string; parts: JournalEntry[] }
 
 const latest = (parts: JournalEntry[]) => parts.reduce((at, e) => (e.updatedAt > at ? e.updatedAt : at), '');
-const looseName = (e: JournalEntry) => e.script?.title?.title?.trim() || scriptElements(e).find((el) => el.text.trim())?.text.trim().slice(0, 60) || itemTitle(e);
+// a loose one is named by its title page, else by its first line as the script sets it (a scene heading reads in capitals)
+const looseName = (e: JournalEntry) => {
+  const title = e.script?.title?.title?.trim();
+  if (title) return title;
+  const first = scriptElements(e).find((el) => el.text.trim());
+  if (!first) return itemTitle(e);
+  const line = first.text.trim().slice(0, 60);
+  return UPPERCASE_TYPES.has(first.t) ? line.toUpperCase() : line;
+};
 
 /** Her Scripts with words in them, the one changed last first. */
 export function besideScripts(): BesideScript[] {
