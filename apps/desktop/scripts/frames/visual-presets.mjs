@@ -47,7 +47,10 @@ export default {
   sheet: async (app) => {
     const made = await open(app, 'storyboard');
     const first = made.boxes.find((b) => b.sheet);
-    await app.evalJs(`(() => { const e = document.querySelector('.board-box[data-box-id="${first.id}"]'); e?.dispatchEvent(new MouseEvent('dblclick', { bubbles: true })); return !!e; })()`);
+    // a real pointer, twice: a scripted dblclick does not open a Sheet
+    const at = await app.evalJs(`(() => { const r = document.querySelector('.board-box[data-box-id="${first.id}"]')?.getBoundingClientRect(); return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; })()`);
+    for (const n of [1, 2]) for (const type of ['mousePressed', 'mouseReleased']) await app.cdp('Input.dispatchMouseEvent', { type, x: at.x, y: at.y, button: 'left', buttons: type === 'mousePressed' ? 1 : 0, clickCount: n, pointerType: 'mouse' });
     await sleep(1800);
+    console.log(`PRESET-FRAME sheet-open ${await app.evalJs("!!document.querySelector('.wz-sheet-pop')")}`);
   },
 };
