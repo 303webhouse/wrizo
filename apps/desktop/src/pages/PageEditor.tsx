@@ -989,7 +989,7 @@ function PageEditorView({ id }: { id: string }) {
           onGone={() => { setModeSeed(textRef.current); setLayout(null); }}
           onForward={() => { lastTypedAtRef.current = Date.now(); noteWrite(); warm.release(); noteSessionKeystroke(); }}
           onFocus={() => setFocused(true)}
-          onBlur={() => { setFocused(false); flush(); }}
+          onBlur={() => { setFocused(false); }}
         />
       ) : titleSheet ? (
         <TitlePageSheet
@@ -999,7 +999,7 @@ function PageEditorView({ id }: { id: string }) {
           onChange={onTextChange}
           onForward={() => { lastTypedAtRef.current = Date.now(); noteWrite(); warm.release(); noteSessionKeystroke(); }}
           onFocus={() => setFocused(true)}
-          onBlur={() => { setFocused(false); flush(); }}
+          onBlur={() => { setFocused(false); }}
         />
       ) : (
       <ForwardOnlyEditor
@@ -1015,7 +1015,7 @@ function PageEditorView({ id }: { id: string }) {
         onLensKey={applyLensKey}
         onForward={() => { lastTypedAtRef.current = Date.now(); noteWrite(); warm.release(); noteSessionKeystroke(); }}
         onFocus={() => setFocused(true)}
-        onBlur={() => { if (editorRef.current) inkCaretRef.current = getCaretOffset(editorRef.current) ?? inkCaretRef.current; setFocused(false); flush(); }}
+        onBlur={() => { if (editorRef.current) inkCaretRef.current = getCaretOffset(editorRef.current) ?? inkCaretRef.current; setFocused(false); }}
         placeholder=""
         ariaLabel="Page writing surface"
         ariaDescribedBy={ESC_HINT_ID}
