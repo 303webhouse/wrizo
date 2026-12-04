@@ -33,7 +33,7 @@ const MEASURE = `(() => {
   return { open: !!document.querySelector('.wz-sliver[data-open="true"]'), panel: R(panel), setup: R(setup), col: R(col), rail: R(strip), spill: spill.slice(0, 8), cut, names: panel.querySelectorAll('.wz-template-row').length };
 })()`;
 // the colour drawn at the foot of the window, right of the rail: the first painted ground under a point 3 px up, and under one 30 px up
-const FOOT = `(() => { const paint = (y) => { for (const e of document.elementsFromPoint(innerWidth * 0.97, y)) { const c = getComputedStyle(e).backgroundColor; if (c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent') return [c, e.tagName + '.' + String(e.getAttribute('class') || '').split(' ')[0]]; } return null; };
+const FOOT = `(() => { const paint = (y) => { for (const e of document.elementsFromPoint(innerWidth * 0.97, y)) { if (e.closest('.wz-mode-notice')) continue; const c = getComputedStyle(e).backgroundColor; if (c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent') return [c, e.tagName + '.' + String(e.getAttribute('class') || '').split(' ')[0]]; } return null; };
   const host = document.querySelector('.desk-frame-host'); return { low: paint(innerHeight - 3), up: paint(innerHeight - 30), h: innerHeight, scrollH: document.scrollingElement.scrollHeight, hostEnds: host ? Math.round(host.getBoundingClientRect().bottom) : null }; })()`;
 const foot = (label, f) => ok(`B1 [${label}]: the desk reaches the foot of the window in one colour, and the window does not scroll`, !!f.low && !!f.up && f.low[0] === f.up[0] && f.scrollH <= f.h, J(f));
 
