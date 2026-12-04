@@ -4,8 +4,11 @@
    Brass marks only her own choices: the mode she picked, the menu she opened. Checked by scripts/harness/visual-wood-top.mjs.
    ========================================================================================================================================== */
 
-/* THE TOP BAR'S ENDS ARE CUT at 45 degrees, like a pergola beam's. Only the two bottom corners go; anything that hangs below the middle of the bar is left whole. */
-:root[data-arbor2][data-theme='plateau'] .chrome-top.sprint-nav[data-reorg-top-row='true']{ clip-path:polygon(0 -100vh, 100% -100vh, 100% calc(100% - 14px), calc(100% - 14px) 100%, calc(100% - 14px) 200vh, 14px 200vh, 14px 100%, 0 calc(100% - 14px)); }
+/* THE TOP BAR'S ENDS ARE CUT at 45 degrees, like a pergola beam's. Only the two 14 px corner triangles are taken out (an even-odd shape: everything round the bar,
+   with the two triangles as holes), so nothing that hangs below the bar or past its ends (the back box's card, a menu, Search's note) is ever cut. */
+:root[data-arbor2][data-theme='plateau'] .chrome-top.sprint-nav[data-reorg-top-row='true']{ clip-path:polygon(evenodd, -100vw -100vh, 200vw -100vh, 200vw 200vh, -100vw 200vh, -100vw -100vh,
+  0 calc(100% - 14px), 14px 100%, 0 100%, 0 calc(100% - 14px), -100vw -100vh,
+  100% calc(100% - 14px), 100% 100%, calc(100% - 14px) 100%, 100% calc(100% - 14px), -100vw -100vh); }
 
 /* THE WRITING MODES HAVE NO BOX: plain words, the open one bright, and one brass "/" at the crosscut's angle about 14 px left of it. */
 :root[data-arbor2][data-theme='plateau'] .reorg-top .desk-mode-tab[aria-selected='true']{ position:relative; background:transparent; border-color:transparent; color:#FFF4DA; -webkit-text-fill-color:#FFF4DA; }
