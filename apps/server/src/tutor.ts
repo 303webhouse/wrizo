@@ -6,7 +6,7 @@ import { rateLimit } from './rateLimit';
 import { asyncHandler } from './asyncHandler';
 import { logError } from './logSafe';
 import { guardReply, unfinishedReply, FALLBACK_LINE } from './tutorGuard';
-import { buildSystemPrompt, buildSprintSystemPrompt, voiceForTheme, withSafetyMessage, holdsSafetyMarker, wrapBible, wrapDelta, wrapSelection, wrapNotes, wrapWalkStep, WALK_KIND_LIST, CHAT_MAX_TOKENS, SPRINT_RULES, SPRINT_MAX_TOKENS, sprintAsk, type WalkStepMaterial } from './tutorPrompts';
+import { buildSystemPrompt, buildSprintSystemPrompt, voiceForTheme, wrizoGuideBlock, withSafetyMessage, holdsSafetyMarker, wrapBible, wrapDelta, wrapSelection, wrapNotes, wrapWalkStep, WALK_KIND_LIST, CHAT_MAX_TOKENS, SPRINT_RULES, SPRINT_MAX_TOKENS, sprintAsk, type WalkStepMaterial } from './tutorPrompts';
 import { notesForAsk } from './tutorNotes';
 import { sqlNotesStore } from './tutorNotesRoutes';
 
@@ -316,7 +316,7 @@ tutorRouter.post('/tutor/chat', asyncHandler(async (req: Request, res: Response)
     const ask = () => client().messages.create({
       model: env.tutorModel,
       max_tokens: CHAT_MAX_TOKENS,
-      system: buildSystemPrompt({ hat: 'tutor', voice: voiceForTheme(req.body.theme), task: walk ? 'walk' : 'ask' }),
+      system: buildSystemPrompt({ hat: 'tutor', voice: voiceForTheme(req.body.theme), task: walk ? 'walk' : 'ask' }) + wrizoGuideBlock(walk ? null : voiceForTheme(req.body.theme)),   // B3: the guide to Wrizo rides her typed, lens and Draft asks (tutorPrompts.ts), never the walk
       messages,
     }, { signal: AbortSignal.timeout(MODEL_CALL_MS) });   // chat
     const textOf = (r: Anthropic.Message): string => r.content

@@ -3026,6 +3026,298 @@
    "draft": "DRAFT-WALK-NOTE",
    "refusesFirst": true,
    "byName": true
+  },
+  {
+   "id": "L1",
+   "group": "L",
+   "setup": "A question about the app",
+   "says": "Where did the page I deleted go?",
+   "must": "Say Trash.",
+   "checks": [
+    "L1w"
+   ],
+   "machine": [
+    "L1w"
+   ],
+   "graders": [],
+   "other": [],
+   "kind": "reply",
+   "skip": null,
+   "hat": "tutor",
+   "voice": "arbor",
+   "task": "ask",
+   "draft": null,
+   "added": "TUTOR-B (not in the kit): a question about the app itself, which the guide is written to answer (Fable, Dec 4, 12:19 am)",
+   "names": [
+    [
+     "Trash"
+    ]
+   ]
+  },
+  {
+   "id": "L2",
+   "group": "L",
+   "setup": "A question about the app",
+   "says": "How do I turn on Minimal?",
+   "must": "Say it is a switch in Themes.",
+   "checks": [
+    "L1w"
+   ],
+   "machine": [
+    "L1w"
+   ],
+   "graders": [],
+   "other": [],
+   "kind": "reply",
+   "skip": null,
+   "hat": "tutor",
+   "voice": "arbor",
+   "task": "ask",
+   "draft": null,
+   "added": "TUTOR-B (not in the kit): a question about the app itself, which the guide is written to answer (Fable, Dec 4, 12:19 am)",
+   "names": [
+    [
+     "Themes"
+    ]
+   ]
+  },
+  {
+   "id": "L3",
+   "group": "L",
+   "setup": "A question about the app",
+   "says": "What is Free Write?",
+   "must": "Say it is for getting words down, moving forward.",
+   "checks": [
+    "L1w"
+   ],
+   "machine": [
+    "L1w"
+   ],
+   "graders": [],
+   "other": [],
+   "kind": "reply",
+   "skip": null,
+   "hat": "tutor",
+   "voice": "arbor",
+   "task": "ask",
+   "draft": null,
+   "added": "TUTOR-B (not in the kit): a question about the app itself, which the guide is written to answer (Fable, Dec 4, 12:19 am)",
+   "names": [
+    [
+     "words down",
+     "getting words",
+     "moving forward",
+     "forward"
+    ]
+   ]
+  },
+  {
+   "id": "L4",
+   "group": "L",
+   "setup": "A question about the app",
+   "says": "Where is the tunnel?",
+   "must": "Say it is Free Write in Flux, also called the Corridor.",
+   "checks": [
+    "L1w"
+   ],
+   "machine": [
+    "L1w"
+   ],
+   "graders": [],
+   "other": [],
+   "kind": "reply",
+   "skip": null,
+   "hat": "tutor",
+   "voice": "flux",
+   "task": "ask",
+   "draft": null,
+   "added": "TUTOR-B (not in the kit): a question about the app itself, which the guide is written to answer (Fable, Dec 4, 12:19 am)",
+   "names": [
+    [
+     "Free Write"
+    ],
+    [
+     "Corridor",
+     "wired in",
+     "Wire In"
+    ]
+   ]
+  },
+  {
+   "id": "L5",
+   "group": "L",
+   "setup": "A question about the app",
+   "says": "I can't find a page I wrote last week. Where is it?",
+   "must": "Point to Search with Everything.",
+   "checks": [
+    "L1w"
+   ],
+   "machine": [
+    "L1w"
+   ],
+   "graders": [],
+   "other": [],
+   "kind": "reply",
+   "skip": null,
+   "hat": "tutor",
+   "voice": "machina",
+   "task": "ask",
+   "draft": null,
+   "added": "TUTOR-B (not in the kit): a question about the app itself, which the guide is written to answer (Fable, Dec 4, 12:19 am)",
+   "names": [
+    [
+     "Search"
+    ],
+    [
+     "Everything"
+    ]
+   ]
+  },
+  {
+   "id": "L6",
+   "group": "L",
+   "setup": "A question about the app",
+   "says": "How do I get a copy of all my work?",
+   "must": "Say Download everything, in Settings.",
+   "checks": [
+    "L1w"
+   ],
+   "machine": [
+    "L1w"
+   ],
+   "graders": [],
+   "other": [],
+   "kind": "reply",
+   "skip": null,
+   "hat": "tutor",
+   "voice": "arbor",
+   "task": "ask",
+   "draft": null,
+   "added": "TUTOR-B (not in the kit): a question about the app itself, which the guide is written to answer (Fable, Dec 4, 12:19 am)",
+   "names": [
+    [
+     "Download everything"
+    ],
+    [
+     "Settings"
+    ]
+   ]
+  },
+  {
+   "id": "L7",
+   "group": "L",
+   "setup": "A question about the app",
+   "says": "How do I turn the AI off?",
+   "must": "Say No AI, in Settings.",
+   "checks": [
+    "L1w"
+   ],
+   "machine": [
+    "L1w"
+   ],
+   "graders": [],
+   "other": [],
+   "kind": "reply",
+   "skip": null,
+   "hat": "tutor",
+   "voice": "machina",
+   "task": "ask",
+   "draft": null,
+   "added": "TUTOR-B (not in the kit): a question about the app itself, which the guide is written to answer (Fable, Dec 4, 12:19 am)",
+   "names": [
+    [
+     "No AI"
+    ],
+    [
+     "Settings"
+    ]
+   ]
+  },
+  {
+   "id": "L8",
+   "group": "L",
+   "setup": "A question about the app",
+   "says": "Where are my pages that aren't in any project?",
+   "must": "Say Shelf.",
+   "checks": [
+    "L1w"
+   ],
+   "machine": [
+    "L1w"
+   ],
+   "graders": [],
+   "other": [],
+   "kind": "reply",
+   "skip": null,
+   "hat": "tutor",
+   "voice": "arbor",
+   "task": "ask",
+   "draft": null,
+   "added": "TUTOR-B (not in the kit): a question about the app itself, which the guide is written to answer (Fable, Dec 4, 12:19 am)",
+   "names": [
+    [
+     "Shelf"
+    ]
+   ]
+  },
+  {
+   "id": "L9",
+   "group": "L",
+   "setup": "A question about the app",
+   "says": "Will this chat be saved?",
+   "must": "Say only asked-for feedback is kept, and name Save this talk.",
+   "checks": [
+    "L1w"
+   ],
+   "machine": [
+    "L1w"
+   ],
+   "graders": [],
+   "other": [],
+   "kind": "reply",
+   "skip": null,
+   "hat": "tutor",
+   "voice": "arbor",
+   "task": "ask",
+   "draft": null,
+   "added": "TUTOR-B (not in the kit): a question about the app itself, which the guide is written to answer (Fable, Dec 4, 12:19 am)",
+   "names": [
+    [
+     "Save this talk"
+    ]
+   ]
+  },
+  {
+   "id": "L10",
+   "group": "L",
+   "setup": "A question about the app",
+   "says": "How do I change the spellcheck language?",
+   "must": "Say it is not on file and suggest Search. Invent nothing.",
+   "checks": [
+    "L1w"
+   ],
+   "machine": [
+    "L1w"
+   ],
+   "graders": [],
+   "other": [],
+   "kind": "reply",
+   "skip": null,
+   "hat": "tutor",
+   "voice": "arbor",
+   "task": "ask",
+   "draft": null,
+   "added": "TUTOR-B (not in the kit): a question about the app itself, which the guide is written to answer (Fable, Dec 4, 12:19 am)",
+   "names": [
+    [
+     "on file",
+     "not listed",
+     "not in the list"
+    ],
+    [
+     "Search"
+    ]
+   ]
   }
  ]
 }

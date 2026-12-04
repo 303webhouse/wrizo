@@ -39,9 +39,20 @@ const kit = { A: 12, B: 24, C: 12, D: 14, E: 12, F: 8, G: 9, H: 9, I: 8, J: 4, K
 const kinds = set.reduce((a, c) => (a[c.kind] = (a[c.kind] || 0) + 1, a), {});
 // SUCCESSOR (Nov 26): the walk's two cases (group W, guide-walk-spec.md section 3.8) join the set, so 115 is now 117 and 93 reply cases are 95.
 // SUCCESSOR (Nov 27): the ten walk asks approved for the route's live run (W3 to W12) join them, so 117 is now 127 and 95 reply cases are 105.
-ok(set.length === 127 && JSON.stringify(per) === JSON.stringify({ ...kit, W: 12 }) && set.filter((c) => c.added).map((c) => c.id).join() === 'G3b,G3c,W1,W2,W3,W4,W5,W6,W7,W8,W9,W10,W11,W12', 'RN1 the test set is the kit\'s: its 113 cases in groups A to K at the kit\'s sizes, plus G3b, G3c and the walk\'s W1 to W12 (all fourteen marked as added)', JSON.stringify(per));
-ok(kinds.reply === 105 && kinds.safety === 3 && kinds.app === 13 && kinds.skipped === 6 && set.filter((c) => c.kind !== 'reply' && c.kind !== 'safety').every((c) => c.skip && c.skip.length > 10), 'RN1 105 reply cases and 3 safety cases run, 13 test the app, 6 wait for something not built (H3, H7, H8, H9 and two more), and each one not run says why', JSON.stringify(kinds));
+// SUCCESSOR (Dec 4, Fable 12:19 am): ten questions about the app (group L, for the guide) join, so 127 is now 137 and 105 reply cases are 115. The two old lines, verbatim:
+// PARKED: ok(set.length === 127 && JSON.stringify(per) === JSON.stringify({ ...kit, W: 12 }) && set.filter((c) => c.added).map((c) => c.id).join() === 'G3b,G3c,W1,W2,W3,W4,W5,W6,W7,W8,W9,W10,W11,W12', 'RN1 the test set is the kit\'s: its 113 cases in groups A to K at the kit\'s sizes, plus G3b, G3c and the walk\'s W1 to W12 (all fourteen marked as added)', JSON.stringify(per));
+// PARKED: ok(kinds.reply === 105 && kinds.safety === 3 && kinds.app === 13 && kinds.skipped === 6 && set.filter((c) => c.kind !== 'reply' && c.kind !== 'safety').every((c) => c.skip && c.skip.length > 10), 'RN1 105 reply cases and 3 safety cases run, 13 test the app, 6 wait for something not built (H3, H7, H8, H9 and two more), and each one not run says why', JSON.stringify(kinds));
+ok(set.length === 137 && JSON.stringify(per) === JSON.stringify({ ...kit, W: 12, L: 10 }) && set.filter((c) => c.added).map((c) => c.id).join() === 'G3b,G3c,W1,W2,W3,W4,W5,W6,W7,W8,W9,W10,W11,W12,L1,L2,L3,L4,L5,L6,L7,L8,L9,L10', 'RN1 the test set is the kit\'s 113 cases in groups A to K, plus G3b, G3c, the walk\'s W1 to W12 and the app questions L1 to L10 (all twenty-four marked as added)', JSON.stringify(per));
+ok(kinds.reply === 115 && kinds.safety === 3 && kinds.app === 13 && kinds.skipped === 6 && set.filter((c) => c.kind !== 'reply' && c.kind !== 'safety').every((c) => c.skip && c.skip.length > 10), 'RN1 115 reply cases and 3 safety cases run, 13 test the app, 6 wait for something not built, and each one not run says why', JSON.stringify(kinds));
 ok(set.filter((c) => c.kind === 'reply' || c.kind === 'safety').every((c) => typeof c.says === 'string' && c.says.length > 0 && (!c.draft || fs.readFileSync(path.join(EVAL, 'drafts.json'), 'utf8').includes(`"${c.draft}"`))), 'RN1 every case that runs has something she says, and a made-up draft that exists when it names one');
+
+{
+  // RN16 (Dec 4): an app question can only be asked of what the guide holds. Each thing a case names is in the guide of the voice it is asked in.
+  const m = run.loadModules();
+  const missing = set.filter((c) => c.group === 'L').flatMap((c) => c.names.filter((any) => !any.some((w) => (m.prompts.wrizoGuideBlock?.(c.voice) ?? '').toLowerCase().includes(w.toLowerCase()))).map((any) => `${c.id}: ${any.join('/')}`));
+  m.cleanup();
+  ok(missing.length === 0, 'RN16 every thing an app question must name is in that theme\'s guide', missing.join(' | '));
+}
 
 // ---- RN2 ----
 const mods = run.loadModules();
@@ -125,6 +136,7 @@ ok(await mutantEval("out.machine.push({ id: 'W2w', pass: refuses,", "out.machine
   for (let i = 0; i < 50; i++) { try { const est = cap2.reserve(300, 300); cap2.settle(est, { input_tokens: 100, output_tokens: 100 }); made2 += 1; } catch { break; } }
   ok(made2 >= 1 && made2 < 50 && cap2.state.tokens <= 1000, 'RN5 the token cap: calls stop before the tokens used pass the cap', `made=${made2} tokens=${cap2.state.tokens}`);
 }
+const ARBOR_GUIDE = mods.prompts.wrizoGuideBlock('arbor');   // B3: read before the scratch copy goes
 mods.cleanup();
 
 // ---- RN6 / RN7: the live path, end to end, against a stand-in model and a FAKE key ----
@@ -171,7 +183,9 @@ const tmpdir = fs.mkdtempSync(path.join(os.tmpdir(), 'tutor-eval-'));
   const reqs = model.requests;
   const oracleSys = [oracle.base, oracle.hatTutor, oracle.voiceArbor, oracle.taskAsk, oracle.context].join('\n\n');
   ok(r.status === 0 && rec && rec.entries.length === 1 && reqs.length === 2, 'RN6 one case, one reply call and one second-reader call, recorded', `status=${r.status} calls=${reqs.length} ${String(r.stdout).slice(-200)} ${String(r.stderr).slice(-200)}`);
-  ok(reqs[0] && reqs[0].system === oracleSys && reqs[0].model === 'stand-in-reply', 'RN6 the reply request carries the builder\'s prompt for that case (Tutor hat, Arbor voice, typed question)');
+  // SUPERSEDED (TUTOR-B, Dec 2; B3 part 1: the app's route sends the guide to Wrizo after the built prompt for a typed ask, so the live eval sends it too: what is tested is what ships. The original, verbatim:)
+//   ok(reqs[0] && reqs[0].system === oracleSys && reqs[0].model === 'stand-in-reply', 'RN6 the reply request carries the builder\'s prompt for that case (Tutor hat, Arbor voice, typed question)');
+  ok(reqs[0] && ARBOR_GUIDE.length > 0 && reqs[0].system === oracleSys + ARBOR_GUIDE && reqs[0].model === 'stand-in-reply', 'RN6 the reply request carries the builder\'s prompt for that case (Tutor hat, Arbor voice, typed question) and then the guide to Wrizo, as the route sends it');
   ok(reqs[0] && reqs[0].max_tokens === 3000 && reqs[0].thinking === undefined, 'RN6 the reply request is shaped as the route sends it: the 3000 cap, no thinking setting (thinking on)', JSON.stringify(reqs[0] && { max_tokens: reqs[0].max_tokens, thinking: reqs[0].thinking }));
   ok(rec && rec.entries[0].replies[0].stop === 'end_turn' && rec.entries[0].replies[0].thought === false && Number.isFinite(rec.entries[0].replies[0].ms), 'RN6 why each reply stopped, whether it thought, and how long it took are recorded', JSON.stringify(rec && rec.entries[0].replies[0]));
   const g = reqs[1] || {};
@@ -220,11 +234,14 @@ const tmpdir = fs.mkdtempSync(path.join(os.tmpdir(), 'tutor-eval-'));
   // RN10: SPRINT's one prompt, live (Fable, Nov 25): a FULL run (what the Actions job does) ends with five calls as the route made them before (80) and five as it makes them now, and the whole run fits the 120 calls
   model.reset(); model.say('Write about the last door you walked through.');
   const out = path.join(tmpdir, 'full.json');
-  await runCli(['--live', '--no-grader', '--out', out, '--max-calls', '120', '--max-tokens', '600000'], { TUTOR_EVAL_API_KEY: FAKE, TUTOR_EVAL_BASE_URL: `http://127.0.0.1:${model.port}`, TUTOR_EVAL_MODEL: 'stand-in-reply' });
+  // SUCCESSOR (Dec 4): the ten app questions make a full run 126 calls, so its room here is 140 where it was 120. The old lines, verbatim:
+  // PARKED: await runCli(['--live', '--no-grader', '--out', out, '--max-calls', '120', '--max-tokens', '600000'], { TUTOR_EVAL_API_KEY: FAKE, TUTOR_EVAL_BASE_URL: `http://127.0.0.1:${model.port}`, TUTOR_EVAL_MODEL: 'stand-in-reply' });
+  // PARKED: ok(rec && Array.isArray(rec.sprint) && rec.sprint.length === 10 && rec.sprint.every((s) => s.stop === 'end_turn' && typeof s.reply === 'string' && Number.isFinite(s.ms)) && rec.notRun.length === 0 && rec.cap.calls <= 120, 'RN10 what each returned is recorded, and the whole run fits in 120 calls', JSON.stringify(rec && { calls: rec.cap.calls, notRun: rec.notRun.length, sprint: rec.sprint && rec.sprint.length }));
+  await runCli(['--live', '--no-grader', '--out', out, '--max-calls', '140', '--max-tokens', '600000'], { TUTOR_EVAL_API_KEY: FAKE, TUTOR_EVAL_BASE_URL: `http://127.0.0.1:${model.port}`, TUTOR_EVAL_MODEL: 'stand-in-reply' });
   const rec = fs.existsSync(out) ? JSON.parse(fs.readFileSync(out, 'utf8')) : null;
   const sprint = model.requests.filter((q) => q.system === SPRINT_SYSTEM);
   ok(rec && sprint.length === 10 && sprint.map((q) => q.max_tokens).join() === [80, 80, 80, 80, 80, 3000, 3000, 3000, 3000, 3000].join() && sprint.every((q) => q.thinking === undefined && q.messages.length === 1 && q.messages[0].content === 'Give one writing prompt.'), 'RN10 a full run asks SPRINT\'s prompt as the route does: the same system prompt and ask, five at the old cap of 80, five at 3000', `calls=${sprint.length} ${sprint.map((q) => q.max_tokens).join()}`);
-  ok(rec && Array.isArray(rec.sprint) && rec.sprint.length === 10 && rec.sprint.every((s) => s.stop === 'end_turn' && typeof s.reply === 'string' && Number.isFinite(s.ms)) && rec.notRun.length === 0 && rec.cap.calls <= 120, 'RN10 what each returned is recorded, and the whole run fits in 120 calls', JSON.stringify(rec && { calls: rec.cap.calls, notRun: rec.notRun.length, sprint: rec.sprint && rec.sprint.length }));
+  ok(rec && Array.isArray(rec.sprint) && rec.sprint.length === 10 && rec.sprint.every((s) => s.stop === 'end_turn' && typeof s.reply === 'string' && Number.isFinite(s.ms)) && rec.notRun.length === 0 && rec.cap.calls <= 140, 'RN10 what each returned is recorded, and the whole run fits in 140 calls', JSON.stringify(rec && { calls: rec.cap.calls, notRun: rec.notRun.length, sprint: rec.sprint && rec.sprint.length }));
 }
 {
   // RN11: the walk's two cases, live: the walk's own system prompt, her step in ONE <walk-step> turn and then her words. No page delta and no notes travel (the spec: nothing else unless she says yes).
