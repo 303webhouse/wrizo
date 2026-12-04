@@ -19,12 +19,14 @@ export function mountChrome(root: HTMLElement): void {
     }
     const lifted = parseFloat(getComputedStyle(root).getPropertyValue('--arbor2-bar-lift')) || 0;
     const r = bar.getBoundingClientRect();
-    const lift = Math.max(0, Math.round((r.top + lifted) * 10) / 10);
+    // no lift while the corner holds words instead of the "..." (under 1100 px): drawn at the window's top, the bar would pass under them
+    const laid = Math.round((r.top + lifted) * 10) / 10;
+    const lift = document.querySelector('[data-corner-inline]') ? 0 : Math.max(0, laid);
     const glyph = document.querySelector<HTMLElement>('.gh-corner-glyph');
     const gh = glyph ? glyph.getBoundingClientRect().height || 30 : 30;
     const top = Math.max(0, (r.height - gh) / 2);
     const right = Math.max(0, innerWidth - r.right + INSET);
-    const bottom = Math.round(r.height * 10) / 10;
+    const bottom = Math.round((r.height + Math.max(0, laid - lift)) * 10) / 10;
     const key = `${lift}|${top}|${right}|${bottom}`;
     if (key === last) return;
     last = key;
