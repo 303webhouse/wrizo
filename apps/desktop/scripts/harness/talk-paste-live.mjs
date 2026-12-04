@@ -87,11 +87,12 @@ const pasteIntoPage = async (app) => {
   return pageText(app);
 };
 
+// the version 5 seed: she has already agreed to the Tutor's first-ask line (tutor/25-agree), which would otherwise hold her Send; harmless without it
 async function perTheme(app, theme, name) {
   const tag = ` [${name}]`;
   unreached = [];
   await app.goto('/');
-  await app.evalJs("localStorage.clear(); localStorage.setItem('wrizo-first-run-complete', '1'); localStorage.setItem('wrizo-tutor-disclosure-seen', '1')");
+  await app.evalJs("localStorage.clear(); localStorage.setItem('wrizo-first-run-complete', '1'); localStorage.setItem('wrizo-tutor-disclosure-seen', '1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version', '5')");
   await app.reload();
   await until(app, "!!document.querySelector('.wz-arrival')", 'Desk');
   await app.emulateDpr(1, 1366, 768);
