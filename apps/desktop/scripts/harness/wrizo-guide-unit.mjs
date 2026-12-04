@@ -71,6 +71,13 @@ ok(Object.values(guide).every((g) => g.length <= 3600), 'WG7 each theme\'s guide
 
 ok(Object.values(guide).every((g) => g.split('\n').some((l) => l.startsWith('- Minimal') && l.includes('Themes'))), 'WG10 each guide says where Minimal is: a switch in Themes');
 
+{
+  // WG11 (Fable, Dec 4, 1:26 am): the top Search looks only through her writing (reorg/search/searchFind.ts), so the guide must not send her there for a setting or a how.
+  const LINE = 'If it is not here, say it is not on file. Search looks only through her writing: never offer it to find a setting or how to do a thing.';
+  const bad = Object.entries(guide).filter(([, g]) => !g.includes(LINE) || /suggest the app's search/i.test(g)).map(([k]) => k);
+  ok(bad.length === 0 && src.split('Search looks only through her writing').length - 1 === 3, 'WG11 each guide says Search looks only through her writing and never offers it to find a setting, in the built and the committed guide', bad.join(' '));
+}
+
 // ---- the real route, a stand-in model ----
 const evalDir = path.join(SCRIPTS, '..', '..', 'server', 'scripts', 'tutor-eval');
 const { startStandInModel } = await import(pathToFileURL(path.join(evalDir, 'stand-in-model.mjs')).href);
