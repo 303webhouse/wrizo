@@ -1,0 +1,15 @@
+﻿time: 2026-12-04T21:28:37Z branch: train-l46-1 head: cc391746aa745647ebf1a1570b481dbf54d40088 origin: cc391746aa745647ebf1a1570b481dbf54d40088 tracked changes: 0 box grant file: False
+healthz before: 200
+bundle built: index-DMvaGVnS.js  live: index-8zg8Bg4I.js
+Recent Deployments
+  258b7847-c636-426b-ab24-1b1f6d2cefb9 | SUCCESS | 2026-12-04 12:02:37 -07:00
+  fe7ea9a4-5018-4b5d-aa17-ebca3722d9d4 | REMOVED | 2026-12-04 09:12:54 -07:00
+  9ff8cc3c-2fdb-4289-ba91-5a7d856a13d0 | REMOVED | 2026-12-04 06:21:44 -07:00
+smoke against live before deploy:
+ok   POST /auth/login  -> 200 (expected 200)
+ok   GET  /auth/me  -> 200 (expected 200)
+ok   POST /api/sync (pull only)  -> 200 (expected 200)
+ok   POST /auth/logout  -> 204 (expected 204)
+ok   GET  /auth/me (after logout, jar)  -> 401 (expected 401)
+ok   GET  /auth/me (pre-logout cookie replayed)  -> 401 (expected 401)
+SMOKE: PASS (6/6)

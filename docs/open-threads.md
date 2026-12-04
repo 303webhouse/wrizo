@@ -4876,3 +4876,12 @@ Evidence: `docs/evidence/box-logs/arbor-turn4-82f4bed2/` (the turn log with the 
 **A rule from now (Fable, 11:41 am):** a check that opens Arbor chooses its room and reads back the room the page wears. Nothing is an allowed red; the three flaky files are strict.
 **Open:** `CONTACT_EMAIL` is not set in Railway (Nick types it). FIX counts the checks that leave Arbor's room to the clock. VISUAL-B's eraser ring (Nick, 11:28 am) missed this train: L46.
 **Not tried:** by Nick on the live site. Evidence: `docs/evidence/box-logs/deploy-train-l45-b12a12d73/`, `docs/evidence/pair-l45/`.
+
+## (367) TRAIN L46 IS LIVE: `git cc391746a (train-l46-1) · railway 398e5eb8-ec4c-4063-95af-1a28a8ade239`, bundle `index-DMvaGVnS`, smoke PASS 6/6, served files identical to the tested build — 2026-12-04T21:29Z / Dec 4, 2:29 pm MT (chat 1)
+
+**Healthz + bundle + smoke for Fable:** healthz 200; live bundle `index-DMvaGVnS`; 469 served files against the build, 0 differ; `smoke-login.mjs` PASS 6/6. Boot log: `[migrate] done: nothing new`, then the server listens. No server change. Roll-back: L45 `b12a12d73` / `258b7847`.
+**What is in it:** VISUAL-B's eraser ring `21ba210f7` (Nick's bug of 11:28 am: the ring stayed behind once she began erasing). It follows the eraser now; the landing dot is hidden for the length of a stroke.
+**The tests:** pair 47408170897 on the live head, 10 shards, CLEAN: 753/753 default, 753/753 parked. Browserless 47408175825, `c13-standing` 11/11, tsc, the browser-free sweep clean.
+**Box:** `splash.mjs` on NOMAD's `215215519`, both legs PASS 90/90 (21:13 to 21:15 UTC).
+**Open:** `CONTACT_EMAIL` is not set in Railway (Nick types it). A real pen's eraser end is not proven by any check: Nick is asked to try it.
+**Not tried:** by Nick on the live site. Evidence: `docs/evidence/box-logs/deploy-train-l46-cc391746a/`, `docs/evidence/pair-l46/`, `docs/evidence/box-turn-splash/`.
