@@ -1,0 +1,51 @@
+import { useMemo, useState } from 'react';
+import { useDeskLexicon } from '../../store/deskLexicon';
+import { getJournalEntries, getProject, isAutoSet } from '../../store/persistence';
+import { hasScriptWords, scriptElements, scriptSections } from '../../store/scriptWhole';
+import type { JournalEntry } from '../../types';
+import { itemTitle } from '../cascade/shared';
+import { elementStyleStatic } from '../script/styles';
+
+// VISUAL 2.6 - A SCRIPT BESIDE A SHEET, to read while she draws (Fable, Dec 3, 4:19 pm: "Read only. The choice is not saved."). It reads the store and writes nothing.
+// One entry in the list is one Script: a Project's screenplay Sections together (as its pages and PDF count them), or a loose one by itself.
+export interface BesideScript { id: string; name: string; at: string; parts: JournalEntry[] }
+
+const latest = (parts: JournalEntry[]) => parts.reduce((at, e) => (e.updatedAt > at ? e.updatedAt : at), '');
+const looseName = (e: JournalEntry) => e.script?.title?.title?.trim() || scriptElements(e).find((el) => el.text.trim())?.text.trim().slice(0, 60) || itemTitle(e);
+
+/** Her Scripts with words in them, the one changed last first. */
+export function besideScripts(): BesideScript[] {
+  const found = new Map<string, BesideScript>();
+  for (const e of getJournalEntries()) {
+    if (e.deletedAt || e.pageType !== 'script' || !hasScriptWords(e)) continue;
+    const project = e.projectId ? getProject(e.projectId) : null;
+    const whole = project && !isAutoSet(project) ? project : null;
+    const id = whole ? whole.id : e.id;
+    if (found.has(id)) continue;
+    const parts = whole ? scriptSections(whole.id).filter(hasScriptWords) : [e];
+    found.set(id, { id, name: whole ? whole.title : looseName(e), at: latest(parts), parts });
+  }
+  return [...found.values()].sort((a, b) => b.at.localeCompare(a.at));
+}
+
+export function SheetScript({ scripts }: { scripts: BesideScript[] }) {
+  const { t } = useDeskLexicon();
+  const [picked, setPicked] = useState<string | null>(null);
+  const shown = scripts.find((s) => s.id === picked) ?? scripts[0];
+  const lines = useMemo(() => (shown ? shown.parts.flatMap(scriptElements) : []), [shown]);
+  return (
+    <aside className="wz-sheet-script" aria-label={t('doorScript')}>
+      {scripts.length > 1 && (
+        <div className="wz-sheet-script-list">
+          {scripts.map((s) => (
+            <button key={s.id} type="button" className="mode-tbtn" aria-pressed={s.id === shown?.id} onClick={() => setPicked(s.id)}>{s.name}</button>
+          ))}
+        </div>
+      )}
+      {/* her words as the screenplay sets them, and nothing to type in; focusable so the arrow keys can scroll it */}
+      <div className="wz-sheet-script-text" tabIndex={0} key={shown?.id}>
+        {lines.map((el, i) => <div key={i} className="script-el" data-type={el.t} style={{ ...elementStyleStatic(el.t), cursor: 'auto' }}>{el.text}</div>)}
+      </div>
+    </aside>
+  );
+}

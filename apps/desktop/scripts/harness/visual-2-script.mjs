@@ -9,6 +9,8 @@
 //   S7  in a 1100 x 700 window the column, the Sheet and the tools are all whole and none lies over another
 //   S8  the choice is not saved: closed and opened again, the Sheet is as it was before, and showing the Script wrote nothing
 //   S9  Escape closes the Sheet with the column out
+//   S10 the words on "Script" and on each name can be read on their ground, and the chosen one looks chosen
+//   S11 by Tab she reaches the Script's words (to scroll them with her keys), and Tab stays in the Sheet
 // THE REAL APP, a real mouse and real key events. Run: node scripts/harness/visual-2-script.mjs   (from apps/desktop; dist-web built)
 import fs from 'node:fs';
 process.env.WS_REORG = '1';
@@ -35,6 +37,14 @@ const STATE = `(() => { const box = (s) => { const e = document.querySelector(s)
   return { door: door ? { word: door.textContent.trim(), on: door.getAttribute('aria-pressed') } : null, column: box('${COLUMN}'), sheet: box('.wz-sheet-main'), tools: box('.wz-sheet-tools'), draw: box('.wz-sheet-draw'),
     names: col ? [...col.querySelectorAll('.wz-sheet-script-list button')].map((b) => [b.textContent.trim(), b.getAttribute('aria-pressed')]) : [], lines,
     editable: col ? col.querySelectorAll('[contenteditable]:not([contenteditable="false"]), textarea, input').length : 0, view: [innerWidth, innerHeight] }; })()`;
+// each button's words against what is painted behind them (WCAG's ratio), and how it is drawn
+const LOOK = `(() => { const c = document.createElement('canvas'); c.width = c.height = 1; const g = c.getContext('2d', { willReadFrequently: true });
+  const rgba = (v) => { g.clearRect(0, 0, 1, 1); g.fillStyle = '#000'; g.fillStyle = v; g.fillRect(0, 0, 1, 1); return [...g.getImageData(0, 0, 1, 1).data]; };
+  const lum = ([r, gg, b]) => { const f = (n) => { n /= 255; return n <= 0.03928 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(gg) + 0.0722 * f(b); };
+  return [...document.querySelectorAll('${DOOR}, ${COLUMN} .wz-sheet-script-list button')].map((e) => {
+    let ground = null; for (let n = e; n && !ground; n = n.parentElement) { const v = rgba(getComputedStyle(n).backgroundColor); if (v[3] > 200) ground = v; }
+    const s = getComputedStyle(e), ink = rgba(s.color), a = lum(ink), b = lum(ground || [255, 255, 255]);
+    return { word: e.textContent.trim().slice(0, 20), on: e.getAttribute('aria-pressed'), ratio: Math.round((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) * 10) / 10, drawn: s.color + ' | ' + s.borderTopColor }; }); })()`;
 const apart = (a, b) => !!a && !!b && (a[2] <= b[0] + 1 || b[2] <= a[0] + 1 || a[3] <= b[1] + 1 || b[3] <= a[1] + 1);
 const inside = (a, view) => !!a && a[0] >= 0 && a[1] >= 0 && a[2] <= view[0] && a[3] <= view[1];
 
@@ -93,6 +103,8 @@ await withHarness(async (app) => {
     const shut = await app.evalJs(STATE);
     ok('S2 with Scripts written, the Sheet\'s top line has "Script", not pressed, and no column stands', !!shut.door && shut.door.word === 'Script' && shut.door.on === 'false' && !shut.column, shut.door);
 
+    const look = async () => { await app.mouseMove(4, 760); await sleep(500); return app.evalJs(LOOK); };
+    const unpressed = await look();
     const keys = () => run(app, 'return JSON.stringify(Object.keys(localStorage).sort());');
     const keysWere = await keys();
     const were = await scripts();
@@ -104,6 +116,18 @@ await withHarness(async (app) => {
       && JSON.stringify(open.lines.map((l) => l.text)) === JSON.stringify(['int. kitchen - night', 'The kettle ticks.', 'mara', 'You kept it.', 'int. hall - night', 'A door.'])
       && of('scene')?.caps === 'uppercase' && of('character')?.caps === 'uppercase' && of('dialogue')?.left > of('action')?.left && of('character')?.left > of('dialogue')?.left && /Courier/i.test(of('action')?.font || ''),
       { column: open.column, sheet: open.sheet, tools: open.tools, lines: open.lines });
+
+    const pressed = await look();
+    const door = pressed[0], chosen = pressed.slice(1).find((b) => b.on === 'true'), unchosen = pressed.slice(1).find((b) => b.on === 'false');
+    ok('S10 the words on "Script" and on each name can be read, and the chosen one looks chosen',
+      pressed.length === 3 && [...unpressed, ...pressed].every((b) => b.ratio >= 4.5) && !!unpressed[0] && door.drawn !== unpressed[0].drawn && !!chosen && !!unchosen && chosen.drawn !== unchosen.drawn, { unpressed, pressed });
+    let reached = false, kept_in = true;
+    for (let i = 0; i < 40 && !reached; i++) {
+      await app.key('Tab'); await sleep(60);
+      const at = await app.evalJs("(() => { const a = document.activeElement; return { text: !!a?.classList.contains('wz-sheet-script-text'), in: !!a?.closest('.wz-sheet-pop') }; })()");
+      reached = at.text; kept_in = kept_in && at.in;
+    }
+    ok('S11 by Tab she reaches the words of the Script, and Tab stays in the Sheet', reached && kept_in, { reached, kept_in });
 
     const kept = JSON.stringify(await entry());
     await tap(`${COLUMN} .script-el[data-type="action"]`, 500);

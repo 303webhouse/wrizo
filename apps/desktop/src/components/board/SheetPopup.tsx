@@ -12,14 +12,16 @@ import { InkLayer } from '../ink/InkLayer';
 import { InkTabSlot } from '../ink/InkTabSlot';
 import { holdWordsDoor, inkToolNow, useInkTool } from '../ink/inkTool';
 import { BoardCardPopup } from './BoardCardPopup';
+import { besideScripts, SheetScript } from './SheetScript';
 
 // VISUAL 2.1 - A SHEET OPENED LARGE, in the place the text pop-up opens (data B1). The drawing keeps its own units (SHEET_PX) and is scaled to fit, so the ink code sees one sheet on every screen. Her
 // notes under it are the card editor itself, so the same rules hold for typing there as in any card. The tools beside it are the INK tab.
 export const SHEET_TERM: Record<SheetShape, DeskTermId> = { page: 'inkSheetPage', frame: 'inkSheetFrame', spread: 'inkSheetSpread' };
 const AROUND = { w: 340, h: 190 };   // the tools, the strip, the notes and the air about them
 const LARGEST = 1.25;
+const BESIDE = 438;   // VISUAL 2.6: what a Script beside the Sheet takes (its column and the gap)
 
-const fit = (shape: SheetShape) => Math.min(LARGEST, Math.max(0.2, Math.min((window.innerWidth - AROUND.w) / SHEET_PX[shape].w, (window.innerHeight - AROUND.h) / SHEET_PX[shape].h)));
+const fit = (shape: SheetShape, beside = 0) => Math.min(LARGEST, Math.max(0.2, Math.min((window.innerWidth - AROUND.w - beside) / SHEET_PX[shape].w, (window.innerHeight - AROUND.h) / SHEET_PX[shape].h)));
 
 // VISUAL 2.3: the piece of lettering whose words are open: its place in the drawing, the words as they stood, whether she has only just drawn it, and whether her typing is a step of its own yet
 interface Words { i: number; first: string; fresh: boolean; stepped: boolean; n: number }
@@ -42,15 +44,19 @@ export function SheetPopup({ shape, strokes, historyKey, onStrokes, pen, onPick,
   const sheetRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const [k, setK] = useState(() => fit(shape));
+  // VISUAL 2.6: her Scripts as they stand when the Sheet opens; whether one shows beside it is this opening's alone, never saved
+  const [scripts] = useState(besideScripts);
+  const [script, setScript] = useState(false);
   const [firstNotes] = useState(notes.text);
   // VISUAL 2.2: while a frame tool is in her hand the frames show their reading order; the numbers are never part of the drawing
   const { form } = useInkTool();
   const numbered = form === 'frame' || form === 'cut' ? readingOrder(strokes) : [];
   useEffect(() => {
-    const size = () => setK(fit(shape));
+    const size = () => setK(fit(shape, script ? BESIDE : 0));
+    size();
     window.addEventListener('resize', size);
     return () => window.removeEventListener('resize', size);
-  }, [shape]);
+  }, [shape, script]);
   // VISUAL 2.3 - HER WORDS IN THE DRAWING are typed in the card editor, in the notes' place, so the paste wall and the pen rules are the card's own. One pointer on the sheet ends them first.
   const [words, setWords] = useState<Words | null>(null);
   const wordsRef = useRef(words);
@@ -148,6 +154,7 @@ export function SheetPopup({ shape, strokes, historyKey, onStrokes, pen, onPick,
         <div className="wz-sheet-main">
           <div className="board-popup-strip">
             <span className="eyebrow board-popup-eyebrow">{t(SHEET_TERM[shape])}</span>
+            {scripts.length > 0 && <button type="button" className="mode-tbtn wz-sheet-script-door" aria-pressed={script} onClick={() => setScript((on) => !on)}>{t('doorScript')}</button>}
             <button type="button" className="board-popup-close board-popup-done" aria-label={t('boardPopupClose')} title={t('boardPopupClose')} onClick={close}>
               <span aria-hidden="true">{'×'}</span>
             </button>
@@ -176,6 +183,7 @@ export function SheetPopup({ shape, strokes, historyKey, onStrokes, pen, onPick,
             </div>
           )}
         </div>
+        {script && <SheetScript scripts={scripts} />}
       </div>
     </div>,
     document.body,
