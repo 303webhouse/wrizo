@@ -134,7 +134,7 @@ export function SheetPopup({ shape, strokes, historyKey, onStrokes, pen, onPick,
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') { if (!e.defaultPrevented) { e.preventDefault(); if (wordsRef.current) endRef.current(); else closeRef.current(); } return; }
       if (e.key !== 'Tab' || !dialogRef.current) return;
-      const all = [...dialogRef.current.querySelectorAll<HTMLElement>('button:not(:disabled), input, [contenteditable="true"]')];
+      const all = [...dialogRef.current.querySelectorAll<HTMLElement>('button:not(:disabled), input, [contenteditable="true"], .wz-sheet-script-text')];
       if (!all.length) return;
       const first = all[0], last = all[all.length - 1], at = document.activeElement;
       if (e.shiftKey && (at === first || !dialogRef.current.contains(at))) { e.preventDefault(); last.focus(); }
@@ -154,7 +154,7 @@ export function SheetPopup({ shape, strokes, historyKey, onStrokes, pen, onPick,
         <div className="wz-sheet-main">
           <div className="board-popup-strip">
             <span className="eyebrow board-popup-eyebrow">{t(SHEET_TERM[shape])}</span>
-            {scripts.length > 0 && <button type="button" className="mode-tbtn wz-sheet-script-door" aria-pressed={script} onClick={() => setScript((on) => !on)}>{t('doorScript')}</button>}
+            {scripts.length > 0 && <button type="button" className="mode-tbtn wz-sheet-script-door" aria-pressed={script} data-on={script ? 'true' : undefined} onClick={() => setScript((on) => !on)}>{t('doorScript')}</button>}
             <button type="button" className="board-popup-close board-popup-done" aria-label={t('boardPopupClose')} title={t('boardPopupClose')} onClick={close}>
               <span aria-hidden="true">{'×'}</span>
             </button>

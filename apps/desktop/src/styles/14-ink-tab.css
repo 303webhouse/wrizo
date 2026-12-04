@@ -140,6 +140,11 @@
 .board-ink-canvas.board-sheet-canvas{ --ink-on-paper:var(--ink-on-card); }
 /* VISUAL 2.6 - a Script beside the Sheet, to read: a column of screenplay type (Courier, the 60-character measure at 11px), as tall as the Sheet's own column, scrolling in itself */
 .wz-sheet-script{ flex:0 0 auto; align-self:stretch; display:flex; flex-direction:column; box-sizing:border-box; width:428px; background:var(--paper); color:var(--ink-on-paper); border:1px solid var(--card-hairline); border-top:2px solid var(--accent-rest); box-shadow:0 14px 44px rgba(0,0,0,.5); }
+/* the tool button's own colours are the dark chrome's: on the card and on the paper it takes their ink */
+.wz-sheet-pop .wz-sheet-script-door{ color:var(--ink-on-card); border-color:var(--card-hairline); font-size:12px; }
+.wz-sheet-pop .wz-sheet-script-list .mode-tbtn{ color:var(--ink-on-paper); border-color:var(--card-hairline); font-size:12px; }
+.wz-sheet-pop :is(.wz-sheet-script-door, .wz-sheet-script-list .mode-tbtn):is(:hover, [data-on='true']){ background:var(--ink-800); color:var(--text-hi); border-color:var(--accent-rest); }
+.wz-sheet-script-text:focus-visible{ outline:1px solid var(--accent-rest); outline-offset:-2px; }
 .wz-sheet-script-list{ display:flex; flex-wrap:wrap; gap:6px; padding:8px 12px; border-bottom:1px solid var(--card-hairline); max-height:88px; overflow-y:auto; }
 .wz-sheet-script-list .mode-tbtn{ max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .wz-sheet-script-text{ flex:1 1 0; min-height:0; overflow:auto; padding:14px; font-family:var(--font-script); font-size:11px; line-height:1.15; --script-line:1.15em; }

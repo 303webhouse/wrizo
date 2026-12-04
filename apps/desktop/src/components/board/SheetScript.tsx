@@ -38,7 +38,7 @@ export function SheetScript({ scripts }: { scripts: BesideScript[] }) {
       {scripts.length > 1 && (
         <div className="wz-sheet-script-list">
           {scripts.map((s) => (
-            <button key={s.id} type="button" className="mode-tbtn" aria-pressed={s.id === shown?.id} onClick={() => setPicked(s.id)}>{s.name}</button>
+            <button key={s.id} type="button" className="mode-tbtn" aria-pressed={s.id === shown?.id} data-on={s.id === shown?.id ? 'true' : undefined} onClick={() => setPicked(s.id)}>{s.name}</button>
           ))}
         </div>
       )}
