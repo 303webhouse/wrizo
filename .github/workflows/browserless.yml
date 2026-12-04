@@ -69,6 +69,18 @@ jobs:
             scripts/harness/hooks-order-ast.mjs \
             scripts/harness/seed-guard.mjs \
             scripts/harness/tutor-mirror.mjs \
+            scripts/harness/tutor-call-limit.mjs \
+            scripts/harness/tutor-model-name.mjs \
+            scripts/harness/tutor-notes-ask.mjs \
+            scripts/harness/tutor-prompts.mjs \
+            scripts/harness/tutor-reply-guard.mjs \
+            scripts/harness/tutor-safety-marker.mjs \
+            scripts/harness/tutor-theme-wire.mjs \
+            scripts/harness/tutor-walk-route.mjs \
+            scripts/harness/no-ai-server.mjs \
+            scripts/harness/sprint-consultant-server.mjs \
+            scripts/harness/item215.mjs \
+            ../server/scripts/harness/adult-gate.mjs \
             scripts/harness/item99.mjs \
             scripts/harness/item135.mjs \
             scripts/harness/item140.mjs \
