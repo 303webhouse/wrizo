@@ -5,10 +5,12 @@
 // FOOT      one foot under it: "PG n/m" and nothing else, n the sheet her caret is on, m counted across the script's Sections
 // CARET     a real click on a line of the next sheet moves n
 // FIRST     the first Section counts the sheets of the Sections after it
+//           (the foot's lane takes no pointer, so "nothing is painted over it" is read with the pointer lent to it for that one read)
 // PLUS      one "+" she can see and press: its box opens beside the sheets, never over them, and Esc closes it
 // MINIMAL   with Minimal on: no ground, no foot, no "+", and the sheets stand exactly where they stood
 // NEVER     a prose Page never written on wears the ground, with no foot and no "+"
-// KEY       her first letter brings the foot, and the ground is the same node (never drawn again)
+// KEY       her first letter brings the foot, and the ground is the same node (never drawn again); the "+" fades as she types, with the rest of the
+//           chrome, and is there to press once her pointer reaches a side edge
 // ARBOR     another theme's screenplay gets none of the three
 // THEME     every page opened wore the theme it had set
 //
@@ -30,6 +32,8 @@ const PROBE = `(() => {
   const R = (e) => { if (!e) return null; const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
   const seen = (e) => { if (!e) return false; for (let n = e; n && n.nodeType === 1; n = n.parentElement) { const s = getComputedStyle(n); if (s.display === 'none' || s.visibility === 'hidden' || Number(s.opacity) < 0.05) return false; } const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 && r.bottom > 0 && r.top < innerHeight; };
   const hit = (e) => { if (!e) return false; const r = e.getBoundingClientRect(); const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!at && (at === e || e.contains(at)); };
+  // plain text in a lane that takes no pointer: lend it the pointer for one read, so that a hit means nothing is painted over it
+  const bare = (e) => { if (!e) return false; const was = e.style.pointerEvents; e.style.pointerEvents = 'auto'; const h = hit(e); e.style.pointerEvents = was; return h; };
   const all = (s) => [...document.querySelectorAll(s)];
   const g = document.querySelector('[data-flux3-room-ground]');
   const feet = all('[data-flux3-foot]').filter(seen), pluses = all('[data-flux3-plus]').filter(seen);
@@ -38,7 +42,7 @@ const PROBE = `(() => {
   const sheet = document.activeElement && document.activeElement.closest('.script-sheet');
   return {
     grounds: all('[data-flux3-room-ground]').length, drawn: !!g && g.style.backgroundImage.startsWith('url('), sameGround: !!g && g.__mark === 1,
-    feet: feet.length, foot: R(feet[0]), text: feet[0] ? feet[0].textContent.replace(/\\s+/g, ' ').trim() : null, footHit: hit(feet[0]),
+    feet: feet.length, foot: R(feet[0]), text: feet[0] ? feet[0].textContent.replace(/\\s+/g, ' ').trim() : null, footBare: bare(feet[0]),
     pluses: pluses.length, plus: R(pluses[0]), plusHit: hit(pluses[0]),
     sheets: R(sheets), column: R(document.querySelector('.desk-frame-stage .mode-pagecol')), caretSheet: sheet ? Number(sheet.getAttribute('data-page-index')) : null,
     box: box ? R(box) : null, jacked: !!document.querySelector('.flux3-cor-rails'),
@@ -90,7 +94,7 @@ try { await withHarness(async (app) => {
     if (here) await clickAt(here);
     await sleep(900);
     const one = await S();
-    ok(`FOOT [${w}] one foot under it, "PG n/m" and nothing else, n her sheet and m the whole script's`, one.feet === 1 && one.caretSheet === 0 && /^pg 3\/4$/i.test(one.text || '') && !!one.foot && one.foot.b <= h + 0.5 && one.footHit, { text: one.text, caretSheet: one.caretSheet, foot: one.foot });
+    ok(`FOOT [${w}] one foot under it, "PG n/m" and nothing else, n her sheet and m the whole script's`, one.feet === 1 && one.caretSheet === 0 && /^pg 3\/4$/i.test(one.text || '') && !!one.foot && one.foot.b <= h + 0.5 && one.footBare, { feet: one.feet, text: one.text, caretSheet: one.caretSheet, foot: one.foot, bare: one.footBare });
 
     await ev("document.querySelector('.script-sheet[data-page-index=\"1\"] .script-el[data-doc-index]')?.scrollIntoView({ block: 'center' }); null");
     await sleep(500);
@@ -126,7 +130,11 @@ try { await withHarness(async (app) => {
     await app.type('river');
     await sleep(2200);
     const born = await S();
-    ok(`KEY [${w}] her first letter brings the foot, and the ground is the same node`, born.feet === 1 && born.pluses === 1 && born.grounds === 1 && born.sameGround, { feet: born.feet, pluses: born.pluses, grounds: born.grounds, same: born.sameGround, text: born.text });
+    await app.mouseMove(2, Math.round(h / 2));   // her reach for the chrome: the pointer resting at a side edge
+    await sleep(1500);
+    const woke = await S();
+    ok(`KEY [${w}] her first letter brings the foot and the same ground node; its + is there to press when she reaches for it`, born.feet === 1 && born.grounds === 1 && born.sameGround && woke.pluses === 1 && woke.plusHit && woke.sameGround,
+      { feet: born.feet, grounds: born.grounds, same: born.sameGround, text: born.text, pluses: woke.pluses, hit: woke.plusHit });
   }
 
   const arbor = await open('#/page/sc-2', { theme: 'plateau' });
