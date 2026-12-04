@@ -18,11 +18,18 @@ export function registerFlush(fn: () => void): () => void {
 }
 
 /** Run every registered flush. One editor failing must never stop the others (and never stop the sign-out's own
- *  decision), so each runs on its own. Order is registration order. Says false if any of them threw. */
-export function flushAll(): boolean {
+ *  decision), so each runs on its own. Order is registration order. */
+export function flushAll(): void {
+  for (const entry of [...entries]) {
+    try { entry.fn(); } catch { /* the editor's own flush failed; the rest still run */ }
+  }
+}
+
+/** The same run, saying false if any editor's flush threw (store/saveHerWords.ts: the line may only say her words are saved when they are). */
+export function flushAllSaying(): boolean {
   let all = true;
   for (const entry of [...entries]) {
-    try { entry.fn(); } catch { all = false; /* the editor's own flush failed; the rest still run */ }
+    try { entry.fn(); } catch { all = false; }
   }
   return all;
 }

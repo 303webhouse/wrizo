@@ -1780,5 +1780,8 @@ pageInkAway@machina=This Doc has a drawing. Widen the window to see it.
 partNotDrawn=This part could not be drawn.
 partWordsSaved=Your words are saved.
 partToPages=Your Pages
+# Flux's and Machina's noun for a Page in that way back (flux-v2 LX2b); the redesign reads the one set
+partToPages@flux=Your Docs
+partToPages@machina=Your Docs
 inkUndoStroke=Undo the last stroke
 inkRedoStroke=Redo the last stroke
