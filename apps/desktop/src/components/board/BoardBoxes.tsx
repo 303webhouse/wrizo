@@ -2,10 +2,12 @@ import { useEffect, useRef } from 'react';
 import { getJournalEntryIncludingDeleted, getTombstonedBox } from '../../store/persistence';
 import { boardDrawerLine } from '../../store/pageHome';
 import { darkSheetInk, inkColor, renderStroke } from '../../store/ink';
+import { SHEET_PX, sheetOf } from '../../store/inkSheet';
 import { decorateMarkdownForCard } from '../../store/draftDecoration';
 import { useLexicon } from '../../store/themeLexicon';
 import { useDeskLexicon } from '../../store/deskLexicon';
 import { markedHtml } from '../../store/textMarks';
+import { useFileUrl } from '../../store/useFileUrl';
 import type { Box, Stroke, TextMark } from '../../types';
 import { notecardExcerpt } from './geometry';
 
@@ -39,6 +41,9 @@ export function BoardInkBox({ box, pageWidthPx }: { box: Box; pageWidthPx: numbe
     const wPx = Math.max(1, box.w * pageWidthPx);
     const hPx = Math.max(1, box.h * pageWidthPx);
     const dpr = window.devicePixelRatio || 1;
+    // VISUAL 2.1: a Sheet's card is its large drawing made small, lines and all
+    const shape = sheetOf(box);
+    const drawW = shape ? SHEET_PX[shape].w : wPx;
     canvas.width = Math.max(1, Math.round(wPx * dpr));
     canvas.height = Math.max(1, Math.round(hPx * dpr));
     const ctx = canvas.getContext('2d');
@@ -48,9 +53,17 @@ export function BoardInkBox({ box, pageWidthPx }: { box: Box; pageWidthPx: numbe
     const root = getComputedStyle(document.documentElement);
     const color = root.getPropertyValue('--ink-stroke').trim() || root.getPropertyValue('--ink-on-paper').trim() || '#1A1206';
     const dark = darkSheetInk(canvas);
-    for (const s of box.strokes ?? []) renderStroke(ctx, s, wPx, color, undefined, dark);
-  }, [box.strokes, box.w, box.h, pageWidthPx]);
-  return <canvas ref={ref} aria-hidden="true" className="board-ink-canvas" style={{ width: '100%', height: '100%', display: 'block' }} />;
+    const paint = () => {
+      ctx.save();
+      ctx.scale(wPx / drawW, wPx / drawW);
+      for (const s of box.strokes ?? []) renderStroke(ctx, s, drawW, color, undefined, dark);
+      ctx.restore();
+    };
+    paint();
+    // VISUAL 2.3: words painted before their face had arrived are painted again once it has
+    if (box.strokes?.some((s) => s.letter) && document.fonts && document.fonts.status !== 'loaded') void document.fonts.ready.then(() => { ctx.clearRect(0, 0, canvas.width, canvas.height); paint(); });
+  }, [box.strokes, box.w, box.h, box.sheet, pageWidthPx]);
+  return <canvas ref={ref} aria-hidden="true" className={sheetOf(box) ? 'board-ink-canvas board-sheet-canvas' : 'board-ink-canvas'} style={{ width: '100%', height: '100%', display: 'block' }} />;
 }
 
 // a page-pin reads its entry LIVE each render, deleted-inclusive so a Trash card shows its real title (travel stays live-only); a board-card's drawer line comes from store/pageHome.ts [BoardEditor §5]
@@ -101,8 +114,9 @@ export function BoardPinBox({ box }: { box: Box }) {
 
 // a read-only face (a double-click opens BoardCardPopup); a ported card (sourceEntryId) shows the bounded excerpt, so its full stored text cannot inflate the reflow floor [BoardEditor §7]
 export function BoardTextBox({
-  boxId, initialText, measureRef, sourceEntryId, typeStyle, prompt, textMarks,
+  boxId, initialText, measureRef, sourceEntryId, typeStyle, prompt, textMarks, file,
 }: {
+  file?: string;   // a photo card: the picture, then her words as its caption
   boxId: string;
   initialText: string;
   // the Guide walk's bold, italic, underline and strike (store/textMarks.ts): ABSENT on every card that never had them, which then draws exactly as before
@@ -117,6 +131,17 @@ export function BoardTextBox({
   typeStyle?: React.CSSProperties;
 }) {
   const { t } = useDeskLexicon();
+  const photo = useFileUrl(file);
+  const words = (): { __html: string } => ({ __html: textMarks?.length ? markedHtml(initialText, textMarks) : decorateMarkdownForCard(initialText, null) });
+  if (file) {
+    // the whole face is measured (the picture and the words), so the card grows to hold both (useBoardReflow listens for the picture's load); textContent stays her stored words
+    return (
+      <div ref={el => measureRef(boxId, el)} className="board-text board-photo-card" style={typeStyle} data-marked={textMarks?.length ? '' : undefined}>
+        {photo && <img className="board-photo" src={photo} alt={t('mobilePhoto')} draggable={false} />}
+        {initialText && <div className="board-photo-words" dangerouslySetInnerHTML={words()} />}
+      </div>
+    );
+  }
   if (sourceEntryId) {
     const { title, excerpt } = notecardExcerpt(initialText);
     return (

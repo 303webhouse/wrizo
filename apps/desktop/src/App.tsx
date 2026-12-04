@@ -55,6 +55,7 @@ import { clearLastPlace } from './store/lastPlace';
 import { SyncIndicator, FullscreenToggle } from './components/ChromeControls';
 import { WalkHost } from './reorg/walk/WalkHost';
 import { PresetArrivalHost } from './reorg/PresetArrival';
+import { Boundary, Fault } from './components/Boundary';
 
 // B1 S5 — the old Journal module surface (pages/Journal.tsx, the list/home
 // experience) RETIRES here, the same day its replacement ships
@@ -168,6 +169,8 @@ function GlobalHeader({ onLogout, authed }: { onLogout: () => void; authed: bool
       data-chrome-receded={isWriting ? 'true' : 'false'}
       // Flux, with a desk on screen, stands this at the foot of its rail (flux3/flux-chrome.css; Nick, Nov 30, the review plan section 5); no other theme gets the mark
       data-flux-corner={deskFrameActive && theme === 'flux' ? 'true' : undefined}
+      // the words stand in the corner themselves (no desk frame, so no "..."): Arbor and Machina then leave their top bar below them (arbor2/chrome.ts, machina2/chrome.ts)
+      data-corner-inline={deskFrameActive ? undefined : 'true'}
       style={{
         position: 'fixed', top: 0, right: 0, zIndex: 50,
         display: 'flex', alignItems: 'center', gap: '0.75rem',
@@ -413,6 +416,9 @@ export function App() {
         {/* B10.1 - the stale-client banner: App level, every route and auth state; a portal, so it displaces nothing. */}
         <StaleClientBanner />
         <AppMain>
+        {/* a part that cannot be drawn takes only its own place: the shell stays (components/Boundary.tsx; each menu has its own in DeskFrame) */}
+        <Boundary part="page">
+        <Fault part="page" />
         <Routes>
         <Route path="/" element={<Arrival authState={authState} onAuthed={handleAuthed} />} />
         {/* TRUST T4: the privacy notice and the terms: plain routes, read before there is an account, so no sign-in stands in front of them */}
@@ -439,6 +445,7 @@ export function App() {
         <Route path="/page/new" element={<UnbornPage />} />
         <Route path="/page/:id" element={<PageEditor />} />
         </Routes>
+        </Boundary>
         </AppMain>
         {/* the Guide's walk and its way-back chip: beside the routes, never around them (reorg/walk/WalkHost.tsx) */}
         <WalkHost />

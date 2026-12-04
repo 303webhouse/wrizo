@@ -21,6 +21,8 @@ import { stripLine } from '../store/markRuns';
 import { REORG, reorgFor } from './flag';
 import { getTheme } from '../store/theme';
 import { proseDocx, DOCX_MIME, type DocxAsset } from '../store/proseDocx';
+import { prosePdf } from '../store/prosePdf';
+import { prosePdfFonts } from '../store/prosePdfFonts';
 
 // PUBLISHING AS A VIEW, AND EXPORT (reorg-plan-v2 #5 and #6; Fable Nov 20, 11:45 am: "the whole Doc as one read-only scroll, each Part under its heading, as the prototype draws it
 // (stage-table.js, FINALIZE); export the whole Doc or chosen Parts, in order, today's .md and .txt. Red-first; switch-gated; no new saved data"; and 1:27 pm: "FINALIZE = your publish view:
@@ -206,6 +208,18 @@ function fileBase(doc: PubDoc, ids: readonly string[] | null, count: number): st
 export function downloadWord(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null): boolean {
   const bytes = proseDocx(doc.title, doc.parts, ids, plan, attach);
   return !!bytes && triggerDownload(`${fileBase(doc, ids, chosenParts(doc.parts, ids).length)}.docx`, new Uint8Array(bytes), DOCX_MIME);
+}
+
+/** PDF, D7: the same again, set in the manuscript face (store/prosePdf.ts). `missing`: the face lacks these characters, so there is no file. */
+export async function downloadProsePdf(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null): Promise<'ok' | 'failed' | { missing: string[] }> {
+  try {
+    const out = prosePdf(doc.title, doc.parts, ids, await prosePdfFonts(), plan, attach);
+    if (!out) return 'failed';
+    if ('missing' in out) return out;
+    return triggerDownload(`${fileBase(doc, ids, chosenParts(doc.parts, ids).length)}.pdf`, out.bytes, 'application/pdf') ? 'ok' : 'failed';
+  } catch {
+    return 'failed';   // the face could not be read (offline before it was ever fetched): nothing is saved, and she is told the download failed
+  }
 }
 
 /** The file for the Parts chosen (`ids` null: every Part), in the Doc's own order. Nothing chosen: no file (count 0). */

@@ -1,0 +1,15 @@
+﻿time: 2026-12-04T02:09:10Z branch: train-l38-2 head: 618e2c8eecd71939cb9eb940c75351dcae2174dc origin: 618e2c8eecd71939cb9eb940c75351dcae2174dc tracked changes: 0 box grant/turn files: False / False
+healthz before: 200
+bundle built: index-D3rtZwTV.js  live: index-gbhGghbl.js
+Recent Deployments
+  916b8e6a-bb5b-444a-93a5-55c524081999 | SUCCESS | 2026-12-03 18:34:15 -07:00
+  8b3646c7-e2f9-4003-9b10-975d22e0f9f9 | REMOVED | 2026-12-03 16:20:42 -07:00
+  d9fa55ba-e385-4449-b30c-afa1e1435bc5 | REMOVED | 2026-12-03 14:08:13 -07:00
+smoke against live before deploy:
+ok   POST /auth/login  -> 200 (expected 200)
+ok   GET  /auth/me  -> 200 (expected 200)
+ok   POST /api/sync (pull only)  -> 200 (expected 200)
+ok   POST /auth/logout  -> 204 (expected 204)
+ok   GET  /auth/me (after logout, jar)  -> 401 (expected 401)
+ok   GET  /auth/me (pre-logout cookie replayed)  -> 401 (expected 401)
+SMOKE: PASS (6/6)

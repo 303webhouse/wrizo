@@ -6,11 +6,12 @@ import { doorsFor, STILL_PER_SIDE, Y_MIN, Y_MAX } from './doors';
 import { dimSpan, DIM_CAP } from './stars';
 import { useProgress } from './progress';
 import { openMenu } from './keys';
+import { KeptStars } from './KeptStars';
 
 // THE DOORS, drawn (Nomad sky spec §0e; Fable's build brief S2): the Page's own fixed field (nomad/doors.ts) in the two margins, a star by night and a small crystal by day, each a button with a 24 px
 // press area. A door on the left opens the Front menu, on the right the Back menu (the app's own drawers, through nomad/keys.ts). They are chrome, not a flourish: Distraction Free and "flourish off"
 // never hide them, they hold them still at six a side (STILL_PER_SIDE); a new Page shows two, one a side. Only the margins are used: x runs between the rail and the page's left edge, and between the
-// page's right edge and the screen's edge, so no door is ever over her page, the rail or the modes; a margin too narrow for a 24 px door (a phone, a wide open menu) has none, and the keys and the
+// page's right edge and the screen's edge, so no door is ever over her page, the rail or the modes (the kept stars she can point at, nomad/KeptStars.tsx, stand in the same margins, under the doors); a margin too narrow for a 24 px door (a phone, a wide open menu) has none, and the keys and the
 // rail still reach both menus. This layer reads the page's box when it opens, on resize and when the page resizes; it listens to no key and runs no frame loop (nomad-s1.mjs P2).
 interface Box { railRight: number; pageLeft: number; pageRight: number; panelLeft: number; panelRight: number; vw: number; vh: number }
 const GAP = 28;      // clear air between a door's column and the page
@@ -94,6 +95,8 @@ export function DoorsLayer() {
   const firstOf = { left: doors.find((d) => d.side === 'left')?.id, right: doors.find((d) => d.side === 'right')?.id };
   return (
     <div className="nomad-doors" data-still={still ? 'true' : 'false'}>
+      {!still && <KeptStars snap={progress && progress.pageId === id ? progress : null} w={box.vw} h={box.vh}
+        left={[Math.max(box.railRight, box.panelLeft) + 12, box.pageLeft - 12]} right={[box.pageRight + 12, Math.min(box.vw, box.panelRight) - 12]} />}
       {doors.map((d) => {
         const [lo, hi] = lane[d.side];
         if (hi - lo < MIN_MARGIN) return null;

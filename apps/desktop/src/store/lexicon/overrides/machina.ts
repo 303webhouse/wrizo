@@ -7,9 +7,9 @@ export const MACHINA_OVERRIDES = {
     modeNoticeTurnOff: 'Turn Off',
     modeNoticeOff: 'Run Strip Off',
     modeNoticeWhere: 'Docs › Session › Use Theme Progress Tracker',
-    modeNoticeQuiet: 'Or turn on Distraction Free in the theme menu.',
-    sessionQuiet: 'Distraction Free',
-    sessionQuietOn: 'Distraction Free is on.',
+    modeNoticeQuiet: 'Or turn on Minimal in the theme menu.',
+    sessionQuiet: 'Minimal',
+    sessionQuietOn: 'Minimal is on.',
     linksKindPage: 'Doc',   // the theme's own page / card words [deskLexicon §71]
     linksKindCard: 'Block',
     // W4 - Intake: Machina's plain, square panel of Help me choose (no mockup yet).
@@ -201,6 +201,9 @@ export const MACHINA_OVERRIDES = {
     reorgSplitOpen: 'Open Beside',
     reorgSplitLabel: 'Opened Beside',
     reorgAssetsOwnBoard: "This Doc's Board",
+    // VISUAL's narrow window (Dec 3): Machina's word for a Page
+    pageInkAway: 'This Doc has a drawing. Widen the window to see it.',
+    partToPages: 'Your Docs',
     reorgAssetsLinkedDirectly: 'Docs Linked Directly',
     reorgSourcesLinked: 'Linked Docs',
     reorgColourNone: 'No Colour',

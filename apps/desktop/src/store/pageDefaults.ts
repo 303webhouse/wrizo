@@ -1,5 +1,5 @@
 import type { PageSettings } from '../types';
-import { PAGE_SETTINGS_FALLBACK } from '../types';
+import { wholePageSettings } from './wholePageSettings';
 import { FLUX3 } from '../flux3/flag';
 import { REORG } from '../reorg/flag';
 
@@ -37,8 +37,8 @@ function dressOnly(v: PageSettings | null): PageSettings | null {
   // BIG PROJECTS STEP 3 (3c) - the cards a page hides from its Grafts are that page's own choice: "Set as my default" on one page must not
   // carry its hidden list into every future page (the item-114 trap, closed at the door).
   // REORG PHASE 3 - a Part's name, level, colour and length limit are facts about THAT Part, never dress (the same trap, closed at the door).
-  const { kind, styleGuide, template, hiddenPlanCards, name, level, color, walk, lengthLimit, ...dress } = v as PageSettings & Record<string, unknown>;
-  void kind; void styleGuide; void template; void hiddenPlanCards; void name; void level; void color; void lengthLimit;
+  const { kind, styleGuide, template, hiddenPlanCards, name, level, color, nomadSky, walk, lengthLimit, ...dress } = v as PageSettings & Record<string, unknown>;
+  void kind; void styleGuide; void template; void hiddenPlanCards; void name; void level; void color; void lengthLimit; void nomadSky;
   return dress as PageSettings;
 }
 
@@ -50,13 +50,13 @@ export const FLUX_NEW_PAGE_SIZE = NEW_PAGE_SIZE;
 export function newPageSize(): number { return FLUX3 && typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'flux' ? FLUX_NEW_PAGE_SIZE : NEW_PAGE_SIZE; }
 export function bornPageSettings(): PageSettings {
   const d = defaults;
-  return { ...(d ?? PAGE_SETTINGS_FALLBACK), size: d?.size ?? newPageSize() };
+  return { ...wholePageSettings(d), size: d?.size ?? newPageSize() };
 }
 
 /** Synchronous read, for the birth path. Null when the writer has never
  *  chosen defaults — the caller then leaves pageSettings absent entirely. */
 export function getUserPageDefaults(): PageSettings | null {
-  return defaults;
+  return defaults && wholePageSettings(defaults);   // whole, so no Page born of them is partial; nothing saved is rewritten
 }
 
 /** Set (or clear) the writer's defaults. Local first so the next page born

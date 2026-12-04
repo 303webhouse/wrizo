@@ -118,13 +118,13 @@ function PartFootImpl({ entry, beforeLeave }: MovesProps) {
     <div className="reorg-part-foot mode-dissolve" data-part-foot onMouseDown={stop} onClick={stop}>
       {prev ? (
         <button type="button" className="reorg-part-foot-go" data-part-go={prev.id} title={fill(t('reorgPartPrevTo'), { part: partLabel(prev) })} onClick={() => go(prev.id)}>
-          <span aria-hidden="true">‹ </span>{prev.n}{prev.name ? ` · ${prev.name}` : ''}
+          <span aria-hidden="true">‹ </span>{prev.name || t('reorgUntitled')}
         </button>
       ) : <span />}
       <span className="reorg-part-foot-end">{fill(t('reorgPartEnd'), { n: here })}</span>
       {next ? (
         <button type="button" className="reorg-part-foot-go is-next" data-part-go={next.id} title={fill(t('reorgPartNextTo'), { part: partLabel(next) })} onClick={() => go(next.id)}>
-          {t('reorgPartNext')} · {next.n}{next.name ? ` · ${next.name}` : ''}<span aria-hidden="true"> ›</span>
+          {next.name || t('reorgUntitled')}<span aria-hidden="true"> ›</span>
         </button>
       ) : <span />}
     </div>

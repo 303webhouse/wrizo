@@ -64,8 +64,12 @@ await withHarness(async (app) => {
   await openFold(app);
   const p0 = await app.evalJs(PICKER);
   const order = await app.evalJs("(() => { const f = document.querySelector('.wz-sliver [data-text-fold-body=\"paragraph\"]'); if (!f) return null; const pk = f.querySelector('[data-para-picker]'), hd = f.querySelector('.wz-sliver-format:not([data-para-picker])'); return !!pk && !!hd && !!(pk.compareDocumentPosition(hd) & Node.DOCUMENT_POSITION_FOLLOWING) && !!hd.querySelector('.mode-tbtn'); })()");
-  ok('PK1 the Paragraph fold, opened, holds the picker P, H1, H2, H3 in that order above the old H, + and -; P is the pressed one on a plain line',
-    !!p0 && JSON.stringify(p0.map((b) => b[0] + ':' + b[1])) === JSON.stringify(['para:P', 'h1:H1', 'h2:H2', 'h3:H3']) && p0[0][2] === 'true' && p0.slice(1).every((b) => b[2] === 'false') && order === true, { p0, order });
+  // PARKED 2026-12-03 (POLISH, item 3, A10/C4: no row of its own for "H" or for the three dots; Fable, Dec 2, 4:17 pm). The lines as they stood, verbatim; live successor below:
+  // ok('PK1 the Paragraph fold, opened, holds the picker P, H1, H2, H3 in that order above the old H, + and -; P is the pressed one on a plain line',
+  // !!p0 && JSON.stringify(p0.map((b) => b[0] + ':' + b[1])) === JSON.stringify(['para:P', 'h1:H1', 'h2:H2', 'h3:H3']) && p0[0][2] === 'true' && p0.slice(1).every((b) => b[2] === 'false') && order === true, { p0, order });
+  const loneH = await app.evalJs("[...document.querySelectorAll('.wz-sliver [data-text-fold-body=\"paragraph\"] button')].filter((b) => (b.textContent || '').trim() === 'H').length");
+  ok('PK1 [successor] the Paragraph fold, opened, holds the picker P, H1, H2, H3 in that order above the lists row, and no "H" button of its own; P is the pressed one on a plain line',
+    !!p0 && JSON.stringify(p0.map((b) => b[0] + ':' + b[1])) === JSON.stringify(['para:P', 'h1:H1', 'h2:H2', 'h3:H3']) && p0[0][2] === 'true' && p0.slice(1).every((b) => b[2] === 'false') && order === true && loneH === 0, { p0, order, loneH });
 
   const mark = await app.evalJs("document.querySelector('.forward-only-editor').__hpMark = 1; " + PAGE);
   await app.evalJs(caretIn('Second')); await sleep(300);

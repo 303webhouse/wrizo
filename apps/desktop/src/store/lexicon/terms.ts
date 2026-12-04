@@ -21,6 +21,13 @@ export type DeskTermId =
   | 'inkEraser' | 'inkWalnut' | 'inkIron' | 'inkOxblood' | 'inkSea'
   // VISUAL 1a.1: the INK tab's face and Studio (ink/InkTab.tsx); plain words in all three themes until Nick and the Wrizors choose (VISUAL's ruling log, Nov 23)
   | 'inkBrush' | 'inkSizeSmaller' | 'inkSizeLarger' | 'inkStudio' | 'inkGroupDraw' | 'inkRowBrushes' | 'inkRowColour' | 'inkSize' | 'inkSeeThrough' | 'inkLastColour' | 'inkDrawOnBoard' | 'inkLoadFail' | 'inkRetry'
+  // VISUAL 1b.3: Select (a tool in the INK tab; Copy and Delete stand by what it caught)
+  | 'inkSelect' | 'inkSelectBox' | 'inkSelectLoop' | 'inkSelectCopy' | 'inkSelectDelete' | 'inkUndoStroke' | 'inkRedoStroke'
+  | 'inkRowShapes' | 'inkShapeLine' | 'inkShapeArrow' | 'inkShapeBox' | 'inkShapeCircle'
+  | 'inkRowSheets' | 'inkSheetPage' | 'inkSheetFrame' | 'inkSheetSpread' | 'inkSheetNotes' | 'boardSheetOpen'
+  | 'inkRowFrames' | 'inkFrameDraw' | 'inkFrameFree' | 'inkFrameCut' | 'inkFrameGutter' | 'inkGutterNarrow' | 'inkGutterMedium' | 'inkGutterWide'
+  | 'inkRowLettering' | 'inkLetterText' | 'inkLetterSpeech' | 'inkLetterThought' | 'inkLetterCaption' | 'inkLetterSound' | 'inkLetterLabel' | 'inkLetterUpright' | 'inkLetterWords' | 'inkLetterDone'
+  | 'inkExport' | 'inkExportShown' | 'inkExportWhite' | 'inkExportClear' | 'inkExportPng' | 'inkExportPdf'
   // CD1 S2/S6 — the sliver's goal block (components/Sliver.tsx's foot). The
   // sliver's own keyboard shortcut (Ctrl/Cmd+/, SLIVER_SHORTCUT_LABEL in
   // that file) is a chord constant, not user-facing prose, so it does NOT
@@ -129,7 +136,7 @@ export type DeskTermId =
   // PUBLISHING AS A VIEW (src/reorg/PublishView.tsx, behind ?reorg=1 in Machina)
   | 'reorgPubLabel' | 'reorgPubBack' | 'reorgPubEmptyPart' | 'reorgPubTick' | 'reorgPubCount' | 'reorgPubAll' | 'reorgPubNone' | 'reorgPubMd' | 'reorgPubTxt'
   | 'reorgPartsNew' | 'reorgPartsSplit' | 'reorgPartsNewNo' | 'reorgPartsSplitCaret' | 'reorgPartsSplitNo' | 'reorgPartsSplitDone' | 'reorgPartJoinCarries' | 'reorgPartJoinScript' | 'reorgPartJoinNo' | 'reorgPartsJoinDone' | 'reorgPartsUndo' | 'reorgPartsUndone' | 'reorgPartsUndoNo' | 'reorgPartMore' | 'reorgPartMenu' | 'reorgPartUp' | 'reorgPartDown' | 'reorgPartIn' | 'reorgPartOut' | 'reorgPartJoin' | 'reorgPartColour' | 'reorgPartColourNone' | 'reorgColourHead' | 'reorgColourScheme' | 'reorgSchemeDefault' | 'reorgSchemeMuted' | 'reorgSchemeVivid' | 'reorgSchemeLine' | 'reorgColourThisPart' | 'reorgColourCustom' | 'reorgColourHex' | 'reorgColourUse' | 'reorgColourOpen'
-  | 'reorgPubCopyText' | 'reorgPubCopyFormatted' | 'reorgPubExport' | 'reorgPubHtml' | 'reorgPubWord' | 'reorgPubFrozen' | 'reorgPubOnePart' | 'reorgPubPartsHint' | 'reorgPubPartsLabel' | 'reorgPubUp' | 'reorgPubDown'
+  | 'reorgPubCopyText' | 'reorgPubCopyFormatted' | 'reorgPubExport' | 'reorgPubHtml' | 'reorgPubWord' | 'reorgPubPdf' | 'reorgPubFrozen' | 'reorgPubOnePart' | 'reorgPubPartsHint' | 'reorgPubPartsLabel' | 'reorgPubUp' | 'reorgPubDown'
   // THE REORG'S BACK MENU (src/reorg/backMenu/, behind ?reorg=1 in Machina): new words only; the tab row reads PLAN, ASSETS (drawerLinks), FEEDBACK (tutorTabTutor)
   | 'reorgBackPlan' | 'reorgBackTabsLabel'
   // BEFORE YOU EXPORT (src/reorg/BeforeExport.tsx: the Back menu's tab while the publishing sheet is open)
@@ -651,7 +658,7 @@ export type DeskTermId =
   | 'sessionTears' | 'sessionTearsHint'
   | 'themesCustomize' | 'themesDfAbout' | 'themesDfHead' | 'themesDfArbor' | 'themesDfFlux' | 'themesDfMachina' | 'themesDfStays' | 'themesPergolaShadow' | 'themesPergolaShadowHint' | 'themesLeaves' | 'themesLeavesHint' | 'themesRhizome' | 'themesRhizomeHint' | 'themesGlitch' | 'themesGlitchHint' | 'themesFlickerHint' | 'themesTearsHint' | 'themesGround' | 'themesGroundHint' | 'themesHologram' | 'themesHologramHint' | 'themesGrid' | 'themesGridHint' | 'themesShade' | 'themesShadeCool' | 'themesShadeWarm' | 'themesRunStrip' | 'themesRunStripHint' | 'themesTabs' | 'themesPagePick' | 'themesAccent' | 'themesGarden' | 'themesOlive' | 'themesBlue' | 'themesCream' | 'themesWhite' | 'themesParchment' | 'themesHoney' | 'themesTaupe' | 'themesNavy' | 'themesBlack' | 'themesPale' | 'themesSteel' | 'themesSand' | 'themesSage' | 'themesIvory' | 'themesSlate' | 'themesOwn' | 'themesOwnPick' | 'themesMovedPage' | 'themesMoved' | 'themesPageTaken' | 'themesAsSet' | 'themesGlow' | 'themesCyan' | 'themesPink' | 'themesMint'
   | 'themesDfNomad' | 'themesHorizon' | 'themesHorizonHint' | 'themesEmber' | 'themesEmberHint'
-  | 'themesSky' | 'themesSkyHint' | 'themesCalm' | 'themesCalmHint' | 'themesCalmPointer' | 'themesCalmGoal' | 'themesLastGoal' | 'themesLastGoalHint' | 'themesLookUp'
+  | 'themesSky' | 'themesSkyHint' | 'themesCalm' | 'themesCalmHint' | 'themesCalmPointer' | 'themesCalmGoal' | 'themesLastGoal' | 'themesLastGoalHint' | 'themesLookUp' | 'themesClearEach' | 'themesClearEachHint' | 'themesClearSky' | 'themesClearSkyHint' | 'themesClearSkyDo' | 'themesClearSkyUndo'
   | 'progressStyleLabel' | 'progressStyleBar' | 'progressStyleRhizome' | 'progressDrawer'
   // the Recede-depth and Timer rows' own words, out of inline strings so a theme can name them [deskLexicon §18]
   | 'timerLabel'
@@ -704,6 +711,8 @@ export type DeskTermId =
   // TOOLS #9 - MACHINA STEP (m1-m4): the readout row above the Block, the keys hint under it, the Plans row's kind word, the "?" box's example label. Canonical English; only Machina draws them.
   | 'walkReadoutAgenda' | 'walkReadoutPlan' | 'walkBlockOf' | 'walkKeysHint' | 'deckFactKind' | 'deckStepHelpEg'
   | 'boardPageDoor' | 'boardPlanFlag' | 'pagePlanDoor' | 'pageEscHint'
+  | 'pageInkAway'
+  | 'partNotDrawn' | 'partWordsSaved' | 'partToPages'
   | 'boardLaneDefault' | 'boardStoryboardEmpty' | 'boardOutlineEmpty'
   | 'boardPairWithPage'
   | 'boardRenameLabel'
@@ -912,6 +921,10 @@ export type DeskTermId =
   | 'templApaStudent' | 'templApaPro' | 'templChicago' | 'templMla' | 'templShow'
   | 'templFTitle' | 'templFSubtitle' | 'templFAuthor' | 'templFName' | 'templFAffiliation'
   | 'templFCourse' | 'templFInstructor' | 'templFDate' | 'templFOrganization' | 'templFNote'
+  | 'refsTitle' | 'refsTyping' | 'refsPick' | 'refsPaste' | 'refsRead'
+  | 'refsNone' | 'refsAsTyped' | 'refsCheck' | 'refsAdd' | 'refsCancel'
+  | 'refsBoard' | 'refsFAuthors' | 'refsFYear' | 'refsFTitle' | 'refsFContainer'
+  | 'refsFPublisher' | 'refsTooBig'
   | 'guideProjPageColumn' | 'guideProjPageSyllabus' | 'guideProjPageWeek' | 'guideProjPagePilot'
   | 'guideProjPageSampleChapter' | 'guideProjBoardSourceMap' | 'guideProjBoardFactCheck' | 'guideProjBoardCollectionOrder'
   | 'guideProjBoardImageBank' | 'guideProjBoardFromMyPages' | 'guideProjBoardInterviewNotes' | 'guideProjBoardBusinessProposal'
@@ -1044,7 +1057,7 @@ export type DeskTermId =
   | 'mobileOnDesk'
   | 'mobileWrite'
   | 'mobileDone'
-  | 'mobileSketch'
+  | 'mobileSketch' | 'mobilePhoto' | 'mobileAddPhoto' | 'mobileRemovePhoto' | 'mobilePhotoUnreadable' | 'mobilePhotoFailed' | 'mobilePhotoFull'
   | 'mobileUndo'
   | 'mobileLibrary'
   | 'mobileDocs'

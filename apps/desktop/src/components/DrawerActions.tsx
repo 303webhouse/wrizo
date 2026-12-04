@@ -8,7 +8,7 @@ import { CopyIcon, DeleteIcon, HeaderFooterIcon, TagsIcon } from './DrawerIcons'
 
 type Open = 'tags' | null;
 
-export function DrawerActions({ actions }: { actions: PageActions }) {
+export function DrawerActions({ actions, named = false }: { actions: PageActions; named?: boolean }) {
   const { t } = useDeskLexicon();
   const [open, setOpen] = useState<Open>(null);
   const [tagDraft, setTagDraft] = useState('');
@@ -28,16 +28,16 @@ export function DrawerActions({ actions }: { actions: PageActions }) {
   };
 
   return (
-    <div className="wz-actions" onKeyDown={onKeyDown}>
+    <div className="wz-actions" data-named={named ? '' : undefined} onKeyDown={onKeyDown}>
       <div className="wz-actions-row" role="group" aria-label={t('railActions')}>
         <button type="button" className="wz-action-btn" data-action="tags" aria-expanded={open === 'tags'} aria-pressed={open === 'tags'}
-          title={t('actionTags')} aria-label={t('actionTags')} onClick={() => toggle('tags')}><TagsIcon /></button>
+          title={t('actionTags')} aria-label={t('actionTags')} onClick={() => toggle('tags')}><TagsIcon />{named && <span className="wz-action-word">{t('actionTags')}</span>}</button>
         <button type="button" className="wz-action-btn" data-action="copy"
-          title={t('actionCopy')} aria-label={t('actionCopy')} onClick={actions.onCopy}><CopyIcon /></button>
+          title={t('actionCopy')} aria-label={t('actionCopy')} onClick={actions.onCopy}><CopyIcon />{named && <span className="wz-action-word">{t('actionCopy')}</span>}</button>
         <button type="button" className="wz-action-btn" data-action="delete"
-          title={t('actionDelete')} aria-label={t('actionDelete')} onClick={() => requestDelete(() => actions.onDelete())}><DeleteIcon /></button>
+          title={t('actionDelete')} aria-label={t('actionDelete')} onClick={() => requestDelete(() => actions.onDelete())}><DeleteIcon />{named && <span className="wz-action-word">{t('actionDelete')}</span>}</button>
         <button type="button" className="wz-action-btn" data-action="header-footer" aria-pressed={actions.headerFooter.on}
-          title={t('actionHeaderFooter')} aria-label={t('actionHeaderFooter')} onClick={actions.headerFooter.onToggle}><HeaderFooterIcon /></button>
+          title={t('actionHeaderFooter')} aria-label={t('actionHeaderFooter')} onClick={actions.headerFooter.onToggle}><HeaderFooterIcon />{named && <span className="wz-action-word">{t('actionHeaderFooter')}</span>}</button>
       </div>
 
       {open === 'tags' && (

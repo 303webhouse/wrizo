@@ -4,7 +4,8 @@ import { useDeskLexicon } from '../../store/deskLexicon';
 import { DrawerNote } from '../DrawerNote';
 import { saveJournalEntry } from '../../store/persistence';
 import { setUserPageDefaults } from '../../store/pageDefaults';
-import { PAGE_SETTINGS_FALLBACK, type PageSettings } from '../../types';
+import type { PageSettings } from '../../types';
+import { wholePageSettings } from '../../store/wholePageSettings';
 import { PageFace, type PageFaceSubject } from '../PageFace';
 import { SectionsPopout } from '../SectionsPopout';
 import { PlacesPanel } from '../PlacesPanel';
@@ -47,7 +48,8 @@ export function PagePanel({ subject, navigate }: { subject: PageFaceSubject; nav
 export function PageSetupZone({ entry }: { entry: JournalEntry }) {
   const { t } = useDeskLexicon();
   const [saved, setSaved] = useState(false);
-  const current = entry.pageSettings ?? PAGE_SETTINGS_FALLBACK;
+  // one read of a missing number here blanked the window (Dec 3, `lineSpacing.toFixed`): the record is read whole, never as it lies
+  const current = wholePageSettings(entry.pageSettings);
 
   // One writer, one shape: every control funnels through here, so a partial
   // update can never drop a sibling field.
