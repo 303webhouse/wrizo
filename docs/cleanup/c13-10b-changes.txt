@@ -84,3 +84,5 @@
 + export interface Letter { kind: LetterKind; a: { x: number; y: number }; b: { x: number; y: number }; tail?: { x: number; y: number }; text: string; size: number; upright?: true }
 +   // VISUAL 2.3 - lettering: its points draw the balloon or box (store/inkLetter.ts), so a client that knows no lettering shows the outline; her words are here. Absent on every drawn line.
 +   letter?: Letter;
++   // A Card made by "Save this talk" holds the Tutor's words (TUTOR-B; Nick, Dec 4, "talk: true"). Additive inside `boxes`, absent on every other card: a copy from it is not recorded as hers (store/voiceWall.ts).
++   talk?: true;
