@@ -139,7 +139,7 @@ await withHarness(async (app) => {
   const card = await app.evalJs(`(() => { const t = document.querySelector('[data-back-tip]'); if (!t) return null; const r = t.getBoundingClientRect(), bar = t.closest('.chrome-top').getBoundingClientRect();
     return { rect: [r.left, r.top, r.right, r.bottom].map(Math.round), bar: [bar.left, bar.bottom, bar.right].map(Math.round),
       corners: [[r.left + 2, r.top + 2], [r.right - 2, r.top + 2], [r.left + 2, r.bottom - 2], [r.right - 2, r.bottom - 2]].map(([x, y]) => { const h = document.elementFromPoint(x, y); return !!h && (h === t || t.contains(h)); }) }; })()`);
-  ok('W9 [the back box's card]: met just inside each of its four corners', !!card && card.corners.every(Boolean), { boxAt, card });
+  ok('W9 [the back box card]: met just inside each of its four corners', !!card && card.corners.every(Boolean), { boxAt, card });
 
   for (const theme of ['flux', 'machina']) {
     await visit(app, theme, 'day');
