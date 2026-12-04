@@ -67,6 +67,7 @@ export const MODULE_PARTS = {
     'components/board/SheetScript.tsx',   // VISUAL 2.6: a Script beside a Sheet
     'components/board/useBoardMeasure.ts', 'components/board/useBoardBox.ts', 'components/board/useBoardSave.ts', 'components/board/useBoardReflow.ts',
     'components/board/useRailLinkDrag.ts', 'components/board/useBoardGestures.ts', 'components/board/useBoardKeys.ts',
+    'components/board/useBoardPictures.ts',   // a picture dropped or pasted onto a Board
   ],
   // #13 step 10i: the page editor, then the three hooks lifted out of PageEditorView, in the order their lines stood in it (each part
   // carries the one module constant only it reads: FIRST_RUN_WORD_TARGET, AUTOSAVE_MS)

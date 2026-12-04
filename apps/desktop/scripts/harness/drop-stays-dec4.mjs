@@ -99,7 +99,12 @@ await withHarness(async (app) => {
   for (const [name, hash, ready, sel, kinds] of SCREENS) {
     for (const kind of kinds) {
       await at(app, hash, ready);
-      await held(app, `HELD-${name}-${kind} an outside ${kind === 'address' ? 'address as plain words' : kind} dropped there is left nothing to open it`, hash, await spot(app, sel), KINDS[kind]());
+      // PARKED 2026-12-04 (Fable, Dec 4, 11:12 am: a Board's canvas takes a dropped picture, and says so to any other file). For HELD-BOARD-file the line below, as it stood, expected the guard to refuse it:
+      // //   await held(app, `HELD-${name}-${kind} an outside ${kind === 'address' ? 'address as plain words' : kind} dropped there is left nothing to open it`, hash, await spot(app, sel), KINDS[kind]());
+      // Live successor: the same line, told that over the Board's canvas a file's drop happens and ends cancelled (the Board's own handler), as it does over a field.
+      const p = await spot(app, sel);
+      if (name === 'BOARD' && kind === 'file') p.inField = true;
+      await held(app, `HELD-${name}-${kind} an outside ${kind === 'address' ? 'address as plain words' : kind} dropped there is left nothing to open it`, hash, p, KINDS[kind]());
     }
   }
 

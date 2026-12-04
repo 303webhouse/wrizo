@@ -1060,6 +1060,7 @@ export type DeskTermId =
   | 'mobileWrite'
   | 'mobileDone'
   | 'mobileSketch' | 'mobilePhoto' | 'mobileAddPhoto' | 'mobileRemovePhoto' | 'mobilePhotoUnreadable' | 'mobilePhotoFailed' | 'mobilePhotoFull'
+  | 'boardPictureSignIn' | 'boardPictureTooLarge' | 'boardPictureFull' | 'boardPictureOnly' | 'boardPictureFailed' | 'boardPictureTooMany'
   | 'mobileUndo'
   | 'mobileLibrary'
   | 'mobileDocs'
