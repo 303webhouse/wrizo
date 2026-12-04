@@ -44,7 +44,7 @@ import { useFirstRunGateActive } from './store/firstRunGateActive';
 import { onLogoutRequested } from './store/logoutRequest';
 import { showLogoutBlock, clearLogoutBlock, attemptSignOut, getSigningOut, setSigningOut, endServerSession, bootDecision } from './store/logoutGuard';
 import { useSigningOut } from './store/useSigningOut';
-import { flushAll } from './store/flushRegistry';
+import { saveHerWords } from './store/saveHerWords';
 import { LogoutBlockedSheet } from './components/LogoutBlockedSheet';
 import { StaleClientBanner } from './components/StaleClientBanner';
 import { isSignedOutHere, markSignedOutHere, clearSignedOutHere, SIGNED_OUT_KEY } from './store/signedOutHere';
@@ -304,9 +304,10 @@ export function App() {
     if (getSigningOut()) return;
     setSigningOut(true);
     try {
-      // FLUSH, THEN DECIDE, THEN WIPE — on BOTH paths. Every editor's pending text moves into its record first, so the
-      // unsaved count below sees it, and the unmount that follows the wipe has nothing left to write back.
-      flushAll();
+      // FLUSH, THEN DECIDE, THEN WIPE — on BOTH paths. Every editor's pending text moves into its record first (an open
+      // screenplay's too, which is not in the editors' list), so the unsaved count below sees it, and the unmount that
+      // follows the wipe has nothing left to write back.
+      saveHerWords();
       if (force !== true) {
         const attempt = await attemptSignOut(() => syncOnce(), countDirtyRecords);
         // a file still waiting to upload is unsaved work like any other (the file store)
