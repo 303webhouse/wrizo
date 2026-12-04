@@ -124,6 +124,15 @@ export function attachCapture(h: CaptureHost): () => void {
     activeStrokeRef.current = shapeStroke(stroke, { kind, a, b }, paintBox(sheet, captureRectRef.current ?? undefined).width);
   };
 
+  // THE ERASER'S RING, placed by one code for the hover and for a stroke under way (Nick, Dec 4: it stayed where the stroke began, a stroke's moves being heard on window and stopped there). PAGE-SIZE: the
+  // sheet may be PAINTED at a scale and the ring is positioned in its LAYOUT px. A stroke uses the rect and the scale of its press, as its points do, so a move only writes style.
+  let ringScale = 1;
+  const scaleOf = (rect: DOMRect) => (sheet.offsetWidth > 0 ? rect.width / sheet.offsetWidth : 1) || 1;
+  const placeRing = (e: PointerEvent, rect: DOMRect, sc: number) => {
+    if (ringRef.current) Object.assign(ringRef.current.style, { display: 'block', left: `${(e.clientX - rect.left) / sc}px`, top: `${(e.clientY - rect.top) / sc}px` });
+  };
+  const liftRing = () => { if (!eraserArmedRef.current && ringRef.current) ringRef.current.style.display = 'none'; };   // the pen's eraser end: its ring goes as she lifts
+
   const onDown = (e: PointerEvent) => {
     // VISUAL 1b.1 - A RESTING HAND: a pen arriving drops the stroke a finger had begun; a finger arriving during any stroke is the hand, and is ignored
     if (e.pointerType === 'pen' && drawingRef.current && activeType === 'touch') cancelStroke();
@@ -183,6 +192,8 @@ export function attachCapture(h: CaptureHost): () => void {
       else if (e.pointerType === 'pen' && p.tip !== 'marker') stroke.press = true;
     }
     stroke.points.push(normPoint(e, stroke.press));
+    if (dotRef.current) dotRef.current.style.display = 'none';   // the landing dot is out of sight for the length of a stroke: the line, or the ring, shows where she is
+    if (stroke.eraser) { ringScale = scaleOf(captureRectRef.current); placeRing(e, captureRectRef.current, ringScale); }
 
     activeStrokeRef.current = stroke;
     // best effort only: move and release are heard on window, so a capture that fails or does not reroute can no longer lose a stroke [InkStratum §11]
@@ -198,6 +209,7 @@ export function attachCapture(h: CaptureHost): () => void {
     if (activeStrokeRef.current?.shape || activeStrokeRef.current?.letter) { reshape(e); paintActive(); return; }
     const stroke = activeStrokeRef.current;
     if (stroke) {
+      if (stroke.eraser && captureRectRef.current) placeRing(e, captureRectRef.current, ringScale);
       const raw = normPoint(e, stroke.press), last = stroke.points[stroke.points.length - 1];
       // pressure is calmed too, so a nervous sensor does not bead the line
       if (raw.p != null && last.p != null) raw.p = Math.round((last.p + (raw.p - last.p) * 0.5) * 1000) / 1000;
@@ -222,6 +234,7 @@ export function attachCapture(h: CaptureHost): () => void {
     drawingRef.current = false;
     activeId = -1;
     restoreSheet();
+    liftRing();
     reshape(e);
     const stroke = activeStrokeRef.current;
     activeStrokeRef.current = null;
@@ -255,6 +268,7 @@ export function attachCapture(h: CaptureHost): () => void {
     if (!drawingRef.current) return;
     drawingRef.current = false;
     restoreSheet();
+    liftRing();
     const wasErasing = activeStrokeRef.current?.eraser;
     activeStrokeRef.current = null;
     try { if (activeId !== -1) sheet.releasePointerCapture(activeId); } catch { /* */ }
@@ -302,12 +316,7 @@ export function attachCapture(h: CaptureHost): () => void {
     if (!ring) return;
     if (!eraserArmedRef.current) { ring.style.display = 'none'; return; }
     const rect = sheet.getBoundingClientRect();
-    ring.style.display = 'block';
-    // PAGE-SIZE - the sheet may be PAINTED at a scale (the page's transform); the ring is positioned in the sheet's own LAYOUT px, so the screen
-    // distance is divided by that scale (1 on an unscaled sheet - unchanged)
-    const sc = sheet.offsetWidth > 0 ? rect.width / sheet.offsetWidth : 1;
-    ring.style.left = `${(e.clientX - rect.left) / (sc || 1)}px`;
-    ring.style.top = `${(e.clientY - rect.top) / (sc || 1)}px`;
+    placeRing(e, rect, scaleOf(rect));
   };
   const onLeave = () => { const ring = ringRef.current; if (ring) ring.style.display = 'none'; if (dotRef.current) dotRef.current.style.display = 'none'; };
 
