@@ -33,10 +33,13 @@ async function chooser(app, ctx) {
   // Arbor's own door is drawn by hand: its name is its label, not its text
   const WRITE = "[...document.querySelectorAll('button')].find((b) => /^write/i.test((b.getAttribute('aria-label') || b.textContent || '').trim()) && !b.disabled)";
   await waitSoft(app, `!!(${WRITE})`, { label: 'the door', timeout: 20000 });
+  // every lane: a check that opens Arbor chooses its room and reads back the room the page wears - no hour decides it
+  await app.evalJs(`document.documentElement.setAttribute('data-room', '${ctx.tone === 'light' ? 'light' : 'dark'}')`);
   await sleep(1500);
   const door = await centre(app, WRITE);
+  console.log('door', ctx.tone, JSON.stringify(await app.evalJs(`(() => { const at = ${JSON.stringify(door)}; const hit = at && document.elementFromPoint(at.x, at.y); return { at, hit: hit && hit.tagName + '.' + hit.className, room: document.documentElement.getAttribute('data-arbor2-room'), writes: [...document.querySelectorAll('button')].filter((b) => /^write/i.test((b.getAttribute('aria-label') || b.textContent || '').trim())).map((b) => [b.className, b.disabled, Math.round(b.getBoundingClientRect().left), Math.round(b.getBoundingClientRect().top)]) }; })()`)));
   if (door) await press(app, door.x, door.y);
-  await waitSoft(app, "!!document.querySelector('[data-theme-chooser] .wz-nomad-braid')", { label: 'the chooser', timeout: 10000 });
+  if (!(await waitSoft(app, "!!document.querySelector('[data-theme-chooser] .wz-nomad-braid')", { label: 'the chooser', timeout: 10000 }))) console.log('no chooser', ctx.tone, JSON.stringify(await app.evalJs("({ hash: location.hash, done: localStorage.getItem('wrizo-first-run-complete'), theme: localStorage.getItem('wrizo-theme'), chooser: !!document.querySelector('[data-theme-chooser]'), editor: !!document.querySelector('.forward-only-editor'), splash: !!document.querySelector('.wz-splash') })")));
   await app.mouseMove(20, 20);
   await sleep(1200);
   await said(app, 'chooser', ctx, '[data-theme-chooser]');
