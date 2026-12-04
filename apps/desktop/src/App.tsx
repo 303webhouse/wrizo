@@ -52,6 +52,7 @@ import { clearLastPlace } from './store/lastPlace';
 import { SyncIndicator, FullscreenToggle } from './components/ChromeControls';
 import { WalkHost } from './reorg/walk/WalkHost';
 import { PresetArrivalHost } from './reorg/PresetArrival';
+import { Fault } from './components/Boundary';
 
 // B1 S5 — the old Journal module surface (pages/Journal.tsx, the list/home
 // experience) RETIRES here, the same day its replacement ships
@@ -406,6 +407,7 @@ export function App() {
         {/* B10.1 - the stale-client banner: App level, every route and auth state; a portal, so it displaces nothing. */}
         <StaleClientBanner />
         <AppMain>
+        <Fault part="page" />
         <Routes>
         <Route path="/" element={<Arrival authState={authState} onAuthed={handleAuthed} />} />
         <Route path="/drawers" element={<DrawersPage />} />
