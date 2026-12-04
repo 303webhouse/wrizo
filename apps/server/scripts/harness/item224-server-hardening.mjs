@@ -25,6 +25,8 @@ import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SERVER = path.resolve(here, '..', '..');
 const SRC = path.join(SERVER, 'src');
+// The mutation anchors below are written with CRLF, as a Windows checkout reads; an LF checkout (the Actions runner) is read the same way (TUTOR-B, Dec 3).
+const readSrc = (name) => fs.readFileSync(path.join(SRC, name), 'utf8').replace(/\r?\n/g, '\r\n');
 const require = createRequire(path.join(SERVER, 'package.json'));
 const ts = require('typescript');
 const bcrypt = require('bcryptjs');
@@ -118,14 +120,14 @@ let fakeDb;
 function loadAuth({ authSourceOverride } = {}) {
   clearCache();
   fakeDb = makeFakeDb();
-  writeExt('env.ts', stripTypes(fs.readFileSync(path.join(SRC, 'env.ts'), 'utf8')));
-  writeExt('asyncHandler.ts', stripTypes(fs.readFileSync(path.join(SRC, 'asyncHandler.ts'), 'utf8')));
+  writeExt('env.ts', stripTypes(readSrc('env.ts')));
+  writeExt('asyncHandler.ts', stripTypes(readSrc('asyncHandler.ts')));
   // auth.ts now takes BCRYPT_COST / MIN_PASSWORD_LENGTH / hashPassword from passwordHash.ts (the owner-run scripts share it).
-  writeExt('passwordHash.ts', stripTypes(fs.readFileSync(path.join(SRC, 'passwordHash.ts'), 'utf8')));
+  writeExt('passwordHash.ts', stripTypes(readSrc('passwordHash.ts')));
   fs.writeFileSync(path.join(tmp, 'rateLimit.js'), 'exports.rateLimit = () => (req, res, next) => next();\r\n');
   const dbDest = path.join(tmp, 'db.js');
   fs.writeFileSync(dbDest, ''); // placeholder; real export installed via require.cache injection below
-  const authSrc = authSourceOverride ?? fs.readFileSync(path.join(SRC, 'auth.ts'), 'utf8');
+  const authSrc = authSourceOverride ?? readSrc('auth.ts');
   const authDest = writeExt('auth.ts', stripTypes(authSrc));
   // Inject the fake pool directly into the module cache for './db' BEFORE
   // auth.js's own require('./db') runs, so no file-based stub is needed.
@@ -135,12 +137,12 @@ function loadAuth({ authSourceOverride } = {}) {
 }
 function loadTutor({ tutorSourceOverride, realRateLimit = false } = {}) {
   clearCache();
-  writeExt('env.ts', stripTypes(fs.readFileSync(path.join(SRC, 'env.ts'), 'utf8')));
-  writeExt('asyncHandler.ts', stripTypes(fs.readFileSync(path.join(SRC, 'asyncHandler.ts'), 'utf8')));
-  writeExt('logSafe.ts', stripTypes(fs.readFileSync(path.join(SRC, 'logSafe.ts'), 'utf8')));
+  writeExt('env.ts', stripTypes(readSrc('env.ts')));
+  writeExt('asyncHandler.ts', stripTypes(readSrc('asyncHandler.ts')));
+  writeExt('logSafe.ts', stripTypes(readSrc('logSafe.ts')));
   // TUTOR-B: tutor.ts now imports its prompt builder and its reply guard from these two files.
-  writeExt('tutorPrompts.ts', stripTypes(fs.readFileSync(path.join(SRC, 'tutorPrompts.ts'), 'utf8')));
-  writeExt('tutorGuard.ts', stripTypes(fs.readFileSync(path.join(SRC, 'tutorGuard.ts'), 'utf8')));
+  writeExt('tutorPrompts.ts', stripTypes(readSrc('tutorPrompts.ts')));
+  writeExt('tutorGuard.ts', stripTypes(readSrc('tutorGuard.ts')));
   // TUTOR-B ITEM 7 STEP 2: tutor.ts now reads her notes on file for an ask. This check is not about notes, so those two modules are stood in by ones that hold none
   fs.writeFileSync(path.join(tmp, 'tutorNotes.js'), 'exports.notesForAsk = async () => [];' + String.fromCharCode(13, 10));
   fs.writeFileSync(path.join(tmp, 'tutorNotesRoutes.js'), 'exports.sqlNotesStore = {};' + String.fromCharCode(13, 10));
@@ -151,11 +153,11 @@ function loadTutor({ tutorSourceOverride, realRateLimit = false } = {}) {
   // original pass-through stub for every check that isn't about rate
   // limiting at all.
   if (realRateLimit) {
-    writeExt('rateLimit.ts', stripTypes(fs.readFileSync(path.join(SRC, 'rateLimit.ts'), 'utf8')));
+    writeExt('rateLimit.ts', stripTypes(readSrc('rateLimit.ts')));
   } else {
     fs.writeFileSync(path.join(tmp, 'rateLimit.js'), 'exports.rateLimit = () => (req, res, next) => next();\r\n');
   }
-  const tutorSrc = tutorSourceOverride ?? fs.readFileSync(path.join(SRC, 'tutor.ts'), 'utf8');
+  const tutorSrc = tutorSourceOverride ?? readSrc('tutor.ts');
   const dest = writeExt('tutor.ts', stripTypes(tutorSrc));
   const { tutorRouter } = require(dest);
   return tutorRouter;
@@ -210,7 +212,7 @@ async function callRoute(router, routePath, method, body, session) {
   // the WRONG-CODE case above must turn green-for-the-wrong-reason (no
   // longer 403) once the check is actually gone, proving it was load-
   // bearing, not a branch nothing could reach.
-  const realAuthSrc = fs.readFileSync(path.join(SRC, 'auth.ts'), 'utf8');
+  const realAuthSrc = readSrc('auth.ts');
   const mutatedAnchor = "  if (!env.inviteCodes.includes(code)) {\r\n    res.status(403).json({ error: 'Invalid invite code' });\r\n    return;\r\n  }\r\n";
   if (!realAuthSrc.includes(mutatedAnchor)) throw new Error('(a) mutation anchor not found in the real auth.ts — the check may have moved; update this harness');
   const mutatedSrc = realAuthSrc.replace(mutatedAnchor, '');
@@ -236,7 +238,7 @@ async function callRoute(router, routePath, method, body, session) {
   ok('(d) an exactly-8-character password clears the length check (the boundary itself, not just "long enough")',
     exact.status === 201, JSON.stringify(exact));
 
-  const authSrcForLogin = fs.readFileSync(path.join(SRC, 'auth.ts'), 'utf8');
+  const authSrcForLogin = readSrc('auth.ts');
   const loginBlockMatch = authSrcForLogin.match(/authRouter\.post\('\/login',[\s\S]*?\}\)\);/);
   ok('(d) EXISTING PASSWORDS UNAFFECTED: /login\'s own handler contains no length check at all (source-level — it never re-validates a stored password\'s length, so an old short password keeps working)',
     !!loginBlockMatch && !/MIN_PASSWORD_LENGTH|password\.length/.test(loginBlockMatch[0]), '');
@@ -279,7 +281,7 @@ async function callRoute(router, routePath, method, body, session) {
     badLogin.status === 401 && sess3.id === idBefore3 && sess3.userId === undefined, JSON.stringify({ status: badLogin.status, idBefore: idBefore3, idAfter: sess3.id }));
 
   // FALSIFIED: remove the login regenerate call in memory.
-  const realSrc = fs.readFileSync(path.join(SRC, 'auth.ts'), 'utf8');
+  const realSrc = readSrc('auth.ts');
   const loginRegenAnchor = '  await regenerateSession(req);\r\n  req.session.userId = user.id;\r\n  res.json({ id: user.id, email: user.email, name: user.name });\r\n}));';
   if (!realSrc.includes(loginRegenAnchor)) throw new Error('(c) login mutation anchor not found — update this harness');
   resetEnv('ABC123', 50);
@@ -312,7 +314,7 @@ async function callRoute(router, routePath, method, body, session) {
     otherUser.status !== 429, JSON.stringify(otherUser));
 
   // FALSIFIED: make the budget check always pass.
-  const realTutorSrc = fs.readFileSync(path.join(SRC, 'tutor.ts'), 'utf8');
+  const realTutorSrc = readSrc('tutor.ts');
   const budgetAnchor = "  if (!consumeTutorBudget(req.session.userId!)) {\r\n    res.status(429).json({ error: 'Daily Tutor limit reached — try again tomorrow.' });\r\n    return;\r\n  }\r\n";
   if (!realTutorSrc.includes(budgetAnchor)) throw new Error('(b) mutation anchor not found — update this harness');
   resetEnv('ABC123', 2);
@@ -334,7 +336,7 @@ async function callRoute(router, routePath, method, body, session) {
 // by hand.
 // =============================================================================
 {
-  const indexSrc = fs.readFileSync(path.join(SRC, 'index.ts'), 'utf8');
+  const indexSrc = readSrc('index.ts');
   const middlewareMatch = indexSrc.match(/app\.use\(\(_req: Request, res: Response, next: NextFunction\) => \{\r?\n([\s\S]*?)\r?\n\}\);/);
   if (!middlewareMatch) throw new Error('(e) could not find the security-headers middleware in index.ts — update this harness');
   function makeHeaderMiddleware(body, isProd) {
@@ -398,7 +400,7 @@ async function callRoute(router, routePath, method, body, session) {
   ok('(1) codes configured -> { open: true }',
     open.status === 200 && open.body?.open === true, JSON.stringify(open.body));
 
-  const realAuthSrc1 = fs.readFileSync(path.join(SRC, 'auth.ts'), 'utf8');
+  const realAuthSrc1 = readSrc('auth.ts');
   const statusAnchor = "authRouter.get('/signup-status', (_req: Request, res: Response) => {\r\n  res.json({ open: env.inviteCodes.length > 0 });\r\n});";
   if (!realAuthSrc1.includes(statusAnchor)) throw new Error('(1) mutation anchor not found — update this harness');
   resetEnv('', 50);
@@ -424,7 +426,7 @@ async function callRoute(router, routePath, method, body, session) {
     });
   }
   clearCache();
-  const { rateLimit: realRateLimit } = require(writeExt('rateLimit.ts', stripTypes(fs.readFileSync(path.join(SRC, 'rateLimit.ts'), 'utf8'))));
+  const { rateLimit: realRateLimit } = require(writeExt('rateLimit.ts', stripTypes(readSrc('rateLimit.ts'))));
 
   const ipLimiter = realRateLimit(2, 60_000);
   const reqIpA = { ip: '1.1.1.1' };
@@ -446,7 +448,7 @@ async function callRoute(router, routePath, method, body, session) {
 
   // FALSIFIED: a mutated rateLimit.ts that ignores the passed keyFn and
   // always keys by ip — account-2 (same ip) should now ALSO be blocked.
-  const realRateLimitSrc = fs.readFileSync(path.join(SRC, 'rateLimit.ts'), 'utf8');
+  const realRateLimitSrc = readSrc('rateLimit.ts');
   const keyFnAnchor = 'const getKey = keyFn ?? ((req: Request) => req.ip || req.socket.remoteAddress || \'unknown\');';
   if (!realRateLimitSrc.includes(keyFnAnchor)) throw new Error('(2a) mutation anchor not found — update this harness');
   const mutatedKeyFnSrc = realRateLimitSrc.replace(keyFnAnchor, 'const getKey = (req: Request) => req.ip || req.socket.remoteAddress || \'unknown\';');
@@ -459,7 +461,7 @@ async function callRoute(router, routePath, method, body, session) {
     !mutAcct2First.next, JSON.stringify(mutAcct2First));
 
   ok('(2a) STRUCTURAL: tutor.ts\'s own wiring line actually passes an account keyFn (req.session.userId), not left at the IP default',
-    fs.readFileSync(path.join(SRC, 'tutor.ts'), 'utf8').includes("tutorRouter.use(rateLimit(10, 60_000, (req) => req.session.userId!));"), '');
+    readSrc('tutor.ts').includes("tutorRouter.use(rateLimit(10, 60_000, (req) => req.session.userId!));"), '');
 
   ok('(2a) STRUCTURAL (memory): the pruning sweep (deleting every OTHER expired key, not just the one being checked) is present in the shipped file — not observable black-box, since a Map\'s get/set cost does not depend on its size at this scale',
     /for \(const \[k, v\] of hits\) \{\s*\r?\n\s*if \(now - v\.windowStart >= windowMs\) hits\.delete\(k\);\s*\r?\n\s*\}/.test(realRateLimitSrc), '');
@@ -480,7 +482,7 @@ async function callRoute(router, routePath, method, body, session) {
   ok('(2b) a THIRD distinct account — nowhere near their OWN 50/day budget — is refused by the GLOBAL cap, with its own distinct message',
     g3.status === 429 && /overall limit/.test(g3.body?.error ?? ''), JSON.stringify(g3));
 
-  const realTutorSrc1 = fs.readFileSync(path.join(SRC, 'tutor.ts'), 'utf8');
+  const realTutorSrc1 = readSrc('tutor.ts');
   const globalAnchor = "  if (!consumeGlobalTutorBudget()) {\r\n    res.status(429).json({ error: 'The Tutor has reached today\\'s overall limit — try again tomorrow.' });\r\n    return;\r\n  }\r\n";
   if (!realTutorSrc1.includes(globalAnchor)) throw new Error('(2b) mutation anchor not found — update this harness');
   resetEnv('X', 50, { globalDailyBudget: 2 });
@@ -503,7 +505,7 @@ async function callRoute(router, routePath, method, body, session) {
   ok('(2c) TUTOR_DISABLED=1 answers { configured: false } — the SAME shape an unset API key already produces, no new error shape for the client to learn',
     r.status === 200 && r.body?.configured === false, JSON.stringify(r.body));
 
-  const realTutorSrc2 = fs.readFileSync(path.join(SRC, 'tutor.ts'), 'utf8');
+  const realTutorSrc2 = readSrc('tutor.ts');
   const killAnchor = "  if (env.tutorDisabled) {\r\n    res.json({ configured: false });\r\n    return;\r\n  }\r\n";
   if (!realTutorSrc2.includes(killAnchor)) throw new Error('(2c) mutation anchor not found — update this harness');
   resetEnv('X', 50, { disabled: true });
@@ -542,7 +544,7 @@ async function callRoute(router, routePath, method, body, session) {
   ok('(3a) a login for an UNKNOWN email ALSO runs exactly one bcrypt.compare, against the fixed dummy hash — previously this was skipped entirely (0 calls), the exact timing tell this closes',
     unknownCalls === 1, String(unknownCalls));
 
-  const realAuthSrc2 = fs.readFileSync(path.join(SRC, 'auth.ts'), 'utf8');
+  const realAuthSrc2 = readSrc('auth.ts');
   const alwaysCompareAnchor = '  const ok = await bcrypt.compare(password, user ? user.pass_hash : DUMMY_PASSWORD_HASH);\r\n';
   if (!realAuthSrc2.includes(alwaysCompareAnchor)) throw new Error('(3a) mutation anchor not found — update this harness');
   resetEnv('X', 50);
@@ -571,7 +573,7 @@ async function callRoute(router, routePath, method, body, session) {
     first.status === 201 && second.status === 400 && !/already exists/i.test(second.body?.error ?? ''),
     JSON.stringify({ first: first.status, second: second.status, body: second.body }));
 
-  const realAuthSrc3 = fs.readFileSync(path.join(SRC, 'auth.ts'), 'utf8');
+  const realAuthSrc3 = readSrc('auth.ts');
   const neutralAnchor = "      res.status(400).json({ error: 'Could not create an account with that information.' });\r\n";
   if (!realAuthSrc3.includes(neutralAnchor)) throw new Error('(3b) mutation anchor not found — update this harness');
   resetEnv('X', 50);
@@ -591,7 +593,7 @@ async function callRoute(router, routePath, method, body, session) {
 // back in once the window passes — plus the real shipped constants.
 // =============================================================================
 {
-  const realAuthSrc4 = fs.readFileSync(path.join(SRC, 'auth.ts'), 'utf8');
+  const realAuthSrc4 = readSrc('auth.ts');
 
   // STATIC — the real, shipped timings (never guessed): 8 failures, a
   // 60-second throttle interval, a 15-minute quiet clear.
@@ -681,7 +683,7 @@ async function callRoute(router, routePath, method, body, session) {
 // section (e)'s own header for why).
 // =============================================================================
 {
-  const indexSrc2 = fs.readFileSync(path.join(SRC, 'index.ts'), 'utf8');
+  const indexSrc2 = readSrc('index.ts');
   const originMatch = indexSrc2.match(/app\.use\(\(req: Request, res: Response, next: NextFunction\) => \{\r?\n\s*if \(req\.method === 'GET'[\s\S]*?\r?\n\}\);/);
   if (!originMatch) throw new Error('(4a) could not find the origin-check middleware in index.ts — update this harness');
   function makeOriginMiddleware(body) {
@@ -736,7 +738,7 @@ async function callRoute(router, routePath, method, body, session) {
 // line with no conditional logic to falsify independently of "is it there."
 // =============================================================================
 {
-  const indexSrc3 = fs.readFileSync(path.join(SRC, 'index.ts'), 'utf8');
+  const indexSrc3 = readSrc('index.ts');
   const disableIdx = indexSrc3.indexOf("app.disable('x-powered-by');");
   const appCreateIdx = indexSrc3.indexOf('const app = express();');
   const firstRouteIdx = indexSrc3.indexOf("app.use('/auth'");
@@ -753,9 +755,9 @@ async function callRoute(router, routePath, method, body, session) {
 // =============================================================================
 {
   const sources = {
-    tutor: fs.readFileSync(path.join(SRC, 'tutor.ts'), 'utf8'),
-    index: fs.readFileSync(path.join(SRC, 'index.ts'), 'utf8'),
-    sync: fs.readFileSync(path.join(SRC, 'sync.ts'), 'utf8'),
+    tutor: readSrc('tutor.ts'),
+    index: readSrc('index.ts'),
+    sync: readSrc('sync.ts'),
   };
   const rawErrorLog = /console\.(error|log|warn)\([^)]*,\s*err\)/;
   for (const [name, src] of Object.entries(sources)) {
@@ -765,10 +767,17 @@ async function callRoute(router, routePath, method, body, session) {
   const logErrorCount = (sources.tutor.match(/logError\(/g) || []).length
     + (sources.index.match(/logError\(/g) || []).length
     + (sources.sync.match(/logError\(/g) || []).length;
-  ok('(5) logError(...) is used at every one of the 9 sites this round touched (1 tutor.ts + 2 index.ts + 6 sync.ts)',
-    logErrorCount === 9, String(logErrorCount));
+  // PARKED (TUTOR-B, Dec 3: SPRINT's POST /tutor/sprint-prompt, Nov 21, added a tenth site, which logs the same way). The original, verbatim:
+  //>ok('(5) logError(...) is used at every one of the 9 sites this round touched (1 tutor.ts + 2 index.ts + 6 sync.ts)',
+  //>  logErrorCount === 9, String(logErrorCount));
+  const count = (src) => (src.match(/logError\(/g) || []).length;
+  const allTen = (s) => count(s.tutor) === 2 && count(s.index) === 2 && count(s.sync) === 6;
+  ok('(5b) logError(...) is used at every one of the 10 sites (2 tutor.ts: the ask and the Sprint prompt; 2 index.ts; 6 sync.ts)',
+    allTen(sources) && logErrorCount === 10, JSON.stringify({ tutor: count(sources.tutor), index: count(sources.index), sync: count(sources.sync) }));
+  ok('(5b) mutant: a Sprint prompt site that stops logging reads red',
+    !allTen({ ...sources, tutor: sources.tutor.replace("logError('tutor-sprint', err)", '') }), '');
   ok('(5) dotenv is configured quiet (env.ts)',
-    /dotenv\.config\(\{[^}]*quiet:\s*true/.test(fs.readFileSync(path.join(SRC, 'env.ts'), 'utf8')), '');
+    /dotenv\.config\(\{[^}]*quiet:\s*true/.test(readSrc('env.ts')), '');
 }
 
 // =============================================================================
@@ -788,7 +797,11 @@ fs.rmSync(tmp, { recursive: true, force: true });
 console.log(JSON.stringify(checks, null, 2));
 if (process.env.HARNESS_PARKED === '1') {
   // eslint-disable-next-line no-console
-  console.log('\nITEM224 PARKED: PASS (0 checks) — HARNESS_PARKED=1 armed; this file parks nothing: item 224 is new, falsifying no earlier check.');
+  const live = checks.some((c) => c.name.startsWith('(5b) logError') && c.pass);
+  // eslint-disable-next-line no-console
+  console.log(live
+    ? '\nITEM224 PARKED: PASS (1 checks) — HARNESS_PARKED=1 armed; "(5) logError at 9 sites" SUPERSEDED (Dec 3), live successor (5b) green'
+    : '\nITEM224 PARKED: FAIL — 1/1 failed');
 }
 const pass = checks.every((c) => c.pass);
 // eslint-disable-next-line no-console

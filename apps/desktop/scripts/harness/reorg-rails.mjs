@@ -260,7 +260,9 @@ await withHarness(async (app) => {
     const bad = diffOf(got, theme);
     ok(`O1 [${theme}]: switch OFF - the strip and its ${CATEGORIES.length} pop-outs are main's DOM exactly`, golden && bad.length === 0 && Object.keys(golden.surfaces[theme] || {}).length === CATEGORIES.length + 1, bad.join(','));
     const tiles = [...String(got.theme).matchAll(/class="wz-theme-card wz-theme-card-([a-z]+)/g)].map((m) => m[1]).join(',');
-    ok(`O1b [${theme}]: the theme pop-out holds the five tiles, in order`, tiles === 'arbor,machina,flux,nomad,volant', tiles);
+    // PARKED, NOT DELETED (FIX, Dec 2; Nick's D11: the greyed Nomad and Fugue tiles are not drawn). The old lines, verbatim, then the successor.
+    //>  ok(`O1b [${theme}]: the theme pop-out holds the five tiles, in order`, tiles === 'arbor,machina,flux,nomad,volant', tiles);
+    ok(`O1b [D11 successor] [${theme}]: the theme pop-out holds the three tiles, in order`, tiles === 'arbor,machina,flux', tiles);
     for (const k of bad.slice(0, 2)) console.log(`DIFF ${theme}.${k} ${Buffer.from(String(got[k]), 'utf8').toString('base64')}`);
     if (theme !== 'machina') {
       await openPage(app, theme, true);

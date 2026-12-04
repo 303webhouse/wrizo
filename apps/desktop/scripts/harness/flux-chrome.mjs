@@ -98,8 +98,11 @@ await withHarness(async (app) => {
   await open(app);
 
   // ---- the page at rest ----
-  const ladder = await app.evalJs("({ rows: document.querySelectorAll('.flux3-gutter-row, [data-flux3-gutter]').length, head: (document.querySelector('.flux3-dochead-n') || {}).textContent || '' })");
-  ok('F1 the WORDS ladder beside the page is gone, and the page header still counts her words', !!ladder && ladder.rows === 0 && /\bword/i.test(ladder.head), ladder);
+  // SUPERSEDED (Nick, Dec 2: wrizors-dec2 notes A5-A7: the page's top line is gone; the footer under the page counts her words). The original, verbatim:
+  // const ladder = await app.evalJs("({ rows: document.querySelectorAll('.flux3-gutter-row, [data-flux3-gutter]').length, head: (document.querySelector('.flux3-dochead-n') || {}).textContent || '' })");
+  // ok('F1 the WORDS ladder beside the page is gone, and the page header still counts her words', !!ladder && ladder.rows === 0 && /\bword/i.test(ladder.head), ladder);
+  const ladder = await app.evalJs("({ rows: document.querySelectorAll('.flux3-gutter-row, [data-flux3-gutter]').length, head: !!document.querySelector('[data-flux3-dochead]'), foot: (document.querySelector('[data-flux3-foot]') || {}).textContent || '' })");
+  ok('F1b [successor] the WORDS ladder beside the page is gone, no header stands on the page, and the footer counts her words', !!ladder && ladder.rows === 0 && !ladder.head && /\b\d+\s+words?\b/i.test(ladder.foot), ladder);
 
   const mode = await app.evalJs(MARK('.reorg-top .desk-mode-tab.active'));
   ok('F2 the writing mode she is in has an orange left side: no other underline, no brass block', leftOnly(mode), mode);

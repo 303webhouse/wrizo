@@ -27,7 +27,7 @@ export const PIN_SHOWS = ['letters', 'icon', 'picture'] as const;
 export type PinShow = (typeof PIN_SHOWS)[number];
 export const PIN_ICONS = ['quill', 'map', 'page', 'book', 'board', 'leaf', 'flag', 'bulb'] as const;
 export type PinIcon = (typeof PIN_ICONS)[number];
-/** The first Page's fill (the Wrizors' round 5: "honey fill"). */
+/** The first Page's old fill, pale honey (the Wrizors' round 5). C11 (Dec 2): no longer saved or offered; a record that holds it draws the theme's own colour (reorg/RailBox.tsx). */
 export const HONEY = '#E0B66A';
 export interface RailPin { order: number; at: string; removedAt?: string; kind?: PinKind }
 export interface RailBoxFacts { letters?: string; lettersAt?: string; colour?: string; colourAt?: string; picture?: string; pictureAt?: string; show?: PinShow; showAt?: string; icon?: PinIcon; iconAt?: string }
@@ -242,14 +242,12 @@ export function togglePinSaved(id: string, kind?: PinKind): void {
   acted();
 }
 
-/** HER FIRST PAGE IS PINNED FOR HER ONCE, in honey. True when it was; false when that has already happened, whatever she did with the pin since. The caller asks only once the account's record is in (or signed out). */
+/** HER FIRST PAGE IS PINNED FOR HER ONCE, with no colour saved (its colour is drawn per theme). True when it was; false when that has already happened, whatever she did with the pin since. The caller asks only once the account's record is in (or signed out). */
 export function pinFirstPageSaved(id: string): boolean {
   if (rail.first) return false;
   const p = rail.pins[id];
   const at = stampAfter(p?.at, p?.removedAt);
-  const box: RailBoxFacts = { ...(rail.boxes[id] || {}) };
-  if (!box.colourAt) { box.colour = HONEY; box.colourAt = at; }
-  rail = { ...rail, pins: { ...rail.pins, [id]: isPinnedFact(p) ? p : { order: nextOrder(), at, kind: 'page' } }, boxes: { ...rail.boxes, [id]: box }, first: { id, at } };
+  rail = { ...rail, pins: { ...rail.pins, [id]: isPinnedFact(p) ? p : { order: nextOrder(), at, kind: 'page' } }, first: { id, at } };
   acted();
   return true;
 }

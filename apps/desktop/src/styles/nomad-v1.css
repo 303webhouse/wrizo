@@ -48,6 +48,15 @@
 }
 
 /* the ground is the room: no grain over it, no vignette round it ("almost no texture; one static dune arc at 6%" is S2's) */
+/* NOTHING OF THE APP'S COVERS THE ROOM (Dec 3): .desk-frame-host paints --desk-ground over the whole window, which hid the horizon, the ember and the sky from S1 on; here the ground under it is body's own */
+:root[data-nomad][data-theme='nomad'] .desk-frame-host{ background:transparent; }
+/* the app's goal glow is orange, and a picture of progress: Nomad's progress is the sky and the walk, and orange is only hers */
+:root[data-nomad][data-theme='nomad'] .wz-goal-glow{ display:none; }
+/* the page's own scrollbar: unseen at rest; thin while she scrolls, hovers on it or drags it (data-arbor2-sb, the app's one reveal); never while she writes. The last rule weighs what the "on" rule
+   weighs, so it stands after it. */
+:root[data-nomad][data-theme='nomad'] .mode-scroll{ --wz-sb-thumb:transparent; }
+:root[data-nomad][data-theme='nomad'] .mode-scroll[data-arbor2-sb='on']{ --wz-sb-thumb:color-mix(in srgb, var(--text-low) 28%, transparent); }
+:root[data-nomad][data-theme='nomad'][data-wz-writing='true'] .mode-scroll{ --wz-sb-thumb:transparent; }
 :root[data-nomad][data-theme='nomad'] body::before{ display:none; }
 :root[data-nomad][data-theme='nomad'] body::after{ box-shadow:none; }
 
@@ -70,7 +79,7 @@
 }
 /* THE EMBER SLEEPS WHILE SHE TYPES (the latency run, Dec 2: its breath kept a frame running under her keys, +5 ms a letter and +9 ms a Space against Machina): it stays lit, and holds its breath
    while <html data-wz-writing> is on; so do the day crystals' glints. */
-:root[data-nomad][data-theme='nomad'][data-wz-writing='true'] .nomad-ember, :root[data-nomad][data-theme='nomad'][data-wz-writing='true'] .nomad-door::before{ animation-play-state:paused; }
+:root[data-nomad][data-theme='nomad'][data-wz-writing='true'] .nomad-ember{ animation-play-state:paused; }
 @keyframes nomad-breathe{ 0%, 100%{ opacity:var(--nomad-ember-alpha); } 50%{ opacity:calc(var(--nomad-ember-alpha) * .72); } }
 @media (prefers-reduced-motion: reduce){
   :root[data-nomad][data-theme='nomad'] .nomad-ember{ animation:none; }
@@ -89,8 +98,15 @@
 
 /* ---------- THE PAGE HAS NO PAPER: her words sit on the ground, over the calm ---------- */
 :root[data-nomad][data-theme='nomad'] .mode-page{
-  background:transparent; background-image:var(--nomad-calm); color:var(--ink-on-paper);
+  background:transparent; color:var(--ink-on-paper);
   border:0; box-shadow:none;
+}
+/* THE CALM (nomad/CalmPatch.tsx): the ground's own colour behind her writing column only, feathered at its edges - it was the whole page surface's background until S3b's frames showed it hiding the sky */
+:root[data-nomad][data-theme='nomad'] .nomad-calm{
+  position:fixed; pointer-events:none; background:var(--nomad-ground);
+  -webkit-mask-image:linear-gradient(to right, transparent 0, #000 44px, #000 calc(100% - 44px), transparent 100%), linear-gradient(to bottom, transparent 0, #000 40px, #000 calc(100% - 56px), transparent 100%);
+  mask-image:linear-gradient(to right, transparent 0, #000 44px, #000 calc(100% - 44px), transparent 100%), linear-gradient(to bottom, transparent 0, #000 40px, #000 calc(100% - 56px), transparent 100%);
+  -webkit-mask-composite:source-in; mask-composite:intersect;
 }
 :root[data-nomad][data-theme='nomad'] .mode-page.focused{ box-shadow:none; }
 /* her words are the ink, in both rooms: the Free Write pen's walnut (#1A0F06) is what the editor drew at night, black on the ground (the first frames, Dec 2) */
@@ -111,10 +127,10 @@
 :root[data-nomad][data-theme='nomad'] .mode-pmetric > span:last-child{ display:none; }
 
 /* ---------- A CHOICE IS THE HAND-STROKED ORANGE UNDERLINE (through the sand filter), never a fill ---------- */
-:root[data-nomad][data-theme='nomad'] :is(.mode-seg button.on, .mode-seg button[aria-pressed='true'], .wz-sliver-mode-btn[aria-pressed='true'], .wz-type-scope[data-on='true']){
+:root[data-nomad][data-theme='nomad'] :is(.mode-seg button.on, .mode-seg button[aria-pressed='true'], .wz-sliver-mode-btn[aria-pressed='true'], .wz-type-scope[data-on='true'], .wz-tc-seg button[aria-pressed='true']){
   position:relative; background:transparent; box-shadow:none; border-color:transparent; outline:none; color:var(--text-hi);
 }
-:root[data-nomad][data-theme='nomad'] :is(.mode-seg button.on, .mode-seg button[aria-pressed='true'], .wz-sliver-mode-btn[aria-pressed='true'], .wz-type-scope[data-on='true'])::after{
+:root[data-nomad][data-theme='nomad'] :is(.mode-seg button.on, .mode-seg button[aria-pressed='true'], .wz-sliver-mode-btn[aria-pressed='true'], .wz-type-scope[data-on='true'], .wz-tc-seg button[aria-pressed='true'])::after{
   content:''; position:absolute; left:4px; right:4px; bottom:0; height:3px; pointer-events:none; filter:url(#nomad-sandx);
   background:linear-gradient(var(--brass), var(--brass)) 0 0 / 100% 2px no-repeat, linear-gradient(var(--nomad-choice-keyline), var(--nomad-choice-keyline)) 0 100% / 100% 1px no-repeat;
 }
@@ -122,6 +138,10 @@
 
 /* ---------- THE THEMES PANEL: Nomad's Room row ---------- */
 :root[data-nomad][data-theme='nomad'] .nomad-theme-room{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+/* the sky's rows (S3c): no box round a choice; the calm's two choices keep to one line each and drop under their name where the panel is narrow */
+:root[data-nomad][data-theme='nomad'] .wz-tc-seg{ border-color:transparent; }
+:root[data-nomad][data-theme='nomad'] .wz-tc-seg button{ white-space:nowrap; }
+:root[data-nomad][data-theme='nomad'] .wz-tc-row[data-tc-row='calm']{ flex-wrap:wrap; }
 
 /* ---------- THE DOORS (S2a; nomad/DoorsLayer.tsx): the Page's own fixed field in the two margins. A star by night, a small crystal in the sand by day, in the same places; each a 24 px press area.
    They are chrome, not a flourish: Distraction Free never hides them (it holds them still). Never fainter than .62 (nomad-s2.mjs F6: 3:1 on the worst place behind them), never orange until pressed. ---------- */
@@ -152,8 +172,10 @@
 :root[data-nomad][data-theme='nomad'] .nomad-door:active::after{ opacity:1; color:var(--brass); }
 /* held still: Distraction Free, "flourish off" (data-still) and reduced motion keep the points, with no glint */
 :root[data-nomad][data-theme='nomad'] .nomad-doors[data-still='true'] .nomad-door::before, :root[data-nomad][data-theme='nomad'][data-distraction-free] .nomad-door::before{ animation:none; }
+/* the crystals drop their glint while she writes. AFTER the day room's crystal rule, which weighs the same: written above it, that rule won and they glinted on through her typing (Dec 3) */
+:root[data-nomad][data-theme='nomad'][data-wz-writing='true'] .nomad-door::before{ animation:none; }
 @media (prefers-reduced-motion: reduce){
-  :root[data-nomad][data-theme='nomad'] .nomad-door::before{ animation:none; }
+  :root[data-nomad][data-theme='nomad'] .nomad-door::before, :root[data-nomad][data-theme='nomad'][data-nomad-room] .nomad-door::before{ animation:none; }
 }
 
 /* ---------- S2b: THE RAIL FOLDS INTO "HERE" (nomad/HereSign.tsx). It folds ONLY while the cairn is on the page (data-nomad-folds), so it is never hidden with no way back. Opening it moves nothing on
@@ -206,3 +228,38 @@
 
 /* the mode she is in stays where she pressed it: the others blow out to its left, so a second press never lands on another door */
 :root[data-nomad][data-theme='nomad'][data-nomad-folds] .desk-mode-strip > .desk-mode-tab[aria-selected='true']{ order:10; }
+
+/* ---------- S3b: HER PROGRESS (nomad/SkyLayer.tsx): above the room, behind her words, taking no pointer. Land colours: her stars are the ink, the walk's marks the muted; orange only at the goal ---------- */
+:root[data-nomad][data-theme='nomad'] #nomad-sky{ position:fixed; inset:0; z-index:-1; pointer-events:none; overflow:hidden; }
+:root[data-nomad][data-theme='nomad'] .nomad-star{ fill:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] .nomad-star-old{ opacity:.66; }
+/* the kept figure she points at (S4d): its lines again, faint, in the ink, never brass (nothing finished just now); a 24 px target over each of its stars in a margin, ringed like a door; and its name */
+:root[data-nomad][data-theme='nomad'] .nomad-shown-line{ stroke:var(--nomad-ink); stroke-width:.9; fill:none; opacity:.45; }
+:root[data-nomad][data-theme='nomad'] .nomad-kept-star{ position:fixed; width:24px; height:24px; margin:-12px 0 0 -12px; padding:0; border:0; background:none; cursor:pointer; pointer-events:auto; color:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] .nomad-kept-star::after{ content:''; position:absolute; inset:5px; border-radius:50%; opacity:0; background:radial-gradient(circle, rgba(0, 0, 0, 0) 56%, currentColor 60%, currentColor 70%, rgba(0, 0, 0, 0) 74%); }
+:root[data-nomad][data-theme='nomad'] .nomad-kept-star:hover::after, :root[data-nomad][data-theme='nomad'] .nomad-kept-star:focus-visible::after{ opacity:.8; }
+:root[data-nomad][data-theme='nomad'] .nomad-kept-star:active::after{ opacity:1; color:var(--brass); }
+:root[data-nomad][data-theme='nomad'] .nomad-kept-name{ position:fixed; transform:translateX(-50%); pointer-events:none; text-align:center; overflow-wrap:anywhere; font:12px/1.4 var(--font-ui); letter-spacing:.06em; color:var(--nomad-ink); text-shadow:0 0 4px var(--nomad-ground), 0 0 4px var(--nomad-ground); }
+:root[data-nomad][data-theme='nomad'] .nomad-halo{ fill:var(--nomad-ink); opacity:.16; }
+:root[data-nomad][data-theme='nomad'] .nomad-glint{ stroke:var(--nomad-ink); stroke-width:.8; opacity:.75; fill:none; }
+/* a mark in the sand: a soft dent, a shadowed far wall and a pale near lip; no toes, no heels */
+:root[data-nomad][data-theme='nomad'] .nomad-dent-far{ fill:var(--nomad-muted); opacity:.9; }
+:root[data-nomad][data-theme='nomad'] .nomad-dent-lip{ fill:var(--nomad-ground); opacity:.85; }
+:root[data-nomad][data-theme='nomad'] .nomad-dent-kept{ opacity:.38; }   /* her kept walks stay, faint (S4c) */
+/* THE GOAL MOMENT, once: by night the lines join in brass and fade; by day thin orange lines run leg by leg, then the marks blow away */
+:root[data-nomad][data-theme='nomad'] .nomad-join{ stroke:var(--brass); stroke-width:1.4; fill:none; animation:nomad-join 1.9s ease-out 1 both; }
+@keyframes nomad-join{ 0%{ opacity:0; } 14%{ opacity:1; } 55%{ opacity:.9; } 100%{ opacity:0; } }
+:root[data-nomad][data-theme='nomad'] .nomad-leg{ stroke:var(--brass); stroke-width:1; fill:none; animation:nomad-leg 2.4s ease-out 1 both; animation-delay:calc(var(--leg, 0) * 1s); }
+@keyframes nomad-leg{ 0%{ opacity:0; } 8%{ opacity:1; } 45%{ opacity:.85; } 100%{ opacity:0; } }
+:root[data-nomad][data-theme='nomad'] .nomad-blow{ animation:nomad-blow 1.6s ease-in 1 both; animation-delay:1.8s; }
+@keyframes nomad-blow{ from{ opacity:1; transform:translate(0, 0); } to{ opacity:0; transform:translate(46px, -4px); } }
+@keyframes nomad-hold{ 0%, 80%{ opacity:1; } 100%{ opacity:0; } }
+@media (prefers-reduced-motion: reduce){
+  :root[data-nomad][data-theme='nomad'] .nomad-join{ animation:nomad-hold 2.4s linear 1 both; }
+  :root[data-nomad][data-theme='nomad'] .nomad-leg{ animation:nomad-hold 2.4s linear 1 both; animation-delay:0s; }
+  :root[data-nomad][data-theme='nomad'] .nomad-blow{ animation:nomad-hold 2.4s linear 1 both; animation-delay:0s; }
+}
+/* THE CALM LIFTS (nomad/calm.ts): while her pointer is off the page, or at the goal; each letter keeps its ground-coloured halo */
+:root[data-nomad][data-theme='nomad'][data-nomad-lift] .nomad-calm{ display:none; }
+/* another theme's flourish notice ("The Rhizome is on") is not Nomad's; its own words come with S3c's switch */
+:root[data-nomad][data-theme='nomad'] .wz-mode-notice{ display:none; }

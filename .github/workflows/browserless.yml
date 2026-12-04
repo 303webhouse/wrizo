@@ -69,6 +69,18 @@ jobs:
             scripts/harness/hooks-order-ast.mjs \
             scripts/harness/seed-guard.mjs \
             scripts/harness/tutor-mirror.mjs \
+            scripts/harness/tutor-call-limit.mjs \
+            scripts/harness/tutor-model-name.mjs \
+            scripts/harness/tutor-notes-ask.mjs \
+            scripts/harness/tutor-prompts.mjs \
+            scripts/harness/tutor-reply-guard.mjs \
+            scripts/harness/tutor-safety-marker.mjs \
+            scripts/harness/tutor-theme-wire.mjs \
+            scripts/harness/tutor-walk-route.mjs \
+            scripts/harness/no-ai-server.mjs \
+            scripts/harness/sprint-consultant-server.mjs \
+            scripts/harness/item215.mjs \
+            ../server/scripts/harness/adult-gate.mjs \
             scripts/harness/item99.mjs \
             scripts/harness/item135.mjs \
             scripts/harness/item140.mjs \
@@ -76,19 +88,37 @@ jobs:
             scripts/harness/account-export-unit.mjs \
             ../server/scripts/harness/account-tables.mjs \
             scripts/harness/account-delete-unit.mjs \
+            scripts/harness/recently-saved-unit.mjs \
             ../server/scripts/harness/account-delete.mjs \
             ../server/scripts/harness/signout-clear.mjs \
             ../server/scripts/harness/password-reset.mjs \
+            ../server/scripts/harness/item224-server-hardening.mjs \
+            ../server/scripts/harness/tutor20-max-messages.mjs \
+            scripts/harness/item224a-sync-integrity.mjs \
             scripts/harness/password-reset-unit.mjs \
             ../server/scripts/harness/contact-address.mjs \
             scripts/harness/legal-pages-unit.mjs \
             scripts/harness/signed-out-legal-routes-unit.mjs \
             scripts/harness/tutor-notice-unit.mjs \
             scripts/harness/saved-word-unit.mjs \
+            scripts/harness/how-written-unit.mjs \
             scripts/harness/flux-glow-once.mjs \
+            scripts/harness/reorg-arbor-back-css-unit.mjs \
+            scripts/harness/reorg-arbor-front-css-unit.mjs \
+            scripts/harness/reorg-arbor-publish-css-unit.mjs \
+            scripts/harness/reorg-arbor-split-css-unit.mjs \
+            scripts/harness/reorg-arbor-tags-css-unit.mjs \
+            scripts/harness/reorg-arbor-no-stage-has-unit.mjs \
             scripts/harness/nomad-s1.mjs \
             scripts/harness/nomad-s2.mjs \
             scripts/harness/nomad-s2b.mjs \
+            scripts/harness/nomad-s3a.mjs \
+            scripts/harness/nomad-s3b.mjs \
+            scripts/harness/nomad-s3c.mjs \
+            scripts/harness/nomad-s4a.mjs \
+            scripts/harness/nomad-s4b.mjs \
+            scripts/harness/nomad-s4c.mjs \
+            scripts/harness/nomad-s4d.mjs \
             scripts/writing-format-proof.mjs \
             scripts/writing-engine-audit.mjs \
             scripts/sync-incremental-pull-proof.mjs \

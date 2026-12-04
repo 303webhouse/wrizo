@@ -5,6 +5,7 @@
 //        (#128, Nov 24: the arrow is retired; PM2 parked, PM2-B moves by the Part's foot - the same claim)
 //   PM3  nothing else is saved for it: the only new storage key the split makes for the tail is that existing per-page mode key (no new key is invented)
 //   PM4  CONTROL: a manuscript page that has no saved mode still opens in Free Write (the default is untouched), and the head keeps Draft
+//        [B2, Dec 2: that claim is parked at the check; the successor is that it opens in Draft]
 // In Machina (?reorg=1) and Arbor (?reorg=1&arbor2=1 with the preview door ?reorglift= for the pieces the table has not switched on).
 // Run: node scripts/harness/split-opens-in-mode.mjs (from apps/desktop; a box turn or Actions)
 import { withHarness } from '../runtime-verify.mjs';
@@ -84,7 +85,9 @@ try { await withHarness(async (app) => {
     await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'the control page', timeout: 8000 }).catch(() => {});
     await sleep(1500);
     const ctl = await ev(READ);
-    ok(`PM4 [${cfg.name}] CONTROL: a manuscript page with no saved mode still opens in Free Write (no rows), and the head keeps Draft`, ctl.hasEditor && ctl.rows === 0 && headMode === 'drafting', JSON.stringify({ ctl, headMode }));
+    // PARKED, NOT DELETED (FIX B2; Nick and Fable, Dec 2): with no saved stage a page with a row now opens in Draft. The old line, verbatim, then the successor.
+    //>  ok(`PM4 [${cfg.name}] CONTROL: a manuscript page with no saved mode still opens in Free Write (no rows), and the head keeps Draft`, ctl.hasEditor && ctl.rows === 0 && headMode === 'drafting', JSON.stringify({ ctl, headMode }));
+    ok(`PM4 [B2 successor] [${cfg.name}] CONTROL: a manuscript page with no saved mode now opens in Draft (rows drawn), and the head keeps Draft`, ctl.hasEditor && ctl.rows > 0 && headMode === 'drafting', JSON.stringify({ ctl, headMode }));
   }
 }); } catch (e) { ok('the run did not crash', false, String(e && e.stack || e)); }
 let bad = 0;

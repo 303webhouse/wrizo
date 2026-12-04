@@ -180,8 +180,11 @@ await withHarness(async (app) => {
   // ok('A5-S [successor] each kind has its own drawing in its group head, beside its word: Boards, Blocks, Linked Docs',
   //   a5.every((g) => g.icon) && a5.map((g) => g.name).join('|') === 'Boards|Blocks|Linked Docs', a5);
   const a5 = await app.evalJs(KINDS);
-  ok('A5-S [successor] each kind has its own drawing in its group head, beside its word: Boards, Blocks, Linked Pages',
-    a5.every((g) => g.icon) && a5.map((g) => g.name).join('|') === 'Boards|Blocks|Linked Pages', a5);
+  // PARKED 2026-12-03 (POLISH, item 5, C5: a card is a Card in every theme with the one set on; Nick, Dec 2; Fable, Dec 2, 4:17 pm). The lines as they stood, verbatim; live successor below:
+  // ok('A5-S [successor] each kind has its own drawing in its group head, beside its word: Boards, Blocks, Linked Pages',
+  // a5.every((g) => g.icon) && a5.map((g) => g.name).join('|') === 'Boards|Blocks|Linked Pages', a5);
+  ok('A5-S [successor 2] each kind has its own drawing in its group head, beside its word: Boards, Cards, Linked Pages',
+    a5.every((g) => g.icon) && a5.map((g) => g.name).join('|') === 'Boards|Cards|Linked Pages', a5);
 
   // ---- SPLIT -----------------------------------------------------------------------------------------------------------------------------
   await openBuild(app, 'wb-1');

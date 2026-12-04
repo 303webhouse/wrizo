@@ -1,7 +1,7 @@
 import { memo, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { subscribe } from '../store/persistence';
-import { readPublication, downloadPublication, copyPublication, publicationSignature, publicationPlan, publicationAttach, type PubViewPart } from './publishing';
+import { readPublication, downloadPublication, downloadWord, downloadProsePdf, copyPublication, publicationSignature, publicationPlan, publicationAttach, type PubViewPart } from './publishing';
 import { attachedOf, includePlanOf } from './docSettings';
 import { attachedNow, closePick, includePlanNow, openPick, setPickOff, togglePick, usePickOff } from './publishPick';
 import type { PubFormat } from './publishingText';
@@ -45,6 +45,11 @@ function PublishViewImpl({ entryId, onClose }: Props) {
   // the assets go only if she ticked them in the Back menu's Assets tab (item 5b; stage menus A4): none by default, read at the moment she presses
   const attachNow = () => publicationAttach(entryId, t('drawerLinks'), t('reorgUntitled'), attachedNow(entryId));
   const go = (format: PubFormat) => setSaid(downloadPublication(doc, format, ids, planNow(), attachNow()) ? t('publishDownloadConfirm') : t('publishDownloadFailed'));
+  const word = () => setSaid(downloadWord(doc, ids, planNow(), attachNow()) ? t('publishDownloadConfirm') : t('publishDownloadFailed'));
+  const pdf = async () => {
+    const r = await downloadProsePdf(doc, ids, planNow(), attachNow());
+    setSaid(typeof r === 'string' ? t(r === 'ok' ? 'publishDownloadConfirm' : 'publishDownloadFailed') : t('publishPdfMissing').replace('{letters}', () => r.missing.slice(0, 12).join(' ')));
+  };
   const copy = async (kind: 'text' | 'formatted') => setSaid((await copyPublication(doc, kind, ids, planNow(), attachNow())) ? t('publishCopyWordsConfirm') : t('publishCopyFailed'));
   const none = many && chosen.length === 0;
   const head = (p: PubViewPart) => {
@@ -87,6 +92,8 @@ function PublishViewImpl({ entryId, onClose }: Props) {
         <button type="button" className="reorg-pub-btn" data-pub-copy="text" disabled={none} onClick={() => { void copy('text'); }}>{t('reorgPubCopyText')}</button>
         <button type="button" className="reorg-pub-btn" data-pub-copy="formatted" disabled={none} onClick={() => { void copy('formatted'); }}>{t('reorgPubCopyFormatted')}</button>
         <span className="reorg-pub-exportlabel" data-pub-exportlabel>{t('reorgPubExport')} <span aria-hidden="true">{'▸'}</span></span>
+        <button type="button" className="reorg-pub-btn" data-pub-export="docx" disabled={none} onClick={word}>{t('reorgPubWord')}</button>
+        <button type="button" className="reorg-pub-btn" data-pub-export="pdf" disabled={none} onClick={() => { void pdf(); }}>{t('reorgPubPdf')}</button>
         <button type="button" className="reorg-pub-btn" data-pub-export="md" disabled={none} onClick={() => go('md')}>{t('reorgPubMd')}</button>
         <button type="button" className="reorg-pub-btn" data-pub-export="txt" disabled={none} onClick={() => go('txt')}>{t('reorgPubTxt')}</button>
         <button type="button" className="reorg-pub-btn" data-pub-export="html" disabled={none} onClick={() => go('html')}>{t('reorgPubHtml')}</button>

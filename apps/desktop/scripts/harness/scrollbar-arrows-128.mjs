@@ -99,6 +99,7 @@ async function seed(app) {
     page('sb-2', 'Chapter Two\\nThe second morning.', { origin: 'project', projectId: mill.id, orderIndex: 1 });
     page('sb-n', 'Research notes\\nMill wheels turn at about twelve turns a minute.', { origin: 'loose' });
     page('sb-w', ${q(TEXT)}, { origin: 'loose' });
+    localStorage.setItem('wrizo-mode-page-sb-w', 'journal'); localStorage.setItem('wrizo-mode-page-sb-n', 'journal');   // B2: a page with a row and no saved stage now opens in Draft; this file reads Free Write, so it is saved, as her own choice would be
     W.wrizoFlushNow(); return true; })()`);
   await app.waitFor('!!window.wrizoTheme && !!window.wrizoThemePrefs', { label: 'the theme seams', timeout: 20000 });
 }

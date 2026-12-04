@@ -39,7 +39,35 @@ const press = async (app, selector) => {
   return true;
 };
 
+// S3b: a Page partway to a 200-word goal (set through the app's own harness seam), its words about an orchard (so the figure is the tree), then enough more to reach it
+const ORCHARD = Array.from({ length: 30 }, (_, i) => ['the orchard held its light and the old trees stood', 'she walked among the branches and counted the roots', 'a leaf turned over in the grove while the evening came'][i % 3]).join(' ');
+const words = (n) => ORCHARD.split(' ').slice(0, n).join(' ') + '.';
+async function skyPage(app, ctx, count) {
+  // the driver pins every flourish OFF unless a file asks (runtime-verify.mjs, read per request): the sky is Nomad's flourish, so these screens ask. In the app it is on by default.
+  process.env.WS_FLOURISH = '1';
+  await intoNomad(app, ctx);
+  await app.evalJs("window.wrizoSetWritingGoal({ n: 200, unit: 'words' })");
+  await app.evalJs(`window.wrizoCreateJournalPage(${JSON.stringify({ id: 'nomad-sky', text: words(count), createdAt: '2026-04-01T00:00:00.000Z', origin: 'loose', source: 'page' })})`);
+  await sleep(500);
+  await app.evalJs("localStorage.setItem('wrizo-mode-page-nomad-sky', 'drafting'); location.hash = '#/page/nomad-sky'");
+  await waitSoft(app, `!!document.querySelector('${ED}')`, { label: 'the page' });
+  await sleep(2600);
+}
+const seen = async (app, label) => console.log(label, JSON.stringify(await app.evalJs("(() => { const s = document.querySelector('.nomad-sky'); return s ? { goal: s.getAttribute('data-goal'), words: s.getAttribute('data-words'), figure: s.getAttribute('data-figure'), lit: s.querySelectorAll('.nomad-lit').length, marks: s.querySelectorAll('.nomad-dent').length, joins: s.querySelectorAll('.nomad-join').length, legs: s.querySelectorAll('.nomad-leg').length, doors: document.querySelectorAll('.nomad-door').length, readMs: window.wrizoNomadReadMs } : null; })()")));
+
 export default {
+  'nomad-sky': async (app, ctx) => { await skyPage(app, ctx, 150); await app.mouseMove(40, 60); await sleep(900); await seen(app, 'sky ' + ctx.tone); },
+  // type past the goal, then wait for her pause: the lines join (night) or run leg by leg (day)
+  'nomad-moment': async (app, ctx) => {
+    await skyPage(app, ctx, 196);
+    await app.evalJs(`(() => { const ed = document.querySelector('${ED}'); ed.focus(); const r = document.createRange(); r.selectNodeContents(ed); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); })()`);
+    await app.typeKeys(' and then she sat down under the last tree');
+    await sleep(600);
+    await app.mouseMove(40, 60);
+    await waitSoft(app, "!!document.querySelector('.nomad-join, .nomad-leg')", { label: 'the goal moment', timeout: 6000 });
+    await sleep(700);
+    await seen(app, 'moment ' + ctx.tone);
+  },
   'nomad-desk': async (app, ctx) => { await intoNomad(app, ctx); await sleep(600); },
   // S2b: "Here" pressed (the rail blown up the left edge), and the mode she is in pressed (the others out along the ground)
   'nomad-here': async (app, ctx) => {

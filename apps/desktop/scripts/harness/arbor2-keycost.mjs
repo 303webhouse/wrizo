@@ -15,6 +15,7 @@
 // invalidation tracking; and KC_ROOM=light runs a tree without the pin (r20) in the day room through the Room row's own Always day,
 // data-room=light - in session, nothing stored - with its own premise checks K1b/K2b. K1-K3 are unchanged for a pinned run.)
 import { withHarness } from '../runtime-verify.mjs';
+import { freeWriteStage } from './helpers/free-write-stage.mjs';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const checks = [];
@@ -92,6 +93,7 @@ await withHarness(async (app) => {
   await app.evalJs("document.querySelector('[data-kind=\"book\"]').click()");
   await app.click('Start writing');
   await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'PageEditor mounted' });
+  await freeWriteStage(app);   // B2: she chooses Free Write (helpers/free-write-stage.mjs)
   const pageId = (await app.evalJs('location.hash')).replace(/^#\/page\//, '');
   await app.evalJs("localStorage.setItem('wrizo-writing-settings', JSON.stringify({ ...JSON.parse(localStorage.getItem('wrizo-writing-settings') || '{}'), progress: 'words', progressStyle: 'rhizome' }))");
   await app.goto('/');

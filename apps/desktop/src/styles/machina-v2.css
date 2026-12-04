@@ -212,7 +212,7 @@
    left in the top-left corner; the bar's left padding makes room before the crumb (padding inside the bar: the bar's height and the page stay).
    ========================================================================================================================================== */
 .machina2-nameplate{ display:none; }
-:root[data-machina2][data-theme='machina'][data-machina2-dots='in'] .machina2-nameplate{ position:fixed; z-index:1000; top:0; left:calc(var(--machina2-bar-left, 0px) + 16px);
+:root[data-machina2][data-theme='machina'][data-machina2-dots='in'] .machina2-nameplate{ position:fixed; z-index:1000; top:var(--machina2-bar-top, 0px); left:calc(var(--machina2-bar-left, 0px) + 16px);
   height:var(--machina2-bar-h, 46px); display:flex; align-items:center; gap:12px; pointer-events:none; transition:opacity var(--fade-dur, .4s) ease; }
 .machina2-nameplate-mark{ display:inline-flex; align-items:center; font:600 13px/1 'IBM Plex Mono', monospace; letter-spacing:.08em; color:#E6E8EA; }
 .machina2-nameplate-sq{ display:inline-block; box-sizing:border-box; width:.7em; height:.7em; margin-left:1px; border:1px solid currentColor; }

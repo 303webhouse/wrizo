@@ -1,0 +1,20 @@
+/* THE BACK BOX (reorg/BackBox.tsx; Nick, Dec 2, note A2): one square with a back arrow where "‹ Back to …" stood, and its card on hover or focus. The card lies over the room and moves nothing. */
+:root[data-theme] .wz-back-wrap{ position:relative; display:inline-flex; }
+:root[data-theme] .btn-quiet.wz-back-box{ position:relative; box-sizing:border-box; flex:0 0 auto; width:28px; height:28px; min-width:28px; padding:0; display:inline-flex; align-items:center; justify-content:center;
+  border:1px solid var(--ink-border-strong); border-radius:0; text-decoration:none; }
+:root[data-theme] .btn-quiet.wz-back-box:focus-visible{ outline:2px solid var(--accent-rest); outline-offset:1px; }
+/* the return arrow is drawn as fine as the glass of Search beside it, and ended as each theme ends its icons (Nick, Dec 3, 4:57 pm) */
+:root[data-theme] .wz-back-box svg{ stroke-width:1.2; }
+:root[data-theme='flux'] .wz-back-box svg, :root[data-theme='machina'] .wz-back-box svg{ stroke-linecap:square; stroke-linejoin:miter; }
+/* it stands close to Search: the row's own gap and no more (Nick, Dec 3, 4:54 pm). It was three spacings added up, 50 px */
+:root[data-theme] [data-reorg-top-row] .sprint-actions:has(> .wz-back-wrap){ margin-left:0; gap:0; }
+:root[data-theme] .wz-back-tip{ position:absolute; top:100%; left:0; z-index:215; box-sizing:border-box; min-width:200px; max-width:min(300px, calc(100vw - 16px)); padding:8px 10px; background:var(--desk-ground); color:var(--text-hi);
+  border:1px solid var(--ink-border-strong); box-shadow:0 6px 18px rgba(0,0,0,.3); font-family:var(--font-ui); font-size:13px; line-height:1.35; text-align:left; text-transform:none; letter-spacing:0; }
+:root[data-theme] .wz-back-tip.is-right{ left:auto; right:0; }
+:root[data-theme] .wz-back-tip-name{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+:root[data-theme] .wz-back-tip-more{ display:flex; width:100%; justify-content:space-between; gap:10px; margin-top:6px; padding:6px 0 2px; background:none; border:0; border-top:1px solid var(--ink-border); font:inherit; color:var(--text-mid); cursor:pointer; text-transform:none; letter-spacing:0; }
+:root[data-theme] .wz-back-tip-list{ list-style:none; margin:2px 0 0; padding:0; }
+:root[data-theme] .wz-back-tip-list button{ display:block; width:100%; padding:5px 0; background:none; border:0; font:inherit; color:var(--text-hi); text-align:left; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer; text-transform:none; letter-spacing:0; }
+:root[data-theme] .wz-back-tip :is(.wz-back-tip-more, .wz-back-tip-list button):focus-visible{ outline:2px solid var(--accent-rest); outline-offset:-2px; }
+/* while the card is open the top bar stands above the room: a translated bar (Arbor, Machina) is a layer of its own, and the menus' tabs drawn after it would lie over the card. Position only; nothing moves. */
+:root[data-theme] .chrome-top.sprint-nav:has(.wz-back-tip){ position:relative; z-index:230; }

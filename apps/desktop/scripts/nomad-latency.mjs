@@ -22,6 +22,8 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const DESKTOP = path.resolve(here, '..');
 const REPO = path.resolve(DESKTOP, '..', '..');
 const ROUNDS = Math.max(3, Number(process.env.NOMAD_ROUNDS || 6));
+// S3b: the driver pins every flourish OFF unless a file asks (runtime-verify.mjs): Nomad's sky is its flourish, so this run asks, and its premises require the sky drawn. (Machina's is on either way.)
+process.env.WS_FLOURISH = '1';
 const VIEW = [1920, 1080];
 const WORDS = 50000;
 const PAGE = 'nl-page';
@@ -103,7 +105,7 @@ try {
       await sleep(600);
       const where = await app.evalJs(`(() => { const root = document.documentElement, ed = document.querySelector('.forward-only-editor'), tab = document.querySelector('[data-mode-key][aria-selected="true"]');
         return { theme: root.getAttribute('data-theme'), nomad: root.getAttribute('data-nomad'), room: root.getAttribute('data-nomad-room'), doors: document.querySelectorAll('.nomad-door').length, mode: tab ? tab.getAttribute('data-mode-key') : null,
-          rows: document.querySelectorAll('.forward-only-editor .wz-row').length, chars: ed ? ed.textContent.length : 0, layer: !!document.getElementById('nomad-room') }; })()`);
+          rows: document.querySelectorAll('.forward-only-editor .wz-row').length, chars: ed ? ed.textContent.length : 0, layer: !!document.getElementById('nomad-room'), sky: !!document.querySelector('.nomad-sky'), readMs: window.wrizoNomadReadMs ?? null }; })()`);
       if (round > 0) stood[name].push(where);
       // the meter: keydown -> the second animation frame after the key's beforeinput, tagged by the kind being typed
       await app.evalJs(`(() => { window.__lat = []; window.__kind = 'letter'; let t0 = 0; if (window.__latOff) window.__latOff();
@@ -152,8 +154,10 @@ for (const [kind] of KINDS) {
 // ---- premises: each arm stood where it claims ----
 const sound = (name, f) => stood[name].length > 0 && stood[name].every(f);
 ok('P1 the control stood on Machina, with no Nomad on the page', sound('C', (w) => w.theme === 'machina' && !w.nomad && !w.layer));
-ok('P2 the night arm stood on Nomad, room dark, its layer and doors drawn', sound('N', (w) => w.theme === 'nomad' && w.nomad === 'true' && w.room === 'dark' && w.layer && w.doors > 0));
-ok('P3 the day arm stood on Nomad, room light, its layer and doors drawn', sound('D', (w) => w.theme === 'nomad' && w.nomad === 'true' && w.room === 'light' && w.layer && w.doors > 0));
+ok('P2 the night arm stood on Nomad, room dark, its layer, doors and sky drawn', sound('N', (w) => w.theme === 'nomad' && w.nomad === 'true' && w.room === 'dark' && w.layer && w.doors > 0 && w.sky));
+ok('P3 the day arm stood on Nomad, room light, its layer, doors and sky drawn', sound('D', (w) => w.theme === 'nomad' && w.nomad === 'true' && w.room === 'light' && w.layer && w.doors > 0 && w.sky));
+// ONE READING AT HER PAUSE (the sky counts the saved Page once, never as she types): how long it took on the 50,000 words, in each Nomad arm
+for (const n of ['N', 'D']) { const ms = stood[n].map((w) => w.readMs).filter((x) => typeof x === 'number'); console.log(`INFO ${ARMS[n].label}: one reading of the 50k Page at her pause, ms: ${ms.map((x) => x.toFixed(1)).join(', ') || 'none recorded'}`); }
 ok('P4 every arm stood on the 50k page in Draft, as rows', ['C', 'N', 'D'].every((n) => sound(n, (w) => w.mode === 'draft' && w.rows > 0 && w.chars > 200000)), JSON.stringify(['C', 'N', 'D'].map((n) => stood[n][0])));
 const need = (kind, count) => Math.floor(count * ROUNDS * 0.9);
 ok('P5 at least 90% of the keys were metered, in every arm and kind', ['C', 'N', 'D'].every((n) => KINDS.every(([k, count]) => pooled(n, k).n >= need(k, count))), JSON.stringify(['C', 'N', 'D'].map((n) => KINDS.map(([k]) => pooled(n, k).n))));

@@ -1,20 +1,27 @@
 // MOBILE slice 1, item 2 - ADD: NOTE, the receiving end. Fable, Nov 30, 5:07 pm: AN UNFILED PHONE NOTE IS A NEW JOURNAL PAGE (origin 'journal'), and the Page's id IS the note's id (made on the phone, see noteQueue.ts). A Board she picks herself still gets a Card, with that id.
 // A note whose Board is gone becomes a Journal Page too, so nothing is ever held back for want of a place. "A note is never added twice": a row with that id (live or deleted), or any Board already holding a box with it (live, a tombstone, or a marker),
 // means the note has arrived before, so nothing is added and what she deleted is never brought back by a second arrival. No new saved field: the Page carries only what a Page born in the Journal at the desk carries.
+// A DRAWING (Sketch; Fable, Dec 3) is always a Journal Page: its strokes in `strokes`, as the desk saves them, and no words.
+// A PHOTO (Fable, Dec 3, 4:22 am) is always a Card: `file` names it and the words are its caption. With no Board picked, or its Board gone, it goes to her Mobile Board (Fable, Dec 3, 3:25 pm; mobileBoard.ts): a Journal Page has no place for it.
 // On a Board nothing else is touched: the new Card goes below the lowest live one, with its own updatedAt (the per-box merge key).
-import type { Box, JournalEntry } from '../types';
+import type { Box, JournalEntry, Stroke } from '../types';
 import { getJournalEntries, getJournalEntry, getJournalEntryIncludingDeleted, saveJournalEntry } from '../store/persistence';
 import { bornPageSettings } from '../store/pageDefaults';
 import { liveBoxes } from '../store/boxTombstones';
 import type { NoteTarget } from './noteQueue';
+import { homeForPhoto } from './mobileBoard';
 
-export interface NoteToAdd { id: string; text: string; madeAt: string; to: NoteTarget }
+export interface NoteToAdd { id: string; text: string; strokes?: Stroke[]; file?: string; tall?: number; madeAt: string; to: NoteTarget }
 export type AddResult = 'added' | 'already' | 'no-place';
 
 const CARD_X = 0.05;
 const CARD_W = 0.3;
 const CARD_H = 0.12;
 const GAP = 0.02;
+const CAPTION_H = 0.06;
+
+/** A photo's Card is as tall as the photo at the card's width, with room under it for her words. */
+const photoCardH = (note: NoteToAdd): number => CARD_W * (note.tall ?? 0.75) + (note.text.trim() ? CAPTION_H : GAP);
 
 export type Delivery = { result: 'added' | 'already'; entryId: string; rerouted: boolean };
 
@@ -25,18 +32,24 @@ function boardHolding(id: string): string | null {
 
 /** The note as a Page born in the Journal (the desk's createJournalPage, with the note's id and the time she wrote it). */
 function journalPage(note: NoteToAdd): JournalEntry {
-  return { id: note.id, text: note.text, projectId: null, source: 'page', origin: 'journal', pageSettings: bornPageSettings(), createdAt: note.madeAt, updatedAt: note.madeAt };
+  return { id: note.id, text: note.text, ...(note.strokes?.length ? { strokes: note.strokes } : {}), projectId: null, source: 'page', origin: 'journal', pageSettings: bornPageSettings(), createdAt: note.madeAt, updatedAt: note.madeAt };
 }
 
 /** Deliver a note to its place: the Board she picked, else a new Journal Page. */
 export function deliverNote(note: NoteToAdd): Delivery {
-  const toBoard = note.to.kind === 'board' ? note.to.id : null;
+  const toBoard = note.to.kind === 'board' && !note.strokes?.length ? note.to.id : null;
   const has = boardHolding(note.id);
   if (has) return { result: 'already', entryId: has, rerouted: toBoard !== has };
   if (getJournalEntryIncludingDeleted(note.id)) return { result: 'already', entryId: note.id, rerouted: toBoard !== null };
   if (toBoard) {
     const r = addNote(note);
     if (r !== 'no-place') return { result: r, entryId: toBoard, rerouted: false };
+  }
+  if (note.file) {
+    const home = homeForPhoto();
+    const r = addNote({ ...note, to: { kind: 'board', id: home } });
+    if (r === 'no-place') throw new Error('no Board for the photo');
+    return { result: r, entryId: home, rerouted: true };
   }
   saveJournalEntry(journalPage(note));
   return { result: 'added', entryId: note.id, rerouted: toBoard !== null };
@@ -51,7 +64,7 @@ export function addNote(note: NoteToAdd): AddResult {
   const cards = liveBoxes(all).filter((b) => b.kind === 'text' || b.kind === 'ink' || b.kind === 'page-pin');
   const lowest = cards.reduce((m, c) => Math.max(m, c.y + c.h), 0.05);
   const maxZ = all.reduce((m, b) => Math.max(m, b.z), 0);
-  const card: Box = { id: note.id, kind: 'text', x: CARD_X, y: lowest + GAP, w: CARD_W, h: CARD_H, z: maxZ + 1, text: note.text, updatedAt: new Date().toISOString() };
+  const card: Box = { id: note.id, kind: 'text', x: CARD_X, y: lowest + GAP, w: CARD_W, h: note.file ? photoCardH(note) : CARD_H, z: maxZ + 1, text: note.text, ...(note.file ? { file: note.file } : {}), updatedAt: new Date().toISOString() };
   saveJournalEntry({ ...board, boxes: all.concat([card]) });
   return 'added';
 }

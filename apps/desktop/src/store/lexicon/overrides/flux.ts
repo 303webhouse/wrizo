@@ -250,6 +250,8 @@ export const FLUX_OVERRIDES = {
     // A PIN'S ICON NAMES (the pin menu, FIX Dec 1): Flux's own nouns for the two icons that name a thing, until the one set of words says Page and Board in every theme
     pinIconPage: 'Doc',
     pinIconBoard: 'Circuit',
+    // THE BACK BOX's card (POLISH item 4; Fable, Dec 3 8:55 am): Flux's own noun for a Board, until the one set of words says "the board" in every theme
+    backBoxBoard: 'the circuit',
     // SOURCES (Nov 30 review section 10): Flux's own word for a Page until the one set of words lands, which says Pages in every theme
     reorgSourcesLinked: 'Linked Docs',
     // THE PROJECTS GUIDE's lines in Flux's own nouns, until the one set of words lands (Pages, Boards, The Plan in every theme)
@@ -271,12 +273,15 @@ export const FLUX_OVERRIDES = {
     mobileNoPart: 'No Track yet',   // the desk's word for a Part
     mobilePart: 'Track',
     // THE THEMES PANEL (Nick's Nov 30 review §7): the same lines in Flux's words - a theme is a Skin, a page a doc (flux-v2 LX2b)
-    modeNoticeQuiet: 'Or turn on Distraction free in the Skin menu.',
+    modeNoticeQuiet: 'Or turn on Minimal in the Skin menu.',
     themesDfStays: 'Stays: your doc, your words, the rail and top bar, and one still count line.',
     themesGroundHint: 'the circuit current under the doc',
     themesGridHint: 'the faint grid round the doc',
     themesRunStripHint: 'the run meter under the doc',
     themesPagePick: 'Doc',
     themesPageTaken: 'The doc colour in Customize is in use.',
+    // VISUAL's narrow window (Dec 3): the same line in Flux's word for a Page (flux-v2 LX2b)
+    pageInkAway: 'This Doc has a drawing. Widen the window to see it.',
+    partToPages: 'Your Docs',
   },
 } satisfies Partial<Record<ThemeId, Partial<Record<DeskTermId, string>>>>;

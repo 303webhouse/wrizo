@@ -1,4 +1,5 @@
 // The sheet's dimension: what a page IS as paper, as opposed to its face+size, which is its VOICE. One shape serves both the per-page value and the per-user default, because "set as my default" is a copy of the open page's settings; two shapes would drift. Below it, the page's declared kind and the style guide, as PLACEHOLDERS: they render and persist per page, and nothing downstream is wired yet; what isn't built doesn't render. NOT named `PageKind`: `DeskFrame.pageKind` already means which SURFACE renders ('prose' | 'screenplay' | 'board'); this is what the writer DECLARES the page to be. Zero schema: both keys ride `journal_entries.page_settings` jsonb as optional, absent-never-null members of PageSettings, so an untouched page is byte-identical and reads `undefined` -> the defaults here. No column, no migration, no backfill. [index §1]
+import type { KeptSky } from '../store/keptSky';
 export type PageKindSetting = 'normal' | 'screenplay' | 'research';
 export type StyleGuide = 'mla' | 'apa' | 'chicago' | 'ap';
 
@@ -102,6 +103,8 @@ export interface PageSettings {
   lengthLimit?: { unit: 'words' | 'characters'; max: number };   // the writer's own ceiling for this Part
   // THE GUIDE WALK (Nov 25): a LOOSE page is its own Doc, so her place in the walk is kept here (a made Doc keeps it in docSettings). Absent = not walking. A fact about THIS page, never dress.
   walk?: { stepId: string };
+  // HER KEPT GOALS (Nomad S4; Fable, Dec 1 9:31 pm): one small record a finished goal, and the stamp of "Clear the sky" (store/keptSky.ts merges two copies). Absent = none. A fact about THIS page, never dress.
+  nomadSky?: KeptSky;
 }
 
 export type PageTemplate = 'outline' | 'title' | 'bibliography';

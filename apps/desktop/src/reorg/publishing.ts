@@ -20,6 +20,9 @@ import { readNotes, writeMarkers } from './footnotes';
 import { stripLine } from '../store/markRuns';
 import { REORG, reorgFor } from './flag';
 import { getTheme } from '../store/theme';
+import { proseDocx, DOCX_MIME, type DocxAsset } from '../store/proseDocx';
+import { prosePdf } from '../store/prosePdf';
+import { prosePdfFonts } from '../store/prosePdfFonts';
 
 // PUBLISHING AS A VIEW, AND EXPORT (reorg-plan-v2 #5 and #6; Fable Nov 20, 11:45 am: "the whole Doc as one read-only scroll, each Part under its heading, as the prototype draws it
 // (stage-table.js, FINALIZE); export the whole Doc or chosen Parts, in order, today's .md and .txt. Red-first; switch-gated; no new saved data"; and 1:27 pm: "FINALIZE = your publish view:
@@ -38,6 +41,10 @@ export interface PubViewPart extends PubPart {
   view: string;
   /** no words and no ink: the view says so in a line, the file says nothing */
   empty: boolean;
+  /** Word only (D7): its characters go as they are (a screenplay, a board, a template that is not prose); the page's own face and size when she chose them */
+  plain?: boolean;
+  face?: string;
+  size?: number;
 }
 
 export interface PubDoc {
@@ -51,6 +58,9 @@ export interface PubDoc {
 }
 
 const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+// a Title Page is the page's own dialect (centred lines), so Word reads it as prose does
+const isTitlePage = (e: JournalEntry): boolean => e.pageType !== 'script' && e.pageType !== 'board' && e.pageSettings?.template === 'title';
 
 /** A Part with no words and no ink: the one rule the sheet's "Nothing written in this Part yet." and Before You Export's count both use. */
 const isEmptyPart = (e: JournalEntry, words: number): boolean => words === 0 && !(e.strokes && e.strokes.length > 0);
@@ -88,6 +98,9 @@ export function readPublication(entryId: string): PubDoc | null {
       html: prose ? markdownToHtml(files.md) : plainToHtml(files.txt),
       view: prose ? decorateMarkdownForCard(e.text ?? '', null) : esc(files.txt),
       empty: isEmptyPart(e, words),
+      ...(prose || isTitlePage(e) ? {} : { plain: true }),
+      ...(e.pageSettings?.face?.name ? { face: e.pageSettings.face.name } : {}),
+      ...(e.pageSettings?.size ? { size: e.pageSettings.size } : {}),
     });
   });
   const title = made && set ? set.title : null;
@@ -117,12 +130,12 @@ function assetSrc(a: { entryId: string; boxId?: string }, untitled: string): { s
   return { src: e, title: (e.pageSettings?.name ?? '').trim() || firstLine(e.text ?? '').trim() || untitled };
 }
 
-function assetOut(a: { entryId: string; boxId?: string }, untitled: string): PubAsset | null {
+function assetOut(a: { entryId: string; boxId?: string }, untitled: string): DocxAsset | null {
   const s = assetSrc(a, untitled);
   if (!s) return null;
   const files = exportPageFiles(s.src);
   const prose = s.src.pageType !== 'script' && s.src.pageType !== 'board' && !s.src.pageSettings?.template;
-  return { title: s.title, md: files.md, txt: files.txt, html: prose ? markdownToHtml(files.md) : plainToHtml(files.txt) };
+  return { title: s.title, md: files.md, txt: files.txt, html: prose ? markdownToHtml(files.md) : plainToHtml(files.txt), ...(prose || isTitlePage(s.src) ? {} : { plain: true }) };
 }
 
 /** The Doc's own assets she can attach: each with the key it is ticked under and the name it is listed by. A missing one (a deleted page, a card gone from its board) is not offered. Light: no file is built. */
@@ -185,12 +198,35 @@ export interface PubFile { filename: string; content: string; count: number; mim
 
 const MIME: Record<PubFormat, string> = { md: 'text/markdown', txt: 'text/plain', html: 'text/html' };
 
+// what a file is called: the Page's name, and how many of its Sections went when not all of them did
+function fileBase(doc: PubDoc, ids: readonly string[] | null, count: number): string {
+  const some = ids !== null && chosenParts(doc.parts, ids).length < doc.parts.length;
+  return safeFilenameBase(doc.name, dateStampFallback()) + (some ? ` (${count} of ${doc.parts.length} ${partsWord()})` : '');
+}
+
+/** Word (.docx), D7: the same Sections, Plan and attachments as the other formats (store/proseDocx.ts writes the file). False when nothing was chosen or the download could not start. */
+export function downloadWord(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null): boolean {
+  const bytes = proseDocx(doc.title, doc.parts, ids, plan, attach);
+  return !!bytes && triggerDownload(`${fileBase(doc, ids, chosenParts(doc.parts, ids).length)}.docx`, new Uint8Array(bytes), DOCX_MIME);
+}
+
+/** PDF, D7: the same again, set in the manuscript face (store/prosePdf.ts). `missing`: the face lacks these characters, so there is no file. */
+export async function downloadProsePdf(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null): Promise<'ok' | 'failed' | { missing: string[] }> {
+  try {
+    const out = prosePdf(doc.title, doc.parts, ids, await prosePdfFonts(), plan, attach);
+    if (!out) return 'failed';
+    if ('missing' in out) return out;
+    return triggerDownload(`${fileBase(doc, ids, chosenParts(doc.parts, ids).length)}.pdf`, out.bytes, 'application/pdf') ? 'ok' : 'failed';
+  } catch {
+    return 'failed';   // the face could not be read (offline before it was ever fetched): nothing is saved, and she is told the download failed
+  }
+}
+
 /** The file for the Parts chosen (`ids` null: every Part), in the Doc's own order. Nothing chosen: no file (count 0). */
 export function publicationFile(doc: PubDoc, format: PubFormat, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null): PubFile | null {
   const text = publicationText(doc.title, doc.parts, format, ids, plan, attach);
   if (text.count === 0) return null;
-  const some = ids !== null && chosenParts(doc.parts, ids).length < doc.parts.length;
-  const base = safeFilenameBase(doc.name, dateStampFallback()) + (some ? ` (${text.count} of ${doc.parts.length} ${partsWord()})` : '');
+  const base = fileBase(doc, ids, text.count);
   return { filename: `${base}.${format}`, content: format === 'html' ? wrapHtml(doc.name || base, text.content) : text.content, count: text.count, mime: MIME[format] };
 }
 

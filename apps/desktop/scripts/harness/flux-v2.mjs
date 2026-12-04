@@ -119,7 +119,7 @@ const STEP11_GONE = ['boardThreadGrab', 'beginNewPageCard', 'footProgress', 'foo
 const KEEP = {
   pageSetupHeading: 'the printed page (Page Setup)', pageSetupNumbers: 'the printed page: page numbers', pageSetupExportNote: 'the printed page: export and print', twPageScroll: 'scrolling the page itself',
   pageHomeProject: 'a placeholder, not a word the writer reads', drawerPlaceShelf: 'the Shelf is retired in big projects; unreachable', cascadeShelfBrowse: 'the Shelf is retired; unreachable', cascadeShelfOpen: 'the Shelf is retired; unreachable',
-  boardHomeLabelShelf: 'the Shelf board survives for harness reach only', deckWorldbuildingHistoryBody: 'story craft prose ("page one")', deckScreenplayThemeStatedTitle: 'a screenplay beat name (the story theme)',
+  boardHomeLabelShelf: 'the Shelf board survives for harness reach only', inkSheetPage: 'a sheet shape, the comic page, never an app Page (VISUAL 2.1)', deckWorldbuildingHistoryBody: 'story craft prose ("page one")', deckScreenplayThemeStatedTitle: 'a screenplay beat name (the story theme)',
   deckScreenplayBStoryBody: 'a screenplay beat description (the story theme)', helpPublish: 'a link in the web sense (Publish shares a URL)', cascadePlanJustAPage: 'never rendered',
   // THE REORG'S RAIL (POLISH, Nov 14): read only under ?reorg=1 in Machina (src/reorg/); Flux never renders the rail. They take Flux words when
   // Flux takes the reorg (Nick ruled Machina first, Nov 14, 11:14 am). Each names its Machina word: Board, Box settings, Page defaults.

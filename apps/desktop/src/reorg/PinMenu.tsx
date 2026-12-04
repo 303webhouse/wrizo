@@ -3,9 +3,9 @@ import { createPortal } from 'react-dom';
 import { useDeskLexicon, type DeskTermId } from '../store/deskLexicon';
 import { lettersOf } from './railData';
 import { useBoxes } from './railMemory';
-import { encodeBoxPicture, HONEY, PIN_ICONS, PIN_SHOWS, setBoxFactsSaved, setBoxPictureSaved, togglePinSaved, type PinIcon, type PinShow } from './railSaved';
+import { encodeBoxPicture, PIN_ICONS, PIN_SHOWS, setBoxFactsSaved, setBoxPictureSaved, togglePinSaved, type PinIcon, type PinShow } from './railSaved';
 import { iconOf, showOf, type Pin } from './pins';
-import { useSwatches } from './RailBox';
+import { chosenColour, firstPinFill, useSwatches } from './RailBox';
 import { PinGlyph } from './pinIcons';
 
 // A PIN'S OWN MENU (Nick, Nov 30; the Wrizors' round 5): right-click a pin, or its "..." button. Its name; Show: Letters, Icon or Picture; an icon; a colour (the theme's swatches and "+" for her own);
@@ -25,7 +25,8 @@ export function PinMenu({ pin, name, at, onClose }: PinMenuProps) {
   const [top, setTop] = useState(at.top);
   const show = showOf(pin.kind, { show: look.show, picture: look.picture });
   const icon = iconOf(pin, { icon: look.icon });
-  const colours = pin.first ? [HONEY, ...swatches] : [...swatches];
+  const colours = pin.first ? [firstPinFill(swatches), ...swatches] : [...swatches];
+  const chosen = chosenColour(look.colour), selected = chosen ?? (pin.first ? colours[0] : undefined);
 
   // kept whole on the screen, however low its pin stands
   useLayoutEffect(() => {
@@ -80,10 +81,10 @@ export function PinMenu({ pin, name, at, onClose }: PinMenuProps) {
       </div>
       <div className="wz-pin-menu-head" id="wz-pin-colour">{t('reorgColour')}</div>
       <div className="wz-pin-menu-row" role="radiogroup" aria-labelledby="wz-pin-colour">
-        {colours.map((c, n) => <button key={c} type="button" role="radio" className="wz-pin-menu-swatch" data-pin-colour={c} aria-checked={look.colour === c} aria-label={`${t('reorgColour')} ${n + 1}`} style={{ background: c }} onClick={() => setBoxFactsSaved(pin.id, { colour: c })} />)}
+        {colours.map((c, n) => <button key={c} type="button" role="radio" className="wz-pin-menu-swatch" data-pin-colour={c} aria-checked={selected === c} aria-label={`${t('reorgColour')} ${n + 1}`} style={{ background: c }} onClick={() => setBoxFactsSaved(pin.id, { colour: c })} />)}
         <label className="wz-pin-menu-own" title={t('reorgOwnColour')}>
           <span aria-hidden="true">+</span>
-          <input type="color" data-pin-own-colour="" aria-label={t('reorgOwnColour')} value={(look.colour || colours[0]).toLowerCase()} onChange={(e) => setBoxFactsSaved(pin.id, { colour: e.target.value.toUpperCase() })} />
+          <input type="color" data-pin-own-colour="" aria-label={t('reorgOwnColour')} value={(chosen || colours[0]).toLowerCase()} onChange={(e) => setBoxFactsSaved(pin.id, { colour: e.target.value.toUpperCase() })} />
         </label>
       </div>
       <button type="button" className="wz-pin-menu-unpin" data-pin-unpin="" onClick={() => { onClose(); togglePinSaved(pin.id); }}>{t('pinUnpin')}</button>

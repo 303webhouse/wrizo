@@ -4,7 +4,7 @@
 //   OLD     a stroke with none of the new fields paints exactly as before: width by tip and nib, the named ink, the tip's alpha
 //   SIZE    `size` is the line's width in px, any size; out of range or not a number falls back to the nib
 //   HEX     `hex` (#RRGGBB) is the line's colour; anything else falls back to the named ink, then the default
-//   ALPHA   `alpha` thins the tip's own alpha (0.05 to 1); anything else is 1. The pencil's grain pass thins with it. An erase ignores all three
+//   ALPHA   `alpha` thins the tip's own alpha (0.05 to 1); anything else is 1. The pencil's grain pass thins with it. An erase ignores colour and see-through; its width is its own only after a resize (1b.3)
 //   DARK    on a dark sheet (her text is light) the default ink - walnut, or none - paints in the page's text colour; her own colour and the other desk inks are untouched; light sheets are as before
 //   THUMB   a thumbnail's floor is in screen px, so her relative weights show instead of every line becoming a blob
 //   HIT     a wide stroke is grabbed from as far away as it looks (hit-testing uses the same width)
@@ -63,8 +63,12 @@ function suite(src) {
   {
     const got = [one(I, { alpha: 0.4 }).a, one(I, { tip: 'marker', alpha: 0.5 }).a, one(I, { alpha: 0 }).a, one(I, { alpha: 7 }).a, one(I, { alpha: 'thin' }).a];
     const pencil = paint(I, { tip: 'pencil', alpha: 0.5 }).map((p) => Math.round(p.globalAlpha * 1000) / 1000);
-    const erase = paint(I, { eraser: true, size: 40, hex: '#FF0000', alpha: 0.2 })[0];
-    R.ALPHA = { pass: J(got) === J([0.4, 0.2, 1, 1, 1]) && J(pencil) === J([0.31, 0.171]) && erase.lineWidth === I.ERASER_WIDTH && erase.globalAlpha === 1 && erase.strokeStyle === '#111111' && erase.globalCompositeOperation === 'destination-out', detail: J({ got, pencil, erase }) };
+    // ---- PARKED - SUPERSEDED (Dec 3, Studio 1b.3: Select's resize gives the erase it carries a width, so a gap grows with its drawing; Fable, Dec 2, 2:08 pm): kept VERBATIM below and no longer run; the live successor follows.
+    // const erase = paint(I, { eraser: true, size: 40, hex: '#FF0000', alpha: 0.2 })[0];
+    // R.ALPHA = { pass: J(got) === J([0.4, 0.2, 1, 1, 1]) && J(pencil) === J([0.31, 0.171]) && erase.lineWidth === I.ERASER_WIDTH && erase.globalAlpha === 1 && erase.strokeStyle === '#111111' && erase.globalCompositeOperation === 'destination-out', detail: J({ got, pencil, erase }) };
+    const erase = paint(I, { eraser: true, hex: '#FF0000', alpha: 0.2 })[0];
+    const widths = [40, 2, 9000, 'wide'].map((size) => paint(I, { eraser: true, size })[0].lineWidth);
+    R.ALPHA = { pass: J(got) === J([0.4, 0.2, 1, 1, 1]) && J(pencil) === J([0.31, 0.171]) && erase.lineWidth === I.ERASER_WIDTH && J(widths) === J([40, I.ERASER_WIDTH, I.ERASER_WIDTH, I.ERASER_WIDTH]) && erase.globalAlpha === 1 && erase.strokeStyle === '#111111' && erase.globalCompositeOperation === 'destination-out', detail: J({ got, pencil, erase, widths }) };
   }
   {
     const wide = [{ points: LINE, size: 30 }], thin = [{ points: LINE }];

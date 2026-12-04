@@ -1,3 +1,8 @@
+import { askTemplates } from './templateAsk';
+import { specialOf } from './docKinds';
+import { styleGuideOf } from './docSettings';
+import { titleOffers } from '../store/titleTemplates';
+import { layoutStyleFor } from '../store/references';
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import type { DragEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -67,6 +72,13 @@ export interface PartsHost {
 // in the Structure section"); the Part she is on wears the brass bar only on a default colour (1C; all six slots are the defaults until the picker
 // arrives) and its tile's tint when it has one; each Part with assets carries its link badge (Decision 2), the count of its Assets tab's rows, which
 // POLISH wires to open the Assets tab at that Part.
+/** Whether an empty Section has buttons to offer: a Title Page whose style guide has templates, or a sources Section whose style keeps a list. */
+function offersTemplates(p: { id: string; name: string }): boolean {
+  const special = specialOf({ id: p.id, name: p.name, template: partById(p.id)?.template ?? null });
+  const style = styleGuideOf(p.id) ?? 'none';
+  return special === 'title' ? titleOffers(style).length > 0 : special === 'sources' && !!layoutStyleFor(style);
+}
+
 export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: { entry: JournalEntry; beforeLeave?: () => void; stage?: PartsStage | null; host?: PartsHost; docMenu?: DocMenuHost }) {
   const { t } = useDeskLexicon();
   const navigate = useNavigate();
@@ -481,6 +493,10 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
                     {stage === 'build' && <button type="button" data-part-act="in" disabled={!docId || p.level >= cap} onClick={() => level(p, 1)}>{t('reorgPartIn')}</button>}
                     {stage === 'build' && <button type="button" data-part-act="out" disabled={!docId || p.level === 0} onClick={() => level(p, -1)}>{t('reorgPartOut')}</button>}
                     <button type="button" data-part-act="join" disabled={i === 0} onClick={() => join(p)}>{t('reorgPartJoin')}</button>
+                    {p.words === 0 && offersTemplates(p) && (
+                      // her way back to an empty Special Section's buttons (components/TitleTemplates.tsx)
+                      <button type="button" data-part-act="templates" onClick={() => { setOpenMenu(null); askTemplates(p.id); open(p.id); }}>{t('templShow')}</button>
+                    )}
                   </div>
                   <div className="reorg-part-colours" role="group" aria-label={t('reorgPartColour')}>
                     <button type="button" className="reorg-part-colour-open" data-part-act="colour" onClick={(e) => openPicker(p.id, e.currentTarget)}>{t('reorgColourOpen')}</button>

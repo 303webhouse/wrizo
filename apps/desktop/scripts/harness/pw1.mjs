@@ -30,6 +30,7 @@
 //   the run (item 85 / item 129).
 import { withHarness } from '../runtime-verify.mjs';
 import { hittablePointBy, hittablePoint } from '../trusted-point.mjs';
+import { freeWriteStage } from './helpers/free-write-stage.mjs';
 
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass, detail });
@@ -150,6 +151,7 @@ const freshProsePage = async (app, width = 1400, height = 900) => {
   await app.evalJs("document.querySelector('[data-kind=\"book\"]').click()");
   await app.click('Start writing');
   await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'PageEditor mounted, framed' });
+  await freeWriteStage(app);   // B2: she chooses Free Write (helpers/free-write-stage.mjs)
   await sleep(250);
 };
 
@@ -498,6 +500,7 @@ await withHarness(async (app) => {
   // S3 — "Display on Board" moves it to the canvas, and the row's state line
   // changes with it.
   // ==========================================================================
+  await app.evalJs("localStorage.setItem('wrizo-mode-page-pw1-grandfathered-target', 'journal'); null");   // B2: a page with a row and no saved stage now opens in Draft; this file reads Free Write, so it is saved, as her own choice would be
   await app.evalJs("location.hash = '#/page/pw1-grandfathered-target'");
   await waitOr(app, "!!document.querySelector('.forward-only-editor')", 'host page for the display act');
   await sleep(300);
@@ -608,6 +611,7 @@ await withHarness(async (app) => {
   // connections of its own to travel through, which is itself correct: the
   // panel answers "which containers hold THIS surface", and nothing holds it.
   // ==========================================================================
+  await app.evalJs("localStorage.setItem('wrizo-mode-page-pw1-grandfathered-target', 'journal'); null");   // B2: a page with a row and no saved stage now opens in Draft; this file reads Free Write, so it is saved, as her own choice would be
   await app.evalJs("location.hash = '#/page/pw1-grandfathered-target'");
   await waitOr(app, "!!document.querySelector('.forward-only-editor')", 'the connected page, to travel FROM via the rail');
   await sleep(400);

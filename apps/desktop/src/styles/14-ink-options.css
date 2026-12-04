@@ -228,6 +228,7 @@
 .wz-tutor-frag-item{ background:none; border:0; color:var(--text-mid); text-align:left;
   font-family:var(--font-ui); font-size:13px; cursor:pointer; padding:6px 4px; transition:.15s; }
 .wz-tutor-frag-item:hover{ color:var(--text-hi); background:var(--ink-800); }
+.wz-tutor-recent-meta{ display:block; font-size:11px; color:var(--text-low); }
 /* TU5 S3 — the book's Bible section. Writer-authored facts, a plain add input,
    per-fact edit/delete. Nothing brass at rest: the edit/delete controls are
    text-scale quiet buttons (background:none, no border — the dock toggle
@@ -529,6 +530,10 @@
   border-top:1px solid var(--ink-border); font-family:var(--font-ui); font-size:11px; line-height:1.25; }
 .wz-theme-hidden{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 .wz-theme-plate-art{ position:absolute; inset:0; width:100%; height:100%; }
+
+/* D10: under the tiles, Flux's one sitting and the line about it */
+.wz-flux-sitting{ display:flex; flex-direction:column; gap:4px; margin-top:6px; }
+.wz-flux-sitting p{ margin:0; font-family:var(--font-ui); font-size:11px; line-height:1.35; color:var(--text-hi); }
 
 /* Arbor: walnut by night, cream by day, the Crimson wordmark. */
 .wz-theme-card-arbor .wz-theme-plate{ background-color:#150C06; background-image:radial-gradient(135% 95% at 50% -8%, #2B1B0E 0%, #1D120A 38%, #150C06 70%); color:#85914C; }
