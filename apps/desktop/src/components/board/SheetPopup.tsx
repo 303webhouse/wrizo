@@ -153,7 +153,7 @@ export function SheetPopup({ shape, strokes, historyKey, onStrokes, pen, onPick,
           </div>
           <div ref={fitRef} className="wz-sheet-fit" style={{ width: w * k, height: h * k }} onDoubleClick={reopen}>
             <div ref={sheetRef} className="wz-sheet-draw" data-ink-paint="layout" data-ink-whole="" style={{ width: w, height: h, transform: `scale(${k})`, '--wz-k': k } as React.CSSProperties}>
-              <InkLayer permission="edit" sheetRef={sheetRef} strokes={strokes} onCommit={onStrokes} pen={pen} eraserArmed={eraserArmed} historyKey={historyKey} />
+              <InkLayer permission="edit" sheetRef={sheetRef} strokes={strokes} onCommit={onStrokes} pen={pen} eraserArmed={eraserArmed} onToggleEraser={onToggleEraser} historyKey={historyKey} />
               {numbered.map((i, n) => {
                 const { a, b } = strokes[i].shape!;
                 return <span key={i} className="wz-frame-no" aria-hidden="true" style={{ left: Math.min(a.x, b.x) * w, top: Math.min(a.y, b.y) * w }}>{n + 1}</span>;

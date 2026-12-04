@@ -1770,3 +1770,5 @@ pageInkAway=This Page has a drawing. Widen the window to see it.
 # Flux's and Machina's noun for a Page in that line (flux-v2 LX2b)
 pageInkAway@flux=This Doc has a drawing. Widen the window to see it.
 pageInkAway@machina=This Doc has a drawing. Widen the window to see it.
+inkUndoStroke=Undo the last stroke
+inkRedoStroke=Redo the last stroke
