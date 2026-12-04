@@ -65,7 +65,7 @@ import { kindOf, homeViewOf, isDeck, withHomeView, doorHome, type BoardView } fr
 import { addPlacement, viewsFor, walkOrder, setWalkPos } from '../store/walk';
 import { useTheme } from '../store/theme';
 import { getNotebookPages } from '../store/persistence';
-import { promptToShow, bodyIsEmpty, pagesOfPlace, kindled, isLit, withLit } from '../store/guided';
+import { greyToShow, bodyIsEmpty, pagesOfPlace, kindled, isLit, withLit } from '../store/guided';
 import { fitDealtRows } from '../decks/rowFit';
 import { CARD_H } from '../decks/layout';
 import { DeckGaps } from './DeckGaps';
@@ -1294,7 +1294,7 @@ export function BoardEditor({ id }: { id: string }) {
                   sourceEntryId={box.sourceEntryId}
                   talk={box.talk}
                   typeStyle={cardTypeStyle(box.fontFace, box.fontSize)}
-                  prompt={promptToShow(box)}
+                  prompt={greyToShow(box)}
                 />
               )}
               {/* W3 / W11a - the step's "?" at its title's end (components/StepHelp.tsx): only on a card DEALT from a Tier 1 deck (deckStep), never on a ported mirror. */}
@@ -1462,6 +1462,7 @@ export function BoardEditor({ id }: { id: string }) {
           eraserArmed={boardEraser}
           onToggleEraser={() => setBoardEraser((a) => !a)}
           notes={{ text: notesOf(boxes, popupBox.id)?.text ?? '' }}
+          hint={notesOf(boxes, popupBox.id)?.prompt}
           onNotes={(text) => {
             const note = notesOf(boxesRef.current, popupBox.id);
             if (note) { commitText(note.id, text); return; }
@@ -1483,6 +1484,7 @@ export function BoardEditor({ id }: { id: string }) {
           initialText={popupBox.text ?? ''}
           talk={popupBox.talk}
           prompt={popupBox.kind === 'text' && !popupBox.sourceEntryId ? popupBox.prompt : undefined}
+          whole={!popupBox.deckStep}
           onCommit={text => commitText(popupBox.id, text)}
           fontFace={popupBox.fontFace}
           fontSize={popupBox.fontSize}
@@ -1642,6 +1644,7 @@ export function BoardEditor({ id }: { id: string }) {
           initialText={box.text ?? ''}
           talk={box.talk}
           prompt={box.kind === 'text' && !box.sourceEntryId ? box.prompt : undefined}
+          whole={!box.deckStep}
           onCommit={text => commitText(box.id, text)}
           onClose={() => undefined}
           fontFace={box.fontFace}

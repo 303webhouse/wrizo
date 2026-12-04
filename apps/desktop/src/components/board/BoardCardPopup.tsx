@@ -19,7 +19,7 @@ import type { StoredFace } from '../../types';
 
 // the card editor reuses Draft's engine (applyFormat, decorateMarkdown) on box.text, bold and italic only; Tab is trapped as in UnlockCeremony, and the paste wall stands [BoardEditor §9]
 export function BoardCardPopup({
-  initialText, onCommit, onClose, fontFace, fontSize, onType, prompt, inline, autoFocus, scoped, talk,
+  initialText, onCommit, onClose, fontFace, fontSize, onType, prompt, whole, inline, autoFocus, scoped, talk,
 }: {
   talk?: true;   // a saved talk's Card: a copy from it is not recorded as hers
   initialText: string;
@@ -31,6 +31,8 @@ export function BoardCardPopup({
   autoFocus?: boolean;
   // W3 - a dealt step's question, shown as the editor's placeholder while the body is empty (an attribute + CSS ::after, never text); the first keystroke into the body hides it.
   prompt?: string;
+  // VISUAL 2.5: this card has no title line (it is no dealt step), so any word of hers hides the question (store/guided.ts greyToShow)
+  whole?: boolean;
   onCommit: (text: string) => void;
   onClose: () => void;
   // ITEM 207 - the card's own face/size and the one funnel that writes them (BoardEditor.commitType).
@@ -81,7 +83,7 @@ export function BoardCardPopup({
     const syncPrompt = (plain: string) => {
       if (!prompt) return;
       el.setAttribute('data-prompt', prompt);
-      el.setAttribute('data-body-empty', bodyIsEmpty(plain) ? 'true' : 'false');
+      el.setAttribute('data-body-empty', (whole ? !plain.trim() : bodyIsEmpty(plain)) ? 'true' : 'false');
     };
     syncPrompt(initialText);
     decorateEditorFor(el, initialText, initialText.length, setCaretOffset, text => decorateMarkdownForCard(text, initialText.length));
