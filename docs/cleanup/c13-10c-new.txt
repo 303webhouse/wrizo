@@ -1749,3 +1749,6 @@ inkGutterMedium=Medium
 inkGutterWide=Wide
 # SCRIPT D7 PDF (Fable, Dec 2, 3:00 am): the prose PDF in the Publish view's Export row
 reorgPubPdf=PDF
+# VISUAL-B Arbor wood (Fable, Dec 3): the Pergola switch under Customize
+themesPergola=Pergola
+themesPergolaHint=the rail as a crosscut of diamonds
