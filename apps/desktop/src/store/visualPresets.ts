@@ -53,9 +53,9 @@ export function visualPieces(preset: VisualPreset, answer: string | null, prompt
       line('line', 0.907, 0.055, 0.907, 0.015),       // the N, three straight lines above the arrow's tip
       line('line', 0.907, 0.015, 0.933, 0.055),
       line('line', 0.933, 0.055, 0.933, 0.015),
-      line('line', 0.04, 0.5, 0.2, 0.5),              // the scale bar, bottom left
+      line('line', 0.04, 0.4, 0.2, 0.4),              // the scale bar, bottom left of the Board as it opens (about 0.54 widths tall on a laptop)
     ];
-    const beside = card(0.22, top + 0.465, 0.3, 0.07, promptText);
+    const beside = card(0.22, top + 0.365, 0.3, 0.07, promptText);
     return { boxes: [beside], strokes: drawn, firstId: beside.id };
   }
 
