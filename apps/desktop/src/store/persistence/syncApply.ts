@@ -2,6 +2,7 @@ import { clearSyncBases, getSyncBase, noteSyncBase, setSyncBase } from './syncBa
 import { carrySky } from '../keptSky';
 import type { Project, StoryPlan, SessionLog, Draft, JournalEntry, Drawer } from '../../types';
 import { clearProofingLocal } from '../proofing';
+import { setTutorDisclosureSeen } from '../tutorDisclosure';
 import { clearRailLocal } from '../../reorg/railSavedKey';
 import { mergeBoxLists } from '../boxTombstones';
 import { type CollectionName, COLLECTIONS, DIRTY_KEY, KEYS, cache, clone, dirty, flushTimers, isUnflushed, lastRaw, notify, onDisk, onDiskText, persistDirty, scheduleFlush, setPreFlush } from './core';
@@ -260,6 +261,8 @@ export function resetLocalData(): void {
 
   // the proofing mirror goes out with everything else at sign-out, through its own store's function; unpushed words on this device go with it [persistence §30]
   clearProofingLocal();
+  // her yes to the Tutor's first-ask line is hers alone: the next writer on this computer is asked (TRUST, Dec 4; components/TutorAgree.tsx)
+  setTutorDisclosureSeen(false);
   // the reorg's rail (pins, boxes, the list-or-boxes switch) and any picture not yet uploaded go too: they are this account's
   clearRailLocal();
   // MOBILE (the companion's waiting notes, src/mobile/noteQueue.ts): a note she wrote and has not sent is hers alone and never survives sign-out
