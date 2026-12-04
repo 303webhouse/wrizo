@@ -138,7 +138,7 @@ const freshDesk = async (app, width = 1400, height = 900, { skipDisclosure = tru
   await app.goto('/');
   await app.evalJs(
     "localStorage.clear(); localStorage.setItem('wrizo-first-run-complete', '1');"
-    + (skipDisclosure ? " localStorage.setItem('wrizo-tutor-disclosure-seen', '1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version', '4');" : ''),
+    + (skipDisclosure ? " localStorage.setItem('wrizo-tutor-disclosure-seen', '1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version', '5');" : ''),
   );
   await app.reload();
   await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'Desk before fixture' });
@@ -435,7 +435,7 @@ await withHarness(async (app) => {
   // ==========================================================================
   {
     await freshDesk(app, LAPTOP_W, 900);
-    await app.evalJs("localStorage.setItem('wrizo-tutor-disclosure-seen', '1')"); // the OLD v1 flag — harmless now, nothing reads it
+    await app.evalJs("localStorage.setItem('wrizo-tutor-disclosure-seen', '1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version', '5')"); // the OLD v1 flag — harmless now, nothing reads it
     await app.reload();
     await app.goto('/project/new');
     await app.waitFor("!!document.querySelector('[data-kind=\"book\"]')", { label: 'CreateProject picker (v1-seeded device)' });

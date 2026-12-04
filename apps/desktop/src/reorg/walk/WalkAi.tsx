@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties }
 import { apiTutorWalk } from '../../store/api';
 import { useDeskLexicon } from '../../store/deskLexicon';
 import { DrawerNote } from '../../components/DrawerNote';
+import { TutorAgree, MadeByAi } from '../../components/TutorAgree';
+import { getTutorDisclosureSeen } from '../../store/tutorDisclosure';
 import type { PlanPreset } from '../backMenu/planPresets';
 import type { PresetNote } from '../presetNotes';
 import type { WalkStep } from './stepModel';
@@ -29,6 +31,7 @@ export function WalkAi({ pageId, step, steps, structure, note, stepOf, style }: 
   const off = useSyncExternalStore(subscribeWalkThreads, walkAiOff);
   const [own, setOwn] = useState('');
   const [open, setOpen] = useState(true);
+  const [agreeAsked, setAgreeAsked] = useState(false);   // she has tried to send and has not agreed yet (components/TutorAgree.tsx)
   const endRef = useRef<HTMLDivElement>(null);
   const boxRef = useRef<HTMLInputElement>(null);
   const offRef = useRef<HTMLDivElement>(null);
@@ -45,12 +48,14 @@ export function WalkAi({ pageId, step, steps, structure, note, stepOf, style }: 
   const toBox = () => boxRef.current?.focus({ preventScroll: true });
   // her step as it stands now, the moment she presses
   const ask = (text: string) => {
-    if (sending) return;
+    if (sending) return false;
+    if (!getTutorDisclosureSeen()) { setAgreeAsked(true); return false; }   // nothing is sent before "I Agree"; her words and the questions stay
     setOpen(false);   // the questions fold away under the lens's name while she reads (frame H); pressing the name brings them back
     toBox();
     void askWalk(key, text, walkBody({ structure: name, kind, step: step.title, note: step.note, question: step.hint, about, before: previous, after: next }), apiTutorWalk);
+    return true;
   };
-  const askOwn = () => { if (!own.trim() || sending) return; ask(own); setOwn(''); };
+  const askOwn = () => { if (!own.trim() || sending) return; if (ask(own)) setOwn(''); };
 
   // a long answer scrolls inside the menu, opening at her newest question, the box staying in reach
   useEffect(() => {
@@ -99,12 +104,14 @@ export function WalkAi({ pageId, step, steps, structure, note, stepOf, style }: 
               )}
             </div>
           </div>
+          <TutorAgree asked={agreeAsked} />
           <div className="wz-walk-ai-row">
             <input ref={boxRef} type="text" className="wz-walk-ai-input" data-walk-own="" value={own} maxLength={4000} placeholder={t('guideWalkAskHint')} aria-label={t('guideWalkAskHint')}
               onChange={(e) => setOwn(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); askOwn(); } }} />
             <button type="button" className="wz-walk-ai-send" data-walk-send="" disabled={!own.trim() || sending} onClick={askOwn}>{t('tutorConversationSend')}</button>
             <DrawerNote label={t('guideWalkAskTravelsLabel')}>{t('guideWalkAskTravels')}</DrawerNote>
           </div>
+          <MadeByAi />
         </>
       )}
     </aside>
