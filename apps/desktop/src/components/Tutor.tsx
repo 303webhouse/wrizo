@@ -468,7 +468,8 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText 
       // §3b item 4 (reorg/chromeScale.ts): under the reorg's chrome scale the drawer opens k times as wide (its words are k times as large); k is 1 everywhere else
       const ck = chromeK();
       const openW = Math.max(320 * ck, Math.min(0.34 * window.innerWidth, 460 * ck)); // --tutor-panel-open-w
-      const geoMargin = stage.getBoundingClientRect().right - paper.getBoundingClientRect().right;
+      const over = pageKind === 'board' ? parseFloat((stage as HTMLElement).style.getPropertyValue('--board-over')) || 0 : 0;   // a Board's Back may run past the stage into the window (board/useBoardBox.ts)
+      const geoMargin = stage.getBoundingClientRect().right + over - paper.getBoundingClientRect().right;
       // a drawer narrows to fit beside the page down to DRAWER_MIN before it overlays; where it fits, tab and panel are anchored to the page's right edge, so the tab never moves [Tutor §22]
       // #138: on a writing page at 1600 and narrower the page yields to the open drawer (DeskFrame), and the drawer takes ALL the room beside it, never over the page.
       // (Wider windows, the zoom, Boards and the other surfaces keep their older measure.)

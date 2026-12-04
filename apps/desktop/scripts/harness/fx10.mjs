@@ -154,6 +154,9 @@ const rectOf = async (app, sel) =>
 // POLISH #10 items 1 + 16 (Nick, Oct 25): THE BOARD NARROWS beside an open drawer and the drawer is MIRRORED there - [board][tab][panel]: the board's
 // left, top and bottom never move, its right edge meets the tab's left edge, and the panel starts AT the tab's right edge (never inside its tab row).
 const fx10Board = [];
+// [wide-board successor] the Board whole, the tab on its right edge, the panel starting at the tab and ending inside the window
+const boardKeptOk = (closed, now, grip, panel, winW) => !!closed && !!now && !!grip && !!panel && JSON.stringify(closed) === JSON.stringify(now)
+  && Math.abs(now.right - grip.left) < 1.5 && Math.abs(panel.left - grip.right) < 1.5 && panel.right <= winW + 0.5;
 const boardBesideOk = (closed, now, grip, panelLeft) => !!closed && !!now && !!grip && now.left === closed.left && now.top === closed.top
   && now.bottom === closed.bottom && now.width < closed.width - 1 && Math.abs(now.right - grip.left) < 1.5 && (panelLeft == null || Math.abs(panelLeft - grip.right) < 1.5);
 await withHarness(async (app) => {
@@ -218,9 +221,15 @@ await withHarness(async (app) => {
       if (surface === 'page') {
       ok(`S1 geometry @${width}px/${surface}: paper rect BYTE-IDENTICAL, closed -> open`,
         JSON.stringify(paperClosed) === JSON.stringify(paperOpen), JSON.stringify({ paperClosed, paperOpen }));
-      } else {
+      } else if (width <= 1600) {
         ok(`S1 geometry @${width}px/board: the board NARROWS beside the open drawer [polish #10 item 1 successor] — its left, top and bottom unchanged, its right edge on the tab, the panel starting at the tab`,
           boardBesideOk(paperClosed, paperOpen, gripOpen, panelOpen.left), JSON.stringify({ paperClosed, paperOpen, gripOpen, panelLeft: panelOpen.left }));
+      } else {
+      // SUPERSEDED WIDER THAN 1600 (Fable, Dec 3, 11:19 pm: Machina's Board at 2560; the page-primacy law lets an open menu narrow a page at 1600 and narrower only): where the window has room beside it the Board
+      // keeps its whole rect and the drawer stands out past it. The line above is the original, verbatim, and still runs at 1600 and narrower; the successor below runs wider.
+        const panelWide = await rectOf(app, '.wz-tutor-panel');
+        ok(`S1 geometry @${width}px/board: the board KEEPS its whole rect beside the open drawer [wide-board successor] — its right edge on the tab, the panel starting at the tab and inside the window`,
+          boardKeptOk(paperClosed, paperOpen, gripOpen, panelWide, width), JSON.stringify({ paperClosed, paperOpen, grip: gripOpen, panel: panelWide }));
       }
 
       // ── FX18 S2 A4-PARK (Fable's ruling, 2026-07-29): FX18 SUPERSEDES FX10 S1. ──
@@ -269,9 +278,17 @@ await withHarness(async (app) => {
         const panelDocked = await rectOf(app, '.wz-tutor-panel');
         const ob = fx10Board[fx10Board.length - 1];
         if (ob && ob.width === width) Object.assign(ob, { paperAfterDock, gripDocked, panelDockedLeft: panelDocked && panelDocked.left, dockedState });
+        if (width <= 1600) {
         ok(`S1 geometry @${width}px/board: after the dock control the board stands BESIDE the docked drawer, or - if it fell back to closing - is whole again [polish #10 item 1 successor]`,
           dockedState === 'true' ? boardBesideOk(paperClosed, paperAfterDock, gripDocked, panelDocked && panelDocked.left) : JSON.stringify(paperClosed) === JSON.stringify(paperAfterDock),
           JSON.stringify({ paperClosed, paperAfterDock, gripDocked, panelDockedLeft: panelDocked && panelDocked.left, dockedState }));
+        } else {
+        // SUPERSEDED WIDER THAN 1600 (Fable, Dec 3, 11:19 pm: Machina's Board at 2560; the page-primacy law lets an open menu narrow a page at 1600 and narrower only): where the window has room beside it the Board
+        // keeps its whole rect and the drawer stands out past it. The line above is the original, verbatim, and still runs at 1600 and narrower; the successor below runs wider.
+        ok(`S1 geometry @${width}px/board: after the dock control the board is still WHOLE, the docked drawer beside it [wide-board successor]`,
+          dockedState === 'true' ? boardKeptOk(paperClosed, paperAfterDock, gripDocked, panelDocked, width) : JSON.stringify(paperClosed) === JSON.stringify(paperAfterDock),
+          JSON.stringify({ paperClosed, paperAfterDock, gripDocked, panelDocked, dockedState }));
+        }
       }
     }
   }
@@ -796,6 +813,13 @@ if (process.env.HARNESS_PARKED === '1') {
   for (const o of fx10Board) {
     parkedChecks.push({ name: `PARKED for the board surface (was "S1 geometry @${o.width}px/board: grip-clears-panel (open) [tutor-drawer-arrow successor] — the grip MOVES once the panel opens, landing 16px outside the panel's own near edge (never inside its tab row)") — polish #10 items 1 + 16: the board narrows, [board][tab][panel]; live successor: [board-mirror successor]`,
       pass: !!o.gripOpen && Math.abs(o.paperOpen.right - o.gripOpen.left) < 1.5 && Math.abs(o.panelLeft - o.gripOpen.right) < 1.5, detail: JSON.stringify(o) });
+    if (o.width > 1600) {   // [wide-board successor]: the two records below are the narrowing ones, for 1600 and narrower
+      parkedChecks.push({ name: `PARKED for the board surface (was "S1 geometry @${o.width}px/board: paper rect BYTE-IDENTICAL, closed -> open") — wider than 1600 it holds again (Fable, Dec 3: Machina's Board at 2560); live successor: [wide-board successor]`,
+        pass: JSON.stringify(o.paperClosed) === JSON.stringify(o.paperOpen), detail: JSON.stringify(o) });
+      parkedChecks.push({ name: `PARKED for the board surface (was "S1 geometry @${o.width}px/board: paper rect BYTE-IDENTICAL after invoking the dock control (whether it genuinely docks or, below the floor, falls back to closing — either way the paper never moves)") — wider than 1600 it holds again (Fable, Dec 3: Machina's Board at 2560); live successor: [wide-board successor]`,
+        pass: JSON.stringify(o.paperClosed) === JSON.stringify(o.paperAfterDock), detail: JSON.stringify(o) });
+      continue;
+    }
     parkedChecks.push({ name: `PARKED for the board surface (was "S1 geometry @${o.width}px/board: paper rect BYTE-IDENTICAL, closed -> open") — polish #10 item 1: the board narrows beside open drawers; live successor: [polish #10 item 1 successor]`,
       pass: boardBesideOk(o.paperClosed, o.paperOpen, o.gripOpen, o.panelLeft), detail: JSON.stringify(o) });
     parkedChecks.push({ name: `PARKED for the board surface (was "S1 geometry @${o.width}px/board: paper rect BYTE-IDENTICAL after invoking the dock control (whether it genuinely docks or, below the floor, falls back to closing — either way the paper never moves)") — polish #10 item 1; live successor: [polish #10 item 1 successor]`,
