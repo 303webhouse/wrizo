@@ -123,7 +123,7 @@ const C1 = (sheet, drawing) => {
   const night = r.find((x) => x.sel === '.wz-nomad-splash')?.body ?? '';
   const day = r.find((x) => x.sel === ":root[data-nomad-room='light'] .wz-nomad-splash")?.body ?? '';
   const orange = [...sheet.matchAll(/#FF9800|rgba\(255,\s*152,\s*0/gi)].length;
-  return !/#[0-9a-fA-F]{3,6}\b|rgba?\(| fill="(?!none|url)| stroke="(?!none|url)|stop-color="(?!var)/.test(drawing)
+  return !/#[0-9a-fA-F]{3,6}\b|rgba?\(| fill="(?!none|url|currentColor)| stroke="(?!none|url|currentColor)|stop-color="(?!var)/.test(drawing)
     && ['--ns-channel', '--ns-glyph', '--ns-horizon', '--ns-mark'].every((v) => night.includes(v) && day.includes(v)) && !/#FF9800/i.test(night + day) && orange > 0
     && r.filter((x) => /#FF9800|rgba\(255,\s*152,\s*0/i.test(x.body)).every((x) => /\.lit\b|\.stage\b/.test(x.sel))
     && r.every((x) => x.sel.split(',').every((s) => /wz-nomad-splash|data-splash-theme='nomad'/.test(s)));

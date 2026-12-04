@@ -123,6 +123,7 @@ jobs:
             scripts/harness/nomad-s4b.mjs \
             scripts/harness/nomad-s4c.mjs \
             scripts/harness/nomad-s4d.mjs \
+            scripts/harness/nomad-s5b.mjs \
             scripts/writing-format-proof.mjs \
             scripts/writing-engine-audit.mjs \
             scripts/sync-incremental-pull-proof.mjs \
