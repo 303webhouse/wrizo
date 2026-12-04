@@ -26,7 +26,7 @@ const WATCH = (panel) => `(() => {
     const page = document.querySelector('.desk-frame-stage .mode-page'); const p = document.querySelector('${panel}');
     if (page && p) { const a = page.getBoundingClientRect(), b = p.getBoundingClientRect(); const over = Math.min(a.right, b.right) - Math.max(a.left, b.left); const o = seen(p);
       w.frames += 1; if (over > 1 && b.height > 1 && o > 0.05) w.bad.push([Math.round(performance.now() - t0), Math.round(over), Math.round(o * 100) / 100]); }
-    if (!w.stop) requestAnimationFrame(step);
+    if (!w.stop) setTimeout(() => requestAnimationFrame(step), 150);   // PROBE ONLY (never merge): a screen that draws few frames
   };
   requestAnimationFrame(step);
   return true;
