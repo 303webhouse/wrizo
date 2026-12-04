@@ -14,6 +14,23 @@ export function useScriptYield(stageRef: RefObject<HTMLElement | null>, rootRef:
   const place = useRef<{ rest: number; held: number } | null>(null);   // her scroll before the page gave, and what holding her line made of it
   const typed = useRef(0);
   const held = useRef(false);
+  // Free Write entered with the menu open: the page is given back in this same commit, before the editor (this frame's parent, whose effects run after) saves the
+  // scroll it will restore on leaving. Without this it would save the narrowed page's scroll and give it to the full one.
+  useLayoutEffect(() => {
+    const stage = stageRef.current;
+    if (!screenplay || !stage || !given.current) return;
+    const col = stage.querySelector<HTMLElement>('.desk-frame-scroll-cap > .mode-pagecol');
+    const cap = col?.parentElement;
+    if (!col || !cap || col.dataset.zoom !== 'true') return;
+    const untouched = !!place.current && Math.abs(cap.scrollTop - place.current.held) <= 1;
+    const narrow = col.offsetWidth;
+    for (const v of ['--wz-script-give', '--wz-script-half-l', '--wz-front-yield']) stage.style.removeProperty(v);
+    stage.removeAttribute('data-yield');
+    // every measure of the sheet follows its width, so a scroll she moved herself scales with it
+    cap.scrollTop = untouched && place.current ? place.current.rest : narrow > 0 ? cap.scrollTop * ((narrow + given.current) / narrow) : cap.scrollTop;
+    given.current = 0;
+    place.current = null;
+  });
   useLayoutEffect(() => {
     const stage = stageRef.current;
     if (!screenplay || !stage) return;
