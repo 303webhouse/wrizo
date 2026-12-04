@@ -26,8 +26,11 @@ try { await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
   // a real pointer: the control is scrolled to, must be what stands at its own middle, and is pressed there
   const press = async (find, label) => {
-    const at = await ev(`(() => { const el = (${find}); if (!el) return { missing: true }; el.scrollIntoView({ block: 'nearest' }); const r = el.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2;
-      const hit = document.elementFromPoint(x, y); return { x, y, seen: r.width > 4 && r.height > 4 && !!hit && (el === hit || el.contains(hit)) }; })()`);
+    const look = `(() => { const el = (${find}); if (!el) return { missing: true }; el.scrollIntoView({ block: 'center', inline: 'nearest' }); const r = el.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2;
+      const hit = document.elementFromPoint(x, y); const name = (e) => e ? (e.tagName + (e.id ? '#' + e.id : '') + '.' + String(e.getAttribute('class') || '').trim().split(' ').join('.')).slice(0, 90) : null;
+      return { x, y, w: Math.round(r.width), h: Math.round(r.height), seen: r.width > 4 && r.height > 4 && !!hit && (el === hit || el.contains(hit)), hit: name(hit), hitIn: name(hit && hit.parentElement), vis: getComputedStyle(el).visibility }; })()`;
+    let at = null;
+    for (let i = 0; i < 12; i += 1) { at = await ev(look); if (at && at.seen) break; await sleep(300); }
     if (!at || !at.seen) { console.log(`  not reached: ${label} ${J(at)}`); return false; }
     await app.mouseMove(at.x, at.y); await app.mouseDown(at.x, at.y); await app.mouseUp(at.x, at.y);
     await sleep(700);
@@ -48,7 +51,7 @@ try { await withHarness(async (app) => {
   await app.cdp('Page.addScriptToEvaluateOnNewDocument', { source: CATCH });
   await app.emulateDpr(1, 1920, 1000);
   await app.goto('/');
-  await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-theme','machina'); true");
+  await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-theme','machina'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','4'); true");
   await app.reload();
   await app.waitFor("typeof window.wrizoCreateJournalPage === 'function' && typeof window.wrizoPatchEntry === 'function'", { label: 'the seams', timeout: 20000 });
   const held = await ev(`(() => { const W = window; const project = W.wrizoCreateProject('The Mill');
