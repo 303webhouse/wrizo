@@ -40,6 +40,11 @@ const tabs = (app, row) => app.evalJs(`(() => [...document.querySelectorAll('${r
 const frame = (app, slide) => app.evalJs(`getComputedStyle(document.querySelector('${slide}') || document.body).boxShadow`);
 const brassTab = (t, room) => !!t && t.fill === BRASS && t.edge === EDGE[room] && !/gradient/.test(t.img) && t.ink === LETTERS && (room === 'night' || t.inner.length > 4);
 const ownCloth = (list) => list.filter((t) => !t.on).every((t) => t.fill === CLOTH[t.id] && t.edge === CLOTH[t.id]);
+// anything inside the menu that paints into the outline's own 3 px (a child's rule or fill is drawn over its parent's inset shadow, and breaks the line)
+const painters = (app, slide, side) => app.evalJs(`(() => { const s = document.querySelector('${slide}'); if (!s) return null; const r = s.getBoundingClientRect(); const none = (c) => c === 'transparent' || /rgba\([^)]*,\s*0\)$/.test(c);
+  return [...s.querySelectorAll('*')].filter((e) => { const cs = getComputedStyle(e), b = e.getBoundingClientRect(); if (!b.width || !b.height || cs.visibility === 'hidden') return false;
+    const painted = ['Top', 'Bottom'].some((x) => parseFloat(cs['border' + x + 'Width']) > 0 && !none(cs['border' + x + 'Color'])) || !none(cs.backgroundColor);
+    return painted && (${JSON.stringify(side)} === 'left' ? b.left < r.left + 3.5 : b.right > r.right - 3.5); }).map((e) => String(e.getAttribute('class')).split(' ')[0]).slice(0, 8); })()`);
 const outlined = (shadow, room) => (shadow.split(EDGE[room]).length - 1) === 3;
 
 async function visit(app, theme, room) {
@@ -85,6 +90,8 @@ await withHarness(async (app) => {
       ok(`M${b} [${room}] ${menu.name}: the other tabs keep their cloth, and the tab pressed takes the brass`, ownCloth(first) && ownCloth(then) && !!now && !!was && now.id !== was.id && brassTab(now, room), { first, then });
       const shadowThen = await frame(app, menu.slide);
       ok(`M${c} [${room}] ${menu.name}: a brass outline runs round the open menu, whichever tab is open`, outlined(shadow, room) && outlined(shadowThen, room), { shadow, shadowThen });
+      const over = await painters(app, menu.slide, menu.name === 'Front' ? 'left' : 'right');
+      ok(`M${c}-whole [${room}] ${menu.name}: nothing inside the menu is painted over the outline, so it is unbroken`, Array.isArray(over) && over.length === 0, { over });
       if (was) await press(`#${was.id}`, 900);
       await press(menu.grip, 1400);
     }
