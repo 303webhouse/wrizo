@@ -13,6 +13,12 @@ export const DAY_END = 1140;     // 19:00
 
 export const choiceOf = (dataRoom: string | null): Choice => (dataRoom === 'light' || dataRoom === 'dark' ? dataRoom : 'clock');
 export const clockRoom = (minutes: number): Room => { const m = ((minutes % 1440) + 1440) % 1440; return m >= DAY_START && m < DAY_END ? 'light' : 'dark'; };
+/** The room Nomad's tile wears in the theme list: the room in force while Nomad is the theme, else the one her Room choice and the clock would give it. */
+export const tileTone = (inForce: string | null, dataRoom: string | null, minutes: number): Room => {
+  if (inForce === 'light' || inForce === 'dark') return inForce;
+  const c = choiceOf(dataRoom);
+  return c === 'clock' ? clockRoom(minutes) : c;
+};
 const nowMinutes = (): number => { const d = new Date(); return d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60; };
 
 let onChange: (explicit: boolean) => void = () => {};

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ComponentType } from 'react';
 import { useTheme, setTheme, type ThemeId } from '../store/theme';
 import { useThemePrefs, setThemePrefs } from '../store/themePrefs';
 import { useThemeUnlockStatus, isThemeOpen, wordsToUnlock } from '../store/themeUnlock';
@@ -19,6 +19,7 @@ import { isMachina2 } from '../machina2/flag';
 import { MachinaThemeRoomRow } from '../machina2/themeRoom';
 import { NOMAD_GATE } from '../store/nomadGate';
 import { NomadThemeRoomRow } from '../nomad/themeRoom';
+import { tileTone as nomadTileTone } from '../nomad/room';
 
 // the theme picker's body (flourish-spec.md §3): five tiles, two across, in narrative order - the three built themes, each in its own current look whatever theme is in use, then Nomad and Volant, grey and shut [ThemePicker §1]
 interface ThemeCardDef {
@@ -134,35 +135,15 @@ export function FluxLockedPlate() {
   );
 }
 
-// Nomad's picture: night, the red horizon, a braid and glyphs drawn in the sand. The glyphs are invented marks, from no real script.
-function braid(phase: number): string {
-  let d = '';
-  for (let x = 14; x <= 116; x += 3) d += `${d ? 'L' : 'M'}${x} ${(142 + 6.5 * Math.sin(x / 8 + phase)).toFixed(1)}`;
-  return d;
-}
+// NOMAD'S TILE (S5; nomad/Plate.tsx): the drawing is fetched only where the tile shows, so nobody else downloads it; a fetch that fails leaves the plate and the word.
 export function NomadPlate() {
-  return (
-    <svg className="wz-theme-plate-art" viewBox="0 0 130 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <path d="M0 103 H130" stroke="#E0503A" strokeWidth="1.6" />
-      <path d="M0 112 Q34 104 68 113 T130 110" fill="none" stroke="#6A4430" strokeWidth="1" />
-      <g fill="none" stroke="#D49A63" strokeWidth="1.3" strokeLinecap="round">
-        <path d={braid(0)} />
-        <path d={braid(2.1)} />
-        <path d={braid(4.2)} />
-        <path d="M24 125 a6 6 0 1 1 9 4" />
-        <path d="M88 122 h14 M91 122 v6 M99 122 v-6" />
-        <path d="M30 164 c0 -9 13 -9 11 0 c-1 6 -10 5 -8 -1" />
-        <path d="M62 166 q7 -11 14 0 q-7 5 -5 -4" />
-      </g>
-      <g fill="#D49A63">
-        <circle cx="28.5" cy="124" r="1.4" />
-        <circle cx="95" cy="131" r="1.4" />
-        <circle cx="102" cy="158" r="1.5" />
-        <circle cx="108" cy="166" r="1.5" />
-        <circle cx="96" cy="166" r="1.5" />
-      </g>
-    </svg>
-  );
+  const [Art, setArt] = useState<ComponentType | null>(null);
+  useEffect(() => {
+    let here = true;
+    void import('../nomad/Plate').then((m) => { if (here) setArt(() => m.NomadBraid); }).catch(() => {});
+    return () => { here = false; };
+  }, []);
+  return Art ? <Art /> : null;
 }
 
 // Volant's picture: the nearly white plane, straight strokes, the orb.
@@ -190,12 +171,12 @@ const THEME_CARDS: ThemeCardDef[] = [
 ];
 
 // the room and the page tone move while the picker is open; the tiles that follow them re-read <html> when they do
-function useTileTones(current: ThemeId): { arbor: TileTone; machina: TileTone } {
+function useTileTones(current: ThemeId): { arbor: TileTone; machina: TileTone; nomad: TileTone } {
   const prefs = useThemePrefs();
   const [, tick] = useState(0);
   useEffect(() => {
     const mo = new MutationObserver(() => tick((x) => x + 1));
-    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-room', 'data-arbor2-room', 'data-machina2-room'] });
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-room', 'data-arbor2-room', 'data-machina2-room', 'data-nomad-room'] });
     tick((x) => x + 1);
     return () => mo.disconnect();
   }, []);
@@ -206,6 +187,7 @@ function useTileTones(current: ThemeId): { arbor: TileTone; machina: TileTone } 
   return {
     arbor: arborTileTone({ inForce: current === 'plateau' ? root.getAttribute('data-arbor2-room') : null, roomAttr, minutes, reduced: prefersReducedMotion() }),
     machina: machinaTileTone({ inForce: current === 'machina' ? root.getAttribute('data-machina2-room') : null, roomAttr, minutes, page: prefs.page }),
+    nomad: nomadTileTone(current === 'nomad' ? root.getAttribute('data-nomad-room') : null, roomAttr, minutes),
   };
 }
 
@@ -271,9 +253,9 @@ export function ThemePicker() {
           );
         })}
         {/* Nomad and Volant are not built. D11 (Nick, Dec 2): their grey tiles are not drawn (UNBUILT_TILES); the code is kept */}
-        {/* NOMAD (Dec 1): on a device that asked for it (?nomad=1, store/nomadGate.ts) the Nomad tile is OPEN, and nothing in it unlocks by word count; everywhere else it stays grey as before. Its own look is S5. */}
+        {/* NOMAD (Dec 1): on a device that asked for it (?nomad=1, store/nomadGate.ts) the Nomad tile is OPEN, and nothing in it unlocks by word count; everywhere else it stays grey as before. It wears the room Nomad would wear. */}
         {NOMAD_GATE && (
-          <button type="button" className="wz-theme-card wz-theme-card-nomad" data-tone="dark" aria-pressed={current === 'nomad'} onClick={() => setTheme('nomad')}>
+          <button type="button" className="wz-theme-card wz-theme-card-nomad" data-tone={tones.nomad} aria-pressed={current === 'nomad'} onClick={() => setTheme('nomad')}>
             <div className="wz-theme-plate" aria-hidden="true"><NomadPlate /></div>
             <div className="wz-theme-nameblock"><div className="wz-theme-wm wz-theme-wm-nomad">Nomad</div></div>
           </button>
