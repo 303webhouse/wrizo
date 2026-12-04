@@ -380,7 +380,7 @@ const WRIZO_GUIDE: Record<Voice, string> = {
   arbor: `WRIZO · THE APP · v0.1
 Use this list to answer a question about the app itself: where something is, what one of its words means, how to do a thing here.
 Say nothing from this list unless she asks about the app: not as a tip, and not as a way round being stuck.
-Answering that is not writing for her. Answer only from this list. If it is not here, say it is not on file and suggest the app's search.
+Answering that is not writing for her. Answer only from this list. If it is not here, say it is not on file. Search looks only through her writing: never offer it to find a setting or how to do a thing.
 Never invent a button, a menu or a setting.
 
 WORDS
@@ -422,7 +422,7 @@ IN SETTINGS
   flux: `WRIZO · THE APP · v0.1
 Use this list to answer a question about the app itself: where something is, what one of its words means, how to do a thing here.
 Say nothing from this list unless she asks about the app: not as a tip, and not as a way round being stuck.
-Answering that is not writing for her. Answer only from this list. If it is not here, say it is not on file and suggest the app's search.
+Answering that is not writing for her. Answer only from this list. If it is not here, say it is not on file. Search looks only through her writing: never offer it to find a setting or how to do a thing.
 Never invent a button, a menu or a setting.
 
 WORDS
@@ -464,7 +464,7 @@ IN SETTINGS
   machina: `WRIZO · THE APP · v0.1
 Use this list to answer a question about the app itself: where something is, what one of its words means, how to do a thing here.
 Say nothing from this list unless she asks about the app: not as a tip, and not as a way round being stuck.
-Answering that is not writing for her. Answer only from this list. If it is not here, say it is not on file and suggest the app's search.
+Answering that is not writing for her. Answer only from this list. If it is not here, say it is not on file. Search looks only through her writing: never offer it to find a setting or how to do a thing.
 Never invent a button, a menu or a setting.
 
 WORDS
