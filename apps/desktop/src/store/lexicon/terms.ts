@@ -22,7 +22,7 @@ export type DeskTermId =
   // VISUAL 1a.1: the INK tab's face and Studio (ink/InkTab.tsx); plain words in all three themes until Nick and the Wrizors choose (VISUAL's ruling log, Nov 23)
   | 'inkBrush' | 'inkSizeSmaller' | 'inkSizeLarger' | 'inkStudio' | 'inkGroupDraw' | 'inkRowBrushes' | 'inkRowColour' | 'inkSize' | 'inkSeeThrough' | 'inkLastColour' | 'inkDrawOnBoard' | 'inkLoadFail' | 'inkRetry'
   // VISUAL 1b.3: Select (a tool in the INK tab; Copy and Delete stand by what it caught)
-  | 'inkSelect' | 'inkSelectBox' | 'inkSelectLoop' | 'inkSelectCopy' | 'inkSelectDelete'
+  | 'inkSelect' | 'inkSelectBox' | 'inkSelectLoop' | 'inkSelectCopy' | 'inkSelectDelete' | 'inkUndoStroke' | 'inkRedoStroke'
   | 'inkRowShapes' | 'inkShapeLine' | 'inkShapeArrow' | 'inkShapeBox' | 'inkShapeCircle'
   | 'inkRowSheets' | 'inkSheetPage' | 'inkSheetFrame' | 'inkSheetSpread' | 'inkSheetNotes' | 'boardSheetOpen'
   | 'inkRowFrames' | 'inkFrameDraw' | 'inkFrameFree' | 'inkFrameCut' | 'inkFrameGutter' | 'inkGutterNarrow' | 'inkGutterMedium' | 'inkGutterWide'
@@ -1051,7 +1051,7 @@ export type DeskTermId =
   | 'mobileOnDesk'
   | 'mobileWrite'
   | 'mobileDone'
-  | 'mobileSketch'
+  | 'mobileSketch' | 'mobilePhoto' | 'mobileAddPhoto' | 'mobileRemovePhoto' | 'mobilePhotoUnreadable' | 'mobilePhotoFailed' | 'mobilePhotoFull'
   | 'mobileUndo'
   | 'mobileLibrary'
   | 'mobileDocs'

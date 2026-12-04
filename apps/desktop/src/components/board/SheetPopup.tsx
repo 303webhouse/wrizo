@@ -105,7 +105,8 @@ export function SheetPopup({ shape, strokes, historyKey, onStrokes, pen, onPick,
   useEffect(() => {
     const el = fitRef.current;
     if (!el) return;
-    const away = () => endRef.current();
+    // VISUAL 2.8b: a press on the sheet also takes the caret out of her notes, so the drawing's keys are heard at once. The focus goes to the sheet, not to nothing: there the Board behind would hear them.
+    const away = () => { endRef.current(); el.focus({ preventScroll: true }); };
     el.addEventListener('pointerdown', away, true);
     return () => el.removeEventListener('pointerdown', away, true);
   }, []);
@@ -151,9 +152,9 @@ export function SheetPopup({ shape, strokes, historyKey, onStrokes, pen, onPick,
               <span aria-hidden="true">{'×'}</span>
             </button>
           </div>
-          <div ref={fitRef} className="wz-sheet-fit" style={{ width: w * k, height: h * k }} onDoubleClick={reopen}>
+          <div ref={fitRef} className="wz-sheet-fit" tabIndex={-1} style={{ width: w * k, height: h * k }} onDoubleClick={reopen}>
             <div ref={sheetRef} className="wz-sheet-draw" data-ink-paint="layout" data-ink-whole="" style={{ width: w, height: h, transform: `scale(${k})`, '--wz-k': k } as React.CSSProperties}>
-              <InkLayer permission="edit" sheetRef={sheetRef} strokes={strokes} onCommit={onStrokes} pen={pen} eraserArmed={eraserArmed} historyKey={historyKey} />
+              <InkLayer permission="edit" sheetRef={sheetRef} strokes={strokes} onCommit={onStrokes} pen={pen} eraserArmed={eraserArmed} onToggleEraser={onToggleEraser} historyKey={historyKey} />
               {numbered.map((i, n) => {
                 const { a, b } = strokes[i].shape!;
                 return <span key={i} className="wz-frame-no" aria-hidden="true" style={{ left: Math.min(a.x, b.x) * w, top: Math.min(a.y, b.y) * w }}>{n + 1}</span>;

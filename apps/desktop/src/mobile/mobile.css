@@ -240,3 +240,9 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 @media (prefers-color-scheme: light) {
   :root[data-dress='flux'] { --mc-page: #f4f7f8; --mc-pageink: #042632; --mc-pagedim: #063848; --mc-pageline: #b7d4ce; }
 }
+
+/* a photo: the door to choose one, its look before it is sent, and on a card */
+.mc-shell button.mc-photo-door { align-self: flex-start; margin: 10px 0 4px; }
+.mc-photo { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 10px 0 4px; }
+.mc-photo img { display: block; max-width: 100%; max-height: 22vh; border: 1px solid var(--mc-cardline); }
+.mc-card-photo { display: block; width: 100%; height: auto; }

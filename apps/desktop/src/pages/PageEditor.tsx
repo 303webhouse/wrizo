@@ -1053,6 +1053,8 @@ function PageEditorView({ id }: { id: string }) {
           onCommit={persistStrokes}
           pen={inkPen}
           eraserArmed={eraserArmed}
+          onToggleEraser={() => setEraserArmed(a => !a)}
+          letterKeys={false}
           historyKey={entry.id}
         />
       )}

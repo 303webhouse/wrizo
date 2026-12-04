@@ -161,8 +161,7 @@
 /* focus rings are "where you are": olive, never brass */
 :root[data-arbor2][data-theme='plateau'] :is(.reorg-parts-row, .reorg-dockind-btn, .reorg-parts-structure-btn, .reorg-text-fold-btn):focus-visible{ outline:1px solid var(--accent-rest); outline-offset:-2px; }
 
-/* pass 1, NIT 1 (Nick, Oct 9), the left opener's mirror of the Back menu's: with the Front menu on, the Tools drawer's opener keeps its olive when the drawer is open */
-:root[data-arbor2][data-theme='plateau']:not([data-arbor2-off~='tabs']) .desk-frame-sliver-anchor:has(:is(#wz-sliver-tab-text, #wz-sliver-tab-parts)) .wz-sliver[data-open='true'] .wz-sliver-grip{ background:#6B7A3A; border-color:#6B7A3A; color:#EFE4CB; }
+/* the open opener's olive (pass 1, NIT 1, Oct 9) is gone: an open menu's handle is brass now (35-arbor-wood.css; Nick, Nov 30) */
 /* COLOUR B (Nick's own colour; train H, Machina first): the Part colour picker and the custom-colour tag, the Machina rules re-scoped to the live Arbor (Machina's light room is Arbor's day room; brass is her choice on the chosen scheme and swatch; a custom colour is a swatch with no number) */
 :root[data-arbor2][data-theme='plateau'] .reorg-parts-tag[data-colour-hex]{ background:var(--part-hex); color:var(--part-hex-ink); border:1px solid var(--part-hex-edge-dark); }
 :root[data-arbor2][data-theme='plateau'][data-arbor2-room='day'] .reorg-parts-tag[data-colour-hex]{ border-color:var(--part-hex-edge-light); }
