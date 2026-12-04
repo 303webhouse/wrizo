@@ -1,5 +1,6 @@
 // PHOTOS FROM THE PHONE (MOBILE-B step 4; Fable placed it Dec 3, 4:22 am: one optional `file: 'file:<id>'` on a text Box, inside `boxes`; the phone redraws every photo to JPEG itself, so where it was taken never leaves the
-// phone; if it can't be redrawn it isn't sent and she is told; the desk draws it on the card; a card in Trash keeps its file; deleting for good calls removeFile). RED FIRST.
+// phone; if it can't be redrawn it isn't sent and she is told; the desk draws it on the card; a card in Trash keeps its file; the app removes no file, as DESK-FILE says below). RED FIRST.
+//   PHOTO-GATE   (Fable, Dec 3, 5:15 pm: until the privacy notice that names files is live) Add Photo shows only on a device that has opened ?photos=1 once, remembered there; ?photos=0 is for tests
 // IT SERVES ITSELF, as mobile-shell does: the built app, a stand-in account that keeps what is pushed (newer wins), a stand-in file store that keeps the bytes it is given, and a switch that cuts the signal.
 // Every press is a real one, on a control first shown to be drawn and on top at its middle; only the picture itself is handed to the file input (no script can drive the phone's camera or library).
 //   PHOTO-DOOR   the + sheet offers Add Photo, and pressing it asks for a picture
@@ -32,7 +33,8 @@ const SHOTS = path.join(FRAMES, 'photo-inputs');
 mkdirSync(SHOTS, { recursive: true });
 
 const NAMES = {
-  door: 'PHOTO-DOOR the + sheet offers Add Photo, and pressing it asks for a picture',
+  gate: 'PHOTO-GATE Add Photo stands only on a device that has opened ?photos=1 once, and it is remembered there',
+  door:'PHOTO-DOOR the + sheet offers Add Photo, and pressing it asks for a picture',
   place: 'PHOTO-PLACE from Home Send To names Mobile, on screen without scrolling, and the Journal is not offered',
   mobile: 'PHOTO-MOBILE with no Board picked it lands on her Mobile Board, made once, and the next lands there too',
   jpeg: 'PHOTO-JPEG what reaches the account is a JPEG, 2560 px and 2 MB at most, with nothing the camera wrote',
@@ -174,6 +176,23 @@ try {
     writeFileSync(pictures.bad, Buffer.from('this is not a picture at all, whatever its name says'));
 
     await open('/m/');
+    await until("document.querySelector('.mc-bar')", 'the companion');
+    await sleep(1200);
+
+    // ---- the switch: a device that has not asked is offered no photo ---------------------------------------------------------------------------------------
+    const offered = async (to) => {
+      await open(to);
+      await until("document.querySelector('.mc-bar')", 'the companion');
+      await press('.mc-plus');
+      await until("document.querySelector('[data-send-to]')", 'the sheet', 8000);
+      const there = await js("(() => { const n = ['button[data-photo]', 'input[data-photo-input]'].filter((s) => document.querySelector(s)).length; return document.querySelector('[data-send-to]') ? (n === 2 ? 'yes' : n === 0 ? 'no' : 'half') : 'no sheet'; })()");
+      await shot(`0-switch-${there}`);
+      await press('[data-sheet-back]');
+      return there;
+    };
+    const gate = { never: await offered('/m/'), asked: await offered('/m/?photos=1'), after: await offered('/m/'), off: await offered('/m/?photos=0'), again: await offered('/m/?photos=1') };
+    ok('gate', gate.never === 'no' && gate.asked === 'yes' && gate.after === 'yes' && gate.off === 'no' && gate.again === 'yes', gate);
+    await open('/m/');   // the rest of the walk is on a device that has asked
     await until("document.querySelector('.mc-bar')", 'the companion');
     await sleep(1200);
     await app.cdp('Page.setInterceptFileChooserDialog', { enabled: true });
