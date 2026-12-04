@@ -11,7 +11,9 @@ import { prefsRouter, sqlPrefsStore } from './prefsRoutes';
 import { makeNoAiGate } from './noAiGate';
 import { accountRouter } from './accountRoutes';
 import { resetRouter } from './resetRoutes';
+import { contactRouter } from './contactRoutes';
 import { startAccountPurge } from './accountPurgeJob';
+import { alphaRouter } from './alphaRoutes';
 import { cardHeldRouter } from './cardHeldRoutes';
 import { tutorNotesRouter } from './tutorNotesRoutes';
 import { tutorRouter } from './tutor';
@@ -109,6 +111,8 @@ app.use(sessionMiddleware);
 app.use('/auth', authRouter);
 // TRUST T5: POST /auth/forgot and /auth/reset (password reset by email), public, each with its own limit.
 app.use('/auth', resetRouter);
+// TRUST T4: GET /auth/contact, public: the address the privacy notice and the terms tell writers to write to (the CONTACT_EMAIL setting).
+app.use('/auth', contactRouter);
 
 // ITEM 203 (P3): authenticate FIRST, then read the larger body.
 app.use('/api/sync', requireAuth, express.json({ limit: SYNC_BODY_LIMIT }));
@@ -122,6 +126,8 @@ app.use('/api', accountRouter);
 // The file store (INK; Nick, Nov 30): PUT/GET/DELETE /api/file/:id, each behind requireAuth. A Page or Project deleted for good takes the files it alone named.
 app.use('/api', filesRouter);
 watchPurges(releaseOnPurge);
+// TRUST Q5 (the Alpha record): GET /api/alpha, POST /api/alpha/consent and /api/alpha/events, each behind requireAuth.
+app.use('/api', alphaRouter);
 // The phone companion's one question (MOBILE-B): GET /api/card-held/:id, yes or no for her own account, behind requireAuth.
 app.use('/api', cardHeldRouter);
 // The Tutor's notes on file (item 7): /api/tutor/notes, each behind requireAuth, mounted BEFORE tutorRouter so the chat's 10-a-minute model limit never throttles her own notes screen.

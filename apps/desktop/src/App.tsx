@@ -10,6 +10,9 @@ import { FluxAppMark } from './flux3/fluxMark';
 import { NomadMark } from './nomad/NomadMark';
 import { Arrival } from './components/Arrival';
 import { DrawersPage } from './pages/Drawers';
+import { LegalPage } from './pages/LegalPage';
+import { AlphaCard } from './components/AlphaCard';
+import { isLegalRoute } from './store/legalRoutes';
 import { DeskRail } from './components/DeskRail';
 import { CreateProject } from './pages/CreateProject';
 import { LegacyProjectRedirect } from './components/LegacyProjectRedirect';
@@ -44,7 +47,7 @@ import { useFirstRunGateActive } from './store/firstRunGateActive';
 import { onLogoutRequested } from './store/logoutRequest';
 import { showLogoutBlock, clearLogoutBlock, attemptSignOut, getSigningOut, setSigningOut, endServerSession, bootDecision } from './store/logoutGuard';
 import { useSigningOut } from './store/useSigningOut';
-import { flushAll } from './store/flushRegistry';
+import { saveHerWords } from './store/saveHerWords';
 import { LogoutBlockedSheet } from './components/LogoutBlockedSheet';
 import { StaleClientBanner } from './components/StaleClientBanner';
 import { isSignedOutHere, markSignedOutHere, clearSignedOutHere, SIGNED_OUT_KEY } from './store/signedOutHere';
@@ -52,6 +55,7 @@ import { clearLastPlace } from './store/lastPlace';
 import { SyncIndicator, FullscreenToggle } from './components/ChromeControls';
 import { WalkHost } from './reorg/walk/WalkHost';
 import { PresetArrivalHost } from './reorg/PresetArrival';
+import { Boundary, Fault } from './components/Boundary';
 
 // B1 S5 — the old Journal module surface (pages/Journal.tsx, the list/home
 // experience) RETIRES here, the same day its replacement ships
@@ -165,6 +169,8 @@ function GlobalHeader({ onLogout, authed }: { onLogout: () => void; authed: bool
       data-chrome-receded={isWriting ? 'true' : 'false'}
       // Flux, with a desk on screen, stands this at the foot of its rail (flux3/flux-chrome.css; Nick, Nov 30, the review plan section 5); no other theme gets the mark
       data-flux-corner={deskFrameActive && theme === 'flux' ? 'true' : undefined}
+      // the words stand in the corner themselves (no desk frame, so no "..."): Arbor and Machina then leave their top bar below them (arbor2/chrome.ts, machina2/chrome.ts)
+      data-corner-inline={deskFrameActive ? undefined : 'true'}
       style={{
         position: 'fixed', top: 0, right: 0, zIndex: 50,
         display: 'flex', alignItems: 'center', gap: '0.75rem',
@@ -217,6 +223,8 @@ function SignedOutRouteGuard({ authState }: { authState: AuthState }) {
   // redirecting at once avoids a flash of the old route. A device that is authed is never bounced.
   if (authState === 'authed' || !isSignedOutHere()) return null;
   if (pathname === '/' || pathname === '/guest') return null;
+  // TRUST T4 mend 1: the privacy notice and the terms open on a signed-out device too (they are read before there is an account, and after she deletes it)
+  if (isLegalRoute(pathname)) return null;
   return <Navigate to="/" replace />;
 }
 
@@ -301,9 +309,10 @@ export function App() {
     if (getSigningOut()) return;
     setSigningOut(true);
     try {
-      // FLUSH, THEN DECIDE, THEN WIPE — on BOTH paths. Every editor's pending text moves into its record first, so the
-      // unsaved count below sees it, and the unmount that follows the wipe has nothing left to write back.
-      flushAll();
+      // FLUSH, THEN DECIDE, THEN WIPE — on BOTH paths. Every editor's pending text moves into its record first (an open
+      // screenplay's too, which is not in the editors' list), so the unsaved count below sees it, and the unmount that
+      // follows the wipe has nothing left to write back.
+      saveHerWords();
       if (force !== true) {
         const attempt = await attemptSignOut(() => syncOnce(), countDirtyRecords);
         // a file still waiting to upload is unsaved work like any other (the file store)
@@ -396,6 +405,8 @@ export function App() {
         <PurgedElsewhereNotice />
         {/* #76 part 2: the one quiet line while this page is open in another window too. A line beside the routes, never inside one: it cannot move or resize the page. */}
         <SamePageNotice />
+        {/* TRUST Q5: the one-time card for an invited Alpha writer, drawn on <body> beside the routes: it cannot move or resize the page */}
+        <AlphaCard />
         <SignedOutRouteGuard authState={authState} />
         {/* RESUME ON OPEN: remembers the open Page/board and, on the first signed-in boot, lands there instead of the front door. Renders nothing. */}
         <LandingGate authState={authState} />
@@ -406,8 +417,14 @@ export function App() {
         {/* B10.1 - the stale-client banner: App level, every route and auth state; a portal, so it displaces nothing. */}
         <StaleClientBanner />
         <AppMain>
+        {/* a part that cannot be drawn takes only its own place: the shell stays (components/Boundary.tsx; each menu has its own in DeskFrame) */}
+        <Boundary part="page">
+        <Fault part="page" />
         <Routes>
         <Route path="/" element={<Arrival authState={authState} onAuthed={handleAuthed} />} />
+        {/* TRUST T4: the privacy notice and the terms: plain routes, read before there is an account, so no sign-in stands in front of them */}
+        <Route path="/privacy" element={<LegalPage kind="privacy" />} />
+        <Route path="/terms" element={<LegalPage kind="terms" />} />
         <Route path="/drawers" element={<DrawersPage />} />
         <Route path="/shelf" element={<Navigate to="/journal" replace />} />
         <Route path="/shelf-board" element={<ShelfBoardGate />} />
@@ -429,6 +446,7 @@ export function App() {
         <Route path="/page/new" element={<UnbornPage />} />
         <Route path="/page/:id" element={<PageEditor />} />
         </Routes>
+        </Boundary>
         </AppMain>
         {/* the Guide's walk and its way-back chip: beside the routes, never around them (reorg/walk/WalkHost.tsx) */}
         <WalkHost />

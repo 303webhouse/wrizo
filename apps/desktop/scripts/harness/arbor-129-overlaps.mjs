@@ -111,6 +111,7 @@ const LIVE = `(() => { const r = document.documentElement;
     drawersActive: !!item && (item.getAttribute('aria-current') === 'page' || item.getAttribute('aria-selected') === 'true' || item.getAttribute('aria-pressed') === 'true' || item.getAttribute('aria-expanded') === 'true' || /\\bactive\\b|is-on|is-open/.test(item.className)),
     slide: !!document.querySelector('.wz-drawer-slide') }; })()`;
 
+const { pergola } = await import('./visual-ink/pergola.mjs');
 await withHarness(async (app) => {
   const ev = (s) => app.evalJs(s);
   const soft = async (expr, timeout = 6000) => { try { await app.waitFor(expr, { timeout, label: expr.slice(0, 60) }); return true; } catch { return false; } };
@@ -170,6 +171,8 @@ await withHarness(async (app) => {
     if (theme === 'plateau' && state === 'drawers') cloths.push([arm, await ev("(() => { const d = [...document.querySelectorAll('[aria-pressed=true], .active')].find((e) => e.matches('.wz-strip-item[data-category=reorg-projects]') && e.closest('nav, aside')); const p = [...document.querySelectorAll('.wz-cascade-panel')].find((e) => e.getAttribute('data-visible') !== 'false' && e.getBoundingClientRect().width > 50); if (!d || !p) return { cloth: !!d, panel: !!p }; const a = d.getBoundingClientRect(), b = p.getBoundingClientRect(); const w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top); return { cloth: [Math.round(a.left * 10) / 10, Math.round(a.right * 10) / 10], panel: [Math.round(b.left * 10) / 10, Math.round(b.right * 10) / 10], cross: w > 0.5 && h > 0.5 ? Math.round(w * 10) / 10 : 0 }; })()")]);
     // D3 (Nov 24, the follow-up from the 1366 Drawers frame): with the Drawers pop-out open, each OTHER rail cloth hovered in turn (its hover pulls it out) must
     // touch the pop-out at most, never crossing its box. The pointer goes back to the rail's side after.
+    // D3 and Arbor's crossing arms read the cloth rail: Pergola off gives it back. The census above (H, D2, P1) read the diamonds.
+    const plain = theme === 'plateau' && await pergola(app, sleep, false);
     if (theme === 'plateau' && state === 'drawers') {
       const targets = await ev("(() => [...document.querySelectorAll('.wz-reorg-rail .wz-strip-item[data-cloth]')].filter((e) => e.getAttribute('aria-pressed') !== 'true' && e.getBoundingClientRect().height > 0).map((e) => { const r = e.getBoundingClientRect(); return { cat: e.getAttribute('data-category'), x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; }))()");
       const read = [];
@@ -188,8 +191,13 @@ await withHarness(async (app) => {
     console.log(`DIAG 129 [${arm}] controls ${c.controls.length}: ${q(c.controls)}`);
     // SUPERSEDED at 1600 and narrower (#133 A: over the page or a corner mark only an open panel's own controls, in the page's margin, never its text or a header readout), the original verbatim:
     // ok(`O${arm} [${theme} ${tone} ${w} ${state}] no drawn control crosses another control, the page, a corner mark or an open panel (${c.overlaps.length} crossing)`, c.overlaps.length === 0, c.overlaps);
-    ok(`O${arm} [${theme} ${tone} ${w} ${state}] [#133 A: over the page or a corner mark only an open panel's own controls, in the page's margin, never its text or a header readout] no drawn control crosses another control, the page, a corner mark or an open panel (${c.overlaps.filter((o) => !o.margin133).length} crossing)`, c.overlaps.every((o) => o.margin133), c.overlaps.filter((o) => !o.margin133));
+    // PARKED (Nick approved the diamond rail, Nov 30; Fable, Dec 3, 9:25 pm; Nick's yes to the parking, Dec 3). The line, verbatim (Machina reads as before):
+    //  ok(`O${arm} [${theme} ${tone} ${w} ${state}] [#133 A: over the page or a corner mark only an open panel's own controls, in the page's margin, never its text or a header readout] no drawn control crosses another control, the page, a corner mark or an open panel (${c.overlaps.filter((o) => !o.margin133).length} crossing)`, c.overlaps.every((o) => o.margin133), c.overlaps.filter((o) => !o.margin133));
+    let seen = c;
+    if (theme === 'plateau') { await app.mouseMove(4, Math.round(h / 2)); await sleep(900); await ev("document.getAnimations().forEach((a) => { try { a.finish(); } catch {} }); true"); seen = await ev(CENSUS); }
+    ok(`O${arm}${theme === 'plateau' ? ' [Pergola off]' : ''} [${theme} ${tone} ${w} ${state}] [#133 A: over the page or a corner mark only an open panel's own controls, in the page's margin, never its text or a header readout] no drawn control crosses another control, the page, a corner mark or an open panel (${seen.overlaps.filter((o) => !o.margin133).length} crossing)`, (theme !== 'plateau' || plain) && seen.overlaps.every((o) => o.margin133), seen.overlaps.filter((o) => !o.margin133));
     ok(`H${arm} [${theme} ${tone} ${w} ${state}] every drawn control can be pressed: the element at its centre is the control or inside it (${c.covered.length} covered)`, c.covered.length === 0, c.covered);
+    if (theme === 'plateau') await pergola(app, sleep, true);
   }
   const n = THEMES.length * TONES.length * WIDTHS.length * STATES.length;
   ok('P0 (premise) every arm is the theme it names at its width (read back), the Doc seeded, and the state it names standing', seeded && lives.length === n && lives.every((l) => l[1]), { seeded, bad: lives.filter((l) => !l[1]) });
@@ -198,7 +206,9 @@ await withHarness(async (app) => {
   // carry no notes (Tutor.tsx rightTabs), and r18 (the Wrizors, Nov 4) moved the Grafts '?' into the Grafts pane, so no '?' stands beside a tab to sit at
   // the wrong height. N-B asserts exactly that, with the tabs read (a census that found no tabs would pass blind). The original asked every cell to stand
   // level with its tab, and a cell list that is empty cannot answer that.
-  ok(`D3 with the Drawers pop-out open, every other rail cloth hovered touches the pop-out at most, never crossing it, in every Arbor DRAWERS arm (${hovers.length})`, hovers.length === TONES.length * WIDTHS.length && hovers.every(([, r]) => r.length >= 3 && r.every((x) => x.hovered === true && x.cross === 0)), hovers);
+  // PARKED (Nick approved the diamond rail, Nov 30; Fable, Dec 3, 9:25 pm; Nick's yes to the parking, Dec 3). The line, verbatim:
+  //  ok(`D3 with the Drawers pop-out open, every other rail cloth hovered touches the pop-out at most, never crossing it, in every Arbor DRAWERS arm (${hovers.length})`, hovers.length === TONES.length * WIDTHS.length && hovers.every(([, r]) => r.length >= 3 && r.every((x) => x.hovered === true && x.cross === 0)), hovers);
+  ok(`D3 [Pergola off] with the Drawers pop-out open, every other rail cloth hovered touches the pop-out at most, never crossing it, in every Arbor DRAWERS arm (${hovers.length})`, hovers.length === TONES.length * WIDTHS.length && hovers.every(([, r]) => r.length >= 3 && r.every((x) => x.hovered === true && x.cross === 0)), hovers);
   ok(`N-B Arbor's Back menu draws no tab-note cell beside its tabs (the Grafts '?' stands in its pane since r18), so none can stand at the wrong height, in every Back arm (${notes.length})`, notes.length === WIDTHS.length * TONES.length && notes.every(([, v]) => v.tabs.length >= 3 && v.cells.length === 0), notes);
   ok('P1 (premise) every arm found the page and at least 8 drawn controls, and every FRONT/BACK arm found its open panel', counts.length === n && counts.every((c) => c[1] >= 8 && c[2] && (c[4] === 'drawers' || c[3] >= 1)), counts);
 });

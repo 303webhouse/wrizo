@@ -46,6 +46,9 @@ function makeBoards() {
 const tomb = (b) => ({ ...b, deletedAt: '2026-11-23T00:00:00.000Z' });
 const liveCards = (S, boardId) => ((S.rows.find((r) => r.id === boardId) || {}).boxes || []).filter((b) => b.kind === 'text' && !b.deletedAt && !b.purgedAt);
 
+// sendNote.ts takes the file store only for a photo note (mobile/photo, checked in the browser by phone-photo.mjs); no note here has one
+const NO_FILES = { sendWaitingFiles: async () => { throw new Error('no photo here'); }, waitingFiles: () => [], fileIdOf: () => null };
+
 // ---- load a real source file, transpiled, its imports stubbed (an unstubbed import is a failure, never a crash) ------------------------------------------
 function load(rel, mods) {
   const url = SRC(rel);
@@ -57,7 +60,7 @@ function load(rel, mods) {
 }
 const tombstones = { isTombstoned: (b) => !!b.deletedAt, isHiddenSelf: (b) => !!(b.deletedAt || b.purgedAt), liveBoxes: (b) => (b ?? []).filter((x) => !x.deletedAt && !x.purgedAt) };
 const loadQueue = () => load('mobile/noteQueue.ts', {});
-const loadAdd = (api) => load('mobile/addNote.ts', { '../store/persistence': api, '../store/persistence/core': api, '../store/persistence/journal': api, '../store/persistence/entries': api, '../store/boxTombstones': tombstones, '../store/pageDefaults': { bornPageSettings: () => ({ size: 11 }) } });
+const loadAdd = (api) => load('mobile/addNote.ts', { './mobileBoard': { homeForPhoto: () => { throw new Error('no photo here'); } }, '../store/persistence': api, '../store/persistence/core': api, '../store/persistence/journal': api, '../store/persistence/entries': api, '../store/boxTombstones': tombstones, '../store/pageDefaults': { bornPageSettings: () => ({ size: 11 }) } });
 const why = (L) => (L.missing ? 'the module does not exist yet' : L.error ? 'would not load: ' + L.error : '');
 const rejects = async (p) => { try { await p; return false; } catch { return true; } };
 
@@ -335,7 +338,7 @@ async function main() {
       '../store/persistence': { applyRemoteRecords: never, getJournalEntries: () => [], getJournalEntry: () => null, getJournalEntryIncludingDeleted: () => null, saveJournalEntry: never },
       '../store/sync': { getSyncStatus: () => 'offline', syncOnce: async () => {} }, '../store/api': { apiSync: never },
       '../store/currentUser': { getCurrentUser: () => ({ id: 'main' }) }, '../store/signedOutHere': { isSignedOutHere: () => out },
-      './addNote': { deliverNote: never }, './noteQueue': Q.M || {},
+      '../store/files': NO_FILES, './addNote': { deliverNote: never }, './noteQueue': Q.M || {},
     });
     const gap = () => new Promise((r) => setTimeout(r, 5));
     const waiting = () => mk(st).waiting();
@@ -380,7 +383,7 @@ async function main() {
       '../store/persistence': { applyRemoteRecords: never, getJournalEntries: () => [], getJournalEntry: () => null, getJournalEntryIncludingDeleted: () => null, saveJournalEntry: never },
       '../store/sync': { getSyncStatus: () => 'offline', syncOnce: async () => {} }, '../store/api': { apiSync: never },
       '../store/currentUser': { getCurrentUser: () => ({ id: 'main' }) }, '../store/signedOutHere': { isSignedOutHere: () => false },
-      './addNote': { deliverNote: never }, './noteQueue': Q.M || {},
+      '../store/files': NO_FILES, './addNote': { deliverNote: never }, './noteQueue': Q.M || {},
     });
     const gap = () => new Promise((r) => setTimeout(r, 5));
     const A = qwhy ? { missing: true } : windowOf(); const B = qwhy ? { missing: true } : windowOf();
@@ -450,7 +453,7 @@ async function main() {
         '../store/persistence': { applyRemoteRecords: never, getJournalEntries: () => [], getJournalEntry: () => null, getJournalEntryIncludingDeleted: () => null, saveJournalEntry: never },
         '../store/sync': { getSyncStatus: () => 'offline', syncOnce: async () => {} }, '../store/api': { apiSync: never },
         '../store/currentUser': { getCurrentUser: () => ({ id: 'main' }) }, '../store/signedOutHere': { isSignedOutHere: () => false },
-        './addNote': { deliverNote: never }, './noteQueue': Q.M || {},
+        '../store/files': NO_FILES, './addNote': { deliverNote: never }, './noteQueue': Q.M || {},
       });
       const gap = () => new Promise((r) => setTimeout(r, 5));
       try {

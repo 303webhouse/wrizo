@@ -127,11 +127,30 @@
 .wz-sheet-tools{ flex:0 0 auto; width:236px; max-height:calc(100vh - 20px); overflow-y:auto; box-sizing:border-box; padding:8px; background:var(--desk-ground); color:var(--text-mid); border:1px solid var(--ink-border-strong); }
 .wz-sheet-main{ background:var(--card-stock); color:var(--ink-on-card); border:1px solid var(--card-hairline); border-top:2px solid var(--accent-rest); box-shadow:0 14px 44px rgba(0,0,0,.5); }
 .wz-sheet-fit{ position:relative; margin:10px 44px 0 12px; }
+/* VISUAL 2.8b: the sheet takes the focus from her notes when she draws; it is no control, so no ring */
+.wz-sheet-pop .wz-sheet-fit:focus{ outline:none; }
+.wz-sheet-draw, .board-sheet-canvas{ --ink-letter-paper:var(--card-stock); --ink-letter-face:var(--font-prose); }
+.wz-sheet-notes[hidden]{ display:none; }
+.wz-sheet-words-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
 .wz-sheet-draw{ position:absolute; top:0; left:0; transform-origin:0 0; background:var(--card-stock); --ink-on-paper:var(--ink-on-card); outline:1px solid var(--card-hairline); touch-action:none; cursor:crosshair; }
 .wz-sheet-draw > :is(.ink-undo, .ink-redo){ position:absolute; left:calc(100% + 4px / var(--wz-k, 1)); top:0; min-width:calc(30px / var(--wz-k, 1)); min-height:calc(30px / var(--wz-k, 1)); }
 .wz-sheet-draw > .ink-redo{ top:calc(34px / var(--wz-k, 1)); }
 .wz-sheet-notes{ box-sizing:content-box; padding:8px 44px 10px 12px; }
 .wz-sheet-notes .board-popup-editor{ min-height:46px; max-height:76px; overflow-y:auto; margin-top:4px; padding:6px 8px; border:1px solid var(--card-hairline); }
 .board-ink-canvas.board-sheet-canvas{ --ink-on-paper:var(--ink-on-card); }
+/* VISUAL 2.6 - a Script beside the Sheet, to read: a column of screenplay type (Courier, the 60-character measure at 11px), as tall as the Sheet's own column, scrolling in itself */
+.wz-sheet-script{ flex:0 0 auto; align-self:stretch; display:flex; flex-direction:column; box-sizing:border-box; width:428px; background:var(--paper); color:var(--ink-on-paper); border:1px solid var(--card-hairline); border-top:2px solid var(--accent-rest); box-shadow:0 14px 44px rgba(0,0,0,.5); }
+/* the tool button's own colours are the dark chrome's: on the card and on the paper it takes their ink */
+.wz-sheet-pop .wz-sheet-script-door{ color:var(--ink-on-card); border-color:var(--card-hairline); font-size:12px; }
+.wz-sheet-pop .wz-sheet-script-list .mode-tbtn{ color:var(--ink-on-paper); border-color:var(--card-hairline); font-size:12px; }
+.wz-sheet-pop :is(.wz-sheet-script-door, .wz-sheet-script-list .mode-tbtn):is(:hover, [data-on='true']){ background:var(--ink-800); color:var(--text-hi); border-color:var(--accent-rest); }
+.wz-sheet-script-text:focus-visible{ outline:1px solid var(--accent-rest); outline-offset:-2px; }
+.wz-sheet-script-list{ display:flex; flex-wrap:wrap; gap:6px; padding:8px 12px; border-bottom:1px solid var(--card-hairline); max-height:88px; overflow-y:auto; }
+.wz-sheet-script-list .mode-tbtn{ max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.wz-sheet-script-text{ flex:1 1 0; min-height:0; overflow:auto; padding:14px; font-family:var(--font-script); font-size:11px; line-height:1.15; --script-line:1.15em; }
+.wz-sheet-script-text > *:first-child{ margin-top:0 !important; }
+@media (max-width:720px){ .wz-sheet-script{ width:auto; align-self:auto; height:40vh; } }
 @media (max-width:720px){ .wz-sheet-pop{ flex-direction:column; align-items:stretch; } .wz-sheet-tools{ width:auto; max-height:34vh; } }
 @media (pointer: coarse){ .wz-sheet-draw > :is(.ink-undo, .ink-redo){ min-width:calc(44px / var(--wz-k, 1)); min-height:calc(44px / var(--wz-k, 1)); } .wz-sheet-draw > .ink-redo{ top:calc(48px / var(--wz-k, 1)); } }
+/* under 1100 px, a Page with words keeps its drawing out of sight: the one line that says so takes the 16px gap above the paper, which therefore does not move */
+.wz-ink-away{ min-height:16px; margin:0; line-height:16px; text-align:center; font-family:var(--font-ui); font-size:13px; color:var(--text-low); }

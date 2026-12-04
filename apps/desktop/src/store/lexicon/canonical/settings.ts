@@ -15,13 +15,15 @@ export const CANONICAL_SETTINGS = {
   sessionTearsHint: 'Bands that tear across the screen while you are still.',
   // THE THEMES PANEL (Nick's Nov 30 review §7; the Wrizors' words, nov30-frames §3): the Customize rows and the Distraction Free box. A box list's lines are split on |
   themesCustomize: 'Customize {name}',
-  themesDfAbout: 'What Distraction Free turns off',
-  themesDfHead: 'Distraction Free turns off',
+  themesDfAbout: 'What Minimal turns off',
+  themesDfHead: 'Minimal turns off',
   themesDfArbor: 'The Rhizome’s vines|Leaves, gusts and the pergola’s shadow|Progress meters, goals and timers|The goal flash and the Deck’s rewards|Menus that unroll (they just appear)|The moving splash and corner mark',
   themesDfFlux: 'Glitch, Flicker and screen tears|The moving ground and its current|The corridor and the hologram show|The frame closing in|Meters, goals, timers and CHECKPOINT|Beams that draw (menus just appear)',
   themesDfMachina: 'The Run strip and its close|Progress meters, goals and timers|Deck rewards|Menu motion (menus just appear)|The moving corner mark',
   themesDfNomad: 'The horizon’s slow change by the clock|The ember pool’s breathing|Progress meters, goals and timers|The moving splash and corner mark',
   themesDfStays: 'Stays: your page, your words, the rail and top bar, and one still count line.',
+  themesPergola: 'Pergola',
+  themesPergolaHint: 'the rail as a crosscut of diamonds',
   themesPergolaShadow: 'Pergola shadow',
   themesPergolaShadowHint: 'on the floor, light room only',
   themesLeaves: 'Leaves in the wind',
@@ -39,6 +41,12 @@ export const CANONICAL_SETTINGS = {
   themesLastGoal: 'Last finished goal',
   themesLastGoalHint: 'see its lines again',
   themesLookUp: 'Look up',
+  themesClearEach: 'Clear the sky at each goal',
+  themesClearEachHint: 'every goal starts a clean sky',
+  themesClearSky: 'Clear the sky',
+  themesClearSkyHint: 'take down the kept figures and walks',
+  themesClearSkyDo: 'Clear',
+  themesClearSkyUndo: 'Undo',
   themesRhizome: 'The Rhizome',
   themesRhizomeHint: 'vines that grow as you write',
   themesGlitch: 'Glitch',
@@ -166,6 +174,11 @@ export const CANONICAL_SETTINGS = {
   authResetInvalid: 'This reset has expired or was already used. Ask for a new one.',
   authResetFailed: 'That did not go through, and nothing was changed. Try again in a moment.',
   authResetDone: 'Your password is changed. Sign in with the new one.',
+  // TRUST T4: under the create-account form: "By creating an account you accept the Terms and the Privacy notice."
+  authConsentLead: 'By creating an account you accept the',
+  authConsentTerms: 'Terms',
+  authConsentAnd: 'and the',
+  authConsentPrivacy: 'Privacy notice',
 
   // ITEM splash-hold, ROUND 3 — Arbor's own voice, a tree/garden register
   // matching the rest of this theme's own vocabulary (Graft, Rhizome).

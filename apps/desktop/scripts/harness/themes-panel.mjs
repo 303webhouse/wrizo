@@ -91,12 +91,16 @@ await withHarness(async (app) => {
     }
     ok(`${t.name} T2: nothing saved by looking`, p.custom === null, p.custom);
 
+    const named = await ev("[document.querySelector('#wz-tc-df')?.textContent ?? null, document.querySelector('.wz-tc-info')?.getAttribute('aria-label') ?? null, document.documentElement.getAttribute('data-theme')]");
+    ok(`${t.name} T2b: the switch reads Minimal, and its "i" is spoken as "What Minimal turns off", on the theme this row says`, named[0] === 'Minimal' && named[1] === 'What Minimal turns off' && named[2] === t.id, named);
     const hidden = !p.boxShown;
     await hover('.wz-tc-df-label .wz-tc-name');
     const over = await S();
     await app.mouseMove(700, 20); await sleep(300);
     const gone = !(await S()).boxShown;
-    ok(`${t.name} T3: resting on Distraction Free opens its box, which lists what it turns off here; leaving closes it`, hidden && over.boxShown && over.boxHead === 'Distraction Free turns off' && over.boxLines.length >= 5 && over.boxLines.some((l) => l.includes(t.first)) && gone, { hidden, shown: over.boxShown, head: over.boxHead, lines: over.boxLines, gone });
+    // PARKED 2026-12-03 (FIX; Nick, 4:59 pm: "Distraction Free" is renamed "Minimal", everywhere). The old line, verbatim, then the successor.
+    //>ok(`${t.name} T3: resting on Distraction Free opens its box, which lists what it turns off here; leaving closes it`, hidden && over.boxShown && over.boxHead === 'Distraction Free turns off' && over.boxLines.length >= 5 && over.boxLines.some((l) => l.includes(t.first)) && gone, { hidden, shown: over.boxShown, head: over.boxHead, lines: over.boxLines, gone });
+    ok(`${t.name} T3 [minimal successor]: resting on Minimal opens its box, which lists what it turns off here; leaving closes it`, hidden && over.boxShown && over.boxHead === 'Minimal turns off' && over.boxLines.length >= 5 && over.boxLines.some((l) => l.includes(t.first)) && gone, { hidden, shown: over.boxShown, head: over.boxHead, lines: over.boxLines, gone });
     await ev("document.querySelector('.wz-tc-info')?.focus()"); await sleep(200);
     const focused = (await S()).boxShown;
     await ev("document.querySelector('.wz-tc-info')?.blur()"); await sleep(200);
@@ -104,7 +108,10 @@ await withHarness(async (app) => {
 
     await press('[data-tc-fold]');
     const open = await S();
-    ok(`${t.name} T5: Customize opens with this theme's rows`, open.fold === 'true' && J(open.rows) === J(t.rows), open.rows);
+    // PARKED (Nick approved the diamond rail, Nov 30; Fable, Dec 3, 9:25 pm; Nick's yes to the parking, Dec 3). The line, verbatim:
+    //  ok(`${t.name} T5: Customize opens with this theme's rows`, open.fold === 'true' && J(open.rows) === J(t.rows), open.rows);
+    const rows = t.id === 'plateau' ? ['pergola', ...t.rows] : t.rows;
+    ok(`${t.name} T5 [pergola successor]: Customize opens with this theme's rows (Arbor's led by Pergola)`, open.fold === 'true' && J(open.rows) === J(rows), open.rows);
     // Nick's one set of words (Nov 30) reaches the panel: a page is a Page in every theme, so neither the box nor a row says Flux's old "doc"
     const said = [over.boxText, ...open.rowText].join(' | ');
     ok(`${t.name} W1: the box and the rows say the one set's word for a page: "your page", and no "doc"`, /your page, your words/.test(over.boxText) && !/docs?/i.test(said), said);
@@ -112,7 +119,9 @@ await withHarness(async (app) => {
     await press('[data-tc-df] [role="switch"]');
     const quiet = await S();
     const greyWant = t.rows.filter((r) => r !== 'grid' && r !== 'shade');
-    ok(`${t.name} T6: the switch turns Distraction Free on, and the rows it overrides grey out with the line that says why`, quiet.marked && quiet.dfOn === 'true' && /Distraction [Ff]ree is on\./.test(quiet.dfStatus || '') && J(quiet.greyed) === J(greyWant), { marked: quiet.marked, greyed: quiet.greyed, status: quiet.dfStatus });
+    // PARKED 2026-12-03 (FIX; Nick, 4:59 pm: "Distraction Free" is renamed "Minimal", everywhere). The old line, verbatim, then the successor.
+    //>ok(`${t.name} T6: the switch turns Distraction Free on, and the rows it overrides grey out with the line that says why`, quiet.marked && quiet.dfOn === 'true' && /Distraction [Ff]ree is on\./.test(quiet.dfStatus || '') && J(quiet.greyed) === J(greyWant), { marked: quiet.marked, greyed: quiet.greyed, status: quiet.dfStatus });
+    ok(`${t.name} T6 [minimal successor]: the switch turns Minimal on, and the rows it overrides grey out with the line that says why`, quiet.marked && quiet.dfOn === 'true' && /^Minimal is on\.$/.test(quiet.dfStatus || '') && J(quiet.greyed) === J(greyWant), { marked: quiet.marked, greyed: quiet.greyed, status: quiet.dfStatus });
     await press('[data-tc-df] [role="switch"]');
     const loud = await S();
     ok(`${t.name} T7: off again, every row is hers as she left it`, !loud.marked && loud.greyed.length === 0 && J(loud.on) === J(open.on), { before: open.on, after: loud.on });

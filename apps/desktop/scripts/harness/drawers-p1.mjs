@@ -405,7 +405,8 @@ const pageActionsSrc = read('store/pageActions.ts');
 async function partI(text = pageActionsSrc) {
   const a = text.indexOf('/** Headers and footers read as ONE switch');
   const b = text.indexOf('interface BuildArgs');
-  const slice = "const PAGE_SETTINGS_FALLBACK = { headers: { on: false, text: '' }, footers: { on: false, text: '' } };\n" + text.slice(a, b);
+  // headerFooterOn and headerFooterPatch read a Page's settings through wholePageSettings (FIX, Dec 3): the slice carries that function's real source
+  const slice = "const PAGE_SETTINGS_FALLBACK = { headers: { on: false, text: '' }, footers: { on: false, text: '' } };\n" + read('store/wholePageSettings.ts').replace(/^import .*$/m, '') + text.slice(a, b);
   const js = ts.transpileModule(slice, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2020 } }).outputText;
   const m = await import('data:text/javascript;base64,' + Buffer.from(js).toString('base64') + '#' + Math.random());
   const both = { headers: { on: true, text: 'H' }, footers: { on: true, text: 'F' } };

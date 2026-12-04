@@ -1,6 +1,6 @@
 // VISUAL 2.7 - EXPORT, the drawing made into a file (fetched when she first asks for one). It paints with the same renderStroke she sees, onto a canvas of its own, and hands the bytes to the app's one
 // download door. Nothing is saved and nothing leaves her device.
-import { darkSheetInk, inkColor, inkColorOf, renderStroke } from '../../store/ink';
+import { darkSheetInk, inkColor, inkColorOf, renderStroke, setLetterLook } from '../../store/ink';
 import { exportBox, exportName, exportPick, exportScale, pdfOfImage, type ExportKind, type ExportPaper } from '../../store/inkExport';
 import { triggerDownload } from '../../store/download';
 import { paintBox } from '../InkStratum';
@@ -40,6 +40,7 @@ export async function exportDrawing(drawing: InkDrawing, paper: ExportPaper, kin
   const shown = paper === 'shown';
   const color = shown ? inkColor() : inkColorOf('walnut');
   const dark = shown ? darkSheetInk(sheet) : null;
+  setLetterLook(ink, { paper: shown ? paperOf(sheet) : '#ffffff', family: getComputedStyle(sheet).getPropertyValue('--ink-letter-face').trim() });   // VISUAL 2.3: this canvas stands nowhere
   for (const st of strokes) renderStroke(ink, st, sheetW, color, undefined, dark);
 
   const out = document.createElement('canvas');

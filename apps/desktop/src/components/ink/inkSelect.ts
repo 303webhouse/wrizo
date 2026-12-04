@@ -1,8 +1,8 @@
 import type { MutableRefObject } from 'react';
 import { clampDelta, translateGroup } from '../../store/ink';
 import { boxShape, copySelection, deleteSelection, pickAt, pickInShape, scaleSelection, selectionBox, type Pt, type SelBox } from '../../store/inkSelection';
-import { moveHandle, shapeHandles, shapeOf, shapeStroke } from '../../store/inkShape';
-import type { Stroke, StrokeShape } from '../../types';
+import { handlesOf, withHandle } from '../../store/inkLetter';
+import type { Stroke } from '../../types';
 import { inkOriginY, paintBox, paintCommitted, syncCanvas } from '../InkStratum';
 import { inMargin, paintMargins, paperBounds, paperOf } from './inkMargins';
 import type { SelectShape } from './inkTool';
@@ -36,7 +36,7 @@ type Gesture =
   | { kind: 'shape'; path: Pt[] }
   | { kind: 'move'; from: Pt; dx: number; dy: number }
   | { kind: 'size'; anchor: Pt; corner: Pt; k: number }
-  | { kind: 'end'; i: number; shape: StrokeShape; handle: number; off: Pt; to: Pt | null };
+  | { kind: 'end'; i: number; stroke: Stroke; handle: number; off: Pt; to: Pt | null };
 
 export function attachSelect(h: SelectHost): SelectApi {
   const { sheet, committedRef, activeRef, strokesRef, penSeenRef, shapeRef, onCommitRef, stepRef, onSelection } = h;
@@ -55,15 +55,15 @@ export function attachSelect(h: SelectHost): SelectApi {
     if (g?.kind === 'size') return scaleSelection(strokesRef.current, chosen, g.anchor, g.k);
     if (g?.kind === 'end' && g.to) {
       const to = g.to, w = paintBox(sheet).width;
-      return strokesRef.current.map((s, i) => (i === g.i ? shapeStroke(s, moveHandle(g.shape, g.handle, to), w) : s));
+      return strokesRef.current.map((s, i) => (i === g.i ? withHandle(g.stroke, g.handle, to, w) : s));
     }
     return strokesRef.current;
   };
   // the one shape taken, when it is the only ink taken (a rub that came with it does not count)
-  const lone = (strokes: Stroke[]): { i: number; shape: StrokeShape } | null => {
+  const lone = (strokes: Stroke[]): { i: number; stroke: Stroke; handles: Pt[] } | null => {
     const ink = chosen.filter((i) => strokes[i] && !strokes[i].eraser);
-    const shape = ink.length === 1 ? shapeOf(strokes[ink[0]]) : null;
-    return shape ? { i: ink[0], shape } : null;
+    const handles = ink.length === 1 ? handlesOf(strokes[ink[0]]) : null;   // VISUAL 2.3: lettering too, with a balloon's tail
+    return handles ? { i: ink[0], stroke: strokes[ink[0]], handles } : null;
   };
 
   // the dashed box and its four corners, or the shape being drawn, on the active canvas
@@ -96,7 +96,7 @@ export function attachSelect(h: SelectHost): SelectApi {
       ctx.setLineDash([]);
       ctx.fillStyle = ctx.strokeStyle;
       const one = lone(preview());
-      if (one) for (const h of shapeHandles(one.shape)) { ctx.beginPath(); ctx.arc(h.x * w, h.y * w + oy, 4.5, 0, Math.PI * 2); ctx.fill(); }
+      if (one) for (const h of one.handles) { ctx.beginPath(); ctx.arc(h.x * w, h.y * w + oy, 4.5, 0, Math.PI * 2); ctx.fill(); }
       else for (const [x, y] of [[x0, y0], [x1, y0], [x0, y1], [x1, y1]]) ctx.fillRect(x - 3.5, y - 3.5, 7, 7);
       paintMargins(sheet, preview(), box);   // the part of the outline beside the column
     }
@@ -135,8 +135,7 @@ export function attachSelect(h: SelectHost): SelectApi {
     return null;
   };
   // which handle of a lone shape a press took; a small shape keeps room between its handles to be moved by
-  const grip = (p: Pt & { w: number }, shape: StrokeShape, reach: number): { handle: number; off: Pt } | null => {
-    const at = shapeHandles(shape);
+  const grip = (p: Pt & { w: number }, at: Pt[], reach: number): { handle: number; off: Pt } | null => {
     const span = Math.max(...at.map((q) => Math.hypot(q.x - at[0].x, q.y - at[0].y))) * p.w;
     const near = at.map((q) => Math.hypot(p.x - q.x, p.y - q.y) * p.w);
     const best = near.indexOf(Math.min(...near));
@@ -156,10 +155,10 @@ export function attachSelect(h: SelectHost): SelectApi {
     const p = norm(e);
     const box = selectionBox(strokesRef.current, chosen);
     const one = box ? lone(strokesRef.current) : null;
-    const held = one ? grip(p, one.shape, e.pointerType === 'touch' ? GRIP_TOUCH : GRIP) : null;
+    const held = one ? grip(p, one.handles, e.pointerType === 'touch' ? GRIP_TOUCH : GRIP) : null;
     const took = box && !one ? corner(p, box, e.pointerType === 'touch' ? GRIP_TOUCH : GRIP) : null;
     const reach = (PAD + 2) / p.w;
-    if (one && held) gesture = { kind: 'end', ...one, ...held, to: null };
+    if (one && held) gesture = { kind: 'end', i: one.i, stroke: one.stroke, ...held, to: null };
     else if (took) gesture = { kind: 'size', ...took, k: 1 };
     else if (box && p.x >= box.x0 - reach && p.x <= box.x1 + reach && p.y >= box.y0 - reach && p.y <= box.y1 + reach) gesture = { kind: 'move', from: p, dx: 0, dy: 0 };
     else { chosen = []; gesture = { kind: 'shape', path: [{ x: p.x, y: p.y }] }; }

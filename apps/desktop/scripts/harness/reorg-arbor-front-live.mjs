@@ -2,6 +2,7 @@
 // only shows the piece; the top piece is lifted with it because the page's host passes the Front menu its entry only while the top rail is on). The stylesheet's half is reorg-arbor-front-css-unit.mjs, the Sliver.tsx / frontTabs.ts sites' reorg-arbor-front-sites-unit.mjs; this proves what only the app can.
 // The fixture (seams only; WS_PLACE=1): a set she made, "Brief": three pages -> three Sections, af-1 "Arrival" (slot c, cold blue; two grafts on it), af-2 "The town" (slot d, madder), af-3 "Low tide" (no colour).
 //   AF1  the tab row reads FORMAT, SECTIONS (INK joins it only where the page has an instrument, which Free Write, where there is no Front menu, is), and the drawer opens on FORMAT
+//   AF2-B (parks AF2: the open tab is brass, the outline brass, the others keep their cloth)
 //   AF2  the cloths: FORMAT olive (#56632E), SECTIONS cold blue (#7FA0BC, walnut words); the open tab comes forward and the drawer's edge takes its cloth (--arbor2-chosen-l)
 //   AF3  FORMAT: Arbor's Presets retire into the kind menu: no templates section on FORMAT; the folds (Paragraph ...) stand folded; the kind menu holds Presets with the ready-made starts
 //   AF4  SECTIONS: the kind menu at the head (Normal, then Style guide, Presets, Page setup, Special Sections), "Sections (3)", "New section", Structure closed by default
@@ -86,14 +87,30 @@ await withHarness(async (app) => {
   //   Array.isArray(tabs) && tabs.map((x) => x.text.toUpperCase()).join(',') === 'FORMAT,INK,SECTIONS' && tabs.map((x) => x.id).join(',') === 'text,ink,parts' && tabs.map((x) => x.on).join(',') === 'true,false,false', tabs);
   ok('AF1 [one-words successor] the tab row reads TEXT, INK, SECTIONS, in that order, and the drawer opens on TEXT',
     Array.isArray(tabs) && tabs.map((x) => x.text.toUpperCase()).join(',') === 'TEXT,INK,SECTIONS' && tabs.map((x) => x.id).join(',') === 'text,ink,parts' && tabs.map((x) => x.on).join(',') === 'true,false,false', tabs);
-  const cloth = {};
+  // PARKED (Nick approved the wood, Nov 30: brass on her own choices; Fable, Dec 3, 9:25 pm; Nick's yes to the parking, Dec 3). The check, verbatim:
+  // const cloth = {};
+  // for (const id of ['text', 'parts']) {
+  //   await tab(app, id);
+  //   cloth[id] = { tab: await app.evalJs(CS('#wz-sliver-tab-' + id, ['background-color', 'color', 'z-index'])), edge: await app.evalJs("(() => { const s = document.querySelector('.desk-frame-sliver-anchor'); return s ? getComputedStyle(s).getPropertyValue('--arbor2-chosen-l').trim() : null; })()") };
+  // }
+  // const want = { text: ['rgb(86, 99, 46)', '#56632E', null], parts: ['rgb(127, 160, 188)', '#7FA0BC', 'rgb(43, 29, 18)'] };
+  // const clothOk = Object.entries(want).every(([id, [bg, hex, ink]]) => cloth[id].tab && cloth[id].tab['background-color'] === bg && String(cloth[id].edge).toUpperCase() === hex && cloth[id].tab['z-index'] === '3' && (!ink || cloth[id].tab.color === ink));
+  // ok("AF2 the cloths: FORMAT olive, SECTIONS cold blue with walnut words; the open tab comes forward (z-index 3) and the drawer's edge takes its cloth", clothOk, cloth);
+  const room = await app.evalJs("document.documentElement.getAttribute('data-arbor2-room')");
+  const edge = room === 'night' ? 'rgb(242, 162, 58)' : 'rgb(179, 107, 11)';
+  const wood = {};
   for (const id of ['text', 'parts']) {
     await tab(app, id);
-    cloth[id] = { tab: await app.evalJs(CS('#wz-sliver-tab-' + id, ['background-color', 'color', 'z-index'])), edge: await app.evalJs("(() => { const s = document.querySelector('.desk-frame-sliver-anchor'); return s ? getComputedStyle(s).getPropertyValue('--arbor2-chosen-l').trim() : null; })()") };
+    const one = {};
+    for (const t of ['text', 'parts']) one[t] = { ...await app.evalJs(CS('#wz-sliver-tab-' + t, ['background-color', '-webkit-text-fill-color', 'color', 'z-index'])), layer: await app.evalJs(CS('#wz-sliver-tab-' + t, ['content', 'background-color'], '::before')) };
+    one.outline = await app.evalJs("(() => { const s = document.querySelector('.desk-frame-sliver-anchor .wz-drawer-slide--left'); return s ? getComputedStyle(s).boxShadow : null; })()");
+    wood[id] = one;
   }
-  const want = { text: ['rgb(86, 99, 46)', '#56632E', null], parts: ['rgb(127, 160, 188)', '#7FA0BC', 'rgb(43, 29, 18)'] };
-  const clothOk = Object.entries(want).every(([id, [bg, hex, ink]]) => cloth[id].tab && cloth[id].tab['background-color'] === bg && String(cloth[id].edge).toUpperCase() === hex && cloth[id].tab['z-index'] === '3' && (!ink || cloth[id].tab.color === ink));
-  ok("AF2 the cloths: FORMAT olive, SECTIONS cold blue with walnut words; the open tab comes forward (z-index 3) and the drawer's edge takes its cloth", clothOk, cloth);
+  const SHUT = { text: ['rgb(86, 99, 46)', null], parts: ['rgb(127, 160, 188)', 'rgb(43, 29, 18)'] };
+  const brass = (t) => (t.layer && t.layer.content !== 'none' ? t.layer['background-color'] : t['background-color']) === 'rgb(242, 162, 58)' && t['background-color'] === edge && t['-webkit-text-fill-color'] === 'rgb(43, 26, 12)' && t['z-index'] === '3';
+  const woodOk = ['text', 'parts'].every((id) => { const other = id === 'text' ? 'parts' : 'text', w = wood[id], [bg, ink] = SHUT[other];
+    return !!w && brass(w[id]) && w[other]['background-color'] === bg && (!ink || w[other].color === ink) && String(w.outline).split(edge).length - 1 === 3; });
+  ok("AF2-B the open tab is brass and comes forward (z-index 3), the one not open keeps its cloth (FORMAT olive; SECTIONS cold blue with walnut words), and a brass outline runs round the drawer", woodOk, { room, wood });
 
   // AF3: FORMAT
   await tab(app, 'text');
@@ -114,8 +131,12 @@ await withHarness(async (app) => {
   // ok('AF4 SECTIONS: the kind menu at the head (Normal; its items Style guide, Presets, Page setup, Special Sections), "Sections (3)", "New section", Structure closed by default',
   // !!sec && sec.kind === 'Normal' && sec.head === 'Sections (3)' && sec.fresh === 'New section' && !!sec.structure && sec.structure.open === 'false' && sec.structure.hidden === true && sec.rows === 3
   // && !!menu && ['Style', 'Presets', 'Page', 'Special'].every((w) => menu.items.some((x) => x.startsWith(w))), { sec, items: menu && menu.items });
-  ok('AF4 SECTIONS: the kind menu at the head (Normal; its items Style guide, Presets, Page setup, Special sections), "Sections (3)", "New section", Structure closed by default',
-    !!sec && sec.kind === 'Normal' && sec.head === 'Sections (3)' && sec.fresh === 'New section' && !!sec.structure && sec.structure.open === 'false' && sec.structure.hidden === true && sec.rows === 3
+  // SUPERSEDED (Fable, Dec 3, 7:12 pm: a button is in Title Case in every theme): the original, verbatim:
+  // ok('AF4 SECTIONS: the kind menu at the head (Normal; its items Style guide, Presets, Page setup, Special sections), "Sections (3)", "New section", Structure closed by default',
+  //   !!sec && sec.kind === 'Normal' && sec.head === 'Sections (3)' && sec.fresh === 'New section' && !!sec.structure && sec.structure.open === 'false' && sec.structure.hidden === true && sec.rows === 3
+  //     && !!menu && ['Style guide', 'Presets', 'Page setup', 'Special sections'].every((w) => menu.items.some((x) => x === w || x.startsWith(w + ' '))), { sec, items: menu && menu.items });
+  ok('AF4 SECTIONS: the kind menu at the head (Normal; its items Style guide, Presets, Page setup, Special sections), "Sections (3)", "New Section", Structure closed by default',
+    !!sec && sec.kind === 'Normal' && sec.head === 'Sections (3)' && sec.fresh === 'New Section' && !!sec.structure && sec.structure.open === 'false' && sec.structure.hidden === true && sec.rows === 3
       && !!menu && ['Style guide', 'Presets', 'Page setup', 'Special sections'].every((w) => menu.items.some((x) => x === w || x.startsWith(w + ' '))), { sec, items: menu && menu.items });
 
   // AF5: tags, tint, chosen row, by night and by day, measured from the drawn colours

@@ -5,6 +5,7 @@ import { useInkKit } from './ink/inkKit';
 import { inkHistoryFor, inkMark, inkMeet, inkStep, inkTurn, type InkHistory } from '../store/inkHistory';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { holdInkDrawing, setInkTool, useInkTool } from './ink/inkTool';
+import { inkKeyOf, keysAreHers } from './ink/inkKeys';
 import type { SelInfo, SelectApi } from './ink/inkSelect';
 import { detachMargins, inMargin, paintMargins, paperBounds, paperOf } from './ink/inkMargins';
 
@@ -40,6 +41,10 @@ export interface InkStratumProps {
   /** The drawer's current pen — stamped onto every new stroke (I1/I4). */
   pen: InkPen;
   eraserArmed: boolean;
+  /** VISUAL 2.8: E and P ask for the eraser to be taken up or put down. */
+  onToggleEraser?: () => void;
+  /** VISUAL 2.8: false on a Page, where a typed letter is never a tool (on a Doc page it puts the pen down and lands in her words). */
+  letterKeys?: boolean;
   /** VISUAL 1b.2: which drawing this is (the Page's or the Board's id), so her Undo steps last the sitting. */
   historyKey: string;
 }
@@ -93,7 +98,7 @@ export function paintCommitted(canvas: HTMLCanvasElement | null, sheet: HTMLElem
   const color = dark ?? inkColor();   // what the default ink paints as here (also what a repeat paint compares)
   // the backing store reaches the LOWEST stroke (not the page's foot: 739 x 22 400 at 5 000 words, 739 x 50 458 at 12 000, allocated and cleared on every Enter): below the ink there is nothing to hold. An erase adds nothing below the ink it rubs out.
   let low = 0;
-  for (const st of strokes) { if (st.eraser) continue; for (const p of st.points) if (p.y > low) low = p.y; }
+  for (const st of strokes) { if (st.eraser) continue; for (const p of st.points) if (p.y > low) low = p.y; if (st.letter?.tail && st.letter.tail.y > low) low = st.letter.tail.y; }
   // ... and never less than the paper's visible foot (#111): the scroller's visible height, so a stroke drawn anywhere on the paper she sees shows whole
   const scale = rect.scale;
   const scroller = sheet.closest('.mode-scroll') as HTMLElement | null;
@@ -114,7 +119,7 @@ export function paintCommitted(canvas: HTMLCanvasElement | null, sheet: HTMLElem
   painted.set(canvas, { strokes, w: rect.width, dpr, oy, color, cssH });
 }
 
-export function InkStratum({ permission, sheetRef, strokes, onCommit, pen, eraserArmed, historyKey }: InkStratumProps) {
+export function InkStratum({ permission, sheetRef, strokes, onCommit, pen, eraserArmed, onToggleEraser, letterKeys = true, historyKey }: InkStratumProps) {
   const committedRef = useRef<HTMLCanvasElement | null>(null);
   const activeRef = useRef<HTMLCanvasElement | null>(null);
   const ringRef = useRef<HTMLDivElement | null>(null);
@@ -451,7 +456,7 @@ export function InkStratum({ permission, sheetRef, strokes, onCommit, pen, erase
     return () => { if (sheet) detachMargins(sheet); };
   }, [sheetRef]);
 
-  // her drawing's own Undo and Redo, many steps, buttons only (no key does this): Free Write is forward-only, so typing is not undoable and never touches these [InkStratum §17]
+  // her drawing's own Undo and Redo, many steps, by their buttons and (VISUAL 2.8) by key: Free Write is forward-only, so typing is not undoable and never touches these [InkStratum §17]
   const turn = (way: 'undo' | 'redo') => {
     const next = historyRef.current && inkTurn(historyRef.current, strokesRef.current, way);
     if (!next) return;
@@ -464,6 +469,26 @@ export function InkStratum({ permission, sheetRef, strokes, onCommit, pen, erase
     onCommitRef.current(next);
   };
   const canUndo = !!historyRef.current?.undo.length, canRedo = !!historyRef.current?.redo.length;
+
+  // VISUAL 2.8: the drawing's keys, only while the pen is on and no text holds the caret (ink/inkKeys.ts). Heard in capture, so a Board's own Ctrl+Z is not run as well; never mid-stroke.
+  const keysRef = useRef({ turn, onToggleEraser, letterKeys });
+  keysRef.current = { turn, onToggleEraser, letterKeys };
+  useEffect(() => {
+    if (permission !== 'edit') return;
+    const onKey = (e: KeyboardEvent) => {
+      const now = keysRef.current;
+      const act = inkKeyOf(e, now.letterKeys);
+      if (!act || keysAreHers(document.activeElement, sheetRef.current)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (drawingRef.current || dragRef.current) return;
+      if (act === 'undo' || act === 'redo') { now.turn(act); return; }
+      setInkTool({ select: act === 'select', form: null });
+      if (eraserArmedRef.current !== (act === 'eraser')) now.onToggleEraser?.();
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [permission, sheetRef]);
 
   return (
     <>
@@ -515,8 +540,8 @@ export function InkStratum({ permission, sheetRef, strokes, onCommit, pen, erase
             className="btn-quiet ink-undo"
             onClick={() => turn('undo')}
             disabled={!canUndo}
-            aria-label="Undo the last stroke"
-            title="Undo the last stroke"
+            aria-label={t('inkUndoStroke')}
+            title={t('inkUndoStroke')}
             style={{ lineHeight: 1, fontSize: 16, color: 'var(--ink-on-paper-low)', background: 'transparent', border: 'none', cursor: canUndo ? 'pointer' : 'default', opacity: canUndo ? 1 : 0.35, padding: 4, pointerEvents: 'auto' }}
           >
             ↺
@@ -526,8 +551,8 @@ export function InkStratum({ permission, sheetRef, strokes, onCommit, pen, erase
             className="btn-quiet ink-redo"
             onClick={() => turn('redo')}
             disabled={!canRedo}
-            aria-label="Redo the last stroke"
-            title="Redo the last stroke"
+            aria-label={t('inkRedoStroke')}
+            title={t('inkRedoStroke')}
             style={{ lineHeight: 1, fontSize: 16, color: 'var(--ink-on-paper-low)', background: 'transparent', border: 'none', cursor: canRedo ? 'pointer' : 'default', opacity: canRedo ? 1 : 0.35, padding: 4, pointerEvents: 'auto' }}
           >
             ↻

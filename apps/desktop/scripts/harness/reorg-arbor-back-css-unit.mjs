@@ -101,7 +101,10 @@ function suite(css) {
   });
   t('PALETTE', () => {
     const all = hexes(css);
-    const bad = all.filter((h) => !PALETTE.has(h));
+    // SUPERSEDED (Fable, Dec 3, 7:40 pm: darken the found word's letters on the brass so both machines read 4.5:1). The original, verbatim:
+    // const bad = all.filter((h) => !PALETTE.has(h));
+    // [successor] one black, in one place: the found word's letters on the dark page's brass. Every other colour of the sheet is still one of Arbor's
+    const bad = hexes(css.split('--wz-search-hl-ink:#000000').join('').split('--wz-search-hl-cur-ink:#000000').join('')).filter((h) => !PALETTE.has(h));
     return { pass: all.length > 3 && bad.length === 0, detail: J({ n: all.length, bad }) };
   });
   t('BRASS', () => {
@@ -124,8 +127,12 @@ function suite(css) {
     // SUPERSEDED (Nick, Dec 2: C10; Fable, Dec 3: the found word is solid and edged in Arbor too). The original, verbatim:
     // const vars = rs.some((x) => x.sel === `${AR}` && /--wz-search-hl:\s*rgba\(201, 164, 107, \.35\)/.test(x.body) && /--wz-search-hl-cur:\s*rgba\(201, 164, 107, \.7\)/.test(x.body));
     // [successor] the root carries a solid deep olive on the cream page and the brass honey on the dark page, each with its letters and its edge
+    // SUPERSEDED again (Fable, Dec 3, 7:40 pm: the dark page's letters read 3.89:1 as drawn on Nick's desktop). Those two lines, verbatim:
+    // const vars = rs.some((x) => x.sel === `${AR}` && /--wz-search-hl:\s*#3A4322/.test(x.body) && /--wz-search-hl-ink:\s*#F6F1E4/.test(x.body) && /--wz-search-edge:\s*#241912/.test(x.body))
+    //   && rs.some((x) => x.sel === `${AR}[data-page='dark']` && /--wz-search-hl:\s*#C9A46B/.test(x.body) && /--wz-search-hl-ink:\s*#241912/.test(x.body) && /--wz-search-edge:\s*#F6F1E4/.test(x.body));
+    // [successor] the same, with the dark page's letters black, for the found word and for the one she is on
     const vars = rs.some((x) => x.sel === `${AR}` && /--wz-search-hl:\s*#3A4322/.test(x.body) && /--wz-search-hl-ink:\s*#F6F1E4/.test(x.body) && /--wz-search-edge:\s*#241912/.test(x.body))
-      && rs.some((x) => x.sel === `${AR}[data-page='dark']` && /--wz-search-hl:\s*#C9A46B/.test(x.body) && /--wz-search-hl-ink:\s*#241912/.test(x.body) && /--wz-search-edge:\s*#F6F1E4/.test(x.body));
+      && rs.some((x) => x.sel === `${AR}[data-page='dark']` && /--wz-search-hl:\s*#C9A46B/.test(x.body) && /--wz-search-hl-ink:\s*#000000/.test(x.body) && /--wz-search-hl-cur-ink:\s*#000000/.test(x.body) && /--wz-search-edge:\s*#F6F1E4/.test(x.body));
     const hit = rs.some((x) => x.sel === '::highlight(wz-search)' && /background-color:\s*var\(--wz-search-hl, transparent\)/.test(x.body));
     const cur = rs.some((x) => x.sel === '::highlight(wz-search-cur)' && /background-color:\s*var\(--wz-search-hl-cur, transparent\)/.test(x.body));
     const none = !rs.some((x) => /[^\s]\s+::highlight\(|\S::highlight\(/.test(x.sel));
@@ -136,11 +143,19 @@ function suite(css) {
     const r = find(rs, /\.arbor2-c2 \.wz-drawer-tab\[data-locked='true'\]$/).filter((x) => /opacity:\s*\.45/.test(x.body) && /filter:\s*saturate\(\.35\)/.test(x.body) && /cursor:\s*default/.test(x.body));
     return { pass: r.length === 1, detail: J({ n: r.length }) };
   });
+  // PARKED (Nick approved the wood, Nov 30: an open handle is brass; Fable, Dec 3, 5:50 pm; Nick's yes to the parking, Dec 3). The original, verbatim:
+  // t('OPENER', () => {
+  //   // the Wrizors' pass 1, NIT 1 (Nick, Oct 9: an opener is not a choice, so it never takes brass): with the Back menu on, the Tutor drawer's opener keeps its olive when the drawer is open (arbor-v2.css turns an open opener brass)
+  //   // SUPERSEDED selector (Nov 22, no :has() on the stage): /\.desk-frame-stage:has\(#wz-tutor-tab-plan\) \.wz-tutor-grip\[data-open='true'\]$/ ; the grip says it is the Back menu's: data-back
+  //   const r = find(rs, /\.wz-tutor-grip\[data-back='true'\]\[data-open='true'\]$/).filter((x) => /background:\s*#6B7A3A/i.test(x.body) && /border-color:\s*#6B7A3A/i.test(x.body) && !/brass|#FF9800/i.test(x.body));
+  //   return { pass: r.length === 1, detail: J({ n: r.length }) };
+  // });
   t('OPENER', () => {
-    // the Wrizors' pass 1, NIT 1 (Nick, Oct 9: an opener is not a choice, so it never takes brass): with the Back menu on, the Tutor drawer's opener keeps its olive when the drawer is open (arbor-v2.css turns an open opener brass)
-    // SUPERSEDED selector (Nov 22, no :has() on the stage): /\.desk-frame-stage:has\(#wz-tutor-tab-plan\) \.wz-tutor-grip\[data-open='true'\]$/ ; the grip says it is the Back menu's: data-back
-    const r = find(rs, /\.wz-tutor-grip\[data-back='true'\]\[data-open='true'\]$/).filter((x) => /background:\s*#6B7A3A/i.test(x.body) && /border-color:\s*#6B7A3A/i.test(x.body) && !/brass|#FF9800/i.test(x.body));
-    return { pass: r.length === 1, detail: J({ n: r.length }) };
+    // the successor: what an opener wears is said once, in 35-arbor-wood.css (wood while shut, flat brass while open); no rule in this sheet paints the Tutor opener
+    const here = rs.filter((x) => /\.wz-tutor-grip/.test(topSplit(x.sel).map((p) => p.split(' ').pop()).join(' ')) && /(^|;|\s)(background|border-color)\s*:/.test(x.body));
+    const wood = rd('styles/35-arbor-wood.css').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ');
+    const brass = /\.wz-tutor-grip\[data-back='true'\]\[data-open='true'\]\{ background:#F2A23A; border-color:#F2A23A; color:#2B1A0C;/.test(wood);
+    return { pass: here.length === 0 && brass, detail: J({ here: here.map((x) => x.sel.slice(0, 90)), brass }) };
   });
   t('CHIPS', () => {
     // pass 1, NIT 3: a graft's colour chip shows its slot's cloth (the tag tokens), edged and numbered as the Section tags are
@@ -170,8 +185,12 @@ const MUT = [
   ['the highlight is scoped by an ancestor again', 'HIGHLIGHT', (t) => t.replace('\n::highlight(wz-search){', () => `\n${AR} ::highlight(wz-search){`)],
   ['the highlight loses its custom property', 'HIGHLIGHT', (t) => t.replace('var(--wz-search-hl-cur, transparent)', () => 'rgba(201, 164, 107, .7)')],
   ['a locked tab is not greyed', 'LOCKED', (t) => t.replace('opacity:.45; filter:saturate(.35);', () => 'opacity:1; filter:saturate(.35);')],
-  ['the open Tutor opener goes brass again', 'OPENER', (t) => t.replace(/(wz-tutor-grip\[data-back='true'\]\[data-open='true'\]\{ background:)#6B7A3A; border-color:#6B7A3A/, (m, a) => a + 'var(--brass); border-color:var(--brass)')],
-  ['the open Tutor opener rule is dropped', 'OPENER', (t) => t.replace(".wz-tutor-grip[data-back='true'][data-open='true']", () => ".wz-tutor-grip[data-back='true'][data-docked='true']")],
+  // PARKED (with the OPENER line above). The two originals, verbatim:
+  // ['the open Tutor opener goes brass again', 'OPENER', (t) => t.replace(/(wz-tutor-grip\[data-back='true'\]\[data-open='true'\]\{ background:)#6B7A3A; border-color:#6B7A3A/, (m, a) => a + 'var(--brass); border-color:var(--brass)')],
+  // ['the open Tutor opener rule is dropped', 'OPENER', (t) => t.replace(".wz-tutor-grip[data-back='true'][data-open='true']", () => ".wz-tutor-grip[data-back='true'][data-docked='true']")],
+  // their successors
+  ['the open Tutor opener is painted olive here again', 'OPENER', (t) => `${t}\n${AR} .wz-tutor-grip[data-back='true'][data-open='true']{ background:#6B7A3A; border-color:#6B7A3A; }\n`],
+  ['this sheet edges the Tutor opener itself', 'OPENER', (t) => `${t}\n${AR} .wz-tutor-grip{ border-color:var(--text-low); }\n`],
   ['a chip loses its cloth', 'CHIPS', (t) => t.replace(/(\.wz-back-tag\[data-colour-slot='c'\]\{ background:)var\(--reorg-tag-c-fill\)/, (m, a) => a + 'transparent')],
   ['a chip loses its night edge', 'CHIPS', (t) => t.replace("[data-arbor2-room='night'] .wz-back-tag[data-colour-slot]{ border-color:var(--arbor-line); }", () => '')],
   ['a chip loses its number', 'CHIPS', (t) => t.replace(/content:var\(--reorg-tag-e-num\)/, () => "content:'E'")],
@@ -183,6 +202,8 @@ const MUT = [
   ['the asset label is squeezed again', 'ROOM', (t) => t.replace('flex:1 1 calc(100% - 80px)', () => 'flex:1 1 auto')],
   ['a row control hides until hover', 'ROOM', (t) => `${t}\n${AR} .wz-back-plan-acts{ opacity:0; }\n`],
   ['a colour outside Arbor creeps in', 'PALETTE', (t) => t.replace('background:#A8392F', () => 'background:#B03A2E')],
+  ['the found word\'s letters on brass go back to brown', 'HIGHLIGHT', (t) => t.replace('--wz-search-hl-ink:#000000', () => '--wz-search-hl-ink:#241912')],
+  ['black creeps in elsewhere', 'PALETTE', (t) => t.replace('background:#A8392F', () => 'background:#000000')],
   ['brass becomes a fill', 'BRASS', (t) => t.replace(`${AR} .wz-assets-sort > button[aria-pressed='true']{`, () => `${AR} .wz-assets-sort > button[aria-pressed='true']{ background:var(--brass);`)],
 ];
 for (const [name, key, fn] of MUT) {

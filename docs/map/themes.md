@@ -15,7 +15,7 @@
 `index.css` and `styles/` are global CSS: any change to them runs the full pair.
 
 ## Covering harnesses (start here)
-`th1.mjs`, `th2.mjs`, `th-machina.mjs`, `th-machina-source.mjs`, `flux-v2.mjs`, `flux-v2-part2.mjs`, `machina-deckwizard.mjs`, `splash.mjs`.
+`th1.mjs`, `th2.mjs`, `th-machina.mjs`, `th-machina-source.mjs`, `flux-v2.mjs`, `helpers/flux-v2-part2.mjs` (a module `flux-v2` runs), `machina-deckwizard.mjs`, `splash.mjs`.
 
 ## Known traps
 - **Laws 1–3 hold in every skin:** the page identical, card geometry identical, each theme implied rather than literal, contrast ≥ 13.9 / 4.5 / 7 (page text / labels / names).

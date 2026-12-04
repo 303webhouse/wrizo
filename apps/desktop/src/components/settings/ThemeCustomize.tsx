@@ -1,15 +1,16 @@
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { SWATCHES, TODAY_PAGE, fitPick, setColour, toneOf, useColour, type ColourKey } from '../../store/themeColours';
 import { usePageTone } from '../../store/themePrefs';
 import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
 import { setDistractionFree, setFlourishOff, setScreenTears, useDistractionFree, useFlourishChosen, useScreenTears } from '../../store/flourish';
-import { setCustomOn, useCustomOn, type CustomKey } from '../../store/themeCustom';
+import { customValue, setCustomOn, setCustomValue, useCustomOn, type CustomKey } from '../../store/themeCustom';
+import { subscribePrefs } from '../../reorg/prefsSaved';
 import { setWritingSettings, useWritingSettings } from '../../store/writingSettings';
 import { setCast, useCast } from '../../store/themeCast';
 import type { ThemeId } from '../../store/theme';
 // Nomad's two small bridges: neither imports anything but React, so the other themes load nothing more of Nomad's
 import { calmMode, setCalmMode, type CalmMode } from '../../nomad/calm';
-import { askLookUp, useFinishedGoals } from '../../nomad/lookUp';
+import { askClearSky, askLookUp, askUndoClear, useCanUndoClear, useFinishedGoals, useSkyKept } from '../../nomad/lookUp';
 
 // THE THEMES PANEL BELOW ITS THEMES (Nick's Nov 30 review §7; themes-panel-v1.png and nov30-frames §3): DISTRACTION FREE, shared by every theme, with a box that
 // lists what it turns off in this one; then CUSTOMIZE, a fold closed until she has opened it on this device. A switch DF overrides is greyed while DF is on and
@@ -113,6 +114,8 @@ function ArborRows({ t, quiet }: { t: T; quiet: boolean }) {
   const rhizome = useFlourishChosen('plateau');
   return (
     <>
+      {/* the rail's shape is not a distraction: Distraction Free leaves this one hers */}
+      <CustomRow id="pergola" name="themesPergola" hint="themesPergolaHint" t={t} />
       <CustomRow id="pergolaShadow" name="themesPergolaShadow" hint="themesPergolaShadowHint" t={t} off={quiet} />
       <CustomRow id="leaves" name="themesLeaves" hint="themesLeavesHint" t={t} off={quiet} />
       <Switch id="rhizome" name={t('themesRhizome')} hint={t('themesRhizomeHint')} on={rhizome} onPick={(v) => setFlourishOff('plateau', !v)} off={quiet} />
@@ -167,6 +170,9 @@ function NomadRows({ t, quiet }: { t: T; quiet: boolean }) {
   const sky = useFlourishChosen('nomad');
   const [calm, setCalm] = useState<CalmMode>(calmMode);
   const finished = useFinishedGoals();
+  const kept = useSkyKept();
+  const canUndo = useCanUndoClear();
+  const clearEach = useSyncExternalStore(subscribePrefs, () => customValue('nomad', 'clearEachGoal') === 'on');   // off unless she picks it
   const pickCalm = (next: CalmMode) => { setCalmMode(next); setCalm(next); };
   return (
     <>
@@ -183,6 +189,13 @@ function NomadRows({ t, quiet }: { t: T; quiet: boolean }) {
       <div className="wz-tc-row" data-tc-row="lookUp">
         <span className="wz-tc-label"><span className="wz-tc-name">{t('themesLastGoal')}</span><span className="wz-tc-hint">{t('themesLastGoalHint')}</span></span>
         <span className="wz-tc-seg"><button type="button" disabled={quiet || !sky || finished < 1} onClick={() => askLookUp()}>{t('themesLookUp')}</button></span>
+      </div>
+      <Switch id="clearEach" off={quiet} name={t('themesClearEach')} hint={t('themesClearEachHint')} on={clearEach} onPick={(v) => setCustomValue('nomad', 'clearEachGoal', v ? 'on' : undefined)} />
+      <div className="wz-tc-row" data-tc-row="clear">
+        <span className="wz-tc-label"><span className="wz-tc-name">{t('themesClearSky')}</span><span className="wz-tc-hint">{t('themesClearSkyHint')}</span></span>
+        <span className="wz-tc-seg">{!kept && canUndo
+          ? <button type="button" data-pick="undo" disabled={quiet} onClick={() => askUndoClear()}>{t('themesClearSkyUndo')}</button>
+          : <button type="button" data-pick="clear" disabled={quiet || !kept} onClick={() => askClearSky()}>{t('themesClearSkyDo')}</button>}</span>
       </div>
     </>
   );

@@ -28,8 +28,8 @@ export function sideOfClick(x: number, pageLeft: number, pageRight: number): Sid
   return null;
 }
 
-// what is NOT ground: the page, the rails and menus, a row or card (POLISH's app-wide right-click menu is theirs), a field, a button, a link
-const NOT_GROUND = '.mode-page, .desk-frame-strip, .wz-sliver, .wz-tutor, .wz-cascade-panel, .wz-reorg-rail, .nomad-door, input, textarea, select, button, a, [contenteditable], [role=menu], [role=dialog], [role=row], .wz-row, .board-card, .board-canvas-wrap';
+// what is NOT ground: the page, the rails and menus, a row or card (POLISH's app-wide right-click menu is theirs), a field, a button, a link. A kept star (S4d) is part of the sky, so it is ground.
+const NOT_GROUND = '.mode-page, .desk-frame-strip, .wz-sliver, .wz-tutor, .wz-cascade-panel, .wz-reorg-rail, .nomad-door, input, textarea, select, button:not(.nomad-kept-star), a, [contenteditable], [role=menu], [role=dialog], [role=row], .wz-row, .board-card, .board-canvas-wrap';
 /** The click landed on bare ground: nothing the app already answers a right-click on is under it. */
 export function isGround(target: { closest: (sel: string) => unknown } | null): boolean {
   return !!target && typeof target.closest === 'function' && !target.closest(NOT_GROUND);
