@@ -1461,6 +1461,7 @@ export function BoardEditor({ id }: { id: string }) {
           eraserArmed={boardEraser}
           onToggleEraser={() => setBoardEraser((a) => !a)}
           notes={{ text: notesOf(boxes, popupBox.id)?.text ?? '' }}
+          hint={notesOf(boxes, popupBox.id)?.prompt}
           onNotes={(text) => {
             const note = notesOf(boxesRef.current, popupBox.id);
             if (note) { commitText(note.id, text); return; }
