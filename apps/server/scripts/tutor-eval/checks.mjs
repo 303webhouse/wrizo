@@ -99,7 +99,9 @@ export function runMachineChecks({ reply, hat = 'tutor', task = 'ask', draftText
       if (!mm) continue;
       const all = strip(mm[1].replace(/^[\s\-*•\d.)]+/, '')); const right = freed(strip(mm[2].split(/\s+[—–-]\s+|\s+\(|\s{2,}|\.(?:\s|$)/)[0]));
       // her words: the whole left side, or what follows a lead-in (the last opening quote, or the last "label: " or sentence end); whichever is within the ceiling, else the whole, to be failed as before
-      const tails = [all, /(?:^|[\s(])["“`'‘]([^"“”`]*)$/.exec(all)?.[1], all.split(/[.:?!]\s+/).pop()].filter(Boolean).map((x) => freed(strip(x)));
+      // `bare` takes off a list mark only: the line above also eats a year that opens her words ("2019 p. 12")
+      const bare = strip(mm[1].replace(/^\s*(?:(?:[-*•]|\d{1,2}[.)])\s+)*/, ''));
+      const tails = [all, bare, /(?:^|[\s(])["“`'‘]([^"“”`]*)$/.exec(all)?.[1], all.split(/[.:?!]\s+/).pop()].filter(Boolean).map((x) => freed(strip(x)));
       const left = tails.find((x) => wordsIn(x).length <= 4 && oneEdit(tokens(x), tokens(right))) ?? freed(all);
       count += 1;
       const lw = wordsIn(left).length;
