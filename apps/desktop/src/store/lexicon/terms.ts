@@ -275,6 +275,8 @@ export type DeskTermId =
   | 'tutorDisclosureBodyV3'
   // the disclosure's v4 body, rendered above v3 (v3 stands verbatim beneath it, unedited) [deskLexicon §11]
   | 'tutorDisclosureBodyV4'
+  // the agreement before her first send, and the line under Ask [components/TutorAgree.tsx]
+  | 'tutorAgreeLine' | 'tutorAgreeYes' | 'tutorMadeByAi'
   // TU2 S2 — the listener's own honesty line: shown in the panel's quiet
   // UI copy whenever a send's delta had to be tail-capped (the model's
   // own copy of that same honesty travels in the delta block's plain-data
