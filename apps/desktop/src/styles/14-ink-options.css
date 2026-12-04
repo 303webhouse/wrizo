@@ -504,6 +504,10 @@
 .wz-cascade-dock-btn:hover{ color:var(--text-hi); }
 .wz-cascade-panel-body{ padding:12px 14px; display:flex; flex-direction:column; gap:10px; }
 .wz-cascade-row{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+/* A POP-OUT'S WORDS ARE ITS OWN SIZE (Fable, Dec 4, from FIX's Machina sweep): these rows set none and took the 19.2 px of the paper's scale beside 13 px neighbours.
+   Settings' rows are 13 px, as its switches; Themes' are 14 px, as Minimal. scripts/harness/popout-word-size-dec4.mjs. */
+.wz-cascade-panel :is(.wz-cascade-row, .wz-cascade-download-note){ font-size:13px; }
+.wz-cascade-panel .wz-theme-picker .mode-crow{ font-size:14px; }
 .wz-cascade-action{ background:none; border:1px solid var(--ink-border); color:var(--text-mid);
   text-align:left; font-family:var(--font-ui); font-size:13px; padding:8px 10px; cursor:pointer;
   transition:.15s; border-radius:var(--radius-sm); }
