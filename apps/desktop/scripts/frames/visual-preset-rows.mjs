@@ -1,6 +1,6 @@
 // THE FOUR VISUAL PRESETS' ROWS, for looking (PRESETS-B): the foot of a Board's "Load Deck" picker, the foot of the Boards tab's Presets, and a row's "?" open in each.
 //   gh workflow run frames.yml --ref ci/actions-harness -f ref=<sha> -f themes=plateau,flux,machina -f widths=1366 -f tones=dark \
-//      -f screens_file=apps/desktop/scripts/frames/visual-preset-rows.mjs -f screens=picker,picker_note,boards_tab,boards_tab_note
+//      -f screens_file=apps/desktop/scripts/frames/visual-preset-rows.mjs -f screens=picker,picker-note,boards-tab,boards-tab-note
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const press = (app, sel) => app.evalJs(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return false; e.click(); return true; })()`);
 const toFoot = (app) => app.evalJs("(() => { document.querySelector('[data-visual-group] .wz-visual-row:last-child')?.scrollIntoView({ block: 'end' }); return !!document.querySelector('[data-visual-group]'); })()");
@@ -32,7 +32,7 @@ const openNote = async (app) => { await press(app, '[data-visual-group] [data-pr
 
 export default {
   picker: async (app) => { await picker(app); await say(app, 'picker'); },
-  picker_note: async (app) => { await picker(app); await openNote(app); await say(app, 'picker_note'); },
-  boards_tab: async (app) => { await boardsTab(app); await say(app, 'boards_tab'); },
-  boards_tab_note: async (app) => { await boardsTab(app); await openNote(app); await say(app, 'boards_tab_note'); },
+  'picker-note': async (app) => { await picker(app); await openNote(app); await say(app, 'picker-note'); },
+  'boards-tab': async (app) => { await boardsTab(app); await say(app, 'boards-tab'); },
+  'boards-tab-note': async (app) => { await boardsTab(app); await openNote(app); await say(app, 'boards-tab-note'); },
 };
