@@ -2,6 +2,7 @@
 // menu's side while the menu is open, right edge, top and line breaks unmoved, back when it closes. Red at 1366 and 1600 ... her scroll and caret held").
 // The caret is put in a line well down a script of a few pages with a real pointer; the Front menu is then opened and shut with a real pointer.
 //   Y1  1366 and 1600: the menu is at least 320 wide and lies over neither the page nor the rail
+//   Y9  1366, 1600 and 1920: the menu's pull tab lies over neither the menu nor the page
 //   Y2  the page's right edge and top do not move, and its left edge gives the room
 //   Y3  every line breaks where it did
 //   Y4  with the menu open her caret stands where it was, in a line still on screen at the same height
@@ -41,7 +42,7 @@ const MEASURE = `(() => {
   const lines = [...document.querySelectorAll('.script-el[data-doc-index]')].map((e) => Math.round(e.getBoundingClientRect().height / px));
   const sel = getSelection(); const el = sel && sel.anchorNode && (sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement).closest('.script-el[data-doc-index]');
   const cr = cap ? cap.getBoundingClientRect() : null; const er = el ? el.getBoundingClientRect() : null;
-  return { open: !!document.querySelector('.wz-sliver[data-open="true"]'), col: R(col), cap: R(cap), sheet: R(sheet), panel: R(panel), rail: R(strip), scroll: cap ? Math.round(cap.scrollTop) : null, px: Math.round(px * 100) / 100,
+  return { open: !!document.querySelector('.wz-sliver[data-open="true"]'), col: R(col), cap: R(cap), grip: R(document.querySelector('.wz-sliver-grip')), sheet: R(sheet), panel: R(panel), rail: R(strip), scroll: cap ? Math.round(cap.scrollTop) : null, px: Math.round(px * 100) / 100,
     lines: lines.join(''), n: lines.length, caret: el ? el.dataset.docIndex + ':' + sel.anchorOffset : null, caretTop: er && cr ? Math.round(er.top - cr.top) : null, seen: !!(er && cr && er.top >= cr.top - 1 && er.bottom <= cr.bottom + 1) };
 })()`;
 
@@ -103,6 +104,7 @@ try { await withHarness(async (app) => {
     } else {
       ok(`Y6 [${tag}]: the page does not move, and the menu is whole beside it`, J(open.col) === J(shut.col) && open.panel[2] <= open.col[0] + 1 && open.panel[0] >= open.rail[2] - 1 && open.panel[2] - open.panel[0] >= 300, J({ shut: shut.col, open: open.col, panel: open.panel, rail: open.rail }));
     }
+    ok(`Y9 [${tag}]: the menu's pull tab lies over neither the menu nor the page`, !!open.grip && (open.grip[2] <= open.panel[0] + 2 || open.grip[0] >= open.panel[2] - 2) && open.grip[2] <= open.col[0] + 2, J({ grip: open.grip, panel: open.panel, col: open.col }));
     ok(`Y3 [${tag}]: every line breaks where it did`, open.n === shut.n && open.lines === shut.lines, J({ n: [shut.n, open.n], px: [shut.px, open.px], first: [...shut.lines].findIndex((c, i) => open.lines[i] !== c) }));
     ok(`Y4 [${tag}]: her caret stands where it was, in a line on screen at the same height`, open.caret === shut.caret && open.seen && Math.abs(open.caretTop - shut.caretTop) <= 3, J({ shut: [shut.caret, shut.caretTop], open: [open.caret, open.caretTop, open.seen] }));
     await grip();
