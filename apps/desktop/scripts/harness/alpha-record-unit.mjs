@@ -150,7 +150,10 @@ function notice(text) {
     stop: said.includes('"Share which doors I open"') && /Turning it off deletes what we have, at once/.test(said),
     end: /When the Alpha ends, all of it is deleted/.test(said) && said.includes('"Download everything"') && /removed when your account is removed/.test(said),
     exception: /no analytics except the Alpha record described below/.test(all) && !/no analytics, and/.test(all),
-    dated: T.PRIVACY.updated === 'Last changed: December 3, 2026',
+    // PARKED (Dec 4: the notice changed again when Nick ruled DeepSeek named), the old line verbatim:
+    //   dated: T.PRIVACY.updated === 'Last changed: December 3, 2026',
+    // SUCCESSOR:
+    dated: T.PRIVACY.updated === 'Last changed: December 4, 2026',
   };
   return { pass: Object.values(w).every(Boolean), detail: J(w) };
 }
