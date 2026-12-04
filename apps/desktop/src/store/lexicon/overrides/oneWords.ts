@@ -340,7 +340,7 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   guideProjWhyNovel: 'A novel, with its cast on a Board and its shape in The Plan.',
   guideProjWhyMemoir: 'A memoir, with Boards for what happened and for what you remember of it.',
   guideProjWhyScreenplay: 'A feature script, with its beats and its characters on Boards.',
-  modeNoticeQuiet: { f: 'Or turn on Distraction free in the theme menu.' },
+  modeNoticeQuiet: { f: 'Or turn on Minimal in the theme menu.' },
   themesDfStays: { f: 'Stays: your page, your words, the rail and top bar, and one still count line.' },
   themesGroundHint: { f: 'the circuit current under the page' },
   themesGridHint: { f: 'the faint grid round the page' },
