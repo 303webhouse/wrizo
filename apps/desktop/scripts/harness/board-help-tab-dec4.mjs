@@ -8,6 +8,7 @@
 // O-<theme>  no "?" in the Back menu touches any tab's box, at all three sizes
 // R-<theme>  Machina and Flux: the "?" is reached by a real pointer and opens its note; a real press near the Sources tab's right end chooses Sources
 // G-<theme>  the "?" stays inside the menu, on the tabs' own line
+// B-Flux  the "?" is filled, so the wiring line that runs behind the tabs does not strike through it (the first pictures showed it did)
 // MUT  with the room for it taken away again, O's reading goes red
 // INFO  every reading
 //
@@ -30,7 +31,7 @@ const READ = `(() => {
   const tabs = [...document.querySelectorAll('.wz-drawer-tab[id^="wz-tutor-tab-"]')].map((t) => ({ id: t.id, text: (t.textContent || '').trim(), on: t.getAttribute('aria-selected') === 'true', box: box(t) })).filter((t) => t.box);
   const helps = menu ? [...menu.querySelectorAll('.wz-drawer-tabnotes .wz-help')].map(box).filter(Boolean) : [];
   const allHelps = menu ? [...menu.querySelectorAll('.wz-help, .wz-drawer-note-btn')].map(box).filter(Boolean) : [];
-  return { theme: document.documentElement.getAttribute('data-theme'), open: document.querySelector('.wz-tutor-panel')?.getAttribute('data-open'), tabs, helps, allHelps, bar: box(menu?.querySelector('.wz-drawer-tabbar')), vw: window.innerWidth };
+  return { theme: document.documentElement.getAttribute('data-theme'), open: document.querySelector('.wz-tutor-panel')?.getAttribute('data-open'), tabs, helps, allHelps, fill: menu && menu.querySelector('.wz-drawer-tabnotes .wz-help') ? getComputedStyle(menu.querySelector('.wz-drawer-tabnotes .wz-help')).backgroundColor : null, bar: box(menu?.querySelector('.wz-drawer-tabbar')), vw: window.innerWidth };
 })()`;
 const touches = (a, b) => a.x < b.x + b.w - 0.5 && b.x < a.x + a.w - 0.5 && a.y < b.y + b.h - 0.5 && b.y < a.y + a.h - 0.5;
 const clear = (r) => !!r && r.tabs.length > 1 && r.allHelps.every((h) => r.tabs.every((t) => !touches(h, t.box)));
@@ -99,10 +100,11 @@ for (const [theme, name] of THEMES) {
   ok(`R-${name} a real pointer reaches the "?" and opens its note, and a press near the Sources tab's right end chooses Sources`, rs.every(([, , p]) => p && p.helpHit === 'help' && p.note.length > 10 && p.tabHit === 'wz-tutor-tab-links' && p.chosen === 'wz-tutor-tab-links'), rs.map(([w, , p]) => [w, p && [p.helpHit, p.tabHit, p.note, p.chosen]]));
   ok(`G-${name} the "?" stays inside the menu, on the tabs' own line`, rs.every(([, r]) => r && r.bar && r.helps.length === 1 && r.helps[0].x >= r.bar.x && r.helps[0].x + r.helps[0].w <= r.bar.x + r.bar.w + 0.5 && r.tabs.every((t) => Math.abs((r.helps[0].y + r.helps[0].h / 2) - (t.box.y + t.box.h / 2)) <= 3)), rs.map(([w, r]) => [w, r && r.helps, r && r.bar]));
 }
+ok('B-Flux the "?" is filled over the wiring line, at all three sizes', SIZES.every(([w]) => /^rgb\(/.test(read[`flux-${w}`]?.fill || '')), SIZES.map(([w]) => [w, read[`flux-${w}`]?.fill]));
 ok('MUT with the room for it taken away again, the "?" reads inside a tab', !!mutant && !clear(mutant), mutant && { helps: mutant.helps, tabs: mutant.tabs.map((t) => [t.text, t.box]) });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : '\n     ' + String(c.detail).slice(0, 900)}`);
-const EXPECTED = 9;
+const EXPECTED = 10;
 const pass = checks.length === EXPECTED && checks.every((c) => c.pass);
 console.log(pass ? `\nBOARD-HELP-TAB-DEC4 VERIFY: PASS (${checks.length} checks)` : `\nBOARD-HELP-TAB-DEC4 VERIFY: FAIL - ${checks.filter((c) => !c.pass).length}/${checks.length} failed${checks.length === EXPECTED ? '' : ` (expected ${EXPECTED} checks)`}`);
 process.exit(pass ? 0 : 1);
