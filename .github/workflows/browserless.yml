@@ -108,6 +108,7 @@ jobs:
             scripts/harness/how-written-unit.mjs \
             scripts/harness/flux-glow-once.mjs \
             scripts/harness/visual-2-board-lettering-unit.mjs \
+            scripts/c13/c13-standing.mjs \
             scripts/harness/reorg-arbor-back-css-unit.mjs \
             scripts/harness/reorg-arbor-front-css-unit.mjs \
             scripts/harness/reorg-arbor-publish-css-unit.mjs \
