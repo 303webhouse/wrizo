@@ -9,7 +9,7 @@ export interface LegalDoc { title: string; updated: string; intro: string[]; sec
 
 const UPDATED = 'Last changed: December 2, 2026';
 // TRUST Q5 changed the notice and not the Terms, so each carries its own date
-const PRIVACY_UPDATED = 'Last changed: December 3, 2026';
+const PRIVACY_UPDATED = 'Last changed: December 4, 2026';
 
 export const PRIVACY: LegalDoc = {
   title: 'Privacy notice',
