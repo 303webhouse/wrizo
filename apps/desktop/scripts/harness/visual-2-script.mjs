@@ -4,7 +4,7 @@
 //   S2  with Scripts written, the Sheet's top line has "Script", not pressed, and no column stands
 //   S3  pressed, a column stands beside the Sheet, clear of it and of the tools, whole in the window, with the newest Script's lines in her order and the speech set in from the action
 //   S4  it is read only: nothing in it takes words, and typing there changes no Script, no note and no card
-//   S5  with more than one, each is named; pressing another shows its words (a Project's Sections read as one Script)
+//   S5  with more than one, each is named (a loose one by its scene heading, in capitals as the script sets it); pressing another shows its words (a Project's Sections read as one Script)
 //   S6  the Sheet still draws beside it: a stroke lands where the pointer went
 //   S7  in a 1100 x 700 window the column, the Sheet and the tools are all whole and none lies over another
 //   S8  the choice is not saved: closed and opened again, the Sheet is as it was before, and showing the Script wrote nothing
@@ -142,7 +142,7 @@ await withHarness(async (app) => {
     if (other) await tap(`${COLUMN} [data-pick]`, 700);
     const second = await app.evalJs(STATE);
     ok('S5 each Script is named, and pressing another shows its words',
-      open.names.length === 2 && open.names[0][0] === 'Night Train' && open.names[0][1] === 'true' && second.names.find((n) => /pier/i.test(n[0]))?.[1] === 'true'
+      open.names.length === 2 && open.names[0][0] === 'Night Train' && open.names[0][1] === 'true' && second.names.find((n) => /pier/i.test(n[0]))?.[1] === 'true' && second.names.some((n) => n[0] === 'EXT. PIER - DAWN')
       && JSON.stringify(second.lines.map((l) => l.text)) === JSON.stringify(['ext. pier - dawn', 'Gulls.']), { names: open.names, second: second.lines.map((l) => l.text) });
 
     const strokes = async () => (await entry()).filter((b) => b.sheet).flatMap((b) => b.strokes || []);
