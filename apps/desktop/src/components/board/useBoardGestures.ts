@@ -6,7 +6,7 @@ import { MOUSE_DRAG_THRESHOLD, NEW_CARD_W, NEW_CARD_H, MIN_TEXT_W, MIN_TEXT_H, B
 import { CARD_H } from '../../decks/layout';
 import { type BoardView } from '../../store/boardKind';
 
-export function useBoardGestures({ canvasRef, previewLineRef, armTipRef, id, boxesRef, threadArmedFromRef, setThreadArmedFrom, setConnectFromKnob, setConnectTarget, setSelectedConnectionId, setConnectFlash, setBoxes, popupBoxIdRef, setSelectedId, ctxActionsRef, pageWidthPx, ghostRef, freshEmptyIdsRef, setPopupBoxId, setIsDragging, activeResizeIdRef, lastActionRef, setCanUndo, lastGestureEndRef, measureEls, touchedRef, setStartersFaded, selectedIdRef, createAllowedRef, connectEndRef, boardMode }: {
+export function useBoardGestures({ canvasRef, previewLineRef, armTipRef, id, boxesRef, threadArmedFromRef, setThreadArmedFrom, setConnectFromKnob, setConnectTarget, setSelectedConnectionId, setConnectFlash, setBoxes, popupBoxIdRef, setSelectedId, ctxActionsRef, pageWidthPx, ghostRef, freshEmptyIdsRef, setPopupBoxId, setIsDragging, activeResizeIdRef, lastActionRef, setCanUndo, lastGestureEndRef, measureEls, touchedRef, setStartersFaded, selectedIdRef, createAllowedRef, connectEndRef, boardMode, tracedRef }: {
   canvasRef: MutableRefObject<HTMLDivElement | null>;
   previewLineRef: MutableRefObject<SVGLineElement | null>;
   armTipRef: MutableRefObject<SVGCircleElement | null>;
@@ -38,6 +38,7 @@ export function useBoardGestures({ canvasRef, previewLineRef, armTipRef, id, box
   createAllowedRef: MutableRefObject<boolean>;
   connectEndRef: MutableRefObject<(() => void) | null>;
   boardMode: BoardView;
+  tracedRef: MutableRefObject<readonly string[]>;   // TRACE OVER: the picture Cards held still
 }) {
   // -- delegated pointer handling: select / move / resize / thread-drag -----
   useEffect(() => {
@@ -501,6 +502,7 @@ export function useBoardGestures({ canvasRef, previewLineRef, armTipRef, id, box
           }
           handleClick = { t: now, x: e.clientX, y: e.clientY, moved: false, boxId };
         }
+        if (tracedRef.current.includes(boxId)) return;   // TRACE OVER: not resized; the corner's connection doors above stay
         // CARD RESIZE RELOCK — no selection already on the board may turn this press into a native drag (see clearBoardSelection above).
         clearBoardSelection();
         startX = e.clientX; startY = e.clientY; ptype = e.pointerType; activePointerId = e.pointerId;
@@ -530,12 +532,13 @@ export function useBoardGestures({ canvasRef, previewLineRef, armTipRef, id, box
       clearBoardSelection(); // CARD RESIZE RELOCK — a press on a card body never lands inside a selection a gesture left behind
       setSelectedId(boxId);
       setSelectedConnectionId(null); // AB4 S3 — selecting a box clears any connection selection
+      const box = boxesRef.current.find(b => b.id === boxId);
+      const ids = box ? (box.groupId ? groupMembers(boxesRef.current, box.groupId).map(b => b.id) : [boxId]) : [boxId];
+      if (ids.some(i => tracedRef.current.includes(i))) return;   // TRACE OVER: a held picture, and the group it is in, is selected and not dragged
       startX = e.clientX; startY = e.clientY; ptype = e.pointerType; activePointerId = e.pointerId;
       phase = 'pending';
       // capture the pointer on the first pointerdown, not at the drag threshold: an uncaptured fast drag can hit-test outside the canvas and drop the gesture [BoardEditor §40]
       try { canvas.setPointerCapture(activePointerId); } catch { /* gone */ }
-      const box = boxesRef.current.find(b => b.id === boxId);
-      const ids = box ? (box.groupId ? groupMembers(boxesRef.current, box.groupId).map(b => b.id) : [boxId]) : [boxId];
       if (ptype === 'touch' || ptype === 'pen') {
         longPressTimer = setTimeout(() => { if (phase === 'pending') beginMove(ids); }, LONG_PRESS_MS);
       } else {

@@ -62,7 +62,7 @@ export const MODULE_PARTS = {
   // #13 step 10g: the moved declarations first, in the order they stood above the component; then the component; then its hooks in
   // the order their lines stood in it
   'components/BoardEditor.tsx': [
-    'components/board/geometry.ts', 'components/board/BoardBoxes.tsx', 'components/board/BoardCardPopup.tsx', 'components/BoardEditor.tsx',
+    'components/board/geometry.ts', 'components/board/BoardBoxes.tsx', 'components/board/BoardCardPopup.tsx', 'components/BoardEditor.tsx', 'components/board/useTraceOver.ts',
     'components/board/SheetPopup.tsx',   // VISUAL 2.1: a Sheet opened large
     'components/board/SheetScript.tsx',   // VISUAL 2.6: a Script beside a Sheet
     'components/board/useBoardMeasure.ts', 'components/board/useBoardBox.ts', 'components/board/useBoardSave.ts', 'components/board/useBoardReflow.ts',

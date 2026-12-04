@@ -24,7 +24,7 @@ export type DeskTermId =
   // VISUAL 1b.3: Select (a tool in the INK tab; Copy and Delete stand by what it caught)
   | 'inkSelect' | 'inkSelectBox' | 'inkSelectLoop' | 'inkSelectCopy' | 'inkSelectDelete' | 'inkUndoStroke' | 'inkRedoStroke'
   | 'inkRowShapes' | 'inkShapeLine' | 'inkShapeArrow' | 'inkShapeBox' | 'inkShapeCircle'
-  | 'inkRowSheets' | 'inkSheetPage' | 'inkSheetFrame' | 'inkSheetSpread' | 'inkSheetNotes' | 'boardSheetOpen'
+  | 'inkRowSheets' | 'inkSheetPage' | 'inkSheetFrame' | 'inkSheetSpread' | 'inkSheetNotes' | 'boardSheetOpen' | 'boardTraceOver' | 'boardTraceStop'
   | 'inkRowFrames' | 'inkFrameDraw' | 'inkFrameFree' | 'inkFrameCut' | 'inkFrameGutter' | 'inkGutterNarrow' | 'inkGutterMedium' | 'inkGutterWide'
   | 'inkRowLettering' | 'inkLetterText' | 'inkLetterSpeech' | 'inkLetterThought' | 'inkLetterCaption' | 'inkLetterSound' | 'inkLetterLabel' | 'inkLetterUpright' | 'inkLetterWords' | 'inkLetterDone'
   | 'inkExport' | 'inkExportShown' | 'inkExportWhite' | 'inkExportClear' | 'inkExportPng' | 'inkExportPdf'
