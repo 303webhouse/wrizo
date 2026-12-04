@@ -101,7 +101,10 @@ function suite(css) {
   });
   t('PALETTE', () => {
     const all = hexes(css);
-    const bad = all.filter((h) => !PALETTE.has(h));
+    // SUPERSEDED (Fable, Dec 3, 7:40 pm: darken the found word's letters on the brass so both machines read 4.5:1). The original, verbatim:
+    // const bad = all.filter((h) => !PALETTE.has(h));
+    // [successor] one black, in one place: the found word's letters on the dark page's brass. Every other colour of the sheet is still one of Arbor's
+    const bad = hexes(css.split('--wz-search-hl-ink:#000000').join('').split('--wz-search-hl-cur-ink:#000000').join('')).filter((h) => !PALETTE.has(h));
     return { pass: all.length > 3 && bad.length === 0, detail: J({ n: all.length, bad }) };
   });
   t('BRASS', () => {
@@ -124,8 +127,12 @@ function suite(css) {
     // SUPERSEDED (Nick, Dec 2: C10; Fable, Dec 3: the found word is solid and edged in Arbor too). The original, verbatim:
     // const vars = rs.some((x) => x.sel === `${AR}` && /--wz-search-hl:\s*rgba\(201, 164, 107, \.35\)/.test(x.body) && /--wz-search-hl-cur:\s*rgba\(201, 164, 107, \.7\)/.test(x.body));
     // [successor] the root carries a solid deep olive on the cream page and the brass honey on the dark page, each with its letters and its edge
+    // SUPERSEDED again (Fable, Dec 3, 7:40 pm: the dark page's letters read 3.89:1 as drawn on Nick's desktop). Those two lines, verbatim:
+    // const vars = rs.some((x) => x.sel === `${AR}` && /--wz-search-hl:\s*#3A4322/.test(x.body) && /--wz-search-hl-ink:\s*#F6F1E4/.test(x.body) && /--wz-search-edge:\s*#241912/.test(x.body))
+    //   && rs.some((x) => x.sel === `${AR}[data-page='dark']` && /--wz-search-hl:\s*#C9A46B/.test(x.body) && /--wz-search-hl-ink:\s*#241912/.test(x.body) && /--wz-search-edge:\s*#F6F1E4/.test(x.body));
+    // [successor] the same, with the dark page's letters black, for the found word and for the one she is on
     const vars = rs.some((x) => x.sel === `${AR}` && /--wz-search-hl:\s*#3A4322/.test(x.body) && /--wz-search-hl-ink:\s*#F6F1E4/.test(x.body) && /--wz-search-edge:\s*#241912/.test(x.body))
-      && rs.some((x) => x.sel === `${AR}[data-page='dark']` && /--wz-search-hl:\s*#C9A46B/.test(x.body) && /--wz-search-hl-ink:\s*#241912/.test(x.body) && /--wz-search-edge:\s*#F6F1E4/.test(x.body));
+      && rs.some((x) => x.sel === `${AR}[data-page='dark']` && /--wz-search-hl:\s*#C9A46B/.test(x.body) && /--wz-search-hl-ink:\s*#000000/.test(x.body) && /--wz-search-hl-cur-ink:\s*#000000/.test(x.body) && /--wz-search-edge:\s*#F6F1E4/.test(x.body));
     const hit = rs.some((x) => x.sel === '::highlight(wz-search)' && /background-color:\s*var\(--wz-search-hl, transparent\)/.test(x.body));
     const cur = rs.some((x) => x.sel === '::highlight(wz-search-cur)' && /background-color:\s*var\(--wz-search-hl-cur, transparent\)/.test(x.body));
     const none = !rs.some((x) => /[^\s]\s+::highlight\(|\S::highlight\(/.test(x.sel));
@@ -183,6 +190,8 @@ const MUT = [
   ['the asset label is squeezed again', 'ROOM', (t) => t.replace('flex:1 1 calc(100% - 80px)', () => 'flex:1 1 auto')],
   ['a row control hides until hover', 'ROOM', (t) => `${t}\n${AR} .wz-back-plan-acts{ opacity:0; }\n`],
   ['a colour outside Arbor creeps in', 'PALETTE', (t) => t.replace('background:#A8392F', () => 'background:#B03A2E')],
+  ['the found word\'s letters on brass go back to brown', 'HIGHLIGHT', (t) => t.replace('--wz-search-hl-ink:#000000', () => '--wz-search-hl-ink:#241912')],
+  ['black creeps in elsewhere', 'PALETTE', (t) => t.replace('background:#A8392F', () => 'background:#000000')],
   ['brass becomes a fill', 'BRASS', (t) => t.replace(`${AR} .wz-assets-sort > button[aria-pressed='true']{`, () => `${AR} .wz-assets-sort > button[aria-pressed='true']{ background:var(--brass);`)],
 ];
 for (const [name, key, fn] of MUT) {
