@@ -11,6 +11,14 @@ const UPDATED = 'Last changed: December 2, 2026';
 // TRUST Q5 changed the notice and not the Terms, so each carries its own date
 const PRIVACY_UPDATED = 'Last changed: December 4, 2026';
 
+// TRUST (Fable, Dec 4, 4:36 am): this line points at the address at the foot, so it is shown only when there is one (shownLines; legal-pages-unit L17)
+const ASK_US = 'Ask us. For anything else, write to us at the address below.';
+
+/** the lines of a section she is shown: with no contact address, none that points at it */
+export function shownLines(body: string[], contact: string | null): string[] {
+  return contact === null ? body.filter((p) => p !== ASK_US) : body;
+}
+
 export const PRIVACY: LegalDoc = {
   title: 'Privacy notice',
   updated: PRIVACY_UPDATED,
@@ -79,7 +87,7 @@ export const PRIVACY: LegalDoc = {
         'Take it with you. In Settings, press "Download everything". You get your writing, the pictures and files you added, and a copy of your account. A very large download comes in parts.',
         `Delete your account. In Settings, press "Delete my account". You are signed out everywhere at once, and your account disappears from every screen. We keep it for ${F.graceDays} days in case you change your mind. Then it is removed from our database for good. During those ${F.graceDays} days your email address cannot be used for a new account.`,
         `Reset your password. Press "Forgot your password?" on the sign-in screen. We email you a link that works once and lasts an hour.`,
-        'Ask us. For anything else, write to us at the address below.',
+        ASK_US,
       ],
     },
     {
