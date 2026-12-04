@@ -1,0 +1,175 @@
+// PRESETS-B - A BOARD'S FOUR VISUAL PRESETS: THE ROWS, LIVE (Fable, Dec 4, 12:19 and 12:53 am; load-sheet-visual.md). Every press is a real pointer on a control first seen to be reachable. 1366 x 768; each theme is read back.
+// What each preset lays out (shapes, places, the grey line painted) is visual-presets.mjs, VISUAL-B's own; here: the rows, their words, the question, the press, and that hers is left alone.
+//   P1 [theme]  the "Load Deck" picker ends with a "Visual" group: the four rows in order, each with its name and "It Makes", each seen and reachable
+//   P2 [theme]  a row's "?" opens its note, whole inside the window and on top; Escape shuts the note and leaves the picker standing
+//   P3 [theme]  Thumbnail Sheet asks "How many pages?" with Eight / Sixteen / Twenty-four, and Back returns to the rows
+//   B1 [theme]  the Boards tab's Presets list ends with the same "Visual" heading, rows, "It Makes" and "?"; the "?" is on top and goes nowhere
+//   A1  Thumbnail, Sixteen, onto a Board with a card and a stroke of hers: 16 Sheets and 16 note cards arrive with the prompt; hers are as they were; the Board shows its canvas and its home view is unwritten
+//   A2  Storyboard from the Boards tab: no question; a new Board of twelve frames, shown as its canvas (never the Walk a deck is born into)
+//   A3  Comic Pages from the Boards tab: asks, and Four makes four page Sheets with no grey line
+//   A4  Map from the Boards tab: the new Board is saved with its five strokes and its one card, both
+//   N1  the new-project door's deck picker offers no Visual preset
+//   P0  every press above was one a pointer could make
+// VERIFY: the verdict line at the foot (VISUAL-PRESET-ROWS VERIFY).
+// Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/visual-preset-rows.mjs
+process.env.WS_REORG = '1';
+process.env.WS_ARBOR2 = 'default';
+process.env.WS_MACHINA2 = 'default';
+process.env.WS_FLUX3 = 'default';
+const { withHarness } = await import('../runtime-verify.mjs');
+const { presser } = await import('./visual-ink/press.mjs');
+
+const checks = [];
+const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${typeof detail === 'string' ? detail : JSON.stringify(detail).slice(0, 900)}]` : ''}`); };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const run = (app, js) => app.evalJs(`(async () => { ${js} })()`);
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+const THEMES = ['plateau', 'flux', 'machina'];
+const IDS = ['visual-thumbnail', 'visual-comic', 'visual-storyboard', 'visual-map'];
+const NAMES = ['Thumbnail Sheet', 'Comic Pages', 'Storyboard', 'Map'];
+const MAKES = ['Small page Sheets, eight to a row, each with a note.', 'Full-size page Sheets, four to a row, ready for panels.', 'Twelve 16:9 frames, each with a note.', 'An open Board with a compass and a scale bar.'];
+const COMIC_LINE = 'Blank comic pages to rough in, one Sheet for each page.';
+const COMIC_MUST = 'These are for roughs. Take a page out with Export when you are ready to finish it in your art app.';
+const THUMB_ASK = 'What is the one thing this page must show?';
+const MAP_ASK = 'How far does this line stand for?';
+const HERS = { id: 'vr-hers', kind: 'text', x: 0.1, y: 0.05, w: 0.3, h: 0.1, z: 1, text: 'Hers' };
+const STROKE = { points: [{ x: 0.5, y: 0.1, p: 0.5 }, { x: 0.7, y: 0.2, p: 0.5 }], width: 2 };
+
+await withHarness(async (app) => {
+  await app.goto('/');
+  await app.evalJs("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete', '1'); localStorage.setItem('wrizo-splash-hold', '50'); localStorage.setItem('wrizo-tutor-disclosure-seen', '1')");
+  await app.reload();
+  await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams' });
+  try { await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 }); } catch { /* the checks record what follows */ }
+  await app.emulateDpr(1, 1366, 768);
+  await run(app, `window.wrizoCreateJournalPage(${JSON.stringify({ id: 'vr-used', text: 'Board used', pageType: 'board', boxes: [HERS], strokes: [STROKE], createdAt: '2026-04-01T00:00:00.000Z', origin: 'loose', source: 'page' })}); window.wrizoFlushNow();`);
+  const { press, unreached } = presser(app, sleep);
+
+  const wait = async (js, ms = 8000) => { try { await app.waitFor(js, { label: js.slice(0, 60), timeout: ms }); return true; } catch { return false; } };
+  const worn = () => run(app, "return document.documentElement.getAttribute('data-theme');");
+  const go = async (theme, hash, ready) => {
+    await run(app, `window.wrizoTheme.set(${JSON.stringify(theme)}); location.hash = '#/';`);
+    await sleep(500);
+    await run(app, `location.hash = ${JSON.stringify(hash)};`);
+    await wait(`!!document.querySelector(${JSON.stringify(ready)})`, 12000);
+    await sleep(1600);
+  };
+  const escape = async () => {
+    await app.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+    await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+    await sleep(500);
+  };
+  // the Visual group inside `root`: its heading, its rows, whether each row and its "?" are on top where a pointer would go
+  const group = (root, heading) => run(app, `const r = document.querySelector(${JSON.stringify(root)}); if (!r) return null;
+    const g = r.querySelector('[data-visual-group]'); if (!g) return { group: false };
+    const onTop = (e) => { if (!e) return false; e.scrollIntoView({ block: 'nearest' }); const b = e.getBoundingClientRect(); const hit = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return b.width > 0 && b.height > 0 && !!hit && (hit === e || e.contains(hit)); };
+    const rows = [...g.querySelectorAll('[data-visual-id]')].map((b) => { const id = b.getAttribute('data-visual-id'); return { id,
+      name: (b.querySelector('.wz-visual-name')?.textContent || '').trim(), makes: (b.querySelector('.wz-visual-makes')?.textContent || '').trim(),
+      row: onTop(b), q: onTop(g.querySelector('[data-preset-note="' + id + '"] .wz-drawer-note-btn')) }; });
+    return { group: true, heading: (g.querySelector(${JSON.stringify(heading)})?.textContent || '').trim(), rows, last: !g.nextElementSibling };`);
+  const rowsGood = (g) => !!g && g.group && g.heading === 'Visual' && g.last && same(g.rows.map((r) => r.id), IDS) && same(g.rows.map((r) => r.name), NAMES) && same(g.rows.map((r) => r.makes), MAKES) && g.rows.every((r) => r.row && r.q);
+  const note = () => run(app, `const n = document.querySelector('[data-visual-group] [role=note]'); if (!n) return null;
+    const b = n.getBoundingClientRect(); const hit = document.elementFromPoint(b.left + b.width / 2, b.top + Math.min(b.height / 2, 40));
+    return { parts: Object.fromEntries([...n.querySelectorAll('[data-note-part]')].map((e) => [e.getAttribute('data-note-part'), e.textContent])),
+      inside: b.width > 100 && b.left >= 0 && b.top >= 0 && b.right <= innerWidth + 1 && b.bottom <= innerHeight + 1, top: !!hit && n.contains(hit) };`);
+  const noteGood = (n) => !!n && n.inside && n.top && n.parts.line === COMIC_LINE && n.parts.must === COMIC_MUST;
+  const qOf = (id) => `[data-visual-group] [data-preset-note="${id}"] .wz-drawer-note-btn`;
+  const stored = () => run(app, "await new Promise((r) => setTimeout(r, 2400)); if (window.wrizoFlushNow) window.wrizoFlushNow(); return JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').filter((e) => e.pageType === 'board').map((e) => ({ id: e.id, boxes: (e.boxes || []).filter((b) => !b.deletedAt && !b.purgedAt), strokes: e.strokes || [] }));");
+  const cardsOf = (e) => (e ? e.boxes.filter((b) => b.kind === 'text' && !b.sheet) : []);
+  const sheetsOf = (e) => (e ? e.boxes.filter((b) => b.sheet) : []);
+  const walked = (e) => !!e && e.boxes.some((b) => b.kind === 'board-meta' && b.homeView === 'walk');
+  const canvas = () => run(app, "return !!document.querySelector('.board-canvas') && !document.querySelector('[data-walk]');");
+
+  // ---- the picker ----
+  for (const theme of THEMES) {
+    await go(theme, '#/page/new?kind=board&deck=library', '.deck-wizard-dialog');
+    const w = await worn();
+    const g = await group('.deck-wizard-dialog', '.forms-kicker, .deck-wizard-room-heading');
+    ok(`P1 [${theme}] the picker ends with "Visual": four rows, each with its name and "It Makes", each reachable`, w === theme && rowsGood(g), { worn: w, g });
+    await press(qOf('visual-comic'));
+    const n = await note();
+    await escape();
+    const after = await run(app, "return { note: !!document.querySelector('[data-visual-group] [role=note]'), dialog: !!document.querySelector('.deck-wizard-dialog [data-visual-group]') };");
+    ok(`P2 [${theme}] a row's "?" shows its note inside the window and on top; Escape shuts the note only`, w === theme && noteGood(n) && !after.note && after.dialog, { n, after });
+    await press('[data-visual-group] [data-visual-id="visual-thumbnail"]');
+    const q = await run(app, "return { q: (document.querySelector('.deck-wizard-question')?.textContent || '').trim(), options: [...document.querySelectorAll('.deck-wizard-option-btn')].map((b) => b.textContent.trim()) };");
+    await press('.deck-wizard-back');
+    const back = await run(app, "return !!document.querySelector('.deck-wizard-dialog [data-visual-group]');");
+    ok(`P3 [${theme}] Thumbnail Sheet asks "How many pages?" Eight / Sixteen / Twenty-four, and Back returns`, q.q === 'How many pages?' && same(q.options, ['Eight', 'Sixteen', 'Twenty-four']) && back, { q, back });
+    await press('.deck-wizard-close');
+  }
+
+  // ---- the Boards tab ----
+  const popout = async (theme) => {
+    await go(theme, '#/page/vr-used', '.board-canvas');
+    await press('.wz-strip [data-category="plan"]', 900);
+    await wait("!!document.querySelector('.wz-sections[data-kind=boards]')", 6000);
+  };
+  const pressRow = async (id) => { const had = (await stored()).map((e) => e.id); await press(`.wz-sections [data-visual-id="${id}"]`, 1800); return had; };
+  const born = async (had) => (await stored()).filter((e) => !had.includes(e.id));
+
+  for (const theme of THEMES) {
+    await popout(theme);
+    const w = await worn();
+    const g = await group('.wz-sections[data-kind=boards]', '.wz-sections-heading');
+    const hash = await run(app, 'return location.hash;');
+    await press(qOf('visual-comic'));
+    const n = await note();
+    const still = await run(app, 'return location.hash;');
+    ok(`B1 [${theme}] the Boards tab's Presets end with "Visual": four rows with "It Makes" and "?"; the "?" shows on top and goes nowhere`, w === theme && rowsGood(g) && noteGood(n) && still === hash, { worn: w, g, n, hash, still });
+    await escape();
+  }
+
+  // ---- A1: onto a Board of hers, from its own deck door ----
+  await go('machina', '#/page/vr-used', '.board-canvas');
+  const before = (await stored()).find((e) => e.id === 'vr-used');
+  await press('.wz-sliver-grip', 900);
+  const door = await run(app, "const b = [...document.querySelectorAll('.wz-sliver-item-btn')].find((x) => x.textContent.trim() === 'From a deck…'); if (b) b.setAttribute('data-vp-door', ''); return !!b;");
+  await press('[data-vp-door]', 900);
+  await press('[data-visual-group] [data-visual-id="visual-thumbnail"]', 700);
+  await press('.deck-wizard-option-btn[data-option-id="16"]', 1500);
+  const shown1 = await canvas();
+  const used = (await stored()).find((e) => e.id === 'vr-used');
+  const mine = used?.boxes.find((b) => b.id === HERS.id);
+  const was = before?.boxes.find((b) => b.id === HERS.id);
+  ok('A1 Thumbnail, Sixteen, onto her Board: 16 Sheets, 16 notes with the prompt; her card and stroke as they were; the canvas, no home view written',
+    door && !!used && !!mine && same([mine.x, mine.y, mine.w, mine.h, mine.text], [was.x, was.y, was.w, was.h, was.text]) && same(used.strokes, before.strokes)
+      && sheetsOf(used).length === 16 && cardsOf(used).filter((b) => b.id !== HERS.id && b.prompt === THUMB_ASK && b.text === '').length === 16
+      && sheetsOf(used).every((b) => b.y > mine.y + mine.h) && !walked(used) && shown1, { door, sheets: sheetsOf(used).length, cards: cardsOf(used).length, strokes: used?.strokes.length, shown1 });
+
+  // ---- A2 to A4: from the Boards tab, a new Board each ----
+  await popout('plateau');
+  let had = await pressRow('visual-storyboard');
+  const asked2 = await run(app, "return !!document.querySelector('.deck-wizard-dialog');");
+  const shown2 = await canvas();
+  let made = await born(had);
+  ok('A2 Storyboard: no question; one new Board of twelve frames, shown as its canvas, never born into the Walk', !asked2 && made.length === 1 && sheetsOf(made[0]).length === 12 && sheetsOf(made[0]).every((b) => b.sheet === 'frame') && !walked(made[0]) && shown2, { asked2, made: made.length, sheets: sheetsOf(made[0]).length, shown2, wore: await worn() });
+
+  await popout('flux');
+  had = await pressRow('visual-comic');
+  const asked3 = await run(app, "return (document.querySelector('.deck-wizard-question')?.textContent || '').trim();");
+  await press('.deck-wizard-option-btn[data-option-id="4"]', 1500);
+  const shown3 = await canvas();
+  made = await born(had);
+  ok('A3 Comic Pages: asks, and Four makes four page Sheets whose notes carry no grey line, on the canvas', asked3 === 'How many pages?' && made.length === 1 && sheetsOf(made[0]).length === 4 && sheetsOf(made[0]).every((b) => b.sheet === 'page') && cardsOf(made[0]).length === 4 && cardsOf(made[0]).every((b) => !b.prompt) && !walked(made[0]) && shown3, { asked3, made: made.length, sheets: sheetsOf(made[0]).length, shown3 });
+
+  await popout('machina');
+  had = await pressRow('visual-map');
+  const shown4 = await canvas();
+  made = await born(had);
+  ok('A4 Map: the new Board is saved with its five strokes and its one card, both, on the canvas', made.length === 1 && made[0].strokes.length === 5 && cardsOf(made[0]).length === 1 && cardsOf(made[0])[0].prompt === MAP_ASK && sheetsOf(made[0]).length === 0 && !walked(made[0]) && shown4, { made: made.length, strokes: made[0]?.strokes.length, cards: cardsOf(made[0]).length, shown4 });
+
+  // ---- N1: the new-project door ----
+  await go('machina', '#/project/new', 'input, button');
+  const opener = await run(app, "const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === 'Start from a deck…'); if (b) b.setAttribute('data-vp-new', ''); return !!b;");
+  await press('[data-vp-new]', 900);
+  const door2 = await run(app, "return { dialog: !!document.querySelector('.deck-wizard-dialog'), decks: document.querySelectorAll('.deck-wizard-dialog [data-deck-id]').length, visual: document.querySelectorAll('.deck-wizard-dialog [data-visual-id]').length };");
+  ok('N1 the new-project door offers its decks and no Visual preset', opener && door2.dialog && door2.decks >= 20 && door2.visual === 0, { opener, door2 });
+
+  ok('P0 every press was one a pointer could make', unreached.length === 0, unreached.slice(0, 6));
+});
+
+const bad = checks.filter((c) => !c.pass).length;
+console.log(`VISUAL-PRESET-ROWS VERIFY: ${bad ? 'FAIL' : 'PASS'} (${checks.length - bad}/${checks.length})`);
+process.exit(bad ? 1 : 0);

@@ -1,0 +1,186 @@
+// PRESETS-B - A BOARD'S FOUR VISUAL PRESETS: THE ROWS, BROWSERLESS (Fable, Dec 4, 12:19 am: "PRESETS-B owns the heading, rows, press, \"It Makes\", \"?\", search words and every word"; 12:53 am: the three defaults, yes).
+// The words are the load sheet's (F:\wrizo-work\fable-orders\load-sheet-visual.md) as ruled; what each preset lays out is VISUAL-B's store/visualPresets.ts (its own unit: visual-presets-unit.mjs). No browser, no box:
+// decks/visual.ts, the deck library, reorg/searchWords.ts and the lexicon are bundled with esbuild against a fake browser; each law is given a mutant (a text rewrite of a source file) that must LAND and turn its own check red.
+//   WORDS   the heading, the four names, "It Makes", "?" (in a line, what it does, the line it must say, the example), the question, its answers and the three grey prompts, word for word
+//   LIST    four rows in the sheet's order; Thumbnail Sheet and Comic Pages ask "How many pages?" with their three answers, Storyboard and Map ask nothing; none deals a card through the deck engine
+//   APART   beside the deck library, never in it: 28 decks, none of them a Visual one, and the Forms groups name none
+//   ARRIVE  a row's answer and grey prompt reach VISUAL-B's function: the counts, the prompt on the cards, Comic with none, only NEW pieces back
+//   SEARCH  the sheet's search words, kept and attached to no search
+//   ONE     every new word that names a Page, Board or Card has its row in the one set of words, the same in every theme
+// VERIFY: the verdict line at the foot (VISUAL-PRESET-ROWS-UNIT VERIFY).
+// Run: node scripts/harness/visual-preset-rows-unit.mjs   (from apps/desktop; browserless)
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+import { srcText, bundleText } from '../global-css.mjs';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const DESKTOP = path.resolve(here, '..', '..');
+const SRC = path.join(DESKTOP, 'src');
+const require = createRequire(path.join(DESKTOP, 'package.json'));
+const { build } = createRequire(require.resolve('vite'))('esbuild');
+const noCR = (t) => t.replace(/\r\n?/g, '\n');
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+// THE SHEET, as data (load-sheet-visual.md, with the Dec 4 rulings over it)
+const WORDS = {
+  visualHeading: 'Visual',
+  visualThumbName: 'Thumbnail Sheet',
+  visualComicName: 'Comic Pages',
+  visualStoryName: 'Storyboard',
+  visualMapName: 'Map',
+  visualThumbMakes: 'Small page Sheets, eight to a row, each with a note.',
+  visualComicMakes: 'Full-size page Sheets, four to a row, ready for panels.',
+  visualStoryMakes: 'Twelve 16:9 frames, each with a note.',
+  visualMapMakes: 'An open Board with a compass and a scale bar.',
+  visualAskPages: 'How many pages?',
+  visualCount4: 'Four',
+  visualCount8: 'Eight',
+  visualCount12: 'Twelve',
+  visualCount16: 'Sixteen',
+  visualCount24: 'Twenty-four',
+  visualThumbPrompt: 'What is the one thing this page must show?',
+  visualStoryPrompt: 'What does the camera see?',
+  visualMapPrompt: 'How far does this line stand for?',
+  visualThumbLine: 'A whole comic or picture book at a glance, one small page at a time.',
+  visualThumbDoes: 'Each small Sheet stands for one page. You rough in where the panels and the big shapes go, and note what the page is for. Because they are small and side by side, you can see the pacing of the whole story before drawing any page properly.',
+  visualThumbEg: 'A sixteen-page comic about a lost dog, with the dog found on page twelve.',
+  visualComicLine: 'Blank comic pages to rough in, one Sheet for each page.',
+  visualComicDoes: 'Each Sheet opens large to draw on. You add panels from Frames, rough the figures, and letter the dialogue with balloons and captions. The pages stay in order on the Board.',
+  visualComicMust: 'These are for roughs. Take a page out with Export when you are ready to finish it in your art app.',
+  visualComicEg: 'The first eight pages of a comic about a night ferry.',
+  visualStoryLine: 'A film or animation planned shot by shot, one frame for each.',
+  visualStoryDoes: 'Each frame is a Sheet in the shape of the screen. You sketch what the camera sees, and write the shot, the action, the dialogue and the time in the note under it. Drag a frame to change the order of the shots.',
+  visualStoryEg: 'The opening of a short film: a kettle, a hand, a window, a face.',
+  visualMapLine: 'An open Board to draw a place on, with a compass and a scale to start from.',
+  visualMapDoes: 'You draw the coast, the roads and the rooms straight onto the Board. The compass and the scale bar are ordinary shapes: move them, change them or delete them. Add a text Card wherever a place needs a note.',
+  visualMapEg: 'An island with one harbour, drawn for a story about a ferry that stops running.',
+};
+const ROWS = [
+  { id: 'visual-thumbnail', preset: 'thumbnail', name: 'visualThumbName', makes: 'visualThumbMakes', prompt: 'visualThumbPrompt', note: { line: 'visualThumbLine', does: 'visualThumbDoes', eg: 'visualThumbEg' }, answers: [['8', 'visualCount8'], ['16', 'visualCount16'], ['24', 'visualCount24']] },
+  { id: 'visual-comic', preset: 'comic', name: 'visualComicName', makes: 'visualComicMakes', prompt: null, note: { line: 'visualComicLine', does: 'visualComicDoes', eg: 'visualComicEg', must: 'visualComicMust' }, answers: [['4', 'visualCount4'], ['8', 'visualCount8'], ['12', 'visualCount12']] },
+  { id: 'visual-storyboard', preset: 'storyboard', name: 'visualStoryName', makes: 'visualStoryMakes', prompt: 'visualStoryPrompt', note: { line: 'visualStoryLine', does: 'visualStoryDoes', eg: 'visualStoryEg' }, answers: [] },
+  { id: 'visual-map', preset: 'map', name: 'visualMapName', makes: 'visualMapMakes', prompt: 'visualMapPrompt', note: { line: 'visualMapLine', does: 'visualMapDoes', eg: 'visualMapEg' }, answers: [] },
+];
+const SEARCH = {
+  'visual-thumbnail': ['thumbnails', 'page roughs', 'page layouts', 'pacing'],
+  'visual-comic': ['comic', 'manga', 'graphic novel', 'panels'],
+  'visual-storyboard': ['storyboards', 'shots', 'frames', 'shot list'],
+  'visual-map': ['world map', 'places', 'geography', 'floor plan'],
+};
+// every word above that names a Page, a Board or a Card
+const NAMING = Object.keys(WORDS).filter((k) => /\b(pages?|boards?|cards?)\b|-page\b/i.test(WORDS[k]));
+
+let nonce = 0;
+async function load(over = {}) {
+  nonce += 1;
+  const lines = [
+    `export const __n = ${nonce};`,
+    "export { deskTerm } from './store/deskLexicon';",
+    "export { ONE_WORD_ROWS } from './store/lexicon/overrides/oneWords';",
+    "export { DECKS } from './decks/library';",
+    "export { FORMS_GROUPS } from './decks/formCounts';",
+    "export * as V from './decks/visual';",
+    "export * as S from './reorg/searchWords';",
+  ];
+  const res = await build({
+    stdin: { contents: lines.join('\n'), resolveDir: SRC, loader: 'ts' },
+    bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'silent', nodePaths: [path.join(DESKTOP, 'node_modules')],
+    external: ['@fontsource/*', '@fontsource-variable/*'],
+    plugins: [{ name: 'ov', setup(b) { b.onLoad({ filter: /\.ts$/ }, (args) => {
+      const rel = path.relative(SRC, args.path).split('\\').join('/');
+      const text = noCR(bundleText(SRC, rel));
+      return { contents: over[rel] ? over[rel](text) : text, loader: 'ts' };
+    }); } }],
+  });
+  const map = new Map();
+  globalThis.CustomEvent = class { constructor(type, init) { this.type = type; this.detail = init && init.detail; } };
+  globalThis.window = { addEventListener() {}, removeEventListener() {}, dispatchEvent() { return true; }, matchMedia: () => ({ matches: false }) };
+  globalThis.document = { visibilityState: 'visible', addEventListener() {}, removeEventListener() {}, querySelectorAll: () => [], documentElement: { getAttribute: () => null } };
+  globalThis.location = { protocol: 'https:', origin: 'https://app.test', href: 'https://app.test/#/' };
+  Object.defineProperty(globalThis, 'navigator', { value: { userAgent: 'Mozilla/5.0 Chrome/128' }, configurable: true, writable: true });
+  globalThis.localStorage = { getItem: (k) => (map.has(k) ? map.get(k) : null), setItem: (k, v) => { map.set(k, String(v)); }, removeItem: (k) => { map.delete(k); }, clear: () => map.clear() };
+  return await import('data:text/javascript;base64,' + Buffer.from(res.outputFiles[0].text).toString('base64'));
+}
+async function tryLoad(over) { try { return { M: await load(over) }; } catch (e) { return { err: String((e && e.message) || e).split('\n')[0].slice(0, 220) }; } }
+
+const KEYS = ['WORDS', 'LIST', 'APART', 'ARRIVE', 'SEARCH', 'ONE'];
+function suite(M) {
+  const r = {};
+  const keep = (k, pass, detail = '') => { r[k] = { pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) }; };
+  const guard = (k, fn) => { try { fn(); } catch (e) { keep(k, false, 'threw: ' + String(e && e.message).slice(0, 160)); } };
+  const rows = M.V.VISUAL_PRESETS || [];
+
+  guard('WORDS', () => {
+    const wrong = Object.entries(WORDS).filter(([k, v]) => M.deskTerm(k) !== v).map(([k]) => `${k}=${String(M.deskTerm(k)).slice(0, 40)}`);
+    keep('WORDS', wrong.length === 0, wrong.slice(0, 5));
+  });
+  guard('LIST', () => {
+    const got = rows.map((v) => ({ id: v.id, preset: v.preset, name: v.nameTerm, makes: v.makesTerm, prompt: v.promptTerm ?? null, note: v.note, answers: v.questions.flatMap((q) => q.options.map((o) => [o.id, o.labelTerm])) }));
+    const asks = rows.map((v) => v.questions.map((q) => `${q.id}:${q.promptTerm}:${q.kind ?? ''}`).join());
+    const none = rows.every((v) => v.deal(v.questions.length ? { pages: v.questions[0].options[0].id } : {}).length === 0);
+    const flat = (list) => list.map((x) => JSON.stringify([x.id, x.preset, x.name, x.makes, x.prompt, x.note.line, x.note.does, x.note.eg ?? null, x.note.must ?? null, x.answers]));
+    keep('LIST', rows.length === 4 && same(flat(got), flat(ROWS)) && same(asks, ['pages:visualAskPages:', 'pages:visualAskPages:', '', '']) && none && M.V.visualRowOf('visual-map') === rows[3] && M.V.visualRowOf('three-act') === undefined, { got: got.map((g) => g.id), asks, none });
+  });
+  guard('APART', () => {
+    const ids = M.DECKS.map((d) => d.id);
+    const grouped = M.FORMS_GROUPS.flatMap((g) => g.decks);
+    keep('APART', ids.length === 28 && rows.length === 4 && ids.every((id) => !id.startsWith('visual-')) && grouped.every((id) => !id.startsWith('visual-')), { decks: ids.length, rows: rows.length });
+  });
+  guard('ARRIVE', () => {
+    const hers = [{ id: 'hers', kind: 'text', x: 0.1, y: 0.2, w: 0.3, h: 0.1, z: 1, text: 'Hers' }];
+    const kept = JSON.stringify(hers);
+    const out = [];
+    for (const [i, v] of rows.entries()) {
+      for (const answer of (ROWS[i].answers.length ? ROWS[i].answers.map((a) => a[0]) : [null])) {
+        let n = 0;
+        const p = M.V.visualArrival(v, answer === null ? {} : { pages: answer }, hers, [], M.deskTerm, () => `n${++n}`);
+        const sheets = p.boxes.filter((b) => b.sheet).length;
+        const prompts = [...new Set(p.boxes.filter((b) => !b.sheet).map((b) => b.prompt ?? ''))];
+        out.push([ROWS[i].preset, answer, sheets, prompts.join('|'), p.strokes.length, p.boxes.some((b) => b.id === 'hers'), p.boxes.every((b) => !b.sheet || b.y > 0.3)]);
+      }
+    }
+    const t = WORDS.visualThumbPrompt, s = WORDS.visualStoryPrompt, m = WORDS.visualMapPrompt;
+    const want = [['thumbnail', '8', 8, t, 0, false, true], ['thumbnail', '16', 16, t, 0, false, true], ['thumbnail', '24', 24, t, 0, false, true], ['comic', '4', 4, '', 0, false, true], ['comic', '8', 8, '', 0, false, true], ['comic', '12', 12, '', 0, false, true], ['storyboard', null, 12, s, 0, false, true], ['map', null, 0, m, 5, false, true]];
+    keep('ARRIVE', same(out, want) && JSON.stringify(hers) === kept, out);
+  });
+  guard('SEARCH', () => {
+    const got = M.S.VISUAL_SEARCH || {};
+    const loose = Object.keys(SEARCH).every((id) => same(M.S.searchWordsOf('deck', id), []) && same(M.S.searchWordsOf('preset', id), []) && same(M.S.searchWordsOf('structure', id), []));
+    keep('SEARCH', same(got, SEARCH) && loose, { got, loose });
+  });
+  guard('ONE', () => {
+    const missing = NAMING.filter((k) => M.ONE_WORD_ROWS[k] !== WORDS[k]);
+    keep('ONE', NAMING.length >= 10 && missing.length === 0, { naming: NAMING.length, missing });
+  });
+  for (const k of KEYS) if (!r[k]) keep(k, false, 'not run');
+  return r;
+}
+
+const VIS = 'decks/visual.ts';
+const MUTANTS = [
+  ['a name is reworded', 'WORDS', 'store/lexicon/canonical/decks.ts', (t) => t.replace("'Comic Pages'", () => "'Comics'").replace('"Comic Pages"', () => '"Comics"')],
+  ['Storyboard is given a question', 'LIST', VIS, (t) => t.replace('VISUAL_ANSWERS[preset]', () => "(preset === 'storyboard' ? ['12'] : VISUAL_ANSWERS[preset])")],
+  ['a row is put in the deck library', 'APART', 'decks/library/index.ts', (t) => t.replace(/export const DECKS([^=]*)=\s*\[/, (m) => `${m}{ id: 'visual-map', room: 'every', nameTerm: 'visualMapName', questions: [], deal: () => [] },`)],
+  ['the answer never reaches the function', 'ARRIVE', VIS, (t) => t.replace('answers.pages ?? null', () => 'null')],
+  ['the grey prompt is dropped', 'ARRIVE', VIS, (t) => t.replace('say(row.promptTerm)', () => "''")],
+  ['the search words are attached to a search', 'SEARCH', 'reorg/searchWords.ts', (t) => t.replace('return TABLE[kind][id] ?? [];', () => 'return TABLE[kind][id] ?? VISUAL_SEARCH[id] ?? [];')],
+  ['a one-set row is left out', 'ONE', 'store/lexicon/overrides/oneWords.ts', (t) => t.replace(/^\s*visualMapMakes:.*\n/m, () => '')],
+];
+
+const results = [];
+const ok = (name, pass, detail = '') => results.push({ name, pass: !!pass, detail });
+const real = await tryLoad();
+const S = real.M ? suite(real.M) : Object.fromEntries(KEYS.map((k) => [k, { pass: false, detail: 'does not load: ' + real.err }]));
+for (const k of KEYS) ok(`${k} on the real sources`, S[k].pass, S[k].detail);
+for (const [label, key, file, mutate] of MUTANTS) {
+  let landed = false;
+  try { const before = noCR(srcText(SRC, file)); landed = mutate(before) !== before; } catch { /* the file is not there yet: the mutant has not landed */ }
+  const m = landed ? await tryLoad({ [file]: mutate }) : {};
+  const red = !!m.M && !suite(m.M)[key].pass;
+  ok(`MUTANT ${label}: it lands and turns ${key} red`, landed && S[key].pass && red, landed ? (red ? '' : 'stayed green or did not load: ' + (m.err || '')) : 'did not land');
+}
+for (const c of results) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${!c.pass && c.detail ? `  [${c.detail}]` : ''}`);
+const bad = results.filter((c) => !c.pass).length;
+console.log(`VISUAL-PRESET-ROWS-UNIT VERIFY: ${bad ? 'FAIL' : 'PASS'} (${results.length - bad}/${results.length})`);
+process.exit(bad ? 1 : 0);
