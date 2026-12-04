@@ -62,7 +62,7 @@
 :root[data-arbor2][data-theme='plateau'] .reorg-part-foot-go.is-next{ color:#56632E; }
 :root[data-arbor2][data-theme='plateau'] .reorg-part-foot-go:hover{ text-decoration:underline; }
 :root[data-arbor2][data-theme='plateau'] .reorg-part-foot-go:focus-visible{ outline:1px solid var(--accent-rest); outline-offset:2px; }
-:root[data-arbor2][data-theme='plateau'] .reorg-top-part-count{ border:0; background:none; padding:0; margin:0; font:inherit; color:inherit; cursor:pointer; }
+:root[data-arbor2][data-theme='plateau'] .reorg-top-part-count{ border:0; background:none; padding:0; margin:0; font:inherit; font-family:var(--arbor2-chrome-face, inherit); font-size:11px; font-variant-numeric:lining-nums; color:inherit; cursor:pointer; }  /* Dec 4: font:inherit alone gave the browser's 16 px, over the 11 px of the rule above; Alegreya's old-style "1" read as a small letter */
 :root[data-arbor2][data-theme='plateau'] .reorg-top-part-count:hover, :root[data-arbor2][data-theme='plateau'] .reorg-top-part-count.is-open{ text-decoration:underline; }
 :root[data-arbor2][data-theme='plateau'] .reorg-top-part-count:focus-visible{ outline:1px solid var(--accent-rest); outline-offset:2px; }
 :root[data-arbor2][data-theme='plateau'] .reorg-top-part{ position:relative; }
