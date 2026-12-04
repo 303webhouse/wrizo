@@ -18,6 +18,7 @@
 //   FIRST   with the upload never finishing, the Card is already on the Board (so closing the app loses nothing)
 //   FULL    no room: the Card is taken back, "There's no room for more pictures."; also when she has left the Board before the answer
 //   COVERED with a Card's pop-up, a Sheet or a menu standing open over the Board, a drop and a paste add nothing
+//   INK     with the pen out, a dropped picture still lands, as a Card under her ink, and the pen stays out (VISUAL-B's line, Fable, Dec 4, 11:41 am)
 //   ELSE    a system Board (the Trash) takes no picture
 //   THEME   it works in each of the three themes, at 1366 and 1920, each page wearing the theme set
 //   OUT     signed out: no Card, "Sign in to add pictures."
@@ -59,7 +60,7 @@ const put = (coll, row) => A.rows[coll].set(row.id, { row: JSON.parse(JSON.strin
 const T = (n) => new Date(Date.UTC(2026, 10, 20, 9, n)).toISOString();
 const entry = (id, text, n, extra = {}) => ({ id, text, projectId: null, source: 'page', origin: 'loose', createdAt: T(n), updatedAt: T(n), ...extra });
 const word = { id: 'k', kind: 'text', x: 0.04, y: 0.04, w: 0.22, h: 0.1, z: 1, text: 'The mill floods' };
-const BOARDS = ['drop', 'two', 'web', 'paste', 'words', 'only', 'mixed', 'large', 'bad', 'many', 'ten', 'first', 'full', 'away', 'other', 'popup', 'menu', 'sheet', 'plateau', 'flux', 'machina', 'out'];
+const BOARDS = ['drop', 'two', 'web', 'paste', 'words', 'only', 'mixed', 'large', 'bad', 'many', 'ten', 'first', 'full', 'away', 'other', 'popup', 'menu', 'sheet', 'ink', 'plateau', 'flux', 'machina', 'out'];
 BOARDS.forEach((name, i) => {
   const boxes = [{ ...word, id: `${name}-k` }];
   if (name === 'sheet') boxes.push({ id: 'sheet-s', kind: 'ink', sheet: 'page', x: 0.04, y: 0.18, w: 0.16, h: 0.22, z: 2, strokes: [] });
@@ -304,6 +305,20 @@ try {
       await load();
     }
 
+    // INK
+    await openBoard('ink');
+    const gripAt = await middleOf('.wz-sliver-grip');
+    if (gripAt) await click(gripAt);
+    const tabAt = await js(`(() => { const e = [...document.querySelectorAll('.wz-drawer-tab')].find((b) => /ink/i.test(b.textContent)); if (!e) return null; const r = e.getBoundingClientRect(); const x = Math.round(r.left + r.width / 2), y = Math.round(r.top + r.height / 2); return e.contains(document.elementFromPoint(x, y)) ? { x, y } : null; })()`);
+    if (tabAt) await click(tabAt);
+    const penOut = await until("document.querySelector('.wz-board-ink-sheet')?.dataset.ink === 'true'");
+    const over = await spot(0.25, 0.2);
+    const inked = await dropOn('ink', [F.png], { p: over });
+    const onTop = await js("(() => { const img = document.querySelector('img.board-photo'); if (!img) return null; const r = img.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + 20, r.top + 20); return !!hit?.closest('.wz-board-ink-sheet'); })()");
+    ok('INK with the pen out, a dropped picture lands as a Card under her ink, and the pen stays out', penOut && over.reached && inked.cards.length === 1 && onTop === true && (await js("document.querySelector('.wz-board-ink-sheet')?.dataset.ink")) === 'true', { gripAt, tabAt, penOut, over, cards: inked.cards.length, onTop, line: inked.line });
+    await openBoard('other');
+    await load();
+
     // ELSE
     await openBoard('trash', '#/trash');   // a system Board; the Journal opens as a book
     const before = await js("JSON.stringify(JSON.parse(localStorage.getItem('writer-studio-journal-entries')).flatMap((e) => (e.boxes ?? []).filter((b) => b.file).map((b) => b.id)).length)");
@@ -343,7 +358,7 @@ try {
 }
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : '\n     ' + String(c.detail).slice(0, 1200)}`);
-const EXPECTED = 23;
+const EXPECTED = 24;
 const bad = checks.filter((c) => !c.pass);
 console.log(`FRAMES: ${FRAMES}`);
 const pass = checks.length === EXPECTED && bad.length === 0;
