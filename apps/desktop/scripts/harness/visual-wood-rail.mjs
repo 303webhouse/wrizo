@@ -13,7 +13,7 @@
 //   D9   a pin's name comes out beside the rail under the pointer
 //   D10  a pin's "..." is reached from its diamond and opens the pin's menu
 //   D11  at 1366 x 768 every item is whole on the screen; at 1280 and 1120 wide no name lies over the page (below 1100 there is no desk frame, so no rail)
-//   D14  a pop-out, the Front menu, a Board and Free Write never have a name over them; while the names are away one comes out under the pointer
+//   D14  a pop-out, the Front menu, a Board and Free Write never have a name over them; with a pop-out out, a door's name comes out under the pointer
 //   D15  a pin's "..." stands on its own diamond and on no other
 //   D16  nothing paints a block of its own behind the rail's foot
 //   D12  Customize has "Pergola", first and on; off gives the plain rail back, kept after a reload; the page never moves
@@ -269,6 +269,10 @@ await withHarness(async (app) => {
       if (paint.some((v) => v && !/rgba\\([^)]*,\\s*0\\)/.test(v))) found.set(String(e.getAttribute('class') || e.tagName).slice(0, 60), { box: [r.left, r.top, r.width, r.height].map(Math.round), paint });
     }
     return [...found]; })()`);
+  // (a layer that takes no pointer is not met by a point: every box as wide as the rail, at the screen's left edge, is listed with what it paints)
+  const wide = await app.evalJs(`[...document.querySelectorAll('*')].map((e) => [e, e.getBoundingClientRect()]).filter(([, r]) => r.left <= 2 && r.width >= 60 && r.width <= 100 && r.height >= 40)
+    .map(([e, r]) => { const s = getComputedStyle(e); return [String(e.getAttribute('class') || e.tagName).slice(0, 40), Math.round(r.top), Math.round(r.height), s.backgroundColor, s.backgroundImage.slice(0, 30), s.opacity, s.mixBlendMode, s.filter.slice(0, 20), s.pointerEvents, s.boxShadow.slice(0, 20), s.willChange]; })`);
+  console.log(`RAIL-WIDE ${JSON.stringify(wide)}`);
   ok('D16: nothing paints a block of its own behind the rail\'s foot', Array.isArray(blocks) && blocks.length === 0, blocks);
 
   // D12: her own switch

@@ -45,7 +45,7 @@
   :root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-strip-item > .wz-strip-label{ width:1px; height:1px; clip-path:inset(50%); }
 }
 
-/* ...and while something she is using stands where they would be (reorg/ReorgRail.tsx: a pop-out, the Front menu, a Board), the names step aside the same way */
+/* ...and while something she is using stands where they would be (reorg/ReorgRail.tsx: a pop-out, the Front menu), the names step aside the same way */
 :root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola][data-names-away] .wz-strip-item > .wz-strip-label{ width:1px; height:1px; clip-path:inset(50%); }
 
 /* HER PROJECT: the larger diamond (52 px point to point), its box the diamond's own face */

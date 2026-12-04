@@ -108,8 +108,8 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
   const memory = useRailMemory();
   // D8: Rail names off leaves icons only; a name comes out beside the rail (RailTip.tsx)
   const named = useRailNames();
-  // Arbor's diamonds carry their names beside them, over the room: a name steps aside while something she is using stands there (a pop-out, the Front menu,
-  // a Board's cards), and then comes out under the pointer like any hidden name
+  // Arbor's diamonds carry their names beside them, over the room: a name steps aside while something she is using stands there (a pop-out, the Front menu),
+  // and then comes out under the pointer like any hidden name
   const hands = useStandingHands();
   const railRef = useRef<HTMLDivElement>(null);
   // her pins, as she pinned them (Projects, Pages and Boards); what is gone drops out, and the Project she is in shows once, at the top
@@ -178,7 +178,7 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
   // (styles/36-arbor-diamonds.css): the places before her pins, the Trash at the foot, neighbours standing to either side in turn (data-zig). Off, the plain rail.
   const pergola = useCustomOn('pergola');
   const wood = arbor && pergola;
-  const away = wood && (open !== null || hands.tools || entry.pageType === 'board');
+  const away = wood && (open !== null || hands.tools);
   const zig = (i: number): 'l' | 'r' | undefined => (wood ? (i % 2 ? 'r' : 'l') : undefined);
   const flux = theme === 'flux';
   // THE LOG ONCE (Fable, Nov 23, 6:14 pm; the L2 plan's "duplicate-Log fix"): in Flux, on a Log page, her place IS the LOG door, so it wears the place mark and the separate place box (which would read LOG again) is not drawn
