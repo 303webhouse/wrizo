@@ -403,6 +403,7 @@ export function ScriptEditor({ id }: { id: string }) {
   // reported one would have moved the crash rather than removed it. (The census
   // found one other, `JournalEntryView`, on a surface that has been unrouted
   // since FX14; it is left alone and recorded rather than touched.)
+  const placeIn = useRef<{ id: string; text: string; at: number } | null>(null);   // her place going into Free Write (switchMode); a hook, so above this return
   if (!initialEntry) return null;
 
   // SCRIPT #1 — take the stored lines after a replace or its Undo (the page has already saved its typing). The live line is rewritten in place, the way an
@@ -659,7 +660,6 @@ export function ScriptEditor({ id }: { id: string }) {
 
   // Free Write or Draft (Revise has no door here). Both ends keep the page: the open line is drawn again for the other mode from the words the script holds, so what was struck is gone.
   // Her place comes back (Fable, Dec 4, 6:28 am): noted going into Free Write, and given again on the way out if that line is open with the same words; if she wrote, the caret stands after them.
-  const placeIn = useRef<{ id: string; text: string; at: number } | null>(null);
   const switchMode = (next: EditorMode) => {
     setWorkshop('off');
     if (next !== 'journal' && next !== 'drafting') return;
