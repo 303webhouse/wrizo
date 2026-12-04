@@ -119,12 +119,16 @@ try { await withHarness(async (app) => {
     await sleep(1500);
   };
 
-  for (const [w, h] of SIZES) for (const tone of ['dark', 'light']) {
-    const tag = `${w}-${tone}`;
+  for (const [w, h] of SIZES) for (const tone of ['light']) {   // the Room held at Light (day)
+    const tag = `${w}-day`;
     await app.emulateDpr(1, w, h);
     await ev(`localStorage.setItem('wrizo-theme-prefs', JSON.stringify({ voice: 'serif', page: '${tone}', fade: 'on' })); true`);
     await visit('sw-1', 'drafting');
-    const worn = await ev("[document.documentElement.getAttribute('data-theme'), document.documentElement.getAttribute('data-page')]");
+    await ev("document.documentElement.setAttribute('data-room', 'light'); true");
+    await sleep(2000);
+    await visit('sw-1', 'drafting');
+    const worn = await ev("[document.documentElement.getAttribute('data-theme'), document.documentElement.getAttribute('data-page'), document.documentElement.getAttribute('data-room'), getComputedStyle(document.querySelector('.wz-strip') || document.body).backgroundColor, getComputedStyle(document.body).backgroundColor]");
+    if (worn[2] !== 'light') missed.push(`${tag}: the Room is ${worn[2]}`);
     console.log(`SWEEP-WORN ${tag} ${JSON.stringify(worn)}`);
     if (worn[0] !== 'machina') missed.push(`${tag}: the page wears ${worn[0]}`);
     await drawer('front', false, tag); await drawer('back', false, tag);
