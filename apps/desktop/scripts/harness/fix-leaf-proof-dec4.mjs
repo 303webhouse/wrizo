@@ -20,7 +20,7 @@ const ARM = `(() => { const m = window.__m = { done: null, frames: 0 }; addEvent
 const KEYS = `(() => { const m = window.__k = []; let t0 = 0; addEventListener('keydown', () => { t0 = performance.now(); }, true); addEventListener('beforeinput', () => { const s = t0; requestAnimationFrame(() => requestAnimationFrame(() => m.push(performance.now() - s))); }, true); return true; })()`;
 // hold every leaf at one moment (gust: mark the layers first - nothing on a tree without the mend)
 const HOLD = (gust) => `(() => { const layers = [...document.querySelectorAll('.arbor2-pergola, .arbor2-pagesh')];
-  ${gust ? "layers.forEach((l) => l.setAttribute('data-gust', 'true'));" : ''} void document.getAnimations();
+  ${gust ? "layers.forEach((l) => l.removeAttribute('data-gust')); void document.getAnimations(); layers.forEach((l) => l.setAttribute('data-gust', 'true'));" : ''} void document.getAnimations();
   let n = 0; for (const a of document.getAnimations()) { if (a.animationName === 'arbor2-breeze') { a.pause(); a.currentTime = ${gust ? 249.6 : 5000}; n += 1; } else { try { a.finish(); } catch { a.pause(); } } }
   document.activeElement && document.activeElement.blur(); let turned = 0;
   for (const g of document.querySelectorAll('.arbor2-live .wz-leaf')) { const t = getComputedStyle(g).transform; if (t !== 'none' && !/^matrix\\(1, 0, 0, 1,/.test(t)) turned += 1; }
