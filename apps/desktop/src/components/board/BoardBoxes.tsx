@@ -52,8 +52,15 @@ export function BoardInkBox({ box, pageWidthPx }: { box: Box; pageWidthPx: numbe
     const root = getComputedStyle(document.documentElement);
     const color = root.getPropertyValue('--ink-stroke').trim() || root.getPropertyValue('--ink-on-paper').trim() || '#1A1206';
     const dark = darkSheetInk(canvas);
-    ctx.scale(wPx / drawW, wPx / drawW);
-    for (const s of box.strokes ?? []) renderStroke(ctx, s, drawW, color, undefined, dark);
+    const paint = () => {
+      ctx.save();
+      ctx.scale(wPx / drawW, wPx / drawW);
+      for (const s of box.strokes ?? []) renderStroke(ctx, s, drawW, color, undefined, dark);
+      ctx.restore();
+    };
+    paint();
+    // VISUAL 2.3: words painted before their face had arrived are painted again once it has
+    if (box.strokes?.some((s) => s.letter) && document.fonts && document.fonts.status !== 'loaded') void document.fonts.ready.then(() => { ctx.clearRect(0, 0, canvas.width, canvas.height); paint(); });
   }, [box.strokes, box.w, box.h, box.sheet, pageWidthPx]);
   return <canvas ref={ref} aria-hidden="true" className={sheetOf(box) ? 'board-ink-canvas board-sheet-canvas' : 'board-ink-canvas'} style={{ width: '100%', height: '100%', display: 'block' }} />;
 }

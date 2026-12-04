@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { PAGE_SETTINGS_FALLBACK, type PageSettings } from '../types';
+import { wholePageSettings } from './wholePageSettings';
 
 // ITEM 83 M3 (R6) — THE PAPER IS THE PREVIEW.
 //
@@ -40,13 +41,14 @@ export function setPageDress(next: PageSettings | null): void {
 export function dressVars(s: PageSettings | null): Record<string, string> {
   if (!s) return {};
   // the margin is a multiple of the page-inch (the paper is a fixed letter page; the margin moves the text inside it); the multipliers keep the old ratio, and index.css turns them back into px off the letter page [pageDress §1]
-  const marginIn = s.margins === 'narrow' ? '0.684' : s.margins === 'wide' ? '1.526' : '1';
+  const w = wholePageSettings(s);
+  const marginIn = w.margins === 'narrow' ? '0.684' : w.margins === 'wide' ? '1.526' : '1';
   // lineHeight is a REAL property here rather than a custom property with a
   // fallback: `line-height: var(--x, 1.6)` in CSS would force 1.6 onto every
   // undressed page, overriding whatever it inherits today. Returning {} for an
   // undressed page sets nothing at all, which is the only way to guarantee
   // byte-identity with pre-M3 rendering.
-  return { '--wz-page-margin-in': marginIn, lineHeight: String(s.lineSpacing) };
+  return { '--wz-page-margin-in': marginIn, lineHeight: String(w.lineSpacing) };
 }
 
 function subscribe(l: () => void): () => void {

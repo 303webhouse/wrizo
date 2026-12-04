@@ -14,7 +14,7 @@
 //
 // THIS FILE PROVES THE CAUSE, BROWSERLESS, AGAINST THE REAL ROUTE — no Electron,
 // no Postgres, no network call to a real model. It transpiles tutor.ts (and
-// env.ts/asyncHandler.ts) with the repo's own TypeScript compiler, so it can
+// the files it imports) with the repo's own TypeScript compiler, so it can
 // never pass against a copy, extracts the REAL exported POST /tutor/chat
 // handler off tutorRouter, and drives it with a stub req/res. requireAuth and
 // rateLimit are stubbed as pass-throughs (this bug is unrelated to either, and
@@ -69,6 +69,12 @@ function load(rel) {
 }
 load('env.ts');
 load('asyncHandler.ts');
+// tutor.ts's other imports since this file was written (TUTOR-B, Dec 3; item224 loads it the same way): the real log, prompt and guard files, and her notes on file stood in by modules that hold none.
+load('logSafe.ts');
+load('tutorPrompts.ts');
+load('tutorGuard.ts');
+fs.writeFileSync(path.join(tmp, 'tutorNotes.js'), 'exports.notesForAsk = async () => [];\r\n');
+fs.writeFileSync(path.join(tmp, 'tutorNotesRoutes.js'), 'exports.sqlNotesStore = {};\r\n');
 // requireAuth / rateLimit are middleware tutorRouter installs with `.use()`;
 // stubbed as harmless pass-throughs — see the file header for why.
 fs.writeFileSync(path.join(tmp, 'auth.js'), 'exports.requireAuth = (req, res, next) => next();\r\n');

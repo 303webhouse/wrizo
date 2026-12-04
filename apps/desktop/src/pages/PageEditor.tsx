@@ -367,6 +367,10 @@ function PageEditorView({ id }: { id: string }) {
 
   const textRef = useRef(text);
   textRef.current = text;
+  // under 1100px words wrap differently, so a drawing on a Page WITH words stays out of sight there and a line says so (Fable, Dec 3). Taken once per narrow view, so nothing moves while she types
+  const narrowWorded = useRef<boolean | null>(null);
+  if (framed) narrowWorded.current = null;
+  else if (narrowWorded.current === null) narrowWorded.current = text.trim() !== '';
   // PB1 — the live unborn handle, read from inside effect closures (flush, the
   // unmount teardown) that would otherwise capture a stale `unborn` from the
   // render in which they were created. Nulls itself at birth, so every guard
@@ -1040,10 +1044,10 @@ function PageEditorView({ id }: { id: string }) {
           style={{ position: 'absolute', top: warm.rect.top, left: warm.rect.left, width: warm.rect.width, height: warm.rect.height }}
         />
       )}
-      {/* the ink stratum paints OVER the text (a later sibling: ink under type would be hidden). It renders in every mode, since the ink is the page's, framed only (below 1100px the page keeps its pre-ink terms). Mode varies permission, not presence (`inkPermission`); both canvases stay pointer-events:none and routing belongs to the sheet. [PageEditor §15] */}
-      {framed && (
+      {/* the ink stratum paints OVER the text (a later sibling: ink under type would be hidden). It renders in every mode, since the ink is the page's. Below 1100px there is no pen: a Page with no words shows its saved ink, inert; a Page with words keeps it out of sight. Mode varies permission, not presence (`inkPermission`); both canvases stay pointer-events:none and routing belongs to the sheet. [PageEditor §15] */}
+      {(framed || (strokes.length > 0 && !narrowWorded.current)) && (
         <InkLayer
-          permission={inkPermission}
+          permission={framed ? inkPermission : 'inert'}
           sheetRef={inkSheetRef}
           strokes={strokes}
           onCommit={persistStrokes}
@@ -1695,7 +1699,10 @@ function PageEditorView({ id }: { id: string }) {
         </div>
       </div>
 
-      <div style={{ height: 16 }} />
+      {/* the line stands in the gap above the paper, so the paper sits where it always did */}
+      {narrowWorded.current && strokes.length > 0
+        ? <p className="wz-ink-away chrome-fade">{dt('pageInkAway')}</p>
+        : <div style={{ height: 16 }} />}
 
       <ModeStage
         mode={mode}
