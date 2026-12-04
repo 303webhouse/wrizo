@@ -12,6 +12,7 @@
 // (12 px over 20 s) moves a wrapper outside the blur, so it is composited and never re-blurs the shade. The page copy's animations are given
 // the room's start times, so the breeze crosses both together. Reduced motion: still (the CSS).
 // NO DRIFT (Nick, Nov 7, via Fable): the wrapper no longer moves (arbor-v2.css); it stays for the swap, the sleep and the copies' placement.
+// AT REST BETWEEN GUSTS (Fable, Dec 4): a leaf is animated only for its 1.4 s shiver in each 16 s - gust(), below, marks the layers; between, nothing runs.
 // data-flat and a bitmap copy's start-time sync below are now inert (nothing animates on a bitmap copy), kept as the tested build had them.
 // REST <-> WRITING rides the existing recede hook (<html data-wz-writing>, useChromeDissolve): opacity transitions on these two layers and the
 // rhizome's, nothing else (arbor-v2.css). Nothing is stored.
@@ -155,6 +156,8 @@ export function mountPergola(): void {
   const liveHosts = (): HTMLElement[] => HOSTS.flatMap((sel) => liveQueryAll<HTMLElement>(sel));
   registerLiveSite('arbor2.hosts', liveHosts);
   const copies = new Map<HTMLElement, { layer: HTMLDivElement; drift: HTMLDivElement }>();
+  // a layer's breeze, while it has one (a finished one-shot is not listed): running, or paused by her writing
+  const leafAnim = (l: HTMLElement) => l.querySelector('.wz-leaf')?.getAnimations()[0];
   const ro = new ResizeObserver(() => placeAll());
   // a copy's drawing stands where the room's does: offset by its host's own position, in the host's own units (a host may be scaled)
   const place = (host: HTMLElement, c: { drift: HTMLDivElement }) => {
@@ -194,6 +197,7 @@ export function mountPergola(): void {
       const c = h.matches(HOSTS[0]) ? makeLayer('arbor2-pagesh', PAGE_SHADE_ALPHA) : makeBitmapLayer(PAGE_ALPHA);
       if (room.layer.hasAttribute('data-asleep')) c.layer.setAttribute('data-asleep', 'true');
       { const p = liveOf.get(c.layer); if (p) requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => { if (writing()) cut(p); else clock(p); }))); else if (room.layer.hasAttribute('data-live-off')) c.layer.setAttribute('data-live-off', 'true'); }
+      if (leafAnim(room.layer)) c.layer.setAttribute('data-gust', 'true');   // a copy made in the middle of a gust shivers with it (sync, below, gives it the room's clock)
       h.appendChild(c.layer); copies.set(h, c); ro.observe(h); place(h, c);
       requestAnimationFrame(() => requestAnimationFrame(() => sync(c.layer)));
     }
@@ -233,7 +237,7 @@ export function mountPergola(): void {
     const now = Number(document.timeline.currentTime ?? 0);
     const turned = new Map<number, number>();
     // (a leaf whose delay has not yet run out stands at rest)
-    if (p.start != null) p.leaves.forEach((d, i) => { if (now - p.start! < d) return; const ph = (now - p.start! - d) % BREEZE; if (ph > 0 && ph < MOVING) turned.set(i, angleAt(ph)); });
+    if (p.start != null) p.leaves.forEach((d, i) => { if (now - p.start! < d) return; const ph = now - p.start! - d; if (ph > 0 && ph < MOVING) turned.set(i, angleAt(ph)); });
     if (!turned.size) { p.still.style.backgroundImage = `url("${bitmap}")`; p.layer.setAttribute('data-live-off', 'true'); return; }
     const url = poseUrl(turned); p.pose = url;
     p.still.style.backgroundImage = `url("${url}")`;
@@ -277,7 +281,30 @@ export function mountPergola(): void {
       if (!writing()) { liveOff(false); requestAnimationFrame(() => requestAnimationFrame(clockAll)); }
     }, 250);
   }, true);
+  // THE GUST (Fable, Dec 4: "the leaves' animation runs only for its 1.4 s shiver in each 16 s and is at rest between (not merely holding the same frame while still counted as running)"): once in 16 s every
+  // layer is marked together - never while she writes or is in a card, nor by night, and not until the last gust has finished (one her key paused finishes first). Unmarking a finished gust changes nothing she
+  // sees; the style flush between lets the same name start again. The clock for the cut is read two frames on, as after her return.
+  const gust = () => {
+    if (stilled() || document.hidden || root.getAttribute('data-arbor2-room') !== 'day' || leafAnim(room.layer)) return;
+    layers().forEach((l) => l.removeAttribute('data-gust'));
+    void document.getAnimations();
+    layers().forEach((l) => l.setAttribute('data-gust', 'true'));
+    requestAnimationFrame(() => requestAnimationFrame(clockAll));
+  };
+  // the first gust as the shade appears (at boot, and as Arbor's day room arrives), then one every 16 s from it
+  let beat = 0, shown = false;
+  const onShown = () => {
+    const now = root.getAttribute('data-theme') === 'plateau' && root.getAttribute('data-arbor2-room') === 'day';
+    if (now === shown) return;
+    shown = now;
+    window.clearInterval(beat);
+    if (!now) { layers().forEach((l) => l.removeAttribute('data-gust')); return; }
+    gust();
+    beat = window.setInterval(gust, BREEZE);
+  };
+  new MutationObserver(onShown).observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-arbor2-room'] });
   attach();
   onWriting();
+  onShown();
   requestAnimationFrame(() => requestAnimationFrame(clockAll));
 }
