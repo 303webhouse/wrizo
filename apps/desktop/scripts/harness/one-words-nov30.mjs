@@ -16,6 +16,9 @@
 //   NAMES  at 1366 and at 1536 x 706 the Project's and the Page's names are not cut short by the modes
 //
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/one-words-nov30.mjs
+// READS BOTH ROOMS (Fable, Dec 4: the harness pins Arbor's and Machina's room to night; this file runs whole by night, then whole by day, each read back).
+import { bothRooms } from './helpers/both-rooms.mjs';
+await bothRooms(import.meta.url);
 import { withHarness } from '../runtime-verify.mjs';
 
 const checks = [];
