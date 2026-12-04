@@ -113,6 +113,8 @@ function ArborRows({ t, quiet }: { t: T; quiet: boolean }) {
   const rhizome = useFlourishChosen('plateau');
   return (
     <>
+      {/* the rail's shape is not a distraction: Distraction Free leaves this one hers */}
+      <CustomRow id="pergola" name="themesPergola" hint="themesPergolaHint" t={t} />
       <CustomRow id="pergolaShadow" name="themesPergolaShadow" hint="themesPergolaShadowHint" t={t} off={quiet} />
       <CustomRow id="leaves" name="themesLeaves" hint="themesLeavesHint" t={t} off={quiet} />
       <Switch id="rhizome" name={t('themesRhizome')} hint={t('themesRhizomeHint')} on={rhizome} onPick={(v) => setFlourishOff('plateau', !v)} off={quiet} />

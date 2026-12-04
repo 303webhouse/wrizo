@@ -1,0 +1,80 @@
+/* ==========================================================================================================================================
+   ARBOR'S DIAMOND RAIL (Nick approved, Nov 30; claude/wrizors/nov30-frames.md section 2, rounds 4 and 5; D8, Dec 1: the diamonds carry their names beside them).
+   Arbor only, on the redesign, while "Pergola" is on (reorg/ReorgRail.tsx marks the rail data-pergola and each item data-zig). Every item is a square turned
+   45 degrees, so a pointer meets the diamond and nothing round it; neighbours stand to either side in turn, half a diamond apart, and share their edges.
+   Her Project is the larger diamond; the places are wood; her pins keep their own colours; no solid panel; the pergola shadow passes behind, untouched.
+   Nothing here moves the page: the rail keeps its 84 px track, and the names stand over the room beside it. No gradients.
+   Checked by scripts/harness/visual-wood-rail.mjs.
+   ========================================================================================================================================== */
+:root[data-arbor2][data-theme='plateau']{ --dia-wood:#46512A; --dia-lit:#6D7C3C; --dia-ink:#F6EEDA; --dia-seam:#E9DFC6; --dia-lit-edge:#E9DFC6; --dia-pin-edge:#55492F; --dia-name:#2B1D12; --dia-focus:#B36B0B; }
+:root[data-arbor2][data-theme='plateau'][data-arbor2-room='night']{ --dia-wood:#241A12; --dia-lit:#56632E; --dia-ink:#EFE4CB; --dia-seam:#7A6850; --dia-lit-edge:#EFE4CB; --dia-pin-edge:#A8977B; --dia-name:#EFE4CB; --dia-focus:#F2A23A; }
+
+/* the panel is gone: the diamonds sit on the room */
+:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip:has(> .wz-reorg-rail[data-pergola]){ background:transparent; border-color:transparent; box-shadow:none; overflow:visible; }
+:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola]{ overflow:visible; padding:12px 0 14px; }
+:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] :is(.wz-reorg-where, .wz-reorg-pins){ border:0; padding:0; margin:0; }
+:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] :is(.wz-strip-sep, .wz-reorg-pin-view){ display:none; }
+:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-strip-section{ display:flex; flex-direction:column; align-items:flex-start; }
+:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-strip-foot{ margin-top:auto; padding-top:18px; }
+
+/* ONE DIAMOND: a 31 px square turned 45 degrees (44 px point to point). It takes 22 px of the column, so the next one shares its edge.
+   The left column's middle stands 31 px from the rail's edge, the right column's 22 px further. */
+:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] :is(.wz-reorg-doors > .wz-strip-item, .wz-strip-foot .wz-strip-section > .wz-strip-item, .wz-reorg-pin){
+  position:relative; display:block; box-sizing:border-box; width:31px; height:31px; min-height:0; margin:-4.5px 0; padding:0; gap:0; border-radius:0; transform:rotate(45deg); transition:background-color .15s ease;
+  border:1px solid var(--dia-seam); background:var(--dia-wood); color:var(--dia-ink); cursor:pointer; }
+:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] :is(.wz-reorg-doors > .wz-strip-item, .wz-strip-foot .wz-strip-section > .wz-strip-item){ margin-left:15.5px; }
+:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] :is(.wz-reorg-doors > .wz-strip-item, .wz-strip-foot .wz-strip-section > .wz-strip-item)[data-zig='r']{ margin-left:37.5px; }
+/* a group's first and last diamond reach 11 px past their own share of the column */
+:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] :is(.wz-reorg-doors, .wz-strip-foot .wz-strip-section){ padding:11px 0; }
+/* hover is not an act: it lifts a shade; the open one is lit */
+:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] :is(.wz-reorg-doors > .wz-strip-item, .wz-strip-foot .wz-strip-section > .wz-strip-item):hover{ background:color-mix(in srgb, var(--dia-wood) 70%, var(--dia-lit)); }
+:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] :is(.wz-reorg-doors > .wz-strip-item, .wz-strip-foot .wz-strip-section > .wz-strip-item)[aria-pressed='true']{ background:var(--dia-lit); border:2px solid var(--dia-lit-edge); }
+:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] :is(.wz-strip-item, .wz-reorg-pin):focus-visible{ outline:3px solid var(--dia-focus); outline-offset:-4px; z-index:2; }
+/* the icon stands upright in its diamond */
+:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-strip-item > .wz-strip-glyph{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; transform:rotate(-45deg); color:var(--dia-ink); -webkit-text-fill-color:var(--dia-ink); font-size:18px; }
+:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-strip-item > .wz-strip-glyph svg{ width:18px; height:18px; }
+
+/* THE NAMES BESIDE (Rail names on): each upright, in one column past the diamonds, over the room. --dia-x is how far that column is from this diamond's middle. */
+:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-strip-item > .wz-strip-label{ position:absolute; left:50%; top:50%; width:max-content; max-width:132px; margin:0; text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  transform-origin:0 0; transform:rotate(-45deg) translate(var(--dia-x, 48px), -50%); font-size:11px; line-height:14px; color:var(--dia-name); -webkit-text-fill-color:var(--dia-name); }
+:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-strip-item[data-zig='r']{ --dia-x:26px; }
+:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-reorg-where-item{ --dia-x:37px; }
+/* a window with no margin for them keeps the diamonds alone */
+@media (max-width:1180px){
+  :root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-strip-item > .wz-strip-label{ width:1px; height:1px; clip-path:inset(50%); }
+}
+
+/* HER PROJECT: the larger diamond (52 px point to point), its box the diamond's own face */
+:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-reorg-where{ padding:0 0 10px; }
+:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-reorg-where > .wz-reorg-where-item{ position:relative; display:block; box-sizing:border-box; width:37px; height:37px; min-height:0; margin:8px 0 8px 23.5px; padding:0; border-radius:0; transform:rotate(45deg);
+  border:1px solid var(--dia-pin-edge); background:var(--dia-pin-edge); cursor:pointer; }
+:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-reorg-where > .wz-reorg-where-item[aria-pressed='true']{ border:3px solid var(--dia-focus); }
+/* A BOX AS A DIAMOND'S FACE: upright (its letters read level), cut to the diamond just inside the button's edge */
+:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] :is(.wz-reorg-where-item, .wz-reorg-pin) > .wz-reorg-box{ position:absolute; left:50%; top:50%; margin:0; border:0 !important; box-shadow:none !important; transform:translate(-50%, -50%) rotate(-45deg); clip-path:polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-reorg-where-item > .wz-reorg-box{ width:50px; height:50px; font-size:12px; }
+:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-reorg-pin > .wz-reorg-box{ width:41px; height:41px; font-size:11px; }
+
+/* HER PINS carry the zigzag on from the places, at the same size, each in its own colour with a firm edge. The pins section starts under the last place's own share
+   of the column, and only the diamonds themselves take a pointer, so nothing of it lies over a place. The run scrolls on its own when there are more than fit. */
+:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] > .wz-reorg-pins{ margin-top:-22px; padding:11px 0; flex:0 1 auto; min-height:66px; overflow-y:auto; overflow-x:hidden; scrollbar-width:none; pointer-events:none; }
+:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-reorg-pin-grid{ display:block; padding:0; }
+:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-reorg-pin-cell{ display:flex; justify-content:flex-start; align-items:flex-start; flex:none; width:44px; height:22px; margin-left:9px; pointer-events:none; }
+:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-reorg-pin-cell[data-zig='r']{ margin-left:31px; }
+:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-reorg-pin-cell > .wz-reorg-pin{ margin:-4.5px 0 0 6.5px; pointer-events:auto; background:var(--dia-pin-edge); border:1px solid var(--dia-pin-edge); }
+/* her first Page's pin keeps its gold-brown edge, a little heavier */
+:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-reorg-pin:has(> [data-first-pin]){ background:#8A6A2E; border:2px solid #8A6A2E; }
+:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-reorg-pin:is([aria-pressed='true'], [aria-current='page']){ background:var(--dia-focus); border:3px solid var(--dia-focus); }
+/* a pin's "..." stands on its diamond's upper right edge, and takes a pointer only while the pin is under one or holds the focus */
+:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-reorg-pin-more{ top:-13px; right:-4px; pointer-events:none; z-index:3; }
+:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] :is(.wz-reorg-pin-cell:hover, .wz-reorg-pin-cell:focus-within) > .wz-reorg-pin-more,
+:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-reorg-pin-more[aria-expanded='true']{ pointer-events:auto; }
+
+/* a short window: the groups close up so the foot stays on the screen */
+@media (max-height:800px){
+  :root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola]{ padding-top:6px; padding-bottom:8px; }
+  :root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-reorg-where{ padding-bottom:4px; }
+  :root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-strip-foot{ padding-top:8px; }
+}
+
+/* the name that comes out under the pointer: an olive label by day, dark wood by night */
+:root:root[data-arbor2][data-theme='plateau'] .wz-rail-tip[data-wood]{ background:var(--dia-wood); color:var(--dia-ink); border:1px solid var(--dia-seam); border-radius:0; font-family:var(--font-chromeLabel); font-size:11px; letter-spacing:.08em; text-transform:uppercase; }
