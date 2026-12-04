@@ -72,8 +72,8 @@ const LINES = {
   },
   T3: (html) => {
     const all = [...strands(html, 'go'), ...strands(html, 'ch')].flat(), s = stagesOf(html);
-    return /viewBox="0 0 150 52"/.test(html) && all.length > 0 && all.every(([x, y]) => x >= 0 && x <= 150 && y >= 0 && y <= 52)
-      && s.length === 5 && s.every((g) => g.x - g.size / 2 >= 0 && g.x + g.size / 2 <= 150 && g.y - g.size / 2 >= 0 && g.y + g.size / 2 <= 52);
+    return /viewBox="0 0 120 56"/.test(html) && all.length > 0 && all.every(([x, y]) => x >= 0 && x <= 120 && y >= 0 && y <= 56)
+      && s.length === 5 && s.every((g) => g.x - g.size / 2 >= 0 && g.x + g.size / 2 <= 120 && g.y - g.size / 2 >= 0 && g.y + g.size / 2 <= 56);
   },
   T4: (html) => /^<svg [^>]*class="wz-nomad-braid"/.test(html) && /^<svg [^>]*aria-hidden="true"/.test(html) && !/#[0-9a-fA-F]{3,6}\b|rgb\(|rgba\(| fill="(?!none)| stroke="(?!none)/.test(html),
 };

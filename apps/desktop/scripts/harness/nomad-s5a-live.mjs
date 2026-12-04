@@ -21,7 +21,7 @@ const READ = (scope) => `(() => {
   const drawn = art ? [...art.querySelectorAll('.gl, .go, .ch')].map((e) => e.getBoundingClientRect()) : [];
   const ink = drawn.length ? { t: Math.round(Math.min(...drawn.map((r) => r.top))), b: Math.round(Math.max(...drawn.map((r) => r.bottom))) } : null;
   return { card: box(card), art: art ? box(art) : null, ink, word: box(word), start: start && getComputedStyle(start).display !== 'none' && getComputedStyle(start).visibility !== 'hidden' ? box(start) : null,
-    glyphs: art ? [...art.querySelectorAll('g.gl')].filter((g) => g.getBoundingClientRect().width > 3).length : 0, tone: card.getAttribute('data-tone'), pressed: card.getAttribute('aria-pressed'),
+    glyphs: art ? [...art.querySelectorAll('g.gl')].filter((g) => g.getBoundingClientRect().width > 3).length : 0, nearest: art ? Math.round(art.querySelector('g.gl')?.getBoundingClientRect().height ?? 0) : 0, tone: card.getAttribute('data-tone'), pressed: card.getAttribute('aria-pressed'),
     ground: getComputedStyle(plate).backgroundColor, wordInk: getComputedStyle(word).color, route: art ? getComputedStyle(art.querySelector('.go')).stroke : '',
     elsewhere: [...document.querySelectorAll('.wz-theme-card:not(${CARD})')].filter((c) => c.querySelector('.wz-nomad-braid')).length };
 })()`;
@@ -57,7 +57,7 @@ await withHarness(async (app) => {
   await part('V1-V4', async () => {
     await open({ theme: 'machina', room: 'dark' });
     const night = await ev(READ('.wz-theme-cards'));
-    ok('V1 in the theme list the drawing is inside Nomad\'s tile, under its name, with five glyphs, and on no other tile', placed(night) && night.elsewhere === 0, JSON.stringify(night));
+    ok('V1 in the theme list the drawing is inside Nomad\'s tile, under its name, with five glyphs, and on no other tile', placed(night) && night.nearest >= 11 && night.elsewhere === 0, JSON.stringify(night));
     await ev("document.documentElement.setAttribute('data-room','light')"); await sleep(700);
     const day = await ev(READ('.wz-theme-cards'));
     ok('V2 the tile wears the room: Nomad\'s night ground and ink, and its day ones; the route is orange in both',
@@ -86,8 +86,10 @@ await withHarness(async (app) => {
     await soft("!document.querySelector('.wz-splash')", 20000);
     await sleep(600);
     // the front door's Write (a real press): the first Write shows the chooser
-    await soft("[...document.querySelectorAll('button')].some((b) => /^write/i.test(b.textContent.trim()) && !b.disabled)", 25000);
-    const door = await ev("(() => { const b = [...document.querySelectorAll('button')].find((x) => /^write/i.test(x.textContent.trim()) && !x.disabled); if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()");
+    // Arbor's own door is drawn by hand: its name is its label, not its text (theme-chooser.mjs)
+    const WRITE = "[...document.querySelectorAll('button')].find((b) => /^write/i.test((b.getAttribute('aria-label') || b.textContent || '').trim()) && !b.disabled)";
+    await soft(`!!(${WRITE})`, 25000); await sleep(1500);
+    const door = await ev(`(() => { const b = ${WRITE}; if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
     if (door) await press(door.x, door.y);
     if (!(await soft("!!document.querySelector('[data-theme-chooser]')"))) throw new Error('the chooser did not open');
     await sleep(900);

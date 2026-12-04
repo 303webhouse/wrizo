@@ -4,35 +4,34 @@ import { glyphByName } from './glyphs';
 // NOMAD'S TILE (S5; brief: "in its own look"). The splash's picture at rest: dry channels in the sand that split and rejoin toward the horizon, one brass route changing sides at each stage, the five stage
 // glyphs of the registry set along it, smaller as they go. Fetched only where the tile shows (components/ThemePicker NomadPlate). No colour here: styles/nomad-tile.css gives it Nomad's day or night.
 type Pt = [number, number];
-const W = 150, H = 52, HORIZON = 3;
+const W = 120, H = 56, HORIZON = 3;   // about the tile's own pixels, so a glyph keeps its size on screen
 const NODES: { name: string; x: number; y: number; size: number }[] = [
-  { name: 'Ideas', x: 36, y: 42, size: 13 },
-  { name: 'Text', x: 108, y: 33, size: 11 },
-  { name: 'Feedback', x: 50, y: 24, size: 9 },
-  { name: 'Page', x: 94, y: 16.5, size: 7.5 },
-  { name: 'Final draft', x: 74, y: 8.5, size: 6 },
+  { name: 'Ideas', x: 28, y: 45, size: 17 },
+  { name: 'Text', x: 92, y: 36, size: 14 },
+  { name: 'Feedback', x: 38, y: 26, size: 11.5 },
+  { name: 'Page', x: 78, y: 17.5, size: 9.5 },
+  { name: 'Final draft', x: 60, y: 9, size: 8 },
 ];
 const at = (i: number): Pt => [NODES[i].x, NODES[i].y];
 const keep = (v: number, hi: number, lo: number) => Math.round(Math.max(lo, Math.min(hi, v)) * 10) / 10;
 
-// one channel: it leaves its start and reaches its end sideways, bowed left (a negative `bow`) or right, as water does on flat ground
+// one channel: it leaves its start and reaches its end sideways, bowed left (a negative `bow`) or right, winding as water does on flat ground
 function channel(a: Pt, b: Pt, bow: number): string {
-  const mid = (a[1] + b[1]) / 2;
-  const c = (x: number) => `${keep(x + bow, W - 1, 1)} ${keep(mid, H - 1, HORIZON)}`;
-  return `M${a[0]} ${a[1]} C${c(a[0])} ${c(b[0])} ${b[0]} ${b[1]}`;
+  const c = (p: Pt) => `${keep(p[0] + bow, W - 1, 1)} ${keep(p[1], H - 1, HORIZON)}`;
+  return `M${a[0]} ${a[1]} C${c(a)} ${c(b)} ${b[0]} ${b[1]}`;
 }
-const ROUTE = [-14, 14, -11, 8];                       // the brass route's bow at each stage: alternating
-const BESIDE = [[16, -30], [-18, 30], [20, -26], [-12, 18]];   // the dry channels of the same stage
-const WIDE = [1.5, 1.25, 1, 0.8];                      // nearer is wider
+const ROUTE = [-12, 14, -10, 8];                       // the brass route's bow at each stage: alternating
+const BESIDE = [[14, -26], [-16, 24], [18, -22], [-10, 15]];   // the dry channels of the same stage
+const WIDE = [1.7, 1.45, 1.2, 1];                      // nearer is wider
 const DRY: { d: string; w: number }[] = [
-  ...BESIDE.flatMap((bows, i) => bows.map((bow) => ({ d: channel(at(i), at(i + 1), bow), w: WIDE[i] * 0.55 }))),
+  ...BESIDE.flatMap((bows, i) => bows.map((bow) => ({ d: channel(at(i), at(i + 1), bow), w: WIDE[i] * 0.6 }))),
   // channels that pass a stage by
-  { d: channel(at(0), at(2), -30), w: 0.7 },
-  { d: channel(at(1), at(3), 28), w: 0.55 },
-  { d: channel(at(2), at(4), -22), w: 0.45 },
+  { d: channel(at(0), at(2), -24), w: 0.8 },
+  { d: channel(at(1), at(3), 22), w: 0.65 },
+  { d: channel(at(2), at(4), -18), w: 0.55 },
   // and two that run out into the sand
-  { d: channel(at(0), [3, 50], -4), w: 0.7 },
-  { d: channel(at(1), [147, 41], 3), w: 0.55 },
+  { d: channel(at(0), [3, 54], -3), w: 0.8 },
+  { d: channel(at(1), [117, 44], 3), w: 0.65 },
 ];
 
 export function NomadBraid() {

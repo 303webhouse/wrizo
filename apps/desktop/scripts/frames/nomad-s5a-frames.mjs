@@ -30,8 +30,11 @@ async function chooser(app, ctx) {
   await app.reload();
   await waitSoft(app, "!document.querySelector('.wz-splash')", { label: 'no splash', timeout: 20000 });
   await sleep(600);
-  await waitSoft(app, "[...document.querySelectorAll('button')].some((b) => /^write/i.test(b.textContent.trim()) && !b.disabled)", { label: 'the door', timeout: 20000 });
-  const door = await centre(app, "[...document.querySelectorAll('button')].find((b) => /^write/i.test(b.textContent.trim()) && !b.disabled)");
+  // Arbor's own door is drawn by hand: its name is its label, not its text
+  const WRITE = "[...document.querySelectorAll('button')].find((b) => /^write/i.test((b.getAttribute('aria-label') || b.textContent || '').trim()) && !b.disabled)";
+  await waitSoft(app, `!!(${WRITE})`, { label: 'the door', timeout: 20000 });
+  await sleep(1500);
+  const door = await centre(app, WRITE);
   if (door) await press(app, door.x, door.y);
   await waitSoft(app, "!!document.querySelector('[data-theme-chooser] .wz-nomad-braid')", { label: 'the chooser', timeout: 10000 });
   await app.mouseMove(20, 20);
