@@ -1,4 +1,5 @@
 // FLUX V2 - PART 2 (a box turn): the real app. Loaded by flux-v2.mjs; exports part2({ ok, sleepMs }).
+// It lives in helpers/ because it is a module with no verdict of its own: listed beside the harness files, the suite ran it alone and counted it NOVERDICT on every pair (Dec 4, FIX).
 // DOM contract the build meets:
 //   frame      .mode-page > .flux-readouts.chrome-fade (Flux only) > .flux-frame + .flux-brackets[data-acquire] + .flux-readout-head (> .flux-readout-doc, .flux-readout-trk) + .flux-readout-hint
 //   rail       .wz-strip [data-category] items; each draws svg[data-theme-icon] (Flux) - docs / circuits / log / config / skin / trash; the place block draws rack (or log)
@@ -8,7 +9,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 export async function part2({ ok, sleepMs }) {
   process.env.WS_PLACE = '1';
-  const { withHarness } = await import('../runtime-verify.mjs');
+  const { withHarness } = await import('../../runtime-verify.mjs');
   const HINT_PROSE = 'TYPE — THE CHROME RECEDES ▪ PASTE MEETS THE FIREWALL';
   const HINT_WIRE = 'FORWARD ONLY — NO WAY BACK ▪ PASTE MEETS THE FIREWALL';
   try {
