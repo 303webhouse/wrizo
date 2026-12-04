@@ -7,7 +7,7 @@ const NAMES = ['Olive beats', 'Second wall', 'Third wall', 'Fourth wall', 'Fifth
 
 async function open(app, theme, menu) {
   await app.evalJs(`(() => { if ((JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]')).some((e) => e.id === 'bf-a')) return true;
-    const W = window; const p = W.wrizoCreateProject('The Mill');
+    const W = window; const d = W.wrizoCreateDrawer('Fiction'); const p = W.wrizoCreateProject('The Mill'); W.wrizoSetProjectDrawer(p.id, d.id);
     W.wrizoCreateJournalPage({ id: 'bf-a', text: 'The rain had not stopped for three days.', createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'project', projectId: p.id, orderIndex: 0 });
     ${JSON.stringify(NAMES)}.forEach((name, i) => W.wrizoCreateJournalPage({ id: 'bf-b' + i, text: name, createdAt: '2026-04-02T00:00:00.000Z', source: 'page', origin: 'project', projectId: p.id, orderIndex: i + 1, pageType: 'board', boxes: [] }));
     W.wrizoFlushNow(); return true; })()`);
