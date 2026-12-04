@@ -63,6 +63,7 @@ import { useActionToast } from '../components/ActionToast';
 import { exportPageFiles, exportBinderDocument, exportEverythingDocument } from '../store/pageExport';
 import { triggerDownload } from '../store/download';
 import { DeskFrame, useDeskFrameViewport } from '../components/DeskFrame';
+import { FluxPageRoom } from '../flux3/FluxPageRoom';
 import { ModeStrip } from '../components/ModeStrip';
 import { WorkshopSide } from '../reorg/split/WorkshopSide';
 import { isJournalPage } from '../reorg/railData';
@@ -1638,6 +1639,7 @@ function PageEditorView({ id }: { id: string }) {
             {editorBody}
           </ModeStage>
         </DeskFrame>
+        <FluxPageRoom />
 
         {gateActive && <FirstRunGateBanner words={gateWords} target={FIRST_RUN_WORD_TARGET} />}
         {chooser}
