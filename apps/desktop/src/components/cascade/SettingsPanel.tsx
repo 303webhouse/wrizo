@@ -11,6 +11,7 @@ import { useTurnSound, setTurnSound } from '../../store/pageTurnSound';
 import { FullscreenToggle, SyncIndicator } from '../ChromeControls';
 import { useState, type ReactNode } from 'react';
 import { downloadEverything } from '../../store/accountExport';
+import { saveHerWords } from '../../store/saveHerWords';
 import { deleteMyAccount, deleteWordMatches } from '../../store/accountDelete';
 
 // ---------------------------------------------------------------------------
@@ -32,6 +33,7 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
   // TRUST T2: "Download everything" (store/accountExport.ts). It changes nothing; it says what it is doing and whether it worked.
   const [download, setDownload] = useState<'idle' | 'busy' | 'done' | 'failed'>('idle');
   const runDownload = () => {
+    saveHerWords();   // the file is built from the saved copy, so words still waiting in an editor (a screenplay's last two seconds) are saved first
     setDownload('busy');
     void downloadEverything().then((r) => setDownload(r === 'ok' ? 'done' : 'failed'));
   };
