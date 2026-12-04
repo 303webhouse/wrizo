@@ -1,0 +1,15 @@
+﻿time: 2026-12-03T23:20:29Z branch: train-l37-2 head: 27b2654a106514abd74633ef5fe026d29cd5283e origin: 27b2654a106514abd74633ef5fe026d29cd5283e tracked changes: 0 box grant/turn files: False / False
+healthz before: 200
+bundle built: index-im_eoYDf.js  live: index-B1oxc_JB.js
+Recent Deployments
+  d9fa55ba-e385-4449-b30c-afa1e1435bc5 | SUCCESS | 2026-12-03 14:08:13 -07:00
+  d68928a7-a380-408a-aa7d-7ae863797c3a | REMOVED | 2026-12-03 11:50:16 -07:00
+  ab16c886-d536-44e5-85b1-aef63443cf6f | REMOVED | 2026-12-03 07:10:28 -07:00
+smoke against live before deploy:
+ok   POST /auth/login  -> 200 (expected 200)
+ok   GET  /auth/me  -> 200 (expected 200)
+ok   POST /api/sync (pull only)  -> 200 (expected 200)
+ok   POST /auth/logout  -> 204 (expected 204)
+ok   GET  /auth/me (after logout, jar)  -> 401 (expected 401)
+ok   GET  /auth/me (pre-logout cookie replayed)  -> 401 (expected 401)
+SMOKE: PASS (6/6)

@@ -1,0 +1,4 @@
+﻿time: 2026-12-03T23:21:52Z
+ok   POST /auth/login  -> 200 (expected 200)
+FAIL GET  /auth/me  -> 404 (expected 200)
+SMOKE: FAIL (1/6 steps)

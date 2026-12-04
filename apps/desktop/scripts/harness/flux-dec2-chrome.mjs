@@ -13,6 +13,9 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
+// Every page this file opens, as [the theme it set, the theme the page wears]: a check that sets a theme reads it back (Fable, Dec 3).
+const worn = [];
+const wear = async (set, run) => { worn.push([set, await run("document.documentElement.getAttribute('data-theme')")]); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const q = (s) => JSON.stringify(s);
 const clear = (c) => c === 'transparent' || /rgba\([^)]*,\s*0(\.0+)?\)$/.test(c || '');
@@ -53,6 +56,7 @@ async function open(app, theme = 'flux', w = 1366, h = 768) {
   await app.reload();
   await app.waitFor("!!document.querySelector('.forward-only-editor') && !!document.querySelector('[data-reorg-rail]') && !!document.querySelector('.reorg-top')", { label: `the page (${theme})`, timeout: 20000 }).catch(() => {});
   await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 }).catch(() => {});
+  await wear(theme, (js) => app.evalJs(js));
   await sleep(1500);
   await app.mouseMove(Math.round(w / 2), 420); await sleep(400);
 }
@@ -83,8 +87,9 @@ await withHarness(async (app) => {
   ok('F5 Arbor still counts "Section 1 of 2"', arbor.trim() === 'Section 1 of 2', arbor);
 });
 
+ok('THEME every page this file opened wore the theme it had set', worn.length > 0 && worn.every(([set, wears]) => set === wears), { opened: worn.length, wrong: worn.filter(([set, wears]) => set !== wears).slice(0, 4) });
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : '\n     ' + String(c.detail).slice(0, 1500)}`);
-const EXPECTED = 5;   // F1, F2, F4, F5, F6 (F3 went with A3)
+const EXPECTED = 6;   // F1, F2, F4, F5, F6 (F3 went with A3), and THEME
 const pass = checks.length === EXPECTED && checks.every((c) => c.pass);
 console.log(pass ? `\nFLUX-DEC2-CHROME VERIFY: PASS (${checks.length} checks)` : `\nFLUX-DEC2-CHROME VERIFY: FAIL - ${checks.filter((c) => !c.pass).length}/${checks.length} failed${checks.length === EXPECTED ? '' : ` (expected ${EXPECTED} checks)`}`);
 process.exit(pass ? 0 : 1);

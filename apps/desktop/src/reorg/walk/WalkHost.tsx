@@ -44,20 +44,14 @@ function WalkChip({ pageId, onOpen }: { pageId: string; onOpen: () => void }) {
           const r = tab.getBoundingClientRect();
           if (r.width > 0 && r.top < top + height && r.bottom > top && r.left < left + width && r.right > left && getComputedStyle(tab).visibility !== 'hidden') left = Math.round(r.right) + 8;
         }
-        // in Flux the top row's modes stand beside the crumb, over this place (Nick, Dec 2: A3): the chip steps past the row's controls too (left to right, as the page lists them); with no room left, under the row
-        let under = top;
-        for (const el of flux ? document.querySelectorAll('.reorg-top-names, .reorg-top .desk-mode-tab, .reorg-top .board-door, .reorg-top .page-plan-door:not([data-top-strut]), .reorg-top-search') : []) {
-          const r = el.getBoundingClientRect();
-          if (r.width > 0 && r.top < top + height && r.bottom > top && r.left < left + width && r.right > left) { left = Math.round(r.right) + 8; under = Math.max(under, Math.round(r.bottom) + 4); }
-        }
-        next = flux && left + width > window.innerWidth - 4 ? { left: Math.round(page.left), top: under } : { left, top };
+        next = { left, top };
       }
       setAt((was) => (JSON.stringify(was) === JSON.stringify(next) ? was : next));
     };
     place();
     const id = window.setInterval(place, 250);
     return () => window.clearInterval(id);
-  }, [flux]);
+  }, []);
   if (!label || !at) return null;
   const [n, total, title] = label.split('\u0001');
   const num = (v: string) => (flux ? v.padStart(2, '0') : v);
