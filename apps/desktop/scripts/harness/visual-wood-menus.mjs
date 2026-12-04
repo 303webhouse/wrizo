@@ -31,8 +31,8 @@ const EDGE = { day: 'rgb(179, 107, 11)', night: BRASS };
 const LETTERS = 'rgb(43, 26, 12)';
 const CLOTH = { 'wz-sliver-tab-text': 'rgb(86, 99, 46)', 'wz-sliver-tab-parts': 'rgb(127, 160, 188)', 'wz-sliver-tab-ink': 'rgb(168, 57, 47)', 'wz-tutor-tab-tutor': 'rgb(86, 99, 46)', 'wz-tutor-tab-links': 'rgb(127, 160, 188)', 'wz-tutor-tab-plan': 'rgb(168, 57, 47)' };
 const MENUS = [
-  { name: 'Front', n: [1, 2, 3], grip: '.wz-sliver-grip', row: '.arbor2-c2--left', slide: '.wz-drawer-slide--left', other: '#wz-sliver-tab-parts' },
-  { name: 'Back', n: [4, 5, 6], grip: '.wz-tutor-grip', row: '.arbor2-c2--right', slide: '.wz-tutor-panel .wz-drawer-slide--right', other: '#wz-tutor-tab-links' },
+  { name: 'Front', n: [1, 2, 3], grip: '.wz-sliver-grip', row: '.arbor2-c2--left', slide: '.wz-drawer-slide--left' },
+  { name: 'Back', n: [4, 5, 6], grip: '.wz-tutor-grip', row: '.arbor2-c2--right', slide: '.wz-tutor-panel .wz-drawer-slide--right' },
 ];
 // what each tab of a menu wears: its fill is the layer laid over it when there is one, and its edge is what shows round that layer
 const tabs = (app, row) => app.evalJs(`(() => [...document.querySelectorAll('${row} .wz-drawer-tab')].map((t) => { const s = getComputedStyle(t), b = getComputedStyle(t, '::before'); const layer = !(b.content === 'none' || b.content === 'normal') && b.position === 'absolute';
@@ -76,7 +76,9 @@ await withHarness(async (app) => {
       const was = first.find((t) => t.on);
       ok(`M${a} [${room}] ${menu.name}: the open tab is flat brass with dark lettering${room === 'day' ? ', edged in burnished brass' : ''}`, first.length === 3 && brassTab(was, room), first);
       const shadow = await frame(app, menu.slide);
-      await press(menu.other, 1400);
+      // DRIVER FIX (the first green: the Back menu opens on a tab of its own choosing, and the one named here was already open): press one that is not open
+      const other = first.find((t) => !t.on);
+      if (other) await press(`#${other.id}`, 1400);
       await app.mouseMove(700, 420); await sleep(500);
       const then = await tabs(app, menu.row);
       const now = then.find((t) => t.on);
