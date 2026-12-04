@@ -3,9 +3,9 @@
 //   L1  Storyboard: twelve frame Sheets in three rows of four, each with a card that paints the grey prompt and holds no text
 //   L2  Thumbnail, 24: eight to a row, every Sheet wide enough to see, the prompt whole inside its card, no card over another, on screen
 //   L3  a real pointer opens a Sheet: its empty notes show the same grey prompt, readable, in Arbor, Flux and Machina
-//   L4  her first word takes the prompt away and is the only thing saved as hers; closed, the other cards are all still there with their prompts
+//   L4  her first word takes the prompt away (these cards have no title line) and is the only thing saved as hers; emptied, the prompt is back; closed, the other cards keep theirs
 //   L5  Comic Pages: an opened Sheet's notes show no prompt
-//   L6  Map: the arrow, the N and the scale line are drawn on the Board where she sees them, and the card beside the line paints its prompt
+//   L6  Map: at 1366, the arrow, the N, the scale line and its card all stand inside the Board's own frame, unscrolled, and are drawn; the card paints its prompt
 //   R   every press landed on a control she can see and reach
 // Run: node scripts/harness/visual-presets.mjs   (from apps/desktop; dist-web built)
 import fs from 'node:fs';
@@ -105,19 +105,29 @@ await withHarness(async (app) => {
     opened.push({ theme, worn, ...(await notes()) });
     if (theme !== 'machina') { await press('.wz-sheet-pop .board-popup-done'); await sleep(700); }
   }
-  ok("L3 an opened Sheet's empty notes show its card's grey prompt, readable, in the three themes", opened.length === 3 && opened.every((o) => o.worn === o.theme && o.painted === ASK && o.empty === 'true' && o.text === '' && o.seen && o.ratio >= 4.5), opened);
+  ok("L3 an opened Sheet's empty notes show its card's grey prompt, readable, in the three themes", opened.length === 3 && opened.every((o) => o.worn === o.theme && o.painted.includes(ASK) && o.empty === 'true' && o.text === '' && o.seen && o.ratio >= 4.5), opened);
 
   await run(app, "document.querySelector('.wz-sheet-notes .board-popup-editor')?.focus();");
   await app.type('Kettle');
   await sleep(900);
   const typed = await notes();
+  // emptied with her own keys, the question is back; then her word again
+  const key = async (type, k, code, vk, modifiers = 0, commands) => app.cdp('Input.dispatchKeyEvent', { type, key: k, code, windowsVirtualKeyCode: vk, modifiers, ...(commands ? { commands } : {}) });
+  await key('keyDown', 'a', 'KeyA', 65, 2, ['selectAll']);
+  await key('keyUp', 'a', 'KeyA', 65, 2);
+  await key('keyDown', 'Backspace', 'Backspace', 8);
+  await key('keyUp', 'Backspace', 'Backspace', 8);
+  await sleep(700);
+  const emptied = await notes();
+  await app.type('Kettle');
+  await sleep(900);
   await press('.wz-sheet-pop .board-popup-done');
   await sleep(900);
   const after = await entry('vps');
   const live = after.boxes.filter((b) => !b.deletedAt && !b.purgedAt);
   const mine = live.find((b) => b.kind === 'text' && b.text === 'Kettle');
   const shown = (await cards()).filter((c) => !c.sheet);
-  ok('L4 her first word takes the prompt away and is all that is saved as hers; the other cards stand with their prompts', !!typed && typed.painted === '' && typed.text === 'Kettle' && live.length === 24 && !!mine && mine.prompt === ASK && live.filter((b) => b.kind === 'text' && b.text === '').length === 11 && shown.filter((c) => c.painted === ASK).length === 11, { typed, saved: live.length, mine: mine && mine.text, prompted: shown.filter((c) => c.painted === ASK).length });
+  ok('L4 her first word takes the prompt away and is all that is saved as hers; emptied, it is back; the other cards stand with their prompts', !!typed && typed.painted === '' && typed.text === 'Kettle' && !!emptied && emptied.text === '' && emptied.painted.includes(ASK) && live.length === 24 && !!mine && mine.prompt === ASK && live.filter((b) => b.kind === 'text' && b.text === '').length === 11 && shown.filter((c) => c.painted === ASK).length === 11, { typed, emptied, saved: live.length, mine: mine && mine.text, prompted: shown.filter((c) => c.painted === ASK).length });
 
   await open('machina', 'vpc');
   const comic = (pieces.vpc.boxes.find((b) => b.sheet) || {}).id;
@@ -131,12 +141,15 @@ await withHarness(async (app) => {
   await open('machina', 'vpm');
   const marks = pieces.vpm.strokes.map((q) => q.shape).filter(Boolean);
   // ink where each line's middle is, read off the Board's own ink canvas at the point she looks at
-  const drawn = await run(app, `const sheet = document.querySelector('.wz-board-ink-sheet'); if (!sheet) return null; const box = sheet.getBoundingClientRect();
+  const drawn = await run(app, `const sheet = document.querySelector('.wz-board-ink-sheet'), wrap = document.querySelector('.board-canvas-wrap'); if (!sheet || !wrap) return null; const box = sheet.getBoundingClientRect(), f = wrap.getBoundingClientRect();
+    const inFrame = (x, y) => x > f.left && x < f.right && y > f.top && y < Math.min(f.bottom, innerHeight);
     return ${JSON.stringify(marks)}.map(({ a, b }) => { const x = box.left + (a.x + b.x) / 2 * box.width, y = box.top + (a.y + b.y) / 2 * box.width; let best = 0;
       for (const cv of sheet.querySelectorAll('canvas')) { const r = cv.getBoundingClientRect(); if (x < r.left || x > r.right || y < r.top || y > r.bottom) continue; const g = cv.getContext('2d'); if (!g) continue; const d = g.getImageData(Math.round((x - r.left) * cv.width / r.width) - 2, Math.round((y - r.top) * cv.height / r.height) - 2, 5, 5).data; for (let i = 3; i < d.length; i += 4) best = Math.max(best, d[i]); }
-      return { seen: x > 0 && x < innerWidth && y > 0 && y < innerHeight, alpha: best }; });`);
+      const at = (q) => inFrame(box.left + q.x * box.width, box.top + q.y * box.width);
+      return { seen: wrap.scrollTop === 0 && at(a) && at(b), alpha: best }; });`);
   const m = await cards();
-  ok('L6 Map: the arrow, the N and the scale line are drawn where she sees them, and the card beside the line paints its prompt', marks.length === 5 && !!drawn && drawn.every((d) => d.seen && d.alpha > 60) && m.length === 1 && m[0].painted === FAR && m[0].text === '' && !m[0].clipped, { drawn, card: m[0] });
+  const whole = await run(app, "const f = document.querySelector('.board-canvas-wrap').getBoundingClientRect(); const r = document.querySelector('.board-canvas .board-box').getBoundingClientRect(); return r.top >= f.top && r.bottom <= Math.min(f.bottom, innerHeight) && r.left >= f.left && r.right <= f.right;");
+  ok('L6 Map: the arrow, the N, the scale line and its card stand inside the Board as it opens, drawn, the card painting its prompt', marks.length === 5 && !!drawn && drawn.every((d) => d.seen && d.alpha > 60) && m.length === 1 && whole && m[0].painted === FAR && m[0].text === '' && !m[0].clipped, { drawn, whole, card: m[0] });
   ok('R every press landed on a control she can see and reach', unreached.length === 0, unreached);
 });
 

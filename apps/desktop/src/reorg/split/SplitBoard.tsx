@@ -6,7 +6,7 @@ import { liveBoxes } from '../../store/boxTombstones';
 import { withCardText } from '../../store/textMarks';
 import { homeViewOf, kindOf, viewsOf, type BoardView } from '../../store/boardKind';
 import { cardTypeStyle, ensureFaceLoaded } from '../../store/fontRoster';
-import { promptToShow } from '../../store/guided';
+import { greyToShow, promptToShow } from '../../store/guided';
 import { registerFlush } from '../../store/flushRegistry';
 import { requestDelete } from '../../store/deleteGate';
 import {
@@ -412,7 +412,7 @@ export function SplitBoard({ entry }: { entry: JournalEntry }) {
                   {box.kind === 'ink' ? <BoardInkBox box={box} pageWidthPx={W} />
                     : box.kind === 'page-pin' ? <BoardPinBox box={box} />
                     : <BoardTextBox boxId={box.id} initialText={box.text ?? ''} textMarks={box.textMarks} file={box.file} measureRef={noop} sourceEntryId={box.sourceEntryId}
-                        typeStyle={cardTypeStyle(box.fontFace, box.fontSize)} prompt={promptToShow(box)} />}
+                        typeStyle={cardTypeStyle(box.fontFace, box.fontSize)} prompt={greyToShow(box)} />}
                   {editable && selected === box.id && box.kind === 'text' && !box.groupId && !(fresh && fresh.id === box.id) && <div className="wz-split-handle" data-split-resize="" aria-hidden="true" />}
                 </div>
               ))}
@@ -428,7 +428,7 @@ export function SplitBoard({ entry }: { entry: JournalEntry }) {
         </div>
       )}
       {popupBox && view === 'open' && (
-        <BoardCardPopup key={popupBox.id} scoped initialText={popupBox.text ?? ''} prompt={promptToShow({ ...popupBox, text: '' }) ?? undefined}
+        <BoardCardPopup key={popupBox.id} scoped initialText={popupBox.text ?? ''} prompt={promptToShow({ ...popupBox, text: '' }) ?? undefined} whole={!popupBox.deckStep}
           fontFace={popupBox.fontFace} fontSize={popupBox.fontSize}
           onCommit={(text) => popupRef.current.onText(popupBox.id, text)}
           onType={(patch) => popupRef.current.onType(popupBox.id, patch)}

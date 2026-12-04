@@ -172,7 +172,7 @@ export function SheetPopup({ shape, strokes, historyKey, onStrokes, pen, onPick,
           {/* the notes stay mounted while her words are open, so they keep their place and their Undo */}
           <div className="wz-sheet-notes" style={{ width: w * k }} hidden={!!words}>
             <span className="eyebrow">{t('inkSheetNotes')}</span>
-            <BoardCardPopup inline initialText={firstNotes} prompt={hint} onCommit={onNotes} onClose={close} onType={onType} />
+            <BoardCardPopup inline initialText={firstNotes} prompt={hint} whole onCommit={onNotes} onClose={close} onType={onType} />
           </div>
           {words && (
             <div className="wz-sheet-notes wz-sheet-words" style={{ width: w * k }}>

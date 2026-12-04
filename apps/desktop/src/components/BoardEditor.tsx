@@ -65,7 +65,7 @@ import { kindOf, homeViewOf, isDeck, withHomeView, doorHome, type BoardView } fr
 import { addPlacement, viewsFor, walkOrder, setWalkPos } from '../store/walk';
 import { useTheme } from '../store/theme';
 import { getNotebookPages } from '../store/persistence';
-import { promptToShow, bodyIsEmpty, pagesOfPlace, kindled, isLit, withLit } from '../store/guided';
+import { greyToShow, bodyIsEmpty, pagesOfPlace, kindled, isLit, withLit } from '../store/guided';
 import { fitDealtRows } from '../decks/rowFit';
 import { CARD_H } from '../decks/layout';
 import { DeckGaps } from './DeckGaps';
@@ -1293,7 +1293,7 @@ export function BoardEditor({ id }: { id: string }) {
                   measureRef={measureRef}
                   sourceEntryId={box.sourceEntryId}
                   typeStyle={cardTypeStyle(box.fontFace, box.fontSize)}
-                  prompt={promptToShow(box)}
+                  prompt={greyToShow(box)}
                 />
               )}
               {/* W3 / W11a - the step's "?" at its title's end (components/StepHelp.tsx): only on a card DEALT from a Tier 1 deck (deckStep), never on a ported mirror. */}
@@ -1482,6 +1482,7 @@ export function BoardEditor({ id }: { id: string }) {
         <BoardCardPopup
           initialText={popupBox.text ?? ''}
           prompt={popupBox.kind === 'text' && !popupBox.sourceEntryId ? popupBox.prompt : undefined}
+          whole={!popupBox.deckStep}
           onCommit={text => commitText(popupBox.id, text)}
           fontFace={popupBox.fontFace}
           fontSize={popupBox.fontSize}
@@ -1640,6 +1641,7 @@ export function BoardEditor({ id }: { id: string }) {
           autoFocus
           initialText={box.text ?? ''}
           prompt={box.kind === 'text' && !box.sourceEntryId ? box.prompt : undefined}
+          whole={!box.deckStep}
           onCommit={text => commitText(box.id, text)}
           onClose={() => undefined}
           fontFace={box.fontFace}
