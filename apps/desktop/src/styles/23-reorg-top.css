@@ -110,10 +110,10 @@
 /* a row draws inside its own box (POLISH's reading, Actions 44870378376: in the Sliver at 1920 the word count, which did not give way, ran past
    the row's edge and under the link badge, and the row, being position:relative, took the badge's press). The rows there are 90 to 125px
    (Actions 44871259589), too narrow for the number, the tag, the name and the count: the NAME keeps the room (its ellipsis) and the count
-   steps out of the drawn row below 180px, still read with the row by a screen reader (visually hidden, not display:none). Above that, both
-   give way together, each with its ellipsis. Nothing is ever painted past the row's edge. */
+   steps out of the drawn row below 180px, still read with the row by a screen reader (visually hidden, not display:none). Above that, the NAME
+   gives way and the count stays whole (Fable, Dec 3, 7:12 pm: it read "10 …"). Nothing is ever painted past the row's edge. */
 [data-theme='machina'] .reorg-parts-list > li > .reorg-parts-row{ overflow:hidden; container:reorg-part-row / inline-size; }
-[data-theme='machina'] .reorg-parts-list > li > .reorg-parts-row .reorg-parts-words{ flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+[data-theme='machina'] .reorg-parts-list > li > .reorg-parts-row .reorg-parts-words{ flex:0 0 auto; white-space:nowrap; }
 @container reorg-part-row (max-width: 179.98px){
   [data-theme='machina'] .reorg-parts-list > li > .reorg-parts-row .reorg-parts-words{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 }
