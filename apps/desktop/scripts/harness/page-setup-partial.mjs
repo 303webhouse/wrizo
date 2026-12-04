@@ -78,10 +78,11 @@ try { await withHarness(async (app) => {
   for (const [theme, name] of [['plateau', 'Arbor'], ['flux', 'Flux']]) {
     await open(theme, `ps-${theme}`);
     const g = await frontOpen();
+    const sec = await press("document.querySelector('#wz-sliver-tab-parts')", 'the SECTIONS tab');
     const kind = await press("[...document.querySelectorAll('[data-doc-kind]')].find((e) => e.getClientRects().length)", 'the kind button');
     const item = await press("document.querySelector('[data-doc-menu-item=\"setup\"]')", 'Page Setup');
     const s = await state();
-    ok(`P4 [${name}]: the kind button's Page Setup stands and reads 1.6 and Normal, nothing thrown`, reads(s, theme), J({ g, kind, item, ...s }));
+    ok(`P4 [${name}]: the kind button's Page Setup stands and reads 1.6 and Normal, nothing thrown`, reads(s, theme), J({ g, sec, kind, item, ...s }));
   }
 
   // P5: the sheet of a partly written Page is dressed in the fallback's measures, not left with a line height of "undefined" (which the browser drops)
