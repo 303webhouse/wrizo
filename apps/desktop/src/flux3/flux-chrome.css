@@ -102,5 +102,7 @@
 :root[data-flux3][data-theme='flux'] .wz-drawer-tab{ position:relative; z-index:1; background:#04141A; border:1px solid var(--f3-box-edge); border-left-width:2px; }
 :root[data-flux3][data-theme='flux'] .wz-drawer-tab[data-on='true']{ color:var(--text-hi); background:#04141A; border-left-color:var(--orange); }
 :root[data-flux3][data-theme='flux'] .wz-drawer-tab:focus-visible{ outline:1px solid var(--line-active); outline-offset:1px; }
+/* a Board's "?" beside the tabs is filled like them, so the wiring line behind the row does not strike through it (Dec 4) */
+:root[data-flux3][data-theme='flux'] .desk-frame-tutor-panel-anchor--board .wz-drawer-tabnotes .wz-help{ position:relative; z-index:1; background:#04141A; }
 /* a chosen row in a menu: one orange line on its left, never an underline */
 :root[data-flux3][data-theme='flux'] .reorg-dockind-sub > button:is([aria-checked='true'], [aria-pressed='true']){ text-decoration:none; box-shadow:inset 2px 0 0 var(--orange); }
