@@ -1,5 +1,6 @@
 import { withoutFontMarks } from './markRuns';
 import { wordsOnly } from '../reorg/footnotes';
+import { seOff } from './seProbe';
 
 // the ONE word counter: text is read through withoutFontMarks first (a span's inner space would count); the server counts the same way (polish10-wordcount.mjs holds them equal) [wordCount §1]
 // a footnote's marker and its note line are not her words (Nick, Nov 21): wordsOnly leaves them out, and the server's twin does the same
@@ -8,6 +9,7 @@ let lastText: string | null = null;
 let lastCount = 0;
 export function wordCount(text: string): number {
   if (text === lastText) return lastCount;
+  if (lastText !== null && seOff('words')) return lastCount;
   const t = wordsOnly(withoutFontMarks(text ?? '')).trim();
   const n = t ? t.split(/\s+/).length : 0;
   lastText = text;

@@ -3,6 +3,7 @@ import { ProgressBar, useGoalProgress, WORD_GOAL } from './WritingIncentives';
 import { RhizomeField } from './RhizomeField';
 import { GlitchMeter } from './GlitchMeter';
 import { RunStrip, useRunStripActive } from './RunStrip';
+import { seOff } from '../store/seProbe';
 import { PageCount } from './PageCount';
 import { PlainTracker } from './PlainTracker';
 // the flourish spec: the "mode on" notice (§2, every theme) and Flux's GLITCH switch beside the page count (§4.1)
@@ -51,6 +52,7 @@ export function DeskInstrument({ unitCount, text, seedKey, paperRef, glitch = fa
   // Flux's footer and its "+" belong to a writing page, where FluxDoc draws the box the + opens
   const footId = FLUX3 && glitch && laneTheme === 'flux' ? seedKey : null;
   const plus = footId ? <FluxFootPlus entryId={footId} /> : undefined;
+  if (seOff('meters')) return null;
   if (quiet) {
     return (
       <>

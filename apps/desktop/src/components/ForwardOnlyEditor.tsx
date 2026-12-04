@@ -13,6 +13,7 @@ import { classifyEditKind, createTextUndoStack, registerUndoStack, takeCarriedUn
 import { placeCaret } from '../store/hiddenMarksDom';
 import { openCaret, revealCaret } from '../store/caretInView';
 import { planHost, runElementHtml, type RunHtml } from './freeWriteHost';
+import { seOff } from '../store/seProbe';
 import { rowsVerticalKey, clearVerticalGoal } from '../store/rowsVertical';
 import { CARET_PLACED } from '../store/caretPlaced';
 import { escapeTyped } from '../store/hiddenMarks';
@@ -151,7 +152,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
   const forwardLockRef = useRef(forwardLock);
   forwardLockRef.current = forwardLock;
 
-  const emit = () => onChangeRef.current(derivedText(contentRef.current) + wordRef.current);
+  const emit = () => { if (!seOff('page')) onChangeRef.current(derivedText(contentRef.current) + wordRef.current); };
   const changed = () => { force(); emit(); };
 
   // Any forward keystroke resets the backspace runway and clears the nudge.
@@ -315,7 +316,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
       // attached takes today's whole rewrite.
       const redecorate = (plain: string, caret: number | null) => {
         if (!writeRows(el, plain, caret)) decorateEditorFor(el, plain, caret, setPlainOffset);
-        if (caret !== null) { placeCaret(el, caret); revealCaret(el); }   // #64: a caret the app places is brought into view
+        if (caret !== null) { placeCaret(el, caret); if (!seOff('reveal')) revealCaret(el); }   // #64: a caret the app places is brought into view
       };
       // A native edit is read from the rows it touched (lineRows.readNativeEdit); today's whole-page innerText read is the fallback.
       const readNative = (keepHint = false) => readNativeEdit(el, { keepHint }) ?? readEditorPlainText(el.innerText, getPlainOffset(el));
@@ -346,14 +347,14 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
           if (wasRange) kind = 'atomic';
         }
         if (repaired) redecorate(plain, caret);
-        onChangeRef.current(plain);
+        if (!seOff('page')) onChangeRef.current(plain);
         onForwardRef.current?.();
         if (composingDraft) return; // FX6 S1 — composed text records as ONE atomic step, at compositionend below
         // FX5 S7 — the em dash (Word convention): "--word " -> "—word ",
         // via a SEPARATE execCommand substitution (store/emDash.ts) so
         // undo reverts it as its own step, distinct from the keystroke
         // that triggered it.
-        const trigger = justTypedSpace ? findEmDashTrigger(plain, caret) : null;
+        const trigger = justTypedSpace && !seOff('emdash') ? findEmDashTrigger(plain, caret) : null;
         justTypedSpace = false;
         if (trigger) {
           applyingEmDash = true;
@@ -370,7 +371,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
             // intact), never a bigger chunk of the preceding typing, and
             // never a double-undo seam (see store/textUndo.ts's own header
             // comment for the full reasoning).
-            undoStack.record({ text: plain, caret }, 'boundary');
+            if (!seOff('undo')) undoStack.record({ text: plain, caret }, 'boundary');
             const after = readNative();
             onChangeRef.current(after.plain);
             // FX5 S7 — found live, not assumed: execCommand('insertText',
@@ -387,12 +388,12 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
             // collapsed to exactly one em-dash character, so the original
             // caret simply shifts left by (hyphen count - 1).
             const afterCaret = caret - (trigger.end - trigger.start) + 1;
-            undoStack.record({ text: after.plain, caret: afterCaret }, 'atomic');
+            if (!seOff('undo')) undoStack.record({ text: after.plain, caret: afterCaret }, 'atomic');
             redecorate(after.plain, afterCaret);
             return;
           }
         }
-        undoStack.record({ text: plain, caret }, kind);
+        if (!seOff('undo')) undoStack.record({ text: plain, caret }, kind);
         redecorate(plain, caret);
       };
       // FX6 S1 — the real undo/redo keybindings: Ctrl/Cmd+Z (undo),
@@ -515,7 +516,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
       // ITEM 211 rule 1 — the same signal snaps a collapsed caret off the hidden marks (and a click keeps the side of a run's closing
       // marks it landed on): the controller owns it, and its own pointer listeners.
       const onSelectionReveal = () => {
-        if (composingDraft || applyingEmDash) return;
+        if (composingDraft || applyingEmDash || seOff('selrev')) return;
         marks.selectionChange();
         // the rows re-decorate only the row the caret left and the row it entered; today's whole-page reveal never runs over rows
         if (rowsFor(el)) revealRowsAtCaret(el);
@@ -752,6 +753,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
     if (!sel) return;
     // #33: the writer moved the caret and it is still a valid one inside the host - leave it
     if (writerMovedRef.current && sel.rangeCount > 0 && sel.anchorNode && sel.anchorNode.isConnected && el.contains(sel.anchorNode)) return;
+    if (seOff('caret')) return;
     // Collapse to the end of the host (the live insertion point). The only
     // non-flow children (placeholder, nudge) are absolutely positioned and
     // rendered BEFORE the runs, so the last in-flow node is always the editable
@@ -826,7 +828,17 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
   const freeHtml = useMemo(() => (freeEdit ? decorateMarkdownForCard(initialText, null) : ''), [freeEdit, initialText]);
   // THE RUNS' HTML AS PARTS (bug #110 / #101): each committed run's inner html and whether it is struck; the committed string is these, wrapped and joined. Kept as parts so a word added at the end of the last run can be
   // appended to the host (freeWriteHost.ts) instead of the whole page being written again.
-  const runsHtml = useMemo<RunHtml[]>(() => (freeEdit || content.length === 0 ? [] : content.map((run) => ({ struck: run.struck, inner: run.struck ? typedHtml(run.text) : decorateMarkdownForCard(run.text, null) }))), [freeEdit, content]);
+  const seLast = useRef<{ text: string; inner: string }[]>([]);
+  const runsHtml = useMemo<RunHtml[]>(() => (freeEdit || content.length === 0 ? [] : content.map((run, i) => {
+    if (run.struck) return { struck: true, inner: typedHtml(run.text) };
+    const was = seLast.current[i];
+    let inner: string;
+    if (was && was.text === run.text && seOff('decorate')) inner = was.inner;
+    else if (was && run.text.startsWith(was.text) && seOff('decorate')) inner = was.inner + typedHtml(run.text.slice(was.text.length));
+    else inner = decorateMarkdownForCard(run.text, null);
+    seLast.current[i] = { text: run.text, inner };
+    return { struck: false, inner };
+  })), [freeEdit, content]);
   const committedHtml = useMemo(() => runsHtml.map(runElementHtml).join(''), [runsHtml]);
   const html = freeEdit
     // ITEM 122 — first paint collapses its markers too, with a NULL caret:
@@ -869,7 +881,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
     const wordEl = host.lastElementChild && host.lastElementChild.classList.contains('fo-word') ? host.lastElementChild : null;
     const lastRunEl = wordEl && wordEl.previousElementSibling && wordEl.previousElementSibling.classList.contains('fo-run') ? wordEl.previousElementSibling : null;
     if (plan.kind === 'same') { writtenRuns.current = runsHtml; return; }
-    if (plan.kind === 'tail' && wordEl && lastRunEl) { lastRunEl.insertAdjacentHTML('beforeend', plan.suffix); writtenRuns.current = runsHtml; return; }
+    if (plan.kind === 'tail' && wordEl && lastRunEl) { if (!seOff('append')) lastRunEl.insertAdjacentHTML('beforeend', plan.suffix); writtenRuns.current = runsHtml; return; }
     if (plan.kind === 'newrun' && wordEl) { wordEl.insertAdjacentHTML('beforebegin', runElementHtml(plan.run)); writtenRuns.current = runsHtml; return; }
     host.innerHTML = html;
     writtenRuns.current = runsHtml;

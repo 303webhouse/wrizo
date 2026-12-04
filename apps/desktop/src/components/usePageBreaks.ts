@@ -12,6 +12,7 @@ import { pageAt, setPageBreaks, clearPageBreaks, getPageBreaks } from '../store/
 import { LetterPage, chainKey, cleanCaret, cleanText, docSections, liveChain, pagesOfText } from '../store/pageMeasure';
 import { clearMarks, drawMarks } from '../store/pageMarks';
 import { rowsFor, lineOf } from '../store/lineRows';
+import { seOff } from '../store/seProbe';
 
 const PAUSE_MS = 400;
 const SLICE_ROWS = 50;
@@ -116,6 +117,7 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
     };
 
     const onChange = () => {
+      if (seOff('breaks')) return;
       clearTimeout(pauseT);
       pauseT = window.setTimeout(settle, PAUSE_MS);
       if (!raf && Date.now() - lastKeyAt < 200) raf = requestAnimationFrame(onKeyFrame);
@@ -123,6 +125,7 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
     const onKey = () => { lastKeyAt = Date.now(); };
     // a caret move alone changes only the count's page: arithmetic on the list, no layout
     const onSel = () => {
+      if (seOff('breaks')) return;
       clearTimeout(selT);
       selT = window.setTimeout(() => {
         // while she types the caret moves with every key: the pause publishes the count with the marks (they move together)

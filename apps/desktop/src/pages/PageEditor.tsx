@@ -104,6 +104,7 @@ import { countLineEquivalents } from '../store/lineEquivalents';
 import { registerFlush } from '../store/flushRegistry';
 import { celebrateReturnChip } from '../store/deckRewards';
 import { wordCount } from '../store/wordCount';
+import { seOff } from '../store/seProbe';
 import { useFirstRunGate, FIRST_RUN_WORD_TARGET } from './pageEditor/useFirstRunGate';
 import { usePageTypewriter } from './pageEditor/usePageTypewriter';
 import { usePageAutosave } from './pageEditor/usePageAutosave';
@@ -455,7 +456,7 @@ function PageEditorView({ id }: { id: string }) {
     };
     const recompute = () => {
       const el = editorRef.current;
-      if (!el) return;
+      if (!el || seOff('toolbar')) return;
       const offset = getCaretOffset(el);
       const plain = editorPlainText(el);   // TYPING-LATENCY: the rows' shadow text (today's innerText read when it cannot be trusted)
       const lit = offset == null ? { bold: false, italic: false, underline: false, strike: false, sup: false, sub: false } : marksAt(plain, offset);
