@@ -84,7 +84,7 @@
 /* ARBOR-KEYFLIP: a ::highlight() rule has a universal subject, so one with a root-attribute ancestor in front of it made the whole document depend on the root's attributes and the first key restyled 895 of ~1930 elements. The honey rides custom properties on the root itself and the two ::highlight() rules are BARE (no ancestor): a theme with its own scoped rule (Machina, Flux) wins by specificity, and where nothing sets the properties the highlight is transparent, as before. reorg-arbor-no-stage-has-unit.mjs (HL) holds it. */
 /* the page follows the PAGE TONE (the paper's own colour): Arbor's deep olive on the cream page, the brass honey on the dark page; the find she is on wears the heavier line (23-reorg-top.css) */
 :root[data-arbor2][data-theme='plateau']{ --wz-search-hl:#3A4322; --wz-search-hl-ink:#F6F1E4; --wz-search-hl-cur:#3A4322; --wz-search-hl-cur-ink:#F6F1E4; --wz-search-edge:#241912; }
-:root[data-arbor2][data-theme='plateau'][data-page='dark']{ --wz-search-hl:#C9A46B; --wz-search-hl-ink:#241912; --wz-search-hl-cur:#C9A46B; --wz-search-hl-cur-ink:#241912; --wz-search-edge:#F6F1E4; }
+:root[data-arbor2][data-theme='plateau'][data-page='dark']{ --wz-search-hl:#C9A46B; --wz-search-hl-ink:#000000; --wz-search-hl-cur:#C9A46B; --wz-search-hl-cur-ink:#000000; --wz-search-edge:#F6F1E4; }
 ::highlight(wz-search){ background-color:var(--wz-search-hl, transparent); }
 ::highlight(wz-search-cur){ background-color:var(--wz-search-hl-cur, transparent); }
 
