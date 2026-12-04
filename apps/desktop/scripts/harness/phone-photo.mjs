@@ -10,6 +10,7 @@
 //   PHOTO-CARD   it is one Card on the Board she picked: her words the caption, `file` naming that picture
 //   PHOTO-ALONE  a photo with no words sends; a PNG goes up as a JPEG too
 //   PHOTO-BAD    a file that cannot be drawn is not sent, and she is told
+//   PHOTO-FULL   (Fable, Dec 3, 7:40 pm: her words for it) with her storage full it is not sent, nothing waits, and she is told: "Your storage is full, so the photo was not sent."
 //   PHOTO-WAIT   with no signal it waits with its mark; later the picture goes up before its Card does
 //   PHOTO-SHOWS  the phone draws it on the Board and on the Card
 //   PHOTO-GONE   its Board deleted before it arrives: it goes to her Mobile Board, and no Page is made
@@ -41,6 +42,7 @@ const NAMES = {
   card: 'PHOTO-CARD it is one Card on the Board she picked: her words the caption, `file` naming that picture',
   alone: 'PHOTO-ALONE a photo with no words sends, and a PNG goes up as a JPEG',
   bad: 'PHOTO-BAD a file that cannot be drawn is not sent, and she is told',
+  full: 'PHOTO-FULL with her storage full it is not sent, nothing waits, and she is told in those words',
   wait: 'PHOTO-WAIT with no signal it waits with its mark, and the picture goes up before its Card',
   shows: 'PHOTO-SHOWS the phone draws it on the Board and on the Card',
   gone: 'PHOTO-GONE its Board deleted before it arrives: it goes to her Mobile Board, and no Page is made',
@@ -56,7 +58,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ---- the stand-in account and file store -------------------------------------------------------------------------------------------------------------------
 const COLLECTIONS = ['projects', 'storyPlans', 'sessions', 'drafts', 'journalEntries', 'drawers'];
-const A = { offline: false, tick: 0, rows: Object.fromEntries(COLLECTIONS.map((c) => [c, new Map()])), files: new Map(), removed: [], log: [], stall: false, held: [] };
+const A = { offline: false, tick: 0, rows: Object.fromEntries(COLLECTIONS.map((c) => [c, new Map()])), files: new Map(), removed: [], log: [], stall: false, full: false, held: [] };
 const stamp = () => new Date(Date.now() + (A.tick++ % 50)).toISOString();
 const put = (coll, row) => A.rows[coll].set(row.id, { row: JSON.parse(JSON.stringify(row)), at: stamp() });
 const rows = (coll) => [...A.rows[coll].values()].map((v) => v.row);
@@ -97,6 +99,7 @@ function serve() {
     if (p.startsWith('/api/file/')) {
       const id = p.slice('/api/file/'.length);
       if (req.method === 'PUT' && A.stall) { A.held.push(res); return; }   // the upload that never finishes
+      if (req.method === 'PUT' && A.full) return send(res, 507, { error: 'full' });
       if (req.method === 'PUT') { A.files.set(id, raw); A.log.push(['file', `file:${id}`]); return send(res, 201, { id }); }
       if (req.method === 'DELETE') { A.removed.push(id); return send(res, 200, { deleted: A.files.delete(id) ? 1 : 0 }); }
       const have = A.files.get(id);
@@ -264,6 +267,20 @@ try {
     ok('bad', told.alert.includes('not sent') && !told.preview && told.sendOff && A.files.size === before && (await queued()).length === 0, told);
     await press('[data-sheet-back]');
 
+    // ---- her storage is full ------------------------------------------------------------------------------------------------------------------------------
+    const cardsNow = photoCards('b-wall').length;
+    A.full = true;
+    await press('[data-add-card]');
+    await choose(pictures.jpg);
+    await until(preview, 'the preview with no room', 8000);
+    await press('[data-send]');
+    await until("document.querySelector('.mc-sheet [role=\"alert\"]')", 'the line about room', 10000);
+    const room = await js("[...document.querySelectorAll('.mc-sheet [role=\"alert\"]')].map((e) => e.textContent.trim()).join(' ')");
+    await shot('3b-sheet-storage-full');
+    ok('full', room === 'Your storage is full, so the photo was not sent.' && A.files.size === before && photoCards('b-wall').length === cardsNow && (await queued()).length === 0, { room, files: A.files.size - before, queued: (await queued()).length });
+    A.full = false;
+    await press('[data-sheet-back]');
+
     // ---- no signal ----------------------------------------------------------------------------------------------------------------------------------------
     const logAt = A.log.length;
     await press('[data-add-card]');
@@ -349,6 +366,7 @@ try {
       await shot(`6-desk-${w}x${h}`);
       ok(`draws${w}`, !!at && at.drawn && Math.abs(at.shape - 4 / 3) < 0.03 && at.inside && at.whole && at.under && at.words === 'The ferry at dawn' && at.spare < 80 && at.top, at ?? cardSel);
     }
+    await app.waitFor("typeof window.wrizoCopyCardToBoard === 'function' && !!document.querySelector('.board-canvas')", { timeout: 20000, label: 'the desk, before its seams are used' });
     const fileId = first.file.slice(5);
     const copied = await js(`(() => { const c = window.wrizoCopyCardToBoard('b-wall', ${JSON.stringify(first.id)}, 'b-other'); return c ? { id: c.id, file: c.file ?? null } : null; })()`);
     await js(`window.wrizoStashDeleted('b-wall', [${JSON.stringify(first.id)}])`);
