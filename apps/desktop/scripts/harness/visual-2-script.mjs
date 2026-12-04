@@ -92,6 +92,7 @@ await withHarness(async (app) => {
     const sid = (await entry()).find((b) => b.sheet)?.id;
     // the same Sheet, closed and opened again by her double press on its card
     const reopen = async () => {
+      await run(app, "await window.__vi.instrument('text'); await window.__vi.sleep(700);");   // with the pen on, the Board's own ink lies over the card
       await run(app, `document.querySelector('.board-box[data-box-id="${sid}"]')?.scrollIntoView({ block: 'center', inline: 'center' });`);
       await sleep(400);
       await doublePress(`.board-box[data-box-id="${sid}"]`, 1500, { fy: 0.4 });
