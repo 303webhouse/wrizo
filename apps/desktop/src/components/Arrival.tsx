@@ -556,6 +556,8 @@ export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; 
                 <input ref={adultRef} type="checkbox" className="wz-adult-box" name="adult" checked={adult} aria-required="true" onChange={(e) => { setAdult(e.target.checked); if (e.target.checked && error === t('authAdultRequired')) setError(''); }} />
                 <span>{t('authAdultConfirm')}</span>
               </label>
+              {/* TRUST T4: the consent line. Both links open in a new tab, so the form she is filling in is not lost. */}
+              <p className="wz-sub wz-consent">{t('authConsentLead')} <a className="wz-link" href="#/terms" target="_blank" rel="noopener">{t('authConsentTerms')}</a> {t('authConsentAnd')} <a className="wz-link" href="#/privacy" target="_blank" rel="noopener">{t('authConsentPrivacy')}</a>.</p>
               {squeezed && error && <div className="wz-error" role="alert">{error}</div>}
               </div>
               {!squeezed && error && <div className="wz-error" role="alert">{error}</div>}

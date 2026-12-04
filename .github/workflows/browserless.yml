@@ -69,6 +69,7 @@ jobs:
             scripts/harness/hooks-order-ast.mjs \
             scripts/harness/seed-guard.mjs \
             scripts/harness/tutor-mirror.mjs \
+            scripts/harness/wrizo-guide-unit.mjs \
             scripts/harness/tutor-call-limit.mjs \
             scripts/harness/tutor-model-name.mjs \
             scripts/harness/tutor-notes-ask.mjs \
@@ -96,6 +97,12 @@ jobs:
             ../server/scripts/harness/tutor20-max-messages.mjs \
             scripts/harness/item224a-sync-integrity.mjs \
             scripts/harness/password-reset-unit.mjs \
+            ../server/scripts/harness/contact-address.mjs \
+            scripts/harness/legal-pages-unit.mjs \
+            scripts/harness/signed-out-legal-routes-unit.mjs \
+            scripts/harness/tutor-notice-unit.mjs \
+            ../server/scripts/harness/alpha-record.mjs \
+            scripts/harness/alpha-record-unit.mjs \
             scripts/harness/saved-word-unit.mjs \
             scripts/harness/how-written-unit.mjs \
             scripts/harness/flux-glow-once.mjs \

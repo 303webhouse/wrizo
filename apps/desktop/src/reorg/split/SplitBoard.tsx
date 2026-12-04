@@ -411,7 +411,7 @@ export function SplitBoard({ entry }: { entry: JournalEntry }) {
                   style={{ position: 'absolute', left: box.x * W, top: box.y * W, width: box.w * W, height: box.h * W, zIndex: box.z }}>
                   {box.kind === 'ink' ? <BoardInkBox box={box} pageWidthPx={W} />
                     : box.kind === 'page-pin' ? <BoardPinBox box={box} />
-                    : <BoardTextBox boxId={box.id} initialText={box.text ?? ''} textMarks={box.textMarks} file={box.file} measureRef={noop} sourceEntryId={box.sourceEntryId}
+                    : <BoardTextBox boxId={box.id} initialText={box.text ?? ''} textMarks={box.textMarks} file={box.file} measureRef={noop} sourceEntryId={box.sourceEntryId} talk={box.talk}
                         typeStyle={cardTypeStyle(box.fontFace, box.fontSize)} prompt={greyToShow(box)} />}
                   {editable && selected === box.id && box.kind === 'text' && !box.groupId && !(fresh && fresh.id === box.id) && <div className="wz-split-handle" data-split-resize="" aria-hidden="true" />}
                 </div>
@@ -428,7 +428,7 @@ export function SplitBoard({ entry }: { entry: JournalEntry }) {
         </div>
       )}
       {popupBox && view === 'open' && (
-        <BoardCardPopup key={popupBox.id} scoped initialText={popupBox.text ?? ''} prompt={promptToShow({ ...popupBox, text: '' }) ?? undefined} whole={!popupBox.deckStep}
+        <BoardCardPopup key={popupBox.id} scoped talk={popupBox.talk} initialText={popupBox.text ?? ''} prompt={promptToShow({ ...popupBox, text: '' }) ?? undefined} whole={!popupBox.deckStep}
           fontFace={popupBox.fontFace} fontSize={popupBox.fontSize}
           onCommit={(text) => popupRef.current.onText(popupBox.id, text)}
           onType={(patch) => popupRef.current.onType(popupBox.id, patch)}

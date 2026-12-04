@@ -25,6 +25,8 @@ import { withHarness } from '../runtime-verify.mjs';
 process.env.WS_PLACE = '1';
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
+// Every page this file opens, as [the theme it set, the theme the page wears]: a check that sets a theme reads it back (Fable, Dec 3).
+const worn = [];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const q = (s) => JSON.stringify(s);
 const press = (sel) => `(() => { const b = document.querySelector(${q(sel)}); if (!b || b.disabled) return false; b.click(); return true; })()`;
@@ -67,6 +69,7 @@ async function open(app, id, { w = 1366, lift = 'flux.back', flux3 = true, reorg
   await app.reload();
   await app.waitFor("!!document.querySelector('.forward-only-editor') && !!document.querySelector('.wz-tutor-grip')", { label: 'the page', timeout: 15000 }).catch(() => {});
   await sleep(900);
+  worn.push(['flux', await app.evalJs("document.documentElement.getAttribute('data-theme')")]);
 }
 const drawer = async (app) => { if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await app.evalJs("document.querySelector('.wz-tutor-grip')?.click(); null"); await sleep(700); } };
 const tab = async (app, id) => { await app.evalJs(`document.getElementById('wz-tutor-tab-${id}')?.click(); null`); await sleep(500); };
@@ -266,9 +269,10 @@ await withHarness(async (app) => {
   ok('FB7 [successor] the plain Flux never has the reorg: with ?flux3=0 even the preview door gives Flux no Back menu', !!plain && plain.flux3 === false && Array.isArray(plain.tabs) && !plain.tabs.includes('wz-tutor-tab-plan') && plain.reorg === false, plain);
 });
 
+ok('THEME every page this file opened wore the theme it had set', worn.length > 0 && worn.every(([set, wears]) => set === wears), { opened: worn.length, wrong: worn.filter(([set, wears]) => set !== wears).slice(0, 4) });
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : '\n     ' + String(c.detail).slice(0, 1500)}`);
 // SUPERSEDED (#147): const EXPECTED = 20;   // seven Wire In rows parked above, two successors
-const EXPECTED = 15;   // was 20 = 18 + FB17 and its mutant. Was: const EXPECTED = 18;   // 16 + FB16 and its mutant (Nov 23)
+const EXPECTED = 16;   // + THEME (Fable, Dec 4: the theme set is read back). Was: const EXPECTED = 15;   // was 20 = 18 + FB17 and its mutant. Was: const EXPECTED = 18;   // 16 + FB16 and its mutant (Nov 23)
 const pass = checks.length === EXPECTED && checks.every((c) => c.pass);
 console.log(pass
   ? `\nREORG-FLUX-BACK-LIVE VERIFY: PASS (${checks.length} checks)`

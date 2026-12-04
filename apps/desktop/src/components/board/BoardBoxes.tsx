@@ -114,8 +114,9 @@ export function BoardPinBox({ box }: { box: Box }) {
 
 // a read-only face (a double-click opens BoardCardPopup); a ported card (sourceEntryId) shows the bounded excerpt, so its full stored text cannot inflate the reflow floor [BoardEditor §7]
 export function BoardTextBox({
-  boxId, initialText, measureRef, sourceEntryId, typeStyle, prompt, textMarks, file,
+  boxId, initialText, measureRef, sourceEntryId, typeStyle, prompt, textMarks, file, talk,
 }: {
+  talk?: true;   // a saved talk's Card: a copy from it is not recorded as hers
   file?: string;   // a photo card: the picture, then her words as its caption
   boxId: string;
   initialText: string;
@@ -136,7 +137,7 @@ export function BoardTextBox({
   if (file) {
     // the whole face is measured (the picture and the words), so the card grows to hold both (useBoardReflow listens for the picture's load); textContent stays her stored words
     return (
-      <div ref={el => measureRef(boxId, el)} className="board-text board-photo-card" style={typeStyle} data-marked={textMarks?.length ? '' : undefined}>
+      <div ref={el => measureRef(boxId, el)} className="board-text board-photo-card" data-talk-card={talk ? '' : undefined} style={typeStyle} data-marked={textMarks?.length ? '' : undefined}>
         {photo && <img className="board-photo" src={photo} alt={t('mobilePhoto')} draggable={false} />}
         {initialText && <div className="board-photo-words" dangerouslySetInnerHTML={words()} />}
       </div>
@@ -145,7 +146,7 @@ export function BoardTextBox({
   if (sourceEntryId) {
     const { title, excerpt } = notecardExcerpt(initialText);
     return (
-      <div ref={el => measureRef(boxId, el)} className="board-text board-ported">
+      <div ref={el => measureRef(boxId, el)} className="board-text board-ported" data-talk-card={talk ? '' : undefined}>
         <div className="board-pin-badge">{t('boardPortedBadge')}</div>
         <div className="board-pin-title">{title || t('boardThreadUntitled')}</div>
         {excerpt && <div className="board-pin-excerpt">{excerpt}</div>}
@@ -157,6 +158,7 @@ export function BoardTextBox({
     <div
       ref={el => measureRef(boxId, el)}
       className="board-text"
+      data-talk-card={talk ? '' : undefined}
       style={typeStyle}
       data-prompt={prompt ?? undefined}
       data-marked={textMarks?.length ? '' : undefined}

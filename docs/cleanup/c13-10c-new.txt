@@ -64,6 +64,9 @@ inkDrawOnBoard=Draw on a Board
 inkDrawOnBoard@flux=Draw on a Circuit
 inkLoadFail=The drawing tools did not load.
 inkRetry=Retry
+# VISUAL-B Arbor wood (Fable, Dec 3): the Pergola switch under Customize
+themesPergola=Pergola
+themesPergolaHint=the rail as a crosscut of diamonds
 # FLUX3 S1 (INK) - the Schema's node records and readouts, behind ?flux3=1
 flux3LinkOne=connection
 flux3LinkMany=connections
@@ -1663,6 +1666,14 @@ authResetMismatch=The two do not match.
 authResetInvalid=This reset has expired or was already used. Ask for a new one.
 authResetFailed=That did not go through, and nothing was changed. Try again in a moment.
 authResetDone=Your password is changed. Sign in with the new one.
+# TRUST T4 (Fable, Dec 1, 9:31 pm): the consent line, the privacy and terms links, and who to write to inside the 14 days
+authConsentLead=By creating an account you accept the
+authConsentTerms=Terms
+authConsentAnd=and the
+authConsentPrivacy=Privacy notice
+settingsPrivacy=Privacy notice
+settingsTerms=Terms
+settingsDeleteWriteTo=To bring your account back within 14 days, write to {address}.
 # TRUST T1 (Fable, Dec 1, 3:40 pm): the quiet "Saving…" and "Saved"
 syncSaving=Saving…
 syncSaved=Saved
@@ -1785,6 +1796,16 @@ partToPages@flux=Your Docs
 partToPages@machina=Your Docs
 inkUndoStroke=Undo the last stroke
 inkRedoStroke=Redo the last stroke
+# TRUST Q5 (Nick, Dec 1; Fable, Dec 2, 10:24 pm): the Alpha record's card and its Settings switch
+alphaCardAsk=Help us learn how Wrizo is used? You are one of the invited writers. If you say yes, Wrizo notes which doors you open, and on which days, so we can see what helps and what gets in the way. It never notes what you write or the names of anything you make. You can turn this off in {place} at any time, and that deletes what we have. When the Alpha ends, all of it is deleted.
+alphaCardYes=Yes, help
+alphaCardNo=No thanks
+alphaCardFailed=That did not save. Try again.
+settingsShareDoors=Share which doors I open
+settingsShareDoorsNote=Turning it off deletes what we have.
+tutorAgreeLine=What you ask, and the writing that goes with it, goes to DeepSeek, a company in China, which writes the reply with AI.
+tutorAgreeYes=I Agree
+tutorMadeByAi=Replies are made by AI.
 # A BOARD'S FOUR VISUAL PRESETS (PRESETS-B, Dec 4; load-sheet-visual.md): the same word in every theme.
 visualHeading=Visual
 visualThumbName=Thumbnail Sheet

@@ -1,5 +1,5 @@
 // POLISH #10 item 14 - FRAMES (a box turn). The rail's place block with a long rack name, Arbor + Flux, dark + light, as PNGs for Fable's eyes.
-// Run: node scripts/harness/polish10-14-frames.mjs <outDir>
+// Run: node scripts/captures/polish10-14-frames.mjs <outDir>
 import fs from 'node:fs';
 import path from 'node:path';
 import { withHarness } from '../runtime-verify.mjs';

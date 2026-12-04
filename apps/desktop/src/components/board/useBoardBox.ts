@@ -1,5 +1,6 @@
 import { useState, useLayoutEffect, type MutableRefObject } from 'react';
 import { useStandingHands, menusOpenInward, DRAWER_MIN } from '../../store/menusDrawers';
+import { onePanelAt } from '../../store/pageScale';
 import { useTheme } from '../../store/theme';
 import { isArbor2 } from '../../arbor2/flag';
 
@@ -26,7 +27,11 @@ export function useBoardBox({ wrapRef }: {
       // where the margin is too narrow for one they overlay, as on the Page. Off the flag the board still narrows.
       const keep = isArbor2();
       const l = keep ? m : Math.max(m, hands.tools ? DRAWER_MIN + intrusion : 0);
-      const r = keep ? m : Math.max(m, hands.tutor ? 16 + openW : 0);
+      // ABOVE THE ONE-PANEL WIDTHS THE ROOM PAST THE STAGE IS THE BACK'S FIRST (POLISH; Fable, Dec 3, Machina at 2560): the Back's anchor runs `over` past the stage's right edge, into the window beside the
+      // Board, and the Board gives up only what the window lacks. `over` does not turn on whether the Back is open, so a closing panel fades where it stood.
+      const spare = onePanelAt(window.innerWidth) ? 0 : Math.max(0, document.documentElement.clientWidth - s.right);
+      const over = keep || inward ? 0 : Math.floor(Math.min(spare, Math.max(0, 16 + openW - m)));
+      const r = keep ? m : Math.max(m, hands.tutor ? 16 + openW - over : 0);
       let w = Math.max(240, W - l - r);
       let box = { l, r, natural };
       // #139: the Board runs from the rail to the window's edge, past the stage's own padding, less a lane each side for the closed menus' tabs; it never moves for a menu
@@ -40,6 +45,7 @@ export function useBoardBox({ wrapRef }: {
       stage.style.setProperty('--board-l', `${box.l}px`);
       stage.style.setProperty('--board-r', `${box.r}px`);
       stage.style.setProperty('--board-strip', `${intrusion}px`);
+      stage.style.setProperty('--board-over', `${over}px`);
       setBoardBox((prev) => (prev && prev.l === box.l && prev.r === box.r && prev.w === w && prev.natural === box.natural ? prev : { ...box, w }));
       document.dispatchEvent(new Event('wz-board-moved'));   // the Tutor re-measures its panel against the board's new edge
     };
@@ -56,8 +62,8 @@ export function useBoardBox({ wrapRef }: {
       const main = stage.closest('.app-main');
       if (main) ro.observe(main);
       frame = requestAnimationFrame(() => { frame = requestAnimationFrame(apply); });
-      window.addEventListener('resize', apply);
     }
+    window.addEventListener('resize', apply);
     return () => { ro.disconnect(); cancelAnimationFrame(frame); window.removeEventListener('resize', apply); };
   }, [hands.tools, hands.tutor, inward]);
   return { boardBox };

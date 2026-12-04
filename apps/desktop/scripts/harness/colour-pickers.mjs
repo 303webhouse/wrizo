@@ -45,7 +45,7 @@ const PROBE = `(() => {
     names: Object.fromEntries(rows.map((r) => [r.getAttribute('data-tc-colour'), r.querySelector('.wz-tc-hint')?.textContent ?? null])),
     notes: [...document.querySelectorAll('[data-tc-moved]')].map((e) => e.textContent),
     toneRowOff: toneRow.length ? toneRow.every((b) => b.matches(':disabled')) : null,
-    tabs: [...document.querySelectorAll('.arbor2-c2 .wz-drawer-tab')].map((b) => ({ bg: rgb(getComputedStyle(b).backgroundColor), word: ratio(rgb(getComputedStyle(b).backgroundColor), rgb(getComputedStyle(b).color)) })),
+    tabs: [...document.querySelectorAll('.arbor2-c2 .wz-drawer-tab')].map((b) => { const s = getComputedStyle(b), l = getComputedStyle(b, '::before'), fill = rgb(l.content !== 'none' && l.position === 'absolute' ? l.backgroundColor : s.backgroundColor); return { bg: rgb(s.backgroundColor), word: ratio(rgb(s.backgroundColor), rgb(s.color)), on: b.getAttribute('data-on') === 'true', fill, fillWord: ratio(fill, rgb(s.webkitTextFillColor || s.color)) }; }),
     stripBg: strip ? rgb(getComputedStyle(strip).backgroundColor) : null,
     custom,
   };
@@ -137,7 +137,10 @@ await withHarness(async (app) => {
       for (const [i, cloth] of [[1, '#56632E'], [2, '#7FA0BC']]) {
         await swatch('tabs', i);
         const s = await S();
-        ok(`Arbor T${i}: Tab colours swatch ${i + 1} - every folder tab is ${cloth}, its word readable; it is saved`, s.tabs.length >= 2 && s.tabs.every((x) => near(x.bg, rgbOf(cloth)) && x.word >= 4.5) && s.custom?.plateau?.tabs === cloth, { tabs: s.tabs, saved: s.custom?.plateau });
+        // PARKED (Nick approved the wood, Nov 30: the open tab is brass over her own colour; Fable, Dec 3, 9:25 pm; Nick's yes to the parking, Dec 3). The line, verbatim:
+        //  ok(`Arbor T${i}: Tab colours swatch ${i + 1} - every folder tab is ${cloth}, its word readable; it is saved`, s.tabs.length >= 2 && s.tabs.every((x) => near(x.bg, rgbOf(cloth)) && x.word >= 4.5) && s.custom?.plateau?.tabs === cloth, { tabs: s.tabs, saved: s.custom?.plateau });
+        const shut = s.tabs.filter((x) => !x.on), open = s.tabs.filter((x) => x.on);
+        ok(`Arbor T${i}-B: Tab colours swatch ${i + 1} - every shut folder tab is ${cloth} and the open ones stay brass, every word readable; it is saved`, shut.length >= 2 && shut.every((x) => near(x.bg, rgbOf(cloth)) && x.word >= 4.5) && open.length >= 1 && open.every((x) => near(x.fill, [242, 162, 58]) && x.fillWord >= 4.5) && s.custom?.plateau?.tabs === cloth, { tabs: s.tabs, saved: s.custom?.plateau });
       }
       await swatch('tabs', 0);
       const g = await S();

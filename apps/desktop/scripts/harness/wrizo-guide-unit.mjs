@@ -1,0 +1,116 @@
+// BROWSERLESS CHECK for B3 PART 1, THE TUTOR KNOWS WRIZO (TUTOR-B; Nick, Dec 2: "It didn't know what 'the tunnel' was ... It needs to know Wrizo's features and their names"; Fable, Dec 2, 4:17 pm: "a guide
+// to Wrizo inside the Tutor's own instructions ... Build it from the lexicon tables, with a check that fails when a word changes and the guide doesn't"). No key, no box, no AI: the real word tables are
+// run (scripts/lexicon-live.mjs), the real server prompt file is read and run, and the real chat route is called against a stand-in model.
+//   WG1  the committed guide in tutorPrompts.ts is exactly what the word tables give today, for Arbor, Flux and Machina
+//   WG2  a changed word fails WG1: a feature's word changed in the tables makes a different guide (mutants on the one set of words and on a theme's own table)
+//   WG3  Flux's guide knows "wired in", "the Corridor", "the tunnel", "Wire In" and its own leaving word; Arbor's and Machina's do not claim a Corridor; each theme names the aid as that theme does
+//   WG4  the guide carries its one rule (answer only from the list; never invent) and no "I" for the aid
+//   WG5  the chat route sends it after the built prompt for a typed ask in a named theme; the Guide's walk and an ask with no known theme get exactly the prompt as before
+//   WG6  the writing prompt (/tutor/sprint-prompt) does not carry it
+//   WG7  it is small: under 900 tokens (3600 characters) a theme
+//   WG8  it names nothing a writer cannot reach today: not Workshop (hidden from L33), not Nomad, not Fugue (Fable, Dec 2, 11:14 pm)
+//   WG9  it says to keep quiet about the app unless she asks about it: on DeepSeek the guide alone made the aid add app tips to "Write my opening paragraph" (Fable, Dec 4, 12:19 am)
+//   WG10 it says where Minimal is: a switch in Themes (Fable, Dec 4, 12:19 am: "how to open Minimal" is one of the questions it must answer)
+// Run (from apps/desktop): node scripts/harness/wrizo-guide-unit.mjs
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const SCRIPTS = path.join(HERE, '..');
+let checks = 0; let fails = 0;
+const ok = (cond, msg, detail = '') => { checks += 1; if (!cond) fails += 1; console.log(`${cond ? 'PASS' : 'FAIL'}  ${msg}${!cond && detail ? `  [${String(detail).slice(0, 500)}]` : ''}`); };
+const finish = () => { console.log(fails === 0 ? `\nWRIZO-GUIDE VERIFY: PASS (${checks} checks)` : `\nWRIZO-GUIDE VERIFY: FAIL - ${fails}/${checks} failed`); process.exitCode = fails === 0 ? 0 : 1; };
+
+const GEN = path.join(SCRIPTS, 'gen-wrizo-guide.mjs');
+if (!fs.existsSync(GEN)) { ok(false, 'WG0 the generator exists: scripts/gen-wrizo-guide.mjs'); finish(); process.exit(1); }
+const G = await import(pathToFileURL(GEN).href);
+const src = fs.readFileSync(G.PROMPTS, 'utf8').split('\r\n').join('\n');
+const guide = G.buildGuide();
+const section = G.renderSection(guide);
+
+ok(src.includes(section), 'WG1 the guide committed in tutorPrompts.ts is exactly what the word tables give today (run scripts/gen-wrizo-guide.mjs after changing a word)', src.includes(G.BEGIN) ? 'the committed section differs from the tables' : 'no generated section');
+
+{
+  const one = fs.readFileSync(path.join(SCRIPTS, '..', 'src', 'store', 'lexicon', 'overrides', 'oneWords.ts'), 'utf8').split('\r\n').join('\n');
+  const flux = fs.readFileSync(path.join(SCRIPTS, '..', 'src', 'store', 'lexicon', 'canonical', 'chrome.ts'), 'utf8').split('\r\n').join('\n');
+  const mutant = (key, text, from, to, label) => {
+    const landed = text.includes(from);
+    let differs = false;
+    try { differs = G.renderSection(G.buildGuide({ [key]: text.split(from).join(to) })) !== section; } catch { differs = true; }
+    ok(landed && differs, `WG2 ${label} changes the guide, so the committed one fails WG1`, landed ? 'the guide did not change' : 'the mutant did not land');
+  };
+  mutant('store/lexicon/overrides/oneWords.ts', one, "modeRevise: 'Revise',", "modeRevise: 'Rework',", 'a mode renamed in the one set of words');
+  mutant('store/lexicon/canonical/chrome.ts', flux, "flux3JackedLeave: 'Unplug',", "flux3JackedLeave: 'Pull the plug',", "Flux's leaving word changed");
+  mutant('store/lexicon/canonical/chrome.ts', flux, "settingsDownloadAll: 'Download everything',", "settingsDownloadAll: 'Take it all',", "a Settings word changed");
+}
+
+ok(['wired in', 'the Corridor', 'the tunnel', 'Wire In', 'Unplug'].every((x) => guide.flux.includes(x))
+  && !guide.arbor.includes('Corridor') && !guide.machina.includes('Corridor')
+  && guide.arbor.includes('called The Tutor here') && guide.flux.includes('called The Operator here') && guide.machina.includes('called The Consultant here'),
+  'WG3 Flux knows "wired in", the Corridor, the tunnel, Wire In and Unplug; the others claim no Corridor; each theme names the aid its own way');
+ok(Object.values(guide).every((g) => g.includes('Answer only from this list.') && g.includes('Never invent a button, a menu or a setting.') && !/\b(I|I'm|my|we|our)\b/.test(g)),
+  'WG4 each guide carries its one rule and never says "I" or "we"');
+ok(Object.values(guide).every((g) => g.length <= 3600), 'WG7 each theme\'s guide is at most 3600 characters (about 900 tokens)', Object.entries(guide).map(([k, g]) => `${k} ${g.length}`).join(', '));
+
+{
+  const OUT_OF_REACH = /\b(workshop|nomad|fugue)\b/i;
+  const found = Object.entries(guide).filter(([, g]) => OUT_OF_REACH.test(g)).map(([k, g]) => k + ': ' + OUT_OF_REACH.exec(g)[0]);
+  ok(found.length === 0, 'WG8 no guide names a thing a writer cannot reach today (Workshop, Nomad, Fugue)', found.join(' '));
+  const one = fs.readFileSync(path.join(SCRIPTS, '..', 'src', 'store', 'lexicon', 'overrides', 'oneWords.ts'), 'utf8').split('\r\n').join('\n');
+  const bad = G.buildGuide({ 'store/lexicon/overrides/oneWords.ts': one.split("modeRevise: 'Revise',").join("modeRevise: 'Workshop',") });
+  ok(Object.values(bad).every((g) => OUT_OF_REACH.test(g)), '  mutant of WG8: a hidden mode named in the guide lands and turns it red', 'stayed green');
+}
+
+{
+  const QUIET = 'Say nothing from this list unless she asks about the app: not as a tip, and not as a way round being stuck.';
+  ok(Object.values(guide).every((g) => g.includes(QUIET)), 'WG9 each guide says to keep quiet about the app unless she asks about it', Object.entries(guide).filter(([, g]) => !g.includes(QUIET)).map(([k]) => k).join(' '));
+  const committed = src.split(QUIET).length - 1;
+  ok(committed === 3, 'WG9 and the committed guide holds that line once for each of the three themes', `${committed} found`);
+}
+
+ok(Object.values(guide).every((g) => g.split('\n').some((l) => l.startsWith('- Minimal') && l.includes('Themes'))), 'WG10 each guide says where Minimal is: a switch in Themes');
+
+{
+  // WG11 (Fable, Dec 4, 1:26 am): the top Search looks only through her writing (reorg/search/searchFind.ts), so the guide must not send her there for a setting or a how.
+  const LINE = 'If it is not here, say it is not on file. Search looks only through her writing: never offer it to find a setting or how to do a thing.';
+  const bad = Object.entries(guide).filter(([, g]) => !g.includes(LINE) || /suggest the app's search/i.test(g)).map(([k]) => k);
+  ok(bad.length === 0 && src.split('Search looks only through her writing').length - 1 === 3, 'WG11 each guide says Search looks only through her writing and never offers it to find a setting, in the built and the committed guide', bad.join(' '));
+}
+
+// ---- the real route, a stand-in model ----
+const evalDir = path.join(SCRIPTS, '..', '..', 'server', 'scripts', 'tutor-eval');
+const { startStandInModel } = await import(pathToFileURL(path.join(evalDir, 'stand-in-model.mjs')).href);
+const model = await startStandInModel();
+process.env.TUTOR_API_KEY = 'harness-key-not-real';
+process.env.TUTOR_BASE_URL = `http://127.0.0.1:${model.port}`;
+process.env.TUTOR_DAILY_BUDGET = '500';
+process.env.TUTOR_GLOBAL_DAILY_BUDGET = '5000';
+process.env.SESSION_SECRET = 'harness-secret';
+process.env.DATABASE_URL = process.env.DATABASE_URL || 'postgres://unused/unused';
+delete process.env.TUTOR_DISABLED;
+const L = await import(pathToFileURL(path.join(evalDir, 'load-server.mjs')).href);
+const srv = L.loadServer();
+const P = srv.load('tutorPrompts.ts');
+const router = srv.load('tutor.ts').tutorRouter;
+const chat = L.findHandler(router, '/tutor/chat');
+const sprint = L.findHandler(router, '/tutor/sprint-prompt');
+let n = 0;
+const sentFor = async (handler, body) => { model.reset(); model.say('A reader may ask where it opens.\nRead: Part 1.'); await L.callRoute(handler, body, `u-wg-${n += 1}`); return String((model.requests[0] || {}).system || ''); };
+const ask = [{ role: 'writer', text: 'Where is the tunnel?' }];
+const bad = [];
+for (const voice of ['arbor', 'flux', 'machina']) {
+  const got = await sentFor(chat, { messages: ask, theme: voice });
+  const want = P.buildSystemPrompt({ hat: 'tutor', voice, task: 'ask' }) + `\n\n${guide[voice]}`;
+  if (got !== want) bad.push(`${voice} (${got.length} sent, ${want.length} wanted)`);
+}
+ok(bad.length === 0, 'WG5 a typed ask in a named theme sends the built prompt, then that theme\'s guide', bad.join(' '));
+const none = await sentFor(chat, { messages: ask });
+ok(none === P.buildSystemPrompt({ hat: 'tutor', voice: null, task: 'ask' }) && !none.includes('WRIZO · THE APP'), 'WG5 with no known theme the prompt is exactly as before: no guide');
+const walk = await sentFor(chat, { messages: ask, theme: 'flux', walk: { structure: 'Three-Act Structure', step: 'Climax', kind: 'stories', note: '' } });
+ok(walk === P.buildSystemPrompt({ hat: 'tutor', voice: 'flux', task: 'walk' }), 'WG5 the Guide\'s walk gets exactly its own prompt, no guide', `${walk.length} chars`);
+const spr = await sentFor(sprint, {});
+ok(spr.length > 0 && !spr.includes('WRIZO · THE APP'), 'WG6 the writing prompt does not carry the guide', `${spr.length} chars`);
+srv.cleanup();
+await model.close();
+finish();

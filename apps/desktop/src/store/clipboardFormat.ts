@@ -121,10 +121,11 @@ export function writeEnvelope(p: CopyPayload): string {
 }
 
 // write both formats and record the PLAIN text as the writer's own ink, so pasting it back passes the Voice Wall; no text/html is written [clipboardFormat §2]
-export function putOnClipboard(dt: DataTransfer, p: CopyPayload): void {
+// `hers` false: the words came from a saved talk's Card, so they are copied but not recorded
+export function putOnClipboard(dt: DataTransfer, p: CopyPayload, hers = true): void {
   dt.setData('text/plain', p.plain);
   dt.setData(WRIZO_MIME, writeEnvelope(p));
-  recordShadow(p.plain);
+  if (hers) recordShadow(p.plain);
 }
 
 // the paste half: the Voice Wall runs first; Wrizo's markup is used only when the envelope reads and the markup shows exactly the characters a literal paste would, otherwise the paste is literal [clipboardFormat §3]

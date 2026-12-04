@@ -1,0 +1,15 @@
+﻿time: 2026-12-04T13:21:30Z branch: train-l43-1 head: cc3e77c6f215de151e7fa32c07bdafe28fba43d4 origin: cc3e77c6f215de151e7fa32c07bdafe28fba43d4 tracked changes: 0 box grant file: False
+healthz before: 200
+bundle built: index-DiobPKUt.js  live: index-DN986mv5.js
+Recent Deployments
+  3ba6f682-4975-4a96-bff8-f886c70eb7ae | SUCCESS | 2026-12-04 04:05:47 -07:00
+  142acc69-410a-40db-90d0-7312f9cbf5ce | REMOVED | 2026-12-04 00:48:17 -07:00
+  7f4dfff3-9909-44cc-80d2-b0fd9c3e0787 | REMOVED | 2026-12-03 22:38:25 -07:00
+smoke against live before deploy:
+ok   POST /auth/login  -> 200 (expected 200)
+ok   GET  /auth/me  -> 200 (expected 200)
+ok   POST /api/sync (pull only)  -> 200 (expected 200)
+ok   POST /auth/logout  -> 204 (expected 204)
+ok   GET  /auth/me (after logout, jar)  -> 401 (expected 401)
+ok   GET  /auth/me (pre-logout cookie replayed)  -> 401 (expected 401)
+SMOKE: PASS (6/6)

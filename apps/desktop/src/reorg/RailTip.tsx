@@ -5,12 +5,14 @@ import { createPortal } from 'react-dom';
 // reader), laid over the room: it takes no press and moves nothing. A press, Escape or any typing takes it away. It is portalled to <body> so the rail's own clipping cannot cut it.
 const ITEMS = '.wz-reorg-where-item, .wz-reorg-doors > .wz-strip-item, .wz-strip-foot .wz-strip-item';
 
-export function RailTip({ rail }: { rail: RefObject<HTMLDivElement> }) {
+// On Arbor's diamonds (wood) a pin has no name beside it, so a pin's name comes out this way whether Rail names is on or off.
+export function RailTip({ rail, doors = true, pins = false, wood = false }: { rail: RefObject<HTMLDivElement>; doors?: boolean; pins?: boolean; wood?: boolean }) {
   const [tip, setTip] = useState<{ text: string; left: number; top: number } | null>(null);
   useEffect(() => {
     const el = rail.current;
     if (!el) return;
-    const itemOf = (t: EventTarget | null) => (t instanceof Element ? t.closest<HTMLElement>(ITEMS) : null);
+    const named = [doors ? ITEMS : '', pins ? '.wz-reorg-pin' : ''].filter(Boolean).join(', ');
+    const itemOf = (t: EventTarget | null) => (named && t instanceof Element ? t.closest<HTMLElement>(named) : null);
     const show = (item: HTMLElement) => {
       const text = item.dataset.railWord;
       if (!text) return;
@@ -36,6 +38,6 @@ export function RailTip({ rail }: { rail: RefObject<HTMLDivElement> }) {
       el.removeEventListener('focusout', hide);
       window.removeEventListener('keydown', key, true);
     };
-  }, [rail]);
-  return tip ? createPortal(<span className="wz-rail-tip" data-rail-tip="" aria-hidden="true" style={{ left: tip.left, top: tip.top }}>{tip.text}</span>, document.body) : null;
+  }, [rail, doors, pins]);
+  return tip ? createPortal(<span className="wz-rail-tip" data-rail-tip="" data-wood={wood ? '' : undefined} aria-hidden="true" style={{ left: tip.left, top: tip.top }}>{tip.text}</span>, document.body) : null;
 }

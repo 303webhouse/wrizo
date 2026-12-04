@@ -275,6 +275,8 @@ export type DeskTermId =
   | 'tutorDisclosureBodyV3'
   // the disclosure's v4 body, rendered above v3 (v3 stands verbatim beneath it, unedited) [deskLexicon §11]
   | 'tutorDisclosureBodyV4'
+  // the agreement before her first send, and the line under Ask [components/TutorAgree.tsx]
+  | 'tutorAgreeLine' | 'tutorAgreeYes' | 'tutorMadeByAi'
   // TU2 S2 — the listener's own honesty line: shown in the panel's quiet
   // UI copy whenever a send's delta had to be tail-capped (the model's
   // own copy of that same honesty travels in the delta block's plain-data
@@ -656,7 +658,7 @@ export type DeskTermId =
   | 'sessionMeterStyle' | 'sessionGlitchHint' | 'sessionBarHint' | 'sessionFlickerHint'
   // GLITCH v3: Flux's Screen tears
   | 'sessionTears' | 'sessionTearsHint'
-  | 'themesCustomize' | 'themesDfAbout' | 'themesDfHead' | 'themesDfArbor' | 'themesDfFlux' | 'themesDfMachina' | 'themesDfStays' | 'themesPergolaShadow' | 'themesPergolaShadowHint' | 'themesLeaves' | 'themesLeavesHint' | 'themesRhizome' | 'themesRhizomeHint' | 'themesGlitch' | 'themesGlitchHint' | 'themesFlickerHint' | 'themesTearsHint' | 'themesGround' | 'themesGroundHint' | 'themesHologram' | 'themesHologramHint' | 'themesGrid' | 'themesGridHint' | 'themesShade' | 'themesShadeCool' | 'themesShadeWarm' | 'themesRunStrip' | 'themesRunStripHint' | 'themesTabs' | 'themesPagePick' | 'themesAccent' | 'themesGarden' | 'themesOlive' | 'themesBlue' | 'themesCream' | 'themesWhite' | 'themesParchment' | 'themesHoney' | 'themesTaupe' | 'themesNavy' | 'themesBlack' | 'themesPale' | 'themesSteel' | 'themesSand' | 'themesSage' | 'themesIvory' | 'themesSlate' | 'themesOwn' | 'themesOwnPick' | 'themesMovedPage' | 'themesMoved' | 'themesPageTaken' | 'themesAsSet' | 'themesGlow' | 'themesCyan' | 'themesPink' | 'themesMint'
+  | 'themesCustomize' | 'themesDfAbout' | 'themesDfHead' | 'themesDfArbor' | 'themesDfFlux' | 'themesDfMachina' | 'themesDfStays' | 'themesPergola' | 'themesPergolaHint' | 'themesPergolaShadow' | 'themesPergolaShadowHint' | 'themesLeaves' | 'themesLeavesHint' | 'themesRhizome' | 'themesRhizomeHint' | 'themesGlitch' | 'themesGlitchHint' | 'themesFlickerHint' | 'themesTearsHint' | 'themesGround' | 'themesGroundHint' | 'themesHologram' | 'themesHologramHint' | 'themesGrid' | 'themesGridHint' | 'themesShade' | 'themesShadeCool' | 'themesShadeWarm' | 'themesRunStrip' | 'themesRunStripHint' | 'themesTabs' | 'themesPagePick' | 'themesAccent' | 'themesGarden' | 'themesOlive' | 'themesBlue' | 'themesCream' | 'themesWhite' | 'themesParchment' | 'themesHoney' | 'themesTaupe' | 'themesNavy' | 'themesBlack' | 'themesPale' | 'themesSteel' | 'themesSand' | 'themesSage' | 'themesIvory' | 'themesSlate' | 'themesOwn' | 'themesOwnPick' | 'themesMovedPage' | 'themesMoved' | 'themesPageTaken' | 'themesAsSet' | 'themesGlow' | 'themesCyan' | 'themesPink' | 'themesMint'
   | 'themesDfNomad' | 'themesHorizon' | 'themesHorizonHint' | 'themesEmber' | 'themesEmberHint'
   | 'themesSky' | 'themesSkyHint' | 'themesCalm' | 'themesCalmHint' | 'themesCalmPointer' | 'themesCalmGoal' | 'themesLastGoal' | 'themesLastGoalHint' | 'themesLookUp' | 'themesClearEach' | 'themesClearEachHint' | 'themesClearSky' | 'themesClearSkyHint' | 'themesClearSkyDo' | 'themesClearSkyUndo'
   | 'progressStyleLabel' | 'progressStyleBar' | 'progressStyleRhizome' | 'progressDrawer'
@@ -737,6 +739,11 @@ export type DeskTermId =
   // TRUST T5: forgot-password and choose-a-new-password, the two faces added to the sign-in pop-out
   | 'authForgot' | 'authForgotHeading' | 'authForgotSub' | 'authForgotSend' | 'authForgotSent' | 'authForgotFailed'
   | 'authResetHeading' | 'authResetPlaceholder' | 'authResetAgainPlaceholder' | 'authResetSubmit' | 'authResetShort' | 'authResetMismatch' | 'authResetInvalid' | 'authResetFailed' | 'authResetDone'
+  // TRUST T4: the consent line under the create-account form, and the privacy and terms links in Settings (and who to write to inside the 14 days)
+  | 'authConsentLead' | 'authConsentTerms' | 'authConsentAnd' | 'authConsentPrivacy'
+  | 'settingsPrivacy' | 'settingsTerms' | 'settingsDeleteWriteTo'
+  // TRUST Q5: the Alpha record's one-time card, and its switch in Settings
+  | 'alphaCardAsk' | 'alphaCardYes' | 'alphaCardNo' | 'alphaCardFailed' | 'settingsShareDoors' | 'settingsShareDoorsNote'
   // the splash's cycling loading line, four phrases per theme [deskLexicon §22]
   | 'splashLoading1' | 'splashLoading2' | 'splashLoading3' | 'splashLoading4'
   // FLUX'S SPLASH, v5 (S5): its status line, tagline and two doors of its own (LOG IN is authSignIn); drawn in capitals, the brackets are the drawing's
