@@ -19,6 +19,7 @@ import type { Box } from '../types';
 import { Icon, type IconName } from './icons';
 import { redrawPhoto, PHOTO_NAME, type Photo } from './photo';
 import { startFiles } from '../store/files';
+import { PHOTO_GATE } from './photoGate';
 import { useFileUrl } from '../store/useFileUrl';
 import { whoIsHere, type Who } from './session';
 import { sendPhoto, sendWaiting, waitingNotes, writeNote } from './sendNote';
@@ -557,10 +558,12 @@ function AddSheet({ t, words, defaultBoard, defaultDoc, onSketch, onClose, onSen
           <input id="mc-title" type="text" className="mc-title" value={title} placeholder={t('mobileTitleHint')} aria-label={t('mobileTitle')} enterKeyHint="next" autoComplete="off"
             onChange={(e) => setTitle(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); body.current?.focus(); } }} />
           <textarea ref={body} id="mc-note" className="mc-text" rows={5} value={text} onChange={(e) => setText(e.target.value)} autoFocus aria-label={t('mobileNoteLabel')} />
-          <input ref={picker} type="file" accept="image/*" data-photo-input hidden onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; void picked(file); }} />
-          {photo
-            ? <div className="mc-photo"><img data-photo-preview src={photo.url} alt={t('mobilePhoto')} /><button type="button" className="mc-btn" data-photo-remove onClick={() => setPhoto(null)}>{t('mobileRemovePhoto')}</button></div>
-            : <button type="button" className="mc-btn mc-photo-door" data-photo onClick={() => picker.current?.click()}>{t('mobileAddPhoto')}</button>}
+          {PHOTO_GATE && (<>   {/* until the privacy notice names files (photoGate.ts) */}
+            <input ref={picker} type="file" accept="image/*" data-photo-input hidden onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; void picked(file); }} />
+            {photo
+              ? <div className="mc-photo"><img data-photo-preview src={photo.url} alt={t('mobilePhoto')} /><button type="button" className="mc-btn" data-photo-remove onClick={() => setPhoto(null)}>{t('mobileRemovePhoto')}</button></div>
+              : <button type="button" className="mc-btn mc-photo-door" data-photo onClick={() => picker.current?.click()}>{t('mobileAddPhoto')}</button>}
+          </>)}
           {photoSays && <p role="alert">{t(photoSays)}</p>}
           <div className="mc-h2">{t('mobileSendTo')}</div>
           <button type="button" className="mc-dest" data-change aria-expanded={choosing} onClick={() => { setInDoc(null); setChoosing((c) => !c); }}>
