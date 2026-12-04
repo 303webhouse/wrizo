@@ -1,6 +1,7 @@
 // AN OUTSIDE DROP NEVER LEAVES WRIZO (Fable, Dec 4, 12:53 am). The browser's own answer to a link or a file dropped where nothing takes it is to open it, in place of the app.
 // This refuses that one default and nothing else. A drop some part of Wrizo takes has already been cancelled by the time it reaches the window, and is left as it is; words
-// dropped into a field still land there; a drag of Wrizo's own kinds is not looked at. Nothing is read from the drag, kept or sent.
+// dropped into a field still land there; a drag of Wrizo's own kinds is not looked at, nor is an event a script made (no answer of the browser's is behind one). Nothing is
+// read from the drag, kept or sent.
 
 /** The kinds a browser will open: files, an address, and plain words (which may be one). */
 const OPENABLE = ['Files', 'text/uri-list', 'text/plain'];
@@ -17,7 +18,7 @@ function takesWords(el: Element | null): boolean {
 }
 
 function guard(e: DragEvent): void {
-  if (e.defaultPrevented) return;                                   // a part of Wrizo has it
+  if (!e.isTrusted || e.defaultPrevented) return;                   // made by a script, or a part of Wrizo has it
   const types = e.dataTransfer?.types;
   if (!types || !OPENABLE.some((k) => types.includes(k))) return;   // nothing a browser would open
   const el = elementAt(e.target);
