@@ -712,6 +712,7 @@ export type DeskTermId =
   | 'walkReadoutAgenda' | 'walkReadoutPlan' | 'walkBlockOf' | 'walkKeysHint' | 'deckFactKind' | 'deckStepHelpEg'
   | 'boardPageDoor' | 'boardPlanFlag' | 'pagePlanDoor' | 'pageEscHint'
   | 'pageInkAway'
+  | 'partNotDrawn' | 'partWordsSaved' | 'partToPages'
   | 'boardLaneDefault' | 'boardStoryboardEmpty' | 'boardOutlineEmpty'
   | 'boardPairWithPage'
   | 'boardRenameLabel'

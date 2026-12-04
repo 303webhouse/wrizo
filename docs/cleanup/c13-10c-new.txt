@@ -1779,5 +1779,12 @@ pageInkAway=This Page has a drawing. Widen the window to see it.
 # Flux's and Machina's noun for a Page in that line (flux-v2 LX2b)
 pageInkAway@flux=This Doc has a drawing. Widen the window to see it.
 pageInkAway@machina=This Doc has a drawing. Widen the window to see it.
+# POLISH (Fable, Dec 3, 7:12 pm): the line where a part of the screen could not be drawn, and the way to her Pages. One word in every theme (oneWords.ts).
+partNotDrawn=This part could not be drawn.
+partWordsSaved=Your words are saved.
+partToPages=Your Pages
+# Flux's and Machina's noun for a Page in that way back (flux-v2 LX2b); the redesign reads the one set
+partToPages@flux=Your Docs
+partToPages@machina=Your Docs
 inkUndoStroke=Undo the last stroke
 inkRedoStroke=Redo the last stroke
