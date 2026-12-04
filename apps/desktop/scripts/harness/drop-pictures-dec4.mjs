@@ -43,6 +43,7 @@ const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const q = (s) => JSON.stringify(s);
+const SAVED = 3200;   // a Board saves 2 s after a change, and storage 0.3 s after that: nothing is read, and nothing is called absent, before then
 
 const LINE = {
   only: 'Only pictures can be added here for now.', large: 'That picture is over 10 MB.', bad: "That couldn't be added.", many: 'Add up to 10 at a time.',
@@ -149,7 +150,7 @@ try {
       return { x, y, reached: !!hit && !!hit.closest('.board-canvas-wrap') && !hit.closest('.board-box'), fx: (x - r.left) / r.width, fy: (y - r.top) / r.width, hit: hit ? hit.tagName + '.' + String(hit.className).slice(0, 80) : null }; })()`);
     const drag = async (p, files, items = []) => { for (const type of ['dragEnter', 'dragOver', 'dragOver', 'drop']) await app.cdp('Input.dispatchDragEvent', { type, x: p.x, y: p.y, data: { items, files, dragOperationsMask: 19 } }); };
     /** Drop on a clear spot and wait for a Card or a line; what the Board then holds. */
-    const dropOn = async (name, files, { at, items, wait = 1800, p } = {}) => {
+    const dropOn = async (name, files, { at, items, wait = SAVED, p } = {}) => {
       const where = p ?? (await spot(...(at ?? [])));
       if (where.reached) await drag(where, files, items);
       await sleep(wait);
@@ -169,7 +170,7 @@ try {
       await js("if (!window.__pasted) { window.__pasted = []; addEventListener('paste', (e) => window.__pasted.push({ files: e.clipboardData?.files.length ?? 0, words: e.clipboardData?.types.includes('text/plain') ?? false }), true); } window.__pasted.length = 0");
       await app.cdp('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'v', code: 'KeyV', modifiers: 2, windowsVirtualKeyCode: 86, commands: ['paste'] });
       await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'v', code: 'KeyV', modifiers: 2, windowsVirtualKeyCode: 86 });
-      await sleep(1800);
+      await sleep(SAVED);
       const state = await js(`({ active: document.activeElement?.tagName ?? null, standing: [...document.querySelectorAll('[role="menu"], [role="dialog"], [role="alertdialog"]')].filter((e) => e.getClientRects().length > 0).map((e) => String(e.className).slice(0, 60)), line: document.querySelector('.action-toast')?.textContent ?? null, boxes: document.querySelectorAll('.board-box').length })`);
       return { wrote, seen: await js('window.__pasted'), state };
     };
@@ -223,7 +224,7 @@ try {
 
     // WEB
     await openBoard('web');
-    const web = await dropOn('web', [F.png], { wait: 2500, items: [{ mimeType: 'text/uri-list', data: `${url}/someone-elses.png` }, { mimeType: 'text/html', data: '<img src="x"> a caption from a web page' }, { mimeType: 'text/plain', data: `${url}/someone-elses.png` }] });
+    const web = await dropOn('web', [F.png], { wait: SAVED, items: [{ mimeType: 'text/uri-list', data: `${url}/someone-elses.png` }, { mimeType: 'text/html', data: '<img src="x"> a caption from a web page' }, { mimeType: 'text/plain', data: `${url}/someone-elses.png` }] });
     const webAll = JSON.stringify(await boxes('web'));
     ok("WEB a picture dragged with an address and HTML beside it: the picture only, no address and no words", web.cards.length === 1 && web.cards[0].text === '' && !webAll.includes('someone-elses') && !webAll.includes('caption from a web') && (await boxes('web')).length === 2, { all: webAll.slice(0, 600), line: web.line });
 
@@ -245,7 +246,7 @@ try {
     for (const f of [F.gif, F.pdf, F.txt]) { await openBoard('only', '#/page/b-other'); await openBoard('only'); const r = await dropOn('only', [f]); only.push({ f: path.basename(f), reached: r.where.reached, cards: r.cards.length, line: r.line }); }
     ok(`ONLY a GIF, a PDF and a text file: no Card, "${LINE.only}"`, only.every((r) => r.reached && r.cards === 0 && r.line === LINE.only), only);
     await openBoard('mixed');
-    const mixed = await dropOn('mixed', [F.txt, F.png], { wait: 2500 });
+    const mixed = await dropOn('mixed', [F.txt, F.png], { wait: SAVED });
     ok('MIXED a picture and a text file: the picture lands and she is told about the other', mixed.cards.length === 1 && mixed.line === LINE.only, { cards: mixed.cards.length, line: mixed.line });
     await openBoard('large');
     const large = await dropOn('large', [F.large]);
@@ -263,22 +264,22 @@ try {
     // FIRST, FULL
     await openBoard('first');
     A.stall = true;
-    const first = await dropOn('first', [F.png], { wait: 2500 });
+    const first = await dropOn('first', [F.png], { wait: SAVED });
     ok('FIRST with the upload never finishing, the Card is already on the Board and drawn', first.cards.length === 1 && (await drawn()) === 1 && A.held.length === 1 && !A.files.has(first.cards[0].file.slice(5)), { cards: first.cards.length, held: A.held.length });
     A.stall = false;
     for (const h of A.held.splice(0)) { h.keep(); h.res.writeHead(201, { 'content-type': 'application/json' }); h.res.end('{}'); }
     await openBoard('full');
     A.full = true;
-    const full = await dropOn('full', [F.png], { wait: 2500 });
+    const full = await dropOn('full', [F.png], { wait: SAVED });
     ok(`FULL no room: no Card stays, "${LINE.full}"`, full.where.reached && full.cards.length === 0 && full.line === LINE.full && (await drawn()) === 0, { cards: full.cards.length, line: full.line });
     A.full = false;
     await openBoard('away');
     A.stall = true;
-    const away = await dropOn('away', [F.png], { wait: 2000 });
+    const away = await dropOn('away', [F.png], { wait: SAVED });
     await openBoard('other');
     for (const h of A.held.splice(0)) { h.res.writeHead(507, { 'content-type': 'application/json' }); h.res.end('{}'); }
     A.stall = false;
-    await sleep(2000);
+    await sleep(SAVED);
     ok('FULL when she has left the Board before the answer, the Card is still taken back, and the Board she is on gets nothing', away.cards.length === 1 && (await pictures('away')).length === 0 && (await boxes('other')).length === 1, { where: away.where, line: away.line, before: away.cards.length, after: (await pictures('away')).length, stalled: A.held.length });
 
     // COVERED
@@ -322,7 +323,7 @@ try {
       await load();
       await openBoard(theme);
       const wears = await js("document.documentElement.getAttribute('data-theme')");
-      const r = await dropOn(theme, [F.png], { wait: 2500, at: [0.5, 0.12] });
+      const r = await dropOn(theme, [F.png], { wait: SAVED, at: [0.5, 0.12] });
       await shot(`2-${theme}-${w}`);
       ok(`THEME [${theme}, ${w}] the page wears it, and a dropped picture is one drawn Card`, wears === theme && r.where.reached && r.cards.length === 1 && (await drawn()) === 1 && !r.line, { wears, where: r.where, cards: r.cards.length, line: r.line });
     }
@@ -332,7 +333,7 @@ try {
     A.out = true;
     await load();
     await openBoard('out');
-    const out = await dropOn('out', [F.png], { wait: 2500 });
+    const out = await dropOn('out', [F.png], { wait: SAVED });
     ok(`OUT signed out: no Card, "${LINE.out}"`, out.where.reached && out.cards.length === 0 && out.line === LINE.out, { where: out.where, cards: out.cards.length, line: out.line });
   }, { targetUrl: url });
 } catch (e) {
