@@ -1,12 +1,15 @@
 // AN OUTSIDE DROP NEVER LEAVES WRIZO (Fable, Dec 4, 12:53 am: "an outside link or file dropped anywhere in Wrizo must never make the browser leave the app. Show it leaving
 // today, then stop it on every screen. No data in it."; src/store/dropGuard.ts).
 //
-// Each drop is the browser's own drag (CDP Input.dispatchDragEvent, no event made in the page), at a spot first shown to be what a pointer would reach there. "Stays" is: the
-// same document (a mark left on its window before the drop is still there) at the same address, a second after the drop.
-//   STAY-<where>-<what>  a link, a file, or an address as plain words, dropped there: she stays.
+// WHAT THIS BROWSER CANNOT SHOW, found out first (a one-off probe, Dec 4): driven by the DevTools protocol it never opens a dropped link or file, not even on a blank page with
+// no listener at all. So "she did not leave" would pass with no guard, and is not what is asked here. What is asked is the thing that stops a browser opening it:
+//   HELD-<where>-<what>  over a spot that takes no words, the dragover ends cancelled with dropEffect "none" and no drop follows; over a field, a file's drop happens and
+//                        ends cancelled. Either way nothing is left for the browser to do with it. (Also: the same document, at the same address.)
 //   LAND   words dropped into the Import field still land there (a field's own drop is not taken from her).
 //   WALL   a link dropped on the Page's words is still refused: the words are unchanged.
-//   OWN    a drag of Wrizo's own is not looked at: over a spot that takes nothing, its dragover is left unprevented.
+//   OWN    a drag of Wrizo's own is not looked at: over a spot that takes nothing, its dragover is left uncancelled.
+// Each drag is the browser's own (CDP Input.dispatchDragEvent, no event made in the page; OWN aside), at a spot first shown to be what a pointer would reach there. The
+// readings are taken by a listener added after the app's, so they are how the event ENDS.
 //
 // Run (repo root; a box turn, or the Actions harness):  node apps/desktop/scripts/harness/drop-stays-dec4.mjs
 import { fileURLToPath } from 'node:url';
@@ -64,14 +67,20 @@ async function drag(app, p, data) {
   for (const type of ['dragEnter', 'dragOver', 'dragOver', 'drop']) await app.cdp('Input.dispatchDragEvent', { type, x: p.x, y: p.y, data });
 }
 
-/** Drop it and say whether she is still on the document, at the address, she was on. */
-async function stays(app, name, where, p, data) {
+const LISTEN = "if (!window.__dropLog) { window.__dropLog = []; for (const t of ['dragover', 'drop']) addEventListener(t, (e) => window.__dropLog.push([t, e.defaultPrevented, e.dataTransfer?.dropEffect ?? null])); } window.__dropLog.length = 0; null";
+
+/** Drop it, and say how the browser's own events ended there. */
+async function held(app, name, where, p, data) {
   if (!p?.reached) { ok(name, false, { where, spot: p }); return; }
+  await app.evalJs(LISTEN);
   const before = await app.evalJs("window.__stayMark = 'here'; location.href");
   await drag(app, p, data);
-  await sleep(1300);
-  const after = await app.evalJs("({ href: location.href, mark: window.__stayMark ?? null })").catch((e) => ({ href: String(e && e.message), mark: null }));
-  ok(name, after.mark === 'here' && after.href === before, { where, before, after: after.href, sameDocument: after.mark === 'here', hit: p.hit });
+  await sleep(900);
+  const after = await app.evalJs("({ href: location.href, mark: window.__stayMark ?? null, log: window.__dropLog ?? [] })").catch((e) => ({ href: String(e && e.message), mark: null, log: [] }));
+  const overs = after.log.filter((l) => l[0] === 'dragover'), drops = after.log.filter((l) => l[0] === 'drop'), last = overs[overs.length - 1];
+  const refused = !!last && last[1] === true && last[2] === 'none' && drops.length === 0;
+  const cancelled = p.inField && data.files?.length > 0 && drops.length === 1 && drops[0][1] === true;
+  ok(name, after.mark === 'here' && after.href === before && (p.inField ? cancelled : refused), { where, inField: p.inField, lastDragover: last ?? null, drops, sameDocument: after.mark === 'here', hit: p.hit });
 }
 
 await withHarness(async (app) => {
@@ -89,7 +98,7 @@ await withHarness(async (app) => {
   for (const [name, hash, ready, sel, kinds] of SCREENS) {
     for (const kind of kinds) {
       await at(app, hash, ready);
-      await stays(app, `STAY-${name}-${kind} an outside ${kind === 'address' ? 'address as plain words' : kind} dropped there leaves her in Wrizo`, hash, await spot(app, sel), KINDS[kind]());
+      await held(app, `HELD-${name}-${kind} an outside ${kind === 'address' ? 'address as plain words' : kind} dropped there is left nothing to open it`, hash, await spot(app, sel), KINDS[kind]());
     }
   }
 
@@ -99,7 +108,7 @@ await withHarness(async (app) => {
     await app.cdp('Page.navigate', { url: `${origin}/m/index.html` });
     await app.waitFor("!!document.querySelector('#root > *')", { label: 'the companion', timeout: 30000 }).catch(() => {});
     await sleep(1200);
-    await stays(app, `STAY-PHONE-${kind} an outside ${kind} dropped on the phone's companion leaves her in Wrizo`, '/m/', await spot(app, '#root'), make());
+    await held(app, `HELD-PHONE-${kind} an outside ${kind} dropped on the phone's companion is left nothing to open it`, '/m/', await spot(app, '#root'), make());
   }
 
   // a field keeps its own drop
