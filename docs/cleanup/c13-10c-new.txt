@@ -1808,3 +1808,10 @@ tutorAgreeYes=I Agree
 tutorMadeByAi=Replies are made by AI.
 partClose=Close
 partReload=Reload
+# INK (Fable, Dec 4, 11:12 am): a picture dropped or pasted onto a Board
+boardPictureSignIn=Sign in to add pictures.
+boardPictureTooLarge=That picture is over 10 MB.
+boardPictureFull=There's no room for more pictures.
+boardPictureOnly=Only pictures can be added here for now.
+boardPictureFailed=That couldn't be added.
+boardPictureTooMany=Add up to 10 at a time.

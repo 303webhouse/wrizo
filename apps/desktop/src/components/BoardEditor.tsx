@@ -50,6 +50,7 @@ import { ExistingPagePicker } from './ExistingPagePicker';
 import { Sliver, type SliverContent } from './Sliver';
 import { Tutor } from './Tutor';
 import { useActionToast } from './ActionToast';
+import { useBoardPictures } from './board/useBoardPictures';
 import type { PageFaceSubject } from './PageFace';
 import { DeskFrame, useDeskFrameViewport } from './DeskFrame';
 import { TopRail, useReorgTop } from '../reorg/TopRail';
@@ -652,6 +653,8 @@ export function BoardEditor({ id }: { id: string }) {
     setSelectedId(box.id);
   };
   useRailLinkDrag({ canvasRef, linkedCopyRef, threadArmedFromRef, popupBoxIdRef, id });
+  // a picture dropped or pasted from outside (Fable, Dec 4, 11:12 am): the Add Photo Card
+  const pictureDrop = useBoardPictures({ id, canvasRef, wrapRef, createAllowedRef, popupBoxIdRef, setBoxes, say: (line) => actionToast.show(t(line)) });
 
   // the board itself: soft-delete (the Trash lists it; Restore brings it back), then leave it the way a Page's own delete does
   const deleteThisBoard = () => {
@@ -1114,7 +1117,7 @@ export function BoardEditor({ id }: { id: string }) {
         </svg>,
         document.body,
       )}
-      <div ref={wrapRef} className="board-canvas-wrap" style={{ overflow: 'auto', maxHeight: availHeightPx != null ? availHeightPx : '78vh', border: '1px solid var(--ink-border)' }}>
+      <div ref={wrapRef} className="board-canvas-wrap" {...pictureDrop} style={{ overflow: 'auto', maxHeight: availHeightPx != null ? availHeightPx : '78vh', border: '1px solid var(--ink-border)' }}>
         <div
           ref={canvasRef}
           className="board-canvas"

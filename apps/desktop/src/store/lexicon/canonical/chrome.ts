@@ -1913,6 +1913,13 @@ export const CANONICAL_CHROME = {
   mobileDone: 'Done',
   mobileSketch: 'Sketch',
   mobilePhoto: 'Photo',
+  // a picture dropped or pasted onto a Board (Fable, Dec 4, 11:12 am): one quiet line when it is not added
+  boardPictureSignIn: 'Sign in to add pictures.',
+  boardPictureTooLarge: 'That picture is over 10 MB.',
+  boardPictureFull: "There's no room for more pictures.",
+  boardPictureOnly: 'Only pictures can be added here for now.',
+  boardPictureFailed: "That couldn't be added.",
+  boardPictureTooMany: 'Add up to 10 at a time.',
   mobileAddPhoto: 'Add Photo',
   mobileRemovePhoto: 'Remove Photo',
   mobilePhotoUnreadable: 'That photo could not be read, so it was not sent.',
