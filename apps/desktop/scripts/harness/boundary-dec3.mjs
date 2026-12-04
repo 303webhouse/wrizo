@@ -1,6 +1,6 @@
 // ONE PART THAT CANNOT BE DRAWN MUST NOT BLANK THE WINDOW (Fable, Dec 3, 7:12 pm: "The error boundary plan: go, as written, all six"; after Nick's blank screen of Dec 3).
 // A test-only switch, window.wrizoBreak(part), makes one part throw while it draws: the page area, the rail, the Front menu or the Back menu. Read live in each theme on the redesign as it
-// ships, at 1366 x 768 and 1920 x 1080, every press a real pointer and every word typed with real keys.
+// ships, at 1100 x 700, 1366 x 768 and 1920 x 1080, every press a real pointer and every word typed with real keys.
 //
 //   F1/B1/R1  a broken Front menu, Back menu or rail shows the line in its own place; her Page is the same element, where it was, and the line does not cover it
 //   F2/B2     with a menu broken, Change theme and Settings still open from the rail
@@ -18,7 +18,7 @@ const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const THEMES = [['plateau', 'Arbor'], ['flux', 'Flux'], ['machina', 'Machina']];
-const SIZES = [[1366, 768], [1920, 1080]];
+const SIZES = [[1100, 700], [1366, 768], [1920, 1080]];
 const HEAD = 'This part could not be drawn.';
 const SAVED = 'This part could not be drawn. Your words are saved.';
 const ROWS = 'writer-studio-journal-entries';
@@ -37,7 +37,9 @@ const look = (part) => `(() => { const root = document.getElementById('root'); c
   const col = document.querySelector('.mode-pagecol'); const ed = document.querySelector('.forward-only-editor, .script-sequence');
   const R = (e) => { if (!e) return null; const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); };
   const a = R(line), c = R(col);
-  const seen = !!line && (() => { const r = (p || line).getBoundingClientRect(); const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return r.width > 20 && r.right <= innerWidth && r.bottom <= innerHeight && !!h && line.contains(h); })();
+  // the WHOLE box must be what a pointer meets, nine points of it (the first pictures: the Front menu's line sat half under the rail, and a check of its middle passed)
+  const seen = !!line && (() => { const r = line.getBoundingClientRect(); const xs = [r.left + 3, r.left + r.width / 2, r.right - 3], ys = [r.top + 3, r.top + r.height / 2, r.bottom - 3];
+    return r.width > 40 && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight && xs.every((x) => ys.every((y) => { const h = document.elementFromPoint(x, y); return !!h && line.contains(h); })); })();
   return { worn: document.documentElement.getAttribute('data-theme'), kids: root ? root.children.length : 0, lines: document.querySelectorAll('[data-part-failed]').length, line: a, text: p ? p.textContent.replace(/\\s+/g, ' ').trim() : null, seen,
     page: c, same: !!ed && ed.__mine === true, drawn: !!ed, covers: !!a && !!c && a[0] < c[2] && a[2] > c[0] && a[1] < c[3] && a[3] > c[1],
     front: !!document.querySelector('.wz-sliver'), back: !!document.querySelector('.wz-tutor-grip'), rail: !!document.querySelector('[data-reorg-rail]') }; })()`;
