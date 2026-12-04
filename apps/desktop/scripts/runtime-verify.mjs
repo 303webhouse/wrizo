@@ -981,7 +981,8 @@ export async function withHarness(scenario, opts = {}) {
     }
   }
   const browserPath = findBrowser();
-  const udd = path.join(os.tmpdir(), `ws-runtime-verify-${process.pid}`);
+  // (a file that reads both rooms runs each room in its own process: the profile carries the FIRST process's pid, the one run-suite knows and sweeps - helpers/both-rooms.mjs)
+  const udd = path.join(os.tmpdir(), `ws-runtime-verify-${Number(process.env.WS_ROOM_OWNER) || process.pid}`);
 
   const served = targetUrl ? null : await startServer(dist);
   const base = targetUrl ? targetUrl.replace(/\/+$/, '') : `http://127.0.0.1:${served.port}`;

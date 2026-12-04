@@ -3,6 +3,7 @@
 // own process: WS_ROOM=night, then WS_ROOM=day. Its checks, counts and verdict lines are its own, unchanged, once per room.
 // THE ROOM IS READ BACK: each run of withHarness prints "ROOM VERIFY: PASS|FAIL" from the rooms its Arbor and Machina pages really wore, and a pass that never printed one
 // fails here (a run that opened neither theme has read no room). A WS_ROOM given from outside names the one room to run.
+// The browser's profile is named for the FIRST process (WS_ROOM_OWNER), so run-suite's timeout sweep and its foreign-browser guard still know it as the file's own.
 // For a file that chooses no room itself: a URL pin (arbor2room=) or a data-room pick outranks the harness, and the read-back says so.
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -10,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 export const ROOMS = ['night', 'day'];
 
 const runOne = (file, room) => new Promise((resolve) => {
-  const child = spawn(process.execPath, [file, ...process.argv.slice(2)], { env: { ...process.env, WS_ROOM: room, WS_ROOM_CHECK: '1' }, stdio: ['ignore', 'pipe', 'pipe'] });
+  const child = spawn(process.execPath, [file, ...process.argv.slice(2)], { env: { ...process.env, WS_ROOM: room, WS_ROOM_CHECK: '1', WS_ROOM_OWNER: String(process.pid) }, stdio: ['ignore', 'pipe', 'pipe'] });
   let said = '';
   child.stdout.on('data', (d) => { said += d; process.stdout.write(d); });
   child.stderr.on('data', (d) => process.stderr.write(d));
