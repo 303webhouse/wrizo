@@ -123,6 +123,8 @@
 .wz-sheet-tools{ flex:0 0 auto; width:236px; max-height:calc(100vh - 20px); overflow-y:auto; box-sizing:border-box; padding:8px; background:var(--desk-ground); color:var(--text-mid); border:1px solid var(--ink-border-strong); }
 .wz-sheet-main{ background:var(--card-stock); color:var(--ink-on-card); border:1px solid var(--card-hairline); border-top:2px solid var(--accent-rest); box-shadow:0 14px 44px rgba(0,0,0,.5); }
 .wz-sheet-fit{ position:relative; margin:10px 44px 0 12px; }
+/* VISUAL 2.8b: the sheet takes the focus from her notes when she draws; it is no control, so no ring */
+.wz-sheet-pop .wz-sheet-fit:focus{ outline:none; }
 .wz-sheet-draw, .board-sheet-canvas{ --ink-letter-paper:var(--card-stock); --ink-letter-face:var(--font-prose); }
 .wz-sheet-notes[hidden]{ display:none; }
 .wz-sheet-words-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; }

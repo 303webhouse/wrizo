@@ -159,14 +159,14 @@ await withHarness(async (app) => {
     const k8 = await tools('.wz-sheet-tools');
     ok('K8 an open Sheet, caret in her notes: "pes" is typed into the notes, no tool changes, Ctrl+Z changes no stroke', drawn.length === 2 && note.includes('pes') && is(k8, false, false) && shape(await strokesOf()) === shape(drawn), { inNotes, note, k8 });
     // VISUAL 2.8b: a stroke that starts on a Sheet takes the caret out of her notes
-    const where = () => run(app, "const a = document.activeElement; return { notes: !!a?.closest?.('.wz-sheet-notes'), sheet: !!a?.closest?.('.wz-sheet-pop') };");
+    const where = () => run(app, "const a = document.activeElement; return { notes: !!a?.closest?.('.wz-sheet-notes'), sheet: !!a?.closest?.('.wz-sheet-pop'), ring: a ? getComputedStyle(a).outlineStyle : '' };");
     const boardWas = shape((await entry()).strokes);
     const noteWas = await noteOf();
     await tap('.wz-sheet-notes .board-popup-editor', 500);
     const was = await where();
     await draw('.wz-sheet-pop .wz-sheet-draw', 0.2, 0.8, 0.7);
     const now = await where();
-    ok('K10 an open Sheet, caret in her notes: a stroke on the Sheet takes the caret out, and the focus stays on the Sheet', was.notes && !now.notes && now.sheet && (await strokesOf()).length === 3, { was, now });
+    ok('K10 an open Sheet, caret in her notes: a stroke on the Sheet takes the caret out, and the focus stays on the Sheet', was.notes && !now.notes && now.sheet && now.ring === 'none' && (await strokesOf()).length === 3, { was, now });
 
     await key('e');
     const a1 = await tools('.wz-sheet-tools');
