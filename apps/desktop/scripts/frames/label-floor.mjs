@@ -30,7 +30,7 @@ async function open(app, tone, floor) {
   if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await press(app, '.wz-tutor-grip');
   // every piece of text in the three places; with a floor, any under 12 px is raised to it. What was found is printed, so the picture can be checked against it.
   const found = await app.evalJs(`(() => {
-    const places = { rail: '.desk-frame-strip', modes: '.reorg-top .desk-mode-tab', frontTabs: '.wz-sliver [role="tab"]', backTabs: '.wz-tutor-panel [role="tab"]' };
+    const places = { rail: '.desk-frame-strip', modes: '.reorg-top .desk-mode-tab', boardsDoor: '.reorg-top .page-plan-door[data-page-plan-door], .chrome-top .page-plan-door[data-page-plan-door]', frontTabs: '.wz-sliver [role="tab"]', backTabs: '.wz-tutor-panel [role="tab"]' };
     const out = {};
     for (const [name, sel] of Object.entries(places)) {
       const seen = [];
@@ -41,7 +41,7 @@ async function open(app, tone, floor) {
         for (const e of els) {
           const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2 || getComputedStyle(e).visibility !== 'visible') continue;
           const was = parseFloat(getComputedStyle(e).fontSize);
-          if (${floor ? 'true' : 'false'} && was < 12) e.style.setProperty('font-size', '12px', 'important');
+          if (${floor ? 'true' : 'false'} && was < 12) { e.style.setProperty('transition', 'none', 'important'); e.style.setProperty('font-size', '12px', 'important'); }
           seen.push([e.textContent.trim().slice(0, 18), Math.round(was * 10) / 10, Math.round(parseFloat(getComputedStyle(e).fontSize) * 10) / 10]);
         }
       }
