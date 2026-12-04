@@ -320,3 +320,7 @@
 
 /* THE POWER CUT (Nick, Dec 1): at 4.25 s the room goes darker (#020C10 to #010507) and stays so; the front door's own room is the same colour (Arrival.tsx). The veil carries an inline ground, so this needs !important. */
 :root[data-flux3][data-theme='flux'] .wz-splash:has(.wz-flux5[data-out]) .wz-splash-veil{ background:#010507 !important; }
+
+/* THE FOOT OF THE WINDOW (Fable, Dec 4 5:14 am), mended as Machina's was: the height budget counts a 63 px top bar and live Flux's is shorter, so the desk ended 11 px short
+   and a black strip showed under it. The desk now reaches the foot; nothing above it moves. Not on a narrow window, where the rail is a bar down there. */
+@media (min-width:721px){ :root[data-flux3][data-theme='flux'] .desk-frame-host{ min-height:100vh; } }
