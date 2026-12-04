@@ -5,6 +5,8 @@
 //   T2  one brass route joins them end to end, changing sides at each stage, among dry channels
 //   T3  the drawing stays inside its box
 //   T4  the drawing carries no colour of its own and is hidden from screen readers
+//   T5  the narrow card's own drawing: the same five in one row, left to right, joined by one route (at the tall drawing's size they were specks there)
+//   T6  the narrow pop-out shows the row and hides the tall one; everywhere else the reverse
 //   L1  only a device that shows the tile fetches the drawing, and a fetch that fails breaks nothing
 //   C1  the tile's ground, word and glyphs are Nomad's own, night and day, and the word reads
 //   C2  orange is the route's alone
@@ -53,34 +55,46 @@ const stagesOf = (html) => [...html.matchAll(/<g ([^>]*data-stage="[^"]*"[^>]*)>
 }));
 const strands = (html, cls) => [...html.matchAll(new RegExp(`<path class="${cls}" d="([^"]*)"`, 'g'))].map((m) => (m[1].match(/-?\d+(\.\d+)?/g) ?? []).map(Number))
   .map((n) => Array.from({ length: n.length / 2 }, (_, i) => [n[2 * i], n[2 * i + 1]]));
+// the drawing is two svgs: the tall one (first) and the narrow card's row
+const svgs = (html) => html.match(/<svg [\s\S]*?<\/svg>/g) ?? [];
+const tall = (html) => svgs(html)[0] ?? '';
+const row = (html) => svgs(html)[1] ?? '';
 const horizonOf = (html) => Number(/<path class="hz" d="M[\d.]+ ([\d.]+)/.exec(html)?.[1]);
 const near = (a, b) => Math.abs(a[0] - b[0]) < 0.6 && Math.abs(a[1] - b[1]) < 0.6;
 
 const LINES = {
-  T1: (html, reg) => {
-    const s = stagesOf(html), hz = horizonOf(html);
+  T1: (drawn, reg) => {
+    const html = tall(drawn), s = stagesOf(html), hz = horizonOf(html);
     return J(s.map((g) => g.name)) === J(STAGES) && s.every((g) => J(g.paths) === J(reg.find((r) => r.name === g.name)?.paths))
       && s.every((g, i) => i === 0 || (g.size < s[i - 1].size && g.y < s[i - 1].y)) && s[4].y - s[4].size / 2 >= hz;
   },
-  T2: (html) => {
-    const s = stagesOf(html), go = strands(html, 'go'), dry = strands(html, 'ch');
+  T2: (drawn) => {
+    const html = tall(drawn), s = stagesOf(html), go = strands(html, 'go'), dry = strands(html, 'ch');
     if (s.length !== 5 || go.length !== 4 || dry.length < 8) return false;
     const joined = go.every((p, i) => near(p[0], [s[i].x, s[i].y]) && near(p[p.length - 1], [s[i + 1].x, s[i + 1].y]));
     // which side of the straight line between its two stages a leg bows to
     const side = go.map((p) => { const [a, b] = [p[0], p[p.length - 1]], mid = p.slice(1, -1); return Math.sign(mid.reduce((t, c) => t + (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]), 0)); });
     return joined && side.every((v, i) => v !== 0 && (i === 0 || v !== side[i - 1]));
   },
-  T3: (html) => {
-    const all = [...strands(html, 'go'), ...strands(html, 'ch')].flat(), s = stagesOf(html);
+  T3: (drawn) => {
+    const html = tall(drawn), all = [...strands(html, 'go'), ...strands(html, 'ch')].flat(), s = stagesOf(html);
     return /viewBox="0 0 120 56"/.test(html) && all.length > 0 && all.every(([x, y]) => x >= 0 && x <= 120 && y >= 0 && y <= 56)
       && s.length === 5 && s.every((g) => g.x - g.size / 2 >= 0 && g.x + g.size / 2 <= 120 && g.y - g.size / 2 >= 0 && g.y + g.size / 2 <= 56);
   },
-  T4: (html) => /^<svg [^>]*class="wz-nomad-braid"/.test(html) && /^<svg [^>]*aria-hidden="true"/.test(html) && !/#[0-9a-fA-F]{3,6}\b|rgb\(|rgba\(| fill="(?!none)| stroke="(?!none)/.test(html),
+  T5: (drawn, reg) => {
+    const html = row(drawn), s = stagesOf(html), go = strands(html, 'go'), all = [...go, ...strands(html, 'ch')].flat();
+    return /class="wz-nomad-braid wz-nomad-braid-row"/.test(html) && /viewBox="0 0 160 24"/.test(html) && J(s.map((g) => g.name)) === J(STAGES)
+      && s.every((g) => J(g.paths) === J(reg.find((r) => r.name === g.name)?.paths))
+      && s.every((g, i) => (i === 0 || (g.size < s[i - 1].size && g.x > s[i - 1].x)) && g.size >= 14 && g.x - g.size / 2 >= 0 && g.x + g.size / 2 <= 160 && g.y - g.size / 2 >= 0 && g.y + g.size / 2 <= 24)
+      && go.length === 4 && go.every((p, i) => near(p[0], [s[i].x, s[i].y]) && near(p[p.length - 1], [s[i + 1].x, s[i + 1].y]))
+      && all.every(([x, y]) => x >= 0 && x <= 160 && y >= 0 && y <= 24);
+  },
+  T4: (html) => svgs(html).length > 0 && svgs(html).every((one) => /^<svg [^>]*class="wz-nomad-braid( wz-nomad-braid-row)?"/.test(one) && /^<svg [^>]*aria-hidden="true"/.test(one)) && !/#[0-9a-fA-F]{3,6}\b|rgb\(|rgba\(| fill="(?!none)| stroke="(?!none)/.test(html),
 };
 const html = await attempt(() => render(plateSrc));
 const reg = await attempt(registry);
 for (const [name, line] of [['T1', 'the five stage glyphs of the registry, receding, under the horizon'], ['T2', 'one route joins them, changing sides, among dry channels'],
-  ['T3', 'the drawing stays inside its box'], ['T4', 'no colour of its own, hidden from screen readers']]) {
+  ['T3', 'the drawing stays inside its box'], ['T4', 'no colour of its own, hidden from screen readers'], ['T5', 'the narrow card has its own row of the five, joined by one route']]) {
   const r = await attempt(() => LINES[name](html, reg));
   ok(`${name} ${line}`, r === true, r === true || r === false ? '' : String(r));
 }
@@ -115,6 +129,11 @@ const C = {
 ok('C1 the ground, the word and the glyphs are Nomad\'s own, night and day, and the word reads', C.C1(css) && /import\s+'\.\.\/styles\/nomad-tile\.css'/.test(plateSrc));
 ok('C2 orange is the route\'s alone', C.C2(css));
 ok('C3 every rule of the tile\'s stylesheet is Nomad\'s', C.C3(css));
+const narrowCss = /@container wz-theme-pop \(max-width:250px\)\s*\{([\s\S]*?\})\s*\}/.exec(css)?.[1] ?? '';
+const hides = (text, sel) => rules(text).some((x) => x.sel.endsWith(sel) && /display\s*:\s*none/.test(x.body));
+ok('T6 the narrow pop-out shows the row and hides the tall drawing; elsewhere the reverse',
+  hides(css.split('@container')[0], '.wz-nomad-braid-row') && hides(narrowCss, '.wz-nomad-braid:not(.wz-nomad-braid-row)')
+    && rules(narrowCss).some((x) => x.sel.endsWith('.wz-nomad-braid-row') && /display\s*:\s*block/.test(x.body)));
 
 // ================= R: THE ROOM IN THE THEME LIST =================
 const roomSrc = read('nomad/room.ts');
