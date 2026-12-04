@@ -2,9 +2,51 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 import { pool } from './db';
 
+// TRUST (Fable, Dec 4, 4:36 am): the boot log names each thing a migration adds, one line each, and no data. The statements below run on every boot and mostly change nothing, so what was ADDED is read from the
+// database's own list of tables, columns and indexes, before and after. A new table's own columns and indexes are not listed again. A change that adds none of the three (a backfill) has no line.
+// scripts/harness/migrate-log.mjs holds it; migrate-log-db.mjs asks it of a real Postgres.
+const SCHEMA_SQL = `
+  select 'table'::text as kind, table_name::text as tbl, table_name::text as name from information_schema.tables where table_schema = 'public'
+  union all
+  select 'column'::text, table_name::text, table_name::text || '.' || column_name::text from information_schema.columns where table_schema = 'public'
+  union all
+  select 'index'::text, tablename::text, indexname::text from pg_indexes where schemaname = 'public'`;
+
+interface SchemaThing { kind: string; tbl: string; name: string }
+
+async function listSchema(): Promise<SchemaThing[] | null> {
+  try {
+    return (await pool.query(SCHEMA_SQL)).rows as SchemaThing[];
+  } catch {
+    return null; // the list is only for the log
+  }
+}
+
+function logAdded(before: SchemaThing[] | null, after: SchemaThing[] | null): void {
+  if (!before || !after) {
+    // eslint-disable-next-line no-console
+    console.log('[migrate] done (what was added could not be listed)');
+    return;
+  }
+  const had = new Set(before.map((r) => `${r.kind} ${r.name}`));
+  const added = after.filter((r) => !had.has(`${r.kind} ${r.name}`));
+  const newTables = new Set(added.filter((r) => r.kind === 'table').map((r) => r.name));
+  const lines = added.filter((r) => r.kind === 'table' || !newTables.has(r.tbl)).map((r) => `${r.kind} ${r.name}`).sort();
+  // eslint-disable-next-line no-console
+  for (const line of lines) console.log(`[migrate] added ${line}`);
+  // eslint-disable-next-line no-console
+  console.log(lines.length ? `[migrate] done: ${lines.length} added` : '[migrate] done: nothing new');
+}
+
+export async function runMigrations(): Promise<void> {
+  const before = await listSchema();
+  await applyMigrations();
+  logAdded(before, await listSchema());
+}
+
 // Run the initial migration on boot if the schema is absent. A single guard on
 // the `users` table is enough at this scale (W3).
-export async function runMigrations(): Promise<void> {
+async function applyMigrations(): Promise<void> {
   const { rows } = await pool.query(
     `select to_regclass('public.users') as exists`,
   );
