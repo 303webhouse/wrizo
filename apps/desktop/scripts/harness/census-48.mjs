@@ -21,9 +21,8 @@ await census('48', async ({ q, shot, press, openPage, waitSoft, wake }) => {
     const fw = await q(READ);
     await wake();
     // Flux's Free Write (Wire In) has no tabs on screen: the writer leaves it by its own X
-    const seen = theme === 'flux' ? null : await q(`(() => { const all = [...document.querySelectorAll('${tab('draft')}')]; const out = all.map((e) => { const r = e.getBoundingClientRect(); const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); const ok = r.width > 0 && !!h && (h === e || e.contains(h)); if (ok) e.setAttribute('data-census-press', ''); return { w: Math.round(r.width), x: Math.round(r.left), y: Math.round(r.top), ok, over: h && !ok ? h.tagName + '.' + String(h.className).slice(0, 60) : null }; }); return out; })()`);
-    if (seen) console.log(`  ${name} Draft tabs ${JSON.stringify(seen)}`);
-    const pressed = await press(theme === 'flux' ? '[data-flux3-leave]' : '[data-census-press]');
+    // Dec 4: Free Write now hides the tabs in every theme; the writer leaves by the exit mark on the page (in Flux, its own X)
+    const pressed = await press('[data-flux3-leave]');
     const left = pressed && await waitSoft("document.querySelector('.desk-frame-stage .mode-pagecol')?.getAttribute('data-zoom') !== 'true'", { timeout: 5000, label: 'Draft unzoomed' });
     await sleep(1600);   // the mode switch's own re-persist lands about 1.1 s after it
     const dr = await q(READ);
