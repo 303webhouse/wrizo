@@ -1,8 +1,8 @@
 // THE 2560 SWEEP'S READER (Fable, Dec 4, 10:33 am). A probe, never merged. Every piece of text she can read that is drawn over 16 px or under 11 px, her own writing left out.
 // Size as drawn = computed font size x the zoom and scale it is drawn through. An open panel's words count even where it must be scrolled to reach them. Headings are marked, not dropped.
 export const READ = `(() => {
-  const HERS = '.forward-only-editor, .mode-page, .board-canvas [data-box-id], .wz-split-reader .wz-split-body, .script-page, .wz-script-page, .mc-prose, .mc-card-text, .mc-words, textarea#mc-note';
-  const region = (e) => { const t = [['rail pop-out', '.wz-cascade-panel'], ['rail', '.desk-frame-strip'], ['top bar', '.chrome-top, .reorg-top, .sprint-nav'], ['Front menu', '.wz-sliver'], ['Back menu', '.wz-tutor-panel, .wz-tutor-zone'],
+  const HERS = '.forward-only-editor, svg, .board-canvas [data-box-id], .wz-split-reader .wz-split-body, .script-page, .wz-script-page, .mc-prose, .mc-card-text, .mc-words, textarea#mc-note';
+  const region = (e) => { const t = [['page (app words)', '.mode-page'], ['rail pop-out', '.wz-cascade-panel'], ['rail', '.desk-frame-strip'], ['top bar', '.chrome-top, .reorg-top, .sprint-nav'], ['Front menu', '.wz-sliver'], ['Back menu', '.wz-tutor-panel, .wz-tutor-zone'],
       ['split', '.wz-split-asset'], ['pop-up', '[role="dialog"], [role="menu"], .wz-ctx'], ['Board', '.board-canvas, .board-surface'], ['page foot', '.machina-run, .desk-frame-foot'], ['phone bar', '.mc-bar'], ['phone sheet', '.mc-sheet'], ['phone', '.mc-shell']];
     for (const [n, s] of t) if (e.closest(s)) return n; return 'elsewhere'; };
   const shown = (e) => { for (let n = e; n && n.nodeType === 1; n = n.parentElement) { const s = getComputedStyle(n); if (s.display === 'none' || s.visibility === 'hidden' || +s.opacity < 0.05) return false; }
