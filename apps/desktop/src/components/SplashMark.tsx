@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState, type ComponentType } from 'react';
 import type { ThemeId } from '../store/theme';
 import { isArbor2 } from '../arbor2/flag';
 import { FLUX3 } from '../flux3/flag';
@@ -468,6 +468,17 @@ function MachinaMark({ reduced, width, height, onFloorReached }: MarkProps) {
   );
 }
 
+// NOMAD (S5): "Braid" v3 comes only to a gated device wearing Nomad (a fetch made here, so nobody else downloads the drawing). A fetch that fails ends the floor: the splash never waits on it.
+function NomadSplash(props: MarkProps) {
+  const [Braid, setBraid] = useState<ComponentType<MarkProps> | null>(null);
+  useEffect(() => {
+    let here = true;
+    void import('../nomad/SplashBraid').then((m) => { if (here) setBraid(() => m.SplashBraid); }).catch(() => props.onFloorReached());
+    return () => { here = false; };
+  }, []);
+  return Braid ? <Braid {...props} /> : null;
+}
+
 export interface SplashMarkProps {
   theme: ThemeId;
   reduced: boolean;
@@ -480,6 +491,7 @@ export interface SplashMarkProps {
 
 export function SplashMark({ theme, authed, ...rest }: SplashMarkProps) {
   if (theme === 'machina') return <MachinaMark {...rest} />;
+  if (theme === 'nomad') return <NomadSplash {...rest} />;
   // FLUX'S SPLASH, v5 (S5, flux3/FluxFive.tsx): under the redesign's flag; `reduced` is the finished frame (the front door's copy behind the pop-out). ?flux3=0 keeps the schematic below.
   if (theme === 'flux' && FLUX3) return <FluxFive mode={rest.reduced ? 'still' : 'splash'} width={rest.width} height={rest.height} authed={authed} onFloorReached={rest.onFloorReached} />;
   return theme === 'flux' ? <FluxMark {...rest} /> : <ArborMark {...rest} />;

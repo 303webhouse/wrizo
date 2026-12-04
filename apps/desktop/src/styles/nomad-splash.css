@@ -1,0 +1,27 @@
+/* NOMAD'S SPLASH "Braid" v3 (nomad/SplashBraid.tsx; it comes with the drawing, only to a gated device wearing Nomad). The colours are the approved picture's own, night and day. Orange is the route and a lit
+   stage, nothing else. Every movement runs once. */
+.wz-nomad-splash{ --ns-channel:rgba(201,169,138,.20); --ns-glyph:rgba(201,169,138,.55); --ns-horizon:rgba(160,50,60,.42); --ns-mark:#B7BC9A; display:block; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+:root[data-nomad-room='light'] .wz-nomad-splash{ --ns-channel:rgba(110,117,79,.26); --ns-glyph:rgba(110,117,79,.65); --ns-horizon:rgba(176,120,80,.30); --ns-mark:#6E754F; }
+/* the splash's veil is the ground itself, so the picture has no box */
+.wz-splash[data-splash-theme='nomad'] .wz-splash-veil{ background:#140708; }
+:root[data-nomad-room='light'] .wz-splash[data-splash-theme='nomad'] .wz-splash-veil{ background:#F5F4E6; }
+
+.wz-nomad-splash .glow-in{ stop-color:var(--ns-horizon); }
+.wz-nomad-splash .glow-out{ stop-color:var(--ns-horizon); stop-opacity:0; }
+.wz-nomad-splash .line-mid{ stop-color:var(--ns-channel); }
+.wz-nomad-splash .line-end{ stop-color:var(--ns-channel); stop-opacity:0; }
+.wz-nomad-splash .horizon{ stroke-width:1; }
+.wz-nomad-splash .ch{ stroke:var(--ns-channel); }
+.wz-nomad-splash .mark{ color:var(--ns-mark); overflow:visible; }
+.wz-nomad-splash .lit{ stroke:#FF9800; opacity:0; animation:wz-nomad-splash-on .01s linear var(--at) forwards; }
+.wz-nomad-splash .stage{ stroke:var(--ns-glyph); stroke-width:1.8; animation:wz-nomad-splash-stage .25s ease var(--at) forwards; }
+.wz-nomad-splash .stage[data-stage='Final draft'] .pop{ transform-box:fill-box; transform-origin:center; animation:wz-nomad-splash-pop .5s ease 2.55s; }
+
+/* reduced motion, and Minimal: the finished frame */
+.wz-nomad-splash.still .lit{ opacity:1; animation:none; }
+.wz-nomad-splash.still .stage{ stroke:#FF9800; filter:drop-shadow(0 0 4px rgba(255,152,0,.55)); animation:none; }
+.wz-nomad-splash.still .stage .pop{ animation:none; }
+
+@keyframes wz-nomad-splash-on{ to{ opacity:1; } }
+@keyframes wz-nomad-splash-stage{ to{ stroke:#FF9800; filter:drop-shadow(0 0 4px rgba(255,152,0,.55)); } }
+@keyframes wz-nomad-splash-pop{ 50%{ transform:scale(1.1); } }
