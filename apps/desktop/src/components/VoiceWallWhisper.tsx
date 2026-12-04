@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { subscribeWhisper, recordShadow } from '../store/voiceWall';
+import { subscribeWhisper, recordCopy } from '../store/voiceWall';
 import { useTheme } from '../store/theme';
 import { t } from '../store/themeLexicon';
 
@@ -33,7 +33,7 @@ export function VoiceWallWhisper() {
       const target = e.target as Element | null;
       if (!target?.closest?.(PROSE_SURFACES)) return;
       const sel = String(document.getSelection() || '');
-      if (sel) recordShadow(sel);
+      if (sel) recordCopy(sel);
     };
     document.addEventListener('copy', onCopyOrCut, true);
     document.addEventListener('cut', onCopyOrCut, true);

@@ -36,6 +36,14 @@ export function recordShadow(text: string): void {
   if (text) shadow = text;
 }
 
+// A SAVED TALK IS NOT HERS (TUTOR-B; Nick, Dec 4, "talk: true"): a Card made by "Save this talk" is drawn with data-talk-card, and a copy that touches one is not recorded, so it can't be pasted back as her own
+// writing. Copying itself is untouched.
+export function recordCopy(text: string): void {
+  const sel = document.getSelection();
+  const talk = !!sel && sel.rangeCount > 0 && [...document.querySelectorAll('[data-talk-card]')].some((card) => card.contains(sel.anchorNode) || card.contains(sel.focusNode) || sel.containsNode(card, true));
+  if (!talk) recordShadow(text);
+}
+
 // Exact match, or both-sides-trimmed match (survives editor edge whitespace
 // the round-trip through a contenteditable can introduce).
 export function shadowAllows(text: string): boolean {
