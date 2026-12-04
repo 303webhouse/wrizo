@@ -334,7 +334,10 @@ await withHarness(async (app) => {
   // the leaves kept moving (the live drawing shown and its leaves running, a test-only sheet) - it must land (leaves moving at the shots) and FAIL
   // W9d's bar (a check that cannot go red is not run).
   const HOLDEXTRA = '.wz-rhizome-field, .arbor2-vines, .arbor2-vines-flash{ visibility:hidden !important; }';
-  const LEAVES_MOVE = '.arbor2-pergola .arbor2-live{ opacity:1 !important; content-visibility:visible !important; visibility:visible !important; } .arbor2-pergola .arbor2-still{ opacity:0 !important; } .arbor2-pergola .wz-leaf{ animation-play-state:running !important; }';
+  // PARKED 2026-12-04 (SUPERSEDED - Fable, Dec 4: "the leaves' animation runs only for its 1.4 s shiver in each 16 s and is at rest between"; a leaf has no animation between gusts, and in one it is 1.4 s, one iteration). Original, verbatim:
+  // const LEAVES_MOVE = '.arbor2-pergola .arbor2-live{ opacity:1 !important; content-visibility:visible !important; visibility:visible !important; } .arbor2-pergola .arbor2-still{ opacity:0 !important; } .arbor2-pergola .wz-leaf{ animation-play-state:running !important; }';
+  // SUCCESSOR (the mutant sheet): a gust is a one-shot now, so "the leaves kept moving" also keeps them going round
+  const LEAVES_MOVE = '.arbor2-pergola .arbor2-live{ opacity:1 !important; content-visibility:visible !important; visibility:visible !important; } .arbor2-pergola .arbor2-still{ opacity:0 !important; } .arbor2-pergola .wz-leaf{ animation-play-state:running !important; animation-iteration-count:infinite !important; }';
   const REGION = "(() => { const p = document.querySelector('.desk-frame-stage .mode-page').getBoundingClientRect(); const bar = document.querySelector('.arbor2-bar'); const top = document.querySelector('.chrome-top.sprint-nav'); const br = bar ? bar.getBoundingClientRect() : null; const tb = top ? top.getBoundingClientRect().bottom : 60; return { x0: Math.ceil(p.right + 40), x1: Math.floor(innerWidth - 24), y0: Math.ceil(tb + 24), y1: Math.floor(Math.min(innerHeight - 24, br ? br.top - 12 : innerHeight - 24)), dpr: devicePixelRatio || 1 }; })()";
   const regionCmp = (a, b, R) => app.evalJs(`(async () => { const load = (b64) => new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.src = 'data:image/png;base64,' + b64; });
     const [x, y] = await Promise.all([load(${JSON.stringify(a)}), load(${JSON.stringify(b)})]); const R = ${JSON.stringify(R)}, k = x.naturalWidth / innerWidth;
@@ -379,7 +382,11 @@ await withHarness(async (app) => {
   ok('W9d her first keys mid-shiver: from 250 ms after the first key to the end of the burst nothing in the shade moves - the room beside the page shot at 250 / 700 / 1150 / 1600 / 1900 ms, each over 9 levels on no more than 0.01% of its pixels against the 250 ms shot (the fade pinned, the rhizome hidden)',
     premiseD(wd) && stillOkD(wd), JSON.stringify(wd));
   const wm = await burstStill(true);
-  ok('W9d-M (mutant, the leaves kept moving): it landed (the leaf animation clock ran on across the shots) and W9d\'s bar is RED on it',
+  // PARKED 2026-12-04 (SUPERSEDED - Fable, Dec 4: "the leaves' animation runs only for its 1.4 s shiver in each 16 s and is at rest between"; a leaf has no animation between gusts, and in one it is 1.4 s, one iteration). Original, verbatim:
+  // ok('W9d-M (mutant, the leaves kept moving): it landed (the leaf animation clock ran on across the shots) and W9d\'s bar is RED on it',
+    // premiseD(wm) && wm.shots[0].leafT != null && wm.shots[wm.shots.length - 1].leafT > wm.shots[0].leafT + 1000 && !stillOkD(wm), JSON.stringify(wm));
+  // SUCCESSOR W9e-M
+  ok('W9e-M (mutant, the leaves kept moving round): it landed (the leaf animation clock ran on across the shots) and W9d\'s bar is RED on it',
     premiseD(wm) && wm.shots[0].leafT != null && wm.shots[wm.shots.length - 1].leafT > wm.shots[0].leafT + 1000 && !stillOkD(wm), JSON.stringify(wm));
   const lfR = await lastFrameB('rest');
   ok('W10c the last frame, at rest: on an unzoomed page, the cut kept the SHARED still (the counter agreeing: no leaf moving), and it against the live drawing at rest - over 9 levels on no more than 0.01% of the pixels (the same two controls)',
