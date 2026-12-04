@@ -4,11 +4,15 @@
 // A healthy boundary adds nothing to the page.
 import { Component, useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { useChromeScale } from '../reorg/chromeScale';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { brokenPart, subscribeBroken, type Part } from '../store/faultSwitch';
 import { saveHerWords } from '../store/saveHerWords';
 
 const PAGES = '/journal/spread';
+
+// Machina scales its chrome while the rail is mounted (reorg/chromeScale.ts): the rail's line keeps the scale, so the Page does not move
+function KeepScale() { useChromeScale(); return null; }
 
 function PartFailed({ part }: { part: Part }) {
   const { t } = useDeskLexicon();
@@ -21,6 +25,7 @@ function PartFailed({ part }: { part: Part }) {
     <div className={`wz-part-failed wz-part-failed--${part}`} data-part-failed={part} role="alert">
       <p>{t('partNotDrawn')}{saved ? ` ${t('partWordsSaved')}` : ''}</p>
       <button type="button" onClick={() => navigate(pathname === PAGES ? '/' : PAGES)}>{t('partToPages')}</button>
+      {part === 'rail' && <KeepScale />}
     </div>
   );
 }
