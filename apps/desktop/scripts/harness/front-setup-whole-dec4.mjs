@@ -10,6 +10,8 @@
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_FLOURISH: '1', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const checks = [];
@@ -38,7 +40,7 @@ const FOOT = `(() => { const name = (e) => e.tagName + (e.id ? '#' + e.id : '') 
 
 try { await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
-  const shots = process.env.HARNESS_SHOTS || 'setup-frames';
+  const shots = process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'setup-frames') : path.join(os.tmpdir(), 'setup-frames');
   fs.mkdirSync(shots, { recursive: true });
   const shot = async (name) => { try { const r = await app.cdp('Page.captureScreenshot', { format: 'png' }); fs.writeFileSync(`${shots}/${name}.png`, Buffer.from(r.data, 'base64')); } catch (e) { console.log('  no picture', name, String(e).slice(0, 120)); } };
   // a real pointer: the control is scrolled to, must be what stands at its own middle, and is pressed there
