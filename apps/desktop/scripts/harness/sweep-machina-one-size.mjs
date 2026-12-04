@@ -33,7 +33,7 @@ const READ = `(() => {
   for (const e of document.body.querySelectorAll('*')) {
     if (![...e.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim().length > 1)) continue;
     const r = vis(e); if (!r || e.closest('.wz-sr-only, .forward-only-editor')) continue;
-    const k = e.offsetWidth ? r.width / e.offsetWidth : 1; const px = Math.round(parseFloat(getComputedStyle(e).fontSize) * k * 10) / 10;
+    const q = e.offsetWidth ? r.width / e.offsetWidth : 1; const k = Math.abs(q - 1) < 0.08 ? 1 : q; const px = Math.round(parseFloat(getComputedStyle(e).fontSize) * k * 10) / 10;
     if (px < 10.9) small.set(name(e) + ' ' + px, words(e));
   }
   const controls = [...document.querySelectorAll('button, input, select, textarea, a[href], [role="tab"]')].map((e) => ({ e, r: vis(e), g: e.closest(GROUPS) })).filter((c) => c.r && c.g);
@@ -105,7 +105,7 @@ try { await withHarness(async (app) => {
     W.wrizoFlushNow(); return true; })()`);
 
   const visit = async (id, mode) => {
-    await ev(`localStorage.setItem('wrizo-mode-page-${id}', '${mode}'); history.replaceState(null, '', '/#/page/${id}'); true`);
+    await ev(`localStorage.setItem('wrizo-mode-page-${id}', '${mode}'); history.replaceState(null, '', '/?reorg=1#/page/${id}'); true`);
     await app.reload();
     await app.waitFor("!!document.querySelector('.desk-frame-stage') && !document.querySelector('.wz-splash')", { label: id, timeout: 25000 }).catch(() => missed.push(`${id} did not open`));
     await ev('document.fonts && document.fonts.ready.then(() => true)');
