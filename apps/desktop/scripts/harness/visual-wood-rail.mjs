@@ -188,7 +188,8 @@ await withHarness(async (app) => {
   const small = await app.evalJs(READ);
   // the rail has no room to scroll: nothing of it hangs past its own foot (and if something does, which element it is)
   const spill = await app.evalJs(`(() => { const r = document.querySelector('${RAIL}'), b = r.getBoundingClientRect();
-    return { over: r.scrollHeight - r.clientHeight, rail: [Math.round(b.top), Math.round(b.bottom)], parts: [...r.children].map((c) => { const q = c.getBoundingClientRect(); return [String(c.className).split(' ').pop(), Math.round(q.top), Math.round(q.bottom)]; }),
+    const labels = [...r.querySelectorAll('.wz-strip-label')]; labels.forEach((e) => { e.style.display = 'none'; }); const bare = r.scrollHeight - r.clientHeight; labels.forEach((e) => { e.style.display = ''; });
+    return { over: r.scrollHeight - r.clientHeight, overWithoutNames: bare, rail: [Math.round(b.top), Math.round(b.bottom)], parts: [...r.children].map((c) => { const q = c.getBoundingClientRect(); return [String(c.className).split(' ').pop(), Math.round(q.top), Math.round(q.bottom)]; }),
       past: [...r.querySelectorAll('*')].filter((e) => e.getBoundingClientRect().bottom > b.bottom + 1).slice(0, 6).map((e) => [String(e.getAttribute('class')).split(' ')[0], Math.round(e.getBoundingClientRect().bottom)]) }; })()`);
   const whole = !!small && small.items.length >= 12 && small.items.every((i) => i.left >= 0 && i.bottom <= 768 && i.middle) && !!spill && spill.over <= 1;
   const tight = [];
