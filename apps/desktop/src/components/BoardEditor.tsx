@@ -759,11 +759,10 @@ export function BoardEditor({ id }: { id: string }) {
   // already lives there).
   // PRESETS-B - A VISUAL PRESET lands the same way: only the NEW pieces, appended, so hers are untouched. The Board is shown as its canvas (never the Walk a deck is born into); no home view, hint or landing.
   const arriveVisual = (row: VisualRow, answers: DeckAnswers) => {
-    const made = visualArrival(row, answers, boxesRef.current, boardStrokes, deskTerm, generateId);
-    const newBoxes = made.boxes;   // ONE read (box-tombstones T11 counts raw `.boxes` readers)
+    const { boxes: newBoxes, strokes: newStrokes } = visualArrival(row, answers, boxesRef.current, boardStrokes, deskTerm, generateId);
     const next = [...boxesRef.current, ...newBoxes];
     boxesRef.current = next;
-    if (made.strokes.length) persistBoardStrokes([...boardStrokes, ...made.strokes]);   // an unborn Board is born with the cards and the lines together
+    if (newStrokes.length) persistBoardStrokes([...boardStrokes, ...newStrokes]);   // an unborn Board is born with the cards and the lines together
     setBoxes(next);
     landingRef.current = null;
     setBoardMode('open');

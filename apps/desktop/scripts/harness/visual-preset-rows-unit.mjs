@@ -78,6 +78,7 @@ async function load(over = {}) {
     `export const __n = ${nonce};`,
     "export { deskTerm } from './store/deskLexicon';",
     "export { ONE_WORD_ROWS } from './store/lexicon/overrides/oneWords';",
+    "export { CANONICAL_DECKS } from './store/lexicon/canonical/decks';",
     "export { DECKS } from './decks/library';",
     "export { FORMS_GROUPS } from './decks/formCounts';",
     "export * as V from './decks/visual';",
@@ -112,7 +113,8 @@ function suite(M) {
   const rows = M.V.VISUAL_PRESETS || [];
 
   guard('WORDS', () => {
-    const wrong = Object.entries(WORDS).filter(([k, v]) => M.deskTerm(k) !== v).map(([k]) => `${k}=${String(M.deskTerm(k)).slice(0, 40)}`);
+    // both readings: what the app says, and the base table under the one set of words (which would otherwise hide a wrong base word)
+    const wrong = Object.entries(WORDS).filter(([k, v]) => M.deskTerm(k) !== v || M.CANONICAL_DECKS[k] !== v).map(([k]) => `${k}=${String(M.deskTerm(k)).slice(0, 40)} / ${String(M.CANONICAL_DECKS[k]).slice(0, 40)}`);
     keep('WORDS', wrong.length === 0, wrong.slice(0, 5));
   });
   guard('LIST', () => {
