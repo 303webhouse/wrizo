@@ -45,11 +45,16 @@ await withHarness(async (app) => {
       await sleep(1200);
       let pressed = null;
       if (state === 'front') pressed = await clickAt('.wz-sliver-grip');
-      if (state === 'popout') pressed = await clickAt('.desk-rail [data-rail-key="boards"], .desk-rail button[aria-label="Boards"]');
+      if (state === 'popout') {
+        if (await ev("!!document.querySelector('.wz-sliver-grip[data-open=true], .wz-sliver-grip[data-docked=true]')")) { await clickAt('.wz-sliver-grip'); await sleep(900); }   // the Front menu stays open across a reload: close it
+        const mark = await ev("(() => { const b = [...document.querySelectorAll('button')].find((x) => /^Boards[0-9]*$/.test(x.textContent.replace(/[^A-Za-z0-9]/g, '')) && x.getBoundingClientRect().left < 100); if (!b) return false; b.setAttribute('data-ink-rail', ''); return true; })()");
+        pressed = mark && await clickAt('[data-ink-rail]');
+      }
       await sleep(1800);
       await app.mouseMove(Math.round(w / 2), h - 20);
       await sleep(300);
       out[`${w}-${state}`] = { theme: await ev("document.documentElement.getAttribute('data-theme')"), pressed, ...(await ev(READ)) };
+      out[`${w}-${state}`].open = await ev("[...document.querySelectorAll('.wz-sliver-grip, .wz-tutor-grip, .desk-rail [aria-expanded=true], [class*=popout], [class*=cascade-panel]')].filter((e) => e.getBoundingClientRect().width > 1).map((e) => [String(e.className).slice(0, 30), Math.round(e.getBoundingClientRect().left), Math.round(e.getBoundingClientRect().right), e.getAttribute('data-open')])");
       console.log(`C8 ${w}-${state} ` + JSON.stringify(out[`${w}-${state}`]));
     }
   }
