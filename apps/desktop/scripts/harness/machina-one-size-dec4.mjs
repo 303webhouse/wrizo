@@ -15,6 +15,8 @@
 //          B-<w>  the same boxes: the rail's width and first door, the bar's height and mode tab, the nameplate mark, "...", Search, the Run, the
 //                 menus' first tabs, the split's kind label; and the rail, the bar and "..." stand the same distance from the window's edges
 //          A-<w>  nothing publishes a scale above 1
+// DOOR     D-<w>  "Boards ->" is the mode names' own size (the first mend of "Start Pages" made it 13 px at every width, which a same-at-every-width check
+//                 passes: seen in the pictures), and the active mode keeps its orange line
 // PLACE    N-<w>  "Section n of m" is its 11 px label size, no larger than the Section's name beside it (at 1366 too). The mode names are 10.4 px capitals
 // LAYOUT   W-<w>  the window does not scroll: at rest, with either menu open, in the split, on the Board
 //          R-<w>  the rail's doors are all whole above the "..." box, none over another
@@ -78,7 +80,9 @@ const SHAPE = `(() => {
     place: px(vis('.reorg-top .reorg-top-part-count')), mode: px(vis('.reorg-top .desk-mode-tab[data-mode-key="draft"]')), partName: px(vis('.reorg-top [data-top-name="part"]')),
     front: bx('.wz-sliver-panel'), back: bx('.wz-tutor-panel'), frontTab: bx('.wz-sliver [role="tab"]'), backTab: bx('.wz-tutor-panel [role="tab"]'),
     spill: (() => { const p = vis('.wz-sliver-panel'); if (!p) return null; const pr = p.getBoundingClientRect(); return [...p.querySelectorAll('button, input, select, [role="tab"]')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.right > pr.right + 1; }).length; })(),
-    kind: bx('.wz-split-head .wz-link-dock-kind'), side: bx('.wz-split-asset') };
+    kind: bx('.wz-split-head .wz-link-dock-kind'), side: bx('.wz-split-asset'),
+    door2: px(vis('.reorg-top .page-plan-door[data-page-plan-door]') || vis('.chrome-top .page-plan-door[data-page-plan-door]')),
+    line: (() => { const e = vis('.chrome-top .desk-mode-tab.active') || vis('.chrome-top .sprint-toggle-btn.active'); if (!e) return null; const cs = getComputedStyle(e); return { color: cs.borderBottomColor, w: cs.borderBottomWidth, cls: e.className }; })() };
 })()`;
 const OPEN = (root) => `document.querySelector(${q(root)})?.getAttribute('data-open') === 'true'`;
 const DRAWERS = { front: { grip: '.wz-sliver-grip', root: '.wz-sliver', tabs: '.wz-sliver [role="tab"]' }, back: { grip: '.wz-tutor-grip', root: '.wz-tutor-panel', tabs: '.wz-tutor-panel [role="tab"]' } };
@@ -214,6 +218,8 @@ for (const [w] of SIZES) {
   const shapes = R ? Object.values(R.shape) : [];
   ok(`A-${w} nothing publishes a chrome scale above 1`, shapes.length >= 7 && shapes.every((s) => s.k === 1 && s.attr !== 'on'), shapes.map((s) => [s.attr, s.k]));
   ok(`N-${w} "Section n of m" (${sh('page')?.place} px) is no larger than its 11 px label size or the Section's name (${sh('page')?.partName} px); mode names ${sh('page')?.mode} px`, placeOk(sh('page')), sh('page') && { place: sh('page').place, mode: sh('page').mode, partName: sh('page').partName });
+  ok(`D-${w} "Boards" (${sh('page')?.door2} px) is the mode names' size (${sh('page')?.mode} px), and the active mode's line is orange (${sh('page')?.line?.color})`,
+    !!sh('page') && near(sh('page').door2, sh('page').mode, 0.05) && sh('page').line?.color === 'rgb(255, 152, 0)', sh('page') && { door: sh('page').door2, mode: sh('page').mode, line: sh('page').line });
   const scrolls = R ? Object.entries(R.shape).filter(([, s]) => !(s.sh <= s.vh + 0.5 && s.sw <= s.vw + 0.5)).map(([k, s]) => ({ k, sh: s.sh, vh: s.vh, sw: s.sw, vw: s.vw })) : ['nothing'];
   ok(`W-${w} the window does not scroll, in any view`, shapes.length >= 7 && scrolls.length === 0, scrolls);
   const d = sh('page')?.doors;
@@ -249,7 +255,7 @@ for (const [w] of SIZES) {
 ok(`INFO the page's rect (left, top, width, height): ${SIZES.map(([w]) => { const p = read[w]?.shape.page?.page; return `${w} ${p ? [p.l, p.t, p.w, p.h].join(',') : 'none'}`; }).join(' | ')} (information; the page keeps its own rule)`, true);
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : '\n     ' + String(c.detail).slice(0, 1800)}`);
-const EXPECTED = 28;   // P0, P1; S, B x2 sizes; A, N, W, R, M, U x3 sizes; 3 mutants; INFO
+const EXPECTED = 31;   // P0, P1; S, B x2 sizes; A, N, D, W, R, M, U x3 sizes; 3 mutants; INFO
 const pass = checks.length === EXPECTED && checks.every((c) => c.pass);
 console.log(pass
   ? `\nMACHINA-ONE-SIZE-DEC4 VERIFY: PASS (${checks.length} checks)`
