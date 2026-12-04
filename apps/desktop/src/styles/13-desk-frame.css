@@ -987,6 +987,8 @@ html[data-wz-writing='true'] .chrome-handle{ opacity:0 !important; }   /* still 
 .wz-type-list{ flex:1 0 100%; list-style:none; margin:0; padding:2px 0; border:1px solid var(--ink-border); }
 .wz-type-row{ padding:4px 8px; font-size:14px; cursor:pointer; color:var(--text-hi); }
 .wz-type-row:hover{ background:var(--ink-800, rgba(0,0,0,.06)); }
+/* a face that is not on this device says so on its own small line under the name (it ran on from the name; Fable, Dec 4) */
+.wz-type-note{ display:block; font-family:var(--font-ui); font-size:11px; line-height:1.35; color:var(--text-mid); }
 /* "Add a font..." is the list's last row: a row's own box and size (it took the paper's 19 px, Fable, Dec 4) */
 .wz-type-add{ padding:4px 8px; font-size:14px; cursor:pointer; color:var(--text-hi); }
 .wz-type-add:hover{ background:var(--ink-800, rgba(0,0,0,.06)); }
