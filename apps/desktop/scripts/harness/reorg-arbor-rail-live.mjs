@@ -139,7 +139,7 @@ await withHarness(async (app) => {
   ok('A0 the reorg\'s rail stands in Arbor under ?reorg=1, and not in the classic Plateau nor without the switch', on === true && classic === false && noSwitch === false, { on, classic, noSwitch });
 
   // A1 to A4 read the cloth doors: Pergola off gives that rail back (the diamonds are visual-wood-rail's)
-  const plain = await pergola(app, sleep, false);
+  const plainRail = await pergola(app, sleep, false);
   const d0 = await app.evalJs(DOORS);
   const words = (d) => d ? [d.doors.map((x) => x.word.toUpperCase()), d.foot.map((x) => x.word.toUpperCase())] : null;
   // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: Projects, Boards, and the one rail order with Trash a new door; SHELF moved from
@@ -150,10 +150,10 @@ await withHarness(async (app) => {
   // ok('MUT-A2 the cloth reading with SHELF in olive turns A2\'s test red', !!shelfOlive && shelfOlive.doors[2].cloth !== (d0 && d0.doors[2].cloth) && !a2(shelfOlive), shelfOlive && shelfOlive.doors.map((x) => x.cloth));
   // PARKED (Nick approved the diamond rail, Nov 30; Fable, Dec 3, 9:25 pm; Nick's yes to the parking, Dec 3). The line, verbatim:
   //  ok('A1 [successor] the doors read PAGES · PROJECTS · BOARDS · JOURNAL · SHELF · TRASH, and the foot THEMES · SETTINGS', JSON.stringify(words(d0)) === JSON.stringify([['PAGES', 'PROJECTS', 'BOARDS', 'JOURNAL', 'SHELF', 'TRASH'], ['THEMES', 'SETTINGS']]), words(d0));
-  ok('A1 [Pergola off] the doors read PAGES · PROJECTS · BOARDS · JOURNAL · SHELF · TRASH, and the foot THEMES · SETTINGS', plain && JSON.stringify(words(d0)) === JSON.stringify([['PAGES', 'PROJECTS', 'BOARDS', 'JOURNAL', 'SHELF', 'TRASH'], ['THEMES', 'SETTINGS']]), words(d0));
+  ok('A1 [Pergola off] the doors read PAGES · PROJECTS · BOARDS · JOURNAL · SHELF · TRASH, and the foot THEMES · SETTINGS', plainRail && JSON.stringify(words(d0)) === JSON.stringify([['PAGES', 'PROJECTS', 'BOARDS', 'JOURNAL', 'SHELF', 'TRASH'], ['THEMES', 'SETTINGS']]), words(d0));
   // PARKED (Nick approved the diamond rail, Nov 30; Fable, Dec 3, 9:25 pm; Nick's yes to the parking, Dec 3). The line, verbatim:
   //  ok('A2 [successor] each door wears its cloth (PAGES blue, PROJECTS olive, BOARDS madder, JOURNAL olive, SHELF blue, TRASH blue; the foot none)', a2(d0), d0 && { doors: d0.doors.map((x) => [x.word, x.cloth]), foot: d0.foot.map((x) => [x.word, x.cloth]) });
-  ok('A2 [Pergola off] each door wears its cloth (PAGES blue, PROJECTS olive, BOARDS madder, JOURNAL olive, SHELF blue, TRASH blue; the foot none)', plain && a2(d0), d0 && { doors: d0.doors.map((x) => [x.word, x.cloth]), foot: d0.foot.map((x) => [x.word, x.cloth]) });
+  ok('A2 [Pergola off] each door wears its cloth (PAGES blue, PROJECTS olive, BOARDS madder, JOURNAL olive, SHELF blue, TRASH blue; the foot none)', plainRail && a2(d0), d0 && { doors: d0.doors.map((x) => [x.word, x.cloth]), foot: d0.foot.map((x) => [x.word, x.cloth]) });
   const shelfOlive = d0 ? { ...d0, doors: d0.doors.map((x, i) => (i === 4 ? { ...x, cloth: 'olive' } : x)) } : null;
   ok('MUT-A2 [successor] the cloth reading with SHELF in olive turns A2\'s test red', !!shelfOlive && shelfOlive.doors[4].word.toUpperCase() === 'SHELF' && shelfOlive.doors[4].cloth !== (d0 && d0.doors[4].cloth) && !a2(shelfOlive), shelfOlive && shelfOlive.doors.map((x) => x.cloth));
 
@@ -164,7 +164,7 @@ await withHarness(async (app) => {
   const p3 = d3 && d3.doors.find((x) => x.cat === 'reorg-docs');
   // PARKED (Nick approved the diamond rail, Nov 30; Fable, Dec 3, 9:25 pm; Nick's yes to the parking, Dec 3). The line, verbatim:
   //  ok('A3 a pointer on PAGES slides it 6 px out in cold blue, its words walnut (4.5:1 or better on the cloth)', !!p3 && Math.abs(tx(p3.tx) - 6) <= 0.5 && p3.bg === BLUE && p3.ink === WALNUT && contrast(p3.ink, p3.bg) >= 4.5, p3);
-  ok('A3 [Pergola off] a pointer on PAGES slides it 6 px out in cold blue, its words walnut (4.5:1 or better on the cloth)', plain && !!p3 && Math.abs(tx(p3.tx) - 6) <= 0.5 && p3.bg === BLUE && p3.ink === WALNUT && contrast(p3.ink, p3.bg) >= 4.5, p3);
+  ok('A3 [Pergola off] a pointer on PAGES slides it 6 px out in cold blue, its words walnut (4.5:1 or better on the cloth)', plainRail && !!p3 && Math.abs(tx(p3.tx) - 6) <= 0.5 && p3.bg === BLUE && p3.ink === WALNUT && contrast(p3.ink, p3.bg) >= 4.5, p3);
   await app.mouseMove(700, 400); await sleep(400);
 
   // ---- open ----
@@ -191,7 +191,7 @@ await withHarness(async (app) => {
   if (process.env.HARNESS_PARKED === '1') console.log(`${a4b(p4, a4geo) ? 'PASS' : 'FAIL'} PARKED (was "A4 DRAWERS opened stands 12 px out in olive with cream words (4.5:1 or better), and its pop-out is edged 3 px in olive", read ${a4orig}) - SUPERSEDED: #129 (Fable, Nov 24, 11:29 am): 12 px out ran the cloth into its pop-out's rows; live successor: A4-B`);
   // PARKED (Nick approved the diamond rail, Nov 30; Fable, Dec 3, 9:25 pm; Nick's yes to the parking, Dec 3). The line, verbatim:
   //  ok('A4-B DRAWERS opened stands out in olive with cream words (4.5:1 or better), reaching no further than its pop-out\'s edge, and its pop-out is edged 3 px in olive', a4b(p4, a4geo), { p4, a4geo, panel });
-  ok('A4-B [Pergola off] DRAWERS opened stands out in olive with cream words (4.5:1 or better), reaching no further than its pop-out\'s edge, and its pop-out is edged 3 px in olive', plain && a4b(p4, a4geo), { p4, a4geo, panel });
+  ok('A4-B [Pergola off] DRAWERS opened stands out in olive with cream words (4.5:1 or better), reaching no further than its pop-out\'s edge, and its pop-out is edged 3 px in olive', plainRail && a4b(p4, a4geo), { p4, a4geo, panel });
   const a4over = a4geo ? { ...a4geo, clothRight: a4geo.clothRight + 9 } : null;
   // PARKED (Nick approved the diamond rail, Nov 30; Fable, Dec 3, 9:25 pm; Nick's yes to the parking, Dec 3). The line, verbatim:
   //  ok('MUT-A4-B the reading with the cloth 12 px out (9 px further, over its pop-out) turns A4-B\'s test red', !!a4over && a4b(p4, a4geo) !== a4b(p4, a4over) && !a4b(p4, a4over), a4over);
