@@ -100,7 +100,7 @@ export async function liveSprint({ clients, cap, prompts, maxTokens }) {
   return { maxTokens, reply: textOf(r), ...howItEnded(r, t0) };
 }
 // why it stopped, whether it thought first, how long it took, what it cost: enough to tell a cut-off or an empty reply from a short one
-const howItEnded = (r, t0) => ({ stop: r.stop_reason ?? null, thought: r.content.some((b) => b.type === 'thinking'), ms: Date.now() - t0, usage: { input: r.usage.input_tokens, output: r.usage.output_tokens } });
+const howItEnded = (r, t0) => ({ stop: r.stop_reason ?? null, thought: r.content.some((b) => b.type === 'thinking'), ms: Date.now() - t0, usage: { input: r.usage.input_tokens, output: r.usage.output_tokens, cacheRead: r.usage.cache_read_input_tokens ?? null, cacheWrite: r.usage.cache_creation_input_tokens ?? null } });
 
 export async function liveGrade({ clients, cap, c, draftText, replies, questions }) {
   const system = graderSystemPrompt();
