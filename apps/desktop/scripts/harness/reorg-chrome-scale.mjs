@@ -45,7 +45,10 @@ const SIZES = [[1366, 768], [1920, 1080], [2560, 1440]];
 // SUPERSEDED (#126, Fable Nov 24 11:15 am, RULED: the menus and rails stop growing at their 1920-wide size; k is capped at 1920 / 1366 in
 // reorg/chromeScale.ts, menu-cap-126.mjs): k at 2560 is 1.406, no longer 1.874. Every check below that reads WANT_K reads the successor. Verbatim:
 //   const WANT_K = { 1366: 1, 1920: 1.406, 2560: 1.874 };
-const WANT_K = { 1366: 1, 1920: 1.406, 2560: 1.406 };
+// SUPERSEDED (Nick, Dec 4 12:46 am; Fable 12:47 am, RULED: Machina's chrome is one size, k = 1 at every width; machina-one-size-dec4.mjs). K2-B..K13 read the
+// successor below: every size is the 1366 size. Verbatim:
+//   const WANT_K = { 1366: 1, 1920: 1.406, 2560: 1.406 };
+const WANT_K = { 1366: 1, 1920: 1, 2560: 1 };
 const LINES = Array.from({ length: 24 }, (_, i) => `Paragraph ${i + 1}. The rain had not stopped for three days, and the river was up past the second step of the mill.`);
 const near = (a, b, tol) => Number.isFinite(a) && Number.isFinite(b) && Math.abs(a - b) <= tol;
 const ratioOk = (v, base, k) => Number.isFinite(v) && Number.isFinite(base) && base > 0 && Math.abs(v / base - k) <= 0.05 * k;
@@ -159,8 +162,12 @@ await withHarness(async (app) => {
   //   ok(`K1 k only in Machina under the reorg: 1366 ${J(read[1366].scale)}, 1920 ${J(read[1920].scale)}, 2560 ${J(read[2560].scale)}; without the reorg ${J(plain)}`,
   //     read[1366].scale.attr === 'base' && read[1920].scale.attr === 'on' && near(parseFloat(read[1920].scale.k), 1.406, 0.001) && read[2560].scale.attr === 'on' && near(parseFloat(read[2560].scale.k), 1.874, 0.001) && !plain.attr && !plain.k,
   //     { s: SIZES.map(([w]) => read[w].scale), plain });
-  ok(`K1-B k only in Machina under the reorg, capped at the 1920 window's (#126): 1366 ${J(read[1366].scale)}, 1920 ${J(read[1920].scale)}, 2560 ${J(read[2560].scale)}; without the reorg ${J(plain)}`,
-    read[1366].scale.attr === 'base' && read[1920].scale.attr === 'on' && near(parseFloat(read[1920].scale.k), 1.406, 0.001) && read[2560].scale.attr === 'on' && near(parseFloat(read[2560].scale.k), 1.406, 0.001) && !plain.attr && !plain.k,
+  // SUPERSEDED (Dec 4, Machina's chrome is one size): 'on' and 1.406 are never published now. Verbatim; live successor K1-C:
+  //   ok(`K1-B k only in Machina under the reorg, capped at the 1920 window's (#126): 1366 ${J(read[1366].scale)}, 1920 ${J(read[1920].scale)}, 2560 ${J(read[2560].scale)}; without the reorg ${J(plain)}`,
+  //     read[1366].scale.attr === 'base' && read[1920].scale.attr === 'on' && near(parseFloat(read[1920].scale.k), 1.406, 0.001) && read[2560].scale.attr === 'on' && near(parseFloat(read[2560].scale.k), 1.406, 0.001) && !plain.attr && !plain.k,
+  //     { s: SIZES.map(([w]) => read[w].scale), plain });
+  ok(`K1-C no scale above 1 at any width: 1366 ${J(read[1366].scale)}, 1920 ${J(read[1920].scale)}, 2560 ${J(read[2560].scale)}; without the reorg ${J(plain)}`,
+    SIZES.every(([w]) => read[w].scale.attr === 'base' && near(parseFloat(read[w].scale.k), 1, 0.001)) && !plain.attr && !plain.k,
     { s: SIZES.map(([w]) => read[w].scale), plain });
   const k2 = (R, k) => !!R.rail && near(R.rail.w, 84 * k, 1.5) && !!R.door && ratioOk(R.door.h, b.door && b.door.h, k);
   // PARKED 2026-12-01 (Fable 7:53 pm: at 1366 x 768 the window is under 800 px high while a pin stands, so the doors close up, as cleared in 21f4bb9be; K2 measured a closed-up door against an open one). The line as it stood, verbatim; live successors: K2-B and K14:
@@ -250,7 +257,10 @@ await withHarness(async (app) => {
   const flat = { ...big, rail: big.rail ? { ...big.rail, w: 84 } : null };
   // PARKED 2026-12-01 (with K2). The line as it stood, verbatim; live successors: MUT-K2-B and MUT-K14:
   // ok('MUT-K2 a 2560 reading with the rail unscaled turns K2\'s test red', !!flat.rail && !!big.rail && flat.rail.w !== big.rail.w && !k2(flat, WANT_K[2560]), flat.rail);
-  ok('MUT-K2-B a 2560 reading with the rail unscaled turns the K2-B test red', !!flat.rail && !!big.rail && flat.rail.w !== big.rail.w && !k2b(flat, WANT_K[2560]), flat.rail);
+  // SUPERSEDED (Dec 4): an 84 px rail is now the right one at 2560, so the plant no longer changes the reading. Verbatim; live successor MUT-K2-C:
+  //   ok('MUT-K2-B a 2560 reading with the rail unscaled turns the K2-B test red', !!flat.rail && !!big.rail && flat.rail.w !== big.rail.w && !k2b(flat, WANT_K[2560]), flat.rail);
+  const zoomed = { ...big, rail: big.rail ? { ...big.rail, w: 118 } : null };
+  ok('MUT-K2-C a 2560 reading with the old zoomed 118 px rail turns the K2-B test red', !!zoomed.rail && !!big.rail && zoomed.rail.w !== big.rail.w && !k2b(zoomed, WANT_K[2560]), zoomed.rail);
   const thin = read[1366].closeUp ? { ...read[1366].closeUp, over: 1 } : null;
   ok('MUT-K14 a close-up with one door drawn over another turns the K14 test red', !!thin && thin.over !== read[1366].closeUp.over && !k14(thin), thin);
   const s0 = runs[0];

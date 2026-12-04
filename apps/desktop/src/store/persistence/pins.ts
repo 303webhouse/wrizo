@@ -274,6 +274,7 @@ export function copyCardToBoard(sourceBoardId: string, boxId: string, targetBoar
     ...(box.file !== undefined ? { file: box.file } : {}),
     ...(box.fontFace !== undefined ? { fontFace: box.fontFace } : {}),
     ...(box.fontSize !== undefined ? { fontSize: box.fontSize } : {}),
+    ...(box.talk ? { talk: box.talk } : {}),   // a saved talk stays one where it is copied
     copiedFromBoardId: sourceBoardId,
   };
   saveJournalEntry({ ...target, boxes: [...existing, copy] });

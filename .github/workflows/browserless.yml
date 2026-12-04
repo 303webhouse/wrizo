@@ -69,6 +69,7 @@ jobs:
             scripts/harness/hooks-order-ast.mjs \
             scripts/harness/seed-guard.mjs \
             scripts/harness/tutor-mirror.mjs \
+            scripts/harness/wrizo-guide-unit.mjs \
             scripts/harness/tutor-call-limit.mjs \
             scripts/harness/tutor-model-name.mjs \
             scripts/harness/tutor-notes-ask.mjs \

@@ -30,6 +30,7 @@ function talkCard(text: string, live: Box[]): Box {
   return {
     id: generateId(), kind: 'text', x: 0.05, y: live.reduce((m, b) => Math.max(m, b.y + b.h), 0) + BOARD_STACK_GAP, w: BOARD_TEXT_W,
     h: Math.min(estimateTextBoxHeight(text), MAX_PORTED_TEXT_H), z: live.reduce((m, b) => Math.max(m, b.z), 0) + 1, text,
+    talk: true,   // the Tutor's words: a copy from this Card is not recorded as hers
   };
 }
 

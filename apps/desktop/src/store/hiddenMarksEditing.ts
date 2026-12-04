@@ -261,7 +261,7 @@ export function attachHiddenMarkEditing(host: HiddenMarkHost): HiddenMarkEditing
     const t = Math.min(Math.max(ends.anchor, ends.focus), text.length);
     if (s === t) return;
     e.preventDefault();
-    putOnClipboard(e.clipboardData, copyPayload(text, s, t));
+    putOnClipboard(e.clipboardData, copyPayload(text, s, t), !el.closest('[data-talk-card]'));
     if (e.type === 'cut') { beforeEdit = null; commit(replaceRange(text, s, t, ''), 'atomic'); }
   };
   el.addEventListener('copy', onCopyOrCut);

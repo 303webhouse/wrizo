@@ -19,8 +19,9 @@ import type { StoredFace } from '../../types';
 
 // the card editor reuses Draft's engine (applyFormat, decorateMarkdown) on box.text, bold and italic only; Tab is trapped as in UnlockCeremony, and the paste wall stands [BoardEditor §9]
 export function BoardCardPopup({
-  initialText, onCommit, onClose, fontFace, fontSize, onType, prompt, inline, autoFocus, scoped,
+  initialText, onCommit, onClose, fontFace, fontSize, onType, prompt, inline, autoFocus, scoped, talk,
 }: {
+  talk?: true;   // a saved talk's Card: a copy from it is not recorded as hers
   initialText: string;
   // SCOPED (a Board in the split, reorg §3b item 2b): the split's side stops every key at its own edge (SplitHost), so a key in this pop-up never reaches
   // the document there; Esc and the Tab wrap listen on the pop-up's own dialog instead. Absent (the Board screen), the document listens, exactly as before.
@@ -449,6 +450,7 @@ export function BoardCardPopup({
       <div
         ref={elRef}
         className="board-popup-editor"
+        data-talk-card={talk ? '' : undefined}
         contentEditable
         suppressContentEditableWarning
         role="textbox"
@@ -463,6 +465,7 @@ export function BoardCardPopup({
       <div
         ref={dialogRef}
         className="board-popup"
+        data-talk-card={talk ? '' : undefined}
         role="dialog"
         aria-modal="true"
         aria-label={`Edit ${lex('board').toLowerCase()} card`}
