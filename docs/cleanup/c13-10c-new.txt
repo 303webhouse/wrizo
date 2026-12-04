@@ -1785,3 +1785,5 @@ partToPages@flux=Your Docs
 partToPages@machina=Your Docs
 inkUndoStroke=Undo the last stroke
 inkRedoStroke=Redo the last stroke
+partClose=Close
+partReload=Reload

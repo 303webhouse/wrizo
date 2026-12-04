@@ -32,6 +32,8 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   partNotDrawn: 'This part could not be drawn.',
   partWordsSaved: 'Your words are saved.',
   partToPages: 'Your Pages',
+  partClose: 'Close',
+  partReload: 'Reload',
   boardPairWithPage: 'Start Pages',
   boardRenameLabel: 'Rename this board',
   beginConnectPage: { f: 'Connect Pages', m: 'Attach Pages' },

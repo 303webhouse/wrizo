@@ -14,3 +14,11 @@
 .desk-frame-stage > .wz-part-failed--back{ right:12px; top:16px; }
 .desk-frame-stage > .wz-part-failed--rail{ bottom:16px; }
 .desk-frame-strip > .wz-part-failed--rail{ margin:12px 6px; padding:8px; font-size:12px; overflow-wrap:break-word; }
+/* the header's corner and the old side rail: where they stood */
+.wz-part-failed--header{ position:fixed; top:8px; right:8px; z-index:1000; width:max-content; max-width:300px; }
+.wz-part-failed--desk-rail{ position:fixed; left:8px; bottom:16px; z-index:1000; width:140px; }
+/* a pop-up or notice: one small line at the foot */
+.wz-part-failed--pop{ position:fixed; left:50%; bottom:16px; transform:translateX(-50%); z-index:1000; width:max-content; max-width:calc(100% - 32px); display:flex; gap:14px; align-items:baseline; }
+.wz-part-failed--pop p{ margin:0; }
+/* everything else: the line alone in the window */
+.wz-part-failed--app{ width:min(420px, 100% - 32px); margin:18vh auto 0; }
