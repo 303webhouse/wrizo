@@ -18,6 +18,7 @@ import { useRailNames } from './railNames';
 import { useStandingHands } from '../store/menusDrawers';
 import { RailTip } from './RailTip';
 import { REORG } from './flag';
+import { noteDoor } from '../store/alphaRecord';   // TRUST Q5: counts a place she opens, only for a writer who said yes
 import { useChromeScale } from './chromeScale';
 import { useTheme } from '../store/theme';
 import { useCustomOn } from '../store/themeCustom';
@@ -247,7 +248,7 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
         <div className="wz-strip-section">
           {wood && doors.filter((d) => d.id === 'trash').map((d) => placeButton(d, zig(0)))}
           {foot.map((f, i) => (
-            <button key={f.id} type="button" data-category={f.id} data-rail-word={t(f.term)} data-zig={zig(i + 1)} className={`wz-strip-item${open === f.id ? ' active' : ''}`} aria-pressed={open === f.id} onClick={() => toggle(f.id)} title={f.read?.hint}>
+            <button key={f.id} type="button" data-category={f.id} data-rail-word={t(f.term)} data-zig={zig(i + 1)} className={`wz-strip-item${open === f.id ? ' active' : ''}`} aria-pressed={open === f.id} onClick={() => { if (open !== f.id) noteDoor(`rail:${f.id}`); toggle(f.id); }} title={f.read?.hint}>
               <span className="wz-strip-glyph" aria-hidden="true">{f.icon}</span>
               <span className="wz-strip-label">{t(f.term)}</span>
               {f.read ? <span className="wz-strip-readout" aria-hidden="true">{f.read.count}</span> : null}
@@ -262,7 +263,7 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
   function placeButton(d: Door, side: 'l' | 'r' | undefined) {
     return (
       <button key={d.id} type="button" data-category={d.id} data-rail-word={d.label} data-cloth={wood ? undefined : d.cloth} data-zig={side} className={`wz-strip-item${open === d.id ? ' active' : ''}`} aria-pressed={open === d.id} aria-current={logIsHere && d.id === 'journal' ? 'location' : undefined}
-        aria-disabled={d.lit ? undefined : 'true'} onClick={d.lit ? () => toggle(d.id) : undefined} title={d.read?.hint}>
+        aria-disabled={d.lit ? undefined : 'true'} onClick={d.lit ? () => { if (open !== d.id) noteDoor(`rail:${d.id}`); toggle(d.id); } : undefined} title={d.read?.hint}>
         <span className="wz-strip-glyph" aria-hidden="true">{d.icon}</span>
         <span className="wz-strip-label">{d.label}</span>
         {d.read ? <span className="wz-strip-readout" aria-hidden="true">{d.read.count}</span> : null}

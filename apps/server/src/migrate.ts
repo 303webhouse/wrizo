@@ -380,4 +380,23 @@ export async function runMigrations(): Promise<void> {
        unnamed_since timestamptz,
        primary key (user_id, id)
      )`);
+
+  // TRUST Q5 - THE ALPHA RECORD (Nick ruled Q5 A, Dec 1; Fable accepted the plan Dec 2, 10:24 pm; the rules are alphaRecord.ts's). THREE nullable columns on `users`, the same recipe: no default, no CHECK, no backfill - null on every account, so nobody's row changes
+  // until the owner marks it (scripts/invite-alpha.mjs):
+  //   alpha_invited_at  the owner marked this account as an invited writer
+  //   alpha_consent_at  she said yes; empty when she has not, or has switched it off
+  //   alpha_asked_at    she answered the card, yes or no, so she is not asked again
+  await pool.query(`alter table users add column if not exists alpha_invited_at timestamptz`);
+  await pool.query(`alter table users add column if not exists alpha_consent_at timestamptz`);
+  await pool.query(`alter table users add column if not exists alpha_asked_at timestamptz`);
+  // one row per door opened: whose, which (a word on alphaDoors.ts's list) and the day. No time of day. on delete cascade: it goes with the account.
+  await pool.query(
+    `create table if not exists alpha_events (
+       id bigint generated always as identity primary key,
+       user_id uuid not null references users(id) on delete cascade,
+       door text not null,
+       at date not null
+     )`,
+  );
+  await pool.query(`create index if not exists alpha_events_user_day on alpha_events (user_id, at)`);
 }

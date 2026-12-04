@@ -9,7 +9,9 @@ import { useTheme } from '../../store/theme';
 import { useCast, setCast } from '../../store/themeCast';
 import { useTurnSound, setTurnSound } from '../../store/pageTurnSound';
 import { FullscreenToggle, SyncIndicator } from '../ChromeControls';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { contactLine, fetchContact } from '../../store/contact';
+import { alphaStore, useAlpha } from '../../store/alphaRecord';
 import { downloadEverything } from '../../store/accountExport';
 import { saveHerWords } from '../../store/saveHerWords';
 import { deleteMyAccount, deleteWordMatches } from '../../store/accountDelete';
@@ -40,6 +42,17 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
   // TRUST T3: "Delete my account" (store/accountDelete.ts). Inline, inside this panel (chrome, never the page): what happens, a way to download first, the word to type, and a way out. A yes signs her out here at once.
   const [del, setDel] = useState<'closed' | 'open' | 'busy' | 'failed'>('closed');
   const [word, setWord] = useState('');
+  // TRUST T4: who to write to inside the 14 days. The address is the owner's Railway setting, read from the server when the box opens (store/contact.ts); with no address the line is simply not shown.
+  const [contact, setContact] = useState<string | null>(null);
+  useEffect(() => {
+    if (del === 'closed') return undefined;
+    let live = true;
+    void fetchContact().then((c) => { if (live) setContact(c); });
+    return () => { live = false; };
+  }, [del]);
+  const writeTo = contactLine(t('settingsDeleteWriteTo'), contact);
+  const alpha = useAlpha();
+  const [shareFailed, setShareFailed] = useState(false);
   const runDelete = () => {
     setDel('busy');
     void deleteMyAccount().then((r) => { if (r !== 'ok') setDel('failed'); });
@@ -74,6 +87,11 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
           {download === 'busy' ? t('settingsDownloadBusy') : download === 'done' ? t('settingsDownloadDone') : download === 'failed' ? t('settingsDownloadFailed') : t('settingsDownloadAllNote')}
         </span>
       </div>
+      {/* TRUST T4: the privacy notice and the terms. Both open in a NEW tab, so the writing in front of her is never replaced (PAGE IS PRIMARY: a departure needs a stateful return, and a new tab leaves the page as it is). */}
+      <div className="wz-cascade-row wz-cascade-legal">
+        <a className="wz-cascade-action" href="#/privacy" target="_blank" rel="noopener">{t('settingsPrivacy')}</a>
+        <a className="wz-cascade-action" href="#/terms" target="_blank" rel="noopener">{t('settingsTerms')}</a>
+      </div>
       {/* BOARD CONTEXT MENU: the one setting for every delete - ticking "Don't ask me again" in the dialog turns it off; this turns it back on (per device) */}
       <button type="button" className="wz-cascade-switch" role="switch" aria-checked={askBeforeDelete ? 'true' : 'false'} onClick={() => setAskBeforeDelete(!askBeforeDelete)}>
         <span>{t('settingsAskBeforeDelete')}</span>
@@ -85,6 +103,16 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
         <span className="wz-cascade-switch-track" aria-hidden="true"><i /></span>
       </button>
       <div className="wz-cascade-row"><span className="wz-cascade-download-note">{t('settingsNoAiNote')}</span></div>
+      {/* TRUST Q5: only for an invited Alpha writer: the doors she opens, on or off (store/alphaRecord.ts). Off deletes what is held, at once. Everyone else sees nothing here */}
+      {alpha.invited && (
+        <>
+          <button type="button" className="wz-cascade-switch" role="switch" data-share-doors aria-checked={alpha.on ? 'true' : 'false'} onClick={() => { setShareFailed(false); void alphaStore.answer(!alpha.on).then((r) => setShareFailed(r !== 'ok')); }}>
+            <span>{t('settingsShareDoors')}</span>
+            <span className="wz-cascade-switch-track" aria-hidden="true"><i /></span>
+          </button>
+          <div className="wz-cascade-row"><span className="wz-cascade-download-note" role="status">{shareFailed ? t('alphaCardFailed') : t('settingsShareDoorsNote')}</span></div>
+        </>
+      )}
       {more}
       {authed && (
         <button
@@ -103,6 +131,7 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
           ) : (
             <div role="group" aria-label={t('settingsDeleteAccount')} className="wz-cascade-delete-box">
               <p>{t('settingsDeleteWhat')}</p>
+              {writeTo !== null && <p>{writeTo}</p>}
               <button type="button" className="wz-cascade-action" disabled={download === 'busy'} onClick={runDownload}>{t('settingsDownloadAll')}</button>
               <label>
                 <span>{t('destructiveTypeToGo').replace('{phrase}', () => 'delete')}</span>
