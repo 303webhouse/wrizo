@@ -51,4 +51,14 @@ async function chooser(app, ctx) {
   await said(app, 'chooser', ctx, '[data-theme-chooser]');
 }
 
-export default { 'nomad-tiles': tiles, 'nomad-chooser': chooser };
+// the theme list in a narrow pop-out (nomad-s5a-live.mjs V4's width): Nomad's short card carries its one-row drawing
+async function narrow(app, ctx) {
+  await tiles(app, ctx);
+  await app.evalJs("document.querySelector('.wz-theme-cards').closest('.wz-cascade-panel').style.setProperty('width','214px','important')");
+  await sleep(500);
+  await app.evalJs("document.querySelector('.wz-theme-cards .wz-theme-card-nomad')?.scrollIntoView({ block: 'nearest' })");
+  await sleep(700);
+  await said(app, 'narrow', ctx, '.wz-theme-cards');
+}
+
+export default { 'nomad-tiles': tiles, 'nomad-chooser': chooser, 'nomad-narrow': narrow };
