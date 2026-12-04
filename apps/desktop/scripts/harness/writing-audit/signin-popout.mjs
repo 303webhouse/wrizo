@@ -33,6 +33,8 @@
 //   P25 the button is NOT brass at rest after the 18+ error (the pointer parked away; focus is on the tick): same colour/edge/shadow as before the submit; under the pointer it is brass (the frame driver's pointer was the brass); P25M a Tab from the tick to the button turns the read red (asserted landed)
 //   P28 the SERVER's 18+ refusal (a stubbed 400 { error: 'adult_required' } on the register call) shows the lexicon's line, role=alert, with focus on the tick, never the raw code (Fable Nov 19, 12:45 am); P28M the MAPPING ITSELF removed from the built bundle (the comparison with 'adult_required' rewritten through CDP Fetch, asserted landed: exactly one match), then a reload: the same stubbed 400 shows the raw code and P28's read goes red (Fable Nov 19, 11:05 am)
 //   P5  way 2: a device that signed out, or a link to a page while signed out, opens already on the panel with NO "back"
+//   (TRUST, Dec 4: Fable, 2:30 am) P29 EVERY theme, day and night: the create-account face at 1366x768 holds the consent line and NOTHING scrolls; both links can be pressed; the line is no smaller than the 18+ line; P29M a tall line turns it red
+//   (the consent line's two links are real stops) P25M parked; P25M-B: from the tick, Tab reaches the Terms link, the Privacy link, then the button, and Enter on the button submits
 // One line per check: `POPOUT [tag] P1 PASS|FAIL ...` and `SIGNIN-POPOUT [tag] PASS|FAIL`. Run: on Actions via writing-audit.yml, script=signin-popout.mjs, configs theme/off/tone/1366.
 import { withHarness } from '../../runtime-verify.mjs';
 import { makeDriver, sleep, THEMES } from './lib/driver.mjs';
@@ -159,6 +161,24 @@ await withHarness(async (app) => {
   const h2 = await ev("document.querySelector('.wz-popout').getBoundingClientRect().height");
   const growsDown = Math.abs(top2 - top1) <= 1 && h2 > h1;
   check('P2', p2a && (cfg.theme === 'machina' ? h2 > h1 : growsDown), `words ${JSON.stringify(w)}; top ${Math.round(top1)} then ${Math.round(top2)}, height ${Math.round(h1)} then ${Math.round(h2)}`);
+  // ---- P29 (TRUST; Fable, Dec 4, 2:30 am): the create-account face fits 1366x768 with the consent line in it, in every theme (T4's line pushed "Create account" under a scroll in Machina)
+  {
+    const FIT29 = `(() => { const p = document.querySelector('.wz-popout'); const sc = p.querySelector('.wz-popout-scroll'); const c = p.querySelector('.wz-consent'); const b = p.querySelector('button[type=submit]'); const a = p.querySelector('.wz-adult');
+      if (!c || !sc || !b || !a) return null; const r = (e) => e.getBoundingClientRect(); const pr = r(p), sr = r(sc), cr = r(c), br = r(b), kr = r(p.querySelector('.wz-secondary'));
+      const reach = [...c.querySelectorAll('a')].map((l) => { const x = l.getClientRects()[0]; const h = document.elementFromPoint(x.left + x.width / 2, x.top + x.height / 2); return h === l || l.contains(h); });
+      const n = (v) => Math.round(v * 10) / 10;
+      return { winH: innerHeight, top: n(pr.top), bottom: n(pr.bottom), height: n(pr.height), listOver: sc.scrollHeight - sc.clientHeight, panelOver: p.scrollHeight - p.clientHeight,
+        consentH: n(cr.height), consentSeen: cr.top >= sr.top - 0.5 && cr.bottom <= sr.bottom + 0.5, reach, buttonIn: br.top >= pr.top && br.bottom <= pr.bottom + 0.5 && br.bottom <= innerHeight, backIn: kr.bottom <= pr.bottom + 0.5 && kr.bottom <= innerHeight,
+        consentFont: parseFloat(getComputedStyle(c).fontSize), adultFont: parseFloat(getComputedStyle(a).fontSize) }; })()`;
+    const fit29 = (g) => !!g && g.top >= 0 && g.bottom <= g.winH && g.listOver <= 1 && g.panelOver <= 1 && g.consentSeen && g.reach.length === 2 && g.reach.every(Boolean) && g.buttonIn && g.backIn && g.consentFont >= g.adultFont - 0.05;
+    await app.mouseMove(2, 2); await sleep(200);
+    const g29 = await ev(FIT29);
+    check('P29', fit29(g29), JSON.stringify(g29));
+    await ev("(() => { const st = document.createElement('style'); st.id = 'mut-tall'; st.textContent = '.wz-arrival .wz-popout .wz-consent{ padding-bottom:300px !important; }'; document.head.appendChild(st); return true; })()"); await sleep(300);
+    const m29 = await ev(FIT29);
+    check('P29M', !!g29 && !!m29 && m29.consentH > g29.consentH + 200 && !fit29(m29), `a consent line 300 px taller (landed: ${m29 && m29.consentH} px; list over by ${m29 && m29.listOver}, foot ${m29 && m29.bottom}): P29's read goes RED`);
+    await ev("document.getElementById('mut-tall').remove(); true"); await sleep(300);
+  }
   if (cfg.theme === 'machina') {
     const GEOM = `(() => { const p = document.querySelector('.wz-popout'); const l = document.querySelector('.wz-hero .wz-logo'); const r = p.getBoundingClientRect(); const lr = l ? l.getBoundingClientRect() : null; return { winH: window.innerHeight, top: Math.round(r.top * 10) / 10, bottom: Math.round(r.bottom * 10) / 10, logoBottom: lr ? Math.round(lr.bottom * 10) / 10 : null, scrolls: p.scrollHeight > p.clientHeight + 1, btnReachable: !!p.querySelector('button[type=submit]') }; })()`;
     const geomOk = (g) => !!g && Math.abs(g.bottom - (g.winH - 24)) <= 1 && g.logoBottom !== null && g.top >= g.logoBottom + 7 && g.btnReachable;
@@ -372,9 +392,20 @@ await withHarness(async (app) => {
       check('P26MO', tickO.focused === true && !outsideNone(tickO) && !(tickO.border === 'rgb(230, 232, 234)' && outsideNone(tickO) && tickO.shadow === 'none'), `an outline drawn outside the box (landed: ${tickO.outlineStyle} ${tickO.outlineW}): P26's read goes RED`);
     }
     await ev("(document.querySelector('.wz-adult-box') || { focus() {} }).focus(); true");
-    await app.key('Tab'); await sleep(350);
+    // PARKED (TRUST, Dec 4: the consent line's two links are real stops between the tick and the button now), the old lines verbatim:
+    //   await app.key('Tab'); await sleep(350);
+    //   const tabbed = await ev(BTN);
+    //   check('P25M', tabbed.active === true && !sameLook(tabbed, rest0), `focus moved to the button (landed: ${JSON.stringify(tabbed)}): P25's read goes RED`);
+    // SUCCESSOR P25M-B: Terms, Privacy, then the button; the button's look moves off rest with focus (P25's read would go red); Enter on it submits.
+    const AT = "(() => { const a = document.activeElement; if (!a) return null; if (a === document.querySelector('.wz-popout button[type=submit]')) return 'button'; return a.closest('.wz-consent') ? a.getAttribute('href') : a.className || a.tagName; })()";
+    const walked = [];
+    for (let i = 0; i < 3; i += 1) { await app.key('Tab'); await sleep(250); walked.push(await ev(AT)); }
+    await sleep(200);
     const tabbed = await ev(BTN);
-    check('P25M', tabbed.active === true && !sameLook(tabbed, rest0), `focus moved to the button (landed: ${JSON.stringify(tabbed)}): P25's read goes RED`);
+    await ev("window.__submits = 0; document.querySelector('.wz-popout form').addEventListener('submit', () => { window.__submits += 1; }, true); true");
+    await app.typeKeys('\n'); await sleep(400);
+    const submits = await ev('window.__submits');
+    check('P25M-B', JSON.stringify(walked) === JSON.stringify(['#/terms', '#/privacy', 'button']) && tabbed.active === true && !sameLook(tabbed, rest0) && submits === 1, `from the tick, Tab: ${JSON.stringify(walked)}; the button ${JSON.stringify(tabbed)}; Enter submitted ${submits} time(s)`);
     // the mutants (asserted landed), on the create-account face with the error showing
     await goFace('signin'); await goFace('account');
     await ev("document.querySelector('.wz-popout button[type=submit]').click(); true");
