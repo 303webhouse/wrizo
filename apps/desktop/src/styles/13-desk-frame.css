@@ -902,6 +902,12 @@ html[data-wz-writing='true'] .chrome-handle{ opacity:0 !important; }   /* still 
 .wz-drawer-tabnotes .wz-help{ pointer-events:auto; }
 /* this row's stretch-to-the-margins override, scoped by specificity (two classes) so it wins over the shared .wz-drawer-note rules whatever the order [desk-frame §37] */
 .wz-drawer-tabnotes .wz-drawer-note-pop{ left:14px; right:14px; width:auto; max-width:none; }
+/* ON A BOARD the "?" stood inside the Sources tab's own box, and in Flux the tab took its press (Dec 4): the tabs end before it, and it keeps the
+   theme's right edge. Specific enough to beat flux-chrome.css's left/gap on the same row */
+.desk-frame-tutor-panel-anchor--board.wz-tutor-zone .wz-tutor-panel .wz-drawer-tabbar:has(> .wz-drawer-tabnotes) > .wz-drawer-tabs{ margin-right:19px; }
+.desk-frame-tutor-panel-anchor--board.wz-tutor-zone .wz-tutor-panel .wz-drawer-tabbar > .wz-drawer-tabnotes{ left:auto; width:15px; display:flex; gap:0; }
+.desk-frame-tutor-panel-anchor--board.wz-tutor-zone .wz-drawer-tabnotes > .wz-drawer-tabnote-cell{ padding-right:0; }
+.desk-frame-tutor-panel-anchor--board.wz-tutor-zone .wz-drawer-tabnotes > .wz-drawer-tabnote-cell:empty{ display:none; }
 .wz-links-pane{ display:flex; flex-direction:column; gap:8px; padding:16px 14px; }
 /* PHASE 1 - ACTIONS. Icon buttons in a row; one that is pressed/open wears the brass OUTLINE (no fill). Tags and Delete open a small area
    inside the drawer. Delete's confirm is in the page: a line, and two plain buttons. */
