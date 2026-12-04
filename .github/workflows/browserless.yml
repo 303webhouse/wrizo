@@ -130,3 +130,12 @@ jobs:
             echo "::endgroup::"
           done
           exit "$fail"
+
+      - name: Arbor checks not in the list (information only, never fails)
+        working-directory: apps/desktop
+        run: |
+          for s in scripts/harness/arbor2-*-unit.mjs scripts/harness/reorg-arbor-words-unit.mjs scripts/harness/reorg-arbor-*-sites-unit.mjs; do
+            echo "::group::$s"
+            if node "$s"; then echo "UNLISTED-PASS $s"; else echo "UNLISTED-FAIL $s"; fi
+            echo "::endgroup::"
+          done
