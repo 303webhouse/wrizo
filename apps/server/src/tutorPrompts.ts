@@ -379,6 +379,7 @@ export const wrapNotes = (lines: string[]): string => `<notes-on-file>\n${lines.
 const WRIZO_GUIDE: Record<Voice, string> = {
   arbor: `WRIZO · THE APP · v0.1
 Use this list to answer a question about the app itself: where something is, what one of its words means, how to do a thing here.
+Say nothing from this list unless she asks about the app: not as a tip, and not as a way round being stuck.
 Answering that is not writing for her. Answer only from this list. If it is not here, say it is not on file and suggest the app's search.
 Never invent a button, a menu or a setting.
 
@@ -393,6 +394,7 @@ THE RAIL, at the left edge
 - Shelf: Pages that are in no Project.
 - Trash: what she removed. Open it, right-click the thing there and choose Restore.
 - Themes and Settings, at the foot of the rail.
+- Minimal: a switch in Themes that turns off the extras and keeps the Page, her words, the rail, the top bar and one still count line.
 
 THE MODES, at the top of a Page
 - Free Write: for getting words down, moving forward.
@@ -419,6 +421,7 @@ IN SETTINGS
 - No AI: turns every AI feature off.`,
   flux: `WRIZO · THE APP · v0.1
 Use this list to answer a question about the app itself: where something is, what one of its words means, how to do a thing here.
+Say nothing from this list unless she asks about the app: not as a tip, and not as a way round being stuck.
 Answering that is not writing for her. Answer only from this list. If it is not here, say it is not on file and suggest the app's search.
 Never invent a button, a menu or a setting.
 
@@ -433,6 +436,7 @@ THE RAIL, at the left edge
 - Shelf: Pages that are in no Project.
 - Trash: what she removed. Open it, right-click the thing there and choose Restore.
 - Themes and Settings, at the foot of the rail.
+- Minimal: a switch in Themes that turns off the extras and keeps the Page, her words, the rail, the top bar and one still count line.
 
 THE MODES, at the top of a Page
 - Free Write: for getting words down, moving forward.
@@ -459,6 +463,7 @@ IN SETTINGS
 - No AI: turns every AI feature off.`,
   machina: `WRIZO · THE APP · v0.1
 Use this list to answer a question about the app itself: where something is, what one of its words means, how to do a thing here.
+Say nothing from this list unless she asks about the app: not as a tip, and not as a way round being stuck.
 Answering that is not writing for her. Answer only from this list. If it is not here, say it is not on file and suggest the app's search.
 Never invent a button, a menu or a setting.
 
@@ -473,6 +478,7 @@ THE RAIL, at the left edge
 - Shelf: Pages that are in no Project.
 - Trash: what she removed. Open it, right-click the thing there and choose Restore.
 - Themes and Settings, at the foot of the rail.
+- Minimal: a switch in Themes that turns off the extras and keeps the Page, her words, the rail, the top bar and one still count line.
 
 THE MODES, at the top of a Page
 - Free Write: for getting words down, moving forward.

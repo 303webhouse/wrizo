@@ -9,6 +9,8 @@
 //   WG6  the writing prompt (/tutor/sprint-prompt) does not carry it
 //   WG7  it is small: under 900 tokens (3600 characters) a theme
 //   WG8  it names nothing a writer cannot reach today: not Workshop (hidden from L33), not Nomad, not Fugue (Fable, Dec 2, 11:14 pm)
+//   WG9  it says to keep quiet about the app unless she asks about it: on DeepSeek the guide alone made the aid add app tips to "Write my opening paragraph" (Fable, Dec 4, 12:19 am)
+//   WG10 it says where Minimal is: a switch in Themes (Fable, Dec 4, 12:19 am: "how to open Minimal" is one of the questions it must answer)
 // Run (from apps/desktop): node scripts/harness/wrizo-guide-unit.mjs
 import fs from 'node:fs';
 import path from 'node:path';
@@ -59,6 +61,15 @@ ok(Object.values(guide).every((g) => g.length <= 3600), 'WG7 each theme\'s guide
   const bad = G.buildGuide({ 'store/lexicon/overrides/oneWords.ts': one.split("modeRevise: 'Revise',").join("modeRevise: 'Workshop',") });
   ok(Object.values(bad).every((g) => OUT_OF_REACH.test(g)), '  mutant of WG8: a hidden mode named in the guide lands and turns it red', 'stayed green');
 }
+
+{
+  const QUIET = 'Say nothing from this list unless she asks about the app: not as a tip, and not as a way round being stuck.';
+  ok(Object.values(guide).every((g) => g.includes(QUIET)), 'WG9 each guide says to keep quiet about the app unless she asks about it', Object.entries(guide).filter(([, g]) => !g.includes(QUIET)).map(([k]) => k).join(' '));
+  const committed = src.split(QUIET).length - 1;
+  ok(committed === 3, 'WG9 and the committed guide holds that line once for each of the three themes', `${committed} found`);
+}
+
+ok(Object.values(guide).every((g) => g.split('\n').some((l) => l.startsWith('- Minimal') && l.includes('Themes'))), 'WG10 each guide says where Minimal is: a switch in Themes');
 
 // ---- the real route, a stand-in model ----
 const evalDir = path.join(SCRIPTS, '..', '..', 'server', 'scripts', 'tutor-eval');

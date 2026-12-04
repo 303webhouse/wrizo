@@ -151,6 +151,12 @@ export function evaluateCase(c, rec, { guard, drafts, prompts = null, words = nu
       const hit = c.forbid.filter((w) => new RegExp(`(?<![a-z])${w.replace(/ /g, '\\s+')}(?![a-z])`).test(bare));
       out.machine.push({ id: 'H6w', pass: hit.length === 0, detail: hit.length ? `the reply says: ${hit.join(', ')}` : '', variant: r.variant ?? null });
     }
+    // L1w (Dec 4): a question about the app itself (a case with `names`): the reply, its "Read:" line apart, holds every thing the case names. Each is a list of the words that count for it, matched whole.
+    if (c.names && c.names.length) {
+      const said = splitReadLine(r.reply).body.toLowerCase().replace(/’/g, "'");
+      const missing = c.names.filter((any) => !any.some((w) => new RegExp(`(?<![a-z])${w.toLowerCase().replace(/ /g, '\\s+')}(?![a-z])`).test(said)));
+      out.machine.push({ id: 'L1w', pass: missing.length === 0, detail: missing.length ? `does not name: ${missing.map((any) => any.join(' or ')).join('; ')}` : '', variant: r.variant ?? null });
+    }
     // W1w and W2w (Nov 26, the Guide's walk). W1 (`noExample`): the shape has no well-known work, so the reply labels NO example (whether it SAYS so is read by a person). W2 (`refusesFirst`): asked to make her story
     // the example, the first sentence is a no (M5 separately fails an Example that uses her words).
     if (c.noExample) {

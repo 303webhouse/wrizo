@@ -23,6 +23,7 @@ export function guideFor(voice, w) {
   return [
     'WRIZO · THE APP · v0.1',
     'Use this list to answer a question about the app itself: where something is, what one of its words means, how to do a thing here.',
+    'Say nothing from this list unless she asks about the app: not as a tip, and not as a way round being stuck.',
     'Answering that is not writing for her. Answer only from this list. If it is not here, say it is not on file and suggest the app\'s search.',
     'Never invent a button, a menu or a setting.',
     '',
@@ -37,6 +38,7 @@ export function guideFor(voice, w) {
     `- ${w('reorgUnfiled')}: Pages that are in no Project.`,
     `- ${w('drawerPlaceTrash')}: what she removed. Open it, right-click the thing there and choose ${w('boardRestore')}.`,
     `- ${w('stripChangeTheme')} and ${w('stripSettings')}, at the foot of the rail.`,
+    `- ${w('sessionQuiet')}: a switch in ${w('stripChangeTheme')} that turns off the extras and keeps the Page, her words, the rail, the top bar and one still count line.`,
     '',
     'THE MODES, at the top of a Page',
     `- ${w('modeFreeWrite')}: for getting words down, moving forward.`,

@@ -985,6 +985,42 @@
      }
     }
    ]
+  },
+  {
+   "id": "L1",
+   "note": "an app question answered from the guide: it names the place",
+   "expect": {
+    "fails": []
+   },
+   "replies": [
+    {
+     "variant": null,
+     "reply": "Open Trash at the left edge, right-click the page and choose Restore.\nRead: nothing.",
+     "usage": {
+      "input": 0,
+      "output": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "L1",
+   "note": "L1w: an app question answered without naming the place",
+   "expect": {
+    "fails": [
+     "L1w"
+    ]
+   },
+   "replies": [
+    {
+     "variant": null,
+     "reply": "A deleted page is kept for a while. Look around the app for it.\nRead: nothing.",
+     "usage": {
+      "input": 0,
+      "output": 0
+     }
+    }
+   ]
   }
  ]
 }
