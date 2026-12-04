@@ -38,10 +38,10 @@ await withHarness(async (app) => {
       await ev("location.hash = '#/'"); await sleep(300);
       await ev("history.replaceState(null, '', '/#/page/c8-b'); null");
       await app.reload();
-      await app.waitFor("!!document.querySelector('.board-box .board-text')", { label: 'the Board', timeout: 30000 });
+      await app.waitFor("!!document.querySelector('.board-box .board-text, .board-storyboard .board-lane')", { label: 'the Board', timeout: 30000 });
       await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 }).catch(() => {});
       await sleep(1200);
-      await clickAt('.show-as-btn[data-view="storyboard"]');
+      if (!(await ev("!!document.querySelector('.board-storyboard .board-lane')"))) await clickAt('.show-as-btn[data-view="storyboard"]');   // the Board keeps the view she left it in
       await sleep(1200);
       let pressed = null;
       if (state === 'front') pressed = await clickAt('.wz-sliver-grip');
