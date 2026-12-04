@@ -12,6 +12,7 @@
 //   W1  the walk's ask: a question and her own Enter send nothing, the agreement shows; after "I Agree" one ask leaves
 //   W2  the AI line stands under the walk's Ask box, in view
 //   J1  Wire In's prompt (Flux): the card shows the agreement and nothing leaves; after "I Agree" a press sends one request, the AI line in the card
+//   O1  a shared computer (TRUST, Dec 4, 1:24 am): she agrees and signs out by Settings' own button; another writer signs in on the same browser and asks: she is shown the agreement and nothing is sent
 //   G0  every control pressed was reached by a real pointer, in the theme the check set
 //   G1  (read in the source) the three sends are made in two files only, and the disclosure version is 5
 // Run (from apps/desktop; dist-web built; needs a box turn on the PC):  node scripts/harness/tutor-agree-live.mjs
@@ -227,6 +228,60 @@ async function wireIn(app, tag) {
     jacked && asAsked(j.agree) && j.sent.length === 0 && still.length === 0 && jb.agree === null && J(jb.sent) === J(['prompt']) && /empty/.test(jb.text || '') && asMade(jb.line), { jacked, j, still, jb });
 }
 
+// a stood-in account server: who is signed in sits in sessionStorage, so a reload keeps her; nothing leaves the page
+const ACCOUNTS = `(() => {
+  const orig = window.fetch.bind(window);
+  const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json' } });
+  window.fetch = async (url, init) => {
+    const u = String(url);
+    const who = sessionStorage.getItem('fake-who');
+    if (u.includes('/auth/me')) return who ? json({ id: 'u-' + who, email: who + '@example.invalid', name: who }) : json({ error: 'signed out' }, 401);
+    if (u.includes('/auth/logout')) { sessionStorage.removeItem('fake-who'); return json({ ok: true }); }
+    if (u.includes('/api/sync')) return json({ serverTime: new Date().toISOString(), pull: {} });
+    if (['prefs', 'rail', 'page-defaults', 'proofing', 'theme-unlock', 'alpha', 'contact', 'files'].some((p) => u.includes('/api/' + p))) return json({}, 404);
+    return orig(url, init);
+  };
+})();`;
+
+async function sharedComputer(app, theme, tag) {
+  await app.cdp('Page.addScriptToEvaluateOnNewDocument', { source: ACCOUNTS });
+  const signIn = async (who, id) => {
+    await app.evalJs(`sessionStorage.setItem('fake-who', ${J(who)}); localStorage.removeItem('wz.signedOutHere'); null`);   // what signing in does
+    await app.reload();
+    await until(app, "typeof window.wrizoCreateJournalPage === 'function'", 'the seams');
+    await sleep(1500);
+    await app.evalJs(`window.wrizoCreateJournalPage(${J({ id, text: 'The coat stayed on the seat.', createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'loose' })}); window.wrizoFlushNow(); localStorage.setItem('wrizo-mode-page-${id}', 'drafting'); window.wrizoTheme && window.wrizoTheme.set(${J(theme)}); location.hash = '#/page/${id}'; null`);
+  };
+  await app.goto('/');
+  await app.evalJs(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem(${J(KEY)},'4'); null`);
+  await app.emulateDpr(1, 1366, 768);
+  await signIn('writer-a', 'ag-a');
+  await openTutor(app);
+  await type(app, INPUT, 'What should I keep?');
+  await press(app, SEND);
+  await sleep(700);
+  await press(app, YES);
+  await sleep(500);
+  await press(app, SEND);
+  await sleep(1500);
+  const first = { sent: await sent(app), version: await version(app) };
+  await press(app, '[data-category="settings"]');
+  await sleep(900);
+  const marked = await app.evalJs("(() => { const b = [...document.querySelectorAll('button.wz-cascade-action')].find((x) => x.textContent.trim() === 'Sign out'); if (!b) return false; b.setAttribute('data-ag-signout', ''); return true; })()");
+  await press(app, '[data-ag-signout]');
+  const out = await until(app, "localStorage.getItem('wz.signedOutHere') === '1' && !sessionStorage.getItem('fake-who')", 'signed out', 20000);
+  await sleep(900);
+  const afterOut = await version(app);
+  await signIn('writer-b', 'ag-b');
+  await openTutor(app);
+  await type(app, INPUT, 'And mine?');
+  await press(app, SEND);
+  await sleep(900);
+  const b = { agree: await agreement(app, PANEL), sent: await sent(app) };
+  ok('O1: after she signs out, the next writer on the same browser is asked again, and nothing of hers is sent first' + tag,
+    J(first.sent) === J(['chat']) && first.version === '5' && marked && out && asAsked(b.agree) && b.sent.length === 0, { first, marked, out, afterOut, b });
+}
+
 await withHarness(async (app) => {
   for (const [theme, name] of THEMES) {
     if (process.env.AG_ONLY && process.env.AG_ONLY !== name) continue;
@@ -241,6 +296,11 @@ await withHarness(async (app) => {
     await app.evalJs("location.hash = '#/'; null");
     await sleep(600);
   }
+  // once, last (it stands an account server under every later load)
+  unreached = [];
+  try { await sharedComputer(app, 'plateau', ' [Arbor]'); }
+  catch (e) { ok('RUN [Arbor]: the shared computer ran to the end', false, String(e && e.message).slice(0, 900)); }
+  ok('G0: every press on the shared computer was reached by a real pointer', unreached.length === 0, unreached);
   const src = new URL('../../src/', import.meta.url);
   const callers = [];
   const walkDir = (dir) => { for (const e of fs.readdirSync(new URL(dir, src), { withFileTypes: true })) { const p = dir + e.name; if (e.isDirectory()) walkDir(p + '/'); else if (/\.tsx?$/.test(e.name) && p !== 'store/api.ts' && /\bapi(TutorChat|TutorWalk|SprintPrompt)\b/.test(fs.readFileSync(new URL(p, src), 'utf8'))) callers.push(p); } };
