@@ -103,6 +103,7 @@ await withHarness(async (app) => {
   await app.cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   await quiet('O3 reduced motion', 'null');
   await app.cdp('Emulation.setEmulatedMedia', { features: [] });
+  await quiet('O4 Minimal (the shade is not drawn at all)', "document.documentElement.setAttribute('data-distraction-free', ''); null", "document.documentElement.removeAttribute('data-distraction-free'); null");
 
   const night = await stand('night');
   const n = await ev("(() => ({ anims: document.getAnimations().filter((a) => a.animationName === 'arbor2-breeze').length }))()");
