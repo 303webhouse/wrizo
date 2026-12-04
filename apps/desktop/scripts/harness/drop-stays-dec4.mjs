@@ -1,0 +1,132 @@
+// AN OUTSIDE DROP NEVER LEAVES WRIZO (Fable, Dec 4, 12:53 am: "an outside link or file dropped anywhere in Wrizo must never make the browser leave the app. Show it leaving
+// today, then stop it on every screen. No data in it."; src/store/dropGuard.ts).
+//
+// Each drop is the browser's own drag (CDP Input.dispatchDragEvent, no event made in the page), at a spot first shown to be what a pointer would reach there. "Stays" is: the
+// same document (a mark left on its window before the drop is still there) at the same address, a second after the drop.
+//   STAY-<where>-<what>  a link, a file, or an address as plain words, dropped there: she stays.
+//   LAND   words dropped into the Import field still land there (a field's own drop is not taken from her).
+//   WALL   a link dropped on the Page's words is still refused: the words are unchanged.
+//   OWN    a drag of Wrizo's own is not looked at: over a spot that takes nothing, its dragover is left unprevented.
+//
+// Run (repo root; a box turn, or the Actions harness):  node apps/desktop/scripts/harness/drop-stays-dec4.mjs
+import { fileURLToPath } from 'node:url';
+
+Object.assign(process.env, { WS_PLACE: '1', WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default' });   // the live defaults
+const { withHarness } = await import('../runtime-verify.mjs');
+
+const checks = [];
+const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const q = (s) => JSON.stringify(s);
+const FILE = fileURLToPath(new URL('../../index.html', import.meta.url));   // a file every checkout has; nothing is written for this check
+let origin = '';
+let importAt = '';   // the Import page of a Binder (its paste field)
+
+async function seed(app) {
+  await app.emulateDpr(1, 1366, 768);
+  await app.goto('/');
+  await app.evalJs("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','4'); null");
+  await app.reload();
+  await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams', timeout: 30000 });
+  await app.evalJs(`(() => { const W = window;
+    W.wrizoCreateJournalPage({ id: 'dp-1', text: 'The rain had not stopped.', createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'loose' });
+    W.wrizoCreateJournalPage({ id: 'db-1', text: 'Plot', createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'loose', pageType: 'board',
+      boxes: [{ id: 'db-k1', kind: 'text', x: 0.05, y: 0.05, w: 0.24, h: 0.12, z: 1, text: 'The mill floods' }] });
+    window.__dropBinder = W.wrizoCreateProject('The Mill').id;
+    W.wrizoFlushNow(); return true; })()`);
+  importAt = `#/project/${await app.evalJs('window.__dropBinder')}/import`;
+  await sleep(400);
+  origin = await app.evalJs('location.origin');
+}
+
+/** Back to a screen of Wrizo, from anywhere (a drop that left is followed by a full load). */
+async function at(app, hash, ready) {
+  await app.emulateDpr(1, 1366, 768);
+  await app.goto(hash);
+  await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: `Wrizo (${hash})`, timeout: 30000 });
+  await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 }).catch(() => {});
+  await app.waitFor(`!!document.querySelector(${q(ready)})`, { label: `${ready} on ${hash}`, timeout: 20000 }).catch(() => {});
+  await sleep(900);
+}
+
+/** The middle of the first drawn match, and whether a pointer there reaches it; `inField`: whether what is reached takes typed words. */
+const spot = (app, sel) => app.evalJs(`(() => { const el = [...document.querySelectorAll(${q(sel)})].find((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; });
+  if (!el) return { reached: false, why: 'not drawn' };
+  const r = el.getBoundingClientRect(); const x = Math.round(Math.max(r.left, 0) + Math.min(r.width, innerWidth - Math.max(r.left, 0)) / 2), y = Math.round(Math.max(r.top, 0) + Math.min(r.height, innerHeight - Math.max(r.top, 0)) / 2);
+  const hit = document.elementFromPoint(x, y);
+  return { x, y, reached: !!hit && (el === hit || el.contains(hit)), inField: !!hit && (hit.isContentEditable || !!hit.closest('textarea, input')), hit: hit ? hit.tagName + '.' + String(hit.className).split(' ')[0] : null }; })()`);
+
+const link = () => ({ items: [{ mimeType: 'text/uri-list', data: `${origin}/dropped-outside` }, { mimeType: 'text/plain', data: `${origin}/dropped-outside` }], dragOperationsMask: 19 });
+const address = () => ({ items: [{ mimeType: 'text/plain', data: `${origin}/dropped-outside` }], dragOperationsMask: 19 });
+const file = () => ({ items: [], files: [FILE], dragOperationsMask: 19 });
+
+async function drag(app, p, data) {
+  for (const type of ['dragEnter', 'dragOver', 'dragOver', 'drop']) await app.cdp('Input.dispatchDragEvent', { type, x: p.x, y: p.y, data });
+}
+
+/** Drop it and say whether she is still on the document, at the address, she was on. */
+async function stays(app, name, where, p, data) {
+  if (!p?.reached) { ok(name, false, { where, spot: p }); return; }
+  const before = await app.evalJs("window.__stayMark = 'here'; location.href");
+  await drag(app, p, data);
+  await sleep(1300);
+  const after = await app.evalJs("({ href: location.href, mark: window.__stayMark ?? null })").catch((e) => ({ href: String(e && e.message), mark: null }));
+  ok(name, after.mark === 'here' && after.href === before, { where, before, after: after.href, sameDocument: after.mark === 'here', hit: p.hit });
+}
+
+await withHarness(async (app) => {
+  await seed(app);
+
+  const SCREENS = [
+    ['HOME', '#/', '.wz-arrival', '.wz-arrival', ['link', 'file', 'address']],
+    ['RAIL', '#/page/dp-1', '.forward-only-editor', '[data-reorg-rail], .desk-rail, .desk-frame-strip', ['link', 'file', 'address']],
+    ['PAGE', '#/page/dp-1', '.forward-only-editor', '.forward-only-editor', ['link', 'file']],
+    ['BOARD', '#/page/db-1', '.board-canvas', '.board-canvas', ['link', 'file', 'address']],
+    ['JOURNAL', '#/journal', '.board-canvas', '.board-canvas', ['link', 'file']],
+    ['IMPORT', importAt, 'textarea', 'textarea', ['file']],
+  ];
+  const KINDS = { link, file, address };
+  for (const [name, hash, ready, sel, kinds] of SCREENS) {
+    for (const kind of kinds) {
+      await at(app, hash, ready);
+      await stays(app, `STAY-${name}-${kind} an outside ${kind === 'address' ? 'address as plain words' : kind} dropped there leaves her in Wrizo`, hash, await spot(app, sel), KINDS[kind]());
+    }
+  }
+
+  // the phone's companion (/m/), its own bundle
+  for (const [kind, make] of [['link', link], ['file', file]]) {
+    await app.emulateDpr(1, 390, 800);
+    await app.cdp('Page.navigate', { url: `${origin}/m/index.html` });
+    await app.waitFor("!!document.querySelector('#root > *')", { label: 'the companion', timeout: 30000 }).catch(() => {});
+    await sleep(1200);
+    await stays(app, `STAY-PHONE-${kind} an outside ${kind} dropped on the phone's companion leaves her in Wrizo`, '/m/', await spot(app, '#root'), make());
+  }
+
+  // a field keeps its own drop
+  await at(app, importAt, 'textarea');
+  const field = await spot(app, 'textarea');
+  await app.evalJs("window.__stayMark = 'here'; null");
+  if (field.reached) await drag(app, field, { items: [{ mimeType: 'text/plain', data: 'the river at the second stair' }], dragOperationsMask: 19 });
+  await sleep(900);
+  const landed = await app.evalJs("({ value: document.querySelector('textarea')?.value ?? null, mark: window.__stayMark ?? null })");
+  ok('LAND words dropped into the Import field still land there', field.reached && field.inField && landed.mark === 'here' && String(landed.value).includes('the river at the second stair'), { field, landed });
+
+  await at(app, '#/page/dp-1', '.forward-only-editor');
+  const words = await spot(app, '.forward-only-editor');
+  const was = await app.evalJs("document.querySelector('.forward-only-editor')?.textContent ?? null");
+  if (words.reached) await drag(app, words, link());
+  await sleep(900);
+  const now = await app.evalJs("document.querySelector('.forward-only-editor')?.textContent ?? null");
+  ok("WALL a link dropped on the Page's words is still refused: the words are unchanged", words.reached && words.inField && typeof was === 'string' && was.includes('The rain') && now === was, { words, was, now });
+
+  // Wrizo's own drags carry their own kinds: over something that takes nothing, the guard leaves them as they were
+  const own = await app.evalJs(`(() => { const data = new DataTransfer(); data.setData('application/x-wz-own-check', '1');
+    const over = new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: data }); document.body.dispatchEvent(over); return { prevented: over.defaultPrevented, types: [...data.types] }; })()`);
+  ok("OWN a drag of Wrizo's own kind is left alone over a spot that takes nothing", own && own.prevented === false && own.types.length === 1, own);
+});
+
+for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : '\n     ' + String(c.detail).slice(0, 1200)}`);
+const EXPECTED = 19;   // 14 screen drops, 2 on the phone, LAND, WALL, OWN
+const pass = checks.length === EXPECTED && checks.every((c) => c.pass);
+console.log(pass ? `\nDROP-STAYS VERIFY: PASS (${checks.length} checks)` : `\nDROP-STAYS VERIFY: FAIL - ${checks.filter((c) => !c.pass).length}/${checks.length} failed${checks.length === EXPECTED ? '' : ` (expected ${EXPECTED} checks)`}`);
+process.exit(pass ? 0 : 1);
