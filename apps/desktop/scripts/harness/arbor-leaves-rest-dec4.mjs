@@ -79,7 +79,8 @@ await withHarness(async (app) => {
   await sleep(600);
   const cut = await ev(READ);
   ok('K1 her key cuts the shade to its still picture and no leaf runs', !!mid && cut.off && cut.running === 0, J({ mid, cut }));
-  await app.waitFor("document.documentElement.getAttribute('data-wz-writing') !== 'true'", { label: 'the room returns', timeout: 60000 }).catch(() => {});
+  await sleep(1500); await app.key('Escape');   // her way back (by itself the room waits three minutes)
+  await app.waitFor("document.documentElement.getAttribute('data-wz-writing') !== 'true'", { label: 'the room returns', timeout: 15000 }).catch(() => {});
   await sleep(4000);
   const after = await ev(READ);
   const worn = await ev("document.documentElement.getAttribute('data-wz-writing')");
