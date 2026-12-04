@@ -20,10 +20,18 @@ const LINE = '.script-sheet .script-el';
 const ACTIVE = '.script-sheet .script-el-active';
 
 // a real pointer press, only on what a pointer would meet there. `pick` is page code that returns the element.
+// The menus fade while she types and come back when the mouse moves, so the pointer goes there first, as hers would, and then must be able to reach the thing.
+let missed = null;   // why the last press could not be made, for the report
 const press = async (app, pick) => {
-  const at = await app.evalJs(`(() => { const e = ${pick}; if (!e) return { found: false }; e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; const h = document.elementFromPoint(x, y); return { found: true, x, y, reached: r.width > 1 && !!h && (h === e || e.contains(h)) }; })()`);
-  if (!at.found || !at.reached) return false;
-  await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: at.x, y: at.y, button: 'none', pointerType: 'mouse' });
+  const where = () => app.evalJs(`(() => { const e = ${pick}; if (!e) return { found: false }; e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; const h = document.elementFromPoint(x, y); return { found: true, x, y, reached: r.width > 1 && !!h && (h === e || e.contains(h)), hit: h ? h.tagName + '.' + String(h.className).slice(0, 80) : null }; })()`);
+  let at = await where();
+  for (let i = 0; i < 6 && at.found; i += 1) {
+    await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: at.x - (i % 2), y: at.y, button: 'none', pointerType: 'mouse' });
+    await sleep(80);
+    at = await where();
+    if (at.reached) break;
+  }
+  if (!at.found || !at.reached) { missed = at; return false; }
   for (const type of ['mousePressed', 'mouseReleased']) await app.cdp('Input.dispatchMouseEvent', { type, x: at.x, y: at.y, button: 'left', clickCount: 1, pointerType: 'mouse' });
   return true;
 };
@@ -69,10 +77,11 @@ await withHarness(async (app) => {
     return { typedAt, state };
   };
   const signOutNow = async (typedAt) => {
+    missed = null;
     const opened = await press(app, SETTINGS);
-    await until(SIGN_OUT, 1200);
+    await until(SIGN_OUT, 900);
     const pressed = await press(app, SIGN_OUT);
-    return { opened, pressed, after: Date.now() - typedAt };
+    return { opened, pressed, after: Date.now() - typedAt, missed };
   };
 
   // ---- online: she is signed out, and her word went with the account
