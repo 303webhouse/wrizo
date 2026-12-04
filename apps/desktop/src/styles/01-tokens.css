@@ -90,7 +90,7 @@
      useChromeDissolve (the vanish engine) and must keep governing the dissolve fade; the slide never rides it. */
   --drawer-dur: .2s;
   --drawer-ease: ease;
-  --drawer-dur-reduced: .12s;
+  --drawer-dur-reduced: .3s;
 
   /* FX2 S1 — the composed frame's column-gap, promoted from a bare literal
      in .desk-frame-grid to a token: the sliver anchor's own clearance math
