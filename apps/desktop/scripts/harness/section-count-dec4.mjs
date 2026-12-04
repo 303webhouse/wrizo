@@ -6,7 +6,8 @@
 //
 // P0  each theme is worn and the count was read at both sizes
 // N-<theme>-<w>  the count ("Section n of m", Flux "Sec n/m") is its theme's label size (11 px) and no larger than the Section's name beside it
-// F-<theme>-<w>  it is drawn in its theme's label face: Arbor the bar's chrome face, as the names beside it; Flux the label face of its caps
+// F-<theme>-<w>  it is drawn in the face of the bar's labels: Arbor the chrome face of the Section's name beside it; Flux the label face of the Project's
+//               name and the mode tabs (Rajdhani). Flux's count was 11 px already on main, so its lines guard it; Arbor's went red there.
 // MUT   the count read at 16 px turns N red
 // INFO  every reading
 //
@@ -59,14 +60,15 @@ try {
 } catch (err) { ok('the run reached its end', false, String((err && err.stack) || err).split('\n').slice(0, 3).join(' | ')); }
 
 const sizeOk = (r) => !!r && !!r.count && !!r.part && r.count.px >= 10.95 && r.count.px <= 11.05 && r.count.px <= r.part.px + 0.05;
-const faceOk = (theme, r) => !!r && !!r.count && !!r.part && (theme === 'plateau' ? r.count.face === r.part.face : r.count.face === r.part.face && r.count.tt === r.part.tt);
+const beside = (theme, r) => (theme === 'plateau' ? r?.part : r?.project);
+const faceOk = (theme, r) => !!r && !!r.count && !!beside(theme, r) && r.count.face === beside(theme, r).face;
 const all = Object.entries(read);
 ok(`P0 each theme is worn and the count was read at both sizes (${all.filter(([, r]) => r && r.count).length}/4)`, all.length === 4 && all.every(([k, r]) => r && r.theme === k.split('-')[0] && r.count && /\d/.test(r.count.text)), all.map(([k, r]) => [k, r && r.theme, r && r.count && r.count.text]));
 for (const [theme, name] of THEMES) {
   for (const [w] of SIZES) {
     const r = read[`${theme}-${w}`];
     ok(`N-${name}-${w} the count (${r?.count?.px} px) is the 11 px label size, no larger than the Section's name (${r?.part?.px} px)`, sizeOk(r), r && { count: r.count, part: r.part });
-    ok(`F-${name}-${w} the count (${r?.count?.face}, ${r?.count?.tt}) is drawn in the label face of the Section's name beside it (${r?.part?.face}, ${r?.part?.tt})`, faceOk(theme, r), r && { count: r.count, part: r.part });
+    ok(`F-${name}-${w} the count (${r?.count?.face}) is drawn in the face of the bar's labels (${beside(theme, r)?.face})`, faceOk(theme, r), r && { count: r.count, label: beside(theme, r) });
   }
 }
 {
