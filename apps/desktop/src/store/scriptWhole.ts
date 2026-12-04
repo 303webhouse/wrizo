@@ -18,13 +18,15 @@ export const scriptSections = (projectId: string): JournalEntry[] => getBinderPa
 export interface ScriptRest {
   /** The sheets of the Sections before it: its first sheet is page `before + 1`. A Section with no words adds none, as in the PDF. */
   before: number;
+  /** The sheets of the Sections after it. */
+  after: number;
   /** The scene headings and character cues of the other Sections, which the suggestions read: those before it, and those after. */
   earlier: ScriptEl[];
   later: ScriptEl[];
   /** Changes only when another Section does. */
   key: string;
 }
-const ALONE: ScriptRest = { before: 0, earlier: [], later: [], key: '' };
+const ALONE: ScriptRest = { before: 0, after: 0, earlier: [], later: [], key: '' };
 
 // one Section's sheets and names, kept until it is saved again: the count wraps and paginates the whole Section
 const kept = new Map<string, { at: string; sheets: number; names: ScriptEl[] }>();
@@ -55,6 +57,7 @@ export function restOfScript(entryId: string): ScriptRest {
   const later = others.slice(at).map(read);
   return {
     before: earlier.reduce((n, s) => n + s.sheets, 0),
+    after: later.reduce((n, s) => n + s.sheets, 0),
     earlier: earlier.flatMap((s) => s.names),
     later: later.flatMap((s) => s.names),
     key: `${at}|${others.map((e) => `${e.id}:${e.updatedAt}`).join('|')}`,
