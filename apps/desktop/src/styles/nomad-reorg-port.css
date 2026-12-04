@@ -171,7 +171,7 @@
 :root[data-nomad][data-theme='nomad'] .reorg-part-foot{ display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 26px; padding-top: 12px; border-top: 0; font-family: var(--font-chromeLabel, monospace); font-size: 11px; user-select: none; }
 :root[data-nomad][data-theme='nomad'] .reorg-part-foot-go{ border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; }
 :root[data-nomad][data-theme='nomad'] .reorg-part-foot-go:hover{ text-decoration: underline; }
-:root[data-nomad][data-theme='nomad'] .reorg-top-part-count{ border: 0; background: none; padding: 0; margin: 0; font: inherit; color: inherit; cursor: pointer; }
+:root[data-nomad][data-theme='nomad'] .reorg-top-part-count{ border: 0; background: none; padding: 0; margin: 0; font: inherit; font-family: var(--font-chromeLabel, monospace); font-size: 11px; color: inherit; cursor: pointer; }
 :root[data-nomad][data-theme='nomad'] .reorg-top-part-count:hover, :root[data-nomad][data-theme='nomad'] .reorg-top-part-count.is-open{ text-decoration: underline; }
 :root[data-nomad][data-theme='nomad'] .reorg-top-part{ position: relative; }
 :root[data-nomad][data-theme='nomad'] .reorg-top-parts-drop{ padding: 10px 12px; max-height: 320px; overflow-y: auto; }

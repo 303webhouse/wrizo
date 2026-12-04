@@ -163,7 +163,8 @@
 [data-theme='machina'] .reorg-part-foot-go:hover{ text-decoration:underline; }
 [data-theme='machina'] .reorg-part-foot-go:focus-visible{ outline:1px solid #3F6183; outline-offset:2px; }
 /* the Part line is a button now (it drops the Parts list); it keeps the line's look */
-[data-theme='machina'] .reorg-top-part-count{ border:0; background:none; padding:0; margin:0; font:inherit; color:inherit; cursor:pointer; }
+/* its size is the label's own, never the browser's 16 px (Dec 4, Nick's screen: "Section 3 of 8" read as a headline beside the 12 px mode names) */
+[data-theme='machina'] .reorg-top-part-count{ border:0; background:none; padding:0; margin:0; font:inherit; font-family:var(--font-chromeLabel, monospace); font-size:11px; color:inherit; cursor:pointer; }
 [data-theme='machina'] .reorg-top-part-count:hover, [data-theme='machina'] .reorg-top-part-count.is-open{ text-decoration:underline; }
 [data-theme='machina'] .reorg-top-part-count:focus-visible{ outline:1px solid #3F6183; outline-offset:2px; }
 [data-theme='machina'] .reorg-top-part{ position:relative; }
@@ -362,7 +363,7 @@
 [data-theme='machina'] .reorg-preset-note .wz-drawer-note-pop{ position:fixed; right:auto; z-index:60; }
 
 /* ==========================================================================================================================================
-   THE CHROME SCALE (§3b ARBOR item 4; Fable, Nov 21 11:45 am, RULED: one chrome scale from the window's width / 1366, Machina under the reorg only,
+   THE CHROME SCALE - IDLE since Dec 4 (Nick: Machina's chrome is one size; reorg/chromeScale.ts never publishes 'on'). (§3b ARBOR item 4; Fable, Nov 21 11:45 am, RULED: one chrome scale from the window's width / 1366, Machina under the reorg only,
    the page's rect rule untouched). reorg/chromeScale.ts publishes k as --wz-chrome-k with data-wz-chrome-scale='on' above 1366 ('base' at 1366 and
    below, where nothing here applies). The CONTENTS of the chrome are zoomed - the rail's, the bar's, the nameplate's mark, the two drawers' and the
    split's side - and their tracks widen by the same k: the rail's --strip-width, the Front drawer's cap (200 px), the Back drawer's open width
