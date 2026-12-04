@@ -199,7 +199,7 @@ ok(`P1 Machina is worn and every view was reached, by real presses, at all three
 
 const BOXES = [['page', 'strip', 'w'], ['page', 'door', 'h'], ['page', 'bar', 'h'], ['page', 'tab', 'h'], ['page', 'mark', 'w'], ['page', 'mark', 'h'], ['page', 'dots', 'w'], ['page', 'dots', 'h'],
   ['page', 'search', 'h'], ['page', 'run', 'h'], ['page-front', 'frontTab', 'h'], ['page-back', 'backTab', 'h'], ['split', 'kind', 'h'], ['board', 'strip', 'w'], ['board', 'bar', 'h']];
-const edge = (s) => (s && s.strip && s.bar && s.dots ? { stripL: s.strip.l, stripT: s.strip.t, barT: s.bar.t, barL: s.bar.l, barFromRight: s.vw - s.bar.r, dotsL: s.dots.l } : null);
+const edge = (s) => (s && s.strip && s.bar && s.dots ? { stripL: s.strip.l, stripT: s.strip.t, barT: s.bar.t, barL: s.bar.l, barFromRight: s.vw - s.bar.r, dotsFromRight: s.vw - s.dots.l } : null);   // the "..." stands by the right edge
 for (const [w] of SIZES) {
   const R = read[w], b = read[BASE];
   const sh = (k) => (R && R.shape[k]) || null;
