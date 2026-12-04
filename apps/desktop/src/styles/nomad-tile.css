@@ -11,12 +11,14 @@
 .wz-nomad-braid .go{ stroke:#FF9800; }
 .wz-nomad-braid .seat{ fill:var(--nt-ground); stroke:none; }
 .wz-nomad-braid .gl{ stroke:var(--nt-glyph); stroke-width:2; }
+.wz-theme-card-nomad .wz-nomad-braid-row{ display:none; }
 
 /* the first-open chooser: its "Start with Nomad" line stands at the foot, so the drawing stands above it */
 .wz-chooser-tile.wz-theme-card-nomad .wz-nomad-braid{ bottom:calc(4% + 30px); height:32%; }
 .wz-chooser .wz-chooser-tile.wz-theme-card-nomad .wz-theme-plate{ background-image:radial-gradient(70% 26% at 50% 56%, var(--nt-ember), transparent 100%); }
 /* the narrow room's short tiles (styles/14-ink-options.css, #142): the name higher, the drawing its own strip below it */
 @container wz-theme-pop (max-width:250px){
-  .wz-theme-card.wz-theme-card-nomad .wz-nomad-braid{ bottom:2px; height:24px; }
+  .wz-theme-card.wz-theme-card-nomad .wz-nomad-braid:not(.wz-nomad-braid-row){ display:none; }
+  .wz-theme-card.wz-theme-card-nomad .wz-nomad-braid-row{ display:block; bottom:2px; height:24px; }
   .wz-theme-card.wz-theme-card-nomad .wz-theme-nameblock{ bottom:22px; }
 }

@@ -17,7 +17,7 @@ const CARD = '.wz-theme-card-nomad';
 const READ = (scope) => `(() => {
   const root = document.querySelector(${JSON.stringify(scope)}); const card = root?.querySelector('${CARD}'); if (!card) return null;
   const box = (e) => { const r = e.getBoundingClientRect(); return { l: Math.round(r.left), t: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.bottom), w: Math.round(r.width), h: Math.round(r.height) }; };
-  const art = card.querySelector('.wz-nomad-braid'), word = card.querySelector('.wz-theme-wm-nomad'), plate = card.querySelector('.wz-theme-plate'), start = card.querySelector('.wz-chooser-start');
+  const art = [...card.querySelectorAll('.wz-nomad-braid')].find((s) => getComputedStyle(s).display !== 'none') ?? null, word = card.querySelector('.wz-theme-wm-nomad'), plate = card.querySelector('.wz-theme-plate'), start = card.querySelector('.wz-chooser-start');
   const drawn = art ? [...art.querySelectorAll('.gl, .go, .ch')].map((e) => e.getBoundingClientRect()) : [];
   const ink = drawn.length ? { t: Math.round(Math.min(...drawn.map((r) => r.top))), b: Math.round(Math.max(...drawn.map((r) => r.bottom))) } : null;
   return { card: box(card), art: art ? box(art) : null, ink, word: box(word), start: start && getComputedStyle(start).display !== 'none' && getComputedStyle(start).visibility !== 'hidden' ? box(start) : null,
@@ -88,9 +88,17 @@ await withHarness(async (app) => {
     // the front door's Write (a real press): the first Write shows the chooser
     // Arbor's own door is drawn by hand: its name is its label, not its text (theme-chooser.mjs)
     const WRITE = "[...document.querySelectorAll('button')].find((b) => /^write/i.test((b.getAttribute('aria-label') || b.textContent || '').trim()) && !b.disabled)";
-    await soft(`!!(${WRITE})`, 25000); await sleep(1500);
-    const door = await ev(`(() => { const b = ${WRITE}; if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
-    if (door) await press(door.x, door.y);
+    // every lane: a check that opens Arbor chooses its room and reads back the room the page wears
+    await ev("document.documentElement.setAttribute('data-room','light')");
+    await soft("document.documentElement.getAttribute('data-arbor2-room') === 'day'");
+    const arbor = await ev("document.documentElement.getAttribute('data-arbor2-room')");
+    if (arbor !== 'day') throw new Error(`the front door wears ${arbor}, not day`);
+    // her doors rise after the drawing: press only once the pointer would land on Write itself
+    const REACH = `(() => { const b = ${WRITE}; if (!b) return null; const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; const hit = document.elementFromPoint(x, y); return hit && b.contains(hit) ? { x, y } : null; })()`;
+    await soft(`!!(${REACH})`, 25000); await sleep(700);
+    const door = await ev(REACH);
+    if (!door) throw new Error('Write cannot be reached by a pointer');
+    await press(door.x, door.y);
     if (!(await soft("!!document.querySelector('[data-theme-chooser]')"))) throw new Error('the chooser did not open');
     await sleep(900);
     const c = await ev(READ('[data-theme-chooser]'));

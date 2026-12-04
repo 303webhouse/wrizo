@@ -32,14 +32,20 @@ async function chooser(app, ctx) {
   await sleep(600);
   // Arbor's own door is drawn by hand: its name is its label, not its text
   const WRITE = "[...document.querySelectorAll('button')].find((b) => /^write/i.test((b.getAttribute('aria-label') || b.textContent || '').trim()) && !b.disabled)";
-  await waitSoft(app, `!!(${WRITE})`, { label: 'the door', timeout: 20000 });
   // every lane: a check that opens Arbor chooses its room and reads back the room the page wears - no hour decides it
+  const room = ctx.tone === 'light' ? 'day' : 'night';
   await app.evalJs(`document.documentElement.setAttribute('data-room', '${ctx.tone === 'light' ? 'light' : 'dark'}')`);
-  await sleep(1500);
-  const door = await centre(app, WRITE);
-  console.log('door', ctx.tone, JSON.stringify(await app.evalJs(`(() => { const at = ${JSON.stringify(door)}; const hit = at && document.elementFromPoint(at.x, at.y); return { at, hit: hit && hit.tagName + '.' + hit.className, room: document.documentElement.getAttribute('data-arbor2-room'), writes: [...document.querySelectorAll('button')].filter((b) => /^write/i.test((b.getAttribute('aria-label') || b.textContent || '').trim())).map((b) => [b.className, b.disabled, Math.round(b.getBoundingClientRect().left), Math.round(b.getBoundingClientRect().top)]) }; })()`)));
-  if (door) await press(app, door.x, door.y);
-  if (!(await waitSoft(app, "!!document.querySelector('[data-theme-chooser] .wz-nomad-braid')", { label: 'the chooser', timeout: 10000 }))) console.log('no chooser', ctx.tone, JSON.stringify(await app.evalJs("({ hash: location.hash, done: localStorage.getItem('wrizo-first-run-complete'), theme: localStorage.getItem('wrizo-theme'), chooser: !!document.querySelector('[data-theme-chooser]'), editor: !!document.querySelector('.forward-only-editor'), splash: !!document.querySelector('.wz-splash') })")));
+  await waitSoft(app, `document.documentElement.getAttribute('data-arbor2-room') === '${room}'`, { label: 'the room', timeout: 10000 });
+  const worn = await app.evalJs("document.documentElement.getAttribute('data-arbor2-room')");
+  if (worn !== room) throw new Error(`the front door wears ${worn}, not ${room}`);
+  // her doors rise after the drawing: press only once the pointer would land on Write itself
+  const REACH = `(() => { const b = ${WRITE}; if (!b) return null; const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; const hit = document.elementFromPoint(x, y); return hit && b.contains(hit) ? { x, y } : null; })()`;
+  await waitSoft(app, `!!(${REACH})`, { label: 'the door', timeout: 25000 });
+  await sleep(700);
+  const door = await app.evalJs(REACH);
+  if (!door) throw new Error('Write cannot be reached by a pointer');
+  await press(app, door.x, door.y);
+  if (!(await waitSoft(app, "!!document.querySelector('[data-theme-chooser] .wz-nomad-braid')", { label: 'the chooser', timeout: 12000 }))) throw new Error('the chooser did not open');
   await app.mouseMove(20, 20);
   await sleep(1200);
   await said(app, 'chooser', ctx, '[data-theme-chooser]');
