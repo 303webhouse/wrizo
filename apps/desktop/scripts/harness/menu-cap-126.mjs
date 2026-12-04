@@ -58,7 +58,18 @@ const BOXES = `(() => { const bx = (s) => { const e = [...document.querySelector
   const p = document.querySelector('.mode-page'); const pr = p ? p.getBoundingClientRect() : null;
   return { theme: document.documentElement.getAttribute('data-theme'), rail: bx('.desk-frame-strip'), bar: bx('.chrome-top'), page: pr ? [pr.left, pr.top, pr.width, pr.height].map((n) => Math.round(n)).join(',') : null }; })()`;
 const OPEN = (root) => `document.querySelector(${q(root)})?.getAttribute('data-open') === 'true'`;
-const DRAWERS = { front: { grip: '.wz-sliver-grip', root: '.wz-sliver', tabs: '.wz-sliver [role="tab"]' }, back: { grip: '.wz-tutor-grip', root: '.wz-tutor-panel', tabs: '.wz-tutor-panel [role="tab"]' } };
+// SUPERSEDED (Dec 4: the drawers did not name the panel whose fade is waited for). Verbatim:
+//   const DRAWERS = { front: { grip: '.wz-sliver-grip', root: '.wz-sliver', tabs: '.wz-sliver [role="tab"]' }, back: { grip: '.wz-tutor-grip', root: '.wz-tutor-panel', tabs: '.wz-tutor-panel [role="tab"]' } };
+const DRAWERS = { front: { grip: '.wz-sliver-grip', root: '.wz-sliver', panel: '.wz-sliver-panel', tabs: '.wz-sliver [role="tab"]' }, back: { grip: '.wz-tutor-grip', root: '.wz-tutor-panel', panel: '.wz-tutor-panel', tabs: '.wz-tutor-panel [role="tab"]' } };
+// THE DRAWER IS READ ONCE IT CAN BE SEEN (Fable, Dec 4, 9:10 am). The read used to follow data-open by a fixed 700 ms; on a slow screen the fade had not started and the
+// open drawer read as empty (FIX's probe, run 47368053783: data-open, the panel at opacity 0, its words there 3 s later). Now the check waits until the panel is opaque,
+// then does what it did. The wait is capped: a drawer that is never seen, or holds no words, is read as it stands and still fails P1.
+const SEEN = (panel) => `(() => { let a = document.querySelector(${q(panel)}); if (!a) return 0; let o = 1; for (; a; a = a.parentElement) o *= parseFloat(getComputedStyle(a).opacity); return o; })()`;
+async function opaque(app, panel) {
+  const t = Date.now();
+  try { await app.waitFor(`${SEEN(panel)} >= 0.99`, { label: `${panel} opaque`, timeout: 12000 }); } catch { /* read as it stands: P1 judges it */ }
+  if (Date.now() - t > 400) console.log(`  waited ${Date.now() - t} ms for ${panel} (opacity ${await app.evalJs(SEEN(panel))})`);
+}
 
 async function seed(app) {
   await app.emulateDpr(1, 1920, 1080);
@@ -95,6 +106,9 @@ async function setDrawer(app, d, want) {
   const is = await app.evalJs(OPEN(d.root));
   if (is !== want) await app.evalJs(`document.querySelector(${q(d.grip)})?.click(); null`);
   try { await app.waitFor(want ? OPEN(d.root) : `!(${OPEN(d.root)})`, { label: `${d.root} ${want ? 'open' : 'closed'}`, timeout: 5000 }); } catch { /* P1 records it */ }
+  // SUPERSEDED (Fable, Dec 4: the fixed wait alone read an open drawer before it could be seen). Verbatim:
+  //   await sleep(700);
+  if (want) await opaque(app, d.panel);
   await sleep(700);
   return app.evalJs(OPEN(d.root));
 }
@@ -106,6 +120,8 @@ async function readDrawer(app, name, d, R) {
   for (let i = 0; i < tabs.length; i += 1) {
     // select by NAME, never by index (memory: harness-select-by-name-not-index)
     await app.evalJs(`(() => { const t = [...document.querySelectorAll(${q(d.tabs)})].find((x) => (x.textContent || '').replace(/\\s+/g, ' ').trim() === ${q(tabs[i])}); if (t) t.click(); return !!t; })()`);
+    // SUPERSEDED (Dec 4), verbatim:  await sleep(600);
+    await opaque(app, d.panel);
     await sleep(600);
     const r = await app.evalJs(READ(`${name}:${tabs[i]}`));
     R.zoomless += r.zoomless; R.items.push(...r.out.filter((x) => x.reg === name || x.reg === 'other'));
