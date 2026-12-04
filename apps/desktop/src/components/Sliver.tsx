@@ -49,6 +49,7 @@ import { PageSetupZone } from './cascade/PagePanel';
 import { liveQuery } from '../store/liveDom';
 import { getJournalEntry } from '../store/persistence';
 import { frontCarry, frontScroll, noteFrontMenu, noteFrontScroll } from '../reorg/menuCarry';
+import { FrontBar } from '../reorg/FrontBar';
 
 // the rosters and their lexicon keys in one place each, in order: Normal (preselected), Screenplay, Research; MLA (default), APA, Chicago, AP [Sliver §1]
 const PAGE_KINDS: readonly PageKindSetting[] = ['normal', 'screenplay', 'research'];
@@ -388,11 +389,12 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
 
   return (
     // data-menus-dock / data-menus-handle are behaviour-free contract markers the menus probe binds to, so it keeps testing the invariant if class names change [Sliver §10]
-    <div className="wz-sliver" ref={rootRef} data-open={open ? 'true' : 'false'} data-carried={still ? '' : undefined} data-menus-dock="">
+    <div className="wz-sliver" ref={rootRef} data-open={open ? 'true' : 'false'} data-carried={still ? '' : undefined} data-thin-bar={reorgFront ? '' : undefined} data-menus-dock="">
       <button
         type="button"
         data-menus-handle=""
         className="wz-sliver-grip"
+        data-front={reorgFront ? 'true' : undefined}
         aria-expanded={open}
         aria-label={open ? t('sliverClose') : t('sliverOpen')}
         title={`${open ? t('sliverClose') : t('sliverOpen')} (${SLIVER_SHORTCUT_LABEL})`}
@@ -442,6 +444,7 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
         <SliverToolsBody content={content} arborTab={arborTab} frontTab={frontTab} frontEntry={reorgFront ? front?.entry : undefined} frontHost={reorgFront ? front?.host : undefined} frontPublishing={reorgFront && !!front?.publishing} />
         </SideDrawer>
       </div>
+      {reorgFront && <FrontBar />}
     </div>
   );
 }
