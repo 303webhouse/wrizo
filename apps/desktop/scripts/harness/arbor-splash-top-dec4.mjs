@@ -3,7 +3,7 @@
 //   L   the logo is written out stroke by stroke, then stands as the still drawing, shown and loaded
 //   T   "For humans who write." is typed out, letter by letter, to the end
 //   C   the tagline reads on the splash's own ground at 4.5:1 or better
-//   S   by day the splash is the night splash: same ground, same ink, same places (arbor-v2.css, "THE SPLASH IS UNTOUCHED")
+//   S   by day the splash is the night splash: same ink, same places, the ground within 2 levels of 255 (arbor-v2.css, "THE SPLASH IS UNTOUCHED": its day rule gives #0A0503, brown B's night is #080402)
 //   Q   reduced motion: no writing, no typing - both stand finished
 //   M1  (mutant) the day room's rule for the splash taken away: S goes red        M2  (mutant) the tagline inked dark: C goes red
 // Run (repo root; the Actions harness): node apps/desktop/scripts/harness/arbor-splash-top-dec4.mjs
@@ -69,12 +69,22 @@ await withHarness(async (app) => {
     ok(`C [${room}] the tagline reads on the splash's ground (${k.toFixed(2)}:1)`, k >= 4.5, J({ colour: r.end?.tag.colour, ground: r.end?.ground }));
   }
   const face = (x) => x && ({ ground: x.ground, ink: x.tag.colour, logo: x.logo.box, tag: x.tag.box });
-  const same = (a, b) => !!a && !!b && J(face(a)) === J(face(b));
-  ok('S by day the splash is the night splash: same ground, same ink, same places', same(rooms.night.end, rooms.day.end), J({ night: face(rooms.night.end), day: face(rooms.day.end) }));
+  const apart = (a, b) => (rgb(a) && rgb(b) ? Math.max(...rgb(a).map((v, i) => Math.abs(v - rgb(b)[i]))) : 255);
+  const same = (a, b) => !!a && !!b && a.tag.colour === b.tag.colour && J([a.logo.box, a.tag.box]) === J([b.logo.box, b.tag.box]) && apart(a.ground, b.ground) <= 2;
+  ok('S by day the splash is the night splash: same ink, same places, the ground within 2 levels', same(rooms.night.end, rooms.day.end), J({ night: face(rooms.night.end), day: face(rooms.day.end) }));
 
   await app.cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
-  const q = await open('night');
-  ok('Q reduced motion: nothing is written or typed - both stand finished', q.up.every((x) => x.logo?.writing !== 'true' && x.tag?.state !== 'typing') && q.up.some(finished), J({ states: [...new Set(q.up.map((x) => `${x.logo?.writing}/${x.tag?.state}`))] }));
+  // (under reduced motion the splash is gone at once, onto the front door that wears the same top: both are read wherever they stand)
+  await ev("history.replaceState(null, '', '/?arbor2room=night#/'); true");
+  await app.reload();
+  const quiet = [];
+  const q0 = Date.now();
+  while (Date.now() - q0 < 6000) {
+    const x = await ev("(() => ({ logo: document.querySelector('.arbor2-top-logo')?.getAttribute('data-writing') ?? null, tag: document.querySelector('.arbor2-top-tagline')?.getAttribute('data-state') ?? null, typed: document.querySelector('.arbor2-tag-typed')?.textContent ?? null }))()").catch(() => null);
+    if (x) quiet.push(x);
+    await sleep(60);
+  }
+  ok('Q reduced motion: nothing is written or typed - both stand finished', quiet.every((x) => x.logo !== 'true' && x.tag !== 'typing') && quiet.some((x) => x.logo === 'still' && x.tag === 'done' && x.typed === WORDS), J({ states: [...new Set(quiet.map((x) => `${x.logo}/${x.tag}`))] }));
   await app.cdp('Emulation.setEmulatedMedia', { features: [] });
 
   // mutants: each must turn its line red
