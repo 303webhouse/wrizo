@@ -92,6 +92,7 @@ jobs:
             ../server/scripts/harness/account-delete.mjs \
             ../server/scripts/harness/signout-clear.mjs \
             ../server/scripts/harness/password-reset.mjs \
+            ../server/scripts/harness/migrate-log.mjs \
             ../server/scripts/harness/item224-server-hardening.mjs \
             ../server/scripts/harness/tutor20-max-messages.mjs \
             scripts/harness/item224a-sync-integrity.mjs \
