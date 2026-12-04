@@ -47,7 +47,16 @@ export function PagePanel({ subject, navigate }: { subject: PageFaceSubject; nav
 export function PageSetupZone({ entry }: { entry: JournalEntry }) {
   const { t } = useDeskLexicon();
   const [saved, setSaved] = useState(false);
-  const current = entry.pageSettings ?? PAGE_SETTINGS_FALLBACK;
+  // A saved record may hold only a key or two (a kind, a template, a style guide: the sample seed writes them so), and one read of a missing
+  // number here blanked the window (Dec 3, `lineSpacing.toFixed`). So it is never read as whole: what it lacks is the fallback's.
+  const own = entry.pageSettings;
+  const current: PageSettings = {
+    ...PAGE_SETTINGS_FALLBACK,
+    ...own,
+    pageNumbers: { ...PAGE_SETTINGS_FALLBACK.pageNumbers, ...own?.pageNumbers },
+    headers: { ...PAGE_SETTINGS_FALLBACK.headers, ...own?.headers },
+    footers: { ...PAGE_SETTINGS_FALLBACK.footers, ...own?.footers },
+  };
 
   // One writer, one shape: every control funnels through here, so a partial
   // update can never drop a sibling field.

@@ -1,0 +1,93 @@
+// PAGE SETUP ON A PAGE WHOSE SETTINGS ARE ONLY PARTLY WRITTEN (Fable, Dec 3, 5:31 pm: "Nick switched from Arbor to Machina and got a blank screen, and it stays blank after a refresh").
+// The line: PagePanel.tsx, `current.lineSpacing.toFixed(1)`. A Page may hold a kind, a template or a style guide and nothing else (the sample seed saves them that way: the same two acts as here,
+// a Page created through the seam and then its settings patched). Page Setup read such a record as whole, and one throw blanks the window.
+// Machina draws Page Setup at the foot of the Front menu's TEXT tab; Arbor and Flux behind the Front menu's kind button. Each is opened with a real pointer.
+//   P0  the Page holds the partial record (the case is real)
+//   P1  Machina: TEXT open, Page Setup stands, line spacing reads 1.6 and Normal is chosen; nothing thrown
+//   P2  Machina: after a reload on that Page the app still draws
+//   P3  Machina: pressing Narrow saves a whole record, her kind kept
+//   P4  Arbor and Flux: kind button, Page Setup, the same reading; nothing thrown
+// Run (repo root; the Actions harness): node apps/desktop/scripts/harness/page-setup-partial.mjs
+Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_FLOURISH: '1', WS_PLACE: '1' });
+const { withHarness } = await import('../runtime-verify.mjs');
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const checks = [];
+const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'} ${name}${pass || !detail ? '' : '  ' + String(detail).slice(0, 1200)}`); };
+const J = (v) => JSON.stringify(v);
+const CATCH = `window.__errs = []; addEventListener('error', (e) => window.__errs.push(String((e.error && e.error.stack) || e.message).slice(0, 400)));`;
+const STATE = `(() => { const root = document.getElementById('root'); const setup = [...document.querySelectorAll('.wz-page-setup')].find((e) => e.getClientRects().length);
+  return { theme: document.documentElement.getAttribute('data-theme'), kids: root ? root.children.length : 0, errs: (window.__errs || []).slice(0, 2),
+    setup: !!setup, leading: setup ? (setup.querySelector('.wz-page-setup-value') || {}).textContent : null,
+    chosen: setup ? [...setup.querySelectorAll('.wz-page-setup-seg [role="radio"][aria-checked="true"]')].map((b) => b.textContent.trim()) : [] }; })()`;
+const reads = (s, theme) => !!s && s.theme === theme && s.kids > 0 && s.errs.length === 0 && s.setup && s.leading === '1.6' && s.chosen.includes('Normal');
+
+try { await withHarness(async (app) => {
+  const ev = (js) => app.evalJs(js);
+  // a real pointer: the control is scrolled to, must be what stands at its own middle, and is pressed there
+  const press = async (find, label) => {
+    const look = `(() => { const el = (${find}); if (!el) return { missing: true }; el.scrollIntoView({ block: 'center', inline: 'nearest' }); const r = el.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2;
+      const hit = document.elementFromPoint(x, y); const name = (e) => e ? (e.tagName + (e.id ? '#' + e.id : '') + '.' + String(e.getAttribute('class') || '').trim().split(' ').join('.')).slice(0, 90) : null;
+      return { x, y, w: Math.round(r.width), h: Math.round(r.height), seen: r.width > 4 && r.height > 4 && !!hit && (el === hit || el.contains(hit)), hit: name(hit), hitIn: name(hit && hit.parentElement), vis: getComputedStyle(el).visibility }; })()`;
+    let at = null;
+    for (let i = 0; i < 12; i += 1) { at = await ev(look); if (at && at.seen) break; await sleep(300); }
+    if (!at || !at.seen) { console.log(`  not reached: ${label} ${J(at)}`); return false; }
+    await app.mouseMove(at.x, at.y); await app.mouseDown(at.x, at.y); await app.mouseUp(at.x, at.y);
+    await sleep(700);
+    return true;
+  };
+  const state = async () => { try { return await ev(STATE); } catch (e) { return { hung: String((e && e.message) || e).slice(0, 200) }; } };
+  const open = async (theme, id) => {
+    await ev(`localStorage.setItem('wrizo-theme', '${theme}'); localStorage.setItem('wrizo-mode-page-${id}', 'drafting'); history.replaceState(null, '', '/#/page/${id}'); true`);
+    await app.reload();
+    await app.waitFor("!!document.querySelector('.forward-only-editor') || !!(window.__errs && window.__errs.length)", { label: 'the page', timeout: 20000 }).catch(() => {});
+    await sleep(1400);
+  };
+  const frontOpen = async () => {
+    const shut = await ev("![...document.querySelectorAll('.wz-sliver-panel')].some((p) => p.getClientRects().length && p.getBoundingClientRect().width > 40)");
+    return shut ? press("document.querySelector('.wz-sliver-grip')", 'the Front grip') : true;
+  };
+
+  await app.cdp('Page.addScriptToEvaluateOnNewDocument', { source: CATCH });
+  await app.emulateDpr(1, 1920, 1000);
+  await app.goto('/');
+  await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-theme','machina'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','4'); true");
+  await app.reload();
+  await app.waitFor("typeof window.wrizoCreateJournalPage === 'function' && typeof window.wrizoPatchEntry === 'function'", { label: 'the seams', timeout: 20000 });
+  const held = await ev(`(() => { const W = window; const project = W.wrizoCreateProject('The Mill');
+    return ['ps-machina', 'ps-plateau', 'ps-flux'].map((id, i) => { W.wrizoCreateJournalPage({ id, text: 'The rain had not stopped for three days.', createdAt: '2026-04-0' + (i + 1) + 'T00:00:00.000Z', source: 'page', origin: 'project', projectId: project.id, orderIndex: i });
+      const row = W.wrizoPatchEntry(id, { pageSettings: { kind: 'research' } }); return row && row.pageSettings; }); })()`);
+  ok('P0: each Page holds the partial record: a kind and nothing else', Array.isArray(held) && held.length === 3 && held.every((s) => J(s) === J({ kind: 'research' })), J(held));
+
+  await open('machina', 'ps-machina');
+  const grip = await frontOpen();
+  const tab = await press("document.querySelector('#wz-sliver-tab-text')", 'the TEXT tab');
+  const s1 = await state();
+  ok('P1 [Machina]: the TEXT tab opens, Page Setup stands and reads 1.6 and Normal, nothing thrown', reads(s1, 'machina'), J({ grip, tab, ...s1 }));
+
+  await app.reload();
+  await sleep(2600);
+  const cold = await state();
+  ok('P2 [Machina]: after a reload on that Page the app draws and nothing is thrown', cold.theme === 'machina' && cold.kids > 0 && cold.errs.length === 0, J(cold));
+
+  await frontOpen();
+  await press("document.querySelector('#wz-sliver-tab-text')", 'the TEXT tab');
+  const narrow = await press("[...document.querySelectorAll('.wz-page-setup [role=\"radio\"]')].find((b) => b.getClientRects().length && b.textContent.trim() === 'Narrow')", 'Narrow');
+  const saved = await ev('window.wrizoFlushNow(); true').then(() => app.localJSON('writer-studio-journal-entries')).then((rows) => ((rows || []).find((r) => r.id === 'ps-machina') || {}).pageSettings || null).catch((e) => String(e));
+  ok('P3 [Machina]: pressing Narrow saves a whole record, her kind kept', narrow && !!saved && saved.margins === 'narrow' && saved.lineSpacing === 1.6 && saved.kind === 'research' && !!saved.pageNumbers && !!saved.headers && !!saved.footers, J({ narrow, saved }));
+
+  for (const [theme, name] of [['plateau', 'Arbor'], ['flux', 'Flux']]) {
+    await open(theme, `ps-${theme}`);
+    const g = await frontOpen();
+    const sec = await press("document.querySelector('#wz-sliver-tab-parts')", 'the SECTIONS tab');
+    const kind = await press("[...document.querySelectorAll('[data-doc-kind]')].find((e) => e.getClientRects().length)", 'the kind button');
+    const item = await press("document.querySelector('[data-doc-menu-item=\"setup\"]')", 'Page Setup');
+    const s = await state();
+    ok(`P4 [${name}]: the kind button's Page Setup stands and reads 1.6 and Normal, nothing thrown`, reads(s, theme), J({ g, sec, kind, item, ...s }));
+  }
+}); } catch (e) { console.log('HARNESS ERROR', (e && e.stack) || e); ok('HARNESS ' + String((e && e.message) || e).slice(0, 300), false); }
+
+const bad = checks.filter((c) => !c.pass).length;
+if (process.env.HARNESS_PARKED === '1') console.log('\nPAGE-SETUP-PARTIAL PARKED: PASS (0 records) - a new file; it parks nothing of its own');
+console.log(bad ? `\nPAGE-SETUP-PARTIAL VERIFY: FAIL - ${bad}/${checks.length} failed` : `\nPAGE-SETUP-PARTIAL VERIFY: PASS (${checks.length} checks)`);
+process.exit(bad || !checks.length ? 1 : 0);
