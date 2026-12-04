@@ -18,7 +18,7 @@
 //   FIRST   with the upload never finishing, the Card is already on the Board (so closing the app loses nothing)
 //   FULL    no room: the Card is taken back, "There's no room for more pictures."; also when she has left the Board before the answer
 //   COVERED with a Card's pop-up, a Sheet or a menu standing open over the Board, a drop and a paste add nothing
-//   ELSE    the Journal's Board takes no picture
+//   ELSE    a system Board (the Trash) takes no picture
 //   THEME   it works in each of the three themes, at 1366 and 1920, each page wearing the theme set
 //   OUT     signed out: no Card, "Sign in to add pictures."
 // FRAMES: $RUNNER_TEMP/suite/drop-pictures-frames (else the OS temp).
@@ -132,7 +132,7 @@ try {
       while (Date.now() < end) { try { if (await js(`!!(${expr})`)) return true; } catch { /* the page is changing */ } await sleep(120); }
       return false;
     };
-    const load = async () => { await app.cdp('Page.navigate', { url: `${url}/#/` }); await sleep(900); await until("!document.querySelector('.wz-splash')", 15000); };
+    const load = async () => { await app.cdp('Page.navigate', { url: `${url}/#/` }); await sleep(300); await app.cdp('Page.reload', {}); await sleep(1500); await until("!document.querySelector('.wz-splash')", 15000); };   // a real load: the same address after the # alone loads nothing
     const openBoard = async (name, hash = `#/page/b-${name}`) => {
       await js(`location.hash = ${q(hash)}`);
       await until("document.querySelector('.board-canvas') && !document.querySelector('.wz-splash')", 20000);
@@ -170,7 +170,8 @@ try {
       await app.cdp('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'v', code: 'KeyV', modifiers: 2, windowsVirtualKeyCode: 86, commands: ['paste'] });
       await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'v', code: 'KeyV', modifiers: 2, windowsVirtualKeyCode: 86 });
       await sleep(1800);
-      return { wrote, seen: await js('window.__pasted') };
+      const state = await js(`({ active: document.activeElement?.tagName ?? null, standing: [...document.querySelectorAll('[role="menu"], [role="dialog"], [role="alertdialog"]')].filter((e) => e.getClientRects().length > 0).map((e) => String(e.className).slice(0, 60)), line: document.querySelector('.action-toast')?.textContent ?? null, boxes: document.querySelectorAll('.board-box').length })`);
+      return { wrote, seen: await js('window.__pasted'), state };
     };
 
     await app.cdp('Browser.grantPermissions', { permissions: ['clipboardReadWrite', 'clipboardSanitizedWrite'], origin: url });
@@ -278,7 +279,7 @@ try {
     for (const h of A.held.splice(0)) { h.res.writeHead(507, { 'content-type': 'application/json' }); h.res.end('{}'); }
     A.stall = false;
     await sleep(2000);
-    ok('FULL when she has left the Board before the answer, the Card is still taken back, and the Board she is on gets nothing', away.cards.length === 1 && (await pictures('away')).length === 0 && (await boxes('other')).length === 1, { before: away.cards.length, after: (await pictures('away')).length });
+    ok('FULL when she has left the Board before the answer, the Card is still taken back, and the Board she is on gets nothing', away.cards.length === 1 && (await pictures('away')).length === 0 && (await boxes('other')).length === 1, { where: away.where, line: away.line, before: away.cards.length, after: (await pictures('away')).length, stalled: A.held.length });
 
     // COVERED
     for (const [name, label, openIt] of [
@@ -296,18 +297,21 @@ try {
       const pp = await paste(['picture']);
       await sleep(800);
       ok(`COVERED with ${label} standing open over the Board, a drop and a paste add nothing`, clear.reached && open && stood && pp.wrote === true && (await pictures(name)).length === 0, { clear, open, stood, cards: (await pictures(name)).length, pp });
+      await app.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });   // put away what was opened: leaving a Board does not close a menu
+      await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
       await openBoard('other');
+      await load();
     }
 
     // ELSE
-    await openBoard('journal', '#/journal');
+    await openBoard('trash', '#/trash');   // a system Board; the Journal opens as a book
     const before = await js("JSON.stringify(JSON.parse(localStorage.getItem('writer-studio-journal-entries')).flatMap((e) => (e.boxes ?? []).filter((b) => b.file).map((b) => b.id)).length)");
     const j = await spot(0.5, 0.12);
     if (j.reached) await drag(j, [F.png]);
     const jp = await paste(['picture']);
     await sleep(800);
     const after = await js("JSON.stringify(JSON.parse(localStorage.getItem('writer-studio-journal-entries')).flatMap((e) => (e.boxes ?? []).filter((b) => b.file).map((b) => b.id)).length)");
-    ok("ELSE the Journal's Board takes no picture, dropped or pasted", j.reached && jp.wrote === true && before === after, { j, before, after });
+    ok("ELSE the Trash's Board takes no picture, dropped or pasted", j.reached && jp.wrote === true && before === after, { j, before, after });
 
     // THEMES
     for (const [theme, w, h] of [['plateau', 1366, 768], ['flux', 1920, 1080], ['machina', 1366, 768]]) {
