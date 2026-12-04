@@ -105,6 +105,15 @@ jobs:
             scripts/harness/reorg-arbor-split-css-unit.mjs \
             scripts/harness/reorg-arbor-tags-css-unit.mjs \
             scripts/harness/reorg-arbor-no-stage-has-unit.mjs \
+            scripts/harness/reorg-arbor-words-unit.mjs \
+            scripts/harness/reorg-arbor-back-sites-unit.mjs \
+            scripts/harness/reorg-arbor-front-sites-unit.mjs \
+            scripts/harness/arbor2-8-unit.mjs \
+            scripts/harness/arbor2-9-unit.mjs \
+            scripts/harness/arbor2-flag-unit.mjs \
+            scripts/harness/arbor2-r18-unit.mjs \
+            scripts/harness/arbor2-r23-unit.mjs \
+            scripts/harness/arbor2-r8-unit.mjs \
             scripts/harness/nomad-s1.mjs \
             scripts/harness/nomad-s2.mjs \
             scripts/harness/nomad-s2b.mjs \
