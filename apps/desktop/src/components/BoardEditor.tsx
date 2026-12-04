@@ -1292,6 +1292,7 @@ export function BoardEditor({ id }: { id: string }) {
                   file={box.file}
                   measureRef={measureRef}
                   sourceEntryId={box.sourceEntryId}
+                  talk={box.talk}
                   typeStyle={cardTypeStyle(box.fontFace, box.fontSize)}
                   prompt={promptToShow(box)}
                 />
@@ -1480,6 +1481,7 @@ export function BoardEditor({ id }: { id: string }) {
       {popupBox && !sheetOf(popupBox) && (
         <BoardCardPopup
           initialText={popupBox.text ?? ''}
+          talk={popupBox.talk}
           prompt={popupBox.kind === 'text' && !popupBox.sourceEntryId ? popupBox.prompt : undefined}
           onCommit={text => commitText(popupBox.id, text)}
           fontFace={popupBox.fontFace}
@@ -1638,6 +1640,7 @@ export function BoardEditor({ id }: { id: string }) {
           inline
           autoFocus
           initialText={box.text ?? ''}
+          talk={box.talk}
           prompt={box.kind === 'text' && !box.sourceEntryId ? box.prompt : undefined}
           onCommit={text => commitText(box.id, text)}
           onClose={() => undefined}

@@ -8,7 +8,7 @@ import { restoreTripPage, startBoardTrip, takeTripBack } from './fullTrip';
 import { openScriptPlace, restOpenScript } from '../search/openScript';
 import { plainLines } from '../../store/entryText';
 import { liveBoxes } from '../../store/boxTombstones';
-import { recordShadow } from '../../store/voiceWall';
+import { recordCopy } from '../../store/voiceWall';
 import { clampFrac, closeSplit, dragSplit, openSplit, setSplitWidth, useSplit, useSplitWidth, type SplitRef } from './splitStore';
 import { SplitBoard } from './SplitBoard';
 
@@ -172,7 +172,7 @@ function SplitFull({ asset, onClose }: { asset: SplitRef; onClose: () => void })
   return createPortal(
     <div className="wz-split-full" data-split-fullscreen={asset.entryId} role="dialog" aria-modal="true" aria-label={v.title} onKeyDown={onKeyDown}>
       <div className="wz-split-full-shade" data-split-full-shade="" aria-hidden="true" onClick={onClose} />
-      <div className="wz-split-full-panel wz-split-reader" onCopy={() => { const sel = String(document.getSelection() || ''); if (sel) recordShadow(sel); }}>
+      <div className="wz-split-full-panel wz-split-reader" data-talk-card={v.talk ? '' : undefined} onCopy={() => { const sel = String(document.getSelection() || ''); if (sel) recordCopy(sel); }}>
         <div className="wz-split-head">
           <span className="wz-link-dock-kind">{v.kind}</span>
           <button type="button" ref={backRef} className="wz-link-dock-close" data-split-full-back="" onClick={onClose}>{t('reorgFullBack')}</button>
@@ -186,7 +186,7 @@ function SplitFull({ asset, onClose }: { asset: SplitRef; onClose: () => void })
 }
 
 // what the reader draws for an asset: its kind, its title and its lines (a Board draws its canvas instead)
-function useAssetView(asset: SplitRef): { e: ReturnType<typeof getJournalEntry>; isBoard: boolean; kind: string; title: string; lines: string[] } {
+function useAssetView(asset: SplitRef): { e: ReturnType<typeof getJournalEntry>; isBoard: boolean; kind: string; title: string; lines: string[]; talk: boolean } {
   const { t } = useDeskLexicon();
   const snap = useSyncExternalStore(subscribe, () => {
     const e = getJournalEntry(asset.entryId);
@@ -198,10 +198,12 @@ function useAssetView(asset: SplitRef): { e: ReturnType<typeof getJournalEntry>;
   let title = t('linkDockGone');
   let kind = t('linksKindPage');
   let lines: string[] = [];
+  let talk = false;   // a saved talk's Card
   if (e) {
     if (asset.boxId) {
       const b = liveBoxes(e.boxes).find((x) => x.id === asset.boxId);
       kind = t('linksKindCard');
+      talk = !!b?.talk;
       if (b && b.kind === 'text') { lines = plainLines(b.text ?? ''); title = lines[0] ?? t('linkDockGone'); lines = lines.length > 1 ? lines.slice(1) : []; }
     } else if (isBoard) {
       kind = t('linksKindBoard');
@@ -212,17 +214,17 @@ function useAssetView(asset: SplitRef): { e: ReturnType<typeof getJournalEntry>;
       lines = lines.length > 1 ? lines.slice(1) : [];
     }
   }
-  return { e, isBoard, kind, title, lines };
+  return { e, isBoard, kind, title, lines, talk };
 }
 
 // the asset, read-only: a Block (one card's words), a Doc (its text) or a Board (on its own canvas, with its views, pans and zooms: ./SplitBoard.tsx, §3b item 2a;
 // it was its cards as a list, in the board's own order, until Nov 21). Full Screen stands beside Close for every asset (§3b item 3).
 function SplitReader({ asset, onFull }: { asset: SplitRef; onFull: (btn: HTMLButtonElement) => void }) {
   const { t } = useDeskLexicon();
-  const { e, isBoard, kind, title, lines } = useAssetView(asset);
+  const { e, isBoard, kind, title, lines, talk } = useAssetView(asset);
   return (
     // text copied from the reader is the writer's own, so it passes the Voice Wall when pasted (the dock's own rule)
-    <div className="wz-split-reader" onCopy={() => { const sel = String(document.getSelection() || ''); if (sel) recordShadow(sel); }}>
+    <div className="wz-split-reader" data-talk-card={talk ? '' : undefined} onCopy={() => { const sel = String(document.getSelection() || ''); if (sel) recordCopy(sel); }}>
       <div className="wz-split-head">
         <span className="wz-link-dock-kind">{kind}</span>
         <span className="wz-split-head-acts">
