@@ -25,6 +25,7 @@
 //   SEAM     a tab rule here names the left hand, so the Back menu's tabs (INK's) are untouched
 //   ROOM     a Track's name keeps the row (the Wrizors' Flux pass 1, REAL 4, on the Back menu: "The c"): what stands left of the name is at most 58 px and the row's "..." at most 22 px
 //   HINT     Uplink's hint is a sentence, so it is in sentence case in the UI face (flux-reorg-words B), not the list head's caps
+//   NOFOOT   no rule dresses the section foot for Wire In: the foot is never drawn there (Nick, Dec 3), so such a rule is dead (Fable, Dec 3)
 // Run: node scripts/harness/reorg-flux-front-css-unit.mjs   (from apps/desktop; browserless: needs no box turn)
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -253,18 +254,22 @@ function suite(front, tags, sliver, ftabs, words) {
   t('EDGES', () => { const b = bodyOf(rs, `${HAND} .wz-action-btn`); const pass = /border-color:\s*#5F8F95/i.test(b) && ratio('#5F8F95', '#0F1926') >= 3 && /border-color:\s*var\(--choice\)/.test(bodyOf(rs, `${HAND} .wz-action-btn[aria-pressed='true']`)) && /outline:\s*1px solid var\(--line-active\)/.test(bodyOf(rs, `${HAND} .wz-action-btn:focus-visible`)); return { pass, detail: J({ b }) }; });
   t('USE', () => { const u = bodyOf(rs, '.reorg-colour-use'); const dressed = /background:\s*#04141A/i.test(u) && /border:\s*1px solid #7EB4C4/i.test(u); const g = bodyOf(rs, `${HAND} .wz-drawer-slide--left .wz-drawer-tab[data-disabled='true']`); const locked = /color:\s*#5F8F95/i.test(g); return { pass: dressed && locked, detail: J({ dressed, locked }) }; });
   t('HINT', () => { const b = bodyOf(rs, '.reorg-pubparts .reorg-parts-head'); const pass = /text-transform:\s*none/.test(b) && /letter-spacing:\s*normal/.test(b) && /font-family:\s*var\(--font-ui\)/.test(b); return { pass, detail: J({ b }) }; });
+  t('NOFOOT', () => { const bad = rs.filter((x) => /data-flux3-jacked/.test(x.sel) && /reorg-part-foot/.test(x.sel)).map((x) => x.sel.slice(-70)); return { pass: rs.length > 60 && bad.length === 0, detail: J({ bad }) }; });
   return R;
 }
 
 // SUPERSEDED (Nick, Nov 30): CHOICE, TABS and BRASS parked for CHOICE2, TABS2 and BRASS2. Verbatim:
 // const KEYS = ['SCOPED', 'COVER', 'TAGS', 'CONTRAST', 'BAR', 'NOTINT', 'CHOICE', 'TABS', 'NODE', 'FIELD', 'BADGE', 'TK6', 'BRASS', 'NOARBOR', 'SITES', 'WORDS', 'ROOM', 'HINT', 'CUSTOM', 'NODIM', 'SEAM', 'TICK', 'EDGES', 'USE'];
-const KEYS = ['SCOPED', 'COVER', 'TAGS', 'CONTRAST', 'BAR', 'NOTINT', 'CHOICE2', 'TABS2', 'NODE', 'FIELD', 'BADGE', 'TK6', 'BRASS2', 'NOARBOR', 'SITES', 'WORDS', 'ROOM', 'HINT', 'CUSTOM', 'NODIM', 'SEAM', 'TICK', 'EDGES', 'USE'];
+const KEYS = ['SCOPED', 'COVER', 'TAGS', 'CONTRAST', 'BAR', 'NOTINT', 'CHOICE2', 'TABS2', 'NODE', 'FIELD', 'BADGE', 'TK6', 'BRASS2', 'NOARBOR', 'SITES', 'WORDS', 'ROOM', 'HINT', 'CUSTOM', 'NODIM', 'SEAM', 'TICK', 'EDGES', 'USE', 'NOFOOT'];
 const base = suite(FRONT, TAGS, SLIVER, FTABS, WORDS);
 for (const k of KEYS) ok(`${k} on the real sheets, sites and words`, base[k] && base[k].pass, base[k] ? base[k].detail : 'not run');
 const PARTS = (() => { try { return globalCssParts(SRCDIR).map((p) => p.name); } catch { return []; } })();
 const at = (re) => PARTS.findIndex((p) => re.test(p));
 const count = (re) => PARTS.filter((p) => re.test(p)).length;
 ok('WIRED the global stylesheet imports the tag tokens, then the Front sheet, once each', count(/24-reorg-flux-tags\.css$/) === 1 && count(/24-reorg-flux-front\.css$/) === 1 && at(/24-reorg-flux-tags\.css$/) < at(/24-reorg-flux-front\.css$/), J({ tags: at(/24-reorg-flux-tags\.css$/), front: at(/24-reorg-flux-front\.css$/) }));
+
+// the premise of NOFOOT: the one place that draws the foot leaves it out of Free Write, which is what Wire In is
+ok('NOFOOT premise: the page draws no section foot in Free Write, and Flux is wired in only there', /mode !== 'journal' && <PartFoot /.test(rd('pages/PageEditor.tsx')) && rd('components/ModeStage.tsx').includes("const typewriterRun = stageTheme === 'flux' ? fluxJack && mode === 'journal' : mode === 'journal';"), 'PageEditor or ModeStage no longer reads as this check expects');
 
 // [name, law, which text (front / tags / sliver / ftabs / words), the rewrite]
 const MUT = [
@@ -323,6 +328,9 @@ const MUT = [
   ['the command edges fall back', 'EDGES', 'front', (t) => t.replace(`${HAND} .wz-action-btn{ border-color:#5F8F95;`, () => `${HAND} .wz-action-btn{ border-color:#1A3656;`)],
   ['Use loses its button dress', 'USE', 'front', (t) => t.replace(`${SC} .reorg-colour-use{ height:26px; padding:0 10px; background:#04141A; border:1px solid #7EB4C4;`, () => `${SC} .reorg-colour-use{ height:26px; padding:0 10px;`)],
   ['the hint goes back to caps', 'HINT', 'front', (t) => t.replace(`${SC} .reorg-pubparts .reorg-parts-head{ text-transform:none;`, () => `${SC} .reorg-pubparts .reorg-parts-head{ text-transform:uppercase;`)],
+  ['a Wire In dress for the foot comes back', 'NOFOOT', 'front', (t) => `${t}
+${SC}[data-flux3-jacked] .reorg-part-foot{ color:var(--text-low); }
+`],
   ['a word is lost', 'WORDS', 'words', (t) => t.replace(/^\s*reorgColourThisPart:.*\n/m, () => '')],
 ];
 const IDX = { front: 0, tags: 1, sliver: 2, ftabs: 3, words: 4 };
