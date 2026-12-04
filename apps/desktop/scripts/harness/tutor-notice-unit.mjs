@@ -71,7 +71,10 @@ function words(code) {
       conversation: 'the conversation so far', delta: 'the writing on that page that the Tutor has not read yet', 'delta-cap': f.cap ? `about ${f.cap.toLocaleString('en-US')} characters` : '__no cap__',
       bible: 'saved story facts for that Project', selection: 'point at a passage', notes: 'notes you let the Tutor keep', instructions: 'our own instructions', theme: 'change a little with your theme',
       'walk-typed': 'what you type there', 'walk-note': 'your note for that step', 'walk-names': 'name of the structure and of the step', 'walk-kind': 'kind of work', 'walk-question': 'question and explanation', 'walk-around': 'names of the steps around it',
-      sprint: `the last ${NUMBER_WORDS[f.seen] ?? '__no count__'} prompts`, 'sprint-none': 'None of your writing goes', anthropic: 'Anthropic',
+      // PARKED (Dec 4, Nick ruled A: the maker is DeepSeek), the old line verbatim:
+      //   sprint: `the last ${NUMBER_WORDS[f.seen] ?? '__no count__'} prompts`, 'sprint-none': 'None of your writing goes', anthropic: 'Anthropic',
+      // SUCCESSOR:
+      sprint: `the last ${NUMBER_WORDS[f.seen] ?? '__no count__'} prompts`, 'sprint-none': 'None of your writing goes', maker: 'DeepSeek', 'maker-where': 'a company in China',
     },
     kept: {
       'kept-feedback': 'Feedback you ask for about your writing is kept with that page', 'kept-old': 'Talks from December 2, 2026 or earlier may still be kept', 'kept-facts': 'story facts you save',
