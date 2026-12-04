@@ -1,5 +1,5 @@
 import type { PageSettings } from '../types';
-import { PAGE_SETTINGS_FALLBACK } from '../types';
+import { wholePageSettings } from './wholePageSettings';
 import { FLUX3 } from '../flux3/flag';
 import { REORG } from '../reorg/flag';
 
@@ -50,13 +50,13 @@ export const FLUX_NEW_PAGE_SIZE = NEW_PAGE_SIZE;
 export function newPageSize(): number { return FLUX3 && typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'flux' ? FLUX_NEW_PAGE_SIZE : NEW_PAGE_SIZE; }
 export function bornPageSettings(): PageSettings {
   const d = defaults;
-  return { ...(d ?? PAGE_SETTINGS_FALLBACK), size: d?.size ?? newPageSize() };
+  return { ...wholePageSettings(d), size: d?.size ?? newPageSize() };
 }
 
 /** Synchronous read, for the birth path. Null when the writer has never
  *  chosen defaults — the caller then leaves pageSettings absent entirely. */
 export function getUserPageDefaults(): PageSettings | null {
-  return defaults;
+  return defaults && wholePageSettings(defaults);   // whole, so no Page born of them is partial; nothing saved is rewritten
 }
 
 /** Set (or clear) the writer's defaults. Local first so the next page born

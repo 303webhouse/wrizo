@@ -7,6 +7,8 @@
 //   P2  Machina: after a reload on that Page the app still draws
 //   P3  Machina: pressing Narrow saves a whole record, her kind kept
 //   P4  Arbor and Flux: kind button, Page Setup, the same reading; nothing thrown
+//   P5  the sheet of a partly written Page wears the fallback's line spacing and margin
+//   P6  her saved defaults lack fields: a new Page is still born whole (Fable, Dec 3, 5:50 pm)
 // Run (repo root; the Actions harness): node apps/desktop/scripts/harness/page-setup-partial.mjs
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_FLOURISH: '1', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
@@ -17,10 +19,10 @@ const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); c
 const J = (v) => JSON.stringify(v);
 const CATCH = `window.__errs = []; addEventListener('error', (e) => window.__errs.push(String((e.error && e.error.stack) || e.message).slice(0, 400)));`;
 const STATE = `(() => { const root = document.getElementById('root'); const setup = [...document.querySelectorAll('.wz-page-setup')].find((e) => e.getClientRects().length);
-  return { theme: document.documentElement.getAttribute('data-theme'), kids: root ? root.children.length : 0, errs: (window.__errs || []).slice(0, 2),
+  return { open: !!document.querySelector('.wz-sliver[data-open="true"]'), theme: document.documentElement.getAttribute('data-theme'), kids: root ? root.children.length : 0, errs: (window.__errs || []).slice(0, 2),
     setup: !!setup, leading: setup ? (setup.querySelector('.wz-page-setup-value') || {}).textContent : null,
     chosen: setup ? [...setup.querySelectorAll('.wz-page-setup-seg [role="radio"][aria-checked="true"]')].map((b) => b.textContent.trim()) : [] }; })()`;
-const reads = (s, theme) => !!s && s.theme === theme && s.kids > 0 && s.errs.length === 0 && s.setup && s.leading === '1.6' && s.chosen.includes('Normal');
+const reads = (s, theme) => !!s && s.open && s.theme === theme && s.kids > 0 && s.errs.length === 0 && s.setup && s.leading === '1.6' && s.chosen.includes('Normal');
 
 try { await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
@@ -44,7 +46,7 @@ try { await withHarness(async (app) => {
     await sleep(1400);
   };
   const frontOpen = async () => {
-    const shut = await ev("![...document.querySelectorAll('.wz-sliver-panel')].some((p) => p.getClientRects().length && p.getBoundingClientRect().width > 40)");
+    const shut = await ev("!document.querySelector('.wz-sliver[data-open=\"true\"]')");
     return shut ? press("document.querySelector('.wz-sliver-grip')", 'the Front grip') : true;
   };
 
@@ -85,6 +87,19 @@ try { await withHarness(async (app) => {
     const s = await state();
     ok(`P4 [${name}]: the kind button's Page Setup stands and reads 1.6 and Normal, nothing thrown`, reads(s, theme), J({ g, sec, kind, item, ...s }));
   }
+
+  // P5: the sheet of a partly written Page is dressed in the fallback's measures, not left with a line height of "undefined" (which the browser drops)
+  await open('plateau', 'ps-flux');
+  const dress = await ev(`(() => { const el = document.querySelector('[style*="--wz-page-margin-in"]'); return el ? { line: el.style.lineHeight, margin: el.style.getPropertyValue('--wz-page-margin-in') } : null; })()`);
+  ok('P5: the sheet of a partly written Page wears 1.6 and the normal margin', !!dress && dress.line === '1.6' && dress.margin === '1', J(dress));
+
+  // P6: her saved defaults lack fields (margins only): no new Page is born partial, by either birth (the app's own, and a seeded call)
+  await ev("localStorage.setItem('writer-studio-page-defaults', JSON.stringify({ margins: 'wide' })); history.replaceState(null, '', '/#/'); true");
+  await app.reload();
+  await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams again', timeout: 20000 });
+  const born = await ev("(() => { const own = window.wrizoCreateJournalPage(), seeded = window.wrizoCreateJournalPage({ id: 'ps-born', text: 'A new page.' }); return [own && own.pageSettings, seeded && seeded.pageSettings]; })()");
+  const whole = (x) => !!x && x.margins === 'wide' && x.lineSpacing === 1.6 && !!x.pageNumbers && x.pageNumbers.placement === 'bottom-center' && !!x.headers && x.headers.text === '' && !!x.footers && x.footers.text === '';
+  ok('P6: with defaults that hold margins only, a new Page is born whole, her wide margins kept', Array.isArray(born) && born.every(whole), J(born));
 }); } catch (e) { console.log('HARNESS ERROR', (e && e.stack) || e); ok('HARNESS ' + String((e && e.message) || e).slice(0, 300), false); }
 
 const bad = checks.filter((c) => !c.pass).length;
