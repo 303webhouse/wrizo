@@ -73,7 +73,7 @@ await withHarness(async (app) => {
   const marks = async () => {
     await app.mouseMove(40, 750);
     await sleep(500);
-    return run(app, `const rgb = (v) => { const n = (v.match(/-?[\d.]+(e-?\d+)?/g) || []).map(Number); return v.startsWith('color(') ? n.slice(0, 3).map((c) => c * 255).concat(n.slice(3)) : n; };
+    return run(app, `const rgb = (v) => { const n = (v.match(/-?[0-9.]+(e-?[0-9]+)?/g) || []).map(Number); return v.startsWith('color(') ? n.slice(0, 3).map((c) => c * 255).concat(n.slice(3)) : n; };
       const lum = (c) => c.slice(0, 3).map((v) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }).reduce((m, v, i) => m + v * [0.2126, 0.7152, 0.0722][i], 0);
       return [...document.querySelectorAll('[data-visual-group] .wz-drawer-note-btn')].map((b) => {
         let back = null; for (let n = b.parentElement; n && !back; n = n.parentElement) { const c = rgb(getComputedStyle(n).backgroundColor); if (c.length === 3 || c[3] > 0.5) back = c; }
