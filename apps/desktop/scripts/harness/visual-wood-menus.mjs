@@ -41,7 +41,7 @@ const frame = (app, slide) => app.evalJs(`getComputedStyle(document.querySelecto
 const brassTab = (t, room) => !!t && t.fill === BRASS && t.edge === EDGE[room] && !/gradient/.test(t.img) && t.ink === LETTERS && (room === 'night' || t.inner.length > 4);
 const ownCloth = (list) => list.filter((t) => !t.on).every((t) => t.fill === CLOTH[t.id] && t.edge === CLOTH[t.id]);
 // anything inside the menu that paints into the outline's own 3 px (a child's rule or fill is drawn over its parent's inset shadow, and breaks the line)
-const painters = (app, slide, side) => app.evalJs(`(() => { const s = document.querySelector('${slide}'); if (!s) return null; const r = s.getBoundingClientRect(); const none = (c) => c === 'transparent' || /rgba\([^)]*,\s*0\)$/.test(c);
+const painters = (app, slide, side) => app.evalJs(`(() => { const s = document.querySelector('${slide}'); if (!s) return null; const r = s.getBoundingClientRect(); const none = (c) => c === 'transparent' || /rgba\\([^)]*,\\s*0\\)$/.test(c);
   return [...s.querySelectorAll('*')].filter((e) => { const cs = getComputedStyle(e), b = e.getBoundingClientRect(); if (!b.width || !b.height || cs.visibility === 'hidden') return false;
     const painted = ['Top', 'Bottom'].some((x) => parseFloat(cs['border' + x + 'Width']) > 0 && !none(cs['border' + x + 'Color'])) || !none(cs.backgroundColor);
     return painted && (${JSON.stringify(side)} === 'left' ? b.left < r.left + 3.5 : b.right > r.right - 3.5); }).map((e) => String(e.getAttribute('class')).split(' ')[0]).slice(0, 8); })()`);
