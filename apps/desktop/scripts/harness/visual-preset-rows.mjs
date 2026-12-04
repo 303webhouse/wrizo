@@ -3,6 +3,7 @@
 //   P1 [theme]  the "Load Deck" picker ends with a "Visual" group: the four rows in order, each with its name and "It Makes", each seen and reachable
 //   P2 [theme]  a row's "?" opens its note, whole inside the window and on top; Escape shuts the note and leaves the picker standing
 //   P3 [theme]  Thumbnail Sheet asks "How many pages?" with Eight / Sixteen / Twenty-four, and Back returns to the rows
+//   P4 [theme]  each row's "?" at rest reads 4.5:1 or better on the picker's card (added Dec 4 from the frames: Arbor's guide green was faint on the cream)
 //   B1 [theme]  the Boards tab's Presets list ends with the same "Visual" heading, rows, "It Makes" and "?"; the "?" is on top and goes nowhere
 //   A1  Thumbnail, Sixteen, onto a Board with a card and a stroke of hers: 16 Sheets and 16 note cards arrive with the prompt; hers are as they were; the Board shows its canvas and its home view is unwritten
 //   A2  Storyboard from the Boards tab: no question; a new Board of twelve frames, shown as its canvas (never the Walk a deck is born into)
@@ -68,6 +69,18 @@ await withHarness(async (app) => {
       name: (b.querySelector('.wz-visual-name')?.textContent || '').trim(), makes: (b.querySelector('.wz-visual-makes')?.textContent || '').trim(),
       row: onTop(b), q: onTop(g.querySelector('[data-preset-note="' + id + '"] .wz-drawer-note-btn')) }; });
     return { group: true, heading: (g.querySelector(${JSON.stringify(heading)})?.textContent || '').trim(), rows, last: !g.nextElementSibling };`);
+  // each "?" at rest, the pointer elsewhere: its ink against the first solid ground behind it (a color-mix computes as color(srgb 0..1))
+  const marks = async () => {
+    await app.mouseMove(40, 750);
+    await sleep(500);
+    return run(app, `const rgb = (v) => { const n = (v.match(/-?[\d.]+(e-?\d+)?/g) || []).map(Number); return v.startsWith('color(') ? n.slice(0, 3).map((c) => c * 255).concat(n.slice(3)) : n; };
+      const lum = (c) => c.slice(0, 3).map((v) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }).reduce((m, v, i) => m + v * [0.2126, 0.7152, 0.0722][i], 0);
+      return [...document.querySelectorAll('[data-visual-group] .wz-drawer-note-btn')].map((b) => {
+        let back = null; for (let n = b.parentElement; n && !back; n = n.parentElement) { const c = rgb(getComputedStyle(n).backgroundColor); if (c.length === 3 || c[3] > 0.5) back = c; }
+        const fore = rgb(getComputedStyle(b).color);
+        return back ? Math.round(((Math.max(lum(fore), lum(back)) + 0.05) / (Math.min(lum(fore), lum(back)) + 0.05)) * 100) / 100 : 0;
+      });`);
+  };
   const rowsGood = (g) => !!g && g.group && g.heading === 'Visual' && g.last && same(g.rows.map((r) => r.id), IDS) && same(g.rows.map((r) => r.name), NAMES) && same(g.rows.map((r) => r.makes), MAKES) && g.rows.every((r) => r.row && r.q);
   const note = () => run(app, `const n = document.querySelector('[data-visual-group] [role=note]'); if (!n) return null;
     const b = n.getBoundingClientRect(); const hit = document.elementFromPoint(b.left + b.width / 2, b.top + Math.min(b.height / 2, 40));
@@ -87,6 +100,8 @@ await withHarness(async (app) => {
     const w = await worn();
     const g = await group('.deck-wizard-dialog', '.forms-kicker, .deck-wizard-room-heading');
     ok(`P1 [${theme}] the picker ends with "Visual": four rows, each with its name and "It Makes", each reachable`, w === theme && rowsGood(g), { worn: w, g });
+    const ratios = await marks();
+    ok(`P4 [${theme}] each row's "?" at rest reads 4.5:1 or better on the picker's card`, w === theme && ratios.length === 4 && ratios.every((r) => r >= 4.5), { worn: w, ratios });
     await press(qOf('visual-comic'));
     const n = await note();
     await escape();
