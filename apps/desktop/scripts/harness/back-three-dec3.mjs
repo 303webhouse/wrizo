@@ -6,6 +6,7 @@
 //   G2  the writing modes still end at the row's right, beside Search
 //   S1  Front menu, Sections tab: its scrollbar is not a bar standing outside the menu's drawn edge; whatever shows is thin and inside it
 //   S2  the Sections list still scrolls to its last row
+//   S3  (1366, where the list overflows) while she scrolls, a thin bar shows inside the menu's drawn edge, and goes again when she stops
 //
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/back-three-dec3.mjs
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default' });
@@ -44,6 +45,8 @@ const MENU = `(() => { const p = document.querySelector('.wz-sliver-panel'); if 
     return { el: (e.className && e.className.baseVal === undefined ? e.className : e.tagName).toString().slice(0, 60), wide, side: left ? 'left' : 'right', at: wide > 0 ? Math.round(left ? r.left : r.right - wide) : null, rect: R(e), width: s.scrollbarWidth, color: s.scrollbarColor, room: e.scrollHeight - e.clientHeight }; });
   return { worn: document.documentElement.getAttribute('data-theme'), open: document.querySelector('.wz-sliver')?.getAttribute('data-open'), panel: R(p), slide: R(slide), rail: R(rail), edge: slide ? getComputedStyle(slide).borderLeftWidth + ' ' + getComputedStyle(slide).borderLeftColor : null,
     rows: p.querySelectorAll('[data-part-row]').length, bars }; })()`;
+const THIN = `(() => { const m = document.querySelector('.wz-front-bar'), p = document.querySelector('.wz-sliver-panel'), slide = p && p.querySelector(':scope > .wz-drawer-slide'); if (!p || !slide) return null; const s = slide.getBoundingClientRect(); const r = m ? m.getBoundingClientRect() : null; const shown = !!r && r.width > 0 && r.height > 0;
+  return { at: Math.round(p.scrollTop), room: p.scrollHeight - p.clientHeight, mark: !!m, shown, wide: r ? Math.round(r.width * 10) / 10 : null, inside: shown && r.left >= s.left && r.right <= s.right && r.top >= p.getBoundingClientRect().top - 1 && r.bottom <= p.getBoundingClientRect().bottom + 1 }; })()`;
 const LAST = `(() => { const rows = [...document.querySelectorAll('.wz-sliver-panel [data-part-row]')]; const last = rows[rows.length - 1]; if (!last) return null; last.scrollIntoView({ block: 'nearest' }); const r = last.getBoundingClientRect(); const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!h && (h === last || last.contains(h)); })()`;
 
 await withHarness(async (app) => {
@@ -84,6 +87,16 @@ await withHarness(async (app) => {
       const stray = showing.filter((b) => !menu.slide || b.at < menu.slide[0] || b.at + b.wide > menu.slide[2] || b.wide > 8);
       ok(`S1 ${tag}: Front menu, Sections: no scrollbar stands outside the menu's drawn edge; what shows is thin and inside it`, grip && tab && !!menu && menu.worn === theme && menu.rows === 15 && stray.length === 0, { grip, tab, stray, slide: menu?.slide, panel: menu?.panel });
       console.log(`MEASURE ${tag} menu: ${JSON.stringify(menu)}`);
+      if (w === 1366) {
+        const still = await ev(THIN);
+        const mid = await ev("(() => { const r = document.querySelector('.wz-sliver-panel').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()");
+        await app.cdp('Input.dispatchMouseEvent', { type: 'mouseWheel', x: mid.x, y: mid.y, deltaX: 0, deltaY: 60, pointerType: 'mouse' });
+        await sleep(300);
+        const moving = await ev(THIN);
+        await sleep(1500);
+        const after = await ev(THIN);
+        ok(`S3 ${tag}: while she scrolls a thin bar shows inside the menu's drawn edge, and goes again`, still.room > 20 && !still.shown && moving.at > still.at && moving.shown && moving.wide <= 4 && moving.inside && !after.shown, { still, moving, after });
+      }
       const last = await ev(LAST);
       ok(`S2 ${tag}: the Sections list scrolls to its last row`, last === true, { last });
       await press(app, '.wz-sliver-grip'); await sleep(700);
