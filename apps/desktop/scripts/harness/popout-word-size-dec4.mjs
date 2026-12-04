@@ -3,6 +3,8 @@
 // Each pop-out is opened from the rail with a real pointer, and every word drawn in it is measured, the theme cards' own lettering aside.
 //   W1  no word is drawn larger than the panel's rows (14 px at most)
 //   W2  the named words are there to be measured: 'Page-turn sound' and the No AI sentence in Settings, 'Page' in Themes
+// ARBOR'S ROOM IS CHOSEN, NOT LEFT TO THE CLOCK (Dec 4): its day room offers no 'Page' row (Nick, Nov 18) and the runner's clock is Denver's, so W2 failed from 07:00 to 19:00.
+// Arbor is now measured in both rooms, each read back: night names 'Page' and 'Room', day names 'Room'.
 // Run (repo root; the Actions harness): node apps/desktop/scripts/harness/popout-word-size-dec4.mjs
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_FLOURISH: '1', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
@@ -61,15 +63,36 @@ try { await withHarness(async (app) => {
     await sleep(1500);
     const worn = await ev("document.documentElement.getAttribute('data-theme')");
     if (worn !== theme) { ok(`${name}: the page wears the theme it was set to`, false, J(worn)); continue; }
-    for (const [cat, pop, named] of [['settings', 'Settings', ['Page-turn sound', 'When this is on']], ['theme', 'Themes', ['Page']]]) {
-      const opened = await press(`document.querySelector('.desk-frame-strip [data-category="${cat}"]')`, `${name} ${pop}`);
-      const words = await ev(WORDS);
-      await shot(`${theme}-${cat}`);
-      console.log(`WORDS ${name} ${pop} ${J(words)}`);
-      ok(`W2 [${name} ${pop}]: opened by a real pointer, with the named words there`, opened && !!words && named.every((n) => words.some((x) => x.w === n || (n.length > 6 && x.w.startsWith(n)))), J({ opened, named, found: (words || []).map((x) => x.w) }));
-      const large = (words || []).filter((x) => x.px > MOST);
-      ok(`W1 [${name} ${pop}]: no word is drawn larger than ${MOST} px`, !!words && words.length > 0 && large.length === 0, J(large));
-      await press(`document.querySelector('.desk-frame-strip [data-category="${cat}"]')`, `${name} ${pop}, to shut`);
+    // SUPERSEDED (Dec 4: Arbor was measured in whichever room the hour gave). Verbatim:
+    // for (const [cat, pop, named] of [['settings', 'Settings', ['Page-turn sound', 'When this is on']], ['theme', 'Themes', ['Page']]]) {
+    //   const opened = await press(`document.querySelector('.desk-frame-strip [data-category="${cat}"]')`, `${name} ${pop}`);
+    //   const words = await ev(WORDS);
+    //   await shot(`${theme}-${cat}`);
+    //   console.log(`WORDS ${name} ${pop} ${J(words)}`);
+    //   ok(`W2 [${name} ${pop}]: opened by a real pointer, with the named words there`, opened && !!words && named.every((n) => words.some((x) => x.w === n || (n.length > 6 && x.w.startsWith(n)))), J({ opened, named, found: (words || []).map((x) => x.w) }));
+    //   const large = (words || []).filter((x) => x.px > MOST);
+    //   ok(`W1 [${name} ${pop}]: no word is drawn larger than ${MOST} px`, !!words && words.length > 0 && large.length === 0, J(large));
+    //   await press(`document.querySelector('.desk-frame-strip [data-category="${cat}"]')`, `${name} ${pop}, to shut`);
+    // }
+    const rooms = theme === 'plateau' ? [['dark', 'night'], ['light', 'day']] : [[null, null]];
+    for (const [attr, room] of rooms) {
+      const where = room ? `${name}, ${room} room` : name;
+      if (attr) {
+        await ev(`document.documentElement.setAttribute('data-room', '${attr}'); true`);
+        await sleep(1200);
+        const stood = await ev("document.documentElement.getAttribute('data-arbor2-room')");
+        if (stood !== room) { ok(`${where}: the room stands as chosen`, false, J(stood)); continue; }
+      }
+      for (const [cat, pop, named] of [['settings', 'Settings', ['Page-turn sound', 'When this is on']], ['theme', 'Themes', room === 'day' ? ['Room'] : room ? ['Page', 'Room'] : ['Page']]]) {
+        const opened = await press(`document.querySelector('.desk-frame-strip [data-category="${cat}"]')`, `${where} ${pop}`);
+        const words = await ev(WORDS);
+        await shot(`${theme}${room ? `-${room}` : ''}-${cat}`);
+        console.log(`WORDS ${where} ${pop} ${J(words)}`);
+        ok(`W2 [${where} ${pop}]: opened by a real pointer, with the named words there`, opened && !!words && named.every((n) => words.some((x) => x.w === n || (n.length > 6 && x.w.startsWith(n)))), J({ opened, named, found: (words || []).map((x) => x.w) }));
+        const large = (words || []).filter((x) => x.px > MOST);
+        ok(`W1 [${where} ${pop}]: no word is drawn larger than ${MOST} px`, !!words && words.length > 0 && large.length === 0, J(large));
+        await press(`document.querySelector('.desk-frame-strip [data-category="${cat}"]')`, `${where} ${pop}, to shut`);
+      }
     }
   }
 }); } catch (e) { console.log('HARNESS ERROR', (e && e.stack) || e); ok('HARNESS ' + String((e && e.message) || e).slice(0, 300), false); }
