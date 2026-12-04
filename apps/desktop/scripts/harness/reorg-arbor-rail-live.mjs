@@ -89,6 +89,7 @@ const gaveRail = (rest, now) => {
 };
 const RAIL = "!!document.querySelector('[data-reorg-rail]')";
 
+const { pergola, WOOD } = await import('./visual-ink/pergola.mjs');
 async function visit(app, search, theme = 'plateau') {
   await app.evalJs(`localStorage.setItem('wrizo-theme', ${JSON.stringify(theme)}); history.replaceState(null, '', '${search}#/page/ar-1'); null`);
   await app.reload();
@@ -137,6 +138,8 @@ await withHarness(async (app) => {
   const on = await app.evalJs(RAIL);
   ok('A0 the reorg\'s rail stands in Arbor under ?reorg=1, and not in the classic Plateau nor without the switch', on === true && classic === false && noSwitch === false, { on, classic, noSwitch });
 
+  // A1 to A4 read the cloth doors: Pergola off gives that rail back (the diamonds are visual-wood-rail's)
+  const plain = await pergola(app, sleep, false);
   const d0 = await app.evalJs(DOORS);
   const words = (d) => d ? [d.doors.map((x) => x.word.toUpperCase()), d.foot.map((x) => x.word.toUpperCase())] : null;
   // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: Projects, Boards, and the one rail order with Trash a new door; SHELF moved from
@@ -145,8 +148,12 @@ await withHarness(async (app) => {
   // ok('A2 each door wears its cloth (PAGES blue, DRAWERS olive, SHELF blue, CANVASES madder, JOURNAL olive; the foot none)', a2(d0), d0 && { doors: d0.doors.map((x) => [x.word, x.cloth]), foot: d0.foot.map((x) => [x.word, x.cloth]) });
   // const shelfOlive = d0 ? { ...d0, doors: d0.doors.map((x, i) => (i === 2 ? { ...x, cloth: 'olive' } : x)) } : null;
   // ok('MUT-A2 the cloth reading with SHELF in olive turns A2\'s test red', !!shelfOlive && shelfOlive.doors[2].cloth !== (d0 && d0.doors[2].cloth) && !a2(shelfOlive), shelfOlive && shelfOlive.doors.map((x) => x.cloth));
-  ok('A1 [successor] the doors read PAGES · PROJECTS · BOARDS · JOURNAL · SHELF · TRASH, and the foot THEMES · SETTINGS', JSON.stringify(words(d0)) === JSON.stringify([['PAGES', 'PROJECTS', 'BOARDS', 'JOURNAL', 'SHELF', 'TRASH'], ['THEMES', 'SETTINGS']]), words(d0));
-  ok('A2 [successor] each door wears its cloth (PAGES blue, PROJECTS olive, BOARDS madder, JOURNAL olive, SHELF blue, TRASH blue; the foot none)', a2(d0), d0 && { doors: d0.doors.map((x) => [x.word, x.cloth]), foot: d0.foot.map((x) => [x.word, x.cloth]) });
+  // PARKED (Nick approved the diamond rail, Nov 30; Fable, Dec 3, 9:25 pm; Nick's yes to the parking, Dec 3). The line, verbatim:
+  //  ok('A1 [successor] the doors read PAGES · PROJECTS · BOARDS · JOURNAL · SHELF · TRASH, and the foot THEMES · SETTINGS', JSON.stringify(words(d0)) === JSON.stringify([['PAGES', 'PROJECTS', 'BOARDS', 'JOURNAL', 'SHELF', 'TRASH'], ['THEMES', 'SETTINGS']]), words(d0));
+  ok('A1 [Pergola off] the doors read PAGES · PROJECTS · BOARDS · JOURNAL · SHELF · TRASH, and the foot THEMES · SETTINGS', plain && JSON.stringify(words(d0)) === JSON.stringify([['PAGES', 'PROJECTS', 'BOARDS', 'JOURNAL', 'SHELF', 'TRASH'], ['THEMES', 'SETTINGS']]), words(d0));
+  // PARKED (Nick approved the diamond rail, Nov 30; Fable, Dec 3, 9:25 pm; Nick's yes to the parking, Dec 3). The line, verbatim:
+  //  ok('A2 [successor] each door wears its cloth (PAGES blue, PROJECTS olive, BOARDS madder, JOURNAL olive, SHELF blue, TRASH blue; the foot none)', a2(d0), d0 && { doors: d0.doors.map((x) => [x.word, x.cloth]), foot: d0.foot.map((x) => [x.word, x.cloth]) });
+  ok('A2 [Pergola off] each door wears its cloth (PAGES blue, PROJECTS olive, BOARDS madder, JOURNAL olive, SHELF blue, TRASH blue; the foot none)', plain && a2(d0), d0 && { doors: d0.doors.map((x) => [x.word, x.cloth]), foot: d0.foot.map((x) => [x.word, x.cloth]) });
   const shelfOlive = d0 ? { ...d0, doors: d0.doors.map((x, i) => (i === 4 ? { ...x, cloth: 'olive' } : x)) } : null;
   ok('MUT-A2 [successor] the cloth reading with SHELF in olive turns A2\'s test red', !!shelfOlive && shelfOlive.doors[4].word.toUpperCase() === 'SHELF' && shelfOlive.doors[4].cloth !== (d0 && d0.doors[4].cloth) && !a2(shelfOlive), shelfOlive && shelfOlive.doors.map((x) => x.cloth));
 
@@ -155,7 +162,9 @@ await withHarness(async (app) => {
   if (pages) { await app.mouseMove(pages.x, pages.y); await sleep(450); }
   const d3 = await app.evalJs(DOORS);
   const p3 = d3 && d3.doors.find((x) => x.cat === 'reorg-docs');
-  ok('A3 a pointer on PAGES slides it 6 px out in cold blue, its words walnut (4.5:1 or better on the cloth)', !!p3 && Math.abs(tx(p3.tx) - 6) <= 0.5 && p3.bg === BLUE && p3.ink === WALNUT && contrast(p3.ink, p3.bg) >= 4.5, p3);
+  // PARKED (Nick approved the diamond rail, Nov 30; Fable, Dec 3, 9:25 pm; Nick's yes to the parking, Dec 3). The line, verbatim:
+  //  ok('A3 a pointer on PAGES slides it 6 px out in cold blue, its words walnut (4.5:1 or better on the cloth)', !!p3 && Math.abs(tx(p3.tx) - 6) <= 0.5 && p3.bg === BLUE && p3.ink === WALNUT && contrast(p3.ink, p3.bg) >= 4.5, p3);
+  ok('A3 [Pergola off] a pointer on PAGES slides it 6 px out in cold blue, its words walnut (4.5:1 or better on the cloth)', plain && !!p3 && Math.abs(tx(p3.tx) - 6) <= 0.5 && p3.bg === BLUE && p3.ink === WALNUT && contrast(p3.ink, p3.bg) >= 4.5, p3);
   await app.mouseMove(700, 400); await sleep(400);
 
   // ---- open ----
@@ -180,9 +189,14 @@ await withHarness(async (app) => {
   const a4geo = await app.evalJs("(() => { const d = document.querySelector('[data-reorg-rail] [data-category=\"reorg-projects\"]'), p = document.querySelector('.wz-cascade-panel[data-category]'); if (!d || !p) return null; return { clothRight: Math.round(d.getBoundingClientRect().right * 10) / 10, panelLeft: Math.round(p.getBoundingClientRect().left * 10) / 10 }; })()");
   const a4b = (p, g) => !!p && p.pressed === 'true' && tx(p.tx) >= 1 && !!g && g.clothRight <= g.panelLeft + 0.5 && p.bg === OLIVE && p.ink === CREAM && contrast(p.ink, p.bg) >= 4.5 && !!panel && panel.cat === 'reorg-projects' && /rgb\(86, 99, 46\) 0px 0px 0px 3px inset/.test(panel.shadow);
   if (process.env.HARNESS_PARKED === '1') console.log(`${a4b(p4, a4geo) ? 'PASS' : 'FAIL'} PARKED (was "A4 DRAWERS opened stands 12 px out in olive with cream words (4.5:1 or better), and its pop-out is edged 3 px in olive", read ${a4orig}) - SUPERSEDED: #129 (Fable, Nov 24, 11:29 am): 12 px out ran the cloth into its pop-out's rows; live successor: A4-B`);
-  ok('A4-B DRAWERS opened stands out in olive with cream words (4.5:1 or better), reaching no further than its pop-out\'s edge, and its pop-out is edged 3 px in olive', a4b(p4, a4geo), { p4, a4geo, panel });
+  // PARKED (Nick approved the diamond rail, Nov 30; Fable, Dec 3, 9:25 pm; Nick's yes to the parking, Dec 3). The line, verbatim:
+  //  ok('A4-B DRAWERS opened stands out in olive with cream words (4.5:1 or better), reaching no further than its pop-out\'s edge, and its pop-out is edged 3 px in olive', a4b(p4, a4geo), { p4, a4geo, panel });
+  ok('A4-B [Pergola off] DRAWERS opened stands out in olive with cream words (4.5:1 or better), reaching no further than its pop-out\'s edge, and its pop-out is edged 3 px in olive', plain && a4b(p4, a4geo), { p4, a4geo, panel });
   const a4over = a4geo ? { ...a4geo, clothRight: a4geo.clothRight + 9 } : null;
-  ok('MUT-A4-B the reading with the cloth 12 px out (9 px further, over its pop-out) turns A4-B\'s test red', !!a4over && a4b(p4, a4geo) !== a4b(p4, a4over) && !a4b(p4, a4over), a4over);
+  // PARKED (Nick approved the diamond rail, Nov 30; Fable, Dec 3, 9:25 pm; Nick's yes to the parking, Dec 3). The line, verbatim:
+  //  ok('MUT-A4-B the reading with the cloth 12 px out (9 px further, over its pop-out) turns A4-B\'s test red', !!a4over && a4b(p4, a4geo) !== a4b(p4, a4over) && !a4b(p4, a4over), a4over);
+  ok('MUT-A4-B [Pergola off] the reading with the cloth 12 px out (9 px further, over its pop-out) turns A4-B\'s test red', !!a4over && a4b(p4, a4geo) !== a4b(p4, a4over) && !a4b(p4, a4over), a4over);
+  await pergola(app, sleep, true);
   // ---- A10: the open pop-out against the page's left opener ----
   const EDGE = "(() => { const p = document.querySelector('.wz-cascade-panel[data-category]'); const g = [...document.querySelectorAll('.wz-sliver-grip')].find((e) => e.getBoundingClientRect().width > 0); if (!p || !g) return { panel: !!p, grip: !!g };\n" +
     "  const pr = p.getBoundingClientRect(), gr = g.getBoundingClientRect(); const cx = gr.left + gr.width / 2, cy = gr.top + gr.height / 2; const hit = document.elementFromPoint(cx, cy);\n" +
@@ -294,7 +308,7 @@ await withHarness(async (app) => {
     return { open: f ? f.getAttribute('aria-expanded') : null, foldBg: fs && fs.backgroundColor, foldBorder: fs && fs.borderTopWidth, foldWide: !!f && !!p && Math.round(f.getBoundingClientRect().width) >= Math.round(p.getBoundingClientRect().width) - 30, after,
       rows, goal: gs ? { edgeW: gs.borderTopWidth, edgeStyle: gs.borderTopStyle, bg: gs.backgroundColor, ink: gs.color, ground: ground(g.parentElement) } : null }; })()`;
   const sess = {};
-  const goalEdge = {}; let nightDoor = null, nightBox = null;
+  const goalEdge = {}; let nightDoor = null, nightBox = null, nightPlain = false;
   const sortR = {};
   for (const room of ['day', 'night']) {
     await visit(app, `/?reorg=1&arbor2room=${room}`);
@@ -327,8 +341,10 @@ await withHarness(async (app) => {
     if (room === 'night') {
       // A18 / A19: PAGES open, the focus off the rail (so the rail is at rest and dims), the pointer on the page
       await app.evalJs('document.activeElement && document.activeElement.blur && document.activeElement.blur(); null'); await app.mouseMove(900, 400); await sleep(600);
+      nightPlain = await pergola(app, sleep, false); await sleep(600);   // A18 reads the cloth door
       const doorBox = await app.evalJs("(() => { const d = document.querySelector('[data-reorg-rail] [data-category=\\\"reorg-docs\\\"]'); if (!d || d.getAttribute('aria-pressed') !== 'true') return null; const l = d.querySelector('.wz-strip-label'); const r = (l || d).getBoundingClientRect(); return { x: Math.round(r.left) - 2, y: Math.round(r.top) - 2, w: Math.round(r.width) + 4, h: Math.round(r.height) + 4 }; })()");
       nightDoor = await paintedBox(app, doorBox);
+      await pergola(app, sleep, true); await sleep(600);
       const whereBox = await app.evalJs("(() => { const b = document.querySelector('[data-reorg-rail] .wz-reorg-where .wz-reorg-box'); if (!b) return null; const r = b.getBoundingClientRect(); return { x: Math.round(r.left) + 2, y: Math.round(r.top) + 2, w: Math.round(r.width) - 4, h: Math.round(r.height) - 4 }; })()");
       nightBox = await paintedBox(app, whereBox);
       if (nightBox) nightBox.own = await app.evalJs("(() => { const b = document.querySelector('[data-reorg-rail] .wz-reorg-where .wz-reorg-box'); return b ? getComputedStyle(b).backgroundColor : null; })()");
@@ -357,7 +373,9 @@ await withHarness(async (app) => {
   const a17 = (x) => !!x && !!x.edge && !!x.ground && contrast(x.edge, x.ground) >= 3;
   ok('A17 by day and by night the Session\'s goal field\'s edge stands 3:1 or better on the pop-out', a17(goalEdge.day) && a17(goalEdge.night), Object.fromEntries(Object.entries(goalEdge).map(([k, x]) => [k, x && { ...x, r: +contrast(x.edge, x.ground).toFixed(2) }])));
   const a18 = (p) => !!p && p.r >= 4.5;
-  ok('A18 by night, PAGES open and the focus off the rail, the opened door\'s word reads 4.5:1 or better on its cloth, as painted', a18(nightDoor), nightDoor);
+  // PARKED (Nick approved the diamond rail, Nov 30; Fable, Dec 3, 9:25 pm; Nick's yes to the parking, Dec 3). The line, verbatim:
+  //  ok('A18 by night, PAGES open and the focus off the rail, the opened door\'s word reads 4.5:1 or better on its cloth, as painted', a18(nightDoor), nightDoor);
+  ok('A18 [Pergola off] by night, PAGES open and the focus off the rail, the opened door\'s word reads 4.5:1 or better on its cloth, as painted', nightPlain && a18(nightDoor), nightDoor);
   const dimmed = { med: 'rgb(77, 96, 113)', far: 'rgb(150, 140, 125)', r: 2.54 };
   ok('MUT-A18 the same reading at today\'s dimmed colours (2.54) turns A18\'s test red', !a18(dimmed), dimmed);
   // SUPERSEDED (Nov 22, Actions 45076858229 on 114b94dd: the Drawer box was SEA - A8 sets it earlier in this run - so its full cream could never hold;
