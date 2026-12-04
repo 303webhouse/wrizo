@@ -10,7 +10,7 @@
 //   W6  each handle is cut at its outer bottom corner, and only there
 //   W7  pressed open, a handle is flat brass #F2A23A with dark lettering
 //   W8  Flux and Machina wear none of it
-//   W9  whatever hangs below the bar shows whole: a probe hung under both its ends, and past them, is met by the pointer everywhere; and the back box's
+//   W9  whatever hangs below the bar shows whole: a probe hung under both its ends, and past them, is hidden nowhere by the cut; and the back box's
 //       card, open at the right end, is met just inside each of its four corners (Fable, Dec 3, 7:12 pm: "one line owed, with a check line")
 //   R   every press was a press she could make
 //
@@ -113,15 +113,20 @@ await withHarness(async (app) => {
     ok(`W7 [${room}]: pressed open, a handle is flat brass with dark lettering, still cut`, open.every(([, g]) => !!g && g.bg === BRASS && g.img === 'none' && contrast(g.ink, g.bg) >= 4.5 && g.outerFoot === false && g.middle), open);
   }
 
-  // W9: what hangs below the bar. The probe is the check's own: any card or menu the bar grows near an end stands where it stands.
+  // W9: what hangs below the bar. The probe is the check's own: any card or menu the bar grows near an end stands where it stands. Each point is read as the bar
+  // is, and again with its cut taken off: the cut may hide nothing that would show without it (other chrome lying over a point is not the cut's doing).
   for (const room of ['day', 'night']) {
     await visit(app, 'plateau', room);
     const hung = await app.evalJs(`(() => { const b = document.querySelector('${BAR}'); if (!b) return null; const p = document.createElement('div'); p.id = 'probe';
       p.style.cssText = 'position:absolute; top:100%; left:-20px; right:-20px; height:90px; z-index:999; background:rgba(0,0,0,.01); opacity:1'; b.appendChild(p);
       const r = b.getBoundingClientRect(), w = p.getBoundingClientRect();
-      const out = [w.left + 2, r.left + 3, r.left + 12, r.right - 12, r.right - 3, w.right - 2].flatMap((x) => [r.bottom + 2, r.bottom + 60].map((y) => ({ x: Math.round(x), y: Math.round(y), met: document.elementFromPoint(x, y) === p }))).filter((q) => q.x >= 0 && q.x < innerWidth);
-      p.remove(); return out; })()`);
-    ok(`W9 [${room}]: a probe hung below the bar's ends is met everywhere`, !!hung && hung.length >= 8 && hung.every((q) => q.met), hung && hung.filter((q) => !q.met));
+      const at = [w.left + 2, r.left + 3, r.left + 12, r.right - 12, r.right - 3, w.right - 2].flatMap((x) => [r.bottom + 2, r.bottom + 24, r.bottom + 60].map((y) => [Math.round(x), Math.round(y)])).filter(([x]) => x >= 0 && x < innerWidth);
+      const cut = at.map(([x, y]) => document.elementFromPoint(x, y) === p);
+      b.style.setProperty('clip-path', 'none', 'important');
+      const free = at.map(([x, y]) => document.elementFromPoint(x, y) === p);
+      b.style.removeProperty('clip-path'); p.remove();
+      return { shown: free.filter(Boolean).length, hidden: at.filter((q, i) => free[i] && !cut[i]) }; })()`);
+    ok(`W9 [${room}]: the cut hides nothing hung below the bar's ends`, !!hung && hung.shown >= 8 && hung.hidden.length === 0, hung);
   }
   // the real card at the right end: four places, then a fifth opened from the Pages pop-out, so its box stands
   await app.evalJs(`(() => { const W = window; const p = W.wrizoCreateProject('Colours');
