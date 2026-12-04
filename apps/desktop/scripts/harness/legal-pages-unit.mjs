@@ -15,7 +15,9 @@
 //   L15 the phone photo sentence (Fable, Dec 3, 5:15 pm): a photo added on a phone is redrawn whatever its kind; and, where mobile/photo.ts is in the tree (it lands with MOBILE-B's photos), only a JPEG it drew itself comes out of it
 // TRUST (Nick ruled A, Dec 4, 12:10 am; Fable, Dec 4, 12:13 am): the maker is DeepSeek, a company in China. L1 and L2 carry successors (old lines parked verbatim below) and L16 is new:
 //   L16 the four sentences that name the maker are exactly the ruled ones: "do not say whether", never "does"; no number of days for the maker; nothing in either notice still names Anthropic or Claude
-// Mutants (each asserted to have LANDED and to turn its own check red): ML1 a legal word in the text; ML2 an address in the text; ML3 a contact reader that returns whatever it is given; ML4 the kept-days fact changed to 7; ML14 a notice that says the maker does not train; ML15 a number of days for the maker; ML16 the maker's country left out.
+// TRUST (Fable, Dec 4, 4:36 am: "while no address is set, the notice must not say 'the address below'"): the page itself is drawn, with no address and with one:
+//   L17 with no address, neither notice points at one and neither shows a mail link; with one, "write to us at the address below" is there and the address is below it
+// Mutants (each asserted to have LANDED and to turn its own check red): ML1 a legal word in the text; ML2 an address in the text; ML3 a contact reader that returns whatever it is given; ML4 the kept-days fact changed to 7; ML14 a notice that says the maker does not train; ML15 a number of days for the maker; ML16 the maker's country left out; ML17 a page that shows every line whether or not there is an address.
 // Run: node scripts/harness/legal-pages-unit.mjs   (from apps/desktop)
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -245,7 +247,7 @@ const NEW_KEYS = ['authConsentLead', 'authConsentTerms', 'authConsentAnd', 'auth
 const factsSrc = srcD('store/legalFacts.ts'); const textSrc = srcD('store/legalText.ts'); const contactSrc = srcD('store/contact.ts');
 if (!factsSrc || !textSrc || !contactSrc) {
   for (const k of Object.keys(NAMES)) ok(NAMES[k], false, 'store/legalFacts.ts, legalText.ts or contact.ts missing');
-  for (const n of ['L6 the contact: a plain address in, everything else is nothing', 'L7 the wiring: routes, consent line, Settings links, the delete box', 'L8 every new word is declared in three places and names no Write noun', 'ML1 (mutant) a legal word is flagged (LANDED)', 'ML2 (mutant) an address in the text is flagged (LANDED)', 'ML3 (mutant) a contact reader that returns whatever it is given is flagged (LANDED)', 'ML4 (mutant) the kept-days fact changed to 7 is flagged (LANDED)', 'ML5 (mutant) a stroke that starts keeping a new thing is flagged (LANDED)', 'ML6 (mutant) an account that starts keeping a new thing is flagged (LANDED)', 'ML7 (mutant) a sign-out that stops asking is flagged (LANDED)', 'ML8 (mutant) a new table of hers is flagged (LANDED)', 'ML9 (mutant) a picture sent without being redrawn is flagged (LANDED)', 'ML10 (mutant) a file that starts keeping a new thing is flagged (LANDED)', 'ML14 (mutant) a notice that says the maker does not train is flagged (LANDED)', 'ML15 (mutant) a number of days for the maker is flagged (LANDED)', 'ML16 (mutant) the maker named without its country is flagged (LANDED)']) ok(n, false, 'files missing');
+  for (const n of ['L6 the contact: a plain address in, everything else is nothing', 'L7 the wiring: routes, consent line, Settings links, the delete box', 'L8 every new word is declared in three places and names no Write noun', 'ML1 (mutant) a legal word is flagged (LANDED)', 'ML2 (mutant) an address in the text is flagged (LANDED)', 'ML3 (mutant) a contact reader that returns whatever it is given is flagged (LANDED)', 'ML4 (mutant) the kept-days fact changed to 7 is flagged (LANDED)', 'ML5 (mutant) a stroke that starts keeping a new thing is flagged (LANDED)', 'ML6 (mutant) an account that starts keeping a new thing is flagged (LANDED)', 'ML7 (mutant) a sign-out that stops asking is flagged (LANDED)', 'ML8 (mutant) a new table of hers is flagged (LANDED)', 'ML9 (mutant) a picture sent without being redrawn is flagged (LANDED)', 'ML10 (mutant) a file that starts keeping a new thing is flagged (LANDED)', 'ML14 (mutant) a notice that says the maker does not train is flagged (LANDED)', 'ML15 (mutant) a number of days for the maker is flagged (LANDED)', 'ML16 (mutant) the maker named without its country is flagged (LANDED)', 'L17 with no address the notice points at none', 'ML17 (mutant) a page that shows every line with no address is flagged (LANDED)']) ok(n, false, 'files missing');
 } else {
   const R = suite(factsSrc, textSrc);
   for (const k of Object.keys(NAMES)) ok(NAMES[k], R[k].pass, R[k].detail);
@@ -273,6 +275,40 @@ if (!factsSrc || !textSrc || !contactSrc) {
   const missing = NEW_KEYS.filter((k) => !new RegExp(`'${k}'`).test(terms) || !(new RegExp(`^\\s*${k}:`, 'm').test(wsettings) || new RegExp(`^\\s*${k}:`, 'm').test(wchrome)) || !new RegExp(`^${k}=`, 'm').test(declared));
   const nouns = NEW_KEYS.filter((k) => { const m = new RegExp(`^\\s*${k}:\\s*(['"\`])(.*)\\1,?\\s*$`, 'm').exec(wsettings + '\n' + wchrome); return m && /\b(page|pages|file|files|doc|docs|document|board|boards|card|cards|box|boxes|project|projects)\b/i.test(m[2]); });
   ok('L8 every new word is declared in three places and names no Write noun', missing.length === 0 && nouns.length === 0, J({ missing, nouns }));
+
+  // L17 (Fable, Dec 4, 4:36 am): the page is DRAWN (react-dom/server on LegalPage.tsx itself); only the server's answer is stood in for
+  const React = require('react'); const { renderToStaticMarkup } = require('react-dom/server');
+  const pageSrc = srcD('pages/LegalPage.tsx') || '';
+  const drawPage = (page, kind, contact) => {
+    const out = ts.transpileModule(page, { compilerOptions: { ...TS_OPTS.compilerOptions, jsx: ts.JsxEmit.ReactJSX }, fileName: 'LegalPage.tsx' }).outputText;
+    const stubs = {
+      react: { ...React, useState: () => [contact, () => {}], useEffect: () => {} },
+      'react/jsx-runtime': require('react/jsx-runtime'),
+      '../store/deskLexicon': { useDeskLexicon: () => ({ t: (k) => k }) },
+      '../store/legalText': load(textSrc, { './legalFacts': load(factsSrc) }),
+      '../store/contact': C,
+    };
+    const m = { exports: {} };
+    new Function('require', 'module', 'exports', out)((p) => { if (p in stubs) return stubs[p]; throw new Error('unstubbed import ' + p); }, m, m.exports);
+    return renderToStaticMarkup(React.createElement(m.exports.LegalPage, { kind }));
+  };
+  const addressSuite = (page) => {
+    const POINTS = /address below|write to us|write to:/i;
+    const EXAMPLE = 'hello@example.invalid';
+    const none = { privacy: drawPage(page, 'privacy', null), terms: drawPage(page, 'terms', null) };
+    const withOne = drawPage(page, 'privacy', EXAMPLE);
+    const pointing = Object.keys(none).filter((k) => POINTS.test(none[k]) || none[k].includes('mailto:'));
+    const drawn = none.privacy.includes('Reset your password.') && none.privacy.includes('Delete your account.') && none.terms.includes('Your writing is yours');
+    const said = withOne.indexOf('For anything else, write to us at the address below.');
+    const link = withOne.indexOf(`href="mailto:${EXAMPLE}"`);
+    return { pass: drawn && pointing.length === 0 && said > 0 && link > said, detail: J({ drawn, pointing, said: said > 0, addressBelowIt: link > said }) };
+  };
+  const L17 = 'L17 with no address the notice points at none; with one, "the address below" is said and the address is below it';
+  let r17; try { r17 = addressSuite(pageSrc); } catch (e) { r17 = { pass: false, detail: 'THREW ' + String(e.message).slice(0, 160) }; }
+  ok(L17, r17.pass, r17.detail);
+  const FILTERED = 'shownLines(s.body, contact)';
+  if (!pageSrc.includes(FILTERED)) ok('ML17 (mutant) a page that shows every line whether or not there is an address: L17 turns red (LANDED)', false, 'mutation point not found');
+  else { let rm; try { rm = addressSuite(pageSrc.replace(FILTERED, 's.body')); } catch (e) { rm = { pass: true }; } ok('ML17 (mutant) a page that shows every line whether or not there is an address: L17 turns red (LANDED)', rm.pass === false, J({ turnedRed: 'L17' })); }
 
   const mut = async (name, which, from, to, key) => {
     const base = which === 'facts' ? factsSrc : textSrc;
