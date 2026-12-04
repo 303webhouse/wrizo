@@ -45,6 +45,9 @@
   :root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-strip-item > .wz-strip-label{ width:1px; height:1px; clip-path:inset(50%); }
 }
 
+/* ...and while something she is using stands where they would be (reorg/ReorgRail.tsx: a pop-out, the Front menu, a Board), the names step aside the same way */
+:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola][data-names-away] .wz-strip-item > .wz-strip-label{ width:1px; height:1px; clip-path:inset(50%); }
+
 /* HER PROJECT: the larger diamond (52 px point to point), its box the diamond's own face */
 :root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-reorg-where{ padding:0 0 10px; }
 :root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-reorg-where > .wz-reorg-where-item{ position:relative; display:block; box-sizing:border-box; width:37px; height:37px; min-height:0; margin:8px 0 8px 23.5px; padding:0; border-radius:0; transform:rotate(45deg);
@@ -66,8 +69,9 @@
 /* her first Page's pin keeps its gold-brown edge, a little heavier (a shade deeper by day, to stand firm on the cream) */
 :root:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-reorg-pin:has(> [data-first-pin]){ background:var(--dia-first); border:2px solid var(--dia-first); }
 :root:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-reorg-pin:is([aria-pressed='true'], [aria-current='page']){ background:var(--dia-focus); border:3px solid var(--dia-focus); }
-/* a pin's "..." stands on its diamond's upper right edge, and takes a pointer only while the pin is under one or holds the focus */
-:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-reorg-pin-more{ top:-13px; right:-4px; pointer-events:none; z-index:3; }
+/* a pin's "..." stands on its diamond's outer point (the one no neighbour shares), and takes a pointer only while the pin is under one or holds the focus */
+:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-reorg-pin-more{ top:3.5px; left:-8.5px; right:auto; pointer-events:none; z-index:3; }
+:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-reorg-pin-cell[data-zig='r'] > .wz-reorg-pin-more{ left:35.5px; }
 :root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] :is(.wz-reorg-pin-cell:hover, .wz-reorg-pin-cell:focus-within) > .wz-reorg-pin-more,
 :root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-reorg-pin-more[aria-expanded='true']{ pointer-events:auto; }
 

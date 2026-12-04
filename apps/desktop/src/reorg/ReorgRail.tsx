@@ -15,6 +15,7 @@ import { NOTEBOOK, projectOfEntry, railCounts } from './railData';
 import { setOpenList, setPinView, useOpenList, useRailMemory } from './railMemory';
 import { RailBox } from './RailBox';
 import { useRailNames } from './railNames';
+import { useStandingHands } from '../store/menusDrawers';
 import { RailTip } from './RailTip';
 import { REORG } from './flag';
 import { useChromeScale } from './chromeScale';
@@ -107,6 +108,9 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
   const memory = useRailMemory();
   // D8: Rail names off leaves icons only; a name comes out beside the rail (RailTip.tsx)
   const named = useRailNames();
+  // Arbor's diamonds carry their names beside them, over the room: a name steps aside while something she is using stands there (a pop-out, the Front menu,
+  // a Board's cards), and then comes out under the pointer like any hidden name
+  const hands = useStandingHands();
   const railRef = useRef<HTMLDivElement>(null);
   // her pins, as she pinned them (Projects, Pages and Boards); what is gone drops out, and the Project she is in shows once, at the top
   const pins = usePins().filter((p) => pinStands(p.id, p.kind) && !(p.kind === 'project' && p.id === here));
@@ -174,6 +178,7 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
   // (styles/36-arbor-diamonds.css): the places before her pins, the Trash at the foot, neighbours standing to either side in turn (data-zig). Off, the plain rail.
   const pergola = useCustomOn('pergola');
   const wood = arbor && pergola;
+  const away = wood && (open !== null || hands.tools || entry.pageType === 'board');
   const zig = (i: number): 'l' | 'r' | undefined => (wood ? (i % 2 ? 'r' : 'l') : undefined);
   const flux = theme === 'flux';
   // THE LOG ONCE (Fable, Nov 23, 6:14 pm; the L2 plan's "duplicate-Log fix"): in Flux, on a Log page, her place IS the LOG door, so it wears the place mark and the separate place box (which would read LOG again) is not drawn
@@ -220,9 +225,9 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
     { id: 'settings', term: 'stripSettings', icon: flux ? <SetIcon id="config" fallback={<SettingsIcon />} /> : arbor ? <ArborSettingsIcon /> : <SettingsIcon />, read: reads?.settings },
   ];
   return (
-    <div className="wz-strip wz-reorg-rail" data-reorg-rail="" data-pergola={wood ? '' : undefined} data-rail-names={named ? undefined : 'off'} ref={railRef}>
+    <div className="wz-strip wz-reorg-rail" data-reorg-rail="" data-pergola={wood ? '' : undefined} data-names-away={away ? '' : undefined} data-rail-names={named ? undefined : 'off'} ref={railRef}>
       {/* on the diamonds a pin has no name beside it: it comes out under the pointer whether Rail names is on or off */}
-      {(!named || wood) && <RailTip rail={railRef} doors={!named} pins={wood} wood={wood} />}
+      {(!named || wood) && <RailTip rail={railRef} doors={!named || away} pins={wood} wood={wood} />}
       {/* 1. where she is: her Project's box and name; it opens her Project's own list (Unfiled writing has no list: its door is UNFILED) */}
       {!logIsHere && <div className="wz-strip-section wz-reorg-where">
         <button type="button" className="wz-strip-item wz-reorg-where-item" data-reorg-where={here ?? 'unfiled'} data-rail-word={hereName}
