@@ -110,15 +110,15 @@ add('ctx-card', async (app) => { await board(app); await rightAt(app, await cent
 add('ctx-sheet', async (app) => { await board(app); await rightAt(app, await centre(app, box('s1'), 'sheet s1')); });
 add('ctx-board', async (app) => { await board(app); await rightAt(app, await emptyOfBoard(app)); });
 add('dlg-delete-board', async (app) => { await board(app); await rightAt(app, await emptyOfBoard(app)); await press(app, saying('Delete'), 'Delete Board'); });
-add('dlg-existing', async (app) => { await board(app); await openFront(app); await press(app, frontTab(2), 'the Board tab'); await press(app, saying('Existing'), 'Existing Pages'); });
-add('dlg-deck', async (app) => { await board(app); await openFront(app); await press(app, frontTab(2), 'the Board tab'); await press(app, saying('deck'), 'From a deck'); });
+add('dlg-existing', async (app) => { await board(app); await openFront(app); await press(app, frontTab(0), 'the Board tab'); await press(app, saying('Existing'), 'Existing Pages'); });
+add('dlg-deck', async (app) => { await board(app); await openFront(app); await press(app, frontTab(0), 'the Board tab'); await press(app, saying('deck'), 'From a deck'); });
 add('ctx-text', async (app) => {
   await draft(app);
   const p = await app.evalJs("(() => { const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); for (let n = w.nextNode(); n; n = w.nextNode()) { const i = n.nodeValue.indexOf('rain had'); if (i < 0 || !n.parentElement.closest('[contenteditable=\"true\"]')) continue; const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 8); n.parentElement.closest('[contenteditable=\"true\"]').focus(); const s = getSelection(); s.removeAllRanges(); s.addRange(r); const b = r.getBoundingClientRect(); return { x: Math.round(b.left + b.width / 2), y: Math.round(b.top + b.height / 2) }; } return null; })()");
   if (!p) throw new Error('no words to select'); await sleep(300); await rightAt(app, p);
 });
 for (let i = 0; i < 8; i += 1) add('rail-more-' + i, async (app) => { await draft(app); await press(app, railButton(i), 'rail button ' + i); await press(app, moreShown, 'a row menu'); });
-add('parts-more', async (app) => { await draft(app); await openFront(app); await press(app, frontTab(2), 'the Sections tab'); await press(app, moreShown, 'a Section menu'); });
+add('parts-more', async (app) => { await draft(app); await openFront(app); await press(app, frontTab(2), 'the Sections tab'); await rightAt(app, await centre(app, "document.querySelector('[data-part-li]')", 'a Section row')); });
 add('sources-add', async (app) => { await draft(app); await openBack(app); await press(app, backTab(1), 'Sources'); await press(app, q('.wz-assets-add'), 'add a source'); });
 
 export default screens;
