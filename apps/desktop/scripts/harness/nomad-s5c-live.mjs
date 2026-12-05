@@ -1,0 +1,137 @@
+// nomad-s5c-live.mjs - NOMAD'S BOARD ON THE SCREEN (S5 part 3; the browser-free half is nomad-s5c.mjs). A Board of four text cards, a Page Card and a drawing, two of the cards joined to the first.
+//   V1  night, at rest: text and Page Cards are loops with no box; the drawing keeps its frame; no thread is drawn; nothing she saved has changed size
+//   V2  a real press selects a card: no outline, the orange underline, and the Connect knob outside its upper right, reached by a pointer, not yet orange
+//   V3  the knob held: threads to the two joined cards only, wavering, one knot each, today's straight lines unseen, the knob orange
+//   V4  latched connecting: a real press on a thread's curve selects that connection
+//   V5  day: the same loops in the day room's ink, no box
+//   V6  Arbor is as it was: the card has its frame, no loop, and connecting draws today's lines and no Nomad thread
+// Every opening reads back the theme and the room it wears (no hour decides it).
+// Run: node scripts/harness/nomad-s5c-live.mjs   (from apps/desktop, dist-web built; a box turn on the box, or the harness job on Actions)
+import { withHarness } from '../runtime-verify.mjs';
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const checks = [];
+const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });
+const J = JSON.stringify;
+
+const ID = 'nb-board';
+const BOXES = [
+  { id: 'nb-a', kind: 'text', x: 0.08, y: 0.08, w: 0.2, h: 0.09, z: 1, text: 'The second well' },
+  { id: 'nb-b', kind: 'text', x: 0.55, y: 0.06, w: 0.18, h: 0.09, z: 2, text: 'The rope' },
+  { id: 'nb-c', kind: 'text', x: 0.1, y: 0.36, w: 0.2, h: 0.09, z: 3, text: 'What we left' },
+  { id: 'nb-d', kind: 'text', x: 0.62, y: 0.28, w: 0.16, h: 0.09, z: 4, text: 'The cup' },
+  { id: 'nb-p', kind: 'page-pin', x: 0.4, y: 0.42, w: 0.2, h: 0.12, z: 5, entryId: 'nb-page' },
+  { id: 'nb-i', kind: 'ink', x: 0.68, y: 0.46, w: 0.18, h: 0.1, z: 6, strokes: [] },
+  { id: 'nb-ab', kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: 7, connA: 'nb-a', connB: 'nb-b' },
+  { id: 'nb-ac', kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: 8, connA: 'nb-a', connB: 'nb-c' },
+];
+
+await withHarness(async (app) => {
+  const ev = (js) => app.evalJs(js);
+  const soft = async (expr, timeout = 10000) => { try { await app.waitFor(expr, { label: expr.slice(0, 60), timeout }); return true; } catch { return false; } };
+  const mouse = (type, x, y, o = {}) => app.cdp('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1, pointerType: 'mouse', ...o });
+  const click = async (x, y) => { await app.mouseMove(x, y); await mouse('mousePressed', x, y); await sleep(40); await mouse('mouseReleased', x, y); };
+  const dbl = async (x, y) => { await app.mouseMove(x, y); await mouse('mousePressed', x, y); await mouse('mouseReleased', x, y); await sleep(60); await mouse('mousePressed', x, y, { clickCount: 2 }); await mouse('mouseReleased', x, y, { clickCount: 2 }); await sleep(300); };
+  const part = async (name, run) => { try { await run(); } catch (e) { ok(name, false, String(e && e.message || e).split('\n')[0]); } };
+
+  // the Board in a theme and a room, both read back
+  const open = async (theme, room) => {
+    await app.emulateDpr(1, 1366, 768);
+    await app.goto('/');
+    await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-theme','${theme}'); ${theme === 'nomad' ? "localStorage.setItem('wrizo-nomad','1');" : ''} history.replaceState(null,'','/?reorg=1&nomad=${theme === 'nomad' ? 1 : 0}#/')`);
+    await app.reload();
+    await soft("!document.querySelector('.wz-splash')", 20000);
+    await ev(`window.wrizoCreateJournalPage(${J({ id: 'nb-page', text: 'The map', createdAt: '2026-04-01T00:00:00.000Z', origin: null, source: null })})`);
+    await ev(`window.wrizoCreateJournalPage(${J({ id: ID, text: 'The well map', pageType: 'board', boxes: BOXES, createdAt: '2026-04-02T00:00:00.000Z', origin: null, source: null })})`);
+    await sleep(500);
+    await ev(`location.hash = '#/page/${ID}'`);
+    if (!(await soft("!!document.querySelector('.board-canvas [data-box-id=\"nb-p\"]')", 20000))) throw new Error('the Board did not open');
+    const worn = await ev("document.documentElement.getAttribute('data-theme')");
+    if (worn !== theme) throw new Error(`the page wears ${worn}, not ${theme}`);
+    await ev(`document.documentElement.setAttribute('data-room', '${room}')`);
+    const [attr, want] = theme === 'nomad' ? ['data-nomad-room', room === 'dark' ? 'dark' : 'light'] : ['data-arbor2-room', room === 'dark' ? 'night' : 'day'];
+    if (!(await soft(`document.documentElement.getAttribute('${attr}') === '${want}'`))) throw new Error(`the room is not ${want}`);
+    await soft("document.fonts.status === 'loaded'");
+    await app.mouseMove(4, 760);
+    await sleep(1200);
+  };
+  const LOOK = (id) => `(() => { const b = document.querySelector('[data-box-id="${id}"]'); if (!b) return null; const face = b.querySelector('.board-text, .board-ink-canvas'); const f = getComputedStyle(face), s = getComputedStyle(b), pre = getComputedStyle(b, '::before'), post = getComputedStyle(b, '::after'); const r = b.getBoundingClientRect();
+    const clear = (c) => c === 'transparent' || /rgba\\([^)]*, 0\\)$/.test(c);
+    return { border: f.borderTopStyle !== 'none' && parseFloat(f.borderTopWidth) > 0 && !clear(f.borderTopColor), shadow: f.boxShadow !== 'none', fill: !clear(f.backgroundColor), pad: f.paddingTop + ' ' + f.paddingLeft, align: f.textAlign, color: f.color,
+      loop: pre.content !== 'none' && (pre.maskImage || pre.webkitMaskImage || 'none') !== 'none', loopColor: pre.backgroundColor, outline: s.outlineStyle === 'none' || parseFloat(s.outlineWidth) === 0, under: post.content !== 'none' && parseFloat(post.height) === 3, underImage: post.backgroundImage,
+      rect: { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height } }; })()`;
+  const token = (name) => ev(`(() => { const p = document.createElement('i'); p.style.color = 'var(${name})'; document.body.appendChild(p); const c = getComputedStyle(p).color; p.remove(); return c; })()`);
+  const heights = () => ev("(window.wrizoBoard() || []).filter((b) => b.kind !== 'connection').map((b) => b.id + ':' + b.h.toFixed(4)).sort().join()");
+  const KNOB = (id) => `(() => { const k = document.querySelector('[data-box-id="${id}"] .board-graft-knob'); if (!k) return null; const r = k.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, hit = document.elementFromPoint(x, y); const pre = getComputedStyle(k, '::before'); return { x, y, w: r.width, h: r.height, reach: !!hit && k.contains(hit), mask: (pre.maskImage || pre.webkitMaskImage || 'none') !== 'none', color: getComputedStyle(k).color }; })()`;
+  const THREADS = `(() => { const paths = [...document.querySelectorAll('path.nomad-thread')]; const off = paths.map((p) => { const L = p.getTotalLength(), a = p.getPointAtLength(0), b = p.getPointAtLength(L), c = Math.hypot(b.x - a.x, b.y - a.y); let m = 0; for (let i = 1; i < 20; i++) { const q = p.getPointAtLength(L * i / 20); m = Math.max(m, Math.abs((b.x - a.x) * (a.y - q.y) - (a.x - q.x) * (b.y - a.y)) / c); } return m; });
+    return { ids: paths.map((p) => p.closest('[data-connection-id]')?.getAttribute('data-connection-id')).sort(), off, knots: document.querySelectorAll('circle.nomad-knot').length, width: paths.map((p) => getComputedStyle(p).strokeWidth), stroke: paths.map((p) => getComputedStyle(p).stroke),
+      oldSeen: [...document.querySelectorAll('line.board-connection-line')].filter((l) => getComputedStyle(l).opacity !== '0').length, old: document.querySelectorAll('line.board-connection-line').length, selected: [...document.querySelectorAll('path.nomad-thread[data-selected="true"]')].map((p) => p.closest('[data-connection-id]')?.getAttribute('data-connection-id')) }; })()`;
+  const SEEDED = BOXES.filter((b) => b.kind !== 'connection').map((b) => b.id + ':' + b.h.toFixed(4)).sort().join();
+
+  await part('V1', async () => {
+    await open('nomad', 'dark');
+    const a = await ev(LOOK('nb-a')), p = await ev(LOOK('nb-p')), i = await ev(LOOK('nb-i'));
+    const loop = await token('--nomad-loop'), muted = await token('--nomad-muted');
+    const t = await ev(THREADS), saved = await heights();
+    const bare = (c) => !!c && !c.border && !c.shadow && !c.fill && c.loop && c.loopColor === loop && c.pad === '6px 8px' && c.align === 'center' && c.color === muted;
+    ok('V1 night, at rest: text and Page Cards are loops with no box; the drawing keeps its frame; no thread; saved sizes unchanged', bare(a) && bare(p) && i.border && !i.loop && t.ids.length === 0 && saved === SEEDED, J({ a, p: { ...p, rect: undefined }, ink: { border: i.border, loop: i.loop }, threads: t.ids.length, saved: saved === SEEDED ? 'same' : saved }));
+  });
+
+  await part('V2', async () => {
+    await open('nomad', 'dark');
+    const a = await ev(LOOK('nb-a'));
+    await click(a.rect.l + a.rect.w * 0.3, a.rect.t + a.rect.h * 0.5); await sleep(700);
+    const s = await ev(LOOK('nb-a')), k = await ev(KNOB('nb-a')), orange = await token('--choice'), ink = await token('--nomad-ink');
+    const place = !!k && k.x > s.rect.r && k.y < s.rect.t + s.rect.h / 2;
+    ok('V2 a press selects: no outline, the orange underline, the Connect knob outside the upper right, reachable and not yet orange', s.outline && s.under && /linear-gradient/.test(s.underImage) && s.underImage.includes(orange) && s.color === ink && place && k.reach && k.mask && k.color !== orange && k.w >= 18, J({ outline: s.outline, under: s.under, color: s.color, knob: k, rect: s.rect }));
+  });
+
+  await part('V3', async () => {
+    await open('nomad', 'dark');
+    const a = await ev(LOOK('nb-a'));
+    await click(a.rect.l + a.rect.w * 0.3, a.rect.t + a.rect.h * 0.5); await sleep(700);
+    const k = await ev(KNOB('nb-a'));
+    if (!k || !k.reach) throw new Error('the knob cannot be reached');
+    await app.mouseMove(k.x, k.y); await mouse('mousePressed', k.x, k.y);
+    for (let i = 1; i <= 6; i += 1) { await mouse('mouseMoved', k.x + i * 12, k.y + i * 16); await sleep(30); }
+    await sleep(400);
+    const t = await ev(THREADS), knob = await ev(KNOB('nb-a')), orange = await token('--choice');
+    await mouse('mouseReleased', k.x + 72, k.y + 96);
+    ok('V3 the knob held: threads to the two joined cards only, wavering, 1.2 px, a knot each, today\'s lines unseen, the knob orange', J(t.ids) === J(['nb-ab', 'nb-ac']) && t.off.every((o) => o >= 3) && t.knots === 2 && t.width.every((w) => w === '1.2px') && t.old === 2 && t.oldSeen === 0 && knob.color === orange, J({ ...t, knob: knob.color, orange }));
+  });
+
+  await part('V4', async () => {
+    await open('nomad', 'dark');
+    const a = await ev(LOOK('nb-a'));
+    await click(a.rect.l + a.rect.w * 0.3, a.rect.t + a.rect.h * 0.5); await sleep(700);
+    const h = await ev(`(() => { const e = document.querySelector('[data-box-id="nb-a"] .board-handle'); if (!e) return null; const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, hit = document.elementFromPoint(x, y); return { x, y, reach: hit === e }; })()`);
+    if (!h || !h.reach) throw new Error('the corner handle cannot be reached');
+    await dbl(h.x, h.y); await app.mouseMove(h.x + 30, h.y + 30); await sleep(300);
+    const mid = await ev(`(() => { const p = document.querySelector('[data-connection-id="nb-ac"] path.nomad-thread'); if (!p) return null; const q = p.getPointAtLength(p.getTotalLength() / 2), s = p.ownerSVGElement.getBoundingClientRect(); const x = s.left + q.x, y = s.top + q.y, hit = document.elementFromPoint(x, y); return { x, y, reach: !!hit && !!hit.closest('[data-connection-id="nb-ac"]') }; })()`);
+    if (!mid || !mid.reach) throw new Error('the thread cannot be reached: ' + J(mid));
+    await click(mid.x, mid.y); await sleep(400);
+    const t = await ev(THREADS);
+    ok('V4 a real press on a thread selects that connection', J(t.selected) === J(['nb-ac']), J({ selected: t.selected, mid }));
+  });
+
+  await part('V5', async () => {
+    await open('nomad', 'light');
+    const a = await ev(LOOK('nb-a')), loop = await token('--nomad-loop'), muted = await token('--nomad-muted'), ground = await token('--nomad-ground');
+    ok('V5 day: the same loop in the day room\'s ink, no box', !a.border && !a.shadow && !a.fill && a.loop && a.loopColor === loop && a.color === muted && loop !== ground, J({ ...a, rect: undefined, loopWant: loop }));
+  });
+
+  await part('V6', async () => {
+    await open('plateau', 'dark');
+    const a = await ev(LOOK('nb-a'));
+    await click(a.rect.l + a.rect.w * 0.3, a.rect.t + a.rect.h * 0.5); await sleep(700);
+    const h = await ev(`(() => { const r = document.querySelector('[data-box-id="nb-a"] .board-handle').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
+    await dbl(h.x, h.y); await app.mouseMove(h.x + 30, h.y + 30); await sleep(300);
+    const t = await ev(THREADS), s = await ev(LOOK('nb-a'));
+    ok('V6 Arbor is as it was: a framed card with no loop and no underline; today\'s two lines, no Nomad thread', a.border && !a.loop && !s.under && !s.outline && t.old === 2 && t.oldSeen === 2 && t.ids.length === 0 && t.knots === 0, J({ border: a.border, loop: a.loop, under: s.under, outline: s.outline, old: t.old, oldSeen: t.oldSeen, nomad: t.ids.length }));
+  });
+});
+
+for (const c of checks) console.log(`${c.pass ? 'ok  ' : 'FAIL'} ${c.name}${c.pass ? '' : ' :: ' + c.detail}`);
+const failed = checks.filter((c) => !c.pass).length;
+console.log(failed || checks.length !== 6 ? `NOMAD-S5C-LIVE VERIFY: FAIL (${failed} of ${checks.length})` : `NOMAD-S5C-LIVE VERIFY: PASS (${checks.length} checks)`);
+process.exit(failed || checks.length !== 6 ? 1 : 0);
