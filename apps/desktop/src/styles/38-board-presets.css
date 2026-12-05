@@ -33,12 +33,14 @@
 [data-theme='machina'] .wz-bp-makes{ font-family:var(--font-chromeLabel); }
 :root[data-machina2][data-theme='machina'][data-machina2-room='light'] .wz-bp-card{ background:#F4F5F6; border-color:#7C848C; color:#23272B; }
 :root[data-machina2][data-theme='machina'][data-machina2-room='light'] :is(.wz-bp-line, .wz-bp-makes, .wz-bp-kicker){ color:#4F575F; }
+:root[data-machina2][data-theme='machina'][data-machina2-room='light'] :is(.wz-bp-card:hover, .wz-bp-card:focus-visible){ border-color:#3F6183; }
 /* Flux: the circuit ground */
 :root[data-flux3][data-theme='flux'] .wz-bp-card{ background:#04141A; border-color:#3F7480; color:#E6FBFF; }
 :root[data-flux3][data-theme='flux'] .wz-bp-card:hover, :root[data-flux3][data-theme='flux'] .wz-bp-card:focus-visible{ border-color:#6FE7F5; }
 :root[data-flux3][data-theme='flux'] :is(.wz-bp-makes, .wz-bp-kicker){ color:#9FD8E2; font-family:var(--font-chromeLabel); letter-spacing:.06em; }
 :root[data-flux3][data-theme='flux'][data-page='light'] .wz-bp-card{ background:#F7FAFA; border-color:#55868C; color:#17313A; }
 :root[data-flux3][data-theme='flux'][data-page='light'] :is(.wz-bp-makes, .wz-bp-kicker){ color:#24505C; }
+:root[data-flux3][data-theme='flux'][data-page='light'] :is(.wz-bp-card:hover, .wz-bp-card:focus-visible){ border-color:#006E91; }
 /* Arbor: bookplates on the olive */
 :root[data-arbor2][data-theme='plateau'] .wz-bp-card{ background:#3F4622; border-color:rgba(255,248,234,.5); color:#FFF8EA; font-family:var(--font-prose); }
 :root[data-arbor2][data-theme='plateau'] .wz-bp-card:hover, :root[data-arbor2][data-theme='plateau'] .wz-bp-card:focus-visible{ border-color:var(--brass); box-shadow:inset 0 0 0 1px var(--brass); }
