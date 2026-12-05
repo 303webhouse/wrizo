@@ -13,6 +13,7 @@
 //   C1 [t]  every "?" can be made out on its card (3:1 at least)
 //   V1 [t]  cards that share a row are one height
 //   W1 [t]  at 1280 x 720 the panel stays inside the window with a door open, and its last card can be reached
+//   R1 [t]  Back from a Preset's question returns to the door she came from, its cards standing
 //   S1      a press on Three-Act deals the Cards its question asks for, as before, and saves no new field
 //   N1      the new-project door: the same view with no Guide and no Visual
 //   P0      every press above was one a pointer could make
@@ -34,7 +35,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const DOORS = ['story', 'script', 'paper', 'work', 'visual', 'guide'];
 const LISTS = ['story', 'script', 'paper', 'work', 'visual'];
 const LOOKS = [['plateau', 'night'], ['plateau', 'day'], ['flux', null], ['machina', null]];
-const OLD = /\b(forms?|intake|agenda|blocks?|decks?|librarian|load)\b|three fields/i;
+const OLD = /\b(forms?|intake|agenda|blocks?|decks?|librarian|load)\b|(three|\b3) fields/i;
 const MAKES = /^Makes (\d+( to \d+)? Cards|a Card for each page you pick)$/;
 const VISUAL_MAKES = ['Small page Sheets, eight to a row, each with a note.', 'Full-size page Sheets, four to a row, ready for panels.', 'Twelve 16:9 frames, each with a note.', 'An open Board with a compass and a scale bar.'];
 const PANEL = '.deck-wizard-dialog';
@@ -202,6 +203,15 @@ await withHarness(async (app) => {
     ok(`K1 [${tag}] arrows walk the doors and cards, Enter opens and presses, Esc closes the door then the panel`,
       dressed && a.focus === 'story' && b.focus === 'script' && c.focus === 'paper' && same(d.open, ['paper']) && d.cards === 5 && e.focus === 'thesis' && f.focus === 'argument-essay'
         && g.panel && g.open.length === 0 && g.focus === 'paper' && !h.panel && (dealt.question || dealt.cards > 0), { trail, dealt });
+
+    // ---- Back from a question ----
+    await open(theme, room);
+    await press(door('story'), 600);
+    await press(`${PANEL} [data-deck-id="three-act"]`, 700);
+    const asked = await run(app, "return !!document.querySelector('.deck-wizard-question');");
+    await press('.deck-wizard-back', 700);
+    const back = await state();
+    ok(`R1 [${tag}] Back from a question returns to the door she came from`, dressed && asked && same(back.open, ['story']) && back.cards >= 10, { asked, open: back.open, cards: back.cards });
 
     // ---- the Guide ----
     await open(theme, room);
