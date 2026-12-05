@@ -89,7 +89,9 @@ for (const theme of ['plateau', 'flux', 'machina']) {
     await rest('.wz-ctx [data-ctx-pick="italic"]');
     await shot('page-menu');
     const bold = await press('.wz-ctx [data-ctx-pick="bold"]', 1500);
-    const text = await ev(`(() => { window.wrizoFlushNow(); return ${ALL}.find((x) => x.id === 'mi-1')?.text; })()`);
+    const STORED = `(() => { window.wrizoFlushNow(); return ${ALL}.find((x) => x.id === 'mi-1')?.text; })()`;
+    await app.waitFor(`String(${STORED}).includes('**')`, { label: 'Bold stored', timeout: 8000 }).catch(() => {});   // the editor saves a beat after the edit
+    const text = await ev(STORED);
     ok(`B2 [${theme}] pressing B with the pointer wraps those words`, bold && /\*\*Alpha beta\*\*/.test(text || ''), { bold, text });
 
     // ---- a Section's menu
@@ -99,8 +101,8 @@ for (const theme of ['plateau', 'flux', 'machina']) {
     const ids = await ev("[...document.querySelectorAll('.wz-sliver [data-part-li]')].map((l) => l.getAttribute('data-part-li'))");
     const first = ids[0];
     const more = await press(`.wz-sliver [data-part-more="${first}"]`);
-    const acts = await line(`[data-part-menu="${first}"] .reorg-part-arrow`);
-    const merge = await ev(`(() => { const m = document.querySelector('[data-part-menu="${first}"] [data-part-act="join"]'); const a = document.querySelector('[data-part-menu="${first}"] .reorg-part-arrow'); return m && a ? { words: m.textContent.trim(), under: m.getBoundingClientRect().top >= a.getBoundingClientRect().bottom - 1 } : null; })()`);
+    const acts = await line(`[data-part-menu="${first}"] .reorg-part-move`);
+    const merge = await ev(`(() => { const m = document.querySelector('[data-part-menu="${first}"] [data-part-act="join"]'); const a = document.querySelector('[data-part-menu="${first}"] .reorg-part-move'); return m && a ? { words: m.textContent.trim(), under: m.getBoundingClientRect().top >= a.getBoundingClientRect().bottom - 1 } : null; })()`);
     ok(`S1 [${theme}] the moves are one line of named icons, and Merge stays a word under them`, more && acts.length >= 2 && oneLine(acts) && acts.every((b) => b.words === '') && !!merge && !!merge.words && merge.under, { ids, more, acts, merge });
     const col = await ev(`(() => { const o = document.querySelector('[data-part-menu="${first}"] [data-part-act="colour"]'); const s = document.querySelector('[data-part-menu="${first}"] [data-part-colour="f"]'); if (!o || !s) return null; const a = o.getBoundingClientRect(), b = s.getBoundingClientRect(); return { name: o.getAttribute('aria-label'), words: o.textContent.trim(), beside: Math.abs(a.top - b.top) < 8 && a.left > b.left }; })()`);
     ok(`S2 [${theme}] "Colour..." is the last on the swatches' line, drawn, and named`, !!col && !!col.name && col.words === '+' && col.beside, col);

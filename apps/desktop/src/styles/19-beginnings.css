@@ -325,7 +325,7 @@
 .wz-ctx-pick[data-ctx-pick='italic']{ font-style:italic; }
 .wz-ctx-pick[data-ctx-pick='underline']{ text-decoration:underline; }
 .wz-ctx-pick:hover, .wz-ctx-pick:focus-visible{ outline:1px solid var(--accent-rest); outline-offset:2px; }
-:root[data-theme] .reorg-part-acts > button.reorg-part-arrow{ display:inline-flex; align-items:center; justify-content:center; width:24px; height:22px; }
+:root[data-theme] .reorg-part-acts > button.reorg-part-move{ display:inline-flex; align-items:center; justify-content:center; width:24px; height:22px; }
 :root[data-theme] .reorg-part-acts > button[data-part-act='join']{ flex-basis:100%; text-align:left; }
 :root[data-theme]:has(.wz-ctx) .wz-rail-tip.wz-ink-pop{ z-index:9001; }
 
