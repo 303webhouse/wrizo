@@ -384,6 +384,9 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   // the line a narrow window says for a drawing kept out of sight (Fable, Dec 3 4:47 pm): she reads the one set, so every theme says Page
   pageInkAway: 'This Page has a drawing. Widen the window to see it.',
   // PRESETS-B: a Board's four Visual presets: every new word that names a Page, a Board or a Card, the same in every theme (Fable, Dec 3)
+  boardPresetsMakes: "Makes {n} Cards",
+  boardPresetsMakesRange: "Makes {a} to {b} Cards",
+  boardPresetsMakesPages: "Makes a Card for each Page you pick",
   visualComicName: "Comic Pages",
   visualThumbMakes: "Small page Sheets, eight to a row, each with a note.",
   visualComicMakes: "Full-size page Sheets, four to a row, ready for panels.",

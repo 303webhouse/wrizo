@@ -1847,3 +1847,11 @@ visualStoryEg=The opening of a short film: a kettle, a hand, a window, a face.
 visualMapLine=An open Board to draw a place on, with a compass and a scale to start from.
 visualMapDoes=You draw the coast, the roads and the rooms straight onto the Board. The compass and the scale bar are ordinary shapes: move them, change them or delete them. Add a text Card wherever a place needs a note.
 visualMapEg=An island with one harbour, drawn for a story about a ferry that stops running.
+# PRESETS-B (Dec 4): a Board's Presets panel (components/BoardPresets.tsx)
+boardPresetsSearch=Search Presets
+boardPresetsMakes=Makes {n} Cards
+boardPresetsMakesRange=Makes {a} to {b} Cards
+boardPresetsMakesPages=Makes a Card for each page you pick
+boardPresetsCount={n} PRESETS
+boardPresetsVisualHint=Sheets, frames and maps
+boardPresetsGuideHint=Three questions, then a Preset.
