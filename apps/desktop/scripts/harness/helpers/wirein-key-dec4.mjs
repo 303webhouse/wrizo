@@ -9,7 +9,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const q = (s) => JSON.stringify(s);
 const VOCAB = 'the writer kept going past midnight and a quiet river ran under window of room where she had left her coat'.split(' ');
 const words = (total) => { const out = []; let n = 0, i = 0; while (n < total) { const len = Math.min(60, total - n); out.push(Array.from({ length: len }, () => VOCAB[(i += 7) % VOCAB.length]).join(' ')); n += len; } return out.join('\n'); };
-const KEYS = `(() => { const m = window.__k = []; let t0 = 0; addEventListener('keydown', () => { t0 = performance.now(); }, true); addEventListener('beforeinput', () => { const s = t0; requestAnimationFrame(() => requestAnimationFrame(() => m.push(performance.now() - s))); }, true); return true; })()`;
+const KEYS = `(() => { const m = window.__k = []; const f1 = window.__f1 = []; let t0 = 0; addEventListener('keydown', () => { t0 = performance.now(); }, true); addEventListener('beforeinput', () => { const s = t0; requestAnimationFrame(() => { f1.push(performance.now() - s); requestAnimationFrame(() => m.push(performance.now() - s)); }); }, true); return true; })()`;
 
 const ED = ":root[data-wirein][data-theme='flux'][data-flux3-jacked] .mode-pagecol[data-zoom='true'] .forward-only-editor";
 const st = (sel, prop) => `(() => { const e = document.querySelector(${q(sel)}); return e ? getComputedStyle(e).${prop} : 'absent'; })()`;
@@ -146,6 +146,8 @@ export async function measure(name, VARIANTS) {
         const live = await ev("(() => { const c = document.querySelector('.flux3-corridor'); return (() => { const g = {}; for (const x of document.getAnimations()) { if (x.playState !== 'running') continue; const k = x.animationName || x.transitionProperty || 'script'; g[k] = (g[k] || 0) + 1; } return Object.entries(g).map(([k, n]) => n + ' ' + k).join(' + ') || 'nothing running'; })() + (c ? (c.hasAttribute('data-run') ? ', corridor run' : ', corridor at rest') : '') + ', ' + document.querySelectorAll('.flux3-compile-word').length + ' signal words, on screen: ' + (['flux-block-caret', 'flux3-burst', 'flux3-pop', 'flux3-exit-line', 'flux3-leave-x', 'flux3-nudge'].filter((n) => { const e = document.querySelector('.' + n); return e && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).opacity !== '0'; }).join(' ') || 'none'); })()");
         await sleep(800);
         const m = await ev('window.__k');
+        const f1 = [...await ev('window.__f1')].sort((x, y) => x - y);
+        console.log(`FIRST ${v.name} round ${i + 1}: first frame after the key, median ${f1[Math.floor(f1.length / 2)]?.toFixed(1)} ms (a quarter under ${f1[Math.floor(f1.length * 0.25)]?.toFixed(1)}, three quarters under ${f1[Math.floor(f1.length * 0.75)]?.toFixed(1)})`);
         const s = [...m].sort((x, y) => x - y);
         const grew = (await len()) - len0;
         const per = (n) => ((b[n] - a[n]) * 1000) / 120;
