@@ -1108,6 +1108,6 @@ export type DeskTermId =
   // PRESETS-B: a Board's four Visual presets (decks/visual.ts)
   | 'visualHeading' | 'visualThumbName' | 'visualComicName' | 'visualStoryName' | 'visualMapName' | 'visualThumbMakes' | 'visualComicMakes' | 'visualStoryMakes' | 'visualMapMakes' | 'visualAskPages' | 'visualCount4' | 'visualCount8' | 'visualCount12' | 'visualCount16' | 'visualCount24' | 'visualThumbPrompt' | 'visualStoryPrompt' | 'visualMapPrompt' | 'visualThumbLine' | 'visualThumbDoes' | 'visualThumbEg' | 'visualComicLine' | 'visualComicDoes' | 'visualComicMust' | 'visualComicEg' | 'visualStoryLine' | 'visualStoryDoes' | 'visualStoryEg' | 'visualMapLine' | 'visualMapDoes' | 'visualMapEg'
   // PRESETS-B: a Board's Presets panel (components/BoardPresets.tsx)
-  | 'boardPresetsSearch' | 'boardPresetsMakes' | 'boardPresetsMakesRange' | 'boardPresetsMakesPages' | 'boardPresetsCount' | 'boardPresetsVisualHint'
+  | 'boardPresetsSearch' | 'boardPresetsMakes' | 'boardPresetsMakesRange' | 'boardPresetsMakesPages' | 'boardPresetsCount' | 'boardPresetsVisualHint' | 'boardPresetsGuideHint'
   | 'helpWhyFeatureStoryInvestigative' | 'modeNoticeOn' | 'modeNoticeTurnOff' | 'modeNoticeOff' | 'modeNoticeBack' | 'modeNoticeWhere' | 'modeNoticeQuiet' | 'sessionQuiet' | 'sessionQuietHint' | 'sessionQuietOn' | 'quietWords' | 'quietWord' | 'fluxGlitchSwitch' | 'fluxGlitchSwitchName';
 

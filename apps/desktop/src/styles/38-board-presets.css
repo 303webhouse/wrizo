@@ -21,8 +21,9 @@
 .wz-bp-name{ font-weight:600; font-size:14px; line-height:17px; }
 .wz-bp-line{ font-size:12.5px; line-height:16px; }
 .wz-bp-makes{ margin-top:auto; padding-top:2px; font-size:11px; line-height:14px; }
-.wz-bp-item.wz-visual-row > .wz-bp-card{ padding-right:40px; }
-.wz-bp-item.wz-visual-row > :not(.wz-bp-card){ position:absolute; top:10px; right:8px; }
+.wz-bp-item.wz-visual-row{ align-items:stretch; }   /* one height with the rest of its row */
+.wz-bp-item--noted > .wz-bp-card{ padding-right:40px; }
+.wz-bp-item--noted > :not(.wz-bp-card){ position:absolute; top:10px; right:8px; }
 .wz-bp-card:focus-visible{ outline:2px solid var(--accent-rest); outline-offset:1px; }
 
 /* Machina: steel */

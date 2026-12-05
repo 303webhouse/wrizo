@@ -7,6 +7,7 @@ import { FORMS_GROUPS, cardRange, coverTermKey } from '../decks/formCounts';
 import type { DeckDefinition, DeckRoom } from '../decks/types';
 import type { VisualRow } from '../decks/visual';
 import { PresetNoteButton } from '../reorg/PresetNote';
+import { STRUCTURE_NOTES, type PresetNote } from '../reorg/presetNotes';
 import { CardMap, deckMap, visualMap } from './CardMap';
 import { DoorArt } from '../reorg/doors/doorArt';
 import { searchWordsOf, VISUAL_SEARCH } from '../reorg/searchWords';
@@ -27,6 +28,8 @@ const DOOR_ROOMS: Readonly<Record<Exclude<BoardDoor, 'visual'>, readonly DeckRoo
 const ROOM_HEAD: Partial<Record<DeckRoom, DeskTermId>> = { business: 'deckRoomBusiness', newsroom: 'deckRoomNewsroom' };
 const WORD: Record<Door, DeskTermId> = { story: 'doorStory', script: 'doorScript', paper: 'doorPaper', work: 'doorWork', visual: 'visualHeading', guide: 'guideRow' };
 const HINT: Record<Door, DeskTermId> = { story: 'doorHintStory', script: 'doorHintScript', paper: 'doorHintPaper', work: 'doorHintWork', visual: 'boardPresetsVisualHint', guide: 'doorHintGuide' };
+// the decks that have a note of their own: the Plan's, for the same structure (Fable, Dec 4, 6:26 pm). Hero's Journey has none, and none is invented for it
+const DECK_NOTE: Readonly<Record<string, PresetNote | undefined>> = { 'story-circle': STRUCTURE_NOTES.circle };
 const plain = (s: string) => s.toLowerCase().trim();
 const two = (n: number) => String(n).padStart(2, '0');
 const REST_MS = 220;   // how long the pointer rests on a card before its plate shows (the New list's own rest)
@@ -160,8 +163,9 @@ export function BoardPresets({ decks, visual, onGuide, guideRef, onPick, onClose
   };
 
   const deckCard = (deck: DeckDefinition) => {
+    const note = DECK_NOTE[deck.id];
     return (
-      <div className="wz-bp-item" key={deck.id}>
+      <div className={note ? 'wz-bp-item wz-bp-item--noted' : 'wz-bp-item'} key={deck.id}>
         <button type="button" className="wz-bp-card" data-deck-id={deck.id} onClick={() => { letGo(); onPick(deck); }} aria-describedby={plate?.deck.id === deck.id ? 'wz-bp-plate' : undefined}
           onPointerMove={(e) => { if (e.pointerType !== 'touch') rest(deck, e.currentTarget); }} onPointerLeave={letGo}
           onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) { window.clearTimeout(resting.current); show(deck, e.currentTarget); } }} onBlur={letGo}>
@@ -172,11 +176,12 @@ export function BoardPresets({ decks, visual, onGuide, guideRef, onPick, onClose
           <span className="wz-bp-line">{t(coverTermKey(deck.id) as DeskTermId)}</span>
           <span className="wz-bp-makes">{makes(deck)}</span>
         </button>
+        {note && <PresetNoteButton id={deck.id} name={t(deck.nameTerm)} note={note} />}
       </div>
     );
   };
   const visualCard = (v: VisualRow) => (
-    <div className="wz-bp-item wz-visual-row" key={v.id}>
+    <div className="wz-bp-item wz-bp-item--noted wz-visual-row" key={v.id}>
       <button type="button" className="wz-bp-card" data-visual-id={v.id} onClick={() => onPick(v)}>
         <span className="wz-bp-head"><CardMap shape={visualMap(v, t)} /><span className="wz-bp-name wz-visual-name">{t(v.nameTerm)}</span></span>
         <span className="wz-bp-line">{t(v.note.line)}</span>
@@ -229,7 +234,7 @@ export function BoardPresets({ decks, visual, onGuide, guideRef, onPick, onClose
               ? <svg className={theme === 'plateau' ? 'wz-door-art wz-door-art--arbor' : 'wz-door-art wz-door-art--icon'} data-door-art="visual" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 4.5 H20.5 V19.5 H3.5 Z" vectorEffect="non-scaling-stroke" /></svg>
               : <DoorArt door={d} theme={theme} />}
             <span className="wz-door-word">{t(WORD[d])}</span>
-            <span className="wz-door-hint">{flux && d !== 'guide' ? t('boardPresetsCount').replace('{n}', two(behind(d).length)) : t(HINT[d])}</span>
+            <span className="wz-door-hint">{flux && d !== 'guide' ? t('boardPresetsCount').replace('{n}', two(behind(d).length)) : t(d === 'guide' && !flux ? 'boardPresetsGuideHint' : HINT[d])}</span>
           </button>
         ))}
       </div>

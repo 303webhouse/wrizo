@@ -396,6 +396,7 @@ export const CANONICAL_DECKS = {
   boardPresetsMakesPages: "Makes a Card for each page you pick",
   boardPresetsCount: "{n} PRESETS",
   boardPresetsVisualHint: "Sheets, frames and maps",
+  boardPresetsGuideHint: "Three questions, then a Preset.",
   visualThumbName: "Thumbnail Sheet",
   visualComicName: "Comic Pages",
   visualStoryName: "Storyboard",
