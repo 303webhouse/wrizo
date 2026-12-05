@@ -1090,3 +1090,20 @@ html[data-wz-writing='true'] .wz-glitch-switch{ opacity:0; pointer-events:none; 
 .desk-frame-stage--prose > .desk-frame-cascade-anchor > .wz-cascade-panel:not([data-visible='false']){ max-width:min(300px, var(--wz-rail-room, 300px)); }
 .desk-frame-stage--prose > .desk-frame-cascade-anchor > .wz-cascade-survey{ max-width:var(--wz-second-room, 360px); }
 .desk-frame-cascade-anchor[data-one-layer] > .wz-cascade-panel{ display:none; }
+
+/* A BOARD TAKES THE ROOM IN MACHINA AND ARBOR TOO (Nick, Dec 4; #139, which Flux has had since Nov: flux-v3.css carries Flux's own copy). useBoardBox.ts places the Board from the rail to the window's edge and marks the
+   stage; each menu then lies OVER the Board, its outer edge on the Board's edge, its closing tab on the inner side, and stops above the zoom bar and the resize handle. Shut, the tabs stand outside the Board, in the lanes it
+   leaves. The drawer-edge rules (machina-v2.css, arbor-v2.css #135) place these menus beside a page; on such a Board these out-rank them. */
+:root:root:is([data-theme='machina'], [data-theme='plateau']) .desk-frame-stage.desk-frame-stage--board[data-menus-inward] .desk-frame-sliver-anchor.desk-frame-sliver-anchor--board{
+  --sliver-anchor-w:280px; left:var(--board-l); right:auto; width:var(--sliver-anchor-w); max-width:none; height:calc(100% - 60px); pointer-events:none; }
+:root:root:is([data-theme='machina'], [data-theme='plateau']) .desk-frame-stage.desk-frame-stage--board[data-menus-inward] .desk-frame-sliver-anchor--board .wz-sliver{ pointer-events:none; }
+:root:root:is([data-theme='machina'], [data-theme='plateau']) .desk-frame-stage.desk-frame-stage--board[data-menus-inward] .desk-frame-sliver-anchor--board .wz-sliver .wz-sliver-panel{
+  left:0; right:auto !important; width:calc(100% - 16px); max-width:none; height:100%; background:var(--desk-ground); }
+:root:root:is([data-theme='machina'], [data-theme='plateau']) .desk-frame-stage.desk-frame-stage--board[data-menus-inward] .desk-frame-sliver-anchor--board :is(.wz-sliver-grip, .wz-sliver-panel[data-open='true']){ pointer-events:auto; }
+:root:root:is([data-theme='machina'], [data-theme='plateau']) .desk-frame-stage.desk-frame-stage--board[data-menus-inward] .desk-frame-sliver-anchor--board .wz-sliver[data-open='true'] .wz-sliver-grip{ left:auto; right:0; }
+:root:root:is([data-theme='machina'], [data-theme='plateau']) .desk-frame-stage.desk-frame-stage--board[data-menus-inward] .desk-frame-sliver-anchor--board .wz-sliver:not([data-open='true']) .wz-sliver-grip{ left:-16px; right:auto; }
+:root:root:is([data-theme='machina'], [data-theme='plateau']) .desk-frame-stage.desk-frame-stage--board[data-menus-inward] .desk-frame-tutor-panel-anchor--board{ right:var(--board-r); height:calc(100% - 60px); }
+:root:root:is([data-theme='machina'], [data-theme='plateau']) .desk-frame-stage.desk-frame-stage--board[data-menus-inward] .desk-frame-tutor-panel-anchor--board .wz-tutor-panel[data-open='true']{ background:var(--desk-ground); }
+:root:root:is([data-theme='machina'], [data-theme='plateau']) .desk-frame-stage.desk-frame-stage--board[data-menus-inward] .desk-frame-tutor-anchor--board{ left:calc(100% - var(--board-r)); right:auto; width:16px; }
+/* the arrows point the way the menu will travel: inward while shut, outward on the closing tab */
+:root:root:is([data-theme='machina'], [data-theme='plateau']) .desk-frame-stage.desk-frame-stage--board[data-menus-inward] :is(.desk-frame-sliver-anchor--board .wz-sliver-grip-glyph, .desk-frame-tutor-anchor--board .wz-tutor-grip-glyph){ display:inline-block; transform:scaleX(-1); }

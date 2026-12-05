@@ -78,8 +78,10 @@ export function canCoexist(): boolean {
 
 // the page's two hands, measured: both stand where there is DRAWER_MIN of desk on each side of the paper, else the later closes the other; the page never moves, so it reads the same open or shut; a failed measurement says yes [menusDrawers §6]
 export const DRAWER_MIN = 200;   // a drawer's narrowest open width, px - page-size.mjs and the drawer harnesses read the same number
-// #139 (Nick, Nov 26): a Flux Board takes the screen and its menus open inward over it, each outer edge on the Board's edge. Flux's Boards first.
-export const menusOpenInward = (theme: string, pageKind: string): boolean => FLUX3 && theme === 'flux' && pageKind === 'board';
+// #139 (Nick, Nov 26): a Board takes the screen and its menus open inward over it, each outer edge on the Board's edge. Flux's first (under its new look); Machina's and Arbor's
+// too since Dec 4 (Nick: "the Board take up most of the real estate with the Front/Back menus opening in and over"), where the reorg is on. Nomad's Board is NOMAD's to say.
+export const menusOpenInward = (theme: string, pageKind: string): boolean =>
+  pageKind === 'board' && ((FLUX3 && theme === 'flux') || ((theme === 'machina' || theme === 'plateau') && reorgFor(theme)));
 export function canHoldBoth(): boolean {
   if (typeof document === 'undefined') return true;
   const paper = menusPaper();

@@ -46,6 +46,7 @@ export function useBoardBox({ wrapRef }: {
       stage.style.setProperty('--board-r', `${box.r}px`);
       stage.style.setProperty('--board-strip', `${intrusion}px`);
       stage.style.setProperty('--board-over', `${over}px`);
+      stage.toggleAttribute('data-menus-inward', inward);   // the anchors' rules for a Board whose menus lie over it (13-desk-frame.css; Flux's own are in flux-v3.css)
       setBoardBox((prev) => (prev && prev.l === box.l && prev.r === box.r && prev.w === w && prev.natural === box.natural ? prev : { ...box, w }));
       document.dispatchEvent(new Event('wz-board-moved'));   // the Tutor re-measures its panel against the board's new edge
     };
