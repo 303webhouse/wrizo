@@ -164,7 +164,8 @@
 :root[data-flux3][data-theme='flux'] .reorg-parts-tag[data-colour-hex]::before{ content:''; position:absolute; left:1px; top:1px; bottom:1px; width:3px; background:var(--part-hex); box-shadow:0 0 0 1px var(--part-hex-edge-dark); }
 :root[data-flux3][data-theme='flux'] .reorg-parts-tag[data-colour-hex]::after{ content:'[##]'; font-size:10px; line-height:1; letter-spacing:.04em; }
 /* the row's small swatches and the picker's: the same code-and-bar language, no filled chips */
-:root[data-flux3][data-theme='flux'] .reorg-part-swatch[data-colour]{ background:none; border:1px solid var(--text-low); border-left-width:3px; }
+/* a swatch says its colour without the pop-up (Fable, Dec 5, 1:27 pm): the bar is half the swatch; at 3 px the white, the grey and the teal could not be told apart. Was: border-left-width:3px */
+:root[data-flux3][data-theme='flux'] .reorg-part-swatch[data-colour]{ background:none; border:1px solid var(--text-low); border-left-width:9px; }
 :root[data-flux3][data-theme='flux'] .reorg-part-swatch[data-colour='a']{ border-left-color:var(--reorg-tag-a-edge); }
 :root[data-flux3][data-theme='flux'] .reorg-part-swatch[data-colour='b']{ border-left-color:var(--reorg-tag-b-edge); }
 :root[data-flux3][data-theme='flux'] .reorg-part-swatch[data-colour='c']{ border-left-color:var(--reorg-tag-c-edge); }
