@@ -53,3 +53,12 @@
 :root[data-flux3][data-theme='flux'] .wz-bp-plate{ background:#04141A; border-color:#6FE7F5; color:#E6FBFF; font-family:var(--font-contentLabel); }
 :root[data-flux3][data-theme='flux'][data-page='light'] .wz-bp-plate{ background:#F7FAFA; border-color:#006E91; color:#17313A; }
 :root[data-arbor2][data-theme='plateau'] .wz-bp-plate{ background:#3F4622; border-color:#FFF8EA; color:#FFF8EA; font-family:var(--font-prose); }
+
+/* the card's map (components/CardMap.tsx): the same box on every card, in the theme's line colour */
+.wz-bp-map{ flex:none; width:64px; height:44px; fill:none; stroke:currentColor; stroke-width:1; stroke-linejoin:round; stroke-linecap:round; }
+.wz-bp-map-thread{ stroke-width:.6; opacity:.7; }
+[data-theme='machina'] .wz-bp-map{ color:#9DB8CF; stroke-linejoin:miter; }
+:root[data-machina2][data-theme='machina'][data-machina2-room='light'] .wz-bp-map{ color:#3F6183; }
+:root[data-flux3][data-theme='flux'] .wz-bp-map{ color:var(--flux-glow); }
+:root[data-flux3][data-theme='flux'][data-page='light'] .wz-bp-map{ color:#006E91; }
+:root[data-arbor2][data-theme='plateau'] .wz-bp-map{ color:#FFF8EA; }

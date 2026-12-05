@@ -7,14 +7,14 @@ import { FORMS_GROUPS, cardRange, coverTermKey } from '../decks/formCounts';
 import type { DeckDefinition, DeckRoom } from '../decks/types';
 import type { VisualRow } from '../decks/visual';
 import { PresetNoteButton } from '../reorg/PresetNote';
+import { CardMap, deckMap, visualMap } from './CardMap';
 import { DoorArt } from '../reorg/doors/doorArt';
-import { ShapeMark, type MarkName } from '../reorg/doors/shapeMarks';
 import { searchWordsOf, VISUAL_SEARCH } from '../reorg/searchWords';
 
 // A BOARD'S PRESETS (PRESETS-B; Fable, Dec 4, 5:05 pm, on Nick's "less overwhelming and 'listy'"): a search field, a few doors (the New list's own cards, art and order, as far as they fit a Board), and the open door's presets as cards.
 // One door open at a time and the others stay in view; the Guide is a door. The same structure in every theme; only the dress differs (styles/26-new-doors.css for the doors, styles/38-board-presets.css for the rest).
 // Nothing here writes or deals: a press goes to the host (components/DeckWizard.tsx).
-// "IT MAKES": resting on a deck's card (or reaching it by keyboard) shows the Cards it deals, in a plate laid BESIDE the card over the panel, so nothing in the grid moves. It names the deal of each question's first answer.
+// "IT MAKES": resting on a deck's card (or reaching it by keyboard) shows the Cards it deals, in a plate laid BESIDE the card over the panel, so nothing in the grid moves. It names the same deal the card's map draws.
 // THE KEYS: arrows walk the doors and then the cards, Enter presses, Esc shuts the search, then the open door, then the panel.
 
 export type BoardDoor = 'story' | 'script' | 'paper' | 'work' | 'visual';
@@ -27,16 +27,14 @@ const DOOR_ROOMS: Readonly<Record<Exclude<BoardDoor, 'visual'>, readonly DeckRoo
 const ROOM_HEAD: Partial<Record<DeckRoom, DeskTermId>> = { business: 'deckRoomBusiness', newsroom: 'deckRoomNewsroom' };
 const WORD: Record<Door, DeskTermId> = { story: 'doorStory', script: 'doorScript', paper: 'doorPaper', work: 'doorWork', visual: 'visualHeading', guide: 'guideRow' };
 const HINT: Record<Door, DeskTermId> = { story: 'doorHintStory', script: 'doorHintScript', paper: 'doorHintPaper', work: 'doorHintWork', visual: 'boardPresetsVisualHint', guide: 'doorHintGuide' };
-// a deck with a drawn shape mark; the rest show none, and no hole
-const DECK_MARK: Readonly<Record<string, MarkName>> = { 'three-act': 'threeAct', 'hero-journey': 'hero', 'story-circle': 'storyCircle' };
 const plain = (s: string) => s.toLowerCase().trim();
 const two = (n: number) => String(n).padStart(2, '0');
 const REST_MS = 220;   // how long the pointer rests on a card before its plate shows (the New list's own rest)
 
-/** the titles of the Cards a deck deals on each question's first answer; none where it deals a Card per page she picks */
+/** the titles of the Cards a deck deals with its default answers (the deal the card's map draws); none where it deals a Card per page she picks */
 function itMakes(deck: DeckDefinition): string[] {
   if (deck.questions.some((q) => q.kind === 'pages')) return [];
-  return deck.deal(Object.fromEntries(deck.questions.map((q) => [q.id, q.options[0]?.id ?? '']))).map((c) => c.title).filter(Boolean);
+  return deck.deal({}).map((c) => c.title).filter(Boolean);
 }
 
 function MakesPlate({ deck, anchor, theme }: { deck: DeckDefinition; anchor: DOMRect; theme: string }) {
@@ -162,14 +160,13 @@ export function BoardPresets({ decks, visual, onGuide, guideRef, onPick, onClose
   };
 
   const deckCard = (deck: DeckDefinition) => {
-    const mark = DECK_MARK[deck.id];
     return (
       <div className="wz-bp-item" key={deck.id}>
         <button type="button" className="wz-bp-card" data-deck-id={deck.id} onClick={() => { letGo(); onPick(deck); }} aria-describedby={plate?.deck.id === deck.id ? 'wz-bp-plate' : undefined}
           onPointerMove={(e) => { if (e.pointerType !== 'touch') rest(deck, e.currentTarget); }} onPointerLeave={letGo}
           onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) { window.clearTimeout(resting.current); show(deck, e.currentTarget); } }} onBlur={letGo}>
           <span className="wz-bp-head">
-            {mark && <span className="wz-row-mark" aria-hidden="true"><ShapeMark name={mark} theme={theme} size={16} /></span>}
+            <CardMap shape={deckMap(deck)} />
             <span className="wz-bp-name">{t(deck.nameTerm)}</span>
           </span>
           <span className="wz-bp-line">{t(coverTermKey(deck.id) as DeskTermId)}</span>
@@ -181,7 +178,7 @@ export function BoardPresets({ decks, visual, onGuide, guideRef, onPick, onClose
   const visualCard = (v: VisualRow) => (
     <div className="wz-bp-item wz-visual-row" key={v.id}>
       <button type="button" className="wz-bp-card" data-visual-id={v.id} onClick={() => onPick(v)}>
-        <span className="wz-bp-head"><span className="wz-bp-name wz-visual-name">{t(v.nameTerm)}</span></span>
+        <span className="wz-bp-head"><CardMap shape={visualMap(v, t)} /><span className="wz-bp-name wz-visual-name">{t(v.nameTerm)}</span></span>
         <span className="wz-bp-line">{t(v.note.line)}</span>
         <span className="wz-bp-makes wz-visual-makes">{t(v.makesTerm)}</span>
       </button>

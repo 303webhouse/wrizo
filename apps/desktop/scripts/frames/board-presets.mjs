@@ -29,7 +29,26 @@ const screen = (name, { door, search, room = 'night', wide = false } = {}) => as
   await say(app, name);
 };
 
+// every card's map side by side, with its name, in the theme's own colours (gathered from the live panel)
+const sheet = async (app) => {
+  await app.evalJs("(() => { if (!(JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]')).some((e) => e.id === 'bpf-a')) { for (const [id, text] of [['bpf-a', 'One'], ['bpf-b', 'Two']]) window.wrizoCreateJournalPage({ id, text, createdAt: '2026-04-01T00:00:00.000Z', origin: 'loose', source: 'page' }); window.wrizoFlushNow(); } return true; })()");
+  await picker(app, 'night', false);
+  const all = [];
+  for (const d of ['story', 'script', 'paper', 'work', 'visual']) {
+    await press(app, `.wz-bp [data-door="${d}"]`);
+    await sleep(500);
+    all.push(...await app.evalJs("[...document.querySelectorAll('.wz-bp-card')].map((c) => [c.querySelector('.wz-bp-map').outerHTML, c.querySelector('.wz-bp-name').textContent])"));
+  }
+  await app.evalJs(`(() => { const ground = getComputedStyle(document.querySelector('.wz-bp-card')); const o = document.createElement('div'); o.className = 'bpf-sheet';
+    o.style.cssText = 'position:fixed;inset:0;z-index:5000;display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:min-content;gap:8px;padding:12px;background:' + ground.backgroundColor + ';color:' + ground.color + ';font:12px sans-serif';
+    for (const [svg, name] of ${JSON.stringify(all)}) { const c = document.createElement('div'); c.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:4px;border:1px solid rgba(128,128,128,.4);padding:8px 4px'; c.innerHTML = svg + '<span></span>'; c.querySelector('svg').style.cssText = 'width:128px;height:88px'; c.querySelector('span').textContent = name; o.appendChild(c); }
+    document.body.appendChild(o); return true; })()`);
+  await sleep(500);
+  console.log(`BOARD-PRESETS-FRAME sheet ${all.length} ${JSON.stringify(all.map((a) => a[1]))}`);
+};
+
 export default {
+  sheet,
   doors: screen('doors'),
   story: screen('story', { door: 'story' }),
   work: screen('work', { door: 'work' }),
