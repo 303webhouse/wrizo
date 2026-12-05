@@ -1,7 +1,8 @@
 // A BOARD TAKES THE ROOM IN MACHINA AND ARBOR AS IN FLUX (Nick, Dec 4, 7:40 pm: "I thought we already talked about making the Board take up most of the real estate
 // with the Front/Back menus opening in and over the Board"; Fable, 7:42 pm item 3; #139, live in Flux since L14). Read live on the redesign, with a real pointer, at
 // 1366x768, 1920x1080 and 2560x1440:
-//   W  the Board takes the screen: within 24 px of the rail on the left, 32 to 48 px from the window's edge on the right
+//   W  the Board takes the screen: within 24 px of the rail on the left (on Arbor's diamonds, of the names that stand beside it, and never under them), 32 to 48 px from
+//      the window's edge on the right
 //   B  opening either menu moves and resizes nothing of the Board, nor any card on it
 //   A  the menu lies over the Board: the Front's left edge is the Board's left edge, the Back's right edge the Board's right edge
 //   T  closed, the opening tab stands outside the Board; open, the closing tab stands on the menu's inner side, and a real pointer reaches it
@@ -32,6 +33,7 @@ const PROBE = `(() => {
   const strip = q('.desk-frame-strip');
   return { theme: document.documentElement.getAttribute('data-theme'), room: document.documentElement.getAttribute('data-arbor2-room'), frontOpen, backOpen,
     vw: document.documentElement.clientWidth, vh: window.innerHeight, rail: strip ? strip.getBoundingClientRect().right : 0,
+    names: Math.max(0, ...[...document.querySelectorAll('.desk-frame-strip [data-pergola] .wz-strip-label')].map((l) => l.getBoundingClientRect()).filter((r) => r.width > 2).map((r) => r.right)),
     board: box(q('.board-canvas-wrap')), cards: [...document.querySelectorAll('.board-canvas .board-box')].map(box),
     front: frontOpen ? box(q('.wz-sliver-panel')) : null, frontGrip: box(q('.wz-sliver-grip')), frontGripReach: reach(q('.wz-sliver-grip')),
     back: backOpen ? box(q('.wz-tutor-panel')) : null, backGrip: box(q('.wz-tutor-grip')), backGripReach: reach(q('.wz-tutor-grip')),
@@ -74,7 +76,7 @@ await withHarness(async (app) => {
       ok(`${at} the Board is up, menus shut, wearing ${theme}${theme === 'plateau' ? ' by day' : ''}`, rest.theme === theme && (theme !== 'plateau' || rest.room === 'day') && !!rest.board && rest.cards.length >= 2 && !rest.frontOpen && !rest.backOpen, rest);
       if (!rest.board) continue;
       await shot(`${theme}-${w}-shut`);
-      ok(`${at} W the Board takes the screen: the rail on one side, 32 to 48 px of the window on the other`, rest.board[0] - rest.rail <= 24 && rest.board[0] >= rest.rail && rest.vw - rest.board[2] >= 32 && rest.vw - rest.board[2] <= 48, { board: rest.board, rail: rest.rail, vw: rest.vw });
+      ok(`${at} W the Board takes the screen: the rail on one side, 32 to 48 px of the window on the other`, rest.board[0] - Math.max(rest.rail, rest.names) <= 24 && rest.board[0] >= Math.max(rest.rail, rest.names) && rest.vw - rest.board[2] >= 32 && rest.vw - rest.board[2] <= 48, { board: rest.board, rail: rest.rail, names: rest.names, vw: rest.vw });
       for (const side of ['front', 'back']) {
         const grip = side === 'front' ? '.wz-sliver-grip' : '.wz-tutor-grip';
         const closed = rest[`${side}Grip`];
