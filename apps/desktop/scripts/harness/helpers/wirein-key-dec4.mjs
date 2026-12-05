@@ -69,6 +69,7 @@ export const TAKE = {
   vignette: { css: 'html body::after{ box-shadow:none !important; }', read: "getComputedStyle(document.body, '::after').boxShadow", gone: ['none'] },
   grain: { css: 'html body::before{ display:none !important; }', read: "getComputedStyle(document.body, '::before').display", gone: ['none'] },
   caretglow: { css: 'html .flux-block-caret{ box-shadow:none !important; }', read: st('.flux-block-caret', 'boxShadow'), gone: ['none', 'absent'] },
+  ground: { css: 'html .flux3-corridor{ background:transparent !important; }', read: st('.flux3-corridor', 'backgroundColor'), gone: ['rgba(0, 0, 0, 0)'] },
   allcss: { css: 'html .flux3-corridor{ display:none !important; }', js: "document.documentElement.removeAttribute('data-flux3-jacked'); null", read: "String(document.documentElement.hasAttribute('data-flux3-jacked'))", gone: ['false'] },
 };
 
