@@ -195,6 +195,8 @@ await withHarness(async (app) => {
   await go('machina', '#/page/vr-used', '.board-canvas');
   const before = (await stored()).find((e) => e.id === 'vr-used');
   await press('.wz-sliver-grip', 900);
+  // SUPERSEDED (Fable, Dec 4, 5:41 pm: the last old names read Presets, Guide and Card): the line as it stood, verbatim:
+  // const door = await run(app, "const b = [...document.querySelectorAll('.wz-sliver-item-btn')].find((x) => x.textContent.trim() === 'From a deck…'); if (b) b.setAttribute('data-vp-door', ''); return !!b;");
   const door = await run(app, "const b = [...document.querySelectorAll('.wz-sliver-item-btn')].find((x) => /^From a (deck|Preset)…$/.test(x.textContent.trim())); if (b) b.setAttribute('data-vp-door', ''); return !!b;");
   await press('[data-vp-door]', 900);
   //>await press('[data-visual-group] [data-visual-id="visual-thumbnail"]', 700);
@@ -234,6 +236,8 @@ await withHarness(async (app) => {
 
   // ---- N1: the new-project door ----
   await go('machina', '#/project/new', 'input, button');
+  // SUPERSEDED (Fable, Dec 4, 5:41 pm: the last old names read Presets, Guide and Card): the line as it stood, verbatim:
+  // const opener = await run(app, "const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === 'Start from a deck…'); if (b) b.setAttribute('data-vp-new', ''); return !!b;");
   // PARKED (PRESETS-B, Dec 4: the decks stand behind doors). The former lines, verbatim:
   //>const opener = await run(app, "const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === 'Start from a deck…'); if (b) b.setAttribute('data-vp-new', ''); return !!b;");
   //>await press('[data-vp-new]', 900);

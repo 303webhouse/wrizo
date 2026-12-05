@@ -86,7 +86,7 @@ export function rackReadout(name: string, pluralWord: string): string {
 export const HINTS = {
   prose: 'TYPE — THE CHROME RECEDES ▪ PASTE MEETS THE FIREWALL',
   wireIn: 'FORWARD ONLY — NO WAY BACK ▪ PASTE MEETS THE FIREWALL',
-  board: oneWordsFor('flux') ? 'DRAG A NODE ▪ DRAG ITS SOURCE TO CONNECT' : 'DRAG A NODE ▪ DRAG ITS INPUT TO CONNECT',   // the knob's word is Sources' (Fable, Nov 30)
+  board: oneWordsFor('flux') ? 'DRAG A CARD ▪ DRAG ITS SOURCE TO CONNECT' : 'DRAG A NODE ▪ DRAG ITS INPUT TO CONNECT',   // the knob's word is Sources' (Fable, Nov 30)
 } as const;
 
 export type HintSurface = 'prose' | 'wireIn' | 'board';
