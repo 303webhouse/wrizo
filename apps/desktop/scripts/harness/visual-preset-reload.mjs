@@ -75,7 +75,9 @@ await withHarness(async (app) => {
   };
   const deckDoor = async () => {
     await press('.wz-sliver-grip', 900);
-    await run(app, "const b = [...document.querySelectorAll('.wz-sliver-item-btn')].find((x) => /^From a (deck|Preset)…$/.test(x.textContent.trim())); if (b) b.setAttribute('data-vl-door', ''); return !!b;");
+    // SUPERSEDED (Fable, Dec 4, 5:41 pm: the last old names read Presets, Guide and Card): the line as it stood, verbatim:
+    // await run(app, "const b = [...document.querySelectorAll('.wz-sliver-item-btn')].find((x) => x.textContent.trim() === 'From a deck…'); if (b) b.setAttribute('data-vl-door', ''); return !!b;");
+    await run(app, "const b = [...document.querySelectorAll('.wz-sliver-item-btn')].find((x) => x.textContent.trim() === 'From a Preset…'); if (b) b.setAttribute('data-vl-door', ''); return !!b;");
     await press('[data-vl-door]', 900);
     await press('.deck-wizard-dialog [data-door="visual"]', 500);   // PRESETS-B, Dec 4: the four stand behind the Visual door
   };

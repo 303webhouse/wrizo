@@ -156,7 +156,9 @@ try { await withHarness(async (app) => {
     await ev("(() => { const st = document.createElement('style'); st.id = 'foot-mutant'; st.textContent = '.flux-board-frame .flux-readout-hint{ display:none !important; }'; document.head.appendChild(st); })()");
     const hidden = await ev(LINE);
     await ev("document.getElementById('foot-mutant')?.remove()");
-    ok(`BOARD [${w}] a Board keeps its own line, seen on its frame (and not found once a rule hides it)`, found.length === 1 && /^drag a node ▪ drag its (source|input) to connect$/i.test(found[0]) && hidden.length === 0, { found, hidden });
+    // SUPERSEDED (Fable, Dec 4, 5:41 pm: the last old names read Presets, Guide and Card): as it stood, verbatim:
+    // ok(`BOARD [${w}] a Board keeps its own line, seen on its frame (and not found once a rule hides it)`, found.length === 1 && /^drag a node ▪ drag its (source|input) to connect$/i.test(found[0]) && hidden.length === 0, { found, hidden });
+    ok(`BOARD [${w}] a Board keeps its own line, seen on its frame (and not found once a rule hides it)`, found.length === 1 && /^drag a card ▪ drag its (source|input) to connect$/i.test(found[0]) && hidden.length === 0, { found, hidden });
   }
 }); } catch (e) { console.log('HARNESS ERROR', (e && e.stack) || e); checks.push({ name: 'HARNESS', pass: false, detail: String((e && e.message) || e) }); }
 
