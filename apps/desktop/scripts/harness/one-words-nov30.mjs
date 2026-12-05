@@ -1,7 +1,7 @@
 // ONE SET OF WORDS, AND WORKSHOP (POLISH; Nick, Nov 30 2:05 and 2:15 pm; claude/nov30-review-plan.md sections 1.1 and 2; Fable's order of Nov 30 2:15 pm).
 // Read live in each theme (Arbor, Flux, Machina) on the redesign as it ships (?reorg=1), at 1366 x 768, on the second Section of a two-Section Page.
 //
-//   RAIL   the rail's places read, top to bottom, Pages · Projects · Boards · Journal · Shelf · Trash, and its foot Themes · Settings
+//   RAIL   the rail's places read, top to bottom, Projects · Pages · Boards · Journal · Shelf · Trash, and its foot Themes · Settings
 //   MODES  the writing modes read Free Write · Draft · Revise · Workshop · Publish, then the Boards switch last
 //   CRUMB  the breadcrumb reads Project / Page / Section n of N
 //   FRONT  the Front menu's tabs read Text · Ink · Sections (Draft has its Ink tab). Read from the menu's anchor: Arbor draws its folder tabs there, outside the drawer's box
@@ -27,7 +27,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const THEMES = [['plateau', 'Arbor'], ['flux', 'Flux'], ['machina', 'Machina']];
 
-const RAIL = ['Pages', 'Projects', 'Boards', 'Journal', 'Shelf', 'Trash'];
+// PARKED (Nick, Dec 4: the rail reads Projects, Pages, Boards, a break, Journal, Shelf, Trash in every theme; Fable, 7:42 pm). The line, verbatim:
+//  const RAIL = ['Pages', 'Projects', 'Boards', 'Journal', 'Shelf', 'Trash'];
+const RAIL = ['Projects', 'Pages', 'Boards', 'Journal', 'Shelf', 'Trash'];
 const FOOT = ['Themes', 'Settings'];
 const MODES = ['Free Write', 'Draft', 'Revise', 'Workshop', 'Publish'];
 

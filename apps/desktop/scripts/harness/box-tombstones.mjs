@@ -244,6 +244,9 @@ const RAW_BASELINE = {
   // PARKED 2026-12-03 (FIX C11: the first Page's honey fill is no longer saved, so one read and one write of `boxes` are gone). The entry as it stood, verbatim:
   // 'reorg/railSaved.ts': 21,          // 20, then +1 Dec 1: boxFactsOf, one box's facts for Box settings (its pin may be set to show something else than a picture). the rail record's `boxes` map: its shape check, canonical form, merge, the box acts, the picture queue and the round (18, then +2 with pins for Pages and Boards, Nov 30: the once-only first Page's box read and written)
   'reorg/railSaved.ts': 19,          // 21 less 2 (C11, Dec 2): the once-only first Page's box is neither read nor written
+  // the Preset cards' small maps (PRESETS-B, Dec 4; T11 added after L49's pair, Fable, Dec 4, 9:17 pm): `boxes` here is the dealt result of a deck run in memory (`made.boxes`)
+  // and the drawing's own list of rectangles (`card.boxes`, `shape.boxes`). None of the four reads a stored Board, so there is no tombstone to skip.
+  'components/CardMap.tsx': 4,
 };
 
 const base = await load();

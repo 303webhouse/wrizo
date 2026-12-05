@@ -221,7 +221,9 @@ async function suite(M, mk = () => load()) {
   // keep('RO6', M.hintFor && M.hintFor('board') === null && M.hintFor('nope') === null && Object.keys(H).sort().join() === 'prose,wireIn', 'a board hint lands with the Inputs work after step 3; no other string can be shown');
   // ---- PARKED - SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: the knob's word is Sources'): the original, verbatim, no longer runs; its successor follows.
   // keep('RO6b', M.hintFor && M.hintFor('board') === 'DRAG A NODE ▪ DRAG ITS INPUT TO CONNECT' && M.HINTS.board === M.hintFor('board') && M.hintFor('nope') === null && Object.keys(H).sort().join() === 'board,prose,wireIn', 'the board hint is the landed string; no other string can be shown');
-  keep('RO6c', M.hintFor && M.hintFor('board') === 'DRAG A NODE ▪ DRAG ITS SOURCE TO CONNECT' && M.HINTS.board === M.hintFor('board') && M.hintFor('nope') === null && Object.keys(H).sort().join() === 'board,prose,wireIn', 'the board hint is the landed string; no other string can be shown');
+  // SUPERSEDED (Fable, Dec 4, 5:41 pm: the last old names read Presets, Guide and Card): the line as it stood, verbatim:
+  // keep('RO6c', M.hintFor && M.hintFor('board') === 'DRAG A NODE ▪ DRAG ITS SOURCE TO CONNECT' && M.HINTS.board === M.hintFor('board') && M.hintFor('nope') === null && Object.keys(H).sort().join() === 'board,prose,wireIn', 'the board hint is the landed string; no other string can be shown');
+  keep('RO6d', M.hintFor && M.hintFor('board') === 'DRAG A CARD ▪ DRAG ITS SOURCE TO CONNECT' && M.HINTS.board === M.hintFor('board') && M.hintFor('nope') === null && Object.keys(H).sort().join() === 'board,prose,wireIn', 'the board hint is the landed string; no other string can be shown');
   keep('RO7', M.shouldAcquire && M.shouldAcquire(null, 'a') === true && M.shouldAcquire('a', 'a') === false && M.shouldAcquire('a', 'b') === true && M.shouldAcquire('a', null) === false, 'once per page open');
   keep('RO8', M.isDefaultRoot && M.isDefaultRoot({ id: 'top-drawer-u1', name: 'Top Drawer' }) === true && M.isDefaultRoot({ id: 'top-drawer-u1', name: 'The Late Ferry' }) === false && M.isDefaultRoot({ id: 'd2', name: 'Top Drawer' }) === false, 'Root only while the top drawer is still the default');
 
@@ -373,7 +375,9 @@ const SRC_MUT = [
   // ---- PARKED - SUPERSEDED (Nov 30, one set of words): RO6b and RO1 are parked, so these two mutants' red sets move to the successors RO6c and RO1b. Kept VERBATIM and no longer run:
   // { name: 'the board hint is replaced by the prose line', file: 'store/fluxReadouts.ts', find: /if \(surface === 'board'\) return HINTS\.board;/, to: "if (surface === 'board') return HINTS.prose;", red: ['RO6b'] },
   // { name: 'DOC loses its zero padding', file: 'store/fluxReadouts.ts', find: /pad\(n, 2\)/, to: 'String(n)', red: ['RO1'] },
-  { name: 'the board hint is replaced by the prose line [one-words successor]', file: 'store/fluxReadouts.ts', find: /if \(surface === 'board'\) return HINTS\.board;/, to: "if (surface === 'board') return HINTS.prose;", red: ['RO6c'] },
+  // SUPERSEDED (Fable, Dec 4, 5:41 pm: the last old names read Presets, Guide and Card): RO6c is parked, so this mutant's red set moves to RO6d. As it stood, verbatim:
+  // { name: 'the board hint is replaced by the prose line [one-words successor]', file: 'store/fluxReadouts.ts', find: /if \(surface === 'board'\) return HINTS\.board;/, to: "if (surface === 'board') return HINTS.prose;", red: ['RO6c'] },
+  { name: 'the board hint is replaced by the prose line [one-words successor]', file: 'store/fluxReadouts.ts', find: /if \(surface === 'board'\) return HINTS\.board;/, to: "if (surface === 'board') return HINTS.prose;", red: ['RO6d'] },
   { name: 'DOC loses its zero padding [one-words successor]', file: 'store/fluxReadouts.ts', find: /pad\(n, 2\)/, to: 'String(n)', red: ['RO1b'] },
   { name: 'a coordinate is not clamped at 999', file: 'store/fluxReadouts.ts', find: /Math\.min\(999, /, to: 'Math.min(9999, ', red: ['RO3'] },
   { name: 'Root replaces a renamed top drawer', file: 'store/place.ts', find: /&& d\.name === DEFAULT_TOP_NAME/, to: '', red: ['RO8'] },
