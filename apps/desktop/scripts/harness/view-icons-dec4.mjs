@@ -60,7 +60,9 @@ await withHarness(async (app) => {
 
     await move(683, 600);
     const rest = await ev(STRIP);
-    const worded = theme === 'flux';
+    // SUPERSEDED (Nick, Dec 4: icons before words; Fable, 8:32 pm: Flux's Board views and Shelf acts become icons).  The line(s) as they stood, verbatim:
+    // const worded = theme === 'flux';
+    const worded = false;   // [successor] Flux draws icons too: the same STILL, NAME and PRESS hold in all three
     ok(`REST [${name}]: the strip shows ${worded ? 'its words' : 'icons only'}, each button reachable and named`, rest.length >= 4 && rest.every((b) => b.seen && !!b.name && (worded || !b.word)), rest);
     const other = rest.find((b) => !b.on && b.view !== 'stack');
     await move(other.cx, other.cy);
