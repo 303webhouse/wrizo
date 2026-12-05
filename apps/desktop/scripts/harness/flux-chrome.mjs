@@ -214,7 +214,7 @@ await withHarness(async (app) => {
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : '\n     ' + String(c.detail).slice(0, 1500)}`);
-const EXPECTED = 18;   // F1 to F17 and MUT-F2
+const EXPECTED = 20;   // F1 to F18, MUT-F2 and MUT-F18 (Dec 4). Was: const EXPECTED = 18;   // F1 to F17 and MUT-F2
 const pass = checks.length === EXPECTED && checks.every((c) => c.pass);
 console.log(pass ? `\nFLUX-CHROME VERIFY: PASS (${checks.length} checks)` : `\nFLUX-CHROME VERIFY: FAIL - ${checks.filter((c) => !c.pass).length}/${checks.length} failed${checks.length === EXPECTED ? '' : ` (expected ${EXPECTED} checks)`}`);
 process.exit(pass ? 0 : 1);
