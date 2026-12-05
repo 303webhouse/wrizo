@@ -7,7 +7,7 @@ import { requestDelete } from '../store/deleteGate';
 import { publishBoardSnapshot, registerBoardActions } from '../store/boardSelection';
 import { getResumeTarget } from '../store/resume';
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { DRAWER_MIN, useStandingHands } from '../store/menusDrawers';
+import { DRAWER_MIN, closeDrawer, useStandingHands } from '../store/menusDrawers';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { boardName, fullBoardName, plainLines } from '../store/entryText';
@@ -102,7 +102,7 @@ import { BoardInkBox, BoardPinBox, BoardTextBox } from './board/BoardBoxes';
 import { BoardCardPopup } from './board/BoardCardPopup';
 export { BoardCardPopup } from './board/BoardCardPopup';
 import { useBoardMeasure } from './board/useBoardMeasure';
-import { useBoardBox } from './board/useBoardBox';
+import { useBoardBox, clearOfMenu } from './board/useBoardBox';
 import { useBoardSave } from './board/useBoardSave';
 import { useBoardReflow } from './board/useBoardReflow';
 import { useRailLinkDrag } from './board/useRailLinkDrag';
@@ -707,7 +707,7 @@ export function BoardEditor({ id }: { id: string }) {
     const maxZ = boxesRef.current.reduce((m, b) => Math.max(m, b.z), 0);
     // W1 - ADDING FOLLOWS THE VIEW SHOWN: Open places a card at a position; Storyboard, Outline and the Walk append it to the order (`seq`, after the last).
     const placement = addPlacement(boardMode, boxesRef.current);
-    const box: Box = { id: generateId(), kind: 'text', x: 0.05, y, w: NEW_CARD_W, h: NEW_CARD_H, z: maxZ + 1, text: '', ...(placement.mode === 'append' ? { seq: placement.seq } : {}) };
+    const box: Box = { id: generateId(), kind: 'text', x: clearOfMenu(NEW_CARD_W), y, w: NEW_CARD_W, h: NEW_CARD_H, z: maxZ + 1, text: '', ...(placement.mode === 'append' ? { seq: placement.seq } : {}) };
     setBoxes(prev => [...prev, box]);
     setSelectedId(box.id);
     if (boardMode === 'walk') setWalkJumpId(box.id);
@@ -799,11 +799,14 @@ export function BoardEditor({ id }: { id: string }) {
     setBoardMode('open');
   };
 
+  // A DEAL LANDS AT THE BOARD'S LEFT, which the open Front menu covers on a Board whose menus open inward: the menu shuts, so she sees what she dealt
+  const showDealt = () => { if (document.querySelector('.desk-frame-stage--board[data-menus-inward]')) closeDrawer('tools'); };
   const onDeckDealt = (deck: DeckDefinition, answers: DeckAnswers) => {
     const visual = visualRowOf(deck.id);
-    if (visual) { arriveVisual(visual, answers); return; }
+    if (visual) { arriveVisual(visual, answers); showDealt(); return; }
     const result = materializeDeck(deck, answers, boxesRef.current);
     if (result.dealtIds.length === 0) return;   // W3: nothing dealt (the page step offers no empty deal; this is the belt)
+    showDealt();
     // W3 - From my pages: each dealt card is to be GRAFTED to its page through the ordinary Grafts path - queued here, made by the effect below once the cards are on a board whose row exists.
     pendingGraftsRef.current = [...pendingGraftsRef.current, ...result.grafts];
     // W1 - a Preset (an UNBORN board whose address carries a deck) is born a DECK: its home view is the Walk, written with the first cards in the one birth. A deal onto an EXISTING board never touches that board's view.
@@ -1739,7 +1742,8 @@ export function BoardEditor({ id }: { id: string }) {
   // VISUAL 2.1 - A SHEET (data B1): made below what is on the Board and opened at once; her notes are a text card locked to it by the group link (store/inkSheet.ts)
   const onNewSheet = (shape: SheetShape) => {
     const maxZ = boxesRef.current.reduce((m, b) => Math.max(m, b.z), 0);
-    const box = newSheet(shape, generateId(), maxBottom(boxesRef.current) + ADD_CARD_GAP, maxZ + 1);
+    const made = newSheet(shape, generateId(), maxBottom(boxesRef.current) + ADD_CARD_GAP, maxZ + 1);
+    const box = { ...made, x: clearOfMenu(made.w, made.x) };
     setBoxes(prev => [...prev, box]);
     setSelectedId(null);
     setPopupBoxId(box.id);
