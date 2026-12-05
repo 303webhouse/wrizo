@@ -97,7 +97,7 @@ await withHarness(async (app) => {
   await reset();
 
   // keyboard: the focus on the mode she is in is the script's (it opens the strip); the move to its neighbour is a real Tab
-  await app.evalJs(`document.querySelector(".desk-mode-strip > .desk-mode-tab")?.focus()`);
+  await app.evalJs(`document.querySelector(${JSON.stringify(CURRENT)})?.focus()`);   // a folded tab cannot take focus: only the one she is in can
   await sleep(400);
   await app.key('Tab'); await sleep(350);
   const kb = await app.evalJs(`(() => { ${WORD} const a = document.activeElement; return a && a.matches && a.matches('.desk-mode-tab') ? { word: wordOf(a), visible: a.matches(':focus-visible'), size: getComputedStyle(a).fontSize } : null; })()`);
