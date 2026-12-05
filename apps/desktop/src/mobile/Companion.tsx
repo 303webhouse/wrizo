@@ -16,7 +16,7 @@ import { liveBoxes } from '../store/boxTombstones';
 import { titleOfText } from '../reorg/backMenu/planOps';
 import { markdownToHtml, plainToHtml } from '../reorg/publishingHtml';
 import type { Box } from '../types';
-import { Icon, type IconName } from './icons';
+import { Icon, Sign, type IconName } from './icons';
 import { redrawPhoto, PHOTO_NAME, type Photo } from './photo';
 import { startFiles } from '../store/files';
 import { useFileUrl } from '../store/useFileUrl';
@@ -174,7 +174,7 @@ export function Companion(): ReactNode {
       {!bare && <nav className="mc-bar" aria-label="Wrizo">
         <div className="mc-slot">
           {here && door('desk', t('mobileDesk'), () => go('desk'))}
-          {openBoard && <button type="button" className="mc-door" data-add-card onClick={() => setAdding(openBoard)}><Icon name="addCard" /><span>{t('mobileAddCard')}</span></button>}
+          {openBoard && <button type="button" className="mc-door mc-tipped" data-tip-up data-add-card aria-label={t('mobileAddCard')} onClick={() => setAdding(openBoard)}><Sign icon="addCard" name={t('mobileAddCard')} /></button>}
         </div>
         <button type="button" className={here ? 'mc-plus mc-plus-big' : 'mc-plus'} aria-label={t('mobileAddName')} onClick={() => setSheet(true)}><Icon name="plus" size={here ? 40 : 36} stroke={2.4} /></button>
         <div className="mc-slot">{here && door('library', t('mobileLibrary'), () => go('library', 'docs'))}</div>
@@ -460,8 +460,8 @@ function Board({ t, words, route, waiting }: { t: T; words: Words; route: Extrac
       <Head t={t} title={boardName(b, words.untitled)} sub={[t('mobileBoard'), boardDocName(b.id)].filter(Boolean).join(' · ')}>
         <div className="mc-seg mc-showas" role="tablist" aria-label={t('mobileShowAs')}>
           <span className="mc-h2" aria-hidden="true">{t('mobileShowAs')}</span>
-          <button role="tab" type="button" aria-selected={route.as === 'wall'} className="mc-tab" data-as="wall" onClick={() => turn('board', b.id, 'wall')}>{t('mobileWall')}</button>
-          <button role="tab" type="button" aria-selected={route.as === 'list'} className="mc-tab" data-as="list" onClick={() => turn('board', b.id, 'list')}>{t('mobileList')}</button>
+          <button role="tab" type="button" aria-selected={route.as === 'wall'} className="mc-tab mc-tipped" data-as="wall" aria-label={t('mobileWall')} onClick={() => turn('board', b.id, 'wall')}><Sign icon="wall" name={t('mobileWall')} /></button>
+          <button role="tab" type="button" aria-selected={route.as === 'list'} className="mc-tab mc-tipped" data-as="list" aria-label={t('mobileList')} onClick={() => turn('board', b.id, 'list')}><Sign icon="list" name={t('mobileList')} /></button>
         </div>
       </Head>
       <div className="mc-body mc-boardroom">
@@ -550,7 +550,7 @@ function AddSheet({ t, words, defaultBoard, defaultDoc, onSketch, onClose, onSen
         <div className="mc-sheet-top">
           <label className="mc-label" htmlFor="mc-note">{t('mobileNote')}</label>
           {/* only while the note is empty: leaving for the pad never drops words she typed */}
-          {onSketch && !title && !text && !photo && <button type="button" className="mc-btn mc-sketch-door" data-sketch onClick={onSketch}>{t('mobileSketch')}</button>}
+          {onSketch && !title && !text && !photo && <button type="button" className="mc-btn mc-iconbtn mc-sketch-door mc-tipped" data-sketch aria-label={t('mobileSketch')} onClick={onSketch}><Sign icon="write" name={t('mobileSketch')} /></button>}
           <button type="button" className="mc-ib" data-sheet-back aria-label={t('mobileClose')} onClick={onClose}><Icon name="x" /></button>
         </div>
         <div className="mc-sheet-scroll">
@@ -560,7 +560,7 @@ function AddSheet({ t, words, defaultBoard, defaultDoc, onSketch, onClose, onSen
           <input ref={picker} type="file" accept="image/*" data-photo-input hidden onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; void picked(file); }} />
           {photo
             ? <div className="mc-photo"><img data-photo-preview src={photo.url} alt={t('mobilePhoto')} /><button type="button" className="mc-btn" data-photo-remove onClick={() => setPhoto(null)}>{t('mobileRemovePhoto')}</button></div>
-            : <button type="button" className="mc-btn mc-photo-door" data-photo onClick={() => picker.current?.click()}>{t('mobileAddPhoto')}</button>}
+            : <button type="button" className="mc-btn mc-iconbtn mc-photo-door mc-tipped" data-photo aria-label={t('mobileAddPhoto')} onClick={() => picker.current?.click()}><Sign icon="camera" name={t('mobileAddPhoto')} /></button>}
           {photoSays && <p role="alert">{t(photoSays)}</p>}
           <div className="mc-h2">{t('mobileSendTo')}</div>
           <button type="button" className="mc-dest" data-change aria-expanded={choosing} onClick={() => { setInDoc(null); setChoosing((c) => !c); }}>

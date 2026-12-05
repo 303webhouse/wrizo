@@ -236,7 +236,10 @@ try {
     // ok('LOOK a Board is a light wall of white cards under its name and Doc', board?.room === 'rgb(243, 244, 245)' && board.card === 'rgb(255, 255, 255)' && board.rule === '4px' && board.sub === 'Canvas · The Salt Road', JSON.stringify(board));
     ok('LOOK a Board is a light wall of white cards under its name and Page', board?.room === 'rgb(243, 244, 245)' && board.card === 'rgb(255, 255, 255)' && board.rule === '4px' && board.sub === 'Board · The Salt Road', JSON.stringify(board));
     const boardDoors = await doors();
-    ok('LOOK Add Card is in the bottom row, with a word and an icon', boardDoors.length === 1 && boardDoors[0].word === 'Add Card' && boardDoors[0].icon && (await js("!!document.querySelector('.mc-bar [data-add-card]')")), JSON.stringify(boardDoors));
+    // PARKED 2026-12-04 (Fable, Dec 4, 8:32 pm: "Wall · List, Sketch, Add Photo (a camera), Add Card as its icon alone, Undo in Sketch"). The line as it stood, verbatim; live successor follows:
+    // ok('LOOK Add Card is in the bottom row, with a word and an icon', boardDoors.length === 1 && boardDoors[0].word === 'Add Card' && boardDoors[0].icon && (await js("!!document.querySelector('.mc-bar [data-add-card]')")), JSON.stringify(boardDoors));
+    const addSign = await js("(() => { const e = document.querySelector('.mc-bar [data-add-card]'); return e ? { shown: e.innerText.trim(), name: e.getAttribute('aria-label') } : null; })()");
+    ok('LOOK Add Card is in the bottom row, its icon alone, named to a screen reader', boardDoors.length === 1 && boardDoors[0].icon && addSign?.shown === '' && addSign.name === 'Add Card', JSON.stringify({ boardDoors, addSign }));
     await goto('#/desk'); await click('.mc-plus'); fills.push(...(await filled()));
     const sheetLook = [await css('.mc-sheet-in', ['backgroundColor']), await css('.mc-sheet [data-change]', ['borderTopColor', 'borderTopWidth']), await js("document.querySelector('.mc-sheet [data-sheet-back]')?.getAttribute('aria-label') ?? null")];
     ok('LOOK the + sheet: Send To is outlined in brass, and it closes by its X', sheetLook[0]?.backgroundColor === 'rgb(28, 34, 39)' && sheetLook[1]?.borderTopColor === BRASS && sheetLook[1].borderTopWidth === '2px' && sheetLook[2] === 'Close', JSON.stringify(sheetLook));
@@ -480,17 +483,23 @@ try {
       await size(390, 844); await room('dark'); await reload(); await goto('#/desk'); await sleep(1200);
       await press('.mc-plus');
       const door = await js("(() => { const d = document.querySelector('[data-sketch]'); if (!d) return null; const b = d.getBoundingClientRect(); return { word: d.textContent.trim(), w: Math.round(b.width), h: Math.round(b.height) }; })()");
+      const doorSign = await js("(() => { const e = document.querySelector('[data-sketch]'); return e ? { shown: e.innerText.trim(), name: e.getAttribute('aria-label') } : null; })()");
       // the sheet with its new button, at both widths
       problems.length = 0;
       if (door) { await look('22-add-sketch', '390x844', 'dark'); await size(360, 800); await look('22-add-sketch', '360x800'); await size(390, 844); }
       const crowded = problems.join(' ; ');
       if (door) await type('a few words');
       const gone = !!door && await js("!document.querySelector('[data-sketch]')");
-      ok(NAMES.door, !!door && door.word === 'Sketch' && door.h >= 48 && door.w >= 48 && gone && !crowded, JSON.stringify({ door, gone, crowded }));
+      // PARKED 2026-12-04 (Fable, Dec 4, 8:32 pm: "Wall · List, Sketch, Add Photo (a camera), Add Card as its icon alone, Undo in Sketch"). The line as it stood, verbatim; live successor follows:
+      // ok(NAMES.door, !!door && door.word === 'Sketch' && door.h >= 48 && door.w >= 48 && gone && !crowded, JSON.stringify({ door, gone, crowded }));
+      ok(NAMES.door, !!door && doorSign?.shown === '' && doorSign.name === 'Sketch' && door.h >= 48 && door.w >= 48 && gone && !crowded, JSON.stringify({ door, doorSign, gone, crowded }));
       if (door) await press('[data-sheet-back]');
       if (door && await openPad()) {
         const bare = await js("(() => ({ bar: !!document.querySelector('.mc-bar'), back: !!document.querySelector('.mc-head .mc-back'), undo: document.querySelector('[data-undo]')?.textContent.trim(), undoOff: !!document.querySelector('[data-undo]')?.disabled, done: document.querySelector('[data-done]')?.textContent.trim(), name: document.querySelector('.mc-head .mc-h')?.textContent, sub: document.querySelector('.mc-head .mc-sub')?.textContent, scroll: getComputedStyle(document.querySelector('canvas[data-sketch-page]')).touchAction }))()");
-        ok(NAMES.bare, !bare.bar && bare.back && bare.undo === 'Undo' && bare.undoOff && bare.done === 'Done' && bare.name === 'Sketch' && bare.sub === 'Journal' && bare.scroll === 'none', JSON.stringify(bare));
+        // PARKED 2026-12-04 (Fable, Dec 4, 8:32 pm: "Wall · List, Sketch, Add Photo (a camera), Add Card as its icon alone, Undo in Sketch"). The line as it stood, verbatim; live successor follows:
+        // ok(NAMES.bare, !bare.bar && bare.back && bare.undo === 'Undo' && bare.undoOff && bare.done === 'Done' && bare.name === 'Sketch' && bare.sub === 'Journal' && bare.scroll === 'none', JSON.stringify(bare));
+        const undoSign = await js("(() => { const e = document.querySelector('[data-undo]'); return e ? { shown: e.innerText.trim(), name: e.getAttribute('aria-label') } : null; })()");
+        ok(NAMES.bare, !bare.bar && bare.back && undoSign?.shown === '' && undoSign.name === 'Undo' && bare.undoOff && bare.done === 'Done' && bare.name === 'Sketch' && bare.sub === 'Journal' && bare.scroll === 'none', JSON.stringify({ ...bare, undoSign }));
         problems.length = 0;
         const before = drawings().length;
         await stroke([0.1, 0.1], [0.9, 0.1]); await stroke([0.2, 0.3], [0.2, 0.8]);
@@ -706,6 +715,7 @@ if (process.env.HARNESS_PARKED === '1') {
   pok("PARKED (was \"LOOK dark: Machina's blue-black room and bars\" and the rest of LOOK, run with Arbor chosen) — SUPERSEDED (Fable, Dec 1, 8:55 pm: the Arbor and Flux dress; Nick, Dec 3: follow my desk); live successor: the same names, run with Machina chosen", green("LOOK dark: Machina's blue-black room and bars") && green('LOOK the light room: a light room between the same dark bars'));
   pok("PARKED (was \"OUT nothing of it ever reached the account\") — SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page); live successor: OUT nothing of it ever reached the account, as a Page or a Card", green("OUT nothing of it ever reached the account, as a Page or a Card"));
   pok("PARKED (was \"OUT another account signing in wipes what waited under hers, and never sends it\") — SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page); live successor: OUT another account signing in wipes what waited under hers, and never sends it anywhere", green("OUT another account signing in wipes what waited under hers, and never sends it anywhere"));
+  pok('PARKED (was "LOOK Add Card is in the bottom row, with a word and an icon") — SUPERSEDED (Fable, Dec 4, 8:32 pm: Add Card as its icon alone); live successor: LOOK Add Card is in the bottom row, its icon alone, named to a screen reader', green('LOOK Add Card is in the bottom row, its icon alone, named to a screen reader'));
 }
 
 const all = checks.concat(parkedChecks);

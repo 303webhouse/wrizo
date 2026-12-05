@@ -212,7 +212,10 @@ try {
     const door = await js("(() => { const d = document.querySelector('button[data-photo]'); const i = document.querySelector('input[data-photo-input]'); if (!d || !i) return null; window.__asked = 0; i.addEventListener('click', () => { window.__asked += 1; }); const b = d.getBoundingClientRect(); return { word: d.textContent.trim(), w: Math.round(b.width), h: Math.round(b.height), accept: i.accept }; })()");
     if (door) await press('button[data-photo]');
     const asked = door ? await js('window.__asked') : 0;
-    ok('door', !!door && door.word === 'Add Photo' && door.h >= 48 && door.w >= 48 && door.accept === 'image/*' && asked === 1, { door, asked });
+    // PARKED 2026-12-04 (Fable, Dec 4, 8:32 pm: "Wall · List, Sketch, Add Photo (a camera), Add Card as its icon alone, Undo in Sketch"). The line as it stood, verbatim; live successor follows:
+    // ok('door', !!door && door.word === 'Add Photo' && door.h >= 48 && door.w >= 48 && door.accept === 'image/*' && asked === 1, { door, asked });
+    const doorSign = door ? await js("(() => { const e = document.querySelector('button[data-photo]'); return e ? { shown: e.innerText.trim(), name: e.getAttribute('aria-label') } : null; })()") : null;
+    ok('door', !!door && doorSign?.shown === '' && doorSign.name === 'Add Photo' && door.h >= 48 && door.w >= 48 && door.accept === 'image/*' && asked === 1, { door, doorSign, asked });
     if (!door) return;   // nothing further can be tried: every other check stays "not reached"
 
     await choose(pictures.jpg);

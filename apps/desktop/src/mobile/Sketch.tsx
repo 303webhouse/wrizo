@@ -6,7 +6,7 @@ import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 import type { DeskTermId } from '../store/deskLexicon';
 import { renderStroke } from '../store/ink';
 import type { Stroke, StrokePoint } from '../types';
-import { Icon } from './icons';
+import { Icon, Sign } from './icons';
 import { openPage } from './sendNote';
 
 /** Paint the strokes into the canvas at its own size, in the page's own ink; a colour she picked herself (hex) stays hers. The desk's named inks are not defined on the phone. `top` shifts a drawing that starts above the page. */
@@ -79,7 +79,7 @@ export function Sketch({ t, place, onLeave }: { t: (term: DeskTermId) => string;
         <div className="mc-top">
           <button type="button" className="mc-back mc-ib" aria-label={t('mobileBack')} onClick={leave}><Icon name="back" /></button>
           <div className="mc-ttl"><h1 className="mc-h">{t('mobileSketch')}</h1><span className="mc-sub">{place}</span></div>
-          <button type="button" className="mc-btn mc-undo" data-undo disabled={count === 0} onClick={() => commit(strokes.current.slice(0, -1))}>{t('mobileUndo')}</button>
+          <button type="button" className="mc-btn mc-iconbtn mc-undo mc-tipped" data-undo aria-label={t('mobileUndo')} disabled={count === 0} onClick={() => commit(strokes.current.slice(0, -1))}><Sign icon="undo" name={t('mobileUndo')} /></button>
           <button type="button" className="mc-btn mc-done" data-done onClick={leave}>{t('mobileDone')}</button>
         </div>
       </header>
