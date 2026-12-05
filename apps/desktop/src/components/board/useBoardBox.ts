@@ -3,6 +3,20 @@ import { useStandingHands, menusOpenInward, DRAWER_MIN } from '../../store/menus
 import { onePanelAt } from '../../store/pageScale';
 import { useTheme } from '../../store/theme';
 import { isArbor2 } from '../../arbor2/flag';
+import { useRailNames } from '../../reorg/railNames';
+
+// ON ARBOR'S DIAMONDS THE RAIL'S NAMES STAND BESIDE IT, past its own box (36-arbor-diamonds.css: a column --dia-x past each diamond's middle, 132 px at most): a Board that takes the room starts after them.
+// Read from where a name WOULD stand, not from where it is painted, so the Board does not move when the names step aside for an open menu. With Rail names off, or in a window of 1180 or less, there are none.
+function namesRight(): number {
+  const rail = document.querySelector('.desk-frame-strip [data-pergola]');
+  if (!rail || rail.getAttribute('data-rail-names') === 'off' || window.innerWidth <= 1180) return 0;
+  return Math.max(0, ...Array.from(rail.querySelectorAll<HTMLElement>('.wz-strip-item > .wz-strip-label'), (label) => {
+    const item = label.parentElement as HTMLElement;
+    const r = item.getBoundingClientRect();
+    const past = parseFloat(getComputedStyle(item).getPropertyValue('--dia-x')) || 48;
+    return r.left + r.width / 2 + past + Math.min(label.scrollWidth, 132);
+  }));
+}
 
 export function useBoardBox({ wrapRef }: {
   wrapRef: MutableRefObject<HTMLDivElement | null>;
@@ -10,6 +24,7 @@ export function useBoardBox({ wrapRef }: {
   // drawers never cover a board's cards: the board area narrows to the room beside the open drawers while the canvas keeps its natural width (the board scrolls); the CSS reads --board-l / --board-r [BoardEditor §28]
   const hands = useStandingHands();
   const inward = menusOpenInward(useTheme(), 'board');
+  const railNames = useRailNames();
   const [boardBox, setBoardBox] = useState<{ l: number; w: number; r: number; natural: number } | null>(null);
   useLayoutEffect(() => {
     const stage = wrapRef.current?.closest('.desk-frame-stage') as HTMLElement | null;
@@ -38,7 +53,7 @@ export function useBoardBox({ wrapRef }: {
       if (inward) {
         // the Back's side keeps a wider lane, so its closed tab stands clear of the window's edge on a large screen (Nick, Dec 2, A11)
         const LANE = 20, BACK_LANE = 40;
-        const from = Math.max(strip?.right ?? 0, 0) + LANE, to = document.documentElement.clientWidth - BACK_LANE;
+        const from = Math.max(strip?.right ?? 0, namesRight(), 0) + LANE, to = document.documentElement.clientWidth - BACK_LANE;
         w = Math.max(240, to - from);
         box = { l: from - s.left, r: s.right - to, natural: w };
       }
@@ -66,6 +81,6 @@ export function useBoardBox({ wrapRef }: {
     }
     window.addEventListener('resize', apply);
     return () => { ro.disconnect(); cancelAnimationFrame(frame); window.removeEventListener('resize', apply); };
-  }, [hands.tools, hands.tutor, inward]);
+  }, [hands.tools, hands.tutor, inward, railNames]);
   return { boardBox };
 }
