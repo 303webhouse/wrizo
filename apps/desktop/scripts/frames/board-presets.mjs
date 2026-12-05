@@ -47,8 +47,25 @@ const sheet = async (app) => {
   console.log(`BOARD-PRESETS-FRAME sheet ${all.length} ${JSON.stringify(all.map((a) => a[1]))}`);
 };
 
+// the Guide as the panel's door opens it
+const guide = async (app) => { await picker(app, 'night', false); await press(app, '.wz-bp [data-door="guide"]'); await sleep(1200); await say(app, 'guide'); };
+// the Boards tab's Presets list, as it is today (not this panel: a later tip of its own)
+const boardsTab = async (app) => {
+  await app.evalJs("(() => { if (!(JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]')).some((e) => e.id === 'bpf-board')) { window.wrizoCreateJournalPage({ id: 'bpf-board', text: 'A Board', pageType: 'board', boxes: [], createdAt: '2026-04-01T00:00:00.000Z', origin: 'loose', source: 'page' }); window.wrizoFlushNow(); } location.hash = '#/'; return true; })()");
+  await sleep(300);
+  await app.evalJs("location.hash = '#/page/bpf-board'; null");
+  await app.waitFor("!!document.querySelector('.board-canvas')", { label: 'the Board', timeout: 20000 }).catch(() => {});
+  await sleep(900);
+  await press(app, '.wz-strip [data-category="plan"]');
+  await sleep(1500);
+  console.log(`BOARD-PRESETS-FRAME boards-tab ${JSON.stringify(await app.evalJs("(() => { const p = document.querySelector('.wz-sections[data-kind=boards]'); return p ? { heading: [...p.querySelectorAll('.wz-sections-heading')].map((h) => h.textContent), rows: p.querySelectorAll('.wz-sections-preset, [data-visual-id]').length } : null; })()"))}`);
+};
+
 export default {
   sheet,
+  guide,
+  'boards-tab': boardsTab,
+  'story-1280': async (app) => { await app.emulateDpr(1, 1280, 720); await screen('story-1280', { door: 'story' })(app); },
   doors: screen('doors'),
   story: screen('story', { door: 'story' }),
   work: screen('work', { door: 'work' }),
