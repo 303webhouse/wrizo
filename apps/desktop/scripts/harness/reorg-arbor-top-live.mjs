@@ -262,11 +262,14 @@ await withHarness(async (app) => {
   const vbox = (sel) => `(() => { const b = document.querySelector(${JSON.stringify(sel)}); if (!b) return null; const r = b.getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height), cx: Math.round(r.left + r.width / 2), cy: Math.round(r.top + r.height / 2) }; })()`;
   const chosenB = await app.evalJs(vbox(".reorg-top .show-as .show-as-btn[aria-pressed='true']"));
   if (chosenB) { await app.mouseMove(chosenB.cx, chosenB.cy); await sleep(900); }
-  const restViews = await app.evalJs("[...document.querySelectorAll('.reorg-top .show-as .show-as-btn')].filter((b) => b.getAttribute('aria-pressed') !== 'true').map((b) => { const w = b.querySelector('.show-as-word'); const r = (w || b).getBoundingClientRect(); return { view: b.getAttribute('data-view'), x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) }; })");
+  // PARKED (Nick, Dec 4: no word opens beside a view icon any more, so what is read at rest is the icon itself; same colour, same bar). The lines, verbatim:
+  //  const restViews = await app.evalJs("[...document.querySelectorAll('.reorg-top .show-as .show-as-btn')].filter((b) => b.getAttribute('aria-pressed') !== 'true').map((b) => { const w = b.querySelector('.show-as-word'); const r = (w || b).getBoundingClientRect(); return { view: b.getAttribute('data-view'), x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) }; })");
+  //  ok('T14 resting on the chosen view, every other view\'s word reads 4.5:1 or better on the bar as painted', t14(restPaint), restPaint);
+  const restViews = await app.evalJs("[...document.querySelectorAll('.reorg-top .show-as .show-as-btn')].filter((b) => b.getAttribute('aria-pressed') !== 'true').map((b) => { const r = (b.querySelector(':scope > svg') || b).getBoundingClientRect(); return { view: b.getAttribute('data-view'), x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) }; })");
   const restPaint = [];
   for (const v of restViews || []) restPaint.push({ view: v.view, ...(await paintedInk(app, v)) });
   const t14 = (list) => Array.isArray(list) && list.length >= 2 && list.every((p) => p.r >= 4.5);
-  ok('T14 resting on the chosen view, every other view\'s word reads 4.5:1 or better on the bar as painted', t14(restPaint), restPaint);
+  ok('T14 [successor] resting on the chosen view, every other view\'s icon reads 4.5:1 or better on the bar as painted', t14(restPaint), restPaint);
   // SUPERSEDED (Nov 22, Actions 45004333905 on 84cfdd44: the views read 8.44 there, so half their contrast is 4.72 and this mutant cleared 4.5 - a weak
   // mutant, not the product). The original, verbatim:
   // const halved = restPaint.map((p) => ({ ...p, r: 1 + (p.r - 1) / 2 }));
