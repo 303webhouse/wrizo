@@ -19,7 +19,7 @@ const J = (v) => JSON.stringify(v);
 const ID = 'fcr1';
 // the corner cursor: whether it is seen, what it is told to run, and what runs
 const CUR = `(() => { const c = document.querySelector('[data-flux-appmark] [data-flux-cursor]'); if (!c) return null;
-  let o = 1, shown = true; for (let n = c; n && n.nodeType === 1; n = n.parentNode) { const s = getComputedStyle(n); o *= parseFloat(s.opacity); if (s.display === 'none' || s.visibility === 'hidden' || n.getAttribute('display') === 'none') shown = false; }
+  let o = 1, shown = true; for (let n = c; n && n.nodeType === 1; n = n.parentNode) { const s = getComputedStyle(n); if (n !== c) o *= parseFloat(s.opacity); if (s.display === 'none' || s.visibility === 'hidden' || n.getAttribute('display') === 'none') shown = false; }   // its own opacity is the blink, not whether it is seen
   const s = getComputedStyle(c), r = c.getBoundingClientRect();
   return { own: s.opacity, seen: shown && o > 0.5 && r.width > 0 && r.height > 0, name: s.animationName, dur: s.animationDuration, running: c.getAnimations().filter((a) => a.playState === 'running').length, keys: !!c.closest('.flux5-mark[data-keys]') }; })()`;
 // how many times its own opacity changes in 2.1 s
