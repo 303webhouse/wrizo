@@ -2,7 +2,9 @@
 // room's sand is about 2:1, so a choice there is ink with the hand-stroked orange underline). A fresh device asks for Nomad in the day room (both read back from <html>), takes a Page, and every
 // gesture is real input, read from what is on screen:
 //   D1   the Front menu, Settings, Themes and the Back menu: no word anywhere in them is drawn orange.
-//   D2   the chosen Pages Kind, Margins and Page-turn sound say so with ink and the orange underline.
+// SUPERSEDED (POLISH, Dec 5; Fable, 3:07 pm: Page-turn sound is a switch, `89ea2761b`): the line as it stood, verbatim:
+// //   D2   the chosen Pages Kind, Margins and Page-turn sound say so with ink and the orange underline.
+//   D2   the chosen Pages Kind and Margins say so with ink and the orange underline; Page-turn sound is one switch that says on or off.
 //   G0   premise: a right-click on the bare ground right of her page is Nomad's (it opens the Back menu).
 //   G1   a right-click on bare space INSIDE the open Back menu is left to the browser.
 //   G2   and inside the open Front menu.
@@ -95,7 +97,14 @@ await withHarness(async (app) => {
   const toSettings = await press(".wz-strip-foot .wz-strip-item[data-category='settings']");
   await away();
   seen.settings = await app.evalJs(WORDS('.wz-cascade-panel'));
-  chosen.sound = await app.evalJs(CHOSEN(".wz-cascade-turnsound button[aria-pressed='true']"));
+  // SUPERSEDED (POLISH, Dec 5; Fable, 3:07 pm: the switch has no chosen chip to find): the line as it stood, verbatim:
+  // chosen.sound = await app.evalJs(CHOSEN(".wz-cascade-turnsound button[aria-pressed='true']"));
+  const SOUND = "[...document.querySelectorAll('.wz-cascade-turnsound [role=\"switch\"]')].filter((el) => el.getBoundingClientRect().width > 2).map((el) => ({ text: el.textContent.trim(), checked: el.getAttribute('aria-checked') }))";
+  chosen.sound = await app.evalJs(SOUND);
+  // the mutant: the same switch saying neither on nor off
+  await app.evalJs("(() => { const el = document.querySelector('.wz-cascade-turnsound [role=\"switch\"]'); if (el) { el.dataset.was = el.getAttribute('aria-checked'); el.removeAttribute('aria-checked'); } return null; })()");
+  const soundMutant = await app.evalJs(SOUND);
+  await app.evalJs("(() => { const el = document.querySelector('.wz-cascade-turnsound [role=\"switch\"]'); if (el) el.setAttribute('aria-checked', el.dataset.was); return null; })()");
   await reset();
 
   await press('.nomad-here');
@@ -107,7 +116,11 @@ await withHarness(async (app) => {
   const orange = Object.entries(seen).flatMap(([where, v]) => (v?.orange ?? []).map((w) => `${where}: ${w}`));
   ok('D1 by day no word in the Front menu, Settings, Themes or the Back menu is drawn orange', worn[0] === 'nomad' && worn[1] === 'light' && toSettings && toThemes && ['front', 'settings', 'themes', 'back'].every((k) => (seen[k]?.words ?? 0) >= 3) && orange.length === 0,
     JSON.stringify({ worn, words: Object.fromEntries(Object.entries(seen).map(([k, v]) => [k, v?.words])), orange }));
-  ok('D2 the chosen Pages Kind, Margins and Page-turn sound are ink with the orange underline', ['kind', 'margins', 'sound'].every((k) => (chosen[k]?.length ?? 0) >= 1 && chosen[k].every(inked)), JSON.stringify(chosen));
+  // SUPERSEDED (POLISH, Dec 5; Fable, 3:07 pm): the line as it stood, verbatim:
+  // ok('D2 the chosen Pages Kind, Margins and Page-turn sound are ink with the orange underline', ['kind', 'margins', 'sound'].every((k) => (chosen[k]?.length ?? 0) >= 1 && chosen[k].every(inked)), JSON.stringify(chosen));
+  const says = (m) => m?.length === 1 && /Page-turn sound/.test(m[0].text) && (m[0].checked === 'true' || m[0].checked === 'false');
+  ok('D2 [switch successor] the chosen Pages Kind and Margins are ink with the orange underline, and Page-turn sound is one switch that says on or off', ['kind', 'margins'].every((k) => (chosen[k]?.length ?? 0) >= 1 && chosen[k].every(inked)) && says(chosen.sound), JSON.stringify(chosen));
+  ok('D2 (mutant) a switch that says neither on nor off is caught', soundMutant?.length === 1 && !says(soundMutant), JSON.stringify(soundMutant));
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${c.detail}]`}`);
