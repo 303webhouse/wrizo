@@ -36,6 +36,13 @@ process.env.WS_REORG = '1';
 process.env.WS_FLUX3 = 'default';
 process.env.WS_PLACE = '1';
 const { withHarness } = await import('../runtime-verify.mjs');
+// the app's switch (Dec 5): pressed with a real pointer, and only if it does not already read as wanted; false when no pointer can reach it
+async function appSwitch(app, sel, on) {
+  const p = await app.evalJs(`(() => { const b = document.querySelector(${JSON.stringify(sel)}); if (!b || b.disabled || (b.getAttribute('aria-checked') === 'true') === ${on}) return null; b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; const h = document.elementFromPoint(x, y); return h && (h === b || b.contains(h)) ? { x, y } : null; })()`);
+  if (!p) return false;
+  await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y);
+  return true;
+}
 
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
@@ -366,12 +373,18 @@ await withHarness(async (app) => {
     await ev("document.querySelector('[data-reorg-rail] [data-category=\"settings\"]')?.click(); null");
     await sleep(600);
     if (!(await ev("!!document.querySelector('[data-reorg-default=\"progress\"]')"))) { await ev("document.querySelector('.wz-cascade-panel [data-defaults-fold]')?.click(); null"); await sleep(350); }
-    const READ = "(() => { const on = document.querySelector('[data-reorg-default=\"progress\"] [data-toggle=on]'), off = document.querySelector('[data-reorg-default=\"progress\"] [data-toggle=off]'); return on && off ? { on: on.getAttribute('aria-pressed'), off: off.getAttribute('aria-pressed'), stored: (JSON.parse(localStorage.getItem('wrizo-writing-settings') || '{}')).instrumentsOn } : null; })()";
+    // SUPERSEDED (Fable, Dec 4, 8:32 pm: every On - Off pair is the app's switch; Nick's rule, icons before words). As it stood, verbatim:
+//    const READ = "(() => { const on = document.querySelector('[data-reorg-default=\"progress\"] [data-toggle=on]'), off = document.querySelector('[data-reorg-default=\"progress\"] [data-toggle=off]'); return on && off ? { on: on.getAttribute('aria-pressed'), off: off.getAttribute('aria-pressed'), stored: (JSON.parse(localStorage.getItem('wrizo-writing-settings') || '{}')).instrumentsOn } : null; })()";
+    const READ = "(() => { const s = document.querySelector('[data-reorg-default=\"progress\"] [role=switch]'); return s ? { on: s.getAttribute('aria-checked'), off: String(s.getAttribute('aria-checked') !== 'true'), stored: (JSON.parse(localStorage.getItem('wrizo-writing-settings') || '{}')).instrumentsOn } : null; })()";
     const start = await ev(READ);
-    await ev("document.querySelector('[data-reorg-default=\"progress\"] [data-toggle=off]')?.click(); null");
+    // SUPERSEDED (Fable, Dec 4, 8:32 pm: every On - Off pair is the app's switch; Nick's rule, icons before words). As it stood, verbatim:
+//    await ev("document.querySelector('[data-reorg-default=\"progress\"] [data-toggle=off]')?.click(); null");
+    await appSwitch(app, '[data-reorg-default="progress"] [role="switch"]', false);
     await sleep(500);
     const off = await ev(READ);
-    await ev("document.querySelector('[data-reorg-default=\"progress\"] [data-toggle=on]')?.click(); null");
+    // SUPERSEDED (Fable, Dec 4, 8:32 pm: every On - Off pair is the app's switch; Nick's rule, icons before words). As it stood, verbatim:
+//    await ev("document.querySelector('[data-reorg-default=\"progress\"] [data-toggle=on]')?.click(); null");
+    await appSwitch(app, '[data-reorg-default="progress"] [role="switch"]', true);
     await sleep(500);
     const on = await ev(READ);
     ok('SL-PROGRESS DOCS\' Show the meter reports its state and writes the setting; no Typewriter toggle in TEXT', tw === 0 && !!off && off.off === 'true' && off.on === 'false' && off.stored === false && !!on && on.on === 'true' && on.off === 'false' && on.stored === true, { tw, start, off, on });

@@ -29,6 +29,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { withHarness } from '../runtime-verify.mjs';
+// the app's switch (Dec 5): pressed with a real pointer, and only if it does not already read as wanted; false when no pointer can reach it
+async function appSwitch(app, sel, on) {
+  const p = await app.evalJs(`(() => { const b = document.querySelector(${JSON.stringify(sel)}); if (!b || b.disabled || (b.getAttribute('aria-checked') === 'true') === ${on}) return null; b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; const h = document.elementFromPoint(x, y); return h && (h === b || b.contains(h)) ? { x, y } : null; })()`);
+  if (!p) return false;
+  await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y);
+  return true;
+}
 
 process.env.WS_PLACE = '1';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -184,14 +191,22 @@ await withHarness(async (app) => {
   await press(app, '[data-session-row="counts"] [data-pick="words"]');
   const goal2 = await app.evalJs(GOAL);
   ok('D6: what it counts (Words) is the stored goal\'s unit', !!goal2 && goal2.unit === 'words' && goal2.n === 300, goal2);
-  await press(app, '[data-session-row="timer"] [data-toggle="on"]');
+  // SUPERSEDED (Fable, Dec 4, 8:32 pm: every On - Off pair is the app's switch; Nick's rule, icons before words). As it stood, verbatim:
+//  await press(app, '[data-session-row="timer"] [data-toggle="on"]');
+  await appSwitch(app, '[data-session-row="timer"] [role="switch"]', true); await sleep(400);
   const t1 = await app.evalJs(SETTINGS);
-  await press(app, '[data-session-row="timer"] [data-toggle="off"]');
+  // SUPERSEDED (Fable, Dec 4, 8:32 pm: every On - Off pair is the app's switch; Nick's rule, icons before words). As it stood, verbatim:
+//  await press(app, '[data-session-row="timer"] [data-toggle="off"]');
+  await appSwitch(app, '[data-session-row="timer"] [role="switch"]', false); await sleep(400);
   const t2 = await app.evalJs(SETTINGS);
   ok('D7: the timer On, then Off, is the stored timer setting', !!t1 && t1.timer === true && !!t2 && t2.timer === false, { t1, t2 });
-  await press(app, '[data-session-row="progress"] [data-toggle="off"]');
+  // SUPERSEDED (Fable, Dec 4, 8:32 pm: every On - Off pair is the app's switch; Nick's rule, icons before words). As it stood, verbatim:
+//  await press(app, '[data-session-row="progress"] [data-toggle="off"]');
+  await appSwitch(app, '[data-session-row="progress"] [role="switch"]', false); await sleep(400);
   const p1 = await app.evalJs(SETTINGS);
-  await press(app, '[data-session-row="progress"] [data-toggle="on"]');
+  // SUPERSEDED (Fable, Dec 4, 8:32 pm: every On - Off pair is the app's switch; Nick's rule, icons before words). As it stood, verbatim:
+//  await press(app, '[data-session-row="progress"] [data-toggle="on"]');
+  await appSwitch(app, '[data-session-row="progress"] [role="switch"]', true); await sleep(400);
   const p2 = await app.evalJs(SETTINGS);
   ok('D8: progress Off, then On, is the stored Progress tracking setting', !!p1 && p1.instrumentsOn === false && !!p2 && p2.instrumentsOn === true && (await app.evalJs(WRITING)) === writing0, { p1, p2 });
 

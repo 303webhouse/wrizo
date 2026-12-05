@@ -318,6 +318,24 @@
   font-family:var(--font-ui); font-size:13px; color:var(--text-mid);
 }
 .wz-ctx-item:hover, .wz-ctx-item:focus-visible{ color:var(--text-hi); background:var(--ink-800); outline:none; }
+/* icons before words (Dec 5): one line of drawn choices, and the Section menu's four moves; each names itself in the rail's pop-up, which stands over the menu */
+.wz-ctx-picks{ display:flex; align-items:center; gap:6px; padding:6px 14px; }
+.wz-ctx-pick:not(.reorg-part-swatch){ min-width:28px; height:26px; padding:0 6px; background:none; border:1px solid var(--ink-border-strong); border-radius:0; cursor:pointer; font-family:var(--font-ui); font-size:14px; color:var(--text-hi); }
+.wz-ctx-pick[data-ctx-pick='bold']{ font-weight:700; }
+.wz-ctx-pick[data-ctx-pick='italic']{ font-style:italic; }
+.wz-ctx-pick[data-ctx-pick='underline']{ text-decoration:underline; }
+.wz-ctx-pick:hover, .wz-ctx-pick:focus-visible{ outline:1px solid var(--accent-rest); outline-offset:2px; }
+:root[data-theme] :is(.reorg-part-acts, .reorg-structure-moves) > button.reorg-part-move{ display:inline-flex; align-items:center; justify-content:center; width:24px; height:22px; }
+.reorg-structure-moves{ display:inline-flex; gap:12px; }
+/* the arrows and the indent marks, in each theme's line (as Sources' icons are drawn) */
+.wz-menu-mark{ display:block; fill:none; stroke:currentColor; stroke-width:1.25; stroke-linecap:square; stroke-linejoin:miter; }
+[data-theme='plateau'] .wz-menu-mark{ stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+[data-theme='flux'] .wz-menu-mark{ stroke-width:1.1; stroke-linecap:round; stroke-linejoin:round; filter:drop-shadow(0 0 2px currentColor); }
+/* every swatch in a menu wears a hairline in the menu's text colour, so a dark one is told from a dark ground; the one worn keeps its ring outside it */
+:root[data-theme] :is(.wz-ctx, .reorg-part-menu) .reorg-part-swatch{ box-shadow:0 0 0 1px var(--text-mid); }
+:root[data-theme] :is(.wz-ctx, .reorg-part-menu) .reorg-part-swatch.reorg-part-swatch[aria-pressed='true']{ outline-width:2px; outline-offset:2px; }
+:root[data-theme] .reorg-part-acts > button[data-part-act='join']{ flex-basis:100%; text-align:left; }
+:root[data-theme]:has(.wz-ctx) .wz-rail-tip.wz-ink-pop{ z-index:9001; }
 
 .wz-delete-scrim{ position:fixed; inset:0; z-index:9500; background:rgba(0,0,0,.5); display:flex; align-items:center; justify-content:center; }
 .wz-delete-dialog{ background:var(--desk-ground); border:1px solid var(--ink-border-strong); padding:20px 22px 16px; min-width:280px; }
@@ -354,6 +372,9 @@
 .wz-cascade-switch[aria-checked='true'] .wz-cascade-switch-track{ border-color:var(--choice); }
 .wz-cascade-switch[aria-checked='true'] .wz-cascade-switch-track i{ left:18px; background:var(--choice); }
 @media (prefers-reduced-motion: reduce){ .wz-cascade-switch-track i{ transition:none; } }
+/* the switch standing in a row of the menus (Session, Page Setup, Typewriter, Page-turn sound) takes the row's own type and colour and its whole width; greyed with its row */
+:root[data-theme] :is(.wz-reorg-default, .wz-page-setup-row, .wz-sliver-instruments-panel, .wz-cascade-turnsound) .wz-cascade-switch{ width:100%; min-height:24px; padding:2px 0; font:inherit; color:inherit; }
+:root[data-theme] .wz-cascade-switch:disabled{ opacity:.45; cursor:default; }
 
 /* CONNECTOR-B: the Grafts and Links list in the right drawer, the rail thumbnails' circles in connection mode, the drag ghost, and the viewport-level overlay the arm travels in (it must reach the rail, so it cannot live in the board canvas, which clips) [beginnings §16] */
 .wz-links-list{ list-style:none; margin:4px 0 0; padding:0; display:flex; flex-direction:column; gap:8px; }

@@ -750,7 +750,6 @@ export type DeskTermId =
   | 'splashWiringIn' | 'splashTagline' | 'splashDoorCompose' | 'splashDoorResume'
   // W4 (Help me choose) - the panel's chrome words and the questions' answers (labels + hints) and the deck cover lines.
   | 'formsIntakeHint' | 'formsFoot' | 'formsFootBlocks'
-  | 'helpDoor'
   | 'helpDialogLabel'
   | 'helpKicker'
   | 'helpPickKicker'

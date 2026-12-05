@@ -36,7 +36,9 @@ const SITES = [
 ];
   // SUPERSEDED (Nov 22, Flux's Front menu: Frame lives in the TRACKS head menu, spec section 4): the original, verbatim:
   // SITES.push(['SETUP', 'Sliver', "{frontTab === 'text' && frontEntry && theme !== 'plateau' && <PageSetupZone entry={getJournalEntry(frontEntry.id) ?? frontEntry} />}", "{frontTab === 'text' && frontEntry && <PageSetupZone entry={getJournalEntry(frontEntry.id) ?? frontEntry} />}"]);
-SITES.push(['SETUP', 'Sliver', "{frontTab === 'text' && frontEntry && !frontKindHead(theme) && <PageSetupZone entry={getJournalEntry(frontEntry.id) ?? frontEntry} />}", "{frontTab === 'text' && frontEntry && <PageSetupZone entry={getJournalEntry(frontEntry.id) ?? frontEntry} />}"]);
+// SUPERSEDED (Dec 5, icons before words, `89ea2761b`: this menu's On and Off pairs became one switch each, so the line passes `switches`): the original, verbatim:
+// SITES.push(['SETUP', 'Sliver', "{frontTab === 'text' && frontEntry && !frontKindHead(theme) && <PageSetupZone entry={getJournalEntry(frontEntry.id) ?? frontEntry} />}", "{frontTab === 'text' && frontEntry && <PageSetupZone entry={getJournalEntry(frontEntry.id) ?? frontEntry} />}"]);
+SITES.push(['SETUP', 'Sliver', "{frontTab === 'text' && frontEntry && !frontKindHead(theme) && <PageSetupZone entry={getJournalEntry(frontEntry.id) ?? frontEntry} switches />}", "{frontTab === 'text' && frontEntry && <PageSetupZone entry={getJournalEntry(frontEntry.id) ?? frontEntry} switches />}"]);
 ok('SETUP the one rule (frontKindHead) still holds Arbor, and holds Machina out', /export const frontKindHead = \(theme: string \| null \| undefined\): boolean => theme === 'plateau' \|\| theme === 'flux';/.test(TABS), J({}));
   // SUPERSEDED (Nov 22, Fable 3:20 pm: the Front menu's foot goes back to POLISH's !reorgFront in every theme, so the goal is not doubled with the Session row; the named bar retires): the original, verbatim:
   // SITES.push(['GOALNAME', 'Sliver', "{named && target != null && settings.instrumentsOn && <div className=\"wz-sliver-goal-name\">{t('goalLabel')}</div>}", "{target != null && settings.instrumentsOn && ("]);

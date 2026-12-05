@@ -29,6 +29,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { withHarness } from '../runtime-verify.mjs';
+// the app's switch (Dec 5): pressed with a real pointer, and only if it does not already read as wanted; false when no pointer can reach it
+async function appSwitch(app, sel, on) {
+  const p = await app.evalJs(`(() => { const b = document.querySelector(${JSON.stringify(sel)}); if (!b || b.disabled || (b.getAttribute('aria-checked') === 'true') === ${on}) return null; b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; const h = document.elementFromPoint(x, y); return h && (h === b || b.contains(h)) ? { x, y } : null; })()`);
+  if (!p) return false;
+  await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y);
+  return true;
+}
 
 process.env.WS_PLACE = '1';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -145,9 +152,13 @@ await withHarness(async (app) => {
   await app.evalJs("document.querySelector('[data-reorg-group=\"session\"] [data-session-fold]')?.click(); null"); await sleep(400);
   const docsHas = await app.evalJs("!!document.querySelector('[data-session-row=\"tracker\"]')");
   // the account's writing fact (FIX's) puts the stored false back after a reload: the DOCS half presses On first, then Off
-  await app.evalJs("document.querySelector('[data-session-row=\"tracker\"] [data-toggle=\"on\"]')?.click(); null"); await sleep(400);
+  // SUPERSEDED (Fable, Dec 4, 8:32 pm: every On - Off pair is the app's switch; Nick's rule, icons before words). As it stood, verbatim:
+//  await app.evalJs("document.querySelector('[data-session-row=\"tracker\"] [data-toggle=\"on\"]')?.click(); null"); await sleep(400);
+  await appSwitch(app, '[data-session-row="tracker"] [role="switch"]', true); await sleep(400);
   const docs0 = await app.evalJs(STORE);
-  await app.evalJs("document.querySelector('[data-session-row=\"tracker\"] [data-toggle=\"off\"]')?.click(); null"); await sleep(400);
+  // SUPERSEDED (Fable, Dec 4, 8:32 pm: every On - Off pair is the app's switch; Nick's rule, icons before words). As it stood, verbatim:
+//  await app.evalJs("document.querySelector('[data-session-row=\"tracker\"] [data-toggle=\"off\"]')?.click(); null"); await sleep(400);
+  await appSwitch(app, '[data-session-row="tracker"] [role="switch"]', false); await sleep(400);
   const docs1 = await app.evalJs(STORE);
   ok('P8: the session\'s switch - in the Front menu\'s Progress block and in DOCS\' Session (?reorg=1, Machina), each press writes writingSettings.themeTracker and nothing else she wrote',
     footHas && foot0.themeTracker === null && foot1.themeTracker === false && foot1.entries === foot0.entries

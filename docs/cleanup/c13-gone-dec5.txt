@@ -1,0 +1,3 @@
+# keys deleted on purpose after #13 (c13-10c-lexicon --gone). One key per line.
+# Dec 5 (POLISH; Fable: "helpDoor has no reader now; take the row out"): the Boards drawer reads the Presets panel's own Guide door.
+helpDoor

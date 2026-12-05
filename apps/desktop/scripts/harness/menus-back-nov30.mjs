@@ -95,7 +95,10 @@ await withHarness(async (app) => {
     const sdots = await app.evalJs("document.querySelectorAll('[data-sources] [data-back-asset] [data-row-more], [data-sources] .wz-back-boardhead [data-row-more]').length");
     const srows = await app.evalJs("document.querySelectorAll('[data-sources] [data-back-asset], [data-sources] .wz-back-boardhead').length");
     await click(app, '[data-sources] [data-back-asset] [data-row-more]'); await sleep(400);
+    // SUPERSEDED (icons before words, Nick Dec 4; Fable, Dec 5: these menus draw marks and swatches, and each one's name is on it for a screen reader). As it stood, verbatim:
+    // const sBtn = await app.evalJs(LIST);
     const sBtn = await app.evalJs(LIST);
+    const sSwatches = await app.evalJs("[...document.querySelectorAll('.wz-ctx .wz-ctx-picks .wz-ctx-pick')].map((b) => b.getAttribute('aria-label'))");
     await esc(app); await sleep(300);
     await rightClick(app, '[data-sources] [data-back-asset]'); await sleep(400);
     const sRight = await app.evalJs(LIST);
@@ -105,7 +108,9 @@ await withHarness(async (app) => {
     await click(app, '[data-sources] .wz-back-boardhead [data-row-more]'); await sleep(400);
     const bBtn = await app.evalJs(LIST);
     await esc(app); await sleep(300);
-    ok(`B5 [${name}]: a Source row and a Board's head each carry one three-dots button, with Open beside first and a right-click that opens the same list`, srows >= 1 && sdots === srows && sBtn.length >= 3 && /beside/i.test(sBtn[0]) && same(sBtn, sRight) && (heads === 0 || (bBtn.length >= 3 && /beside/i.test(bBtn[0]))) && /^(Colour|Color)/i.test(sBtn.find((x) => /colo/i.test(x)) || ''), { srows, sdots, heads, sBtn, sRight, bBtn });
+    // SUPERSEDED (icons before words, Nick Dec 4; Fable, Dec 5: these menus draw marks and swatches, and each one's name is on it for a screen reader). As it stood, verbatim:
+    // ok(`B5 [${name}]: a Source row and a Board's head each carry one three-dots button, with Open beside first and a right-click that opens the same list`, srows >= 1 && sdots === srows && sBtn.length >= 3 && /beside/i.test(sBtn[0]) && same(sBtn, sRight) && (heads === 0 || (bBtn.length >= 3 && /beside/i.test(bBtn[0]))) && /^(Colour|Color)/i.test(sBtn.find((x) => /colo/i.test(x)) || ''), { srows, sdots, heads, sBtn, sRight, bBtn });
+    ok(`B5 [icons successor] [${name}]: a Source row and a Board's head each carry one three-dots button, with Open beside first, the colours one line of seven named swatches, and a right-click that opens the same list`, srows >= 1 && sdots === srows && sBtn.length >= 2 && /beside/i.test(sBtn[0]) && same(sBtn, sRight) && (heads === 0 || (bBtn.length >= 2 && /beside/i.test(bBtn[0]))) && sSwatches.length === 7 && sSwatches.every((x) => !!x) && !sBtn.some((x) => /^colou?r/i.test(x)), { srows, sdots, heads, sBtn, sRight, bBtn, sSwatches });
     ok(`B3 [${name}]: the page never moved`, same(pageAfterFront, page0) && same(await app.evalJs(PAGE), pageBack), { page0, pageAfterFront, pageBack });
   }
   ok('B4: not a word of any stored page changed', same(await app.evalJs(TEXTS), before));
