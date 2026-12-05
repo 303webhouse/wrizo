@@ -8,13 +8,7 @@ export const FLUX_OVERRIDES = {
     modeNoticeWhere: 'the GLITCH switch below the Doc',
     sessionQuietHint: 'Turns off every flourish, meter and moving background, in every skin.',
     // W4 - RUN DIAGNOSTIC: the terminal dress of Help me choose (frame 09). The questions and answers are NOT overridden - deck content.
-    helpDoor: 'RUN DIAGNOSTIC',
-    helpDialogLabel: 'Diagnostic',
-    helpKicker: 'DIAGNOSTIC v1',
-    helpPickKicker: 'RESULT',
-    helpBegin: '[LOAD]',
     helpAlt: 'ALT',
-    helpBrowse: 'BROWSE ALL STACKS',
     helpClose: 'ESC TO CLOSE',
     helpBack: 'BACK',
     // PAGE TEMPLATES - Flux's circuit-register words for the picker (the approved templates mockup): Presets, and Raw / Script / Spine / Cover / Sources.
@@ -70,7 +64,7 @@ export const FLUX_OVERRIDES = {
     deckFromMyPagesNone: 'No docs here yet.',
     // W4: the librarian's From-my-pages lines in Flux's word for pages (flux-v2 LX2)
     helpWhyFromMyPages: 'You would rather write first, so the shape can come after, from docs you already have.',
-    helpCoverFromMyPages: 'your own docs, in your own order',
+    helpCoverFromMyPages: 'Your own Docs, in your own order.',
     beginConnectPage: 'Connect Docs',
     boardAddExistingPage: '+ Filed Docs',
     boardHomeLabelJournal: 'Log',

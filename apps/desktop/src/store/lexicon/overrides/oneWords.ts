@@ -333,7 +333,7 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   publishDownloadPageTxt: 'Current Pages (.txt)',
   publishPdfPage: 'PDF, This Page',
   helpWhyFromMyPages: 'You would rather write first, so the shape can come after, from pages you already have.',
-  helpCoverFromMyPages: 'your own pages, in your own order',
+  helpCoverFromMyPages: 'Your own Pages, in your own order.',
   // a flavour line that names a mode, a menu or a surface uses the one set too (Fable, Nov 30 3:00 pm); the other flavour lines stay each theme's
   splashLoading4: { f: 'Loading the Pages…' },
   reorgSourcesLinked: 'Linked Pages',

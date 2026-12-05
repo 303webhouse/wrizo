@@ -4,7 +4,7 @@ export const CANONICAL_DECKS = {
   // B3 S1 — the deck engine's own chrome.
   deckWizardStartFromDeck: 'Start from a deck…',
   deckWizardFromDeck: 'From a deck…',
-  deckWizardChooseTitle: 'Choose a deck',
+  deckWizardChooseTitle: 'Presets',
   deckWizardBack: 'Back',
   deckWizardCancel: 'Cancel',
   deckWizardContinue: 'Continue',
@@ -390,6 +390,12 @@ export const CANONICAL_DECKS = {
   deckNoteStakeholderMapDoes: "One card for each person whose yes you need or whose opinion carries. It makes you work out what each one needs to hear, and who they would believe it from.",
   // PRESETS-B: a Board's four Visual presets (load-sheet-visual.md, with Fable's rulings of Dec 4): the heading, names, "It Makes", the question and its answers, the grey prompts, the "?".
   visualHeading: "Visual",
+  boardPresetsSearch: "Search Presets",
+  boardPresetsMakes: "Makes {n} Cards",
+  boardPresetsMakesRange: "Makes {a} to {b} Cards",
+  boardPresetsMakesPages: "Makes a Card for each page you pick",
+  boardPresetsCount: "{n} PRESETS",
+  boardPresetsVisualHint: "Sheets, frames and maps",
   visualThumbName: "Thumbnail Sheet",
   visualComicName: "Comic Pages",
   visualStoryName: "Storyboard",

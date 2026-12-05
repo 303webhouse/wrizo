@@ -13,9 +13,7 @@ export const MACHINA_OVERRIDES = {
     linksKindPage: 'Doc',   // the theme's own page / card words [deskLexicon §71]
     linksKindCard: 'Block',
     // W4 - Intake: Machina's plain, square panel of Help me choose (no mockup yet).
-    helpDoor: 'Intake',
     // MACHINA FORMS (m7 / m8): the deck library is the Forms panel; its seven group kickers are Machina's own labels for the registry's rooms.
-    deckWizardChooseTitle: 'Forms',
     deckRoomFiction: 'Fiction',
     deckRoomSpeculative: 'World',
     deckRoomScreen: 'Screen',
@@ -27,10 +25,7 @@ export const MACHINA_OVERRIDES = {
     deckFromMyPagesQPrompt: 'Which docs, in what order?',
     deckFromMyPagesNone: 'No docs here yet.',
     helpWhyFromMyPages: 'You would rather write first, so the shape can come after, from docs you already have.',
-    helpCoverFromMyPages: 'your own docs, in your own order',
-    helpDialogLabel: 'Intake',
-    helpKicker: 'Intake',
-    helpPickKicker: 'Recommended form',
+    helpCoverFromMyPages: 'Your own Docs, in your own order.',
     // MACHINA STEP (m1-m4; brief section 3): the Walk is the Step, a card a Block, a Deck an Agenda.
     walkNotes: 'Note',
     walkPrev: 'Previous block',
@@ -45,9 +40,7 @@ export const MACHINA_OVERRIDES = {
     pageOfPages: 'page {n} of {m}',
     deckFactKind: 'Agenda',
     deckStepHelpEg: 'E.G.',
-    helpBegin: 'Create Agenda',
     helpAlt: 'or',
-    helpBrowse: 'All forms',
     helpAEverything: 'everything (just give me the blocks)',
     // Machina's register (Project, Folder, Part, File, Plan, Block, Notebook...), derived from Flux's noun-bearing entries so no other theme's noun survives; Flux's register words are not carried over [deskLexicon §72]
     modeFreeWrite: 'Sprint',

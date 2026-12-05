@@ -1,14 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useDeskLexicon, type DeskTermId } from '../store/deskLexicon';
-import { decksByRoom } from '../decks/library';
 import { HelpMeChoose } from './HelpMeChoose';
 import type { HelpLanding } from '../decks/helpMeChoose';
 import { useTheme } from '../store/theme';
-import { FORMS_GROUPS, blockRangeLabel, coverTermKey } from '../decks/formCounts';
-import type { DeckDefinition, DeckAnswers, DeckRoom } from '../decks/types';
+import { BoardPresets } from './BoardPresets';
+import type { DeckDefinition, DeckAnswers } from '../decks/types';
 import type { VisualRow } from '../decks/visual';
-import { PresetNoteButton } from '../reorg/PresetNote';
 
 // B3 S1 — the deck engine's own UI: ONE generic wizard runtime any deck
 // definition rides (never seven bespoke wizards). Binds the R6 rulings
@@ -53,16 +51,6 @@ export interface DeckWizardProps {
 type Step =
   | { kind: 'library' }
   | { kind: 'question'; deck: DeckDefinition; index: number; answers: DeckAnswers; note: string | null };
-
-const ROOM_TERM: Record<DeckRoom, DeskTermId> = {
-  fiction: 'deckRoomFiction',
-  speculative: 'deckRoomSpeculative',
-  screen: 'deckRoomScreen',
-  academy: 'deckRoomAcademy',
-  business: 'deckRoomBusiness',
-  newsroom: 'deckRoomNewsroom',
-  every: 'deckRoomEvery',
-};
 
 export function DeckWizard({ decks, onDeal, onClose, onLanding, startDeckId, startAnswers, pagesFor, visual }: DeckWizardProps) {
   const { t } = useDeskLexicon();
@@ -140,125 +128,32 @@ export function DeckWizard({ decks, onDeal, onClose, onLanding, startDeckId, sta
     document.addEventListener('keydown', onKey, true);
     return () => document.removeEventListener('keydown', onKey, true);
   }, [machina, helpOpen, onClose]);
-  const moveRow = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-    const rows = [...e.currentTarget.querySelectorAll<HTMLElement>('.forms-row, .wz-help-door')];
-    const at = rows.indexOf(document.activeElement as HTMLElement);
-    const next = rows[Math.max(0, Math.min(rows.length - 1, at + (e.key === 'ArrowDown' ? 1 : -1)))];
-    if (next) { e.preventDefault(); next.focus(); }
-  };
-
   const asksForPages = (d: DeckDefinition) => d.questions.some(q => q.kind === 'pages');
   const visibleDecks = decks.filter(d => !asksForPages(d) || (pagesFor ? pagesFor().length > 0 : false));
-  const grouped = decksByRoom(visibleDecks);
 
   // the backdrop is portalled to <body>: inside .desk-frame-stage (isolation:isolate) its z-index ranked only within the stage, and the rail painted over it [DeckWizard §1]
   return createPortal(
-    <div className="deck-wizard-backdrop" role="presentation" onClick={onClose}>
+    <div className={step.kind === 'library' ? 'deck-wizard-backdrop deck-wizard-backdrop--presets' : 'deck-wizard-backdrop'} role="presentation" onClick={onClose}>
       <div
-        className="deck-wizard-dialog"
+        className={step.kind === 'library' ? 'deck-wizard-dialog deck-wizard-dialog--presets' : 'deck-wizard-dialog'}
         role="dialog"
         aria-modal="true"
         aria-label={t('deckWizardChooseTitle')}
         onClick={e => e.stopPropagation()}
       >
         {step.kind === 'library' && machina && helpOpen && (
-          // MACHINA: Intake REPLACES the Forms content inside this same dialog (no second layer); Back / Esc / ALL FORMS return to Forms
+          // MACHINA: the Guide REPLACES the Presets inside this same dialog (no second layer); Back / Esc / All Presets return
           <HelpMeChoose embedded onBegin={(choice, landing) => beginChoice(choice, landing)} onBrowse={() => setHelpOpen(false)} onClose={() => setHelpOpen(false)} />
         )}
 
-        {step.kind === 'library' && machina && !helpOpen && (
+        {step.kind === 'library' && !(machina && helpOpen) && (
           <>
             <div className="deck-wizard-strip">
               <span className="eyebrow deck-wizard-eyebrow">{t('deckWizardChooseTitle')}</span>
               <button type="button" className="btn-quiet deck-wizard-close" aria-label={t('deckWizardClose')} onClick={onClose}>×</button>
             </div>
-            <div className="deck-wizard-body forms-body" onKeyDown={moveRow}>
-              {pagesFor && (
-                <button type="button" ref={helpDoorRef} className="wz-help-door forms-intake" data-preset="help-me-choose" onClick={() => setHelpOpen(true)}>
-                  <span className="forms-intake-word">{t('helpDoor')}</span><span className="forms-intake-hint">{t('formsIntakeHint')}</span>
-                </button>
-              )}
-              {FORMS_GROUPS.map((g) => {
-                const shown = g.decks.map((id) => visibleDecks.find((d) => d.id === id)).filter((d): d is DeckDefinition => !!d);
-                if (shown.length === 0) return null;
-                return (
-                  <div className="forms-group" key={g.group} data-group={g.group}>
-                    <div className="forms-kicker">{t(ROOM_TERM[g.room])}</div>
-                    {shown.map((deck) => (
-                      <button key={deck.id} type="button" className="forms-row" data-deck-id={deck.id} onClick={() => chooseDeck(deck)}>
-                        <span className="forms-name">{t(deck.nameTerm)}</span>
-                        <span className="forms-cover">{t(coverTermKey(deck.id) as DeskTermId)}</span>
-                        <span className="forms-count">{blockRangeLabel(deck)}</span>
-                      </button>
-                    ))}
-                  </div>
-                );
-              })}
-              {visual && (
-                <div className="forms-group" data-visual-group="">
-                  <div className="forms-kicker">{t('visualHeading')}</div>
-                  {visual.map((v) => (
-                    <div className="wz-visual-row" key={v.id}>
-                      <button type="button" className="forms-row" data-visual-id={v.id} onClick={() => chooseDeck(v)}>
-                        <span className="forms-name wz-visual-name">{t(v.nameTerm)}</span>
-                        <span className="forms-cover wz-visual-makes">{t(v.makesTerm)}</span>
-                      </button>
-                      <PresetNoteButton id={v.id} name={t(v.nameTerm)} note={v.note} />
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-            <div className="deck-wizard-foot forms-foot">
-              <span>{t('formsFoot')}</span><span>{t('formsFootBlocks')}</span>
-            </div>
-          </>
-        )}
-
-        {step.kind === 'library' && !machina && (
-          <>
-            <div className="deck-wizard-strip">
-              <span className="eyebrow deck-wizard-eyebrow">{t('deckWizardChooseTitle')}</span>
-              <button type="button" className="btn-quiet deck-wizard-close" aria-label={t('deckWizardClose')} onClick={onClose}>×</button>
-            </div>
-            <div className="deck-wizard-body">
-              {pagesFor && (
-                <button type="button" ref={helpDoorRef} className="wz-help-door deck-wizard-help-door" data-preset="help-me-choose" onClick={() => setHelpOpen(true)}>{t('helpDoor')}</button>
-              )}
-              {[...grouped.entries()].filter(([, list]) => list.length > 0).map(([room, list]) => (
-                <div className="deck-wizard-room-group" key={room}>
-                  <div className="deck-wizard-room-heading">{t(ROOM_TERM[room])}</div>
-                  {list.map(deck => (
-                    <button
-                      key={deck.id}
-                      type="button"
-                      className="deck-wizard-deck-row"
-                      data-deck-id={deck.id}
-                      onClick={() => chooseDeck(deck)}
-                    >
-                      {t(deck.nameTerm)}
-                    </button>
-                  ))}
-                </div>
-              ))}
-              {visual && (
-                <div className="deck-wizard-room-group" data-visual-group="">
-                  <div className="deck-wizard-room-heading">{t('visualHeading')}</div>
-                  {visual.map((v) => (
-                    <div className="wz-visual-row" key={v.id}>
-                      <button type="button" className="deck-wizard-deck-row" data-visual-id={v.id} onClick={() => chooseDeck(v)}>
-                        <span className="wz-visual-name">{t(v.nameTerm)}</span>
-                        <span className="wz-visual-makes">{t(v.makesTerm)}</span>
-                      </button>
-                      <PresetNoteButton id={v.id} name={t(v.nameTerm)} note={v.note} />
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-            <div className="deck-wizard-foot">
-              <button type="button" className="btn-quiet deck-wizard-cancel" onClick={onClose}>{t('deckWizardCancel')}</button>
+            <div className="deck-wizard-body wz-bp-body">
+              <BoardPresets decks={visibleDecks} visual={visual} onPick={chooseDeck} onGuide={pagesFor ? () => setHelpOpen(true) : undefined} guideRef={helpDoorRef} />
             </div>
           </>
         )}
