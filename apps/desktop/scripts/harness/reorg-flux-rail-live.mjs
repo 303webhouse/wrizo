@@ -131,7 +131,9 @@ await withHarness(async (app) => {
   const words = (x) => [x.doors.map((d) => d.word), x.foot.map((d) => d.word)];
   // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: one order and one set of words in every theme, Trash a new door): the original, verbatim:
   // ok('R1 the doors read DOCS · DRIVES · ORPHANS · CIRCUITS · LOG, and the foot SKIN · CONFIG', !!d0 && JSON.stringify(words(d0)) === JSON.stringify([['DOCS', 'DRIVES', 'ORPHANS', 'CIRCUITS', 'LOG'], ['SKIN', 'CONFIG']]), d0 && words(d0));
-  ok('R1 [successor] the doors read PAGES · PROJECTS · BOARDS · JOURNAL · SHELF · TRASH, and the foot THEMES · SETTINGS', !!d0 && JSON.stringify(words(d0)) === JSON.stringify([['PAGES', 'PROJECTS', 'BOARDS', 'JOURNAL', 'SHELF', 'TRASH'], ['THEMES', 'SETTINGS']]), d0 && words(d0));
+  // PARKED (Nick, Dec 4: the rail reads Projects, Pages, Boards, a break, Journal, Shelf, Trash in every theme; Fable, 7:42 pm). The line, verbatim:
+  //  ok('R1 [successor] the doors read PAGES · PROJECTS · BOARDS · JOURNAL · SHELF · TRASH, and the foot THEMES · SETTINGS', !!d0 && JSON.stringify(words(d0)) === JSON.stringify([['PAGES', 'PROJECTS', 'BOARDS', 'JOURNAL', 'SHELF', 'TRASH'], ['THEMES', 'SETTINGS']]), d0 && words(d0));
+  ok('R1 [successor 2] the doors read PROJECTS · PAGES · BOARDS · JOURNAL · SHELF · TRASH, and the foot THEMES · SETTINGS', !!d0 && JSON.stringify(words(d0)) === JSON.stringify([['PROJECTS', 'PAGES', 'BOARDS', 'JOURNAL', 'SHELF', 'TRASH'], ['THEMES', 'SETTINGS']]), d0 && words(d0));
   ok('R2 every door is a command box: a 1 px #1D4A52 edge, a 2 px left edge, its name in 9 px capitals', r2(d0), d0 && [...d0.doors, ...d0.foot].map((x) => [x.word, x.top, x.left, x.size, x.tt]));
   const faced = d0 && d0.doors.length ? { ...d0, doors: d0.doors.map((x, i) => (i === 0 ? { ...x, top: '2px rgb(118, 118, 118)' } : x)) } : null;
   ok('MUT-R2 the same reading with the browser\'s own button face turns R2\'s test red', !!faced && !r2(faced), faced && faced.doors[0].top);
@@ -356,7 +358,9 @@ await withHarness(async (app) => {
   const sm = await app.evalJs("[...document.querySelectorAll('.wz-reorg-swatches [data-swatch]')].map((b) => b.getAttribute('title'))");
   // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: Machina's rail takes the one order and gains the Boards, Journal and Trash doors): the original, verbatim:
   // ok('R11 Machina\'s reorg rail is as it was: DOCS · PROJECTS · UNFILED, its five swatches', !!dm && JSON.stringify(dm.doors.map((x) => x.word)) === JSON.stringify(['DOCS', 'PROJECTS', 'UNFILED']) && JSON.stringify(sm) === JSON.stringify(['Pale', 'Grey', 'Blue', 'Brass', 'Orange']), { doors: dm && dm.doors.map((x) => x.word), sm });
-  ok('R11 [successor] Machina\'s reorg rail reads PAGES · PROJECTS · BOARDS · JOURNAL · SHELF · TRASH, with its own five swatches', !!dm && JSON.stringify(dm.doors.map((x) => x.word)) === JSON.stringify(['PAGES', 'PROJECTS', 'BOARDS', 'JOURNAL', 'SHELF', 'TRASH']) && JSON.stringify(sm) === JSON.stringify(['Pale', 'Grey', 'Blue', 'Brass', 'Orange']), { doors: dm && dm.doors.map((x) => x.word), sm });
+  // PARKED (Nick, Dec 4: the rail reads Projects, Pages, Boards, a break, Journal, Shelf, Trash in every theme; Fable, 7:42 pm). The line, verbatim:
+  //  ok('R11 [successor] Machina\'s reorg rail reads PAGES · PROJECTS · BOARDS · JOURNAL · SHELF · TRASH, with its own five swatches', !!dm && JSON.stringify(dm.doors.map((x) => x.word)) === JSON.stringify(['PAGES', 'PROJECTS', 'BOARDS', 'JOURNAL', 'SHELF', 'TRASH']) && JSON.stringify(sm) === JSON.stringify(['Pale', 'Grey', 'Blue', 'Brass', 'Orange']), { doors: dm && dm.doors.map((x) => x.word), sm });
+  ok('R11 [successor 2] Machina\'s reorg rail reads PROJECTS · PAGES · BOARDS · JOURNAL · SHELF · TRASH, with its own five swatches', !!dm && JSON.stringify(dm.doors.map((x) => x.word)) === JSON.stringify(['PROJECTS', 'PAGES', 'BOARDS', 'JOURNAL', 'SHELF', 'TRASH']) && JSON.stringify(sm) === JSON.stringify(['Pale', 'Grey', 'Blue', 'Brass', 'Orange']), { doors: dm && dm.doors.map((x) => x.word), sm });
 });
 
 ok('THEME every page this file opened wore the theme it had set', worn.length > 0 && worn.every(([set, wears]) => set === wears), { opened: worn.length, wrong: worn.filter(([set, wears]) => set !== wears).slice(0, 4) });

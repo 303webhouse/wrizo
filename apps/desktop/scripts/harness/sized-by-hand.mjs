@@ -10,6 +10,7 @@
 //   D  DEALT      a dealt Thesis: Methodology given a long answer grows and carries the rows under it down (bug 32), then the answer cut back to a few words: the card SHRINKS back, its row-mates with it, and the rows
 //                 under it come back UP to where the deal put them; a reload and a plain open of that board then leave the stored geometry exactly as it was
 // Run (repo root or apps/desktop; needs a box turn):  node scripts/harness/sized-by-hand.mjs
+import { openDoorFor } from './presets-b/board-door.mjs';
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -129,7 +130,10 @@ await withHarness(async (app) => {
     await sleep(900);
     await click(".wz-beginnings[data-beginnings=board] .wz-beginning[data-beginning='loadDeck']");
     await waitSoft("!!document.querySelector('.deck-wizard-dialog')", { label: 'wizard', timeout: 6000 });
-    await q("(document.querySelector('.forms-row[data-deck-id=\"thesis\"]') || document.querySelector('[data-deck-id=\"thesis\"]'))?.click()"); await sleep(500);
+    // PRESETS-B, Dec 4: a Board's picker stands as doors (Fable, Dec 4, 5:05 pm). The former press, verbatim:
+    //>await q("(document.querySelector('.forms-row[data-deck-id=\"thesis\"]') || document.querySelector('[data-deck-id=\"thesis\"]'))?.click()"); await sleep(500);
+    await q(openDoorFor('thesis'));
+    await q("document.querySelector('[data-deck-id=\"thesis\"]')?.click()"); await sleep(500);
     await q("document.querySelector('[data-option-id=\"humanities\"]')?.click()"); await sleep(1200);
     await waitSoft("document.querySelectorAll('.board-box[data-kind=text]').length === 9", { label: 'nine cards', timeout: 6000 });
     await waitSoft("document.fonts.status === 'loaded'", { label: 'fonts', timeout: 15000 });

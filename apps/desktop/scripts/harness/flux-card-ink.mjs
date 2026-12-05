@@ -13,6 +13,7 @@
 // established. Every theme/tone this ticket names is walked: Plateau (light
 // only - canon's own flagged debt, no dark pair), Flux light, Flux dark.
 // Run: node scripts/harness/flux-card-ink.mjs   (from apps/desktop, dist-web freshly built, box turn granted)
+import { openDoorFor } from './presets-b/board-door.mjs';
 import { withHarness } from '../runtime-verify.mjs';
 
 const checks = [];
@@ -134,15 +135,30 @@ await withHarness(async (app) => {
     ok(`${T} (premise) C5: the deck wizard opens over the board`, !!wUp, JSON.stringify({ wOpen }));
     if (wUp) {
       await sleep(250);
+      // PARKED (PRESETS-B, Dec 4: the library is doors and cards, and has no foot, so no Cancel; Fable, Dec 4, 5:05 pm). The former lines, verbatim:
+      //>const lib = {
+      //>'a deck title': await contrastOf(app, '.deck-wizard-deck-row[data-deck-id="character-study"]'),
+      //>'a room heading': await contrastOf(app, '.deck-wizard-room-heading'),
+      //>'the eyebrow': await contrastOf(app, '.deck-wizard-eyebrow'),
+      //>'the close X': await contrastOf(app, '.deck-wizard-close'),
+      //>'Cancel': await contrastOf(app, '.deck-wizard-cancel'),
+      //>};
+      //>for (const [what, c] of Object.entries(lib)) ok(`${T} C5: the deck wizard's ${what} carries against its cream sheet (computed ${c?.ratio}:1, >= ${FLOOR})`, !!c && c.ratio >= FLOOR, JSON.stringify(c));
+      //>await app.evalJs("document.querySelector('.deck-wizard-deck-row[data-deck-id=\"character-study\"]')?.click()");
+      await app.evalJs(openDoorFor('character-study'));
       const lib = {
-        'a deck title': await contrastOf(app, '.deck-wizard-deck-row[data-deck-id="character-study"]'),
-        'a room heading': await contrastOf(app, '.deck-wizard-room-heading'),
+        'a Preset name': await contrastOf(app, '[data-deck-id="character-study"] .wz-bp-name'),
+        'a card sentence': await contrastOf(app, '[data-deck-id="character-study"] .wz-bp-line'),
+        'a card count': await contrastOf(app, '[data-deck-id="character-study"] .wz-bp-makes'),
         'the eyebrow': await contrastOf(app, '.deck-wizard-eyebrow'),
         'the close X': await contrastOf(app, '.deck-wizard-close'),
-        'Cancel': await contrastOf(app, '.deck-wizard-cancel'),
       };
-      for (const [what, c] of Object.entries(lib)) ok(`${T} C5: the deck wizard's ${what} carries against its cream sheet (computed ${c?.ratio}:1, >= ${FLOOR})`, !!c && c.ratio >= FLOOR, JSON.stringify(c));
-      await app.evalJs("document.querySelector('.deck-wizard-deck-row[data-deck-id=\"character-study\"]')?.click()");
+      await app.evalJs("document.querySelector('.wz-bp [data-door=\"work\"]')?.click()");
+      await sleep(300);
+      lib['a room heading'] = await contrastOf(app, '.wz-bp-kicker');
+      for (const [what, c] of Object.entries(lib)) ok(`${T} C5 [PRESETS successor]: the deck wizard's ${what} carries against its own ground (computed ${c?.ratio}:1, >= ${FLOOR})`, !!c && c.ratio >= FLOOR, JSON.stringify(c));
+      await app.evalJs(openDoorFor('character-study'));
+      await app.evalJs("document.querySelector('[data-deck-id=\"character-study\"]')?.click()");
       const qUp = await app.waitFor("document.querySelectorAll('.deck-wizard-option-btn').length > 0", { label: 'deck question', timeout: 4000 }).then(() => true, () => false);
       ok(`${T} (premise) C5: a deck's question step opens (character-study)`, qUp);
       if (qUp) {

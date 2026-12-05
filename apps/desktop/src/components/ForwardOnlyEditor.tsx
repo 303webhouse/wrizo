@@ -6,13 +6,13 @@ import { markSelection } from '../store/wireInFormat';
 import { WIRE_FORMAT_EVENT, getWriteQuiet } from '../flux3/jackIn';
 import { notePasteBlocked, shadowAllows, extractIncomingText } from '../store/voiceWall';
 import { applyFormat, formatShortcutAction, type FormatAction } from '../store/draftFormat';
-import { decorateEditorFor, decorateMarkdownForCard, EOF_GUARD, readEditorPlainText, revealAtCaret } from '../store/draftDecoration';
+import { decorateEditorFor, decorateLineForCard, decorateMarkdownForCard, EOF_GUARD, lineStyleKey, readEditorPlainText, revealAtCaret } from '../store/draftDecoration';
 import { getCaretOffset as getPlainOffset, setCaretOffset as setPlainOffset } from '../store/caretOffset';
 import { applyEmDash, findEmDashTrigger } from '../store/emDash';
 import { classifyEditKind, createTextUndoStack, registerUndoStack, takeCarriedUndoStack, unregisterUndoStack, type EditKind } from '../store/textUndo';
 import { placeCaret } from '../store/hiddenMarksDom';
 import { openCaret, revealCaret } from '../store/caretInView';
-import { planHost, runElementHtml, type RunHtml } from './freeWriteHost';
+import { planHost, runElementHtml, styleRun, type RunHtml, type StyledRun } from './freeWriteHost';
 import { rowsVerticalKey, clearVerticalGoal } from '../store/rowsVertical';
 import { CARET_PLACED } from '../store/caretPlaced';
 import { escapeTyped } from '../store/hiddenMarks';
@@ -826,7 +826,18 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
   const freeHtml = useMemo(() => (freeEdit ? decorateMarkdownForCard(initialText, null) : ''), [freeEdit, initialText]);
   // THE RUNS' HTML AS PARTS (bug #110 / #101): each committed run's inner html and whether it is struck; the committed string is these, wrapped and joined. Kept as parts so a word added at the end of the last run can be
   // appended to the host (freeWriteHost.ts) instead of the whole page being written again.
-  const runsHtml = useMemo<RunHtml[]>(() => (freeEdit || content.length === 0 ? [] : content.map((run) => ({ struck: run.struck, inner: run.struck ? typedHtml(run.text) : decorateMarkdownForCard(run.text, null) }))), [freeEdit, content]);
+  // each unstruck run's finished lines keep their html (freeWriteHost.ts styleRun): a committed word restyles the line she is on, not the page
+  const styled = useRef<StyledRun[]>([]);
+  const runsHtml = useMemo<RunHtml[]>(() => {
+    if (freeEdit || content.length === 0) return [];
+    const key = lineStyleKey();
+    return content.map((run, i) => {
+      if (run.struck) return { struck: true, inner: typedHtml(run.text) };
+      const s = styleRun(styled.current[i], run.text, key, (line) => decorateLineForCard(line, null));
+      styled.current[i] = s;
+      return { struck: false, inner: s.html };
+    });
+  }, [freeEdit, content]);
   const committedHtml = useMemo(() => runsHtml.map(runElementHtml).join(''), [runsHtml]);
   const html = freeEdit
     // ITEM 122 — first paint collapses its markers too, with a NULL caret:
