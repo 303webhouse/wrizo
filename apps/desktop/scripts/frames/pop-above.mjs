@@ -26,11 +26,11 @@ async function shot(app, ctx, id, above) {
   const open = await app.evalJs(`document.querySelector('${scope} [data-ink-row][aria-expanded="true"]')?.getAttribute('data-ink-row') ?? null`);
   if (open && open !== 'shapes') await press(app, `${scope} [data-ink-row="${open}"]`);
   if (open !== 'shapes') await press(app, `${scope} [data-ink-row="shapes"]`);
-  if (above) await app.evalJs("Object.defineProperty(window, 'innerHeight', { configurable: true, get: () => 0 }); null");
+  if (above) await app.evalJs("window.__realInnerHeight = Object.getOwnPropertyDescriptor(window, 'innerHeight'); Object.defineProperty(window, 'innerHeight', { configurable: true, get: () => 0 }); null");
   const at = await mid(app, CIRCLE);
   if (at) { await mouse(app, 'mouseMoved', at.x - 2, at.y); await mouse(app, 'mouseMoved', at.x, at.y); await sleep(600); }
   console.log(`POP-FRAMES ${above ? 'above' : 'below'} ${JSON.stringify(await app.evalJs("({ theme: document.documentElement.getAttribute('data-theme'), room: document.documentElement.getAttribute('data-arbor2-room'), pop: (() => { const p = document.querySelector('[data-ink-pop]'); if (!p) return null; const r = p.getBoundingClientRect(); return [p.textContent, Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height), p.hasAttribute('data-above')]; })() })"))}`);
-  if (above) await app.evalJs('delete window.innerHeight; null');
+  if (above) await app.evalJs("Object.defineProperty(window, 'innerHeight', window.__realInnerHeight); null");
 }
 
 export default {
