@@ -190,7 +190,6 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 .mc-dest b { font-size: 16px; font-weight: 600; }
 .mc-dest u { flex: none; font-size: 14px; font-weight: 600; }
 .mc-pick { border-top: 1px solid var(--mc-line); }
-.mc-shell button.mc-pick-back { min-height: 48px; display: inline-flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 500; }
 .mc-pick .mc-h2 { margin: 14px 0 4px; }
 .mc-shell .mc-row[aria-pressed='true'] .mc-name { font-weight: 700; }
 .mc-shell .mc-row[aria-pressed='true'] > svg { color: var(--mc-brass); }

@@ -582,7 +582,7 @@ function AddSheet({ t, words, defaultBoard, defaultDoc, onSketch, onClose, onSen
           )}
           {choosing && inDoc && docPlaces && (
             <div className="mc-pick">
-              <button type="button" className="mc-back mc-pick-back" onClick={() => setInDoc(null)}><Icon name="back" size={20} />{t('mobileBack')}</button>
+              <button type="button" className="mc-back mc-ib mc-pick-back mc-tipped" data-tip-start aria-label={t('mobileBack')} onClick={() => setInDoc(null)}><Sign icon="back" name={t('mobileBack')} /></button>
               <h2 className="mc-h2">{docs.find((d) => d.id === inDoc)?.name}</h2>
               {docPlaces.kind === 'many' && <ul className="mc-list">{docPlaces.boards.map((b) => boardRow(b.id))}</ul>}
               {docPlaces.kind === 'none' && (
