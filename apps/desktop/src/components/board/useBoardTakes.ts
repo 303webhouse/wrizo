@@ -6,7 +6,10 @@ import { type Box } from '../../types';
 // WHAT STORAGE GAINS FOR THE OPEN BOARD, THE OPEN BOARD TAKES, WHOEVER WROTE IT (Fable, Dec 5, 3:12 am: one mend for the kind). The editor holds its own cards and saves them whole, so a card written
 // beside it (Place Pages, a copied Card, Unfiled's File, the account's pull) was not drawn and the next save wrote the old cards back over it.
 // "Gained" is a card storage did not have at the last look: one she has just removed is still stored until the save, so it is never gained and never comes back.
-// A card the editor already holds is left as the editor has it. A system Board is left to its own reconcile (useBoardSave).
+// A HELD CARD IS TAKEN TOO (mend 1; Fable, 4:21 am) where storage changed it since the last look and she did not; where both changed it, hers stands. A system Board is left to its own reconcile (useBoardSave).
+const stable = (b: Box): string => JSON.stringify(b, (_k, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map(k => [k, (v as Record<string, unknown>)[k]])) : v));
+const looked = (boxes: Box[]) => new Map(boxes.map(b => [b.id, stable(b)]));
+
 export function useBoardTakes({ id, off, setBoxes, boxesRef, lastSavedRef }: {
   id: string;
   off: boolean;
@@ -16,21 +19,29 @@ export function useBoardTakes({ id, off, setBoxes, boxesRef, lastSavedRef }: {
 }) {
   useEffect(() => {
     if (off) return;
-    const read = () => liveBoxes(getJournalEntry(id)?.boxes);
-    let seen = new Set(boxesRef.current.map(b => b.id));
+    let seen = looked(boxesRef.current);
     const take = () => {
-      const stored = read();
-      const gained = stored.filter(b => !seen.has(b.id));
-      seen = new Set(stored.map(b => b.id));
-      if (!gained.length) return;
+      const stored = liveBoxes(getJournalEntry(id)?.boxes);
+      const before = seen;
+      seen = looked(stored);
+      const gained = stored.filter(b => !before.has(b.id));
+      const changed = new Map(stored.filter(b => before.has(b.id) && before.get(b.id) !== seen.get(b.id)).map(b => [b.id, b]));
+      if (!gained.length && !changed.size) return;
       // the same list out for the same list in: React may run an updater twice
       let from: Box[] | null = null;
       let to: Box[] = [];
       setBoxes(prev => {
         if (prev === from) return to;
+        let touched = false;
+        const held = prev.map(h => {
+          const theirs = changed.get(h.id);
+          if (!theirs || stable(h) !== before.get(h.id)) return h;   // not changed there, or changed here too
+          touched = true;
+          return theirs;
+        });
         const fresh = gained.filter(b => !prev.some(p => p.id === b.id || (b.kind === 'board-meta' && p.kind === 'board-meta')));
         from = prev;
-        to = fresh.length ? [...prev, ...fresh] : prev;
+        to = touched || fresh.length ? [...held, ...fresh] : prev;
         // nothing of hers was waiting to be saved, so taking what is already stored owes no save
         if (lastSavedRef.current === prev) lastSavedRef.current = to;
         return to;
