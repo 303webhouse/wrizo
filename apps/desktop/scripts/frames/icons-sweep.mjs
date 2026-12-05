@@ -74,7 +74,7 @@ async function desk(app, hash, { mode } = {}) {
 }
 
 const openFront = async (app) => { if (!(await app.evalJs(`!!document.querySelector(".wz-sliver[data-open='true']")`))) await press(app, q('.wz-sliver-grip'), 'the Front grip'); };
-const frontTab = (i) => `[...document.querySelectorAll('.wz-sliver [role="tab"]')].filter((e) => e.checkVisibility())[${i}]`;
+const frontTab = (i) => `[...document.querySelectorAll('[id^="wz-sliver-tab-"]')].filter((e) => e.checkVisibility())[${i}]`;
 const openBack = async (app) => { await press(app, q('.wz-tutor-grip'), 'the Back grip'); };
 const backTab = (i) => `[...document.querySelectorAll('[role="tab"], .wz-drawer-tab')].filter((e) => e.checkVisibility({ checkOpacity: true }) && !e.closest('.wz-sliver, .desk-mode-strip, .board-mode-strip, .show-as') && e.getBoundingClientRect().left > innerWidth / 2)[${i}]`;
 const railButton = (i) => `[...document.querySelectorAll('.desk-frame-strip [data-category], .desk-rail .desk-rail-item')].filter((e) => e.checkVisibility())[${i}]`;
@@ -107,7 +107,7 @@ const phone = async (app, hash) => {
   await app.evalJs(SEED);
   await app.emulateDpr(1, 390, 844);
   await app.cdp('Page.navigate', { url: `${app.base}/m/index.html#${hash}` });
-  await app.waitFor("!!document.querySelector('.mc-bar') || !!document.querySelector('.mc-body')", { label: 'the companion', timeout: 20000 });
+  await app.waitFor("!!document.querySelector('#mc-main')", { label: 'the companion', timeout: 20000 });
   await sleep(1500);
 };
 const PHONE = { desk: '/desk', library: '/library/docs', projects: '/library/projects', doc: '/doc/ic-page/read', assets: '/doc/ic-page/assets', wall: '/board/ic-board/wall', card: '/card/ic-board/c1', write: '/write', sketch: '/sketch' };
