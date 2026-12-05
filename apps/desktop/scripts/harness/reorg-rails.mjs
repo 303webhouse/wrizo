@@ -510,9 +510,14 @@ await withHarness(async (app) => {
   //   !!l1 && l1.id === ids.topDrawer && l1.name === shell.words.root && JSON.stringify(l1.docs) === JSON.stringify([{ doc: 'rr-top-1', parts: 1, rows: [['rr-top-1', 0, 'page']] }, { doc: 'rr-top-2', parts: 1, rows: [['rr-top-2', 0, 'page']] }])
   //   && JSON.stringify(l1.boards) === JSON.stringify([['rr-top-b', null]]) && JSON.stringify(l1.news) === JSON.stringify([['doc', 'New doc'], ['board', 'New board']]) && l1Pressed === 'true' && l1Closed === null,
   //   JSON.stringify({ l1, l1Pressed, l1Closed: !!l1Closed }));
-  ok('L1 [successor]: the where-she-is box opens Top Drawer\'s own list - its name in the head; two one-Section Pages, then its board under Boards with no page; + New page and + New board; pressed again it closes',
+  // SUPERSEDED (Fable, Dec 5, 5:36 am: a button is in Title Case in every theme): the line as it stood, verbatim:
+  // ok('L1 [successor]: the where-she-is box opens Top Drawer\'s own list - its name in the head; two one-Section Pages, then its board under Boards with no page; + New page and + New board; pressed again it closes',
+  //   !!l1 && l1.id === ids.topDrawer && l1.name === shell.words.root && JSON.stringify(l1.docs) === JSON.stringify([{ doc: 'rr-top-1', parts: 1, rows: [['rr-top-1', 0, 'page']] }, { doc: 'rr-top-2', parts: 1, rows: [['rr-top-2', 0, 'page']] }])
+  //   && JSON.stringify(l1.boards) === JSON.stringify([['rr-top-b', null]]) && JSON.stringify(l1.news) === JSON.stringify([['doc', 'New page'], ['board', 'New board']]) && l1Pressed === 'true' && l1Closed === null,
+  //   JSON.stringify({ l1, l1Pressed, l1Closed: !!l1Closed }));
+  ok('L1 [Title Case successor]: the where-she-is box opens Top Drawer\'s own list - its name in the head; two one-Section Pages, then its board under Boards with no page; + New Page and + New Board; pressed again it closes',
     !!l1 && l1.id === ids.topDrawer && l1.name === shell.words.root && JSON.stringify(l1.docs) === JSON.stringify([{ doc: 'rr-top-1', parts: 1, rows: [['rr-top-1', 0, 'page']] }, { doc: 'rr-top-2', parts: 1, rows: [['rr-top-2', 0, 'page']] }])
-    && JSON.stringify(l1.boards) === JSON.stringify([['rr-top-b', null]]) && JSON.stringify(l1.news) === JSON.stringify([['doc', 'New page'], ['board', 'New board']]) && l1Pressed === 'true' && l1Closed === null,
+    && JSON.stringify(l1.boards) === JSON.stringify([['rr-top-b', null]]) && JSON.stringify(l1.news) === JSON.stringify([['doc', 'New Page'], ['board', 'New Board']]) && l1Pressed === 'true' && l1Closed === null,
     JSON.stringify({ l1, l1Pressed, l1Closed: !!l1Closed }));
   // L2: pin Grants, then its pin opens its list
   await click('[data-reorg-rail] [data-category="reorg-projects"]'); await sleep(600);
