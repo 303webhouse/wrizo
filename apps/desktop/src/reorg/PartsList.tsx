@@ -5,6 +5,7 @@ import { titleOffers } from '../store/titleTemplates';
 import { layoutStyleFor } from '../store/references';
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import type { DragEvent } from 'react';
+import { InkTip } from '../components/ink/InkTip';
 import { useNavigate } from 'react-router-dom';
 import type { JournalEntry } from '../types';
 import { useDeskLexicon } from '../store/deskLexicon';
@@ -91,6 +92,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
   const latest = getJournalEntry(entry.id) ?? entry;
   const { doc, parts, here } = partsOfDoc(latest);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
+  const partMenuRef = useRef<HTMLDivElement>(null);   // the one open Section menu, for its icons' name pop-ups
   // COLOUR B (Nick, Nov 21 3:30 pm): the picker, open on one Part (./ColourPicker.tsx); the scheme, in memory (./colourScheme.ts)
   const [picker, setPicker] = useState<{ id: string; at: { left: number; top: number } } | null>(null);
   const scheme = useDocScheme(entry.id);
@@ -486,12 +488,12 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
                 </button>
               )}
               {menus && menuOpen && (
-                <div className="reorg-part-menu" data-part-menu={p.id} role="group" aria-label={fill(t('reorgPartMenu'), { part: shown })}>
+                <div className="reorg-part-menu" ref={partMenuRef} data-part-menu={p.id} role="group" aria-label={fill(t('reorgPartMenu'), { part: shown })}>
                   <div className="reorg-part-acts">
-                    <button type="button" data-part-act="up" disabled={!docId || s === 0} onClick={() => move(p, -1)}>{t('reorgPartUp')}</button>
-                    <button type="button" data-part-act="down" disabled={!docId || e >= parts.length} onClick={() => move(p, 1)}>{t('reorgPartDown')}</button>
-                    {stage === 'build' && <button type="button" data-part-act="in" disabled={!docId || p.level >= cap} onClick={() => level(p, 1)}>{t('reorgPartIn')}</button>}
-                    {stage === 'build' && <button type="button" data-part-act="out" disabled={!docId || p.level === 0} onClick={() => level(p, -1)}>{t('reorgPartOut')}</button>}
+                    <button type="button" data-part-act="up" className="reorg-part-arrow" data-tip={t('reorgPartUp')} aria-label={t('reorgPartUp')} disabled={!docId || s === 0} onClick={() => move(p, -1)}><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><path d="M7 12V2M3 6l4-4 4 4" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg></button>
+                    <button type="button" data-part-act="down" className="reorg-part-arrow" data-tip={t('reorgPartDown')} aria-label={t('reorgPartDown')} disabled={!docId || e >= parts.length} onClick={() => move(p, 1)}><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><path d="M7 2v10M3 8l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg></button>
+                    {stage === 'build' && <button type="button" data-part-act="in" className="reorg-part-arrow" data-tip={t('reorgPartIn')} aria-label={t('reorgPartIn')} disabled={!docId || p.level >= cap} onClick={() => level(p, 1)}><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><path d="M2 7h10M8 3l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg></button>}
+                    {stage === 'build' && <button type="button" data-part-act="out" className="reorg-part-arrow" data-tip={t('reorgPartOut')} aria-label={t('reorgPartOut')} disabled={!docId || p.level === 0} onClick={() => level(p, -1)}><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><path d="M12 7H2M6 3L2 7l4 4" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg></button>}
                     <button type="button" data-part-act="join" disabled={i === 0} onClick={() => join(p)}>{t('reorgPartJoin')}</button>
                     {p.words === 0 && offersTemplates(p) && (
                       // her way back to an empty Special Section's buttons (components/TitleTemplates.tsx)
@@ -499,14 +501,15 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
                     )}
                   </div>
                   <div className="reorg-part-colours" role="group" aria-label={t('reorgPartColour')}>
-                    <button type="button" className="reorg-part-colour-open" data-part-act="colour" onClick={(e) => openPicker(p.id, e.currentTarget)}>{t('reorgColourOpen')}</button>
                     <button type="button" className="reorg-part-swatch" data-part-colour="none" aria-pressed={!p.color && !p.hex} aria-label={t('reorgPartColourNone')} title={t('reorgPartColourNone')}
                       onClick={() => colour(p, null)} />
                     {PART_COLORS.map((c) => (
                       <button key={c} type="button" className="reorg-part-swatch" data-part-colour={c} data-colour={c} aria-pressed={p.color === c} aria-label={t(SLOT_WORD[c])} title={t(SLOT_WORD[c])}
                         onClick={() => colour(p, c)} />
                     ))}
+                    <button type="button" className="reorg-part-colour-open" data-part-act="colour" data-tip={t('reorgColourOpen')} aria-label={t('reorgColourOpen')} onClick={(e) => openPicker(p.id, e.currentTarget)}>+</button>
                   </div>
+                  <InkTip root={partMenuRef} />
                 </div>
               )}
               {(scenes.get(p.id)?.length ?? 0) > 0 && (

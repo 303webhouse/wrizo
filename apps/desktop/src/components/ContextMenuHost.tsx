@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useOpenContextMenu, closeContextMenu } from '../store/contextMenu';
+import { InkTip } from './ink/InkTip';
 
 // BOARD CONTEXT MENU - the menu itself: a small themed list at the pointer, kept inside the viewport. Mounted ONCE (App.tsx). It closes on a press anywhere outside it, on Esc, on scroll or resize, and
 // after a pick; Up/Down/Home/End move, Enter picks, and focus returns to where it was. Page primacy: it is an overlay (position:fixed in a portal) - it never moves or resizes anything beneath it.
@@ -30,8 +31,17 @@ export function ContextMenuHost() {
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeContextMenu(); return; }
       const items = [...ref.current.querySelectorAll<HTMLElement>('button')];
       const i = items.indexOf(document.activeElement as HTMLElement);
-      if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length]?.focus(); }
-      else if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length]?.focus(); }
+      // a line of picks is one stop for Up and Down; Left and Right walk along it
+      const line = (document.activeElement as HTMLElement | null)?.closest<HTMLElement>('.wz-ctx-picks') ?? null;
+      const stops = items.filter((b) => !b.classList.contains('wz-ctx-pick') || b === b.parentElement?.firstElementChild);
+      const at = stops.findIndex((b) => b === document.activeElement || (!!line && b.parentElement === line));
+      if (e.key === 'ArrowDown') { e.preventDefault(); stops[(at + 1) % stops.length]?.focus(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); stops[(at - 1 + stops.length) % stops.length]?.focus(); }
+      else if (line && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+        e.preventDefault();
+        const along = [...line.querySelectorAll<HTMLElement>('button')];
+        along[(along.indexOf(document.activeElement as HTMLElement) + (e.key === 'ArrowRight' ? 1 : along.length - 1)) % along.length]?.focus();
+      }
       else if (e.key === 'Home') { e.preventDefault(); items[0]?.focus(); }
       else if (e.key === 'End') { e.preventDefault(); items[items.length - 1]?.focus(); }
     };
@@ -54,7 +64,7 @@ export function ContextMenuHost() {
 
   if (!menu) return null;
   return createPortal(
-    <div
+    <><div
       ref={ref}
       className="wz-ctx"
       role="menu"
@@ -63,8 +73,19 @@ export function ContextMenuHost() {
     >
       {menu.items.map((it, i) => (it === null
         ? <div key={`s${i}`} className="wz-ctx-sep" role="separator" />
+        : 'picks' in it
+        ? <div key={`p${i}`} className="wz-ctx-picks" role="group" aria-label={it.group}>
+            {it.picks.map((p) => (
+              <button key={p.id} type="button" role={p.checked === undefined ? 'menuitem' : 'menuitemradio'} aria-checked={p.checked}
+                className={`wz-ctx-pick${p.colour !== undefined ? ' reorg-part-swatch' : ''}`} data-ctx-pick={p.id} data-tip={p.label} aria-label={p.label}
+                data-colour={p.colour && p.colour !== 'none' ? p.colour : undefined} data-part-colour={p.colour}
+                aria-pressed={p.colour !== undefined ? p.checked === true : undefined}
+                onClick={() => { closeContextMenu(); p.onSelect(); }}>{p.mark ? <span aria-hidden="true">{p.mark}</span> : null}</button>
+            ))}
+          </div>
         : <button key={`${i}-${it.label}`} type="button" role="menuitem" className="wz-ctx-item" disabled={it.disabled === true} aria-disabled={it.disabled === true ? 'true' : undefined} onClick={() => { if (it.disabled) return; closeContextMenu(); it.onSelect(); }}>{it.label}</button>))}
-    </div>,
+    </div>
+    <InkTip root={ref} /></>,
     document.body,
   );
 }

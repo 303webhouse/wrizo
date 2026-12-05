@@ -21,12 +21,18 @@ export function RowMenu({ entry, name, open, file }: { entry: JournalEntry; name
   const pinned = usePinnedHere(entry.id);
   const kind = entry.pageType === 'board' ? 'board' : 'page';
   const colour = (c: ColourSlot | null) => { setAssetColour({ entryId: entry.id }, c); flushNow(); };
-  // read when the list opens, so it says what the Board wears now; her own custom colour has no tag, and can still be taken off
-  const colourItems = (): ContextMenuItem[] => [
-    null,
-    ...COLOUR_SLOTS.map((c) => ({ label: `${t('reorgColour')}: ${t(SLOT_WORD[c])}`, onSelect: () => colour(c) } as ContextMenuItem)),
-    ...(assetColour({ entryId: entry.id }) || assetHex({ entryId: entry.id }) ? [{ label: t('reorgColourNone'), onSelect: () => colour(null) } as ContextMenuItem] : []),
-  ];
+  // read when the list opens, so it shows what the Board wears now: one line of swatches, "no colour" first (her own custom colour wears none of them)
+  const colourItems = (): ContextMenuItem[] => {
+    const worn = assetColour({ entryId: entry.id });
+    const none = !worn && !assetHex({ entryId: entry.id });
+    return [
+      null,
+      { group: t('reorgColour'), picks: [
+        { id: 'none', label: t('reorgColourNone'), colour: 'none', checked: none, onSelect: () => colour(null) },
+        ...COLOUR_SLOTS.map((c) => ({ id: c, label: t(SLOT_WORD[c]), colour: c, checked: worn === c, onSelect: () => colour(c) })),
+      ] },
+    ];
+  };
   const items = (): ContextMenuItem[] => [
     { label: t('reorgBoxOpen').replace('{name}', name), onSelect: open },
     { label: t(pinned ? 'reorgUnpin' : 'reorgPin').replace('{name}', name), onSelect: () => togglePinSaved(entry.id, kind) },
