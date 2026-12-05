@@ -222,7 +222,9 @@ function rawReads(srcDir, mutate = {}) {
 const RAW_BASELINE = {
   // persistence.ts (30): the write boundary and the three acts (they must see everything stored), the Trash listing and one tombstone read, read-modify-write paths that SPREAD the stored boxes (so they carry
   // tombstones; each takes its geometry / membership decisions from liveBoxes), board-meta lookups, the system-board reconcile (no tombstones live on a system board), the sync merge, the seeding write, and the seams.
-  'store/persistence.ts': 32,        // 30 + connector-b's describeEnd, which reads the OTHER end's box and refuses a tombstoned / purged one itself
+  // PARKED 2026-12-05 (POLISH, the outside writes: Fable's guard, 4:57 am). The entry as it stood, verbatim:
+  // 'store/persistence.ts': 32,        // 30 + connector-b's describeEnd, which reads the OTHER end's box and refuses a tombstoned / purged one itself
+  'store/persistence.ts': 33,        // 32 + storedCardsMark: it hands back the stored list itself, only to be compared with the one last looked at; it reads no Card, so there is no tombstone to skip
                                     // + delete-for-good's clearReferencesTo (ledger 107): it REWRITES a board's stored array - the pins to a purged entry and
                                     //   their connectors become purge markers - so it must see every tombstone and marker already there and carry them
   'components/ConnectionsDrawerPanel.tsx': 1,   // connector-b: the board's own published snapshot (the editor's LIVE boxes), handed to getLinkPeersOfCard
