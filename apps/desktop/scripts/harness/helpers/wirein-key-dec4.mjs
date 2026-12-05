@@ -1,0 +1,113 @@
+// PROBE, NEVER MERGE (Fable, Dec 4, 10:41 pm: on Nick's PC a Wire In key costs about 41 ms against Draft's 10.6; take one thing away at a time and say what the 30 ms is).
+// Flux, 2560x1440, a 20,000-word page, the caret at its end, 120 keys 90 ms apart, three rounds, the variants taken in turn on one machine so its drift falls on all alike. For each round:
+//   KEY    keydown to the second frame after beforeinput (the same clock as the earlier probes; hosted, advisory: no GPU there)
+//   MAIN   the main thread's own time per key over the same 120 keys (CDP Performance metrics: all tasks, script, style, layout; "rest" is mostly paint)
+// Each take-away is read back from the computed style, so one that did not land fails the file rather than passing for "no difference".
+Object.assign(process.env, { WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_REORG: '1', WS_PLACE: '1' });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const q = (s) => JSON.stringify(s);
+const VOCAB = 'the writer kept going past midnight and a quiet river ran under window of room where she had left her coat'.split(' ');
+const words = (total) => { const out = []; let n = 0, i = 0; while (n < total) { const len = Math.min(60, total - n); out.push(Array.from({ length: len }, () => VOCAB[(i += 7) % VOCAB.length]).join(' ')); n += len; } return out.join('\n'); };
+const KEYS = `(() => { const m = window.__k = []; let t0 = 0; addEventListener('keydown', () => { t0 = performance.now(); }, true); addEventListener('beforeinput', () => { const s = t0; requestAnimationFrame(() => requestAnimationFrame(() => m.push(performance.now() - s))); }, true); return true; })()`;
+
+const ED = ":root[data-wirein][data-theme='flux'][data-flux3-jacked] .mode-pagecol[data-zoom='true'] .forward-only-editor";
+const st = (sel, prop) => `(() => { const e = document.querySelector(${q(sel)}); return e ? getComputedStyle(e).${prop} : 'absent'; })()`;
+// what each take-away removes (css put in after the page stands), and the read that proves it is gone
+export const TAKE = {
+  gradient: { css: `html${ED}{ background-image:none !important; -webkit-background-clip:border-box !important; background-clip:border-box !important; color:#E8F6FA !important; }`, read: st('.forward-only-editor', 'backgroundImage'), gone: ['none'] },
+  clip: { css: `html${ED}{ clip-path:none !important; }`, read: st('.forward-only-editor', 'clipPath'), gone: ['none'] },
+  band: { css: "html .desk-frame-stage--prose .mode-pagecol[data-zoom='true']{ -webkit-mask-image:none !important; mask-image:none !important; }", read: st(".mode-pagecol[data-zoom='true']", 'maskImage'), gone: ['none'] },
+  zoom: { css: "html .desk-frame-stage--prose .mode-pagecol[data-zoom='true'] .mode-page{ transform:none !important; }", read: st('.mode-page', 'transform'), gone: ['none'] },
+  corridor: { css: 'html .flux3-corridor{ display:none !important; }', read: st('.flux3-corridor', 'display'), gone: ['none'] },
+  caret: { css: 'html .flux-block-caret{ display:none !important; }', read: st('.flux-block-caret', 'display'), gone: ['none', 'absent'] },
+  motion: { css: 'html .flux3-corridor .flux3-cor-frame{ animation:none !important; will-change:auto !important; }', read: st('.flux3-cor-frame', 'animationName'), gone: ['none'] },
+  frames: { css: 'html .flux3-corridor .flux3-cor-frame{ display:none !important; }', read: st('.flux3-cor-frame', 'display'), gone: ['none'] },
+  glow: { css: 'html .flux3-corridor .flux3-cor-glow{ display:none !important; }', read: st('.flux3-cor-glow', 'display'), gone: ['none'] },
+  lane: { css: 'html .flux3-corridor .flux3-cor-lane{ display:none !important; }', read: st('.flux3-cor-lane', 'display'), gone: ['none'] },
+  rails: { css: 'html .flux3-corridor .flux3-cor-rails{ display:none !important; }', read: st('.flux3-cor-rails', 'display'), gone: ['none'] },
+  fluxcss: { css: 'html .flux3-corridor{ display:none !important; }', js: "document.documentElement.setAttribute('data-theme', 'none'); null", read: "document.documentElement.getAttribute('data-theme')", gone: ['none'] },
+  anim: { css: 'html *, html *::before, html *::after{ animation:none !important; transition:none !important; }', js: "document.getAnimations().forEach((a) => a.cancel()); null", read: "String(document.getAnimations().filter((a) => a.playState === 'running').length)", gone: ['0'] },
+  shadows: { css: 'html *, html *::before, html *::after{ text-shadow:none !important; box-shadow:none !important; filter:none !important; backdrop-filter:none !important; mix-blend-mode:normal !important; }', read: st('.flux-block-caret', 'boxShadow'), gone: ['none', 'absent'] },
+  around: { css: 'html :is(.desk-rail, .chrome-top, .desk-frame-strip, .desk-frame-corkboard, .desk-frame-meter, .theme-fx-layer, .flux3-room-ground, .flux3-burst, .flux3-pop, .flux3-leave-x, .flux3-prompt-btn, .flux3-exit-line, .flux3-nudge){ display:none !important; }', read: st('.desk-rail', 'display'), gone: ['none', 'absent'] },
+  allcss: { css: 'html .flux3-corridor{ display:none !important; }', js: "document.documentElement.removeAttribute('data-flux3-jacked'); null", read: "String(document.documentElement.hasAttribute('data-flux3-jacked'))", gone: ['false'] },
+};
+
+export async function measure(name, VARIANTS) {
+  const { withHarness } = await import('../../runtime-verify.mjs');
+  let good = true;
+  const keys = {}, main = {};
+  await withHarness(async (app) => {
+    const ev = (js) => app.evalJs(js);
+    await app.emulateDpr(1, 2560, 1440);
+    await app.goto('/');
+    await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','5'); localStorage.setItem('wrizo-theme','flux'); true");
+    await app.reload();
+    await app.waitFor('!!window.wrizoCreateJournalPage', { label: 'the seams', timeout: 20000 });
+    await ev(`(() => { const page = (id, text) => window.wrizoCreateJournalPage({ id, text, createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'loose' });
+      page('lp-big', ${q(words(20000))}); page('lp-small', ${q(words(200))}); window.wrizoFlushNow(); return true; })()`);
+    await app.cdp('Performance.enable', {});
+    const metrics = async () => Object.fromEntries((await app.cdp('Performance.getMetrics', {})).metrics.map((m) => [m.name, m.value]));
+    const stand = async (v) => {
+      const theme = v.theme || 'flux', id = v.page || 'lp-big';
+      await ev(`localStorage.setItem('wrizo-theme', '${theme}'); localStorage.setItem('wrizo-mode-page-${id}', '${v.mode}'); history.replaceState(null, '', '/#/page/${id}'); null`);
+      await app.reload();
+      await app.waitFor("!!document.querySelector('.forward-only-editor') && !document.querySelector('.wz-splash')", { label: 'the page', timeout: 60000 });
+      await sleep(900);
+      if (v.mode === 'drafting') await ev("document.querySelector('.reorg-top .desk-mode-tab[data-mode-key=\"draft\"]')?.click(); null");
+      await ev('document.fonts && document.fonts.ready.then(() => true)');
+      await sleep(1500);
+      for (const k of v.take || []) {
+        await ev(`(() => { const s = document.createElement('style'); s.textContent = ${q(TAKE[k].css)}; document.head.appendChild(s); return true; })()`);
+        if (TAKE[k].js) await ev(TAKE[k].js);
+      }
+      await sleep(800);
+    };
+    for (let i = 0; i < 3; i += 1) {
+      for (const v of VARIANTS) {
+        await stand(v);
+        await ev("document.querySelector('.forward-only-editor').focus(); true");
+        await app.cdp('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'End', code: 'End', windowsVirtualKeyCode: 35, modifiers: 2 });
+        await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'End', code: 'End', windowsVirtualKeyCode: 35, modifiers: 2 });
+        await app.mouseMove(2552, 1432);
+        await sleep(2000);
+        const len = () => ev("document.querySelector('.forward-only-editor').textContent.length");
+        const len0 = await len();
+        await ev(KEYS);
+        const a = await metrics();
+        for (let k = 0; k < 120; k += 1) {
+          const c = k % 7 === 6 ? ' ' : 'a';
+          await app.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: c, text: c, unmodifiedText: c, code: c === ' ' ? 'Space' : 'KeyA', windowsVirtualKeyCode: c === ' ' ? 32 : 65 });
+          await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: c, code: c === ' ' ? 'Space' : 'KeyA', windowsVirtualKeyCode: c === ' ' ? 32 : 65 });
+          await sleep(90);
+        }
+        const b = await metrics();
+        const live = await ev("(() => { const c = document.querySelector('.flux3-corridor'); return (() => { const g = {}; for (const x of document.getAnimations()) { if (x.playState !== 'running') continue; const k = x.animationName || x.transitionProperty || 'script'; g[k] = (g[k] || 0) + 1; } return Object.entries(g).map(([k, n]) => n + ' ' + k).join(' + ') || 'nothing running'; })() + (c ? (c.hasAttribute('data-run') ? ', corridor run' : ', corridor at rest') : ''); })()");
+        await sleep(800);
+        const m = await ev('window.__k');
+        const s = [...m].sort((x, y) => x - y);
+        const grew = (await len()) - len0;
+        const per = (n) => ((b[n] - a[n]) * 1000) / 120;
+        const mm = { task: per('TaskDuration'), script: per('ScriptDuration'), style: per('RecalcStyleDuration'), layout: per('LayoutDuration') };
+        mm.rest = mm.task - mm.script - mm.style - mm.layout;
+        const worn = await ev("[document.documentElement.getAttribute('data-theme'), document.documentElement.hasAttribute('data-flux3-jacked'), !!document.querySelector(\".mode-pagecol[data-zoom='true']\")]");
+        const reads = [];
+        for (const k of v.take || []) { const r = await ev(TAKE[k].read); reads.push(`${k}=${r}`); if (!TAKE[k].gone.includes(r)) good = false; }
+        const wantJack = (v.theme || 'flux') === 'flux' && v.mode === 'journal' && !(v.take || []).includes('allcss');
+        const wantZoom = v.mode === 'journal';
+        if (worn[0] !== ((v.take || []).includes('fluxcss') ? 'none' : (v.theme || 'flux')) || worn[1] !== wantJack || worn[2] !== wantZoom || m.length < 110 || grew < 110) { good = false; console.log(`KEY-BAD ${v.name}: stood ${worn}, ${m.length} keys, grew ${grew}`); }
+        (keys[v.name] ||= []).push(m);
+        (main[v.name] ||= []).push(mm);
+        console.log(`KEY ${v.name} round ${i + 1}: median ${s[Math.floor(s.length / 2)]?.toFixed(1)} ms, p95 ${s[Math.floor(s.length * 0.95)]?.toFixed(1)} | main per key: all ${mm.task.toFixed(1)}, script ${mm.script.toFixed(1)}, style ${mm.style.toFixed(1)}, layout ${mm.layout.toFixed(1)}, rest ${mm.rest.toFixed(1)} | theme ${worn[0]}, jacked ${worn[1]}, zoomed ${worn[2]}, ${live}${reads.length ? ' | ' + reads.join(', ') : ''}`);
+      }
+    }
+    return [];
+  });
+  for (const v of VARIANTS) {
+    const all = (keys[v.name] || []).flat().sort((a, b) => a - b);
+    const rounds = (keys[v.name] || []).map((m) => [...m].sort((a, b) => a - b)[Math.floor(m.length / 2)]?.toFixed(1));
+    const avg = (n) => ((main[v.name] || []).reduce((t, m) => t + m[n], 0) / Math.max(1, (main[v.name] || []).length)).toFixed(1);
+    console.log(`KEY-ALL ${v.name}: median ${all[Math.floor(all.length / 2)]?.toFixed(1)} ms (rounds ${rounds.join(' ')}), p95 ${all[Math.floor(all.length * 0.95)]?.toFixed(1)} | main per key: all ${avg('task')}, script ${avg('script')}, style ${avg('style')}, layout ${avg('layout')}, rest ${avg('rest')}`);
+  }
+  console.log(good ? `\n${name} VERIFY: PASS (the measures were taken; the numbers are the answer)` : `\n${name} VERIFY: FAIL - a measure was not taken`);
+  process.exit(good ? 0 : 1);
+}
