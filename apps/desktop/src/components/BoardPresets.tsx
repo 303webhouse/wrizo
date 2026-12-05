@@ -69,6 +69,9 @@ function MakesPlate({ deck, anchor, theme }: { deck: DeckDefinition; anchor: DOM
 }
 
 export interface BoardPresetsProps {
+  /** the open door: the host holds it, so Back from a Preset's question returns to it */
+  door: BoardDoor | null;
+  onDoor: (door: BoardDoor | null) => void;
   decks: readonly DeckDefinition[];
   visual?: readonly VisualRow[];
   /** absent = this door has no Guide (the new-project door) */
@@ -78,11 +81,10 @@ export interface BoardPresetsProps {
   onClose: () => void;
 }
 
-export function BoardPresets({ decks, visual, onGuide, guideRef, onPick, onClose }: BoardPresetsProps) {
+export function BoardPresets({ door: open, onDoor, decks, visual, onGuide, guideRef, onPick, onClose }: BoardPresetsProps) {
   const { t } = useDeskLexicon();
   const theme = useTheme();
   const flux = theme === 'flux';
-  const [open, setOpen] = useState<BoardDoor | null>(null);
   const [query, setQuery] = useState('');
   const [plate, setPlate] = useState<{ deck: DeckDefinition; anchor: DOMRect } | null>(null);
   const root = useRef<HTMLDivElement>(null);
@@ -111,7 +113,7 @@ export function BoardPresets({ decks, visual, onGuide, guideRef, onPick, onClose
       take();
       letGo();
       if (query) setQuery('');
-      else if (open) { doorEls.find((d) => d.getAttribute('data-door') === open)?.focus(); setOpen(null); }
+      else if (open) { doorEls.find((d) => d.getAttribute('data-door') === open)?.focus(); onDoor(null); }
       else onClose();
       return;
     }
@@ -119,13 +121,13 @@ export function BoardPresets({ decks, visual, onGuide, guideRef, onPick, onClose
     if (at === search && e.key !== 'ArrowDown') return;   // the search field's own
     const back = e.key === 'ArrowLeft' || e.key === 'ArrowUp';
     let next: HTMLElement | null | undefined;
-    const onDoor = doorEls.indexOf(at as HTMLElement);
+    const atDoor = doorEls.indexOf(at as HTMLElement);
     const item = at && el.contains(at) ? at.closest('.wz-bp-item') : null;
     const onCard = item ? cardEls.findIndex((c) => item.contains(c)) : -1;
-    if (onDoor >= 0) {
+    if (atDoor >= 0) {
       if (e.key === 'ArrowDown') next = cardEls[0];
       else if (e.key === 'ArrowUp') next = search;
-      else next = doorEls[onDoor + (back ? -1 : 1)];
+      else next = doorEls[atDoor + (back ? -1 : 1)];
     } else if (onCard >= 0) {
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') next = cardEls[onCard + (back ? -1 : 1)];
       else {
@@ -228,7 +230,7 @@ export function BoardPresets({ decks, visual, onGuide, guideRef, onPick, onClose
         {doors.map((d, i) => (
           <button key={d} type="button" ref={d === 'guide' ? guideRef : undefined} className={d === 'guide' ? 'wz-door wz-bp-guide' : 'wz-door'} data-door={d} data-preset={d === 'guide' ? 'help-me-choose' : undefined}
             aria-expanded={d === 'guide' ? undefined : open === d && !q ? 'true' : 'false'}
-            onClick={() => { letGo(); if (d === 'guide') { onGuide?.(); return; } setQuery(''); setOpen((o) => (o === d && !q ? null : d)); }}>
+            onClick={() => { letGo(); if (d === 'guide') { onGuide?.(); return; } setQuery(''); onDoor(open === d && !q ? null : d); }}>
             {flux && <span className="wz-door-bar"><span className="wz-door-tag" aria-hidden="true">{t(WORD[d])}</span><span className="wz-door-channel" aria-hidden="true">{t('doorChannel').replace('{n}', two(i + 1))}</span></span>}
             {d === 'visual'
               ? <svg className={theme === 'plateau' ? 'wz-door-art wz-door-art--arbor' : 'wz-door-art wz-door-art--icon'} data-door-art="visual" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 4.5 H20.5 V19.5 H3.5 Z" vectorEffect="non-scaling-stroke" /></svg>

@@ -19,6 +19,7 @@
 // root-caused against BOTH a deck-dealt card AND an ordinary board card,
 // through genuinely trusted CDP pointer/click events (S5-S8); the deck
 // wizard's own routing — which door Nick actually reached (S9).
+import { openDoorFor } from './presets-b/board-door.mjs';
 import { withHarness } from '../runtime-verify.mjs';
 import { assertHittable } from '../trusted-point.mjs';
 import { freeWriteStage } from './helpers/free-write-stage.mjs';
@@ -119,7 +120,10 @@ const dealtBoard = async (app, width = 1400, height = 900) => {
   await app.waitFor("!!document.querySelector('button')", { label: 'CreateProject picker (deck door)' });
   await app.click('Start from a deck…');
   await sleep(200);
-  await app.waitFor("!!document.querySelector('[data-deck-id=\"character-study\"]')", { label: 'deck library open' });
+  // PRESETS-B, Dec 4: a Board's picker stands as doors (Fable, Dec 4, 5:05 pm), so a card is there only once its door is open. The former wait, verbatim:
+  //>await app.waitFor("!!document.querySelector('[data-deck-id=\"character-study\"]')", { label: 'deck library open' });
+  await app.waitFor("!!document.querySelector('.wz-bp [data-door]')", { label: 'deck library open' });
+  await app.evalJs(openDoorFor('character-study'));
   await app.evalJs("document.querySelector('[data-deck-id=\"character-study\"]').click()");
   await sleep(200);
   await app.waitFor("document.querySelectorAll('.deck-wizard-option-btn').length > 0", { label: 'deck question open' });
@@ -710,7 +714,9 @@ await withHarness(async (app) => {
   const door1Shape = await app.evalJs(`(() => ({
     hasBackdrop: !!document.querySelector('.deck-wizard-backdrop'),
     hasBlurredPicker: document.querySelector('.deck-wizard-blur-wrap')?.className,
-    deckRowCount: document.querySelectorAll('[data-deck-id]').length,
+    // PARKED (PRESETS-B, Dec 4: a Board's picker stands as doors (Fable, Dec 4, 5:05 pm), so a card is there only once its door is open), verbatim; the doors stand for the library:
+    //>deckRowCount: document.querySelectorAll('[data-deck-id]').length,
+    deckRowCount: document.querySelectorAll('.wz-bp [data-door]').length,
   }))()`);
   ok('S9: B3\'s own door 1 ("Start from a deck…", CreateProject.tsx) launches the GENUINE DeckWizard pop-out-over-blur — the CORRECT B3-built experience, no silent fallthrough to the old wizard',
     door1Shape.hasBackdrop && door1Shape.hasBlurredPicker?.includes('deck-wizard-blurred') && door1Shape.deckRowCount > 0,
@@ -726,7 +732,9 @@ await withHarness(async (app) => {
   const door2Shape = await app.evalJs(`(() => ({
     hasBackdrop: !!document.querySelector('.deck-wizard-backdrop'),
     hasBlurredBoard: document.querySelector('.board-canvas-blur-wrap')?.className,
-    deckRowCount: document.querySelectorAll('[data-deck-id]').length,
+    // PARKED (PRESETS-B, Dec 4: a Board's picker stands as doors (Fable, Dec 4, 5:05 pm), so a card is there only once its door is open), verbatim; the doors stand for the library:
+    //>deckRowCount: document.querySelectorAll('[data-deck-id]').length,
+    deckRowCount: document.querySelectorAll('.wz-bp [data-door]').length,
   }))()`);
   ok('S9: B3\'s own door 2 ("From a deck…", BoardEditor.tsx\'s sliver) ALSO launches the GENUINE DeckWizard pop-out-over-blur correctly — both of B3\'s own doors are sound; the routing defect Nick hit belongs to a completely different, pre-existing button',
     door2Shape.hasBackdrop && door2Shape.hasBlurredBoard?.includes('board-canvas-blurred') && door2Shape.deckRowCount > 0,

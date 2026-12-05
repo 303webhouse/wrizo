@@ -4,7 +4,7 @@ import { useDeskLexicon, type DeskTermId } from '../store/deskLexicon';
 import { HelpMeChoose } from './HelpMeChoose';
 import type { HelpLanding } from '../decks/helpMeChoose';
 import { useTheme } from '../store/theme';
-import { BoardPresets } from './BoardPresets';
+import { BoardPresets, type BoardDoor } from './BoardPresets';
 import type { DeckDefinition, DeckAnswers } from '../decks/types';
 import type { VisualRow } from '../decks/visual';
 
@@ -65,6 +65,7 @@ export function DeckWizard({ decks, onDeal, onClose, onLanding, startDeckId, sta
     ? { kind: 'question', deck: startDeck, index: firstOpen(startDeck, seeded), answers: seeded, note: null }
     : { kind: 'library' }));
   const [helpOpen, setHelpOpen] = useState(false);
+  const [door, setDoor] = useState<BoardDoor | null>(null);   // the Presets view's open door, kept across a question and the Guide
   const helpDoorRef = useRef<HTMLButtonElement>(null);
   // MACHINA: Intake replaces the Forms list while open, so the Intake row is unmounted; when Intake closes, focus goes back to its row on the Forms list that returns.
   const helpWas = useRef(false);
@@ -152,7 +153,7 @@ export function DeckWizard({ decks, onDeal, onClose, onLanding, startDeckId, sta
               <button type="button" className="btn-quiet deck-wizard-close" aria-label={t('deckWizardClose')} onClick={onClose}>×</button>
             </div>
             <div className="deck-wizard-body wz-bp-body">
-              <BoardPresets decks={visibleDecks} visual={visual} onPick={chooseDeck} onGuide={pagesFor ? () => setHelpOpen(true) : undefined} guideRef={helpDoorRef} onClose={onClose} />
+              <BoardPresets door={door} onDoor={setDoor} decks={visibleDecks} visual={visual} onPick={chooseDeck} onGuide={pagesFor ? () => setHelpOpen(true) : undefined} guideRef={helpDoorRef} onClose={onClose} />
             </div>
           </>
         )}
