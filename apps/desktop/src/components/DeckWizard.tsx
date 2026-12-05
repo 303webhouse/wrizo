@@ -119,15 +119,14 @@ export function DeckWizard({ decks, onDeal, onClose, onLanding, startDeckId, sta
     onClose();
   };
 
-  // MACHINA FORMS: Esc closes the panel (not while Intake is open over it - Intake owns that Esc), and the arrow keys walk the rows
+  // MACHINA: Esc closes the panel on a question too. The Presets view hears its own keys (components/BoardPresets.tsx)
+  const asking = step.kind === 'question';
   useEffect(() => {
-    if (!machina) return undefined;
-    // an open "?" note takes that Esc itself (DrawerNote)
-    const noteOpen = () => !!document.querySelector('.deck-wizard-dialog .wz-drawer-note-btn[aria-expanded="true"]');
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !helpOpen && !noteOpen()) { e.stopPropagation(); onClose(); } };
+    if (!machina || !asking) return undefined;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } };
     document.addEventListener('keydown', onKey, true);
     return () => document.removeEventListener('keydown', onKey, true);
-  }, [machina, helpOpen, onClose]);
+  }, [machina, asking, onClose]);
   const asksForPages = (d: DeckDefinition) => d.questions.some(q => q.kind === 'pages');
   const visibleDecks = decks.filter(d => !asksForPages(d) || (pagesFor ? pagesFor().length > 0 : false));
 
@@ -153,7 +152,7 @@ export function DeckWizard({ decks, onDeal, onClose, onLanding, startDeckId, sta
               <button type="button" className="btn-quiet deck-wizard-close" aria-label={t('deckWizardClose')} onClick={onClose}>×</button>
             </div>
             <div className="deck-wizard-body wz-bp-body">
-              <BoardPresets decks={visibleDecks} visual={visual} onPick={chooseDeck} onGuide={pagesFor ? () => setHelpOpen(true) : undefined} guideRef={helpDoorRef} />
+              <BoardPresets decks={visibleDecks} visual={visual} onPick={chooseDeck} onGuide={pagesFor ? () => setHelpOpen(true) : undefined} guideRef={helpDoorRef} onClose={onClose} />
             </div>
           </>
         )}

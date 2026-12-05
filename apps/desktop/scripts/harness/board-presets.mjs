@@ -1,0 +1,218 @@
+// PRESETS-B - A BOARD'S PRESETS: DOORS AND CARDS (Fable, Dec 4, 5:05 pm, on Nick's "organized, made more visual and intuitive, less overwhelming and 'listy'"). Every press is a real pointer on a control first seen to be reachable, and
+// the keyboard lines use real keys. 1366 x 768; each theme is read back, and Arbor in both of its rooms, each chosen here and read back.
+//   D1 [t]  the picker opens as "Presets": a search field and the doors Story, Script, Paper, Work, Visual, Guide, each reachable, and no preset card yet
+//   D2 [t]  a door opens its presets in place, as cards: one door open, the others still in view and unmoved; another door switches; the panel stays inside the window
+//   D3 [t]  every card in every door: a name, one sentence with its full stop, and what it makes in words ("Makes 6 to 9 Cards"); never a bare number, never a times sign
+//   D4 [t]  no "Forms", "Intake", "Agenda", "Blocks", "deck", "librarian" or "LOAD" anywhere she reads, in the panel or in the Guide
+//   D5 [t]  the Guide is a door: three questions, and its result is pressed with "Use This Preset"
+//   D6 [t]  typing in the search narrows to matching cards from any door; clearing it returns to the doors
+//   M1 [t]  resting on a card shows "It Makes" with the Cards it deals; leaving the card closes it; the card does not move
+//   K1 [t]  the keyboard: arrows walk the doors and the cards, Enter opens and presses, Esc closes the open door and then the panel
+//   S1      a press on Three-Act deals the Cards its question asks for, as before, and saves no new field
+//   N1      the new-project door: the same view with no Guide and no Visual
+//   P0      every press above was one a pointer could make
+// VERIFY: the verdict line at the foot (BOARD-PRESETS VERIFY).
+// Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/board-presets.mjs
+process.env.WS_REORG = '1';
+process.env.WS_ARBOR2 = 'default';
+process.env.WS_MACHINA2 = 'default';
+process.env.WS_FLUX3 = 'default';
+const { withHarness } = await import('../runtime-verify.mjs');
+const { presser } = await import('./visual-ink/press.mjs');
+
+const checks = [];
+const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${typeof detail === 'string' ? detail : JSON.stringify(detail).slice(0, 900)}]` : ''}`); };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const run = (app, js) => app.evalJs(`(async () => { ${js} })()`);
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+const DOORS = ['story', 'script', 'paper', 'work', 'visual', 'guide'];
+const LISTS = ['story', 'script', 'paper', 'work', 'visual'];
+const LOOKS = [['plateau', 'night'], ['plateau', 'day'], ['flux', null], ['machina', null]];
+const OLD = /\b(forms?|intake|agenda|blocks?|decks?|librarian|load)\b|three fields/i;
+const MAKES = /^Makes (\d+( to \d+)? Cards|a Card for each page you pick)$/;
+const VISUAL_MAKES = ['Small page Sheets, eight to a row, each with a note.', 'Full-size page Sheets, four to a row, ready for panels.', 'Twelve 16:9 frames, each with a note.', 'An open Board with a compass and a scale bar.'];
+const PANEL = '.deck-wizard-dialog';
+
+await withHarness(async (app) => {
+  await app.goto('/');
+  await app.evalJs("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete', '1'); localStorage.setItem('wrizo-splash-hold', '50'); localStorage.setItem('wrizo-tutor-disclosure-seen', '1')");
+  await app.reload();
+  await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams' });
+  try { await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 }); } catch { /* the checks record what follows */ }
+  await app.emulateDpr(1, 1366, 768);
+  const { press, unreached } = presser(app, sleep);
+  const wait = async (js, ms = 8000) => { try { await app.waitFor(js, { label: js.slice(0, 60), timeout: ms }); return true; } catch { return false; } };
+  const KEYS = { Escape: 27, Enter: 13, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40 };
+  const key = async (name, ms = 350) => {
+    const base = { key: name, code: name, windowsVirtualKeyCode: KEYS[name], ...(name === 'Enter' ? { text: '\r' } : {}) };
+    await app.cdp('Input.dispatchKeyEvent', { type: 'keyDown', ...base });
+    await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: name, code: name, windowsVirtualKeyCode: KEYS[name] });
+    await sleep(ms);
+  };
+  // the room is chosen here, never left to the clock, and read back
+  const worn = () => run(app, "const r = document.documentElement; return { theme: r.getAttribute('data-theme'), room: r.getAttribute('data-arbor2-room') };");
+  const dress = async (theme, room) => {
+    await run(app, `window.wrizoTheme.set(${JSON.stringify(theme)});`);
+    await sleep(300);
+    if (room) await run(app, `document.documentElement.setAttribute('data-room', ${JSON.stringify(room === 'day' ? 'light' : 'dark')});`);
+    await sleep(400);
+  };
+  const open = async (theme, room, hash = '#/page/new?kind=board&deck=library') => {
+    await run(app, "location.hash = '#/';");
+    await sleep(500);
+    await dress(theme, room);
+    await run(app, `location.hash = ${JSON.stringify(hash)};`);
+    await wait(`!!document.querySelector('${PANEL}')`, 12000);
+    if (room) await run(app, `document.documentElement.setAttribute('data-room', ${JSON.stringify(room === 'day' ? 'light' : 'dark')});`);
+    await sleep(1400);
+  };
+  const door = (id) => `${PANEL} [data-door="${id}"]`;
+  const state = () => run(app, `const p = document.querySelector('${PANEL}'); if (!p) return { panel: false };
+    const b = p.getBoundingClientRect();
+    const seen = (e) => { const r = e.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return r.width > 0 && r.height > 0 && !!hit && (hit === e || e.contains(hit)); };
+    const doors = [...p.querySelectorAll('[data-door]')];
+    const active = document.activeElement;
+    return { panel: true, heading: (p.querySelector('.deck-wizard-eyebrow')?.textContent || '').trim(), search: !!p.querySelector('input[type=search]'),
+      doors: doors.map((d) => d.getAttribute('data-door')), doorsSeen: doors.length > 0 && doors.every(seen), open: doors.filter((d) => d.getAttribute('aria-expanded') === 'true').map((d) => d.getAttribute('data-door')),
+      at: doors.map((d) => { const r = d.getBoundingClientRect(); return Math.round(r.left) + ',' + Math.round(r.top); }),
+      cards: p.querySelectorAll('[data-deck-id], [data-visual-id]').length, inside: b.left >= 0 && b.top >= 0 && b.right <= innerWidth + 1 && b.bottom <= innerHeight + 1, box: [Math.round(b.top), Math.round(b.height)],
+      focus: active && p.contains(active) ? (active.getAttribute('data-door') || active.getAttribute('data-deck-id') || active.getAttribute('data-visual-id') || active.tagName.toLowerCase()) : '' };`);
+  const cards = () => run(app, `return [...document.querySelectorAll('${PANEL} .wz-bp-card')].map((c) => ({ id: c.getAttribute('data-deck-id') || c.getAttribute('data-visual-id'), visual: c.hasAttribute('data-visual-id'),
+    name: (c.querySelector('.wz-bp-name')?.textContent || '').trim(), line: (c.querySelector('.wz-bp-line')?.textContent || '').trim(), makes: (c.querySelector('.wz-bp-makes')?.textContent || '').trim() }));`);
+  const cardGood = (c) => !!c.name && /^[A-Z].*[.?]$/.test(c.line) && (c.visual ? VISUAL_MAKES.includes(c.makes) : MAKES.test(c.makes)) && !c.makes.includes('×') && !c.line.includes('×');
+  const read = () => run(app, `return [...document.querySelectorAll('${PANEL}, .help-panel')].map((e) => e.innerText + ' ' + [...e.querySelectorAll('[aria-label], [placeholder]')].map((x) => (x.getAttribute('aria-label') || '') + ' ' + (x.getAttribute('placeholder') || '')).join(' ')).join(' ').replace(/\\s+/g, ' ');`);
+  const type = async (text) => {
+    await press(`${PANEL} input[type=search]`, 200);
+    await app.cdp('Input.insertText', { text });
+    await sleep(500);
+  };
+  const clear = () => run(app, "const i = document.querySelector('.deck-wizard-dialog input[type=search]'); if (!i) return false; Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, ''); i.dispatchEvent(new Event('input', { bubbles: true })); await new Promise((r) => setTimeout(r, 300)); return true;");
+  const plate = () => run(app, `const n = document.querySelector('[data-it-makes]'); if (!n) return null; const b = n.getBoundingClientRect();
+    return { id: n.getAttribute('data-it-makes'), label: (n.querySelector('.wz-plate-label')?.textContent || '').trim(), parts: [...n.querySelectorAll('.wz-plate-part-name')].map((e) => e.textContent.trim()), inside: b.width > 0 && b.left >= 0 && b.top >= 0 && b.right <= innerWidth + 1 && b.bottom <= innerHeight + 1 };`);
+  const spot = (sel) => run(app, `const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return null; const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)];`);
+
+  for (const [theme, room] of LOOKS) {
+    const tag = room ? `${theme}, ${room}` : theme;
+    await open(theme, room);
+    const w = await worn();
+    const dressed = w.theme === theme && (!room || w.room === room);
+
+    const s0 = await state();
+    const heading = (s0.heading || '').toLowerCase();
+    ok(`D1 [${tag}] "Presets": a search field and the six doors, each reachable, no card yet`, dressed && heading === 'presets' && s0.search && same(s0.doors, DOORS) && s0.doorsSeen && s0.cards === 0, { w, s0 });
+    let words = await read();
+
+    await press(door('story'), 600);
+    const s1 = await state();
+    await press(door('paper'), 600);
+    const s2 = await state();
+    ok(`D2 [${tag}] a door opens its cards in place, one door at a time, the doors unmoved and the panel inside the window`,
+      dressed && same(s1.open, ['story']) && s1.cards >= 10 && same(s2.open, ['paper']) && s2.cards === 5 && same(s1.at, s0.at) && same(s2.at, s0.at) && s2.doorsSeen && s0.inside && s1.inside && s2.inside, { s0: s0.box, s1: [s1.open, s1.cards, s1.box], s2: [s2.open, s2.cards, s2.box] });
+
+    const all = [];
+    for (const d of LISTS) {
+      if (!same((await state()).open, [d])) await press(door(d), 500);
+      all.push(...await cards());
+      words += ' ' + await read();
+    }
+    const bad = all.filter((c) => !cardGood(c));
+    ok(`D3 [${tag}] every card: a name, a sentence, and what it makes in words`, dressed && all.length >= 24 && bad.length === 0, { count: all.length, bad: bad.slice(0, 4) });
+
+    // ---- the search ----
+    await type('source');
+    const found = await cards();
+    const during = await state();
+    words += ' ' + await read();
+    await clear();
+    const cleared = await state();
+    ok(`D6 [${tag}] "source" narrows to matching cards across doors; cleared, the doors stand as before`,
+      dressed && found.some((c) => c.id === 'source-map') && found.some((c) => c.id === 'literature-map') && found.length < 10 && same(during.doors, DOORS) && same(cleared.doors, DOORS), { found: found.map((c) => c.id), cleared: [cleared.open, cleared.cards] });
+
+    // ---- "It Makes" ----
+    await press(`${PANEL} .deck-wizard-eyebrow`, 200);
+    await open(theme, room);
+    await press(door('story'), 600);
+    const card = `${PANEL} [data-deck-id="three-act"]`;
+    const before = await spot(card);
+    if (before) await app.mouseMove(before[0] + before[2] / 2, before[1] + before[3] / 2);
+    await sleep(900);
+    const shown = await plate();
+    const during2 = await spot(card);
+    await app.mouseMove(20, 750);
+    await sleep(600);
+    const gone = await plate();
+    ok(`M1 [${tag}] resting on a card shows "It Makes" with its Cards; leaving closes it; the card does not move`,
+      dressed && !!shown && shown.id === 'three-act' && shown.label.toLowerCase() === 'it makes' && shown.parts.length >= 6 && shown.inside && same(before, during2) && gone === null, { shown, before, during2, gone });
+
+    // ---- the keyboard ----
+    await open(theme, room);
+    const trail = [];
+    const note = async () => { const s = await state(); trail.push(s.panel ? [s.focus, s.open[0] || '', s.cards] : 'closed'); return s; };
+    await key('ArrowRight'); const a = await note();          // into the doors
+    await key('ArrowRight'); const b = await note();
+    await key('ArrowRight'); const c = await note();          // Paper
+    await key('Enter', 600); const d = await note();          // opens it
+    await key('ArrowDown'); const e = await note();           // its first card
+    await key('ArrowRight'); const f = await note();
+    await key('Escape'); const g = await note();              // the door closes, the panel stays
+    await key('Escape', 700); const h = await note();         // the panel closes
+    await open(theme, room);
+    await key('ArrowRight'); await key('Enter', 600); await key('ArrowDown'); await key('Enter', 900);
+    const dealt = await run(app, "return { question: !!document.querySelector('.deck-wizard-question'), panel: !!document.querySelector('.deck-wizard-dialog'), cards: document.querySelectorAll('.board-canvas .board-box').length };");
+    ok(`K1 [${tag}] arrows walk the doors and cards, Enter opens and presses, Esc closes the door then the panel`,
+      dressed && a.focus === 'story' && b.focus === 'script' && c.focus === 'paper' && same(d.open, ['paper']) && d.cards === 5 && e.focus === 'thesis' && f.focus === 'argument-essay'
+        && g.panel && g.open.length === 0 && g.focus === 'paper' && !h.panel && (dealt.question || dealt.cards > 0), { trail, dealt });
+
+    // ---- the Guide ----
+    await open(theme, room);
+    await press(door('guide'), 900);
+    words += ' ' + await read();
+    const answer = async () => {
+      const sel = await run(app, "const o = [...document.querySelectorAll('.help-panel [data-help-option]')].find((x) => x.getBoundingClientRect().width > 0); if (!o) return null; document.querySelectorAll('[data-bp-next]').forEach((x) => x.removeAttribute('data-bp-next')); o.setAttribute('data-bp-next', ''); return '[data-bp-next]';");
+      if (sel) await press(sel, 800);
+      return !!sel;
+    };
+    let steps = 0;
+    while (steps < 4 && !(await run(app, "return !!document.querySelector('[data-help-begin]');"))) { if (!await answer()) break; steps += 1; words += ' ' + await read(); }
+    const begin = await run(app, "return (document.querySelector('[data-help-begin]')?.textContent || '').trim();");
+    words += ' ' + await read();
+    ok(`D5 [${tag}] the Guide asks and its result is pressed with "Use This Preset"`, dressed && steps >= 2 && steps <= 3 && begin.toLowerCase() === 'use this preset', { steps, begin });
+    const old = words.match(new RegExp(OLD.source, 'gi')) || [];
+    ok(`D4 [${tag}] none of the old words, in the panel or the Guide`, dressed && words.length > 400 && old.length === 0, { old: [...new Set(old)] });
+  }
+
+  // ---- S1: what a Preset deals is as it was ----
+  await run(app, `window.wrizoCreateJournalPage(${JSON.stringify({ id: 'bp-deal', text: 'Board deal', pageType: 'board', boxes: [], createdAt: '2026-04-01T00:00:00.000Z', origin: 'loose', source: 'page' })}); window.wrizoFlushNow();`);
+  const rows = () => run(app, "await new Promise((r) => setTimeout(r, 2600)); window.wrizoFlushNow(); return JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').filter((e) => e.pageType === 'board');");
+  await open('machina', null);
+  const had = (await rows()).map((e) => e.id);
+  const keysBefore = await run(app, 'return Object.keys(localStorage).sort();');
+  await press(door('story'), 600);
+  await press(`${PANEL} [data-deck-id="three-act"]`, 700);
+  await press('.deck-wizard-option-btn', 1500);
+  const made = (await rows()).filter((e) => !had.includes(e.id));
+  const dealtCards = made[0] ? (made[0].boxes || []).filter((x) => x.kind === 'text' && !x.deletedAt) : [];
+  const fields = made[0] ? Object.keys(made[0]).sort() : [];
+  const keysAfter = await run(app, 'return Object.keys(localStorage).sort();');
+  ok('S1 Three-Act deals its Cards as before and nothing new is saved', made.length === 1 && dealtCards.length >= 6 && dealtCards.length <= 9 && same(keysAfter.filter((k) => !keysBefore.includes(k)).filter((k) => /preset|door|picker/i.test(k)), []),
+    { made: made.length, cards: dealtCards.length, fields, newKeys: keysAfter.filter((k) => !keysBefore.includes(k)) });
+
+  // ---- N1: the new-project door ----
+  await run(app, "location.hash = '#/';");
+  await sleep(500);
+  await run(app, "location.hash = '#/project/new';");
+  await sleep(1600);
+  const opener = await run(app, "const b = [...document.querySelectorAll('button')].find((x) => /^Start from a/.test(x.textContent.trim())); if (b) b.setAttribute('data-bp-new', ''); return !!b;");
+  await press('[data-bp-new]', 900);
+  const n = await state();
+  await press(door('story'), 600);
+  const n2 = await state();
+  ok('N1 the new-project door: the same view, no Guide and no Visual', opener && n.panel && n.search && same(n.doors, ['story', 'script', 'paper', 'work']) && n2.cards >= 9 && n2.inside, { opener, doors: n.doors, cards: n2.cards });
+
+  ok('P0 every press was one a pointer could make', unreached.length === 0, unreached.slice(0, 6));
+});
+
+const bad = checks.filter((c) => !c.pass).length;
+console.log(`BOARD-PRESETS VERIFY: ${bad ? 'FAIL' : 'PASS'} (${checks.length - bad}/${checks.length})`);
+process.exit(bad ? 1 : 0);

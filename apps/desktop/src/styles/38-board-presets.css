@@ -44,3 +44,12 @@
 :root[data-arbor2][data-theme='plateau'] .wz-bp-makes{ font-style:italic; color:#F6EFDD; }
 :root[data-arbor2][data-theme='plateau'] .wz-bp-kicker{ color:#FFF8EA; }
 :root[data-arbor2][data-theme='plateau'] .wz-bp .wz-bp-search{ border-color:rgba(255,248,234,.8); background:#4B5329; color:#FFF8EA; }
+
+/* "It Makes": the plate beside the rested card (placed by components/BoardPresets.tsx); the chips are the New list's own (26-new-doors.css) */
+.wz-bp-plate{ position:fixed; left:0; top:0; z-index:2000; width:240px; max-height:calc(100vh - 16px); overflow:hidden; box-sizing:border-box; padding:4px 10px 10px; border:1px solid currentColor; pointer-events:none; font-size:12px; }
+.wz-bp-plate .wz-plate-part{ flex:none; }
+[data-theme='machina'] .wz-bp-plate{ background:#1A1D25; border-color:#9DB8CF; color:#E8ECF1; font-family:var(--font-contentLabel); }
+:root[data-machina2][data-theme='machina'][data-machina2-room='light'] .wz-bp-plate{ background:#F4F5F6; border-color:#3F6183; color:#23272B; }
+:root[data-flux3][data-theme='flux'] .wz-bp-plate{ background:#04141A; border-color:#6FE7F5; color:#E6FBFF; font-family:var(--font-contentLabel); }
+:root[data-flux3][data-theme='flux'][data-page='light'] .wz-bp-plate{ background:#F7FAFA; border-color:#006E91; color:#17313A; }
+:root[data-arbor2][data-theme='plateau'] .wz-bp-plate{ background:#3F4622; border-color:#FFF8EA; color:#FFF8EA; font-family:var(--font-prose); }

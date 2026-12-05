@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Ref } from 'react';
+import { createPortal } from 'react-dom';
 import { useDeskLexicon, type DeskTermId } from '../store/deskLexicon';
 import { useTheme } from '../store/theme';
 import { FORMS_GROUPS, cardRange, coverTermKey } from '../decks/formCounts';
@@ -13,6 +14,8 @@ import { searchWordsOf, VISUAL_SEARCH } from '../reorg/searchWords';
 // A BOARD'S PRESETS (PRESETS-B; Fable, Dec 4, 5:05 pm, on Nick's "less overwhelming and 'listy'"): a search field, a few doors (the New list's own cards, art and order, as far as they fit a Board), and the open door's presets as cards.
 // One door open at a time and the others stay in view; the Guide is a door. The same structure in every theme; only the dress differs (styles/26-new-doors.css for the doors, styles/38-board-presets.css for the rest).
 // Nothing here writes or deals: a press goes to the host (components/DeckWizard.tsx).
+// "IT MAKES": resting on a deck's card (or reaching it by keyboard) shows the Cards it deals, in a plate laid BESIDE the card over the panel, so nothing in the grid moves. It names the deal of each question's first answer.
+// THE KEYS: arrows walk the doors and then the cards, Enter presses, Esc shuts the search, then the open door, then the panel.
 
 export type BoardDoor = 'story' | 'script' | 'paper' | 'work' | 'visual';
 type Door = BoardDoor | 'guide';
@@ -28,6 +31,41 @@ const HINT: Record<Door, DeskTermId> = { story: 'doorHintStory', script: 'doorHi
 const DECK_MARK: Readonly<Record<string, MarkName>> = { 'three-act': 'threeAct', 'hero-journey': 'hero', 'story-circle': 'storyCircle' };
 const plain = (s: string) => s.toLowerCase().trim();
 const two = (n: number) => String(n).padStart(2, '0');
+const REST_MS = 220;   // how long the pointer rests on a card before its plate shows (the New list's own rest)
+
+/** the titles of the Cards a deck deals on each question's first answer; none where it deals a Card per page she picks */
+function itMakes(deck: DeckDefinition): string[] {
+  if (deck.questions.some((q) => q.kind === 'pages')) return [];
+  return deck.deal(Object.fromEntries(deck.questions.map((q) => [q.id, q.options[0]?.id ?? '']))).map((c) => c.title).filter(Boolean);
+}
+
+function MakesPlate({ deck, anchor, theme }: { deck: DeckDefinition; anchor: DOMRect; theme: string }) {
+  const { t } = useDeskLexicon();
+  const box = useRef<HTMLDivElement>(null);
+  // beside the card (right where it fits, else left), never taller than the window
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const w = el.offsetWidth, h = el.offsetHeight;
+    el.style.left = `${anchor.right + 8 + w <= innerWidth - 8 ? anchor.right + 8 : Math.max(8, anchor.left - 8 - w)}px`;
+    el.style.top = `${Math.max(8, Math.min(anchor.top, innerHeight - h - 8))}px`;
+  }, [anchor, deck]);
+  return createPortal(
+    <div ref={box} className="wz-bp-plate" id="wz-bp-plate" data-it-makes={deck.id}>
+      <span className="wz-plate">
+        <span className="wz-plate-label">{t('doorItMakes')}</span>
+        {itMakes(deck).map((name, i) => (
+          <span className="wz-plate-part" key={`${i}-${name}`} data-chip={i % 4}>
+            {theme === 'flux' && <span className="wz-plate-code" aria-hidden="true">{`[${two(i + 1)}]`}</span>}
+            <span className="wz-plate-chip" aria-hidden="true" />
+            <span className="wz-plate-part-name">{name}</span>
+          </span>
+        ))}
+      </span>
+    </div>,
+    document.body,
+  );
+}
 
 export interface BoardPresetsProps {
   decks: readonly DeckDefinition[];
@@ -36,14 +74,77 @@ export interface BoardPresetsProps {
   onGuide?: () => void;
   guideRef?: Ref<HTMLButtonElement>;
   onPick: (deck: DeckDefinition) => void;
+  onClose: () => void;
 }
 
-export function BoardPresets({ decks, visual, onGuide, guideRef, onPick }: BoardPresetsProps) {
+export function BoardPresets({ decks, visual, onGuide, guideRef, onPick, onClose }: BoardPresetsProps) {
   const { t } = useDeskLexicon();
   const theme = useTheme();
   const flux = theme === 'flux';
   const [open, setOpen] = useState<BoardDoor | null>(null);
   const [query, setQuery] = useState('');
+  const [plate, setPlate] = useState<{ deck: DeckDefinition; anchor: DOMRect } | null>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const resting = useRef<number | undefined>(undefined);
+  const letGo = () => { window.clearTimeout(resting.current); resting.current = undefined; setPlate(null); };
+  useEffect(() => () => window.clearTimeout(resting.current), []);
+  const show = (deck: DeckDefinition, el: HTMLElement) => { if (itMakes(deck).length) setPlate({ deck, anchor: el.getBoundingClientRect() }); };
+  const rest = (deck: DeckDefinition, el: HTMLElement) => {
+    if (plate?.deck.id === deck.id) return;
+    window.clearTimeout(resting.current);
+    resting.current = window.setTimeout(() => show(deck, el), REST_MS);
+  };
+
+  // the keys are heard on the document (the panel may be open with nothing in it focused); the Guide and an open "?" note keep their own
+  const keys = useRef<(e: KeyboardEvent) => void>(() => {});
+  keys.current = (e: KeyboardEvent) => {
+    const el = root.current;
+    if (!el || document.querySelector('.help-panel')) return;
+    const at = document.activeElement as HTMLElement | null;
+    const take = () => { e.preventDefault(); e.stopPropagation(); };
+    const doorEls = [...el.querySelectorAll<HTMLElement>('[data-door]')];
+    const cardEls = [...el.querySelectorAll<HTMLElement>('.wz-bp-card')];
+    const search = el.querySelector<HTMLElement>('[data-bp-search]');
+    if (e.key === 'Escape') {
+      if (el.querySelector('.wz-drawer-note-btn[aria-expanded="true"]')) return;
+      take();
+      letGo();
+      if (query) setQuery('');
+      else if (open) { doorEls.find((d) => d.getAttribute('data-door') === open)?.focus(); setOpen(null); }
+      else onClose();
+      return;
+    }
+    if (!e.key.startsWith('Arrow') || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (at === search && e.key !== 'ArrowDown') return;   // the search field's own
+    const back = e.key === 'ArrowLeft' || e.key === 'ArrowUp';
+    let next: HTMLElement | null | undefined;
+    const onDoor = doorEls.indexOf(at as HTMLElement);
+    const item = at && el.contains(at) ? at.closest('.wz-bp-item') : null;
+    const onCard = item ? cardEls.findIndex((c) => item.contains(c)) : -1;
+    if (onDoor >= 0) {
+      if (e.key === 'ArrowDown') next = cardEls[0];
+      else if (e.key === 'ArrowUp') next = search;
+      else next = doorEls[onDoor + (back ? -1 : 1)];
+    } else if (onCard >= 0) {
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') next = cardEls[onCard + (back ? -1 : 1)];
+      else {
+        // the nearest card in the next row that way, by place
+        const from = cardEls[onCard].getBoundingClientRect();
+        const rows = cardEls.map((c) => ({ c, r: c.getBoundingClientRect() })).filter(({ r }) => (back ? r.top < from.top - 4 : r.top > from.top + 4));
+        const near = Math.min(...rows.map(({ r }) => Math.abs(r.top - from.top)));
+        next = rows.filter(({ r }) => Math.abs(r.top - from.top) <= near + 4).sort((a, b) => Math.abs(a.r.left - from.left) - Math.abs(b.r.left - from.left))[0]?.c;
+        if (!next && back) next = doorEls.find((d) => d.getAttribute('data-door') === open) ?? search;
+      }
+    } else next = doorEls[0];
+    take();
+    next?.focus();
+    next?.scrollIntoView({ block: 'nearest' });
+  };
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => keys.current(e);
+    document.addEventListener('keydown', onKey, true);
+    return () => document.removeEventListener('keydown', onKey, true);
+  }, []);
 
   const inRooms = (rooms: readonly DeckRoom[]) => rooms.flatMap((room) => (FORMS_GROUPS.find((g) => g.room === room)?.decks ?? []).map((id) => decks.find((d) => d.id === id)).filter((d): d is DeckDefinition => !!d));
   const behind = (door: BoardDoor) => (door === 'visual' ? (visual ?? []) : inRooms(DOOR_ROOMS[door]));
@@ -64,7 +165,9 @@ export function BoardPresets({ decks, visual, onGuide, guideRef, onPick }: Board
     const mark = DECK_MARK[deck.id];
     return (
       <div className="wz-bp-item" key={deck.id}>
-        <button type="button" className="wz-bp-card" data-deck-id={deck.id} onClick={() => onPick(deck)}>
+        <button type="button" className="wz-bp-card" data-deck-id={deck.id} onClick={() => { letGo(); onPick(deck); }} aria-describedby={plate?.deck.id === deck.id ? 'wz-bp-plate' : undefined}
+          onPointerMove={(e) => { if (e.pointerType !== 'touch') rest(deck, e.currentTarget); }} onPointerLeave={letGo}
+          onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) { window.clearTimeout(resting.current); show(deck, e.currentTarget); } }} onBlur={letGo}>
           <span className="wz-bp-head">
             {mark && <span className="wz-row-mark" aria-hidden="true"><ShapeMark name={mark} theme={theme} size={16} /></span>}
             <span className="wz-bp-name">{t(deck.nameTerm)}</span>
@@ -117,13 +220,13 @@ export function BoardPresets({ decks, visual, onGuide, guideRef, onPick }: Board
   };
 
   return (
-    <div className="wz-doors wz-bp" data-board-presets="">
-      <input type="search" className="wz-more-search wz-bp-search" data-bp-search="" value={query} placeholder={t('boardPresetsSearch')} aria-label={t('boardPresetsSearch')} onChange={(e) => setQuery(e.target.value)} />
+    <div ref={root} className="wz-doors wz-bp" data-board-presets="">
+      <input type="search" className="wz-more-search wz-bp-search" data-bp-search="" value={query} placeholder={t('boardPresetsSearch')} aria-label={t('boardPresetsSearch')} onChange={(e) => { letGo(); setQuery(e.target.value); }} />
       <div className="wz-doors-grid wz-bp-doors">
         {doors.map((d, i) => (
           <button key={d} type="button" ref={d === 'guide' ? guideRef : undefined} className={d === 'guide' ? 'wz-door wz-bp-guide' : 'wz-door'} data-door={d} data-preset={d === 'guide' ? 'help-me-choose' : undefined}
             aria-expanded={d === 'guide' ? undefined : open === d && !q ? 'true' : 'false'}
-            onClick={() => { if (d === 'guide') { onGuide?.(); return; } setQuery(''); setOpen((o) => (o === d && !q ? null : d)); }}>
+            onClick={() => { letGo(); if (d === 'guide') { onGuide?.(); return; } setQuery(''); setOpen((o) => (o === d && !q ? null : d)); }}>
             {flux && <span className="wz-door-bar"><span className="wz-door-tag" aria-hidden="true">{t(WORD[d])}</span><span className="wz-door-channel" aria-hidden="true">{t('doorChannel').replace('{n}', two(i + 1))}</span></span>}
             {d === 'visual'
               ? <svg className={theme === 'plateau' ? 'wz-door-art wz-door-art--arbor' : 'wz-door-art wz-door-art--icon'} data-door-art="visual" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 4.5 H20.5 V19.5 H3.5 Z" vectorEffect="non-scaling-stroke" /></svg>
@@ -133,7 +236,7 @@ export function BoardPresets({ decks, visual, onGuide, guideRef, onPick }: Board
           </button>
         ))}
       </div>
-      <div className="wz-bp-cards" data-bp-cards={q ? 'found' : open ?? ''}>
+      <div className="wz-bp-cards" data-bp-cards={q ? 'found' : open ?? ''} onScroll={letGo}>
         {hits ? (
           <>
             <div className="wz-more-count" role="status">{t(hits.d.length + hits.v.length === 1 ? 'doorFoundOne' : 'doorFoundMany').replace('{n}', String(hits.d.length + hits.v.length))}</div>
@@ -141,6 +244,7 @@ export function BoardPresets({ decks, visual, onGuide, guideRef, onPick }: Board
           </>
         ) : open ? doorCards(open) : null}
       </div>
+      {plate && <MakesPlate deck={plate.deck} anchor={plate.anchor} theme={theme} />}
     </div>
   );
 }
