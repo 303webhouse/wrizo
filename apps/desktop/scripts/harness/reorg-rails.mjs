@@ -260,9 +260,11 @@ await withHarness(async (app) => {
     // return Object.keys(golden.surfaces[theme] || {}).filter((k) => noCards(k, unroomed(liveOf(k))) !== noCards(k, unroomed(wantOf(k))));
     const tonesOf = (h) => String(h).replace(/<div class="mode-seg(?: wz-tone-seg)?">((?:<button [^>]*>(?:(?!<\/button>).)*<\/button>)+)<\/div>/g, (m, inner) => '<tones>' + [...inner.matchAll(/<button ([^>]*)>((?:(?!<\/button>).)*)<\/button>/g)]
       .map(([, attrs, body]) => ((/aria-label="([^"]*)"/.exec(attrs) || [])[1] ?? body) + (/class="on"/.test(attrs) ? '*' : '')).join(',') + '</tones>');
-    const castOf = (h) => String(h).replace(/(<button [^>]*data-cast-option="(cool|neutral)")[^>]*>(?:(?!<\/button>).)*<\/button>/g, (m, head, c) => head + '>' + (c === 'cool' ? 'Cool' : 'Neutral') + '</button>');
+    const castOf = (h) => String(h).replace(/(<button [^>]*data-cast-option="(?:cool|neutral)")([^>]*)>((?:(?!<\/button>).)*)<\/button>/g, (m, head, rest, body) => head + '>' + ((/aria-label="([^"]*)"/.exec(rest) || [])[1] ?? body) + '</button>');
+    // The reference was captured under the former words (Fable, Dec 4, 10:41 pm: one choice, one name - the clock is "Automatic" in Arbor too, and Settings' row is "Shade", its two "Cool" and "Warm"): the reference ALONE is read with the new ones, so today's "Cast" or "Neutral" would differ.
+    const shaded = (h) => String(h).replace(/aria-label="Cast"/g, 'aria-label="Shade"').replace(/<span>Cast<\/span>/g, '<span>Shade</span>').replace(/(data-cast-option="neutral"[^>]*>)Neutral</g, '$1Warm<');
     const named = (k, h) => (k === 'theme' ? tonesOf(h) : k === 'settings' ? castOf(h) : h);
-    return Object.keys(golden.surfaces[theme] || {}).filter((k) => named(k, noCards(k, unroomed(liveOf(k)))) !== named(k, noCards(k, unroomed(wantOf(k)))));
+    return Object.keys(golden.surfaces[theme] || {}).filter((k) => named(k, noCards(k, unroomed(liveOf(k)))) !== named(k, noCards(k, unroomed(k === 'settings' ? shaded(wantOf(k)) : wantOf(k)))));
   };
   for (const theme of THEMES) {
     await openPage(app, theme, false);

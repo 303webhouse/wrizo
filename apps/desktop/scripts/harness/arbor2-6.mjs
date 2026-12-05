@@ -38,7 +38,9 @@ const splashGone = (app) => app.waitFor("!document.querySelector('.wz-splash')",
 // (r10 driver fix, no assertion changed: the Room row's buttons read "Day" / "Night" again - the Wrizors, Nov 1, spec §2e - so r9's mapping retires)
 // (r17 driver: the Room row left the Mood menu for the Themes menu, under Page - the Wrizors' note, Nov 2 - with the words Light · Dark · By the clock.
 // It opens the Themes pop-out, presses the word and closes the pop-out again, as a writer would. No assertion changed.)
-const ROOM_WORD = { day: 'Light', night: 'Dark', clock: 'By the clock', Day: 'Light', Night: 'Dark', 'By the clock': 'By the clock' };
+// PARKED - SUPERSEDED (Fable, Dec 4, 10:41 pm: one choice, one name - the clock is "Automatic" in Arbor too, and Settings' row is "Shade", its two "Cool" and "Warm"; the driver presses the button by its name). The line, verbatim:
+// const ROOM_WORD = { day: 'Light', night: 'Dark', clock: 'By the clock', Day: 'Light', Night: 'Dark', 'By the clock': 'By the clock' };
+const ROOM_WORD = { day: 'Light', night: 'Dark', clock: 'Automatic', Day: 'Light', Night: 'Dark', 'By the clock': 'Automatic' };
 // (driver fix after run 41575575711, no assertion changed: opening the Themes menu shuts the Tools drawer - main's Cascade band, requestOpen
 // ('cascade') - which the Mood route never did; the picker reopens the Tools drawer when it was open before)
 // PARKED - SUPERSEDED (Nick, Dec 4: icons before words; the tone is a picture that carries its name). The original, verbatim:

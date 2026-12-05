@@ -65,9 +65,13 @@ await withHarness(async (app) => {
 
   // RP2 Arbor: the clock survives a reload
   await openPage();
-  const pressed2 = await pressRoom('By the clock');
+  // PARKED - SUPERSEDED (Fable, Dec 4, 10:41 pm: one choice, one name - the clock is "Automatic" in Arbor too, and Settings' row is "Shade", its two "Cool" and "Warm"). The line, verbatim:
+  // const pressed2 = await pressRoom('By the clock');
+  const pressed2 = await pressRoom('Automatic');
   const after2 = await reload();
-  ok(`RP2 Arbor: "By the clock" pressed (${pressed2}) survives a reload: no data-room (${after2 && after2.room}), the fact ${after2 && after2.fact}`, pressed2 && !!after2 && after2.room === null && after2.fact === 'clock', J(after2));
+  // PARKED - SUPERSEDED (Fable, Dec 4, 10:41 pm: one choice, one name - the clock is "Automatic" in Arbor too, and Settings' row is "Shade", its two "Cool" and "Warm"). The line, verbatim:
+  // ok(`RP2 Arbor: "By the clock" pressed (${pressed2}) survives a reload: no data-room (${after2 && after2.room}), the fact ${after2 && after2.fact}`, pressed2 && !!after2 && after2.room === null && after2.fact === 'clock', J(after2));
+  ok(`RP2 Arbor: "Automatic" pressed (${pressed2}) survives a reload: no data-room (${after2 && after2.room}), the fact ${after2 && after2.fact}`, pressed2 && !!after2 && after2.room === null && after2.fact === 'clock', J(after2));
 
   // RP3 Machina: Day survives a reload (the attribute Machina's Room row writes)
   await boot('machina', true);

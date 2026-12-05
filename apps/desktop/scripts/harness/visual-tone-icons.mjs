@@ -97,10 +97,11 @@ await withHarness(async (app) => {
 
     // ROOM (Machina and Arbor)
     if (theme !== 'flux' && room !== 'night') {
-      const clock = theme === 'machina' ? 'Automatic' : 'By the clock';
+      const clock = 'Automatic';
       await openThemes(); await tag('Room');
       const three = await look('[data-vt^="Room"]');
-      rooms.push({ theme, pass: pictures(three, ['Light', 'Dark', clock]) && oneMarked(three), three: brief(three) });
+      const help = await run("return document.querySelector('.arbor2-theme-room .arbor2-room-help')?.getAttribute('aria-label') ?? null;");   // Arbor's "?" names the same word
+      rooms.push({ theme, pass: pictures(three, ['Light', 'Dark', clock]) && oneMarked(three) && (theme !== 'plateau' || help === 'Automatic: day 07:00–19:00'), help, three: brief(three) });
       const h = [];
       for (let i = 0; i < 3; i++) h.push(await hover(`[data-vt="Room${i}"]`));
       pops.push({ theme, pass: h.every((x) => x.name && x.on && x.on.seen && x.on.text === x.name && x.on.top >= x.bottom - 1 && x.off === null) && h.map((x) => x.on?.text).join() === ['Light', 'Dark', clock].join(), h: h.map((x) => ({ name: x.name, pop: x.on?.text ?? null, seen: x.on?.seen ?? null, left: x.off?.text ?? null })) });
@@ -131,7 +132,7 @@ await withHarness(async (app) => {
   ok('M2 a pointer resting on one names it in a pop-up under it; moved away, the pop-up goes', pops.length === 2 && pops.every((p) => p.pass), pops);
   ok('M3 a real press, and the keyboard (Tab, Space), choose the room; the focus names where it stands', chosen.length === 2 && chosen.every((c) => c.pass), chosen);
 
-  // MACHINA'S SHADE (Themes) and CAST (Settings)
+  // MACHINA'S SHADE, in Themes and in Settings: one choice, one name
   const worn = await visit('machina', 'day');
   await openThemes();
   if (!(await run("return !!document.querySelector('.wz-theme-picker [data-tc-row=\"shade\"]')?.getBoundingClientRect().height;"))) await press('.wz-theme-picker [data-tc-fold]', 900);
@@ -146,10 +147,11 @@ await withHarness(async (app) => {
   await press(".wz-strip-item[data-category='settings']", 900);
   const cast = '[data-cast-option]';
   const ca = await look(cast);
+  const caRow = await run("const r = document.querySelector('.wz-cascade-cast'); return r ? [r.querySelector('span')?.textContent ?? null, r.getAttribute('aria-label')] : null;");
   const caPop = await hover('[data-cast-option="cool"]');
   await press('[data-cast-option="cool"]', 900);
   const cool = (await state()).cast;
-  ok('S2 Machina\'s Cast in Settings: the same two swatches, named Cool and Neutral, and a press takes', swatches(ca, ['Cool', 'Neutral']) && oneMarked(ca) && caPop.on?.text === 'Cool' && caPop.on?.seen && cool !== 'neutral', { cast: brief(ca), pop: caPop.on?.text ?? null, cool });
+  ok('S2 Machina\'s Settings carries the same row under the same words: Shade, Cool and Warm, as the same two swatches, and a press takes', swatches(ca, ['Cool', 'Warm']) && oneMarked(ca) && caRow?.join() === 'Shade,Shade' && caPop.on?.text === 'Cool' && caPop.on?.seen && cool !== 'neutral', { cast: brief(ca), row: caRow, pop: caPop.on?.text ?? null, cool });
 
   const has = (theme, room, name) => labels.find((l) => l.theme === theme && l.room === room)?.rows.includes(name);
   ok('W the rows\' own labels stay words', !!has('flux', 'day', 'Page') && !!has('machina', 'day', 'Page') && !!has('machina', 'day', 'Room') && !!has('plateau', 'day', 'Room') && !!has('plateau', 'night', 'Page'), labels);
