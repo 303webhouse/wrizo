@@ -13,16 +13,21 @@ export interface CardMapShape {
   lines: [number, number][][];                   // a drawn line as its points
 }
 
-export function cardMap(items: readonly MapItem[], lines: readonly (readonly MapPoint[])[] = []): CardMapShape {
+const WHOLE = [PAD, PAD, MAP_W - 2 * PAD, MAP_H - 2 * PAD] as const;
+
+// `into` is the part of the card's box to fit them to (x, y, w, h); the whole of it unless a caller says otherwise
+export function cardMap(items: readonly MapItem[], lines: readonly (readonly MapPoint[])[] = [], into: readonly [number, number, number, number] = WHOLE): CardMapShape {
   const xs = [...items.flatMap((i) => [i.x, i.x + i.w]), ...lines.flatMap((l) => l.map((p) => p.x))];
   const ys = [...items.flatMap((i) => [i.y, i.y + i.h]), ...lines.flatMap((l) => l.map((p) => p.y))];
   if (!xs.length) return { boxes: [], threads: [], lines: [] };
   const left = Math.min(...xs), top = Math.min(...ys), wide = Math.max(...xs) - left, tall = Math.max(...ys) - top;
   // one scale both ways: a tall layout stays tall and a wide one wide
-  const s = Math.min((MAP_W - 2 * PAD) / (wide || 1), (MAP_H - 2 * PAD) / (tall || 1));
+  const [x0, y0, w0, h0] = into;
+  const fit = Math.min(wide ? w0 / wide : Infinity, tall ? h0 / tall : Infinity);   // a level line fits by its width alone
+  const s = Number.isFinite(fit) ? fit : 1;
   const round = (n: number) => Math.round(n * 100) / 100;
-  const px = (x: number) => round((MAP_W - wide * s) / 2 + (x - left) * s);
-  const py = (y: number) => round((MAP_H - tall * s) / 2 + (y - top) * s);
+  const px = (x: number) => round(x0 + (w0 - wide * s) / 2 + (x - left) * s);
+  const py = (y: number) => round(y0 + (h0 - tall * s) / 2 + (y - top) * s);
   const centre = (i: MapItem): [number, number] => [px(i.x + i.w / 2), py(i.y + i.h / 2)];
   const byKey = new Map(items.filter((i) => i.key).map((i) => [i.key as string, i]));
   return {

@@ -16,7 +16,13 @@ export function visualMap(row: VisualRow, say: (k: DeskTermId) => string): CardM
   const first = Object.fromEntries(row.questions.map((q) => [q.id, q.options[0]?.id ?? '']));
   let n = 0;
   const made = visualArrival(row, first, [], [], say, () => `map-${n += 1}`);
-  return cardMap(made.boxes, made.strokes.map((s) => s.points));
+  const lines = made.strokes.map((s) => s.points);
+  if (row.preset !== 'map') return cardMap(made.boxes, lines);
+  // The Map is two small marks on an open Board, specks when drawn to scale (Fable, Dec 4, 7:01 pm). Each is fitted to its own part of the card's box instead: the compass top right, the scale bar bottom left, its Card beside the bar.
+  const compass = cardMap([], lines.slice(0, -1), [44, 2, 18, 24]);
+  const bar = cardMap([], lines.slice(-1), [2, 32, 24, 8]);
+  const card = cardMap(made.boxes, [], [31, 32, 20, 8]);
+  return { boxes: card.boxes, threads: [], lines: [...compass.lines, ...bar.lines] };
 }
 
 export function CardMap({ shape }: { shape: CardMapShape }) {
