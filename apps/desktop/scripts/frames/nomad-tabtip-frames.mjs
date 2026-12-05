@@ -46,4 +46,4 @@ async function rail(app, ctx) {
   await said(app, ctx, 'tip-rail');
 }
 
-export default { 'tip-mode': mode, 'tip-front': menu('tip-front', '[', '.wz-sliver'), 'tip-back': menu('tip-back', ']', '.wz-tutor'), 'tip-rail': rail };
+export default { 'tip-mode': mode, 'tip-front': menu('tip-front', '[', '.wz-drawer-slide--left'), 'tip-back': menu('tip-back', ']', '.wz-drawer-slide--right'), 'tip-rail': rail };

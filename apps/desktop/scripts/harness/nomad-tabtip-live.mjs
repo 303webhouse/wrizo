@@ -107,7 +107,7 @@ await withHarness(async (app) => {
   ok('T7 keyboard focus on a mode brings its pop-up and its word stays shrunk; the focus gone, it goes', !!kb && kb.visible && kb.size === '0px' && up.length === 1 && up[0].text === kb.word && up[0].inside && afterBlur === 0, JSON.stringify({ kb, up, afterBlur }));
   await reset();
 
-  for (const [n, side, key, panel] of [['T8', 'Front', '[', '.wz-sliver'], ['T9', 'Back', ']', '.wz-tutor']]) {
+  for (const [n, side, key, panel] of [['T8', 'Front', '[', '.wz-drawer-slide--left'], ['T9', 'Back', ']', '.wz-drawer-slide--right']]) {
     await app.keyCombo(key); await sleep(900);
     const tabs = await nameEach(`${panel} .wz-drawer-tab`, false);
     ok(`${n} each tab of the ${side} menu names itself in a pop-up beside it, inside the window`, tabs.length >= 2 && tabs.every((m) => m.ok), JSON.stringify(tabs));
