@@ -49,7 +49,9 @@ const deal = async (app, theme, deckId, optionId) => {
   try { await app.waitFor("!!document.querySelector('.board-canvas')", { label: 'the board', timeout: 15000 }); } catch { return false; }
   await sleep(900);
   if (!(await app.evalJs("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) { await app.evalJs("document.querySelector('.wz-sliver-grip')?.click(); null"); await sleep(500); }
-  await app.evalJs("(() => { const b = [...document.querySelectorAll('.wz-sliver-item-btn, button')].find((x) => /^\\s*From a deck/i.test(x.textContent || '')); if (b) b.click(); return null; })()"); await sleep(600);
+  // SUPERSEDED (Fable, Dec 4, 5:41 pm: the last old names read Presets, Guide and Card): the line as it stood, verbatim:
+  // await app.evalJs("(() => { const b = [...document.querySelectorAll('.wz-sliver-item-btn, button')].find((x) => /^\\s*From a deck/i.test(x.textContent || '')); if (b) b.click(); return null; })()"); await sleep(600);
+  await app.evalJs("(() => { const b = [...document.querySelectorAll('.wz-sliver-item-btn, button')].find((x) => /^\\s*From a Preset/i.test(x.textContent || '')); if (b) b.click(); return null; })()"); await sleep(600);
   try { await app.waitFor("!!document.querySelector('.deck-wizard-dialog')", { label: 'the deck wizard', timeout: 8000 }); } catch { return false; }
   await sleep(500);
   await app.evalJs(`document.querySelector('[data-deck-id="${deckId}"]')?.click(); null`); await sleep(500);

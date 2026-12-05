@@ -36,7 +36,8 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   partReload: 'Reload',
   boardPairWithPage: 'Start Pages',
   boardRenameLabel: 'Rename this board',
-  beginConnectPage: { f: 'Connect Pages', m: 'Attach Pages' },
+  // ONE WORD FOR THE ONE ACT (Fable, Dec 4, 6:26 pm): the empty Board's third button says Connect in every theme, as the top bar does. The row as it stood: beginConnectPage: { f: 'Connect Pages', m: 'Attach Pages' },
+  beginConnectPage: 'Connect Pages',
   modeFreeWrite: 'Free Write',
   modeDraft: 'Draft',
   modeRevise: 'Revise',
@@ -399,6 +400,16 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   visualComicEg: "The first eight pages of a comic about a night ferry.",
   visualMapLine: "An open Board to draw a place on, with a compass and a scale to start from.",
   visualMapDoes: "You draw the coast, the roads and the rooms straight onto the Board. The compass and the scale bar are ordinary shapes: move them, change them or delete them. Add a text Card wherever a place needs a note.",
+  // THE LAST OLD NAMES OUTSIDE THE BOARD'S PICKER (Fable, Dec 4, 5:41 pm): a Preset is a Preset and the Guide is the Guide, in every theme. The picker's own rows are PRESETS-B's.
+  sectionsPresets: 'Presets',
+  railTemplates: 'Presets',
+  doorSearch: 'Search Presets…',
+  deckWizardFromDeck: 'From a Preset…',
+  deckWizardStartFromDeck: 'Start from a Preset…',
+  walkReadoutAgenda: 'Preset',
+  deckFactKind: { m: '' },   // Machina's line under a Preset reads as the other themes' does: its Cards, counted
+  guideHead: 'Guide',
+  helpDoor: 'Guide',
 };
 
 const CELL: Record<ThemeId, 'a' | 'f' | 'm'> = { plateau: 'a', flux: 'f', machina: 'm', nomad: 'a' };   // Nomad reads the one set in Arbor's casing (Nick, Dec 1: "Same word as every theme for now")

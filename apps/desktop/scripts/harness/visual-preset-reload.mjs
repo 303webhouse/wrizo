@@ -75,7 +75,9 @@ await withHarness(async (app) => {
   };
   const deckDoor = async () => {
     await press('.wz-sliver-grip', 900);
-    await run(app, "const b = [...document.querySelectorAll('.wz-sliver-item-btn')].find((x) => x.textContent.trim() === 'From a deck…'); if (b) b.setAttribute('data-vl-door', ''); return !!b;");
+    // SUPERSEDED (Fable, Dec 4, 5:41 pm: the last old names read Presets, Guide and Card): the line as it stood, verbatim:
+    // await run(app, "const b = [...document.querySelectorAll('.wz-sliver-item-btn')].find((x) => x.textContent.trim() === 'From a deck…'); if (b) b.setAttribute('data-vl-door', ''); return !!b;");
+    await run(app, "const b = [...document.querySelectorAll('.wz-sliver-item-btn')].find((x) => x.textContent.trim() === 'From a Preset…'); if (b) b.setAttribute('data-vl-door', ''); return !!b;");
     await press('[data-vl-door]', 900);
   };
   // the last press of a preset, then the reload `after` ms later; returns what storage held between the two

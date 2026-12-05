@@ -96,7 +96,9 @@ const origin = async (app, theme) => {
 };
 const openGuide = async (app) => { await read(app, 'await window.__g.openDocs()'); await press(app, '[data-new-kind="guide"]'); await sleep(500); };
 
-const HEAD = { machina: 'Guide · Intake', plateau: 'The Guide', flux: 'Guide // Diagnostic' };
+// SUPERSEDED (Fable, Dec 4, 5:41 pm: the last old names read Presets, Guide and Card): the line as it stood, verbatim:
+// const HEAD = { machina: 'Guide · Intake', plateau: 'The Guide', flux: 'Guide // Diagnostic' };
+const HEAD = { machina: 'Guide', plateau: 'Guide', flux: 'Guide' };
 const SIX = ['Story', 'Script', 'Poem', 'Essay or Memoir', 'Paper for School', 'Something for Work'];
 const BRASS = /rgb\((255, 152, 0|179, 95, 0|201, 162, 39)\)/;
 
