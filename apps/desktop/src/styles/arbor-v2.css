@@ -1028,7 +1028,8 @@
    41901581121): the segmented choices (.mode-seg: Page / Room, ...), the type scope (Selection / Whole document) and the page kind (Normal /
    Screenplay / Research); all take --choice (brass) for text and edge. Night is unchanged. */
 /* (the Nick walk, Nov 8, Fable's ruling A2: the chosen template in PRESETS was brass text by day - the fourth such choice, added here) */
-:root[data-arbor2][data-theme='plateau'][data-arbor2-room='day'] :is(.wz-sliver-panel, .wz-tutor-panel, .wz-cascade-panel, .wz-theme-picker) :is(.mode-seg button.on, .wz-type-scope[data-on='true'], .wz-sliver-mode-btn[aria-pressed='true'], .wz-page-setup-chip[aria-checked='true'], .wz-template-row[aria-pressed='true']){
+/* (Fable, Dec 4, 5:41 pm: the last two brass words by day, both 1.6 to 1: the chosen face's name in the font list and the chosen "On" in the rail's Settings pop-out) */
+:root[data-arbor2][data-theme='plateau'][data-arbor2-room='day'] :is(.wz-sliver-panel, .wz-tutor-panel, .wz-cascade-panel, .wz-theme-picker) :is(.mode-seg button.on, .wz-type-scope[data-on='true'], .wz-sliver-mode-btn[aria-pressed='true'], .wz-page-setup-chip[aria-checked='true'], .wz-template-row[aria-pressed='true'], .wz-type[data-scoped='true'] .wz-type-row[data-current='true'], .wz-cascade-action.active){
   color:#33401F; border-color:transparent; outline:none; box-shadow:inset 0 0 0 1.5px var(--brass); }   /* (a 1.5 px border or outline is drawn 1 px at DPR 1: the ring is a shadow) */
 
 /* r19 §18.2 - the bars' lettering by day (after the first green leg 41902687605): quiet #BDB09A (4.91:1 on the olive) and the sage #A7B27E for
