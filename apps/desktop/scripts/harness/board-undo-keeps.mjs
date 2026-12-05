@@ -51,12 +51,23 @@ try {
       await app.type(words); await sleep(400);
       return done();
     };
+    // SUPERSEDED (POLISH, Dec 5; Fable, 3:07 pm: L52's Board has its menus over it, so a Card under the open Front menu could not be pressed; TRUST's check): as it stood, verbatim:
+    // const addCard = async (words) => {
+    //   const open = (await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'")) || await press("document.querySelector('.wz-sliver-grip')");
+    //   const pressed = open && await press("[...document.querySelectorAll('.wz-sliver-panel .wz-sliver-item-btn')].find((e) => e.getClientRects().length && /^Add Card$/i.test(e.textContent.trim()))");
+    //   if (!pressed) return false;
+    //   await app.type(words); await sleep(400);
+    //   return done();
+    // };
     const addCard = async (words) => {
       const open = (await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'")) || await press("document.querySelector('.wz-sliver-grip')");
       const pressed = open && await press("[...document.querySelectorAll('.wz-sliver-panel .wz-sliver-item-btn')].find((e) => e.getClientRects().length && /^Add Card$/i.test(e.textContent.trim()))");
       if (!pressed) return false;
       await app.type(words); await sleep(400);
-      return done();
+      const kept = await done();
+      // then the menu is shut, as she would shut it: since the Board takes the screen the Front menu lies over its Cards
+      const shut = await press("document.querySelector('.wz-sliver[data-open=\"true\"] .wz-sliver-grip')");
+      return kept && shut && await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') !== 'true'");
     };
     const key = async (k, opts) => { await ev('document.activeElement && document.activeElement.blur(); null'); await app.keyCombo(k, opts); await saved(); };
 
