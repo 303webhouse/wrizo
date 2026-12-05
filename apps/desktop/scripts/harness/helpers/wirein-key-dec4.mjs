@@ -95,9 +95,21 @@ export const bareBut = (...back) => BARE.filter((k) => !back.includes(k));
 export async function measure(name, VARIANTS) {
   const { withHarness } = await import('../../runtime-verify.mjs');
   let good = true;
-  const keys = {}, main = {};
+  const keys = {}, main = {}, first = {};
   await withHarness(async (app) => {
     const ev = (js) => app.evalJs(js);
+    // IS THE CARD ON? (-r-): the browser's own gpu page says how it draws; only the two states and card-or-software are printed, never what the card is
+    let how = { compositing: 'not read', raster: 'not read' };
+    try {
+      await app.cdp('Page.navigate', { url: 'chrome://gpu' });
+      await sleep(4000);
+      how = await ev(`(() => { let t = ''; const walk = (n) => { if (n.nodeType === 3) t += n.textContent; if (n.shadowRoot) walk(n.shadowRoot); for (const c of n.childNodes || []) walk(c); if (n.nodeType === 1 && /^(LI|DIV|TR|P|H3)$/.test(n.tagName)) t += String.fromCharCode(10); }; walk(document.body); const at = (name) => { for (const line of t.split(String.fromCharCode(10))) { const l = line.trim(); if (l.startsWith(name + ':')) return l.slice(name.length + 1).trim().slice(0, 60); } return 'not found'; }; return { compositing: at('Compositing'), raster: at('Rasterization') }; })()`);
+    } catch (e) { how = { compositing: 'not read', raster: 'not read' }; }
+    await app.goto('/');
+    const webgl = await ev("(() => { const g = document.createElement('canvas').getContext('webgl'); if (!g) return 'none'; const x = g.getExtension('WEBGL_debug_renderer_info'); const r = String(x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.RENDERER)); return /swiftshader|llvmpipe|software|basic render/i.test(r) ? 'software' : 'a card'; })()");
+    const asked = process.env.WS_PROBE_GPU === '1';
+    console.log(`CARD asked ${asked ? 'ON' : 'off'} | compositing: ${how.compositing} | rasterization: ${how.raster} | webgl drawn by: ${webgl}`);
+    if (asked && process.platform === 'win32' && !(/^hardware accelerated/i.test(how.compositing) || webgl === 'a card')) { good = false; console.log('KEY-BAD the card was asked for and is not drawing'); }
     await app.emulateDpr(1, 2560, 1440);
     await app.goto('/');
     await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','5'); localStorage.setItem('wrizo-theme','flux'); true");
@@ -160,6 +172,7 @@ export async function measure(name, VARIANTS) {
         const wantZoom = v.mode === 'journal';
         if (worn[0] !== ((v.take || []).includes('fluxcss') ? 'none' : (v.theme || 'flux')) || worn[1] !== wantJack || worn[2] !== wantZoom || m.length < 110 || grew < 110) { good = false; console.log(`KEY-BAD ${v.name}: stood ${worn}, ${m.length} keys, grew ${grew}`); }
         (keys[v.name] ||= []).push(m);
+        (first[v.name] ||= []).push(f1);
         if (cpu0) console.log(`BUSY ${v.name} round ${i + 1}: ${busy(cpu0, cpu1)}`);
         if (i === 0) console.log(`CARRIES ${v.name}: ${await ev(CARRIES)}`);
         (main[v.name] ||= []).push(mm);
@@ -172,6 +185,8 @@ export async function measure(name, VARIANTS) {
     const all = (keys[v.name] || []).flat().sort((a, b) => a - b);
     const rounds = (keys[v.name] || []).map((m) => [...m].sort((a, b) => a - b)[Math.floor(m.length / 2)]?.toFixed(1));
     const avg = (n) => ((main[v.name] || []).reduce((t, m) => t + m[n], 0) / Math.max(1, (main[v.name] || []).length)).toFixed(1);
+    const f = (first[v.name] || []).flat().sort((a, b) => a - b);
+    console.log(`FIRST-ALL ${v.name}: first frame after the key, median ${f[Math.floor(f.length / 2)]?.toFixed(1)} ms (a quarter under ${f[Math.floor(f.length * 0.25)]?.toFixed(1)}, three quarters under ${f[Math.floor(f.length * 0.75)]?.toFixed(1)}), p95 ${f[Math.floor(f.length * 0.95)]?.toFixed(1)}`);
     console.log(`KEY-ALL ${v.name}: median ${all[Math.floor(all.length / 2)]?.toFixed(1)} ms (rounds ${rounds.join(' ')}), p95 ${all[Math.floor(all.length * 0.95)]?.toFixed(1)} | main per key: all ${avg('task')}, script ${avg('script')}, style ${avg('style')}, layout ${avg('layout')}, rest ${avg('rest')}`);
   }
   console.log(good ? `\n${name} VERIFY: PASS (the measures were taken; the numbers are the answer)` : `\n${name} VERIFY: FAIL - a measure was not taken`);
