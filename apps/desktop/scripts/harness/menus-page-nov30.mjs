@@ -19,7 +19,9 @@ const THEMES = [['plateau', 'Arbor'], ['flux', 'Flux'], ['machina', 'Machina']];
 
 const TEXT_OF = "(() => { if (window.wrizoFlushNow) window.wrizoFlushNow(); return (JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]')).find((e) => e.id === 'pg-1')?.text ?? null; })()";
 const PAGE = "(() => { const e = document.querySelector('.mode-page'); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); })()";
-const LIST = "[...document.querySelectorAll('.wz-ctx [role=\"menuitem\"]')].map((b) => (b.textContent || '').trim())";
+// SUPERSEDED (icons before words, Nick Dec 4; Fable, Dec 5: these menus draw marks and swatches, and each one's name is on it for a screen reader). As it stood, verbatim:
+// const LIST = "[...document.querySelectorAll('.wz-ctx [role=\"menuitem\"]')].map((b) => (b.textContent || '').trim())";
+const LIST = "[...document.querySelectorAll('.wz-ctx [role=\"menuitem\"]')].map((b) => b.getAttribute('aria-label') || (b.textContent || '').trim())";
 const esc = (app) => app.evalJs("window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); null");
 // select the text node's characters [from, to) of the editor
 const select = (app, from, to) => app.evalJs(`(() => {
@@ -81,7 +83,9 @@ await withHarness(async (app) => {
     ok(`P1 [${name}]: a right-click on two selected words opens Bold, Italic, Underline, and the page never moved`,
       cancelled && list.length === 3 && /^Bold/.test(list[0]) && /^Italic/.test(list[1]) && /^Underline/.test(list[2]) && same(await app.evalJs(PAGE), page0), { cancelled, list });
     // the same menu, Bold picked (the bar's B through the bar's door)
-    await app.evalJs("[...document.querySelectorAll('.wz-ctx [role=\"menuitem\"]')].find((b) => /^Bold/.test(b.textContent || ''))?.click(); null");
+    // SUPERSEDED (icons before words, Nick Dec 4; Fable, Dec 5: these menus draw marks and swatches, and each one's name is on it for a screen reader). As it stood, verbatim:
+    // await app.evalJs("[...document.querySelectorAll('.wz-ctx [role=\"menuitem\"]')].find((b) => /^Bold/.test(b.textContent || ''))?.click(); null");
+    await app.evalJs("[...document.querySelectorAll('.wz-ctx [role=\"menuitem\"]')].find((b) => /^Bold/.test(b.getAttribute('aria-label') || b.textContent || ''))?.click(); null");
     // the editor saves a beat after the edit: wait for the words to be stored, then read them
     await app.waitFor(`String(${TEXT_OF}).includes('**')`, { label: 'Bold stored', timeout: 8000 }).catch(() => {});
     const text = await app.evalJs(TEXT_OF);

@@ -5,6 +5,8 @@ import { titleOffers } from '../store/titleTemplates';
 import { layoutStyleFor } from '../store/references';
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import type { DragEvent } from 'react';
+import { InkTip } from '../components/ink/InkTip';
+import { MoveMark } from './menuMarks';
 import { useNavigate } from 'react-router-dom';
 import type { JournalEntry } from '../types';
 import { useDeskLexicon } from '../store/deskLexicon';
@@ -91,6 +93,8 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
   const latest = getJournalEntry(entry.id) ?? entry;
   const { doc, parts, here } = partsOfDoc(latest);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
+  const partMenuRef = useRef<HTMLDivElement>(null);   // the one open Section menu, for its icons' name pop-ups
+  const foldRef = useRef<HTMLSpanElement>(null);      // the Structure fold's four moves, the same
   // COLOUR B (Nick, Nov 21 3:30 pm): the picker, open on one Part (./ColourPicker.tsx); the scheme, in memory (./colourScheme.ts)
   const [picker, setPicker] = useState<{ id: string; at: { left: number; top: number } } | null>(null);
   const scheme = useDocScheme(entry.id);
@@ -423,10 +427,13 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
               // a press keeps her caret where it is: the button never takes the focus from the page on the way down
               <button type="button" className="reorg-parts-tool" data-parts-split data-structure-act="split" onMouseDown={(e) => e.preventDefault()} onClick={split}>{t('reorgPartsSplit')}</button>
             )}
-            <button type="button" className="reorg-parts-tool" data-structure-act="up" disabled={!docId || hs === 0} onClick={() => move(hp, -1)}>{t('reorgPartUp')}</button>
-            <button type="button" className="reorg-parts-tool" data-structure-act="down" disabled={!docId || he >= parts.length} onClick={() => move(hp, 1)}>{t('reorgPartDown')}</button>
-            {stage === 'build' && <button type="button" className="reorg-parts-tool" data-structure-act="in" disabled={!docId || hp.level >= hcap} onClick={() => level(hp, 1)}>{t('reorgPartIn')}</button>}
-            {stage === 'build' && <button type="button" className="reorg-parts-tool" data-structure-act="out" disabled={!docId || hp.level === 0} onClick={() => level(hp, -1)}>{t('reorgPartOut')}</button>}
+            <span className="reorg-structure-moves" ref={foldRef}>
+              <button type="button" className="reorg-parts-tool reorg-part-move" data-structure-act="up" data-tip={t('reorgPartUp')} aria-label={t('reorgPartUp')} disabled={!docId || hs === 0} onClick={() => move(hp, -1)}><MoveMark way="up" /></button>
+              <button type="button" className="reorg-parts-tool reorg-part-move" data-structure-act="down" data-tip={t('reorgPartDown')} aria-label={t('reorgPartDown')} disabled={!docId || he >= parts.length} onClick={() => move(hp, 1)}><MoveMark way="down" /></button>
+              {stage === 'build' && <button type="button" className="reorg-parts-tool reorg-part-move" data-structure-act="in" data-tip={t('reorgPartIn')} aria-label={t('reorgPartIn')} disabled={!docId || hp.level >= hcap} onClick={() => level(hp, 1)}><MoveMark way="in" /></button>}
+              {stage === 'build' && <button type="button" className="reorg-parts-tool reorg-part-move" data-structure-act="out" data-tip={t('reorgPartOut')} aria-label={t('reorgPartOut')} disabled={!docId || hp.level === 0} onClick={() => level(hp, -1)}><MoveMark way="out" /></button>}
+            </span>
+            <InkTip root={foldRef} />
             <button type="button" className="reorg-parts-tool" data-structure-act="join" disabled={here <= 1} onClick={() => join(hp)}>{t('reorgPartJoin')}</button>
           </div>
         </div>
@@ -486,12 +493,12 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
                 </button>
               )}
               {menus && menuOpen && (
-                <div className="reorg-part-menu" data-part-menu={p.id} role="group" aria-label={fill(t('reorgPartMenu'), { part: shown })}>
+                <div className="reorg-part-menu" ref={partMenuRef} data-part-menu={p.id} role="group" aria-label={fill(t('reorgPartMenu'), { part: shown })}>
                   <div className="reorg-part-acts">
-                    <button type="button" data-part-act="up" disabled={!docId || s === 0} onClick={() => move(p, -1)}>{t('reorgPartUp')}</button>
-                    <button type="button" data-part-act="down" disabled={!docId || e >= parts.length} onClick={() => move(p, 1)}>{t('reorgPartDown')}</button>
-                    {stage === 'build' && <button type="button" data-part-act="in" disabled={!docId || p.level >= cap} onClick={() => level(p, 1)}>{t('reorgPartIn')}</button>}
-                    {stage === 'build' && <button type="button" data-part-act="out" disabled={!docId || p.level === 0} onClick={() => level(p, -1)}>{t('reorgPartOut')}</button>}
+                    <button type="button" data-part-act="up" className="reorg-part-move" data-tip={t('reorgPartUp')} aria-label={t('reorgPartUp')} disabled={!docId || s === 0} onClick={() => move(p, -1)}><MoveMark way="up" /></button>
+                    <button type="button" data-part-act="down" className="reorg-part-move" data-tip={t('reorgPartDown')} aria-label={t('reorgPartDown')} disabled={!docId || e >= parts.length} onClick={() => move(p, 1)}><MoveMark way="down" /></button>
+                    {stage === 'build' && <button type="button" data-part-act="in" className="reorg-part-move" data-tip={t('reorgPartIn')} aria-label={t('reorgPartIn')} disabled={!docId || p.level >= cap} onClick={() => level(p, 1)}><MoveMark way="in" /></button>}
+                    {stage === 'build' && <button type="button" data-part-act="out" className="reorg-part-move" data-tip={t('reorgPartOut')} aria-label={t('reorgPartOut')} disabled={!docId || p.level === 0} onClick={() => level(p, -1)}><MoveMark way="out" /></button>}
                     <button type="button" data-part-act="join" disabled={i === 0} onClick={() => join(p)}>{t('reorgPartJoin')}</button>
                     {p.words === 0 && offersTemplates(p) && (
                       // her way back to an empty Special Section's buttons (components/TitleTemplates.tsx)
@@ -499,14 +506,15 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
                     )}
                   </div>
                   <div className="reorg-part-colours" role="group" aria-label={t('reorgPartColour')}>
-                    <button type="button" className="reorg-part-colour-open" data-part-act="colour" onClick={(e) => openPicker(p.id, e.currentTarget)}>{t('reorgColourOpen')}</button>
                     <button type="button" className="reorg-part-swatch" data-part-colour="none" aria-pressed={!p.color && !p.hex} aria-label={t('reorgPartColourNone')} title={t('reorgPartColourNone')}
                       onClick={() => colour(p, null)} />
                     {PART_COLORS.map((c) => (
                       <button key={c} type="button" className="reorg-part-swatch" data-part-colour={c} data-colour={c} aria-pressed={p.color === c} aria-label={t(SLOT_WORD[c])} title={t(SLOT_WORD[c])}
                         onClick={() => colour(p, c)} />
                     ))}
+                    <button type="button" className="reorg-part-colour-open" data-part-act="colour" data-tip={t('reorgColourOpen')} aria-label={t('reorgColourOpen')} onClick={(e) => openPicker(p.id, e.currentTarget)}>+</button>
                   </div>
+                  <InkTip root={partMenuRef} />
                 </div>
               )}
               {(scenes.get(p.id)?.length ?? 0) > 0 && (

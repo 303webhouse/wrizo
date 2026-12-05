@@ -7,6 +7,8 @@ import type { DeskTermId } from '../../store/deskLexicon';
 import type { AssetGroup, AssetItem } from './assetGroups';
 import { writeAssetDrag } from '../assetConnect';
 import { COLOUR_SLOTS, SLOT_WORD, slotLetter, type ColourSlot } from '../colourSlots';
+import { colourPicks } from '../menuMarks';
+import { assetHex } from '../assetColour';
 import { pendingAssetsFocus, subscribeAssetsFocus, takeAssetsFocus, type AssetsFocus } from './assetsFocus';
 import { readOpenKinds, sourceCount, writeOpenKinds, type SourceEntry, type SourceKind, type SourceSection } from './sourceKinds';
 import { SourceIcon } from './sourceIcons';
@@ -153,8 +155,7 @@ export function SourceList({ sections, tags, t, kindWord, besideOffered, besideN
     ...(extra.board ? [{ label: t('reorgAssetsOpenBoard'), onSelect: extra.board } as ContextMenuItem] : []),
     ...acts.parts.map((p) => ({ label: `${t('reorgToPart')} ${p.word}`, onSelect: () => acts.onToPart(asset, title, p.id) } as ContextMenuItem)),
     null,
-    ...COLOUR_SLOTS.map((c) => ({ label: `${t('reorgColour')}: ${t(SLOT_WORD[c])}`, onSelect: () => onColour(asset, c) } as ContextMenuItem)),
-    ...(colourOf(asset) ? [{ label: t('reorgColourNone'), onSelect: () => onColour(asset, null) } as ContextMenuItem] : []),
+    colourPicks(t, colourOf(asset), !colourOf(asset) && !assetHex(asset), (c) => onColour(asset, c)),
     ...(extra.remove ? [null, { label: t('linksRemoveAria').replace(/:?\s*$/, ''), onSelect: extra.remove } as ContextMenuItem] : []),
   ];
   const sectionNote = (name: string | null) => name && <span className="wz-graft-place" data-source-section="">{name}</span>;

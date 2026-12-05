@@ -1238,9 +1238,11 @@ function PageEditorView({ id }: { id: string }) {
     if (!r || (x !== null && y !== null && !pointOnRange(r, x, y))) return false;
     const at = r.getBoundingClientRect();
     openContextMenu(x ?? at.left, y ?? at.bottom, [
-      { label: dt('stylingBold'), onSelect: () => applyRailFormat('bold') },
-      { label: dt('stylingItalic'), onSelect: () => applyRailFormat('italic') },
-      { label: dt('stylingUnderline'), onSelect: () => applyRailFormat('underline') },
+      { group: dt('stylingHeading'), picks: [
+        { id: 'bold', label: dt('stylingBold'), mark: 'B', onSelect: () => applyRailFormat('bold') },
+        { id: 'italic', label: dt('stylingItalic'), mark: 'I', onSelect: () => applyRailFormat('italic') },
+        { id: 'underline', label: dt('stylingUnderline'), mark: 'U', onSelect: () => applyRailFormat('underline') },
+      ] },
     ]);
     return true;
   };
