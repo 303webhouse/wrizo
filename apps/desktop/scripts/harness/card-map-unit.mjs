@@ -4,6 +4,7 @@
 //   M3 a thread in the deal is a thread on the map, joining the two boxes' centres; no thread otherwise
 //   M4 the four Visual Presets: their Sheets, Cards and drawn lines are mapped inside the box (the Map's five lines among them)
 //   M5 pure: the input is left as it was, the same input gives the same map, nothing in gives nothing
+//   M6 the Map's two marks read on its card: the compass 16 or more of the box's 44 high and top right, the scale bar 16 or more wide and bottom left (Fable, 7:01 pm: "faint"). Read from what the card draws
 // Run: node scripts/harness/card-map-unit.mjs      (browserless; Actions, or a box turn)
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -18,16 +19,16 @@ const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); c
 
 let m = null;
 try {
-  const res = await build({ stdin: { contents: "export * from './src/decks/cardMap'; export { DECKS } from './src/decks/library'; export { VISUAL_PRESETS, visualArrival } from './src/decks/visual';", resolveDir: DESKTOP, loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'silent' });
+  const res = await build({ stdin: { contents: "export * from './src/decks/cardMap'; export { DECKS } from './src/decks/library'; export { VISUAL_PRESETS, visualArrival } from './src/decks/visual'; export { visualMap } from './src/components/CardMap';", resolveDir: DESKTOP, loader: 'ts' }, jsx: 'automatic', define: { 'process.env.NODE_ENV': '"production"' }, bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'silent' });
   m = await import('data:text/javascript;base64,' + Buffer.from(res.outputFiles[0].text).toString('base64'));
 } catch (e) {
   console.log(`the module did not build: ${String(e.message).split('\n')[0]}`);
 }
 
 if (!m) {
-  for (const id of ['M1', 'M2', 'M3', 'M4', 'M5']) ok(`${id} (no decks/cardMap to read)`, false);
+  for (const id of ['M1', 'M2', 'M3', 'M4', 'M5', 'M6']) ok(`${id} (no decks/cardMap to read)`, false);
 } else {
-  const { cardMap, MAP_W, MAP_H, DECKS, VISUAL_PRESETS, visualArrival } = m;
+  const { cardMap, MAP_W, MAP_H, DECKS, VISUAL_PRESETS, visualArrival, visualMap } = m;
   const dealt = DECKS.map((d) => { const pages = d.questions.find((q) => q.kind === 'pages'); const cards = d.deal(pages ? { [pages.id]: 'a,b,c,d,e,f' } : {}); return { id: d.id, cards, map: cardMap(cards) }; });
   const inside = ([x, y, w, h]) => x >= 0 && y >= 0 && w > 0 && h > 0 && x + w <= MAP_W + 0.02 && y + h <= MAP_H + 0.02;
   const at = (v) => v >= 0 && v <= Math.max(MAP_W, MAP_H);
@@ -58,6 +59,13 @@ if (!m) {
   const was = JSON.stringify(input);
   const again = JSON.stringify(cardMap(input)) === JSON.stringify(cardMap(input));
   ok('M5 pure: the input as it was, the same map twice, nothing from nothing', JSON.stringify(input) === was && again && JSON.stringify(cardMap([])) === JSON.stringify({ boxes: [], threads: [], lines: [] }));
+
+  const drawn = visualMap(VISUAL_PRESETS.find((v) => v.id === 'visual-map'), (k) => k);
+  const span = (ls, i) => { const v = ls.flat().map((p) => p[i]); return [Math.min(...v), Math.max(...v)]; };
+  const compass = drawn.lines.slice(0, 4), bar = drawn.lines.slice(4);
+  const [cl, cr] = span(compass, 0), [ct, cb] = span(compass, 1), [bl, br] = span(bar, 0), [bt] = span(bar, 1);
+  const within = drawn.lines.flat().every(([x, y]) => x >= 0 && x <= MAP_W && y >= 0 && y <= MAP_H) && drawn.boxes.every(inside);
+  ok("M6 the Map's compass and scale bar read on its card, each in its own corner", drawn.lines.length === 5 && drawn.boxes.length === 1 && within && cb - ct >= 16 && br - bl >= 16 && cl > MAP_W / 2 && ct < MAP_H / 4 && br < cl && bt > MAP_H / 2, { compass: [cl, cr, ct, cb], bar: [bl, br, bt] });
 
   // for the report, not a check: which Presets' maps are the very same picture
   const same = new Map();
