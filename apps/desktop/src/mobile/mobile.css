@@ -170,7 +170,6 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 /* a control at the left edge of a scrolling box: its pop-up starts where it starts, so the box cannot cut it */
 .mc-shell .mc-tipped[data-tip-start] .mc-tip { left: 0; transform: none; }
 .mc-shell .mc-tipped:hover .mc-tip, .mc-shell .mc-tipped:focus-visible .mc-tip { visibility: visible; opacity: 1; }
-@media (hover: none) and (pointer: coarse) { .mc-shell .mc-tipped:hover:not(:focus-visible) .mc-tip { visibility: hidden; opacity: 0; } }
 .mc-unkept { padding: 10px 20px; }
 .mc-shell textarea.mc-pad { flex: 1; min-height: 0; width: 100%; resize: none; border: 0; border-radius: 0; padding: 22px 22px calc(22px + env(safe-area-inset-bottom)); background: var(--mc-page); color: var(--mc-pageink); caret-color: var(--mc-pageink); font-family: var(--mc-prose); font-size: 18px; line-height: 1.65; }
 .mc-shell textarea.mc-pad:focus-visible { outline: none; }   /* the page is the one field; its cursor shows where she is */
