@@ -205,8 +205,12 @@ await withHarness(async (app) => {
   const s1 = await app.evalJs(STRUCT);
   const r2 = await app.evalJs(PAGE);
   const wantActs = [['split', 'Split'], ['up', 'Move Up'], ['down', 'Move Down'], ['in', 'Nest'], ['out', 'Unnest'], ['join', 'Merge']];
-  ok('S1 BUILD: "Structure" is closed by default; open, it holds Split, Move Up, Move Down, Nest, Unnest, Merge for the Part she is on; "New Part" stays outside; the page holds still',
-    !!s0 && s0.expanded === 'false' && !!s1 && s1.expanded === 'true' && JSON.stringify(s1.acts) === JSON.stringify(wantActs) && !s1.newInside && s1.newOutside && r2 === r1, { s0, s1, r1, r2 });
+  // SUPERSEDED (icons before words, Nick Dec 4; Fable, Dec 5: these menus draw marks and swatches, and each one's name is on it for a screen reader). As it stood, verbatim:
+  // ok('S1 BUILD: "Structure" is closed by default; open, it holds Split, Move Up, Move Down, Nest, Unnest, Merge for the Part she is on; "New Part" stays outside; the page holds still',
+  //   !!s0 && s0.expanded === 'false' && !!s1 && s1.expanded === 'true' && JSON.stringify(s1.acts) === JSON.stringify(wantActs) && !s1.newInside && s1.newOutside && r2 === r1, { s0, s1, r1, r2 });
+  const s1names = await app.evalJs("[...document.querySelectorAll('.wz-sliver [data-parts-structure] [data-structure-act]')].map((x) => [x.getAttribute('data-structure-act'), x.getAttribute('aria-label') || (x.textContent || '').trim()])");
+  ok('S1 [icons successor] BUILD: "Structure" is closed by default; open, it holds Split, Move Up, Move Down, Nest, Unnest, Merge (by name) for the Part she is on; "New Part" stays outside; the page holds still',
+    !!s0 && s0.expanded === 'false' && !!s1 && s1.expanded === 'true' && JSON.stringify(s1names) === JSON.stringify(wantActs) && !s1.newInside && s1.newOutside && r2 === r1, { s0, s1, s1names, r1, r2 });
 
   const m0 = await app.evalJs(TEXTS);
   await app.evalJs(click('.wz-sliver [data-parts-structure] [data-structure-act="down"]')); await settle(app);

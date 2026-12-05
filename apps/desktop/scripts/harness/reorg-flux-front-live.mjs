@@ -177,7 +177,9 @@ await withHarness(async (app) => {
   await open(app, 'ff-1');
   await drawer(app); await tab(app, 'parts');
   await app.evalJs(press('[data-part-more="ff-2"]')); await sleep(300);
-  const acts = await app.evalJs("[...document.querySelectorAll('[data-part-menu=\"ff-2\"] .reorg-part-acts > button')].map((b) => (b.textContent || '').trim())");
+  // SUPERSEDED (icons before words, Nick Dec 4; Fable, Dec 5: these menus draw marks and swatches, and each one's name is on it for a screen reader). As it stood, verbatim:
+  // const acts = await app.evalJs("[...document.querySelectorAll('[data-part-menu=\"ff-2\"] .reorg-part-acts > button')].map((b) => (b.textContent || '').trim())");
+  const acts = await app.evalJs("[...document.querySelectorAll('[data-part-menu=\"ff-2\"] .reorg-part-acts > button')].map((b) => b.getAttribute('aria-label') || (b.textContent || '').trim())");
   ok('FF16 a Track\'s menu says Merge and Nest, never Join or Level', Array.isArray(acts) && acts.includes('Merge') && acts.includes('Nest') && !acts.some((x) => /join|level/i.test(x)), acts);
   await app.evalJs(press('[data-part-more="ff-2"]')); await sleep(250);
   await app.evalJs(press('[data-part-more="ff-1"]')); await sleep(300);

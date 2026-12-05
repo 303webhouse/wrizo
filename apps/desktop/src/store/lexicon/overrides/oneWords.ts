@@ -88,7 +88,8 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   boardThreadPrefix: { a: 'linked to' },
   reorgUnfiled: 'Shelf',
   reorgAllProjects: 'All projects',
-  reorgNewProject: { a: 'New Project', f: 'New project' },
+  // A BUTTON IS IN TITLE CASE IN EVERY THEME (Fable, Dec 5, 5:36 am). The row as it stood: reorgNewProject: { a: 'New Project', f: 'New project' },
+  reorgNewProject: 'New Project',
   reorgDocOne: '{n} page',
   reorgDocMany: '{n} pages',
   reorgPinsLabel: 'Pinned projects',
@@ -147,8 +148,10 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   reorgAssetsAdd: 'Add a Source',
   reorgAssetsAddTo: 'Add a Source to {part}',
   reorgAddMenu: 'Add a Source',
-  reorgAddNewBoard: { a: 'New Board', f: 'New board' },
-  reorgAddExistingBoard: { a: 'Existing Board', f: 'Existing board' },
+  // A BUTTON IS IN TITLE CASE IN EVERY THEME (Fable, Dec 5, 5:36 am). The row as it stood: reorgAddNewBoard: { a: 'New Board', f: 'New board' },
+  reorgAddNewBoard: 'New Board',
+  // A BUTTON IS IN TITLE CASE IN EVERY THEME (Fable, Dec 5, 5:36 am). The row as it stood: reorgAddExistingBoard: { a: 'Existing Board', f: 'Existing board' },
+  reorgAddExistingBoard: 'Existing Board',
   reorgAddNewDoc: 'New Page',
   reorgAddExistingDoc: 'Existing Page',
   reorgAddSearchBoards: { a: 'Find a Board', f: 'Find a board' },
@@ -157,8 +160,10 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   reorgAssetsDocList: 'This Page',
   reorgSplitNoTypewriter: 'Typewriter mode is off in a split: turn it off first.',
   reorgListTitle: 'Project',
-  reorgNewDoc: 'New page',
-  reorgNewBoard: 'New board',
+  // A BUTTON IS IN TITLE CASE IN EVERY THEME (Fable, Dec 5, 5:36 am). The row as it stood: reorgNewDoc: 'New page',
+  reorgNewDoc: 'New Page',
+  // A BUTTON IS IN TITLE CASE IN EVERY THEME (Fable, Dec 5, 5:36 am). The row as it stood: reorgNewBoard: 'New board',
+  reorgNewBoard: 'New Board',
   reorgListDocs: 'Pages',
   reorgBoardsNoDoc: 'Boards with no page',
   reorgListEmpty: 'No pages yet.',
@@ -415,7 +420,6 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   walkReadoutAgenda: 'Preset',
   deckFactKind: { m: '' },   // Machina's line under a Preset reads as the other themes' does: its Cards, counted
   guideHead: 'Guide',
-  helpDoor: 'Guide',
 };
 
 const CELL: Record<ThemeId, 'a' | 'f' | 'm'> = { plateau: 'a', flux: 'f', machina: 'm', nomad: 'a' };   // Nomad reads the one set in Arbor's casing (Nick, Dec 1: "Same word as every theme for now")

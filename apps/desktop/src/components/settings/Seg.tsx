@@ -16,3 +16,13 @@ export function Seg({ label, value, opts, onPick, soon, soonTitle, disabled }: {
     </div>
   );
 }
+
+// THE APP'S SWITCH (Nick, Dec 4, icons before words): a setting that is only on or off is this switch, not a pair of words. Its look is the Settings panel's own (.wz-cascade-switch).
+export function AppSwitch({ name, label, on, onPick, disabled, labelClass }: { name: string; label: ReactNode; on: boolean; onPick: (on: boolean) => void; disabled?: boolean; labelClass?: string }) {
+  return (
+    <button type="button" className="wz-cascade-switch" role="switch" data-switch={name} aria-checked={on ? 'true' : 'false'} disabled={disabled} onClick={() => onPick(!on)}>
+      <span className={labelClass}>{label}</span>
+      <span className="wz-cascade-switch-track" aria-hidden="true"><i /></span>
+    </button>
+  );
+}

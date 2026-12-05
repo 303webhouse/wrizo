@@ -577,8 +577,16 @@ await withHarness(async (app) => {
   await freshProsePage(app, LAPTOP_W, 900);
   await app.evalJs("document.querySelector('.wz-tutor-grip, [aria-label=\"Open the Tutor\"]')?.click()");
   await sleep(300);
-  const tutorMentionsDeck = await app.evalJs("(document.querySelector('.wz-tutor')?.innerText ?? '').toLowerCase().includes('deck')");
-  ok('Anti-solicitation: the Tutor panel makes NO mention of decks anywhere in its own copy', tutorMentionsDeck === false, String(tutorMentionsDeck));
+  // MENDED (POLISH, Dec 5; Fable, Dec 5): ".wz-tutor" is worn by nothing, so this read an empty string and passed whatever the panel said. The lines as they stood, verbatim:
+  // const tutorMentionsDeck = await app.evalJs("(document.querySelector('.wz-tutor')?.innerText ?? '').toLowerCase().includes('deck')");
+  // ok('Anti-solicitation: the Tutor panel makes NO mention of decks anywhere in its own copy', tutorMentionsDeck === false, String(tutorMentionsDeck));
+  const TUTOR_SAYS = "(document.querySelector('.wz-tutor-panel')?.innerText ?? '').toLowerCase()";
+  const tutorSays = await app.evalJs(TUTOR_SAYS);
+  ok('Anti-solicitation [successor]: the Tutor panel, open and saying something, makes NO mention of decks in its own copy', tutorSays.trim().length > 0 && !tutorSays.includes('deck'), JSON.stringify(tutorSays.slice(0, 400)));
+  await app.evalJs("(() => { const el = document.querySelector('.wz-tutor-panel'); if (el) { const p = document.createElement('p'); p.id = 'b3-mutant'; p.textContent = 'Try a deck'; el.prepend(p); } return null; })()");
+  const tutorMutant = await app.evalJs(TUTOR_SAYS);
+  await app.evalJs("document.getElementById('b3-mutant')?.remove(); null");
+  ok('Anti-solicitation (mutant): a line about a deck put in the Tutor panel is seen by that read', tutorMutant.includes('deck'), JSON.stringify(tutorMutant.slice(0, 200)));
 
   return checks;
 });

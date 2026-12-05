@@ -62,4 +62,5 @@ export function notecardExcerpt(text: string): { title: string; excerpt: string 
   return { title, excerpt };
 }
 
-export type LastAction = { type: 'move' | 'resize' | 'remove' | 'ungroup'; before: Box[] } | null;
+// Undo puts back only what the action changed: the boxes it acted on, and what it changed on them ('gone': it took them away). `before` is read for those alone.
+export type LastAction = { before: Box[]; ids: readonly string[]; fields: readonly (keyof Box)[] | 'gone' } | null;

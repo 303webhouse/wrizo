@@ -18,6 +18,10 @@ export const TypewriterModeIcon = () => (
 export const ProgressModeIcon = () => (
   <svg {...base}><rect x="2" y="5.8" width="12" height="4.4" rx="2.2" /><path d="M4.2 8h4.6" /></svg>
 );
+// Find is the glass (Nick's rule, Dec 4: icons before words); its name is the button's, and comes out in the small pop-up
+export const FindIcon = () => (
+  <svg {...base}><circle cx="6.8" cy="6.8" r="4.3" /><path d="M10 10l3.6 3.6" /></svg>
+);
 export const HeaderFooterIcon = () => (
   <svg {...base}><rect x="3" y="2" width="10" height="12" rx="1" /><path d="M3 5h10M3 11h10" /></svg>
 );

@@ -5,7 +5,7 @@
 //   M2  the folds' words (Paragraph, More) are drawn as the sections' headings are
 //   M3  no row of its own for "H": the picker holds P to H3, and on a heading line the + and - join that row
 //   M4  the block quote has a drawn mark, not a bare character that reads as a stray dot
-//   M5  the four commands wear their names, each one visible
+//   M5  the four commands are drawings alone, each named to a screen reader (Nick's rule, Dec 4: icons before words; the pop-up that names each is read by sweep-icons-dec5)
 //   M6  Find and the three dots share one line at the foot of the menu, with nothing blank below them
 //   M7  at that foot, Find stands inside the menu's left margin and whole, and the three dots at its right (seen in the first frames: Find ran into the edge and the dots stood mid-foot)
 //
@@ -16,7 +16,13 @@ const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const THEMES = [['plateau', 'Arbor'], ['flux', 'Flux'], ['machina', 'Machina']];
-const click = (app, sel) => app.evalJs(`(() => { const b = document.querySelector(${JSON.stringify(sel)}); if (!b) return false; b.click(); return true; })()`);
+// a real press (Fable's rule: a check that presses something first shows a pointer can reach it)
+const click = async (app, sel) => {
+  const p = await app.evalJs(`(() => { const b = [...document.querySelectorAll(${JSON.stringify(sel)})].find((e) => e.getClientRects().length); if (!b) return null; b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; const h = document.elementFromPoint(x, y); return h && (h === b || b.contains(h)) ? { x, y } : null; })()`);
+  if (!p) return false;
+  await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y);
+  return true;
+};
 const PANEL = '.wz-sliver-panel';
 
 const SUPSUB = `(() => { const a = document.querySelector('${PANEL} [data-style-pick="sup"] sup'), b = document.querySelector('${PANEL} [data-style-pick="sub"] sub'); if (!a || !b) return null;
@@ -80,7 +86,9 @@ await withHarness(async (app) => {
     await click(app, `${PANEL} [data-para-pick="para"]`); await sleep(500);
 
     const cmds = await ev(COMMANDS);
-    ok(`M5 [${name}]: the four commands wear their names`, cmds.length === 4 && cmds.every((c) => c.seen && c.says === c.label), cmds);
+    // SUPERSEDED (Fable, Dec 4, 8:32 pm: the Text tab's Actions lose their words; Nick's rule, icons before words). As it stood, verbatim:
+    //  ok(`M5 [${name}]: the four commands wear their names`, cmds.length === 4 && cmds.every((c) => c.seen && c.says === c.label), cmds);
+    ok(`M5 [successor] [${name}]: the four commands are drawings alone, each named`, cmds.length === 4 && cmds.every((c) => c.says === '' && !!c.label), cmds);
   }
 });
 

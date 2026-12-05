@@ -50,6 +50,8 @@ import { liveQuery } from '../store/liveDom';
 import { getJournalEntry } from '../store/persistence';
 import { frontCarry, frontScroll, noteFrontMenu, noteFrontScroll } from '../reorg/menuCarry';
 import { FrontBar } from '../reorg/FrontBar';
+import { InkTip } from './ink/InkTip';
+import { FindIcon } from './DrawerIcons';
 
 // the rosters and their lexicon keys in one place each, in order: Normal (preselected), Screenplay, Research; MLA (default), APA, Chicago, AP [Sliver §1]
 const PAGE_KINDS: readonly PageKindSetting[] = ['normal', 'screenplay', 'research'];
@@ -431,7 +433,7 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
         <SliverInstrumentRow
           // FIND (stage menus T3, Nick's word; Fable, Nov 21: "opens YOUR Find & Replace in this Doc (no second finder)"): in BUILD and EDIT only, on the Text tab; the one search, on this Page
           lead={reorgFront && frontTab === 'text' && front?.entry && (content.kind === 'draft' || content.kind === 'revise')
-            ? <button type="button" className="wz-sliver-item wz-sliver-item-btn wz-front-find" data-front-find="" onClick={() => { openSearch('bar'); setSearchReach('doc'); }}>{t('reorgFrontFind')}</button> : null}
+            ? <button type="button" className="wz-sliver-item wz-sliver-item-btn wz-front-find" data-front-find="" data-tip={t('reorgFrontFind')} aria-label={t('reorgFrontFind')} onClick={() => { openSearch('bar'); setSearchReach('doc'); }}><FindIcon /></button> : null}
           hasMilestones={hasMilestones}
           pageId={content.kind === 'draft' ? content.pageId : undefined}
           pageEmpty={content.kind === 'draft' ? content.pageEmpty : undefined}
@@ -803,7 +805,7 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
       )}
       {/* FIND (stage menus T3) stands in the foot, beside its three dots (A10: no row of dots on its own): see the instruments row below */}
       {/* THE REORG'S FRONT MENU: Page setup moves in at the foot of TEXT (from the rail's Pages pop-out, which the reorg's rail no longer has); the same zone, the same act */}
-      {frontTab === 'text' && frontEntry && !frontKindHead(theme) && <PageSetupZone entry={getJournalEntry(frontEntry.id) ?? frontEntry} />}
+      {frontTab === 'text' && frontEntry && !frontKindHead(theme) && <PageSetupZone entry={getJournalEntry(frontEntry.id) ?? frontEntry} switches />}
     </div>
   );
 }
@@ -919,11 +921,13 @@ function SliverInstrumentRow({ lead, hasMilestones, target, typewriterAvailable 
   }, [goalText, held]);
 
   useEffect(() => { onPopoutHold(held); }, [held, onPopoutHold]);
+  const headRef = useRef<HTMLDivElement>(null);
 
   return (
     <div className="wz-sliver-instruments">
-      <div className="wz-sliver-instruments-head">
+      <div className="wz-sliver-instruments-head" ref={headRef}>
       {lead}
+      {lead ? <InkTip root={headRef} /> : null}
       <div className="wz-sliver-instruments-row">
         <button type="button" className="wz-sliver-instruments-btn"
           aria-label={t('footSettings')} title={t('footSettings')}

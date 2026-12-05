@@ -12,6 +12,13 @@
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/menus-move-dec2.mjs
 import fs from 'node:fs';
 import { withHarness } from '../runtime-verify.mjs';
+// the app's switch (Dec 5): pressed with a real pointer, and only if it does not already read as wanted; false when no pointer can reach it
+async function appSwitch(app, sel, on) {
+  const p = await app.evalJs(`(() => { const b = document.querySelector(${JSON.stringify(sel)}); if (!b || b.disabled || (b.getAttribute('aria-checked') === 'true') === ${on}) return null; b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; const h = document.elementFromPoint(x, y); return h && (h === b || b.contains(h)) ? { x, y } : null; })()`);
+  if (!p) return false;
+  await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y);
+  return true;
+}
 
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
@@ -80,9 +87,13 @@ await withHarness(async (app) => {
 
     const s0 = await app.evalJs(SETTING);
     const want = s0 === false ? 'on' : 'off';
-    await click(app, `[data-reorg-default="progress"] [data-toggle="${want}"]`); await sleep(500);
+    // SUPERSEDED (Fable, Dec 4, 8:32 pm: every On - Off pair is the app's switch; Nick's rule, icons before words). As it stood, verbatim:
+//    await click(app, `[data-reorg-default="progress"] [data-toggle="${want}"]`); await sleep(500);
+    await appSwitch(app, '[data-reorg-default="progress"] [role="switch"]', want === 'on'); await sleep(500);
     const s1 = await app.evalJs(SETTING);
-    await click(app, `[data-reorg-default="progress"] [data-toggle="${want === 'on' ? 'off' : 'on'}"]`); await sleep(500);
+    // SUPERSEDED (Fable, Dec 4, 8:32 pm: every On - Off pair is the app's switch; Nick's rule, icons before words). As it stood, verbatim:
+//    await click(app, `[data-reorg-default="progress"] [data-toggle="${want === 'on' ? 'off' : 'on'}"]`); await sleep(500);
+    await appSwitch(app, '[data-reorg-default="progress"] [role="switch"]', want !== 'on'); await sleep(500);
     const s2 = await app.evalJs(SETTING);
     ok(`V4 [${name}]: the Progress bars row writes today's saved setting, both ways`, s1 === (want === 'on') && s2 === !(want === 'on'), { s0, s1, s2 });
 
