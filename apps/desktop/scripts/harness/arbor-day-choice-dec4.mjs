@@ -55,7 +55,8 @@ for (const room of ['day', 'night']) {
       await sleep(300);
       let fresh = 0;
       for (const f of await ev(READ)) { const k = `${f.cls}|${f.word}`; const had = found.get(k); if (!had || f.ratio < had.ratio) { found.set(k, { ...f, screen: id }); fresh += 1; } }
-      if (fresh) fs.writeFileSync(path.join(FRAMES, `${room}-${id}.png`), Buffer.from(await app.screenshot(), 'base64'));
+      // the two screens that carried the brass are always pictured, so there is an after to set beside the before
+      if (fresh || id === 'page-front-text-opened' || id === 'rail-settings') fs.writeFileSync(path.join(FRAMES, `${room}-${id}.png`), Buffer.from(await app.screenshot(), 'base64'));
       screens += 1;
     };
     const q = (s) => `[...document.querySelectorAll(${J(s)})].find((e) => e.getClientRects().length)`;
