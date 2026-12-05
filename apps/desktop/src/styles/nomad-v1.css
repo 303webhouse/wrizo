@@ -189,6 +189,8 @@
 /* "a little scattered, as if by wind" */
 :root[data-nomad][data-theme='nomad'][data-nomad-folds] .wz-reorg-rail .wz-reorg-doors > .wz-strip-item:nth-child(odd){ translate:5px 0; }
 :root[data-nomad][data-theme='nomad'][data-nomad-folds] .wz-reorg-rail .wz-reorg-doors > .wz-strip-item:nth-child(even){ translate:-3px 0; }
+/* THE RAIL'S BREAK (Fable, Dec 4: each theme draws its own): open space, no line. The element is POLISH's .wz-rail-break (30-rail-pins.css), before Journal. */
+:root[data-nomad][data-theme='nomad'] .wz-reorg-rail .wz-rail-break{ height:18px; margin:0; background:transparent; }
 :root[data-nomad][data-theme='nomad'] .nomad-here{
   position:fixed; left:20px; bottom:12px; z-index:5; display:flex; align-items:center; gap:10px; padding:6px; margin:0; border:0; background:none; cursor:pointer; color:var(--text-hi); transition:opacity .7s ease;
 }
