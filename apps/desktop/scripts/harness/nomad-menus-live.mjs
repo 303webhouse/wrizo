@@ -56,8 +56,11 @@ await withHarness(async (app) => {
   await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 });
   await app.evalJs(`window.wrizoCreateJournalPage(${JSON.stringify({ id: PAGE, text: 'The morning light came in low across the table.', createdAt: '2026-04-01T00:00:00.000Z', origin: 'loose', source: 'page' })})`);
   await sleep(600);
-  await app.evalJs(`localStorage.setItem('wrizo-theme', 'nomad'); localStorage.setItem('wrizo-nomad', '1'); localStorage.setItem('wrizo-theme-prefs', JSON.stringify({ voice: 'serif', page: 'light', fade: 'on' })); history.replaceState(null, '', '/?reorg=1&nomad=1#/page/${PAGE}')`);
+  await app.evalJs(`localStorage.setItem('wrizo-theme', 'nomad'); localStorage.setItem('wrizo-nomad', '1'); history.replaceState(null, '', '/?reorg=1&nomad=1#/')`);
   await app.reload();
+  await app.waitFor("!!document.querySelector('.wz-arrival') && !document.querySelector('.wz-splash')", { label: 'Desk again', timeout: 20000 });
+  // the day room, asked the way the Room row asks (<html data-room>), then her page opens in it; read back below
+  await app.evalJs(`document.documentElement.setAttribute('data-room', 'light'); location.hash = '#/page/${PAGE}'`);
   await app.waitFor("!!document.querySelector('.forward-only-editor') && !!document.querySelector('.nomad-here')", { label: 'the page and the cairn', timeout: 20000 });
   await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 });
   await sleep(1600);
