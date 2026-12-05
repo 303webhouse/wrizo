@@ -11,6 +11,8 @@
 //   H1  every swatch in the rail's menu and the Section's menu wears a hairline in the menu's text colour
 //   Q1  a Sources row's menu draws the same line of seven swatches, no "Colour: ..." line, and pressing one stores that colour
 //   F1  the Structure fold's moves are the same named marks on one line; pressing Move up there moves the Section back
+//   K1  (Fable, Dec 5, 1:27 pm) a Sources row's "Colour" button is a small swatch wearing the Source's colour, with no word on it; it names itself "Colour" in the pop-up
+//   K2  it opens the same one line of seven named swatches; pressing one stores it, and the button wears it
 //   W1  (Fable, Dec 5, 1:27 pm) in Flux a swatch says its colour without the pop-up: its stripe is half of it or more (it was a thin edge, and the last three could not be told apart)
 //   A1  (Fable, Dec 5, 1:27 pm) a menu's swatch is a menuitemradio: it says aria-checked alone, no aria-pressed, and the one worn still wears its ring
 // Run (from apps/desktop): node scripts/harness/menu-icon-rows-dec5.mjs
@@ -169,6 +171,27 @@ for (const theme of ['plateau', 'flux', 'machina']) {
     const spick = await press('.wz-ctx [data-ctx-pick="c"]');
     const stored = await ev(`(() => { window.wrizoFlushNow(); return ${ALL}.find((x) => x.id === 'mi-2')?.pageSettings?.color ?? null; })()`);
     ok(`Q1 [${theme}] a Sources row's menu has the one line of swatches, no "Colour: ..." line, and pressing one stores it`, sOpen && ssw.length === 7 && oneLine(ssw) && !swords.some((w) => /^Colou?r/i.test(w)) && spick && stored === 'c', { sOpen, ssw, swords, spick, stored });
+
+    // ---- the row's own Colour button (the row wears slot c from Q1)
+    await go('#/page/mi-1', '.forward-only-editor');
+    if (!(await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await press('.wz-tutor-grip', 1200);
+    await press('#wz-tutor-tab-links', 1000);
+    const BTN = `${SRC} [data-asset-colour]`;
+    const face = () => ev(`(() => { const b = document.querySelector(${J(BTN)}); if (!b) return null; const r = b.getBoundingClientRect(); return { words: b.textContent.trim(), w: Math.round(r.width), h: Math.round(r.height), wears: b.getAttribute('data-part-colour'), name: b.getAttribute('aria-label') }; })()`);
+    await rest(SRC);
+    await rest(BTN);
+    const k1 = await face();
+    const kt = await tip();
+    await shot('sources-colour-button');
+    ok(`K1 [${theme}] the Colour button is a small swatch wearing the Source's colour, no word on it, and its pop-up says "Colour"`, !!k1 && k1.words === '' && k1.w >= 14 && k1.w <= 22 && k1.h >= 14 && k1.h <= 22 && k1.wears === 'c' && !!k1.name && kt?.text === 'Colour', { k1, kt });
+    const kOpen = await press(BTN);
+    const ksw = await line('[data-asset-colour-menu] [data-colour-pick]');
+    await rest('[data-asset-colour-menu] [data-colour-pick="e"]');
+    await shot('sources-colour-line');
+    const kPick = await press('[data-asset-colour-menu] [data-colour-pick="e"]');
+    const kStored = await ev(`(() => { window.wrizoFlushNow(); return ${ALL}.find((x) => x.id === 'mi-2')?.pageSettings?.color ?? null; })()`);
+    const k2 = await face();
+    ok(`K2 [${theme}] it opens one line of seven named swatches; pressing one stores it and the button wears it`, kOpen && ksw.length === 7 && oneLine(ksw) && ksw.every((b) => b.words === '') && new Set(ksw.map((b) => b.name)).size === 7 && kPick && kStored === 'e' && k2?.wears === 'e', { kOpen, ksw, kPick, kStored, k2 });
   }); } catch (e) { ok(`HARNESS [${theme}] the pass ran to its end`, false, String((e && e.stack) || e).slice(0, 600)); }
 }
 console.log(`FRAMES in ${FRAMES}`);
