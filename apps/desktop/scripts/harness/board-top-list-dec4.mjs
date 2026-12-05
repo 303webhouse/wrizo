@@ -91,8 +91,8 @@ await withHarness(async (app) => {
           if (await ev(`!!document.querySelector('${list}')`)) { await app.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await sleep(300); }
           if (was && await ev(`!!document.querySelector('${list}')`)) console.log(`NOTE ${at} ${kind}: Escape left the list open`);
         }
-        // at 1366 the app holds one menu open at a time: asked for both, one stands open
-        const stood = (f) => (f.menus.front === f.front && f.menus.back === f.back) || (w === 1366 && f.front && f.back && (f.menus.front || f.menus.back));
+        // at 1366, and on Flux's Board at any width (on main too, 47469581058), the app holds one menu open at a time: asked for both, one stands open
+        const stood = (f) => (f.menus.front === f.front && f.menus.back === f.back) || ((w === 1366 || (theme === 'flux' && kind === 'Board')) && f.front && f.back && (f.menus.front || f.menus.back));
         const good = (f) => stood(f) && f.opened && !!f.r && f.r.seen && f.r.rows >= least && f.r.bad.length === 0;
         ok(`${kind === 'Board' ? 'B1' : 'P1'} ${at}: a ${kind}'s list: every row is seen and hit, Front and Back each shut and open`, found.every(good),
           found.filter((f) => !good(f)).map((f) => ({ asked: [f.front, f.back], menus: f.menus, opened: f.opened, rows: f.r?.rows, seen: f.r?.seen, bad: f.r?.bad.slice(0, 2), badCount: f.r?.bad.length })));
