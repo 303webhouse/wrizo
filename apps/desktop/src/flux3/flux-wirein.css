@@ -22,6 +22,9 @@
 /* JACKED IN's dark tone (the spec's draft 13 §6: "Dark #FF9800"; the Wrizors' carry, Nov 8: the shared orange at .82 rendered #D98307 over the
    night glass): the block is solid brass. Outside Jacked In the dark caret is today's */
 :root[data-wirein][data-theme='flux'][data-flux3-jacked]:not([data-page='light']) .flux-block-caret{ background:#FF9800; }
+/* THE GRAIN IS NOT DRAWN IN WIRE IN (Fable, Dec 5, 4:21 am). The window's grain (06-flux-v2.css, body::before: a full-window overlay blend) was blended again under every key, and it moves no pixel
+   by more than 4 levels of 255 here. The vignette stays (the corridor covers it; it costs nothing). Minimal's Wire In, Draft and the other themes are as they were. wirein-grain-dec5.mjs */
+:root[data-wirein][data-theme='flux'][data-flux3-jacked]:not([data-distraction-free]) body::before{ display:none; }
 /* THE TERMINAL (Nick, Nov 7, the spec's draft 13 §6: "we're at a futuristic terminal now"). While jacked in there is NO PAPER: the sheet, its
    edge, its readouts (DOC, TRK, the hint), its corner brackets, its grid and its scrollbar go, and the words stand on the room's own ground inside
    the tunnel's frames (dark: the night glass; light: the white room, the paper's own colour, so every contrast stays the page's). Paint only: the
