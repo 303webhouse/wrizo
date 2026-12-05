@@ -8,9 +8,9 @@
 //   M1 [t]  resting on a card shows "It Makes"
 //   S1 [t]  the search narrows to matching cards; clearing it returns to the doors
 //   H1 [t]  the Guide's door opens the Guide; Esc shuts it and the pop-out stays
-//   K1      the keys are the panel's only while focus is inside it: from the Board they are not taken; on a door the arrows walk, Enter opens, Esc shuts the door and the pop-out stays
+//   K1      the keys are the panel's only while focus is inside it: a key from the Board is not taken (it dismisses the pop-out, the rail's own rule); on a door the arrows walk, Enter opens, Esc shuts the door and the pop-out stays
 //   A1      a press on Three-Act does what its row did: a new Board in her place, asking the deck's question
-//   G1      the Pages pop-out keeps its four shapes
+// The Pages pop-out's four shapes are not on this rail (its Pages button opens another panel); reorg-rails O1 holds that pop-out byte for byte.
 //   P0      every press above was one a pointer could make
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/boards-tab-presets.mjs
 process.env.WS_REORG = '1';
@@ -156,6 +156,7 @@ await withHarness(async (app) => {
   await key('ArrowDown');
   const free = await run(app, `const a = document.activeElement; return { inPanel: !!a && !!a.closest('[data-board-presets]'), pop: !!document.querySelector('${POP}') };`);
   free.had = had;
+  await popout('plateau', 'night');
   await press(door('story'), 700);
   await press(door('story'), 700);   // shut again, focus left on the door
   await run(app, `document.querySelector('${POP} [data-door="story"]')?.focus();`);
@@ -166,7 +167,7 @@ await withHarness(async (app) => {
   await key('Escape', 700);
   const shut = await state();
   ok('K1 the keys are the panel\'s only while focus is inside it: arrows walk, Enter opens, Esc shuts the door and the pop-out stays',
-    free.had && free.pop && free.inPanel === false && walked === 'script' && same(opened.open, ['script']) && shut.pop && same(shut.open, []), { free, walked, opened: opened.open, shut: [shut.pop, shut.open] });
+    free.had && !free.pop && free.inPanel === false && walked === 'script' && same(opened.open, ['script']) && shut.pop && same(shut.open, []), { free, walked, opened: opened.open, shut: [shut.pop, shut.open] });
 
   // ---- A1: a press does what the row did ----
   await popout('machina');
@@ -174,18 +175,6 @@ await withHarness(async (app) => {
   await press(`${POP} [data-deck-id="three-act"]`, 1600);
   const went = await run(app, "return { hash: location.hash, asking: !!document.querySelector('.deck-wizard-dialog .deck-wizard-question') };");
   ok('A1 a press on Three-Act: a new Board in her place, asking the deck\'s question', /kind=board/.test(went.hash) && /deck=three-act/.test(went.hash) && went.asking, went);
-
-  // ---- G1: the Pages pop-out ----
-  await run(app, "window.wrizoTheme.set('plateau'); location.hash = '#/';");
-  await sleep(600);
-  await run(app, "location.hash = '#/page/bt-page';");
-  await sleep(2000);
-  // a Page that opens writing draws no rail (#149): its pop-outs are read in Draft
-  await run(app, "if (document.documentElement.hasAttribute('data-wz-write')) document.querySelector('[data-mode-key=\"draft\"]')?.click();");
-  await sleep(900);
-  if (!await run(app, "return !!document.querySelector('.wz-sections[data-kind=pages]');")) await press('.wz-strip [data-category="page"]', 900);
-  const shapes = await run(app, "return [...document.querySelectorAll('.wz-sections[data-kind=pages] .wz-sections-preset[data-preset]')].map((b) => b.getAttribute('data-preset'));");
-  ok('G1 the Pages pop-out keeps its four shapes', shapes.length === 4, { shapes });
 
   ok('P0 every press above was one a pointer could make', unreached.length === 0, { unreached: unreached.slice(0, 6) });
 });
