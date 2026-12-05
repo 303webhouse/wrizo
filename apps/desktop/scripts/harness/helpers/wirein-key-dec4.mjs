@@ -102,13 +102,16 @@ export async function measure(name, VARIANTS) {
     let how = { compositing: 'not read', raster: 'not read' };
     try {
       await app.cdp('Page.navigate', { url: 'chrome://gpu' });
-      await sleep(4000);
-      how = await ev(`(() => { let t = ''; const walk = (n) => { if (n.nodeType === 3) t += n.textContent; if (n.shadowRoot) walk(n.shadowRoot); for (const c of n.childNodes || []) walk(c); if (n.nodeType === 1 && /^(LI|DIV|TR|P|H3)$/.test(n.tagName)) t += String.fromCharCode(10); }; walk(document.body); const at = (name) => { for (const line of t.split(String.fromCharCode(10))) { const l = line.trim(); if (l.startsWith(name + ':')) return l.slice(name.length + 1).trim().slice(0, 60); } return 'not found'; }; return { compositing: at('Compositing'), raster: at('Rasterization') }; })()`);
-    } catch (e) { how = { compositing: 'not read', raster: 'not read' }; }
+      for (let i = 0; i < 20; i += 1) {
+        await sleep(1000);
+      how = await ev(`(() => { let t = ''; const walk = (n) => { if (n.nodeType === 3) t += n.textContent; if (n.shadowRoot) walk(n.shadowRoot); for (const c of n.childNodes || []) walk(c); if (n.nodeType === 1 && /^(LI|DIV|TR|P|H3)$/.test(n.tagName)) t += String.fromCharCode(10); }; walk(document.body); const at = (name) => { for (const line of t.split(String.fromCharCode(10))) { const l = line.trim(); if (l.startsWith(name + ':')) return l.slice(name.length + 1).trim().slice(0, 60); } return 'not found'; }; return { compositing: at('Compositing'), raster: at('Rasterization'), page: location.protocol + ' ' + t.length + ' letters' }; })()`);
+        if (how.compositing !== 'not found') break;
+      }
+    } catch (e) { how = { compositing: 'not read', raster: 'not read', why: String(e && e.message || e).slice(0, 80) }; }
     await app.goto('/');
     const webgl = await ev("(() => { const g = document.createElement('canvas').getContext('webgl'); if (!g) return 'none'; const x = g.getExtension('WEBGL_debug_renderer_info'); const r = String(x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.RENDERER)); return /swiftshader|llvmpipe|software|basic render/i.test(r) ? 'software' : 'a card'; })()");
     const asked = process.env.WS_PROBE_GPU === '1';
-    console.log(`CARD asked ${asked ? 'ON' : 'off'} | compositing: ${how.compositing} | rasterization: ${how.raster} | webgl drawn by: ${webgl}`);
+    console.log(`CARD asked ${asked ? 'ON' : 'off'} | compositing: ${how.compositing} | rasterization: ${how.raster} | webgl drawn by: ${webgl} | gpu page: ${how.page || 'not opened'}${how.why ? ' (' + how.why + ')' : ''}`);
     if (asked && process.platform === 'win32' && !(/^hardware accelerated/i.test(how.compositing) || webgl === 'a card')) { good = false; console.log('KEY-BAD the card was asked for and is not drawing'); }
     await app.emulateDpr(1, 2560, 1440);
     await app.goto('/');
