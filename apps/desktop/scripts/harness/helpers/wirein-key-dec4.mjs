@@ -92,13 +92,9 @@ const CARRIES = `(() => { const out = new Map(); for (const e of document.queryS
 export const BARE = ['corridor', 'band', 'zoom', 'gradient', 'clip', 'signal', 'caret', 'overlays', 'shadows'];
 export const bareBut = (...back) => BARE.filter((k) => !back.includes(k));
 
-export async function measure(name, VARIANTS) {
-  const { withHarness } = await import('../../runtime-verify.mjs');
-  let good = true;
-  const keys = {}, main = {}, first = {};
-  await withHarness(async (app) => {
-    const ev = (js) => app.evalJs(js);
-    // IS THE CARD ON? (-r-): the browser's own gpu page says how it draws; only the two states and card-or-software are printed, never what the card is
+// IS THE CARD ON? (-r-): the browser's own gpu page says how it draws; only the two states and card-or-software are printed, never what the card is
+export async function readCard(app) {
+  const ev = (js) => app.evalJs(js);
     let how = { compositing: 'not read', raster: 'not read' };
     try {
       await app.cdp('Page.navigate', { url: 'chrome://gpu' });
@@ -110,6 +106,17 @@ export async function measure(name, VARIANTS) {
     } catch (e) { how = { compositing: 'not read', raster: 'not read', why: String(e && e.message || e).slice(0, 80) }; }
     await app.goto('/');
     const webgl = await ev("(() => { const g = document.createElement('canvas').getContext('webgl'); if (!g) return 'none'; const x = g.getExtension('WEBGL_debug_renderer_info'); const r = String(x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.RENDERER)); return /swiftshader|llvmpipe|software|basic render/i.test(r) ? 'software' : 'a card'; })()");
+    return { ...how, webgl };
+}
+
+export async function measure(name, VARIANTS) {
+  const { withHarness } = await import('../../runtime-verify.mjs');
+  let good = true;
+  const keys = {}, main = {}, first = {};
+  await withHarness(async (app) => {
+    const ev = (js) => app.evalJs(js);
+    const how = await readCard(app);
+    const webgl = how.webgl;
     const asked = process.env.WS_PROBE_GPU === '1';
     console.log(`CARD asked ${asked ? 'ON' : 'off'} | compositing: ${how.compositing} | rasterization: ${how.raster} | webgl drawn by: ${webgl} | gpu page: ${how.page || 'not opened'}${how.why ? ' (' + how.why + ')' : ''}`);
     if (asked && process.platform === 'win32' && !/^hardware accelerated/i.test(how.compositing)) { good = false; console.log('KEY-BAD the card was asked for and is not drawing'); }
