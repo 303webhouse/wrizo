@@ -325,7 +325,15 @@
 .wz-ctx-pick[data-ctx-pick='italic']{ font-style:italic; }
 .wz-ctx-pick[data-ctx-pick='underline']{ text-decoration:underline; }
 .wz-ctx-pick:hover, .wz-ctx-pick:focus-visible{ outline:1px solid var(--accent-rest); outline-offset:2px; }
-:root[data-theme] .reorg-part-acts > button.reorg-part-move{ display:inline-flex; align-items:center; justify-content:center; width:24px; height:22px; }
+:root[data-theme] :is(.reorg-part-acts, .reorg-structure-moves) > button.reorg-part-move{ display:inline-flex; align-items:center; justify-content:center; width:24px; height:22px; }
+.reorg-structure-moves{ display:inline-flex; gap:12px; }
+/* the arrows and the indent marks, in each theme's line (as Sources' icons are drawn) */
+.wz-menu-mark{ display:block; fill:none; stroke:currentColor; stroke-width:1.25; stroke-linecap:square; stroke-linejoin:miter; }
+[data-theme='plateau'] .wz-menu-mark{ stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+[data-theme='flux'] .wz-menu-mark{ stroke-width:1.1; stroke-linecap:round; stroke-linejoin:round; filter:drop-shadow(0 0 2px currentColor); }
+/* every swatch in a menu wears a hairline in the menu's text colour, so a dark one is told from a dark ground; the one worn keeps its ring outside it */
+:root[data-theme] :is(.wz-ctx, .reorg-part-menu) .reorg-part-swatch{ box-shadow:0 0 0 1px var(--text-mid); }
+:root[data-theme] :is(.wz-ctx, .reorg-part-menu) .reorg-part-swatch.reorg-part-swatch[aria-pressed='true']{ outline-width:2px; outline-offset:2px; }
 :root[data-theme] .reorg-part-acts > button[data-part-act='join']{ flex-basis:100%; text-align:left; }
 :root[data-theme]:has(.wz-ctx) .wz-rail-tip.wz-ink-pop{ z-index:9001; }
 
