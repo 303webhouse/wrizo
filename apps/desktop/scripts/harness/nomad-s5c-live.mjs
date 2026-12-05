@@ -1,9 +1,9 @@
 // nomad-s5c-live.mjs - NOMAD'S BOARD ON THE SCREEN (S5 part 3; the browser-free half is nomad-s5c.mjs). A Board of four text cards, a Page Card and a drawing, two of the cards joined to the first.
-//   V1  night, at rest: text and Page Cards are loops with no box; the drawing keeps its frame; no thread is drawn; nothing she saved has changed size
+//   V1  night, at rest: text and Page Cards are loops with no box; the drawing keeps its frame; no thread is drawn, no "linked to" line is shown; nothing she saved has changed size
 //   V2  a real press selects a card: no outline, the orange underline, and the Connect knob outside its upper right, reached by a pointer, not yet orange
 //   V3  the knob held: threads to the two joined cards only, wavering, one knot each, today's straight lines unseen, the knob orange
 //   V4  latched connecting: a real press on a thread's curve selects that connection
-//   V5  day: the same loops in the day room's ink, no box
+//   V5  day: the same loops in the day room's ink, no box; the Board's view icons in Nomad's own ink, not another theme's
 //   V6  Arbor is as it was: the card has its frame, no loop, and connecting draws today's lines and no Nomad thread
 // Every opening reads back the theme and the room it wears (no hour decides it).
 // Run: node scripts/harness/nomad-s5c-live.mjs   (from apps/desktop, dist-web built; a box turn on the box, or the harness job on Actions)
@@ -38,7 +38,7 @@ await withHarness(async (app) => {
   const open = async (theme, room) => {
     await app.emulateDpr(1, 1366, 768);
     await app.goto('/');
-    await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-theme','${theme}'); ${theme === 'nomad' ? "localStorage.setItem('wrizo-nomad','1');" : ''} history.replaceState(null,'','/?reorg=1&nomad=${theme === 'nomad' ? 1 : 0}#/')`);
+    await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-theme','${theme}'); localStorage.setItem('wrizo-theme-prefs', JSON.stringify({ voice: 'serif', page: '${room}', fade: 'on' })); ${theme === 'nomad' ? "localStorage.setItem('wrizo-nomad','1');" : ''} history.replaceState(null,'','/?reorg=1&nomad=${theme === 'nomad' ? 1 : 0}#/')`);
     await app.reload();
     await soft("!document.querySelector('.wz-splash')", 20000);
     await ev(`window.wrizoCreateJournalPage(${J({ id: 'nb-page', text: 'The map', createdAt: '2026-04-01T00:00:00.000Z', origin: null, source: null })})`);
@@ -66,24 +66,26 @@ await withHarness(async (app) => {
   const THREADS = `(() => { const paths = [...document.querySelectorAll('path.nomad-thread')]; const off = paths.map((p) => { const L = p.getTotalLength(), a = p.getPointAtLength(0), b = p.getPointAtLength(L), c = Math.hypot(b.x - a.x, b.y - a.y); let m = 0; for (let i = 1; i < 20; i++) { const q = p.getPointAtLength(L * i / 20); m = Math.max(m, Math.abs((b.x - a.x) * (a.y - q.y) - (a.x - q.x) * (b.y - a.y)) / c); } return m; });
     return { ids: paths.map((p) => p.closest('[data-connection-id]')?.getAttribute('data-connection-id')).sort(), off, knots: document.querySelectorAll('circle.nomad-knot').length, width: paths.map((p) => getComputedStyle(p).strokeWidth), stroke: paths.map((p) => getComputedStyle(p).stroke),
       oldSeen: [...document.querySelectorAll('line.board-connection-line')].filter((l) => getComputedStyle(l).opacity !== '0').length, old: document.querySelectorAll('line.board-connection-line').length, selected: [...document.querySelectorAll('path.nomad-thread[data-selected="true"]')].map((p) => p.closest('[data-connection-id]')?.getAttribute('data-connection-id')) }; })()`;
+  // the "linked to" lines under a card (FX5): which are shown, where they stand, and whether they wear a box
+  const FOOT = (id) => `(() => { const b = document.querySelector('[data-box-id="${id}"]'), f = b && b.querySelector('.board-card-footer'); const shown = [...document.querySelectorAll('.board-card-footer')].filter((e) => getComputedStyle(e).display !== 'none').length; if (!f) return { shown }; const s = getComputedStyle(f), r = f.getBoundingClientRect(), c = b.getBoundingClientRect(); return { shown, below: r.top >= c.bottom + 8, fill: !(s.backgroundColor === 'transparent' || /, 0\)$/.test(s.backgroundColor)), color: s.color, text: f.textContent }; })()`;
   const SEEDED = BOXES.filter((b) => b.kind !== 'connection').map((b) => b.id + ':' + b.h.toFixed(4)).sort().join();
 
   await part('V1', async () => {
     await open('nomad', 'dark');
     const a = await ev(LOOK('nb-a')), p = await ev(LOOK('nb-p')), i = await ev(LOOK('nb-i'));
     const loop = await token('--nomad-loop'), muted = await token('--nomad-muted');
-    const t = await ev(THREADS), saved = await heights();
+    const t = await ev(THREADS), saved = await heights(), foot = await ev(FOOT('nb-a'));
     const bare = (c) => !!c && !c.border && !c.shadow && !c.fill && c.loop && c.loopColor === loop && c.pad === '6px 8px' && c.align === 'center' && c.color === muted;
-    ok('V1 night, at rest: text and Page Cards are loops with no box; the drawing keeps its frame; no thread; saved sizes unchanged', bare(a) && bare(p) && i.border && !i.loop && t.ids.length === 0 && saved === SEEDED, J({ a, p: { ...p, rect: undefined }, ink: { border: i.border, loop: i.loop }, threads: t.ids.length, saved: saved === SEEDED ? 'same' : saved }));
+    ok('V1 night, at rest: text and Page Cards are loops with no box; the drawing keeps its frame; no thread or "linked to" line; saved sizes unchanged', bare(a) && bare(p) && i.border && !i.loop && t.ids.length === 0 && foot.shown === 0 && saved === SEEDED, J({ foot, a, p: { ...p, rect: undefined }, ink: { border: i.border, loop: i.loop }, threads: t.ids.length, saved: saved === SEEDED ? 'same' : saved }));
   });
 
   await part('V2', async () => {
     await open('nomad', 'dark');
     const a = await ev(LOOK('nb-a'));
     await click(a.rect.l + a.rect.w * 0.3, a.rect.t + a.rect.h * 0.5); await sleep(700);
-    const s = await ev(LOOK('nb-a')), k = await ev(KNOB('nb-a')), orange = await token('--choice'), ink = await token('--nomad-ink');
+    const s = await ev(LOOK('nb-a')), k = await ev(KNOB('nb-a')), orange = await token('--choice'), ink = await token('--nomad-ink'), foot = await ev(FOOT('nb-a')), muted = await token('--nomad-muted');
     const place = !!k && k.x > s.rect.r && k.y < s.rect.t + s.rect.h / 2;
-    ok('V2 a press selects: no outline, the orange underline, the Connect knob outside the upper right, reachable and not yet orange', s.outline && s.under && /linear-gradient/.test(s.underImage) && s.underImage.includes(orange) && s.color === ink && place && k.reach && k.mask && k.color !== orange && k.w >= 18, J({ outline: s.outline, under: s.under, color: s.color, knob: k, rect: s.rect }));
+    ok('V2 a press selects: no outline, the orange underline, the Connect knob outside the upper right, reachable and not yet orange; its "linked to" lines alone, plain, below the loop', foot.shown === 1 && foot.below && !foot.fill && foot.color === muted && s.outline && s.under && /linear-gradient/.test(s.underImage) && s.underImage.includes(orange) && s.color === ink && place && k.reach && k.mask && k.color !== orange && k.w >= 18, J({ foot, outline: s.outline, under: s.under, color: s.color, knob: k, rect: s.rect }));
   });
 
   await part('V3', async () => {
@@ -96,8 +98,9 @@ await withHarness(async (app) => {
     for (let i = 1; i <= 6; i += 1) { await mouse('mouseMoved', k.x + i * 12, k.y + i * 16); await sleep(30); }
     await sleep(400);
     const t = await ev(THREADS), knob = await ev(KNOB('nb-a')), orange = await token('--choice');
+    const circles = await ev("[...document.querySelectorAll('.board-box[data-target=\"false\"] > .board-tcircle')].filter((e) => getComputedStyle(e).display !== 'none').length");
     await mouse('mouseReleased', k.x + 72, k.y + 96);
-    ok('V3 the knob held: threads to the two joined cards only, wavering, 1.2 px, a knot each, today\'s lines unseen, the knob orange', J(t.ids) === J(['nb-ab', 'nb-ac']) && t.off.every((o) => o >= 3) && t.knots === 2 && t.width.every((w) => w === '1.2px') && t.old === 2 && t.oldSeen === 0 && knob.color === orange, J({ ...t, knob: knob.color, orange }));
+    ok('V3 the knob held: threads to the two joined cards only, wavering, 1.2 px, a knot each, today\'s lines unseen, no corner dot beside a knot, the knob orange', circles === 0 && J(t.ids) === J(['nb-ab', 'nb-ac']) && t.off.every((o) => o >= 3) && t.knots === 2 && t.width.every((w) => w === '1.2px') && t.old === 2 && t.oldSeen === 0 && knob.color === orange, J({ ...t, knob: knob.color, orange, circles }));
   });
 
   await part('V4', async () => {
@@ -117,7 +120,9 @@ await withHarness(async (app) => {
   await part('V5', async () => {
     await open('nomad', 'light');
     const a = await ev(LOOK('nb-a')), loop = await token('--nomad-loop'), muted = await token('--nomad-muted'), ground = await token('--nomad-ground');
-    ok('V5 day: the same loop in the day room\'s ink, no box', !a.border && !a.shadow && !a.fill && a.loop && a.loopColor === loop && a.color === muted && loop !== ground, J({ ...a, rect: undefined, loopWant: loop }));
+    const view = await ev("(() => { const b = document.querySelector('.show-as-btn[aria-pressed=\"false\"]'); return { page: document.documentElement.getAttribute('data-page'), color: b && getComputedStyle(b).color }; })()");
+    if (view.page !== 'light') throw new Error(`the page tone is ${view.page}, not light`);
+    ok('V5 day: the same loop in the day room\'s ink, no box; the view icons in Nomad\'s ink', view.color === muted && !a.border && !a.shadow && !a.fill && a.loop && a.loopColor === loop && a.color === muted && loop !== ground, J({ ...a, rect: undefined, loopWant: loop, view, muted }));
   });
 
   await part('V6', async () => {

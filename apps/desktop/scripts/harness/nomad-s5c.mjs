@@ -4,6 +4,7 @@
 //   T1  a thread starts outside the first card's loop and ends outside the second's, whichever way they lie
 //   T2  it wavers (it is not the straight line), and the same two cards draw the same thread every time
 //   T3  cards that overlap, share a centre or stand level still give finite points
+//   T5  the waver is a hand's, not a jitter: no step turns sharply
 //   T4  one knot at the far end; a wide unseen path on the same curve takes the press
 //   C1  every rule in nomad-board.css sits under Nomad; mount.tsx brings it once and nothing outside Nomad does
 //   C2  loops are on text and Page Cards, never on ink; a photo card keeps its frame
@@ -13,7 +14,6 @@
 //   G1  the Connect knob wears the Connect glyph from the one generated sheet
 //   MUT mutants each turn their own line red
 // Run: node apps/desktop/scripts/harness/nomad-s5c.mjs  ->  "NOMAD-S5C VERIFY: PASS (n checks)" or "NOMAD-S5C VERIFY: FAIL (x of n)".
-import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
@@ -27,7 +27,7 @@ const results = [];
 const ok = (name, pass, detail = '') => { results.push({ name, pass: !!pass }); console.log(`${pass ? 'ok  ' : 'FAIL'} ${name}${detail ? ' :: ' + detail : ''}`); };
 const require = createRequire(path.join(DESKTOP, 'package.json'));
 const { build } = createRequire(require.resolve('vite'))('esbuild');
-const read = (p) => { try { return fs.readFileSync(path.join(SRC, p), 'utf8').replace(/\r\n?/g, '\n'); } catch { return ''; } };
+const read = (p) => { try { return srcText(SRC, p).replace(/\r\n?/g, '\n'); } catch { return ''; } };
 const bare = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"])\/\/.*$/gm, '$1');
 const J = JSON.stringify;
 
@@ -41,13 +41,15 @@ async function load(source) {
 }
 
 // ---- the thread's geometry -----------------------------------------------------------------------------------------------------------------------------------------------------------------
-// a card's loop as the picture draws it: it stands outside the card by LOOP_OUT; a point is OUTSIDE it when its ellipse value is over 1
-const value = (p, r, out) => ((p.x - (r.x + r.w / 2)) / (r.w / 2 + out.x)) ** 2 + ((p.y - (r.y + r.h / 2)) / (r.h / 2 + out.y)) ** 2;
+// a card's loop as it is drawn: a squarish round (nearer a superellipse than an ellipse) standing outside the card by LOOP_OUT; a point is OUTSIDE it when its value is over 1
+const value = (p, r, out) => Math.abs((p.x - (r.x + r.w / 2)) / (r.w / 2 + out.x)) ** 3 + Math.abs((p.y - (r.y + r.h / 2)) / (r.h / 2 + out.y)) ** 3;
 const A = { x: 200, y: 200, w: 200, h: 60 };
 const WAYS = { right: { x: 700, y: 200, w: 180, h: 60 }, left: { x: -200, y: 200, w: 180, h: 60 }, below: { x: 200, y: 600, w: 200, h: 60 }, above: { x: 200, y: -200, w: 200, h: 60 }, slant: { x: 650, y: 520, w: 120, h: 90 } };
 const t1 = (m) => Object.entries(WAYS).every(([, B]) => { const p = m.threadPoints(A, B, 'c-1'); return p.length >= 8 && value(p[0], A, m.LOOP_OUT) > 1 && value(p[0], A, m.LOOP_OUT) < 2 && value(p[p.length - 1], B, m.LOOP_OUT) > 1 && value(p[p.length - 1], B, m.LOOP_OUT) < 2; });
 const offLine = (p) => { const a = p[0], b = p[p.length - 1], L = Math.hypot(b.x - a.x, b.y - a.y); return Math.max(...p.map((q) => Math.abs((b.x - a.x) * (a.y - q.y) - (a.x - q.x) * (b.y - a.y)) / L)); };
 const t2 = (m) => Object.values(WAYS).every((B) => { const p = m.threadPoints(A, B, 'c-1'); return offLine(p) >= 3 && offLine(p) <= 60 && J(p) === J(m.threadPoints(A, B, 'c-1')); });
+const turns = (p) => p.slice(2).map((c, i) => { const a = p[i], b = p[i + 1]; let d = Math.atan2(c.y - b.y, c.x - b.x) - Math.atan2(b.y - a.y, b.x - a.x); d = Math.atan2(Math.sin(d), Math.cos(d)); return Math.abs(d) * 180 / Math.PI; });
+const t5 = (m) => Object.values(WAYS).every((B) => Math.max(...turns(m.threadPoints(A, B, 'c-1'))) < 6);
 const t3 = (m) => [[A, A], [A, { ...A, x: A.x + 20 }], [A, { ...A, x: 500 }], [A, { ...A, y: 300 }], [{ x: 0, y: 0, w: 0, h: 0 }, { x: 0, y: 0, w: 0, h: 0 }]]
   .every(([a, b]) => { const p = m.threadPoints(a, b, 'c-2'); return p.length >= 2 && p.length <= 40 && p.every((q) => Number.isFinite(q.x) && Number.isFinite(q.y)); });
 function draw(m) {
@@ -119,6 +121,7 @@ const run = (f) => { try { return !!m && f(m); } catch (e) { console.log('     '
 ok('T1 a thread starts outside the first card\'s loop and ends outside the second\'s, whichever way they lie', run(t1));
 ok('T2 it wavers, and the same two cards draw the same thread every time', run(t2));
 ok('T3 overlapping, same-centred, level and empty cards give finite points, and never more than 40', run(t3));
+ok('T5 the waver is gentle: no step of a thread turns 6 degrees', run(t5));
 ok('T4 one 2 px knot at the far end; a wide unseen path on the same curve takes the press', run(t4));
 ok('C1 every board rule is under Nomad; mount.tsx brings the sheet once and nothing else does', c1(css, mount, others), `${rules(css).length} rules`);
 ok('C2 loops on text and Page Cards only, never ink or a photo card, with a stroke that does not stretch', c2(css));
@@ -133,6 +136,7 @@ const muts = [];
 const mutant = async (label, from, to, check) => { const changed = threadSrc.replaceAll(from, to); if (changed === threadSrc || !m) { muts.push(`${label}: not applied`); return; } try { if (check(await load(changed))) muts.push(`${label}: still green`); } catch { /* a mutant that throws is red */ } };
 await mutant('no gap', /const GAP = \d+(\.\d+)?;/g, 'const GAP = -40;', t1);
 await mutant('straight', /const BOW = 0?\.\d+;/g, 'const BOW = 0;', (x) => t2(x));
+await mutant('jittery', /const WOBBLE = \d+(\.\d+)?;/g, 'const WOBBLE = 3;', t5);
 await mutant('no knot', /<circle className="nomad-knot"[^>]*\/>/g, '', t4);
 const bad = (label, applied, green) => { if (!applied) muts.push(`${label}: not applied`); else if (green) muts.push(`${label}: still green`); };
 { const x = css + `\n.board-box{ outline:none; }\n`; bad('an unscoped rule', true, c1(x, mount, others)); }
