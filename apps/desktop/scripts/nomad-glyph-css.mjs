@@ -61,6 +61,9 @@ export async function generate() {
   lines.push(`${SCOPE} .page-plan-door[data-page-plan-door] > *{ display:none; }`);
   for (const [sel, name] of TABS) lines.push(`${SCOPE} ${sel}::before{ ${box(22)}; ${mask(name)}; }`);
   lines.push(`${TABS.flatMap(([sel]) => [`${SCOPE} ${sel}:hover`, `${SCOPE} ${sel}:focus-visible`]).join(', ')}{ font-size:11px !important; }`);
+  lines.push('/* ---- the Board: the Connect knob (S5 part 3); its place and colour are nomad-board.css ---- */');
+  lines.push(`${SCOPE} .board-graft-knob > *{ display:none; }`);
+  lines.push(`${SCOPE} .board-graft-knob::before{ ${box(22)}; ${mask('Connect')}; }`);
   return lines.join('\n') + '\n';
 }
 
