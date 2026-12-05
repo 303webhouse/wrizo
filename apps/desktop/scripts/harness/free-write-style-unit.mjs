@@ -5,6 +5,9 @@
 //   S2  THE WORK, on 3,000 lines: a word added styles 1 line; Enter styles 2 (the line it ends, the new one); an erased letter of the last line styles 1; the same text again styles 1
 //   S3  what the styler reads besides the line changed (the key): every line is styled again, in the new way
 //   S4  a change in a finished line: every line is styled again (nothing stale is ever kept)
+//   S5  THE REAL STYLER (store/draftDecoration.ts): a page with every heading level, every line prefix alone and stacked, tabs, every mark, font and size spans, escapes, footnote markers and note lines, and marks opened on one line and closed
+//       on the next, typed one character at a time, erased back and changed in an early line: the kept-lines html equals what the old whole-page call (decorateMarkdownForCard) gives, at every step, with note lines set apart and not
+//       (nothing is carried from one line to the next)
 //   MUT1  the finished lines kept without comparing the text: S1 and S4 go RED
 //   MUT2  the key not compared: S3 goes RED
 //   MUT3  nothing kept: S2 goes RED
@@ -77,17 +80,69 @@ function suite(M) {
   return r;
 }
 
+// THE REAL STYLER, bundled with the three things it reads from the app stood in for: her theme, the reorg switch and the font roster
+const STORE = path.resolve(here, '..', '..', 'src', 'store');
+const STANDINS = {
+  './theme': 'export const getTheme = () => "plateau";',
+  '../reorg/flag': 'export const reorgFor = () => !!globalThis.__notesApart;',
+  './fontRoster': 'export const ensureFaceLoaded = () => Promise.resolve(); export const faceForSlug = (s) => ({ name: s }); export const faceStack = (f) => f.name;',
+};
+async function loadStyler() {
+  const out = await esbuild.build({
+    stdin: { contents: "export { decorateMarkdownForCard, decorateLineForCard } from './draftDecoration';", loader: 'ts', resolveDir: STORE, sourcefile: 'entry.ts' },
+    bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'silent',
+    plugins: [{ name: 'standins', setup: (b) => {
+      b.onResolve({ filter: /^(\.\/theme|\.\.\/reorg\/flag|\.\/fontRoster)$/ }, (a) => ({ path: a.path, namespace: 'standin' }));
+      b.onLoad({ filter: /.*/, namespace: 'standin' }, (a) => ({ contents: STANDINS[a.path], loader: 'js' }));
+    } }],
+  });
+  return import(`data:text/javascript;base64,${Buffer.from(out.outputFiles[0].text).toString('base64')}`);
+}
+const EVERY_MARK = [
+  '# One', '## Two', '### Three', '#### Four', '##### Five', '###### Six', '####### seven is text', '\ta first line indent', '\t\t# an indented heading',
+  '>< centred', '>> to the right', '>| a block', '>| >| a deeper block', '> a quote', '- a bullet', '-+ a hollow bullet', '-= a square bullet', '> - ## a stack', '>< > centred quote',
+  'some **bold** and *italic* and ***both*** words', '__under__ ~~struck~~ x^2^ H~2~O', 'empty **** ** pairs ^^ ~~~~', '[a face]{.font-lora} [a size]{.size-18} [both]{.font-lora .size-14.5} [sic]',
+  '\\*typed stars\\* \\[typed\\] \\# \\\\ & < >', 'a claim[^1] and another[^e1] a[^2]^up^', 'opened **here', 'and closed** here', '[a span opened', 'closed]{.font-lora} later', '# **bold in a heading', 'still** open?',
+  '', 'ends plainly', '[^1]: a note line', '[^e1]: an end note with *italic*', 'words after a note', '[^2]: the last note', '',
+].join('\n');
+const CLASSES = ['md-h1', 'md-h2', 'md-h3', 'md-h4', 'md-h5', 'md-h6', 'md-align-center', 'md-align-right', 'md-block', 'md-quote', 'md-bullet', 'md-bullet-circle', 'md-bullet-square', 'md-bold', 'md-italic', 'md-underline', 'md-strike', 'md-sup', 'md-sub', 'md-font', 'md-escape', 'md-note'];
+function realStyler(M, S) {
+  let bad = ''; let steps = 0; const seen = new Set();
+  for (const apart of [true, false]) {
+    globalThis.__notesApart = apart;
+    let prev = null;
+    const at = (text) => {
+      if (bad) return;
+      steps += 1;
+      prev = M.styleRun(prev, text, apart ? 'notes' : 'plain', (l) => S.decorateLineForCard(l, null));
+      const old = S.decorateMarkdownForCard(text, null);
+      if (prev.html !== old) bad = `apart=${apart} at ${JSON.stringify(text.slice(-50))}: ${JSON.stringify(prev.html.slice(-90))} against ${JSON.stringify(old.slice(-90))}`;
+    };
+    for (let i = 1; i <= EVERY_MARK.length; i += 1) at(EVERY_MARK.slice(0, i));
+    if (prev) for (const c of CLASSES) if (prev.html.includes(c)) seen.add(c);
+    for (let i = EVERY_MARK.length - 1; i > EVERY_MARK.length - 160; i -= 1) at(EVERY_MARK.slice(0, i));
+    at(EVERY_MARK.replace('# One', '# Won'));
+    at(`${EVERY_MARK.replace('# One', '# Won')} more`);
+  }
+  const unseen = CLASSES.filter((c) => !seen.has(c));
+  return { pass: !bad && unseen.length === 0, detail: bad || (unseen.length ? `the page never showed ${unseen.join(', ')}` : `${steps} steps, ${CLASSES.length} kinds of mark`) };
+}
+
+const styler5 = await loadStyler();
 const real = suite(await load(src));
-const NAMES = { S0: 'the one-line restyle exists (freeWriteHost.ts styleRun)', S1: 'over 6,000 random edits the html is every line styled and joined', S2: 'on 3,000 lines a word styles one line, Enter two', S3: 'a change in what the styler reads styles every line again', S4: 'a change in a finished line styles every line again' };
+if (real.S0?.pass) real.S5 = realStyler(await load(src), styler5);
+const NAMES = { S0: 'the one-line restyle exists (freeWriteHost.ts styleRun)', S1: 'over 6,000 random edits the html is every line styled and joined', S2: 'on 3,000 lines a word styles one line, Enter two', S3: 'a change in what the styler reads styles every line again', S4: 'a change in a finished line styles every line again', S5: 'with the real styler, a page of every mark is the old whole-page html at every step: nothing is carried between lines' };
 for (const k of Object.keys(NAMES)) ok(real[k]?.pass, `${k} ${NAMES[k]}`, real[k]?.detail ?? 'not run');
 if (real.S0?.pass) {
   const MUTANTS = [
-    ['MUT1 the finished lines kept without comparing the text', ' && text.startsWith(prev.head)', '', ['S1', 'S4']],
+    ['MUT1 the finished lines kept without comparing the text', ' && text.startsWith(prev.head)', '', ['S1', 'S4', 'S5']],
     ['MUT2 the key not compared', ' && prev.key === key', '', ['S3']],
     ['MUT3 nothing kept', 'const kept = prev &&', 'const kept = false && prev &&', ['S2']],
   ];
   for (const [name, from, to, reds] of MUTANTS) {
-    const m = suite(await load(mutate(from, to)));
+    const mutant = await load(mutate(from, to));
+    const m = suite(mutant);
+    if (reds.includes('S5')) m.S5 = realStyler(mutant, styler5);
     ok(reds.every((k) => m[k] && !m[k].pass), `${name}: ${reds.join(' and ')} go RED`, reds.map((k) => `${k}=${m[k]?.pass ? 'green' : 'red'}`).join(' '));
   }
 }
