@@ -1,0 +1,15 @@
+﻿time: 2026-12-05T01:39:40Z branch: train-l48-1 head: 3f05bb4f53249bab458f2cb6f5034d9ca05b3bcc origin: 3f05bb4f53249bab458f2cb6f5034d9ca05b3bcc tracked changes: 0 box grant file: False
+healthz before: 200
+bundle built: index-BSoU_GpB.js  live: index-DGfCJDOn.js
+Recent Deployments
+  9b9ce482-9b54-4918-b5ef-69de63513afd | SUCCESS | 2026-12-04 16:34:02 -07:00
+  398e5eb8-ec4c-4063-95af-1a28a8ade239 | REMOVED | 2026-12-04 14:29:30 -07:00
+  258b7847-c636-426b-ab24-1b1f6d2cefb9 | REMOVED | 2026-12-04 12:02:37 -07:00
+smoke against live before deploy:
+ok   POST /auth/login  -> 200 (expected 200)
+ok   GET  /auth/me  -> 200 (expected 200)
+ok   POST /api/sync (pull only)  -> 200 (expected 200)
+ok   POST /auth/logout  -> 204 (expected 204)
+ok   GET  /auth/me (after logout, jar)  -> 401 (expected 401)
+ok   GET  /auth/me (pre-logout cookie replayed)  -> 401 (expected 401)
+SMOKE: PASS (6/6)

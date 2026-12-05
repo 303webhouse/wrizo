@@ -128,10 +128,10 @@ jobs:
     concurrency:
       group: harness-${{ github.ref }}-${{ needs.plan.outputs.key }}-${{ matrix.leg }}-${{ matrix.shard }}
       cancel-in-progress: true
-    # CAP: at most 16 shard jobs at once (the free tier allows 20 per account); a pair is 2 legs x 8 shards.
+    # CAP: at most 20 shard jobs at once (the free tier allows 20 per account); a pair is 2 legs x 10 shards.
     strategy:
       fail-fast: false
-      max-parallel: 16
+      max-parallel: 20
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

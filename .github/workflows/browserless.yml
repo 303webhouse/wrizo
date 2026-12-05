@@ -107,6 +107,7 @@ jobs:
             scripts/harness/saved-word-unit.mjs \
             scripts/harness/how-written-unit.mjs \
             scripts/harness/flux-glow-once.mjs \
+            scripts/harness/visual-2-board-lettering-unit.mjs \
             scripts/harness/reorg-arbor-back-css-unit.mjs \
             scripts/harness/reorg-arbor-front-css-unit.mjs \
             scripts/harness/reorg-arbor-publish-css-unit.mjs \
@@ -123,6 +124,8 @@ jobs:
             scripts/harness/nomad-s4b.mjs \
             scripts/harness/nomad-s4c.mjs \
             scripts/harness/nomad-s4d.mjs \
+            scripts/harness/nomad-s5a.mjs \
+            scripts/harness/nomad-s5b.mjs \
             scripts/writing-format-proof.mjs \
             scripts/writing-engine-audit.mjs \
             scripts/sync-incremental-pull-proof.mjs \

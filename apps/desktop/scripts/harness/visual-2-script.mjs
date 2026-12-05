@@ -12,6 +12,9 @@
 //   S10 the words on "Script" and on each name can be read on their ground, and the chosen one looks chosen
 //   S11 by Tab she reaches the Script's words (to scroll them with her keys), and Tab stays in the Sheet
 // THE REAL APP, a real mouse and real key events. Run: node scripts/harness/visual-2-script.mjs   (from apps/desktop; dist-web built)
+// READS BOTH ROOMS (Fable, Dec 4: the harness pins Arbor's and Machina's room to night; this file runs whole by night, then whole by day, each read back).
+import { bothRooms } from './helpers/both-rooms.mjs';
+await bothRooms(import.meta.url);
 import fs from 'node:fs';
 process.env.WS_REORG = '1';
 process.env.WS_ARBOR2 = 'default';
