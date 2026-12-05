@@ -345,7 +345,10 @@ function suite(M, read, doc) {
   //
   // keep('FM3', /const visibleDecks = decks\.filter\(d => !asksForPages\(d\) \|\| \(pagesFor \? pagesFor\(\)\.length > 0 : false\)\);/.test(wiz) && /decksByRoom\(visibleDecks\)/.test(wiz) && /question\.kind === 'pages' &&/.test(wiz) && !/pagesFor/.test(cp)
   //   && /DECKS\.filter\(deck => !deck\.questions\.some\(q => q\.kind === 'pages'\)\)\.map/.test(sp) && /pagesFor=\{\(\) => searchGraftables\('', \{ entryId: id \}, boxesRef\.current\)\.Pages\.filter\(r => !r\.placeDiffers\)/.test(be), 'the library, the new-project door, the Presets list and the board door');
-  keep('FM3', /const visibleDecks = decks\.filter\(d => !asksForPages\(d\) \|\| \(pagesFor \? pagesFor\(\)\.length > 0 : false\)\);/.test(wiz) && /decksByRoom\(visibleDecks\)/.test(wiz) && /question\.kind === 'pages' &&/.test(wiz) && !/pagesFor/.test(cp),
+  // PARKED (PRESETS-B, Dec 4: the library is components/BoardPresets.tsx now, so the wizard no longer groups by room itself; Fable, Dec 4, 5:05 pm). The former check, verbatim:
+  //>  keep('FM3', /const visibleDecks = decks\.filter\(d => !asksForPages\(d\) \|\| \(pagesFor \? pagesFor\(\)\.length > 0 : false\)\);/.test(wiz) && /decksByRoom\(visibleDecks\)/.test(wiz) && /question\.kind === 'pages' &&/.test(wiz) && !/pagesFor/.test(cp),
+  //>      'the library offers it only where a door supplies pages; the new-project door supplies none');
+  keep('FM3', /const visibleDecks = decks\.filter\(d => !asksForPages\(d\) \|\| \(pagesFor \? pagesFor\(\)\.length > 0 : false\)\);/.test(wiz) && /<BoardPresets door=\{door\} onDoor=\{setDoor\} decks=\{visibleDecks\}/.test(wiz) && /question\.kind === 'pages' &&/.test(wiz) && !/pagesFor/.test(cp),
       'the library offers it only where a door supplies pages; the new-project door supplies none');
     // PP3 - the Presets list carries From my pages; Arbor leads with it, every other theme keeps the library's own order
     const leadSort = (decksIn) => [...decksIn].sort((a, b) => Number(b.id === 'from-my-pages') - Number(a.id === 'from-my-pages'));

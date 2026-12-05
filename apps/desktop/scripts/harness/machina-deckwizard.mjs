@@ -57,6 +57,7 @@ ok('M5: nothing outside Machina changed - every added rule is scoped under [data
 // ---------------------------------------------------------------- PART 2 - the real wizard (a box turn)
 if (!process.env.BROWSERLESS_ONLY) {
   const { withHarness } = await import('../runtime-verify.mjs');
+  const { openDoorFor } = await import('./presets-b/board-door.mjs');
   const FRAMES = process.env.MDW_FRAMES || null;
   const frame = async (app, name) => { if (!FRAMES) return; mkdirSync(FRAMES, { recursive: true }); writeFileSync(join(FRAMES, `${name}.png`), Buffer.from(await app.screenshot(), 'base64')); };
   const SCAN = `(() => { const d = document.querySelector('.deck-wizard-dialog'); if (!d) return null;
@@ -64,15 +65,17 @@ if (!process.env.BROWSERLESS_ONLY) {
     const lum = ([r, g, b]) => { const f = (x) => { const s = x / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
     const ratio = (a, b) => { const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };
     const ground = (el) => { for (let n = el; n; n = n.parentElement) { const bg = rgb(getComputedStyle(n).backgroundColor); if (bg && bg.a > 0.5) return bg.c; } return [0, 0, 0]; };
-    const NAMES = '.deck-wizard-deck-row, .deck-wizard-question, .deck-wizard-option-btn, .deck-wizard-page-btn, .forms-name';
+    // PARKED (PRESETS-B, Dec 4: the Forms rows are cards behind doors; Fable, Dec 4, 5:05 pm), verbatim:
+    //>const NAMES = '.deck-wizard-deck-row, .deck-wizard-question, .deck-wizard-option-btn, .deck-wizard-page-btn, .forms-name';
+    const NAMES = '.deck-wizard-deck-row, .deck-wizard-question, .deck-wizard-option-btn, .deck-wizard-page-btn, .wz-bp-name, .wz-door-word';
     const rows = [];
     for (const el of d.querySelectorAll('*')) { const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()); if (!own) continue; const col = rgb(getComputedStyle(el).color); if (!col) continue;
       rows.push({ cls: String(el.className || el.tagName).slice(0, 40), kind: el.matches(NAMES) ? 'name' : 'label', ratio: Math.round(ratio(col.c, ground(el)) * 100) / 100 }); }
     const cs = getComputedStyle(d); const bg = rgb(cs.backgroundColor).c;
     const probe = document.createElement('i'); probe.style.background = 'var(--chrome-surface)'; document.body.appendChild(probe); const chrome = rgb(getComputedStyle(probe).backgroundColor).c; probe.remove();
-    const eyebrow = d.querySelector('.deck-wizard-eyebrow'); const row = d.querySelector('.deck-wizard-deck-row, .deck-wizard-option-btn'); const formsName = d.querySelector('.forms-name');
+    const eyebrow = d.querySelector('.deck-wizard-eyebrow'); const row = d.querySelector('.deck-wizard-deck-row, .deck-wizard-option-btn'); const formsName = d.querySelector('.forms-name'); const cardName = d.querySelector('.wz-bp-name');
     return { bg, chrome, lum: Math.round(lum(bg) * 1000) / 1000, radius: cs.borderRadius, shadow: cs.boxShadow, border: cs.borderTopWidth + ' ' + cs.borderTopStyle, borderL: cs.borderLeftWidth,
-      eyebrowFont: eyebrow ? getComputedStyle(eyebrow).fontFamily : null, rowFont: row ? getComputedStyle(row).fontFamily : null, formsFont: formsName ? getComputedStyle(formsName).fontFamily : null, deckRows: d.querySelectorAll('.deck-wizard-deck-row').length, formsRows: d.querySelectorAll('.forms-row').length,
+      eyebrowFont: eyebrow ? getComputedStyle(eyebrow).fontFamily : null, rowFont: row ? getComputedStyle(row).fontFamily : null, formsFont: formsName ? getComputedStyle(formsName).fontFamily : null, cardFont: cardName ? getComputedStyle(cardName).fontFamily : null, cards: d.querySelectorAll('.wz-bp-card').length, deckRows: d.querySelectorAll('.deck-wizard-deck-row').length, formsRows: d.querySelectorAll('.forms-row').length,
       names: rows.filter((r) => r.kind === 'name'), labels: rows.filter((r) => r.kind === 'label'),
       minName: rows.filter((r) => r.kind === 'name').reduce((m, r) => Math.min(m, r.ratio), 99), minLabel: rows.filter((r) => r.kind === 'label').reduce((m, r) => Math.min(m, r.ratio), 99) }; })()`;
   const boot = async (app, { cast, page }) => {
@@ -93,6 +96,8 @@ if (!process.env.BROWSERLESS_ONLY) {
     for (const cast of ['cool', 'neutral']) {
       for (const page of ['dark', 'light']) {
         await boot(app, { cast, page });
+        await app.evalJs(openDoorFor('three-act'));   // PRESETS-B: the cards stand once a door is open
+        await sleep(400);
         const lib = await app.evalJs(SCAN);
         const label = `${cast}/${page}`;
         ok(`W1 [${label}, library]: not the cream card - the dialog is the theme's CHROME surface (computed ${lib ? lib.bg.join(',') : '?'}), dark (luminance ${lib ? lib.lum : '?'})`, !!lib && lib.bg.join() === lib.chrome.join() && lib.lum < 0.1, JSON.stringify(lib && { bg: lib.bg, chrome: lib.chrome, lum: lib.lum }));
@@ -101,12 +106,18 @@ if (!process.env.BROWSERLESS_ONLY) {
         // ORIGINAL W4 (parked verbatim): ok(`W4 [${label}, library]: names >= 7:1 (min ${lib ? lib.minName : '?'}) and labels >= 4.5:1 (min ${lib ? lib.minLabel : '?'}) - ${lib ? lib.names.length : 0} names and ${lib ? lib.labels.length : 0} labels measured`, !!lib && lib.names.length >= 10 && lib.labels.length >= 3 && lib.minName >= 7 && lib.minLabel >= 4.5, JSON.stringify(lib && { names: lib.names.slice(0, 2), labels: lib.labels }));
         // SUPERSEDED (train #7 red 8, Oct 25 - Machina Forms): under Machina the deck LIBRARY step is the Forms panel (.forms-row rows), so the .deck-wizard-deck-row nodes the originals read do not exist there (row: null x12 on the pair:
         // W3, W4 and W5 at four cast / page combinations). The dress claims are unchanged and are re-asserted below on the Forms rows (machina-forms.mjs holds the panel's own full set); the originals are recorded by the PARKED RECORD below.
-        ok(`W3 [${label}, library - Forms successor]: Plex - the eyebrow in IBM Plex Mono, the deck names (.forms-name) in IBM Plex Sans`, !!lib && /IBM Plex Mono/.test(lib.eyebrowFont || '') && /IBM Plex Sans/.test(lib.formsFont || ''), JSON.stringify(lib && { eyebrow: lib.eyebrowFont, forms: lib.formsFont }));
-        ok(`W4 [${label}, library - Forms successor]: names >= 7:1 (min ${lib ? lib.minName : '?'}) and labels >= 4.5:1 (min ${lib ? lib.minLabel : '?'}) - ${lib ? lib.names.length : 0} names and ${lib ? lib.labels.length : 0} labels measured`, !!lib && lib.names.length >= 12 && lib.labels.length >= 8 && lib.minName >= 7 && lib.minLabel >= 4.5, JSON.stringify(lib && { names: lib.names.slice(0, 2), labels: lib.labels }));
-        ok(`W3/W4 [${label}, PARKED RECORD]: the library the originals read is gone under Machina - zero .deck-wizard-deck-row nodes (${lib ? lib.deckRows : '?'}), the Forms rows in their place (${lib ? lib.formsRows : '?'} >= 12)`, !!lib && lib.deckRows === 0 && lib.formsRows >= 12, JSON.stringify(lib && { deckRows: lib.deckRows, formsRows: lib.formsRows }));
+        // PARKED (PRESETS-B, Dec 4: the Forms rows are cards behind doors; Fable, Dec 4, 5:05 pm), verbatim:
+        //>ok(`W3 [${label}, library - Forms successor]: Plex - the eyebrow in IBM Plex Mono, the deck names (.forms-name) in IBM Plex Sans`, !!lib && /IBM Plex Mono/.test(lib.eyebrowFont || '') && /IBM Plex Sans/.test(lib.formsFont || ''), JSON.stringify(lib && { eyebrow: lib.eyebrowFont, forms: lib.formsFont }));
+        //>ok(`W4 [${label}, library - Forms successor]: names >= 7:1 (min ${lib ? lib.minName : '?'}) and labels >= 4.5:1 (min ${lib ? lib.minLabel : '?'}) - ${lib ? lib.names.length : 0} names and ${lib ? lib.labels.length : 0} labels measured`, !!lib && lib.names.length >= 12 && lib.labels.length >= 8 && lib.minName >= 7 && lib.minLabel >= 4.5, JSON.stringify(lib && { names: lib.names.slice(0, 2), labels: lib.labels }));
+        //>ok(`W3/W4 [${label}, PARKED RECORD]: the library the originals read is gone under Machina - zero .deck-wizard-deck-row nodes (${lib ? lib.deckRows : '?'}), the Forms rows in their place (${lib ? lib.formsRows : '?'} >= 12)`, !!lib && lib.deckRows === 0 && lib.formsRows >= 12, JSON.stringify(lib && { deckRows: lib.deckRows, formsRows: lib.formsRows }));
+        ok(`W3 [${label}, library - PRESETS successor]: Plex - the eyebrow in IBM Plex Mono, the Preset names in IBM Plex Sans`, !!lib && /IBM Plex Mono/.test(lib.eyebrowFont || '') && /IBM Plex Sans/.test(lib.cardFont || ''), JSON.stringify(lib && { eyebrow: lib.eyebrowFont, card: lib.cardFont }));
+        ok(`W4 [${label}, library - PRESETS successor]: names >= 7:1 (min ${lib ? lib.minName : '?'}) and labels >= 4.5:1 (min ${lib ? lib.minLabel : '?'}) - ${lib ? lib.names.length : 0} names and ${lib ? lib.labels.length : 0} labels measured`, !!lib && lib.names.length >= 12 && lib.labels.length >= 8 && lib.minName >= 7 && lib.minLabel >= 4.5, JSON.stringify(lib && { names: lib.names.slice(0, 2), labels: lib.labels }));
+        ok(`W3/W4 [${label}, PARKED RECORD, doors]: neither the former rows nor the Forms rows are there (${lib ? lib.deckRows : '?'}, ${lib ? lib.formsRows : '?'}); the cards stand (${lib ? lib.cards : '?'} >= 10)`, !!lib && lib.deckRows === 0 && lib.formsRows === 0 && lib.cards >= 10, JSON.stringify(lib && { deckRows: lib.deckRows, formsRows: lib.formsRows, cards: lib.cards }));
         if (page === 'dark') await frame(app, `library-${cast}`);
         // a question step: the first deck row
-        await app.evalJs("document.querySelector('.forms-row[data-deck-id=\"three-act\"]')?.click()");
+        // PARKED (PRESETS-B, Dec 4: the Forms rows are cards behind doors; Fable, Dec 4, 5:05 pm), verbatim:
+        //>await app.evalJs("document.querySelector('.forms-row[data-deck-id=\"three-act\"]')?.click()");
+        await app.evalJs("document.querySelector('[data-deck-id=\"three-act\"]')?.click()");
         await sleep(500);
         const qs = await app.evalJs(SCAN);
         // ORIGINAL (the click that opens the question step; parked verbatim): await app.evalJs("document.querySelector('.deck-wizard-deck-row[data-deck-id=\"three-act\"]')?.click()");

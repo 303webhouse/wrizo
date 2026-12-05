@@ -162,8 +162,11 @@ await withHarness(async (app) => {
   await openBoards(app);
   await press(app, '[data-preset="help-me-choose"]'); await sleep(450);
   await press(app, '[data-help-browse]'); await sleep(1500);
-  const lib = await app.evalJs("({ dialog: !!document.querySelector('.deck-wizard-dialog'), rows: document.querySelectorAll('.deck-wizard-deck-row').length })");
-  ok('B2: "Browse the shelves" opens the full library (the deck wizard on its list of decks)', lib.dialog && lib.rows >= 10, JSON.stringify(lib));
+  // PARKED (PRESETS-B, Dec 4: the full library is a search, the doors and cards; Fable, Dec 4, 5:05 pm), verbatim:
+  //>const lib = await app.evalJs("({ dialog: !!document.querySelector('.deck-wizard-dialog'), rows: document.querySelectorAll('.deck-wizard-deck-row').length })");
+  //>ok('B2: "Browse the shelves" opens the full library (the deck wizard on its list of decks)', lib.dialog && lib.rows >= 10, JSON.stringify(lib));
+  const lib = await app.evalJs("({ dialog: !!document.querySelector('.deck-wizard-dialog'), doors: document.querySelectorAll('.wz-bp [data-door]').length, search: !!document.querySelector('.wz-bp [data-bp-search]') })");
+  ok('B2 [PRESETS successor]: "All Presets" opens the full library (the deck wizard on its search and its doors)', lib.dialog && lib.doors >= 5 && lib.search, JSON.stringify(lib));
 
   // ---- L4 / L5: Q3's landing is honoured by the host (TOOLS #9). short story / events and pressure deals at once (no deck question), so each answer lands straight on the dealt board.
   const landAs = async (q3) => {
@@ -226,8 +229,11 @@ await withHarness(async (app) => {
     await frame(app, `flux-${page}-result`);
     const fx = await app.evalJs(`(() => { const p = document.querySelector('.help-panel'); const cs = getComputedStyle(p); const rl = document.querySelector('.help-resultlines'); const probe = document.createElement('i'); probe.style.color = 'var(--orange)'; document.body.appendChild(probe); const orange = getComputedStyle(probe).color; probe.remove();
       return { corners: p.querySelectorAll('.help-br').length, radius: cs.borderRadius, shadow: cs.boxShadow, bar: rl ? getComputedStyle(rl).borderLeftColor + ' ' + getComputedStyle(rl).borderLeftWidth : null, orange, load: [...p.querySelectorAll('.help-load')].map((b) => b.textContent.trim()), browse: (p.querySelector('.help-browse') || {}).textContent, kicker: (p.querySelector('.help-kicker') || {}).textContent }; })()`);
-    ok(`S2 [Flux ${page}]: the terminal panel - four bracket corners, square, no shadow; "DIAGNOSTIC v1"; [LOAD] on the result and the alt; "BROWSE ALL STACKS"; the thin ORANGE bar on the result line`,
-      fx.corners === 4 && parseFloat(fx.radius) === 0 && fx.shadow === 'none' && fx.bar === `${fx.orange} 2px` && fx.load.join('|') === '[LOAD]|[LOAD]' && /BROWSE ALL STACKS/i.test(fx.browse || '') && /DIAGNOSTIC v1/i.test(fx.kicker || ''), JSON.stringify(fx));
+    // PARKED (PRESETS-B, Dec 4: [LOAD], "BROWSE ALL STACKS" and "DIAGNOSTIC" go as words, the dress stays; Fable, Dec 4, 5:05 and 6:26 pm), verbatim:
+    //>ok(`S2 [Flux ${page}]: the terminal panel - four bracket corners, square, no shadow; "DIAGNOSTIC v1"; [LOAD] on the result and the alt; "BROWSE ALL STACKS"; the thin ORANGE bar on the result line`,
+    //>fx.corners === 4 && parseFloat(fx.radius) === 0 && fx.shadow === 'none' && fx.bar === `${fx.orange} 2px` && fx.load.join('|') === '[LOAD]|[LOAD]' && /BROWSE ALL STACKS/i.test(fx.browse || '') && /DIAGNOSTIC v1/i.test(fx.kicker || ''), JSON.stringify(fx));
+    ok(`S2 [Flux ${page}] [PRESETS successor]: the terminal panel - four bracket corners, square, no shadow; "Guide"; "Use This Preset" on the result and the alt; "All Presets"; the thin ORANGE bar on the result line`,
+      fx.corners === 4 && parseFloat(fx.radius) === 0 && fx.shadow === 'none' && fx.bar === `${fx.orange} 2px` && fx.load.join('|') === 'Use This Preset|Use This Preset' && /All Presets/i.test(fx.browse || '') && /^\s*Guide\s*$/i.test(fx.kicker || ''), JSON.stringify(fx));
     ok(`S2 [Flux ${page}]: the lime progress line fills by THIRDS - 0, 1, 2, 3 segments as the three answers land`, prog.join(',') === '0,1,2,3', prog.join(','));
   }
 

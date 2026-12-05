@@ -1,0 +1,67 @@
+/* A BOARD'S PRESETS (PRESETS-B; Fable, Dec 4; components/BoardPresets.tsx): a search field, one row of doors, and the open door's presets as cards. The doors are the New list's own (26-new-doors.css) and keep its dress;
+   this sheet gives the panel its size and the cards their dress in each theme. The panel hangs from the top, so opening a door only ever grows it downward and the doors never move under the pointer. */
+.deck-wizard-backdrop.deck-wizard-backdrop--presets{ align-items:flex-start; padding-top:max(24px, 9vh); }
+[data-theme='machina'] .deck-wizard-backdrop.deck-wizard-backdrop--presets{ padding-top:118px; }
+.deck-wizard-dialog.deck-wizard-dialog--presets, [data-theme='machina'] .deck-wizard-dialog.deck-wizard-dialog--presets{ display:flex; flex-direction:column; width:min(840px, calc(100vw - 108px)); max-width:none; max-height:min(760px, calc(100vh - 128px)); overflow:hidden; }
+.deck-wizard-dialog--presets .deck-wizard-strip{ flex:none; }
+.deck-wizard-body.wz-bp-body, [data-theme='machina'] .deck-wizard-body.wz-bp-body{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; padding:0; overflow:hidden; }
+
+.wz-doors.wz-bp, :root[data-arbor2][data-theme='plateau'] .wz-doors.wz-bp{ flex:1 1 auto; min-height:0; gap:12px; padding:16px 24px 20px; }
+.wz-bp .wz-bp-search{ flex:none; position:relative; z-index:1; }
+.wz-bp .wz-doors-grid.wz-bp-doors{ flex:none; display:flex; flex-wrap:wrap; justify-content:center; gap:10px; padding:2px 0 0; position:relative; z-index:1; }
+.wz-bp .wz-door[aria-expanded='true']::after{ display:none; }
+.wz-bp-cards{ position:relative; z-index:1; min-height:0; overflow:auto; display:flex; flex-direction:column; gap:10px; scrollbar-gutter:stable; }
+.wz-bp-cards:empty{ display:none; }
+.wz-bp-set{ display:flex; flex-direction:column; gap:6px; }
+.wz-bp-kicker{ font-family:var(--font-chromeLabel); font-size:10px; font-weight:600; letter-spacing:.18em; text-transform:uppercase; }
+.wz-bp-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:10px; }
+.wz-bp-item{ position:relative; display:flex; min-width:0; }
+.wz-bp-card{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:5px; margin:0; padding:9px 12px; border:1px solid currentColor; border-radius:0; background:none; color:inherit; font:inherit; text-align:left; cursor:pointer; }
+.wz-bp-head{ display:flex; align-items:center; gap:8px; min-height:24px; }
+.wz-bp-name{ font-weight:600; font-size:14px; line-height:17px; }
+.wz-bp-line{ font-size:12.5px; line-height:16px; }
+.wz-bp-makes{ margin-top:auto; padding-top:2px; font-size:11px; line-height:14px; }
+.wz-bp-item.wz-visual-row{ align-items:stretch; }   /* one height with the rest of its row */
+.wz-bp-item--noted > .wz-bp-card{ padding-right:40px; }
+.wz-bp-item--noted > :not(.wz-bp-card){ position:absolute; top:10px; right:8px; }
+.wz-bp-card:focus-visible{ outline:2px solid var(--accent-rest); outline-offset:1px; }
+
+/* Machina: steel */
+[data-theme='machina'] .wz-bp-card{ background:#1A1D25; border-color:#3A4150; color:#E8ECF1; }
+[data-theme='machina'] .wz-bp-card:hover, [data-theme='machina'] .wz-bp-card:focus-visible{ border-color:#9DB8CF; }
+[data-theme='machina'] .wz-bp-line, [data-theme='machina'] .wz-bp-makes, [data-theme='machina'] .wz-bp-kicker{ color:#B4BECB; }
+[data-theme='machina'] .wz-bp-makes{ font-family:var(--font-chromeLabel); }
+:root[data-machina2][data-theme='machina'][data-machina2-room='light'] .wz-bp-card{ background:#F4F5F6; border-color:#7C848C; color:#23272B; }
+:root[data-machina2][data-theme='machina'][data-machina2-room='light'] :is(.wz-bp-line, .wz-bp-makes, .wz-bp-kicker){ color:#4F575F; }
+:root[data-machina2][data-theme='machina'][data-machina2-room='light'] :is(.wz-bp-card:hover, .wz-bp-card:focus-visible){ border-color:#3F6183; }
+/* Flux: the circuit ground */
+:root[data-flux3][data-theme='flux'] .wz-bp-card{ background:#04141A; border-color:#3F7480; color:#E6FBFF; }
+:root[data-flux3][data-theme='flux'] .wz-bp-card:hover, :root[data-flux3][data-theme='flux'] .wz-bp-card:focus-visible{ border-color:#6FE7F5; }
+:root[data-flux3][data-theme='flux'] :is(.wz-bp-makes, .wz-bp-kicker){ color:#9FD8E2; font-family:var(--font-chromeLabel); letter-spacing:.06em; }
+:root[data-flux3][data-theme='flux'][data-page='light'] .wz-bp-card{ background:#F7FAFA; border-color:#55868C; color:#17313A; }
+:root[data-flux3][data-theme='flux'][data-page='light'] :is(.wz-bp-makes, .wz-bp-kicker){ color:#24505C; }
+:root[data-flux3][data-theme='flux'][data-page='light'] :is(.wz-bp-card:hover, .wz-bp-card:focus-visible){ border-color:#006E91; }
+/* Arbor: bookplates on the olive */
+:root[data-arbor2][data-theme='plateau'] .wz-bp-card{ background:#3F4622; border-color:rgba(255,248,234,.5); color:#FFF8EA; font-family:var(--font-prose); }
+:root[data-arbor2][data-theme='plateau'] .wz-bp-card:hover, :root[data-arbor2][data-theme='plateau'] .wz-bp-card:focus-visible{ border-color:var(--brass); box-shadow:inset 0 0 0 1px var(--brass); }
+:root[data-arbor2][data-theme='plateau'] .wz-bp-makes{ font-style:italic; color:#F6EFDD; }
+:root[data-arbor2][data-theme='plateau'] .wz-bp-kicker{ color:#FFF8EA; }
+:root[data-arbor2][data-theme='plateau'] .wz-bp .wz-bp-search{ border-color:rgba(255,248,234,.8); background:#4B5329; color:#FFF8EA; }
+
+/* "It Makes": the plate beside the rested card (placed by components/BoardPresets.tsx); the chips are the New list's own (26-new-doors.css) */
+.wz-bp-plate{ position:fixed; left:0; top:0; z-index:2000; width:240px; max-height:calc(100vh - 16px); overflow:hidden; box-sizing:border-box; padding:4px 10px 10px; border:1px solid currentColor; pointer-events:none; font-size:12px; }
+.wz-bp-plate .wz-plate-part{ flex:none; }
+[data-theme='machina'] .wz-bp-plate{ background:#1A1D25; border-color:#9DB8CF; color:#E8ECF1; font-family:var(--font-contentLabel); }
+:root[data-machina2][data-theme='machina'][data-machina2-room='light'] .wz-bp-plate{ background:#F4F5F6; border-color:#3F6183; color:#23272B; }
+:root[data-flux3][data-theme='flux'] .wz-bp-plate{ background:#04141A; border-color:#6FE7F5; color:#E6FBFF; font-family:var(--font-contentLabel); }
+:root[data-flux3][data-theme='flux'][data-page='light'] .wz-bp-plate{ background:#F7FAFA; border-color:#006E91; color:#17313A; }
+:root[data-arbor2][data-theme='plateau'] .wz-bp-plate{ background:#3F4622; border-color:#FFF8EA; color:#FFF8EA; font-family:var(--font-prose); }
+
+/* the card's map (components/CardMap.tsx): the same box on every card, in the theme's line colour */
+.wz-bp-map{ flex:none; width:64px; height:44px; fill:none; stroke:currentColor; stroke-width:1; stroke-linejoin:round; stroke-linecap:round; }
+.wz-bp-map-thread{ stroke-width:.6; opacity:.7; }
+[data-theme='machina'] .wz-bp-map{ color:#9DB8CF; stroke-linejoin:miter; }
+:root[data-machina2][data-theme='machina'][data-machina2-room='light'] .wz-bp-map{ color:#3F6183; }
+:root[data-flux3][data-theme='flux'] .wz-bp-map{ color:var(--flux-glow); }
+:root[data-flux3][data-theme='flux'][data-page='light'] .wz-bp-map{ color:#006E91; }
+:root[data-arbor2][data-theme='plateau'] .wz-bp-map{ color:#FFF8EA; }

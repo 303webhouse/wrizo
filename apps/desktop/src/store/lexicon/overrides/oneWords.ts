@@ -333,7 +333,7 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   publishDownloadPageTxt: 'Current Pages (.txt)',
   publishPdfPage: 'PDF, This Page',
   helpWhyFromMyPages: 'You would rather write first, so the shape can come after, from pages you already have.',
-  helpCoverFromMyPages: 'your own pages, in your own order',
+  helpCoverFromMyPages: 'Your own Pages, in your own order.',
   // a flavour line that names a mode, a menu or a surface uses the one set too (Fable, Nov 30 3:00 pm); the other flavour lines stay each theme's
   splashLoading4: { f: 'Loading the Pages…' },
   reorgSourcesLinked: 'Linked Pages',
@@ -384,6 +384,9 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   // the line a narrow window says for a drawing kept out of sight (Fable, Dec 3 4:47 pm): she reads the one set, so every theme says Page
   pageInkAway: 'This Page has a drawing. Widen the window to see it.',
   // PRESETS-B: a Board's four Visual presets: every new word that names a Page, a Board or a Card, the same in every theme (Fable, Dec 3)
+  boardPresetsMakes: "Makes {n} Cards",
+  boardPresetsMakesRange: "Makes {a} to {b} Cards",
+  boardPresetsMakesPages: "Makes a Card for each Page you pick",
   visualComicName: "Comic Pages",
   visualThumbMakes: "Small page Sheets, eight to a row, each with a note.",
   visualComicMakes: "Full-size page Sheets, four to a row, ready for panels.",

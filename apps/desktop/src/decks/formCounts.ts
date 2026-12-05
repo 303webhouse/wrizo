@@ -20,6 +20,12 @@ export function blockRangeLabel(deck: DeckDefinition): string {
   return t[0] === t[t.length - 1] ? String(t[0]) : `${t[0]}–${t[t.length - 1]}`;
 }
 
+/** the fewest and the most Cards the deck can deal, for "Makes N to M Cards"; null where it has no fixed total (From my pages) */
+export function cardRange(deck: DeckDefinition): readonly [number, number] | null {
+  const t = totals(deck);
+  return t.length ? [t[0], t[t.length - 1]] : null;
+}
+
 /** Intake's "N BLOCKS" for a pick: the exact total when the pick settles every deal question (deal() on those answers), else the deck's range (a question is still to be asked); '' when it has no fixed total (From my pages). */
 export function blocksFor(deck: DeckDefinition, answers: DeckAnswers): string {
   if (HAND_SET[deck.id]) return HAND_SET[deck.id];
