@@ -20,3 +20,5 @@
 :root[data-theme] .chrome-top.sprint-nav:has(.wz-back-tip){ position:relative; z-index:230; }
 /* the same for a list or a note dropped from the bar (Connect Page, a Board's "+"; the Sections drop; the Board's search note): the Board and the Page are drawn after the bar and painted over it (Nick, Dec 4) */
 :root[data-theme] .chrome-top.sprint-nav:has(.reorg-top-drop, .reorg-top-soon){ position:relative; z-index:230; }
+/* and the Sections drop is not cut off: the names and the part line clip long names, and the drop hangs inside both; they clip nothing while it is open (each name keeps its own ellipsis) */
+:root[data-theme] .chrome-top.sprint-nav :is(.reorg-top-names, .reorg-top-part):has(.reorg-top-parts-drop){ overflow:visible; }

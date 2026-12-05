@@ -16,12 +16,14 @@ const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'} ${name}${pass || !detail ? '' : '\n     ' + JSON.stringify(detail).slice(0, 900)}`); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// bring a row into view only as she could: by the scrolling of a list that scrolls (scrollIntoView would also scroll a box that only clips, and so hide a cut-off list)
+const OWN = `(el) => { for (let n = el.parentElement; n; n = n.parentElement) { const o = getComputedStyle(n).overflowY; if (o === 'auto' || o === 'scroll') { const r = el.getBoundingClientRect(), p = n.getBoundingClientRect(); if (r.top < p.top) n.scrollTop -= p.top - r.top; else if (r.bottom > p.bottom) n.scrollTop += r.bottom - p.bottom; } if (n.matches('.reorg-top-drop')) break; } }`;
 // every row of a list: scrolled into its list if the list scrolls, then asked what the pointer meets at three points across it
 const ROWS = (sel, rows) => `(() => { const l = document.querySelector('${sel}'); if (!l) return null;
   let o = 1; for (let n = l; n && n.nodeType === 1; n = n.parentElement) o *= parseFloat(getComputedStyle(n).opacity);
   const bad = []; const all = [...l.querySelectorAll('${rows}')];
   for (const [i, el] of all.entries()) {
-    el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    (${OWN})(el);
     const r = el.getBoundingClientRect(); const y = r.top + r.height / 2;
     for (const x of [r.left + 8, r.left + r.width / 2, r.right - 8]) {
       const at = document.elementFromPoint(x, y);
@@ -29,7 +31,7 @@ const ROWS = (sel, rows) => `(() => { const l = document.querySelector('${sel}')
     }
   }
   return { rows: all.length, seen: o > 0.9, bad }; })()`;
-const CENTRE = (sel, last) => `(() => { const a = [...document.querySelectorAll('${sel}')]; const el = ${last} ? a[a.length - 1] : a[0]; if (!el) return null; el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+const CENTRE = (sel, last) => `(() => { const a = [...document.querySelectorAll('${sel}')]; const el = ${last} ? a[a.length - 1] : a[0]; if (!el) return null; if (el.closest('.reorg-top-drop')) (${OWN})(el);
   const r = el.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; const at = document.elementFromPoint(x, y); return { x, y, hit: !!at && (at === el || el.contains(at)) }; })()`;
 const OPEN = `({ front: !!document.querySelector('.wz-sliver[data-open="true"]'), back: !!document.querySelector('.wz-tutor-panel[data-open="true"]') })`;
 
