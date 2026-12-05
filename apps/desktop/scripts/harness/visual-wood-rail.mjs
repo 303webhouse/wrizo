@@ -18,7 +18,8 @@
 //   D16  nothing paints a block of its own behind the rail's foot
 //   D12  Customize has "Pergola", first and on; off gives the plain rail back, kept after a reload; the page never moves
 //   D13  Flux and Machina wear none of it
-//   MUT  a place drawn square turns D1's test red; a place out of its row turns D2's test red
+//   D17  the break (Nick, Dec 4): half a diamond of room, and no line, between Boards and Journal; everywhere else the neighbours share edges (D2)
+//   MUT a place drawn square turns D1's test red; a place out of its row turns D2's test red
 //   R    every press was a press she could make
 //
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/visual-wood-rail.mjs
@@ -84,7 +85,15 @@ const STANDING = `(() => { const rail = document.querySelector('${RAIL}'); if (!
 
 const diamond = (i) => !!i && near(i.w, i.h, 1.2) && i.middle && i.points.every(Boolean) && i.corners.every((c) => !c);
 // one run of neighbours: each stands half a diamond to the other side of the last, and half a diamond down
-const zig = (run) => run.every((it, k) => k === 0 || (near(it.y - run[k - 1].y, 22) && near(Math.abs(it.x - run[k - 1].x), 22) && (k === 1 || Math.sign(it.x - run[k - 1].x) !== Math.sign(run[k - 1].x - run[k - 2].x))));
+// PARKED - SUPERSEDED (Nick, Dec 4: Projects, Pages, Boards, a break, Journal, Shelf, Trash; Fable, 7:51 pm: on the diamonds a half-diamond gap, no line). The original, verbatim:
+// const zig = (run) => run.every((it, k) => k === 0 || (near(it.y - run[k - 1].y, 22) && near(Math.abs(it.x - run[k - 1].x), 22) && (k === 1 || Math.sign(it.x - run[k - 1].x) !== Math.sign(run[k - 1].x - run[k - 2].x))));
+// Journal stands half a diamond further down than the rest, and still to the other side of Boards
+const zig = (run) => run.every((it, k) => k === 0 || (near(it.y - run[k - 1].y, it.id === 'journal' ? 44 : 22) && near(Math.abs(it.x - run[k - 1].x), 22) && (k === 1 || Math.sign(it.x - run[k - 1].x) !== Math.sign(run[k - 1].x - run[k - 2].x))));
+// the break itself: what it draws, if anything
+const BREAK = `(() => { const e = document.querySelector('${RAIL} .wz-rail-break'); if (!e) return null; const s = getComputedStyle(e), r = e.getBoundingClientRect();
+  return { shown: s.display !== 'none', h: r.height, bg: s.backgroundColor, img: s.backgroundImage, shadow: s.boxShadow, edges: ['Top', 'Right', 'Bottom', 'Left'].map((x) => parseFloat(s['border' + x + 'Width'])) }; })()`;
+const gap = (places, br) => { const a = places.find((i) => i.id === 'plan'), b = places.find((i) => i.id === 'journal');
+  return !!a && !!b && !!br && br.shown && near(b.y - a.y, 44) && near(Math.abs(b.x - a.x), 22) && clear(br.bg) && br.img === 'none' && br.shadow === 'none' && br.edges.every((e) => !e); };
 
 async function visit(app, theme, room, size = [1536, 864]) {
   await app.emulateDpr(1, size[0], size[1]);
@@ -127,7 +136,9 @@ await withHarness(async (app) => {
     const [where] = of('where'), places = of('place'), pins = of('pin'), foot = of('foot');
     const brief = (list) => list.map((i) => ({ id: i.id, x: Math.round(i.x), y: Math.round(i.y), w: Math.round(i.w), h: Math.round(i.h) }));
     ok(`D1 [${room}]: every item is a diamond to a pointer`, items.length >= 12 && items.every(diamond), items.filter((i) => !diamond(i)).map((i) => ({ id: i.id, w: i.w, h: i.h, middle: i.middle, points: i.points, corners: i.corners })));
-    ok(`D2 [${room}]: neighbours alternate and share edges; the pins carry the zigzag on`, places.length === 5 && pins.length >= 4 && foot.length === 3 && zig([...places, ...pins]) && zig(foot), brief([...places, ...pins, ...foot]));
+    ok(`D2 [${room}]: neighbours alternate and share edges (but across the break); the pins carry the zigzag on`, places.length === 5 && pins.length >= 4 && foot.length === 3 && zig([...places, ...pins]) && zig(foot), brief([...places, ...pins, ...foot]));
+    const br = await app.evalJs(BREAK);
+    ok(`D17 [${room}]: half a diamond of room, and no line, between Boards and Journal`, gap(places, br), { br, run: brief(places) });
     ok(`D3 [${room}]: her Project (larger), the five places, her pins, then Trash, Themes, Settings at the foot`,
       !!where && items[0] === where && JSON.stringify(places.map((i) => i.id)) === JSON.stringify(PLACES) && JSON.stringify(foot.map((i) => i.id)) === JSON.stringify(FOOT)
       && where.w > places[0]?.w + 4 && where.bottom < places[0]?.y && places.every((i) => i.y < pins[0]?.y) && pins.every((i) => i.y < foot[0]?.y) && foot[0].y - pins[pins.length - 1].y > 40, brief(items));
@@ -176,6 +187,11 @@ await withHarness(async (app) => {
       await app.evalJs("document.getElementById('mut').textContent = '[data-reorg-rail] [data-category=\"plan\"]{ margin-left:2px !important; margin-top:6px !important; }'; null");
       await sleep(300);
       const moved = (await app.evalJs(READ))?.items.filter((i) => i.kind === 'place' || i.kind === 'pin') ?? [];
+      await app.evalJs("document.getElementById('mut').textContent = '[data-reorg-rail] .wz-rail-break{ display:none !important; }'; null");
+      await sleep(300);
+      const shut = (await app.evalJs(READ))?.items.filter((i) => i.kind === 'place') ?? [];
+      const shutBreak = await app.evalJs(BREAK);
+      ok('MUT-D17: the break taken out turns D17 red', shut.length === 5 && !gap(shut, shutBreak), { shutBreak, run: brief(shut) });
       ok('MUT-D2: a place out of its row turns D2 red', moved.length >= 9 && !zig(moved), brief(moved));
       await app.evalJs("document.getElementById('mut').remove(); null");
     }
