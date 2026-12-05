@@ -73,6 +73,8 @@ await withHarness(async (app) => {
     if (!(await ev("document.querySelector('.wz-sliver-panel')?.getAttribute('data-open') === 'true'"))) await press('.wz-sliver-grip');
     await sleep(600);
     const dots = await ev("!!document.querySelector('.wz-sliver-panel .wz-sliver-instruments-btn')");
+    // Nomad folds its rail away on a Page: a press on the cairn opens it
+    if (theme === 'nomad') await press('.nomad-here');
     const door = await press('[data-reorg-rail] [data-category="settings"]');
     await sleep(600);
     if (await ev("document.querySelector('[data-reorg-group=\"session\"] [data-session-fold]')?.getAttribute('aria-expanded') === 'false'")) await press('[data-reorg-group="session"] [data-session-fold]');
