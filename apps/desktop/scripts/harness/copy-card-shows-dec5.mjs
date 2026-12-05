@@ -55,11 +55,11 @@ for (const theme of ['machina', 'plateau', 'flux']) {
     const id = s1.copies[0];
     ok(`C1 [${theme}] the copied card is on the open Board at once`, worn[0] === theme && (theme !== 'plateau' || worn[1] === 'day') && chose && !!id && await onBoard(id), { worn, rail, row, menu, copy, proj, chose, s1 });
 
-    await ev("document.querySelector('.wz-cascade-panel-head .wz-cascade-dock-btn')?.click(); null");
-    await sleep(700);
+    // the rail's button shuts its pop-out and the card list with it
+    await press("document.querySelector('.desk-frame-strip [data-category=\"plan\"]')");
     const open = (await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'")) || await press("document.querySelector('.wz-sliver-grip')");
     const added = open && await press(first('.wz-sliver-panel .wz-sliver-item-btn', '/^Add Card$/i'));
-    await ev("document.querySelector('.board-popup-done')?.click(); null");
+    await press("document.querySelector('.board-popup-done')");
     await sleep(3200);   // past the Board's own 2 s save
     const s2 = await stored();
     ok(`C2 [${theme}] after she adds a Card, the copy is still stored beside it`, added && s2.copies.length === 1 && s2.cards === 3, { open, added, s2 });
