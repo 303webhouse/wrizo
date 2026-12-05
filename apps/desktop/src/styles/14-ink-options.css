@@ -254,6 +254,11 @@
   font-family:var(--font-ui); font-size:13px; padding:0 14px; cursor:pointer; border-radius:var(--radius-sm); transition:.15s; }
 .wz-tutor-bible-add:hover:not(:disabled){ color:var(--text-hi); border-color:var(--ink-border-strong); }
 .wz-tutor-bible-add:disabled{ color:var(--text-low); cursor:default; }
+/* Feedback's Send and Add are drawings (components/TutorIcons.tsx): the word is kept unseen as the button's name, and comes out above it in the rail's pop-up */
+.wz-tutor-convo-send, .wz-tutor-bible-add{ display:inline-flex; flex:none; align-items:center; justify-content:center; min-width:40px; min-height:34px; }
+.wz-tutor-ico-word{ display:none; }
+:root[data-theme='machina'] .wz-tutor-ico{ stroke-width:1.25; stroke-linecap:square; stroke-linejoin:miter; }
+:root[data-theme] .wz-rail-tip[data-above]{ transform:translate(-50%,-100%); }
 /* The conversation — a plain scrolling transcript + a one-line composer.
    No insert/apply/copy-into-page affordance exists anywhere in this block
    (A13's own mechanical backstop — see Tutor.tsx's structural walk). */
