@@ -8,7 +8,7 @@ import { FLUX3 } from '../flux3/flag';
 import { FluxStackTab } from '../flux3/FluxStack';
 
 // Show As replaces the view tabs: icons, olive at rest, brass for the chosen view [ShowAs §1]. NOTHING GROWS UNDER A POINTER (Nick, Dec 4: the words that opened beside the
-// icons moved them): the view's name comes out in the rail's small pop-up under its icon, while a pointer or the keyboard's focus rests on it.
+// icons moved them): the view's name comes out in the rail's small pop-up under its icon, while a pointer or the keyboard's focus rests on it. Flux's Stack too.
 
 const WORD: Record<BoardView, DeskTermId> = {
   open: 'boardModeOpen', storyboard: 'boardModeStoryboard', outline: 'boardModeOutline', walk: 'boardModeWalk', flip: 'boardModeFlip', thumbnails: 'boardModeThumbs',
@@ -35,7 +35,7 @@ export function ShowAs({ kind, deck, narrow, current, onPick }: { kind: BoardKin
   const [tip, setTip] = useState<{ text: string; left: number; top: number } | null>(null);
   const showTip = (button: HTMLElement, text: string) => {
     const word = button.querySelector('.show-as-word');
-    if (word && getComputedStyle(word).display !== 'none') return;   // a theme that writes the word on the button (Flux) needs no pop-up
+    if (word && getComputedStyle(word).display !== 'none') return;   // a button that writes its word needs no pop-up
     const r = button.getBoundingClientRect();
     setTip({ text, left: Math.round(r.left + r.width / 2), top: Math.round(r.bottom + 6) });
   };
@@ -52,7 +52,7 @@ export function ShowAs({ kind, deck, narrow, current, onPick }: { kind: BoardKin
           <span className="show-as-word">{t(WORD[v])}</span>
         </button>
       ))}
-      {FLUX3 && kind === 'board' && views.includes('open') && <FluxStackTab current={current} onPick={onPick} />}
+      {FLUX3 && kind === 'board' && views.includes('open') && <FluxStackTab current={current} onPick={onPick} showTip={showTip} hideTip={hideTip} />}
       {tip ? createPortal(<span className="wz-rail-tip" data-below="" data-view-tip="" aria-hidden="true" style={{ left: tip.left, top: tip.top }}>{tip.text}</span>, document.body) : null}
     </div>
   );

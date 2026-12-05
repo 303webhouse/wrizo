@@ -27,7 +27,9 @@ const LIST = [
   { name: 'c13-10c-lexicon', args: ['c13/c13-10c-lexicon.mjs', '--base', '01ae2fbc', '--gone', 'docs/cleanup/c13-11-lexicon.txt,docs/cleanup/c13-12b-lexicon.txt,docs/cleanup/c13-12a-lexicon.txt'] },
   { name: 'c13-10f-wordcount', args: ['c13/c13-10f-wordcount.mjs'] },
   // #13 step 11 deletes three dead exports of the barrel: the API is <base>'s minus exactly those (c13-11-exports.txt); step 12a's three are c13-12a-exports.txt, step 12d's eight are c13-12d-exports.txt
-  { name: 'c13-10h-persistence', args: ['c13/c13-10h-persistence.mjs', '--base', '1913849e', '--gone', 'docs/cleanup/c13-11-exports.txt,docs/cleanup/c13-12a-exports.txt,docs/cleanup/c13-12d-exports.txt'] },
+  // SUPERSEDED (Dec 5: one export added on purpose, `storedCardsMark`): the line as it stood, verbatim:
+  // { name: 'c13-10h-persistence', args: ['c13/c13-10h-persistence.mjs', '--base', '1913849e', '--gone', 'docs/cleanup/c13-11-exports.txt,docs/cleanup/c13-12a-exports.txt,docs/cleanup/c13-12d-exports.txt'] },
+  { name: 'c13-10h-persistence', args: ['c13/c13-10h-persistence.mjs', '--base', '1913849e', '--gone', 'docs/cleanup/c13-11-exports.txt,docs/cleanup/c13-12a-exports.txt,docs/cleanup/c13-12d-exports.txt', '--added', 'docs/cleanup/c13-added-dec5-exports.txt'] },
   { name: 'typing-latency-readers-guard', args: ['typing-latency-readers-guard.mjs'] },
   // moved from PENDING (POLISH, c13-10g-readers-fix-r): its --base mode is 10g's one-time proof (Flux S1's mount moved the board after the
   // split), so the standing list runs its --standing mode: the join names every part, every namer is listed, every built pattern is named

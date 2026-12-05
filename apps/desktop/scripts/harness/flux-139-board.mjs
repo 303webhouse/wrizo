@@ -10,7 +10,7 @@
 //   C  the Board's own controls (the readings strip with its zoom button, the canvas's resize handle) are not under a menu or its tab
 //   Z  closed again, the Board and both tabs are as before
 //   H  the header bar ends where the Board ends (Fable, Nov 26, Q2: "widen the header bar to match the Board")
-//   U  Arbor's and Machina's Boards are not widened (Flux first)
+//   U  Arbor's and Machina's Boards take the room too (Nick, Dec 4; it was Flux first)
 //   MUT the Front menu pushed 40 px off the Board's edge turns A's reading red
 // Run: node scripts/harness/flux-139-board.mjs   (from apps/desktop, dist-web built)
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default' });
@@ -65,7 +65,9 @@ await withHarness(async (app) => {
       await sleep(1800);
       const rest = await S();
       if (theme !== 'flux') {
-        ok(`${at} U: this Board is not widened`, !!rest.board && rest.board[2] - rest.board[0] <= 1101, { board: rest.board });
+        // PARKED (Nick, Dec 4: a Board takes the room in Machina and Arbor too, each menu lying over it, as Flux's has since #139; plan cleared by Fable, 8:32 pm). The line, verbatim:
+        //  ok(`${at} U: this Board is not widened`, !!rest.board && rest.board[2] - rest.board[0] <= 1101, { board: rest.board });
+        ok(`${at} U [successor]: this Board takes the room too, its Back side 32 to 48 px from the window's edge`, !!rest.board && rest.board[2] - rest.board[0] > 1101 && rest.vw - rest.board[2] >= 32 && rest.vw - rest.board[2] <= 48, { board: rest.board, vw: rest.vw });
         continue;
       }
       ok(`${at} (premise): a Board with two cards and its readings strip, both menus closed`, !!rest.board && rest.cards.length >= 2 && !!rest.controls[0] && !rest.frontOpen && !rest.backOpen, rest);

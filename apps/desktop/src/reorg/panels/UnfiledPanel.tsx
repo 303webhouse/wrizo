@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from 'react';
+import { useState, type FocusEvent, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import type { CascadeContext } from '../../components/cascade/shared';
 import { openTrashBoard } from '../../components/cascade/shared';
 import { AddToSheet } from '../../components/AddToSheet';
@@ -9,7 +10,6 @@ import { firstLine } from '../../store/entryText';
 import { softDeleteEntry } from '../../store/persistence';
 import { wordCount } from '../../store/wordCount';
 import { unfiledMembers } from '../railData';
-import { useTheme } from '../../store/theme';
 import { RowPin } from './RowPin';
 import { RowMenu, RowTag } from './RowMenu';
 
@@ -34,8 +34,17 @@ export function UnfiledCount() {
 export function UnfiledPanel({ subject, navigate, travelFromCascade }: CascadeContext) {
   const { t } = useDeskLexicon();
   const [filing, setFiling] = useState<string | null>(null);
-  // FLUX: the two acts show their names (the Wrizors' rail pass 1, NIT 5: the first icon read as "add")
-  const named = useTheme() === 'flux';
+  // Icons in every theme (Nick, Dec 4: icons before words), each saying its name in the rail's small pop-up on a pointer or the keyboard's focus
+  // (Fable, Dec 5: the browser's own title does not show on keyboard focus; and the first icon here once read as "add", the Wrizors' rail pass 1, NIT 5)
+  const [tip, setTip] = useState<{ text: string; left: number; top: number } | null>(null);
+  const hideTip = () => setTip(null);
+  const showTip = (button: HTMLElement, text: string) => { const r = button.getBoundingClientRect(); setTip({ text, left: Math.round(r.left + r.width / 2), top: Math.round(r.bottom + 6) }); };
+  const named = (label: string, short: string) => ({
+    'aria-label': label,
+    onPointerEnter: (e: PointerEvent<HTMLButtonElement>) => { if (e.pointerType !== 'touch') showTip(e.currentTarget, short); }, onPointerLeave: hideTip, onPointerDown: hideTip,
+    onFocus: (e: FocusEvent<HTMLButtonElement>) => { if (e.currentTarget.matches(':focus-visible')) showTip(e.currentTarget, short); }, onBlur: hideTip,
+    onKeyDown: (e: KeyboardEvent<HTMLButtonElement>) => { if (e.key === 'Escape') hideTip(); },
+  });
   const rows = unfiledMembers().slice().sort((a, b) => b.updatedAt.localeCompare(a.updatedAt) || a.id.localeCompare(b.id));
   return (
     <div className="wz-cascade-panel-body wz-reorg-unfiled">
@@ -54,9 +63,9 @@ export function UnfiledPanel({ subject, navigate, travelFromCascade }: CascadeCo
                   </button>
                   <RowPin id={e.id} kind={e.pageType === 'board' ? 'board' : 'page'} name={title} />
                   <RowMenu entry={e} name={title} open={() => travelFromCascade(e)} file={() => setFiling(e.id)} />
-                  <button type="button" className="wz-reorg-icon-btn" data-unfiled-file={e.id} aria-label={fill(t('reorgFile'), 'name', title)} title={fill(t('reorgFile'), 'name', title)} onClick={() => setFiling(e.id)}>{named ? t('reorgFileShort') : <FileIcon />}</button>
-                  <button type="button" className="wz-reorg-icon-btn" data-unfiled-trash={e.id} aria-label={fill(t('reorgTrashOne'), 'name', title)} title={fill(t('reorgTrashOne'), 'name', title)}
-                    onClick={() => requestDelete(() => { softDeleteEntry(e.id); })}>{named ? t('reorgTrash') : <TrashIcon />}</button>
+                  <button type="button" className="wz-reorg-icon-btn" data-unfiled-file={e.id} {...named(fill(t('reorgFile'), 'name', title), t('reorgFileShort'))} onClick={() => { hideTip(); setFiling(e.id); }}><FileIcon /></button>
+                  <button type="button" className="wz-reorg-icon-btn" data-unfiled-trash={e.id} {...named(fill(t('reorgTrashOne'), 'name', title), t('reorgTrash'))}
+                    onClick={() => { hideTip(); requestDelete(() => { softDeleteEntry(e.id); }); }}><TrashIcon /></button>
                 </li>
               );
             })}
@@ -67,6 +76,7 @@ export function UnfiledPanel({ subject, navigate, travelFromCascade }: CascadeCo
         <TrashIcon /> <span>{t('reorgTrash')}</span> <span aria-hidden="true" className="wz-reorg-trash-go">›</span>
       </button>
       {filing && <AddToSheet sourceIds={[filing]} onClose={() => setFiling(null)} onDone={() => setFiling(null)} />}
+      {tip ? createPortal(<span className="wz-rail-tip" data-below="" data-shelf-tip="" aria-hidden="true" style={{ left: tip.left, top: tip.top }}>{tip.text}</span>, document.body) : null}
     </div>
   );
 }

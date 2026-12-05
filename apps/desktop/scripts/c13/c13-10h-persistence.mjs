@@ -46,7 +46,13 @@ const exportsOfText = (s) => {
 const was = exportsOfText(execFileSync('git', ['show', `${base}:apps/desktop/src/store/persistence.ts`], { cwd: ROOT, encoding: 'utf8' }).replace(/\r\n/g, '\n'));
 const barrelOf = (s) => ({ names: exportsOfText(s), parts: [...s.matchAll(/^(?:export \{[^}\n]*\} from|export \* from|import) '\.\/persistence\/([A-Za-z0-9-]+)';$/gm)].map((m) => m[1]) });
 const partFiles = [...texts.keys()].filter((f) => f.startsWith(PARTS_DIR)).map((f) => f.slice(PARTS_DIR.length).replace(/\.ts$/, '')).sort();
-const api = (s) => { const b = barrelOf(s); const extra = [...b.names].filter((n) => !was.has(n)), lost = [...was].filter((n) => !b.names.has(n)), unloaded = partFiles.filter((p) => !b.parts.includes(p));
+// DECLARED ADDITIONS (Dec 5, the outside writes), as --gone declares deletions: --added <file>[,<file>] names exports added on purpose since <base>. A declared name is not "extra"; any other new name still is.
+const ai = process.argv.indexOf('--added');
+const ADDED = ai > 0 ? process.argv[ai + 1].split(',').flatMap((f) => fs.readFileSync(path.join(ROOT, f), 'utf8').split(/\r?\n/)).map((l) => l.trim()).filter((l) => l && !l.startsWith('#')) : [];
+const addedHere = (s, names) => names.every((n) => !was.has(n) && barrelOf(s).names.has(n));
+// SUPERSEDED (Dec 5): the line as it stood, verbatim:
+// const api = (s) => { const b = barrelOf(s); const extra = [...b.names].filter((n) => !was.has(n)), lost = [...was].filter((n) => !b.names.has(n)), unloaded = partFiles.filter((p) => !b.parts.includes(p));
+const api = (s) => { const b = barrelOf(s); const extra = [...b.names].filter((n) => !was.has(n) && !ADDED.includes(n)), lost = [...was].filter((n) => !b.names.has(n)), unloaded = partFiles.filter((p) => !b.parts.includes(p));
   return { pass: extra.length === 0 && lost.length === 0 && unloaded.length === 0 && b.parts.includes('seams'), extra, lost, unloaded, n: b.names.size, parts: b.parts.length }; };
 const barrel = texts.get('store/persistence.ts');
 const realApi = api(barrel);
@@ -68,6 +74,9 @@ ok(`THE API [step 11 successor]: store/persistence.ts exports exactly its ${was.
   realGone.pass, JSON.stringify(realGone));
 // its liveness: a name the --gone list claims but the barrel still exports fails (the list cannot excuse what is still there)
 ok('LIVENESS: a --gone name the barrel still exports is caught', !apiGone(barrel, [...GONE, 'createJournalPage']).pass);
+
+ok(`ADDED: each of the ${ADDED.length} names --added declares is new since ${base} and exported now`, addedHere(barrel, ADDED), JSON.stringify(ADDED));
+ok('LIVENESS: an --added name the barrel does not export is caught', !addedHere(barrel, [...ADDED, 'notExported']));
 
 // (3) liveness
 const planted = new Map(texts); planted.set(`${PARTS_DIR}boards.ts`, texts.get(`${PARTS_DIR}boards.ts`) + '\nconst cache = { projects: [] };\n');

@@ -9,7 +9,7 @@ export { portToBoard, appendToBoard, boardAncestors, boardNestChain, wouldNestCy
 export { saveScriptDoc, appendTutorMessage, advanceTutorCursor, createScriptPage } from './persistence/scriptTutor';
 export { fileToNewBinder, appendToChapter, attachToPlanBeat, importDraft } from './persistence/imports';
 export { overlayDirty, flushForReload, accountHasWork, isAutoSet, hasAnyDrawerRow } from './persistence/reload';
-export { getJournalEntries, getDeletedEntries, inJournalView, getJournalPages, belongsOnShelf, getShelfEntries, getNotebookPages, getDrawerFiledPages, createLoosePage, createLooseHomePage, patchJournalEntry, setNotebookPosition, getBinderPages, type PageHomeResult, setPageHome, unpinPageFromBoard, getAllUserBoards, setUnbornEntry, getUnbornEntry, isUnborn, getJournalEntry, softDeleteEntry } from './persistence/entries';
+export { storedCardsMark, getJournalEntries, getDeletedEntries, inJournalView, getJournalPages, belongsOnShelf, getShelfEntries, getNotebookPages, getDrawerFiledPages, createLoosePage, createLooseHomePage, patchJournalEntry, setNotebookPosition, getBinderPages, type PageHomeResult, setPageHome, unpinPageFromBoard, getAllUserBoards, setUnbornEntry, getUnbornEntry, isUnborn, getJournalEntry, softDeleteEntry } from './persistence/entries';
 export { isPairedPlanBoard, getPairedPageId, getPlanBoardId, getOrCreatePlanBoard, pairBoardWithPage, unpairPlanBoard } from './persistence/planPairing';
 export { getJournalEntryIncludingDeleted, restoreEntry } from './persistence/restore';
 export { type SystemBoardKind, getSystemKind, getOrCreateSystemBoard, reconcileSystemBoard } from './persistence/systemBoards';

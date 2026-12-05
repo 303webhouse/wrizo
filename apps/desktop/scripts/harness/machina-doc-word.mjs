@@ -53,7 +53,9 @@ const census = (table, allow) => Object.entries(table).filter(([k, v]) => typeof
 //   const ALLOW = ['placesNewDrawer', 'helpPublish'];        // placesNewDrawer: "File" is the verb; helpPublish: a file is the export, not the page
 // SUPERSEDED (L37, Import References: the file button names a .bib or .ris file on her computer); original, verbatim:
 //   const ALLOW = ['placesNewDrawer', 'helpPublish', 'tutorNotesTitle', 'tutorNotesEmpty', 'tutorNotesProposed'];        // placesNewDrawer: "File" is the verb; helpPublish: a file is the export, not the page; tutorNotes*: "on file" = kept by the Tutor, not a page
-const ALLOW = ['placesNewDrawer', 'helpPublish', 'tutorNotesTitle', 'tutorNotesEmpty', 'tutorNotesProposed', 'refsPick'];        // placesNewDrawer: "File" is the verb; helpPublish: a file is the export, not the page; tutorNotes*: "on file" = kept by the Tutor, not a page; refsPick: a .bib or .ris file on her computer, not a page
+// SUPERSEDED (Fable, Dec 5 2:31 am: the Shelf's act is "File" in all three themes, one act, one word); original, verbatim:
+//   const ALLOW = ['placesNewDrawer', 'helpPublish', 'tutorNotesTitle', 'tutorNotesEmpty', 'tutorNotesProposed', 'refsPick'];        // placesNewDrawer: "File" is the verb; helpPublish: a file is the export, not the page; tutorNotes*: "on file" = kept by the Tutor, not a page; refsPick: a .bib or .ris file on her computer, not a page
+const ALLOW = ['placesNewDrawer', 'helpPublish', 'tutorNotesTitle', 'tutorNotesEmpty', 'tutorNotesProposed', 'refsPick', 'reorgFileShort'];        // placesNewDrawer: "File" is the verb; helpPublish: a file is the export, not the page; tutorNotes*: "on file" = kept by the Tutor, not a page; refsPick: a .bib or .ris file on her computer, not a page; reorgFileShort: "File" is the verb, the Shelf's act
 const nounOk = (f) => f.machina.page.one === 'Doc' && f.machina.page.many === 'Docs' && f.plateau.page.one === 'Pages' && f.flux.page.one === 'Doc' && f.flux.page.many === 'Docs';
 
 const left = census(machina, ALLOW);

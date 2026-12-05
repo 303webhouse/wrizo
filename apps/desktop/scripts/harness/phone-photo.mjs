@@ -52,6 +52,8 @@ const NAMES = {
   gone: 'PHOTO-GONE its Board deleted before it arrives: it goes to her Mobile Board, and no Page is made',
   draws1366: 'DESK-DRAWS [1366x768] the Board draws it on the card, whole, her words under it',
   draws1920: 'DESK-DRAWS [1920x1080] the Board draws it on the card, whole, her words under it',
+  tall1366: 'DESK-DRAWS (mutant) [1366x768] a card a caption\'s room taller than hers is caught',
+  tall1920: 'DESK-DRAWS (mutant) [1920x1080] a card a caption\'s room taller than hers is caught',
   copy: 'DESK-FILE a copied card keeps the picture, and Trash keeps it',
   kept: 'DESK-FILE deleted for good, the card and its copy, the app removes no file (the daily sweep does)',
   closed: 'PHOTO-CLOSED the app closed mid-upload: kept on the phone, and its Card arrives once at the next opening',
@@ -372,10 +374,24 @@ try {
         if (!card) return null;
         const face = card.querySelector('.board-text'), img = card.querySelector('img.board-photo'), words = card.querySelector('.board-photo-words');
         const c = card.getBoundingClientRect(), i = img.getBoundingClientRect(), t = words?.getBoundingClientRect();
-        return { drawn: img.complete && img.naturalWidth > 0, shape: i.width / i.height, inside: i.left >= c.left - 1 && i.right <= c.right + 1 && i.top >= c.top - 1 && i.bottom <= c.bottom + 1, whole: face.scrollHeight - face.clientHeight <= 2, under: !!t && t.top >= i.bottom - 1 && t.bottom <= c.bottom + 1, words: words?.textContent, spare: t ? Math.round(c.bottom - t.bottom) : null, top: document.elementFromPoint(i.left + i.width / 2, i.top + i.height / 2)?.closest('.board-box') === card };
+        return { drawn: img.complete && img.naturalWidth > 0, shape: i.width / i.height, inside: i.left >= c.left - 1 && i.right <= c.right + 1 && i.top >= c.top - 1 && i.bottom <= c.bottom + 1, whole: face.scrollHeight - face.clientHeight <= 2, under: !!t && t.top >= i.bottom - 1 && t.bottom <= c.bottom + 1, words: words?.textContent, spare: t ? Math.round(c.bottom - t.bottom) : null, cardW: Math.round(c.width), top: document.elementFromPoint(i.left + i.width / 2, i.top + i.height / 2)?.closest('.board-box') === card };
       })()`);
       await shot(`6-desk-${w}x${h}`);
-      ok(`draws${w}`, !!at && at.drawn && Math.abs(at.shape - 4 / 3) < 0.03 && at.inside && at.whole && at.under && at.words === 'The ferry at dawn' && at.spare < 80 && at.top, at ?? cardSel);
+      // SUPERSEDED (POLISH, Dec 5, for CHAT 1's L52; the cause is POLISH 20065b246: in Machina and Arbor the Board takes the room, 1098 -> 1731 px at 1920). A card is a share of the Board's width (addNote.ts: 0.3 wide,
+      // 0.06 of that width under the picture for her words), so the room under them grows with the Board: 42 px then, 80 now, and the limit was a fixed 80. The line as it stood, verbatim:
+      // ok(`draws${w}`, !!at && at.drawn && Math.abs(at.shape - 4 / 3) < 0.03 && at.inside && at.whole && at.under && at.words === 'The ferry at dawn' && at.spare < 80 && at.top, at ?? cardSel);
+      const SNUG = (m) => m.spare < 0.2 * m.cardW;   // no more under her words than the caption's own room: 0.06 of the Board is 0.2 of the card
+      ok(`draws${w}`, !!at && at.drawn && Math.abs(at.shape - 4 / 3) < 0.03 && at.inside && at.whole && at.under && at.words === 'The ferry at dawn' && SNUG(at) && at.top, at ?? cardSel);
+      const tall = at ? await js(`(() => {
+        const card = [...document.querySelectorAll('.board-box')].find((b) => b.querySelector('img.board-photo') && b.textContent.includes('The ferry at dawn'));
+        const was = card.style.cssText, c0 = card.getBoundingClientRect(), taller = (c0.height + 0.2 * c0.width) + 'px';
+        card.style.height = taller; card.style.minHeight = taller;
+        const c = card.getBoundingClientRect(), t = card.querySelector('.board-photo-words').getBoundingClientRect();
+        const m = { spare: Math.round(c.bottom - t.bottom), cardW: Math.round(c.width) };
+        card.style.cssText = was;
+        return m;
+      })()`) : null;
+      ok(`tall${w}`, !!tall && !SNUG(tall), tall ?? cardSel);
     }
     await app.waitFor("typeof window.wrizoCopyCardToBoard === 'function' && !!document.querySelector('.board-canvas')", { timeout: 20000, label: 'the desk, before its seams are used' });
     const fileId = first.file.slice(5);
