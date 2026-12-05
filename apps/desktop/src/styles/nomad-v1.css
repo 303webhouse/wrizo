@@ -219,6 +219,12 @@
   content:''; position:absolute; left:8px; right:8px; bottom:0; height:3px; pointer-events:none; filter:url(#nomad-sandx);
   background:linear-gradient(var(--brass), var(--brass)) 0 0 / 100% 2px no-repeat, linear-gradient(var(--nomad-choice-keyline), var(--nomad-choice-keyline)) 0 100% / 100% 1px no-repeat;
 }
+/* the other choices by day (Fable, Dec 5): Pages Kind, the page-setup chips and the menus' On / Off pairs, the same way: ink and the underline, no orange word and no box */
+:root[data-nomad][data-theme='nomad'][data-nomad-room='light'] :is(.wz-page-setup-chip[aria-checked='true'], .wz-page-setup-chip[aria-pressed='true'], .wz-cascade-action.active){ position:relative; color:var(--ink-on-paper); background:transparent; border-color:transparent; }
+:root[data-nomad][data-theme='nomad'][data-nomad-room='light'] :is(.wz-page-setup-chip[aria-checked='true'], .wz-page-setup-chip[aria-pressed='true'], .wz-cascade-action.active)::after{
+  content:''; position:absolute; left:4px; right:4px; bottom:0; height:3px; pointer-events:none; filter:url(#nomad-sandx);
+  background:linear-gradient(var(--brass), var(--brass)) 0 0 / 100% 2px no-repeat, linear-gradient(var(--nomad-choice-keyline), var(--nomad-choice-keyline)) 0 100% / 100% 1px no-repeat;
+}
 
 /* ---------- the mode she is in carries the hand-stroked orange underline (the app's own tab line gives way to it; by day with its ink keyline) ---------- */
 :root[data-nomad][data-theme='nomad'] .desk-mode-strip .desk-mode-tab{ border-color:transparent; box-shadow:none; }
