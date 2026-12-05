@@ -7,6 +7,7 @@
 //   G  GEOMETRY the lattice is skin-independent: every card's x and w (fractions of the board's width) are identical in Arbor, Flux and Machina, dealt and grown; the row-0 y is too
 //   S  STORED   the board is saved through the app's own path (no new field: only the x / y / h that were already there)
 // Run (repo root or apps/desktop; needs a box turn):  node scripts/harness/deck-rows.mjs      DR_FRAMES=<dir> saves a frame per skin (dealt, grown)
+import { openDoorFor } from './presets-b/board-door.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 const FRAMES = process.env.DR_FRAMES || null;
@@ -58,7 +59,10 @@ await withHarness(async (app) => {
     // the deal, through the empty board's own door and the wizard (the writer's path)
     await click(".wz-beginnings[data-beginnings=board] .wz-beginning[data-beginning='loadDeck']");
     await waitSoft("!!document.querySelector('.deck-wizard-dialog')", { label: 'wizard', timeout: 6000 });
-    await q("(document.querySelector('.forms-row[data-deck-id=\"thesis\"]') || document.querySelector('[data-deck-id=\"thesis\"]'))?.click()"); await sleep(500);
+    // PRESETS-B, Dec 4: a Board's picker stands as doors (Fable, Dec 4, 5:05 pm), so a card is there only once its door is open. The former press, verbatim:
+    //>await q("(document.querySelector('.forms-row[data-deck-id=\"thesis\"]') || document.querySelector('[data-deck-id=\"thesis\"]'))?.click()"); await sleep(500);
+    await q(openDoorFor('thesis'));
+    await q("document.querySelector('[data-deck-id=\"thesis\"]')?.click()"); await sleep(500);
     await q("document.querySelector('[data-option-id=\"humanities\"]')?.click()"); await sleep(1200);
     await waitSoft("document.querySelectorAll('.board-box[data-kind=text]').length === 9", { label: 'nine cards', timeout: 6000 });
     await sleep(500);

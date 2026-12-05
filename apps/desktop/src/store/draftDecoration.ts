@@ -157,6 +157,9 @@ export function decorateLineForCard(rawLine: string, caret: number | null): stri
   return reorgFor(getTheme()) && isNoteLine(rawLine) ? `<span class="md-note">${html}</span>` : html;   // the switch-over: note lines are drawn only where the reorg is on for her theme
 }
 
+// what decorateLineForCard reads besides the line itself: a caller that keeps a line's html keys it with this (components/freeWriteHost.ts styleRun)
+export const lineStyleKey = (): string => (reorgFor(getTheme()) ? 'notes' : 'plain');
+
 export function decorateMarkdownForCard(text: string, caret: number | null): string {
   let consumed = 0;
   return text

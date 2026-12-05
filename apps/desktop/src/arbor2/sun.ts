@@ -13,11 +13,11 @@
 //   - SMALL LEAVES: 10-18 px clusters along the beams, denser near the crossbeams.
 //   - Soft (8 px blur), moss at 18-26% (the layer's opacity, with the afternoon), drifting over 48 s (>= 16 s).
 //   - RANDOMISED PER SESSION: a fresh seed each time the app opens (spacing, lean, widths, crossbeam places, leaves, drift). In memory only.
-//   - FLUTTER: one leaf cluster shimmers for 300-600 ms, at random intervals >= 6 s apart (<= 1 event per second; flutterDelay/flutterMs).
+//   - FLUTTER: RETIRED (Fable, Dec 4): this layer has not been drawn since r19 (the pergola replaced it), so its timer ran for a leaf nobody saw. flutterDelay/flutterMs stay, pure.
 //   - THE AFTERNOON (ruling 2: "behaviour with no data"): minutes in this session (0 -> 90 min = a third of the way) and the local clock
 //     (noon -> 18:00 = the rest) blend into one number t in [0, 1]. It deepens the shade (18% -> 26%), lengthens the beams (scaleX to 1.25
 //     from the corner) and warms the plaster #F1EAD8 toward #EEE2C8 (never a tan). It stores nothing, shows no number, never names the time.
-//   - REDUCED MOTION: a still frame - no drift, no flutter, and the afternoon is read once and never moves.
+//   - REDUCED MOTION: a still frame - no drift, and the afternoon is read once and never moves.
 // The pieces are placed in VIEWPORT pixels for the window (and placed again on a resize, from the same seed); each carries its geometry as
 // data-x1/y1/x2/y2/w, so scripts/frames/arbor2-r5.mjs r5-pergola measures exactly what is drawn.
 // Ambiance 0 (spec): the mockup has no Ambiance control of its own yet; reduced motion stands in for it.
@@ -118,7 +118,6 @@ export function mountSun(root: HTMLElement): void {
   const r0 = rng(seed);
   layer.style.setProperty('--sun-drift-x', `${(r0() < 0.5 ? -1 : 1) * (8 + r0() * 10)}px`);
   layer.style.setProperty('--sun-drift-y', `${(r0() < 0.5 ? -1 : 1) * (3 + r0() * 5)}px`);
-  let leaves: HTMLElement[] = [];
   const place = (el: HTMLElement, b: Bar) => {
     const L = Math.hypot(b.x2 - b.x1, b.y2 - b.y1);
     el.style.left = `${(b.x1 + INSET).toFixed(1)}px`;
@@ -133,7 +132,7 @@ export function mountSun(root: HTMLElement): void {
     const g = pergola(innerWidth, innerHeight, rng(seed ^ 0x9e3779b9));   // the same seed: a resize redraws the same pergola for the new room
     for (const b of g.beams) { const el = document.createElement('div'); el.className = 'arbor2-sun-beam'; place(el, b); drift.appendChild(el); }
     for (const c of g.cross) { const el = document.createElement('div'); el.className = 'arbor2-sun-cross'; place(el, c); drift.appendChild(el); }
-    leaves = g.leaves.map((l) => {
+    for (const l of g.leaves) {
       const el = document.createElement('div');
       el.className = 'arbor2-sun-leaf';
       el.style.left = `${(l.x + INSET).toFixed(1)}px`;
@@ -141,8 +140,7 @@ export function mountSun(root: HTMLElement): void {
       el.style.setProperty('--leaf-size', `${l.size}px`);
       el.style.setProperty('--leaf-rot', `${l.rot}deg`);
       drift.appendChild(el);
-      return el;
-    });
+    }
   };
   draw();
   let rt = 0;
@@ -158,16 +156,4 @@ export function mountSun(root: HTMLElement): void {
   shade();
   if (reduce) return;
   setInterval(shade, 60000);
-
-  const flutter = () => {
-    if (leaves.length) {
-      const leaf = leaves[Math.floor(Math.random() * leaves.length)];
-      const ms = flutterMs(Math.random());
-      leaf.style.setProperty('--flutter-ms', `${ms}ms`);
-      leaf.setAttribute('data-flutter', 'true');
-      setTimeout(() => leaf.removeAttribute('data-flutter'), ms);
-    }
-    setTimeout(flutter, flutterDelay(Math.random()));
-  };
-  setTimeout(flutter, flutterDelay(Math.random()));
 }

@@ -170,6 +170,8 @@ export const CANONICAL_CHROME = {
   inkSheetSpread: 'Spread',
   inkSheetNotes: 'Notes',
   boardSheetOpen: 'Open',
+  boardTraceOver: 'Trace Over',
+  boardTraceStop: 'Stop Tracing',
   // VISUAL 2.2: Frames on an open Sheet (slice 2's own words: draw, Cut, gutters, screen shapes)
   inkRowFrames: 'Frames',
   inkFrameDraw: 'Frame',

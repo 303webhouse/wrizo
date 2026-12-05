@@ -29,6 +29,7 @@
 // delegated listener requires. The card-popup dblclick-to-open + typeKeys
 // edit sequence is the SAME shape fx4.mjs's/fx5.mjs's own S5 sections
 // already use.
+import { openDoorFor } from './presets-b/board-door.mjs';
 import { withHarness } from '../runtime-verify.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -200,14 +201,20 @@ await withHarness(async (app) => {
       // geomWhileOpen.blurred && geomWhileOpen.opacity < 0.7, JSON.stringify(geomWhileOpen));
       geomWhileOpen.blurred && geomWhileOpen.opacity === 1, JSON.stringify(geomWhileOpen));
 
-    // The library, grouped by room — Three-Act Structure under The Fiction Room.
-    const libraryState = await app.evalJs(`(() => {
-      const heading = [...document.querySelectorAll('.deck-wizard-room-heading')].find(h => h.textContent === 'The Fiction Room');
-      const row = document.querySelector('[data-deck-id="three-act"]');
-      return { headingPresent: !!heading, rowText: row ? row.textContent : null };
-    })()`);
-    ok(`@${width}px: the library groups decks by room — "The Fiction Room" heading present, Three-Act Structure named under it`,
-      libraryState.headingPresent && libraryState.rowText === 'Three-Act Structure', JSON.stringify(libraryState));
+    // PARKED (PRESETS-B, Dec 4: a Board's picker stands as doors (Fable, Dec 4, 5:05 pm), so a card is there only once its door is open; the library has no room headings any more). The former check, verbatim:
+    //>// The library, grouped by room — Three-Act Structure under The Fiction Room.
+    //>const libraryState = await app.evalJs(`(() => {
+    //>const heading = [...document.querySelectorAll('.deck-wizard-room-heading')].find(h => h.textContent === 'The Fiction Room');
+    //>const row = document.querySelector('[data-deck-id="three-act"]');
+    //>return { headingPresent: !!heading, rowText: row ? row.textContent : null };
+    //>})()`);
+    //>ok(`@${width}px: the library groups decks by room — "The Fiction Room" heading present, Three-Act Structure named under it`,
+    //>libraryState.headingPresent && libraryState.rowText === 'Three-Act Structure', JSON.stringify(libraryState));
+    // SUCCESSOR: the library groups Presets behind doors
+    await app.evalJs(openDoorFor('three-act'));
+    const libraryState = await app.evalJs(`(() => ({ open: document.querySelector('.wz-bp [data-door="story"]')?.getAttribute('aria-expanded'), name: document.querySelector('[data-deck-id="three-act"] .wz-bp-name')?.textContent }))()`);
+    ok(`@${width}px [PRESETS successor]: the library groups Presets behind doors — Story open, Three-Act Structure named on its card`,
+      libraryState.open === 'true' && libraryState.name === 'Three-Act Structure', JSON.stringify(libraryState));
 
     await app.evalJs("document.querySelector('[data-deck-id=\"three-act\"]').click()");
     await app.waitFor("!!document.querySelector('.deck-wizard-question')", { label: `Three-Act question step @${width}px` });
@@ -416,8 +423,11 @@ await withHarness(async (app) => {
   ok('S3 door 1: opening the wizard fades the CreateProject form beneath it (the SAME pop-out treatment), without removing it from the DOM',
     door1BlurState.blurred && door1BlurState.opacity < 0.7 && door1BlurState.formStillThere, JSON.stringify(door1BlurState));
 
-  const speculativeHeadingPresent = await app.evalJs("[...document.querySelectorAll('.deck-wizard-room-heading')].some(h => h.textContent === 'The Speculative Annex')");
-  ok('S3 door 1: the library groups by room here too — "The Speculative Annex" present', speculativeHeadingPresent === true, String(speculativeHeadingPresent));
+  // PARKED (PRESETS-B, Dec 4: a Board's picker stands as doors (Fable, Dec 4, 5:05 pm), so a card is there only once its door is open), verbatim:
+  //>const speculativeHeadingPresent = await app.evalJs("[...document.querySelectorAll('.deck-wizard-room-heading')].some(h => h.textContent === 'The Speculative Annex')");
+  //>ok('S3 door 1: the library groups by room here too — "The Speculative Annex" present', speculativeHeadingPresent === true, String(speculativeHeadingPresent));
+  const behindStory = await app.evalJs(openDoorFor('worldbuilding'));
+  ok('S3 door 1 [PRESETS successor]: the library groups by door here too — Worldbuilding stands behind Story', behindStory === true && await app.evalJs("document.querySelector('.wz-bp [data-door=\"story\"]')?.getAttribute('aria-expanded') === 'true'"), String(behindStory));
   await app.evalJs("document.querySelector('[data-deck-id=\"worldbuilding\"]').click()");
   await app.waitFor("!!document.querySelector('.deck-wizard-question')", { label: 'Worldbuilding question step (door 1)' });
   await app.evalJs("document.querySelector('[data-option-id=\"fantasy\"]').click()");
@@ -447,6 +457,7 @@ await withHarness(async (app) => {
   await openSliver(app);
   await app.evalJs("[...document.querySelectorAll('.wz-sliver-item-btn')].find(b => b.textContent.trim() === 'From a deck…').click()");
   await app.waitFor("!!document.querySelector('.deck-wizard-backdrop')", { label: 'Character Study wizard open' });
+  await app.evalJs(openDoorFor('character-study'));
   await app.evalJs("document.querySelector('[data-deck-id=\"character-study\"]').click()");
   await app.waitFor("!!document.querySelector('.deck-wizard-question')", { label: 'Character Study question step' });
   await app.evalJs("document.querySelector('[data-option-id=\"three\"]').click()");
