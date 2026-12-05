@@ -365,9 +365,14 @@ ok('M16: the way-back chip draws "◂" under Machina and the old "↩" elsewhere
   /\{theme === 'machina' \? '◂' : '↩'\}/.test(rail) && /\[data-theme='machina'\] \.desk-rail-wayback\{ color:var\(--text-mid\); \}/.test(ccss) && /\[data-theme='machina'\]\[data-cast='neutral'\] \.desk-rail-wayback\{ color:var\(--orange\); \}/.test(ccss), '');
 // M17 - the CAST control: ONE row in Controls, Machina only, both options
 const cp = src('components/CascadePanels.tsx');
-ok('M17: CAST is ONE Controls row ("Cast": Cool | Neutral), drawn ONLY under Machina, wired to setCast with both options',
-  (cp.match(/aria-label="Cast"/g) || []).length === 1 && /\{theme === 'machina' && \(\s*<div className="wz-cascade-row wz-cascade-cast"/.test(cp) && /\(\['cool', 'neutral'\] as const\)\.map/.test(cp) && /onClick=\{\(\) => setCast\(c\)\}/.test(cp)
-  && /c === 'cool' \? 'Cool' : 'Neutral'/.test(cp), '');
+// PARKED - SUPERSEDED (Fable, Dec 4, 10:41 pm: one choice, one name - Settings' "Cast" and "Neutral" retire; the row is "Shade", Cool | Warm, as in Themes). The original, verbatim:
+// ok('M17: CAST is ONE Controls row ("Cast": Cool | Neutral), drawn ONLY under Machina, wired to setCast with both options',
+//   (cp.match(/aria-label="Cast"/g) || []).length === 1 && /\{theme === 'machina' && \(\s*<div className="wz-cascade-row wz-cascade-cast"/.test(cp) && /\(\['cool', 'neutral'\] as const\)\.map/.test(cp) && /onClick=\{\(\) => setCast\(c\)\}/.test(cp)
+//   && /c === 'cool' \? 'Cool' : 'Neutral'/.test(cp), '');
+// SUCCESSOR M17b: the same row, gate and wiring, under the words from the word set.
+ok('M17b: CAST is ONE Controls row under Themes\' own words ("Shade": Cool | Warm, from the word set), drawn ONLY under Machina, wired to setCast with both options',
+  (cp.match(/aria-label=\{t\('themesShade'\)\}/g) || []).length === 1 && /\{theme === 'machina' && \(\s*<div className="wz-cascade-row wz-cascade-cast"/.test(cp) && /\(\['cool', 'neutral'\] as const\)\.map/.test(cp) && /onClick=\{\(\) => setCast\(c\)\}/.test(cp)
+  && /aria-label=\{t\(c === 'cool' \? 'themesShadeCool' : 'themesShadeWarm'\)\}/.test(cp) && !/'Neutral'/.test(cp), '');
 // M18 - orange is scarce: Arbor's ember halos / goal glow / flare are switched off under Machina (the first Phase B screens showed a warm halo round the paper)
 const EMBER = [
   /\[data-theme='machina'\] \.mode-page\{ box-shadow:0 10px 44px rgba\(0, 0, 0, \.55\); \}/,
