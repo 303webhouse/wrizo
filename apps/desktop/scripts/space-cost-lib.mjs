@@ -12,11 +12,11 @@ const NAMES = ['TaskDuration', 'ScriptDuration', 'LayoutDuration', 'RecalcStyleD
 
 const INSTRUMENT = `(() => {
   const S = window.__se = { t0: 0, writes: 0, bytes: 0 };
-  document.addEventListener('keydown', () => { S.t0 = performance.now(); }, true);
+  document.addEventListener('keydown', () => { const t0 = S.t0 = performance.now(); S.done = null; requestAnimationFrame(() => setTimeout(() => { S.done = performance.now() - t0; }, 0)); }, true);
   const set = Storage.prototype.setItem;
   Storage.prototype.setItem = function (k, v) { S.writes += 1; S.bytes += String(v).length; return set.call(this, k, v); };
   return true; })()`;
-const AFTER = "new Promise((res) => requestAnimationFrame(() => setTimeout(() => res(performance.now() - window.__se.t0), 0)))";
+const AFTER = "new Promise((res) => { const wait = () => (window.__se.done === null ? requestAnimationFrame(wait) : requestAnimationFrame(() => setTimeout(() => res(window.__se.done), 0))); wait(); })";
 
 export async function run(mode, setups, words = 50000) {
   const label = mode === 'journal' ? 'FreeWrite' : 'Draft';

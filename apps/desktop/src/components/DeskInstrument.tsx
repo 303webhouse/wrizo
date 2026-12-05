@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { useWritingSettings } from '../store/writingSettings';
 import { ProgressBar, useGoalProgress, WORD_GOAL } from './WritingIncentives';
 import { RhizomeField } from './RhizomeField';
@@ -46,6 +47,8 @@ export function DeskInstrument({ unitCount, text, seedKey, paperRef, glitch = fa
   const runWanted = useFlourish('machina');
   const runQuiet = settings.instrumentsOn && laneTheme === 'machina' && !runWanted;
   const runOn = useRunStripActive(text);
+  const seHeld = useRef({ unitCount, text });
+  if (!seOff('lanehold')) seHeld.current = { unitCount, text };
   // DISTRACTION FREE (the flourish spec §7.2, §7.3): no meter, flourish, reward or notice - one still count line. Flux's page frame (still readouts) and room
   // ground stay mounted; what they do while it is on is theirs
   const quiet = useDistractionFree();
@@ -74,7 +77,7 @@ export function DeskInstrument({ unitCount, text, seedKey, paperRef, glitch = fa
       {FLUX3 && glitch && <FluxDoc paperRef={paperRef} entryId={seedKey} />}
       {glitch && <FluxBurstEdge unitCount={unitCount} />}   {/* Wire In's own: self-gated on Flux and a running Wire In, no flag */}
       {glitch && <FluxCheckpointPop unitCount={unitCount} />}   {/* likewise: the CHECKPOINT letters and the pop */}
-      {seOff('lane') ? null : plain || runQuiet ? <PlainTracker text={text} end={plus} /> : <DeskGoalLane unitCount={unitCount} entryId={seedKey} runShown={glitch && runOn} foot={!!footId} />}
+      {seOff('lane') ? null : plain || runQuiet ? <PlainTracker text={seHeld.current.text} end={plus} /> : <DeskGoalLane unitCount={seHeld.current.unitCount} entryId={seedKey} runShown={glitch && runOn} foot={!!footId} />}
       {glitch && <ModeNotice />}   {/* writing pages only, as the meters are */}
     </>
   );
