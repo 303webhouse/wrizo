@@ -560,7 +560,7 @@ function AddSheet({ t, words, defaultBoard, defaultDoc, onSketch, onClose, onSen
           <input ref={picker} type="file" accept="image/*" data-photo-input hidden onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; void picked(file); }} />
           {photo
             ? <div className="mc-photo"><img data-photo-preview src={photo.url} alt={t('mobilePhoto')} /><button type="button" className="mc-btn" data-photo-remove onClick={() => setPhoto(null)}>{t('mobileRemovePhoto')}</button></div>
-            : <button type="button" className="mc-btn mc-iconbtn mc-photo-door mc-tipped" data-photo aria-label={t('mobileAddPhoto')} onClick={() => picker.current?.click()}><Sign icon="camera" name={t('mobileAddPhoto')} /></button>}
+            : <button type="button" className="mc-btn mc-iconbtn mc-photo-door mc-tipped" data-tip-start data-photo aria-label={t('mobileAddPhoto')} onClick={() => picker.current?.click()}><Sign icon="camera" name={t('mobileAddPhoto')} /></button>}
           {photoSays && <p role="alert">{t(photoSays)}</p>}
           <div className="mc-h2">{t('mobileSendTo')}</div>
           <button type="button" className="mc-dest" data-change aria-expanded={choosing} onClick={() => { setInDoc(null); setChoosing((c) => !c); }}>
