@@ -7,7 +7,7 @@ const UNITS = "document.querySelectorAll('.wz-splash .ma-unit.on').length";
 const MOMENTS = {
   '1-reached': { stop: 1700, until: `${UNITS} === 13` },
   '2-held': { stop: 1950, until: "!!document.querySelector('.wz-splash .ma-notch.dim')" },
-  '3-deleted': { stop: 2500, until: `${UNITS} === 11 && !document.querySelector('.wz-splash .ma-notch.dim')` },
+  '3-deleted': { stop: 2500, first: `${UNITS} === 13`, until: `${UNITS} === 11 && !document.querySelector('.wz-splash .ma-notch.dim')` },
   '4-drawing': { stop: 2700, until: "!!document.querySelector('.wz-splash .ma-loop.on')", pause: 340 },
   '5-arrived': { stop: 3300, until: "!!document.querySelector('.wz-splash .ma-loop.arrived')" },
   '6-closed': { stop: 3400, until: "!!document.querySelector('.wz-splash .ma-strip.closed')" },
@@ -25,6 +25,7 @@ const shoot = (room, m) => {
     try {
       await app.reload();
       await app.waitFor("!!document.querySelector('.wz-splash .wz-splash-machina')", { label: 'the Machina splash', timeout: 15000 });
+      if (m.first) await app.waitFor(m.first, { label: 'the furthest point', timeout: 15000 });
       await app.waitFor(m.until, { label: 'the moment', timeout: 15000 });
       if (m.pause) await app.evalJs(`document.getAnimations().forEach((a) => { a.pause(); a.currentTime = ${m.pause}; }); null`);
       else await sleep(700);
