@@ -55,3 +55,10 @@
 /* her page colour: the page's own tokens, over every theme and tone rule; Flux's Jacked In stays dark for its session */
 :root[data-theme][data-tc-page]:not([data-flux3-jacked]){ --paper:var(--tc-paper) !important; --paper-dim:var(--tc-paper-dim) !important; --paper-border:var(--tc-paper-border) !important;
   --ink-on-paper:var(--tc-ink) !important; --ink-on-paper-low:var(--tc-ink-low) !important; }
+
+/* THE TONES AS PICTURES (Nick, Dec 4; components/settings/ToneSeg.tsx): a sun, a moon, a clock; Machina's two casts as swatches of their own ground and mid tone (the colours of the theme tile) */
+.mode-seg.wz-tone-seg button{ display:inline-flex; align-items:center; justify-content:center; min-width:30px; }
+.wz-cast-swatch{ display:inline-flex; justify-content:flex-end; vertical-align:middle; box-sizing:border-box; width:18px; height:14px; border:1px solid var(--text-mid); background:#23272B; }
+.wz-cast-swatch i{ display:block; width:50%; height:100%; background:#9AA1A8; }
+.wz-cast-swatch[data-swatch-cast='neutral']{ background:#242220; }
+.wz-cast-swatch[data-swatch-cast='neutral'] i{ background:#A09A91; }

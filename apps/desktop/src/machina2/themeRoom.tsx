@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { readRoom, setRoom, type Choice } from './room';
+import { ToneSeg, SUN_ICON, MOON_ICON, CLOCK_ICON } from '../components/settings/ToneSeg';
 
 // MACHINA v2 r8 (Fable, Nov 2: "Room control: put it right beside Page in the Themes menu (both mockups; it can stay in Mood too). Nick
 // couldn't find 'light mode'"). The same in-session choice as the mockup panel's Lighting row (room.ts setRoom: a pick lands at once); it
@@ -22,11 +23,7 @@ export function MachinaThemeRoomRow() {
       <div className="mode-crow machina2-theme-room">
         <span>Room</span>
         <span className="machina2-theme-room-right">
-          <div className="mode-seg">
-            {([['light', 'Light'], ['dark', 'Dark'], ['clock', 'Automatic']] as [Choice, string][]).map(([v, txt]) => (
-              <button key={v} type="button" className={value === v ? 'on' : ''} onClick={() => setRoom(v)}>{txt}</button>
-            ))}
-          </div>
+          <ToneSeg value={value} opts={[['light', 'Light', SUN_ICON], ['dark', 'Dark', MOON_ICON], ['clock', 'Automatic', CLOCK_ICON]]} onPick={(v) => setRoom(v as Choice)} />
           <button type="button" className="machina2-room-help" title={ROOM_HELP} aria-label={ROOM_HELP} aria-expanded={help} onClick={() => setHelp((h) => !h)}>?</button>
         </span>
       </div>

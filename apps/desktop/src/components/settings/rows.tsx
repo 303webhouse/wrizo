@@ -1,6 +1,6 @@
 import { setThemePrefs, usePageTone } from '../../store/themePrefs';
 import { useDeskLexicon } from '../../store/deskLexicon';
-import { Seg } from './Seg';
+import { ToneSeg, SUN_ICON, MOON_ICON } from './ToneSeg';
 
 // the Progress row's options, one list for the gear (ModeStage) and the Sliver's foot; Drawer only where a StoryPlan gives it something to count. The stored value stays 'project' (a storage id); only its label is a word [ModeStage §22]
 export function progressOptions(hasMilestones: boolean, drawerWord: string): [string, string][] {
@@ -15,7 +15,13 @@ export function PageToneRow({ page }: { page: 'dark' | 'light' }) {
   const { forced, taken } = usePageTone();
   const { t } = useDeskLexicon();
   if (forced) return null;
-  const row = <Seg label="Page" value={page} opts={[['light', 'Light'], ['dark', 'Dark']]} onPick={(v) => setThemePrefs({ page: v as 'dark' | 'light' })} />;
+  // a sun and a moon, named Light and Dark (Nick, Dec 4: icons before words)
+  const row = (
+    <div className="mode-crow">
+      <span>Page</span>
+      <ToneSeg value={page} opts={[['light', 'Light', SUN_ICON], ['dark', 'Dark', MOON_ICON]]} onPick={(v) => setThemePrefs({ page: v as 'dark' | 'light' })} />
+    </div>
+  );
   // her page colour decides the tone (the Themes panel's Page picker): the row waits, and says why on hover
   return taken ? <fieldset className="wz-page-tone-taken" disabled title={t('themesPageTaken')}>{row}</fieldset> : row;
 }

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { choiceOf, dataRoomOf, ROOM_HELP, type Choice } from './room';
+import { ToneSeg, SUN_ICON, MOON_ICON, CLOCK_ICON } from '../components/settings/ToneSeg';
 
 // ARBOR v2 MOCKUP r17 (Fable, Nov 2: "Room control: put it right beside Page in the Themes menu (both mockups; it can stay in Mood too). Nick
 // couldn't find 'light mode'"). The same in-session choice as the Mood menu's Room row: it writes data-room on <html> (light = Day, dark =
@@ -24,11 +25,7 @@ export function ArborThemeRoomRow() {
       <div className="mode-crow arbor2-theme-room">
         <span>Room</span>
         <span className="arbor2-theme-room-right">
-          <div className="mode-seg">
-            {([['day', 'Light'], ['night', 'Dark'], ['clock', 'By the clock']] as [Choice, string][]).map(([v, txt]) => (
-              <button key={v} type="button" className={value === v ? 'on' : ''} onClick={() => pick(v)}>{txt}</button>
-            ))}
-          </div>
+          <ToneSeg value={value} opts={[['day', 'Light', SUN_ICON], ['night', 'Dark', MOON_ICON], ['clock', 'By the clock', CLOCK_ICON]]} onPick={(v) => pick(v as Choice)} />
           <button type="button" className="arbor2-room-help" title={ROOM_HELP} aria-label={ROOM_HELP} aria-expanded={help} onClick={() => setHelp((h) => !h)}>?</button>
         </span>
       </div>

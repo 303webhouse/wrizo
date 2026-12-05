@@ -1,4 +1,6 @@
-import { useState, useSyncExternalStore } from 'react';
+import { useRef, useState, useSyncExternalStore } from 'react';
+import { InkTip } from '../ink/InkTip';
+import { castSwatch } from './ToneSeg';
 import { SWATCHES, TODAY_PAGE, fitPick, setColour, toneOf, useColour, type ColourKey } from '../../store/themeColours';
 import { usePageTone } from '../../store/themePrefs';
 import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
@@ -148,14 +150,16 @@ function FluxRows({ t, quiet }: { t: T; quiet: boolean }) {
 function MachinaRows({ t, quiet }: { t: T; quiet: boolean }) {
   const cast = useCast();
   const run = useFlourishChosen('machina');
+  const shades = useRef<HTMLSpanElement>(null);   // the two swatches, which name themselves (InkTip)
   return (
     <>
       <div className="wz-tc-row" data-tc-row="shade">
         <span className="wz-tc-label"><span className="wz-tc-name" id="wz-tc-shade">{t('themesShade')}</span></span>
-        <span className="wz-tc-seg" role="group" aria-labelledby="wz-tc-shade">
-          <button type="button" data-pick="cool" aria-pressed={cast === 'cool'} onClick={() => setCast('cool')}>{t('themesShadeCool')}</button>
-          <button type="button" data-pick="neutral" aria-pressed={cast === 'neutral'} onClick={() => setCast('neutral')}>{t('themesShadeWarm')}</button>
+        <span className="wz-tc-seg" role="group" aria-labelledby="wz-tc-shade" ref={shades}>
+          <button type="button" data-pick="cool" aria-pressed={cast === 'cool'} aria-label={t('themesShadeCool')} data-tip={t('themesShadeCool')} onClick={() => setCast('cool')}>{castSwatch('cool')}</button>
+          <button type="button" data-pick="neutral" aria-pressed={cast === 'neutral'} aria-label={t('themesShadeWarm')} data-tip={t('themesShadeWarm')} onClick={() => setCast('neutral')}>{castSwatch('neutral')}</button>
         </span>
+        <InkTip root={shades} />
       </div>
       <Switch id="runStrip" name={t('themesRunStrip')} hint={t('themesRunStripHint')} on={run} onPick={(v) => setFlourishOff('machina', !v)} off={quiet} />
       <ColourRow theme="machina" k="accent" t={t} />
