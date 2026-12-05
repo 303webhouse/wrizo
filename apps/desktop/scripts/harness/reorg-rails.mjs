@@ -77,6 +77,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { withHarness } from '../runtime-verify.mjs';
+// the app's switch (Dec 5): pressed with a real pointer, and only if it does not already read as wanted; false when no pointer can reach it
+async function appSwitch(app, sel, on) {
+  const p = await app.evalJs(`(() => { const b = document.querySelector(${JSON.stringify(sel)}); if (!b || b.disabled || (b.getAttribute('aria-checked') === 'true') === ${on}) return null; b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; const h = document.elementFromPoint(x, y); return h && (h === b || b.contains(h)) ? { x, y } : null; })()`);
+  if (!p) return false;
+  await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y);
+  return true;
+}
 
 process.env.WS_PLACE = '1';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -776,25 +783,33 @@ await withHarness(async (app) => {
   const st0 = await app.evalJs(STORE);
   const tw = ws0.typewriter === true, pr = ws0.instrumentsOn !== false;
   await click(`[data-reorg-default="typewriter"] [data-toggle="${tw ? 'off' : 'on'}"]`); await sleep(200);
-  await click(`[data-reorg-default="progress"] [data-toggle="${pr ? 'off' : 'on'}"]`); await sleep(200);
+  // SUPERSEDED (Fable, Dec 4, 8:32 pm: every On - Off pair is the app's switch; Nick's rule, icons before words). As it stood, verbatim:
+//  await click(`[data-reorg-default="progress"] [data-toggle="${pr ? 'off' : 'on'}"]`); await sleep(200);
+  await appSwitch(app, '[data-reorg-default="progress"] [role="switch"]', !pr); await sleep(200);
   const ws1 = await app.evalJs("JSON.parse(localStorage.getItem('wrizo-writing-settings') || '{}')");
   const st1 = await app.evalJs(STORE);
   // PARKED 2026-12-02 (POLISH, the Pages pop-out move: Page defaults and the Session are SETTINGS' now and "+ New Board" is the Boards pop-out's own door, Nick's yes Nov 30; Fable's Dec 2 12:56 pm entry). The line as it stood, verbatim; live successor below:
   // const d3 = await app.evalJs(DOCS);
-  const d3 = await app.evalJs("(() => ({ defaults: [...document.querySelectorAll('[data-settings-more] [data-reorg-default]')].map((d) => [d.dataset.reorgDefault, d.querySelector('[aria-pressed=\"true\"]')?.dataset.toggle]) }))()");
+  // SUPERSEDED (Fable, Dec 4, 8:32 pm: every On - Off pair is the app's switch; Nick's rule, icons before words). As it stood, verbatim:
+//  const d3 = await app.evalJs("(() => ({ defaults: [...document.querySelectorAll('[data-settings-more] [data-reorg-default]')].map((d) => [d.dataset.reorgDefault, d.querySelector('[aria-pressed=\"true\"]')?.dataset.toggle]) }))()");
+  const d3 = await app.evalJs("(() => ({ defaults: [...document.querySelectorAll('[data-settings-more] [data-reorg-default]')].map((d) => [d.dataset.reorgDefault, d.querySelector('[role=\"switch\"]')?.getAttribute('aria-checked') === 'true' ? 'on' : 'off']) }))()");
   // SUPERSEDED (mutant d3-progress-writes-metric SURVIVED it, run 43650287019: with nothing stored before the press, "nothing else changed"
   // compared no key at all). The original, verbatim:
   // ok('D3: PAGE DEFAULTS - each switch flips today\'s own setting (typewriter, instrumentsOn) and nothing else is stored',
   //   ws1.typewriter === !tw && ws1.instrumentsOn === !pr && Object.keys(ws0).every((k) => k === 'typewriter' || k === 'instrumentsOn' || JSON.stringify(ws1[k]) === JSON.stringify(ws0[k]))
   //   && JSON.stringify(diffKeys(st0, st1)) === JSON.stringify(['local:wrizo-writing-settings']) && !!d3 && JSON.stringify(d3.defaults) === JSON.stringify([['typewriter', tw ? 'off' : 'on'], ['progress', pr ? 'off' : 'on']]),
   //   JSON.stringify({ ws0: { tw: ws0.typewriter, pr: ws0.instrumentsOn }, ws1: { tw: ws1.typewriter, pr: ws1.instrumentsOn }, changed: diffKeys(st0, st1), d3: d3 && d3.defaults }));
-  await click(`[data-reorg-default="typewriter"] [data-toggle="${tw ? 'on' : 'off'}"]`); await click(`[data-reorg-default="progress"] [data-toggle="${pr ? 'on' : 'off'}"]`); await sleep(200);
+  // SUPERSEDED (Fable, Dec 4, 8:32 pm: every On - Off pair is the app's switch; Nick's rule, icons before words). As it stood, verbatim:
+//  await click(`[data-reorg-default="typewriter"] [data-toggle="${tw ? 'on' : 'off'}"]`); await click(`[data-reorg-default="progress"] [data-toggle="${pr ? 'on' : 'off'}"]`); await sleep(200);
+  await appSwitch(app, '[data-reorg-default="progress"] [role="switch"]', pr); await sleep(200);
   // the successor: with the settings now STORED whole (today's setWritingSettings writes the whole object), each switch is pressed again, one at a
   // time, and every other stored key must keep its value
   const wsA = await app.evalJs("JSON.parse(localStorage.getItem('wrizo-writing-settings') || '{}')");
   await click(`[data-reorg-default="typewriter"] [data-toggle="${wsA.typewriter ? 'off' : 'on'}"]`); await sleep(200);
   const wsB = await app.evalJs("JSON.parse(localStorage.getItem('wrizo-writing-settings') || '{}')");
-  await click(`[data-reorg-default="progress"] [data-toggle="${wsB.instrumentsOn === false ? 'on' : 'off'}"]`); await sleep(200);
+  // SUPERSEDED (Fable, Dec 4, 8:32 pm: every On - Off pair is the app's switch; Nick's rule, icons before words). As it stood, verbatim:
+//  await click(`[data-reorg-default="progress"] [data-toggle="${wsB.instrumentsOn === false ? 'on' : 'off'}"]`); await sleep(200);
+  await appSwitch(app, '[data-reorg-default="progress"] [role="switch"]', wsB.instrumentsOn === false); await sleep(200);
   const wsC = await app.evalJs("JSON.parse(localStorage.getItem('wrizo-writing-settings') || '{}')");
   const others = (a, b, k) => Object.keys({ ...a, ...b }).filter((x) => x !== k && JSON.stringify(a[x]) !== JSON.stringify(b[x]));
   // SUPERSEDED (Free Write = Typewriter, Nick, Nov 19, 2:10 pm; Fable's ruling): PAGE DEFAULTS no longer carries a Typewriter mode switch (the Typewriter switch left every stage); the original D3 [successor], verbatim:
@@ -828,7 +843,9 @@ await withHarness(async (app) => {
     && mirrorKept(['local:wrizo-reorg-prefs', 'local:wrizo-writing-settings'], { instrumentsOn: false, fieldAt: { nonsense: 'x' } }, { instrumentsOn: false }) === false
     && mirrorKept(['local:wrizo-writing-settings'], { instrumentsOn: false, fieldAt: { instrumentsOn: 'x' } }, { instrumentsOn: false }) === false,
     'mirrorKept over synthetic inputs');
-  await click(`[data-reorg-default="typewriter"] [data-toggle="${wsA.typewriter ? 'on' : 'off'}"]`); await click(`[data-reorg-default="progress"] [data-toggle="${wsB.instrumentsOn === false ? 'off' : 'on'}"]`); await sleep(200);
+  // SUPERSEDED (Fable, Dec 4, 8:32 pm: every On - Off pair is the app's switch; Nick's rule, icons before words). As it stood, verbatim:
+//  await click(`[data-reorg-default="typewriter"] [data-toggle="${wsA.typewriter ? 'on' : 'off'}"]`); await click(`[data-reorg-default="progress"] [data-toggle="${wsB.instrumentsOn === false ? 'off' : 'on'}"]`); await sleep(200);
+  await appSwitch(app, '[data-reorg-default="progress"] [role="switch"]', wsB.instrumentsOn !== false); await sleep(200);
 
   // ---- STEP 6: UNFILED and the Trash ---------------------------------------------------------------------------------------------------
   await openPage(app, 'machina', true);

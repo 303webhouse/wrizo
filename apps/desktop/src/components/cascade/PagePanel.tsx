@@ -10,6 +10,7 @@ import { PageFace, type PageFaceSubject } from '../PageFace';
 import { SectionsPopout } from '../SectionsPopout';
 import { PlacesPanel } from '../PlacesPanel';
 import type { JournalEntry } from '../../types';
+import { AppSwitch } from '../settings/Seg';
 
 // the Page pop-out: New Page (a loose page via createLooseHomePage, opened at /page/:id), then the Page face, then Places [CascadePanels §4]
 export function PagePanel({ subject, navigate }: { subject: PageFaceSubject; navigate: NavigateFunction }) {
@@ -45,7 +46,7 @@ export function PagePanel({ subject, navigate }: { subject: PageFaceSubject; nav
 // nothing is capped) and scopes it to where the writer is.
 
 // page setup: the paper is the preview (margins and spacing write custom properties on the live sheet, no Apply); numbers, headers and footers are stored for print and export and do not paint on screen [CascadePanels §5]
-export function PageSetupZone({ entry }: { entry: JournalEntry }) {
+export function PageSetupZone({ entry, switches = false }: { entry: JournalEntry; /** the redesign's menus: each On · Off is the app's switch (the old panel stays as it was) */ switches?: boolean }) {
   const { t } = useDeskLexicon();
   const [saved, setSaved] = useState(false);
   // one read of a missing number here blanked the window (Dec 3, `lineSpacing.toFixed`): the record is read whole, never as it lies
@@ -88,11 +89,13 @@ export function PageSetupZone({ entry }: { entry: JournalEntry }) {
       </div>
 
       <div className="wz-page-setup-row">
+        {switches ? <AppSwitch name="pageNumbers" label={t('pageSetupNumbers')} labelClass="wz-page-setup-label" on={current.pageNumbers.on} onPick={(on) => patch({ pageNumbers: { ...current.pageNumbers, on } })} /> : <>
         <span className="wz-page-setup-label">{t('pageSetupNumbers')}</span>
         <button type="button" className="wz-page-setup-chip" aria-pressed={current.pageNumbers.on}
           onClick={() => patch({ pageNumbers: { ...current.pageNumbers, on: !current.pageNumbers.on } })}>
           {t(current.pageNumbers.on ? 'pageSetupOn' : 'pageSetupOff')}
         </button>
+        </>}
       </div>
       {current.pageNumbers.on && (
         <div className="wz-page-setup-seg wz-page-setup-seg--wrap" role="radiogroup" aria-label={t('pageSetupNumbers')}>
@@ -110,11 +113,13 @@ export function PageSetupZone({ entry }: { entry: JournalEntry }) {
       {(['headers', 'footers'] as const).map(k => (
         <div key={k}>
           <div className="wz-page-setup-row">
+            {switches ? <AppSwitch name={k} label={t(k === 'headers' ? 'pageSetupHeaders' : 'pageSetupFooters')} labelClass="wz-page-setup-label" on={current[k].on} onPick={(on) => patch({ [k]: { ...current[k], on } } as Partial<PageSettings>)} /> : <>
             <span className="wz-page-setup-label">{t(k === 'headers' ? 'pageSetupHeaders' : 'pageSetupFooters')}</span>
             <button type="button" className="wz-page-setup-chip" aria-pressed={current[k].on}
               onClick={() => patch({ [k]: { ...current[k], on: !current[k].on } } as Partial<PageSettings>)}>
               {t(current[k].on ? 'pageSetupOn' : 'pageSetupOff')}
             </button>
+            </>}
           </div>
           {current[k].on && (
             <input className="wz-page-setup-text" type="text" value={current[k].text}

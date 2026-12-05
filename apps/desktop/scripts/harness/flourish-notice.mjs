@@ -20,6 +20,13 @@
 // Run: node scripts/harness/flourish-notice.mjs   (from apps/desktop, dist-web built)
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_FLOURISH: '1', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
+// the app's switch (Dec 5): pressed with a real pointer, and only if it does not already read as wanted; false when no pointer can reach it
+async function appSwitch(app, sel, on) {
+  const p = await app.evalJs(`(() => { const b = document.querySelector(${JSON.stringify(sel)}); if (!b || b.disabled || (b.getAttribute('aria-checked') === 'true') === ${on}) return null; b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; const h = document.elementFromPoint(x, y); return h && (h === b || b.contains(h)) ? { x, y } : null; })()`);
+  if (!p) return false;
+  await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y);
+  return true;
+}
 
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${typeof detail === 'string' ? detail : JSON.stringify(detail)}]` : ''}`); };
@@ -200,8 +207,12 @@ await withHarness(async (app) => {
   // await ev("document.querySelector('.desk-frame-strip button[data-category=\"reorg-docs\"]')?.click()"); await sleep(900);
   await ev("document.querySelector('.desk-frame-strip button[data-category=\"settings\"]')?.click()"); await sleep(900);
   await ev("document.querySelector('[data-session-fold]')?.click()"); await sleep(600);
-  const row = await ev("(() => { const r = document.querySelector('[data-session-row=\"tracker\"]'); return r ? r.querySelector('[data-toggle=\"on\"]').getAttribute('aria-pressed') : null; })()");
-  await ev("document.querySelector('[data-session-row=\"tracker\"] [data-toggle=\"on\"]')?.click()"); await sleep(700);
+  // SUPERSEDED (Fable, Dec 4, 8:32 pm: every On - Off pair is the app's switch; Nick's rule, icons before words). As it stood, verbatim:
+//  const row = await ev("(() => { const r = document.querySelector('[data-session-row=\"tracker\"]'); return r ? r.querySelector('[data-toggle=\"on\"]').getAttribute('aria-pressed') : null; })()");
+  const row = await ev("document.querySelector('[data-session-row=\"tracker\"] [role=\"switch\"]')?.getAttribute('aria-checked') ?? null");
+  // SUPERSEDED (Fable, Dec 4, 8:32 pm: every On - Off pair is the app's switch; Nick's rule, icons before words). As it stood, verbatim:
+//  await ev("document.querySelector('[data-session-row=\"tracker\"] [data-toggle=\"on\"]')?.click()"); await sleep(700);
+  await appSwitch(app, '[data-session-row="tracker"] [role="switch"]', true); await sleep(700);
   const back = await S();
   ok('K3: Machina\'s "Use Theme Progress Tracker" reads off while the Run is off, and turning it on brings the Run back', row === 'false' && back.off.machina === false && back.run, { rowOnPressed: row, off: back.off, run: back.run });
   await openIn('flux');

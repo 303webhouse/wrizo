@@ -5,6 +5,7 @@ import { setWritingSettings, useWritingSettings } from '../../store/writingSetti
 import { pageStageOf } from '../pageStage';
 import { setRailNames, useRailNames } from '../railNames';
 import { SessionGroup } from '../session/SessionGroup';
+import { AppSwitch } from '../../components/settings/Seg';
 
 // PAGE DEFAULTS and THE SESSION, in SETTINGS (POLISH; Nick, Nov 30, "Pages pop-out move"; nov30-review-plan.md section 4: Page defaults and Session leave the Pages pop-out for Settings, as closed folds).
 // The rows are the ones that stood at the foot of DOCS, unchanged in meaning: Progress bars is today's saved setting, and the Session group is SessionGroup itself (closed each time it mounts; nothing stored).
@@ -28,11 +29,7 @@ export function SettingsMore({ entry }: { entry: JournalEntry }) {
         </button>
         {open && (
           <div className="wz-reorg-default" data-reorg-default="progress">
-            <span className="wz-reorg-default-label" id="wz-reorg-default-progress">{t('reorgProgressBars')}</span>
-            <span className="wz-reorg-toggle" role="group" aria-labelledby="wz-reorg-default-progress">
-              <button type="button" data-toggle="off" aria-pressed={!settings.instrumentsOn} onClick={() => setWritingSettings({ instrumentsOn: false })}>{t('reorgOff')}</button>
-              <button type="button" data-toggle="on" aria-pressed={settings.instrumentsOn} onClick={() => setWritingSettings({ instrumentsOn: true })}>{t('reorgOn')}</button>
-            </span>
+            <AppSwitch name="progressBars" label={t('reorgProgressBars')} labelClass="wz-reorg-default-label" on={settings.instrumentsOn} onPick={(on) => setWritingSettings({ instrumentsOn: on })} />
           </div>
         )}
       </section>
