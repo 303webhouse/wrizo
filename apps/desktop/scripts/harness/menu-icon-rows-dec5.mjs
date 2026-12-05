@@ -11,6 +11,8 @@
 //   H1  every swatch in the rail's menu and the Section's menu wears a hairline in the menu's text colour
 //   Q1  a Sources row's menu draws the same line of seven swatches, no "Colour: ..." line, and pressing one stores that colour
 //   F1  the Structure fold's moves are the same named marks on one line; pressing Move up there moves the Section back
+//   W1  (Fable, Dec 5, 1:27 pm) in Flux a swatch says its colour without the pop-up: its stripe is half of it or more (it was a thin edge, and the last three could not be told apart)
+//   A1  (Fable, Dec 5, 1:27 pm) a menu's swatch is a menuitemradio: it says aria-checked alone, no aria-pressed, and the one worn still wears its ring
 // Run (from apps/desktop): node scripts/harness/menu-icon-rows-dec5.mjs
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
@@ -83,6 +85,19 @@ for (const theme of ['plateau', 'flux', 'machina']) {
     ok(`R2 [${theme}] the swatch names itself over the menu, and pressing it stores its slot`, !!t1 && t1.over && t1.text === sw[3]?.name && picked && s1.color === 'c' && s1.text === 'Beats', { t1, picked, s1 });
     await press(`${ROW} [data-row-more="mi-b"]`);
     const sw2 = await line('.wz-ctx .wz-ctx-picks .wz-ctx-pick');
+    const ring = await ev("[...document.querySelectorAll('.wz-ctx .wz-ctx-picks .wz-ctx-pick')].map((b) => { const s = getComputedStyle(b); return { id: b.getAttribute('data-ctx-pick'), checked: b.getAttribute('aria-checked'), pressed: b.hasAttribute('aria-pressed'), ringed: s.outlineStyle !== 'none' && s.outlineWidth === '2px' }; })");
+    ok(`A1 [${theme}] a swatch says aria-checked alone, and the one worn wears its ring`, ring.length === 7 && ring.every((b) => !b.pressed && b.checked !== null && b.ringed === (b.id === 'c')), ring);
+    if (theme === 'flux') {
+      const STRIPES = "[...document.querySelectorAll('.wz-ctx .wz-ctx-pick[data-colour]')].map((b) => { const s = getComputedStyle(b); return { stripe: parseFloat(s.borderLeftWidth), w: b.getBoundingClientRect().width, colour: s.borderLeftColor }; })";
+      const says = (l) => l.length === 6 && l.every((b) => b.stripe >= b.w / 2 - 0.5) && new Set(l.map((b) => b.colour)).size === 6;
+      const stripes = await ev(STRIPES);
+      await shot('swatches');
+      ok(`W1 [${theme}] each colour swatch's stripe is half of it or more, six colours apart`, says(stripes), stripes);
+      await ev("document.querySelectorAll('.wz-ctx .wz-ctx-pick[data-colour]').forEach((b) => b.style.setProperty('border-left-width', '3px', 'important')); null");
+      const thin = await ev(STRIPES);
+      await ev("document.querySelectorAll('.wz-ctx .wz-ctx-pick[data-colour]').forEach((b) => b.style.removeProperty('border-left-width')); null");
+      ok(`W1 (mutant) [${theme}] the thin edge put back is caught`, thin.length === 6 && !says(thin), thin);
+    }
     const off = await press('.wz-ctx [data-ctx-pick="none"]');
     const s2 = await color();
     ok(`R3 [${theme}] the worn swatch is the one marked, and "no colour" removes it`, sw2.map((b) => b.checked).join() === 'false,false,false,true,false,false,false' && off && s2.color === null, { sw2, off, s2 });
