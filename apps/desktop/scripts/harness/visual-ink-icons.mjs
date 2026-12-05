@@ -160,9 +160,9 @@ await withHarness(async (app) => {
   const themes = [];
   for (const theme of ['flux', 'machina', 'plateau']) {
     await app.goto('/');
-    // Arbor's room is chosen, never left to the hour (the room pin, arbor2/flag.ts)
-    if (theme === 'plateau') await app.evalJs("history.replaceState(null, '', '/?arbor2room=day#/'); null");
     await sleep(600);
+    // Arbor's room is chosen, never left to the hour: the room pin (arbor2/flag.ts) is read as the app loads with Arbor on
+    if (theme === 'plateau') { await app.evalJs("window.wrizoTheme.set('plateau'); history.replaceState(null, '', '/?arbor2room=day#/'); null"); await sleep(600); await app.reload(); await sleep(1500); }
     await openBoard(theme);
     await studioRow(panel, 'shapes');
     const seen = await look(shapes);
