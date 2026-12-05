@@ -35,7 +35,7 @@ try {
       await sleep(500);
       await ev(`(() => { localStorage.setItem('wrizo-mode-page-${id}', 'journal'); history.replaceState(null, '', '/#/page/${id}'); })()`);
     };
-    const stored = (id) => ev(`(JSON.parse(localStorage.getItem('writer-studio-journal') || '[]').find((e) => e.id === '${id}') || {}).text || ''`);
+    const stored = (id) => ev(`(JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => e.id === '${id}') || {}).text || ''`);
     const runs = () => ev("[...document.querySelectorAll('.forward-only-editor .fo-run')].map((e) => e.innerHTML).join('')");
     const type = async (s) => { for (const ch of s) { await app.typeKeys(ch); await sleep(15); } };
 
