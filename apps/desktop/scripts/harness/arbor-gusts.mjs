@@ -69,23 +69,38 @@ await withHarness(async (app) => {
   // SUCCESSOR G1b: every leaf that RUNS shares one gust clock - the room's 115 all running, and every running leaf (the room's, and the page's if
   // they run) within 20 ms of one phase; mutant M1b (the old stagger) below
   const pc = await app.evalJs(PAGECOPY); console.log('INFO PAGE-COPY ' + J(pc));
-  const b1 = liveSum(await read());
-  ok(`G1b ONE GUST CLOCK (the leaves that run): the room's ${b1.roomRunning} of ${b1.room} running, ${b1.live} running in all (page ${b1.pageRunning}), the breeze ${J(b1.durs)} ms; phase spread ${b1.spread} ms (<= 20)`, g1bOk(b1), J(b1));
+  // PARKED 2026-12-04 (SUPERSEDED - Fable, Dec 4: "the leaves' animation runs only for its 1.4 s shiver in each 16 s and is at rest between"; a leaf has no animation between gusts, and in one it is 1.4 s, one iteration). Original, verbatim:
+  // const b1 = liveSum(await read());
+  // ok(`G1b ONE GUST CLOCK (the leaves that run): the room's ${b1.roomRunning} of ${b1.room} running, ${b1.live} running in all (page ${b1.pageRunning}), the breeze ${J(b1.durs)} ms; phase spread ${b1.spread} ms (<= 20)`, g1bOk(b1), J(b1));
+  // SUCCESSOR G1c: the same one clock, read while a gust is on; mutant M1c below
+  const waitPhase1 = async (lo, hi) => { const t0 = Date.now(); while (Date.now() - t0 < 36000) { const L = await read(); const x = L[0]; if (x && x.state === 'running' && x.ph >= lo && x.ph <= hi) return L; await sleep(x && x.state === 'running' ? 8 : 80); } return null; };
+  const waitRest = async () => { const t0 = Date.now(); while (Date.now() - t0 < 36000) { const L = await read(); if (L.length && L.every((x) => !x.state)) return L; await sleep(80); } return null; };
+  const g1cOk = (s) => !!s && s.room === 115 && s.roomRunning === 115 && s.live >= 115 && s.durs.length === 1 && s.durs[0] === 1400 && s.spread != null && s.spread <= 20;
+  const g2cOk = (p, r) => !!p && !!r && p.live >= 115 && p.angMin > 3 && p.angMax - p.angMin <= 1 && r.live === 0 && Math.abs(r.angMin) < 0.05 && Math.abs(r.angMax) < 0.05;
+  const g1 = await waitPhase1(100, 900); const b1 = g1 ? liveSum(g1) : null;
+  ok(`G1c ONE GUST CLOCK (in a gust): the room's ${b1 && b1.roomRunning} of ${b1 && b1.room} running, ${b1 && b1.live} running in all (page ${b1 && b1.pageRunning}), the shiver ${b1 && J(b1.durs)} ms; phase spread ${b1 && b1.spread} ms (<= 20)`, g1cOk(b1), J(b1));
 
   // G2: wait for the gust's first peak, then for the still between gusts (phases read off the room's first leaf)
-  const waitPhase = async (lo, hi) => { for (let i = 0; i < 400; i += 1) { const L = await read(); const p = L[0] && L[0].ph; if (p != null && p >= lo && p <= hi) return L; await sleep(p != null && (p < lo - 300 || p > hi) ? 200 : 15); } return null; };
-  const peak = await waitPhase(230, 330);
-  const sp = peak ? summary(peak) : null;
-  const rest = await waitPhase(3000, 14000);
-  const sr = rest ? summary(rest) : null;
+  // PARKED 2026-12-04 (SUPERSEDED - Fable, Dec 4: "the leaves' animation runs only for its 1.4 s shiver in each 16 s and is at rest between"; a leaf has no animation between gusts, and in one it is 1.4 s, one iteration). Original, verbatim:
+  // const waitPhase = async (lo, hi) => { for (let i = 0; i < 400; i += 1) { const L = await read(); const p = L[0] && L[0].ph; if (p != null && p >= lo && p <= hi) return L; await sleep(p != null && (p < lo - 300 || p > hi) ? 200 : 15); } return null; };
+  // const peak = await waitPhase(230, 330);
+  // const sp = peak ? summary(peak) : null;
+  // const rest = await waitPhase(3000, 14000);
+  // const sr = rest ? summary(rest) : null;
+  const peak = await waitPhase1(230, 330);
+  const rest = await waitRest();
   // PARKED 2026-11-18 (SUPERSEDED - its premise is falsified: the page's live copy runs NO breeze at rest - on the staggered tree, Actions
   // 44356408066, 115 of 230 leaves ran and the page's 115 had no animation (durs [16000,null]) - so "230 running" and an angle over all 230 can
   // never hold; why the page copy is still is read below (INFO PAGE-COPY), not assumed). Original, verbatim:
   // ok(`G2 TOGETHER: at the gust's peak every leaf turned to one angle (${sp && Math.round(sp.angMin * 10) / 10}..${sp && Math.round(sp.angMax * 10) / 10} deg); between gusts all at rest (${sr && Math.round(sr.angMin * 10) / 10}..${sr && Math.round(sr.angMax * 10) / 10})`,
   //   !!sp && !!sr && sp.room + sp.page === 230 && sp.angMin > 3 && sp.angMax - sp.angMin <= 1 && Math.abs(sr.angMin) < 0.05 && Math.abs(sr.angMax) < 0.05, J({ sp, sr }));
   // SUCCESSOR G2b: the same reads over the leaves that run; mutant M2b (the old stagger at its peak) below
+  // PARKED 2026-12-04 (SUPERSEDED - Fable, Dec 4: "the leaves' animation runs only for its 1.4 s shiver in each 16 s and is at rest between"; a leaf has no animation between gusts, and in one it is 1.4 s, one iteration). Original, verbatim:
+  // const pb = peak ? liveSum(peak) : null, rb = rest ? liveSum(rest) : null;
+  // ok(`G2b TOGETHER (the leaves that run): at the gust's peak ${pb && pb.live} leaves turned to one angle (${pb && Math.round(pb.angMin * 10) / 10}..${pb && Math.round(pb.angMax * 10) / 10} deg); between gusts all at rest (${rb && Math.round(rb.angMin * 10) / 10}..${rb && Math.round(rb.angMax * 10) / 10})`, g2bOk(pb, rb), J({ pb, rb }));
+  // SUCCESSOR G2c: the same peak, and between gusts the leaves rest with no animation; mutant M2c below
   const pb = peak ? liveSum(peak) : null, rb = rest ? liveSum(rest) : null;
-  ok(`G2b TOGETHER (the leaves that run): at the gust's peak ${pb && pb.live} leaves turned to one angle (${pb && Math.round(pb.angMin * 10) / 10}..${pb && Math.round(pb.angMax * 10) / 10} deg); between gusts all at rest (${rb && Math.round(rb.angMin * 10) / 10}..${rb && Math.round(rb.angMax * 10) / 10})`, g2bOk(pb, rb), J({ pb, rb }));
+  ok(`G2c TOGETHER: at the gust's peak ${pb && pb.live} leaves turned to one angle (${pb && Math.round(pb.angMin * 10) / 10}..${pb && Math.round(pb.angMax * 10) / 10} deg); between gusts no leaf animates (${rb && rb.live}) and all are at rest (${rb && Math.round(rb.angMin * 10) / 10}..${rb && Math.round(rb.angMax * 10) / 10})`, g2cOk(pb, rb), J({ pb, rb }));
 
   // G3: a key on the page stops the breeze (the cut to the still picture)
   await app.evalJs("(() => { const e = document.querySelector('.forward-only-editor'); e.focus(); const r = document.createRange(); r.selectNodeContents(e); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return true; })()");
@@ -109,8 +124,12 @@ await withHarness(async (app) => {
   await sleep(1500); await app.key('Escape');
   const back = await waitSoft(app, "document.documentElement.getAttribute('data-wz-writing') !== 'true' && document.querySelector('.arbor2-pergola') && !document.querySelector('.arbor2-pergola').hasAttribute('data-live-off')", { label: 'the room back', timeout: 15000 });
   await sleep(1200);
-  const b4 = liveSum(await read());
-  ok(`G4b BACK AFTER THE PAUSE (Escape): the room returned (${back}); the room's ${b4.roomRunning} of ${b4.room} running, phase spread ${b4.spread} ms`, back && g1bOk(b4), J(b4));
+  // PARKED 2026-12-04 (SUPERSEDED - Fable, Dec 4: "the leaves' animation runs only for its 1.4 s shiver in each 16 s and is at rest between"; a leaf has no animation between gusts, and in one it is 1.4 s, one iteration). Original, verbatim:
+  // const b4 = liveSum(await read());
+  // ok(`G4b BACK AFTER THE PAUSE (Escape): the room returned (${back}); the room's ${b4.roomRunning} of ${b4.room} running, phase spread ${b4.spread} ms`, back && g1bOk(b4), J(b4));
+  // SUCCESSOR G4c: the room returns, and the next gust is on one clock
+  const g4 = await waitPhase1(100, 900); const b4 = g4 ? liveSum(g4) : null;
+  ok(`G4c BACK AFTER THE PAUSE (Escape): the room returned (${back}); in the next gust the room's ${b4 && b4.roomRunning} of ${b4 && b4.room} run, phase spread ${b4 && b4.spread} ms`, back && g1cOk(b4), J(b4));
 
   // M1: the old stagger - every leaf's delay back to the file's own; G1's read must go red
   const landed = await app.evalJs(`(() => { const D = ${J(FILE_DELAYS)}; let n = 0; for (const sel of ['.arbor2-pergola', '.arbor2-pagesh:not([data-bitmap])']) [...document.querySelectorAll(sel + ' .arbor2-live .wz-leaf')].forEach((g, i) => { if (D[i] != null) { g.style.animationDelay = D[i] + 's'; n += 1; } }); return n; })()`);
@@ -121,11 +140,19 @@ await withHarness(async (app) => {
   // never hold; why the page copy is still is read below (INFO PAGE-COPY), not assumed). Original, verbatim:
   // ok(`M1 (mutant): the file's staggered delays restored on ${landed} leaves (LANDED: ${m1.delays} distinct delays) - G1's read goes RED (spread ${m1.spread} ms)`, FILE_DELAYS.length === 115 && landed === 230 && m1.delays > 50 && !g1ok(m1), J(m1));
   // SUCCESSOR M1b: the same mutant, read by G1b; M2b: the stagger at the gust's first peak, read by G2b
-  const mb = liveSum(await read());
-  ok(`M1b (mutant): the file's staggered delays restored on ${landed} leaves (LANDED: ${mb.delays} distinct delays) - G1b's read goes RED (spread ${mb.spread} ms)`, FILE_DELAYS.length === 115 && landed === 230 && mb.delays > 50 && !g1bOk(mb), J(mb));
-  const mpk = await waitPhase(230, 330), mrs = await waitPhase(3000, 14000);
+  // PARKED 2026-12-04 (SUPERSEDED - Fable, Dec 4: "the leaves' animation runs only for its 1.4 s shiver in each 16 s and is at rest between"; a leaf has no animation between gusts, and in one it is 1.4 s, one iteration). Original, verbatim:
+  // const mb = liveSum(await read());
+  // ok(`M1b (mutant): the file's staggered delays restored on ${landed} leaves (LANDED: ${mb.delays} distinct delays) - G1b's read goes RED (spread ${mb.spread} ms)`, FILE_DELAYS.length === 115 && landed === 230 && mb.delays > 50 && !g1bOk(mb), J(mb));
+  // SUCCESSOR M1c: the same mutant, read by G1c in the next gust
+  const mpk = await waitPhase1(230, 330); const mb = mpk ? liveSum(mpk) : null;
+  ok(`M1c (mutant): the file's staggered delays restored on ${landed} leaves (LANDED: ${mb && mb.delays} distinct delays) - G1c's read goes RED (spread ${mb && mb.spread} ms)`, FILE_DELAYS.length === 115 && landed === 230 && !!mb && mb.delays > 50 && !g1cOk(mb), J(mb));
+  // PARKED 2026-12-04 (SUPERSEDED - Fable, Dec 4: "the leaves' animation runs only for its 1.4 s shiver in each 16 s and is at rest between"; a leaf has no animation between gusts, and in one it is 1.4 s, one iteration). Original, verbatim:
+  // const mpk = await waitPhase(230, 330), mrs = await waitPhase(3000, 14000);
+  // const mp = mpk ? liveSum(mpk) : null, mr = mrs ? liveSum(mrs) : null;
+  // ok(`M2b (mutant): the stagger at the first leaf's peak - angles ${mp && Math.round(mp.angMin * 10) / 10}..${mp && Math.round(mp.angMax * 10) / 10} deg - G2b's read goes RED`, !!mp && mp.delays > 50 && !g2bOk(mp, mr), J({ mp, mr }));
+  const mrs = await waitRest();
   const mp = mpk ? liveSum(mpk) : null, mr = mrs ? liveSum(mrs) : null;
-  ok(`M2b (mutant): the stagger at the first leaf's peak - angles ${mp && Math.round(mp.angMin * 10) / 10}..${mp && Math.round(mp.angMax * 10) / 10} deg - G2b's read goes RED`, !!mp && mp.delays > 50 && !g2bOk(mp, mr), J({ mp, mr }));
+  ok(`M2c (mutant): the stagger at the first leaf's peak - angles ${mp && Math.round(mp.angMin * 10) / 10}..${mp && Math.round(mp.angMax * 10) / 10} deg - G2c's read goes RED`, !!mp && mp.delays > 50 && !g2cOk(mp, mr), J({ mp, mr }));
   return checks;
 }, { label: 'arbor-gusts' });
 

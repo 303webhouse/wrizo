@@ -28,7 +28,10 @@ export function BoardOwnInk({ strokes, width, height }: { strokes: Stroke[]; wid
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, width, height);
     const dark = darkSheetInk(canvas);
-    for (const s of strokes) renderStroke(ctx, s, width, inkColor(), undefined, dark);
+    const paint = () => { for (const s of strokes) renderStroke(ctx, s, width, inkColor(), undefined, dark); };
+    paint();
+    // lettering painted before the page face arrived is painted once more
+    if (strokes.some((s) => s.letter) && document.fonts && document.fonts.status !== 'loaded') void document.fonts.ready.then(() => { ctx.clearRect(0, 0, width, height); paint(); });
   }, [strokes, width, height]);
   return <canvas ref={ref} aria-hidden="true" className="wz-board-own-ink" style={{ position: 'absolute', top: 0, left: 0, width, height, zIndex: 99999, pointerEvents: 'none' }} />;
 }

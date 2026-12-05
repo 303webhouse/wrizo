@@ -111,8 +111,15 @@ try { await withHarness(async (app) => {
   // ---- by day
   await openCard(DAY);
   const rest = await ev(SHADE);
-  ok('P0 (premise) Arbor in the day room (read back), the card\'s pop-up open and focused, and at rest the room\'s shade drawn with its live drawing in style work and its breeze running',
-    seeded && rest.theme === 'plateau' && rest.room2 === 'day' && rest.room === 'block' && rest.live === 'visible' && rest.breeze > 0 && (await ev("document.activeElement === document.querySelector('.board-popup-editor')")), rest);
+  // PARKED 2026-12-04 (SUPERSEDED - Fable, Dec 4: "the leaves' animation runs only for its 1.4 s shiver in each 16 s and is at rest between"; a leaf has no animation between gusts, and in one it is 1.4 s, one iteration). Original, verbatim:
+  // ok('P0 (premise) Arbor in the day room (read back), the card\'s pop-up open and focused, and at rest the room\'s shade drawn with its live drawing in style work and its breeze running',
+    // seeded && rest.theme === 'plateau' && rest.room2 === 'day' && rest.room === 'block' && rest.live === 'visible' && rest.breeze > 0 && (await ev("document.activeElement === document.querySelector('.board-popup-editor')")), rest);
+  // SUCCESSOR P0b: the same premise; the breeze is looked for in a gust, not at any moment
+  const until = async (want) => { const t0 = Date.now(); let s = await ev(SHADE); while (Date.now() - t0 < 18000 && !want(s)) { await sleep(60); s = await ev(SHADE); } return s; };
+  const blown = await until((s) => s.breeze > 0);
+  ok('P0b (premise) Arbor in the day room (read back), the card\'s pop-up open and focused, the room\'s shade drawn with its live drawing in style work, and its breeze comes with a gust',
+    seeded && rest.theme === 'plateau' && rest.room2 === 'day' && rest.room === 'block' && rest.live === 'visible' && blown.breeze > 0 && (await ev("document.activeElement === document.querySelector('.board-popup-editor')")), { rest, blown });
+  await until((s) => s.breeze === 0);   // her keys fall between gusts, as nearly all of hers do
   const day = await typeKeys(KEYS);
   const typing = await ev(SHADE);
   const c1 = typing.layers.length > 0 && typing.layers.every((l) => l.off === 'true' && l.live !== 'visible');
@@ -124,8 +131,13 @@ try { await withHarness(async (app) => {
   await sleep(1000);
   const left = await ev(SHADE);
   const gone = await ev("!document.querySelector('.board-popup-editor')");
-  ok('C4 she leaves the card (Escape closes the pop-up) and within a second the room\'s live drawing is back (no data-live-off, content-visibility visible) with its breeze running',
-    gone && left.layers.length > 0 && left.layers.every((l) => l.off !== 'true') && left.live === 'visible' && left.breeze > 0, { gone, left });
+  // PARKED 2026-12-04 (SUPERSEDED - Fable, Dec 4: "the leaves' animation runs only for its 1.4 s shiver in each 16 s and is at rest between"; a leaf has no animation between gusts, and in one it is 1.4 s, one iteration). Original, verbatim:
+  // ok('C4 she leaves the card (Escape closes the pop-up) and within a second the room\'s live drawing is back (no data-live-off, content-visibility visible) with its breeze running',
+    // gone && left.layers.length > 0 && left.layers.every((l) => l.off !== 'true') && left.live === 'visible' && left.breeze > 0, { gone, left });
+  // SUCCESSOR C4b
+  const back = await until((s) => s.breeze > 0);
+  ok('C4b she leaves the card (Escape closes the pop-up) and within a second the room\'s live drawing is back (no data-live-off, content-visibility visible), and its breeze runs at the next gust',
+    gone && left.layers.length > 0 && left.layers.every((l) => l.off !== 'true') && left.live === 'visible' && back.breeze > 0, { gone, left, back });
 
   // ---- by night, the same keys (the floor, information)
   await openCard(NIGHT);
