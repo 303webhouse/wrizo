@@ -32,7 +32,6 @@ export function useBoardTakes({ id, off, setBoxes, boxesRef, lastSavedRef }: {
         from = prev;
         to = fresh.length ? [...prev, ...fresh] : prev;
         // nothing of hers was waiting to be saved, so taking what is already stored owes no save
-        if (lastSavedRef.current === prev) lastSavedRef.current = to;
         return to;
       });
     };
