@@ -49,4 +49,16 @@ for (const [when, scheme] of [['day', 'light'], ['night', 'dark']]) {
   }
 }
 
+// the place list inside a Doc with no Board: its Back, at rest and with its pop-up (Fable, Dec 4, 10:41 pm)
+const pick = async (app) => {
+  await app.waitFor("typeof window.wrizoCreateProject === 'function'", { label: 'the seams', timeout: 20000 });
+  await app.evalJs("(() => { const p = window.wrizoCreateProject('The Mill', 'fiction'); window.wrizoCreateJournalPage({ id: 'ic-page', text: 'Chapter One', createdAt: '2026-04-05T00:00:00.000Z', source: 'page', origin: 'project', projectId: p.id, orderIndex: 0 }); window.wrizoFlushNow(); return true; })()");
+  await phone(app, '/desk', 'light');
+  await press(app, '.mc-plus');
+  await press(app, '[data-change]');
+  if (!(await app.evalJs("!!document.querySelector('.mc-pick-back')"))) await press(app, '[data-place-doc]');
+};
+screens['pick-day'] = pick;
+screens['tip-back-day'] = async (app) => { await pick(app); await tabTo(app, '.mc-pick-back'); };
+
 export default screens;
