@@ -305,10 +305,16 @@ await withHarness(async (app) => {
   // SUPERSEDED (Dec 1: her first Page is pinned for her once (Nick, Nov 30; Fable, 5:07 pm), so the rail holds a Page pin beside her Project pins): the original's first two lines, verbatim (its other lines stand unchanged below):
   //   ok('S1 [successor]: switch on in Machina - the rail sits in the strip\'s own track (the place block is gone) and reads where · PAGES, PROJECTS, BOARDS, JOURNAL, SHELF, TRASH · THEMES, SETTINGS, every word from the lexicon',
   //     !!shell && shell.inStrip && !shell.placeBlock && JSON.stringify(shell.groups) === JSON.stringify(['where', 'doors', 'foot'])
-  ok('S1 [successor 2]: switch on in Machina - the rail sits in the strip\'s own track (the place block is gone) and reads where · her first Page\'s pin · PAGES, PROJECTS, BOARDS, JOURNAL, SHELF, TRASH · THEMES, SETTINGS, every word from the lexicon',
+  // PARKED (Nick, Dec 4: the rail reads Projects, Pages, Boards, a break, Journal, Shelf, Trash in every theme; Fable, 7:42 pm). The lines, verbatim:
+  //  ok('S1 [successor 2]: switch on in Machina - the rail sits in the strip\'s own track (the place block is gone) and reads where · her first Page\'s pin · PAGES, PROJECTS, BOARDS, JOURNAL, SHELF, TRASH · THEMES, SETTINGS, every word from the lexicon',
+  //  !!shell && shell.inStrip && !shell.placeBlock && JSON.stringify(shell.groups) === JSON.stringify(['where', 'pins', 'doors', 'foot'])
+  //  && JSON.stringify(shell.doors) === JSON.stringify([['reorg-docs', shell.words.docs], ['reorg-projects', shell.words.projects], ['plan', words30.boards], ['journal', words30.journal], ['reorg-unfiled', shell.words.unfiled], ['trash', words30.trash]])
+  //  && JSON.stringify(shell.doors.map((d) => d[1])) === JSON.stringify(['Pages', 'Projects', 'Boards', 'Journal', 'Shelf', 'Trash'])
+  //  && JSON.stringify(shell.foot) === JSON.stringify([['theme', shell.words.theme], ['settings', shell.words.settings]]), JSON.stringify({ shell, words30 }));
+  ok('S1 [successor 3]: switch on in Machina - the rail sits in the strip\'s own track (the place block is gone) and reads where · her first Page\'s pin · PROJECTS, PAGES, BOARDS, JOURNAL, SHELF, TRASH · THEMES, SETTINGS, every word from the lexicon',
     !!shell && shell.inStrip && !shell.placeBlock && JSON.stringify(shell.groups) === JSON.stringify(['where', 'pins', 'doors', 'foot'])
-    && JSON.stringify(shell.doors) === JSON.stringify([['reorg-docs', shell.words.docs], ['reorg-projects', shell.words.projects], ['plan', words30.boards], ['journal', words30.journal], ['reorg-unfiled', shell.words.unfiled], ['trash', words30.trash]])
-    && JSON.stringify(shell.doors.map((d) => d[1])) === JSON.stringify(['Pages', 'Projects', 'Boards', 'Journal', 'Shelf', 'Trash'])
+    && JSON.stringify(shell.doors) === JSON.stringify([['reorg-projects', shell.words.projects], ['reorg-docs', shell.words.docs], ['plan', words30.boards], ['journal', words30.journal], ['reorg-unfiled', shell.words.unfiled], ['trash', words30.trash]])
+    && JSON.stringify(shell.doors.map((d) => d[1])) === JSON.stringify(['Projects', 'Pages', 'Boards', 'Journal', 'Shelf', 'Trash'])
     && JSON.stringify(shell.foot) === JSON.stringify([['theme', shell.words.theme], ['settings', shell.words.settings]]), JSON.stringify({ shell, words30 }));
   const letters = (n) => { const w = n.trim().split(/\s+/); return (w.length > 1 ? w[0][0] + w[1][0] : w[0].slice(0, 2)).toUpperCase(); };
   ok('S2: where she is = the open page\'s Project (Top Drawer, by Machina\'s root word): its two letters, marked as the location',
