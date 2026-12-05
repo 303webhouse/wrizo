@@ -10,6 +10,7 @@
 //   A3  Comic Pages from the Boards tab: asks, and Four makes four page Sheets with no grey line
 //   A4  Map from the Boards tab: the new Board is saved with its five strokes and its one card, both
 //   N1  the new-project door's deck picker offers no Visual preset
+// PRESETS successors (Dec 4; Fable, 5:05 pm): the picker stands as doors, so P1 to P4, A1 and N1 reach the four through the Visual door; the former lines are kept (//>). Arbor is read in both of its rooms, each chosen here and read back.
 //   P0  every press above was one a pointer could make
 // VERIFY: the verdict line at the foot (VISUAL-PRESET-ROWS VERIFY).
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/visual-preset-rows.mjs
@@ -26,7 +27,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const run = (app, js) => app.evalJs(`(async () => { ${js} })()`);
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
-const THEMES = ['plateau', 'flux', 'machina'];
+//>const THEMES = ['plateau', 'flux', 'machina'];
+const LOOKS = [['plateau', 'night'], ['plateau', 'day'], ['flux', null], ['machina', null]];
 const IDS = ['visual-thumbnail', 'visual-comic', 'visual-storyboard', 'visual-map'];
 const NAMES = ['Thumbnail Sheet', 'Comic Pages', 'Storyboard', 'Map'];
 const MAKES = ['Small page Sheets, eight to a row, each with a note.', 'Full-size page Sheets, four to a row, ready for panels.', 'Twelve 16:9 frames, each with a note.', 'An open Board with a compass and a scale bar.'];
@@ -49,6 +51,8 @@ await withHarness(async (app) => {
 
   const wait = async (js, ms = 8000) => { try { await app.waitFor(js, { label: js.slice(0, 60), timeout: ms }); return true; } catch { return false; } };
   const worn = () => run(app, "return document.documentElement.getAttribute('data-theme');");
+  const roomIs = () => run(app, "return document.documentElement.getAttribute('data-arbor2-room');");
+  const choose = async (room) => { if (!room) return; await run(app, `document.documentElement.setAttribute('data-room', ${JSON.stringify(room === 'day' ? 'light' : 'dark')});`); await sleep(500); };
   const go = async (theme, hash, ready) => {
     await run(app, `window.wrizoTheme.set(${JSON.stringify(theme)}); location.hash = '#/';`);
     await sleep(500);
@@ -82,12 +86,35 @@ await withHarness(async (app) => {
       });`);
   };
   const rowsGood = (g) => !!g && g.group && g.heading === 'Visual' && g.last && same(g.rows.map((r) => r.id), IDS) && same(g.rows.map((r) => r.name), NAMES) && same(g.rows.map((r) => r.makes), MAKES) && g.rows.every((r) => r.row && r.q);
-  const note = () => run(app, `const n = document.querySelector('[data-visual-group] [role=note]'); if (!n) return null;
+  //>const note = () => run(app, `const n = document.querySelector('[data-visual-group] [role=note]'); if (!n) return null;
+  const note = (root = '[data-visual-group]') => run(app, `const n = document.querySelector('${root} [role=note]'); if (!n) return null;
     const b = n.getBoundingClientRect(); const hit = document.elementFromPoint(b.left + b.width / 2, b.top + Math.min(b.height / 2, 40));
     return { parts: Object.fromEntries([...n.querySelectorAll('[data-note-part]')].map((e) => [e.getAttribute('data-note-part'), e.textContent])),
       inside: b.width > 100 && b.left >= 0 && b.top >= 0 && b.right <= innerWidth + 1 && b.bottom <= innerHeight + 1, top: !!hit && n.contains(hit) };`);
   const noteGood = (n) => !!n && n.inside && n.top && n.parts.line === COMIC_LINE && n.parts.must === COMIC_MUST;
-  const qOf = (id) => `[data-visual-group] [data-preset-note="${id}"] .wz-drawer-note-btn`;
+  //>const qOf = (id) => `[data-visual-group] [data-preset-note="${id}"] .wz-drawer-note-btn`;
+  const qOf = (id, root = '[data-visual-group]') => `${root} [data-preset-note="${id}"] .wz-drawer-note-btn`;
+  const PICKER = '.deck-wizard-dialog';
+  const picker = () => run(app, `const d = document.querySelector('.deck-wizard-dialog'); if (!d) return null;
+    const onTop = (e) => { if (!e) return false; e.scrollIntoView({ block: 'nearest' }); const b = e.getBoundingClientRect(); const hit = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return b.width > 0 && b.height > 0 && !!hit && (hit === e || e.contains(hit)); };
+    const door = d.querySelector('[data-door="visual"]');
+    const rows = [...d.querySelectorAll('[data-visual-id]')].map((b) => { const id = b.getAttribute('data-visual-id'); return { id,
+      name: (b.querySelector('.wz-visual-name')?.textContent || '').trim(), makes: (b.querySelector('.wz-visual-makes')?.textContent || '').trim(),
+      row: onTop(b), q: onTop(d.querySelector('[data-preset-note="' + id + '"] .wz-drawer-note-btn')) }; });
+    return { doors: [...d.querySelectorAll('[data-door]')].map((e) => e.getAttribute('data-door')), word: (door?.querySelector('.wz-door-word')?.textContent || '').trim(), open: door?.getAttribute('aria-expanded'), rows, decks: d.querySelectorAll('[data-deck-id]').length };`);
+  const pickerGood = (p) => !!p && p.word === 'Visual' && p.open === 'true' && p.doors.indexOf('visual') === p.doors.length - 2 && p.doors[p.doors.length - 1] === 'guide' && p.decks === 0
+    && same(p.rows.map((r) => r.id), IDS) && same(p.rows.map((r) => r.name), NAMES) && same(p.rows.map((r) => r.makes), MAKES) && p.rows.every((r) => r.row && r.q);
+  // on a card the "?" stands beside it, so its ground is the card's
+  const pickerMarks = async () => {
+    await app.mouseMove(40, 750);
+    await sleep(500);
+    return run(app, `const rgb = (v) => { const n = (v.match(/-?[0-9.]+(e-?[0-9]+)?/g) || []).map(Number); return v.startsWith('color(') ? n.slice(0, 3).map((c) => c * 255).concat(n.slice(3)) : n; };
+      const lum = (c) => c.slice(0, 3).map((v) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }).reduce((m, v, i) => m + v * [0.2126, 0.7152, 0.0722][i], 0);
+      return [...document.querySelectorAll('.deck-wizard-dialog .wz-visual-row .wz-drawer-note-btn')].map((b) => {
+        const back = rgb(getComputedStyle(b.closest('.wz-visual-row').querySelector('.wz-bp-card')).backgroundColor); const fore = rgb(getComputedStyle(b).color);
+        return Math.round(((Math.max(lum(fore), lum(back)) + 0.05) / (Math.min(lum(fore), lum(back)) + 0.05)) * 100) / 100;
+      });`);
+  };
   const stored = () => run(app, "await new Promise((r) => setTimeout(r, 2400)); if (window.wrizoFlushNow) window.wrizoFlushNow(); return JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').filter((e) => e.pageType === 'board').map((e) => ({ id: e.id, boxes: (e.boxes || []).filter((b) => !b.deletedAt && !b.purgedAt), strokes: e.strokes || [] }));");
   const cardsOf = (e) => (e ? e.boxes.filter((b) => b.kind === 'text' && !b.sheet) : []);
   const sheetsOf = (e) => (e ? e.boxes.filter((b) => b.sheet) : []);
@@ -95,23 +122,47 @@ await withHarness(async (app) => {
   const canvas = () => run(app, "return !!document.querySelector('.board-canvas') && !document.querySelector('[data-walk]');");
 
   // ---- the picker ----
-  for (const theme of THEMES) {
-    await go(theme, '#/page/new?kind=board&deck=library', '.deck-wizard-dialog');
+  // PARKED (PRESETS-B, Dec 4: doors, not a list). The former loop, verbatim:
+  //>for (const theme of THEMES) {
+  //>await go(theme, '#/page/new?kind=board&deck=library', '.deck-wizard-dialog');
+  //>const w = await worn();
+  //>const g = await group('.deck-wizard-dialog', '.forms-kicker, .deck-wizard-room-heading');
+  //>ok(`P1 [${theme}] the picker ends with "Visual": four rows, each with its name and "It Makes", each reachable`, w === theme && rowsGood(g), { worn: w, g });
+  //>const ratios = await marks();
+  //>ok(`P4 [${theme}] each row's "?" at rest reads 4.5:1 or better on the picker's card`, w === theme && ratios.length === 4 && ratios.every((r) => r >= 4.5), { worn: w, ratios });
+  //>await press(qOf('visual-comic'));
+  //>const n = await note();
+  //>await escape();
+  //>const after = await run(app, "return { note: !!document.querySelector('[data-visual-group] [role=note]'), dialog: !!document.querySelector('.deck-wizard-dialog [data-visual-group]') };");
+  //>ok(`P2 [${theme}] a row's "?" shows its note inside the window and on top; Escape shuts the note only`, w === theme && noteGood(n) && !after.note && after.dialog, { n, after });
+  //>await press('[data-visual-group] [data-visual-id="visual-thumbnail"]');
+  //>const q = await run(app, "return { q: (document.querySelector('.deck-wizard-question')?.textContent || '').trim(), options: [...document.querySelectorAll('.deck-wizard-option-btn')].map((b) => b.textContent.trim()) };");
+  //>await press('.deck-wizard-back');
+  //>const back = await run(app, "return !!document.querySelector('.deck-wizard-dialog [data-visual-group]');");
+  //>ok(`P3 [${theme}] Thumbnail Sheet asks "How many pages?" Eight / Sixteen / Twenty-four, and Back returns`, q.q === 'How many pages?' && same(q.options, ['Eight', 'Sixteen', 'Twenty-four']) && back, { q, back });
+  //>await press('.deck-wizard-close');
+  //>}
+  for (const [theme, room] of LOOKS) {
+    const tag = room ? `${theme}, ${room}` : theme;
+    await go(theme, '#/page/new?kind=board&deck=library', PICKER);
+    await choose(room);
     const w = await worn();
-    const g = await group('.deck-wizard-dialog', '.forms-kicker, .deck-wizard-room-heading');
-    ok(`P1 [${theme}] the picker ends with "Visual": four rows, each with its name and "It Makes", each reachable`, w === theme && rowsGood(g), { worn: w, g });
-    const ratios = await marks();
-    ok(`P4 [${theme}] each row's "?" at rest reads 4.5:1 or better on the picker's card`, w === theme && ratios.length === 4 && ratios.every((r) => r >= 4.5), { worn: w, ratios });
-    await press(qOf('visual-comic'));
-    const n = await note();
+    const dressed = w === theme && (!room || await roomIs() === room);
+    await press(`${PICKER} [data-door="visual"]`, 700);
+    const p = await picker();
+    ok(`P1 [${tag}] [PRESETS successor] the Visual door stands before the Guide and opens the four presets, each with its name and "It Makes", each reachable`, dressed && pickerGood(p), { worn: w, p });
+    const ratios = await pickerMarks();
+    ok(`P4 [${tag}] [PRESETS successor] each "?" at rest reads 4.5:1 or better on its card`, dressed && ratios.length === 4 && ratios.every((r) => r >= 4.5), { worn: w, ratios });
+    await press(qOf('visual-comic', PICKER));
+    const n = await note(PICKER);
     await escape();
-    const after = await run(app, "return { note: !!document.querySelector('[data-visual-group] [role=note]'), dialog: !!document.querySelector('.deck-wizard-dialog [data-visual-group]') };");
-    ok(`P2 [${theme}] a row's "?" shows its note inside the window and on top; Escape shuts the note only`, w === theme && noteGood(n) && !after.note && after.dialog, { n, after });
-    await press('[data-visual-group] [data-visual-id="visual-thumbnail"]');
+    const after = await run(app, "return { note: !!document.querySelector('.deck-wizard-dialog [role=note]'), dialog: !!document.querySelector('.deck-wizard-dialog [data-visual-id]') };");
+    ok(`P2 [${tag}] a preset's "?" shows its note inside the window and on top; Escape shuts the note only`, dressed && noteGood(n) && !after.note && after.dialog, { n, after });
+    await press(`${PICKER} [data-visual-id="visual-thumbnail"]`);
     const q = await run(app, "return { q: (document.querySelector('.deck-wizard-question')?.textContent || '').trim(), options: [...document.querySelectorAll('.deck-wizard-option-btn')].map((b) => b.textContent.trim()) };");
     await press('.deck-wizard-back');
-    const back = await run(app, "return !!document.querySelector('.deck-wizard-dialog [data-visual-group]');");
-    ok(`P3 [${theme}] Thumbnail Sheet asks "How many pages?" Eight / Sixteen / Twenty-four, and Back returns`, q.q === 'How many pages?' && same(q.options, ['Eight', 'Sixteen', 'Twenty-four']) && back, { q, back });
+    const back = await run(app, "return !!document.querySelector('.deck-wizard-dialog [data-visual-id]');");
+    ok(`P3 [${tag}] Thumbnail Sheet asks "How many pages?" Eight / Sixteen / Twenty-four, and Back returns`, dressed && q.q === 'How many pages?' && same(q.options, ['Eight', 'Sixteen', 'Twenty-four']) && back, { q, back });
     await press('.deck-wizard-close');
   }
 
@@ -124,15 +175,19 @@ await withHarness(async (app) => {
   const pressRow = async (id) => { const had = (await stored()).map((e) => e.id); await press(`.wz-sections [data-visual-id="${id}"]`, 1800); return had; };
   const born = async (had) => (await stored()).filter((e) => !had.includes(e.id));
 
-  for (const theme of THEMES) {
+  //>for (const theme of THEMES) {
+  for (const [theme, room] of LOOKS) {
+    const tag = room ? `${theme}, ${room}` : theme;
     await popout(theme);
+    await choose(room);
     const w = await worn();
+    const dressed = w === theme && (!room || await roomIs() === room);
     const g = await group('.wz-sections[data-kind=boards]', '.wz-sections-heading');
     const hash = await run(app, 'return location.hash;');
     await press(qOf('visual-comic'));
     const n = await note();
     const still = await run(app, 'return location.hash;');
-    ok(`B1 [${theme}] the Boards tab's Presets end with "Visual": four rows with "It Makes" and "?"; the "?" shows on top and goes nowhere`, w === theme && rowsGood(g) && noteGood(n) && still === hash, { worn: w, g, n, hash, still });
+    ok(`B1 [${tag}] the Boards tab's Presets end with "Visual": four rows with "It Makes" and "?"; the "?" shows on top and goes nowhere`, dressed && rowsGood(g) && noteGood(n) && still === hash, { worn: w, g, n, hash, still });
     await escape();
   }
 
@@ -140,9 +195,11 @@ await withHarness(async (app) => {
   await go('machina', '#/page/vr-used', '.board-canvas');
   const before = (await stored()).find((e) => e.id === 'vr-used');
   await press('.wz-sliver-grip', 900);
-  const door = await run(app, "const b = [...document.querySelectorAll('.wz-sliver-item-btn')].find((x) => x.textContent.trim() === 'From a deck…'); if (b) b.setAttribute('data-vp-door', ''); return !!b;");
+  const door = await run(app, "const b = [...document.querySelectorAll('.wz-sliver-item-btn')].find((x) => /^From a (deck|Preset)…$/.test(x.textContent.trim())); if (b) b.setAttribute('data-vp-door', ''); return !!b;");
   await press('[data-vp-door]', 900);
-  await press('[data-visual-group] [data-visual-id="visual-thumbnail"]', 700);
+  //>await press('[data-visual-group] [data-visual-id="visual-thumbnail"]', 700);
+  await press(`${PICKER} [data-door="visual"]`, 700);
+  await press(`${PICKER} [data-visual-id="visual-thumbnail"]`, 700);
   await press('.deck-wizard-option-btn[data-option-id="16"]', 1500);
   const shown1 = await canvas();
   const used = (await stored()).find((e) => e.id === 'vr-used');
@@ -177,10 +234,15 @@ await withHarness(async (app) => {
 
   // ---- N1: the new-project door ----
   await go('machina', '#/project/new', 'input, button');
-  const opener = await run(app, "const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === 'Start from a deck…'); if (b) b.setAttribute('data-vp-new', ''); return !!b;");
+  // PARKED (PRESETS-B, Dec 4: the decks stand behind doors). The former lines, verbatim:
+  //>const opener = await run(app, "const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === 'Start from a deck…'); if (b) b.setAttribute('data-vp-new', ''); return !!b;");
+  //>await press('[data-vp-new]', 900);
+  //>const door2 = await run(app, "return { dialog: !!document.querySelector('.deck-wizard-dialog'), decks: document.querySelectorAll('.deck-wizard-dialog [data-deck-id]').length, visual: document.querySelectorAll('.deck-wizard-dialog [data-visual-id]').length };");
+  //>ok('N1 the new-project door offers its decks and no Visual preset', opener && door2.dialog && door2.decks >= 20 && door2.visual === 0, { opener, door2 });
+  const opener = await run(app, "const b = [...document.querySelectorAll('button')].find((x) => /^Start from a (deck|Preset)…$/.test(x.textContent.trim())); if (b) b.setAttribute('data-vp-new', ''); return !!b;");
   await press('[data-vp-new]', 900);
-  const door2 = await run(app, "return { dialog: !!document.querySelector('.deck-wizard-dialog'), decks: document.querySelectorAll('.deck-wizard-dialog [data-deck-id]').length, visual: document.querySelectorAll('.deck-wizard-dialog [data-visual-id]').length };");
-  ok('N1 the new-project door offers its decks and no Visual preset', opener && door2.dialog && door2.decks >= 20 && door2.visual === 0, { opener, door2 });
+  const door2 = await run(app, "const d = document.querySelector('.deck-wizard-dialog'); if (!d) return { dialog: false }; let decks = 0, visual = 0; const doors = [...d.querySelectorAll('[data-door]')].map((e) => e.getAttribute('data-door')); for (const id of doors) { d.querySelector('[data-door=' + id + ']').click(); await new Promise((r) => setTimeout(r, 300)); decks += d.querySelectorAll('[data-deck-id]').length; visual += d.querySelectorAll('[data-visual-id]').length; } return { dialog: true, doors, decks, visual };");
+  ok('N1 [PRESETS successor] the new-project door offers its decks behind its doors and no Visual preset', opener && door2.dialog && !door2.doors.includes('visual') && !door2.doors.includes('guide') && door2.decks >= 20 && door2.visual === 0, { opener, door2 });
 
   ok('P0 every press was one a pointer could make', unreached.length === 0, unreached.slice(0, 6));
 });
