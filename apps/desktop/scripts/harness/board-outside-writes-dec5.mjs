@@ -3,6 +3,8 @@
 //   U  from the rail's Unfiled, she files a Page onto the Board she is on:  U1 it shows at once;  U2 it is still stored after she adds a Card
 //   S  a card arrives for the open Board from elsewhere (the account's pull: a phone note):  S1 it shows;  S2 it is still stored after she adds a Card
 //      S3 taking it owes no save: the Board stays as the account sent it until she changes something
+//   C  a change made elsewhere to a Card it already holds (mend 1, Fable, Dec 5, 4:21 am):  C1 it shows;  C2 it is still stored after she adds a Card
+//   D  where both changed that Card, hers stands: she drags it and the change from elsewhere arrives before her save
 // Run (from apps/desktop): node scripts/harness/board-outside-writes-dec5.mjs
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
@@ -12,7 +14,7 @@ const J = (v) => JSON.stringify(v);
 let fails = 0, count = 0;
 const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'} ${name}${pass ? '' : ` :: ${J(got)}`}`); };
 
-for (const part of ['U', 'S']) {
+for (const part of ['U', 'S', 'C', 'D']) {
   try { await withHarness(async (app) => {
     const ev = (js) => app.evalJs(js);
     const press = async (find) => {
@@ -63,6 +65,35 @@ for (const part of ['U', 'S']) {
       const added = await addCard();
       const s2 = await stored();
       ok('U2 after she adds a Card, what was filed is still stored beside it', added && !!added1 && s2.some((b) => b.id === added1.id) && s2.length === 3, { added, s2 });
+    } else if (part === 'C' || part === 'D') {
+      await ev(`window.wrizoApplyRemoteBoard(${J(board)}); null`);
+      await ev("location.hash = '#/page/ow-b'");
+      await arrive();
+      const worn = await ev("document.documentElement.getAttribute('data-theme')");
+      const shown = () => ev("document.querySelector('.board-canvas .board-box[data-box-id=\\\"ow-have\\\"]')?.textContent.trim() ?? null");
+      const have = () => ev("(() => { const b = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'ow-b')?.boxes.find((x) => x.id === 'ow-have'); return b ? { text: b.text, x: Math.round(b.x * 1000), y: Math.round(b.y * 1000) } : null; })()");
+      const change = () => ev(`(() => { const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'ow-b');
+        const at = new Date(Date.now() + 60000).toISOString();
+        window.wrizoApplyRemoteBoard(Object.assign({}, e, { updatedAt: at, boxes: e.boxes.map((b) => b.id === 'ow-have' ? Object.assign({}, b, { text: 'Changed on the phone', updatedAt: at }) : b) })); return true; })()`);
+      if (part === 'C') {
+        await change();
+        await sleep(1500);
+        const v = await shown();
+        ok('C1 words changed elsewhere on a Card the open Board holds show on it', worn === 'machina' && /Changed on the phone/.test(v || ''), { worn, v, stored: await have() });
+        const added = await addCard();
+        const h = await have();
+        ok('C2 after she adds a Card, the words changed elsewhere are still stored', added && h?.text === 'Changed on the phone', { added, h });
+      } else {
+        const was = await have();
+        const p = await ev("(() => { const el = document.querySelector('.board-canvas .board-box[data-box-id=\\\"ow-have\\\"]'); if (!el) return null; const r = el.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; const h = document.elementFromPoint(x, y); return h && el.contains(h) ? { x, y } : null; })()");
+        if (p) { await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await app.mouseMove(p.x - 90, p.y + 80); await app.mouseMove(p.x - 180, p.y + 160); await app.mouseUp(p.x - 180, p.y + 160); }
+        await sleep(150);
+        const unsaved = await have();
+        await change();
+        await sleep(3500);
+        const h = await have(), v = await shown();
+        ok('D where she has moved the Card and not yet saved, hers stands: her place and her words', !!p && !!was && !!h && unsaved?.x === was.x && h.x !== was.x && h.text === 'Alpha' && /Alpha/.test(v || ''), { was, unsaved, h, v });
+      }
     } else {
       // the Board comes from the account, so it is a clean one here; then the phone's note arrives on it by the same pull
       await ev(`window.wrizoApplyRemoteBoard(${J(board)}); null`);
