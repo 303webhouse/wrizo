@@ -29,8 +29,14 @@ export const TAKE = {
   anim: { css: 'html *, html *::before, html *::after{ animation:none !important; transition:none !important; }', js: "document.getAnimations().forEach((a) => a.cancel()); null", read: "String(document.getAnimations().filter((a) => a.playState === 'running').length)", gone: ['0'] },
   shadows: { css: 'html *, html *::before, html *::after{ text-shadow:none !important; box-shadow:none !important; filter:none !important; backdrop-filter:none !important; mix-blend-mode:normal !important; }', read: st('.flux-block-caret', 'boxShadow'), gone: ['none', 'absent'] },
   around: { css: 'html :is(.desk-rail, .chrome-top, .desk-frame-strip, .desk-frame-corkboard, .desk-frame-meter, .theme-fx-layer, .flux3-room-ground, .flux3-burst, .flux3-pop, .flux3-leave-x, .flux3-prompt-btn, .flux3-exit-line, .flux3-nudge){ display:none !important; }', read: st('.desk-rail', 'display'), gone: ['none', 'absent'] },
+  signal: { css: 'html .flux3-compile{ display:none !important; }', read: st('.flux3-compile', 'display'), gone: ['none', 'absent'] },
+  overlays: { css: 'html :is(.flux3-burst, .flux3-pop, .flux3-exit-line, .flux3-nudge, .flux3-leave-x, .flux3-prompt-btn){ display:none !important; }', read: st('.flux3-burst', 'display'), gone: ['none', 'absent'] },
   allcss: { css: 'html .flux3-corridor{ display:none !important; }', js: "document.documentElement.removeAttribute('data-flux3-jacked'); null", read: "String(document.documentElement.hasAttribute('data-flux3-jacked'))", gone: ['false'] },
 };
+
+// BARE WIRE IN (Fable, Dec 5, 1:23 am): everything Wire In adds, taken away at once: the corridor, the band mask, the zoom, the dim ink and its clip, the signal blocks, the block cursor, the burst edge and quiet words, and any shadow, filter or blend
+export const BARE = ['corridor', 'band', 'zoom', 'gradient', 'clip', 'signal', 'caret', 'overlays', 'shadows'];
+export const bareBut = (...back) => BARE.filter((k) => !back.includes(k));
 
 export async function measure(name, VARIANTS) {
   const { withHarness } = await import('../../runtime-verify.mjs');
