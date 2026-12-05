@@ -4932,3 +4932,11 @@ Evidence: `docs/evidence/box-logs/arbor-turn4-82f4bed2/` (the turn log with the 
 **Box (Nick's PC), FIX's probes:** Draft 12 ms a key, Wire In with everything it adds taken away 12 ms. The corridor alone costs about 13 ms; with it running the other effects add about 1 ms.
 **Open:** "Copy to a board..." aimed at the open Board still does not show (POLISH, mend waiting to be named). `CONTACT_EMAIL` is not set in Railway (Nick types it).
 **Not tried:** by Nick on the live site. Evidence: `docs/evidence/box-logs/deploy-train-l51-a3eb56d73/`, `docs/evidence/pair-l51/`, `docs/evidence/box-turn-l51-stw/`, `box-turn-wirein-f/` to `-i/`.
+
+## (373) TRAIN L51a IS LIVE: `git 9a63c488e (train-l51a-1) · railway a040ae69-662f-49b2-a97c-e21d8965b95c`, bundle `index-pE3BYdCz`, smoke PASS 6/6, served files identical to the tested build — 2026-12-05T11:26Z / Dec 5, 4:25 am MT (chat 1)
+
+**Healthz + bundle + smoke for Fable:** healthz 200; live bundle `index-pE3BYdCz`; 474 served files against the build, 0 differ; `smoke-login.mjs` PASS 6/6. Boot log: `[migrate] done: nothing new`, then the server listens. No server change. Roll-back: L51 `a3eb56d73` / `fe2e6015`.
+**What is in it:** one fix, POLISH `e272591c9`: a Card copied onto the Board she is on ("Copy to a Board...") now shows at once and is kept; before, her next change to that Board erased it.
+**The tests:** no pair (Fable, 3:47 am: a live loss of her work does not wait for one). On `9a63c488e`: 19 files green on both legs (47512465218), browserless 47512462862, `c13-standing` 11/11, the browser-free sweep.
+**Open:** two more writes from outside the open Board are still lost (Unfiled's "File" onto it; a Card pulled from the account), mend `polish/board-outside-writes` in work. Two devices changing one Board can lose a Card in the sync merge (TRUST: a plan first). `CONTACT_EMAIL` is not set in Railway (Nick types it).
+**Not tried:** by Nick on the live site. Evidence: `docs/evidence/box-logs/deploy-train-l51a-9a63c488e/`, `docs/evidence/pair-l51a/`.
