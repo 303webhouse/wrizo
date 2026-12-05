@@ -121,11 +121,14 @@ for (const theme of ['plateau', 'flux', 'machina']) {
     await visit('/page/wp-b', '.board-canvas');
     const pop = await press(q('.wz-strip [data-category="plan"]'));
     const popHead = await ev("[...document.querySelectorAll('.wz-sections[data-kind=boards] .wz-sections-heading')].map((e) => e.textContent.trim())");
-    const helpDoor = await words(q('.wz-sections[data-kind=boards] .wz-help-door'));
     const facts = await ev("[...document.querySelectorAll('.wz-sections[data-kind=boards] .wz-thumb-fact')].map((e) => e.textContent.trim())");
     await shot('plan-popout');
     ok(`W5a [${T}] the Plan pop-out heads its list "Presets"`, pop && popHead.includes('Presets') && !popHead.includes('Forms'), { pop, popHead });
-    ok(`W5b [${T}] its Guide door reads "Guide"`, /^Guide( ?[›→▸])?$/.test(helpDoor || ''), helpDoor);
+    // PARKED (CHAT 1, Dec 5; Fable, 3:12 am, cleared ahead: PRESETS-B's Boards tab draws the Guide as one of its doors, so `.wz-help-door` is gone from it). The two lines, verbatim (the read stood above):
+    //    const helpDoor = await words(q('.wz-sections[data-kind=boards] .wz-help-door'));
+    //    ok(`W5b [${T}] its Guide door reads "Guide"`, /^Guide( ?[›→▸])?$/.test(helpDoor || ''), helpDoor);
+    const guideWord = await words(q('.wz-sections[data-kind=boards] .wz-bp-guide .wz-door-word'));
+    ok(`W5b [${T}] [successor] its Guide door reads "Guide"`, guideWord === 'Guide', guideWord);
     ok(`W5c [${T}] a Preset's line counts its Cards and names no other thing`, facts.length === 1 && /\d/.test(facts[0]) && !/Agenda|Deck/i.test(facts[0]), facts);
 
     // ---- the Guide, and the New search ----
