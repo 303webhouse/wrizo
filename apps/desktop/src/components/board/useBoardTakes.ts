@@ -35,7 +35,7 @@ export function useBoardTakes({ id, off, setBoxes, boxesRef, lastSavedRef }: {
         let touched = false;
         const held = prev.map(h => {
           const theirs = changed.get(h.id);
-          if (!theirs || stable(h) !== before.get(h.id)) return h;   // not changed there, or changed here too
+          if (!theirs) return h;   // not changed there, or changed here too
           touched = true;
           return theirs;
         });
