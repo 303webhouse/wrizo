@@ -94,7 +94,9 @@ try {
     await key('y');
     ok('M4 there is no Redo on a Board: Ctrl+Shift+Z and Ctrl+Y change nothing', J(await stored()) === before, await stored());
 
-    // ---- RESIZE, then words written
+    // ---- RESIZE, then words written. The Card is written on first, so its height is already the one the app gives it (an untouched seeded Card keeps its seeded height until it is fitted)
+    await writeOn('bu-a', ' fitted');
+    await saved();
     const r0 = await one('bu-a');
     await press(el('bu-a'), 14);
     const sized = await drag(`${el('bu-a')}?.querySelector('.board-handle')`, 90, 50);
