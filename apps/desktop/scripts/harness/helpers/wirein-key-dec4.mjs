@@ -104,7 +104,7 @@ export async function measure(name, VARIANTS) {
       await app.cdp('Page.navigate', { url: 'chrome://gpu' });
       for (let i = 0; i < 20; i += 1) {
         await sleep(1000);
-      how = await ev(`(() => { let t = ''; const walk = (n) => { if (n.nodeType === 3) t += n.textContent; if (n.shadowRoot) walk(n.shadowRoot); for (const c of n.childNodes || []) walk(c); if (n.nodeType === 1 && /^(LI|DIV|TR|P|H3)$/.test(n.tagName)) t += String.fromCharCode(10); }; walk(document.body); const at = (name) => { for (const line of t.split(String.fromCharCode(10))) { const l = line.trim(); if (l.startsWith(name + ':')) return l.slice(name.length + 1).trim().slice(0, 60); } return 'not found'; }; return { compositing: at('Compositing'), raster: at('Rasterization'), page: location.protocol + ' ' + t.length + ' letters' }; })()`);
+      how = await ev(`(() => { let t = ''; const walk = (n) => { if (n.nodeType === 3) t += n.textContent; if (n.shadowRoot) walk(n.shadowRoot); for (const c of n.childNodes || []) walk(c); if (n.nodeType === 1 && /^(LI|DIV|TR|P|H3)$/.test(n.tagName)) t += String.fromCharCode(10); }; walk(document.body); const at = (name) => { const i = t.indexOf(name); if (i < 0) return 'not found'; const rest = t.slice(i + name.length, i + name.length + 200).split(String.fromCharCode(10)).map((l) => l.split(':').join(' ').trim()).filter(Boolean); return (rest[0] || 'not found').slice(0, 60); }; return { compositing: at('Compositing'), raster: at('Rasterization'), page: location.protocol + ' ' + t.length + ' letters' }; })()`);
         if (how.compositing !== 'not found') break;
       }
     } catch (e) { how = { compositing: 'not read', raster: 'not read', why: String(e && e.message || e).slice(0, 80) }; }
