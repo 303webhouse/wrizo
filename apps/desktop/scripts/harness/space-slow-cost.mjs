@@ -122,6 +122,24 @@ try {
       const seen = (threads.get(mainKey) || []).filter((e) => clip(e, a - 1000, b) >= 2000 && !/^(RunTask|ThreadControllerImpl::RunTask|SequenceManager)/.test(e.name));
       for (const e of seen.slice(0, 60)) console.log(`    +${f1((e.ts - a) / 1000)} ${e.name} ${f1(e.dur / 1000)} ${detail(e)}`);
     };
+    // EVERY TIMER OF 20 ms OR MORE over the whole run, by the function it runs: how often, how long, and its source (the bundle is minified)
+    const long = (threads.get(mainKey) || []).filter((e) => e.name === 'FunctionCall' && e.dur >= 20000 && e.args?.data?.url);
+    const by = new Map();
+    for (const e of long) { const d = e.args.data; const k = `${d.url}|${d.lineNumber}|${d.columnNumber}`; if (!by.has(k)) by.set(k, []); by.get(k).push(e); }
+    const first = marks.get('ss-key-1')?.ts ?? 0; const last = marks.get(`ss-late-${keys.length}`)?.ts ?? 0;
+    console.log(`SS the run: ${f1((last - first) / 1e6)} s for ${keys.length} keys`);
+    for (const [k, list] of [...by.entries()].sort((x, y) => y[1].length - x[1].length).slice(0, 8)) {
+      const [url, line, col] = k.split('|');
+      const src = await ev(`fetch(${JSON.stringify(url)}).then((r) => r.text())`);
+      const text = String(src).split('\n')[Number(line) - 1] || '';
+      const during = list.filter((e) => e.ts >= first && e.ts <= last);
+      console.log(`SS long call ${url.split('/').pop()}:${line}:${col}: ${during.length} times while she typed, median ${f1(q(list.map((e) => e.dur / 1000), 0.5))} ms, at ${during.slice(0, 20).map((e) => f1((e.ts - first) / 1e6)).join(' ')} s`);
+      console.log(`SS   SRC ${text.slice(Math.max(0, Number(col) - 1 - 60), Number(col) - 1 + 520)}`);
+      // what it spends the time on, from the first one
+      const e = list[0]; const self = new Map();
+      for (const x of threads.get(mainKey)) { if (x.ts < e.ts || x.ts >= e.ts + e.dur) continue; const own = x.dur - x.kids.reduce((s, c) => s + c.dur, 0); if (own > 0) self.set(x.name, (self.get(x.name) || 0) + own); }
+      console.log(`SS   INSIDE ${[...self.entries()].sort((x, y) => y[1] - x[1]).slice(0, 7).map(([n, us]) => `${n} ${f1(us / 1000)}`).join(', ')}`);
+    }
     const spaces = keys.filter((k) => k.kind === 'space').sort((x, y) => y.ms - x.ms);
     spaces.slice(0, 3).forEach((k, i) => report(k, `slow Space ${i + 1}`));
     report(spaces[Math.floor(spaces.length / 2)], 'typical Space');
