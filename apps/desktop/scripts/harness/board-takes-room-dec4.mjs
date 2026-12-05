@@ -8,6 +8,7 @@
 //   T  closed, the opening tab stands outside the Board; open, the closing tab stands on the menu's inner side, and a real pointer reaches it
 //   C  the zoom bar and the canvas's resize handle can still be reached by a pointer with either menu open
 //   Z  closed again, the Board is as before
+//   E  both menus: in Machina and Arbor both stand at once, apart, the Board unmoved; Flux keeps one at a time
 //   N  what she adds from the open Front menu (Add Card, a Page already written) lands beside the menu, where she can see it and reach it, never under it
 //   D  after a Preset is dealt from the open Front menu the menu is shut, so the Cards it dealt at the Board's left are all in sight (Fable, Dec 4, 11:10 pm: the lane's call)
 // Run (from apps/desktop): node scripts/harness/board-takes-room-dec4.mjs
@@ -101,6 +102,20 @@ await withHarness(async (app) => {
         const c = await S();
         ok(`${at} ${side} Z: shut again, the Board and the tab are as before`, shut && !c[`${side}Open`] && J(c.board) === J(rest.board) && J(c[`${side}Grip`]) === J(closed), { board: [rest.board, c.board], grip: [closed, c[`${side}Grip`]] });
       }
+      // E, both menus (Fable, Dec 5, 3:47 am): in Machina and Arbor both stand where they do not meet, as they did before the Board took the room; Flux keeps one at a time
+      const pf = await press('.wz-sliver-grip');
+      const pb = await press('.wz-tutor-grip');
+      await sleep(600);
+      const two = await S();
+      await shot(`${theme}-${w}-both`);
+      if (theme === 'flux') ok(`${at} E Flux keeps one at a time: opening the Back shuts the Front`, pf && pb && two.backOpen && !two.frontOpen, { pf, pb, front: two.frontOpen, back: two.backOpen });
+      else ok(`${at} E both menus stand at once, apart, over a Board that has not moved, with the zoom bar and the handle in reach`,
+        pf && pb && two.frontOpen && two.backOpen && !!two.front && !!two.back && !cross(two.front, two.back) && J(two.board) === J(rest.board) && J(two.cards) === J(rest.cards)
+          && two.frontGripReach === true && two.backGripReach === true && two.handleReach === true && (!two.zoom || two.zoomReach === true) && [two.front, two.back].every((m) => !cross(two.zoom, m) && !cross(two.handle, m)),
+        { pf, pb, front: two.front, back: two.back, open: [two.frontOpen, two.backOpen], zoomReach: two.zoomReach, handleReach: two.handleReach, grips: [two.frontGripReach, two.backGripReach] });
+      if (two.frontOpen) await press('.wz-sliver-grip');
+      if (two.backOpen) await press('.wz-tutor-grip');
+      await sleep(400);
     }
 
     // ---- N: adding from the open Front menu ----
