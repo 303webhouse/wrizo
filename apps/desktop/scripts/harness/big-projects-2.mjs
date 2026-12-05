@@ -20,6 +20,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { srcText } from '../global-css.mjs';
+import { openDoorFor, behindDoors } from './presets-b/board-door.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const DESKTOP = path.resolve(here, '..', '..');
@@ -153,7 +154,9 @@ ok('Q2 the Boards tab renders the pop-out in boards mode, and the old creation d
 ok('Q3 the connected-boards zone (PW1) stays inside the Boards tab until step 3 moves it to Grafts: still rendered, still keyed by data-link-entry rows', /connectedBoardsFor\(/.test(planBody) && /data-link-entry=\{row\.id\}/.test(panels), '');
 ok('Q4 the empty board\'s starters are New Card, Templates, Connect Pages - the default branch of the door table has no newPageCard (the sliver keeps its own tool)', exists('components/BoardEditor.tsx') && /key: 'newCard'[\s\S]*key: 'loadDeck'[\s\S]*key: 'connectPage'/.test(doors) && (doors.match(/key: 'newPageCard'/g) || []).length === 0, `newPageCard x${(doors.match(/key: 'newPageCard'/g) || []).length}`);
 // ARCHIVED PARK (#13 step 14): archive/big-projects-2.mjs.parked.md record 1
-ok('Q5 the presets ARE the deck library [guided-w3 successor]: the pop-out imports DECKS, lists it through presetDecks (the library itself; Arbor moves From my pages first) and names each row by the deck\'s own nameTerm - still no second list of deck names', /import \{ DECKS \} from '\.\.\/decks\/library'/.test(popout) && /const presetDecks = theme === 'plateau' \? \[\.\.\.DECKS\]\.sort\(.*\) : DECKS;/.test(popout) && /presetDecks\.map\(/.test(popout) && /deck\.nameTerm/.test(popout), '');
+// PARKED (PRESETS-B, Dec 4: the Boards tab's Presets are the Board's own doors and cards (Fable, Dec 4, 8:32 pm)). The former, verbatim:
+//>ok('Q5 the presets ARE the deck library [guided-w3 successor]: the pop-out imports DECKS, lists it through presetDecks (the library itself; Arbor moves From my pages first) and names each row by the deck\'s own nameTerm - still no second list of deck names', /import \{ DECKS \} from '\.\.\/decks\/library'/.test(popout) && /const presetDecks = theme === 'plateau' \? \[\.\.\.DECKS\]\.sort\(.*\) : DECKS;/.test(popout) && /presetDecks\.map\(/.test(popout) && /deck\.nameTerm/.test(popout), '');
+ok('Q5 the presets ARE the deck library [PRESETS-B successor]: the pop-out imports DECKS and hands the library itself to the Board\'s doors and cards - no second list of deck names', /import \{ DECKS \} from '\.\.\/decks\/library'/.test(popout) && /<BoardPresets embedded[^>]*decks=\{DECKS\}/.test(popout) && !/presetDecks/.test(popout), '');
 ok('Q6 a preset opens a new board in the place with its deck in the address (unbornHref carries deck), and presses nothing else', /deck: deckId/.test(popout) && /deckPreset\(deck\.id\)/.test(popout) && /kind: 'board'/.test(popout), '');
 ok('Q7 the address carries the deck: the descriptor has a `deck` field, written and read by unbornHref / readDescriptor', /deck: string \| null/.test(unborn) && /q\.set\('deck'/.test(unborn) && /q\.get\('deck'\)/.test(unborn), '');
 ok('Q8 the editor opens the wizard ONCE from the address while the board is unborn, and the wizard can start at a deck (startDeckId: no library step)', /descriptor\.deck/.test(editor) && /startDeckId/.test(editor) && /startDeckId/.test(wizard), '');
@@ -213,7 +216,10 @@ async function part2() {
     // ok('Y1 the presets are the fourteen decks - From my pages first in Arbor, the rest in the library\'s own order [guided-w3 successor 2]', !!y1 && same(y1.presets, ['from-my-pages', 'three-act', 'worldbuilding', 'feature-screenplay', 'thesis', 'grant', 'feature-story', 'character-study', 'hero-journey', 'story-circle', 'scene-sequel', 'argument-essay', 'research-paper', 'business-proposal']), JSON.stringify(y1 && y1.presets));
     // PARKED (PRESETS-B, Dec 1, the second wave: six decks join the 22; Fable, Dec 1 8:52 pm). The original, verbatim:
     //>ok('Y1 the presets are the twenty-two decks - From my pages first in Arbor, the rest in the library\'s own order [PRESETS-B successor of guided-w3 successor 2]', !!y1 && same(y1.presets, ['from-my-pages', 'three-act', 'worldbuilding', 'feature-screenplay', 'thesis', 'grant', 'feature-story', 'character-study', 'hero-journey', 'story-circle', 'scene-sequel', 'argument-essay', 'research-paper', 'business-proposal', 'relationship-map', 'timeline', 'literature-map', 'narrow-my-question', 'pitch-story', 'logic-model', 'interview-notes', 'memory-map']), JSON.stringify(y1 && y1.presets));
-    ok('Y1 the presets are the twenty-two decks - From my pages first in Arbor, the rest in the library\'s own order [PRESETS-B successor of guided-w3 successor 2]', !!y1 && same(y1.presets, ['from-my-pages', 'three-act', 'worldbuilding', 'feature-screenplay', 'thesis', 'grant', 'feature-story', 'character-study', 'hero-journey', 'story-circle', 'scene-sequel', 'argument-essay', 'research-paper', 'business-proposal', 'relationship-map', 'timeline', 'literature-map', 'narrow-my-question', 'pitch-story', 'logic-model', 'interview-notes', 'memory-map', 'source-map', 'fact-check-ledger', 'collection-order', 'image-bank', 'comparable-books', 'stakeholder-map']), JSON.stringify(y1 && y1.presets));
+    // PARKED (PRESETS-B, Dec 4: the Boards tab's Presets are the Board's own doors and cards (Fable, Dec 4, 8:32 pm)). The former, verbatim:
+    //>ok('Y1 the presets are the twenty-two decks - From my pages first in Arbor, the rest in the library\'s own order [PRESETS-B successor of guided-w3 successor 2]', !!y1 && same(y1.presets, ['from-my-pages', 'three-act', 'worldbuilding', 'feature-screenplay', 'thesis', 'grant', 'feature-story', 'character-study', 'hero-journey', 'story-circle', 'scene-sequel', 'argument-essay', 'research-paper', 'business-proposal', 'relationship-map', 'timeline', 'literature-map', 'narrow-my-question', 'pitch-story', 'logic-model', 'interview-notes', 'memory-map', 'source-map', 'fact-check-ledger', 'collection-order', 'image-bank', 'comparable-books', 'stakeholder-map']), JSON.stringify(y1 && y1.presets));
+    const behind = await app.evalJs(behindDoors('.wz-sections[data-kind=boards]'));
+    ok('Y1 [PRESETS-B successor] the doors hold the twenty-eight decks of the library, each once, From my pages among them', behind.length === 28 && new Set(behind).size === 28 && ['from-my-pages', 'three-act', 'relationship-map', 'memory-map', 'stakeholder-map'].every((id) => behind.includes(id)), JSON.stringify(behind));
     ok('Y1 every row declares data-link-entry equal to its entry (the connector\'s target) and none is natively draggable', (await app.evalJs("[...document.querySelectorAll('.wz-sections[data-kind=boards] .wz-section-row')].every((r) => r.dataset.linkEntry === r.dataset.entryId && !r.closest('[draggable=\"true\"]'))")) === true, '');
 
     // ---- Y2: a row opens its board -------------------------------------------------------------------------------------------------------------------------------------------
@@ -255,7 +261,10 @@ async function part2() {
     // ---- Y6: a preset opens its deck's wizard and deals into a board filed in the set ---------------------------------------------------------------------------------------
     await fresh(); await seed(); await open('b2-bd1', '.board-canvas');
     await click('[data-category=plan]');
-    await click('.wz-sections-preset[data-preset=character-study]');
+    // PARKED (PRESETS-B, Dec 4: the Boards tab's Presets are the Board's own doors and cards (Fable, Dec 4, 8:32 pm)). The former, verbatim:
+    //>await click('.wz-sections-preset[data-preset=character-study]');
+    await app.evalJs(openDoorFor('character-study'));
+    await click('.wz-sections [data-deck-id=character-study]');
     const wiz = await waitSoft("!!document.querySelector('.deck-wizard-dialog')", { label: 'wizard open', timeout: 6000 });
     const wiz1 = await app.evalJs("({ library: !!document.querySelector('.deck-wizard-deck-row'), hash: location.hash, eyebrow: document.querySelector('.deck-wizard-eyebrow')?.textContent })");
     ok('Y6 a preset opens a NEW board with that deck\'s wizard already running - no library step (the deck\'s own name is the eyebrow, or it dealt straight away)', (wiz && wiz1.library === false && /kind=board/.test(wiz1.hash) && /deck=character-study/.test(wiz1.hash)) || (!wiz && /\/page\/[^/]+$/.test(await app.evalJs('location.hash'))), JSON.stringify({ wiz, wiz1 }));

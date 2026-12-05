@@ -6,7 +6,7 @@
 //
 // Run: node scripts/harness/guided-w3-part2.mjs [outDir]      (box turn, through scripts/box-take.mjs; with outDir it also writes the eight frames Fable clears: a dealt Three-Act and the "?" open,
 //                                                              Arbor and Flux, dark and light page tone)
-import { openDoorFor } from './presets-b/board-door.mjs';
+import { openDoorFor, behindDoors } from './presets-b/board-door.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 const out = process.argv[2] || null;
@@ -203,13 +203,20 @@ await withHarness(async (app) => {
   await click('.wz-strip [data-category="plan"]'); await sleep(700);
   // PARKED (PRESETS-B, Dec 4: a Board's four Visual presets stand under their own heading after the decks, with no deck id; Fable, Dec 4, 12:19 and 12:53 am). The original, verbatim:
   //>const presetIds = await q("[...document.querySelectorAll('.wz-sections-preset')].map((b) => b.getAttribute('data-preset'))");
-  const presetIds = await q("[...document.querySelectorAll('.wz-sections-preset[data-preset]')].map((b) => b.getAttribute('data-preset'))");
+  // PARKED (PRESETS-B, Dec 4: the Boards tab's Presets are the Board's own doors and cards (Fable, Dec 4, 8:32 pm)). The former, verbatim:
+  //>const presetIds = await q("[...document.querySelectorAll('.wz-sections-preset[data-preset]')].map((b) => b.getAttribute('data-preset'))");
+  const presetIds = await q(behindDoors('.wz-sections[data-kind=boards]'));
   // SUPERSEDED (PRESETS-B items 4-5, Nov 24: 14 decks became 22, the eight new ones appended in the library's order after Business Proposal); original, verbatim:
   // ok('From my pages is in the Presets list, first in Arbor (the pantser\'s door), and the rest keep the library order', presetIds[0] === 'from-my-pages' && presetIds.length === 14 && presetIds[1] === 'three-act', JSON.stringify(presetIds));
   // PARKED (PRESETS-B, Dec 1, the second wave: six decks join the 22; Fable, Dec 1 8:52 pm). The original, verbatim:
   //>ok('From my pages is in the Presets list, first in Arbor (the pantser\'s door), and the rest keep the library order', presetIds[0] === 'from-my-pages' && presetIds.length === 22 && presetIds[14] === 'relationship-map' && presetIds[21] === 'memory-map' && presetIds[1] === 'three-act', JSON.stringify(presetIds));
-  ok('From my pages is in the Presets list, first in Arbor (the pantser\'s door), and the rest keep the library order', presetIds[0] === 'from-my-pages' && presetIds.length === 28 && presetIds[14] === 'relationship-map' && presetIds[21] === 'memory-map' && presetIds[27] === 'stakeholder-map' && presetIds[1] === 'three-act', JSON.stringify(presetIds));
-  await click(".wz-sections-preset[data-preset='from-my-pages']");
+  // PARKED (PRESETS-B, Dec 4: the Boards tab's Presets are the Board's own doors and cards (Fable, Dec 4, 8:32 pm)). The former, verbatim:
+  //>ok('From my pages is in the Presets list, first in Arbor (the pantser\'s door), and the rest keep the library order', presetIds[0] === 'from-my-pages' && presetIds.length === 28 && presetIds[14] === 'relationship-map' && presetIds[21] === 'memory-map' && presetIds[27] === 'stakeholder-map' && presetIds[1] === 'three-act', JSON.stringify(presetIds));
+  ok('From my pages is behind a door of the Boards tab\'s Presets, with the whole library of twenty-eight, each once', presetIds.length === 28 && new Set(presetIds).size === 28 && presetIds.includes('from-my-pages'), JSON.stringify(presetIds));
+  // PARKED (PRESETS-B, Dec 4: the Boards tab's Presets are the Board's own doors and cards (Fable, Dec 4, 8:32 pm)). The former, verbatim:
+  //>await click(".wz-sections-preset[data-preset='from-my-pages']");
+  await q(openDoorFor('from-my-pages'));
+  await click(".wz-sections [data-deck-id='from-my-pages']");
   await waitSoft("!!document.querySelector('.deck-wizard-dialog')", { label: 'preset wizard', timeout: 6000 });
   // a preset-born board is a DECK (W1: home view Walk), so the deal would land in the Walk, where there is no .board-text to press (train #9's verdict, item 3). The fixture asks for TOOLS' own landing hint, `land=open`: the same address with it added, the wizard reopened.
   await q("location.hash = location.hash + (location.hash.includes('?') ? '&' : '?') + 'land=open'"); await sleep(900);

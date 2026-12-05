@@ -120,6 +120,9 @@ await withHarness(async (app) => {
   };
   const fresh = async (row) => {
     const had = (await stored()).map((x) => x.id);
+    // PARKED (PRESETS-B, Dec 4: the Boards tab's Presets are the Board's own doors and cards (Fable, Dec 4, 8:32 pm)). The former, verbatim:
+    //>const before = await pressAndReload(`.wz-sections [data-visual-id="${row}"]`, 1000);
+    await press('.wz-sections [data-door="visual"]', 700);   // PRESETS-B: the four stand behind the Visual door
     const before = await pressAndReload(`.wz-sections [data-visual-id="${row}"]`, 1000);
     const made = (await stored()).filter((x) => !had.includes(x.id));
     return { had, made, before: before.filter((x) => !had.includes(x.id)).map((x) => ({ boxes: x.boxes.length, strokes: x.strokes.length })), hash: await run(app, 'return location.hash;') };

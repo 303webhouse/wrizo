@@ -7,3 +7,11 @@ export const openDoorFor = (id) => `(async () => { const sel = '[data-deck-id="$
     if (door && door.getAttribute('aria-expanded') !== 'true') { door.click(); await new Promise((r) => setTimeout(r, 250)); }
   }
   return !!document.querySelector(sel); })()`;
+
+// every Preset behind the doors of the panel under `root`: the doors opened one at a time, the last one shut again. Resolves with the ids, door by door.
+export const behindDoors = (root) => `(async () => { const R = ${JSON.stringify(root)}; const out = []; const wait = () => new Promise((r) => setTimeout(r, 300));
+  const door = (d) => document.querySelector(R + ' .wz-bp [data-door="' + d + '"]');
+  const names = [...document.querySelectorAll(R + ' .wz-bp [data-door]')].map((e) => e.getAttribute('data-door')).filter((d) => d !== 'guide' && d !== 'visual');
+  for (const d of names) { if (door(d).getAttribute('aria-expanded') !== 'true') { door(d).click(); await wait(); } out.push(...[...document.querySelectorAll(R + ' .wz-bp [data-deck-id]')].map((b) => b.getAttribute('data-deck-id'))); }
+  if (names.length) { door(names[names.length - 1]).click(); await wait(); }
+  return out; })()`;

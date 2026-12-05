@@ -353,8 +353,10 @@ function suite(M, read, doc) {
     // PP3 - the Presets list carries From my pages; Arbor leads with it, every other theme keeps the library's own order
     const leadSort = (decksIn) => [...decksIn].sort((a, b) => Number(b.id === 'from-my-pages') - Number(a.id === 'from-my-pages'));
     const arborOrder = leadSort(decks).map((d) => d.id), libOrder = decks.map((d) => d.id);
-    keep('PP3', /const presetDecks = theme === 'plateau' \? \[\.\.\.DECKS\]\.sort\(\(a, b\) => Number\(b\.id === 'from-my-pages'\) - Number\(a\.id === 'from-my-pages'\)\) : DECKS;/.test(sp) && /presetDecks\.map\(deck => \(/.test(sp) && !/q\.kind === 'pages'/.test(sp)
-      && arborOrder[0] === 'from-my-pages' && same(arborOrder.slice(1), libOrder.filter((i) => i !== 'from-my-pages')) && libOrder.includes('from-my-pages'), arborOrder.slice(0, 3).join(','));
+    // PARKED (PRESETS-B, Dec 4: the Boards tab's Presets are the Board's own doors and cards (Fable, Dec 4, 8:32 pm); Arbor no longer leads the list with From my pages, there being no list). The former, verbatim:
+    //>keep('PP3', /const presetDecks = theme === 'plateau' \? \[\.\.\.DECKS\]\.sort\(\(a, b\) => Number\(b\.id === 'from-my-pages'\) - Number\(a\.id === 'from-my-pages'\)\) : DECKS;/.test(sp) && /presetDecks\.map\(deck => \(/.test(sp) && !/q\.kind === 'pages'/.test(sp)
+      //>&& arborOrder[0] === 'from-my-pages' && same(arborOrder.slice(1), libOrder.filter((i) => i !== 'from-my-pages')) && libOrder.includes('from-my-pages'), arborOrder.slice(0, 3).join(','));
+    keep('PP3', /<BoardPresets embedded[^>]*decks=\{DECKS\}/.test(sp) && !/q\.kind === 'pages'/.test(sp) && libOrder.includes('from-my-pages'), 'the Boards tab hands the whole library to the doors and cards');
 
   // PP1 - pagesOfPlace: this Drawer's pages across its sets, in the writer's order; the Journal's pages when the place is the Journal; never another Drawer's pages, never a board
   const dA = M.createDrawer('Fiction'), dB = M.createDrawer('Essays');
@@ -475,8 +477,10 @@ const MUT = [
   { name: 'pagesOfPlace lists the boards too', file: 'store/guided.ts', find: "return sectionsOf(place, 'pages')", to: "return [...sectionsOf(place, 'pages'), ...sectionsOf(place, 'boards')]", red: ['PP1'] },
   { name: 'the seam\'s default answers crash on a page step', file: 'decks/library/index.ts', find: "q.kind === 'pages' ? '' : q.options[0].id", to: "q.options[0].id", red: ['DA1'] },
   { name: 'the library offers From my pages with no pages', file: 'components/DeckWizard.tsx', find: "(pagesFor ? pagesFor().length > 0 : false)", to: "(pagesFor ? true : true)", red: ['FM3'] },
-  { name: 'the Presets list drops From my pages', file: 'components/SectionsPopout.tsx', find: "const presetDecks = theme === 'plateau' ? [...DECKS]", to: "const presetDecks = theme === 'plateau' ? [...DECKS].filter((d) => d.id !== 'from-my-pages')", red: ['PP3'] },
-  { name: 'Arbor stops leading with From my pages', file: 'components/SectionsPopout.tsx', find: "Number(b.id === 'from-my-pages') - Number(a.id === 'from-my-pages')", to: "Number(a.id === 'from-my-pages') - Number(b.id === 'from-my-pages')", red: ['PP3'] },
+  // PARKED (PRESETS-B, Dec 4: the Boards tab's Presets are the Board's own doors and cards (Fable, Dec 4, 8:32 pm); the order mutant is retired with the order). The former, verbatim:
+  //>{ name: 'the Presets list drops From my pages', file: 'components/SectionsPopout.tsx', find: "const presetDecks = theme === 'plateau' ? [...DECKS]", to: "const presetDecks = theme === 'plateau' ? [...DECKS].filter((d) => d.id !== 'from-my-pages')", red: ['PP3'] },
+  //>{ name: 'Arbor stops leading with From my pages', file: 'components/SectionsPopout.tsx', find: "Number(b.id === 'from-my-pages') - Number(a.id === 'from-my-pages')", to: "Number(a.id === 'from-my-pages') - Number(b.id === 'from-my-pages')", red: ['PP3'] },
+  { name: 'the Presets list drops From my pages', file: 'components/SectionsPopout.tsx', find: "decks={DECKS}", to: "decks={DECKS.filter((d) => d.id !== 'from-my-pages')}", red: ['PP3'] },
   { name: 'the new-project door offers pages', file: 'pages/CreateProject.tsx', find: "<DeckWizard decks={DECKS} onDeal={onDeckDealt}", to: "<DeckWizard decks={DECKS} pagesFor={() => []} onDeal={onDeckDealt}", red: ['FM3'] },
   { name: 'the Flux example goes back to the Arbor italic serif', file: 'index.css', find: "[data-theme='flux'] .board-step-pop-x{ font-family:var(--font-proseSans); font-style:normal; }", to: "[data-theme='flux'] .board-step-pop-x{ font-family:var(--font-proseSerif, serif); }", red: ['FP1'] },
   { name: 'the popover loses its hairline ring', file: 'index.css', find: "box-shadow:0 0 0 1px var(--badge-on-card);   /* flat 1 px edge", to: "box-shadow:none;   /* flat 1 px edge", red: ['CS4b'] },

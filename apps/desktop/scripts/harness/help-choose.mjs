@@ -15,6 +15,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { withHarness } from '../runtime-verify.mjs';
+import { openDoorFor } from './presets-b/board-door.mjs';
 
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });
@@ -47,6 +48,9 @@ const openBoards = async (app) => {
   await sleep(300);
 };
 const door = (app) => app.evalJs(`(() => { const d = document.querySelector('[data-preset="help-me-choose"]'); if (!d) return null; const wrap = d.parentElement; const kids = [...wrap.children]; return { text: d.textContent.trim(), indexInPresets: kids.indexOf(d), firstAfterHeading: kids[1] === d, before: kids.length }; })()`);
+// PRESETS-B successor: the Guide is the last door of the panel under "Presets"
+const guideDoor = (app) => app.evalJs(`(() => { const d = document.querySelector('.wz-sections .wz-bp [data-preset="help-me-choose"]'); if (!d) return null; const doors = [...d.closest('.wz-bp').querySelectorAll('[data-door]')]; return { word: (d.querySelector('.wz-door-word')?.textContent || '').trim(), last: doors[doors.length - 1] === d, doors: doors.map((e) => e.getAttribute('data-door')), heading: (d.closest('.wz-sections-presets')?.querySelector('.wz-sections-heading')?.textContent || '').trim() }; })()`);
+const isGuide = (g) => !!g && g.word === 'Guide' && g.last && g.doors.filter((d) => d === 'guide').length === 1;
 const press = (app, sel) => app.evalJs(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return false; e.click(); return true; })()`);
 const option = (app, id) => press(app, `.help-panel [data-help-option="${id}"]`);
 const panelState = (app) => app.evalJs(`(() => { const p = document.querySelector('.help-panel'); if (!p) return null; return { variant: p.dataset.helpTheme, options: [...p.querySelectorAll('[data-help-option]')].map((o) => o.dataset.helpOption), text: p.innerText.replace(/\\s+/g, ' ').slice(0, 400), hasBegin: !!p.querySelector('[data-help-begin]'), hasAlt: !!p.querySelector('[data-help-alt]'), focus: document.activeElement ? document.activeElement.className + '|' + (document.activeElement.dataset.preset || '') : null, kids: p.querySelectorAll('.help-step').length }; })()`);
@@ -73,7 +77,10 @@ await withHarness(async (app) => {
   const noPanel = await app.evalJs("({ panel: !!document.querySelector('.help-panel'), dialogs: document.querySelectorAll('[role=\"dialog\"]').length })");
   ok('D1: it never opens without a press - the Boards pop-out is open and no help panel (nor any dialog) is in the DOM', !noPanel.panel && noPanel.dialogs === 0, JSON.stringify(noPanel));
   const d0 = await door(app);
-  ok('D2 [Arbor]: ONE row at the top of the Presets list - first after the heading - reading "Ask the librarian"', !!d0 && d0.firstAfterHeading && d0.text === 'Ask the librarian', JSON.stringify(d0));
+  // PARKED (PRESETS-B, Dec 4: the Boards tab's Presets are the Board's own doors and cards (Fable, Dec 4, 8:32 pm)). The former, verbatim:
+  //>ok('D2 [Arbor]: ONE row at the top of the Presets list - first after the heading - reading "Ask the librarian"', !!d0 && d0.firstAfterHeading && d0.text === 'Ask the librarian', JSON.stringify(d0));
+  const g0 = await guideDoor(app);
+  ok('D2 [Arbor] [PRESETS-B successor]: the Guide is one door of the Boards tab\'s panel, the last in its row, reading "Guide"', isGuide(g0), JSON.stringify({ d0, g0 }));
   const storeBefore = await store(app);
 
   await press(app, '[data-preset="help-me-choose"]');
@@ -132,7 +139,9 @@ await withHarness(async (app) => {
   ok('L1: Esc closes the panel and focus returns to the door that opened it', !afterEsc.panel && afterEsc.focus === 'help-me-choose', JSON.stringify(afterEsc));
 
   // ---- B1: short story / events and pressure -> "Begin" deals Three-Act (Short story) in the CURRENT place, asking nothing
-  const presetUrl = await (async () => { await press(app, '.wz-sections-preset[data-preset="three-act"]'); await sleep(900); const h = await app.evalJs('location.hash'); await app.evalJs("location.hash = '#/page/hc-page'"); await app.waitFor(`!!document.querySelector('${ED}')`, { label: 'back', timeout: 8000 }).catch(() => {}); await sleep(500); await openBoards(app); return h; })();
+  // PARKED (PRESETS-B, Dec 4: the Boards tab's Presets are the Board's own doors and cards (Fable, Dec 4, 8:32 pm)). The former, verbatim:
+  //>const presetUrl = await (async () => { await press(app, '.wz-sections-preset[data-preset="three-act"]'); await sleep(900); const h = await app.evalJs('location.hash'); await app.evalJs("location.hash = '#/page/hc-page'"); await app.waitFor(`!!document.querySelector('${ED}')`, { label: 'back', timeout: 8000 }).catch(() => {}); await sleep(500); await openBoards(app); return h; })();
+  const presetUrl = await (async () => { await app.evalJs(openDoorFor('three-act')); await press(app, '.wz-sections [data-deck-id="three-act"]'); await sleep(900); const h = await app.evalJs('location.hash'); await app.evalJs("location.hash = '#/page/hc-page'"); await app.waitFor(`!!document.querySelector('${ED}')`, { label: 'back', timeout: 8000 }).catch(() => {}); await sleep(500); await openBoards(app); return h; })();
   await press(app, '[data-preset="help-me-choose"]'); await sleep(450);
   await option(app, 'short-story'); await sleep(300); await option(app, 'events-pressure'); await sleep(300); await option(app, 'shape'); await sleep(450);
   await press(app, '[data-help-begin]');
@@ -216,7 +225,10 @@ await withHarness(async (app) => {
     await boot(app, { theme: 'flux', page });
     await openBoards(app);
     const df = await door(app);
-    if (page === 'dark') ok('D2 [Flux]: the top row of the Presets list reads "RUN DIAGNOSTIC"', !!df && df.firstAfterHeading && df.text === 'RUN DIAGNOSTIC', JSON.stringify(df));
+    // PARKED (PRESETS-B, Dec 4: the Boards tab's Presets are the Board's own doors and cards (Fable, Dec 4, 8:32 pm)). The former, verbatim:
+    //>if (page === 'dark') ok('D2 [Flux]: the top row of the Presets list reads "RUN DIAGNOSTIC"', !!df && df.firstAfterHeading && df.text === 'RUN DIAGNOSTIC', JSON.stringify(df));
+    const gf = await guideDoor(app);
+    if (page === 'dark') ok('D2 [Flux] [PRESETS-B successor]: the last door of the panel is the Guide', isGuide(gf), JSON.stringify({ df, gf }));
     await press(app, '[data-preset="help-me-choose"]'); await sleep(450);
     const prog = [];
     const bars = () => app.evalJs("[...document.querySelectorAll('.help-progress i')].map((i) => i.dataset.on)");
@@ -241,7 +253,10 @@ await withHarness(async (app) => {
   await boot(app, { theme: 'machina', page: 'dark' });
   await openBoards(app);
   const dm = await door(app);
-  ok('D2 [Machina]: the top row of the Presets list reads "Intake"', !!dm && dm.firstAfterHeading && dm.text === 'Intake', JSON.stringify(dm));
+  // PARKED (PRESETS-B, Dec 4: the Boards tab's Presets are the Board's own doors and cards (Fable, Dec 4, 8:32 pm)). The former, verbatim:
+  //>ok('D2 [Machina]: the top row of the Presets list reads "Intake"', !!dm && dm.firstAfterHeading && dm.text === 'Intake', JSON.stringify(dm));
+  const gm = await guideDoor(app);
+  ok('D2 [Machina] [PRESETS-B successor]: the last door of the panel is the Guide', isGuide(gm), JSON.stringify({ dm, gm }));
   await press(app, '[data-preset="help-me-choose"]'); await sleep(450);
   await frame(app, 'machina-q1');
   await option(app, 'proposal'); await sleep(350); await option(app, 'problem-solution'); await sleep(350); await option(app, 'everything'); await sleep(450);

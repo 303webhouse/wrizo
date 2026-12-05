@@ -255,7 +255,13 @@ await withHarness(async (app) => {
     // PARKED 2026-12-01 (Fable 7:53 pm: Settings' pop-out holds TRUST's Download everything and Delete my account rows, by design; the golden has neither). The line as it stood, verbatim; live successor below, which reads Settings against today's own reference:
     // return Object.keys(golden.surfaces[theme] || {}).filter((k) => noCards(k, unroomed(liveOf(k))) !== noCards(k, ruled(k, golden.surfaces[theme][k])));
     const wantOf = (k) => (k === 'settings' && settingsRef && settingsRef.surfaces && settingsRef.surfaces[theme] && typeof settingsRef.surfaces[theme].settings === 'string' ? settingsRef.surfaces[theme].settings : ruled(k, golden.surfaces[theme][k]));
-    return Object.keys(golden.surfaces[theme] || {}).filter((k) => noCards(k, unroomed(liveOf(k))) !== noCards(k, unroomed(wantOf(k))));
+    // PARKED (PRESETS-B, Dec 4: the Boards tab's Presets are the Board's own doors and cards (Fable, Dec 4, 8:32 pm)). The former, verbatim:
+    //>return Object.keys(golden.surfaces[theme] || {}).filter((k) => noCards(k, unroomed(liveOf(k))) !== noCards(k, unroomed(wantOf(k))));
+    // SUCCESSOR: the Boards tab's Presets block is lifted out of both, and each must hold one (boards-tab-presets reads what stands there now); everything else is held byte for byte
+    const presetsOf = (html) => { const s = String(html); const a = s.indexOf('<div class="wz-sections-presets">'); if (a < 0) return ['', s]; const re = new RegExp('<div[ >]|</div>', 'g'); re.lastIndex = a; let depth = 0; for (let m = re.exec(s); m; m = re.exec(s)) { depth += m[0] === '</div>' ? -1 : 1; if (depth === 0) return [s.slice(a, re.lastIndex), s.slice(0, a) + s.slice(re.lastIndex)]; } return ['', s]; };
+    const held = (k, html) => noCards(k, k === 'plan' ? presetsOf(html)[1] : html);
+    const noBlock = (k) => k === 'plan' && !(presetsOf(liveOf(k))[0] && presetsOf(wantOf(k))[0]);
+    return Object.keys(golden.surfaces[theme] || {}).filter((k) => noBlock(k) || held(k, unroomed(liveOf(k))) !== held(k, unroomed(wantOf(k))));
   };
   for (const theme of THEMES) {
     await openPage(app, theme, false);

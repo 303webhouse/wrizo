@@ -11,6 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { srcText } from '../global-css.mjs';
+import { openDoorFor } from './presets-b/board-door.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SRC = path.resolve(here, '../../src/components/BoardEditor.tsx');
@@ -110,7 +111,10 @@ await withHarness(async (app) => {
       for (const [id, text] of [['wos-pg1', 'Mara at the window\\nShe watches the ferry light.'], ['wos-pg2', 'The blue cup\\nTheir mother.'], ['wos-pg3', 'Second horn']]) window.wrizoCreateJournalPage({ id, text, projectId: p.id, origin: 'project', source: 'page' }); window.wrizoFlushNow(); })()`);
     await q("location.hash = '#/page/wos-empty'"); await sleep(900);
     await click('.wz-strip [data-category="plan"]'); await sleep(700);
-    await click(".wz-sections-preset[data-preset='from-my-pages']");
+    // PARKED (PRESETS-B, Dec 4: the Boards tab's Presets are the Board's own doors and cards (Fable, Dec 4, 8:32 pm)). The former, verbatim:
+    //>await click(".wz-sections-preset[data-preset='from-my-pages']");
+    await q(openDoorFor('from-my-pages'));
+    await click(".wz-sections [data-deck-id='from-my-pages']");
     await waitSoft("!!document.querySelector('.deck-wizard-dialog')", { label: 'preset wizard', timeout: 6000 });
     await click("[data-page-id='wos-pg3']"); await click("[data-page-id='wos-pg1']"); await click('.deck-wizard-deal'); await sleep(1200);
     const born = (await q('window.wrizoBoard()')).filter((b) => b.kind === 'text');
