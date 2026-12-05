@@ -20,6 +20,11 @@ export const TAKE = {
   zoom: { css: "html .desk-frame-stage--prose .mode-pagecol[data-zoom='true'] .mode-page{ transform:none !important; }", read: st('.mode-page', 'transform'), gone: ['none'] },
   corridor: { css: 'html .flux3-corridor{ display:none !important; }', read: st('.flux3-corridor', 'display'), gone: ['none'] },
   caret: { css: 'html .flux-block-caret{ display:none !important; }', read: st('.flux-block-caret', 'display'), gone: ['none', 'absent'] },
+  motion: { css: 'html .flux3-corridor .flux3-cor-frame{ animation:none !important; will-change:auto !important; }', read: st('.flux3-cor-frame', 'animationName'), gone: ['none'] },
+  frames: { css: 'html .flux3-corridor .flux3-cor-frame{ display:none !important; }', read: st('.flux3-cor-frame', 'display'), gone: ['none'] },
+  glow: { css: 'html .flux3-corridor .flux3-cor-glow{ display:none !important; }', read: st('.flux3-cor-glow', 'display'), gone: ['none'] },
+  lane: { css: 'html .flux3-corridor .flux3-cor-lane{ display:none !important; }', read: st('.flux3-cor-lane', 'display'), gone: ['none'] },
+  rails: { css: 'html .flux3-corridor .flux3-cor-rails{ display:none !important; }', read: st('.flux3-cor-rails', 'display'), gone: ['none'] },
   allcss: { css: 'html .flux3-corridor{ display:none !important; }', js: "document.documentElement.removeAttribute('data-flux3-jacked'); null", read: "String(document.documentElement.hasAttribute('data-flux3-jacked'))", gone: ['false'] },
 };
 
@@ -72,6 +77,7 @@ export async function measure(name, VARIANTS) {
           await sleep(90);
         }
         const b = await metrics();
+        const live = await ev("(() => { const c = document.querySelector('.flux3-corridor'); return document.getAnimations().filter((x) => x.playState === 'running').length + ' running' + (c ? (c.hasAttribute('data-run') ? ', corridor run' : ', corridor at rest') : ''); })()");
         await sleep(800);
         const m = await ev('window.__k');
         const s = [...m].sort((x, y) => x - y);
@@ -87,7 +93,7 @@ export async function measure(name, VARIANTS) {
         if (worn[0] !== (v.theme || 'flux') || worn[1] !== wantJack || worn[2] !== wantZoom || m.length < 110 || grew < 110) { good = false; console.log(`KEY-BAD ${v.name}: stood ${worn}, ${m.length} keys, grew ${grew}`); }
         (keys[v.name] ||= []).push(m);
         (main[v.name] ||= []).push(mm);
-        console.log(`KEY ${v.name} round ${i + 1}: median ${s[Math.floor(s.length / 2)]?.toFixed(1)} ms, p95 ${s[Math.floor(s.length * 0.95)]?.toFixed(1)} | main per key: all ${mm.task.toFixed(1)}, script ${mm.script.toFixed(1)}, style ${mm.style.toFixed(1)}, layout ${mm.layout.toFixed(1)}, rest ${mm.rest.toFixed(1)} | theme ${worn[0]}, jacked ${worn[1]}, zoomed ${worn[2]}${reads.length ? ' | ' + reads.join(', ') : ''}`);
+        console.log(`KEY ${v.name} round ${i + 1}: median ${s[Math.floor(s.length / 2)]?.toFixed(1)} ms, p95 ${s[Math.floor(s.length * 0.95)]?.toFixed(1)} | main per key: all ${mm.task.toFixed(1)}, script ${mm.script.toFixed(1)}, style ${mm.style.toFixed(1)}, layout ${mm.layout.toFixed(1)}, rest ${mm.rest.toFixed(1)} | theme ${worn[0]}, jacked ${worn[1]}, zoomed ${worn[2]}, ${live}${reads.length ? ' | ' + reads.join(', ') : ''}`);
       }
     }
     return [];
