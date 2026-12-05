@@ -28,3 +28,9 @@
 .wz-chooser .wz-chooser-small .wz-theme-plate{ opacity:.25; }
 .wz-chooser .wz-chooser-small .wz-theme-wm, .wz-chooser .wz-chooser-fugue{ color:var(--ch-quiet); filter:none; opacity:1; }
 @media (max-width:640px){ .wz-chooser-tiles{ grid-template-columns:minmax(0, 1fr); } .wz-chooser-locked{ grid-auto-columns:minmax(0, 148px); width:100%; gap:8px; } }
+/* NOMAD (Fable, Dec 4): where it is a third CHOICE (only a device that asked, store/nomadGate.ts) the three stand across in a wider column; two across wrapped them and scrolled at 1366 x 768.
+   Here and not in nomad-tile.css, which arrives with the tile's drawing: the row would jump as it landed. The shut Nomad tile is no .wz-chooser-tile, so nobody else is matched. */
+@media (min-width:641px){
+  .wz-chooser-col:has(.wz-chooser-tile.wz-theme-card-nomad){ width:min(960px, calc(100vw - 48px)); }
+  .wz-chooser-tiles:has(> .wz-chooser-tile.wz-theme-card-nomad){ grid-template-columns:repeat(3, minmax(0, 1fr)); gap:16px; }
+}
