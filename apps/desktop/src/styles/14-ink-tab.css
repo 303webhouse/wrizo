@@ -165,6 +165,5 @@
 .wz-ink-brush svg{ flex:0 0 auto; }
 .wz-ink-recent{ min-width:0; }
 .wz-ink-recent-item{ justify-content:center; }
-/* the name under (or over) the picture a pointer or the keyboard rests on (components/ink/InkTip.tsx), in the rail pop-up's own look */
+/* the name under (or over) the picture a pointer or the keyboard rests on (components/ink/InkTip.tsx), in the rail pop-up's own look; over it, the rail pop-up's own [data-above] rule (28-menus-clean.css, later in index.css) */
 :root[data-theme] .wz-rail-tip.wz-ink-pop{ transform:translateX(-50%); }
-:root[data-theme] .wz-rail-tip.wz-ink-pop[data-above]{ transform:translate(-50%, -100%); }
