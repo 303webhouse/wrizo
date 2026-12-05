@@ -8,6 +8,7 @@
 //   T  closed, the opening tab stands outside the Board; open, the closing tab stands on the menu's inner side, and a real pointer reaches it
 //   C  the zoom bar and the canvas's resize handle can still be reached by a pointer with either menu open
 //   Z  closed again, the Board is as before
+//   N  what she adds from the open Front menu (Add Card, a Page already written) lands beside the menu, where she can see it and reach it, never under it
 // Run (from apps/desktop): node scripts/harness/board-takes-room-dec4.mjs
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
@@ -100,6 +101,41 @@ await withHarness(async (app) => {
         ok(`${at} ${side} Z: shut again, the Board and the tab are as before`, shut && !c[`${side}Open`] && J(c.board) === J(rest.board) && J(c[`${side}Grip`]) === J(closed), { board: [rest.board, c.board], grip: [closed, c[`${side}Grip`]] });
       }
     }
+
+    // ---- N: adding from the open Front menu ----
+    const add = `br-add-${theme}`;
+    await app.emulateDpr(1, 1366, 768);
+    await ev("location.hash = '#/'"); await sleep(300);
+    await ev(`window.wrizoCreateJournalPage({ id: '${add}', text: 'Adding', pageType: 'board', boxes: [{ id: '${add}-c', kind: 'text', text: 'First', x: 0.5, y: 0.02, w: 0.2, h: 0.08, z: 0 }], createdAt: '2026-04-01T00:00:00.000Z', origin: 'loose', source: 'page' }); window.wrizoCreateJournalPage({ id: '${add}-p', text: 'A page already written ${theme}', createdAt: '2026-04-02T00:00:00.000Z', origin: 'loose', source: 'page' }); window.wrizoFlushNow(); null`);
+    await ev(`location.hash = '#/page/${add}'`);
+    await app.waitFor("!!document.querySelector('.board-canvas') && !!document.querySelector('.wz-sliver-grip')", { label: 'the adding Board', timeout: 12000 }).catch(() => {});
+    if (theme === 'plateau') await ev("document.documentElement.setAttribute('data-room','light'); null");
+    await sleep(1800);
+    // the one element the finder names, pressed by a real pointer only if the pointer would meet it
+    const pressFound = async (find) => {
+      const p = await ev(`(() => { const b = (${find}); if (!b) return null; b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; const h = document.elementFromPoint(x, y); return h && (h === b || b.contains(h)) ? { x, y } : null; })()`);
+      if (!p) return false;
+      await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y); await sleep(1200);
+      return true;
+    };
+    const item = (re) => `[...document.querySelectorAll('.wz-sliver-panel .wz-sliver-item-btn')].find((e) => e.getClientRects().length && ${re}.test(e.textContent.trim()))`;
+    const newest = (known) => ev(`(() => { const known = ${J(known)}; const el = [...document.querySelectorAll('.board-canvas .board-box')].find((e) => !known.includes(e.getAttribute('data-box-id'))); if (!el) return null;
+      el.scrollIntoView({ block: 'center', inline: 'nearest' }); const r = el.getBoundingClientRect(); const panel = document.querySelector('.wz-sliver-panel').getBoundingClientRect(); const x = r.left + Math.min(r.width / 2, 60), y = r.top + Math.min(r.height / 2, 20); const h = document.elementFromPoint(x, y);
+      return { id: el.getAttribute('data-box-id'), left: Math.round(r.left), menuRight: Math.round(panel.right), reached: !!h && (h === el || el.contains(h)) }; })()`);
+    const ids = () => ev("[...document.querySelectorAll('.board-canvas .board-box')].map((e) => e.getAttribute('data-box-id'))");
+    const open = await press('.wz-sliver-grip');
+    let known = await ids();
+    const added = await pressFound(item('/^Add Card$/i'));
+    await ev("document.querySelector('.board-popup-done')?.click(); null"); await sleep(900);   // closing the card's own pop-up is not what is being checked
+    let box = await newest(known);
+    ok(`[${name}] N Add Card from the open menu lands beside it, never under it`, open && added && !!box && box.left >= box.menuRight && box.reached, { open, added, box });
+    known = await ids();
+    const picker = await pressFound(item('/Filed|Existing|^Place Pages/'));
+    const chose = picker && await pressFound(`[...document.querySelectorAll('.board-dest-row')].find((e) => /A page already written/.test(e.textContent))`);
+    await sleep(600);
+    box = await newest(known);
+    ok(`[${name}] N a Page already written, placed from the open menu, lands beside it too`, chose && !!box && box.left >= box.menuRight && box.reached, { picker, chose, box });
+    await shot(`${theme}-added`);
   }
 });
 
