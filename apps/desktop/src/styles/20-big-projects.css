@@ -51,10 +51,10 @@
 .wz-visual-row > button{ flex:1; min-width:0; }
 .wz-visual-row .reorg-preset-note{ flex:none; }
 /* on the picker's card the "?" takes the card's own ink */
-.deck-wizard-dialog .wz-bp-item .wz-drawer-note-btn:not([aria-expanded='true']){ color:inherit; border-color:currentColor; }
-.deck-wizard-dialog .wz-bp-item .wz-drawer-note-btn{ transition:none; }   /* nothing in the picker moves (machina-forms M1) */
+.deck-wizard-dialog .wz-bp-item .wz-drawer-note-btn:not([aria-expanded='true']), .wz-bp--tab .wz-bp-item .wz-drawer-note-btn:not([aria-expanded='true']){ color:inherit; border-color:currentColor; }
+.deck-wizard-dialog .wz-bp-item .wz-drawer-note-btn, .wz-bp--tab .wz-bp-item .wz-drawer-note-btn{ transition:none; }   /* nothing in the picker moves (machina-forms M1) */
 /* Arbor's cards are olive in both rooms: the "?" is the cream they are written in */
-:root[data-arbor2][data-theme='plateau'] .deck-wizard-dialog .wz-bp-item .wz-drawer-note-btn{ color:#FFF8EA; border-color:currentColor; }
+:root[data-arbor2][data-theme='plateau'] .deck-wizard-dialog .wz-bp-item .wz-drawer-note-btn, :root[data-arbor2][data-theme='plateau'] .wz-bp--tab .wz-bp-item .wz-drawer-note-btn{ color:#FFF8EA; border-color:currentColor; }
 .wz-visual-row .wz-visual-name, .wz-visual-row .wz-visual-makes{ display:block; }
 .wz-visual-row .deck-wizard-deck-row .wz-visual-makes, .wz-sections-preset .wz-visual-makes{ font-size:12px; line-height:1.35; margin-top:2px; }
 
