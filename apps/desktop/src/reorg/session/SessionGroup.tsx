@@ -5,6 +5,7 @@ import { DEFAULT_GOAL_LINES, setWritingGoal, useWritingGoal, type GoalUnit } fro
 import type { PageStage } from '../pageStage';
 import { setFlourishOff, setScreenTears, setThemeTracker, themeTrackerOn, useDistractionFree, useFlourish, useScreenTears } from '../../store/flourish';
 import { useTheme } from '../../store/theme';
+import { AppSwitch } from '../../components/settings/Seg';
 
 // THE SESSION, SHARED (Fable, Nov 22, 1:40 am; the Arbor spec section 7: "the session as the LAST item of the rail's DOCS menu (Arbor: PAGES): theme tracker ·
 // goal · timer · progress, from the settings already on main"). One group for every theme's docs menu: Machina's DOCS renders it
@@ -20,14 +21,10 @@ export const SESSION_ROWS: Record<PageStage, ('goal' | 'counts' | 'timer' | 'pro
   edit: ['tracker', 'progress'],
 };
 
-function SessionToggle({ row, label, on, onPick, t, off }: { row: string; label: string; on: boolean; onPick: (on: boolean) => void; t: (k: DeskTermId) => string; off?: boolean }) {
+function SessionToggle({ row, label, on, onPick, off }: { row: string; label: string; on: boolean; onPick: (on: boolean) => void; t: (k: DeskTermId) => string; off?: boolean }) {
   return (
     <div className="wz-reorg-default" data-session-row={row} data-session-quieted={off ? 'true' : undefined}>
-      <span className="wz-reorg-default-label" id={`wz-reorg-session-${row}`}>{label}</span>
-      <span className="wz-reorg-toggle" role="group" aria-labelledby={`wz-reorg-session-${row}`}>
-        <button type="button" data-toggle="off" aria-pressed={!on} disabled={off} onClick={() => onPick(false)}>{t('reorgOff')}</button>
-        <button type="button" data-toggle="on" aria-pressed={on} disabled={off} onClick={() => onPick(true)}>{t('reorgOn')}</button>
-      </span>
+      <AppSwitch name={row} label={label} labelClass="wz-reorg-default-label" on={on} onPick={onPick} disabled={off} />
     </div>
   );
 }

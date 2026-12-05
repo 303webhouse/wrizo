@@ -354,6 +354,9 @@
 .wz-cascade-switch[aria-checked='true'] .wz-cascade-switch-track{ border-color:var(--choice); }
 .wz-cascade-switch[aria-checked='true'] .wz-cascade-switch-track i{ left:18px; background:var(--choice); }
 @media (prefers-reduced-motion: reduce){ .wz-cascade-switch-track i{ transition:none; } }
+/* the switch standing in a row of the menus (Session, Page Setup, Typewriter, Page-turn sound) takes the row's own type and colour and its whole width; greyed with its row */
+:root[data-theme] :is(.wz-reorg-default, .wz-page-setup-row, .wz-sliver-instruments-panel, .wz-cascade-turnsound) .wz-cascade-switch{ width:100%; min-height:24px; padding:2px 0; font:inherit; color:inherit; }
+:root[data-theme] .wz-cascade-switch:disabled{ opacity:.45; cursor:default; }
 
 /* CONNECTOR-B: the Grafts and Links list in the right drawer, the rail thumbnails' circles in connection mode, the drag ghost, and the viewport-level overlay the arm travels in (it must reach the rail, so it cannot live in the board canvas, which clips) [beginnings §16] */
 .wz-links-list{ list-style:none; margin:4px 0 0; padding:0; display:flex; flex-direction:column; gap:8px; }

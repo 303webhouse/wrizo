@@ -15,6 +15,8 @@ import { alphaStore, useAlpha } from '../../store/alphaRecord';
 import { downloadEverything } from '../../store/accountExport';
 import { saveHerWords } from '../../store/saveHerWords';
 import { deleteMyAccount, deleteWordMatches } from '../../store/accountDelete';
+import { AppSwitch } from '../settings/Seg';
+import { reorgFor } from '../../reorg/flag';
 
 // ---------------------------------------------------------------------------
 // Settings (site-wide) — "what exists today ... invent nothing" (S3's own
@@ -71,14 +73,20 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
         </div>
       )}
       {/* #63: the page's turn is a sound, never an animation; this is its switch, remembered per theme on this device (store/pageTurnSound.ts) */}
-      <div className="wz-cascade-row wz-cascade-turnsound" role="group" aria-label="Page-turn sound">
-        <span>Page-turn sound</span>
-        {(['on', 'off'] as const).map((v) => (
-          <button key={v} type="button" className={`wz-cascade-action${turnSound === v ? ' active' : ''}`} aria-pressed={turnSound === v} data-turn-sound-option={v} onClick={() => setTurnSound(theme, v)}>
-            {v === 'on' ? 'On' : 'Off'}
-          </button>
-        ))}
-      </div>
+      {reorgFor(theme) ? (
+        <div className="wz-cascade-row wz-cascade-turnsound">
+          <AppSwitch name="turnSound" label="Page-turn sound" on={turnSound === 'on'} onPick={(on) => setTurnSound(theme, on ? 'on' : 'off')} />
+        </div>
+      ) : (
+        <div className="wz-cascade-row wz-cascade-turnsound" role="group" aria-label="Page-turn sound">
+          <span>Page-turn sound</span>
+          {(['on', 'off'] as const).map((v) => (
+            <button key={v} type="button" className={`wz-cascade-action${turnSound === v ? ' active' : ''}`} aria-pressed={turnSound === v} data-turn-sound-option={v} onClick={() => setTurnSound(theme, v)}>
+              {v === 'on' ? 'On' : 'Off'}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="wz-cascade-row"><FullscreenToggle /></div>
       <div className="wz-cascade-row"><SyncIndicator /></div>
       <div className="wz-cascade-row wz-cascade-download" role="group" aria-label={t('settingsDownloadAll')}>

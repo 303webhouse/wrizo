@@ -50,6 +50,10 @@ import { liveQuery } from '../store/liveDom';
 import { getJournalEntry } from '../store/persistence';
 import { frontCarry, frontScroll, noteFrontMenu, noteFrontScroll } from '../reorg/menuCarry';
 import { FrontBar } from '../reorg/FrontBar';
+import { AppSwitch } from './settings/Seg';
+import { InkTip } from './ink/InkTip';
+import { FindIcon } from './DrawerIcons';
+import { reorgFor } from '../reorg/flag';
 
 // the rosters and their lexicon keys in one place each, in order: Normal (preselected), Screenplay, Research; MLA (default), APA, Chicago, AP [Sliver §1]
 const PAGE_KINDS: readonly PageKindSetting[] = ['normal', 'screenplay', 'research'];
@@ -431,7 +435,7 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
         <SliverInstrumentRow
           // FIND (stage menus T3, Nick's word; Fable, Nov 21: "opens YOUR Find & Replace in this Doc (no second finder)"): in BUILD and EDIT only, on the Text tab; the one search, on this Page
           lead={reorgFront && frontTab === 'text' && front?.entry && (content.kind === 'draft' || content.kind === 'revise')
-            ? <button type="button" className="wz-sliver-item wz-sliver-item-btn wz-front-find" data-front-find="" onClick={() => { openSearch('bar'); setSearchReach('doc'); }}>{t('reorgFrontFind')}</button> : null}
+            ? <button type="button" className="wz-sliver-item wz-sliver-item-btn wz-front-find" data-front-find="" data-tip={t('reorgFrontFind')} aria-label={t('reorgFrontFind')} onClick={() => { openSearch('bar'); setSearchReach('doc'); }}><FindIcon /></button> : null}
           hasMilestones={hasMilestones}
           pageId={content.kind === 'draft' ? content.pageId : undefined}
           pageEmpty={content.kind === 'draft' ? content.pageEmpty : undefined}
@@ -919,11 +923,13 @@ function SliverInstrumentRow({ lead, hasMilestones, target, typewriterAvailable 
   }, [goalText, held]);
 
   useEffect(() => { onPopoutHold(held); }, [held, onPopoutHold]);
+  const headRef = useRef<HTMLDivElement>(null);
 
   return (
     <div className="wz-sliver-instruments">
-      <div className="wz-sliver-instruments-head">
+      <div className="wz-sliver-instruments-head" ref={headRef}>
       {lead}
+      {lead ? <InkTip root={headRef} /> : null}
       <div className="wz-sliver-instruments-row">
         <button type="button" className="wz-sliver-instruments-btn"
           aria-label={t('footSettings')} title={t('footSettings')}
@@ -977,6 +983,7 @@ function TypewriterFields({ pageId, pageEmpty }: { pageId?: string; pageEmpty?: 
   // the on/off row is the icon toggle beside the "..."; while it is off these rows are greyed (values kept); same pageId fallback as the toggle [Sliver §35]
   // FREE WRITE IS THE TYPEWRITER: this menu mounts only on Free Write (typewriterAvailable), where the Typewriter always runs, so its rows are never greyed by a switch
   const off = false;
+  const switches = reorgFor(useTheme());   // with the redesign, each On · Off here is the app's switch
   return (
     <>
 
@@ -996,19 +1003,25 @@ function TypewriterFields({ pageId, pageEmpty }: { pageId?: string; pageEmpty?: 
           return the moment the engine brief connects them; nothing about
           this is a retreat from R3, only from claiming it early. That brief
           is R12's own flagged engine-touching work. */}
+      {switches ? <AppSwitch name="forwardLock" label={t('twForwardLock')} on={forwardLock} onPick={(on) => setForwardLock(on)} disabled={off} /> : (
       <Seg label={t('twForwardLock')} value={forwardLock ? 'on' : 'off'} disabled={off}
         opts={[['on', t('pageSetupOn')], ['off', t('pageSetupOff')]]}
         onPick={v => setForwardLock(v === 'on')} />
+      )}
 
       {/* O-FW2 resolved by merger: the gear's old "Fade depth" lives here now,
           as Line Fade's own on/off. No second fade home. */}
+      {switches ? <AppSwitch name="lineFade" label={t('twLineFade')} on={settings.lineFadeOn} onPick={(on) => setWritingSettings({ lineFadeOn: on })} disabled={off} /> : (
       <Seg label={t('twLineFade')} value={settings.lineFadeOn ? 'on' : 'off'} disabled={off}
         opts={[['on', t('pageSetupOn')], ['off', t('pageSetupOff')]]}
         onPick={v => setWritingSettings({ lineFadeOn: v === 'on' })} />
+      )}
 
+      {switches ? <AppSwitch name="pageScroll" label={t('twPageScroll')} on={settings.pageScroll} onPick={(on) => setWritingSettings({ pageScroll: on })} disabled={off} /> : (
       <Seg label={t('twPageScroll')} value={settings.pageScroll ? 'on' : 'off'} disabled={off}
         opts={[['on', t('pageSetupOn')], ['off', t('pageSetupOff')]]}
         onPick={v => setWritingSettings({ pageScroll: v === 'on' })} />
+      )}
     </>
   );
 }
