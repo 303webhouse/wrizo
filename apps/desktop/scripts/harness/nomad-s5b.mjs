@@ -163,6 +163,12 @@ ok('L2 the front door\'s drawing and the hand-over are behind the gate and Nomad
   /const nomadFront = isNomad\(\) && theme === 'nomad';/.test(splashHost) && /const nomadFront = isNomad\(\) && theme === 'nomad' && !nomadLost;/.test(arrival)
     && /onFail=\{\(\) => setNomadLost\(true\)\}/.test(arrival));
 
+// W1 (Fable, Dec 5 4:05 pm: "keep each splash's door words in the one words table. Nick is weighing new door words; a change must be one line")
+const wordRows = strip(read('store/lexicon/overrides/oneWords.ts')), canon = strip(read('store/lexicon/canonical/settings.ts'));
+const doorWords = (host, rows) => /words=\{\[t\('authDoorWrite'\), props\.authed \? t\('authDoorOpen'\) : t\('authSignIn'\)\]\}/.test(host)
+  && ['authDoorWrite', 'authDoorOpen', 'authSignIn'].every((k) => new RegExp(`^\\s*${k}: [^\\n]*,`, 'm').test(rows)) && /authDoorOpen: 'Open',/.test(canon);
+ok('W1 the three door words are rows of the one words table, and the splash reads them: one line changes one', doorWords(mark, wordRows));
+
 // ================= T: TIME =================
 const still = await attempt(() => render(braidSrc, { reduced: true }));
 const code = strip(braidSrc);
@@ -205,6 +211,7 @@ const muts = [
   ['G6', async () => !G.G6(await render(braidSrc.replace('const TIP: Pt = [1061, 39]', 'const TIP: Pt = [300, 300]')))],
   ['G7', async () => !(await G7(braidSrc.replace("'Begin'", "'Here'")))],
   ['C1', async () => !C1(`${css}\n.wz-nomad-splash .ch{ stroke:#FF9800; }`, html)],
+  ['W1', async () => !doorWords(mark.replace("t('authDoorOpen')", "'Open'"), wordRows)],
 ];
 const dead = [];
 for (const [name, m] of muts) { const r = await attempt(m); if (r !== true || !braidSrc || !css) dead.push(name); }
