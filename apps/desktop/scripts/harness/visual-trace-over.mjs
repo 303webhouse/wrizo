@@ -27,6 +27,7 @@ const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); c
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const q = (s) => JSON.stringify(s);
 const SAVED = 3200;   // a Board saves 2 s after a change, and storage 0.3 s after that
+const faint = (v) => v !== null && v >= 0.2 && v <= 0.6;   // drawn, and faint: a picture that is not there is neither
 
 // a plain two-colour picture, made here
 function png(w, h) {
@@ -39,11 +40,11 @@ function png(w, h) {
 
 // ---- the stand-in account and file store ----
 const COLLECTIONS = ['projects', 'storyPlans', 'sessions', 'drafts', 'journalEntries', 'drawers'];
-const A = { tick: 0, rows: Object.fromEntries(COLLECTIONS.map((c) => [c, new Map()])), files: new Map([['pic1', png(400, 300)]]) };
+const A = { tick: 0, rows: Object.fromEntries(COLLECTIONS.map((c) => [c, new Map()])), files: new Map([['visualtracepicture', png(400, 300)]]) };   // a file's id is 8 characters or more, or the app asks for nothing
 const stamp = () => new Date(Date.now() + (A.tick++ % 50)).toISOString();
 const put = (coll, row) => A.rows[coll].set(row.id, { row: JSON.parse(JSON.stringify(row)), at: stamp() });
 const T = (n) => new Date(Date.UTC(2026, 10, 20, 9, n)).toISOString();
-const picture = (name, extra = {}) => ({ id: `${name}-p`, kind: 'text', text: 'Her caption', file: 'file:pic1', x: 0.34, y: 0.04, w: 0.3, h: 0.25, z: 2, ...extra });
+const picture = (name, extra = {}) => ({ id: `${name}-p`, kind: 'text', text: 'Her caption', file: 'file:visualtracepicture', x: 0.34, y: 0.04, w: 0.3, h: 0.25, z: 2, ...extra });
 const words = (name, extra = {}) => ({ id: `${name}-k`, kind: 'text', x: 0.72, y: 0.04, w: 0.22, h: 0.1, z: 1, text: 'The mill floods', ...extra });
 const BOARDS = {
   trace: [words('trace'), picture('trace')],
@@ -156,7 +157,7 @@ try {
     const was = await strength('trace-p');
     await choose('trace-p', 'Trace Over');
     const dim = await strength('trace-p');
-    ok('M2 the picture is drawn dimmed, her caption is not, and her saved Cards are as they were', was.picture === 1 && dim.picture !== null && dim.picture <= 0.6 && dim.picture >= 0.2 && dim.caption === 1 && JSON.stringify((await saved('trace')).boxes) === before, { was, dim });
+    ok('M2 the picture is drawn dimmed, her caption is not, and her saved Cards are as they were', was.picture === 1 && faint(dim.picture) && dim.caption === 1 && JSON.stringify((await saved('trace')).boxes) === before, { was, dim });
 
     const stood = place(await box('trace', 'trace-p'));
     const dragged = await drag(`${sel('trace-p')} img.board-photo`, 60, 90, sel('trace-p'));
@@ -170,7 +171,7 @@ try {
     await doublePress(`${sel('trace-p')} img.board-photo`, 900);
     const opened = await js("!!document.querySelector('.board-popup')");
     if (opened) await shut();
-    ok('M3 held still: a drag does not move it, its corner does not resize it, a double press does not open it', dim.picture <= 0.6 && dragged && afterDrag === stood && afterCorner === stood && !opened, { dragged, stood, afterDrag, afterCorner, hadCorner, opened });
+    ok('M3 held still: a drag does not move it, its corner does not resize it, a double press does not open it', faint(dim.picture) && dragged && afterDrag === stood && afterCorner === stood && !opened, { dragged, stood, afterDrag, afterCorner, hadCorner, opened });
 
     // the pen: the Ink Studio's own door
     const pen = async () => {
@@ -185,7 +186,7 @@ try {
     if (overInk) await drag(`${sel('trace-p')} img.board-photo`, 70, 30, '.wz-board-ink-sheet');
     const e4 = await saved('trace');
     const dimStill = await strength('trace-p');
-    ok('M4 with the pen on, a line drawn across it is the Board\'s own ink over the picture, and the Card stands', penOn && overInk && (e4.strokes ?? []).length === strokes0 + 1 && place(e4.boxes.find((b) => b.id === 'trace-p')) === stood && dimStill.picture <= 0.6, { penOn, overInk, strokes: (e4.strokes ?? []).length - strokes0, dimStill });
+    ok('M4 with the pen on, a line drawn across it is the Board\'s own ink over the picture, and the Card stands', penOn && overInk && (e4.strokes ?? []).length === strokes0 + 1 && place(e4.boxes.find((b) => b.id === 'trace-p')) === stood && faint(dimStill.picture), { penOn, overInk, strokes: (e4.strokes ?? []).length - strokes0, dimStill });
     // the pen down again
     await press(await js("(() => { const t = [...document.querySelectorAll('[id^=\"wz-sliver-tab-\"]')].find((e) => e.id !== 'wz-sliver-tab-ink'); return t ? '#' + t.id : '#none'; })()"), 1200);
     if (await js("document.querySelector('.wz-sliver-grip')?.getAttribute('aria-expanded') === 'true'")) await press('.wz-sliver-grip', 900);
@@ -202,15 +203,16 @@ try {
     await openBoard('trace');   // she leaves for the Desk and comes back
     const back = await strength('trace-p');
     const keys = Object.keys((await box('trace', 'trace-p')) ?? {}).filter((k) => k !== 'updatedAt').sort().join();
-    ok('M6 leaving the Board ends it, and the Card carries no new field', on.picture <= 0.6 && back.picture === 1 && keys === 'file,h,id,kind,text,w,x,y,z', { on, back, keys });
+    ok('M6 leaving the Board ends it, and the Card carries no new field', faint(on.picture) && back.picture === 1 && keys === 'file,h,id,kind,text,w,x,y,z', { on, back, keys });
 
     await openBoard('group');
     await choose('group-p', 'Trace Over');
     const g0 = (await saved('group')).boxes.map(place).join(';');
-    await drag(`${sel('group-k')} .board-text`, -40, 150, sel('group-k'));
+    const pulled = await drag(`${sel('group-k')} .board-text`, -40, 150, sel('group-k'));
     await drag(`${sel('group-p')} img.board-photo`, 40, 120, sel('group-p'));
     const g1 = (await saved('group')).boxes.map(place).join(';');
-    ok('M7 in a group, neither the traced picture nor its mate is dragged', (await strength('group-p')).picture <= 0.6 && g1 === g0, { g0, g1 });
+    const held = await strength('group-p');
+    ok('M7 in a group, neither the traced picture nor its mate is dragged', held.picture !== null && faint(held.picture) && pulled && g1 === g0, { held, pulled, g0, g1 });
 
     const themes = [];
     for (const theme of ['machina', 'flux', 'plateau']) {
@@ -223,7 +225,7 @@ try {
       const b = await strength(`${theme}-p`);
       themes.push({ theme, worn, before: a.picture, traced: b.picture, caption: b.caption });
     }
-    ok('T in each theme, read back, the picture dims and the caption does not', themes.every((t) => t.worn === t.theme && t.before === 1 && t.traced !== null && t.traced <= 0.6 && t.traced >= 0.2 && t.caption === 1), themes);
+    ok('T in each theme, read back, the picture dims and the caption does not', themes.every((t) => t.worn === t.theme && t.before === 1 && faint(t.traced) && t.caption === 1), themes);
     ok('R every press landed on what she can see and reach', unreached.length === 0, unreached);
   }, { targetUrl: url });
 } catch (e) {
