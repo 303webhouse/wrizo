@@ -2,6 +2,7 @@
 // Two more such writers, read live in the redesign with a real pointer:
 //   U  from the rail's Unfiled, she files a Page onto the Board she is on:  U1 it shows at once;  U2 it is still stored after she adds a Card
 //   S  a card arrives for the open Board from elsewhere (the account's pull: a phone note):  S1 it shows;  S2 it is still stored after she adds a Card
+//      S3 taking it owes no save: the Board stays as the account sent it until she changes something
 // Run (from apps/desktop): node scripts/harness/board-outside-writes-dec5.mjs
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
@@ -70,10 +71,13 @@ for (const part of ['U', 'S']) {
       const worn = await ev("document.documentElement.getAttribute('data-theme')");
       const was = await stored();
       const pulled = await ev(`(() => { const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'ow-b');
-        const at = new Date(Date.now() + 60000).toISOString();
+        const at = new Date(Date.now() + 60000).toISOString(); window.__owAt = at;
         return window.wrizoApplyRemoteBoard(Object.assign({}, e, { updatedAt: at, boxes: (e.boxes || []).concat([{ id: 'ow-phone', kind: 'text', text: 'From the phone', x: 0.05, y: 0.4, w: 0.2, h: 0.08, z: 9 }]) })).map((b) => b.id); })()`);
       await sleep(1500);
       ok('S1 a card pulled from the account for the open Board shows on it', worn === 'machina' && pulled.includes('ow-phone') && await onBoard('ow-phone'), { worn, was, pulled });
+      await sleep(3200);   // past the Board's own 2 s save
+      const kept = await ev("[window.__owAt, JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'ow-b')?.updatedAt]");
+      ok('S3 taking the pulled card owes no save of its own', await onBoard('ow-phone') && !!kept[0] && kept[0] === kept[1], kept);
       const added = await addCard();
       const s2 = await stored();
       ok('S2 after she adds a Card, the pulled card is still stored beside it', added && s2.some((b) => b.id === 'ow-phone') && s2.length === 3, { added, s2 });
