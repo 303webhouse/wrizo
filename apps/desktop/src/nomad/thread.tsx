@@ -9,15 +9,15 @@ export const LOOP_OUT = { x: 16, y: 10 };
 const GAP = 4;       // the thread stops this short of a loop
 const BOW = 0.08;    // how far the curve swings off the straight way, as a share of its length
 const MAX_BOW = 40;
-const WOBBLE = 1.1;  // the hand's waver, px
+const WOBBLE = 0.6;  // the hand's waver, px
 const STEPS = 24;
 
 const hash = (s: string): number => { let h = 7; for (let i = 0; i < s.length && i < 80; i += 1) h = (h * 31 + s.charCodeAt(i)) % 9973; return h; };
 
-// where the way from a card's centre toward (dx, dy) leaves its loop
+// where the way from a card's centre toward (dx, dy) leaves its loop: the loop is a squarish round, so a superellipse and not an ellipse (an ellipse ended a slanting thread inside the corner)
 function edge(r: CardRect, dx: number, dy: number): { x: number; y: number } {
   const cx = r.x + r.w / 2, cy = r.y + r.h / 2, len = Math.hypot(dx, dy);
-  const t = 1 / Math.hypot(dx / (r.w / 2 + LOOP_OUT.x), dy / (r.h / 2 + LOOP_OUT.y));
+  const t = 1 / Math.cbrt(Math.abs(dx / (r.w / 2 + LOOP_OUT.x)) ** 3 + Math.abs(dy / (r.h / 2 + LOOP_OUT.y)) ** 3);
   return { x: cx + dx * t + (dx / len) * GAP, y: cy + dy * t + (dy / len) * GAP };
 }
 
@@ -36,7 +36,7 @@ export function threadPoints(from: CardRect, to: CardRect, seed: string): { x: n
   const out: { x: number; y: number }[] = [];
   for (let i = 0; i <= STEPS; i += 1) {
     const t = i / STEPS, u = 1 - t;
-    const w = WOBBLE * Math.sin(t * Math.PI) * Math.sin(i * 1.3 + (h % 17));
+    const w = WOBBLE * Math.min(1, len / 200) * Math.sin(t * Math.PI) * Math.sin(i * 0.7 + (h % 17));
     out.push({ x: u * u * a.x + 2 * u * t * q.x + t * t * b.x + nx * w, y: u * u * a.y + 2 * u * t * q.y + t * t * b.y + ny * w });
   }
   return out;

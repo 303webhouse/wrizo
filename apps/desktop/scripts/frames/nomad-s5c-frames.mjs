@@ -47,7 +47,7 @@ async function connecting(app, ctx) {
   await selected(app, ctx);
   const h = await rect(app, '[data-box-id="nf-a"] .board-handle');
   if (h) { await press(app, h.x, h.y); await sleep(60); await press(app, h.x, h.y); }
-  await app.mouseMove(8, 700);
+  if (h) await app.mouseMove(h.x + 26, h.y + 22);   // the arm follows the pointer: kept short, beside the card
   await sleep(900);
   console.log('threads', ctx.tone, ctx.width, JSON.stringify(await app.evalJs("document.querySelectorAll('path.nomad-thread').length")));
 }
