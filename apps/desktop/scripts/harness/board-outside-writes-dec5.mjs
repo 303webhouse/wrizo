@@ -5,6 +5,7 @@
 //      S3 taking it owes no save: the Board stays as the account sent it until she changes something
 //   C  a change made elsewhere to a Card it already holds (mend 1, Fable, Dec 5, 4:21 am):  C1 it shows;  C2 it is still stored after she adds a Card
 //   D  where both changed that Card, hers stands: she drags it and the change from elsewhere arrives before her save
+//   E  a Page saved beside the open Board reads none of its Cards (Fable, 4:57 am); a change to the Board itself still does (the count counts)
 // Run (from apps/desktop): node scripts/harness/board-outside-writes-dec5.mjs
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
@@ -14,7 +15,7 @@ const J = (v) => JSON.stringify(v);
 let fails = 0, count = 0;
 const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'} ${name}${pass ? '' : ` :: ${J(got)}`}`); };
 
-for (const part of ['U', 'S', 'C', 'D']) {
+for (const part of ['U', 'S', 'C', 'D', 'E']) {
   try { await withHarness(async (app) => {
     const ev = (js) => app.evalJs(js);
     const press = async (find) => {
@@ -65,6 +66,21 @@ for (const part of ['U', 'S', 'C', 'D']) {
       const added = await addCard();
       const s2 = await stored();
       ok('U2 after she adds a Card, what was filed is still stored beside it', added && !!added1 && s2.some((b) => b.id === added1.id) && s2.length === 3, { added, s2 });
+    } else if (part === 'E') {
+      await ev(`window.wrizoApplyRemoteBoard(${J(board)}); null`);
+      await ev("window.wrizoCreateJournalPage({ id: 'ow-side', text: 'Beside', createdAt: '2026-04-02T00:00:00.000Z', origin: 'loose', source: 'page' }); window.wrizoFlushNow(); null");
+      await ev("location.hash = '#/page/ow-b'");
+      await arrive();
+      // counts each time the open Board writes its held Card out as text to compare it (a call with a replacer, as useBoardTakes makes)
+      await ev("(() => { const real = JSON.stringify; window.__owReads = 0; JSON.stringify = function (v, r) { if (typeof r === 'function' && v && v.id === 'ow-have') window.__owReads += 1; return real.apply(this, arguments); }; return null; })()");
+      await ev("window.wrizoPatchEntry('ow-side', { text: 'Typed beside the Board' }); window.wrizoFlushNow(); null");
+      await sleep(900);
+      const side = await ev('window.__owReads');
+      await ev(`(() => { const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'ow-b'); const at = new Date(Date.now() + 60000).toISOString();
+        window.wrizoApplyRemoteBoard(Object.assign({}, e, { updatedAt: at, boxes: e.boxes.map((b) => Object.assign({}, b, { text: 'Changed on the phone', updatedAt: at })) })); return null; })()`);
+      await sleep(900);
+      const own = await ev('window.__owReads');
+      ok('E a Page saved beside the open Board reads none of its Cards; a change to the Board does', side === 0 && own > side, { side, own });
     } else if (part === 'C' || part === 'D') {
       await ev(`window.wrizoApplyRemoteBoard(${J(board)}); null`);
       await ev("location.hash = '#/page/ow-b'");
