@@ -54,7 +54,7 @@ await withHarness(async (app) => {
     if (!at || !at.mine) { unreached.push({ selector: 'the Box shape', why: at ? 'covered' : 'not there' }); return null; }
     await move(at.x - 2, at.y); await move(at.x, at.y); await sleep(500);
     return run(`const p = document.querySelector('[data-ink-pop]'), e = document.querySelector(${q(`${shapes}[data-form="box"]`)}); if (!p || !e) return null; const a = p.getBoundingClientRect(), b = e.getBoundingClientRect();
-      return { text: p.textContent.trim(), above: p.hasAttribute('data-above'), top: Math.round(a.top), bottom: Math.round(a.bottom), itsTop: Math.round(b.top), itsBottom: Math.round(b.bottom), off: Math.round((a.left + a.width / 2 - (b.left + b.width / 2)) * 10) / 10, seen: a.width > 0 && a.top >= 0 && a.bottom <= innerHeight + 1 };`);
+      return { text: p.textContent.trim(), above: p.hasAttribute('data-above'), top: Math.round(a.top), bottom: Math.round(a.bottom), itsTop: Math.round(b.top), itsBottom: Math.round(b.bottom), off: Math.round((a.left + a.width / 2 - (b.left + b.width / 2)) * 10) / 10, seen: a.width > 0 && a.top >= 0 && a.bottom <= document.documentElement.clientHeight + 1 };`);
   };
 
   const seenIn = [];
@@ -67,9 +67,9 @@ await withHarness(async (app) => {
     }
     await openShapes(theme);
     const below = await read();
-    await run("Object.defineProperty(window, 'innerHeight', { configurable: true, get: () => 0 }); return true;");
+    await run("window.__realInnerHeight = Object.getOwnPropertyDescriptor(window, 'innerHeight'); Object.defineProperty(window, 'innerHeight', { configurable: true, get: () => 0 }); return true;");
     const above = await read();
-    await run("delete window.innerHeight; return window.innerHeight;");
+    await run("Object.defineProperty(window, 'innerHeight', window.__realInnerHeight); return window.innerHeight;");
     seenIn.push({ theme, worn: await run("return document.documentElement.getAttribute('data-theme');"), room: await run("return document.documentElement.getAttribute('data-arbor2-room');"), below, above });
   }
 
