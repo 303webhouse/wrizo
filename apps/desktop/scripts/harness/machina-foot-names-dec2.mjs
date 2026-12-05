@@ -5,6 +5,9 @@
 //   F3  CONTROL: Arbor and Flux, which already drew their foot names at their places' size, still do
 //
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/machina-foot-names-dec2.mjs
+// READS BOTH ROOMS (Fable, Dec 4: the harness pins Arbor's and Machina's room to night; this file runs whole by night, then whole by day, each read back).
+import { bothRooms } from './helpers/both-rooms.mjs';
+await bothRooms(import.meta.url);
 import { withHarness } from '../runtime-verify.mjs';
 
 const checks = [];

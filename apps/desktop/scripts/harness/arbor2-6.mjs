@@ -182,17 +182,39 @@ await withHarness(async (app) => { await pinClock(app, 12); try {
   // gust clock (a single delay), none paused at rest. Its mutant M-L1g below.
   const l1gOk = (p) => !!p && p.display !== 'none' && p.w > 0 && p.h > 0 && p.anim === 'none' && !!p.drift && p.drift.display !== 'none' && p.drift.w > 0 && p.drift.h > 0 && p.drift.anims.length === 0
     && p.leaves === 115 && p.breeze === 115 && p.delays.length === 1 && p.writing !== 'true' && p.paused === 0;
-  ok('L1g with motion, NO DRIFT and GUSTS (Nick, Nov 7 and Nov 18): the pergola\'s wrapper is drawn and runs no animation, the layer holds still; 115 leaf clusters on the 16 s breeze on ONE gust clock; none paused at rest',
-    l1gOk(pg), JSON.stringify(pg && { ...pg, delays: [pg.delays.length, pg.delays[0], pg.delays[pg.delays.length - 1]] }));
+  // PARKED 2026-12-04 (SUPERSEDED - Fable, Dec 4: "the leaves' animation runs only for its 1.4 s shiver in each 16 s and is at rest between"; a leaf has no animation between gusts, and in one it is 1.4 s, one iteration). Original, verbatim:
+  // ok('L1g with motion, NO DRIFT and GUSTS (Nick, Nov 7 and Nov 18): the pergola\'s wrapper is drawn and runs no animation, the layer holds still; 115 leaf clusters on the 16 s breeze on ONE gust clock; none paused at rest',
+    // l1gOk(pg), JSON.stringify(pg && { ...pg, delays: [pg.delays.length, pg.delays[0], pg.delays[pg.delays.length - 1]] }));
+  // SUCCESSOR L1h; its mutant M-L1h below
+  const LEAFANIM = "(document.querySelector('.arbor2-pergola .wz-leaf')?.getAnimations().length || 0)";
+  const atGust = async (expr) => { const t0 = Date.now(); while (Date.now() - t0 < 36000) { if ((await app.evalJs(LEAFANIM)) > 0) break; await sleep(50); } return app.evalJs(expr); };
+  const atRest = async (expr) => { const t0 = Date.now(); while (Date.now() - t0 < 36000) { if ((await app.evalJs(LEAFANIM)) === 0) break; await sleep(80); } return app.evalJs(expr); };
+  const PERG2 = PERG.replace('a.dur === 16000 && a.inf', 'a.dur === 1400 && !a.inf');
+  const l1hOk = (p) => !!p && p.display !== 'none' && p.w > 0 && p.h > 0 && p.anim === 'none' && !!p.drift && p.drift.display !== 'none' && p.drift.w > 0 && p.drift.h > 0 && p.drift.anims.length === 0
+    && p.leaves === 115 && p.breeze === 115 && p.delays.length === 1 && p.writing !== 'true' && p.paused === 0;
+  const between = await atRest(PERG2);
+  const inGust = await atGust(PERG2);
+  ok('L1h with motion, NO DRIFT and GUSTS: the wrapper drawn and runs no animation; between gusts no leaf has an animation; in a gust all 115 are on arbor2-breeze (1.4 s, once) on ONE gust clock, none paused',
+    l1hOk(inGust) && !!between && between.leaves === 115 && between.delays.length === 0, JSON.stringify({ between: between && { leaves: between.leaves, delays: between.delays.length }, inGust: inGust && { ...inGust, delays: [inGust.delays.length, inGust.delays[0]] } }));
   // M-L1g (mutant): the file's own staggered delays restored on the room's 115 clusters (asserted LANDED: many distinct delays) - L1g's read goes
   // red; then every cluster's delay is put back to the one gust delay it had, and that is read back (the rest of the file sees the build as built)
-  const gustDelay = pg && pg.delays.length === 1 ? pg.delays[0] : 0;
+  // PARKED 2026-12-04 (SUPERSEDED - Fable, Dec 4: "the leaves' animation runs only for its 1.4 s shiver in each 16 s and is at rest between"; a leaf has no animation between gusts, and in one it is 1.4 s, one iteration). Original, verbatim:
+  // const gustDelay = pg && pg.delays.length === 1 ? pg.delays[0] : 0;
+  // await app.evalJs(`(() => { const D = [0.84,0.96,1.21,1.34,1.54,1.57,1.93,2.21,2.36,2.52,0.37,0.65,0.77,1.11,1.26,1.41,1.49,1.73,2.05,2.21,2.48,2.67,0.37,0.97,1.7,2.15,2.23,2.45,2.7,0.49,0.64,0.89,1.05,1.18,1.63,1.86,2.04,2.19,2.66,2.66,0.71,0.77,0.87,0.75,0.59,0.69,0.96,1.17,1.15,1.33,1.03,0.98,1.11,1.23,1.27,1.42,1.37,1.47,1.36,1.46,1.48,1.51,1.66,1.57,1.6,1.74,1.73,1.43,1.57,1.66,1.67,1.81,1.78,1.59,1.92,1.94,2.1,2.01,1.98,1.81,2.12,2.19,2.2,1.98,2.19,2.22,2.25,2.14,2.34,2.42,2.47,2.55,2.2,2.27,2.49,2.56,2.59,2.6,2.39,2.69,2.73,2.63,2.65,2.69,2.68,2.7,2.74,2.75,2.67,2.71,2.67,2.69,2.73,2.62,2.72]; [...document.querySelectorAll('.arbor2-pergola .wz-leaf')].forEach((g, i) => { if (D[i] != null) g.style.animationDelay = D[i] + 's'; }); return true; })()`);
+  // await sleep(200); const pgM = await app.evalJs(PERG);
+  // await app.evalJs(`(() => { [...document.querySelectorAll('.arbor2-pergola .wz-leaf')].forEach((g) => { g.style.animationDelay = '${gustDelay / 1000}s'; }); return true; })()`);
+  // await sleep(200); const pgBack = await app.evalJs(PERG);
+  // ok(`M-L1g (mutant): the file's staggered delays restored (LANDED: ${pgM && pgM.delays.length} distinct delays) - L1g's read goes RED; put back: ${pgBack && pgBack.delays.length} delay`,
+    // !!pgM && pgM.delays.length > 50 && !l1gOk(pgM) && l1gOk(pgBack), JSON.stringify({ m: pgM && pgM.delays.length, back: pgBack && pgBack.delays }));
+  // SUCCESSOR M-L1h: the same mutant, read in a gust
+  const gustDelay = inGust && inGust.delays.length === 1 ? inGust.delays[0] : 0;
+  await atRest(LEAFANIM);
   await app.evalJs(`(() => { const D = [0.84,0.96,1.21,1.34,1.54,1.57,1.93,2.21,2.36,2.52,0.37,0.65,0.77,1.11,1.26,1.41,1.49,1.73,2.05,2.21,2.48,2.67,0.37,0.97,1.7,2.15,2.23,2.45,2.7,0.49,0.64,0.89,1.05,1.18,1.63,1.86,2.04,2.19,2.66,2.66,0.71,0.77,0.87,0.75,0.59,0.69,0.96,1.17,1.15,1.33,1.03,0.98,1.11,1.23,1.27,1.42,1.37,1.47,1.36,1.46,1.48,1.51,1.66,1.57,1.6,1.74,1.73,1.43,1.57,1.66,1.67,1.81,1.78,1.59,1.92,1.94,2.1,2.01,1.98,1.81,2.12,2.19,2.2,1.98,2.19,2.22,2.25,2.14,2.34,2.42,2.47,2.55,2.2,2.27,2.49,2.56,2.59,2.6,2.39,2.69,2.73,2.63,2.65,2.69,2.68,2.7,2.74,2.75,2.67,2.71,2.67,2.69,2.73,2.62,2.72]; [...document.querySelectorAll('.arbor2-pergola .wz-leaf')].forEach((g, i) => { if (D[i] != null) g.style.animationDelay = D[i] + 's'; }); return true; })()`);
-  await sleep(200); const pgM = await app.evalJs(PERG);
+  const pgM = await atGust(PERG2);
   await app.evalJs(`(() => { [...document.querySelectorAll('.arbor2-pergola .wz-leaf')].forEach((g) => { g.style.animationDelay = '${gustDelay / 1000}s'; }); return true; })()`);
-  await sleep(200); const pgBack = await app.evalJs(PERG);
-  ok(`M-L1g (mutant): the file's staggered delays restored (LANDED: ${pgM && pgM.delays.length} distinct delays) - L1g's read goes RED; put back: ${pgBack && pgBack.delays.length} delay`,
-    !!pgM && pgM.delays.length > 50 && !l1gOk(pgM) && l1gOk(pgBack), JSON.stringify({ m: pgM && pgM.delays.length, back: pgBack && pgBack.delays }));
+  await atRest(LEAFANIM); const pgBack = await atGust(PERG2);
+  ok(`M-L1h (mutant): the file's staggered delays restored (LANDED: ${pgM && pgM.delays.length} distinct delays) - L1h's read goes RED; put back: ${pgBack && pgBack.delays.length} delay`,
+    !!pgM && pgM.delays.length > 50 && !l1hOk(pgM) && l1hOk(pgBack), JSON.stringify({ m: pgM && pgM.delays.length, back: pgBack && pgBack.delays }));
   await snap(app, 'item6-day-shadows-1366');
 
   await app.evalJs(`(() => { window.__flut = []; const seen = new Map(); window.__fo && window.__fo.disconnect(); window.__fo = new MutationObserver((ms) => { for (const m of ms) { const el = m.target; const on = el.getAttribute('data-flutter') === 'true'; if (on) seen.set(el, performance.now()); else if (seen.has(el)) { window.__flut.push([Math.round(seen.get(el)), Math.round(performance.now() - seen.get(el)), document.querySelectorAll('.arbor2-sun-leaf[data-flutter="true"]').length]); seen.delete(el); } } }); document.querySelectorAll('.arbor2-sun-leaf').forEach((l) => window.__fo.observe(l, { attributes: true, attributeFilter: ['data-flutter'] })); })()`);
@@ -220,12 +242,22 @@ await withHarness(async (app) => { await pinClock(app, 12); try {
     return { display: getComputedStyle(e).display, w: r.width, h: r.height, leaves: leaves.length, breeze: t.filter((x) => x.name === 'arbor2-breeze' && x.dur === 16000 && x.inf).length,
       keyframes: !!kf, frames: frames.map((f) => [f.at, f.still]), stillFrom, endsStill: frames.length > 0 && frames[frames.length - 1].at === 1 && frames[frames.length - 1].still,
       spread: delays.length ? Math.max(...delays) - Math.min(...delays) : null }; })()`;
-  const bz = await app.evalJs(BREEZE);
-  const shiverMs = bz && bz.stillFrom != null ? bz.stillFrom * 16000 : null;
-  ok('L3b the breeze\'s budget: 115 clusters on arbor2-breeze (16 s, infinite); each shiver ~1.4 s (the keyframes move 0% -> 8.75%, then still to 100%); delays spread <= 3 s, so one breeze crosses per 16 s',
-    !!bz && bz.display !== 'none' && bz.w > 0 && bz.h > 0 && bz.leaves === 115 && bz.breeze === 115 && bz.keyframes && Math.abs(bz.stillFrom - 0.0875) < 0.0005 && bz.endsStill
-      && shiverMs >= 1200 && shiverMs <= 1600 && bz.spread != null && bz.spread <= 3000 && bz.spread + shiverMs < 16000,
-    JSON.stringify({ ...bz, shiverMs }));
+  // PARKED 2026-12-04 (SUPERSEDED - Fable, Dec 4: "the leaves' animation runs only for its 1.4 s shiver in each 16 s and is at rest between"; a leaf has no animation between gusts, and in one it is 1.4 s, one iteration). Original, verbatim:
+  // const bz = await app.evalJs(BREEZE);
+  // const shiverMs = bz && bz.stillFrom != null ? bz.stillFrom * 16000 : null;
+  // ok('L3b the breeze\'s budget: 115 clusters on arbor2-breeze (16 s, infinite); each shiver ~1.4 s (the keyframes move 0% -> 8.75%, then still to 100%); delays spread <= 3 s, so one breeze crosses per 16 s',
+    // !!bz && bz.display !== 'none' && bz.w > 0 && bz.h > 0 && bz.leaves === 115 && bz.breeze === 115 && bz.keyframes && Math.abs(bz.stillFrom - 0.0875) < 0.0005 && bz.endsStill
+      // && shiverMs >= 1200 && shiverMs <= 1600 && bz.spread != null && bz.spread <= 3000 && bz.spread + shiverMs < 16000,
+    // JSON.stringify({ ...bz, shiverMs }));
+  // SUCCESSOR L3c
+  const BREEZE2 = BREEZE.replace('x.dur === 16000 && x.inf', 'x.dur === 1400 && !x.inf');
+  await atRest(LEAFANIM); const bz = await atGust(BREEZE2); const g1At = await app.evalJs('performance.now()');
+  await atRest(LEAFANIM); await atGust(LEAFANIM); const g2At = await app.evalJs('performance.now()');
+  const shiverMs = bz && bz.stillFrom != null ? bz.stillFrom * 1400 : null, beatMs = Math.round(g2At - g1At);
+  ok('L3c the breeze\'s budget: 115 clusters on arbor2-breeze for one shiver of 1.4 s (the keyframes end still), delays spread <= 3 s, and one gust in each 16 s',
+    !!bz && bz.display !== 'none' && bz.w > 0 && bz.h > 0 && bz.leaves === 115 && bz.breeze === 115 && bz.keyframes && Math.abs(bz.stillFrom - 1) < 0.0005 && bz.endsStill
+      && shiverMs >= 1200 && shiverMs <= 1600 && bz.spread != null && bz.spread <= 3000 && beatMs > 15200 && beatMs < 16800,
+    JSON.stringify({ ...bz, shiverMs, beatMs }));
   ok('L4 nothing stored: localStorage byte-equal across 20 s of the day room', after.ls === day.ls, '');
 
   await pickBar(app, 'Night'); await sleep(250);
