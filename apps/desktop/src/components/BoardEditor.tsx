@@ -51,6 +51,7 @@ import { Sliver, type SliverContent } from './Sliver';
 import { Tutor } from './Tutor';
 import { useActionToast } from './ActionToast';
 import { useBoardPictures } from './board/useBoardPictures';
+import { isPictureCard, useTraceOver } from './board/useTraceOver';
 import type { PageFaceSubject } from './PageFace';
 import { DeskFrame, useDeskFrameViewport } from './DeskFrame';
 import { TopRail, useReorgTop } from '../reorg/TopRail';
@@ -87,6 +88,8 @@ import { SheetPopup } from './board/SheetPopup';
 import { BoardLetterWords } from './board/BoardLetters';
 import { dropBlankNotes, newSheet, notesOf, sheetOf, withNotes } from '../store/inkSheet';
 import { useReorgPiece } from '../reorg/themeGate';
+import { isNomad } from '../nomad/flag';
+import { NomadThread } from '../nomad/thread';
 import { boardInkWanted, clearBoardInk } from './ink/boardInkIntent';
 import { INK_DEFAULT_PEN } from '../store/ink';
 import { TypeControl } from './TypeControl';
@@ -368,6 +371,7 @@ export function BoardEditor({ id }: { id: string }) {
   const ctxActionsRef = useRef<{ card: (x: number, y: number, boxId: string) => void; board: (x: number, y: number) => void }>({ card: () => {}, board: () => {} });
   selectedIdRef.current = selectedId;
   const popupBoxIdRef = useRef(popupBoxId);
+  const { traced, tracedRef, toggleTrace } = useTraceOver(id);
   popupBoxIdRef.current = popupBoxId;
   // THE MENU KEY ON A SELECTED CARD (Nick, Dec 1, "defaults"; Fable, Dec 1 10:19 pm: "the menu key opens the SELECTED card's menu"): a card cannot take the focus, so the key reads the selection. The menu key and Shift+F10 open the
   // card's menu (the same list as its right-click and its three dots) beside the card; while a card's own pop-up is open, or she is typing in a field, the key is left alone.
@@ -821,7 +825,7 @@ export function BoardEditor({ id }: { id: string }) {
   };
   const travelToPin = (box: Box) => travelToEntry(box.entryId);
 
-  useBoardGestures({ canvasRef, previewLineRef, armTipRef, id, boxesRef, threadArmedFromRef, setThreadArmedFrom, setConnectFromKnob, setConnectTarget, setSelectedConnectionId, setConnectFlash, setBoxes, popupBoxIdRef, setSelectedId, ctxActionsRef, pageWidthPx, ghostRef, freshEmptyIdsRef, setPopupBoxId, setIsDragging, activeResizeIdRef, lastActionRef, setCanUndo, lastGestureEndRef, measureEls, touchedRef, setStartersFaded, selectedIdRef, createAllowedRef, connectEndRef, boardMode });
+  useBoardGestures({ canvasRef, previewLineRef, armTipRef, id, boxesRef, threadArmedFromRef, setThreadArmedFrom, setConnectFromKnob, setConnectTarget, setSelectedConnectionId, setConnectFlash, setBoxes, popupBoxIdRef, setSelectedId, ctxActionsRef, pageWidthPx, ghostRef, freshEmptyIdsRef, setPopupBoxId, setIsDragging, activeResizeIdRef, lastActionRef, setCanUndo, lastGestureEndRef, measureEls, touchedRef, setStartersFaded, selectedIdRef, createAllowedRef, connectEndRef, boardMode, tracedRef });
 
   useBoardKeys({ popupBoxIdRef, threadArmedFromRef, connectEndRef, selectedConnectionIdRef, setSelectedConnectionId, selectedIdRef, setSelectedId, removeConnection, undoRef, removeSelectedRef });
 
@@ -979,6 +983,7 @@ export function BoardEditor({ id }: { id: string }) {
     const items: ContextMenuItem[] = [];
     if (sheetOf(box) && !isSystemBoard) items.push({ label: t('boardSheetOpen'), onSelect: () => setPopupBoxId(box.id) });
     if (box.groupId) items.push({ label: t('ctxUngroup'), onSelect: ungroup });
+    if (isPictureCard(box) && !isSystemBoard) items.push({ label: t(traced.includes(box.id) ? 'boardTraceStop' : 'boardTraceOver'), onSelect: () => toggleTrace(box.id) });
     if (box.kind === 'text' && box.sourceEntryId) items.push({ label: t('boardEditCopy'), onSelect: () => setPopupBoxId(box.id) });
     // W5 - the writer's finished-mark, on a Deck's text cards: "Mark lit" / "Unmark" (Flux [LOCK] / [UNLOCK]) - the same door as the Walk's, last of the card's own acts
     if (deckBoard && box.kind === 'text' && !isSystemBoard) items.push({ label: isLit(box) ? t('walkUnlit') : t('walkLit'), onSelect: () => toggleLit(box) });
@@ -1178,6 +1183,7 @@ export function BoardEditor({ id }: { id: string }) {
             const boxId = boxEl?.dataset.boxId;
             if (!boxId) return;
             const box = boxesRef.current.find(b => b.id === boxId);
+            if (tracedRef.current.includes(boxId)) return;   // TRACE OVER: a held picture is not opened
             // FX5 S3 — a PORTED text card (sourceEntryId set) travels to its
             // own source now, matching page-pin's affordance exactly (the
             // brief's own "quiet 'open' affordance via the existing double-
@@ -1211,6 +1217,9 @@ export function BoardEditor({ id }: { id: string }) {
             {(() => {
               const anchor = (b: Box) => ({ x: (b.x + b.w) * pageWidthPx, y: (b.y + b.h) * pageWidthPx });
               const out: JSX.Element[] = [];
+              // NOMAD (board v2): its own wavering thread is drawn beside today's line, which styles/nomad-board.css leaves unseen; no other theme draws it (nomad/thread.tsx)
+              const nomad = isNomad();
+              const rectOf = (b: Box) => ({ x: b.x * pageWidthPx, y: b.y * pageWidthPx, w: b.w * pageWidthPx, h: b.h * pageWidthPx });
               if (threadArmedFrom != null) {
                 const src = boxes.find(b => b.id === threadArmedFrom);
                 if (src) {
@@ -1227,6 +1236,7 @@ export function BoardEditor({ id }: { id: string }) {
                           style={{ pointerEvents: 'stroke', cursor: 'pointer' }}
                           onClick={() => { setSelectedConnectionId(conn.id); }} />
                         <line x1={from.x} y1={from.y} x2={to.x} y2={to.y} className="board-connection-line" data-selected={selected ? 'true' : 'false'} />
+                        {nomad && <NomadThread from={rectOf(src)} to={rectOf(other)} seed={conn.id} selected={selected} onPick={() => { setSelectedConnectionId(conn.id); }} />}
                       </g>,
                     );
                   });
@@ -1236,6 +1246,7 @@ export function BoardEditor({ id }: { id: string }) {
                 if (a && b) {
                   const p = anchor(a), q = anchor(b);
                   out.push(<line key="flash" x1={p.x} y1={p.y} x2={q.x} y2={q.y} className="board-connection-line" data-selected="false" />);
+                  if (nomad) out.push(<NomadThread key="flash-nomad" from={rectOf(a)} to={rectOf(b)} seed={a.id + b.id} selected={false} />);
                 }
               }
               return out;
@@ -1285,6 +1296,7 @@ export function BoardEditor({ id }: { id: string }) {
               data-kind={box.kind}
               data-selected={selected ? 'true' : 'false'}
               data-grouped={box.groupId ? 'true' : 'false'}
+              data-traced={traced.includes(box.id) ? 'true' : undefined}
               data-target={isTarget || isFlashB ? 'true' : 'false'}
               data-peer={isPeer ? 'true' : 'false'}
               data-overlapping={selected && box.id === selectedId && isOverlapping ? 'true' : 'false'}

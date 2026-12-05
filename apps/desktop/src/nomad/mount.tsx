@@ -2,6 +2,7 @@ import ReactDOM from 'react-dom/client';
 import '../styles/nomad-reorg-port.css';
 import '../styles/nomad-v1.css';
 import '../styles/nomad-glyphs.css';
+import '../styles/nomad-board.css';
 import { subscribeTheme } from '../store/theme';
 import { prefersReducedMotion } from '../store/ambianceDial';
 import { distractionFree } from '../store/flourish';

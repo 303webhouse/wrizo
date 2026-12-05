@@ -270,8 +270,11 @@ export function cleanPoint(ed: HTMLElement, o: number): { node: Node; offset: nu
   while ((t = w.nextNode())) {
     const x = t as Text;
     if (struck(x)) continue;
-    for (let k = 0; k < x.data.length; k++) {
-      if (x.data[k] === EOF_GUARD) continue;
+    // THE NODE'S STRING IS READ ONCE (Fable, Dec 4, 9:17 pm): asking the node for it at every character made one redraw of the page marks about
+    // 80 ms of Free Write at 50,000 words, 150 ms after every scroll, and any key could land in it
+    const d = x.data;
+    for (let k = 0; k < d.length; k++) {
+      if (d[k] === EOF_GUARD) continue;
       if (p === o) return { node: x, offset: k };
       p++;
     }

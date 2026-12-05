@@ -6,6 +6,7 @@
 //
 // Run: node scripts/harness/guided-w3-part2.mjs [outDir]      (box turn, through scripts/box-take.mjs; with outDir it also writes the eight frames Fable clears: a dealt Three-Act and the "?" open,
 //                                                              Arbor and Flux, dark and light page tone)
+import { openDoorFor } from './presets-b/board-door.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 const out = process.argv[2] || null;
@@ -47,6 +48,7 @@ await withHarness(async (app) => {
   const dealThreeAct = async () => {
     const door = await click(".wz-beginnings[data-beginnings=board] .wz-beginning[data-beginning='loadDeck']");
     const wiz = await waitSoft("!!document.querySelector('.deck-wizard-dialog')", { label: 'wizard', timeout: 5000 });
+    await q(openDoorFor('three-act'));   // PRESETS-B, Dec 4: a Board's picker stands as doors (Fable, Dec 4, 5:05 pm), so a card is there only once its door is open
     await q("document.querySelector('[data-deck-id=\"three-act\"]')?.click()"); await sleep(400);
     await q("document.querySelector('[data-option-id=\"novel\"]')?.click()"); await sleep(900);
     return { door, wiz };
@@ -155,6 +157,7 @@ await withHarness(async (app) => {
       await fresh(theme, 'dark');
       await click(".wz-beginnings[data-beginnings=board] .wz-beginning[data-beginning='loadDeck']");
       await waitSoft("!!document.querySelector('.deck-wizard-dialog')", { label: 'wizard (long)', timeout: 5000 });
+      await q(openDoorFor(deckId));
       await q("document.querySelector('[data-deck-id=\"" + deckId + "\"]')?.click()"); await sleep(400);
       await q("document.querySelector('[data-option-id=\"" + optionId + "\"]')?.click()"); await sleep(1100);
       const fit = await q("(() => { const boxes = [...document.querySelectorAll('.board-box')].filter((b) => b.querySelector('.board-text')); const r = boxes.map((b) => b.getBoundingClientRect()); let overlaps = 0; for (let i = 0; i < r.length; i++) for (let j = i + 1; j < r.length; j++) if (r[i].left < r[j].right - 1 && r[j].left < r[i].right - 1 && r[i].top < r[j].bottom - 1 && r[j].top < r[i].bottom - 1) overlaps++; const over = boxes.map((b) => { const f = b.querySelector('.board-text'); return f.scrollHeight - f.clientHeight; }).filter((d) => d > 1); const longest = Math.max(...boxes.map((b) => (b.querySelector('.board-text').getAttribute('data-prompt') || '').length)); const coordClash = boxes.filter((b) => { const c = b.querySelector('.flux-card-coord'); if (!c) return false; const f = b.querySelector('.board-text'); const prevH = f.style.height; f.style.height = 'auto'; const fr = f.getBoundingClientRect(); const contentBottom = fr.top + fr.height - parseFloat(getComputedStyle(f).paddingBottom); f.style.height = prevH; return contentBottom > c.getBoundingClientRect().top + 1; }).length; return { n: boxes.length, overlaps, overflowing: over.length, maxOver: Math.max(0, ...over), longest, coordClash }; })()");
@@ -172,6 +175,7 @@ await withHarness(async (app) => {
   await q("location.hash = '#/page/gw3-board'"); await sleep(900);
   await click(".wz-beginnings[data-beginnings=board] .wz-beginning[data-beginning='loadDeck']");
   await waitSoft("!!document.querySelector('.deck-wizard-dialog')", { label: 'wizard (pages)', timeout: 5000 });
+  await q(openDoorFor('from-my-pages'));
   const inLibrary = await q("!!document.querySelector('[data-deck-id=\"from-my-pages\"]')");
   ok('From my pages is offered in the board door\'s library (this project has pages to pick from)', inLibrary, String(inLibrary));
   await q("document.querySelector('[data-deck-id=\"from-my-pages\"]')?.click()"); await sleep(400);

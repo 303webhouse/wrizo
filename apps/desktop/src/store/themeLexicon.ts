@@ -104,6 +104,7 @@ const ONE_FORMS: Partial<Record<TermId, TermForms>> = {
   plan: { one: 'Plan', many: 'Plans' },
   freewrite: { one: 'Free write', many: 'Free writes' },
   publish: { one: 'Publish', many: 'Publish' },
+  box: { one: 'Card', many: 'Cards' },   // a Card is a Card (Fable, Dec 4, 5:41 pm): Flux's "Nodes" in the Board's foot
 };
 const oneForms = (theme: ThemeId, term: TermId): TermForms | undefined =>
   (!oneWordsFor(theme) ? undefined : term === 'page' && theme !== 'plateau' ? { one: 'Page', many: 'Pages' } : ONE_FORMS[term]);

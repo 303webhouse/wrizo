@@ -523,3 +523,5 @@
 /* A PHOTO CARD (phone photos): the picture at the card's width, her words under it. It takes no pointer, so a press on the picture is a press on the card (it drags and opens as any card does). */
 .board-photo{ display:block; width:100%; height:auto; pointer-events:none; user-select:none; }
 .board-photo + .board-photo-words{ padding-top:6px; }
+/* TRACE OVER (Fable, Dec 4): the picture faint under her lines; her caption stays full */
+.board-box[data-traced='true'] .board-photo{ opacity:.35; }

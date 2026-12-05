@@ -31,6 +31,8 @@
 :root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] :is(.wz-reorg-doors > .wz-strip-item, .wz-strip-foot .wz-strip-section > .wz-strip-item)[data-zig='r']{ margin-left:37.5px; }
 /* a group's first and last diamond reach 11 px past their own share of the column */
 :root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] :is(.wz-reorg-doors, .wz-strip-foot .wz-strip-section){ padding:11px 0; }
+/* THE BREAK (Nick, Dec 4: Projects, Pages, Boards, then Journal and Shelf): on the diamonds it is half a diamond of room and no line */
+:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-rail-break{ display:block; height:22px; margin:0; background:none; }
 /* hover is not an act: it lifts a shade; the open one is lit */
 :root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] :is(.wz-reorg-doors > .wz-strip-item, .wz-strip-foot .wz-strip-section > .wz-strip-item):hover{ background:color-mix(in srgb, var(--dia-wood) 70%, var(--dia-lit)); }
 :root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] :is(.wz-reorg-doors > .wz-strip-item, .wz-strip-foot .wz-strip-section > .wz-strip-item)[aria-pressed='true']{ background:var(--dia-lit); border:2px solid var(--dia-lit-edge); }
