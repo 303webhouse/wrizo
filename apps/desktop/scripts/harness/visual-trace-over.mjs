@@ -134,7 +134,7 @@ try {
     };
     // the card's own menu, by its three dots; answers the labels it offers
     const menu = async (id) => {
-      await press(`${sel(id)} img.board-photo, ${sel(id)} .board-text`, 500);
+      await press(`${sel(id)} .board-text`, 500);
       await press(`${sel(id)} .board-card-more`, 500);
       return js("[...document.querySelectorAll('.wz-ctx .wz-ctx-item')].map((e) => e.textContent.trim())");
     };
@@ -162,16 +162,16 @@ try {
     const stood = place(await box('trace', 'trace-p'));
     const dragged = await drag(`${sel('trace-p')} img.board-photo`, 60, 90, sel('trace-p'));
     const afterDrag = place(await box('trace', 'trace-p'));
-    await press(`${sel('trace-p')} img.board-photo`, 400);
+    const pressed = await press(`${sel('trace-p')} .board-photo-card`, 400);   // the picture itself takes no pointer: she presses the Card's face
     const hadCorner = await js(`!!document.querySelector(${q(`${sel('trace-p')} .board-handle`)})`);
     if (hadCorner) await drag(`${sel('trace-p')} .board-handle`, 60, 60, sel('trace-p'));
     await shut();
     const afterCorner = place(await box('trace', 'trace-p'));
     await sleep(300);
-    await doublePress(`${sel('trace-p')} img.board-photo`, 900);
+    const twice = await doublePress(`${sel('trace-p')} .board-photo-card`, 900);
     const opened = await js("!!document.querySelector('.board-popup')");
     if (opened) await shut();
-    ok('M3 held still: a drag does not move it, its corner does not resize it, a double press does not open it', faint(dim.picture) && dragged && afterDrag === stood && afterCorner === stood && !opened, { dragged, stood, afterDrag, afterCorner, hadCorner, opened });
+    ok('M3 held still: a drag does not move it, its corner does not resize it, a double press does not open it', faint(dim.picture) && dragged && afterDrag === stood && afterCorner === stood && pressed && twice && !opened, { dragged, stood, afterDrag, afterCorner, hadCorner, pressed, twice, opened });
 
     // the pen: the Ink Studio's own door
     const pen = async () => {
