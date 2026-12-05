@@ -32,3 +32,6 @@ arbor2-swap.mjs
 space-enter-cost.mjs
 # Timing, and its undamped-layer mutant check (MUT-b) misses on the join AND on the control (Fable, Nov 23, 10:41 pm: "park it verbatim ... Add flux-wirein-latency to the box-only list on ci/actions-harness too"). Box-only until POLISH's sharper mutant lands.
 flux-wirein-latency.mjs
+# Fable, Dec 4, 11:10 pm: a 5 ms per-key gap (Wire In against Draft) that a hosted runner reads either way; its own head says Actions is advisory and the box gives the number.
+# CHAT 1 runs it in a box turn for every train that touches an editor, Flux's chrome or the typing path, and posts the numbers. The file and its rule are unchanged.
+script-typing-wi.mjs
