@@ -1,5 +1,5 @@
 import { useEffect, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
-import { getJournalEntry, subscribe } from '../../store/persistence';
+import { getJournalEntry, storedCardsMark, subscribe } from '../../store/persistence';
 import { liveBoxes } from '../../store/boxTombstones';
 import { type Box } from '../../types';
 
@@ -20,7 +20,12 @@ export function useBoardTakes({ id, off, setBoxes, boxesRef, lastSavedRef }: {
   useEffect(() => {
     if (off) return;
     let seen = looked(boxesRef.current);
+    let at: unknown = looked;   // no stored list is this, so the first look reads
     const take = () => {
+      // this Board's cards were not written since the last look (a Page saved beside it, say): no card is read (Fable, 4:57 am)
+      const mark = storedCardsMark(id);
+      if (mark === at) return;
+      at = mark;
       const stored = liveBoxes(getJournalEntry(id)?.boxes);
       const before = seen;
       seen = looked(stored);
