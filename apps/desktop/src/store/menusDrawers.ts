@@ -93,6 +93,10 @@ export function canHoldBoth(): boolean {
   const left = p.left - s.left;
   const right = s.right - p.right;
   if (!Number.isFinite(left) || !Number.isFinite(right)) return true;
+  // A BOARD IN MACHINA AND ARBOR, where the menus lie OVER it (Fable, Dec 5, 3:47 am): both stand where they do not meet, the Front from the Board's left edge and the Back from its right. Flux stays one at a time
+  if (stage.classList.contains('desk-frame-stage--board') && stage.hasAttribute('data-menus-inward') && document.documentElement.getAttribute('data-theme') !== 'flux') {
+    return p.width >= measuredWidth('.desk-frame-sliver-anchor--board', 280) + measuredWidth('.wz-tutor-panel', 460);
+  }
   return left >= DRAWER_MIN && right >= DRAWER_MIN;
 }
 
