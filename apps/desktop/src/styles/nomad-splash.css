@@ -11,6 +11,10 @@
 :root[data-nomad][data-theme='nomad'][data-splash-hold='true'] .nomad-front{ opacity:0; pointer-events:none; }
 /* behind the sign-in panel the picture is the finished frame, in place of the plain front door */
 :root[data-nomad][data-theme='nomad'] .wz-arrival .wz-hero.behind{ visibility:hidden; }
+/* and stands on its own ground: the home screen's is a fixed dark one with an amber glow, on which the day's picture was lost */
+:root[data-nomad][data-theme='nomad'] .wz-arrival:has(.nomad-behind){ background:#140708; }
+:root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .wz-arrival:has(.nomad-behind){ background:#F5F4E6; }
+:root[data-nomad][data-theme='nomad'] .wz-arrival:has(.nomad-behind) .wz-ambient{ display:none; }
 
 .wz-nomad-splash .glow-in{ stop-color:var(--ns-horizon); }
 .wz-nomad-splash .glow-out{ stop-color:var(--ns-horizon); stop-opacity:0; }
@@ -34,7 +38,7 @@
 .wz-nomad-splash .door button.hit:disabled{ cursor:default; }
 .wz-nomad-splash .door .dg, .wz-nomad-splash .door text{ pointer-events:none; }
 .wz-nomad-splash .dg{ stroke:var(--ns-door); stroke-width:1.8; animation:wz-nomad-splash-blow .26s ease-in-out var(--at) backwards; }
-.wz-nomad-splash .door text{ fill:var(--ns-door); stroke:none; font-family:'Figtree', sans-serif; font-weight:600; font-size:23px; letter-spacing:.06em; }
+.wz-nomad-splash .door text{ fill:var(--ns-door); stroke:none; font-family:'Figtree Variable', 'Figtree', sans-serif; font-weight:600; font-size:23px; letter-spacing:.06em; }
 .wz-nomad-splash .door tspan{ animation:wz-nomad-splash-letter .22s ease-in-out var(--at) backwards; }
 .wz-nomad-splash .door.live:hover .dg, .wz-nomad-splash .door:has(button:focus-visible) .dg{ stroke:var(--ns-door-hi); }
 .wz-nomad-splash .door.live:hover text, .wz-nomad-splash .door:has(button:focus-visible) text{ fill:var(--ns-door-hi); }
