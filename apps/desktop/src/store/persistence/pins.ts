@@ -164,7 +164,7 @@ export function pinAspectFor(entry: Pick<JournalEntry, 'pageType'> | null | unde
 }
 
 // `display` splits the two acts: page-side (the default) makes a membership without placing it; board-side places it, since the writer authored that arrangement [persistence §15]
-export function pinPageToBoard(entryId: string, boardEntryId: string, opts?: { display?: boolean }): JournalEntry | null {
+export function pinPageToBoard(entryId: string, boardEntryId: string, opts?: { display?: boolean; x?: number }): JournalEntry | null {
   // the membership guard: only two sites create a page-pin, and the derived one never routes here, so this simply refuses what a writer may not author; the source must resolve to a live, pinnable entry (a positive check) [persistence §16]
   const source = getJournalEntry(entryId);
   if (!source) return null;
@@ -206,7 +206,7 @@ export function pinPageToBoard(entryId: string, boardEntryId: string, opts?: { d
   const startZ = existing.reduce((m, b) => Math.max(m, b.z), 0) + 1;
   // a new membership is NOT displayed until the writer places it: onCanvas:false is written explicitly (absence means displayed); the seat still computes for a later Display; the silhouette comes from the entry [persistence §17]
   const silhouette = pinSilhouetteFor(source);
-  const pin: Box = { id: generateId(), kind: 'page-pin', x: 0.05, y: startY,
+  const pin: Box = { id: generateId(), kind: 'page-pin', x: opts?.x ?? 0.05, y: startY,
     w: silhouette.w, h: silhouette.h,
     z: startZ, entryId, onCanvas: opts?.display === true };
   saveJournalEntry({ ...board, boxes: [...existing, pin] });

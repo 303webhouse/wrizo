@@ -170,7 +170,9 @@ await withHarness(async (app) => {
   await sleep(1200);
   const arrived = await run(app, "return { sheet: document.querySelector('.wz-board-ink-sheet') && document.querySelector('.wz-board-ink-sheet').dataset.ink, tab: !!document.querySelector('.wz-ink-face'), back: [...document.querySelectorAll('button')].some((b) => b.textContent.trim() === 'Back') };");
   ok('D1: the door opens this Doc\'s Board on its canvas with the INK tab out, and a Back button', !!bid && bid !== id && arrived.sheet === 'true' && arrived.tab && arrived.back, { bid, arrived });
-  await app.penStroke('.wz-board-ink-sheet', [{ x: 0.1, y: 0.1 }, { x: 0.2, y: 0.15 }, { x: 0.3, y: 0.2 }]);
+  // PARKED (Nick, Dec 4: a Board takes the room, so the open INK tab lies over its left strip; she draws beside the menu). The line, verbatim:
+  //  await app.penStroke('.wz-board-ink-sheet', [{ x: 0.1, y: 0.1 }, { x: 0.2, y: 0.15 }, { x: 0.3, y: 0.2 }]);
+  await app.penStroke('.wz-board-ink-sheet', [{ x: 0.5, y: 0.1 }, { x: 0.55, y: 0.15 }, { x: 0.6, y: 0.2 }]);
   await sleep(900);
   await run(app, 'await window.__vi3.back();');
   const beside = await run(app, `return window.__vi3.beside(${JSON.stringify(bid)});`);
