@@ -142,7 +142,9 @@ await withHarness(async (app) => {
     pages: ${txt("document.querySelector('[data-back-assets] [data-back-group=\"pages\"] .wz-graft-gh')")},
   }))()`);
   await app.evalJs("document.querySelector('[data-back-assets] [data-back-asset][data-graft-box=\"x1\"] [data-asset-colour]')?.click(); null"); await sleep(300);
-  const none = await app.evalJs(`${txt("document.querySelector('[data-asset-colour-menu] [data-colour-pick=\"\"]')")}`);
+  // SUPERSEDED (POLISH, Dec 5; Fable, 1:27 pm: "No colour" is the swatch's name, not a word on it): the read as it stood, verbatim:
+  // const none = await app.evalJs(`${txt("document.querySelector('[data-asset-colour-menu] [data-colour-pick=\"\"]')")}`);
+  const none = await app.evalJs(`document.querySelector('[data-asset-colour-menu] [data-colour-pick=""]')?.getAttribute('aria-label') ?? null`);
   await app.evalJs("document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); null"); await sleep(200);
   // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the original, verbatim:
   // ok('B5 the Assets tab: "Open Beside" on its rows, the own board\'s head starts "This Doc\'s Board · ", the doc group reads "Docs Linked Directly", the Colour menu ends "No Colour"',
