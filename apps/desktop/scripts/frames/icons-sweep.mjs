@@ -65,6 +65,7 @@ async function desk(app, hash, { mode } = {}) {
   await app.evalJs("window.arbor2Clock && window.arbor2Clock('23:00'); true").catch(() => {});
   await app.waitFor("typeof window.wrizoCreateJournalPage === 'function' && typeof window.wrizoCreateProject === 'function'", { label: 'the seams', timeout: 20000 });
   await app.evalJs(SEED);
+  await app.evalJs("localStorage.setItem('wrizo-tutor-disclosure-seen-version', '5'); true");
   if (mode) await app.evalJs(`localStorage.setItem('wrizo-mode-page-' + ${J(hash.split('/').pop())}, ${J(mode)}); true`);
   await app.evalJs(`history.replaceState(null, '', '/?reorg=1#' + ${J(hash)}); true`);
   await app.reload();
@@ -75,7 +76,7 @@ async function desk(app, hash, { mode } = {}) {
 const openFront = async (app) => { if (!(await app.evalJs(`!!document.querySelector(".wz-sliver[data-open='true']")`))) await press(app, q('.wz-sliver-grip'), 'the Front grip'); };
 const frontTab = (i) => `[...document.querySelectorAll('.wz-sliver [role="tab"]')].filter((e) => e.checkVisibility())[${i}]`;
 const openBack = async (app) => { await press(app, q('.wz-tutor-grip'), 'the Back grip'); };
-const backTab = (i) => `[...document.querySelectorAll('[role="tab"]')].filter((e) => e.checkVisibility({ checkOpacity: true }) && !e.closest('.wz-sliver') && e.getBoundingClientRect().left > innerWidth / 2)[${i}]`;
+const backTab = (i) => `[...document.querySelectorAll('[role="tab"], .wz-drawer-tab')].filter((e) => e.checkVisibility({ checkOpacity: true }) && !e.closest('.wz-sliver, .desk-mode-strip, .board-mode-strip, .show-as') && e.getBoundingClientRect().left > innerWidth / 2)[${i}]`;
 const railButton = (i) => `[...document.querySelectorAll('.desk-frame-strip [data-category], .desk-rail .desk-rail-item')].filter((e) => e.checkVisibility())[${i}]`;
 const byWords = (words) => `[...document.querySelectorAll('button, [role="tab"], [role="menuitem"], a[href]')].find((e) => e.checkVisibility() && e.textContent.trim() === ${J(words)})`;
 
@@ -83,15 +84,21 @@ const screens = {};
 const KINDS = [['page', '/page/ic-page', 'drafting'], ['board', '/page/ic-board', null], ['script', '/page/ic-script', 'drafting']];
 for (const [kind, hash, mode] of KINDS) {
   screens[`${kind}-shut`] = async (app, ctx) => { await desk(app, hash, { mode }); await inventory(app, ctx, `${kind}-shut`); };
-  for (let i = 0; i < 4; i += 1) {
+  for (let i = 0; i < 3; i += 1) {
     screens[`${kind}-front-${i}`] = async (app, ctx) => { await desk(app, hash, { mode }); await openFront(app); await press(app, frontTab(i), `Front tab ${i}`); await inventory(app, ctx, `${kind}-front-${i}`, { hover: i < 2 }); };
     screens[`${kind}-back-${i}`] = async (app, ctx) => { await desk(app, hash, { mode }); await openBack(app); await press(app, backTab(i), `Back tab ${i}`); await inventory(app, ctx, `${kind}-back-${i}`, { hover: i < 2 }); };
   }
 }
-for (let i = 0; i < 12; i += 1) {
+for (let i = 0; i < 8; i += 1) {
   screens[`rail-${i}`] = async (app, ctx) => { await desk(app, '/page/ic-page', { mode: 'drafting' }); await press(app, railButton(i), `rail button ${i}`); await inventory(app, ctx, `rail-${i}`, { hover: false }); };
 }
-screens['top-plus'] = async (app, ctx) => { await desk(app, '/page/ic-page', { mode: 'drafting' }); await press(app, `[...document.querySelectorAll('button')].find((e) => e.checkVisibility() && e.textContent.trim() === '+' && e.getBoundingClientRect().top < 120)`, 'the top +'); await inventory(app, ctx, 'top-plus'); };
+screens['top-dots'] = async (app, ctx) => { await desk(app, '/page/ic-page', { mode: 'drafting' }); await press(app, q('.gh-corner-glyph'), 'the top ...'); await inventory(app, ctx, 'top-dots'); };
+screens['page-folds'] = async (app, ctx) => { await desk(app, '/page/ic-page', { mode: 'drafting' }); await openFront(app); for (const f of ['paragraph', 'more']) await press(app, q('[data-text-fold="' + f + '"]'), f); await inventory(app, ctx, 'page-folds', { hover: false }); };
+const studio = async (app, kind) => { await desk(app, kind === 'board' ? '/page/ic-board' : '/page/ic-page', { mode: kind === 'board' ? null : 'drafting' }); await openFront(app); await press(app, frontTab(1), 'the Ink tab'); await press(app, q('.wz-ink-studio'), 'Studio'); };
+for (const kind of ['board', 'page']) {
+  screens[kind + '-studio'] = async (app, ctx) => { await studio(app, kind); await inventory(app, ctx, kind + '-studio', { hover: false }); };
+  for (let i = 0; i < 5; i += 1) screens[kind + '-studio-' + i] = async (app, ctx) => { await studio(app, kind); await press(app, "document.querySelectorAll('[data-ink-row]')[" + i + "]", 'Studio row ' + i); await inventory(app, ctx, kind + '-studio-' + i, { hover: false }); };
+}
 screens.publish = async (app, ctx) => { await desk(app, '/page/ic-page', { mode: 'drafting' }); await press(app, byWords('Publish'), 'Publish'); await inventory(app, ctx, 'publish'); };
 
 // ---- the phone (390 x 844): the same account and theme, the companion's own page
