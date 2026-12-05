@@ -566,20 +566,32 @@ export function BoardEditor({ id }: { id: string }) {
     el.focus({ preventScroll: true });
   };
 
-  const snapshot = (type: NonNullable<LastAction>['type']) => {
-    lastActionRef.current = { type, before: boxesRef.current };
+  const snapshot = (ids: readonly string[], fields: NonNullable<LastAction>['fields']) => {
+    lastActionRef.current = { before: boxesRef.current, ids, fields };
     setCanUndo(true);
   };
 
+  // never the whole list from before: a Card added since stays, and so do words written since (board-undo-keeps)
   const undo = () => {
     const la = lastActionRef.current;
     if (!la) return;
-    // the ids this Undo brings BACK (cards deleted since the snapshot): named to the save, which otherwise keeps a tombstone standing against a stale view of its card
-    const liveNow = new Set(boxesRef.current.map(b => b.id));
-    const restoredIds = la.before.filter(b => !liveNow.has(b.id)).map(b => b.id);
-    setBoxes(la.before);
+    const now = new Map(boxesRef.current.map(b => [b.id, b]));
+    const had = new Set(la.before.map(b => b.id));
+    // the ids this Undo brings BACK: named to the save, which otherwise keeps a tombstone standing against a stale view of its card
+    const restoredIds = la.fields === 'gone' ? la.ids.filter(x => !now.has(x)) : [];
+    const putBack = (box: Box, was: Box): Box => {
+      if (la.fields === 'gone' || !la.ids.includes(box.id)) return box;
+      const out = { ...box } as unknown as Record<string, unknown>;
+      for (const f of la.fields) { if (was[f] === undefined) delete out[f]; else out[f] = was[f]; }
+      return out as unknown as Box;
+    };
+    const next = [
+      ...la.before.filter(b => now.has(b.id) || restoredIds.includes(b.id)).map(b => putBack(now.get(b.id) ?? b, b)),
+      ...boxesRef.current.filter(b => !had.has(b.id)),
+    ];
+    setBoxes(next);
     lastSavedRef.current = boxesRef.current; // force the autosave effect to see a change
-    saveBoardBoxes(id, la.before, restoredIds);
+    saveBoardBoxes(id, next, restoredIds);
     lastActionRef.current = null;
     setCanUndo(false);
   };
@@ -592,8 +604,8 @@ export function BoardEditor({ id }: { id: string }) {
 
   const ungroup = () => {
     if (!selectedBox?.groupId) return;
-    snapshot('ungroup');
     const gid = selectedBox.groupId;
+    snapshot(boxesRef.current.filter(b => b.groupId === gid).map(b => b.id), ['groupId']);
     setBoxes(prev => prev.map(b => (b.groupId === gid ? { ...b, groupId: undefined } : b)));
   };
 
@@ -601,8 +613,8 @@ export function BoardEditor({ id }: { id: string }) {
   const removeSelected = () => {
     if (!selectedBox) return;
     if (isSystemBoard) return;
-    snapshot('remove');
     const idsToRemove = selectedIds;
+    snapshot(boxesRef.current.filter(b => idsToRemove.has(b.id) || (b.kind === 'connection' && (idsToRemove.has(b.connA ?? '') || idsToRemove.has(b.connB ?? '')))).map(b => b.id), 'gone');
     saveBoardBoxes(id, boxesRef.current);
     stashDeletedBoxes(id, [...idsToRemove]);
     setBoxes(prev => prev.filter(b => {
@@ -673,7 +685,7 @@ export function BoardEditor({ id }: { id: string }) {
   // AB4 S3 — thread deletion: confirm-free (a thread is cheap; re-drawing is
   // one gesture, the brief's own words).
   const removeConnection = (connId: string) => {
-    snapshot('remove');
+    snapshot([connId], 'gone');
     setBoxes(prev => prev.filter(b => b.id !== connId));
     setSelectedConnectionId(null);
   };
@@ -995,7 +1007,7 @@ export function BoardEditor({ id }: { id: string }) {
     if (!selectedBox || overlapPeers.length === 0) return;
     const peerZs = overlapPeers.map(p => p.z);
     const nextZ = sendingToBack ? Math.min(...peerZs) - 1 : Math.max(...peerZs) + 1;
-    snapshot('move'); // a z-only change is still a positional edit, same undo bucket as move/resize
+    snapshot([selectedBox.id], ['z']);
     setBoxes(prev => prev.map(b => (b.id === selectedBox.id ? { ...b, z: nextZ } : b)));
   };
 
