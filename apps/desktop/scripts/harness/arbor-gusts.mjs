@@ -77,6 +77,20 @@ await withHarness(async (app) => {
   const waitRest = async () => { const t0 = Date.now(); while (Date.now() - t0 < 36000) { const L = await read(); if (L.length && L.every((x) => !x.state)) return L; await sleep(80); } return null; };
   const g1cOk = (s) => !!s && s.room === 115 && s.roomRunning === 115 && s.live >= 115 && s.durs.length === 1 && s.durs[0] === 1400 && s.spread != null && s.spread <= 20;
   const g2cOk = (p, r) => !!p && !!r && p.live >= 115 && p.angMin > 3 && p.angMax - p.angMin <= 1 && r.live === 0 && Math.abs(r.angMin) < 0.05 && Math.abs(r.angMax) < 0.05;
+  // THE PEAK IS WAITED FOR, THEN HELD (Fable, Dec 5: "the check waits for the peak"). The peak (230-330 ms) is 100 ms of one gust, and a read asked
+  // from outside could step over it: G2c, M1c and M2c then read null. Inside the page, on each frame, this waits for the gust (up to 36 s), then
+  // in ONE task moves every leaf's shiver on by the SAME step - the one that puts the room's first leaf at 280 ms - reads them all, and puts them
+  // back. One equal step keeps every leaf's offset from the others, so a stagger or a split clock reads as before (M1c, M2c).
+  const atPeak = () => app.evalJs(`new Promise((done) => { const t0 = performance.now(); const breeze = (g) => g.getAnimations().find((x) => x.animationName === 'arbor2-breeze');
+    const look = () => { const g = document.querySelector('.arbor2-pergola .arbor2-live .wz-leaf'); const a = g && breeze(g);
+      const ph = a && a.playState === 'running' ? Number(a.currentTime) - a.effect.getTiming().delay : null;
+      if (ph != null && ph >= 100 && ph < 1400) {
+        const all = [...document.querySelectorAll('.arbor2-pergola .arbor2-live .wz-leaf, .arbor2-pagesh:not([data-bitmap]) .arbor2-live .wz-leaf')].map(breeze).filter(Boolean);
+        const was = all.map((x) => Number(x.currentTime)); all.forEach((x, i) => { x.currentTime = was[i] + (280 - ph); });
+        const out = ${LEAVES}; all.forEach((x, i) => { x.currentTime = was[i]; });
+        return done(out); }
+      if (performance.now() - t0 > 36000) return done(null); requestAnimationFrame(look); };
+    look(); })`);
   const g1 = await waitPhase1(100, 900); const b1 = g1 ? liveSum(g1) : null;
   ok(`G1c ONE GUST CLOCK (in a gust): the room's ${b1 && b1.roomRunning} of ${b1 && b1.room} running, ${b1 && b1.live} running in all (page ${b1 && b1.pageRunning}), the shiver ${b1 && J(b1.durs)} ms; phase spread ${b1 && b1.spread} ms (<= 20)`, g1cOk(b1), J(b1));
 
@@ -87,7 +101,9 @@ await withHarness(async (app) => {
   // const sp = peak ? summary(peak) : null;
   // const rest = await waitPhase(3000, 14000);
   // const sr = rest ? summary(rest) : null;
-  const peak = await waitPhase1(230, 330);
+  // MENDED 2026-12-05 (Fable: "a check that misses its moment is a broken check"); the old line, verbatim:
+  // const peak = await waitPhase1(230, 330);
+  const peak = await atPeak();
   const rest = await waitRest();
   // PARKED 2026-11-18 (SUPERSEDED - its premise is falsified: the page's live copy runs NO breeze at rest - on the staggered tree, Actions
   // 44356408066, 115 of 230 leaves ran and the page's 115 had no animation (durs [16000,null]) - so "230 running" and an angle over all 230 can
@@ -144,7 +160,9 @@ await withHarness(async (app) => {
   // const mb = liveSum(await read());
   // ok(`M1b (mutant): the file's staggered delays restored on ${landed} leaves (LANDED: ${mb.delays} distinct delays) - G1b's read goes RED (spread ${mb.spread} ms)`, FILE_DELAYS.length === 115 && landed === 230 && mb.delays > 50 && !g1bOk(mb), J(mb));
   // SUCCESSOR M1c: the same mutant, read by G1c in the next gust
-  const mpk = await waitPhase1(230, 330); const mb = mpk ? liveSum(mpk) : null;
+  // MENDED 2026-12-05, as G2c's read; the old line, verbatim:
+  // const mpk = await waitPhase1(230, 330); const mb = mpk ? liveSum(mpk) : null;
+  const mpk = await atPeak(); const mb = mpk ? liveSum(mpk) : null;
   ok(`M1c (mutant): the file's staggered delays restored on ${landed} leaves (LANDED: ${mb && mb.delays} distinct delays) - G1c's read goes RED (spread ${mb && mb.spread} ms)`, FILE_DELAYS.length === 115 && landed === 230 && !!mb && mb.delays > 50 && !g1cOk(mb), J(mb));
   // PARKED 2026-12-04 (SUPERSEDED - Fable, Dec 4: "the leaves' animation runs only for its 1.4 s shiver in each 16 s and is at rest between"; a leaf has no animation between gusts, and in one it is 1.4 s, one iteration). Original, verbatim:
   // const mpk = await waitPhase(230, 330), mrs = await waitPhase(3000, 14000);
