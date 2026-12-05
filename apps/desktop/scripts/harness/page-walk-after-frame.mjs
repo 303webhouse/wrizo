@@ -19,8 +19,10 @@ const med = (a) => { const s = a.slice().sort((x, y) => x - y); return s.length 
 const WATCH = `(() => {
   const W = window.__walk = { touched: false, atFrame: null, later: null, ms: null, watched: 0 };
   const mo = new MutationObserver(() => { W.touched = true; });
-  for (const el of document.querySelectorAll('.wz-letter-measure')) { mo.observe(el, { childList: true, subtree: true, characterData: true }); W.watched += 1; }
-  document.addEventListener('keydown', () => { const t0 = performance.now(); W.touched = false; W.atFrame = null; W.later = null; mo.takeRecords();
+  // (the copy is made anew when the page's dress changes, as the chrome quiets on the first key: it is looked up again at every key)
+  const watch = () => { mo.disconnect(); const all = document.querySelectorAll('.wz-letter-measure'); for (const el of all) mo.observe(el, { childList: true, subtree: true, characterData: true }); W.watched = all.length; };
+  watch();
+  document.addEventListener('keydown', () => { const t0 = performance.now(); W.touched = false; W.atFrame = null; W.later = null; watch(); mo.takeRecords();
     requestAnimationFrame(() => setTimeout(() => { W.atFrame = W.touched; W.ms = performance.now() - t0; setTimeout(() => { W.later = W.touched; }, 150); }, 0)); }, true);
   return W.watched; })()`;
 const READ = "new Promise((res) => { const wait = () => (window.__walk.later === null ? setTimeout(wait, 10) : res([window.__walk.atFrame, window.__walk.later, window.__walk.ms])); wait(); })";
