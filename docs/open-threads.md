@@ -4894,3 +4894,12 @@ Evidence: `docs/evidence/box-logs/arbor-turn4-82f4bed2/` (the turn log with the 
 **Found:** a 10-shard pair is 20 jobs and `harness.yml` allows 16 (`max-parallel`), so the last four wait. Raising it to 20 waits for Nick's yes.
 **Open:** `CONTACT_EMAIL` is not set in Railway (Nick types it).
 **Not tried:** by Nick on the live site; a real file dragged in from the desktop, and a copied picture pasted, no check can show. Evidence: `docs/evidence/box-logs/deploy-train-l47-2667a0446/`, `docs/evidence/pair-l47/`.
+
+## (369) TRAIN L48 IS LIVE: `git 3f05bb4f5 (train-l48-1) · railway d9f76b52-65e0-42d9-817c-16cccf4a1eb8`, bundle `index-BSoU_GpB`, smoke PASS 6/6, served files identical to the tested build — 2026-12-05T01:39Z / Dec 4, 6:40 pm MT (chat 1)
+
+**Healthz + bundle + smoke for Fable:** healthz 200; live bundle `index-BSoU_GpB`; 474 served files against the build, 0 differ; `smoke-login.mjs` PASS 6/6. Boot log: `[migrate] done: nothing new`, then the server listens. No server change. Roll-back: L47 `2667a0446` / `9b9ce482`.
+**What is in it:** VISUAL-B's Lettering on a Board's own ink `beadf0e0e`; FIX's leaves resting between gusts `0ad553e2a`; POLISH's "Add a font…" field in the theme's controls `27b7bba90` and the not-on-this-device note on its own line `87d243c0f`; NOMAD's tile, chooser and splash, all behind `?nomad=1` (`639fd7d31`, `89b771bbc`, `ff3340f9b`); harness: FIX's room pin `231d4afce` and splash check `132edec1d`. One clash, `browserless.yml`: both new lines kept.
+**The tests:** pair 47448524602 on `1176b4348`, 10 shards, CLEAN: 766/766 default, 766/766 parked; browserless 47448528218. After it, `87d243c0f` (one CSS rule and its check): its 30 files 30/30 on both legs on the live head (47456551741), browserless 47456554446, `c13-standing` 11/11.
+**Box (Nick's PC):** the leaf mend takes the Back's first opening in Arbor's day room from 430/407 ms to 227/229 ms median, typing level; `arbor2-swap` 13/13 (needs `WS_URL_SEARCH='?arbor2=1&arbor2room=day'`). INK's Space measure: Free Write at 50,000 words, a Space about 43 ms against a letter's 35, not the 111 ms on the bug list.
+**Open:** `CONTACT_EMAIL` is not set in Railway (Nick types it). `max-parallel` 20: Nick said yes; changed after this release.
+**Not tried:** by Nick on the live site; Lettering with a real pen. Evidence: `docs/evidence/box-logs/deploy-train-l48-3f05bb4f5/`, `docs/evidence/pair-l48/`, `docs/evidence/box-turn-leaf/`, `docs/evidence/box-turn-space/`.
