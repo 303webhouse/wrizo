@@ -101,13 +101,17 @@ export function BoardPresets({ door: open, onDoor, decks, visual, onGuide, guide
     resting.current = window.setTimeout(() => show(deck, el), REST_MS);
   };
 
-  // the pop-out is short: an opened door brings the doors to its top, so the cards show under them. Only the pop-out's own list scrolls; nothing outside it is moved
+  // the pop-out is short: an opened door scrolls it just far enough to show its first card, and never past the doors. Only the pop-out's own list scrolls; nothing outside it is moved
   useEffect(() => {
     const el = root.current;
     if (!embedded || !el || !open) return;
     let list = el.parentElement;
     while (list && !/(auto|scroll)/.test(getComputedStyle(list).overflowY)) list = list.parentElement;
-    if (list) list.scrollTop += el.getBoundingClientRect().top - list.getBoundingClientRect().top;
+    const first = el.querySelector('.wz-bp-card');
+    if (!list || !first) return;
+    const room = list.getBoundingClientRect();
+    const under = first.getBoundingClientRect().bottom - room.bottom;
+    if (under > 0) list.scrollTop += Math.min(under, el.getBoundingClientRect().top - room.top);
   }, [embedded, open]);
 
   // the keys are heard on the document (the panel may be open with nothing in it focused); the Guide and an open "?" note keep their own
