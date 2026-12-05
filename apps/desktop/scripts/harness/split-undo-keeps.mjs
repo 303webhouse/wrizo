@@ -88,7 +88,7 @@ try {
     await sleep(900);
     await ev("document.querySelector('.reorg-top .desk-mode-tab[data-mode-key=\"draft\"]')?.click(); null");
     await sleep(900);
-    await ev("window.wrizoSplit.open('su-board', { entryId: 'su-board' }); null");
+    await ev("window.wrizoSplit.open('su-page', { entryId: 'su-board' }); null");
     await app.waitFor(`!!${el('c1')}`, { label: 'the Board in the split', timeout: 8000 });
     await sleep(900);
     ok('SET the Board stands beside the Page in Machina and can be edited', (await ev("window.wrizoTheme.get ? window.wrizoTheme.get() : document.documentElement.getAttribute('data-theme')")) === 'machina' && await ev(`${B}?.getAttribute('data-editable') === 'true'`), await ev("document.documentElement.getAttribute('data-theme')"));
