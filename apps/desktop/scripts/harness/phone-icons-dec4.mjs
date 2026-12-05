@@ -7,7 +7,9 @@
 //   CARD-<theme>    Add Card is its icon alone (Flux names it "Add node"), and it still opens the sheet for this Board
 //   SHEET-<theme>   Sketch and Add Photo are icons alone, two different pictures, and Add Photo still asks for a picture; Sketch still opens the pad
 //   UNDO-<theme>    Undo is an icon alone, off while there is nothing to take back, and it still takes the last line back
-//   TIP-<theme>     none of the five shows its pop-up at rest; each shows it, whole on the screen and nothing's shape changed, on Tab and under a pointer
+//   TIP-<theme>     none of the five shows its pop-up at rest; each shows it, whole on the screen and nothing's shape changed, on Tab and under a pointer;
+//                   and on a touch screen a tap leaves no pop-up behind
+//   PICK-<theme>    (Fable, Dec 4, 10:41 pm) inside a Doc in Send To's place list, Back is its arrow alone, named, with its pop-up, and it goes back
 //
 // Run: node apps/desktop/scripts/harness/phone-icons-dec4.mjs   (Actions, or a box turn)
 const { withHarness } = await import('../runtime-verify.mjs');
@@ -54,6 +56,23 @@ await withHarness(async (app) => {
     return { ok: !!rest && !rest.shows && reached && good(keys) && good(hover), name, rest, reached, keys, hover };
   };
 
+  /** A finger on a touch screen: after the tap the control is still under it, and no pop-up stays. */
+  const tapped = async (sel) => {
+    await app.cdp('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+    await app.cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+    await sleep(400);
+    await js('document.activeElement && document.activeElement.blur && document.activeElement.blur(); true');
+    const p = await at(sel);
+    await app.cdp('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: p.x, y: p.y }] });
+    await app.cdp('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await sleep(600);
+    const state = await js(`({ touch: matchMedia('(hover: none) and (pointer: coarse)').matches, under: document.querySelector(${J(sel)}).matches(':hover') })`);
+    const after = await tip(sel);
+    await app.cdp('Emulation.setTouchEmulationEnabled', { enabled: false });
+    await app.emulateDpr(1, 390, 844); await sleep(400);
+    return { ...state, shows: after?.shows };
+  };
+
   let phoneAt = '';
   const phone = async (hash) => {
     phoneAt = `${app.base}/m/index.html#${hash}`;
@@ -86,6 +105,7 @@ await withHarness(async (app) => {
     tips.push(await tipOf('[data-as="wall"]', 'Wall'));
     tips.push(await tipOf('[data-as="list"]', 'List'));
     tips.push(await tipOf('[data-add-card]', addName));
+    const touch = await tapped('[data-as="wall"]');
     await press('[data-as="list"]');
     const turned = await until("location.hash.endsWith('/list') && document.querySelector('.mc-boardroom ul.mc-list .mc-card')", 5000);
     ok(`BOARD-${T} Wall and List are icons alone, named, 48 px or more, and List turns the Board into the list`, iconOnly(wall, 'Wall') && iconOnly(list, 'List') && wall.pic !== list.pic && turned, { wall, list, turned });
@@ -127,12 +147,33 @@ await withHarness(async (app) => {
     ok(`UNDO-${T} Undo is an icon alone, off with nothing to take back, and it takes the last line back`, iconOnly(undo, 'Undo') && offAtFirst && drawn > blank && taken === blank, { undo, offAtFirst, blank, drawn, taken });
 
     const bad = tips.filter((t) => !t.ok);
-    ok(`TIP-${T} each of the six names itself on Tab and under a pointer, never at rest`, tips.length === 6 && bad.length === 0, bad.slice(0, 3));
+    const said = (s) => `${s?.shows ? 'shown' : 'hidden'}${s?.whole === false ? ' CUT' : ''}`;
+    const media = await js("['(hover: hover)', '(hover: none)', '(pointer: fine)', '(pointer: coarse)'].filter((m) => matchMedia(m).matches).join(' ')");
+    ok(`TIP-${T} each of the six names itself on Tab and under a pointer, never at rest, and a tap leaves none`, tips.length === 6 && bad.length === 0 && touch.touch && touch.under && !touch.shows,
+      { bad: bad.map((t) => `${t.name}: reached=${t.reached} rest=${said(t.rest)} tab=${said(t.keys)} pointer=${said(t.hover)}`), touch, media });
+
+    // ---- the place list's Back, inside a Doc with no Board (made only now, so the sheet above is the one a bare desk opens)
+    await app.emulateDpr(1, 1366, 768);
+    await app.goto('/');
+    await app.waitFor("typeof window.wrizoCreateProject === 'function' && typeof window.wrizoFlushNow === 'function'", { label: 'the seams', timeout: 20000 });
+    await js(`(() => { const p = window.wrizoCreateProject('The Mill', 'fiction'); window.wrizoCreateJournalPage({ id: 'pi-page', text: 'Chapter One', createdAt: '2026-04-05T00:00:00.000Z', source: 'page', origin: 'project', projectId: p.id, orderIndex: 0 }); window.wrizoFlushNow(); return true; })()`);
+    await app.emulateDpr(1, 390, 844);
+    await phone('/desk');
+    await press('.mc-plus');
+    await press('[data-change]');
+    if (!(await js("!!document.querySelector('.mc-pick-back')"))) await press('[data-place-doc]');
+    const inside = await until("document.querySelector('.mc-pick-back')", 5000);
+    const back = await read('.mc-pick-back');
+    const backTip = await tipOf('.mc-pick-back', 'Back');
+    await press('.mc-pick-back');
+    const out = await until("!document.querySelector('.mc-pick-back') && document.querySelector('[data-place-doc]')", 5000);
+    ok(`PICK-${T} the place list's Back is its arrow alone, named, and it goes back to the list`, inside && iconOnly(back, 'Back') && backTip.ok && out,
+      { inside, back, tip: { reached: backTip.reached, rest: said(backTip.rest), tab: said(backTip.keys), pointer: said(backTip.hover) }, out });
   }
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : '\n     ' + String(c.detail).slice(0, 900)}`);
-const EXPECTED = 18;
+const EXPECTED = 21;
 const pass = checks.length === EXPECTED && checks.every((c) => c.pass);
 console.log(pass ? `\nPHONE-ICONS-DEC4 VERIFY: PASS (${checks.length} checks)` : `\nPHONE-ICONS-DEC4 VERIFY: FAIL - ${checks.filter((c) => !c.pass).length}/${checks.length} failed${checks.length === EXPECTED ? '' : ` (expected ${EXPECTED})`}`);
 process.exit(pass ? 0 : 1);
