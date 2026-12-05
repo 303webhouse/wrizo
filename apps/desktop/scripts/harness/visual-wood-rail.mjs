@@ -39,7 +39,9 @@ const near = (a, b, by = 1.6) => Math.abs(a - b) <= by;
 const RAIL = '[data-reorg-rail]';
 const door = (id) => `${RAIL} [data-category="${id}"]`;
 const pinSel = (id) => `${RAIL} [data-reorg-pin="${id}"]`;
-const PLACES = ['reorg-docs', 'reorg-projects', 'plan', 'journal', 'reorg-unfiled'];
+// PARKED (Nick, Dec 4: the rail reads Projects, Pages, Boards, a break, Journal, Shelf, Trash in every theme; Fable, 7:42 pm). The line, verbatim:
+//  const PLACES = ['reorg-docs', 'reorg-projects', 'plan', 'journal', 'reorg-unfiled'];
+const PLACES = ['reorg-projects', 'reorg-docs', 'plan', 'journal', 'reorg-unfiled'];
 const FOOT = ['trash', 'theme', 'settings'];
 
 // Every item on the rail, in document order: where it stands, what a pointer meets in and around it, what it wears and what is written beside it.
