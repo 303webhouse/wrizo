@@ -101,7 +101,9 @@ await withHarness(async (app) => {
 
   await app.evalJs("document.querySelector('[data-part-more=\"wb-3\"]')?.click(); null"); await sleep(350);
   const b2 = await app.evalJs(`(() => { const m = document.querySelector('[data-part-menu="wb-3"]'); if (!m) return null;
-    return { acts: [...m.querySelectorAll('[data-part-act]')].map((b) => [b.getAttribute('data-part-act'), (b.textContent || '').trim()]),
+    // SUPERSEDED (icons before words, Nick Dec 4; Fable, Dec 5: these menus draw marks and swatches, and each one's name is on it for a screen reader). As it stood, verbatim:
+    // return { acts: [...m.querySelectorAll('[data-part-act]')].map((b) => [b.getAttribute('data-part-act'), (b.textContent || '').trim()]),
+    return { acts: [...m.querySelectorAll('[data-part-act]')].map((b) => [b.getAttribute('data-part-act'), b.getAttribute('aria-label') || (b.textContent || '').trim()]),
       colours: [...m.querySelectorAll('[data-part-colour]')].map((b) => [b.getAttribute('data-part-colour'), b.getAttribute('title')]) }; })()`);
   const wantActs = [['up', 'Move Up'], ['down', 'Move Down'], ['in', 'Nest'], ['out', 'Unnest'], ['join', 'Merge']];
   const wantCols = [['none', 'No Colour'], ['a', 'Outline'], ['b', 'Pale'], ['c', 'Blue'], ['d', 'Yellow'], ['e', 'Mid'], ['f', 'Solid']];

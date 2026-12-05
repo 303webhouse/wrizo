@@ -92,7 +92,12 @@ await withHarness(async (app) => {
     return found ? press('[data-bc-pick]', 700) : false;
   };
   const menu = async (id) => { const hit = await press(MORE(id), 500); return hit ? app.evalJs(LIST) : []; };
+  // SUPERSEDED (icons before words, Nick Dec 4; Fable, Dec 5: these menus draw marks and swatches, and each one's name is on it for a screen reader). As it stood, verbatim:
+  // const colourLines = (list) => list.filter((l) => /^Colour: /.test(l));
   const colourLines = (list) => list.filter((l) => /^Colour: /.test(l));
+  // the one line of swatches: each as [its slot, its name, whether it is the one marked]
+  const swatches = () => app.evalJs("[...document.querySelectorAll('.wz-ctx .wz-ctx-picks .wz-ctx-pick')].map((b) => [b.getAttribute('data-ctx-pick'), b.getAttribute('aria-label'), b.getAttribute('aria-checked')])");
+  const lineOf = (sw, words, none, worn) => sw.length === 7 && sw[0][0] === 'none' && none.test(sw[0][1] || '') && same(sw.slice(1).map((x) => x[0]), SLOTS) && same(sw.slice(1).map((x) => x[1]), words) && same(sw.filter((x) => x[2] === 'true').map((x) => x[0]), [worn]);
 
   for (const [theme, name, words, none] of THEMES) {
     const board = `bc-board-${theme}`;
@@ -108,12 +113,19 @@ await withHarness(async (app) => {
     ok(`B1 [${name}]: a Board's row with no colour wears no tag`, t0.row && !t0.tag, t0);
 
     const m0 = await menu(board);
-    ok(`B2 [${name}]: the Board's row menu holds the six colours in this theme's words, and no "No Colour"`, same(colourLines(m0), want) && !m0.some((l) => none.test(l)), m0);
+    // SUPERSEDED (icons before words, Nick Dec 4; Fable, Dec 5: these menus draw marks and swatches, and each one's name is on it for a screen reader). As it stood, verbatim:
+    // ok(`B2 [${name}]: the Board's row menu holds the six colours in this theme's words, and no "No Colour"`, same(colourLines(m0), want) && !m0.some((l) => none.test(l)), m0);
+    const sw0 = await swatches();
+    ok(`B2 [icons successor] [${name}]: the Board's row menu holds one line of swatches, "no colour" first and marked, then the six in this theme's words; no "Colour: ..." line`, lineOf(sw0, words, none, 'none') && !colourLines(m0).length, { m0, sw0 });
 
     const s0 = await stored(app, board);
-    await pick(want[2]);
+    // SUPERSEDED (icons before words, Nick Dec 4; Fable, Dec 5: these menus draw marks and swatches, and each one's name is on it for a screen reader). As it stood, verbatim:
+    // await pick(want[2]);
+    await press('.wz-ctx [data-ctx-pick="c"]', 700);
     const s1 = await stored(app, board);
-    ok(`B3 [${name}]: pressing "${want[2]}" stores the slot in pageSettings.color, and nothing else changes`, !!s0 && !s0.has && !!s1 && s1.color === 'c' && s1.rest === s0.rest, { s0, s1 });
+    // SUPERSEDED (icons before words, Nick Dec 4; Fable, Dec 5: these menus draw marks and swatches, and each one's name is on it for a screen reader). As it stood, verbatim:
+    // ok(`B3 [${name}]: pressing "${want[2]}" stores the slot in pageSettings.color, and nothing else changes`, !!s0 && !s0.has && !!s1 && s1.color === 'c' && s1.rest === s0.rest, { s0, s1 });
+    ok(`B3 [icons successor] [${name}]: pressing the "${words[2]}" swatch stores the slot in pageSettings.color, and nothing else changes`, !!s0 && !s0.has && !!s1 && s1.color === 'c' && s1.rest === s0.rest, { s0, s1 });
 
     const t1 = await tagOf(app, board);
     ok(`B4 [${name}]: the row wears that slot's tag at once, named and drawn`, drawn(t1) && t1.slot === SLOTS[2] && t1.named === words[2], t1);
@@ -123,12 +135,18 @@ await withHarness(async (app) => {
     ok(`B5 [${name}]: the tag is still there after a reload`, drawn(t2) && t2.slot === SLOTS[2], t2);
 
     const m1 = await menu(board);
-    const noWord = m1.find((l) => none.test(l));
-    const offered = !!noWord;
-    if (noWord) await pick(noWord); else await esc(app);
+    // SUPERSEDED (icons before words, Nick Dec 4; Fable, Dec 5: these menus draw marks and swatches, and each one's name is on it for a screen reader). As it stood, verbatim:
+    // const noWord = m1.find((l) => none.test(l));
+    // const offered = !!noWord;
+    // if (noWord) await pick(noWord); else await esc(app);
+    const sw1 = await swatches();
+    const offered = lineOf(sw1, words, none, SLOTS[2]);
+    if (offered) await press('.wz-ctx [data-ctx-pick="none"]', 700); else await esc(app);
     const s2 = await stored(app, board);
     const t3 = await tagOf(app, board);
-    ok(`B6 [${name}]: "No Colour" is offered, and pressing it removes the key and the tag`, offered && !!s2 && !s2.has && t3.row && !t3.tag, { m1, s2, t3 });
+    // SUPERSEDED (icons before words, Nick Dec 4; Fable, Dec 5: these menus draw marks and swatches, and each one's name is on it for a screen reader). As it stood, verbatim:
+    // ok(`B6 [${name}]: "No Colour" is offered, and pressing it removes the key and the tag`, offered && !!s2 && !s2.has && t3.row && !t3.tag, { m1, s2, t3 });
+    ok(`B6 [icons successor] [${name}]: the worn swatch is the one marked, and pressing "no colour" removes the key and the tag`, offered && !!s2 && !s2.has && t3.row && !t3.tag, { m1, sw1, s2, t3 });
 
     const m2 = await menu('bc-a');
     ok(`B7 [${name}]: a Page's row menu is as it was (open, pin, trash)`, m2.length === 3 && /^Open/.test(m2[0]) && /^(Un)?[Pp]in/.test(m2[1]) && /^Trash/.test(m2[2]), m2);
@@ -137,10 +155,15 @@ await withHarness(async (app) => {
     await open(app, theme, unless(loose, '[data-reorg-rail] [data-category="reorg-unfiled"]'));
     const u0 = await tagOf(app, loose);
     const m3 = await menu(loose);
-    await pick(want[4]);
+    // SUPERSEDED (icons before words, Nick Dec 4; Fable, Dec 5: these menus draw marks and swatches, and each one's name is on it for a screen reader). As it stood, verbatim:
+    // await pick(want[4]);
+    const sw3 = await swatches();
+    await press('.wz-ctx [data-ctx-pick="e"]', 700);
     const s3 = await stored(app, loose);
     const u1 = await tagOf(app, loose);
-    ok(`B8 [${name}]: the Shelf's Board row does the same, beside "Add to a project"`, u0.row && !u0.tag && same(colourLines(m3), want) && m3.some((l) => /project/i.test(l)) && !!s3 && s3.color === 'e' && drawn(u1) && u1.slot === SLOTS[4], { u0, m3, s3, u1 });
+    // SUPERSEDED (icons before words, Nick Dec 4; Fable, Dec 5: these menus draw marks and swatches, and each one's name is on it for a screen reader). As it stood, verbatim:
+    // ok(`B8 [${name}]: the Shelf's Board row does the same, beside "Add to a project"`, u0.row && !u0.tag && same(colourLines(m3), want) && m3.some((l) => /project/i.test(l)) && !!s3 && s3.color === 'e' && drawn(u1) && u1.slot === SLOTS[4], { u0, m3, s3, u1 });
+    ok(`B8 [icons successor] [${name}]: the Shelf's Board row does the same, beside "Add to a project"`, u0.row && !u0.tag && lineOf(sw3, words, none, 'none') && m3.some((l) => /project/i.test(l)) && !!s3 && s3.color === 'e' && drawn(u1) && u1.slot === SLOTS[4], { u0, m3, sw3, s3, u1 });
   }
   ok('B9: not a word of any stored Page or Board changed', same(await app.evalJs(WORDS), before) && before.length >= 7, before);
   ok('R: every press was a press she could make', unreached.length === 0, unreached);
