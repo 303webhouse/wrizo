@@ -3,7 +3,7 @@
 // A fresh device asks for Nomad, takes a Page, and every gesture is real input (CDP mouse, keys and touch), read from what is on screen:
 //   T0       at rest: Nomad, the mode she is in drawn as its glyph alone, no pop-up.
 //   T1-T2    a pointer on it: one pop-up beside it, inside the window, saying its name; the tab neither moves nor grows; the pop-up wears no box and takes no press.
-//   T3-T5    it goes when the pointer leaves, on Esc and on a press.
+//   T3-T5    it goes when the pointer leaves, on Esc and on a press (T4b: Esc out of her page lands on her mode, which names itself, and the next Esc takes it).
 //   T6       each mode shown names itself, and its pop-up covers no mode.
 //   T7       keyboard focus brings it out; focus gone, it goes.
 //   T8-T9    each tab of the Front menu and of the Back menu names itself, inside the window.
@@ -82,9 +82,20 @@ await withHarness(async (app) => {
   await away(); up = await tips();
   ok('T3 the pointer gone, the pop-up goes', hadOne === 1 && up.length === 0, JSON.stringify({ hadOne, up }));
 
+  // nothing holds the keyboard's focus here (the page takes it when it opens), so Esc has only the pop-up to put away
+  await app.evalJs('document.activeElement && document.activeElement.blur()'); await away();
   await over(CURRENT); const beforeEsc = (await tips()).length;
-  await app.key('Escape'); await sleep(250); up = await tips();
+  await app.key('Escape'); await sleep(400); up = await tips();
   ok('T4 Esc puts it away while the pointer still rests there', beforeEsc === 1 && up.length === 0, JSON.stringify({ beforeEsc, up }));
+  await reset();
+
+  // from her page Esc is the way out (store/escapeExit.ts): it puts the keyboard's focus on the mode she is in, which then names itself; the next Esc folds the modes and the name goes
+  const inPage = await press(ED);
+  await app.key('Escape'); await sleep(450);
+  const landed = await app.evalJs(`(() => { ${WORD} const a = document.activeElement; return a && a.matches && a.matches('.desk-mode-tab') ? wordOf(a) : null; })()`);
+  const named = (await tips()).map((u) => u.text);
+  await app.key('Escape'); await sleep(450); up = await tips();
+  ok('T4b Esc from her page lands on the mode she is in, which names itself; Esc again and the name goes', inPage && landed !== null && landed === rest?.word && named.length === 1 && named[0] === landed && up.length === 0, JSON.stringify({ inPage, landed, named, up }));
   await reset();
 
   await over(CURRENT); const beforePress = (await tips()).length;
@@ -141,5 +152,5 @@ await withHarness(async (app) => {
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${c.detail}]`}`);
 const passed = checks.filter((c) => c.pass).length;
-console.log(passed === checks.length && checks.length >= 12 ? `NOMAD-TABTIP-LIVE VERIFY: PASS (${checks.length} checks)` : `NOMAD-TABTIP-LIVE VERIFY: FAIL (${checks.length - passed} of ${checks.length})`);
-process.exit(passed === checks.length && checks.length >= 12 ? 0 : 1);
+console.log(passed === checks.length && checks.length >= 13 ? `NOMAD-TABTIP-LIVE VERIFY: PASS (${checks.length} checks)` : `NOMAD-TABTIP-LIVE VERIFY: FAIL (${checks.length - passed} of ${checks.length})`);
+process.exit(passed === checks.length && checks.length >= 13 ? 0 : 1);
