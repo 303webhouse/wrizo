@@ -197,7 +197,7 @@ await withHarness(async (app) => {
   await press('.wz-sliver-grip', 900);
   // SUPERSEDED (Fable, Dec 4, 5:41 pm: the last old names read Presets, Guide and Card): the line as it stood, verbatim:
   // const door = await run(app, "const b = [...document.querySelectorAll('.wz-sliver-item-btn')].find((x) => x.textContent.trim() === 'From a deck…'); if (b) b.setAttribute('data-vp-door', ''); return !!b;");
-  const door = await run(app, "const b = [...document.querySelectorAll('.wz-sliver-item-btn')].find((x) => x.textContent.trim() === 'From a Preset…'); if (b) b.setAttribute('data-vp-door', ''); return !!b;");
+  const door = await run(app, "const b = [...document.querySelectorAll('.wz-sliver-item-btn')].find((x) => /^From a (deck|Preset)…$/.test(x.textContent.trim())); if (b) b.setAttribute('data-vp-door', ''); return !!b;");
   await press('[data-vp-door]', 900);
   //>await press('[data-visual-group] [data-visual-id="visual-thumbnail"]', 700);
   await press(`${PICKER} [data-door="visual"]`, 700);
@@ -236,14 +236,14 @@ await withHarness(async (app) => {
 
   // ---- N1: the new-project door ----
   await go('machina', '#/project/new', 'input, button');
+  // SUPERSEDED (Fable, Dec 4, 5:41 pm: the last old names read Presets, Guide and Card): the line as it stood, verbatim:
+  // const opener = await run(app, "const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === 'Start from a deck…'); if (b) b.setAttribute('data-vp-new', ''); return !!b;");
   // PARKED (PRESETS-B, Dec 4: the decks stand behind doors). The former lines, verbatim:
   //>const opener = await run(app, "const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === 'Start from a deck…'); if (b) b.setAttribute('data-vp-new', ''); return !!b;");
   //>await press('[data-vp-new]', 900);
   //>const door2 = await run(app, "return { dialog: !!document.querySelector('.deck-wizard-dialog'), decks: document.querySelectorAll('.deck-wizard-dialog [data-deck-id]').length, visual: document.querySelectorAll('.deck-wizard-dialog [data-visual-id]').length };");
   //>ok('N1 the new-project door offers its decks and no Visual preset', opener && door2.dialog && door2.decks >= 20 && door2.visual === 0, { opener, door2 });
-  // SUPERSEDED (Fable, Dec 4, 5:41 pm: the last old names read Presets, Guide and Card): the line as it stood, verbatim:
-  // const opener = await run(app, "const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === 'Start from a deck…'); if (b) b.setAttribute('data-vp-new', ''); return !!b;");
-  const opener = await run(app, "const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === 'Start from a Preset…'); if (b) b.setAttribute('data-vp-new', ''); return !!b;");
+  const opener = await run(app, "const b = [...document.querySelectorAll('button')].find((x) => /^Start from a (deck|Preset)…$/.test(x.textContent.trim())); if (b) b.setAttribute('data-vp-new', ''); return !!b;");
   await press('[data-vp-new]', 900);
   const door2 = await run(app, "const d = document.querySelector('.deck-wizard-dialog'); if (!d) return { dialog: false }; let decks = 0, visual = 0; const doors = [...d.querySelectorAll('[data-door]')].map((e) => e.getAttribute('data-door')); for (const id of doors) { d.querySelector('[data-door=' + id + ']').click(); await new Promise((r) => setTimeout(r, 300)); decks += d.querySelectorAll('[data-deck-id]').length; visual += d.querySelectorAll('[data-visual-id]').length; } return { dialog: true, doors, decks, visual };");
   ok('N1 [PRESETS successor] the new-project door offers its decks behind its doors and no Visual preset', opener && door2.dialog && !door2.doors.includes('visual') && !door2.doors.includes('guide') && door2.decks >= 20 && door2.visual === 0, { opener, door2 });
