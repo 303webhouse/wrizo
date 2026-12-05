@@ -9,7 +9,6 @@
 // Run (repo root; needs a box turn):  node apps/desktop/scripts/harness/machina-intake.mjs      MI_FRAMES=<dir> saves frames
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { withHarness } from '../runtime-verify.mjs';
 
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });
@@ -19,6 +18,11 @@ const frame = async (app, name) => { if (!FRAMES) return; mkdirSync(FRAMES, { re
 
 // PRESETS-B, Dec 4: the Guide is a door of the Presets view and Machina's own words for it are gone; Fable, Dec 4, 5:05 and 6:26 pm. The former row was pressed as press(app, GUIDE); it is the Guide's door now.
 const GUIDE = '.wz-bp [data-door="guide"]';
+// the Guide as she has it: the reorg on, so its count reads in the one set of words ("5 Cards")
+process.env.WS_REORG = '1';
+process.env.WS_ARBOR2 = 'default';
+process.env.WS_MACHINA2 = 'default';
+const { withHarness } = await import('../runtime-verify.mjs');
 
 const SCAN = `(() => { const d = document.querySelector('.help-intake'); if (!d) return null;
   const rgb = (c) => { const m = /rgba?\\(([^)]+)\\)/.exec(c || ''); if (!m) return null; const v = m[1].split(',').map((x) => parseFloat(x)); return { c: v.slice(0, 3), a: v.length > 3 ? v[3] : 1 }; };
