@@ -9,6 +9,17 @@
 export interface RunHtml { struck: boolean; inner: string }
 export type HostPlan = { kind: 'same' } | { kind: 'tail'; suffix: string } | { kind: 'newrun'; run: RunHtml } | { kind: 'full' };
 
+// ONE LINE RESTYLED (Fable, Dec 4: a Space cost a restyle of every line of the page, about 3,000 at 50,000 words, to add one word). The page is styled line by line, so a finished line (one that has its newline) cannot change while the text
+// still begins with it: its html is kept, and only what follows the finished lines is styled. `key` is whatever the styler reads besides the line itself; a new key, or any change in a finished line, styles every line again.
+export interface StyledRun { key: string; head: string; headHtml: string; html: string }   // head: the finished lines, newlines and all
+export function styleRun(prev: StyledRun | null | undefined, text: string, key: string, styleLine: (line: string) => string): StyledRun {
+  const kept = prev && prev.key === key && text.startsWith(prev.head) ? prev : null;
+  const lines = text.slice(kept ? kept.head.length : 0).split('\n').map((line) => styleLine(line));
+  const last = lines.pop() ?? '';   // the line she is on
+  const headHtml = (kept ? kept.headHtml : '') + lines.map((h) => `${h}\n`).join('');
+  return { key, head: text.slice(0, text.lastIndexOf('\n') + 1), headHtml, html: headHtml + last };
+}
+
 export const runElementHtml = (r: RunHtml): string => `<span class="fo-run${r.struck ? ' fo-struck' : ''}">${r.inner}</span>`;
 
 const same = (a: RunHtml, b: RunHtml): boolean => a.struck === b.struck && a.inner === b.inner;
