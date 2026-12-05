@@ -1,7 +1,8 @@
 // BOARD, TWO DEVICES (TRUST; Fable, Dec 5, 4:21 am): a Card added on the phone is not lost when this computer has an unsent change to the same Board.
 // Two devices, each the app's REAL client store and sync (bundled with esbuild, its own storage), over the server's REAL POST /sync handler (transpiled, as
 // visual-2-sync-unit does) with a fake `./db` that keeps rows and applies the upsert's own rule: a push is taken only when it is NEWER than what is kept.
-// Browserless. Run: node scripts/harness/board-two-devices.mjs   (from apps/desktop).
+// Part U is the app in a browser (one device): Ctrl+Z after a move, with a Card added in between.
+// Run: node scripts/harness/board-two-devices.mjs   (from apps/desktop; needs the web build and a browser).
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -190,6 +191,72 @@ try {
   ok('HARNESS the run reached its end', false, String((e && e.stack) || e).slice(0, 900));
 } finally {
   fs.rmSync(scratch, { recursive: true, force: true });
+}
+
+// ---- U: ONE device, in the app itself (a browser). Ctrl+Z after a move must not also take a Card added since. -----------------
+Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
+const { withHarness } = await import('../runtime-verify.mjs');
+const J = (v) => JSON.stringify(v);
+try {
+  await withHarness(async (app) => {
+    const ev = (js) => app.evalJs(js);
+    // only what a real pointer can see and reach
+    const spot = (find, dy) => ev(`(() => { const b = (${find}); if (!b) return null; b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + ${dy ?? 'r.height / 2'}; const h = document.elementFromPoint(x, y); return h && (h === b || b.contains(h)) ? { x, y } : null; })()`);
+    const press = async (find) => {
+      const p = await spot(find);
+      if (!p) return false;
+      await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y); await sleep(1200);
+      return true;
+    };
+    const drag = async (find, dx, dy) => {
+      const p = await spot(find, 18);
+      if (!p) return false;
+      await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y);
+      for (let i = 1; i <= 16; i += 1) { await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: p.x + (dx * i) / 16, y: p.y + (dy * i) / 16, button: 'left', buttons: 1, pointerType: 'mouse' }); await sleep(30); }
+      await app.mouseUp(p.x + dx, p.y + dy); await sleep(400);
+      return true;
+    };
+    const cardA = `document.querySelector('.board-canvas .board-box[data-box-id=${J('u-a')}]')`;
+    const stored = () => ev("(() => { const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'u-board'); return (e?.boxes || []).filter((b) => !b.deletedAt && !b.purgedAt).map((b) => ({ id: b.id, text: (b.text || '').slice(0, 30), x: Math.round(b.x * 1000), y: Math.round(b.y * 1000) })); })()");
+    const added = (list) => list.find((b) => b.text === 'Added since the move');
+    const board = { id: 'u-board', text: 'Undo board', pageType: 'board', boxes: [{ id: 'u-a', kind: 'text', text: 'Alpha', x: 0.3, y: 0.05, w: 0.2, h: 0.08, z: 0 }], createdAt: AT, updatedAt: AT, origin: 'loose', source: 'page', projectId: null };
+
+    await app.emulateDpr(1, 1366, 768);
+    await app.goto('/');
+    await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-theme','machina'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-version','5'); null");
+    await app.reload();
+    await app.waitFor("typeof window.wrizoApplyRemoteBoard === 'function'", { label: 'the seams', timeout: 20000 });
+    await ev(`window.wrizoApplyRemoteBoard(${J(board)}); null`);
+    await ev("location.hash = '#/page/u-board'");
+    await app.waitFor(`!!${cardA} && !!document.querySelector('.wz-sliver-grip') && !document.querySelector('.wz-splash')`, { label: 'the Board', timeout: 20000 });
+    await sleep(1500);
+
+    const before = (await stored()).find((b) => b.id === 'u-a');
+    const moved = await drag(cardA, 160, 90);
+    await sleep(3200);                                   // past the Board's own save
+    const afterMove = (await stored()).find((b) => b.id === 'u-a');
+    ok('U1 she moves a Card, and the move is saved', moved && !!afterMove && (afterMove.x !== before.x || afterMove.y !== before.y), { moved, before, afterMove });
+
+    const open = (await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'")) || await press("document.querySelector('.wz-sliver-grip')");
+    const pressed = open && await press("[...document.querySelectorAll('.wz-sliver-panel .wz-sliver-item-btn')].find((e) => e.getClientRects().length && /^Add Card$/i.test(e.textContent.trim()))");
+    await app.type('Added since the move');
+    await sleep(500);
+    const closed = await press("document.querySelector('.board-popup-done')");
+    await sleep(3200);
+    const withNew = await stored();
+    ok('U2 she adds a Card and writes on it, and it is saved', !!pressed && closed && !!added(withNew), { pressed, closed, withNew });
+
+    await ev('document.activeElement && document.activeElement.blur(); null');
+    await app.keyCombo('z');
+    await sleep(3200);
+    const undone = await stored();
+    const a = undone.find((b) => b.id === 'u-a');
+    ok('U3 Ctrl+Z puts the moved Card back', !!a && a.x === before.x && a.y === before.y, { before, now: a });
+    ok('U4 the Card added since the move is still saved', !!added(undone), undone);
+    ok('U5 and still on the Board', await ev("[...document.querySelectorAll('.board-canvas .board-box')].some((e) => e.textContent.includes('Added since the move'))"));
+  });
+} catch (e) {
+  ok('HARNESS [U] the browser part reached its end', false, String((e && e.stack) || e).slice(0, 900));
 }
 
 console.log(`\nBOARD-TWO-DEVICES VERIFY: ${fails ? 'FAIL' : 'PASS'} (${count - fails}/${count} checks)`);
