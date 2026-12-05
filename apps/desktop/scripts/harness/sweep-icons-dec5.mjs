@@ -1,7 +1,7 @@
 // ICONS BEFORE WORDS, the sweep's share for POLISH (Nick's rule, Dec 4; Fable, Dec 4, 8:32 pm). Read live in each theme in the redesign, with a real pointer and a real key:
 //   A  the Text tab's four Actions are drawings with no word; each names itself in the small pop-up under a pointer and under the keyboard's focus, and to a screen reader
 //   F  Find at the menu's foot is the glass, named the same way, and still opens the finder on this Page
-//   S  every On · Off pair is the app's switch: the Session's rows, the Page-turn sound, Page Setup's Headers and Footers, Free Write's Typewriter rows
+//   S  every On · Off pair is the app's switch: Page defaults' row, the Session's rows, the Page-turn sound, Page Setup's Headers and Footers, Free Write's Typewriter rows
 // Run (from apps/desktop): node scripts/harness/sweep-icons-dec5.mjs
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
@@ -115,6 +115,12 @@ for (const [theme, name] of [['machina', 'Machina'], ['plateau', 'Arbor'], ['flu
     await shot('session');
     const sessionPairs = await pairs('[data-reorg-group="session"]');
     ok(`S2 [${name}] no "On" or "Off" button left in the Session`, !!(await ev("!!document.querySelector('[data-session-row=\"timer\"]')")) && sessionPairs.length === 0, sessionPairs);
+
+    // Page defaults, on the same panel: its one row is such a pair too
+    if (await ev("document.querySelector('[data-defaults-fold]')?.getAttribute('aria-expanded') !== 'true'")) await press(q('[data-defaults-fold]'));
+    const bars = await flips('[data-reorg-default="progress"] [role="switch"]');
+    const barPairs = await pairs('[data-reorg-group="defaults"]');
+    ok(`S6 [${name}] Page defaults, Progress bars: the app's switch, no pair`, bars.ok && barPairs.length === 0, { bars, barPairs });
 
     // the Page-turn sound, on the same panel
     const sound = await flips('.wz-cascade-turnsound [role="switch"]');
