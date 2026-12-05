@@ -77,7 +77,9 @@ await withHarness(async (app) => {
   const newSheet = async (shape) => { await studioRow('.wz-sliver-panel', 'sheets'); await click(`.wz-sliver-panel .wz-sheet-new[data-sheet="${shape}"]`, 1500); };
 
   await studioRow('.wz-sliver-panel', 'sheets');
-  const onBoard = await run(app, "return { rows: [...document.querySelectorAll('.wz-sliver-panel [data-ink-row]')].map((e) => e.getAttribute('data-ink-row')), words: [...document.querySelectorAll('.wz-sheet-new')].map((e) => e.textContent.trim()) };");
+  // PARKED - SUPERSEDED (Nick, Dec 4: icons before words; the choice is a picture that carries its name). The original, verbatim:
+  // const onBoard = await run(app, "return { rows: [...document.querySelectorAll('.wz-sliver-panel [data-ink-row]')].map((e) => e.getAttribute('data-ink-row')), words: [...document.querySelectorAll('.wz-sheet-new')].map((e) => e.textContent.trim()) };");
+  const onBoard = await run(app, "return { rows: [...document.querySelectorAll('.wz-sliver-panel [data-ink-row]')].map((e) => e.getAttribute('data-ink-row')), words: [...document.querySelectorAll('.wz-sheet-new')].map((e) => e.getAttribute('aria-label')) };");
   const before = await entry();
   ok('H1 a Sheets row on a Board, none on a Page', !onPage.includes('sheets') && onBoard.rows.join() === 'sheets' && onBoard.words.join() === 'Page,Frame,Spread', { onPage, onBoard });
 
