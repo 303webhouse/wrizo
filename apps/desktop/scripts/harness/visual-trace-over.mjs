@@ -217,9 +217,9 @@ try {
     const themes = [];
     for (const theme of ['machina', 'flux', 'plateau']) {
       await until("typeof window.wrizoTheme === 'object'", 15000);
-      // Arbor's room is chosen, never left to the hour (the room pin, arbor2/flag.ts)
-      if (theme === 'plateau') await js("history.replaceState(null, '', '/?arbor2room=day#/'); null");
       await js(`window.wrizoTheme.set(${q(theme)}); null`);
+      // Arbor's room is chosen, never left to the hour: the room pin (arbor2/flag.ts) is read as the app loads with Arbor on
+      if (theme === 'plateau') { await sleep(600); await js("history.replaceState(null, '', '/?arbor2room=day#/'); null"); await app.cdp('Page.reload', {}); await sleep(1800); }
       await openBoard(theme);
       const worn = await js("document.documentElement.getAttribute('data-theme')");
       const room = await js("document.documentElement.getAttribute('data-arbor2-room')");
