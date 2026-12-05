@@ -1,5 +1,6 @@
 // PROBE BRANCH ONLY, never merged: WHY SOME SPACES ARE SLOW (CHAT 1, Dec 4, 8:02 pm: on Nick's PC a Space has two speeds, about 40 ms and about 115 ms, with and without the Space mend). A 50,000-word Free Write page, the same keys as
 // space-enter-cost.mjs (a, b, Space, c, Enter; 20 rounds), EVERY key timed by itself to its frame and traced: for the slow keys, what each thread was busy with between the key and that frame, and what the main thread did, in order.
+// TWO TIMES A KEY: "first" = key to the first frame after it (the wait is set up inside the keydown); "late" = space-enter-cost's own way (the wait is set up after the key has been sent, so it can land on a later frame).
 // Env: SS_SIZES (words, default 50000), SS_ROUNDS (default 20).
 import { withHarness } from '../runtime-verify.mjs';
 
@@ -16,7 +17,7 @@ const INSTRUMENT = `(() => {
   document.addEventListener('keydown', () => { const t0 = S.t0 = performance.now(); S.done = null; console.timeStamp('ss-key-' + (S.n += 1));
     requestAnimationFrame(() => setTimeout(() => { S.done = performance.now() - t0; console.timeStamp('ss-frame-' + S.n); }, 0)); }, true);
   return true; })()`;
-const AFTER = "new Promise((res) => { const wait = () => (window.__ss.done === null ? requestAnimationFrame(wait) : res(window.__ss.done)); wait(); })";
+const AFTER = "new Promise((res) => requestAnimationFrame(() => setTimeout(() => { const late = performance.now() - window.__ss.t0; console.timeStamp('ss-late-' + window.__ss.n); const wait = () => (window.__ss.done === null ? requestAnimationFrame(wait) : res([window.__ss.done, late])); wait(); }, 0)))";
 
 // self time per event: an event's time less what is nested inside it, on its own thread
 function selfTimes(events) {
@@ -76,7 +77,8 @@ try {
     for (let round = 0; round < ROUNDS; round += 1) {
       for (const [kind, ch] of [['letter', 'a'], ['letter', 'b'], ['space', ' '], ['letter', 'c'], ['enter', '\n']]) {
         await app.typeKeys(ch);
-        keys.push({ n: keys.length + 1, round: round + 1, kind, ms: await ev(AFTER) });
+        const [first, ms] = await ev(AFTER);
+        keys.push({ n: keys.length + 1, round: round + 1, kind, first, ms });
         await sleep(60);
       }
     }
@@ -87,9 +89,12 @@ try {
     off();
 
     for (const kind of ['letter', 'space', 'enter']) {
-      const ms = keys.filter((k) => k.kind === kind).map((k) => k.ms);
-      console.log(`SS ${kind}: ${ms.length} keys, median ${f1(q(ms, 0.5))} p95 ${f1(q(ms, 0.95))}, over 70 ms: ${ms.filter((x) => x > 70).length}`);
-      console.log(`SS ${kind} each: ${ms.map((x) => Math.round(x)).join(' ')}`);
+      for (const way of ['first', 'ms']) {
+        const ms = keys.filter((k) => k.kind === kind).map((k) => k[way]);
+        const label = way === 'ms' ? 'late' : 'first';
+        console.log(`SS ${kind} ${label}: ${ms.length} keys, median ${f1(q(ms, 0.5))} p95 ${f1(q(ms, 0.95))}, over 70 ms: ${ms.filter((x) => x > 70).length}`);
+        console.log(`SS ${kind} ${label} each: ${ms.map((x) => Math.round(x)).join(' ')}`);
+      }
     }
 
     const { threads, names } = selfTimes(events);
@@ -99,9 +104,9 @@ try {
     const mainKey = marks.size ? `${[...marks.values()][0].pid}:${[...marks.values()][0].tid}` : null;
 
     const report = (k, label) => {
-      const a = marks.get(`ss-key-${k.n}`)?.ts; const b = marks.get(`ss-frame-${k.n}`)?.ts;
+      const a = marks.get(`ss-key-${k.n}`)?.ts; const b = marks.get(`ss-late-${k.n}`)?.ts;
       if (a === undefined || b === undefined) { console.log(`SS ${label} key ${k.n}: no marks`); return; }
-      console.log(`\nSS ${label}: key ${k.n} (round ${k.round}, ${k.kind}) ${f1(k.ms)} ms`);
+      console.log(`\nSS ${label}: key ${k.n} (round ${k.round}, ${k.kind}) first ${f1(k.first)} ms, late ${f1(k.ms)} ms (the first frame at +${f1((marks.get(`ss-frame-${k.n}`)?.ts - a) / 1000)})`);
       const busy = [];
       for (const [t, list] of threads) {
         const self = new Map(); let total = 0;
@@ -115,7 +120,7 @@ try {
       for (const [t, total, top] of busy.sort((x, y) => y[1] - x[1]).slice(0, 6)) console.log(`  thread ${names.get(t) || t}${t === mainKey ? ' (the page)' : ''}: ${f1(total / 1000)} ms | ${top.map(([n, us]) => `${n} ${f1(us / 1000)}`).join(', ')}`);
       // the page's own thread, in order: everything of 2 ms or more between the key and its frame (offsets from the key)
       const seen = (threads.get(mainKey) || []).filter((e) => clip(e, a - 1000, b) >= 2000 && !/^(RunTask|ThreadControllerImpl::RunTask|SequenceManager)/.test(e.name));
-      for (const e of seen.slice(0, 40)) console.log(`    +${f1((e.ts - a) / 1000)} ${e.name} ${f1(e.dur / 1000)} ${detail(e)}`);
+      for (const e of seen.slice(0, 60)) console.log(`    +${f1((e.ts - a) / 1000)} ${e.name} ${f1(e.dur / 1000)} ${detail(e)}`);
     };
     const spaces = keys.filter((k) => k.kind === 'space').sort((x, y) => y.ms - x.ms);
     spaces.slice(0, 3).forEach((k, i) => report(k, `slow Space ${i + 1}`));
