@@ -19,6 +19,8 @@
 /* the beam joins the groups, so the rules that set them apart are not drawn */
 :root[data-flux3][data-theme='flux'] .wz-reorg-rail :is(.wz-reorg-where, .wz-reorg-pins){ border-bottom-color:transparent; }
 :root[data-flux3][data-theme='flux'] .wz-reorg-rail .wz-strip-sep{ visibility:hidden; }
+/* THE BREAK before Journal (POLISH's .wz-rail-break): a short crossbar on the beam, in the beam's own light; its room above and below is 30-rail-pins.css's */
+:root[data-flux3][data-theme='flux'] .wz-reorg-rail .wz-rail-break{ width:20px; margin-left:auto; margin-right:auto; background:var(--f3-beam); }
 /* THE OPEN DOOR: one orange line on its left (specificity: over flux-v3.css's cyan edge) */
 :root[data-flux3][data-theme='flux'] .wz-reorg-rail.wz-strip > .wz-strip-section > .wz-strip-item.active,
 :root[data-flux3][data-theme='flux'] .wz-reorg-rail .wz-strip-foot > .wz-strip-section > .wz-strip-item.active{ border-left-color:var(--orange); background:var(--desk-ground); }
