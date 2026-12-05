@@ -9,8 +9,13 @@
 // Run (repo root):  node apps/desktop/scripts/harness/machina-forms.mjs      MF_FRAMES=<dir> saves frames
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { withHarness } from '../runtime-verify.mjs';
 import { openDoorFor } from './presets-b/board-door.mjs';
+
+// the panel as she has it: the reorg on, so the Visual door stands among the others
+process.env.WS_REORG = '1';
+process.env.WS_ARBOR2 = 'default';
+process.env.WS_MACHINA2 = 'default';
+const { withHarness } = await import('../runtime-verify.mjs');
 
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });
