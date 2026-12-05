@@ -112,7 +112,7 @@ export async function measure(name, VARIANTS) {
     const webgl = await ev("(() => { const g = document.createElement('canvas').getContext('webgl'); if (!g) return 'none'; const x = g.getExtension('WEBGL_debug_renderer_info'); const r = String(x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.RENDERER)); return /swiftshader|llvmpipe|software|basic render/i.test(r) ? 'software' : 'a card'; })()");
     const asked = process.env.WS_PROBE_GPU === '1';
     console.log(`CARD asked ${asked ? 'ON' : 'off'} | compositing: ${how.compositing} | rasterization: ${how.raster} | webgl drawn by: ${webgl} | gpu page: ${how.page || 'not opened'}${how.why ? ' (' + how.why + ')' : ''}`);
-    if (asked && process.platform === 'win32' && !(/^hardware accelerated/i.test(how.compositing) || webgl === 'a card')) { good = false; console.log('KEY-BAD the card was asked for and is not drawing'); }
+    if (asked && process.platform === 'win32' && !/^hardware accelerated/i.test(how.compositing)) { good = false; console.log('KEY-BAD the card was asked for and is not drawing'); }
     await app.emulateDpr(1, 2560, 1440);
     await app.goto('/');
     await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','5'); localStorage.setItem('wrizo-theme','flux'); true");
