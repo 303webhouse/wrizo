@@ -518,6 +518,34 @@ if (!process.env.WS_URL_SEARCH && process.env.WS_ARBOR2 !== 'default') process.e
 // flag (ARBOR r19: rhizome-latency + 150b on the Arbor vines). Unset = today's URLs exactly ('/' then the hash).
 const URL_SEARCH = process.env.WS_URL_SEARCH ? `/${process.env.WS_URL_SEARCH.replace(/^\/?/, '')}` : '/';
 
+// THE ROOM IS PINNED TO NIGHT (Fable, Dec 4, 12:42 pm: "runtime-verify pins the room to night for Arbor and for Machina unless a file asks for day. A file that asks reads the room back, as the rule says.")
+// Both rooms follow the writer's clock (day 07:00-19:00) and the hosted runs keep Denver's, so a check read whichever room the hour gave. The pin is the CLOCK'S, not a pick: each theme's own harness clock
+// (window.arbor2Clock, window.machina2Clock) is handed a time the moment the theme's room module installs it. Nothing is written to <html data-room> or to storage, so her Room row still reads "By the clock",
+// a pick still outranks it, and a file that moves the clock itself still moves it (until a reload, where the pin returns). A file ASKS with opts.room or WS_ROOM: 'day', or 'clock' for the machine's own clock.
+// Not reached: the theme picker's tile for a theme that is not worn (store/themeTiles.ts reads the real clock; a file that reads it picks its room).
+const ROOM_AT = { night: '23:00', day: '12:00' };
+const roomPinSource = (room) => `(() => {
+  const at = ${JSON.stringify(ROOM_AT[room])};
+  for (const name of ['arbor2Clock', 'machina2Clock']) {
+    let fn = window[name];
+    Object.defineProperty(window, name, { configurable: true, enumerable: true, get: () => fn, set: (v) => { fn = v; if (typeof v === 'function') v(at); } });
+    if (typeof fn === 'function') fn(at);
+  }
+})();`;
+// Every room an Arbor or Machina page has worn since the tab opened, kept in sessionStorage across reloads ('plateau:night', 'machina:day', ...): app.roomsWorn() reads it, for the read-back.
+const ROOM_NOTE = `(() => {
+  const note = () => {
+    const r = document.documentElement; if (!r) return;
+    const theme = r.getAttribute('data-theme');
+    const m = r.getAttribute('data-machina2-room');
+    const room = theme === 'plateau' && r.getAttribute('data-arbor2') === 'true' ? r.getAttribute('data-arbor2-room') : theme === 'machina' && m ? (m === 'light' ? 'day' : 'night') : null;
+    if (!room) return;
+    try { const worn = new Set(JSON.parse(sessionStorage.getItem('wz-rooms-worn') || '[]')); worn.add(theme + ':' + room); sessionStorage.setItem('wz-rooms-worn', JSON.stringify([...worn])); } catch {}
+  };
+  new MutationObserver(note).observe(document, { subtree: true, attributes: true, attributeFilter: ['data-theme', 'data-arbor2', 'data-arbor2-room', 'data-machina2-room'] });
+  note();
+})();`;
+
 function makeApp(base, cdp, waitEvent, tap) {
   const evalJs = async (expression) => {
     const r = await cdp('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
@@ -533,6 +561,8 @@ function makeApp(base, cdp, waitEvent, tap) {
      *  and tap every event while a callback is attached (the returned function detaches it). */
     waitEvent: (method, timeout) => waitEvent(method, timeout),
     tap: (fn) => (tap ? tap(fn) : () => {}),
+    /** The rooms Arbor and Machina pages have worn in this tab ('plateau:night', 'machina:day', ...): the read-back for a file that asks for a room. */
+    roomsWorn: () => evalJs("JSON.parse(sessionStorage.getItem('wz-rooms-worn') || '[]')"),
     /** Re-inject page helpers (call after a full reload). */
     injectHelpers,
     /** Click a button/link/role=button by exact-then-substring visible text. */
@@ -951,7 +981,8 @@ export async function withHarness(scenario, opts = {}) {
     }
   }
   const browserPath = findBrowser();
-  const udd = path.join(os.tmpdir(), `ws-runtime-verify-${process.pid}`);
+  // (a file that reads both rooms runs each room in its own process: the profile carries the FIRST process's pid, the one run-suite knows and sweeps - helpers/both-rooms.mjs)
+  const udd = path.join(os.tmpdir(), `ws-runtime-verify-${Number(process.env.WS_ROOM_OWNER) || process.pid}`);
 
   const served = targetUrl ? null : await startServer(dist);
   const base = targetUrl ? targetUrl.replace(/\/+$/, '') : `http://127.0.0.1:${served.port}`;
@@ -1000,6 +1031,14 @@ export async function withHarness(scenario, opts = {}) {
     // document: when the initial navigation committed after it, the helpers went to the document that was replaced, and the scenario's first `app.click` threw `__click is not defined` (b2-1's parked leg, intermittently).
     // A full navigation later (goto to a different URL) lost them the same way. Registered for new documents here; the explicit injections below and in reload() stay, and are idempotent.
     await conn.cdp('Page.addScriptToEvaluateOnNewDocument', { source: PAGE_HELPERS });
+    // THE ROOM PIN (above): for every document of this tab, and for the one already loading.
+    const room = opts.room || process.env.WS_ROOM || 'night';
+    if (room !== 'clock' && !ROOM_AT[room]) throw new Error(`withHarness: the room is 'night', 'day' or 'clock', not ${JSON.stringify(room)}`);
+    for (const source of [room === 'clock' ? null : roomPinSource(room), ROOM_NOTE]) {
+      if (!source) continue;
+      await conn.cdp('Page.addScriptToEvaluateOnNewDocument', { source });
+      await conn.cdp('Runtime.evaluate', { expression: source }).catch(() => {});
+    }
     const app = makeApp(base, conn.cdp, conn.waitEvent, conn.tap);
     // TYPING-LATENCY - THE SHADOW-VS-DOM CHECK UNDER EVERY EDITING HARNESS (Fable, 2026-10-13). The page's row editor
     // (src/store/lineRows.ts) keeps a shadow of its text; in harness mode every render compares it with the DOM, row by row, and a
@@ -1027,6 +1066,15 @@ export async function withHarness(scenario, opts = {}) {
     // (returns at once when the page is already there; a deployment under test has an https origin and passes the same test).
     for (let i = 0; i < 100; i += 1) { let origin = null; try { origin = await app.evalJs('location.origin'); } catch { /* the page is between documents */ } if (origin && /^https?:/.test(origin)) break; await sleep(100); }
     const result = await scenario(app);
+    // THE ROOM'S READ-BACK for a file that reads both rooms (helpers/both-rooms.mjs): what the Arbor and Machina pages of this run really wore. A run that opened neither says nothing.
+    if (process.env.WS_ROOM_CHECK === '1' && room !== 'clock') {
+      const worn = await app.roomsWorn().catch(() => []);
+      if (worn.length) {
+        const off = worn.filter((w) => !w.endsWith(`:${room}`));
+        // eslint-disable-next-line no-console
+        console.log(off.length ? `\nROOM VERIFY: FAIL - asked ${room}, pages wore ${worn.join(' ')}` : `\nROOM VERIFY: PASS (asked ${room}, every Arbor or Machina page wore it: ${worn.join(' ')})`);
+      }
+    }
     if (verifyRows) {
       const checked = await app.evalJs("(() => { try { return Number(sessionStorage.getItem('wz-rows-checks') || 0); } catch { return 0; } })()").catch(() => 0);
       if (shadowMismatches.length > 0) {

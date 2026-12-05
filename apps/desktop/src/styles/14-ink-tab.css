@@ -130,6 +130,11 @@
 /* VISUAL 2.8b: the sheet takes the focus from her notes when she draws; it is no control, so no ring */
 .wz-sheet-pop .wz-sheet-fit:focus{ outline:none; }
 .wz-sheet-draw, .board-sheet-canvas{ --ink-letter-paper:var(--card-stock); --ink-letter-face:var(--font-prose); }
+/* VISUAL 2.3 on a Board: lettering on the Board's own drawing is filled with the Board's paper, so her ink reads on it as it reads on the Board; its words box stands by it, the Board in view behind */
+.wz-board-ink-sheet, .wz-board-own-ink{ --ink-letter-paper:var(--paper); --ink-letter-face:var(--font-prose); }
+.board-popup-backdrop.wz-letter-layer{ display:block; padding:0; overflow:visible; background:none; pointer-events:none; }
+.wz-letter-box{ position:fixed; box-sizing:border-box; max-width:calc(100vw - 16px); padding:8px 10px 10px; pointer-events:auto; background:var(--card-stock); color:var(--ink-on-card); border:1px solid var(--card-hairline); border-top:2px solid var(--accent-rest); box-shadow:0 14px 44px rgba(0,0,0,.5); }
+.wz-letter-box .board-popup-editor{ min-height:46px; max-height:76px; overflow-y:auto; margin-top:4px; padding:6px 8px; border:1px solid var(--card-hairline); }
 .wz-sheet-notes[hidden]{ display:none; }
 .wz-sheet-words-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
 .wz-sheet-draw{ position:absolute; top:0; left:0; transform-origin:0 0; background:var(--card-stock); --ink-on-paper:var(--ink-on-card); outline:1px solid var(--card-hairline); touch-action:none; cursor:crosshair; }

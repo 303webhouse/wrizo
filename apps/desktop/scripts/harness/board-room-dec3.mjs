@@ -5,6 +5,9 @@
 //   R3  a real press on it opens the Back menu; the Board keeps its place (in every theme since the Machina mend: machina-board-2560)
 //   R4  Flux still takes the screen: its Board reaches within 24 px of the rail, and ends 32 to 48 px from the window's edge, at 2560 and at 1366
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/board-room-dec3.mjs
+// READS BOTH ROOMS (Fable, Dec 4: the harness pins Arbor's and Machina's room to night; this file runs whole by night, then whole by day, each read back).
+import { bothRooms } from './helpers/both-rooms.mjs';
+await bothRooms(import.meta.url);
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default' });
 const { withHarness } = await import('../runtime-verify.mjs');
 

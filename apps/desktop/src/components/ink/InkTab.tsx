@@ -28,8 +28,10 @@ export interface InkOpts {
   onDrawOnBoard?: () => void;
   /** VISUAL 2.1 - a Board only: make a Sheet of this shape and open it. Absent on a Page and on an open Sheet. */
   onNewSheet?: (shape: SheetShape) => void;
-  /** an open Sheet only: the Frames row (VISUAL 2.2) and the Lettering row (2.3). */
+  /** an open Sheet only: the Frames row (VISUAL 2.2). */
   onSheet?: boolean;
+  /** the Lettering row (VISUAL 2.3): an open Sheet, and a Board's own drawing. */
+  lettering?: boolean;
   /** the sheet she is drawing on, so a chip shows the colour the stroke will have there (a dark sheet's default ink) */
   sheet?: () => Element | null;
 }
@@ -141,7 +143,7 @@ export function InkTab({ opts }: { opts: InkOpts }) {
   const { t } = useDeskLexicon();
   const { studio, row: openRow, recent, byTip, lastHex } = useSyncExternalStore(subscribe, read, read);
   // the open row is one setting for every ink tab: one this tab does not offer counts as none, or its Studio would list nothing
-  const rows = ROWS.filter((r) => (r.id !== 'sheets' || opts.onNewSheet) && ((r.id !== 'frames' && r.id !== 'lettering') || opts.onSheet));
+  const rows = ROWS.filter((r) => (r.id !== 'sheets' || opts.onNewSheet) && ((r.id !== 'frames' || opts.onSheet) && (r.id !== 'lettering' || opts.lettering)));
   const row = rows.some((r) => r.id === openRow) ? openRow : null;
   const [brushes, setBrushes] = useState(false);
   const [custom, setCustom] = useState(false);
@@ -319,7 +321,7 @@ export function InkTab({ opts }: { opts: InkOpts }) {
         {tool.form && !framing && tool.form !== 'letter' && (
           <div className="wz-ink-face-line wz-ink-forms" role="group" aria-label={t('inkRowShapes')}>{forms}</div>
         )}
-        {tool.form === 'letter' && opts.onSheet && (
+        {tool.form === 'letter' && opts.lettering && (
           <div className="wz-ink-face-line wz-ink-forms" role="group" aria-label={t('inkRowLettering')}>{letters}</div>
         )}
         {framing && opts.onSheet && (
@@ -383,7 +385,7 @@ export function InkTab({ opts }: { opts: InkOpts }) {
             </div>
           )}
 
-          {row === 'lettering' && opts.onSheet && (
+          {row === 'lettering' && opts.lettering && (
             <div className="wz-ink-row-body" data-ink-row-body="lettering">
               <div className="wz-ink-forms" role="group" aria-label={t('inkRowLettering')}>{letters}</div>
               <div className="wz-ink-forms">

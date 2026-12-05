@@ -9,6 +9,9 @@
 //  The press scrolls up and down only: a writer cannot scroll a menu sideways, so a control past its side is not reached
 //   B1  Machina: no darker strip is drawn along the bottom of the window, and the window does not scroll (a screenplay, a prose Page, a Board)
 // Run (repo root; the Actions harness): node apps/desktop/scripts/harness/front-setup-whole-dec4.mjs
+// READS BOTH ROOMS (Fable, Dec 4: the harness pins Arbor's and Machina's room to night; this file runs whole by night, then whole by day, each read back).
+import { bothRooms } from './helpers/both-rooms.mjs';
+await bothRooms(import.meta.url);
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_FLOURISH: '1', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
 import fs from 'node:fs';

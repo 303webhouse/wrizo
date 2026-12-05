@@ -16,6 +16,9 @@
 //          INFO the weights in Flux (the ruling names Arbor and Machina; printed so the Wrizors can see it)
 //
 // Run: node apps/desktop/scripts/harness/menu-weight-130.mjs   (Actions, or a box turn)
+// READS BOTH ROOMS (Fable, Dec 4: the harness pins Arbor's and Machina's room to night; this file runs whole by night, then whole by day, each read back).
+import { bothRooms } from './helpers/both-rooms.mjs';
+await bothRooms(import.meta.url);
 process.env.WS_MACHINA2 = 'default';
 process.env.WS_ARBOR2 = 'default';
 process.env.WS_FLUX3 = 'default';
