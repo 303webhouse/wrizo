@@ -70,6 +70,11 @@ export const TAKE = {
   grain: { css: 'html body::before{ display:none !important; }', read: "getComputedStyle(document.body, '::before').display", gone: ['none'] },
   caretglow: { css: 'html .flux-block-caret{ box-shadow:none !important; }', read: st('.flux-block-caret', 'boxShadow'), gone: ['none', 'absent'] },
   ground: { css: 'html .flux3-corridor{ background:transparent !important; }', read: st('.flux3-corridor', 'backgroundColor'), gone: ['rgba(0, 0, 0, 0)'] },
+  // DRAWING LESS OFTEN (-p-): the frames step 22 or 11 times a 1.1 s cycle (20 and 10 a second at the plain pace) in place of every screen frame; the glow changes without its fade; and one tiny moving square
+  steps20: { css: 'html .flux3-corridor .flux3-cor-frame{ animation-timing-function:steps(22, end) !important; }', read: st('.flux3-cor-frame', 'animationTimingFunction'), gone: ['steps(22)'] },
+  steps10: { css: 'html .flux3-corridor .flux3-cor-frame{ animation-timing-function:steps(11, end) !important; }', read: st('.flux3-cor-frame', 'animationTimingFunction'), gone: ['steps(11)'] },
+  nofade: { css: 'html .flux3-corridor .flux3-cor-glow{ transition:none !important; }', read: st('.flux3-cor-glow', 'transitionDuration'), gone: ['0s'] },
+  tiny: { css: '@keyframes probe-tiny{ from{ transform:translateX(0); } to{ transform:translateX(40px); } } html .probe-tiny{ position:absolute; left:24px; top:24px; width:10px; height:10px; background:#57D0F5; will-change:transform; animation:probe-tiny 1.1s linear infinite; }', js: "(() => { const d = document.createElement('b'); d.className = 'probe-tiny'; document.querySelector('.flux3-corridor').appendChild(d); return true; })()", read: st('.probe-tiny', 'animationName'), gone: ['probe-tiny'] },
   allcss: { css: 'html .flux3-corridor{ display:none !important; }', js: "document.documentElement.removeAttribute('data-flux3-jacked'); null", read: "String(document.documentElement.hasAttribute('data-flux3-jacked'))", gone: ['false'] },
 };
 
