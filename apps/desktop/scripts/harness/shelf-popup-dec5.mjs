@@ -25,6 +25,7 @@ const READ = (sel) => `(() => [...document.querySelectorAll('${sel}')].map((b) =
 // the small pop-up that is not the rail's own
 const TIP = `(() => { const t = [...document.querySelectorAll('.wz-rail-tip')].find((e) => !e.hasAttribute('data-rail-tip')); if (!t) return null; const r = t.getBoundingClientRect(); const s = getComputedStyle(t);
   return { text: t.textContent.trim(), left: r.left, right: r.right, top: r.top, mid: r.left + r.width / 2, vw: window.innerWidth, press: s.pointerEvents, shown: s.visibility !== 'hidden' && s.display !== 'none' && r.width > 10 }; })()`;
+const iconed = (list, names) => Array.isArray(list) && list.length === names.length && list.every((b, i) => b.icon && !b.words && b.seen && b.name === names[i]);
 const named = (tip, b, text) => !!tip && tip.shown && tip.text === text && tip.top >= b.bottom - 1 && Math.abs(tip.mid - b.cx) <= 3 && tip.left >= 0 && tip.right <= tip.vw && tip.press === 'none';
 
 await withHarness(async (app) => {
