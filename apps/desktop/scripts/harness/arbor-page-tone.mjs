@@ -159,7 +159,9 @@ await withHarness(async (app) => {
   // M2: a Page row with a Dark choice put into the day panel - T2's read goes red
   await closePanel(); await app.evalJs("document.documentElement.removeAttribute('data-page')");
   const m2pre = await cell('day', 'dark');
-  await app.evalJs("(() => { const p = document.querySelector('.wz-theme-picker-field'); if (!p) return false; const d = document.createElement('div'); d.className = 'mode-crow'; d.innerHTML = '<span>Page</span><div class=\"mode-seg\"><button type=\"button\" class=\"on\">Light</button><button type=\"button\">Dark</button></div>'; p.prepend(d); return true; })()");
+  // PARKED - SUPERSEDED (Nick, Dec 4: icons before words; the tone is a picture that carries its name): the mutant's row must be shaped as the row is now, or the read cannot see it. The line, verbatim:
+  // await app.evalJs("(() => { const p = document.querySelector('.wz-theme-picker-field'); if (!p) return false; const d = document.createElement('div'); d.className = 'mode-crow'; d.innerHTML = '<span>Page</span><div class=\"mode-seg\"><button type=\"button\" class=\"on\">Light</button><button type=\"button\">Dark</button></div>'; p.prepend(d); return true; })()");
+  await app.evalJs("(() => { const p = document.querySelector('.wz-theme-picker-field'); if (!p) return false; const d = document.createElement('div'); d.className = 'mode-crow'; d.innerHTML = '<span>Page</span><div class=\"mode-seg\"><button type=\"button\" class=\"on\" aria-label=\"Light\"></button><button type=\"button\" aria-label=\"Dark\"></button></div>'; p.prepend(d); return true; })()");
   const m2 = { ...(await app.evalJs(READ)), bg: m2pre && m2pre.bg, lum: m2pre && m2pre.lum, drawn: m2pre && m2pre.drawn };   // (the injected row changes no paper: the page as drawn is m2pre's)
   ok(`M2 (mutant): a Page row with Dark put into the day panel (LANDED: Page rows ${m2 && m2.pageRow}, Dark offered ${m2 && m2.darkOffered}) - T2's read goes RED`, dayOk(m2pre, 'dark') && !!m2 && m2.pageRow > 0 && m2.darkOffered === true && !dayOk(m2, 'dark'), J({ m2pre, m2 }));
   return checks;
