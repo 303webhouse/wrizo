@@ -23,7 +23,8 @@ type Row = string | { a?: string; f?: string; m?: string };
 type Ahead = 'reorgSourcesLinked' | 'boardPlanFlag' | 'guideProjEmptyLine' | 'guideProjWhyThesis' | 'guideProjWhyBlog' | 'guideProjWhyNewsletter' | 'guideProjWhySerial' | 'guideProjWhyNovel' | 'guideProjWhyMemoir' | 'guideProjWhyScreenplay';
 export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   walkWrite: { f: '[BOOT PAGE]', m: 'Draft Page' },
-  walkPlace: { f: '[INPUT PAGE]', m: 'Attach Page…' },
+  // PLACE (Fable, Dec 4, 8:32 pm): that act is "Place"; "Connect Page" is the top bar's alone. The row as it stood: walkPlace: { f: '[INPUT PAGE]', m: 'Attach Page…' },
+  walkPlace: { a: 'Place a Page…', f: '[INPUT PAGE]', m: 'Place a Page…' },
   graftPlaceSearchPages: 'Search pages…',
   walkReadoutPlan: 'Board',
   boardPageDoor: 'Pages',
@@ -36,7 +37,9 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   partReload: 'Reload',
   boardPairWithPage: 'Start Pages',
   boardRenameLabel: 'Rename this board',
-  beginConnectPage: { f: 'Connect Pages', m: 'Attach Pages' },
+  // ONE WORD FOR THE ONE ACT (Fable, Dec 4, 6:26 pm): the empty Board's third button says Connect in every theme, as the top bar does. The row as it stood: beginConnectPage: { f: 'Connect Pages', m: 'Attach Pages' },
+  // PLACE (Fable, Dec 4, 8:32 pm): that act is "Place"; "Connect Page" is the top bar's alone. The row as it stood: beginConnectPage: 'Connect Pages',
+  beginConnectPage: 'Place Pages',
   modeFreeWrite: 'Free Write',
   modeDraft: 'Draft',
   modeRevise: 'Revise',
@@ -276,7 +279,8 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   switcherUnsorted: 'Shelf',
   boardNewPageCard: 'New Page',
   boardHomeLabelJournal: 'Journal',
-  boardAddExistingPage: { f: '+ Filed Pages', m: '+ Existing Pages' },
+  // PLACE (Fable, Dec 4, 8:32 pm): that act is "Place"; "Connect Page" is the top bar's alone. The row as it stood: boardAddExistingPage: { f: '+ Filed Pages', m: '+ Existing Pages' },
+  boardAddExistingPage: 'Place Pages…',
   placesNewDrawer: 'File to a new project…',
   placesNewDrawerPlaceholder: 'Project name',
   placesBoardsTitle: { a: 'Also linked to…' },
@@ -333,7 +337,7 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   publishDownloadPageTxt: 'Current Pages (.txt)',
   publishPdfPage: 'PDF, This Page',
   helpWhyFromMyPages: 'You would rather write first, so the shape can come after, from pages you already have.',
-  helpCoverFromMyPages: 'your own pages, in your own order',
+  helpCoverFromMyPages: 'Your own Pages, in your own order.',
   // a flavour line that names a mode, a menu or a surface uses the one set too (Fable, Nov 30 3:00 pm); the other flavour lines stay each theme's
   splashLoading4: { f: 'Loading the Pages…' },
   reorgSourcesLinked: 'Linked Pages',
@@ -384,6 +388,9 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   // the line a narrow window says for a drawing kept out of sight (Fable, Dec 3 4:47 pm): she reads the one set, so every theme says Page
   pageInkAway: 'This Page has a drawing. Widen the window to see it.',
   // PRESETS-B: a Board's four Visual presets: every new word that names a Page, a Board or a Card, the same in every theme (Fable, Dec 3)
+  boardPresetsMakes: "Makes {n} Cards",
+  boardPresetsMakesRange: "Makes {a} to {b} Cards",
+  boardPresetsMakesPages: "Makes a Card for each Page you pick",
   visualComicName: "Comic Pages",
   visualThumbMakes: "Small page Sheets, eight to a row, each with a note.",
   visualComicMakes: "Full-size page Sheets, four to a row, ready for panels.",
@@ -399,6 +406,16 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   visualComicEg: "The first eight pages of a comic about a night ferry.",
   visualMapLine: "An open Board to draw a place on, with a compass and a scale to start from.",
   visualMapDoes: "You draw the coast, the roads and the rooms straight onto the Board. The compass and the scale bar are ordinary shapes: move them, change them or delete them. Add a text Card wherever a place needs a note.",
+  // THE LAST OLD NAMES OUTSIDE THE BOARD'S PICKER (Fable, Dec 4, 5:41 pm): a Preset is a Preset and the Guide is the Guide, in every theme. The picker's own rows are PRESETS-B's.
+  sectionsPresets: 'Presets',
+  railTemplates: 'Presets',
+  doorSearch: 'Search Presets…',
+  deckWizardFromDeck: 'From a Preset…',
+  deckWizardStartFromDeck: 'Start from a Preset…',
+  walkReadoutAgenda: 'Preset',
+  deckFactKind: { m: '' },   // Machina's line under a Preset reads as the other themes' does: its Cards, counted
+  guideHead: 'Guide',
+  helpDoor: 'Guide',
 };
 
 const CELL: Record<ThemeId, 'a' | 'f' | 'm'> = { plateau: 'a', flux: 'f', machina: 'm', nomad: 'a' };   // Nomad reads the one set in Arbor's casing (Nick, Dec 1: "Same word as every theme for now")

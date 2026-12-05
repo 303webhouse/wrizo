@@ -75,8 +75,11 @@ await withHarness(async (app) => {
   };
   const deckDoor = async () => {
     await press('.wz-sliver-grip', 900);
-    await run(app, "const b = [...document.querySelectorAll('.wz-sliver-item-btn')].find((x) => x.textContent.trim() === 'From a deck…'); if (b) b.setAttribute('data-vl-door', ''); return !!b;");
+    // SUPERSEDED (Fable, Dec 4, 5:41 pm: the last old names read Presets, Guide and Card): the line as it stood, verbatim:
+    // await run(app, "const b = [...document.querySelectorAll('.wz-sliver-item-btn')].find((x) => x.textContent.trim() === 'From a deck…'); if (b) b.setAttribute('data-vl-door', ''); return !!b;");
+    await run(app, "const b = [...document.querySelectorAll('.wz-sliver-item-btn')].find((x) => /^From a (deck|Preset)…$/.test(x.textContent.trim())); if (b) b.setAttribute('data-vl-door', ''); return !!b;");
     await press('[data-vl-door]', 900);
+    await press('.deck-wizard-dialog [data-door="visual"]', 500);   // PRESETS-B, Dec 4: the four stand behind the Visual door
   };
   // the last press of a preset, then the reload `after` ms later; returns what storage held between the two
   const pressAndReload = async (selector, after = 150) => {
@@ -90,7 +93,8 @@ await withHarness(async (app) => {
   // ---- R1: Thumbnail, Twenty-four, onto her Board ----
   await go('machina', 'vl-thumb');
   await deckDoor();
-  await press('[data-visual-group] [data-visual-id="visual-thumbnail"]', 700);
+  //>await press('[data-visual-group] [data-visual-id="visual-thumbnail"]', 700);
+  await press('.deck-wizard-dialog [data-visual-id="visual-thumbnail"]', 700);
   let was = await pressAndReload('.deck-wizard-option-btn[data-option-id="24"]');
   let e = (await stored()).find((x) => x.id === 'vl-thumb');
   let s = await screen(THUMB_ASK);
@@ -101,7 +105,8 @@ await withHarness(async (app) => {
   // ---- R2: Map, onto her Board ----
   await go('flux', 'vl-map');
   await deckDoor();
-  was = await pressAndReload('[data-visual-group] [data-visual-id="visual-map"]');
+  //>was = await pressAndReload('[data-visual-group] [data-visual-id="visual-map"]');
+  was = await pressAndReload('.deck-wizard-dialog [data-visual-id="visual-map"]');
   e = (await stored()).find((x) => x.id === 'vl-map');
   s = await screen(MAP_ASK);
   let ink = e ? await drawn(e.strokes) : [];

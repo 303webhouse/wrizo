@@ -1,7 +1,8 @@
 // PAGE BREAKS - the writing surface's half (ModeStage). It keeps the one list (store/pageBreaks.ts) for the open page from the hidden letter page
 // (store/pageMeasure.ts) and draws the marks (store/pageMarks.ts). THE CADENCE (the box turn, Nov 19: the work is 0.3 ms median, 0.7 worst):
 //   per key   - the caret's row in the copy takes the key (one contained row's layout) and the walk runs again, only to decide the page-turn sound,
-//               so it rings on the key that turns the page; nothing is published;
+//               so it rings on the key that turns the page; nothing is published. It runs AFTER the key's frame is drawn, never before it, so no key
+//               waits for it (Fable, Dec 4, 8:32 pm: about 10 ms of every key at 50,000 words);
 //   a pause   - (400 ms) the copy takes the whole text (only the changed rows are rebuilt and measured), the list is published, and the marks and
 //               the count move together (spec §4);
 //   open      - the copy's rows are measured in idle slices of 50 rows (about 7 ms each at 50k), after first paint; a resize or the zoom only redraws
@@ -39,7 +40,7 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
     const id = pageId ?? null;
     let page: LetterPage | null = null;
     let lastKeyAt = 0;
-    let pauseT = 0, sliceT = 0, selT = 0, marksT = 0, raf = 0;
+    let pauseT = 0, sliceT = 0, selT = 0, marksT = 0, raf = 0, afterT = 0;
     let breaks: number[] = [];
     let before = 0, total = 1, head = false;
     let lastPage = 0;
@@ -92,7 +93,8 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
       pump();
     };
 
-    // per key: the caret's row takes the key in the copy and the walk decides the sound (when the copy already holds this many lines)
+    // per key, once the key's frame is drawn: the caret's row takes the key in the copy and the walk decides the sound (when the copy already holds
+    // this many lines)
     const onKeyFrame = () => {
       raf = 0;
       const ed = editor();
@@ -115,10 +117,12 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
       if (br) ring(before + pageAt(br, caret));
     };
 
+    // a frame callback runs before its frame is drawn; the task it queues runs after
+    const afterFrame = () => { afterT = window.setTimeout(onKeyFrame, 0); };
     const onChange = () => {
       clearTimeout(pauseT);
       pauseT = window.setTimeout(settle, PAUSE_MS);
-      if (!raf && Date.now() - lastKeyAt < 200) raf = requestAnimationFrame(onKeyFrame);
+      if (!raf && Date.now() - lastKeyAt < 200) raf = requestAnimationFrame(afterFrame);
     };
     const onKey = () => { lastKeyAt = Date.now(); };
     // a caret move alone changes only the count's page: arithmetic on the list, no layout
@@ -183,7 +187,7 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
       scroll.removeEventListener('scroll', onScroll);
       clearTimeout(scrollT);
       document.removeEventListener('selectionchange', onSel);
-      cancelAnimationFrame(firstRaf); clearTimeout(first); clearTimeout(pauseT); clearTimeout(sliceT); clearTimeout(selT); clearTimeout(marksT); cancelAnimationFrame(raf);
+      cancelAnimationFrame(firstRaf); clearTimeout(first); clearTimeout(pauseT); clearTimeout(sliceT); clearTimeout(selT); clearTimeout(marksT); cancelAnimationFrame(raf); clearTimeout(afterT);
       clearMarks(editor());
       page?.destroy();
       clearPageBreaks(id);

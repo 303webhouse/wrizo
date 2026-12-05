@@ -47,3 +47,13 @@
 :root[data-theme] .wz-reorg-list-row:has(> .wz-reorg-row-pin) > .wz-reorg-list-open{ flex:1; min-width:0; width:auto; }
 :root[data-theme] .wz-sections[data-kind="boards"] .wz-section-row > .wz-reorg-row-pin{ flex:0 0 auto; width:26px; height:26px; margin:0 2px; display:inline-flex; align-items:center; justify-content:center; background:none; border:0; color:var(--text-mid); cursor:pointer; }
 :root[data-theme] .wz-sections[data-kind="boards"] .wz-section-row > .wz-reorg-row-pin[aria-pressed="true"]{ color:var(--text-hi); }
+
+/* THE RAIL'S BREAKS (Nick, Dec 4). The six places read Projects, Pages, Boards, a break, Journal, Shelf, Trash. The break is its own element, so each theme can draw it;
+   plain, it is the quiet 1 px line that sits above Themes. On Arbor's diamonds it is not drawn here (a line would cut the run of shared edges: the gap is theirs to draw). */
+.wz-reorg-rail .wz-rail-break{ flex:none; height:1px; margin:8px 10px; background:var(--ink-border); }
+.wz-reorg-rail[data-pergola] .wz-rail-break{ display:none; }
+@media (max-height:800px){ .wz-reorg-rail .wz-rail-break{ margin-top:2px; margin-bottom:2px; } }
+/* Machina's other two breaks, under her place and under her pins, take the same quiet line. The 2 px edge stays in the box, clear, so nothing moves; the line is a
+   background drawn in it (the pins scroll, and anything placed past their padding would be clipped). */
+:root[data-theme='machina'] .wz-reorg-rail :is(.wz-reorg-where, .wz-reorg-pins){ border-bottom-color:transparent;
+  background-image:linear-gradient(var(--ink-border), var(--ink-border)); background-repeat:no-repeat; background-origin:border-box; background-position:50% 100%; background-size:calc(100% - 20px) 1px; }
