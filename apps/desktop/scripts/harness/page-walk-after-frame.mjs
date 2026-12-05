@@ -18,11 +18,12 @@ const med = (a) => { const s = a.slice().sort((x, y) => x - y); return s.length 
 // per key: has the hidden copy changed by the time the first frame after the key is done (a task queued from that frame), and has it by 150 ms later
 const WATCH = `(() => {
   const W = window.__walk = { touched: false, atFrame: null, later: null, ms: null, watched: 0 };
-  const mo = new MutationObserver(() => { W.touched = true; });
-  // (the copy is made anew when the page's dress changes, as the chrome quiets on the first key: it is looked up again at every key)
-  const watch = () => { mo.disconnect(); const all = document.querySelectorAll('.wz-letter-measure'); for (const el of all) mo.observe(el, { childList: true, subtree: true, characterData: true }); W.watched = all.length; };
-  watch();
-  document.addEventListener('keydown', () => { const t0 = performance.now(); W.touched = false; W.atFrame = null; W.later = null; watch(); mo.takeRecords();
+  // (any copy, whenever it was made: the copy is made anew when the page's dress changes)
+  const inCopy = (n) => !!(n.nodeType === 1 ? n : n.parentElement)?.closest('.wz-letter-measure');
+  const mo = new MutationObserver((recs) => { if (recs.some((r) => inCopy(r.target))) W.touched = true; });
+  mo.observe(document.body, { childList: true, subtree: true, characterData: true });
+  W.watched = document.querySelectorAll('.wz-letter-measure').length;
+  document.addEventListener('keydown', () => { const t0 = performance.now(); W.touched = false; W.atFrame = null; W.later = null; mo.takeRecords();
     requestAnimationFrame(() => setTimeout(() => { W.atFrame = W.touched; W.ms = performance.now() - t0; setTimeout(() => { W.later = W.touched; }, 150); }, 0)); }, true);
   return W.watched; })()`;
 const READ = "new Promise((res) => { const wait = () => (window.__walk.later === null ? setTimeout(wait, 10) : res([window.__walk.atFrame, window.__walk.later, window.__walk.ms])); wait(); })";
@@ -59,6 +60,9 @@ await withHarness(async (app) => {
   await seed('walk-big', pageOf(50000));
   for (const [mode, label] of [['drafting', 'Draft'], ['journal', 'Free Write']]) {
     await open('walk-big', mode);
+    // a few keys first: the chrome quiets on the first one, and the copy may be made anew
+    for (const ch of 'xyz ') { await app.typeKeys(ch); await sleep(120); }
+    await sleep(4000);
     const watched = await ev(WATCH);
     const o = { watched, keys: 0, atFrame: 0, later: 0 };
     const ms = [];
