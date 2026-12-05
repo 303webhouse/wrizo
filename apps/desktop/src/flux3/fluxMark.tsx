@@ -170,7 +170,23 @@ function SmallMark({ height, svgRef }: { height: number; svgRef?: RefObject<SVGS
   );
 }
 
-/** The in-app mark, top-left: its 60 s glitch, the cursor blinking at 1.05 s (flux-v3.css; steady under reduced motion). */
+const CALM_MS = 1500;   // her pause: this long after her last key (the Moving ground's own, FluxRoomGround.tsx)
+
+/** WHILE SHE WRITES THE CURSOR STANDS LIT AND STILL (Fable, Dec 4): its blink is an animation on a drawn shape, and every key waited for its next frame. data-keys is marked
+ *  straight on the node (no render) at her first key and taken off at her pause, so the blink starts again, lit first. */
+function useStillAtKeys(ref: RefObject<Element | null>): void {
+  useEffect(() => {
+    let t = 0;
+    const onKey = () => {
+      if (t) window.clearTimeout(t); else ref.current?.setAttribute('data-keys', '');
+      t = window.setTimeout(() => { t = 0; ref.current?.removeAttribute('data-keys'); }, CALM_MS);
+    };
+    document.addEventListener('keydown', onKey, { capture: true, passive: true });
+    return () => { document.removeEventListener('keydown', onKey, true); window.clearTimeout(t); };
+  }, [ref]);
+}
+
+/** The in-app mark, top-left: its 60 s glitch, the cursor blinking at 1.05 s (flux-v3.css; steady under reduced motion, while she writes, and in Wire In, where the mark is not shown). */
 export function FluxAppMark() {
   const ref = useRef<HTMLSpanElement | null>(null);
   const settings = useWritingSettings();
@@ -178,7 +194,8 @@ export function FluxAppMark() {
   const jacked = useJacked();
   const quiet = useDistractionFree();
   useMarkIdle(ref, 60000, settings.flicker && dial > 0 && !jacked, true);
-  return <span ref={ref} className="flux5-mark" data-flux-appmark="" data-still={quiet ? '' : undefined}><SmallMark height={22} /></span>;
+  useStillAtKeys(ref);
+  return <span ref={ref} className="flux5-mark" data-flux-appmark="" data-still={quiet || jacked ? '' : undefined}><SmallMark height={22} /></span>;
 }
 
 /** The picker card's mark: still, the same drawing. */
