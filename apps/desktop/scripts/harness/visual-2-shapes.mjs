@@ -55,7 +55,9 @@ await withHarness(async (app) => {
   // is there ink at this point of the screen: any drawing canvas, a 3 x 3 patch
   const inkAt = (x, y) => run(app, `let a = 0; for (const c of document.querySelectorAll('canvas')) { const r = c.getBoundingClientRect(); if (!r.width || ${x} < r.left || ${x} > r.right || ${y} < r.top || ${y} > r.bottom) continue; const g = c.getContext('2d'); if (!g) continue; const d = g.getImageData(Math.round((${x} - r.left) * c.width / r.width) - 1, Math.round((${y} - r.top) * c.height / r.height) - 1, 3, 3).data; for (let i = 3; i < d.length; i += 4) a = Math.max(a, d[i]); } return a > 40;`);
   // the face's own line of shapes, as she sees it
-  const face = () => run(app, "const row = document.querySelector('.wz-ink-face .wz-ink-forms'); if (!row) return null; const r = row.getBoundingClientRect(); return { seen: r.width > 0 && r.height > 0 && r.top >= 0 && r.bottom <= innerHeight && r.right <= innerWidth + 1, words: [...row.querySelectorAll('.wz-ink-form')].map((e) => e.textContent.trim()), on: [...row.querySelectorAll('.wz-ink-form[aria-pressed=\"true\"]')].map((e) => e.dataset.form) };");
+  // PARKED - SUPERSEDED (Nick, Dec 4: icons before words; the choice is a picture that carries its name). The original, verbatim:
+  // const face = () => run(app, "const row = document.querySelector('.wz-ink-face .wz-ink-forms'); if (!row) return null; const r = row.getBoundingClientRect(); return { seen: r.width > 0 && r.height > 0 && r.top >= 0 && r.bottom <= innerHeight && r.right <= innerWidth + 1, words: [...row.querySelectorAll('.wz-ink-form')].map((e) => e.textContent.trim()), on: [...row.querySelectorAll('.wz-ink-form[aria-pressed=\"true\"]')].map((e) => e.dataset.form) };");
+  const face = () => run(app, "const row = document.querySelector('.wz-ink-face .wz-ink-forms'); if (!row) return null; const r = row.getBoundingClientRect(); return { seen: r.width > 0 && r.height > 0 && r.top >= 0 && r.bottom <= innerHeight && r.right <= innerWidth + 1, words: [...row.querySelectorAll('.wz-ink-form')].map((e) => e.getAttribute('aria-label')), on: [...row.querySelectorAll('.wz-ink-form[aria-pressed=\"true\"]')].map((e) => e.dataset.form) };");
   const pressed = (sel) => run(app, `return document.querySelector(${JSON.stringify(sel)})?.getAttribute('aria-pressed') ?? null;`);
   const openShapes = async () => { await run(app, "await window.__vi.openRow('shapes'); await window.__vi.sleep(300);"); };
   const closeStudio = async () => { await run(app, 'await window.__vi.setStudio(false); await window.__vi.sleep(300);'); };
@@ -64,7 +66,9 @@ await withHarness(async (app) => {
   await run(app, 'await window.__vi.setStudio(true); await window.__vi.sleep(300);');
   const rows = await run(app, "return [...document.querySelectorAll('.wz-ink-studio-body [data-ink-row]')].map((e) => e.getAttribute('data-ink-row'));");
   await openShapes();
-  const body = await run(app, "return [...document.querySelectorAll('[data-ink-row-body=\"shapes\"] .wz-ink-form')].map((e) => ({ w: e.textContent.trim(), on: e.getAttribute('aria-pressed') }));");
+  // PARKED - SUPERSEDED (Nick, Dec 4: icons before words; the choice is a picture that carries its name). The original, verbatim:
+  // const body = await run(app, "return [...document.querySelectorAll('[data-ink-row-body=\"shapes\"] .wz-ink-form')].map((e) => ({ w: e.textContent.trim(), on: e.getAttribute('aria-pressed') }));");
+  const body = await run(app, "return [...document.querySelectorAll('[data-ink-row-body=\"shapes\"] .wz-ink-form')].map((e) => ({ w: e.getAttribute('aria-label'), on: e.getAttribute('aria-pressed') }));");
   ok('H1 a Shapes row after Colour: Line, Arrow, Box, Circle, none in hand', rows.join() === 'brushes,colour,shapes' && body.map((b) => b.w).join() === 'Line,Arrow,Box,Circle' && body.every((b) => b.on === 'false'), { rows, body });
 
   await take('line');

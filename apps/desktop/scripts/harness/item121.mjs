@@ -690,7 +690,9 @@ await withHarness(async (app) => {
   const drawerInInk = await app.evalJs(`(() => ({
     heads: [...document.querySelectorAll('.wz-sliver-body .wz-sliver-h')].map(h => h.textContent.trim()),
     tips: [...document.querySelectorAll('.wz-ink-tips .wz-ink-tip')].map(b => b.getAttribute('aria-label')),
-    nibs: [...document.querySelectorAll('.wz-ink-nibs .wz-ink-nib')].map(b => b.textContent.trim()),
+    // PARKED - SUPERSEDED (Nick, Dec 4: icons before words; the choice is a picture that carries its name). The original, verbatim:
+    // nibs: [...document.querySelectorAll('.wz-ink-nibs .wz-ink-nib')].map(b => b.textContent.trim()),
+    nibs: [...document.querySelectorAll('.wz-ink-nibs .wz-ink-nib')].map(b => b.getAttribute('aria-label')),
     swatches: [...document.querySelectorAll('.wz-sliver-inks .wz-ink-swatch')].map(b => b.getAttribute('aria-label')),
     sliders: document.querySelectorAll('.wz-sliver-body input[type="range"]').length,
     pickers: document.querySelectorAll('.wz-sliver-body input[type="color"]').length,
