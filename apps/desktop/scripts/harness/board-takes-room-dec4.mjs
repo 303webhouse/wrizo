@@ -148,7 +148,9 @@ await withHarness(async (app) => {
     await sleep(1800);
     await press('.wz-sliver-grip');
     const wizard = await pressFound(item('/^From a /'));
-    const picked = wizard && await pressFound("document.querySelector('[data-deck-id=\"three-act\"]')");
+    // the redesign's picker: a door first, then a Preset's card
+    const door = wizard && await pressFound("document.querySelector('[data-board-presets] [data-door=story]')");
+    const picked = door && await pressFound("document.querySelector('[data-board-presets] .wz-bp-card[data-deck-id=three-act]') || document.querySelector('[data-board-presets] .wz-bp-card[data-deck-id]')");
     for (let i = 0; i < 10 && await ev("!!document.querySelector('.deck-wizard-backdrop')"); i += 1) {
       await pressFound("document.querySelector('.deck-wizard-deal:not([disabled]), .deck-wizard-continue:not([disabled])') || document.querySelector('.deck-wizard-option-btn')");
     }
