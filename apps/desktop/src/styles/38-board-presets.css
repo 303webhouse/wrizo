@@ -27,6 +27,7 @@
 .wz-bp-card:focus-visible{ outline:2px solid var(--accent-rest); outline-offset:1px; }
 
 /* in the Boards tab's pop-out: the doors three across and small, a card to a row; the pop-out does the scrolling */
+.wz-cascade-panel:has(.wz-bp--tab){ scrollbar-gutter:stable; }   /* an opened door brings a scrollbar: its room is kept, so the doors never move under the pointer */
 .wz-doors.wz-bp.wz-bp--tab, :root[data-arbor2][data-theme='plateau'] .wz-doors.wz-bp.wz-bp--tab{ flex:none; min-height:0; gap:8px; padding:8px 8px 10px; }
 :root[data-arbor2][data-theme='plateau'] .wz-doors.wz-bp.wz-bp--tab::before{ display:none; }
 .wz-bp.wz-bp--tab .wz-doors-grid.wz-bp-doors{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px; padding:0; }
