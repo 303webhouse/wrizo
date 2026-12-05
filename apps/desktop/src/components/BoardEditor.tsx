@@ -7,7 +7,7 @@ import { requestDelete } from '../store/deleteGate';
 import { publishBoardSnapshot, registerBoardActions } from '../store/boardSelection';
 import { getResumeTarget } from '../store/resume';
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { DRAWER_MIN, useStandingHands } from '../store/menusDrawers';
+import { DRAWER_MIN, closeDrawer, useStandingHands } from '../store/menusDrawers';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { boardName, fullBoardName, plainLines } from '../store/entryText';
@@ -784,11 +784,14 @@ export function BoardEditor({ id }: { id: string }) {
     setBoardMode('open');
   };
 
+  // A DEAL LANDS AT THE BOARD'S LEFT, which the open Front menu covers on a Board whose menus open inward: the menu shuts, so she sees what she dealt
+  const showDealt = () => { if (document.querySelector('.desk-frame-stage--board[data-menus-inward]')) closeDrawer('tools'); };
   const onDeckDealt = (deck: DeckDefinition, answers: DeckAnswers) => {
     const visual = visualRowOf(deck.id);
-    if (visual) { arriveVisual(visual, answers); return; }
+    if (visual) { arriveVisual(visual, answers); showDealt(); return; }
     const result = materializeDeck(deck, answers, boxesRef.current);
     if (result.dealtIds.length === 0) return;   // W3: nothing dealt (the page step offers no empty deal; this is the belt)
+    showDealt();
     // W3 - From my pages: each dealt card is to be GRAFTED to its page through the ordinary Grafts path - queued here, made by the effect below once the cards are on a board whose row exists.
     pendingGraftsRef.current = [...pendingGraftsRef.current, ...result.grafts];
     // W1 - a Preset (an UNBORN board whose address carries a deck) is born a DECK: its home view is the Walk, written with the first cards in the one birth. A deal onto an EXISTING board never touches that board's view.
