@@ -1016,7 +1016,8 @@ reorgColourCustom=+ Custom…
 reorgColourHex=Hex Colour
 reorgColourUse=Use
 reorgColourOpen=Colour…
-reorgFileShort=Add
+# the Shelf's act is "File" in all three themes (Fable, Dec 5 2:31 am; it was "Add")
+reorgFileShort=File
 splashWiringIn=Wiring in
 splashTagline=// For humans who write
 splashDoorCompose=Compose
