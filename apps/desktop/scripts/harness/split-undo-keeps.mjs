@@ -53,7 +53,7 @@ try {
     const pinOf = async (page) => (await stored()).find((b) => b.kind === 'page-pin' && b.entryId === page && !b.gone) ?? null;
     const drawn = (boxId) => ev(`!!${el(boxId)}`);
     /** The other road: a Page is placed on this Board. */
-    const place = async (page) => { await ev(`window.wrizoPinPageToBoard(${J(page)}, 'su-board'); null`); await settle(); return pinOf(page); };
+    const place = async (src) => { await ev(`window.wrizoPinPageToBoard(${J(src)}, 'su-board'); null`); await settle(); return pinOf(src); };
     const stays = async (page, was) => { const now = await pinOf(page); return !!was && !!now && now.id === was.id && await drawn(was.id); };
     /** Ctrl+Z with the split's canvas holding the keys, as after any press on it. */
     const undo = async () => {
