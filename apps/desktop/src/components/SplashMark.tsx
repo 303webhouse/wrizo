@@ -482,7 +482,7 @@ export function NomadSplash(props: NomadProps) {
     return () => { here = false; };
   }, []);
   const front = typeof location !== 'undefined' && /^#?\/?$/.test(location.hash);
-  return Braid ? <Braid {...props} front={front} words={[t('authDoorWrite'), props.authed ? 'Open' : t('authSignIn')]} /> : null;
+  return Braid ? <Braid {...props} front={front} words={[t('authDoorWrite'), props.authed ? t('authDoorOpen') : t('authSignIn')]} /> : null;
 }
 
 export interface SplashMarkProps {
