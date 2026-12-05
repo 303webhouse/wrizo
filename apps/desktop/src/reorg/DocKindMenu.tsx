@@ -9,6 +9,7 @@ import { PRESET_NOTES } from './presetNotes';
 import { PresetNoteButton } from './PresetNote';
 import { styleGuideOf } from './docSettings';
 import { PageSetupZone } from '../components/cascade/PagePanel';
+import { frontKindHead } from './frontTabs';
 import { useTheme } from '../store/theme';
 
 // THE DOC'S KIND AT THE HEAD OF THE PARTS TAB (the Team B restyle, slice 2; Nick, Nov 20, 1A: "the head of the Front menu's PARTS tab shows the
@@ -66,7 +67,8 @@ export function DocKindMenu({ entry, host, beforeWrite }: { entry: JournalEntry;
   // bug #116: Arbor's Front menu retires FORMAT's template rows into this menu (frontTabs.ts), so on a PROSE page they are here, with the host's own acts (an empty page takes one
   // in place; a page with words opens a new page). Not on a screenplay, and not its Screenplay row on prose: each would be the one-click kind change Nick's 1A retired (Fable, Nov 23,
   // 7:28 pm: "leave the template doors out on a screenplay until Convert exists"). Machina keeps its rows on TEXT, so its menu is unchanged.
-  const templates = theme === 'plateau' && !screenplay ? (host?.templates ?? []).filter((r) => r.key !== 'screenplay') : [];
+  // FLUX TOO (Fable, Dec 4, 8:32 pm): Flux retires the same Text rows (frontKindHead) and had no door to her page shapes at all, so it takes Arbor's place
+  const templates = frontKindHead(theme) && !screenplay ? (host?.templates ?? []).filter((r) => r.key !== 'screenplay') : [];
   // ONE PRESETS ROW (Fable, Dec 4, 5:41 pm: Arbor's "Templates" here reads Presets): her page shapes are the first group inside that one list, not a second row of the same name
   const WORD: Record<Item, Parameters<typeof t>[0]> = { style: 'reorgDocStyleGuide', setup: 'reorgDocPageSetup', special: 'reorgDocSpecialParts', presets: 'reorgDocPresets' };
   // the Doc's own style guide (its record, else the page's own), followed live: choosing one writes the Doc, and the check mark moves
