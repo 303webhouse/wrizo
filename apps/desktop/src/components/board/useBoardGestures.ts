@@ -401,7 +401,7 @@ export function useBoardGestures({ canvasRef, previewLineRef, armTipRef, id, box
       // React state set when already false costs nothing.
       setIsDragging(false);
       if (commit && (phase === 'dragging' || phase === 'resizing') && boxesRef.current !== startBoxes) {
-        lastActionRef.current = { type: phase === 'dragging' ? 'move' : 'resize', before: startBoxes };
+        lastActionRef.current = phase === 'dragging' ? { before: startBoxes, ids: [...movingIds], fields: ['x', 'y'] } : { before: startBoxes, ids: resizingId ? [resizingId] : [], fields: ['w', 'h', 'sizedByHand'] };
         setCanUndo(true);
       } else if (!commit && (phase === 'dragging' || phase === 'resizing')) {
         setBoxes(startBoxes); // release outside canvas / cancel: revert to the pre-gesture snapshot
