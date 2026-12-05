@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useDeskLexicon, type DeskTermId } from '../store/deskLexicon';
 import { viewsFor } from '../store/walk';
 import type { BoardKind, BoardView } from '../store/boardKind';
@@ -6,9 +7,8 @@ import type { BoardKind, BoardView } from '../store/boardKind';
 import { FLUX3 } from '../flux3/flag';
 import { FluxStackTab } from '../flux3/FluxStack';
 
-// Show As replaces the view tabs: icons first, words open on mouse hover or keyboard focus only (opening shifts the icons, so a tap must not open them); olive at rest, brass for the chosen view [ShowAs §1]
-
-const HOVER_INTENT_MS = 180;
+// Show As replaces the view tabs: icons, olive at rest, brass for the chosen view [ShowAs §1]. NOTHING GROWS UNDER A POINTER (Nick, Dec 4: the words that opened beside the
+// icons moved them): the view's name comes out in the rail's small pop-up under its icon, while a pointer or the keyboard's focus rests on it.
 
 const WORD: Record<BoardView, DeskTermId> = {
   open: 'boardModeOpen', storyboard: 'boardModeStoryboard', outline: 'boardModeOutline', walk: 'boardModeWalk', flip: 'boardModeFlip', thumbnails: 'boardModeThumbs',
@@ -31,32 +31,29 @@ function ViewIcon({ view }: { view: BoardView }) {
 
 export function ShowAs({ kind, deck, narrow, current, onPick }: { kind: BoardKind; deck: boolean; narrow: boolean; current: BoardView; onPick: (view: BoardView) => void }) {
   const { t } = useDeskLexicon();
-  const [open, setOpen] = useState(false);
-  const intent = useRef<number | null>(null);
-  const clearIntent = () => { if (intent.current !== null) { window.clearTimeout(intent.current); intent.current = null; } };
-  useEffect(() => clearIntent, []);
+  // a drawing only (the button carries its name for a screen reader), laid over the room: it takes no press and moves nothing. Portalled to <body> so no strip can cut it.
+  const [tip, setTip] = useState<{ text: string; left: number; top: number } | null>(null);
+  const showTip = (button: HTMLElement, text: string) => {
+    const word = button.querySelector('.show-as-word');
+    if (word && getComputedStyle(word).display !== 'none') return;   // a theme that writes the word on the button (Flux) needs no pop-up
+    const r = button.getBoundingClientRect();
+    setTip({ text, left: Math.round(r.left + r.width / 2), top: Math.round(r.bottom + 6) });
+  };
+  const hideTip = () => setTip(null);
   const views = viewsFor(kind, narrow, deck);
   if (views.length < 2) return null;
   return (
-    <div
-      className="show-as"
-      role="group"
-      aria-label={t('showAsLabel')}
-      data-open={open ? 'true' : 'false'}
-      // hover intent: the words open only after the mouse has rested HOVER_INTENT_MS, so a quick aim still hits the icon it aimed at; a press cancels a pending open [ShowAs §2]
-      onPointerEnter={(e) => { if (e.pointerType === 'mouse') { clearIntent(); intent.current = window.setTimeout(() => { intent.current = null; setOpen(true); }, HOVER_INTENT_MS); } }}
-      onPointerDown={clearIntent}
-      onPointerLeave={() => { clearIntent(); setOpen(false); }}
-      onFocusCapture={(e) => { if ((e.target as HTMLElement).matches?.(':focus-visible')) setOpen(true); }}
-      onBlurCapture={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(false); }}
-    >
+    <div className="show-as" role="group" aria-label={t('showAsLabel')}>
       {views.map((v) => (
-        <button key={v} type="button" className="show-as-btn board-mode-tab" data-board-mode-tab={v} data-view={v} aria-pressed={v === current} title={t(WORD[v])} aria-label={t(WORD[v])} onClick={() => onPick(v)}>
+        <button key={v} type="button" className="show-as-btn board-mode-tab" data-board-mode-tab={v} data-view={v} aria-pressed={v === current} aria-label={t(WORD[v])} onClick={() => { hideTip(); onPick(v); }}
+          onPointerEnter={(e) => { if (e.pointerType !== 'touch') showTip(e.currentTarget, t(WORD[v])); }} onPointerLeave={hideTip} onPointerDown={hideTip}
+          onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) showTip(e.currentTarget, t(WORD[v])); }} onBlur={hideTip} onKeyDown={(e) => { if (e.key === 'Escape') hideTip(); }}>
           <ViewIcon view={v} />
           <span className="show-as-word">{t(WORD[v])}</span>
         </button>
       ))}
       {FLUX3 && kind === 'board' && views.includes('open') && <FluxStackTab current={current} onPick={onPick} />}
+      {tip ? createPortal(<span className="wz-rail-tip" data-below="" data-view-tip="" aria-hidden="true" style={{ left: tip.left, top: tip.top }}>{tip.text}</span>, document.body) : null}
     </div>
   );
 }

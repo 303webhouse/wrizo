@@ -16,6 +16,7 @@ import { estimateTurnCostUSD, formatEstimatedUSD } from '../store/tutorCostEstim
 import { addTutorSessionCost } from '../store/tutorMeter';
 import { useBibleFacts, getBibleFacts, addFact, editFact, deleteFact, FACT_TEXT_CAP } from '../store/tutorBible';
 import { TutorNotes } from './TutorNotes';
+import { IconButton, PlusMark, SendMark } from './TutorIcons';
 import type { EditorMode } from './ForwardOnlyEditor';
 import { FREE_WRITE_POOLS, DRAW_CEILING, REFILL_WORDS, drawFrom, recentMemoryFor, type FreeWritePresetId } from '../store/tutorFreeWriteDeck';
 import { useMonotonicWordCount } from './FirstRunGate';
@@ -1149,9 +1150,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText 
                   onChange={(e) => setComposerText(e.target.value)}
                   onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void send(); } }}
                 />
-                <button type="button" className="wz-tutor-convo-send" disabled={!composerText.trim() || sending} onClick={() => void send()}>
-                  {t('tutorConversationSend')}
-                </button>
+                <IconButton className="wz-tutor-convo-send" word={t('tutorConversationSend')} icon={SendMark} disabled={!composerText.trim() || sending} onClick={() => void send()} />
                 {/* what travels when you ask: behind a "?" beside the Ask box, no standing text [Tutor §42] */}
                 <DrawerNote label="What travels when you ask">{t('tutorDisclosureBodyV4')}</DrawerNote>
               </div>
@@ -1263,9 +1262,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText 
                     onChange={(e) => setBibleInput(e.target.value)}
                     onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addBibleFact(); } }}
                   />
-                  <button type="button" className="wz-tutor-bible-add" disabled={!bibleInput.trim()} onClick={addBibleFact}>
-                    {t('tutorBibleAdd')}
-                  </button>
+                  <IconButton className="wz-tutor-bible-add" word={t('tutorBibleAdd')} icon={PlusMark} disabled={!bibleInput.trim()} onClick={addBibleFact} />
                 </div>
               </div>
             )}

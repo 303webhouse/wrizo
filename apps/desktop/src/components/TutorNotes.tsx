@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { IconButton, PlusMark } from './TutorIcons';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { NOTE_KINDS, NOTE_MAX_CHARS, proposeNote, useNoteProposal, useTutorNotes, type NoteKind, type TutorNote } from '../store/tutorNotes';
 
@@ -8,7 +9,7 @@ import { NOTE_KINDS, NOTE_MAX_CHARS, proposeNote, useNoteProposal, useTutorNotes
 //   - A note is kept only on her yes: a PROPOSAL card (what the ask will offer in step 2) has Yes and No; No saves nothing and makes no call; Yes is the one call that keeps it.
 //   - She sees every note, edits any (text and kind), deletes one (no confirm: it is one note) or wipes them all (ONE confirm first: "this can't be undone").
 //   - Every act waits for the server, so the screen shows what is on file and never what it hopes is. If an act does not reach the server, one quiet line says so and nothing on screen changes.
-// Reuses the Bible's classes (styles/14-ink-options.css); no new CSS.
+// Reuses the Bible's classes (styles/14-ink-options.css), its plus button included (TutorIcons.tsx).
 
 const KIND_TERM = { tendency: 'tutorNotesKindTendency', interest: 'tutorNotesKindInterest', blocker: 'tutorNotesKindBlocker', goal: 'tutorNotesKindGoal' } as const;
 
@@ -120,7 +121,7 @@ export function TutorNotes({ open }: { open: boolean }) {
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void addOwn(); } }}
           />
-          <button type="button" className="wz-tutor-bible-add" disabled={!input.trim() || busy} onClick={() => void addOwn()}>{t('tutorBibleAdd')}</button>
+          <IconButton className="wz-tutor-bible-add" word={t('tutorBibleAdd')} icon={PlusMark} disabled={!input.trim() || busy} onClick={() => void addOwn()} />
         </div>
       )}
 
