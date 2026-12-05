@@ -3,6 +3,7 @@ const { measure, BARE } = await import('./helpers/wirein-key-dec4.mjs');
 await measure('WIREIN-KEY-F-DEC5', [
   { name: 'draft', mode: 'drafting' },
   { name: 'wirein', mode: 'journal' },
+  { name: 'no-corridor', mode: 'journal', take: ['corridor'] },
   { name: 'bare-wirein', mode: 'journal', take: BARE },
   { name: 'bare-wirein-no-theme-css', mode: 'journal', take: [...BARE, 'fluxcss'] },
   { name: 'machina-free-write', mode: 'journal', theme: 'machina' },
