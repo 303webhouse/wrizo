@@ -107,7 +107,7 @@ await withHarness(async (app) => {
     const paper = await cards();
     const s2 = await state();
     ok(`T2 [${tag}] a door opens its cards in place, one door at a time, the doors unmoved and the first card in view`,
-      dressed && same(s1.open, ['story']) && first && cardsGood(story, 12) && same(s2.open, ['paper']) && cardsGood(paper, 5) && same(s1.at, s0.at) && same(s2.at, s0.at), { first, story: story.slice(0, 2), n: [story.length, paper.length], s1: s1.open, s2: s2.open });
+      dressed && same(s1.open, ['story']) && first && cardsGood(story, 12) && same(s2.open, ['paper']) && cardsGood(paper, 5) && same(s1.at, s0.at) && same(s2.at, s0.at), { first, story: story.slice(0, 1), n: [story.length, paper.length], s1: s1.open, s2: s2.open, at: [s0.at[0], s1.at[0], s2.at[0]] });
     ok(`T3 [${tag}] the Board behind does not move`, dressed && !!at0 && same(at0, await board()), { at0, now: await board() });
 
     const spill = await run(app, `return [...document.querySelectorAll('${POP} [data-door]')].map((d) => { const b = d.getBoundingClientRect();
