@@ -170,15 +170,20 @@ await withHarness(async (app) => {
     }
     await open(app, theme, false, id); await openDrawer(app);
     const h = await app.evalJs(DRAWER());
+    // SUPERSEDED for the Board only (Nick, Dec 4: a Board's Front menu carries no Progress Tracking): the successor golden's Board drawer still has the goal foot and the instruments row. The golden is kept; the
+    // Board is compared with it less those two, and the golden must have held both. The two lines that ran for the Board too, verbatim, are the ok() lines below, which now run for every other surface.
+    const less = s === 'board' && wantTw ? await app.evalJs(`(() => { const t = document.createElement('template'); t.innerHTML = ${q(wantTw)}; const had = ['.wz-sliver-goal', '.wz-sliver-instruments'].every((c) => !!t.content.querySelector(c)); t.content.querySelectorAll('.wz-sliver-goal, .wz-sliver-instruments').forEach((n) => n.remove()); return had ? t.content.firstElementChild.outerHTML : null; })()`) : null;
     // ORIGINAL, SUPERSEDED Nov 20 (Nick, Nov 19: Free Write is ALWAYS the Typewriter and Draft never, so the Typewriter toggle is gone from every drawer: the golden of MAIN's drawer, with the toggle, no longer matches it; reorg-front-menu-off-golden-tw.json is the drawer as it is, and reorg-front-menu-golden-diff.mjs proves the two differ by that toggle alone). The original, verbatim:
     // ok(`O1 [${theme}.${s}]: switch OFF - the drawer is main's DOM exactly`, !!want && h === want, h === want ? '' : `got ${String(h).slice(0, 300)}`);
-    ok(`O1 [successor] [${theme}.${s}]: switch OFF - the drawer is the successor golden's DOM exactly (main's, but for the Typewriter toggle)`, !!wantTw && h === wantTw, h === wantTw ? '' : `got ${String(h).slice(0, 300)}`);
+    if (s === 'board') ok(`O1 [Dec 4 successor] [${theme}.${s}]: switch OFF - the Board's drawer is the successor golden's DOM exactly, less the goal foot and the instruments row`, !!less && h === less, h === less ? '' : `got ${String(h).slice(-300)}`);
+    else ok(`O1 [successor] [${theme}.${s}]: switch OFF - the drawer is the successor golden's DOM exactly (main's, but for the Typewriter toggle)`, !!wantTw && h === wantTw, h === wantTw ? '' : `got ${String(h).slice(0, 300)}`);
     if (theme !== 'machina') {
       await open(app, theme, true, id); await openDrawer(app);
       const hOn = await app.evalJs(DRAWER());
       // ORIGINAL, SUPERSEDED Nov 20 (Nick, Nov 19: Free Write is ALWAYS the Typewriter and Draft never, so the Typewriter toggle is gone from every drawer: the golden of MAIN's drawer, with the toggle, no longer matches it; reorg-front-menu-off-golden-tw.json is the drawer as it is, and reorg-front-menu-golden-diff.mjs proves the two differ by that toggle alone). The original, verbatim:
       // ok(`O2 [${theme}.${s}]: switch ON - still main's DOM exactly (the Front menu is Machina's alone)`, !!want && hOn === want, hOn === want ? '' : `got ${String(hOn).slice(0, 300)}`);
-      ok(`O2 [successor] [${theme}.${s}]: switch ON - still the successor golden's DOM exactly (the Front menu is Machina's alone)`, !!wantTw && hOn === wantTw, hOn === wantTw ? '' : `got ${String(hOn).slice(0, 300)}`);
+      if (s === 'board') ok(`O2 [Dec 4 successor] [${theme}.${s}]: switch ON - still that Board drawer exactly (the Front menu is Machina's alone)`, !!less && hOn === less, hOn === less ? '' : `got ${String(hOn).slice(-300)}`);
+      else ok(`O2 [successor] [${theme}.${s}]: switch ON - still the successor golden's DOM exactly (the Front menu is Machina's alone)`, !!wantTw && hOn === wantTw, hOn === wantTw ? '' : `got ${String(hOn).slice(0, 300)}`);
     }
   }
 
