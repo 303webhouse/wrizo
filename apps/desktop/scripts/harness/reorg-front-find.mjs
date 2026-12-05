@@ -5,7 +5,7 @@
 //
 // The fixture (seams only): a set "Tolls" with Parts t-1, t-2 (the word "toll" in t-1); she is on t-1.
 //
-// BUILD   F1  the TEXT tab carries Find (a button, the word "Find"); pressed, the search menu opens on This Doc with the field focused
+// BUILD   F1  the TEXT tab carries Find (a button, the glass, named "Find": Nick's rule, Dec 4, icons before words); pressed, the search menu opens on This Doc with the field focused
 // EDIT    F2  Find is there in EDIT too; with the search already open on another scope (All), pressing Find brings it back to This Doc
 // SPRINT  F3  Free Write's TEXT tab has no Find
 // ONE     F4  Find opens the search the top rail opens (reorg/search/searchStore.ts openSearch + setSearchReach): no second finder in the Sliver
@@ -28,7 +28,7 @@ const q = (s) => JSON.stringify(s);
 const src = (f) => { const p = path.join(SRC, f); return fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : ''; };
 const click = (sel) => `(() => { const b = document.querySelector(${q(sel)}); if (!b) return false; b.click(); return true; })()`;
 const PAGE = "(() => { const els = ['.mode-pagecol', '.mode-page', '.forward-only-editor'].map((s) => document.querySelector(s)); if (!els[1] && !els[0]) return null; return els.map((p) => { if (!p) return '-'; const r = p.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map((n) => Math.round(n * 100) / 100).join(','); }).join('|'); })()";
-const FIND = "(() => { const b = document.querySelector('.wz-sliver [data-front-find]'); return b ? { tag: b.tagName, words: (b.textContent || '').replace(/\\s+/g, ' ').trim() } : null; })()";
+const FIND = "(() => { const b = document.querySelector('.wz-sliver [data-front-find]'); return b ? { tag: b.tagName, words: (b.textContent || '').replace(/\\s+/g, ' ').trim(), name: b.getAttribute('aria-label'), glass: !!b.querySelector('svg') } : null; })()";
 const SEARCH = `(() => { const i = document.querySelector('[data-search-q]');
   return { menu: !!document.querySelector('[data-search-menu]'), field: !!i, focused: !!i && document.activeElement === i,
     reach: [...document.querySelectorAll('[data-search-reach]')].filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.getAttribute('data-search-reach')) }; })()`;
@@ -79,8 +79,11 @@ await withHarness(async (app) => {
   const f1 = await app.evalJs(SEARCH);
   const r1 = await app.evalJs(PAGE);
   const kept = await app.evalJs("!!(document.querySelector('.forward-only-editor') || {}).__ffMark");
-  ok('F1 BUILD: the TEXT tab carries Find (a button, "Find"); pressed, the search menu opens on This Doc with the field focused',
-    !!f1a && f1a.tag === 'BUTTON' && f1a.words === 'Find' && f1.menu && f1.field && f1.focused && JSON.stringify(f1.reach) === '["doc"]', { ids, f1a, f1 });
+  // SUPERSEDED (Fable, Dec 4, 8:32 pm: Find at the menu's foot is the glass). As it stood, verbatim:
+  //  ok('F1 BUILD: the TEXT tab carries Find (a button, "Find"); pressed, the search menu opens on This Doc with the field focused',
+  //  !!f1a && f1a.tag === 'BUTTON' && f1a.words === 'Find' && f1.menu && f1.field && f1.focused && JSON.stringify(f1.reach) === '["doc"]', { ids, f1a, f1 });
+  ok('F1 [successor] BUILD: the TEXT tab carries Find (a button, the glass, named "Find"); pressed, the search menu opens on This Doc with the field focused',
+    !!f1a && f1a.tag === 'BUTTON' && f1a.words === '' && f1a.name === 'Find' && f1a.glass && f1.menu && f1.field && f1.focused && JSON.stringify(f1.reach) === '["doc"]', { ids, f1a, f1 });
   ok('P1 the page\'s rects and editor node are the same across the press (the search having opened)', !!r0 && r0 === r1 && kept && f1.menu, { r0, r1, kept });
 
   // ---- EDIT -------------------------------------------------------------------------------------------------------------------------------
@@ -91,8 +94,11 @@ await withHarness(async (app) => {
   const before = await app.evalJs(SEARCH);
   await app.evalJs(click('.wz-sliver [data-front-find]')); await sleep(900);
   const f2 = await app.evalJs(SEARCH);
-  ok('F2 EDIT: Find is there too; with the search already open on All, pressing Find brings it back to This Doc',
-    !!f2a && f2a.words === 'Find' && before.menu && JSON.stringify(before.reach) === '["all"]' && f2.menu && JSON.stringify(f2.reach) === '["doc"]', { f2a, before, f2 });
+  // SUPERSEDED (Fable, Dec 4, 8:32 pm: Find at the menu's foot is the glass). As it stood, verbatim:
+  //  ok('F2 EDIT: Find is there too; with the search already open on All, pressing Find brings it back to This Doc',
+  //  !!f2a && f2a.words === 'Find' && before.menu && JSON.stringify(before.reach) === '["all"]' && f2.menu && JSON.stringify(f2.reach) === '["doc"]', { f2a, before, f2 });
+  ok('F2 [successor] EDIT: the glass is there too; with the search already open on All, pressing Find brings it back to This Doc',
+    !!f2a && f2a.words === '' && f2a.name === 'Find' && f2a.glass && before.menu && JSON.stringify(before.reach) === '["all"]' && f2.menu && JSON.stringify(f2.reach) === '["doc"]', { f2a, before, f2 });
 
   // ---- SPRINT -----------------------------------------------------------------------------------------------------------------------------
   await openAt(app, 't-1', 'freewrite');
