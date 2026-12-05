@@ -53,7 +53,7 @@ try {
     const pinOf = async (page) => (await stored()).find((b) => b.kind === 'page-pin' && b.entryId === page && !b.gone) ?? null;
     const drawn = (boxId) => ev(`!!${el(boxId)}`);
     /** The other road: a Page is placed on this Board. */
-    const place = async (page) => { await ev(`window.wrizoPinPageToBoard(${J(page)}, 'su-board'); null`); await settle(); return pinOf(page); };
+    const place = async (src) => { await ev(`window.wrizoPinPageToBoard(${J(src)}, 'su-board'); null`); await settle(); return pinOf(src); };
     const stays = async (page, was) => { const now = await pinOf(page); return !!was && !!now && now.id === was.id && await drawn(was.id); };
     /** Ctrl+Z with the split's canvas holding the keys, as after any press on it. */
     const undo = async () => {
@@ -88,7 +88,7 @@ try {
     await sleep(900);
     await ev("document.querySelector('.reorg-top .desk-mode-tab[data-mode-key=\"draft\"]')?.click(); null");
     await sleep(900);
-    await ev("window.wrizoSplit.open('su-board', { entryId: 'su-board' }); null");
+    await ev("window.wrizoSplit.open('su-page', { entryId: 'su-board' }); null");
     await app.waitFor(`!!${el('c1')}`, { label: 'the Board in the split', timeout: 8000 });
     await sleep(900);
     ok('SET the Board stands beside the Page in Machina and can be edited', (await ev("window.wrizoTheme.get ? window.wrizoTheme.get() : document.documentElement.getAttribute('data-theme')")) === 'machina' && await ev(`${B}?.getAttribute('data-editable') === 'true'`), await ev("document.documentElement.getAttribute('data-theme')"));
