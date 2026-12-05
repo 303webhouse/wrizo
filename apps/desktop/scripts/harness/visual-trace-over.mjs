@@ -217,15 +217,18 @@ try {
     const themes = [];
     for (const theme of ['machina', 'flux', 'plateau']) {
       await until("typeof window.wrizoTheme === 'object'", 15000);
+      // Arbor's room is chosen, never left to the hour (the room pin, arbor2/flag.ts)
+      if (theme === 'plateau') await js("history.replaceState(null, '', '/?arbor2room=day#/'); null");
       await js(`window.wrizoTheme.set(${q(theme)}); null`);
       await openBoard(theme);
       const worn = await js("document.documentElement.getAttribute('data-theme')");
+      const room = await js("document.documentElement.getAttribute('data-arbor2-room')");
       const a = await strength(`${theme}-p`);
       await choose(`${theme}-p`, 'Trace Over');
       const b = await strength(`${theme}-p`);
-      themes.push({ theme, worn, before: a.picture, traced: b.picture, caption: b.caption });
+      themes.push({ theme, worn, room, before: a.picture, traced: b.picture, caption: b.caption });
     }
-    ok('T in each theme, read back, the picture dims and the caption does not', themes.every((t) => t.worn === t.theme && t.before === 1 && faint(t.traced) && t.caption === 1), themes);
+    ok('T in each theme, read back (Arbor by day), the picture dims and the caption does not', themes.every((t) => t.worn === t.theme && (t.theme !== 'plateau' || t.room === 'day') && t.before === 1 && faint(t.traced) && t.caption === 1), themes);
     ok('R every press landed on what she can see and reach', unreached.length === 0, unreached);
   }, { targetUrl: url });
 } catch (e) {
