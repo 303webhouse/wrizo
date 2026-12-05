@@ -71,7 +71,7 @@ const SCOPE = ":root[data-nomad][data-theme='nomad']";
 const css = read('styles/nomad-board.css');
 const rules = (text) => [...bare(text).replace(/@media[^{]*\{/g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ sel: m[1].trim(), body: m[2] }));
 const splitSel = (s) => { const out = []; let depth = 0, cur = ''; for (const c of s) { if (c === '(') depth++; if (c === ')') depth--; if (c === ',' && !depth) { out.push(cur.trim()); cur = ''; } else cur += c; } out.push(cur.trim()); return out.filter(Boolean); };
-const c1 = (text, mount, others) => rules(text).length > 8 && rules(text).every((r) => splitSel(r.sel).every((s) => s.startsWith(SCOPE))) && (mount.match(/import '\.\.\/styles\/nomad-board\.css';/g) || []).length === 1 && !/nomad-board\.css/.test(others);
+const c1 = (text, mount, others) => rules(text).length > 8 && rules(text).every((r) => splitSel(r.sel).every((s) => s.startsWith(SCOPE))) && (mount.match(/import '\.\.\/styles\/nomad-board\.css';/g) || []).length === 1 && !/nomad-board\.css|--nomad-loop/.test(others);
 const loopRules = (text) => rules(text).filter((r) => /::before/.test(r.sel) && /mask/.test(r.body));
 const c2 = (text) => { const l = loopRules(text).filter((r) => /\.board-box/.test(r.sel) && !/graft-knob/.test(r.sel)); const sels = l.flatMap((r) => splitSel(r.sel));
   return sels.some((s) => /\[data-kind='text'\]/.test(s)) && sels.some((s) => /\[data-kind='page-pin'\]/.test(s)) && sels.every((s) => !/\[data-kind='ink'\]/.test(s) && /\[data-kind=/.test(s))
@@ -109,7 +109,8 @@ const b1 = (t) => /import \{ NomadThread \} from '\.\.\/nomad\/thread';/.test(t)
 const glyphs = read('styles/nomad-glyphs.css');
 const g1 = (t) => /\.board-graft-knob::before\{[^}]*mask:url\("data:image\/svg\+xml,/.test(t) && /\.board-graft-knob > \*\{ display:none; \}/.test(t);
 
-const others = ['index.css', 'main.tsx', 'nomad/themeRoom.tsx'].map((p) => read(p)).join('\n');
+// index.css is read as its joined parts (srcText, the one way), where an imported board sheet would show by its own token
+const others = [srcText(SRC, 'index.css'), read('main.tsx'), read('nomad/themeRoom.tsx')].join('\n');
 const mount = read('nomad/mount.tsx');
 let m = null;
 try { m = threadSrc ? await load(threadSrc) : null; } catch (e) { console.log('thread.tsx does not build: ' + e.message.split('\n')[0]); }
