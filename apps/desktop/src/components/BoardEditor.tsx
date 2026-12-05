@@ -99,7 +99,7 @@ import { BoardInkBox, BoardPinBox, BoardTextBox } from './board/BoardBoxes';
 import { BoardCardPopup } from './board/BoardCardPopup';
 export { BoardCardPopup } from './board/BoardCardPopup';
 import { useBoardMeasure } from './board/useBoardMeasure';
-import { useBoardBox } from './board/useBoardBox';
+import { useBoardBox, clearOfMenu } from './board/useBoardBox';
 import { useBoardSave } from './board/useBoardSave';
 import { useBoardReflow } from './board/useBoardReflow';
 import { useRailLinkDrag } from './board/useRailLinkDrag';
@@ -703,7 +703,7 @@ export function BoardEditor({ id }: { id: string }) {
     const maxZ = boxesRef.current.reduce((m, b) => Math.max(m, b.z), 0);
     // W1 - ADDING FOLLOWS THE VIEW SHOWN: Open places a card at a position; Storyboard, Outline and the Walk append it to the order (`seq`, after the last).
     const placement = addPlacement(boardMode, boxesRef.current);
-    const box: Box = { id: generateId(), kind: 'text', x: 0.05, y, w: NEW_CARD_W, h: NEW_CARD_H, z: maxZ + 1, text: '', ...(placement.mode === 'append' ? { seq: placement.seq } : {}) };
+    const box: Box = { id: generateId(), kind: 'text', x: clearOfMenu(NEW_CARD_W), y, w: NEW_CARD_W, h: NEW_CARD_H, z: maxZ + 1, text: '', ...(placement.mode === 'append' ? { seq: placement.seq } : {}) };
     setBoxes(prev => [...prev, box]);
     setSelectedId(box.id);
     if (boardMode === 'walk') setWalkJumpId(box.id);
@@ -1704,7 +1704,8 @@ export function BoardEditor({ id }: { id: string }) {
   // VISUAL 2.1 - A SHEET (data B1): made below what is on the Board and opened at once; her notes are a text card locked to it by the group link (store/inkSheet.ts)
   const onNewSheet = (shape: SheetShape) => {
     const maxZ = boxesRef.current.reduce((m, b) => Math.max(m, b.z), 0);
-    const box = newSheet(shape, generateId(), maxBottom(boxesRef.current) + ADD_CARD_GAP, maxZ + 1);
+    const made = newSheet(shape, generateId(), maxBottom(boxesRef.current) + ADD_CARD_GAP, maxZ + 1);
+    const box = { ...made, x: clearOfMenu(made.w, made.x) };
     setBoxes(prev => [...prev, box]);
     setSelectedId(null);
     setPopupBoxId(box.id);

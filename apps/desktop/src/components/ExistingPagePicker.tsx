@@ -2,6 +2,7 @@ import { getJournalEntries, getBoardsPinning, pinPageToBoard, getSystemKind } fr
 import { useLexicon } from '../store/themeLexicon';
 import type { JournalEntry } from '../types';
 import { firstLine } from '../store/entryText';
+import { clearOfMenu } from './board/useBoardBox';
 
 // B2 S5 — the Board's own Add flow gains "Existing page…" beside FX6's New
 // page card: a quiet picker that PINS a chosen page onto this board —
@@ -32,7 +33,7 @@ export function ExistingPagePicker({ boardId, onClose }: { boardId: string; onCl
 
   const choose = (pageId: string) => {
     // PW1 S3 — BOARD-SIDE ("Add an existing page", from the board's own sheet).
-    pinPageToBoard(pageId, boardId, { display: true });
+    pinPageToBoard(pageId, boardId, { display: true, x: clearOfMenu(0.3) });   // past the open Front menu, where the Board has one over it
     onClose();
   };
 

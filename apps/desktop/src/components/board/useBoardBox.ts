@@ -5,6 +5,17 @@ import { useTheme } from '../../store/theme';
 import { isArbor2 } from '../../arbor2/flag';
 import { useRailNames } from '../../reorg/railNames';
 
+// WHAT SHE ADDS LANDS WHERE SHE CAN SEE IT: on a Board whose menus lie over it, the open Front menu covers the Board's left strip, so a thing added from there starts
+// past the menu. Read at the moment of adding; with the menu shut, or on any other Board, the place is the one it always was. w is the new thing's width, as a share of the Board's.
+export function clearOfMenu(w: number, usual = 0.05): number {
+  const stage = '.desk-frame-stage--board[data-menus-inward]';
+  const canvas = document.querySelector(`${stage} .board-canvas`);
+  const panel = document.querySelector(`${stage} .desk-frame-sliver-anchor--board .wz-sliver[data-open='true'] .wz-sliver-panel`);
+  const c = canvas?.getBoundingClientRect();
+  if (!c || !c.width || !panel) return usual;
+  return Math.max(usual, Math.min((panel.getBoundingClientRect().right + 16 - c.left) / c.width, 1 - w - 0.01));
+}
+
 // ON ARBOR'S DIAMONDS THE RAIL'S NAMES STAND BESIDE IT, past its own box (36-arbor-diamonds.css: a column --dia-x past each diamond's middle, 132 px at most): a Board that takes the room starts after them.
 // Read from where a name WOULD stand, not from where it is painted, so the Board does not move when the names step aside for an open menu. With Rail names off, or in a window of 1180 or less, there are none.
 function namesRight(): number {
