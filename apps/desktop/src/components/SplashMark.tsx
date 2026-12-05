@@ -3,6 +3,8 @@ import type { ThemeId } from '../store/theme';
 import { isArbor2 } from '../arbor2/flag';
 import { FLUX3 } from '../flux3/flag';
 import { FluxFive } from '../flux3/FluxFive';
+import { useDeskLexicon } from '../store/deskLexicon';
+import type { BraidProps } from '../nomad/SplashBraid';
 import { distractionFree } from '../store/flourish';   // asked of the store itself: the splash may stand before anything else has loaded it
 
 // per-theme drawn-on-open splash: only connectors and stage outlines turn brass, never the letters; the glow's drop-shadow values are this file's own (the brief says only "a short glow") [SplashMark §1]
@@ -468,15 +470,19 @@ function MachinaMark({ reduced, width, height, onFloorReached }: MarkProps) {
   );
 }
 
-// NOMAD (S5): "Braid" v3 comes only to a gated device wearing Nomad (a fetch made here, so nobody else downloads the drawing). A fetch that fails ends the floor: the splash never waits on it.
-function NomadSplash(props: MarkProps) {
-  const [Braid, setBraid] = useState<ComponentType<MarkProps> | null>(null);
+// NOMAD: "Braid" comes only to a gated device wearing Nomad (a fetch made here, so nobody else downloads the drawing). A fetch that fails ends the floor: the splash never waits on it, and the front door
+// (components/Arrival.tsx, which shows the same drawing with its doors live) is told to be the plain one.
+type NomadProps = MarkProps & Omit<BraidProps, 'words' | 'front'> & { onFail?: () => void };
+export function NomadSplash(props: NomadProps) {
+  const { t } = useDeskLexicon();
+  const [Braid, setBraid] = useState<ComponentType<BraidProps> | null>(null);
   useEffect(() => {
     let here = true;
-    void import('../nomad/SplashBraid').then((m) => { if (here) setBraid(() => m.SplashBraid); }).catch(() => props.onFloorReached());
+    void import('../nomad/SplashBraid').then((m) => { if (here) setBraid(() => m.SplashBraid); }).catch(() => { props.onFloorReached(); props.onFail?.(); });
     return () => { here = false; };
   }, []);
-  return Braid ? <Braid {...props} /> : null;
+  const front = typeof location !== 'undefined' && /^#?\/?$/.test(location.hash);
+  return Braid ? <Braid {...props} front={front} words={[t('authDoorWrite'), props.authed ? 'Open' : t('authSignIn')]} /> : null;
 }
 
 export interface SplashMarkProps {
@@ -491,7 +497,7 @@ export interface SplashMarkProps {
 
 export function SplashMark({ theme, authed, ...rest }: SplashMarkProps) {
   if (theme === 'machina') return <MachinaMark {...rest} />;
-  if (theme === 'nomad') return <NomadSplash {...rest} />;
+  if (theme === 'nomad') return <NomadSplash {...rest} authed={authed} />;
   // FLUX'S SPLASH, v5 (S5, flux3/FluxFive.tsx): under the redesign's flag; `reduced` is the finished frame (the front door's copy behind the pop-out). ?flux3=0 keeps the schematic below.
   if (theme === 'flux' && FLUX3) return <FluxFive mode={rest.reduced ? 'still' : 'splash'} width={rest.width} height={rest.height} authed={authed} onFloorReached={rest.onFloorReached} />;
   return theme === 'flux' ? <FluxMark {...rest} /> : <ArborMark {...rest} />;
