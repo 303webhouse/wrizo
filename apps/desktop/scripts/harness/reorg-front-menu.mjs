@@ -231,7 +231,7 @@ await withHarness(async (app) => {
   // SUPERSEDED (Fable, Dec 4, 5:41 pm: the last old names read Presets, Guide and Card): as it stood, verbatim:
   // ok('F3 [successor 4]: [Draft Section, screenplay] TEXT holds exactly the switch-off sections, in order ("Docs Kind" headed "Pages Kind"), then Page setup; Find stands at the foot of the menu, beside the three dots',
   // ['draft', 'script'].every((s) => Array.isArray(offSections[s]) && JSON.stringify(onSections[s].sec) === JSON.stringify(oneWords(offSections[s])) && onSections[s].setup) && footFind === true, { offSections, onSections, footFind });
-  const presetsWord = (list) => oneWords(list).map((h) => h.replace(/^Formsb/, 'Presets'));   // the reorg's heading; the switch-off drawer keeps Machina's own
+  const presetsWord = (list) => oneWords(list).map((h) => h.replace(/^Forms/, 'Presets'));   // the reorg's heading; the switch-off drawer keeps Machina's own
   ok('F3 [successor 5]: [Draft Section, screenplay] TEXT holds exactly the switch-off sections, in order ("Docs Kind" headed "Pages Kind", "Forms" headed "Presets"), then Page setup; Find stands at the foot of the menu, beside the three dots',
     ['draft', 'script'].every((s) => Array.isArray(offSections[s]) && JSON.stringify(onSections[s].sec) === JSON.stringify(presetsWord(offSections[s])) && onSections[s].setup) && footFind === true, { offSections, onSections, footFind });
 
