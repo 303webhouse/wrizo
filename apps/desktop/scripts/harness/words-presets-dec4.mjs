@@ -1,6 +1,7 @@
 // ONE SET OF WORDS, THE LAST OF THE OLD NAMES OUTSIDE THE BOARD'S PICKER (Fable, Dec 4, 5:41 pm and 6:26 pm; Nick's Nov 30 ruling). A Preset is a Preset, the Guide is the Guide,
 // a Card is a Card, and the empty Board's third button says Connect, as the top bar does. Every surface is opened in each theme (read back; Arbor in its day room) by a real pointer.
 // The Board's Presets picker and its Guide are PRESETS-B's, and are not read here.
+// PLACE (Fable, Dec 4, 8:32 pm): putting chosen Pages on a Board as Cards is "Place" - the empty Board's third button, the Front menu's door and a Step's Card door; "Connect Page" is the top bar's alone.
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
 import fs from 'node:fs';
@@ -97,12 +98,15 @@ for (const theme of ['plateau', 'flux', 'machina']) {
     const deckDoor = await ev("[...document.querySelectorAll('.wz-sliver-item-btn')].filter((b) => b.getClientRects().length).map((b) => b.textContent.trim())");
     await shot('board-front');
     ok(`W3 [${T}] a Board's Front menu reads "From a Preset…"`, deckDoor.includes('From a Preset…') && !deckDoor.some((w) => /deck/i.test(w)), deckDoor);
+    ok(`W11 [${T}] a Board's Front menu door to her Pages reads "Place Pages…"`, deckDoor.includes('Place Pages…') && !deckDoor.some((w) => /Existing|Filed/.test(w)), deckDoor);
 
     await visit('/page/wp-e', '.board-canvas');
     const doors = await ev("[...document.querySelectorAll('.wz-beginning-label')].filter((b) => b.getClientRects().length).map((b) => b.textContent.trim())");
     const topWord = await words(q('[data-top-connect]'));
     await shot('empty-board');
-    ok(`W10 [${T}] the empty Board's third button says Connect, as the top bar does`, doors[2] === 'Connect Pages' && /^Connect Pages?$/.test(topWord || ''), { doors, topWord });
+    // PARKED (Fable, Dec 4, 8:32 pm: that button does a different thing from the top bar's, so it reads "Place Pages"). The line, verbatim:
+    //  ok(`W10 [${T}] the empty Board's third button says Connect, as the top bar does`, doors[2] === 'Connect Pages' && /^Connect Pages?$/.test(topWord || ''), { doors, topWord });
+    ok(`W10 [${T}] [successor] the empty Board's third button reads "Place Pages"; Connect stays the top bar's alone`, doors[2] === 'Place Pages' && /^Connect Pages?$/.test(topWord || ''), { doors, topWord });
 
     // ---- the Plan pop-out ----
     await visit('/page/wp-b', '.board-canvas');
@@ -133,6 +137,16 @@ for (const theme of ['plateau', 'flux', 'machina']) {
     const starts = await ev("[...document.querySelectorAll('button')].filter((b) => b.getClientRects().length).map((b) => b.textContent.trim()).filter((w) => /^Start from/.test(w))");
     await shot('new-project');
     ok(`W4 [${T}] the new-project door reads "Start from a Preset…"`, starts.includes('Start from a Preset…') && !starts.some((w) => /deck/i.test(w)), starts);
+
+    // ---- a Step's Card: the door to a Page ----
+    await visit('/page/wp-d', '[data-walk]');
+    const door = await ev(look(q('.walk-door[data-door="place"]')));
+    const doorWord = await words(q('.walk-door[data-door="place"]'));
+    const cut = await ev(`(() => { const b = (${q('.walk-door[data-door="place"]')}); return b ? b.scrollWidth > b.clientWidth + 1 : null; })()`);
+    await shot('step-doors');
+    // Flux keeps its own bracketed command (not named in the ruling)
+    const wanted = theme === 'flux' ? '[INPUT PAGE]' : 'Place a Page…';
+    ok(`W12 [${T}] a Step's Card door reads "${wanted}", whole and reachable`, !!door && door.seen && cut === false && doorWord === wanted, { door, doorWord, cut });
 
     // ---- Machina's Step readout; Flux's foot and its Board hint ----
     if (theme === 'machina') {
