@@ -264,7 +264,13 @@ await withHarness(async (app) => {
     // The reference was captured under the former words (Fable, Dec 4, 10:41 pm: one choice, one name - the clock is "Automatic" in Arbor too, and Settings' row is "Shade", its two "Cool" and "Warm"): the reference ALONE is read with the new ones, so today's "Cast" or "Neutral" would differ.
     const shaded = (h) => String(h).replace(/aria-label="Cast"/g, 'aria-label="Shade"').replace(/<span>Cast<\/span>/g, '<span>Shade</span>').replace(/(data-cast-option="neutral"[^>]*>)Neutral</g, '$1Warm<');
     const named = (k, h) => (k === 'theme' ? tonesOf(h) : k === 'settings' ? castOf(h) : h);
-    return Object.keys(golden.surfaces[theme] || {}).filter((k) => named(k, noCards(k, unroomed(liveOf(k)))) !== named(k, noCards(k, unroomed(k === 'settings' ? shaded(wantOf(k)) : wantOf(k)))));
+    // PARKED (PRESETS-B, Dec 4: the Boards tab's Presets are the Board's own doors and cards (Fable, Dec 4, 8:32 pm)). The former, verbatim:
+    //>return Object.keys(golden.surfaces[theme] || {}).filter((k) => noCards(k, unroomed(liveOf(k))) !== noCards(k, unroomed(wantOf(k))));
+    // SUCCESSOR: the Boards tab's Presets block is lifted out of both, and each must hold one (boards-tab-presets reads what stands there now); everything else is held byte for byte
+    const presetsOf = (html) => { const s = String(html); const a = s.indexOf('<div class="wz-sections-presets">'); if (a < 0) return ['', s]; const re = new RegExp('<div[ >]|</div>', 'g'); re.lastIndex = a; let depth = 0; for (let m = re.exec(s); m; m = re.exec(s)) { depth += m[0] === '</div>' ? -1 : 1; if (depth === 0) return [s.slice(a, re.lastIndex), s.slice(0, a) + s.slice(re.lastIndex)]; } return ['', s]; };
+    const held = (k, html) => noCards(k, k === 'plan' ? presetsOf(html)[1] : html);
+    const noBlock = (k) => k === 'plan' && !(presetsOf(liveOf(k))[0] && presetsOf(wantOf(k))[0]);
+    return Object.keys(golden.surfaces[theme] || {}).filter((k) => noBlock(k) || named(k, held(k, unroomed(liveOf(k)))) !== named(k, held(k, unroomed(k === 'settings' ? shaded(wantOf(k)) : wantOf(k)))));
   };
   for (const theme of THEMES) {
     await openPage(app, theme, false);

@@ -537,9 +537,14 @@ await withHarness(async (app) => {
   await sleep(150);
   const planPanelText = await app.evalJs("document.querySelector('.wz-cascade-panel-body')?.textContent");
   // ARCHIVED PARK (#13 step 14): archive/fx6.mjs.parked.md record 4
-  ok('S2 (c) [big-projects-2 successor]: the Boards tab on a loose page carries no "just a page" pointer, no no-project lead and none of the old creation buttons - it carries the New Board door and the presets',
-    !!planPanelText && !planPanelText.includes('Page section') && !planPanelText.includes('File this page to a drawer first') && !planPanelText.includes('Create a Board') && !planPanelText.includes('Plot a Story') && planPanelText.includes('New Board') && planPanelText.includes('Three-Act Structure'),
-    planPanelText);
+  // PARKED (PRESETS-B, Dec 4: the Boards tab's Presets are doors and cards, so a deck's name stands only once its door is open). The former, verbatim:
+  //>ok('S2 (c) [big-projects-2 successor]: the Boards tab on a loose page carries no "just a page" pointer, no no-project lead and none of the old creation buttons - it carries the New Board door and the presets',
+  //>!!planPanelText && !planPanelText.includes('Page section') && !planPanelText.includes('File this page to a drawer first') && !planPanelText.includes('Create a Board') && !planPanelText.includes('Plot a Story') && planPanelText.includes('New Board') && planPanelText.includes('Three-Act Structure'),
+  //>planPanelText);
+  const presetDoors = await app.evalJs("[...document.querySelectorAll('.wz-cascade-panel-body .wz-bp [data-door]')].map((e) => e.getAttribute('data-door')).join()");
+  ok('S2 (c) [PRESETS-B successor]: the Boards tab on a loose page carries no "just a page" pointer, no no-project lead and none of the old creation buttons - it carries the New Board door and the Presets\' doors',
+    !!planPanelText && !planPanelText.includes('Page section') && !planPanelText.includes('File this page to a drawer first') && !planPanelText.includes('Create a Board') && !planPanelText.includes('Plot a Story') && planPanelText.includes('New Board') && ['story', 'script', 'paper', 'work', 'guide'].every((d) => presetDoors.split(',').includes(d)),
+    JSON.stringify({ presetDoors, planPanelText }));
 
   // ==========================================================================
   // S3 (a) — self-pin impossible at both ends.

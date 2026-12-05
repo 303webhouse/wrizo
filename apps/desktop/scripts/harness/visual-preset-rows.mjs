@@ -65,27 +65,28 @@ await withHarness(async (app) => {
     await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
     await sleep(500);
   };
-  // the Visual group inside `root`: its heading, its rows, whether each row and its "?" are on top where a pointer would go
-  const group = (root, heading) => run(app, `const r = document.querySelector(${JSON.stringify(root)}); if (!r) return null;
-    const g = r.querySelector('[data-visual-group]'); if (!g) return { group: false };
-    const onTop = (e) => { if (!e) return false; e.scrollIntoView({ block: 'nearest' }); const b = e.getBoundingClientRect(); const hit = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return b.width > 0 && b.height > 0 && !!hit && (hit === e || e.contains(hit)); };
-    const rows = [...g.querySelectorAll('[data-visual-id]')].map((b) => { const id = b.getAttribute('data-visual-id'); return { id,
-      name: (b.querySelector('.wz-visual-name')?.textContent || '').trim(), makes: (b.querySelector('.wz-visual-makes')?.textContent || '').trim(),
-      row: onTop(b), q: onTop(g.querySelector('[data-preset-note="' + id + '"] .wz-drawer-note-btn')) }; });
-    return { group: true, heading: (g.querySelector(${JSON.stringify(heading)})?.textContent || '').trim(), rows, last: !g.nextElementSibling };`);
-  // each "?" at rest, the pointer elsewhere: its ink against the first solid ground behind it (a color-mix computes as color(srgb 0..1))
-  const marks = async () => {
-    await app.mouseMove(40, 750);
-    await sleep(500);
-    return run(app, `const rgb = (v) => { const n = (v.match(/-?[0-9.]+(e-?[0-9]+)?/g) || []).map(Number); return v.startsWith('color(') ? n.slice(0, 3).map((c) => c * 255).concat(n.slice(3)) : n; };
-      const lum = (c) => c.slice(0, 3).map((v) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }).reduce((m, v, i) => m + v * [0.2126, 0.7152, 0.0722][i], 0);
-      return [...document.querySelectorAll('[data-visual-group] .wz-drawer-note-btn')].map((b) => {
-        let back = null; for (let n = b.parentElement; n && !back; n = n.parentElement) { const c = rgb(getComputedStyle(n).backgroundColor); if (c.length === 3 || c[3] > 0.5) back = c; }
-        const fore = rgb(getComputedStyle(b).color);
-        return back ? Math.round(((Math.max(lum(fore), lum(back)) + 0.05) / (Math.min(lum(fore), lum(back)) + 0.05)) * 100) / 100 : 0;
-      });`);
-  };
-  const rowsGood = (g) => !!g && g.group && g.heading === 'Visual' && g.last && same(g.rows.map((r) => r.id), IDS) && same(g.rows.map((r) => r.name), NAMES) && same(g.rows.map((r) => r.makes), MAKES) && g.rows.every((r) => r.row && r.q);
+  // PARKED (PRESETS-B, Dec 4: the Boards tab's Presets are the Board's own doors and cards (Fable, Dec 4, 8:32 pm)): the old list's readers. The former, verbatim:
+  //>// the Visual group inside `root`: its heading, its rows, whether each row and its "?" are on top where a pointer would go
+  //>const group = (root, heading) => run(app, `const r = document.querySelector(${JSON.stringify(root)}); if (!r) return null;
+    //>const g = r.querySelector('[data-visual-group]'); if (!g) return { group: false };
+    //>const onTop = (e) => { if (!e) return false; e.scrollIntoView({ block: 'nearest' }); const b = e.getBoundingClientRect(); const hit = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return b.width > 0 && b.height > 0 && !!hit && (hit === e || e.contains(hit)); };
+    //>const rows = [...g.querySelectorAll('[data-visual-id]')].map((b) => { const id = b.getAttribute('data-visual-id'); return { id,
+      //>name: (b.querySelector('.wz-visual-name')?.textContent || '').trim(), makes: (b.querySelector('.wz-visual-makes')?.textContent || '').trim(),
+      //>row: onTop(b), q: onTop(g.querySelector('[data-preset-note="' + id + '"] .wz-drawer-note-btn')) }; });
+    //>return { group: true, heading: (g.querySelector(${JSON.stringify(heading)})?.textContent || '').trim(), rows, last: !g.nextElementSibling };`);
+  //>// each "?" at rest, the pointer elsewhere: its ink against the first solid ground behind it (a color-mix computes as color(srgb 0..1))
+  //>const marks = async () => {
+    //>await app.mouseMove(40, 750);
+    //>await sleep(500);
+    //>return run(app, `const rgb = (v) => { const n = (v.match(/-?[0-9.]+(e-?[0-9]+)?/g) || []).map(Number); return v.startsWith('color(') ? n.slice(0, 3).map((c) => c * 255).concat(n.slice(3)) : n; };
+      //>const lum = (c) => c.slice(0, 3).map((v) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }).reduce((m, v, i) => m + v * [0.2126, 0.7152, 0.0722][i], 0);
+      //>return [...document.querySelectorAll('[data-visual-group] .wz-drawer-note-btn')].map((b) => {
+        //>let back = null; for (let n = b.parentElement; n && !back; n = n.parentElement) { const c = rgb(getComputedStyle(n).backgroundColor); if (c.length === 3 || c[3] > 0.5) back = c; }
+        //>const fore = rgb(getComputedStyle(b).color);
+        //>return back ? Math.round(((Math.max(lum(fore), lum(back)) + 0.05) / (Math.min(lum(fore), lum(back)) + 0.05)) * 100) / 100 : 0;
+      //>});`);
+  //>};
+  //>const rowsGood = (g) => !!g && g.group && g.heading === 'Visual' && g.last && same(g.rows.map((r) => r.id), IDS) && same(g.rows.map((r) => r.name), NAMES) && same(g.rows.map((r) => r.makes), MAKES) && g.rows.every((r) => r.row && r.q);
   //>const note = () => run(app, `const n = document.querySelector('[data-visual-group] [role=note]'); if (!n) return null;
   const note = (root = '[data-visual-group]') => run(app, `const n = document.querySelector('${root} [role=note]'); if (!n) return null;
     const b = n.getBoundingClientRect(); const hit = document.elementFromPoint(b.left + b.width / 2, b.top + Math.min(b.height / 2, 40));
@@ -95,7 +96,8 @@ await withHarness(async (app) => {
   //>const qOf = (id) => `[data-visual-group] [data-preset-note="${id}"] .wz-drawer-note-btn`;
   const qOf = (id, root = '[data-visual-group]') => `${root} [data-preset-note="${id}"] .wz-drawer-note-btn`;
   const PICKER = '.deck-wizard-dialog';
-  const picker = () => run(app, `const d = document.querySelector('.deck-wizard-dialog'); if (!d) return null;
+  const TAB = '.wz-sections[data-kind=boards]';
+  const picker = (root = PICKER) => run(app, `const d = document.querySelector('${root}'); if (!d) return null;
     const onTop = (e) => { if (!e) return false; e.scrollIntoView({ block: 'nearest' }); const b = e.getBoundingClientRect(); const hit = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return b.width > 0 && b.height > 0 && !!hit && (hit === e || e.contains(hit)); };
     const door = d.querySelector('[data-door="visual"]');
     const rows = [...d.querySelectorAll('[data-visual-id]')].map((b) => { const id = b.getAttribute('data-visual-id'); return { id,
@@ -105,12 +107,12 @@ await withHarness(async (app) => {
   const pickerGood = (p) => !!p && p.word === 'Visual' && p.open === 'true' && p.doors.indexOf('visual') === p.doors.length - 2 && p.doors[p.doors.length - 1] === 'guide' && p.decks === 0
     && same(p.rows.map((r) => r.id), IDS) && same(p.rows.map((r) => r.name), NAMES) && same(p.rows.map((r) => r.makes), MAKES) && p.rows.every((r) => r.row && r.q);
   // on a card the "?" stands beside it, so its ground is the card's
-  const pickerMarks = async () => {
+  const pickerMarks = async (root = PICKER) => {
     await app.mouseMove(40, 750);
     await sleep(500);
     return run(app, `const rgb = (v) => { const n = (v.match(/-?[0-9.]+(e-?[0-9]+)?/g) || []).map(Number); return v.startsWith('color(') ? n.slice(0, 3).map((c) => c * 255).concat(n.slice(3)) : n; };
       const lum = (c) => c.slice(0, 3).map((v) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }).reduce((m, v, i) => m + v * [0.2126, 0.7152, 0.0722][i], 0);
-      return [...document.querySelectorAll('.deck-wizard-dialog .wz-visual-row .wz-drawer-note-btn')].map((b) => {
+      return [...document.querySelectorAll('${root} .wz-visual-row .wz-drawer-note-btn')].map((b) => {
         const back = rgb(getComputedStyle(b.closest('.wz-visual-row').querySelector('.wz-bp-card')).backgroundColor); const fore = rgb(getComputedStyle(b).color);
         return Math.round(((Math.max(lum(fore), lum(back)) + 0.05) / (Math.min(lum(fore), lum(back)) + 0.05)) * 100) / 100;
       });`);
@@ -172,7 +174,9 @@ await withHarness(async (app) => {
     await press('.wz-strip [data-category="plan"]', 900);
     await wait("!!document.querySelector('.wz-sections[data-kind=boards]')", 6000);
   };
-  const pressRow = async (id) => { const had = (await stored()).map((e) => e.id); await press(`.wz-sections [data-visual-id="${id}"]`, 1800); return had; };
+  // PARKED (PRESETS-B, Dec 4: the Boards tab's Presets are the Board's own doors and cards (Fable, Dec 4, 8:32 pm)). The former, verbatim:
+  //>const pressRow = async (id) => { const had = (await stored()).map((e) => e.id); await press(`.wz-sections [data-visual-id="${id}"]`, 1800); return had; };
+  const pressRow = async (id) => { const had = (await stored()).map((e) => e.id); await press('.wz-sections [data-door="visual"]', 700); await press(`.wz-sections [data-visual-id="${id}"]`, 1800); return had; };
   const born = async (had) => (await stored()).filter((e) => !had.includes(e.id));
 
   //>for (const theme of THEMES) {
@@ -182,12 +186,22 @@ await withHarness(async (app) => {
     await choose(room);
     const w = await worn();
     const dressed = w === theme && (!room || await roomIs() === room);
-    const g = await group('.wz-sections[data-kind=boards]', '.wz-sections-heading');
+    // PARKED (PRESETS-B, Dec 4: the Boards tab's Presets are the Board's own doors and cards (Fable, Dec 4, 8:32 pm)). The former, verbatim:
+    //>const g = await group('.wz-sections[data-kind=boards]', '.wz-sections-heading');
+    //>const hash = await run(app, 'return location.hash;');
+    //>await press(qOf('visual-comic'));
+    //>const n = await note();
+    //>const still = await run(app, 'return location.hash;');
+    //>ok(`B1 [${tag}] the Boards tab's Presets end with "Visual": four rows with "It Makes" and "?"; the "?" shows on top and goes nowhere`, dressed && rowsGood(g) && noteGood(n) && still === hash, { worn: w, g, n, hash, still });
     const hash = await run(app, 'return location.hash;');
-    await press(qOf('visual-comic'));
-    const n = await note();
+    await press(`${TAB} [data-door="visual"]`, 700);
+    const p = await picker(TAB);
+    const ratios = await pickerMarks(TAB);
+    await press(qOf('visual-comic', TAB));
+    const n = await note(TAB);
     const still = await run(app, 'return location.hash;');
-    ok(`B1 [${tag}] the Boards tab's Presets end with "Visual": four rows with "It Makes" and "?"; the "?" shows on top and goes nowhere`, dressed && rowsGood(g) && noteGood(n) && still === hash, { worn: w, g, n, hash, still });
+    ok(`B1 [${tag}] [PRESETS successor] in the Boards tab the Visual door opens the four, each with its name and "It Makes" and "?"; the "?" shows on top and goes nowhere`, dressed && pickerGood(p) && noteGood(n) && still === hash, { worn: w, p, n, hash, still });
+    ok(`B2 [${tag}] in the Boards tab each "?" at rest reads 4.5:1 or better on its card`, dressed && ratios.length === 4 && ratios.every((r) => r >= 4.5), { worn: w, ratios });
     await escape();
   }
 

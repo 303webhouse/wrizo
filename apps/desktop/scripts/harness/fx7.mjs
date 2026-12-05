@@ -698,8 +698,12 @@ await withHarness(async (app) => {
   await sleep(200);
   const planButtons = await app.evalJs("[...document.querySelectorAll('.wz-cascade-panel-body button')].map(b => b.textContent.trim())");
   // ARCHIVED PARK (#13 step 14): archive/fx7.mjs.parked.md record 7
-  ok('S9 [big-projects-2 successor]: the Boards tab no longer carries a "Plot a Story" button - it carries New Board and the deck presets (the old wizard route itself is untouched, with no door in the rail)',
-    !planButtons.includes('Plot a Story') && planButtons.includes('New Board') && planButtons.includes('Three-Act Structure'), JSON.stringify(planButtons));
+  // PARKED (PRESETS-B, Dec 4: the Boards tab's Presets are doors and cards, so a deck's name stands only once its door is open). The former, verbatim:
+  //>ok('S9 [big-projects-2 successor]: the Boards tab no longer carries a "Plot a Story" button - it carries New Board and the deck presets (the old wizard route itself is untouched, with no door in the rail)',
+  //>!planButtons.includes('Plot a Story') && planButtons.includes('New Board') && planButtons.includes('Three-Act Structure'), JSON.stringify(planButtons));
+  const planDoors = await app.evalJs("[...document.querySelectorAll('.wz-cascade-panel-body .wz-bp [data-door]')].map((e) => e.getAttribute('data-door'))");
+  ok('S9 [PRESETS-B successor]: the Boards tab no longer carries a "Plot a Story" button - it carries New Board and the Presets\' doors (the old wizard route itself is untouched, with no door in the rail)',
+    !planButtons.includes('Plot a Story') && planButtons.includes('New Board') && ['story', 'script', 'paper', 'work', 'guide'].every((d) => planDoors.includes(d)), JSON.stringify({ planDoors, planButtons }));
 
   // B3's own door 1 (CreateProject.tsx, "Start from a deck…") — genuinely
   // launches DeckWizard's own pop-out-over-blur, no bug, already proven
