@@ -1,6 +1,6 @@
 // THE INK STUDIO 2.3, LETTERING (data D2, Nick, Nov 23: "text boxes and balloons, saved as things she can still change tomorrow"; slice 2's line: "text box, speech and thought balloons, caption, sound
 // effect, label, upright text"; Fable, Dec 3, 7:08 am: yes to the plan).
-//   H1  a Lettering row in an open Sheet's Studio (six kinds and Upright), not in the Board's own
+//   H1  a Lettering row in an open Sheet's Studio (six kinds and Upright), and in the Board's own (Dec 4)
 //   H2  Speech: drag out its place, and the words open under the sheet with the caret in them
 //   H3  typed words are kept in the balloon and painted inside it
 //   H4  Done: the notes come back, and no notes card was made by the words
@@ -87,7 +87,9 @@ await withHarness(async (app) => {
   await studioRow('.wz-sheet-tools', 'lettering');
   const onSheet = await rows('.wz-sheet-tools');
   const offered = await run(app, `return [...document.querySelectorAll(${JSON.stringify(body)} + ' .wz-ink-form')].map((e) => e.textContent.trim());`);
-  ok('H1 a Lettering row in an open Sheet, not on the Board', onSheet.join().includes('lettering') && !onBoard.includes('lettering') && offered.join() === 'Text,Speech,Thought,Caption,Sound,Label,Upright', { onSheet, onBoard, offered });
+  // PARKED - SUPERSEDED (Fable, Dec 4, 11:12 am: lettering on a Board's own ink). The original, verbatim:
+  // ok('H1 a Lettering row in an open Sheet, not on the Board', onSheet.join().includes('lettering') && !onBoard.includes('lettering') && offered.join() === 'Text,Speech,Thought,Caption,Sound,Label,Upright', { onSheet, onBoard, offered });
+  ok('H1 [successor, Dec 4]: a Lettering row in an open Sheet, and on the Board too', onSheet.join().includes('lettering') && onBoard.includes('lettering') && offered.join() === 'Text,Speech,Thought,Caption,Sound,Label,Upright', { onSheet, onBoard, offered });
 
   const cards = await liveCards();
   let d = (await rect('.wz-sheet-pop .wz-sheet-draw')) ?? { x: 0, y: 0, w: 1, h: 1 };

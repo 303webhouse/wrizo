@@ -159,9 +159,26 @@ async function light(app, theme) {
   ok(`FLOOR: in the dark room too, every word on the plate reads 4.5:1 or better [${theme}]`, ratios.length >= 6 && ratios.every((r) => r[1] >= 4.5), ratios.filter((r) => r[1] < 4.5));
 }
 
+// the same floor in the light room, chosen (her Room row: Always day) and read back
+async function lightRoom(app, theme) {
+  await boot(app, 1366, 768);
+  await app.evalJs('localStorage.setItem("wrizo-theme-prefs", JSON.stringify({ voice: "serif", page: "light", fade: "on" }))');
+  await app.reload(); await sleep(1500); await inject(app);
+  await openStory(app, theme);
+  await read(app, '(document.documentElement.setAttribute("data-room", "light"), await window.__vi.sleep(1200), await window.__p.openDocs())');
+  await rest(app, 'novel');
+  await frame(app, `plate-${theme}-light-novel`);
+  const ratios = await read(app, 'window.__p.ratios()');
+  const worn = await app.evalJs("(() => { const r = document.documentElement; return { theme: r.getAttribute('data-theme'), arbor: r.getAttribute('data-arbor2-room'), machina: r.getAttribute('data-machina2-room') }; })()");
+  ok(`ROOM: the light room is the one the page wears [${theme}]`, worn.theme === theme && (theme !== 'plateau' || worn.arbor === 'day') && (theme !== 'machina' || worn.machina === 'light'), worn);
+  ok(`FLOOR: in the light room too, every word on the plate reads 4.5:1 or better [${theme}]`, ratios.length >= 6 && ratios.every((r) => r[1] >= 4.5), ratios.filter((r) => r[1] < 4.5));
+}
+
 await withHarness(async (app) => {
   for (const theme of ['machina', 'plateau', 'flux']) {
-    for (const [name, fn] of [['the plate', suite], ['still', still], ['the dark room', light]]) {
+    // SUPERSEDED (Dec 4, Fable: every contrast check reads both rooms; the harness now pins the unchosen room to night, so the light room is chosen here). Verbatim:
+    // for (const [name, fn] of [['the plate', suite], ['still', still], ['the dark room', light]]) {
+    for (const [name, fn] of [['the plate', suite], ['still', still], ['the dark room', light], ['the light room', lightRoom]]) {
       try { await fn(app, theme); }
       catch (e) { ok(`RUN [${theme}]: ${name} ran to the end`, false, String(e && e.message).slice(0, 900)); }
     }

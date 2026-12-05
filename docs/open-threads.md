@@ -4885,3 +4885,21 @@ Evidence: `docs/evidence/box-logs/arbor-turn4-82f4bed2/` (the turn log with the 
 **Box:** `splash.mjs` on NOMAD's `215215519`, both legs PASS 90/90 (21:13 to 21:15 UTC).
 **Open:** `CONTACT_EMAIL` is not set in Railway (Nick types it). A real pen's eraser end is not proven by any check: Nick is asked to try it.
 **Not tried:** by Nick on the live site. Evidence: `docs/evidence/box-logs/deploy-train-l46-cc391746a/`, `docs/evidence/pair-l46/`, `docs/evidence/box-turn-splash/`.
+
+## (368) TRAIN L47 IS LIVE: `git 2667a0446 (train-l47-1) · railway 9b9ce482-9b54-4918-b5ef-69de63513afd`, bundle `index-DGfCJDOn`, smoke PASS 6/6, served files identical to the tested build — 2026-12-04T23:34Z / Dec 4, 4:34 pm MT (chat 1)
+
+**Healthz + bundle + smoke for Fable:** healthz 200; live bundle `index-DGfCJDOn`; 469 served files against the build, 0 differ; `smoke-login.mjs` PASS 6/6. Boot log: `[migrate] done: nothing new`, then the server listens. No server change. Roll-back: L46 `cc391746a` / `398e5eb8`.
+**What is in it:** INK's pictures dropped or pasted onto a Board `b1bbdf5a0` (a JPEG, PNG or WebP becomes a picture Card; other files are refused with one line); POLISH's "Add a font…" row at the list's size and the zoom's exponent `66be4a6b5`.
+**The tests:** pair 47429992683 on the live head, 10 shards, CLEAN: 755/755 default, 755/755 parked. Browserless 47429997853, `c13-standing` 11/11, tsc, the browser-free sweep clean.
+**Found:** a 10-shard pair is 20 jobs and `harness.yml` allows 16 (`max-parallel`), so the last four wait. Raising it to 20 waits for Nick's yes.
+**Open:** `CONTACT_EMAIL` is not set in Railway (Nick types it).
+**Not tried:** by Nick on the live site; a real file dragged in from the desktop, and a copied picture pasted, no check can show. Evidence: `docs/evidence/box-logs/deploy-train-l47-2667a0446/`, `docs/evidence/pair-l47/`.
+
+## (369) TRAIN L48 IS LIVE: `git 3f05bb4f5 (train-l48-1) · railway d9f76b52-65e0-42d9-817c-16cccf4a1eb8`, bundle `index-BSoU_GpB`, smoke PASS 6/6, served files identical to the tested build — 2026-12-05T01:39Z / Dec 4, 6:40 pm MT (chat 1)
+
+**Healthz + bundle + smoke for Fable:** healthz 200; live bundle `index-BSoU_GpB`; 474 served files against the build, 0 differ; `smoke-login.mjs` PASS 6/6. Boot log: `[migrate] done: nothing new`, then the server listens. No server change. Roll-back: L47 `2667a0446` / `9b9ce482`.
+**What is in it:** VISUAL-B's Lettering on a Board's own ink `beadf0e0e`; FIX's leaves resting between gusts `0ad553e2a`; POLISH's "Add a font…" field in the theme's controls `27b7bba90` and the not-on-this-device note on its own line `87d243c0f`; NOMAD's tile, chooser and splash, all behind `?nomad=1` (`639fd7d31`, `89b771bbc`, `ff3340f9b`); harness: FIX's room pin `231d4afce` and splash check `132edec1d`. One clash, `browserless.yml`: both new lines kept.
+**The tests:** pair 47448524602 on `1176b4348`, 10 shards, CLEAN: 766/766 default, 766/766 parked; browserless 47448528218. After it, `87d243c0f` (one CSS rule and its check): its 30 files 30/30 on both legs on the live head (47456551741), browserless 47456554446, `c13-standing` 11/11.
+**Box (Nick's PC):** the leaf mend takes the Back's first opening in Arbor's day room from 430/407 ms to 227/229 ms median, typing level; `arbor2-swap` 13/13 (needs `WS_URL_SEARCH='?arbor2=1&arbor2room=day'`). INK's Space measure: Free Write at 50,000 words, a Space about 43 ms against a letter's 35, not the 111 ms on the bug list.
+**Open:** `CONTACT_EMAIL` is not set in Railway (Nick types it). `max-parallel` 20: Nick said yes; changed after this release.
+**Not tried:** by Nick on the live site; Lettering with a real pen. Evidence: `docs/evidence/box-logs/deploy-train-l48-3f05bb4f5/`, `docs/evidence/pair-l48/`, `docs/evidence/box-turn-leaf/`, `docs/evidence/box-turn-space/`.

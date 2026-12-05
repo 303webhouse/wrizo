@@ -50,6 +50,7 @@ import { ExistingPagePicker } from './ExistingPagePicker';
 import { Sliver, type SliverContent } from './Sliver';
 import { Tutor } from './Tutor';
 import { useActionToast } from './ActionToast';
+import { useBoardPictures } from './board/useBoardPictures';
 import type { PageFaceSubject } from './PageFace';
 import { DeskFrame, useDeskFrameViewport } from './DeskFrame';
 import { TopRail, useReorgTop } from '../reorg/TopRail';
@@ -83,6 +84,7 @@ import type { JournalEntry, Box, Project, SheetShape, StoredFace, Stroke } from 
 import type { InkPen } from './InkStratum';
 import { InkLayer } from './ink/InkLayer';
 import { SheetPopup } from './board/SheetPopup';
+import { BoardLetterWords } from './board/BoardLetters';
 import { dropBlankNotes, newSheet, notesOf, sheetOf, withNotes } from '../store/inkSheet';
 import { useReorgPiece } from '../reorg/themeGate';
 import { boardInkWanted, clearBoardInk } from './ink/boardInkIntent';
@@ -653,6 +655,8 @@ export function BoardEditor({ id }: { id: string }) {
     setSelectedId(box.id);
   };
   useRailLinkDrag({ canvasRef, linkedCopyRef, threadArmedFromRef, popupBoxIdRef, id });
+  // a picture dropped or pasted from outside (Fable, Dec 4, 11:12 am): the Add Photo Card
+  const pictureDrop = useBoardPictures({ id, canvasRef, wrapRef, createAllowedRef, popupBoxIdRef, setBoxes, say: (line) => actionToast.show(t(line)) });
 
   // the board itself: soft-delete (the Trash lists it; Restore brings it back), then leave it the way a Page's own delete does
   const deleteThisBoard = () => {
@@ -1128,7 +1132,7 @@ export function BoardEditor({ id }: { id: string }) {
         </svg>,
         document.body,
       )}
-      <div ref={wrapRef} className="board-canvas-wrap" style={{ overflow: 'auto', maxHeight: availHeightPx != null ? availHeightPx : '78vh', border: '1px solid var(--ink-border)' }}>
+      <div ref={wrapRef} className="board-canvas-wrap" {...pictureDrop} style={{ overflow: 'auto', maxHeight: availHeightPx != null ? availHeightPx : '78vh', border: '1px solid var(--ink-border)' }}>
         <div
           ref={canvasRef}
           className="board-canvas"
@@ -1464,6 +1468,8 @@ export function BoardEditor({ id }: { id: string }) {
           <FluxBoardFrame />
         </div>
       </div>
+      {/* VISUAL 2.3 on a Board: the words of lettering on its own drawing, while the pen is on and nothing stands open over it */}
+      {inkNow === 'ink' && !popupBoxId && !deckWizardOpen && <BoardLetterWords key={id} sheetRef={boardInkRef} strokes={boardStrokes} historyKey={id} onStrokes={persistBoardStrokes} />}
       {popupBox && sheetOf(popupBox) && (
         <SheetPopup
           key={popupBox.id}
@@ -1707,7 +1713,7 @@ export function BoardEditor({ id }: { id: string }) {
     ? {
         instrument: { value: inkNow, onChange: setBoardInstrument },
         inkOptions: inkNow === 'ink'
-          ? { pen: boardPen, onPick: (n: Partial<InkPen>) => setBoardPen((p) => ({ ...p, ...n })), eraserArmed: boardEraser, onToggleEraser: () => setBoardEraser((a) => !a), sheet: () => boardInkRef.current ?? canvasRef.current, onNewSheet }
+          ? { pen: boardPen, onPick: (n: Partial<InkPen>) => setBoardPen((p) => ({ ...p, ...n })), eraserArmed: boardEraser, onToggleEraser: () => setBoardEraser((a) => !a), sheet: () => boardInkRef.current ?? canvasRef.current, onNewSheet, lettering: true }
           : undefined,
       }
     : {};

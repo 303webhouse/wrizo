@@ -43,7 +43,8 @@ export function planShrink(width: number, height: number, side = IMAGE_MAX_SIDE)
   return { width: Math.max(1, Math.round(width * k)), height: Math.max(1, Math.round(height * k)) };
 }
 
-async function pictureKind(blob: Blob): Promise<PictureKind | null> {
+/** A PNG, JPEG or WebP by its first bytes, whatever its name says; else null. */
+export async function pictureKind(blob: Blob): Promise<PictureKind | null> {
   const b = new Uint8Array(await blob.slice(0, 12).arrayBuffer());
   const at = (i: number, s: string) => [...s].every((c, k) => b[i + k] === c.charCodeAt(0));
   if (b[0] === 0x89 && at(1, 'PNG')) return 'image/png';
@@ -91,7 +92,7 @@ export function createFiles(deps: FileDeps) {
   }
 
   /** `held` is told the ref once the device box has the file and before it is sent, so a record can name it even if the app is closed mid-upload. Not called when there is no device box. */
-  async function addFile(file: Blob, name?: string, held?: (ref: string) => void): Promise<AddedFile> {
+  async function addFile(file: Blob, name?: string | ((type: string) => string), held?: (ref: string) => void): Promise<AddedFile> {
     const user = deps.user();
     if (!user) return { ok: false, why: 'signed-out' };
     if (file.size === 0) return { ok: false, why: 'unreadable' };
@@ -106,7 +107,8 @@ export function createFiles(deps: FileDeps) {
       type = blob.type || kind;
       if (blob.size > IMAGE_MAX_BYTES) return { ok: false, why: 'too-large' };
     }
-    const record: Waiting = { id: deps.newId(), user, name: name ?? (file as Blob & { name?: string }).name ?? 'file', type, blob, at: Date.now() };
+    const stored = typeof name === 'function' ? name(type) : name;   // a name chosen by what the picture became
+    const record: Waiting = { id: deps.newId(), user, name: stored ?? (file as Blob & { name?: string }).name ?? 'file', type, blob, at: Date.now() };
     let kept = true;
     try { await deps.box.put(record); } catch { kept = false; }   // no device box (a private window, a full disk): it has to go now or not at all
     if (kept) held?.(`file:${record.id}`);
