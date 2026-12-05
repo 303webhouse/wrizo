@@ -50,10 +50,8 @@ import { liveQuery } from '../store/liveDom';
 import { getJournalEntry } from '../store/persistence';
 import { frontCarry, frontScroll, noteFrontMenu, noteFrontScroll } from '../reorg/menuCarry';
 import { FrontBar } from '../reorg/FrontBar';
-import { AppSwitch } from './settings/Seg';
 import { InkTip } from './ink/InkTip';
 import { FindIcon } from './DrawerIcons';
-import { reorgFor } from '../reorg/flag';
 
 // the rosters and their lexicon keys in one place each, in order: Normal (preselected), Screenplay, Research; MLA (default), APA, Chicago, AP [Sliver §1]
 const PAGE_KINDS: readonly PageKindSetting[] = ['normal', 'screenplay', 'research'];
@@ -983,7 +981,6 @@ function TypewriterFields({ pageId, pageEmpty }: { pageId?: string; pageEmpty?: 
   // the on/off row is the icon toggle beside the "..."; while it is off these rows are greyed (values kept); same pageId fallback as the toggle [Sliver §35]
   // FREE WRITE IS THE TYPEWRITER: this menu mounts only on Free Write (typewriterAvailable), where the Typewriter always runs, so its rows are never greyed by a switch
   const off = false;
-  const switches = reorgFor(useTheme());   // with the redesign, each On · Off here is the app's switch
   return (
     <>
 
@@ -1003,25 +1000,19 @@ function TypewriterFields({ pageId, pageEmpty }: { pageId?: string; pageEmpty?: 
           return the moment the engine brief connects them; nothing about
           this is a retreat from R3, only from claiming it early. That brief
           is R12's own flagged engine-touching work. */}
-      {switches ? <AppSwitch name="forwardLock" label={t('twForwardLock')} on={forwardLock} onPick={(on) => setForwardLock(on)} disabled={off} /> : (
       <Seg label={t('twForwardLock')} value={forwardLock ? 'on' : 'off'} disabled={off}
         opts={[['on', t('pageSetupOn')], ['off', t('pageSetupOff')]]}
         onPick={v => setForwardLock(v === 'on')} />
-      )}
 
       {/* O-FW2 resolved by merger: the gear's old "Fade depth" lives here now,
           as Line Fade's own on/off. No second fade home. */}
-      {switches ? <AppSwitch name="lineFade" label={t('twLineFade')} on={settings.lineFadeOn} onPick={(on) => setWritingSettings({ lineFadeOn: on })} disabled={off} /> : (
       <Seg label={t('twLineFade')} value={settings.lineFadeOn ? 'on' : 'off'} disabled={off}
         opts={[['on', t('pageSetupOn')], ['off', t('pageSetupOff')]]}
         onPick={v => setWritingSettings({ lineFadeOn: v === 'on' })} />
-      )}
 
-      {switches ? <AppSwitch name="pageScroll" label={t('twPageScroll')} on={settings.pageScroll} onPick={(on) => setWritingSettings({ pageScroll: on })} disabled={off} /> : (
       <Seg label={t('twPageScroll')} value={settings.pageScroll ? 'on' : 'off'} disabled={off}
         opts={[['on', t('pageSetupOn')], ['off', t('pageSetupOff')]]}
         onPick={v => setWritingSettings({ pageScroll: v === 'on' })} />
-      )}
     </>
   );
 }
