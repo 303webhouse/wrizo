@@ -92,7 +92,9 @@ await withHarness(async (app) => {
       !!tip && tip.word === word && tip.beside && tip.inside && tip.whole && tip.onTop && tip.top + tip.height / 2 >= shelf.top && tip.top + tip.height / 2 <= shelf.bottom && gone === null, { tip, gone, word, shelf });
 
     // keyboard: stand on one door and Tab to the next
-    await app.evalJs(`document.querySelector(${JSON.stringify(door('reorg-docs'))})?.focus(); null`);
+    // PARKED (Nick, Dec 4: the rail reads Projects, Pages, Boards; Fable, 7:42 pm - the keyboard follows the new order). The line, verbatim:
+    //  await app.evalJs(`document.querySelector(${JSON.stringify(door('reorg-docs'))})?.focus(); null`);
+    await app.evalJs(`document.querySelector(${JSON.stringify(door('reorg-projects'))})?.focus(); null`);
     await tab(app); await sleep(350);
     const focused = await app.evalJs("document.activeElement?.getAttribute('data-category') ?? null");
     const ktip = await app.evalJs(TIP);
@@ -100,7 +102,9 @@ await withHarness(async (app) => {
     const kgone = await app.evalJs(TIP);
     const kword = off?.items.find((i) => i.id === focused)?.word;
     ok(`R4 [${name}]: keyboard focus brings the name out beside the rail too; leaving takes it back`,
-      focused === 'reorg-projects' && !!ktip && ktip.word === kword && ktip.beside && ktip.onTop && kgone === null, { focused, ktip, kgone, kword });
+      // PARKED (Nick, Dec 4: the rail reads Projects, Pages, Boards; Fable, 7:42 pm - the keyboard follows the new order). The line, verbatim:
+      //  focused === 'reorg-projects' && !!ktip && ktip.word === kword && ktip.beside && ktip.onTop && kgone === null, { focused, ktip, kgone, kword });
+      focused === 'reorg-docs' && !!ktip && ktip.word === kword && ktip.beside && ktip.onTop && kgone === null, { focused, ktip, kgone, kword });
 
     const fact = await app.evalJs(FACT);
     await open(app, theme, null);

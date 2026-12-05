@@ -285,10 +285,10 @@ function WaitingList({ t, notes }: { t: T; notes: WaitingNote[] }): ReactNode {
   );
 }
 
-// ---- Library: Find, then Docs · Projects · Unfiled ----
+// ---- Library: Find, then Projects · Pages · Shelf, in the desk rail's order (Nick, Dec 4) ----
 function Library({ t, words, tab }: { t: T; words: Words; tab: Tab }): ReactNode {
   const [q, setQ] = useState('');
-  const tabs: Array<[Tab, DeskTermId]> = [['docs', 'mobileDocs'], ['projects', 'mobileProjects'], ['unfiled', 'mobileUnfiled']];
+  const tabs: Array<[Tab, DeskTermId]> = [['projects', 'mobileProjects'], ['docs', 'mobileDocs'], ['unfiled', 'mobileUnfiled']];
   return (
     <>
       <Head t={t} title={t('mobileLibrary')} back={false}>

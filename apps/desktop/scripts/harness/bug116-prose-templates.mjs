@@ -80,8 +80,12 @@ const menuItems = async (app) => {
 };
 const openFold = async (app) => {
   const items = await menuItems(app);
-  if (!items.includes('templates')) return null;
-  if (!(await app.evalJs("!!document.querySelector('[data-doc-sub=\"templates\"]')"))) await press(app, '[data-doc-menu] [data-doc-menu-item="templates"]');
+  // SUPERSEDED (Fable, Dec 4, 5:41 pm: the last old names read Presets, Guide and Card): the line as it stood, verbatim:
+  // if (!items.includes('templates')) return null;
+  if (!items.includes('presets')) return null;
+  // SUPERSEDED (Fable, Dec 4, 5:41 pm: the last old names read Presets, Guide and Card): the line as it stood, verbatim:
+  // if (!(await app.evalJs("!!document.querySelector('[data-doc-sub=\"templates\"]')"))) await press(app, '[data-doc-menu] [data-doc-menu-item="templates"]');
+  if (!(await app.evalJs("!!document.querySelector('[data-doc-sub=\"templates\"]')"))) await press(app, '[data-doc-menu] [data-doc-menu-item="presets"]');
   return app.evalJs(`[...document.querySelectorAll('[data-doc-sub="templates"] [data-template]')].map((b) => { const r = b.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { key: b.getAttribute('data-template'), word: (b.textContent || '').trim(), pressed: b.getAttribute('aria-pressed'), hit: !!t && (t === b || b.contains(t)) }; })`);
 };
 const RECTS = `(() => Object.fromEntries([['column', '.mode-pagecol'], ['paper', '.mode-page'], ['editor', '.forward-only-editor']].map(([k, s]) => { const e = document.querySelector(s); if (!e) return [k, null]; const r = e.getBoundingClientRect(); return [k, [r.left, r.top, r.width, r.height].map((n) => Math.round(n * 10) / 10)]; })))()`;

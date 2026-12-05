@@ -86,7 +86,9 @@ await withHarness(async (app) => {
   await click('.wz-sliver-panel .wz-sheet-new[data-sheet="page"]', 1500);
   await studioRow('.wz-sheet-tools', 'lettering');
   const onSheet = await rows('.wz-sheet-tools');
-  const offered = await run(app, `return [...document.querySelectorAll(${JSON.stringify(body)} + ' .wz-ink-form')].map((e) => e.textContent.trim());`);
+  // PARKED - SUPERSEDED (Nick, Dec 4: icons before words; the choice is a picture that carries its name). The original, verbatim:
+  // const offered = await run(app, `return [...document.querySelectorAll(${JSON.stringify(body)} + ' .wz-ink-form')].map((e) => e.textContent.trim());`);
+  const offered = await run(app, `return [...document.querySelectorAll(${JSON.stringify(body)} + ' .wz-ink-form')].map((e) => e.getAttribute('aria-label'));`);
   // PARKED - SUPERSEDED (Fable, Dec 4, 11:12 am: lettering on a Board's own ink). The original, verbatim:
   // ok('H1 a Lettering row in an open Sheet, not on the Board', onSheet.join().includes('lettering') && !onBoard.includes('lettering') && offered.join() === 'Text,Speech,Thought,Caption,Sound,Label,Upright', { onSheet, onBoard, offered });
   ok('H1 [successor, Dec 4]: a Lettering row in an open Sheet, and on the Board too', onSheet.join().includes('lettering') && onBoard.includes('lettering') && offered.join() === 'Text,Speech,Thought,Caption,Sound,Label,Upright', { onSheet, onBoard, offered });
