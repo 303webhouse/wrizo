@@ -12,7 +12,7 @@ const SEED = `(() => { const W = window;
   W.wrizoCreateJournalPage({ id: 'ic-note', text: 'A note about the flood.', createdAt: '2026-04-03T00:00:00.000Z', source: 'page', origin: 'journal' });
   W.wrizoCreateJournalPage({ id: 'ic-board', text: 'Wall', createdAt: '2026-04-04T00:00:00.000Z', source: 'page', origin: 'loose', pageType: 'board', boxes: [
     { id: 'c1', kind: 'text', x: .1, y: .08, w: .3, h: .12, z: 1, text: 'The flood' }, { id: 'c2', kind: 'text', x: .5, y: .2, w: .3, h: .12, z: 2, text: 'The ferry' }, { id: 's1', kind: 'ink', sheet: 'page', x: .08, y: .34, w: .18, h: .24, z: 3, strokes: [] }] });
-  W.wrizoCreateJournalPage({ id: 'ic-two', text: 'Chapter Two\nThe ferry did not come.', createdAt: '2026-04-05T00:00:00.000Z', source: 'page', origin: 'project', projectId: p.id, orderIndex: 1 });
+  W.wrizoCreateJournalPage({ id: 'ic-two', text: 'Chapter Two\\nThe ferry did not come.', createdAt: '2026-04-05T00:00:00.000Z', source: 'page', origin: 'project', projectId: p.id, orderIndex: 1 });
   W.wrizoFlushNow(); return true; })()`;
 
 /** What is in view: each control, its shown words, whether it holds a picture, its spoken name, and the classes above it. */
