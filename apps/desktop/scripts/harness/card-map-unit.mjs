@@ -1,0 +1,70 @@
+// PRESETS-B - THE MAP ON A PRESET'S CARD, BROWSERLESS (Fable, Dec 4, 6:26 pm: "a small map of the Cards the Preset lays out... true by construction. Keep it to one pure function with a unit"). decks/cardMap.ts is the function.
+//   M1 every deck: as many boxes as its deal has Cards, every one inside the 64 x 44 box
+//   M2 one scale both ways: each box keeps its Card's proportions, and the Cards keep their left-to-right and top-to-bottom order
+//   M3 a thread in the deal is a thread on the map, joining the two boxes' centres; no thread otherwise
+//   M4 the four Visual Presets: their Sheets, Cards and drawn lines are mapped inside the box (the Map's five lines among them)
+//   M5 pure: the input is left as it was, the same input gives the same map, nothing in gives nothing
+// Run: node scripts/harness/card-map-unit.mjs      (browserless; Actions, or a box turn)
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const DESKTOP = path.resolve(here, '..', '..');
+const require = createRequire(path.join(DESKTOP, 'package.json'));
+const { build } = createRequire(require.resolve('vite'))('esbuild');
+const checks = [];
+const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${typeof detail === 'string' ? detail : JSON.stringify(detail).slice(0, 900)}]` : ''}`); };
+
+let m = null;
+try {
+  const res = await build({ stdin: { contents: "export * from './src/decks/cardMap'; export { DECKS } from './src/decks/library'; export { VISUAL_PRESETS, visualArrival } from './src/decks/visual';", resolveDir: DESKTOP, loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'silent' });
+  m = await import('data:text/javascript;base64,' + Buffer.from(res.outputFiles[0].text).toString('base64'));
+} catch (e) {
+  console.log(`the module did not build: ${String(e.message).split('\n')[0]}`);
+}
+
+if (!m) {
+  for (const id of ['M1', 'M2', 'M3', 'M4', 'M5']) ok(`${id} (no decks/cardMap to read)`, false);
+} else {
+  const { cardMap, MAP_W, MAP_H, DECKS, VISUAL_PRESETS, visualArrival } = m;
+  const dealt = DECKS.map((d) => { const pages = d.questions.find((q) => q.kind === 'pages'); const cards = d.deal(pages ? { [pages.id]: 'a,b,c,d,e,f' } : {}); return { id: d.id, cards, map: cardMap(cards) }; });
+  const inside = ([x, y, w, h]) => x >= 0 && y >= 0 && w > 0 && h > 0 && x + w <= MAP_W + 0.02 && y + h <= MAP_H + 0.02;
+  const at = (v) => v >= 0 && v <= Math.max(MAP_W, MAP_H);
+
+  const off1 = dealt.filter((d) => !(d.cards.length > 0 && d.map.boxes.length === d.cards.length && d.map.boxes.every(inside))).map((d) => d.id);
+  ok('M1 every deck: a box for each Card, inside the 64 x 44 box', dealt.length >= 28 && off1.length === 0, { decks: dealt.length, off1 });
+
+  const kept = (d) => d.cards.every((c, i) => {
+    const [x, y, w, h] = d.map.boxes[i];
+    if (Math.abs(w / h - c.w / c.h) > 0.02 * (c.w / c.h)) return false;
+    return d.cards.every((o, j) => (!(c.x < o.x - 0.001) || x < d.map.boxes[j][0]) && (!(c.y < o.y - 0.001) || y < d.map.boxes[j][1]));
+  });
+  const off2 = dealt.filter((d) => !kept(d)).map((d) => d.id);
+  ok('M2 each box keeps its Card\'s proportions and the Cards keep their order', off2.length === 0, { off2 });
+
+  const links = (d) => d.cards.reduce((n, c) => n + (c.threadTo?.length ?? 0), 0);
+  const centres = (d) => d.map.boxes.map(([x, y, w, h]) => [x + w / 2, y + h / 2]);
+  const joins = (d) => d.map.threads.every(([x1, y1, x2, y2]) => [[x1, y1], [x2, y2]].every(([px, py]) => centres(d).some(([cx, cy]) => Math.abs(cx - px) < 0.05 && Math.abs(cy - py) < 0.05)));
+  const off3 = dealt.filter((d) => !(d.map.threads.length === links(d) && joins(d))).map((d) => d.id);
+  ok('M3 the deal\'s threads, and only those, join box centres', off3.length === 0 && dealt.some((d) => links(d) > 0), { off3 });
+
+  const visual = VISUAL_PRESETS.map((v) => { let n = 0; const made = visualArrival(v, Object.fromEntries(v.questions.map((q) => [q.id, q.options[0].id])), [], [], () => '', () => `u${n += 1}`); return { id: v.id, made, map: cardMap(made.boxes, made.strokes.map((s) => s.points)) }; });
+  const off4 = visual.filter((v) => !(v.map.boxes.length === v.made.boxes.length && v.map.lines.length === v.made.strokes.length && v.map.boxes.every(inside) && v.map.lines.every((l) => l.length > 1 && l.every(([x, y]) => at(x) && at(y))))).map((v) => v.id);
+  const lines = visual.find((v) => v.id === 'visual-map')?.map.lines.length;
+  ok('M4 the four Visual Presets map their Sheets, Cards and lines inside the box', visual.length === 4 && off4.length === 0 && lines === 5, { off4, lines });
+
+  const input = dealt[0].cards;
+  const was = JSON.stringify(input);
+  const again = JSON.stringify(cardMap(input)) === JSON.stringify(cardMap(input));
+  ok('M5 pure: the input as it was, the same map twice, nothing from nothing', JSON.stringify(input) === was && again && JSON.stringify(cardMap([])) === JSON.stringify({ boxes: [], threads: [], lines: [] }));
+
+  // for the report, not a check: which Presets' maps are the very same picture
+  const same = new Map();
+  for (const d of [...dealt, ...visual]) { const k = JSON.stringify(d.map); same.set(k, [...(same.get(k) ?? []), d.id]); }
+  console.log(`the same picture: ${JSON.stringify([...same.values()].filter((g) => g.length > 1))}`);
+}
+
+const bad = checks.filter((c) => !c.pass).length;
+console.log(`CARD-MAP VERIFY: ${bad ? 'FAIL' : 'PASS'} (${checks.length - bad}/${checks.length})`);
+process.exit(bad ? 1 : 0);
