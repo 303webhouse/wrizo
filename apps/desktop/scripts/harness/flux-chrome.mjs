@@ -6,6 +6,7 @@
 //          F5  the Track she is on: one orange line on its left, no box ring, no brass block
 //          F6  the open rail door: its left side is orange
 //          MUT-F2  the same reading with the old underline and brass block put back turns F2's test red
+// BREAK    F18 the rail's break before Journal (POLISH's .wz-rail-break) is a short crossbar on the beam, in the beam's own light, clear of the boxes above and below it, at 1366 x 768 and at 1536 x 706
 // FOOT     F7  the ... menu is the last box at the very bottom of the rail, and it opens inside the window
 // BEAMS    F8  the rail: boxes on one beam down its middle; the beam comes from under the logo and stops short of it
 //          F9  the top row: the Project, Doc and Track names and each writing mode are boxes joined by one beam
@@ -66,6 +67,13 @@ const ROW = `(() => { const t = document.querySelector('.reorg-top'); if (!t) re
   const bar = t.closest('.chrome-top').getBoundingClientRect();
   const bad = boxes.filter((b, i) => b.right > innerWidth + 0.5 || b.top < bar.top - 0.5 || b.bottom > bar.bottom + 0.5 || (i > 0 && b.left < boxes[i - 1].right - 0.5));
   return { n: boxes.length, bar: bar.height, bad, boxes: boxes.map((b) => [b.name, Math.round(b.left), Math.round(b.right)]) }; })()`;
+// the break: where it stands on the rail, its size and light, and its room between the box above and the box below
+const BREAK = `(() => { const rail = document.querySelector('[data-reorg-rail]'); const br = rail && rail.querySelector('.wz-rail-break'); if (!br) return null;
+  const probe = document.createElement('i'); probe.style.background = 'var(--f3-beam)'; rail.appendChild(probe); const beam = getComputedStyle(probe).backgroundColor; probe.remove();
+  const r = br.getBoundingClientRect(), rr = rail.getBoundingClientRect(); const boxes = [...rail.querySelectorAll('.wz-strip-item')].map((b) => b.getBoundingClientRect()).filter((b) => b.height > 0);
+  const above = Math.max(...boxes.filter((b) => b.bottom <= r.top + 0.5).map((b) => b.bottom)), below = Math.min(...boxes.filter((b) => b.top >= r.bottom - 0.5).map((b) => b.top));
+  return { w: r.width, h: r.height, off: r.left + r.width / 2 - (rr.left + rr.width / 2), bg: getComputedStyle(br).backgroundColor, beam, gapAbove: r.top - above, gapBelow: below - r.bottom, seen: getComputedStyle(br).visibility === 'visible' }; })()`;
+const crossbar = (b) => !!b && b.seen && b.h >= 1 && b.h <= 2 && b.w >= 14 && b.w <= 26 && Math.abs(b.off) <= 1 && b.bg === b.beam && b.gapAbove >= 1.5 && b.gapBelow >= 1.5;
 async function seed(app) {
   await app.emulateDpr(1, 1366, 768);
   await app.goto('/');
@@ -177,6 +185,13 @@ await withHarness(async (app) => {
   const fits = (f) => !!f && f.n >= 8 && f.bad.length === 0;
   ok('F16 at 1366 x 768 and at 1536 x 706 every rail box and the ... box stand whole, one under another', fits(fit768) && fits(fit706), { fit768, fit706 });
   ok('F17 at 1366 the boxes of the top row stand side by side inside the window and the bar, none over another', !!row && row.n >= 8 && row.bad.length === 0, row);
+  await app.emulateDpr(1, 1366, 768); await sleep(600);
+  const br768 = await app.evalJs(BREAK);
+  await app.emulateDpr(1, 1536, 706); await sleep(600);
+  const br706 = await app.evalJs(BREAK);
+  await app.emulateDpr(1, 1366, 768); await sleep(600);
+  ok("F18 the rail's break is a short crossbar on the beam, in its light, clear of the boxes, at 1366 x 768 and 1536 x 706", crossbar(br768) && crossbar(br706), { br768, br706 });
+  ok('MUT-F18 the plain line across the rail turns F18 red', !crossbar(br768 && { ...br768, w: 60 }) && !crossbar(br768 && { ...br768, bg: 'rgb(1, 2, 3)' }), br768);
 
   // ---- reduced motion ----
   await app.emulateMedia([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
