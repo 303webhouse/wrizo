@@ -1,0 +1,180 @@
+// nomad-splash4-live.mjs - NOMAD'S SPLASH "Braid" v4 AS HER FRONT DOOR (Fable's orders, Dec 5 3:07 pm; the drawing itself is held by nomad-s5b.mjs and nomad-s5b-live.mjs).
+//   H1  when the splash leaves, its drawing stays on the front door in the same box, in place of the plain front door
+//   H2  Write and Sign in can be seen and reached by a real pointer, and are tall enough to press
+//   H3  a door wears no colour of its own until the pointer is on it
+//   H4  pressing Write opens a new page
+//   H5  pressing Sign in opens the sign-in panel, the finished picture behind it with no doors
+//   H6  Tab reaches Write, then Sign in; the door with the keyboard shows it; Enter presses it
+//   H7  a key during the splash goes straight to the finished front door
+//   H8  Enter during the splash writes
+//   H9  by day the doors wear the day's inks
+//   H10 reduced motion: the finished front door
+//   H11 another theme, and a device that never asked for Nomad, keep their own front door
+//   H12 over a page the splash draws no doors
+// Run: node scripts/harness/nomad-splash4-live.mjs   (from apps/desktop, dist-web built; a box turn on the box, or the harness job on Actions)
+import { withHarness } from '../runtime-verify.mjs';
+
+process.env.WS_FLOURISH = '1';   // the moving splash is a flourish; the driver pins flourishes off unless a file asks
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const checks = [];
+const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });
+const TOTAL = 12;
+
+const FRONT = `(() => {
+  const front = document.querySelector('.wz-arrival .nomad-front'); const art = front && front.querySelector('.wz-nomad-splash');
+  const box = (e) => { if (!e) return null; const r = e.getBoundingClientRect(); return { l: Math.round(r.left), t: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) }; };
+  const seen = (e) => { if (!e) return false; const s = getComputedStyle(e); const r = e.getBoundingClientRect(); return s.visibility !== 'hidden' && s.display !== 'none' && r.width > 0 && r.height > 0; };
+  const doors = art ? [...art.querySelectorAll('[data-nomad-door]')].map((d) => {
+    const r = d.querySelector('.hit').getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; const top = document.elementFromPoint(x, y);
+    const g = getComputedStyle(d.querySelector('.dg')), t = getComputedStyle(d.querySelector('text'));
+    return { id: d.getAttribute('data-nomad-door'), word: d.querySelector('text').textContent.replace(/\\u00a0/g, ' '), x: Math.round(x), y: Math.round(y), h: Math.round(r.height), reached: !!top && d.contains(top),
+      ink: g.stroke, word_ink: t.fill, shown: Number(g.opacity), tab: d.getAttribute('tabindex'), focused: document.activeElement === d };
+  }) : [];
+  return { theme: document.documentElement.getAttribute('data-theme'), room: document.documentElement.getAttribute('data-nomad-room'), splash: !!document.querySelector('.wz-splash'), front: seen(front), art: box(art), doors,
+    plain: seen(document.querySelector('.wz-arrival .wz-hero')), write: seen(document.querySelector('.wz-arrival .wz-arrival-write')), hash: location.hash };
+})()`;
+
+await withHarness(async (app) => {
+  const ev = (js) => app.evalJs(js);
+  const soft = async (expr, timeout = 15000) => { try { await app.waitFor(expr, { label: expr.slice(0, 60), timeout }); return true; } catch { return false; } };
+  const part = async (name, fn) => { try { await fn(); } catch (e) { ok(`${name}: threw`, false, String((e && e.message) || e).slice(0, 220)); } };
+  const motion = (reduced) => app.cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: reduced ? 'reduce' : 'no-preference' }] });
+
+  // a fresh device wearing a theme, its room chosen, then a load whose splash is watched
+  const load = async ({ theme = 'nomad', room = 'dark', gate = true, reduced = false, hash = '#/' } = {}) => {
+    await app.emulateDpr(1, 1366, 768);
+    await motion(reduced);
+    await app.goto('/');
+    await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-theme','${theme}'); history.replaceState(null,'','/?nomad=${gate ? 1 : 0}#/')`);
+    await app.reload();
+    await soft("!document.querySelector('.wz-splash')", 20000);
+    await ev(`document.documentElement.setAttribute('data-room','${room}')`);
+    await sleep(1800);
+    await ev(`history.replaceState(null,'','/?nomad=${gate ? 1 : 0}${hash}')`);
+    await app.reload();
+  };
+  const arrive = async (opts) => {
+    await load(opts);
+    await soft("!document.querySelector('.wz-splash') && !!document.querySelector('.wz-arrival')", 20000);
+    await soft("!!document.querySelector('.nomad-front [data-nomad-door][tabindex=\"0\"]')", 8000);
+    await sleep(500);
+    return ev(FRONT);
+  };
+  const press = async (x, y) => { await app.mouseMove(x, y); await app.mouseDown(x, y); await sleep(60); await app.mouseUp(x, y); };
+  const writing = () => soft("!!document.querySelector('.forward-only-editor') && /^#\\/page\\//.test(location.hash)", 10000);
+
+  await part('H1', async () => {
+    await load({});
+    if (!(await soft("!!document.querySelector('.wz-splash .wz-nomad-splash')", 8000))) throw new Error('no Nomad splash appeared');
+    await sleep(600);
+    const during = await ev("(() => { const r = document.querySelector('.wz-splash .wz-nomad-splash').getBoundingClientRect(); return { l: Math.round(r.left), t: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) }; })()");
+    await soft("!document.querySelector('.wz-splash')", 12000);
+    await sleep(600);
+    const f = await ev(FRONT);
+    const same = !!f.art && ['l', 't', 'w', 'h'].every((k) => Math.abs(f.art[k] - during[k]) <= 1);
+    ok('H1 the splash\'s drawing stays on the front door in the same box, in place of the plain one', f.theme === 'nomad' && f.front && same && !f.plain, JSON.stringify({ during, after: f.art, front: f.front, plain: f.plain, theme: f.theme }));
+  });
+
+  let night = null;
+  await part('H2-H3', async () => {
+    night = await arrive({});
+    const d = night.doors;
+    ok('H2 Write and Sign in can be seen and reached by a real pointer', d.length === 2 && d.map((x) => x.word).join('|') === 'Write|Sign in' && d.every((x) => x.reached && x.h >= 24 && x.shown === 1), JSON.stringify(d));
+    await app.mouseMove(d[0].x, d[0].y); await sleep(200);
+    const over = (await ev(FRONT)).doors;
+    const rest = 'rgb(201, 169, 138)', hi = 'rgb(243, 231, 214)';
+    ok('H3 a door wears no colour of its own until the pointer is on it', night.room === 'dark' && d.every((x) => x.ink === rest && x.word_ink === rest) && over[0].ink === hi && over[0].word_ink === hi && over[1].ink === rest,
+      JSON.stringify({ rest: d.map((x) => x.ink), over: over.map((x) => x.ink) }));
+  });
+
+  await part('H4', async () => {
+    const f = await arrive({});
+    if (!f.doors.length) throw new Error('no doors');
+    await press(f.doors[0].x, f.doors[0].y);
+    const went = await writing();
+    ok('H4 pressing Write opens a new page', went, JSON.stringify(await ev('location.hash')));
+  });
+
+  await part('H5', async () => {
+    const f = await arrive({});
+    if (f.doors.length < 2) throw new Error('no doors');
+    await press(f.doors[1].x, f.doors[1].y);
+    const open = await soft("!!document.querySelector('.wz-popout[data-popout=\"signin\"]')", 8000);
+    await sleep(700);
+    const behind = await ev("(() => { const a = document.querySelector('.nomad-behind .wz-nomad-splash'); const h = document.querySelector('.wz-arrival .wz-hero'); return { art: !!a && a.getBoundingClientRect().width > 300, doors: a ? a.querySelectorAll('[data-nomad-door]').length : -1, hero: h ? getComputedStyle(h).visibility : 'none' }; })()");
+    ok('H5 pressing Sign in opens the sign-in panel, the finished picture behind it with no doors', open && behind.art && behind.doors === 0 && behind.hero === 'hidden', JSON.stringify({ open, behind }));
+  });
+
+  await part('H6', async () => {
+    await arrive({});
+    const at = () => ev("document.activeElement && document.activeElement.getAttribute('data-nomad-door')");
+    let first = null;
+    for (let i = 0; i < 6 && !first; i += 1) { await app.key('Tab'); await sleep(80); first = await at(); }
+    const onFirst = await ev(FRONT);
+    await app.key('Tab'); await sleep(80);
+    const second = await at();
+    await app.key('Tab', { shift: true }); await sleep(80);
+    await app.key('Enter');
+    const went = await writing();
+    ok('H6 Tab reaches Write then Sign in, the door with the keyboard shows it, and Enter presses it',
+      first === 'write' && second === 'signin' && onFirst.doors[0].ink === 'rgb(243, 231, 214)' && onFirst.doors[1].ink === 'rgb(201, 169, 138)' && went, JSON.stringify({ first, second, inks: onFirst.doors.map((x) => x.ink), went }));
+  });
+
+  await part('H7', async () => {
+    await load({});
+    if (!(await soft("!!document.querySelector('.wz-splash .wz-nomad-splash')", 8000))) throw new Error('no Nomad splash appeared');
+    await sleep(300);
+    await app.key('Escape');
+    const gone = await soft("!document.querySelector('.wz-splash')", 1200);
+    await sleep(600);
+    const f = await ev(FRONT);
+    ok('H7 a key during the splash goes straight to the finished front door', gone && f.front && f.doors.length === 2 && f.doors.every((x) => x.shown === 1 && x.reached) && f.hash.replace('#', '') === '/', JSON.stringify({ gone, front: f.front, doors: f.doors.map((x) => [x.id, x.shown, x.reached]), hash: f.hash }));
+  });
+
+  await part('H8', async () => {
+    await load({});
+    if (!(await soft("!!document.querySelector('.wz-splash .wz-nomad-splash')", 8000))) throw new Error('no Nomad splash appeared');
+    await sleep(700);   // the session has answered
+    await app.key('Enter');
+    const went = await writing();
+    ok('H8 Enter during the splash writes', went && !(await ev("!!document.querySelector('.wz-splash')")), JSON.stringify(await ev('location.hash')));
+  });
+
+  await part('H9', async () => {
+    const f = await arrive({ room: 'light' });
+    if (!f.doors.length) throw new Error('no doors');
+    await app.mouseMove(f.doors[0].x, f.doors[0].y); await sleep(200);
+    const over = (await ev(FRONT)).doors;
+    const ground = await ev("getComputedStyle(document.querySelector('.nomad-front')).backgroundColor");
+    ok('H9 by day the doors wear the day\'s inks on the day ground', f.room === 'light' && ground === 'rgb(245, 244, 230)' && f.doors.every((x) => x.ink === 'rgb(94, 101, 67)') && over[0].ink === 'rgb(47, 52, 32)',
+      JSON.stringify({ room: f.room, ground, rest: f.doors.map((x) => x.ink), over: over[0] && over[0].ink }));
+  });
+
+  await part('H10', async () => {
+    const f = await arrive({ reduced: true });
+    const still = await ev("!!document.querySelector('.nomad-front .wz-nomad-splash.still')");
+    ok('H10 reduced motion: the finished front door', f.front && still && f.doors.length === 2 && f.doors.every((x) => x.shown === 1), JSON.stringify({ front: f.front, still, doors: f.doors.length }));
+  });
+
+  await part('H11', async () => {
+    const other = async (opts) => { await load(opts); await soft("!document.querySelector('.wz-splash') && !!document.querySelector('.wz-arrival')", 20000); await sleep(900); return ev(FRONT); };
+    const machina = await other({ theme: 'machina' });
+    const ungated = await other({ gate: false });
+    ok('H11 another theme, and a device that never asked for Nomad, keep their own front door',
+      machina.theme === 'machina' && !machina.front && machina.write && ungated.theme !== 'nomad' && !ungated.front && !(await ev("!!document.querySelector('.wz-nomad-splash')")),
+      JSON.stringify({ machina: [machina.theme, machina.front, machina.write], ungated: [ungated.theme, ungated.front] }));
+  });
+
+  await part('H12', async () => {
+    await load({ hash: '#/journal' });
+    if (!(await soft("!!document.querySelector('.wz-splash .wz-nomad-splash')", 8000))) throw new Error('no Nomad splash appeared');
+    const n = await ev("document.querySelectorAll('.wz-splash [data-nomad-door]').length");
+    ok('H12 over a page the splash draws no doors', n === 0, String(n));
+  });
+  await motion(false);
+});
+
+for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.detail ? `  [${c.detail}]` : ''}`);
+const passed = checks.filter((c) => c.pass).length;
+console.log(passed === checks.length && checks.length === TOTAL ? 'NOMAD-SPLASH4-LIVE VERIFY: PASS (12 checks)' : `NOMAD-SPLASH4-LIVE VERIFY: FAIL (${checks.length - passed} of ${checks.length})`);
+process.exit(passed === checks.length && checks.length === TOTAL ? 0 : 1);
