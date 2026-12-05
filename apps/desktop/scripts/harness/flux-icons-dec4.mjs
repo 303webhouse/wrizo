@@ -59,10 +59,11 @@ await withHarness(async (app) => {
     await move(683, 600);
     const worn = await ev("document.documentElement.getAttribute('data-theme')");
     ok(`THEME the ${id} page wears ${theme}`, worn === theme, worn);
+    if (tone) { const toned = await ev("document.documentElement.getAttribute('data-page')"); ok(`TONE the ${id} page is in the ${tone} page tone its frame is named for`, toned === tone, toned); }
   };
 
   // ---- the Board's views ----
-  await open('flux', 'fi-board', VIEW);
+  await open('flux', 'fi-board', VIEW, 'dark');
   const rest = await ev(READ(VIEW));
   await shot('view-strip-dark');
   ok('VIEWS [Flux] Live, Sequence, Spine, Trace and Stack are icons with no word drawn, reachable and named', iconed(rest, NAMES), rest);
@@ -108,7 +109,7 @@ await withHarness(async (app) => {
     await sleep(300);
     return ev(READ(ACTS));
   };
-  const rows = await shelf('flux');
+  const rows = await shelf('flux', 'dark');
   await shot('shelf-row-dark');
   const WANT = rows.map((b) => b.name);
   ok('SHELF [Flux] a row\'s two acts are icons with no word drawn, reachable, named with the page\'s title', rows.length === 2 && iconed(rows, WANT) && WANT.every((n) => n.includes('A loose page')), rows);
