@@ -25,7 +25,7 @@ const themesPanel = async (app) => { await press(app, ".wz-strip-item[data-categ
 const panel = async (app, ctx, room, name) => {
   await page(app, ctx, room);
   await themesPanel(app);
-  const room3 = '.wz-theme-picker-field [aria-label="Automatic"], .wz-theme-picker-field [aria-label="By the clock"]';
+  const room3 = '.wz-theme-picker-field [aria-label="Automatic"]';
   await rest(app, (await app.evalJs(`!!document.querySelector(${JSON.stringify(room3)})`)) ? room3 : '.wz-theme-picker-field [aria-label="Dark"]');
   await say(app, name);
 };

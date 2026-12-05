@@ -4,9 +4,9 @@ import { ToneSeg, SUN_ICON, MOON_ICON, CLOCK_ICON } from '../components/settings
 
 // ARBOR v2 MOCKUP r17 (Fable, Nov 2: "Room control: put it right beside Page in the Themes menu (both mockups; it can stay in Mood too). Nick
 // couldn't find 'light mode'"). The same in-session choice as the Mood menu's Room row: it writes data-room on <html> (light = Day, dark =
-// Night, absent = By the clock), which mount.tsx's own observer turns into the room; it re-reads that attribute, so the two rows always agree.
+// Night, absent = Automatic, the clock's), which mount.tsx's own observer turns into the room; it re-reads that attribute, so the two rows always agree.
 // Arbor's words (the Wrizors' note, Nov 2, md5 a17aae25, gated by Fable): "Room: Light · Dark · By the clock", directly under Page; the row
-// leaves the Mood menu. Nothing is stored.
+// leaves the Mood menu. Nothing is stored. Since Dec 4 the three are a sun, a moon and a clock, and the clock is named "Automatic" as in Machina (Fable).
 export function ArborThemeRoomRow() {
   const root = document.documentElement;
   const [, tick] = useState(0);
@@ -25,7 +25,7 @@ export function ArborThemeRoomRow() {
       <div className="mode-crow arbor2-theme-room">
         <span>Room</span>
         <span className="arbor2-theme-room-right">
-          <ToneSeg value={value} opts={[['day', 'Light', SUN_ICON], ['night', 'Dark', MOON_ICON], ['clock', 'By the clock', CLOCK_ICON]]} onPick={(v) => pick(v as Choice)} />
+          <ToneSeg value={value} opts={[['day', 'Light', SUN_ICON], ['night', 'Dark', MOON_ICON], ['clock', 'Automatic', CLOCK_ICON]]} onPick={(v) => pick(v as Choice)} />
           <button type="button" className="arbor2-room-help" title={ROOM_HELP} aria-label={ROOM_HELP} aria-expanded={help} onClick={() => setHelp((h) => !h)}>?</button>
         </span>
       </div>
