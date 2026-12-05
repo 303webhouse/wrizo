@@ -150,7 +150,9 @@ await withHarness(async (app) => {
   const g1 = await ev(GLOWROW);
   ok("G7 Pink: the root, the page's edge and the saved pick are pink, held 4.6:1 on the glass", upper(g1.glow) === '#FF3E9E' && nearRgb(rgb(g1.edge), PINK_EDGE) && g1.saved === '#FF3E9E' && g1.name === 'Pink' && g1.pressed === 1 && g1.mark && g1.rail !== null && (rgb(g1.rail) || []).join() === '255,62,158' && ratioHex(g1.glow, ROOM) >= 4.6 && ratioHex(g1.deep, LIGHT) >= 3, g1);
   // G7c: with the Page row on Dark the page's edge is the pink itself
-  const toneBtn = (word) => ev(`[...document.querySelectorAll('.wz-theme-picker-field button')].find((b) => b.textContent.trim() === ${J(word)})?.click()`);
+  // PARKED - SUPERSEDED (Nick, Dec 4: icons before words; the tone is a picture that carries its name). The original, verbatim:
+  // const toneBtn = (word) => ev(`[...document.querySelectorAll('.wz-theme-picker-field button')].find((b) => b.textContent.trim() === ${J(word)})?.click()`);
+  const toneBtn = (word) => ev(`[...document.querySelectorAll('.wz-theme-picker-field button')].find((b) => b.getAttribute('aria-label') === ${J(word)})?.click()`);
   await toneBtn('Dark'); await sleep(700);
   const gd = await ev(GLOWROW);
   ok("G7c Pink on the dark page: the page's edge is the pink itself", nearRgb(rgb(gd.edge), [255, 62, 158], 2), gd.edge);
