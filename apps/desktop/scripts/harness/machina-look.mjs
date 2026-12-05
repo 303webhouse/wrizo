@@ -90,7 +90,9 @@ await withHarness(async (app) => {
   const clickText = (scope, text) => app.evalJs(`(() => { const b = [...document.querySelectorAll(${J(scope)})].find((x) => (x.textContent || '').trim() === ${J(text)}); if (!b) return false; b.click(); return true; })()`);
   const openThemes = async () => { await app.evalJs(`(() => { const it = document.querySelector(".wz-strip-item[data-category='theme']"); if (it) it.click(); return !!it; })()`); return waitSoft(app, "!!document.querySelector('.wz-theme-picker')", { label: 'themes', timeout: 5000 }); };
   const closeThemes = async () => { await app.key('Escape'); await sleep(400); if (await app.evalJs("!!document.querySelector('.wz-theme-picker')")) { await app.evalJs(`(() => { const it = document.querySelector(".wz-strip-item[data-category='theme']"); if (it) it.click(); return true; })()`); await sleep(400); } };
-  const pickRoom = async (word) => { const did = await clickText('.machina2-theme-room button', word); await sleep(500); return did; };
+  // PARKED - SUPERSEDED (Nick, Dec 4: icons before words; the tone is a picture that carries its name). The original, verbatim:
+  // const pickRoom = async (word) => { const did = await clickText('.machina2-theme-room button', word); await sleep(500); return did; };
+  const pickRoom = async (word) => { const did = await app.evalJs(`(() => { const b = document.querySelector('.machina2-theme-room button[aria-label="${word}"]'); if (!b) return false; b.click(); return true; })()`); await sleep(500); return did; };
 
   // ---- L1-L4 ----
   const l1 = await visit('machina', '');
@@ -224,14 +226,18 @@ await withHarness(async (app) => {
   // ---- L8 L9 L13 the room, the bars, the page ----
   const r0 = await app.evalJs(RECT);
   const themes = await openThemes();
+  // PARKED - SUPERSEDED (Nick, Dec 4: icons before words; the tone is a picture that carries its name). The original, verbatim:
+  // return { words: [...rr.querySelectorAll('.mode-seg button')].map((b) => (b.textContent || '').trim()), label: (rr.firstElementChild && rr.firstElementChild.textContent || '').trim(), prev: prev ? (prev.textContent || '').trim().slice(0, 12) : null, help: !!rr.querySelector('.machina2-room-help') }; })()`);
   const row = await app.evalJs(`(() => { const rr = document.querySelector('.wz-theme-picker .machina2-theme-room'); if (!rr) return null; const prev = rr.previousElementSibling;
-    return { words: [...rr.querySelectorAll('.mode-seg button')].map((b) => (b.textContent || '').trim()), label: (rr.firstElementChild && rr.firstElementChild.textContent || '').trim(), prev: prev ? (prev.textContent || '').trim().slice(0, 12) : null, help: !!rr.querySelector('.machina2-room-help') }; })()`);
+    return { words: [...rr.querySelectorAll('.mode-seg button')].map((b) => b.getAttribute('aria-label')), label: (rr.firstElementChild && rr.firstElementChild.textContent || '').trim(), prev: prev ? (prev.textContent || '').trim().slice(0, 12) : null, help: !!rr.querySelector('.machina2-room-help') }; })()`);
   const rows = {};
   for (const [word, want] of [['Light', 'light'], ['Dark', 'dark']]) {
     const did = await pickRoom(word);
     for (const tone of ['Light', 'Dark']) {
+      // PARKED - SUPERSEDED (Nick, Dec 4: icons before words; the tone is a picture that carries its name). The original, verbatim:
+      // const b = rowP && [...rowP.querySelectorAll('button')].find((x) => (x.textContent || '').trim() === ${J(tone)}); if (b) b.click(); return !!b; })()`); await sleep(500);
       await app.evalJs(`(() => { const rowP = [...document.querySelectorAll('.wz-theme-picker .mode-crow, .wz-theme-picker .wz-theme-picker-field > *')].find((x) => /^Page/.test((x.textContent || '').trim()) && !x.classList.contains('machina2-theme-room'));
-        const b = rowP && [...rowP.querySelectorAll('button')].find((x) => (x.textContent || '').trim() === ${J(tone)}); if (b) b.click(); return !!b; })()`); await sleep(500);
+        const b = rowP && [...rowP.querySelectorAll('button')].find((x) => x.getAttribute('aria-label') === ${J(tone)}); if (b) b.click(); return !!b; })()`); await sleep(500);
       rows[`${want}/${tone.toLowerCase()}`] = { did, ...(await app.evalJs(ROOM)) };
     }
   }
@@ -259,8 +265,10 @@ await withHarness(async (app) => {
   await visit('machina', '', "localStorage.setItem('wrizo-writing-settings', JSON.stringify({ typewriter: true }));");
   await openPage(TEXT, 'journal');
   await openThemes(); await pickRoom('Light');
+  // PARKED - SUPERSEDED (Nick, Dec 4: icons before words; the tone is a picture that carries its name). The original, verbatim:
+  // const b = rowP && [...rowP.querySelectorAll('button')].find((x) => (x.textContent || '').trim() === 'Dark'); if (b) b.click(); return !!b; })()`); await sleep(400);
   await app.evalJs(`(() => { const rowP = [...document.querySelectorAll('.wz-theme-picker .mode-crow, .wz-theme-picker .wz-theme-picker-field > *')].find((x) => /^Page/.test((x.textContent || '').trim()) && !x.classList.contains('machina2-theme-room'));
-    const b = rowP && [...rowP.querySelectorAll('button')].find((x) => (x.textContent || '').trim() === 'Dark'); if (b) b.click(); return !!b; })()`); await sleep(400);
+    const b = rowP && [...rowP.querySelectorAll('button')].find((x) => x.getAttribute('aria-label') === 'Dark'); if (b) b.click(); return !!b; })()`); await sleep(400);
   await closeThemes(); await sleep(1000);
   const s14 = await app.evalJs(`(() => { const col = document.querySelector(".mode-pagecol[data-zoom='true']"), page = col && col.querySelector('.mode-page'), sh = document.querySelector('.machina2-sheet');
     const r = document.documentElement; if (!col || !page) return { zoom: !!col, room: r.getAttribute('data-machina2-room') };

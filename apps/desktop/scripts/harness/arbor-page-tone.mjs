@@ -34,6 +34,9 @@ const press = async (app, sel) => {
 // (the paper as drawn: the first layer from the editor outwards that paints an opaque background - the page's layers differ by mode)
 // (driver fix, Nov 18: the first run's '.desk-frame-stage .mode-page .forward-only-editor' matched nothing - bg null in all cells; the paper is
 // .mode-page's own var(--paper) (12-studio-chrome.css), so the walk starts there)
+// PARKED - SUPERSEDED (Nick, Dec 4: icons before words; the tone is a picture that carries its name). The original, verbatim:
+// const darkOffered = panel ? [...panel.querySelectorAll('button')].some((b) => (b.textContent || '').trim() === 'Dark' && !b.closest('.arbor2-theme-room')) : null;
+// const pressedTone = panel ? ([...panel.querySelectorAll('button')].filter((b) => !b.closest('.arbor2-theme-room') && /^(Light|Dark)$/.test((b.textContent || '').trim()) && (b.getAttribute('aria-pressed') === 'true' || b.classList.contains('on'))).map((b) => b.textContent.trim())[0] || null) : null;
 const READ = `(() => { const r = document.documentElement; let pg = document.querySelector('.mode-page'), bg = null;
   for (let e = pg; e && e !== document.body; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor; const a = /rgba\\([^)]*,\\s*([\\d.]+)\\)/.exec(c); if (c && c !== 'transparent' && !(a && Number(a[1]) < 0.9)) { bg = c; break; } }
   const m = bg && /rgba?\\(([\\d.]+),\\s*([\\d.]+),\\s*([\\d.]+)/.exec(bg);
@@ -41,8 +44,8 @@ const READ = `(() => { const r = document.documentElement; let pg = document.que
   let saved = null; try { saved = JSON.parse(localStorage.getItem('wrizo-theme-prefs') || 'null'); } catch {}
   const panel = document.querySelector('.wz-theme-picker'); const rows = panel ? [...panel.querySelectorAll('.mode-seg, [role=group]')].map((g) => (g.closest('.mode-crow, .mode-row, div') || g).textContent.replace(/\\s+/g, ' ').trim()) : null;
   const pageRow = panel ? [...panel.querySelectorAll('*')].filter((e) => e.children.length === 0 && /^Page$/.test((e.textContent || '').trim())).length : null;
-  const darkOffered = panel ? [...panel.querySelectorAll('button')].some((b) => (b.textContent || '').trim() === 'Dark' && !b.closest('.arbor2-theme-room')) : null;
-  const pressedTone = panel ? ([...panel.querySelectorAll('button')].filter((b) => !b.closest('.arbor2-theme-room') && /^(Light|Dark)$/.test((b.textContent || '').trim()) && (b.getAttribute('aria-pressed') === 'true' || b.classList.contains('on'))).map((b) => b.textContent.trim())[0] || null) : null;
+  const darkOffered = panel ? [...panel.querySelectorAll('button')].some((b) => (b.getAttribute('aria-label') || '') === 'Dark' && !b.closest('.arbor2-theme-room')) : null;
+  const pressedTone = panel ? ([...panel.querySelectorAll('button')].filter((b) => !b.closest('.arbor2-theme-room') && /^(Light|Dark)$/.test((b.getAttribute('aria-label') || '')) && (b.getAttribute('aria-pressed') === 'true' || b.classList.contains('on'))).map((b) => b.getAttribute('aria-label'))[0] || null) : null;
   return { arbor: r.getAttribute('data-arbor2'), theme: r.getAttribute('data-theme'), room: r.getAttribute('data-arbor2-room'), dataPage: r.getAttribute('data-page'), bg, lum,
     drawn: lum == null ? null : lum > 0.5 ? 'light' : lum < 0.25 ? 'dark' : 'mid', saved: saved && saved.page, savedKeys: saved ? Object.keys(saved).sort() : null, panel: !!panel, pageRow, darkOffered, pressedTone, rows }; })()`;
 const RAIL = "(() => { const t = document.querySelector(\".wz-strip-item[data-category='theme']\"); return t ? (t.textContent || '').replace(/\\s+/g, ' ').trim() : null; })()";

@@ -242,7 +242,9 @@ await withHarness(async (app) => {
     ok('O2: by day: Arbor cream with olive-dark lettering; Machina light; Flux still dark', day.a.tone === 'light' && day.a.lum > 0.7 && day.a.wm === 'rgb(51, 64, 31)' && day.m.tone === 'light' && day.m.lum > 0.7 && day.f.lum < 0.06, day);
     await open({ theme: 'machina', room: 'light' });
     const light = await vt("tone('machina')");
-    await ev("[...document.querySelectorAll('.wz-theme-picker-field .mode-seg button')].find((b) => b.textContent.trim() === 'Dark')?.click(); true");
+    // PARKED - SUPERSEDED (Nick, Dec 4: icons before words; the tone is a picture that carries its name). The original, verbatim:
+    // await ev("[...document.querySelectorAll('.wz-theme-picker-field .mode-seg button')].find((b) => b.textContent.trim() === 'Dark')?.click(); true");
+    await ev("[...document.querySelectorAll('.wz-theme-picker-field .mode-seg button')].find((b) => b.getAttribute('aria-label') === 'Dark')?.click(); true");
     await sleep(500);
     const dark = await vt("tone('machina')");
     ok('O3: Machina’s tile is light by day, and dark as soon as she picks a dark page', light.tone === 'light' && light.lum > 0.7 && dark.tone === 'dark' && dark.lum < 0.06, { light, dark });

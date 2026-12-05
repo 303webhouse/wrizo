@@ -93,7 +93,9 @@ await withHarness(async (app) => {
 
     ok(`${t.name} P3: the first Page swatch is today's own page, the colour on the screen`, near(p.dot0, p.bg), { dot: p.dot0, page: p.bg });
     if (t.id === 'flux') {
-      const row = async (word) => { await ev(`[...document.querySelectorAll('.wz-theme-picker-field button')].find((b) => b.textContent.trim() === ${J(word)})?.click()`); await sleep(600); return S(); };
+      // PARKED - SUPERSEDED (Nick, Dec 4: icons before words; the tone is a picture that carries its name). The original, verbatim:
+      // const row = async (word) => { await ev(`[...document.querySelectorAll('.wz-theme-picker-field button')].find((b) => b.textContent.trim() === ${J(word)})?.click()`); await sleep(600); return S(); };
+      const row = async (word) => { await ev(`[...document.querySelectorAll('.wz-theme-picker-field button')].find((b) => b.getAttribute('aria-label') === ${J(word)})?.click()`); await sleep(600); return S(); };
       const d = await row('Dark');
       ok('Flux P4: with the Page row on Dark the first swatch is Navy, the colour on the screen', d.names.page === 'Navy' && near(d.dot0, d.bg) && d.tone === 'dark', { name: d.names.page, dot: d.dot0, page: d.bg });
       await row('Light');

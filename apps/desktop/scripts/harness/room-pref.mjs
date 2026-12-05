@@ -46,7 +46,9 @@ await withHarness(async (app) => {
       await app.evalJs("(() => { const it = document.querySelector(\".wz-strip-item[data-category='theme']\"); if (it) it.click(); return !!it; })()");
       await waitSoft(app, "!!document.querySelector('.wz-theme-picker .arbor2-theme-room')", { label: 'the Room row', timeout: 6000 });
     }
-    const did = await app.evalJs(`(() => { const b = [...document.querySelectorAll('.wz-theme-picker .arbor2-theme-room .mode-seg button')].find((x) => (x.textContent || '').trim() === ${J(word)}); if (!b) return false; b.click(); return true; })()`);
+    // PARKED - SUPERSEDED (Nick, Dec 4: icons before words; the tone is a picture that carries its name). The original, verbatim:
+    // const did = await app.evalJs(`(() => { const b = [...document.querySelectorAll('.wz-theme-picker .arbor2-theme-room .mode-seg button')].find((x) => (x.textContent || '').trim() === ${J(word)}); if (!b) return false; b.click(); return true; })()`);
+    const did = await app.evalJs(`(() => { const b = [...document.querySelectorAll('.wz-theme-picker .arbor2-theme-room .mode-seg button')].find((x) => x.getAttribute('aria-label') === ${J(word)}); if (!b) return false; b.click(); return true; })()`);
     await sleep(600);
     return did;
   };
