@@ -38,6 +38,8 @@ export const FIRST_PULL_CAP_MS = 3000;
 // A just-registered account is EMPTY BY DEFINITION - it did not exist a moment ago - so there is nothing to pull that could change
 // the answer, and nothing to wait for. Remembered per account id for the session, and dropped when the ritual completes.
 export function markRegistered(userId: string): void {
+  // her first run was done on this device before the account, and the writing is still here (a sign-out wipes it): the new account does not ask for the 100 words again
+  if (current && accountHasWork()) return;
   justRegisteredFor = userId;
   setFirstRunComplete(false);
 }
