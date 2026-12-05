@@ -746,6 +746,19 @@ export function BoardEditor({ id }: { id: string }) {
     boxesRef.current = next;
   };
 
+  // A CARD SHE COPIES ONTO THIS BOARD from another's card list shows at once and stays: the same shape as the placed Page above.
+  useEffect(() => {
+    const onCopied = (e: Event) => {
+      const { boardId, box } = (e as CustomEvent<{ boardId: string; box: Box }>).detail;
+      if (boardId !== id || boxesRef.current.some(b => b.id === box.id)) return;
+      const next = [...boxesRef.current, box];
+      setBoxes(next);
+      boxesRef.current = next;
+    };
+    document.addEventListener('wz-card-copied', onCopied);
+    return () => document.removeEventListener('wz-card-copied', onCopied);
+  }, [id]);
+
   // B3 S3 — door 2's own click: opt-in, only ever reached by the writer's
   // own click on the sliver's "From a deck…" row (see sliverContent below —
   // absent whole on a system Board, the same law onAddCard/onAddPageCard/
