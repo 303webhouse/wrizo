@@ -216,7 +216,8 @@ await withHarness(async (app) => {
   // PARKED (PRESETS-B, Dec 4: the Boards tab's Presets are the Board's own doors and cards (Fable, Dec 4, 8:32 pm)). The former, verbatim:
   //>await click(".wz-sections-preset[data-preset='from-my-pages']");
   await q(openDoorFor('from-my-pages'));
-  await click(".wz-sections [data-deck-id='from-my-pages']");
+  await q("document.querySelector('.wz-sections [data-deck-id=from-my-pages]')?.scrollIntoView({ block: 'center' }); null"); await sleep(300);   // the pop-out is short: she scrolls to the card
+    await click(".wz-sections [data-deck-id='from-my-pages']");
   await waitSoft("!!document.querySelector('.deck-wizard-dialog')", { label: 'preset wizard', timeout: 6000 });
   // a preset-born board is a DECK (W1: home view Walk), so the deal would land in the Walk, where there is no .board-text to press (train #9's verdict, item 3). The fixture asks for TOOLS' own landing hint, `land=open`: the same address with it added, the wizard reopened.
   await q("location.hash = location.hash + (location.hash.includes('?') ? '&' : '?') + 'land=open'"); await sleep(900);

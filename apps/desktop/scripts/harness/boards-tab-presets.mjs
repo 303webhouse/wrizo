@@ -57,6 +57,8 @@ await withHarness(async (app) => {
     await wait("!!document.querySelector('.board-canvas')", 12000);
     await sleep(1400);
     await choose(room);
+    // a pop-out left over from the look before may be on its way out: wait, then open it only if it is not there
+    await sleep(700);
     if (!await run(app, `return !!document.querySelector('${POP}');`)) await press('.wz-strip [data-category="plan"]', 900);
     await wait(`!!document.querySelector('${POP}')`, 6000);
     await choose(room);
@@ -103,7 +105,7 @@ await withHarness(async (app) => {
     const paper = await cards();
     const s2 = await state();
     ok(`T2 [${tag}] a door opens its cards in place, one door at a time, the doors unmoved and the first card in view`,
-      dressed && same(s1.open, ['story']) && first && cardsGood(story, 11) && same(s2.open, ['paper']) && cardsGood(paper, 5) && same(s1.at, s0.at) && same(s2.at, s0.at), { first, story: story.slice(0, 2), n: [story.length, paper.length], s1: s1.open, s2: s2.open });
+      dressed && same(s1.open, ['story']) && first && cardsGood(story, 12) && same(s2.open, ['paper']) && cardsGood(paper, 5) && same(s1.at, s0.at) && same(s2.at, s0.at), { first, story: story.slice(0, 2), n: [story.length, paper.length], s1: s1.open, s2: s2.open });
     ok(`T3 [${tag}] the Board behind does not move`, dressed && !!at0 && same(at0, await board()), { at0, now: await board() });
 
     await press(door('story'), 800);
@@ -135,8 +137,10 @@ await withHarness(async (app) => {
   // ---- K1: whose keys ----
   await popout('plateau', 'night');
   await run(app, "document.activeElement?.blur?.();");
+  const had = await run(app, `return !!document.querySelector('${POP}');`);
   await key('ArrowDown');
-  const free = await run(app, `const a = document.activeElement; return { inPanel: !!a && !!a.closest('[data-board-presets]') };`);
+  const free = await run(app, `const a = document.activeElement; return { inPanel: !!a && !!a.closest('[data-board-presets]'), pop: !!document.querySelector('${POP}') };`);
+  free.had = had;
   await press(door('story'), 700);
   await press(door('story'), 700);   // shut again, focus left on the door
   await run(app, `document.querySelector('${POP} [data-door="story"]')?.focus();`);
@@ -147,7 +151,7 @@ await withHarness(async (app) => {
   await key('Escape', 700);
   const shut = await state();
   ok('K1 the keys are the panel\'s only while focus is inside it: arrows walk, Enter opens, Esc shuts the door and the pop-out stays',
-    free.inPanel === false && walked === 'script' && same(opened.open, ['script']) && shut.pop && same(shut.open, []), { free, walked, opened: opened.open, shut: [shut.pop, shut.open] });
+    free.had && free.pop && free.inPanel === false && walked === 'script' && same(opened.open, ['script']) && shut.pop && same(shut.open, []), { free, walked, opened: opened.open, shut: [shut.pop, shut.open] });
 
   // ---- A1: a press does what the row did ----
   await popout('machina');
@@ -157,10 +161,13 @@ await withHarness(async (app) => {
   ok('A1 a press on Three-Act: a new Board in her place, asking the deck\'s question', /kind=board/.test(went.hash) && /deck=three-act/.test(went.hash) && went.asking, went);
 
   // ---- G1: the Pages pop-out ----
-  await run(app, "location.hash = '#/';");
+  await run(app, "window.wrizoTheme.set('plateau'); location.hash = '#/';");
   await sleep(600);
   await run(app, "location.hash = '#/page/bt-page';");
   await sleep(2000);
+  // a Page that opens writing draws no rail (#149): its pop-outs are read in Draft
+  await run(app, "if (document.documentElement.hasAttribute('data-wz-write')) document.querySelector('[data-mode-key=\"draft\"]')?.click();");
+  await sleep(900);
   if (!await run(app, "return !!document.querySelector('.wz-sections[data-kind=pages]');")) await press('.wz-strip [data-category="page"]', 900);
   const shapes = await run(app, "return [...document.querySelectorAll('.wz-sections[data-kind=pages] .wz-sections-preset[data-preset]')].map((b) => b.getAttribute('data-preset'));");
   ok('G1 the Pages pop-out keeps its four shapes', shapes.length === 4, { shapes });

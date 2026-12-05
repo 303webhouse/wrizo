@@ -114,6 +114,7 @@ await withHarness(async (app) => {
     // PARKED (PRESETS-B, Dec 4: the Boards tab's Presets are the Board's own doors and cards (Fable, Dec 4, 8:32 pm)). The former, verbatim:
     //>await click(".wz-sections-preset[data-preset='from-my-pages']");
     await q(openDoorFor('from-my-pages'));
+    await q("document.querySelector('.wz-sections [data-deck-id=from-my-pages]')?.scrollIntoView({ block: 'center' }); null"); await sleep(300);   // the pop-out is short: she scrolls to the card
     await click(".wz-sections [data-deck-id='from-my-pages']");
     await waitSoft("!!document.querySelector('.deck-wizard-dialog')", { label: 'preset wizard', timeout: 6000 });
     await click("[data-page-id='wos-pg3']"); await click("[data-page-id='wos-pg1']"); await click('.deck-wizard-deal'); await sleep(1200);
