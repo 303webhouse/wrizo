@@ -4,6 +4,7 @@
 //   MAIN   the main thread's own time per key over the same 120 keys (CDP Performance metrics: all tasks, script, style, layout; "rest" is mostly paint)
 // Each take-away is read back from the computed style, so one that did not land fails the file rather than passing for "no difference".
 Object.assign(process.env, { WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_REORG: '1', WS_PLACE: '1' });
+import { execFileSync } from 'node:child_process';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const q = (s) => JSON.stringify(s);
 const VOCAB = 'the writer kept going past midnight and a quiet river ran under window of room where she had left her coat'.split(' ');
@@ -12,6 +13,33 @@ const KEYS = `(() => { const m = window.__k = []; let t0 = 0; addEventListener('
 
 const ED = ":root[data-wirein][data-theme='flux'][data-flux3-jacked] .mode-pagecol[data-zoom='true'] .forward-only-editor";
 const st = (sel, prop) => `(() => { const e = document.querySelector(${q(sel)}); return e ? getComputedStyle(e).${prop} : 'absent'; })()`;
+// WHAT ELSE WAS BUSY (Fable, Dec 5, 3:12 am). On the box only: CPU seconds used by other work while the keys were typed. Only dev work is named (a lane's node tool, browsers, claude); everything
+// else is one figure, so no list of the PC's programs ever lands in a log.
+const PS = [
+  '$n=@{}',
+  "Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | ForEach-Object { $c=\"$($_.CommandLine)\"; $lane=''; if ($c -match 'lanes[\\/]([A-Za-z0-9_-]+)') { $lane=$matches[1] }; $tool=''; if ($c -match '(tsc|vite|esbuild|seed-guard|c13-standing|run-suite|runtime-verify|pnpm)') { $tool=$matches[1] }; $n[[int]$_.ProcessId]=(\"$lane $tool\").Trim() }",
+  "Get-Process | Where-Object { $_.CPU -ne $null } | ForEach-Object { '{0}|{1}|{2:F2}|{3}' -f $_.Id, $_.ProcessName, $_.CPU, $n[[int]$_.Id] }",
+].join('; ');
+const cpuNow = () => {
+  if (process.platform !== 'win32') return null;
+  try {
+    const out = new Map();
+    for (const l of execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', PS], { encoding: 'utf8', timeout: 30000 }).split(/\r?\n/)) { const [id, name, cpu, tag] = l.split('|'); if (name && name !== 'powershell') out.set(id, { name, cpu: Number(cpu), tag: tag || '' }); }
+    return { at: Date.now(), out };
+  } catch { return null; }
+};
+const busy = (a, b) => {
+  if (!a || !b) return 'not read';
+  const sum = new Map();
+  for (const [id, p] of b.out) {
+    const d = p.cpu - (a.out.get(id)?.cpu || 0);
+    if (!(d > 0)) continue;
+    const k = p.name === 'node' ? ('node ' + p.tag).trim() : /^(chrome|msedge|electron)$/i.test(p.name) ? 'browsers' : /^claude$/i.test(p.name) ? 'claude' : 'all else';
+    sum.set(k, (sum.get(k) || 0) + d);
+  }
+  return 'over ' + ((b.at - a.at) / 1000).toFixed(0) + ' s: ' + ([...sum].filter(([, v]) => v >= 0.1).sort((x, y) => y[1] - x[1]).map(([k, v]) => k + ' ' + v.toFixed(1) + ' cpu-s').join(', ') || 'nothing');
+};
+
 // what each take-away removes (css put in after the page stands), and the read that proves it is gone
 export const TAKE = {
   gradient: { css: `html${ED}{ background-image:none !important; -webkit-background-clip:border-box !important; background-clip:border-box !important; color:#E8F6FA !important; }`, read: st('.forward-only-editor', 'backgroundImage'), gone: ['none'] },
@@ -95,6 +123,7 @@ export async function measure(name, VARIANTS) {
         const len = () => ev("document.querySelector('.forward-only-editor').textContent.length");
         const len0 = await len();
         await ev(KEYS);
+        const cpu0 = cpuNow();
         const a = await metrics();
         for (let k = 0; k < 120; k += 1) {
           const c = k % 7 === 6 ? ' ' : 'a';
@@ -103,6 +132,7 @@ export async function measure(name, VARIANTS) {
           await sleep(90);
         }
         const b = await metrics();
+        const cpu1 = cpuNow();
         const live = await ev("(() => { const c = document.querySelector('.flux3-corridor'); return (() => { const g = {}; for (const x of document.getAnimations()) { if (x.playState !== 'running') continue; const k = x.animationName || x.transitionProperty || 'script'; g[k] = (g[k] || 0) + 1; } return Object.entries(g).map(([k, n]) => n + ' ' + k).join(' + ') || 'nothing running'; })() + (c ? (c.hasAttribute('data-run') ? ', corridor run' : ', corridor at rest') : '') + ', ' + document.querySelectorAll('.flux3-compile-word').length + ' signal words, on screen: ' + (['flux-block-caret', 'flux3-burst', 'flux3-pop', 'flux3-exit-line', 'flux3-leave-x', 'flux3-nudge'].filter((n) => { const e = document.querySelector('.' + n); return e && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).opacity !== '0'; }).join(' ') || 'none'); })()");
         await sleep(800);
         const m = await ev('window.__k');
@@ -118,6 +148,7 @@ export async function measure(name, VARIANTS) {
         const wantZoom = v.mode === 'journal';
         if (worn[0] !== ((v.take || []).includes('fluxcss') ? 'none' : (v.theme || 'flux')) || worn[1] !== wantJack || worn[2] !== wantZoom || m.length < 110 || grew < 110) { good = false; console.log(`KEY-BAD ${v.name}: stood ${worn}, ${m.length} keys, grew ${grew}`); }
         (keys[v.name] ||= []).push(m);
+        if (cpu0) console.log(`BUSY ${v.name} round ${i + 1}: ${busy(cpu0, cpu1)}`);
         if (i === 0) console.log(`CARRIES ${v.name}: ${await ev(CARRIES)}`);
         (main[v.name] ||= []).push(mm);
         console.log(`KEY ${v.name} round ${i + 1}: median ${s[Math.floor(s.length / 2)]?.toFixed(1)} ms, p95 ${s[Math.floor(s.length * 0.95)]?.toFixed(1)} | main per key: all ${mm.task.toFixed(1)}, script ${mm.script.toFixed(1)}, style ${mm.style.toFixed(1)}, layout ${mm.layout.toFixed(1)}, rest ${mm.rest.toFixed(1)} | theme ${worn[0]}, jacked ${worn[1]}, zoomed ${worn[2]}, ${live}${reads.length ? ' | ' + reads.join(', ') : ''}`);
