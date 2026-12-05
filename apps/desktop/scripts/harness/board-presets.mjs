@@ -8,6 +8,11 @@
 //   D6 [t]  typing in the search narrows to matching cards from any door; clearing it returns to the doors
 //   M1 [t]  resting on a card shows "It Makes" with the Cards it deals; leaving the card closes it; the card does not move
 //   K1 [t]  the keyboard: arrows walk the doors and the cards, Enter opens and presses, Esc closes the open door and then the panel
+//   H1 [t]  the Guide's door on a Board reads "Three questions, then a Preset." (Flux keeps its readout) (Fable, 6:26 pm)
+//   Q1 [t]  Story Circle, and no other deck's card, has a "?"; it opens the Plan's own note, and Esc shuts the note and not the panel
+//   C1 [t]  every "?" can be made out on its card (3:1 at least)
+//   V1 [t]  cards that share a row are one height
+//   W1 [t]  at 1280 x 720 the panel stays inside the window with a door open, and its last card can be reached
 //   S1      a press on Three-Act deals the Cards its question asks for, as before, and saves no new field
 //   N1      the new-project door: the same view with no Guide and no Visual
 //   P0      every press above was one a pointer could make
@@ -79,8 +84,8 @@ await withHarness(async (app) => {
       cards: p.querySelectorAll('[data-deck-id], [data-visual-id]').length, inside: b.left >= 0 && b.top >= 0 && b.right <= innerWidth + 1 && b.bottom <= innerHeight + 1, box: [Math.round(b.top), Math.round(b.height)],
       focus: active && p.contains(active) ? (active.getAttribute('data-door') || active.getAttribute('data-deck-id') || active.getAttribute('data-visual-id') || active.tagName.toLowerCase()) : '' };`);
   const cards = () => run(app, `return [...document.querySelectorAll('${PANEL} .wz-bp-card')].map((c) => ({ id: c.getAttribute('data-deck-id') || c.getAttribute('data-visual-id'), visual: c.hasAttribute('data-visual-id'),
-    name: (c.querySelector('.wz-bp-name')?.textContent || '').trim(), line: (c.querySelector('.wz-bp-line')?.textContent || '').trim(), makes: (c.querySelector('.wz-bp-makes')?.textContent || '').trim() }));`);
-  const cardGood = (c) => !!c.name && /^[A-Z].*[.?]$/.test(c.line) && (c.visual ? VISUAL_MAKES.includes(c.makes) : MAKES.test(c.makes)) && !c.makes.includes('×') && !c.line.includes('×');
+    name: (c.querySelector('.wz-bp-name')?.textContent || '').trim(), map: c.querySelector('.wz-bp-map')?.childElementCount || 0, line: (c.querySelector('.wz-bp-line')?.textContent || '').trim(), makes: (c.querySelector('.wz-bp-makes')?.textContent || '').trim() }));`);
+  const cardGood = (c) => !!c.name && c.map > 0 && /^[A-Z].*[.?]$/.test(c.line) && (c.visual ? VISUAL_MAKES.includes(c.makes) : MAKES.test(c.makes)) && !c.makes.includes('×') && !c.line.includes('×');
   const read = () => run(app, `return [...document.querySelectorAll('${PANEL}, .help-panel')].map((e) => e.innerText + ' ' + [...e.querySelectorAll('[aria-label], [placeholder]')].map((x) => (x.getAttribute('aria-label') || '') + ' ' + (x.getAttribute('placeholder') || '')).join(' ')).join(' ').replace(/\\s+/g, ' ');`);
   const type = async (text) => {
     await press(`${PANEL} input[type=search]`, 200);
@@ -92,6 +97,15 @@ await withHarness(async (app) => {
     return { id: n.getAttribute('data-it-makes'), label: (n.querySelector('.wz-plate-label')?.textContent || '').trim(), parts: [...n.querySelectorAll('.wz-plate-part-name')].map((e) => e.textContent.trim()), inside: b.width > 0 && b.left >= 0 && b.top >= 0 && b.right <= innerWidth + 1 && b.bottom <= innerHeight + 1 };`);
   const spot = (sel) => run(app, `const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return null; const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)];`);
 
+  // every "?" in the panel: whose it is, and how far its ink stands off the card under it
+  const marks = () => run(app, `const parse = (s) => { const n = (s.match(/-?[\\d.]+(e-?\\d+)?/g) || []).map(Number); if (s.startsWith('color(')) return [n[0] * 255, n[1] * 255, n[2] * 255, n[3] === undefined ? 1 : n[3]]; return [n[0], n[1], n[2], n[3] === undefined ? 1 : n[3]]; };
+    const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+    return [...document.querySelectorAll('${PANEL} .wz-bp-item .wz-drawer-note-btn')].map((b) => { const item = b.closest('.wz-bp-item'); const card = item.querySelector('.wz-bp-card');
+      const ground = parse(getComputedStyle(card).backgroundColor); const ink = parse(getComputedStyle(b).color); let o = ink[3]; for (let e = b; e && e !== item.parentElement; e = e.parentElement) o *= Number(getComputedStyle(e).opacity);
+      const seen = [0, 1, 2].map((i) => ink[i] * o + ground[i] * (1 - o)); const a = lum(seen), z = lum(ground); const r = b.getBoundingClientRect(), k = card.getBoundingClientRect();
+      return { id: card.getAttribute('data-deck-id') || card.getAttribute('data-visual-id'), visual: card.hasAttribute('data-visual-id'), ratio: Math.round((Math.max(a, z) + 0.05) / (Math.min(a, z) + 0.05) * 100) / 100, onCard: r.left >= k.left && r.right <= k.right + 1 && r.top >= k.top && r.bottom <= k.bottom + 1 }; });`);
+  const heights = () => run(app, `const rows = {}; for (const c of document.querySelectorAll('${PANEL} .wz-bp-card')) { const r = c.getBoundingClientRect(); const item = c.closest('.wz-bp-item').getBoundingClientRect(); const key = c.closest('.wz-bp-grid') ? Math.round(item.top) : 0; (rows[key] ||= []).push([Math.round(r.top), Math.round(r.height)]); } return Object.values(rows);`);
+
   for (const [theme, room] of LOOKS) {
     const tag = room ? `${theme}, ${room}` : theme;
     await open(theme, room);
@@ -102,6 +116,8 @@ await withHarness(async (app) => {
     const heading = (s0.heading || '').toLowerCase();
     ok(`D1 [${tag}] "Presets": a search field and the six doors, each reachable, no card yet`, dressed && heading === 'presets' && s0.search && same(s0.doors, DOORS) && s0.doorsSeen && s0.cards === 0, { w, s0 });
     let words = await read();
+    const hint = await run(app, `return (document.querySelector('${PANEL} [data-door="guide"] .wz-door-hint')?.textContent || '').trim();`);
+    ok(`H1 [${tag}] the Guide's door reads "Three questions, then a Preset."`, dressed && (theme === 'flux' ? /^3 questions$/i.test(hint) : hint.toLowerCase() === 'three questions, then a preset.'), { hint });
 
     await press(door('story'), 600);
     const s1 = await state();
@@ -111,13 +127,36 @@ await withHarness(async (app) => {
       dressed && same(s1.open, ['story']) && s1.cards >= 10 && same(s2.open, ['paper']) && s2.cards === 5 && same(s1.at, s0.at) && same(s2.at, s0.at) && s2.doorsSeen && s0.inside && s1.inside && s2.inside, { s0: s0.box, s1: [s1.open, s1.cards, s1.box], s2: [s2.open, s2.cards, s2.box] });
 
     const all = [];
+    const noted = [];
+    const rows = [];
     for (const d of LISTS) {
       if (!same((await state()).open, [d])) await press(door(d), 500);
       all.push(...await cards());
+      noted.push(...await marks());
+      rows.push(...await heights());
       words += ' ' + await read();
     }
     const bad = all.filter((c) => !cardGood(c));
     ok(`D3 [${tag}] every card: a name, a sentence, and what it makes in words`, dressed && all.length >= 24 && bad.length === 0, { count: all.length, bad: bad.slice(0, 4) });
+
+    const deckNoted = noted.filter((m) => !m.visual).map((m) => m.id);
+    const faint = noted.filter((m) => !(m.ratio >= 3 && m.onCard));
+    ok(`C1 [${tag}] every "?" can be made out on its card`, dressed && noted.length >= 4 && faint.length === 0, { noted: noted.length, faint: faint.slice(0, 4) });
+    const uneven = rows.filter((row) => row.some(([top, h]) => top !== row[0][0] || h !== row[0][1]));
+    ok(`V1 [${tag}] cards that share a row are one height`, dressed && rows.length >= 8 && uneven.length === 0, { rows: rows.length, uneven: uneven.slice(0, 3) });
+
+    await press(door('story'), 600);
+    const mark = `${PANEL} [data-preset-note="story-circle"] .wz-drawer-note-btn`;
+    const hasMark = await run(app, `return !!document.querySelector(${JSON.stringify(mark)});`);
+    let noteText = '', after = null;
+    if (hasMark) {
+      await press(mark, 600);
+      noteText = await run(app, "return (document.querySelector('[data-preset-note=\"story-circle\"] [role=\"note\"]')?.textContent || '').trim();");
+      await key('Escape', 500);
+      after = await run(app, `return { note: !!document.querySelector('[data-preset-note="story-circle"] [role="note"]'), panel: !!document.querySelector('${PANEL}'), cards: document.querySelectorAll('${PANEL} .wz-bp-card').length };`);
+    }
+    ok(`Q1 [${tag}] only Story Circle's card has a "?", it opens the Plan's note, Esc shuts the note alone`,
+      dressed && same(deckNoted, ['story-circle']) && noteText.startsWith('A character leaves what they know') && !!after && !after.note && after.panel && after.cards >= 10, { deckNoted, note: noteText.slice(0, 60), after });
 
     // ---- the search ----
     await type('source');
@@ -181,6 +220,19 @@ await withHarness(async (app) => {
     const old = words.match(new RegExp(OLD.source, 'gi')) || [];
     ok(`D4 [${tag}] none of the old words, in the panel or the Guide`, dressed && words.length > 400 && old.length === 0, { old: [...new Set(old)] });
   }
+
+  // ---- W1: the smaller window ----
+  await app.emulateDpr(1, 1280, 720);
+  for (const [theme, room] of LOOKS) {
+    const tag = room ? `${theme}, ${room}` : theme;
+    await open(theme, room);
+    const w = await worn();
+    await press(door('story'), 600);
+    const s = await state();
+    const last = await run(app, `const c = [...document.querySelectorAll('${PANEL} .wz-bp-card')].pop(); if (!c) return false; c.scrollIntoView({ block: 'nearest' }); await new Promise((r) => setTimeout(r, 300)); const r = c.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!hit && c.contains(hit) && r.bottom <= innerHeight;`);
+    ok(`W1 [${tag}] 1280 x 720: the panel inside the window, the doors in view, the last card reached`, w.theme === theme && (!room || w.room === room) && s.inside && s.doorsSeen && s.cards >= 10 && last === true, { box: s.box, inside: s.inside, doorsSeen: s.doorsSeen, last });
+  }
+  await app.emulateDpr(1, 1366, 768);
 
   // ---- S1: what a Preset deals is as it was ----
   await run(app, `window.wrizoCreateJournalPage(${JSON.stringify({ id: 'bp-deal', text: 'Board deal', pageType: 'board', boxes: [], createdAt: '2026-04-01T00:00:00.000Z', origin: 'loose', source: 'page' })}); window.wrizoFlushNow();`);
