@@ -32,3 +32,6 @@ polish10-12-part2.mjs
 flux-wirein-latency.mjs
 # A measurement, not a check (Fable, Nov 23, 7:28 pm: "list it box-only (it measures and never fails)"): it prints its numbers and ends "a measurement: it never fails", so it has no verdict line and reads NOVERDICT on a runner by design. The box decides whether a writer feels it.
 space-enter-cost.mjs
+# Fable, Dec 4, 11:10 pm: a 5 ms per-key gap (Wire In against Draft) that a hosted runner reads either way; its own head says Actions is advisory and the box gives the number.
+# CHAT 1 runs it in a box turn for every train that touches an editor, Flux's chrome or the typing path, and posts the numbers. The file and its rule are unchanged.
+script-typing-wi.mjs
