@@ -40,6 +40,7 @@ await withHarness(async (app) => {
     await app.goto('/');
     await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-theme','${theme}'); localStorage.setItem('wrizo-theme-prefs', JSON.stringify({ voice: 'serif', page: '${room}', fade: 'on' })); ${theme === 'nomad' ? "localStorage.setItem('wrizo-nomad','1');" : ''} history.replaceState(null,'','/?reorg=1&nomad=${theme === 'nomad' ? 1 : 0}#/')`);
     await app.reload();
+    await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams', timeout: 20000 });   // right after a reload the splash is not there yet either: wait for the app itself
     await soft("!document.querySelector('.wz-splash')", 20000);
     await ev(`window.wrizoCreateJournalPage(${J({ id: 'nb-page', text: 'The map', createdAt: '2026-04-01T00:00:00.000Z', origin: null, source: null })})`);
     await ev(`window.wrizoCreateJournalPage(${J({ id: ID, text: 'The well map', pageType: 'board', boxes: BOXES, createdAt: '2026-04-02T00:00:00.000Z', origin: null, source: null })})`);
