@@ -7,6 +7,10 @@
 //   S1  a Section's menu leads with Move up, Move down, Nest, Unnest as one line of icons, each named; Merge stays a word under them
 //   S2  "Colour..." is the last of the swatches' line, drawn, and still named
 //   S3  pressing the Move down icon moves the Section
+//   M1  (Fable, Dec 5, 5:36) Nest and Unnest are not bare arrows: they are the indent and outdent marks (lines with a small arrow); Move up and Move down stay arrows
+//   H1  every swatch in the rail's menu and the Section's menu wears a hairline in the menu's text colour
+//   Q1  a Sources row's menu draws the same line of seven swatches, no "Colour: ..." line, and pressing one stores that colour
+//   F1  the Structure fold's moves are the same named marks on one line; pressing Move up there moves the Section back
 // Run (from apps/desktop): node scripts/harness/menu-icon-rows-dec5.mjs
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
@@ -53,7 +57,9 @@ for (const theme of ['plateau', 'flux', 'machina']) {
     await ev(`(() => { const d = window.wrizoCreateDrawer('Fiction'); const p = window.wrizoCreateProject('Novel'); window.wrizoSetProjectDrawer(p.id, d.id);
       ['one', 'two', 'three'].forEach((w, i) => window.wrizoCreateJournalPage({ id: 'mi-' + (i + 1), text: i === 0 ? 'Alpha beta gamma delta epsilon.' : 'Chapter ' + w, createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'project', projectId: p.id, orderIndex: i }));
       window.wrizoCreateJournalPage({ id: 'mi-b', text: 'Beats', createdAt: '2026-04-02T00:00:00.000Z', source: 'page', origin: 'project', projectId: p.id, orderIndex: 3, pageType: 'board', boxes: [] });
+      window.wrizoAddPageLink('mi-1', { bEntryId: 'mi-2' });
       window.wrizoFlushNow(); return null; })()`);
+    await ev("localStorage.setItem('wz.sources.open', JSON.stringify(['boards','cards','documents','images','linked'])); null");
     await ev("localStorage.setItem('wrizo-mode-page-mi-1', 'drafting'); null");
     await go('#/page/mi-1', '.forward-only-editor');
     const worn = await ev("[document.documentElement.getAttribute('data-theme'), document.documentElement.getAttribute('data-arbor2-room')]");
@@ -67,6 +73,8 @@ for (const theme of ['plateau', 'flux', 'machina']) {
     const sw = await line('.wz-ctx .wz-ctx-picks .wz-ctx-pick');
     const words = await ev("[...document.querySelectorAll('.wz-ctx .wz-ctx-item')].map((b) => b.textContent.trim())");
     ok(`R1 [${theme}] one line of seven named swatches, and no "Colour: ..." line`, opened && sw.length === 7 && oneLine(sw) && new Set(sw.map((b) => b.name)).size === 7 && !words.some((w) => /^Colour:/.test(w)), { opened, sw, words });
+    const hair = (sel, ink) => ev(`(() => { const t = document.querySelector(${J(ink)}); const bs = [...document.querySelectorAll(${J(sel)})]; if (!t || !bs.length) return null; const want = getComputedStyle(t).color; const got = bs.map((b) => getComputedStyle(b).boxShadow); return { want, n: bs.length, all: got.every((g) => g.includes(want) && g.includes('0px 0px 0px 1px')), got: got[1] }; })()`);
+    const h1 = await hair('.wz-ctx .reorg-part-swatch', '.wz-ctx .wz-ctx-item');
     await rest('.wz-ctx [data-ctx-pick="c"]');
     const t1 = await tip();
     await shot('rail-row-menu');
@@ -106,12 +114,46 @@ for (const theme of ['plateau', 'flux', 'machina']) {
     ok(`S1 [${theme}] the moves are one line of named icons, and Merge stays a word under them`, more && acts.length >= 2 && oneLine(acts) && acts.every((b) => b.words === '') && !!merge && !!merge.words && merge.under, { ids, more, acts, merge });
     const col = await ev(`(() => { const o = document.querySelector('[data-part-menu="${first}"] [data-part-act="colour"]'); const s = document.querySelector('[data-part-menu="${first}"] [data-part-colour="f"]'); if (!o || !s) return null; const a = o.getBoundingClientRect(), b = s.getBoundingClientRect(); return { name: o.getAttribute('aria-label'), words: o.textContent.trim(), beside: Math.abs(a.top - b.top) < 8 && a.left > b.left }; })()`);
     ok(`S2 [${theme}] "Colour..." is the last on the swatches' line, drawn, and named`, !!col && !!col.name && col.words === '+' && col.beside, col);
+    const marks = await ev(`[...document.querySelectorAll('[data-part-menu="${first}"] .reorg-part-move svg')].map((v) => ({ way: v.getAttribute('data-move-mark'), strokes: (v.querySelector('path')?.getAttribute('d').match(/M/g) || []).length, line: getComputedStyle(v).strokeWidth }))`);
+    ok(`M1 [${theme}] up and down are arrows; in and out are the indent and outdent marks`, marks.map((m) => m.way).join() === 'up,down,in,out' && marks[0].strokes === 2 && marks[1].strokes === 2 && marks[2].strokes > 4 && marks[3].strokes > 4, marks);
+    const h2 = await ev(`(() => [...document.querySelectorAll('[data-part-menu="${first}"] .reorg-part-swatch')].map((b) => getComputedStyle(b).boxShadow))()`);
+    ok(`H1 [${theme}] every swatch wears a hairline in the menu's text colour, in the rail's menu and the Section's`, !!h1 && h1.n === 7 && h1.all && h2.length === 7 && h2.every((g) => g.includes(h1.want) && g.includes('0px 0px 0px 1px')), { h1, h2: h2.slice(0, 2) });
     await rest(`[data-part-menu="${first}"] [data-part-act="down"]`);
     const t3 = await tip();
     await shot('section-menu');
     const down = await press(`[data-part-menu="${first}"] [data-part-act="down"]`, 1200);
     const after = await ev("[...document.querySelectorAll('.wz-sliver [data-part-li]')].map((l) => l.getAttribute('data-part-li'))");
     ok(`S3 [${theme}] the icon names itself on hover, and pressing Move down moves the Section`, !!t3 && !!t3.text && down && ids.length > 1 && after.indexOf(first) === 1, { t3, down, ids, after });
+
+    // ---- the Structure fold
+    const ORDER = "[...document.querySelectorAll('.wz-sliver [data-part-li]')].map((l) => l.getAttribute('data-part-li'))";
+    await go('#/page/mi-1', '.forward-only-editor');
+    if (!(await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press('.wz-sliver-grip');
+    await press('#wz-sliver-tab-parts');
+    if (!(await ev("document.querySelector('.wz-sliver [data-parts-structure-toggle]')?.getAttribute('aria-expanded') === 'true'"))) await press('.wz-sliver [data-parts-structure-toggle]');
+    const fold = await line('.wz-sliver [data-parts-structure] .reorg-part-move');
+    const was = await ev(ORDER);
+    await rest('.wz-sliver [data-parts-structure] [data-structure-act="up"]');
+    const t4 = await tip();
+    await shot('structure-fold');
+    const up = await press('.wz-sliver [data-parts-structure] [data-structure-act="up"]', 1200);
+    const now = await ev(ORDER);
+    ok(`F1 [${theme}] the fold's moves are named marks on one line, and Move up moves the Section back`, fold.length === 4 && oneLine(fold) && fold.every((b) => b.words === '') && !!t4 && !!t4.text && up && was.indexOf(first) === 1 && now.indexOf(first) === 0, { fold, t4, up, was, now });
+
+    // ---- a Sources row's menu
+    await go('#/page/mi-1', '.forward-only-editor');
+    if (!(await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await press('.wz-tutor-grip', 1200);
+    await press('#wz-tutor-tab-links', 1000);
+    const SRC = '[data-sources] [data-back-asset][data-graft-entry="mi-2"]';
+    await rest(SRC);
+    const sOpen = await press(`${SRC} [data-row-more]`);
+    const ssw = await line('.wz-ctx .wz-ctx-picks .wz-ctx-pick');
+    const swords = await ev("[...document.querySelectorAll('.wz-ctx .wz-ctx-item')].map((b) => b.textContent.trim())");
+    await rest('.wz-ctx [data-ctx-pick="c"]');
+    await shot('sources-row-menu');
+    const spick = await press('.wz-ctx [data-ctx-pick="c"]');
+    const stored = await ev(`(() => { window.wrizoFlushNow(); return ${ALL}.find((x) => x.id === 'mi-2')?.pageSettings?.color ?? null; })()`);
+    ok(`Q1 [${theme}] a Sources row's menu has the one line of swatches, no "Colour: ..." line, and pressing one stores it`, sOpen && ssw.length === 7 && oneLine(ssw) && !swords.some((w) => /^Colou?r/i.test(w)) && spick && stored === 'c', { sOpen, ssw, swords, spick, stored });
   }); } catch (e) { ok(`HARNESS [${theme}] the pass ran to its end`, false, String((e && e.stack) || e).slice(0, 600)); }
 }
 console.log(`FRAMES in ${FRAMES}`);
