@@ -270,8 +270,9 @@ export function cleanPoint(ed: HTMLElement, o: number): { node: Node; offset: nu
   while ((t = w.nextNode())) {
     const x = t as Text;
     if (struck(x)) continue;
-    for (let k = 0; k < x.data.length; k++) {
-      if (x.data[k] === EOF_GUARD) continue;
+    const d = x.data;   // PROBE: read once, not at every character
+    for (let k = 0; k < d.length; k++) {
+      if (d[k] === EOF_GUARD) continue;
       if (p === o) return { node: x, offset: k };
       p++;
     }
