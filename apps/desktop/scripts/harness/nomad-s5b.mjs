@@ -69,7 +69,7 @@ const litOf = (html) => [...html.matchAll(/<path ([^>]*class="lit"[^>]*?)\/?>/g)
 const dryOf = (html) => [...html.matchAll(/<path ([^>]*class="ch"[^>]*?)\/?>/g)].map((m) => pairs(attr(m[1], 'd')));
 const oneOf = (html, cls) => { const m = new RegExp(`<path ([^>]*class="${cls}"[^>]*?)\\/?>`).exec(html); return m ? pairs(attr(m[1], 'd')) : []; };
 const doorsOf = (html) => [...html.matchAll(/<g ([^>]*data-nomad-door="[^"]*"[^>]*)>([\s\S]*?)<\/text><\/g>/g)].map((m) => ({
-  id: attr(m[1], 'data-nomad-door'), button: /<button ([^>]*?)/?>/.exec(m[2])?.[1] ?? '',
+  id: attr(m[1], 'data-nomad-door'), button: /<button ([^>]*?)\/?>/.exec(m[2])?.[1] ?? '',
   word: [...m[2].matchAll(/<tspan[^>]*>([^<]*)<\/tspan>/g)].map((t) => t[1]).join('').replace(/ /g, ' '),
   paths: [...m[2].matchAll(/<path d="([^"]*)"/g)].map((p) => p[1]),
   rects: [...m[2].matchAll(/<rect ([^>]*?)\/?>/g)].map((r) => r[1]),
@@ -140,7 +140,7 @@ const G7 = async (source) => {
   const behind = doorsOf(await render(source, { mode: 'still' }));
   const splash = doorsOf(await render(source));
   // a door's reach: on the front door a real button that shows nothing of its own, in the splash an undrawn rect; no box either way
-  const pressable = (d) => d.rects.length === 0 && attr(d.button, 'type') === 'button' && attr(d.button, 'class') === 'hit' && !/sdisabled/.test(' ' + d.button);
+  const pressable = (d) => d.rects.length === 0 && attr(d.button, 'type') === 'button' && attr(d.button, 'class') === 'hit' && !/\sdisabled/.test(' ' + d.button);
   const drawn = (d) => d.button === '' && d.rects.length === 1 && /class="hit"/.test(' ' + d.rects[0]) && !/stroke=/.test(d.rects[0]);
   return front.length === 2 && J(front.map((d) => [d.id, d.word, attr(d.button, 'aria-label')])) === J([['write', 'Write', 'Write'], ['signin', 'Sign in', 'Sign in']])
     && J(front[0].paths) === J(glyphPaths('Begin')) && J(front[1].paths) === J(glyphPaths('Here')) && front.every(pressable)

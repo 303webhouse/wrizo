@@ -116,9 +116,9 @@ await withHarness(async (app) => {
     await app.key('Tab'); await sleep(80);
     const second = await at();
     await app.key('Tab', { shift: true }); await sleep(80);
-    await app.key('Enter');
+    await app.typeKeys('\n');   // Enter with the character a keyboard sends: a real button presses itself only on that (app.key sends the key alone)
     const went = await writing();
-    ok('H6 Tab reaches Write then Sign in, the door with the keyboard shows it, and Enter presses it',
+    ok('H6Tab reaches Write then Sign in, the door with the keyboard shows it, and Enter presses it',
       first === 'write' && second === 'signin' && onFirst.doors[0].ink === 'rgb(243, 231, 214)' && onFirst.doors[1].ink === 'rgb(201, 169, 138)' && went, JSON.stringify({ first, second, inks: onFirst.doors.map((x) => x.ink), went }));
   });
 

@@ -195,10 +195,10 @@ if (css !== null) {
   ok('C5 by day, orange alone is under 3:1 on the sand, so the choice carries an ink keyline that holds >= 3:1', !!dk && HEX.test(dk) && ratio(dk, t.day['--ink-950']) >= 3 && ratio('#FF9800', t.day['--ink-950']) < 3, dk ?? 'no --nomad-choice-keyline');
   ok('C6 the ground is the page: --paper is the ground in both rooms', ['night', 'day'].every((r) => { const T = t[r]; return (T['--paper'] ?? '').toLowerCase() === (T['--ink-950'] ?? 'x').toLowerCase(); }));
   // C7 (Fable, Dec 5 3:42 pm: "the faint off-track outline: firm it up"): a Settings switch that is off draws its track in --ink-border-strong, a hairline in Nomad; on the track alone it takes a mark's tone
-  const trackTone = (text) => { for (const r of parseRules(text)) { if (r.at || !splitList(r.sel).includes(`${SCOPE} .wz-cascade-switch-track`)) continue; const m = /--ink-border-strongs*:s*var((--nomad-[w-]+))/.exec(r.body); if (m) return m[1]; } return null; };
+  const trackTone = (text) => { for (const r of parseRules(text)) { if (r.at || !splitList(r.sel).includes(`${SCOPE} .wz-cascade-switch-track`)) continue; const m = /--ink-border-strong\s*:\s*var\((--nomad-[\w-]+)\)/.exec(r.body); if (m) return m[1]; } return null; };
   const trackHolds = (text) => { const name = trackTone(text), T = tokens(text); return !!name && ['night', 'day'].every((r) => HEX.test(T[r][name] ?? '') && ratio(T[r][name], T[r]['--ink-950']) >= 3); };
   ok('C7 a switch that is off shows its track at 3:1 or more on the ground, in both rooms', trackHolds(css), String(trackTone(css)));
-  ok('MUT13 a track in the faint tone turns C7 red', !trackHolds(`${css}`.replace(/--ink-border-strong:var(--nomad-mark)/, '--ink-border-strong:var(--nomad-faint)')));
+  ok('MUT13 a track in the faint tone turns C7 red', !trackHolds(`${css}`.replace(/--ink-border-strong:var\(--nomad-mark\)/, '--ink-border-strong:var(--nomad-faint)')));
 } else for (const n of ['S1', 'S2', 'S3', 'S4', 'C0', 'C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7']) ok(`${n} (needs styles/nomad-v1.css)`, false);
 
 // ================= H: THE HORIZON =================
