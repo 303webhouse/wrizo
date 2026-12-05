@@ -1,0 +1,3 @@
+# store/persistence exports added on purpose since 1913849e (c13-10h-persistence --added)
+# Dec 5, 2026 (POLISH, the outside writes): the open Board asks whether its stored cards were written since it last looked
+storedCardsMark
