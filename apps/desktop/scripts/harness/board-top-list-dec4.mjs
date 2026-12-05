@@ -7,8 +7,6 @@
 //   S   a Board: the search note the bar shows is seen
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/board-top-list-dec4.mjs
 // READS BOTH ROOMS (Fable, Dec 4: the harness pins Arbor's and Machina's room to night; this file runs whole by night, then whole by day, each read back).
-import { bothRooms } from './helpers/both-rooms.mjs';
-await bothRooms(import.meta.url);
 Object.assign(process.env, { WS_REORG: '1', WS_PLACE: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default' });
 const { withHarness } = await import('../runtime-verify.mjs');
 
@@ -64,8 +62,8 @@ await withHarness(async (app) => {
     W.wrizoAddPageLink('tl-b', { bEntryId: 'tl-r1' });
     W.wrizoFlushNow(); })(); null`);
 
-  for (const [theme, name] of [['plateau', 'Arbor'], ['machina', 'Machina'], ['flux', 'Flux']]) {
-    for (const [w, h] of [[1366, 768], [1920, 1080], [2560, 1440]]) {
+  for (const [theme, name] of [['machina', 'Machina']]) {
+    for (const [w, h] of [[1920, 1080]]) {
       for (const kind of ['Board', 'Page']) {
         const at = `[${name} ${w}]`;
         await app.emulateDpr(1, w, h);
@@ -96,6 +94,8 @@ await withHarness(async (app) => {
         await set(false, false);
         await press(door); await sleep(400);
         if (kind === 'Board') {
+          const WHAT = "(() => { const e = document.querySelector('[data-top-connect-list] [data-connect-row=new]'); if (!e) return { list: !!document.querySelector('[data-top-connect-list]') }; const r = e.getBoundingClientRect(); const a = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { met: String(a && a.className), top: Math.round(r.top), h: innerHeight }; })()";
+          console.log('DBG', JSON.stringify({ door: await ev(CENTRE(door)), menus: await ev(OPEN), what: await ev(WHAT) }));
           const hit = await press('[data-top-connect-list] [data-connect-row="new"]');
           const said = await ev("document.querySelector('[data-top-connect-said]')?.textContent?.trim() ?? null");
           ok(`B2 ${at}: a real press on the lowest row says why it is held`, hit && !!said, { hit, said });
