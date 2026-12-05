@@ -10,7 +10,6 @@ import { firstLine } from '../../store/entryText';
 import { softDeleteEntry } from '../../store/persistence';
 import { wordCount } from '../../store/wordCount';
 import { unfiledMembers } from '../railData';
-import { useTheme } from '../../store/theme';
 import { RowPin } from './RowPin';
 import { RowMenu, RowTag } from './RowMenu';
 
@@ -35,18 +34,17 @@ export function UnfiledCount() {
 export function UnfiledPanel({ subject, navigate, travelFromCascade }: CascadeContext) {
   const { t } = useDeskLexicon();
   const [filing, setFiling] = useState<string | null>(null);
-  // FLUX: icons like the rest (Nick, Dec 4: icons before words), and since her first icon there read as "add" (the Wrizors' rail pass 1, NIT 5) each says
-  // its name in the rail's small pop-up, on a pointer or the keyboard's focus; Machina and Arbor keep their own native name, as they were
-  const popped = useTheme() === 'flux';
+  // Icons in every theme (Nick, Dec 4: icons before words), each saying its name in the rail's small pop-up on a pointer or the keyboard's focus
+  // (Fable, Dec 5: the browser's own title does not show on keyboard focus; and the first icon here once read as "add", the Wrizors' rail pass 1, NIT 5)
   const [tip, setTip] = useState<{ text: string; left: number; top: number } | null>(null);
   const hideTip = () => setTip(null);
   const showTip = (button: HTMLElement, text: string) => { const r = button.getBoundingClientRect(); setTip({ text, left: Math.round(r.left + r.width / 2), top: Math.round(r.bottom + 6) }); };
-  const named = (label: string, short: string) => (popped ? {
+  const named = (label: string, short: string) => ({
     'aria-label': label,
     onPointerEnter: (e: PointerEvent<HTMLButtonElement>) => { if (e.pointerType !== 'touch') showTip(e.currentTarget, short); }, onPointerLeave: hideTip, onPointerDown: hideTip,
     onFocus: (e: FocusEvent<HTMLButtonElement>) => { if (e.currentTarget.matches(':focus-visible')) showTip(e.currentTarget, short); }, onBlur: hideTip,
     onKeyDown: (e: KeyboardEvent<HTMLButtonElement>) => { if (e.key === 'Escape') hideTip(); },
-  } : { 'aria-label': label, title: label });
+  });
   const rows = unfiledMembers().slice().sort((a, b) => b.updatedAt.localeCompare(a.updatedAt) || a.id.localeCompare(b.id));
   return (
     <div className="wz-cascade-panel-body wz-reorg-unfiled">

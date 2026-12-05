@@ -54,12 +54,13 @@ await withHarness(async (app) => {
     await ev(`window.wrizoTheme.set('${theme}'); history.replaceState(null, '', '/?reorg=1#/page/${id}'); null`);
     await app.reload();
     await app.waitFor(`!!document.querySelector('${sel}')`, { label: `${id} (${theme})`, timeout: 20000 }).catch(() => {});
-    if (tone) await ev(`document.documentElement.setAttribute('data-page', '${tone}'); null`);
+    // [Dec 5] the tone is set the app's own way: writing data-page alone left the Board's drawing layer (it reads the saved tone) on the light ground
+    if (tone) await ev(`window.wrizoThemePrefs.set({ page: '${tone}' }); null`);
     await sleep(1200);
     await move(683, 600);
     const worn = await ev("document.documentElement.getAttribute('data-theme')");
     ok(`THEME the ${id} page wears ${theme}`, worn === theme, worn);
-    if (tone) { const toned = await ev("document.documentElement.getAttribute('data-page')"); ok(`TONE the ${id} page is in the ${tone} page tone its frame is named for`, toned === tone, toned); }
+    if (tone) { const toned = await ev("[document.documentElement.getAttribute('data-page'), window.wrizoThemePrefs.get().page]"); ok(`TONE the ${id} page is in the ${tone} page tone its frame is named for`, toned[0] === tone && toned[1] === tone, toned); }
   };
 
   // ---- the Board's views ----
@@ -140,7 +141,9 @@ await withHarness(async (app) => {
   ok('SHELF [Flux, light page] the same two icons', light.length === 2 && iconed(light, WANT), light);
 
   const machina = await shelf('machina');
-  ok('OTHERS [Machina] its Shelf rows are as they were: two icons, each with its own native name', machina.length === 2 && machina.every((b) => b.icon && !b.words && !!b.title), machina);
+  // SUPERSEDED (Fable, Dec 5, 12:53 am: "Machina's and Arbor's Shelf icons: yes, the same pop-up there"). The line as it stood, verbatim:
+  // ok('OTHERS [Machina] its Shelf rows are as they were: two icons, each with its own native name', machina.length === 2 && machina.every((b) => b.icon && !b.words && !!b.title), machina);
+  ok('OTHERS [successor] [Machina] its Shelf rows are two icons, named, with no second native pop-up (shelf-popup-dec5.mjs reads the one they have)', machina.length === 2 && machina.every((b) => b.icon && !b.words && !!b.name && !b.title), machina);
 });
 
 console.log(`\nFLUX-ICONS-DEC4 VERIFY: ${fails ? 'FAIL' : 'PASS'} (${count - fails}/${count} checks)`);
