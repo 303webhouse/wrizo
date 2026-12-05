@@ -10,5 +10,6 @@ export function foldAll(): boolean {
   if (root.getAttribute(HERE_ATTR) === 'open') { root.removeAttribute(HERE_ATTR); used = true; }
   const at = document.activeElement as HTMLElement | null;
   if (at && at.closest && at.closest('.desk-mode-strip, .wz-reorg-rail, .nomad-here') && root.hasAttribute('data-nomad-folds')) { at.blur(); used = true; }
+  document.querySelector('.wz-rail-tip[data-nomad-tip]')?.remove();   // a tab's name pop-up goes with them (nomad/tabTip.ts); it does not count as used
   return used;
 }
