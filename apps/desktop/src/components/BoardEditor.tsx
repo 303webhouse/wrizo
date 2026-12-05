@@ -104,6 +104,7 @@ export { BoardCardPopup } from './board/BoardCardPopup';
 import { useBoardMeasure } from './board/useBoardMeasure';
 import { useBoardBox, clearOfMenu } from './board/useBoardBox';
 import { useBoardSave } from './board/useBoardSave';
+import { useBoardTakes } from './board/useBoardTakes';
 import { useBoardReflow } from './board/useBoardReflow';
 import { useRailLinkDrag } from './board/useRailLinkDrag';
 import { useBoardGestures } from './board/useBoardGestures';
@@ -499,6 +500,7 @@ export function BoardEditor({ id }: { id: string }) {
   const { boardBox } = useBoardBox({ wrapRef });
 
   useBoardSave({ systemKind, id, setBoxes, lastSavedRef, boxes, unbornRef, boxesRef, pendingGraftsRef, unborn });
+  useBoardTakes({ id, off: isSystemBoard, setBoxes, boxesRef, lastSavedRef });
 
   useBoardReflow({ pageWidthPx, widthMeasured, touchedRef, boxes, activeResizeIdRef, measureEls, lastSavedRef, setBoxes, popupBoxId });
 
@@ -745,19 +747,6 @@ export function BoardEditor({ id }: { id: string }) {
     setBoxes(next);
     boxesRef.current = next;
   };
-
-  // A CARD SHE COPIES ONTO THIS BOARD from another's card list shows at once and stays: the same shape as the placed Page above.
-  useEffect(() => {
-    const onCopied = (e: Event) => {
-      const { boardId, box } = (e as CustomEvent<{ boardId: string; box: Box }>).detail;
-      if (boardId !== id || boxesRef.current.some(b => b.id === box.id)) return;
-      const next = [...boxesRef.current, box];
-      setBoxes(next);
-      boxesRef.current = next;
-    };
-    document.addEventListener('wz-card-copied', onCopied);
-    return () => document.removeEventListener('wz-card-copied', onCopied);
-  }, [id]);
 
   // B3 S3 — door 2's own click: opt-in, only ever reached by the writer's
   // own click on the sliver's "From a deck…" row (see sliverContent below —

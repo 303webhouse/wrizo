@@ -184,11 +184,7 @@ function CardTransferMenu({ boardId, box }: { boardId: string; box: Box }) {
           title={t('cascadeCardCopyTitle')}
           // the copy note sits behind a "?" beside the sheet's title [CascadePanels §26]
           note={<DrawerNote label="About copying">{t('cascadeCardCopyNote')}</DrawerNote>}
-          onChoose={(targetBoardId) => {
-            // the open Board holds its own cards: it is told, so a copy aimed at it draws at once and its next save keeps it
-            const copy = copyCardToBoard(boardId, box.id, targetBoardId);
-            if (copy) document.dispatchEvent(new CustomEvent('wz-card-copied', { detail: { boardId: targetBoardId, box: copy } }));
-          }}
+          onChoose={(targetBoardId) => { copyCardToBoard(boardId, box.id, targetBoardId); }}
           onClose={() => setPickerOpen(false)}
         />
       )}
