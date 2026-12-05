@@ -734,6 +734,16 @@ export function BoardEditor({ id }: { id: string }) {
     navigate(`/page/${page.id}`);
   };
 
+  // A PAGE SHE PLACES SHOWS AT ONCE AND STAYS: the picker writes the pin to the store, and this editor holds its own cards, so the pin is appended to them (as New page card does
+  // above); without it nothing drew until the Board was opened again, and the next save from here wrote the old cards back over the pin.
+  const onPagePlaced = (board: JournalEntry | null, pageId: string) => {
+    const pin = liveBoxes(board?.boxes).find(b => b.kind === 'page-pin' && b.entryId === pageId);
+    if (!pin || boxesRef.current.some(b => b.id === pin.id)) return;
+    const next = [...boxesRef.current, pin];
+    setBoxes(next);
+    boxesRef.current = next;
+  };
+
   // B3 S3 — door 2's own click: opt-in, only ever reached by the writer's
   // own click on the sliver's "From a deck…" row (see sliverContent below —
   // absent whole on a system Board, the same law onAddCard/onAddPageCard/
@@ -1735,7 +1745,8 @@ export function BoardEditor({ id }: { id: string }) {
       {portOpen && <PortToBoardSheet sourceIds={[id]} onClose={() => setPortOpen(false)} />}
       {pinOpen && <PinToBoardSheet entryId={id} onClose={() => setPinOpen(false)} />}
       {shelfPinEntryId && <PinToBoardSheet entryId={shelfPinEntryId} onClose={() => setShelfPinEntryId(null)} />}
-      {existingPageOpen && <ExistingPagePicker boardId={id} onClose={() => setExistingPageOpen(false)} />}
+      {existingPageOpen && <ExistingPagePicker boardId={id} onClose={() => setExistingPageOpen(false)} onPlaced={onPagePlaced}
+        beforePick={() => { if (unbornRef.current) unbornRef.current.birthWith({ boxes: boxesRef.current }); }} />}
     </>
   );
 
