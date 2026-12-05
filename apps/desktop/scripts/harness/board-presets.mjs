@@ -14,6 +14,7 @@
 //   V1 [t]  cards that share a row are one height
 //   W1 [t]  at 1280 x 720 the panel stays inside the window with a door open, and its last card can be reached
 //   R1 [t]  Back from a Preset's question returns to the door she came from, its cards standing
+//   U1 [t]  under the pointer a card answers (its border or ground changes) and does not move; Flux's light page and Machina's light room too
 //   S1      a press on Three-Act deals the Cards its question asks for, as before, and saves no new field
 //   N1      the new-project door: the same view with no Guide and no Visual
 //   P0      every press above was one a pointer could make
@@ -230,6 +231,28 @@ await withHarness(async (app) => {
     const old = words.match(new RegExp(OLD.source, 'gi')) || [];
     ok(`D4 [${tag}] none of the old words, in the panel or the Guide`, dressed && words.length > 400 && old.length === 0, { old: [...new Set(old)] });
   }
+
+  // ---- U1: under the pointer ----
+  for (const [theme, room, light] of [['plateau', 'night'], ['plateau', 'day'], ['flux', null], ['flux', null, 'page'], ['machina', null], ['machina', null, 'room']]) {
+    const tag = room ? `${theme}, ${room}` : light ? `${theme}, light ${light}` : theme;
+    await app.mouseMove(20, 750);
+    await open(theme, room);
+    if (light === 'page') await run(app, "window.wrizoThemePrefs.set({ page: 'light' });");
+    if (light === 'room') await run(app, "document.documentElement.setAttribute('data-room', 'light');");
+    await sleep(600);
+    const lit = !light || await run(app, light === 'page' ? "return document.documentElement.getAttribute('data-page') === 'light';" : "return document.documentElement.getAttribute('data-machina2-room') === 'light';");
+    await press(door('story'), 600);
+    await app.mouseMove(20, 750);
+    await sleep(400);
+    const look = () => run(app, `const c = document.querySelector('${PANEL} [data-deck-id="three-act"]'); if (!c) return null; const s = getComputedStyle(c); const r = c.getBoundingClientRect(); return { paint: [s.borderTopColor, s.backgroundColor, s.boxShadow].join(' '), at: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)] };`);
+    const rest = await look();
+    if (rest) await app.mouseMove(rest.at[0] + rest.at[2] / 2, rest.at[1] + rest.at[3] / 2);
+    await sleep(600);
+    const under = await look();
+    ok(`U1 [${tag}] under the pointer a card answers and does not move`, lit && !!rest && !!under && rest.paint !== under.paint && same(rest.at, under.at), { lit, rest, under });
+    if (light === 'page') await run(app, "window.wrizoThemePrefs.set({ page: 'dark' });");
+  }
+  await app.mouseMove(20, 750);
 
   // ---- W1: the smaller window ----
   await app.emulateDpr(1, 1280, 720);
