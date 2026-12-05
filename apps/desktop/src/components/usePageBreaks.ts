@@ -120,7 +120,7 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
       if (seOff('breaks')) return;
       clearTimeout(pauseT);
       pauseT = window.setTimeout(settle, PAUSE_MS);
-      if (!raf && Date.now() - lastKeyAt < 200) raf = requestAnimationFrame(onKeyFrame);
+      if (!raf && Date.now() - lastKeyAt < 200 && !seOff('keyframe')) raf = requestAnimationFrame(onKeyFrame);
     };
     const onKey = () => { lastKeyAt = Date.now(); };
     // a caret move alone changes only the count's page: arithmetic on the list, no layout
