@@ -86,11 +86,13 @@ for (const theme of ['plateau', 'flux', 'machina']) {
     const shapes = await ev(`[...document.querySelectorAll('[data-doc-sub="presets"] [data-template]')].map((b) => b.getAttribute('data-template'))`);
     await shot('sections-presets');
     ok(`W2 [${T}] Sections' drop-down has one "Presets" row and no "Templates" row`, presetsOpen && items.filter((w) => w === 'Presets').length === 1 && !items.includes('Templates') && items.length === 4, { kind, items });
-    if (theme === 'plateau') {
+    if (theme === 'plateau' || theme === 'flux') {   // Flux too (Fable, Dec 4, 8:32 pm: "give Flux Arbor's place")
       const reach = [];
       for (const k of ['blank', 'outline', 'title', 'bibliography']) { const at = await ev(look(q(`[data-doc-sub="presets"] [data-template="${k}"]`))); reach.push(!!at && at.seen); }
       ok(`W2b [${T}] her four page shapes are inside that Presets list, each reachable`, J(shapes) === J(['blank', 'outline', 'title', 'bibliography']) && reach.every(Boolean), { shapes, reach });
-    } else ok(`W2b [${T}] its Presets list holds no page-shape rows (they stay on Text)`, presetsOpen && shapes.length === 0, { shapes });
+    // PARKED for Flux (Fable, Dec 4, 8:32 pm: Flux had no door to the four shapes - its Text tab has none either). The line, as it stood:
+    //  } else ok(`W2b [${T}] its Presets list holds no page-shape rows (they stay on Text)`, presetsOpen && shapes.length === 0, { shapes });
+    } else ok(`W2b [${T}] [successor] its Presets list holds no page-shape rows (Machina keeps them on Text)`, presetsOpen && shapes.length === 0, { shapes });
 
     // ---- a Board: its Front menu, the empty Board's third button ----
     await visit('/page/wp-b', '.board-canvas');
@@ -108,15 +110,25 @@ for (const theme of ['plateau', 'flux', 'machina']) {
     //  ok(`W10 [${T}] the empty Board's third button says Connect, as the top bar does`, doors[2] === 'Connect Pages' && /^Connect Pages?$/.test(topWord || ''), { doors, topWord });
     ok(`W10 [${T}] [successor] the empty Board's third button reads "Place Pages"; Connect stays the top bar's alone`, doors[2] === 'Place Pages' && /^Connect Pages?$/.test(topWord || ''), { doors, topWord });
 
+    // the sheet that door (and the Front menu's) opens (Fable, Dec 4, 10:41 pm)
+    await visit('/page/wp-e', '.board-canvas');
+    const third = await press(`[...document.querySelectorAll('.wz-beginning-label')].filter((b) => b.getClientRects().length)[2]?.closest('button')`);
+    const sheet = await ev("(() => { const d = document.querySelector('.board-sheet'); return d ? [d.getAttribute('aria-label'), d.querySelector('.board-sheet-title')?.textContent.trim()] : null; })()");
+    await shot('place-sheet');
+    ok(`W13 [${T}] the sheet "Place Pages" opens is headed "Place Pages"`, third && J(sheet) === J(['Place Pages', 'Place Pages']), { third, sheet });
+
     // ---- the Plan pop-out ----
     await visit('/page/wp-b', '.board-canvas');
     const pop = await press(q('.wz-strip [data-category="plan"]'));
     const popHead = await ev("[...document.querySelectorAll('.wz-sections[data-kind=boards] .wz-sections-heading')].map((e) => e.textContent.trim())");
-    const helpDoor = await words(q('.wz-sections[data-kind=boards] .wz-help-door'));
     const facts = await ev("[...document.querySelectorAll('.wz-sections[data-kind=boards] .wz-thumb-fact')].map((e) => e.textContent.trim())");
     await shot('plan-popout');
     ok(`W5a [${T}] the Plan pop-out heads its list "Presets"`, pop && popHead.includes('Presets') && !popHead.includes('Forms'), { pop, popHead });
-    ok(`W5b [${T}] its Guide door reads "Guide"`, /^Guide( ?[›→▸])?$/.test(helpDoor || ''), helpDoor);
+    // PARKED (CHAT 1, Dec 5; Fable, 3:12 am, cleared ahead: PRESETS-B's Boards tab draws the Guide as one of its doors, so `.wz-help-door` is gone from it). The two lines, verbatim (the read stood above):
+    //    const helpDoor = await words(q('.wz-sections[data-kind=boards] .wz-help-door'));
+    //    ok(`W5b [${T}] its Guide door reads "Guide"`, /^Guide( ?[›→▸])?$/.test(helpDoor || ''), helpDoor);
+    const guideWord = await words(q('.wz-sections[data-kind=boards] .wz-bp-guide .wz-door-word'));
+    ok(`W5b [${T}] [successor] its Guide door reads "Guide"`, guideWord === 'Guide', guideWord);
     ok(`W5c [${T}] a Preset's line counts its Cards and names no other thing`, facts.length === 1 && /\d/.test(facts[0]) && !/Agenda|Deck/i.test(facts[0]), facts);
 
     // ---- the Guide, and the New search ----
@@ -145,7 +157,9 @@ for (const theme of ['plateau', 'flux', 'machina']) {
     const cut = await ev(`(() => { const b = (${q('.walk-door[data-door="place"]')}); return b ? b.scrollWidth > b.clientWidth + 1 : null; })()`);
     await shot('step-doors');
     // Flux keeps its own bracketed command (not named in the ruling)
-    const wanted = theme === 'flux' ? '[INPUT PAGE]' : 'Place a Page…';
+    // PARKED (Fable, Dec 4, 10:41 pm: Flux keeps its brackets, the act keeps its one word). The line, verbatim:
+    //  const wanted = theme === 'flux' ? '[INPUT PAGE]' : 'Place a Page…';
+    const wanted = theme === 'flux' ? '[PLACE PAGE]' : 'Place a Page…';
     ok(`W12 [${T}] a Step's Card door reads "${wanted}", whole and reachable`, !!door && door.seen && cut === false && doorWord === wanted, { door, doorWord, cut });
 
     // ---- Machina's Step readout; Flux's foot and its Board hint ----

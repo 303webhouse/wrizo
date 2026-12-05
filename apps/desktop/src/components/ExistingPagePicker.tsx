@@ -1,5 +1,8 @@
 import { getJournalEntries, getBoardsPinning, pinPageToBoard, getSystemKind } from '../store/persistence';
 import { useLexicon } from '../store/themeLexicon';
+import { useDeskLexicon } from '../store/deskLexicon';
+import { useTheme } from '../store/theme';
+import { oneWordsFor } from '../store/lexicon/overrides/oneWords';
 import type { JournalEntry } from '../types';
 import { firstLine } from '../store/entryText';
 
@@ -20,6 +23,8 @@ function itemTitle(e: JournalEntry): string {
 
 export function ExistingPagePicker({ boardId, onClose, beforePick, onPlaced }: { boardId: string; onClose: () => void; beforePick?: () => void; onPlaced?: (board: JournalEntry | null, pageId: string) => void }) {
   const { t: lex } = useLexicon();
+  const { t } = useDeskLexicon();
+  const theme = useTheme();
 
   // Every live, non-system page not already pinned here (and not the board
   // itself — the same self-pin guard PinToBoardSheet.tsx's own leaf list
@@ -39,10 +44,12 @@ export function ExistingPagePicker({ boardId, onClose, beforePick, onPlaced }: {
   };
 
   // "existing Pages", no article; the product noun is capitalized [ExistingPagePicker §2]
+  // with the one set of words on, the heading is the act's own word from that set ("Place Pages", the buttons that open this sheet); otherwise as it was
+  const head = oneWordsFor(theme) ? t('beginConnectPage') : `Add existing ${lex('page')}`;
   return (
-    <div className="board-sheet" role="dialog" aria-label={`Add existing ${lex('page')}`}>
+    <div className="board-sheet" role="dialog" aria-label={head}>
       <div className="board-sheet-inner">
-        <div className="board-sheet-title">Add existing {lex('page')}</div>
+        <div className="board-sheet-title">{head}</div>
         {candidates.length === 0 && <p style={{ color: 'var(--text-mid)', marginBottom: 12 }}>Nothing else to add yet.</p>}
         <div style={{ maxHeight: 320, overflow: 'auto' }}>
           {candidates.map(e => (

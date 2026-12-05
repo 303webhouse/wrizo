@@ -47,6 +47,9 @@ const CLASSIFIED = [
   // Kept verbatim; its successor is the next entry.
   // ['components/board/useRailLinkDrag.ts', "entryId: eid, label: (el.textContent ?? '').trim()", 'the rail',
   //   'connector-b\'s thumbnail drag: a RAIL TILE\'s own text, read once at the press to label the drag ghost (the tile names a page or a board - not the editor, not a row); never saved, counted, copied, exported or sent'],
+  // NOMAD tab names (Dec 4): a glyph tab's name pop-up reads the button's own label
+  ['nomad/tabTip.ts', "n.textContent ?? ''", 'a tab button',
+    "wordOf: a mode, Boards or menu tab's own label (a button's words, without its aria-hidden arrow), read on hover or keyboard focus to draw its name pop-up; never the page or a row, never saved, counted, copied, exported or sent"],
   ['components/board/useRailLinkDrag.ts', "label: (words.textContent ?? '').trim()", 'the rail',
     'connector-b\'s thumbnail drag, as polish #10 item 4 reads it: a RAIL TILE\'s words (a clone of the tile with its hidden marks removed), read once at the press to label the drag ghost (the tile names a page or a board - not the editor, not a row); never saved, counted, copied, exported or sent'],
   // ---- SUPERSEDED by typed-literal (Oct 16): the composition end's read became `let { plain, caret } = ...` (its committed text is escaped),

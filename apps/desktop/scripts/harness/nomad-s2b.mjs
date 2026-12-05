@@ -1,6 +1,6 @@
 // nomad-s2b.mjs - BROWSERLESS checks for NOMAD S2b (Fable, Dec 2: "Then S2b's glyph rail, mode fold and menus-by-door go on top"; and the 3:22 pm yes: "the chosen template takes ink with the orange underline in the day room").
 //   G1-G4  the glyph sheet: generated from the registry (no drift), every place wears the Wrizors' glyph, the mask draws that glyph's own paths, no glyph is orange.
-//   W1     the words stay for a screen reader: a mode or tab's word is shrunk, never display:none; it shows on hover and keyboard focus.
+//   W1     the words stay for a screen reader: a mode or tab's word is shrunk, never display:none; nothing grows it on hover or focus; a pop-up names it (Dec 4; nomad-tabtip-live.mjs shows it in a browser).
 //   H1-H3  "Here": the rail folds into the cairn bottom left; the rail is hidden only while the cairn is really there; the cairn presses, takes keyboard focus and says its state.
 //   M1     the modes fold into the one she is in, bottom right; focus inside opens them.
 //   E1     Esc folds both away, in the one key listener, which still returns at once for every key she writes with.
@@ -59,9 +59,15 @@ if (sheet !== null && registry !== null) {
   ok('G4 every rule of the glyph sheet sits under Nomad\'s scope', parseRules(sheet).length > 20 && parseRules(sheet).every((r) => splitList(r.sel).every((s) => s.startsWith(SCOPE))));
   const shrunk = ["data-mode-key", 'wz-drawer-tab'].every((p) => has(sheet, p, /font-size\s*:\s*0\b/));
   const never = !parseRules(sheet).some((r) => /desk-mode-tab|wz-drawer-tab/.test(r.sel) && !/>\s*svg/.test(r.sel) && /display\s*:\s*none/.test(r.body));
-  const shows = parseRules(sheet).some((r) => /(:hover|:focus-visible)/.test(r.sel) && /desk-mode-tab|data-mode-key/.test(r.sel) && /font-size\s*:\s*1\dpx/.test(r.body));
-  ok('W1 a mode or tab keeps its word for a screen reader (shrunk, never removed) and shows it on hover or keyboard focus', shrunk && never && shows);
-} else for (const n of ['G1', 'G2', 'MUT1', 'G3', 'G4', 'W1']) ok(`${n} (needs the glyph sheet)`, false);
+  // PARKED (Dec 4, Fable 9:17 pm: "Nomad's mode and menu tabs growing a word on hover: yes, the rail's pop-up instead"), verbatim:
+  //   const shows = parseRules(sheet).some((r) => /(:hover|:focus-visible)/.test(r.sel) && /desk-mode-tab|data-mode-key/.test(r.sel) && /font-size\s*:\s*1\dpx/.test(r.body));
+  //   ok('W1 a mode or tab keeps its word for a screen reader (shrunk, never removed) and shows it on hover or keyboard focus', shrunk && never && shows);
+  const grows = (s) => parseRules(s).some((r) => /desk-mode-tab|data-mode-key|wz-drawer-tab|wz-sliver-tab|wz-tutor-tab|page-plan-door/.test(r.sel) && /(:hover|:focus)/.test(r.sel) && /font-size\s*:\s*[1-9]/.test(r.body));
+  const tipSrc = (read('nomad/tabTip.ts') ?? '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+  const wired = /initTabTip\(\)/.test(read('nomad/mount.tsx') ?? '') && /data-nomad-tip/.test(read('nomad/folds.ts') ?? '') && /TIP_NAMED\s*=\s*'[^']*\.desk-mode-tab\[data-mode-key\][^']*\.page-plan-door\[data-page-plan-door\][^']*\.wz-drawer-tab/.test(tipSrc) && !/['"]key(down|up|press)['"]/.test(tipSrc);
+  ok('W1 a mode or tab keeps its word for a screen reader (shrunk, never removed), nothing grows it on hover or focus, and a pop-up names it instead (brought in by mount.tsx, put away with the folds on Esc, no key listener of its own)', shrunk && never && !grows(sheet) && wired);
+  ok('MUT1b a word grown back on hover turns W1 red', grows(sheet + `\n${SCOPE} .desk-mode-tab[data-mode-key='draft']:hover{ font-size:11px !important; }`));
+} else for (const n of ['G1', 'G2', 'MUT1', 'G3', 'G4', 'W1', 'MUT1b']) ok(`${n} (needs the glyph sheet)`, false);
 
 // F: found by the first S2b frames (Dec 2): the Boards switch still showed its word (the ported top bar's rule outranked the sheet), her place stayed a grey "SH" tile, and the current mode's line was not orange.
 ok('F1 the shrunk word beats the ported top bar\'s own type (the Boards switch showed its word)', !!sheet && has(sheet, '.page-plan-door[data-page-plan-door]', /font-size\s*:\s*0 !important/));

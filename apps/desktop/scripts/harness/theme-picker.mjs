@@ -217,7 +217,9 @@ await withHarness(async (app) => {
     // focusedBeforeTab === 'Dark' && walk.join() === 'arbor,machina,flux', JSON.stringify({ focusedBeforeTab, walk }));
   // SUCCESSOR: from the first Page button, three Shift+Tabs take the three open cards, last first
   await app.evalJs("document.querySelectorAll('.wz-theme-picker-field .mode-seg button')[0]?.focus()");
-  const focusedBeforeTab = await app.evalJs("document.activeElement?.textContent ?? null");
+  // PARKED - SUPERSEDED (Nick, Dec 4: icons before words; the tone is a picture that carries its name). The original, verbatim:
+  // const focusedBeforeTab = await app.evalJs("document.activeElement?.textContent ?? null");
+  const focusedBeforeTab = await app.evalJs("document.activeElement?.getAttribute('aria-label') ?? null");
   const walk = [];
   for (let i = 0; i < 3; i += 1) {
     for (const type of ['keyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, nativeVirtualKeyCode: 9, modifiers: 8 });

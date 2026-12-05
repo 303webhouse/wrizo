@@ -9,7 +9,9 @@ import { useTheme } from '../../store/theme';
 import { useCast, setCast } from '../../store/themeCast';
 import { useTurnSound, setTurnSound } from '../../store/pageTurnSound';
 import { FullscreenToggle, SyncIndicator } from '../ChromeControls';
-import { useEffect, useState, type ReactNode } from 'react';
+import { InkTip } from '../ink/InkTip';
+import { castSwatch } from '../settings/ToneSeg';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { contactLine, fetchContact } from '../../store/contact';
 import { alphaStore, useAlpha } from '../../store/alphaRecord';
 import { downloadEverything } from '../../store/accountExport';
@@ -32,6 +34,7 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
   const noAi = useNoAi();
   const theme = useTheme();
   const cast = useCast();
+  const casts = useRef<HTMLDivElement>(null);   // the Shade row's two swatches name themselves (InkTip)
   const turnSound = useTurnSound(theme);
   // TRUST T2: "Download everything" (store/accountExport.ts). It changes nothing; it says what it is doing and whether it worked.
   const [download, setDownload] = useState<'idle' | 'busy' | 'done' | 'failed'>('idle');
@@ -60,15 +63,16 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
   };
   return (
     <div className="wz-cascade-panel-body">
-      {/* the Cast row exists only under Machina: the stored value is kept across themes but means nothing outside it [CascadePanels §17] */}
+      {/* the Shade row (the store calls it the cast) exists only under Machina: the stored value is kept across themes but means nothing outside it [CascadePanels §17]. One choice, one set of words with Themes' Customize (Fable, Dec 4). */}
       {theme === 'machina' && (
-        <div className="wz-cascade-row wz-cascade-cast" role="group" aria-label="Cast">
-          <span>Cast</span>
+        <div className="wz-cascade-row wz-cascade-cast" role="group" aria-label={t('themesShade')} ref={casts}>
+          <span>{t('themesShade')}</span>
           {(['cool', 'neutral'] as const).map((c) => (
-            <button key={c} type="button" className={`wz-cascade-action${cast === c ? ' active' : ''}`} aria-pressed={cast === c} data-cast-option={c} onClick={() => setCast(c)}>
-              {c === 'cool' ? 'Cool' : 'Neutral'}
+            <button key={c} type="button" className={`wz-cascade-action${cast === c ? ' active' : ''}`} aria-pressed={cast === c} data-cast-option={c} aria-label={t(c === 'cool' ? 'themesShadeCool' : 'themesShadeWarm')} data-tip={t(c === 'cool' ? 'themesShadeCool' : 'themesShadeWarm')} onClick={() => setCast(c)}>
+              {castSwatch(c)}
             </button>
           ))}
+          <InkTip root={casts} />
         </div>
       )}
       {/* #63: the page's turn is a sound, never an animation; this is its switch, remembered per theme on this device (store/pageTurnSound.ts) */}
