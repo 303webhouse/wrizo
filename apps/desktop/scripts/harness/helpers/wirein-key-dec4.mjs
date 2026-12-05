@@ -87,7 +87,7 @@ export async function measure(name, VARIANTS) {
           await sleep(90);
         }
         const b = await metrics();
-        const live = await ev("(() => { const c = document.querySelector('.flux3-corridor'); return (() => { const g = {}; for (const x of document.getAnimations()) { if (x.playState !== 'running') continue; const k = x.animationName || x.transitionProperty || 'script'; g[k] = (g[k] || 0) + 1; } return Object.entries(g).map(([k, n]) => n + ' ' + k).join(' + ') || 'nothing running'; })() + (c ? (c.hasAttribute('data-run') ? ', corridor run' : ', corridor at rest') : ''); })()");
+        const live = await ev("(() => { const c = document.querySelector('.flux3-corridor'); return (() => { const g = {}; for (const x of document.getAnimations()) { if (x.playState !== 'running') continue; const k = x.animationName || x.transitionProperty || 'script'; g[k] = (g[k] || 0) + 1; } return Object.entries(g).map(([k, n]) => n + ' ' + k).join(' + ') || 'nothing running'; })() + (c ? (c.hasAttribute('data-run') ? ', corridor run' : ', corridor at rest') : '') + ', ' + document.querySelectorAll('.flux3-compile-word').length + ' signal words, on screen: ' + (['flux-block-caret', 'flux3-burst', 'flux3-pop', 'flux3-exit-line', 'flux3-leave-x', 'flux3-nudge'].filter((n) => { const e = document.querySelector('.' + n); return e && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).opacity !== '0'; }).join(' ') || 'none'); })()");
         await sleep(800);
         const m = await ev('window.__k');
         const s = [...m].sort((x, y) => x - y);
