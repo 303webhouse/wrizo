@@ -52,8 +52,11 @@ const crumbCaps = (c) => !!c && c.steps.length >= 2 && c.seps.length >= 1
   && c.steps.filter((s) => !/crumb-here|crumb-rename-btn/.test(s.cls)).every((s) => s.color === c.low)
   && c.steps.filter((s) => /crumb-here|crumb-rename-btn/.test(s.cls)).length >= 1 && c.steps.filter((s) => /crumb-here|crumb-rename-btn/.test(s.cls)).every((s) => s.color === c.hi);
 const WORDS = { open: 'Live', storyboard: 'Sequence', outline: 'Spine', walk: 'Trace', stack: 'Stack' };
+// SUPERSEDED (Nick, Dec 4: icons before words; Fable, 8:32 pm: Flux's Board views and Shelf acts become icons). The views are icons now; their words are the names. The line(s) as they stood, verbatim:
+// const viewWords = (v) => Array.isArray(v) && v.length >= 3 && v.some((b) => b.view === 'stack')
+// && v.every((b) => b.shown && !b.icon && b.tt === 'uppercase' && (!WORDS[b.view] || b.word === WORDS[b.view]));
 const viewWords = (v) => Array.isArray(v) && v.length >= 3 && v.some((b) => b.view === 'stack')
-  && v.every((b) => b.shown && !b.icon && b.tt === 'uppercase' && (!WORDS[b.view] || b.word === WORDS[b.view]));
+  && v.every((b) => !b.shown && b.icon && (!WORDS[b.view] || b.word === WORDS[b.view]));   // icons, each still carrying its own word (not drawn)
 
 try { await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
@@ -105,14 +108,18 @@ try { await withHarness(async (app) => {
   }
   ok('CRUMB [page, 1920] the crumb reads in the chrome face\'s letter-spaced capitals, ▸ between its steps, the places quiet and where she stands bright', crumbCaps(page1920.crumb), { ids, crumb: page1920.crumb });
   ok('CRUMB [board, 1920] the same on the board\'s crumb', crumbCaps(board1920.crumb), board1920.crumb);
-  ok('VIEWS [board, 1920] Show as names every view as a WORD, all the time, in capitals, with no icon: LIVE, SEQUENCE, SPINE, TRACE and the Stack\'s STACK', viewWords(board1920.views), board1920.views);
+  // SUPERSEDED (Nick, Dec 4: icons before words; Fable, 8:32 pm: Flux's Board views and Shelf acts become icons).  The line(s) as they stood, verbatim:
+  // ok('VIEWS [board, 1920] Show as names every view as a WORD, all the time, in capitals, with no icon: LIVE, SEQUENCE, SPINE, TRACE and the Stack\'s STACK', viewWords(board1920.views), board1920.views);
+  ok('VIEWS [successor] [board, 1920] Show as draws every view as an ICON with its word not drawn: LIVE, SEQUENCE, SPINE, TRACE and the Stack', viewWords(board1920.views), board1920.views);
   ok('VIEWS [board, 1366] the same at 1366', viewWords(board1366.views) && crumbCaps(board1366.crumb), { views: board1366.views, crumb: board1366.crumb });
   const same = (s, keys) => keys.every((k) => s.rect[k] !== null && s.rect[k] === s.rectOff[k]);
   ok('RECT [page] the bar\'s height, the page\'s rects and the host are the same with the L3 rules taken away (1366 and 1920)',
     page1920.removed > 0 && page1366.removed > 0 && same(page1920, ['bar', 'page', 'col', 'editor', 'host']) && same(page1366, ['bar', 'page', 'col', 'editor', 'host']), { page1920: [page1920.rect, page1920.rectOff, page1920.removed], page1366: [page1366.rect, page1366.rectOff] });
   ok('RECT [board] the bar\'s height, the board\'s rect and the host are the same with the L3 rules taken away (1366 and 1920)',
     board1920.removed > 0 && same(board1920, ['bar', 'board', 'host']) && same(board1366, ['bar', 'board', 'host']), { board1920: [board1920.rect, board1920.rectOff, board1920.removed], board1366: [board1366.rect, board1366.rectOff] });
-  ok('MUT with the L3 rules taken away, CRUMB and VIEWS read false (the reader can go red)', page1920.removed > 0 && !crumbCaps(page1920.crumbOff) && !viewWords(board1920.viewsOff), { crumbOff: page1920.crumbOff, viewsOff: board1920.viewsOff });
+  // SUPERSEDED (Nick, Dec 4: icons before words; Fable, 8:32 pm: Flux's Board views and Shelf acts become icons). No style of this layer writes the view words any more, so the views' mutant is planted. The line(s) as they stood, verbatim:
+  // ok('MUT with the L3 rules taken away, CRUMB and VIEWS read false (the reader can go red)', page1920.removed > 0 && !crumbCaps(page1920.crumbOff) && !viewWords(board1920.viewsOff), { crumbOff: page1920.crumbOff, viewsOff: board1920.viewsOff });
+  ok('MUT [successor] with the L3 rules taken away CRUMB reads false, and a view that writes its word turns VIEWS red (the readers can go red)', page1920.removed > 0 && !crumbCaps(page1920.crumbOff) && !viewWords((board1920.views || []).map((b) => ({ ...b, shown: true, icon: false }))), { crumbOff: page1920.crumbOff, views: board1920.views });
 
   // ---- OFF: without the flag, nothing changes ----------------------------------------------------------------------------------------------------------------------
   await open('l3-b1', { flag: false });

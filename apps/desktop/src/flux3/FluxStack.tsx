@@ -49,7 +49,7 @@ function useReducedMotion(): boolean {
 // ---- the Stack's button in Show as (a mount point in components/ShowAs.tsx) ----------------------------------------------------------------------
 const STACK_PATH = 'M7 3h8v9H7zM5 5v9h8M3 7v8h8';
 
-export function FluxStackTab({ current, onPick }: { current: BoardView; onPick: (v: BoardView) => void }) {
+export function FluxStackTab({ current, onPick, showTip, hideTip }: { current: BoardView; onPick: (v: BoardView) => void; showTip: (button: HTMLElement, text: string) => void; hideTip: () => void }) {
   const theme = useTheme();
   const view = useStackView();
   const { t } = useDeskLexicon();
@@ -68,8 +68,11 @@ export function FluxStackTab({ current, onPick }: { current: BoardView; onPick: 
   if (theme !== 'flux') return null;
   const on = view.on && current === 'open';
   return (
-    <button ref={ref} type="button" className="show-as-btn" data-flux3-stack-tab="" aria-pressed={on} title={t('flux3ViewStack')} aria-label={t('flux3ViewStack')}
+    <button ref={ref} type="button" className="show-as-btn" data-flux3-stack-tab="" aria-pressed={on} aria-label={t('flux3ViewStack')}
+      onPointerEnter={(e) => { if (e.pointerType !== 'touch') showTip(e.currentTarget, t('flux3ViewStack')); }} onPointerLeave={hideTip} onPointerDown={hideTip}
+      onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) showTip(e.currentTarget, t('flux3ViewStack')); }} onBlur={hideTip} onKeyDown={(e) => { if (e.key === 'Escape') hideTip(); }}
       onClick={() => {
+        hideTip();
         if (on) { setStackView({ on: false }); return; }
         setStackView({ on: true });
         if (current !== 'open') onPick('open');

@@ -220,9 +220,7 @@
 :root[data-flux3][data-theme='flux'] input.crumb-rename{ background:var(--chrome-surface); color:var(--text-hi); caret-color:var(--text-hi); border:1px solid var(--ink-border-strong); }
 :root[data-flux3][data-theme='flux'] .sprint-crumb .crumb-sep{ font-size:0; color:var(--text-low); }
 :root[data-flux3][data-theme='flux'] .sprint-crumb .crumb-sep::before{ content:'\25B8' / ''; font-size:11px; letter-spacing:0; }
-:root[data-flux3][data-theme='flux'] .show-as .show-as-word{ display:inline; }
-:root[data-flux3][data-theme='flux'] .show-as .show-as-btn > svg{ display:none; }
-:root[data-flux3][data-theme='flux'] .show-as .show-as-btn{ font-weight:600; font-size:11px; letter-spacing:.16em; padding:6px 9px; }
+/* Show as: icons, as in every theme (Nick, Dec 4: icons before words); each view's name is in the pop-up (components/ShowAs.tsx) */
 /* ---- S4b L4: THE PAGE'S FRAME (flux3-s4b-plan.md L4; flux-full-look-for-monday.md item 4, tier A; the mockup's #page::before/::after and #page .hd). FluxDoc.tsx draws it in the
    page's column, outside the page (the page clips its own overflow): two corner brackets just beyond the glass, top-left and bottom-right, in the room's cyan (the room is dark in
    both Page tones), and a readout header across the page's top edge, inside its top padding, in the paper's own quiet ink. While the frame is on (the column carries its mark),

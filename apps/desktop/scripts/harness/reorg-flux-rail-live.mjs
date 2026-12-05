@@ -300,8 +300,11 @@ await withHarness(async (app) => {
   // ok('R21 the two meter switches read apart: "Show the meter" and "Use the skin\'s meter"', !!meters && meters.doc === 'Show the meter' && meters.session.includes("Use the skin's meter"), meters);
   ok('R21 [successor] the two meter switches read apart: "Show the meter" and "Use the theme\'s meter"', !!meters && meters.doc === 'Show the meter' && meters.session.includes("Use the theme's meter"), meters);
   await openDoor('reorg-unfiled');
-  const named = await app.evalJs("(() => { const f = document.querySelector('[data-unfiled-file]'), t = document.querySelector('[data-unfiled-trash]'); return f && t ? [(f.innerText || '').trim(), (t.innerText || '').trim()] : null; })()");
-  ok('R22 an orphan row\'s two buttons show their names: File, Trash', !!named && named[0] === 'File' && named[1] === 'Trash', named);
+  // SUPERSEDED (Nick, Dec 4: icons before words; Fable, 8:32 pm: Flux's Board views and Shelf acts become icons). flux-icons-dec4.mjs reads the pop-up. The line(s) as they stood, verbatim:
+  // const named = await app.evalJs("(() => { const f = document.querySelector('[data-unfiled-file]'), t = document.querySelector('[data-unfiled-trash]'); return f && t ? [(f.innerText || '').trim(), (t.innerText || '').trim()] : null; })()");
+  // ok('R22 an orphan row\'s two buttons show their names: File, Trash', !!named && named[0] === 'File' && named[1] === 'Trash', named);
+  const named = await app.evalJs("(() => { const f = document.querySelector('[data-unfiled-file]'), t = document.querySelector('[data-unfiled-trash]'); return f && t ? [f, t].map((b) => ({ words: (b.innerText || '').trim(), icon: !!b.querySelector('svg') && b.querySelector('svg').getBoundingClientRect().width >= 10, name: b.getAttribute('aria-label') || '' })) : null; })()");
+  ok('R22 [successor] an orphan row\'s two buttons are icons, named to a screen reader: File ..., Move ... to the Trash', !!named && named.length === 2 && named.every((b) => b.icon && !b.words && !!b.name) && /file/i.test(named[0].name) && /trash/i.test(named[1].name), named);
   await openDoor('reorg-projects');
   const mine = await app.evalJs("(() => { const r = document.querySelector('.wz-reorg-row[aria-current=\"location\"]'); if (!r) return null; const n = r.querySelector('.wz-reorg-row-name'), d = r.querySelector('[data-reorg-docs]'), s = getComputedStyle(r), b = getComputedStyle(r, '::before'); return { name: n ? n.textContent.trim() : null, docs: d ? Number(d.getAttribute('data-reorg-docs')) : null, edge: s.borderLeftColor, bar: b.content && b.content !== 'none' ? [b.width, b.height, b.backgroundColor] : null }; })()");
   const inRecent = (recent || []).filter((x) => mine && x.meta.startsWith(`${mine.name} `));
