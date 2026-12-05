@@ -3,6 +3,8 @@
 //   T1 [t]  under "Presets": a search field and the doors Story, Script, Paper, Work, Visual, Guide, each reachable; no preset card yet; none of the former rows
 //   T2 [t]  a door opens its cards in place, one door at a time, the doors unmoved; the first card is brought into view; each card has a name, a line and what it makes; nothing is wider than the pop-out
 //   T3 [t]  the Board behind does not move when a door opens
+//   T4 [t]  every door holds what it draws: nothing of a door hangs outside its box
+//   T5 [t]  from the head of the pop-out, opening a door scrolls it only as far as the first card needs
 //   M1 [t]  resting on a card shows "It Makes"
 //   S1 [t]  the search narrows to matching cards; clearing it returns to the doors
 //   H1 [t]  the Guide's door opens the Guide; Esc shuts it and the pop-out stays
@@ -107,6 +109,19 @@ await withHarness(async (app) => {
     ok(`T2 [${tag}] a door opens its cards in place, one door at a time, the doors unmoved and the first card in view`,
       dressed && same(s1.open, ['story']) && first && cardsGood(story, 12) && same(s2.open, ['paper']) && cardsGood(paper, 5) && same(s1.at, s0.at) && same(s2.at, s0.at), { first, story: story.slice(0, 2), n: [story.length, paper.length], s1: s1.open, s2: s2.open });
     ok(`T3 [${tag}] the Board behind does not move`, dressed && !!at0 && same(at0, await board()), { at0, now: await board() });
+
+    const spill = await run(app, `return [...document.querySelectorAll('${POP} [data-door]')].map((d) => { const b = d.getBoundingClientRect();
+      const out = [...d.querySelectorAll('*')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && (r.top < b.top - 1 || r.bottom > b.bottom + 1 || r.left < b.left - 1 || r.right > b.right + 1); }).map((e) => e.getAttribute('class') || e.tagName);
+      return { door: d.getAttribute('data-door'), out }; }).filter((x) => x.out.length);`);
+    ok(`T4 [${tag}] every door holds what it draws`, dressed && s2.doors.length === 6 && spill.length === 0, { spill: spill.slice(0, 3) });
+
+    // from the head of the pop-out, every door shut: open Story and see how far the pop-out went
+    const went = await run(app, `const p = document.querySelector('${POP}'); const open = p.querySelector('[data-door][aria-expanded="true"]'); if (open) open.click(); await new Promise((r) => setTimeout(r, 400));
+      let list = p.querySelector('[data-board-presets]').parentElement; while (list && !/(auto|scroll)/.test(getComputedStyle(list).overflowY)) list = list.parentElement; if (!list) return null;
+      list.scrollTop = 0; await new Promise((r) => setTimeout(r, 200)); p.querySelector('[data-door="story"]').click(); await new Promise((r) => setTimeout(r, 600));
+      const card = p.querySelector('.wz-bp-card').getBoundingClientRect(); const room = list.getBoundingClientRect();
+      const got = { scrolled: Math.round(list.scrollTop), under: Math.round(room.bottom - card.bottom) }; p.querySelector('[data-door="story"]').click(); await new Promise((r) => setTimeout(r, 400)); return got;`);
+    ok(`T5 [${tag}] opening a door scrolls the pop-out only as far as the first card needs`, dressed && !!went && went.under >= -1 && (went.scrolled === 0 || went.under <= 12), { went });
 
     await press(door('story'), 800);
     await app.mouseMove(40, 750);
