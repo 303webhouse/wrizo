@@ -1,5 +1,5 @@
 /* NOMAD'S REORG CHROME, GENERATED. Do not edit: scripts/nomad-reorg-css.mjs writes this file from Machina's reorg sheets (22-reorg-rail.css, 23-reorg-top.css, 23-reorg-back.css, 18-desk-rail.css) and nomad-s2.mjs P1 fails if it drifts.
-   Layout and type only: Machina's scope is rewritten to Nomad's, and every border, shadow, outline and literal colour is dropped (Nomad has no boxes and its colours are its own tokens). 387 rules kept, 455 left behind. */
+   Layout and type only: Machina's scope is rewritten to Nomad's, and every border, shadow, outline and literal colour is dropped (Nomad has no boxes and its colours are its own tokens). 387 rules kept, 454 left behind. */
 /* ---- from 22-reorg-rail.css ---- */
 :root[data-nomad][data-theme='nomad'] .wz-reorg-where, :root[data-nomad][data-theme='nomad'] .wz-reorg-pins{ border-bottom: 0; padding-bottom: 6px; margin-bottom: 6px; }
 :root[data-nomad][data-theme='nomad'] .wz-reorg-where-item{ cursor: pointer; padding-top: 8px; }

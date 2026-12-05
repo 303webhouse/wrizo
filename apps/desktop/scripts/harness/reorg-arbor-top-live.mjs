@@ -248,21 +248,28 @@ await withHarness(async (app) => {
   ok('T12 the bar on a Canvas with no Page is the Page\'s bar height (within 0.5 px), on one row', !!cv0 && !!cv0.bar && !!day && !!day.bar && Math.abs(cv0.bar.h - day.bar.h) <= 0.5 && oneRow(cv0), { canvas: cv0 && cv0.bar, page: day && day.bar, oneRow: oneRow(cv0) });
   const sa = await app.evalJs("(() => { const g = document.querySelector('.reorg-top .show-as'); if (!g) return null; const r = g.getBoundingClientRect(); return { x: Math.round(r.left + 6), y: Math.round(r.top + r.height / 2) }; })()");
   if (sa) { await app.mouseMove(sa.x, sa.y); await sleep(900); }
-  const words = await app.evalJs("[...document.querySelectorAll('.reorg-top .show-as .show-as-btn')].map((b) => { const w = b.querySelector('.show-as-word'); return [b.getAttribute('title'), !!w && getComputedStyle(w).display !== 'none' && w.getBoundingClientRect().width > 0 ? (w.textContent || '').trim() : null]; })");
+  // PARKED (Nick, Dec 4: nothing grows under a pointer on the Board's view icons; the view's name comes out in the small pop-up. Fable, 7:42 pm). The line, verbatim:
+  //  const words = await app.evalJs("[...document.querySelectorAll('.reorg-top .show-as .show-as-btn')].map((b) => { const w = b.querySelector('.show-as-word'); return [b.getAttribute('title'), !!w && getComputedStyle(w).display !== 'none' && w.getBoundingClientRect().width > 0 ? (w.textContent || '').trim() : null]; })");
+  const words = await app.evalJs("[...document.querySelectorAll('.reorg-top .show-as .show-as-btn')].map((b) => { const w = b.querySelector('.show-as-word'); return [b.getAttribute('aria-label'), !!w && getComputedStyle(w).display !== 'none' && w.getBoundingClientRect().width > 0 ? (w.textContent || '').trim() : null]; })");
   const cv1 = await app.evalJs(TOP);
   await app.mouseMove(700, 500); await sleep(400);
-  ok('T13 resting the pointer on the canvas views shows each view\'s word, and the bar keeps its height and one row', !!sa && Array.isArray(words) && words.length >= 3 && words.every(([title, w]) => !!title && w === title) && !!cv1 && !!cv0 && Math.abs(cv1.bar.h - cv0.bar.h) <= 0.5 && oneRow(cv1), { words, bar0: cv0 && cv0.bar, bar1: cv1 && cv1.bar, oneRow: oneRow(cv1) });
+  // PARKED (Nick, Dec 4: nothing grows under a pointer on the Board's view icons; the view's name comes out in the small pop-up. Fable, 7:42 pm). The line, verbatim:
+  //  ok('T13 resting the pointer on the canvas views shows each view\'s word, and the bar keeps its height and one row', !!sa && Array.isArray(words) && words.length >= 3 && words.every(([title, w]) => !!title && w === title) && !!cv1 && !!cv0 && Math.abs(cv1.bar.h - cv0.bar.h) <= 0.5 && oneRow(cv1), { words, bar0: cv0 && cv0.bar, bar1: cv1 && cv1.bar, oneRow: oneRow(cv1) });
+  ok('T13 [successor] resting the pointer on the canvas views opens no word beside them (each is named for a screen reader), and the bar keeps its height and one row', !!sa && Array.isArray(words) && words.length >= 3 && words.every(([name, w]) => !!name && w === null) && !!cv1 && !!cv0 && Math.abs(cv1.bar.h - cv0.bar.h) <= 0.5 && oneRow(cv1), { words, bar0: cv0 && cv0.bar, bar1: cv1 && cv1.bar, oneRow: oneRow(cv1) });
 
   // ---- T14, T15: the canvas views at rest, and a hovered one ----
   await visit(app, `/?reorg=1${DOOR}&arbor2room=day`, 'at-c');
   const vbox = (sel) => `(() => { const b = document.querySelector(${JSON.stringify(sel)}); if (!b) return null; const r = b.getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height), cx: Math.round(r.left + r.width / 2), cy: Math.round(r.top + r.height / 2) }; })()`;
   const chosenB = await app.evalJs(vbox(".reorg-top .show-as .show-as-btn[aria-pressed='true']"));
   if (chosenB) { await app.mouseMove(chosenB.cx, chosenB.cy); await sleep(900); }
-  const restViews = await app.evalJs("[...document.querySelectorAll('.reorg-top .show-as .show-as-btn')].filter((b) => b.getAttribute('aria-pressed') !== 'true').map((b) => { const w = b.querySelector('.show-as-word'); const r = (w || b).getBoundingClientRect(); return { view: b.getAttribute('data-view'), x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) }; })");
+  // PARKED (Nick, Dec 4: no word opens beside a view icon any more, so what is read at rest is the icon itself; same colour, same bar). The lines, verbatim:
+  //  const restViews = await app.evalJs("[...document.querySelectorAll('.reorg-top .show-as .show-as-btn')].filter((b) => b.getAttribute('aria-pressed') !== 'true').map((b) => { const w = b.querySelector('.show-as-word'); const r = (w || b).getBoundingClientRect(); return { view: b.getAttribute('data-view'), x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) }; })");
+  //  ok('T14 resting on the chosen view, every other view\'s word reads 4.5:1 or better on the bar as painted', t14(restPaint), restPaint);
+  const restViews = await app.evalJs("[...document.querySelectorAll('.reorg-top .show-as .show-as-btn')].filter((b) => b.getAttribute('aria-pressed') !== 'true').map((b) => { const r = (b.querySelector(':scope > svg') || b).getBoundingClientRect(); return { view: b.getAttribute('data-view'), x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) }; })");
   const restPaint = [];
   for (const v of restViews || []) restPaint.push({ view: v.view, ...(await paintedInk(app, v)) });
   const t14 = (list) => Array.isArray(list) && list.length >= 2 && list.every((p) => p.r >= 4.5);
-  ok('T14 resting on the chosen view, every other view\'s word reads 4.5:1 or better on the bar as painted', t14(restPaint), restPaint);
+  ok('T14 [successor] resting on the chosen view, every other view\'s icon reads 4.5:1 or better on the bar as painted', t14(restPaint), restPaint);
   // SUPERSEDED (Nov 22, Actions 45004333905 on 84cfdd44: the views read 8.44 there, so half their contrast is 4.72 and this mutant cleared 4.5 - a weak
   // mutant, not the product). The original, verbatim:
   // const halved = restPaint.map((p) => ({ ...p, r: 1 + (p.r - 1) / 2 }));

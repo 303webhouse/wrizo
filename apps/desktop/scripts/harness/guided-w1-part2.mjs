@@ -66,7 +66,8 @@ await withHarness(async (app) => {
   // a mouse writer hovers the strip first (its words open and the icons shift), then aims - so does the driver: hover, wait for the open state, re-measure, click
   const showAs = async (view) => {
     const strip = await point('.show-as');
-    if (strip) { await app.mouseMove(strip.x, strip.y); await waitSoft("document.querySelector('.show-as')?.getAttribute('data-open') === 'true'", { label: 'show-as open', timeout: 2000 }); await sleep(120); }
+    // the strip no longer opens under the pointer (Nick, Dec 4), so there is no opened state to wait for before the press
+    if (strip) { await app.mouseMove(strip.x, strip.y); await sleep(120); }
     return click(`.show-as-btn[data-view="${view}"]`);
   };
 
@@ -139,15 +140,21 @@ await withHarness(async (app) => {
         const other = await pressed();
         ok(`[${T}] "last shown as" is remembered per board on the device: the board reopens in Storyboard after a reload; another board is unaffected`, remembered === 'storyboard' && other === 'open', JSON.stringify({ remembered, other }));
         const views = await q("[...document.querySelectorAll('.show-as-btn')].map((b) => b.getAttribute('data-view'))");
-        ok(`[${T}] a Board offers Open, Storyboard, Outline, Walk (in that order) - icons, the word on hover`, same(views, ['open', 'storyboard', 'outline', 'walk']) && (await q("[...document.querySelectorAll('.show-as-btn')].every((b) => !!(b.getAttribute('title') || b.getAttribute('aria-label')))")), JSON.stringify(views));
+        // PARKED (Nick, Dec 4: nothing grows under a pointer on the Board's view icons; the view's name comes out in the small pop-up. Fable, 7:42 pm). The line, verbatim:
+        //  ok(`[${T}] a Board offers Open, Storyboard, Outline, Walk (in that order) - icons, the word on hover`, same(views, ['open', 'storyboard', 'outline', 'walk']) && (await q("[...document.querySelectorAll('.show-as-btn')].every((b) => !!(b.getAttribute('title') || b.getAttribute('aria-label')))")), JSON.stringify(views));
+        ok(`[${T}] a Board offers Open, Storyboard, Outline, Walk (in that order) - icons, each named [successor]`, same(views, ['open', 'storyboard', 'outline', 'walk']) && (await q("[...document.querySelectorAll('.show-as-btn')].every((b) => !!b.getAttribute('aria-label'))")), JSON.stringify(views));
         const strip = await point('.show-as'); await app.mouseMove(strip.x, strip.y); await sleep(400);
         const openWords = await q("(() => ({ open: document.querySelector('.show-as')?.getAttribute('data-open'), words: [...document.querySelectorAll('.show-as-word')].map((w) => getComputedStyle(w).display !== 'none' && w.textContent.trim()) }))()");
-        ok(`[${T}] hovering the strip with a mouse opens it: icons AND words`, openWords.open === 'true' && openWords.words.length === 4 && openWords.words.every(Boolean), JSON.stringify(openWords));
+        // PARKED (Nick, Dec 4: nothing grows under a pointer on the Board's view icons; the view's name comes out in the small pop-up. Fable, 7:42 pm). The line, verbatim:
+        //  ok(`[${T}] hovering the strip with a mouse opens it: icons AND words`, openWords.open === 'true' && openWords.words.length === 4 && openWords.words.every(Boolean), JSON.stringify(openWords));
+        ok(`[${T}] hovering the strip with a mouse opens no words in it: icons only [successor]`, openWords.words.length === 4 && openWords.words.every((w) => w === false), JSON.stringify(openWords));
         await sleep(600); await shot(`02-walk-showas-open-${tag}`);   // a capture taken straight after the hover came back tiled once (the eighth box turn's Arbor frame): let the repaint settle first
         await app.mouseMove(5, 450); await sleep(300);
         // a touch or pen pointer over the strip must NOT open it (opening shifts the icons between pointer-down and up, and the tap would land on another icon)
         const touchOpen = await q("(() => { const s = document.querySelector('.show-as'); s.dispatchEvent(new PointerEvent('pointerover', { pointerType: 'touch', bubbles: true })); s.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'touch' })); return new Promise((r) => setTimeout(() => r(s.getAttribute('data-open')), 200)); })()");
-        ok(`[${T}] a touch pointer over the strip does not open it (no icon shifts under a tap)`, touchOpen === 'false', String(touchOpen));
+        // PARKED (Nick, Dec 4: nothing grows under a pointer on the Board's view icons; the view's name comes out in the small pop-up. Fable, 7:42 pm). The line, verbatim:
+        //  ok(`[${T}] a touch pointer over the strip does not open it (no icon shifts under a tap)`, touchOpen === 'false', String(touchOpen));
+        ok(`[${T}] a touch pointer over the strip opens nothing and brings no pop-up [successor]`, touchOpen === null && (await q("!document.querySelector('[data-view-tip]')")), String(touchOpen));
       }
 
       // 03 / 05 frames - the same three-card board shown Open, as a Storyboard and as an Outline (Arbor, both tones)
