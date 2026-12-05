@@ -137,7 +137,14 @@ async function send(app, tag) {
   ok('S4: reached by Tab, "Send" comes out; Escape takes it away' + tag, kb.on && named(kb.tip, 'Send') && kb.after === null, kb);
 }
 
+// S4's Escape is the app's own too: it shuts the drawer. Open it again, by its grip, before the next press
+const reopen = async (app) => {
+  if (!(await app.evalJs(`document.querySelector(${J(PANEL)})?.getAttribute('data-open') === 'true'`))) { await press(app, '.wz-tutor-grip'); await sleep(600); }
+  if (await app.evalJs("!!document.querySelector('#wz-tutor-tab-tutor')")) await press(app, '#wz-tutor-tab-tutor');
+};
+
 async function add(app, label, button, input, listed, text, tag) {
+  await reopen(app);
   const f = await face(app, button);
   await hover(app, button);
   const t = await tip(app, button);
