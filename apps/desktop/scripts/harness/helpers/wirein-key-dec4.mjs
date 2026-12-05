@@ -65,6 +65,10 @@ export const TAKE = {
   noTextFilter: { css: 'html *, html *::before, html *::after{ text-shadow:none !important; filter:none !important; backdrop-filter:none !important; }', read: st('.flux-block-caret', 'textShadow'), gone: ['none', 'absent'] },
   noBlend: { css: 'html *, html *::before, html *::after{ mix-blend-mode:normal !important; }', read: "getComputedStyle(document.body, '::before').mixBlendMode", gone: ['normal'] },
   noBlendButGrain: { css: 'html *, html *:not(body)::before, html *::after{ mix-blend-mode:normal !important; }', read: "'kept the grain'", gone: ['kept the grain'] },
+  // the three that stand in whole Wire In (CARRIES): the window's vignette, the window's grain, the block cursor's glow
+  vignette: { css: 'html body::after{ box-shadow:none !important; }', read: "getComputedStyle(document.body, '::after').boxShadow", gone: ['none'] },
+  grain: { css: 'html body::before{ display:none !important; }', read: "getComputedStyle(document.body, '::before').display", gone: ['none'] },
+  caretglow: { css: 'html .flux-block-caret{ box-shadow:none !important; }', read: st('.flux-block-caret', 'boxShadow'), gone: ['none', 'absent'] },
   allcss: { css: 'html .flux3-corridor{ display:none !important; }', js: "document.documentElement.removeAttribute('data-flux3-jacked'); null", read: "String(document.documentElement.hasAttribute('data-flux3-jacked'))", gone: ['false'] },
 };
 
