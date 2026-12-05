@@ -15,6 +15,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_FLOURISH: '1', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
+// the app's switch (Dec 5): pressed with a real pointer, and only if it does not already read as wanted; false when no pointer can reach it
+async function appSwitch(app, sel, on) {
+  const p = await app.evalJs(`(() => { const b = document.querySelector(${JSON.stringify(sel)}); if (!b || b.disabled || (b.getAttribute('aria-checked') === 'true') === ${on}) return null; b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; const h = document.elementFromPoint(x, y); return h && (h === b || b.contains(h)) ? { x, y } : null; })()`);
+  if (!p) return false;
+  await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y);
+  return true;
+}
 
 const SHOTS = process.env.GLITCH_SHOTS || '';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -119,20 +126,28 @@ try { await withHarness(async (app) => {
   // PARKED 2026-12-02 (POLISH, the Pages pop-out move: Page defaults and the Session are SETTINGS' now and "+ New Board" is the Boards pop-out's own door, Nick's yes Nov 30; Fable's Dec 2 12:56 pm entry). The line as it stood, verbatim; live successor below:
   // const session = async () => { await ev("document.querySelector('[data-reorg-rail] [data-category=\"reorg-docs\"]')?.click(); true"); await sleep(500);
   const session = async () => { await ev("document.querySelector('[data-reorg-rail] [data-category=\"settings\"]')?.click(); true"); await sleep(500); await ev("document.querySelector('[data-reorg-group=\"session\"] [data-session-fold]')?.click(); true"); await sleep(500); };
-  const ROWS = "(() => { const g = document.querySelector('[data-reorg-group=\"session\"]'); if (!g) return null; const rows = [...g.querySelectorAll('[data-session-row]')].map((e) => e.getAttribute('data-session-row')); const row = g.querySelector('[data-session-row=\"tears\"]'); const hint = g.querySelector('[data-session-hint=\"tears\"]'); const saved = (JSON.parse(localStorage.getItem('wrizo-reorg-prefs') || '{}').screenTears) || null; return { rows, label: row ? row.querySelector('.wz-reorg-default-label').textContent : null, hint: hint ? hint.textContent : null, pressed: row ? [...row.querySelectorAll('button')].map((b) => b.getAttribute('aria-pressed')) : null, disabled: row ? [...row.querySelectorAll('button')].map((b) => b.disabled) : null, line: row ? getComputedStyle(row).borderBottomWidth : null, saved: saved && saved.on }; })()";
+  const ROWS = "(() => { const g = document.querySelector('[data-reorg-group=\"session\"]'); if (!g) return null; const rows = [...g.querySelectorAll('[data-session-row]')].map((e) => e.getAttribute('data-session-row')); const row = g.querySelector('[data-session-row=\"tears\"]'); const hint = g.querySelector('[data-session-hint=\"tears\"]'); const saved = (JSON.parse(localStorage.getItem('wrizo-reorg-prefs') || '{}').screenTears) || null; return { rows, label: row ? row.querySelector('.wz-reorg-default-label').textContent : null, hint: hint ? hint.textContent : null, pressed: row ? [...row.querySelectorAll('button')].map((b) => b.getAttribute('aria-pressed')) : null, disabled: row ? [...row.querySelectorAll('button')].map((b) => b.disabled) : null, line: row ? getComputedStyle(row).borderBottomWidth : null, saved: saved && saved.on, on: row?.querySelector('[role=switch]')?.getAttribute('aria-checked') ?? null }; })()";
   await open();
   await session();
   const r0 = await ev(ROWS);
-  await ev("document.querySelector('[data-session-row=\"tears\"] [data-toggle=\"on\"]')?.click(); true"); await sleep(500);
+  // SUPERSEDED (Fable, Dec 4, 8:32 pm: every On - Off pair is the app's switch; Nick's rule, icons before words). As it stood, verbatim:
+//  await ev("document.querySelector('[data-session-row=\"tears\"] [data-toggle=\"on\"]')?.click(); true"); await sleep(500);
+  await appSwitch(app, '[data-session-row="tears"] [role="switch"]', true); await sleep(500);
   await shot('session-1366');
   const r1 = await ev(ROWS);
-  await ev("document.querySelector('[data-session-row=\"tears\"] [data-toggle=\"off\"]')?.click(); true"); await sleep(500);
+  // SUPERSEDED (Fable, Dec 4, 8:32 pm: every On - Off pair is the app's switch; Nick's rule, icons before words). As it stood, verbatim:
+//  await ev("document.querySelector('[data-session-row=\"tears\"] [data-toggle=\"off\"]')?.click(); true"); await sleep(500);
+  await appSwitch(app, '[data-session-row="tears"] [role="switch"]', false); await sleep(500);
   const r2 = await ev(ROWS);
-  ok('ROW Docs > Session has Screen tears directly under Flicker with its line, off until pressed, with no rule between the row and its line; On saves screenTears on, Off saves it off', !!r0 && r0.rows.indexOf('tears') === r0.rows.indexOf('flicker') + 1 && r0.label === 'Screen tears' && r0.hint === 'Bands that tear across the screen while you are still.' && J(r0.pressed) === J(['true', 'false']) && r0.line === '0px' && r0.saved === null && r1.saved === true && J(r1.pressed) === J(['false', 'true']) && r2.saved === false, J({ r0, r1: r1 && r1.saved, r2: r2 && r2.saved }));
+  // SUPERSEDED (Fable, Dec 4, 8:32 pm: every On - Off pair is the app's switch; Nick's rule, icons before words). As it stood, verbatim:
+//  ok('ROW Docs > Session has Screen tears directly under Flicker with its line, off until pressed, with no rule between the row and its line; On saves screenTears on, Off saves it off', !!r0 && r0.rows.indexOf('tears') === r0.rows.indexOf('flicker') + 1 && r0.label === 'Screen tears' && r0.hint === 'Bands that tear across the screen while you are still.' && J(r0.pressed) === J(['true', 'false']) && r0.line === '0px' && r0.saved === null && r1.saved === true && J(r1.pressed) === J(['false', 'true']) && r2.saved === false, J({ r0, r1: r1 && r1.saved, r2: r2 && r2.saved }));
+  ok('ROW [successor] Docs > Session has Screen tears directly under Flicker with its line, off until pressed, with no rule between the row and its line; On saves screenTears on, Off saves it off', !!r0 && r0.rows.indexOf('tears') === r0.rows.indexOf('flicker') + 1 && r0.label === 'Screen tears' && r0.hint === 'Bands that tear across the screen while you are still.' && r0.on === 'false' && r0.line === '0px' && r0.saved === null && r1.saved === true && r1.on === 'true' && r2.on === 'false' && r2.saved === false, J({ r0, r1: r1 && r1.saved, r2: r2 && r2.saved }));
   await open({ df: true });
   await session();
   const g = await ev(ROWS);
-  ok('ROW greyed under Distraction Free, like its neighbours', !!g && J(g.disabled) === J([true, true]), J(g));
+  // SUPERSEDED (Fable, Dec 4, 8:32 pm: every On - Off pair is the app's switch; Nick's rule, icons before words). As it stood, verbatim:
+//  ok('ROW greyed under Distraction Free, like its neighbours', !!g && J(g.disabled) === J([true, true]), J(g));
+  ok('ROW [successor] greyed under Distraction Free, like its neighbours', !!g && J(g.disabled) === J([true]), J(g));
   for (const theme of ['machina', 'plateau']) {
     await open({ theme });
     await session();

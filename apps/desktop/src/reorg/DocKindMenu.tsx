@@ -97,7 +97,7 @@ export function DocKindMenu({ entry, host, beforeWrite }: { entry: JournalEntry;
                 </div>
               )}
               {sub === it && it === 'setup' && (
-                <div className="reorg-dockind-sub reorg-dockind-setup" data-doc-sub="setup"><PageSetupZone entry={entry} /></div>
+                <div className="reorg-dockind-sub reorg-dockind-setup" data-doc-sub="setup"><PageSetupZone entry={entry} switches /></div>
               )}
               {sub === it && it === 'special' && (
                 <div className="reorg-dockind-sub" data-doc-sub="special">
