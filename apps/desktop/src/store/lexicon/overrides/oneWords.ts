@@ -24,7 +24,7 @@ type Ahead = 'reorgSourcesLinked' | 'boardPlanFlag' | 'guideProjEmptyLine' | 'gu
 export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   walkWrite: { f: '[BOOT PAGE]', m: 'Draft Page' },
   // PLACE (Fable, Dec 4, 8:32 pm): that act is "Place"; "Connect Page" is the top bar's alone. The row as it stood: walkPlace: { f: '[INPUT PAGE]', m: 'Attach Page…' },
-  walkPlace: { a: 'Place a Page…', f: '[INPUT PAGE]', m: 'Place a Page…' },
+  walkPlace: { a: 'Place a Page…', f: '[PLACE PAGE]', m: 'Place a Page…' },   // Flux keeps its brackets; the act keeps its one word (Fable, Dec 4, 10:41 pm)
   graftPlaceSearchPages: 'Search pages…',
   walkReadoutPlan: 'Board',
   boardPageDoor: 'Pages',
