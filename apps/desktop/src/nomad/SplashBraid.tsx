@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import type { CSSProperties, KeyboardEvent } from 'react';
+import type { CSSProperties } from 'react';
 import '../styles/nomad-splash.css';
 import { glyphByName } from './glyphs';
 import { NOMAD_MARK_PATH } from './NomadMark';
@@ -227,15 +227,13 @@ export function SplashBraid({ reduced, width, height, onFloorReached, mode = 'sp
   const button = mode === 'door';
   const door = (i: number, id: string, glyph: string, word: string, x: number, press?: () => void) => {
     const from = DOORS_AT + i * 0.14;
-    const key = (e: KeyboardEvent) => {
-      if (e.key !== 'Enter' && e.key !== ' ') return;
-      e.preventDefault(); e.stopPropagation();
-      if (live) press?.();
-    };
+    const box = { x: x - 12, y: one(DY - 26), width: word.length * 14 + 64, height: 52 };
+    // on the front door the thing pressed is a real button (Tab reaches it; Enter and Space press it by themselves, so nothing here listens for a key); the splash's doors are only drawn
     return (
-      <g key={id} className={live ? 'door live' : 'door'} data-nomad-door={id} role={button ? 'button' : undefined} tabIndex={button ? (live ? 0 : -1) : undefined} aria-label={button ? word : undefined}
-        aria-disabled={button && !live ? true : undefined} onClick={() => { if (live) press?.(); }} onKeyDown={key}>
-        <rect className="hit" x={x - 12} y={one(DY - 26)} width={word.length * 14 + 64} height={52} />
+      <g key={id} className={live ? 'door live' : 'door'} data-nomad-door={id}>
+        {button
+          ? <foreignObject {...box}><button type="button" className="hit" aria-label={word} disabled={!live} onClick={press} /></foreignObject>
+          : <rect className="hit" {...box} />}
         <g className="dg" style={at(ms(from))}>
           <g transform={`translate(${x} ${one(DY - 15)}) scale(1.25)`}>{(glyphByName(glyph)?.paths ?? []).map((d) => <path key={d} d={d} />)}</g>
         </g>

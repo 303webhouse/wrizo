@@ -26,14 +26,18 @@
 .wz-nomad-splash .stage[data-stage='Final draft'] .pop{ transform-box:fill-box; transform-origin:center; animation:wz-nomad-splash-pop .5s ease 2.95s; }
 
 /* the doors: no box. They blow in from the left like sand, the glyph first, then the word letter by letter */
-.wz-nomad-splash .door{ cursor:default; pointer-events:none; outline:none; }
-.wz-nomad-splash .door.live{ cursor:pointer; pointer-events:auto; }
-.wz-nomad-splash .hit{ fill:transparent; stroke:none; }
+.wz-nomad-splash .door{ pointer-events:none; }
+.wz-nomad-splash .door.live{ pointer-events:auto; }
+.wz-nomad-splash rect.hit{ fill:transparent; stroke:none; }
+/* the button is the whole of a door's reach and shows nothing of its own: the glyph and word over it let the pointer through */
+.wz-nomad-splash .door button.hit{ all:unset; display:block; width:100%; height:100%; cursor:pointer; }
+.wz-nomad-splash .door button.hit:disabled{ cursor:default; }
+.wz-nomad-splash .door .dg, .wz-nomad-splash .door text{ pointer-events:none; }
 .wz-nomad-splash .dg{ stroke:var(--ns-door); stroke-width:1.8; animation:wz-nomad-splash-blow .26s ease-in-out var(--at) backwards; }
 .wz-nomad-splash .door text{ fill:var(--ns-door); stroke:none; font-family:'Figtree', sans-serif; font-weight:600; font-size:23px; letter-spacing:.06em; }
 .wz-nomad-splash .door tspan{ animation:wz-nomad-splash-letter .22s ease-in-out var(--at) backwards; }
-.wz-nomad-splash .door.live:hover .dg, .wz-nomad-splash .door:focus-visible .dg{ stroke:var(--ns-door-hi); }
-.wz-nomad-splash .door.live:hover text, .wz-nomad-splash .door:focus-visible text{ fill:var(--ns-door-hi); }
+.wz-nomad-splash .door.live:hover .dg, .wz-nomad-splash .door:has(button:focus-visible) .dg{ stroke:var(--ns-door-hi); }
+.wz-nomad-splash .door.live:hover text, .wz-nomad-splash .door:has(button:focus-visible) text{ fill:var(--ns-door-hi); }
 .wz-nomad-splash .door.live:active .dg{ stroke:var(--ns-press); }
 .wz-nomad-splash .door.live:active text{ fill:var(--ns-press); }
 

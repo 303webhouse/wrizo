@@ -11,14 +11,16 @@
 //   H10 reduced motion: the finished front door
 //   H11 another theme, and a device that never asked for Nomad, keep their own front door
 //   H12 over a page the splash draws no doors
+//   H13 signed in, the second door says Open, and pressing it leaves the front door
 // Run: node scripts/harness/nomad-splash4-live.mjs   (from apps/desktop, dist-web built; a box turn on the box, or the harness job on Actions)
 import { withHarness } from '../runtime-verify.mjs';
 
 process.env.WS_FLOURISH = '1';   // the moving splash is a flourish; the driver pins flourishes off unless a file asks
+process.env.WS_ANON = '1';       // signed out, as a visitor meets her (the double signs every boot in otherwise); H13 signs in
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });
-const TOTAL = 12;
+const TOTAL = 13;
 
 const FRONT = `(() => {
   const front = document.querySelector('.wz-arrival .nomad-front'); const art = front && front.querySelector('.wz-nomad-splash');
@@ -28,7 +30,7 @@ const FRONT = `(() => {
     const r = d.querySelector('.hit').getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; const top = document.elementFromPoint(x, y);
     const g = getComputedStyle(d.querySelector('.dg')), t = getComputedStyle(d.querySelector('text'));
     return { id: d.getAttribute('data-nomad-door'), word: d.querySelector('text').textContent.replace(/\\u00a0/g, ' '), x: Math.round(x), y: Math.round(y), h: Math.round(r.height), reached: !!top && d.contains(top),
-      ink: g.stroke, word_ink: t.fill, shown: Number(g.opacity), tab: d.getAttribute('tabindex'), focused: document.activeElement === d };
+      ink: g.stroke, word_ink: t.fill, shown: Number(g.opacity), button: !!d.querySelector('button.hit'), focused: d.contains(document.activeElement) };
   }) : [];
   return { theme: document.documentElement.getAttribute('data-theme'), room: document.documentElement.getAttribute('data-nomad-room'), splash: !!document.querySelector('.wz-splash'), front: seen(front), art: box(art), doors,
     plain: seen(document.querySelector('.wz-arrival .wz-hero')), write: seen(document.querySelector('.wz-arrival .wz-arrival-write')), hash: location.hash };
@@ -56,7 +58,7 @@ await withHarness(async (app) => {
   const arrive = async (opts) => {
     await load(opts);
     await soft("!document.querySelector('.wz-splash') && !!document.querySelector('.wz-arrival')", 20000);
-    await soft("!!document.querySelector('.nomad-front [data-nomad-door][tabindex=\"0\"]')", 8000);
+    await soft("!!document.querySelector('.nomad-front [data-nomad-door] button.hit:not([disabled])')", 8000);
     await sleep(500);
     return ev(FRONT);
   };
@@ -107,7 +109,7 @@ await withHarness(async (app) => {
 
   await part('H6', async () => {
     await arrive({});
-    const at = () => ev("document.activeElement && document.activeElement.getAttribute('data-nomad-door')");
+    const at = () => ev("document.activeElement && document.activeElement.closest('[data-nomad-door]') && document.activeElement.closest('[data-nomad-door]').getAttribute('data-nomad-door')");
     let first = null;
     for (let i = 0; i < 6 && !first; i += 1) { await app.key('Tab'); await sleep(80); first = await at(); }
     const onFirst = await ev(FRONT);
@@ -171,10 +173,20 @@ await withHarness(async (app) => {
     const n = await ev("document.querySelectorAll('.wz-splash [data-nomad-door]').length");
     ok('H12 over a page the splash draws no doors', n === 0, String(n));
   });
+
+  await part('H13', async () => {
+    delete process.env.WS_ANON;
+    const f = await arrive({});
+    if (f.doors.length < 2) throw new Error('no doors');
+    await press(f.doors[1].x, f.doors[1].y);
+    const left = await soft("!document.querySelector('.nomad-front') && !document.querySelector('.wz-popout')", 8000);
+    ok('H13 signed in, the second door says Open, and pressing it leaves the front door', f.doors[1].id === 'open' && f.doors[1].word === 'Open' && f.doors[1].reached && left, JSON.stringify({ door: [f.doors[1].id, f.doors[1].word], left, hash: await ev('location.hash') }));
+    process.env.WS_ANON = '1';
+  });
   await motion(false);
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.detail ? `  [${c.detail}]` : ''}`);
 const passed = checks.filter((c) => c.pass).length;
-console.log(passed === checks.length && checks.length === TOTAL ? 'NOMAD-SPLASH4-LIVE VERIFY: PASS (12 checks)' : `NOMAD-SPLASH4-LIVE VERIFY: FAIL (${checks.length - passed} of ${checks.length})`);
+console.log(passed === checks.length && checks.length === TOTAL ? 'NOMAD-SPLASH4-LIVE VERIFY: PASS (13 checks)' : `NOMAD-SPLASH4-LIVE VERIFY: FAIL (${checks.length - passed} of ${checks.length})`);
 process.exit(passed === checks.length && checks.length === TOTAL ? 0 : 1);
