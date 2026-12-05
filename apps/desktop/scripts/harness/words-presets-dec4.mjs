@@ -85,11 +85,13 @@ for (const theme of ['plateau', 'flux', 'machina']) {
     const shapes = await ev(`[...document.querySelectorAll('[data-doc-sub="presets"] [data-template]')].map((b) => b.getAttribute('data-template'))`);
     await shot('sections-presets');
     ok(`W2 [${T}] Sections' drop-down has one "Presets" row and no "Templates" row`, presetsOpen && items.filter((w) => w === 'Presets').length === 1 && !items.includes('Templates') && items.length === 4, { kind, items });
-    if (theme === 'plateau') {
+    if (theme === 'plateau' || theme === 'flux') {   // Flux too (Fable, Dec 4, 8:32 pm: "give Flux Arbor's place")
       const reach = [];
       for (const k of ['blank', 'outline', 'title', 'bibliography']) { const at = await ev(look(q(`[data-doc-sub="presets"] [data-template="${k}"]`))); reach.push(!!at && at.seen); }
       ok(`W2b [${T}] her four page shapes are inside that Presets list, each reachable`, J(shapes) === J(['blank', 'outline', 'title', 'bibliography']) && reach.every(Boolean), { shapes, reach });
-    } else ok(`W2b [${T}] its Presets list holds no page-shape rows (they stay on Text)`, presetsOpen && shapes.length === 0, { shapes });
+    // PARKED for Flux (Fable, Dec 4, 8:32 pm: Flux had no door to the four shapes - its Text tab has none either). The line, as it stood:
+    //  } else ok(`W2b [${T}] its Presets list holds no page-shape rows (they stay on Text)`, presetsOpen && shapes.length === 0, { shapes });
+    } else ok(`W2b [${T}] [successor] its Presets list holds no page-shape rows (Machina keeps them on Text)`, presetsOpen && shapes.length === 0, { shapes });
 
     // ---- a Board: its Front menu, the empty Board's third button ----
     await visit('/page/wp-b', '.board-canvas');
