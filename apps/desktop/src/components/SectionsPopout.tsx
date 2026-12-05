@@ -18,7 +18,7 @@ import { firstLine } from '../store/entryText';
 import { TEMPLATE_ORDER, TemplateSketch, type TemplateKey } from './TemplateSketch';
 import { DECKS } from '../decks/library';
 import { VISUAL_PRESETS } from '../decks/visual';
-import { PresetNoteButton } from '../reorg/PresetNote';
+import { BoardPresets, type BoardDoor } from './BoardPresets';
 import { thumbKind } from '../store/boardKind';
 import { isPlanBoard, PlanFlag, planName } from './PlanFlag';
 import { RowPin } from '../reorg/panels/RowPin';
@@ -71,6 +71,7 @@ export function SectionsPopout({ view, currentId, navigate, boardId, journalLabe
   const [drag, setDrag] = useState<{ id: string; over: number } | null>(null);
   const [helpOpen, setHelpOpen] = useState(false);
   const helpDoorRef = useRef<HTMLButtonElement>(null);
+  const [presetDoor, setPresetDoor] = useState<BoardDoor | null>(null);
 
   useEffect(() => () => { if (undoTimer.current != null) window.clearTimeout(undoTimer.current); }, []);
 
@@ -92,8 +93,6 @@ export function SectionsPopout({ view, currentId, navigate, boardId, journalLabe
   const theme = useTheme();
   const newRail = useReorgPiece('rail');   // the pins are the new rail's; where a theme has none, this list is untouched
   const inkStudio = useReorgPiece('front');   // PRESETS-B: the Visual presets are offered where a Board's Ink Studio is
-  // From my pages is in the Presets list; Arbor leads with it, every other theme keeps the library's order [SectionsPopout §2]
-  const presetDecks = theme === 'plateau' ? [...DECKS].sort((a, b) => Number(b.id === 'from-my-pages') - Number(a.id === 'from-my-pages')) : DECKS;
   const shownName = drawer ? (isDefaultRoot(drawer) ? t('placeRootName') : drawer.name) : '';
   const placeName = isJournal ? journalLabel : place.id === UNSORTED ? t('switcherUnsorted') : shownName;
   const placeHead = theme === 'flux' && drawer ? rackReadout(shownName, t('drawerPlaceDrawers')) : placeName;
@@ -308,34 +307,16 @@ export function SectionsPopout({ view, currentId, navigate, boardId, journalLabe
       )}
       <div className="wz-sections-presets">
         <div className="wz-sections-heading">{t('sectionsPresets')}</div>
-        {mode === 'boards' && (
-          <button type="button" ref={helpDoorRef} className="wz-help-door" data-preset="help-me-choose" onClick={() => setHelpOpen(true)}>{t('helpDoor')}</button>
-        )}
-        {mode === 'boards'
-          ? presetDecks.map(deck => (
-            <button key={deck.id} type="button" className="wz-sections-preset" data-preset={deck.id} onClick={() => deckPreset(deck.id)}>
-              <span>{t(deck.nameTerm)}</span>
-            </button>
-          ))
-          : TEMPLATE_ORDER.filter(k => k !== 'blank').map(k => (
-            <button key={k} type="button" className="wz-sections-preset" data-preset={k} onClick={() => preset(k)}>
-              <TemplateSketch kind={k} />
-              <span>{t(TEMPLATE_TERM[k])}</span>
-            </button>
-          ))}
-        {mode === 'boards' && inkStudio && (
-          <div className="wz-sections-visual" data-visual-group="">
-            <div className="wz-sections-heading">{t('visualHeading')}</div>
-            {VISUAL_PRESETS.map(v => (
-              <div className="wz-visual-row" key={v.id}>
-                <button type="button" className="wz-sections-preset" data-visual-id={v.id} onClick={() => deckPreset(v.id)}>
-                  <span><span className="wz-visual-name">{t(v.nameTerm)}</span><span className="wz-visual-makes">{t(v.makesTerm)}</span></span>
-                </button>
-                <PresetNoteButton id={v.id} name={t(v.nameTerm)} note={v.note} />
-              </div>
-            ))}
-          </div>
-        )}
+        {mode === 'boards' ? (
+          // the same doors and cards as a Board's own Presets (components/BoardPresets.tsx); a press makes a new Board in her place
+          <BoardPresets embedded door={presetDoor} onDoor={setPresetDoor} decks={DECKS} visual={inkStudio ? VISUAL_PRESETS : undefined} onPick={(deck) => deckPreset(deck.id)}
+            onGuide={() => setHelpOpen(true)} guideRef={helpDoorRef} onClose={() => {}} />
+        ) : TEMPLATE_ORDER.filter(k => k !== 'blank').map(k => (
+          <button key={k} type="button" className="wz-sections-preset" data-preset={k} onClick={() => preset(k)}>
+            <TemplateSketch kind={k} />
+            <span>{t(TEMPLATE_TERM[k])}</span>
+          </button>
+        ))}
       </div>
       {helpOpen && <HelpMeChoose onBegin={helpBegin} onBrowse={helpBrowse} onClose={() => setHelpOpen(false)} returnFocusTo={helpDoorRef.current} />}
     </div>

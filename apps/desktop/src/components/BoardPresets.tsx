@@ -17,6 +17,7 @@ import { searchWordsOf, VISUAL_SEARCH } from '../reorg/searchWords';
 // Nothing here writes or deals: a press goes to the host (components/DeckWizard.tsx).
 // "IT MAKES": resting on a deck's card (or reaching it by keyboard) shows the Cards it deals, in a plate laid BESIDE the card over the panel, so nothing in the grid moves. It names the same deal the card's map draws.
 // THE KEYS: arrows walk the doors and then the cards, Enter presses, Esc shuts the search, then the open door, then the panel.
+// IN THE BOARDS TAB (`embedded`; Fable, Dec 4, 8:32 pm) the same panel stands in the pop-out, doors three across. Beside her Board it hears the keys only while focus is inside it.
 
 export type BoardDoor = 'story' | 'script' | 'paper' | 'work' | 'visual';
 type Door = BoardDoor | 'guide';
@@ -79,9 +80,11 @@ export interface BoardPresetsProps {
   guideRef?: Ref<HTMLButtonElement>;
   onPick: (deck: DeckDefinition) => void;
   onClose: () => void;
+  /** inside a pop-out rather than a dialog of its own */
+  embedded?: boolean;
 }
 
-export function BoardPresets({ door: open, onDoor, decks, visual, onGuide, guideRef, onPick, onClose }: BoardPresetsProps) {
+export function BoardPresets({ door: open, onDoor, decks, visual, onGuide, guideRef, onPick, onClose, embedded }: BoardPresetsProps) {
   const { t } = useDeskLexicon();
   const theme = useTheme();
   const flux = theme === 'flux';
@@ -98,18 +101,33 @@ export function BoardPresets({ door: open, onDoor, decks, visual, onGuide, guide
     resting.current = window.setTimeout(() => show(deck, el), REST_MS);
   };
 
+  // the pop-out is short: an opened door scrolls it just far enough to show its first card, and never past the doors. Only the pop-out's own list scrolls; nothing outside it is moved
+  useEffect(() => {
+    const el = root.current;
+    if (!embedded || !el || !open) return;
+    let list = el.parentElement;
+    while (list && !/(auto|scroll)/.test(getComputedStyle(list).overflowY)) list = list.parentElement;
+    const first = el.querySelector('.wz-bp-card');
+    if (!list || !first) return;
+    const room = list.getBoundingClientRect();
+    const under = first.getBoundingClientRect().bottom - room.bottom;
+    if (under > 0) list.scrollTop += Math.min(under, el.getBoundingClientRect().top - room.top);
+  }, [embedded, open]);
+
   // the keys are heard on the document (the panel may be open with nothing in it focused); the Guide and an open "?" note keep their own
   const keys = useRef<(e: KeyboardEvent) => void>(() => {});
   keys.current = (e: KeyboardEvent) => {
     const el = root.current;
     if (!el || document.querySelector('.help-panel')) return;
     const at = document.activeElement as HTMLElement | null;
+    if (embedded && !el.contains(at)) return;   // beside her Board, her keys are hers
     const take = () => { e.preventDefault(); e.stopPropagation(); };
     const doorEls = [...el.querySelectorAll<HTMLElement>('[data-door]')];
     const cardEls = [...el.querySelectorAll<HTMLElement>('.wz-bp-card')];
     const search = el.querySelector<HTMLElement>('[data-bp-search]');
     if (e.key === 'Escape') {
       if (el.querySelector('.wz-drawer-note-btn[aria-expanded="true"]')) return;
+      if (embedded && !query && !open) return;   // nothing of this panel's to shut: the pop-out's own Esc
       take();
       letGo();
       if (query) setQuery('');
@@ -224,7 +242,7 @@ export function BoardPresets({ door: open, onDoor, decks, visual, onGuide, guide
   };
 
   return (
-    <div ref={root} className="wz-doors wz-bp" data-board-presets="">
+    <div ref={root} className={embedded ? 'wz-doors wz-bp wz-bp--tab' : 'wz-doors wz-bp'} data-board-presets="">
       <input type="search" className="wz-more-search wz-bp-search" data-bp-search="" value={query} placeholder={t('boardPresetsSearch')} aria-label={t('boardPresetsSearch')} onChange={(e) => { letGo(); setQuery(e.target.value); }} />
       <div className="wz-doors-grid wz-bp-doors">
         {doors.map((d, i) => (
