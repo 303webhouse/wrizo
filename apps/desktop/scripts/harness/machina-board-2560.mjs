@@ -2,12 +2,12 @@
 // room beside it). The page-primacy law lets an open menu narrow a page at 1600 and narrower only. Above that the Back stands in the window beside the Board, and the Board gives up only what the window lacks.
 // Read live on the redesign as it ships (?reorg=1), with a real pointer.
 //   M1  at 2560 x 1440 opening the Back leaves the Board's rect exactly as it was
-//   M2  the open Back stands outside the Board and inside the window, at least 400 px wide
+//   M2  the open Back lies over the Board's right side, inside the window, at least 400 px wide (Nick, Dec 4; it stood outside the Board)
 //   M3  all of the open Back takes the pointer (nine points of its box): nothing clips it
 //   M4  closing it leaves the Board where it was
-//   M5  at 1920 x 1080 the Back runs out to within 24 px of the window's edge (the Board gives up only what the window lacks), outside the Board
-//   M6  the window made narrower with the Back open (2560 to 1920): the Back stays inside the window and outside the Board
-//   M7  at 1366 the open Back still does not cover the Board
+//   M5  at 1920 x 1080 the Back ends on the Board's outer edge, within 48 px of the window's edge
+//   M6  the window made narrower with the Back open (2560 to 1920): the Back stays inside the window, on the Board's outer edge
+//   M7  at 1366 the open Back leaves more than half the Board in view
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/machina-board-2560.mjs
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default' });
 const { withHarness } = await import('../runtime-verify.mjs');
@@ -48,6 +48,8 @@ await withHarness(async (app) => {
   };
   const outside = (s) => !!s.panel && !!s.board && s.panel[0] >= s.board[2] - 1;
   const inside = (s) => !!s.panel && s.panel[2] <= s.vw;
+  // (Nick, Dec 4) the open Back lies over the Board's right side: it ends on the Board's outer edge and starts inside it
+  const over = (s) => !!s.panel && !!s.board && Math.abs(s.panel[2] - s.board[2]) <= 2 && s.panel[0] > s.board[0] && s.panel[0] < s.board[2];
 
   for (const [w, h] of [[2560, 1440], [1920, 1080], [1366, 768]]) {
     const at = `[Machina ${w}]`;
@@ -61,14 +63,20 @@ await withHarness(async (app) => {
     ok(`${at} a real press on the tab opens the Back`, open.open, { rest, open });
     if (w === 2560) {
       ok(`M1 ${at}: the Board's rect is exactly what it was`, J(open.board) === J(rest.board), { rest: rest.board, open: open.board });
-      ok(`M2 ${at}: the Back stands outside the Board, inside the window, at least 400 px wide`, outside(open) && inside(open) && open.panel[2] - open.panel[0] >= 400, open);
+      // PARKED (Nick, Dec 4: a Board takes the room in Machina and Arbor too, each menu lying over it, as Flux's has since #139; plan cleared by Fable, 8:32 pm). The line, verbatim:
+      //  ok(`M2 ${at}: the Back stands outside the Board, inside the window, at least 400 px wide`, outside(open) && inside(open) && open.panel[2] - open.panel[0] >= 400, open);
+      ok(`M2 ${at} [successor]: the Back lies over the Board's right side, inside the window, at least 400 px wide`, over(open) && inside(open) && open.panel[2] - open.panel[0] >= 400, open);
       ok(`M3 ${at}: all of the Back takes the pointer`, !!open.panel && open.missed === 0, open);
     }
     if (w === 1920) {
-      ok(`M5 ${at}: the Back runs out to within 24 px of the window's edge, outside the Board`, outside(open) && inside(open) && open.vw - open.panel[2] <= 24, open);
+      // PARKED (Nick, Dec 4: a Board takes the room in Machina and Arbor too, each menu lying over it, as Flux's has since #139; plan cleared by Fable, 8:32 pm). The line, verbatim:
+      //  ok(`M5 ${at}: the Back runs out to within 24 px of the window's edge, outside the Board`, outside(open) && inside(open) && open.vw - open.panel[2] <= 24, open);
+      ok(`M5 ${at} [successor]: the Back ends on the Board's outer edge, within 48 px of the window's edge`, over(open) && inside(open) && open.vw - open.panel[2] <= 48, open);
       ok(`M3 ${at}: all of the Back takes the pointer`, !!open.panel && open.missed === 0, open);
     }
-    if (w === 1366) ok(`M7 ${at}: the open Back does not cover the Board`, outside(open) && inside(open), open);
+    // PARKED (Nick, Dec 4: a Board takes the room in Machina and Arbor too, each menu lying over it, as Flux's has since #139; plan cleared by Fable, 8:32 pm). The line, verbatim:
+    //  if (w === 1366) ok(`M7 ${at}: the open Back does not cover the Board`, outside(open) && inside(open), open);
+    if (w === 1366) ok(`M7 ${at} [successor]: the open Back leaves more than half the Board in view`, over(open) && inside(open) && open.panel[0] - open.board[0] > (open.board[2] - open.board[0]) / 2, open);
     if (open.open && open.grip) await press(open.grip);
     const shut = await ev(PROBE);
     ok(`M4 ${at}: closing it leaves the Board where it was`, !shut.open && J(shut.board) === J(rest.board), { rest: rest.board, shut });
@@ -81,7 +89,9 @@ await withHarness(async (app) => {
   await sleep(2000);
   const narrowed = await ev(PROBE);
   console.log(`INFO  [Machina 2560 to 1920, open] ${J(narrowed)}`);
-  ok('M6: made narrower with the Back open, the Back stays inside the window and outside the Board', narrowed.open && outside(narrowed) && inside(narrowed) && narrowed.vw === 1920, narrowed);
+  // PARKED (Nick, Dec 4: a Board takes the room in Machina and Arbor too, each menu lying over it, as Flux's has since #139; plan cleared by Fable, 8:32 pm). The line, verbatim:
+  //  ok('M6: made narrower with the Back open, the Back stays inside the window and outside the Board', narrowed.open && outside(narrowed) && inside(narrowed) && narrowed.vw === 1920, narrowed);
+  ok('M6 [successor]: made narrower with the Back open, the Back stays inside the window, on the Board\'s outer edge', narrowed.open && over(narrowed) && inside(narrowed) && narrowed.vw === 1920, narrowed);
 });
 
 let bad = 0;

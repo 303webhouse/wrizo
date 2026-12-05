@@ -78,11 +78,14 @@ await withHarness(async (app) => {
       await sleep(600);
     } else console.log(`DIAG ${at}: no drawing tab on this tree`);
     if (w === 1536) {
-      await app.evalJs("(() => { const p = document.querySelector('.wz-sliver-panel'); p.style.setProperty('height', '100%', 'important'); p.style.setProperty('width', '264px', 'important'); p.style.setProperty('left', '16px', 'important'); p.style.setProperty('right', 'auto', 'important'); })()");
+      // PARKED (Nick, Dec 4: a Board takes the room in Machina and Arbor too, each menu lying over it, as Flux's has since #139; plan cleared by Fable, 8:32 pm). The line (the mutant), verbatim:
+      //  await app.evalJs("(() => { const p = document.querySelector('.wz-sliver-panel'); p.style.setProperty('height', '100%', 'important'); p.style.setProperty('width', '264px', 'important'); p.style.setProperty('left', '16px', 'important'); p.style.setProperty('right', 'auto', 'important'); })()");
+      // (successor: the menu's anchor stops above the zoom bar now, so the mutant forces the anchor to full height as well as the panel)
+      await app.evalJs("(() => { const p = document.querySelector('.wz-sliver-panel'); p.closest('.desk-frame-sliver-anchor').style.setProperty('height', '100%', 'important'); p.style.setProperty('height', '100%', 'important'); p.style.setProperty('width', '264px', 'important'); p.style.setProperty('left', '16px', 'important'); p.style.setProperty('right', 'auto', 'important'); })()");
       await sleep(400);
       const m = await app.evalJs(PROBE);
       ok('MUT the drawer forced wide over the full height covers the zoom row, and the reading sees it', m.under.length > 0 || m.dead.length > 0, { under: m.under, dead: m.dead, panel: m.panel, zoom: m.zoom });
-      await app.evalJs("(() => { const p = document.querySelector('.wz-sliver-panel'); ['height', 'width', 'left', 'right'].forEach((k) => p.style.removeProperty(k)); })()");
+      await app.evalJs("(() => { const p = document.querySelector('.wz-sliver-panel'); ['height', 'width', 'left', 'right'].forEach((k) => p.style.removeProperty(k)); p.closest('.desk-frame-sliver-anchor').style.removeProperty('height'); })()");
     }
     await app.evalJs("document.querySelector('.wz-sliver-grip').click()");
     await sleep(1200);
