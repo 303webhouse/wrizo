@@ -334,6 +334,9 @@
 /* every swatch in a menu wears a hairline in the menu's text colour, so a dark one is told from a dark ground; the one worn keeps its ring outside it */
 :root[data-theme] :is(.wz-ctx, .reorg-part-menu) .reorg-part-swatch{ box-shadow:0 0 0 1px var(--text-mid); }
 :root[data-theme] :is(.wz-ctx, .reorg-part-menu) .reorg-part-swatch.reorg-part-swatch[aria-pressed='true']{ outline-width:2px; outline-offset:2px; }
+/* a menu's swatch is a menuitemradio and says aria-checked alone (Fable, Dec 5, 1:27 pm); the one worn wears the same ring */
+:root[data-theme] .wz-ctx .reorg-part-swatch.reorg-part-swatch[aria-checked='true']{ outline:2px solid var(--text-hi); outline-offset:2px; }
+:root[data-theme='flux'] .wz-ctx .reorg-part-swatch.reorg-part-swatch[aria-checked='true']{ outline-color:var(--line-active); }
 :root[data-theme] .reorg-part-acts > button[data-part-act='join']{ flex-basis:100%; text-align:left; }
 :root[data-theme]:has(.wz-ctx) .wz-rail-tip.wz-ink-pop{ z-index:9001; }
 
