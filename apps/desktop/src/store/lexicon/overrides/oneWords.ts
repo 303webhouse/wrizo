@@ -415,7 +415,6 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   walkReadoutAgenda: 'Preset',
   deckFactKind: { m: '' },   // Machina's line under a Preset reads as the other themes' does: its Cards, counted
   guideHead: 'Guide',
-  helpDoor: 'Guide',
 };
 
 const CELL: Record<ThemeId, 'a' | 'f' | 'm'> = { plateau: 'a', flux: 'f', machina: 'm', nomad: 'a' };   // Nomad reads the one set in Arbor's casing (Nick, Dec 1: "Same word as every theme for now")
