@@ -10,6 +10,8 @@ import { GUTTERS, SCREEN_SHAPES, type Gutter, type ScreenShape } from '../../sto
 import { SHAPE_KINDS } from '../../store/inkShape';
 import type { InkPen } from '../InkStratum';
 import { ERASER_ICON, SELECT_ICON, TIP_ICONS } from './inkIcons';
+import { CATCH_ICONS, CUT_ICON, GUTTER_ICONS, LETTER_ICONS, NIB_ICONS, SCREEN_ICONS, SHAPE_ICONS, SHEET_ICONS, UPRIGHT_ICON } from './inkChoiceIcons';
+import { InkTip } from './InkTip';
 import { inkDrawing, setInkTool, useInkTool, type SelectShape } from './inkTool';
 import type { ExportKind, ExportPaper } from '../../store/inkExport';
 
@@ -17,6 +19,8 @@ import type { ExportKind, ExportPaper } from '../../store/inkExport';
 //   the face    two lines: the brush in her hand (with her last brushes) and the size; the inks and the eraser. It never scrolls away. Move and Undo stay on the page until slice 1b.2.
 //   Studio      one door under the face, opening DOWN. Its arrow points the way things open: down closed, up open.
 //   the rows    only the built ones (DRAW: Brushes, Colour, Shapes). When one opens the others fold away; pressing its name brings the list back; pressing Studio folds everything.
+// Icons before words (Nick, Dec 4): her tools, shapes and switches are pictures, each naming itself (aria-label, and InkTip's pop-up on hover and focus). Words stay for the Studio and its rows (ruled),
+// the inks' names in Colour, Custom, Export with its papers and file types, and the door to the Board.
 // Studio starts closed at every sitting and stays as she leaves it while she is here: module memory only, nothing saved (remembering it would be new saved data, Nick's call).
 
 export interface InkOpts {
@@ -150,7 +154,9 @@ export function InkTab({ opts }: { opts: InkOpts }) {
   const [hex, setHex] = useState(lastHex ?? '#');
   const lineRef = useRef<HTMLDivElement>(null);
   const brushRef = useRef<HTMLButtonElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
   const { pen } = opts;
+  const named = (name: string) => ({ 'aria-label': name, 'data-tip': name });
   const tool = useInkTool();
   const [out, setOut] = useState(exportSitting);
   const setExport = (next: Partial<typeof exportSitting>) => { exportSitting = { ...exportSitting, ...next }; setOut(exportSitting); };
@@ -163,8 +169,8 @@ export function InkTab({ opts }: { opts: InkOpts }) {
     setInkTool({ form, select: false });
   };
   const forms = SHAPE_KINDS.map((kind) => (
-    <button key={kind} type="button" className="mode-tbtn wz-ink-form" data-form={kind} aria-pressed={tool.form === kind} data-on={tool.form === kind ? 'true' : 'false'} onClick={() => takeForm(kind)}>
-      {t(FORM_TERM[kind])}
+    <button key={kind} type="button" className="mode-tbtn wz-ink-form wz-ink-glyph" data-form={kind} aria-pressed={tool.form === kind} data-on={tool.form === kind ? 'true' : 'false'} {...named(t(FORM_TERM[kind]))} onClick={() => takeForm(kind)}>
+      {SHAPE_ICONS[kind]}
     </button>
   ));
   // VISUAL 2.2 - FRAMES: a screen shape in hand draws frames of it, Cut parts them; pressing the one in hand puts it down
@@ -174,17 +180,17 @@ export function InkTab({ opts }: { opts: InkOpts }) {
     setInkTool({ form, screen, select: false });
   };
   const framing = tool.form === 'frame' || tool.form === 'cut';
-  const held = (key: string, on: boolean, word: string, press: () => void, data: Record<string, string>) => (
-    <button key={key} type="button" className="mode-tbtn wz-ink-form" {...data} aria-pressed={on} data-on={on ? 'true' : 'false'} onClick={press}>{word}</button>
+  const held = (key: string, on: boolean, name: string, icon: React.ReactNode, press: () => void, data: Record<string, string>) => (
+    <button key={key} type="button" className="mode-tbtn wz-ink-form wz-ink-glyph" {...data} aria-pressed={on} data-on={on ? 'true' : 'false'} {...named(name)} onClick={press}>{icon}</button>
   );
-  const cutButton = held('cut', tool.form === 'cut', t('inkFrameCut'), () => hold('cut'), { 'data-form': 'cut' });
+  const cutButton = held('cut', tool.form === 'cut', t('inkFrameCut'), CUT_ICON, () => hold('cut'), { 'data-form': 'cut' });
   // VISUAL 2.3 - LETTERING: a kind in hand, a drag places one and its words open; pressing the one in hand puts it down. Upright stays as she left it.
   const takeLetter = (kind: LetterKind) => {
     if (tool.form === 'letter' && tool.letter === kind) { setInkTool({ form: null }); return; }
     if (opts.eraserArmed) opts.onToggleEraser();
     setInkTool({ form: 'letter', letter: kind, select: false });
   };
-  const letters = LETTER_KINDS.map((kind) => held(kind, tool.form === 'letter' && tool.letter === kind, t(LETTER_TERM[kind]), () => takeLetter(kind), { 'data-letter': kind }));
+  const letters = LETTER_KINDS.map((kind) => held(kind, tool.form === 'letter' && tool.letter === kind, t(LETTER_TERM[kind]), LETTER_ICONS[kind], () => takeLetter(kind), { 'data-letter': kind }));
   const dark = darkSheetInk(opts.sheet?.() ?? null);
   const chip = (ink: StrokeInk) => (dark && ink === INKS[0] ? dark : `var(--ink-${ink})`);   // the chip and the stroke never disagree
   const list = brushList(pen.tip, recent);
@@ -226,7 +232,8 @@ export function InkTab({ opts }: { opts: InkOpts }) {
   };
 
   return (
-    <div className="wz-ink-tab" onKeyDown={onEsc}>
+    <div className="wz-ink-tab" ref={rootRef} onKeyDown={onEsc}>
+      <InkTip root={rootRef} />
       <div className="wz-ink-face">
         <div className="wz-ink-face-line wz-ink-face-line--brush" ref={lineRef}>
           <button
@@ -234,23 +241,24 @@ export function InkTab({ opts }: { opts: InkOpts }) {
             type="button"
             className="mode-tbtn wz-ink-brush"
             aria-expanded={brushes}
-            aria-label={`${t('inkBrush')}: ${t(TIP_TERM[pen.tip])}`}
+            {...named(`${t('inkBrush')}: ${t(TIP_TERM[pen.tip])}`)}
+            data-brush={pen.tip}
             onClick={() => setBrushes((v) => !v)}
           >
-            <span className="wz-ink-brush-word">{t(TIP_TERM[pen.tip])}</span>
+            {TIP_ICONS[pen.tip]}
             <Arrow open={brushes} />
           </button>
           <span className="wz-ink-size" role="group" aria-label={t('inkNib')}>
-            <button type="button" className="mode-tbtn wz-ink-size-down" aria-label={t('inkSizeSmaller')} title={t('inkSizeSmaller')} disabled={smaller === undefined} onClick={() => setSize(smaller!)}>&minus;</button>
+            <button type="button" className="mode-tbtn wz-ink-size-down" {...named(t('inkSizeSmaller'))} disabled={smaller === undefined} onClick={() => setSize(smaller!)}>&minus;</button>
             <span className="wz-ink-size-value" data-size={shown(width)} aria-live="polite">{shown(width)} pt</span>
-            <button type="button" className="mode-tbtn wz-ink-size-up" aria-label={t('inkSizeLarger')} title={t('inkSizeLarger')} disabled={larger === undefined} onClick={() => setSize(larger!)}>+</button>
+            <button type="button" className="mode-tbtn wz-ink-size-up" {...named(t('inkSizeLarger'))} disabled={larger === undefined} onClick={() => setSize(larger!)}>+</button>
           </span>
           {brushes && (
             <div className="wz-ink-recent" role="radiogroup" aria-label={t('inkBrush')}>
               {list.map((tip) => (
-                <button key={tip} type="button" role="radio" className="wz-ink-recent-item" aria-checked={pen.tip === tip} data-recent-tip={tip}
+                <button key={tip} type="button" role="radio" className="wz-ink-recent-item" aria-checked={pen.tip === tip} data-recent-tip={tip} {...named(t(TIP_TERM[tip]))}
                   onClick={() => { pickTip(tip); setBrushes(false); brushRef.current?.focus(); }}>
-                  {TIP_ICONS[tip]}<span>{t(TIP_TERM[tip])}</span>
+                  {TIP_ICONS[tip]}
                 </button>
               ))}
             </div>
@@ -267,8 +275,7 @@ export function InkTab({ opts }: { opts: InkOpts }) {
                 className={`mode-swatch wz-ink-swatch${!pen.hex && pen.ink === ink ? ' active' : ''}`}
                 style={{ background: chip(ink) }}
                 aria-checked={!pen.hex && pen.ink === ink}
-                aria-label={t(INK_TERM[ink])}
-                title={t(INK_TERM[ink])}
+                {...named(t(INK_TERM[ink]))}
                 onClick={() => pickInk(ink)}
               />
             ))}
@@ -280,8 +287,7 @@ export function InkTab({ opts }: { opts: InkOpts }) {
               style={lastHex ? { background: lastHex } : undefined}
               data-last={lastHex ?? ''}
               aria-checked={!!pen.hex && pen.hex === lastHex}
-              aria-label={lastHex ? `${t('inkLastColour')} ${lastHex}` : t('inkLastColour')}
-              title={t('inkLastColour')}
+              {...named(lastHex ? `${t('inkLastColour')} ${lastHex}` : t('inkLastColour'))}
               onClick={() => { if (lastHex) pick({ hex: lastHex }); else { set({ studio: true, row: 'colour' }); setCustom(true); } }}
             />
             {/* the eraser is a real two-state toggle and tip-agnostic: it erases whatever tip laid the ink [Sliver §15] */}
@@ -290,8 +296,7 @@ export function InkTab({ opts }: { opts: InkOpts }) {
               className="mode-tbtn wz-ink-eraser"
               aria-pressed={opts.eraserArmed}
               data-on={opts.eraserArmed ? 'true' : 'false'}
-              aria-label={t('inkEraser')}
-              title={t('inkEraser')}
+              {...named(t('inkEraser'))}
               onClick={() => { setInkTool({ select: false, form: null }); opts.onToggleEraser(); }}
             >
               {ERASER_ICON}
@@ -301,8 +306,7 @@ export function InkTab({ opts }: { opts: InkOpts }) {
               className="mode-tbtn wz-ink-select"
               aria-pressed={tool.select}
               data-on={tool.select ? 'true' : 'false'}
-              aria-label={t('inkSelect')}
-              title={t('inkSelect')}
+              {...named(t('inkSelect'))}
               onClick={() => { if (!tool.select && opts.eraserArmed) opts.onToggleEraser(); setInkTool({ select: !tool.select, form: null }); }}
             >
               {SELECT_ICON}
@@ -312,8 +316,8 @@ export function InkTab({ opts }: { opts: InkOpts }) {
         {tool.select && (
           <div className="wz-ink-face-line wz-ink-shapes" role="radiogroup" aria-label={t('inkSelect')}>
             {SHAPES.map((s) => (
-              <button key={s.id} type="button" role="radio" className="mode-tbtn wz-ink-shape" data-shape={s.id} aria-checked={tool.shape === s.id} data-on={tool.shape === s.id ? 'true' : 'false'} onClick={() => setInkTool({ shape: s.id })}>
-                {t(s.term)}
+              <button key={s.id} type="button" role="radio" className="mode-tbtn wz-ink-shape wz-ink-glyph" data-shape={s.id} aria-checked={tool.shape === s.id} data-on={tool.shape === s.id ? 'true' : 'false'} {...named(t(s.term))} onClick={() => setInkTool({ shape: s.id })}>
+                {CATCH_ICONS[s.id]}
               </button>
             ))}
           </div>
@@ -326,7 +330,7 @@ export function InkTab({ opts }: { opts: InkOpts }) {
         )}
         {framing && opts.onSheet && (
           <div className="wz-ink-face-line wz-ink-forms" role="group" aria-label={t('inkRowFrames')}>
-            {held('frame', tool.form === 'frame', t('inkFrameDraw'), () => hold('frame'), { 'data-form': 'frame' })}
+            {held('frame', tool.form === 'frame', t('inkFrameDraw'), SHAPE_ICONS.frame, () => hold('frame'), { 'data-form': 'frame' })}
             {cutButton}
           </div>
         )}
@@ -353,7 +357,7 @@ export function InkTab({ opts }: { opts: InkOpts }) {
               <div className="wz-ink-tips" role="radiogroup" aria-label={t('inkTip')}>
                 {TIPS.map((tip) => (
                   <button key={tip} type="button" role="radio" className="mode-tbtn wz-ink-tip" aria-checked={pen.tip === tip} data-on={pen.tip === tip ? 'true' : 'false'}
-                    title={t(TIP_TERM[tip])} aria-label={t(TIP_TERM[tip])} onClick={() => pickTip(tip)}>
+                    {...named(t(TIP_TERM[tip]))} onClick={() => pickTip(tip)}>
                     {TIP_ICONS[tip]}
                   </button>
                 ))}
@@ -366,8 +370,8 @@ export function InkTab({ opts }: { opts: InkOpts }) {
                 {NIBS.map((nib) => {
                   const on = pen.size === undefined && pen.nib === nib;
                   return (
-                    <button key={nib} type="button" role="radio" className="mode-tbtn wz-ink-nib" aria-checked={on} data-on={on ? 'true' : 'false'} onClick={() => pick({ nib, size: undefined })}>
-                      {t(NIB_TERM[nib])}
+                    <button key={nib} type="button" role="radio" className="mode-tbtn wz-ink-nib wz-ink-glyph" aria-checked={on} data-on={on ? 'true' : 'false'} {...named(t(NIB_TERM[nib]))} onClick={() => pick({ nib, size: undefined })}>
+                      {NIB_ICONS[nib]}
                     </button>
                   );
                 })}
@@ -389,7 +393,7 @@ export function InkTab({ opts }: { opts: InkOpts }) {
             <div className="wz-ink-row-body" data-ink-row-body="lettering">
               <div className="wz-ink-forms" role="group" aria-label={t('inkRowLettering')}>{letters}</div>
               <div className="wz-ink-forms">
-                {held('upright', tool.upright, t('inkLetterUpright'), () => setInkTool({ upright: !tool.upright }), { 'data-upright': '' })}
+                {held('upright', tool.upright, t('inkLetterUpright'), UPRIGHT_ICON, () => setInkTool({ upright: !tool.upright }), { 'data-upright': '' })}
               </div>
             </div>
           )}
@@ -397,14 +401,14 @@ export function InkTab({ opts }: { opts: InkOpts }) {
           {row === 'frames' && opts.onSheet && (
             <div className="wz-ink-row-body" data-ink-row-body="frames">
               <div className="wz-ink-forms wz-frame-screens" role="group" aria-label={t('inkRowFrames')}>
-                {SCREEN_SHAPES.map((s) => held(s.id, tool.form === 'frame' && tool.screen === s.id, s.ratio ? s.id : t('inkFrameFree'), () => hold('frame', s.id), { 'data-screen': s.id }))}
+                {SCREEN_SHAPES.map((s) => held(s.id, tool.form === 'frame' && tool.screen === s.id, s.ratio ? s.id : t('inkFrameFree'), SCREEN_ICONS[s.id], () => hold('frame', s.id), { 'data-screen': s.id }))}
               </div>
               <div className="wz-ink-forms">{cutButton}</div>
               <div className="wz-ink-group">{t('inkFrameGutter')}</div>
               <div className="wz-ink-forms" role="radiogroup" aria-label={t('inkFrameGutter')}>
                 {GUTTERS.map((g) => (
-                  <button key={g} type="button" role="radio" className="mode-tbtn wz-frame-gutter" data-gutter={g} aria-checked={tool.gutter === g} data-on={tool.gutter === g ? 'true' : 'false'} onClick={() => setInkTool({ gutter: g })}>
-                    {t(GUTTER_TERM[g])}
+                  <button key={g} type="button" role="radio" className="mode-tbtn wz-frame-gutter wz-ink-glyph" data-gutter={g} aria-checked={tool.gutter === g} data-on={tool.gutter === g ? 'true' : 'false'} {...named(t(GUTTER_TERM[g]))} onClick={() => setInkTool({ gutter: g })}>
+                    {GUTTER_ICONS[g]}
                   </button>
                 ))}
               </div>
@@ -415,7 +419,7 @@ export function InkTab({ opts }: { opts: InkOpts }) {
             <div className="wz-ink-row-body" data-ink-row-body="sheets">
               <div className="wz-ink-forms" role="group" aria-label={t('inkRowSheets')}>
                 {SHEET_SHAPES.map((s) => (
-                  <button key={s} type="button" className="mode-tbtn wz-sheet-new" data-sheet={s} onClick={() => opts.onNewSheet?.(s)}>{t(SHEET_WORD[s])}</button>
+                  <button key={s} type="button" className="mode-tbtn wz-sheet-new wz-ink-glyph" data-sheet={s} {...named(t(SHEET_WORD[s]))} onClick={() => opts.onNewSheet?.(s)}>{SHEET_ICONS[s]}</button>
                 ))}
               </div>
             </div>

@@ -15,7 +15,6 @@
 .wz-ink-face-line--brush{ position:relative; flex-wrap:nowrap; }
 .wz-ink-face-line--brush .mode-tbtn{ font-size:11px; letter-spacing:0; }
 .wz-ink-brush{ display:inline-flex; align-items:center; gap:4px; min-width:0; padding:0 2px; }
-.wz-ink-brush-word{ white-space:nowrap; }
 .wz-ink-arrow{ font-size:10px; line-height:1; }
 .wz-ink-size{ display:inline-flex; align-items:center; gap:1px; flex:0 0 auto; }
 .wz-ink-size .mode-tbtn{ min-width:22px; height:24px; padding:0; border-color:var(--ink-border); }
@@ -159,3 +158,13 @@
 @media (pointer: coarse){ .wz-sheet-draw > :is(.ink-undo, .ink-redo){ min-width:calc(44px / var(--wz-k, 1)); min-height:calc(44px / var(--wz-k, 1)); } .wz-sheet-draw > .ink-redo{ top:calc(48px / var(--wz-k, 1)); } }
 /* under 1100 px, a Page with words keeps its drawing out of sight: the one line that says so takes the 16px gap above the paper, which therefore does not move */
 .wz-ink-away{ min-height:16px; margin:0; line-height:16px; text-align:center; font-family:var(--font-ui); font-size:13px; color:var(--text-low); }
+
+/* ICONS BEFORE WORDS (Nick, Dec 4): the tools, shapes and switches that were words are pictures, one size of target, the chosen one marked by the rules above */
+.wz-ink-glyph{ display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto; min-width:30px; min-height:28px; padding:0 4px; }
+.wz-ink-glyph svg{ display:block; flex:0 0 auto; }
+.wz-ink-brush svg{ flex:0 0 auto; }
+.wz-ink-recent{ min-width:0; }
+.wz-ink-recent-item{ justify-content:center; }
+/* the name under (or over) the picture a pointer or the keyboard rests on (components/ink/InkTip.tsx), in the rail pop-up's own look */
+:root[data-theme] .wz-rail-tip.wz-ink-pop{ transform:translateX(-50%); }
+:root[data-theme] .wz-rail-tip.wz-ink-pop[data-above]{ transform:translate(-50%, -100%); }

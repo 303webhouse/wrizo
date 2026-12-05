@@ -120,7 +120,9 @@ await withHarness(async (app) => {
   await studio();
   const rows = await run(app, "return [...document.querySelectorAll('.wz-sliver-panel [data-ink-row]')].map((e) => e.getAttribute('data-ink-row'));");
   await studioRow('lettering');
-  const offered = await run(app, `return [...document.querySelectorAll(${JSON.stringify(`${BODY} .wz-ink-form`)})].map((e) => e.textContent.trim());`);
+  // PARKED - SUPERSEDED (Nick, Dec 4: icons before words; the choice is a picture that carries its name). The original, verbatim:
+  // const offered = await run(app, `return [...document.querySelectorAll(${JSON.stringify(`${BODY} .wz-ink-form`)})].map((e) => e.textContent.trim());`);
+  const offered = await run(app, `return [...document.querySelectorAll(${JSON.stringify(`${BODY} .wz-ink-form`)})].map((e) => e.getAttribute('aria-label'));`);
   ok('L1 the Board offers Lettering, six kinds and Upright, and no Frames', rows.includes('lettering') && !rows.includes('frames') && offered.join() === 'Text,Speech,Thought,Caption,Sound,Label,Upright', { rows, offered });
 
   const cards = JSON.stringify((await entry()).boxes);

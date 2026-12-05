@@ -149,6 +149,12 @@ try {
     await open('/m/');
     ok('OPEN /m/ shows the companion, signed in', await until("document.querySelector('.mc-bar') && document.querySelector('[data-door=\"desk\"]')", 'the companion'));
     ok('OPEN Desk shows her pinned Project and her recent work', (await until("document.body.innerText.includes('Novels') && document.body.innerText.includes('The Salt Road')", 'pins and recent')));
+    // THE PLACES' ORDER ON THE PHONE (Nick, Dec 4: Projects, Pages, Boards, a break, Journal, Shelf, Trash): the Library's tabs are its places
+    await goto('#/library/docs');
+    await until("document.querySelector('[data-tab=\"unfiled\"]')", 'the Library tabs');
+    const tabOrder = await js("[...document.querySelectorAll('[data-tab]')].map((e) => e.dataset.tab).join()");
+    ok("ORDER the Library's tabs read Projects, Pages, Shelf, as the desk's rail does", tabOrder === 'projects,docs,unfiled', tabOrder);
+    await goto('#/desk');
 
     const tour = async (label, frame) => {
       await goto('#/desk'); await look('01-desk', label, frame);

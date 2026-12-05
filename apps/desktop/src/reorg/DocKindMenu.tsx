@@ -28,7 +28,7 @@ export interface DocMenuHost {
   onPickStyleGuide?: (next: StyleGuide) => void;
   templates?: { key: string; label: string; selected?: boolean; onApply: () => void }[];
 }
-type Item = 'style' | 'setup' | 'special' | 'presets' | 'templates';
+type Item = 'style' | 'setup' | 'special' | 'presets';
 const GUIDE_WORD = { none: 'reorgDocStyleNone', mla: 'styleGuideMla', apa: 'styleGuideApa', chicago: 'styleGuideChicago', ap: 'styleGuideAp' } as const;
 const SPECIALS: readonly SpecialKind[] = ['title', 'abstract', 'toc', 'ack', 'sources', 'appendix'];
 const GROUPS: readonly PresetGroup[] = ['academic', 'business', 'web', 'creative', 'screenplay'];
@@ -67,8 +67,8 @@ export function DocKindMenu({ entry, host, beforeWrite }: { entry: JournalEntry;
   // in place; a page with words opens a new page). Not on a screenplay, and not its Screenplay row on prose: each would be the one-click kind change Nick's 1A retired (Fable, Nov 23,
   // 7:28 pm: "leave the template doors out on a screenplay until Convert exists"). Machina keeps its rows on TEXT, so its menu is unchanged.
   const templates = theme === 'plateau' && !screenplay ? (host?.templates ?? []).filter((r) => r.key !== 'screenplay') : [];
-  if (templates.length) items.push('templates');
-  const WORD: Record<Item, Parameters<typeof t>[0]> = { style: 'reorgDocStyleGuide', setup: 'reorgDocPageSetup', special: 'reorgDocSpecialParts', presets: 'reorgDocPresets', templates: 'railTemplates' };
+  // ONE PRESETS ROW (Fable, Dec 4, 5:41 pm: Arbor's "Templates" here reads Presets): her page shapes are the first group inside that one list, not a second row of the same name
+  const WORD: Record<Item, Parameters<typeof t>[0]> = { style: 'reorgDocStyleGuide', setup: 'reorgDocPageSetup', special: 'reorgDocSpecialParts', presets: 'reorgDocPresets' };
   // the Doc's own style guide (its record, else the page's own), followed live: choosing one writes the Doc, and the check mark moves
   const guide: DocStyle = useSyncExternalStore(subscribe, () => styleGuideOf(entry.id) ?? 'none');
   const act = (run: () => void) => { beforeWrite(); run(); flushNow(); close(true); };
@@ -128,6 +128,13 @@ export function DocKindMenu({ entry, host, beforeWrite }: { entry: JournalEntry;
                       </div>
                     );
                   })()}
+                  {templates.length > 0 && (
+                    <div className="reorg-dockind-group" data-doc-sub="templates" role="group" aria-label={t('railTemplates')}>
+                      {templates.map((r) => (
+                        <button key={r.key} type="button" data-template={r.key} aria-pressed={r.selected ? 'true' : 'false'} onClick={() => act(r.onApply)}>{r.label}</button>
+                      ))}
+                    </div>
+                  )}
                   {GROUPS.filter((g) => PRESETS.some((p) => p.group === g && (p.kind === 'screenplay') === screenplay)).map((g) => (
                     <div key={g} className="reorg-dockind-group" data-preset-group={g} role="group" aria-label={t(GROUP_WORD[g])}>
                       <div className="reorg-dockind-grouphead">{t(GROUP_WORD[g])}</div>
@@ -138,13 +145,6 @@ export function DocKindMenu({ entry, host, beforeWrite }: { entry: JournalEntry;
                         return note ? <span key={p.id} className="reorg-dockind-prow" data-preset-row={p.id}>{pick}<PresetNoteButton id={p.id} name={p.label} note={note} /></span> : pick;
                       })}
                     </div>
-                  ))}
-                </div>
-              )}
-              {sub === it && it === 'templates' && (
-                <div className="reorg-dockind-sub" data-doc-sub="templates" role="group" aria-label={t('railTemplates')}>
-                  {templates.map((r) => (
-                    <button key={r.key} type="button" data-template={r.key} aria-pressed={r.selected ? 'true' : 'false'} onClick={() => act(r.onApply)}>{r.label}</button>
                   ))}
                 </div>
               )}

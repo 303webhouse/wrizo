@@ -30,7 +30,8 @@ import './parts';   // a side-effect import on purpose: the Parts layer installs
 // DeskFrame track (84 px), under the same `.wz-strip` root (so the Cascade's keystroke dissolve still knows its own DOM), and every door opens a
 // pop-out through the Cascade's own state machine (Cascade.tsx: one pop-out at a time, Escape, the two-drawer law, the exit slide). Four groups,
 // clearly set apart (Nick, Nov 11): where she is · her pins · the places · THEME, SETTINGS. Nothing here writes.
-// THE ORDER (Nick, Nov 30; nov30-review-plan.md section 2), the same in every theme: Pages, Projects, Boards, Journal, Shelf, Trash, then Themes, Settings at the foot.
+// THE ORDER (Nick, Dec 4; it was Pages first from Nov 30), the same in every theme: Projects, Pages, Boards, a break, Journal, Shelf, Trash, then Themes, Settings at the foot.
+// The break is its own element, .wz-rail-break, so each theme draws it its own way (30-rail-pins.css has the plain line).
 
 // ARBOR (spec §2, the rail-tab rule, Nick Nov 8): each door stands in its own CLOTH - olive, cold blue or madder - drawn by 25-reorg-arbor-rail.css; Machina
 // draws no cloth (data-cloth is only set in Arbor).
@@ -194,8 +195,8 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
   const doors: Door[] = flux
     // FLUX'S PLACES (flux-reorg-spec.md section 2): the redesign's command boxes (flux3/flux-v3.css L2), each with its true count and hover hint
     ? [
-      { id: 'reorg-docs', label: lex.tMany('page'), icon: <SetIcon id="docs" fallback={<DocsIcon />} />, lit: true, read: counts ? { count: railReadout(counts.docs), hint: railHint('recent', counts.docs, 'journal', hintWords, counts.docsAll) } : undefined },
       { id: 'reorg-projects', label: lex.tMany('drawer'), icon: <ProjectsIcon />, lit: true, read: counts ? { count: railReadout(counts.drives + (counts.logPinned ? 1 : 0)), hint: drivesHint } : undefined },
+      { id: 'reorg-docs', label: lex.tMany('page'), icon: <SetIcon id="docs" fallback={<DocsIcon />} />, lit: true, read: counts ? { count: railReadout(counts.docs), hint: railHint('recent', counts.docs, 'journal', hintWords, counts.docsAll) } : undefined },
       { id: 'plan', label: t('stripPlan'), icon: <SetIcon id="circuits" fallback={<ArborPlanIcon />} />, lit: true, read: counts ? { count: railReadout(counts.circuits), hint: railHint('circuits', counts.circuits, place.kind === 'drawer' ? 'drawer' : 'journal', hintWords) } : undefined },
       { id: 'journal', label: t('drawerPlaceJournal'), icon: <SetIcon id="log" fallback={<ArborJournalIcon />} />, lit: true, read: counts ? { count: railReadout(counts.log), hint: railHint('log', counts.log, 'journal', hintWords) } : undefined },
       { id: 'reorg-unfiled', label: t('reorgUnfiled'), icon: <UnfiledIcon />, lit: true, read: counts ? { count: railReadout(counts.orphans), hint: railHint('place', counts.orphans, 'journal', hintWords) } : undefined },
@@ -206,16 +207,16 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
     // ARBOR'S PLACES (spec §2): PAGES cold blue (the session is its last item, §7), PROJECTS olive, BOARDS madder and JOURNAL olive (both live, where they
     // stand today: their own pop-outs), SHELF cold blue (Nick, Nov 20 4:13 pm), TRASH cold blue, in Arbor's live icons
     ? [
-      { id: 'reorg-docs', label: lex.tMany('page'), icon: <ArborPageIcon />, lit: true, cloth: 'blue' },
       { id: 'reorg-projects', label: lex.tMany('drawer'), icon: <ProjectsIcon />, lit: true, cloth: 'olive' },
+      { id: 'reorg-docs', label: lex.tMany('page'), icon: <ArborPageIcon />, lit: true, cloth: 'blue' },
       { id: 'plan', label: t('stripPlan'), icon: <ArborPlanIcon />, lit: true, cloth: 'madder' },
       { id: 'journal', label: t('drawerPlaceJournal'), icon: <ArborJournalIcon />, lit: true, cloth: 'olive' },
       { id: 'reorg-unfiled', label: t('reorgUnfiled'), icon: <UnfiledIcon />, lit: true, cloth: 'blue' },
       { id: 'trash', label: t('drawerPlaceTrash'), icon: <ArborTrashIcon />, lit: true, cloth: 'blue' },
     ]
     : [
-      { id: 'reorg-docs', label: lex.tMany('page'), icon: <DocsIcon />, lit: true },
       { id: 'reorg-projects', label: lex.tMany('drawer'), icon: <ProjectsIcon />, lit: true },
+      { id: 'reorg-docs', label: lex.tMany('page'), icon: <DocsIcon />, lit: true },
       { id: 'plan', label: t('stripPlan'), icon: <BoardsIcon />, lit: true },
       { id: 'journal', label: t('drawerPlaceJournal'), icon: <NotesIcon />, lit: true },
       { id: 'reorg-unfiled', label: t('reorgUnfiled'), icon: <UnfiledIcon />, lit: true },
@@ -275,7 +276,10 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
   function placesSection() {
     return (
       <div key="places" className="wz-strip-section wz-reorg-doors">
-        {(wood ? doors.filter((d) => d.id !== 'trash') : doors).map((d, i) => placeButton(d, zig(i)))}
+        {(wood ? doors.filter((d) => d.id !== 'trash') : doors).flatMap((d, i) => [
+          ...(d.id === 'journal' ? [<div key="break" className="wz-rail-break" role="separator" aria-orientation="horizontal" />] : []),
+          placeButton(d, zig(i)),
+        ])}
       </div>
     );
   }

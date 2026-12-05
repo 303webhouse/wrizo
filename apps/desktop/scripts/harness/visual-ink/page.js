@@ -80,8 +80,14 @@
     //     && !!l1.querySelector('.wz-ink-size-down') && !!l1.querySelector('.wz-ink-size-up') && text(l1.querySelector('.wz-ink-size-value')) === 'Regular'
     //     && l2 && l2.querySelectorAll('.wz-sliver-inks .wz-ink-swatch').length === 4 && l2.querySelectorAll('.wz-ink-eraser').length === 1,
     //   { lines: lines.length, l1: text(l1), swatches: all('.wz-sliver-inks .wz-ink-swatch').length });
-    ok('F1 successor [1a.2]: the face is two lines - line one the brush in her hand (a button, with its arrow) and the size, a number, between a minus and a plus; line two the four inks, her last colour and the eraser',
-      lines.length === 2 && l1 && text(l1.querySelector('.wz-ink-brush .wz-ink-brush-word')) === 'Pen' && text(l1.querySelector('.wz-ink-brush .wz-ink-arrow')) === '▾'
+    // PARKED - SUPERSEDED (Nick, Dec 4: icons before words; the choice is a picture that carries its name). The original, verbatim:
+    // ok('F1 successor [1a.2]: the face is two lines - line one the brush in her hand (a button, with its arrow) and the size, a number, between a minus and a plus; line two the four inks, her last colour and the eraser',
+    // lines.length === 2 && l1 && text(l1.querySelector('.wz-ink-brush .wz-ink-brush-word')) === 'Pen' && text(l1.querySelector('.wz-ink-brush .wz-ink-arrow')) === '▾'
+    // && !!l1.querySelector('.wz-ink-size-down') && !!l1.querySelector('.wz-ink-size-up') && text(l1.querySelector('.wz-ink-size-value')) === '1.4 pt'
+    // && l2 && l2.querySelectorAll('.wz-sliver-inks .wz-ink-swatch').length === 4 && l2.querySelectorAll('.wz-ink-last').length === 1 && l2.querySelectorAll('.wz-ink-eraser').length === 1,
+    // { lines: lines.length, l1: text(l1), swatches: all('.wz-sliver-inks .wz-ink-swatch').length });
+    ok('F1 successor [Dec 4, icons]: the face is two lines - line one the brush in her hand (a picture that names it, with its arrow) and the size, a number, between a minus and a plus; line two the four inks, her last colour and the eraser',
+      lines.length === 2 && l1 && l1.querySelector('.wz-ink-brush').getAttribute('aria-label') === 'Brush: Pen' && !!l1.querySelector('.wz-ink-brush svg') && text(l1.querySelector('.wz-ink-brush .wz-ink-arrow')) === '▾'
         && !!l1.querySelector('.wz-ink-size-down') && !!l1.querySelector('.wz-ink-size-up') && text(l1.querySelector('.wz-ink-size-value')) === '1.4 pt'
         && l2 && l2.querySelectorAll('.wz-sliver-inks .wz-ink-swatch').length === 4 && l2.querySelectorAll('.wz-ink-last').length === 1 && l2.querySelectorAll('.wz-ink-eraser').length === 1,
       { lines: lines.length, l1: text(l1), swatches: all('.wz-sliver-inks .wz-ink-swatch').length });
@@ -113,7 +119,9 @@
 
     await openRow('brushes');
     const tips = all('.wz-ink-row-body .wz-ink-tips .wz-ink-tip').map((b) => b.getAttribute('aria-label'));
-    const nibs = all('.wz-ink-row-body .wz-ink-nibs .wz-ink-nib').map((b) => text(b));
+    // PARKED - SUPERSEDED (Nick, Dec 4: icons before words; the choice is a picture that carries its name). The original, verbatim:
+    // const nibs = all('.wz-ink-row-body .wz-ink-nibs .wz-ink-nib').map((b) => text(b));
+    const nibs = all('.wz-ink-row-body .wz-ink-nibs .wz-ink-nib').map((b) => b.getAttribute('aria-label'));
     ok('F6: opening Brushes folds the other rows away: only Brushes stands (arrow up) with the three brushes and the three sizes',
       J(rows()) === J(['brushes']) && rowOpen() === 'brushes' && arrow('[data-ink-row="brushes"]') === '▴' && J(tips) === J(['Pen', 'Pencil', 'Marker']) && J(nibs) === J(['Fine', 'Regular', 'Broad']),
       { rows: rows(), tips, nibs });
@@ -134,11 +142,15 @@
     const first = listed();
     await click('.wz-ink-recent [data-recent-tip="pencil"]');
     const shut = !q('.wz-ink-recent');
-    const word = text(q('.wz-ink-brush .wz-ink-brush-word'));
+    // PARKED - SUPERSEDED (Nick, Dec 4: icons before words; the choice is a picture that carries its name). The original, verbatim:
+    // const word = text(q('.wz-ink-brush .wz-ink-brush-word'));
+    const word = q('.wz-ink-brush').getAttribute('aria-label');
     await draw([{ x: 0.2, y: 0.3 }, { x: 0.4, y: 0.34 }, { x: 0.6, y: 0.3 }]);
     const s1 = strokesOf(id)[before];
     ok('F10: the brush button opens a short list; picking Pencil closes it, the face says Pencil, and the next stroke is drawn with it',
-      first.length === 3 && shut && word === 'Pencil' && !!s1 && s1.tip === 'pencil', { first, word, stroke: s1 && { tip: s1.tip, nib: s1.nib, ink: s1.ink } });
+      // PARKED - SUPERSEDED (Nick, Dec 4: icons before words; the choice is a picture that carries its name). The original, verbatim:
+      // first.length === 3 && shut && word === 'Pencil' && !!s1 && s1.tip === 'pencil', { first, word, stroke: s1 && { tip: s1.tip, nib: s1.nib, ink: s1.ink } });
+      first.length === 3 && shut && word === 'Brush: Pencil' && !!s1 && s1.tip === 'pencil', { first, word, stroke: s1 && { tip: s1.tip, nib: s1.nib, ink: s1.ink } });
     await click('.wz-ink-brush'); await click('.wz-ink-recent [data-recent-tip="marker"]'); await click('.wz-ink-brush');
     const order = listed();
     await click('.wz-ink-brush');
