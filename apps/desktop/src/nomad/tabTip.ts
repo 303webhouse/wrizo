@@ -1,0 +1,47 @@
+import { isNomad } from './flag';
+
+// THE POP-UP THAT NAMES A GLYPH (Fable, Dec 4: "Nomad's mode and menu tabs growing a word on hover: yes, the rail's pop-up instead"). Nomad draws the mode tabs, the Boards switch and the menu tabs
+// as glyphs alone, their words shrunk to nothing (styles/nomad-glyphs.css). A pointer or the keyboard's focus resting on one brings its name out beside it, in the rail's own pop-up (reorg/RailTip.tsx's
+// class), and the tab neither moves nor grows. A drawing only: the button already carries its name for a screen reader, the pop-up takes no press, and a finger brings none (as on the rail).
+// It goes when the pointer or the focus leaves, on a press, on a change of page, and on Esc (nomad/folds.ts takes it with the folds). No key listener and nothing on the typing path.
+const TIP_NAMED = '.desk-mode-tab[data-mode-key], .page-plan-door[data-page-plan-door], .wz-drawer-tab';
+const GAP = 6, EDGE = 8;
+
+let tip: HTMLElement | null = null;
+const hide = (): void => { tip?.remove(); tip = null; };
+const itemOf = (t: EventTarget | null): HTMLElement | null => (t instanceof Element ? t.closest<HTMLElement>(TIP_NAMED) : null);
+// the name the button carries: its text without anything hidden from a screen reader (the Boards switch's arrow)
+const wordOf = (el: HTMLElement): string => Array.from(el.childNodes).filter((n) => !(n instanceof Element && n.getAttribute('aria-hidden') === 'true')).map((n) => n.textContent ?? '').join('').trim();
+
+/** Below the tab, or above it when there is no room below (the modes stand at the foot of the window); never past the window's sides. */
+function show(item: HTMLElement): void {
+  hide();
+  // only where the word is really not drawn: a tab that shows its word needs no pop-up
+  if (!isNomad() || parseFloat(getComputedStyle(item).fontSize) !== 0) return;
+  const text = wordOf(item);
+  if (!text) return;
+  const el = document.createElement('span');
+  el.className = 'wz-rail-tip';
+  el.setAttribute('data-nomad-tip', '');
+  el.setAttribute('aria-hidden', 'true');
+  el.textContent = text;
+  document.body.appendChild(el);
+  const r = item.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight;
+  const below = r.bottom + GAP + h <= window.innerHeight - EDGE;
+  el.style.left = `${Math.round(Math.max(EDGE, Math.min(window.innerWidth - w - EDGE, r.left + r.width / 2 - w / 2)))}px`;
+  el.style.top = `${Math.round(below ? r.bottom + GAP : r.top - GAP - h)}px`;
+  tip = el;
+}
+
+let started = false;
+/** Called once by mount.tsx. */
+export function initTabTip(): void {
+  if (started || typeof document === 'undefined') return;
+  started = true;
+  document.addEventListener('pointerover', (e) => { const item = e.pointerType === 'touch' ? null : itemOf(e.target); if (item) show(item); else hide(); });
+  document.addEventListener('pointerout', (e) => { const from = itemOf(e.target); if (from && itemOf(e.relatedTarget) !== from) hide(); });
+  document.addEventListener('pointerdown', hide, true);
+  document.addEventListener('focusin', (e) => { const item = itemOf(e.target); if (item && item.matches(':focus-visible')) show(item); else hide(); });
+  document.addEventListener('focusout', hide);
+  window.addEventListener('hashchange', hide);
+}

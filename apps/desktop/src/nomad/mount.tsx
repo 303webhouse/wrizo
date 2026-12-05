@@ -12,6 +12,7 @@ import { isNomad } from './flag';
 import { DoorsLayer } from './DoorsLayer';
 import { HereSign } from './HereSign';
 import { initKeys } from './keys';
+import { initTabTip } from './tabTip';
 import { SkyLayer } from './SkyLayer';
 import { CalmPatch } from './CalmPatch';
 import { initCalm } from './calm';
@@ -62,5 +63,6 @@ doorsHost.id = 'nomad-doors';
 document.body.appendChild(doorsHost);
 ReactDOM.createRoot(doorsHost).render(<><DoorsLayer /><HereSign /></>);   // S2b: "Here", the cairn the rail folds into (nomad/HereSign.tsx)
 initKeys();
+initTabTip();   // the glyph tabs name themselves in a pop-up (nomad/tabTip.ts)
 // a Page opening lets the horizon catch up, in reduced motion and in Distraction Free (an act of departure, not writing)
 window.addEventListener('hashchange', () => { if (/^#\/page\//.test(location.hash)) { painted = true; paintHorizon(); } });

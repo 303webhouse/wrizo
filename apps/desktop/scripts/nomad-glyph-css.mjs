@@ -5,8 +5,8 @@
 // WRITES  src/styles/nomad-glyphs.css with --write; with --stdout (no flag) prints it. nomad-s2b.mjs G1 fails when the committed sheet is not what this prints.
 // HOW     each glyph is a CSS MASK of its own paths, painted in currentColor, on the element's ::before: no shared component is edited and no glyph can be orange. The sand wobble is drawn INSIDE the
 //         mask's SVG (a CSS filter would run before the mask and distort a plain square). On the rail the old icon is hidden and the word stays beside or under the glyph, so the "Rail names" switch
-//         (reorg/railNames.ts) works in Nomad as it does elsewhere. On the mode strip and the menu tabs the word is shrunk to nothing, never removed (screen readers read it), and returns on hover or
-//         keyboard focus.
+//         (reorg/railNames.ts) works in Nomad as it does elsewhere. On the mode strip and the menu tabs the word is shrunk to nothing, never removed (screen readers read it); nothing grows it back.
+//         Its name comes out in a small pop-up on hover and keyboard focus instead (src/nomad/tabTip.ts; Fable, Dec 4).
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -55,12 +55,11 @@ export async function generate() {
   lines.push('/* ---- her place, at the head of the rail: the cairn ---- */');
   lines.push(`${SCOPE} .wz-reorg-rail .wz-reorg-where-item > :not(.wz-strip-label):not(.wz-strip-readout){ display:none; }`);
   lines.push(`${SCOPE} .wz-reorg-rail .wz-reorg-where-item::before{ ${box(24)}; ${mask('Here')}; }`);
-  lines.push('/* ---- the modes, the Boards switch and the menu tabs: glyphs only; the word is shrunk, never removed, and returns on hover or keyboard focus ---- */');
+  lines.push('/* ---- the modes, the Boards switch and the menu tabs: glyphs only; the word is shrunk, never removed; a pop-up names it (nomad/tabTip.ts) ---- */');
   // only the places in the table lose their word: a tab with no glyph must never go blank
   lines.push(`${TABS.map(([sel]) => `${SCOPE} ${sel}`).join(', ')}{ font-size:0 !important; display:inline-flex; align-items:center; justify-content:center; gap:7px; min-width:34px; min-height:34px; letter-spacing:.14em; }`);
   lines.push(`${SCOPE} .page-plan-door[data-page-plan-door] > *{ display:none; }`);
   for (const [sel, name] of TABS) lines.push(`${SCOPE} ${sel}::before{ ${box(22)}; ${mask(name)}; }`);
-  lines.push(`${TABS.flatMap(([sel]) => [`${SCOPE} ${sel}:hover`, `${SCOPE} ${sel}:focus-visible`]).join(', ')}{ font-size:11px !important; }`);
   lines.push('/* ---- the Board: the Connect knob (S5 part 3); its place and colour are nomad-board.css ---- */');
   lines.push(`${SCOPE} .board-graft-knob > *{ display:none; }`);
   lines.push(`${SCOPE} .board-graft-knob::before{ ${box(22)}; ${mask('Connect')}; }`);

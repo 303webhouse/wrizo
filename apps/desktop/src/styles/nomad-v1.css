@@ -263,3 +263,8 @@
 :root[data-nomad][data-theme='nomad'][data-nomad-lift] .nomad-calm{ display:none; }
 /* another theme's flourish notice ("The Rhizome is on") is not Nomad's; its own words come with S3c's switch */
 :root[data-nomad][data-theme='nomad'] .wz-mode-notice{ display:none; }
+/* THE NAME POP-UPS (the rail's, and the glyph tabs' from nomad/tabTip.ts): ink on the ground's own colour with no box, so no border and no shadow. The tabs' own is placed outright, not centred on a row,
+   and is not drawn while she writes (a pointer left resting on a tab would hold it over the faded modes). */
+:root[data-nomad][data-theme='nomad'] .wz-rail-tip{ border:0; box-shadow:none; background:var(--nomad-ground); color:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] .wz-rail-tip[data-nomad-tip]{ transform:none; }
+:root[data-nomad][data-theme='nomad'][data-wz-writing='true'] .wz-rail-tip[data-nomad-tip]{ display:none; }
