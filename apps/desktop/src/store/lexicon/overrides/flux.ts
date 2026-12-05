@@ -8,6 +8,7 @@ export const FLUX_OVERRIDES = {
     modeNoticeWhere: 'the GLITCH switch below the Doc',
     sessionQuietHint: 'Turns off every flourish, meter and moving background, in every skin.',
     // W4 - RUN DIAGNOSTIC: the terminal dress of Help me choose (frame 09). The questions and answers are NOT overridden - deck content.
+    helpDoor: 'RUN DIAGNOSTIC',
     helpAlt: 'ALT',
     helpClose: 'ESC TO CLOSE',
     helpBack: 'BACK',

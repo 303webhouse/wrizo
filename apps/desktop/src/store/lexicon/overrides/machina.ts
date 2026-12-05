@@ -13,6 +13,7 @@ export const MACHINA_OVERRIDES = {
     linksKindPage: 'Doc',   // the theme's own page / card words [deskLexicon §71]
     linksKindCard: 'Block',
     // W4 - Intake: Machina's plain, square panel of Help me choose (no mockup yet).
+    helpDoor: 'Intake',
     // MACHINA FORMS (m7 / m8): the deck library is the Forms panel; its seven group kickers are Machina's own labels for the registry's rooms.
     deckRoomFiction: 'Fiction',
     deckRoomSpeculative: 'World',

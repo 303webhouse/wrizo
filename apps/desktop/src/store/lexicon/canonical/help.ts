@@ -21,7 +21,7 @@ export const CANONICAL_HELP = {
   helpWhyFeatureStoryTrend: 'A trend needs proof that it is one, so the feature gathers its cases before its claim.',
   helpWhyFeatureStoryInvestigative: "Something you found needs a trail, so the feature lays out what you know and don't.",
   // W4 - Help me choose: chrome + the questions' answers (label, hint) + the deck cover lines. The ANSWERS and the COVERS are deck content (every theme reads them); the chrome words take theme overrides.
-  helpDoor: 'Guide',
+  helpDoor: 'Ask the librarian',
   // MACHINA FORMS (m7 / m8): the panel's own words. Canonical English; only Machina draws them (the deck library reads the deck wizard's Arbor / Flux wording elsewhere).
   formsIntakeHint: 'three fields, one recommendation',
   formsFoot: '↑ ↓ Move · Enter Create Agenda · Esc Close',
