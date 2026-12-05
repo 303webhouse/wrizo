@@ -18,7 +18,7 @@ function itemTitle(e: JournalEntry): string {
   return firstLine(e.text).slice(0, 60);   // plain text, through the one reader [ExistingPagePicker §1]
 }
 
-export function ExistingPagePicker({ boardId, onClose }: { boardId: string; onClose: () => void }) {
+export function ExistingPagePicker({ boardId, onClose, beforePick, onPlaced }: { boardId: string; onClose: () => void; beforePick?: () => void; onPlaced?: (board: JournalEntry | null, pageId: string) => void }) {
   const { t: lex } = useLexicon();
 
   // Every live, non-system page not already pinned here (and not the board
@@ -32,7 +32,9 @@ export function ExistingPagePicker({ boardId, onClose }: { boardId: string; onCl
 
   const choose = (pageId: string) => {
     // PW1 S3 — BOARD-SIDE ("Add an existing page", from the board's own sheet).
-    pinPageToBoard(pageId, boardId, { display: true });
+    // the open Board is told: it draws the new card at once, and its next save holds it (beforePick: an unborn board gets its row first)
+    beforePick?.();
+    onPlaced?.(pinPageToBoard(pageId, boardId, { display: true }), pageId);
     onClose();
   };
 

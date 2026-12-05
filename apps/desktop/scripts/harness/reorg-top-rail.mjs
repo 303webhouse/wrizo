@@ -148,6 +148,9 @@ async function open(app, theme, reorg, id, w = 1366) {
   await sleep(900);
 }
 const NORM = () => `(() => { const ids = ${q(ids)}; return (h) => { let s = h || ''; for (const [k, v] of Object.entries(ids)) if (v) s = s.split(v).join('{' + k + '}'); const seen = new Map(); return s.replace(/:r[0-9a-z]+:/g, (m) => { if (!seen.has(m)) seen.set(m, ':useid' + (seen.size + 1) + ':'); return seen.get(m); }); }; })()`;
+// THE BOARD'S VIEW ICONS (Nick, Dec 4: nothing grows under a pointer; polish/view-icons): the strip lost its hover state (data-open on the group) and its buttons their browser title (the name comes out in the
+// rail's small pop-up). The golden is read with exactly those two taken out, on the Board's header; everything else in it must still match byte for byte.
+const iconsNow = (h) => (h == null ? h : h.replace(/(<div class="show-as"[^>]*?) data-open="false"/g, '$1').replace(/(<button type="button" class="show-as-btn[^>]*?) title="[^"]*"/g, '$1'));
 const HEADER = () => `${NORM()}(document.querySelector('.desk-frame-host .sprint-nav')?.outerHTML ?? null)`;
 
 // the top rail, read: every name (its text, whether it is editable), the Part line, the right half, the leavers
@@ -216,12 +219,18 @@ await withHarness(async (app) => {
 //       ok(`O1 [${theme}.${s}]: switch OFF - the header row is main's DOM exactly`, !!want && h === want, h === want ? '' : `got ${String(h).slice(0, 300)}`);
       // [successor] the screenplay's header is read against its own reference (Free Write live); every other surface against the golden
       const want = s === 'script' && scriptRef && scriptRef.surfaces && scriptRef.surfaces[theme] && typeof scriptRef.surfaces[theme].script === 'string' ? scriptRef.surfaces[theme].script : golden && golden.surfaces[theme] && golden.surfaces[theme][s];
-      ok(`O1 [${theme}.${s}]: switch OFF - the header row is main's DOM exactly`, !!want && h === want, h === want ? '' : `got ${String(h).slice(0, 300)}`);
+// SUPERSEDED (Nick, Dec 4: the view icons; CHAT 1, Dec 5, 12:58 am: L50 held). The line as it stood, verbatim:
+//      ok(`O1 [${theme}.${s}]: switch OFF - the header row is main's DOM exactly`, !!want && h === want, h === want ? '' : `got ${String(h).slice(0, 300)}`);
+      const now = s === 'board' ? iconsNow(want) : want;
+      ok(`O1 [successor] [${theme}.${s}]: switch OFF - the header row is main's DOM exactly (the Board's view icons as they are now)`, !!now && h === now, h === now ? '' : `got ${String(h).slice(0, 300)}`);
+      if (s === 'board') ok(`O1c [${theme}.board]: the golden's strip did carry the two things taken out (the successor is not vacuous)`, !!want && now !== want && !/class="show-as-btn[^>]*? title=/.test(now) && !/class="show-as"[^>]*? data-open=/.test(now) && (want.match(/ title="/g) || []).length - (now.match(/ title="/g) || []).length === (want.match(/class="show-as-btn/g) || []).length, now && now.slice(0, 300));
       if (s === 'script' && h !== want) console.log(`DIFF ${theme}.script ${Buffer.from(String(h), 'utf8').toString('base64')}`);
       if (theme !== 'machina') {
         await open(app, theme, true, id);
         const hOn = await app.evalJs(HEADER());
-        ok(`O2 [${theme}.${s}]: switch ON in ${theme} - still main's DOM exactly (the top rail is Machina's alone)`, !!want && hOn === want, hOn === want ? '' : `got ${String(hOn).slice(0, 300)}`);
+// SUPERSEDED (the same ruling). The line as it stood, verbatim:
+//        ok(`O2 [${theme}.${s}]: switch ON in ${theme} - still main's DOM exactly (the top rail is Machina's alone)`, !!want && hOn === want, hOn === want ? '' : `got ${String(hOn).slice(0, 300)}`);
+        ok(`O2 [successor] [${theme}.${s}]: switch ON in ${theme} - still main's DOM exactly (the top rail is Machina's alone)`, !!now && hOn === now, hOn === now ? '' : `got ${String(hOn).slice(0, 300)}`);
       }
     }
   }
@@ -461,7 +470,9 @@ if (CAPTURE) {
   process.exit(0);
 }
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : '\n     ' + String(c.detail).slice(0, 1500)}`);
-const EXPECTED = 1 + THEMES.length * 4 + 2 * 4 + 6 + 1 + 1 + 9 + 1 + 1 + 1 + 1 + 1 + 1;   // + O0b (the screenplay header reference, Dec 2; CHAT 1)   // + MUT-G1-B (G1 parked, G1-B its successor; Nov 21, §3b item 4)
+// SUPERSEDED (Dec 5: O1c, one per theme, with the view icons' successor above). The count as it stood, verbatim:
+// const EXPECTED = 1 + THEMES.length * 4 + 2 * 4 + 6 + 1 + 1 + 9 + 1 + 1 + 1 + 1 + 1 + 1;   // + O0b (the screenplay header reference, Dec 2; CHAT 1)   // + MUT-G1-B (G1 parked, G1-B its successor; Nov 21, §3b item 4)
+const EXPECTED = 1 + THEMES.length * 4 + 2 * 4 + 6 + 1 + 1 + 9 + 1 + 1 + 1 + 1 + 1 + 1 + THEMES.length;   // + O1c on each theme's Board
 const pass = checks.length === EXPECTED && checks.every((c) => c.pass);
 console.log(pass
   ? `\nREORG-TOP-RAIL VERIFY: PASS (${checks.length} checks)`
