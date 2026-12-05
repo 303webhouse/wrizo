@@ -255,13 +255,22 @@ await withHarness(async (app) => {
     // PARKED 2026-12-01 (Fable 7:53 pm: Settings' pop-out holds TRUST's Download everything and Delete my account rows, by design; the golden has neither). The line as it stood, verbatim; live successor below, which reads Settings against today's own reference:
     // return Object.keys(golden.surfaces[theme] || {}).filter((k) => noCards(k, unroomed(liveOf(k))) !== noCards(k, ruled(k, golden.surfaces[theme][k])));
     const wantOf = (k) => (k === 'settings' && settingsRef && settingsRef.surfaces && settingsRef.surfaces[theme] && typeof settingsRef.surfaces[theme].settings === 'string' ? settingsRef.surfaces[theme].settings : ruled(k, golden.surfaces[theme][k]));
-    return Object.keys(golden.surfaces[theme] || {}).filter((k) => noCards(k, unroomed(liveOf(k))) !== noCards(k, unroomed(wantOf(k))));
+    // PARKED (Nick, Dec 4: icons before words - the Page row's Light and Dark are a sun and a moon, Machina's Cast two swatches, each carrying its name). The line, verbatim; live successor below, which
+    // reads each such button as its NAME (and whether it is the chosen one) on both sides and holds everything else byte for byte; O1 asks that today's are pictures:
+    // return Object.keys(golden.surfaces[theme] || {}).filter((k) => noCards(k, unroomed(liveOf(k))) !== noCards(k, unroomed(wantOf(k))));
+    const tonesOf = (h) => String(h).replace(/<div class="mode-seg(?: wz-tone-seg)?">((?:<button [^>]*>(?:(?!<\/button>).)*<\/button>)+)<\/div>/g, (m, inner) => '<tones>' + [...inner.matchAll(/<button ([^>]*)>((?:(?!<\/button>).)*)<\/button>/g)]
+      .map(([, attrs, body]) => ((/aria-label="([^"]*)"/.exec(attrs) || [])[1] ?? body) + (/class="on"/.test(attrs) ? '*' : '')).join(',') + '</tones>');
+    const castOf = (h) => String(h).replace(/(<button [^>]*data-cast-option="(cool|neutral)")[^>]*>(?:(?!<\/button>).)*<\/button>/g, (m, head, c) => head + '>' + (c === 'cool' ? 'Cool' : 'Neutral') + '</button>');
+    const named = (k, h) => (k === 'theme' ? tonesOf(h) : k === 'settings' ? castOf(h) : h);
+    return Object.keys(golden.surfaces[theme] || {}).filter((k) => named(k, noCards(k, unroomed(liveOf(k)))) !== named(k, noCards(k, unroomed(wantOf(k)))));
   };
   for (const theme of THEMES) {
     await openPage(app, theme, false);
     const got = await captureSurfaces(app);
     const bad = diffOf(got, theme);
-    ok(`O1 [${theme}]: switch OFF - the strip and its ${CATEGORIES.length} pop-outs are main's DOM exactly`, golden && bad.length === 0 && Object.keys(golden.surfaces[theme] || {}).length === CATEGORIES.length + 1, bad.join(','));
+    // PARKED - SUPERSEDED (Nick, Dec 4: icons before words; the tone is a picture that carries its name). The original, verbatim:
+    // ok(`O1 [${theme}]: switch OFF - the strip and its ${CATEGORIES.length} pop-outs are main's DOM exactly`, golden && bad.length === 0 && Object.keys(golden.surfaces[theme] || {}).length === CATEGORIES.length + 1, bad.join(','));
+    ok(`O1 [${theme}]: switch OFF - the strip and its ${CATEGORIES.length} pop-outs are main's DOM exactly`, golden && bad.length === 0 && /class="mode-seg wz-tone-seg"/.test(String(got.theme)) && !/>(Light|Dark)<\/button>/.test(String(got.theme)) && Object.keys(golden.surfaces[theme] || {}).length === CATEGORIES.length + 1, bad.join(','));
     const tiles = [...String(got.theme).matchAll(/class="wz-theme-card wz-theme-card-([a-z]+)/g)].map((m) => m[1]).join(',');
     // PARKED, NOT DELETED (FIX, Dec 2; Nick's D11: the greyed Nomad and Fugue tiles are not drawn). The old lines, verbatim, then the successor.
     //>  ok(`O1b [${theme}]: the theme pop-out holds the five tiles, in order`, tiles === 'arbor,machina,flux,nomad,volant', tiles);
