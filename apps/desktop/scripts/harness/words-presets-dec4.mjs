@@ -74,7 +74,8 @@ for (const theme of ['plateau', 'flux', 'machina']) {
     const head = await words(q('.wz-sliver-templates .wz-sliver-h'));
     const helpName = await ev(`(${q('.wz-sliver-templates .wz-sliver-h .wz-help')})?.getAttribute('aria-label') ?? null`);
     await shot('front-text');
-    if (theme === 'plateau') ok(`W1 [${T}] the Text tab has no templates section of its own (they live in Sections' drop-down)`, opened && head === null, { opened, head });
+    // Arbor and Flux keep no templates section on Text (reorg/frontTabs.ts frontKindHead): only Machina does
+    if (theme !== 'machina') ok(`W1 [${T}] the Text tab has no templates section of its own`, opened && head === null, { opened, head });
     else ok(`W1 [${T}] the Text tab's heading reads "Presets", and its "?" names Presets`, opened && head === 'Presets' && /Presets/.test(helpName || '') && !/Forms/.test(helpName || ''), { opened, head, helpName });
 
     await visit('/page/wp-1');
