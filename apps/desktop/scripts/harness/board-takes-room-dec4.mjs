@@ -9,6 +9,7 @@
 //   C  the zoom bar and the canvas's resize handle can still be reached by a pointer with either menu open
 //   Z  closed again, the Board is as before
 //   N  what she adds from the open Front menu (Add Card, a Page already written) lands beside the menu, where she can see it and reach it, never under it
+//   D  after a Preset is dealt from the open Front menu the menu is shut, so the Cards it dealt at the Board's left are all in sight (Fable, Dec 4, 11:10 pm: the lane's call)
 // Run (from apps/desktop): node scripts/harness/board-takes-room-dec4.mjs
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
@@ -136,6 +137,28 @@ await withHarness(async (app) => {
     box = await newest(known);
     ok(`[${name}] N a Page already written, placed from the open menu, lands beside it too`, chose && !!box && box.left >= box.menuRight && box.reached, { picker, chose, box });
     await shot(`${theme}-added`);
+
+    // ---- D: a Preset dealt from the open menu ----
+    const deal = `br-deal-${theme}`;
+    await ev("location.hash = '#/'"); await sleep(300);
+    await ev(`window.wrizoCreateJournalPage({ id: '${deal}', text: 'Dealing', pageType: 'board', boxes: [{ id: '${deal}-c', kind: 'text', text: 'First', x: 0.5, y: 0.02, w: 0.2, h: 0.08, z: 0 }], createdAt: '2026-04-01T00:00:00.000Z', origin: 'loose', source: 'page' }); window.wrizoFlushNow(); null`);
+    await ev(`location.hash = '#/page/${deal}'`);
+    await app.waitFor("!!document.querySelector('.board-canvas') && !!document.querySelector('.wz-sliver-grip')", { label: 'the dealing Board', timeout: 12000 }).catch(() => {});
+    if (theme === 'plateau') await ev("document.documentElement.setAttribute('data-room','light'); null");
+    await sleep(1800);
+    await press('.wz-sliver-grip');
+    const wizard = await pressFound(item('/^From a /'));
+    const picked = wizard && await pressFound("document.querySelector('[data-deck-id=\"three-act\"]')");
+    for (let i = 0; i < 10 && await ev("!!document.querySelector('.deck-wizard-backdrop')"); i += 1) {
+      await pressFound("document.querySelector('.deck-wizard-deal:not([disabled]), .deck-wizard-continue:not([disabled])') || document.querySelector('.deck-wizard-option-btn')");
+    }
+    await sleep(1200);
+    const dealt = await ev(`(() => { const cards = [...document.querySelectorAll('.board-canvas .board-box')].filter((e) => e.getAttribute('data-box-id') !== '${deal}-c'); const menu = document.querySelector('.wz-sliver')?.getAttribute('data-open');
+      const left = cards.length ? cards.reduce((a, b) => (a.getBoundingClientRect().left <= b.getBoundingClientRect().left ? a : b)) : null; if (left) left.scrollIntoView({ block: 'center', inline: 'nearest' });
+      const r = left?.getBoundingClientRect(); const h = r ? document.elementFromPoint(r.left + Math.min(r.width / 2, 40), r.top + Math.min(r.height / 2, 16)) : null;
+      return { cards: cards.length, menu, wizard: !!document.querySelector('.deck-wizard-backdrop'), reached: !!h && (h === left || left.contains(h)) }; })()`);
+    ok(`[${name}] D a Preset dealt from the open menu: the menu is shut and the leftmost dealt Card is in sight`, picked && !dealt.wizard && dealt.cards >= 3 && dealt.menu === 'false' && dealt.reached, { wizard, picked, dealt });
+    await shot(`${theme}-dealt`);
   }
 });
 
