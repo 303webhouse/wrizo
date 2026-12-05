@@ -248,10 +248,14 @@ await withHarness(async (app) => {
   ok('T12 the bar on a Canvas with no Page is the Page\'s bar height (within 0.5 px), on one row', !!cv0 && !!cv0.bar && !!day && !!day.bar && Math.abs(cv0.bar.h - day.bar.h) <= 0.5 && oneRow(cv0), { canvas: cv0 && cv0.bar, page: day && day.bar, oneRow: oneRow(cv0) });
   const sa = await app.evalJs("(() => { const g = document.querySelector('.reorg-top .show-as'); if (!g) return null; const r = g.getBoundingClientRect(); return { x: Math.round(r.left + 6), y: Math.round(r.top + r.height / 2) }; })()");
   if (sa) { await app.mouseMove(sa.x, sa.y); await sleep(900); }
-  const words = await app.evalJs("[...document.querySelectorAll('.reorg-top .show-as .show-as-btn')].map((b) => { const w = b.querySelector('.show-as-word'); return [b.getAttribute('title'), !!w && getComputedStyle(w).display !== 'none' && w.getBoundingClientRect().width > 0 ? (w.textContent || '').trim() : null]; })");
+  // PARKED (Nick, Dec 4: nothing grows under a pointer on the Board's view icons; the view's name comes out in the small pop-up. Fable, 7:42 pm). The line, verbatim:
+  //  const words = await app.evalJs("[...document.querySelectorAll('.reorg-top .show-as .show-as-btn')].map((b) => { const w = b.querySelector('.show-as-word'); return [b.getAttribute('title'), !!w && getComputedStyle(w).display !== 'none' && w.getBoundingClientRect().width > 0 ? (w.textContent || '').trim() : null]; })");
+  const words = await app.evalJs("[...document.querySelectorAll('.reorg-top .show-as .show-as-btn')].map((b) => { const w = b.querySelector('.show-as-word'); return [b.getAttribute('aria-label'), !!w && getComputedStyle(w).display !== 'none' && w.getBoundingClientRect().width > 0 ? (w.textContent || '').trim() : null]; })");
   const cv1 = await app.evalJs(TOP);
   await app.mouseMove(700, 500); await sleep(400);
-  ok('T13 resting the pointer on the canvas views shows each view\'s word, and the bar keeps its height and one row', !!sa && Array.isArray(words) && words.length >= 3 && words.every(([title, w]) => !!title && w === title) && !!cv1 && !!cv0 && Math.abs(cv1.bar.h - cv0.bar.h) <= 0.5 && oneRow(cv1), { words, bar0: cv0 && cv0.bar, bar1: cv1 && cv1.bar, oneRow: oneRow(cv1) });
+  // PARKED (Nick, Dec 4: nothing grows under a pointer on the Board's view icons; the view's name comes out in the small pop-up. Fable, 7:42 pm). The line, verbatim:
+  //  ok('T13 resting the pointer on the canvas views shows each view\'s word, and the bar keeps its height and one row', !!sa && Array.isArray(words) && words.length >= 3 && words.every(([title, w]) => !!title && w === title) && !!cv1 && !!cv0 && Math.abs(cv1.bar.h - cv0.bar.h) <= 0.5 && oneRow(cv1), { words, bar0: cv0 && cv0.bar, bar1: cv1 && cv1.bar, oneRow: oneRow(cv1) });
+  ok('T13 [successor] resting the pointer on the canvas views opens no word beside them (each is named for a screen reader), and the bar keeps its height and one row', !!sa && Array.isArray(words) && words.length >= 3 && words.every(([name, w]) => !!name && w === null) && !!cv1 && !!cv0 && Math.abs(cv1.bar.h - cv0.bar.h) <= 0.5 && oneRow(cv1), { words, bar0: cv0 && cv0.bar, bar1: cv1 && cv1.bar, oneRow: oneRow(cv1) });
 
   // ---- T14, T15: the canvas views at rest, and a hovered one ----
   await visit(app, `/?reorg=1${DOOR}&arbor2room=day`, 'at-c');

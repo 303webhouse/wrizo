@@ -357,7 +357,6 @@
 .show-as{ display:flex; align-items:center; gap:2px; }
 .show-as .show-as-btn{ display:flex; align-items:center; gap:6px; padding:6px 8px; background:none; border:1px solid transparent; border-radius:0; box-shadow:none; color:var(--accent-door); font:inherit; font-size:12px; text-transform:none; letter-spacing:0; cursor:pointer; }
 .show-as .show-as-word{ display:none; }
-.show-as[data-open='true'] .show-as-word{ display:inline; }
 .show-as .show-as-btn:hover, .show-as .show-as-btn:focus-visible{ background:none; color:var(--choice); outline:none; }
 .show-as .show-as-btn[aria-pressed='true']{ color:var(--choice); border-color:var(--choice); }
 [data-theme='flux'] .show-as .show-as-btn{ font-family:var(--font-chromeLabel); text-transform:uppercase; letter-spacing:.1em; color:var(--text-mid); }

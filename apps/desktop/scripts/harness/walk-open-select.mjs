@@ -72,7 +72,8 @@ await withHarness(async (app) => {
   const open = async (id, sel) => { await q(`location.hash = '#/page/${id}'`); await waitSoft(`!!document.querySelector('${sel}')`, { label: id, timeout: 8000 }); await sleep(900); };
   const showAs = async (view) => {
     const strip = await point('.show-as');
-    if (strip) { await app.mouseMove(strip.x, strip.y); await waitSoft("document.querySelector('.show-as')?.getAttribute('data-open') === 'true'", { label: 'show-as open', timeout: 2000 }); await sleep(120); }
+    // the strip no longer opens under the pointer (Nick, Dec 4), so there is no opened state to wait for before the press
+    if (strip) { await app.mouseMove(strip.x, strip.y); await sleep(120); }
     return click(`.show-as-btn[data-view="${view}"]`);
   };
 

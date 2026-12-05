@@ -30,6 +30,8 @@
   position:absolute !important; width:1px !important; height:1px !important; min-height:0 !important; margin:-1px !important; padding:0 !important; border:0 !important; overflow:hidden !important; clip-path:inset(50%); white-space:nowrap !important; }
 :root[data-theme] .wz-rail-tip{ position:fixed; z-index:215; transform:translateY(-50%); pointer-events:none; white-space:nowrap; padding:5px 10px; background:var(--desk-ground); color:var(--text-hi);
   border:1px solid var(--ink-border-strong); box-shadow:0 4px 14px rgba(0,0,0,.3); font-family:var(--font-ui); font-size:13px; line-height:1.2; }
+/* the same pop-up under a button of the top row (the Board's view icons, ShowAs.tsx): centred below it, not beside the rail */
+:root[data-theme] .wz-rail-tip[data-below]{ transform:translateX(-50%); }
 
 /* B4 (switching Sections is one document): a Front menu born open from the last Section stands still - no slide, and its handle does not glide into place (reorg/menuCarry.ts) */
 :root[data-theme] .wz-sliver[data-carried] .wz-sliver-panel > .wz-drawer-slide{ animation:none !important; }
