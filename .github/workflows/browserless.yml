@@ -105,6 +105,7 @@ jobs:
             ../server/scripts/harness/alpha-record.mjs \
             scripts/harness/alpha-record-unit.mjs \
             scripts/harness/saved-word-unit.mjs \
+            scripts/harness/board-two-devices.mjs \
             scripts/harness/how-written-unit.mjs \
             scripts/harness/flux-glow-once.mjs \
             scripts/harness/visual-2-board-lettering-unit.mjs \
