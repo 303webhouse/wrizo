@@ -322,6 +322,8 @@ export function SplitBoard({ entry }: { entry: JournalEntry }) {
     const step = undoRef.current.pop();
     if (!step) return;
     const { before, ids, did } = step;
+    // an added card goes to the Trash, with whatever she has written on it since
+    if (did === 'made') { stashDeletedBoxes(id, ids); setSelected(null); bump(); return; }
     const current = storedLive();
     const now = new Map(current.map((b) => [b.id, b]));
     const had = new Set(before.map((b) => b.id));
@@ -335,7 +337,7 @@ export function SplitBoard({ entry }: { entry: JournalEntry }) {
     };
     write([
       ...before.filter((b) => now.has(b.id) || restored.includes(b.id)).map((b) => putBack(now.get(b.id) ?? b, b)),
-      ...current.filter((b) => !had.has(b.id) && !(did === 'made' && ids.includes(b.id))),
+      ...current.filter((b) => !had.has(b.id)),
     ], restored);
     setSelected(null);
   };

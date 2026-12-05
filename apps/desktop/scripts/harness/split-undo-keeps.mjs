@@ -8,6 +8,7 @@
 //   DELETE  D1 the deleted Card comes back with its words · D2 a Card placed since stays
 //   ADD     A1 the added Card goes · A2 a Card placed since stays
 //   TWICE   S1 two moves then two Ctrl+Z take both back, newest first, and a Card placed between them stays
+//   TRASH   (Fable, Dec 5, 3:42 pm) T1 Ctrl+Z takes an added Card off the Board · T2 to the Trash, with the words written on it since · T3 and it comes back
 Object.assign(process.env, { WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
 
@@ -162,6 +163,29 @@ try {
     const x3 = await one('c1');
     ok('S1 two moves then two Ctrl+Z take both back, newest first, and the Card placed between them stays', first && second && (x1.x !== x0.x || x1.y !== x0.y) && (y1.x !== y0.x || y1.y !== y0.y)
       && y2.x === y0.x && y2.y === y0.y && x2.x === x1.x && x2.y === x1.y && x3.x === x0.x && x3.y === x0.y && await stays('su-p5', pin5), { first, second, x0, x1, x2, x3, y0, y1, y2, pin5 });
+
+    // ---- THE ADDED CARD GOES TO THE TRASH: made, closed, opened again and written on, then taken back
+    const editor = "document.querySelector('.board-popup .board-popup-editor')";
+    const twice = async (p) => { await app.mouseMove(p.x, p.y); await click(p, 1); await click(p, 2); await sleep(700); };
+    const write = async (words) => { await ev(`${editor}?.focus(); null`); await app.key('End'); await app.typeKeys(words); await sleep(300); await app.key('Escape'); await sleep(400); await settle(); };
+    const place2 = await empty();
+    if (place2) await twice(place2);
+    await write('Keep me');
+    const first2 = (await stored()).find((b) => b.text === 'Keep me' && !b.gone) ?? null;
+    const again = first2 ? await spot(el(first2.id)) : null;
+    if (again) await twice(again);
+    await write(' and these later words');
+    const WHOLE = 'Keep me and these later words';
+    const full = first2 ? await one(first2.id) : null;
+    ok('T0 a Card is made and closed, then opened again and written on', !!full && !full.gone && full.text === WHOLE, { place2, first2, again, full });
+    await undo();
+    ok('T1 Ctrl+Z takes the added Card off the Board', !!first2 && !(await live(first2.id)) && !(await drawn(first2.id)), await stored());
+    const binned = first2 ? await ev(`window.wrizoTrashedCards().find((t) => t.boardId === 'su-board' && t.box.id === ${J(first2.id)})?.box.text ?? null`) : null;
+    ok('T2 it is in the Trash with all its words', binned === WHOLE, { binned, stored: first2 && await one(first2.id) });
+    const restored = first2 ? await ev(`window.wrizoRestoreDeleted('su-board', ${J(first2.id)})`) : false;
+    await settle();
+    const home = first2 ? await one(first2.id) : null;
+    ok('T3 it comes back from the Trash with its words', restored === true && !!home && !home.gone && home.text === WHOLE, { restored, home });
   });
 } catch (e) {
   ok('HARNESS the run reached its end', false, String((e && e.stack) || e).slice(0, 900));
