@@ -1,9 +1,9 @@
 // THE SHELF'S ICONS NAME THEMSELVES IN MACHINA AND ARBOR TOO (Fable, Dec 5, 12:53 am: "Machina's and Arbor's Shelf icons: yes, the same pop-up there (the browser's own title does not show
 // on keyboard focus)"; Nick, Dec 4: "every icon-only item names itself in a small pop-up on hover and on keyboard focus, and to a screen reader"). Flux's is read by flux-icons-dec4.mjs.
 //   ICONS   [Machina, Arbor] a Shelf row's two acts are icons, reachable, named with the page's title to a screen reader, with no native title
-//   HOVER   ...each name (Add, as these two themes call the act; Trash) comes out under its icon, taking no press, and leaves with the pointer
+//   HOVER   ...each name (File, Trash) comes out under its icon, taking no press, and leaves with the pointer
 //   KEY     ...and with the keyboard's focus on an act
-//   PRESS   ...Add still opens the Add to sheet, and no pop-up is left behind
+//   PRESS   ...File still opens the Add to sheet, and no pop-up is left behind
 // Frames: the Shelf row with its pop-up, each theme. Run (from apps/desktop): node scripts/harness/shelf-popup-dec5.mjs
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
@@ -69,10 +69,10 @@ await withHarness(async (app) => {
       await move(rows[i].cx, rows[i].cy);
       const tip = await ev(TIP);
       if (i === 0) await shot(`${theme}-shelf-hover`);
-      tips.push({ tip: tip && tip.text, ok: named(tip, rows[i], ['Add', 'Trash'][i]) });
+      tips.push({ tip: tip && tip.text, ok: named(tip, rows[i], ['File', 'Trash'][i]) });   // one act, one word in all three themes (Fable, Dec 5, 2:31 am: "Add" reads as making something new)
       await move(683, 600);
     }
-    ok(`HOVER [${label}] Add and Trash come out under their icons, take no press, and leave with the pointer`, tips.length === 2 && tips.every((t) => t.ok) && (await ev(TIP)) === null, tips);
+    ok(`HOVER [${label}] File and Trash come out under their icons, take no press, and leave with the pointer`, tips.length === 2 && tips.every((t) => t.ok) && (await ev(TIP)) === null, tips);
     await ev(`document.querySelector('${ACTS}').focus(); null`);
     await press('Tab', 'Tab', 9);
     const held = await ev("document.activeElement && document.activeElement.hasAttribute('data-unfiled-trash')");
@@ -81,7 +81,7 @@ await withHarness(async (app) => {
     await ev('document.activeElement && document.activeElement.blur(); null');
     if (rows.length) await click(rows[0].cx, rows[0].cy);
     const sheet = await ev("(() => !!document.querySelector('[role=\"dialog\"]'))()");
-    ok(`PRESS [${label}] a press on Add opens the Add to sheet, and no pop-up is left behind`, sheet === true && (await ev(TIP)) === null, { sheet });
+    ok(`PRESS [${label}] a press on File opens the Add to sheet, and no pop-up is left behind`, sheet === true && (await ev(TIP)) === null, { sheet });
     await press('Escape', 'Escape', 27);
   }
 });
