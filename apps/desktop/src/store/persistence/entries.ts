@@ -399,6 +399,11 @@ export function isUnborn(id: string): boolean {
   return unbornSlot != null && unbornSlot.id === id;
 }
 
+// The stored record's own list of cards, for asking "has it been written since I looked?" without copying or reading a card: every write of a Board's cards (a save, a pull, another window) puts a new list there. Compare it, never read it
+export function storedCardsMark(id: string): unknown {
+  return cache.journalEntries.find(e => e.id === id)?.boxes;
+}
+
 export function getJournalEntry(id: string): JournalEntry | null {
   const entry = cache.journalEntries.find(e => e.id === id);
   if (entry) return !entry.deletedAt ? clone(entry) : null;
