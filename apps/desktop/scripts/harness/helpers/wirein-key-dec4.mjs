@@ -31,8 +31,24 @@ export const TAKE = {
   around: { css: 'html :is(.desk-rail, .chrome-top, .desk-frame-strip, .desk-frame-corkboard, .desk-frame-meter, .theme-fx-layer, .flux3-room-ground, .flux3-burst, .flux3-pop, .flux3-leave-x, .flux3-prompt-btn, .flux3-exit-line, .flux3-nudge){ display:none !important; }', read: st('.desk-rail', 'display'), gone: ['none', 'absent'] },
   signal: { css: 'html .flux3-compile{ display:none !important; }', read: st('.flux3-compile', 'display'), gone: ['none', 'absent'] },
   overlays: { css: 'html :is(.flux3-burst, .flux3-pop, .flux3-exit-line, .flux3-nudge, .flux3-leave-x, .flux3-prompt-btn){ display:none !important; }', read: st('.flux3-burst', 'display'), gone: ['none', 'absent'] },
+  // the shadows group, one kind at a time (Fable's -h-: it is the shadows). Each is verified by CARRIES below, which lists what still wears the property
+  noBox: { css: 'html *, html *::before, html *::after{ box-shadow:none !important; }', read: st('.flux-block-caret', 'boxShadow'), gone: ['none', 'absent'] },
+  noBoxButVignette: { css: 'html *, html *::before, html *:not(body)::after{ box-shadow:none !important; }', read: st('.flux-block-caret', 'boxShadow'), gone: ['none', 'absent'] },
+  noTextFilter: { css: 'html *, html *::before, html *::after{ text-shadow:none !important; filter:none !important; backdrop-filter:none !important; }', read: st('.flux-block-caret', 'textShadow'), gone: ['none', 'absent'] },
+  noBlend: { css: 'html *, html *::before, html *::after{ mix-blend-mode:normal !important; }', read: "getComputedStyle(document.body, '::before').mixBlendMode", gone: ['normal'] },
+  noBlendButGrain: { css: 'html *, html *:not(body)::before, html *::after{ mix-blend-mode:normal !important; }', read: "'kept the grain'", gone: ['kept the grain'] },
   allcss: { css: 'html .flux3-corridor{ display:none !important; }', js: "document.documentElement.removeAttribute('data-flux3-jacked'); null", read: "String(document.documentElement.hasAttribute('data-flux3-jacked'))", gone: ['false'] },
 };
+
+// what is drawn right now that carries a shadow, a filter or a blend (the element or its ::before / ::after), with its size on screen
+const CARRIES = `(() => { const out = new Map(); for (const e of document.querySelectorAll('html, body, body *')) { for (const p of [null, '::before', '::after']) {
+  const c = getComputedStyle(e, p); if (p && (c.content === 'none' || c.content === 'normal')) continue; if (c.display === 'none' || c.visibility === 'hidden') continue;
+  if (e.checkVisibility && e !== document.documentElement && !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+  const has = [['box-shadow', c.boxShadow, 'none'], ['text-shadow', c.textShadow, 'none'], ['filter', c.filter, 'none'], ['backdrop-filter', c.backdropFilter, 'none'], ['blend', c.mixBlendMode, 'normal']].filter((x) => x[1] && x[1] !== x[2]).map((x) => x[0]);
+  if (!has.length) continue; const r = e.getBoundingClientRect(); const fixed = p && c.position === 'fixed';
+  const k = e.tagName.toLowerCase() + (typeof e.className === 'string' && e.className ? '.' + e.className.trim().split(/\s+/)[0] : '') + (p || '') + ' ' + has.join('+') + ' ' + (fixed ? innerWidth + 'x' + innerHeight : Math.round(r.width) + 'x' + Math.round(r.height));
+  out.set(k, (out.get(k) || 0) + 1); } }
+  return [...out].map(([k, n]) => (n > 1 ? n + ' of ' : '') + k).slice(0, 16).join(' ; ') || 'nothing'; })()`;
 
 // BARE WIRE IN (Fable, Dec 5, 1:23 am): everything Wire In adds, taken away at once: the corridor, the band mask, the zoom, the dim ink and its clip, the signal blocks, the block cursor, the burst edge and quiet words, and any shadow, filter or blend
 export const BARE = ['corridor', 'band', 'zoom', 'gradient', 'clip', 'signal', 'caret', 'overlays', 'shadows'];
@@ -102,6 +118,7 @@ export async function measure(name, VARIANTS) {
         const wantZoom = v.mode === 'journal';
         if (worn[0] !== ((v.take || []).includes('fluxcss') ? 'none' : (v.theme || 'flux')) || worn[1] !== wantJack || worn[2] !== wantZoom || m.length < 110 || grew < 110) { good = false; console.log(`KEY-BAD ${v.name}: stood ${worn}, ${m.length} keys, grew ${grew}`); }
         (keys[v.name] ||= []).push(m);
+        if (i === 0) console.log(`CARRIES ${v.name}: ${await ev(CARRIES)}`);
         (main[v.name] ||= []).push(mm);
         console.log(`KEY ${v.name} round ${i + 1}: median ${s[Math.floor(s.length / 2)]?.toFixed(1)} ms, p95 ${s[Math.floor(s.length * 0.95)]?.toFixed(1)} | main per key: all ${mm.task.toFixed(1)}, script ${mm.script.toFixed(1)}, style ${mm.style.toFixed(1)}, layout ${mm.layout.toFixed(1)}, rest ${mm.rest.toFixed(1)} | theme ${worn[0]}, jacked ${worn[1]}, zoomed ${worn[2]}, ${live}${reads.length ? ' | ' + reads.join(', ') : ''}`);
       }
