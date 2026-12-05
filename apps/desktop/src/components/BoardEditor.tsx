@@ -87,6 +87,8 @@ import { SheetPopup } from './board/SheetPopup';
 import { BoardLetterWords } from './board/BoardLetters';
 import { dropBlankNotes, newSheet, notesOf, sheetOf, withNotes } from '../store/inkSheet';
 import { useReorgPiece } from '../reorg/themeGate';
+import { isNomad } from '../nomad/flag';
+import { NomadThread } from '../nomad/thread';
 import { boardInkWanted, clearBoardInk } from './ink/boardInkIntent';
 import { INK_DEFAULT_PEN } from '../store/ink';
 import { TypeControl } from './TypeControl';
@@ -1211,6 +1213,9 @@ export function BoardEditor({ id }: { id: string }) {
             {(() => {
               const anchor = (b: Box) => ({ x: (b.x + b.w) * pageWidthPx, y: (b.y + b.h) * pageWidthPx });
               const out: JSX.Element[] = [];
+              // NOMAD (board v2): its own wavering thread is drawn beside today's line, which styles/nomad-board.css leaves unseen; no other theme draws it (nomad/thread.tsx)
+              const nomad = isNomad();
+              const rectOf = (b: Box) => ({ x: b.x * pageWidthPx, y: b.y * pageWidthPx, w: b.w * pageWidthPx, h: b.h * pageWidthPx });
               if (threadArmedFrom != null) {
                 const src = boxes.find(b => b.id === threadArmedFrom);
                 if (src) {
@@ -1227,6 +1232,7 @@ export function BoardEditor({ id }: { id: string }) {
                           style={{ pointerEvents: 'stroke', cursor: 'pointer' }}
                           onClick={() => { setSelectedConnectionId(conn.id); }} />
                         <line x1={from.x} y1={from.y} x2={to.x} y2={to.y} className="board-connection-line" data-selected={selected ? 'true' : 'false'} />
+                        {nomad && <NomadThread from={rectOf(src)} to={rectOf(other)} seed={conn.id} selected={selected} onPick={() => { setSelectedConnectionId(conn.id); }} />}
                       </g>,
                     );
                   });
@@ -1236,6 +1242,7 @@ export function BoardEditor({ id }: { id: string }) {
                 if (a && b) {
                   const p = anchor(a), q = anchor(b);
                   out.push(<line key="flash" x1={p.x} y1={p.y} x2={q.x} y2={q.y} className="board-connection-line" data-selected="false" />);
+                  if (nomad) out.push(<NomadThread key="flash-nomad" from={rectOf(a)} to={rectOf(b)} seed={a.id + b.id} selected={false} />);
                 }
               }
               return out;
