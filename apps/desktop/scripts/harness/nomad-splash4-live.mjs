@@ -12,6 +12,8 @@
 //   H11 another theme, and a device that never asked for Nomad, keep their own front door
 //   H12 over a page the splash draws no doors
 //   H13 signed in, the second door says Open, and pressing it leaves the front door
+//   H14 the doors' words are set in the app's own Figtree
+//   H15 behind the sign-in panel the picture stands on its own ground, by day and by night
 // Run: node scripts/harness/nomad-splash4-live.mjs   (from apps/desktop, dist-web built; a box turn on the box, or the harness job on Actions)
 import { withHarness } from '../runtime-verify.mjs';
 
@@ -20,7 +22,7 @@ process.env.WS_ANON = '1';       // signed out, as a visitor meets her (the doub
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });
-const TOTAL = 13;
+const TOTAL = 15;
 
 const FRONT = `(() => {
   const front = document.querySelector('.wz-arrival .nomad-front'); const art = front && front.querySelector('.wz-nomad-splash');
@@ -183,10 +185,31 @@ await withHarness(async (app) => {
     ok('H13 signed in, the second door says Open, and pressing it leaves the front door', f.doors[1].id === 'open' && f.doors[1].word === 'Open' && f.doors[1].reached && left, JSON.stringify({ door: [f.doors[1].id, f.doors[1].word], left, hash: await ev('location.hash') }));
     process.env.WS_ANON = '1';
   });
+  // H14, H15 (the first screenshots: the doors' words came out in the fallback face, and by day the picture was lost on the home screen's dark ground)
+  await part('H14', async () => {
+    await arrive({});
+    const f = await ev("(async () => { await document.fonts.ready; const t = document.querySelector('.nomad-front .wz-nomad-splash .door text'); return { family: getComputedStyle(t).fontFamily, loaded: [...document.fonts].some((x) => /Figtree Variable/.test(x.family) && x.status === 'loaded') }; })()");
+    ok('H14 the doors\' words are set in the app\'s own Figtree', /^["']?Figtree Variable/.test(f.family) && f.loaded, JSON.stringify(f));
+  });
+
+  await part('H15', async () => {
+    const behind = async (room) => {
+      const f = await arrive({ room });
+      if (f.doors.length < 2) throw new Error('no doors');
+      await press(f.doors[1].x, f.doors[1].y);
+      if (!(await soft("!!document.querySelector('.wz-popout[data-popout=\"signin\"]') && !!document.querySelector('.nomad-behind .wz-nomad-splash')", 8000))) throw new Error('no panel');
+      await sleep(700);
+      return ev("(() => ({ room: document.documentElement.getAttribute('data-nomad-room'), ground: getComputedStyle(document.querySelector('.wz-arrival')).backgroundColor, glow: getComputedStyle(document.querySelector('.wz-arrival .wz-ambient')).display }))()");
+    };
+    const day = await behind('light');
+    const night = await behind('dark');
+    ok('H15 behind the sign-in panel the picture stands on its own ground, by day and by night',
+      day.room === 'light' && day.ground === 'rgb(245, 244, 230)' && day.glow === 'none' && night.room === 'dark' && night.ground === 'rgb(20, 7, 8)' && night.glow === 'none', JSON.stringify({ day, night }));
+  });
   await motion(false);
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.detail ? `  [${c.detail}]` : ''}`);
 const passed = checks.filter((c) => c.pass).length;
-console.log(passed === checks.length && checks.length === TOTAL ? 'NOMAD-SPLASH4-LIVE VERIFY: PASS (13 checks)' : `NOMAD-SPLASH4-LIVE VERIFY: FAIL (${checks.length - passed} of ${checks.length})`);
+console.log(passed === checks.length && checks.length === TOTAL ? 'NOMAD-SPLASH4-LIVE VERIFY: PASS (15 checks)' : `NOMAD-SPLASH4-LIVE VERIFY: FAIL (${checks.length - passed} of ${checks.length})`);
 process.exit(passed === checks.length && checks.length === TOTAL ? 0 : 1);
