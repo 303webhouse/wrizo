@@ -305,7 +305,7 @@ await withHarness(async (app) => {
     await openPage(app, 'ac-1');
     await app.emulateDpr(1, w, h); await sleep(900);
     const lines = await app.evalJs(`[...document.querySelectorAll('[data-sources] .wz-back-asset, [data-sources] .wz-back-boardhead')].map((row) => {
-      const name = row.querySelector('.wz-links-label, .wz-back-boardname'); const n = name.getBoundingClientRect();
+      const name = row.querySelector('.wz-links-label, .wz-back-boardname'); const rg = document.createRange(); rg.selectNodeContents(name); const n = rg.getBoundingClientRect();
       const over = [...row.querySelectorAll('button')].map((b) => b.getBoundingClientRect()).filter((r) => r.width > 2 && Math.min(r.right, n.right) - Math.max(r.left, n.left) > 1 && Math.min(r.bottom, n.bottom) - Math.max(r.top, n.top) > 1).length;
       return { head: row.classList.contains('wz-back-boardhead'), text: name.textContent.trim(), has: name.clientWidth, needs: name.scrollWidth, over };
     })`);
