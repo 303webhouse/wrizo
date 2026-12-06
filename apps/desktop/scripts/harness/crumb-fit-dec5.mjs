@@ -4,10 +4,10 @@
 //
 //   K1  roomy (1366, short names): every crumb stands and none is cut
 //   K2  tight (long names; 1366, 1240, 1100): no crumb that stands shows fewer than four letters
-//   K3  tight: the Section's title and the Project's name are each whole or gone, never cut
+//   K3  tight: the Section's title and the Project's name are each whole or gone, never cut; the Section's count always stands whole
 //   K4  tight: the Project's name is gone only when the Section's title is gone
 //   K5  the Shelf at 1100: no crumb that stands shows fewer than four letters
-//   M1  (mutant, asserted landed) every crumb forced back on: K2 reads red
+//   M1  (mutant, asserted landed) every crumb forced back on: K3 reads red
 //
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/crumb-fit-dec5.mjs
 import fs from 'node:fs';
@@ -86,8 +86,8 @@ await withHarness(async (app) => {
     }
     ok(`K2 ${tag}: long names at 1366, 1240 and 1100: no crumb that stands shows fewer than four letters`,
       WIDTHS.every(([w]) => !!sweep[w] && shown(sweep[w]).every(([, v]) => v.four)), sweep);
-    ok(`K3 ${tag}: long names: the Section's title and the Project's name are each whole or gone`,
-      WIDTHS.every(([w]) => !!sweep[w] && ['part', 'project'].every((k) => !sweep[w][k] || !sweep[w][k].stands || sweep[w][k].whole)), sweep);
+    ok(`K3 ${tag}: long names: the Section's title and the Project's name are each whole or gone, and the count always stands whole`,
+      WIDTHS.every(([w]) => !!sweep[w] && ['part', 'project'].every((k) => !sweep[w][k] || !sweep[w][k].stands || sweep[w][k].whole) && !!sweep[w].count && sweep[w].count.stands && sweep[w].count.whole), sweep);
     ok(`K4 ${tag}: long names: the Project's name is gone only when the Section's title is gone`,
       WIDTHS.every(([w]) => !!sweep[w] && (!sweep[w].project || sweep[w].project.stands || !sweep[w].part || !sweep[w].part.stands)), sweep);
 
@@ -99,13 +99,13 @@ await withHarness(async (app) => {
 
     if (theme === 'plateau') {
       await open(app, theme, 'page/cf-l');
-      await app.emulateDpr(1, 1100, 720); await sleep(900);
-      // the mutant: every crumb forced back on, as before the fit
-      await app.evalJs("(() => { const st = document.createElement('style'); st.textContent = \".reorg-top-names[data-fit] :is([data-top-name], .reorg-top-place, .reorg-top-dot, .reorg-top-tag, .reorg-top-sep){ display:inline-block !important; }\"; document.head.appendChild(st); return true; })()");
-      await sleep(500);
+      // the mutant: the fit frozen at "everything stands", as the row was before it (the attribute is set to 0 and can no longer be written), then the window narrowed
+      await app.evalJs("(() => { const n = document.querySelector('.reorg-top-names'); n.setAttribute('data-fit', '0'); n.setAttribute = () => {}; return true; })()");
+      await app.emulateDpr(1, 1100, 720); await sleep(1200);
       const forced = await app.evalJs(READ);
-      ok('M1 (mutant, LANDED if the Project and the Section\'s title both stand) every crumb forced back on: K2\'s read goes RED',
-        !!forced && !!forced.project && forced.project.stands && !!forced.part && forced.part.stands && !shown(forced).every(([, v]) => v.four), forced);
+      const cutNow = !!forced && !(['part', 'project', 'count'].every((k) => !forced[k] || !forced[k].stands || forced[k].whole));
+      ok('M1 (mutant, LANDED if the fit stays 0 at 1100) the fit frozen at "everything stands": K3\'s read goes RED',
+        !!forced && forced.fit === '0' && cutNow, forced);
     }
   }
 }, { label: 'crumb-fit' });
