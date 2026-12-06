@@ -2,7 +2,7 @@
 //   'pointer'  (the default) it lifts only while her pointer is off the page, showing everything behind her words, and comes back when the pointer returns or she writes;
 //   'goal'     it lifts only at the goal, for a few seconds.
 // The mode is in memory for this session only. The switch that picks it is S3c's (a shared panel). The letters keep their ground-coloured halo while it is lifted (styles/nomad-v1.css).
-// No key listener: "she writes" is the store's own save (nomad/progress.ts calls settle()); the pointer is read by one passive pointermove that touches the page only when the answer changes.
+// No key listener: "she writes" is the store showing new words on her Page (nomad/progress.ts calls settle()); the pointer is read by one passive pointermove that touches the page only when the answer changes.
 export type CalmMode = 'pointer' | 'goal';
 const ATTR = 'data-nomad-lift';
 let mode: CalmMode = 'pointer';
@@ -18,7 +18,8 @@ let held = false;   // a reveal is playing: her pointer does not cut it short
 const end = (): void => { held = false; set(false); };
 export const calmMode = (): CalmMode => mode;
 export function setCalmMode(next: CalmMode): void { mode = next; window.clearTimeout(timer); end(); }
-/** She wrote (a save): the calm comes back at once. */
+export const isLifted = (): boolean => lifted;
+/** She wrote: the calm comes back at once. */
 export function settle(): void { if (lifted) { window.clearTimeout(timer); end(); } }
 /** The calm lifts for a few seconds, in either mode ("Look up", and the goal in 'goal' mode). */
 export function reveal(ms = 3200): void {

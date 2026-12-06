@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react';
-import { subscribe, getJournalEntry, getProject, getStoryPlanByProjectId } from '../store/persistence';
+import { subscribe, getJournalEntry, getProject, getStoryPlanByProjectId, storedCardsMark } from '../store/persistence';
 import { partsOfDoc } from '../reorg/partsSeam';
 import { countGoalWords, goalCount, type WritingGoal } from '../store/writingGoal';
 import { goalSeed, goalState, reached, type GoalState } from './progressMath';
 import { pickFigure, type Figure } from './figures';
-import { settle } from './calm';
+import { isLifted, settle } from './calm';
 import { keepFinished, skyOf, type KeptGoal } from './keep';
 
 // HER PROGRESS, READ AT HER PAUSE (S3b; Fable's brief: "Typing comes first. Nothing Nomad draws (sky, sand, walk) may run on the typing path. Draw on its own layer, sleep while she types").
-// THE TYPING PATH: the app saves as she writes, and the store tells its listeners. Nomad's listener does ONE thing in that call: it stamps the time (and lets the calm settle, nomad/calm.ts). The Page
+// THE TYPING PATH: the app saves as she writes, and the store tells its listeners. Nomad's listener does ONE thing in that call: it stamps the time. (While the calm is lifted, and only then, it also
+// asks just AFTER that call whether her Page's words changed, and lets the calm settle if they did: the store speaks for other records and for a sync's answer too, and those are not her writing.) The Page
 // is read and counted only when about 1.5 s have passed with no save (her pause), by a half-second timer that otherwise does nothing. It reads the SAVED record through the store's own getters, never the
 // editor. At a finished goal, and only then, it has the goal kept (nomad/keep.ts, S4c).
 export const PAUSE_MS = 1500;
@@ -20,7 +21,15 @@ export interface Snapshot { pageId: string; words: number; state: GoalState; goa
 let changedAt = 0;
 let pending = false;
 let listening = false;
-const onChange = (): void => { pending = true; settle(); };
+// her Page as it was last read: its words, and (a Board) the stored list of its Cards, which is a new list at every write of them. Compared, never read.
+let seen: { id: string; text: string; cards: unknown } | null = null;
+function wrote(): boolean {
+  const id = pageIdOf(location.hash);
+  if (!id || !seen || seen.id !== id) return true;
+  const entry = getJournalEntry(id);
+  return !entry || (entry.text ?? '') !== seen.text || storedCardsMark(id) !== seen.cards;
+}
+const onChange = (): void => { pending = true; if (isLifted()) window.setTimeout(() => { if (isLifted() && wrote()) settle(); }, 0); };
 function listen(): void {
   if (listening) return;
   listening = true;
@@ -34,6 +43,7 @@ function readNow(pageId: string, goal: WritingGoal | null): Omit<Snapshot, 'mome
   const entry = getJournalEntry(pageId);
   if (!entry) return null;
   const text = entry.text ?? '';
+  seen = { id: pageId, text, cards: storedCardsMark(pageId) };
   const words = countGoalWords(text);
   const state = goalState({ count: goal ? goalCount(text, goal) : words, goal: goal ? goal.n : null, words });
   // the figure is chosen from HER words: the Section's name, then its Plan rows, then the title, then her most-used words (nomad/figures.ts)
