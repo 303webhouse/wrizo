@@ -571,8 +571,7 @@ await mutant('first run ignores the account (flag only)',
   { 'store/firstRun.ts': swap('  if (accountHasWork()) { setFirstRunComplete(true); return false; }\n', '') },
   (o) => partD(o), (r) => r.hasEntry !== false);
 await mutant('register resets the flag over her writing again',
-  { 'store/firstRun.ts': swap('  if (current && accountHasWork()) return;
-', '') },
+  { 'store/firstRun.ts': swap('  if (current && accountHasWork()) return;\n', '') },
   (o) => partD(o), (r) => r.registerOverWork !== false || r.registerOverWorkFlag !== '1');
 await mutant('register no longer resets the flag',
   { 'store/firstRun.ts': swap('  justRegisteredFor = userId;\n  setFirstRunComplete(false);', '  justRegisteredFor = userId;') },

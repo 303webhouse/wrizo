@@ -84,7 +84,7 @@ await scenario('R1/R2', async ({ S, boot, writeDoor, chooseArbor, type, home, cr
   await chooseArbor();
   await type(words(99) + ' last ');
   const wrote = await S();
-  ok('R1 signed out, her 100 words open the menus and the first run is done', !wrote.banner && wrote.veil === 0 && wrote.done === '1' && wrote.stored.includes('w99 last'), J({ ...wrote, stored: wrote.stored.length }));
+  ok('R1 signed out, her 100 words open the menus and the first run is done', !wrote.banner && wrote.veil === 0 && wrote.done === '1' && /w99 last/.test(wrote.page), J({ ...wrote, stored: wrote.stored.length }));
   await home();
   await createAccount();
   const landed = await S();
