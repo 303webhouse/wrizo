@@ -20,7 +20,7 @@ const THEMES = [
   { key: 'plateau', name: 'Arbor', dim: 'rgba(10, 5, 3, 0.72)', door: '.arbor2-front-doors .arbor2-door.wz-arrival-signin', query: '', rooms: { attr: 'data-arbor2-room', night: 'night', day: 'day', clock: 'arbor2Clock' } },
   { key: 'flux', name: 'Flux', dim: 'rgba(2, 12, 16, 0.74)', door: '.wz-flux5 [data-flux-door=login]', query: '', rooms: null },
   { key: 'machina', name: 'Machina', dim: 'rgba(0, 0, 0, 0)', door: 'button.wz-arrival-signin', query: '', rooms: { attr: 'data-machina2-room', night: 'dark', day: 'light', clock: 'machina2Clock' } },
-  { key: 'nomad', name: 'Nomad', dim: 'rgba(8, 4, 0, 0.55)', door: 'button.wz-arrival-signin, .nomad-front [data-door=signin]', query: '?nomad=1', rooms: { attr: 'data-nomad-room', night: 'dark', day: 'light', pick: true } },
+  { key: 'nomad', name: 'Nomad', dim: 'rgba(8, 4, 0, 0.55)', door: 'button.wz-arrival-signin, .nomad-front [data-nomad-door=signin] button.hit', query: '?nomad=1', rooms: { attr: 'data-nomad-room', night: 'dark', day: 'light', pick: true } },
 ];
 
 const REACH = (sel) => `(() => { const b = [...document.querySelectorAll(${J(sel)})].find((e) => e.getBoundingClientRect().width > 0); if (!b) return null; const r = b.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; const t = document.elementFromPoint(x, y); return t && (t === b || b.contains(t)) ? { x: Math.round(x), y: Math.round(y) } : null; })()`;

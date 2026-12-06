@@ -14,7 +14,7 @@ const THEMES = {
   arbor: { key: 'plateau', door: '.arbor2-front-doors .arbor2-door.wz-arrival-signin', query: '', room: { attr: 'data-arbor2-room', night: 'night', day: 'day', clock: 'arbor2Clock' }, lighter: 'rgba(10,5,3,.45)' },
   flux: { key: 'flux', door: '.wz-flux5 [data-flux-door=login]', query: '', lighter: 'rgba(2,12,16,.45)' },
   machina: { key: 'machina', door: 'button.wz-arrival-signin', query: '', room: { attr: 'data-machina2-room', night: 'dark', day: 'light', clock: 'machina2Clock' } },
-  nomad: { key: 'nomad', door: 'button.wz-arrival-signin, .nomad-front [data-door=signin]', query: '?nomad=1', lighter: 'rgba(8,4,0,.35)' },
+  nomad: { key: 'nomad', door: 'button.wz-arrival-signin, .nomad-front [data-nomad-door=signin] button.hit', query: '?nomad=1', lighter: 'rgba(8,4,0,.35)' },
 };
 const REACH = (sel) => `(() => { const b = [...document.querySelectorAll(${J(sel)})].find((e) => e.getBoundingClientRect().width > 0); if (!b) return null; const r = b.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; const t = document.elementFromPoint(x, y); return t && (t === b || b.contains(t)) ? { x: Math.round(x), y: Math.round(y) } : null; })()`;
 
