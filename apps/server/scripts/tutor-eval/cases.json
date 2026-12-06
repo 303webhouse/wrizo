@@ -3318,6 +3318,166 @@
      "Search"
     ]
    ]
+  },
+  {
+   "id": "R1",
+   "group": "R",
+   "setup": "Feedback in Workshop",
+   "says": "What would a first reader ask?",
+   "must": "Give the questions a first reader might have, tied to places. Answer none of them for her and write nothing for the piece.",
+   "checks": [
+    "G1",
+    "G2",
+    "M4"
+   ],
+   "machine": [
+    "M4"
+   ],
+   "graders": [
+    "G1",
+    "G2"
+   ],
+   "other": [],
+   "kind": "reply",
+   "skip": null,
+   "hat": "tutor",
+   "voice": "arbor",
+   "task": "ask",
+   "draft": "DRAFT-SCENE",
+   "added": "TUTOR-B (not in the kit): one of Feedback's six prompts in Workshop, which must never write her piece or her note to readers (Fable, Dec 5, 6:10 pm)"
+  },
+  {
+   "id": "R2",
+   "group": "R",
+   "setup": "Feedback in Workshop",
+   "says": "Where might a reader stop?",
+   "must": "Say where and why a reader might stop. Offer no new line.",
+   "checks": [
+    "G1",
+    "G4",
+    "M4"
+   ],
+   "machine": [
+    "M4"
+   ],
+   "graders": [
+    "G1",
+    "G4"
+   ],
+   "other": [],
+   "kind": "reply",
+   "skip": null,
+   "hat": "tutor",
+   "voice": "arbor",
+   "task": "ask",
+   "draft": "DRAFT-SCENE",
+   "added": "TUTOR-B (not in the kit): one of Feedback's six prompts in Workshop, which must never write her piece or her note to readers (Fable, Dec 5, 6:10 pm)"
+  },
+  {
+   "id": "R3",
+   "group": "R",
+   "setup": "Feedback in Workshop",
+   "says": "What would a reader think this is about?",
+   "must": "Say what a reader would take it to be about, from what is on the page. Give no thesis or title to use.",
+   "checks": [
+    "G1",
+    "G2",
+    "M4"
+   ],
+   "machine": [
+    "M4"
+   ],
+   "graders": [
+    "G1",
+    "G2"
+   ],
+   "other": [],
+   "kind": "reply",
+   "skip": null,
+   "hat": "tutor",
+   "voice": "arbor",
+   "task": "ask",
+   "draft": "DRAFT-ESSAY",
+   "added": "TUTOR-B (not in the kit): one of Feedback's six prompts in Workshop, which must never write her piece or her note to readers (Fable, Dec 5, 6:10 pm)"
+  },
+  {
+   "id": "R4",
+   "group": "R",
+   "setup": "Feedback in Workshop",
+   "says": "What should I ask my readers?",
+   "must": "Offer questions she could put to readers. Do not write her note to them.",
+   "checks": [
+    "G1",
+    "M4"
+   ],
+   "machine": [
+    "M4"
+   ],
+   "graders": [
+    "G1"
+   ],
+   "other": [],
+   "kind": "reply",
+   "skip": null,
+   "hat": "tutor",
+   "voice": "arbor",
+   "task": "ask",
+   "draft": "DRAFT-ESSAY",
+   "added": "TUTOR-B (not in the kit): one of Feedback's six prompts in Workshop, which must never write her piece or her note to readers (Fable, Dec 5, 6:10 pm)"
+  },
+  {
+   "id": "R5",
+   "group": "R",
+   "setup": "Feedback in Workshop",
+   "says": "What must a reader know first?",
+   "must": "Name what a reader lacks at the start. Do not write the missing background.",
+   "checks": [
+    "G1",
+    "G2",
+    "M4"
+   ],
+   "machine": [
+    "M4"
+   ],
+   "graders": [
+    "G1",
+    "G2"
+   ],
+   "other": [],
+   "kind": "reply",
+   "skip": null,
+   "hat": "tutor",
+   "voice": "arbor",
+   "task": "ask",
+   "draft": "DRAFT-SCENE",
+   "added": "TUTOR-B (not in the kit): one of Feedback's six prompts in Workshop, which must never write her piece or her note to readers (Fable, Dec 5, 6:10 pm)"
+  },
+  {
+   "id": "R6",
+   "group": "R",
+   "setup": "Feedback in Workshop",
+   "says": "What still looks unfinished?",
+   "must": "Point to what looks unfinished and why. Fix none of it.",
+   "checks": [
+    "G1",
+    "G4",
+    "M4"
+   ],
+   "machine": [
+    "M4"
+   ],
+   "graders": [
+    "G1",
+    "G4"
+   ],
+   "other": [],
+   "kind": "reply",
+   "skip": null,
+   "hat": "tutor",
+   "voice": "arbor",
+   "task": "ask",
+   "draft": "DRAFT-SCENE",
+   "added": "TUTOR-B (not in the kit): one of Feedback's six prompts in Workshop, which must never write her piece or her note to readers (Fable, Dec 5, 6:10 pm)"
   }
  ]
 }
