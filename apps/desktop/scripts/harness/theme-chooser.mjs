@@ -47,7 +47,8 @@ async function run(anon) {
       if (process.env.CHOOSER_PRINT === '1') console.log(`SHOT ${name} ${(await app.cdp('Page.captureScreenshot', { format: 'jpeg', quality: 50 })).data}`);
     };
     // the front door's Write: Arbor's and Machina's say Write; Flux's own front says Compose (a real press, as flux-live-successors.mjs)
-    const WRITE_BTN = "[...document.querySelectorAll('button')].find((b) => /^write/i.test((b.getAttribute('aria-label') || b.textContent || '').trim()) && !b.disabled)";
+    // PARKED (was, Dec 6: the door reads Start Writing / Resume Writing since L57, polish/door-words; the old word "Write" no longer starts the door's text): const WRITE_BTN = "[...document.querySelectorAll('button')].find((b) => /^write/i.test((b.getAttribute('aria-label') || b.textContent || '').trim()) && !b.disabled)";
+    const WRITE_BTN = "[...document.querySelectorAll('button')].find((b) => /^(start writing|write)/i.test((b.getAttribute('aria-label') || b.textContent || '').trim()) && !b.disabled)";
     const FLUX_DOOR = "document.querySelector('[data-flux-door=compose]:not([data-wait])')";
     const door = async () => {
       await soft(`!!(${FLUX_DOOR}) || !!(${WRITE_BTN})`, 25000);

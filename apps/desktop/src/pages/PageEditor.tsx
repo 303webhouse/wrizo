@@ -4,6 +4,8 @@ import { pointOnRange, wordsSelectedIn } from './pageMenu';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { flushNow, getDrawer, getJournalEntry, getProject, saveJournalEntry, patchJournalEntry, getBoardsConnecting, inJournalView, getOrCreatePlanBoard } from '../store/persistence';
 import { setPageDress } from '../store/pageDress';
+import { setVisitGoal } from '../store/writingGoal';
+import { INTAKE_GATE } from '../store/intakeGate';
 import { pageTypeStyle, ensureFaceLoaded } from '../store/fontRoster';
 import { PAGE_SIZE_DEFAULT, PAGE_PT_FALLBACK } from '../store/fontSize';
 import { describePageHome } from '../store/pageHome';
@@ -428,6 +430,13 @@ function PageEditorView({ id }: { id: string }) {
   const firstRunGateRequested = useRef(
     !!(location.state as { firstRunGate?: boolean } | null)?.firstRunGate && !getFirstRunComplete(),
   );
+  // THE VISIT'S GOAL (piece E, behind ?intake=1): a Page a signed-in Start Writing opened carries a goal of 250 words for as long as it is open, held in memory and never saved
+  const visitGoalRequested = useRef(INTAKE_GATE && !!(location.state as { visitGoal?: boolean } | null)?.visitGoal);
+  useEffect(() => {
+    if (!visitGoalRequested.current) return undefined;
+    setVisitGoal({ n: 250, unit: 'words' });
+    return () => setVisitGoal(null);
+  }, []);
   const [gateUnlocked, setGateUnlocked] = useState(false);
   // ITEM 122 — recompute on `selectionchange`, which is the ONLY event that
   // fires for every way a caret can move: typing, clicking, arrow keys, and the
@@ -1586,7 +1595,7 @@ function PageEditorView({ id }: { id: string }) {
           // keeps today's drawer.
           sliver={mode === 'journal' && reorgTop ? undefined : <FirstRunVeil active={gateActive}><Sliver content={sliverContent} goalText={text} hasMilestones={!!milestones && milestones.beats.length > 0} front={reorgTop ? { entry, host: partsHost, publishing } : undefined} /></FirstRunVeil>}
           // The Tutor is absent while the first-run gate holds (first run stays pure), not veiled-but-mounted: the veil's filter:blur would make a new containing block and break the Tutor's two absolute anchors (they need .desk-frame-stage). Otherwise the right hand mounts from first paint, unborn pages included, as BoardEditor, ScriptEditor and JournalEntry do; `entry` already carries the minted per-surface id (UnbornProvider registers it before children render), and Tutor.send() refuses on an unborn surface. [PageEditor §34]
-          tutor={gateActive ? undefined : <Tutor entry={entry} project={project} pageText={text} pageKind="prose" mode={mode} selectionText={draftSelection} />}
+          tutor={gateActive ? undefined : <Tutor entry={entry} project={project} pageText={text} pageKind="prose" mode={mode} selectionText={draftSelection} workshop={workshop !== 'off' && !publishing} />}
           // HB1 S3 — the SAME progress-fraction seam GoalGlow already
           // defines (FirstRunGate.tsx's FirstRunGlow mirrors its rendering
           // contract exactly), fed the gate's own word fraction instead of

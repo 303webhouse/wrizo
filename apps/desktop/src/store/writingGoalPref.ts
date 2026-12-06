@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { getPref, prefsHeardServer, setPref, subscribePrefs } from '../reorg/prefsSaved';
 import { onRailReset } from '../reorg/railSavedKey';
-import { DEFAULT_GOAL_LINES, setWritingGoal, useWritingGoal, type GoalUnit, type WritingGoal } from './writingGoal';
+import { DEFAULT_GOAL_LINES, setWritingGoal, useSavedWritingGoal, type GoalUnit, type WritingGoal } from './writingGoal';
 
 // THE WRITING GOAL, SAVED TO THE ACCOUNT (Fable, Nov 20, 5:15 pm: "the writing GOAL (n and unit) lives only in the device key wrizo-writing-goal-lines ... put the goal on the account
 // the same way, a switchless fact in users.prefs with field stamps, not a new column"; Nick's SAVED DATA ruling, Nov 19). The sibling of store/writingPref.ts, for the one writing
@@ -71,7 +71,7 @@ export function observeGoal(goal: WritingGoal | null): void {
 
 /** Mounted once, where the app mounts (App.tsx): the goal's account mirror. Renders nothing. */
 export function useWritingGoalMirror(): void {
-  const goal = useWritingGoal();
+  const goal = useSavedWritingGoal();   // her saved goal, never the visit's (the 250 words of a signed-in Start Writing): only her own act reaches the account
   useEffect(() => { observeGoal(goal); }, [goal]);
 }
 

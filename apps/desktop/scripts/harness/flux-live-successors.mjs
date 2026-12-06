@@ -408,6 +408,9 @@ await withHarness(async (app) => {
   });
   await section(['SL-POPOUT'], async () => {
     process.env.WS_ANON = '1';
+    // TRUST piece D (Dec 5): this section is a device that never signed in. A device that signed in earlier and then finds no session is LOCKED on the sign-in form (its session ended; nothing is removed),
+    // so the earlier sections' marks (who held the device, when it last synced) are forgotten first. Not run by the lines above; added.
+    await ev("localStorage.removeItem('wz.owner'); localStorage.removeItem('writer-studio-last-sync'); null");
     await ev("history.replaceState(null, '', '/#/'); null");
     await app.reload();
     const live = await soft("!!document.querySelector('[data-flux-door=login]:not([data-wait])')", 25000);

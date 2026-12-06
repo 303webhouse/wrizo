@@ -190,6 +190,10 @@
   --wz-hint:#817a70; --wz-ui:var(--font-ui); --wz-text:var(--font-prose);
 }
 
+/* TRUST piece D - THE QUESTION ABOUT WORDS WRITTEN SIGNED OUT (components/KeptWordsAsk.tsx): the same overlay as the sheet above, one step higher than the first-open chooser (z 200), because it takes the keys while it is up
+   and must be the thing she can reach: under the chooser it could not be pressed, and its key trap would have taken the chooser's keys. */
+.wz-kept-sheet { z-index: 210; }
+
 /* B10.1 - THE STALE-CLIENT BANNER. A fixed overlay in a portal OUTSIDE #root (the root is made inert while it shows), so it displaces
    nothing and is the one reachable control. Outside .wz-home like the logout sheet, so the palette tokens are set here. */
 .wz-stale-banner {
@@ -480,4 +484,10 @@
 body[data-link-drag='true'], body[data-link-drag='true'] *{ cursor:grabbing !important; }
 
 .board-connect-overlay{ position:fixed; inset:0; width:100%; height:100%; z-index:9300; pointer-events:none; overflow:visible; }
-
+/* THE CRUMBS WHEN THE ROW IS TIGHT (POLISH, Dec 5; Fable, 7:11 pm): TopRail.tsx tries data-fit 0, 1, 2 on the nav and keeps the first at which nothing is cut. 1: the last crumb goes whole (a Page's Section title with its dot and tag, a Board's place);
+   2: the Project's name goes whole as well. The count ("Section 1 of 3"), the door to the Sections list, stays. A crumb that stands keeps four letters and the ellipsis at least. */
+:root[data-theme] .reorg-top-names[data-fit='1'] :is([data-top-name='part'], .reorg-top-place, .reorg-top-part .reorg-top-dot, .reorg-top-part .reorg-top-tag, .reorg-top-board + .reorg-top-sep),
+:root[data-theme] .reorg-top-names[data-fit='2'] :is([data-top-name='part'], .reorg-top-place, .reorg-top-part .reorg-top-dot, .reorg-top-part .reorg-top-tag, .reorg-top-board + .reorg-top-sep, [data-top-name='project'], [data-top-name='project'] + .reorg-top-sep){ display:none; }
+:root[data-theme] .reorg-top-names .reorg-top-name{ min-width:5.4em; }
+/* with the Section's title gone the count stands whole and the Doc's name is what gives */
+:root[data-theme] .reorg-top-names:is([data-fit='1'], [data-fit='2']) .reorg-top-part{ flex:none; overflow:visible; }

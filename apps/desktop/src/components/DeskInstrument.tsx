@@ -24,6 +24,7 @@ import { FluxFoot, FluxFootPlus } from '../flux3/FluxFoot';   // Nick, Dec 2: th
 import { FluxBurstEdge } from '../flux3/FluxBurstEdge';
 import { FluxCheckpointPop } from '../flux3/FluxCheckpointPop';
 import { useJacked } from '../flux3/jackIn';
+import { useVisitGoalOn } from '../store/writingGoal';
 
 // the progress instrument's framed home: bar and rhizome share the rhizome's lane under the page, and the goal flare fires there on the same `celebrating` transition, for both styles [DeskInstrument §1]
 export function DeskInstrument({ unitCount, text, seedKey, paperRef, glitch = false }: {
@@ -45,6 +46,8 @@ export function DeskInstrument({ unitCount, text, seedKey, paperRef, glitch = fa
   const runWanted = useFlourish('machina');
   const runQuiet = settings.instrumentsOn && laneTheme === 'machina' && !runWanted;
   const runOn = useRunStripActive(text);
+  // a Page opened by a signed-in Start Writing carries a goal of its own for the visit (store/writingGoal.ts setVisitGoal): its lane is the plain row, "{n} of 250 words"
+  const visitGoal = useVisitGoalOn();
   // DISTRACTION FREE (the flourish spec §7.2, §7.3): no meter, flourish, reward or notice - one still count line. Flux's page frame (still readouts) and room
   // ground stay mounted; what they do while it is on is theirs
   const quiet = useDistractionFree();
@@ -72,7 +75,7 @@ export function DeskInstrument({ unitCount, text, seedKey, paperRef, glitch = fa
       {FLUX3 && glitch && <FluxDoc paperRef={paperRef} entryId={seedKey} />}
       {glitch && <FluxBurstEdge unitCount={unitCount} />}   {/* Wire In's own: self-gated on Flux and a running Wire In, no flag */}
       {glitch && <FluxCheckpointPop unitCount={unitCount} />}   {/* likewise: the CHECKPOINT letters and the pop */}
-      {plain || runQuiet ? <PlainTracker text={text} end={plus} /> : <DeskGoalLane unitCount={unitCount} entryId={seedKey} runShown={glitch && runOn} foot={!!footId} />}
+      {plain || runQuiet || visitGoal ? <PlainTracker text={text} end={plus} /> : <DeskGoalLane unitCount={unitCount} entryId={seedKey} runShown={glitch && runOn} foot={!!footId} />}
       {glitch && <ModeNotice />}   {/* writing pages only, as the meters are */}
     </>
   );

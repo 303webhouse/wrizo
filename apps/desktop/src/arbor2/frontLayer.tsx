@@ -173,8 +173,8 @@ function Tagline({ now }: { now: number }) {
   );
 }
 
-// Nick's drawings (box and word; public/brand/arbor2/hand/, never redrawn), one per door and state: `hand` names the file the stylesheet masks with
-type Door = { word: string; hand: 'write' | 'signin' | 'open'; cls: string; disabled: boolean; onClick: () => void };
+// The doors' words are typed, in Alegreya Sans, until Nick writes "Start Writing" and "Resume Writing" by hand (Nick, Dec 5; piece B). His old drawings (box and word, public/brand/arbor2/hand/) are kept, unused.
+type Door = { word: string; cls: string; disabled: boolean; onClick: () => void };
 
 // ---- THE DOORS ----
 // (the Nick walk, Nov 8, Fable's ruling A3: signed in, the doors are Write + Open - main's pair - not r19's Write alone; `authed` null = not
@@ -196,18 +196,17 @@ function Doors({ mode, now, authed, ready, landing, onWrite, onLogin, onCreate, 
     return () => { armed.current = false; ts.forEach((x) => window.clearTimeout(x)); window.removeEventListener('keydown', act, true); window.removeEventListener('pointerdown', act, true); };
   }, [mode, phase === 'wait']);   // eslint-disable-line react-hooks/exhaustive-deps
   const doors: Door[] = [
-    { word: 'Write', hand: 'write', cls: 'wz-arrival-write', disabled: mode === 'splash' || !ready || landing, onClick: onWrite },
-    ...(authed === true ? [{ word: 'Open', hand: 'open' as const, cls: 'wz-arrival-open', disabled: mode === 'splash' || !ready || landing, onClick: onOpen }]
-      : authed === false ? [{ word: 'Sign in', hand: 'signin' as const, cls: 'wz-arrival-signin', disabled: mode === 'splash' || !ready, onClick: onLogin }] : []),
+    { word: t('authDoorStart'), cls: 'wz-arrival-write', disabled: mode === 'splash' || !ready || landing, onClick: onWrite },
+    ...(authed === true ? [{ word: t('authDoorResume'), cls: 'wz-arrival-open', disabled: mode === 'splash' || !ready || landing, onClick: onOpen }]
+      : authed === false ? [{ word: t('authDoorResume'), cls: 'wz-arrival-signin', disabled: mode === 'splash' || !ready, onClick: onLogin }] : []),
   ];
   return (
     <div className="arbor2-front-doors" data-phase={phase} data-pulse={pulse} data-mode={mode} data-reduced={seq.reduced ? 'true' : undefined}>
       {doors.map((d, i) => (
-        <button key={d.word} type="button" className={`arbor2-door ${d.cls}`} data-door={DOORS[i].id} disabled={d.disabled} tabIndex={mode === 'splash' ? -1 : undefined} onClick={d.onClick}
+        <button key={d.cls} type="button" className={`arbor2-door ${d.cls}`} data-door={DOORS[i].id} disabled={d.disabled} tabIndex={mode === 'splash' ? -1 : undefined} onClick={d.onClick}
           style={{ ...place(DOORS[i]), ['--arbor2-door-i' as string]: String(i) } as CSSProperties}>
           {/* keyed by the pulse, so each nudge plays once from a fresh element */}
-          <span key={pulse} className="arbor2-door-hand" data-hand={d.hand} aria-hidden="true" />
-          <span className="arbor2-door-word">{d.word}</span>
+          <span key={pulse} className="arbor2-door-hand"><span className="arbor2-door-word">{d.word}</span></span>
         </button>
       ))}
       {/* §2: signed out only, under the second door; it opens the sign-in pop-out on its create-an-account face (nothing new for sign-up) */}

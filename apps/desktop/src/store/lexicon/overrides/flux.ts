@@ -235,6 +235,9 @@ export const FLUX_OVERRIDES = {
     graftKnobTip: 'Drag to connect',
     boardFitToText: 'Auto-fit',
     graftPairedPage: 'Doc',
+    // THE ONE QUESTION (TRUST piece D): a page is a doc in Flux
+    keptWordsOne: '1 doc was written on this device while signed out ({when}).',
+    keptWordsMany: '{n} docs were written on this device while signed out ({when}).',
     // THE SIGN-IN POP-OUT: Flux's own words (the node's tag, and LOG IN for the sign-in door and the panel's button; the capitals and the brackets are the stylesheet's)
     authSignIn: 'Log in',
     cascadeSettingsSignOut: 'Log out',   // the sheet (S5): the sign-in form's button and the settings row say Log in / Log out in Flux

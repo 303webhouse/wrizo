@@ -190,7 +190,7 @@ export type DeskTermId =
   | 'reorgSprintLocked' | 'reorgSprintAnother' | 'reorgSprintEmpty' | 'reorgSprintTravels' | 'reorgSprintUse'
   | 'reorgPlanEmpty' | 'reorgPlanRename' | 'reorgPlanUp' | 'reorgPlanDown' | 'reorgPlanIndent' | 'reorgPlanOutdent' | 'reorgRowGrip' | 'reorgRowGripPlan' | 'reorgRowMoved' | 'reorgRowLevel' | 'reorgPlanRemove' | 'reorgPlanAdd'
   // THE FEEDBACK LENS FRAME (reorg/backMenu/feedbackLenses.ts; Nick's F2 and F3): lens names, the composer's "Ask Your Own", and the approved prompts that are not already a Draft ask
-  | 'reorgLensLabel' | 'reorgLensStructure' | 'reorgLensTone' | 'reorgLensConsistency' | 'reorgLensUsage' | 'reorgLensPunctuation' | 'reorgLensCitations' | 'reorgLensAskOwn' | 'reorgLenStructure1' | 'reorgLenStructure2' | 'reorgLenStructure3' | 'reorgLenTone1' | 'reorgLenTone2' | 'reorgLenTone3' | 'reorgLenConsistency1' | 'reorgLenConsistency2' | 'reorgLenConsistency3' | 'reorgLenUsage1' | 'reorgLenUsage2' | 'reorgLenUsage3' | 'reorgLenPunctuation1' | 'reorgLenPunctuation2' | 'reorgLenPunctuation3' | 'reorgLenCitations1' | 'reorgLenCitations2' | 'reorgLenCitations3' | 'reorgLensAskPlaceholder'
+  | 'reorgLensLabel' | 'reorgLensStructure' | 'reorgLensTone' | 'reorgLensConsistency' | 'reorgLensUsage' | 'reorgLensPunctuation' | 'reorgLensCitations' | 'reorgLensAskOwn' | 'reorgLenStructure1' | 'reorgLenStructure2' | 'reorgLenStructure3' | 'reorgLenTone1' | 'reorgLenTone2' | 'reorgLenTone3' | 'reorgLensReader' | 'reorgLensSending' | 'reorgLenReader1' | 'reorgLenReader2' | 'reorgLenReader3' | 'reorgLenSending1' | 'reorgLenSending2' | 'reorgLenSending3' | 'reorgLenConsistency1' | 'reorgLenConsistency2' | 'reorgLenConsistency3' | 'reorgLenUsage1' | 'reorgLenUsage2' | 'reorgLenUsage3' | 'reorgLenPunctuation1' | 'reorgLenPunctuation2' | 'reorgLenPunctuation3' | 'reorgLenCitations1' | 'reorgLenCitations2' | 'reorgLenCitations3' | 'reorgLensAskPlaceholder'
   | 'reorgAssetsOwnBoard' | 'reorgAssetsOpenBoard' | 'reorgAssetsLinkedDirectly'
   // AN ASSET ONTO A PART (reorg plan 5.2, reorg/assetConnect.ts): the drag's lines and the keyboard path's "→ Part"
   | 'reorgToPart' | 'reorgToPartAria' | 'reorgToPartMenu' | 'reorgConnectedLine' | 'reorgAlreadyConnected' | 'reorgConnectRefused'
@@ -733,6 +733,8 @@ export type DeskTermId =
   // THE SIGN-IN POP-OUT (the Wrizors' spec, Nov 18): the words of the panel that opens over the splash for sign-in and sign-up, moved here from Arrival.tsx unchanged; `authSignIn` is the splash door's word and the panel's button (Arbor "Sign in", Flux "Log in", Machina "Sign in"), `authPanelTag` is
   // Flux's node tag (empty elsewhere), and the two adult lines are the 18+ tick on the create-account face (nothing is stored)
   | 'authWelcomeBack' | 'authSignIn' | 'authSigningIn' | 'authNewHere' | 'authBack' | 'authPanelTag'
+  // THE INTAKE'S TWO DOORS (piece B; Nick, Dec 5): Arbor and Machina's front doors; Flux's drawn doors take the same two rows (FIX), Nomad's wait for a drawing
+  | 'authDoorStart' | 'authDoorResume'
   | 'authDoorWrite' | 'authDoorOpen' | 'authDoorCreate' | 'authEmailPlaceholder' | 'authPasswordPlaceholder' | 'authSignInFailed'
   | 'authCreateHeading' | 'authCreateSub' | 'authNamePlaceholder' | 'authNewPasswordPlaceholder' | 'authCreateSubmit' | 'authCreateFailed'
   | 'authAdultConfirm' | 'authAdultRequired'
@@ -741,6 +743,8 @@ export type DeskTermId =
   | 'authResetHeading' | 'authResetPlaceholder' | 'authResetAgainPlaceholder' | 'authResetSubmit' | 'authResetShort' | 'authResetMismatch' | 'authResetInvalid' | 'authResetFailed' | 'authResetDone'
   // TRUST T4: the consent line under the create-account form, and the privacy and terms links in Settings (and who to write to inside the 14 days)
   | 'authConsentLead' | 'authConsentTerms' | 'authConsentAnd' | 'authConsentPrivacy'
+  // TRUST piece D: the one question about words written signed out (components/KeptWordsAsk.tsx), and the line when a browser has no room to set another writer's words aside
+  | 'keptWordsOne' | 'keptWordsMany' | 'keptWordsStays' | 'keptWordsAdd' | 'keptWordsNotMine' | 'keptWordsNoRoom' | 'authNoRoom'
   | 'settingsPrivacy' | 'settingsTerms' | 'settingsDeleteWriteTo'
   // TRUST Q5: the Alpha record's one-time card, and its switch in Settings
   | 'alphaCardAsk' | 'alphaCardYes' | 'alphaCardNo' | 'alphaCardFailed' | 'settingsShareDoors' | 'settingsShareDoorsNote'
@@ -1092,6 +1096,7 @@ export type DeskTermId =
   | 'mobileNoResults'
   | 'mobileNotKept'
   | 'mobileSignIn'
+  | 'mobileNewHere'
   | 'mobileDocNoBoard'
   | 'mobileLeaveUnfiled'
   | 'mobileDoc'

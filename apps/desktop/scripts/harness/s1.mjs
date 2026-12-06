@@ -2,6 +2,7 @@
 // scenario (per AGENTS.md "Harness scenarios persist").
 // Run: node apps/desktop/scripts/harness/s1.mjs   (from apps/desktop, with
 // dist-web freshly built via `pnpm run build:web`).
+// PIECE B (POLISH, Dec 5): the front doors read "Start Writing" and "Resume Writing" (were "Write" and "Open"/"Sign in"); the clicks below name the new words. The old words:  `app.click('Open')`.
 import { withHarness } from '../runtime-verify.mjs';
 import { readFileSync } from 'node:fs';
 
@@ -480,7 +481,7 @@ if (process.env.HARNESS_PARKED === '1') {
     // it (Open, F2), not via an unprompted glance.
     await app.goto('/');
     await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'Arrival, resume check (PARKED)' });
-    await app.click('Open');
+    await app.click('Resume Writing');
     await app.waitFor("!!document.querySelector('.script-el-active')", { label: 'Open resumes the script page (PARKED)', timeout: 4000 });
     pok('PARKED (was "DoD5: the Desk\'s mirror surfaces the SCRIPT tag unprompted") — DORMANT, no unprompted successor: the resume pointer still resolves to this SCRIPT page, now reachable via Open (F2) rather than an unprompted glance',
       true);

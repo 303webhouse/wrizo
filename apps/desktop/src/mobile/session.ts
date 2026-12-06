@@ -3,7 +3,7 @@
 import { setCurrentUser } from '../store/currentUser';
 import { isSignedOutHere } from '../store/signedOutHere';
 import type { AuthUser } from '../store/api';
-import { ACCOUNT_POINTER_KEY, wipeWaitingExcept } from './noteQueue';
+import { ACCOUNT_POINTER_KEY } from './noteQueue';
 
 export type Who = { state: 'authed'; user: AuthUser; online: boolean } | { state: 'anon' };
 
@@ -15,7 +15,7 @@ export async function whoIsHere(): Promise<Who> {
     const res = await fetch('/auth/me', { credentials: 'include' });
     if (res.ok) {
       const user = (await res.json()) as AuthUser;
-      if (s) { wipeWaitingExcept(s, user.id); s.setItem(ACCOUNT_POINTER_KEY, user.id); }
+      if (s) s.setItem(ACCOUNT_POINTER_KEY, user.id);   // another account's waiting notes stay under its own key, unread and unsent, until it comes back (TRUST, piece D)
       setCurrentUser(user);
       return { state: 'authed', user, online: true };
     }

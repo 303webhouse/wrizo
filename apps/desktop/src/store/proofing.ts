@@ -4,6 +4,7 @@ import { PROOFING_DEFAULT_DIALECT, PROOFING_TOMBSTONE_DAYS } from '../types';
 // the proofing store: one nullable jsonb column, users.proofing, per writer; no setFromServer exists - a remote enters only through the commutative mergeRemote, so words added here are never replaced [proofing §1]
 
 const KEY = 'writer-studio-proofing';
+export const PROOFING_KEY = KEY;   // store/deviceWords.ts sets an account's mirror aside with its words
 
 /** The empty record. A writer who has never proofed has no column value at all. */
 export function emptyProofing(): ProofingRecord {

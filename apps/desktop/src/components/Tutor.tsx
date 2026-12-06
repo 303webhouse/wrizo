@@ -43,7 +43,7 @@ import { asksWhereItWent } from '../store/recentlySaved';
 import { RecentlySaved } from './tutor/RecentlySaved';
 import { clearTalk, exchangeIds, exchangeText, holdTalk, isKept, routeMessage, setVisitCursor, subscribeTalk, talkVersion, threadOf, visitCursor } from '../store/tutorTalk';
 import type { TutorMessage } from '../types';
-import { FeedbackLenses } from '../reorg/backMenu/LensPanel';
+import { FeedbackLenses, WorkshopCounts } from '../reorg/backMenu/LensPanel';
 import { SplitHost } from '../reorg/split/SplitHost';
 import { chromeK } from '../reorg/chromeScale';
 import { SprintFeedback } from '../reorg/backMenu/SprintFeedback';
@@ -160,6 +160,8 @@ export interface TutorProps {
   // because neither mounts the Draft roster. Absent leaves TD4's chip
   // disabled-visible, which is its lawful resting state.
   selectionText?: string;
+  // Workshop is the selected view over this page (ModeStrip's Workshop tab): the lenses are Workshop's two, with its counts
+  workshop?: boolean;
 }
 
 
@@ -170,7 +172,7 @@ interface DisplayMessage {
   kind?: 'feedback';   // kept on the Page (formal feedback); the rest is this visit's talk
 }
 
-export function Tutor({ entry, project, pageText, pageKind, mode, selectionText }: TutorProps) {
+export function Tutor({ entry, project, pageText, pageKind, mode, selectionText, workshop }: TutorProps) {
   const { t } = useDeskLexicon();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
@@ -195,7 +197,9 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText 
   const noAiHere = noAi && !promptsOnly;
   // THE LENS FRAME (reorg/backMenu/feedbackLenses.ts; Nick's F2 and F3): in BUILD and EDIT the Back menu's FEEDBACK is Structure / Tone / Consistency (EDIT adds Usage / Punctuation / Citations above them) plus "Ask Your Own"; it replaces the four-ask roster and the three computed sections
   const lensFrame = back && !promptsOnly;
-  const lensStage = mode === 'revise' ? 'edit' : 'build';
+  // WORKSHOP (Fable, Dec 5, 6:10 pm): its two lenses and its counts take the stage's place. A Journal page and Sprint keep their own rule.
+  const inWorkshop = back && !!workshop && !promptsOnly;
+  const lensStage = inWorkshop ? 'workshop' : mode === 'revise' ? 'edit' : 'build';
   // (the two source shapes drawers-p1 K5/K5b read stay verbatim: the state below opens on the TUTOR tab, and the tab body lines read `rightTab`; PLAN is its own flag, folded into `rightTab`)
   const [tabState, setTabState] = useState<RightTab>('tutor');
   const [planOn, setPlanOn] = useState(false);
@@ -207,7 +211,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText 
   const exportTab = back && publishing && !foldExport;
   // with No AI on, the tab stays only where Before you publish is folded into it (Arbor and Flux); anywhere else it is gone and the drawer rests on Sources
   const hasKept = (getJournalEntry(entry.id)?.tutor?.messages ?? entry.tutor?.messages ?? []).some(isKept);   // kept feedback stays readable and deletable with No AI on
-  const noTutorTab = noAiHere && !hasKept && !(back && foldExport && publishing);
+  const noTutorTab = noAiHere && !hasKept && !(back && foldExport && publishing) && !inWorkshop;   // in Workshop the tab holds the counts, which use no AI
   const rightTab: RightTab | 'plan' | 'export' = promptsOnly ? 'tutor' : exportOn && exportTab ? 'export' : planOn ? 'plan' : noTutorTab && tabState === 'tutor' ? 'links' : tabState;
   // MOBILE-B (Send to Desk): a quiet dot on the Assets tab while a Board of this Doc holds a note from the phone she has not looked at yet; looking is device memory (store/phoneMark.ts)
   const phoneMark = usePhoneMark(entry.id, open && rightTab === 'links');
@@ -1011,7 +1015,8 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText 
               <SprintFeedback t={t} prompt={draw && draw.preset === 'writingPrompt' ? draw.text : null} refillNote={refillNote === 'writingPrompt'} onPress={pressSprint} busy={sprintBusy} travels={consultantOn} use={SPRINT_CONSULTANT ? consultantOn : undefined} onUse={(next) => setWritingSettings({ consultant: next })} noteId={inJournal ? undefined : 'wz-sprint-note'} />
               <TutorAgree asked={agreeAsked && consultantOn} />
               {consultantOn && <MadeByAi />}
-            </>) : noAiHere ? (
+            </>) : noAiHere ? (<>
+              {inWorkshop && open && <WorkshopCounts t={t} entryId={entry.id} blank={!pageText.trim()} head />}
               <div className="wz-tutor-kept-log" data-kept-log="">
                 {keptMessages.filter(isKept).map((m) => (
                   <div key={m.id} className={`wz-tutor-msg wz-tutor-msg-${m.role}`} data-kept="feedback">
@@ -1021,7 +1026,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText 
                   </div>
                 ))}
               </div>
-            ) : (<>
+            </>) : (<>
             {/* no standing header (the tab row names it); the dock toggle is icon-only, its full wording on aria-label and title [Tutor §36] */}
             <button type="button" className="wz-tutor-dock-btn" aria-label={docked ? t('tutorClose') : t('tutorDockClose')} title={docked ? t('tutorClose') : t('tutorDockClose')} onClick={handleDockButton}>
               {docked ? '×' : '⊙'}
@@ -1038,6 +1043,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText 
                 with its content now, the panel's single `overflow-y:auto`
                 is the only scrollbar in this whole subtree. */}
             {lensFrame && <FeedbackLenses t={t} stage={lensStage} onPress={pressLens} />}
+            {inWorkshop && open && <WorkshopCounts t={t} entryId={entry.id} blank={!pageText.trim()} head={false} />}
             <div className="wz-tutor-convo">
               <div className="wz-tutor-h">{lensFrame ? t('reorgLensAskOwn') : t('tutorConversationTitle')}</div>
               <div className="wz-tutor-convo-log">

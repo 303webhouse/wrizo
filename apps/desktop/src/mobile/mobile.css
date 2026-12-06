@@ -142,6 +142,7 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 .mc-shell .mc-btn:disabled { opacity: .5; cursor: default; }
 .mc-signin { align-items: center; justify-content: center; gap: 24px; padding-bottom: 0; }
 .mc-shell .mc-signin .mc-brand { flex: none; padding: 0; }
+.mc-shell .mc-signin .mc-newhere { margin: 0; max-width: 320px; padding: 0 20px; font: 400 14px/1.5 var(--mc-read); color: var(--mc-dim); text-align: center; text-wrap: balance; }
 
 /* the bottom row, in thumb reach */
 .mc-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 3; height: calc(84px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; border-top: 1px solid var(--mc-line); padding: 0 6px env(safe-area-inset-bottom); }

@@ -1,7 +1,7 @@
 // MOBILE slice 1, item 3 - NOTES THAT WAIT (Nick, M7a: "a note made with no signal is kept on the phone and sent later"). Pure: no screen, no word, no store of Wrizo's own.
 // Three laws (Fable, Nov 23):
 //   1. A note is never added twice. Its id is made HERE, on the phone, when she writes it, and travels with the note for good; the place that receives it (addNote.ts) treats a second arrival of the same id as the same note.
-//   2. A waiting note is hers alone: kept under her account's own key, stamped with her account, never read or sent by another account on the same phone, and wiped at sign-out (wipeAllWaiting).
+//   2. A waiting note is hers alone: kept under her account's own key, stamped with her account, never read or sent by another account on the same phone, and wiped at HER sign-out (wipeWaitingOf). Another account signing in or out leaves it waiting for her (TRUST, piece D; Fable, Dec 5, 6:36 pm).
 //   3. Only her own unsent notes are kept. A sent note leaves no copy; nothing but notes is stored; an empty queue leaves no key behind.
 // The queue lives in the phone's own storage only. It is never synced and never reaches the server except as the note being sent.
 
@@ -118,14 +118,11 @@ export function createNoteQueue({ storage, account }: { storage: QueueStorage; a
   return { make, rewrite, drop, waiting, flush };
 }
 
-/** A different account is signed in: every waiting note that is not that account's goes (hers is kept). */
-export function wipeWaitingExcept(storage: QueueStorage, account: string): void {
-  const doomed: string[] = [];
-  for (let i = 0; i < storage.length; i += 1) {
-    const k = storage.key(i);
-    if (k && k.startsWith(WAITING_KEY_PREFIX) && k !== keyOf(account)) doomed.push(k);
-  }
-  for (const k of doomed) storage.removeItem(k);
+/** One account signs out (TRUST, piece D): her waiting notes go, with the pointer and the kept theme; another account's notes wait for it. */
+export function wipeWaitingOf(storage: QueueStorage, account: string): void {
+  storage.removeItem(keyOf(account));
+  storage.removeItem(ACCOUNT_POINTER_KEY);
+  storage.removeItem(PHONE_THEME_KEY);
 }
 
 /** Sign-out: every waiting note on this phone, of any account, goes, and with it the account's pointer and its kept theme. Nothing else in storage is touched. */

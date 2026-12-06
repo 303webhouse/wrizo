@@ -39,7 +39,10 @@ try { await withHarness(async (app) => {
     await sleep(600);
     await ev("window.wrizoFlushNow && window.wrizoFlushNow(); true");
     await reset(place);
-    if (anon) await ev("localStorage.setItem('wz.place.anon', JSON.stringify({ kind: 'journal', id: 'journal', setId: null })); true");
+    // TRUST piece D (Dec 5): the control is an ANONYMOUS device, one that never held an account. A device that signed in before and then finds no session is LOCKED (its session ended; nothing is removed),
+    // so the control forgets the signed-in stage's marks (who held the device, when it last synced) - it simulated a device that never signed in, which is what 'anonymous' means here.
+    // PARKED, verbatim: if (anon) await ev("localStorage.setItem('wz.place.anon', JSON.stringify({ kind: 'journal', id: 'journal', setId: null })); true");
+    if (anon) await ev("localStorage.removeItem('wz.owner'); localStorage.removeItem('writer-studio-last-sync'); localStorage.setItem('wz.place.anon', JSON.stringify({ kind: 'journal', id: 'journal', setId: null })); true");
     await app.reload();
     await app.waitFor("!!document.querySelector('.forward-only-editor')", { timeout: 20000, label: 'the page again' }).catch(() => {});
     await splashGone();

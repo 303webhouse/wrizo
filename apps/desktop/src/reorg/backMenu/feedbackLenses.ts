@@ -6,8 +6,10 @@ import type { DeskTermId } from '../../store/lexicon/terms';
 // This file is the whole rule, pure: which lenses a stage shows, in which order, and how many prompts each opens to. The words are a TABLE of lexicon keys, all eighteen ruled (Nick, Nov 20, 11:43 pm;
 // claude/wrizors/feedback-lens-prompts-draft.md draft 2: prompts in sentence case, lens names in Title Case). A lens with no prompt in the table is not drawn, so a lens added later never shows an empty promise.
 // Citations 2 reads "Are my citations in one style?" until a Doc has a style guide (the draft's own fallback).
-export type LensId = 'structure' | 'tone' | 'consistency' | 'usage' | 'punctuation' | 'citations';
-export type LensStage = 'build' | 'edit';
+// WORKSHOP (Nick, Dec 5; Fable, 6:10 pm): while she is in Workshop the stage's lenses give way to two, A Reader and Before Sending, whose answers are questions and what a reader meets. Their eight words
+// are proposals until Nick says (each one line in the lexicon).
+export type LensId = 'structure' | 'tone' | 'consistency' | 'usage' | 'punctuation' | 'citations' | 'reader' | 'sending';
+export type LensStage = 'build' | 'edit' | 'workshop';
 export interface Lens { id: LensId; name: DeskTermId; prompts: DeskTermId[] }
 
 /** A lens opens to at most this many prompts (Nick, F2: "at most three"). */
@@ -20,18 +22,22 @@ export const LENS_PROMPTS: Record<LensId, DeskTermId[]> = {
   usage: ['reorgLenUsage1', 'reorgLenUsage2', 'reorgLenUsage3'],
   punctuation: ['reorgLenPunctuation1', 'reorgLenPunctuation2', 'reorgLenPunctuation3'],
   citations: ['reorgLenCitations1', 'reorgLenCitations2', 'reorgLenCitations3'],
+  reader: ['reorgLenReader1', 'reorgLenReader2', 'reorgLenReader3'],
+  sending: ['reorgLenSending1', 'reorgLenSending2', 'reorgLenSending3'],
 };
 
 const NAME: Record<LensId, DeskTermId> = {
   structure: 'reorgLensStructure', tone: 'reorgLensTone', consistency: 'reorgLensConsistency', usage: 'reorgLensUsage', punctuation: 'reorgLensPunctuation', citations: 'reorgLensCitations',
+  reader: 'reorgLensReader', sending: 'reorgLensSending',
 };
 const BOTH: LensId[] = ['structure', 'tone', 'consistency'];
 const EDIT_ONLY: LensId[] = ['usage', 'punctuation', 'citations'];
+const WORKSHOP: LensId[] = ['reader', 'sending'];
 
-/** The lenses a stage draws, in order. Any stage but BUILD and EDIT draws none. `table` is the words (the shipped one by default; a check passes a full one). */
+/** The lenses a stage draws, in order. Any stage but BUILD, EDIT and Workshop draws none. `table` is the words (the shipped one by default; a check passes a full one). */
 export function lensRoster(stage: string, table: Record<LensId, string[]> = LENS_PROMPTS as Record<LensId, string[]>): Lens[] {
-  if (stage !== 'build' && stage !== 'edit') return [];
-  const order = stage === 'edit' ? [...EDIT_ONLY, ...BOTH] : BOTH;
+  if (stage !== 'build' && stage !== 'edit' && stage !== 'workshop') return [];
+  const order = stage === 'workshop' ? WORKSHOP : stage === 'edit' ? [...EDIT_ONLY, ...BOTH] : BOTH;
   return order
     .map((id) => ({ id, name: NAME[id], prompts: (table[id] ?? []).slice(0, LENS_MAX) as DeskTermId[] }))
     .filter((l) => l.prompts.length > 0);

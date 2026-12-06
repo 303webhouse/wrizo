@@ -16,6 +16,7 @@ import { useDeskFrameViewport } from './DeskFrame';
 import { isSignedOutHere } from '../store/signedOutHere';
 import { INTAKE_GATE } from '../store/intakeGate';
 import { getCurrentUser } from '../store/currentUser';
+import { whenKeptWordsSettled, type Road } from '../store/deviceWords';
 import { runAuthCall } from '../store/authSubmit';
 import { isArbor2 } from '../arbor2/flag';
 import { useTheme } from '../store/theme';
@@ -30,7 +31,7 @@ import { FluxFive, fluxBoxFor, onFluxRun, takeFluxCompose, useFluxRunning } from
 export type ArrivalAuthState = 'loading' | 'anon' | 'authed';
 type Stage = 'doors' | 'signin' | 'account' | 'forgot' | 'reset';
 
-export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; onAuthed: (user: AuthUser) => void }) {
+export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; onAuthed: (user: AuthUser, road?: Road) => boolean }) {
   const navigate = useNavigate();
   const { t } = useDeskLexicon();
   // TRUST T5 - PASSWORD RESET. The emailed link opens `#/?reset=TOKEN`: the token is read ONCE here (only a token of the shape the server makes counts) and the address is cleaned at once, so it is not left in the address bar or the history.
@@ -263,7 +264,8 @@ export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; 
       if (!framed) setFirstRunComplete(true);
     }
     // the Write door opens a room, it does not build one: no row until the first word, and the door's meaning (a loose page) rides in the address [Arrival §2]
-    navigate(unbornHref({ origin: 'loose' }), firstRun ? { state: { firstRunGate: true } } : undefined);
+    // behind ?intake=1, a signed-in Start Writing (past her first run) is a new Free Write with a goal of 250 words for that visit
+    navigate(unbornHref({ origin: 'loose' }), firstRun ? { state: { firstRunGate: true } } : INTAKE_GATE && getCurrentUser() !== null ? { state: { visitGoal: true } } : undefined);
   };
 
   // Where an authed Open goes: the last Page or Board, else a fresh Free Write page. Shared by Open and by a
@@ -310,8 +312,9 @@ export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; 
     try {
       const res = await runAuthCall(() => apiLogin(email.trim(), password));
       // /m/'s Sign In comes here as /?back=m (mobile/Companion.tsx): that sign-in takes her back to the companion. Only this one value, and only to /m/; nothing is saved
-      if (res.ok && res.user && new URLSearchParams(window.location.search).get('back') === 'm') { onAuthed(res.user); window.location.replace('/m/'); return; }
-      if (res.ok && res.user) { onAuthed(res.user); await openWhenLoaded(true); }
+      // TRUST piece D: false from onAuthed = the browser had no room to set another writer's unsent words aside; she stays on this form and is told. The one question about words written signed out is answered (or put away with Esc) BEFORE she leaves for /m/: whenKeptWordsSettled
+      if (res.ok && res.user && new URLSearchParams(window.location.search).get('back') === 'm') { if (!onAuthed(res.user)) { setError(t('authNoRoom')); return; } await whenKeptWordsSettled(res.user.id); window.location.replace('/m/'); return; }
+      if (res.ok && res.user) { if (onAuthed(res.user)) await openWhenLoaded(true); else setError(t('authNoRoom')); }
       else setError(res.error || t('authSignInFailed'));
     } finally {
       submitting.current = false;
@@ -360,7 +363,7 @@ export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; 
     try {
       const res = await runAuthCall(() => apiRegister(email.trim(), password, name.trim(), inviteCode.trim(), adult));
       // B10.1 - a successful REGISTER is a first run on this device whatever the flag says (once per account).
-      if (res.ok && res.user) { markRegistered(res.user.id); onAuthed(res.user); openAsAuthed(); }
+      if (res.ok && res.user) { markRegistered(res.user.id); if (onAuthed(res.user, 'register')) openAsAuthed(); else setError(t('authNoRoom')); }
       // the server's own 18+ refusal answers 400 { error: 'adult_required' }: shown as the lexicon's line (never the raw code), and the existing error effect puts focus on the tick, as for the browser's own refusal [Fable Nov 19, 12:45 am]
       else setError(res.error === 'adult_required' ? t('authAdultRequired') : (res.error || t('authCreateFailed')));
     } finally {
@@ -370,7 +373,7 @@ export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; 
   };
 
   return (
-    <div className="wz-home wz-arrival" ref={rootRef} data-stage={stage} data-locked={locked ? 'true' : 'false'}>
+    <div className="wz-home wz-arrival" ref={rootRef} data-stage={stage} data-over-splash={stage === 'doors' ? undefined : ''} data-locked={locked ? 'true' : 'false'}>
       <div className="wz-ambient" aria-hidden="true" />
       {!arborFront && !fluxFive && !nomadFront && <WrizoMark className="wz-mark show" alt="" />}
 
@@ -390,7 +393,7 @@ export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; 
           {landing && <div className="wz-sub wz-arrival-loading nomad-front-loading" role="status">Loading your pages…</div>}
         </section>
       ) : arborFront ? (
-        /* POP-OUT (Nov 18): signed out and pressing Log in / Sign in, the front door STAYS (dimmed by the .wz-arrival[data-stage] veil; `behind`) and the panel opens over it; it no longer goes. Not read out while behind, not pressable. */
+        /* POP-OUT (Nov 18): signed out and pressing Log in / Sign in, the front door STAYS (blurred and dimmed under .wz-arrival[data-over-splash]; `behind`) and the panel opens over it; it no longer goes. Not read out while behind, not pressable. */
         <section className={stage === 'doors' ? 'arbor2-front' : 'arbor2-front behind'} aria-label="Wrizo" aria-hidden={stage === 'doors' ? undefined : true}>
           <div className="arbor2-front-mark" style={{ width: `${frontBox.width}px`, height: `${frontBox.height}px`, marginLeft: `${-frontBox.width / 2}px`, marginTop: `${-frontBox.height / 2}px` }} aria-hidden="true">
             <SplashMark theme="plateau" reduced width={frontBox.width} height={frontBox.height} onFloorReached={() => {}} />
@@ -440,24 +443,20 @@ export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; 
           {stage === 'doors' && (
             <div className="wz-arrival-doors">
               <button type="button" className="wz-btn wz-primary wz-arrival-write" disabled={!ready || landing} onClick={() => { void handleWrite(); }}>
-                {t('authDoorWrite')}
+                {t('authDoorStart')}
               </button>
-              <button type="button" className="wz-link wz-arrival-open" disabled={!ready || landing} onClick={handleOpen}>
-                Open
+              {/* signed out this is also the Sign in door: handleOpen opens the same pop-up */}
+              <button type="button" className={authState === 'anon' ? 'wz-link wz-arrival-open wz-arrival-signin' : 'wz-link wz-arrival-open'} disabled={!ready || landing} onClick={handleOpen}>
+                {t('authDoorResume')}
               </button>
               {landing && <div className="wz-sub wz-arrival-loading" role="status">Loading your pages…</div>}
-              {authState === 'anon' && (
-                <button type="button" className="wz-link wz-arrival-signin" onClick={() => { setError(''); setStage('signin'); }}>
-                  {t('authSignIn')}
-                </button>
-              )}
             </div>
           )}
           {/* the doors as the picture shows them behind the panel: not pressable, not read out (Machina's panel takes their place instead, stylesheet) */}
           {stage !== 'doors' && (
             <div className="wz-arrival-doors wz-arrival-doors-ghost" aria-hidden="true">
-              <span className="wz-btn wz-primary wz-arrival-write">{t('authDoorWrite')}</span>
-              {authState === 'anon' && <span className="wz-link wz-arrival-signin">{t('authSignIn')}</span>}
+              <span className="wz-btn wz-primary wz-arrival-write">{t('authDoorStart')}</span>
+              <span className="wz-link wz-arrival-open">{t('authDoorResume')}</span>
             </div>
           )}
         </section>

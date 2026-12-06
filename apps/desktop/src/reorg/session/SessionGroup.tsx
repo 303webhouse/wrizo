@@ -1,7 +1,7 @@
 import { Fragment, useState } from 'react';
 import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
 import { setWritingSettings, useWritingSettings } from '../../store/writingSettings';
-import { DEFAULT_GOAL_LINES, setWritingGoal, useWritingGoal, type GoalUnit } from '../../store/writingGoal';
+import { DEFAULT_GOAL_LINES, setWritingGoal, useSavedWritingGoal, type GoalUnit } from '../../store/writingGoal';
 import type { PageStage } from '../pageStage';
 import { setFlourishOff, setScreenTears, setThemeTracker, themeTrackerOn, useDistractionFree, useFlourish, useScreenTears } from '../../store/flourish';
 import { useTheme } from '../../store/theme';
@@ -66,7 +66,7 @@ function FlourishRows({ t, off }: { t: (k: DeskTermId) => string; off?: boolean 
 export function SessionGroup({ stage }: { stage: PageStage }) {
   const { t } = useDeskLexicon();
   const settings = useWritingSettings();
-  const goal = useWritingGoal();
+  const goal = useSavedWritingGoal();   // the goal she sets is her saved one, never the visit's
   const theme = useTheme();
   useFlourish('machina');   // the tracker row also says whether Machina's Run is hers (store/flourish.ts)
   const quiet = useDistractionFree();   // while it is on, the rows under it are greyed; each keeps her choice (the flourish spec §7.1)

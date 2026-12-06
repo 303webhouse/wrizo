@@ -12,7 +12,7 @@ import { announceKeptBoth, noteMerge } from '../mergeNotice';
 import { isSignedOutHere } from '../signedOutHere';
 import { adoptLegacyScratch } from './drafts';
 import { announcePurged, purgedToAnnounce } from './purge';
-import { wipeAllWaiting } from '../../mobile/noteQueue';
+import { wipeAllWaiting, wipeWaitingOf } from '../../mobile/noteQueue';
 
 // --- Sync integration -----------------------------------------------------
 // Apply records pulled from the server into the cache (W2). Locally-dirty
@@ -234,7 +234,16 @@ if (typeof window !== 'undefined' && typeof window.addEventListener === 'functio
 
 // Wipe all local data (cache + dirty + localStorage). Used on logout so the
 // next account starts from a clean slate and never sees another user's cache.
-export function resetLocalData(): void {
+// `leaving` is the account signing out: the phone's waiting notes of OTHER accounts stay for them (TRUST, piece D). Not known (null): every one goes, as before.
+export function resetLocalData(leaving?: string | null): void {
+  clearWorkingStore();
+  // MOBILE (the companion's waiting notes, src/mobile/noteQueue.ts): a note she wrote and has not sent is hers alone and never survives sign-out
+  try { if (leaving) wipeWaitingOf(localStorage, leaving); else wipeAllWaiting(localStorage); } catch { /* storage unavailable: nothing was kept */ }
+  notify();
+}
+
+// everything of one account that this device works with (not the phone's waiting notes, which are kept per account, and not what is set aside: store/deviceWords.ts)
+export function clearWorkingStore(): void {
   (Object.keys(KEYS) as CollectionName[]).forEach(name => {
     (cache[name] as unknown[]).length = 0;
     dirty[name].clear();
@@ -265,7 +274,4 @@ export function resetLocalData(): void {
   setTutorDisclosureSeen(false);
   // the reorg's rail (pins, boxes, the list-or-boxes switch) and any picture not yet uploaded go too: they are this account's
   clearRailLocal();
-  // MOBILE (the companion's waiting notes, src/mobile/noteQueue.ts): a note she wrote and has not sent is hers alone and never survives sign-out
-  try { wipeAllWaiting(localStorage); } catch { /* storage unavailable: nothing was kept */ }
-  notify();
 }

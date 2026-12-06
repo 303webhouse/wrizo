@@ -30,6 +30,8 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   boardPageDoor: 'Pages',
   pagePlanDoor: 'Boards',
   pageEscHint: 'Press Escape to leave the page',
+  keptWordsOne: '1 page was written on this device while signed out ({when}).',   // the one question (TRUST piece D): a page while the one set is on; Flux's own "doc" shows only with the switch off
+  keptWordsMany: '{n} pages were written on this device while signed out ({when}).',
   intakeSub: 'Anything you like. They become your first Page.',   // the intake's 100-word screen (FIX piece E)
   partNotDrawn: 'This part could not be drawn.',
   partWordsSaved: 'Your words are saved.',
@@ -425,6 +427,8 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   deckFactKind: { m: '' },   // Machina's line under a Preset reads as the other themes' does: its Cards, counted
   guideHead: 'Guide',
   // THE SPLASH'S DOOR WORDS (Fable, Dec 5, 4:05 pm: Nick is weighing new ones; a change is one line here). Flux keeps its own "Log in", so Sign in has no Flux cell.
+  authDoorStart: 'Start Writing',
+  authDoorResume: 'Resume Writing',
   authDoorWrite: 'Write',
   authDoorOpen: 'Open',
   authSignIn: { a: 'Sign in', m: 'Sign in' },

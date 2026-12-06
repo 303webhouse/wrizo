@@ -45,12 +45,15 @@ async function errorMessage(res: Response, fallback: string): Promise<string> {
   }
 }
 
-export async function apiMe(): Promise<AuthUser | null> {
+// WHO IS HERE (apiMe, with TRUST piece D's third answer): "the server says there is no session" and "the server could not be reached" are different: the first locks a device an account has used, the second leaves her pages with her
+export type Who = { kind: 'user'; user: AuthUser } | { kind: 'none' } | { kind: 'unreachable' };
+export async function apiWho(): Promise<Who> {
   try {
     const res = await fetch('/auth/me', { credentials: 'include' });
-    return res.ok ? ((await res.json()) as AuthUser) : null;
+    if (res.ok) return { kind: 'user', user: (await res.json()) as AuthUser };
+    return res.status === 401 ? { kind: 'none' } : { kind: 'unreachable' };
   } catch {
-    return null;
+    return { kind: 'unreachable' };
   }
 }
 

@@ -681,13 +681,15 @@ try {
     // ok('OUT nothing of it ever reached the account', cardsWithText('written, never sent, then signed out').length === 0);
     ok('OUT nothing of it ever reached the account, as a Page or a Card', landed('written, never sent, then signed out') === 0);
 
-    // another account on the same phone: what waited under hers is wiped, never sent
+    // another account on the same phone: what waited under hers stays for her, never sent
     await js("localStorage.setItem('wrizo.mobile.waiting.main', JSON.stringify({ v: 1, notes: [{ id: 'n-left', text: 'hers, left behind', to: { kind: 'unfiled' }, madeAt: new Date().toISOString(), account: 'main' }] }))");
     A.who = 'sample';
     await reload(); await sleep(1500);
     // SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page). The original, verbatim:
     // ok("OUT another account signing in wipes what waited under hers, and never sends it", (await js("!localStorage.getItem('wrizo.mobile.waiting.main')")) && cardsWithText('hers, left behind').length === 0);
-    ok("OUT another account signing in wipes what waited under hers, and never sends it anywhere", (await js("!localStorage.getItem('wrizo.mobile.waiting.main')")) && landed('hers, left behind') === 0);
+    // SUPERSEDED (TRUST, piece D; Fable, Dec 5, 6:36 pm: "the phone holds another account's waiting notes instead of deleting them"). The original, verbatim:
+    // ok("OUT another account signing in wipes what waited under hers, and never sends it anywhere", (await js("!localStorage.getItem('wrizo.mobile.waiting.main')")) && landed('hers, left behind') === 0);
+    ok("OUT another account signing in leaves what waited under hers, for her, and never sends it anywhere", (await js("(localStorage.getItem('wrizo.mobile.waiting.main') || '').includes('hers, left behind')")) && landed('hers, left behind') === 0);
   }, { targetUrl: url });
 } catch (e) {
   ok('the walk finished', false, e && e.stack ? e.stack.split('\n').slice(0, 4).join(' | ') : String(e));
@@ -720,7 +722,9 @@ if (process.env.HARNESS_PARKED === '1') {
   pok("PARKED (was \"MOBILE after she renames it, the next note makes a new Mobile Board\") — SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page); live successor: MOBILE her old Mobile Board is left alone by unfiled notes, and no other is made", green("MOBILE her old Mobile Board is left alone by unfiled notes, and no other is made"));
   pok("PARKED (was \"LOOK dark: Machina's blue-black room and bars\" and the rest of LOOK, run with Arbor chosen) — SUPERSEDED (Fable, Dec 1, 8:55 pm: the Arbor and Flux dress; Nick, Dec 3: follow my desk); live successor: the same names, run with Machina chosen", green("LOOK dark: Machina's blue-black room and bars") && green('LOOK the light room: a light room between the same dark bars'));
   pok("PARKED (was \"OUT nothing of it ever reached the account\") — SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page); live successor: OUT nothing of it ever reached the account, as a Page or a Card", green("OUT nothing of it ever reached the account, as a Page or a Card"));
-  pok("PARKED (was \"OUT another account signing in wipes what waited under hers, and never sends it\") — SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page); live successor: OUT another account signing in wipes what waited under hers, and never sends it anywhere", green("OUT another account signing in wipes what waited under hers, and never sends it anywhere"));
+  // PARKED (was, Dec 6: the record pointed at a line that piece D replaced): pok("PARKED (was \"OUT another account signing in wipes what waited under hers, and never sends it\") — SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page); live successor: OUT another account signing in wipes what waited under hers, and never sends it anywhere", green("OUT another account signing in wipes what waited under hers, and never sends it anywhere"));
+  pok("PARKED (was \"OUT another account signing in wipes what waited under hers, and never sends it\") — SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page); live successor: OUT another account signing in leaves what waited under hers, for her, and never sends it anywhere", green("OUT another account signing in leaves what waited under hers, for her, and never sends it anywhere"));
+  pok("PARKED (was \"OUT another account signing in wipes what waited under hers, and never sends it anywhere\") — SUPERSEDED (TRUST piece D, Dec 6: what waited under one account stays on the device for her, and is never sent to another); live successor: OUT another account signing in leaves what waited under hers, for her, and never sends it anywhere", green("OUT another account signing in leaves what waited under hers, for her, and never sends it anywhere"));
   pok('PARKED (was "LOOK Add Card is in the bottom row, with a word and an icon") — SUPERSEDED (Fable, Dec 4, 8:32 pm: Add Card as its icon alone); live successor: LOOK Add Card is in the bottom row, its icon alone, named to a screen reader', green('LOOK Add Card is in the bottom row, its icon alone, named to a screen reader'));
 }
 
