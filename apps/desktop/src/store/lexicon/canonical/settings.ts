@@ -151,7 +151,7 @@ export const CANONICAL_SETTINGS = {
   authDoorStart: 'Start Writing',
   authDoorResume: 'Resume Writing',
   authDoorWrite: 'Write',
-  authDoorOpen: 'Open',   // the splash's second door when signed in (Nomad)
+  authDoorOpen: 'Open',   // (unread since Dec 6: Nomad's second door says Resume Writing, lowercase, signed in or out)
   authDoorCreate: 'Create Account',   // under Arbor's Sign in door (arbor-lettering-brief §2)
   authEmailPlaceholder: 'you@example.com',
   authPasswordPlaceholder: 'password',
