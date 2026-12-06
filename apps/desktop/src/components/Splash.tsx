@@ -7,6 +7,7 @@ import { ArborFront, startArborFront, finishArborFront } from '../arbor2/frontLa
 import { FLUX3 } from '../flux3/flag';
 import { FX } from '../flux3/fluxMark';
 import { beginFluxRun, finishFluxRun, fluxBoxFor } from '../flux3/FluxFive';
+import { isNomad } from '../nomad/flag';
 
 // the splash: pointer-events:none so it never eats a keystroke; sized by the ink's bounding box to about a quarter of the screen's area (capped at 60% height, 70% width); per-theme animation; holds until its animation ends and the app is ready; once per app load [Splash §1]
 
@@ -33,6 +34,11 @@ const LOADING_LINE_KEYS: readonly DeskTermId[] = ['splashLoading1', 'splashLoadi
 const LOADING_LINE_CYCLE_MS = 1400;
 
 let alreadyShown = false;
+
+// NOMAD: an Enter that skipped the splash asks the front door to write (components/Arrival.tsx takes it once it can)
+export const NOMAD_WANT_WRITE = 'nomad-want-write';
+let nomadWantsWrite = false;
+export function takeNomadWrite(): boolean { const w = nomadWantsWrite; nomadWantsWrite = false; return w; }
 
 /** The capture-pass override (test speed — e.g. '50' to skip past the splash
  *  fast), read at call time. `null` in every real launch, which is what lets
@@ -126,6 +132,8 @@ export function Splash({ ready, authed = null }: { ready: boolean; authed?: bool
   // the doors: src/arbor2/frontLayer.tsx), and the hold's floor ends when the doors are in (~7.8 s at 1366, inside the 10 s ceiling).
   const arborFront = isArbor2() && theme === 'plateau';
   const arborFloor = useCallback(() => startArborFront(onFloorReached), [onFloorReached]);
+  // NOMAD (splash v4): behind the gate its finished frame is the front door, so on '/' it hands over in the same box with no fade, and any click or key skips to it
+  const nomadFront = isNomad() && theme === 'nomad';
 
   useEffect(() => {
     if (!live) return undefined;
@@ -140,6 +148,7 @@ export function Splash({ ready, authed = null }: { ready: boolean; authed?: bool
       delete document.documentElement.dataset.splashHold;
       // FLUX v5: on the front door the finished frame is handed over in the same box, with no fade; over a page the splash leaves as it always has
       if (fluxRun) { finishFluxRun(); if (/^#?\/?$/.test(location.hash)) { setLive(false); return; } }
+      if (nomadFront && /^#?\/?$/.test(location.hash)) { setLive(false); return; }
       setLeaving(true);
     };
     tryEndRef.current = tryEnd;
@@ -157,18 +166,20 @@ export function Splash({ ready, authed = null }: { ready: boolean; authed?: bool
     // ARBOR v2 MOCKUP r19 - THE SPLASH IS ALWAYS SKIPPABLE (Fable, Nov 4): any click, Esc or key jumps to the finished frame with the doors -
     // the splash goes at once, ready or not (the front door's own boot state takes over); Enter = Write at any moment. Arbor only.
     const skip = (e: Event) => {
-      if ((!arborFront && !fluxRun) || goneRef.current) return;
+      if ((!arborFront && !fluxRun && !nomadFront) || goneRef.current) return;
+      if (nomadFront && !/^#?\/?$/.test(location.hash)) return;   // over a page Nomad's splash leaves as it always has
       // (r20, main's splash law - "a writer who opens Wrizo and immediately types must not have that first character eaten"): the key is the
       // skip's own only on the front door, where no page waits under the splash; over a page it ends the splash and goes on to the page.
       const front = /^#?\/?$/.test(location.hash);
       const enter = front && e.type === 'keydown' && (e as KeyboardEvent).key === 'Enter';
       if (front) { if (e.type === 'keydown') e.preventDefault(); e.stopImmediatePropagation(); }
-      if (fluxRun) finishFluxRun({ compose: enter }); else finishArborFront({ write: enter });   // FLUX v5: a click or any key skips to the finished frame; Enter means COMPOSE
+      if (nomadFront) { if (enter) { nomadWantsWrite = true; window.dispatchEvent(new Event(NOMAD_WANT_WRITE)); } }
+      else if (fluxRun) finishFluxRun({ compose: enter }); else finishArborFront({ write: enter });   // FLUX v5: a click or any key skips to the finished frame; Enter means COMPOSE
       goneRef.current = true;
       delete document.documentElement.dataset.splashHold;
       setLive(false);
     };
-    if (arborFront || fluxRun) { window.addEventListener('pointerdown', skip, true); window.addEventListener('keydown', skip, true); }
+    if (arborFront || fluxRun || nomadFront) { window.addEventListener('pointerdown', skip, true); window.addEventListener('keydown', skip, true); }
     const opts: AddEventListenerOptions = { passive: true, capture: false };
     const events = ['pointerdown', 'keydown', 'wheel', 'touchstart'] as const;
     events.forEach((e) => window.addEventListener(e, noop, opts));
@@ -197,7 +208,7 @@ export function Splash({ ready, authed = null }: { ready: boolean; authed?: bool
   // have THIS effect quietly end the hold anyway the moment `ready` turns true.
   useEffect(() => {
     if (!live || !ready || forcedNotReady() || !floorPassedRef.current || goneRef.current) return;
-    if (fluxRun) { tryEndRef.current?.(); return; }   // FLUX v5: the one hand-over, in tryEnd
+    if (fluxRun || nomadFront) { tryEndRef.current?.(); return; }   // FLUX v5 and NOMAD: the one hand-over, in tryEnd
     goneRef.current = true;
     delete document.documentElement.dataset.splashHold;
     setLeaving(true);
