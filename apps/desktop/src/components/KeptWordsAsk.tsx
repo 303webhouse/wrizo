@@ -8,15 +8,20 @@ const day = (iso: string): string => { const d = new Date(iso); return Number.is
 
 export function KeptWordsAsk({ user }: { user: string | null }) {
   const { t } = useDeskLexicon();
-  const [, again] = useState(0);
+  const [found, setFound] = useState<{ user: string; kept: ReturnType<typeof keptWordsFor> } | null>(null);
   const [closedFor, setClosedFor] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
-  useEffect(() => subscribeKeptWords(() => { setClosedFor(null); again((n) => n + 1); }), []);
-  const kept = user && closedFor !== user ? keptWordsFor(user) : null;
+  // READ WHEN SHE ARRIVES AND WHEN SOMETHING MOVED, never on a redraw: the app redraws on every keystroke, and what is set aside can be large
+  useEffect(() => {
+    if (!user) { setFound(null); setClosedFor(null); setFailed(false); return undefined; }
+    const look = () => setFound({ user, kept: keptWordsFor(user) });
+    look();
+    return subscribeKeptWords(() => { setClosedFor(null); look(); });
+  }, [user]);
+  const kept = user && found?.user === user && closedFor !== user ? found.kept : null;
   const visible = kept !== null;
 
-  useEffect(() => { if (!user) { setClosedFor(null); setFailed(false); } }, [user]);
   useEffect(() => {
     if (!visible) return undefined;
     const before = document.activeElement instanceof HTMLElement ? document.activeElement : null;

@@ -5,7 +5,7 @@
 //   wz.intake  the intake's kept words and theme, before there is an account
 //   wz.claim   a stamp telling this browser's other windows that the records moved (they reload and write nothing)
 // Nothing here deletes writing: what leaves the working store is written to wz.aside FIRST, and if the browser has no room for it, nothing moves.
-import { COLLECTIONS, cache, dirty, flushNow, getDirtyRecords, holdWritesForClaim, notify, persistDirty, scheduleFlush, type CollectionName } from './persistence/core';
+import { COLLECTIONS, DIRTY_KEY, KEYS, cache, dirty, flushNow, holdWritesForClaim, notify, persistDirty, scheduleFlush, type CollectionName } from './persistence/core';
 import { clearWorkingStore } from './persistence/syncApply';
 import { getSyncBase, setSyncBase } from './persistence/syncBase';
 import { createJournalPage } from './persistence/journal';
@@ -84,10 +84,24 @@ const writingIn = (records: Records): Array<{ collection: CollectionName; record
   .filter((record) => isWriting(collection, collection === 'journalEntries' ? { ...(record as unknown as JournalEntry), systemKind: getSystemKind(record as unknown as JournalEntry) } : (record as unknown as object)))
   .map((record) => ({ collection, record })));
 
-/** What no server may hold: the unsent records; on a device that never finished a sync, every record (nothing there is known to be anywhere else). */
-const unsentRecords = (): Records => (read(LAST_SYNC_KEY) !== null
-  ? getDirtyRecords() as unknown as Records
-  : Object.fromEntries(COLLECTIONS.map((c) => [c, (cache[c] as Row[]).map((r) => ({ ...r }))])) as Records);
+const stored = <T,>(key: string, none: T): T => { try { return (JSON.parse(read(key) ?? 'null') as T | null) ?? none; } catch { return none; } };
+
+/** This window's rows and the store's, the newer copy of each: another window may have written what this one has not heard (a locked window takes nothing in). */
+const rowsOf = (collection: CollectionName): Row[] => {
+  const byId = new Map((cache[collection] as Row[]).map((r) => [r.id, r]));
+  for (const r of stored<Row[]>(KEYS[collection], [])) { const mine = byId.get(r.id); if (!mine || mine.updatedAt < r.updatedAt) byId.set(r.id, r); }
+  return [...byId.values()];
+};
+
+/** What no server may hold: the records either registry lists as unsent; on a device that never finished a sync, every record (nothing there is known to be anywhere else). */
+const unsentRecords = (): Records => {
+  const everSynced = read(LAST_SYNC_KEY) !== null;
+  const listed = stored<Partial<Record<CollectionName, string[]>>>(DIRTY_KEY, {});
+  return Object.fromEntries(COLLECTIONS.map((c) => {
+    const ids = new Set(listed[c] ?? []);
+    return [c, rowsOf(c).filter((r) => !everSynced || dirty[c].has(r.id) || ids.has(r.id)).map((r) => ({ ...r }))];
+  })) as Records;
+};
 
 /** Everything unsent, with what goes with it, is written aside; only then is the working store cleared. */
 function setAsideWorkingStore(owner: string | null): void {
