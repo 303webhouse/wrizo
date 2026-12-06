@@ -1964,6 +1964,7 @@ export const CANONICAL_CHROME = {
   mobileNoResults: 'Nothing found.',
   mobileNotKept: 'This phone could not keep your note. It is still here.',
   mobileSignIn: 'Sign In',
+  mobileNewHere: 'New to Wrizo? Start on your computer: write your first 100 words there, then sign in here.',
   mobileDocNoBoard: 'This Doc has no Board yet',
   mobileLeaveUnfiled: 'Leave It Unfiled',
   mobileDoc: 'Doc',

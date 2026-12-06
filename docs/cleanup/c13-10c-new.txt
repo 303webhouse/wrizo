@@ -1858,3 +1858,5 @@ boardPresetsMakesPages=Makes a Card for each page you pick
 boardPresetsCount={n} PRESETS
 boardPresetsVisualHint=Sheets, frames and maps
 boardPresetsGuideHint=Three questions, then a Preset.
+# MOBILE-B (Dec 5): what someone new reads on the phone, signed out (mobile/Companion.tsx)
+mobileNewHere=New to Wrizo? Start on your computer: write your first 100 words there, then sign in here.

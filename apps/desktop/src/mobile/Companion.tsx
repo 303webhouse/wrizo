@@ -141,6 +141,8 @@ export function Companion(): ReactNode {
       <div className="mc-shell"><main className="mc-main mc-signin">
         <span className="mc-brand">WRIZO</span>
         <a className="mc-btn mc-primary" href="/?back=m">{t('mobileSignIn')}</a>
+        {/* WHAT SOMEONE NEW SEES (Fable, Dec 5): there is no intake on the phone. It ships when the intake is switched on, not before */}
+        <p className="mc-newhere">{t('mobileNewHere')}</p>
       </main></div>
     );
   }
