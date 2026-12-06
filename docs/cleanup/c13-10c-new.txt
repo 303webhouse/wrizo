@@ -1858,3 +1858,12 @@ boardPresetsMakesPages=Makes a Card for each page you pick
 boardPresetsCount={n} PRESETS
 boardPresetsVisualHint=Sheets, frames and maps
 boardPresetsGuideHint=Three questions, then a Preset.
+# TUTOR-B (Dec 5): Feedback in Workshop, two lenses and their prompts (reorg/backMenu/feedbackLenses.ts); proposals until Nick says
+reorgLensReader=A Reader
+reorgLensSending=Before Sending
+reorgLenReader1=What would a first reader ask?
+reorgLenReader2=Where might a reader stop?
+reorgLenReader3=What would a reader think this is about?
+reorgLenSending1=What should I ask my readers?
+reorgLenSending2=What must a reader know first?
+reorgLenSending3=What still looks unfinished?

@@ -1141,7 +1141,7 @@ export function ScriptEditor({ id }: { id: string }) {
           strip={cascade.strip}
           cascadeLayers={cascade.layers}
           sliver={<Sliver content={sliverContent} goalText={goalText} front={reorgTop ? { entry: initialEntry, host: partsHost } : undefined} />}
-          tutor={<Tutor entry={initialEntry} project={project} pageText={goalText} pageKind="screenplay" mode={zoomed ? 'journal' : 'drafting'} selectionText={scriptSelection} />}
+          tutor={<Tutor entry={initialEntry} project={project} pageText={goalText} pageKind="screenplay" mode={zoomed ? 'journal' : 'drafting'} selectionText={scriptSelection} workshop={workshop !== 'off'} />}
           goalGlow={<GoalGlow text={goalText} />}
           dissolved={scriptDissolve.dissolved}
           rhizome={FLUX3 && barTheme === 'flux' ? <FluxScriptFoot entryId={id} paperRef={fluxPaperRef} total={rest.before + pages.length + rest.after}
