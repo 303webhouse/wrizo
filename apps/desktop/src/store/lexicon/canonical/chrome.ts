@@ -340,6 +340,11 @@ export const CANONICAL_CHROME = {
   intakeSignIn: 'Sign in.',
   intakeNotYours: 'Not your words?',
   intakeFresh: 'Start fresh.',
+  // THE INTAKE'S ACCOUNT STEP (pages/Intake.tsx -> components/Arrival.tsx; Nick's words, Dec 5): the line on each face of the account box, and the one line once she has signed in (components/IntakeShelfNote.tsx)
+  intakeCreateLine: 'Your 100 words become your first Page.',
+  intakeSignInLine: 'Your 100 words go on your Shelf as a new Page.',
+  intakeShelfLine: 'Your 100 words are a new Page on your Shelf.',
+  intakeOpenShelf: 'Open Shelf',
   intakeUnlocked: 'Unlocked the Machina theme',
   intakeKept: 'Your first 100 words are done, and kept.',
   intakePick: 'Pick Your Theme ›',

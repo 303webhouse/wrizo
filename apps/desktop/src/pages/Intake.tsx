@@ -118,8 +118,8 @@ function IntakeScreen({ kept, onFresh }: { kept: IntakeRecord | null; onFresh: (
         <div className="wz-intake-notice" role="status">
           <p className="wz-intake-notice-title">{t('intakeUnlocked')}</p>
           <p className="wz-intake-notice-line">{t('intakeKept')}</p>
-          {/* the five theme tiles it opens are the next stage */}
-          <button type="button" className="wz-intake-pick" ref={pickRef}>{t('intakePick')}</button>
+          {/* the five theme tiles go between this button and the account box when Nick has ruled the Wrizors' drawings; until then she keeps the theme this device has and the box comes at once */}
+          <button type="button" className="wz-intake-pick" ref={pickRef} onClick={() => { keepNow(); navigate('/', { replace: true, state: { intakeAccount: true } }); }}>{t('intakePick')}</button>
         </div>
       )}
       <div className="wz-intake-foot">

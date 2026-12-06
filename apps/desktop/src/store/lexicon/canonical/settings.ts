@@ -143,6 +143,9 @@ export const CANONICAL_SETTINGS = {
   authSignIn: 'Sign in',
   authSigningIn: 'one moment…',
   authNewHere: 'New here? Create an account',
+  // the intake's own door on the sign-in pop-up (Nick, Dec 5, ruling 8; behind ?intake=1): the second words are the link
+  authIntakeNew: 'New to Wrizo?',
+  authIntakeWrite: 'Write your first 100 words ›',
   authBack: '← back',
   authPanelTag: 'Input',
   authDoorStart: 'Start Writing',
