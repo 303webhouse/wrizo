@@ -36,6 +36,8 @@ export function rateLimit(maxPerWindow: number, windowMs: number, keyFn?: (req: 
     }
 
     if (entry.count >= maxPerWindow) {
+      // TRUST (Dec 6): a refusal says when to come back, so a start that draws one can wait the right time and not guess (the app reads it)
+      res.setHeader('Retry-After', String(Math.max(1, Math.min(Math.ceil(windowMs / 1000), Math.ceil((entry.windowStart + windowMs - now) / 1000)))));
       res.status(429).json({ error: 'Too many requests. Try again shortly.' });
       return;
     }

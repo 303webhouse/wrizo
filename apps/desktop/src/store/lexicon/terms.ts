@@ -745,6 +745,8 @@ export type DeskTermId =
   | 'authConsentLead' | 'authConsentTerms' | 'authConsentAnd' | 'authConsentPrivacy'
   // TRUST piece D: the one question about words written signed out (components/KeptWordsAsk.tsx), and the line when a browser has no room to set another writer's words aside
   | 'keptWordsOne' | 'keptWordsMany' | 'keptWordsStays' | 'keptWordsAdd' | 'keptWordsNotMine' | 'keptWordsNoRoom' | 'authNoRoom'
+  // TRUST (Dec 6): the line a start shows when the server has asked it to wait for a while, and its button
+  | 'startBusy' | 'startBusyTry'
   | 'settingsPrivacy' | 'settingsTerms' | 'settingsDeleteWriteTo'
   // TRUST Q5: the Alpha record's one-time card, and its switch in Settings
   | 'alphaCardAsk' | 'alphaCardYes' | 'alphaCardNo' | 'alphaCardFailed' | 'settingsShareDoors' | 'settingsShareDoorsNote'

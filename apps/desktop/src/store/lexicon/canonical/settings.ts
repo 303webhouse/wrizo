@@ -163,6 +163,9 @@ export const CANONICAL_SETTINGS = {
   keptWordsAdd: 'Add them to this account',
   keptWordsNotMine: 'Not mine',
   keptWordsNoRoom: 'This browser has no room to move them. They are still kept here.',
+  // TRUST (Dec 6, the /auth limiter plan): a start the server asked to wait, still waiting after half a minute (components/StartBusy.tsx)
+  startBusy: 'Wrizo is busy right now. It keeps trying.',
+  startBusyTry: 'Try again',
   authNoRoom: 'This browser has no room to set aside another writer’s unsaved words, so you were not signed in.',
   authCreateHeading: 'Save your writing to an account.',
   authCreateSub: "Add an email and your writing follows you to any device.",
