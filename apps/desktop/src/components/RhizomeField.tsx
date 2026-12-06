@@ -6,7 +6,7 @@ import { lapPlan, segmentsFor, geometryKey, pickSurvivor, hashSeed, type GrowthG
 import { variationOn, pacedFrac, shootClass } from '../arbor2/shoots';   // ARBOR v2 mockup, item 7: drawn only under ?arbor2=1
 import { isArbor2 } from '../arbor2/flag';
 import { lifeOf, effective, lifePlan, tipOf, segKey, setCurrentRhizome, subscribeLife } from '../arbor2/rhizomeLife';   // ARBOR v2 mockup, r5 §8b: only under ?arbor2=1
-import { ArborVines, type Room } from '../arbor2/vines';   // ARBOR v2 mockup r19: the rhizome drawn as vines (Arbor's presentation; the growth is this file's)
+import { ArborVines, branchesFor, type Room } from '../arbor2/vines';   // ARBOR v2 mockup r19: the rhizome drawn as vines (Arbor's presentation; the growth is this file's)
 import { liveQueryAll, registerLiveSite } from '../store/liveDom';
 import { useFlourish } from '../store/flourish';
 
@@ -312,13 +312,25 @@ export function RhizomeField({ text, seedKey, paperRef, goalOverride }: {
     return () => { gone = true; if (url) URL.revokeObjectURL(url); };
   }, [maskKey]);   // eslint-disable-line react-hooks/exhaustive-deps
 
+  // D4 (Fable, Dec 6, condition 1): THE REDRAW NEVER RIDES HER KEY. The denser drawing is redrawn at every word, so what the vines show catches up to the words two frames after the
+  // key that wrote them has painted (the same plan, so a new page or lap draws at once; the flash draws whole at once): a Space costs what a letter does
+  const wantP = flashLap != null ? 1 : Math.max(0, Math.min(1, drawFrac));
+  const [painted, setPainted] = useState<{ plan: typeof plan; p: number }>({ plan, p: wantP });
+  useEffect(() => {
+    if (painted.plan === plan && painted.p === wantP) return undefined;
+    let a = 0, b = 0;
+    a = requestAnimationFrame(() => { b = requestAnimationFrame(() => setPainted({ plan, p: wantP })); });
+    return () => { cancelAnimationFrame(a); cancelAnimationFrame(b); };
+  }, [plan, wantP, painted]);
+  const vineP = painted.plan === plan ? painted.p : wantP;
+  const branches = branchesFor(n);
+
   if (!active) return null;
 
   const w = m?.geo.width ?? 0, h = m?.geo.height ?? 0;
   // ARBOR v2 mockup r19 (spec draft 35 §18.1 F; Fable: Arbor's own presentation behind this seam): under the flag the same plan, the same k and
   // the same kept laps are drawn as filled, tapered vines (src/arbor2/vines.tsx). Off the flag (lifeOn false) nothing below changes.
   const vines = lifeOn && !!m && !!roomStable;
-  const vineP = flashLap != null ? 1 : Math.max(0, Math.min(1, drawFrac));   // r21 §18.6: this lap's words / its goal (the flash draws it whole)
   const clipD = m ? groundClipPath(w, h, m.holes) : '';
 
   // ARBOR v2 mockup r20: the flash as a brass copy of the vines in its own layer (styles/arbor-v2.css: opacity only, composited) - the field
@@ -329,7 +341,7 @@ export function RhizomeField({ text, seedKey, paperRef, goalOverride }: {
       style={{ clipPath: clipD ? `path(evenodd, "${clipD}")` : undefined,
         ...(flashMask ? { maskImage: `url("${flashMask}")`, WebkitMaskImage: `url("${flashMask}")`, maskSize: '100% 100%', WebkitMaskSize: '100% 100%', maskRepeat: 'no-repeat', WebkitMaskRepeat: 'no-repeat', maskMode: 'alpha' } : {}) }}
       data-mask={flashMask ? 'bitmap' : 'svg'}>
-      <g mask={flashMask ? undefined : 'url(#wz-rhizome-mask)'}><ArborVines plan={plan} past={pastPlans} geo={CANON} room={roomStable!} p={vineP} fromTip={shownVisit > 0} /></g>
+      <g mask={flashMask ? undefined : 'url(#wz-rhizome-mask)'}><ArborVines plan={plan} past={pastPlans} geo={CANON} room={roomStable!} p={vineP} fromTip={shownVisit > 0} branches={branches} /></g>
     </svg>
   ) : null;
 
@@ -372,7 +384,7 @@ export function RhizomeField({ text, seedKey, paperRef, goalOverride }: {
         </>
       )}
       <g clipPath={m ? 'url(#wz-rhizome-ground)' : undefined} mask={m ? 'url(#wz-rhizome-mask)' : undefined}>
-        {vines ? <ArborVines plan={plan} past={pastPlans} geo={CANON} room={roomStable!} p={vineP} fromTip={shownVisit > 0} /> : (<>
+        {vines ? <ArborVines plan={plan} past={pastPlans} geo={CANON} room={roomStable!} p={vineP} fromTip={shownVisit > 0} branches={branches} /> : (<>
         {pastPaths.length > 0 && (
           <g className="wz-rhizome-past">
             {pastPaths.map((p) => <path key={p.key} className="wz-rhizome-old" data-thick={p.thick ? 'true' : undefined} data-w={p.w} d={p.d} />)}

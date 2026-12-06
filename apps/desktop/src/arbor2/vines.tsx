@@ -12,12 +12,8 @@
 //     drawn and then CURVES out through the page's nearer side (the side it leans to): its own turns carried along a bend from its start, heading
 //     up (down), to an end in the corner beyond the page's side - 60-150 px short of the rail / the window's edge, 20-60 px from the bar / the
 //     bottom. With enough room it exits top / bottom as drawn.
-//   reach (§18.6): p = this lap's words / its goal; stem i in growth order starts at t0 = 0.27 i/(N-1) and shows full x ease(clamp((p - t0)/(1 - t0)))
-//     of itself, ease(x) = x^0.75 (at 52/60 every stem at ~86-90%).
-//   r21 (Fable Nov 5: "every stem out by half the goal" at 1366 too): what SHOWS is paced so every main stem has left the page by p = 0.5. Its exit
-//     is the share of its length past which it stays off the page, plus 14 px (from the same seed + words and the page's edges); the shown reach
-//     is the larger of the curve above and a pace that reaches the exit at p = 0.5 (eased from t0) and then runs straight to the curve's own
-//     value at 52/60 - so the late reach is the curve's, unchanged, and nothing is stored.
+//   reach (r22, D4): every stem grows together: p = this lap's words / its goal; a main shows full x p^0.5 of itself (77% at 60 of 100 words). It was a stagger over the
+//     first 27%, x^0.75, and a pace that had every stem off the page by half the goal (r21): TOUR's drawing (the Wrizors, Dec 6) and Nick's note: 100 words must already read.
 //   branches (levels 2 and 3 of the spec: here 1 and 2) leave their parent at its join point as the parent's tip passes it, each 35-60% of the
 //     parent's full length, growing as the parent completes: reach = clamp((parent's reach - join) / (1 - join)).
 //   widths: main ~9-11 px at the centre (a lap from an earlier tip: 4.2), w = w0 (1 - t)^1.6 along the stem's full length; a branch 55-80% of its
@@ -28,21 +24,29 @@
 import { memo } from 'react';
 import type { GrowthGeometry, GrowthSegment, LapPlan } from '../store/rhizomeGrowth';
 
-const TAPER = 1.6, TIP_PX = 8, MAX_BRANCH = 4.2, PIECE = 5, T0_MAX = 0.27, EASE = 0.75, MAIN_TARGET = 10, DEG = Math.PI / 180;
+const TAPER = 1.6, TIP_PX = 8, MAX_BRANCH = 4.2, PIECE = 5, MAIN_TARGET = 10, DEG = Math.PI / 180;
 type Pt = { x: number; y: number };
 // pl / pt / pr / pb: the page's own edges (svg coordinates), so a stem can tell whether it has room to leave through the top or the bottom
 export type Room = { cx: number; cy: number; left: number; right: number; top: number; bottom: number; pl: number; pt: number; pr: number; pb: number };
 // a stem as planned (canonical units) and its family
-type Stem = { stem: number; level: 0 | 1 | 2; pts: Pt[]; seg: number[]; order: number; derived?: boolean; parent?: Stem; joinI?: number; ratioPick: number; marginPick: number; lenPick: number };
+type Stem = { stem: number; level: 0 | 1 | 2; pts: Pt[]; seg: number[]; order: number; derived?: boolean; synth?: boolean; parent?: Stem; joinI?: number; ratioPick: number; marginPick: number; lenPick: number };
 // a stem on the screen
-type Drawn = { s: Stem; pts: Pt[]; arc: number[]; total: number; w0: number; ratio: number | null; joinU: number; t0: number; bent?: boolean; exitU?: number };
-const BEND_GAP = 60, HALF = 0.5, LATE = 52 / 60, EXIT_PX = 14;
+type Drawn = { s: Stem; pts: Pt[]; arc: number[]; total: number; w0: number; ratio: number | null; joinU: number; bent?: boolean };
+const BEND_GAP = 60;
+// r22 (D4, Nick Dec 6: "even a small goal like 100 words should still produce enough growth to be noticeable as a rhizome round the page"; the Wrizors' TOUR drawing):
+// every stem grows together, reach = full x progress^REACH_POW; each long main carries BRANCHES_MIN..BRANCHES_MAX branches (more with a longer goal) leaving at 50-92% of it,
+// each branch 1-2 twigs. The 100-word drawing is the floor; a longer goal adds branches, never a longer stem than the window.
+const REACH_POW = 0.5, JOIN_FROM = 0.5, JOIN_TO = 0.92, BRANCHES_MIN = 3, BRANCHES_MAX = 5;
+/** Branches a main stem carries at this goal: 3 at 100 words or fewer, 5 at 1,000 or more, by the log between. */
+export const branchesFor = (goalWords: number): number => {
+  const k = Math.max(0, Math.min(1, Math.log10(Math.max(1, goalWords) / 100)));
+  return Math.round(BRANCHES_MIN + (BRANCHES_MAX - BRANCHES_MIN) * k);
+};
 
 const hash01 = (n: number) => { let h = (n * 2654435761) >>> 0; h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 13; return (h >>> 0) / 4294967296; };
 const arcOf = (pts: Pt[]) => { const a = [0]; for (let i = 1; i < pts.length; i++) a.push(a[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y)); return a; };
 const turn = (p: Pt, o: Pt, a: number): Pt => { const c = Math.cos(a), si = Math.sin(a), dx = p.x - o.x, dy = p.y - o.y; return { x: o.x + dx * c - dy * si, y: o.y + dx * si + dy * c }; };
 const widthAt = (d: Drawn, arc: number) => d.w0 * Math.pow(Math.max(0, 1 - arc / Math.max(1e-6, d.total)), TAPER);
-const ease = (x: number) => Math.pow(Math.max(0, Math.min(1, x)), EASE);
 const pointAt = (d: Drawn, len: number): { p: Pt; i: number } => {
   const L = Math.max(0, Math.min(d.total, len)); let i = 1; while (i < d.arc.length - 1 && d.arc[i] < L) i++;
   const a = d.arc[i - 1], b = d.arc[i], u = b > a ? (L - a) / (b - a) : 0;
@@ -67,9 +71,10 @@ function bendOut(src: Pt[], S: Pt, E: Pt): Pt[] {
 }
 
 // ---- the family, from the plan (canonical; once per plan) ----
-const familyCache = new WeakMap<LapPlan, Stem[]>();
-function familyOf(plan: LapPlan, geo: GrowthGeometry): Stem[] {
-  const hit = familyCache.get(plan); if (hit) return hit;
+const familyCache = new WeakMap<LapPlan, Map<number, Stem[]>>();
+function familyOf(plan: LapPlan, geo: GrowthGeometry, B: number): Stem[] {
+  let byB = familyCache.get(plan); if (!byB) { byB = new Map(); familyCache.set(plan, byB); }
+  const hit = byB.get(B); if (hit) return hit;
   const by = new Map<number, { segs: GrowthSegment[]; idx: number[] }>();
   plan.segments.forEach((s, i) => { let e = by.get(s.stem); if (!e) { e = { segs: [], idx: [] }; by.set(s.stem, e); } e.segs.push(s); e.idx.push(i); });
   const n = Math.max(1, plan.segments.length);
@@ -99,33 +104,47 @@ function familyOf(plan: LapPlan, geo: GrowthGeometry): Stem[] {
     stems.push(copy); placed.push(target);
     for (const b of stems.filter((x) => x.level === 1 && x.parent === src)) stems.push({ ...b, stem: id++, pts: b.pts.map((p) => turn(p, o, rot)), derived: true, parent: copy });
   }
-  // the third level: off each branch long enough, one twig from ~45% along (its own tail, turned 25-60 deg)
-  for (const b of stems.filter((s) => s.level === 1 && s.pts.length >= 6)) {
-    const i = Math.floor((b.pts.length - 1) * 0.45);
-    const side = hash01(b.stem + 97) < 0.5 ? -1 : 1, a = side * (25 + 35 * hash01(b.stem + 131)) * DEG;
-    const tail = b.pts.slice(i, i + Math.max(3, Math.round((b.pts.length - i) * 0.6)));
-    stems.push({ stem: id++, level: 2, pts: tail.map((p) => turn(p, b.pts[i], a)), seg: b.seg.slice(i, i + tail.length - 1), order: b.order, derived: true, parent: b, joinI: i,
-      ratioPick: hash01(b.stem + 173), marginPick: 0, lenPick: hash01(b.stem + 191) });
+  // r22 (D4): every long main carries B branches leaving at 50-92% of it - the plan's own first, the rest the main's own tail turned 30-60 deg
+  for (const m of stems.filter((s) => s.level === 0 && s.pts.length > 5)) {
+    const have = stems.filter((x) => x.level === 1 && x.parent === m).length;
+    for (let k = have; k < B; k++) {
+      const u = JOIN_FROM + (JOIN_TO - JOIN_FROM) * ((k + hash01(m.stem + 311 * (k + 1))) / Math.max(1, B));
+      const i = Math.max(2, Math.min(m.pts.length - 4, Math.round((m.pts.length - 1) * u)));
+      const side = hash01(m.stem + 53 * (k + 1)) < 0.5 ? -1 : 1, a = side * (30 + 30 * hash01(m.stem + 71 * (k + 1))) * DEG;
+      const tail = m.pts.slice(i);
+      stems.push({ stem: id++, level: 1, pts: tail.map((p) => turn(p, m.pts[i], a)), seg: m.seg.slice(i, i + tail.length - 1), order: m.order, derived: true, synth: true, parent: m, joinI: i,
+        ratioPick: hash01(m.stem + 400 + k), marginPick: 0, lenPick: hash01(m.stem + 500 + k) });
+    }
   }
-  familyCache.set(plan, stems);
+  // the third level: off each branch long enough, a twig from ~45% along (its own tail, turned 25-60 deg) and, for about half the branches, a second from ~75% (r22: 1-2 twigs)
+  for (const b of stems.filter((s) => s.level === 1 && s.pts.length >= 4)) {
+    for (const [at, salt, only] of [[0.45, 0, 1], [0.75, 1000, 0.5]] as const) {
+      if (only < 1 && hash01(b.stem + 211) >= only) continue;
+      const i = Math.floor((b.pts.length - 1) * at);
+      if (b.pts.length - i < 3) continue;
+      const side = hash01(b.stem + 97 + salt) < 0.5 ? -1 : 1, a = side * (25 + 35 * hash01(b.stem + 131 + salt)) * DEG;
+      const tail = b.pts.slice(i, i + Math.max(3, Math.round((b.pts.length - i) * 0.6)));
+      stems.push({ stem: id++, level: 2, pts: tail.map((p) => turn(p, b.pts[i], a)), seg: b.seg.slice(i, i + tail.length - 1), order: b.order, derived: true, parent: b, joinI: i,
+        ratioPick: hash01(b.stem + 173 + salt), marginPick: 0, lenPick: hash01(b.stem + 191 + salt) });
+    }
+  }
+  byB.set(B, stems);
   return stems;
 }
 
 // ---- on the screen (once per plan and room) ----
 const drawnCache = new WeakMap<LapPlan, Map<string, Map<Stem, Drawn>>>();
-function drawnOf(plan: LapPlan, geo: GrowthGeometry, room: Room, fromTip: boolean): Map<Stem, Drawn> {
-  const key = [room.cx, room.cy, room.left, room.right, room.top, room.bottom, room.pl, room.pt, room.pr, room.pb].map((v) => Math.round(v)).join(',') + (fromTip ? ',1' : ',0');
+function drawnOf(plan: LapPlan, geo: GrowthGeometry, room: Room, fromTip: boolean, B: number): Map<Stem, Drawn> {
+  const key = [room.cx, room.cy, room.left, room.right, room.top, room.bottom, room.pl, room.pt, room.pr, room.pb].map((v) => Math.round(v)).join(',') + (fromTip ? ',1' : ',0') + `,b${B}`;
   let byRoom = drawnCache.get(plan); if (!byRoom) { byRoom = new Map(); drawnCache.set(plan, byRoom); }
   const hit = byRoom.get(key); if (hit) return hit;
-  const fam = familyOf(plan, geo), o = geo.origin, C = { x: room.cx, y: room.cy };
+  const fam = familyOf(plan, geo, B), o = geo.origin, C = { x: room.cx, y: room.cy };
   const out = new Map<Stem, Drawn>();
   // one scale for a lap grown from a tip (it keeps the plan's shape whole); the centred lap scales each main stem to the room
   const half = Math.max(1, Math.min(room.cx - room.left, room.right - room.cx));
   const g = half / Math.max(1, geo.width / 2);
   const mains = fam.filter((s) => s.level === 0).sort((a, b) => a.order - b.order);
-  const longMains = mains.filter((s) => s.pts.length > 3);
-  const t0Of = new Map<Stem, number>(); longMains.forEach((s, i) => t0Of.set(s, longMains.length > 1 ? (T0_MAX * i) / (longMains.length - 1) : 0));
-  const mk = (s: Stem, pts: Pt[], w0: number, ratio: number | null, joinU: number, t0: number) => { const arc = arcOf(pts); const d: Drawn = { s, pts, arc, total: arc[arc.length - 1], w0, ratio, joinU, t0 }; out.set(s, d); return d; };
+  const mk = (s: Stem, pts: Pt[], w0: number, ratio: number | null, joinU: number) => { const arc = arcOf(pts); const d: Drawn = { s, pts, arc, total: arc[arc.length - 1], w0, ratio, joinU }; out.set(s, d); return d; };
   for (const s of mains) {
     let pts: Pt[];
     const end = s.pts[s.pts.length - 1], dx0 = end.x - o.x, dy0 = end.y - o.y, dist = Math.hypot(dx0, dy0);
@@ -141,7 +160,7 @@ function drawnOf(plan: LapPlan, geo: GrowthGeometry, room: Room, fromTip: boolea
         const sx = Math.abs(dx) > 1e-6 ? Math.sign(dx) : (hash01(s.stem + 557) < 0.5 ? -1 : 1);
         const ex = sx < 0 ? Math.min(room.pl - 40, room.left + 60 + 90 * s.marginPick) : Math.max(room.pr + 40, room.right - 60 - 90 * s.marginPick);
         const ey = dy < 0 ? room.top + 20 + 40 * hash01(s.stem + 563) : room.bottom - 20 - 40 * hash01(s.stem + 563);
-        mk(s, bendOut(s.pts, S, { x: ex, y: ey }), fromTip ? MAX_BRANCH : 9 + 2 * hash01(s.stem), null, 0, t0Of.get(s) ?? 0).bent = true;
+        mk(s, bendOut(s.pts, S, { x: ex, y: ey }), fromTip ? MAX_BRANCH : 9 + 2 * hash01(s.stem), null, 0).bent = true;
         continue;
       }
       if (Math.abs(dx) >= Math.abs(dy)) { const tx = dx < 0 ? room.left + 60 + 90 * s.marginPick : room.right - 60 - 90 * s.marginPick; f = (tx - S.x) / (Math.abs(dx) < 1e-6 ? 1e-6 : dx); }
@@ -149,14 +168,7 @@ function drawnOf(plan: LapPlan, geo: GrowthGeometry, room: Room, fromTip: boolea
       f = Math.max(40 / Math.max(1, Math.hypot(dx, dy)), f);
       pts = s.pts.map((p) => ({ x: S.x + (p.x - s0.x) * f, y: S.y + (p.y - s0.y) * f }));
     }
-    mk(s, pts, fromTip ? MAX_BRANCH : 9 + 2 * hash01(s.stem), null, 0, t0Of.get(s) ?? 0);
-  }
-  // r21: each main stem's exit - past this share of its length it stays off the page (plus EXIT_PX, so its visible tip is clearly out)
-  for (const d of out.values()) {
-    if (d.s.level !== 0 || d.total <= 0) continue;
-    const N = 240; let lastIn = -1;
-    for (let i = 0; i <= N; i++) { const q = pointAt(d, (d.total * i) / N).p; if (q.x >= room.pl && q.x <= room.pr && q.y >= room.pt && q.y <= room.pb) lastIn = i; }
-    d.exitU = lastIn < 0 ? 0 : Math.min(1, ((d.total * (lastIn + 1)) / N + EXIT_PX) / d.total);
+    mk(s, pts, fromTip ? MAX_BRANCH : 9 + 2 * hash01(s.stem), null, 0);
   }
   // branches, then twigs: each from its parent's drawn point at the join, 35-60% of the parent's full length
   for (const level of [1, 2] as const) {
@@ -165,13 +177,13 @@ function drawnOf(plan: LapPlan, geo: GrowthGeometry, room: Room, fromTip: boolea
       if (!par) continue;
       const joinU = par.arc[Math.min(par.arc.length - 1, s.joinI ?? 0)] / Math.max(1e-6, par.total);
       const start = pointAt(par, joinU * par.total).p;
-      const L = (0.35 + 0.25 * s.lenPick) * par.total;
+      const L = (s.synth ? 0.22 + 0.2 * s.lenPick : 0.35 + 0.25 * s.lenPick) * par.total;   // r22: a branch added for the goal runs shorter, so a branch off the main's last third stays near it
       // scaled by its own PATH length, so its drawn length is the share of its parent's it should be
       const a0 = s.pts[0], ca = arcOf(s.pts), dd = Math.max(1, ca[ca.length - 1]);
       const f = L / dd;
       const wp = Math.max(widthAt(par, joinU * par.total), widthAt(par, par.total * 0.9));
       const w0 = Math.min(MAX_BRANCH, (0.55 + 0.25 * s.ratioPick) * wp);
-      mk(s, s.pts.map((p) => ({ x: start.x + (p.x - a0.x) * f, y: start.y + (p.y - a0.y) * f })), w0, wp > 0 ? Math.round((w0 / wp) * 1000) / 1000 : null, joinU, 0);
+      mk(s, s.pts.map((p) => ({ x: start.x + (p.x - a0.x) * f, y: start.y + (p.y - a0.y) * f })), w0, wp > 0 ? Math.round((w0 / wp) * 1000) / 1000 : null, joinU);
     }
   }
   byRoom.set(key, out);
@@ -243,20 +255,15 @@ function piecesOf(dw: Drawn, len: number): Piece[] {
 }
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
-const Stems = memo(function Stems({ plan, geo, room, p, fromTip }: { plan: LapPlan; geo: GrowthGeometry; room: Room; p: number; fromTip: boolean }) {
-  const drawn = drawnOf(plan, geo, room, fromTip);
+const Stems = memo(function Stems({ plan, geo, room, p, fromTip, B }: { plan: LapPlan; geo: GrowthGeometry; room: Room; p: number; fromTip: boolean; B: number }) {
+  const drawn = drawnOf(plan, geo, room, fromTip, B);
   const reach = new Map<Stem, number>();
   const reachOf = (d: Drawn): number => {
     const got = reach.get(d.s); if (got != null) return got;
     let r: number;
     if (d.s.level === 0) {
-      if (p >= 1 || d.s.pts.length <= 3) r = 1;
-      else {
-        // the curve, and the pace that has the stem off the page by p = 0.5 (r21, Fable Nov 5)
-        const base = (q: number) => ease((q - d.t0) / (1 - d.t0)), ex = d.exitU ?? 0;
-        const pace = p <= HALF ? ex * ease((p - d.t0) / Math.max(1e-6, HALF - d.t0)) : ex + ((Math.max(base(LATE), ex) - ex) * (p - HALF)) / (LATE - HALF);
-        r = Math.min(1, Math.max(base(p), pace));
-      }
+      // r22 (D4): every stem together, full x progress^0.5 (77% at 60 words); it was a stagger, x^0.75 and a pace that had every stem off the page by half the goal (r21)
+      r = p >= 1 || d.s.pts.length <= 3 ? 1 : Math.pow(Math.max(0, p), REACH_POW);
     }
     else { const par = d.s.parent ? drawn.get(d.s.parent) : undefined; const rp = par ? reachOf(par) : 0; r = Math.max(0, Math.min(1, (rp - d.joinU) / Math.max(1e-6, 1 - d.joinU))); }
     reach.set(d.s, r); return r;
@@ -271,8 +278,7 @@ const Stems = memo(function Stems({ plan, geo, room, p, fromTip }: { plan: LapPl
         return piecesOf(d, len).map((pc, i) => (
           <path key={`${d.s.stem}:${i}`} className="arbor2-vine" d={pc.d} fillOpacity={pc.fo} data-stem={d.s.stem}
             {...(pc.head ? { 'data-level': d.s.level, 'data-w0': Math.round(d.w0 * 100) / 100, 'data-x0': r1(d.pts[0].x), 'data-y0': r1(d.pts[0].y),
-              'data-ratio': d.ratio ?? undefined, 'data-derived': d.s.derived ? 'true' : undefined, 'data-bent': d.bent ? 'true' : undefined, 'data-t0': d.s.level === 0 ? Math.round(d.t0 * 1000) / 1000 : undefined, 'data-exit': d.exitU != null ? Math.round(d.exitU * 1000) / 1000 : undefined,
-              'data-reach': Math.round(r * 1000) / 1000, 'data-full': r1(d.total), 'data-ex': r1(end.x), 'data-ey': r1(end.y), 'data-vx': r1(tip.x), 'data-vy': r1(tip.y),
+              'data-ratio': d.ratio ?? undefined, 'data-derived': d.s.derived ? 'true' : undefined, 'data-bent': d.bent ? 'true' : undefined, 'data-reach': Math.round(r * 1000) / 1000, 'data-full': r1(d.total), 'data-ex': r1(end.x), 'data-ey': r1(end.y), 'data-vx': r1(tip.x), 'data-vy': r1(tip.y),
               'data-join': d.s.level > 0 ? Math.round(d.joinU * 1000) / 1000 : undefined, 'data-parent': d.s.parent ? d.s.parent.stem : undefined } : {})} />
         ));
       })}
@@ -282,15 +288,15 @@ const Stems = memo(function Stems({ plan, geo, room, p, fromTip }: { plan: LapPl
 
 /** The vines: the laps before this one (whole), then this lap at progress p (0..1; the flash draws it whole). `geo` is the plan's canonical
  *  geometry; `room` the screen's (the page's centre, the rail's right edge, the bar's bottom, the window). Memoised: a letter redraws nothing. */
-export const ArborVines = memo(function ArborVines({ plan, past, geo, room, p, fromTip }: { plan: LapPlan | null; past: LapPlan[]; geo: GrowthGeometry; room: Room; p: number; fromTip: boolean }) {
+export const ArborVines = memo(function ArborVines({ plan, past, geo, room, p, fromTip, branches = BRANCHES_MIN }: { plan: LapPlan | null; past: LapPlan[]; geo: GrowthGeometry; room: Room; p: number; fromTip: boolean; branches?: number }) {
   return (
     <g className="arbor2-vines">
       {past.length > 0 && (
         <g className="arbor2-vines-past">
-          {past.map((pl, v) => <Stems key={v} plan={pl} geo={geo} room={room} p={1} fromTip={v > 0} />)}
+          {past.map((pl, v) => <Stems key={v} plan={pl} geo={geo} room={room} p={1} fromTip={v > 0} B={branches} />)}
         </g>
       )}
-      {plan && <Stems plan={plan} geo={geo} room={room} p={p} fromTip={fromTip} />}
+      {plan && <Stems plan={plan} geo={geo} room={room} p={p} fromTip={fromTip} B={branches} />}
     </g>
   );
 });
