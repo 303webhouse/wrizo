@@ -90,7 +90,7 @@ await withHarness(async (app) => {
     await press('.wz-tutor-panel [data-lens="reader"] .wz-lens-prompt', 600);
     const staged = await state();
     const reqs = await read('window.__reqs');
-    await press(tab('drafting'), 900);
+    await press(tab('draft'), 900);
     await feedback();
     const back = await state();
     seen.push({ theme, draft, ws, opened, staged, reqs, back });
@@ -119,12 +119,11 @@ await withHarness(async (app) => {
   await feedback();
   const typed = await state();
   ok('W7 words typed into the empty Section take its count away, and the Plan row\'s stays', empty.counts.join('|') === COUNTS.join('|') && typed.counts.join('|') === COUNTS[0], { empty: empty.counts, typed: typed.counts });
-  // put the Section back to empty for what follows
-  await read("window.wrizoPatchEntry('wf-b', { text: '' }); window.wrizoFlushNow(); null");
-
+  // off the page, put the Section back to empty for what follows (an open editor would write its words back), then turn No AI on: a fact is stamped (reorg/prefsSaved.ts drops one without `at`)
   await app.goto('/');
-  await sleep(500);
-  await read("(() => { const k = 'wrizo-reorg-prefs'; const v = JSON.parse(localStorage.getItem(k) || '{}'); v.noAi = { on: true }; localStorage.setItem(k, JSON.stringify(v)); return null; })()");
+  await sleep(800);
+  await read("window.wrizoPatchEntry('wf-b', { text: '' }); window.wrizoFlushNow(); null");
+  await read("(() => { const k = 'wrizo-reorg-prefs'; const v = JSON.parse(localStorage.getItem(k) || '{}'); v.noAi = { on: true, at: new Date().toISOString() }; localStorage.setItem(k, JSON.stringify(v)); return null; })()");
   await app.reload();
   const off = [];
   for (const theme of THEMES) {
