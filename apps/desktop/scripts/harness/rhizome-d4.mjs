@@ -175,7 +175,7 @@ await withHarness(async (app) => {
         const at99 = new Map(s2.all.map((x) => [x[1], x]));
         const lost = s.all.filter((x) => { const y = at99.get(x[1]); return !y || y[2] !== x[2] || y[3] !== x[3] || y[4] !== x[4] || y[5] + 0.002 < x[5]; });
         ok(`G3 ${tag}: one drawing that only grows - every one of the ${s.all.length} stems drawn at 60 words (mains, branches, twigs) is still there at 99, from the same point, at the same full length, drawn no shorter`,
-          s.all.length > 40 && s2.all.length >= s.all.length && lost.length === 0, J({ at60: s.all.length, at99: s2.all.length, lost: lost.length, firstLost: lost.slice(0, 3) }));
+          s.all.length >= 20 && s2.all.length >= s.all.length + 20 && lost.length === 0, J({ at60: s.all.length, at99: s2.all.length, lost: lost.length, firstLost: lost.slice(0, 3) }));
         ok(`R1 ${tag}: the redraw never rides the key - the vines are as they were in the letter's own frame, and the drawing moves in a later frame (not the first, within 3 s)`,
           r.key === r.a && r.frame === r.a && first >= 1, J({ a: r.a, key: r.key, frame: r.frame, firstChangedFrameAfter: first, frames: r.later.length }));
       }
