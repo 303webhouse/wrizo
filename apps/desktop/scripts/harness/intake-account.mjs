@@ -59,7 +59,9 @@ await withHarness(async (app) => {
     await ev(`document.querySelector('${ED}')?.focus(); null`);
     await app.typeKeys(HUNDRED);
     await sleep(3500);
-    const pressed = await press('.wz-intake-pick');
+    //> const pressed = await press('.wz-intake-pick');   // SUPERSEDED (Dec 6, FIX piece E: "Pick Your Theme ›" now shows the tiles before the account box), kept verbatim
+    // successor: the pick button, then Arbor's tile, then the account box
+    const pressed = await press('.wz-intake-pick') && await press('.wz-intake-tile[data-intake-tile="plateau"]');
     await soft("!!document.querySelector('.wz-popout')", 15000);
     await sleep(800);
     return pressed;

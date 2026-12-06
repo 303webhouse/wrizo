@@ -10,6 +10,7 @@ import { FIRST_RUN_WORD_TARGET } from './pageEditor/useFirstRunGate';
 import { wearTheme } from '../store/theme';
 import { clearIntake, readIntake, writeIntake, type IntakeRecord } from '../store/deviceWords';
 import { wordCount } from '../store/wordCount';
+import { IntakeTiles } from '../components/IntakeTiles';
 import { setFirstRunGateActive } from '../store/firstRunGateActive';
 import { useDeskLexicon } from '../store/deskLexicon';
 import type { WritingGoal } from '../store/writingGoal';
@@ -48,7 +49,10 @@ function IntakeScreen({ kept, onFresh }: { kept: IntakeRecord | null; onFresh: (
   const fullRef = useRef(startsFull);
   const [full, setFull] = useState(startsFull);
   const [notice, setNotice] = useState(false);
+  const [tiles, setTiles] = useState(false);   // "Pick Your Theme ›" was pressed: the five tiles stand in the notice's place
   const pickRef = useRef<HTMLButtonElement>(null);
+  // Arbor or Machina: the pick is kept on the intake's record (it is worn at the claim, deviceWords.ts), and the account box follows
+  const choose = (theme: 'plateau' | 'machina') => { if (!dropped.current && latest.current.trim()) writeIntake({ text: latest.current, theme }); navigate('/', { replace: true, state: { intakeAccount: true } }); };
   const gate = useMemo<ForwardGate>(() => ({
     noPaste: true,
     shut: () => fullRef.current,
@@ -114,12 +118,13 @@ function IntakeScreen({ kept, onFresh }: { kept: IntakeRecord | null; onFresh: (
           )}
         </ModeStage>
       </DeskFrame>
-      {notice && (
+      {notice && tiles && <div className="wz-intake-tiles-sheet"><IntakeTiles onPick={choose} /></div>}
+      {notice && !tiles && (
         <div className="wz-intake-notice" role="status">
           <p className="wz-intake-notice-title">{t('intakeUnlocked')}</p>
           <p className="wz-intake-notice-line">{t('intakeKept')}</p>
-          {/* the five theme tiles go between this button and the account box when Nick has ruled the Wrizors' drawings; until then she keeps the theme this device has and the box comes at once */}
-          <button type="button" className="wz-intake-pick" ref={pickRef} onClick={() => { keepNow(); navigate('/', { replace: true, state: { intakeAccount: true } }); }}>{t('intakePick')}</button>
+          {/* the five theme tiles stand between this button and the account box (Nick's tiles, Dec 6: components/IntakeTiles.tsx) */}
+          <button type="button" className="wz-intake-pick" ref={pickRef} onClick={() => { keepNow(); setTiles(true); }}>{t('intakePick')}</button>
         </div>
       )}
       <div className="wz-intake-foot">
