@@ -19,4 +19,10 @@ export default {
   'intake-000': (app, { tone }) => open(app, tone, 0),
   'intake-060': (app, { tone }) => open(app, tone, 60),
   'intake-100': (app, { tone }) => open(app, tone, 100),
+  'intake-who': (app, c) => who(app, c),
+};
+export const who = async (app, { tone }) => {
+  await open(app, tone, 0);
+  const info = await app.evalJs(`(() => { const out = []; for (const [x, y] of [[40, 300], [40, 120], [40, 700]]) { const e = document.elementFromPoint(x, y); let n = e, chain = []; for (let i = 0; n && i < 5; i += 1, n = n.parentElement) chain.push(n.tagName.toLowerCase() + '.' + String(n.className).split(' ').slice(0, 2).join('.')); out.push(chain.join(' < ')); } return out.join(' | '); })()`);
+  throw new Error(info);
 };
