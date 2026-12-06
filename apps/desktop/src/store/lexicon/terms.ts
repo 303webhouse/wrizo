@@ -1096,6 +1096,7 @@ export type DeskTermId =
   | 'mobileNoResults'
   | 'mobileNotKept'
   | 'mobileSignIn'
+  | 'mobileNewHere'
   | 'mobileDocNoBoard'
   | 'mobileLeaveUnfiled'
   | 'mobileDoc'

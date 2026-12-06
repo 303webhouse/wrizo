@@ -12,6 +12,7 @@ import { subscribe, getJournalEntries, getJournalEntry, getSystemKind, isPairedP
 import { startSync, stopSync } from '../store/sync';
 import { useStaleClient } from '../store/staleClient';
 import { SIGNED_OUT_KEY } from '../store/signedOutHere';
+import { INTAKE_GATE } from '../store/intakeGate';
 import { liveBoxes } from '../store/boxTombstones';
 import { titleOfText } from '../reorg/backMenu/planOps';
 import { markdownToHtml, plainToHtml } from '../reorg/publishingHtml';
@@ -141,6 +142,8 @@ export function Companion(): ReactNode {
       <div className="mc-shell"><main className="mc-main mc-signin">
         <span className="mc-brand">WRIZO</span>
         <a className="mc-btn mc-primary" href="/?back=m">{t('mobileSignIn')}</a>
+        {/* WHAT SOMEONE NEW SEES (Fable, Dec 5): there is no intake on the phone, so the line shows only where the intake is on (store/intakeGate.ts) */}
+        {INTAKE_GATE && <p className="mc-newhere">{t('mobileNewHere')}</p>}
       </main></div>
     );
   }
