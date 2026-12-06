@@ -112,10 +112,15 @@ const flag = await import(`file://${dest.replace(/\\/g, '/')}?t=${Date.now()}`);
   const C2s = (s) => /authState === 'anon' && \(/.test(s) && /wz-arrival-signin/.test(s) && /\{t\('authSignIn'\)\}/.test(s);
   const C3s = (s) => /\{t\('authNewHere'\)\}/.test(s) && /authNewHere: 'New here\? Create an account'/.test(lexWords);
   ok('(C1) the hero STAYS behind the panel once the stage is past the doors (`behind`, not `gone`)', C1s(arr), '');
-  ok('(C2) a visible sign-in door (the lexicon\'s word) is offered whenever signed out (authState anon)', C2s(arr), '');
+  // PARKED 2026-12-05 (POLISH, piece B: signed out the doors are two, "Start Writing" and "Resume Writing"; the sign-in door IS the Resume Writing door, one button for what "Open" and "Sign in" both did). The lines as they stood, verbatim; live successors below:
+  //   const C2s = (s) => /authState === 'anon' && \(/.test(s) && /wz-arrival-signin/.test(s) && /\{t\('authSignIn'\)\}/.test(s);
+  //   ok('(C2) a visible sign-in door (the lexicon\'s word) is offered whenever signed out (authState anon)', C2s(arr), '');
+  const C2n = (s) => /authState === 'anon' \? 'wz-link wz-arrival-open wz-arrival-signin'/.test(s) && /\{t\('authDoorResume'\)\}/.test(s) && /onClick=\{handleOpen\}/.test(s);
+  ok('(C2) [successor] a visible sign-in door (Resume Writing, the lexicon\'s word) is offered whenever signed out (authState anon), and pressing it opens sign-in', C2n(arr), '');
   ok('(C3) "Create an account" stays on the sign-in panel (the lexicon\'s authNewHere)', C3s(arr), '');
   ok('(C1m) MUTATION KILLED: the hero marked gone again is red', !C1s(arr.replace("'wz-hero behind'", "'wz-hero gone'")), '');
-  ok('(C2m) MUTATION KILLED: a door with a literal word instead of the lexicon\'s is red', !C2s(arr.replace(/\{t\('authSignIn'\)\}/g, 'Sign in')), '');
+  // PARKED 2026-12-05 (as C2): ok('(C2m) MUTATION KILLED: a door with a literal word instead of the lexicon\'s is red', !C2s(arr.replace(/\{t\('authSignIn'\)\}/g, 'Sign in')), '');
+  ok('(C2m) [successor] MUTATION KILLED: a door with a literal word instead of the lexicon\'s is red', !C2n(arr.replace(/\{t\('authDoorResume'\)\}/g, 'Resume Writing')), '');
   ok('(C3m) MUTATION KILLED: the switch with its word taken out of the lexicon is red', !C3s(arr.replace("{t('authNewHere')}", 'New here? Create an account')), '');
 // PARKED 2026-12-02 (Fable, Dec 2 1:08 am: TRUST T5 gave Arrival.tsx two more faces, forgot and reset; the product is right, the check read the screen as it was before them). The line as it stood, verbatim; live successor below:
 //   ok('(C4) the first stage follows the flag: a signed-out device opens on sign-in',
