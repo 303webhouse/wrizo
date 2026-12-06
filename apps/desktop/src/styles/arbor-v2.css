@@ -883,13 +883,12 @@
 :root[data-arbor2][data-theme='plateau'] .arbor2-door:disabled{ cursor:default; opacity:.5; }
 :root[data-arbor2][data-theme='plateau'] .arbor2-front-doors[data-mode='splash'] .arbor2-door{ pointer-events:none; }
 :root[data-arbor2][data-theme='plateau'] .arbor2-front-doors[data-mode='splash'] .arbor2-door:disabled{ opacity:1; }
-/* L20 (arbor-lettering-brief §1): Nick's drawing, box and word, as ONE MASK filled with the button's colour; the word stays for screen readers. */
-:root[data-arbor2][data-theme='plateau'] .arbor2-door-hand{ position:absolute; inset:0; background-color:currentColor; pointer-events:none;
-  -webkit-mask-position:center; mask-position:center; -webkit-mask-size:contain; mask-size:contain; -webkit-mask-repeat:no-repeat; mask-repeat:no-repeat; }
-:root[data-arbor2][data-theme='plateau'] .arbor2-door-hand[data-hand='write']{ -webkit-mask-image:url('/brand/arbor2/hand/arbor-hand-write.png'); mask-image:url('/brand/arbor2/hand/arbor-hand-write.png'); }
-:root[data-arbor2][data-theme='plateau'] .arbor2-door-hand[data-hand='signin']{ -webkit-mask-image:url('/brand/arbor2/hand/arbor-hand-signin.png'); mask-image:url('/brand/arbor2/hand/arbor-hand-signin.png'); }
-:root[data-arbor2][data-theme='plateau'] .arbor2-door-hand[data-hand='open']{ -webkit-mask-image:url('/brand/arbor2/hand/arbor-hand-open.png'); mask-image:url('/brand/arbor2/hand/arbor-hand-open.png'); }
-:root[data-arbor2][data-theme='plateau'] .arbor2-door-word{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+/* PIECE B (Dec 5): the box and the word are drawn here, in the button's colour, until Nick writes "Start Writing" and "Resume Writing" by hand: Alegreya Sans, on two lines where one will not go.
+   The size follows the drawing (--arbor2-u is one of its units), never under 12 px. */
+:root[data-arbor2][data-theme='plateau'] .arbor2-door-hand{ position:absolute; inset:0; box-sizing:border-box; display:flex; align-items:center; justify-content:center; padding:0 2px; border:1.5px solid currentColor; pointer-events:none; }
+:root[data-arbor2][data-theme='plateau'] .arbor2-door-word{ display:block; text-align:center; font-family:'Alegreya Sans', var(--font-ui); font-size:max(12px, calc(var(--arbor2-u) * 92)); line-height:1.05; }
+/* on a phone the drawing's box is 50 x 22: two lines of 12 px do not sit in it, so the drawn box grows 5 px up and down (the press area is the door's own, unchanged) */
+@media (max-width:480px){ :root[data-arbor2][data-theme='plateau'] .arbor2-door-hand{ inset:-5px 0; } }
 :root[data-arbor2][data-theme='plateau'] .arbor2-door:not(:disabled):is(:hover, :focus-visible){ color:#FF9800; }
 :root[data-arbor2][data-theme='plateau'] .arbor2-front-doors[data-phase='wait'] :is(.arbor2-door, .arbor2-door-create){ visibility:hidden; }
 :root[data-arbor2][data-theme='plateau'] .arbor2-front-doors[data-phase='in'] :is(.arbor2-door, .arbor2-door-create){ opacity:0; transform:translateY(6px); animation:arbor2-door-rise .42s ease-out calc(var(--arbor2-door-i) * .15s) forwards; }

@@ -19,6 +19,7 @@
 // built, WITH an announced box turn — the LIVE section needs the browser
 // pool; WS_BOX_TURN is read by withHarness itself, the same as every other
 // browser harness in this repo).
+// PIECE B (POLISH, Dec 5): the front doors read "Start Writing" and "Resume Writing" (were "Write" and "Open"/"Sign in"); the clicks below name the new words. The old words:  `app.click('Open')`.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -168,7 +169,7 @@ const tabWalk = async (app, maxSteps = 12) => {
 
 await withHarness(async (app) => {
   await freshArrival(app);
-  await app.click('Open'); // authState !== 'authed' under WS_ANON=1 -> Arrival's own handleOpen sets stage 'signin'
+  await app.click('Resume Writing'); // authState !== 'authed' under WS_ANON=1 -> Arrival's own handleOpen sets stage 'signin'
   await app.waitFor("!!document.querySelector('.wz-field')", { label: 'sign-in stage reached' });
 
   const signinWalk = await tabWalk(app, 10);

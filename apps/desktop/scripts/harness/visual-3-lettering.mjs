@@ -35,6 +35,16 @@ const PAGE = `(() => {
         hand: hand ? { file: (mask(hand) || '').split('/').pop(), url: mask(hand), ink: getComputedStyle(hand).backgroundColor, box: rect(hand), shown: shown(hand), hidden: hand.getAttribute('aria-hidden'), anim: getComputedStyle(hand).animationName, size: getComputedStyle(hand).maskSize } : null,
         wordHidden: !!word && w.width <= 1.5 && w.height <= 1.5, sketchShown: shown(sketch) };
     }),
+    // PIECE B (Dec 5): the doors are a drawn box (the hand's border, currentColor) round a typed word; doors() above is the reading of Nick's drawings, kept
+    doors2: () => [...document.querySelectorAll('.arbor2-front-doors .arbor2-door')].map((b) => {
+      const hand = b.querySelector('.arbor2-door-hand'), word = b.querySelector('.arbor2-door-word');
+      const hs = hand && getComputedStyle(hand), ws = word && getComputedStyle(word), wr = word && word.getBoundingClientRect(), hr = hand && hand.getBoundingClientRect();
+      const c = b.getBoundingClientRect(), tall = [-11.5, 11.5].every((dy) => document.elementFromPoint(c.x + c.width / 2, c.y + c.height / 2 + dy) === b);
+      return { name: (b.textContent || '').trim(), box: rect(b), colour: getComputedStyle(b).color, hit: hit(b), tall,
+        hand: hand ? { ring: hs.borderTopColor, ringW: parseFloat(hs.borderTopWidth), ringStyle: hs.borderTopStyle, mask: mask(hand), box: rect(hand), anim: hs.animationName } : null,
+        word: word ? { ink: ws.color, font: ws.fontFamily, size: parseFloat(ws.fontSize), seen: wr.width > 4 && wr.height > 4, cut: word.scrollWidth > word.clientWidth + 1 || word.scrollHeight > word.clientHeight + 1,
+          inside: wr.left >= hr.left - 0.5 && wr.right <= hr.right + 0.5 && wr.top >= hr.top - 0.5 && wr.bottom <= hr.bottom + 0.5 } : null };
+    }),
     create: () => { const c = q('.arbor2-door-create'); if (!c) return null; const s = getComputedStyle(c), text = c.querySelector('span') || c, ts = getComputedStyle(text);
       const door = q('.arbor2-door.wz-arrival-signin'), ground = (() => { for (let n = c; n; n = n.parentElement) { const bg = getComputedStyle(n).backgroundColor; if (!/rgba\\(.*, 0\\)|transparent/.test(bg)) return bg; } return 'rgb(11, 6, 3)'; })();
       return { words: (c.textContent || '').trim(), tag: c.tagName, box: rect(c), text: rect(text), door: door ? rect(door) : null, font: ts.fontFamily, size: parseFloat(ts.fontSize), colour: ts.color,
@@ -78,14 +88,25 @@ await withHarness(async (app) => {
     await part(`D ${at}`, async () => {
       await front({ authed, width: size.width, height: size.height });
       const d = await v('doors()'), want = FILES[authed];
-      ok(`D1 [${at}]: two doors, each its own drawing; the word stays in the button, visually hidden; the drawn box is gone`,
-        d.length === 2 && want.every(([name, file], i) => d[i] && d[i].name === name && d[i].hand && d[i].hand.file === file && d[i].hand.shown && d[i].hand.hidden === 'true' && d[i].wordHidden && !d[i].sketchShown), d.map((x) => ({ name: x.name, hand: x.hand && x.hand.file, wordHidden: x.wordHidden, sketch: x.sketchShown })));
-      ok(`D2 [${at}]: each door ${size.w} x ${size.h}, the drawing whole inside it, at least 10 px apart, pressable`,
-        d.length === 2 && d.every((x) => near(x.box.w, size.w, 2.5) && near(x.box.h, size.h, 2) && x.hit && x.hand && x.hand.size === 'contain' && near(x.hand.box.w, x.box.w, 1) && near(x.hand.box.h, x.box.h, 1)) && d[1].box.x - d[0].box.r >= 10, d.map((x) => x.box));
-      const loaded = [];
-      for (let i = 0; i < d.length; i++) loaded.push(d[i].hand ? await v(`load(${J(d[i].hand.url)})`) : null);
-      ok(`D3 [${at}]: both ink files load, at their own size`, want.every(([, , w, h], i) => loaded[i] && loaded[i].w === w && loaded[i].h === h), loaded);
-      ok(`D4 [${at}]: cream at rest, and the drawing takes the button's colour`, d.every((x) => x.colour === CREAM && x.hand && x.hand.ink === CREAM), d.map((x) => [x.colour, x.hand && x.hand.ink]));
+      const d2 = await v('doors2()'), WORDS = ['Start Writing', 'Resume Writing'];
+      // PARKED 2026-12-05 (POLISH, piece B: the doors read "Start Writing" and "Resume Writing", typed in Alegreya Sans inside a drawn box, until Nick writes them by hand; his old drawings are kept, unused). As it stood, verbatim; live successor below:
+      //ok(`D1 [${at}]: two doors, each its own drawing; the word stays in the button, visually hidden; the drawn box is gone`,
+      //  d.length === 2 && want.every(([name, file], i) => d[i] && d[i].name === name && d[i].hand && d[i].hand.file === file && d[i].hand.shown && d[i].hand.hidden === 'true' && d[i].wordHidden && !d[i].sketchShown), d.map((x) => ({ name: x.name, hand: x.hand && x.hand.file, wordHidden: x.wordHidden, sketch: x.sketchShown })));
+      ok(`D1 [${at}]: [successor] two doors, "Start Writing" and "Resume Writing", each a drawn box round its typed word, seen; no drawing of Nick's in them`,
+        d2.length === 2 && WORDS.every((w, k) => d2[k] && d2[k].name === w && d2[k].hand && d2[k].hand.ringStyle === 'solid' && d2[k].hand.ringW >= 1 && !d2[k].hand.mask && d2[k].word && d2[k].word.seen && /Alegreya Sans/.test(d2[k].word.font)), d2.map((x) => ({ name: x.name, ring: x.hand && x.hand.ringStyle, mask: x.hand && x.hand.mask, font: x.word && x.word.font })));
+      // PARKED 2026-12-05 (POLISH, piece B: the doors read "Start Writing" and "Resume Writing", typed in Alegreya Sans inside a drawn box, until Nick writes them by hand; his old drawings are kept, unused). As it stood, verbatim; live successor below:
+      //ok(`D2 [${at}]: each door ${size.w} x ${size.h}, the drawing whole inside it, at least 10 px apart, pressable`,
+      //  d.length === 2 && d.every((x) => near(x.box.w, size.w, 2.5) && near(x.box.h, size.h, 2) && x.hit && x.hand && x.hand.size === 'contain' && near(x.hand.box.w, x.box.w, 1) && near(x.hand.box.h, x.box.h, 1)) && d[1].box.x - d[0].box.r >= 10, d.map((x) => x.box));
+      ok(`D2 [${at}]: [successor] each door ${size.w} x ${size.h}, the box whole inside it, the word whole inside the box and not cut, at least 10 px apart, pressable`,
+        d2.length === 2 && d2.every((x) => near(x.box.w, size.w, 2.5) && near(x.box.h, size.h, 2) && x.hit && x.hand && x.word && x.word.inside && !x.word.cut && near(x.hand.box.w, x.box.w, 1) && near(x.hand.box.h, x.box.h, 1)) && d2[1].box.x - d2[0].box.r >= 10, d2.map((x) => ({ box: x.box, word: x.word && { inside: x.word.inside, cut: x.word.cut, size: x.word.size } })));
+      // PARKED 2026-12-05 (POLISH, piece B: the doors read "Start Writing" and "Resume Writing", typed in Alegreya Sans inside a drawn box, until Nick writes them by hand; his old drawings are kept, unused). As it stood, verbatim; live successor below:
+      //const loaded = [];
+      //for (let i = 0; i < d.length; i++) loaded.push(d[i].hand ? await v(`load(${J(d[i].hand.url)})`) : null);
+      //ok(`D3 [${at}]: both ink files load, at their own size`, want.every(([, , w, h], i) => loaded[i] && loaded[i].w === w && loaded[i].h === h), loaded);
+      ok(`D3 [${at}]: [successor] the words are typed in Alegreya Sans, 12 px or more, and no ink file is asked for`, d2.length === 2 && d2.every((x) => x.word && /Alegreya Sans/.test(x.word.font) && x.word.size >= 12 && !x.hand.mask), d2.map((x) => x.word && [x.word.font, x.word.size]));
+      // PARKED 2026-12-05 (POLISH, piece B: the doors read "Start Writing" and "Resume Writing", typed in Alegreya Sans inside a drawn box, until Nick writes them by hand; his old drawings are kept, unused). As it stood, verbatim; live successor below:
+      //ok(`D4 [${at}]: cream at rest, and the drawing takes the button's colour`, d.every((x) => x.colour === CREAM && x.hand && x.hand.ink === CREAM), d.map((x) => [x.colour, x.hand && x.hand.ink]));
+      ok(`D4 [${at}]: [successor] cream at rest: the word and the box take the button's colour`, d2.length === 2 && d2.every((x) => x.colour === CREAM && x.hand && x.hand.ring === CREAM && x.word && x.word.ink === CREAM), d2.map((x) => [x.colour, x.hand && x.hand.ring, x.word && x.word.ink]));
       const c = await v('create()');
       if (authed) {
         ok(`C3 [${at}]: signed in there is no Create Account link`, c === null, c);
@@ -103,17 +124,24 @@ await withHarness(async (app) => {
     for (let i = 0; i < 2; i++) {
       const p = centre(d[i].box); await app.mouseMove(p.x, p.y); await sleep(450);
       const h = (await v('doors()'))[i];
-      ok(`D5 [${d[i].name}]: brass on hover`, h.colour === BRASS && !!h.hand && h.hand.ink === BRASS, [h.colour, h.hand && h.hand.ink]);
+      const h2 = (await v('doors2()'))[i];
+      // PARKED 2026-12-05 (POLISH, piece B: the doors read "Start Writing" and "Resume Writing", typed in Alegreya Sans inside a drawn box, until Nick writes them by hand; his old drawings are kept, unused). As it stood, verbatim; live successor below:
+      //ok(`D5 [${d[i].name}]: brass on hover`, h.colour === BRASS && !!h.hand && h.hand.ink === BRASS, [h.colour, h.hand && h.hand.ink]);
+      ok(`D5 [${d[i].name}]: [successor] brass on hover: the word and the box`, h2.colour === BRASS && !!h2.hand && h2.hand.ring === BRASS && !!h2.word && h2.word.ink === BRASS, [h2.colour, h2.hand && h2.hand.ring, h2.word && h2.word.ink]);
     }
     await app.mouseMove(5, 5); await sleep(450);
     // a real Tab from the page's start reaches the doors in order
     const seen = [];
     for (let i = 0; i < 8 && seen.length < 3; i++) {
       await app.key('Tab'); await sleep(350);
-      const f = await ev("(() => { const a = document.activeElement; if (!a || !a.closest('.arbor2-front-doors')) return null; const t = a.querySelector('.arbor2-door-hand') || a.querySelector('span') || a; const s = getComputedStyle(t); return { name: (a.textContent || '').trim(), ink: a.classList.contains('arbor2-door') ? s.backgroundColor : s.color }; })()");
+      // PARKED 2026-12-05 (POLISH, piece B: the doors read "Start Writing" and "Resume Writing", typed in Alegreya Sans inside a drawn box, until Nick writes them by hand; his old drawings are kept, unused). As it stood, verbatim; live successor below:
+      //const f = await ev("(() => { const a = document.activeElement; if (!a || !a.closest('.arbor2-front-doors')) return null; const t = a.querySelector('.arbor2-door-hand') || a.querySelector('span') || a; const s = getComputedStyle(t); return { name: (a.textContent || '').trim(), ink: a.classList.contains('arbor2-door') ? s.backgroundColor : s.color }; })()");
+      const f = await ev("(() => { const a = document.activeElement; if (!a || !a.closest('.arbor2-front-doors')) return null; const t = a.querySelector('.arbor2-door-hand') || a.querySelector('span') || a; const s = getComputedStyle(t); return { name: (a.textContent || '').trim(), ink: a.classList.contains('arbor2-door') ? s.borderTopColor : s.color }; })()");
       if (f) seen.push(f);
     }
-    ok('D6 the keyboard reaches Write, then Sign in, then Create Account, and each turns brass', seen.map((s) => s.name).join('|') === 'Write|Sign in|Create Account' && seen.every((s) => s.ink === BRASS), seen);
+    // PARKED 2026-12-05 (POLISH, piece B: the doors read "Start Writing" and "Resume Writing", typed in Alegreya Sans inside a drawn box, until Nick writes them by hand; his old drawings are kept, unused). As it stood, verbatim; live successor below:
+    //ok('D6 the keyboard reaches Write, then Sign in, then Create Account, and each turns brass', seen.map((s) => s.name).join('|') === 'Write|Sign in|Create Account' && seen.every((s) => s.ink === BRASS), seen);
+    ok('D6 [successor] the keyboard reaches Start Writing, then Resume Writing, then Create Account, and each turns brass', seen.map((s) => s.name).join('|') === 'Start Writing|Resume Writing|Create Account' && seen.every((s) => s.ink === BRASS), seen);
     const nudge = await ev("(() => { const f = document.querySelector('.arbor2-front-doors'); f.setAttribute('data-pulse', '1'); return [...f.querySelectorAll('.arbor2-door-hand')].map((h) => getComputedStyle(h).animationName); })()");
     ok('D7 the nudge animates the drawing itself', nudge.length === 2 && nudge.every((n) => n === 'arbor2-door-nudge'), nudge);
     const hovered = await v('create()');
@@ -126,10 +154,16 @@ await withHarness(async (app) => {
     await front({ authed: false, reduced: true });
     const d = await v('doors()');
     const still = await ev("(() => { const f = document.querySelector('.arbor2-front-doors'); f.setAttribute('data-pulse', '1'); return [...f.querySelectorAll('.arbor2-door, .arbor2-door-hand')].map((e) => getComputedStyle(e).animationName); })()");
-    ok('R1 reduced motion: no rise and no nudge; the drawings cream at rest', still.length === 4 && still.every((n) => n === 'none') && d.every((x) => !!x.hand && x.hand.ink === CREAM), { still, ink: d.map((x) => x.hand && x.hand.ink) });
+    const r2d = await v('doors2()');
+    // PARKED 2026-12-05 (POLISH, piece B: the doors read "Start Writing" and "Resume Writing", typed in Alegreya Sans inside a drawn box, until Nick writes them by hand; his old drawings are kept, unused). As it stood, verbatim; live successor below:
+    //ok('R1 reduced motion: no rise and no nudge; the drawings cream at rest', still.length === 4 && still.every((n) => n === 'none') && d.every((x) => !!x.hand && x.hand.ink === CREAM), { still, ink: d.map((x) => x.hand && x.hand.ink) });
+    ok('R1 reduced motion: [successor] no rise and no nudge; the boxes and words cream at rest', still.length === 4 && still.every((n) => n === 'none') && r2d.length === 2 && r2d.every((x) => !!x.hand && x.hand.ring === CREAM && x.word && x.word.ink === CREAM), { still, ink: r2d.map((x) => x.hand && x.hand.ring) });
     const p = centre(d[0].box); await app.mouseMove(p.x, p.y); await sleep(200);
     const h = (await v('doors()'))[0];
-    ok('R2 reduced motion: brass on hover, so the pointed door still shows', !!h.hand && h.hand.ink === BRASS, h.hand && h.hand.ink);
+    const hr2 = (await v('doors2()'))[0];
+    // PARKED 2026-12-05 (POLISH, piece B: the doors read "Start Writing" and "Resume Writing", typed in Alegreya Sans inside a drawn box, until Nick writes them by hand; his old drawings are kept, unused). As it stood, verbatim; live successor below:
+    //ok('R2 reduced motion: brass on hover, so the pointed door still shows', !!h.hand && h.hand.ink === BRASS, h.hand && h.hand.ink);
+    ok('R2 reduced motion: [successor] brass on hover, so the pointed door still shows', !!hr2.hand && hr2.hand.ring === BRASS && !!hr2.word && hr2.word.ink === BRASS, [hr2.hand && hr2.hand.ring, hr2.word && hr2.word.ink]);
   });
 
   await part('C5 the link opens sign-up', async () => {

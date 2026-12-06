@@ -441,24 +441,20 @@ export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; 
           {stage === 'doors' && (
             <div className="wz-arrival-doors">
               <button type="button" className="wz-btn wz-primary wz-arrival-write" disabled={!ready || landing} onClick={() => { void handleWrite(); }}>
-                {t('authDoorWrite')}
+                {t('authDoorStart')}
               </button>
-              <button type="button" className="wz-link wz-arrival-open" disabled={!ready || landing} onClick={handleOpen}>
-                Open
+              {/* signed out this is also the Sign in door: handleOpen opens the same pop-up */}
+              <button type="button" className={authState === 'anon' ? 'wz-link wz-arrival-open wz-arrival-signin' : 'wz-link wz-arrival-open'} disabled={!ready || landing} onClick={handleOpen}>
+                {t('authDoorResume')}
               </button>
               {landing && <div className="wz-sub wz-arrival-loading" role="status">Loading your pages…</div>}
-              {authState === 'anon' && (
-                <button type="button" className="wz-link wz-arrival-signin" onClick={() => { setError(''); setStage('signin'); }}>
-                  {t('authSignIn')}
-                </button>
-              )}
             </div>
           )}
           {/* the doors as the picture shows them behind the panel: not pressable, not read out (Machina's panel takes their place instead, stylesheet) */}
           {stage !== 'doors' && (
             <div className="wz-arrival-doors wz-arrival-doors-ghost" aria-hidden="true">
-              <span className="wz-btn wz-primary wz-arrival-write">{t('authDoorWrite')}</span>
-              {authState === 'anon' && <span className="wz-link wz-arrival-signin">{t('authSignIn')}</span>}
+              <span className="wz-btn wz-primary wz-arrival-write">{t('authDoorStart')}</span>
+              <span className="wz-link wz-arrival-open">{t('authDoorResume')}</span>
             </div>
           )}
         </section>

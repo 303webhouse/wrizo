@@ -10,6 +10,7 @@
 // to count — four wrappers now, not five. Parked verbatim below
 // (SUPERSEDED, this file's first-ever PARKED entry — no scaffold existed
 // here before); live successor stays in this file's own S3 section.
+// PIECE B (POLISH, Dec 5): the front doors read "Start Writing" and "Resume Writing" (were "Write" and "Open"/"Sign in"); the clicks below name the new words. The old words:  `app.click('Open')`, `app.click('Write')`.
 import { withHarness } from '../runtime-verify.mjs';
 
 const checks = [];
@@ -66,7 +67,7 @@ await withHarness(async (app) => {
   // F2 — Open, anon: routes to the existing sign-in (never a login wall on
   // Write; Open is the one door that can ask for credentials).
   // ==========================================================================
-  await app.click('Open');
+  await app.click('Resume Writing');
   await sleep(150);
   const signinShown = await app.evalJs("document.body.innerText.includes('Welcome back')");
   ok('F2: Open, anon (no local session) — reaches the existing sign-in, not a wall on the whole app', signinShown);
@@ -76,7 +77,7 @@ await withHarness(async (app) => {
   // ==========================================================================
   // S2/S3 — first-run Write: forced defaults + the veil mounts, inert.
   // ==========================================================================
-  await app.click('Write');
+  await app.click('Start Writing');
   await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'PageEditor mounted, framed, first run' });
   await sleep(300);
 
@@ -287,7 +288,7 @@ await withHarness(async (app) => {
   const secondBootDoors = await app.evalJs("({ write: !!document.querySelector('.wz-arrival-write'), open: !!document.querySelector('.wz-arrival-open') })");
   ok('F3: a second boot still renders Arrival — both doors live, it is the boot', secondBootDoors.write && secondBootDoors.open, JSON.stringify(secondBootDoors));
 
-  await app.click('Write');
+  await app.click('Start Writing');
   await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'PageEditor mounted, second write' });
   await sleep(300);
   const secondWriteGate = await app.evalJs("({ veil: document.querySelectorAll('.hb1-veil[data-veiled=\\'true\\']').length, banner: !!document.querySelector('.hb1-gate-banner') })");
@@ -305,7 +306,7 @@ await withHarness(async (app) => {
   await freshArrival(app, { anon: false });
   await app.emulateDpr(1, 800, 900); // below DESKFRAME_MIN_WIDTH (1100)
   await sleep(200); // let useDeskFrameViewport's matchMedia listener settle before interacting
-  await app.click('Write');
+  await app.click('Start Writing');
   await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'PageEditor mounted, legacy' });
   await sleep(300);
   const legacy = await app.evalJs(`({
@@ -332,7 +333,7 @@ await withHarness(async (app) => {
   await app.evalJs("localStorage.setItem('wrizo-forward-lock', '0')"); // the writer turns it off, deliberately
   await app.goto('/');
   await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'Arrival, second sub-1100px write' });
-  await app.click('Write');
+  await app.click('Start Writing');
   await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'PageEditor mounted, legacy, second write' });
   await sleep(300);
   const forwardLockAfterSecond = await app.evalJs("localStorage.getItem('wrizo-forward-lock')");
@@ -354,7 +355,7 @@ await withHarness(async (app) => {
   })()`);
   await app.reload();
   await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'Arrival, seeded resume target' });
-  await app.click('Open');
+  await app.click('Resume Writing');
   // A seeded loose entry with no pageType resumes into THE Page. [FX14 S2] The
   // resume route comes from getResumeTarget -> fromEntry -> routeForEntry (J6 S2
   // migrated it to the one shared predicate), which FX14 makes return /page/:id
@@ -389,7 +390,7 @@ if (process.env.HARNESS_PARKED === '1') {
   const pok = (name, pass, detail = '') => parkedChecks.push({ name, pass, detail });
   await withHarness(async (app) => {
     await freshArrival(app, { anon: true });
-    await app.click('Write');
+    await app.click('Start Writing');
     await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'PageEditor mounted, framed, first run (PARKED)' });
     await sleep(300);
     const veilParked = await app.evalJs("[...document.querySelectorAll('.hb1-veil')].length");
@@ -427,7 +428,7 @@ if (process.env.HARNESS_PARKED === '1') {
     // Page/Script only — the Board face keeps Done (untouched, out of
     // this file's own fixture entirely).
     await freshArrival(app, { anon: true });
-    await app.click('Write');
+    await app.click('Start Writing');
     await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'PageEditor mounted, framed, first run (PARKED, CD3)' });
     await sleep(300);
     await app.evalJs("document.querySelector('.forward-only-editor').focus()");

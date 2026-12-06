@@ -1879,3 +1879,6 @@ boardPresetsVisualHint=Sheets, frames and maps
 boardPresetsGuideHint=Three questions, then a Preset.
 # NOMAD's splash (Dec 5): the second door's word when signed in
 authDoorOpen=Open
+# THE INTAKE'S TWO DOORS (piece B, Dec 5; Nick)
+authDoorStart=Start Writing
+authDoorResume=Resume Writing
