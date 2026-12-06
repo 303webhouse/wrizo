@@ -46,11 +46,13 @@ async function errorMessage(res: Response, fallback: string): Promise<string> {
 }
 
 // WHO IS HERE (apiMe, with TRUST piece D's third answer): "the server says there is no session" and "the server could not be reached" are different: the first locks a device an account has used, the second leaves her pages with her
-export type Who = { kind: 'user'; user: AuthUser } | { kind: 'none' } | { kind: 'unreachable' };
+// TRUST (Dec 6, the /auth limiter plan): a 429 is a fourth answer, "busy": the server is there and may know her; it only asked her to wait (Retry-After, seconds). It is neither "no session" nor "no connection", and it never shows the doors.
+export type Who = { kind: 'user'; user: AuthUser } | { kind: 'none' } | { kind: 'unreachable' } | { kind: 'busy'; retryAfter: number };
 export async function apiWho(): Promise<Who> {
   try {
     const res = await fetch('/auth/me', { credentials: 'include' });
     if (res.ok) return { kind: 'user', user: (await res.json()) as AuthUser };
+    if (res.status === 429) { const wait = Number(res.headers.get('Retry-After')); return { kind: 'busy', retryAfter: Number.isFinite(wait) && wait >= 1 ? Math.floor(wait) : 5 }; }
     return res.status === 401 ? { kind: 'none' } : { kind: 'unreachable' };
   } catch {
     return { kind: 'unreachable' };

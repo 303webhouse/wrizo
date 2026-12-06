@@ -174,6 +174,8 @@ async function callRoute(router, routePath, method, body, session) {
   return new Promise((resolve, reject) => {
     const res = { statusCode: 200, body: undefined };
     res.status = (c) => { res.statusCode = c; return res; };
+    // TRUST (Dec 6, the /auth limiter plan): a refusal now carries Retry-After, so the stand-in response takes headers; nothing else about it changes
+    res.headers = {}; res.setHeader = (k, v) => { res.headers[k.toLowerCase()] = String(v); return res; };
     res.json = (b) => { res.body = b; resolve({ status: res.statusCode, body: res.body, session: req.session }); return res; };
     let handler;
     try { handler = findHandler(router, routePath, method); } catch (e) { reject(e); return; }
