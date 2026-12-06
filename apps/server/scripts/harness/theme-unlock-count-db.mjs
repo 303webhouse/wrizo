@@ -222,7 +222,7 @@ try {
     return { name, d, landed: out !== src, expectRed, tag: `m${n}`, allowThrow };
   };
   // the push's own delta line, whatever the compiled call of the counter is named
-  const DELTA = /wordsDelta += Math.max(0, (.+?)(e.text) - oldWords);/;
+  const DELTA = /wordsDelta \+= Math\.max\(0, (.+?)\(e\.text\) - oldWords\);/;
   const MUT = [
     mutate('the per-record delta drops its "- oldWords" term (always re-adds the WHOLE new count)', 'sync.js',
       // MENDED (FIX, Dec 5; Fable, 6:36 pm): the counter lives in its own module, so the compiled call reads `(0, wordCount_1.wordCount)(e.text)` and the old text no longer landed. The old line:
