@@ -45,5 +45,5 @@ await withHarness(async (app) => {
     } catch (e) { console.log(`PROBE ${where}-${n}-${r}: threw ${String((e && e.message) || e).slice(0, 160)}`); }
   }
 });
-console.log('ZZ-RHIZOME-PROBE DONE');
+console.log('ZZ-RHIZOME-PROBE VERIFY: FAIL - 0/1 (not a check: it fails on purpose so the PROBE lines above land in the failed folder)');
 process.exit(0);
