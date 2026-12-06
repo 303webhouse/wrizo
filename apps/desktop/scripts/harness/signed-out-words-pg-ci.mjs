@@ -296,6 +296,24 @@ await scenario('W', async (h, app) => {
   ok('W2 and they are in no account', (await anyoneHolds('ZZ-W')) === 0);
 });
 
+// M  the phone's Sign In (/?back=m) leaves for /m/ the moment it succeeds (MOBILE-B, mobile/16-signin-return): the one question is answered BEFORE she leaves (Fable, Dec 5, 7:59 pm: "say which in your tip's report, with a check")
+await scenario('M', async (h) => {
+  const b = await makeAccount('bee');
+  await h.write('ZZ-M words from before the phone sign-in');
+  await h.reload();
+  await h.ev("history.replaceState(null, '', '/?back=m#/'); true");
+  await h.signIn(b);
+  const stood = await h.ev("location.pathname");
+  const askedNow = await h.asked();
+  ok('M1 she is still on the desk, and the question is up', stood === '/' && askedNow, { stood, askedNow });
+  ok('M2 and nothing is in her account before the answer', (await holds(b.id, 'ZZ-M')) === 0);
+  if (askedNow) await h.answer('add');
+  let gone = false;
+  try { await h.wait("location.pathname === '/m/'", 'the phone page', 12000); gone = true; } catch { /* stays */ }
+  ok('M3 after her answer she is taken to /m/', askedNow && gone);
+  ok('M4 and "Add them" took the words into her pages', gone && (await h.inWorking('ZZ-M')));
+});
+
 await db.end();
 await stopServer();
 const failed = checks.filter((c) => !c.pass).length;
