@@ -357,19 +357,46 @@ const persistedShapeKept = (other, ws) => {
   const body = other.split('\n').filter((l) => /^[-+]/.test(l) && !/^(---|\+\+\+)/.test(l));
   // SUPERSEDED (Nov 21, footnotes: writingGoal.ts imports wordsOnly and counts through it, three added lines that name it or say a footnote is not a word), kept verbatim:
   // const added = body.filter((l) => l.startsWith('+'));
-  const added = body.filter((l) => l.startsWith('+') && !/wordsOnly|footnote/i.test(l));
+  // SUPERSEDED (Dec 6, FIX piece E: the visit's goal, a block of writingGoal.ts held in memory), kept verbatim:
+  // const added = body.filter((l) => l.startsWith('+') && !/wordsOnly|footnote/i.test(l));
+  // SUPERSEDED (Dec 6, FIX piece E mend: her saved goal's own hook, a second in-memory block of writingGoal.ts), kept verbatim:
+  // const added = body.filter((l) => l.startsWith('+') && !/wordsOnly|footnote|visit|effective\(\)|^\+\s*(useEffect\(\(\) => \{|\}, \[\]\);|return on;|\})\s*$/i.test(l));
+  const added = body.filter((l) => l.startsWith('+') && !/wordsOnly|footnote|visit|effective\(\)|saved|^\+\s*(useEffect\(\(\) => \{|\}, \[\]\);|return on;|\})\s*$/i.test(l));
   const storageTouched = body.filter((l) => /localStorage|KEY|setItem|getItem|JSON\.|^[-+]\s*[a-zA-Z]+\??: /.test(l));
   const exportsGone = body.filter((l) => /^-\s*export /.test(l)).map((l) => (/export\s+(?:async\s+)?function\s+(\w+)/.exec(l) || [, l])[1]);
   const wsTouched = ws.split('\n').some((l) => (l.startsWith('-') || l.startsWith('+')) && !l.startsWith('---') && !l.startsWith('+++') && !/themeTracker|consultant/.test(l) && /wrizo-writing-settings|const KEY|^[-+]\s*[a-zA-Z]+\??: /.test(l));
   return added.length === 0 && storageTouched.length === 0 && exportsGone.every((n) => STEP11_GETTERS.includes(n)) && !wsTouched;
 };
-ok('(T3c) [successor 2: Free Write = Typewriter + themeTracker + consultant] the persisted shape is main\'s: forwardLock.ts and writingGoal.ts add nothing and lose only their unused getters (#13 step 11), and writingSettings.ts changes no line of its interface, its DEFAULTS or its storage key except the themeTracker and consultant lines',
+//> ok('(T3c) [successor 2: Free Write = Typewriter + themeTracker + consultant] the persisted shape is main\'s: forwardLock.ts and writingGoal.ts add nothing and lose only their unused getters (#13 step 11), and writingSettings.ts changes no line of its interface, its DEFAULTS or its storage key except the themeTracker and consultant lines',
+//>   (() => {
+//>     const baseRef = sh('git merge-base origin/main HEAD')?.trim();
+//>     const other = baseRef ? sh(`git diff -U0 ${baseRef} -- src/store/forwardLock.ts src/store/writingGoal.ts`) : null;
+//>     const ws = baseRef ? sh(`git diff -U0 ${baseRef} -- src/store/writingSettings.ts`) : null;
+//>     return persistedShapeKept(other, ws);
+//>   })(), 'by the diff against main');
+//> ok('(T3c) [successor 3: Free Write = Typewriter + themeTracker + consultant + the visit goal] the persisted shape is main\'s: forwardLock.ts adds nothing and writingGoal.ts adds only the visit goal in-memory block (setVisitGoal, useVisitGoalOn: no storage line), and both lose only their unused getters (#13 step 11), and writingSettings.ts changes no line of its interface, its DEFAULTS or its storage key except the themeTracker and consultant lines',
+//>   (() => {
+//>     const baseRef = sh('git merge-base origin/main HEAD')?.trim();
+//>     const other = baseRef ? sh(`git diff -U0 ${baseRef} -- src/store/forwardLock.ts src/store/writingGoal.ts`) : null;
+//>     const ws = baseRef ? sh(`git diff -U0 ${baseRef} -- src/store/writingSettings.ts`) : null;
+//>     return persistedShapeKept(other, ws);
+//>   })(), 'by the diff against main');
+//> ok('(T3c) [successor 3] the visit block is the one allowance: its lines pass, and a storage line or an unrelated line beside them is CAUGHT',
+//>   persistedShapeKept('+let visit: WritingGoal | null = null;\n+const effective = (): WritingGoal | null => visit ?? current;\n+export function setVisitGoal(next: WritingGoal | null): void {\n+  visit = next;\n+}\n', '') === true
+//>   && persistedShapeKept('+let visit = null;\n+  const kept = JSON.stringify(visit);\n', '') === false
+//>   && persistedShapeKept('+const extra = 1;\n', '') === false, '');
+ok('(T3c) [successor 4: Free Write = Typewriter + themeTracker + consultant + the visit goal + her saved goal hook] the persisted shape is main\'s: forwardLock.ts adds nothing and writingGoal.ts adds only the visit goal in-memory block (setVisitGoal, useVisitGoalOn) and her saved goal in-memory hook (useSavedWritingGoal: no storage line), and both lose only their unused getters (#13 step 11), and writingSettings.ts changes no line of its interface, its DEFAULTS or its storage key except the themeTracker and consultant lines',
   (() => {
     const baseRef = sh('git merge-base origin/main HEAD')?.trim();
     const other = baseRef ? sh(`git diff -U0 ${baseRef} -- src/store/forwardLock.ts src/store/writingGoal.ts`) : null;
     const ws = baseRef ? sh(`git diff -U0 ${baseRef} -- src/store/writingSettings.ts`) : null;
     return persistedShapeKept(other, ws);
   })(), 'by the diff against main');
+ok('(T3c) [successor 4] the saved goal hook is the second allowance: its lines pass, and a storage line or an unrelated line beside them is CAUGHT',
+  persistedShapeKept('+const savedSubs = new Set();\n+export function useSavedWritingGoal() {\n+  const [saved, setSaved] = useState(current);\n+  useEffect(() => {\n+    savedSubs.add(setSaved);\n+  }, []);\n+  return saved;\n+}\n', '') === true
+  && persistedShapeKept('+const savedSubs = new Set();\n+  const kept = JSON.stringify(saved);\n', '') === false
+  && persistedShapeKept('+const extra = 1;\n', '') === false, '');
+
 ok('(T3c) [successor 2: Free Write = Typewriter + themeTracker + consultant] MUTANT: a diff that changes a DEFAULTS line other than themeTracker, adds a line to writingGoal.ts, or removes a non-getter export is CAUGHT, and the themeTracker lines are allowed',
   persistedShapeKept('', '+  themeTracker: true,\n+  themeTracker: boolean;\n+  consultant: boolean;\n+  consultant: true,\n') === true
   && persistedShapeKept('', '-  progress: true,\n+  progress: false,\n') === false

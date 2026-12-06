@@ -263,7 +263,8 @@ export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; 
       if (!framed) setFirstRunComplete(true);
     }
     // the Write door opens a room, it does not build one: no row until the first word, and the door's meaning (a loose page) rides in the address [Arrival §2]
-    navigate(unbornHref({ origin: 'loose' }), firstRun ? { state: { firstRunGate: true } } : undefined);
+    // behind ?intake=1, a signed-in Start Writing (past her first run) is a new Free Write with a goal of 250 words for that visit
+    navigate(unbornHref({ origin: 'loose' }), firstRun ? { state: { firstRunGate: true } } : INTAKE_GATE && getCurrentUser() !== null ? { state: { visitGoal: true } } : undefined);
   };
 
   // Where an authed Open goes: the last Page or Board, else a fresh Free Write page. Shared by Open and by a

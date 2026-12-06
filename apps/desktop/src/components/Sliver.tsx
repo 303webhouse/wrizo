@@ -7,7 +7,7 @@ import { TypeControl, type TypeControlProps } from './TypeControl';
 import { requestOpen, noteClosed, registerDrawer, registerOpener } from '../store/menusDrawers';
 import { useWritingSettings, setWritingSettings } from '../store/writingSettings';
 import type { ProgressMetric, FadeDepth, ProgressStyle } from '../store/writingSettings';
-import { useWritingGoal, setWritingGoal, goalCount, goalFraction, DEFAULT_GOAL_LINES, type WritingGoal, type GoalUnit } from '../store/writingGoal';
+import { useWritingGoal, useSavedWritingGoal, setWritingGoal, goalCount, goalFraction, DEFAULT_GOAL_LINES, type WritingGoal, type GoalUnit } from '../store/writingGoal';
 // FX3 S5 — the writing-settings gear leaves the paper entirely and moves to
 // the sliver's own foot (below); rather than duplicate SettingsPanel/
 // ThemePanel/Seg/GearIcon's JSX here, they're exported from ModeStage.tsx
@@ -963,7 +963,7 @@ function SliverInstrumentRow({ lead, hasMilestones, target, typewriterAvailable 
           {session && (
           <section className="wz-foot-settings-block">
             <h4>{t('footMenuProgress')}</h4>
-            <ProgressFields target={target} hasMilestones={hasMilestones} />
+            <ProgressFields hasMilestones={hasMilestones} />
           </section>
           )}
         </div>
@@ -1022,8 +1022,9 @@ function TypewriterFields({ pageId, pageEmpty }: { pageId?: string; pageEmpty?: 
 // one goal, where there were two.
 // The unit is part of the goal: choosing one re-sets the goal in it. Time stays a stand-in until real writing
 // minutes are recorded (the sliver's clock is an opt-in timer, not a measure of writing).
-function ProgressFields({ target, hasMilestones }: { target: WritingGoal | null; hasMilestones?: boolean }) {
+function ProgressFields({ hasMilestones }: { hasMilestones?: boolean }) {
   const { t } = useDeskLexicon();
+  const target = useSavedWritingGoal();   // the goal she sets is her saved one, never the visit's
   const theme = useTheme();
   const flourish = useFlourish(theme);
   const settings = useWritingSettings();
