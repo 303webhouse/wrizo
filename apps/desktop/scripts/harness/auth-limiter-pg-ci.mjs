@@ -155,8 +155,11 @@ async function signedInPage(app, a) {
   await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-splash-hold', '50'); true");
   const res = await ev(`fetch('/auth/login', { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: ${J(a.email)}, password: ${J(PASS)} }) }).then((r) => r.status)`);
   if (res !== 200) throw new Error('the page could not sign in: ' + res);
+  const mine = await ev("fetch('/auth/me', { credentials: 'include' }).then((r) => r.status)");
+  if (mine !== 200) throw new Error('the page signed in but /auth/me answered ' + mine);
   await app.reload();
-  await wait("!!document.querySelector('span.wz-arrival-open')", 'a signed-in front door');
+  try { await wait("!document.querySelector('.wz-arrival')", 'a signed-in start leaves the front door', 25000); }
+  catch (e) { const seen = await ev("({ hash: location.hash, signin: !!document.querySelector('.wz-arrival-signin'), open: [...document.querySelectorAll('.wz-arrival-open')].map((b) => b.tagName + (b.disabled ? ':disabled' : '')), me: null })"); throw new Error(String(e.message).slice(0, 120) + ' | ' + JSON.stringify(seen)); }
   return { ev, wait };
 }
 // from here on, every document starts with /auth/me answered 429 (Retry-After: 1) until window.__meLet is set
@@ -181,7 +184,7 @@ await withPage('B1', async (app) => {
   let doorSeen = false; let landed = false;
   for (let i = 0; i < 90 && !landed; i += 1) {
     if (await ev("!!document.querySelector('.wz-arrival-signin')")) doorSeen = true;
-    landed = await ev("!!document.querySelector('span.wz-arrival-open') && !document.querySelector('.wz-arrival-signin')");
+    landed = await ev("!document.querySelector('.wz-arrival')");
     if (!landed) await sleep(100);
   }
   const calls = await ev('window.__meCalls');
@@ -205,7 +208,7 @@ await withPage('B2', async (app) => {
   if (said) {
     await ev('window.__meLet = true; true');
     await ev("document.querySelector('[data-start-busy] button').click(); true");
-    await wait("!!document.querySelector('span.wz-arrival-open') && !document.querySelector('.wz-arrival-signin') && !document.querySelector('[data-start-busy]')", 'signed in after Try again', 15000);
+    await wait("!document.querySelector('.wz-arrival') && !document.querySelector('[data-start-busy]')", 'signed in after Try again', 15000);
     ok('B4 "Try again" lands her signed in, and the line is gone', true);
   }
 });

@@ -423,6 +423,7 @@ async function callRoute(router, routePath, method, body, session) {
     return new Promise((resolve) => {
       const res = { statusCode: 200 };
       res.status = (c) => { res.statusCode = c; return res; };
+      res.setHeader = () => res;   // TRUST (Dec 6): the limiter's refusal now carries Retry-After; this stand-in takes and ignores headers
       res.json = (b) => resolve({ status: res.statusCode, body: b, next: false });
       limiter(req, res, () => resolve({ status: 200, body: undefined, next: true }));
     });
@@ -699,6 +700,7 @@ async function callRoute(router, routePath, method, body, session) {
     return new Promise((resolve) => {
       const res = { statusCode: 200 };
       res.status = (c) => { res.statusCode = c; return res; };
+      res.setHeader = () => res;   // TRUST (Dec 6): the limiter's refusal now carries Retry-After; this stand-in takes and ignores headers
       res.json = (b) => resolve({ status: res.statusCode, body: b, next: false });
       mw(req, res, () => resolve({ status: 200, body: undefined, next: true }));
     });
