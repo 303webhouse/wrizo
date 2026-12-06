@@ -353,8 +353,8 @@ try {
     //   ok(`OUT signed out: no Card, "${LINE.out}"`, out.where.reached && out.cards.length === 0 && out.line === LINE.out, { where: out.where, cards: out.cards.length, line: out.line });
     await sleep(600);
     const lock = await js(`(() => { const a = document.querySelector('.wz-arrival'); return { stage: a ? a.getAttribute('data-stage') : null, board: !!document.querySelector('.board-canvas') }; })()`);
-    const noCard = await boxes('out'); const kept = await pictures('drop');
-    ok("OUT signed out on a device that holds an account's marks: it is locked on the sign-in form, no Card was made, the Cards made before are still stored", lock.stage === 'signin' && !lock.board && noCard.length === 0 && kept.length >= 1, { lock, outBoxes: noCard.length, keptPictures: kept.length });
+    const noCard = await pictures('out'); const kept = await pictures('drop');   // the seeded Board 'out' holds its one word Card (out-k); a picture Card is what a drop makes
+    ok("OUT signed out on a device that holds an account's marks: it is locked on the sign-in form, no Card was made, the Cards made before are still stored", lock.stage === 'signin' && !lock.board && noCard.length === 0 && kept.length >= 1, { lock, outPictures: noCard.length, keptPictures: kept.length });
   }, { targetUrl: url });
 } catch (e) {
   console.log(`the walk stopped: ${e && e.stack ? e.stack.split('\n').slice(0, 4).join(' | ') : String(e)}`);

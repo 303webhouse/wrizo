@@ -46,7 +46,8 @@ const cfg = { theme: env.WA_THEME || 'plateau', flag: env.WA_FLAG || 'off', tone
 if (!THEMES[cfg.theme]) { console.error('WA_THEME must be plateau, flux or machina'); process.exit(2); }
 const TAG = `${THEMES[cfg.theme].label}/${cfg.tone}`;
 // PARKED (was, Dec 6: Arbor and Machina's signed-out sign-in door is the one Resume Writing door since L57, polish/door-words; the panel's own button still reads Sign in / Log in): const WORDS = { plateau: { door: 'Sign in', tag: null }, flux: { door: 'Log in', tag: 'N.01 · INPUT' }, machina: { door: 'Sign in', tag: null } }[cfg.theme];
-const WORDS = { plateau: { door: 'Resume Writing', button: 'Sign in', tag: null }, flux: { door: 'Log in', button: 'Log in', tag: 'N.01 · INPUT' }, machina: { door: 'Resume Writing', button: 'Sign in', tag: null } }[cfg.theme];
+// PARKED (was, Dec 6, my first successor; Flux's signed-out door also reads Resume Writing since the door words, its panel's button keeps Log in): const WORDS = { plateau: { door: 'Resume Writing', button: 'Sign in', tag: null }, flux: { door: 'Log in', button: 'Log in', tag: 'N.01 · INPUT' }, machina: { door: 'Resume Writing', button: 'Sign in', tag: null } }[cfg.theme];
+const WORDS = { plateau: { door: 'Resume Writing', button: 'Sign in', tag: null }, flux: { door: 'Resume Writing', button: 'Log in', tag: 'N.01 · INPUT' }, machina: { door: 'Resume Writing', button: 'Sign in', tag: null } }[cfg.theme];
 const lum = ([r, g, b]) => { const f = (v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
 const ratio = (a, b) => { const la = lum(a), lb = lum(b); return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05); };
 const hex = (c) => `#${c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`.toUpperCase();
