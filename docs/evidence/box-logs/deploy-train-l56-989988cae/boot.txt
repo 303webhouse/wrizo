@@ -1,0 +1,4 @@
+﻿Starting Container
+[migrate] added table server_marks
+[migrate] done: 1 added
+Writer Studio server listening on :8080

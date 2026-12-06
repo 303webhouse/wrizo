@@ -16,6 +16,8 @@
 //       Not a clock reading: it gates on both machines.
 //   L   R's pooled median <= C's pooled median + C's own median spread across rounds, R's pooled p95 <= C's p95 + C's p95 spread, no R key over
 //       100 ms. A TIMING line (scripts/lib/timing-gate.mjs): it gates on the box and is information on a hosted runner.
+//   MUT the clock bar's own mutant (Dec 5; Fable, 5:16 pm): a third arm each round, M, is R with a synthetic 40 ms burn on every beforeinput; the burn must land on every key, and L's own clauses must FAIL it
+//       (a TIMING line, as L is: it gates on the box). 40 ms because the clock is quantised to the frame: a burn under a frame can hide in the wait for it (rhizome-latency: 20 ms moved nothing, 40 ms +18).
 //   B   the build: the bundle served is dist-web's, built after the last src commit, from a clean src (a driver states and checks its build)
 //
 // Run (repo root; a box turn for L to gate): node apps/desktop/scripts/harness/reorg-rails-speed.mjs   (REORG_SPEED_ROUNDS=n, default 5)
@@ -32,6 +34,7 @@ const DIST = path.resolve(here, '..', '..', 'dist-web');
 const ROUNDS = Math.max(3, Number(process.env.REORG_SPEED_ROUNDS || 5));
 const KEYS = 44, MIN_KEYS = 40, GAP = 90, MAX_MS = 100;
 const VIEW = [1920, 1080];
+const BURN_MS = 40;   // the mutant arm's burn on every key
 const SEED = 'The toll ledgers survive for nineteen of the twenty-two years in question.';
 const CYCLE = 'the ledgers were kept at the gate and checked against the returns ';
 
@@ -87,7 +90,9 @@ await withHarness(async (app) => {
   let cursor = 0;
 
   const runArm = async (name, round) => {
-    const reorg = name === 'R';
+    // PARKED, NOT DELETED (FIX, Dec 5; Fable, 5:16 pm: "reorg-rails-speed has no mutant: give it one"; the mutant arm M is R with the burn). The old line:
+    //>    const reorg = name === 'R';
+    const reorg = name === 'R' || name === 'M', burn = name === 'M' ? BURN_MS : 0;
     // re-seed the page to the same text through the app's own seam (off any surface with a flush handler: the Desk), then open it in the arm
     await app.evalJs("location.hash = '#/'"); await sleep(400);
     await app.evalJs(`window.wrizoPatchEntry(${JSON.stringify(pageId)}, { text: ${JSON.stringify(SEED)} }); window.wrizoFlushNow && window.wrizoFlushNow();`);
@@ -121,31 +126,46 @@ await withHarness(async (app) => {
       if (window.__latOff) window.__latOff();
       const kd = () => { t0 = performance.now(); };
       const bi = () => { const t = t0; requestAnimationFrame(() => requestAnimationFrame(() => { const now = performance.now(); window.__lat.push({ ms: now - t, key: t, at: now }); })); };
+      window.__burned = 0; const slow = () => { const e = performance.now() + ${burn}; while (performance.now() < e) { /* the mutant: a slow key */ } window.__burned += 1; };
       document.addEventListener('keydown', kd, true); document.addEventListener('beforeinput', bi, true);
-      window.__latOff = () => { document.removeEventListener('keydown', kd, true); document.removeEventListener('beforeinput', bi, true); };
+      if (${burn}) document.addEventListener('beforeinput', slow, true);
+      // PARKED, NOT DELETED (FIX, Dec 5; Fable, 5:16 pm: "reorg-rails-speed has no mutant: give it one"; the burn comes off with the meter). The old line:
+      //>      window.__latOff = () => { document.removeEventListener('keydown', kd, true); document.removeEventListener('beforeinput', bi, true); };
+      window.__latOff = () => { document.removeEventListener('keydown', kd, true); document.removeEventListener('beforeinput', bi, true); document.removeEventListener('beforeinput', slow, true); };
       return true; })()`);
     let typed = '';
     for (let i = 0; i < KEYS; i += 1) { const ch = CYCLE[cursor % CYCLE.length]; cursor += 1; typed += ch; await app.typeKeys(ch); await sleep(GAP); }
     await sleep(250);
     const lat = await app.evalJs('window.__lat.map((x) => x.ms)');
+    const burned = await app.evalJs('window.__burned');
     const after = await app.evalJs('window.wrizoRailRenders ? window.wrizoRailRenders() : null');
     const nonWs = (s) => String(s || '').replace(/\s+/g, '').length;
     const want = nonWs(SEED) + nonWs(typed);
     const storedExpr = `((JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => e.id === ${JSON.stringify(pageId)}) || {}).text || '')`;
     let saved = false;
     try { await app.waitFor(`${storedExpr}.replace(/\\s+/g, '').length === ${want}`, { timeout: 8000, label: 'typed text saved' }); saved = true; } catch { saved = false; }
-    return { name, round, where, lat, renders: before === null || after === null ? null : after - before, saved };
+    // PARKED, NOT DELETED (FIX, Dec 5; Fable, 5:16 pm: "reorg-rails-speed has no mutant: give it one"; the arm says how many keys it burned). The old line:
+    //>    return { name, round, where, lat, renders: before === null || after === null ? null : after - before, saved };
+    return { name, round, where, lat, burned, renders: before === null || after === null ? null : after - before, saved };
   };
 
   await runArm('C', 0);   // warm-up, discarded
-  const res = { C: [], R: [] };
+  // PARKED, NOT DELETED (FIX, Dec 5; Fable, 5:16 pm: "reorg-rails-speed has no mutant: give it one"; the third arm). The old line:
+  //>  const res = { C: [], R: [] };
+  const res = { C: [], R: [], M: [] };
   for (let round = 1; round <= ROUNDS; round += 1) {
-    for (const name of round % 2 ? ['C', 'R'] : ['R', 'C']) res[name].push(await runArm(name, round));
+    // PARKED, NOT DELETED (FIX, Dec 5; Fable, 5:16 pm: "reorg-rails-speed has no mutant: give it one"; M runs after the pair in every round). The old line:
+    //>    for (const name of round % 2 ? ['C', 'R'] : ['R', 'C']) res[name].push(await runArm(name, round));
+    for (const name of [...(round % 2 ? ['C', 'R'] : ['R', 'C']), 'M']) res[name].push(await runArm(name, round));
   }
-  const all = [...res.C, ...res.R];
+  // PARKED, NOT DELETED (FIX, Dec 5; Fable, 5:16 pm: "reorg-rails-speed has no mutant: give it one"; the premises hold M too). The old line:
+  //>  const all = [...res.C, ...res.R];
+  const all = [...res.C, ...res.R, ...res.M];
 
   const placed = all.filter((r) => r.where.theme === 'machina' && r.where.mode === 'draft' && r.where.typewriter === 'false' && !r.where.open
-    && (r.name === 'R' ? r.where.flag === '1' && r.where.rail && r.where.pins === 3 && !r.where.placeBlock : r.where.flag === null && !r.where.rail && r.where.placeBlock));
+    // PARKED, NOT DELETED (FIX, Dec 5; Fable, 5:16 pm: "reorg-rails-speed has no mutant: give it one"; M stands where R stands). The old line:
+    //>    && (r.name === 'R' ? r.where.flag === '1' && r.where.rail && r.where.pins === 3 && !r.where.placeBlock : r.where.flag === null && !r.where.rail && r.where.placeBlock));
+    && (r.name === 'R' || r.name === 'M' ? r.where.flag === '1' && r.where.rail && r.where.pins === 3 && !r.where.placeBlock : r.where.flag === null && !r.where.rail && r.where.placeBlock));
   ok(`P1 every arm stood where it claims (Machina, Draft, Typewriter off, no pop-out open; R: ?reorg=1, the rail, 3 pins; C: no switch, today's strip): ${placed.length}/${all.length}`,
     placed.length === all.length, JSON.stringify(all.filter((r) => !placed.includes(r)).slice(0, 2).map((r) => ({ arm: r.name, round: r.round, where: r.where }))));
   const thin = all.filter((r) => r.lat.length < MIN_KEYS || !r.saved);
@@ -160,6 +180,13 @@ await withHarness(async (app) => {
   timing(`L typing with the rail on adds no latency beyond the control's own spread: R median ${r1(R.median)} <= C ${r1(C.median)} + ${r1(spreadMed)}, R p95 ${r1(R.p95)} <= C ${r1(C.p95)} + ${r1(spreadP95)}, no R key over ${MAX_MS} ms (R max ${r1(R.max)})`,
     enough && R.median <= C.median + spreadMed && R.p95 <= C.p95 + spreadP95 && R.max <= MAX_MS,
     JSON.stringify({ C: { median: r1(C.median), p95: r1(C.p95), max: r1(C.max), n: C.n }, R: { median: r1(R.median), p95: r1(R.p95), max: r1(R.max), n: R.n }, cRounds: res.C.map((r) => `${r1(stat(r.lat).median)}/${r1(stat(r.lat).p95)}`).join(' '), rRounds: res.R.map((r) => `${r1(stat(r.lat).median)}/${r1(stat(r.lat).p95)}`).join(' ') }));
+  // THE MUTANT (Dec 5): the same clauses L is held to, on the burnt arm; it must fail them
+  const M = stat(res.M.flatMap((r) => r.lat));
+  const mLanded = res.M.length === ROUNDS && res.M.every((r) => r.burned >= MIN_KEYS);
+  ok(`MUT premise: the ${BURN_MS} ms burn landed on every key of the burnt rail (${res.M.map((r) => r.burned).join('/')} keys burned) and on no key of C or R`, mLanded && [...res.C, ...res.R].every((r) => r.burned === 0), JSON.stringify(res.M.map((r) => ({ round: r.round, burned: r.burned }))));
+  const mPass = M.n >= MIN_KEYS * ROUNDS && M.median <= C.median + spreadMed && M.p95 <= C.p95 + spreadP95 && M.max <= MAX_MS;
+  timing(`MUT-L a ${BURN_MS} ms burn on every key FAILS L's own clauses (caught: ${mPass ? 'no' : 'YES'}): M median ${r1(M.median)} <= C ${r1(C.median)} + ${r1(spreadMed)}? p95 ${r1(M.p95)} <= C ${r1(C.p95)} + ${r1(spreadP95)}? max ${r1(M.max)} <= ${MAX_MS}?`, mLanded && M.n >= MIN_KEYS * ROUNDS && !mPass,
+    JSON.stringify({ M: { median: r1(M.median), p95: r1(M.p95), max: r1(M.max), n: M.n }, mRounds: res.M.map((r) => `${r1(stat(r.lat).median)}/${r1(stat(r.lat).p95)}`).join(' ') }));
   const served = new Set(all.map((r) => r.where.served));
   ok(`B the build: served ${[...served].join(',')} = dist-web's ${BUILD.bundle}, built ${BUILD.builtAt} after the last src commit ${BUILD.srcCommitAt} (tree ${BUILD.head}, ${BUILD.dirtySrc} uncommitted src file(s))`,
     served.size === 1 && [...served][0] === BUILD.bundle && BUILD.stale === false && BUILD.dirtySrc === 0, JSON.stringify(BUILD));

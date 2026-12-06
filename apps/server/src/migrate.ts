@@ -441,4 +441,17 @@ async function applyMigrations(): Promise<void> {
      )`,
   );
   await pool.query(`create index if not exists alpha_events_user_day on alpha_events (user_id, at)`);
+
+  // FLUX AT 1,500 (FIX; Nick, Dec 5; Fable's ruling, 6:10 pm): Flux opens at 1,500 words, was 1,000, and who has it keeps it. Once, at the first boot with the change, every account at 1,000 words or more, or whose
+  // desk is saved on Flux (prefs.deskTheme, never written from a trial), gets themes_opened.flux, which reads as open for good. The run-once mark is the server's own fact: one row in a small table of its own,
+  // no column on `users`. The mark and the update are ONE statement, so a boot that dies leaves neither.
+  await pool.query(`create table if not exists server_marks (name text primary key, at timestamptz not null default now())`);
+  await pool.query(
+    `with first as (
+       insert into server_marks (name) values ('flux-kept-at-1000') on conflict (name) do nothing returning name
+     )
+     update users
+     set themes_opened = coalesce(themes_opened, '{}'::jsonb) || '{"flux": true}'::jsonb
+     where exists (select 1 from first)
+       and (coalesce(words_written, 0) >= 1000 or prefs -> 'deskTheme' ->> 'id' = 'flux')`);
 }

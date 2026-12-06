@@ -30,6 +30,7 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   boardPageDoor: 'Pages',
   pagePlanDoor: 'Boards',
   pageEscHint: 'Press Escape to leave the page',
+  intakeSub: 'Anything you like. They become your first Page.',   // the intake's 100-word screen (FIX piece E)
   partNotDrawn: 'This part could not be drawn.',
   partWordsSaved: 'Your words are saved.',
   partToPages: 'Your Pages',
@@ -423,6 +424,10 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   walkReadoutAgenda: 'Preset',
   deckFactKind: { m: '' },   // Machina's line under a Preset reads as the other themes' does: its Cards, counted
   guideHead: 'Guide',
+  // THE SPLASH'S DOOR WORDS (Fable, Dec 5, 4:05 pm: Nick is weighing new ones; a change is one line here). Flux keeps its own "Log in", so Sign in has no Flux cell.
+  authDoorWrite: 'Write',
+  authDoorOpen: 'Open',
+  authSignIn: { a: 'Sign in', m: 'Sign in' },
 };
 
 const CELL: Record<ThemeId, 'a' | 'f' | 'm'> = { plateau: 'a', flux: 'f', machina: 'm', nomad: 'a' };   // Nomad reads the one set in Arbor's casing (Nick, Dec 1: "Same word as every theme for now")

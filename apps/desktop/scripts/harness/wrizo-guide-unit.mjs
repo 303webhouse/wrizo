@@ -8,9 +8,11 @@
 //   WG5  the chat route sends it after the built prompt for a typed ask in a named theme; the Guide's walk and an ask with no known theme get exactly the prompt as before
 //   WG6  the writing prompt (/tutor/sprint-prompt) does not carry it
 //   WG7  it is small: under 900 tokens (3600 characters) a theme
-//   WG8  it names nothing a writer cannot reach today: not Workshop (hidden from L33), not Nomad, not Fugue (Fable, Dec 2, 11:14 pm)
+//   WG8  it names nothing a writer cannot reach today: not Nomad, not Fugue (Workshop shows for everyone since Dec 5, so it left this list)
+//        PARKED: WG8  it names nothing a writer cannot reach today: not Workshop (hidden from L33), not Nomad, not Fugue (Fable, Dec 2, 11:14 pm)
 //   WG9  it says to keep quiet about the app unless she asks about it: on DeepSeek the guide alone made the aid add app tips to "Write my opening paragraph" (Fable, Dec 4, 12:19 am)
 //   WG10 it says where Minimal is: a switch in Themes (Fable, Dec 4, 12:19 am: "how to open Minimal" is one of the questions it must answer)
+//   WG12 each guide says what Workshop is, by its own word, between Revise and Publish, and says nothing of circles (Fable, Dec 5, 7:11 pm)
 // Run (from apps/desktop): node scripts/harness/wrizo-guide-unit.mjs
 import fs from 'node:fs';
 import path from 'node:path';
@@ -54,12 +56,17 @@ ok(Object.values(guide).every((g) => g.includes('Answer only from this list.') &
 ok(Object.values(guide).every((g) => g.length <= 3600), 'WG7 each theme\'s guide is at most 3600 characters (about 900 tokens)', Object.entries(guide).map(([k, g]) => `${k} ${g.length}`).join(', '));
 
 {
-  const OUT_OF_REACH = /\b(workshop|nomad|fugue)\b/i;
+  // SUCCESSOR (Dec 5; Fable, 7:11 pm): Workshop shows for everyone now, so it is no longer out of reach; the guide may name it (WG12). The old lines, verbatim:
+  // PARKED: const OUT_OF_REACH = /\b(workshop|nomad|fugue)\b/i;
+  // PARKED: ok(found.length === 0, 'WG8 no guide names a thing a writer cannot reach today (Workshop, Nomad, Fugue)', found.join(' '));
+  // PARKED: const bad = G.buildGuide({ 'store/lexicon/overrides/oneWords.ts': one.split("modeRevise: 'Revise',").join("modeRevise: 'Workshop',") });
+  // PARKED: ok(Object.values(bad).every((g) => OUT_OF_REACH.test(g)), '  mutant of WG8: a hidden mode named in the guide lands and turns it red', 'stayed green');
+  const OUT_OF_REACH = /\b(nomad|fugue)\b/i;
   const found = Object.entries(guide).filter(([, g]) => OUT_OF_REACH.test(g)).map(([k, g]) => k + ': ' + OUT_OF_REACH.exec(g)[0]);
-  ok(found.length === 0, 'WG8 no guide names a thing a writer cannot reach today (Workshop, Nomad, Fugue)', found.join(' '));
+  ok(found.length === 0, 'WG8 no guide names a thing a writer cannot reach today (Nomad, Fugue)', found.join(' '));
   const one = fs.readFileSync(path.join(SCRIPTS, '..', 'src', 'store', 'lexicon', 'overrides', 'oneWords.ts'), 'utf8').split('\r\n').join('\n');
-  const bad = G.buildGuide({ 'store/lexicon/overrides/oneWords.ts': one.split("modeRevise: 'Revise',").join("modeRevise: 'Workshop',") });
-  ok(Object.values(bad).every((g) => OUT_OF_REACH.test(g)), '  mutant of WG8: a hidden mode named in the guide lands and turns it red', 'stayed green');
+  const bad = G.buildGuide({ 'store/lexicon/overrides/oneWords.ts': one.split("modeRevise: 'Revise',").join("modeRevise: 'Fugue',") });
+  ok(Object.values(bad).every((g) => OUT_OF_REACH.test(g)), '  mutant of WG8: a mode out of reach named in the guide lands and turns it red', 'stayed green');
 }
 
 {
@@ -70,6 +77,13 @@ ok(Object.values(guide).every((g) => g.length <= 3600), 'WG7 each theme\'s guide
 }
 
 ok(Object.values(guide).every((g) => g.split('\n').some((l) => l.startsWith('- Minimal') && l.includes('Themes'))), 'WG10 each guide says where Minimal is: a switch in Themes');
+
+{
+  // WG12: the line stands in THE MODES, after Revise and before Publish, in each theme's own words
+  const LINE = '- Workshop: where readers will read her Page.';
+  const bad = Object.entries(guide).filter(([, g]) => { const l = g.split('\n'); const i = l.indexOf(LINE); return i < 0 || !l[i - 1].startsWith('- Revise:') || !l[i + 1].startsWith('- Publish:') || /\bcircles?\b/i.test(g); }).map(([k]) => k);
+  ok(bad.length === 0 && src.split(LINE).length - 1 === 3, 'WG12 each guide says what Workshop is, between Revise and Publish, and says nothing of circles, in the built and the committed guide', bad.join(' ') || `${src.split(LINE).length - 1} committed`);
+}
 
 {
   // WG11 (Fable, Dec 4, 1:26 am): the top Search looks only through her writing (reorg/search/searchFind.ts), so the guide must not send her there for a setting or a how.

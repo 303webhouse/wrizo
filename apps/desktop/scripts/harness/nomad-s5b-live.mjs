@@ -1,4 +1,4 @@
-// nomad-s5b-live.mjs - NOMAD S5b ON THE SCREEN (the browserless half is nomad-s5b.mjs): the splash "Braid" v3 on a gated device wearing Nomad.
+// nomad-s5b-live.mjs - NOMAD S5b ON THE SCREEN (the browserless half is nomad-s5b.mjs): the splash "Braid" on a gated device wearing Nomad (v3 until Dec 5; v4 since: four stages and a 4.1 s run, the old lines parked beside their successors).
 //   V1  it is Nomad's picture, inside the splash's box, on a veil of Nomad's own night ground (not Arbor's sketch)
 //   V2  the route runs: early on the end is not yet lit; at the close every stage and the whole route are
 //   V3  it leaves by itself, and not before the run is over
@@ -52,11 +52,17 @@ await withHarness(async (app) => {
     const early = await ev(READ);
     ok('V1 Nomad\'s own picture, inside the splash\'s box, on a veil of the night ground',
       early.theme === 'nomad' && early.splashTheme === 'nomad' && !early.arbor && !!early.art && early.art.w > 300 && Math.abs(early.art.w - early.mark.w) <= 1 && early.art.w < 1366 && early.art.h < 768
-        && early.veil === 'rgb(20, 7, 8)' && early.stages === 5, JSON.stringify(early));
-    await sleep(3600);
+        // PARKED (Dec 5, Braid v4: Ideas is no stage), verbatim:
+        //   && early.veil === 'rgb(20, 7, 8)' && early.stages === 5, JSON.stringify(early));
+        && early.veil === 'rgb(20, 7, 8)' && early.stages === 4, JSON.stringify(early));
+    // PARKED (Dec 5, Braid v4: the run is longer), verbatim:
+    //   await sleep(3600);
+    await sleep(4400);
     const late = await ev(READ);
     ok('V2 the route runs: not lit to its end at first, wholly lit at the close',
-      early.last !== 'rgb(255, 152, 0)' && early.shown < early.route && late.on === 5 && late.route > 30 && late.shown === late.route, JSON.stringify({ early: [early.on, early.shown], late: [late.on, late.shown, late.route] }));
+      // PARKED (Dec 5, Braid v4), verbatim:
+      //   early.last !== 'rgb(255, 152, 0)' && early.shown < early.route && late.on === 5 && late.route > 30 && late.shown === late.route, JSON.stringify({ early: [early.on, early.shown], late: [late.on, late.shown, late.route] }));
+      early.last !== 'rgb(255, 152, 0)' && early.shown < early.route && late.on === 4 && late.route > 30 && late.shown === late.route, JSON.stringify({ early: [early.on, early.shown], late: [late.on, late.shown, late.route] }));
   });
 
   await part('V3', async () => {
@@ -65,7 +71,9 @@ await withHarness(async (app) => {
     const from = Date.now();
     const gone = await soft("!document.querySelector('.wz-splash')", 9000);
     const took = Date.now() - from;
-    ok('V3 it leaves by itself, and not before the run is over', gone && took >= 2800 && took <= 8000, JSON.stringify({ gone, took }));
+    // PARKED (Dec 5, Braid v4: the run is 4.1 s), verbatim:
+    //   ok('V3 it leaves by itself, and not before the run is over', gone && took >= 2800 && took <= 8000, JSON.stringify({ gone, took }));
+    ok('V3 it leaves by itself, and not before the run is over', gone && took >= 3500 && took <= 9000, JSON.stringify({ gone, took }));
   });
 
   await part('V4', async () => {
@@ -73,7 +81,9 @@ await withHarness(async (app) => {
     const seen = await drawn();
     const r = seen ? await ev(READ) : null;
     // with reduced motion the splash may already be leaving: what it showed was the finished frame
-    ok('V4 reduced motion shows the finished frame at once', !!r && r.still && r.on === 5 && r.shown === r.route, JSON.stringify(r));
+    // PARKED (Dec 5, Braid v4), verbatim:
+    //   ok('V4 reduced motion shows the finished frame at once', !!r && r.still && r.on === 5 && r.shown === r.route, JSON.stringify(r));
+    ok('V4 reduced motion shows the finished frame at once', !!r && r.still && r.on === 4 && r.shown === r.route, JSON.stringify(r));
   });
 
   await part('V5', async () => {

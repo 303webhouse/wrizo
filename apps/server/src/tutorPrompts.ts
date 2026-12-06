@@ -400,6 +400,7 @@ THE MODES, at the top of a Page
 - Free Write: for getting words down, moving forward.
 - Draft: writing and editing.
 - Revise: going back over it.
+- Workshop: where readers will read her Page.
 - Publish: making the copy to send out.
 - Free Write runs as a typewriter: the Page is shown close up, on the line she is writing. Its settings are under Typewriter Mode in the left menu there.
 
@@ -442,6 +443,7 @@ THE MODES, at the top of a Page
 - Free Write: for getting words down, moving forward.
 - Draft: writing and editing.
 - Revise: going back over it.
+- Workshop: where readers will read her Page.
 - Publish: making the copy to send out.
 - Flux draws Free Write "wired in": her finished lines run back as the Corridor (writers also call it the tunnel; an older name is Wire In). A line on screen names the key that leaves it, and Unplug does the same.
 
@@ -484,6 +486,7 @@ THE MODES, at the top of a Page
 - Free Write: for getting words down, moving forward.
 - Draft: writing and editing.
 - Revise: going back over it.
+- Workshop: where readers will read her Page.
 - Publish: making the copy to send out.
 - Free Write runs as a typewriter: the Page is shown close up, on the line she is writing. Its settings are under Typewriter Mode in the left menu there.
 

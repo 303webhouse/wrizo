@@ -140,6 +140,10 @@ const KEEP = {
   guideAnsStoryPage: 'story craft prose: the Guide\'s answer for a length of writing ("A page or two")',
   // THE FIRST-OPEN CHOOSER (flourish-v3 §4, FIX Nov 30): it stands only before any theme has ever been chosen (components/ThemeChooser.tsx), so Flux never renders it; "theme" there is Wrizo's own word for what she is picking.
   chooserBody: 'the first-open chooser: shown before any theme is on, never in Flux', chooserMore: 'the first-open chooser: shown before any theme is on, never in Flux',
+  // THE INTAKE'S 100-WORD SCREEN (FIX piece E, Dec 5; pages/Intake.tsx): it wears Arbor whatever the device holds, so Flux never renders it; its "Page" has its row in oneWords.ts
+  intakeSub: 'the 100-word screen of the intake wears Arbor only: never rendered in Flux',
+  intakeUnlocked: 'the notice at word 100 stands on the intake screen, which wears Arbor only',
+  intakePick: 'the notice at word 100 stands on the intake screen, which wears Arbor only',
 };
 const FORBID = /\b(boards?|pages?|links?|grafts?|grafted|shelf|schematics?|drawers?|journals?|settings|themes?|tutor|sections?|binder)\b/i;
 function deskIdsFromSource() {
