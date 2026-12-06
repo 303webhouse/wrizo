@@ -61,8 +61,12 @@ const keys = [...itemsBlock(strip).matchAll(/key: '([a-z]+)'/g)].map((m) => m[1]
 // PARKED 2026-12-02 (POLISH, D12, the Workshop gate: the tab stands only on a device that opened ?workshop=1, Nick's yes Dec 1; store/workshopGate.ts). The lines as they stood, verbatim; live successor below:
 // ok('T1-B: ModeStrip\'s items are freewrite / draft / revise / workshop / publish, and Workshop only with a host\'s door',
 // JSON.stringify(keys) === JSON.stringify(['freewrite', 'draft', 'revise', 'workshop', 'publish']) && /\.\.\.\(onWorkshop \? \[\{\s*key: 'workshop'/.test(itemsBlock(strip)), JSON.stringify(keys));
-ok('T1-C: ModeStrip\'s items are freewrite / draft / revise / workshop / publish, and Workshop only with a host\'s door AND the device\'s ?workshop=1 gate (D12)',
-  JSON.stringify(keys) === JSON.stringify(['freewrite', 'draft', 'revise', 'workshop', 'publish']) && /\.\.\.\(onWorkshop && WORKSHOP_GATE \? \[\{\s*key: 'workshop'/.test(itemsBlock(strip)), JSON.stringify(keys));
+// PARKED 2026-12-05 (POLISH; Nick: "Workshop should always be showing", Fable 4:05 pm: the device's gate is out). The lines as they stood, verbatim; live successor below:
+// ok('T1-C: ModeStrip\'s items are freewrite / draft / revise / workshop / publish, and Workshop only with a host\'s door AND the device\'s ?workshop=1 gate (D12)',
+//   JSON.stringify(keys) === JSON.stringify(['freewrite', 'draft', 'revise', 'workshop', 'publish']) && /\.\.\.\(onWorkshop && WORKSHOP_GATE \? \[\{\s*key: 'workshop'/.test(itemsBlock(strip)), JSON.stringify(keys));
+const t1d = (src) => JSON.stringify([...itemsBlock(src).matchAll(/key: '([a-z]+)'/g)].map((m) => m[1])) === JSON.stringify(['freewrite', 'draft', 'revise', 'workshop', 'publish'])
+  && /\.\.\.\(onWorkshop \? \[\{\s*key: 'workshop'/.test(itemsBlock(src)) && !/WORKSHOP_GATE|workshopGate/.test(src.replace(/\/\/.*$/gm, ''));
+ok('T1-D: ModeStrip\'s items are freewrite / draft / revise / workshop / publish, and Workshop wherever a host has a door, with no device gate', t1d(strip), JSON.stringify(keys));
 
 // T2
 const peActions = actionsBlock(pe);
@@ -113,8 +117,13 @@ ok('T5: the flash machinery SURVIVES for the other deferred postures (screenplay
   // PARKED 2026-12-02 (POLISH, D12, the Workshop gate: the tab stands only on a device that opened ?workshop=1, Nick's yes Dec 1; store/workshopGate.ts). The lines as they stood, verbatim; live successor below:
   // const m1 = strip.replace('...(onWorkshop ? [{', '...([{').replace('}] : []),', '}]),');
   // ok('MUTANT: the Workshop tab drawn without a host\'s door - T1-B must go RED', m1 !== strip && !/\.\.\.\(onWorkshop \? \[\{\s*key: 'workshop'/.test(itemsBlock(m1)), '');
-  const m1 = strip.replace('...(onWorkshop && WORKSHOP_GATE ? [{', '...(onWorkshop ? [{');
-  ok('MUTANT: the Workshop tab drawn without the device\'s gate - T1-C must go RED', m1 !== strip && !/\.\.\.\(onWorkshop && WORKSHOP_GATE \? \[\{\s*key: 'workshop'/.test(itemsBlock(m1)), '');
+  // PARKED 2026-12-05 (POLISH; Nick: "Workshop should always be showing", Fable 4:05 pm: the device's gate is out). The lines as they stood, verbatim; live successor below:
+  // const m1 = strip.replace('...(onWorkshop && WORKSHOP_GATE ? [{', '...(onWorkshop ? [{');
+  // ok('MUTANT: the Workshop tab drawn without the device\'s gate - T1-C must go RED', m1 !== strip && !/\.\.\.\(onWorkshop && WORKSHOP_GATE \? \[\{\s*key: 'workshop'/.test(itemsBlock(m1)), '');
+  const m1 = strip.replace('...(onWorkshop ? [{', '...([{').replace('}] : []),', '}]),');
+  ok('MUTANT: the Workshop tab drawn without a host\'s door - T1-D must go RED', m1 !== strip && !t1d(m1), '');
+  const m1g = strip.replace('...(onWorkshop ? [{', '...(onWorkshop && WORKSHOP_GATE ? [{');
+  ok('MUTANT: the device\'s gate put back - T1-D must go RED', m1g !== strip && !t1d(m1g), '');
   const m2 = pe.replace("            { label: lex('publish')", "            { label: 'Workshop', sub: 'coming soon', deferred: true },\n            { label: lex('publish')");
   ok('MUTANT: Workshop re-added to PageEditor\'s actions - T2 must go RED', m2 !== pe && /Workshop/i.test(actionsBlock(m2)), '');
   // ARCHIVED PARK (#13 step 14): archive/hide-workshop-source.mjs.parked.md record 1
