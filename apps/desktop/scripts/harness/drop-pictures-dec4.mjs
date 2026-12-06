@@ -371,7 +371,8 @@ try {
 }
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : '\n     ' + String(c.detail).slice(0, 1200)}`);
-const EXPECTED = 24;
+// 24 until TRUST's second OUT row (piece D, Dec 6): 25. As it stood, verbatim: const EXPECTED = 24;
+const EXPECTED = 25;
 const bad = checks.filter((c) => !c.pass);
 console.log(`FRAMES: ${FRAMES}`);
 const pass = checks.length === EXPECTED && bad.length === 0;
