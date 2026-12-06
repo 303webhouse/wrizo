@@ -90,6 +90,8 @@ await withHarness(async (app) => {
       && ['flux', 'nomad', 'volant'].every((k) => byId[k]?.open === 'false') && pressedFlux && pressedNomad && pressedFugue && roomGrey.intake && !roomGrey.box && roomGrey.tiles === 5 && JSON.stringify(rec0) === JSON.stringify(rec1),
     { byId: Object.fromEntries(Object.entries(byId).map(([k, v]) => [k, { open: v.open, text: v.text }])), pressedFlux, pressedNomad, pressedFugue, roomGrey, rec0theme: rec0?.theme, rec1theme: rec1?.theme });
   // T3: at rest nothing is told; pointed at, the count
+  await app.mouseMove(5, 5);   // the pointer rests off the tiles (the last press left it on Fugue's)
+  await sleep(500);
   const rest = await ev(TILES);
   const told = {};
   for (const id of ['flux', 'nomad', 'volant']) {
@@ -131,7 +133,11 @@ await withHarness(async (app) => {
   // T5 narrow
   await app.emulateDpr(1, 1024, 768);
   await front();
-  await toNotice();
+  // her hundred words are kept through the intake's own seam (window.wrizoIntake), so the screen reopens already stopped: the notice comes by itself
+  const seamed = await ev(`(() => { try { return !!window.wrizoIntake?.write({ text: ${J(HUNDRED)}, theme: null }); } catch { return false; } })()`);
+  await press('.wz-arrival-write');
+  await soft("!!document.querySelector('.wz-intake-pick')", 15000);
+  await sleep(2200);
   const narrowRoom0 = await ev(ROOM);
   await press('.wz-intake-pick');
   await soft("document.querySelectorAll('.wz-intake-tile').length > 0", 8000);
@@ -142,7 +148,7 @@ await withHarness(async (app) => {
   const perRow = narrow.reduce((m, t) => { m[t.y] = (m[t.y] || 0) + 1; return m; }, {});
   ok('T5 the tiles are 206 x 150 with a gap of 22: one row at 1366, three and two at 1024',
     wide.oneRow && wide.sizes && wide.gaps.every((g) => g === 22) && narrow.every((t) => t.w === 206 && t.h === 150) && rows === 2 && Object.values(perRow).sort().join() === '2,3',
-    { wide, narrowRows: rows, perRow, narrowRoom0, narrowRoom });
+    { wide, seamed, narrowRows: rows, perRow, narrowRoom0, narrowRoom });
   await app.emulateDpr(1, 1366, 768);
 
   // T6
