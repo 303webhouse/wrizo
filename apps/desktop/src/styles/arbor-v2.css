@@ -887,6 +887,8 @@
    The size follows the drawing (--arbor2-u is one of its units), never under 12 px. */
 :root[data-arbor2][data-theme='plateau'] .arbor2-door-hand{ position:absolute; inset:0; box-sizing:border-box; display:flex; align-items:center; justify-content:center; padding:0 2px; border:1.5px solid currentColor; pointer-events:none; }
 :root[data-arbor2][data-theme='plateau'] .arbor2-door-word{ display:block; text-align:center; font-family:'Alegreya Sans', var(--font-ui); font-size:max(12px, calc(var(--arbor2-u) * 92)); line-height:1.05; }
+/* on a phone the drawing's box is 50 x 22: two lines of 12 px do not sit in it, so the drawn box grows 5 px up and down (the press area is the door's own, unchanged) */
+@media (max-width:480px){ :root[data-arbor2][data-theme='plateau'] .arbor2-door-hand{ inset:-5px 0; } }
 :root[data-arbor2][data-theme='plateau'] .arbor2-door:not(:disabled):is(:hover, :focus-visible){ color:#FF9800; }
 :root[data-arbor2][data-theme='plateau'] .arbor2-front-doors[data-phase='wait'] :is(.arbor2-door, .arbor2-door-create){ visibility:hidden; }
 :root[data-arbor2][data-theme='plateau'] .arbor2-front-doors[data-phase='in'] :is(.arbor2-door, .arbor2-door-create){ opacity:0; transform:translateY(6px); animation:arbor2-door-rise .42s ease-out calc(var(--arbor2-door-i) * .15s) forwards; }
