@@ -314,6 +314,17 @@ await scenario('M', async (h) => {
   ok('M4 and "Add them" took the words into her pages', gone && (await h.inWorking('ZZ-M')));
 });
 
+// T  the wait is not a clock (TRUST piece D, E-row mend, Dec 6; Fable, 2:26 am: "a wait on the state, not the clock"). A sign-in held up four seconds, as a ten-shard crowd holds the server's password hash up,
+// must still land. The old wait asked /auth/me every 100 ms and so spent the limiter's twenty asks a minute inside those four seconds, then read the 429s as 'not yet' for ten seconds and threw. The page itself
+// delays the login answer (nothing on the server changes), so this row fails the same way on every machine, not only in a crowd.
+await scenario('T', async (h) => {
+  const a = await makeAccount('tee');
+  await h.ev("(() => { const f = window.fetch.bind(window); window.fetch = (u, o) => { const url = String((u && u.url) || u); return url.includes('/auth/login') ? new Promise((r) => setTimeout(r, 4000)).then(() => f(u, o)) : f(u, o); }; return true; })()");
+  let landed = false; let said = '';
+  try { await h.signIn(a); landed = true; } catch (e) { said = String((e && e.message) || e).slice(0, 200); }
+  ok('T1 a sign-in held up four seconds still lands (the wait follows the session, not a clock)', landed, said);
+});
+
 await db.end();
 await stopServer();
 const failed = checks.filter((c) => !c.pass).length;
