@@ -3,12 +3,30 @@
 export const SIGNED_OUT_KEY = 'wz.signedOutHere';   // exported so a window can hear another window set it (App.tsx, #81)
 const KEY = SIGNED_OUT_KEY;
 
+// TWO WAYS HERE (TRUST, piece D): '1' she signed out, and the device keeps nothing of hers; '2' the session ended without a sign-out (the server said there is none), and the device locks the same way but removes nothing
 export function isSignedOutHere(): boolean {
+  if (savingThrough) return false;
   try {
-    return localStorage.getItem(KEY) === '1';
+    const v = localStorage.getItem(KEY);
+    return v === '1' || v === '2';
   } catch {
     return false;
   }
+}
+
+export function markSessionEnded(): void {
+  try {
+    localStorage.setItem(KEY, '2');
+  } catch {
+    // Blocked storage: the lock is not remembered; the screen still goes to sign-in.
+  }
+}
+
+// an ended session removes nothing, so what an editor still holds is saved even if the lock is already set (another window set it)
+let savingThrough = false;
+export function saveThroughLock(save: () => void): void {
+  savingThrough = true;
+  try { save(); } finally { savingThrough = false; }
 }
 
 export function markSignedOutHere(): void {

@@ -1,7 +1,7 @@
 import { REORG } from './flag';
 import { reorgInMachina } from './useReorg';
 import { subscribeSyncStatus } from '../store/sync';
-import { onRailReset, PREFS_LOCAL_KEY } from './railSavedKey';
+import { onRailReset, onRailRestore, PREFS_LOCAL_KEY } from './railSavedKey';
 
 // THE REORG'S PREFERENCES, SAVED WITH THE ACCOUNT (the Back menu, phase 4; Nick's SAVED DATA ruling, Nov 19, 4:05 pm: split side and width, the linked-assets toggle, the last
 // search word and her own templates follow her to every device; Fable, Nov 19, 7:00 pm: "a NEW users.prefs jsonb column with its own GET/PUT, built the way 26b built users.rail
@@ -242,6 +242,7 @@ let roundsThisSignIn = 0;
     if (roundTimer) { clearTimeout(roundTimer); roundTimer = null; }
     notify();
   });
+  onRailRestore(() => { prefs = mergePrefs(prefs, readLocal()); notify(); });
   // every finished sync is a signed-in, reachable server: run a round after it (the switch off: the first one of each sign-in only - the room another device chose
   // arrives with the next sign-in or reload, and her own acts still go up a second later)
   subscribeSyncStatus((s) => {

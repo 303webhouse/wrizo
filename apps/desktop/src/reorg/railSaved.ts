@@ -1,7 +1,7 @@
 import { REORG } from './flag';
 import { reorgInMachina } from './useReorg';
 import { subscribeSyncStatus } from '../store/sync';
-import { RAIL_KEY, onRailReset } from './railSavedKey';
+import { RAIL_KEY, onRailReset, onRailRestore } from './railSavedKey';
 
 // THE RAIL, SAVED WITH THE ACCOUNT (the reorg, behind ?reorg=1 in Machina). Nick's ruling, Nov 18, 1:56 pm: her pinned Projects and their
 // order, each Project's box (two letters, a colour, a picture) and the list-or-boxes switch follow her to every device. Fable accepted the
@@ -445,6 +445,12 @@ if (REORG) {
     signedIn = false;
     recordIn = false;
     if (roundTimer) { clearTimeout(roundTimer); roundTimer = null; }
+    notify();
+  });
+  onRailRestore(() => {
+    const stored = readMirror();
+    rail = mergeRail(rail, stored.rail);
+    pending = livePending({ ...stored.pending, ...pending });
     notify();
   });
   // every finished sync is a signed-in, reachable server: run a round after it (every ~20 s while she writes, and on reconnect)

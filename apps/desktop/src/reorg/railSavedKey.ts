@@ -12,6 +12,17 @@ export function onRailReset(fn: () => void): void {
   resetHooks.add(fn);
 }
 
+// an account's copy set aside for it (store/deviceWords.ts) is put back before it syncs: the loaded stores take it in
+const restoreHooks = new Set<() => void>();
+export function onRailRestore(fn: () => void): void { restoreHooks.add(fn); }
+export function restoreRailLocal(held: { rail?: string; prefs?: string }): void {
+  try {
+    if (held.rail && !localStorage.getItem(RAIL_KEY)) localStorage.setItem(RAIL_KEY, held.rail);
+    if (held.prefs && !localStorage.getItem(PREFS_LOCAL_KEY)) localStorage.setItem(PREFS_LOCAL_KEY, held.prefs);
+  } catch { /* storage blocked */ }
+  restoreHooks.forEach((fn) => { try { fn(); } catch { /* a hook never breaks sign-in */ } });
+}
+
 // sign-out takes the rail with it, as it takes proofing: the next account never sees this one's pins, and acts not yet uploaded go too
 export function clearRailLocal(): void {
   try { localStorage.removeItem(RAIL_KEY); localStorage.removeItem(PREFS_LOCAL_KEY); } catch { /* storage blocked */ }

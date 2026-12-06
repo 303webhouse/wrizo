@@ -681,13 +681,15 @@ try {
     // ok('OUT nothing of it ever reached the account', cardsWithText('written, never sent, then signed out').length === 0);
     ok('OUT nothing of it ever reached the account, as a Page or a Card', landed('written, never sent, then signed out') === 0);
 
-    // another account on the same phone: what waited under hers is wiped, never sent
+    // another account on the same phone: what waited under hers stays for her, never sent
     await js("localStorage.setItem('wrizo.mobile.waiting.main', JSON.stringify({ v: 1, notes: [{ id: 'n-left', text: 'hers, left behind', to: { kind: 'unfiled' }, madeAt: new Date().toISOString(), account: 'main' }] }))");
     A.who = 'sample';
     await reload(); await sleep(1500);
     // SUPERSEDED (Fable, Nov 30, 5:07 pm: an unfiled phone note is a new Journal Page). The original, verbatim:
     // ok("OUT another account signing in wipes what waited under hers, and never sends it", (await js("!localStorage.getItem('wrizo.mobile.waiting.main')")) && cardsWithText('hers, left behind').length === 0);
-    ok("OUT another account signing in wipes what waited under hers, and never sends it anywhere", (await js("!localStorage.getItem('wrizo.mobile.waiting.main')")) && landed('hers, left behind') === 0);
+    // SUPERSEDED (TRUST, piece D; Fable, Dec 5, 6:36 pm: "the phone holds another account's waiting notes instead of deleting them"). The original, verbatim:
+    // ok("OUT another account signing in wipes what waited under hers, and never sends it anywhere", (await js("!localStorage.getItem('wrizo.mobile.waiting.main')")) && landed('hers, left behind') === 0);
+    ok("OUT another account signing in leaves what waited under hers, for her, and never sends it anywhere", (await js("(localStorage.getItem('wrizo.mobile.waiting.main') || '').includes('hers, left behind')")) && landed('hers, left behind') === 0);
   }, { targetUrl: url });
 } catch (e) {
   ok('the walk finished', false, e && e.stack ? e.stack.split('\n').slice(0, 4).join(' | ') : String(e));

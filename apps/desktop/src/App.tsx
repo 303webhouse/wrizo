@@ -36,10 +36,12 @@ import { SamePageNotice } from './components/SamePageNotice';
 import { WritingSessionProvider, useWritingSession } from './components/WritingSession';
 import { clearAllTalk } from './store/tutorTalk';
 import { subscribe, resetLocalData, getOrCreateSystemBoard, countDirtyRecords, getDirtyRecords } from './store/persistence';
-import { apiMe, apiLogout, type AuthUser } from './store/api';
+import { apiWho, apiLogout, type AuthUser } from './store/api';
+import { claimDevice, settleDevice, hasSignedInBefore, type Road } from './store/deviceWords';
+import { KeptWordsAsk } from './components/KeptWordsAsk';
 import { setCurrentUser, getCurrentUser } from './store/currentUser';
 import { installBeforeUnloadGuard } from './store/beforeUnloadGuard';
-import { startSync, stopSync, syncOnce, clearLastSyncAt, getRejectedRecords } from './store/sync';
+import { startSync, stopSync, syncOnce, clearLastSyncAt, getRejectedRecords, onSessionEnded } from './store/sync';
 import { startFiles, waitingFilesAfterSending, dropWaitingFiles } from './store/files';
 import { forgetThemeUnlock } from './store/themeUnlock';
 import { useDeskFrameMounted } from './store/deskFrameActive';
@@ -50,7 +52,7 @@ import { useSigningOut } from './store/useSigningOut';
 import { saveHerWords } from './store/saveHerWords';
 import { LogoutBlockedSheet } from './components/LogoutBlockedSheet';
 import { StaleClientBanner } from './components/StaleClientBanner';
-import { isSignedOutHere, markSignedOutHere, clearSignedOutHere, SIGNED_OUT_KEY } from './store/signedOutHere';
+import { isSignedOutHere, markSignedOutHere, markSessionEnded, saveThroughLock, clearSignedOutHere, SIGNED_OUT_KEY } from './store/signedOutHere';
 import { clearLastPlace } from './store/lastPlace';
 import { SyncIndicator, FullscreenToggle } from './components/ChromeControls';
 import { WalkHost } from './reorg/walk/WalkHost';
@@ -270,8 +272,9 @@ export function App() {
 
   useEffect(() => {
     let active = true;
-    apiMe().then((user) => {
+    apiWho().then((who) => {
       if (!active) return;
+      const user = who.kind === 'user' ? who.user : null;
       if (bootDecision(!!user, isSignedOutHere()) === 'end-session') {
         // A session left on a device that signed out (its server logout hung, or never ran): end it — capped, so a
         // hung server cannot keep boot on "loading" — and show the sign-in screen. The flag stays until a sign-in,
@@ -280,11 +283,19 @@ export function App() {
         return;
       }
       if (user) {
+        // TRUST piece D: before anything of hers is loaded or sent, what is not hers is set aside (store/deviceWords.ts); no room to do it: she is not signed in
+        if (!claimDevice(user.id, 'boot')) {
+          void endServerSession(apiLogout).then(() => { markSessionEnded(); setAuthState('anon'); });
+          return;
+        }
+        settleDevice(user.id, 'boot');
         setCurrentUser(user);
         setAuthState('authed');
         void startSync();
         startFiles();   // the file store: what waited on this device goes up (store/files.ts)
       } else {
+        // the server says there is no session (not: no connection) on a device an account has used: it locks, and removes nothing
+        if (who.kind === 'none' && hasSignedInBefore() && !isSignedOutHere()) { saveHerWords(); markSessionEnded(); }
         setAuthState('anon');
       }
     });
@@ -294,12 +305,16 @@ export function App() {
     };
   }, []);
 
-  const handleAuthed = (user: AuthUser) => {
+  /** False: this browser had no room to set another writer's unsent words aside, so she is not signed in and nothing moved. */
+  const handleAuthed = (user: AuthUser, road: Road = 'signin'): boolean => {
+    if (!claimDevice(user.id, road)) { void endServerSession(apiLogout); return false; }
     clearSignedOutHere();
+    settleDevice(user.id, road);   // after the flag is lifted: her own set-aside words come back, and writes are allowed again
     setCurrentUser(user);
     setAuthState('authed');
     void startSync();
     startFiles();
+    return true;
   };
 
   // LOGOUT SAFETY — never wipe this device while the account is missing writing. One last push is tried; if ANY record
@@ -345,7 +360,7 @@ export function App() {
       stopSync();
       clearLastSyncAt();
       const leaving = getCurrentUser()?.id;
-      resetLocalData();
+      resetLocalData(leaving);
       await dropWaitingFiles(leaving).catch(() => {});   // her files that never went up leave with her, as her unsaved words do
       clearAllTalk();   // the Tutor's general talk (held in memory, never written) goes with her
       forgetThemeUnlock();   // #132: one account's open themes are never shown to the next
@@ -368,15 +383,34 @@ export function App() {
   // signed out of on purpose, and the writer was in the other window when they chose it.
   const authStateRef = useRef<AuthState>('loading');
   authStateRef.current = authState;
+
+  // TRUST piece D - THE SESSION ENDED WITHOUT A SIGN-OUT (a sync was answered "no session"): the device locks as after Sign out and removes NOTHING: her unsent words wait here for her. Not during a sign-out, which has its own refusal for unsent words.
+  useEffect(() => onSessionEnded(() => {
+    if (authStateRef.current !== 'authed' || getSigningOut()) return;
+    saveThroughLock(saveHerWords);
+    markSessionEnded();
+    clearLogoutBlock();
+    window.location.hash = '#/';
+    stopSync();
+    clearAllTalk();
+    forgetThemeUnlock();
+    setCurrentUser(null);
+    setAuthState('anon');
+  }), []);
+
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
       try {
-        if (e.storageArea !== window.localStorage || e.key !== SIGNED_OUT_KEY || e.newValue !== '1') return;
+        if (e.storageArea !== window.localStorage || e.key !== SIGNED_OUT_KEY || (e.newValue !== '1' && e.newValue !== '2')) return;
         if (authStateRef.current === 'anon') return;   // this window is already at the door
+        const ended = e.newValue === '2';   // an ended session, not a sign-out: this window keeps what it holds
+        if (ended) saveThroughLock(saveHerWords);
         window.location.hash = '#/';
         stopSync();
-        clearLastSyncAt();
-        resetLocalData();
+        if (!ended) {
+          clearLastSyncAt();
+          resetLocalData(getCurrentUser()?.id);
+        }
         clearAllTalk();   // the Tutor's general talk (held in memory, never written) goes with her
         forgetThemeUnlock();
         setCurrentUser(null);
@@ -420,6 +454,8 @@ export function App() {
         <PlaceBootstrap authState={authState} />
         {/* LOGOUT SAFETY — an overlay beside the routes, never inside one: it cannot unmount the page. */}
         <CoveredPop part="logout" close={clearLogoutBlock}><LogoutBlockedSheet /></CoveredPop>
+        {/* TRUST piece D: the one question about words written signed out. An overlay beside the routes, as the sheet above: it moves and unmounts nothing. */}
+        <CoveredPop part="kept"><KeptWordsAsk user={authState === 'authed' ? getCurrentUser()?.id ?? null : null} /></CoveredPop>
         {/* B10.1 - the stale-client banner: App level, every route and auth state; a portal, so it displaces nothing. */}
         <CoveredPop part="stale"><StaleClientBanner /></CoveredPop>
         <AppMain>

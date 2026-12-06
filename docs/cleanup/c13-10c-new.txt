@@ -1860,3 +1860,11 @@ boardPresetsVisualHint=Sheets, frames and maps
 boardPresetsGuideHint=Three questions, then a Preset.
 # NOMAD's splash (Dec 5): the second door's word when signed in
 authDoorOpen=Open
+# TRUST piece D (Dec 5): the one question about words written signed out (components/KeptWordsAsk.tsx), and the line when a browser has no room
+keptWordsOne=1 page was written on this device while signed out ({when}).
+keptWordsMany={n} pages were written on this device while signed out ({when}).
+keptWordsStays=“Not mine” keeps them on this device, in no account.
+keptWordsAdd=Add them to this account
+keptWordsNotMine=Not mine
+keptWordsNoRoom=This browser has no room to move them. They are still kept here.
+authNoRoom=This browser has no room to set aside another writer’s unsaved words, so you were not signed in.

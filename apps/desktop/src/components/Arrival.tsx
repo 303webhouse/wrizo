@@ -14,6 +14,7 @@ import { useDeskLexicon } from '../store/deskLexicon';
 import { useDeskFrameViewport } from './DeskFrame';
 
 import { isSignedOutHere } from '../store/signedOutHere';
+import type { Road } from '../store/deviceWords';
 import { runAuthCall } from '../store/authSubmit';
 import { isArbor2 } from '../arbor2/flag';
 import { useTheme } from '../store/theme';
@@ -28,7 +29,7 @@ import { FluxFive, fluxBoxFor, onFluxRun, takeFluxCompose, useFluxRunning } from
 export type ArrivalAuthState = 'loading' | 'anon' | 'authed';
 type Stage = 'doors' | 'signin' | 'account' | 'forgot' | 'reset';
 
-export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; onAuthed: (user: AuthUser) => void }) {
+export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; onAuthed: (user: AuthUser, road?: Road) => boolean }) {
   const navigate = useNavigate();
   const { t } = useDeskLexicon();
   // TRUST T5 - PASSWORD RESET. The emailed link opens `#/?reset=TOKEN`: the token is read ONCE here (only a token of the shape the server makes counts) and the address is cleaned at once, so it is not left in the address bar or the history.
@@ -304,7 +305,8 @@ export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; 
     // try/finally: whatever happens, the form is given back. A thrown request becomes the network line, not a stuck button.
     try {
       const res = await runAuthCall(() => apiLogin(email.trim(), password));
-      if (res.ok && res.user) { onAuthed(res.user); await openWhenLoaded(true); }
+      // TRUST piece D: false = the browser had no room to set another writer's unsent words aside; she stays on this form and is told
+      if (res.ok && res.user) { if (onAuthed(res.user)) await openWhenLoaded(true); else setError(t('authNoRoom')); }
       else setError(res.error || t('authSignInFailed'));
     } finally {
       submitting.current = false;
@@ -353,7 +355,7 @@ export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; 
     try {
       const res = await runAuthCall(() => apiRegister(email.trim(), password, name.trim(), inviteCode.trim(), adult));
       // B10.1 - a successful REGISTER is a first run on this device whatever the flag says (once per account).
-      if (res.ok && res.user) { markRegistered(res.user.id); onAuthed(res.user); openAsAuthed(); }
+      if (res.ok && res.user) { markRegistered(res.user.id); if (onAuthed(res.user, 'register')) openAsAuthed(); else setError(t('authNoRoom')); }
       // the server's own 18+ refusal answers 400 { error: 'adult_required' }: shown as the lexicon's line (never the raw code), and the existing error effect puts focus on the tick, as for the browser's own refusal [Fable Nov 19, 12:45 am]
       else setError(res.error === 'adult_required' ? t('authAdultRequired') : (res.error || t('authCreateFailed')));
     } finally {
