@@ -1132,6 +1132,8 @@ html[data-wz-writing='true'] .wz-glitch-switch{ opacity:0; pointer-events:none; 
 .wz-intake-tiles-layer{ position:fixed; inset:0; z-index:60; overflow:auto; background:#1B120C; }
 /* the intake's Page under 1100 px, where the desk frame is not drawn: the Page in its own centred column (the ModeStage's own narrow widths), the rhizome behind it as in the frame */
 .wz-intake-narrow{ position:relative; isolation:isolate; display:flex; justify-content:center; padding:1.5rem 0 4rem; }
+/* the page's scroller keeps a bar's width on its right only, which put her column that far left of the window's middle (the head lines and the count stand on the middle): the same width on both sides, so she is centred with or without a bar */
+.wz-intake-narrow .mode-scroll{ scrollbar-gutter:stable both-edges; }
 
 /* THE INTAKE'S SHELF LINE (components/IntakeShelfNote.tsx): one line over the corner of the screen, never displacing the page */
 .wz-intake-shelfnote{ position:fixed; left:50%; bottom:18px; transform:translateX(-50%); z-index:60; display:flex; align-items:center; gap:12px; padding:8px 14px; border-radius:6px; background:var(--paper, #fff); color:var(--ink-on-paper, #222); box-shadow:0 2px 14px rgba(0,0,0,.28); font-size:14px; max-width:calc(100vw - 32px); }
