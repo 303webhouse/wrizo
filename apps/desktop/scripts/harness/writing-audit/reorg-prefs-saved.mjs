@@ -126,7 +126,9 @@ async function loadDevice(tag, store = tag, { reorg = true } = {}) {
   const dev = {
     tag, hold: null, gotPrefs: null, timers,
     localStorage: { getItem: (k) => (ls.has(k) ? ls.get(k) : null), setItem: (k, v) => ls.set(k, String(v)), removeItem: (k) => ls.delete(k), get length() { return ls.size; }, key: (i) => [...ls.keys()][i] ?? null },
-    location: { search: reorg ? '?reorg=1' : '', hash: '', href: `http://wrizo.test/${reorg ? '?reorg=1' : ''}` },
+    // SUPERSEDED (Dec 6, FIX: the switch-over of Nov 20, 6:00 pm made an empty address the switch ON; the only way off is ?reorg=0), kept verbatim:
+    // location: { search: reorg ? '?reorg=1' : '', hash: '', href: `http://wrizo.test/${reorg ? '?reorg=1' : ''}` },
+    location: { search: reorg ? '?reorg=1' : '?reorg=0', hash: '', href: `http://wrizo.test/${reorg ? '?reorg=1' : '?reorg=0'}` },
     setTimeout: (fn, ms = 0) => { const t = { fn, ms, done: false }; timers.push(t); return t; },
     clearTimeout: (t) => { if (t) t.done = true; },
     async fetch(url, opts) {
@@ -280,7 +282,9 @@ if (!hasSaved) {
   {
     const r = await p7b('O');
     ok(r.pass, `P7b switch off: no storage key (${r.key ? 'KEPT' : 'none'}), no reorg fact set, the only prefs requests GETs (${JSON.stringify(r.reqs)})`);
-    MUTANT = { file: 'src/reorg/prefsSaved.ts', from: 'const mine: PrefsRecord = REORG ? prefs : {', to: 'const mine: PrefsRecord = true ? prefs : {', landed: false }; bundleCode = null;
+    // SUPERSEDED (Dec 6, FIX: the filter's test is reorgInMachina() since the Machina-only switch-over, so the mutant's text no longer landed), kept verbatim:
+    // MUTANT = { file: 'src/reorg/prefsSaved.ts', from: 'const mine: PrefsRecord = REORG ? prefs : {', to: 'const mine: PrefsRecord = true ? prefs : {', landed: false }; bundleCode = null;
+    MUTANT = { file: 'src/reorg/prefsSaved.ts', from: 'const mine: PrefsRecord = reorgInMachina() ? prefs : {', to: 'const mine: PrefsRecord = true ? prefs : {', landed: false }; bundleCode = null;
     let m = null;
     try { m = await p7b('OM'); } finally { const landed = MUTANT.landed; MUTANT = null; bundleCode = null; m = m && { ...m, landed }; }
     ok(!!m && m.landed && !m.pass, `MUT-P7b persist()'s switch-off filter removed (LANDED: ${m && m.landed}): the key is ${m && m.key ? 'written' : 'absent'} - P7b's read goes RED`);

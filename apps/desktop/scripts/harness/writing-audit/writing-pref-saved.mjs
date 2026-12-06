@@ -132,7 +132,9 @@ async function loadDevice(tag, store = tag, { reorg = false } = {}) {
   const dev = {
     tag, timers, root, MutationObserver: MO,
     localStorage: { getItem: (k) => (ls.has(k) ? ls.get(k) : null), setItem: (k, v) => ls.set(k, String(v)), removeItem: (k) => ls.delete(k), get length() { return ls.size; }, key: (i) => [...ls.keys()][i] ?? null },
-    location: { search: reorg ? '?reorg=1' : '', hash: '', href: `http://wrizo.test/${reorg ? '?reorg=1' : ''}` },
+    // SUPERSEDED (Dec 6, FIX: the switch-over of Nov 20, 6:00 pm made an empty address the switch ON; the only way off is ?reorg=0), kept verbatim:
+    // location: { search: reorg ? '?reorg=1' : '', hash: '', href: `http://wrizo.test/${reorg ? '?reorg=1' : ''}` },
+    location: { search: reorg ? '?reorg=1' : '?reorg=0', hash: '', href: `http://wrizo.test/${reorg ? '?reorg=1' : '?reorg=0'}` },
     setTimeout: (fn, ms = 0) => { const t = { fn, ms, done: false }; timers.push(t); return t; },
     clearTimeout: (t) => { if (t) t.done = true; },
     fetch: (url, opts) => serve(tag, url, opts),
