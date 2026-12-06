@@ -376,6 +376,8 @@ async function part2() {
     const holdSt = stat(holdAll), fadeSt = stat(fadeAll);
     // the baseline: the control bursts, pooled over the rounds of the attempt that stands
     const restSt = stat(restPre), fastSt = stat(restFast);
+    // the bar's own readings (work + frame), declared before B reads them
+    const wfSt = { pre: stat(M.wf.pre), hold: stat(M.wf.hold), fast: stat(M.wf.fast), fade: stat(M.wf.fade) };
     // PARKED - SUPERSEDED by the reference-shift check (Fable, Nov 6; coarse-C stabilising). The line(s) that stood, verbatim (the successor is the line below this block):
 //     console.log('RL-RAW: ' + JSON.stringify({ mutantMs: MUTANT_MS, mutantStallMs: MUTANT_STALL_MS, attempts, restA, restPre, restFast, hold: holdAll, fade: fadeAll, fine: M.fine }));
     // PARKED - SUPERSEDED by THE SWAP KEY (Nick's ruling 1, Nov 6): the raw line carries the swap-key mutants and the control bursts in key order. The line(s) that stood, verbatim (the successor is the line below this block):
@@ -403,7 +405,6 @@ async function part2() {
       barB(wfSt.hold, wfSt.pre, holdSt), `bar: rest ${show(wfSt.pre)} | flash ${show(wfSt.hold)} ; clock, printed beside: rest ${show(restSt)} | flash ${show(holdSt)}`);
     ok(`C premise: at least ${MIN_KEYS} keys were painted during the fade (enough that a percentile means something)`, fadeSt.n >= MIN_KEYS, show(fadeSt));
     const costSt = { pre: stat(M.fine.pre.cost), hold: stat(M.fine.hold.cost), fast: stat(M.fine.fast.cost), fade: stat(M.fine.fade.cost) };
-    const wfSt = { pre: stat(M.wf.pre), hold: stat(M.wf.hold), fast: stat(M.wf.fast), fade: stat(M.wf.fade) };
     ok(`B2 main-thread time per key inside the flash (the key's handler task + the frame that paints it, ms): the median is within ${COST_MEDIAN_SLACK} ms of the same page's control - a cost the frame clock hides`,
       costSt.hold.n >= MIN_KEYS && costSt.pre.n >= MIN_KEYS && costSt.hold.median <= costSt.pre.median + COST_MEDIAN_SLACK, `control ${show(costSt.pre)} | flash ${show(costSt.hold)}`);
     // ARCHIVED PARK (#13 step 14): archive/rhizome-latency.mjs.parked.md record 1
