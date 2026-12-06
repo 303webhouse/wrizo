@@ -55,7 +55,9 @@ await withHarness(async (app) => {
   const exists = (sel) => app.evalJs(`!!document.querySelector(${JSON.stringify(sel)})`);
   const arrival = () => app.waitFor(`!!document.querySelector('.wz-arrival')`, { timeout: 25000, label: 'Arrival mounted' });
   async function signIn(email) {
-    if (!(await exists('input[type=email]'))) { try { await app.click('Sign in'); } catch (e) { say('no Sign in control: ' + String(e).slice(0, 100)); } }
+    // PARKED 2026-12-06 (POLISH, door-press sweep: the front doors read "Start Writing" and "Resume Writing" since piece B, L57; signed out the one sign-in door reads Resume Writing). As it stood, verbatim; live successor below:
+    //   if (!(await exists('input[type=email]'))) { try { await app.click('Sign in'); } catch (e) { say('no Sign in control: ' + String(e).slice(0, 100)); } }
+    if (!(await exists('input[type=email]'))) { try { await app.click('Resume Writing'); } catch (e) { say('no Resume Writing control: ' + String(e).slice(0, 100)); } }
     await app.waitFor(`!!document.querySelector('input[type=email]')`, { timeout: 8000, label: 'email field' }).catch(() => {});
     await app.evalJs(`document.querySelector('input[type=email]').focus(); true;`);
     await app.typeKeys(email); await app.key('Tab'); await app.typeKeys(PASSWORD);
@@ -105,7 +107,9 @@ await withHarness(async (app) => {
   await app.goto('/');
   await arrival();
   await sleep(500);
-  try { await app.click('Write'); } catch (e) { say('no Write door: ' + String(e).slice(0, 100)); }
+  // PARKED 2026-12-06 (POLISH, door-press sweep: the front doors read "Start Writing" and "Resume Writing" since piece B, L57; signed out the one sign-in door reads Resume Writing). As it stood, verbatim; live successor below:
+  //   try { await app.click('Write'); } catch (e) { say('no Write door: ' + String(e).slice(0, 100)); }
+  try { await app.click('Start Writing'); } catch (e) { say('no Start Writing door: ' + String(e).slice(0, 100)); }
   const w1w = await watchLanding(6000);
   say('W1 Write door: ' + JSON.stringify(w1w.last));
   ok('(W1d) the WRITE door on a device that has never seen this account: no gate (the account has work), and the flag is set so it never returns',

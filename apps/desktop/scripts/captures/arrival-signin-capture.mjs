@@ -146,7 +146,9 @@ await withHarness(async (app) => {
       await save(app, vp.name, theme.name, 'doors');
 
       // signin — through the visible Sign in
-      await app.click('Sign in');
+      // PARKED 2026-12-06 (POLISH, door-press sweep: the front doors read "Start Writing" and "Resume Writing" since piece B, L57; signed out the one sign-in door reads Resume Writing). As it stood, verbatim; live successor below:
+      //   await app.click('Sign in');
+      await app.click('Resume Writing');
       await app.waitFor(`!!document.querySelector('.wz-arrival input.wz-field')`, { label: 'signin' });
       await sleep(400);
       await save(app, vp.name, theme.name, 'signin');
