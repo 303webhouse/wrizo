@@ -294,7 +294,8 @@ export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; 
     try {
       const res = await runAuthCall(() => apiLogin(email.trim(), password));
       // /m/'s Sign In comes here as /?back=m (mobile/Companion.tsx): that sign-in takes her back to the companion. Only this one value, and only to /m/; nothing is saved
-      if (res.ok && res.user) { onAuthed(res.user); if (new URLSearchParams(window.location.search).get('back') === 'm') window.location.replace('/m/'); else await openWhenLoaded(true); }
+      if (res.ok && res.user && new URLSearchParams(window.location.search).get('back') === 'm') { onAuthed(res.user); window.location.replace('/m/'); return; }
+      if (res.ok && res.user) { onAuthed(res.user); await openWhenLoaded(true); }
       else setError(res.error || t('authSignInFailed'));
     } finally {
       submitting.current = false;
