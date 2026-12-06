@@ -1,8 +1,8 @@
 // THE BLUR BEHIND EVERY SIGN-IN POP-UP OVER A SPLASH (Nick, Dec 5; the intake brief's ruling 6 and piece C; Fable, Dec 5, 6:10 pm: "go. 8 px. Today's dims stay as they are; Machina gets the clear blur layer. Forgot password
-// and Reset get the same dim and blur as the other two"). The layer between the splash's picture and the panel, on the one attribute data-over-splash (piece E wears it too). THE REAL APP, signed out, production's flags, 1366x768.
+// and Reset get the same dim and blur as the other two"). The blur on the splash's picture and the dim layer over it, on the one attribute data-over-splash (piece E wears it too). THE REAL APP, signed out, production's flags, 1366x768.
 //   B0  (premise) on the doors there is no pop-up and nothing is blurred
-//   B1  each face (sign in, create account, forgot password, reset): the layer blurs 8 px, in today's dim for the theme (Machina: clear), above the picture and under the panel, over the whole door
-//   B2  ON SCREEN: the picture's sharpest edges fall to half or less of what they are with the blur forced off; the panel's own stay sharp
+//   B1  each face (sign in, create account, forgot password, reset): the splash's picture is blurred 8 px and nothing live blurs the backdrop (it cost every key typed 7 to 20 ms on Actions); the layer over it is today's dim for the theme (Machina: clear), above the picture and under the panel, over the whole door
+//   B2  ON SCREEN: the picture's sharpest edges fall to half or less of what they are with its blur forced off; the panel's own stay sharp
 //   B3  the face's first field takes a real pointer (the layer takes none)
 //   M1  (mutant) the attribute taken away: the layer is gone and B1's read goes red
 // Themes: Arbor, Flux, Machina, Nomad (behind its gate); all four faces by night, the sign-in face by day too where the theme has rooms, each room read back from the page.
@@ -25,13 +25,17 @@ const THEMES = [
 
 const REACH = (sel) => `(() => { const b = [...document.querySelectorAll(${J(sel)})].find((e) => e.getBoundingClientRect().width > 0); if (!b) return null; const r = b.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; const t = document.elementFromPoint(x, y); return t && (t === b || b.contains(t)) ? { x: Math.round(x), y: Math.round(y) } : null; })()`;
 
+// what the splash holds behind a pop-up, by theme: Arbor's drawing, Flux's chart (and Nomad v4's), the logo block and corner mark of the rest
+const PICTURE = '.wz-arrival > :is(.wz-popout-chart, .wz-hero.behind, .wz-mark), .wz-arrival > .arbor2-front.behind > *';
 const LAYER = `(() => {
   const arr = document.querySelector('.wz-arrival'); if (!arr) return null;
   const l = getComputedStyle(arr, '::after'), pop = document.querySelector('.wz-popout'), r = arr.getBoundingClientRect();
-  return { stage: arr.getAttribute('data-stage'), over: arr.hasAttribute('data-over-splash'), content: l.content, blur: l.backdropFilter || 'none', bg: l.backgroundColor, z: l.zIndex, w: l.width, h: l.height, arrW: Math.round(r.width), arrH: Math.round(r.height),
+  const pics = [...document.querySelectorAll(${J(PICTURE)})].filter((e) => getComputedStyle(e).visibility !== 'hidden' && e.getBoundingClientRect().width > 0).map((e) => getComputedStyle(e).filter);
+  return { stage: arr.getAttribute('data-stage'), over: arr.hasAttribute('data-over-splash'), content: l.content, live: l.backdropFilter || 'none', pics, bg: l.backgroundColor, z: l.zIndex, w: l.width, h: l.height, arrW: Math.round(r.width), arrH: Math.round(r.height),
     pop: pop ? pop.getAttribute('data-popout') : null, popZ: pop ? getComputedStyle(pop).zIndex : null };
 })()`;
-const blurred = (l, t) => !!l && l.over && l.content !== 'none' && l.blur === 'blur(8px)' && l.bg === t.dim && l.z === '7' && Number(l.popZ) > 7 && l.w === `${l.arrW}px` && l.h === `${l.arrH}px`;
+// the picture is blurred 8 px (every part that shows), nothing live blurs the backdrop (it cost every key typed 7 to 20 ms), the layer is the theme's dim, above the picture and under the panel, over the whole door
+const blurred = (l, t) => !!l && l.over && l.content !== 'none' && l.live === 'none' && l.pics.length > 0 && l.pics.every((f) => f === 'blur(8px)') && l.bg === t.dim && l.z === '7' && Number(l.popZ) > 7 && l.w === `${l.arrW}px` && l.h === `${l.arrH}px`;
 
 // the picture behind (whichever this theme holds there) and the panel, in the screen's own pixels
 const RECTS = `(() => {
@@ -102,7 +106,7 @@ await withHarness(async (app) => {
     await soft(`(() => { const p = document.querySelector('.wz-popout'); return !!p && p.getAttribute('data-popout') === '${name}' && !!p.querySelector('input.wz-field'); })()`, 10000);
     await sleep(900);   // the picture behind settles (.35 s)
     const l = await ev(LAYER);
-    ok(`[${tag}] B1 ${name}: the layer blurs 8 px in the theme's dim, above the picture and under the panel, over the whole door`, !!l && l.pop === name && blurred(l, t), l);
+    ok(`[${tag}] B1 ${name}: the picture is blurred 8 px, nothing live blurs the backdrop, the layer is the theme's dim, above the picture and under the panel, over the whole door`, !!l && l.pop === name && blurred(l, t), l);
     const rects = await ev(RECTS);
     let on = null, off = null;
     if (rects && rects.panel) {
@@ -110,13 +114,13 @@ await withHarness(async (app) => {
       await ev("(() => { const s = document.createElement('style'); s.id = 'no-caret'; s.textContent = '.wz-popout input{ caret-color:transparent !important; }'; document.head.appendChild(s); })()");
       await sleep(150);
       on = await ev(SHARP(await app.screenshot(), rects));
-      await ev("(() => { const s = document.createElement('style'); s.id = 'blur-off'; s.textContent = '.wz-arrival::after{ backdrop-filter:none !important; }'; document.head.appendChild(s); })()");
+      await ev(`(() => { const s = document.createElement('style'); s.id = 'blur-off'; s.textContent = ${J(`${PICTURE}{ filter:none !important; }`)}; document.head.appendChild(s); })()`);
       await sleep(250);
       off = await ev(SHARP(await app.screenshot(), rects));
       await ev("document.getElementById('blur-off')?.remove(); document.getElementById('no-caret')?.remove()");
       await sleep(150);
     }
-    ok(`[${tag}] B2 ${name}: on screen the picture's sharpest edges fall to half or less with the blur, and the panel's stay sharp`,
+    ok(`[${tag}] B2 ${name}: on screen the picture's sharpest edges fall to half or less with its blur, and the panel's stay sharp`,
       !!on && !!off && off.picture.n > 2000 && off.picture.sharp > 6 && on.picture.sharp <= off.picture.sharp * 0.5 && off.panel.sharp > 6 && on.panel.sharp >= off.panel.sharp * 0.9,
       { of: rects && rects.of, on, off });
     const at = await ev(REACH('.wz-popout input.wz-field'));
@@ -128,7 +132,7 @@ await withHarness(async (app) => {
     try {
       const room = await front(t, 'night');
       const doors = await ev(LAYER);
-      ok(`[${night}] B0 (premise) on the doors: no pop-up, nothing blurred, the room asked for`, room && !!doors && doors.pop === null && !doors.over && (doors.content === 'none' || doors.blur === 'none'), doors);
+      ok(`[${night}] B0 (premise) on the doors: no pop-up, nothing blurred, the room asked for`, room && !!doors && doors.pop === null && !doors.over && doors.live === 'none' && doors.pics.every((f) => f === 'none'), doors);
       const pressed = await press(t.door);
       ok(`[${night}] B0b (premise) the Sign in door, pressed with a real pointer`, pressed, t.door);
       await face(t, night, 'signin');
