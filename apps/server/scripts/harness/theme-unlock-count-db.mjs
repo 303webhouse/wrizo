@@ -221,12 +221,17 @@ try {
     writeFileSync(p, out);
     return { name, d, landed: out !== src, expectRed, tag: `m${n}`, allowThrow };
   };
+  // the push's own delta line, whatever the compiled call of the counter is named
+  const DELTA = /wordsDelta += Math.max(0, (.+?)(e.text) - oldWords);/;
   const MUT = [
     mutate('the per-record delta drops its "- oldWords" term (always re-adds the WHOLE new count)', 'sync.js',
-      (s) => s.replace('wordsDelta += Math.max(0, wordCount(e.text) - oldWords);', 'wordsDelta += Math.max(0, wordCount(e.text));'),
+      // MENDED (FIX, Dec 5; Fable, 6:36 pm): the counter lives in its own module, so the compiled call reads `(0, wordCount_1.wordCount)(e.text)` and the old text no longer landed. The old line:
+      //>      (s) => s.replace('wordsDelta += Math.max(0, wordCount(e.text) - oldWords);', 'wordsDelta += Math.max(0, wordCount(e.text));'),
+      (s) => s.replace(DELTA, 'wordsDelta += Math.max(0, $1(e.text));'),
       ['T7', 'T8']),
     mutate('the per-record delta drops its max(0, ...) floor (a shrink can go negative)', 'sync.js',
-      (s) => s.replace('wordsDelta += Math.max(0, wordCount(e.text) - oldWords);', 'wordsDelta += (wordCount(e.text) - oldWords);'),
+      //>      (s) => s.replace('wordsDelta += Math.max(0, wordCount(e.text) - oldWords);', 'wordsDelta += (wordCount(e.text) - oldWords);'),
+      (s) => s.replace(DELTA, 'wordsDelta += ($1(e.text) - oldWords);'),
       ['T8']),
     mutate('the backfill drops its "words_written is null" guard (re-sums every boot)', 'migrate.js',
       (s) => s.replace(/\s*and u\.words_written is null/, ''),
