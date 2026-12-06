@@ -63,7 +63,8 @@ await withHarness(async (app) => {
   await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-intake','1'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); true");
   await app.reload();
   await soft("!document.querySelector('.wz-splash')", 25000);
-  await sleep(1800);
+  say('0 doors came up', await soft("!!document.querySelector('.wz-arrival-write')", 40000));
+  await sleep(2500);
 
   // 1. the front door at `/`
   const front = await ev(SURVEY);
