@@ -23,7 +23,8 @@ const READ = `(() => {
   const c = (sel) => { const e = document.querySelector(sel); if (!e) return null; const r = e.getBoundingClientRect(); return { centre: Math.round((r.left + r.width / 2) * 10) / 10, left: Math.round(r.left), width: Math.round(r.width) }; };
   const rail = document.querySelector('.desk-rail');
   const main = document.querySelector('.app-main');
-  return { mid, vw: innerWidth, head: c('.wz-intake-head .wz-intake-line'), column: c(${J(ED)}), count: c('.wz-intake-count'),
+  const chain = []; for (let e = document.querySelector(${J(ED)}); e && chain.length < 9; e = e.parentElement) { const r = e.getBoundingClientRect(), s = getComputedStyle(e); chain.push([e.className.toString().slice(0, 28), Math.round(r.left), Math.round(r.width), e.clientWidth, s.overflowY, s.scrollbarGutter, s.paddingLeft + '/' + s.paddingRight, s.marginLeft + '/' + s.marginRight].join(' ')); }
+  return { mid, vw: innerWidth, chain, head: c('.wz-intake-head .wz-intake-line'), column: c(${J(ED)}), count: c('.wz-intake-count'),
     rail: rail ? Math.round(rail.getBoundingClientRect().width) : 0, gutter: main ? getComputedStyle(main).paddingLeft : null };
 })()`;
 
