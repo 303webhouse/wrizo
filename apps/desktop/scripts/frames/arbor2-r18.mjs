@@ -217,15 +217,21 @@ const SCREENS = {
       await load(app); await doorsShown(app);
       const s = await app.evalJs(FRONT);
       const win = { l: 0, t: 0, r: s.vw, b: s.vh };
-      await waitSoft(app, "[...document.querySelectorAll('.arbor2-front-doors .arbor2-door')].some((d) => d.textContent.trim() === 'Sign in' && !d.disabled)", { label: 'Sign in pressable', timeout: 25000 });
-      const signinPressed = await app.evalJs(clickDoor('Sign in')); await sleep(500);
+      // PARKED 2026-12-06 (POLISH, door-press sweep: Arbor's front doors read "Start Writing" and "Resume Writing" since piece B, L57; signed out the one sign-in door reads Resume Writing). As it stood, verbatim; live successor below:
+      // await waitSoft(app, "[...document.querySelectorAll('.arbor2-front-doors .arbor2-door')].some((d) => d.textContent.trim() === 'Sign in' && !d.disabled)", { label: 'Sign in pressable', timeout: 25000 });
+      await waitSoft(app, "[...document.querySelectorAll('.arbor2-front-doors .arbor2-door')].some((d) => d.textContent.trim() === 'Resume Writing' && !d.disabled)", { label: 'Resume Writing pressable', timeout: 25000 });
+      // PARKED 2026-12-06 (POLISH, door-press sweep: Arbor's front doors read "Start Writing" and "Resume Writing" since piece B, L57; signed out the one sign-in door reads Resume Writing). As it stood, verbatim; live successor below:
+      // const signinPressed = await app.evalJs(clickDoor('Sign in')); await sleep(500);
+      const signinPressed = await app.evalJs(clickDoor('Resume Writing')); await sleep(500);
       const si = await app.evalJs(FRONT);
       await app.evalJs(clickText('New here? Create an account')); await sleep(500);
       const acc = await app.evalJs(FRONT);
       await app.evalJs(clickText('← back')); await sleep(300); await app.evalJs(clickText('← back')); await sleep(600);
       const back = await app.evalJs(FRONT);
       const ok = {
-        wordsB: JSON.stringify(s.doors.map((d) => d.word)) === JSON.stringify(['Write', 'Sign in']),
+        // PARKED 2026-12-06 (POLISH, door-press sweep: Arbor's front doors read "Start Writing" and "Resume Writing" since piece B, L57; signed out the one sign-in door reads Resume Writing). As it stood, verbatim; live successor below:
+        // wordsB: JSON.stringify(s.doors.map((d) => d.word)) === JSON.stringify(['Write', 'Sign in']),
+        wordsB: JSON.stringify(s.doors.map((d) => d.word)) === JSON.stringify(['Start Writing', 'Resume Writing']),
         shown: s.doors.length === 2 && s.doors.every((d) => d.shown),
         insideDrawing: s.doors.length === 2 && s.doors.every((d) => inside(d.r, s.mark) && inside(d.r, win)),
         creamAtRest: s.doors.length === 2 && s.doors.every((d) => d.stroke === CREAM19),
@@ -257,7 +263,9 @@ const SCREENS = {
     // pair) - r18-doors-authed-v1's reading again. Original (r19's successor), verbatim:
     // const ok = { writeOnly: JSON.stringify(s.doors.map((d) => d.word)) === JSON.stringify(['Write']), insideDrawing: s.doors.length === 1 && s.doors.every((d) => inside(d.r, s.mark)) };
     // SUCCESSOR (A3): signed in, Write and Open, both inside the drawing.
-    const ok = { writeOpen: JSON.stringify(s.doors.map((d) => d.word)) === JSON.stringify(['Write', 'Open']), insideDrawing: s.doors.length === 2 && s.doors.every((d) => inside(d.r, s.mark)) };
+    // PARKED 2026-12-06 (POLISH, door-press sweep: Arbor's front doors read "Start Writing" and "Resume Writing" since piece B, L57; signed out the one sign-in door reads Resume Writing). As it stood, verbatim; live successor below:
+    // const ok = { writeOpen: JSON.stringify(s.doors.map((d) => d.word)) === JSON.stringify(['Write', 'Open']), insideDrawing: s.doors.length === 2 && s.doors.every((d) => inside(d.r, s.mark)) };
+    const ok = { writeOpen: JSON.stringify(s.doors.map((d) => d.word)) === JSON.stringify(['Start Writing', 'Resume Writing']), insideDrawing: s.doors.length === 2 && s.doors.every((d) => inside(d.r, s.mark)) };
     const brief = { ok, doors: s.doors.map((d) => d.word) };
     if (Object.values(ok).some((x) => !x)) fail('R18-DOORS-AUTHED', brief);
     say('r18-doors-authed', brief);
@@ -496,7 +504,9 @@ const SCREENS = {
   }])),
   'r18-pic-front-authed': async (app) => { await load(app); await doorsShown(app); await sleep(300); },
   // (driver fix after g19: the door reads Sign in, spec draft 38 §12c)
-  'r18-pic-signin': async (app) => { const done = await anon(app); try { await load(app); await doorsShown(app); await app.evalJs(clickDoor('Sign in')); await sleep(600); } finally { await done(); } },
+  // PARKED 2026-12-06 (POLISH, door-press sweep: Arbor's front doors read "Start Writing" and "Resume Writing" since piece B, L57; signed out the one sign-in door reads Resume Writing). As it stood, verbatim; live successor below:
+  // 'r18-pic-signin': async (app) => { const done = await anon(app); try { await load(app); await doorsShown(app); await app.evalJs(clickDoor('Sign in')); await sleep(600); } finally { await done(); } },
+  'r18-pic-signin': async (app) => { const done = await anon(app); try { await load(app); await doorsShown(app); await app.evalJs(clickDoor('Resume Writing')); await sleep(600); } finally { await done(); } },
   'r18-pic-themes': async (app) => {
     await app.evalJs("window.wrizoCreateJournalPage({ id: 'arbor-r18-pic-t', text: 'The morning light came in low across the table.', createdAt: '2026-04-01T00:00:00.000Z', origin: 'loose', source: 'page' })");
     await sleep(300); await app.evalJs("history.replaceState(null, '', '/?arbor2=1#/page/arbor-r18-pic-t')"); await app.reload();
@@ -604,7 +614,9 @@ const SCREENS = {
     const done = await anon(app);
     try {
       await load(app); await doorsShown(app);
-      await app.evalJs(clickDoor('Write'));
+      // PARKED 2026-12-06 (POLISH, door-press sweep: Arbor's front doors read "Start Writing" and "Resume Writing" since piece B, L57; signed out the one sign-in door reads Resume Writing). As it stood, verbatim; live successor below:
+      // await app.evalJs(clickDoor('Write'));
+      await app.evalJs(clickDoor('Start Writing'));
       await waitSoft(app, "!!document.querySelector('.forward-only-editor')", { label: 'the new page', timeout: 8000 }); await sleep(900);
       await app.evalJs("document.querySelector('.forward-only-editor')?.focus()"); await app.type('A new page, at eleven points.'); await sleep(1200);
       await app.evalJs("document.querySelector('.wz-sliver-grip')?.click()"); await app.evalJs(FINISH); await sleep(800);

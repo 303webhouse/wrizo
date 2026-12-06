@@ -509,7 +509,9 @@ Object.assign(screens, {
         caret: !!f.caret && f.caret.color === BRASS_RGB && f.caret.width === '1.5px' && f.caret.anims.some(([n, d]) => n === 'arbor2-caret' && d === 1060),
         tagline: !!f.tag && f.tag.text === 'For humans who write.' && /EB Garamond/.test(f.tag.font) && f.tag.color === CREAM && (!box || near(f.tag.size, 16, 0.6)),
         place: !box || (!!f.logo && near(f.logo.r.l, 470, 8) && near(f.logo.r.t, 232, 8) && !!f.tag && near(f.tag.typedR.r, 512, 10) && near(f.tag.r.t, 257, 10)),
-        doors: f.doors.map((d) => d.word).join('|') === 'Write|Sign in' && f.doors.every((d) => d.color === CREAM && d.stroke === CREAM),
+        // PARKED 2026-12-06 (POLISH, door-press sweep: Arbor's front doors read "Start Writing" and "Resume Writing" since piece B, L57; signed out the one sign-in door reads Resume Writing). As it stood, verbatim; live successor below:
+        // doors: f.doors.map((d) => d.word).join('|') === 'Write|Sign in' && f.doors.every((d) => d.color === CREAM && d.stroke === CREAM),
+        doors: f.doors.map((d) => d.word).join('|') === 'Start Writing|Resume Writing' && f.doors.every((d) => d.color === CREAM && d.stroke === CREAM),
       };
       const brief = { ok, seq: { logo: s.logoStart - s.sketchDone, tag: s.tagStart - s.logoDone, doors: s.doorsIn - s.tagDone, shown: s.shownAt - s.doorsIn, typing: s.tagDone - s.tagStart }, firstTyping, tagDone, doorsInS, splashGone, gaps: gaps.slice(0, 22), logo: f.logo, tag: f.tag, caret: f.caret, doors: f.doors.map((d) => [d.word, d.color, d.stroke]) };
       if (Object.values(ok).some((x) => !x)) fail('R19-FRONT-ORDER', brief);
