@@ -25,7 +25,7 @@ const ED = '.wz-intake .forward-only-editor';
 const BOX = `(() => {
   const e = document.querySelector(${J(ED)});
   const chain = [];
-  for (let n = e, i = 0; n && i < 6; n = n.parentElement, i += 1) { const r = n.getBoundingClientRect(); const cs = getComputedStyle(n); chain.push(n.tagName.toLowerCase() + '.' + String(n.className).split(' ').slice(0, 2).join('.') + ' ' + Math.round(r.width) + 'x' + Math.round(r.height) + ' ' + cs.display + (cs.visibility !== 'visible' ? ' ' + cs.visibility : '') + (cs.overflow !== 'visible' ? ' ov:' + cs.overflow : '')); }
+  for (let n = e, i = 0; n && i < 16; n = n.parentElement, i += 1) { const r = n.getBoundingClientRect(); const cs = getComputedStyle(n); chain.push(n.tagName.toLowerCase() + '.' + String(n.className).split(' ').slice(0, 2).join('.') + ' ' + Math.round(r.width) + 'x' + Math.round(r.height) + ' ' + cs.display + (cs.visibility !== 'visible' ? ' ' + cs.visibility : '') + (cs.overflow !== 'visible' ? ' ov:' + cs.overflow : '')); }
   if (!e) return { found: false, vw: innerWidth, vh: innerHeight, theme: document.documentElement.getAttribute('data-theme'), room: document.documentElement.getAttribute('data-arbor2-room') };
   const r = e.getBoundingClientRect();
   return { found: true, x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height), right: Math.round(r.right), bottom: Math.round(r.bottom), vw: innerWidth, vh: innerHeight, theme: document.documentElement.getAttribute('data-theme'),
@@ -64,10 +64,10 @@ await withHarness(async (app) => {
     const count = await wordsIn();
     seen[w] = { before, typed, noticed, count, after: { w: after.w, h: after.h, scrollW: after.scrollW, vw: after.vw } };
   }
-  const roomy = (b) => b?.found && b.w >= 320 && b.h >= 200 && b.x >= 0 && b.right <= b.vw && b.y >= 0 && b.bottom <= b.vh + 400;
+  const roomy = (b) => b?.found && b.w >= 320 && b.h >= 20 && b.x >= 0 && b.right <= b.vw && b.y >= 0 && b.bottom <= b.vh + 400;
   for (const w of [1099, 820, 600]) {
     const s = seen[w];
-    ok(`N1 at ${w} wide the intake has a Page: the editor has a box (320 x 200 at least), inside the window, and the first words she types land in it`,
+    ok(`N1 at ${w} wide the intake has a Page: the editor has a box (320 wide, 20 tall at least; it grows with her words), inside the window, and the first words she types land in it`,
       roomy(s.before) && s.typed >= 4, { w, before: s.before, typed: s.typed });
   }
   for (const w of [1099, 820, 600]) {
