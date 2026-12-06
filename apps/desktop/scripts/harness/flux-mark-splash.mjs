@@ -390,6 +390,15 @@ try { await withHarness(async (app) => {
   console.log('INFO flash guard, Flicker off: ' + JSON.stringify(calmFilm));
   ok('V6-FLASH-CALM Flicker off, measured: the screen only ever darkens', calmFilm.worstChangesInASecond <= 1 && calmFilm.screenLargestRise < 0.002, calmFilm);
 
+  // THE SMALL WINDOW'S PRESS AREAS (Fable, Dec 5, 6:01 pm: "never under 24 px tall: pad the press area, not the look"). Measured with the pointer's own hit test, straight down through each command
+  const tall = [];
+  for (const [w, h] of [[1024, 560], [1100, 480]]) {
+    await openFront({ w, h });
+    await sleep(300);
+    tall.push({ w, h, doors: await ev(`(() => { const r = ${ROOT}; return ['login', 'compose'].map((id) => { const d = r.querySelector('[data-flux-door=' + id + ']'); const b = d.querySelector('.cmd').getBoundingClientRect(), x = Math.round(b.left + b.width / 2); let run = 0, best = 0; for (let y = Math.round(b.top) - 60; y <= Math.round(b.bottom) + 60; y += 1) { const t = document.elementFromPoint(x, y); run = t && d.contains(t) ? run + 1 : 0; best = Math.max(best, run); } return best; }); })()`) });
+  }
+  ok('V6-SMALL in a small window each door answers the pointer over at least 24 px of height (1024 x 560 and 1100 x 480)', tall.every((t) => t.doors && t.doors.every((n) => n >= 24)), tall);
+
   // CONTROLS (these pass today: they show the harness is driving the app, and the build must keep them)
   await open({ query: 'flux3=0', hold: '4000' });
   ok('MC1 control: with ?flux3=0 Flux keeps the schematic it has today', await soft("!!document.querySelector('.wz-splash-flux')", 4000) && !(await ev("!!document.querySelector('.wz-flux5')")), await ev("document.querySelector('.wz-splash') ? document.querySelector('.wz-splash').dataset.splashTheme : null"));
