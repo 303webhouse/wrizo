@@ -67,17 +67,17 @@ await withHarness(async (app) => {
   await toNotice();
   const room0 = await ev(ROOM);
   await ev(`window.__ed = document.querySelector('${ED}'); null`);
-  const rectBefore = await ev(`(() => { const r = document.querySelector('${ED}').getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) }; })()`);
+  const rectBefore = await ev(`(() => { const r = document.querySelector('${ED}')?.getBoundingClientRect(); return r ? { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) } : null; })()`);
   const pressedPick = await press('.wz-intake-pick');
   await soft("document.querySelectorAll('.wz-intake-tile').length > 0", 8000);
   await sleep(900);
   const tiles = await ev(TILES);
   const room1 = await ev(ROOM);
   const same = await ev(`window.__ed === document.querySelector('${ED}') && document.body.contains(window.__ed)`);
-  const rectAfter = await ev(`(() => { const r = document.querySelector('${ED}').getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) }; })()`);
+  const rectAfter = await ev(`(() => { const r = document.querySelector('${ED}')?.getBoundingClientRect(); return r ? { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) } : null; })()`);
   ok('T1 "Pick Your Theme ›" shows five tiles (Arbor, Machina, Flux, Nomad, Fugue) in place of the notice, and the Page does not move: the same editor element, the same rect',
-    room0.theme === 'plateau' && pressedPick && tiles.map((t) => t.id).join() === 'plateau,machina,flux,nomad,volant' && !room1.notice && same && JSON.stringify(rectBefore) === JSON.stringify(rectAfter),
-    { theme: room0.theme, pressedPick, ids: tiles.map((t) => t.id), notice: room1.notice, same, rectBefore, rectAfter });
+    room0.theme === 'plateau' && room0.intake && pressedPick && tiles.map((t) => t.id).join() === 'plateau,machina,flux,nomad,volant' && !room1.notice && same && JSON.stringify(rectBefore) === JSON.stringify(rectAfter),
+    { room0, pressedPick, ids: tiles.map((t) => t.id), notice: room1.notice, same, rectBefore, rectAfter });
   const byId = Object.fromEntries(tiles.map((t) => [t.id, t]));
   const rec0 = await ev(RECORD);
   const pressedFlux = await press(TILE('flux'));
