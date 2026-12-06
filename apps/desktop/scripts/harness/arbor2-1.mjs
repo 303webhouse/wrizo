@@ -133,7 +133,7 @@ const state19 = (app) => app.evalJs(STATE19);
 const VINES_AT = (fill, op) => `(() => { const f = document.querySelector('.wz-rhizome-field'); const v = f ? [...f.querySelectorAll('path.arbor2-vine')] : []; const g = f && f.querySelector('.arbor2-vines');
   return v.length > 0 && v.every((p) => getComputedStyle(p).fill === ${JSON.stringify(fill)}) && (${op == null ? 'true' : `!!g && Math.abs(Number(getComputedStyle(g).opacity) - ${op}) <= 0.02`}); })()`;
 const settle = (app, expr, label, timeout = 4000) => app.waitFor(expr, { timeout, label }).catch(() => {});
-const VINE_DAY = 'rgb(79, 107, 44)', VINE_NIGHT = 'rgb(107, 81, 57)';
+const VINE_DAY_OLD = 'rgb(79, 107, 44)', VINE_DAY = 'rgb(94, 74, 46)', VINE_NIGHT = 'rgb(107, 81, 57)';
 // r20 (after the latency box turn 2026-11-05T02:49:21Z-03:03:50Z): THE FLASH is a brass copy of the vines in its own layer - svg.arbor2-vines-flash,
 // the field's next sibling, present only while data-flash is 'true' | 'fading' (RhizomeField's flashCopy) - its OPACITY rising (arbor2-flash-up,
 // 1.2 s) and falling (arbor2-flash-down, 2.2 s); the field itself never changes. This reads the overlay: its state, its vines' fills, its opacity
@@ -460,7 +460,11 @@ await withHarness(async (app) => { await pinClock(app, 12); try {
     const covered = holes.some((h) => h.l <= page.l + 1 && h.t <= page.t + 1 && h.r >= page.r - 1 && h.b >= Math.min(page.b, sr.height) - 1);
     return { evenodd: clip.includes('evenodd'), nums: n.length, holes: holes.length, covered, page, clip: clip.slice(0, 80) };
   })()`);
-  ok('H5b off the prose column: at the flash the web\'s paint clip cuts out the whole page (an evenodd hole >= the page rect), read whatever the spelling', !!h5b && h5b.evenodd && h5b.holes > 0 && h5b.covered, JSON.stringify(h5b));
+  // PARKED 2026-12-06 (SUPERSEDED by D4, Fable's plan GO Dec 6 5:30 am, condition 2: no hard page rectangle - a soft patch that follows her lines, rhizome-d4.mjs S1;
+  // first red: Actions run 47654426418 on visual/42-rhizome-d4: the clip held only the chrome's hole). Original, verbatim:
+  // ok('H5b off the prose column: at the flash the web\'s paint clip cuts out the whole page (an evenodd hole >= the page rect), read whatever the spelling', !!h5b && h5b.evenodd && h5b.holes > 0 && h5b.covered, JSON.stringify(h5b));
+  // SUCCESSOR H5c: the clip keeps the chrome's hard hole (evenodd, >= 1 hole) and does NOT cover the page: her lines are hidden by the soft patch (the field's bitmap mask).
+  ok('H5c off the prose column: at the flash the web\'s paint clip keeps the chrome\'s hard hole (evenodd, a hole read by numbers) and has no hole over the page - the soft patch hides her lines, read whatever the spelling', !!h5b && h5b.evenodd && h5b.holes > 0 && !h5b.covered, JSON.stringify(h5b));
   await snap(app, 'item1-night-hidden-rhizome-flash');
   await sleep(1500);
   await snap(app, 'item1-night-hidden-rhizome-fading');
@@ -555,8 +559,13 @@ await withHarness(async (app) => { await pinClock(app, 12); try {
   await settle(app, VINES_AT(VINE_DAY, null), 'day vines');
   const h3w = await app.evalJs("document.documentElement.getAttribute('data-wz-writing')");
   const h3write19 = (await state19(app)).field;
-  ok('H3c day: at rest the rhizome is hidden (field opacity 0, its vines drawn beneath); while writing every vine is the leaf rgb(79, 107, 44)',
-    !!h3rest19 && h3rest19.op === 0 && h3rest19.vinesAttr === 'true' && h3rest19.vines > 0 && h3w === 'true' && !!h3write19 && h3write19.flash === 'false' && h3write19.vines > 0 && h3write19.fills.join() === VINE_DAY,
+  // PARKED 2026-12-06 (SUPERSEDED by D4, Fable's plan GO Dec 6 5:30 am, condition 3: the day rhizome is ink-brown, not leaf green; first red: Actions run 47654426418 on visual/42-rhizome-d4). Original, verbatim:
+  // ok('H3c day: at rest the rhizome is hidden (field opacity 0, its vines drawn beneath); while writing every vine is the leaf rgb(79, 107, 44)',
+  //   !!h3rest19 && h3rest19.op === 0 && h3rest19.vinesAttr === 'true' && h3rest19.vines > 0 && h3w === 'true' && !!h3write19 && h3write19.flash === 'false' && h3write19.vines > 0 && h3write19.fills.join() === VINE_DAY_OLD,
+  //   JSON.stringify({ rest: h3rest19, writing: h3w, write: h3write19 }));
+  // SUCCESSOR H3d: the same claim in D4's day colour: every vine fills ink-brown rgb(94, 74, 46) (#5E4A2E), the group at .6.
+  ok('H3d day: at rest the rhizome is hidden (field opacity 0, its vines drawn beneath); while writing every vine is the ink-brown rgb(94, 74, 46) at group strength .6',
+    !!h3rest19 && h3rest19.op === 0 && h3rest19.vinesAttr === 'true' && h3rest19.vines > 0 && h3w === 'true' && !!h3write19 && h3write19.flash === 'false' && h3write19.vines > 0 && h3write19.fills.join() === VINE_DAY && Math.abs(Number(h3write19.groupOp) - 0.6) < 0.01,
     JSON.stringify({ rest: h3rest19, writing: h3w, write: h3write19 }));
 
   // R1: recede while typing
