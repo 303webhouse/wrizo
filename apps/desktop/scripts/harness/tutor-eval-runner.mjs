@@ -334,6 +334,7 @@ ok(wt.includes("grep -Eq '^[0-9]{1,3}$'") && wt.includes("grep -Eq '^[0-9]{1,6}$
 // RN12 (Nov 26): the job's `only` input takes the walk's case ids (group W) as well as the kit's A to K, and still nothing but case ids
 const onlyRe = (() => { const m = /I_ONLY" \| grep -Eq '([^']+)'/.exec(wt); return m ? new RegExp(m[1]) : null; })();
 ok(onlyRe && ['W1,W2', 'A1,C2', 'G3,W2'].every((s) => onlyRe.test(s)) && ['Z1', 'W1;ls', 'W1 W2', 'W', '$(x)', 'W1,'].every((s) => !onlyRe.test(s)), 'RN12 `only` takes W case ids too, and still only case ids', String(onlyRe));
+ok(onlyRe && onlyRe.test('R1,R6') && onlyRe.test('L1,R2,W3'), 'RN12 `only` takes R case ids too (Dec 5, the six prompts of Workshop)', String(onlyRe));
 const inputLines = wt.split('\n').filter((l) => /\$\{\{\s*inputs\./.test(l));
 ok(inputLines.length > 0 && inputLines.every((l) => /^\s+(?:I_[A-Z]+|ref):\s/.test(l)), 'RN8 every input reaches the job as an env variable (or the checkout ref), never pasted into a shell line', inputLines.filter((l) => !/^\s+(?:I_[A-Z]+|ref):\s/.test(l)).join(' | '));
 
