@@ -47,7 +47,9 @@ export const branchesFor = (goalWords: number): number => {
 const hash01 = (n: number) => { let h = (n * 2654435761) >>> 0; h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 13; return (h >>> 0) / 4294967296; };
 const arcOf = (pts: Pt[]) => { const a = [0]; for (let i = 1; i < pts.length; i++) a.push(a[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y)); return a; };
 const turn = (p: Pt, o: Pt, a: number): Pt => { const c = Math.cos(a), si = Math.sin(a), dx = p.x - o.x, dy = p.y - o.y; return { x: o.x + dx * c - dy * si, y: o.y + dx * si + dy * c }; };
-const widthAt = (d: Drawn, arc: number) => d.w0 * Math.pow(Math.max(0, 1 - arc / Math.max(1e-6, d.total)), TAPER);
+// a stem never thins below MIN_PX (or half its root width, for a twig) until the tip's own point: past a Draft page's edge what shows is a line, not a hair
+const MIN_PX = 1.1;
+const widthAt = (d: Drawn, arc: number) => Math.max(d.w0 * Math.pow(Math.max(0, 1 - arc / Math.max(1e-6, d.total)), TAPER), Math.min(MIN_PX, d.w0 * 0.5));
 const pointAt = (d: Drawn, len: number): { p: Pt; i: number } => {
   const L = Math.max(0, Math.min(d.total, len)); let i = 1; while (i < d.arc.length - 1 && d.arc[i] < L) i++;
   const a = d.arc[i - 1], b = d.arc[i], u = b > a ? (L - a) / (b - a) : 0;
