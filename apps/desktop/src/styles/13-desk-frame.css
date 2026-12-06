@@ -1114,6 +1114,8 @@ html[data-wz-writing='true'] .wz-glitch-switch{ opacity:0; pointer-events:none; 
 /* THE INTAKE'S 100-WORD SCREEN (FIX piece E, pages/Intake.tsx): the Typewriter's Page, with its two lines above it and the count below, both in the host's own padding, so nothing stands on the Page. */
 .wz-intake{ position:relative; }
 .wz-intake .mode-settings{ display:none; }
+/* the Desk frame's left strip belongs to the rail and the menus; this screen has neither (hidden, not removed: the grid keeps its tracks) */
+.wz-intake .desk-frame-strip{ visibility:hidden; }
 .wz-intake-head{ position:absolute; top:4px; left:56px; right:56px; text-align:center; pointer-events:none; z-index:3; font-family:var(--font-ui); color:var(--text-hi); }
 .wz-intake-line{ margin:0; font-size:16px; line-height:1.3; }
 .wz-intake-sub{ margin:0; font-size:12px; line-height:1.3; opacity:0.8; }
