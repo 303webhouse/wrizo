@@ -10,7 +10,8 @@
 //   G4  everything drawn stays inside the splash's box
 //   G5  no stage words; one name for a screen reader
 //   G6  the mark lies on the sand, its tail on the route's start; the tagline's strokes stand right of Final draft
-//   G7  two doors with no box and the registry's glyphs; the second says Open when signed in; none over a page or behind a panel
+//   G7  two doors with no box and the registry's glyphs, "start writing" and "resume writing" (signed in too); none over a page or behind a panel
+//   G8  the two doors stand stacked on the right where the v4.1 page puts them (Nick's D2, Dec 6)
 //   T1  4.1 s, then the app is told; reduced motion shows the finished frame and tells it at once
 //   T2  no frame loop: nothing repeats, and the one timer is cleared
 //   C1  no colour in the drawing; night and day from the stylesheet; orange only on the route, a lit stage, the tagline, the spark and a pressed door
@@ -34,7 +35,9 @@ const J = JSON.stringify;
 const attempt = async (fn) => { try { return await fn(); } catch (e) { return String(e && e.message || e).split('\n')[0]; } };
 
 const braidSrc = read('nomad/SplashBraid.tsx');
-const BASE = { reduced: false, width: 900, height: 720, onFloorReached: () => {}, mode: 'splash', front: true, authed: false, words: ['Write', 'Sign in'] };
+// PARKED (Dec 6, Braid v4.1, Nick's D2: the doors stacked, lowercase, "start writing" and "resume writing"), verbatim:
+//   const BASE = { reduced: false, width: 900, height: 720, onFloorReached: () => {}, mode: 'splash', front: true, authed: false, words: ['Write', 'Sign in'] };
+const BASE = { reduced: false, width: 900, height: 720, onFloorReached: () => {}, mode: 'splash', front: true, authed: false, words: ['start writing', 'resume writing'] };
 async function render(source, props = {}) {
   const out = await build({ stdin: { contents: source, loader: 'tsx', resolveDir: path.join(SRC, 'nomad'), sourcefile: 'SplashBraid.tsx' }, bundle: true, write: false, format: 'cjs', platform: 'node', jsx: 'automatic',
     external: ['react', 'react-dom', 'react/jsx-runtime'], loader: { '.css': 'empty' }, logLevel: 'silent' });
@@ -73,6 +76,10 @@ const doorsOf = (html) => [...html.matchAll(/<g ([^>]*data-nomad-door="[^"]*"[^>
   word: [...m[2].matchAll(/<tspan[^>]*>([^<]*)<\/tspan>/g)].map((t) => t[1]).join('').replace(/ /g, ' '),
   paths: [...m[2].matchAll(/<path d="([^"]*)"/g)].map((p) => p[1]),
   rects: [...m[2].matchAll(/<rect ([^>]*?)\/?>/g)].map((r) => r[1]),
+  // where the door stands (v4.1): its glyph's corner, its word's start, and its press area (a button's box on the front door, an undrawn rect in the splash)
+  glyphAt: (/<g transform="translate\(([-\d.]+) ([-\d.]+)\) scale\(1\.25\)"/.exec(m[2]) ?? []).slice(1, 3).map(Number),
+  textAt: [Number(attr(/<text ([^>]*)>/.exec(m[2])?.[1] ?? '', 'x')), Number(attr(/<text ([^>]*)>/.exec(m[2])?.[1] ?? '', 'y'))],
+  box: ['x', 'y', 'width', 'height'].map((k) => Number(attr(/<foreignObject ([^>]*)>/.exec(m[2])?.[1] ?? /<rect ([^>]*?)\/?>/.exec(m[2])?.[1] ?? '', k))),
 }));
 const viewBox = (html) => (/viewBox="([^"]*)"/.exec(html)?.[1] ?? '').split(/\s+/).map(Number);
 const near = (a, b, d = 2.5) => Math.hypot(a[0] - b[0], a[1] - b[1]) <= d;
@@ -135,21 +142,45 @@ for (const [name, line] of [['G1', 'the four stages where the camera puts them, 
 // ================= G7: THE DOORS =================
 const G7 = async (source) => {
   const front = doorsOf(await render(source, { mode: 'door', live: true }));
-  const inside = doorsOf(await render(source, { mode: 'door', live: true, authed: true, words: ['Write', 'Open'] }));
+  // PARKED (Dec 6, Braid v4.1), verbatim: const inside = doorsOf(await render(source, { mode: 'door', live: true, authed: true, words: ['Write', 'Open'] }));
+  const inside = doorsOf(await render(source, { mode: 'door', live: true, authed: true, words: ['start writing', 'resume writing'] }));
   const over = doorsOf(await render(source, { front: false }));
   const behind = doorsOf(await render(source, { mode: 'still' }));
   const splash = doorsOf(await render(source));
   // a door's reach: on the front door a real button that shows nothing of its own, in the splash an undrawn rect; no box either way
   const pressable = (d) => d.rects.length === 0 && attr(d.button, 'type') === 'button' && attr(d.button, 'class') === 'hit' && !/\sdisabled/.test(' ' + d.button);
   const drawn = (d) => d.button === '' && d.rects.length === 1 && /class="hit"/.test(' ' + d.rects[0]) && !/stroke=/.test(d.rects[0]);
-  return front.length === 2 && J(front.map((d) => [d.id, d.word, attr(d.button, 'aria-label')])) === J([['write', 'Write', 'Write'], ['signin', 'Sign in', 'Sign in']])
+  // PARKED (Dec 6, Braid v4.1: the words are "start writing" and "resume writing", and signed in the second door says the same), verbatim:
+  //   return front.length === 2 && J(front.map((d) => [d.id, d.word, attr(d.button, 'aria-label')])) === J([['write', 'Write', 'Write'], ['signin', 'Sign in', 'Sign in']])
+  //     && J(front[0].paths) === J(glyphPaths('Begin')) && J(front[1].paths) === J(glyphPaths('Here')) && front.every(pressable)
+  //     && J(inside.map((d) => [d.id, d.word])) === J([['write', 'Write'], ['open', 'Open']])
+  //     && over.length === 0 && behind.length === 0 && splash.length === 2 && splash.every(drawn);
+  return front.length === 2 && J(front.map((d) => [d.id, d.word, attr(d.button, 'aria-label')])) === J([['write', 'start writing', 'start writing'], ['signin', 'resume writing', 'resume writing']])
     && J(front[0].paths) === J(glyphPaths('Begin')) && J(front[1].paths) === J(glyphPaths('Here')) && front.every(pressable)
-    && J(inside.map((d) => [d.id, d.word])) === J([['write', 'Write'], ['open', 'Open']])
+    && J(inside.map((d) => [d.id, d.word])) === J([['write', 'start writing'], ['open', 'resume writing']])
     && over.length === 0 && behind.length === 0 && splash.length === 2 && splash.every(drawn);
 };
+// ================= G8: THE DOORS STAND WHERE THE v4.1 PAGE PUTS THEM (Nick's D2): stacked on the right, Begin's door on top and Here's below, left-aligned =================
+// the page's own numbers, written out here: x 800, the rows 24 above and 24 below the mark's middle; the glyph 15 above its row, the word 40 right of the glyph and 7 below its row; the press area 48 tall (the page draws 44; two unpadded would
+// leave a gap, and 48 keeps each door 24 px tall in a small window) and the page's width, 14 a letter and 64
+const mdg = (1.6 * 545) / 1079;
+const DYN = proj(0, START[1] + (39 / 545) * mdg - mdg / 2)[1];
+const G8 = async (source) => {
+  const doors = doorsOf(await render(source, { mode: 'door', live: true }));
+  if (doors.length !== 2) return false;
+  const rows = [-24, 24];
+  return doors.every((d, i) => {
+    const y = DYN + rows[i], w = d.word.length * 14 + 64;
+    return near(d.glyphAt, [800, y - 15], 0.15) && near(d.textAt, [840, y + 7], 0.15) && near(d.box, [788, y - 24], 0.15) && Math.abs(d.box[2] - w) < 0.01 && d.box[3] === 48;
+  }) && doors[0].box[1] + doors[0].box[3] <= doors[1].box[1] + 0.01;
+};
+{
+  const r = await attempt(() => G8(braidSrc));
+  ok('G8 the two doors stand stacked on the right where the v4.1 page puts them: left-aligned, Begin above Here, press areas that meet and never overlap', r === true, r === true || r === false ? '' : String(r));
+}
 {
   const r = await attempt(() => G7(braidSrc));
-  ok('G7 two doors with no box and the registry\'s glyphs; Open when signed in; none over a page or behind a panel; buttons only on the front door', r === true, r === true || r === false ? '' : String(r));
+  ok('G7 two doors with no box and the registry\'s glyphs, "start writing" and "resume writing" (signed in too); none over a page or behind a panel; buttons only on the front door', r === true, r === true || r === false ? '' : String(r));
 }
 
 // ================= L: WHO DOWNLOADS IT =================
@@ -165,9 +196,13 @@ ok('L2 the front door\'s drawing and the hand-over are behind the gate and Nomad
 
 // W1 (Fable, Dec 5 4:05 pm: "keep each splash's door words in the one words table. Nick is weighing new door words; a change must be one line")
 const wordRows = strip(read('store/lexicon/overrides/oneWords.ts')), canon = strip(read('store/lexicon/canonical/settings.ts'));
-const doorWords = (host, rows) => /words=\{\[t\('authDoorWrite'\), props\.authed \? t\('authDoorOpen'\) : t\('authSignIn'\)\]\}/.test(host)
-  && ['authDoorWrite', 'authDoorOpen', 'authSignIn'].every((k) => new RegExp(`^\\s*${k}: [^\\n]*,`, 'm').test(rows)) && /authDoorOpen: 'Open',/.test(canon);
-ok('W1 the three door words are rows of the one words table, and the splash reads them: one line changes one', doorWords(mark, wordRows));
+// PARKED (Dec 6, Braid v4.1: Nomad's doors read the two shared rows POLISH made, Start Writing and Resume Writing, and set them in lowercase themselves), verbatim:
+//   const doorWords = (host, rows) => /words=\{\[t\('authDoorWrite'\), props\.authed \? t\('authDoorOpen'\) : t\('authSignIn'\)\]\}/.test(host)
+//     && ['authDoorWrite', 'authDoorOpen', 'authSignIn'].every((k) => new RegExp(`^\\s*${k}: [^\\n]*,`, 'm').test(rows)) && /authDoorOpen: 'Open',/.test(canon);
+//   ok('W1 the three door words are rows of the one words table, and the splash reads them: one line changes one', doorWords(mark, wordRows));
+const doorWords = (host, rows) => /words=\{\[t\('authDoorStart'\)\.toLowerCase\(\), t\('authDoorResume'\)\.toLowerCase\(\)\]\}/.test(host)
+  && ['authDoorStart', 'authDoorResume'].every((k) => new RegExp(`^\\s*${k}: '[^']+',`, 'm').test(rows));
+ok('W1 the two door words are the shared rows of the one words table, and the splash reads them and sets them lowercase: one line changes one', doorWords(mark, wordRows));
 
 // ================= T: TIME =================
 const still = await attempt(() => render(braidSrc, { reduced: true }));
@@ -211,7 +246,9 @@ const muts = [
   ['G6', async () => !G.G6(await render(braidSrc.replace('const TIP: Pt = [1061, 39]', 'const TIP: Pt = [300, 300]')))],
   ['G7', async () => !(await G7(braidSrc.replace("'Begin'", "'Here'")))],
   ['C1', async () => !C1(`${css}\n.wz-nomad-splash .ch{ stroke:#FF9800; }`, html)],
-  ['W1', async () => !doorWords(mark.replace("t('authDoorOpen')", "'Open'"), wordRows)],
+  // PARKED (Dec 6, Braid v4.1), verbatim: ['W1', async () => !doorWords(mark.replace("t('authDoorOpen')", "'Open'"), wordRows)],
+  ['W1', async () => !doorWords(mark.replace("t('authDoorStart').toLowerCase()", "t('authDoorStart')"), wordRows)],
+  ['G8', async () => !(await G8(braidSrc.replace(', 800, -24,', ', 770, -24,')))],
 ];
 const dead = [];
 for (const [name, m] of muts) { const r = await attempt(m); if (r !== true || !braidSrc || !css) dead.push(name); }
