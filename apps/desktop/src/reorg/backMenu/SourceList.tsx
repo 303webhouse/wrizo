@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { MoreMenu } from '../panels/MoreMenu';
 import type { ContextMenuItem } from '../../store/contextMenu';
-import type { DragEvent, KeyboardEvent, ReactNode } from 'react';
+import type { CSSProperties, DragEvent, KeyboardEvent, ReactNode } from 'react';
 import type { GraftRow, GraftTarget, SharedTagRow } from '../../store/grafts';
 import type { DeskTermId } from '../../store/deskLexicon';
 import type { AssetGroup, AssetItem } from './assetGroups';
@@ -12,6 +12,7 @@ import { assetHex } from '../assetColour';
 import { pendingAssetsFocus, subscribeAssetsFocus, takeAssetsFocus, type AssetsFocus } from './assetsFocus';
 import { readOpenKinds, sourceCount, writeOpenKinds, type SourceEntry, type SourceKind, type SourceSection } from './sourceKinds';
 import { SourceIcon } from './sourceIcons';
+import { InkTip } from '../../components/ink/InkTip';
 
 // THE SOURCES TAB'S LIST (drawn by ConnectionsDrawerPanel under the reorg's `back` prop; Nick's Nov 30 review, section 10): "Sources (n)", then a group per KIND (sourceKinds.ts), each with its own icon and count,
 // closed unless she opened it before (remembered on this device). It replaces the group per Section: a row connected to another Section of the Doc says that Section's name. It owns no state of her work and writes
@@ -113,25 +114,28 @@ export function SourceList({ sections, tags, t, kindWord, besideOffered, besideN
   // the tag: the letter first (the signal), the colour second; its name for a screen reader and on hover
   const tag = (s: ColourSlot) => <span className="wz-back-tag" data-colour-slot={s} title={t(SLOT_WORD[s])} aria-label={t(SLOT_WORD[s])}>{slotLetter(s)}</span>;
   const tagOf = (asset: GraftTarget) => { const s = colourOf(asset); return s ? tag(s) : null; };
-  // "Colour": the six tags in order and "No colour"; the same one-open-at-a-time list as "-> Section" (key 'c:' + the row's key)
+  // "Colour": a small swatch wearing the source's colour (Fable, Dec 5: icons before words), named for a screen reader and in the pop-up; it opens the one line of seven swatches the menus draw,
+  // "no colour" first; the same one-open-at-a-time list as "-> Section" (key 'c:' + the row's key). Her own custom colour is worn as it is and marks none of the seven.
   const colour = (key: string, asset: GraftTarget, title: string) => {
     const k = `c:${key}`;
     const done = (s: ColourSlot | null) => { setMenuFor(null); onColour(asset, s); btnRefs.current.get(k)?.focus(); };
+    const worn = colourOf(asset);
+    const hex = assetHex(asset);
     return (
       <span className="wz-back-topart-wrap wz-back-colour-wrap">
-        <button type="button" className="wz-back-topart wz-back-colour" data-asset-colour="" aria-haspopup="true" aria-expanded={menuFor === k ? 'true' : 'false'}
-          aria-label={t('reorgColourAria').replace('{title}', title)}
+        <button type="button" className="wz-back-colour reorg-part-swatch" data-asset-colour="" aria-haspopup="true" aria-expanded={menuFor === k ? 'true' : 'false'}
+          data-colour={worn ?? undefined} data-part-colour={worn ?? (hex ? 'own' : 'none')} style={hex ? ({ '--part-hex': hex } as CSSProperties) : undefined}
+          data-tip={t('reorgColour')} aria-label={t('reorgColourAria').replace('{title}', title)}
           ref={(el) => { if (el) btnRefs.current.set(k, el); else btnRefs.current.delete(k); }}
-          onClick={() => setMenuFor((m) => (m === k ? null : k))}>{t('reorgColour')}</button>
+          onClick={() => setMenuFor((m) => (m === k ? null : k))} />
         {menuFor === k && (
           <span className="wz-back-topart-menu wz-back-colour-menu" data-asset-colour-menu="" role="group" aria-label={t('reorgColourMenu')}
             onKeyDown={(e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeMenu(k); } }}>
-            {COLOUR_SLOTS.map((s, i) => (
-              <button key={s} type="button" data-colour-pick={s} autoFocus={i === 0} aria-pressed={colourOf(asset) === s ? 'true' : 'false'} onClick={() => done(s)}>
-                {tag(s)}<span className="wz-back-colour-name">{t(SLOT_WORD[s])}</span>
-              </button>
+            {([null, ...COLOUR_SLOTS] as const).map((s, i) => (
+              <button key={s ?? 'none'} type="button" className="reorg-part-swatch" data-colour-pick={s ?? ''} data-colour={s ?? undefined} data-part-colour={s ?? 'none'} autoFocus={i === 0}
+                data-tip={t(s ? SLOT_WORD[s] : 'reorgColourNone')} aria-label={t(s ? SLOT_WORD[s] : 'reorgColourNone')}
+                aria-pressed={(s ? worn === s : !worn && !hex) ? 'true' : 'false'} onClick={() => done(s)} />
             ))}
-            <button type="button" data-colour-pick="" aria-pressed={colourOf(asset) === null ? 'true' : 'false'} onClick={() => done(null)}>{t('reorgColourNone')}</button>
           </span>
         )}
       </span>
@@ -207,6 +211,7 @@ export function SourceList({ sections, tags, t, kindWord, besideOffered, besideN
 
   return (
     <div ref={rootRef} className="wz-sources" data-sources="" data-back-assets="">
+      <InkTip root={rootRef} />
       <div className="wz-back-assets-headrow">
         <div className="wz-graft-gh wz-back-assets-head" data-back-assets-head="">{t('reorgAssetsHead').replace('{n}', String(sourceCount(sections)))}</div>
         {plus}

@@ -344,6 +344,17 @@
 /* a menu's swatch is a menuitemradio and says aria-checked alone (Fable, Dec 5, 1:27 pm); the one worn wears the same ring */
 :root[data-theme] .wz-ctx .reorg-part-swatch.reorg-part-swatch[aria-checked='true']{ outline:2px solid var(--text-hi); outline-offset:2px; }
 :root[data-theme='flux'] .wz-ctx .reorg-part-swatch.reorg-part-swatch[aria-checked='true']{ outline-color:var(--line-active); }
+/* a Sources row's "Colour" is a swatch, and the list it opens is the one line of swatches (Fable, Dec 5): the same hairline and ring as a menu's */
+:root[data-theme] :is(.wz-back-colour-wrap) .reorg-part-swatch.reorg-part-swatch{ flex:none; width:18px; height:18px; box-shadow:0 0 0 1px var(--text-mid); cursor:pointer; }
+:root[data-theme] .wz-back-colour-menu{ flex-direction:row; gap:6px; min-width:0; padding:8px 10px; }
+/* a Sources row's lists hang under the ROW, not under their own button: a list as wide as these, hung from a button mid-row, ran past the Back menu's left edge (Flux cut it off) */
+:root[data-theme] .wz-sources .wz-back-topart-wrap{ position:static; }
+:root[data-theme] .wz-sources .wz-back-boardhead:has(.wz-back-topart-menu){ position:relative; }
+:root[data-theme] .wz-back-colour-menu .reorg-part-swatch.reorg-part-swatch[aria-pressed='true']{ outline:2px solid var(--text-hi); outline-offset:2px; }
+:root[data-theme='flux'] .wz-back-colour-menu .reorg-part-swatch.reorg-part-swatch[aria-pressed='true']{ outline-color:var(--line-active); }
+/* her own colour is worn as it is: filled, and on Flux as its bar */
+:root[data-theme] .wz-back-colour.reorg-part-swatch[data-part-colour='own']{ background:var(--part-hex); }
+:root[data-theme='flux'] .wz-back-colour.reorg-part-swatch[data-part-colour='own']{ background:none; border-left:9px solid var(--part-hex); }
 :root[data-theme] .reorg-part-acts > button[data-part-act='join']{ flex-basis:100%; text-align:left; }
 :root[data-theme]:has(.wz-ctx) .wz-rail-tip.wz-ink-pop{ z-index:9001; }
 

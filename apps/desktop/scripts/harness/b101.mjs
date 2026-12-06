@@ -331,6 +331,8 @@ async function partD(overrides = {}) {
   { const s = await session({ pull: { journalEntries: [sysBoard('sb1')] } }); out.onlySystem = await s.m.resolveFirstRun(); }
   { const s = await session({ pull: { journalEntries: [entry('d1', { deletedAt: '2026-01-02T00:00:00.000Z' })] } }); out.onlyDeleted = await s.m.resolveFirstRun(); out.onlyDeletedFlag = flag(s.map); }
   { const s = await session({ storage: { 'wrizo-first-run-complete': '1' }, pull: {}, register: true }); out.registerFlag = flag(s.map); out.registerOnUsedDevice = await s.m.resolveFirstRun(); }
+  // (Dec 5, 4:46 pm) the first run done on this device and her writing still here: the new account does not ask again
+  { const s = await session({ storage: { 'wrizo-first-run-complete': '1' }, pull: { journalEntries: [entry('e1')] }, register: true }); out.registerOverWork = await s.m.resolveFirstRun(); out.registerOverWorkFlag = flag(s.map); }
   // A just-registered account is EMPTY by definition: no wait, even while its first pull is still outstanding.
   { const s = await session({ pull: 'hold', register: true }); const t0 = Date.now(); out.regPending = await s.m.resolveFirstRun(); out.regPendingMs = Date.now() - t0; out.regWillWait = s.m.firstRunWillWait(); }
   // ...but only THAT account, and only until the ritual is done
@@ -356,6 +358,8 @@ async function partD(overrides = {}) {
   ok('(D7) a SOFT-DELETED entry still counts as work: a writer who deleted everything is not new', d.onlyDeleted === false && d.onlyDeletedFlag === '1', JSON.stringify({ r: d.onlyDeleted, flag: d.onlyDeletedFlag }));
   ok('(D8) a successful REGISTER is a first run regardless of the local flag: it resets a used device\'s flag, and the empty new account gets the ritual',
     d.registerFlag === '0' && d.registerOnUsedDevice === true, JSON.stringify({ flag: d.registerFlag, r: d.registerOnUsedDevice }));
+  ok('(D8b) but a REGISTER where the first run was done and the writing is still on the device keeps the flag: the 100 words are not asked for twice',
+    d.registerOverWork === false && d.registerOverWorkFlag === '1', JSON.stringify({ r: d.registerOverWork, flag: d.registerOverWorkFlag }));
 }
 
 // (D9 etc. belong to PART D; they are asserted below so the claims sit with their data)
@@ -566,6 +570,9 @@ await mutant('a capped/failed pull counts as first run',
 await mutant('first run ignores the account (flag only)',
   { 'store/firstRun.ts': swap('  if (accountHasWork()) { setFirstRunComplete(true); return false; }\n', '') },
   (o) => partD(o), (r) => r.hasEntry !== false);
+await mutant('register resets the flag over her writing again',
+  { 'store/firstRun.ts': swap('  if (current && accountHasWork()) return;\n', '') },
+  (o) => partD(o), (r) => r.registerOverWork !== false || r.registerOverWorkFlag !== '1');
 await mutant('register no longer resets the flag',
   { 'store/firstRun.ts': swap('  justRegisteredFor = userId;\n  setFirstRunComplete(false);', '  justRegisteredFor = userId;') },
   (o) => partD(o), (r) => r.registerOnUsedDevice !== true);

@@ -4,7 +4,9 @@
 //   V3  the Themes panel carries Nomad's three rows; "Stars and walk" off takes the sky away and on brings it back, and the old progress style is not touched;
 //   V4  "At the goal" keeps the calm down when her pointer leaves the page; "Pointer away" lifts it;
 //   V5  "Look up" waits for a finished goal, then plays it again;
-//   V6  no door lies over the open Themes panel.
+//   V6  no door lies over the open Themes panel;
+//   V7  a save that is not her writing (another Page; a sync answering) leaves the calm lifted;
+//   V8  her writing brings it back.
 // Run: node scripts/harness/nomad-s3c-live.mjs   (from apps/desktop, dist-web built; a box turn on the box, or the harness job on Actions)
 import { withHarness } from '../runtime-verify.mjs';
 
@@ -39,6 +41,23 @@ await withHarness(async (app) => {
     return { boxes: boxes.length, dents: dents.length, hits: dents.filter((d) => boxes.some((b) => d.right > b.left && d.left < b.right && d.bottom > b.top && d.top < b.bottom)).length };
   })()`);
   ok('V1 footprints are pressed, and none lies on the word count', onCount.boxes > 0 && onCount.dents > 5 && onCount.hits === 0, JSON.stringify(onCount));
+
+  // V7, V8 (Dec 5): the store also tells its listeners when ANOTHER record is written and when the account answers a sync. Neither is her writing: only a change in this Page's words brings the calm back.
+  const liftNow = () => app.evalJs("document.documentElement.hasAttribute('data-nomad-lift')");
+  const words = await app.evalJs("(() => { const el = document.querySelector('.forward-only-editor'); const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + Math.min(r.height, 200) / 2; const hit = document.elementFromPoint(x, y); return r.width && hit && (el === hit || el.contains(hit)) ? { x, y } : null; })()");
+  if (words) { await app.mouseMove(words.x, words.y); await app.mouseDown(words.x, words.y); await app.mouseUp(words.x, words.y); }
+  await sleep(2200);   // her pause, so the sky has read the Page as it stands
+  await app.mouseMove(40, 60); await sleep(300);
+  const up = await liftNow();
+  await app.evalJs(`window.wrizoCreateJournalPage(${JSON.stringify({ id: 'nc-other', text: 'another page entirely', createdAt: '2026-04-03T00:00:00.000Z', origin: 'loose', source: 'page' })})`);
+  await sleep(500);
+  const stayed = await liftNow();
+  ok('V7 a save that is not her writing leaves the calm lifted', !!words && up === true && stayed === true, JSON.stringify({ words: !!words, up, stayed }));
+  await app.typeKeys(' then the river');
+  await app.waitFor("!document.documentElement.hasAttribute('data-nomad-lift')", { label: 'the calm back', timeout: 4000 }).catch(() => {});
+  const typed = await app.evalJs("document.querySelector('.forward-only-editor').textContent.includes('river')");
+  const down = await liftNow();
+  ok('V8 her writing brings the calm back', up === true && typed === true && down === false, JSON.stringify({ up, typed, down }));
 
   // V3 (before the page grows): the rows, and the switch
   const openPanel = async () => {
@@ -121,5 +140,5 @@ await withHarness(async (app) => {
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.detail ? `  [${c.detail}]` : ''}`);
 const passed = checks.filter((c) => c.pass).length;
-console.log(passed === checks.length && checks.length === 6 ? 'NOMAD-S3C-LIVE VERIFY: PASS (6 checks)' : `NOMAD-S3C-LIVE VERIFY: FAIL (${checks.length - passed} of ${checks.length})`);
-process.exit(passed === checks.length && checks.length === 6 ? 0 : 1);
+console.log(passed === checks.length && checks.length === 8 ? 'NOMAD-S3C-LIVE VERIFY: PASS (8 checks)' : `NOMAD-S3C-LIVE VERIFY: FAIL (${checks.length - passed} of ${checks.length})`);
+process.exit(passed === checks.length && checks.length === 8 ? 0 : 1);

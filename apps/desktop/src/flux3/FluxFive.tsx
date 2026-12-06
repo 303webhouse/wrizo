@@ -1,20 +1,21 @@
-// FLUX'S SPLASH, v5 (S5; the Wrizors' build sheet, Nov 22; Nick approved v5 Nov 9, 8:49 and 8:58 pm). Built from the approved page "Flux splash", on the schematic's own 1350 x 1080 drawing.
-// ONE RUN, THREE PLACES: `splash` plays it on the app's opening splash; `door` is its finished frame on the front door, with the doors live; `still` is the same frame behind the sign-in pop-out.
-// The splash hands over to the front door on the same frame, in the same box, so `.wz-splash` is gone once the doors are live (the app's "splash gone" contract) and nothing holds a writer who opened a page.
-// THE ENDING (Nick, Dec 1; the Wrizors' splash-dec1.md): after the doors type, the whole drawing TEARS (about 0.45 s, pixels only), the brass dies and the drawing drops to 40% (BROWNOUT), then the room goes darker and a 7% ghost fades out (POWER OUT); only the two doors stay lit, where they stood.
+// FLUX'S SPLASH (S5; the Wrizors' build sheet, Nov 22; the drawing is v5's, which Nick approved Nov 9, 8:49 and 8:58 pm). Built from the approved page "Flux splash", on the schematic's own 1350 x 1080 drawing.
+// ONE RUN, THREE PLACES: `splash` plays it on the app's opening splash; `door` is the same drawing on the front door, with the doors live; `still` is its at-rest frame behind the sign-in pop-out.
+// The splash hands over to the front door on the same frame, in the same box, as soon as the doors have typed (3.735 s): `.wz-splash` is gone once the doors are live (the app's "splash gone" contract) and nothing holds a writer who opened a page.
+// THE ENDING, v6 (Fable, Dec 5; the Wrizors' flux-splash-v6-concept.html, whose paint(ms) these timings are): the front door plays it with the doors already live. A failing monitor (scanlines, grain, a rolling bar, a stutter,
+// a dead dot, a lone cursor, a slip, a sagging bulb), then an old TV switching off (surge, a line, a dot, afterglow). At 7.4 s only the two doors are left, where they stood: they are their own layer, which nothing here moves.
+// With her Flicker off it is a plain 0.9 s fade. Reduced motion and Distraction Free have no run: the at-rest frame at once.
 // Brass is on the wires and their dots only. A box comes online by its outline stepping from #2A6A76 to #8FB4AC. No arrowheads, no FINAL DRAFT pop. Every word comes through the lexicon; the schematic's own words are a drawing.
 import { Fragment, useEffect, useLayoutEffect, useRef, useSyncExternalStore, type KeyboardEvent } from 'react';
 import { useDeskLexicon } from '../store/deskLexicon';
 import type { DeskTermId } from '../store/deskLexicon';
 import { getWritingSettings } from '../store/writingSettings';
-import { FX, FX_HEAD, FX_LABEL, FluxMarkArt, GLYPHS, WORD, paintFluxMark, useFluxMetrics, useMarkIdle } from './fluxMark';
+import { BEAM, FX, FX_HEAD, FX_LABEL, FluxMarkArt, GLYPHS, WORD, paintFluxMark, useFluxMetrics, useMarkIdle } from './fluxMark';
 
-const T = { boot: 200, step: 170, sw: 55, n: 5, tiles: 975, tag: 1500, tch: 50, sig: 2900, doors: 3350, dch: 35, tear: 3400, tearEnd: 3850, brown: 3900, out: 4250, ghost: 400, ghostAt: 0.07, brownAt: 0.4 };
-export const FIVE_DONE = 4300;   // the doors are live (the splash hands over; it was 3750 before the power cut)
-export const FIVE_END = T.out + T.ghost;   // 4650: the ghost is gone (the front door finishes its last 0.35 s when the hand-over came first)
-// six bands, a step every 75 ms, up to +-26 units, the last step small so the drawing is whole again at 3.85 s
-const TEAR: ReadonlyArray<readonly number[]> = [[-18, 12, -26, 8, 22, -14], [14, -22, 10, -26, 16, -8], [-26, 18, -12, 22, -9, 24], [20, -10, 24, -16, 12, -22], [-12, 16, -20, 10, -24, 14], [4, -3, 5, -4, 3, -2]];
-const BANDS = TEAR[0].length;
+const T = { boot: 200, step: 170, sw: 55, n: 5, tiles: 975, tag: 1500, tch: 50, sig: 2900, doors: 3350, dch: 35 };
+const E = { hum: 3900, humEnd: 6300, stutter: 4200, stutterLen: 90, wrong: 4600, garble: 160, cursor: 4400, letter: 4850, letterLen: 110, slip: 5000, sag: 5300, blow: 6100, rest: 7400 };
+const CALM = { fade: 3900, fadeLen: 900 };
+export const FIVE_DONE = T.doors + 11 * T.dch;   // 3735: the doors have typed and are live (the splash hands over)
+export const FIVE_END = E.rest;   // 7400: the ending is over (the front door plays what is left of it)
 const LINES: readonly DeskTermId[] = ['splashLoading1', 'splashLoading2', 'splashLoading3', 'splashLoading4'];
 const TILES: ReadonlyArray<readonly [string, number]> = [['I', 70], ['D', 120], ['E', 170], ['A', 220], ['S', 270]];
 const WIRES: ReadonlyArray<readonly [string, string, number, number]> = [
@@ -30,6 +31,61 @@ const SUBS: ReadonlyArray<readonly [string, number, number]> = [
 ];
 const TREES = ['M84,566 L84,681 M84,611 L104,611 M84,646 L104,646 M84,681 L104,681', 'M420,577 L420,692 M420,622 L440,622 M420,657 L440,657 M420,692 L440,692', 'M712,577 L712,657 M712,622 L728,622 M712,657 L728,657', 'M1030,592 L1030,742 M1030,637 L1050,637 M1030,672 L1050,672 M1030,707 L1050,707 M1030,742 L1050,742', 'M620,867 L620,977 M620,907 L640,907 M620,942 L640,942 M620,977 L640,977'];
 const clamp = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
+const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
+const ease = (k: number) => k * k * (3 - 2 * k), easeIn = (k: number) => k * k * k;
+const LOOP_TAG = 'N.04 · LOOP';
+
+/** What the ending has done to the picture by one moment, for a drawing `width` by `height` pixels: the slip (`ty`) in drawing units, the beam in pixels. */
+function endingAt(at: number, calm: boolean, width: number, height: number) {
+  const s = { brass: 1, ty: 0, sx: 1, sy: 1, filter: '', picture: 1, doors: 1, out: false, scan: 0, vig: 0, grain: 0, roll: -1, beam: 0, bw: 0, bh: 0, skew: false, stutter: false, wrong: false, garble: false, lone: false, letter: false };
+  if (calm) {
+    const k = clamp((at - CALM.fade) / CALM.fadeLen);
+    s.picture = 1 - ease(k); s.out = k > 0.5;
+    return s;
+  }
+  if (at >= E.hum) {
+    const k = ease(clamp((at - E.hum) / 1000)), r = (at - E.hum) / (E.humEnd - E.hum);
+    s.scan = k; s.vig = k * 0.9; s.grain = 0.055 * ease(clamp((at - E.hum) / 2000)); s.roll = r < 1 ? lerp(-25, 103, r) : -1;
+  }
+  s.stutter = at >= E.stutter && at < E.stutter + E.stutterLen;
+  s.wrong = at >= E.wrong; s.garble = s.wrong && at < E.wrong + E.garble;
+  s.lone = at >= E.cursor && at < E.blow + 200 && Math.floor((at - E.cursor) / 500) % 2 === 0;
+  s.letter = at >= E.letter && at < E.letter + E.letterLen;
+  if (at >= E.slip && at < E.slip + 170) { const k = (at - E.slip) / 170; s.ty = k < 0.25 ? -7 : k < 0.55 ? 2.5 : k < 0.8 ? -1 : 0; s.skew = at >= E.slip + 20 && at < E.slip + 85; }
+  if (at >= E.sag) {
+    const u = at - E.sag;
+    s.brass = u < 260 ? lerp(1, 0.55, ease(u / 260)) : u < 330 ? 0.55 : u < 400 ? 0.85 : lerp(0.85, 0.35, ease(clamp((u - 400) / 300)));
+    s.picture = lerp(1, 0.82, clamp(u / 800));
+  }
+  const b0 = E.blow, b1 = b0 + 80, b2 = b1 + 220, b3 = b2 + 220;
+  if (at < b0) return s;
+  s.out = at >= b2;
+  if (at < b1) { s.filter = 'brightness(1.3) contrast(1.1) blur(.4px)'; s.doors = 0.62; }
+  else if (at < b2) {   // squeezed to a line
+    const k = easeIn((at - b1) / 220);
+    s.sy = lerp(1, 0.004, k); s.sx = lerp(1, 1.015, k); s.filter = `brightness(${lerp(1.6, 3, k)}) blur(${lerp(0.4, 1.2, k)}px)`; s.doors = 0.62;
+    s.beam = clamp(k * 1.6); s.bw = width * s.sx; s.bh = Math.max(3, height * s.sy * 0.9); s.picture = 1 - k * 0.6;
+  } else if (at < b3) {   // squeezed to a dot
+    const k = easeIn((at - b2) / 220);
+    s.sy = 0.004; s.sx = lerp(1.015, 0.004, k); s.picture = 0; s.beam = 1; s.bw = Math.max(7, width * s.sx); s.bh = lerp(3, 7, k); s.doors = lerp(0.62, 1, clamp((at - b2) / 150));
+  } else {   // afterglow
+    const k = clamp((at - b3) / (E.rest - b3));
+    s.picture = 0; s.scan = 0; s.vig = 0; s.grain = 0; s.beam = 1 - ease(k); s.bw = lerp(7, 4, k); s.bh = s.bw;
+    if (at < E.rest) { s.sx = 0.004; s.sy = 0.004; }   // at rest the hidden drawing is its own size again, so it measures true
+  }
+  return s;
+}
+
+/** The grain: six fixed frames of noise, the same every time, so the ending can be filmed and checked. */
+function grainFrames(ctx: CanvasRenderingContext2D, w: number, h: number): ImageData[] {
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  return Array.from({ length: 6 }, () => {
+    const im = ctx.createImageData(w, h), d = im.data;
+    for (let i = 0; i < d.length; i += 4) { const v = rnd() * 255; d[i] = v * 0.8; d[i + 1] = v; d[i + 2] = v * 0.95; d[i + 3] = rnd() < 0.5 ? 255 : 0; }
+    return im;
+  });
+}
 
 /** The drawing is a portion of the screen, the room round it (Nick, Dec 1): 75% of the window's height (810 x 648 at 1536 x 864), never wider than the window. At the shared splash size its 17-unit tags would be about 8 px at 1366 x 768, so Flux takes this much (the sheet's guard 2: no word under 10 px, held by the labels' own floor). */
 export function fluxBoxFor(vw: number, vh: number) {
@@ -43,12 +99,12 @@ const subs = new Set<() => void>();
 const tell = () => subs.forEach((f) => f());
 export function beginFluxRun(): void { running = true; startAt = performance.now(); frozen = null; tell(); }
 export function finishFluxRun({ compose = false }: { compose?: boolean } = {}): void { if (compose) wantCompose = true; endedAt = performance.now() - startAt; running = false; tell(); }
-/** The moment of the power cut the front door still has to play: the splash hands over at 4.3 s, the ghost has until 4.65 s. A skip (the run ended before the doors) plays none. */
+/** The moment of the ending the front door still has to play: the splash hands over at 3.735 s, the ending runs to 7.4 s. A skip (the run ended before the doors) plays none. */
 function tailAt(): number | null { const at = performance.now() - startAt; return endedAt >= FIVE_DONE && at < FIVE_END ? at : null; }
 export function takeFluxCompose(): boolean { const w = wantCompose; wantCompose = false; return w; }
 export function onFluxRun(fn: () => void): () => void { subs.add(fn); return () => { subs.delete(fn); }; }
 export function useFluxRunning(): boolean { return useSyncExternalStore(onFluxRun, () => running, () => false); }
-// test seam (the v5 page's own __seek): holds the run at a moment. Past DONE it ends the run as the clock would.
+// test seam (the page's own paint(ms)): holds the drawing at a moment, on the splash and then on the front door. Past DONE it ends the run as the clock would.
 if (typeof window !== 'undefined') (window as unknown as { wrizoFluxSplash?: unknown }).wrizoFluxSplash = { DONE: FIVE_DONE, END: FIVE_END, seek: (ms: number) => { frozen = ms; seekHere?.(ms); } };
 
 export interface FluxFiveProps {
@@ -67,7 +123,9 @@ export interface FluxFiveProps {
 export function FluxFive({ mode, width, height, authed = null, ready = false, onFloorReached, onLogin, onCompose, onResume }: FluxFiveProps) {
   const { t } = useDeskLexicon();
   const met = useFluxMetrics();
-  const svgRef = useRef<SVGSVGElement | null>(null);
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const grain = useRef<{ key: string; frames: ImageData[] } | null>(null);
+  const said = useRef(new WeakMap<Element, string>());
   const floorRef = useRef(onFloorReached);
   floorRef.current = onFloorReached;
   const front = mode !== 'splash' || (typeof location !== 'undefined' && /^#?\/?$/.test(location.hash));
@@ -81,9 +139,9 @@ export function FluxFive({ mode, width, height, authed = null, ready = false, on
 
   // ---- paint one moment of the run, on the elements (60 frames a second never go through React) ----
   const paint = (at: number) => {
-    const svg = svgRef.current;
-    if (!svg) return;
-    const w = wordsRef.current, done = at >= FIVE_DONE;
+    const root = rootRef.current;
+    if (!root) return;
+    const w = wordsRef.current, end = endingAt(at, !getWritingSettings().flicker, width, height);
     const chars: (string | null)[] = [], code: boolean[] = [];
     for (let i = 0; i < 4; i += 1) {
       const s0 = T.boot + i * T.step;
@@ -91,51 +149,78 @@ export function FluxFive({ mode, width, height, authed = null, ready = false, on
       else if (at < s0 + T.n * T.sw) { chars.push(GLYPHS[(i * 7 + Math.floor((at - s0) / T.sw) * 3 + 2) % GLYPHS.length]); code.push(true); }
       else { chars.push(WORD[i]); code.push(false); }
     }
-    const mark = svg.querySelector('[data-flux-mark]');
+    if (end.letter) { chars[2] = '|'; code[2] = true; }
+    const mark = root.querySelector('[data-flux-mark]');
     if (mark) paintFluxMark(mark, chars, code, true, at >= T.sig && at < T.sig + 420 ? { mode: 'signal', g: at - T.sig, letter: 0 } : null);
-    const tag = svg.querySelector('[data-flux-tagline]');
-    if (tag) tag.textContent = w.tagline.slice(0, Math.max(0, Math.min(w.tagline.length, Math.floor((at - T.tag) / T.tch) + 1)));
-    svg.querySelectorAll<SVGGElement>('[data-flux-tile]').forEach((g, k) => {
+    const write = (el: Element | null, v: string) => { if (el) el.textContent = v; };
+    // a live door's words are written only when they change, so nothing is swapped out from under her press
+    const say = (el: Element | null, v: string) => { if (el && said.current.get(el) !== v) { said.current.set(el, v); el.textContent = v; } };
+    const look = (sel: string) => root.querySelector<HTMLElement>(sel);
+    write(root.querySelector('[data-flux-tagline]'), w.tagline.slice(0, Math.max(0, Math.min(w.tagline.length, Math.floor((at - T.tag) / T.tch) + 1))));
+    root.querySelectorAll<SVGGElement>('[data-flux-tile]').forEach((g, k) => {
       const on = at >= T.tiles + k * 45;
       g.querySelector('rect')?.setAttribute('stroke', on ? FX.mid : FX.hair2);
       g.querySelector('text')?.setAttribute('fill', on ? FX.ink : FX.mid);
     });
-    const dead = at >= T.brown;   // BROWNOUT: the brass on every wire and dot dies to the off colour
-    svg.querySelectorAll('[data-flux-wire]').forEach((p, k) => { p.setAttribute('stroke-dashoffset', (1 - clamp((at - WIRES[k][2]) / WIRES[k][3])).toFixed(4)); p.setAttribute('stroke', dead ? FX.hair2 : FX.brass); });
-    svg.querySelectorAll('[data-flux-dot]').forEach((c, k) => c.setAttribute('fill', at >= DOTS[k][2] && !dead ? FX.brass : FX.hair2));
-    svg.querySelectorAll('[data-flux-node]').forEach((g, k) => {
+    const brass = end.brass < 1 ? end.brass.toFixed(3) : '';
+    root.querySelectorAll<SVGPathElement>('[data-flux-wire]').forEach((p, k) => {
+      p.setAttribute('stroke-dashoffset', (1 - clamp((at - WIRES[k][2]) / WIRES[k][3])).toFixed(4));
+      p.style.opacity = end.stutter && (WIRES[k][0] === 'bus2' || WIRES[k][0] === 'out') ? '0' : brass;
+    });
+    const cursor = root.querySelector<SVGElement>('[data-flux-cursor]');
+    if (cursor) cursor.style.opacity = brass;
+    root.querySelectorAll('[data-flux-dot]').forEach((c, k) => c.setAttribute('fill', at >= DOTS[k][2] && !(end.wrong && k === 9) ? FX.brass : FX.hair2));
+    root.querySelectorAll('[data-flux-node]').forEach((g, k) => {
       const on = at >= NODES[k][1];
       g.querySelector('rect')?.setAttribute('stroke', on ? FX.mid : FX.hair2);
-      g.querySelector('[data-name]')?.setAttribute('fill', on ? FX.ink : FX.mid);
+      g.querySelector('[data-name]')?.setAttribute('fill', on && !(end.wrong && NODES[k][0] === 'feedback') ? FX.ink : FX.mid);
     });
-    const typed = Math.max(0, Math.floor((at - T.doors) / T.dch) + 1);
-    const first = svg.querySelector('[data-flux-door=login] .cmd, [data-flux-door=resume] .cmd'), second = svg.querySelector('[data-flux-door=compose] .cmd');
-    if (first) first.textContent = (authedRef.current ? w.resume : w.login).slice(0, typed);
-    if (second) second.textContent = w.compose.slice(0, typed);
-    const a = svg.querySelector('[data-status-a]'), b = svg.querySelector('[data-status-b]');
-    if (a) a.textContent = done ? '' : w.wiring;
-    if (b) b.textContent = done ? '' : ` // ${w.lines[Math.min(3, Math.floor(at / 950))]}`;
-    // THE ENDING. TEAR: the original steps aside and six clipped copies of the whole drawing (the doors typing with it) slide sideways, with a faint red and cyan split; pixels move, nothing flashes. With her Flicker off there is no tear: the finished drawing holds until the brownout.
-    // BROWNOUT: everything but the doors drops to 40%, in one step. POWER OUT: 7%, fading to nothing over 0.4 s, and the room goes darker (`data-out`; the veil and the front door read it).
-    const torn = getWritingSettings().flicker && at >= T.tear && at < T.tearEnd, level = at >= T.out ? T.ghostAt * (1 - clamp((at - T.out) / T.ghost)) : at >= T.brown ? T.brownAt : 1;
-    svg.querySelector('[data-f5-live]')?.setAttribute('visibility', torn ? 'hidden' : 'visible');
-    svg.querySelector('[data-f5-tear]')?.setAttribute('display', torn ? 'inline' : 'none');   // display, not visibility: the copies hold the doors' own pointer-events
-    if (torn) { const row = TEAR[Math.min(TEAR.length - 1, Math.floor((at - T.tear) / 75))]; svg.querySelectorAll('[data-f5-band]').forEach((g, i) => g.setAttribute('transform', `translate(${row[i]},0)`)); }
-    const body = svg.querySelector('[data-f5-body]');
-    if (body) { body.setAttribute('opacity', level.toFixed(3)); body.setAttribute('display', level > 0 ? 'inline' : 'none'); }
-    if (at >= T.out) svg.setAttribute('data-out', ''); else svg.removeAttribute('data-out');
+    write(root.querySelector('[data-f5-looptag]'), end.garble ? LOOP_TAG.slice(0, 7) + Array.from({ length: 4 }, (_, i) => GLYPHS[(i * 7 + 6 + Math.floor(at / 45)) % GLYPHS.length]).join('') : LOOP_TAG);
+    // the doors type, and stay whole once they are live, whatever the length of their words
+    const typed = at >= FIVE_DONE ? undefined : Math.max(0, Math.floor((at - T.doors) / T.dch) + 1);
+    say(root.querySelector('[data-flux-door=login] .cmd, [data-flux-door=resume] .cmd'), (authedRef.current ? w.resume : w.login).slice(0, typed));
+    say(root.querySelector('[data-flux-door=compose] .cmd'), w.compose.slice(0, typed));
+    write(root.querySelector('[data-status-a]'), at >= T.sig ? '' : w.wiring);
+    write(root.querySelector('[data-status-b]'), at >= T.sig ? '' : ` // ${w.lines[Math.min(3, Math.floor(at / 950))]}`);
+    root.querySelector('[data-f5-lone]')?.setAttribute('opacity', end.lone ? '0.9' : '0');
+    // THE ENDING, on the picture's own layers: the doors are not in them
+    const screen = look('[data-f5-screen]'), picture = look('[data-f5-picture]'), scale = width / 1350;
+    if (screen) {
+      screen.style.transform = end.ty || end.sx !== 1 || end.sy !== 1 ? `translateY(${end.ty * scale}px) scale(${end.sx},${end.sy})` : '';
+      screen.style.filter = end.filter;
+    }
+    if (picture) picture.style.opacity = String(end.picture);
+    root.querySelector('[data-f5-body]')?.setAttribute('display', end.picture > 0 ? 'inline' : 'none');
+    root.querySelector('[data-f5-skew]')?.setAttribute('display', end.skew ? 'inline' : 'none');
+    const set = (sel: string, opacity: number) => { const el = look(sel); if (el) el.style.opacity = String(opacity); return el; };
+    set('[data-f5-scan]', end.scan);
+    set('[data-f5-vig]', end.vig);
+    const roll = set('[data-f5-roll]', end.roll === -1 ? 0 : 1);
+    if (roll && end.roll !== -1) roll.style.top = `${end.roll}%`;
+    const canvas = set('[data-f5-grain]', end.grain) as HTMLCanvasElement | null;
+    const ctx = end.grain > 0 ? canvas?.getContext('2d') : null;
+    if (canvas && ctx) {
+      const key = `${canvas.width}x${canvas.height}`;
+      if (grain.current?.key !== key) grain.current = { key, frames: grainFrames(ctx, canvas.width, canvas.height) };
+      ctx.putImageData(grain.current.frames[Math.floor(at / 60) % 6], 0, 0);
+    }
+    const beam = set('[data-f5-beam]', end.beam);
+    if (beam) { beam.style.width = `${end.bw}px`; beam.style.height = `${end.bh}px`; }
+    set('[data-f5-doors]', end.doors);
+    // the room goes darker as the picture goes (`data-out`; the splash's veil and the front door read it)
+    root.toggleAttribute('data-out', end.out);
   };
   const paintRef = useRef(paint);
   paintRef.current = paint;
 
   // the tagline's place is measured once, on its whole text, so it types in without moving
   useLayoutEffect(() => {
-    const tag = svgRef.current?.querySelector<SVGTextElement>('[data-flux-tagline]');
+    const tag = rootRef.current?.querySelector<SVGTextElement>('[data-flux-tagline]');
     if (!tag) return;
     tag.textContent = wordsRef.current.tagline; tag.setAttribute('x', '0');
     const len = tag.getComputedTextLength();
     tag.setAttribute('x', (675 - len / 2).toFixed(1));
-    paintRef.current(mode === 'splash' ? (frozen ?? performance.now() - startAt) : (mode === 'door' ? tailAt() : null) ?? FIVE_END + 1);
+    paintRef.current(mode === 'splash' ? (frozen ?? performance.now() - startAt) : mode === 'door' ? frozen ?? tailAt() ?? FIVE_END + 1 : FIVE_END + 1);
   }, [met, mode, authed, width]);
 
   // the run's clock
@@ -152,28 +237,41 @@ export function FluxFive({ mode, width, height, authed = null, ready = false, on
       if (at >= FIVE_END) return;
       raf = requestAnimationFrame(tick);
     };
-    seekHere = (ms) => { cancelAnimationFrame(raf); raf = 0; paintRef.current(ms); if (ms >= FIVE_DONE) floor(); };
-    if (frozen !== null) seekHere(frozen); else raf = requestAnimationFrame(tick);
-    return () => { cancelAnimationFrame(raf); seekHere = null; };
+    const hold = (ms: number) => { cancelAnimationFrame(raf); raf = 0; paintRef.current(ms); if (ms >= FIVE_DONE) floor(); };
+    seekHere = hold;
+    if (frozen !== null) hold(frozen); else raf = requestAnimationFrame(tick);
+    return () => { cancelAnimationFrame(raf); if (seekHere === hold) seekHere = null; };
   }, [mode]);
 
-  // the front door takes the hand-over at 4.3 s and plays the ghost's last moments, so the fade is whole across it
+  // the front door takes the hand-over at 3.735 s and plays the rest of the ending
   useEffect(() => {
-    if (mode !== 'door' || tailAt() === null) return undefined;
+    if (mode !== 'door') return undefined;
     let raf = 0;
-    const step = () => { raf = 0; const at = tailAt(); paintRef.current(at ?? FIVE_END + 1); if (at !== null) raf = requestAnimationFrame(step); };
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
+    const step = () => { raf = 0; if (frozen !== null) return; const at = tailAt(); paintRef.current(at ?? FIVE_END + 1); if (at !== null) raf = requestAnimationFrame(step); };
+    const hold = (ms: number) => { cancelAnimationFrame(raf); raf = 0; paintRef.current(ms); };
+    seekHere = hold;
+    if (frozen !== null) hold(frozen); else if (tailAt() !== null) raf = requestAnimationFrame(step);
+    // a door wears the hover colour for focus that Tab brought, never for the focus it is given
+    // (the first Tab only shows the focus she was given on COMPOSE: moving on at once would take it off the page unseen)
+    const tabbed = (e: globalThis.KeyboardEvent) => {
+      const root = rootRef.current;
+      if (e.key !== 'Tab' || !root) return;
+      if (!root.hasAttribute('data-tab') && !e.shiftKey && root.querySelector('[data-flux-door=compose]') === document.activeElement) e.preventDefault();
+      root.setAttribute('data-tab', '');
+    };
+    const pointed = () => rootRef.current?.removeAttribute('data-tab');
+    window.addEventListener('keydown', tabbed, true); window.addEventListener('pointerdown', pointed, true);
+    return () => { cancelAnimationFrame(raf); if (seekHere === hold) seekHere = null; window.removeEventListener('keydown', tabbed, true); window.removeEventListener('pointerdown', pointed, true); };
   }, [mode]);
 
-  useMarkIdle(svgRef, 5000, false);   // the mark is gone at rest: nothing is left to glitch
+  useMarkIdle(rootRef, 5000, false);   // the mark is gone at rest: nothing is left to glitch
 
   // focus starts on COMPOSE, once, when the doors are live
   const focused = useRef(false);
   useEffect(() => {
     if (!live || focused.current) return;
     focused.current = true;
-    svgRef.current?.querySelector<SVGGElement>('[data-flux-door=compose]')?.focus({ preventScroll: true });
+    rootRef.current?.querySelector<SVGGElement>('[data-flux-door=compose]')?.focus({ preventScroll: true });
   }, [live]);
 
   const press = (fn?: () => void) => () => { if (live) fn?.(); };
@@ -182,12 +280,11 @@ export function FluxFive({ mode, width, height, authed = null, ready = false, on
     e.preventDefault(); e.stopPropagation();
     if (live) fn?.();
   };
-  const door = (id: 'login' | 'resume' | 'compose', box: readonly [number, number, number, number], bar: readonly [number, number], cmd: readonly [number, number], label: string, fn?: () => void) => (
+  const door = (id: 'login' | 'resume' | 'compose', box: readonly [number, number, number, number], cmd: readonly [number, number], label: string, fn?: () => void) => (
     <g key={id} data-flux-door={id} data-wait={live ? undefined : ''} role={mode === 'door' ? 'button' : undefined} tabIndex={mode === 'door' ? (live ? 0 : -1) : undefined} aria-label={mode === 'door' ? label : undefined}
       onClick={press(fn)} onKeyDown={key(fn)} style={{ cursor: live ? 'pointer' : 'default', outline: 'none', pointerEvents: live ? 'auto' : 'none' }}>
-      <rect className="hit" x={box[0]} y={box[1]} width={box[2]} height={box[3]} fill="transparent" />
-      <rect className="ring" x={box[0]} y={box[1]} width={box[2]} height={box[3]} fill="none" stroke={FX.cyan} opacity={0} style={{ strokeWidth: 'max(3px, calc(2.2px / var(--f5s)))' }} />
-      <rect className="bar" x={bar[0]} y={bar[1]} width={4} height={28} fill={FX.brass} opacity={0} />
+      {/* the clear stroke pads the press area by 6 screen px each side, whatever the picture's scale: never under 24 px tall in a small window (Fable, Dec 5, 6:01 pm) */}
+      <rect className="hit" x={box[0]} y={box[1]} width={box[2]} height={box[3]} fill="transparent" stroke="transparent" strokeWidth={12} vectorEffect="non-scaling-stroke" />
       <text className="cmd" x={cmd[0]} y={cmd[1]} fill={FX.ink} style={{ fontFamily: FX_LABEL, fontWeight: 600, fontSize: 'max(26px, calc(12.05px / var(--f5s)))', letterSpacing: '.12em' }} />
     </g>
   );
@@ -198,20 +295,19 @@ export function FluxFive({ mode, width, height, authed = null, ready = false, on
   const nameStyle = { fontFamily: FX_HEAD, fontWeight: 600, fontSize: 27, letterSpacing: '.08em' };
   const box = (x: number, y: number, w: number, h: number) => <rect x={x} y={y} width={w} height={h} fill={FX.box} stroke={FX.hair2} strokeWidth={3} />;
   const name = (x: number, word: string, y = 551) => <text data-name="" x={x} y={y} textAnchor="middle" fill={FX.mid} style={nameStyle}>{word}</text>;
-  const dotsId = `wz-flux5-dots-${mode}`, allId = `wz-flux5-all-${mode}`;
-  const bandClip = (b: number) => `${dotsId}-band${b}`;
+  const dotsId = `wz-flux5-dots-${mode}`, bodyId = `wz-flux5-body-${mode}`, skewId = `wz-flux5-skew-${mode}`;
+  const over: React.CSSProperties = { position: 'absolute', inset: 0, pointerEvents: 'none', opacity: 0 };
+  const layer: React.CSSProperties = { position: 'absolute', inset: 0, display: 'block', overflow: 'visible' };
 
   return (
-    <svg ref={svgRef} className="wz-flux5" data-held={mode === 'door' ? '' : undefined} width={width} height={height} viewBox="0 0 1350 1080" role={mode === 'door' ? 'group' : 'img'} aria-label="Wrizo"
-      style={{ ['--f5s' as string]: width / 1350, display: 'block' } as React.CSSProperties}>
+    <div ref={rootRef} className="wz-flux5" role={mode === 'door' ? 'group' : 'img'} aria-label="Wrizo" style={{ ['--f5s' as string]: width / 1350, position: 'relative', width, height } as React.CSSProperties}>
+      <div data-f5-screen="" style={{ position: 'absolute', inset: 0, overflow: 'hidden', transformOrigin: '50% 50%' }}>
+      <svg data-f5-picture="" width={width} height={height} viewBox="0 0 1350 1080" aria-hidden="true" style={layer}>
       <defs>
         <pattern id={dotsId} width={30} height={30} patternUnits="userSpaceOnUse"><circle cx={1.5} cy={1.5} r={1.5} fill={FX.hair} /></pattern>
-        {Array.from({ length: BANDS }, (_, b) => <clipPath key={b} id={bandClip(b)}><rect x={-60} y={(1080 / BANDS) * b} width={1470} height={1080 / BANDS} /></clipPath>)}
-        <filter id={`${dotsId}-red`} x="-5%" y="-5%" width="110%" height="110%"><feColorMatrix type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" /></filter>
-        <filter id={`${dotsId}-cyan`} x="-5%" y="-5%" width="110%" height="110%"><feColorMatrix type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0" /></filter>
+        <clipPath id={skewId}><rect x={-60} y={522} width={1470} height={34} /></clipPath>
       </defs>
-      <g data-f5-live=""><g id={allId}>
-      <g data-f5-body="">
+      <g data-f5-body="" id={bodyId}>
       <rect x={40} y={40} width={1270} height={1000} fill={`url(#${dotsId})`} opacity={0.55} />
       <path d="M40,80 L40,40 L80,40 M1270,40 L1310,40 L1310,80 M1310,1000 L1310,1040 L1270,1040 M80,1040 L40,1040 L40,1000" fill="none" stroke={FX.hair} strokeWidth={2} />
       <FluxMarkArt met={met} top={150} cap={62} />
@@ -228,23 +324,28 @@ export function FluxFive({ mode, width, height, authed = null, ready = false, on
       <g data-flux-node="page">{box(700, 505, 180, 70)}{name(790, 'PAGE')}</g>
       <text x={1010} y={444} fill={FX.cyan} style={tagStyle}>N.05 · OUTPUT</text>
       <g data-flux-node="final">{box(1010, 490, 240, 100)}<rect x={1019} y={499} width={222} height={82} fill="none" stroke={FX.hair2} strokeWidth={2} />{name(1130, 'FINAL DRAFT')}</g>
-      <text x={600} y={783} fill={FX.cyan} style={tagStyle}>N.04 · LOOP</text>
+      <text data-f5-looptag="" x={600} y={783} fill={FX.cyan} style={tagStyle}>{LOOP_TAG}</text>
       <g data-flux-node="feedback">{box(600, 795, 200, 70)}{name(700, 'FEEDBACK', 841)}</g>
       {DOTS.map(([cx, cy]) => <circle key={`${cx},${cy}`} data-flux-dot="" cx={cx} cy={cy} r={6} fill={FX.hair2} />)}
       <text data-flux-status="" x={84} y={1012} fill={FX.mid} style={{ ...label(17), letterSpacing: '.14em' }}><tspan data-status-a="" fill={FX.lime} /><tspan data-status-b="" /></text>
+      <rect data-f5-lone="" x={84} y={994} width={12} height={22} fill={FX.lime} opacity={0} />
       </g>
+      <g data-f5-skew="" display="none" clipPath={`url(#${skewId})`}><use href={`#${bodyId}`} transform="translate(16,0)" /></g>
+      </svg>
+      <canvas data-f5-grain="" width={Math.max(1, Math.round(width / 2))} height={Math.max(1, Math.round(height / 2))} style={{ ...over, width: '100%', height: '100%', mixBlendMode: 'screen', imageRendering: 'pixelated' }} />
+      <div data-f5-scan="" style={{ ...over, background: 'repeating-linear-gradient(0deg, rgba(0,0,0,.26) 0 1px, transparent 1px 3px)' }} />
+      <div data-f5-roll="" style={{ ...over, bottom: 'auto', height: '22%', background: 'linear-gradient(180deg, transparent, rgba(190,235,225,.045) 45%, rgba(190,235,225,.06) 50%, rgba(190,235,225,.045) 55%, transparent)' }} />
+      <div data-f5-vig="" style={{ ...over, background: 'radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(0,0,0,.45) 100%)' }} />
+      </div>
+      <div data-f5-beam="" style={{ position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%, -50%)', borderRadius: '50%', pointerEvents: 'none', opacity: 0, background: `radial-gradient(ellipse at center, #F4FFFB 0%, #E3F1EC 35%, ${BEAM.core} 70%, transparent 100%)`, boxShadow: `0 0 18px ${BEAM.core}, 0 0 46px ${BEAM.halo}` }} />
+      <svg data-f5-doors="" width={width} height={height} viewBox="0 0 1350 1080" style={layer}>
       {doors && (
         <Fragment>
-          {authed ? door('resume', [46, 440, 282, 134], [56, 477], [70, 500], t('splashDoorResume'), onResume) : door('login', [46, 440, 282, 134], [56, 477], [70, 500], t('authSignIn'), onLogin)}
-          {door('compose', [986, 422, 278, 180], [996, 457], [1010, 480], t('splashDoorCompose'), onCompose)}
+          {authed ? door('resume', [56, 466, 272, 48], [70, 500], t('splashDoorResume'), onResume) : door('login', [56, 466, 272, 48], [70, 500], t('authSignIn'), onLogin)}
+          {door('compose', [996, 446, 268, 48], [1010, 480], t('splashDoorCompose'), onCompose)}
         </Fragment>
       )}
-      </g></g>
-      <g data-f5-tear="" display="none" aria-hidden="true">
-        <use href={`#${allId}`} filter={`url(#${dotsId}-red)`} opacity={0.35} transform="translate(3,0)" />
-        <use href={`#${allId}`} filter={`url(#${dotsId}-cyan)`} opacity={0.35} transform="translate(-3,0)" />
-        {Array.from({ length: BANDS }, (_, b) => <g key={b} clipPath={`url(#${bandClip(b)})`}><g data-f5-band=""><use href={`#${allId}`} /></g></g>)}
-      </g>
-    </svg>
+      </svg>
+    </div>
   );
 }
