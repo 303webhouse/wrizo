@@ -1,0 +1,34 @@
+﻿time: 2026-12-06 05:21:21 UTC
+branch: train-l56-1
+head: 989988cae
+origin: 989988cae
+tracked changes: 0
+box grant: GRANT at C:\Users\nickh\.wrizo\box-turn.json: {   "lane": "polish",   "tokenHash": "78c41fdef31a8b7d061e520be214d30b596e39a809bc426b12ba229bc41d412e",   "time": "2026-12-06T05:19:16.670Z" }
+healthz before: {"ok":true,"build":"index-BMh0emnO"}
+bundle built: index-IZUiTWw5.js live: index-BMh0emnO.js
+--- deployments before
+Recent Deployments
+  d916f33a-157f-4c6c-861d-3ab4cb1515c0 | SUCCESS | 2026-12-05 20:46:26 -07:00
+  e22d620b-12a7-4143-b5bb-78108ab8358f | REMOVED | 2026-12-05 17:09:15 -07:00
+  148d5858-4672-40ee-bb56-c0847ece14d3 | REMOVED | 2026-12-05 15:43:32 -07:00
+--- smoke before
+ok   POST /auth/login  -> 200 (expected 200)
+ok   GET  /auth/me  -> 200 (expected 200)
+ok   POST /api/sync (pull only)  -> 200 (expected 200)
+ok   POST /auth/logout  -> 204 (expected 204)
+ok   GET  /auth/me (after logout, jar)  -> 401 (expected 401)
+ok   GET  /auth/me (pre-logout cookie replayed)  -> 401 (expected 401)
+SMOKE: PASS (6/6)
+time: 2026-12-06 05:22:59 UTC (second attempt; first stopped by the guard: another lane held the box grant)
+branch: train-l56-1
+head: 989988cae
+origin: 989988cae
+tracked changes: 0
+box grant: NO GRANT on the box (C:\Users\nickh\.wrizo\box-turn.json)
+healthz before: {"ok":true,"build":"index-BMh0emnO"}
+bundle built: index-IZUiTWw5.js live: index-BMh0emnO.js
+--- deployments before
+Recent Deployments
+  d916f33a-157f-4c6c-861d-3ab4cb1515c0 | SUCCESS | 2026-12-05 20:46:26 -07:00
+  e22d620b-12a7-4143-b5bb-78108ab8358f | REMOVED | 2026-12-05 17:09:15 -07:00
+  148d5858-4672-40ee-bb56-c0847ece14d3 | REMOVED | 2026-12-05 15:43:32 -07:00
