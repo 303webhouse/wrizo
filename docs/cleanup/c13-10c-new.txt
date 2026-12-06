@@ -1336,6 +1336,9 @@ chooserGate=Your first 100 words open the menus.
 chooserMore=More themes open as you keep going.
 # Dec 5 (FIX; Nick: Flux opens at 1,500 words). The line as it stood: chooserFluxAt=At 1,000 words
 chooserFluxAt=At 1,500 words
+tileUnlocked=Just unlocked
+tileNomadAt=At 5,000 words
+tileFugueAt=At 20,000 words
 # SCRIPT #16 (Nov 30): the screenplay PDF export
 publishPdfPage=PDF, This Page
 # THE PLAN TAB AND SOURCES (PRESETS-B, Nov 30; Nick's review section 10; reorg/backMenu/SourceList.tsx, BackPlan.tsx)

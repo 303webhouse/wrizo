@@ -45,7 +45,9 @@ const env = process.env;
 const cfg = { theme: env.WA_THEME || 'plateau', flag: env.WA_FLAG || 'off', tone: env.WA_TONE || 'light', width: 1366, height: 768, out: env.WA_OUT || null };
 if (!THEMES[cfg.theme]) { console.error('WA_THEME must be plateau, flux or machina'); process.exit(2); }
 const TAG = `${THEMES[cfg.theme].label}/${cfg.tone}`;
-const WORDS = { plateau: { door: 'Sign in', tag: null }, flux: { door: 'Log in', tag: 'N.01 · INPUT' }, machina: { door: 'Sign in', tag: null } }[cfg.theme];
+// PARKED (was, Dec 6: Arbor and Machina's signed-out sign-in door is the one Resume Writing door since L57, polish/door-words; the panel's own button still reads Sign in / Log in): const WORDS = { plateau: { door: 'Sign in', tag: null }, flux: { door: 'Log in', tag: 'N.01 · INPUT' }, machina: { door: 'Sign in', tag: null } }[cfg.theme];
+// PARKED (was, Dec 6, my first successor; Flux's signed-out door also reads Resume Writing since the door words, its panel's button keeps Log in): const WORDS = { plateau: { door: 'Resume Writing', button: 'Sign in', tag: null }, flux: { door: 'Log in', button: 'Log in', tag: 'N.01 · INPUT' }, machina: { door: 'Resume Writing', button: 'Sign in', tag: null } }[cfg.theme];
+const WORDS = { plateau: { door: 'Resume Writing', button: 'Sign in', tag: null }, flux: { door: 'Resume Writing', button: 'Log in', tag: 'N.01 · INPUT' }, machina: { door: 'Resume Writing', button: 'Sign in', tag: null } }[cfg.theme];
 const lum = ([r, g, b]) => { const f = (v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
 const ratio = (a, b) => { const la = lum(a), lb = lum(b); return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05); };
 const hex = (c) => `#${c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`.toUpperCase();
@@ -77,7 +79,8 @@ await withHarness(async (app) => {
   const top1 = await ev("document.querySelector('.wz-popout').getBoundingClientRect().top");
   const h1 = await ev("document.querySelector('.wz-popout').getBoundingClientRect().height");
   const w = await ev(`(() => { const tag = document.querySelector('.wz-popout-tag'); const btn = document.querySelector('.wz-popout button[type=submit]'); return { door: ${JSON.stringify(doorWord)}, button: btn && btn.textContent.trim(), tag: tag ? tag.textContent.trim() : null, head: document.querySelector('.wz-popout .wz-bighead').textContent.trim() }; })()`);
-  const p2a = w.door === WORDS.door && w.button === WORDS.door && w.head === 'Welcome back.' && (WORDS.tag === null ? (w.tag === 'Input' || w.tag === null) : w.tag === WORDS.tag);
+  // PARKED (was, Dec 6; the door and the panel's button were one word until the door words): const p2a = w.door === WORDS.door && w.button === WORDS.door && w.head === 'Welcome back.' && (WORDS.tag === null ? (w.tag === 'Input' || w.tag === null) : w.tag === WORDS.tag);
+  const p2a = w.door === WORDS.door && w.button === WORDS.button && w.head === 'Welcome back.' && (WORDS.tag === null ? (w.tag === 'Input' || w.tag === null) : w.tag === WORDS.tag);
   const e = await ev(`(() => { ${PX} const f = [...document.querySelectorAll('.wz-popout .wz-field')].pop(); const p = document.querySelector('.wz-popout'); return { edge: px(f, 'borderTopColor').rgb, edgeW: getComputedStyle(f).borderTopWidth, field: bgOf(f), panel: bgOf(p) }; })()`);
   const rField = ratio(e.edge, e.field), rPanel = ratio(e.edge, e.panel);
   check('P3', rField >= 3 && rPanel >= 3 && e.edgeW === '1px', `edge ${hex(e.edge)} ${e.edgeW}: ${rField.toFixed(2)}:1 against the field ${hex(e.field)}, ${rPanel.toFixed(2)}:1 against the panel ${hex(e.panel)}`);

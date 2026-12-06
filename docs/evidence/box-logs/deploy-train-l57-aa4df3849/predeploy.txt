@@ -1,0 +1,21 @@
+﻿time: 2026-12-06 09:15:24 UTC
+branch: train-l57-1
+head: aa4df3849
+origin: aa4df3849
+tracked changes: 0
+box grant: NO GRANT on the box (C:\Users\nickh\.wrizo\box-turn.json)
+healthz before: {"ok":true,"build":"index-IZUiTWw5"}
+bundle built: index-Dr_yka_Z.js live: index-IZUiTWw5.js
+--- deployments before
+Recent Deployments
+  11f7d047-b22d-4734-b6aa-09a0aead3a9f | SUCCESS | 2026-12-05 22:23:01 -07:00
+  d916f33a-157f-4c6c-861d-3ab4cb1515c0 | REMOVED | 2026-12-05 20:46:26 -07:00
+  e22d620b-12a7-4143-b5bb-78108ab8358f | REMOVED | 2026-12-05 17:09:15 -07:00
+--- smoke before
+ok   POST /auth/login  -> 200 (expected 200)
+ok   GET  /auth/me  -> 200 (expected 200)
+ok   POST /api/sync (pull only)  -> 200 (expected 200)
+ok   POST /auth/logout  -> 204 (expected 204)
+ok   GET  /auth/me (after logout, jar)  -> 401 (expected 401)
+ok   GET  /auth/me (pre-logout cookie replayed)  -> 401 (expected 401)
+SMOKE: PASS (6/6)

@@ -87,7 +87,8 @@ await withHarness(async (app) => {
     await sleep(600);
     // the front door's Write (a real press): the first Write shows the chooser
     // Arbor's own door is drawn by hand: its name is its label, not its text (theme-chooser.mjs)
-    const WRITE = "[...document.querySelectorAll('button')].find((b) => /^write/i.test((b.getAttribute('aria-label') || b.textContent || '').trim()) && !b.disabled)";
+    // PARKED (was, Dec 6: the door reads Start Writing / Resume Writing since L57, polish/door-words; the old word "Write" no longer starts the door's text): const WRITE = "[...document.querySelectorAll('button')].find((b) => /^write/i.test((b.getAttribute('aria-label') || b.textContent || '').trim()) && !b.disabled)";
+    const WRITE = "[...document.querySelectorAll('button')].find((b) => /^(start writing|write)/i.test((b.getAttribute('aria-label') || b.textContent || '').trim()) && !b.disabled)";
     // every lane: a check that opens Arbor chooses its room and reads back the room the page wears
     await ev("document.documentElement.setAttribute('data-room','light')");
     await soft("document.documentElement.getAttribute('data-arbor2-room') === 'day'");
