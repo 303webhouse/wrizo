@@ -17,6 +17,8 @@
 //   L16 the four sentences that name the maker are exactly the ruled ones: "do not say whether", never "does"; no number of days for the maker; nothing in either notice still names Anthropic or Claude
 // TRUST (Fable, Dec 4, 4:36 am: "while no address is set, the notice must not say 'the address below'"): the page itself is drawn, with no address and with one:
 //   L17 with no address, neither notice points at one and neither shows a mail link; with one, "write to us at the address below" is there and the address is below it
+// TRUST piece D (Nick's yes, Dec 6; Fable, 2:52 am): the two sentences about words written before signing in, as written at 12:10 am:
+//   L18 the notice says them, under "What stays on your device", and the code does them: another account signing in gets the owner's words set aside FOR the owner (decideClaim), and the one question is asked only of words nobody owns (deviceWords.unasked)
 // Mutants (each asserted to have LANDED and to turn its own check red): ML1 a legal word in the text; ML2 an address in the text; ML3 a contact reader that returns whatever it is given; ML4 the kept-days fact changed to 7; ML14 a notice that says the maker does not train; ML15 a number of days for the maker; ML16 the maker's country left out; ML17 a page that shows every line whether or not there is an address.
 // Run: node scripts/harness/legal-pages-unit.mjs   (from apps/desktop)
 import fs from 'node:fs';
@@ -55,6 +57,7 @@ const NAMES = {
   L13: 'L13 the notice says what is kept of a file, how a picture is redrawn, that an unsent one waits, and that the download holds her files',
   L14: 'L14 the notice says a file nothing of hers points to is removed after about a week, and the sweep does just that',
   L15: 'L15 the notice says a photo added on a phone is redrawn whatever its kind, and the phone does just that',
+  L18: 'L18 the notice says words written before signing in stay on the device in no account, and wait for their writer if another signs in; the code does just that',
 };
 // TRUST (Nick ruled A, Dec 4, 12:10 am): the four sentences that name the maker, as ruled. The first is read around the page-length number, which is tied to the code.
 const MAKER_WORDS = [
@@ -76,6 +79,10 @@ const MAKER_WORDS = [
 // TRUST (Fable, Dec 3, 5:15 pm): the phone photo sentence, his words.
 const PHOTO_WORDS = 'A photo you add on a phone is redrawn too, whatever kind it is.';
 const phonePhotoSrc = srcD('mobile/photo.ts') || '';
+const deviceClaimSrc = srcD('store/deviceClaim.ts') || '';
+const deviceWordsSrc = srcD('store/deviceWords.ts') || '';
+// TRUST piece D (Dec 6): the two sentences, exactly as written at 12:10 am (Fable, 2:52 am)
+const BEFORE_SIGN_IN_WORDS = 'Words you write before you sign in stay on the device, in no account, until you choose to add them to one. If someone else signs in here, anything you had not yet sent waits on the device for you; it is never added to their account.';
 const redrawsPhotos = (src) => src === '' || (src.includes("canvas.toBlob(resolve, 'image/jpeg', quality)") && src.includes("if (blob && blob.type === 'image/jpeg' && blob.size <= IMAGE_MAX_BYTES) return") && /if \(!picture\) return null;/.test(src));
 // TRUST (Fable, Dec 3, 12:06 pm): the sweep sentence, his words.
 const SWEEP_WORDS = 'A file that nothing of yours points to any more is removed after about a week.';
@@ -239,6 +246,20 @@ function suite(factsSrc, textSrc, typesSrc = boardSrc, schemaSrc = migrateSrc, l
     const said = joined(T.PRIVACY).includes(PHOTO_WORDS);
     const redrawn = redrawsPhotos(photoSrc);
     return { pass: said && redrawn, detail: J({ said, redrawn, photoCode: photoSrc === '' ? 'not in this tree yet' : 'read' }) };
+  });
+  run('L18', () => {
+    const sec = T.PRIVACY.sections.find((x) => x.heading === 'What stays on your device');
+    const said = !!sec && sec.body.includes(BEFORE_SIGN_IN_WORDS);
+    const D = load(deviceClaimSrc);
+    const facts = { owner: 'a', user: 'b', road: 'signin', syncedBefore: true, writing: true, writingAllFromThisPage: false };
+    const forOwner = D.decideClaim(facts);
+    const unowned = D.decideClaim({ ...facts, owner: null, syncedBefore: false });
+    const code = {
+      forOwner: forOwner.move === true && forOwner.owner === 'a',
+      unowned: unowned.move === true && unowned.owner === null,
+      onlyUnownedAsked: /const unasked = \(user: string\): Aside\[\] => readAside\(\)\.filter\(\(a\) => a\.owner === null/.test(deviceWordsSrc),
+    };
+    return { pass: said && Object.values(code).every(Boolean), detail: J({ said, ...code }) };
   });
   return R;
 }
