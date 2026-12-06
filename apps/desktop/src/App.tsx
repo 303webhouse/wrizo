@@ -42,6 +42,7 @@ import { apiWho, apiLogout, type AuthUser } from './store/api';
 import { claimDevice, settleDevice, hasSignedInBefore, type Road } from './store/deviceWords';
 import { KeptWordsAsk } from './components/KeptWordsAsk';
 import { StartBusy } from './components/StartBusy';
+import { createStartAsk } from './store/startAsk';
 import { IntakeShelfNote } from './components/IntakeShelfNote';
 import { setCurrentUser, getCurrentUser } from './store/currentUser';
 import { installBeforeUnloadGuard } from './store/beforeUnloadGuard';
@@ -282,18 +283,10 @@ export function App() {
 
   useEffect(() => {
     let active = true;
-    let retry: ReturnType<typeof setTimeout> | undefined;
-    let busySince = 0;
-    // TRUST (Dec 6, the /auth limiter plan): a start the limiter asked to wait stays on its loading screen (never the doors, no lock, no sync), asks again after Retry-After, and after a while says so with one button
-    const ask = () => apiWho().then((who) => {
+    // TRUST (Dec 6, the /auth limiter plan): a start the limiter asked to wait stays on its loading screen (never the doors, no lock, no sync), asks again after Retry-After, and after a while says so with one button.
+    // One ask at a time (store/startAsk.ts): an answer to an older ask is dropped, so this path runs once however often "Try again" is pressed.
+    const startAsk = createStartAsk({ ask: apiWho, afterMs: START_BUSY_AFTER_MS, onLong: setStartBusy, onAnswer: (who) => {
       if (!active) return;
-      if (who.kind === 'busy') {
-        if (!busySince) busySince = Date.now();
-        if (Date.now() - busySince >= START_BUSY_AFTER_MS) setStartBusy(true);
-        retry = setTimeout(() => { retry = undefined; void ask(); }, Math.min(who.retryAfter, 30) * 1000);
-        return;
-      }
-      busySince = 0; setStartBusy(false);
       const user = who.kind === 'user' ? who.user : null;
       if (user) liftSessionEndedLock();   // the session ended on its own and answers again: she never signed out, so the device is hers again
       if (bootDecision(!!user, isSignedOutHere()) === 'end-session') {
@@ -319,12 +312,12 @@ export function App() {
         if (who.kind === 'none' && hasSignedInBefore() && !isSignedOutHere()) { saveHerWords(); markSessionEnded(); }
         setAuthState('anon');
       }
-    });
-    askAgain.current = () => { if (retry) clearTimeout(retry); retry = undefined; busySince = 0; setStartBusy(false); void ask(); };
-    void ask();
+    } });
+    askAgain.current = () => startAsk.again();
+    startAsk.start();
     return () => {
       active = false;
-      if (retry) clearTimeout(retry);
+      startAsk.stop();
       stopSync();
     };
   }, []);
