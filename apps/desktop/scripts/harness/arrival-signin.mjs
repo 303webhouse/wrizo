@@ -132,8 +132,11 @@ const flag = await import(`file://${dest.replace(/\\/g, '/')}?t=${Date.now()}`);
 // PARKED 2026-12-06 (FIX, piece E: the intake's "Sign in." comes to the doors asking for the sign-in box, so the first stage also follows that request). The line above as it stood, verbatim; live successor below:
 //>   ok('(C4) [successor] the first stage follows the flag: a signed-out device opens on sign-in, unless it came by a reset link (which opens the reset face)',
 //>     /useState<Stage>\(\(\) => \(resetToken \? 'reset' : isSignedOutHere\(\) \? 'signin' : 'doors'\)\)/.test(arr), '');
-  ok('(C4) [successor 2] the first stage follows the flag: a signed-out device opens on sign-in, and so does a visit that asks for it (the intake Sign in line), unless it came by a reset link (which opens the reset face)',
-    /useState<Stage>\(\(\) => \(resetToken \? 'reset' : isSignedOutHere\(\) \|\| \(location\.state as \{ signin\?: boolean \} \| null\)\?\.signin \? 'signin' : 'doors'\)\)/.test(arr), '');
+// PARKED 2026-12-06 (FIX, piece E: the intake's account step asks the doors for the account box, so the first stage also follows that request). The line above as it stood, verbatim; live successor below:
+//> ok('(C4) [successor 2] the first stage follows the flag: a signed-out device opens on sign-in, and so does a visit that asks for it (the intake Sign in line), unless it came by a reset link (which opens the reset face)',
+//>   /useState<Stage>\(\(\) => \(resetToken \? 'reset' : isSignedOutHere\(\) \|\| \(location\.state as \{ signin\?: boolean \} \| null\)\?\.signin \? 'signin' : 'doors'\)\)/.test(arr), '');
+  ok('(C4) [successor 3] the first stage follows the flag: a signed-out device opens on sign-in, a visit that asks for it (the intake Sign in line) too, and the intake account step opens the account box, unless it came by a reset link (which opens the reset face)',
+    /useState<Stage>\(\(\) => \(resetToken \? 'reset' : intakeFlow \? 'account' : isSignedOutHere\(\) \|\| \(location\.state as \{ signin\?: boolean \} \| null\)\?\.signin \? 'signin' : 'doors'\)\)/.test(arr), '');
   // SUPERSEDED (review fixes) — by (C5b and C5c) below. Parked, not deleted: the account screen's back is no longer hidden when locked.
   // Kept verbatim; `if (false)` keeps it out of the verdict.
   if (false) ok('(C5) while locked there is no way back to the doors (both back links are behind !locked)',
@@ -173,8 +176,12 @@ const flag = await import(`file://${dest.replace(/\\/g, '/')}?t=${Date.now()}`);
   if (false) ok('(E1b) a successful sign-in still goes where an authed Open goes (onAuthed, then the same door) — after the capped wait for the first pull, never sitting on the stage',
     /if \(res\.ok && res\.user\) \{ onAuthed\(res\.user\); await openWhenLoaded\(true\); \}/.test(signinFn)
       && /whenFirstPulled\(FIRST_PULL_CAP_MS\)/.test(waitFn) && /\n    openAsAuthed\(\);/.test(waitFn), signinFn.slice(0, 300));
-  ok('(E1b) [piece D successor] a successful sign-in still goes where an authed Open goes (onAuthed - which can now refuse for want of room - then the same door), after the capped wait for the first pull, never sitting on the stage',
-    /if \(res\.ok && res\.user\) \{ if \(onAuthed\(res\.user\)\) await openWhenLoaded\(true\); else setError\(t\('authNoRoom'\)\); \}/.test(signinFn)
+// PARKED 2026-12-06 (FIX, piece E: the sign-in takes the intake's road when the account box came from the intake, and says so once). The line above as it stood, verbatim; live successor below:
+//> ok('(E1b) [piece D successor] a successful sign-in still goes where an authed Open goes (onAuthed - which can now refuse for want of room - then the same door), after the capped wait for the first pull, never sitting on the stage',
+//>   /if \(res\.ok && res\.user\) \{ if \(onAuthed\(res\.user\)\) await openWhenLoaded\(true\); else setError\(t\('authNoRoom'\)\); \}/.test(signinFn)
+//>     && /whenFirstPulled\(FIRST_PULL_CAP_MS\)/.test(waitFn) && /\n    openAsAuthed\(\);/.test(waitFn), signinFn.slice(0, 300));
+  ok('(E1b) [piece D, intake successor] a successful sign-in still goes where an authed Open goes (onAuthed - on the intake road when the box came from the intake - which can refuse for want of room, then the same door), after the capped wait for the first pull, never sitting on the stage',
+    /onAuthed\(res\.user, intakeFlow \? 'intake' : undefined\)\) \{[\s\S]*?await openWhenLoaded\(true\);[\s\S]*?\} else setError\(t\('authNoRoom'\)\);/.test(signinFn)
       && /whenFirstPulled\(FIRST_PULL_CAP_MS\)/.test(waitFn) && /\n    openAsAuthed\(\);/.test(waitFn), signinFn.slice(0, 300));
   const createFn = arr.slice(arr.indexOf('const handleCreate'), arr.indexOf('return (', arr.indexOf('const handleCreate')));
   // SUPERSEDED (TRUST piece D: onAuthed answers whether the device could take her) - by the successor right below. Parked, not deleted; kept verbatim, `if (false)` keeps it out of the verdict.

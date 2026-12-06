@@ -96,10 +96,10 @@ await withHarness(async (app) => {
   await openIntake();
   await sleep(2600);
   const k4 = await ev(STATE);
-  await app.typeKeys('x more');
+  await app.typeKeys('xq');   // letters only: after the notice its button holds the keyboard (stage 2), and a space or Enter would press it
   await sleep(500);
   const k4b = await ev(STATE);
-  ok('K4 a hundred kept words reopen already stopped: the Page is not editable, the count reads 100, the notice is there, and a key changes nothing', k4a.intake && k4.intake && k4.editable === 'false' && k4.count === '100 of 100 words' && /done, and kept/.test(k4.notice ?? '') && k4b.text === k4.text && (k4.text ?? '').endsWith('river.'), { k4a: k4a.count, ...k4, after: k4b.text?.slice(-20) });
+  ok('K4 a hundred kept words reopen already stopped: the Page is not editable, the count reads 100, the notice is there, and a key changes nothing', k4a.intake && k4.intake && k4.editable === 'false' && k4.count === '100 of 100 words' && /done, and kept/.test(k4.notice ?? '') && k4b.text === k4.text && (k4.text ?? '').endsWith('river.'), { k4a: k4a.count, count: k4.count, editable: k4.editable, notice: k4.notice, tail: k4.text?.slice(-20), after: k4b.text?.slice(-20) });
 
   // K5: the device that has signed in before is locked on the sign-in form at boot (a session that ended), so the Write door is never offered to it; the door's own question is read from the source
   await front("localStorage.setItem('wz.owner','a-writer-who-signed-in-before');");

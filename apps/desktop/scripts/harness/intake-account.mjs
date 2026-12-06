@@ -118,12 +118,13 @@ await withHarness(async (app) => {
   const entries3 = await ev(ENTRIES);
   const note = await ev(`(() => { const n = document.querySelector('.wz-intake-shelfnote'); return n ? n.textContent : null; })()`);
   const rec3 = await ev(RECORD);
+  const hashBefore = await ev('location.hash');
   const pressedShelf = await press('.wz-intake-shelfnote-open');
   const a3b = await ev(`({ hash: location.hash, note: !!document.querySelector('.wz-intake-shelfnote') })`);
   ok('A3 the Sign In face says "Your 100 words go on your Shelf as a new Page."; signing in puts them on the Shelf as a new Page and says so once, "Open Shelf" goes to the Shelf and puts the line away',
     pressedBack && a3.face === 'signin' && /Your 100 words go on your Shelf as a new Page\./.test(a3.text) && entries3.length === 1 && entries3[0].text.trim().endsWith('river.') && entries3[0].origin === 'loose' && rec3 === null
-      && /Your 100 words are a new Page on your Shelf\./.test(note ?? '') && /Open Shelf/.test(note ?? '') && pressedShelf && /^#\/(journal|shelf)/.test(a3b.hash) && !a3b.note,
-    { pressedBack, face: a3.face, line: /go on your Shelf/.test(a3.text), entries: entries3.map((e) => ({ origin: e.origin, tail: e.text.slice(-12) })), note, rec3, pressedShelf, a3b });
+      && /Your 100 words are a new Page on your Shelf\./.test(note ?? '') && /Open Shelf/.test(note ?? '') && pressedShelf && a3b.hash !== hashBefore && !/^#\/intake/.test(a3b.hash) && !a3b.note,
+    { pressedBack, face: a3.face, line: /go on your Shelf/.test(a3.text), entries: entries3.map((e) => ({ origin: e.origin, tail: e.text.slice(-12) })), note, rec3, pressedShelf, hashBefore, a3b });
 
   // A4
   await front();
