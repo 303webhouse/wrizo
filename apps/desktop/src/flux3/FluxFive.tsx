@@ -5,7 +5,7 @@
 // a dead dot, a lone cursor, a slip, a sagging bulb), then an old TV switching off (surge, a line, a dot, afterglow). At 7.4 s only the two doors are left, where they stood: they are their own layer, which nothing here moves.
 // With her Flicker off it is a plain 0.9 s fade. Reduced motion and Distraction Free have no run: the at-rest frame at once.
 // Brass is on the wires and their dots only. A box comes online by its outline stepping from #2A6A76 to #8FB4AC. No arrowheads, no FINAL DRAFT pop. Every word comes through the lexicon; the schematic's own words are a drawing.
-import { Fragment, useEffect, useLayoutEffect, useRef, useSyncExternalStore, type KeyboardEvent } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from 'react';
 import { useDeskLexicon } from '../store/deskLexicon';
 import type { DeskTermId } from '../store/deskLexicon';
 import { getWritingSettings } from '../store/writingSettings';
@@ -88,6 +88,8 @@ function grainFrames(ctx: CanvasRenderingContext2D, w: number, h: number): Image
 }
 
 /** The drawing is a portion of the screen, the room round it (Nick, Dec 1): 75% of the window's height (810 x 648 at 1536 x 864), never wider than the window. At the shared splash size its 17-unit tags would be about 8 px at 1366 x 768, so Flux takes this much (the sheet's guard 2: no word under 10 px, held by the labels' own floor). */
+// D1: the share of the WINDOW (not the drawing) each door is raised, and moved toward its own edge (Nick, Dec 6: 5 to 10% each way; 8% for the first frames), and the gap between the pair at rest
+export const DOOR_UP = 0.08, DOOR_OUT = 0.08, DOOR_GAP = 72;
 export function fluxBoxFor(vw: number, vh: number) {
   const s = Math.min(vw / 1350, (vh * 0.75) / 1080), width = 1350 * s, height = 1080 * s;
   return { width, height, inkW: width, inkH: height };
@@ -131,11 +133,24 @@ export function FluxFive({ mode, width, height, authed = null, ready = false, on
   const front = mode !== 'splash' || (typeof location !== 'undefined' && /^#?\/?$/.test(location.hash));
   const doors = front;
   const live = mode === 'door' && ready;
-  const words = { wiring: t('splashWiringIn').toUpperCase(), tagline: t('splashTagline').toUpperCase(), login: `[ ${t('authSignIn').toUpperCase()} ]`, compose: `[ ${t('splashDoorCompose').toUpperCase()} ]`, resume: `[ ${t('splashDoorResume').toUpperCase()} ]`, lines: LINES.map((k) => t(k).toUpperCase()) };
+  // D1 (FIX; Nick, Dec 6: Flux's doors are Start Writing and Resume Writing, the words of every other front door): the words come from authDoorStart / authDoorResume; the brackets and capitals stay this drawing's
+  //> const words = { wiring: t('splashWiringIn').toUpperCase(), tagline: t('splashTagline').toUpperCase(), login: `[ ${t('authSignIn').toUpperCase()} ]`, compose: `[ ${t('splashDoorCompose').toUpperCase()} ]`, resume: `[ ${t('splashDoorResume').toUpperCase()} ]`, lines: LINES.map((k) => t(k).toUpperCase()) };   // SUPERSEDED, kept verbatim: [ LOG IN ] / [ COMPOSE ] / [ RESUME ]
+  const words = { wiring: t('splashWiringIn').toUpperCase(), tagline: t('splashTagline').toUpperCase(), login: `[ ${t('authDoorResume').toUpperCase()} ]`, compose: `[ ${t('authDoorStart').toUpperCase()} ]`, resume: `[ ${t('authDoorResume').toUpperCase()} ]`, lines: LINES.map((k) => t(k).toUpperCase()) };
   const wordsRef = useRef(words);
   wordsRef.current = words;
   const authedRef = useRef(authed);
   authedRef.current = authed;
+  // D1, THE DOORS' PLACE (the Wrizors' v6.1, doors-01 and doors-02; Nick, Dec 6: "move the two buttons up 5-10%, and toward their respective edges 5-10%"; Fable: 8% both ways for the first frames): the pair stands in one band under the drawing, centred on its axis
+  // with the words' own widths (72 apart), START WRITING on the left and RESUME WRITING on the right; each is then raised by DOOR_UP of the window's height and moved toward its own edge by DOOR_OUT of the window's width.
+  // The drawing does not move; the doors are their own layer and may stand outside its box.
+  const [win, setWin] = useState(() => ({ w: typeof window === 'undefined' ? 1366 : window.innerWidth, h: typeof window === 'undefined' ? 768 : window.innerHeight }));
+  useEffect(() => {
+    const f = () => setWin({ w: window.innerWidth, h: window.innerHeight });
+    window.addEventListener('resize', f);
+    return () => window.removeEventListener('resize', f);
+  }, []);
+  const [reach, setReach] = useState({ start: 0, right: 0 });   // the two doors' full words, measured in the drawing's own units
+  const measureRef = useRef<SVGGElement | null>(null);
 
   // ---- paint one moment of the run, on the elements (60 frames a second never go through React) ----
   const paint = (at: number) => {
@@ -274,18 +289,36 @@ export function FluxFive({ mode, width, height, authed = null, ready = false, on
     rootRef.current?.querySelector<SVGGElement>('[data-flux-door=compose]')?.focus({ preventScroll: true });
   }, [live]);
 
+  useLayoutEffect(() => {
+    const g = measureRef.current;
+    if (!g) return undefined;
+    const read = () => {
+      const a = g.querySelector<SVGTextElement>('[data-m="start"]'), b = g.querySelector<SVGTextElement>('[data-m="right"]');
+      const s = a ? a.getComputedTextLength() : 0, r = b ? b.getComputedTextLength() : 0;
+      setReach((p) => (Math.abs(p.start - s) < 0.5 && Math.abs(p.right - r) < 0.5 ? p : { start: s, right: r }));
+    };
+    read();
+    const fonts = typeof document !== 'undefined' ? document.fonts : undefined;
+    void fonts?.ready.then(read);
+    fonts?.addEventListener('loadingdone', read);
+    return () => fonts?.removeEventListener('loadingdone', read);
+  }, [width, height, doors, words.compose, words.login]);   // eslint-disable-line react-hooks/exhaustive-deps
+
   const press = (fn?: () => void) => () => { if (live) fn?.(); };
   const key = (fn?: () => void) => (e: KeyboardEvent) => {
     if (e.key !== 'Enter' && e.key !== ' ') return;
     e.preventDefault(); e.stopPropagation();
     if (live) fn?.();
   };
+  const cmdStyle = { fontFamily: FX_LABEL, fontWeight: 600, fontSize: 'max(26px, calc(12.05px / var(--f5s)))', letterSpacing: '.12em' };
+  const k5 = width / 1350, up = (DOOR_UP * win.h) / k5, out = (DOOR_OUT * win.w) / k5;   // the window's share, in the drawing's units
+  const dy = 1032 - up, xs = 675 - DOOR_GAP / 2 - reach.start - out, xr = 675 + DOOR_GAP / 2 + out;
   const door = (id: 'login' | 'resume' | 'compose', box: readonly [number, number, number, number], cmd: readonly [number, number], label: string, fn?: () => void) => (
     <g key={id} data-flux-door={id} data-wait={live ? undefined : ''} role={mode === 'door' ? 'button' : undefined} tabIndex={mode === 'door' ? (live ? 0 : -1) : undefined} aria-label={mode === 'door' ? label : undefined}
       onClick={press(fn)} onKeyDown={key(fn)} style={{ cursor: live ? 'pointer' : 'default', outline: 'none', pointerEvents: live ? 'auto' : 'none' }}>
       {/* the clear stroke pads the press area by 6 screen px each side, whatever the picture's scale: never under 24 px tall in a small window (Fable, Dec 5, 6:01 pm) */}
       <rect className="hit" x={box[0]} y={box[1]} width={box[2]} height={box[3]} fill="transparent" stroke="transparent" strokeWidth={12} vectorEffect="non-scaling-stroke" />
-      <text className="cmd" x={cmd[0]} y={cmd[1]} fill={FX.ink} style={{ fontFamily: FX_LABEL, fontWeight: 600, fontSize: 'max(26px, calc(12.05px / var(--f5s)))', letterSpacing: '.12em' }} />
+      <text className="cmd" x={cmd[0]} y={cmd[1]} fill={FX.ink} style={cmdStyle} />
     </g>
   );
 
@@ -341,8 +374,15 @@ export function FluxFive({ mode, width, height, authed = null, ready = false, on
       <svg data-f5-doors="" width={width} height={height} viewBox="0 0 1350 1080" style={layer}>
       {doors && (
         <Fragment>
-          {authed ? door('resume', [56, 466, 272, 48], [70, 500], t('splashDoorResume'), onResume) : door('login', [56, 466, 272, 48], [70, 500], t('authSignIn'), onLogin)}
-          {door('compose', [996, 446, 268, 48], [1010, 480], t('splashDoorCompose'), onCompose)}
+          {/* PARKED (D1, Dec 6; the doors stood left and right of the drawing's middle, LOG IN / RESUME at [56, 466] and COMPOSE at [996, 446]):
+          authed ? door('resume', [56, 466, 272, 48], [70, 500], t('splashDoorResume'), onResume) : door('login', [56, 466, 272, 48], [70, 500], t('authSignIn'), onLogin)
+          door('compose', [996, 446, 268, 48], [1010, 480], t('splashDoorCompose'), onCompose) */}
+          {door('compose', [xs - 14, dy - 34, reach.start + 28, 48], [xs, dy], t('authDoorStart'), onCompose)}
+          {authed ? door('resume', [xr - 14, dy - 34, reach.right + 28, 48], [xr, dy], t('authDoorResume'), onResume) : door('login', [xr - 14, dy - 34, reach.right + 28, 48], [xr, dy], t('authDoorResume'), onLogin)}
+          <g ref={measureRef} visibility="hidden" aria-hidden="true">
+            <text data-m="start" x={0} y={0} style={cmdStyle}>{words.compose}</text>
+            <text data-m="right" x={0} y={0} style={cmdStyle}>{words.login}</text>
+          </g>
         </Fragment>
       )}
       </svg>
