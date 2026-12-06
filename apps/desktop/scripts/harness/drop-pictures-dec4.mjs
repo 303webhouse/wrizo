@@ -355,6 +355,14 @@ try {
     const lock = await js(`(() => { const a = document.querySelector('.wz-arrival'); return { stage: a ? a.getAttribute('data-stage') : null, board: !!document.querySelector('.board-canvas') }; })()`);
     const noCard = await pictures('out'); const kept = await pictures('drop');   // the seeded Board 'out' holds its one word Card (out-k); a picture Card is what a drop makes
     ok("OUT signed out on a device that holds an account's marks: it is locked on the sign-in form, no Card was made, the Cards made before are still stored", lock.stage === 'signin' && !lock.board && noCard.length === 0 && kept.length >= 1, { lock, outPictures: noCard.length, keptPictures: kept.length });
+
+    // OUT2 (TRUST piece D, the second row Fable asked for, Dec 6, 1:15 am): a NEVER-USED device, signed out. It holds no account's marks (who held it, when it last synced, the lock),
+    // so it is not locked: it reaches a Board, a drop makes no Card, and the line is the one she has always met. The device above is made never-used by forgetting those marks and reloading.
+    await js("localStorage.removeItem('wz.owner'); localStorage.removeItem('writer-studio-last-sync'); localStorage.removeItem('wz.signedOutHere'); null");
+    await load();
+    await openBoard('out');
+    const out2 = await dropOn('out', [F.png], { wait: SAVED });
+    ok(`OUT2 signed out on a device that never held an account: it reaches a Board, no Card is made, "${LINE.out}"`, out2.where.reached && out2.cards.length === 0 && out2.line === LINE.out, { where: out2.where, cards: out2.cards.length, line: out2.line });
   }, { targetUrl: url });
 } catch (e) {
   console.log(`the walk stopped: ${e && e.stack ? e.stack.split('\n').slice(0, 4).join(' | ') : String(e)}`);
@@ -363,7 +371,8 @@ try {
 }
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : '\n     ' + String(c.detail).slice(0, 1200)}`);
-const EXPECTED = 24;
+// 24 until TRUST's second OUT row (piece D, Dec 6): 25. As it stood, verbatim: const EXPECTED = 24;
+const EXPECTED = 25;
 const bad = checks.filter((c) => !c.pass);
 console.log(`FRAMES: ${FRAMES}`);
 const pass = checks.length === EXPECTED && bad.length === 0;

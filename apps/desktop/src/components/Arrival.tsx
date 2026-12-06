@@ -16,7 +16,9 @@ import { useDeskFrameViewport } from './DeskFrame';
 import { isSignedOutHere } from '../store/signedOutHere';
 import { INTAKE_GATE } from '../store/intakeGate';
 import { getCurrentUser } from '../store/currentUser';
-import { whenKeptWordsSettled, type Road } from '../store/deviceWords';
+import { hasSignedInBefore, readIntake, whenKeptWordsSettled, type Road } from '../store/deviceWords';
+import { raiseShelfNote } from '../store/intakeShelfNote';
+import { cache } from '../store/persistence/core';
 import { runAuthCall } from '../store/authSubmit';
 import { isArbor2 } from '../arbor2/flag';
 import { useTheme } from '../store/theme';
@@ -43,7 +45,9 @@ export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; 
   const [resetState, setResetState] = useState<'form' | 'done' | 'invalid'>('form');
   // SIGNED OUT HERE — a device that signed out opens straight on the sign-in stage. A reset link opens the choose-a-new-password face, whatever else is true.
   // "Sign in." on the intake's screen comes here asking for the sign-in box
-  const [stage, setStage] = useState<Stage>(() => (resetToken ? 'reset' : isSignedOutHere() || (location.state as { signin?: boolean } | null)?.signin ? 'signin' : 'doors'));
+  // THE INTAKE'S ACCOUNT STEP (FIX piece E, behind ?intake=1): "Pick Your Theme ›" comes here asking for the account box, over the doors, with her words waiting. Both faces then take the intake's road.
+  const [intakeFlow] = useState(() => INTAKE_GATE && !!(location.state as { intakeAccount?: boolean } | null)?.intakeAccount);
+  const [stage, setStage] = useState<Stage>(() => (resetToken ? 'reset' : intakeFlow ? 'account' : isSignedOutHere() || (location.state as { signin?: boolean } | null)?.signin ? 'signin' : 'doors'));
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -238,8 +242,8 @@ export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; 
   }, [fluxFive, stage, ready]);
 
   const writeDoor = async () => {
-    // THE INTAKE (FIX piece E, behind ?intake=1): Write on a signed-out device opens the 100-word screen. "Has signed in before" is TRUST's note (piece D, line 5), not built yet.
-    if (INTAKE_GATE && getCurrentUser() === null) { navigate('/intake'); return; }
+    // THE INTAKE (FIX piece E, behind ?intake=1): Write on a device that has never signed in opens the 100-word screen. A device that has (TRUST's hasSignedInBefore: an account's marks are on it) goes on as it always did.
+    if (INTAKE_GATE && getCurrentUser() === null && !hasSignedInBefore()) { navigate('/intake'); return; }
     // B10.1 - derived per account, after the first pull (see store/firstRun.ts). Synchronous in every case but one: a signed-in
     // writer whose flag is unset and whose first pull has not landed yet.
     // The same quiet state and the doors disabled, but only when the wait is real (a flash on every Write would be noise).
@@ -314,7 +318,14 @@ export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; 
       // /m/'s Sign In comes here as /?back=m (mobile/Companion.tsx): that sign-in takes her back to the companion. Only this one value, and only to /m/; nothing is saved
       // TRUST piece D: false from onAuthed = the browser had no room to set another writer's unsent words aside; she stays on this form and is told. The one question about words written signed out is answered (or put away with Esc) BEFORE she leaves for /m/: whenKeptWordsSettled
       if (res.ok && res.user && new URLSearchParams(window.location.search).get('back') === 'm') { if (!onAuthed(res.user)) { setError(t('authNoRoom')); return; } await whenKeptWordsSettled(res.user.id); window.location.replace('/m/'); return; }
-      if (res.ok && res.user) { if (onAuthed(res.user)) await openWhenLoaded(true); else setError(t('authNoRoom')); }
+      if (res.ok && res.user) {
+        const kept = intakeFlow ? readIntake() : null;
+        if (onAuthed(res.user, intakeFlow ? 'intake' : undefined)) {
+          // her words went in as a new Page on her Shelf (not after a reload: then the one question stands, and says what it says): one line, once
+          if (kept && cache.journalEntries.some((e) => e.id === kept.id)) raiseShelfNote();
+          await openWhenLoaded(true);
+        } else setError(t('authNoRoom'));
+      }
       else setError(res.error || t('authSignInFailed'));
     } finally {
       submitting.current = false;
@@ -363,7 +374,14 @@ export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; 
     try {
       const res = await runAuthCall(() => apiRegister(email.trim(), password, name.trim(), inviteCode.trim(), adult));
       // B10.1 - a successful REGISTER is a first run on this device whatever the flag says (once per account).
-      if (res.ok && res.user) { markRegistered(res.user.id); if (onAuthed(res.user, 'register')) openAsAuthed(); else setError(t('authNoRoom')); }
+      if (res.ok && res.user && intakeFlow) {
+        // the intake's road: her words go in as her first Page, unasked, on the page that took her first word (store/deviceWords.ts); after a reload it is the ordinary Create Account and the one question stands
+        const kept = readIntake();
+        if (!onAuthed(res.user, 'intake')) setError(t('authNoRoom'));
+        else if (kept && cache.journalEntries.some((e) => e.id === kept.id)) { setFirstRunComplete(true); navigate('/page/' + kept.id, { state: { warmStart: true } }); }
+        else { markRegistered(res.user.id); openAsAuthed(); }
+      }
+      else if (res.ok && res.user) { markRegistered(res.user.id); if (onAuthed(res.user, 'register')) openAsAuthed(); else setError(t('authNoRoom')); }
       // the server's own 18+ refusal answers 400 { error: 'adult_required' }: shown as the lexicon's line (never the raw code), and the existing error effect puts focus on the tick, as for the browser's own refusal [Fable Nov 19, 12:45 am]
       else setError(res.error === 'adult_required' ? t('authAdultRequired') : (res.error || t('authCreateFailed')));
     } finally {
@@ -467,6 +485,7 @@ export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; 
         <section className="wz-screen show wz-popout" data-popout="signin" data-squeeze={squeezed ? 'true' : undefined} role="dialog" aria-modal="true" aria-labelledby="wz-popout-head" style={{ zIndex: 8 }}>
           {t('authPanelTag') && <div className="wz-popout-tag" aria-hidden="true">{t('authPanelTag')}</div>}
           {!squeezed && <div className="wz-bighead" id="wz-popout-head">{t('authWelcomeBack')}</div>}
+          {intakeFlow && theme !== 'machina' && <div className="wz-sub wz-popout-subline wz-popout-intakeline">{t('intakeSignInLine')}</div>}
           {/* A real <form>: Enter submits, and a password manager recognises it. */}
           <form className="wz-form" onSubmit={(e) => { e.preventDefault(); void handleSignin(); }}>
             <div className="wz-popout-scroll">
@@ -487,7 +506,11 @@ export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; 
             {/* a11y audit A2 (Blocker, WCAG 2.1.1 Keyboard) — was a <span onClick>,
                 unreachable by keyboard. A real <button>; index.css resets its
                 chrome so nothing looks different. */}
-            <button type="button" className="wz-link wz-popout-switch" onClick={() => { setError(''); setStage('account'); }}>{t('authNewHere')}</button>
+            {INTAKE_GATE ? (
+              <button type="button" className="wz-link wz-popout-switch wz-popout-intake" onClick={() => { setError(''); navigate('/intake'); }}>{t('authIntakeNew')} <b>{t('authIntakeWrite')}</b></button>
+            ) : (
+              <button type="button" className="wz-link wz-popout-switch" onClick={() => { setError(''); setStage('account'); }}>{t('authNewHere')}</button>
+            )}
             {/* TRUST T5: forgot-password, the same kind of quiet link as its neighbours */}
             <button type="button" className="wz-link wz-popout-forgot" onClick={() => { setError(''); setForgotState('idle'); setStage('forgot'); }}>{t('authForgot')}</button>
           </div>
@@ -570,6 +593,7 @@ export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; 
             <div className="wz-sub">{t('authSignupByInvitation')}</div>
           ) : signupOpen === true ? (
             <>
+              {intakeFlow && theme !== 'machina' && <div className="wz-sub wz-popout-subline wz-popout-intakeline">{t('intakeCreateLine')}</div>}
               <div className="wz-sub wz-popout-subline">{t('authCreateSub')}</div>
               <form className="wz-form" onSubmit={(e) => { e.preventDefault(); void handleCreate(); }}>
               <div className="wz-popout-scroll">

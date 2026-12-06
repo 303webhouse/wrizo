@@ -529,7 +529,9 @@ const __screens = {
       for (const step of ['signin', 'account']) {
         // (driver fix after run 41659053011, no assertion changed: r18 names the door to the sign-in form "Log in")
         // (driver fix after g19 run 41929196414: the door reads Sign in, spec draft 38 §12c; the press waits for that door to be pressable)
-        if (step === 'signin') { await waitSoft(app, "[...document.querySelectorAll('.arbor2-front-doors .arbor2-door')].some((d) => d.textContent.trim() === 'Sign in' && !d.disabled)", { label: 'Sign in pressable', timeout: 25000 }); await clickText(app, 'button', 'Sign in'); } else await clickText(app, 'button', 'New here? Create an account');
+        // PARKED 2026-12-06 (POLISH, door-press sweep: Arbor's front doors read "Start Writing" and "Resume Writing" since piece B, L57; signed out the one sign-in door reads Resume Writing). As it stood, verbatim; live successor below:
+        // if (step === 'signin') { await waitSoft(app, "[...document.querySelectorAll('.arbor2-front-doors .arbor2-door')].some((d) => d.textContent.trim() === 'Sign in' && !d.disabled)", { label: 'Sign in pressable', timeout: 25000 }); await clickText(app, 'button', 'Sign in'); } else await clickText(app, 'button', 'New here? Create an account');
+        if (step === 'signin') { await waitSoft(app, "[...document.querySelectorAll('.arbor2-front-doors .arbor2-door')].some((d) => d.textContent.trim() === 'Resume Writing' && !d.disabled)", { label: 'Resume Writing pressable', timeout: 25000 }); await clickText(app, 'button', 'Resume Writing'); } else await clickText(app, 'button', 'New here? Create an account');
         await waitSoft(app, step === 'signin' ? "!!document.querySelector('input[autocomplete=\"current-password\"]')" : "!!document.querySelector('input[autocomplete=\"new-password\"]')", { label: step, timeout: 5000 });
         await sleep(500);
         rows.push({ step, px: await pixelsOf(app, '.wz-screen'), ph: await app.evalJs(PLACEHOLDERS) });

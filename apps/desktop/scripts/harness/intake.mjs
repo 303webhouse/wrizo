@@ -98,6 +98,10 @@ await withHarness(async (app) => {
   const g7 = await ev(STATE);
   ok('G7 the X goes back to the two doors', open7.intake && pressedX && !g7.intake && g7.hash === '#/' && g7.writeDoor, { pressedX, ...g7 });
 
+  // SUPERSEDED (Dec 6, FIX stage 3: the words she left are kept, and a screen holding kept words has no "Sign in." line until she starts fresh), kept verbatim:
+  // await write();
+  // const pressedIn = await press('.wz-intake-signin');
+  await front('?intake=1&arbor2room=day');
   await write();
   const pressedIn = await press('.wz-intake-signin');
   await soft("!!document.querySelector(\".wz-arrival input.wz-field[type='password']\")");

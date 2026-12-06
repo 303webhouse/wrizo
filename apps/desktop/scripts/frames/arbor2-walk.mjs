@@ -186,7 +186,9 @@ async function step1() {
     must('1', `${tag} a beat (~0.45 s), then the tagline types; the caret first`, t.logoStill !== null && t.tagFirst !== null && t.caret !== null && t.caret <= t.tagFirst && near(t.tagFirst - t.logoStill, 450, 350), { caret: t.caret, tagFirst: t.tagFirst, tagDone: t.tagDone });
     must('1', `${tag} the doors arrive ~0.35 s after the full stop (r22: the time is the faster splash's - recorded)`, t.tagDone !== null && t.doorsIn !== null && near(t.doorsIn - t.tagDone, 350, 300), { tagDone: t.tagDone, doorsIn: t.doorsIn });
     const words = fin && fin.doors ? fin.doors.map((d) => d.word) : [];
-    must('1', `${tag} Write, then Sign in; never "Log in"`, JSON.stringify(words) === '["Write","Sign in"]' && fin && !fin.logIn, { words, logIn: fin && fin.logIn });
+    // PARKED 2026-12-06 (POLISH, door-press sweep: Arbor's front doors read "Start Writing" and "Resume Writing" since piece B, L57; signed out the one sign-in door reads Resume Writing). As it stood, verbatim; live successor below:
+    // must('1', `${tag} Write, then Sign in; never "Log in"`, JSON.stringify(words) === '["Write","Sign in"]' && fin && !fin.logIn, { words, logIn: fin && fin.logIn });
+    must('1', `${tag} Start Writing, then Resume Writing; never "Log in"`, JSON.stringify(words) === '["Start Writing","Resume Writing"]' && fin && !fin.logIn, { words, logIn: fin && fin.logIn });
     must('1', `${tag} the nudge: 5 s after the doors, once; again every 30 s`, t.doorsIn !== null && t.pulse1 !== null && near(t.pulse1 - t.doorsIn, 5000, 600) && (t.pulse2 === null || near(t.pulse2 - t.pulse1, 30000, 1000)), { doorsIn: t.doorsIn, pulse1: t.pulse1, pulse2: t.pulse2 });
     // PARKED 2026-11-08 (SUPERSEDED - the third walk turn, 07:11Z-07:38Z, walk-triage.txt F: read through the own-opacity line parked in TIMELINE,
     // and with 400 ms of grace after the doors where Fable's A4 says "gone BEFORE the doors arrive"). Original, verbatim:
