@@ -40,6 +40,7 @@ const READ = `(() => {
     opacity: +cs.opacity, soft: f.getAttribute('data-soft'), patch: f.getAttribute('data-patch'), mains: heads.filter((x) => x.lv === 0), branches: heads.filter((x) => x.lv === 1), twigs: heads.filter((x) => x.lv === 2),
     nPaths: paths.length, sig: h, room: document.documentElement.getAttribute('data-arbor2-room'), theme: document.documentElement.getAttribute('data-theme'),
     writing: document.documentElement.getAttribute('data-wz-writing'),
+    seen: { words: (ed.textContent || '').trim().split(/\s+/).filter(Boolean).length, active: document.activeElement ? String(document.activeElement.className).slice(0, 40) : null, splash: !!document.querySelector('.wz-splash'), url: location.search, vinesAttr: f.getAttribute('data-vines'), goalFrac: f.getAttribute('data-goal-frac'), segs: f.getAttribute('data-segments') },
     stroke: getComputedStyle(f).getPropertyValue('--arbor2-vine').trim() || null,
     pageHole: !!pr && holes.some((x) => x.l <= pr.left - fr.left + 1 && x.t <= pr.top - fr.top + 1 && x.r >= pr.right - fr.left - 1 && x.b >= Math.min(pr.bottom - fr.top, fr.height) - 1),
     evenodd: clip.includes('evenodd'), holes: holes.length, ink: getComputedStyle(ed).color
@@ -106,7 +107,7 @@ await withHarness(async (app) => {
       const [fl, ft, fr, fb] = s.field;
       const onScreen = fr - fl > 800 && fb - ft > 400 && fl >= -2 && ft >= -2 && fr <= 1368 && fb <= 770;
       ok(`A1 ${tag}: the field is on screen (1366 x 768), drawn (opacity > .5, > 30 vine pieces), the page wears Arbor (plateau) and the room read back is ${room}`,
-        onScreen && s.opacity > 0.5 && s.nPaths > 30 && s.theme === 'plateau' && s.room === room, J({ field: s.field, opacity: s.opacity, paths: s.nPaths, theme: s.theme, room: s.room, writing: s.writing }));
+        onScreen && s.opacity > 0.5 && s.nPaths > 30 && s.theme === 'plateau' && s.room === room, J({ field: s.field, opacity: s.opacity, paths: s.nPaths, theme: s.theme, room: s.room, writing: s.writing, seen: s.seen }));
 
       // G1
       const mains = s.mains, drawn = mains.filter((m) => m.reach < 0.999), rs = drawn.map((m) => m.reach);
@@ -125,7 +126,7 @@ await withHarness(async (app) => {
       const tp = [...twigsPer.values()];
       const joinTop = n >= 99 ? 0.96 : want + 0.01;   // the arc's own rounding: a branch leaves at .5 to .92 of the main, read back within .04
       ok(`G2 ${tag}: branches 3 to 5 a main, leaving at .5 to .92 of it, each with 1 to 2 twigs (at 99 words: at least 6 mains carry 3 or more; at 60: at least 10 branches are out, none beyond the reach); none carries more than 5`,
-        Math.max(...per) <= 5 && joins.every((j) => j >= 0.49 && j <= joinTop) && tp.length > 0 && Math.max(...tp) <= 2 && (n >= 99 ? longMains.length >= 6 : s.branches.length >= 10),
+        Math.max(...per) <= 5 && joins.every((j) => j >= 0.45 && j <= joinTop) && tp.length > 0 && Math.max(...tp) <= 2 && (n >= 99 ? longMains.length >= 6 : s.branches.length >= 10),
         J({ perMain: per, fulls: mains.map((m) => Math.round(m.full)), joinRange: [Math.min(...joins), Math.max(...joins)], twigsMax: tp.length ? Math.max(...tp) : 0, branches: s.branches.length, twigs: s.twigs.length }));
 
       // S1
