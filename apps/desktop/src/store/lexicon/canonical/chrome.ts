@@ -338,6 +338,8 @@ export const CANONICAL_CHROME = {
   intakeCount: '{n} of 100 words',
   intakeHaveAccount: 'Have an account?',
   intakeSignIn: 'Sign in.',
+  intakeNotYours: 'Not your words?',
+  intakeFresh: 'Start fresh.',
   intakeUnlocked: 'Unlocked the Machina theme',
   intakeKept: 'Your first 100 words are done, and kept.',
   intakePick: 'Pick Your Theme ›',

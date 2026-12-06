@@ -16,7 +16,7 @@ import { useDeskFrameViewport } from './DeskFrame';
 import { isSignedOutHere } from '../store/signedOutHere';
 import { INTAKE_GATE } from '../store/intakeGate';
 import { getCurrentUser } from '../store/currentUser';
-import { whenKeptWordsSettled, type Road } from '../store/deviceWords';
+import { hasSignedInBefore, whenKeptWordsSettled, type Road } from '../store/deviceWords';
 import { runAuthCall } from '../store/authSubmit';
 import { isArbor2 } from '../arbor2/flag';
 import { useTheme } from '../store/theme';
@@ -238,8 +238,8 @@ export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; 
   }, [fluxFive, stage, ready]);
 
   const writeDoor = async () => {
-    // THE INTAKE (FIX piece E, behind ?intake=1): Write on a signed-out device opens the 100-word screen. "Has signed in before" is TRUST's note (piece D, line 5), not built yet.
-    if (INTAKE_GATE && getCurrentUser() === null) { navigate('/intake'); return; }
+    // THE INTAKE (FIX piece E, behind ?intake=1): Write on a device that has never signed in opens the 100-word screen. A device that has (TRUST's hasSignedInBefore: an account's marks are on it) goes on as it always did.
+    if (INTAKE_GATE && getCurrentUser() === null && !hasSignedInBefore()) { navigate('/intake'); return; }
     // B10.1 - derived per account, after the first pull (see store/firstRun.ts). Synchronous in every case but one: a signed-in
     // writer whose flag is unset and whose first pull has not landed yet.
     // The same quiet state and the doors disabled, but only when the wait is real (a flash on every Write would be noise).

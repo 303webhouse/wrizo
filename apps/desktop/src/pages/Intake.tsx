@@ -8,6 +8,8 @@ import { RhizomeField } from '../components/RhizomeField';
 import { useMonotonicWordCount } from '../components/FirstRunGate';
 import { FIRST_RUN_WORD_TARGET } from './pageEditor/useFirstRunGate';
 import { wearTheme } from '../store/theme';
+import { clearIntake, readIntake, writeIntake, type IntakeRecord } from '../store/deviceWords';
+import { wordCount } from '../store/wordCount';
 import { setFirstRunGateActive } from '../store/firstRunGateActive';
 import { useDeskLexicon } from '../store/deskLexicon';
 import type { WritingGoal } from '../store/writingGoal';
@@ -21,15 +23,30 @@ const GOAL: WritingGoal = { n: FIRST_RUN_WORD_TARGET, unit: 'words' };
 const NOTICE_AT_MS = 1200;
 const BUTTON_AT_MS = 1500;
 
+// STAGE 3 (FIX, piece E; TRUST's piece D keeps the record, store/deviceWords.ts): her words are kept on this device as she writes (a moment after the last key, and at once when she leaves or reaches word 100),
+// never in a Page and never sent. Reopening the screen shows them, and "Not your words? Start fresh." clears them. A kept hundred reopens already stopped.
+const KEEP_AFTER_MS = 400;
+
 export function Intake() {
+  const [run, setRun] = useState(0);
+  const [kept, setKept] = useState<IntakeRecord | null>(() => readIntake());
+  return <IntakeScreen key={run} kept={kept} onFresh={() => { clearIntake(); setKept(null); setRun((r) => r + 1); }} />;
+}
+
+function IntakeScreen({ kept, onFresh }: { kept: IntakeRecord | null; onFresh: () => void }) {
   const navigate = useNavigate();
   const { t } = useDeskLexicon();
-  const [text, setText] = useState('');
+  const [text, setText] = useState(kept?.text ?? '');
   const words = useMonotonicWordCount(text, true);
+  const latest = useRef(text);
+  latest.current = text;
+  const dropped = useRef(false);   // "Start fresh": what is on the screen is not to be kept again on the way out
+  const keepNow = () => { if (!dropped.current && latest.current.trim()) writeIntake({ text: latest.current, theme: readIntake()?.theme ?? null }); };
   const surfaceRef = useRef<HTMLDivElement>(null);
   // shut is a ref (the very next key must see it, before any render) and a state (the screen follows it)
-  const fullRef = useRef(false);
-  const [full, setFull] = useState(false);
+  const startsFull = !!kept && wordCount(kept.text) >= FIRST_RUN_WORD_TARGET;
+  const fullRef = useRef(startsFull);
+  const [full, setFull] = useState(startsFull);
   const [notice, setNotice] = useState(false);
   const pickRef = useRef<HTMLButtonElement>(null);
   const gate = useMemo<ForwardGate>(() => ({
@@ -52,6 +69,18 @@ export function Intake() {
     const id = window.setTimeout(() => pickRef.current?.focus(), BUTTON_AT_MS);
     return () => window.clearTimeout(id);
   }, [notice]);
+
+  // kept a moment after the last key; at once at the stop; and on the way out (Esc, the X, the tab closing)
+  useEffect(() => {
+    if (!text.trim()) return;
+    if (full) { keepNow(); return; }
+    const id = window.setTimeout(keepNow, KEEP_AFTER_MS);
+    return () => window.clearTimeout(id);
+  }, [text, full]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    window.addEventListener('pagehide', keepNow);
+    return () => { window.removeEventListener('pagehide', keepNow); keepNow(); };
+  }, []);   // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     wearTheme('plateau');
@@ -81,7 +110,7 @@ export function Intake() {
       <DeskFrame pageKind="prose" rhizome={<RhizomeField text={full ? text : shortOfWord(text, FIRST_RUN_WORD_TARGET)} seedKey="intake" paperRef={surfaceRef} goalOverride={GOAL} />}>
         <ModeStage mode="journal" words={words} surfaceRef={surfaceRef} framed>
           {({ noteWrite, penColor }) => (
-            <ForwardOnlyEditor initialText="" mode="journal" autoFocus onChange={setText} onForward={noteWrite} placeholder="" ariaLabel="Page writing surface" penColor={penColor} gate={gate} />
+            <ForwardOnlyEditor initialText={kept?.text ?? ''} mode="journal" autoFocus onChange={setText} onForward={noteWrite} placeholder="" ariaLabel="Page writing surface" penColor={penColor} gate={gate} />
           )}
         </ModeStage>
       </DeskFrame>
@@ -95,7 +124,13 @@ export function Intake() {
       )}
       <div className="wz-intake-foot">
         <span className="wz-intake-count">{t('intakeCount').replace('{n}', String(words))}</span>
-        {words === 0 && (
+        {kept !== null && (
+          <span className="wz-intake-account">
+            {t('intakeNotYours')}{' '}
+            <button type="button" className="wz-intake-signin wz-intake-fresh" onClick={() => { dropped.current = true; onFresh(); }}>{t('intakeFresh')}</button>
+          </span>
+        )}
+        {words === 0 && kept === null && (
           <span className="wz-intake-account">
             {t('intakeHaveAccount')}{' '}
             <button type="button" className="wz-intake-signin" onClick={() => navigate('/', { replace: true, state: { signin: true } })}>{t('intakeSignIn')}</button>
