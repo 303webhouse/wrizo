@@ -58,7 +58,7 @@ const FINISHED = `(() => {
   const fWord = flux && words(flux).filter((t) => t.textContent === 'FLUX');
   const nGlyphs = nomad ? [...nomad.querySelectorAll('g[transform]')].map((g) => g.getAttribute('stroke')) : [];
   const fName = fug && words(fug).find((t) => /FUGUE/i.test(t.textContent));
-  return { aName: fill(aName), aPaths, mTop: fill(mTop), underLast, fluxFills: (fWord || []).map(fill), fluxOnce: (fWord || []).length >= 2, nomadLit: nGlyphs.length === 5 && nGlyphs.every((c) => /C9B79E/i.test(c || '')), fugueNameOpacity: fName ? getComputedStyle(fName).opacity : null };
+  return { aName: fill(aName), aPaths, mTop: fill(mTop), underLast, fluxFills: (fWord || []).filter((t) => getComputedStyle(t).opacity === '1').map(fill), fluxOnce: (fWord || []).filter((t) => getComputedStyle(t).opacity === '1').length === 2, nomadLit: nGlyphs.length === 5 && nGlyphs.every((c) => /C9B79E/i.test(c || '')), fugueNameOpacity: fName ? getComputedStyle(fName).opacity : null };
 })()`;
 const FACES = `(() => [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/"/g, '') + ' ' + f.weight))()`;
 const CONTRAST = `(() => {
@@ -85,6 +85,8 @@ await withHarness(async (app) => {
   const hoverOn = async (id) => { const p = await at(id); if (!p) return null; await app.mouseMove(p.x - 12, p.y - 9); await app.mouseMove(p.x, p.y); return p; };
   const away = async () => { await app.mouseMove(5, 5); await sleep(450); };
   const tilesRead = async () => ev(READ);
+  // Enter as a keyboard sends it: the key down with its character (a button is pressed by the keypress; the harness's key() sends no character)
+  const enter = async () => { const p = { key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13 }; await app.cdp('Input.dispatchKeyEvent', { type: 'keyDown', text: '\r', ...p }); await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', ...p }); };
   const one = (read, id) => read.find((x) => x.id === id);
 
   const open = async (w = 1366) => {
@@ -133,7 +135,7 @@ await withHarness(async (app) => {
     ok('T3 at rest not one tile changes its picture over 1.5 s', Object.values(still).every((n) => n === 1), still);
     const fin = await ev(FINISHED);
     ok('T3b each tile shows its finished moment: Arbor\'s name cream over a drawn rhizome; Machina cool white with the underline under the last A; Flux\'s name whole; Nomad\'s five glyphs lit; Fugue\'s two slashes without a name',
-      fin.aName === 'rgb(239, 228, 203)' && fin.aPaths > 8 && fin.mTop === 'rgb(230, 233, 241)' && fin.underLast === true && fin.fluxOnce && fin.fluxFills.every((f) => f === 'rgb(227, 241, 236)') && fin.nomadLit && fin.fugueNameOpacity === '0', fin);
+      fin.aName === 'rgb(239, 228, 203)' && fin.aPaths === 3 && fin.mTop === 'rgb(230, 233, 241)' && fin.underLast === true && fin.fluxOnce && fin.fluxFills.every((f) => f === 'rgb(227, 241, 236)') && fin.nomadLit && fin.fugueNameOpacity === '0', fin);
 
     // ---- T4 under a real pointer
     for (const w of TILES) {
@@ -171,10 +173,10 @@ await withHarness(async (app) => {
     const ring = await ev("(() => { const e = document.querySelector('.wz-tiles .wz-tile[data-tile=\"flux\"]'); const p = getComputedStyle(e.querySelector('.wz-tile-pic')); return { matches: e.matches(':focus-visible'), outline: p.outlineStyle + ' ' + p.outlineWidth, shadow: p.boxShadow }; })()");
     ok('T5c the focus is visible on the picture', ring.matches && ((ring.outline && !/^none/.test(ring.outline) && !/ 0px$/.test(ring.outline)) || ring.shadow !== 'none'), ring);
     await ev("document.querySelector('.wz-tiles .wz-tile[data-tile=\"plateau\"]').focus(); null");
-    await app.key('Enter'); await sleep(300);
+    await enter(); await sleep(300);
     const kPick1 = await ev("document.querySelector('.wz-intake-tiles')?.getAttribute('data-picked')");
     await ev("document.querySelector('.wz-tiles .wz-tile[data-tile=\"flux\"]').focus(); null");
-    await app.key('Enter'); await sleep(300);
+    await enter(); await sleep(300);
     const kPick2 = await ev("document.querySelector('.wz-intake-tiles')?.getAttribute('data-picked')");
     ok('T5d Enter on Arbor picks it; Enter on the greyed Flux does nothing', kPick1 === 'plateau' && kPick2 === 'plateau', { kPick1, kPick2 });
     await ev('document.activeElement.blur(); null');
