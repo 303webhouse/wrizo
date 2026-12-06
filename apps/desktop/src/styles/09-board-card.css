@@ -387,11 +387,16 @@
 .wz-warm--settled{ background:transparent; box-shadow:inset 3px 0 0 transparent; opacity:0; }
 @media (prefers-reduced-motion:reduce){ .wz-warm{ transition:none; } }
 
-/* ===== THE SIGN-IN POP-OUT (the Wrizors' spec, Nov 18; Nick approved the look). Sign-in and sign-up are a small panel over the splash picture in every theme, not a page. The picture stays (`.behind`, dimmed by a veil in Arbor and Flux; Machina's room is bare: no veil, no fade,
-   no shadow), the panel opens over it, and "New here? Create an account" swaps the panel's contents in place: its top edge stays put and it grows down. Scoped to `.wz-popout` / `data-stage` so every other surface that shares .wz-field, .wz-btn and .wz-link is untouched. =====
+/* ===== THE SIGN-IN POP-OUT (the Wrizors' spec, Nov 18; Nick approved the look). Sign-in and sign-up are a small panel over the splash picture in every theme, not a page. The picture stays (`.behind`) and the whole splash picture is blurred 8 px behind the panel in every theme (Nick, Dec 5; `data-over-splash`); Arbor, Flux and the default also dim it, Machina's room stays clear (no veil, no fade,
+   no shadow). The panel opens over it, and "New here? Create an account" swaps the panel's contents in place: its top edge stays put and it grows down. Scoped to `.wz-popout` / `data-stage` so every other surface that shares .wz-field, .wz-btn and .wz-link is untouched. =====
    Arbor's fields wear the #107 edge: 1 px #9C8A6E (5.83:1 against the field, 4.02:1 against the panel - the Wrizors' pick). */
 .wz-arrival .wz-hero.behind{ opacity:.34; transform:none; pointer-events:none; transition:opacity .35s ease; }
-.wz-arrival[data-stage='signin']::after, .wz-arrival[data-stage='account']::after{ content:''; position:absolute; inset:0; z-index:7; background:rgba(8,4,0,.55); pointer-events:none; }
+/* THE SPLASH BEHIND A POP-UP (z 8): any surface that opens one over a splash puts data-over-splash on .wz-arrival. Its picture is blurred and a dim layer lies over it; the layer takes no pointer.
+   THE TWO NUMBERS, one place each: --splash-blur here; --splash-dim set once on .wz-arrival gives every theme one dim (each theme's own, --splash-dim-own, is the fallback below). THE PICTURE ITSELF IS BLURRED, NOT THE BACKDROP: a live backdrop-filter
+   over the picture cost every key typed in the panel 7 to 20 ms on Actions (Flux +20, Arbor +10, Machina +7), as bug #102's board did; a still picture blurred in its own paint costs none, and a layer of its own (will-change) costs as much as the backdrop did. */
+.wz-arrival{ --splash-blur:8px; }
+.wz-arrival[data-over-splash]::after{ content:''; position:absolute; inset:0; z-index:7; background:var(--splash-dim, var(--splash-dim-own, rgba(8,4,0,.55))); pointer-events:none; }
+.wz-arrival[data-over-splash] > :is(.wz-popout-chart, .wz-hero.behind, .wz-mark){ filter:blur(var(--splash-blur)); }   /* Arbor's front door picture is blurred in arbor-v2.css (arbor2-1 F1: no arbor2 rule here) */
 .wz-arrival-doors-ghost{ pointer-events:none; }
 /* FLUX: the panel's top sits at least 8 px under WRIZO's letters (--popout-floor, set by Arrival.tsx) and never covers the mark; both faces keep that one top edge (Fable Nov 18, 5:35 pm, the Wrizors' v4 carry) */
 [data-theme='flux'] .wz-arrival .wz-screen.wz-popout{ --ptop:max(6vh, calc(50% - 175px), var(--popout-floor, 0px)); top:var(--ptop); max-height:calc(100% - var(--ptop) - 24px); }
@@ -408,7 +413,7 @@
 [data-theme='flux'] .wz-arrival .wz-popout .wz-btn:hover:not(:disabled), [data-theme='flux'] .wz-arrival .wz-popout .wz-btn:focus-visible{ color:var(--flux-glow); box-shadow:-4px 0 0 0 var(--wz-orange); }
 [data-theme='machina'] .wz-arrival .wz-popout .wz-btn:hover:not(:disabled), [data-theme='machina'] .wz-arrival .wz-popout .wz-btn:focus-visible{ box-shadow:inset 0 -2px 0 var(--wz-orange); }
 /* the approved spec: Flux's veil is #020C10 at 74%; Arbor's placeholder #9C9081 */
-[data-theme='flux'] .wz-arrival[data-stage='signin']::after, [data-theme='flux'] .wz-arrival[data-stage='account']::after{ background:rgba(2,12,16,.74); }
+[data-theme='flux'] .wz-arrival[data-over-splash]{ --splash-dim-own:rgba(2,12,16,.74); }
 [data-theme='plateau'] .wz-arrival .wz-popout .wz-field::placeholder{ color:#9C9081; }
 .wz-arrival .wz-screen.wz-popout{ inset:auto; left:50%; --ptop:max(6vh, calc(50% - 175px)); top:var(--ptop); transform:translateX(-50%); width:clamp(360px, 29.3vw, 400px); max-width:calc(100% - 1rem); box-sizing:border-box;
   justify-content:flex-start; align-items:stretch; text-align:left; gap:.85rem; padding:1.35rem 1.5rem 1.15rem; background:#241811; border:2px solid #9C8A6E; border-radius:0; transition:none; }
@@ -449,9 +454,9 @@
 [data-theme='flux'] .wz-arrival .wz-popout .wz-btn[type='submit']::after{ content:' ]'; }
 [data-theme='flux'] .wz-arrival .wz-popout .wz-link, [data-theme='flux'] .wz-arrival .wz-popout .wz-adult{ color:#9AD7EA; }
 
-/* MACHINA: hairlines only, no fade, no shadow, no veil: the panel takes the two doors' place under the tagline so WRIZO stays readable; the room is the page tone (dark and light) */
+/* MACHINA: hairlines only, no fade, no shadow, no veil: the panel takes the two doors' place under the tagline; the room is the page tone (dark and light). Its picture is blurred like the others' and its layer dims nothing (Nick, Dec 5; Fable 6:10 pm) */
 [data-theme='machina'] .wz-arrival .wz-hero.behind{ opacity:1; transition:none; }
-[data-theme='machina'] .wz-arrival[data-stage='signin']::after, [data-theme='machina'] .wz-arrival[data-stage='account']::after{ display:none; }
+[data-theme='machina'] .wz-arrival[data-over-splash]{ --splash-dim-own:transparent; }
 [data-theme='machina'] .wz-arrival .wz-arrival-doors-ghost{ display:none; }
 /* MACHINA, on the live splash (the Wrizors' v3 pass, spec draft 5 §5; Fable Nov 18, 4:35 pm). EVERY HAIRLINE ON A WHOLE PIXEL: the width is an even number of pixels and the left edge and the top are rounded down, so no edge is ever on a half pixel (a half pixel read 2.5:1); every row is a fixed pixel height for the same reason. */
 [data-theme='machina'] .wz-arrival .wz-screen.wz-popout{ --pw:round(down, clamp(360px, 35.5vw, 417px), 2px); width:var(--pw); left:round(down, calc((100% - var(--pw)) / 2), 1px); transform:none; top:round(down, max(56%, 300px), 1px); max-height:calc(100% - max(56%, 300px) - 24px); background:#151719; border:1px solid #9AA1A8; box-shadow:none; padding:18px; gap:12px; }

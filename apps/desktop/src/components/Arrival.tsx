@@ -370,7 +370,7 @@ export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; 
   };
 
   return (
-    <div className="wz-home wz-arrival" ref={rootRef} data-stage={stage} data-locked={locked ? 'true' : 'false'}>
+    <div className="wz-home wz-arrival" ref={rootRef} data-stage={stage} data-over-splash={stage === 'doors' ? undefined : ''} data-locked={locked ? 'true' : 'false'}>
       <div className="wz-ambient" aria-hidden="true" />
       {!arborFront && !fluxFive && !nomadFront && <WrizoMark className="wz-mark show" alt="" />}
 
@@ -390,7 +390,7 @@ export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; 
           {landing && <div className="wz-sub wz-arrival-loading nomad-front-loading" role="status">Loading your pages…</div>}
         </section>
       ) : arborFront ? (
-        /* POP-OUT (Nov 18): signed out and pressing Log in / Sign in, the front door STAYS (dimmed by the .wz-arrival[data-stage] veil; `behind`) and the panel opens over it; it no longer goes. Not read out while behind, not pressable. */
+        /* POP-OUT (Nov 18): signed out and pressing Log in / Sign in, the front door STAYS (blurred and dimmed under .wz-arrival[data-over-splash]; `behind`) and the panel opens over it; it no longer goes. Not read out while behind, not pressable. */
         <section className={stage === 'doors' ? 'arbor2-front' : 'arbor2-front behind'} aria-label="Wrizo" aria-hidden={stage === 'doors' ? undefined : true}>
           <div className="arbor2-front-mark" style={{ width: `${frontBox.width}px`, height: `${frontBox.height}px`, marginLeft: `${-frontBox.width / 2}px`, marginTop: `${-frontBox.height / 2}px` }} aria-hidden="true">
             <SplashMark theme="plateau" reduced width={frontBox.width} height={frontBox.height} onFloorReached={() => {}} />
