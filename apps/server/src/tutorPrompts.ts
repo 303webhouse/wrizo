@@ -455,7 +455,7 @@ THE RIGHT MENU beside a Page
 - Only feedback she asked for about her writing is kept with the Page. Other talk is not saved unless she presses Save this talk: To the Plan or To Sources.
 
 FINDING WRITING
-- Search, at the top of the screen: it looks in This Page, This project or Everything.
+- Search, at the top of the screen: it looks in This Page, This Project or Everything.
 - For writing she cannot find: Search with Everything; then Pages, Journal, Shelf and Trash.
 
 IN SETTINGS

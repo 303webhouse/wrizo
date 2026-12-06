@@ -31,7 +31,7 @@ import { useActionToast } from '../../components/ActionToast';
 // below the Board's own minimum; a double-click on a text card opens the Board's own card editor (BoardCardPopup, `scoped`: the split's side stops keys at
 // its edge, so the pop-up listens on its own dialog); a double-click on the empty canvas makes a card there, kept only once it has words (closed empty,
 // it was never written - the Board's click-to-create rule); Delete asks the Board's own question and leaves a TOMBSTONE (stashDeletedBoxes, the Board's
-// path); Ctrl+Z takes back the last move, resize, add or delete (geometry and membership only: an undo never takes back words). The board is written
+// path); Ctrl+Z takes back the last move, resize, add or delete, and only what that changed (never words). The board is written
 // only through saveBoardBoxes and stashDeletedBoxes, each act once at its end; the card editor's words are held for a moment and written on close, on
 // the timer, on unmount and on the sign-out flush (registerFlush). Ink, link drags and Outline/Storyboard editing stay look-only, and a system board
 // (getSystemKind) or a board in the Trash is look-only throughout. Every listener is this component's own element's: the page beside it never hears
@@ -56,6 +56,8 @@ type Gesture =
   | { kind: 'move'; id: number; x0: number; y0: number; ids: string[]; moved: boolean }
   | { kind: 'resize'; id: number; x0: number; y0: number; box: string; moved: boolean };
 type Ghost = { kind: 'move'; ids: string[]; dx: number; dy: number } | { kind: 'resize'; box: string; w: number; h: number } | null;
+// a step of the split's Undo: the cards before it, the ones it acted on, and what it did to them ('made': added; 'gone': took away; else the fields it changed)
+type Step = { before: Box[]; ids: readonly string[]; did: readonly ('x' | 'y' | 'w' | 'h')[] | 'made' | 'gone' };
 
 export function SplitBoard({ entry }: { entry: JournalEntry }) {
   const { t } = useDeskLexicon();
@@ -88,12 +90,12 @@ export function SplitBoard({ entry }: { entry: JournalEntry }) {
   const madeRef = useRef<string | null>(null);          // the made card once written: closed empty, it goes again
   const textRef = useRef<{ id: string; text: string; changed: boolean } | null>(null);
   const textTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const undoRef = useRef<Box[][]>([]);
+  const undoRef = useRef<Step[]>([]);
   const fitRef = useRef<string | null>(null);
 
   const storedLive = (): Box[] => liveBoxes(getJournalEntry(id)?.boxes);
   const write = (next: Box[], restored?: string[]) => { saveBoardBoxes(id, next, restored); bump(); };
-  const pushUndo = (before: Box[]) => { undoRef.current.push(before); if (undoRef.current.length > UNDO_MAX) undoRef.current.shift(); };
+  const pushUndo = (step: Step) => { undoRef.current.push(step); if (undoRef.current.length > UNDO_MAX) undoRef.current.shift(); };
 
   // the card editor's words, held: written onto the latest stored board, so a move made meanwhile is never undone by them
   const flushText = () => {
@@ -118,7 +120,7 @@ export function SplitBoard({ entry }: { entry: JournalEntry }) {
     if (f && f.id === boxId) {
       if (!text.trim()) return;
       const before = storedLive();
-      pushUndo(before);
+      pushUndo({ before, ids: [f.id], did: 'made' });
       write([...before, withCardText(f, text)]);
       madeRef.current = f.id;
       freshRef.current = null;
@@ -277,12 +279,12 @@ export function SplitBoard({ entry }: { entry: JournalEntry }) {
     if (g.kind === 'move') {
       const { dx, dy } = moveDelta(g.ids, dxPx, dyPx);
       if (dx === 0 && dy === 0) return;
-      pushUndo(before);
+      pushUndo({ before, ids: g.ids, did: ['x', 'y'] });
       write(before.map((b) => (g.ids.includes(b.id) ? { ...b, x: b.x + dx, y: b.y + dy } : b)));
     } else {
       const r = resizeTo(g.box, dxPx, dyPx);
       if (!r) return;
-      pushUndo(before);
+      pushUndo({ before, ids: [g.box], did: ['w', 'h'] });
       write(before.map((b) => (b.id === g.box ? { ...b, w: r.w, h: r.h } : b)));
     }
   };
@@ -314,14 +316,27 @@ export function SplitBoard({ entry }: { entry: JournalEntry }) {
     setPopupId(box.id);
   };
 
+  // never the whole list from before: what another road wrote since (a Page placed here, what another device did) stands (split-undo-keeps)
   const undo = () => {
     flushText();
-    const before = undoRef.current.pop();
-    if (!before) return;
-    const now = new Map(storedLive().map((b) => [b.id, b]));
-    // the cards the undo brings BACK are named to the save (it otherwise keeps a tombstone standing); a card still here keeps its words and face
-    const restored = before.filter((b) => !now.has(b.id)).map((b) => b.id);
-    write(before.map((b) => { const n = now.get(b.id); return n ? { ...n, x: b.x, y: b.y, w: b.w, h: b.h, z: b.z } : b; }), restored);
+    const step = undoRef.current.pop();
+    if (!step) return;
+    const { before, ids, did } = step;
+    const current = storedLive();
+    const now = new Map(current.map((b) => [b.id, b]));
+    const had = new Set(before.map((b) => b.id));
+    // the cards a delete took are named to the save (it otherwise keeps a tombstone standing); a card still here keeps its words and face
+    const restored = did === 'gone' ? ids.filter((x) => !now.has(x)) : [];
+    const putBack = (box: Box, was: Box): Box => {
+      if (typeof did === 'string' || !ids.includes(box.id)) return box;
+      const out = { ...box };
+      for (const f of did) out[f] = was[f];
+      return out;
+    };
+    write([
+      ...before.filter((b) => now.has(b.id) || restored.includes(b.id)).map((b) => putBack(now.get(b.id) ?? b, b)),
+      ...current.filter((b) => !had.has(b.id) && !(did === 'made' && ids.includes(b.id))),
+    ], restored);
     setSelected(null);
   };
   const removeSelected = (boxId: string) => {
@@ -332,7 +347,7 @@ export function SplitBoard({ entry }: { entry: JournalEntry }) {
     requestDelete(() => {
       flushText();
       const before = storedLive();
-      pushUndo(before);
+      pushUndo({ before, ids, did: 'gone' });
       saveBoardBoxes(id, before);          // the Board's order: the card is in storage before it is stamped
       stashDeletedBoxes(id, ids);
       setSelected(null);

@@ -79,7 +79,6 @@ export function ContextMenuHost() {
               <button key={p.id} type="button" role={p.checked === undefined ? 'menuitem' : 'menuitemradio'} aria-checked={p.checked}
                 className={`wz-ctx-pick${p.colour !== undefined ? ' reorg-part-swatch' : ''}`} data-ctx-pick={p.id} data-tip={p.label} aria-label={p.label}
                 data-colour={p.colour && p.colour !== 'none' ? p.colour : undefined} data-part-colour={p.colour}
-                aria-pressed={p.colour !== undefined ? p.checked === true : undefined}
                 onClick={() => { closeContextMenu(); p.onSelect(); }}>{p.mark ? <span aria-hidden="true">{p.mark}</span> : null}</button>
             ))}
           </div>

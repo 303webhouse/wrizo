@@ -285,6 +285,9 @@
 .ma-word{ fill:var(--text-hi); font-family:var(--font-contentLabel); font-weight:600; font-size:55px; letter-spacing:.14em; }
 .ma-square{ fill:none; stroke:var(--orange); stroke-width:3.5; }
 .ma-notch{ fill:var(--orange); }
+/* the loop (splash-dec5.md §5): the notch dims once in the held breath and fades while the bracket draws (MA_LOOP_MS, the page's own smoothstep) */
+.ma-notch.dim{ opacity:.15; }
+.ma-notch.gone{ opacity:0; transition:opacity .64s cubic-bezier(.333,0,.667,1); }
 .ma-end{ fill:var(--text-mid); font-family:var(--font-chromeLabel); font-size:22px; letter-spacing:.14em; }
 .ma-unit{ fill:var(--ink-border); transition:fill .35s ease; }
 .ma-unit.on{ fill:var(--signal-live); }
@@ -300,11 +303,15 @@
 .ma-station.on .ma-end{ fill:var(--text-hi); }
 .ma-station.pop .ma-sq{ animation:ma-pop .5s ease-out; }
 @keyframes ma-pop{ 0%{ transform:scale(1); } 40%{ transform:scale(1.08); } 100%{ transform:scale(1); } }
-.ma-loop path{ stroke:var(--ma-quiet); stroke-width:2.5; transition:stroke .35s ease; }
-.ma-loop polygon{ fill:var(--ma-quiet); transition:fill .35s ease; }
-.ma-loop.on path{ stroke:var(--ma-lit); }
-.ma-loop.on polygon{ fill:var(--ma-lit); }
-@media (prefers-reduced-motion:reduce){ .ma-unit, .ma-sq, .ma-station .ma-end, .ma-loop path, .ma-loop polygon{ transition:none; } .ma-station.pop .ma-sq{ animation:none; } }
+.ma-loop path{ stroke:var(--ma-quiet); stroke-width:2.5; }
+.ma-loop polygon{ fill:var(--ma-quiet); }
+.ma-loop .ma-loop-line{ stroke:var(--ma-lit); stroke-dasharray:1; stroke-dashoffset:1; }
+.ma-loop.on .ma-loop-line{ stroke-dashoffset:0; transition:stroke-dashoffset .64s cubic-bezier(.333,0,.667,1); }
+.ma-loop .ma-loop-head{ fill:var(--ma-lit); opacity:0; }
+.ma-loop.arrived .ma-loop-head{ opacity:1; }
+@media (prefers-reduced-motion:reduce){ .ma-unit, .ma-sq, .ma-station .ma-end, .ma-loop.on .ma-loop-line, .ma-notch.gone{ transition:none; } .ma-station.pop .ma-sq{ animation:none; } }
+/* the still frame (reduced motion, Distraction Free): nothing draws or fades in */
+.wz-splash-machina.still .ma-unit, .wz-splash-machina.still .ma-sq, .wz-splash-machina.still .ma-station .ma-end, .wz-splash-machina.still .ma-loop .ma-loop-line{ transition:none; }
 
 /* BOARD CONTEXT MENU: the small themed menu, the Send to Trash dialog and the Settings switch; all overlays (position:fixed in a portal), so none moves anything beneath it; tokens only [beginnings §15] */
 .wz-ctx{
@@ -334,6 +341,9 @@
 /* every swatch in a menu wears a hairline in the menu's text colour, so a dark one is told from a dark ground; the one worn keeps its ring outside it */
 :root[data-theme] :is(.wz-ctx, .reorg-part-menu) .reorg-part-swatch{ box-shadow:0 0 0 1px var(--text-mid); }
 :root[data-theme] :is(.wz-ctx, .reorg-part-menu) .reorg-part-swatch.reorg-part-swatch[aria-pressed='true']{ outline-width:2px; outline-offset:2px; }
+/* a menu's swatch is a menuitemradio and says aria-checked alone (Fable, Dec 5, 1:27 pm); the one worn wears the same ring */
+:root[data-theme] .wz-ctx .reorg-part-swatch.reorg-part-swatch[aria-checked='true']{ outline:2px solid var(--text-hi); outline-offset:2px; }
+:root[data-theme='flux'] .wz-ctx .reorg-part-swatch.reorg-part-swatch[aria-checked='true']{ outline-color:var(--line-active); }
 :root[data-theme] .reorg-part-acts > button[data-part-act='join']{ flex-basis:100%; text-align:left; }
 :root[data-theme]:has(.wz-ctx) .wz-rail-tip.wz-ink-pop{ z-index:9001; }
 

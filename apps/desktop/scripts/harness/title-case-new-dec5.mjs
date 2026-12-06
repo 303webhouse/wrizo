@@ -2,6 +2,9 @@
 // 1366 x 768, in each theme (Arbor in its day room).
 //   N1  the where-she-is box's list reads "+ New Page" and "+ New Board"
 //   N2  the Projects pop-out reads "+ New Project"
+//   N3  (Fable, Dec 5, 1:27 pm) Machina's Page Setup heads its kinds "Page Kind", not "Pages Kind"
+//   N4  (Fable, Dec 5, 1:27 pm) the Sources sort reads "By Project"
+//   N5  (Fable, Dec 5, 1:27 pm) Search's reach reads "This Project"
 // Run (from apps/desktop): node scripts/harness/title-case-new-dec5.mjs
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
@@ -30,7 +33,10 @@ for (const theme of ['machina', 'plateau', 'flux']) {
     await app.waitFor("typeof window.wrizoCreateJournalPage === 'function' && typeof window.wrizoCreateProject === 'function'", { label: 'the seams', timeout: 20000 });
     await ev(`(() => { const d = window.wrizoCreateDrawer('Fiction'); const p = window.wrizoCreateProject('Novel'); window.wrizoSetProjectDrawer(p.id, d.id);
       window.wrizoCreateJournalPage({ id: 'tc-1', text: 'Alpha.', createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'project', projectId: p.id, orderIndex: 0 });
+      window.wrizoCreateJournalPage({ id: 'tc-2', text: 'Beta.', createdAt: '2026-04-01T00:00:01.000Z', source: 'page', origin: 'project', projectId: p.id, orderIndex: 1 });
+      window.wrizoAddPageLink('tc-1', { bEntryId: 'tc-2' });
       window.wrizoFlushNow(); return null; })()`);
+    await ev("localStorage.setItem('wrizo-mode-page-tc-1', 'drafting'); localStorage.setItem('wz.sources.open', JSON.stringify(['boards','cards','documents','images','linked'])); null");
     await ev("location.hash = '#/page/tc-1'");
     await app.waitFor("!!document.querySelector('.forward-only-editor') && !!document.querySelector('[data-reorg-rail]') && !document.querySelector('.wz-splash')", { label: 'the page', timeout: 20000 }).catch(() => {});
     if (theme === 'plateau') await ev("document.documentElement.setAttribute('data-room','light'); null");
@@ -44,6 +50,29 @@ for (const theme of ['machina', 'plateau', 'flux']) {
     const projects = await press('[data-reorg-rail] [data-category="reorg-projects"]');
     const one = await said('[data-new="project"]');
     ok(`N2 [${theme}] the Projects pop-out reads "+ New Project"`, projects && J(one) === J(['+ New Project']), { projects, one });
+
+    // a fresh page for each of the three menus, so none stands over the next one's door
+    const again = async () => {
+      await ev("location.hash = '#/'"); await sleep(300); await ev("location.hash = '#/page/tc-1'");
+      await app.waitFor("!!document.querySelector('.forward-only-editor') && !document.querySelector('.wz-splash')", { label: 'the page again', timeout: 20000 }).catch(() => {});
+      if (theme === 'plateau') await ev("document.documentElement.setAttribute('data-room','light'); null");
+      await sleep(1200);
+    };
+    if (theme === 'machina') {
+      await again();
+      if (!(await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press('.wz-sliver-grip');
+      const kind = await said('#wz-page-kind-label');
+      ok(`N3 [${theme}] the kinds are headed "Page Kind"`, J(kind) === J(['Page Kind']), { kind });
+    }
+    await again();
+    if (!(await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await press('.wz-tutor-grip');
+    await press('#wz-tutor-tab-links');
+    const sort = await said('[data-assets-sort] [data-sort="project"]');
+    ok(`N4 [${theme}] the Sources sort reads "By Project"`, J(sort) === J(['By Project']), { sort });
+    await again();
+    const door = await press('[data-top-search]');
+    const reach = await said('[data-search-menu] .reorg-search-scopes button');
+    ok(`N5 [${theme}] Search's reach reads "This Project"`, door && reach.includes('This Project'), { door, reach });
   }); } catch (e) { ok(`HARNESS [${theme}] the pass ran to its end`, false, String((e && e.stack) || e).slice(0, 600)); }
 }
 console.log(`\nTITLE-CASE-NEW-DEC5 VERIFY: ${fails ? 'FAIL' : 'PASS'} (${count - fails}/${count} checks)`);
