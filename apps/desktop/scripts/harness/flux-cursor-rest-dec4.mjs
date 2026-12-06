@@ -96,6 +96,9 @@ await withHarness(async (app) => {
   ok('J2 out of Wire In by Esc it is seen blinking again', !!out && out.seen && out.running === 1 && out.name === 'flux5-blink', J(out));
 
   process.env.WS_ANON = '1';
+  // TRUST piece D (Dec 5): F is a device that never signed in. A device that signed in earlier and then finds no session is LOCKED on the sign-in form (its session ended; nothing is removed),
+  // so the marks of the signed-in sections above (who held the device, when it last synced) are forgotten first.
+  await ev("localStorage.removeItem('wz.owner'); localStorage.removeItem('writer-studio-last-sync'); null");
   let door, doorUp;
   try {
     doorUp = await boot('/', "!!document.querySelector('.wz-arrival') && !!document.querySelector('.wz-flux5')");

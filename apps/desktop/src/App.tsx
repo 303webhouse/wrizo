@@ -52,7 +52,7 @@ import { useSigningOut } from './store/useSigningOut';
 import { saveHerWords } from './store/saveHerWords';
 import { LogoutBlockedSheet } from './components/LogoutBlockedSheet';
 import { StaleClientBanner } from './components/StaleClientBanner';
-import { isSignedOutHere, markSignedOutHere, markSessionEnded, saveThroughLock, clearSignedOutHere, SIGNED_OUT_KEY } from './store/signedOutHere';
+import { isSignedOutHere, markSignedOutHere, markSessionEnded, liftSessionEndedLock, saveThroughLock, clearSignedOutHere, SIGNED_OUT_KEY } from './store/signedOutHere';
 import { clearLastPlace } from './store/lastPlace';
 import { SyncIndicator, FullscreenToggle } from './components/ChromeControls';
 import { WalkHost } from './reorg/walk/WalkHost';
@@ -275,6 +275,7 @@ export function App() {
     apiWho().then((who) => {
       if (!active) return;
       const user = who.kind === 'user' ? who.user : null;
+      if (user) liftSessionEndedLock();   // the session ended on its own and answers again: she never signed out, so the device is hers again
       if (bootDecision(!!user, isSignedOutHere()) === 'end-session') {
         // A session left on a device that signed out (its server logout hung, or never ran): end it — capped, so a
         // hung server cannot keep boot on "loading" — and show the sign-in screen. The flag stays until a sign-in,

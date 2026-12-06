@@ -102,6 +102,27 @@ if (src !== null) {
   }
 }
 
+// U11 an ended session that answers again is hers again: the lock lifts for '2' (the session ended on its own) and never for '1' (she signed out)
+{
+  const text = readSrc('store/signedOutHere.ts');
+  let pass = false, detail = 'src/store/signedOutHere.ts is not there';
+  if (text !== null) {
+    const mem = new Map();
+    globalThis.localStorage = { getItem: (k) => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => { mem.set(k, String(v)); }, removeItem: (k) => { mem.delete(k); } };
+    try {
+      const m = load(text);
+      const lifts = typeof m.liftSessionEndedLock === 'function';
+      let r = { lifts };
+      if (lifts) {
+        m.markSessionEnded(); r.endedLocked = m.isSignedOutHere(); m.liftSessionEndedLock(); r.endedLifted = !m.isSignedOutHere();
+        m.markSignedOutHere(); m.liftSessionEndedLock(); r.signedOutKept = m.isSignedOutHere();
+      }
+      pass = lifts && r.endedLocked === true && r.endedLifted === true && r.signedOutKept === true; detail = J(r);
+    } finally { delete globalThis.localStorage; }
+  }
+  checks.push({ name: 'U11 an ended session that answers again lifts its own lock, never a sign-out', pass, detail });
+}
+
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass || !c.detail ? '' : '  ' + String(c.detail).slice(0, 400)}`);
 const failed = checks.filter((c) => !c.pass).length;
 console.log(`\nDEVICE-CLAIM-UNIT VERIFY: ${failed ? 'FAIL' : 'PASS'} (${checks.length - failed}/${checks.length})`);

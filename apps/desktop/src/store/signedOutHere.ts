@@ -14,6 +14,15 @@ export function isSignedOutHere(): boolean {
   }
 }
 
+/** The session ended on its own (not she signed out), so a session that answers again at boot is simply hers again: the lock lifts. */
+export function liftSessionEndedLock(): void {
+  try {
+    if (localStorage.getItem(KEY) === '2') localStorage.removeItem(KEY);
+  } catch {
+    // Nothing to lift if storage is blocked.
+  }
+}
+
 export function markSessionEnded(): void {
   try {
     localStorage.setItem(KEY, '2');
