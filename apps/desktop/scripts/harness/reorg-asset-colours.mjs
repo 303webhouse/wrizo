@@ -336,7 +336,9 @@ await withHarness(async (app) => {
 }
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : '\n     ' + String(c.detail).slice(0, 1500)}`);
-const EXPECTED = 11;
+// PARKED 2026-12-05 (POLISH; the two L1 row-line checks joined): the line as it stood, verbatim:
+// const EXPECTED = 11;
+const EXPECTED = 13;
 const pass = checks.length === EXPECTED && checks.every((c) => c.pass);
 console.log(pass
   ? `\nREORG-ASSET-COLOURS VERIFY: PASS (${checks.length} checks)`
