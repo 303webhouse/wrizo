@@ -396,7 +396,7 @@
    over the picture cost every key typed in the panel 7 to 20 ms on Actions (Flux +20, Arbor +10, Machina +7), as bug #102's board did; a still picture blurred in its own paint costs none, and a layer of its own (will-change) costs as much as the backdrop did. */
 .wz-arrival{ --splash-blur:8px; }
 .wz-arrival[data-over-splash]::after{ content:''; position:absolute; inset:0; z-index:7; background:var(--splash-dim, var(--splash-dim-own, rgba(8,4,0,.55))); pointer-events:none; }
-.wz-arrival[data-over-splash] > :is(.wz-popout-chart, .wz-hero.behind, .wz-mark), .wz-arrival[data-over-splash] > .arbor2-front.behind > *{ filter:blur(var(--splash-blur)); }
+.wz-arrival[data-over-splash] > :is(.wz-popout-chart, .wz-hero.behind, .wz-mark){ filter:blur(var(--splash-blur)); }   /* Arbor's front door picture is blurred in arbor-v2.css (arbor2-1 F1: no arbor2 rule here) */
 .wz-arrival-doors-ghost{ pointer-events:none; }
 /* FLUX: the panel's top sits at least 8 px under WRIZO's letters (--popout-floor, set by Arrival.tsx) and never covers the mark; both faces keep that one top edge (Fable Nov 18, 5:35 pm, the Wrizors' v4 carry) */
 [data-theme='flux'] .wz-arrival .wz-screen.wz-popout{ --ptop:max(6vh, calc(50% - 175px), var(--popout-floor, 0px)); top:var(--ptop); max-height:calc(100% - var(--ptop) - 24px); }
