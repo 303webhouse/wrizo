@@ -20,6 +20,7 @@
 //             slot, so it draws nothing)
 // KEYS    C1  "Colour" on x1 lists seven picks in order: A Outline, B Pale, C Blue, D Yellow, E Mid, F Solid, No colour; expanded, focus inside;
 //             Escape closes it and gives the focus back to the button
+// ROWS    L1  at 1366 and 1920 every Sources row and board head reads its name whole, with no button over it
 // STORE   C2  picking C on x1 stores color 'c' on ac-x's box x1 with a box updatedAt; nothing else changes (ac-x's boxes and stamp only; within
 //             boxes only x1's color and updatedAt); every text identical; the row draws the tag "C" (data-colour-slot c); the page's rects and the
 //             editor node are the same
@@ -37,6 +38,7 @@
 //
 // Run (repo root; a box turn, or the Actions harness):  node apps/desktop/scripts/harness/reorg-asset-colours.mjs
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { withHarness } from '../runtime-verify.mjs';
@@ -90,6 +92,7 @@ const SHEET = {
   dark: { a: [null, '#FFFFFF', '#9AA1A8'], b: ['#3A4047', '#FFFFFF', '#9AA1A8'], c: ['#8FA9C4', '#151719', null], d: ['#CDB75A', '#151719', null], e: ['#9AA1A8', '#151719', null], f: ['#F4F5F6', '#151719', null] },
   light: { a: [null, '#151719', '#5E666E'], b: ['#D2D6DA', '#151719', '#5E666E'], c: ['#41658A', '#FFFFFF', null], d: ['#B9A03A', '#151719', null], e: ['#5E666E', '#FFFFFF', null], f: ['#23272B', '#FFFFFF', null] },
 };
+const FRAMES = path.join(process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite') : os.tmpdir(), 'source-rows');
 const NAMES = ['Outline', 'Pale', 'Blue', 'Yellow', 'Mid', 'Solid'];
 const hex = (c) => {
   const m = /rgba?\(([^)]+)\)/.exec(c || ''); if (!m) return null;
@@ -296,6 +299,22 @@ await withHarness(async (app) => {
   const sR = await app.evalJs(COLLECTIONS);
   const tagR = await app.evalJs(tagOf(ROW('x1')));
   ok('R1 coloured again and reloaded: x1 still holds \'c\' and its row draws "C"', (boxOf(sR, 'ac-x', 'x1') || {}).color === 'c' && !!tagR && tagR.letter === 'C', { box: boxOf(sR, 'ac-x', 'x1'), tagR });
+
+  // ---- ROW LINES (POLISH, Dec 5; Fable, 6:01 pm: Machina at 1366 cut a Sources row's title to "C…"; the buttons drop to a second line, as in Arbor and Flux) --------------------------
+  for (const [w, h] of [[1366, 768], [1920, 1080]]) {
+    await openPage(app, 'ac-1');
+    await app.emulateDpr(1, w, h); await sleep(900);
+    const lines = await app.evalJs(`[...document.querySelectorAll('[data-sources] .wz-back-asset, [data-sources] .wz-back-boardhead')].map((row) => {
+      const name = row.querySelector('.wz-links-label, .wz-back-boardname'); const n = name.getBoundingClientRect();
+      const over = [...row.querySelectorAll('button')].map((b) => b.getBoundingClientRect()).filter((r) => r.width > 2 && Math.min(r.right, n.right) - Math.max(r.left, n.left) > 1 && Math.min(r.bottom, n.bottom) - Math.max(r.top, n.top) > 1).length;
+      return { head: row.classList.contains('wz-back-boardhead'), text: name.textContent.trim(), has: name.clientWidth, needs: name.scrollWidth, over };
+    })`);
+    fs.mkdirSync(FRAMES, { recursive: true });
+    fs.writeFileSync(path.join(FRAMES, `machina-${w}-source-rows.png`), Buffer.from(await app.screenshot(), 'base64'));
+    ok(`L1 at ${w}: every Sources row and board head reads its name whole, with no button over it`,
+      lines.some((l) => l.head) && lines.some((l) => !l.head) && lines.every((l) => l.text && l.has > 0 && l.needs <= l.has + 1 && l.over === 0), lines);
+  }
+  await app.emulateDpr(1, 1920, 1080);
 
   // ---- OFF -------------------------------------------------------------------------------------------------------------------------------
   await openPage(app, 'ac-1', { reorg: false });
