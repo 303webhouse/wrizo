@@ -64,7 +64,10 @@ function rectsInStage(selectors: string[], stage: DOMRect): Rect[] {
   return out;
 }
 
-interface Measured { geo: GrowthGeometry; holes: Rect[] }
+// D4 (Fable, Dec 6, condition 2): the vines are hidden behind her WRITING COLUMN by a soft patch, not a hard page rectangle: the column's own box plus PATCH_PAD, its edge blurred (PATCH_BLUR, a standard
+// deviation) and its corners rounded, so no stem at full strength lies under a letter (the pad is two blurs). `patch` is that box (null where no editor stands); `hard` the chrome's holes alone.
+const PATCH_PAD = 44, PATCH_BLUR = 22, PATCH_RADIUS = 36;
+interface Measured { geo: GrowthGeometry; holes: Rect[]; hard: Rect[]; patch: Rect | null }
 
 function measure(svg: SVGSVGElement, paper: HTMLElement): Measured | null {
   const stage = svg.getBoundingClientRect();
@@ -77,7 +80,12 @@ function measure(svg: SVGSVGElement, paper: HTMLElement): Measured | null {
     bottom: p.bottom - stage.top + PAGE_CLEAR,
   };
   const stable = rectsInStage(STABLE_CHROME, stage);
+  const ed = paper.querySelector('.forward-only-editor')?.getBoundingClientRect();
+  const patch: Rect | null = ed && ed.width >= 40 && ed.height >= 20
+    ? { left: ed.left - stage.left - PATCH_PAD, top: ed.top - stage.top - PATCH_PAD, right: ed.right - stage.left + PATCH_PAD, bottom: ed.bottom - stage.top + PATCH_PAD } : null;
   return {
+    patch,
+    hard: [...stable, ...rectsInStage(LIVE_CHROME, stage)],
     // Growth geometry: only the sheet band and STABLE chrome. Opening a menu must never re-seed the drawing.
     geo: {
       width: stage.width,
@@ -172,7 +180,7 @@ export function RhizomeField({ text, seedKey, paperRef, goalOverride }: {
     if (!svg || !paper) return;
     const next = measure(svg, paper);
     if (!next) return;
-    setM(prev => (prev && geometryKey(prev.geo) === geometryKey(next.geo) && sameRects(prev.holes, next.holes) ? prev : next));
+    setM(prev => (prev && geometryKey(prev.geo) === geometryKey(next.geo) && sameRects(prev.holes, next.holes) && sameRects(prev.patch ? [prev.patch] : [], next.patch ? [next.patch] : []) ? prev : next));
   }, [paperRef]);
 
   // Re-measure whenever the stage, the paper or the chrome moves (menus open, chrome recedes, the window resizes).
@@ -185,6 +193,7 @@ export function RhizomeField({ text, seedKey, paperRef, goalOverride }: {
     schedule();
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(schedule) : null;
     ro?.observe(svg); ro?.observe(paper);
+    const editor = paper.querySelector('.forward-only-editor'); if (editor) ro?.observe(editor);   // D4: the patch follows the writing column
     const mo = new MutationObserver(schedule);
     mo.observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['class', 'style', 'data-open', 'hidden', 'aria-expanded', 'data-writing'] });
     const settle = setTimeout(schedule, 600);
@@ -295,21 +304,37 @@ export function RhizomeField({ text, seedKey, paperRef, goalOverride }: {
   // (hooks: above the early return, so their order never changes)
   const [flashMask, setFlashMask] = useState<string | null>(null);
   const fw = m?.geo.width ?? 0, fh = m?.geo.height ?? 0;
-  const maskKey = active && lifeOn && !!m && !!roomStable && fh > 60 ? `${fw}x${fh}|${m.holes.map((r) => [r.left, r.top, r.right, r.bottom].map((v) => Math.round(v * 10) / 10).join(',')).join(';')}` : '';
+  // D4: with a writing column measured, the page's hard hole gives way to the soft patch (the column's box, blurred): the bitmap holds it, and the live field wears the bitmap too
+  const maskHoles = m ? (m.patch ? m.hard : m.holes) : [];
+  const rk = (r: Rect) => [r.left, r.top, r.right, r.bottom].map((v) => Math.round(v * 10) / 10).join(',');
+  const maskKey = active && lifeOn && !!m && !!roomStable && fh > 60 ? `${fw}x${fh}|${maskHoles.map(rk).join(';')}|${m && m.patch ? rk(m.patch) : ''}` : '';
+  const maskUrl = useRef<string | null>(null);
+  useEffect(() => () => { if (maskUrl.current) URL.revokeObjectURL(maskUrl.current); }, []);
   useEffect(() => {
-    if (!maskKey || !m) { setFlashMask(null); return; }
+    if (!maskKey || !m) return undefined;
     const k = window.devicePixelRatio || 1, c = document.createElement('canvas');
     c.width = Math.max(1, Math.round(fw * k)); c.height = Math.max(1, Math.round(fh * k));
-    const g = c.getContext('2d'); if (!g) return;
+    const g = c.getContext('2d'); if (!g) return undefined;
     g.scale(k, k);
     // the field mask's white-to-black as alpha: clear at the top and bottom edges, whole between, over the same 24 px
     const grad = g.createLinearGradient(0, 0, 0, fh);
     grad.addColorStop(0, 'rgba(0,0,0,0)'); grad.addColorStop(24 / fh, 'rgba(0,0,0,1)'); grad.addColorStop(1 - 24 / fh, 'rgba(0,0,0,1)'); grad.addColorStop(1, 'rgba(0,0,0,0)');
     g.fillStyle = grad; g.fillRect(0, 0, fw, fh);
-    for (const r of m.holes) g.clearRect(r.left, r.top, Math.max(0, r.right - r.left), Math.max(0, r.bottom - r.top));
-    let url: string | null = null, gone = false;
-    c.toBlob((b) => { if (!b || gone) return; url = URL.createObjectURL(b); setFlashMask(url); }, 'image/png');
-    return () => { gone = true; if (url) URL.revokeObjectURL(url); };
+    // the soft patch: her writing column, rounded and blurred, taken out of the mask (a hole whose edge fades over about two blurs)
+    if (m.patch) {
+      const q = m.patch;
+      g.save(); g.globalCompositeOperation = 'destination-out'; g.filter = `blur(${PATCH_BLUR}px)`; g.fillStyle = '#000';
+      g.beginPath(); g.roundRect(q.left, q.top, Math.max(0, q.right - q.left), Math.max(0, q.bottom - q.top), PATCH_RADIUS); g.fill(); g.restore();
+    }
+    for (const r of maskHoles) g.clearRect(r.left, r.top, Math.max(0, r.right - r.left), Math.max(0, r.bottom - r.top));
+    let gone = false;
+    c.toBlob((b) => {
+      if (!b || gone) return;
+      const url = URL.createObjectURL(b), was = maskUrl.current;
+      maskUrl.current = url; setFlashMask(url);
+      if (was) window.setTimeout(() => URL.revokeObjectURL(was), 1500);   // the old bitmap stays on until the new one is wearing: a menu opening never leaves the field unmasked
+    }, 'image/png');
+    return () => { gone = true; };
   }, [maskKey]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   // D4 (Fable, Dec 6, condition 1): THE REDRAW NEVER RIDES HER KEY. The denser drawing is redrawn at every word, so what the vines show catches up to the words two frames after the
@@ -331,7 +356,10 @@ export function RhizomeField({ text, seedKey, paperRef, goalOverride }: {
   // ARBOR v2 mockup r19 (spec draft 35 §18.1 F; Fable: Arbor's own presentation behind this seam): under the flag the same plan, the same k and
   // the same kept laps are drawn as filled, tapered vines (src/arbor2/vines.tsx). Off the flag (lifeOn false) nothing below changes.
   const vines = lifeOn && !!m && !!roomStable;
-  const clipD = m ? groundClipPath(w, h, m.holes) : '';
+  // D4: the vines wear the soft patch's bitmap as their mask (the page's hard hole is gone from the clip); until the bitmap is made they stay hidden, so nothing shows the hard edge
+  const soft = vines && !!m?.patch && !!flashMask;
+  const softWait = vines && !!m?.patch && !flashMask;
+  const clipD = m ? groundClipPath(w, h, soft || softWait ? m.hard : m.holes) : '';
 
   // ARBOR v2 mockup r20: the flash as a brass copy of the vines in its own layer (styles/arbor-v2.css: opacity only, composited) - the field
   // itself never changes while it flashes, so typing in the flash costs what typing at rest does
@@ -361,7 +389,9 @@ export function RhizomeField({ text, seedKey, paperRef, goalOverride }: {
       data-vines={vines ? 'true' : undefined}
       viewBox={w > 0 ? `0 0 ${w} ${h}` : undefined}
       preserveAspectRatio="none"
-      style={{ pointerEvents: 'none', clipPath: clipD ? `path(evenodd, "${clipD}")` : undefined }}
+      style={{ pointerEvents: 'none', clipPath: clipD ? `path(evenodd, "${clipD}")` : undefined,
+        ...(soft ? { maskImage: `url("${flashMask}")`, WebkitMaskImage: `url("${flashMask}")`, maskSize: '100% 100%', WebkitMaskSize: '100% 100%', maskRepeat: 'no-repeat', WebkitMaskRepeat: 'no-repeat', maskMode: 'alpha' } : {}) }}
+      data-soft={soft ? 'true' : undefined}
     >
       {m && (
         <>
@@ -383,7 +413,7 @@ export function RhizomeField({ text, seedKey, paperRef, goalOverride }: {
           </mask>
         </>
       )}
-      <g clipPath={m ? 'url(#wz-rhizome-ground)' : undefined} mask={m ? 'url(#wz-rhizome-mask)' : undefined}>
+      <g clipPath={m ? 'url(#wz-rhizome-ground)' : undefined} mask={m && !soft ? 'url(#wz-rhizome-mask)' : undefined} style={softWait ? { visibility: 'hidden' } : undefined}>
         {vines ? <ArborVines plan={plan} past={pastPlans} geo={CANON} room={roomStable!} p={vineP} fromTip={shownVisit > 0} branches={branches} /> : (<>
         {pastPaths.length > 0 && (
           <g className="wz-rhizome-past">
