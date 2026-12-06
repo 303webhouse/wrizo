@@ -76,7 +76,7 @@ const PATCH_EXTRA = ['.wz-intake-line', '.wz-intake-sub', '.wz-intake-count', '.
 const EXTRA_PAD = 16, EXTRA_BLUR = 9, EXTRA_RADIUS = 18;
 interface Measured { geo: GrowthGeometry; holes: Rect[]; hard: Rect[]; patch: Rect | null; extra: Rect[]; root: { x: number; y: number } }
 
-function measure(svg: SVGSVGElement, paper: HTMLElement): Measured | null {
+function measure(svg: SVGSVGElement, paper: HTMLElement, prev: Measured | null = null): Measured | null {
   const stage = svg.getBoundingClientRect();
   const p = paper.getBoundingClientRect();
   if (stage.width <= 0 || stage.height <= 0 || p.width <= 0) return null;
@@ -98,8 +98,13 @@ function measure(svg: SVGSVGElement, paper: HTMLElement): Measured | null {
     }
     ed = new DOMRect(l, t, Math.max(0, r - l), Math.max(0, b - t));
   }
+  // the edges step outward and, once set, stay while they still hold her lines without standing a step and a bit clear of them (an edge hovering on a step never flaps)
+  const stepEdge = (raw: number, was: number | undefined, up: boolean): number => {
+    if (was !== undefined && (up ? was <= raw && raw - was < PATCH_STEP + 24 : was >= raw && was - raw < PATCH_STEP + 24)) return was;
+    return (up ? Math.floor(raw / PATCH_STEP) : Math.ceil(raw / PATCH_STEP)) * PATCH_STEP;
+  };
   const patch: Rect | null = ed && ed.width >= 40 && ed.height >= 20
-    ? { left: ed.left - stage.left - PATCH_PAD, top: Math.floor((ed.top - stage.top - PATCH_PAD) / PATCH_STEP) * PATCH_STEP, right: ed.right - stage.left + PATCH_PAD, bottom: Math.ceil((ed.bottom - stage.top + PATCH_PAD) / PATCH_STEP) * PATCH_STEP } : null;
+    ? { left: ed.left - stage.left - PATCH_PAD, top: stepEdge(ed.top - stage.top - PATCH_PAD, prev?.patch?.top, true), right: ed.right - stage.left + PATCH_PAD, bottom: stepEdge(ed.bottom - stage.top + PATCH_PAD, prev?.patch?.bottom, false) } : null;
   const extra: Rect[] = [];
   for (const sel of PATCH_EXTRA) {
     for (const el of liveQueryAll(sel)) {
@@ -198,6 +203,7 @@ export function RhizomeField({ text, seedKey, paperRef, goalOverride }: {
 
   const svgRef = useRef<SVGSVGElement>(null);
   const [m, setM] = useState<Measured | null>(null);
+  const mRef = useRef<Measured | null>(null); mRef.current = m;   // the last measure, for the patch's edges to step from
   const [flashLap, setFlashLap] = useState<number | null>(null); // while set, the finished lap is shown whole, in brass
   const [flashFading, setFlashFading] = useState(false);           // the hold is over: the brass lap is fading out
   const flashTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -206,7 +212,7 @@ export function RhizomeField({ text, seedKey, paperRef, goalOverride }: {
   const sync = useCallback(() => {
     const svg = svgRef.current, paper = paperRef.current;
     if (!svg || !paper) return;
-    const next = measure(svg, paper);
+    const next = measure(svg, paper, mRef.current);
     if (!next) return;
     setM(prev => (prev && geometryKey(prev.geo) === geometryKey(next.geo) && sameRects(prev.holes, next.holes) && sameRects(prev.patch ? [prev.patch] : [], next.patch ? [next.patch] : []) && sameRects(prev.extra, next.extra) ? prev : next));
   }, [paperRef]);
@@ -229,12 +235,13 @@ export function RhizomeField({ text, seedKey, paperRef, goalOverride }: {
     let later = 0;
     const onInput = () => { clearTimeout(later); later = window.setTimeout(schedule, 220); };
     document.addEventListener('input', onInput, true);
+    document.addEventListener('transitionend', onInput, true);   // the intake slides her lines up for about a second: the column is read again where it comes to rest
     const settle = setTimeout(() => {
       const e2 = paper.querySelector('.forward-only-editor'); if (e2) ro?.observe(e2);
       for (const sel of PATCH_EXTRA) for (const el of liveQueryAll(sel)) ro?.observe(el);
       schedule();
     }, 600);
-    return () => { if (raf) cancelAnimationFrame(raf); clearTimeout(settle); clearTimeout(later); document.removeEventListener('input', onInput, true); ro?.disconnect(); mo.disconnect(); };
+    return () => { if (raf) cancelAnimationFrame(raf); clearTimeout(settle); clearTimeout(later); document.removeEventListener('input', onInput, true); document.removeEventListener('transitionend', onInput, true); ro?.disconnect(); mo.disconnect(); };
   }, [active, paperRef, sync, seedKey]);
 
   // Crossing the goal: hold the finished lap whole and brass for FLASH_MS, then fade that plant out. The seed root
