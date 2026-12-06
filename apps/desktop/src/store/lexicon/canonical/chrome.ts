@@ -352,11 +352,6 @@ export const CANONICAL_CHROME = {
   intakeUnlocked: 'Unlocked the Machina theme',
   intakeKept: 'Your first 100 words are done, and kept.',
   intakePick: 'Pick Your Theme ›',
-  // THE INTAKE'S THEME TILES (components/IntakeTiles.tsx; the Wrizors' tiles, Nick's notes, Dec 6): {name} is the theme's name; Flux's count is chooserFluxAt
-  intakeTileStart: 'Start in {name} ›',
-  intakeTileFresh: 'Just unlocked',
-  intakeTileNomadAt: 'At 5,000 words',
-  intakeTileFugueAt: 'At 20,000 words',
   // THE REORG'S RAIL - read only under ?reorg=1 in Machina (src/reorg/); the group words are shown in capitals by CSS. {n} is a count, {name} a Project's name
   reorgUnfiled: 'Unfiled',
   reorgAllProjects: 'All projects',

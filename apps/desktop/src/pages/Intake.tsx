@@ -10,7 +10,7 @@ import { FIRST_RUN_WORD_TARGET } from './pageEditor/useFirstRunGate';
 import { wearTheme } from '../store/theme';
 import { clearIntake, readIntake, writeIntake, type IntakeRecord } from '../store/deviceWords';
 import { wordCount } from '../store/wordCount';
-import { IntakeTiles } from '../components/IntakeTiles';
+import { ThemeTiles } from '../components/ThemeTiles';
 import { setFirstRunGateActive } from '../store/firstRunGateActive';
 import { useDeskLexicon } from '../store/deskLexicon';
 import type { WritingGoal } from '../store/writingGoal';
@@ -49,8 +49,10 @@ function IntakeScreen({ kept, onFresh }: { kept: IntakeRecord | null; onFresh: (
   const fullRef = useRef(startsFull);
   const [full, setFull] = useState(startsFull);
   const [notice, setNotice] = useState(false);
-  const [tiles, setTiles] = useState(false);   // "Pick Your Theme ›" was pressed: the five tiles stand in the notice's place
+  const [tiles, setTiles] = useState(false);   // "Pick Your Theme ›" was pressed: the five tiles take the whole window (a layer over the stopped Page, which stays mounted behind it)
   const pickRef = useRef<HTMLButtonElement>(null);
+  const hostRef = useRef<HTMLDivElement>(null);
+  const layerRef = useRef<HTMLDivElement>(null);
   // Arbor or Machina: the pick is kept on the intake's record (it is worn at the claim, deviceWords.ts), and the account box follows
   const choose = (theme: 'plateau' | 'machina') => { if (!dropped.current && latest.current.trim()) writeIntake({ text: latest.current, theme }); navigate('/', { replace: true, state: { intakeAccount: true } }); };
   const gate = useMemo<ForwardGate>(() => ({
@@ -73,6 +75,17 @@ function IntakeScreen({ kept, onFresh }: { kept: IntakeRecord | null; onFresh: (
     const id = window.setTimeout(() => pickRef.current?.focus(), BUTTON_AT_MS);
     return () => window.clearTimeout(id);
   }, [notice]);
+
+  // the tiles' step: the stopped Page behind the layer is out of the keyboard's and a screen reader's reach (inert), her words kept as they are; the first open tile takes the keyboard 700 ms after the row appears,
+  // so a key still held from her last word cannot press it
+  useEffect(() => {
+    if (!tiles) return undefined;
+    const host = hostRef.current;
+    const behind = host ? Array.from(host.children).filter((c) => c !== layerRef.current) : [];
+    behind.forEach((c) => { c.setAttribute('inert', ''); c.setAttribute('aria-hidden', 'true'); });
+    const id = window.setTimeout(() => layerRef.current?.querySelector<HTMLButtonElement>('.wz-tile[data-open="true"]')?.focus(), 700);
+    return () => { window.clearTimeout(id); behind.forEach((c) => { c.removeAttribute('inert'); c.removeAttribute('aria-hidden'); }); };
+  }, [tiles]);
 
   // kept a moment after the last key; at once at the stop; and on the way out (Esc, the X, the tab closing)
   useEffect(() => {
@@ -105,7 +118,7 @@ function IntakeScreen({ kept, onFresh }: { kept: IntakeRecord | null; onFresh: (
   }, [navigate]);
 
   return (
-    <div className="desk-frame-host wz-intake">
+    <div className="desk-frame-host wz-intake" ref={hostRef}>
       <div className="wz-intake-head">
         <p className="wz-intake-line">{t('intakeLine')}</p>
         <p className="wz-intake-sub">{t('intakeSub')}</p>
@@ -118,12 +131,12 @@ function IntakeScreen({ kept, onFresh }: { kept: IntakeRecord | null; onFresh: (
           )}
         </ModeStage>
       </DeskFrame>
-      {notice && tiles && <div className="wz-intake-tiles-sheet"><IntakeTiles onPick={choose} /></div>}
+      {notice && tiles && <div className="wz-intake-tiles-layer" ref={layerRef}><ThemeTiles onPick={choose} justUnlocked="machina" /></div>}
       {notice && !tiles && (
         <div className="wz-intake-notice" role="status">
           <p className="wz-intake-notice-title">{t('intakeUnlocked')}</p>
           <p className="wz-intake-notice-line">{t('intakeKept')}</p>
-          {/* the five theme tiles stand between this button and the account box (Nick's tiles, Dec 6: components/IntakeTiles.tsx) */}
+          {/* the five theme tiles stand between this button and the account box (Nick's tiles, Dec 6: components/ThemeTiles.tsx, placed by this page) */}
           <button type="button" className="wz-intake-pick" ref={pickRef} onClick={() => { keepNow(); setTiles(true); }}>{t('intakePick')}</button>
         </div>
       )}
