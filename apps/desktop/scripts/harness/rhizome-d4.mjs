@@ -40,7 +40,7 @@ const READ = `(() => {
     opacity: +cs.opacity, soft: f.getAttribute('data-soft'), patch: f.getAttribute('data-patch'), mains: heads.filter((x) => x.lv === 0), branches: heads.filter((x) => x.lv === 1), twigs: heads.filter((x) => x.lv === 2),
     nPaths: paths.length, sig: h, room: document.documentElement.getAttribute('data-arbor2-room'), theme: document.documentElement.getAttribute('data-theme'),
     writing: document.documentElement.getAttribute('data-wz-writing'),
-    seen: { words: (ed.textContent || '').trim().split(/\s+/).filter(Boolean).length, active: document.activeElement ? String(document.activeElement.className).slice(0, 40) : null, splash: !!document.querySelector('.wz-splash'), url: location.search, vinesAttr: f.getAttribute('data-vines'), goalFrac: f.getAttribute('data-goal-frac'), segs: f.getAttribute('data-segments') },
+    seen: { words: (ed.textContent || '').trim().split(/\\s+/).filter(Boolean).length, active: document.activeElement ? String(document.activeElement.className).slice(0, 40) : null, splash: !!document.querySelector('.wz-splash'), url: location.search, vinesAttr: f.getAttribute('data-vines'), goalFrac: f.getAttribute('data-goal-frac'), segs: f.getAttribute('data-segments') },
     stroke: getComputedStyle(f).getPropertyValue('--arbor2-vine').trim() || null,
     pageHole: !!pr && holes.some((x) => x.l <= pr.left - fr.left + 1 && x.t <= pr.top - fr.top + 1 && x.r >= pr.right - fr.left - 1 && x.b >= Math.min(pr.bottom - fr.top, fr.height) - 1),
     evenodd: clip.includes('evenodd'), holes: holes.length, ink: getComputedStyle(ed).color
@@ -79,6 +79,7 @@ await withHarness(async (app) => {
     const tag = `${place} ${n}w ${room}`;
     try {
       if (place === 'intake') {
+        await app.goto('/');   // the intake keeps her words as the page unloads: leave it first, then clear, or the last case's words come back
         await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','5'); history.replaceState(null, '', '/?intake=1&arbor2room=${room}#/intake'); null`);
         await app.reload(); await soft("!document.querySelector('.wz-splash')", 25000); await soft("!!document.querySelector('.wz-intake .forward-only-editor')", 25000); await sleep(1200);
         await ev("document.querySelector('.wz-intake .forward-only-editor').focus(); null"); await app.cdp('Input.insertText', { text: words(n) }); await sleep(1500);
