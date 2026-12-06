@@ -8,6 +8,7 @@
 //   H5  the notice appears about 1.2 s after it: its three lines; the button does not hold the keyboard when it appears, and does about 1.5 s later
 //   H6  dictation that passes word 100 is cut at word 100: nothing after it lands
 //   H7  nothing of hers is saved
+//   H8  the stop's brass pulse and notice pass the flash guard (scripts/lib/flash-guard.mjs), by night and by day; H8c the guard itself catches a screen that blinks
 //
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/intake-halt.mjs
 process.env.WS_REORG = '1';
@@ -15,6 +16,7 @@ process.env.WS_ARBOR2 = 'default';
 process.env.WS_MACHINA2 = 'default';
 process.env.WS_FLUX3 = 'default';
 const { withHarness } = await import('../runtime-verify.mjs');
+const { flashGuard } = await import('../lib/flash-guard.mjs');
 
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
@@ -57,8 +59,8 @@ await withHarness(async (app) => {
   };
   const pasteKey = () => press(CMD('v', 'KeyV', 86, 'paste'));
   const pasteEvent = () => ev(`(() => { const ed = document.querySelector('${ED}'); if (!ed) return false; const dt = new DataTransfer(); dt.setData('text/plain', window.__cp || 'copied'); ed.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: dt })); return true; })()`);
-  const open = async () => {
-    await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','5'); history.replaceState(null, '', '/?intake=1&arbor2room=day#/intake'); null");
+  const open = async (room = 'day') => {
+    await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','5'); history.replaceState(null, '', '/?intake=1&arbor2room=" + room + "#/intake'); null");
     await app.reload();
     await soft("!document.querySelector('.wz-splash')", 25000);
     await soft(`!!document.querySelector('${ED}')`, 25000);
@@ -132,6 +134,19 @@ await withHarness(async (app) => {
   await sleep(700);
   const h6b = await ev(STATE);
   ok('H6 dictation that passes word 100 is cut at word 100: nothing after it lands, then or later', h6.text === `${words(98)} nine ten ` && h6b.text === h6.text && h6b.struck === 0 && h6.count === '100 of 100 words', { tail: h6.text?.slice(-40), later: h6b.text?.slice(-40), count: h6.count });
+
+  for (const room of ['night', 'day']) {
+    await open(room);
+    await app.typeKeys(`${words(99)} river`);
+    await sleep(1500);
+    const g = await flashGuard(app, { ms: 3200, during: () => app.typeKeys('.') });
+    const there = await ev(STATE);
+    ok(`H8 (${room}) the stop passes the flash guard: at most 3 turns of the light in any second (worst ${g.worst}, ${g.rate} pictures a second)`, g.pass && !!there.notice, { ...g, notice: !!there.notice });
+  }
+  await ev("(() => { const d = document.createElement('div'); d.id = 'fix-blink'; d.style.cssText = 'position:fixed;inset:0;z-index:2147483647;pointer-events:none;background:#000'; document.body.appendChild(d); let on = false; window.__blink = setInterval(() => { on = !on; d.style.background = on ? '#fff' : '#000'; }, 110); return true; })()");
+  const blink = await flashGuard(app, { ms: 2600 });
+  await ev("clearInterval(window.__blink); document.getElementById('fix-blink')?.remove(); null");
+  ok('H8c the guard catches a blinking screen', blink.pass === false && blink.worst > 3, blink);
 
   const end = await ev(SAVED);
   ok('H7 nothing of hers is saved: no Page, no goal, no theme', !!h6.text && end.pages === 0 && end.goal === null && end.theme === null && start.pages === 0, { start, end });
