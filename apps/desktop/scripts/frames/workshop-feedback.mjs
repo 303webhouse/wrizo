@@ -11,7 +11,7 @@ const press = async (app, selector, wait = 900) => {
 
 async function shot(app, ctx, noAi) {
   const id = noAi ? 'wsn' : 'wsl';
-  await app.evalJs(`localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','5'); (() => { const k = 'wrizo-reorg-prefs'; const v = JSON.parse(localStorage.getItem(k) || '{}'); v.noAi = { on: ${noAi} }; localStorage.setItem(k, JSON.stringify(v)); })(); history.replaceState(null, '', '/?reorg=1&workshop=1&arbor2room=day#/'); null`);
+  await app.evalJs(`localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','5'); (() => { const k = 'wrizo-reorg-prefs'; const v = JSON.parse(localStorage.getItem(k) || '{}'); v.noAi = { on: ${noAi}, at: new Date().toISOString() }; localStorage.setItem(k, JSON.stringify(v)); })(); history.replaceState(null, '', '/?reorg=1&workshop=1&arbor2room=day#/'); null`);
   await app.reload();
   await app.waitFor("typeof window.wrizoCreateProject === 'function' && !document.querySelector('.wz-splash')", { label: 'the Desk', timeout: 20000 });
   await sleep(800);
