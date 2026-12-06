@@ -1,0 +1,21 @@
+﻿time: 2026-12-06 03:46:05 UTC
+branch: train-l55-1
+head: a33b24046
+origin: a33b24046
+tracked changes: 0
+box grant: NO GRANT on the box (C:\Users\nickh\.wrizo\box-turn.json)
+healthz before: {"ok":true,"build":"index-Df75ZDdl"}
+bundle built: index-BMh0emnO.js live: index-Df75ZDdl.js
+--- deployments before
+Recent Deployments
+  e22d620b-12a7-4143-b5bb-78108ab8358f | SUCCESS | 2026-12-05 17:09:15 -07:00
+  148d5858-4672-40ee-bb56-c0847ece14d3 | REMOVED | 2026-12-05 15:43:32 -07:00
+  9d449b4a-5c13-4623-aeba-c6ce28b5679d | REMOVED | 2026-12-05 13:39:02 -07:00
+--- smoke before
+ok   POST /auth/login  -> 200 (expected 200)
+ok   GET  /auth/me  -> 200 (expected 200)
+ok   POST /api/sync (pull only)  -> 200 (expected 200)
+ok   POST /auth/logout  -> 204 (expected 204)
+ok   GET  /auth/me (after logout, jar)  -> 401 (expected 401)
+ok   GET  /auth/me (pre-logout cookie replayed)  -> 401 (expected 401)
+SMOKE: PASS (6/6)
