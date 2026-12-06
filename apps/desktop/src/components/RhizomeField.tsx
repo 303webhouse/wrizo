@@ -395,6 +395,7 @@ export function RhizomeField({ text, seedKey, paperRef, goalOverride }: {
       style={{ pointerEvents: 'none', clipPath: clipD ? `path(evenodd, "${clipD}")` : undefined,
         ...(soft ? { maskImage: `url("${flashMask}")`, WebkitMaskImage: `url("${flashMask}")`, maskSize: '100% 100%', WebkitMaskSize: '100% 100%', maskRepeat: 'no-repeat', WebkitMaskRepeat: 'no-repeat', maskMode: 'alpha' } : {}) }}
       data-soft={soft ? 'true' : undefined}
+      data-patch={soft && m?.patch ? [m.patch.left, m.patch.top, m.patch.right, m.patch.bottom].map((v) => Math.round(v)).join(',') : undefined}
     >
       {m && (
         <>
