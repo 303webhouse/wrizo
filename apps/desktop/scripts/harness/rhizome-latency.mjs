@@ -76,6 +76,7 @@ const swapKeyOk = (b) => !(b.day && b.ms.length) || b.ms[0] <= SWAP_KEY_MAX_MS; 
 const otherKeysOk = (b, noiseMs) => b.ms.every((v, i) => (i === 0 && b.day) || v <= noiseMs);   // every other key (and, off the day room, the first too): the normal bar
 const burstOk = (b, noiseMs) => swapKeyOk(b) && otherKeysOk(b, noiseMs);
 const swapless = (b, field) => b[field].filter((v, i) => !(i === 0 && b.day) && v !== null);   // a burst's samples for the controls: the day swap key left out
+const barControlQuiet = () => true;   // stub
 // THE FADE'S REFERENCE SHIFT (coarse-C stabilising, Nov 5/6, Fable: "judge C against the same-turn main control, not the fixed +5 slack"). The fade is NOT free on this box: its keys land a median
 // ~9 ms (4.8..11.2) behind the fast control's, p95 ~17.5 (11.5..27.5) and its main-thread cost ~2.8 ms (1.4..5.6) above it - the same on 8aae0c76, 6ea4007f and 8d56e13e (20 runs, three trees,
 // interleaved: a box state, not a commit; the first 29 runs of ticket 150 had it at -1.6..+1.8). A budget of +5 over the control sat INSIDE that, so C and C2 flapped. They are now held to the
@@ -140,6 +141,10 @@ ok('P5 FULL_COVER is gone from the growth module (it was kept "for the old fill-
   const lc = { clean: otherKeysOk(long(true, { 0: 65 }), 50), k2: otherKeysOk(long(true, { 0: 65, 1: 51 }), 50), k200: otherKeysOk(long(true, { 199: 51 }), 50), last: otherKeysOk(long(true, { [LONG_KEYS - 1]: 51 }), 50), at50: otherKeysOk(long(true, { 199: 50 }), 50), offFirst: otherKeysOk(long(false, { 0: 51 }), 50), walk: otherKeysOk(long(true, { 9: 57.5, 18: 63.2, 109: 51.5 }), 50) };
   ok(`P11 A+L's rule on ${LONG_KEYS}-key bursts: a clean day burst passes (its 65 ms swap key aside); one key over 50 ms anywhere after the first is red (key 2, key 200, the last); 50 passes; off the day room the first key is held too; the walk's own burst (57.5 / 63.2 / 51.5 ms) is red`,
     lc.clean && !lc.k2 && !lc.k200 && !lc.last && lc.at50 && !lc.offFirst && !lc.walk, JSON.stringify(lc));
+  // P12 - the void rule for the bar's own controls (Fable, Dec 5, 6:36 pm): the four hosted runs' controls, median and p95 of work + frame
+  const bq = { quiet: [[4.4, 28.5], [4.9, 28.1], [3.2, 23.3], [3.5, 37.7], [4.3, 20.5], [10, 45]].map(([median, p95]) => barControlQuiet({ n: 100, median, p95 })), loose: [[13.5, 76], [10.1, 28], [4.4, 45.1]].map(([median, p95]) => barControlQuiet({ n: 100, median, p95 })), empty: barControlQuiet({ n: 0, median: null, p95: null }) };
+  ok('P12 a bar control (work + frame) is quiet at a median of 10 ms or less and a p95 of 45 ms or less; the loose run seen (13.5 / 76) and either limit passed alone are void, and so is an empty one',
+    bq.quiet.every(Boolean) && !bq.loose.some(Boolean) && !bq.empty, JSON.stringify(bq));
 }
 
 // ---- PART 2 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
