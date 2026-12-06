@@ -339,6 +339,9 @@ export function RhizomeField({ text, seedKey, paperRef, goalOverride }: {
   useEffect(() => () => { if (maskUrl.current) URL.revokeObjectURL(maskUrl.current); }, []);
   useEffect(() => {
     if (!maskKey || !m) return undefined;
+    // D4 (Fable 7:45 am): the bitmap is rebuilt (a window-sized canvas, a blur, a PNG) when her visible column changes size, which is at the key that wraps a line:
+    // the rebuild waits for the frames after that key has painted (the old bitmap stays on meanwhile); only the first one is made at once
+    const build = (): (() => void) | undefined => {
     const k = window.devicePixelRatio || 1, c = document.createElement('canvas');
     c.width = Math.max(1, Math.round(fw * k)); c.height = Math.max(1, Math.round(fh * k));
     const g = c.getContext('2d'); if (!g) return undefined;
@@ -366,6 +369,11 @@ export function RhizomeField({ text, seedKey, paperRef, goalOverride }: {
       if (was) window.setTimeout(() => URL.revokeObjectURL(was), 1500);   // the old bitmap stays on until the new one is wearing: a menu opening never leaves the field unmasked
     }, 'image/png');
     return () => { gone = true; };
+    };
+    if (!maskUrl.current) return build();
+    let a = 0, b = 0, inner: (() => void) | undefined;
+    a = requestAnimationFrame(() => { b = requestAnimationFrame(() => { inner = build(); }); });
+    return () => { cancelAnimationFrame(a); cancelAnimationFrame(b); inner?.(); };
   }, [maskKey]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   // D4 (Fable, Dec 6, condition 1): THE REDRAW NEVER RIDES HER KEY. The denser drawing is redrawn at every word, so what the vines show catches up to the words two frames after the

@@ -161,13 +161,18 @@ await withHarness(async (app) => {
       // letter's own frame (before it paints) and then every frame after
       if (n === 60) {
         await ev(`(() => { const f = document.querySelector('.wz-rhizome-field'); const sig = () => { let h = 0; for (const p of f.querySelectorAll('path.arbor2-vine')) { const d = p.getAttribute('d') || ''; for (let i = 0; i < d.length; i++) h = (h * 31 + d.charCodeAt(i)) | 0; } return h; };
-          const e = document.querySelector('.forward-only-editor'); const R = (window.__r1 = { a: sig(), key: null, frame: null, later: [], t0: 0 });
-          e.addEventListener('beforeinput', () => { R.key = sig(); R.t0 = performance.now(); requestAnimationFrame(() => { R.frame = sig(); const tick = (k) => { R.later.push(sig()); if (k < 90) requestAnimationFrame(() => tick(k + 1)); }; tick(0); }); }, { once: true, capture: true });
+          const e = document.querySelector('.forward-only-editor'); const mk = () => f.getAttribute('data-patch') + '|' + (f.style.maskImage || f.style.webkitMaskImage || ''); const R = (window.__r1 = { a: sig(), key: null, frame: null, later: [], t0: 0, ma: mk(), mkey: null, mframe: null, mlater: [] });
+          e.addEventListener('beforeinput', () => { R.key = sig(); R.mkey = mk(); R.t0 = performance.now(); requestAnimationFrame(() => { R.frame = sig(); R.mframe = mk(); const tick = (k) => { R.later.push(sig()); R.mlater.push(mk()); if (k < 90) requestAnimationFrame(() => tick(k + 1)); }; tick(0); }); }, { once: true, capture: true });
+          const ot = HTMLCanvasElement.prototype.toBlob; window.__blobs = []; HTMLCanvasElement.prototype.toBlob = function (...x) { window.__blobs.push(R.key === null ? 'before' : (R.frame === null ? 'key' : 'later')); return ot.apply(this, x); };
           e.focus(); const rg = document.createRange(); rg.selectNodeContents(e); rg.collapse(false); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(rg); return null; })()`);
-        await app.cdp('Input.insertText', { text: ' mist' });
+        await app.cdp('Input.insertText', { text: ' ' + 'mistmist'.repeat(40) });   // one long word: the line wraps, so her column grows by lines
         await sleep(2500);
         const r = await ev('window.__r1');
         const first = r.later.findIndex((v) => v !== r.a);
+        const blobs = await ev('window.__blobs');
+        const inKey = blobs.filter((v) => v === 'key').length, later = blobs.filter((v) => v === 'later').length;
+        ok(`R2 ${tag}: the mask rebuild never rides the key - her line wrapped (the column grew), no bitmap was made in the letter's own task or frame, and one was made after it`,
+          inKey === 0 && later >= 1, J({ blobs }));
         // G3: one drawing that only grows - the words go on to 99, and every stem drawn at 60 is still there, the same stem from the same point at the same length, no shorter
         await app.cdp('Input.insertText', { text: ' ' + words(38) });
         await sleep(4500);
