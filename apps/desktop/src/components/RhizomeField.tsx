@@ -225,8 +225,16 @@ export function RhizomeField({ text, seedKey, paperRef, goalOverride }: {
     for (const sel of PATCH_EXTRA) for (const el of liveQueryAll(sel)) ro?.observe(el);   // ... and the first-run screen's own words
     const mo = new MutationObserver(schedule);
     mo.observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['class', 'style', 'data-open', 'hidden', 'aria-expanded', 'data-writing'] });
-    const settle = setTimeout(schedule, 600);
-    return () => { if (raf) cancelAnimationFrame(raf); clearTimeout(settle); ro?.disconnect(); mo.disconnect(); };
+    // a pause in her typing re-reads the column (the patch never waits on a size change alone), and the late-mounted words are watched too
+    let later = 0;
+    const onInput = () => { clearTimeout(later); later = window.setTimeout(schedule, 220); };
+    document.addEventListener('input', onInput, true);
+    const settle = setTimeout(() => {
+      const e2 = paper.querySelector('.forward-only-editor'); if (e2) ro?.observe(e2);
+      for (const sel of PATCH_EXTRA) for (const el of liveQueryAll(sel)) ro?.observe(el);
+      schedule();
+    }, 600);
+    return () => { if (raf) cancelAnimationFrame(raf); clearTimeout(settle); clearTimeout(later); document.removeEventListener('input', onInput, true); ro?.disconnect(); mo.disconnect(); };
   }, [active, paperRef, sync, seedKey]);
 
   // Crossing the goal: hold the finished lap whole and brass for FLASH_MS, then fade that plant out. The seed root
