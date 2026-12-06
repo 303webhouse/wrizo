@@ -78,17 +78,26 @@ await withHarness(async (app) => {
     const p = await S();
     // PARKED 2026-12-03 (FIX D10, Fable Dec 2 12:56 pm: Flux for one sitting adds its row under the themes; Fable's Dec 3 8:55 am words). The line as it stood here, verbatim; successor below:
     // ok(`${t.name} T1: from the top - the themes, the page and room rows, Distraction Free, Customize ${t.name}, closed`, J(p.kids) === J(['themes', 'page', 'df', 'customize']) && p.fold === 'false' && p.foldWord === `Customize ${t.name}` && p.rows.length === 0, { kids: p.kids, fold: p.fold, word: p.foldWord });
-    const sitting = t.id !== 'flux';   // on a fresh device the one-sitting row shows in every theme but Flux itself
-    const order = ['themes', ...(sitting ? ['sitting'] : []), 'page', 'df', 'customize'];
+    // PARKED, NOT DELETED (FIX, Dec 5; Nick: no one-sitting Flux trial: its row is gone from Themes). The lines as they stood, verbatim, then the successor and its mutant.
+    //>    const sitting = t.id !== 'flux';   // on a fresh device the one-sitting row shows in every theme but Flux itself
+    //>    const order = ['themes', ...(sitting ? ['sitting'] : []), 'page', 'df', 'customize'];
+    //>    const inOrder = (kids) => J(kids) === J(order);
+    //>    ok(`${t.name} T1 [one-sitting successor]: from the top - the themes, ${sitting ? "Flux's one-sitting row, " : ''}the page and room rows, Distraction Free, Customize ${t.name}, closed`, inOrder(p.kids) && p.fold === 'false' && p.foldWord === `Customize ${t.name}` && p.rows.length === 0, { kids: p.kids, fold: p.fold, word: p.foldWord });
+    //>    if (sitting) {
+    //>      // MUTANT: the one-sitting row put last instead; that order must be refused. The row is then put back where it was.
+    //>      const moved = await ev(`(() => { const P = document.querySelector('${PANEL}:not(.wz-chooser)'); const row = P?.querySelector(':scope > .wz-flux-sitting'); if (!row) return false; window.__tpNext = row.nextSibling; P.appendChild(row); return true; })()`);
+    //>      const bad = await S();
+    //>      await ev(`(() => { const P = document.querySelector('${PANEL}:not(.wz-chooser)'); const row = P?.querySelector(':scope > .wz-flux-sitting'); if (row) P.insertBefore(row, window.__tpNext || null); return true; })()`);
+    //>      ok(`${t.name} T1 mutant: the one-sitting row anywhere else is refused`, moved === true && !inOrder(bad.kids) && inOrder((await S()).kids), bad.kids);
+    //>    }
+    const order = ['themes', 'page', 'df', 'customize'];
     const inOrder = (kids) => J(kids) === J(order);
-    ok(`${t.name} T1 [one-sitting successor]: from the top - the themes, ${sitting ? "Flux's one-sitting row, " : ''}the page and room rows, Distraction Free, Customize ${t.name}, closed`, inOrder(p.kids) && p.fold === 'false' && p.foldWord === `Customize ${t.name}` && p.rows.length === 0, { kids: p.kids, fold: p.fold, word: p.foldWord });
-    if (sitting) {
-      // MUTANT: the one-sitting row put last instead; that order must be refused. The row is then put back where it was.
-      const moved = await ev(`(() => { const P = document.querySelector('${PANEL}:not(.wz-chooser)'); const row = P?.querySelector(':scope > .wz-flux-sitting'); if (!row) return false; window.__tpNext = row.nextSibling; P.appendChild(row); return true; })()`);
-      const bad = await S();
-      await ev(`(() => { const P = document.querySelector('${PANEL}:not(.wz-chooser)'); const row = P?.querySelector(':scope > .wz-flux-sitting'); if (row) P.insertBefore(row, window.__tpNext || null); return true; })()`);
-      ok(`${t.name} T1 mutant: the one-sitting row anywhere else is refused`, moved === true && !inOrder(bad.kids) && inOrder((await S()).kids), bad.kids);
-    }
+    ok(`${t.name} T1 [no-trial successor]: from the top - the themes, the page and room rows, Distraction Free, Customize ${t.name}, closed; no one-sitting row`, inOrder(p.kids) && p.fold === 'false' && p.foldWord === `Customize ${t.name}` && p.rows.length === 0, { kids: p.kids, fold: p.fold, word: p.foldWord, rows: p.rows });
+    // MUTANT: the page and room rows put last instead; that order must be refused. They are then put back where they were.
+    const moved = await ev(`(() => { const P = document.querySelector('${PANEL}:not(.wz-chooser)'); const row = P?.querySelector(':scope > .wz-theme-picker-field'); if (!row) return false; window.__tpNext = row.nextSibling; P.appendChild(row); return true; })()`);
+    const bad = await S();
+    await ev(`(() => { const P = document.querySelector('${PANEL}:not(.wz-chooser)'); const row = P?.querySelector(':scope > .wz-theme-picker-field'); if (row) P.insertBefore(row, window.__tpNext || null); return true; })()`);
+    ok(`${t.name} T1 [no-trial successor] mutant: the page and room rows anywhere else are refused`, moved === true && !inOrder(bad.kids) && inOrder((await S()).kids), bad.kids);
     ok(`${t.name} T2: nothing saved by looking`, p.custom === null, p.custom);
 
     const named = await ev("[document.querySelector('#wz-tc-df')?.textContent ?? null, document.querySelector('.wz-tc-info')?.getAttribute('aria-label') ?? null, document.documentElement.getAttribute('data-theme')]");

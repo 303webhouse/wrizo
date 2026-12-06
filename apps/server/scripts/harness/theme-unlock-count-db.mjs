@@ -103,8 +103,11 @@ try {
   // SUPERSEDED (flourish-v3 brief §4, Nick, Nov 28: Arbor and Machina are open from the start for everyone, so their thresholds are 0). The originals, verbatim:
   // const expectThresholds = { plateau: 100, machina: 100, flux: 1000, nomad: 5000, volant: 20000 };
   // ok('T14: THEME_UNLOCK_THRESHOLDS carries the five locked thresholds', TH && JSON.stringify(TH) === JSON.stringify(expectThresholds), JSON.stringify(TH));
-  const expectThresholds = { plateau: 0, machina: 0, flux: 1000, nomad: 5000, volant: 20000 };
-  ok('T14 [open-from-the-start successor]: THEME_UNLOCK_THRESHOLDS carries the five thresholds, Arbor and Machina at 0', TH && JSON.stringify(TH) === JSON.stringify(expectThresholds), JSON.stringify(TH));
+  // PARKED, NOT DELETED (FIX, Dec 5; Nick: Flux opens at 1,500 words). The old lines, verbatim, then the successor.
+  //>  const expectThresholds = { plateau: 0, machina: 0, flux: 1000, nomad: 5000, volant: 20000 };
+  //>  ok('T14 [open-from-the-start successor]: THEME_UNLOCK_THRESHOLDS carries the five thresholds, Arbor and Machina at 0', TH && JSON.stringify(TH) === JSON.stringify(expectThresholds), JSON.stringify(TH));
+  const expectThresholds = { plateau: 0, machina: 0, flux: 1500, nomad: 5000, volant: 20000 };
+  ok('T14 [flux-1,500 successor]: THEME_UNLOCK_THRESHOLDS carries the five thresholds, Flux at 1,500', TH && JSON.stringify(TH) === JSON.stringify(expectThresholds), JSON.stringify(TH));
 
   // ---- T2 / T3: backfill sums non-purged pages, excludes a purged one -------------------------
   const uT2 = await newUser('t2@example.com');

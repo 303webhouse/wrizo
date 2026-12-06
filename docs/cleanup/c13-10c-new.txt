@@ -1332,7 +1332,8 @@ chooserStart=Start in {name}
 chooserReward=Wrizo rewards writing.
 chooserGate=Your first 100 words open the menus.
 chooserMore=More themes open as you keep going.
-chooserFluxAt=At 1,000 words
+# Dec 5 (FIX; Nick: Flux opens at 1,500 words). The line as it stood: chooserFluxAt=At 1,000 words
+chooserFluxAt=At 1,500 words
 # SCRIPT #16 (Nov 30): the screenplay PDF export
 publishPdfPage=PDF, This Page
 # THE PLAN TAB AND SOURCES (PRESETS-B, Nov 30; Nick's review section 10; reorg/backMenu/SourceList.tsx, BackPlan.tsx)
