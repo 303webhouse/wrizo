@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { DeskFrame } from '../components/DeskFrame';
 import { ModeStage } from '../components/ModeStage';
@@ -80,8 +81,8 @@ function IntakeScreen({ kept, onFresh }: { kept: IntakeRecord | null; onFresh: (
   // so a key still held from her last word cannot press it
   useEffect(() => {
     if (!tiles) return undefined;
-    const host = hostRef.current;
-    const behind = host ? Array.from(host.children).filter((c) => c !== layerRef.current) : [];
+    const host = hostRef.current;   // the layer is drawn into the document body (below), so the whole screen is what stands behind it
+    const behind = host ? [host] : [];
     behind.forEach((c) => { c.setAttribute('inert', ''); c.setAttribute('aria-hidden', 'true'); });
     const id = window.setTimeout(() => layerRef.current?.querySelector<HTMLButtonElement>('.wz-tile[data-open="true"]')?.focus(), 700);
     return () => { window.clearTimeout(id); behind.forEach((c) => { c.removeAttribute('inert'); c.removeAttribute('aria-hidden'); }); };
@@ -131,7 +132,8 @@ function IntakeScreen({ kept, onFresh }: { kept: IntakeRecord | null; onFresh: (
           )}
         </ModeStage>
       </DeskFrame>
-      {notice && tiles && <div className="wz-intake-tiles-layer" ref={layerRef}><ThemeTiles onPick={choose} justUnlocked="machina" /></div>}
+      {/* in the document body: a fixed layer inside the desk frame was boxed by the frame (the first frames, 1366: the row at the foot of the window, not the whole window) */}
+      {notice && tiles && createPortal(<div className="wz-intake-tiles-layer" ref={layerRef}><ThemeTiles onPick={choose} justUnlocked="machina" /></div>, document.body)}
       {notice && !tiles && (
         <div className="wz-intake-notice" role="status">
           <p className="wz-intake-notice-title">{t('intakeUnlocked')}</p>
