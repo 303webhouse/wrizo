@@ -336,10 +336,16 @@ await withHarness(async (app) => {
     await sleep(500);
     const onDoor = await ev(PNG);
     ok('SL-NO-PNG neither the front door nor the page draws Arbor\'s wrizo PNG', live && onPage === 0 && onDoor === 0, { live, onPage, onDoor });
-    const door = await ev("(() => { const d = document.querySelector('[data-flux-door=compose]'); if (!d) return null; d.focus(); const c = d.querySelector('.cmd'), r = d.querySelector('.ring'); return { text: getComputedStyle(c).fill, ring: r.getAttribute('stroke'), focused: document.activeElement === d }; })()");
+    // PARKED, NOT DELETED (FIX, Dec 5; the Flux v6 ending (Fable, Dec 5, 3:07 pm): the doors have no box, so there is no focus ring; the hover colour is on Tab focus only). The old lines, verbatim, then the successor.
+    //>    const door = await ev("(() => { const d = document.querySelector('[data-flux-door=compose]'); if (!d) return null; d.focus(); const c = d.querySelector('.cmd'), r = d.querySelector('.ring'); return { text: getComputedStyle(c).fill, ring: r.getAttribute('stroke'), focused: document.activeElement === d }; })()");
+    //>    await sleep(250);
+    //>    const ringOn = await ev("(() => { const r = document.querySelector('[data-flux-door=compose] .ring'); return r ? Number(getComputedStyle(r).opacity) : null; })()");
+    //>    ok('SL-DOOR [ COMPOSE ]\'s words are not brass, and its focus ring is the choice cyan', !!door && door.focused && !/255,\s*152,\s*0/.test(door.text) && /^#00C2FF$/i.test(door.ring) && ringOn > 0, { door, ringOn });
+    const door = await ev("(() => { const d = document.querySelector('[data-flux-door=compose]'); if (!d) return null; d.focus(); return { text: getComputedStyle(d.querySelector('.cmd')).fill, focused: document.activeElement === d }; })()");
+    await app.key('Tab');
     await sleep(250);
-    const ringOn = await ev("(() => { const r = document.querySelector('[data-flux-door=compose] .ring'); return r ? Number(getComputedStyle(r).opacity) : null; })()");
-    ok('SL-DOOR [ COMPOSE ]\'s words are not brass, and its focus ring is the choice cyan', !!door && door.focused && !/255,\s*152,\s*0/.test(door.text) && /^#00C2FF$/i.test(door.ring) && ringOn > 0, { door, ringOn });
+    const tabbed = await ev("(() => { const d = document.activeElement && document.activeElement.closest && document.activeElement.closest('[data-flux-door=compose]'); return d ? { fill: getComputedStyle(d.querySelector('.cmd')).fill, ring: !!d.querySelector('.ring') } : null; })()");
+    ok('SL-DOOR [successor] [ COMPOSE ]\'s words are not brass, and Tab\'s focus on it is the choice cyan, with no ring', !!door && door.focused && !/255,\s*152,\s*0/.test(door.text) && !!tabbed && tabbed.fill === 'rgb(0, 194, 255)' && !tabbed.ring, { door, tabbed });
     await ev('document.fonts.ready.then(() => true)');
     const fonts = await ev("({ rajdhani: document.fonts.check(\"700 12px 'Rajdhani'\"), chakra: document.fonts.check(\"600 12px 'Chakra Petch'\") })");
     ok('SL-FONTS the chrome\'s two faces, Rajdhani and Chakra Petch, are really loaded on the front door', fonts.rajdhani && fonts.chakra, fonts);

@@ -21,7 +21,6 @@ import { SplashMark } from './SplashMark';
 import { splashSizeFor, arborBoxFor } from './Splash';
 import { ArborFront, takeWantWrite, WANT_WRITE } from '../arbor2/frontLayer';
 import { FLUX3 } from '../flux3/flag';
-import { FX } from '../flux3/fluxMark';
 import { FluxFive, fluxBoxFor, onFluxRun, takeFluxCompose, useFluxRunning } from '../flux3/FluxFive';
 
 // the Threshold, route '/' for every boot: Write is local-first and never needs an account; Open resumes an authed session or reaches sign-in [Arrival §1]
@@ -357,7 +356,7 @@ export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; 
       {!arborFront && !fluxFive && <WrizoMark className="wz-mark show" alt="" />}
 
       {fluxFive && stage === 'doors' ? (
-        <section className="flux5-front" aria-label="Wrizo" style={{ position: 'fixed', inset: 0, zIndex: 3, display: 'flex', alignItems: 'center', justifyContent: 'center', background: FX.out }}>   {/* the room at rest, after the power cut (the splash's veil goes to the same colour at 4.25 s) */}
+        <section className="flux5-front" aria-label="Wrizo" style={{ position: 'fixed', inset: 0, zIndex: 3, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>   {/* the room's colour is flux-v3.css's: the splash's ground until the picture has gone, then darker */}
           {!fluxRunning && (
             <FluxFive mode="door" width={frontBox.width} height={frontBox.height} authed={authState === 'authed'} ready={ready}
               onCompose={() => writeRef.current()} onLogin={() => { setError(''); setStage('signin'); }} onResume={handleOpen} />
