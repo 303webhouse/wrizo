@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useReducer, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { JournalEntry } from '../types';
 import { useDeskLexicon } from '../store/deskLexicon';
@@ -76,6 +76,46 @@ function Name({ id, text, editable, onCommit, why }: { id: string; text: string;
 // FLUX's crumb read DRIVE ▸ DOC // TRACK (flux-reorg-spec.md section 3). THE ONE SET OF WORDS (Nick, Nov 30): every theme's crumb reads Project / Page / Section n of N;
 // with the switch off Flux takes its own shape again (ownCrumb).
 const ownCrumb = (theme: string): boolean => theme === 'flux' && !oneWordsFor(theme);
+/** THE CRUMBS WHEN THE ROW IS TIGHT (POLISH, Dec 5; Fable, 7:11 pm). A crumb is shown whole or not at all: first the last one goes (a Page's Section title, a Board's place), then the
+ *  Project's name; the Doc's (or Board's) own name is what stays, and the stylesheet keeps it to four letters at least. `nav` reads data-fit 0 (all), 1 (no Section title) or 2 (and no Project);
+ *  the first level at which nothing is cut by the room wins. It is tried and read in one go before paint, again whenever the row changes size, and never while she is renaming. */
+function crumbsCut(nav: HTMLElement): boolean {
+  if (nav.scrollWidth > nav.clientWidth + 1) return true;
+  for (const e of nav.querySelectorAll<HTMLElement>('.reorg-top-name, .reorg-top-name-btn, .reorg-top-place, .reorg-top-part')) {
+    if (!e.getClientRects().length) continue;
+    const box = e.classList.contains('reorg-top-name-btn') && e.parentElement ? e.parentElement : e;
+    const cap = parseFloat(getComputedStyle(box).maxWidth);
+    if (Number.isFinite(cap) && box.clientWidth >= cap - 1) continue; // cut by its own cap, not by the room
+    if (e.scrollWidth > e.clientWidth + 1) return true;
+  }
+  return false;
+}
+function useCrumbFit(): [RefObject<HTMLElement>, number] {
+  const ref = useRef<HTMLElement>(null);
+  const [fit, setFit] = useState(0);
+  const run = useRef<() => void>(() => {});
+  run.current = () => {
+    const nav = ref.current;
+    if (!nav || (nav.contains(document.activeElement) && document.activeElement instanceof HTMLInputElement)) return;
+    let pick = 2;
+    for (let l = 0; l <= 2; l += 1) {
+      nav.setAttribute('data-fit', String(l));
+      if (!crumbsCut(nav)) { pick = l; break; }
+    }
+    nav.setAttribute('data-fit', String(pick));
+    setFit(pick);
+  };
+  useLayoutEffect(() => { run.current(); });
+  useEffect(() => {
+    const nav = ref.current;
+    if (!nav) return undefined;
+    let raf = 0;
+    const ro = new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => run.current()); });
+    ro.observe(nav.parentElement ?? nav);
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); };
+  }, []);
+  return [ref, fit];
+}
 const Sep = ({ glyph = '/' }: { glyph?: string }) => <span className="reorg-top-sep" aria-hidden="true">{glyph}</span>;
 
 /** The Project's name: a live Drawer's is editable; the Notebook and Unfiled are places. */
@@ -260,13 +300,14 @@ function PageNamesImpl({ entry, canRename, beforeWrite }: NamesProps) {
   // FLUX (spec sections 3 and 6): the Track's name, then its readout TRK n/m; its tag is a bracketed code and a 3 px bar in its signal, or her own colour's bar with [##]
   const flux = theme === 'flux';
   const own = ownCrumb(theme);
+  const [navRef, fit] = useCrumbFit();
   // in the Journal there are no Sections to open (Nick, Nov 30; section 8): the count reads, and opens nothing
   const trackCount = isJournalPage(latest) ? <span className="reorg-top-part-count" data-top-part-count>{fill(t('reorgTopPartOf'), { n: parts.here, m: parts.parts.length })}</span> : (
     <button type="button" className={`reorg-top-part-count${dropped ? ' is-open' : ''}`} data-top-part-count aria-expanded={dropped}
       title={t('reorgTopPartsDrop')} onClick={() => setDropped((v) => !v)}>{fill(t('reorgTopPartOf'), { n: parts.here, m: parts.parts.length })}</button>
   );
   return (
-    <nav className="reorg-top-names" aria-label={t('reorgTopWhere')}>
+    <nav ref={navRef} data-fit={fit} className="reorg-top-names" aria-label={t('reorgTopWhere')}>
       <ProjectName entry={latest} />
       <Sep glyph={own ? '▸' : undefined} />
       <Name id="doc" text={docName} editable={canRename}
@@ -317,6 +358,7 @@ function BoardTop({ entry, views, boardName, boardAfter }: Pick<TopRailProps, 'e
   const { t } = useDeskLexicon();
   const [connecting, setConnecting] = useState(false);
   const own = ownCrumb(useTheme());
+  const [navRef, fit] = useCrumbFit();
   const latest = getJournalEntry(entry.id) ?? entry;
   const docs = boardDocs(latest);
   const place = !docs.length ? t('reorgTopPlaceNoDoc') : docs.length === 1 ? fill(t('reorgTopPlaceOne'), { name: docs[0].name || t('reorgUntitled') }) : fill(t('reorgTopPlaceMany'), { n: docs.length });
@@ -334,7 +376,7 @@ function BoardTop({ entry, views, boardName, boardAfter }: Pick<TopRailProps, 'e
   return (
     <div className="reorg-top" data-reorg-top="board">
       {tripPage && <button type="button" className="reorg-top-back" data-top-back="" onClick={goBack}>{t('reorgFullBack')}</button>}
-      <nav className="reorg-top-names" aria-label={t('reorgTopWhere')}>
+      <nav ref={navRef} data-fit={fit} className="reorg-top-names" aria-label={t('reorgTopWhere')}>
         <ProjectName entry={latest} />
         <Sep glyph={own ? '▸' : undefined} />
         <span className="reorg-top-name reorg-top-board" data-top-name="board" data-editable="true">{boardName}</span>

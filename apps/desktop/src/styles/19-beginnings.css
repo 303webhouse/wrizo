@@ -480,4 +480,10 @@
 body[data-link-drag='true'], body[data-link-drag='true'] *{ cursor:grabbing !important; }
 
 .board-connect-overlay{ position:fixed; inset:0; width:100%; height:100%; z-index:9300; pointer-events:none; overflow:visible; }
-
+/* THE CRUMBS WHEN THE ROW IS TIGHT (POLISH, Dec 5; Fable, 7:11 pm): TopRail.tsx tries data-fit 0, 1, 2 on the nav and keeps the first at which nothing is cut. 1: the last crumb goes whole (a Page's Section title with its dot and tag, a Board's place);
+   2: the Project's name goes whole as well. The count ("Section 1 of 3"), the door to the Sections list, stays. A crumb that stands keeps four letters and the ellipsis at least. */
+:root[data-theme] .reorg-top-names[data-fit='1'] :is([data-top-name='part'], .reorg-top-place, .reorg-top-part .reorg-top-dot, .reorg-top-part .reorg-top-tag, .reorg-top-board + .reorg-top-sep),
+:root[data-theme] .reorg-top-names[data-fit='2'] :is([data-top-name='part'], .reorg-top-place, .reorg-top-part .reorg-top-dot, .reorg-top-part .reorg-top-tag, .reorg-top-board + .reorg-top-sep, [data-top-name='project'], [data-top-name='project'] + .reorg-top-sep){ display:none; }
+:root[data-theme] .reorg-top-names .reorg-top-name{ min-width:5.4em; }
+/* with the Section's title gone the count stands whole and the Doc's name is what gives */
+:root[data-theme] .reorg-top-names:is([data-fit='1'], [data-fit='2']) .reorg-top-part{ flex:none; overflow:visible; }
