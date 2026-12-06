@@ -158,7 +158,9 @@ for (const k of Object.keys(NAMES)) ok(NAMES[k], R[k] && R[k].pass, R[k] && R[k]
     sendsAfterSignIn: (app.match(/startFiles\(\)/g) || []).length >= 2,
     online: /addEventListener\('online'/.test(files),
     counted: /const waiting = await waitingFilesAfterSending\(\);/.test(app) && /count: attempt\.count \+ waiting,/.test(app) && /if \(waiting > 0\) \{ showLogoutBlock\(/.test(app),
-    dropped: /dropWaitingFiles\(/.test(app) && app.indexOf('dropWaitingFiles(') > app.indexOf('resetLocalData();'),
+    // PARKED, verbatim (TRUST piece D, Dec 5: the wipe names who is leaving, resetLocalData(leaving); the old anchor found nothing, so the order held only by accident):
+    // dropped: /dropWaitingFiles\(/.test(app) && app.indexOf('dropWaitingFiles(') > app.indexOf('resetLocalData();'),
+    dropped: /dropWaitingFiles\(/.test(app) && app.indexOf('resetLocalData(') > 0 && app.indexOf('dropWaitingFiles(') > app.indexOf('resetLocalData('),
   };
   ok('F8 the wiring: sent after sign-in and when the network returns, counted as unsaved at sign-out, dropped only once it goes through', Object.values(w).every(Boolean), w);
 }

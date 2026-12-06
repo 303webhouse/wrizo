@@ -39,11 +39,13 @@ export const intakeGoesStraightIn = (road: Road, firstWordOnThisPage: boolean): 
 interface MaybeWriting { text?: unknown; title?: unknown; name?: unknown; strokes?: unknown; boxes?: unknown; deletedAt?: unknown; purgedAt?: unknown; systemKind?: unknown }
 const said = (v: unknown): boolean => typeof v === 'string' && v.trim().length > 0;
 const some = (v: unknown): boolean => Array.isArray(v) && v.length > 0;
+// a Card she deleted (a tombstone or purge marker, which stay in the list) or a connection (which hangs off Cards) is not writing
+const someLive = (v: unknown): boolean => Array.isArray(v) && v.some((b) => !!b && typeof b === 'object' && !(b as { deletedAt?: unknown }).deletedAt && !(b as { purgedAt?: unknown }).purgedAt && (b as { kind?: unknown }).kind !== 'connection');
 
 /** Writing she would call hers: a Page or Board with words, ink or Cards, a draft with words, a named Project or Drawer. Not what is deleted, blank, or built by the app. */
 export function isWriting(collection: string, record: MaybeWriting): boolean {
   if (record.deletedAt || record.purgedAt || record.systemKind) return false;
-  if (collection === 'journalEntries') return said(record.text) || some(record.strokes) || some(record.boxes);
+  if (collection === 'journalEntries') return said(record.text) || some(record.strokes) || someLive(record.boxes);
   if (collection === 'drafts') return said(record.text);
   if (collection === 'projects') return said(record.title);
   if (collection === 'drawers') return said(record.name);

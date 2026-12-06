@@ -481,9 +481,14 @@ async function partF(overrides = {}) {
     /function flush\(name: CollectionName\): void \{\n  if \(writesHeld\(\)\) return;/.test(pers) && /function persistDirty\(\): void \{\n  if \(writesHeld\(\)\) return;/.test(pers)
       && /export function flushForReload\(\): void \{\n  writesForced = true;/.test(pers), '');
   const reloadBody = pers.slice(pers.indexOf('export function flushForReload(): void {'), pers.indexOf('// B10.1 - DOES THIS ACCOUNT ALREADY HOLD WORK?'));
-  ok('(G4b) persistence holds BOTH its collection flush and its dirty-set write while stale; flushForReload never lifts that hold - it MERGES (overlayDirty over what storage holds now, dirty ids united) and never writes the whole cache',
+  // SUPERSEDED (TRUST piece D, Dec 5: another window's claim also holds this tab's writes; sign-in can be refused for want of room) - by the successor right below. Parked, not deleted; kept verbatim, `if (false)` keeps it out of the verdict.
+  if (false) ok('(G4b) persistence holds BOTH its collection flush and its dirty-set write while stale; flushForReload never lifts that hold - it MERGES (overlayDirty over what storage holds now, dirty ids united) and never writes the whole cache',
     /function flush\(name: CollectionName\): void \{\n  if \(writesHeld\(\)\) return;/.test(pers) && /function persistDirty\(\): void \{\n  if \(writesHeld\(\)\) return;/.test(pers)
       && /function writesHeld\(\): boolean \{ return isStaleClient\(\); \}/.test(pers) && !/writesForced/.test(pers)
+      && /overlayDirty\(readArray\(KEYS\[name\]\)/.test(reloadBody) && !/JSON\.stringify\(cache\[/.test(reloadBody) && !/flushNow\(\)/.test(reloadBody), reloadBody.slice(0, 200));
+  ok('(G4c) [piece D successor] persistence holds BOTH its collection flush and its dirty-set write while stale OR while another window has claimed the device; flushForReload never lifts that hold - it MERGES (overlayDirty over what storage holds now, dirty ids united) and never writes the whole cache',
+    /function flush\(name: CollectionName\): void \{\n  if \(writesHeld\(\)\) return;/.test(pers) && /function persistDirty\(\): void \{\n  if \(writesHeld\(\)\) return;/.test(pers)
+      && /function writesHeld\(\): boolean \{ return isStaleClient\(\) \|\| claimedElsewhere; \}/.test(pers) && !/writesForced/.test(pers)
       && /overlayDirty\(readArray\(KEYS\[name\]\)/.test(reloadBody) && !/JSON\.stringify\(cache\[/.test(reloadBody) && !/flushNow\(\)/.test(reloadBody), reloadBody.slice(0, 200));
   const sync = read('store/sync.ts');
   // SUPERSEDED (#79: the pull-first request, a FOURTH response path, checks the build too) - by (G5b) below. Parked, not deleted: it pinned exactly four checkBuild( occurrences and three call sites. Kept verbatim; `if (false)` keeps it out of the verdict.
@@ -495,13 +500,18 @@ async function partF(overrides = {}) {
   const cb = read('store/clientBuild.ts');
   ok('(G7) the exemptions live in one place: non-http(s), Electron by user-agent, and non-same-origin scripts', /protocol !== 'http:' && env\.protocol !== 'https:'/.test(cb) && /Electron\\\//.test(cb) && /url\.origin !== env\.origin/.test(cb), '');
   const arrival = read('components/Arrival.tsx');
-  ok('(G8) Arrival\'s sign-in waits for the first pull (capped) before opening, shows a quiet loading line, and the Write door asks resolveFirstRun',
+  // SUPERSEDED (TRUST piece D, Dec 5: another window's claim also holds this tab's writes; sign-in can be refused for want of room) - by the successor right below. Parked, not deleted; kept verbatim, `if (false)` keeps it out of the verdict.
+  if (false) ok('(G8) Arrival\'s sign-in waits for the first pull (capped) before opening, shows a quiet loading line, and the Write door asks resolveFirstRun',
     /onAuthed\(res\.user\); await openWhenLoaded\(true\);/.test(arrival) && /whenFirstPulled\(FIRST_PULL_CAP_MS\)/.test(arrival) && /Loading your pages/.test(arrival) && /await resolveFirstRun\(\)/.test(arrival), '');
+  ok('(G8b) [piece D successor] Arrival\'s sign-in waits for the first pull (capped) before opening (when the device could take her), shows a quiet loading line, and the Write door asks resolveFirstRun',
+    /if \(onAuthed\(res\.user\)\) await openWhenLoaded\(true\);/.test(arrival) && /whenFirstPulled\(FIRST_PULL_CAP_MS\)/.test(arrival) && /Loading your pages/.test(arrival) && /await resolveFirstRun\(\)/.test(arrival), '');
   const writeFn = arrival.slice(arrival.indexOf('const writeDoor'), arrival.indexOf('const openAsAuthed') > 0 ? arrival.indexOf('const openAsAuthed') : undefined);
   ok('(G13) the Write door shows the SAME loading state and disables the doors while resolveFirstRun really waits (and only then)',
     /const waits = firstRunWillWait\(\);\n\s*if \(waits\) setLanding\(true\);/.test(writeFn) && /await resolveFirstRun\(\)/.test(writeFn) && /finally \{ if \(waits\) setLanding\(false\); \}/.test(writeFn)
       && /disabled=\{!ready \|\| landing\}/.test(arrival) && /\{landing && <div className="wz-sub wz-arrival-loading"/.test(arrival), writeFn.slice(0, 300));
-  ok('(G9) a successful REGISTER marks the device first-run before it opens', /markRegistered\(res\.user\.id\); onAuthed\(res\.user\); openAsAuthed\(\);/.test(arrival), '');
+  // SUPERSEDED (TRUST piece D, Dec 5: another window's claim also holds this tab's writes; sign-in can be refused for want of room) - by the successor right below. Parked, not deleted; kept verbatim, `if (false)` keeps it out of the verdict.
+  if (false) ok('(G9) a successful REGISTER marks the device first-run before it opens', /markRegistered\(res\.user\.id\); onAuthed\(res\.user\); openAsAuthed\(\);/.test(arrival), '');
+  ok('(G9b) [piece D successor] a successful REGISTER marks the device first-run before it opens (when the device could take her)', /markRegistered\(res\.user\.id\); if \(onAuthed\(res\.user, 'register'\)\) openAsAuthed\(\); else setError/.test(arrival), '');
   const srvBuild = fs.readFileSync(path.join(SERVER_SRC, 'build.ts'), 'utf8').replace(/\r\n?/g, '\n');
   const srvSync = fs.readFileSync(path.join(SERVER_SRC, 'sync.ts'), 'utf8').replace(/\r\n?/g, '\n');
   const srvIndex = fs.readFileSync(path.join(SERVER_SRC, 'index.ts'), 'utf8').replace(/\r\n?/g, '\n');
@@ -537,8 +547,12 @@ await mutant('checkBuild removed from the pull-first path',
 await mutant('checkBuild removed from the final-pull path',
   { 'store/sync.ts': swap('      checkBuild(resp);\n      applyRemoteRecords', '      applyRemoteRecords') },
   (o) => partB(o, { dirty: false }), (r) => r.stale === false);
+// SUPERSEDED (TRUST piece D, Dec 5: writesHeld also holds for another window's claim) - by the mutant right below; its anchor is the old text. Parked, kept verbatim:
+// await mutant('writesHeld() always false (a stale tab keeps writing)',
+//   { 'store/persistence/core.ts': swap('function writesHeld(): boolean { return isStaleClient(); }', 'function writesHeld(): boolean { return false; }') },
+//   (o) => partB(o), (r) => r.heldWrite === false);
 await mutant('writesHeld() always false (a stale tab keeps writing)',
-  { 'store/persistence/core.ts': swap('function writesHeld(): boolean { return isStaleClient(); }', 'function writesHeld(): boolean { return false; }') },
+  { 'store/persistence/core.ts': swap('function writesHeld(): boolean { return isStaleClient() || claimedElsewhere; }', 'function writesHeld(): boolean { return false; }') },
   (o) => partB(o), (r) => r.heldWrite === false);
 await mutant('the Reload writes the whole cache over storage (the clobber)',
   { 'store/persistence/reload.ts': swap('const merged = overlayDirty(readArray(KEYS[name]) as Array<{ id: string; updatedAt: string }>, mine);', 'const merged = cache[name];') },

@@ -79,7 +79,7 @@ function suite(text) {
     ].map(([c, r]) => w(c, r));
     const no = [
       ['journalEntries', { text: '   ' }], ['journalEntries', { text: 'gone', deletedAt: 'x' }], ['journalEntries', { text: 'gone', purgedAt: 'x' }],
-      ['journalEntries', { text: '', systemKind: 'journal' }], ['journalEntries', { text: '', boxes: [] }], ['drafts', { text: '' }], ['sessions', { wordCount: 5 }],
+      ['journalEntries', { text: '', systemKind: 'journal' }], ['journalEntries', { text: '', boxes: [] }], ['journalEntries', { text: '', boxes: [{ id: 'c', deletedAt: 'x' }, { id: 'd', purgedAt: 'x' }, { id: 'k', kind: 'connection' }] }], ['drafts', { text: '' }], ['sessions', { wordCount: 5 }],
     ].map(([c, r]) => w(c, r));
     return { pass: yes.every((x) => x === true) && no.every((x) => x === false), detail: J({ yes, no }) };
   });
