@@ -29,7 +29,7 @@ const shot = ({ theme, face, size = '1366', room = 'night' }) => async (app) => 
   const t = THEMES[theme];
   process.env.WS_ANON = '1';
   const hash = face === 'reset' ? `#/?reset=${TOKEN}` : '#/';
-  await app.evalJs(`localStorage.setItem('wrizo-theme', '${t.key}'); sessionStorage.clear(); history.replaceState(null, '', '/${t.query}${hash}'); null`);
+  await app.evalJs(`localStorage.clear(); localStorage.setItem('wrizo-theme', '${t.key}'); sessionStorage.clear(); history.replaceState(null, '', '/${t.query}${hash}'); null`);
   const [w, h] = SIZES[size];
   await app.emulateDpr(1, w, h);
   await app.reload();
