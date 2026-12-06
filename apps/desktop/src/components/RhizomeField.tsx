@@ -67,7 +67,9 @@ function rectsInStage(selectors: string[], stage: DOMRect): Rect[] {
 // D4 (Fable, Dec 6, condition 2): the vines are hidden behind her WRITING COLUMN by a soft patch, not a hard page rectangle: the column's own box plus PATCH_PAD, its edge blurred (PATCH_BLUR, a standard
 // deviation) and its corners rounded, so no stem at full strength lies under a letter (the pad is two blurs). `patch` is that box (null where no editor stands); `hard` the chrome's holes alone.
 const PATCH_PAD = 44, PATCH_BLUR = 22, PATCH_RADIUS = 36;
-interface Measured { geo: GrowthGeometry; holes: Rect[]; hard: Rect[]; patch: Rect | null }
+// the vines' root stands at ROOT_AT of the page's height from its top (TOUR roots at the middle of her lines, y 300 of 768, above the page's middle): a fixed place on the page, so it never moves as she types
+const ROOT_AT = 0.34;
+interface Measured { geo: GrowthGeometry; holes: Rect[]; hard: Rect[]; patch: Rect | null; root: { x: number; y: number } }
 
 function measure(svg: SVGSVGElement, paper: HTMLElement): Measured | null {
   const stage = svg.getBoundingClientRect();
@@ -85,6 +87,7 @@ function measure(svg: SVGSVGElement, paper: HTMLElement): Measured | null {
     ? { left: ed.left - stage.left - PATCH_PAD, top: ed.top - stage.top - PATCH_PAD, right: ed.right - stage.left + PATCH_PAD, bottom: ed.bottom - stage.top + PATCH_PAD } : null;
   return {
     patch,
+    root: { x: (p.left + p.right) / 2 - stage.left, y: p.top - stage.top + (p.bottom - p.top) * ROOT_AT },
     hard: [...stable, ...rectsInStage(LIVE_CHROME, stage)],
     // Growth geometry: only the sheet band and STABLE chrome. Opening a menu must never re-seed the drawing.
     geo: {
@@ -244,7 +247,7 @@ export function RhizomeField({ text, seedKey, paperRef, goalOverride }: {
     const rail = document.querySelector('.desk-frame-strip')?.getBoundingClientRect(), bar = [...document.querySelectorAll('.chrome-top.sprint-nav')].map((b) => b.getBoundingClientRect()).find((r) => r.height > 0);
     // (r21: and the page's own edges - the kept band less its clearance - so a stem knows whether it can leave through the top or the bottom)
     const pg = m.geo.hidden[0];
-    return { cx: m.geo.origin.x, cy: m.geo.origin.y, left: rail && rail.width > 0 ? Math.max(0, rail.right - st.left) : 0, right: m.geo.width, top: bar ? Math.max(0, bar.bottom - st.top) : 0, bottom: m.geo.height,
+    return { cx: m.root.x, cy: m.root.y, left: rail && rail.width > 0 ? Math.max(0, rail.right - st.left) : 0, right: m.geo.width, top: bar ? Math.max(0, bar.bottom - st.top) : 0, bottom: m.geo.height,
       pl: pg.left + PAGE_CLEAR, pt: pg.top + PAGE_CLEAR, pr: pg.right - PAGE_CLEAR, pb: pg.bottom - PAGE_CLEAR };
   }, [m]);
   const roomKey = room ? [room.cx, room.cy, room.left, room.right, room.top, room.bottom, room.pl, room.pt, room.pr, room.pb].map((v) => Math.round(v)).join(',') : '';

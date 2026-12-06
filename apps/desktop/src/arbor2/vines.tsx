@@ -24,7 +24,8 @@
 import { memo } from 'react';
 import type { GrowthGeometry, GrowthSegment, LapPlan } from '../store/rhizomeGrowth';
 
-const TAPER = 1.6, TIP_PX = 8, MAX_BRANCH = 4.2, PIECE = 5, MAIN_TARGET = 10, DEG = Math.PI / 180;
+// r22 (D4): TOUR's veins are fine: widths x WIDTH_K (a main 5 to 6 px at the root, a branch <= 2.3), a gentler taper so what shows past the page is a line, not a hair
+const WIDTH_K = 0.55, TAPER = 1.2, TIP_PX = 8, MAX_BRANCH = 4.2 * WIDTH_K, PIECE = 5, MAIN_TARGET = 10, DEG = Math.PI / 180;
 type Pt = { x: number; y: number };
 // pl / pt / pr / pb: the page's own edges (svg coordinates), so a stem can tell whether it has room to leave through the top or the bottom
 export type Room = { cx: number; cy: number; left: number; right: number; top: number; bottom: number; pl: number; pt: number; pr: number; pb: number };
@@ -160,7 +161,7 @@ function drawnOf(plan: LapPlan, geo: GrowthGeometry, room: Room, fromTip: boolea
         const sx = Math.abs(dx) > 1e-6 ? Math.sign(dx) : (hash01(s.stem + 557) < 0.5 ? -1 : 1);
         const ex = sx < 0 ? Math.min(room.pl - 40, room.left + 60 + 90 * s.marginPick) : Math.max(room.pr + 40, room.right - 60 - 90 * s.marginPick);
         const ey = dy < 0 ? room.top + 20 + 40 * hash01(s.stem + 563) : room.bottom - 20 - 40 * hash01(s.stem + 563);
-        mk(s, bendOut(s.pts, S, { x: ex, y: ey }), fromTip ? MAX_BRANCH : 9 + 2 * hash01(s.stem), null, 0).bent = true;
+        mk(s, bendOut(s.pts, S, { x: ex, y: ey }), fromTip ? MAX_BRANCH : (9 + 2 * hash01(s.stem)) * WIDTH_K, null, 0).bent = true;
         continue;
       }
       if (Math.abs(dx) >= Math.abs(dy)) { const tx = dx < 0 ? room.left + 60 + 90 * s.marginPick : room.right - 60 - 90 * s.marginPick; f = (tx - S.x) / (Math.abs(dx) < 1e-6 ? 1e-6 : dx); }
@@ -168,7 +169,7 @@ function drawnOf(plan: LapPlan, geo: GrowthGeometry, room: Room, fromTip: boolea
       f = Math.max(40 / Math.max(1, Math.hypot(dx, dy)), f);
       pts = s.pts.map((p) => ({ x: S.x + (p.x - s0.x) * f, y: S.y + (p.y - s0.y) * f }));
     }
-    mk(s, pts, fromTip ? MAX_BRANCH : 9 + 2 * hash01(s.stem), null, 0);
+    mk(s, pts, fromTip ? MAX_BRANCH : (9 + 2 * hash01(s.stem)) * WIDTH_K, null, 0);
   }
   // branches, then twigs: each from its parent's drawn point at the join, 35-60% of the parent's full length
   for (const level of [1, 2] as const) {
@@ -247,7 +248,7 @@ function piecesOf(dw: Drawn, len: number): Piece[] {
       const l = L.slice(from, to + 1), r = R.slice(from, to + 1).reverse();
       let wsum = 0; for (let j = from; j <= to; j++) wsum += dense[j].w;
       const wm = wsum / (to - from + 1);
-      out.push({ d: `${through(l, 'M')}${through(r, 'L')}Z`, fo: Math.round((0.2 + 0.45 * Math.min(1, wm / 4)) * 1000) / 1000, head: a === 0 });
+      out.push({ d: `${through(l, 'M')}${through(r, 'L')}Z`, fo: Math.round((0.5 + 0.5 * Math.min(1, wm / 2.5)) * 1000) / 1000, head: a === 0 });
     }
   }
   m.set(key, out);
