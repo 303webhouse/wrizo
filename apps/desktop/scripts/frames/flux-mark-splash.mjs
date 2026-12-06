@@ -2,7 +2,8 @@
 //   gh workflow run frames.yml --ref ci/actions-harness -f ref=<branch> -f themes=flux -f tones=light,dark -f widths=1366,1920 -f screens_file=apps/desktop/scripts/frames/flux-mark-splash.mjs
 //     -f screens=flux5-out,flux5-in,flux5-focus,flux5-short,flux5-reduced,flux5-signin,flux5-app,flux5-app-tear,flux5-app-decode,flux5-app-signal
 //   flux5-out / -in     the held frame, signed out (LOG IN, COMPOSE) and signed in (RESUME, COMPOSE)
-//   flux5-focus         Tab on a door: the command cyan, the brass bar, the ring (guard 3)
+//   flux5-focus         Tab on a door: the command cyan, no box (v6; the bar and the ring are gone)
+//   flux6-*             the v6 ending held at its moments (FIX, Dec 5): the doors typed, the dead dot, the hum, the slip, the sag, the surge, the closing picture, the line, the dot, the glow, at rest, and Flicker off half faded
 //   flux5-short         a 560 px tall window (guard 2)
 //   flux5-reduced       reduced motion: the finished frame, a steady cursor (guard 4)
 //   flux5-signin        LOG IN's pop-out over the finished frame
@@ -45,7 +46,29 @@ const caught = async (app, mode) => {
   await sleep(40);
 };
 
+// the v6 ending, held at a moment on the front door (the same seek seam the check uses)
+const ending = (ms, { flicker = true } = {}) => async (app) => {
+  if (!flicker) await app.evalJs("localStorage.setItem('wrizo-writing-settings', JSON.stringify({ flicker: false })); null");
+  try {
+    await front(app);
+    await app.evalJs(`window.wrizoFluxSplash.seek(${ms}); null`);
+    await sleep(250);
+  } finally { if (!flicker) await app.evalJs("localStorage.removeItem('wrizo-writing-settings'); null"); }
+};
+
 export default {
+  'flux6-typed': ending(3800),
+  'flux6-wrong': ending(4650),
+  'flux6-hum': ending(4950),
+  'flux6-slip': ending(5030),
+  'flux6-sag': ending(6050),
+  'flux6-surge': ending(6140),
+  'flux6-closing': ending(6340),
+  'flux6-line': ending(6399),
+  'flux6-dot': ending(6619),
+  'flux6-glow': ending(6900),
+  'flux6-rest': ending(7400),
+  'flux6-calm': ending(4350, { flicker: false }),
   'flux5-out': async (app) => { await front(app); },
   'flux5-in': async (app) => { await front(app, { anon: false }); },
   'flux5-focus': async (app) => {
