@@ -92,7 +92,11 @@ await withHarness(async (app) => {
   await frame(app, 'splash-filling');
   const closedSplash = await app.waitFor("!!document.querySelector('.wz-splash .ma-strip.closed')", { label: 'the splash strip closing', timeout: 9000 }).then(() => true, () => false);
   const lit = await app.evalJs("document.querySelectorAll('.wz-splash .ma-unit.on').length");
-  ok('SP2: the splash strip fills to all twenty units and closes orange once', closedSplash && lit === 20, JSON.stringify({ closedSplash, lit }));
+  // ---- PARKED - SUPERSEDED (Dec 5, Machina's splash loop, splash-dec5.md §5): kept VERBATIM below and no longer run; the live successor follows.
+  // ok('SP2: the splash strip fills to all twenty units and closes orange once', closedSplash && lit === 20, JSON.stringify({ closedSplash, lit }));
+  await sleep(450);   // the units' .35 s crossfade into the closed orange
+  const twenty = await app.evalJs(`(() => { const p = document.createElement('i'); p.style.color = 'var(--orange)'; document.body.appendChild(p); const o = getComputedStyle(p).color; p.remove(); return [...document.querySelectorAll('.wz-splash .ma-unit')].filter((u) => getComputedStyle(u).fill === o).length; })()`);
+  ok('SP2 [loop successor]: the splash strip closes orange once - all twenty units orange, while the run itself stopped at eleven', closedSplash && lit === 11 && twenty === 20, JSON.stringify({ closedSplash, lit, twenty }));
   await frame(app, 'splash-closed');
   const gone = await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 12000 }).then(() => true, () => false);
   ok('SP3: the splash ends by itself after the strip closes (the floor trigger fires)', gone);
