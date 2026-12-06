@@ -3,7 +3,7 @@
 // Read live on the redesign as it ships, signed out and signed in, at 1366 x 768 and a phone's 390 x 844.
 //
 //   D1  two doors, in order, "Start Writing" and "Resume Writing", and no other door
-//   D2  each word is drawn where it can be read: not cut, inside the window, the two overlapping nothing of each other, each reached by a real pointer
+//   D2  each word is drawn where it can be read: not cut, inside the window and (Arbor) inside its box with 2 px of room all round, the two overlapping nothing of each other, each reached by a real pointer
 //   D3  Resume Writing, pressed: signed out it opens sign-in; signed in it leaves the front door as Open did
 //   D4  Start Writing, pressed: a page to write on
 //   M1  (mutant, asserted landed) the second door taken away: D3's path fails
@@ -29,7 +29,8 @@ const READ = `(() => { const bs = ${DOORS}; return { theme: document.documentEle
   const w = b.querySelector('.arbor2-door-word') || b; const r = b.getBoundingClientRect(), q = w.getBoundingClientRect(); const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
   return { word: (b.textContent || '').replace(/\\s+/g, ' ').trim(), wordW: Math.round(q.width), wordH: Math.round(q.height), cut: w.scrollWidth > w.clientWidth + 1 || w.scrollHeight > w.clientHeight + 1,
     rect: [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)], inside: q.left >= 0 && q.right <= window.innerWidth + 0.5 && q.top >= 0 && q.bottom <= window.innerHeight + 0.5,
-    reached: !!h && (h === b || b.contains(h)), font: getComputedStyle(w).fontFamily }; }) }; })()`;
+    reached: !!h && (h === b || b.contains(h)), font: getComputedStyle(w).fontFamily,
+    room: (() => { const hd = b.querySelector('.arbor2-door-hand'); if (!hd) return true; const hr = hd.getBoundingClientRect(); return q.left - hr.left >= 2 && hr.right - q.right >= 2 && q.top - hr.top >= 2 && hr.bottom - q.bottom >= 2; })() }; }) }; })()`;
 const apart = (d) => d.length === 2 && (d[0].rect[2] <= d[1].rect[0] || d[1].rect[2] <= d[0].rect[0] || d[0].rect[3] <= d[1].rect[1] || d[1].rect[3] <= d[0].rect[1]);
 const SIGNIN = "!!document.querySelector(\".wz-arrival input.wz-field[type='password']\")";
 const GONE = "!document.querySelector('.wz-arrival-write')";
@@ -65,7 +66,7 @@ for (const authed of [false, true]) {
           fs.writeFileSync(path.join(FRAMES, `${theme}-${authed ? 'in' : 'out'}-${w}.png`), Buffer.from(await app.screenshot(), 'base64'));
           ok(`D1 ${at}: two doors, "Start Writing" then "Resume Writing"`, m.theme === theme && J(m.doors.map((d) => d.word)) === J(WANT_WORDS), m);
           ok(`D2 ${at}: each word is drawn whole, inside the window, the doors apart and reached`,
-            apart(m.doors) && m.doors.every((d) => d.wordW >= 40 && d.wordH >= 10 && !d.cut && d.inside && d.reached), m);
+            apart(m.doors) && m.doors.every((d) => d.wordW >= 40 && d.wordH >= 10 && !d.cut && d.inside && d.reached && d.room), m);
           const p3 = await press(1);
           const r3 = p3 && await waitSoft(app, authed ? GONE : SIGNIN, { label: 'resume', timeout: 15000 });
           ok(`D3 ${at}: Resume Writing ${authed ? 'leaves the front door' : 'opens sign-in'}`, !!r3, { p3, r3 });
