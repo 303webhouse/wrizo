@@ -125,6 +125,7 @@ export function FluxFive({ mode, width, height, authed = null, ready = false, on
   const met = useFluxMetrics();
   const rootRef = useRef<HTMLDivElement | null>(null);
   const grain = useRef<{ key: string; frames: ImageData[] } | null>(null);
+  const said = useRef(new WeakMap<Element, string>());
   const floorRef = useRef(onFloorReached);
   floorRef.current = onFloorReached;
   const front = mode !== 'splash' || (typeof location !== 'undefined' && /^#?\/?$/.test(location.hash));
@@ -151,7 +152,9 @@ export function FluxFive({ mode, width, height, authed = null, ready = false, on
     if (end.letter) { chars[2] = '|'; code[2] = true; }
     const mark = root.querySelector('[data-flux-mark]');
     if (mark) paintFluxMark(mark, chars, code, true, at >= T.sig && at < T.sig + 420 ? { mode: 'signal', g: at - T.sig, letter: 0 } : null);
-    const write = (el: Element | null, v: string) => { if (el && el.textContent !== v) el.textContent = v; };
+    const write = (el: Element | null, v: string) => { if (el) el.textContent = v; };
+    // a live door's words are written only when they change, so nothing is swapped out from under her press
+    const say = (el: Element | null, v: string) => { if (el && said.current.get(el) !== v) { said.current.set(el, v); el.textContent = v; } };
     const look = (sel: string) => root.querySelector<HTMLElement>(sel);
     write(root.querySelector('[data-flux-tagline]'), w.tagline.slice(0, Math.max(0, Math.min(w.tagline.length, Math.floor((at - T.tag) / T.tch) + 1))));
     root.querySelectorAll<SVGGElement>('[data-flux-tile]').forEach((g, k) => {
@@ -175,8 +178,8 @@ export function FluxFive({ mode, width, height, authed = null, ready = false, on
     write(root.querySelector('[data-f5-looptag]'), end.garble ? LOOP_TAG.slice(0, 7) + Array.from({ length: 4 }, (_, i) => GLYPHS[(i * 7 + 6 + Math.floor(at / 45)) % GLYPHS.length]).join('') : LOOP_TAG);
     // the doors type, and stay whole once they are live, whatever the length of their words
     const typed = at >= FIVE_DONE ? undefined : Math.max(0, Math.floor((at - T.doors) / T.dch) + 1);
-    write(root.querySelector('[data-flux-door=login] .cmd, [data-flux-door=resume] .cmd'), (authedRef.current ? w.resume : w.login).slice(0, typed));
-    write(root.querySelector('[data-flux-door=compose] .cmd'), w.compose.slice(0, typed));
+    say(root.querySelector('[data-flux-door=login] .cmd, [data-flux-door=resume] .cmd'), (authedRef.current ? w.resume : w.login).slice(0, typed));
+    say(root.querySelector('[data-flux-door=compose] .cmd'), w.compose.slice(0, typed));
     write(root.querySelector('[data-status-a]'), at >= T.sig ? '' : w.wiring);
     write(root.querySelector('[data-status-b]'), at >= T.sig ? '' : ` // ${w.lines[Math.min(3, Math.floor(at / 950))]}`);
     root.querySelector('[data-f5-lone]')?.setAttribute('opacity', end.lone ? '0.9' : '0');
