@@ -110,6 +110,16 @@ await withHarness(async (app) => {
   // anything else on that screen she must press? tap the first big thing
   const sub = await ev("[...document.querySelectorAll('button, a')].map((e) => (e.innerText || '').trim()).filter(Boolean).slice(0, 12)");
   say('8b controls on the next screen', sub);
+
+  // THE CONTROL: the same screen at other widths, no touch, no phone emulation. Where does the writing surface get a box?
+  await app.cdp('Emulation.setTouchEmulationEnabled', { enabled: false });
+  for (const [w, h] of [[1366, 768], [1100, 800], [1099, 800], [820, 1180], [390, 844]]) {
+    await app.cdp('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: false });
+    await ev("location.hash = '#/'; true"); await sleep(400);
+    await ev("location.hash = '#/intake'; true"); await sleep(1800);
+    const q = await ev(`(() => { const r = (s) => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.width), Math.round(b.height)]; }; return { hash: location.hash, editor: r('${ED}'), frame: r('.desk-frame'), field: r('.wz-rhizome-field'), vw: innerWidth }; })()`);
+    say('9 control ' + w + 'x' + h, q);
+  }
 });
 
 console.log('\nPHONE-INTAKE-PROBE-DEC6 VERIFY: FAIL - a probe, never a check (' + out.length + ' lines)');
