@@ -424,6 +424,8 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   deckFactKind: { m: '' },   // Machina's line under a Preset reads as the other themes' does: its Cards, counted
   guideHead: 'Guide',
   // THE SPLASH'S DOOR WORDS (Fable, Dec 5, 4:05 pm: Nick is weighing new ones; a change is one line here). Flux keeps its own "Log in", so Sign in has no Flux cell.
+  authDoorStart: 'Start Writing',
+  authDoorResume: 'Resume Writing',
   authDoorWrite: 'Write',
   authDoorOpen: 'Open',
   authSignIn: { a: 'Sign in', m: 'Sign in' },
