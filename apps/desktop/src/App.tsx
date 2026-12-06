@@ -3,6 +3,8 @@ import { useEffect, useReducer, useRef, useState } from 'react';
 import { HashRouter, Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom';
 import { useTheme } from './store/theme';
 import { isArbor2 } from './arbor2/flag';
+import { INTAKE_GATE } from './store/intakeGate';
+import { Intake } from './pages/Intake';
 import { machina2Enabled } from './machina2/flag';
 import { MachinaWordmark } from './machina2/wordmark';
 import { FLUX3 } from './flux3/flag';
@@ -239,6 +241,7 @@ function BrandMark() {
   // ARBOR v2 MOCKUP r16 (the Wrizors, Nov 2): under the flag in Arbor the front door keeps the corner mark - the same rect as in the app, so
   // nothing moves when the splash fades into the page - as the night copy (its ground is the splash's dark in both rooms; styles/arbor-v2.css)
   const arborFront = isArbor2() && theme === 'plateau' && pathname === '/';
+  if (pathname === '/intake') return null;   // the 100-word screen is the Page and nothing else (pages/Intake.tsx)
   if (pathname === '/' && !arborFront) return null;
   // r18 (Nick, via Fable, Nov 3): on the front door the logo moved into the drawing, at its top (src/arbor2/frontLayer.tsx); the corner mark
   // stays everywhere else, unchanged
@@ -428,6 +431,8 @@ export function App() {
         <Fault part="page" />
         <Routes>
         <Route path="/" element={<Arrival authState={authState} onAuthed={handleAuthed} />} />
+        {/* THE FIRST-TIME INTAKE (FIX piece E), on a device that asked with ?intake=1 */}
+        {INTAKE_GATE && <Route path="/intake" element={<Intake />} />}
         {/* TRUST T4: the privacy notice and the terms: plain routes, read before there is an account, so no sign-in stands in front of them */}
         <Route path="/privacy" element={<LegalPage kind="privacy" />} />
         <Route path="/terms" element={<LegalPage kind="terms" />} />
