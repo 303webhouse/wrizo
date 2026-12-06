@@ -21,6 +21,7 @@
 //   The three Flux arms against the Arbor control (L-zoom@ / L-zoom-cost@ lines marked INFORMATION) are bug #102, Flux's own cost in the card editor: they gate nothing here.
 //   MUT5 / MUT10 / MUT24 are planted at the SAME place (the control page, a synchronous burn on beforeinput capture after the meter); MUTS-ORDER asserts their lifts of the cost median rise with the burn (else the run is not valid);
 //   PROBE-SEES prints the smallest burn the probe sees (caught, with a lift of at least twice the allowance; 5 ms only with a quiet control). MUT (24 ms at 4.00) is the zoom bar's own mutant, judged against Z100.
+// RULED Dec 5, 5:16 pm (Fable): THE BAR is now the key's work plus that frame's own work (costOf below); the clock lines (L-zoom-clock@) are printed beside it and gate nothing. Where this header says the clock gates, that is the past.
 // FLUX3_ROUNDS=<n> (default 4). Run: node scripts/harness/flux3-latency-zoom.mjs   (from apps/desktop; a box turn - this is a timing file; on Actions its timing lines are information)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -41,6 +42,8 @@ const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });
 const ON_BOX = isOnBox();
 const info = (name, pass, detail = '') => ok(`${name} [INFORMATION, bug #102: the measure ${pass ? 'passed' : 'did NOT pass'}; this line gates nothing]`, true, detail);
+// the clock, printed beside the new bar (Dec 5): recorded as information, whatever it read
+const beside = (name, pass, detail = '') => ok(`${name} [INFORMATION, the clock: the measure ${pass ? 'passed' : 'did NOT pass'}; this line gates nothing]`, true, detail);
 const timing = (name, pass, detail = '') => {
   const g = timingGate(ON_BOX, pass);
   checks.push({ name: g.info ? `${name} [INFORMATION on Actions: the measure ${g.actual ? 'PASSED' : 'did NOT pass'}; this line gates nothing here]` : name, pass: g.pass, detail });
@@ -105,7 +108,10 @@ const FLOOR_MED = 1, FLOOR_P95 = 2;   // PROVISIONAL (Nov 14): the allowance is 
 // SUPERSEDED reading (the comment above says BUSY + FRAME): the Nov 14 candidates run (Actions 43632967969) showed it does not rise with the burn (+5 -> +9, +10 -> +40.2, +24 -> +21.8), so it fails Fable's MUTS-ORDER condition. The COST reading is now WORK:
 // the key's own synchronous work, keydown capture -> the `input` event's bubble at the document (no frame in it): the same burns lift it +4.9 / +9.9 / +24.0 and the control's per-round median spread is 0. BUSY and FRAME stay printed (information).
 // The original line, parked: // const costOf = (r) => (r.ks || []).filter((k) => k[3] != null && k[6] != null).map((k) => k[3] + k[6]);
-const costOf = (r) => (r.ks || []).map((k) => k[7]).filter((x) => x != null);
+// THE BAR SINCE Dec 5 (Fable, 5:16 pm, ruling the bar table: "New reading (the key's work plus that frame's own work) becomes the bar" for this file; the clock is printed beside it). So the reading is WORK + FRAME, key by key.
+// The line that was the bar from Nov 14 (the key's own work only), parked:
+//>  const costOf = (r) => (r.ks || []).map((k) => k[7]).filter((x) => x != null);
+const costOf = (r) => (r.ks || []).filter((k) => k[7] != null && k[6] != null).map((k) => k[7] + k[6]);
 function judgeCost(cRounds, xRounds) {
   const cMeds = cRounds.map((r) => stat(costOf(r)).median), cP95s = cRounds.map((r) => stat(costOf(r)).p95);
   const spreadMed = Math.max(...cMeds) - Math.min(...cMeds), spreadP95 = Math.max(...cP95s) - Math.min(...cP95s);
@@ -299,9 +305,13 @@ try { await withHarness(async (app) => {
   timing(`VOID-check Z100, the zoom's control, is quiet enough to judge anything: its cost spread (median ${r1(zq.spreadMed)}, p95 ${r1(zq.spreadP95)}) is within the cap (${CAP_MED} / ${CAP_P95}); over the cap the run is VOID`, zq.quiet, `Z100 cost ${show(zq.C)} | per round ${costPerRound('Z100')}`);
   for (const [name, label] of [['Z020', '0.20'], ['Z400', '4.00']]) {
     const jc = judge(res.Z100, res[name]);
-    timing(`L-zoom-gate@${label} the zoom adds no latency beyond Flux's own at true size (the clock): ${name} median ${r1(jc.X.median)} <= Z100 ${r1(jc.C.median)} + ${r1(jc.spreadMed)}, p95 ${r1(jc.X.p95)} <= Z100 ${r1(jc.C.p95)} + ${r1(jc.spreadP95)}, no key over ${MAX_MS} ms (max ${r1(jc.X.max)})`, jc.lat, `Z100 ${show(jc.C)} | ${name} ${show(jc.X)}`);
+    // PARKED, NOT DELETED (FIX, Dec 5; Fable, 5:16 pm: the clock is no longer this file's bar; it is printed beside the new reading). The old line:
+    //>    timing(`L-zoom-gate@${label} the zoom adds no latency beyond Flux's own at true size (the clock): ${name} median ${r1(jc.X.median)} <= Z100 ${r1(jc.C.median)} + ${r1(jc.spreadMed)}, p95 ${r1(jc.X.p95)} <= Z100 ${r1(jc.C.p95)} + ${r1(jc.spreadP95)}, no key over ${MAX_MS} ms (max ${r1(jc.X.max)})`, jc.lat, `Z100 ${show(jc.C)} | ${name} ${show(jc.X)}`);
+    beside(`L-zoom-clock@${label} the clock, printed beside the bar: the zoom adds no latency beyond Flux's own at true size (the clock): ${name} median ${r1(jc.X.median)} <= Z100 ${r1(jc.C.median)} + ${r1(jc.spreadMed)}, p95 ${r1(jc.X.p95)} <= Z100 ${r1(jc.C.p95)} + ${r1(jc.spreadP95)}, no key over ${MAX_MS} ms (max ${r1(jc.X.max)})`, jc.lat, `Z100 ${show(jc.C)} | ${name} ${show(jc.X)}`);
     const k = judgeCost(res.Z100, res[name]);
-    timing(`L-zoom-cost-gate@${label} the zoom adds no main-thread cost beyond Flux's own at true size (capped): ${name} cost median ${r1(k.X.median)} <= Z100 ${r1(k.C.median)} + ${r1(k.allowMed)}, p95 ${r1(k.X.p95)} <= Z100 ${r1(k.C.p95)} + ${r1(k.allowP95)}`, k.pass, `Z100 ${show(k.C)} | ${name} ${show(k.X)} | spread ${r1(k.spreadMed)}/${r1(k.spreadP95)} cap ${CAP_MED}/${CAP_P95} quiet ${k.quiet}`);
+    // PARKED, NOT DELETED (FIX, Dec 5; the successor names the reading it now judges). The old line:
+    //>    timing(`L-zoom-cost-gate@${label} the zoom adds no main-thread cost beyond Flux's own at true size (capped): ${name} cost median ${r1(k.X.median)} <= Z100 ${r1(k.C.median)} + ${r1(k.allowMed)}, p95 ${r1(k.X.p95)} <= Z100 ${r1(k.C.p95)} + ${r1(k.allowP95)}`, k.pass, `Z100 ${show(k.C)} | ${name} ${show(k.X)} | spread ${r1(k.spreadMed)}/${r1(k.spreadP95)} cap ${CAP_MED}/${CAP_P95} quiet ${k.quiet}`);
+    timing(`L-zoom-cost-gate@${label} THE BAR, the key's work plus that frame's work: the zoom adds no cost beyond Flux's own at true size (capped): ${name} cost median ${r1(k.X.median)} <= Z100 ${r1(k.C.median)} + ${r1(k.allowMed)}, p95 ${r1(k.X.p95)} <= Z100 ${r1(k.C.p95)} + ${r1(k.allowP95)}`, k.pass, `Z100 ${show(k.C)} | ${name} ${show(k.X)} | spread ${r1(k.spreadMed)}/${r1(k.spreadP95)} cap ${CAP_MED}/${CAP_P95} quiet ${k.quiet}`);
   }
   const cz = judgeCost(res.Z100, res.MUT);   // the zoom bar's own mutant: the burn at 4.00, judged against Z100 as the gate judges
   const mutLanded = (k) => res[k].length > 0 && res[k].every((r) => r.burned >= MIN_KEYS);

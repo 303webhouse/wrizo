@@ -46,6 +46,8 @@
 //   far goal, and every key after the swap key under the same 50 ms bar (A+'s otherKeysOk, the rule P6-P8 prove; P11 proves it on 400 keys). The slow keys'
 //   times and the gaps between them are printed (the period is the attribution). Off the day room it is not run and says so (main, night: no day room).
 //
+//   SINCE Dec 5 (Fable, 5:16 pm): B and C are judged on the key's WORK (keydown -> its beforeinput at the document) plus that frame's own work, median and p95; their 100 ms ceiling, A+, A+S and A+L stay on the
+//   clock, and the clock's numbers are printed beside B and C. Where this header says B and C read the frame clock, that is the past.
 // Run: node scripts/harness/rhizome-latency.mjs   (from apps/desktop; PART 2 needs a box turn)      BROWSERLESS_ONLY=1 runs PART 1 alone
 import fs from 'node:fs';
 import path from 'node:path';
@@ -74,6 +76,11 @@ const swapKeyOk = (b) => !(b.day && b.ms.length) || b.ms[0] <= SWAP_KEY_MAX_MS; 
 const otherKeysOk = (b, noiseMs) => b.ms.every((v, i) => (i === 0 && b.day) || v <= noiseMs);   // every other key (and, off the day room, the first too): the normal bar
 const burstOk = (b, noiseMs) => swapKeyOk(b) && otherKeysOk(b, noiseMs);
 const swapless = (b, field) => b[field].filter((v, i) => !(i === 0 && b.day) && v !== null);   // a burst's samples for the controls: the day swap key left out
+// A LOOSE CONTROL ON THE BAR'S OWN READING IS VOID (FIX, Dec 5; Fable, 6:36 pm: "add a void rule for a loose control on the new reading ... neither pass nor fail; propose the band with numbers"). B is judged against the
+// rest control and C against the fast control, both as work + frame; a control whose median or p95 stands far above its usual band widens the bar, so the measurement is void and taken again, like a clock control that caught a stall.
+// THE PROPOSED BAND, from the four hosted runs of Dec 5 (probe 47593152582): healthy controls read median 3.1 to 4.9 and p95 20.5 to 37.7; the one loose control read 13.5 / 76. Void above median 10 or p95 45. No box numbers yet.
+const WF_VOID_MEDIAN_MS = 10, WF_VOID_P95_MS = 45;
+const barControlQuiet = (s) => s.n > 0 && s.median <= WF_VOID_MEDIAN_MS && s.p95 <= WF_VOID_P95_MS;
 // THE FADE'S REFERENCE SHIFT (coarse-C stabilising, Nov 5/6, Fable: "judge C against the same-turn main control, not the fixed +5 slack"). The fade is NOT free on this box: its keys land a median
 // ~9 ms (4.8..11.2) behind the fast control's, p95 ~17.5 (11.5..27.5) and its main-thread cost ~2.8 ms (1.4..5.6) above it - the same on 8aae0c76, 6ea4007f and 8d56e13e (20 runs, three trees,
 // interleaved: a box state, not a commit; the first 29 runs of ticket 150 had it at -1.6..+1.8). A budget of +5 over the control sat INSIDE that, so C and C2 flapped. They are now held to the
@@ -138,6 +145,10 @@ ok('P5 FULL_COVER is gone from the growth module (it was kept "for the old fill-
   const lc = { clean: otherKeysOk(long(true, { 0: 65 }), 50), k2: otherKeysOk(long(true, { 0: 65, 1: 51 }), 50), k200: otherKeysOk(long(true, { 199: 51 }), 50), last: otherKeysOk(long(true, { [LONG_KEYS - 1]: 51 }), 50), at50: otherKeysOk(long(true, { 199: 50 }), 50), offFirst: otherKeysOk(long(false, { 0: 51 }), 50), walk: otherKeysOk(long(true, { 9: 57.5, 18: 63.2, 109: 51.5 }), 50) };
   ok(`P11 A+L's rule on ${LONG_KEYS}-key bursts: a clean day burst passes (its 65 ms swap key aside); one key over 50 ms anywhere after the first is red (key 2, key 200, the last); 50 passes; off the day room the first key is held too; the walk's own burst (57.5 / 63.2 / 51.5 ms) is red`,
     lc.clean && !lc.k2 && !lc.k200 && !lc.last && lc.at50 && !lc.offFirst && !lc.walk, JSON.stringify(lc));
+  // P12 - the void rule for the bar's own controls (Fable, Dec 5, 6:36 pm): the four hosted runs' controls, median and p95 of work + frame
+  const bq = { quiet: [[4.4, 28.5], [4.9, 28.1], [3.2, 23.3], [3.5, 37.7], [4.3, 20.5], [10, 45]].map(([median, p95]) => barControlQuiet({ n: 100, median, p95 })), loose: [[13.5, 76], [10.1, 28], [4.4, 45.1]].map(([median, p95]) => barControlQuiet({ n: 100, median, p95 })), empty: barControlQuiet({ n: 0, median: null, p95: null }) };
+  ok('P12 a bar control (work + frame) is quiet at a median of 10 ms or less and a p95 of 45 ms or less; the loose run seen (13.5 / 76) and either limit passed alone are void, and so is an empty one',
+    bq.quiet.every(Boolean) && !bq.loose.some(Boolean) && !bq.empty, JSON.stringify(bq));
 }
 
 // ---- PART 2 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -212,6 +223,10 @@ async function part2() {
       // a sample's value by name, read when the round is READ (every message has run by then): ms, busy, frame, or cost = busy + frame (null while either is unanswered)
       window.__val = (x, f) => (f === 'busy' || f === 'frame') ? (x.k ? x.k[f] : null) : f === 'cost' ? ((x.k && x.k.busy != null && x.k.frame != null) ? x.k.busy + x.k.frame : null) : x[f];
       document.addEventListener('keydown', kd, true); document.addEventListener('beforeinput', spin, true); document.addEventListener('beforeinput', bi, true);
+      // THE KEY'S WORK (Dec 5): keydown -> its beforeinput's bubble at the document (this editor never fires input on a key). With that frame's own work it is the reading B and C are judged on
+      if (window.__wkOff) window.__wkOff();
+      const wk = () => { if (cur) cur.work = performance.now() - t0; }; document.addEventListener('beforeinput', wk, false); window.__wkOff = () => document.removeEventListener('beforeinput', wk, false);
+      window.__wf = (x) => ((x.k && x.k.work != null && x.k.frame != null) ? x.k.work + x.k.frame : null);
       window.__latOff = () => { document.removeEventListener('keydown', kd, true); document.removeEventListener('beforeinput', spin, true); document.removeEventListener('beforeinput', bi, true); };
       window.__rlMutantMs = ${MUTANT_MS}; window.__rlMutantStall = ${MUTANT_STALL_MS}; window.__rlMutantFade = ${MUTANT_FADE_MS};
       window.__rlMutantSwap = ${MUTANT_SWAP_MS}; window.__rlMutantSecond = ${MUTANT_SECOND_MS}; window.__kn = 0;
@@ -225,6 +240,9 @@ async function part2() {
     const show = (st) => JSON.stringify({ n: st.n, median: r1(st.median), p95: r1(st.p95), max: r1(st.max) });
     // THE SWAP KEY: one control burst, in key order (the first sample is the first key typed after arm(), the swap key by day), with the room it was typed in
     const burst = (cond) => app.evalJs(`(() => { const xs = window.__lat.filter((x) => ${cond}); return { day: !!(window.__dayAtArm && window.__isDay()), ms: xs.map((x) => x.ms), cost: xs.map((x) => window.__val(x, 'cost')) }; })()`);
+    // the same samples read as work + frame (null while either is unanswered)
+    const latWf = (flash) => app.evalJs(`window.__lat.filter((x) => x.flash === ${JSON.stringify(flash)}).map((x) => window.__wf(x))`);
+    const burstWf = (cond) => app.evalJs(`(() => { const xs = window.__lat.filter((x) => ${cond}); return { day: !!(window.__dayAtArm && window.__isDay()), ms: xs.map((x) => window.__wf(x)) }; })()`);
     const stored = (id) => app.evalJs(`(JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => e.id === ${JSON.stringify(id)}) || {}).text ?? ''`);
 
     const pageId = await openPage();
@@ -257,6 +275,7 @@ async function part2() {
     const TARGET_KEYS = 80;
     const measure = async () => {
       const M = { holdAll: [], fadeAll: [], slowAll: [], rounds: [], restPre: [], restFast: [], burstsPre: [], burstsFast: [], fine: { hold: { cost: [] }, fade: { cost: [] }, pre: { cost: [] }, fast: { cost: [] } }, flashPremise: true, filterPremise: true, savedAll: true, lastSaved: '' };
+      M.wf = { hold: [], fade: [], pre: [], fast: [] };
       for (let round = 1; round <= MAX_ROUNDS && (M.holdAll.length < TARGET_KEYS || M.fadeAll.length < TARGET_KEYS || M.restPre.length < TARGET_KEYS || M.restFast.length < TARGET_KEYS); round += 1) {
         // the control for the fade: a round of its own - the same page state (7 words, goal 8, the sprout, freshly opened) and the same fast, fixed gap, no crossing. It is NOT typed inside the crossing
         // round: measured, a fast burst earlier in that round leaves the hold's keys a slow tail (p95 60-90 ms) that has nothing to do with the flash.
@@ -268,6 +287,7 @@ async function part2() {
         // M.restFast.push(...await lat('false'));
         // M.fine.fast.cost.push(...(await lat('false', 'cost')).filter((v) => v !== null));
         { const b = await burst("x.flash === 'false'"); M.burstsFast.push(b); M.restFast.push(...swapless(b, 'ms')); M.fine.fast.cost.push(...swapless(b, 'cost')); }
+        M.wf.fast.push(...swapless(await burstWf("x.flash === 'false'"), 'ms'));
         await seedAndReopen(pageId, 7, { n: 8, unit: 'words' });
         await arm();
         await typeSteady(PRE_KEYS);   // the control for the hold: its pace, seconds before the 8th word
@@ -296,10 +316,12 @@ async function part2() {
         M.holdAll.push(...h); M.fadeAll.push(...f);
         M.fine.hold.cost.push(...(await lat('true', 'cost')).filter((v) => v !== null));
         M.fine.fade.cost.push(...(await lat('fading', 'cost')).filter((v) => v !== null));
+        M.wf.hold.push(...(await latWf('true')).filter((v) => v !== null)); M.wf.fade.push(...(await latWf('fading')).filter((v) => v !== null));
         // PARKED - SUPERSEDED by THE SWAP KEY (Nick's ruling 1, Nov 6): the controls leave out the day swap key. The line(s) that stood, verbatim (the successor is the line below this block):
         // M.fine.pre.cost.push(...(await app.evalJs(`window.__lat.filter((x) => x.key < ${tailAt} && x.flash === 'false').map((x) => window.__val(x, 'cost'))`)).filter((v) => v !== null));
         // M.restPre.push(...await app.evalJs(`window.__lat.filter((x) => x.key < ${tailAt} && x.flash === 'false').map((x) => x.ms)`));
         { const b = await burst(`x.key < ${tailAt} && x.flash === 'false'`); M.burstsPre.push(b); M.restPre.push(...swapless(b, 'ms')); M.fine.pre.cost.push(...swapless(b, 'cost')); }
+        M.wf.pre.push(...swapless(await burstWf(`x.key < ${tailAt} && x.flash === 'false'`), 'ms'));
         // WHERE the slow frames fell: a fade key more than 20 ms over that round's fade median (or over 50 ms outright), with its offset from the moment the fade began and from the moment it ended
         const att = await app.evalJs(`(() => {
           const fl = window.__fl, tF = (fl.find((x) => x[1] === 'fading') || [null])[0], iT = fl.findIndex((x) => x[1] === 'true');
@@ -322,6 +344,10 @@ async function part2() {
     // THE MEASUREMENTS. (a) one whose own slow control caught a box stall is VOID and taken again; (b) a RED must be reproduced: the first measurement passing is the verdict; one failing is
     // measured again, and the guard fails only when two measurements fail (a third settles a split). A regression on the keystroke path - the flash's cost, the fade's repaint - shows in every
     // measurement; a one-off the box threw at the fade (measured once in 24: a fade median 6.8 ms over its control with the controls and the hold clean) does not. Every measurement is logged.
+    // THE BAR FOR B AND C SINCE Dec 5 (Fable, 5:16 pm, ruling the bar table: "New reading (the key's work plus that frame's own work) becomes the bar for ... rhizome-latency's B and C bars"; "The clock stays the bar
+    // for ... rhizome-latency's ceilings"). x and base are WORK + FRAME; clk is the same keys on the clock, for the 100 ms ceiling. C's shift is the cost's reference shift (REF.c2), as the probe proved it.
+    const barB = (x, base, clk) => x.n >= MIN_KEYS && base.n >= MIN_KEYS && x.median <= base.median + MEDIAN_SLACK && x.p95 <= base.p95 + P95_SLACK && clk.max <= MAX_MS;
+    const barC = (x, base, clk) => x.n >= MIN_KEYS && base.n >= MIN_KEYS && x.median <= base.median + REF.c2 + MEDIAN_SLACK && x.p95 <= base.p95 + P95_SLACK && clk.max <= MAX_MS;
     const judge = (m) => {
       const r = stat(m.restPre), f = stat(m.restFast), h = stat(m.holdAll), d = stat(m.fadeAll);
       // PARKED - SUPERSEDED by the reference-shift check (Fable, Nov 6; coarse-C stabilising). The line(s) that stood, verbatim (the successor is the line below this block):
@@ -335,7 +361,9 @@ async function part2() {
       // PARKED - SUPERSEDED by THE SWAP KEY (Nick's ruling 1, Nov 6): a control is void when a key breaks ITS bar (the day swap key's is 70 ms). The line(s) that stood, verbatim (the successor is the line below this block):
 //       return { b: within(h, r), c: within(d, f, REF), b2: fine(fc(m.fine.hold.cost), fc(m.fine.pre.cost)), c2: fine(fc(m.fine.fade.cost), fc(m.fine.fast.cost), REF.c2), noisy: r.max > REST_NOISE_MS || f.max > REST_NOISE_MS,control: show(r), controlFast: show(f), flash: show(h), fade: show(d) };
       const noisy = ![...m.burstsPre, ...m.burstsFast].every((bu) => burstOk(bu, REST_NOISE_MS));
-      return { b: within(h, r), c: within(d, f, REF), b2: fine(fc(m.fine.hold.cost), fc(m.fine.pre.cost)), c2: fine(fc(m.fine.fade.cost), fc(m.fine.fast.cost), REF.c2), noisy, control: show(r), controlFast: show(f), flash: show(h), fade: show(d) };
+      // PARKED, NOT DELETED (FIX, Dec 5; the new bar for B and C, above; B2, C2 and the void rule unchanged). The line that stood:
+      //>      return { b: within(h, r), c: within(d, f, REF), b2: fine(fc(m.fine.hold.cost), fc(m.fine.pre.cost)), c2: fine(fc(m.fine.fade.cost), fc(m.fine.fast.cost), REF.c2), noisy, control: show(r), controlFast: show(f), flash: show(h), fade: show(d) };
+      return { b: barB(fc(m.wf.hold), fc(m.wf.pre), h), c: barC(fc(m.wf.fade), fc(m.wf.fast), d), b2: fine(fc(m.fine.hold.cost), fc(m.fine.pre.cost)), c2: fine(fc(m.fine.fade.cost), fc(m.fine.fast.cost), REF.c2), noisy, control: show(r), controlFast: show(f), flash: show(h), fade: show(d) };
     };
     const attempts = [];
     let M, passes = 0, fails = 0;
@@ -347,9 +375,13 @@ async function part2() {
       const t1 = new Date().toISOString();
       const j = judge(M);
       const good = j.b && j.c && j.b2 && j.c2 && M.flashPremise && M.savedAll;
-      attempts.push({ n, t0, t1, void: j.noisy, ok: good, control: j.control, controlFast: j.controlFast, flash: j.flash, fade: j.fade });
+      // PARKED, NOT DELETED (FIX, Dec 5; the bar's own controls void a measurement too). The two lines that stood:
+      //>      attempts.push({ n, t0, t1, void: j.noisy, ok: good, control: j.control, controlFast: j.controlFast, flash: j.flash, fade: j.fade });
+      //>      if (j.noisy) continue;
+      const loose = !barControlQuiet(stat(M.wf.pre)) || !barControlQuiet(stat(M.wf.fast));
+      attempts.push({ n, t0, t1, void: j.noisy || loose, loose, ok: good, control: j.control, controlFast: j.controlFast, flash: j.flash, fade: j.fade });
       if (!M.flashPremise) break;
-      if (j.noisy) continue;
+      if (j.noisy || loose) continue;
       if (good) passes += 1; else fails += 1;
       if (passes >= 2 || fails >= 2 || (n === 1 && good)) break;
     }
@@ -357,6 +389,8 @@ async function part2() {
     const holdSt = stat(holdAll), fadeSt = stat(fadeAll);
     // the baseline: the control bursts, pooled over the rounds of the attempt that stands
     const restSt = stat(restPre), fastSt = stat(restFast);
+    // the bar's own readings (work + frame), declared before B reads them
+    const wfSt = { pre: stat(M.wf.pre), hold: stat(M.wf.hold), fast: stat(M.wf.fast), fade: stat(M.wf.fade) };
     // PARKED - SUPERSEDED by the reference-shift check (Fable, Nov 6; coarse-C stabilising). The line(s) that stood, verbatim (the successor is the line below this block):
 //     console.log('RL-RAW: ' + JSON.stringify({ mutantMs: MUTANT_MS, mutantStallMs: MUTANT_STALL_MS, attempts, restA, restPre, restFast, hold: holdAll, fade: fadeAll, fine: M.fine }));
     // PARKED - SUPERSEDED by THE SWAP KEY (Nick's ruling 1, Nov 6): the raw line carries the swap-key mutants and the control bursts in key order. The line(s) that stood, verbatim (the successor is the line below this block):
@@ -377,8 +411,14 @@ async function part2() {
       allBursts.length > 0 && dayBursts.every(swapKeyOk), `swap keys ${JSON.stringify(swapKeys)} | over ${REST_NOISE_MS} ms ${swapKeys.filter((x) => x > REST_NOISE_MS).length} | max ${swapKeys.length ? Math.max(...swapKeys) : null}`);
     ok('B premise: every round crossed the goal and the flash was HOLDING - on main with the drop-shadow actually applied to the full field, under Arbor\'s vines with the brass copy\'s composited layer running its animation', flashPremise && filterPremise, JSON.stringify(rounds.slice(-1)));
     ok(`B premise: at least ${MIN_KEYS} keys were painted while data-flash was true (${rounds.length} round(s); a flash that was over before the keys landed certifies nothing)`, holdSt.n >= MIN_KEYS, show(holdSt));
-    ok(`B typing inside the flash is as fast as typing at rest: median within ${MEDIAN_SLACK} ms and p95 within ${P95_SLACK} ms of the rest numbers, and no key over ${MAX_MS} ms`,
-      holdSt.n >= MIN_KEYS && restSt.n >= MIN_KEYS && holdSt.median <= restSt.median + MEDIAN_SLACK && holdSt.p95 <= restSt.p95 + P95_SLACK && holdSt.max <= MAX_MS, `rest ${show(restSt)} | flash ${show(holdSt)}`);
+    // PARKED, NOT DELETED (FIX, Dec 5; Fable, 5:16 pm: the bar is the new reading; the clock is printed beside it). The lines that stood:
+    //>    ok(`B typing inside the flash is as fast as typing at rest: median within ${MEDIAN_SLACK} ms and p95 within ${P95_SLACK} ms of the rest numbers, and no key over ${MAX_MS} ms`,
+    //>      holdSt.n >= MIN_KEYS && restSt.n >= MIN_KEYS && holdSt.median <= restSt.median + MEDIAN_SLACK && holdSt.p95 <= restSt.p95 + P95_SLACK && holdSt.max <= MAX_MS, `rest ${show(restSt)} | flash ${show(holdSt)}`);
+    ok(`B typing inside the flash costs no more than typing at rest, on the bar (the key's work plus that frame's own work): median within ${MEDIAN_SLACK} ms and p95 within ${P95_SLACK} ms of the rest numbers; and no key over ${MAX_MS} ms on the clock`,
+      barB(wfSt.hold, wfSt.pre, holdSt), `bar: rest ${show(wfSt.pre)} | flash ${show(wfSt.hold)} ; clock, printed beside: rest ${show(restSt)} | flash ${show(holdSt)}`);
+    // the measurement the verdict lines stand on: if its own bar control is loose, B and C are not a verdict either way - this line says VOID and the run is taken again
+    ok(`VOID-check the bar's own controls are quiet enough to judge B and C: rest and fast control (work + frame) each at a median of ${WF_VOID_MEDIAN_MS} ms or less and a p95 of ${WF_VOID_P95_MS} ms or less; over it the run is VOID, B and C neither passed nor failed`,
+      barControlQuiet(wfSt.pre) && barControlQuiet(wfSt.fast), `rest ${show(wfSt.pre)} | fast ${show(wfSt.fast)}`);
     ok(`C premise: at least ${MIN_KEYS} keys were painted during the fade (enough that a percentile means something)`, fadeSt.n >= MIN_KEYS, show(fadeSt));
     const costSt = { pre: stat(M.fine.pre.cost), hold: stat(M.fine.hold.cost), fast: stat(M.fine.fast.cost), fade: stat(M.fine.fade.cost) };
     ok(`B2 main-thread time per key inside the flash (the key's handler task + the frame that paints it, ms): the median is within ${COST_MEDIAN_SLACK} ms of the same page's control - a cost the frame clock hides`,
@@ -386,8 +426,11 @@ async function part2() {
     // ARCHIVED PARK (#13 step 14): archive/rhizome-latency.mjs.parked.md record 1
     ok(`C2 main-thread time per key inside the fade: the median is within ${COST_MEDIAN_SLACK} ms of the fast control's PLUS the fade's reference cost (${REF.c2} ms, ${REF_SRC})`,
       costSt.fade.n >= MIN_KEYS && costSt.fast.n >= MIN_KEYS && costSt.fade.median <= costSt.fast.median + REF.c2 + COST_MEDIAN_SLACK, `control ${show(costSt.fast)} | fade ${show(costSt.fade)} | shift ${r1(costSt.fade.median - costSt.fast.median)} vs ref ${REF.c2}`);
-    ok(`C typing inside the fade is as fast as at rest at the same pace (the same budgets over the fade's reference shift - median +${REF.c} ms, p95 +${REF.p95} ms, ${REF_SRC} - against the fast control; no key over ${MAX_MS} ms)`, fadeSt.n >= MIN_KEYS && fastSt.n >= MIN_KEYS && fadeSt.median <= fastSt.median + REF.c + MEDIAN_SLACK && fadeSt.p95 <= fastSt.p95 + REF.p95 + P95_SLACK && fadeSt.max <= MAX_MS,
-      `rest ${show(fastSt)} | fade ${show(fadeSt)} | shift median ${r1(fadeSt.median - fastSt.median)} p95 ${r1(fadeSt.p95 - fastSt.p95)} vs ref ${REF.c}/${REF.p95}`);
+    // PARKED, NOT DELETED (FIX, Dec 5; Fable, 5:16 pm: the bar is the new reading; the clock is printed beside it). The lines that stood:
+    //>    ok(`C typing inside the fade is as fast as at rest at the same pace (the same budgets over the fade's reference shift - median +${REF.c} ms, p95 +${REF.p95} ms, ${REF_SRC} - against the fast control; no key over ${MAX_MS} ms)`, fadeSt.n >= MIN_KEYS && fastSt.n >= MIN_KEYS && fadeSt.median <= fastSt.median + REF.c + MEDIAN_SLACK && fadeSt.p95 <= fastSt.p95 + REF.p95 + P95_SLACK && fadeSt.max <= MAX_MS,
+    //>      `rest ${show(fastSt)} | fade ${show(fadeSt)} | shift median ${r1(fadeSt.median - fastSt.median)} p95 ${r1(fadeSt.p95 - fastSt.p95)} vs ref ${REF.c}/${REF.p95}`);
+    ok(`C typing inside the fade costs no more than at rest at the same pace, on the bar (the key's work plus that frame's own work): median within the fade's reference cost (${REF.c2} ms, ${REF_SRC}) + ${MEDIAN_SLACK} ms and p95 within ${P95_SLACK} ms of the fast control; and no key over ${MAX_MS} ms on the clock`,
+      barC(wfSt.fade, wfSt.fast, fadeSt), `bar: rest ${show(wfSt.fast)} | fade ${show(wfSt.fade)} | shift median ${r1(wfSt.fade.median - wfSt.fast.median)} ; clock, printed beside: rest ${show(fastSt)} | fade ${show(fadeSt)} | shift median ${r1(fadeSt.median - fastSt.median)} p95 ${r1(fadeSt.p95 - fastSt.p95)} vs ref ${REF.c}/${REF.p95}`);
     // The slow keys against the fade's start (information, never a verdict). Fable's suspect: the full-field drop-shadow FILTER is dropped at the instant the fade begins, forcing one big repaint.
     // If the slow keys line up here (sinceFadeStart near 0), the filter is the cause.
     const near = slowAll.filter((k) => k.sinceFadeStart !== null && Math.abs(k.sinceFadeStart) <= 150);

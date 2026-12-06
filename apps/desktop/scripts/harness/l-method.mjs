@@ -1,5 +1,5 @@
 // L-METHOD - the shared L method (scripts/lib/l-method.mjs) run on its own, on whatever tree is built: the control against itself must be GREEN, and +5 ms and +10 ms of busy-wait
-// added to every key in one arm must be RED on the main-thread cost reading (INK, Nov 9; Fable's ruling: L's second reading). It is the control bracket for a box turn (run it on
+// added to every key in one arm must be RED on the main-thread cost reading (INK, Nov 9; Fable's ruling: L's second reading). Since Dec 5 (Fable, 5:16 pm) that reading is the key's WORK plus that frame's work, and it alone is the verdict here. It is the control bracket for a box turn (run it on
 // origin/main before and after a feature's L) and the proof that the method can still see a slow key. No feature is judged here: the page is a plain Flux page (the flag off).
 // Run: node scripts/harness/l-method.mjs (from apps/desktop; a box turn). On Actions it prints the method as INFORMATION unless L_METHOD_FORCE=1 (a software renderer is too noisy to judge).
 import { withHarness } from '../runtime-verify.mjs';
@@ -21,7 +21,8 @@ try { await withHarness(async (app) => {
   await app.waitFor("!document.querySelector('.wz-splash')", { timeout: 15000, label: 'splash gone' }).catch(() => {});
   let seq = 0;
   const L = makeL({
-    app, ev, sleep, cycle: 'the signal holds while she writes on ',
+    // THE BAR (Fable, Dec 5, 5:16 pm): this file judges the key's work plus that frame's work; the clock is printed beside it
+    app, ev, sleep, cycle: 'the signal holds while she writes on ', bar: 'work+frame',
     // both arms are the same plain page: a fresh page through the app's seam, opened, the caret at the end
     prepare: async () => {
       const id = `lmethod-${Date.now()}-${seq += 1}`;

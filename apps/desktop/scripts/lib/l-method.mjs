@@ -30,14 +30,17 @@ export const r1 = (x) => (x === null || x === undefined ? null : Math.round(x * 
 // The meter, as page source. `extra` ms of busy-wait go in the key path (beforeinput capture, before the meter's own listeners) when the arm is J and a mutant is asked for.
 export const meterSource = (extra) => `(() => { window.__lat = []; window.__ks = []; let t0 = 0, cur = null; if (window.__latOff) window.__latOff();
   const kd = () => { t0 = performance.now(); const k = { busy: null, frame: null, s0: t0 }; cur = k; window.__ks.push(k); };
-  const inp = () => { const k = cur; if (!k || k.busy !== null || k.posted) return; k.posted = true; const mc = new MessageChannel(); mc.port1.onmessage = () => { k.busy = performance.now() - k.s0; mc.port1.close(); }; mc.port2.postMessage(0); };
+  const inp = () => { const k = cur; if (k) k.work = performance.now() - k.s0; if (!k || k.busy !== null || k.posted) return; k.posted = true; const mc = new MessageChannel(); mc.port1.onmessage = () => { k.busy = performance.now() - k.s0; mc.port1.close(); }; mc.port2.postMessage(0); };
   const spin = () => { ${extra ? `const e = performance.now() + ${Number(extra)}; while (performance.now() < e) { /* the mutant: a slow key */ }` : ''} };
   const bi = () => { const t = t0, k = cur; requestAnimationFrame(() => { const r = performance.now(); const mc = new MessageChannel(); mc.port1.onmessage = () => { if (k) k.frame = performance.now() - r; mc.port1.close(); };
     mc.port2.postMessage(0); requestAnimationFrame(() => { window.__lat.push(performance.now() - t); }); }); };
   document.addEventListener('keydown', kd, true); document.addEventListener('beforeinput', spin, true); document.addEventListener('beforeinput', bi, true); document.addEventListener('beforeinput', inp, false); document.addEventListener('input', inp, false);
   window.__latOff = () => { document.removeEventListener('keydown', kd, true); document.removeEventListener('beforeinput', spin, true); document.removeEventListener('beforeinput', bi, true); document.removeEventListener('beforeinput', inp, false); document.removeEventListener('input', inp, false); }; return true; })()`;
 
-export function makeL({ app, ev, sleep, prepare, stoodRight, cycle, rounds = L_ROUNDS, keys = L_KEYS, minKeys = L_MIN_KEYS, gap = L_GAP, maxMs = L_MAX_MS }) {
+export function makeL({ app, ev, sleep, prepare, stoodRight, cycle, rounds = L_ROUNDS, keys = L_KEYS, minKeys = L_MIN_KEYS, gap = L_GAP, maxMs = L_MAX_MS, bar = 'busy+frame' }) {
+  // `bar` (Dec 5): 'work+frame' makes the COST reading the key's WORK (keydown -> the end of its beforeinput/input, no waiting task) plus that frame's work, and that reading alone the verdict; the clock is
+  // printed beside it. The default is the method as it was (BUSY + FRAME, and the clock gates too): the harnesses that did not ask keep their bar.
+  const workBar = bar === 'work+frame', part = workBar ? 'work' : 'busy';
   const runArms = async (label, { extra = 0, on = true } = {}) => {
     const lat = { C: [], J: [] };
     let cursor = 0;
@@ -48,7 +51,9 @@ export function makeL({ app, ev, sleep, prepare, stoodRight, cycle, rounds = L_R
         for (let i = 0; i < keys; i += 1) { await app.typeKeys(cycle[cursor % cycle.length]); cursor += 1; await sleep(gap); }
         await sleep(250);
         const got = await ev('window.__lat.slice()');
-        const cost = (await ev('window.__ks.map((k) => (k.busy != null && k.frame != null ? k.busy + k.frame : null))')).filter((x) => x != null);
+        // PARKED, NOT DELETED (FIX, Dec 5; Fable, 5:16 pm, ruling the bar table: the new reading, the key's work plus that frame's own work, is the bar for l-method; the clock is printed beside it). The old line:
+        //>  const cost = (await ev('window.__ks.map((k) => (k.busy != null && k.frame != null ? k.busy + k.frame : null))')).filter((x) => x != null);
+        const cost = (await ev(`window.__ks.map((k) => (k.${part} != null && k.frame != null ? k.${part} + k.frame : null))`)).filter((x) => x != null);
         if (round > 0) lat[arm].push({ lat: got, cost, stood });
       }
     }
@@ -65,8 +70,12 @@ export function makeL({ app, ev, sleep, prepare, stoodRight, cycle, rounds = L_R
     const stood = lat.J.every((r) => stoodRight('J', on, r.stood)) && lat.C.every((r) => stoodRight('C', false, r.stood));
     const clock = judge('lat', maxMs), cost = judge('cost', null);
     // L's verdict = BOTH readings
-    const pass = enough && stood && clock.pass && cost.pass;
-    return { pass, line: `${label}: clock [${clock.line}] cost [${cost.line}]`, enough, stoodRight: stood, clock, cost, C: { clock: clock.C, cost: cost.C }, J: { clock: clock.J, cost: cost.J } };
+    // PARKED, NOT DELETED (FIX, Dec 5; Fable, 5:16 pm, ruling the bar table: the new reading, the key's work plus that frame's own work, is the bar for l-method; the clock is printed beside it). The old line:
+    //>  const pass = enough && stood && clock.pass && cost.pass;
+    //>  return { pass, line: `${label}: clock [${clock.line}] cost [${cost.line}]`, ... };
+    const pass = enough && stood && (workBar || clock.pass) && cost.pass;
+    const said = workBar ? `${label}: THE BAR, the key's work plus that frame's work [${cost.line}] clock, printed beside [${clock.line}]` : `${label}: clock [${clock.line}] cost [${cost.line}]`;
+    return { pass, line: said, enough, stoodRight: stood, clock, cost, C: { clock: clock.C, cost: cost.C }, J: { clock: clock.J, cost: cost.J } };
   };
 
   // GREEN, the subject, then the two mutants. `ok` records (name, pass, detail).
