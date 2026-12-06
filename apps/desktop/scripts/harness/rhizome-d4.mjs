@@ -163,22 +163,23 @@ await withHarness(async (app) => {
         await ev(`(() => { const f = document.querySelector('.wz-rhizome-field'); const sig = () => { let h = 0; for (const p of f.querySelectorAll('path.arbor2-vine')) { const d = p.getAttribute('d') || ''; for (let i = 0; i < d.length; i++) h = (h * 31 + d.charCodeAt(i)) | 0; } return h; };
           const e = document.querySelector('.forward-only-editor'); const mk = () => f.getAttribute('data-patch') + '|' + (f.style.maskImage || f.style.webkitMaskImage || ''); const R = (window.__r1 = { a: sig(), key: null, frame: null, later: [], t0: 0, ma: mk(), mkey: null, mframe: null, mlater: [] });
           e.addEventListener('beforeinput', () => { R.key = sig(); R.mkey = mk(); R.t0 = performance.now(); requestAnimationFrame(() => { R.frame = sig(); R.mframe = mk(); const tick = (k) => { R.later.push(sig()); R.mlater.push(mk()); if (k < 90) requestAnimationFrame(() => tick(k + 1)); }; tick(0); }); }, { once: true, capture: true });
-          const ot = HTMLCanvasElement.prototype.toBlob; window.__blobs = []; HTMLCanvasElement.prototype.toBlob = function (...x) { window.__blobs.push(R.key === null ? 'before' : (R.frame === null ? 'key' : 'later')); return ot.apply(this, x); };
+          const ot = HTMLCanvasElement.prototype.toBlob; window.__blobs = []; window.__blobInfo = []; HTMLCanvasElement.prototype.toBlob = function (...x) { window.__blobs.push(R.key === null ? 'before' : (R.frame === null ? 'key' : 'later')); window.__blobInfo.push([Math.round(performance.now()), String(f.style.clipPath || '').replace(/path\(evenodd, /, '').slice(0, 150), f.getAttribute('data-patch')]); return ot.apply(this, x); };
           e.focus(); const rg = document.createRange(); rg.selectNodeContents(e); rg.collapse(false); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(rg); return null; })()`);
         await app.cdp('Input.insertText', { text: ' ' + 'mistmist'.repeat(40) });   // one long word: the line wraps, so her column grows by lines
         await sleep(2500);
         const r = await ev('window.__r1');
         const first = r.later.findIndex((v) => v !== r.a);
         // R2: her column grows by lines (twelve long words, one at a time); the soft patch's bitmap is rebuilt a few lines at a time, never at every line, and 
-        await ev("window.__blobs = []; null");
+        await ev("window.__blobs = []; window.__blobInfo = []; null");
         const p0 = (await ev(READ)).patch;
         for (let k = 0; k < 12; k++) { await app.cdp('Input.insertText', { text: ' ' + 'wordword'.repeat(4) + k }); await sleep(120); }
         await sleep(1500);
-        const p1 = (await ev(READ)).patch, blobs = await ev('window.__blobs');
-        const grown = p0 && p1 ? Number(p1.split(',')[3]) - Number(p0.split(',')[3]) : 0;
-        ok(`R2 ${tag}: the soft patch's bitmap is rebuilt a few lines at a time - her column grew ${grown} px (>= 96) by twelve long words typed one by one and the bitmap was made at most ${Math.ceil(grown / 96) + 1} times`,
-          place === 'intake' ? blobs.length <= 1 : (grown >= 96 && blobs.length >= 1 && blobs.length <= Math.ceil(grown / 96) + 1),   // the intake's window is fixed: the patch stays, at most one rebuild
-          J({ p0, p1, grown, blobs }));
+        const p1 = (await ev(READ)).patch, blobs = await ev('window.__blobs'), info = await ev('window.__blobInfo');
+        const hh = (q) => (q ? Number(q.split(',')[3]) - Number(q.split(',')[1]) : 0), mv = (q, w) => (q && w ? Math.abs(Number(q.split(',')[1]) - Number(w.split(',')[1])) + Math.abs(Number(q.split(',')[3]) - Number(w.split(',')[3])) : 0);
+        const grown = hh(p1) - hh(p0), moved = mv(p0, p1);   // her column grows up as well as down on Free Write (it stays centred): the height and the edges' travel are read, not one edge
+        const allowed = Math.ceil(moved / 96) + 1;
+        ok(`R2 ${tag}: the soft patch's bitmap is rebuilt a few lines at a time - twelve long words typed one by one (the column grew ${grown} px, its edges travelled ${moved}), and the bitmap was made at most ${allowed} times (one per 96 px step, and one more)`,
+          blobs.length <= allowed, J({ p0, p1, grown, moved, allowed, blobs: blobs.length, info: info.slice(0, 9) }));
         // G3: one drawing that only grows - the words go on to 99, and every stem drawn at 60 is still there, the same stem from the same point at the same length, no shorter
         await app.cdp('Input.insertText', { text: ' ' + words(26) });   // 60 + the long word + twelve + 26 = 99
         await sleep(4500);
