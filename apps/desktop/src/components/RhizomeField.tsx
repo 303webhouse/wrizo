@@ -67,6 +67,8 @@ function rectsInStage(selectors: string[], stage: DOMRect): Rect[] {
 // D4 (Fable, Dec 6, condition 2): the vines are hidden behind her WRITING COLUMN by a soft patch, not a hard page rectangle: the column's own box plus PATCH_PAD, its edge blurred (PATCH_BLUR, a standard
 // deviation) and its corners rounded, so no stem at full strength lies under a letter (the pad is two blurs). `patch` is that box (null where no editor stands); `hard` the chrome's holes alone.
 const PATCH_PAD = 44, PATCH_BLUR = 22, PATCH_RADIUS = 36;
+// the patch's top and bottom edges move in steps of PATCH_STEP px (outward, so her lines are always inside): the bitmap is rebuilt a few lines at a time, not at every new line (Fable, Dec 6 7:45 am)
+const PATCH_STEP = 96;
 // the vines' root stands at ROOT_AT of the page's height from its top (TOUR roots at the middle of her lines, y 300 of 768, above the page's middle): a fixed place on the page, so it never moves as she types
 const ROOT_AT = 0.34;
 // the first-run screen's own words (its head lines, count and sign-in line, and the close mark) each get a small soft hole of their own, so the field can run under the whole window (Fable, Dec 6 6:55 am, item 2)
@@ -97,7 +99,7 @@ function measure(svg: SVGSVGElement, paper: HTMLElement): Measured | null {
     ed = new DOMRect(l, t, Math.max(0, r - l), Math.max(0, b - t));
   }
   const patch: Rect | null = ed && ed.width >= 40 && ed.height >= 20
-    ? { left: ed.left - stage.left - PATCH_PAD, top: ed.top - stage.top - PATCH_PAD, right: ed.right - stage.left + PATCH_PAD, bottom: ed.bottom - stage.top + PATCH_PAD } : null;
+    ? { left: ed.left - stage.left - PATCH_PAD, top: Math.floor((ed.top - stage.top - PATCH_PAD) / PATCH_STEP) * PATCH_STEP, right: ed.right - stage.left + PATCH_PAD, bottom: Math.ceil((ed.bottom - stage.top + PATCH_PAD) / PATCH_STEP) * PATCH_STEP } : null;
   const extra: Rect[] = [];
   for (const sel of PATCH_EXTRA) {
     for (const el of liveQueryAll(sel)) {

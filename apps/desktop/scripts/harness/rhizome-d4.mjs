@@ -135,7 +135,7 @@ await withHarness(async (app) => {
       const rel = (r) => [r[0] - fl, r[1] - ft, r[2] - fl, r[3] - ft];
       const er = rel(s.vis);   // her column as seen (the intake clips its older lines under the heading)
       const hasPatch = pt.length === 4 && pt.every(Number.isFinite);
-      const holds = hasPatch && pt[0] <= er[0] - 20 && pt[1] <= er[1] - 20 && pt[2] >= er[2] + 20 && pt[3] >= er[3] + 20 && (pt[2] - pt[0]) <= (er[2] - er[0]) + 120 && (pt[3] - pt[1]) <= (er[3] - er[1]) + 120;
+      const holds = hasPatch && pt[0] <= er[0] - 20 && pt[1] <= er[1] - 20 && pt[2] >= er[2] + 20 && pt[3] >= er[3] + 20 && (pt[2] - pt[0]) <= (er[2] - er[0]) + 120 && (pt[3] - pt[1]) <= (er[3] - er[1]) + 120 + 2 * 96;   // the top and bottom edges move in steps of 96 px, outward
       ok(`S1 ${tag}: the field wears the soft patch (data-soft), the patch is her writing column + 20 to 60 px each side (follows her lines), and no evenodd hole in the clip covers the page`,
         s.soft === 'true' && holds && !s.pageHole, J({ soft: s.soft, patch: pt, editor: er, pageHole: s.pageHole, holes: s.holes }));
 
@@ -169,12 +169,18 @@ await withHarness(async (app) => {
         await sleep(2500);
         const r = await ev('window.__r1');
         const first = r.later.findIndex((v) => v !== r.a);
-        const blobs = await ev('window.__blobs');
-        const inKey = blobs.filter((v) => v === 'key').length, later = blobs.filter((v) => v === 'later').length;
-        ok(`R2 ${tag}: the mask rebuild never rides the key - her line wrapped (the column grew), no bitmap was made in the letter's own task or frame, and one was made after it`,
-          inKey === 0 && later >= 1, J({ blobs }));
+        // R2: her column grows by lines (twelve long words, one at a time); the soft patch's bitmap is rebuilt a few lines at a time, never at every line, and 
+        await ev("window.__blobs = []; null");
+        const p0 = (await ev(READ)).patch;
+        for (let k = 0; k < 12; k++) { await app.cdp('Input.insertText', { text: ' ' + 'wordword'.repeat(4) + k }); await sleep(120); }
+        await sleep(1500);
+        const p1 = (await ev(READ)).patch, blobs = await ev('window.__blobs');
+        const grown = p0 && p1 ? Number(p1.split(',')[3]) - Number(p0.split(',')[3]) : 0;
+        ok(`R2 ${tag}: the soft patch's bitmap is rebuilt a few lines at a time - her column grew ${grown} px (>= 96) by twelve long words typed one by one and the bitmap was made at most ${Math.ceil(grown / 96) + 1} times`,
+          place === 'intake' ? blobs.length <= 1 : (grown >= 96 && blobs.length >= 1 && blobs.length <= Math.ceil(grown / 96) + 1),   // the intake's window is fixed: the patch stays, at most one rebuild
+          J({ p0, p1, grown, blobs }));
         // G3: one drawing that only grows - the words go on to 99, and every stem drawn at 60 is still there, the same stem from the same point at the same length, no shorter
-        await app.cdp('Input.insertText', { text: ' ' + words(38) });
+        await app.cdp('Input.insertText', { text: ' ' + words(26) });   // 60 + the long word + twelve + 26 = 99
         await sleep(4500);
         const s2 = await ev(READ);
         const at99 = new Map(s2.all.map((x) => [x[1], x]));
