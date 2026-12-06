@@ -1,6 +1,7 @@
 // THE BLUR BEHIND THE SIGN-IN POP-UPS (piece C; Fable, Dec 5, 6:10 pm: "One frame per theme of today's dim beside a lighter one, so Nick can choose later; ship with today's"), signed out, production's flags:
 //   gh workflow run frames.yml --ref ci/actions-harness -f ref=<branch> -f themes=plateau -f widths=1366 -f tones=dark -f screens_file=apps/desktop/scripts/frames/popout-blur.mjs
-//     -f screens=arbor-today,arbor-lighter,arborday-today,arborday-lighter,flux-today,flux-lighter,machina-before,machina-blur,nomad-today,nomad-lighter,arbor-forgot,arbor-reset
+//     -f screens=arbor-live,arbor-today,arbor-lighter,flux-live,flux-today,flux-lighter,nomad-live,nomad-today,nomad-lighter,machina-before,machina-blur,arbor-forgot,arbor-reset
+//   <theme>-live      the sign-in pop-up as it is live without the blur (today's dim, sharp picture)
 //   <theme>-today     the sign-in pop-up as built (today's dim, now with the 8 px blur)
 //   <theme>-lighter   the same with a lighter dim, for Nick's choice later (not built)
 //   machina-before    Machina with no layer, as live today; machina-blur: its clear blur layer as built (Machina has no dim to lighten)
@@ -46,12 +47,14 @@ const shot = ({ theme, room = 'night', face = 'signin', style = null }) => async
 };
 
 const lighter = (theme) => `.wz-arrival::after{ background:${THEMES[theme].lighter} !important; }`;
+const SHARP = '.wz-arrival::after{ -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }';
 
 export default {
+  'arbor-live': shot({ theme: 'arbor', style: SHARP }),
+  'flux-live': shot({ theme: 'flux', style: SHARP }),
+  'nomad-live': shot({ theme: 'nomad', style: SHARP }),
   'arbor-today': shot({ theme: 'arbor' }),
   'arbor-lighter': shot({ theme: 'arbor', style: lighter('arbor') }),
-  'arborday-today': shot({ theme: 'arbor', room: 'day' }),
-  'arborday-lighter': shot({ theme: 'arbor', room: 'day', style: lighter('arbor') }),
   'flux-today': shot({ theme: 'flux' }),
   'flux-lighter': shot({ theme: 'flux', style: lighter('flux') }),
   'machina-before': shot({ theme: 'machina', style: '.wz-arrival::after{ display:none !important; }' }),
