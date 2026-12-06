@@ -47,7 +47,8 @@ const shot = ({ theme, room = 'night', face = 'signin', style = null }) => async
 };
 
 const lighter = (theme) => `.wz-arrival::after{ background:${THEMES[theme].lighter} !important; }`;
-const SHARP = '.wz-arrival::after{ -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }';
+const PICTURE = '.wz-arrival > :is(.wz-popout-chart, .wz-hero.behind, .wz-mark), .wz-arrival > .arbor2-front.behind > *';
+const SHARP = `${PICTURE}{ filter:none !important; }`;   // the picture as it is live today: sharp
 
 export default {
   'arbor-live': shot({ theme: 'arbor', style: SHARP }),
@@ -57,7 +58,7 @@ export default {
   'arbor-lighter': shot({ theme: 'arbor', style: lighter('arbor') }),
   'flux-today': shot({ theme: 'flux' }),
   'flux-lighter': shot({ theme: 'flux', style: lighter('flux') }),
-  'machina-before': shot({ theme: 'machina', style: '.wz-arrival::after{ display:none !important; }' }),
+  'machina-before': shot({ theme: 'machina', style: `${SHARP} .wz-arrival::after{ display:none !important; }` }),
   'machina-blur': shot({ theme: 'machina' }),
   'nomad-today': shot({ theme: 'nomad' }),
   'nomad-lighter': shot({ theme: 'nomad', style: lighter('nomad') }),
