@@ -667,7 +667,10 @@ async function callRoute(router, routePath, method, body, session) {
 
   // MUTATION KILLED — remove the throttle check entirely; the exact same
   // 9-failures-then-immediate-retry shape must stop showing ANY 429.
-  const checkAnchor = '  if (isLoginThrottled(email)) {\r\n    res.status(429).json({ error: \'Too many attempts. Try again in a moment.\' });\r\n    return;\r\n  }\r\n\r\n';
+  // PARKED (TRUST, Dec 6: the refusal now sets Retry-After first), the old anchor verbatim:
+  //   const checkAnchor = '  if (isLoginThrottled(email)) {\r\n    res.status(429).json({ error: \'Too many attempts. Try again in a moment.\' });\r\n    return;\r\n  }\r\n\r\n';
+  // SUCCESSOR:
+  const checkAnchor = '  if (isLoginThrottled(email)) {\r\n    res.setHeader(\'Retry-After\', String(THROTTLE_INTERVAL_MS / 1000));   // the throttle lets one attempt in per interval\r\n    res.status(429).json({ error: \'Too many attempts. Try again in a moment.\' });\r\n    return;\r\n  }\r\n\r\n';
   if (!realAuthSrc4.includes(checkAnchor)) throw new Error('(3c) check anchor not found — update this harness');
   resetEnv('X', 50);
   const mutRouter3 = loadAuth({ authSourceOverride: realAuthSrc4.replace(checkAnchor, '') });

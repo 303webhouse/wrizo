@@ -182,14 +182,14 @@ await withPage('B1', async (app) => {
   await app.cdp('Page.addScriptToEvaluateOnNewDocument', { source: SHIM.replace('!window.__meLet', 'window.__meCalls < 2 && !window.__meLet') });
   await app.reload();
   let doorSeen = false; let landed = false;
-  for (let i = 0; i < 90 && !landed; i += 1) {
+  for (let i = 0; i < 300 && !landed; i += 1) {   // up to about 30 s: two refusals of a second each, then the boot's own hold
     if (await ev("!!document.querySelector('.wz-arrival-signin')")) doorSeen = true;
     landed = await ev("!document.querySelector('.wz-arrival')");
     if (!landed) await sleep(100);
   }
   const calls = await ev('window.__meCalls');
-  ok('B1 a start refused twice shows no sign-in door at any moment on a live session', !doorSeen, { doorSeen });
-  ok('B2 it asks again after Retry-After and lands signed in', landed && calls >= 2, { landed, calls });
+  ok('B1 a start refused twice shows no sign-in door at any moment on a live session', !doorSeen, J({ doorSeen }));
+  ok('B2 it asks again after Retry-After and lands signed in', landed && calls >= 2, J({ landed, calls }));
   void wait;
 });
 
@@ -204,7 +204,7 @@ await withPage('B2', async (app) => {
     said = await ev("!!document.querySelector('[data-start-busy]') && !!document.querySelector('[data-start-busy] button')");
     if (!said) await sleep(100);
   }
-  ok('B3 a start that keeps being refused says Wrizo is busy and offers Try again, and never the door', said && !doorSeen, { said, doorSeen });
+  ok('B3 a start that keeps being refused says Wrizo is busy and offers Try again, and never the door', said && !doorSeen, J({ said, doorSeen }));
   if (said) {
     await ev('window.__meLet = true; true');
     await ev("document.querySelector('[data-start-busy] button').click(); true");
