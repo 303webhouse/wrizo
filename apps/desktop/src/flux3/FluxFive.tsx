@@ -70,7 +70,8 @@ function endingAt(at: number, calm: boolean, width: number, height: number) {
     s.sy = 0.004; s.sx = lerp(1.015, 0.004, k); s.picture = 0; s.beam = 1; s.bw = Math.max(7, width * s.sx); s.bh = lerp(3, 7, k); s.doors = lerp(0.62, 1, clamp((at - b2) / 150));
   } else {   // afterglow
     const k = clamp((at - b3) / (E.rest - b3));
-    s.sx = 0.004; s.sy = 0.004; s.picture = 0; s.scan = 0; s.vig = 0; s.grain = 0; s.beam = 1 - ease(k); s.bw = lerp(7, 4, k); s.bh = s.bw;
+    s.picture = 0; s.scan = 0; s.vig = 0; s.grain = 0; s.beam = 1 - ease(k); s.bw = lerp(7, 4, k); s.bh = s.bw;
+    if (at < E.rest) { s.sx = 0.004; s.sy = 0.004; }   // at rest the hidden drawing is its own size again, so it measures true
   }
   return s;
 }
