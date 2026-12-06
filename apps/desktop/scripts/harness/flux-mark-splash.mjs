@@ -13,6 +13,7 @@
 //   [data-flux-appmark]             the in-app mark, top-left; window.__f3MarkIdleShift adds seconds to its idle clock (as __f3IdleShift does for the idle glitch). Never set by product code.
 //
 // Run: node scripts/harness/flux-mark-splash.mjs (from apps/desktop; a box turn or Actions)
+import { inflateSync } from 'node:zlib';
 import { withHarness } from '../runtime-verify.mjs';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -21,8 +22,11 @@ const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail
 const BRASS = 'rgb(255, 152, 0)';
 // PARKED, NOT DELETED (FIX, Dec 2; Nick, Dec 1: after the doors type the drawing tears, browns out and goes dark; the doors go live at about 4.3 s). The old line, verbatim, then the successor.
 //>  const DONE = 3750;
-const DONE = 4300;
-const END = 4650;
+// PARKED, NOT DELETED (FIX, Dec 5; the Flux v6 ending (Fable, Dec 5, 3:07 pm: the failing monitor and the old-TV switch-off replace the tear, the brownout and the power-out); the doors are live as soon as they have typed, the ending rests at 7.4 s). The old lines, verbatim, then the successors.
+//>const DONE = 4300;
+//>const END = 4650;
+const DONE = 3735;
+const END = 7400;
 const LINES = ['BOOTING THE TERMINAL…', 'CALIBRATING SIGNAL…', 'DECRYPTING THE ARCHIVE…', 'PATCHING THE UPLINK…'];
 const wasAnon = process.env.WS_ANON;
 
@@ -92,7 +96,9 @@ try { await withHarness(async (app) => {
   const snap = async (ms) => { const held = await seek(ms); await sleep(60); return held ? ev(SNAP) : null; };
   const ROUND = (n) => Math.round(n * 10) / 10;
   const sp = await snap(1000);
-  ok('SP0 the run ends at 4.3 s, the ghost at 4.65 s', await ev('(window.wrizoFluxSplash || {}).DONE') === DONE && await ev('(window.wrizoFluxSplash || {}).END') === END, await ev('JSON.stringify(window.wrizoFluxSplash || null)'));
+  // PARKED, NOT DELETED (FIX, Dec 5; the Flux v6 ending (Fable, Dec 5, 3:07 pm: the failing monitor and the old-TV switch-off replace the tear, the brownout and the power-out)). The old line, verbatim, then the successor.
+  //>  ok('SP0 the run ends at 4.3 s, the ghost at 4.65 s', await ev('(window.wrizoFluxSplash || {}).DONE') === DONE && await ev('(window.wrizoFluxSplash || {}).END') === END, await ev('JSON.stringify(window.wrizoFluxSplash || null)'));
+  ok('SP0 [successor] the doors are live at 3.735 s and the ending rests at 7.4 s', await ev('(window.wrizoFluxSplash || {}).DONE') === DONE && await ev('(window.wrizoFluxSplash || {}).END') === END, await ev('JSON.stringify(window.wrizoFluxSplash || null)'));
   ok('SP1 [1366x768] the drawing is a portion of the screen: 75% of the window height, centred, the room round it', sp && Math.abs(sp.rect.h - 0.75 * sp.win.h) <= 1 && sp.rect.w <= sp.win.w && Math.abs(sp.rect.l + sp.rect.w / 2 - sp.win.w / 2) <= 1 && Math.abs(sp.rect.t + sp.rect.h / 2 - sp.win.h / 2) <= 1, sp && { rect: sp.rect, win: sp.win });
   const CAP = `(() => { const root = ${ROOT}; const cur = root.querySelector('[data-flux-cursor]'); if (!cur) return null;
     return { capPx: cur.getBoundingClientRect().height / 1.12, tagY: parseFloat(root.querySelector('[data-flux-tagline]').getAttribute('y')) }; })()`;   // the brass cursor is 1.12 x the letters' cap height, whatever the face measures
@@ -102,26 +108,27 @@ try { await withHarness(async (app) => {
   const big = await ev(SNAP), cap = await ev(CAP);
   ok('SP2 [1536x864] the drawing is 810 x 648', big && Math.abs(big.rect.w - 810) <= 1 && Math.abs(big.rect.h - 648) <= 1, big && big.rect);
   ok('SP3 [1536x864] the WRIZ letters are about 37 px tall (half of 72) and the tagline sits at 262', cap && cap.capPx >= 35 && cap.capPx <= 39 && cap.tagY === 262, cap);
-  await open();
-  await soft('!!document.querySelector(".wz-flux5")');
-  const fx = [];
-  for (const ms of [3380, 3500, 3620, 3740, 3830, 3870]) fx.push([ms, await snap(ms)]);
-  const tearing = fx.filter(([ms]) => ms >= 3500 && ms <= 3830).map(([, s]) => s), whole = fx[0][1], after = fx[5][1];
-  ok('SP4 the whole drawing tears (3.4 to 3.85 s): six clipped copies slide sideways, up to 26 units, and the drawing is whole again after', tearing.every((s) => s && s.tearShown && !s.liveShown && s.bandClips === 6 && s.bands.length === 6 && s.bands.every((d) => Math.abs(d) <= 26)) && tearing.some((s) => s.bands.some((d) => Math.abs(d) >= 8)) && whole && whole.liveShown && !whole.tearShown && after && after.liveShown && !after.tearShown, { tearing: tearing.map((s) => s && s.bands), whole: whole && [whole.liveShown, whole.tearShown], after: after && [after.liveShown, after.tearShown] });
-  ok('SP5 the tear moves pixels and never flashes: the drawing stays at full level and the room at its ground, with a faint red and cyan split', tearing.every((s) => s && s.bodyOp === 1 && s.ground === 'rgb(2, 12, 16)' && s.ghosts.length === 2 && s.ghosts.every((o) => o > 0 && o <= 0.4)), tearing.map((s) => s && { op: s.bodyOp, ground: s.ground, ghosts: s.ghosts }));
-  const BR = 'rgb(255, 152, 0)', OFF = 'rgb(42, 106, 118)';
-  const pre = await snap(3890), brown = await snap(3910);
-  ok('SP6 brownout (3.9 s): the brass on every wire and dot dies to #2A6A76 and the drawing drops to 40% in one step', pre && brown && pre.bodyOp === 1 && pre.wires.some((c) => c === BR) && brown.bodyOp === 0.4 && brown.wires.length === 10 && brown.wires.every((c) => c === OFF) && brown.dots.length === 12 && brown.dots.every((c) => c === OFF), pre && brown && { pre: pre.bodyOp, brown: brown.bodyOp, wires: brown.wires, dots: brown.dots });
-  const dark = await snap(4240), out = await snap(4260), mid2 = await snap(4290);
-  ok('SP7 power out (4.25 s): the room goes darker (#020C10 to #010507) and a ghost of about 7% fades out over 0.4 s', dark && out && mid2 && dark.ground === 'rgb(2, 12, 16)' && !dark.out && out.ground === 'rgb(1, 5, 7)' && out.out && out.bodyOp <= 0.07 && out.bodyOp > 0.06 && mid2.bodyOp > 0 && mid2.bodyOp < out.bodyOp, dark && out && mid2 && { dark: [dark.ground, dark.out], out: [out.ground, out.bodyOp], mid: mid2.bodyOp });
-  // the flash law: one tear, then two single steps down (under 3 changes a second); pixels move and brightness only ever falls
-  const run = await ev("(() => { const s = window.wrizoFluxSplash, rows = []; for (let t = 3300; t <= 4290; t += 10) { s.seek(t); const root = [...document.querySelectorAll('.wz-flux5')].filter((n) => n.getBoundingClientRect().width > 0).pop(), body = root.querySelector('[data-f5-body]'), veil = document.querySelector('.wz-splash-veil'); rows.push([t, parseFloat(body.getAttribute('opacity')), veil ? getComputedStyle(veil).backgroundColor : '']); } return rows; })()");
-  const lum = (c) => { const m = (c || '').match(/\d+/g); return m ? (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) / 255 : 0; };
-  const steps = []; let rises = 0;
-  for (let i = 1; i < run.length; i += 1) { const [t1, o1, g1] = run[i], [, o0, g0] = run[i - 1]; if (Math.abs(o1 - o0) >= 0.3 || Math.abs(lum(g1) - lum(g0)) >= 0.02) steps.push(t1); if (o1 > o0 + 1e-9 || lum(g1) > lum(g0) + 1e-9) rises += 1; }
-  const worst = steps.reduce((m, t1) => Math.max(m, steps.filter((u) => u >= t1 && u < t1 + 1000).length), 0);
-  ok('SP8 the flash law: two single steps down (3.9 s and 4.25 s), none up, never three changes in a second', run.length > 90 && steps.length === 2 && rises === 0 && worst < 3, { steps, rises, worst, samples: run.length });
-  const rest = await snap(3870);   // after the tear (3.4 to 3.85 s), before the brownout
+  // PARKED, NOT DELETED (FIX, Dec 5; the Flux v6 ending (Fable, Dec 5, 3:07 pm: the failing monitor and the old-TV switch-off replace the tear, the brownout and the power-out); SP4 to SP7 read the tear, the brownout and the power-out; SP8's flash law lives on as V6-FLASH, measured from the screen). The old lines, verbatim.
+  //>  await open();
+  //>  await soft('!!document.querySelector(".wz-flux5")');
+  //>  const fx = [];
+  //>  for (const ms of [3380, 3500, 3620, 3740, 3830, 3870]) fx.push([ms, await snap(ms)]);
+  //>  const tearing = fx.filter(([ms]) => ms >= 3500 && ms <= 3830).map(([, s]) => s), whole = fx[0][1], after = fx[5][1];
+  //>  ok('SP4 the whole drawing tears (3.4 to 3.85 s): six clipped copies slide sideways, up to 26 units, and the drawing is whole again after', tearing.every((s) => s && s.tearShown && !s.liveShown && s.bandClips === 6 && s.bands.length === 6 && s.bands.every((d) => Math.abs(d) <= 26)) && tearing.some((s) => s.bands.some((d) => Math.abs(d) >= 8)) && whole && whole.liveShown && !whole.tearShown && after && after.liveShown && !after.tearShown, { tearing: tearing.map((s) => s && s.bands), whole: whole && [whole.liveShown, whole.tearShown], after: after && [after.liveShown, after.tearShown] });
+  //>  ok('SP5 the tear moves pixels and never flashes: the drawing stays at full level and the room at its ground, with a faint red and cyan split', tearing.every((s) => s && s.bodyOp === 1 && s.ground === 'rgb(2, 12, 16)' && s.ghosts.length === 2 && s.ghosts.every((o) => o > 0 && o <= 0.4)), tearing.map((s) => s && { op: s.bodyOp, ground: s.ground, ghosts: s.ghosts }));
+  //>  const BR = 'rgb(255, 152, 0)', OFF = 'rgb(42, 106, 118)';
+  //>  const pre = await snap(3890), brown = await snap(3910);
+  //>  ok('SP6 brownout (3.9 s): the brass on every wire and dot dies to #2A6A76 and the drawing drops to 40% in one step', pre && brown && pre.bodyOp === 1 && pre.wires.some((c) => c === BR) && brown.bodyOp === 0.4 && brown.wires.length === 10 && brown.wires.every((c) => c === OFF) && brown.dots.length === 12 && brown.dots.every((c) => c === OFF), pre && brown && { pre: pre.bodyOp, brown: brown.bodyOp, wires: brown.wires, dots: brown.dots });
+  //>  const dark = await snap(4240), out = await snap(4260), mid2 = await snap(4290);
+  //>  ok('SP7 power out (4.25 s): the room goes darker (#020C10 to #010507) and a ghost of about 7% fades out over 0.4 s', dark && out && mid2 && dark.ground === 'rgb(2, 12, 16)' && !dark.out && out.ground === 'rgb(1, 5, 7)' && out.out && out.bodyOp <= 0.07 && out.bodyOp > 0.06 && mid2.bodyOp > 0 && mid2.bodyOp < out.bodyOp, dark && out && mid2 && { dark: [dark.ground, dark.out], out: [out.ground, out.bodyOp], mid: mid2.bodyOp });
+  //>  // the flash law: one tear, then two single steps down (under 3 changes a second); pixels move and brightness only ever falls
+  //>  const run = await ev("(() => { const s = window.wrizoFluxSplash, rows = []; for (let t = 3300; t <= 4290; t += 10) { s.seek(t); const root = [...document.querySelectorAll('.wz-flux5')].filter((n) => n.getBoundingClientRect().width > 0).pop(), body = root.querySelector('[data-f5-body]'), veil = document.querySelector('.wz-splash-veil'); rows.push([t, parseFloat(body.getAttribute('opacity')), veil ? getComputedStyle(veil).backgroundColor : '']); } return rows; })()");
+  //>  const lum = (c) => { const m = (c || '').match(/\d+/g); return m ? (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) / 255 : 0; };
+  //>  const steps = []; let rises = 0;
+  //>  for (let i = 1; i < run.length; i += 1) { const [t1, o1, g1] = run[i], [, o0, g0] = run[i - 1]; if (Math.abs(o1 - o0) >= 0.3 || Math.abs(lum(g1) - lum(g0)) >= 0.02) steps.push(t1); if (o1 > o0 + 1e-9 || lum(g1) > lum(g0) + 1e-9) rises += 1; }
+  //>  const worst = steps.reduce((m, t1) => Math.max(m, steps.filter((u) => u >= t1 && u < t1 + 1000).length), 0);
+  //>  ok('SP8 the flash law: two single steps down (3.9 s and 4.25 s), none up, never three changes in a second', run.length > 90 && steps.length === 2 && rises === 0 && worst < 3, { steps, rises, worst, samples: run.length });
+  //>  const rest = await snap(3870);   // after the tear (3.4 to 3.85 s), before the brownout
   await open();
   await soft('!!document.querySelector(".wz-flux5")');
   const first = await at(0), mid = await at(1000), wired = await at(3000), before = await at(3300), late = await at(DONE - 100), end = await at(DONE + 1);
@@ -134,11 +141,15 @@ try { await withHarness(async (app) => {
   ok('MS7 brass is on the wires and dots only, never on a box, and FINAL DRAFT does not pop', end && end.brassBoxes === 0 && end.nodeMotion === 0, end && { brassBoxes: end.brassBoxes, nodeMotion: end.nodeMotion });
   // PARKED, NOT DELETED (FIX, Dec 2; the doors now go live at about 4.3 s). The old line, verbatim, then the successor.
   //>  ok('MS8 the doors are not live before 3.75 s', before && before.compose && before.compose.wait, before && before.compose);
-  ok('MS8 [successor] the doors are not live before 4.3 s', late && late.compose && late.compose.wait, late && late.compose);
+  // PARKED, NOT DELETED (FIX, Dec 5; the Flux v6 ending (Fable, Dec 5, 3:07 pm: the failing monitor and the old-TV switch-off replace the tear, the brownout and the power-out); the doors are live as soon as they have typed). The old line, verbatim, then the successor.
+  //>  ok('MS8 [successor] the doors are not live before 4.3 s', late && late.compose && late.compose.wait, late && late.compose);
+  ok('MS8 [successor 2] the doors are not live while they are still typing (3.64 s)', late && late.compose && late.compose.wait && late.compose.cmd !== '[ COMPOSE ]', late && late.compose);
   ok('MS9 signed out: [ LOG IN ] and [ COMPOSE ], live, with focus on COMPOSE', end && end.login && end.login.cmd === '[ LOG IN ]' && !end.login.wait && end.compose && end.compose.cmd === '[ COMPOSE ]' && !end.compose.wait && end.compose.focused && !end.resume, end && { login: end.login, compose: end.compose, resume: end.resume });
-  ok('MS10 the focus ring is 2 px or more on screen', end && end.ringPx >= 2, end && end.ringPx);
-  const later = await ev(SNAP);
-  ok('SP9 only the doors stay lit, where they already stood: signed out, [ LOG IN ] and [ COMPOSE ] in the same place before and after the power cut, and nothing else is shown', rest && later && rest.login && later.login && rest.compose && later.compose && ROUND(rest.login.l) === ROUND(later.login.l) && ROUND(rest.login.t) === ROUND(later.login.t) && ROUND(rest.compose.l) === ROUND(later.compose.l) && ROUND(rest.compose.t) === ROUND(later.compose.t) && later.login.fill === 'rgb(227, 241, 236)' && ['rgb(227, 241, 236)', 'rgb(0, 194, 255)'].includes(later.compose.fill) && later.login.shown && later.compose.shown && later.words === 0 && later.bodyShown === false, { rest: rest && [rest.login, rest.compose], later: later && [later.login, later.compose], words: later && later.words });
+  // PARKED, NOT DELETED (FIX, Dec 5; the Flux v6 ending (Fable, Dec 5, 3:07 pm: the failing monitor and the old-TV switch-off replace the tear, the brownout and the power-out); "doors with no box": the ring is gone, V6-DOORS and V6-TAB below are its successors). The old line, verbatim.
+  //>  ok('MS10 the focus ring is 2 px or more on screen', end && end.ringPx >= 2, end && end.ringPx);
+  // PARKED, NOT DELETED (FIX, Dec 5; the Flux v6 ending (Fable, Dec 5, 3:07 pm: the failing monitor and the old-TV switch-off replace the tear, the brownout and the power-out); V6-REST below is the successor: the doors stand where they stood through the whole ending). The old lines, verbatim.
+  //>  const later = await ev(SNAP);
+  //>  ok('SP9 only the doors stay lit, where they already stood: signed out, [ LOG IN ] and [ COMPOSE ] in the same place before and after the power cut, and nothing else is shown', rest && later && rest.login && later.login && rest.compose && later.compose && ROUND(rest.login.l) === ROUND(later.login.l) && ROUND(rest.login.t) === ROUND(later.login.t) && ROUND(rest.compose.l) === ROUND(later.compose.l) && ROUND(rest.compose.t) === ROUND(later.compose.t) && later.login.fill === 'rgb(227, 241, 236)' && ['rgb(227, 241, 236)', 'rgb(0, 194, 255)'].includes(later.compose.fill) && later.login.shown && later.compose.shown && later.words === 0 && later.bodyShown === false, { rest: rest && [rest.login, rest.compose], later: later && [later.login, later.compose], words: later && later.words });
 
   // THE DOORS, for real
   await open();
@@ -156,9 +167,13 @@ try { await withHarness(async (app) => {
 
   await open();
   const canLogin = await live();
-  await sleep(800);   // the front door plays the ghost's last moments after the hand-over (4.3 to 4.65 s)
+  // PARKED, NOT DELETED (FIX, Dec 5; the Flux v6 ending (Fable, Dec 5, 3:07 pm: the failing monitor and the old-TV switch-off replace the tear, the brownout and the power-out); the front door now plays the ending to 7.4 s). The old lines, verbatim, then the successor.
+  //>  await sleep(800);   // the front door plays the ghost's last moments after the hand-over (4.3 to 4.65 s)
+  //>  const natural = canLogin ? await ev(SNAP) : null;
+  //>  ok('SP11 the natural end: a moment after the doors go live the ghost is gone and the doors stand alone on #010507', natural && natural.words === 0 && natural.bodyShown === false && natural.ground === 'rgb(1, 5, 7)' && natural.compose && natural.compose.shown, natural && { words: natural.words, body: natural.bodyShown, ground: natural.ground });
+  await sleep(4300);   // the front door plays the ending after the hand-over (3.735 to 7.4 s)
   const natural = canLogin ? await ev(SNAP) : null;
-  ok('SP11 the natural end: a moment after the doors go live the ghost is gone and the doors stand alone on #010507', natural && natural.words === 0 && natural.bodyShown === false && natural.ground === 'rgb(1, 5, 7)' && natural.compose && natural.compose.shown, natural && { words: natural.words, body: natural.bodyShown, ground: natural.ground });
+  ok('SP11 [successor] the natural end: once the ending has played the picture is gone and the doors stand alone on #010507', natural && natural.words === 0 && natural.bodyShown === false && natural.ground === 'rgb(1, 5, 7)' && natural.compose && natural.compose.shown, natural && { words: natural.words, body: natural.bodyShown, ground: natural.ground });
   ok('MS13 LOG IN opens the sign-in pop-out', canLogin && await pressDoor('login') && await soft("!!document.querySelector('.wz-popout[data-popout=signin]')", 3000), await ev("!!document.querySelector('.wz-popout')"));
   const behind = await ev("(() => { const c = document.querySelector('.wz-popout-chart .wz-flux5'); if (!c) return null; const lit = (n) => getComputedStyle(n).visibility !== 'hidden' && n.getClientRects().length > 0; return { doors: [...c.querySelectorAll('[data-flux-door] .cmd')].map((n) => n.textContent.trim()), words: [...c.querySelectorAll('text')].filter((n) => n.textContent.trim() && !n.closest('[data-flux-door]') && lit(n)).length }; })()");
   ok('SP12 the sign-in pop-out opens over the at-rest frame: its picture is the doors alone', behind && behind.words === 0 && behind.doors.includes('[ LOG IN ]') && behind.doors.includes('[ COMPOSE ]'), behind);
@@ -192,15 +207,18 @@ try { await withHarness(async (app) => {
   await soft('!!document.querySelector(".wz-flux5")', 3000);
   await live();
   const calm = await ev(SNAP), calmSplash = await ev("!!document.querySelector('.wz-splash')"), calmOn = await ev("!!(JSON.parse(localStorage.getItem('wrizo-reorg-prefs') || '{}').distractionFree || {}).on");
-  ok('SP13 Distraction Free (motion allowed): no run and no tear, the at-rest frame at once, the doors alone', calmOn && !calmSplash && calm && calm.words === 0 && calm.bodyShown === false && calm.tearShown === false && calm.ground === 'rgb(1, 5, 7)' && calm.compose && calm.compose.shown, { calmOn, calmSplash, rest: calm && { words: calm.words, body: calm.bodyShown, tear: calm.tearShown, ground: calm.ground } });
+  // PARKED, NOT DELETED (FIX, Dec 5; the Flux v6 ending (Fable, Dec 5, 3:07 pm: the failing monitor and the old-TV switch-off replace the tear, the brownout and the power-out); there is no tear layer to read any more). The old line, verbatim, then the successor.
+  //>  ok('SP13 Distraction Free (motion allowed): no run and no tear, the at-rest frame at once, the doors alone', calmOn && !calmSplash && calm && calm.words === 0 && calm.bodyShown === false && calm.tearShown === false && calm.ground === 'rgb(1, 5, 7)' && calm.compose && calm.compose.shown, { calmOn, calmSplash, rest: calm && { words: calm.words, body: calm.bodyShown, tear: calm.tearShown, ground: calm.ground } });
+  ok('SP13 [successor] Distraction Free (motion allowed): no run and no ending, the at-rest frame at once, the doors alone', calmOn && !calmSplash && calm && calm.words === 0 && calm.bodyShown === false && calm.ground === 'rgb(1, 5, 7)' && calm.compose && calm.compose.shown, { calmOn, calmSplash, rest: calm && { words: calm.words, body: calm.bodyShown, ground: calm.ground } });
 
-  // FLICKER OFF (Fable, Dec 2, 11:14 pm): she turned flicker off, and a tear is the same kind of motion: the run skips it and goes on to the brownout and the power-out on the same clock
-  await open({ flicker: false });
-  await soft('!!document.querySelector(".wz-flux5")');
-  const quietRun = [];
-  for (const ms of [3380, 3500, 3620, 3740, 3830, 3950, 4260]) quietRun.push(await snap(ms));
-  const noTear = quietRun.slice(0, 5), [dimmed, cut] = quietRun.slice(5);
-  ok('SP14 Flicker off: no tear at any moment, then the brownout (40%) and the power-out as before', noTear.every((s) => s && !s.tearShown && s.liveShown && s.bodyOp === 1) && dimmed && dimmed.bodyOp === 0.4 && !dimmed.tearShown && cut && cut.out && cut.bodyOp > 0 && cut.bodyOp <= 0.07, { tear: noTear.map((s) => s && s.tearShown), dimmed: dimmed && dimmed.bodyOp, cut: cut && [cut.out, cut.bodyOp] });
+  // PARKED, NOT DELETED (FIX, Dec 5; the Flux v6 ending (Fable, Dec 5, 3:07 pm: the failing monitor and the old-TV switch-off replace the tear, the brownout and the power-out); Flicker off is now a 0.9 s fade: V6-CALM below). The old lines, verbatim.
+  //>  // FLICKER OFF (Fable, Dec 2, 11:14 pm): she turned flicker off, and a tear is the same kind of motion: the run skips it and goes on to the brownout and the power-out on the same clock
+  //>  await open({ flicker: false });
+  //>  await soft('!!document.querySelector(".wz-flux5")');
+  //>  const quietRun = [];
+  //>  for (const ms of [3380, 3500, 3620, 3740, 3830, 3950, 4260]) quietRun.push(await snap(ms));
+  //>  const noTear = quietRun.slice(0, 5), [dimmed, cut] = quietRun.slice(5);
+  //>  ok('SP14 Flicker off: no tear at any moment, then the brownout (40%) and the power-out as before', noTear.every((s) => s && !s.tearShown && s.liveShown && s.bodyOp === 1) && dimmed && dimmed.bodyOp === 0.4 && !dimmed.tearShown && cut && cut.out && cut.bodyOp > 0 && cut.bodyOp <= 0.07, { tear: noTear.map((s) => s && s.tearShown), dimmed: dimmed && dimmed.bodyOp, cut: cut && [cut.out, cut.bodyOp] });
 
   for (const [w, h] of [[1366, 768], [1024, 560]]) {
     await open({ w, h, reduced: true });
@@ -233,6 +251,144 @@ try { await withHarness(async (app) => {
     await ev('window.__f3MarkIdleShift = 0; null');
     ok(`MS20 [${tone}] idle, it glitches, never the same way twice running`, has && seen.length >= 2 && seen.every((g, i) => ['tear', 'decode', 'signal'].includes(g) && g !== seen[i - 1]), seen);
   }
+
+  // ---- THE v6 ENDING (FIX, Dec 5; Fable, 3:07 pm; the Wrizors' flux-splash-v6-concept.html, its paint(ms) timings). RED FIRST. ----
+  // the front door holds a moment of the ending: past DONE the splash hands over, and the same seek seam holds the door's drawing
+  const openFront = async (o = {}) => {
+    await open(o);
+    await soft('!!document.querySelector(".wz-flux5")');
+    await seek(DONE + 1);
+    await soft("!document.querySelector('.wz-splash') && !!document.querySelector('.flux5-front .wz-flux5')", 8000);
+    await app.mouseMove(5, 5);
+    await sleep(300);
+  };
+  const SNAP6 = `(() => { const root = ${ROOT}; if (!root) return null;
+    const q = (s) => root.querySelector(s), cs = (n) => getComputedStyle(n), op = (s) => { const n = q(s); return n ? Math.round(parseFloat(cs(n).opacity) * 1000) / 1000 : null; };
+    const lit = (n) => !!n && cs(n).visibility !== 'hidden' && n.getClientRects().length > 0;
+    const screen = q('[data-f5-screen]'), roll = q('[data-f5-roll]'), beam = q('[data-f5-beam]'), skew = q('[data-f5-skew]'), cur = q('[data-flux-cursor]'), name = q('[data-flux-node=feedback] [data-name]'), loop = q('[data-f5-looptag]'), front = document.querySelector('.flux5-front'), veil = document.querySelector('.wz-splash-veil');
+    const m = screen ? new DOMMatrix(cs(screen).transform === 'none' ? '' : cs(screen).transform) : null, b = beam ? beam.getBoundingClientRect() : null;
+    const at = (id) => { const t = q('[data-flux-door=' + id + '] .cmd'); if (!t) return null; const r = t.getBoundingClientRect(); return { l: Math.round(r.left * 10) / 10, t: Math.round(r.top * 10) / 10, fill: cs(t).fill }; };
+    return { w: root.getBoundingClientRect().width, picture: op('[data-f5-picture]'), bodyShown: lit(q('[data-f5-body]')), sx: m && Math.round(m.a * 1000) / 1000, sy: m && Math.round(m.d * 1000) / 1000, ty: m && Math.round(m.f * 100) / 100, filter: screen ? screen.style.filter : null,
+      scan: op('[data-f5-scan]'), vig: op('[data-f5-vig]'), grain: op('[data-f5-grain]'), rollOp: op('[data-f5-roll]'), rollTop: roll ? parseFloat(roll.style.top) : null, beam: op('[data-f5-beam]'), bw: b && Math.round(b.width), bh: b && Math.round(b.height), doorsOp: op('[data-f5-doors]'), skew: skew ? cs(skew).display !== 'none' : null,
+      wires: Object.fromEntries([...root.querySelectorAll('[data-flux-wire]')].map((p) => [p.getAttribute('data-flux-wire'), { op: Math.round(parseFloat(cs(p).opacity) * 1000) / 1000, stroke: cs(p).stroke }])), cursor: cur ? Math.round(parseFloat(cs(cur).opacity) * 1000) / 1000 : null,
+      dot9: (root.querySelectorAll('[data-flux-dot]')[9] ? cs(root.querySelectorAll('[data-flux-dot]')[9]).fill : null), feedback: name ? cs(name).fill : null, looptag: loop ? loop.textContent : null, lone: op('[data-f5-lone]'), letters: [...root.querySelectorAll('[data-flux-letter]')].map((n) => n.textContent).join(''),
+      status: (q('[data-flux-status]') || { textContent: null }).textContent, ground: veil ? cs(veil).backgroundColor : front ? cs(front).backgroundColor : null,
+      words: [...root.querySelectorAll('text')].filter((n) => n.textContent.trim() && !n.closest('[data-flux-door]') && lit(n)).length, login: at('login'), compose: at('compose') }; })()`;
+  const m6 = async (t) => { const held = await seek(t); await sleep(90); return held ? ev(SNAP6) : null; };
+  const near = (a, b, tol = 0.02) => typeof a === 'number' && Math.abs(a - b) <= tol;
+  const OFF6 = 'rgb(42, 106, 118)', INK6 = 'rgb(227, 241, 236)', CYAN6 = 'rgb(0, 194, 255)', MID6 = 'rgb(143, 180, 172)', GROUND6 = 'rgb(2, 12, 16)', DARK6 = 'rgb(1, 5, 7)';
+
+  // LIVE AS SOON AS THEY HAVE TYPED, timed on the real clock (no seek): from the run's first frame to the first live COMPOSE
+  const spy = await app.cdp('Page.addScriptToEvaluateOnNewDocument', { source: "window.__f6 = {}; new MutationObserver(() => { const t = performance.now(); if (!window.__f6.run && document.querySelector('.wz-splash .wz-flux5')) window.__f6.run = t; const d = document.querySelector('[data-flux-door=compose]:not([data-wait])'); if (d && !window.__f6.live) { window.__f6.live = t; window.__f6.cmd = d.querySelector('.cmd').textContent; } }).observe(document, { subtree: true, childList: true, attributes: true });" });
+  await open();
+  await soft('!!(window.__f6 && window.__f6.live)', 12000);
+  const clock = await ev('window.__f6');
+  await app.cdp('Page.removeScriptToEvaluateOnNewDocument', { identifier: spy.identifier });
+  const took = clock && clock.run && clock.live ? Math.round(clock.live - clock.run) : null;
+  console.log(`INFO live after ${took} ms, reading "${clock && clock.cmd}"`);
+  ok('V6-LIVE the doors are live as soon as they have typed: about 3.74 s after the run starts, the command whole', took !== null && took >= 3600 && took <= 4150 && clock.cmd === '[ COMPOSE ]', { took, cmd: clock && clock.cmd });
+
+  // THE DOORS: no box; cyan on hover, brass on press, the hover colour on Tab focus only
+  await openFront();
+  await seek(END + 50); await sleep(120);
+  const boxes = await ev(`(() => { const r = ${ROOT}; return ['login', 'compose'].map((id) => { const d = r.querySelector('[data-flux-door=' + id + ']'); if (!d) return null; return { id, shapes: [...d.querySelectorAll('rect, path, line, circle')].filter((n) => { const s = getComputedStyle(n); const paints = (v) => v && v !== 'none' && v !== 'transparent' && v !== 'rgba(0, 0, 0, 0)'; return Number(s.opacity) > 0 && s.visibility !== 'hidden' && (paints(s.fill) || paints(s.stroke)); }).length, boxed: d.querySelectorAll('.ring, .bar').length }; }); })()`);
+  ok('V6-DOORS the doors have no box: nothing but the command is painted in either door, and the ring and the bar are gone', boxes && boxes.every((d) => d && d.shapes === 0 && d.boxed === 0), boxes);
+  const fillOf = (id) => ev(`(() => { const r = ${ROOT}; return getComputedStyle(r.querySelector('[data-flux-door=${id}] .cmd')).fill; })()`);
+  const reach = (id) => ev(`(() => { const r = ${ROOT}; const d = r && r.querySelector('[data-flux-door=${id}]'); if (!d) return null; const b = d.querySelector('.cmd').getBoundingClientRect(), x = Math.round(b.left + b.width / 2), y = Math.round(b.top + b.height / 2), t = document.elementFromPoint(x, y); return t && d.contains(t) && b.width > 1 ? { x, y } : null; })()`);
+  const rest0 = { compose: await fillOf('compose'), login: await fillOf('login'), focused: await ev("!!(document.activeElement && document.activeElement.getAttribute('data-flux-door') === 'compose')") };
+  const pc = await reach('compose'), pl = await reach('login');
+  let hover = null, pressed = null, other = null;
+  if (pc && pl) {
+    await app.mouseMove(pc.x, pc.y); await sleep(300); hover = await fillOf('compose'); other = await fillOf('login');
+    await app.mouseDown(pc.x, pc.y); await sleep(120); pressed = await fillOf('compose');
+    await app.mouseMove(5, 5); await app.mouseUp(5, 5); await sleep(300);
+  }
+  ok('V6-HOVER a real pointer on a door turns its command cyan, and only that one', !!pc && !!pl && hover === CYAN6 && other === INK6, { reach: [!!pc, !!pl], hover, other });
+  ok('V6-PRESS pressed, the command is brass; released elsewhere, nothing opens', pressed === BRASS && /^#?\/?$/.test(await ev('location.hash')), { pressed, hash: await ev('location.hash') });
+  await app.key('Tab'); await sleep(300);
+  const tabbed = await ev("(() => { const a = document.activeElement, d = a && a.closest && a.closest('[data-flux-door]'); return d ? { door: d.getAttribute('data-flux-door'), fill: getComputedStyle(d.querySelector('.cmd')).fill } : null; })()");
+  ok('V6-TAB focus on COMPOSE shows nothing by itself; Tab focus wears the hover colour', rest0.focused && rest0.compose === INK6 && rest0.login === INK6 && tabbed && tabbed.fill === CYAN6, { rest0, tabbed });
+
+  // THE ENDING, held at its moments
+  await openFront();
+  const a38 = await m6(3850), a49 = await m6(4950);
+  ok('V6-HUM from 3.9 s scanlines, vignette, grain and one rolling bar come up; none of them before', a38 && a49 && a38.scan === 0 && a38.vig === 0 && a38.grain === 0 && a38.rollOp === 0 && a38.picture === 1 && near(a49.scan, 1) && near(a49.vig, 0.9) && a49.grain > 0.02 && a49.grain <= 0.056 && a49.rollOp === 1 && a49.rollTop > -25 && a49.rollTop < 103, { a38, a49 });
+  const s0 = await m6(4190), s1 = await m6(4240), s2 = await m6(4300);
+  ok('V6-STUTTER at 4.2 s two wires lose their current for 90 ms, once', s0 && s1 && s2 && s0.wires.bus2.op === 1 && s1.wires.bus2.op === 0 && s1.wires.out.op === 0 && s1.wires.bus1.op === 1 && s2.wires.bus2.op === 1 && s2.wires.out.op === 1, s1 && { before: s0 && s0.wires.bus2, during: [s1.wires.bus2, s1.wires.out, s1.wires.bus1], after: s2 && s2.wires.bus2 });
+  const w0 = await m6(4590), w1 = await m6(4650), w2 = await m6(4800);
+  ok('V6-WRONG at 4.6 s FEEDBACK\'s last dot dies and stays dead, its name goes quiet, and LOOP\'s tag scrambles for a moment', w0 && w1 && w2 && w0.dot9 === BRASS && w0.feedback === INK6 && w0.looptag === 'N.04 · LOOP' && w1.dot9 === OFF6 && w1.feedback === MID6 && /^N\.04 · .{4}$/.test(w1.looptag) && w1.looptag !== 'N.04 · LOOP' && w2.dot9 === OFF6 && w2.looptag === 'N.04 · LOOP', { w0: w0 && [w0.dot9, w0.looptag], w1: w1 && [w1.dot9, w1.feedback, w1.looptag], w2: w2 && [w2.dot9, w2.looptag] });
+  const c0 = await m6(4350), c1 = await m6(4450), c2 = await m6(4950), c3 = await m6(5450);
+  ok('V6-LONE from 4.4 s a lone lime cursor blinks at the empty status line, once a second', c0 && c1 && c2 && c3 && c0.lone === 0 && near(c1.lone, 0.9) && c2.lone === 0 && near(c3.lone, 0.9) && c1.status === '', { c: [c0 && c0.lone, c1 && c1.lone, c2 && c2.lone, c3 && c3.lone], status: c1 && c1.status });
+  const l1 = await m6(4900), l2 = await m6(5000);
+  ok('V6-LETTER at 4.85 s one letter of WRIZ shows as code, then itself again', l1 && l2 && l1.letters === 'WR|Z' && l2.letters === 'WRIZ', { l1: l1 && l1.letters, l2: l2 && l2.letters });
+  const v1 = await m6(5020), v2 = await m6(5050), v3 = await m6(5200), S6 = (v1 && v1.w / 1350) || 0;
+  ok('V6-SLIP at 5.0 s the picture jumps up and settles, and one thin line tears sideways', v1 && v2 && v3 && near(v1.ty, -7 * S6, 0.3) && v2.skew === true && v1.skew === true && v3.skew === false && v3.ty === 0, { ty: [v1 && v1.ty, v3 && v3.ty], skew: [v1 && v1.skew, v2 && v2.skew, v3 && v3.skew], S: S6 });
+  const g0 = await m6(5280), g1 = await m6(5590), g2 = await m6(5660), g3 = await m6(6050);
+  ok('V6-SAG from 5.3 s the brass sags like a dying bulb, catches once and sags further, and the drawing dims a little', g0 && g1 && g2 && g3 && g0.wires.bus1.op === 1 && g0.cursor === 1 && near(g1.wires.bus1.op, 0.55) && near(g2.wires.bus1.op, 0.85) && near(g3.wires.bus1.op, 0.35) && near(g3.cursor, 0.35) && near(g3.picture, 0.82) && g3.wires.bus1.stroke === BRASS, { brass: [g0 && g0.wires.bus1.op, g1 && g1.wires.bus1.op, g2 && g2.wires.bus1.op, g3 && g3.wires.bus1.op], picture: g3 && g3.picture });
+  const x0 = await m6(6140), x1 = await m6(6395), x2 = await m6(6610), x3 = await m6(7000), x4 = await m6(END);
+  ok('V6-SURGE at 6.1 s the picture surges', x0 && /brightness\(1\.3\)/.test(x0.filter) && x0.sy === 1 && x0.beam === 0 && near(x0.doorsOp, 0.62), x0 && { filter: x0.filter, sy: x0.sy, beam: x0.beam, doors: x0.doorsOp });
+  ok('V6-LINE then squeezes to a bright line across the drawing', x1 && x1.sy < 0.05 && x1.sx > 1 && near(x1.beam, 1) && x1.bw >= x1.w && x1.bh <= 30, x1 && { sy: x1.sy, sx: x1.sx, beam: x1.beam, bw: x1.bw, bh: x1.bh, w: x1.w });
+  ok('V6-DOT then to a dot', x2 && x2.picture === 0 && x2.sx < 0.05 && x2.beam === 1 && x2.bw <= 30 && x2.bh <= 8, x2 && { picture: x2.picture, sx: x2.sx, bw: x2.bw, bh: x2.bh });
+  ok('V6-GLOW the dot\'s afterglow fades and is gone by 7.4 s, with the scanlines and grain', x3 && x4 && x3.beam > 0 && x3.beam < 1 && x3.bw <= 8 && x3.scan === 0 && x3.grain === 0 && x4.beam === 0 && x4.scan === 0 && x4.vig === 0 && x4.grain === 0, { x3: x3 && [x3.beam, x3.bw, x3.scan], x4: x4 && [x4.beam, x4.scan, x4.vig, x4.grain] });
+  const r0 = await m6(6390), r1 = await m6(6410);
+  ok('V6-ROOM the room goes from #020C10 to #010507 as the line closes (6.4 s)', r0 && r1 && r0.ground === GROUND6 && r1.ground === DARK6, { r0: r0 && r0.ground, r1: r1 && r1.ground });
+  const still6 = [await m6(3800), await m6(5020), await m6(5050), await m6(6250), x2, x4];
+  const where = still6.map((s) => s && s.login && s.compose && [s.login.l, s.login.t, s.compose.l, s.compose.t].join(','));
+  ok('V6-REST through the whole ending the doors stand where they stood (never squeezed or slid with the picture), and at rest they are all there is', where[0] && where.every((w) => w === where[0]) && x4.words === 0 && x4.bodyShown === false && x4.doorsOp === 1 && x4.login.fill === INK6 && x4.compose.fill === INK6 && x4.ground === DARK6, { where, rest: x4 && { words: x4.words, body: x4.bodyShown, doors: x4.doorsOp, ground: x4.ground } });
+
+  // THE FLASH GUARD, measured from the screen itself: a picture every 20 ms of the ending, relative luminance (WCAG) averaged over 64 x 64 px cells
+  const LUT = Array.from({ length: 256 }, (_, v) => { const c = v / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
+  const cellsOf = (buf) => {
+    let o = 8, w = 0, h = 0, ct = 0; const idat = [];
+    while (o < buf.length) { const n = buf.readUInt32BE(o), ty = buf.toString('latin1', o + 4, o + 8), d = buf.subarray(o + 8, o + 8 + n); if (ty === 'IHDR') { w = d.readUInt32BE(0); h = d.readUInt32BE(4); ct = d[9]; if (d[8] !== 8 || d[12] !== 0 || (ct !== 2 && ct !== 6)) throw new Error('unsupported PNG'); } else if (ty === 'IDAT') idat.push(d); o += 12 + n; }
+    const bpp = ct === 6 ? 4 : 3, stride = w * bpp, raw = inflateSync(Buffer.concat(idat)), px = Buffer.alloc(stride * h);
+    for (let y = 0; y < h; y += 1) { const f = raw[y * (stride + 1)], src = y * (stride + 1) + 1, row = y * stride;
+      for (let i = 0; i < stride; i += 1) { const x = raw[src + i], a = i >= bpp ? px[row + i - bpp] : 0, b = y ? px[row - stride + i] : 0, c = y && i >= bpp ? px[row - stride + i - bpp] : 0;
+        let p = 0; if (f === 1) p = a; else if (f === 2) p = b; else if (f === 3) p = (a + b) >> 1; else if (f === 4) { const q0 = a + b - c, pa = Math.abs(q0 - a), pb = Math.abs(q0 - b), pc = Math.abs(q0 - c); p = pa <= pb && pa <= pc ? a : pb <= pc ? b : c; }
+        px[row + i] = (x + p) & 255; } }
+    const nx = Math.floor(w / 16), ny = Math.floor(h / 16), sum = new Array(nx * ny).fill(0);
+    for (let y = 0; y < ny * 16; y += 1) for (let x = 0; x < nx * 16; x += 1) { const i = y * stride + x * bpp; sum[Math.floor(y / 16) * nx + Math.floor(x / 16)] += 0.2126 * LUT[px[i]] + 0.7152 * LUT[px[i + 1]] + 0.0722 * LUT[px[i + 2]]; }
+    return sum.map((v) => v / 256);
+  };
+  const film = async () => {
+    const rows = [];
+    for (let t = 3700; t <= END + 80; t += 20) {
+      await seek(t);
+      await ev('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(1))))');
+      const shot = await app.cdp('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, width: 1366, height: 768, scale: 0.25 } });
+      rows.push([t, cellsOf(Buffer.from(shot.data, 'base64'))]);
+    }
+    return rows;
+  };
+  const measure = (rows) => {
+    const n = rows[0][1].length; let worst = 0, swing = 0, flashing = 0;
+    for (let c = 0; c < n; c += 1) {
+      let lo = rows[0][1][c], hi = lo, dir = 0, min = lo, max = lo; const turns = [];
+      for (const [t, cells] of rows) {
+        const v = cells[c]; min = Math.min(min, v); max = Math.max(max, v);
+        if (dir <= 0 && v - lo >= 0.1) { turns.push(t); dir = 1; hi = v; } else if (dir >= 0 && hi - v >= 0.1) { turns.push(t); dir = -1; lo = v; } else { if (dir >= 0) hi = Math.max(hi, v); if (dir <= 0) lo = Math.min(lo, v); }
+      }
+      worst = Math.max(worst, turns.reduce((m, t) => Math.max(m, turns.filter((u) => u >= t && u < t + 1000).length), 0));
+      swing = Math.max(swing, max - min); if (turns.length) flashing += 1;
+    }
+    const mean = rows.map(([, c]) => c.reduce((a, b) => a + b, 0) / n), round = (v) => Math.round(v * 10000) / 10000;
+    return { frames: rows.length, cells: n, worstChangesInASecond: worst, cellsThatChangeByATenth: flashing, largestCellSwing: round(swing), screenMeanLow: round(Math.min(...mean)), screenMeanHigh: round(Math.max(...mean)), screenLargestRise: round(mean.reduce((m, v, i) => (i ? Math.max(m, v - mean[i - 1]) : m), 0)) };
+  };
+  await openFront();
+  const full = measure(await film());
+  console.log('INFO flash guard, full ending: ' + JSON.stringify(full));
+  const beamSeen = full.screenMeanHigh - full.screenMeanLow;
+  ok('V6-FLASH the flash law on the new ending, measured from the screen: no 64 px square changes brightness by a tenth more than twice in any second (one flash at most; three are allowed), and the switch-off is in the pictures', full.frames > 180 && full.worstChangesInASecond <= 2 && beamSeen > 0.01, full);
+
+  // FLICKER OFF: a plain 0.9 s fade
+  await openFront({ flicker: false });
+  const f0 = await m6(3890), f1 = await m6(4350), f2 = await m6(4400), f3 = await m6(4820), q1 = await m6(5050), q2 = await m6(6250), q3 = await m6(6395);
+  const plain = [f0, f1, f2, f3, q1, q2, q3];
+  ok('V6-CALM Flicker off: the drawing fades over 0.9 s from 3.9 s and the room darkens at its middle; no scanlines, grain, slip, skew or beam at any moment', plain.every((s) => s && s.scan === 0 && s.vig === 0 && s.grain === 0 && s.rollOp === 0 && s.beam === 0 && s.ty === 0 && s.sy === 1 && !s.filter && s.skew === false && s.doorsOp === 1) && f0.picture === 1 && near(f1.picture, 0.5, 0.03) && f1.ground === GROUND6 && f2.ground === DARK6 && f2.picture > 0 && f2.picture < f1.picture && f3.picture === 0 && f3.bodyShown === false && q2.lone === 0 && q2.letters === 'WRIZ', { picture: plain.map((s) => s && s.picture), ground: plain.map((s) => s && s.ground), beam: plain.map((s) => s && s.beam) });
+  await openFront({ flicker: false });
+  const calmFilm = measure(await film());
+  console.log('INFO flash guard, Flicker off: ' + JSON.stringify(calmFilm));
+  ok('V6-FLASH-CALM Flicker off, measured: the screen only ever darkens', calmFilm.worstChangesInASecond <= 1 && calmFilm.screenLargestRise < 0.002, calmFilm);
 
   // CONTROLS (these pass today: they show the harness is driving the app, and the build must keep them)
   await open({ query: 'flux3=0', hold: '4000' });
