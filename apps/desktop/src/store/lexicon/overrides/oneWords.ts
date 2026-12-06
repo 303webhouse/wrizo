@@ -30,6 +30,7 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   boardPageDoor: 'Pages',
   pagePlanDoor: 'Boards',
   pageEscHint: 'Press Escape to leave the page',
+  intakeSub: 'Anything you like. They become your first Page.',   // the intake's 100-word screen (FIX piece E)
   partNotDrawn: 'This part could not be drawn.',
   partWordsSaved: 'Your words are saved.',
   partToPages: 'Your Pages',

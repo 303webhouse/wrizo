@@ -332,6 +332,15 @@ export const CANONICAL_CHROME = {
   chooserFluxAt: 'At 1,500 words',
   // the bar under the first page while the 100-word gate holds (components/FirstRunGate.tsx); {n} is the target
   gateInstruction: 'Write {n} words to open the menus',
+  // THE INTAKE'S 100-WORD SCREEN (pages/Intake.tsx; Nick's words, Dec 5): the same in every theme; {n} is her count
+  intakeLine: 'Write 100 words to open Wrizo.',
+  intakeSub: 'Anything you like. They become your first Page.',
+  intakeCount: '{n} of 100 words',
+  intakeHaveAccount: 'Have an account?',
+  intakeSignIn: 'Sign in.',
+  intakeUnlocked: 'Unlocked the Machina theme',
+  intakeKept: 'Your first 100 words are done, and kept.',
+  intakePick: 'Pick Your Theme ›',
   // THE REORG'S RAIL - read only under ?reorg=1 in Machina (src/reorg/); the group words are shown in capitals by CSS. {n} is a count, {name} a Project's name
   reorgUnfiled: 'Unfiled',
   reorgAllProjects: 'All projects',

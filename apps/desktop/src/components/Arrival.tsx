@@ -14,6 +14,8 @@ import { useDeskLexicon } from '../store/deskLexicon';
 import { useDeskFrameViewport } from './DeskFrame';
 
 import { isSignedOutHere } from '../store/signedOutHere';
+import { INTAKE_GATE } from '../store/intakeGate';
+import { getCurrentUser } from '../store/currentUser';
 import { runAuthCall } from '../store/authSubmit';
 import { isArbor2 } from '../arbor2/flag';
 import { useTheme } from '../store/theme';
@@ -39,7 +41,8 @@ export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; 
   const [forgotState, setForgotState] = useState<'idle' | 'sent'>('idle');
   const [resetState, setResetState] = useState<'form' | 'done' | 'invalid'>('form');
   // SIGNED OUT HERE — a device that signed out opens straight on the sign-in stage. A reset link opens the choose-a-new-password face, whatever else is true.
-  const [stage, setStage] = useState<Stage>(() => (resetToken ? 'reset' : isSignedOutHere() ? 'signin' : 'doors'));
+  // "Sign in." on the intake's screen comes here asking for the sign-in box
+  const [stage, setStage] = useState<Stage>(() => (resetToken ? 'reset' : isSignedOutHere() || (location.state as { signin?: boolean } | null)?.signin ? 'signin' : 'doors'));
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -234,6 +237,8 @@ export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; 
   }, [fluxFive, stage, ready]);
 
   const writeDoor = async () => {
+    // THE INTAKE (FIX piece E, behind ?intake=1): Write on a signed-out device opens the 100-word screen. "Has signed in before" is TRUST's note (piece D, line 5), not built yet.
+    if (INTAKE_GATE && getCurrentUser() === null) { navigate('/intake'); return; }
     // B10.1 - derived per account, after the first pull (see store/firstRun.ts). Synchronous in every case but one: a signed-in
     // writer whose flag is unset and whose first pull has not landed yet.
     // The same quiet state and the doors disabled, but only when the wait is real (a flash on every Write would be noise).
