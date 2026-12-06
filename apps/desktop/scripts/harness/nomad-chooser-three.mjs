@@ -35,7 +35,9 @@ await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
   const soft = async (expr, timeout = 12000) => { try { await app.waitFor(expr, { label: expr.slice(0, 60), timeout }); return true; } catch { return false; } };
   const press = async (x, y) => { await app.mouseMove(x, y); await app.mouseDown(x, y); await sleep(60); await app.mouseUp(x, y); };
-  const WRITE = "[...document.querySelectorAll('button')].find((b) => /^write/i.test((b.getAttribute('aria-label') || b.textContent || '').trim()) && !b.disabled)";
+  // PARKED 2026-12-06 (POLISH's piece B, Fable 10:42 pm Dec 5: Arbor's first door reads "Start Writing", no longer "Write"). The line as it stood, verbatim; successor below:
+  // const WRITE = "[...document.querySelectorAll('button')].find((b) => /^write/i.test((b.getAttribute('aria-label') || b.textContent || '').trim()) && !b.disabled)";
+  const WRITE = "[...document.querySelectorAll('button')].find((b) => /^(write|start writing)\\b/i.test((b.getAttribute('aria-label') || b.textContent || '').trim()) && !b.disabled)";
   const REACH = `(() => { const b = ${WRITE}; if (!b) return null; const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; const hit = document.elementFromPoint(x, y); return hit && b.contains(hit) ? { x, y } : null; })()`;
 
   // the first Write on a fresh device, at a window size: the chooser
