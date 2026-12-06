@@ -158,30 +158,23 @@ export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; 
     resize(); window.addEventListener('resize', resize);
     return () => window.removeEventListener('resize', resize);
   }, [arborFront, theme, nomadFront]);
-  // The pop-out never covers the mark: --popout-floor is the mark's foot + its margin, as a length from the top of this screen (the stylesheet reads it).
-  // Machina: the logo's box foot + 8 px (its create-account face grows upward and stops there). Flux: the chart's WRIZO letters' ink foot + 8 px (half the stroke is added: a bounding box leaves the stroke out), and the panel's top is never above it [spec draft 5/6; Fable Nov 18, 5:35 pm]
-  useEffect(() => {
+  // D3 (Nick, Dec 6: "Middle of the window in every theme is fine"): the pop-out sits in the middle of the window, over the blurred splash, on every face and in every theme; it no longer keeps clear of the mark.
+  // Its top is a whole pixel (--ptop, --pty): Machina's hairlines read a half pixel as 2.5:1. A short window keeps it 24 px clear above and below and the panel scrolls inside (the stylesheet's max-height).
+  // (Before D3 this measured --popout-floor, the mark's foot + 8 px: Machina's logo box, Flux's WRIZO letters; Fable Nov 18.)
+  useLayoutEffect(() => {
     if (stage === 'doors') return undefined;
     const el = rootRef.current;
-    if (!el) return undefined;
+    const pop = el ? (el.querySelector('.wz-popout') as HTMLElement | null) : null;
+    if (!el || !pop) return undefined;
     const set = () => {
-      const top = el.getBoundingClientRect().top;
-      let foot: number | null = null;
-      if (theme === 'flux') {
-        const word = el.querySelector('.wz-popout-chart .fx-wordmark');
-        const svg = el.querySelector('.wz-popout-chart svg');
-        if (word && svg) foot = word.getBoundingClientRect().bottom + 6.4 * (svg.getBoundingClientRect().width / 1350) + 8;
-      } else {
-        const logo = el.querySelector('.wz-hero .wz-logo');
-        if (logo) foot = logo.getBoundingClientRect().bottom + 8;
-      }
-      if (foot === null) el.style.removeProperty('--popout-floor');
-      else el.style.setProperty('--popout-floor', `${Math.ceil(foot - top)}px`);
+      pop.style.setProperty('--ptop', `${Math.max(24, Math.floor((el.clientHeight - pop.offsetHeight) / 2))}px`);
+      pop.style.setProperty('--pty', '0px');
     };
     set();
-    window.addEventListener('resize', set);
-    return () => { window.removeEventListener('resize', set); el.style.removeProperty('--popout-floor'); };
-  }, [stage, theme, frontBox.width, frontBox.height]);
+    const watch = new ResizeObserver(set);
+    watch.observe(pop); watch.observe(el);
+    return () => watch.disconnect();
+  }, [stage, signupOpen, squeezed]);
 
   // ARBOR v2 MOCKUP r18 (Nick, via Fable, Nov 3: "Enter = Write"): on the front door's doors, Enter writes - unless a control or a field has
   // the key (a focused door presses itself; the sign-in form submits). Read through a ref so the listener always calls today's handler.
