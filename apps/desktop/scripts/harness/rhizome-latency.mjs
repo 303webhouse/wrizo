@@ -76,7 +76,11 @@ const swapKeyOk = (b) => !(b.day && b.ms.length) || b.ms[0] <= SWAP_KEY_MAX_MS; 
 const otherKeysOk = (b, noiseMs) => b.ms.every((v, i) => (i === 0 && b.day) || v <= noiseMs);   // every other key (and, off the day room, the first too): the normal bar
 const burstOk = (b, noiseMs) => swapKeyOk(b) && otherKeysOk(b, noiseMs);
 const swapless = (b, field) => b[field].filter((v, i) => !(i === 0 && b.day) && v !== null);   // a burst's samples for the controls: the day swap key left out
-const barControlQuiet = () => true;   // stub
+// A LOOSE CONTROL ON THE BAR'S OWN READING IS VOID (FIX, Dec 5; Fable, 6:36 pm: "add a void rule for a loose control on the new reading ... neither pass nor fail; propose the band with numbers"). B is judged against the
+// rest control and C against the fast control, both as work + frame; a control whose median or p95 stands far above its usual band widens the bar, so the measurement is void and taken again, like a clock control that caught a stall.
+// THE PROPOSED BAND, from the four hosted runs of Dec 5 (probe 47593152582): healthy controls read median 3.1 to 4.9 and p95 20.5 to 37.7; the one loose control read 13.5 / 76. Void above median 10 or p95 45. No box numbers yet.
+const WF_VOID_MEDIAN_MS = 10, WF_VOID_P95_MS = 45;
+const barControlQuiet = (s) => s.n > 0 && s.median <= WF_VOID_MEDIAN_MS && s.p95 <= WF_VOID_P95_MS;
 // THE FADE'S REFERENCE SHIFT (coarse-C stabilising, Nov 5/6, Fable: "judge C against the same-turn main control, not the fixed +5 slack"). The fade is NOT free on this box: its keys land a median
 // ~9 ms (4.8..11.2) behind the fast control's, p95 ~17.5 (11.5..27.5) and its main-thread cost ~2.8 ms (1.4..5.6) above it - the same on 8aae0c76, 6ea4007f and 8d56e13e (20 runs, three trees,
 // interleaved: a box state, not a commit; the first 29 runs of ticket 150 had it at -1.6..+1.8). A budget of +5 over the control sat INSIDE that, so C and C2 flapped. They are now held to the
@@ -371,9 +375,13 @@ async function part2() {
       const t1 = new Date().toISOString();
       const j = judge(M);
       const good = j.b && j.c && j.b2 && j.c2 && M.flashPremise && M.savedAll;
-      attempts.push({ n, t0, t1, void: j.noisy, ok: good, control: j.control, controlFast: j.controlFast, flash: j.flash, fade: j.fade });
+      // PARKED, NOT DELETED (FIX, Dec 5; the bar's own controls void a measurement too). The two lines that stood:
+      //>      attempts.push({ n, t0, t1, void: j.noisy, ok: good, control: j.control, controlFast: j.controlFast, flash: j.flash, fade: j.fade });
+      //>      if (j.noisy) continue;
+      const loose = !barControlQuiet(stat(M.wf.pre)) || !barControlQuiet(stat(M.wf.fast));
+      attempts.push({ n, t0, t1, void: j.noisy || loose, loose, ok: good, control: j.control, controlFast: j.controlFast, flash: j.flash, fade: j.fade });
       if (!M.flashPremise) break;
-      if (j.noisy) continue;
+      if (j.noisy || loose) continue;
       if (good) passes += 1; else fails += 1;
       if (passes >= 2 || fails >= 2 || (n === 1 && good)) break;
     }
@@ -408,6 +416,9 @@ async function part2() {
     //>      holdSt.n >= MIN_KEYS && restSt.n >= MIN_KEYS && holdSt.median <= restSt.median + MEDIAN_SLACK && holdSt.p95 <= restSt.p95 + P95_SLACK && holdSt.max <= MAX_MS, `rest ${show(restSt)} | flash ${show(holdSt)}`);
     ok(`B typing inside the flash costs no more than typing at rest, on the bar (the key's work plus that frame's own work): median within ${MEDIAN_SLACK} ms and p95 within ${P95_SLACK} ms of the rest numbers; and no key over ${MAX_MS} ms on the clock`,
       barB(wfSt.hold, wfSt.pre, holdSt), `bar: rest ${show(wfSt.pre)} | flash ${show(wfSt.hold)} ; clock, printed beside: rest ${show(restSt)} | flash ${show(holdSt)}`);
+    // the measurement the verdict lines stand on: if its own bar control is loose, B and C are not a verdict either way - this line says VOID and the run is taken again
+    ok(`VOID-check the bar's own controls are quiet enough to judge B and C: rest and fast control (work + frame) each at a median of ${WF_VOID_MEDIAN_MS} ms or less and a p95 of ${WF_VOID_P95_MS} ms or less; over it the run is VOID, B and C neither passed nor failed`,
+      barControlQuiet(wfSt.pre) && barControlQuiet(wfSt.fast), `rest ${show(wfSt.pre)} | fast ${show(wfSt.fast)}`);
     ok(`C premise: at least ${MIN_KEYS} keys were painted during the fade (enough that a percentile means something)`, fadeSt.n >= MIN_KEYS, show(fadeSt));
     const costSt = { pre: stat(M.fine.pre.cost), hold: stat(M.fine.hold.cost), fast: stat(M.fine.fast.cost), fade: stat(M.fine.fade.cost) };
     ok(`B2 main-thread time per key inside the flash (the key's handler task + the frame that paints it, ms): the median is within ${COST_MEDIAN_SLACK} ms of the same page's control - a cost the frame clock hides`,
