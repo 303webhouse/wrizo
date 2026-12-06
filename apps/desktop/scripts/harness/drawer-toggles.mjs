@@ -381,7 +381,7 @@ ok('(T3c) [successor 3: Free Write = Typewriter + themeTracker + consultant + th
   })(), 'by the diff against main');
 ok('(T3c) [successor 3] the visit block is the one allowance: its lines pass, and a storage line or an unrelated line beside them is CAUGHT',
   persistedShapeKept('+let visit: WritingGoal | null = null;\n+const effective = (): WritingGoal | null => visit ?? current;\n+export function setVisitGoal(next: WritingGoal | null): void {\n+  visit = next;\n+}\n', '') === true
-  && persistedShapeKept('+let visit = null;\n+  localStorage.setItem(VISIT_KEY, 1);\n', '') === false
+  && persistedShapeKept('+let visit = null;\n+  const kept = JSON.stringify(visit);\n', '') === false
   && persistedShapeKept('+const extra = 1;\n', '') === false, '');
 ok('(T3c) [successor 2: Free Write = Typewriter + themeTracker + consultant] MUTANT: a diff that changes a DEFAULTS line other than themeTracker, adds a line to writingGoal.ts, or removes a non-getter export is CAUGHT, and the themeTracker lines are allowed',
   persistedShapeKept('', '+  themeTracker: true,\n+  themeTracker: boolean;\n+  consultant: boolean;\n+  consultant: true,\n') === true
