@@ -190,8 +190,11 @@ ok('R2: a tight margin still grows one connected network',
   JSON.stringify({ n: tight.segments.length, free: freeStanding(tight.segments) }));
 ok('R2: at least 80% of segments extend a current stem tip',
   tipShare(plan.segments) >= 0.8, tipShare(plan.segments).toFixed(3));
-ok('R2: RhizomeField still takes text, seedKey, paperRef',
-  /export function RhizomeField\(\{ text, seedKey, paperRef \}/.test(fieldSrc), 'props');
+// PARKED 2026-12-06 (FIX, piece E: the intake hands the rhizome its own goal of 100, never saved, as one more optional prop). The line as it stood, verbatim; live successor below:
+//> ok('R2: RhizomeField still takes text, seedKey, paperRef',
+//>   /export function RhizomeField\(\{ text, seedKey, paperRef \}/.test(fieldSrc), 'props');
+ok('R2: [successor] RhizomeField still takes text, seedKey, paperRef (and the goalOverride the intake hands it)',
+  /export function RhizomeField\(\{ text, seedKey, paperRef, goalOverride \}/.test(fieldSrc), 'props');
 
 // ---- R3 stems, not scratches ----------------------------------------------------
 ok('R3: no step is longer than STEP_MAX',

@@ -140,7 +140,7 @@ export function Companion(): ReactNode {
     return (
       <div className="mc-shell"><main className="mc-main mc-signin">
         <span className="mc-brand">WRIZO</span>
-        <a className="mc-btn mc-primary" href="/">{t('mobileSignIn')}</a>
+        <a className="mc-btn mc-primary" href="/?back=m">{t('mobileSignIn')}</a>
       </main></div>
     );
   }

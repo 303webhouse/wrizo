@@ -40,7 +40,9 @@ function iso(value: unknown): string | null {
 export const THEME_UNLOCK_THRESHOLDS: Readonly<Record<string, number>> = Object.freeze({
   plateau: 0,   // Arbor and Machina are open from the start for everyone (Nick; flourish-v3 §4, Nov 28): this replaces "open after the 100 words"
   machina: 0,
-  flux: 1000,
+  // PARKED (FIX, Dec 5; Nick: Flux opens at 1,500 words; who had it keeps it, migrate.ts server_marks 'flux-kept-at-1000'):
+  //   flux: 1000,
+  flux: 1500,
   nomad: 5000,
   volant: 20000,
 });

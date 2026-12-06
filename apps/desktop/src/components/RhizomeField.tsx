@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { useWritingSettings } from '../store/writingSettings';
-import { useWritingGoal, goalCount } from '../store/writingGoal';
+import { useWritingGoal, goalCount, type WritingGoal } from '../store/writingGoal';
 import { useTheme } from '../store/theme';
 import { lapPlan, segmentsFor, geometryKey, pickSurvivor, hashSeed, type GrowthGeometry, type GrowthSegment, type Rect } from '../store/rhizomeGrowth';
 import { variationOn, pacedFrac, shootClass } from '../arbor2/shoots';   // ARBOR v2 mockup, item 7: drawn only under ?arbor2=1
@@ -124,18 +124,20 @@ function pathOf(segs: GrowthSegment[], thick: boolean): string {
 // geometry counted the chrome only while it showed, so its recede and return re-planned the drawing). The vines module places it on the screen.
 const CANON: GrowthGeometry = { width: 2000, height: 1300, origin: { x: 1000, y: 650 }, hidden: [{ left: 690, top: 370, right: 1310, bottom: 930 }] };
 
-export function RhizomeField({ text, seedKey, paperRef }: {
+export function RhizomeField({ text, seedKey, paperRef, goalOverride }: {
   text: string;
   seedKey: string;
   paperRef: React.RefObject<HTMLElement | null>;
+  goalOverride?: WritingGoal;   // the intake's 100 words (pages/Intake.tsx): drawn whatever her settings say, and never saved
 }) {
   const settings = useWritingSettings();
-  const goal = useWritingGoal();
+  const savedGoal = useWritingGoal();
+  const goal = goalOverride ?? savedGoal;
   // the rhizome is Arbor's only: under any other theme this field draws nothing [RhizomeField §3]
   const theme = useTheme();
   // on until she turns Arbor's flourish off (store/flourish.ts; Nick, Nov 26)
   const wanted = useFlourish('plateau');
-  const active = settings.progress === 'words' && wanted && goal != null && goal.n > 0 && theme === 'plateau';
+  const active = (goalOverride != null || (settings.progress === 'words' && wanted)) && goal != null && goal.n > 0 && theme === 'plateau';
   const count = goal ? goalCount(text, goal) : 0;
   const n = goal?.n ?? 0;
   const lap = n > 0 ? Math.floor(count / n) : 0;
