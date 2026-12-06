@@ -112,10 +112,18 @@ interface Props {
   // for the lens's own keys (the Outline's Tab / Shift+Tab / Enter): it returns true when it handled the key and called preventDefault.
   lens?: 'outline' | 'bibliography' | null;
   onLensKey?: (e: KeyboardEvent) => boolean;
+  // THE INTAKE'S GATE (piece E; pages/Intake.tsx): forward-only mode only. `take` says how much of what is arriving may land; once `shut` is true nothing lands, nothing strikes and nothing composes;
+  // `noPaste` makes paste and drop do nothing, her own copied words too. A host without it is unchanged.
+  gate?: ForwardGate;
+}
+export interface ForwardGate {
+  take: (before: string, data: string) => string;
+  shut: () => boolean;
+  noPaste: boolean;
 }
 
 export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function ForwardOnlyEditor(
-  { initialText, onChange, mode = 'journal', onForward, onFocus, onBlur, autoFocus, placeholder, ariaLabel, ariaDescribedBy, penColor, forwardLock = true, style, insertMarkerRef, onFormatKey, lens, onLensKey },
+  { initialText, onChange, mode = 'journal', onForward, onFocus, onBlur, autoFocus, placeholder, ariaLabel, ariaDescribedBy, penColor, forwardLock = true, style, insertMarkerRef, onFormatKey, lens, onLensKey, gate },
   ref,
 ) {
   // ITEM 112-A — the branch this flag selects is FREE-EDIT vs FORWARD-ONLY, and
@@ -151,6 +159,9 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
   const forwardLockRef = useRef(forwardLock);
   forwardLockRef.current = forwardLock;
 
+  const gateRef = useRef(gate);
+  gateRef.current = gate;
+
   const emit = () => onChangeRef.current(derivedText(contentRef.current) + wordRef.current);
   const changed = () => { force(); emit(); };
 
@@ -162,6 +173,12 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
   };
 
   const handleInput = (data: string) => {
+    const door = gateRef.current;
+    if (door) {
+      if (door.shut()) return;
+      data = door.take(derivedText(contentRef.current) + wordRef.current, data);
+      if (!data) return;
+    }
     writerMovedRef.current = false; // every way text enters (typed, composed, dictated, pasted) is the writer back at the tip: the re-anchor below applies again
     let c = contentRef.current;
     let w = wordRef.current;
@@ -227,6 +244,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
   // one-character erase (eraseTail): no runway, no lock, no nudge — a
   // backspace behaves like backspace, per the rail's explicit switch.
   const handleBackspace = () => {
+    if (gateRef.current?.shut()) return;
     if (wordRef.current.length > 0) {
       contentRef.current = append(contentRef.current, wordRef.current);
       wordRef.current = '';
@@ -574,6 +592,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
       if (composingRef.current || e.isComposing || it === 'insertCompositionText') return;
       e.preventDefault();
       if (it === 'insertFromPaste' || it === 'insertFromDrop') {
+        if (gateRef.current?.noPaste) return;
         // VW Slice 4 — own ink: route through the SAME append path typed input
         // uses (forward-only's law holds — text still enters at the runway tip).
         const text = extractIncomingText(e);
@@ -619,6 +638,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
     // routed through handleInput rather than a native DOM mutation.
     const blockPaste = (e: Event) => {
       e.preventDefault();
+      if (gateRef.current?.noPaste) return;
       const text = extractIncomingText(e);
       if (shadowAllows(text)) {
         // IN-APP-COPY-FORMAT: Wrizo's own markup, when its envelope can be trusted, enters at the runway's tip like any typed text
@@ -886,6 +906,14 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
     writtenRuns.current = runsHtml;
     spanOnHost.current = html !== '';
   });
+  // a gate that has just shut: the host is written once from the model, so a half-composed draft the browser was drawing cannot stay on the Page
+  const shut = gate?.shut() ?? false;
+  useLayoutEffect(() => {
+    const host = hostRef.current;
+    if (!shut || !host || freeEdit) return;
+    host.innerHTML = `${committedHtml}<span class="fo-word">${wordHtml}</span>`;
+    wordWritten.current = { el: host.lastElementChild, html: wordHtml };
+  }, [shut]);   // eslint-disable-line react-hooks/exhaustive-deps
   // #147: after a mark the page is written again; the same words are selected once it is
   useLayoutEffect(() => {
     const want = pendingSel.current;
@@ -911,7 +939,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
         ref={setRefs}
         className="forward-only-editor"
         data-template={lens ?? undefined}
-        contentEditable
+        contentEditable={!shut}
         suppressContentEditableWarning
         role="textbox"
         aria-multiline="true"

@@ -337,6 +337,9 @@ export const CANONICAL_CHROME = {
   intakeCount: '{n} of 100 words',
   intakeHaveAccount: 'Have an account?',
   intakeSignIn: 'Sign in.',
+  intakeUnlocked: 'Unlocked the Machina theme',
+  intakeKept: 'Your first 100 words are done, and kept.',
+  intakePick: 'Pick Your Theme ›',
   // THE REORG'S RAIL - read only under ?reorg=1 in Machina (src/reorg/); the group words are shown in capitals by CSS. {n} is a count, {name} a Project's name
   reorgUnfiled: 'Unfiled',
   reorgAllProjects: 'All projects',

@@ -1120,3 +1120,9 @@ html[data-wz-writing='true'] .wz-glitch-switch{ opacity:0; pointer-events:none; 
 .wz-intake-x{ position:absolute; top:6px; right:12px; z-index:4; width:32px; height:32px; padding:0; border:0; background:none; color:var(--text-hi); font-size:22px; line-height:1; cursor:pointer; }
 .wz-intake-foot{ position:absolute; bottom:10px; left:0; right:0; display:flex; justify-content:center; gap:24px; z-index:3; pointer-events:none; font-family:var(--font-ui); font-size:13px; color:var(--text-hi); }
 .wz-intake-signin{ pointer-events:auto; padding:0; border:0; background:none; color:inherit; font:inherit; text-decoration:underline; cursor:pointer; }
+/* the notice at word 100 lies over the screen: it moves nothing */
+.wz-intake-notice{ position:absolute; bottom:48px; left:50%; transform:translateX(-50%); z-index:5; width:max-content; max-width:calc(100% - 32px); padding:16px 24px; text-align:center; border:1px solid var(--text-hi); border-radius:8px; background:var(--paper); color:var(--ink-on-paper); font-family:var(--font-ui); }
+.wz-intake-notice-title{ margin:0 0 4px; font-size:16px; line-height:1.3; }
+.wz-intake-notice-line{ margin:0 0 12px; font-size:13px; line-height:1.3; }
+.wz-intake-pick{ padding:6px 16px; border:1px solid currentColor; border-radius:6px; background:none; color:inherit; font:inherit; font-size:13px; cursor:pointer; }
+.wz-intake-pick:focus-visible{ outline:2px solid currentColor; outline-offset:2px; }
