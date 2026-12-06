@@ -12,6 +12,7 @@
 // VERDICTS: L-zoom-gate@S and L-zoom-cost-gate@S per theme at 0.20 and 4.00 (timing); VOID-check per theme's 1.00; MUT-z-cost (the burn at 4.00 is caught); MUTS-ORDER; P1 / P5 / P6 premises; B the build.
 // PARK (Nov 24, Fable's ruling (a)): for ARBOR, L-zoom-gate@S is parked (printed verbatim on the parked leg) and L-zoom-gate-B@S judges the median and p95 against A100 without the "no key over 100 ms"
 // clause (#120's known fault: Arbor's control breaks it at true size); its mutant MUT-zB-clock. Machina keeps every clause.
+// RULED Dec 5, 5:16 pm (Fable): THE BAR is now the key's work plus that frame's own work (costOf below); the clock lines (L-zoom-gate@, L-zoom-gate-B@, MUT-zB-clock) are printed beside it and gate nothing.
 // FLUX3_ROUNDS=<n> (default 4). Run: node scripts/harness/arbor-board-zoom-latency.mjs   (from apps/desktop; a box turn)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -36,6 +37,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });
 const ON_BOX = isOnBox();
+// the clock, printed beside the new bar (Dec 5): recorded as information, whatever it read
+const beside = (name, pass, detail = '') => ok(`${name} [INFORMATION, the clock: the measure ${pass ? 'passed' : 'did NOT pass'}; this line gates nothing]`, true, detail);
 const timing = (name, pass, detail = '') => {
   const g = timingGate(ON_BOX, pass);
   checks.push({ name: g.info ? `${name} [INFORMATION on Actions: the measure ${g.actual ? 'PASSED' : 'did NOT pass'}; this line gates nothing here]` : name, pass: g.pass, detail });
@@ -78,7 +81,10 @@ function judge(cRounds, xRounds) {
 // the COST reading (flux3-latency-zoom's WORK: keydown capture -> the input event's bubble at the document), capped as Fable ruled Nov 14
 const CAP_MED = 8, CAP_P95 = 12;
 const FLOOR_MED = 1, FLOOR_P95 = 2;
-const costOf = (r) => (r.ks || []).map((k) => k[7]).filter((x) => x != null);
+// THE BAR SINCE Dec 5 (Fable, 5:16 pm, ruling the bar table: "New reading (the key's work plus that frame's own work) becomes the bar" for this file; the clock is printed beside it). So the reading is WORK + FRAME, key by key.
+// The line that was the bar (the key's own work only), parked:
+//>  const costOf = (r) => (r.ks || []).map((k) => k[7]).filter((x) => x != null);
+const costOf = (r) => (r.ks || []).filter((k) => k[7] != null && k[6] != null).map((k) => k[7] + k[6]);
 function judgeCost(cRounds, xRounds) {
   const cMeds = cRounds.map((r) => stat(costOf(r)).median), cP95s = cRounds.map((r) => stat(costOf(r)).p95);
   const spreadMed = Math.max(...cMeds) - Math.min(...cMeds), spreadP95 = Math.max(...cP95s) - Math.min(...cP95s);
@@ -207,7 +213,9 @@ try { await withHarness(async (app) => {
       const jc = judge(res[base], res[arm]);
       const origLine = `L-zoom-gate@${label} ${name}: the zoom adds no latency beyond ${name}'s own at true size (the clock): ${arm} median ${r1(jc.X.median)} <= ${base} ${r1(jc.C.median)} + ${r1(jc.spreadMed)}, p95 ${r1(jc.X.p95)} <= ${base} ${r1(jc.C.p95)} + ${r1(jc.spreadP95)}, no key over ${MAX_MS} ms (max ${r1(jc.X.max)})`;
       const jcDetail = `${base} ${show(jc.C)} | ${arm} ${show(jc.X)} | ${base} per round ${perRound(base)}`;
-      if (T === 'M') timing(origLine, jc.lat, jcDetail);
+      // PARKED, NOT DELETED (FIX, Dec 5; Fable, 5:16 pm: the clock is no longer this file's bar; it is printed beside the new reading). The old line:
+      //>      if (T === 'M') timing(origLine, jc.lat, jcDetail);
+      if (T === 'M') beside(origLine, jc.lat, jcDetail);
       else {
         // PARKED (Nov 24, ARBOR; Fable's ruling (a), orders-nov24.md Clearances 10:33 am; SUPERSEDED by L-zoom-gate-B for Arbor only, Machina keeps the original): on the box (Chat 1's turn
         // 16:46:34Z, tree @ 95cd33d8) Arbor's OWN control A100 broke "no key over 100 ms" (median 106.3, p95 182.8, max 222.3) while both zoomed arms sat under its median and p95. That clause reads
@@ -215,11 +223,15 @@ try { await withHarness(async (app) => {
         // spread. Its mutant is MUT-zB-clock below (the 24 ms burn at 4.00 must fail the successor's clock judge).
         const latB = jc.enough && jc.X.median <= jc.C.median + jc.spreadMed && jc.X.p95 <= jc.C.p95 + jc.spreadP95;
         const succ = `L-zoom-gate-B@${label} Arbor`;
-        timing(`${succ}: the zoom adds no latency beyond Arbor's own at true size (the clock, judged against A100; the "no key over ${MAX_MS} ms" clause is #120's known fault, parked): ${arm} median ${r1(jc.X.median)} <= ${base} ${r1(jc.C.median)} + ${r1(jc.spreadMed)}, p95 ${r1(jc.X.p95)} <= ${base} ${r1(jc.C.p95)} + ${r1(jc.spreadP95)} (max ${r1(jc.X.max)}, information)`, latB, jcDetail);
+        // PARKED, NOT DELETED (FIX, Dec 5; Fable, 5:16 pm: the clock is no longer this file's bar; it is printed beside the new reading). The old line:
+        //>        timing(`${succ}: the zoom adds no latency beyond Arbor's own at true size (the clock, judged against A100; the "no key over ${MAX_MS} ms" clause is #120's known fault, parked): ${arm} median ${r1(jc.X.median)} <= ${base} ${r1(jc.C.median)} + ${r1(jc.spreadMed)}, p95 ${r1(jc.X.p95)} <= ${base} ${r1(jc.C.p95)} + ${r1(jc.spreadP95)} (max ${r1(jc.X.max)}, information)`, latB, jcDetail);
+        beside(`${succ}: the zoom adds no latency beyond Arbor's own at true size (the clock, judged against A100; the "no key over ${MAX_MS} ms" clause is #120's known fault, parked): ${arm} median ${r1(jc.X.median)} <= ${base} ${r1(jc.C.median)} + ${r1(jc.spreadMed)}, p95 ${r1(jc.X.p95)} <= ${base} ${r1(jc.C.p95)} + ${r1(jc.spreadP95)} (max ${r1(jc.X.max)}, information)`, latB, jcDetail);
         if (process.env.HARNESS_PARKED === '1') console.log(`${timingGate(ON_BOX, latB).pass ? 'PASS' : 'FAIL'} PARKED (was "${origLine}") - SUPERSEDED: Arbor's own control A100 breaks the 100 ms clause at true size on the box (max 222.3, bug #120), so the clause cannot see the zoom; ruled (a) by Fable, Nov 24 10:33 am; live successor: ${succ}  ${jcDetail}`);
       }
       const k = judgeCost(res[base], res[arm]);
-      timing(`L-zoom-cost-gate@${label} ${name}: the zoom adds no main-thread cost beyond ${name}'s own at true size (capped): ${arm} cost median ${r1(k.X.median)} <= ${base} ${r1(k.C.median)} + ${r1(k.allowMed)}, p95 ${r1(k.X.p95)} <= ${base} ${r1(k.C.p95)} + ${r1(k.allowP95)}`, k.pass, `${base} ${show(k.C)} | ${arm} ${show(k.X)} | spread ${r1(k.spreadMed)}/${r1(k.spreadP95)} quiet ${k.quiet}`);
+      // PARKED, NOT DELETED (FIX, Dec 5; the successor names the reading it now judges). The old line:
+      //>      timing(`L-zoom-cost-gate@${label} ${name}: the zoom adds no main-thread cost beyond ${name}'s own at true size (capped): ${arm} cost median ${r1(k.X.median)} <= ${base} ${r1(k.C.median)} + ${r1(k.allowMed)}, p95 ${r1(k.X.p95)} <= ${base} ${r1(k.C.p95)} + ${r1(k.allowP95)}`, k.pass, `${base} ${show(k.C)} | ${arm} ${show(k.X)} | spread ${r1(k.spreadMed)}/${r1(k.spreadP95)} quiet ${k.quiet}`);
+      timing(`L-zoom-cost-gate@${label} ${name}: THE BAR, the key's work plus that frame's work: the zoom adds no cost beyond ${name}'s own at true size (capped): ${arm} cost median ${r1(k.X.median)} <= ${base} ${r1(k.C.median)} + ${r1(k.allowMed)}, p95 ${r1(k.X.p95)} <= ${base} ${r1(k.C.p95)} + ${r1(k.allowP95)}`, k.pass, `${base} ${show(k.C)} | ${arm} ${show(k.X)} | spread ${r1(k.spreadMed)}/${r1(k.spreadP95)} quiet ${k.quiet}`);
     }
   }
   ok(`SPLIT (information) clock median/p95 ms: A100 ${r1(S.A100.median)}/${r1(S.A100.p95)} | A020 ${r1(S.A020.median)}/${r1(S.A020.p95)} | A400 ${r1(S.A400.median)}/${r1(S.A400.p95)} | M100 ${r1(S.M100.median)}/${r1(S.M100.p95)} | M020 ${r1(S.M020.median)}/${r1(S.M020.p95)} | M400 ${r1(S.M400.median)}/${r1(S.M400.p95)}`, true, '');
@@ -233,7 +245,9 @@ try { await withHarness(async (app) => {
   // MUT-zB-clock (Nov 24, the parked clause's mutant): the successor L-zoom-gate-B (median and p95 against A100, no 100 ms clause) must still FAIL the 24 ms burn at 4.00 on the clock
   const mb = judge(res.A100, res.MUT);
   const caughtB = mb.enough && !(mb.X.median <= mb.C.median + mb.spreadMed && mb.X.p95 <= mb.C.p95 + mb.spreadP95);
-  timing(`MUT-zB-clock the ${BURN_MS} ms burn at 4.00 FAILS L-zoom-gate-B (Arbor's successor clock judge against A100) (caught: ${caughtB ? 'YES' : 'no'}) - MUT clock median ${r1(mb.X.median)} <= ${r1(mb.C.median)} + ${r1(mb.spreadMed)}? p95 ${r1(mb.X.p95)} <= ${r1(mb.C.p95)} + ${r1(mb.spreadP95)}?`, mutLanded('MUT') && caughtB, `A100 ${show(mb.C)} | MUT ${show(mb.X)}`);
+  // PARKED, NOT DELETED (FIX, Dec 5): the mutant of the clock successor, which no longer gates; it is still printed. The bar's own mutant is MUT-z-cost above. The old line:
+  //>  timing(`MUT-zB-clock the ${BURN_MS} ms burn at 4.00 FAILS L-zoom-gate-B (Arbor's successor clock judge against A100) (caught: ${caughtB ? 'YES' : 'no'}) - MUT clock median ${r1(mb.X.median)} <= ${r1(mb.C.median)} + ${r1(mb.spreadMed)}? p95 ${r1(mb.X.p95)} <= ${r1(mb.C.p95)} + ${r1(mb.spreadP95)}?`, mutLanded('MUT') && caughtB, `A100 ${show(mb.C)} | MUT ${show(mb.X)}`);
+  beside(`MUT-zB-clock the ${BURN_MS} ms burn at 4.00 FAILS L-zoom-gate-B (Arbor's successor clock judge against A100) (caught: ${caughtB ? 'YES' : 'no'}) - MUT clock median ${r1(mb.X.median)} <= ${r1(mb.C.median)} + ${r1(mb.spreadMed)}? p95 ${r1(mb.X.p95)} <= ${r1(mb.C.p95)} + ${r1(mb.spreadP95)}?`, mutLanded('MUT') && caughtB, `A100 ${show(mb.C)} | MUT ${show(mb.X)}`);
   const lift = (k) => costS[k].median - costS.A100.median;
   const l5 = lift('MUT5'), l10 = lift('MUT10'), l24 = lift('MUT24');
   timing(`MUTS-ORDER the three mutants lift A100's cost median in order, +5 ms -> +${r1(l5)}, +10 ms -> +${r1(l10)}, +${BURN_MS} ms -> +${r1(l24)} (the run is NOT VALID unless the lifts rise with the burn)`, l5 < l10 && l10 < l24,
