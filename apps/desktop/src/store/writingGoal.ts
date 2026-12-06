@@ -44,6 +44,25 @@ function load(): WritingGoal | null {
 
 let current: WritingGoal | null = load();
 const subs = new Set<(v: WritingGoal | null) => void>();
+// THE VISIT'S GOAL (FIX, piece E; Nick, Dec 5: Start Writing, signed in, is a new Free Write with a goal of 250 words): a goal for the Page she is on, held in memory only. It stands in front
+// of her saved goal while the Page is open and is never written to storage, so her own goal is as she left it the moment the visit ends.
+let visit: WritingGoal | null = null;
+const effective = (): WritingGoal | null => visit ?? current;
+const visitSubs = new Set<(on: boolean) => void>();
+export function setVisitGoal(next: WritingGoal | null): void {
+  visit = next;
+  subs.forEach(fn => fn(effective()));
+  visitSubs.forEach(fn => fn(visit !== null));
+}
+export function useVisitGoalOn(): boolean {
+  const [on, setOn] = useState(visit !== null);
+  useEffect(() => {
+    visitSubs.add(setOn);
+    setOn(visit !== null);
+    return () => { visitSubs.delete(setOn); };
+  }, []);
+  return on;
+}
 
 // `next === null` clears the target (the inline edit's "clear" affordance) —
 // stored as an explicit empty string so a cleared goal is distinguishable
@@ -52,7 +71,7 @@ const subs = new Set<(v: WritingGoal | null) => void>();
 export function setWritingGoal(next: WritingGoal | null): void {
   current = next;
   try { localStorage.setItem(KEY, next == null ? '' : JSON.stringify({ n: next.n, unit: next.unit })); } catch { /* ignore */ }
-  subs.forEach(fn => fn(current));
+  subs.forEach(fn => fn(effective()));
 }
 
 // Dev and the local harness only. A packaged build loads file:// and does not
@@ -72,11 +91,11 @@ if (typeof window !== 'undefined' && goalSeamOpen()) {
 }
 
 export function useWritingGoal(): WritingGoal | null {
-  const [value, setValue] = useState(current);
+  const [value, setValue] = useState(effective());
   useEffect(() => {
     const fn = (v: WritingGoal | null) => setValue(v);
     subs.add(fn);
-    setValue(current);
+    setValue(effective());
     return () => { subs.delete(fn); };
   }, []);
   return value;
