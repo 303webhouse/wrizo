@@ -84,11 +84,17 @@ async function run(anon) {
     //>    && a.text.includes('Wrizo rewards writing.') && a.text.includes('Your first 100 words open the menus.') && !/your desk/i.test(a.text) && a.text.includes('More themes open as you keep going.')
     //>    && J(names) === J(['Start in Arbor', 'Start in Machina']) && a.focus === 'Start in Arbor' && a.text.includes('Start in Arbor ›') && a.text.includes('Start in Machina ›')
     //>    && a.text.includes('At 1,000 words') && /Fugue/.test(a.text) && (a.text.match(/Not yet available/g) || []).length === 2 && !/Volant/i.test(a.text) && !/fugue state/i.test(a.text), J(a));
-    ok(`C1 [D11 successor] [${who}] the first Write shows the chooser with its words, two tiles named for their themes, the first focused, and Flux the one shut tile`,
+    // PARKED, NOT DELETED (FIX, Dec 5; Nick: Flux opens at 1,500 words). The old lines, verbatim, then the successor.
+    //>  ok(`C1 [D11 successor] [${who}] the first Write shows the chooser with its words, two tiles named for their themes, the first focused, and Flux the one shut tile`,
+    //>    a.open && a.role === 'dialog' && a.text.includes("Pick where you'll write.") && a.text.includes('Each theme changes everything around your words: the room, the menus, the way your progress shows. Switch whenever you like; your writing comes with you.') && !/names of things/i.test(a.text)
+    //>    && a.text.includes('Wrizo rewards writing.') && a.text.includes('Your first 100 words open the menus.') && !/your desk/i.test(a.text) && a.text.includes('More themes open as you keep going.')
+    //>    && J(names) === J(['Start in Arbor', 'Start in Machina']) && a.focus === 'Start in Arbor' && a.text.includes('Start in Arbor ›') && a.text.includes('Start in Machina ›')
+    //>    && a.text.includes('At 1,000 words') && !/Fugue/.test(a.text) && !/Not yet available/.test(a.text) && !/Nomad/.test(a.text) && !/Volant/i.test(a.text) && !/fugue state/i.test(a.text), J(a));
+    ok(`C1 [1,500 successor] [${who}] the first Write shows the chooser with its words, two tiles named for their themes, the first focused, and Flux the one shut tile`,
       a.open && a.role === 'dialog' && a.text.includes("Pick where you'll write.") && a.text.includes('Each theme changes everything around your words: the room, the menus, the way your progress shows. Switch whenever you like; your writing comes with you.') && !/names of things/i.test(a.text)
       && a.text.includes('Wrizo rewards writing.') && a.text.includes('Your first 100 words open the menus.') && !/your desk/i.test(a.text) && a.text.includes('More themes open as you keep going.')
       && J(names) === J(['Start in Arbor', 'Start in Machina']) && a.focus === 'Start in Arbor' && a.text.includes('Start in Arbor ›') && a.text.includes('Start in Machina ›')
-      && a.text.includes('At 1,000 words') && !/Fugue/.test(a.text) && !/Not yet available/.test(a.text) && !/Nomad/.test(a.text) && !/Volant/i.test(a.text) && !/fugue state/i.test(a.text), J(a));
+      && a.text.includes('At 1,500 words') && !a.text.includes('At 1,000 words') && !/Fugue/.test(a.text) && !/Not yet available/.test(a.text) && !/Nomad/.test(a.text) && !/Volant/i.test(a.text) && !/fugue state/i.test(a.text), J(a));
 
     await key('Tab', 'Tab', 9); await key('Tab', 'Tab', 9); await key('Tab', 'Tab', 9);
     const t = await S();

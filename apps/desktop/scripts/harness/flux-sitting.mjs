@@ -10,6 +10,9 @@
 //   K6  a writer who already has Flux and never took a sitting sees neither
 //   K7  not a word of her page changed
 //
+// SUCCESSOR (FIX, Dec 5; Nick: Flux opens at 1,500 words and there is no one-sitting trial): the lines above are the retired offer. Now: no button and no line anywhere (K1, K1b); a device that took
+// its sitting before the change is still put back, or keeps Flux once earned (K3-K5); K6 and K7 as before.
+//
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/flux-sitting.mjs
 process.env.WS_REORG = '1';
 process.env.WS_ARBOR2 = 'default';
@@ -24,9 +27,11 @@ const J = JSON.stringify;
 const TRY = 'Try Flux for one sitting';
 const LINE = 'Flux opens for good at 1,000 words';
 const UNLOCK = `(() => { const orig = window.fetch.bind(window); window.fetch = (u, i) => { if (String((u && u.url) || u).includes('/api/theme-unlock')) { const s = localStorage.getItem('vt-unlock'); if (s) return Promise.resolve(new Response(s, { status: 200, headers: { 'content-type': 'application/json' } })); } return orig(u, i); }; })();`;
-const TH = { machina: 100, flux: 1000 };
+//> const TH = { machina: 100, flux: 1000 };
+const TH = { machina: 0, flux: 1500 };
 const FEW = { wordsWritten: 450, themesOpened: {}, thresholds: TH, open: { plateau: true, machina: true, flux: false } };
-const MANY = { wordsWritten: 1200, themesOpened: {}, thresholds: TH, open: { plateau: true, machina: true, flux: true } };
+//> const MANY = { wordsWritten: 1200, (as below, at 1,200)
+const MANY = { wordsWritten: 1600, themesOpened: {}, thresholds: TH, open: { plateau: true, machina: true, flux: true } };
 
 const STATE = `(() => {
   const picker = document.querySelector('.wz-theme-picker'), flux = document.querySelector('.wz-theme-card-flux'), text = picker ? picker.textContent : '';
@@ -57,8 +62,8 @@ await withHarness(async (app) => {
     await sleep(900);
     return ev(STATE);
   };
-  const press = async (label) => { const hit = await ev(`(() => { const b = [...document.querySelectorAll('.wz-theme-picker button')].find((x) => x.textContent.trim() === ${J(label)}); if (!b) return false; b.click(); return true; })()`); await sleep(1500); return hit; };
-  const pick = async (cls) => { await ev(`document.querySelector('.wz-theme-card-${cls}')?.click(); true`); await sleep(1500); };
+  //> const press = async (label) => { const hit = await ev(`(() => { const b = [...document.querySelectorAll('.wz-theme-picker button')].find((x) => x.textContent.trim() === ${J(label)}); if (!b) return false; b.click(); return true; })()`); await sleep(1500); return hit; };
+  //> const pick = async (cls) => { await ev(`document.querySelector('.wz-theme-card-${cls}')?.click(); true`); await sleep(1500); };
 
   await app.emulateDpr(1, 1366, 768);
   await app.goto('/');
@@ -72,41 +77,79 @@ await withHarness(async (app) => {
     await settle();
   };
 
-  await fresh(null);
+  // PARKED, NOT DELETED (FIX, Dec 5; Nick: no one-sitting Flux trial, Flux opens at 1,500; Fable, 6:10 pm). The button and the line are gone from Themes; the mechanism (store/fluxSitting.ts) is kept
+  // whole, and a device that took its sitting before the change is still put back, or keeps Flux once she has earned it. The old cases, verbatim, then the successors.
+  //>  await fresh(null);
+  //>  const before = await ev(TEXTS);
+  //>  const k1 = await picker();
+  //>  ok('K1 before the sitting: Flux is shut as before, and under the tiles stand "Try Flux for one sitting" and the line', k1.shut === true && k1.button === true && k1.line === true && k1.used === null, k1);
+
+  //>  const pressed = await press(TRY);
+  //>  const k2 = await ev(STATE);
+  //>  ok('K2 pressing it puts her in Flux, and the device remembers it with the theme she came from', pressed && k2.theme === 'flux' && /"from":"plateau"/.test(k2.used || ''), { pressed, ...k2 });
+
+  //>  await reload();
+  //>  const kept = await ev(STATE);
+  //>  await picker();
+  //>  await pick('machina');
+  //>  const away = await picker();
+  //>  const back = await press(TRY);
+  //>  const k3 = await ev(STATE);
+  //>  ok('K3 the same sitting: a reload keeps Flux, and from Machina the button takes her back', kept.theme === 'flux' && away.theme === 'machina' && away.shut === true && back && k3.theme === 'flux', { kept: kept.theme, away, back, now: k3.theme });
+
+  //>  await server(FEW);
+  //>  await later();
+  //>  const k4 = await picker();
+  //>  ok('K4 a later open with 450 words: she is on her earlier theme; Flux is shut with its count, the line stands, no button', k4.theme === 'machina' && k4.shut === true && k4.note === '550 more words to open Flux' && k4.line === true && k4.button === false, k4);
+
+  //>  // K5: the sitting taken, then 1,000 words reached before the next open
+  //>  await fresh(null);
+  //>  await picker();
+  //>  await press(TRY);
+  //>  await server(MANY);
+  //>  await later();
+  //>  await sleep(1200);
+  //>  const k5 = await picker();
+  //>  await server(null);
+  //>  await later();
+  //>  const still = await ev(STATE);
+  //>  ok('K5 once she has 1,000 words Flux is hers: she is in it, with no button and no line, and a later open with no answer leaves it', k5.theme === 'flux' && k5.shut === false && k5.button === false && k5.line === false && still.theme === 'flux', { k5, still: still.theme });
+
+  //>  await fresh(MANY);
+  //>  const k6 = await picker();
+  //>  ok('K6 a writer who already has Flux and never took a sitting sees neither the button nor the line', k6.shut === false && k6.button === false && k6.line === false && k6.used === null, k6);
+
+
+  const gone = (k) => k.button === false && k.line === false;
+  const wordFor = (k) => k.note === '1,050 more words to open Flux';
+
+  await fresh(FEW);
   const before = await ev(TEXTS);
   const k1 = await picker();
-  ok('K1 before the sitting: Flux is shut as before, and under the tiles stand "Try Flux for one sitting" and the line', k1.shut === true && k1.button === true && k1.line === true && k1.used === null, k1);
+  ok('K1 [no-trial successor] a newcomer: Flux is shut with its count, with no "Try Flux for one sitting" button and no line, and nothing is noted on the device', k1.theme === 'plateau' && k1.picker && k1.shut === true && wordFor(k1) && gone(k1) && k1.used === null, k1);
+  ok('K1b [no-trial successor] the retired row is not in the panel at all', (await ev("document.querySelectorAll('.wz-flux-sitting, [data-flux-sitting]').length")) === 0 && k1.picker, k1);
 
-  const pressed = await press(TRY);
-  const k2 = await ev(STATE);
-  ok('K2 pressing it puts her in Flux, and the device remembers it with the theme she came from', pressed && k2.theme === 'flux' && /"from":"plateau"/.test(k2.used || ''), { pressed, ...k2 });
+  // K3-K5: a device that took its sitting before the change. Its note is written as the old button wrote it.
+  const sitting = async (unlock, running) => {
+    await fresh(unlock, 'flux');
+    await ev(`localStorage.setItem('wrizo-flux-sitting', '{"from":"machina"}'); localStorage.setItem('wrizo-theme', 'flux'); ${running ? "sessionStorage.setItem('wrizo-flux-sitting-now', '1');" : 'sessionStorage.clear();'} null`);
+    await reload();
+    await sleep(1200);
+  };
+  await sitting(FEW, true);
+  const k3 = await picker();
+  ok('K3 [no-trial successor] a sitting still running at the change: she stays in Flux for that sitting, with no button and no line', k3.theme === 'flux' && k3.picker && gone(k3), k3);
 
-  await reload();
-  const kept = await ev(STATE);
-  await picker();
-  await pick('machina');
-  const away = await picker();
-  const back = await press(TRY);
-  const k3 = await ev(STATE);
-  ok('K3 the same sitting: a reload keeps Flux, and from Machina the button takes her back', kept.theme === 'flux' && away.theme === 'machina' && away.shut === true && back && k3.theme === 'flux', { kept: kept.theme, away, back, now: k3.theme });
-
-  await server(FEW);
   await later();
   const k4 = await picker();
-  ok('K4 a later open with 450 words: she is on her earlier theme; Flux is shut with its count, the line stands, no button', k4.theme === 'machina' && k4.shut === true && k4.note === '550 more words to open Flux' && k4.line === true && k4.button === false, k4);
+  ok('K4 [no-trial successor] a later open under the count: she is back on her earlier theme; Flux is shut with its count; no button, no line', k4.theme === 'machina' && k4.shut === true && wordFor(k4) && gone(k4), k4);
 
-  // K5: the sitting taken, then 1,000 words reached before the next open
-  await fresh(null);
-  await picker();
-  await press(TRY);
-  await server(MANY);
-  await later();
-  await sleep(1200);
+  await sitting(MANY, false);
   const k5 = await picker();
   await server(null);
   await later();
   const still = await ev(STATE);
-  ok('K5 once she has 1,000 words Flux is hers: she is in it, with no button and no line, and a later open with no answer leaves it', k5.theme === 'flux' && k5.shut === false && k5.button === false && k5.line === false && still.theme === 'flux', { k5, still: still.theme });
+  ok('K5 [no-trial successor] once the server says Flux is hers: she is in it, with no button and no line, and a later open with no answer leaves it', k5.theme === 'flux' && k5.shut === false && gone(k5) && /"forGood":true/.test(k5.used || '') && still.theme === 'flux', { k5, still: still.theme });
 
   await fresh(MANY);
   const k6 = await picker();
