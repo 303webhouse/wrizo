@@ -9,7 +9,7 @@ import { Fragment, useEffect, useLayoutEffect, useRef, useSyncExternalStore, typ
 import { useDeskLexicon } from '../store/deskLexicon';
 import type { DeskTermId } from '../store/deskLexicon';
 import { getWritingSettings } from '../store/writingSettings';
-import { FX, FX_HEAD, FX_LABEL, FluxMarkArt, GLYPHS, WORD, paintFluxMark, useFluxMetrics, useMarkIdle } from './fluxMark';
+import { BEAM, FX, FX_HEAD, FX_LABEL, FluxMarkArt, GLYPHS, WORD, paintFluxMark, useFluxMetrics, useMarkIdle } from './fluxMark';
 
 const T = { boot: 200, step: 170, sw: 55, n: 5, tiles: 975, tag: 1500, tch: 50, sig: 2900, doors: 3350, dch: 35 };
 const E = { hum: 3900, humEnd: 6300, stutter: 4200, stutterLen: 90, wrong: 4600, garble: 160, cursor: 4400, letter: 4850, letterLen: 110, slip: 5000, sag: 5300, blow: 6100, rest: 7400 };
@@ -337,7 +337,7 @@ export function FluxFive({ mode, width, height, authed = null, ready = false, on
       <div data-f5-roll="" style={{ ...over, bottom: 'auto', height: '22%', background: 'linear-gradient(180deg, transparent, rgba(190,235,225,.045) 45%, rgba(190,235,225,.06) 50%, rgba(190,235,225,.045) 55%, transparent)' }} />
       <div data-f5-vig="" style={{ ...over, background: 'radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(0,0,0,.45) 100%)' }} />
       </div>
-      <div data-f5-beam="" style={{ position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%, -50%)', borderRadius: '50%', pointerEvents: 'none', opacity: 0, background: 'radial-gradient(ellipse at center, #F4FFFB 0%, #E3F1EC 35%, rgba(0,194,255,.55) 70%, transparent 100%)', boxShadow: '0 0 18px rgba(0,194,255,.55), 0 0 46px rgba(0,194,255,.25)' }} />
+      <div data-f5-beam="" style={{ position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%, -50%)', borderRadius: '50%', pointerEvents: 'none', opacity: 0, background: `radial-gradient(ellipse at center, #F4FFFB 0%, #E3F1EC 35%, ${BEAM.core} 70%, transparent 100%)`, boxShadow: `0 0 18px ${BEAM.core}, 0 0 46px ${BEAM.halo}` }} />
       <svg data-f5-doors="" width={width} height={height} viewBox="0 0 1350 1080" style={layer}>
       {doors && (
         <Fragment>
