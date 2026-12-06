@@ -30,7 +30,7 @@ export default {
   'touch-1024': async (app) => {
     await open(app, 1024);
     await app.cdp('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
-    await app.waitFor("matchMedia('(hover: none)').matches", { label: 'a touch screen', timeout: 8000 });
+    await app.waitFor("matchMedia('(hover: none) and (pointer: coarse)').matches", { label: 'a touch screen', timeout: 8000 });
     await sleep(900);
   },
   'arbor-1': play('plateau', 1000), 'arbor-2': play('plateau', 2000), 'arbor-3': play('plateau', 3600),

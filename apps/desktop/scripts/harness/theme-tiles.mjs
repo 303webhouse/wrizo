@@ -193,7 +193,7 @@ await withHarness(async (app) => {
     // ---- T7 touch
     await app.cdp('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
     await sleep(600);
-    const touchOn = await ev("matchMedia('(hover: none)').matches");
+    const touchOn = await ev("matchMedia('(hover: none) and (pointer: coarse)').matches");
     const rT = await tilesRead();
     ok('T7 (premise) the page reads a touch screen', touchOn === true, touchOn);
     ok('T7b on touch every greyed tile shows its count all the time (Fugue\'s without its name) and the open two read as before', TILES.every((w) => norm(one(rT, w.id).label) === w.touch), rT.map((t) => t.label));

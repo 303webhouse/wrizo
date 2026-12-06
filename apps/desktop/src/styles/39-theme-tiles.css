@@ -33,4 +33,4 @@
 .wz-tile-tag{ position:absolute; right:8px; top:8px; padding:2px 6px; border-radius:2px; font:500 10px/1.3 'IBM Plex Mono', ui-monospace, monospace; letter-spacing:.08em; color:#1A1408; background:#C3CF96; }
 
 /* the preview page the intake's tiles step is built against (pages/IntakeTiles.tsx, behind ?intake=1) */
-.wz-intake-tiles{ position:fixed; inset:0; z-index:5; overflow:auto; background:#1B120C; }
+.wz-intake-tiles{ position:fixed; inset:0; z-index:60; overflow:auto; background:#1B120C; }

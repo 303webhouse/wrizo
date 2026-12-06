@@ -41,7 +41,7 @@ function useMedia(query: string): boolean {
 export function ThemeTiles({ onPick, justUnlocked = 'machina' }: { onPick: (theme: OpenTileId) => void; justUnlocked?: OpenTileId | null }) {
   const { t } = useDeskLexicon();
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
-  const touch = useMedia('(hover: none)');
+  const touch = useMedia('(hover: none) and (pointer: coarse)');   // a finger and no pointer: the repo's own reading of a touch screen (a headless desktop with no mouse is not one)
   const reduced = useMedia('(prefers-reduced-motion: reduce)');
   const [hover, setHover] = useState<TileId | null>(null);
   const [focus, setFocus] = useState<TileId | null>(null);
