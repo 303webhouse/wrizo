@@ -147,7 +147,7 @@ await withHarness(async (app) => {
       const others = during.filter((t) => t.id !== w.id).every((t) => t.hash === one(before, t.id).hash && t.playing !== 'true');
       ok(`T4 ${w.name}: under a real pointer it plays (${n} different pictures in 2.4 s), says so (data-playing), reads "${w.play}", and the other four do not move`, !!p && n >= 3 && me.playing === 'true' && norm(me.label) === w.play && others, { n, label: me.label, playing: me.playing, others });
       if (!w.open) ok(`T4b ${w.name}: greyed, it plays in a lighter grey, and nothing but the count is added to its label`, me.filter.includes('grayscale') && me.filter !== was.filter, { was: was.filter, now: me.filter });
-      else ok(`T4b ${w.name}: open, it plays in colour and the picture takes a cream outline`, me.filter === 'none' && me.outlineW !== was.outlineW && /239, 228, 203/.test(me.outlineC || ''), { was: [was.outlineW, was.outlineC], now: [me.outlineW, me.outlineC] });
+      else ok(`T4b ${w.name}: open, it plays in colour and the picture takes a cream outline`, me.filter === 'none' && !/239, 228, 203/.test(was.outlineC || '') && /239, 228, 203/.test(me.outlineC || ''), { was: [was.outlineW, was.outlineC], now: [me.outlineW, me.outlineC] });
       if (w.secret) {
         await sleep(3100);
         const h1 = one(await tilesRead(), w.id).hash; await sleep(1100); const h2 = one(await tilesRead(), w.id).hash;
