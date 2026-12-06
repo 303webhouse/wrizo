@@ -1016,6 +1016,8 @@
    The kept laps sit at ~40% (§8b, unchanged). */
 :root[data-arbor2][data-theme='plateau'] .wz-rhizome-field[data-vines='true']{ visibility:visible !important; }
 :root[data-arbor2][data-theme='plateau'] .wz-rhizome-field[data-vines='true'] .arbor2-vines{ opacity:var(--arbor2-vine-k, 1); }
+/* D4 (Fable, Dec 6 6:55 am, item 3): at night the branches and twigs (not the mains) wear a lighter hairline of their own, so they count past a Draft page's edge; the fill, the group strength and the mains are as they were */
+:root[data-arbor2][data-theme='plateau'][data-arbor2-room='night'] .wz-rhizome-field[data-vines='true'] .arbor2-vine:is([data-lv='1'], [data-lv='2']){ stroke:#9A7650; stroke-width:.7px; stroke-opacity:.85; }
 :root[data-arbor2][data-theme='plateau'] .wz-rhizome-field[data-vines='true'] .arbor2-vines-past{ opacity:.4; }
 :root[data-arbor2][data-theme='plateau'] .wz-rhizome-field[data-vines='true'] .arbor2-vine{ fill:var(--arbor2-vine); stroke:none; }
 @media (prefers-reduced-motion: reduce){

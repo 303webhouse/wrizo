@@ -26,7 +26,7 @@ const READ = `(() => {
   const fr = f.getBoundingClientRect(), er = ed.getBoundingClientRect(), cs = getComputedStyle(f);
   // the column as seen: her box cut by every ancestor that clips (the intake scrolls its lines up under its heading)
   let vis = [er.left, er.top, er.right, er.bottom]; for (let a = ed.parentElement; a && a !== document.documentElement; a = a.parentElement) { const o = getComputedStyle(a); if (o.overflowY !== 'visible' || o.overflowX !== 'visible') { const q = a.getBoundingClientRect(); vis = [Math.max(vis[0], q.left), Math.max(vis[1], q.top), Math.min(vis[2], q.right), Math.min(vis[3], q.bottom)]; } }
-  const heads = [...f.querySelectorAll('path.arbor2-vine[data-level]')].map((p) => ({ lv: +p.dataset.level, stem: p.dataset.stem, parent: p.dataset.parent || null, reach: +p.dataset.reach, join: p.dataset.join == null ? null : +p.dataset.join, full: +p.dataset.full }));
+  const heads = [...f.querySelectorAll('path.arbor2-vine[data-level]')].map((p) => ({ ey: +p.dataset.ey, ex: +p.dataset.ex, y0: +p.dataset.y0, x0: +p.dataset.x0, lv: +p.dataset.level, stem: p.dataset.stem, parent: p.dataset.parent || null, reach: +p.dataset.reach, join: p.dataset.join == null ? null : +p.dataset.join, full: +p.dataset.full }));
   const paths = [...f.querySelectorAll('path.arbor2-vine')];
   let h = 0; for (const p of paths) { const d = p.getAttribute('d') || ''; for (let i = 0; i < d.length; i++) h = (h * 31 + d.charCodeAt(i)) | 0; }
   const clip = String(f.style.clipPath || '');
@@ -37,7 +37,7 @@ const READ = `(() => {
   const pr = pg ? pg.getBoundingClientRect() : null;
   return {
     field: [Math.round(fr.left), Math.round(fr.top), Math.round(fr.right), Math.round(fr.bottom)], editor: [Math.round(er.left), Math.round(er.top), Math.round(er.right), Math.round(er.bottom)], vis: vis.map(Math.round),
-    opacity: +cs.opacity, soft: f.getAttribute('data-soft'), patch: f.getAttribute('data-patch'), mains: heads.filter((x) => x.lv === 0), branches: heads.filter((x) => x.lv === 1), twigs: heads.filter((x) => x.lv === 2),
+    opacity: +cs.opacity, soft: f.getAttribute('data-soft'), patch: f.getAttribute('data-patch'), patchN: +f.getAttribute('data-patch-n') || 0, all: heads.map((x) => [x.lv, x.stem, x.x0, x.y0, x.full, x.reach]), mains: heads.filter((x) => x.lv === 0), branches: heads.filter((x) => x.lv === 1), twigs: heads.filter((x) => x.lv === 2),
     nPaths: paths.length, sig: h, room: document.documentElement.getAttribute('data-arbor2-room'), theme: document.documentElement.getAttribute('data-theme'),
     writing: document.documentElement.getAttribute('data-wz-writing'),
     seen: { words: (ed.textContent || '').trim().split(/\\s+/).filter(Boolean).length, active: document.activeElement ? String(document.activeElement.className).slice(0, 40) : null, splash: !!document.querySelector('.wz-splash'), url: location.search, vinesAttr: f.getAttribute('data-vines'), goalFrac: f.getAttribute('data-goal-frac'), segs: f.getAttribute('data-segments') },
@@ -133,11 +133,19 @@ await withHarness(async (app) => {
       // S1
       const pt = (s.patch || '').split(',').map(Number);
       const rel = (r) => [r[0] - fl, r[1] - ft, r[2] - fl, r[3] - ft];
-      const er = rel(s.editor);
+      const er = rel(s.vis);   // her column as seen (the intake clips its older lines under the heading)
       const hasPatch = pt.length === 4 && pt.every(Number.isFinite);
       const holds = hasPatch && pt[0] <= er[0] - 20 && pt[1] <= er[1] - 20 && pt[2] >= er[2] + 20 && pt[3] >= er[3] + 20 && (pt[2] - pt[0]) <= (er[2] - er[0]) + 120 && (pt[3] - pt[1]) <= (er[3] - er[1]) + 120;
       ok(`S1 ${tag}: the field wears the soft patch (data-soft), the patch is her writing column + 20 to 60 px each side (follows her lines), and no evenodd hole in the clip covers the page`,
         s.soft === 'true' && holds && !s.pageHole, J({ soft: s.soft, patch: pt, editor: er, pageHole: s.pageHole, holes: s.holes }));
+
+      // S2 (the first-run screen only): the field runs under the whole window, the head lines and the count each wearing a soft hole of their own, and the mains go up as well as down
+      if (place === 'intake') {
+        const ends = s.mains.filter((m) => Number.isFinite(m.ey)).map((m) => m.ey), mid = (Math.min(...ends) + Math.max(...ends)) / 2;
+        const up = ends.filter((y) => y < mid - 40).length, down = ends.filter((y) => y > mid + 40).length;
+        ok(`S2 ${tag}: the field fills the window (>= 1360 x 760, from its corner), the screen's own words wear small soft holes (>= 4 in all with her column), and mains end above and below the root (>= 3 each)`,
+          fl <= 2 && ft <= 2 && fr >= 1360 && fb >= 760 && s.patchN >= 4 && up >= 3 && down >= 3, J({ field: s.field, patchN: s.patchN, up, down, ends: ends.map(Math.round) }));
+      }
 
       // C1 (the reader finds pixels; its control must fail)
       await ev(HIDE); await sleep(250);
@@ -160,6 +168,14 @@ await withHarness(async (app) => {
         await sleep(2500);
         const r = await ev('window.__r1');
         const first = r.later.findIndex((v) => v !== r.a);
+        // G3: one drawing that only grows - the words go on to 99, and every stem drawn at 60 is still there, the same stem from the same point at the same length, no shorter
+        await app.cdp('Input.insertText', { text: ' ' + words(38) });
+        await sleep(4500);
+        const s2 = await ev(READ);
+        const at99 = new Map(s2.all.map((x) => [x[1], x]));
+        const lost = s.all.filter((x) => { const y = at99.get(x[1]); return !y || y[2] !== x[2] || y[3] !== x[3] || y[4] !== x[4] || y[5] + 0.002 < x[5]; });
+        ok(`G3 ${tag}: one drawing that only grows - every one of the ${s.all.length} stems drawn at 60 words (mains, branches, twigs) is still there at 99, from the same point, at the same full length, drawn no shorter`,
+          s.all.length > 40 && s2.all.length >= s.all.length && lost.length === 0, J({ at60: s.all.length, at99: s2.all.length, lost: lost.length, firstLost: lost.slice(0, 3) }));
         ok(`R1 ${tag}: the redraw never rides the key - the vines are as they were in the letter's own frame, and the drawing moves in a later frame (not the first, within 3 s)`,
           r.key === r.a && r.frame === r.a && first >= 1, J({ a: r.a, key: r.key, frame: r.frame, firstChangedFrameAfter: first, frames: r.later.length }));
       }

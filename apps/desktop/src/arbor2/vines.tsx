@@ -285,7 +285,7 @@ const Stems = memo(function Stems({ plan, geo, room, p, fromTip, B }: { plan: La
         if (len <= 0.5) return null;
         const tip = pointAt(d, len).p, end = d.pts[d.pts.length - 1];
         return piecesOf(d, len).map((pc, i) => (
-          <path key={`${d.s.stem}:${i}`} className="arbor2-vine" d={pc.d} fillOpacity={pc.fo} data-stem={d.s.stem}
+          <path key={`${d.s.stem}:${i}`} className="arbor2-vine" d={pc.d} fillOpacity={pc.fo} data-stem={d.s.stem} data-lv={d.s.level}
             {...(pc.head ? { 'data-level': d.s.level, 'data-w0': Math.round(d.w0 * 100) / 100, 'data-x0': r1(d.pts[0].x), 'data-y0': r1(d.pts[0].y),
               'data-ratio': d.ratio ?? undefined, 'data-derived': d.s.derived ? 'true' : undefined, 'data-bent': d.bent ? 'true' : undefined, 'data-reach': Math.round(r * 1000) / 1000, 'data-full': r1(d.total), 'data-ex': r1(end.x), 'data-ey': r1(end.y), 'data-vx': r1(tip.x), 'data-vy': r1(tip.y),
               'data-join': d.s.level > 0 ? Math.round(d.joinU * 1000) / 1000 : undefined, 'data-parent': d.s.parent ? d.s.parent.stem : undefined } : {})} />

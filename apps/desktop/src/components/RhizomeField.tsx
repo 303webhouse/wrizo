@@ -69,7 +69,10 @@ function rectsInStage(selectors: string[], stage: DOMRect): Rect[] {
 const PATCH_PAD = 44, PATCH_BLUR = 22, PATCH_RADIUS = 36;
 // the vines' root stands at ROOT_AT of the page's height from its top (TOUR roots at the middle of her lines, y 300 of 768, above the page's middle): a fixed place on the page, so it never moves as she types
 const ROOT_AT = 0.34;
-interface Measured { geo: GrowthGeometry; holes: Rect[]; hard: Rect[]; patch: Rect | null; root: { x: number; y: number } }
+// the first-run screen's own words (its head lines, count and sign-in line, and the close mark) each get a small soft hole of their own, so the field can run under the whole window (Fable, Dec 6 6:55 am, item 2)
+const PATCH_EXTRA = ['.wz-intake-line', '.wz-intake-sub', '.wz-intake-count', '.wz-intake-account', '.wz-intake-x'];
+const EXTRA_PAD = 16, EXTRA_BLUR = 9, EXTRA_RADIUS = 18;
+interface Measured { geo: GrowthGeometry; holes: Rect[]; hard: Rect[]; patch: Rect | null; extra: Rect[]; root: { x: number; y: number } }
 
 function measure(svg: SVGSVGElement, paper: HTMLElement): Measured | null {
   const stage = svg.getBoundingClientRect();
@@ -82,11 +85,31 @@ function measure(svg: SVGSVGElement, paper: HTMLElement): Measured | null {
     bottom: p.bottom - stage.top + PAGE_CLEAR,
   };
   const stable = rectsInStage(STABLE_CHROME, stage);
-  const ed = paper.querySelector('.forward-only-editor')?.getBoundingClientRect();
+  const edEl = paper.querySelector('.forward-only-editor');
+  // her column AS SEEN: the intake scrolls her older lines up out of a clipped window, so the patch follows the lines that show (the same drawing at 60 words and at 99)
+  let ed = edEl ? edEl.getBoundingClientRect() : null;
+  if (edEl && ed) {
+    let l = ed.left, t = ed.top, r = ed.right, b = ed.bottom;
+    for (let a = edEl.parentElement; a && a !== document.documentElement; a = a.parentElement) {
+      const o = getComputedStyle(a);
+      if (o.overflowY !== 'visible' || o.overflowX !== 'visible') { const q = a.getBoundingClientRect(); l = Math.max(l, q.left); t = Math.max(t, q.top); r = Math.min(r, q.right); b = Math.min(b, q.bottom); }
+    }
+    ed = new DOMRect(l, t, Math.max(0, r - l), Math.max(0, b - t));
+  }
   const patch: Rect | null = ed && ed.width >= 40 && ed.height >= 20
     ? { left: ed.left - stage.left - PATCH_PAD, top: ed.top - stage.top - PATCH_PAD, right: ed.right - stage.left + PATCH_PAD, bottom: ed.bottom - stage.top + PATCH_PAD } : null;
+  const extra: Rect[] = [];
+  for (const sel of PATCH_EXTRA) {
+    for (const el of document.querySelectorAll(sel)) {
+      if (!isShown(el)) continue;
+      const rg = document.createRange(); rg.selectNodeContents(el);
+      const q = el.tagName === 'BUTTON' ? el.getBoundingClientRect() : rg.getBoundingClientRect();
+      if (q.width < 4 || q.height < 4) continue;
+      extra.push({ left: q.left - stage.left - EXTRA_PAD, top: q.top - stage.top - EXTRA_PAD, right: q.right - stage.left + EXTRA_PAD, bottom: q.bottom - stage.top + EXTRA_PAD });
+    }
+  }
   return {
-    patch,
+    patch, extra,
     root: { x: (p.left + p.right) / 2 - stage.left, y: p.top - stage.top + (p.bottom - p.top) * ROOT_AT },
     hard: [...stable, ...rectsInStage(LIVE_CHROME, stage)],
     // Growth geometry: only the sheet band and STABLE chrome. Opening a menu must never re-seed the drawing.
@@ -183,7 +206,7 @@ export function RhizomeField({ text, seedKey, paperRef, goalOverride }: {
     if (!svg || !paper) return;
     const next = measure(svg, paper);
     if (!next) return;
-    setM(prev => (prev && geometryKey(prev.geo) === geometryKey(next.geo) && sameRects(prev.holes, next.holes) && sameRects(prev.patch ? [prev.patch] : [], next.patch ? [next.patch] : []) ? prev : next));
+    setM(prev => (prev && geometryKey(prev.geo) === geometryKey(next.geo) && sameRects(prev.holes, next.holes) && sameRects(prev.patch ? [prev.patch] : [], next.patch ? [next.patch] : []) && sameRects(prev.extra, next.extra) ? prev : next));
   }, [paperRef]);
 
   // Re-measure whenever the stage, the paper or the chrome moves (menus open, chrome recedes, the window resizes).
@@ -197,6 +220,7 @@ export function RhizomeField({ text, seedKey, paperRef, goalOverride }: {
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(schedule) : null;
     ro?.observe(svg); ro?.observe(paper);
     const editor = paper.querySelector('.forward-only-editor'); if (editor) ro?.observe(editor);   // D4: the patch follows the writing column
+    for (const sel of PATCH_EXTRA) for (const el of document.querySelectorAll(sel)) ro?.observe(el);   // ... and the first-run screen's own words
     const mo = new MutationObserver(schedule);
     mo.observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['class', 'style', 'data-open', 'hidden', 'aria-expanded', 'data-writing'] });
     const settle = setTimeout(schedule, 600);
@@ -310,7 +334,7 @@ export function RhizomeField({ text, seedKey, paperRef, goalOverride }: {
   // D4: with a writing column measured, the page's hard hole gives way to the soft patch (the column's box, blurred): the bitmap holds it, and the live field wears the bitmap too
   const maskHoles = m ? (m.patch ? m.hard : m.holes) : [];
   const rk = (r: Rect) => [r.left, r.top, r.right, r.bottom].map((v) => Math.round(v * 10) / 10).join(',');
-  const maskKey = active && lifeOn && !!m && !!roomStable && fh > 60 ? `${fw}x${fh}|${maskHoles.map(rk).join(';')}|${m && m.patch ? rk(m.patch) : ''}` : '';
+  const maskKey = active && lifeOn && !!m && !!roomStable && fh > 60 ? `${fw}x${fh}|${maskHoles.map(rk).join(';')}|${m && m.patch ? rk(m.patch) : ''}|${m ? m.extra.map(rk).join(';') : ''}` : '';
   const maskUrl = useRef<string | null>(null);
   useEffect(() => () => { if (maskUrl.current) URL.revokeObjectURL(maskUrl.current); }, []);
   useEffect(() => {
@@ -328,6 +352,10 @@ export function RhizomeField({ text, seedKey, paperRef, goalOverride }: {
       const q = m.patch;
       g.save(); g.globalCompositeOperation = 'destination-out'; g.filter = `blur(${PATCH_BLUR}px)`; g.fillStyle = '#000';
       g.beginPath(); g.roundRect(q.left, q.top, Math.max(0, q.right - q.left), Math.max(0, q.bottom - q.top), PATCH_RADIUS); g.fill(); g.restore();
+    }
+    for (const q of m.extra) {
+      g.save(); g.globalCompositeOperation = 'destination-out'; g.filter = `blur(${EXTRA_BLUR}px)`; g.fillStyle = '#000';
+      g.beginPath(); g.roundRect(q.left, q.top, Math.max(0, q.right - q.left), Math.max(0, q.bottom - q.top), EXTRA_RADIUS); g.fill(); g.restore();
     }
     for (const r of maskHoles) g.clearRect(r.left, r.top, Math.max(0, r.right - r.left), Math.max(0, r.bottom - r.top));
     let gone = false;
@@ -395,6 +423,7 @@ export function RhizomeField({ text, seedKey, paperRef, goalOverride }: {
       style={{ pointerEvents: 'none', clipPath: clipD ? `path(evenodd, "${clipD}")` : undefined,
         ...(soft ? { maskImage: `url("${flashMask}")`, WebkitMaskImage: `url("${flashMask}")`, maskSize: '100% 100%', WebkitMaskSize: '100% 100%', maskRepeat: 'no-repeat', WebkitMaskRepeat: 'no-repeat', maskMode: 'alpha' } : {}) }}
       data-soft={soft ? 'true' : undefined}
+      data-patch-n={soft && m?.patch ? 1 + m.extra.length : undefined}
       data-patch={soft && m?.patch ? [m.patch.left, m.patch.top, m.patch.right, m.patch.bottom].map((v) => Math.round(v)).join(',') : undefined}
     >
       {m && (
