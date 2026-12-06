@@ -1886,7 +1886,9 @@ authDoorStart=Start Writing
 authDoorResume=Resume Writing
 # TRUST piece D (Dec 5): the one question about words written signed out (components/KeptWordsAsk.tsx), and the line when a browser has no room
 keptWordsOne=1 page was written on this device while signed out ({when}).
+keptWordsOne@flux=1 doc was written on this device while signed out ({when}).
 keptWordsMany={n} pages were written on this device while signed out ({when}).
+keptWordsMany@flux={n} docs were written on this device while signed out ({when}).
 keptWordsStays=“Not mine” keeps them on this device, in no account.
 keptWordsAdd=Add them to this account
 keptWordsNotMine=Not mine
