@@ -1139,7 +1139,7 @@ html[data-wz-writing='true'] .wz-glitch-switch{ opacity:0; pointer-events:none; 
 .wz-intake-tile-label{ font-size:12px; position:absolute; bottom:10px; left:0; right:0; text-align:center; }
 .wz-intake-tile[data-open="false"] .wz-intake-tile-label{ opacity:0; }
 .wz-intake-tile[data-open="false"]:is(:hover, :focus-visible) .wz-intake-tile-label{ opacity:1; }
-@media (hover:none){ .wz-intake-tile[data-open="false"] .wz-intake-tile-label{ opacity:1; } }
+@media (hover:none) and (pointer:coarse){ .wz-intake-tile[data-open="false"] .wz-intake-tile-label{ opacity:1; } }
 .wz-intake-tile:focus-visible{ outline:2px solid currentColor; outline-offset:2px; }
 
 /* THE INTAKE'S SHELF LINE (components/IntakeShelfNote.tsx): one line over the corner of the screen, never displacing the page */
