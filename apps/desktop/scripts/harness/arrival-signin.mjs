@@ -68,8 +68,12 @@ const flag = await import(`file://${dest.replace(/\\/g, '/')}?t=${Date.now()}`);
   const logoutBody = app.slice(logoutStart, app.indexOf('};', logoutStart));
   const markAt = logoutBody.indexOf('markSignedOutHere()');
   const resetAt = logoutBody.indexOf('resetLocalData()');
-  ok('(B1) the flag is set BEFORE the local reset, so a failed reset still leaves the device on sign-in',
+  // SUPERSEDED (TRUST piece D: the wipe now names who is leaving, resetLocalData(leaving)) - by the successor right below. Parked, not deleted; kept verbatim, `if (false)` keeps it out of the verdict.
+  if (false) ok('(B1) the flag is set BEFORE the local reset, so a failed reset still leaves the device on sign-in',
     markAt > 0 && resetAt > 0 && markAt < resetAt, JSON.stringify({ markAt, resetAt }));
+  const resetNamedAt = logoutBody.indexOf('resetLocalData(');
+  ok('(B1) [piece D successor] the flag is set BEFORE the local reset (which now names who is leaving), so a failed reset still leaves the device on sign-in',
+    markAt > 0 && resetNamedAt > 0 && markAt < resetNamedAt, JSON.stringify({ markAt, resetNamedAt }));
   ok('(B2) logout sends the hash to the door at once (not left on a writing surface)',
     /window\.location\.hash = '#\/';/.test(logoutBody), '');
   const signinAt = app.indexOf('const handleAuthed');
@@ -165,11 +169,17 @@ const flag = await import(`file://${dest.replace(/\\/g, '/')}?t=${Date.now()}`);
   if (false) ok('(E1) a successful sign-in goes where an authed Open goes (onAuthed, then openAsAuthed — it does not sit on the stage)',
     /if \(res\.ok && res\.user\) \{ onAuthed\(res\.user\); openAsAuthed\(\); \}/.test(signinFn), signinFn.slice(0, 300));
   const waitFn = arr.slice(arr.indexOf('const openWhenLoaded'), arr.indexOf('const handleOpen'));
-  ok('(E1b) a successful sign-in still goes where an authed Open goes (onAuthed, then the same door) — after the capped wait for the first pull, never sitting on the stage',
+  // SUPERSEDED (TRUST piece D: onAuthed answers whether the device could take her; false stops the sign-in) - by the successor right below. Parked, not deleted; kept verbatim, `if (false)` keeps it out of the verdict.
+  if (false) ok('(E1b) a successful sign-in still goes where an authed Open goes (onAuthed, then the same door) — after the capped wait for the first pull, never sitting on the stage',
     /if \(res\.ok && res\.user\) \{ onAuthed\(res\.user\); await openWhenLoaded\(true\); \}/.test(signinFn)
       && /whenFirstPulled\(FIRST_PULL_CAP_MS\)/.test(waitFn) && /\n    openAsAuthed\(\);/.test(waitFn), signinFn.slice(0, 300));
+  ok('(E1b) [piece D successor] a successful sign-in still goes where an authed Open goes (onAuthed - which can now refuse for want of room - then the same door), after the capped wait for the first pull, never sitting on the stage',
+    /if \(res\.ok && res\.user\) \{ if \(onAuthed\(res\.user\)\) await openWhenLoaded\(true\); else setError\(t\('authNoRoom'\)\); \}/.test(signinFn)
+      && /whenFirstPulled\(FIRST_PULL_CAP_MS\)/.test(waitFn) && /\n    openAsAuthed\(\);/.test(waitFn), signinFn.slice(0, 300));
   const createFn = arr.slice(arr.indexOf('const handleCreate'), arr.indexOf('return (', arr.indexOf('const handleCreate')));
-  ok('(E2) so does a successful account creation', /onAuthed\(res\.user\); openAsAuthed\(\);/.test(createFn), '');
+  // SUPERSEDED (TRUST piece D: onAuthed answers whether the device could take her) - by the successor right below. Parked, not deleted; kept verbatim, `if (false)` keeps it out of the verdict.
+  if (false) ok('(E2) so does a successful account creation', /onAuthed\(res\.user\); openAsAuthed\(\);/.test(createFn), '');
+  ok('(E2) [piece D successor] so does a successful account creation (when the device could take her)', /if \(onAuthed\(res\.user, 'register'\)\) openAsAuthed\(\); else setError\(t\('authNoRoom'\)\);/.test(createFn), '');
   const openFn = arr.slice(arr.indexOf('const openAsAuthed'), arr.indexOf('const handleOpen'));
   ok('(E3) that target is the resume target, else Write — the same one Open uses',
     /getResumeTarget\(\)/.test(openFn) && /navigate\(target\.route/.test(openFn) && /handleWrite\(\)/.test(openFn), '');
@@ -422,8 +432,11 @@ const flag = await import(`file://${dest.replace(/\\/g, '/')}?t=${Date.now()}`);
   const body = app.slice(hs, app.indexOf('  // CD2 S3', hs));
   const attemptAt = body.indexOf('attemptSignOut(');
   const endAt = body.indexOf('endServerSession(apiLogout)');
-  ok('(F1c) the dirty decision comes BEFORE the capped server logout, the flag, the sync stop and the wipe',
+  // SUPERSEDED (TRUST piece D: the wipe names who is leaving) - by the successor right below. Parked, not deleted; kept verbatim, `if (false)` keeps it out of the verdict.
+  if (false) ok('(F1c) the dirty decision comes BEFORE the capped server logout, the flag, the sync stop and the wipe',
     attemptAt > 0 && attemptAt < endAt && attemptAt < body.indexOf('markSignedOutHere()') && attemptAt < body.indexOf('stopSync()') && attemptAt < body.indexOf('resetLocalData()'), '');
+  ok('(F1c) [piece D successor] the dirty decision comes BEFORE the capped server logout, the flag, the sync stop and the wipe',
+    attemptAt > 0 && attemptAt < endAt && attemptAt < body.indexOf('markSignedOutHere()') && attemptAt < body.indexOf('stopSync()') && attemptAt < body.indexOf('resetLocalData('), '');
 }
 
 // =============================================================================
@@ -509,8 +522,11 @@ const flag = await import(`file://${dest.replace(/\\/g, '/')}?t=${Date.now()}`);
   const endAt = hbody.indexOf('await endServerSession(apiLogout)');
   ok('(I14) handleLogout ends the server session through the CAPPED call, and no bare apiLogout await remains',
     endAt > 0 && !/await apiLogout\(\)/.test(hbody), '');
-  ok('(I15) the flag, the sync stop and the wipe come AFTER that call, so a timeout falls through to finish the sign-out here',
+  // SUPERSEDED (TRUST piece D: the wipe names who is leaving) - by the successor right below. Parked, not deleted; kept verbatim, `if (false)` keeps it out of the verdict.
+  if (false) ok('(I15) the flag, the sync stop and the wipe come AFTER that call, so a timeout falls through to finish the sign-out here',
     endAt < hbody.indexOf('markSignedOutHere()') && endAt < hbody.indexOf('stopSync()') && endAt < hbody.indexOf('resetLocalData()'), '');
+  ok('(I15) [piece D successor] the flag, the sync stop and the wipe come AFTER that call, so a timeout falls through to finish the sign-out here',
+    endAt < hbody.indexOf('markSignedOutHere()') && endAt < hbody.indexOf('stopSync()') && endAt < hbody.indexOf('resetLocalData('), '');
   ok('(I16) the boot cleanup is capped too (a hung server cannot keep boot on "loading") and decides through bootDecision',
     /bootDecision\(!!user, isSignedOutHere\(\)\) === 'end-session'/.test(app) && /void endServerSession\(apiLogout\)\.then\(\(\) => setAuthState\('anon'\)\)/.test(app), '');
 }

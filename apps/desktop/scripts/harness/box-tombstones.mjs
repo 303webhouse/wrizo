@@ -232,6 +232,8 @@ const RAW_BASELINE = {
   'pages/CreateProject.tsx': 1,      // a deck result's boxes
   'store/boardKind.ts': 1,           // W1: withHomeView's spread of the caller's own list when it adds the board-meta (a WRITE path: it must carry every tombstone it was handed; its kind / home-view reads go through liveBoxes)
   'store/boardStructure.ts': 1,      // a spread of the caller's own list
+  // TRUST piece D (Dec 5): deviceClaim's isWriting asks whether a Page has any Card she would call hers; it filters out tombstones, purge markers and connections itself (someLive) - it reads no stored entry's order or place and writes nothing
+  'store/deviceClaim.ts': 1,
   'store/childSteps.ts': 1,          // Add scenes: addChildren's `[...boxes, ...made]` - a pure spread of the caller's own list (it reads no stored entry); the board appends only `added`, never this whole list
   'store/pageExport.ts': 1,          // the board-meta lookup (lane titles) - the cards themselves go through liveBoxes
   'store/unbornPage.ts': 3,          // building a NEW page's boxes (writes)

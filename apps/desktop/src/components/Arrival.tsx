@@ -16,6 +16,7 @@ import { useDeskFrameViewport } from './DeskFrame';
 import { isSignedOutHere } from '../store/signedOutHere';
 import { INTAKE_GATE } from '../store/intakeGate';
 import { getCurrentUser } from '../store/currentUser';
+import { whenKeptWordsSettled, type Road } from '../store/deviceWords';
 import { runAuthCall } from '../store/authSubmit';
 import { isArbor2 } from '../arbor2/flag';
 import { useTheme } from '../store/theme';
@@ -30,7 +31,7 @@ import { FluxFive, fluxBoxFor, onFluxRun, takeFluxCompose, useFluxRunning } from
 export type ArrivalAuthState = 'loading' | 'anon' | 'authed';
 type Stage = 'doors' | 'signin' | 'account' | 'forgot' | 'reset';
 
-export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; onAuthed: (user: AuthUser) => void }) {
+export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; onAuthed: (user: AuthUser, road?: Road) => boolean }) {
   const navigate = useNavigate();
   const { t } = useDeskLexicon();
   // TRUST T5 - PASSWORD RESET. The emailed link opens `#/?reset=TOKEN`: the token is read ONCE here (only a token of the shape the server makes counts) and the address is cleaned at once, so it is not left in the address bar or the history.
@@ -311,8 +312,9 @@ export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; 
     try {
       const res = await runAuthCall(() => apiLogin(email.trim(), password));
       // /m/'s Sign In comes here as /?back=m (mobile/Companion.tsx): that sign-in takes her back to the companion. Only this one value, and only to /m/; nothing is saved
-      if (res.ok && res.user && new URLSearchParams(window.location.search).get('back') === 'm') { onAuthed(res.user); window.location.replace('/m/'); return; }
-      if (res.ok && res.user) { onAuthed(res.user); await openWhenLoaded(true); }
+      // TRUST piece D: false from onAuthed = the browser had no room to set another writer's unsent words aside; she stays on this form and is told. The one question about words written signed out is answered (or put away with Esc) BEFORE she leaves for /m/: whenKeptWordsSettled
+      if (res.ok && res.user && new URLSearchParams(window.location.search).get('back') === 'm') { if (!onAuthed(res.user)) { setError(t('authNoRoom')); return; } await whenKeptWordsSettled(res.user.id); window.location.replace('/m/'); return; }
+      if (res.ok && res.user) { if (onAuthed(res.user)) await openWhenLoaded(true); else setError(t('authNoRoom')); }
       else setError(res.error || t('authSignInFailed'));
     } finally {
       submitting.current = false;
@@ -361,7 +363,7 @@ export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; 
     try {
       const res = await runAuthCall(() => apiRegister(email.trim(), password, name.trim(), inviteCode.trim(), adult));
       // B10.1 - a successful REGISTER is a first run on this device whatever the flag says (once per account).
-      if (res.ok && res.user) { markRegistered(res.user.id); onAuthed(res.user); openAsAuthed(); }
+      if (res.ok && res.user) { markRegistered(res.user.id); if (onAuthed(res.user, 'register')) openAsAuthed(); else setError(t('authNoRoom')); }
       // the server's own 18+ refusal answers 400 { error: 'adult_required' }: shown as the lexicon's line (never the raw code), and the existing error effect puts focus on the tick, as for the browser's own refusal [Fable Nov 19, 12:45 am]
       else setError(res.error === 'adult_required' ? t('authAdultRequired') : (res.error || t('authCreateFailed')));
     } finally {

@@ -743,6 +743,8 @@ export type DeskTermId =
   | 'authResetHeading' | 'authResetPlaceholder' | 'authResetAgainPlaceholder' | 'authResetSubmit' | 'authResetShort' | 'authResetMismatch' | 'authResetInvalid' | 'authResetFailed' | 'authResetDone'
   // TRUST T4: the consent line under the create-account form, and the privacy and terms links in Settings (and who to write to inside the 14 days)
   | 'authConsentLead' | 'authConsentTerms' | 'authConsentAnd' | 'authConsentPrivacy'
+  // TRUST piece D: the one question about words written signed out (components/KeptWordsAsk.tsx), and the line when a browser has no room to set another writer's words aside
+  | 'keptWordsOne' | 'keptWordsMany' | 'keptWordsStays' | 'keptWordsAdd' | 'keptWordsNotMine' | 'keptWordsNoRoom' | 'authNoRoom'
   | 'settingsPrivacy' | 'settingsTerms' | 'settingsDeleteWriteTo'
   // TRUST Q5: the Alpha record's one-time card, and its switch in Settings
   | 'alphaCardAsk' | 'alphaCardYes' | 'alphaCardNo' | 'alphaCardFailed' | 'settingsShareDoors' | 'settingsShareDoorsNote'

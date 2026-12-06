@@ -208,8 +208,11 @@ function makeEditor(m, id) {
   const forceIf = body.indexOf('if (force !== true)');
   ok('(D1) [signout-script successor] handleLogout calls saveHerWords() BEFORE the force check, so it runs on BOTH the normal and the force path',
     flushAt > 0 && forceIf > 0 && flushAt < forceIf, JSON.stringify({ flushAt, forceIf }));
-  ok('(D2) [signout-script successor] and before the unsaved decision, the server logout, the flag and the wipe',
-    flushAt > 0 && flushAt < body.indexOf('attemptSignOut(') && flushAt < body.indexOf('endServerSession(apiLogout)') && flushAt < body.indexOf('markSignedOutHere()') && flushAt < body.indexOf('resetLocalData()'), '');
+  // SUPERSEDED (TRUST piece D: the wipe names who is leaving) - by the successor right below. Parked, not deleted; kept verbatim, `if (false)` keeps it out of the verdict.
+  // if (false) ok('(D2) [signout-script successor] and before the unsaved decision, the server logout, the flag and the wipe',
+  //   flushAt > 0 && flushAt < body.indexOf('attemptSignOut(') && flushAt < body.indexOf('endServerSession(apiLogout)') && flushAt < body.indexOf('markSignedOutHere()') && flushAt < body.indexOf('resetLocalData()'), '');
+  ok('(D2) [piece D successor] and before the unsaved decision, the server logout, the flag and the wipe (which now names who is leaving)',
+    flushAt > 0 && flushAt < body.indexOf('attemptSignOut(') && flushAt < body.indexOf('endServerSession(apiLogout)') && flushAt < body.indexOf('markSignedOutHere()') && flushAt < body.indexOf('resetLocalData('), '');
   // that save is the editors' list, then the open screenplays, then the write to storage
   const saves = (t) => { const i = t.indexOf('flushAllSaying()'), j = t.indexOf('flushOpenScripts();'), k = t.indexOf('flushNow();'); return i > 0 && j > i && k > j; };
   const save = read('store/saveHerWords.ts');

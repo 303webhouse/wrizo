@@ -320,6 +320,13 @@ function checkBuild(resp: { build?: string }): void {
 
 type SyncRun = 'ok' | 'failed' | 'skipped' | 'stale';
 
+// TRUST piece D: the server says there is no session (a 401, never a dead network or a 5xx). The App locks the device, as a sign-out does, and removes nothing.
+const endedListeners = new Set<() => void>();
+export function onSessionEnded(listener: () => void): () => void {
+  endedListeners.add(listener);
+  return () => { endedListeners.delete(listener); };
+}
+
 export async function syncOnce(fullPull = false): Promise<void> {
   await runSync(fullPull);
 }
@@ -437,6 +444,12 @@ async function runSync(fullPull: boolean): Promise<SyncRun> {
   } catch (e) {
     // A stale run writes nothing and schedules nothing: the session it belonged to is over.
     if (e === STALE || gen !== generation) return 'stale';
+    // no session: nothing to retry until she signs in
+    if (e instanceof SyncHttpError && e.status === 401) {
+      setStatus('offline');
+      endedListeners.forEach((l) => l());
+      return 'failed';
+    }
     setStatus('offline');
     scheduleBackoff();
     return 'failed';

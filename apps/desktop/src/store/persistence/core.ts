@@ -149,7 +149,10 @@ const DIRTY_JOURNAL_REPORT_NAME = 'dirtyJournal';
 // set the automatic writes below are held (the edits stay in memory, and the dirty set with them); the single exception is
 // flushForReload(), the writer's own Reload, which MERGES its unsent edits into storage once (see below) so they survive into
 // the new build.
-function writesHeld(): boolean { return isStaleClient(); }
+function writesHeld(): boolean { return isStaleClient() || claimedElsewhere; }
+// TRUST, piece D: another window moved the records off this device's working store (store/deviceWords.ts); this one holds its writes until it has reloaded
+let claimedElsewhere = false;
+export function holdWritesForClaim(): void { claimedElsewhere = true; }
 
 export function persistDirty(): void {
   if (writesHeld()) return;
