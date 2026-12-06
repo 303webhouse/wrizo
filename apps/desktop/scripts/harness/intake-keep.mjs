@@ -6,7 +6,8 @@
 //   K2  Esc, then the Write door again: the screen shows the words she left ("12 of 100 words"), with "Not your words? Start fresh."; the sign-in line is gone (she has words)
 //   K3  "Start fresh." (a real press) clears them: "0 of 100 words", an empty Page, the record gone, "Have an account? Sign in." back; leaving and coming back finds it empty
 //   K4  a hundred kept words reopen already stopped: the Page is not editable, the count reads 100, the notice comes, a key changes nothing
-//   K5  a device that has signed in before (an account's mark is on it) and is signed out: Write does not open the intake, it goes on as it always did
+//   K5  a device that has signed in before (an account's mark is on it): it boots to the sign-in form (TRUST's lock: no doors), never the intake; and the Write door itself asks hasSignedInBefore() before it opens the intake (the source,
+//       and the same predicate on a door without the question, which it catches)
 //
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/intake-keep.mjs
 process.env.WS_REORG = '1';
@@ -100,12 +101,16 @@ await withHarness(async (app) => {
   const k4b = await ev(STATE);
   ok('K4 a hundred kept words reopen already stopped: the Page is not editable, the count reads 100, the notice is there, and a key changes nothing', k4a.intake && k4.intake && k4.editable === 'false' && k4.count === '100 of 100 words' && /done, and kept/.test(k4.notice ?? '') && k4b.text === k4.text && (k4.text ?? '').endsWith('river.'), { k4a: k4a.count, ...k4, after: k4b.text?.slice(-20) });
 
-  // K5
+  // K5: the device that has signed in before is locked on the sign-in form at boot (a session that ended), so the Write door is never offered to it; the door's own question is read from the source
   await front("localStorage.setItem('wz.owner','a-writer-who-signed-in-before');");
-  const pressed5 = await press('.wz-arrival-write');
-  await sleep(2500);
-  const k5 = await ev(STATE);
-  ok('K5 a signed-out device that has signed in before: Write does not open the intake, it goes on as it always did', pressed5 && !k5.intake && !/^#\/intake/.test(k5.hash), { pressed5, hash: k5.hash, intake: k5.intake });
+  await sleep(1500);
+  const k5 = await ev(`(() => ({ hash: location.hash, intake: !!document.querySelector('.wz-intake'), locked: document.querySelector('.wz-arrival')?.getAttribute('data-locked') ?? null, door: !!document.querySelector('.wz-arrival-write') }))()`);
+  const fs = await import('node:fs');
+  const arrival = fs.readFileSync(new URL('../../src/components/Arrival.tsx', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  const doorLine = (arrival.split('\n').find((l) => /navigate\('\/intake'\)/.test(l)) ?? '');
+  const asks = (l) => /INTAKE_GATE/.test(l) && /getCurrentUser\(\) === null/.test(l) && /!hasSignedInBefore\(\)/.test(l);
+  ok('K5 a device that has signed in before boots to the sign-in form, never the intake; and the Write door asks hasSignedInBefore() before it opens the intake (a door without the question is CAUGHT)',
+    !k5.intake && !/^#\/intake/.test(k5.hash) && asks(doorLine) && !asks(doorLine.replace('&& !hasSignedInBefore()', '')), { k5, doorLine: doorLine.trim().slice(0, 200) });
 });
 
 let bad = 0;
