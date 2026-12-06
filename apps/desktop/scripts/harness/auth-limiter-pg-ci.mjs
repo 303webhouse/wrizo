@@ -9,6 +9,8 @@ import { spawn, spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import fsx from 'node:fs';
+import os from 'node:os';
 
 const say = (s) => process.stdout.write(s + '\n');
 const NAME = 'AUTH-LIMITER-PG-CI VERIFY';
@@ -213,6 +215,28 @@ await withPage('B2', async (app) => {
     ok('B4 "Try again" lands her signed in, and the line is gone', true);
   }
 });
+
+// F  FRAMES (Fable, Dec 6, 6:13 am: "the busy line over a held start at 1366, in Arbor and in Flux, so I can see it stands above the splash and reads"): a live session whose start keeps being refused, after the wait.
+// Saved where the Actions artifact keeps them: $RUNNER_TEMP/suite/auth-limiter-frames.
+const FRAMES = path.join(process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite') : os.tmpdir(), 'auth-limiter-frames');
+fsx.mkdirSync(FRAMES, { recursive: true });
+for (const [theme, name] of [['plateau', 'arbor'], ['flux', 'flux']]) {
+  await withPage('F-' + name, async (app) => {
+    const a = await makeAccount('frame-' + name);
+    const { ev, wait } = await signedInPage(app, a);
+    await ev("window.wrizoTheme.set(" + J(theme) + "); true");
+    await app.cdp('Emulation.setDeviceMetricsOverride', { width: 1366, height: 768, deviceScaleFactor: 1, mobile: false });
+    await app.cdp('Page.addScriptToEvaluateOnNewDocument', { source: SHIM });
+    await app.reload();
+    let said = false;
+    for (let i = 0; i < 480 && !said; i += 1) { said = await ev("!!document.querySelector('[data-start-busy] button')"); if (!said) await sleep(100); }
+    await sleep(600);
+    if (said) fsx.writeFileSync(path.join(FRAMES, 'AUTH-LIMITER-busy-' + name + '-1366.png'), Buffer.from((await app.cdp('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
+    const stands = await ev("(() => { const e = document.querySelector('[data-start-busy]'); if (!e) return null; const r = e.getBoundingClientRect(); const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { onTop: !!top && e.contains(top), w: Math.round(r.width), h: Math.round(r.height) }; })()");
+    ok('F' + (name === 'arbor' ? '1' : '2') + ' the busy line stands above the screen at 1366 in ' + name + ' and a frame is saved', said && !!stands && stands.onTop === true, J({ said, stands }));
+    void wait;
+  });
+}
 
 await db.end();
 await stopServer();
