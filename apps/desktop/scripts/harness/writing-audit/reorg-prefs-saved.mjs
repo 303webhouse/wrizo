@@ -282,7 +282,9 @@ if (!hasSaved) {
   {
     const r = await p7b('O');
     ok(r.pass, `P7b switch off: no storage key (${r.key ? 'KEPT' : 'none'}), no reorg fact set, the only prefs requests GETs (${JSON.stringify(r.reqs)})`);
-    MUTANT = { file: 'src/reorg/prefsSaved.ts', from: 'const mine: PrefsRecord = REORG ? prefs : {', to: 'const mine: PrefsRecord = true ? prefs : {', landed: false }; bundleCode = null;
+    // SUPERSEDED (Dec 6, FIX: the filter's test is reorgInMachina() since the Machina-only switch-over, so the mutant's text no longer landed), kept verbatim:
+    // MUTANT = { file: 'src/reorg/prefsSaved.ts', from: 'const mine: PrefsRecord = REORG ? prefs : {', to: 'const mine: PrefsRecord = true ? prefs : {', landed: false }; bundleCode = null;
+    MUTANT = { file: 'src/reorg/prefsSaved.ts', from: 'const mine: PrefsRecord = reorgInMachina() ? prefs : {', to: 'const mine: PrefsRecord = true ? prefs : {', landed: false }; bundleCode = null;
     let m = null;
     try { m = await p7b('OM'); } finally { const landed = MUTANT.landed; MUTANT = null; bundleCode = null; m = m && { ...m, landed }; }
     ok(!!m && m.landed && !m.pass, `MUT-P7b persist()'s switch-off filter removed (LANDED: ${m && m.landed}): the key is ${m && m.key ? 'written' : 'absent'} - P7b's read goes RED`);
