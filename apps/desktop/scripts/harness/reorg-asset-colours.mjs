@@ -181,14 +181,21 @@ await withHarness(async (app) => {
   const btn = `${ROW('x1')}?.querySelector('[data-asset-colour]')`;
   await app.evalJs(`(() => { const b = ${btn}; if (b) { b.focus(); b.click(); } return null; })()`);
   await sleep(300);
-  const menu = await app.evalJs(`(() => { const b = ${btn}; const m = document.querySelector('[data-asset-colour-menu]'); return { expanded: b?.getAttribute('aria-expanded'), items: m ? [...m.querySelectorAll('[data-colour-pick]')].map((x) => ({ slot: x.getAttribute('data-colour-pick'), letter: (x.querySelector('[data-colour-slot]')?.textContent || '').trim(), word: (x.textContent || '').replace(/\\s+/g, ' ').trim() })) : null, focusIn: !!m && m.contains(document.activeElement) }; })()`);
+  // SUPERSEDED (POLISH, Dec 5; Fable, 1:27 pm: Sources' "Colour" opens the menus' line of swatches, icons before words): the read as it stood, verbatim:
+  // const menu = await app.evalJs(`(() => { const b = ${btn}; const m = document.querySelector('[data-asset-colour-menu]'); return { expanded: b?.getAttribute('aria-expanded'), items: m ? [...m.querySelectorAll('[data-colour-pick]')].map((x) => ({ slot: x.getAttribute('data-colour-pick'), letter: (x.querySelector('[data-colour-slot]')?.textContent || '').trim(), word: (x.textContent || '').replace(/\\s+/g, ' ').trim() })) : null, focusIn: !!m && m.contains(document.activeElement) }; })()`);
+  const menu = await app.evalJs(`(() => { const b = ${btn}; const m = document.querySelector('[data-asset-colour-menu]'); const all = m ? [...m.querySelectorAll('[data-colour-pick]')] : null; return { expanded: b?.getAttribute('aria-expanded'), items: all ? all.map((x) => ({ slot: x.getAttribute('data-colour-pick'), words: (x.textContent || '').trim(), name: x.getAttribute('aria-label') || '', tip: x.getAttribute('data-tip') || '', top: Math.round(x.getBoundingClientRect().top), w: Math.round(x.getBoundingClientRect().width) })) : null, focusIn: !!m && m.contains(document.activeElement) }; })()`);
   await app.evalJs("document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); null");
   await sleep(300);
   const esc = await app.evalJs(`(() => ({ menu: !!document.querySelector('[data-asset-colour-menu]'), focusBack: document.activeElement === ${btn} }))()`);
-  const want = [...'abcdef'].map((s, i) => ({ slot: s, letter: s.toUpperCase(), name: NAMES[i] }));
-  ok('C1 "Colour" on x1 lists A Outline, B Pale, C Blue, D Yellow, E Mid, F Solid, No colour, in order; expanded, focus inside; Escape closes and gives the focus back',
-    menu.expanded === 'true' && !!menu.items && menu.items.length === 7 && want.every((w, i) => menu.items[i].slot === w.slot && menu.items[i].letter === w.letter && menu.items[i].word.includes(w.name))
-      && menu.items[6].slot === '' && /no colou?r/i.test(menu.items[6].word) && menu.focusIn && !esc.menu && esc.focusBack, { menu, esc });
+  // SUPERSEDED (POLISH, Dec 5; Fable, 1:27 pm): the lines as they stood, verbatim:
+  // const want = [...'abcdef'].map((s, i) => ({ slot: s, letter: s.toUpperCase(), name: NAMES[i] }));
+  // ok('C1 "Colour" on x1 lists A Outline, B Pale, C Blue, D Yellow, E Mid, F Solid, No colour, in order; expanded, focus inside; Escape closes and gives the focus back',
+  //   menu.expanded === 'true' && !!menu.items && menu.items.length === 7 && want.every((w, i) => menu.items[i].slot === w.slot && menu.items[i].letter === w.letter && menu.items[i].word.includes(w.name))
+  //     && menu.items[6].slot === '' && /no colou?r/i.test(menu.items[6].word) && menu.focusIn && !esc.menu && esc.focusBack, { menu, esc });
+  const want = [{ slot: '', name: 'No colour' }, ...[...'abcdef'].map((s, i) => ({ slot: s, name: NAMES[i] }))];
+  ok('C1 [swatch successor] "Colour" on x1 opens one line of seven swatches with no word on any: No colour, Outline, Pale, Blue, Yellow, Mid, Solid, in order, each named for a screen reader and the pop-up; expanded, focus inside; Escape closes and gives the focus back',
+    menu.expanded === 'true' && !!menu.items && menu.items.length === 7 && want.every((w, i) => menu.items[i].slot === w.slot && menu.items[i].words === '' && menu.items[i].name.toLowerCase() === w.name.toLowerCase() && menu.items[i].tip === menu.items[i].name)
+      && new Set(menu.items.map((x) => x.top)).size === 1 && menu.items.every((x) => x.w >= 14 && x.w <= 22) && menu.focusIn && !esc.menu && esc.focusBack, { menu, esc });
 
   // ---- STORE -----------------------------------------------------------------------------------------------------------------------------
   await app.evalJs("(() => { const n = document.querySelector('.forward-only-editor'); if (n) n.__acMark = 1; return null; })()");
