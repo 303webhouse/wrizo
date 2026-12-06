@@ -120,8 +120,6 @@ const flag = await import(`file://${dest.replace(/\\/g, '/')}?t=${Date.now()}`);
 // PARKED 2026-12-02 (Fable, Dec 2 1:08 am: TRUST T5 gave Arrival.tsx two more faces, forgot and reset; the product is right, the check read the screen as it was before them). The line as it stood, verbatim; live successor below:
 //   ok('(C4) the first stage follows the flag: a signed-out device opens on sign-in',
 //     /useState<Stage>\(\(\) => \(isSignedOutHere\(\) \? 'signin' : 'doors'\)\)/.test(arr), '');
-  ok('(C4) [successor] the first stage follows the flag: a signed-out device opens on sign-in, unless it came by a reset link (which opens the reset face)',
-    /useState<Stage>\(\(\) => \(resetToken \? 'reset' : isSignedOutHere\(\) \? 'signin' : 'doors'\)\)/.test(arr), '');
 // PARKED 2026-12-06 (FIX, piece E: the intake's "Sign in." comes to the doors asking for the sign-in box, so the first stage also follows that request). The line above as it stood, verbatim; live successor below:
 //>   ok('(C4) [successor] the first stage follows the flag: a signed-out device opens on sign-in, unless it came by a reset link (which opens the reset face)',
 //>     /useState<Stage>\(\(\) => \(resetToken \? 'reset' : isSignedOutHere\(\) \? 'signin' : 'doors'\)\)/.test(arr), '');
