@@ -26,7 +26,21 @@ const play = (id, ms) => async (app) => {
   await sleep(ms);
 };
 
+// Flux's bursts are 90 to 140 ms long, too short to catch with a timer: these screens take the page's clock into their own hands (performance.now and the frame callbacks' time), start the play at a
+// fixed T0, then set the clock to T0 + the burst's own time, so each frame lands in one burst: flip 500-620, colour split 1100-1240, tear 1700-1790, code 2300-2480, scanline 3000-3500, brass 3500-4600 (ms into the play)
+const burst = (ms) => async (app) => {
+  await open(app);
+  await app.evalJs("(() => { window.__T = 1000000; performance.now = () => window.__T; const raw = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = (cb) => raw(() => cb(window.__T)); return true; })()");
+  const p = await app.evalJs(centre('flux'));
+  await app.mouseMove(p.x - 14, p.y - 10);
+  await app.mouseMove(p.x, p.y);
+  await sleep(300);
+  await app.evalJs(`window.__T = 1000000 + ${ms}; true`);
+  await sleep(250);
+};
+
 export default {
+  'flux-flip': burst(560), 'flux-split': burst(1170), 'flux-tear': burst(1740), 'flux-code': burst(2350), 'flux-scan': burst(3250), 'flux-brass': burst(3900),
   rest: async (app) => { await open(app); await sleep(300); },
   'rest-1024': async (app) => { await open(app, 1024); await sleep(300); },
   'touch-1024': async (app) => {
