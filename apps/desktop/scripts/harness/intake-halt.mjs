@@ -12,6 +12,7 @@
 //
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/intake-halt.mjs
 process.env.WS_REORG = '1';
+process.env.WS_ANON = '1';   // signed out, as a newcomer is
 process.env.WS_ARBOR2 = 'default';
 process.env.WS_MACHINA2 = 'default';
 process.env.WS_FLUX3 = 'default';
