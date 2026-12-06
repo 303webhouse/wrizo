@@ -37,8 +37,9 @@ await withHarness(async (app) => {
     await js(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); ${gate ? "localStorage.setItem('wrizo-intake','1');" : ''} ${owner ? "localStorage.setItem('wz.owner','someone');" : ''} true`);
     await app.reload();
     await until("!document.querySelector('.wz-splash')", 30000);
-    await until("document.querySelector('.wz-phonefront, .wz-arrival-write, .wz-popout, .wz-arrival-signin')", 30000);
-    await sleep(1800);
+    // a front is up when the phone's own is drawn, or the Write door is drawn solid (the doors fade in a few seconds after the splash), or the sign-in form stands
+    await until("document.querySelector('.wz-phonefront, .wz-popout') || (() => { const e = document.querySelector('.wz-arrival-write'); if (!e) return false; const s = getComputedStyle(e); return s.visibility === 'visible' && parseFloat(s.opacity) > 0.95 && e.getBoundingClientRect().width > 0; })()", 40000);
+    await sleep(1200);
   };
   const SEE = `(() => {
     const vis = (e) => { const s = getComputedStyle(e), b = e.getBoundingClientRect(); return s.visibility !== 'hidden' && s.display !== 'none' && parseFloat(s.opacity) > 0.5 && b.width > 0 && b.height > 0; };
