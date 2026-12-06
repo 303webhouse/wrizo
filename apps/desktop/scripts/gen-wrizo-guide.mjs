@@ -44,6 +44,7 @@ export function guideFor(voice, w) {
     `- ${w('modeFreeWrite')}: for getting words down, moving forward.`,
     `- ${w('modeDraft')}: writing and editing.`,
     `- ${w('modeRevise')}: going back over it.`,
+    `- ${w('modeWorkshop')}: where readers will read her Page.`,
     `- ${w('modePublish')}: making the copy to send out.`,
     ...writeModes,
     '',
