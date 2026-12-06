@@ -344,12 +344,24 @@ try {
     }
 
     // OUT
+    // SUPERSEDED (TRUST piece D; Fable, Dec 6, 1:15 am: this device holds an account's marks, so a session that ends - the 401 below - LOCKS it on the sign-in form at boot and
+    // removes nothing; the Board is never reached, and the drop code is untouched). The original, verbatim:
+    // await size(1366, 768);
+    // A.out = true;
+    // await load();
+    // await openBoard('out');
+    // const out = await dropOn('out', [F.png], { wait: SAVED });
+    // ok(`OUT signed out: no Card, "${LINE.out}"`, out.where.reached && out.cards.length === 0 && out.line === LINE.out, { where: out.where, cards: out.cards.length, line: out.line });
+    // successor: the session ends, the device is locked on the sign-in form, no Card was made, and the Cards made before are still in storage.
+    // (The second row - a never-used device, signed out, reaches a Board and reads "Sign in to add pictures." - is TRUST's for L58.)
+    const FILES = "JSON.stringify(JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').flatMap((e) => (e.boxes ?? []).filter((b) => b.file && !b.deletedAt).map((b) => b.id)).length)";
+    const madeBefore = await js(FILES);
     await size(1366, 768);
     A.out = true;
     await load();
-    await openBoard('out');
-    const out = await dropOn('out', [F.png], { wait: SAVED });
-    ok(`OUT signed out: no Card, "${LINE.out}"`, out.where.reached && out.cards.length === 0 && out.line === LINE.out, { where: out.where, cards: out.cards.length, line: out.line });
+    const lockedOut = await until("localStorage.getItem('wz.signedOutHere') === '2' && !!document.querySelector('.wz-arrival form.wz-form')", 20000);
+    const madeAfter = await js(FILES);
+    ok('OUT the session ends: the device locks on the sign-in form, no Card was made, and the Cards made before are still in storage', !!lockedOut && madeBefore === madeAfter && Number(madeAfter) > 0, { lockedOut, madeBefore, madeAfter });
   }, { targetUrl: url });
 } catch (e) {
   console.log(`the walk stopped: ${e && e.stack ? e.stack.split('\n').slice(0, 4).join(' | ') : String(e)}`);
