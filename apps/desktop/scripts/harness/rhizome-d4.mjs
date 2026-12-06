@@ -39,6 +39,8 @@ const READ = `(() => {
     field: [Math.round(fr.left), Math.round(fr.top), Math.round(fr.right), Math.round(fr.bottom)], editor: [Math.round(er.left), Math.round(er.top), Math.round(er.right), Math.round(er.bottom)], vis: vis.map(Math.round),
     opacity: +cs.opacity, soft: f.getAttribute('data-soft'), patch: f.getAttribute('data-patch'), mains: heads.filter((x) => x.lv === 0), branches: heads.filter((x) => x.lv === 1), twigs: heads.filter((x) => x.lv === 2),
     nPaths: paths.length, sig: h, room: document.documentElement.getAttribute('data-arbor2-room'), theme: document.documentElement.getAttribute('data-theme'),
+    writing: document.documentElement.getAttribute('data-wz-writing'),
+    seen: { words: (ed.textContent || '').trim().split(/\\s+/).filter(Boolean).length, active: document.activeElement ? String(document.activeElement.className).slice(0, 40) : null, splash: !!document.querySelector('.wz-splash'), url: location.search, vinesAttr: f.getAttribute('data-vines'), goalFrac: f.getAttribute('data-goal-frac'), segs: f.getAttribute('data-segments') },
     stroke: getComputedStyle(f).getPropertyValue('--arbor2-vine').trim() || null,
     pageHole: !!pr && holes.some((x) => x.l <= pr.left - fr.left + 1 && x.t <= pr.top - fr.top + 1 && x.r >= pr.right - fr.left - 1 && x.b >= Math.min(pr.bottom - fr.top, fr.height) - 1),
     evenodd: clip.includes('evenodd'), holes: holes.length, ink: getComputedStyle(ed).color
@@ -77,6 +79,7 @@ await withHarness(async (app) => {
     const tag = `${place} ${n}w ${room}`;
     try {
       if (place === 'intake') {
+        await app.goto('/');   // the intake keeps her words as the page unloads: leave it first, then clear, or the last case's words come back
         await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','5'); history.replaceState(null, '', '/?intake=1&arbor2room=${room}#/intake'); null`);
         await app.reload(); await soft("!document.querySelector('.wz-splash')", 25000); await soft("!!document.querySelector('.wz-intake .forward-only-editor')", 25000); await sleep(1200);
         await ev("document.querySelector('.wz-intake .forward-only-editor').focus(); null"); await app.cdp('Input.insertText', { text: words(n) }); await sleep(1500);
@@ -97,14 +100,15 @@ await withHarness(async (app) => {
         await app.cdp('Input.insertText', { text: ' ' });
       }
       await ev("document.getAnimations().forEach((a) => { try { if (a.effect && Number.isFinite(a.effect.getComputedTiming().endTime)) a.finish(); } catch {} }); null");
-      await sleep(4500);
+      await sleep(3000);
+      await soft("(() => { const f = document.querySelector('.wz-rhizome-field'); return !!f && Number(getComputedStyle(f).opacity) > 0.5 && f.querySelectorAll('path.arbor2-vine').length > 30; })()", 12000);
       await sleep(500);   // the pointer stays where it is: by day the field shows only while she writes (a moved mouse brings the chrome back and fades it out)
       const s = await ev(READ);
       if (!s) { ok(`A1 ${tag}: the field and the writing column are on the page`, false, 'null'); continue; }
       const [fl, ft, fr, fb] = s.field;
       const onScreen = fr - fl > 800 && fb - ft > 400 && fl >= -2 && ft >= -2 && fr <= 1368 && fb <= 770;
       ok(`A1 ${tag}: the field is on screen (1366 x 768), drawn (opacity > .5, > 30 vine pieces), the page wears Arbor (plateau) and the room read back is ${room}`,
-        onScreen && s.opacity > 0.5 && s.nPaths > 30 && s.theme === 'plateau' && s.room === room, J({ field: s.field, opacity: s.opacity, paths: s.nPaths, theme: s.theme, room: s.room }));
+        onScreen && s.opacity > 0.5 && s.nPaths > 30 && s.theme === 'plateau' && s.room === room, J({ field: s.field, opacity: s.opacity, paths: s.nPaths, theme: s.theme, room: s.room, writing: s.writing, seen: s.seen }));
 
       // G1
       const mains = s.mains, drawn = mains.filter((m) => m.reach < 0.999), rs = drawn.map((m) => m.reach);
@@ -113,16 +117,17 @@ await withHarness(async (app) => {
       ok(`G1 ${tag}: every main grows together - ${mains.length} mains (>= 8), the ${drawn.length} not yet whole at one reach (spread <= .004) = progress^0.5 (${want.toFixed(3)} +/- .02); at 99 of 100 all within .02 of whole`,
         mains.length >= 8 && (n >= 99 ? mains.every((m) => m.reach >= 0.98) : drawn.length >= 8 && hi - lo <= 0.004 && Math.abs(lo - want) <= 0.02), J({ mains: mains.length, notWhole: drawn.length, lo, hi, want: +want.toFixed(3) }));
 
-      // G2
+      // G2 (a branch shows once the main has grown out to where it leaves: at 60 of 100 only the ones leaving before .775 are there yet; at 99 all of them)
       const kids = new Map(); for (const b of s.branches) kids.set(b.parent, (kids.get(b.parent) || 0) + 1);
       const per = mains.map((m) => kids.get(m.stem) || 0);
       const longMains = per.filter((c) => c >= 3);
       const longStems = new Set(mains.filter((m) => (kids.get(m.stem) || 0) >= 3).map((m) => m.stem));
-      const joins = s.branches.filter((b) => longStems.has(b.parent)).map((b) => b.join).filter((v) => v != null);
+      const joins = s.branches.map((b) => b.join).filter((v) => v != null);
       const twigsPer = new Map(); for (const t of s.twigs) twigsPer.set(t.parent, (twigsPer.get(t.parent) || 0) + 1);
       const tp = [...twigsPer.values()];
-      ok(`G2 ${tag}: each long main throws 3 to 5 branches (at least 6 mains have 3 or more; none has more than 5; a main's branches that make three leave at .5 to .92 of it), each branch 1 to 2 twigs`,
-        longMains.length >= 6 && Math.max(...per) <= 5 && joins.length > 0 && joins.every((j) => j >= 0.49 && j <= 0.93) && tp.length > 0 && Math.max(...tp) <= 2,
+      const joinTop = n >= 99 ? 0.96 : want + 0.01;   // the arc's own rounding: a branch leaves at .5 to .92 of the main, read back within .04
+      ok(`G2 ${tag}: branches 3 to 5 a main, leaving at .5 to .92 of it, each with 1 to 2 twigs (at 99 words: at least 6 mains carry 3 or more; at 60: at least 10 branches are out, none beyond the reach); none carries more than 5`,
+        Math.max(...per) <= 5 && joins.every((j) => j >= 0.45 && j <= joinTop) && tp.length > 0 && Math.max(...tp) <= 2 && (n >= 99 ? longMains.length >= 6 : s.branches.length >= 10),
         J({ perMain: per, fulls: mains.map((m) => Math.round(m.full)), joinRange: [Math.min(...joins), Math.max(...joins)], twigsMax: tp.length ? Math.max(...tp) : 0, branches: s.branches.length, twigs: s.twigs.length }));
 
       // S1
@@ -144,17 +149,19 @@ await withHarness(async (app) => {
         c.ink.n > 2000 && c.ink.min >= 4.5, J({ ink: s.ink, worst: c.ink, box: c.box, editor: s.editor }));
       ok(`C1c ${tag}: the contrast reader is not blind - her words in the colour of the column's own middle pixel come out under 4.5 against the same pixels`, c.control.min < 4.5, J(c.control));
 
-      // R1 (once per place and room, at 60 words: a letter moves the count)
+      // R1 (once per place and room, at 60 words: a word moves the count). The letter goes in through the page's own input path; the vines are read in the
+      // letter's own frame (before it paints) and then every frame after
       if (n === 60) {
-        const r = await ev(`(async () => {
-          const f = document.querySelector('.wz-rhizome-field'); const sig = () => { let h = 0; for (const p of f.querySelectorAll('path.arbor2-vine')) { const d = p.getAttribute('d') || ''; for (let i = 0; i < d.length; i++) h = (h * 31 + d.charCodeAt(i)) | 0; } return h; };
-          const e = document.querySelector('.forward-only-editor'); e.focus(); const rg = document.createRange(); rg.selectNodeContents(e); rg.collapse(false); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(rg);
-          const a = sig(); document.execCommand('insertText', false, ' mist'); const b = sig();
-          await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(res))));
-          let c2 = sig(), waited = 0; while (c2 === b && waited < 3500) { await new Promise((res) => setTimeout(res, 100)); waited += 100; c2 = sig(); }
-          return { a, b, c: c2, waitedMs: waited };
-        })()`);
-        ok(`R1 ${tag}: the redraw never rides the key - a letter typed in the same task leaves every vine path as it was, and the drawing moves in the frames after it`, r.a === r.b && r.c !== r.b, J(r));
+        await ev(`(() => { const f = document.querySelector('.wz-rhizome-field'); const sig = () => { let h = 0; for (const p of f.querySelectorAll('path.arbor2-vine')) { const d = p.getAttribute('d') || ''; for (let i = 0; i < d.length; i++) h = (h * 31 + d.charCodeAt(i)) | 0; } return h; };
+          const e = document.querySelector('.forward-only-editor'); const R = (window.__r1 = { a: sig(), key: null, frame: null, later: [], t0: 0 });
+          e.addEventListener('beforeinput', () => { R.key = sig(); R.t0 = performance.now(); requestAnimationFrame(() => { R.frame = sig(); const tick = (k) => { R.later.push(sig()); if (k < 90) requestAnimationFrame(() => tick(k + 1)); }; tick(0); }); }, { once: true, capture: true });
+          e.focus(); const rg = document.createRange(); rg.selectNodeContents(e); rg.collapse(false); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(rg); return null; })()`);
+        await app.cdp('Input.insertText', { text: ' mist' });
+        await sleep(2500);
+        const r = await ev('window.__r1');
+        const first = r.later.findIndex((v) => v !== r.a);
+        ok(`R1 ${tag}: the redraw never rides the key - the vines are as they were in the letter's own frame, and the drawing moves in a later frame (not the first, within 3 s)`,
+          r.key === r.a && r.frame === r.a && first >= 1, J({ a: r.a, key: r.key, frame: r.frame, firstChangedFrameAfter: first, frames: r.later.length }));
       }
     } catch (e) { ok(`A1 ${tag}: the case ran`, false, String((e && e.message) || e).slice(0, 200)); }
   }
