@@ -9,16 +9,16 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = (v) => JSON.stringify(v);
 const TOKEN = 'abcDEF0123456789_-abcDEF0123456789_-xyz0123';
 const THEMES = {
-  arbor: { key: 'plateau', door: '.arbor2-front-doors .arbor2-door.wz-arrival-signin', query: '', room: { attr: 'data-arbor2-room', night: 'night', day: 'day', clock: 'arbor2Clock' } },
+  arbor: { key: 'plateau', door: '.arbor2-front-doors .arbor2-door', text: 'Resume Writing', query: '', room: { attr: 'data-arbor2-room', night: 'night', day: 'day', clock: 'arbor2Clock' } },
   flux: { key: 'flux', door: '.wz-flux5 [data-flux-door=login]', query: '' },
   machina: { key: 'machina', door: 'button.wz-arrival-signin', query: '', room: { attr: 'data-machina2-room', night: 'dark', day: 'light', clock: 'machina2Clock' } },
   nomad: { key: 'nomad', door: 'button.wz-arrival-signin, .nomad-front [data-nomad-door=signin] button.hit', query: '?nomad=1' },
 };
-const REACH = (sel) => `(() => { const b = [...document.querySelectorAll(${J(sel)})].find((e) => e.getBoundingClientRect().width > 0); if (!b) return null; const r = b.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; const t = document.elementFromPoint(x, y); return t && (b === t || b.contains(t)) ? { x, y } : { x, y, covered: true }; })()`;
+const REACH = (sel, text) => `(() => { const b = [...document.querySelectorAll(${J(sel)})].find((e) => e.getBoundingClientRect().width > 0 && (${J(text || '')} === '' || e.textContent.trim() === ${J(text || '')})); if (!b) return null; const r = b.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; const t = document.elementFromPoint(x, y); return t && (b === t || b.contains(t)) ? { x, y } : { x, y, covered: true }; })()`;
 
-const press = async (app, sel) => {
-  await app.waitFor(`!!(${REACH(sel)})`, { label: sel.slice(0, 60), timeout: 15000 });
-  const at = await app.evalJs(REACH(sel));
+const press = async (app, sel, text) => {
+  await app.waitFor(`!!(${REACH(sel, text)})`, { label: sel.slice(0, 60), timeout: 15000 });
+  const at = await app.evalJs(REACH(sel, text));
   await app.mouseMove(at.x, at.y); await app.mouseDown(at.x, at.y); await app.mouseUp(at.x, at.y); await sleep(500);
 };
 
@@ -39,7 +39,8 @@ const shot = ({ theme, face, size = '1366', room = 'night' }) => async (app) => 
     await app.evalJs(`window.${t.room.clock}('${room === 'day' ? '12:00' : '23:00'}'); null`);
     await app.waitFor(`document.documentElement.getAttribute('${t.room.attr}') === '${t.room[room]}'`, { label: `the ${room} room`, timeout: 8000 });
   }
-  if (face !== 'reset') await press(app, t.door);
+  // (a device that holds marks boots onto the sign-in form: the door is not there to press)
+  if (face !== 'reset' && !(await app.evalJs("!!document.querySelector('.wz-popout')"))) await press(app, t.door, t.text);
   if (face === 'forgot') await press(app, '.wz-popout-forgot');
   if (face === 'account') await press(app, '.wz-popout-switch:not(.wz-popout-intake)');
   await app.waitFor(`document.querySelector('.wz-popout')?.getAttribute('data-popout') === '${face}'`, { label: `the ${face} face`, timeout: 10000 });
