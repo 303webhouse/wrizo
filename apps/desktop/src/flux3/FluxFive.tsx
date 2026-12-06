@@ -283,7 +283,8 @@ export function FluxFive({ mode, width, height, authed = null, ready = false, on
   const door = (id: 'login' | 'resume' | 'compose', box: readonly [number, number, number, number], cmd: readonly [number, number], label: string, fn?: () => void) => (
     <g key={id} data-flux-door={id} data-wait={live ? undefined : ''} role={mode === 'door' ? 'button' : undefined} tabIndex={mode === 'door' ? (live ? 0 : -1) : undefined} aria-label={mode === 'door' ? label : undefined}
       onClick={press(fn)} onKeyDown={key(fn)} style={{ cursor: live ? 'pointer' : 'default', outline: 'none', pointerEvents: live ? 'auto' : 'none' }}>
-      <rect className="hit" x={box[0]} y={box[1]} width={box[2]} height={box[3]} fill="transparent" />
+      {/* the clear stroke pads the press area by 6 screen px each side, whatever the picture's scale: never under 24 px tall in a small window (Fable, Dec 5, 6:01 pm) */}
+      <rect className="hit" x={box[0]} y={box[1]} width={box[2]} height={box[3]} fill="transparent" stroke="transparent" strokeWidth={12} vectorEffect="non-scaling-stroke" />
       <text className="cmd" x={cmd[0]} y={cmd[1]} fill={FX.ink} style={{ fontFamily: FX_LABEL, fontWeight: 600, fontSize: 'max(26px, calc(12.05px / var(--f5s)))', letterSpacing: '.12em' }} />
     </g>
   );
