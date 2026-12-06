@@ -152,7 +152,9 @@ const __screens = {
       //   && s.tagline === 'For humans who write.' && JSON.stringify(s.doors) === '["Write","Log in"]' && px.length >= 3 && px.every((x) => x.p2 != null && x.p2 >= 4.5);
       // SUCCESSOR okRowB (key visitorB): the same front door, its doors Write and Sign in.
       const okRowB = ({ s, px }) => s.arrival && s.front && !s.hero && !s.heroLogo && !s.bootbar && s.drawing && !!s.markCentre && Math.abs(s.markCentre[0] - s.vw / 2) <= 2 && Math.abs(s.markCentre[1] - s.vh / 2) <= 2
-        && s.tagline === 'For humans who write.' && JSON.stringify(s.doors) === '["Write","Sign in"]' && px.length >= 3 && px.every((x) => x.p2 != null && x.p2 >= 4.5);
+        // PARKED 2026-12-06 (POLISH, door-press sweep: Arbor's front doors read "Start Writing" and "Resume Writing" since piece B, L57; signed out the one sign-in door reads Resume Writing). As it stood, verbatim; live successor below:
+        // && s.tagline === 'For humans who write.' && JSON.stringify(s.doors) === '["Write","Sign in"]' && px.length >= 3 && px.every((x) => x.p2 != null && x.p2 >= 4.5);
+        && s.tagline === 'For humans who write.' && JSON.stringify(s.doors) === '["Start Writing","Resume Writing"]' && px.length >= 3 && px.every((x) => x.p2 != null && x.p2 >= 4.5);
       // (amendment before any green, run 41358900562: the splash's own ground is not one colour - #120A06 by night, #0A0503 by day (the day
       // splash rule) - so the front must match the SPLASH in each room, not match itself across rooms. Original: sameGround: rows[0].s.ground
       // === rows[1].s.ground)
@@ -198,8 +200,12 @@ const __screens = {
       const atDoor = await app.evalJs(FRONT2);
       // (driver fix after g19 run 41930092070: the door to the sign-in form reads "Sign in" (spec draft 38 §12c) - pressing "Log in" found no door
       // and the form was never reached; the press waits for the door to be pressable. Before: const pressed = await app.evalJs(clickDoor('Log in'));)
-      await waitSoft(app, "[...document.querySelectorAll('.arbor2-front-doors .arbor2-door')].some((d) => d.textContent.trim() === 'Sign in' && !d.disabled)", { label: 'Sign in pressable', timeout: 25000 });
-      const pressed = await app.evalJs(clickDoor('Sign in')); await sleep(400);
+      // PARKED 2026-12-06 (POLISH, door-press sweep: Arbor's front doors read "Start Writing" and "Resume Writing" since piece B, L57; signed out the one sign-in door reads Resume Writing). As it stood, verbatim; live successor below:
+      // await waitSoft(app, "[...document.querySelectorAll('.arbor2-front-doors .arbor2-door')].some((d) => d.textContent.trim() === 'Sign in' && !d.disabled)", { label: 'Sign in pressable', timeout: 25000 });
+      await waitSoft(app, "[...document.querySelectorAll('.arbor2-front-doors .arbor2-door')].some((d) => d.textContent.trim() === 'Resume Writing' && !d.disabled)", { label: 'Resume Writing pressable', timeout: 25000 });
+      // PARKED 2026-12-06 (POLISH, door-press sweep: Arbor's front doors read "Start Writing" and "Resume Writing" since piece B, L57; signed out the one sign-in door reads Resume Writing). As it stood, verbatim; live successor below:
+      // const pressed = await app.evalJs(clickDoor('Sign in')); await sleep(400);
+      const pressed = await app.evalJs(clickDoor('Resume Writing')); await sleep(400);
       const form = await app.evalJs(FRONT2);
       await app.evalJs(fill('input[autocomplete="email"]', 'r14-reader@example.com'));
       await app.evalJs(fill('input[autocomplete="current-password"]', 'a-long-password'));
@@ -210,7 +216,9 @@ const __screens = {
       // "Sign in"). Original, verbatim:
       // const ok = { door: JSON.stringify(atDoor.doors) === '["Write","Log in"]', pressed, form: form.signinForm && !form.front, sent: !!login && login.body?.email === 'r14-reader@example.com', left };
       // SUCCESSOR doorB: the doors are Write and Sign in; the rest as before.
-      const ok = { doorB: JSON.stringify(atDoor.doors) === '["Write","Sign in"]', pressed, form: form.signinForm && !form.front, sent: !!login && login.body?.email === 'r14-reader@example.com', left };
+      // PARKED 2026-12-06 (POLISH, door-press sweep: Arbor's front doors read "Start Writing" and "Resume Writing" since piece B, L57; signed out the one sign-in door reads Resume Writing). As it stood, verbatim; live successor below:
+      // const ok = { doorB: JSON.stringify(atDoor.doors) === '["Write","Sign in"]', pressed, form: form.signinForm && !form.front, sent: !!login && login.body?.email === 'r14-reader@example.com', left };
+      const ok = { doorB: JSON.stringify(atDoor.doors) === '["Start Writing","Resume Writing"]', pressed, form: form.signinForm && !form.front, sent: !!login && login.body?.email === 'r14-reader@example.com', left };
       const brief = { ok, form: { signinForm: form.signinForm, front: form.front }, login, route: await app.evalJs('location.hash') };
       if (Object.values(ok).some((x) => !x)) fail('R14-SIGNIN', brief);
       say('r14-signin', brief);
@@ -247,8 +255,12 @@ const __screens = {
       await front2(app, null);
       // (driver fix after g19 run 41930092070, assertions unchanged: the door to the sign-in form reads "Sign in" (spec draft 38 §12c); the press waits
       // for the door to be pressable. Before: await app.evalJs(clickDoor('Log in'));)
-      await waitSoft(app, "[...document.querySelectorAll('.arbor2-front-doors .arbor2-door')].some((d) => d.textContent.trim() === 'Sign in' && !d.disabled)", { label: 'Sign in pressable', timeout: 25000 });
-      await app.evalJs(clickDoor('Sign in')); await sleep(400);
+      // PARKED 2026-12-06 (POLISH, door-press sweep: Arbor's front doors read "Start Writing" and "Resume Writing" since piece B, L57; signed out the one sign-in door reads Resume Writing). As it stood, verbatim; live successor below:
+      // await waitSoft(app, "[...document.querySelectorAll('.arbor2-front-doors .arbor2-door')].some((d) => d.textContent.trim() === 'Sign in' && !d.disabled)", { label: 'Sign in pressable', timeout: 25000 });
+      await waitSoft(app, "[...document.querySelectorAll('.arbor2-front-doors .arbor2-door')].some((d) => d.textContent.trim() === 'Resume Writing' && !d.disabled)", { label: 'Resume Writing pressable', timeout: 25000 });
+      // PARKED 2026-12-06 (POLISH, door-press sweep: Arbor's front doors read "Start Writing" and "Resume Writing" since piece B, L57; signed out the one sign-in door reads Resume Writing). As it stood, verbatim; live successor below:
+      // await app.evalJs(clickDoor('Sign in')); await sleep(400);
+      await app.evalJs(clickDoor('Resume Writing')); await sleep(400);
       const toAccount = await app.evalJs(clickDoor('New here? Create an account'));
       await waitSoft(app, "!!document.querySelector('input[autocomplete=\"new-password\"]')", { label: 'the sign-up form', timeout: 5000 });
       const form = await app.evalJs(FRONT2);
@@ -281,7 +293,9 @@ const __screens = {
   'r14-front-authed': async (app) => {
     await front2(app, null);
     const s = await app.evalJs(FRONT2);
-    const pressed = await app.evalJs(clickDoor('Write'));
+    // PARKED 2026-12-06 (POLISH, door-press sweep: Arbor's front doors read "Start Writing" and "Resume Writing" since piece B, L57; signed out the one sign-in door reads Resume Writing). As it stood, verbatim; live successor below:
+    // const pressed = await app.evalJs(clickDoor('Write'));
+    const pressed = await app.evalJs(clickDoor('Start Writing'));
     const left = await waitSoft(app, leftFront, { label: 'Write opened a page', timeout: 8000 });
     // PARKED 2026-11-04 (SUPERSEDED by r19, spec draft 38 §12c (Nick, Nov 4), frames run 41930092070, Arbor ed2f8c46: a signed-in writer's front door
     // offers "Write" ONLY - no "Open"; Write goes into her last page). Original, verbatim:
@@ -291,7 +305,9 @@ const __screens = {
     // pair) - not r19's Write alone. Original (r19's successor), verbatim:
     // const ok = { front: s.front && !s.hero, doorsB: JSON.stringify(s.doors) === '["Write"]', write: pressed && left };
     // SUCCESSOR doorsC: Write and Open; Write still leaves for a page.
-    const ok = { front: s.front && !s.hero, doorsC: JSON.stringify(s.doors) === '["Write","Open"]', write: pressed && left };
+    // PARKED 2026-12-06 (POLISH, door-press sweep: Arbor's front doors read "Start Writing" and "Resume Writing" since piece B, L57; signed out the one sign-in door reads Resume Writing). As it stood, verbatim; live successor below:
+    // const ok = { front: s.front && !s.hero, doorsC: JSON.stringify(s.doors) === '["Write","Open"]', write: pressed && left };
+    const ok = { front: s.front && !s.hero, doorsC: JSON.stringify(s.doors) === '["Start Writing","Resume Writing"]', write: pressed && left };
     const brief = { ok, doors: s.doors, front: s.front, hero: s.hero, route: await app.evalJs('location.hash') };
     if (Object.values(ok).some((x) => !x)) fail('R14-FRONT-AUTHED', brief);
     say('r14-front-authed', brief);
@@ -300,8 +316,12 @@ const __screens = {
   // ── PICTURES: the front door (a visitor), each room; and the sign-in and sign-up forms opened from it
   'r14-pic-front-night': async (app) => { const a = await anon(app); try { await front(app, 'night'); } finally { await a.done(); } },
   'r14-pic-front-day': async (app) => { const a = await anon(app); try { await front(app, 'day'); } finally { await a.done(); } },
-  'r14-pic-signin': async (app) => { const a = await anon(app); try { await front(app, null); await app.evalJs(clickDoor('Sign in')); await sleep(500); } finally { await a.done(); } },
-  'r14-pic-signup': async (app) => { const a = await anon(app); try { await front(app, null); await app.evalJs(clickDoor('Sign in')); await sleep(300); await app.evalJs(clickDoor('New here? Create an account')); await sleep(800); } finally { await a.done(); } },
+  // PARKED 2026-12-06 (POLISH, door-press sweep: Arbor's front doors read "Start Writing" and "Resume Writing" since piece B, L57; signed out the one sign-in door reads Resume Writing). As it stood, verbatim; live successor below:
+  // 'r14-pic-signin': async (app) => { const a = await anon(app); try { await front(app, null); await app.evalJs(clickDoor('Sign in')); await sleep(500); } finally { await a.done(); } },
+  'r14-pic-signin': async (app) => { const a = await anon(app); try { await front(app, null); await app.evalJs(clickDoor('Resume Writing')); await sleep(500); } finally { await a.done(); } },
+  // PARKED 2026-12-06 (POLISH, door-press sweep: Arbor's front doors read "Start Writing" and "Resume Writing" since piece B, L57; signed out the one sign-in door reads Resume Writing). As it stood, verbatim; live successor below:
+  // 'r14-pic-signup': async (app) => { const a = await anon(app); try { await front(app, null); await app.evalJs(clickDoor('Sign in')); await sleep(300); await app.evalJs(clickDoor('New here? Create an account')); await sleep(800); } finally { await a.done(); } },
+  'r14-pic-signup': async (app) => { const a = await anon(app); try { await front(app, null); await app.evalJs(clickDoor('Resume Writing')); await sleep(300); await app.evalJs(clickDoor('New here? Create an account')); await sleep(800); } finally { await a.done(); } },
 };
 
 // (census (a), Nov 10: every screen here runs under the kit's room pin - midday unless the screen sets its own room; mockup-kit.mjs withRoomPin)
