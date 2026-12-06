@@ -108,8 +108,13 @@ function familyOf(plan: LapPlan, geo: GrowthGeometry, B: number): Stem[] {
     for (const b of stems.filter((x) => x.level === 1 && x.parent === src)) stems.push({ ...b, stem: id++, pts: b.pts.map((p) => turn(p, o, rot)), derived: true, parent: copy });
   }
   // r22 (D4): every long main carries B branches leaving at 50-92% of it - the plan's own first, the rest the main's own tail turned 30-60 deg
+  const gone = new Set<Stem>();
   for (const m of stems.filter((s) => s.level === 0 && s.pts.length > 5)) {
-    const have = stems.filter((x) => x.level === 1 && x.parent === m).length;
+    // the plan's own branches that leave inside 50-92% stay (at most B); the ones that leave elsewhere give way to the rule
+    const own = stems.filter((x) => x.level === 1 && x.parent === m && !x.synth);
+    const inside = own.filter((x) => { const u = (x.joinI ?? 0) / Math.max(1, m.pts.length - 1); return u >= JOIN_FROM && u <= JOIN_TO; }).slice(0, B);
+    for (const x of own) if (!inside.includes(x)) gone.add(x);
+    const have = inside.length;
     for (let k = have; k < B; k++) {
       const u = JOIN_FROM + (JOIN_TO - JOIN_FROM) * ((k + hash01(m.stem + 311 * (k + 1))) / Math.max(1, B));
       const i = Math.max(2, Math.min(m.pts.length - 4, Math.round((m.pts.length - 1) * u)));
@@ -119,6 +124,7 @@ function familyOf(plan: LapPlan, geo: GrowthGeometry, B: number): Stem[] {
         ratioPick: hash01(m.stem + 400 + k), marginPick: 0, lenPick: hash01(m.stem + 500 + k) });
     }
   }
+  for (let i = stems.length - 1; i >= 0; i--) if (gone.has(stems[i])) stems.splice(i, 1);
   // the third level: off each branch long enough, a twig from ~45% along (its own tail, turned 25-60 deg) and, for about half the branches, a second from ~75% (r22: 1-2 twigs)
   for (const b of stems.filter((s) => s.level === 1 && s.pts.length >= 4)) {
     for (const [at, salt, only] of [[0.45, 0, 1], [0.75, 1000, 0.5]] as const) {
