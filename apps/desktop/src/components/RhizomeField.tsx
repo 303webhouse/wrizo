@@ -100,7 +100,7 @@ function measure(svg: SVGSVGElement, paper: HTMLElement): Measured | null {
     ? { left: ed.left - stage.left - PATCH_PAD, top: ed.top - stage.top - PATCH_PAD, right: ed.right - stage.left + PATCH_PAD, bottom: ed.bottom - stage.top + PATCH_PAD } : null;
   const extra: Rect[] = [];
   for (const sel of PATCH_EXTRA) {
-    for (const el of document.querySelectorAll(sel)) {
+    for (const el of liveQueryAll(sel)) {
       if (!isShown(el)) continue;
       const rg = document.createRange(); rg.selectNodeContents(el);
       const q = el.tagName === 'BUTTON' ? el.getBoundingClientRect() : rg.getBoundingClientRect();
@@ -220,7 +220,7 @@ export function RhizomeField({ text, seedKey, paperRef, goalOverride }: {
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(schedule) : null;
     ro?.observe(svg); ro?.observe(paper);
     const editor = paper.querySelector('.forward-only-editor'); if (editor) ro?.observe(editor);   // D4: the patch follows the writing column
-    for (const sel of PATCH_EXTRA) for (const el of document.querySelectorAll(sel)) ro?.observe(el);   // ... and the first-run screen's own words
+    for (const sel of PATCH_EXTRA) for (const el of liveQueryAll(sel)) ro?.observe(el);   // ... and the first-run screen's own words
     const mo = new MutationObserver(schedule);
     mo.observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['class', 'style', 'data-open', 'hidden', 'aria-expanded', 'data-writing'] });
     const settle = setTimeout(schedule, 600);
