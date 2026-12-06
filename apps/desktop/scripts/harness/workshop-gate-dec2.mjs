@@ -4,6 +4,7 @@
 //   W2  a real pointer on Workshop opens its side with the one line
 //   W3  at 1100 x 720 and 1366 x 768 every button on the top row is reached by a real pointer and no two overlap
 //   W4  the old ?workshop=0 takes nothing away
+//   W5  and with a long Project name and a long first line, at 1100: the five still stand, reached, overlapping nothing
 //
 // PARKED, the gate's own header as it stood, verbatim:
 // // THE WORKSHOP GATE (POLISH; PANEL D12, Nick's yes Dec 1, 2:10 pm and 10:19 pm: "Workshop's 'soon' side is hidden unless this device has opened ?workshop=1 once (remembered on the device; nothing saved on the
@@ -64,6 +65,8 @@ await withHarness(async (app) => {
     const s = W.wrizoCreateProject('A film');
     W.wrizoCreateJournalPage({ id: 'wg-s', text: 'INT. MILL - DAY', pageType: 'script', createdAt: '2026-04-02T00:00:00.000Z', source: 'page', origin: 'project', projectId: s.id, orderIndex: 0 });
     W.wrizoPatchEntry('wg-s', { script: { v: 1, scenes: [{ heading: { id: 'h1', t: 'scene', text: 'INT. MILL - DAY' }, body: [] }] } });
+    const l = W.wrizoCreateProject('The Extraordinarily Long Chronicle of the Salt Marsh Families');
+    W.wrizoCreateJournalPage({ id: 'wg-l', text: 'In which the ferryman counts every one of the herons twice before breakfast and still comes up short.', createdAt: '2026-04-03T00:00:00.000Z', source: 'page', origin: 'project', projectId: l.id, orderIndex: 0 });
     W.wrizoFlushNow();
     return true;
   })()`);
@@ -102,6 +105,14 @@ await withHarness(async (app) => {
       const off = await app.evalJs(READ);
       ok(`W4 ${tag}: ?workshop=0 takes nothing away`, JSON.stringify(off.tabs) === JSON.stringify(FIVE), off);
     }
+  }
+  for (const [theme, name] of THEMES) {
+    await app.emulateDpr(1, 1100, 720);
+    await open(app, theme, '', 'wg-l');
+    const long = await app.evalJs(FIT);
+    fs.writeFileSync(path.join(FRAMES, `${theme}-1100-long-names.png`), Buffer.from(await app.screenshot(), 'base64'));
+    ok(`W5 [${name}]: long names at 1100: the five stages stand, every top-row button is reached and no two overlap`,
+      !!long && long.stages === 5 && long.unreached.length === 0 && long.overlaps.length === 0 && long.outside.length === 0, long);
   }
   // PARKED 2026-12-05 (POLISH; Nick's ruling "Workshop should always be showing", Fable 4:05 pm: the gate is out). The gate's checks as they stood, verbatim; their successors are W1 to W4 above:
   // for (const [theme, name] of THEMES) {
