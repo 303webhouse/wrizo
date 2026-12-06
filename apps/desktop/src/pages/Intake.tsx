@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
-import { DeskFrame } from '../components/DeskFrame';
+import { DeskFrame, useDeskFrameViewport } from '../components/DeskFrame';
 import { ModeStage } from '../components/ModeStage';
 import { ForwardOnlyEditor, type ForwardGate } from '../components/ForwardOnlyEditor';
 import { takeToWord, shortOfWord } from '../store/intakeHalt';
@@ -38,10 +38,12 @@ export function Intake() {
 function IntakeScreen({ kept, onFresh }: { kept: IntakeRecord | null; onFresh: () => void }) {
   const navigate = useNavigate();
   const { t } = useDeskLexicon();
+  const framed = useDeskFrameViewport();   // from 1100 px the Page stands in the desk frame; under it the frame is not drawn (15-boards-connected.css), so the Page stands in its own column (MOBILE-B's find, Dec 6)
   const [text, setText] = useState(kept?.text ?? '');
   const words = useMonotonicWordCount(text, true);
   const latest = useRef(text);
   latest.current = text;
+  const seed = useMemo(() => latest.current, [framed]);   // eslint-disable-line react-hooks/exhaustive-deps -- the editor remounts when the window crosses 1100 px: it reopens with her words, not with the kept ones
   const dropped = useRef(false);   // "Start fresh": what is on the screen is not to be kept again on the way out
   const keepNow = () => { if (!dropped.current && latest.current.trim()) writeIntake({ text: latest.current, theme: readIntake()?.theme ?? null }); };
   const surfaceRef = useRef<HTMLDivElement>(null);
@@ -118,6 +120,15 @@ function IntakeScreen({ kept, onFresh }: { kept: IntakeRecord | null; onFresh: (
     return () => window.removeEventListener('keydown', onKey, true);
   }, [navigate]);
 
+  const rhizome = <RhizomeField text={full ? text : shortOfWord(text, FIRST_RUN_WORD_TARGET)} seedKey="intake" paperRef={surfaceRef} goalOverride={GOAL} />;
+  const stage = (
+    <ModeStage mode="journal" words={words} surfaceRef={surfaceRef} framed>
+      {({ noteWrite, penColor }) => (
+        <ForwardOnlyEditor initialText={seed} mode="journal" autoFocus onChange={setText} onForward={noteWrite} placeholder="" ariaLabel="Page writing surface" penColor={penColor} gate={gate} />
+      )}
+    </ModeStage>
+  );
+
   return (
     <div className="desk-frame-host wz-intake" ref={hostRef}>
       <div className="wz-intake-head">
@@ -125,13 +136,7 @@ function IntakeScreen({ kept, onFresh }: { kept: IntakeRecord | null; onFresh: (
         <p className="wz-intake-sub">{t('intakeSub')}</p>
       </div>
       <button type="button" className="wz-intake-x" aria-label={t('partClose')} title={t('partClose')} onClick={() => navigate('/', { replace: true })}>×</button>
-      <DeskFrame pageKind="prose" rhizome={<RhizomeField text={full ? text : shortOfWord(text, FIRST_RUN_WORD_TARGET)} seedKey="intake" paperRef={surfaceRef} goalOverride={GOAL} />}>
-        <ModeStage mode="journal" words={words} surfaceRef={surfaceRef} framed>
-          {({ noteWrite, penColor }) => (
-            <ForwardOnlyEditor initialText={kept?.text ?? ''} mode="journal" autoFocus onChange={setText} onForward={noteWrite} placeholder="" ariaLabel="Page writing surface" penColor={penColor} gate={gate} />
-          )}
-        </ModeStage>
-      </DeskFrame>
+      {framed ? <DeskFrame pageKind="prose" rhizome={rhizome}>{stage}</DeskFrame> : <div className="wz-intake-narrow"><div className="desk-frame-rhizome-anchor">{rhizome}</div>{stage}</div>}
       {/* in the document body: a fixed layer inside the desk frame was boxed by the frame (the first frames, 1366: the row at the foot of the window, not the whole window) */}
       {notice && tiles && createPortal(<div className="wz-intake-tiles-layer" ref={layerRef}><ThemeTiles onPick={choose} justUnlocked="machina" /></div>, document.body)}
       {notice && !tiles && (
