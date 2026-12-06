@@ -142,7 +142,14 @@ function helpers(app) {
     await sleep(1800);
     return { email, id: await idOf(email) };
   };
-  const signOut = async () => { await home(); await sleep(400); await pressText('Sign out'); await untilMe(false); await sleep(900); };
+  // the front door lies over the header's corner, so no pointer reaches Sign out there: it is pressed on an ordinary screen (behind the corner's "..." where a desk frame folds it away)
+  const signOut = async () => {
+    await ev("location.hash = '#/drawers'; true");
+    await wait("!document.querySelector('.wz-arrival')", 'an ordinary screen');
+    await sleep(900);
+    if (await ev("!!document.querySelector('.gh-corner-glyph')")) await press('.gh-corner-glyph');
+    await pressText('Sign out'); await untilMe(false); await sleep(900);
+  };
   const asked = () => ev("!!document.querySelector('[data-kept-words]')");
   const answer = async (which) => { await press(`[data-kept-words] [data-kept-${which}]`); await sleep(900); };
   const inWorking = (marker) => ev(`(localStorage.getItem('writer-studio-journal-entries') || '').includes(${J(marker)})`);
@@ -273,11 +280,12 @@ await scenario('I', async (h) => {
   ok('I7 on a signed-out device it is still kept', await h.onDevice('ZZ-J'));
 });
 
-await scenario('W', async (h) => {
+await scenario('W', async (h, app) => {
   const b = await makeAccount('bee');
   await h.write('ZZ-W seen by two windows');
   await h.reload();
-  const opened = await h.ev("(window.__other = window.open(location.origin + '/#/', 'other', 'width=900,height=700')) !== null");
+  // asked for as a person's own act (userGesture), or the browser blocks it as a pop-up
+  const opened = (await app.cdp('Runtime.evaluate', { expression: "(window.__other = window.open(location.origin + '/#/', 'other', 'width=900,height=700')) !== null", userGesture: true, returnByValue: true })).result.value === true;
   ok('W0 a second window opens', opened);
   await h.wait("!!window.__other && !!window.__other.wrizoFlushNow", 'the second window ready');
   await h.signIn(b);
