@@ -13,6 +13,7 @@ import { clearIntake, readIntake, writeIntake, type IntakeRecord } from '../stor
 import { wordCount } from '../store/wordCount';
 import { ThemeTiles } from '../components/ThemeTiles';
 import { setFirstRunGateActive } from '../store/firstRunGateActive';
+import { setDeskFrameMounted } from '../store/deskFrameActive';
 import { useDeskLexicon } from '../store/deskLexicon';
 import type { WritingGoal } from '../store/writingGoal';
 
@@ -43,6 +44,11 @@ function IntakeScreen({ kept, onFresh }: { kept: IntakeRecord | null; onFresh: (
   const words = useMonotonicWordCount(text, true);
   const latest = useRef(text);
   latest.current = text;
+  useEffect(() => {   // under 1100 px the frame is not drawn, yet the rail's 64 px gutter would still be kept beside her column and push it right of the window's middle: the intake takes the same signal the frame gives (the rail does not mount, the gutter is given back) so the head lines, her column and the count stand on the window's middle
+    if (framed) return;
+    setDeskFrameMounted(true);
+    return () => setDeskFrameMounted(false);
+  }, [framed]);
   const seed = useMemo(() => latest.current, [framed]);   // eslint-disable-line react-hooks/exhaustive-deps -- the editor remounts when the window crosses 1100 px: it reopens with her words, not with the kept ones
   const dropped = useRef(false);   // "Start fresh": what is on the screen is not to be kept again on the way out
   const keepNow = () => { if (!dropped.current && latest.current.trim()) writeIntake({ text: latest.current, theme: readIntake()?.theme ?? null }); };
