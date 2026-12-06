@@ -177,8 +177,8 @@ await withHarness(async (app) => {
         const p1 = (await ev(READ)).patch, blobs = await ev('window.__blobs'), info = await ev('window.__blobInfo');
         const hh = (q) => (q ? Number(q.split(',')[3]) - Number(q.split(',')[1]) : 0), mv = (q, w) => (q && w ? Math.abs(Number(q.split(',')[1]) - Number(w.split(',')[1])) + Math.abs(Number(q.split(',')[3]) - Number(w.split(',')[3])) : 0);
         const grown = hh(p1) - hh(p0), moved = mv(p0, p1);   // her column grows up as well as down on Free Write (it stays centred): the height and the edges' travel are read, not one edge
-        const allowed = Math.ceil(moved / 96) + 1;
-        ok(`R2 ${tag}: the soft patch's bitmap is rebuilt a few lines at a time - twelve long words typed one by one (the column grew ${grown} px, its edges travelled ${moved}), and the bitmap was made at most ${allowed} times (one per 96 px step, and one more)`,
+        const allowed = Math.ceil(moved / 96) + 2;   // a step each, and two more: the first read after the slide and the count line's own width as its digits grow
+        ok(`R2 ${tag}: the soft patch's bitmap is rebuilt a few lines at a time - twelve long words typed one by one (the column grew ${grown} px, its edges travelled ${moved}), and the bitmap was made at most ${allowed} times (one per 96 px step, and two more)`,
           blobs.length <= allowed, J({ p0, p1, grown, moved, allowed, blobs: blobs.length, info: info.slice(0, 9) }));
         // G3: one drawing that only grows - the words go on to 99, and every stem drawn at 60 is still there, the same stem from the same point at the same length, no shorter
         await app.cdp('Input.insertText', { text: ' ' + words(26) });   // 60 + the long word + twelve + 26 = 99
