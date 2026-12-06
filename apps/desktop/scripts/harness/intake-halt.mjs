@@ -61,6 +61,8 @@ await withHarness(async (app) => {
   const pasteKey = () => press(CMD('v', 'KeyV', 86, 'paste'));
   const pasteEvent = () => ev(`(() => { const ed = document.querySelector('${ED}'); if (!ed) return false; const dt = new DataTransfer(); dt.setData('text/plain', window.__cp || 'copied'); ed.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: dt })); return true; })()`);
   const open = async (room = 'day') => {
+    // SUPERSEDED (Dec 6, FIX stage 3: the screen keeps her words as the page is left, so storage is cleared OFF the screen), kept verbatim: the line below began with localStorage.clear() while the screen was mounted
+    await ev("location.hash = '#/'; null"); await sleep(1200);
     await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','5'); history.replaceState(null, '', '/?intake=1&arbor2room=" + room + "#/intake'); null");
     await app.reload();
     await soft("!document.querySelector('.wz-splash')", 25000);

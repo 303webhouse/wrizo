@@ -127,7 +127,7 @@ function IntakeScreen({ kept, onFresh }: { kept: IntakeRecord | null; onFresh: (
         {kept !== null && (
           <span className="wz-intake-account">
             {t('intakeNotYours')}{' '}
-            <button type="button" className="wz-intake-signin wz-intake-fresh" onClick={() => { dropped.current = true; onFresh(); }}>{t('intakeFresh')}</button>
+            <button type="button" className="wz-intake-fresh" onClick={() => { dropped.current = true; onFresh(); }}>{t('intakeFresh')}</button>
           </span>
         )}
         {words === 0 && kept === null && (

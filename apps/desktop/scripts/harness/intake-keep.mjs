@@ -31,7 +31,7 @@ const STATE = `(() => {
   const note = document.querySelector('.wz-intake-notice');
   const rec = (() => { try { return JSON.parse(localStorage.getItem('wz.intake') || 'null'); } catch { return 'unreadable'; } })();
   return { hash: location.hash, intake: !!document.querySelector('.wz-intake'), text, editable: ed ? ed.getAttribute('contenteditable') : null,
-    count: document.querySelector('.wz-intake-count')?.textContent ?? null, signin: shown('.wz-intake-signin:not(.wz-intake-fresh)'), fresh: shown('.wz-intake-fresh'), freshLine: document.querySelector('.wz-intake-foot')?.textContent ?? '',
+    count: document.querySelector('.wz-intake-count')?.textContent ?? null, signin: shown('.wz-intake-signin'), fresh: shown('.wz-intake-fresh'), freshLine: document.querySelector('.wz-intake-foot')?.textContent ?? '',
     notice: note ? note.textContent : null, record: rec === null ? null : rec === 'unreadable' ? 'unreadable' : { text: rec.text, theme: rec.theme }, writeDoor: shown('.wz-arrival-write') };
 })()`;
 const SAVED = `(() => ({ pages: JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').length, goal: localStorage.getItem('wrizo-writing-goal-lines'), theme: localStorage.getItem('wrizo-theme') }))()`;
