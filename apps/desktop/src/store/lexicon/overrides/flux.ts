@@ -236,6 +236,10 @@ export const FLUX_OVERRIDES = {
     boardFitToText: 'Auto-fit',
     graftPairedPage: 'Doc',
     // THE ONE QUESTION (TRUST piece D): a page is a doc in Flux
+    intakeCreateLine: 'Your 100 words become your first doc.',
+    intakeSignInLine: 'Your 100 words go in Orphans as a new doc.',
+    intakeShelfLine: 'Your 100 words are a new doc in Orphans.',
+    intakeOpenShelf: 'Open Orphans',
     keptWordsOne: '1 doc was written on this device while signed out ({when}).',
     keptWordsMany: '{n} docs were written on this device while signed out ({when}).',
     // THE SIGN-IN POP-OUT: Flux's own words (the node's tag, and LOG IN for the sign-in door and the panel's button; the capitals and the brackets are the stylesheet's)

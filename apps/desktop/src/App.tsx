@@ -41,6 +41,7 @@ import { subscribe, resetLocalData, getOrCreateSystemBoard, countDirtyRecords, g
 import { apiWho, apiLogout, type AuthUser } from './store/api';
 import { claimDevice, settleDevice, hasSignedInBefore, type Road } from './store/deviceWords';
 import { KeptWordsAsk } from './components/KeptWordsAsk';
+import { IntakeShelfNote } from './components/IntakeShelfNote';
 import { setCurrentUser, getCurrentUser } from './store/currentUser';
 import { installBeforeUnloadGuard } from './store/beforeUnloadGuard';
 import { startSync, stopSync, syncOnce, clearLastSyncAt, getRejectedRecords, onSessionEnded } from './store/sync';
@@ -459,7 +460,7 @@ export function App() {
         {/* LOGOUT SAFETY — an overlay beside the routes, never inside one: it cannot unmount the page. */}
         <CoveredPop part="logout" close={clearLogoutBlock}><LogoutBlockedSheet /></CoveredPop>
         {/* TRUST piece D: the one question about words written signed out. An overlay beside the routes, as the sheet above: it moves and unmounts nothing. */}
-        <CoveredPop part="kept"><KeptWordsAsk user={authState === 'authed' ? getCurrentUser()?.id ?? null : null} /></CoveredPop>
+        <CoveredPop part="kept"><KeptWordsAsk user={authState === 'authed' ? getCurrentUser()?.id ?? null : null} />{INTAKE_GATE && <IntakeShelfNote />}</CoveredPop>
         {/* B10.1 - the stale-client banner: App level, every route and auth state; a portal, so it displaces nothing. */}
         <CoveredPop part="stale"><StaleClientBanner /></CoveredPop>
         <AppMain>

@@ -33,6 +33,10 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   keptWordsOne: '1 page was written on this device while signed out ({when}).',   // the one question (TRUST piece D): a page while the one set is on; Flux's own "doc" shows only with the switch off
   keptWordsMany: '{n} pages were written on this device while signed out ({when}).',
   intakeSub: 'Anything you like. They become your first Page.',   // the intake's 100-word screen (FIX piece E)
+  intakeCreateLine: 'Your 100 words become your first Page.',   // the intake's account step (FIX piece E): the one set's words while it is on; Flux's own show only with the switch off
+  intakeSignInLine: 'Your 100 words go on your Shelf as a new Page.',
+  intakeShelfLine: 'Your 100 words are a new Page on your Shelf.',
+  intakeOpenShelf: 'Open Shelf',
   partNotDrawn: 'This part could not be drawn.',
   partWordsSaved: 'Your words are saved.',
   partToPages: 'Your Pages',
