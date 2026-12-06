@@ -122,6 +122,11 @@ const flag = await import(`file://${dest.replace(/\\/g, '/')}?t=${Date.now()}`);
 //     /useState<Stage>\(\(\) => \(isSignedOutHere\(\) \? 'signin' : 'doors'\)\)/.test(arr), '');
   ok('(C4) [successor] the first stage follows the flag: a signed-out device opens on sign-in, unless it came by a reset link (which opens the reset face)',
     /useState<Stage>\(\(\) => \(resetToken \? 'reset' : isSignedOutHere\(\) \? 'signin' : 'doors'\)\)/.test(arr), '');
+// PARKED 2026-12-06 (FIX, piece E: the intake's "Sign in." comes to the doors asking for the sign-in box, so the first stage also follows that request). The line above as it stood, verbatim; live successor below:
+//>   ok('(C4) [successor] the first stage follows the flag: a signed-out device opens on sign-in, unless it came by a reset link (which opens the reset face)',
+//>     /useState<Stage>\(\(\) => \(resetToken \? 'reset' : isSignedOutHere\(\) \? 'signin' : 'doors'\)\)/.test(arr), '');
+  ok('(C4) [successor 2] the first stage follows the flag: a signed-out device opens on sign-in, and so does a visit that asks for it (the intake Sign in line), unless it came by a reset link (which opens the reset face)',
+    /useState<Stage>\(\(\) => \(resetToken \? 'reset' : isSignedOutHere\(\) \|\| \(location\.state as \{ signin\?: boolean \} \| null\)\?\.signin \? 'signin' : 'doors'\)\)/.test(arr), '');
   // SUPERSEDED (review fixes) — by (C5b and C5c) below. Parked, not deleted: the account screen's back is no longer hidden when locked.
   // Kept verbatim; `if (false)` keeps it out of the verdict.
   if (false) ok('(C5) while locked there is no way back to the doors (both back links are behind !locked)',

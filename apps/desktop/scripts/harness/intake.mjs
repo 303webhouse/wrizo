@@ -14,6 +14,7 @@
 //
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/intake.mjs
 process.env.WS_REORG = '1';
+process.env.WS_ANON = '1';   // signed out: the harness's auth double answers /auth/me with 401 (the red run of 01:38 was signed in, so Write opened a Page and every line failed for that reason, not for the build's)
 process.env.WS_ARBOR2 = 'default';
 process.env.WS_MACHINA2 = 'default';
 process.env.WS_FLUX3 = 'default';
