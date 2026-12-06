@@ -106,11 +106,14 @@ await withHarness(async (app) => {
     const rects = await ev(RECTS);
     let on = null, off = null;
     if (rects && rects.panel) {
+      // the field's caret blinks between the two shots and is among the panel's sharpest edges: not drawn for the pair
+      await ev("(() => { const s = document.createElement('style'); s.id = 'no-caret'; s.textContent = '.wz-popout input{ caret-color:transparent !important; }'; document.head.appendChild(s); })()");
+      await sleep(150);
       on = await ev(SHARP(await app.screenshot(), rects));
       await ev("(() => { const s = document.createElement('style'); s.id = 'blur-off'; s.textContent = '.wz-arrival::after{ backdrop-filter:none !important; }'; document.head.appendChild(s); })()");
       await sleep(250);
       off = await ev(SHARP(await app.screenshot(), rects));
-      await ev("document.getElementById('blur-off')?.remove()");
+      await ev("document.getElementById('blur-off')?.remove(); document.getElementById('no-caret')?.remove()");
       await sleep(150);
     }
     ok(`[${tag}] B2 ${name}: on screen the picture's sharpest edges fall to half or less with the blur, and the panel's stay sharp`,
