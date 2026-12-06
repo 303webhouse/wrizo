@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useDeskLexicon } from '../store/deskLexicon';
-import { answerKeptWords, keptWordsFor, subscribeKeptWords } from '../store/deviceWords';
+import { answerKeptWords, keptWordsFor, keptWordsPutAway, putAwayKeptWords, subscribeKeptWords } from '../store/deviceWords';
 
 // THE ONE QUESTION (TRUST, piece D; Nick's yes, Dec 5, 5:56 pm): words written on this device while signed out enter an account only on her yes. How many and when, never the words; neither answer
 // is chosen for her (focus goes to the panel, not to a button, and Enter answers nothing). Esc is no answer: she is asked again. An OVERLAY beside the routes: it moves and unmounts nothing.
@@ -8,18 +8,17 @@ const day = (iso: string): string => { const d = new Date(iso); return Number.is
 
 export function KeptWordsAsk({ user }: { user: string | null }) {
   const { t } = useDeskLexicon();
-  const [found, setFound] = useState<{ user: string; kept: ReturnType<typeof keptWordsFor> } | null>(null);
-  const [closedFor, setClosedFor] = useState<string | null>(null);
+  const [found, setFound] = useState<{ user: string; kept: ReturnType<typeof keptWordsFor>; away: boolean } | null>(null);
   const [failed, setFailed] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   // READ WHEN SHE ARRIVES AND WHEN SOMETHING MOVED, never on a redraw: the app redraws on every keystroke, and what is set aside can be large
   useEffect(() => {
-    if (!user) { setFound(null); setClosedFor(null); setFailed(false); return undefined; }
-    const look = () => setFound({ user, kept: keptWordsFor(user) });
+    if (!user) { setFound(null); setFailed(false); return undefined; }
+    const look = () => setFound({ user, kept: keptWordsFor(user), away: keptWordsPutAway(user) });
     look();
-    return subscribeKeptWords(() => { setClosedFor(null); look(); });
+    return subscribeKeptWords(look);
   }, [user]);
-  const kept = user && found?.user === user && closedFor !== user ? found.kept : null;
+  const kept = user && found?.user === user && !found.away ? found.kept : null;
   const visible = kept !== null;
 
   useEffect(() => {
@@ -29,7 +28,7 @@ export function KeptWordsAsk({ user }: { user: string | null }) {
     const onKey = (e: KeyboardEvent) => {
       const panel = panelRef.current;
       if (!panel) return;
-      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setClosedFor(user); return; }
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (user) putAwayKeptWords(user); return; }
       const inside = e.target instanceof Node && panel.contains(e.target);
       // the keys stay in the question while it is open: nothing is typed onto the page behind it
       if (e.key === 'Tab') {

@@ -247,6 +247,20 @@ export function keptWordsFor(user: string): { pages: number; from: string; to: s
   return { pages, from: times[0] ?? '', to: times[times.length - 1] ?? '' };
 }
 
+// "no answer": Esc puts the question away for now (this page only: it is asked again at the next load or sign-in)
+const putAway = new Set<string>();
+export function putAwayKeptWords(user: string): void { putAway.add(user); announce(); }
+export const keptWordsPutAway = (user: string): boolean => putAway.has(user);
+const open = (user: string): boolean => !putAway.has(user) && keptWordsFor(user) !== null;
+
+/** Resolves once there is no question standing for this account: it was answered, or put away. For a hand-off that leaves this page (the phone's Sign In goes on to /m/). */
+export function whenKeptWordsSettled(user: string): Promise<void> {
+  if (!open(user)) return Promise.resolve();
+  return new Promise((resolve) => {
+    const off = subscribeKeptWords(() => { if (!open(user)) { off(); resolve(); } });
+  });
+}
+
 /** "Add them to this account" or "Not mine". */
 export function answerKeptWords(user: string, add: boolean): boolean {
   const mine = new Set(unasked(user).filter((a) => writingIn(a.records).length > 0).map((a) => a.key));

@@ -14,7 +14,7 @@ import { useDeskLexicon } from '../store/deskLexicon';
 import { useDeskFrameViewport } from './DeskFrame';
 
 import { isSignedOutHere } from '../store/signedOutHere';
-import type { Road } from '../store/deviceWords';
+import { whenKeptWordsSettled, type Road } from '../store/deviceWords';
 import { runAuthCall } from '../store/authSubmit';
 import { isArbor2 } from '../arbor2/flag';
 import { useTheme } from '../store/theme';
@@ -306,8 +306,8 @@ export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; 
     try {
       const res = await runAuthCall(() => apiLogin(email.trim(), password));
       // /m/'s Sign In comes here as /?back=m (mobile/Companion.tsx): that sign-in takes her back to the companion. Only this one value, and only to /m/; nothing is saved
-      // TRUST piece D: false from onAuthed = the browser had no room to set another writer's unsent words aside; she stays on this form and is told
-      if (res.ok && res.user && new URLSearchParams(window.location.search).get('back') === 'm') { if (!onAuthed(res.user)) { setError(t('authNoRoom')); return; } window.location.replace('/m/'); return; }
+      // TRUST piece D: false from onAuthed = the browser had no room to set another writer's unsent words aside; she stays on this form and is told. The one question about words written signed out is answered (or put away with Esc) BEFORE she leaves for /m/: whenKeptWordsSettled
+      if (res.ok && res.user && new URLSearchParams(window.location.search).get('back') === 'm') { if (!onAuthed(res.user)) { setError(t('authNoRoom')); return; } await whenKeptWordsSettled(res.user.id); window.location.replace('/m/'); return; }
       if (res.ok && res.user) { if (onAuthed(res.user)) await openWhenLoaded(true); else setError(t('authNoRoom')); }
       else setError(res.error || t('authSignInFailed'));
     } finally {
