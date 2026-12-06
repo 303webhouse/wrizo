@@ -13,6 +13,8 @@
 //   F1  the Structure fold's moves are the same named marks on one line; pressing Move up there moves the Section back
 //   K1  (Fable, Dec 5, 1:27 pm) a Sources row's "Colour" button is a small swatch wearing the Source's colour, with no word on it; it names itself "Colour" in the pop-up
 //   K2  it opens the same one line of seven named swatches; pressing one stores it, and the button wears it
+//   K3  every one of the seven is wholly reached by a real pointer (Flux's Back menu cut the first two off: found in K2's own frames)
+//   K4  and so is the list "-> Section" opens on the same row
 //   W1  (Fable, Dec 5, 1:27 pm) in Flux a swatch says its colour without the pop-up: its stripe is half of it or more (it was a thin edge, and the last three could not be told apart)
 //   A1  (Fable, Dec 5, 1:27 pm) a menu's swatch is a menuitemradio: it says aria-checked alone, no aria-pressed, and the one worn still wears its ring
 // Run (from apps/desktop): node scripts/harness/menu-icon-rows-dec5.mjs
@@ -45,6 +47,7 @@ for (const theme of ['plateau', 'flux', 'machina']) {
     const tip = () => ev(`(() => { const t = document.querySelector('.wz-ink-pop'); if (!t) return null; const m = document.querySelector('.wz-ctx'); return { text: t.textContent, over: !m || Number(getComputedStyle(t).zIndex) > Number(getComputedStyle(m).zIndex) }; })()`);
     const line = (sel) => ev(`(() => { const bs = [...document.querySelectorAll(${J(sel)})]; return bs.map((b) => { const r = b.getBoundingClientRect(); return { name: b.getAttribute('aria-label'), words: (b.textContent || '').trim(), top: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height), checked: b.getAttribute('aria-checked') }; }); })()`);
     const oneLine = (l) => l.length > 0 && l.every((b) => b.top === l[0].top && b.w >= 14 && b.h >= 14 && !!b.name);
+    const reach = (sel) => ev(`(() => [...document.querySelectorAll(${J(sel)})].map((b) => { const r = b.getBoundingClientRect(), y = r.top + r.height / 2; return { name: b.getAttribute('aria-label') || b.textContent.trim(), left: Math.round(r.left), right: Math.round(r.right), reached: [r.left + 2, r.right - 2].every((x) => { const h = document.elementFromPoint(x, y); return !!h && (h === b || b.contains(h)); }) }; }))()`);
     const room = async () => { if (theme === 'plateau') { await ev("document.documentElement.setAttribute('data-room','light'); null"); await sleep(400); } };
     const go = async (hash, ready) => {
       await ev("location.hash = '#/'"); await sleep(300);
@@ -186,12 +189,21 @@ for (const theme of ['plateau', 'flux', 'machina']) {
     ok(`K1 [${theme}] the Colour button is a small swatch wearing the Source's colour, no word on it, and its pop-up says "Colour"`, !!k1 && k1.words === '' && k1.w >= 14 && k1.w <= 22 && k1.h >= 14 && k1.h <= 22 && k1.wears === 'c' && !!k1.name && kt?.text === 'Colour', { k1, kt });
     const kOpen = await press(BTN);
     const ksw = await line('[data-asset-colour-menu] [data-colour-pick]');
+    const k3 = await reach('[data-asset-colour-menu] [data-colour-pick]');
     await rest('[data-asset-colour-menu] [data-colour-pick="e"]');
     await shot('sources-colour-line');
     const kPick = await press('[data-asset-colour-menu] [data-colour-pick="e"]');
     const kStored = await ev(`(() => { window.wrizoFlushNow(); return ${ALL}.find((x) => x.id === 'mi-2')?.pageSettings?.color ?? null; })()`);
     const k2 = await face();
     ok(`K2 [${theme}] it opens one line of seven named swatches; pressing one stores it and the button wears it`, kOpen && ksw.length === 7 && oneLine(ksw) && ksw.every((b) => b.words === '') && new Set(ksw.map((b) => b.name)).size === 7 && kPick && kStored === 'e' && k2?.wears === 'e', { kOpen, ksw, kPick, kStored, k2 });
+    ok(`K3 [${theme}] every one of the seven swatches is wholly reached by a real pointer`, k3.length === 7 && k3.every((b) => b.reached), { k3 });
+    await rest(SRC);
+    const secOpen = await press(`${SRC} [data-to-part]`);
+    const k4 = await reach('[data-to-part-menu] [data-to-part-pick]');
+    await shot('sources-section-menu');
+    ok(`K4 [${theme}] the list "-> Section" opens is wholly reached by a real pointer`, secOpen && k4.length > 0 && k4.every((b) => b.reached), { secOpen, k4 });
+    await ev("document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); null");
+    await sleep(300);
   }); } catch (e) { ok(`HARNESS [${theme}] the pass ran to its end`, false, String((e && e.stack) || e).slice(0, 600)); }
 }
 console.log(`FRAMES in ${FRAMES}`);
