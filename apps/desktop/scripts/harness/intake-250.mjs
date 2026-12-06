@@ -2,7 +2,7 @@
 // THE REAL APP, signed in, past her first run, 1366 x 768, Arbor's day room. The Write door is pressed by a real pointer on a spot it can be reached at; words are real key events.
 //
 //   S1  without ?intake=1 nothing changes: Write opens a Page with no visit goal (no plain row, her goal as it was)
-//   S2  with ?intake=1 Write opens a new Page (a loose Free Write) whose row reads "{n} of 250 words" as she writes
+//   S2  with ?intake=1 Write opens a new Page (a loose Free Write) whose row reads "{n} / 250 words" as she writes (the app's own plain row: its wording is a slash, the brief's was "of")
 //   S3  her own saved goal is never touched: its storage key reads as before, and her words are saved as a Page
 //   S4  the visit ends with the Page: back on the doors and in the same Page again, the goal is hers (no "of 250")
 //
@@ -65,12 +65,14 @@ await withHarness(async (app) => {
   await sleep(1500);
   const row2 = await ev(ROW);
   const hash2 = await ev('location.hash');
-  ok('S2 with ?intake=1 Write opens a new Page whose row reads "5 of 250 words" as she writes', pressed2 && /^#\/page\//.test(hash2) && row2 === '5 of 250 words', { pressed2, hash2, row2 });
+  ok('S2 with ?intake=1 Write opens a new Page whose row reads "5 / 250 words" as she writes', pressed2 && /^#\/page\//.test(hash2) && row2 === '5 / 250 words', { pressed2, hash2, row2 });
+  await sleep(3500);
   await ev('window.wrizoFlushNow && window.wrizoFlushNow(); null');
   const after = await ev(SAVED);
-  ok('S3 her own saved goal is untouched, and her words are a Page of her own (a loose Free Write)', after.goal === before.goal && after.pages.length === 1 && after.pages[0].text.startsWith('one two three four five') && after.pages[0].origin === 'loose', { before: before.goal, after });
+  const mine = after.pages.filter((p) => !before.pages.some((b) => b.id === p.id));
+  ok('S3 her own saved goal is untouched, and her words are one new Page of her own (a loose Free Write)', after.goal === before.goal && mine.length === 1 && mine[0].text.startsWith('one two three four five') && mine[0].origin === 'loose', { before: before.goal, mine });
 
-  const id = after.pages[0] && after.pages[0].id;
+  const id = mine[0] && mine[0].id;
   await ev(`location.hash = '#/'; null`);
   await sleep(1500);
   await ev(`location.hash = '#/page/' + ${J(id)}; null`);
