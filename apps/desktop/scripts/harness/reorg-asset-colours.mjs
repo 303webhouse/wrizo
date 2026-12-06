@@ -267,10 +267,26 @@ await withHarness(async (app) => {
   ok('C6 dark room: each slot\'s tag, drawn, reads the sheet\'s fill and letter (A: no fill, its edge); letter 4.5:1 or better, the tag 3:1 or better against the panel',
     dark.every((d) => d.letterOk && d.tagOk && d.fillOk), dark);
 
+  // PARKED 2026-12-06 (POLISH, C7 mend; Fable, Dec 6, 1:18 am, after the 10:36 pm box run: C7 set data-machina2-room to light by hand, but the look's room follows its clock every second and C6 had pinned that clock to 23:00, so the page was in the DARK room when the tokens were read, on the box). As it stood, verbatim; live successor below:
+  // const hadRoom = await app.evalJs("document.documentElement.getAttribute('data-machina2-room')");
+  // await app.evalJs("document.documentElement.setAttribute('data-machina2-room', 'light'); null"); await sleep(200);
+  // const tk = await app.evalJs(TOKENS);
+  // if (hadRoom == null) await app.evalJs("document.documentElement.removeAttribute('data-machina2-room'); null"); else await app.evalJs(`document.documentElement.setAttribute('data-machina2-room', ${q(hadRoom)}); null`);
+  // C7 SUCCESSOR: the light room is pinned the way C6 pins the dark one, with the look's own clock seam (window.machina2Clock, in memory) at noon; the room in force is
+  // read back and printed before a token is read, and C7 below asks for it. Where the look is off (no seam) the room is set by hand, as before. The clock goes back to C6's 23:00.
   const hadRoom = await app.evalJs("document.documentElement.getAttribute('data-machina2-room')");
-  await app.evalJs("document.documentElement.setAttribute('data-machina2-room', 'light'); null"); await sleep(200);
+  const seam = await app.evalJs("typeof window.machina2Clock === 'function'");
+  if (seam) {
+    await app.evalJs("window.machina2Clock('12:00')");
+    await app.waitFor("document.documentElement.getAttribute('data-machina2-room') === 'light'", { label: 'the light room', timeout: 6000 }).catch(() => {}); await sleep(400);
+  } else { await app.evalJs("document.documentElement.setAttribute('data-machina2-room', 'light'); null"); await sleep(200); }
+  const roomAtRead = await app.evalJs("document.documentElement.getAttribute('data-machina2-room')");
   const tk = await app.evalJs(TOKENS);
-  if (hadRoom == null) await app.evalJs("document.documentElement.removeAttribute('data-machina2-room'); null"); else await app.evalJs(`document.documentElement.setAttribute('data-machina2-room', ${q(hadRoom)}); null`);
+  console.log('C7 ROOM ' + JSON.stringify({ seam, hadRoom, roomAtRead }));
+  if (seam) {
+    await app.evalJs("window.machina2Clock('23:00')");
+    await app.waitFor("document.documentElement.getAttribute('data-machina2-room') !== 'light'", { label: 'the dark room again', timeout: 6000 }).catch(() => {}); await sleep(400);
+  } else if (hadRoom == null) await app.evalJs("document.documentElement.removeAttribute('data-machina2-room'); null"); else await app.evalJs(`document.documentElement.setAttribute('data-machina2-room', ${q(hadRoom)}); null`);
   const light = [...'abcdef'].map((s) => {
     const [fill, ink, edge] = SHEET.light[s];
     const [tf, ti, te] = (tk[s] || []).map((v) => (v || '').toUpperCase());
@@ -289,8 +305,11 @@ await withHarness(async (app) => {
     const ground = fill || '#F4F5F6';
     return { s, tokens: tk[s], match: (fill ? tf === fill : tf === 'TRANSPARENT') && ti === ink && (edge ? te === edge : true), letter: +ratio(ink, ground).toFixed(2), tag: +ratio(edge || fill, '#F4F5F6').toFixed(2) };
   });
-  ok('C7 light room (data-machina2-room=light): each slot\'s tokens read the sheet\'s light values (Yellow with its G4 edge); letter 4.5:1, the tag (or its edge) 3:1 against the sheet\'s panel #F4F5F6',
-    light2.every((l) => l.match && l.letter >= 4.5 && l.tag >= 3), light2);
+  // PARKED 2026-12-06 (POLISH, C7 mend; Fable, Dec 6, 1:18 am, after the 10:36 pm box run: C7 set data-machina2-room to light by hand, but the look's room follows its clock every second and C6 had pinned that clock to 23:00, so the page was in the DARK room when the tokens were read, on the box). The line asked nothing of the room it read in. As it stood, verbatim; live successor below:
+  // ok('C7 light room (data-machina2-room=light): each slot\'s tokens read the sheet\'s light values (Yellow with its G4 edge); letter 4.5:1, the tag (or its edge) 3:1 against the sheet\'s panel #F4F5F6',
+  //   light2.every((l) => l.match && l.letter >= 4.5 && l.tag >= 3), light2);
+  ok('C7 light room (data-machina2-room=light, read back as light): each slot\'s tokens read the sheet\'s light values (Yellow with its G4 edge); letter 4.5:1, the tag (or its edge) 3:1 against the sheet\'s panel #F4F5F6',
+    roomAtRead === 'light' && light2.every((l) => l.match && l.letter >= 4.5 && l.tag >= 3), { roomAtRead, light2 });
 
   // ---- KEPT ------------------------------------------------------------------------------------------------------------------------------
   await app.evalJs(pick(ROW('x1'), 'c'));
