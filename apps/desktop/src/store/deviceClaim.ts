@@ -33,6 +33,9 @@ export function decideClaim({ owner, user, road, syncedBefore, writing, writingA
   return { move: true, owner: null };
 }
 
+/** Test seams open only in dev and on this machine (the same rule as the writing goal's seam), never on the live site. */
+export const seamOpenFor = (dev: boolean, hostname: string): boolean => dev || hostname === '127.0.0.1' || hostname === 'localhost' || hostname === '::1';
+
 /** The intake's kept words enter an account unasked only on the intake's own account step, on the page that took her first word. */
 export const intakeGoesStraightIn = (road: Road, firstWordOnThisPage: boolean): boolean => road === 'intake' && firstWordOnThisPage;
 

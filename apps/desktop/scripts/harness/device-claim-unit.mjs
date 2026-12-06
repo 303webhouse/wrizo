@@ -123,6 +123,31 @@ if (src !== null) {
   checks.push({ name: 'U11 an ended session that answers again lifts its own lock, never a sign-out', pass, detail });
 }
 
+// U12 the test seam window.wrizoIntake is open only where the app's other test seams open (dev, or this machine), never on the live site (Fable, Dec 5, 10:19 pm, ask b)
+{
+  let pass = false, detail = 'src/store/deviceClaim.ts is not there';
+  if (src !== null) {
+    const m = load(src);
+    const f = m.seamOpenFor;
+    const words = readSrc('store/deviceWords.ts') || '';
+    const live = typeof f === 'function' ? [f(false, 'www.example-live.test'), f(false, 'app.wrizo.example'), f(false, '')] : null;
+    const local = typeof f === 'function' ? [f(false, '127.0.0.1'), f(false, 'localhost'), f(false, '::1'), f(true, 'anything')] : null;
+    const gi = words.indexOf('seamOpenFor('), gj = words.indexOf(').wrizoIntake = ');
+    const between = words.slice(gi, gj).replace('{ wrizoIntake?: unknown }', '');   // the assignment sits in the seamOpenFor block: no block closes between the test and the assignment
+    const gated = gi > 0 && gj > gi && !words.slice(0, gi).includes('wrizoIntake = ') && between.includes('{') && !between.includes('}');
+    pass = !!live && live.every((x) => x === false) && local.every((x) => x === true) && gated;
+    detail = J({ live, local, gated });
+  }
+  checks.push({ name: 'U12 the intake test seam opens only where the other test seams open, never on a live host', pass, detail });
+}
+
+// U13 the account form's promise ends where the truth ends (Fable, Dec 5, 10:19 pm, ask c)
+{
+  const text = readSrc('store/lexicon/canonical/settings.ts') || '';
+  const line = (text.match(/authCreateSub: (["'])(.*?)\1,/) || [])[2] || '';
+  checks.push({ name: 'U13 authCreateSub ends at "follows you to any device." and promises nothing about what was written before', pass: /follows you to any device\.$/.test(line) && !/already written/.test(line), detail: line });
+}
+
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass || !c.detail ? '' : '  ' + String(c.detail).slice(0, 400)}`);
 const failed = checks.filter((c) => !c.pass).length;
 console.log(`\nDEVICE-CLAIM-UNIT VERIFY: ${failed ? 'FAIL' : 'PASS'} (${checks.length - failed}/${checks.length})`);

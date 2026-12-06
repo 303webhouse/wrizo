@@ -160,7 +160,7 @@ export const CANONICAL_SETTINGS = {
   keptWordsNoRoom: 'This browser has no room to move them. They are still kept here.',
   authNoRoom: 'This browser has no room to set aside another writer’s unsaved words, so you were not signed in.',
   authCreateHeading: 'Save your writing to an account.',
-  authCreateSub: "Add an email and your writing follows you to any device — anything you've already written here comes with it.",
+  authCreateSub: "Add an email and your writing follows you to any device.",
   authNamePlaceholder: 'what should we call you?',
   authNewPasswordPlaceholder: 'choose a password',
   authCreateSubmit: 'Create my account',

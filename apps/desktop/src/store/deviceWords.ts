@@ -17,7 +17,7 @@ import { PROOFING_KEY, isProofingRecord, mergeRemote } from './proofing';
 import { isSignedOutHere } from './signedOutHere';
 import { setTheme, type ThemeId } from './theme';
 import { newPageSize } from '../arbor2/newPageSize';
-import { decideClaim, intakeGoesStraightIn, isWriting, type Road } from './deviceClaim';
+import { decideClaim, intakeGoesStraightIn, isWriting, seamOpenFor, type Road } from './deviceClaim';
 import type { JournalEntry } from '../types';
 
 export type { Road } from './deviceClaim';
@@ -288,6 +288,9 @@ if (typeof window !== 'undefined' && typeof window.addEventListener === 'functio
     holdWritesForClaim();
     window.location.reload();
   });
-  // test seam: the intake's record through its own calls (the screen is piece E)
-  (window as unknown as { wrizoIntake?: unknown }).wrizoIntake = { read: readIntake, write: writeIntake, clear: clearIntake };
+  // test seam: the intake's record through its own calls (the screen is piece E). Open where the app's other test seams open, never on the live site.
+  const dev = (import.meta as unknown as { env?: { DEV?: boolean } }).env?.DEV === true;
+  if (seamOpenFor(dev, typeof location === 'undefined' ? '' : location.hostname)) {
+    (window as unknown as { wrizoIntake?: unknown }).wrizoIntake = { read: readIntake, write: writeIntake, clear: clearIntake };
+  }
 }
