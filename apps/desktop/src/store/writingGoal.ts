@@ -54,6 +54,17 @@ export function setVisitGoal(next: WritingGoal | null): void {
   subs.forEach(fn => fn(effective()));
   visitSubs.forEach(fn => fn(visit !== null));
 }
+// HER SAVED GOAL (fix-intake-250 mend, Fable Dec 5, 9:43 pm): what the account mirror and the two places she sets her goal read. The visit's goal never reaches them, so it cannot be saved.
+const savedSubs = new Set<(v: WritingGoal | null) => void>();
+export function useSavedWritingGoal(): WritingGoal | null {
+  const [saved, setSaved] = useState(current);
+  useEffect(() => {
+    savedSubs.add(setSaved);
+    setSaved(current);
+    return () => { savedSubs.delete(setSaved); };
+  }, []);
+  return saved;
+}
 export function useVisitGoalOn(): boolean {
   const [on, setOn] = useState(visit !== null);
   useEffect(() => {
@@ -72,6 +83,7 @@ export function setWritingGoal(next: WritingGoal | null): void {
   current = next;
   try { localStorage.setItem(KEY, next == null ? '' : JSON.stringify({ n: next.n, unit: next.unit })); } catch { /* ignore */ }
   subs.forEach(fn => fn(effective()));
+  savedSubs.forEach(fn => fn(current));
 }
 
 // Dev and the local harness only. A packaged build loads file:// and does not
