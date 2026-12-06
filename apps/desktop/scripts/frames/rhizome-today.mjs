@@ -61,8 +61,10 @@ const desk = (stage, n, room, flash) => async (app) => {
     await app.cdp('Input.insertText', { text: ' answer' });
     await sleep(450);
   } else {
-    await app.evalJs("document.querySelector('.forward-only-editor').blur(); getSelection()?.removeAllRanges(); null");
-    await app.evalJs(FINISH); await sleep(7000);
+    // by day the desk's rhizome fades in only while she writes (arbor-v2.css: data-wz-writing, 6 s): one key (a space, so the count stays n), then the fade
+    await app.cdp('Input.insertText', { text: ' ' });
+    await sleep(8500);
+    await app.evalJs(FINISH); await sleep(300);
   }
   await app.mouseMove(5, 760);
 };
