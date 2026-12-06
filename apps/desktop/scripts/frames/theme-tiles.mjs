@@ -9,6 +9,8 @@ const J = (v) => JSON.stringify(v);
 
 const open = async (app, w = 1366) => {
   await app.emulateDpr(1, w, 768);
+  // the camera's browser is kept between screens: a touch screen set by 'touch-1024' stayed on for every screen after it and held the play still (Fable, Dec 6, 4:55 am), so each screen starts on a fine pointer
+  await app.cdp('Emulation.setTouchEmulationEnabled', { enabled: false });
   await app.evalJs("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','5'); history.replaceState(null, '', '/?intake=1&arbor2room=night#/intake/tiles'); null");
   await app.reload();
   await app.waitFor("!document.querySelector('.wz-splash') && document.querySelectorAll('.wz-tiles .wz-tile').length === 5", { label: 'the five tiles', timeout: 30000 });
