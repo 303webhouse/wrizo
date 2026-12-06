@@ -1,0 +1,93 @@
+// THE DOORS' WORDS (POLISH, Dec 5; piece B of the intake. Nick, Dec 5: the doors read "Start Writing" and "Resume Writing" in every theme; Fable, 5:59 pm and 7:11 pm: Arbor and Machina here, Flux's drawn
+// doors are FIX's, Nomad's wait for a drawing; behaviour unchanged for now: Start Writing is today's Write, Resume Writing is today's Sign in when signed out and today's Open when signed in).
+// Read live on the redesign as it ships, signed out and signed in, at 1366 x 768 and a phone's 390 x 844.
+//
+//   D1  two doors, in order, "Start Writing" and "Resume Writing", and no other door
+//   D2  each word is drawn where it can be read: not cut, inside the window, the two overlapping nothing of each other, each reached by a real pointer
+//   D3  Resume Writing, pressed: signed out it opens sign-in; signed in it leaves the front door as Open did
+//   D4  Start Writing, pressed: a page to write on
+//   M1  (mutant, asserted landed) the second door taken away: D3's path fails
+//
+// Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/door-words-dec5.mjs
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { withHarness } from '../runtime-verify.mjs';
+
+const FRAMES = path.join(process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite') : os.tmpdir(), 'door-words');
+fs.mkdirSync(FRAMES, { recursive: true });
+const checks = [];
+const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const J = (v) => JSON.stringify(v);
+const waitSoft = async (app, expr, opts) => { try { await app.waitFor(expr, opts); return true; } catch { return false; } };
+const WANT_WORDS = ['Start Writing', 'Resume Writing'];
+
+// the doors she sees: Arbor's drawn boxes, or the plain row (never the ghost behind a pop-up)
+const DOORS = `[...document.querySelectorAll('.arbor2-front-doors .arbor2-door, .wz-arrival-doors:not(.wz-arrival-doors-ghost) button')].filter((b) => b.getBoundingClientRect().width > 2 && getComputedStyle(b).visibility !== 'hidden')`;
+const READ = `(() => { const bs = ${DOORS}; return { theme: document.documentElement.getAttribute('data-theme'), W: window.innerWidth, H: window.innerHeight, doors: bs.map((b) => {
+  const w = b.querySelector('.arbor2-door-word') || b; const r = b.getBoundingClientRect(), q = w.getBoundingClientRect(); const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+  return { word: (b.textContent || '').replace(/\\s+/g, ' ').trim(), wordW: Math.round(q.width), wordH: Math.round(q.height), cut: w.scrollWidth > w.clientWidth + 1 || w.scrollHeight > w.clientHeight + 1,
+    rect: [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)], inside: q.left >= 0 && q.right <= window.innerWidth + 0.5 && q.top >= 0 && q.bottom <= window.innerHeight + 0.5,
+    reached: !!h && (h === b || b.contains(h)), font: getComputedStyle(w).fontFamily }; }) }; })()`;
+const apart = (d) => d.length === 2 && (d[0].rect[2] <= d[1].rect[0] || d[1].rect[2] <= d[0].rect[0] || d[0].rect[3] <= d[1].rect[1] || d[1].rect[3] <= d[0].rect[1]);
+const SIGNIN = "!!document.querySelector(\".wz-arrival input.wz-field[type='password']\")";
+const GONE = "!document.querySelector('.wz-arrival-write')";
+const PAGE = "!!document.querySelector('.forward-only-editor, .mode-page textarea, .mode-page [contenteditable=\"true\"]')";
+
+for (const authed of [false, true]) {
+  if (authed) delete process.env.WS_ANON; else process.env.WS_ANON = '1';
+  for (const theme of ['plateau', 'machina']) {
+    const tag = `[${theme} ${authed ? 'signed in' : 'signed out'}]`;
+    try {
+      await withHarness(async (app) => {
+        const press = async (i) => {
+          const at = await app.evalJs(`(() => { const b = ${DOORS}[${i}]; if (!b || b.disabled) return null; const r = b.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; const h = document.elementFromPoint(x, y); return h && (h === b || b.contains(h)) ? { x, y } : null; })()`);
+          if (!at) return false;
+          await app.mouseMove(at.x, at.y); await app.mouseDown(at.x, at.y); await app.mouseUp(at.x, at.y); return true;
+        };
+        const front = async (w, h) => {
+          await app.emulateDpr(1, w, h);
+          await app.goto('/');
+          await app.evalJs("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','5'); null");
+          await app.reload();
+          await app.waitFor('!!window.wrizoTheme', { label: 'the theme seam', timeout: 20000 });
+          await app.evalJs(`window.wrizoTheme.set('${theme}'); history.replaceState(null, '', '/#/'); null`);
+          await app.reload();
+          await waitSoft(app, "!document.querySelector('.wz-splash')", { label: 'the splash gone', timeout: 25000 });
+          await waitSoft(app, `(() => { const bs = ${DOORS}; if (!bs.length || bs.some((b) => b.disabled)) return false; const r = bs[0].getBoundingClientRect(); const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!h && (h === bs[0] || bs[0].contains(h)); })()`, { label: 'the doors live', timeout: 25000 });
+          await sleep(900);
+          return app.evalJs(READ);
+        };
+        for (const [w, h] of [[1366, 768], [390, 844]]) {
+          const at = `${tag} ${w}`;
+          const m = await front(w, h);
+          fs.writeFileSync(path.join(FRAMES, `${theme}-${authed ? 'in' : 'out'}-${w}.png`), Buffer.from(await app.screenshot(), 'base64'));
+          ok(`D1 ${at}: two doors, "Start Writing" then "Resume Writing"`, m.theme === theme && J(m.doors.map((d) => d.word)) === J(WANT_WORDS), m);
+          ok(`D2 ${at}: each word is drawn whole, inside the window, the doors apart and reached`,
+            apart(m.doors) && m.doors.every((d) => d.wordW >= 40 && d.wordH >= 10 && !d.cut && d.inside && d.reached), m);
+          const p3 = await press(1);
+          const r3 = p3 && await waitSoft(app, authed ? GONE : SIGNIN, { label: 'resume', timeout: 15000 });
+          ok(`D3 ${at}: Resume Writing ${authed ? 'leaves the front door' : 'opens sign-in'}`, !!r3, { p3, r3 });
+          await front(w, h);
+          const p4 = await press(0);
+          const r4 = p4 && await waitSoft(app, PAGE, { label: 'a page', timeout: 20000 });
+          ok(`D4 ${at}: Start Writing gives a page to write on`, !!r4, { p4, r4 });
+        }
+        await front(1366, 768);
+        await app.evalJs(`${DOORS}[1]?.remove(); null`);
+        const pm = await press(1);
+        ok(`M1 ${tag}: (mutant) the second door taken away: there is nothing to press`, !pm, { pm });
+      }, { label: `door-words ${theme} ${authed ? 'in' : 'out'}` });
+    } catch (e) {
+      ok(`RUN ${tag}: the walk ran to its end`, false, String(e && e.message || e));
+    }
+  }
+}
+
+for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  -- ${c.detail.slice(0, 600)}`}`);
+if (process.env.HARNESS_PARKED === '1') console.log('\nDOOR-WORDS-DEC5 PARKED: PASS (0 records) - a new file; it parks nothing of its own');
+const EXPECTED = 36;
+const pass = checks.length === EXPECTED && checks.every((c) => c.pass);
+console.log(pass ? `\nDOOR-WORDS-DEC5 VERIFY: PASS (${checks.length} checks)` : `\nDOOR-WORDS-DEC5 VERIFY: FAIL - ${checks.filter((c) => !c.pass).length}/${checks.length} failed${checks.length === EXPECTED ? '' : ` (expected ${EXPECTED} checks)`}`);
+process.exit(pass ? 0 : 1);
