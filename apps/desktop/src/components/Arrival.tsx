@@ -17,8 +17,9 @@ import { isSignedOutHere } from '../store/signedOutHere';
 import { runAuthCall } from '../store/authSubmit';
 import { isArbor2 } from '../arbor2/flag';
 import { useTheme } from '../store/theme';
-import { SplashMark } from './SplashMark';
-import { splashSizeFor, arborBoxFor } from './Splash';
+import { NomadSplash, SplashMark } from './SplashMark';
+import { splashSizeFor, arborBoxFor, takeNomadWrite, NOMAD_WANT_WRITE } from './Splash';
+import { isNomad } from '../nomad/flag';
 import { ArborFront, takeWantWrite, WANT_WRITE } from '../arbor2/frontLayer';
 import { FLUX3 } from '../flux3/flag';
 import { FX } from '../flux3/fluxMark';
@@ -138,15 +139,18 @@ export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; 
   // FLUX'S SPLASH, v5 (S5): the splash's finished frame IS the front door, in the same box, with its two doors live; signing in opens the same pop-out over it
   const fluxFive = FLUX3 && theme === 'flux';
   const fluxRunning = useFluxRunning();
+  // NOMAD (splash v4, behind the gate): the splash's finished frame is the front door, in the same box, with its two doors live. If the drawing cannot be fetched the plain front door stands.
+  const [nomadLost, setNomadLost] = useState(false);
+  const nomadFront = isNomad() && theme === 'nomad' && !nomadLost;
   const sizeFor = isArbor2() && theme === 'plateau' ? arborBoxFor : fluxFive ? fluxBoxFor : splashSizeFor;
   const [frontBox, setFrontBox] = useState(() => (typeof window === 'undefined' ? { width: 0, height: 0 } : sizeFor(window.innerWidth, window.innerHeight)));
   // (Flux holds its chart's finished frame behind the pop-out, the same box the splash drew it in, so it needs the box too)
   useEffect(() => {
-    if (!arborFront && theme !== 'flux') return undefined;
+    if (!arborFront && theme !== 'flux' && !nomadFront) return undefined;
     const resize = () => setFrontBox(sizeFor(window.innerWidth, window.innerHeight));
     resize(); window.addEventListener('resize', resize);
     return () => window.removeEventListener('resize', resize);
-  }, [arborFront, theme]);
+  }, [arborFront, theme, nomadFront]);
   // The pop-out never covers the mark: --popout-floor is the mark's foot + its margin, as a length from the top of this screen (the stylesheet reads it).
   // Machina: the logo's box foot + 8 px (its create-account face grows upward and stops there). Flux: the chart's WRIZO letters' ink foot + 8 px (half the stroke is added: a bounding box leaves the stroke out), and the panel's top is never above it [spec draft 5/6; Fable Nov 18, 5:35 pm]
   useEffect(() => {
@@ -176,7 +180,7 @@ export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; 
   // the key (a focused door presses itself; the sign-in form submits). Read through a ref so the listener always calls today's handler.
   const writeRef = useRef<() => void>(() => {});
   useEffect(() => {
-    if (!arborFront || stage !== 'doors') return undefined;
+    if ((!arborFront && !nomadFront) || stage !== 'doors') return undefined;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Enter' || e.isComposing || e.repeat || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       const t = e.target as HTMLElement | null;
@@ -185,7 +189,15 @@ export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; 
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [arborFront, stage]);
+  }, [arborFront, nomadFront, stage]);
+  // NOMAD: an Enter that skipped the splash is taken here once the front door can
+  useEffect(() => {
+    if (!nomadFront || stage !== 'doors') return undefined;
+    const take = () => { if (ready && takeNomadWrite()) writeRef.current(); };
+    take();
+    window.addEventListener(NOMAD_WANT_WRITE, take);
+    return () => window.removeEventListener(NOMAD_WANT_WRITE, take);
+  }, [nomadFront, stage, ready]);
 
   // B10.1 - a quiet "Loading your pages" state while the landing waits for the account's first pull (capped).
   const [landing, setLanding] = useState(false);
@@ -354,7 +366,7 @@ export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; 
   return (
     <div className="wz-home wz-arrival" ref={rootRef} data-stage={stage} data-over-splash={stage === 'doors' ? undefined : ''} data-locked={locked ? 'true' : 'false'}>
       <div className="wz-ambient" aria-hidden="true" />
-      {!arborFront && !fluxFive && <WrizoMark className="wz-mark show" alt="" />}
+      {!arborFront && !fluxFive && !nomadFront && <WrizoMark className="wz-mark show" alt="" />}
 
       {fluxFive && stage === 'doors' ? (
         <section className="flux5-front" aria-label="Wrizo" style={{ position: 'fixed', inset: 0, zIndex: 3, display: 'flex', alignItems: 'center', justifyContent: 'center', background: FX.out }}>   {/* the room at rest, after the power cut (the splash's veil goes to the same colour at 4.25 s) */}
@@ -362,6 +374,14 @@ export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; 
             <FluxFive mode="door" width={frontBox.width} height={frontBox.height} authed={authState === 'authed'} ready={ready}
               onCompose={() => writeRef.current()} onLogin={() => { setError(''); setStage('signin'); }} onResume={handleOpen} />
           )}
+        </section>
+      ) : nomadFront && stage === 'doors' ? (
+        <section className="nomad-front" aria-label="Wrizo">
+          <div style={{ width: `${frontBox.width}px`, height: `${frontBox.height}px` }}>
+            <NomadSplash mode="door" reduced={false} width={frontBox.width} height={frontBox.height} authed={authState === 'authed'} live={ready && !landing}
+              onFloorReached={() => {}} onFail={() => setNomadLost(true)} onWrite={() => writeRef.current()} onSecond={handleOpen} />
+          </div>
+          {landing && <div className="wz-sub wz-arrival-loading nomad-front-loading" role="status">Loading your pages…</div>}
         </section>
       ) : arborFront ? (
         /* POP-OUT (Nov 18): signed out and pressing Log in / Sign in, the front door STAYS (dimmed and blurred by the .wz-arrival[data-over-splash] layer; `behind`) and the panel opens over it; it no longer goes. Not read out while behind, not pressable. */
@@ -397,7 +417,12 @@ export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; 
               <SplashMark theme="flux" reduced width={frontBox.width} height={frontBox.height} onFloorReached={() => {}} />
             </div>
           )}
-        {/* THE SIGN-IN POP-OUT (the Wrizors' spec, Nov 18): sign-in and sign-up are a small panel over the splash picture, not a page of their own. The picture stays (dimmed by a veil, `behind`), and the panel opens over it;
+          {nomadFront && (
+            <div className="wz-popout-chart nomad-behind" aria-hidden="true" style={{ width: `${frontBox.width}px`, height: `${frontBox.height}px` }}>
+              <NomadSplash mode="still" reduced width={frontBox.width} height={frontBox.height} onFloorReached={() => {}} />
+            </div>
+          )}
+          {/* THE SIGN-IN POP-OUT (the Wrizors' spec, Nov 18): sign-in and sign-up are a small panel over the splash picture, not a page of their own. The picture stays (dimmed by a veil, `behind`), and the panel opens over it;
             the splash's own Sign in door and a device that signed out (`locked`, no back) both land on this one panel. */}
         <section className={stage === 'doors' ? 'wz-hero' : 'wz-hero behind'} aria-hidden={stage === 'doors' ? undefined : true}>
           <WrizoMark className="wz-logo" alt="Wrizo" />

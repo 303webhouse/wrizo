@@ -52,6 +52,8 @@
 :root[data-nomad][data-theme='nomad'] .desk-frame-host{ background:transparent; }
 /* the app's goal glow is orange, and a picture of progress: Nomad's progress is the sky and the walk, and orange is only hers */
 :root[data-nomad][data-theme='nomad'] .wz-goal-glow{ display:none; }
+/* a Settings switch that is off drew its track in the hairline tone, hardly seen on the ground (Fable, Dec 5): the track alone takes the mark's tone */
+:root[data-nomad][data-theme='nomad'] .wz-cascade-switch-track{ --ink-border-strong:var(--nomad-mark); }
 /* the page's own scrollbar: unseen at rest; thin while she scrolls, hovers on it or drags it (data-arbor2-sb, the app's one reveal); never while she writes. The last rule weighs what the "on" rule
    weighs, so it stands after it. */
 :root[data-nomad][data-theme='nomad'] .mode-scroll{ --wz-sb-thumb:transparent; }

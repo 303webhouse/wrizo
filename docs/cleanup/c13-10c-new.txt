@@ -1858,3 +1858,5 @@ boardPresetsMakesPages=Makes a Card for each page you pick
 boardPresetsCount={n} PRESETS
 boardPresetsVisualHint=Sheets, frames and maps
 boardPresetsGuideHint=Three questions, then a Preset.
+# NOMAD's splash (Dec 5): the second door's word when signed in
+authDoorOpen=Open

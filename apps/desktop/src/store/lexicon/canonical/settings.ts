@@ -146,6 +146,7 @@ export const CANONICAL_SETTINGS = {
   authBack: '← back',
   authPanelTag: 'Input',
   authDoorWrite: 'Write',
+  authDoorOpen: 'Open',   // the splash's second door when signed in (Nomad)
   authDoorCreate: 'Create Account',   // under Arbor's Sign in door (arbor-lettering-brief §2)
   authEmailPlaceholder: 'you@example.com',
   authPasswordPlaceholder: 'password',
