@@ -123,7 +123,7 @@ await withHarness(async (app) => {
   await app.goto('/');
   await sleep(800);
   await read("window.wrizoPatchEntry('wf-b', { text: '' }); window.wrizoFlushNow(); null");
-  await read("(() => { const k = 'wrizo-reorg-prefs'; const v = JSON.parse(localStorage.getItem(k) || '{}'); v.noAi = { on: true, at: new Date().toISOString() }; localStorage.setItem(k, JSON.stringify(v)); return null; })()");
+  await read("(() => { const v = JSON.parse(localStorage.getItem('wrizo-reorg-prefs') || '{}'); v.noAi = { on: true, at: new Date().toISOString() }; localStorage.setItem('wrizo-reorg-prefs', JSON.stringify(v)); return null; })()");
   await app.reload();
   const off = [];
   for (const theme of THEMES) {
