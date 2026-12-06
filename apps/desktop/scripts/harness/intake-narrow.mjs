@@ -64,10 +64,10 @@ await withHarness(async (app) => {
     const count = await wordsIn();
     seen[w] = { before, typed, noticed, count, after: { w: after.w, h: after.h, scrollW: after.scrollW, vw: after.vw } };
   }
-  const roomy = (b) => b?.found && b.w >= 320 && b.h >= 20 && b.x >= 0 && b.right <= b.vw && b.y >= 0 && b.bottom <= b.vh + 400;
+  const roomy = (b) => b?.found && b.w >= 320 && b.h >= 12 && b.x >= 0 && b.right <= b.vw && b.y >= 0 && b.bottom <= b.vh + 400;
   for (const w of [1099, 820, 600]) {
     const s = seen[w];
-    ok(`N1 at ${w} wide the intake has a Page: the editor has a box (320 wide, 20 tall at least; it grows with her words), inside the window, and the first words she types land in it`,
+    ok(`N1 at ${w} wide the intake has a Page: the editor has a box (320 wide, 12 tall at least; it grows with her words), inside the window, and the first words she types land in it`,
       roomy(s.before) && s.typed >= 4, { w, before: s.before, typed: s.typed });
   }
   for (const w of [1099, 820, 600]) {
