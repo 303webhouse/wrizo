@@ -249,6 +249,8 @@
 @keyframes wz-splash-loading-fade{ from{ opacity:0; } to{ opacity:1; } }
 /* NO ANIMATED ENTRANCE, in either motion mode — the emblem is simply there at
    first paint. Only the LEAVING is eased, and only when motion is welcome. */
+/* the intake's Machina splash is playing: the account step's picture and box wait under it (Arrival.tsx data-intake-splash) */
+.wz-arrival[data-intake-splash] .wz-popout, .wz-arrival[data-intake-splash] .wz-hero{ visibility:hidden; }
 .wz-splash[data-leaving='true'] .wz-splash-veil,
 .wz-splash[data-leaving='true'] .wz-splash-mark,
 .wz-splash[data-leaving='true'] .wz-splash-loading{ opacity:0; }

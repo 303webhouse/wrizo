@@ -21,8 +21,9 @@ import { raiseShelfNote } from '../store/intakeShelfNote';
 import { cache } from '../store/persistence/core';
 import { runAuthCall } from '../store/authSubmit';
 import { isArbor2 } from '../arbor2/flag';
-import { useTheme } from '../store/theme';
-import { NomadSplash, SplashMark } from './SplashMark';
+import { useTheme, wearTheme } from '../store/theme';
+import { IntakeSplash, intakeSplash } from './IntakeSplash';
+import { NomadSplash, SplashMark, prefersReducedMotion } from './SplashMark';
 import { splashSizeFor, arborBoxFor, takeNomadWrite, NOMAD_WANT_WRITE } from './Splash';
 import { isNomad } from '../nomad/flag';
 import { ArborFront, takeWantWrite, WANT_WRITE } from '../arbor2/frontLayer';
@@ -138,6 +139,15 @@ export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; 
   // THE PHONE'S FRONT (Fable, Dec 6, 4:55 am): behind ?intake=1, under 600 px a device with no account has no 100-word screen to go to, so `/` is the phone's own line and Sign In, not the doors
   const [narrow, setNarrow] = useState(() => typeof window !== 'undefined' && window.innerWidth < 600);
   useEffect(() => { const on = () => setNarrow(window.innerWidth < 600); window.addEventListener('resize', on); return () => window.removeEventListener('resize', on); }, []);
+  // THE INTAKE'S MACHINA PICK (Fable, Dec 6, 8:37 pm, build A): her pick is WORN at the account step, on this device only, nothing saved (the claim saves it, deviceWords.ts); Machina's own splash plays once over the step, then its box. Leaving puts the device's own theme back.
+  const [intakePick] = useState(() => (intakeFlow ? readIntake()?.theme ?? null : null));
+  const [introDone, setIntroDone] = useState(() => intakeSplash.played);
+  useEffect(() => {
+    if (!intakeFlow || intakePick !== 'machina') return undefined;
+    wearTheme('machina');
+    return () => wearTheme(null);
+  }, []);   // eslint-disable-line react-hooks/exhaustive-deps
+  const intro = intakeFlow && intakePick === 'machina' && !introDone && !prefersReducedMotion();
   const phoneFront = INTAKE_GATE && narrow && stage === 'doors' && authState === 'anon' && getCurrentUser() === null && !hasSignedInBefore();
   // ARBOR v2 MOCKUP r14 (Fable, Nov 1: "retire the Arrival screen in Arbor under the flag. The splash's Sign in door opens the existing
   // sign-in / sign-up forms (keep the invite-code field)"). Under the flag in Arbor, the threshold's hero (its logo, tagline, load bar and
@@ -398,7 +408,8 @@ export function Arrival({ authState, onAuthed }: { authState: ArrivalAuthState; 
   }
 
   return (
-    <div className="wz-home wz-arrival" ref={rootRef} data-stage={stage} data-over-splash={stage === 'doors' ? undefined : ''} data-locked={locked ? 'true' : 'false'}>
+    <div className="wz-home wz-arrival" ref={rootRef} data-stage={stage} data-over-splash={stage === 'doors' ? undefined : ''} data-locked={locked ? 'true' : 'false'} data-intake-splash={intro ? '' : undefined}>
+      {intro && <IntakeSplash onDone={() => { intakeSplash.played = true; setIntroDone(true); }} />}
       <div className="wz-ambient" aria-hidden="true" />
       {!arborFront && !fluxFive && !nomadFront && <WrizoMark className="wz-mark show" alt="" />}
 
