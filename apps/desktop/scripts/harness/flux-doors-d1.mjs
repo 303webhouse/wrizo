@@ -4,6 +4,7 @@
 //   D1a  the doors are START WRITING (left) and RESUME WRITING (right), in one band: the same baseline, the left one's words ending before the right one's begin
 //   D1b  each door stands 8% of the window higher than the v6.1 baseline (1032 of the drawing's 1080 units) and 8% of the window further toward its own edge than v6.1's 72-unit gap (read in the drawing's units, 1366 and 1920)
 //   D1c  both doors reach a real pointer (the point is on the door), and pressing START WRITING opens a Page; pressing RESUME WRITING signed out opens the sign-in pop-out
+//   D1e  at 360 and 600 px wide both doors stand whole inside the window, 8 px in from each edge, the words not crossing, both reached by a real pointer (Fable, Dec 6, 7:43 pm)
 //   D1d  signed in, the right door is still RESUME WRITING and it opens the Shelf's way (leaves the front door); the drawing itself did not move
 //
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/flux-doors-d1.mjs
@@ -80,6 +81,19 @@ await withHarness(async (app) => {
       ok('D1c [1366] pressing START WRITING opens a Page', pressedStart && page, { pressedStart, hash: await ev('location.hash') });
       ok('D1d-a [1366] the drawing did not move between two loads (the doors are their own layer)', JSON.stringify(boxBefore) === JSON.stringify(boxAfter), { boxBefore, boxAfter });
     }
+  }
+  // D1e, the narrow windows (Fable, Dec 6, 7:43 pm: "in a window about 360 px wide the two doors' words come to more than the room"): both doors whole inside the window, 8 px in from each edge, the words not crossing (side by side or one over the other), and both reached by a real pointer
+  for (const [w, h] of [[360, 740], [600, 800]]) {
+    await open(w, h, true);
+    const s = await ev(READ);
+    const c = s && s.compose, l = s && s.login;
+    const M = 8;
+    const inside = (d) => !!d && d.left >= M - 0.5 && d.right <= s.vw - M + 0.5;
+    const apart = !!c && !!l && (c.right + 4 <= l.left || c.bottom + 4 <= l.top || l.bottom + 4 <= c.top);
+    const reach = async (d, id) => !!d && await ev(`(() => { const t = document.elementFromPoint(${Math.round(d.hit.x)}, ${Math.round(d.hit.y)}); return !!(t && t.closest('[data-flux-door=${id}]')); })()`);
+    const pc = await reach(c, 'compose'), pl = await reach(l, 'login');
+    ok(`D1e [${w}] both doors whole inside the window (8 px in from each edge), the words not crossing, both reached by a real pointer`, inside(c) && inside(l) && apart && pc && pl,
+      s && { vw: s.vw, compose: c && { left: Math.round(c.left), right: Math.round(c.right), bottom: Math.round(c.bottom) }, login: l && { left: Math.round(l.left), right: Math.round(l.right), bottom: Math.round(l.bottom) }, pc, pl });
   }
   // D1d signed in
   await open(1366, 768, false);
