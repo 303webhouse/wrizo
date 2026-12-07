@@ -54,7 +54,10 @@ await withHarness(async (app) => {
     await app.typeKeys(HUNDRED);
     await sleep(3500);
     await ev(`typeof window.machina2Clock === 'function' ? window.machina2Clock(${J(room === 'light' ? '12:00' : '23:00')}) : null; null`);
-    return press('.wz-intake-pick') && true;
+    const picked = await press('.wz-intake-pick');
+    await soft("document.querySelectorAll('.wz-tile').length === 5", 15000);
+    await sleep(1500);
+    return picked;
   };
   // from the press of a tile, a read every 200 ms for ms: when the layer stood, when the box stood, whether they stood together
   const watch = async (ms) => {
