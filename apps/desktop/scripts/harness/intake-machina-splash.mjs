@@ -111,6 +111,19 @@ await withHarness(async (app) => {
     }
   }
 
+  // M8: a chord and an F-key during the run pass through untouched: they neither skip nor are blocked (Fable, Dec 7, 3:53 am); a plain key still skips (M4)
+  await toTiles('dark');
+  { const p = await spot('.wz-tile[data-tile="machina"]'); if (p) { await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y); } }
+  await sleep(900);
+  await ev("window.__seenKeys = []; window.addEventListener('keydown', (e) => window.__seenKeys.push({ key: e.key, ctrl: e.ctrlKey, prevented: e.defaultPrevented }), false); null");
+  await app.cdp('Input.dispatchKeyEvent', { type: 'rawKeyDown', modifiers: 2, key: 'k', code: 'KeyK', windowsVirtualKeyCode: 75, nativeVirtualKeyCode: 75 });
+  await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', modifiers: 2, key: 'k', code: 'KeyK', windowsVirtualKeyCode: 75, nativeVirtualKeyCode: 75 });
+  await app.cdp('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'F6', code: 'F6', windowsVirtualKeyCode: 117, nativeVirtualKeyCode: 117 });
+  await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'F6', code: 'F6', windowsVirtualKeyCode: 117, nativeVirtualKeyCode: 117 });
+  await sleep(500);
+  const chord = await ev("({ keys: window.__seenKeys, splash: !!document.querySelector('.wz-intake-splash'), drawing: !!document.querySelector('.wz-intake-splash svg.wz-splash-machina') })");
+  ok('M8 a chord (Ctrl+K) and an F-key (F6) during the run reach the page untouched, not prevented, and do not skip the run', chord.keys.length === 2 && chord.keys.every((k) => !k.prevented) && chord.splash && chord.drawing, chord);
+
   // M5: Arbor
   await toTiles('dark');
   await (async () => {
