@@ -4,6 +4,7 @@ import { PRESETS } from '../docKinds';
 import { ShapeMark, presetMark, structureMark } from '../doors/shapeMarks';
 import type { GuideLanding, GuideNode } from '../presetGuide';
 import { projectType, type ProjectType } from './projectTypes';
+import './projectTypesGate';
 
 // THE PROJECTS GUIDE'S OWN VIEWS inside the Guide's panel (components shared with the Pages Guide: reorg/GuidePanel.tsx draws the shell, the questions, the dress and the keys; Fable, Nov 30, 5:50 pm: "reuse the Pages guide's
 // parts; don't copy them"). Here: "It Makes" (a type's Pages and Boards by name), the landing card with its "?", "Or" rows and Start. The classes are the Guide's own, so each theme dresses them as it dresses the Pages Guide.

@@ -5,7 +5,7 @@ import type { GuideTermId } from '../presetGuide';
 // Every piece is in the app or written here: a Page from a Pages preset (docKinds.ts), or blank with a name, or with the appendix's Section names; a Board from a deck (decks/library), empty with a name, or one of the
 // two small boards this file adds (projectCards.ts). The appendix's grey questions are NOT here: a Section cannot carry one yet (build item 11), and no field is added for them.
 
-export type ProjectCards = 'series-arc' | 'series-arc-books' | 'story-ideas';
+export type ProjectCards = 'series-arc' | 'series-arc-books' | 'story-ideas' | 'tabletop-threads' | 'tabletop-prep';
 export interface ProjectPage {
   /** the Page's name; absent: its preset's own label */
   name?: GuideTermId;
@@ -127,4 +127,11 @@ export const PROJECT_TYPES: readonly ProjectType[] = [
     boards: [], },
 ];
 
-export const projectType = (id: string | null | undefined): ProjectType | undefined => PROJECT_TYPES.find((t) => t.id === id);
+/** Types added behind a switch (projectTypesGate.ts). Empty until the gate adds them, so with the switch off the table above is the whole list. */
+const EXTRA: ProjectType[] = [];
+/** Add types to the lookup, once each. The table above is untouched: its "at most three Pages and three Boards" is about it alone. */
+export function addProjectTypes(list: readonly ProjectType[]): void {
+  for (const t of list) if (!PROJECT_TYPES.some((x) => x.id === t.id) && !EXTRA.some((x) => x.id === t.id)) EXTRA.push(t);
+}
+
+export const projectType = (id: string | null | undefined): ProjectType | undefined => PROJECT_TYPES.find((t) => t.id === id) ?? EXTRA.find((t) => t.id === id);

@@ -18,6 +18,7 @@ import { setDocSetting } from '../docSettings';
 import { walkSteps } from '../walk/stepModel';
 import { projectCards } from './projectCards';
 import { projectType, type ProjectBoard, type ProjectPage } from './projectTypes';
+import './projectTypesGate';
 
 // A PROJECT ARRIVES (Fable, Nov 30, 3:00 pm and 5:50 pm; project-presets.md section 1). The one act behind the Projects guide's Start. Everything it makes is ordinary and made through the app's own write paths: a Project
 // box (createDrawer), a set per Page born as any new Page is (store/unbornPage.ts `birth`), its Sections by the Pages preset's own act, Boards dealt by the decks' own engine, each linked to the first Page, and the Plan
