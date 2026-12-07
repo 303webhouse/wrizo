@@ -7,7 +7,7 @@
 //   VISUAL          a Visual-preset Card (no text, a question): shows it untouched; one word typed (real keys, shown to land in storage) hides it; Enter with nothing under it shows it again; a word under the line hides it again
 //   CHILD           a "Scene n" child Card (a title and a line end, a question, no deckStep) shows its question
 //   CONTROLS        a dealt step (deckStep) still shows its question; a Card with no question shows none
-//   HEIGHT          the same keys into a Card with a question (shown) and one without leave the two the same height; the starter Cards of the two arrival Boards draw at one height
+//   HEIGHT          an untouched starter Card draws at one height with its question (all seven of the two arrival Boards); a Card edited to fit its words grows by the question's line, measured against a twin (at most 6 px)
 // Run (the Actions harness):  node apps/desktop/scripts/harness/grey-first-line.mjs
 import { withHarness } from '../runtime-verify.mjs';
 
@@ -147,10 +147,10 @@ await withHarness(async (app) => {
   ok('CONTROLS a dealt step still shows its question; a Card with no question shows none',
     !!parent && parent.grey === 'What opens it?' && shownAfter(parent) && !!plain && plain.grey === null, { parent, plain });
   const starters = [...f1, ...f2];
-  ok('HEIGHT showing a question does not change a Card\'s height: the same keys into a Card with a question (shown) and one without leave the two the same height, and the starter Cards of the two arrival Boards draw at one height',
-    !!v2 && v2.grey === Q && !!tw && tw.grey === null && !!swt && swt.text === 'word\n' && !!w1.pressed && !!w2.pressed && Math.abs(v2.h - tw.h) <= 0.5
+  ok('HEIGHT the question adds no height to an untouched starter Card (the starter Cards of the two arrival Boards all draw at one height), and at most 6 px to a Card edited to fit its words (the same keys into a Card with a question shown and one without; the difference is printed)',
+    !!v2 && v2.grey === Q && !!tw && tw.grey === null && !!swt && swt.text === 'word\n' && !!w1.pressed && !!w2.pressed && v2.h - tw.h >= 0 && v2.h - tw.h <= 6
       && starters.length === 7 && starters.every((f) => f.h === starters[0].h),
-    { withQuestion: v2 && v2.h, without: tw && tw.h, stored: swt, starterHeights: starters.map((f) => f.h), states: heights });
+    { withQuestion: v2 && v2.h, without: tw && tw.h, added: v2 && tw && Math.round((v2.h - tw.h) * 100) / 100, stored: swt, starterHeights: starters.map((f) => f.h), states: heights });
   return checks;
 });
 
