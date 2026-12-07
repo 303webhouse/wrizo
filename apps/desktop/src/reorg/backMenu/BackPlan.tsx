@@ -267,10 +267,15 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
                 return (
                   <>
                     {part && part.written && <span className="wz-back-plan-tick" data-plan-tick="" role="img" aria-label={t('reorgPlanTick')} title={t('reorgPlanTick')}>{'✓'}</span>}
-                    {PLANS_GATE && !part && <span className="wz-back-plan-nosec" data-plan-nosec="">{t('planNoSection')}</span>}
-                    <button type="button" className="wz-back-plan-btn wz-back-plan-part" data-plan-part={part ? 'open' : 'new'} aria-label={`${part ? t('reorgPlanOpenPart') : t('reorgPlanToPart')}: ${r.number}`} onClick={() => toPart(r)}>
-                      {part ? t('reorgPlanOpenPart') : t('reorgPlanToPart')}
-                    </button>
+                    {(() => {
+                      const door = (
+                        <button type="button" className="wz-back-plan-btn wz-back-plan-part" data-plan-part={part ? 'open' : 'new'} aria-label={`${part ? t('reorgPlanOpenPart') : t('reorgPlanToPart')}: ${r.number}`} onClick={() => toPart(r)}>
+                          {part ? t('reorgPlanOpenPart') : t('reorgPlanToPart')}
+                        </button>
+                      );
+                      // S4: the quiet "no Section" stands in the door's own place and gives it up on hover or focus, so the row is no wider than it was; with the switch off the door stands alone, as before
+                      return PLANS_GATE && !part ? <span className="wz-back-plan-doorslot"><span className="wz-back-plan-nosec" data-plan-nosec="">{t('planNoSection')}</span>{door}</span> : door;
+                    })()}
                   </>
                 );
               })()}

@@ -28,7 +28,7 @@ async function seed(app, { board = 0 } = {}) {
     const ids = [];
     for (let i = 0; i < names.length; i += 1) {
       const id = P.newPart(doc);
-      W.wrizoPatchEntry(id, { text: i === 0 ? ${q(OPENING)} + ' ' + Array(Math.max(0, words[0] - 60)).fill('word').join(' ') : Array(words[i]).fill('word').join(' ') });
+      W.wrizoPatchEntry(id, { text: (() => { const base = ${q(OPENING)}.split(/\\s+/).filter(Boolean); const fill = (n) => Array.from({ length: n }, (_, k) => base[k % base.length]).join(' '); return i === 0 ? ${q(OPENING)} + ' ' + fill(Math.max(0, words[0] - base.length)) : fill(words[i]); })() });
       P.renamePart(id, names[i]);
       if (P.setPartColor) P.setPartColor(id, colours[i]);
       ids.push(id);
@@ -44,11 +44,13 @@ async function ids(app) { return app.evalJs("(() => { const p = window.wrizoPart
 async function open(app, id) {
   await app.waitFor('!!window.wrizoTheme', { label: 'the theme seam', timeout: 20000 }).catch(() => {});
   await app.evalJs(`window.wrizoTheme.set('machina'); localStorage.setItem('wrizo-mode-page-${id}', 'drafting'); history.replaceState(null, '', '/?reorg=1&arbor2=0&flux3=0&plans=1#/page/${id}'); null`);
+  await app.emulateMedia([{ name: 'hover', value: 'hover' }, { name: 'pointer', value: 'fine' }]);   // a desktop with a mouse: the rows' doors wake on hover as they do for her, not the pointer-less show-all
   await app.reload();
   try { await app.waitFor("!!document.querySelector('.forward-only-editor') && !!document.querySelector('.wz-tutor-grip')", { label: 'the page', timeout: 20000 }); } catch { /* the frame shows what is there */ }
   await sleep(900);
   if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await app.evalJs("document.querySelector('.wz-tutor-grip')?.click(); null"); await sleep(700); }
   await app.evalJs("document.getElementById('wz-tutor-tab-plan')?.click(); null"); await sleep(700);
+  await app.evalJs("(() => { document.querySelectorAll('*').forEach((e) => { if (e.scrollTop > 0 && !e.closest('.wz-tutor-panel')) e.scrollTop = 0; }); return null; })()"); await sleep(300);
 }
 const press = async (app, sel) => {
   const at = await app.evalJs(`(() => { const e = document.querySelector(${q(sel)}); if (!e) return null; const r = e.getBoundingClientRect(); return r.width ? { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) } : null; })()`);
