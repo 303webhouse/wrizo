@@ -43,7 +43,25 @@ async function board(app, ctx, projectName, boardName) {
   await sleep(1600);
 }
 
+// a Board with a deck step and its "Scene 1" child, a Card the Add Scenes door makes (a title, a line end, a question, no deckStep), beside a plain Card: seeded through the Board's own remote-apply seam
+async function childBoard(app, ctx) {
+  await open(app, ctx);
+  const AT = '2026-04-01T00:00:00.000Z';
+  const card = (id, text, x, y, extra = {}) => ({ id, kind: 'text', x, y, w: 0.28, h: 0.13, z: 1, text, updatedAt: AT, ...extra });
+  const board = { id: 'gc-board', text: 'Scenes', pageType: 'board', projectId: null, source: 'page', origin: 'loose', createdAt: AT, updatedAt: AT, boxes: [
+    { id: 'gc-meta', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, updatedAt: AT, boardKind: 'board', homeView: 'open' },
+    card('gc-parent', 'Opening\n', 0.04, 0.06, { prompt: 'What opens it?', deckStep: { deck: 'three-act', step: 'st0' } }),
+    card('gc-child', 'Scene 1\n', 0.36, 0.06, { prompt: 'What happens in this scene?', parentId: 'gc-parent' }),
+    card('gc-plain', 'Plain\n', 0.68, 0.06),
+  ] };
+  await app.evalJs(`window.wrizoApplyRemoteBoard(${JSON.stringify(board)}); window.wrizoFlushNow && window.wrizoFlushNow(); localStorage.setItem('wrizo-mode-page-gc-board', 'boards'); history.replaceState(null, '', '/?reorg=1&plans=1#/page/gc-board'); null`);
+  await app.reload();
+  try { await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 }); } catch { /* the frame shows what is there */ }
+  await sleep(1800);
+}
+
 export default {
+  'gl-child': async (app, ctx) => { await childBoard(app, ctx); },
   'tt-answer-theme': async (app, ctx) => { await tabletopLanding(app, ctx); },
   'tt-arrived-theme': async (app, ctx) => { await tabletopLanding(app, ctx); await click(app, '[data-guide] [data-guide-start]', 2600); await click(app, '[data-reorg-rail] [data-category=reorg-projects]', 900); },
   'gl-threads': async (app, ctx) => { await tabletopLanding(app, ctx); await click(app, '[data-guide] [data-guide-start]', 2600); await board(app, ctx, 'Tabletop Campaign', 'Threads'); },
