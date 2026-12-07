@@ -27,6 +27,7 @@ import { openWalk } from '../walk/walkDoor';
 import { walkSteps } from '../walk/stepModel';
 import { splitOutlineText } from '../../store/outlineRow';
 import { PLANS_GATE } from '../../store/plansGate';
+import { useTheme } from '../../store/theme';
 import { PlanFromSections } from './PlanFromSections';
 import { makePlanFromSections, sectionsForPlan, undoPlanFromSections } from './planSections';
 
@@ -68,6 +69,9 @@ export const BackPlan = memo(BackPlanImpl, (a, b) => a.entry.id === b.entry.id &
 function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
   planRenders += 1;
   const { t } = useDeskLexicon();
+  // THE PLAN'S BASICS are Machina's alone (Fable, Dec 7: "Arbor and Flux draw this tab too"): the switch and the theme, so Arbor and Flux read the Plan as it was
+  const theme = useTheme();
+  const plans = PLANS_GATE && theme === 'machina';
   const navigate = useNavigate();
   const pageId = entry.id;
   const snap = useSyncExternalStore(subscribe, () => planSnapshot(pageId), () => planSnapshot(pageId));
@@ -148,7 +152,7 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
   };
   const canAdd = !isUnborn(pageId);
   // S3: "Make the Plan" makes the rows, closes the dialog and leaves ONE Undo line that takes back exactly those rows and records
-  const hasSections = PLANS_GATE && sectionsForPlan(pageId).length > 0;
+  const hasSections = plans && sectionsForPlan(pageId).length > 0;
   const makeFromSections = (): void => {
     setSectionsOpen(false);
     const made = makePlanFromSections(pageId);
@@ -208,7 +212,7 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
   };
 
   return (
-    <div className="wz-back-plan" data-back-plan="">
+    <div className="wz-back-plan" data-back-plan="" data-plan-basics={plans ? '' : undefined}>
       <div className="wz-plan-top" data-plan-top="">
         <button type="button" className="wz-plan-icon" data-plan-full="" disabled={!planBoard} aria-label={t('reorgSplitFull')} title={t('reorgSplitFull')} onClick={openFull}><PlanIcon name="full" /></button>
         <button type="button" className="wz-plan-icon" data-plan-split="" disabled={!planBoard || !!splitNote} aria-label={t('reorgPlanSplit')} title={splitNote ?? t('reorgPlanSplit')} onClick={openBeside}><PlanIcon name="split" /></button>
@@ -229,7 +233,7 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
           <span>{rows.length === 0 ? t('reorgPlanIncludeNone') : t('reorgPlanInclude')}</span>
         </label>
       )}
-      {rows.length === 0 && PLANS_GATE && canAdd ? (
+      {rows.length === 0 && plans && canAdd ? (
         <div className="wz-plan-empty" data-back-plan-empty="" data-plan-empty-basics="">
           <svg className="wz-plan-empty-mark" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1"><rect x="2" y="3" width="5" height="5" /><rect x="2" y="14" width="5" height="5" /><path d="M10 5.5h12M10 16.5h12M4.5 8v6" /></svg>
           <div className="wz-plan-empty-head" data-plan-empty-head="">{t('planEmptyHead')}</div>
@@ -262,27 +266,23 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
                   onBlur={(e) => { const v = e.target.value; if (snap.boardId) writeBoxes(renamePlanRow(boxesNow(), r.boxId, v)); }} />
               )}
               {(() => {
-                if (r.isPin || r.isInk) return null;
-                const part = partOfRow(snap.boardId, r.boxId, docNow);
-                return (
-                  <>
-                    {part && part.written && <span className="wz-back-plan-tick" data-plan-tick="" role="img" aria-label={t('reorgPlanTick')} title={t('reorgPlanTick')}>{'✓'}</span>}
-                    {(() => {
-                      const door = (
+                const pinned = r.isPin || r.isInk;
+                const part = pinned ? null : partOfRow(snap.boardId, r.boxId, docNow);
+                const tick = part && part.written ? (
+                  <span className="wz-back-plan-tick" data-plan-tick="" role="img" aria-label={t('reorgPlanTick')} title={t('reorgPlanTick')}>{'✓'}</span>
+                ) : null;
+                const door = pinned ? null : (
                         <button type="button" className="wz-back-plan-btn wz-back-plan-part" data-plan-part={part ? 'open' : 'new'} aria-label={`${part ? t('reorgPlanOpenPart') : t('reorgPlanToPart')}: ${r.number}`} onClick={() => toPart(r)}>
                           {part ? t('reorgPlanOpenPart') : t('reorgPlanToPart')}
                         </button>
-                      );
-                      // S4: the quiet "no Section" stands in the door's own place and gives it up on hover or focus, so the row is no wider than it was; with the switch off the door stands alone, as before
-                      return PLANS_GATE && !part ? <span className="wz-back-plan-doorslot"><span className="wz-back-plan-nosec" data-plan-nosec="">{t('planNoSection')}</span>{door}</span> : door;
-                    })()}
-                  </>
                 );
-              })()}
+                // the row's one menu: its three dots, a right-click and the menu key open the same list (Nick, Dec 1); the buttons wake on hover or focus (28-menus-clean.css)
+                const acts = (
               <span className="wz-back-plan-acts">
                 <button type="button" className="wz-back-plan-btn wz-links-x wz-graft-x" data-plan-remove="" aria-label={`${t('reorgPlanRemove')}: ${r.number}`} title={t('reorgPlanRemove')} onClick={() => remove(r.boxId, r.title)}>×</button>
               </span>
-              {/* the row's one menu: its three dots, a right-click and the menu key open the same list (Nick, Dec 1); the buttons above wake on hover or focus (28-menus-clean.css) */}
+                );
+                const more = (
               <MoreMenu id={r.boxId} name={r.number} row="li" items={() => {
                 const part = r.isPin || r.isInk ? null : partOfRow(snap.boardId, r.boxId, docNow);
                 return [
@@ -290,13 +290,24 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
                   { label: t('reorgPlanRemove'), onSelect: () => remove(r.boxId, r.title) },
                 ];
               }} />
+                );
+                if (!plans) return <>{tick}{door}{acts}{more}</>;
+                // THE PLAN'S BASICS, S4 and the row's width (Fable, Dec 7: "the name has the row's width at rest, the tick or 'no Section' at the right edge as B4 draws it"): the tick or the quiet "no Section" stands at the right edge, and the doors
+                // (the Section door, the remove, the three dots) lie OVER the row's right end on hover or focus (40-plan-basics.css); a pointer-less screen draws them in the row always, as before
+                return (
+                  <>
+                    <span className="wz-plan-edge">{tick}{!part && !pinned && <span className="wz-back-plan-nosec" data-plan-nosec="">{t('planNoSection')}</span>}</span>
+                    <span className="wz-plan-doors">{door}{acts}{more}</span>
+                  </>
+                );
+              })()}
               {isSkipped(r.boxId) && <span className="wz-back-plan-skipped" data-plan-skipped="">{t('guideWalkStateSkipped')}</span>}
               {r.hint && !r.underIds.some((id) => partOfRow(snap.boardId, id, docNow)?.written) && <span className="wz-back-plan-hint" data-plan-hint="">{r.hint}</span>}
             </li>
           ))}
         </ol>
       )}
-      {PLANS_GATE && rows.length > 0 && (() => {
+      {plans && rows.length > 0 && (() => {
         const have = rows.filter((r) => !r.isPin && !r.isInk && !!partOfRow(snap.boardId, r.boxId, docNow)).length;
         return <div className="wz-plan-count" data-plan-count="">{(rows.length === 1 ? t('planFootCountOne') : t('planFootCount')).replace('{n}', String(have)).replace('{total}', String(rows.length))}</div>;
       })()}
@@ -314,15 +325,15 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
           <button type="button" onClick={() => { undo.run(); setUndo(null); }}>{t('graftUndo')}</button>
         </div>
       )}
-      <PresetsMenu t={t} disabled={!canAdd} onPick={fill} {...(PLANS_GATE ? { openNonce: presetsAsk, onSections: () => setSectionsOpen(true), sectionsDisabled: !hasSections } : {})} />
-      <div className="wz-back-plan-add" data-plan-add-wrap={PLANS_GATE ? 'basics' : undefined}>
-        {PLANS_GATE && <span className="wz-back-plan-plus" aria-hidden="true">+</span>}
+      <PresetsMenu t={t} disabled={!canAdd} onPick={fill} {...(plans ? { openNonce: presetsAsk, onSections: () => setSectionsOpen(true), sectionsDisabled: !hasSections } : {})} />
+      <div className="wz-back-plan-add" data-plan-add-wrap={plans ? 'basics' : undefined}>
+        {plans && <span className="wz-back-plan-plus" aria-hidden="true">+</span>}
         <input ref={addRef} type="text" className="wz-back-plan-input" data-plan-add="" value={adding} disabled={!canAdd}
-          placeholder={PLANS_GATE ? t('planAddHint') : t('reorgPlanAdd')} aria-label={t('reorgPlanAdd')}
+          placeholder={plans ? t('planAddHint') : t('reorgPlanAdd')} aria-label={t('reorgPlanAdd')}
           onChange={(e) => setAdding(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } }} />
       </div>
-      {PLANS_GATE && sectionsOpen && <PlanFromSections pageId={pageId} onMake={makeFromSections} onClose={() => setSectionsOpen(false)} />}
+      {plans && sectionsOpen && <PlanFromSections pageId={pageId} onMake={makeFromSections} onClose={() => setSectionsOpen(false)} />}
     </div>
   );
 }

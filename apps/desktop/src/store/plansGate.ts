@@ -1,6 +1,6 @@
 // THE PLANS GATE (VISUAL-B, Dec 7; Fable, Dec 7, 1:49 am: "the Plan's basics behind ?plans=1, made like ?intake=1"). The shape of intakeGate.ts: opening the app ONCE with ?plans=1 turns the Plan's
 // basics on for THIS DEVICE (kept in this browser's localStorage; nothing is saved on the account), ?plans=0 turns them off. Off, the app is exactly as it was. Read once at load.
-// Machina's Plan tab alone reads it (reorg/backMenu/BackPlan.tsx): the other themes have no Back menu.
+// The Plan tab reads it (reorg/backMenu/BackPlan.tsx) with the theme: Arbor and Flux draw that tab too, and for them the Plan is as it was, switch on or off (Fable, Dec 7, 3:53 am).
 const KEY = 'wrizo-plans';
 
 function read(): boolean {

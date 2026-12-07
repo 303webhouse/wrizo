@@ -14,6 +14,7 @@ import { docOfPage } from './planPart';
 //   - a Section that already has a row (a live card of the board whose own record names it) gets no second one, so the act twice in a row makes nothing the second time;
 //   - on a Plan that has rows, the new rows go after them;
 //   - the act returns what it made, so ONE Undo takes back exactly those cards and those records and nothing else. Sections are never changed, moved or renamed.
+//   - UNDO NEVER PURGES HER WORDS (Fable, Dec 7, 3:53 am): a made card still exactly as it was made is taken back whole (stamped deleted, then purged); a card she has changed since (its name, or anything on it) goes to the Trash as any removed card does.
 
 export interface SectionLine { id: string; name: string; words: number; color: Part['color']; hex: Part['hex']; hasRow: boolean }
 
@@ -34,7 +35,8 @@ export function sectionsForPlan(pageId: string): SectionLine[] {
   return partsOfDoc(docId).map((p) => ({ id: p.id, name: p.name, words: p.words, color: p.color, hex: p.hex, hasRow: liveRecordFor(board ? boardId : null, p.id, live) }));
 }
 
-export interface PlanMade { boardId: string; cardIds: string[]; linkIds: string[] }
+/** What one act made: the cards (with how each was stored, so Undo can tell one she has since changed) and the records. */
+export interface PlanMade { boardId: string; cardIds: string[]; linkIds: string[]; asMade: Record<string, string> }
 
 /** Make the rows. Returns what it made (null when there is nothing to make: no Sections of her own, or every Section already has its row), for the one Undo. */
 export function makePlanFromSections(pageId: string): PlanMade | null {
@@ -53,18 +55,24 @@ export function makePlanFromSections(pageId: string): PlanMade | null {
   }
   if (!made.length) return null;
   saveBoardBoxes(board.id, boxes);
+  const stored = new Map(liveBoxes(getJournalEntry(board.id)?.boxes).map((b) => [b.id, JSON.stringify(b)]));
+  const asMade: Record<string, string> = {};
+  for (const m of made) asMade[m.cardId] = stored.get(m.cardId) ?? '';
   const linkIds: string[] = [];
   for (const m of made) {
     const rec = addPageLink(board.id, { aBoxId: m.cardId, bEntryId: m.sectionId });
     if (rec) linkIds.push(rec.id);
   }
-  return { boardId: board.id, cardIds: made.map((m) => m.cardId), linkIds };
+  return { boardId: board.id, cardIds: made.map((m) => m.cardId), linkIds, asMade };
 }
 
-/** Take back exactly what the act made: its records, then its cards (stamped deleted, then purged, so they are not left in the Trash for a row she never kept). */
+/** Take back exactly what the act made: its records, then its cards. A card still exactly as made is stamped deleted and purged (a row she never kept does not wait in the Trash); a card she has changed since goes to the Trash, stamped deleted and kept. */
 export function undoPlanFromSections(made: PlanMade): void {
   for (const id of made.linkIds) removePageLink(id);
-  if (!getJournalEntry(made.boardId)) return;
+  const board = getJournalEntry(made.boardId);
+  if (!board) return;
+  const now = new Map(liveBoxes(board.boxes).map((b) => [b.id, JSON.stringify(b)]));
+  const unchanged = new Set(made.cardIds.filter((id) => !!made.asMade[id] && now.get(id) === made.asMade[id]));
   const gone = stashDeletedBoxes(made.boardId, made.cardIds);
-  for (const id of gone) purgeDeletedBox(made.boardId, id);
+  for (const id of gone) if (unchanged.has(id)) purgeDeletedBox(made.boardId, id);
 }

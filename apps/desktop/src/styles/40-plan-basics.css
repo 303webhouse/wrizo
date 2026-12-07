@@ -18,14 +18,15 @@
 [data-theme='machina'] .wz-back-plan-plus{ flex:none; width:14px; text-align:center; font-family:var(--font-ui); font-size:14px; line-height:1; color:var(--text-mid); }
 
 /* S4 - two quiet marks: the row with no Section, and the one line at the foot */
-[data-theme='machina'] .wz-back-plan-doorslot{ display:inline-flex; flex:none; align-items:center; gap:6px; }
-[data-theme='machina'] .wz-back-plan-nosec{ display:none; flex:none; font-family:var(--font-ui); font-size:10px; letter-spacing:.04em; color:var(--text-low); white-space:nowrap; }   /* a pointer-less screen draws every door always (28-menus-clean.css), which already says it: no tag, no wider row */
-/* with a pointer the tag and the door share ONE place: the tag at rest, the door when the row is hovered or focused (the door's own width, so the row grows by nothing) */
+/* the row's width (Fable, Dec 7): at rest the name has the row, and the tick or the quiet "no Section" stands at its right edge (B4); the doors - the Section door, the remove, the three dots - lie OVER the row's right end on hover or focus */
+[data-theme='machina'] .wz-back-plan[data-plan-basics] .wz-plan-edge{ flex:none; display:inline-flex; align-items:center; }
+[data-theme='machina'] .wz-back-plan[data-plan-basics] .wz-plan-doors{ flex:none; display:inline-flex; align-items:center; gap:4px; }
+[data-theme='machina'] .wz-back-plan-nosec{ display:none; flex:none; font-family:var(--font-ui); font-size:10px; letter-spacing:.04em; color:var(--text-low); white-space:nowrap; }   /* a pointer-less screen draws every door in the row always (28-menus-clean.css), which already says it: no tag there */
 @media (hover:hover){
-  [data-theme='machina'] .wz-back-plan-doorslot{ display:inline-grid; justify-items:end; }
+  [data-theme='machina'] .wz-back-plan[data-plan-basics] .wz-back-plan-row{ position:relative; }
+  [data-theme='machina'] .wz-back-plan[data-plan-basics] .wz-plan-doors{ position:absolute; right:0; top:0; bottom:0; padding-left:18px; pointer-events:none; }
+  [data-theme='machina'] .wz-back-plan[data-plan-basics] .wz-back-plan-row:hover .wz-plan-doors, [data-theme='machina'] .wz-back-plan[data-plan-basics] .wz-back-plan-row:focus-within .wz-plan-doors{ pointer-events:auto; background:linear-gradient(to right, transparent, var(--desk-ground) 18px); }
   [data-theme='machina'] .wz-back-plan-nosec{ display:inline; }
-  [data-theme='machina'] .wz-back-plan-doorslot > *{ grid-area:1 / 1; }
-  [data-theme='machina'] .wz-back-plan-row:hover .wz-back-plan-nosec, [data-theme='machina'] .wz-back-plan-row:focus-within .wz-back-plan-nosec{ visibility:hidden; }
 }
 [data-theme='machina'] .wz-plan-count{ margin-top:8px; font-family:var(--font-ui); font-size:11px; color:var(--text-low); }
 

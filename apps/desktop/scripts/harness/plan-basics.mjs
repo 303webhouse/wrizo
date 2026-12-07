@@ -19,6 +19,8 @@
 //      S3e from the empty Plan it births the board and makes the four rows; ONE Undo line takes back exactly those rows and records and nothing else, and the empty Plan returns
 //      S3f a Page with no Sections of its own: the button is not offered (disabled, with the reason) and nothing happens when it is pressed
 //      S3g nothing new is stored: the keys of the cards and of the link records this act makes are the keys the typed row and the Sections door already make
+//      S3h Undo never purges her words: a made row she has changed since (renamed) goes to the Trash (stamped deleted, kept); the rows still as made are purged
+// ONLY  M1 Arbor and Flux draw this Plan tab too: with the switch ON the Plan is as it was there (their quiet line, no doors, no "+", no tag, no foot line, no Sections entry); the theme worn is read back
 // SAVE V1  the Plan's basics change no saved key on a page, a Section or a board beyond cards and the board's link records
 // SPEED L1 law L: window.wrizoPlanRenders is the same number before and after she types 33 keys into the page, with the switch on (the number is in the line)
 //
@@ -77,12 +79,13 @@ async function seed(app) {
 }
 
 // the Page open in Machina, the Back menu's Plan tab showing; `plans` is the switch asked at load ('1', '0', or null for no ask: the device's own memory)
-async function openPlan(app, id, { plans = null } = {}) {
+// `theme` is the theme worn (machina by default); Arbor's and Flux's redesigns are asked for as they come by default (no ?arbor2=0 for Arbor, no ?flux3=0 for Flux)
+async function openPlan(app, id, { plans = null, theme = 'machina' } = {}) {
   await app.waitFor('!!window.wrizoTheme', { label: 'the theme seam', timeout: 20000 });
-  await app.evalJs("window.wrizoTheme.set('machina')");
+  await app.evalJs(`window.wrizoTheme.set('${theme}')`);
   await app.evalJs(`localStorage.setItem('wrizo-mode-page-${id}', 'drafting')`);
   await app.evalJs("window.wrizoFlushNow && window.wrizoFlushNow()");
-  await app.evalJs(`history.replaceState(null, '', '/?reorg=1&arbor2=0&flux3=0${plans === null ? '' : `&plans=${plans}`}#/page/${id}')`);
+  await app.evalJs(`history.replaceState(null, '', '/?reorg=1${theme === 'plateau' ? '' : '&arbor2=0'}${theme === 'flux' ? '' : '&flux3=0'}${plans === null ? '' : `&plans=${plans}`}#/page/${id}')`);
   await app.reload();
   await app.waitFor("!!document.querySelector('.forward-only-editor') && !!document.querySelector('.wz-tutor-grip')", { label: 'the page', timeout: 20000 }).catch(() => {});
   await sleep(900);
@@ -238,6 +241,36 @@ await withHarness(async (app) => {
   const loDlg = await app.evalJs("!!document.querySelector('[data-plan-sections]')");
   const loPage = await app.evalJs(ENTRY('pb-loose'));
   ok('S3f: a Page with no Sections of its own - "From My Sections" is not offered (disabled, with the reason "This Page has no Sections yet."), a press opens nothing and births no board', !!lo && lo.disabled === true && lo.title === W.none && !loDlg && !loPage.planBoardId && !!loPress, J({ lo, loPress, loDlg }));
+
+  // ---------------------------------------------------------------- S3h: Undo never purges her words (the third Section's Page, an empty Plan)
+  const p3 = parts[2];
+  await openPlan(app, p3, { plans: '1' });
+  await press(app, '[data-plan-empty-sections]');
+  await press(app, '[data-plan-sections-make]');
+  await sleep(500);
+  const bm = await planOf(app, p3);
+  const madeIds = liveCards(bm).map((c) => c.id);
+  const rowTwo = await app.evalJs("(() => { const r = document.querySelectorAll('[data-back-plan] > .wz-back-plan-list > [data-plan-row]')[1]; return r ? r.dataset.planRow : null; })()");
+  await app.evalJs(`(() => { const i = document.querySelector('[data-plan-row="' + ${J(rowTwo)} + '"] [data-plan-name]'); if (!i) return false; i.focus(); i.setSelectionRange(i.value.length, i.value.length); return true; })()`);
+  await app.typeKeys(' mine'); await app.key('Enter'); await sleep(500);
+  const renamed = (await app.evalJs(ENTRY((await app.evalJs(ENTRY(p3))).planBoardId))).boxes.find((b) => b.id === rowTwo);
+  await press(app, '[data-graft-undo] button');
+  await sleep(500);
+  const bu = await planOf(app, p3);
+  const byId = Object.fromEntries(((bu && bu.boxes) || []).map((b) => [b.id, b]));
+  const keptRow = byId[rowTwo];
+  const others = madeIds.filter((id) => id !== rowTwo).map((id) => byId[id]);
+  ok('S3h: Undo takes back the made rows still as made (stamped deleted and purged) and sends the one she renamed to the Trash (stamped deleted, kept, her words in it)',
+    madeIds.length === 4 && !!renamed && /mine$/.test(renamed.text) && !!keptRow && !!keptRow.deletedAt && !keptRow.purgedAt && /mine$/.test(keptRow.text) && others.length === 3 && others.every((b) => !!b && !!b.purgedAt) && liveCards(bu).length === 0 && liveLinks(bu).length === 0,
+    J({ madeIds: madeIds.length, renamed: renamed && renamed.text, kept: keptRow && { text: keptRow.text, deletedAt: !!keptRow.deletedAt, purgedAt: !!keptRow.purgedAt }, others: others.map((b) => b && { purged: !!b.purgedAt, deleted: !!b.deletedAt }) }));
+
+  // ---------------------------------------------------------------- M1: Arbor and Flux read the Plan as it was, switch on
+  for (const theme of ['plateau', 'flux']) {
+    await openPlan(app, p3, { plans: '1', theme });
+    const m = await app.evalJs(`(() => ({ worn: document.documentElement.getAttribute('data-theme'), plan: !!document.querySelector('[data-back-plan]'), mark: document.querySelector('[data-back-plan]')?.hasAttribute('data-plan-basics'), basics: !!document.querySelector('[data-plan-empty-basics], [data-plan-empty-type], [data-plan-empty-sections], [data-plan-from-sections], [data-plan-count], [data-plan-nosec], .wz-back-plan-plus, .wz-plan-edge, .wz-plan-doors'), quiet: !!document.querySelector('.wz-back-quiet[data-back-plan-empty]'), ph: document.querySelector('[data-plan-add]')?.getAttribute('placeholder'), key: localStorage.getItem('wrizo-plans') }))()`);
+    ok(`M1 [${theme}]: switch ON in ${theme} (worn read back: ${m.worn}) - the Plan tab is there and none of the basics is drawn: its quiet line, no doors, no "+", no tag, no foot line, today's field words`,
+      m.worn === theme && m.plan === true && !m.mark && !m.basics && m.quiet === true && m.ph === W.oldHint && m.key === '1', J(m));
+  }
 
   // ---------------------------------------------------------------- law L, switch on
   await openPlan(app, p1, { plans: null });
