@@ -6,7 +6,8 @@ import { sectionsForPlan, type SectionLine } from './planSections';
 // A PLAN FROM MY SECTIONS (the Plan's basics, slice S3; mockup B9): her Sections on the left in their own order with their words, the rows they will make on the right, "Make the Plan" and Cancel.
 // It is only a view over planSections.ts: the Sections are read when it opens and nothing is written until "Make the Plan". Reached from the empty Plan and from the foot of the Presets list.
 
-const bar = (s: SectionLine): CSSProperties => ({ background: s.hex ?? (s.color ? `var(--reorg-tag-${s.color}-fill)` : 'var(--ink-border-strong)') });
+// the slot's EDGE colour: slot a's fill is transparent (its tag is an outline), so its edge is what shows
+const bar = (s: SectionLine): CSSProperties => ({ background: s.hex ?? (s.color ? `var(--reorg-tag-${s.color}-edge)` : 'var(--ink-border-strong)') });
 const SectionGlyph = () => (
   <svg className="wz-pfs-glyph" viewBox="0 0 12 14" width="12" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.1">
     <rect x="1" y="1" width="10" height="12" /><path d="M3.5 4.5h5M3.5 7h5M3.5 9.5h5" />
