@@ -254,20 +254,22 @@ await withHarness(async (app) => {
   await app.evalJs(`(() => { const i = document.querySelector('[data-plan-row="' + ${J(rowTwo)} + '"] [data-plan-name]'); if (!i) return false; i.focus(); i.setSelectionRange(i.value.length, i.value.length); return true; })()`);
   await app.typeKeys(' mine'); await app.key('Enter'); await sleep(500);
   const renamed = (await app.evalJs(ENTRY((await app.evalJs(ENTRY(p3))).planBoardId))).boxes.find((b) => b.id === rowTwo);
-  await press(app, '[data-graft-undo] button');
+  const barBefore = await app.evalJs("document.querySelector('[data-graft-undo] span')?.textContent || null");
+  const undoPress = await press(app, '[data-graft-undo] button');
   await sleep(500);
+  const barAfter = await app.evalJs("!!document.querySelector('[data-graft-undo]')");
   const bu = await planOf(app, p3);
   const byId = Object.fromEntries(((bu && bu.boxes) || []).map((b) => [b.id, b]));
   const keptRow = byId[rowTwo];
   const others = madeIds.filter((id) => id !== rowTwo).map((id) => byId[id]);
   ok('S3h: Undo takes back the made rows still as made (stamped deleted and purged) and sends the one she renamed to the Trash (stamped deleted, kept, her words in it)',
     madeIds.length === 4 && !!renamed && /mine$/.test(renamed.text) && !!keptRow && !!keptRow.deletedAt && !keptRow.purgedAt && /mine$/.test(keptRow.text) && others.length === 3 && others.every((b) => !!b && !!b.purgedAt) && liveCards(bu).length === 0 && liveLinks(bu).length === 0,
-    J({ madeIds: madeIds.length, renamed: renamed && renamed.text, kept: keptRow && { text: keptRow.text, deletedAt: !!keptRow.deletedAt, purgedAt: !!keptRow.purgedAt }, others: others.map((b) => b && { purged: !!b.purgedAt, deleted: !!b.deletedAt }) }));
+    J({ barBefore, undoPress, barAfter, madeIds: madeIds.length, renamed: renamed && renamed.text, kept: keptRow && { text: keptRow.text, deletedAt: !!keptRow.deletedAt, purgedAt: !!keptRow.purgedAt }, others: others.map((b) => b && { purged: !!b.purgedAt, deleted: !!b.deletedAt }) }));
 
   // ---------------------------------------------------------------- M1: Arbor and Flux read the Plan as it was, switch on
   for (const theme of ['plateau', 'flux']) {
     await openPlan(app, p3, { plans: '1', theme });
-    const m = await app.evalJs(`(() => ({ worn: document.documentElement.getAttribute('data-theme'), plan: !!document.querySelector('[data-back-plan]'), mark: document.querySelector('[data-back-plan]')?.hasAttribute('data-plan-basics'), basics: !!document.querySelector('[data-plan-empty-basics], [data-plan-empty-type], [data-plan-empty-sections], [data-plan-from-sections], [data-plan-count], [data-plan-nosec], .wz-back-plan-plus, .wz-plan-edge, .wz-plan-doors'), quiet: !!document.querySelector('.wz-back-quiet[data-back-plan-empty]'), ph: document.querySelector('[data-plan-add]')?.getAttribute('placeholder'), key: localStorage.getItem('wrizo-plans') }))()`);
+    const m = await app.evalJs(`(() => ({ worn: document.documentElement.getAttribute('data-theme'), plan: !!document.querySelector('[data-back-plan]'), mark: document.querySelector('[data-back-plan]')?.hasAttribute('data-plan-basics'), basics: !!document.querySelector('[data-plan-empty-basics], [data-plan-empty-type], [data-plan-empty-sections], [data-plan-from-sections], [data-plan-count], [data-plan-nosec], .wz-back-plan-plus, .wz-plan-edge, .wz-plan-doors'), quiet: !!document.querySelector('[data-back-plan-empty]'), ph: document.querySelector('[data-plan-add]')?.getAttribute('placeholder'), key: localStorage.getItem('wrizo-plans') }))()`);
     ok(`M1 [${theme}]: switch ON in ${theme} (worn read back: ${m.worn}) - the Plan tab is there and none of the basics is drawn: its quiet line, no doors, no "+", no tag, no foot line, today's field words`,
       m.worn === theme && m.plan === true && !m.mark && !m.basics && m.quiet === true && m.ph === W.oldHint && m.key === '1', J(m));
   }
