@@ -5,6 +5,7 @@
 //   A4 Back puts the doors back: the front without `behind`, its Sign in door pressable again, no panel
 //   A5 Esc closes the panel like Back (spec draft 4 §1; Fable Nov 18, 6:05 pm): on sign-in it returns to the doors (the front without `behind`); M3 (mutant) the key swallowed before the handler (asserted landed) leaves the panel up
 //   A6 a SHORT window (1366x560) on the redesign, create-account face with the 18+ error showing (the Wrizors' v6/v7 pass; Fable Nov 18, 8:15 pm): the panel's foot is 24 px above the window's foot, the button and the back sit inside the panel and the window, and the button does not move when the fields scroll; M4 (mutant) the cap taken away (asserted LANDED): A6's read goes red
+//   D3 (POLISH, Dec 6): the box sits in the middle of the window, so A6-B's short window is 1366x420 (at 560 the create-account face fits and nothing scrolls).
 //   M1 (mutant) the veil taken away (asserted LANDED): A2's read goes red
 //   M2 (mutant) the front door sent away as main sent it before the pop-out (class gone; asserted LANDED): A1's read goes red
 import { withHarness } from '../runtime-verify.mjs';
@@ -81,12 +82,16 @@ await withHarness(async (app) => {
   const A6 = (g) => !!g && g.bottom <= g.winH - 24 + 0.5 && g.inPanel && g.btnBottom <= g.winH && g.err && g.errBottom <= g.btnTop + 0.5 && !g.panelScrolls;
   const BTNY = `(() => Math.round(document.querySelector('.wz-popout button[type=submit]').getBoundingClientRect().top * 10) / 10)()`;
   await open(); await press(app, '.wz-popout-switch'); await sleep(500);
-  await app.emulateDpr(1, 1366, 560); await sleep(800);
+  // PARKED 2026-12-06 (POLISH, D3: the account box sits in the middle of the window now; at 560 high the create-account face (467 px) fits, so the window short enough to make it scroll inside is 420). As it stood, verbatim; live successor below:
+  // await app.emulateDpr(1, 1366, 560); await sleep(800);
+  await app.emulateDpr(1, 1366, 420); await sleep(800);
   await app.evalJs("document.querySelector('.wz-popout button[type=submit]').click(); true"); await sleep(700);
   const sh = await app.evalJs(SHORT);
   await app.evalJs("(() => { const p = document.querySelector('.wz-popout'); const sc = p.querySelector('.wz-popout-scroll'); sc.scrollTop = 0; p.scrollTop = 0; return true; })()"); await sleep(150); const y0 = await app.evalJs(BTNY);
   await app.evalJs("(() => { const p = document.querySelector('.wz-popout'); const sc = p.querySelector('.wz-popout-scroll'); sc.scrollTop = 1e6; p.scrollTop = 1e6; return true; })()"); await sleep(150); const y1 = await app.evalJs(BTNY);
-  ok(`A6 at 1366x560 the create-account face with the error: foot ${sh && sh.bottom} against ${sh && sh.winH} - 24, the button row inside the panel and the window, the button at ${y0} then ${y1} when the fields scroll`, A6(sh) && Math.abs(y0 - y1) <= 0.5 && sh.scrolls === true, J(sh));
+  // PARKED 2026-12-06 (POLISH, D3: the account box sits in the middle of the window now; at 560 high the create-account face (467 px) fits, so the window short enough to make it scroll inside is 420). As it stood, verbatim; live successor below:
+  // ok(`A6 at 1366x560 the create-account face with the error: foot ${sh && sh.bottom} against ${sh && sh.winH} - 24, the button row inside the panel and the window, the button at ${y0} then ${y1} when the fields scroll`, A6(sh) && Math.abs(y0 - y1) <= 0.5 && sh.scrolls === true, J(sh));
+  ok(`A6-B at 1366x420 the create-account face with the error: foot ${sh && sh.bottom} against ${sh && sh.winH} - 24, the button row inside the panel and the window, the button at ${y0} then ${y1} when the fields scroll`, A6(sh) && Math.abs(y0 - y1) <= 0.5 && sh.scrolls === true, J(sh));
   await app.evalJs("(() => { const s = document.createElement('style'); s.id = 'mut-cap'; s.textContent = '.wz-arrival .wz-screen.wz-popout{ max-height:none !important; }'; document.head.appendChild(s); return true; })()"); await sleep(400);
   const m4 = await app.evalJs(SHORT);
   ok(`M4 (mutant): the cap taken away (LANDED: foot ${m4 && m4.bottom} in a ${m4 && m4.winH} window) - A6's read goes RED`, !!m4 && m4.bottom > m4.winH - 24 && !A6(m4), J(m4));

@@ -330,6 +330,10 @@ export const CANONICAL_CHROME = {
   chooserMore: 'More themes open as you keep going.',
   // PARKED (FIX, Dec 5; Nick: Flux opens at 1,500 words):  chooserFluxAt: 'At 1,000 words',
   chooserFluxAt: 'At 1,500 words',
+  // THE FIVE THEME TILES (components/ThemeTiles.tsx; the Wrizors' final page, Dec 6; Nick's notes to 2:43 am): the tag on Machina's tile, and what Nomad and Fugue ask
+  tileUnlocked: 'Just unlocked',
+  tileNomadAt: 'At 5,000 words',
+  tileFugueAt: 'At 20,000 words',
   // the bar under the first page while the 100-word gate holds (components/FirstRunGate.tsx); {n} is the target
   gateInstruction: 'Write {n} words to open the menus',
   // THE INTAKE'S 100-WORD SCREEN (pages/Intake.tsx; Nick's words, Dec 5): the same in every theme; {n} is her count
