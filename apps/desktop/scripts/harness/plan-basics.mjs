@@ -110,7 +110,7 @@ const typeRow = async (app, text) => {
   await app.key('Enter'); await sleep(500);
 };
 const planOf = async (app, pageId) => { const p = await app.evalJs(ENTRY(pageId)); return p && p.planBoardId ? await app.evalJs(ENTRY(p.planBoardId)) : null; };
-const liveCards = (b) => ((b && b.boxes) || []).filter((x) => x.kind === 'text' && !x.deletedAt);
+const liveCards = (b) => ((b && b.boxes) || []).filter((x) => x.kind === 'text' && !x.deletedAt && !x.purgedAt);   // a card taken back by Undo is a purge marker (no text, purgedAt), not a live card
 const liveLinks = (b) => ((b && b.pageLinks) || []).filter((l) => !l.deletedAt);
 const keysOf = (o) => Object.keys(o || {}).sort().join(',');
 const rowsNow = (app) => app.evalJs(ROWS);
