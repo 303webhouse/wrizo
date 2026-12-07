@@ -19,10 +19,11 @@
 
 /* S4 - two quiet marks: the row with no Section, and the one line at the foot */
 [data-theme='machina'] .wz-back-plan-doorslot{ display:inline-flex; flex:none; align-items:center; gap:6px; }
-[data-theme='machina'] .wz-back-plan-nosec{ flex:none; font-family:var(--font-ui); font-size:10px; letter-spacing:.04em; color:var(--text-low); white-space:nowrap; }
+[data-theme='machina'] .wz-back-plan-nosec{ display:none; flex:none; font-family:var(--font-ui); font-size:10px; letter-spacing:.04em; color:var(--text-low); white-space:nowrap; }   /* a pointer-less screen draws every door always (28-menus-clean.css), which already says it: no tag, no wider row */
 /* with a pointer the tag and the door share ONE place: the tag at rest, the door when the row is hovered or focused (the door's own width, so the row grows by nothing) */
 @media (hover:hover){
   [data-theme='machina'] .wz-back-plan-doorslot{ display:inline-grid; justify-items:end; }
+  [data-theme='machina'] .wz-back-plan-nosec{ display:inline; }
   [data-theme='machina'] .wz-back-plan-doorslot > *{ grid-area:1 / 1; }
   [data-theme='machina'] .wz-back-plan-row:hover .wz-back-plan-nosec, [data-theme='machina'] .wz-back-plan-row:focus-within .wz-back-plan-nosec{ visibility:hidden; }
 }

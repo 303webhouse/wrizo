@@ -44,12 +44,13 @@ async function ids(app) { return app.evalJs("(() => { const p = window.wrizoPart
 async function open(app, id) {
   await app.waitFor('!!window.wrizoTheme', { label: 'the theme seam', timeout: 20000 }).catch(() => {});
   await app.evalJs(`window.wrizoTheme.set('machina'); localStorage.setItem('wrizo-mode-page-${id}', 'drafting'); history.replaceState(null, '', '/?reorg=1&arbor2=0&flux3=0&plans=1#/page/${id}'); null`);
-  await app.emulateMedia([{ name: 'hover', value: 'hover' }, { name: 'pointer', value: 'fine' }]);   // a desktop with a mouse: the rows' doors wake on hover as they do for her, not the pointer-less show-all
   await app.reload();
   try { await app.waitFor("!!document.querySelector('.forward-only-editor') && !!document.querySelector('.wz-tutor-grip')", { label: 'the page', timeout: 20000 }); } catch { /* the frame shows what is there */ }
   await sleep(900);
   if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await app.evalJs("document.querySelector('.wz-tutor-grip')?.click(); null"); await sleep(700); }
   await app.evalJs("document.getElementById('wz-tutor-tab-plan')?.click(); null"); await sleep(700);
+  // a desktop with a mouse: headless Chrome reports (hover:none), so the stylesheet's own (hover:hover) rules are laid down unconditionally - the rows' doors then wake on hover as they do for her, not the pointer-less show-all
+  await app.evalJs(`(() => { for (const sh of [...document.styleSheets]) { let rules; try { rules = [...sh.cssRules]; } catch { continue; } for (const r of rules) { if (r.type === CSSRule.MEDIA_RULE && /hover:\\s*hover/.test(r.conditionText) && !/pointer|min-width|max-width/.test(r.conditionText)) for (const inner of [...r.cssRules]) { try { sh.insertRule(inner.cssText, sh.cssRules.length); } catch { /* a rule the sheet will not take */ } } } } return null; })()`); await sleep(300);
   await app.evalJs("(() => { document.querySelectorAll('*').forEach((e) => { if (e.scrollTop > 0 && !e.closest('.wz-tutor-panel')) e.scrollTop = 0; }); return null; })()"); await sleep(300);
 }
 const press = async (app, sel) => {
