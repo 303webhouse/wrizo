@@ -89,7 +89,7 @@ function grainFrames(ctx: CanvasRenderingContext2D, w: number, h: number): Image
 
 /** The drawing is a portion of the screen, the room round it (Nick, Dec 1): 75% of the window's height (810 x 648 at 1536 x 864), never wider than the window. At the shared splash size its 17-unit tags would be about 8 px at 1366 x 768, so Flux takes this much (the sheet's guard 2: no word under 10 px, held by the labels' own floor). */
 // D1: the share of the WINDOW (not the drawing) each door is raised, and moved toward its own edge (Nick, Dec 6: 5 to 10% each way; 8% for the first frames), and the gap between the pair at rest
-export const DOOR_UP = 0.08, DOOR_OUT = 0.08, DOOR_GAP = 72;
+export const DOOR_UP = 0.08, DOOR_OUT = 0.08, DOOR_GAP = 72, DOOR_EDGE = 8;
 export function fluxBoxFor(vw: number, vh: number) {
   const s = Math.min(vw / 1350, (vh * 0.75) / 1080), width = 1350 * s, height = 1080 * s;
   return { width, height, inkW: width, inkH: height };
@@ -311,7 +311,9 @@ export function FluxFive({ mode, width, height, authed = null, ready = false, on
     if (live) fn?.();
   };
   const cmdStyle = { fontFamily: FX_LABEL, fontWeight: 600, fontSize: 'max(26px, calc(12.05px / var(--f5s)))', letterSpacing: '.12em' };
-  const k5 = width / 1350, up = (DOOR_UP * win.h) / k5, out = (DOOR_OUT * win.w) / k5;   // the window's share, in the drawing's units
+  const k5 = width / 1350, up = (DOOR_UP * win.h) / k5;
+  const room = (win.w / 2 - DOOR_EDGE) / k5 - DOOR_GAP / 2 - Math.max(reach.start, reach.right);   // in a narrow window the move outward gives way first, so the longer word still ends DOOR_EDGE px inside the window (Fable, Dec 6, 7:43 pm)
+  const out = Math.max(0, Math.min((DOOR_OUT * win.w) / k5, room));   // the window's share, in the drawing's units
   const dy = 1032 - up, xs = 675 - DOOR_GAP / 2 - reach.start - out, xr = 675 + DOOR_GAP / 2 + out;
   const door = (id: 'login' | 'resume' | 'compose', box: readonly [number, number, number, number], cmd: readonly [number, number], label: string, fn?: () => void) => (
     <g key={id} data-flux-door={id} data-wait={live ? undefined : ''} role={mode === 'door' ? 'button' : undefined} tabIndex={mode === 'door' ? (live ? 0 : -1) : undefined} aria-label={mode === 'door' ? label : undefined}
