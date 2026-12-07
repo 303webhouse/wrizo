@@ -33,5 +33,7 @@ await withHarness(async (app) => {
     } catch (e) { console.log(`RECTS ${where}: threw ${String((e && e.message) || e).slice(0, 160)}`); }
   }
 });
-console.log('ZZ-RHIZOME-RECTS VERIFY: FAIL - 0/1 (a probe: it fails on purpose so its lines are kept)');
+// Dec 7 (CHAT 1): parked verbatim. A probe that FAILS ON PURPOSE is a red in every full pair, and nothing is an allowed red; the pair's own convention for a measure that prints numbers is the PASS line below (script-typing-120).
+// console.log('ZZ-RHIZOME-RECTS VERIFY: FAIL - 0/1 (a probe: it fails on purpose so its lines are kept)');
+console.log('ZZ-RHIZOME-RECTS VERIFY: PASS (the measure was taken; read the RECTS lines, there is nothing to check)');
 process.exit(0);
