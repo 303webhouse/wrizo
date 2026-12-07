@@ -20,6 +20,7 @@ import { useEffect, useLayoutEffect, useReducer, useRef, useState, type CSSPrope
 import { LOGO_STROKES, LOGO_WRITE_S } from './logoWrite';
 import { distractionFreeMarked } from '../store/ambianceDial';
 import { useDeskLexicon } from '../store/deskLexicon';
+import { INTAKE_GATE } from '../store/intakeGate';
 
 const CW = 3374, CH = 2699;
 export const TOP_LOGO = { x: 543, y: 534, w: 540, h: 240 };          // 1366: the logo box at (470, 232), 100.5 x 44.7
@@ -210,7 +211,8 @@ function Doors({ mode, now, authed, ready, landing, onWrite, onLogin, onCreate, 
         </button>
       ))}
       {/* §2: signed out only, under the second door; it opens the sign-in pop-out on its create-an-account face (nothing new for sign-up) */}
-      {authed === false && (
+      {/* Nick's ruling 8 (Dec 5, Fable Dec 6): with the intake on, the way to a new account is Start Writing, so the link is not drawn */}
+      {authed === false && !INTAKE_GATE && (
         <button type="button" className="arbor2-door-create" disabled={mode === 'splash' || !ready} tabIndex={mode === 'splash' ? -1 : undefined} onClick={onCreate}
           style={{ left: pct(DOORS[1].x + DOORS[1].w / 2, CW), top: pct(DOORS[1].y + DOORS[1].h, CH), ['--arbor2-door-i' as string]: '1' } as CSSProperties}>
           <span>{t('authDoorCreate')}</span>

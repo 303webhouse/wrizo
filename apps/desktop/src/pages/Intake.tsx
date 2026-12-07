@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
-import { DeskFrame } from '../components/DeskFrame';
+import { DeskFrame, useDeskFrameViewport } from '../components/DeskFrame';
 import { ModeStage } from '../components/ModeStage';
 import { ForwardOnlyEditor, type ForwardGate } from '../components/ForwardOnlyEditor';
 import { takeToWord, shortOfWord } from '../store/intakeHalt';
@@ -10,7 +11,9 @@ import { FIRST_RUN_WORD_TARGET } from './pageEditor/useFirstRunGate';
 import { wearTheme } from '../store/theme';
 import { clearIntake, readIntake, writeIntake, type IntakeRecord } from '../store/deviceWords';
 import { wordCount } from '../store/wordCount';
+import { ThemeTiles } from '../components/ThemeTiles';
 import { setFirstRunGateActive } from '../store/firstRunGateActive';
+import { setDeskFrameMounted } from '../store/deskFrameActive';
 import { useDeskLexicon } from '../store/deskLexicon';
 import type { WritingGoal } from '../store/writingGoal';
 
@@ -36,10 +39,17 @@ export function Intake() {
 function IntakeScreen({ kept, onFresh }: { kept: IntakeRecord | null; onFresh: () => void }) {
   const navigate = useNavigate();
   const { t } = useDeskLexicon();
+  const framed = useDeskFrameViewport();   // from 1100 px the Page stands in the desk frame; under it the frame is not drawn (15-boards-connected.css), so the Page stands in its own column (MOBILE-B's find, Dec 6)
   const [text, setText] = useState(kept?.text ?? '');
   const words = useMonotonicWordCount(text, true);
   const latest = useRef(text);
   latest.current = text;
+  useEffect(() => {   // under 1100 px the frame is not drawn, yet the rail's 64 px gutter would still be kept beside her column and push it right of the window's middle: the intake takes the same signal the frame gives (the rail does not mount, the gutter is given back) so the head lines, her column and the count stand on the window's middle
+    if (framed) return;
+    setDeskFrameMounted(true);
+    return () => setDeskFrameMounted(false);
+  }, [framed]);
+  const seed = useMemo(() => latest.current, [framed]);   // eslint-disable-line react-hooks/exhaustive-deps -- the editor remounts when the window crosses 1100 px: it reopens with her words, not with the kept ones
   const dropped = useRef(false);   // "Start fresh": what is on the screen is not to be kept again on the way out
   const keepNow = () => { if (!dropped.current && latest.current.trim()) writeIntake({ text: latest.current, theme: readIntake()?.theme ?? null }); };
   const surfaceRef = useRef<HTMLDivElement>(null);
@@ -48,7 +58,12 @@ function IntakeScreen({ kept, onFresh }: { kept: IntakeRecord | null; onFresh: (
   const fullRef = useRef(startsFull);
   const [full, setFull] = useState(startsFull);
   const [notice, setNotice] = useState(false);
+  const [tiles, setTiles] = useState(false);   // "Pick Your Theme ›" was pressed: the five tiles take the whole window (a layer over the stopped Page, which stays mounted behind it)
   const pickRef = useRef<HTMLButtonElement>(null);
+  const hostRef = useRef<HTMLDivElement>(null);
+  const layerRef = useRef<HTMLDivElement>(null);
+  // Arbor or Machina: the pick is kept on the intake's record (it is worn at the claim, deviceWords.ts), and the account box follows
+  const choose = (theme: 'plateau' | 'machina') => { if (!dropped.current && latest.current.trim()) writeIntake({ text: latest.current, theme }); navigate('/', { replace: true, state: { intakeAccount: true } }); };
   const gate = useMemo<ForwardGate>(() => ({
     noPaste: true,
     shut: () => fullRef.current,
@@ -69,6 +84,17 @@ function IntakeScreen({ kept, onFresh }: { kept: IntakeRecord | null; onFresh: (
     const id = window.setTimeout(() => pickRef.current?.focus(), BUTTON_AT_MS);
     return () => window.clearTimeout(id);
   }, [notice]);
+
+  // the tiles' step: the stopped Page behind the layer is out of the keyboard's and a screen reader's reach (inert), her words kept as they are; the first open tile takes the keyboard 700 ms after the row appears,
+  // so a key still held from her last word cannot press it
+  useEffect(() => {
+    if (!tiles) return undefined;
+    const host = hostRef.current;   // the layer is drawn into the document body (below), so the whole screen is what stands behind it
+    const behind = host ? [host] : [];
+    behind.forEach((c) => { c.setAttribute('inert', ''); c.setAttribute('aria-hidden', 'true'); });
+    const id = window.setTimeout(() => layerRef.current?.querySelector<HTMLButtonElement>('.wz-tile[data-open="true"]')?.focus(), 700);
+    return () => { window.clearTimeout(id); behind.forEach((c) => { c.removeAttribute('inert'); c.removeAttribute('aria-hidden'); }); };
+  }, [tiles]);
 
   // kept a moment after the last key; at once at the stop; and on the way out (Esc, the X, the tab closing)
   useEffect(() => {
@@ -100,26 +126,31 @@ function IntakeScreen({ kept, onFresh }: { kept: IntakeRecord | null; onFresh: (
     return () => window.removeEventListener('keydown', onKey, true);
   }, [navigate]);
 
+  const rhizome = <RhizomeField text={full ? text : shortOfWord(text, FIRST_RUN_WORD_TARGET)} seedKey="intake" paperRef={surfaceRef} goalOverride={GOAL} />;
+  const stage = (
+    <ModeStage mode="journal" words={words} surfaceRef={surfaceRef} framed>
+      {({ noteWrite, penColor }) => (
+        <ForwardOnlyEditor initialText={seed} mode="journal" autoFocus onChange={setText} onForward={noteWrite} placeholder="" ariaLabel="Page writing surface" penColor={penColor} gate={gate} />
+      )}
+    </ModeStage>
+  );
+
   return (
-    <div className="desk-frame-host wz-intake">
+    <div className="desk-frame-host wz-intake" ref={hostRef}>
       <div className="wz-intake-head">
         <p className="wz-intake-line">{t('intakeLine')}</p>
         <p className="wz-intake-sub">{t('intakeSub')}</p>
       </div>
       <button type="button" className="wz-intake-x" aria-label={t('partClose')} title={t('partClose')} onClick={() => navigate('/', { replace: true })}>×</button>
-      <DeskFrame pageKind="prose" rhizome={<RhizomeField text={full ? text : shortOfWord(text, FIRST_RUN_WORD_TARGET)} seedKey="intake" paperRef={surfaceRef} goalOverride={GOAL} />}>
-        <ModeStage mode="journal" words={words} surfaceRef={surfaceRef} framed>
-          {({ noteWrite, penColor }) => (
-            <ForwardOnlyEditor initialText={kept?.text ?? ''} mode="journal" autoFocus onChange={setText} onForward={noteWrite} placeholder="" ariaLabel="Page writing surface" penColor={penColor} gate={gate} />
-          )}
-        </ModeStage>
-      </DeskFrame>
-      {notice && (
+      {framed ? <DeskFrame pageKind="prose" rhizome={rhizome}>{stage}</DeskFrame> : <div className="wz-intake-narrow"><div className="desk-frame-rhizome-anchor">{rhizome}</div>{stage}</div>}
+      {/* in the document body: a fixed layer inside the desk frame was boxed by the frame (the first frames, 1366: the row at the foot of the window, not the whole window) */}
+      {notice && tiles && createPortal(<div className="wz-intake-tiles-layer" ref={layerRef}><ThemeTiles onPick={choose} justUnlocked="machina" /></div>, document.body)}
+      {notice && !tiles && (
         <div className="wz-intake-notice" role="status">
           <p className="wz-intake-notice-title">{t('intakeUnlocked')}</p>
           <p className="wz-intake-notice-line">{t('intakeKept')}</p>
-          {/* the five theme tiles go between this button and the account box when Nick has ruled the Wrizors' drawings; until then she keeps the theme this device has and the box comes at once */}
-          <button type="button" className="wz-intake-pick" ref={pickRef} onClick={() => { keepNow(); navigate('/', { replace: true, state: { intakeAccount: true } }); }}>{t('intakePick')}</button>
+          {/* the five theme tiles stand between this button and the account box (Nick's tiles, Dec 6: components/ThemeTiles.tsx, placed by this page) */}
+          <button type="button" className="wz-intake-pick" ref={pickRef} onClick={() => { keepNow(); setTiles(true); }}>{t('intakePick')}</button>
         </div>
       )}
       <div className="wz-intake-foot">
