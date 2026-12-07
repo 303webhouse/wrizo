@@ -256,6 +256,8 @@ await withHarness(async (app) => {
   const renamed = (await app.evalJs(ENTRY((await app.evalJs(ENTRY(p3))).planBoardId))).boxes.find((b) => b.id === rowTwo);
   const barBefore = await app.evalJs("document.querySelector('[data-graft-undo] span')?.textContent || null");
   const geo = await app.evalJs(`(() => { const r = (q) => { const e = document.querySelector(q); if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)]; }; return { panel: r('[data-back-plan]'), bar: r('[data-graft-undo]'), btn: r('[data-graft-undo] button'), list: r('.wz-back-plan-list'), active: document.activeElement ? document.activeElement.tagName + '.' + (document.activeElement.className || '') : null }; })()`);
+  // a real hand is over the menu while it works (the Back menu shuts when the pointer leaves it and focus is not inside): put the pointer on the bar first
+  if (geo && geo.bar) { await app.mouseMove(geo.bar[0] + 20, geo.bar[1] + 17); await sleep(600); }
   const undoPress = await press(app, '[data-graft-undo] button');
   await sleep(500);
   const barAfter = await app.evalJs("!!document.querySelector('[data-graft-undo]')");
