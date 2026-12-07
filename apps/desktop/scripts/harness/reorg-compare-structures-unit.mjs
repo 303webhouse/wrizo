@@ -70,7 +70,8 @@ function suite(src) {
     return { pass: noStore && pickOnlyUse && closeOnly, detail: J({ imp, noStore, pickOnlyUse, closeOnly }) };
   });
   t('MENU', () => {
-    const m = noComments(src.menu);
+    // L62: the Plan's basics (?plans=1) add ONE optional row after Compare ("From My Sections", `{onSections && (<li>...</li>)}`). It is set aside here: it is not drawn with the switch off, so Compare is still the last row of the list that menu draws. Any other <li> after Compare still fails.
+    const m = noComments(src.menu).replace(/\{onSections && \(\s*<li>[\s\S]*?<\/li>\s*\)\}/, '');
     const last = m.indexOf('data-plan-compare') > m.indexOf('STRUCTURE_NOTES[p.id]') && m.indexOf('data-plan-compare') < m.indexOf('</ul>') && !/<li/.test(m.slice(m.indexOf('data-plan-compare'), m.indexOf('</ul>')));
     const replaces = /open && comparing &&/.test(m) && /open && !comparing &&/.test(m);
     const viaPick = /onPick=\{\(p\) => \{ setComparing\(false\); setOpen\(false\); onPick\(p\); \}\}/.test(m);

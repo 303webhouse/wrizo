@@ -12,6 +12,7 @@ import { wearTheme } from '../store/theme';
 import { clearIntake, readIntake, writeIntake, type IntakeRecord } from '../store/deviceWords';
 import { wordCount } from '../store/wordCount';
 import { ThemeTiles } from '../components/ThemeTiles';
+import { intakeSplash } from '../components/IntakeSplash';
 import { setFirstRunGateActive } from '../store/firstRunGateActive';
 import { setDeskFrameMounted } from '../store/deskFrameActive';
 import { useDeskLexicon } from '../store/deskLexicon';
@@ -63,7 +64,7 @@ function IntakeScreen({ kept, onFresh }: { kept: IntakeRecord | null; onFresh: (
   const hostRef = useRef<HTMLDivElement>(null);
   const layerRef = useRef<HTMLDivElement>(null);
   // Arbor or Machina: the pick is kept on the intake's record (it is worn at the claim, deviceWords.ts), and the account box follows
-  const choose = (theme: 'plateau' | 'machina') => { if (!dropped.current && latest.current.trim()) writeIntake({ text: latest.current, theme }); navigate('/', { replace: true, state: { intakeAccount: true } }); };
+  const choose = (theme: 'plateau' | 'machina') => { intakeSplash.played = false; if (!dropped.current && latest.current.trim()) writeIntake({ text: latest.current, theme }); navigate('/', { replace: true, state: { intakeAccount: true } }); };
   const gate = useMemo<ForwardGate>(() => ({
     noPaste: true,
     shut: () => fullRef.current,
