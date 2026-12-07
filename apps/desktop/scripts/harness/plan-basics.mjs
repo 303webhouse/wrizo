@@ -98,7 +98,7 @@ async function openPlan(app, id, { plans = null, theme = 'machina' } = {}) {
 
 // a REAL pointer press, after showing the control is seen and reached: it has a box, nothing covers its middle (the hit is the control or inside it)
 async function press(app, sel) {
-  const at = await app.evalJs(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return { why: 'absent' }; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); if (!r.width || !r.height) return { why: 'no box' }; const x = Math.round(r.left + r.width / 2), y = Math.round(r.top + r.height / 2); const hit = document.elementFromPoint(x, y); return (hit && (e === hit || e.contains(hit))) ? { x, y } : { why: 'covered by ' + (hit ? hit.tagName + '.' + hit.className : 'nothing') }; })()`);
+  const at = await app.evalJs(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return { why: 'absent' }; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); if (!r.width || !r.height) return { why: 'no box' }; const x = Math.round(r.left + r.width / 2), y = Math.round(r.top + r.height / 2); const hit = document.elementFromPoint(x, y); return (hit && (e === hit || e.contains(hit))) ? { x, y } : { why: 'covered by ' + (hit ? hit.tagName + '.' + hit.className : 'nothing'), at: [x, y], box: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)], vh: innerHeight, vw: innerWidth }; })()`);
   if (!at || at.why) return at || { why: 'null' };
   await app.mouseMove(at.x, at.y); await app.mouseDown(at.x, at.y); await app.mouseUp(at.x, at.y); await sleep(500);
   return { pressed: true };
@@ -255,6 +255,7 @@ await withHarness(async (app) => {
   await app.typeKeys(' mine'); await app.key('Enter'); await sleep(500);
   const renamed = (await app.evalJs(ENTRY((await app.evalJs(ENTRY(p3))).planBoardId))).boxes.find((b) => b.id === rowTwo);
   const barBefore = await app.evalJs("document.querySelector('[data-graft-undo] span')?.textContent || null");
+  const geo = await app.evalJs(`(() => { const r = (q) => { const e = document.querySelector(q); if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)]; }; return { panel: r('[data-back-plan]'), bar: r('[data-graft-undo]'), btn: r('[data-graft-undo] button'), list: r('.wz-back-plan-list'), active: document.activeElement ? document.activeElement.tagName + '.' + (document.activeElement.className || '') : null }; })()`);
   const undoPress = await press(app, '[data-graft-undo] button');
   await sleep(500);
   const barAfter = await app.evalJs("!!document.querySelector('[data-graft-undo]')");
@@ -264,7 +265,7 @@ await withHarness(async (app) => {
   const others = madeIds.filter((id) => id !== rowTwo).map((id) => byId[id]);
   ok('S3h: Undo takes back the made rows still as made (stamped deleted and purged) and sends the one she renamed to the Trash (stamped deleted, kept, her words in it)',
     madeIds.length === 4 && !!renamed && /mine$/.test(renamed.text) && !!keptRow && !!keptRow.deletedAt && !keptRow.purgedAt && /mine$/.test(keptRow.text) && others.length === 3 && others.every((b) => !!b && !!b.purgedAt) && liveCards(bu).length === 0 && liveLinks(bu).length === 0,
-    J({ barBefore, undoPress, barAfter, madeIds: madeIds.length, renamed: renamed && renamed.text, kept: keptRow && { text: keptRow.text, deletedAt: !!keptRow.deletedAt, purgedAt: !!keptRow.purgedAt }, others: others.map((b) => b && { purged: !!b.purgedAt, deleted: !!b.deletedAt }) }));
+    J({ barBefore, geo, undoPress, barAfter, madeIds: madeIds.length, renamed: renamed && renamed.text, kept: keptRow && { text: keptRow.text, deletedAt: !!keptRow.deletedAt, purgedAt: !!keptRow.purgedAt }, others: others.map((b) => b && { purged: !!b.purgedAt, deleted: !!b.deletedAt }) }));
 
   // ---------------------------------------------------------------- M1: Arbor and Flux read the Plan as it was, switch on
   for (const theme of ['plateau', 'flux']) {
