@@ -23,6 +23,7 @@ export function IntakeSplash({ onDone }: { onDone: () => void }) {
     const resize = () => setBox(splashSizeFor(window.innerWidth, window.innerHeight));
     const skip = (e: Event) => {
       if (gone.current) return;
+      if (e instanceof KeyboardEvent && (e.ctrlKey || e.metaKey || e.altKey || /^(Control|Meta|Alt|F\d{1,2})$/.test(e.key))) return;   // a chord, a bare modifier and F1 to F12 pass through untouched: they neither skip nor are blocked (she can still reload)
       e.stopImmediatePropagation();
       if (e.type === 'keydown') e.preventDefault();
       setSkipped(true);   // the drawing is mounted again as its finished frame, which reports its floor at once
