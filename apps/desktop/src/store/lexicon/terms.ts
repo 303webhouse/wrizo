@@ -948,6 +948,12 @@ export type DeskTermId =
   | 'guideProjWhyBusinessProposal' | 'guideProjBookProposal' | 'guideProjWhyBookProposal' | 'guideProjJobSearch'
   | 'guideProjWhyJobSearch' | 'guideProjWorkProject' | 'guideProjWhyWorkProject' | 'guideProjProductLaunch'
   | 'guideProjWhyProductLaunch'
+  // THE TABLETOP CAMPAIGN TYPE (build step 3, slice T1; behind ?plans=1)
+  | 'guideProjWhyTabletop' | 'guideProjPageCampaignBible' | 'guideProjPageSessionNotes' | 'guideProjPageHouseRules'
+  | 'guideProjPagePlayerHandout' | 'guideProjBoardTtWorld' | 'guideProjBoardTtPeople' | 'guideProjBoardTtPlaces'
+  | 'guideProjBoardTtThreads' | 'guideProjBoardTtSessionPrep' | 'guideProjCardTtPlots' | 'guideProjCardTtPlotsQ'
+  | 'guideProjCardTtPromises' | 'guideProjCardTtPromisesQ' | 'guideProjCardTtClocks' | 'guideProjCardTtClocksQ'
+  | 'guideProjCardTtScenes' | 'guideProjCardTtEncounters' | 'guideProjCardTtSecrets' | 'guideProjCardTtLoose'
   | 'guideWalkContinue'
   | 'guideWalkContinueLine'
   | 'guideWalkRename'
