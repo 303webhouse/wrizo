@@ -11,6 +11,8 @@ const shot = (room) => async (app) => {
   await app.waitFor("typeof window.machina2Clock === 'function'", { label: 'the room clock', timeout: 10000 });
   await app.evalJs(`window.machina2Clock('${room === 'day' ? '12:00' : '23:00'}'); null`);
   await app.waitFor(`document.documentElement.getAttribute('data-machina2-room') === '${room === 'day' ? 'light' : 'dark'}'`, { label: `the ${room} room`, timeout: 8000 });
+  await app.waitFor("!!document.querySelector('button.wz-arrival-signin')", { label: 'the Log in door', timeout: 15000 });
+  await sleep(1500);
   const p = await app.evalJs("(() => { const e = document.querySelector('button.wz-arrival-signin'); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()");
   if (!p) throw new Error('no Log in door');
   await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y);
