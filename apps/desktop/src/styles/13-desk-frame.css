@@ -1113,6 +1113,8 @@ html[data-wz-writing='true'] .wz-glitch-switch{ opacity:0; pointer-events:none; 
 
 /* THE INTAKE'S 100-WORD SCREEN (FIX piece E, pages/Intake.tsx): the Typewriter's Page, with its two lines above it and the count below, both in the host's own padding, so nothing stands on the Page. */
 .wz-intake{ position:relative; }
+/* D4 (Fable, Dec 6 6:55 am, item 2): the first-run screen's rhizome runs under the whole window, its head lines and count wearing small soft holes of their own (RhizomeField PATCH_EXTRA) */
+.wz-intake .desk-frame-rhizome-anchor{ position:fixed; inset:0; }
 .wz-intake .mode-settings{ display:none; }
 /* the Desk frame's left strip belongs to the rail and the menus; this screen has neither (hidden, not removed: the grid keeps its tracks) */
 .wz-intake .desk-frame-strip{ visibility:hidden; }
