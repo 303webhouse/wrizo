@@ -256,7 +256,7 @@ await withHarness(async (app) => {
   const open0 = await panelOpen();
   await app.typeKeys(' mine'); await sleep(200);
   const open1 = await panelOpen();
-  await app.key('Enter'); await sleep(500);
+  await app.key('Tab'); await sleep(500);   // she leaves the name (the rename is kept on blur); Enter blurs it in the product's own handler, but the harness sends the key's second event to the page, which the side panel reads as her writing on and shuts
   const open2 = await panelOpen();
   if (open2 !== 'true') { await press(app, '.wz-tutor-grip'); await sleep(700); }   // she opens the side panel again (a key outside it shuts it: the Tutor's own rule); the Undo line lives in the Plan, which stays
   const open3 = await panelOpen();
