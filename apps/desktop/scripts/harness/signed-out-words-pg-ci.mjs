@@ -114,7 +114,30 @@ function helpers(app) {
   const write = (text) => ev(`window.wrizoCreateJournalPage({ text: ${J(text)}, projectId: null, origin: 'loose', source: 'page' }).id`);
   const syncNow = async () => { await ev("window.dispatchEvent(new Event('online')); true"); await sleep(1500); };
   const me = () => ev("fetch('/auth/me', { credentials: 'include' }).then((r) => r.ok)");
-  const untilMe = async (want) => { for (let i = 0; i < 100; i += 1) { if ((await me()) === want) return; await sleep(100); } throw new Error('the session never became ' + want); };
+  // [piece D, E-row mend, Dec 6] THE OLD WAIT SPENT THE VERY BUDGET IT WAS WAITING WITH. It asked /auth/me every 100 ms, up to 100 times, and every /auth route is under ONE limiter (authRouter.use(rateLimit(20, 60_000)):
+  // twenty requests a minute for the whole address). A sign-in is a bcryptjs hash on the server; alone it answers in a second or two, but in a ten-shard crowd it takes seconds, and each second was ten more asks. The budget
+  // ran out, /auth/me answered 429, `r.ok` read false, and the wait read that as 'not yet' until its ten seconds ended: 'the session never became true'. (L57's last round: scenario E, signing A in again after B's sign-out;
+  // every E row before it passed; green alone twice, because alone the hash is fast and the asks are few.) The wait now follows the STATE and asks the server rarely: the gap between asks GROWS (0.4 s, 0.8 s, 1.6 s,
+  // then 3 s), so a slow answer costs a handful of asks, not a hundred; a 429 is told apart from 'not yet' and named; the form's own error is a real answer and is thrown with its words. The only clock left is a
+  // hang guard of two minutes that no healthy run comes near; it names itself, so a hang is never read as a timing pass or fail. Row T below holds it: a sign-in held up four seconds still lands.
+  // old line, parked verbatim:
+  // const untilMe = async (want) => { for (let i = 0; i < 100; i += 1) { if ((await me()) === want) return; await sleep(100); } throw new Error('the session never became ' + want); };
+  const untilMe = async (want) => {
+    const started = Date.now();
+    let gap = 400;
+    for (;;) {
+      const got = await ev("fetch('/auth/me', { credentials: 'include' }).then((r) => r.status)");
+      if (got === 200 && want === true) return;
+      if (got !== 200 && got !== 429 && want === false) return;
+      if (want === true) {
+        const said = await ev("(() => { const d = document.querySelector('.wz-popout .wz-error'); return d ? d.textContent : ''; })()");
+        if (said) throw new Error('the form answered with an error, so the session cannot come: ' + said);
+      }
+      if (Date.now() - started > 120000) throw new Error('HANG GUARD: no answer in two minutes (wanted the session ' + want + ', /auth/me said ' + got + '); the server did not settle, this is not a timing pass or fail');
+      await sleep(gap);
+      gap = Math.min(gap * 2, 3000);
+    }
+  };
   const SIGNIN = '.wz-popout[data-popout="signin"]';
   const CREATE = '.wz-popout[data-popout="account"]';
   const toSignin = async () => { await home(); if (!(await ev(`!!document.querySelector(${J(SIGNIN)})`))) await press('.wz-arrival-signin'); await wait(`!!document.querySelector(${J(`${SIGNIN} input[name="email"]`)})`, 'the sign-in form'); await sleep(400); };
@@ -312,6 +335,17 @@ await scenario('M', async (h) => {
   try { await h.wait("location.pathname === '/m/'", 'the phone page', 12000); gone = true; } catch { /* stays */ }
   ok('M3 after her answer she is taken to /m/', askedNow && gone);
   ok('M4 and "Add them" took the words into her pages', gone && (await h.inWorking('ZZ-M')));
+});
+
+// T  the wait is not a clock (TRUST piece D, E-row mend, Dec 6; Fable, 2:26 am: "a wait on the state, not the clock"). A sign-in held up four seconds, as a ten-shard crowd holds the server's password hash up,
+// must still land. The old wait asked /auth/me every 100 ms and so spent the limiter's twenty asks a minute inside those four seconds, then read the 429s as 'not yet' for ten seconds and threw. The page itself
+// delays the login answer (nothing on the server changes), so this row fails the same way on every machine, not only in a crowd.
+await scenario('T', async (h) => {
+  const a = await makeAccount('tee');
+  await h.ev("(() => { const f = window.fetch.bind(window); window.fetch = (u, o) => { const url = String((u && u.url) || u); return url.includes('/auth/login') ? new Promise((r) => setTimeout(r, 4000)).then(() => f(u, o)) : f(u, o); }; return true; })()");
+  let landed = false; let said = '';
+  try { await h.signIn(a); landed = true; } catch (e) { said = String((e && e.message) || e).slice(0, 200); }
+  ok('T1 a sign-in held up four seconds still lands (the wait follows the session, not a clock)', landed, said);
 });
 
 await db.end();

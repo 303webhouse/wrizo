@@ -1,6 +1,6 @@
 // nomad-splash4-live.mjs - NOMAD'S SPLASH "Braid" v4 AS HER FRONT DOOR (Fable's orders, Dec 5 3:07 pm; the drawing itself is held by nomad-s5b.mjs and nomad-s5b-live.mjs).
 //   H1  when the splash leaves, its drawing stays on the front door in the same box, in place of the plain front door
-//   H2  Write and Sign in can be seen and reached by a real pointer, and are tall enough to press
+//   H2  start writing and resume writing can be seen and reached by a real pointer, and are tall enough to press
 //   H3  a door wears no colour of its own until the pointer is on it
 //   H4  pressing Write opens a new page
 //   H5  pressing Sign in opens the sign-in panel, the finished picture behind it with no doors
@@ -14,6 +14,7 @@
 //   H13 signed in, the second door says Open, and pressing it leaves the front door
 //   H14 the doors' words are set in the app's own Figtree
 //   H15 behind the sign-in panel the picture stands on its own ground, by day and by night
+//   H16 the doors are stacked to the right of the mark, left-aligned (Nick's D2, Dec 6)
 // Run: node scripts/harness/nomad-splash4-live.mjs   (from apps/desktop, dist-web built; a box turn on the box, or the harness job on Actions)
 import { withHarness } from '../runtime-verify.mjs';
 
@@ -22,7 +23,7 @@ process.env.WS_ANON = '1';       // signed out, as a visitor meets her (the doub
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });
-const TOTAL = 15;
+const TOTAL = 16;
 
 const FRONT = `(() => {
   const front = document.querySelector('.wz-arrival .nomad-front'); const art = front && front.querySelector('.wz-nomad-splash');
@@ -31,7 +32,7 @@ const FRONT = `(() => {
   const doors = art ? [...art.querySelectorAll('[data-nomad-door]')].map((d) => {
     const r = d.querySelector('.hit').getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; const top = document.elementFromPoint(x, y);
     const g = getComputedStyle(d.querySelector('.dg')), t = getComputedStyle(d.querySelector('text'));
-    return { id: d.getAttribute('data-nomad-door'), word: d.querySelector('text').textContent.replace(/\\u00a0/g, ' '), x: Math.round(x), y: Math.round(y), h: Math.round(r.height), reached: !!top && d.contains(top),
+    return { id: d.getAttribute('data-nomad-door'), word: d.querySelector('text').textContent.replace(/\\u00a0/g, ' '), x: Math.round(x), y: Math.round(y), h: Math.round(r.height), l: Math.round(r.left), t: Math.round(r.top), w: Math.round(r.width), reached: !!top && d.contains(top),
       ink: g.stroke, word_ink: t.fill, shown: Number(g.opacity), button: !!d.querySelector('button.hit'), focused: d.contains(document.activeElement) };
   }) : [];
   return { theme: document.documentElement.getAttribute('data-theme'), room: document.documentElement.getAttribute('data-nomad-room'), splash: !!document.querySelector('.wz-splash'), front: seen(front), art: box(art), doors,
@@ -83,7 +84,12 @@ await withHarness(async (app) => {
   await part('H2-H3', async () => {
     night = await arrive({});
     const d = night.doors;
-    ok('H2 Write and Sign in can be seen and reached by a real pointer', d.length === 2 && d.map((x) => x.word).join('|') === 'Write|Sign in' && d.every((x) => x.reached && x.h >= 24 && x.shown === 1), JSON.stringify(d));
+    // PARKED (Dec 6, Braid v4.1: "start writing" and "resume writing"), verbatim:
+    //   ok('H2 Write and Sign in can be seen and reached by a real pointer', d.length === 2 && d.map((x) => x.word).join('|') === 'Write|Sign in' && d.every((x) => x.reached && x.h >= 24 && x.shown === 1), JSON.stringify(d));
+    ok('H2 start writing and resume writing can be seen and reached by a real pointer', d.length === 2 && d.map((x) => x.word).join('|') === 'start writing|resume writing' && d.every((x) => x.reached && x.h >= 24 && x.shown === 1), JSON.stringify(d));
+    // H16 (Nick's D2, Dec 6): stacked on the right of the mark, left-aligned, the first above the second, their press areas not overlapping
+    const markRight = await ev("Math.round(document.querySelector('.nomad-front .wz-nomad-splash path.mark').getBoundingClientRect().right)");
+    ok('H16 the doors are stacked to the right of the mark: left-aligned, start writing above resume writing, press areas apart', d.length === 2 && Math.abs(d[0].l - d[1].l) <= 1 && d[0].t + d[0].h <= d[1].t + 1 && d[0].l > markRight && d[1].y - d[0].y >= 24, JSON.stringify({ markRight, doors: d.map((x) => [x.id, x.l, x.t, x.w, x.h]) }));
     await app.mouseMove(d[0].x, d[0].y); await sleep(200);
     const over = (await ev(FRONT)).doors;
     const rest = 'rgb(201, 169, 138)', hi = 'rgb(243, 231, 214)';
@@ -182,7 +188,9 @@ await withHarness(async (app) => {
     if (f.doors.length < 2) throw new Error('no doors');
     await press(f.doors[1].x, f.doors[1].y);
     const left = await soft("!document.querySelector('.nomad-front') && !document.querySelector('.wz-popout')", 8000);
-    ok('H13 signed in, the second door says Open, and pressing it leaves the front door', f.doors[1].id === 'open' && f.doors[1].word === 'Open' && f.doors[1].reached && left, JSON.stringify({ door: [f.doors[1].id, f.doors[1].word], left, hash: await ev('location.hash') }));
+    // PARKED (Dec 6, Braid v4.1: signed in the second door says resume writing, as in every theme), verbatim:
+    //   ok('H13 signed in, the second door says Open, and pressing it leaves the front door', f.doors[1].id === 'open' && f.doors[1].word === 'Open' && f.doors[1].reached && left, JSON.stringify({ door: [f.doors[1].id, f.doors[1].word], left, hash: await ev('location.hash') }));
+    ok('H13 signed in, the second door says resume writing, and pressing it leaves the front door', f.doors[1].id === 'open' && f.doors[1].word === 'resume writing' && f.doors[1].reached && left, JSON.stringify({ door: [f.doors[1].id, f.doors[1].word], left, hash: await ev('location.hash') }));
     process.env.WS_ANON = '1';
   });
   // H14, H15 (the first screenshots: the doors' words came out in the fallback face, and by day the picture was lost on the home screen's dark ground)
@@ -211,5 +219,5 @@ await withHarness(async (app) => {
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.detail ? `  [${c.detail}]` : ''}`);
 const passed = checks.filter((c) => c.pass).length;
-console.log(passed === checks.length && checks.length === TOTAL ? 'NOMAD-SPLASH4-LIVE VERIFY: PASS (15 checks)' : `NOMAD-SPLASH4-LIVE VERIFY: FAIL (${checks.length - passed} of ${checks.length})`);
+console.log(passed === checks.length && checks.length === TOTAL ? 'NOMAD-SPLASH4-LIVE VERIFY: PASS (16 checks)' : `NOMAD-SPLASH4-LIVE VERIFY: FAIL (${checks.length - passed} of ${checks.length})`);
 process.exit(passed === checks.length && checks.length === TOTAL ? 0 : 1);

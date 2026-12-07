@@ -516,7 +516,8 @@ export function NomadSplash(props: NomadProps) {
     return () => { here = false; };
   }, []);
   const front = typeof location !== 'undefined' && /^#?\/?$/.test(location.hash);
-  return Braid ? <Braid {...props} front={front} words={[t('authDoorWrite'), props.authed ? t('authDoorOpen') : t('authSignIn')]} /> : null;
+  // the two shared door rows (store/lexicon/overrides/oneWords.ts), set in lowercase: Nomad's doors are lowercase (Nick, Dec 6). Signed in or out the second door says the same; pressing it signs in or opens.
+  return Braid ? <Braid {...props} front={front} words={[t('authDoorStart').toLowerCase(), t('authDoorResume').toLowerCase()]} /> : null;
 }
 
 export interface SplashMarkProps {

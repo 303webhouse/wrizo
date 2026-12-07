@@ -41,6 +41,8 @@ import { subscribe, resetLocalData, getOrCreateSystemBoard, countDirtyRecords, g
 import { apiWho, apiLogout, type AuthUser } from './store/api';
 import { claimDevice, settleDevice, hasSignedInBefore, type Road } from './store/deviceWords';
 import { KeptWordsAsk } from './components/KeptWordsAsk';
+import { StartBusy } from './components/StartBusy';
+import { createStartAsk } from './store/startAsk';
 import { IntakeShelfNote } from './components/IntakeShelfNote';
 import { setCurrentUser, getCurrentUser } from './store/currentUser';
 import { installBeforeUnloadGuard } from './store/beforeUnloadGuard';
@@ -263,8 +265,13 @@ function BrandMark() {
   return <div className="brand-mark" aria-hidden="true" />;
 }
 
+// how long a start the limiter keeps asking to wait runs on its loading screen before it says so (TRUST, Dec 6)
+const START_BUSY_AFTER_MS = 30000;
+
 export function App() {
   const [authState, setAuthState] = useState<AuthState>('loading');
+  const [startBusy, setStartBusy] = useState(false);   // the limiter has asked this start to wait for a while (TRUST, Dec 6)
+  const askAgain = useRef<() => void>(() => {});
   // Re-render the routed tree when the adapter cache changes (e.g. a sync pull).
   const [, forceRender] = useReducer((n: number) => n + 1, 0);
 
@@ -276,7 +283,9 @@ export function App() {
 
   useEffect(() => {
     let active = true;
-    apiWho().then((who) => {
+    // TRUST (Dec 6, the /auth limiter plan): a start the limiter asked to wait stays on its loading screen (never the doors, no lock, no sync), asks again after Retry-After, and after a while says so with one button.
+    // One ask at a time (store/startAsk.ts): an answer to an older ask is dropped, so this path runs once however often "Try again" is pressed.
+    const startAsk = createStartAsk({ ask: apiWho, afterMs: START_BUSY_AFTER_MS, onLong: setStartBusy, onAnswer: (who) => {
       if (!active) return;
       const user = who.kind === 'user' ? who.user : null;
       if (user) liftSessionEndedLock();   // the session ended on its own and answers again: she never signed out, so the device is hers again
@@ -303,9 +312,12 @@ export function App() {
         if (who.kind === 'none' && hasSignedInBefore() && !isSignedOutHere()) { saveHerWords(); markSessionEnded(); }
         setAuthState('anon');
       }
-    });
+    } });
+    askAgain.current = () => startAsk.again();
+    startAsk.start();
     return () => {
       active = false;
+      startAsk.stop();
       stopSync();
     };
   }, []);
@@ -435,6 +447,7 @@ export function App() {
         <Covered part="header"><GlobalHeader onLogout={() => { void handleLogout(); }} authed={authState === 'authed'} /></Covered>
         <CoveredQuiet part="mark"><BrandMark /></CoveredQuiet>
         {/* The splash, mounted at the app root rather than on a route: it belongs to every app OPENING, not to '/'. It renders once per load, is pointer-events:none throughout, and dims whatever is mounted behind it (Arrival at boot). `ready` is Arrival's own boot-bar derivation (authState !== 'loading'), so the splash holds longer while the app is not ready. [App §5] */}
+        {startBusy && <StartBusy onTry={() => askAgain.current()} />}
         <CoveredQuiet part="splash"><Splash ready={authState !== 'loading'} authed={authState === 'loading' ? null : authState === 'authed'} /></CoveredQuiet>
         <CoveredQuiet part="whisper"><VoiceWallWhisper /></CoveredQuiet>
         <CoveredQuiet part="effects"><ThemeEffectsLayer /></CoveredQuiet>

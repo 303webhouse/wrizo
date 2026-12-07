@@ -174,6 +174,8 @@ async function callRoute(router, routePath, method, body, session) {
   return new Promise((resolve, reject) => {
     const res = { statusCode: 200, body: undefined };
     res.status = (c) => { res.statusCode = c; return res; };
+    // TRUST (Dec 6, the /auth limiter plan): a refusal now carries Retry-After, so the stand-in response takes headers; nothing else about it changes
+    res.headers = {}; res.setHeader = (k, v) => { res.headers[k.toLowerCase()] = String(v); return res; };
     res.json = (b) => { res.body = b; resolve({ status: res.statusCode, body: res.body, session: req.session }); return res; };
     let handler;
     try { handler = findHandler(router, routePath, method); } catch (e) { reject(e); return; }
@@ -421,6 +423,7 @@ async function callRoute(router, routePath, method, body, session) {
     return new Promise((resolve) => {
       const res = { statusCode: 200 };
       res.status = (c) => { res.statusCode = c; return res; };
+      res.setHeader = () => res;   // TRUST (Dec 6): the limiter's refusal now carries Retry-After; this stand-in takes and ignores headers
       res.json = (b) => resolve({ status: res.statusCode, body: b, next: false });
       limiter(req, res, () => resolve({ status: 200, body: undefined, next: true }));
     });
@@ -664,7 +667,10 @@ async function callRoute(router, routePath, method, body, session) {
 
   // MUTATION KILLED — remove the throttle check entirely; the exact same
   // 9-failures-then-immediate-retry shape must stop showing ANY 429.
-  const checkAnchor = '  if (isLoginThrottled(email)) {\r\n    res.status(429).json({ error: \'Too many attempts. Try again in a moment.\' });\r\n    return;\r\n  }\r\n\r\n';
+  // PARKED (TRUST, Dec 6: the refusal now sets Retry-After first), the old anchor verbatim:
+  //   const checkAnchor = '  if (isLoginThrottled(email)) {\r\n    res.status(429).json({ error: \'Too many attempts. Try again in a moment.\' });\r\n    return;\r\n  }\r\n\r\n';
+  // SUCCESSOR:
+  const checkAnchor = '  if (isLoginThrottled(email)) {\r\n    res.setHeader(\'Retry-After\', String(THROTTLE_INTERVAL_MS / 1000));   // the throttle lets one attempt in per interval\r\n    res.status(429).json({ error: \'Too many attempts. Try again in a moment.\' });\r\n    return;\r\n  }\r\n\r\n';
   if (!realAuthSrc4.includes(checkAnchor)) throw new Error('(3c) check anchor not found — update this harness');
   resetEnv('X', 50);
   const mutRouter3 = loadAuth({ authSourceOverride: realAuthSrc4.replace(checkAnchor, '') });
@@ -697,6 +703,7 @@ async function callRoute(router, routePath, method, body, session) {
     return new Promise((resolve) => {
       const res = { statusCode: 200 };
       res.status = (c) => { res.statusCode = c; return res; };
+      res.setHeader = () => res;   // TRUST (Dec 6): the limiter's refusal now carries Retry-After; this stand-in takes and ignores headers
       res.json = (b) => resolve({ status: res.statusCode, body: b, next: false });
       mw(req, res, () => resolve({ status: 200, body: undefined, next: true }));
     });

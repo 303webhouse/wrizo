@@ -1,3 +1,4 @@
+import { createHmac, randomBytes } from 'node:crypto';
 import { Router, type Request, type Response, type NextFunction } from 'express';
 import bcrypt from 'bcryptjs';
 import { pool } from './db';
@@ -36,6 +37,12 @@ const DUMMY_PASSWORD_HASH = bcrypt.hashSync('item224-round2-timing-parity-only',
 const FAILED_LOGIN_THRESHOLD = 8;
 const THROTTLE_INTERVAL_MS = 60 * 1000;       // once throttled: at most one attempt per minute
 const QUIET_CLEAR_MS = 15 * 60 * 1000;        // 15 minutes with NO attempt clears the count
+// TRUST (Fable, Dec 6, 4:55 am, condition 1): the table holds a HASH of the address (trimmed, lower-cased by the caller; keyed with a random per-process key that is never stored or logged), not the address:
+// a memory dump or a stray log of this map names no one. It is bounded as it was: a key leaves 15 quiet minutes after its last attempt (pruneFailedLogins), and a restart clears it.
+const EMAIL_KEY = randomBytes(32);
+function emailKey(email: string): string {
+  return createHmac('sha256', EMAIL_KEY).update(email).digest('hex');
+}
 const failedLogins = new Map<string, { count: number; lastAttemptAt: number }>();
 function pruneFailedLogins(now: number): void {
   for (const [k, v] of failedLogins) {
@@ -49,7 +56,7 @@ function pruneFailedLogins(now: number): void {
 function isLoginThrottled(email: string): boolean {
   const now = Date.now();
   pruneFailedLogins(now);
-  const entry = failedLogins.get(email);
+  const entry = failedLogins.get(emailKey(email));
   if (!entry || entry.count < FAILED_LOGIN_THRESHOLD) return false;
   if (now - entry.lastAttemptAt < THROTTLE_INTERVAL_MS) {
     // Being refused is itself an attempt for "quiet" purposes — it must
@@ -62,16 +69,16 @@ function isLoginThrottled(email: string): boolean {
 }
 function recordFailedLogin(email: string): void {
   const now = Date.now();
-  const entry = failedLogins.get(email);
+  const entry = failedLogins.get(emailKey(email));
   if (!entry || now - entry.lastAttemptAt >= QUIET_CLEAR_MS) {
-    failedLogins.set(email, { count: 1, lastAttemptAt: now });
+    failedLogins.set(emailKey(email), { count: 1, lastAttemptAt: now });
   } else {
     entry.count += 1;
     entry.lastAttemptAt = now;
   }
 }
 function clearFailedLogins(email: string): void {
-  failedLogins.delete(email);
+  failedLogins.delete(emailKey(email));
 }
 
 // ITEM 224 — session fixation: issue a FRESH session id at the moment a
@@ -103,8 +110,18 @@ export function requireAuth(req: Request, res: Response, next: NextFunction): vo
 
 export const authRouter = Router();
 
-// 20 requests / minute / IP across all auth endpoints.
-authRouter.use(rateLimit(20, 60_000));
+// TRUST (Fable, Dec 6, 4:55 am: "GO, one tip, the figures as you set them"). THE LIMITER WAS ONE BUCKET FOR EVERYTHING: twenty a minute for an address across login, register, logout, /me and signup-status.
+// Every start of the app, every window and the phone asks /me, so a class, an office or a writing group behind one address was refused sign-in, and a start that drew the 429 was read as "no connection".
+// Only login and register GUESS anything, so only they keep a tight bucket (one for the two, 60 a minute per address: thirty people signing in at the bell are fine; the per-ACCOUNT throttle above is what stops
+// thirty guesses at one email). /me, /logout and /signup-status only read her own cookie or a yes/no: a loose bucket (300 a minute) keyed by the account when there is one, else by the address, that exists only
+// to stop a stuck loop. /forgot and /reset carry their own limits (resetRoutes.ts). Every refusal carries Retry-After (rateLimit.ts).
+function askerKey(req: Request): string {
+  return req.session?.userId ? 'u:' + req.session.userId : req.ip || req.socket.remoteAddress || 'unknown';
+}
+const guessLimiter = rateLimit(60, 60_000);
+authRouter.use(['/login', '/register'], guessLimiter);
+const readLimiter = rateLimit(300, 60_000, askerKey);
+authRouter.use(['/me', '/logout', '/signup-status'], readLimiter);
 
 // ITEM 224, ROUND 2 — public (no auth, nothing account-specific): lets the
 // sign-up screen know WHETHER it should show the form at all, so a closed
@@ -183,6 +200,7 @@ authRouter.post('/login', asyncHandler(async (req: Request, res: Response) => {
   // full THROTTLE_INTERVAL_MS has passed, the very next attempt is let
   // through on its own merits.
   if (isLoginThrottled(email)) {
+    res.setHeader('Retry-After', String(THROTTLE_INTERVAL_MS / 1000));   // the throttle lets one attempt in per interval
     res.status(429).json({ error: 'Too many attempts. Try again in a moment.' });
     return;
   }

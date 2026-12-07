@@ -188,7 +188,7 @@ const tagD = mapPath(tagSrc, (u, v) => {
   return [TX0 + mid * TSX + (u - mid) * TSX * k - up * TSY * LEAN, TBASE - up * TSY];
 });
 const [sparkX, sparkY] = waver(proj(S0));
-// the doors: upright (they must read and press easily), in the near sand on the right, level with the middle of the mark
+// the doors (v4.1, Nick's D2): upright (they must read and press easily), stacked on the right in the near sand, left-aligned at x 800, 24 above and 24 below the middle of the mark
 const DY = proj([0, mzFar - MDG / 2])[1];
 
 const at = (seconds: number) => ({ '--at': `${seconds}s` }) as CSSProperties;
@@ -225,9 +225,10 @@ export function SplashBraid({ reduced, width, height, onFloorReached, mode = 'sp
   const still = reduced || mode !== 'splash';
   const doors = mode === 'door' || (mode === 'splash' && front);
   const button = mode === 'door';
-  const door = (i: number, id: string, glyph: string, word: string, x: number, press?: () => void) => {
+  const door = (i: number, id: string, glyph: string, word: string, x: number, dy: number, press?: () => void) => {
     const from = DOORS_AT + i * 0.14;
-    const box = { x: x - 12, y: one(DY - 26), width: word.length * 14 + 64, height: 52 };
+    // the press area is 48 tall, 4 more than the page draws, so the two meet and each stays 24 px tall in a small window; the glyph and the word are the page's own places
+    const box = { x: x - 12, y: one(DY + dy - 24), width: word.length * 14 + 64, height: 48 };
     // on the front door the thing pressed is a real button (Tab reaches it; Enter and Space press it by themselves, so nothing here listens for a key); the splash's doors are only drawn
     return (
       <g key={id} className={live ? 'door live' : 'door'} data-nomad-door={id}>
@@ -235,9 +236,9 @@ export function SplashBraid({ reduced, width, height, onFloorReached, mode = 'sp
           ? <foreignObject {...box}><button type="button" className="hit" aria-label={word} disabled={!live} onClick={press} /></foreignObject>
           : <rect className="hit" {...box} />}
         <g className="dg" style={at(ms(from))}>
-          <g transform={`translate(${x} ${one(DY - 15)}) scale(1.25)`}>{(glyphByName(glyph)?.paths ?? []).map((d) => <path key={d} d={d} />)}</g>
+          <g transform={`translate(${x} ${one(DY + dy - 15)}) scale(1.25)`}>{(glyphByName(glyph)?.paths ?? []).map((d) => <path key={d} d={d} />)}</g>
         </g>
-        <text x={x + 40} y={one(DY + 7)}>{[...word].map((c, k) => <tspan key={k} style={at(ms(from + 0.12 + k * 0.032))}>{c === ' ' ? ' ' : c}</tspan>)}</text>
+        <text x={x + 40} y={one(DY + dy + 7)}>{[...word].map((c, k) => <tspan key={k} style={at(ms(from + 0.12 + k * 0.032))}>{c === ' ' ? ' ' : c}</tspan>)}</text>
       </g>
     );
   };
@@ -274,8 +275,8 @@ export function SplashBraid({ reduced, width, height, onFloorReached, mode = 'sp
       <path className="mark" d={markD} fillRule="evenodd" />
       <path className="tag" d={tagD} />
       <circle className="spark" cx={sparkX} cy={sparkY} r={5} />
-      {doors && door(0, 'write', 'Begin', words[0], 770, onWrite)}
-      {doors && door(1, authed ? 'open' : 'signin', 'Here', words[1], 940, onSecond)}
+      {doors && door(0, 'write', 'Begin', words[0], 800, -24, onWrite)}
+      {doors && door(1, authed ? 'open' : 'signin', 'Here', words[1], 800, 24, onSecond)}
     </svg>
   );
 }

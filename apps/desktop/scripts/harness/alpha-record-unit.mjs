@@ -153,7 +153,10 @@ function notice(text) {
     // PARKED (Dec 4: the notice changed again when Nick ruled DeepSeek named), the old line verbatim:
     //   dated: T.PRIVACY.updated === 'Last changed: December 3, 2026',
     // SUCCESSOR:
-    dated: T.PRIVACY.updated === 'Last changed: December 4, 2026',
+    // PARKED (Dec 6: the notice gained the sentence about words written before signing in), the Dec 4 line verbatim:
+    //   dated: T.PRIVACY.updated === 'Last changed: December 4, 2026',
+    // SUCCESSOR:
+    dated: T.PRIVACY.updated === 'Last changed: December 6, 2026',
   };
   return { pass: Object.values(w).every(Boolean), detail: J(w) };
 }

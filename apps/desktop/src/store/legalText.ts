@@ -9,7 +9,7 @@ export interface LegalDoc { title: string; updated: string; intro: string[]; sec
 
 const UPDATED = 'Last changed: December 2, 2026';
 // TRUST Q5 changed the notice and not the Terms, so each carries its own date
-const PRIVACY_UPDATED = 'Last changed: December 4, 2026';
+const PRIVACY_UPDATED = 'Last changed: December 6, 2026';   // (Dec 4 before the sentence about words written before signing in)
 
 // TRUST (Fable, Dec 4, 4:36 am): this line points at the address at the foot, so it is shown only when there is one (shownLines; legal-pages-unit L17)
 const ASK_US = 'Ask us. For anything else, write to us at the address below.';
@@ -47,6 +47,8 @@ export const PRIVACY: LegalDoc = {
       body: [
         // ASKS, not does: not every browser obeys the header (legal-pages-unit L11 holds the line to the server's two sign-outs)
         'Wrizo keeps a copy of your writing on the device you use, so you can write without a connection. When you sign out, Wrizo removes that copy from the device. It also asks your browser to forget its kept copies.',
+        // TRUST piece D (Nick's yes, Dec 6; Fable, 2:52 am: "as you wrote it at 12:10 am"): legal-pages-unit L18 holds these two sentences to the code that keeps them
+        'Words you write before you sign in stay on the device, in no account, until you choose to add them to one. If someone else signs in here, anything you had not yet sent waits on the device for you; it is never added to their account.',
         'A picture or file that cannot be sent yet waits there too, and goes when it can.',
         `Wrizo sets one cookie, to keep you signed in. You stay signed in until you sign out, or until you have been away for ${F.cookieDays} days. We use no advertising or tracking cookies, no analytics except the Alpha record described below, and no tools from other companies on our screens.`,
       ],
