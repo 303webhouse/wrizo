@@ -1,0 +1,21 @@
+﻿time: 2026-12-07 02:06:02 UTC
+branch: train-l59-1
+head: ea64f81a9
+origin: ea64f81a9
+tracked changes: 0
+box grant: NO GRANT on the box (C:\Users\nickh\.wrizo\box-turn.json)
+healthz before: {"ok":true,"build":"index-CfFJm3CN"}
+bundle built: index-Bf7FpHw6.js live: index-CfFJm3CN.js
+--- deployments before
+Recent Deployments
+  a29897c6-47f4-413d-96f1-d18486cb9f47 | SUCCESS | 2026-12-06 04:31:47 -07:00
+  c6af5bc6-89e4-46c3-9073-d18851988017 | REMOVED | 2026-12-06 02:15:29 -07:00
+  11f7d047-b22d-4734-b6aa-09a0aead3a9f | REMOVED | 2026-12-05 22:23:01 -07:00
+--- smoke before
+ok   POST /auth/login  -> 200 (expected 200)
+ok   GET  /auth/me  -> 200 (expected 200)
+ok   POST /api/sync (pull only)  -> 200 (expected 200)
+ok   POST /auth/logout  -> 204 (expected 204)
+ok   GET  /auth/me (after logout, jar)  -> 401 (expected 401)
+ok   GET  /auth/me (pre-logout cookie replayed)  -> 401 (expected 401)
+SMOKE: PASS (6/6)
