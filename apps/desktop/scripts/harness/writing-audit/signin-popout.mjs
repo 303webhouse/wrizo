@@ -36,6 +36,7 @@
 //   P5  way 2: a device that signed out, or a link to a page while signed out, opens already on the panel with NO "back"
 //   (TRUST, Dec 4: Fable, 2:30 am) P29 EVERY theme, day and night: the create-account face at 1366x768 holds the consent line and NOTHING scrolls; both links can be pressed; the line is no smaller than the 18+ line; P29M a tall line turns it red
 //   (the consent line's two links are real stops) P25M parked; P25M-B: from the tick, Tab reaches the Terms link, the Privacy link, then the button, and Enter on the button submits
+//   D3 (POLISH, Dec 6; Nick: "Middle of the window in every theme is fine"): the box sits in the MIDDLE of the window on every face (P2-B, P9-B, P10-B, P17-B, P20-B, P24-B and their mutants); the old floor under the mark and Machina's pinned foot are parked. The short windows are 250 (Machina) and 420 (Arbor, Flux): the box is 24 px clear above and below and scrolls inside.
 // One line per check: `POPOUT [tag] P1 PASS|FAIL ...` and `SIGNIN-POPOUT [tag] PASS|FAIL`. Run: on Actions via writing-audit.yml, script=signin-popout.mjs, configs theme/off/tone/1366.
 import { withHarness } from '../../runtime-verify.mjs';
 import { makeDriver, sleep, THEMES } from './lib/driver.mjs';
@@ -63,6 +64,9 @@ await withHarness(async (app) => {
   await d.boot();
   const ev = d.ev;
   const ESCKEY = async () => { for (const type of ['rawKeyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27, nativeVirtualKeyCode: 27 }); await sleep(500); };
+  // D3: the box's place against the window's middle (its top and foot, how far its centre is from the window's centre, and the submit button reachable)
+  const MID = "(() => { const p = document.querySelector('.wz-popout'); if (!p) return null; const r = p.getBoundingClientRect(); const q = (x) => Math.round(x * 10) / 10; return { top: q(r.top), bottom: q(r.bottom), winH: innerHeight, off: q((r.top + r.bottom) / 2 - innerHeight / 2), btnReachable: !!p.querySelector('button[type=submit]') }; })()";
+  const midOk = (g) => !!g && Math.abs(g.off) <= 1.5 && g.top >= 23.5 && g.bottom <= g.winH - 23.5;
   const STAGE = "(() => { const a = document.querySelector('.wz-arrival'); const p = document.querySelector('.wz-popout'); return { stage: a && a.getAttribute('data-stage'), panel: p ? p.getAttribute('data-popout') : null, back: !!document.querySelector('.wz-popout-back') }; })()";
   await app.waitFor("!!document.querySelector('.wz-arrival-signin') && !document.querySelector('.wz-arrival-signin').disabled", { label: 'the sign-in door' });
   await sleep(500);
@@ -121,13 +125,23 @@ await withHarness(async (app) => {
     const CLEAR = "(() => { const p = document.querySelector('.wz-popout'); const w = document.querySelector('.wz-popout-chart .fx-wordmark'); const svg = document.querySelector('.wz-popout-chart svg'); if (!p || !w || !svg) return null; const pr = p.getBoundingClientRect(), wr = w.getBoundingClientRect(); const ink = wr.bottom + 6.4 * (svg.getBoundingClientRect().width / 1350); return { panelTop: Math.round(pr.top * 10) / 10, inkFoot: Math.round(ink * 10) / 10, gap: Math.round((pr.top - ink) * 10) / 10, panelBottom: Math.round(pr.bottom * 10) / 10, winH: innerHeight }; })()";
     const clearOk = (g) => !!g && g.gap >= 8 && g.panelBottom <= g.winH;
     const c20 = [];
-    for (const [w, h] of [[1366, 768], [1920, 1080]]) { await app.emulateDpr(1, w, h); await sleep(700); c20.push({ w, signin: await ev(CLEAR) }); }
+    // PARKED 2026-12-06 (POLISH, D3: Nick, Dec 6, "Middle of the window in every theme is fine": the account box sits in the middle of the window on every face, in every theme, and no longer keeps clear of the mark; the old place was Fable Nov 18). As it stood, verbatim; live successor below:
+    // for (const [w, h] of [[1366, 768], [1920, 1080]]) { await app.emulateDpr(1, w, h); await sleep(700); c20.push({ w, signin: await ev(CLEAR) }); }
+    for (const [w, h] of [[1366, 768], [1920, 1080]]) { await app.emulateDpr(1, w, h); await sleep(700); c20.push({ w, signin: await ev(MID) }); }
     await ev("document.querySelector('.wz-popout-switch').click()"); await sleep(600);
-    for (const [w, h] of [[1920, 1080], [1366, 768]]) { await app.emulateDpr(1, w, h); await sleep(700); c20.push({ w, account: await ev(CLEAR) }); }
-    check('P20', c20.every((r) => clearOk(r.signin || r.account)), JSON.stringify(c20));
+    // PARKED 2026-12-06 (POLISH, D3: Nick, Dec 6, "Middle of the window in every theme is fine": the account box sits in the middle of the window on every face, in every theme, and no longer keeps clear of the mark; the old place was Fable Nov 18). As it stood, verbatim; live successor below:
+    // for (const [w, h] of [[1920, 1080], [1366, 768]]) { await app.emulateDpr(1, w, h); await sleep(700); c20.push({ w, account: await ev(CLEAR) }); }
+    for (const [w, h] of [[1920, 1080], [1366, 768]]) { await app.emulateDpr(1, w, h); await sleep(700); c20.push({ w, account: await ev(MID) }); }
+    // PARKED 2026-12-06 (POLISH, D3: Nick, Dec 6, "Middle of the window in every theme is fine": the account box sits in the middle of the window on every face, in every theme, and no longer keeps clear of the mark; the old place was Fable Nov 18). As it stood, verbatim; live successor below:
+    // check('P20', c20.every((r) => clearOk(r.signin || r.account)), JSON.stringify(c20));
+    check('P20-B', c20.every((r) => midOk(r.signin || r.account)), JSON.stringify(c20));
     await ev("(() => { const st = document.createElement('style'); st.id = 'mut-top'; st.textContent = '.wz-arrival .wz-screen.wz-popout{ top:max(6vh, calc(50% - 175px)) !important; }'; document.head.appendChild(st); return true; })()"); await sleep(300);
-    const m20 = await ev(CLEAR);
-    check('P20M', !!m20 && m20.gap < 8 && !clearOk(m20), `the old top (landed: panel top ${m20 && m20.panelTop}, mark foot ${m20 && m20.inkFoot}): P20's read goes RED`);
+    // PARKED 2026-12-06 (POLISH, D3: Nick, Dec 6, "Middle of the window in every theme is fine": the account box sits in the middle of the window on every face, in every theme, and no longer keeps clear of the mark; the old place was Fable Nov 18). As it stood, verbatim; live successor below:
+    // const m20 = await ev(CLEAR);
+    const m20 = await ev(MID);
+    // PARKED 2026-12-06 (POLISH, D3: Nick, Dec 6, "Middle of the window in every theme is fine": the account box sits in the middle of the window on every face, in every theme, and no longer keeps clear of the mark; the old place was Fable Nov 18). As it stood, verbatim; live successor below:
+    // check('P20M', !!m20 && m20.gap < 8 && !clearOk(m20), `the old top (landed: panel top ${m20 && m20.panelTop}, mark foot ${m20 && m20.inkFoot}): P20's read goes RED`);
+    check('P20M-B', !!m20 && Math.abs(m20.off) > 1.5 && !midOk(m20), `the old top (landed: panel ${m20 && m20.top}..${m20 && m20.bottom}, ${m20 && m20.off} px off the window's middle): P20-B's read goes RED`);
     await ev("document.getElementById('mut-top').remove(); true");
     await ev("document.querySelector('.wz-popout-back').click()"); await sleep(600);
   }
@@ -166,8 +180,12 @@ await withHarness(async (app) => {
   await sleep(700);
   const top2 = await ev("document.querySelector('.wz-popout').getBoundingClientRect().top");
   const h2 = await ev("document.querySelector('.wz-popout').getBoundingClientRect().height");
-  const growsDown = Math.abs(top2 - top1) <= 1 && h2 > h1;
-  check('P2', p2a && (cfg.theme === 'machina' ? h2 > h1 : growsDown), `words ${JSON.stringify(w)}; top ${Math.round(top1)} then ${Math.round(top2)}, height ${Math.round(h1)} then ${Math.round(h2)}`);
+  // PARKED 2026-12-06 (POLISH, D3: Nick, Dec 6, "Middle of the window in every theme is fine": the account box sits in the middle of the window on every face, in every theme, and no longer keeps clear of the mark; the old place was Fable Nov 18). As it stood, verbatim; live successor below:
+  // const growsDown = Math.abs(top2 - top1) <= 1 && h2 > h1;
+  const growsAround = Math.abs((top2 + h2 / 2) - (top1 + h1 / 2)) <= 1.5 && h2 > h1;   // D3: the create face keeps the box's MIDDLE and grows both ways
+  // PARKED 2026-12-06 (POLISH, D3: Nick, Dec 6, "Middle of the window in every theme is fine": the account box sits in the middle of the window on every face, in every theme, and no longer keeps clear of the mark; the old place was Fable Nov 18). As it stood, verbatim; live successor below:
+  // check('P2', p2a && (cfg.theme === 'machina' ? h2 > h1 : growsDown), `words ${JSON.stringify(w)}; top ${Math.round(top1)} then ${Math.round(top2)}, height ${Math.round(h1)} then ${Math.round(h2)}`);
+  check('P2-B', p2a && growsAround, `words ${JSON.stringify(w)}; top ${Math.round(top1)} then ${Math.round(top2)}, height ${Math.round(h1)} then ${Math.round(h2)}; the middle ${Math.round(top1 + h1 / 2)} then ${Math.round(top2 + h2 / 2)}`);
   // ---- P29 (TRUST; Fable, Dec 4, 2:30 am): the create-account face fits 1366x768 with the consent line in it, in every theme (T4's line pushed "Create account" under a scroll in Machina)
   {
     const FIT29 = `(() => { const p = document.querySelector('.wz-popout'); const sc = p.querySelector('.wz-popout-scroll'); const c = p.querySelector('.wz-consent'); const b = p.querySelector('button[type=submit]'); const a = p.querySelector('.wz-adult');
@@ -181,21 +199,33 @@ await withHarness(async (app) => {
     await app.mouseMove(2, 2); await sleep(200);
     const g29 = await ev(FIT29);
     check('P29', fit29(g29), JSON.stringify(g29));
-    await ev("(() => { const st = document.createElement('style'); st.id = 'mut-tall'; st.textContent = '.wz-arrival .wz-popout .wz-consent{ padding-bottom:300px !important; }'; document.head.appendChild(st); return true; })()"); await sleep(300);
+    // PARKED 2026-12-06 (POLISH, D3: Nick, Dec 6, "Middle of the window in every theme is fine": the account box sits in the middle of the window on every face, in every theme, and no longer keeps clear of the mark; the old place was Fable Nov 18). As it stood, verbatim; live successor below:
+    // await ev("(() => { const st = document.createElement('style'); st.id = 'mut-tall'; st.textContent = '.wz-arrival .wz-popout .wz-consent{ padding-bottom:300px !important; }'; document.head.appendChild(st); return true; })()"); await sleep(300);
+    await ev("(() => { const st = document.createElement('style'); st.id = 'mut-tall'; st.textContent = '.wz-arrival .wz-popout .wz-consent{ padding-bottom:800px !important; }'; document.head.appendChild(st); return true; })()"); await sleep(300);
     const m29 = await ev(FIT29);
-    check('P29M', !!g29 && !!m29 && m29.consentH > g29.consentH + 200 && !fit29(m29), `a consent line 300 px taller (landed: ${m29 && m29.consentH} px; list over by ${m29 && m29.listOver}, foot ${m29 && m29.bottom}): P29's read goes RED`);
+    // PARKED 2026-12-06 (POLISH, D3: Nick, Dec 6, "Middle of the window in every theme is fine": the account box sits in the middle of the window on every face, in every theme, and no longer keeps clear of the mark; the old place was Fable Nov 18). As it stood, verbatim; live successor below:
+    // check('P29M', !!g29 && !!m29 && m29.consentH > g29.consentH + 200 && !fit29(m29), `a consent line 300 px taller (landed: ${m29 && m29.consentH} px; list over by ${m29 && m29.listOver}, foot ${m29 && m29.bottom}): P29's read goes RED`);
+    check('P29M-B', !!g29 && !!m29 && m29.consentH > g29.consentH + 600 && !fit29(m29), `a consent line 800 px taller (landed: ${m29 && m29.consentH} px; list over by ${m29 && m29.listOver}, foot ${m29 && m29.bottom}): P29's read goes RED (the box has the middle of the window now: 300 px more still fits)`);
     await ev("document.getElementById('mut-tall').remove(); true"); await sleep(300);
   }
   if (cfg.theme === 'machina') {
     const GEOM = `(() => { const p = document.querySelector('.wz-popout'); const l = document.querySelector('.wz-hero .wz-logo'); const r = p.getBoundingClientRect(); const lr = l ? l.getBoundingClientRect() : null; return { winH: window.innerHeight, top: Math.round(r.top * 10) / 10, bottom: Math.round(r.bottom * 10) / 10, logoBottom: lr ? Math.round(lr.bottom * 10) / 10 : null, scrolls: p.scrollHeight > p.clientHeight + 1, btnReachable: !!p.querySelector('button[type=submit]') }; })()`;
     const geomOk = (g) => !!g && Math.abs(g.bottom - (g.winH - 24)) <= 1 && g.logoBottom !== null && g.top >= g.logoBottom + 7 && g.btnReachable;
-    const g9 = await ev(GEOM);
-    check('P9', geomOk(g9), `create-account face: foot `+g9.bottom+` against the window's foot `+g9.winH+` - 24; top `+g9.top+` against the logo's foot `+g9.logoBottom+` + 8; scrolls inside `+g9.scrolls);
+    // PARKED 2026-12-06 (POLISH, D3: Nick, Dec 6, "Middle of the window in every theme is fine": the account box sits in the middle of the window on every face, in every theme, and no longer keeps clear of the mark; the old place was Fable Nov 18). As it stood, verbatim; live successor below:
+    // const g9 = await ev(GEOM);
+    const g9 = await ev(MID);
+    // PARKED 2026-12-06 (POLISH, D3: Nick, Dec 6, "Middle of the window in every theme is fine": the account box sits in the middle of the window on every face, in every theme, and no longer keeps clear of the mark; the old place was Fable Nov 18). As it stood, verbatim; live successor below:
+    // check('P9', geomOk(g9), `create-account face: foot `+g9.bottom+` against the window's foot `+g9.winH+` - 24; top `+g9.top+` against the logo's foot `+g9.logoBottom+` + 8; scrolls inside `+g9.scrolls);
+    check('P9-B', midOk(g9) && g9.btnReachable, `create-account face: top ${g9.top}, foot ${g9.bottom} in a ${g9.winH} window, ${g9.off} px off the window's middle`);
     await ev("(() => { const st = document.createElement('style'); st.id = 'mut-top'; st.textContent = '.wz-arrival .wz-screen.wz-popout[data-popout=account]{ top:max(56%, 300px) !important; bottom:auto !important; max-height:calc(100% - max(56%, 300px) - 1rem) !important; }'; document.head.appendChild(st); return true; })()");
     await sleep(300);
-    const gm = await ev(GEOM);
+    // PARKED 2026-12-06 (POLISH, D3: Nick, Dec 6, "Middle of the window in every theme is fine": the account box sits in the middle of the window on every face, in every theme, and no longer keeps clear of the mark; the old place was Fable Nov 18). As it stood, verbatim; live successor below:
+    // const gm = await ev(GEOM);
+    const gm = await ev(MID);
     const landed = Math.abs(gm.bottom - g9.bottom) > 1;
-    check('P9M', landed && !geomOk(gm), `the old top-pinned build (landed `+landed+`: top `+gm.top+`, foot `+gm.bottom+`): P9's read goes RED: `+(!geomOk(gm)));
+    // PARKED 2026-12-06 (POLISH, D3: Nick, Dec 6, "Middle of the window in every theme is fine": the account box sits in the middle of the window on every face, in every theme, and no longer keeps clear of the mark; the old place was Fable Nov 18). As it stood, verbatim; live successor below:
+    // check('P9M', landed && !geomOk(gm), `the old top-pinned build (landed `+landed+`: top `+gm.top+`, foot `+gm.bottom+`): P9's read goes RED: `+(!geomOk(gm)));
+    check('P9M-B', landed && !midOk(gm), `the old top-pinned build (landed ${landed}: top ${gm.top}, foot ${gm.bottom}, ${gm.off} px off the middle): P9-B's read goes RED`);
     await ev("document.getElementById('mut-top').remove(); true");
     await sleep(200);
   }
@@ -215,19 +245,29 @@ await withHarness(async (app) => {
     await ev("document.getElementById('mut-half').remove(); true"); await sleep(200);
     // ---- P17: no scroll at 1366x768
     const FIT = "(() => { const p = document.querySelector('.wz-popout'); const sc = p.querySelector('.wz-popout-scroll'); const r = p.getBoundingClientRect(); const l = document.querySelector('.wz-hero .wz-logo').getBoundingClientRect(); const sub = p.querySelector('.wz-popout-subline'); return { top: Math.round(r.top * 10) / 10, bottom: Math.round(r.bottom * 10) / 10, logoBottom: Math.round(l.bottom * 10) / 10, winH: innerHeight, scrollOver: sc.scrollHeight - sc.clientHeight, panelOver: p.scrollHeight - p.clientHeight, sub: sub ? getComputedStyle(sub).display : null }; })()";
-    const fitOk = (g) => g.top >= g.logoBottom + 7 && g.bottom <= 744.5 && g.scrollOver <= 1 && g.panelOver <= 1 && g.sub === 'none';
+    // PARKED 2026-12-06 (POLISH, D3: Nick, Dec 6, "Middle of the window in every theme is fine": the account box sits in the middle of the window on every face, in every theme, and no longer keeps clear of the mark; the old place was Fable Nov 18). As it stood, verbatim; live successor below:
+    // const fitOk = (g) => g.top >= g.logoBottom + 7 && g.bottom <= 744.5 && g.scrollOver <= 1 && g.panelOver <= 1 && g.sub === 'none';
+    const fitOk = (g) => g.top >= 23.5 && g.bottom <= 744.5 && g.scrollOver <= 1 && g.panelOver <= 1 && g.sub === 'none' && Math.abs((g.top + g.bottom) / 2 - g.winH / 2) <= 1.5;
     const f17 = await ev(FIT);
-    check('P17', fitOk(f17), JSON.stringify(f17));
-    await ev("(() => { const st = document.createElement('style'); st.id = 'mut-fat'; st.textContent = '.wz-arrival .wz-popout .wz-field{ height:42px !important; } .wz-arrival .wz-popout .wz-popout-subline{ display:block !important; }'; document.head.appendChild(st); return true; })()");
+    // PARKED 2026-12-06 (POLISH, D3: Nick, Dec 6, "Middle of the window in every theme is fine": the account box sits in the middle of the window on every face, in every theme, and no longer keeps clear of the mark; the old place was Fable Nov 18). As it stood, verbatim; live successor below:
+    // check('P17', fitOk(f17), JSON.stringify(f17));
+    check('P17-B', fitOk(f17), JSON.stringify(f17));
+    // PARKED 2026-12-06 (POLISH, D3: Nick, Dec 6, "Middle of the window in every theme is fine": the account box sits in the middle of the window on every face, in every theme, and no longer keeps clear of the mark; the old place was Fable Nov 18). As it stood, verbatim; live successor below:
+    // await ev("(() => { const st = document.createElement('style'); st.id = 'mut-fat'; st.textContent = '.wz-arrival .wz-popout .wz-field{ height:42px !important; } .wz-arrival .wz-popout .wz-popout-subline{ display:block !important; }'; document.head.appendChild(st); return true; })()");
+    await ev("(() => { const st = document.createElement('style'); st.id = 'mut-fat'; st.textContent = '.wz-arrival .wz-popout .wz-field{ height:200px !important; } .wz-arrival .wz-popout .wz-popout-subline{ display:block !important; }'; document.head.appendChild(st); return true; })()");
     await sleep(300);
     const m17 = await ev(FIT);
-    check('P17M', m17.sub === 'block' && !fitOk(m17), `the old build (42 px fields, the sub-line back; landed: sub ${m17.sub}, scroll over ${m17.scrollOver}): P17's read goes RED`);
+    // PARKED 2026-12-06 (POLISH, D3: Nick, Dec 6, "Middle of the window in every theme is fine": the account box sits in the middle of the window on every face, in every theme, and no longer keeps clear of the mark; the old place was Fable Nov 18). As it stood, verbatim; live successor below:
+    // check('P17M', m17.sub === 'block' && !fitOk(m17), `the old build (42 px fields, the sub-line back; landed: sub ${m17.sub}, scroll over ${m17.scrollOver}): P17's read goes RED`);
+    check('P17M-B', m17.sub === 'block' && !fitOk(m17), `the old build (fat fields, the sub-line back; landed: sub ${m17.sub}, scroll over ${m17.scrollOver}): P17-B's read goes RED`);
     await ev("document.getElementById('mut-fat').remove(); true"); await sleep(200);
     // ---- P18: a shorter window, the button row pinned
     const ROW = "(() => { const p = document.querySelector('.wz-popout'); const sc = p.querySelector('.wz-popout-scroll'); const b = p.querySelector('button[type=submit]'); const k = p.querySelector('.wz-popout-back'); const br = b.getBoundingClientRect(), kr = k.getBoundingClientRect(), pr = p.getBoundingClientRect(); return { by: Math.round(br.top * 10) / 10, bb: Math.round(br.bottom * 10) / 10, rowDy: Math.round(Math.abs((kr.top + kr.height / 2) - (br.top + br.height / 2)) * 10) / 10, backRight: kr.left >= br.right, pb: Math.round(pr.bottom * 10) / 10, winH: innerHeight, scrollable: sc.scrollHeight > sc.clientHeight + 1, sc: getComputedStyle(sc).scrollbarColor, thumb: getComputedStyle(sc, '::-webkit-scrollbar-thumb').backgroundColor, track: getComputedStyle(sc, '::-webkit-scrollbar-track').backgroundColor }; })()";
     const SCROLLALL = "(() => { const p = document.querySelector('.wz-popout'); const sc = p.querySelector('.wz-popout-scroll'); sc.scrollTop = sc.scrollHeight; p.scrollTop = p.scrollHeight; return true; })()";
     const TOP = "(() => { const p = document.querySelector('.wz-popout'); const sc = p.querySelector('.wz-popout-scroll'); sc.scrollTop = 0; p.scrollTop = 0; return true; })()";
-    await app.emulateDpr(1, 1366, 560); await sleep(700);
+    // PARKED 2026-12-06 (POLISH, D3: Nick, Dec 6, "Middle of the window in every theme is fine": the account box sits in the middle of the window on every face, in every theme, and no longer keeps clear of the mark; the old place was Fable Nov 18). As it stood, verbatim; live successor below:
+    // await app.emulateDpr(1, 1366, 560); await sleep(700);
+    await app.emulateDpr(1, 1366, 250); await sleep(700);   // D3: the box has the middle of the window now, so the window short enough to scroll the fields is 250
     await ev(TOP); const r0 = await ev(ROW); await ev(SCROLLALL); await sleep(150); const r1 = await ev(ROW);
     const nums = (r0.sc.match(/[0-9]+/g) || []).map(Number); const thumb = nums.slice(0, 3), track = nums.slice(3, 6);
     const thumbRatio = thumb.length === 3 && track.length === 3 ? ratio(thumb, track) : 0;
@@ -254,10 +294,14 @@ await withHarness(async (app) => {
     await ev("(document.querySelector('.wz-popout-back') || { click() {} }).click()");
     await app.waitFor("!!document.querySelector('.wz-popout[data-popout=signin]')", { label: 'back on sign-in', timeout: 6000 }).catch(() => {});
     await sleep(500);
-    const bk = await ev("(() => { const r = document.querySelector('.wz-popout').getBoundingClientRect(); return { top: Math.round(r.top), want: Math.round(Math.max(window.innerHeight * 0.56, 300)), stage: document.querySelector('.wz-popout').dataset.popout }; })()");
+    // PARKED 2026-12-06 (POLISH, D3: Nick, Dec 6, "Middle of the window in every theme is fine": the account box sits in the middle of the window on every face, in every theme, and no longer keeps clear of the mark; the old place was Fable Nov 18). As it stood, verbatim; live successor below:
+    // const bk = await ev("(() => { const r = document.querySelector('.wz-popout').getBoundingClientRect(); return { top: Math.round(r.top), want: Math.round(Math.max(window.innerHeight * 0.56, 300)), stage: document.querySelector('.wz-popout').dataset.popout }; })()");
+    const bk = await ev("(() => { const r = document.querySelector('.wz-popout').getBoundingClientRect(); return { top: Math.round(r.top), want: Math.round((window.innerHeight - r.height) / 2), stage: document.querySelector('.wz-popout').dataset.popout }; })()");
     const bEdges = await ev("(() => { const r = document.querySelector('.wz-popout').getBoundingClientRect(); return [r.left, r.right, r.top, r.bottom]; })()");
     const be = bEdges.every((v) => Math.abs(v - Math.round(v)) < 0.02);
-    check('P10', bk.stage === 'signin' && Math.abs(bk.top - bk.want) <= 2 && be === true, JSON.stringify({ ...bk, wholeEdges: be, edges: bEdges }));
+    // PARKED 2026-12-06 (POLISH, D3: Nick, Dec 6, "Middle of the window in every theme is fine": the account box sits in the middle of the window on every face, in every theme, and no longer keeps clear of the mark; the old place was Fable Nov 18). As it stood, verbatim; live successor below:
+    // check('P10', bk.stage === 'signin' && Math.abs(bk.top - bk.want) <= 2 && be === true, JSON.stringify({ ...bk, wholeEdges: be, edges: bEdges }));
+    check('P10-B', bk.stage === 'signin' && Math.abs(bk.top - bk.want) <= 2 && be === true, JSON.stringify({ ...bk, wholeEdges: be, edges: bEdges }));
     await ev("document.querySelector('.wz-popout-switch').click()");
     await app.waitFor("!!document.querySelector('.wz-popout[data-popout=account]')", { label: 'the create-account face again', timeout: 6000 }).catch(() => {});
     await sleep(500);
@@ -297,7 +341,9 @@ await withHarness(async (app) => {
   {
     const SHORT = "(() => { const root = document.querySelector('.wz-arrival'); const p = document.querySelector('.wz-popout'); if (!p) return null; const r = p.getBoundingClientRect(); const b = p.querySelector('button[type=submit]'); const k = p.querySelector('.wz-popout-back') || p.querySelector('.wz-popout-switch'); const sc = p.querySelector('.wz-popout-scroll'); const e = p.querySelector('.wz-error'); const br = b.getBoundingClientRect(), kr = k.getBoundingClientRect(); const er = e ? e.getBoundingClientRect() : null; const q = (x) => Math.round(x * 10) / 10; const linkBelow = !(p.getAttribute('data-popout') === 'account' && document.documentElement.getAttribute('data-theme') === 'machina'); const floor = parseFloat(root.style.getPropertyValue('--popout-floor')) || 0; return { face: p.getAttribute('data-popout'), linkBelow, top: q(r.top), bottom: q(r.bottom), winH: innerHeight, floor, topInRoot: q(r.top - root.getBoundingClientRect().top), btnTop: q(br.top), btnBottom: q(br.bottom), linkBottom: q(kr.bottom), linkTop: q(kr.top), errBottom: er ? q(er.bottom) : null, scrolls: sc ? sc.scrollHeight > sc.clientHeight + 1 : false, panelScrolls: p.scrollHeight > p.clientHeight + 1 }; })()";
     const floorApplies = (g) => cfg.theme === 'flux' || cfg.theme === 'machina';
-    const shortOk = (g) => !!g && g.bottom <= g.winH - 24 + 0.5 && (!floorApplies(g) || g.topInRoot >= g.floor - 0.5) && g.btnTop >= g.top - 0.5 && g.btnBottom <= g.bottom + 0.5 && g.linkBottom <= g.bottom + 0.5 && (!g.linkBelow || g.btnBottom <= g.linkTop + 0.5) && g.btnBottom <= g.winH && g.errBottom !== null && g.errBottom <= g.btnTop + 0.5 && !g.panelScrolls;
+    // PARKED 2026-12-06 (POLISH, D3: Nick, Dec 6, "Middle of the window in every theme is fine": the account box sits in the middle of the window on every face, in every theme, and no longer keeps clear of the mark; the old place was Fable Nov 18). As it stood, verbatim; live successor below:
+    // const shortOk = (g) => !!g && g.bottom <= g.winH - 24 + 0.5 && (!floorApplies(g) || g.topInRoot >= g.floor - 0.5) && g.btnTop >= g.top - 0.5 && g.btnBottom <= g.bottom + 0.5 && g.linkBottom <= g.bottom + 0.5 && (!g.linkBelow || g.btnBottom <= g.linkTop + 0.5) && g.btnBottom <= g.winH && g.errBottom !== null && g.errBottom <= g.btnTop + 0.5 && !g.panelScrolls;
+    const shortOk = (g) => !!g && g.bottom <= g.winH - 24 + 0.5 && g.top >= 23.5 && Math.abs((g.top + g.bottom) / 2 - g.winH / 2) <= 1.5 && g.btnTop >= g.top - 0.5 && g.btnBottom <= g.bottom + 0.5 && g.linkBottom <= g.bottom + 0.5 && (!g.linkBelow || g.btnBottom <= g.linkTop + 0.5) && g.btnBottom <= g.winH && g.errBottom !== null && g.errBottom <= g.btnTop + 0.5 && !g.panelScrolls;
     const BTN = "(() => { const b = document.querySelector('.wz-popout button[type=submit]'); const cs = getComputedStyle(b); const a = document.activeElement; return { color: cs.color, border: cs.borderTopColor, shadow: cs.boxShadow, active: a === b, focusVisible: b.matches(':focus-visible'), onTick: !!a && a.classList.contains('wz-adult-box') }; })()";
     const SCROLLTO = (end) => `(() => { const p = document.querySelector('.wz-popout'); const sc = p.querySelector('.wz-popout-scroll'); const y = ${end ? '1e6' : '0'}; if (sc) sc.scrollTop = y; p.scrollTop = y; return true; })()`;
     const BTNY = "(() => Math.round(document.querySelector('.wz-popout button[type=submit]').getBoundingClientRect().top * 10) / 10)()";
@@ -310,7 +356,10 @@ await withHarness(async (app) => {
     };
     const SQ = "(() => { const p = document.querySelector('.wz-popout'); const sc = p.querySelector('.wz-popout-scroll'); const e = p.querySelector('.wz-error'); const h = p.querySelector('.wz-bighead'); const b = p.querySelector('button[type=submit]'); const l = p.querySelector('.wz-secondary'); const cs = getComputedStyle(p); const sr = sc.getBoundingClientRect(); const er = e ? e.getBoundingClientRect() : null; const br = b.getBoundingClientRect(); const q = (x) => Math.round(x * 10) / 10; const fs = (el) => el ? getComputedStyle(el).fontSize : null; return { squeeze: p.getAttribute('data-squeeze'), win: q(sc.clientHeight), headInScroll: !!h && sc.contains(h), errInScroll: !!e && sc.contains(e), errInView: !!er && er.top >= sr.top - 0.5 && er.bottom <= sr.bottom + 0.5, errH: er ? q(er.height) : 0, atBottom: sc.scrollHeight - sc.scrollTop - sc.clientHeight <= 1.5, padT: cs.paddingTop, padB: cs.paddingBottom, btnH: q(br.height), gapBL: q(l.getBoundingClientRect().top - br.bottom), fonts: { head: fs(h), field: fs(p.querySelector('.wz-field')), btn: fs(b), link: fs(p.querySelector('.wz-link')) } }; })()";
     const base0 = await ev("(() => { const p = document.querySelector('.wz-popout'); const fs = (el) => el ? getComputedStyle(el).fontSize : null; return { padT: getComputedStyle(p).paddingTop, head: fs(p.querySelector('.wz-bighead')), field: fs(p.querySelector('.wz-field')), btn: fs(p.querySelector('button[type=submit]')), link: fs(p.querySelector('.wz-link')) }; })()");
-    await app.emulateDpr(1, 1366, 560); await sleep(800);
+    // PARKED 2026-12-06 (POLISH, D3: Nick, Dec 6, "Middle of the window in every theme is fine": the account box sits in the middle of the window on every face, in every theme, and no longer keeps clear of the mark; the old place was Fable Nov 18). As it stood, verbatim; live successor below:
+    // await app.emulateDpr(1, 1366, 560); await sleep(800);
+    const SH24 = cfg.theme === 'machina' ? 250 : 420;   // D3: the window short enough for the box to scroll its fields (it was 560 while the box sat low)
+    await app.emulateDpr(1, 1366, SH24); await sleep(800);
     await goFace('signin');
     await ev("(() => { window.__fl0 = window.fetch.bind(window); window.fetch = (u, o) => String(u).includes('/auth/login') ? Promise.reject(new TypeError('Failed to fetch')) : window.__fl0(u, o); return true; })()");
     await ev("document.querySelector('.wz-popout button[type=submit]').click(); true");
@@ -365,7 +414,9 @@ await withHarness(async (app) => {
     await ev(SCROLLTO(false)); await sleep(150); const y0 = await ev(BTNY);
     await ev(SCROLLTO(true)); await sleep(150); const y1 = await ev(BTNY);
     const pinned24 = Math.abs(y0 - y1) <= 0.5 && a24 && a24.scrolls === true;
-    check('P24', shortOk(s24) && shortOk(a24) && pinned24, `1366x560 with the error: sign-in ${JSON.stringify(s24)}; create-account ${JSON.stringify(a24)}; button top ${y0} scrolled to the top, ${y1} to the foot`);
+    // PARKED 2026-12-06 (POLISH, D3: Nick, Dec 6, "Middle of the window in every theme is fine": the account box sits in the middle of the window on every face, in every theme, and no longer keeps clear of the mark; the old place was Fable Nov 18). As it stood, verbatim; live successor below:
+    // check('P24', shortOk(s24) && shortOk(a24) && pinned24, `1366x560 with the error: sign-in ${JSON.stringify(s24)}; create-account ${JSON.stringify(a24)}; button top ${y0} scrolled to the top, ${y1} to the foot`);
+    check('P24-B', shortOk(s24) && shortOk(a24) && pinned24, `1366x${SH24} with the error: sign-in ${JSON.stringify(s24)}; create-account ${JSON.stringify(a24)}; button top ${y0} scrolled to the top, ${y1} to the foot`);
     if (cfg.theme !== 'machina') {
       const unchanged = (g) => g.squeeze === null && !g.headInScroll && !g.errInScroll && g.padT === base0.padT;
       check('P27U', unchanged(sqSignin) && unchanged(sqA), `at 560 with the error, sign-in ${JSON.stringify({ squeeze: sqSignin.squeeze, head: sqSignin.headInScroll, err: sqSignin.errInScroll, pad: sqSignin.padT })}, create-account ${JSON.stringify({ squeeze: sqA.squeeze, head: sqA.headInScroll, err: sqA.errInScroll, pad: sqA.padT })}, panel padding at 768 ${base0.padT}`);
@@ -420,7 +471,9 @@ await withHarness(async (app) => {
     await sleep(500);
     await ev("(() => { const st = document.createElement('style'); st.id = 'mut-cap'; st.textContent = '.wz-arrival .wz-screen.wz-popout{ max-height:none !important; }'; document.head.appendChild(st); return true; })()"); await sleep(400);
     const m24 = await ev(SHORT);
-    check('P24M', !shortOk(m24) && (m24.bottom > m24.winH - 24 || (floorApplies(m24) && m24.topInRoot < m24.floor - 0.5)), `the old cap (no max-height; landed: panel ${m24 && m24.top}..${m24 && m24.bottom} in a ${m24 && m24.winH} window, floor ${m24 && m24.floor}): P24's read goes RED`);
+    // PARKED 2026-12-06 (POLISH, D3: Nick, Dec 6, "Middle of the window in every theme is fine": the account box sits in the middle of the window on every face, in every theme, and no longer keeps clear of the mark; the old place was Fable Nov 18). As it stood, verbatim; live successor below:
+    // check('P24M', !shortOk(m24) && (m24.bottom > m24.winH - 24 || (floorApplies(m24) && m24.topInRoot < m24.floor - 0.5)), `the old cap (no max-height; landed: panel ${m24 && m24.top}..${m24 && m24.bottom} in a ${m24 && m24.winH} window, floor ${m24 && m24.floor}): P24's read goes RED`);
+    check('P24M-B', !shortOk(m24) && (m24.bottom > m24.winH - 24 || m24.top < 23.5), `the old cap (no max-height; landed: panel ${m24 && m24.top}..${m24 && m24.bottom} in a ${m24 && m24.winH} window): P24-B's read goes RED`);
     await ev("document.getElementById('mut-cap').remove(); true"); await sleep(300);
     await ev("(() => { const st = document.createElement('style'); st.id = 'mut-asone'; st.textContent = '.wz-arrival .wz-screen.wz-popout{ display:block !important; overflow-y:auto !important; } .wz-arrival .wz-popout .wz-popout-scroll{ display:contents !important; } .wz-arrival .wz-popout .wz-form{ display:block !important; } .wz-arrival .wz-popout .wz-fieldcol{ padding-bottom:420px !important; }'; document.head.appendChild(st); return true; })()"); await sleep(400);
     await ev(SCROLLTO(false)); await sleep(150); const z0 = await ev(BTNY);
@@ -431,7 +484,9 @@ await withHarness(async (app) => {
       await goFace('signin');
       await ev("(() => { const st = document.createElement('style'); st.id = 'mut-top313'; st.textContent = '.wz-arrival .wz-screen.wz-popout[data-popout=signin]{ top:313px !important; max-height:calc(100% - 313px - 24px) !important; }'; document.head.appendChild(st); return true; })()"); await sleep(400);
       const m3 = await ev(SHORT);
-      check('P24M3', !!m3 && m3.topInRoot < m3.floor - 0.5, `the old sign-in top (landed: top ${m3 && m3.topInRoot}, the mark's floor ${m3 && m3.floor}): P24's floor read goes RED`);
+      // PARKED 2026-12-06 (POLISH, D3: Nick, Dec 6, "Middle of the window in every theme is fine": the account box sits in the middle of the window on every face, in every theme, and no longer keeps clear of the mark; the old place was Fable Nov 18). As it stood, verbatim; live successor below:
+      // check('P24M3', !!m3 && m3.topInRoot < m3.floor - 0.5, `the old sign-in top (landed: top ${m3 && m3.topInRoot}, the mark's floor ${m3 && m3.floor}): P24's floor read goes RED`);
+      check('P24M3-B', !!m3 && Math.abs((m3.top + m3.bottom) / 2 - m3.winH / 2) > 1.5, `the sign-in's old place (landed: top ${m3 && m3.top}, foot ${m3 && m3.bottom} in a ${m3 && m3.winH} window): P24-B's middle read goes RED`);
       await ev("document.getElementById('mut-top313').remove(); true"); await sleep(300);
     }
     await app.emulateDpr(1, 1366, 768); await sleep(800);
