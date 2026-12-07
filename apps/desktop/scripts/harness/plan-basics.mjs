@@ -252,7 +252,14 @@ await withHarness(async (app) => {
   const madeIds = liveCards(bm).map((c) => c.id);
   const rowTwo = await app.evalJs("(() => { const r = document.querySelectorAll('[data-back-plan] > .wz-back-plan-list > [data-plan-row]')[1]; return r ? r.dataset.planRow : null; })()");
   await app.evalJs(`(() => { const i = document.querySelector('[data-plan-row="' + ${J(rowTwo)} + '"] [data-plan-name]'); if (!i) return false; i.focus(); i.setSelectionRange(i.value.length, i.value.length); return true; })()`);
-  await app.typeKeys(' mine'); await app.key('Enter'); await sleep(500);
+  const panelOpen = () => app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open')");
+  const open0 = await panelOpen();
+  await app.typeKeys(' mine'); await sleep(200);
+  const open1 = await panelOpen();
+  await app.key('Enter'); await sleep(500);
+  const open2 = await panelOpen();
+  if (open2 !== 'true') { await press(app, '.wz-tutor-grip'); await sleep(700); }   // she opens the side panel again (a key outside it shuts it: the Tutor's own rule); the Undo line lives in the Plan, which stays
+  const open3 = await panelOpen();
   const renamed = (await app.evalJs(ENTRY((await app.evalJs(ENTRY(p3))).planBoardId))).boxes.find((b) => b.id === rowTwo);
   const barBefore = await app.evalJs("document.querySelector('[data-graft-undo] span')?.textContent || null");
   const geo = await app.evalJs(`(() => { const r = (q) => { const e = document.querySelector(q); if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)]; }; return { panel: r('[data-back-plan]'), bar: r('[data-graft-undo]'), btn: r('[data-graft-undo] button'), list: r('.wz-back-plan-list'), tutor: (() => { const t = document.querySelector('.wz-tutor-panel'); if (!t) return null; const c = getComputedStyle(t); return { open: t.getAttribute('data-open'), tf: c.transform, pe: c.pointerEvents, op: c.opacity, vis: c.visibility, tr: c.transitionDuration }; })(), hitBtn: (() => { const b = document.querySelector('[data-graft-undo] button'); if (!b) return null; const r = b.getBoundingClientRect(); const h = document.elementFromPoint(Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)); return h ? h.tagName + '.' + h.className : null; })(), active: document.activeElement ? document.activeElement.tagName + '.' + (document.activeElement.className || '') : null }; })()`);
@@ -267,7 +274,7 @@ await withHarness(async (app) => {
   const others = madeIds.filter((id) => id !== rowTwo).map((id) => byId[id]);
   ok('S3h: Undo takes back the made rows still as made (stamped deleted and purged) and sends the one she renamed to the Trash (stamped deleted, kept, her words in it)',
     madeIds.length === 4 && !!renamed && /mine$/.test(renamed.text) && !!keptRow && !!keptRow.deletedAt && !keptRow.purgedAt && /mine$/.test(keptRow.text) && others.length === 3 && others.every((b) => !!b && !!b.purgedAt) && liveCards(bu).length === 0 && liveLinks(bu).length === 0,
-    J({ barBefore, geo, undoPress, barAfter, madeIds: madeIds.length, renamed: renamed && renamed.text, kept: keptRow && { text: keptRow.text, deletedAt: !!keptRow.deletedAt, purgedAt: !!keptRow.purgedAt }, others: others.map((b) => b && { purged: !!b.purgedAt, deleted: !!b.deletedAt }) }));
+    J({ panelSteps: [open0, open1, open2, open3], barBefore, geo, undoPress, barAfter, madeIds: madeIds.length, renamed: renamed && renamed.text, kept: keptRow && { text: keptRow.text, deletedAt: !!keptRow.deletedAt, purgedAt: !!keptRow.purgedAt }, others: others.map((b) => b && { purged: !!b.purgedAt, deleted: !!b.deletedAt }) }));
 
   // ---------------------------------------------------------------- M1: Arbor and Flux read the Plan as it was, switch on
   for (const theme of ['plateau', 'flux']) {
