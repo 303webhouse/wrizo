@@ -6,7 +6,8 @@
 //   RENAMED         a starter Card whose first line she renamed, its line end kept, still shows its question
 //   VISUAL          a Visual-preset Card (no text, a question): shows it untouched; one word typed (real keys, shown to land in storage) hides it; Enter with nothing under it shows it again; a word under the line hides it again
 //   CHILD           a "Scene n" child Card (a title and a line end, a question, no deckStep) shows its question
-//   CONTROLS        a dealt step (deckStep) still shows its question; a Card with no question shows none; a Card's DOM height is the same whether its question shows or hides
+//   CONTROLS        a dealt step (deckStep) still shows its question; a Card with no question shows none
+//   HEIGHT          the same keys into a Card with a question (shown) and one without leave the two the same height; the starter Cards of the two arrival Boards draw at one height
 // Run (the Actions harness):  node apps/desktop/scripts/harness/grey-first-line.mjs
 import { withHarness } from '../runtime-verify.mjs';
 
@@ -113,6 +114,7 @@ await withHarness(async (app) => {
     card('gf-parent', 'Opening\n', 0.04, 0.34, { prompt: 'What opens it?', deckStep: { deck: 'three-act', step: 'st0' } }),
     card('gf-child', 'Scene 1\n', 0.36, 0.34, { prompt: 'What happens in this scene?', parentId: 'gf-parent' }),
     card('gf-plain', 'Plain\n', 0.68, 0.34),
+    card('gf-twin', '', 0.04, 0.64),
   ] };
   await app.evalJs(`window.wrizoApplyRemoteBoard(${J(board)}); window.wrizoFlushNow && window.wrizoFlushNow(); null`);
   await openPage(app, 'gf-board');
@@ -129,6 +131,10 @@ await withHarness(async (app) => {
   const sv1 = await app.evalJs(stored('gf-visual', 'gf-board')); const v1 = await g('gf-visual'); heights.push(v1 && v1.h);
   const t2 = await writeIn(app, 'gf-visual', ['Enter']); await settle();
   const sv2 = await app.evalJs(stored('gf-visual', 'gf-board')); const v2 = await g('gf-visual'); heights.push(v2 && v2.h);
+  // the twin: a Card with no question, given the same keys, to read what the question adds to a Card's height
+  const w1 = await writeIn(app, 'gf-twin', ['word']); await settle();
+  const w2 = await writeIn(app, 'gf-twin', ['Enter']); await settle();
+  const swt = await app.evalJs(stored('gf-twin', 'gf-board')); const tw = await g('gf-twin');
   const t3 = await writeIn(app, 'gf-visual', ['under it']); await settle();
   const sv3 = await app.evalJs(stored('gf-visual', 'gf-board')); const v3 = await g('gf-visual'); heights.push(v3 && v3.h);
   ok('VISUAL a Visual-preset Card shows its question untouched; one word (real keys, in storage) hides it; Enter with nothing under it shows it again; a word under the line hides it again',
@@ -138,12 +144,16 @@ await withHarness(async (app) => {
       && t3.pressed && sv3 && /^word\n.*under it/.test(sv3.text || '') && !!v3 && v3.grey === null,
     { visual0, t1, sv1, v1: v1 && { grey: v1.grey }, t2, sv2, v2: v2 && { grey: v2.grey }, t3, sv3, v3: v3 && { grey: v3.grey } });
 
-  const fixedH = heights.every((h) => typeof h === 'number') && Math.max(...heights) - Math.min(...heights) <= 0.5;
-  ok('CONTROLS a dealt step still shows its question; a Card with no question shows none; a Card\'s height is the same whether its question shows or hides',
-    !!parent && parent.grey === 'What opens it?' && shownAfter(parent) && !!plain && plain.grey === null && fixedH, { parent, plain, heights });
+  ok('CONTROLS a dealt step still shows its question; a Card with no question shows none',
+    !!parent && parent.grey === 'What opens it?' && shownAfter(parent) && !!plain && plain.grey === null, { parent, plain });
+  const starters = [...f1, ...f2];
+  ok('HEIGHT showing a question does not change a Card\'s height: the same keys into a Card with a question (shown) and one without leave the two the same height, and the starter Cards of the two arrival Boards draw at one height',
+    !!v2 && v2.grey === Q && !!tw && tw.grey === null && !!swt && swt.text === 'word\n' && !!w1.pressed && !!w2.pressed && Math.abs(v2.h - tw.h) <= 0.5
+      && starters.length === 7 && starters.every((f) => f.h === starters[0].h),
+    { withQuestion: v2 && v2.h, without: tw && tw.h, stored: swt, starterHeights: starters.map((f) => f.h), states: heights });
   return checks;
 });
 
 const passed = checks.filter((c) => c.pass).length;
-console.log(passed === checks.length && checks.length === 7 ? `\nGREY-FIRST-LINE VERIFY: PASS (${checks.length} checks)` : `\nGREY-FIRST-LINE VERIFY: FAIL - ${checks.length - passed}/${checks.length} failed`);
-process.exit(passed === checks.length && checks.length === 7 ? 0 : 1);
+console.log(passed === checks.length && checks.length === 8 ? `\nGREY-FIRST-LINE VERIFY: PASS (${checks.length} checks)` : `\nGREY-FIRST-LINE VERIFY: FAIL - ${checks.length - passed}/${checks.length} failed`);
+process.exit(passed === checks.length && checks.length === 8 ? 0 : 1);
