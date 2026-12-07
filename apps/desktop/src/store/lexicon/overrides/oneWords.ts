@@ -436,6 +436,21 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   authDoorWrite: 'Write',
   authDoorOpen: 'Open',
   authSignIn: { a: 'Sign in', m: 'Sign in' },
+  // THE PLAN'S BASICS (VISUAL-B, Dec 7; behind ?plans=1, Machina): the words with Page and Section in them, the one set's
+  planEmptyHead: 'This Page has no Plan yet.',
+  planEmptyLine: 'The Plan is what you mean to write. Sections are what you have written.',
+  planEmptySections: 'From My Sections',
+  planSecTitle: 'A Plan From My Sections',
+  planSecLeft: 'YOUR {n} SECTIONS',
+  planSecLeftOne: 'YOUR 1 SECTION',
+  planSecNote: 'Each row opens its Section. Rows with words are ticked already. Add the rows still to come after.',
+  planSecFoot: 'For writing first and planning after. Sections are not changed.',
+  planNoSection: 'no Section',
+  planFootCount: '{n} of {total} rows have Sections',
+  planFootCountOne: '{n} of 1 row has a Section',
+  planSecMade: '{n} rows added from your Sections.',
+  planSecMadeOne: '1 row added from your Sections.',
+  planSecNone: 'This Page has no Sections yet.',
 };
 
 const CELL: Record<ThemeId, 'a' | 'f' | 'm'> = { plateau: 'a', flux: 'f', machina: 'm', nomad: 'a' };   // Nomad reads the one set in Arbor's casing (Nick, Dec 1: "Same word as every theme for now")

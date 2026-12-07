@@ -1,0 +1,51 @@
+/* THE PLAN'S BASICS (VISUAL-B, Dec 7; behind ?plans=1, Machina; mockups B4 foot, B5, B9). Every rule is under Machina and under a mark only the switch draws (data-plan-empty-basics, data-plan-add-wrap,
+   data-plan-nosec, data-plan-count, data-plan-sections), so with the switch off none of it matches anything and the Plan is as it was. */
+
+/* S1 - the empty Plan: a mark, one head, one line, three doors */
+[data-theme='machina'] .wz-plan-empty{ display:flex; flex-direction:column; align-items:stretch; gap:8px; padding:36px 28px 0; text-align:center; }
+[data-theme='machina'] .wz-plan-empty-mark{ align-self:center; color:var(--text-low); margin-bottom:6px; }
+[data-theme='machina'] .wz-plan-empty-head{ font-family:var(--font-ui); font-size:14px; font-weight:600; color:var(--text-hi); }
+[data-theme='machina'] .wz-plan-empty-line{ margin:0 0 12px; font-family:var(--font-ui); font-size:12px; line-height:1.5; color:var(--text-low); }
+[data-theme='machina'] .wz-plan-empty-btn{ box-sizing:border-box; display:flex; align-items:center; justify-content:center; gap:8px; height:30px; padding:0 10px; background:none; border:1px solid var(--ink-border-strong); color:var(--text-hi); font-family:var(--font-ui); font-size:12px; cursor:pointer; }
+[data-theme='machina'] .wz-plan-empty-btn:hover:not(:disabled), [data-theme='machina'] .wz-plan-empty-btn:focus-visible{ border-color:var(--text-mid); outline:none; }
+[data-theme='machina'] .wz-plan-empty-btn:focus-visible{ outline:2px solid var(--text-hi); outline-offset:2px; }
+[data-theme='machina'] .wz-plan-empty-btn:disabled{ opacity:.35; cursor:default; }
+[data-theme='machina'] .wz-plan-empty-first{ background:var(--text-hi); color:var(--desk-ground); border-color:var(--text-hi); }
+
+/* S2 - the row she types: a "+" before the field */
+[data-theme='machina'] .wz-back-plan-add[data-plan-add-wrap]{ display:flex; align-items:center; gap:6px; }
+[data-theme='machina'] .wz-back-plan-add[data-plan-add-wrap] .wz-back-plan-input{ flex:1 1 auto; width:auto; min-width:0; }
+[data-theme='machina'] .wz-back-plan-plus{ flex:none; width:14px; text-align:center; font-family:var(--font-ui); font-size:14px; line-height:1; color:var(--text-mid); }
+
+/* S4 - two quiet marks: the row with no Section, and the one line at the foot */
+[data-theme='machina'] .wz-back-plan-nosec{ flex:none; font-family:var(--font-ui); font-size:10px; letter-spacing:.04em; color:var(--text-low); white-space:nowrap; }
+[data-theme='machina'] .wz-back-plan-row:hover .wz-back-plan-nosec, [data-theme='machina'] .wz-back-plan-row:focus-within .wz-back-plan-nosec{ display:none; }   /* the door wakes in its place, as it does today */
+[data-theme='machina'] .wz-plan-count{ margin-top:8px; font-family:var(--font-ui); font-size:11px; color:var(--text-low); }
+
+/* S3 - A Plan From My Sections */
+[data-theme='machina'] .wz-pfs-scrim{ position:fixed; inset:0; z-index:220; display:flex; align-items:center; justify-content:center; background:rgba(8,10,12,.62); }
+[data-theme='machina'] .wz-pfs{ box-sizing:border-box; width:min(880px, calc(100vw - 48px)); max-height:calc(100vh - 48px); display:flex; flex-direction:column; background:var(--desk-ground); color:var(--text-hi); border:1px solid var(--ink-border-strong); font-family:var(--font-ui); }
+[data-theme='machina'] .wz-pfs:focus{ outline:none; }
+[data-theme='machina'] .wz-pfs-head{ display:flex; align-items:center; gap:12px; padding:16px 20px; border-bottom:1px solid var(--ink-border-strong); }
+[data-theme='machina'] .wz-pfs-title{ flex:1 1 auto; font-size:15px; font-weight:600; }
+[data-theme='machina'] .wz-pfs-x{ width:24px; height:24px; padding:0; background:none; border:1px solid transparent; color:var(--text-mid); font-size:18px; line-height:1; cursor:pointer; }
+[data-theme='machina'] .wz-pfs-x:hover, [data-theme='machina'] .wz-pfs-x:focus-visible{ color:var(--text-hi); border-color:var(--ink-border-strong); outline:none; }
+[data-theme='machina'] .wz-pfs-body{ display:flex; align-items:flex-start; gap:20px; padding:20px; min-height:300px; overflow-y:auto; }
+[data-theme='machina'] .wz-pfs-col{ flex:1 1 0; min-width:0; }
+[data-theme='machina'] .wz-pfs-colhead{ margin-bottom:10px; font-size:10px; letter-spacing:.16em; color:var(--text-mid); }
+[data-theme='machina'] .wz-pfs-list{ list-style:none; margin:0; padding:0; }
+[data-theme='machina'] .wz-pfs-line{ display:flex; align-items:center; gap:10px; min-height:30px; border-bottom:1px solid var(--ink-border-strong); font-size:13px; }
+[data-theme='machina'] .wz-pfs-bar{ flex:none; width:3px; align-self:stretch; margin:3px 0; }
+[data-theme='machina'] .wz-pfs-glyph, [data-theme='machina'] .wz-pfs-dots{ flex:none; color:var(--text-low); font-size:11px; }
+[data-theme='machina'] .wz-pfs-name{ flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+[data-theme='machina'] .wz-pfs-words{ flex:none; font-size:11px; color:var(--text-low); font-variant-numeric:tabular-nums; }
+[data-theme='machina'] .wz-pfs-tick{ flex:none; font-size:13px; color:var(--text-hi); padding-right:2px; }
+[data-theme='machina'] .wz-pfs-arrow{ flex:none; align-self:center; color:var(--text-mid); font-size:16px; }
+[data-theme='machina'] .wz-pfs-note{ margin:12px 0 0; font-size:11px; line-height:1.5; color:var(--text-low); }
+[data-theme='machina'] .wz-pfs-foot{ display:flex; align-items:center; gap:12px; padding:14px 20px; border-top:1px solid var(--ink-border-strong); }
+[data-theme='machina'] .wz-pfs-footnote{ flex:1 1 auto; font-size:11px; color:var(--text-low); }
+[data-theme='machina'] .wz-pfs-btn{ height:30px; padding:0 12px; background:none; border:1px solid transparent; color:var(--text-hi); font-family:var(--font-ui); font-size:12px; cursor:pointer; }
+[data-theme='machina'] .wz-pfs-btn:hover:not(:disabled){ border-color:var(--ink-border-strong); }
+[data-theme='machina'] .wz-pfs-btn:focus-visible{ outline:2px solid var(--text-hi); outline-offset:2px; }
+[data-theme='machina'] .wz-pfs-make{ background:var(--text-hi); color:var(--desk-ground); border-color:var(--text-hi); }
+[data-theme='machina'] .wz-pfs-make:disabled{ opacity:.35; cursor:default; }
