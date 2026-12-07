@@ -143,8 +143,10 @@ try { await withHarness(async (app) => {
   //>  ok('MS8 the doors are not live before 3.75 s', before && before.compose && before.compose.wait, before && before.compose);
   // PARKED, NOT DELETED (FIX, Dec 5; the Flux v6 ending (Fable, Dec 5, 3:07 pm: the failing monitor and the old-TV switch-off replace the tear, the brownout and the power-out); the doors are live as soon as they have typed). The old line, verbatim, then the successor.
   //>  ok('MS8 [successor] the doors are not live before 4.3 s', late && late.compose && late.compose.wait, late && late.compose);
-  ok('MS8 [successor 2] the doors are not live while they are still typing (3.64 s)', late && late.compose && late.compose.wait && late.compose.cmd !== '[ COMPOSE ]', late && late.compose);
-  ok('MS9 signed out: [ LOG IN ] and [ COMPOSE ], live, with focus on COMPOSE', end && end.login && end.login.cmd === '[ LOG IN ]' && !end.login.wait && end.compose && end.compose.cmd === '[ COMPOSE ]' && !end.compose.wait && end.compose.focused && !end.resume, end && { login: end.login, compose: end.compose, resume: end.resume });
+  //>  ok('MS8 [successor 2] the doors are not live while they are still typing (3.64 s)', late && late.compose && late.compose.wait && late.compose.cmd !== '[ COMPOSE ]', late && late.compose);   // SUPERSEDED (Dec 6, FIX D1: the word is [ START WRITING ]), kept verbatim
+  ok('MS8 [successor 3] the doors are not live while they are still typing (3.64 s)', late && late.compose && late.compose.wait && late.compose.cmd !== '[ START WRITING ]', late && late.compose);
+  //>  ok('MS9 signed out: [ LOG IN ] and [ COMPOSE ], live, with focus on COMPOSE', end && end.login && end.login.cmd === '[ LOG IN ]' && !end.login.wait && end.compose && end.compose.cmd === '[ COMPOSE ]' && !end.compose.wait && end.compose.focused && !end.resume, end && { login: end.login, compose: end.compose, resume: end.resume });   // SUPERSEDED (Dec 6, FIX D1: the doors are START WRITING and RESUME WRITING), kept verbatim
+  ok('MS9 [successor D1] signed out: [ RESUME WRITING ] and [ START WRITING ], live, with focus on START WRITING', end && end.login && end.login.cmd === '[ RESUME WRITING ]' && !end.login.wait && end.compose && end.compose.cmd === '[ START WRITING ]' && !end.compose.wait && end.compose.focused && !end.resume, end && { login: end.login, compose: end.compose, resume: end.resume });
   // PARKED, NOT DELETED (FIX, Dec 5; the Flux v6 ending (Fable, Dec 5, 3:07 pm: the failing monitor and the old-TV switch-off replace the tear, the brownout and the power-out); "doors with no box": the ring is gone, V6-DOORS and V6-TAB below are its successors). The old line, verbatim.
   //>  ok('MS10 the focus ring is 2 px or more on screen', end && end.ringPx >= 2, end && end.ringPx);
   // PARKED, NOT DELETED (FIX, Dec 5; the Flux v6 ending (Fable, Dec 5, 3:07 pm: the failing monitor and the old-TV switch-off replace the tear, the brownout and the power-out); V6-REST below is the successor: the doors stand where they stood through the whole ending). The old lines, verbatim.
@@ -176,7 +178,8 @@ try { await withHarness(async (app) => {
   ok('SP11 [successor] the natural end: once the ending has played the picture is gone and the doors stand alone on #010507', natural && natural.words === 0 && natural.bodyShown === false && natural.ground === 'rgb(1, 5, 7)' && natural.compose && natural.compose.shown, natural && { words: natural.words, body: natural.bodyShown, ground: natural.ground });
   ok('MS13 LOG IN opens the sign-in pop-out', canLogin && await pressDoor('login') && await soft("!!document.querySelector('.wz-popout[data-popout=signin]')", 3000), await ev("!!document.querySelector('.wz-popout')"));
   const behind = await ev("(() => { const c = document.querySelector('.wz-popout-chart .wz-flux5'); if (!c) return null; const lit = (n) => getComputedStyle(n).visibility !== 'hidden' && n.getClientRects().length > 0; return { doors: [...c.querySelectorAll('[data-flux-door] .cmd')].map((n) => n.textContent.trim()), words: [...c.querySelectorAll('text')].filter((n) => n.textContent.trim() && !n.closest('[data-flux-door]') && lit(n)).length }; })()");
-  ok('SP12 the sign-in pop-out opens over the at-rest frame: its picture is the doors alone', behind && behind.words === 0 && behind.doors.includes('[ LOG IN ]') && behind.doors.includes('[ COMPOSE ]'), behind);
+  //>  ok('SP12 the sign-in pop-out opens over the at-rest frame: its picture is the doors alone', behind && behind.words === 0 && behind.doors.includes('[ LOG IN ]') && behind.doors.includes('[ COMPOSE ]'), behind);   // SUPERSEDED (Dec 6, FIX D1: the doors are START WRITING and RESUME WRITING), kept verbatim
+  ok('SP12 [successor D1] the sign-in pop-out opens over the at-rest frame: its picture is the doors alone', behind && behind.words === 0 && behind.doors.includes('[ RESUME WRITING ]') && behind.doors.includes('[ START WRITING ]'), behind);
 
   await open({ anon: false, hold: '50' });
   await soft("typeof window.wrizoCreateJournalPage === 'function'", 20000);
@@ -188,7 +191,8 @@ try { await withHarness(async (app) => {
   await app.reload();
   const inLive = await live();
   const signedIn = inLive ? await at(DONE + 1) : null;
-  ok('MS14 signed in: [ RESUME ] takes LOG IN\'s place', signedIn && signedIn.resume && signedIn.resume.cmd === '[ RESUME ]' && !signedIn.login, signedIn && { resume: signedIn.resume, login: signedIn.login });
+  //>  ok('MS14 signed in: [ RESUME ] takes LOG IN\'s place', signedIn && signedIn.resume && signedIn.resume.cmd === '[ RESUME ]' && !signedIn.login, signedIn && { resume: signedIn.resume, login: signedIn.login });   // SUPERSEDED (Dec 6, FIX D1: the doors are START WRITING and RESUME WRITING), kept verbatim
+  ok('MS14 [successor D1] signed in: [ RESUME WRITING ] takes the right-hand door place', signedIn && signedIn.resume && signedIn.resume.cmd === '[ RESUME WRITING ]' && !signedIn.login, signedIn && { resume: signedIn.resume, login: signedIn.login });
   ok('MS15 RESUME opens her last doc', inLive && await pressDoor('resume') && await soft("location.hash === '#/page/ms-last'", 5000), await ev('location.hash'));
 
   // REDUCED MOTION AND SMALL WINDOWS
@@ -286,7 +290,8 @@ try { await withHarness(async (app) => {
   await app.cdp('Page.removeScriptToEvaluateOnNewDocument', { identifier: spy.identifier });
   const took = clock && clock.run && clock.live ? Math.round(clock.live - clock.run) : null;
   console.log(`INFO live after ${took} ms, reading "${clock && clock.cmd}"`);
-  ok('V6-LIVE the doors are live as soon as they have typed: about 3.74 s after the run starts, the command whole', took !== null && took >= 3600 && took <= 4150 && clock.cmd === '[ COMPOSE ]', { took, cmd: clock && clock.cmd });
+  //>  ok('V6-LIVE the doors are live as soon as they have typed: about 3.74 s after the run starts, the command whole', took !== null && took >= 3600 && took <= 4150 && clock.cmd === '[ COMPOSE ]', { took, cmd: clock && clock.cmd });   // SUPERSEDED (Dec 6, FIX D1: the doors are START WRITING and RESUME WRITING), kept verbatim
+  ok('V6-LIVE [successor D1] the doors are live as soon as they have typed: about 3.74 s after the run starts, the command whole', took !== null && took >= 3600 && took <= 4150 && clock.cmd === '[ START WRITING ]', { took, cmd: clock && clock.cmd });
 
   // THE DOORS: no box; cyan on hover, brass on press, the hover colour on Tab focus only
   await openFront();
