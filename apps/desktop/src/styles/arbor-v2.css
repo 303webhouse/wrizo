@@ -67,7 +67,7 @@
   --arbor-lamp-rgb:255,236,190;
   --arbor2-pool-a:.7; --arbor2-pool-b:.25;
   --arbor2-bar:#3A4322; --arbor2-bar-line:#4E5A30;   /* r19 §18.2: the bars olive by day */
-  --arbor2-vine:#4F6B2C; --arbor2-vine-k:1;          /* r19 §18.1 F: the day vines leaf green */
+  --arbor2-vine:#5E4A2E; --arbor2-vine-k:.6;          /* D4 (Fable Dec 6: the day room has its own colours): the day vines the root's ink-brown at about half strength (was the leaf green at 1); Nick may change it */
 }
 :root[data-arbor2][data-theme='plateau'][data-arbor2-room='day'] .mode-page.focused{ box-shadow:0 0 0 1px var(--paper-border); }
 /* THE SPLASH IS UNTOUCHED (spec §14 item 10). Nick's sketch is drawn in cream for a dark ground; on the whitewash it vanished (seen in the
@@ -1003,7 +1003,7 @@
 :root[data-arbor2][data-theme='plateau'][data-arbor2-room='day'][data-wz-writing='true'] :is(.arbor2-pergola, .arbor2-pagesh){ opacity:0; transition:opacity 6s ease; }
 :root[data-arbor2][data-theme='plateau'][data-wz-writing='true'] :is(.arbor2-pergola, .arbor2-pagesh) :is(.arbor2-pergola-drift, .wz-leaf){ animation-play-state:paused; }
 :root[data-arbor2][data-theme='plateau'][data-arbor2-room='day'] .wz-rhizome-field[data-vines='true']{ opacity:0; transition:opacity 3s ease; }
-:root[data-arbor2][data-theme='plateau'][data-arbor2-room='day'][data-wz-writing='true'] .wz-rhizome-field[data-vines='true']{ opacity:1; transition:opacity 6s ease; }
+:root[data-arbor2][data-theme='plateau'][data-arbor2-room='day'][data-wz-writing='true'] .wz-rhizome-field[data-vines='true']{ opacity:1; transition:opacity 2s ease; }   /* D4: 2 s, not 6: at 100 words it must already read */
 @media (prefers-reduced-motion: reduce){
   :root[data-arbor2][data-theme='plateau'] :is(.arbor2-pergola, .arbor2-pagesh) :is(.arbor2-pergola-drift, .wz-leaf){ animation:none !important; }
   :root[data-arbor2][data-theme='plateau'] :is(.arbor2-pergola, .arbor2-pagesh), :root[data-arbor2][data-theme='plateau'] .wz-rhizome-field[data-vines='true']{ transition:none !important; }
@@ -1016,6 +1016,8 @@
    The kept laps sit at ~40% (§8b, unchanged). */
 :root[data-arbor2][data-theme='plateau'] .wz-rhizome-field[data-vines='true']{ visibility:visible !important; }
 :root[data-arbor2][data-theme='plateau'] .wz-rhizome-field[data-vines='true'] .arbor2-vines{ opacity:var(--arbor2-vine-k, 1); }
+/* D4 (Fable, Dec 6 6:55 am, item 3): at night the branches and twigs (not the mains) wear a lighter hairline of their own, so they count past a Draft page's edge; the fill, the group strength and the mains are as they were */
+:root[data-arbor2][data-theme='plateau'][data-arbor2-room='night'] .wz-rhizome-field[data-vines='true'] .arbor2-vine:is([data-lv='1'], [data-lv='2']){ stroke:#9A7650; stroke-width:.7px; stroke-opacity:.85; }
 :root[data-arbor2][data-theme='plateau'] .wz-rhizome-field[data-vines='true'] .arbor2-vines-past{ opacity:.4; }
 :root[data-arbor2][data-theme='plateau'] .wz-rhizome-field[data-vines='true'] .arbor2-vine{ fill:var(--arbor2-vine); stroke:none; }
 @media (prefers-reduced-motion: reduce){
