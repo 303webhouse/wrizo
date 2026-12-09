@@ -3,6 +3,7 @@
 //   b10b-kind-menu        a World Board with the kind chip beside its name and its menu open
 //   b10a-map-opens        what "Make Board" leaves for a Map: the Board in Open with the ink tab out
 //   s1-storyboard-opens   a Board of the kind Storyboard, opened: its view and its drawer's grip
+//   s1-storyboard-to-open the same Board after she picks Open, with no load between
 //   gh workflow run frames.yml --ref ci/actions-harness -f ref=<sha> -f themes=machina -f widths=1366 -f tones=dark \
 //      -f screens_file=apps/desktop/scripts/frames/plan-kinds.mjs -f screens=b10a-new-board,b10b-kind-menu,b10a-map-opens,s1-storyboard-opens
 // A frame is a LOOK (a PNG a person reads), never a verdict: it writes no assertion. Seeded through the app's own seams; the switch is the address's ?plans=1.
@@ -63,6 +64,7 @@ async function dialog(app, name, kind) {
 export default {
   'b10a-new-board': async (app) => { await dialog(app, 'The Drowned Kingdom', 'world'); },
   's1-storyboard-opens': async (app) => { await seed(app); await open(app, 'kf-story'); },
+  's1-storyboard-to-open': async (app) => { await seed(app); await open(app, 'kf-story'); await click(app, '.show-as-btn[data-view="open"]', 1500); },
   'b10b-kind-menu': async (app) => {
     await seed(app);
     await open(app, 'kf-world');
