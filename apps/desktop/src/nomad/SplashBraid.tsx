@@ -4,10 +4,11 @@ import '../styles/nomad-splash.css';
 import { glyphByName } from './glyphs';
 import { NOMAD_MARK_PATH } from './NomadMark';
 
-// NOMAD'S SPLASH, "Braid" v4 (Nick approved it Dec 5; the picture is the Wrizors' concept page nomad-splash-braid-v4-concept.html, its camera, channels, letters and timing kept): her WRIZO mark lies on the
-// sand at the near left; a brass spark at the tip of the O's tail; the route leaves it, changing channels through four stages (no stage words, the glyphs from the one registry), Final draft popping while
-// "for humans who write" is drawn beside it; then two doors with no box blow in and stay: Write, and Sign in (signed in: Open). One drawing, three places: `splash` plays it; `door` is its finished frame on
-// the front door, the doors live; `still` is the finished frame behind the sign-in panel. Fetched only by a gated device wearing Nomad (components/SplashMark NomadSplash). All of its motion is the
+// NOMAD'S SPLASH, "Braid" v5.1 (Nick, Dec 9: the splashes are final; the picture is the Wrizors' concept page nomad-splash-v5-1-concept.html, its camera, channels, glyphs and timing kept): her WRIZO mark
+// lies on the sand at the near left; a brass spark at the tip of the O's tail; the route leaves it, changing channels through four stages (no stage words, the glyphs from the one registry), Final draft
+// popping while "for humans who write" is drawn beside it as four brass glyphs, under an afterglow on the horizon; then two door glyphs blow in past the mark and stay: the pen touching down (Start
+// Writing) and the line carried on after a break (Resume Writing), each name in a small box under its glyph on hover and on Tab. One drawing, three places: `splash` plays it; `door` is its finished frame
+// on the front door, the doors live; `still` is the finished frame behind the sign-in panel. Fetched only by a gated device wearing Nomad (components/SplashMark NomadSplash). All of its motion is the
 // stylesheet's, one pass each: no frame loop, one timer. No colour here: styles/nomad-splash.css gives it day or night.
 const CX = 683;
 const HZ = 300;
@@ -159,27 +160,21 @@ const TIP: Pt = [1061, 39];
 const mxL = S0[0] - (TIP[0] / 1079) * MWG;
 const mzFar = S0[1] + (TIP[1] / 545) * MDG;
 const markD = mapPath(NOMAD_MARK_PATH, (u, v) => proj([mxL + (u / 1079) * MWG, mzFar - (v / 545) * MDG]));
-// the tagline (Nick, Dec 5): right of Final draft, in brass, in the glyphs' own hand (single strokes, round ends), on the far sand. The exact camera would squash it to a hairline there, so the plane is
-// softened: the strokes lean as the mark does, the letters narrow a little as they recede and flatten by half, and they stay readable. It is a drawing, not a word of the app's.
-const LET: Record<string, [width: number, d: string]> = {
-  f: [8, 'M8 3 C6 1.5 3.5 2 3.5 5 L3.5 20 M1 10.5 L7 10.5'], o: [14, 'M7 10 C11.5 10 13 12.5 13 15 C13 18 11 20 7 20 C3 20 1 18 1 15 C1 12 3 10 7 10'],
-  r: [9, 'M2 10 L2 20 M2 14 C3.5 11 6 10 9 10.5'], h: [14, 'M2 2 L2 20 M2 14 C3 11 5.5 10 8 10 C11 10 12 12 12 14.5 L12 20'],
-  u: [14, 'M2 10 L2 15.5 C2 18.5 4 20 7 20 C10 20 12 18.5 12 15.5 L12 10 M12 15 L12 20'],
-  m: [20, 'M2 10 L2 20 M2 14 C3 11 4.5 10 6.5 10 C8.5 10 10 11.5 10 14 L10 20 M10 14 C11 11 12.5 10 14.5 10 C16.5 10 18 11.5 18 14 L18 20'],
-  a: [14, 'M12 10 L12 20 M12 15 C12 12 10 10 7 10 C3.5 10 1.5 12.5 1.5 15 C1.5 18 3.5 20 7 20 C10 20 12 18 12 15'],
-  n: [14, 'M2 10 L2 20 M2 14 C3 11 5.5 10 8 10 C11 10 12 12 12 14.5 L12 20'],
-  s: [13, 'M11 11.5 C10 10.3 8.5 10 6.5 10 C3.5 10 2 11.2 2 12.8 C2 14.5 4 15 6.8 15.3 C9.8 15.6 11.5 16.4 11.5 17.9 C11.5 19.3 9.8 20 7 20 C4.5 20 2.8 19.4 1.8 18.3'],
-  w: [19, 'M1 10 L5 20 L9.5 11.5 L14 20 L18 10'], i: [5, 'M2.5 10 L2.5 20 M2.5 5.6 L2.5 6.4'], t: [9.5, 'M4 4 L4 17 C4 19 5 20 7 20 L8.5 20 M1 10.5 L8 10.5'],
-  e: [14, 'M1.5 15 L12.5 15 C12.5 12 10.5 10 7 10 C3.5 10 1.5 12.5 1.5 15 C1.5 18 3.5 20 7 20 C9.5 20 11.2 19.2 12.2 17.8'], ' ': [6, ''],
-};
-const WF = 1.3, GAP = 5;   // wider letters, more room between them
+// the tagline (Nick, Dec 5 and Dec 9): right of Final draft, in brass, on the far sand, as four glyphs in the stages' own hand: for, humans, who, write. The exact camera would squash it to a hairline there,
+// so the plane is softened: the strokes lean as the mark does, narrow a little as they recede and flatten by half. It is a drawing, not a word of the app's; the picture's own name reads the four words.
+const WORD_GLYPHS: [width: number, d: string][] = [
+  [18, 'M2 9 C3 17.5 15 17.5 16 9 M9 4.6 L9 5.4'],
+  [20, 'M3 6 C3 3.3 7 3.3 7 6 C7 8.7 3 8.7 3 6 M5 9.6 L5 20 M13 6 C13 3.3 17 3.3 17 6 C17 8.7 13 8.7 13 6 M15 9.6 L15 20 M5 13.6 C8 16.4 12 16.4 15 13.6'],
+  [16, 'M4 8 C4 2.7 12 2.7 12 8 C12 13.3 4 13.3 4 8 M8 12.2 L8 16.8 M8 19.6 L8 20.2'],
+  [23, 'M1 15 C4 7.5 6 7.5 7 13 C8 18.5 10 18.5 11.5 13 C13 7.5 15 7.5 16 13 C17 17.5 19.5 17.5 22 11'],
+];
+const WF = 2.8, GAP = 5, KY = 2.6;   // wide, tall and well apart, so they read from the near sand
 let tagSrc = '', pen = 0;
-for (const ch of 'for humans who write') {
-  const [w, d] = LET[ch];
-  if (d) tagSrc += `${d.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_m, a: string, b: string) => `${(Number(a) * WF + pen).toFixed(2)} ${b}`)} `;
-  pen += w * WF + GAP;
+for (const [w, d] of WORD_GLYPHS) {
+  tagSrc += `${d.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_m, a: string, b: string) => `${(Number(a) * WF + pen).toFixed(2)} ${(20 - (20 - Number(b)) * KY).toFixed(2)}`)} `;
+  pen += w * WF + GAP * 3;
 }
-const TAGW = pen - GAP;
+const TAGW = pen - GAP * 3;
 const [fdx, fdy] = proj([0.9, 38]);
 const TX0 = fdx + 30, TBASE = fdy + 6, TSX = 0.6, TSY = 0.5, LEAN = -0.48, TAPER = 0.02;
 const tagD = mapPath(tagSrc, (u, v) => {
@@ -188,8 +183,17 @@ const tagD = mapPath(tagSrc, (u, v) => {
   return [TX0 + mid * TSX + (u - mid) * TSX * k - up * TSY * LEAN, TBASE - up * TSY];
 });
 const [sparkX, sparkY] = waver(proj(S0));
-// the doors (v4.1, Nick's D2): upright (they must read and press easily), stacked on the right in the near sand, left-aligned at x 800, 24 above and 24 below the middle of the mark
-const DY = proj([0, mzFar - MDG / 2])[1];
+// the doors (v5.1): two glyphs, upright, side by side just past the mark, both played on the tagline's "write" line. The first glyph's corner is 40 right of the mark as it lies (right edge 591.1) and 8% down
+// it (742.5 to 848.2); the second is DOOR_STEP on. Drawn at 2.4.
+const DOOR_X = 631.1, DOOR_Y = 750.9, DOOR_STEP = 84;
+const DOOR_GLYPHS = {
+  start: ['M3 15.2 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0', 'M7.6 14.6 C9.6 8.6 11.4 8.6 12.4 13 C13.4 17.4 15.2 17.4 16.6 13 C17.8 9.2 19.6 7.8 21.6 7.4'],
+  resume: ['M2 14.6 C4 8.6 5.8 8.6 6.8 13 C7.3 15.2 7.9 16.4 8.8 16.9', 'M13.2 16.4 C14.2 15.2 14.8 13.2 15.4 11.4 C16.2 9.2 17.6 8.4 18.6 10.4 C19.6 12.4 20.8 12.6 22.2 9.6'],
+};
+// a press area is not drawn: a square at least this many screen px on a side, whatever size the picture is, so a phone's finger finds it; the two meet between the glyphs and never overlap
+const PRESS_PX = 44;
+// the words in a door's box are never smaller than this on the screen (the page's 13, in the picture's units, would be 9 px in a 1366 window and 4 on a phone)
+const TIP_PX = 12;
 
 const at = (seconds: number) => ({ '--at': `${seconds}s` }) as CSSProperties;
 
@@ -225,20 +229,31 @@ export function SplashBraid({ reduced, width, height, onFloorReached, mode = 'sp
   const still = reduced || mode !== 'splash';
   const doors = mode === 'door' || (mode === 'splash' && front);
   const button = mode === 'door';
-  const door = (i: number, id: string, glyph: string, word: string, x: number, dy: number, press?: () => void) => {
-    const from = DOORS_AT + i * 0.14;
-    // the press area is 48 tall, 4 more than the page draws, so the two meet and each stays 24 px tall in a small window; the glyph and the word are the page's own places
-    const box = { x: x - 12, y: one(DY + dy - 24), width: word.length * 14 + 64, height: 48 };
+  const perUnit = width / CROP_W;   // screen px to a unit of the picture
+  const side = Math.max(76, Math.ceil(PRESS_PX / perUnit) + 1);
+  const font = one(Math.max(13, TIP_PX / perUnit));
+  const door = (i: number, id: string, glyph: keyof typeof DOOR_GLYPHS, word: string, press?: () => void) => {
+    const x = one(DOOR_X + i * DOOR_STEP);
+    const meet = DOOR_X + 70.4;   // between the two glyphs
+    const box = { x: one(i === 0 ? meet - side : meet), y: one(DOOR_Y + 30 - side / 2), width: side, height: side };
+    // the small box with the door's name, under the glyph; it grows with its words, and a grown one is lifted so it stays inside the picture
+    const k = font / 13;
+    const plate = { width: one((word.length * 8.2 + 20) * k), height: one(24 * k) };
+    const top = one(Math.min(DOOR_Y + 64, CROP_Y + CROP_H - plate.height - 1));
     // on the front door the thing pressed is a real button (Tab reaches it; Enter and Space press it by themselves, so nothing here listens for a key); the splash's doors are only drawn
     return (
       <g key={id} className={live ? 'door live' : 'door'} data-nomad-door={id}>
         {button
           ? <foreignObject {...box}><button type="button" className="hit" aria-label={word} disabled={!live} onClick={press} /></foreignObject>
           : <rect className="hit" {...box} />}
-        <g className="dg" style={at(ms(from))}>
-          <g transform={`translate(${x} ${one(DY + dy - 15)}) scale(1.25)`}>{(glyphByName(glyph)?.paths ?? []).map((d) => <path key={d} d={d} />)}</g>
+        <g className="dg" style={at(ms(DOORS_AT + i * 0.16))}>
+          <g transform={`translate(${x} ${DOOR_Y}) scale(2.4)`}>{DOOR_GLYPHS[glyph].map((d) => <path key={d} d={d} />)}</g>
         </g>
-        <text x={x + 40} y={one(DY + dy + 7)}>{[...word].map((c, k) => <tspan key={k} style={at(ms(from + 0.12 + k * 0.032))}>{c === ' ' ? ' ' : c}</tspan>)}</text>
+        {/* the button already says the name to a screen reader */}
+        <g className="tip" aria-hidden="true">
+          <rect x={one(x + 29 - plate.width / 2)} y={top} width={plate.width} height={plate.height} />
+          <text x={one(x + 29)} y={one(top + 16.5 * k)} textAnchor="middle" style={{ fontSize: `${font}px` }}>{word}</text>
+        </g>
       </g>
     );
   };
@@ -246,10 +261,27 @@ export function SplashBraid({ reduced, width, height, onFloorReached, mode = 'sp
   return (
     <svg className={still ? 'wz-nomad-splash still' : 'wz-nomad-splash'} width={width} height={height} viewBox={`${CROP_X} ${CROP_Y} ${CROP_W} ${CROP_H}`} role={button ? 'group' : 'img'} aria-label="Wrizo: for humans who write">
       <defs>
-        <radialGradient id={`ns-glow-${mode}`}>
-          <stop offset="0" className="glow-in" />
-          <stop offset="1" className="glow-out" />
+        {/* the afterglow on the horizon (v5.1): amber, rose and dusky violet going up, a faint reflection on the near sand, the whole wide and flat under one soft mask */}
+        <linearGradient id={`ns-ag-${mode}`} gradientUnits="userSpaceOnUse" x1={0} y1={CROP_Y} x2={0} y2={HZ}>
+          <stop offset="0" className="ag0" />
+          <stop offset="0.42" className="ag1" />
+          <stop offset="0.78" className="ag2" />
+          <stop offset="0.97" className="ag3" />
+          <stop offset="1" className="ag4" />
+        </linearGradient>
+        <linearGradient id={`ns-agr-${mode}`} gradientUnits="userSpaceOnUse" x1={0} y1={HZ} x2={0} y2={HZ + 70}>
+          <stop offset="0" className="ag3r" />
+          <stop offset="1" className="ag0" />
+        </linearGradient>
+        <radialGradient id={`ns-agm-${mode}`} gradientUnits="userSpaceOnUse" cx={700} cy={HZ} r={440} gradientTransform={`translate(700 ${HZ}) scale(1 .5) translate(-700 -${HZ})`}>
+          <stop offset="0" className="agm0" />
+          <stop offset="0.35" className="agm1" />
+          <stop offset="0.75" className="agm2" />
+          <stop offset="1" className="agm3" />
         </radialGradient>
+        <mask id={`ns-agmask-${mode}`} maskUnits="userSpaceOnUse" x={CROP_X} y={CROP_Y} width={CROP_W} height={CROP_H}>
+          <rect x={CROP_X} y={CROP_Y} width={CROP_W} height={CROP_H} fill={`url(#ns-agm-${mode})`} />
+        </mask>
         <linearGradient id={`ns-line-${mode}`} gradientUnits="userSpaceOnUse" x1={CROP_X} y1={HZ} x2={CROP_X + CROP_W} y2={HZ}>
           <stop offset="0" className="line-end" />
           <stop offset="0.14" className="line-mid" />
@@ -257,7 +289,11 @@ export function SplashBraid({ reduced, width, height, onFloorReached, mode = 'sp
           <stop offset="1" className="line-end" />
         </linearGradient>
       </defs>
-      <ellipse cx={790} cy={324} rx={320} ry={185} fill={`url(#ns-glow-${mode})`} />
+      <g mask={`url(#ns-agmask-${mode})`}>
+        <rect x={CROP_X} y={CROP_Y} width={CROP_W} height={HZ - CROP_Y} fill={`url(#ns-ag-${mode})`} />
+        <rect x={CROP_X} y={HZ} width={CROP_W} height={70} fill={`url(#ns-agr-${mode})`} />
+        <rect className="agline" x={CROP_X} y={HZ - 1.2} width={CROP_W} height={2} />
+      </g>
       <path className="horizon" d={`M${CROP_X} ${HZ + 0.5} C 400 ${HZ - 1}, 900 ${HZ + 1.5}, ${CROP_X + CROP_W} ${HZ}`} stroke={`url(#ns-line-${mode})`} />
       {dry.map((s, i) => <path key={i} className="ch" d={s.d} strokeWidth={s.w} strokeOpacity={s.o} />)}
       {lit.map((s) => <path key={s.at} className="lit" d={s.d} strokeWidth={s.w} style={at(s.at)} />)}
@@ -275,8 +311,8 @@ export function SplashBraid({ reduced, width, height, onFloorReached, mode = 'sp
       <path className="mark" d={markD} fillRule="evenodd" />
       <path className="tag" d={tagD} />
       <circle className="spark" cx={sparkX} cy={sparkY} r={5} />
-      {doors && door(0, 'write', 'Begin', words[0], 800, -24, onWrite)}
-      {doors && door(1, authed ? 'open' : 'signin', 'Here', words[1], 800, 24, onSecond)}
+      {doors && door(0, 'write', 'start', words[0], onWrite)}
+      {doors && door(1, authed ? 'open' : 'signin', 'resume', words[1], onSecond)}
     </svg>
   );
 }
