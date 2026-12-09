@@ -65,18 +65,6 @@ export function openingViewOf(entry: EntryLike): BoardView {
   return own ?? homeViewOf(entry);
 }
 
-/** Write the kind she chose on board-meta, stamped like withHomeView. The SAME array when it is the kind already shown. A kind with a view of its own clears a kept home view, so the Board opens the new way; no Card is touched. */
-export function withNamedKind(boxes: Box[], kind: NamedKind, newId: () => string): Box[] {
-  if (namedKindOf({ boxes }) === kind) return boxes;
-  const value = kind === 'blank' ? undefined : kind;
-  const existing = boxes.find((b) => b.kind === 'board-meta');
-  if (!existing) return value ? [...boxes, { id: newId(), kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, boardKind: value, ...stampNow() }] : boxes;
-  const next: Box = { ...existing, ...stampNow() };
-  if (value) next.boardKind = value; else delete next.boardKind;
-  if (KIND_VIEW[kind]) delete next.homeView;
-  return boxes.map((b) => (b === existing ? next : b));
-}
-
 const DOORS = {
   'new-board': { boardKind: 'board', homeView: 'open' },
   preset: { boardKind: 'board', homeView: 'walk' },
@@ -103,5 +91,17 @@ export function withHomeView(boxes: Box[], view: BoardView | null, newId: () => 
   const { homeView: _drop, ...rest } = existing;
   void _drop;
   const next: Box = view === null ? { ...rest, ...stampNow() } : { ...existing, homeView: view, ...stampNow() };
+  return boxes.map((b) => (b === existing ? next : b));
+}
+
+/** Write the kind she chose on board-meta, stamped like withHomeView. The SAME array when it is the kind already shown. A kind with a view of its own clears a kept home view, so the Board opens the new way; no Card is touched. */
+export function withNamedKind(boxes: Box[], kind: NamedKind, newId: () => string): Box[] {
+  if (namedKindOf({ boxes }) === kind) return boxes;
+  const value = kind === 'blank' ? undefined : kind;
+  const existing = boxes.find((b) => b.kind === 'board-meta');
+  if (!existing) return value ? [...boxes, { id: newId(), kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, boardKind: value, ...stampNow() }] : boxes;
+  const next: Box = { ...existing, ...stampNow() };
+  if (value) next.boardKind = value; else delete next.boardKind;
+  if (KIND_VIEW[kind]) delete next.homeView;
   return boxes.map((b) => (b === existing ? next : b));
 }
