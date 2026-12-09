@@ -2,6 +2,7 @@ import type { JournalEntry } from '../../types';
 import { cache, generateId } from './core';
 import { saveJournalEntry } from './journal';
 import { getJournalEntry, getJournalPages, getNotebookPages, getShelfEntries } from './entries';
+import { namedKindOf } from '../boardKind';
 
 // --- BM1 S2 — the page⇄board pairing --------------------------------------
 // A 1:1 page⇄board relation. The POINTER lives on the page side only
@@ -13,15 +14,45 @@ import { getJournalEntry, getJournalPages, getNotebookPages, getShelfEntries } f
 // own round-trip). `export function` declarations hoist, so belongsOnShelf
 // (above) may call isPairedPlanBoard even though it is defined here, below it.
 
-// Is this board currently the plan face of some LIVE page?
-export function isPairedPlanBoard(boardId: string): boolean {
-  return cache.journalEntries.some(e => !e.deletedAt && e.planBoardId === boardId);
+// MORE THAN ONE PLAN (step 4 S2): a Page's Plans are its first (planBoardId, as before) and every live Board of the kind Plan joined to it, whole entry to whole entry (a join at a Card is a row's own record, not a Plan).
+// Nothing new is saved. isPairedPlanBoard and getPairedPageId know every one of them, so each list that leaves a Plan Board out (the phone's too) leaves them all out
+const wholeLinkTo = (e: JournalEntry, otherId: string): boolean => (e.pageLinks ?? []).some(l => !l.deletedAt && !l.aBoxId && !l.bBoxId && l.bEntryId === otherId);
+const liveRow = (id: string): JournalEntry | undefined => cache.journalEntries.find(e => e.id === id && !e.deletedAt);
+const isPlanKind = (e: JournalEntry | undefined): e is JournalEntry => !!e && e.pageType === 'board' && namedKindOf(e) === 'plan';
+
+// a Page joined to a Board of the kind Plan, or null (a Board of any other kind answers at once)
+function joinedPageOf(boardId: string): string | null {
+  const board = liveRow(boardId);
+  if (!isPlanKind(board)) return null;
+  const page = cache.journalEntries.find(e => !e.deletedAt && e.pageType !== 'board' && (wholeLinkTo(board, e.id) || wholeLinkTo(e, boardId)));
+  return page ? page.id : null;
 }
 
-// The live page a board is paired to (the owner of its plan face), or null.
+// Is this board currently one of the Plans of some LIVE page?
+export function isPairedPlanBoard(boardId: string): boolean {
+  return getPairedPageId(boardId) !== null;
+}
+
+// The live page a board is a Plan of, or null.
 export function getPairedPageId(boardId: string): string | null {
+  return getFirstPlanPageId(boardId) ?? joinedPageOf(boardId);
+}
+
+// The live page whose FIRST Plan this board is (the planBoardId pointer alone), or null.
+export function getFirstPlanPageId(boardId: string): string | null {
   const page = cache.journalEntries.find(e => !e.deletedAt && e.planBoardId === boardId);
   return page ? page.id : null;
+}
+
+// A Page's Plans, the first one first, then the others by the day each was made. One pass over the store.
+export function getPagePlanIds(pageId: string): string[] {
+  const page = liveRow(pageId);
+  if (!page || page.pageType === 'board') return [];
+  const first = page.planBoardId && liveRow(page.planBoardId) ? page.planBoardId : null;
+  const others = cache.journalEntries
+    .filter(e => !e.deletedAt && e.id !== first && e.pageType === 'board' && (wholeLinkTo(page, e.id) || wholeLinkTo(e, pageId)) && isPlanKind(e))   // the join first: only a joined Board's Cards are read
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id));
+  return [...(first ? [first] : []), ...others.map(e => e.id)];
 }
 
 // The plan board a page is paired to (if one has been born), or null. Reads

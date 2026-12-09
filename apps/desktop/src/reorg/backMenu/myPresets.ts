@@ -4,6 +4,7 @@ import { cache } from '../../store/persistence/core';
 import { generateId } from '../../store/persistence';
 import { PLANS_GATE } from '../../store/plansGate';
 import { liveBoxes } from '../../store/boxTombstones';
+import { shownPlanId } from '../../store/planShowing';
 import { wordCount } from '../../store/wordCount';
 import { firstPlainLine } from '../../store/entryText';
 import { getPref, setPref } from '../prefsSaved';
@@ -88,7 +89,8 @@ export function shapeFromPage(pageId: string): (PresetShape & { words: number })
     return { ...(own ? { name: own } : {}), level: part ? part.level : 0, ...(colour ? { colour } : {}), ...(form ? { form } : {}) };
   });
 
-  const board = page.planBoardId ? live(page.planBoardId) : undefined;
+  const showing = shownPlanId(pageId);   // the Plan SHOWING, of however many the Page has (Fable, Dec 9, 4:03 pm; store/planShowing.ts)
+  const board = showing ? live(showing) : undefined;
   const cards = new Map(liveBoxes(board?.boxes).map((b) => [b.id, b]));
   const made = docOfPage(pageId);
   const rows: PresetShapeRow[] = [];

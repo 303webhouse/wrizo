@@ -70,6 +70,8 @@ function MakesPlate({ deck, anchor, theme }: { deck: DeckDefinition; anchor: DOM
 }
 
 export interface BoardPresetsProps {
+  /** step 4 S1: the group that stands first in its door (a World Board's World decks) */
+  leadRoom?: DeckRoom;
   /** the open door: the host holds it, so Back from a Preset's question returns to it */
   door: BoardDoor | null;
   onDoor: (door: BoardDoor | null) => void;
@@ -84,7 +86,7 @@ export interface BoardPresetsProps {
   embedded?: boolean;
 }
 
-export function BoardPresets({ door: open, onDoor, decks, visual, onGuide, guideRef, onPick, onClose, embedded }: BoardPresetsProps) {
+export function BoardPresets({ door: open, onDoor, decks, visual, onGuide, guideRef, onPick, onClose, embedded, leadRoom }: BoardPresetsProps) {
   const { t } = useDeskLexicon();
   const theme = useTheme();
   const flux = theme === 'flux';
@@ -168,7 +170,9 @@ export function BoardPresets({ door: open, onDoor, decks, visual, onGuide, guide
   }, []);
 
   const inRooms = (rooms: readonly DeckRoom[]) => rooms.flatMap((room) => (FORMS_GROUPS.find((g) => g.room === room)?.decks ?? []).map((id) => decks.find((d) => d.id === id)).filter((d): d is DeckDefinition => !!d));
-  const behind = (door: BoardDoor) => (door === 'visual' ? (visual ?? []) : inRooms(DOOR_ROOMS[door]));
+  // a Board's kind may put one of the Story door's groups first (step 4 S1)
+  const roomsOf = (door: Exclude<BoardDoor, 'visual'>) => (leadRoom && DOOR_ROOMS[door].includes(leadRoom) ? [leadRoom, ...DOOR_ROOMS[door].filter((r) => r !== leadRoom)] : DOOR_ROOMS[door]);
+  const behind = (door: BoardDoor) => (door === 'visual' ? (visual ?? []) : inRooms(roomsOf(door)));
   const doors: Door[] = [
     ...(['story', 'script', 'paper', 'work'] as const).filter((d) => behind(d).length > 0),
     ...(visual ? ['visual' as const] : []),
@@ -222,7 +226,7 @@ export function BoardPresets({ door: open, onDoor, decks, visual, onGuide, guide
 
   const doorCards = (door: BoardDoor) => {
     if (door === 'visual') return <div className="wz-bp-grid">{(visual ?? []).map(visualCard)}</div>;
-    const rooms = DOOR_ROOMS[door];
+    const rooms = roomsOf(door);
     return (
       <>
         {rooms.map((room) => {
