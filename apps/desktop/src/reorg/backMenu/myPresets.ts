@@ -89,7 +89,7 @@ export function shapeFromPage(pageId: string): (PresetShape & { words: number })
     return { ...(own ? { name: own } : {}), level: part ? part.level : 0, ...(colour ? { colour } : {}), ...(form ? { form } : {}) };
   });
 
-  const showing = shownPlanId(pageId);   // the Plan SHOWING, of however many the Page has (Fable, Dec 9, 4:03 pm; store/planShowing.ts)
+  const showing = page.planBoardId ?? shownPlanId(pageId);   // the Plan SHOWING, of however many the Page has (Fable, Dec 9, 4:03 pm; store/planShowing.ts)
   const board = showing ? live(showing) : undefined;
   const cards = new Map(liveBoxes(board?.boxes).map((b) => [b.id, b]));
   const made = docOfPage(pageId);
