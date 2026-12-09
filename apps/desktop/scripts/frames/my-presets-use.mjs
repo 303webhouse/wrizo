@@ -92,5 +92,5 @@ export default {
   'a1-new-page': newPage,
   'a1-made': async (app) => { await newPage(app); await press(app, '[data-mine-use]'); await sleep(1500); await app.evalJs("document.documentElement.setAttribute('data-room', 'dark'); if (document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') !== 'true') document.querySelector('.wz-tutor-grip')?.click(); null"); await sleep(700); await app.evalJs("document.getElementById('wz-tutor-tab-plan')?.click(); null"); await sleep(900); },
   'a1-from-the-plan': fromPlan,
-  'a1-filled': async (app) => { await fromPlan(app); await press(app, '[data-mine-use]'); await sleep(900); },
+  'a1-filled': async (app) => { await fromPlan(app); await press(app, '[data-mine-use]'); await sleep(900); await app.evalJs("document.querySelector('[data-graft-undo]')?.scrollIntoView({ block: 'center' }); null"); await sleep(400); },
 };
