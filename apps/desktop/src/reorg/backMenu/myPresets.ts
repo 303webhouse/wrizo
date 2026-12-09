@@ -5,6 +5,7 @@ import { generateId } from '../../store/persistence';
 import { PLANS_GATE } from '../../store/plansGate';
 import { liveBoxes } from '../../store/boxTombstones';
 import { wordCount } from '../../store/wordCount';
+import { firstPlainLine } from '../../store/entryText';
 import { getPref, setPref } from '../prefsSaved';
 import { cleanName, partsOfDoc, standIn, type Part } from '../parts';
 import { styleGuideOf } from '../docSettings';
@@ -60,19 +61,31 @@ function setupOf(page: JournalEntry): PresetSetup | undefined {
   return Object.keys(out).length ? out : undefined;
 }
 
+// NEVER HER WORDS (Fable, Dec 9: both guards required). ONE: a Section she never named SHOWS its first words as its name (a screenplay, its first scene heading); only a name she typed is kept. TWO: "From My Sections"
+// writes those same words as row names, so a row that reads as a Section's own opening is left out: its stand-in, its whole first line, a cut ("...") opening of that line, or a cut row on its own Section that is not
+// that Section's name (the words she has since rewritten, or the Section she has since named). Left out is the safe side: What It Will Make shows her every line that is kept.
+interface Opening { id: string; own: string; shown: string; line: string }
+function lifted(title: string, linked: string | undefined, openings: Opening[]): boolean {
+  const bare = title.replace(/(\.\.\.|\u2026)$/, '').trimEnd();
+  const cut = bare !== title;
+  return openings.some((o) => title !== o.own && (title === o.shown || title === o.line || (cut && !!bare && o.line.startsWith(bare)) || (cut && linked === o.id)));
+}
+
 /** What Save as Preset would keep of this Page, read now. `words` is what stays behind. */
 export function shapeFromPage(pageId: string): (PresetShape & { words: number }) | null {
   const page = live(pageId);
   if (!page) return null;
   const parts = sectionsOf(page);
   let words = 0;
-  const sections: PresetSection[] = parts.map(({ entry, part }) => {
+  const openings: Opening[] = [];
+  const sections: PresetSection[] = parts.map(({ id, entry, part }) => {
     words += part ? part.words : wordCount(entry.text ?? '');
     const own = part ? (part.named ? part.name : '') : cleanName(entry.pageSettings?.name ?? '');
-    const shown = own || standIn(entry);
+    const shown = standIn(entry);
+    openings.push({ id, own, shown, line: entry.pageType === 'script' ? shown : cleanName(firstPlainLine(entry.text ?? '')) });
     const colour = part ? part.color ?? part.hex ?? undefined : entry.pageSettings?.color;
     const form: SectionForm | undefined = entry.pageType === 'script' ? 'script' : entry.pageSettings?.template ?? undefined;
-    return { ...(shown ? { name: shown } : {}), level: part ? part.level : 0, ...(colour ? { colour } : {}), ...(form ? { form } : {}) };
+    return { ...(own ? { name: own } : {}), level: part ? part.level : 0, ...(colour ? { colour } : {}), ...(form ? { form } : {}) };
   });
 
   const board = page.planBoardId ? live(page.planBoardId) : undefined;
@@ -80,11 +93,12 @@ export function shapeFromPage(pageId: string): (PresetShape & { words: number })
   const made = docOfPage(pageId);
   const rows: PresetShapeRow[] = [];
   let above = -1;
-  for (const r of board ? planRows(board.boxes, new Set(page.pageSettings?.hiddenPlanCards ?? [])) : []) {
+  for (const r of board ? planRows(liveBoxes(board.boxes), new Set(page.pageSettings?.hiddenPlanCards ?? [])) : []) {
     if (r.isPin || r.isInk) continue;   // a pinned Page and a drawing are not row names
     const name = cleanName(r.title).slice(0, NAME_MAX);
     if (!name) continue;
     const linked = partOfRow(board?.id ?? null, r.boxId, made)?.id;
+    if (lifted(name, linked, openings)) continue;
     const at = linked ? parts.findIndex((p) => p.id === linked) : -1;
     const level = Math.min(r.depth, above + 1);
     above = level;

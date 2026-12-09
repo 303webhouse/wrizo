@@ -18,7 +18,8 @@
 // KEPT K1 Sections: her typed names, levels, colours and which kind each is, in order
 //      K2 page setup (header on, its text left out) and the style guide
 //      K3 Plan rows: names and levels in order, the question under each, the Card's colour, the position of its Section
-// HERS G1 GUARD ONE: an unnamed Section is saved with no name - none of its words are in the preset
+// HERS (G3 also: she names the Section afterwards)
+//      G1 GUARD ONE: an unnamed Section is saved with no name - none of its words are in the preset
 //      G2 GUARD TWO: a Plan row that still reads as an unnamed Section's first words is left out, from the preset and from What It Will Make
 //      G3 GUARD TWO, later: she rewrites that Section's first line; the row that holds the old words is still left out
 //      G4 no header text, no text under a row's name, no word of any Section's text
@@ -172,6 +173,11 @@ await withHarness(async (app) => {
   await app.evalJs(`window.wrizoMyPresets && window.wrizoMyPresets.save(${J(p0)}, 'Later')`);
   const later = ((await app.evalJs(LIST)) || []).find((x) => x.preset.name === 'Later');
   ok('G3 (GUARD TWO, later): she rewrites that Section\'s first line; the row still holding the old words is left out, and the new words are not taken either', !!later && !/Marigold|new opening/.test(J(later.preset)), J(later && later.preset.rows.map((r) => r.name)));
+  await app.evalJs(`window.wrizoParts.renamePart(${J(parts[2])}, 'The Sluice')`);
+  await app.evalJs(`window.wrizoMyPresets && window.wrizoMyPresets.save(${J(p0)}, 'Named since')`);
+  const since = ((await app.evalJs(LIST)) || []).find((x) => x.preset.name === 'Named since');
+  ok('G3b (GUARD TWO, named since): she names that Section; the row holding its old first words is still left out, and the Section\'s new name is kept', !!since && !/Marigold/.test(J(since.preset)) && since.preset.sections[2].name === 'The Sluice', J(since && since.preset.rows.map((r) => r.name)));
+  await app.evalJs(`window.wrizoParts.renamePart(${J(parts[2])}, '')`);
   ok('G4: no header text, no text under a row\'s name, no word of any Section\'s text is in the preset', json.length > 100 && !HERS.some((w) => json.includes(w)), J(HERS.filter((w) => json.includes(w))));
   const board = await app.evalJs(ENTRY(boardId));
   const ids = [doc, ...parts, boardId, ...((board && board.boxes) || []).map((b) => b.id), ...((board && board.pageLinks) || []).map((l) => l.id)];

@@ -3,7 +3,8 @@
 //      -f screens_file=apps/desktop/scripts/frames/visual-preset-rows.mjs -f screens=picker,picker-note,boards-tab,boards-tab-note
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const press = (app, sel) => app.evalJs(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return false; e.click(); return true; })()`);
-const toFoot = (app) => app.evalJs("(() => { document.querySelector('[data-visual-group] .wz-visual-row:last-child')?.scrollIntoView({ block: 'end' }); return !!document.querySelector('[data-visual-group]'); })()");
+// the visual presets sit behind the Visual door (the Boards tab's doors, L51): open it, then go to the foot of its rows
+const toFoot = async (app) => { await app.evalJs("(() => { const d = document.querySelector('.wz-door[data-door=\"visual\"]'); if (d && d.getAttribute('aria-expanded') !== 'true') d.click(); return null; })()"); await sleep(700); return app.evalJs("(() => { const rows = document.querySelectorAll('.wz-visual-row'); rows[rows.length - 1]?.scrollIntoView({ block: 'end' }); return rows.length; })()"); };
 const say = async (app, what) => console.log(`ROW-FRAME ${what} ${JSON.stringify(await app.evalJs("[document.documentElement.getAttribute('data-theme'), document.querySelectorAll('[data-visual-id]').length, !!document.querySelector('[data-visual-group] [role=note]')]"))}`);
 
 async function picker(app) {
@@ -28,7 +29,7 @@ async function boardsTab(app) {
   await sleep(500);
 }
 
-const openNote = async (app) => { await press(app, '[data-visual-group] [data-preset-note="visual-comic"] .wz-drawer-note-btn'); await sleep(700); };
+const openNote = async (app) => { await press(app, '.wz-visual-row [data-preset-note="visual-comic"] .wz-drawer-note-btn'); await sleep(700); };
 
 export default {
   picker: async (app) => { await picker(app); await say(app, 'picker'); },
