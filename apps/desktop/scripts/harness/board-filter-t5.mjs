@@ -4,6 +4,7 @@
 //   F3  Only Matches gathers the matches for looking (a drag and Delete there change nothing); shutting the row puts the Board back: rects, the stored Board byte for byte, nothing queued to sync
 //   F4  a Card that dims loses its selection, and Delete takes no dimmed Card (the same key on a matching Card still asks)
 //   F5  a dimmed Card still opens          F6  the Walk steps over dimmed Cards          F7  Arbor and Flux draw nothing, switch on          F8  the row is in reach at 1920
+//   F9  the Storyboard and the Outline wear the same dim mark
 //   P   every icon names itself in the pop-up
 //   M2, M3 (mutants, asserted landed): the dim mark taken off one Card, and one stored place moved: F2's and F3's reads go red
 // Run (from apps/desktop; the Actions harness, or a box turn):  node scripts/harness/board-filter-t5.mjs
@@ -178,6 +179,14 @@ await withHarness(async (app) => {
   const walked = await steps();
   ok('F6 the Walk steps over dimmed Cards', whole.length > 2 && walked.length === 2 && String(walked[0]).includes('Low water') && !walked.some((x) => /The road|The inn/.test(String(x))), { whole, walked });
   await press('[data-filter-close]', 600);
+  // F9: the Storyboard and the Outline wear the same mark; Only Matches is the Open view's alone
+  for (const [view, mark] of [['storyboard', 'data-sb-card'], ['outline', 'data-outline-row']]) {
+    await press(`[data-board-mode-tab="${view}"]`, 1200);
+    const had = await funnel(); await colour('c');
+    const read = await ev(`(() => ({ all: [...document.querySelectorAll('[${mark}]')].map((e) => e.getAttribute('${mark}')).sort(), out: [...document.querySelectorAll('[${mark}][data-filtered-out="true"]')].map((e) => e.getAttribute('${mark}')).sort(), faint: [...document.querySelectorAll('[${mark}][data-filtered-out="true"]')].every((e) => [e, ...e.children].some((k) => Number(getComputedStyle(k).opacity) < 0.5)), only: !!document.querySelector('[data-filter-view="only"]') }))()`);
+    ok(`F9 the ${view}: exactly the others are dimmed, and Only Matches is not offered`, had && read.all.length >= 5 && J(read.out) === J(read.all.filter((id) => id !== 'c1' && id !== 'c4')) && read.faint && !read.only, { had, read });
+    await press('[data-filter-close]', 600);
+  }
   await press('[data-board-mode-tab="open"]', 1200);
 
   // P: every icon names itself
@@ -210,7 +219,7 @@ await withHarness(async (app) => {
 });
 
 if (process.env.HARNESS_PARKED === '1') console.log('\nBOARD-FILTER-T5 PARKED: PASS (0 records) - a new file; it parks nothing of its own');
-const EXPECTED = 20;
+const EXPECTED = 22;
 const pass = count === EXPECTED && fails === 0;
 console.log(pass ? `\nBOARD-FILTER-T5 VERIFY: PASS (${count} checks)` : `\nBOARD-FILTER-T5 VERIFY: FAIL - ${fails}/${count} failed${count === EXPECTED ? '' : ` (expected ${EXPECTED} checks)`}`);
 process.exit(pass ? 0 : 1);
