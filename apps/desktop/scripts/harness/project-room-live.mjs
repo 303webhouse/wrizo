@@ -23,7 +23,6 @@ const q = (s) => JSON.stringify(s);
 const J = (v) => JSON.stringify(v);
 
 const STORE = "(() => { if (window.wrizoFlushNow) window.wrizoFlushNow(); const g = (k) => JSON.parse(localStorage.getItem(k) || '[]'); return { drawers: g('writer-studio-drawers').filter((d) => !d.deletedAt), sets: g('writer-studio-projects').filter((p) => !p.deletedAt), entries: g('writer-studio-journal-entries').filter((e) => !e.deletedAt) }; })()";
-const RAW = "(() => { if (window.wrizoFlushNow) window.wrizoFlushNow(); return ['writer-studio-drawers', 'writer-studio-projects', 'writer-studio-journal-entries'].map((k) => localStorage.getItem(k) || ''); })()";
 // the room as drawn; `seen` is whether a real pointer at a card's middle reaches that card
 const ROOM = `(() => {
   const r = document.querySelector('[data-project-room]'); if (!r) return null;
@@ -73,6 +72,8 @@ await withHarness(async (app) => {
   await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'Desk' });
   try { await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 }); } catch { /* the checks record what follows */ }
   await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams' });
+  // (inside the run, after the seams are up: item141, the settle guard)
+  const RAW = "(() => { if (window.wrizoFlushNow) window.wrizoFlushNow(); return ['writer-studio-drawers', 'writer-studio-projects', 'writer-studio-journal-entries'].map((k) => localStorage.getItem(k) || ''); })()";
   await app.evalJs("window.wrizoCreateJournalPage({ id: 'pg-1', text: 'A page she is on', createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'loose' }); window.wrizoFlushNow(); null");
 
   // ---------------------------------------------------------------- ARRIVE

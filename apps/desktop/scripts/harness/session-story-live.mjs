@@ -16,6 +16,7 @@
 //   MENU    the Section menu has the same icon; a Section with another name gives "Chapter · {name}"
 //   TWICE   Make Chapter twice makes two Pages
 //   BACK    Undo of a Page still exactly as made leaves nothing, not in the Trash either
+//   TRASHED-SECTION, TRASHED-CARD  a Section, or a Card, she added and sent to the Trash before Undo counts as hers: Undo trashes the chapter and destroys nothing
 //
 // Every press is a real pointer on a control first shown to be seen and reached. Run (repo root; the Actions harness):  node apps/desktop/scripts/harness/session-story-live.mjs
 import { withHarness } from '../runtime-verify.mjs';
@@ -33,7 +34,6 @@ const CHAPTER = 'Chapter 7 · The Bridge at Kell';
 const NOTES = 'The party reached the Kell bridge at dusk and Tamsin cut the ropes while Brannoc was still crossing.';
 
 const STORE = "(() => { if (window.wrizoFlushNow) window.wrizoFlushNow(); const g = (k) => JSON.parse(localStorage.getItem(k) || '[]'); return { drawers: g('writer-studio-drawers').filter((d) => !d.deletedAt), sets: g('writer-studio-projects').filter((p) => !p.deletedAt), allSets: g('writer-studio-projects'), entries: g('writer-studio-journal-entries').filter((e) => !e.deletedAt), all: g('writer-studio-journal-entries') }; })()";
-const RAW = "(() => { if (window.wrizoFlushNow) window.wrizoFlushNow(); return ['writer-studio-drawers', 'writer-studio-projects', 'writer-studio-journal-entries'].map((k) => localStorage.getItem(k) || ''); })()";
 
 // a REAL pointer press, after showing the control is seen and reached: it has a box, nothing covers its middle
 async function press(app, sel, wait = 500) {
@@ -73,6 +73,8 @@ await withHarness(async (app) => {
   await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'Desk' });
   try { await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 }); } catch { /* the checks record what follows */ }
   await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams' });
+  // (inside the run, after the seams are up: item141, the settle guard)
+  const RAW = "(() => { if (window.wrizoFlushNow) window.wrizoFlushNow(); return ['writer-studio-drawers', 'writer-studio-projects', 'writer-studio-journal-entries'].map((k) => localStorage.getItem(k) || ''); })()";
   await app.evalJs("for (const id of ['pg-1', 'pg-2']) window.wrizoCreateJournalPage({ id, text: '', createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'loose' }); window.wrizoFlushNow(); null");
 
   // ---------------------------------------------------------------- PRESET
@@ -137,6 +139,7 @@ await withHarness(async (app) => {
     old.push({ kind, seen, word, kept: set.kind, text, pass: seen.editor.includes(words.slice(0, 20)) && !seen.story && word !== null && /Standard/.test(word) && set.kind === kind && text.includes(words.slice(0, -1)) && /later/.test(text) });
   }
   ok('OLD with the switch off the value, and a value no build knows, open as a plain Page and are kept, with every word, through typing, a new Section and a rename', old.length === 2 && old.every((o) => o.pass), old);
+  await app.waitFor('!!window.wrizoPatchEntry', { label: 'the entry seam' });
   await app.evalJs(`window.wrizoPatchEntry(${q(sessionId)}, { text: ${q(NOTES)} }); window.wrizoFlushNow(); null`);
 
   // ---------------------------------------------------------------- BUTTON
@@ -221,6 +224,7 @@ await withHarness(async (app) => {
 
   // ---------------------------------------------------------------- CHIP
   const c = await press(app, '[data-back-plan] [data-story-from]', 1500);
+  await app.waitFor('!!window.wrizoSplit', { label: 'the split seam' }).catch(() => {});
   const split = await app.evalJs("(() => { const s = window.wrizoSplit?.get(); return s ? JSON.stringify(s) : null; })()");
   ok('CHIP the chip opens the session\'s notes beside the new Page', !!c.pressed && !!split && split.includes(sessionId) && (await app.evalJs('location.hash')).includes(part.id), { c, split });
   await app.evalJs('window.wrizoSplit?.close(); null'); await sleep(900);
@@ -233,6 +237,7 @@ await withHarness(async (app) => {
   const wPart = w.parts[0] || { id: 'none' };
   const planShown = await app.evalJs(PLAN);
   const ed = await press(app, '.forward-only-editor', 600);
+  await app.waitFor('!!window.wrizoPlanRenders', { label: 'the render count' }).catch(() => {});
   const n0 = await app.evalJs('window.wrizoPlanRenders ? window.wrizoPlanRenders() : null');
   await app.typeKeys('The ropes sang before they broke.'); await sleep(1800);
   const n1 = await app.evalJs('window.wrizoPlanRenders ? window.wrizoPlanRenders() : null');
@@ -251,6 +256,7 @@ await withHarness(async (app) => {
     { reopen, u, trashed: trashed && { deleted: !!trashed.deletedAt, purged: !!trashed.purgedAt, text: trashed.text }, links: wlinks.length });
 
   // ---------------------------------------------------------------- MENU
+  await app.waitFor('!!window.wrizoParts', { label: 'the parts seam' });
   const aside = await app.evalJs(`window.wrizoParts.newPart(${q(notesSet)}, { afterId: ${q(sessionId)}, name: 'The Aftermath' })`);
   await open(app, '1', sessionId);
   await openSections(app);
@@ -271,12 +277,47 @@ await withHarness(async (app) => {
   ok('TWICE Make Chapter twice makes two Pages', t1.made.length === 1 && t2.made.length === 1 && t1.made[0].id !== t2.made[0].id && both.length >= 2 && second.made.length === 0, { both: both.length, t1: t1.made.length, t2: t2.made.length, second: second.made.length });
   const last = t2.parts[0] || { id: 'none' };
   const lastPlan = t2.store.entries.find((e) => e.id === last.id)?.planBoardId || 'none';
+  await app.waitFor('!!window.wrizoPatchEntry', { label: 'the entry seam' });
   await app.evalJs(`window.wrizoPatchEntry(${q(lastPlan)}, { text: 'My own name for it' }); window.wrizoFlushNow(); null`); await sleep(500);
   const back = await press(app, '[data-back-plan] [data-story-undo]', 1500);
   const ba = await app.evalJs(STORE);
   const inTrash = ba.all.filter((e) => [last.id, lastPlan].includes(e.id) && !e.purgedAt);
   ok('BACK Undo of a Page still as made (its Plan renamed by her) leaves nothing of it, in the Trash either, and returns her to the notes',
     !!back.pressed && last.id !== 'none' && inTrash.length === 0 && !ba.sets.some((p) => p.id === t2.made[0]?.id) && (await app.evalJs('location.hash')).includes(sessionId), { back, inTrash: inTrash.map((e) => [e.id, !!e.deletedAt]) });
+  // ---------------------------------------------------------------- TRASHED: what she added and has already sent to the Trash is still hers
+  const undoAfter = async (seed) => {
+    await open(app, '1', sessionId);
+    const m = await make();
+    const part = m.parts[0] || { id: 'none' };
+    const plan = m.store.entries.find((e) => e.id === part.id)?.planBoardId || 'none';
+    await app.waitFor('!!window.wrizoPatchEntry && !!window.wrizoParts', { label: 'the seams' });
+    const own = await seed(m, part, plan);
+    await sleep(600);
+    const undo = await press(app, '[data-back-plan] [data-story-undo]', 1500);
+    const s = await app.evalJs(STORE);
+    const trashed = [part.id, plan].map((id) => { const e = s.all.find((x) => x.id === id); return !!e && !!e.deletedAt && !e.purgedAt; });
+    return { made: part.id !== 'none', undo, trashed, set: s.allSets.find((x) => x.id === m.made[0]?.id), all: s.all, own, plan };
+  };
+  const ts = await undoAfter(async (m, part) => {
+    const id = await app.evalJs(`window.wrizoParts.newPart(${q(m.made[0]?.id || 'none')}, { afterId: ${q(part.id)}, name: 'Aside' })`);
+    await app.evalJs(`window.wrizoPatchEntry(${q(id)}, { text: 'The captain lied about the toll.' }); window.wrizoPatchEntry(${q(id)}, { deletedAt: new Date().toISOString() }); window.wrizoFlushNow(); null`);
+    return id;
+  });
+  const aside2 = ts.all.find((e) => e.id === ts.own);
+  ok('TRASHED-SECTION a Section she wrote and sent to the Trash counts as hers: Undo sends the chapter to the Trash, destroys nothing, and her words are still there',
+    ts.made && !!ts.undo.pressed && ts.trashed.every(Boolean) && !!ts.set && !ts.set.purgedAt && !!aside2 && !!aside2.deletedAt && !aside2.purgedAt && aside2.text === 'The captain lied about the toll.',
+    { undo: ts.undo, trashed: ts.trashed, setPurged: !!ts.set?.purgedAt, aside: aside2 && [!!aside2.deletedAt, !!aside2.purgedAt, aside2.text] });
+  const tc = await undoAfter(async (m, part, plan) => {
+    const boxes = m.store.entries.find((e) => e.id === plan)?.boxes || [];
+    const now = new Date().toISOString();
+    const mine = { ...(boxes.find((b) => b.planHint) || {}), id: 'my-own-card', text: 'Ask Dev about the rope', planHint: undefined, deletedAt: now, updatedAt: now };
+    await app.evalJs(`window.wrizoPatchEntry(${q(plan)}, { boxes: ${J([...boxes, mine])} }); window.wrizoFlushNow(); null`);
+    return mine.id;
+  });
+  const board = tc.all.find((e) => e.id === tc.plan);
+  const mineKept = (board?.boxes || []).find((b) => b.id === tc.own);
+  ok('TRASHED-CARD a Card she added to the Plan and sent to the Trash counts as hers: Undo sends the chapter to the Trash and the Card keeps her words',
+    tc.made && !!tc.undo.pressed && tc.trashed.every(Boolean) && !!mineKept && mineKept.text === 'Ask Dev about the rope', { undo: tc.undo, trashed: tc.trashed, card: mineKept && mineKept.text });
 });
 
 const bad = checks.filter((c) => !c.pass);
