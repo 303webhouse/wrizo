@@ -1976,3 +1976,17 @@ reorgStoryH1=One of the party, someone they met, or someone watching?
 reorgStoryH2=Name the decision, and what it cost.
 reorgStoryH3=What did no one roll for that the chapter still needs?
 reorgStoryH5=Where the session ended, or earlier?
+# the Project room (VISUAL-B, build step 3 slice T3, Dec 9): mockup C11's lines and the door's name
+reorgRoomOpen=Open the Project Room for {name}
+guideProjRoomNew=new
+guideProjRoomTtLine=for game masters, campaigns and one-shots
+guideProjRoomTtFoot=No rules, monsters or settings from any published game.
+guideProjRoomTtBible=The world in brief, the tone, the lines you won't cross
+guideProjRoomTtNotes=One Section per session, dated
+guideProjRoomTtRules=Your table's rulings, kept in one place
+guideProjRoomTtHandout=What the players know, ready to print
+guideProjRoomTtWorld=Cultures, history, gods, from the World decks
+guideProjRoomTtPeople=Player characters, the cast you run, factions
+guideProjRoomTtPlaces=Towns, roads, dungeons
+guideProjRoomTtThreads=Open plots, promises made, clocks ticking
+guideProjRoomTtPrep=Tonight's scenes, encounters, secrets
