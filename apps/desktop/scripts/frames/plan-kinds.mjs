@@ -6,7 +6,14 @@
 //      -f screens_file=apps/desktop/scripts/frames/plan-kinds.mjs -f screens=b10a-new-board,b10b-kind-menu,b10a-map-opens
 // A frame is a LOOK (a PNG a person reads), never a verdict: it writes no assertion. Seeded through the app's own seams; the switch is the address's ?plans=1.
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const card = (id, x, y, text) => ({ id, kind: 'text', x, y, w: 220, h: 130, z: 1, text });
+const card = (id, x, y, text) => ({ id, kind: 'text', x, y, w: 0.2, h: 0.16, z: 1, text });   // a Card's place is a fraction of the Board
+
+// As she sees it at her desk: Night picked (Machina's room follows the clock when she has picked none), and a mouse (headless Chrome reports (hover:none), so the stylesheet's own (hover:hover) rules are laid down, as frames/plan-basics.mjs does)
+const look = async (app) => {
+  await app.evalJs("document.documentElement.setAttribute('data-room', 'dark'); null");
+  await app.evalJs(`(() => { for (const sh of [...document.styleSheets]) { let rules; try { rules = [...sh.cssRules]; } catch { continue; } for (const r of rules) { if (r.type === CSSRule.MEDIA_RULE && /hover:\s*hover/.test(r.conditionText) && !/pointer|min-width|max-width/.test(r.conditionText)) for (const inner of [...r.cssRules]) { try { sh.insertRule(inner.cssText, sh.cssRules.length); } catch { /* a rule the sheet will not take */ } } } } return null; })()`);
+  await sleep(500);
+};
 
 async function seed(app) {
   await app.evalJs("localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','4'); null");
@@ -20,7 +27,7 @@ async function seed(app) {
     const at = '2026-04-01T00:00:00.000Z';
     W.wrizoCreateJournalPage({ id: 'kf-page', text: 'The tide went out farther than anyone in Corrow had seen it go, and it did not come back for three days.', createdAt: at, source: 'page', origin: null, projectId: doc });
     W.wrizoCreateJournalPage({ id: 'kf-world', text: 'The Drowned Kingdom', createdAt: at, source: 'page', origin: null, projectId: doc, pageType: 'board',
-      boxes: ${JSON.stringify([{ id: 'kf-meta', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, boardKind: 'world' }, card('kf-1', 60, 80, 'The Warden'), card('kf-2', 320, 80, 'Corrow, the town at the water'), card('kf-3', 580, 80, 'The Stone Road'), card('kf-4', 60, 260, 'What the bell is for')])} });
+      boxes: ${JSON.stringify([{ id: 'kf-meta', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, boardKind: 'world' }, card('kf-1', 0.05, 0.08, 'The Warden'), card('kf-2', 0.3, 0.08, 'Corrow, the town at the water'), card('kf-3', 0.55, 0.08, 'The Stone Road'), card('kf-4', 0.05, 0.32, 'What the bell is for')])} });
     W.wrizoFlushNow();
     return doc;
   })()`);
@@ -36,6 +43,7 @@ async function open(app, id) {
   await app.waitFor("!!document.querySelector('.show-as-btn') || !!document.querySelector('.forward-only-editor')", { label: 'the surface', timeout: 20000 }).catch(() => {});
   await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 }).catch(() => {});
   await sleep(1200);
+  await look(app);
 }
 const click = async (app, sel, ms = 700) => { await app.evalJs(`document.querySelector(${JSON.stringify(sel)})?.click(); null`); await sleep(ms); };
 
