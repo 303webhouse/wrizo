@@ -220,7 +220,8 @@ await withHarness(async (app) => {
   // ---------------------------------------------------------------- PRESETS
   const doorOf = async (id) => {
     await open(id);
-    if ((await app.evalJs(VIEW)) !== 'open') await press('.show-as-btn[data-view="open"]', 900);
+    // a Board that opens in another view: she picks Open, and the device keeps that for the next load, where the drawer's grip is reached
+    if ((await app.evalJs(VIEW)) !== 'open') { await press('.show-as-btn[data-view="open"]', 900); await open(id); }
     if (!(await app.evalJs("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press('.wz-sliver-grip', 700);
     const found = await app.evalJs("(() => { const b = [...document.querySelectorAll('.wz-sliver-item-btn')].find((x) => /From a (Preset|deck)/i.test(x.textContent || '')); if (!b) return false; b.setAttribute('data-pk-presets', ''); return true; })()");
     if (found) await press('[data-pk-presets]', 900);
