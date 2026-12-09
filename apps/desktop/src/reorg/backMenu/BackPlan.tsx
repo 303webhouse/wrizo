@@ -4,10 +4,9 @@ import type { ContextMenuItem } from '../../store/contextMenu';
 import { useNavigate } from 'react-router-dom';
 import type { Box, JournalEntry } from '../../types';
 import { useDeskLexicon } from '../../store/deskLexicon';
-import { flushNow, generateId, getJournalEntry, getPlanBoardId, isUnborn, saveBoardBoxes, subscribe } from '../../store/persistence';
+import { flushNow, generateId, getJournalEntry, getPagePlanIds, getPlanBoardId, isUnborn, saveBoardBoxes } from '../../store/persistence';
 import { routeForEntry } from '../../store/routeForEntry';
 import { liveBoxes } from '../../store/boxTombstones';
-import { getOrCreatePlanBoard } from '../../store/persistence/planPairing';
 import { cache } from '../../store/persistence/core';
 import { hidePlanCard, unhidePlanCard } from '../../store/grafts';
 import { REORG } from '../flag';
@@ -30,6 +29,8 @@ import { PLANS_GATE } from '../../store/plansGate';
 import { useTheme } from '../../store/theme';
 import { PlanFromSections } from './PlanFromSections';
 import { makePlanFromSections, sectionsForPlan, undoPlanFromSections } from './planSections';
+import { newPlanFor, planToFill, severalPlansOn, showPlan, shownPlanId, subscribePlans } from '../../store/planShowing';
+import { PlanSwitcher } from './PlanSwitcher';
 
 // THE BACK MENU'S PLAN TAB (the reorg, phase 4.3, behind ?reorg=1 in Machina). An ordered outline of this Page's own board: numbered rows, indented
 // as the board's Plan view indents them, each with one grip at its left edge and "Remove from the plan", a name that renames on Enter or blur, and one field at the foot to add a row.
@@ -39,22 +40,27 @@ import { makePlanFromSections, sectionsForPlan, undoPlanFromSections } from './p
 // in (S1); the add field wears a "+" and its hint (S2); "From My Sections" makes a row for each Section, linked to it (S3: planSections.ts, PlanFromSections.tsx); a row with no Section says so quietly and the foot counts the
 // rows that have one (S4, counted at draw, never stored). Off, none of it is drawn and the Plan is as it was.
 //
+// MORE THAN ONE PLAN (step 4 S2; mockup B4; store/planShowing.ts): this tab draws the Plan SHOWING. "New Plan" makes another; with more than one, a switcher stands where the Plan Board's name did and the foot says what reads it.
+// The Walk and the export's line stay with the first Plan.
+//
 // IT NEVER RE-RENDERS ON A KEYSTROKE (law L): the snapshot is the board's own `boxes` array plus the hidden cards' ids as a string, so a keystroke
 // in the page (which saves the PAGE, never this board) changes neither. It is mounted only while the Plan tab is the one showing.
 
-interface PlanSnap { key: string; board: unknown; boardId: string | null; cards: Box[]; hiddenKey: string }
+interface PlanSnap { key: string; board: unknown; boardId: string | null; cards: Box[]; hiddenKey: string; plansKey: string }
 let planMemo: (PlanSnap & { pageId: string }) | null = null;
 // read from the store's own cache, never through getJournalEntry (which CLONES the whole entry, text and all, on every call): this runs on every store
 // notification, including each keystroke's save, and must cost nothing and return the SAME object until the board or the hidden list has changed
 function planSnapshot(pageId: string): PlanSnap {
   const page = cache.journalEntries.find((e) => e.id === pageId && !e.deletedAt);
-  const boardId = page?.planBoardId ?? null;
+  const boardId = shownPlanId(pageId);
   const board = boardId ? cache.journalEntries.find((e) => e.id === boardId && !e.deletedAt) : undefined;
   const hiddenKey = (page?.pageSettings?.hiddenPlanCards ?? []).join(',');
   // the board is compared by IDENTITY: every save replaces the cache's row, so two saves inside one millisecond (a board born and a row added in one act) still read as two
-  const key = `${board ? boardId : ''}|${hiddenKey}`;
+  // the Page's Plans as one string (each id and its name's first line), so the switcher follows a new or renamed Plan; empty off the switch
+  const plansKey = severalPlansOn() ? JSON.stringify(getPagePlanIds(pageId).map((id) => [id, titleOfText(cache.journalEntries.find((e) => e.id === id)?.text)])) : '';
+  const key = `${board ? boardId : ''}|${hiddenKey}|${plansKey}`;
   if (planMemo && planMemo.pageId === pageId && planMemo.key === key && planMemo.board === board) return planMemo;
-  planMemo = { pageId, key, board, boardId: board ? boardId : null, cards: liveBoxes(board?.boxes), hiddenKey };
+  planMemo = { pageId, key, board, boardId: board ? boardId : null, cards: liveBoxes(board?.boxes), hiddenKey, plansKey };
   return planMemo;
 }
 
@@ -74,7 +80,7 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
   const plans = PLANS_GATE && theme === 'machina';
   const navigate = useNavigate();
   const pageId = entry.id;
-  const snap = useSyncExternalStore(subscribe, () => planSnapshot(pageId), () => planSnapshot(pageId));
+  const snap = useSyncExternalStore(subscribePlans, () => planSnapshot(pageId), () => planSnapshot(pageId));
   const [adding, setAdding] = useState('');
   const [folded, setFolded] = useState<ReadonlySet<string>>(() => new Set());
   const [undo, setUndo] = useState<{ line: string; run: () => void } | null>(null);
@@ -143,7 +149,7 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
     const text = adding.trim();
     if (!text) return;
     // the Page's board is born the first time something is put on it (never before: empty boards do not pile up), and never from an unborn page
-    const board = snap.boardId ? getJournalEntry(snap.boardId) : getOrCreatePlanBoard(pageId);
+    const board = snap.boardId ? getJournalEntry(snap.boardId) : planToFill(pageId);
     if (!board) return;
     const next = addPlanRow(liveBoxes(board.boxes), text, generateId);
     saveBoardBoxes(board.id, next);
@@ -151,6 +157,13 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
     addRef.current?.focus();
   };
   const canAdd = !isUnborn(pageId);
+  // MORE THAN ONE PLAN: the choices, the first Plan's id and rows (the export carries that one), and the new-Plan act
+  const choices = useMemo(() => (snap.plansKey ? (JSON.parse(snap.plansKey) as [string, string][]).map(([id, name]) => ({ id, name: name || t('graftPlanBoard') })) : []), [snap.plansKey, t]);
+  const several = plans && choices.length > 1;
+  const firstId = getPlanBoardId(pageId);
+  const onFirst = !several || snap.boardId === firstId;
+  const newPlan = (): void => { if (newPlanFor(pageId, (n) => t('planNewName').replace('{n}', String(n)))) { setUndo(null); setSaid(null); } };
+  const choosePlan = (id: string): void => { setUndo(null); setSaid(null); showPlan(pageId, id); };
   // S3: "Make the Plan" makes the rows, closes the dialog and leaves ONE Undo line that takes back exactly those rows and records
   const hasSections = plans && sectionsForPlan(pageId).length > 0;
   const makeFromSections = (): void => {
@@ -216,23 +229,33 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
       <div className="wz-plan-top" data-plan-top="">
         <button type="button" className="wz-plan-icon" data-plan-full="" disabled={!planBoard} aria-label={t('reorgSplitFull')} title={t('reorgSplitFull')} onClick={openFull}><PlanIcon name="full" /></button>
         <button type="button" className="wz-plan-icon" data-plan-split="" disabled={!planBoard || !!splitNote} aria-label={t('reorgPlanSplit')} title={splitNote ?? t('reorgPlanSplit')} onClick={openBeside}><PlanIcon name="split" /></button>
+        {plans && planBoard && !several && <button type="button" className="wz-plan-icon" data-plan-new="" disabled={!canAdd} aria-label={t('planNew')} title={t('planNew')} onClick={newPlan}>+</button>}
+        {several && onFirst && canWalk && (
+          <button type="button" className="wz-plan-icon" data-plan-walk="" aria-label={t('guideWalkOpenPlan')} title={t('guideWalkOpenPlan')} onClick={() => { flushNow(); openWalk(pageId); }}><PlanIcon name="walk" /></button>
+        )}
       </div>
-      {planBoard && (
+      {several && <PlanSwitcher t={t} plans={choices} showing={snap.boardId} onChoose={choosePlan} onNew={newPlan} />}
+      {planBoard && !several && (
         <div className="wz-plan-board" data-plan-board={planBoard.id}>
           <span className="wz-plan-flag" data-plan-flag=""><PlanIcon name="flag" /></span>
           <span className="wz-plan-board-name" data-plan-board-name="">{planName || t('graftPlanBoard')}</span>
-          {canWalk && (
+          {canWalk && (!plans || snap.boardId === firstId) && (
             <button type="button" className="wz-plan-icon" data-plan-walk="" aria-label={t('guideWalkOpenPlan')} title={t('guideWalkOpenPlan')} onClick={() => { flushNow(); openWalk(pageId); }}><PlanIcon name="walk" /></button>
           )}
           <span className="wz-plan-board-note" data-plan-board-note="">{planName ? `${t('graftPlanBoard')} · ${planCards}` : planCards}</span>
         </div>
       )}
-      {publishing && (
-        <label className="reorg-plan-include" data-plan-include="">
-          <input type="checkbox" checked={includePlan && rows.length > 0} disabled={rows.length === 0} onChange={(e) => { setIncludePlan(pageId, e.target.checked); setDocSetting(pageId, { export: { includePlan: e.target.checked ? true : null } }); }} />
-          <span>{rows.length === 0 ? t('reorgPlanIncludeNone') : t('reorgPlanInclude')}</span>
-        </label>
-      )}
+      {publishing && (() => {
+        // the export carries the FIRST Plan whichever is showing; with more than one, the line names it
+        const outRows = onFirst ? rows.length : planRows(liveBoxes(getJournalEntry(firstId ?? '')?.boxes), hidden).length;
+        const outName = several ? choices.find((c) => c.id === firstId)?.name : undefined;
+        return (
+          <label className="reorg-plan-include" data-plan-include="">
+            <input type="checkbox" checked={includePlan && outRows > 0} disabled={outRows === 0} onChange={(e) => { setIncludePlan(pageId, e.target.checked); setDocSetting(pageId, { export: { includePlan: e.target.checked ? true : null } }); }} />
+            <span>{outRows === 0 ? t('reorgPlanIncludeNone') : outName ? `${t('reorgPlanInclude')}: ${outName}` : t('reorgPlanInclude')}</span>
+          </label>
+        );
+      })()}
       {rows.length === 0 && plans && canAdd ? (
         <div className="wz-plan-empty" data-back-plan-empty="" data-plan-empty-basics="">
           <svg className="wz-plan-empty-mark" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1"><rect x="2" y="3" width="5" height="5" /><rect x="2" y="14" width="5" height="5" /><path d="M10 5.5h12M10 16.5h12M4.5 8v6" /></svg>
@@ -309,7 +332,8 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
       )}
       {plans && rows.length > 0 && (() => {
         const have = rows.filter((r) => !r.isPin && !r.isInk && !!partOfRow(snap.boardId, r.boxId, docNow)).length;
-        return <div className="wz-plan-count" data-plan-count="">{(rows.length === 1 ? t('planFootCountOne') : t('planFootCount')).replace('{n}', String(have)).replace('{total}', String(rows.length))}</div>;
+        const count = (rows.length === 1 ? t('planFootCountOne') : t('planFootCount')).replace('{n}', String(have)).replace('{total}', String(rows.length));
+        return <div className="wz-plan-count" data-plan-count="">{several ? t('planFootShowing').replace('{count}', count) : count}</div>;
       })()}
       <div className="wz-row-said" role="status">
         {said && (

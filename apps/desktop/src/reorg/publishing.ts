@@ -163,9 +163,11 @@ export function publicationAttach(entryId: string, label: string, untitled: stri
 
 /** How many of the open page's own Plan rows have no Part (Before You Export's line; stage menus F4): the rows of the board its Plan tab shows, hidden cards left out, a pinned page or an ink card never counted (neither takes a Part). A row has a Part when
  *  FIX's partOfRow finds one in this Doc. Light: nothing is built. 0 for a page with no Plan. */
-export function unattachedPlanRows(entryId: string): number {
+export function unattachedPlanRows(entryId: string, shown?: string | null): number {
   const page = getJournalEntry(entryId);
-  const board = page?.planBoardId ? getJournalEntry(page.planBoardId) : null;
+  // Feedback counts the Plan showing (step 4 S2); Before You Export names none and counts the first, as the file carries it
+  const id = shown === undefined ? page?.planBoardId : shown;
+  const board = id ? getJournalEntry(id) : null;
   if (!page || !board) return 0;
   const hidden = new Set<string>(page.pageSettings?.hiddenPlanCards ?? []);
   const docId = docOfPage(entryId);

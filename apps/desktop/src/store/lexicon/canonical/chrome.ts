@@ -887,6 +887,13 @@ export const CANONICAL_CHROME = {
   newBoardFoot: "The kind sets how the Board opens and the Presets it offers first. Change it any time; nothing on it changes.",
   newBoardCancel: "Cancel",
   newBoardMake: "Make Board",
+  // MORE THAN ONE PLAN (step 4 S2; mockup B4)
+  planNew: "New Plan",
+  planNewName: "Plan {n}",
+  planSwitchHere: "This Page",
+  planSwitchHead: "Plans for this Page",
+  planSwitchLabel: "Plan showing: {name}",
+  planFootShowing: "{count} · ticks and Feedback read the Plan showing",
   planNoSection: "no Part",
   planFootCount: "{n} of {total} rows have Parts",
   planFootCountOne: "{n} of 1 row has a Part",
