@@ -64,7 +64,7 @@ const pageId = (app) => app.evalJs("localStorage.getItem('sf-page')");
 // per row: the name's room / the width its words need, then each child's width
 const tell = (app) => app.evalJs(`(() => {
   const rows = [...document.querySelectorAll('[data-back-plan] > .wz-back-plan-list > [data-plan-row]')].map((r) => { const n = r.querySelector('[data-plan-name]') || r.querySelector('.wz-back-plan-name'); if (!n) return '?'; const kids = [...r.children].map((c) => Math.round(c.getBoundingClientRect().width)).join('+'); return n.clientWidth + '/' + n.scrollWidth + ' of row ' + Math.round(r.getBoundingClientRect().width) + ' (' + kids + ')'; });
-  const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:90px;top:56px;z-index:99999;background:#000;color:#fff;font:11px/15px monospace;padding:4px 8px;white-space:pre'; d.textContent = 'name room/needed\n' + rows.join('\n'); document.body.appendChild(d); return null;
+  const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:90px;top:56px;z-index:99999;background:#000;color:#fff;font:11px/15px monospace;padding:4px 8px;white-space:pre'; d.textContent = 'name room/needed\\n' + rows.join('\\n'); document.body.appendChild(d); return null;
 })()`);
 export default {
   'names': async (app) => { await seed(app); await open(app, await pageId(app)); await tell(app); },
