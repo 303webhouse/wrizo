@@ -2,8 +2,9 @@
 //   b10a-new-board        "New Board" over a Page: the name typed, World chosen
 //   b10b-kind-menu        a World Board with the kind chip beside its name and its menu open
 //   b10a-map-opens        what "Make Board" leaves for a Map: the Board in Open with the ink tab out
+//   s1-storyboard-opens   a Board of the kind Storyboard, opened: its view and its drawer's grip
 //   gh workflow run frames.yml --ref ci/actions-harness -f ref=<sha> -f themes=machina -f widths=1366 -f tones=dark \
-//      -f screens_file=apps/desktop/scripts/frames/plan-kinds.mjs -f screens=b10a-new-board,b10b-kind-menu,b10a-map-opens
+//      -f screens_file=apps/desktop/scripts/frames/plan-kinds.mjs -f screens=b10a-new-board,b10b-kind-menu,b10a-map-opens,s1-storyboard-opens
 // A frame is a LOOK (a PNG a person reads), never a verdict: it writes no assertion. Seeded through the app's own seams; the switch is the address's ?plans=1.
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const card = (id, x, y, text) => ({ id, kind: 'text', x, y, w: 0.2, h: 0.16, z: 1, text });   // a Card's place is a fraction of the Board
@@ -28,6 +29,8 @@ async function seed(app) {
     W.wrizoCreateJournalPage({ id: 'kf-page', text: 'The tide went out farther than anyone in Corrow had seen it go, and it did not come back for three days.', createdAt: at, source: 'page', origin: null, projectId: doc });
     W.wrizoCreateJournalPage({ id: 'kf-world', text: 'The Drowned Kingdom', createdAt: at, source: 'page', origin: null, projectId: doc, pageType: 'board',
       boxes: ${JSON.stringify([{ id: 'kf-meta', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, boardKind: 'world' }, card('kf-1', 0.05, 0.08, 'The Warden'), card('kf-2', 0.3, 0.08, 'Corrow, the town at the water'), card('kf-3', 0.55, 0.08, 'The Stone Road'), card('kf-4', 0.05, 0.32, 'What the bell is for')])} });
+    W.wrizoCreateJournalPage({ id: 'kf-story', text: 'The Crossing', createdAt: at, source: 'page', origin: null, projectId: doc, pageType: 'board',
+      boxes: ${JSON.stringify([{ id: 'kf-smeta', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, boardKind: 'storyboard' }, card('kf-s1', 0.05, 0.08, 'Low water'), card('kf-s2', 0.3, 0.08, 'The road')])} });
     W.wrizoFlushNow();
     return doc;
   })()`);
@@ -59,6 +62,7 @@ async function dialog(app, name, kind) {
 
 export default {
   'b10a-new-board': async (app) => { await dialog(app, 'The Drowned Kingdom', 'world'); },
+  's1-storyboard-opens': async (app) => { await seed(app); await open(app, 'kf-story'); },
   'b10b-kind-menu': async (app) => {
     await seed(app);
     await open(app, 'kf-world');

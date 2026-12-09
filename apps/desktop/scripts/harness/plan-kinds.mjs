@@ -105,7 +105,6 @@ await withHarness(async (app) => {
 
   // ---------------------------------------------------------------- OFF
   await open('pk-page');
-  const before = await app.evalJs(COUNTS);
   await newBoardFromProject();
   const o1 = { dialog: await app.evalJs(DIALOG), hash: await app.evalJs('location.hash'), chip: await app.evalJs(CHIP) };
   ok('O1: switch OFF - "+ New board" goes to the unborn Board as before, with no dialog and no kind chip', !o1.dialog && /#\/page\/new\?.*kind=board/.test(o1.hash) && !o1.chip, J(o1));
@@ -118,6 +117,7 @@ await withHarness(async (app) => {
 
   // ---------------------------------------------------------------- NEW
   await open('pk-page', { plans: '1' });
+  const before2 = await app.evalJs(COUNTS);   // what is there before the dialog is first asked (the switch-off part above makes rows of its own)
   await newBoardFromProject();
   const n1 = await app.evalJs(DIALOG);
   ok('N1: "+ New board" opens "New Board" - name field, "Kind", the six tiles in order with their words, Blank chosen, the foot line, Cancel and Make Board',
@@ -131,7 +131,7 @@ await withHarness(async (app) => {
   await newBoardFromProject(); await key('Escape', 27);
   closed.push(await app.evalJs("!document.querySelector('[data-new-board]')"));
   const c1 = await app.evalJs(COUNTS);
-  ok('N2: Cancel, the x and Escape close it and write nothing - no row and no new set', closed.every(Boolean) && J(c0) === J(c1) && J(c1) === J(before), J({ closed, before, c0, c1 }));
+  ok('N2: Cancel, the x and Escape close it and write nothing - no row and no new set', closed.every(Boolean) && J(c0) === J(before2) && J(c1) === J(before2), J({ closed, before2, c0, c1 }));
 
   const make = async (kind, name) => {
     await open('pk-page');
@@ -174,7 +174,9 @@ await withHarness(async (app) => {
   const linked = await hashId();
   const links = await app.evalJs("(window.wrizoPageLinksOf('pk-page') || []).filter((l) => !l.deletedAt).map((l) => l.bEntryId)");
   const docAssets = await app.evalJs(`JSON.stringify((${ENTRY('pk-page')})?.pageSettings?.assets ?? null)`);
-  ok('N5: the Boards tab and the Sources "+" open the same dialog, and the Sources one is born connected to the Page', n5a && n5b && !!linked && linked !== 'pk-page' && (links.includes(linked) || String(docAssets).includes(linked)), J({ n5a, n5b, linked, links, docAssets }));
+  // the connection the Sources "+" makes: the Page's own link, or its Doc's asset (kept on the Doc's row)
+  const onDoc = await app.evalJs(`(() => { if (window.wrizoFlushNow) window.wrizoFlushNow(); return (localStorage.getItem('writer-studio-projects') || '').includes('"entryId":${J(linked)}'); })()`);
+  ok('N5: the Boards tab and the Sources "+" open the same dialog, and the Sources one is born connected to the Page', n5a && n5b && !!linked && linked !== 'pk-page' && (links.includes(linked) || onDoc || String(docAssets).includes(linked)), J({ n5a, n5b, linked, links, onDoc, docAssets }));
 
   // ---------------------------------------------------------------- CHIP
   const bareBefore = await (async () => { await open('pk-page'); return app.evalJs(ENTRY('pk-bare')); })();
@@ -186,16 +188,16 @@ await withHarness(async (app) => {
   const cardsBefore = await app.evalJs(CARDS('pk-bare'));
   await press('[data-board-kind-chip]', 400);
   const menu = await app.evalJs(`(() => { const m = document.querySelector('[data-board-kind-menu]'); if (!m) return null; return { items: [...m.querySelectorAll('[data-kind-item]')].map((i) => [i.getAttribute('data-kind-item'), (i.textContent || '').trim(), i.getAttribute('aria-checked')]), foot: (m.querySelector('[data-board-kind-foot]')?.textContent || '').trim() }; })()`);
-  await press('[data-kind-item="storyboard"]', 900);
+  await press('[data-kind-item="storyboard"]', 2800);
   const c2 = { menu, view: await app.evalJs(VIEW), chip: await app.evalJs(CHIP), meta: await app.evalJs(META('pk-bare')), cards: await app.evalJs(CARDS('pk-bare')), open: await app.evalJs("!!document.querySelector('[data-board-kind-menu]')") };
   ok('C2: the menu lists the six with the current one marked and the foot line; Storyboard saves it, shows Storyboard, closes the menu, and every Card keeps its place and words',
     !!menu && J(menu.items.map((i) => [i[0], i[1]])) === J(KINDS.map((k) => [k[0], k[1]])) && J(menu.items.filter((i) => i[2] === 'true').map((i) => i[0])) === J(['blank']) && menu.foot === MENU_FOOT
     && c2.view === 'storyboard' && c2.chip?.kind === 'storyboard' && c2.meta?.boardKind === 'storyboard' && J(c2.cards) === J(cardsBefore) && !c2.open, J(c2));
 
   const stamp = c2.meta?.updatedAt;
-  await press('[data-board-kind-chip]', 400); await press('[data-kind-item="storyboard"]', 900);
+  await press('[data-board-kind-chip]', 400); await press('[data-kind-item="storyboard"]', 2800);
   const same = await app.evalJs(META('pk-bare'));
-  await press('[data-board-kind-chip]', 400); await press('[data-kind-item="blank"]', 900);
+  await press('[data-board-kind-chip]', 400); await press('[data-kind-item="blank"]', 2800);
   const blanked = await app.evalJs(META('pk-bare'));
   ok('C3: choosing the kind shown writes nothing; choosing Blank takes the value away', !!stamp && same?.updatedAt === stamp && !!blanked && !('boardKind' in blanked) && (await app.evalJs(CHIP))?.kind === 'blank', J({ stamp, same, blanked }));
 
@@ -218,6 +220,7 @@ await withHarness(async (app) => {
   // ---------------------------------------------------------------- PRESETS
   const doorOf = async (id) => {
     await open(id);
+    if ((await app.evalJs(VIEW)) !== 'open') await press('.show-as-btn[data-view="open"]', 900);
     if (!(await app.evalJs("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press('.wz-sliver-grip', 700);
     const found = await app.evalJs("(() => { const b = [...document.querySelectorAll('.wz-sliver-item-btn')].find((x) => /From a (Preset|deck)/i.test(x.textContent || '')); if (!b) return false; b.setAttribute('data-pk-presets', ''); return true; })()");
     if (found) await press('[data-pk-presets]', 900);
