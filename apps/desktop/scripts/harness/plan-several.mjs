@@ -33,7 +33,8 @@ const ROWTEXT = (id) => `((${ENTRY(id)})?.boxes || []).filter((b) => b.kind === 
 const SHOWN = `(() => ({ rows: [...document.querySelectorAll('[data-back-plan] > .wz-back-plan-list > [data-plan-row]')].map((r) => { const n = r.querySelector('[data-plan-name]'); return (n && 'value' in n ? n.value : n?.textContent || '').trim(); }),
   ticks: document.querySelectorAll('[data-back-plan] [data-plan-tick]').length, count: (document.querySelector('[data-plan-count]')?.textContent || '').trim(),
   switcher: (document.querySelector('[data-plan-switcher] [data-plan-switch-name]')?.textContent || '').trim() || null, where: (document.querySelector('[data-plan-switcher] [data-plan-switch-where]')?.textContent || '').trim(),
-  neu: !!document.querySelector('[data-plan-new]'), walk: !!document.querySelector('[data-plan-walk]') }))()`;
+  neu: !!document.querySelector('[data-plan-new]'), walk: !!document.querySelector('[data-plan-walk]'),
+  walkAt: ((w) => !w ? null : w.closest('[data-plan-presets-menu]') ? 'presets' : w.closest('[data-plan-board]') ? 'card' : 'elsewhere')(document.querySelector('[data-plan-walk]')) }))()`;
 
 await withHarness(async (app) => {
   await app.emulateDpr(1, 1366, 768);
@@ -118,12 +119,12 @@ await withHarness(async (app) => {
   // ---------------------------------------------------------------- OFF
   await open('ps-many', { plans: '0' });
   const off = await app.evalJs(SHOWN);
-  ok('O1: switch OFF - the Plan tab shows the first Plan, with no switcher and no "New Plan"', J(off.rows) === J(['A']) && !off.switcher && !off.neu, J(off));
+  ok('O1: switch OFF - the Plan tab shows the first Plan, with no switcher and no "New Plan"', J(off.rows) === J(['A']) && !off.switcher && !off.neu && off.walkAt === 'card', J(off));
 
   // ---------------------------------------------------------------- ONE, NEW
   await open(page, { plans: '1' });
   const s1 = await app.evalJs(SHOWN);
-  ok('S1: a Page with one Plan - no switcher, "New Plan" is there', !s1.switcher && s1.neu && s1.rows.length === 3, J(s1));
+  ok('S1: a Page with one Plan - no switcher, "New Plan" is there, the Walk beside Presets', !s1.switcher && s1.neu && s1.rows.length === 3 && s1.walkAt === 'presets', J(s1));
   const entries0 = await app.evalJs(`(${ENTRIES}).length`);
   await press('[data-plan-new]', 900);
   const made = await app.evalJs(`(() => { const all = ${ENTRIES}; const b = all.find((e) => e.pageType === 'board' && e.text === 'Plan 2'); if (!b) return null; const p = all.find((e) => e.id === ${J(page)});
@@ -179,13 +180,14 @@ await withHarness(async (app) => {
   // ---------------------------------------------------------------- OUT
   await open(page);
   const w1 = await app.evalJs(SHOWN);
+  w1.seen = await app.evalJs("(() => { const b = document.querySelector('[data-plan-walk]'); if (!b) return false; b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); const p = document.querySelector('[data-plan-presets]').getBoundingClientRect(); return !!hit && b.contains(hit) && r.left >= p.right && r.top < p.bottom && r.bottom > p.top; })()");
   await choose(second);
   const w2 = await app.evalJs(SHOWN);
   await press('.reorg-top .desk-mode-tab[data-mode-key="publish"]', 1200);
   await planTab();
   const e1 = await app.evalJs("(() => { const l = document.querySelector('[data-plan-include]'); return l ? { line: (l.textContent || '').trim(), off: !!l.querySelector('input')?.disabled } : null; })()");
-  ok('E1: the export\'s line names the first Plan while another is showing; the Walk is offered on the first Plan only',
-    w1.switcher === 'Three Acts' && w1.walk && w2.switcher === 'Plan 2' && !w2.walk && e1?.line === 'Include the Plan in what goes out: Three Acts' && e1.off === false, J({ w1, w2, e1 }));
+  ok('E1: the export\'s line names the first Plan while another is showing; the Walk is offered on the first Plan only, on one line with Presets',
+    w1.switcher === 'Three Acts' && w1.walkAt === 'presets' && w1.seen && w2.switcher === 'Plan 2' && !w2.walk && e1?.line === 'Include the Plan in what goes out: Three Acts' && e1.off === false, J({ w1, w2, e1 }));
 
   // ---------------------------------------------------------------- SOURCES
   await open(page);

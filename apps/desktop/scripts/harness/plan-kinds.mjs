@@ -15,6 +15,7 @@
 //      C2 the menu: six, the current one marked, the foot line; Storyboard saves it, shows Storyboard, and every Card keeps its place and words
 //      C3 choosing the kind shown writes nothing; choosing Blank takes the value away
 //      C4 a value this copy does not know reads Blank, opens in Open and is kept through an edit of a Card
+//      C6 a Page's first Plan with no saved kind reads "Plan"; no Blank for it; picking Plan writes nothing
 //      C5 on a device that never opened it, a Board opens in its kind's view
 // PRE  P1 Presets on a World Board open the Story door; on a Storyboard Board the Visual door; on a Blank one none
 // ALL  Z1 every press was a real pointer on a control that is seen and reached
@@ -58,7 +59,7 @@ await withHarness(async (app) => {
   await app.goto('/');
   await app.evalJs("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1')");
   await app.reload();
-  await app.waitFor("typeof window.wrizoCreateJournalPage === 'function' && typeof window.wrizoCreateBinder === 'function' && typeof window.wrizoCreateDrawer === 'function' && !!window.wrizoTheme", { label: 'the seams', timeout: 20000 });
+  await app.waitFor("typeof window.wrizoCreateJournalPage === 'function' && typeof window.wrizoCreateBinder === 'function' && typeof window.wrizoCreateDrawer === 'function' && !!window.wrizoPairing && !!window.wrizoTheme", { label: 'the seams', timeout: 20000 });
   try { await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 }); } catch { /* what follows records it */ }
 
   const ids = await app.evalJs(`(() => {
@@ -74,6 +75,9 @@ await withHarness(async (app) => {
     board('pk-unknown', 'From a later copy', [meta('um', 'moodboard'), card('u1', 40)]);
     board('pk-story', 'A storyboard', [meta('sm', 'storyboard'), card('s1', 40), card('s2', 280)]);
     board('pk-world', 'A world', [meta('wm', 'world'), card('w1', 40)]);
+    W.wrizoCreateJournalPage({ id: 'pk-writer', text: 'A page with a Plan', createdAt: at, source: 'page', origin: null, projectId: doc });
+    board('pk-first', 'Its first Plan', [card('f1', 40)]);
+    W.wrizoPairing.pair('pk-first', 'pk-writer');
     W.wrizoFlushNow();
     return { drawer, doc };
   })()`);
@@ -200,6 +204,16 @@ await withHarness(async (app) => {
   await press('[data-board-kind-chip]', 400); await press('[data-kind-item="blank"]', 2800);
   const blanked = await app.evalJs(META('pk-bare'));
   ok('C3: choosing the kind shown writes nothing; choosing Blank takes the value away', !!stamp && same?.updatedAt === stamp && !!blanked && !('boardKind' in blanked) && (await app.evalJs(CHIP))?.kind === 'blank', J({ stamp, same, blanked }));
+
+  // a Page's first Plan has no saved kind: its chip says "Plan" (Fable, Dec 9, 4:03 pm)
+  await open('pk-first');
+  const f0 = { chip: await app.evalJs(CHIP), view: await app.evalJs(VIEW), stamp: (await app.evalJs(ENTRY('pk-first')))?.updatedAt };
+  await press('[data-board-kind-chip]', 400);
+  f0.items = await app.evalJs("[...document.querySelectorAll('[data-board-kind-menu] [data-kind-item]')].map((i) => [i.getAttribute('data-kind-item'), i.getAttribute('aria-checked')])");
+  await press('[data-kind-item="plan"]', 2800);
+  f0.after = { meta: await app.evalJs(META('pk-first')), stamp: (await app.evalJs(ENTRY('pk-first')))?.updatedAt, view: await app.evalJs(VIEW) };
+  ok('C6: a Page\'s first Plan with no saved kind reads "Plan", is marked so in the menu, is not offered Blank, and picking Plan writes nothing',
+    f0.chip?.kind === 'plan' && /^plan/i.test(f0.chip.word) && J(f0.items.map((i) => i[0])) === J(['plan', 'world', 'map', 'storyboard', 'sources']) && J(f0.items.filter((i) => i[1] === 'true').map((i) => i[0])) === J(['plan']) && !f0.after.meta?.boardKind && f0.after.stamp === f0.stamp && f0.after.view === f0.view, J(f0));
 
   await open('pk-unknown');
   const u0 = { chip: await app.evalJs(CHIP), view: await app.evalJs(VIEW), meta: await app.evalJs(META('pk-unknown')) };

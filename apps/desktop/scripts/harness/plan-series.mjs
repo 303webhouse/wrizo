@@ -17,6 +17,8 @@
 //      K2 a Plan Board in a book of a Project can be made the series Plan from its chip; a loose Board is not offered it
 // ONLY M1 Arbor: the first Plan, no switcher
 // SPEED L1 law L: the Plan does not re-render while she types
+// MORE N1 (Fable, Dec 9, 4:03 pm) "A Book Not Made Yet": a heading so marked is another book's in every book
+//      K3 a Page's first Plan made the series Plan is listed once, as the Project's
 // ALL  Z1 every press was a real pointer on a control that is seen and reached
 //
 // Run (repo root; the Actions harness):  node apps/desktop/scripts/harness/plan-series.mjs
@@ -71,6 +73,8 @@ await withHarness(async (app) => {
     W.wrizoPairing.pair('ss-own', one);
     board('ss-spare', 'A spare Plan', tide, [meta('pm', 'plan'), row('p1', 'P', 0)]);
     board('ss-loose', 'A loose Plan', null, [meta('lm', 'plan'), row('l1', 'L', 0)]);
+    board('ss-first', 'Her first Plan, kept in the book', tide, [row('f1', 'F', 0)]);
+    W.wrizoPairing.pair('ss-first', two);
     W.wrizoFlushNow();
     return { drawer, tide, dry, one, two, dryOne, out };
   })()`);
@@ -148,6 +152,21 @@ await withHarness(async (app) => {
   ok('R1: "For The Dry Year" marks the row and dims it here; "For Every Book" takes the mark off and lights it',
     did1 && did2 && m1.box?.planBook === ids.dry && m1.shown.dim.includes('Who rings the bell') && !!m2.box && !('planBook' in m2.box) && !m2.shown.dim.includes('Who rings the bell'), J({ did1, did2, a: m1.box, b: m2.box }));
 
+  // a heading for a book she has not made yet (Fable, Dec 9, 4:03 pm): its rows are another book's in every book
+  const did3 = await rowMenu('h3', 'A Book Not Made Yet');
+  const n1 = { box: await app.evalJs(BOX('ss-series', 'h3')), shown: await app.evalJs(SHOWN) };
+  await open(ids.dryOne);
+  if ((await app.evalJs(SHOWN)).switcher !== 'Salt Crown · Series Plan') await choose('ss-series');
+  const n2 = await app.evalJs(SHOWN);
+  await open(ids.one);
+  await choose('ss-series');
+  const did4 = await rowMenu('h3', 'For Every Book');
+  const n3 = await app.evalJs(SHOWN);
+  const threads = ['Threads', 'Who rings the bell'];
+  ok('N1: "A Book Not Made Yet" marks a heading; its rows are dimmed and the heading tagged "Other Book" in this book and the next; "For Every Book" lights them again',
+    did3 && did4 && n1.box?.planBook === 'not-made' && threads.every((x) => n1.shown.dim.includes(x) && n2.dim.includes(x) && !n3.dim.includes(x)) && [n1.shown, n2].every((s) => s.tagged.some((x) => x[0] === 'Threads' && x[1] === 'Other Book') && !s.nosec.includes('Who rings the bell')),
+    J({ did3, did4, box: n1.box, a: n1.shown.dim, b: n2.dim, tagged: n1.shown.tagged, c: n3.dim }));
+
   // ---------------------------------------------------------------- FEED, OUT
   await press('.reorg-top .desk-mode-tab[data-mode-key="workshop"]', 900);
   if (await app.evalJs("!!document.querySelector('[data-workshop-close]')")) await press('[data-workshop-close]', 900);
@@ -193,6 +212,18 @@ await withHarness(async (app) => {
   const made = await app.evalJs(META('ss-spare'));
   ok('K2: a Plan Board in a book of a Project can be made the series Plan from its chip; a loose Board is not offered it',
     loose.length === 6 && !loose.includes('series-plan') && offered.length === 7 && offered[6] === 'series-plan' && made?.boardKind === 'series-plan', J({ loose, offered, made }));
+
+  // a Page's own first Plan, made the series Plan, is listed once: as the Project's
+  await load('ss-first');
+  const first = { chip: await app.evalJs(CHIP) };
+  await press('[data-board-kind-chip]', 500);
+  first.items = await app.evalJs(kinds);
+  await press('[data-kind-item="series-plan"]', 2800);
+  await open(ids.two);
+  await press('[data-plan-switcher]', 500);
+  first.listed = await app.evalJs(`[...document.querySelectorAll('[data-plan-switch-menu] [data-plan-choice="ss-first"]')].map((i) => i.hasAttribute('data-plan-project'))`);
+  ok('K3: a Page\'s first Plan kept in a book reads "Plan" and offers "Series Plan"; once made it is listed once, under the Project',
+    first.chip?.kind === 'plan' && first.items.includes('series-plan') && !first.items.includes('blank') && J(first.listed) === J([true]), J(first));
 
   ok('Z1: every press was a real pointer on a control that is seen and reached', unreached.length === 0, J(unreached.slice(0, 8)));
 });
