@@ -81,8 +81,9 @@ export function SaveAsPreset({ pageId, onSaved, onClose }: { pageId: string; onS
     </ul>
   );
 
+  // the side panel closes itself on a key typed outside it (Tutor.tsx, on the document), and this box is outside it: its keys stop here, so the panel and its Undo line are still there after Save
   return createPortal(
-    <div className="wz-pfs-scrim" data-save-preset-scrim="" onPointerDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+    <div className="wz-pfs-scrim" data-save-preset-scrim="" onKeyDown={(e) => e.stopPropagation()} onPointerDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div ref={root} tabIndex={-1} className="wz-pfs wz-sap" role="dialog" aria-modal="true" aria-label={t('myPresetSave')} data-save-preset="">
         <div className="wz-pfs-head">
           <SaveGlyph />
