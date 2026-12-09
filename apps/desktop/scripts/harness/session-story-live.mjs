@@ -7,6 +7,7 @@
 //   BUTTON  on a Session Notes Section in Draft: an icon that names itself in a pop-up, reached by the pointer, clear of her words
 //   ONLY    no button on another Page, in Free Write, with the switch off, in Arbor or in Flux
 //   LOOK    the box says the five lines and saves nothing; Cancel and Escape leave storage as it was
+//   KEYS    Tab and Enter inside the box leave the side panel behind it open
 //   MAKE    one press makes one Page beside the notes, empty, its Plan of five questions, the connection; opens it in Draft; the notes are unchanged and none of their words are copied
 //   PLAN    The Plan shows the five rows with their grey lines, the chip "From Session 7" and one Undo
 //   CHIP    the chip opens the notes beside
@@ -171,6 +172,20 @@ await withHarness(async (app) => {
   ok('LOOK the box says its title, the new Page\'s name and that nothing moves, with Make Chapter and Cancel; looking saves nothing',
     !!o1.pressed && !!box && box.title === 'Make a chapter from this session' && box.line === BOX_LINE(CHAPTER) && box.note === 'Moves nothing. Writes nothing for you. Your notes stay here.' && box.make === 'Make Chapter' && box.cancel === 'Cancel'
       && !!c1.pressed && closed1 === null && !!again && closed2 === null && J(raw0) === J(raw1), { o1, box, c1, closed1, again: !!again, closed2, same: J(raw0) === J(raw1) });
+
+  // ---------------------------------------------------------------- KEYS
+  const panelOpen = "document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'";
+  await open(app, '1', sessionId);
+  const grip = await press(app, '.wz-tutor-grip', 900);
+  const k0 = await app.evalJs(panelOpen);
+  const ko = await press(app, `[data-story-open=${q(sessionId)}]`, 600);
+  const kBox = await app.evalJs(BOX);
+  await app.key('Tab'); await sleep(500);
+  const k1 = await app.evalJs(panelOpen);
+  await app.key('Enter'); await sleep(500);
+  const k2 = await app.evalJs(panelOpen);
+  await app.key('Escape'); await sleep(500);
+  ok('KEYS Tab and Enter inside the box leave the side panel behind it open', !!grip.pressed && k0 === true && !!ko.pressed && !!kBox && k1 === true && k2 === true, { grip, k0, ko, box: !!kBox, k1, k2 });
 
   // ---------------------------------------------------------------- MAKE
   const make = async (from = sessionId) => {
