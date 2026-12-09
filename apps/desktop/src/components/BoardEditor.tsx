@@ -103,6 +103,9 @@ import { BoardCardPopup } from './board/BoardCardPopup';
 export { BoardCardPopup } from './board/BoardCardPopup';
 import { useBoardMeasure } from './board/useBoardMeasure';
 import { useBoardBox, clearOfMenu } from './board/useBoardBox';
+import { NOTES_GATE } from '../store/notesGate';
+import { cardMatches, filtering, isCard, NO_FILTER, type BoardFilter } from '../store/boardFilter';
+import { BoardFilterRow } from './board/BoardFilter';
 import { useBoardSave } from './board/useBoardSave';
 import { useBoardTakes } from './board/useBoardTakes';
 import { useBoardReflow } from './board/useBoardReflow';
@@ -239,6 +242,17 @@ export function BoardEditor({ id }: { id: string }) {
   const [, setPlacedTick] = useState(0);   // a page was placed: the rail's leaf for the card is read again
   const [walkJumpId, setWalkJumpId] = useState<string | null>(null);   // LIVE boxes only: a deleted card is a tombstone in storage, carried through every save by saveBoardBoxes
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  // A FILTER ON THIS BOARD (T5; ?notes=1, Machina): in memory only, never saved; closing the row puts the Board back as it was. Cards that do not match dim where they stand (data-filtered-out).
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [filter, setFilter] = useState<BoardFilter>(NO_FILTER);
+  const [filterOnly, setFilterOnly] = useState(false);
+  const filterHere = NOTES_GATE && theme === 'machina' && !isSystemBoard;
+  const filterCards = filterHere ? boxes.filter(b => isCard(b) && !(b.kind === 'page-pin' && b.onCanvas === false)) : [];
+  const dimmed = filterHere && filterOpen && filtering(filter) ? new Set(filterCards.filter(b => !cardMatches(b, filter)).map(b => b.id)) : null;
+  useEffect(() => { if (dimmed && selectedId && dimmed.has(selectedId)) setSelectedId(null); }, [filter, filterOpen]);   // eslint-disable-line react-hooks/exhaustive-deps -- a Card that dims loses its selection
+  useEffect(() => { if (filterOnly) setSelectedId(null); }, [filterOnly]);
+  useEffect(() => { setFilterOnly(false); }, [filterCards.length]);   // a Card made or removed while gathered: back to the Board, where it can be seen
+  const deleteHeldRef = useRef(false);   // the Delete key never takes a dimmed Card
   // VISUAL 1a.3 - DRAWING ON A BOARD. The ink is the Board row's own `strokes` (the field a page's ink already uses: no new field, no migration), normalised by the Board's width as its cards are.
   // The pen is in hand only on the canvas view of an ordinary, framed Board; any other view puts it down. Session only, like a page's.
   const [startedInInk] = useState(() => boardInkWanted(id));
@@ -603,6 +617,7 @@ export function BoardEditor({ id }: { id: string }) {
   const selectedBox = boxes.find(b => b.id === selectedId) ?? null;
   const selectedGroup = selectedBox ? groupMembers(boxes, selectedBox.groupId) : [];
   const selectedIds = new Set(selectedGroup.length > 0 ? selectedGroup.map(b => b.id) : selectedBox ? [selectedBox.id] : []);
+  deleteHeldRef.current = !!dimmed && [...selectedIds].some(i => dimmed.has(i));
   const canResize = !!selectedBox && !selectedBox.groupId;
 
   const ungroup = () => {
@@ -852,10 +867,16 @@ export function BoardEditor({ id }: { id: string }) {
     navigate(routeForEntry(target), { state: { fromBoardId: id, fromBoardTitle: title } });
   };
   const travelToPin = (box: Box) => travelToEntry(box.entryId);
+  // what a double press on a Card does: a ported Card travels to its source, a Card or a Sheet opens, a Page card travels
+  const openCard = (box: Box) => {
+    if (box.kind === 'text' && box.sourceEntryId) travelToEntry(box.sourceEntryId);
+    else if (box.kind === 'text' || sheetOf(box)) { setSelectedId(box.id); setPopupBoxId(box.id); }
+    else if (box.kind === 'page-pin') travelToPin(box);
+  };
 
   useBoardGestures({ canvasRef, previewLineRef, armTipRef, id, boxesRef, threadArmedFromRef, setThreadArmedFrom, setConnectFromKnob, setConnectTarget, setSelectedConnectionId, setConnectFlash, setBoxes, popupBoxIdRef, setSelectedId, ctxActionsRef, pageWidthPx, ghostRef, freshEmptyIdsRef, setPopupBoxId, setIsDragging, activeResizeIdRef, lastActionRef, setCanUndo, lastGestureEndRef, measureEls, touchedRef, setStartersFaded, selectedIdRef, createAllowedRef, connectEndRef, boardMode, tracedRef });
 
-  useBoardKeys({ popupBoxIdRef, threadArmedFromRef, connectEndRef, selectedConnectionIdRef, setSelectedConnectionId, selectedIdRef, setSelectedId, removeConnection, undoRef, removeSelectedRef });
+  useBoardKeys({ deleteHeldRef, popupBoxIdRef, threadArmedFromRef, connectEndRef, selectedConnectionIdRef, setSelectedConnectionId, selectedIdRef, setSelectedId, removeConnection, undoRef, removeSelectedRef });
 
   // Harness inspection seam (matches the wrizoNotebook/wrizoVocab convention).
   useEffect(() => {
@@ -1217,10 +1238,7 @@ export function BoardEditor({ id }: { id: string }) {
             // brief's own "quiet 'open' affordance via the existing double-
             // click travel"); a hand-typed card (no sourceEntryId) keeps the
             // unchanged edit-popup behavior.
-            if (box?.kind === 'text' && box.sourceEntryId) { travelToEntry(box.sourceEntryId); }
-            else if (box?.kind === 'text') { setSelectedId(boxId); setPopupBoxId(boxId); }
-            else if (box && sheetOf(box)) { setSelectedId(boxId); setPopupBoxId(boxId); }   // VISUAL 2.1: a Sheet opens large
-            else if (box?.kind === 'page-pin') { travelToPin(box); }
+            if (box) openCard(box);
           }}
         >
           {/* AB4 S3 / FX4 S6 — the threads layer: hairlines between cards,
@@ -1320,6 +1338,7 @@ export function BoardEditor({ id }: { id: string }) {
               key={box.id}
               className="board-box"
               data-box-id={box.id}
+              data-filtered-out={dimmed?.has(box.id) ? 'true' : undefined}
               data-sheet={sheetOf(box) ?? undefined}
               data-kind={box.kind}
               data-selected={selected ? 'true' : 'false'}
@@ -1675,6 +1694,8 @@ export function BoardEditor({ id }: { id: string }) {
   const walkContent = boardMode === 'walk' ? (
     <>
     <Walk
+      key={dimmed ? `${filter.colours.join('')}-${filter.noWords}` : ''}
+      skip={dimmed ?? undefined}
       boardId={id}
       boxes={boxes}
       extraDoors={walkDoors}
@@ -1886,7 +1907,26 @@ export function BoardEditor({ id }: { id: string }) {
             : { width: 'min(100%, 1100px)', display: 'flex', flexDirection: 'column', position: 'relative' }}>
             {/* W5 - a Deck completes: the theme's existing goal celebration, once (an overlay on the stage's top edge; it takes no room) */}
             <GoalCelebration celebrating={deckRewards.deck} />
+            {filterHere && (boardMode === 'open' || boardMode === 'walk') && (
+              <BoardFilterRow open={filterOpen} onOpen={setFilterOpen} filter={filter} onFilter={setFilter} only={filterOnly} onOnly={setFilterOnly}
+                matched={filterCards.length - (dimmed?.size ?? 0)} total={filterCards.length} />
+            )}
             {boardContent}
+            {/* ONLY MATCHES: the matching Cards gathered, for looking, in a layer over the Board. The Board under it is never touched, so no place of hers can be written. */}
+            {dimmed && filterOnly && boardMode === 'open' && (
+              <div className="board-gather" data-board-gather="">
+                {filterCards.filter(b => !dimmed.has(b.id)).sort((a, b) => a.y - b.y || a.x - b.x).map(box => (
+                  <div key={box.id} className="board-box" data-gather-id={box.id} data-kind={box.kind} data-sheet={sheetOf(box) ?? undefined} tabIndex={0}
+                    style={{ width: box.w * pageWidthPx, height: box.h * pageWidthPx }}
+                    onDoubleClick={() => openCard(box)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); openCard(box); } }}>
+                    {box.kind === 'ink' ? <BoardInkBox box={box} pageWidthPx={pageWidthPx} />
+                      : box.kind === 'page-pin' ? <BoardPinBox box={box} />
+                      : <BoardTextBox boxId={box.id} initialText={box.text ?? ''} textMarks={box.textMarks} file={box.file} measureRef={() => {}} sourceEntryId={box.sourceEntryId} talk={box.talk}
+                          typeStyle={cardTypeStyle(box.fontFace, box.fontSize)} prompt={greyToShow(box)} />}
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </DeskFrame>
 

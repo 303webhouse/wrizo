@@ -3,6 +3,13 @@ import type { DeskTermId } from '../terms';
 export const CANONICAL_CHROME = {
   // BM1 — the Board's Own Modes.
   boardModeOpen: 'Open',
+  // A FILTER ON A BOARD (T5; behind ?notes=1, Machina). The words are the brief's and the mockup's (N6-d1).
+  boardFilter: 'Filter',
+  boardFilterNoWords: 'No Words Yet',
+  boardFilterDim: 'Dim the Rest',
+  boardFilterOnly: 'Only Matches',
+  boardFilterClose: 'Close Filter',
+  boardFilterCount: '{n} of {m} Cards',
   boardModeStoryboard: 'Storyboard',
   boardModeOutline: 'Outline',
   boardModeWalk: 'Walk',

@@ -25,6 +25,7 @@ export interface WalkDoor { key: string; label: string; onOpen: (card: Box, anch
 export interface WalkProps {
   boardId: string;
   boxes: Box[];
+  skip?: Set<string>;   // Cards a filter on the Board dims (T5)
   /** The live card editor for this card (the ordinary card engine, inline). */
   renderEditor: (box: Box) => ReactNode;
   /** Esc: leave for the board in its last shown view. */
@@ -108,7 +109,7 @@ export function LitMark() {
 
 export function Walk(p: WalkProps) {
   const { t } = useDeskLexicon();
-  const order = useMemo(() => walkOrder(liveBoxes(p.boxes)), [p.boxes]);   // live cards only (box-tombstones T11: a reader of a board's boxes goes through liveBoxes)
+  const order = useMemo(() => walkOrder(liveBoxes(p.boxes)).filter((b) => !p.skip?.has(b.id)), [p.boxes, p.skip]);   // T5: the Walk steps over the Cards a filter dims   // live cards only (box-tombstones T11: a reader of a board's boxes goes through liveBoxes)
   const [index, setIndex] = useState(() => { const id = getWalkPos(p.boardId); const i = id ? order.findIndex((b) => b.id === id) : -1; return i >= 0 ? i : 0; });
   const cur = Math.min(index, Math.max(0, order.length - 1));
   const card = order[cur];
