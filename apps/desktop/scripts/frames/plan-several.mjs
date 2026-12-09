@@ -7,6 +7,13 @@
 // A frame is a LOOK (a PNG a person reads), never a verdict: it writes no assertion. Seeded through the app's own seams; the switch is the address's ?plans=1.
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const q = (s) => JSON.stringify(s);
+
+// As she sees it at her desk: Night picked (Machina's room follows the clock when she has picked none), and a mouse (headless Chrome reports (hover:none), so the stylesheet's own (hover:hover) rules are laid down, as frames/plan-basics.mjs does)
+const look = async (app) => {
+  await app.evalJs("document.documentElement.setAttribute('data-room', 'dark'); null");
+  await app.evalJs(`(() => { for (const sh of [...document.styleSheets]) { let rules; try { rules = [...sh.cssRules]; } catch { continue; } for (const r of rules) { if (r.type === CSSRule.MEDIA_RULE && /hover:\s*hover/.test(r.conditionText) && !/pointer|min-width|max-width/.test(r.conditionText)) for (const inner of [...r.cssRules]) { try { sh.insertRule(inner.cssText, sh.cssRules.length); } catch { /* a rule the sheet will not take */ } } } } return null; })()`);
+  await sleep(500);
+};
 const OPENING = 'The tide went out farther than anyone in Corrow had seen it go, and it did not come back for three days.\n\nOn the second morning Ilse walked out past the last of the mooring posts, past the wreck of the Gull, onto sand that had been sea floor for as long as there had been a town to remember it.';
 const ROWS = ['Act One · The Ordinary Tide', 'The Stone Road Appears', 'Ilse Walks Out', 'The Bell Calls Them Home', 'Act Two · Under the Sea Floor', 'The Drowned Gate', 'Bargain With the Warden', 'Act Three · The Crown Wakes', 'Return of the Water'];
 
@@ -48,6 +55,7 @@ async function open(app, id) {
   await sleep(1000);
   if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await click(app, '.wz-tutor-grip', 900);
   await click(app, '#wz-tutor-tab-plan', 900);
+  await look(app);
 }
 const click = async (app, sel, ms = 700) => { await app.evalJs(`document.querySelector(${q(sel)})?.click(); null`); await sleep(ms); };
 const pageId = (app) => app.evalJs("localStorage.getItem('sf-page')");
