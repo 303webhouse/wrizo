@@ -21,6 +21,9 @@ const NOTES = [
 async function settle(app) {
   try { await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 }); } catch { /* the frame shows what is there */ }
   await sleep(1100);
+  // the mockups (C12, C13) are the night room: chosen on the document, so a frame never depends on the hour it runs
+  await app.evalJs("document.documentElement.setAttribute('data-room', 'dark'); null");
+  await sleep(400);
 }
 async function session(app, ctx) {
   const width = ctx?.width || 1366, theme = ctx?.theme || 'machina';
@@ -47,6 +50,7 @@ async function chapter(app, ctx) {
   await session(app, ctx);
   await click(app, '[data-story-open]', 700);
   await click(app, '[data-story-box] [data-story-make]', 2400);
+  await app.evalJs("document.documentElement.setAttribute('data-room', 'dark'); null"); await sleep(500);
 }
 
 export default {
