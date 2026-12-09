@@ -10,8 +10,12 @@
 //   G4  everything drawn stays inside the splash's box
 //   G5  no stage words; one name for a screen reader
 //   G6  the mark lies on the sand, its tail on the route's start; the tagline's strokes stand right of Final draft
-//   G7  two doors with no box and the registry's glyphs, "start writing" and "resume writing" (signed in too); none over a page or behind a panel
-//   G8  the two doors stand stacked on the right where the v4.1 page puts them (Nick's D2, Dec 6)
+//   (Dec 9, "Braid" v5.1, Nick: the splashes are final; the picture is nomad-splash-v5-1-concept.html. G7 and G8 as written for v4.1 are parked beside their successors; G9, G10 and G11 are new.)
+//   G7  two door glyphs, the page's own two (the pen touching down; the line, a break, the line), named Start Writing and Resume Writing; each name in a small box that is not read twice; none over a page or behind a panel
+//   G8  the two glyphs stand side by side past the mark where the page puts them, with press areas of 44 px or more at every box size, meeting and never overlapping
+//   G9  the tagline is the page's four brass glyphs (for, humans, who, write), where the page lays them
+//   G10 the horizon wears the afterglow (the old round glow is gone), by night and by day in the page's colours
+//   G11 the words in a door's box are never smaller than 12 px, and the box stays inside the picture
 //   T1  4.1 s, then the app is told; reduced motion shows the finished frame and tells it at once
 //   T2  no frame loop: nothing repeats, and the one timer is cleared
 //   C1  no colour in the drawing; night and day from the stylesheet; orange only on the route, a lit stage, the tagline, the spark and a pressed door
@@ -37,7 +41,10 @@ const attempt = async (fn) => { try { return await fn(); } catch (e) { return St
 const braidSrc = read('nomad/SplashBraid.tsx');
 // PARKED (Dec 6, Braid v4.1, Nick's D2: the doors stacked, lowercase, "start writing" and "resume writing"), verbatim:
 //   const BASE = { reduced: false, width: 900, height: 720, onFloorReached: () => {}, mode: 'splash', front: true, authed: false, words: ['Write', 'Sign in'] };
-const BASE = { reduced: false, width: 900, height: 720, onFloorReached: () => {}, mode: 'splash', front: true, authed: false, words: ['start writing', 'resume writing'] };
+// PARKED (Dec 9, Braid v5.1: the words stand in the doors' small boxes in Title Case), verbatim:
+//   const BASE = { reduced: false, width: 900, height: 720, onFloorReached: () => {}, mode: 'splash', front: true, authed: false, words: ['start writing', 'resume writing'] };
+const WORDS = ['Start Writing', 'Resume Writing'];
+const BASE = { reduced: false, width: 900, height: 720, onFloorReached: () => {}, mode: 'splash', front: true, authed: false, words: WORDS };
 async function render(source, props = {}) {
   const out = await build({ stdin: { contents: source, loader: 'tsx', resolveDir: path.join(SRC, 'nomad'), sourcefile: 'SplashBraid.tsx' }, bundle: true, write: false, format: 'cjs', platform: 'node', jsx: 'automatic',
     external: ['react', 'react-dom', 'react/jsx-runtime'], loader: { '.css': 'empty' }, logLevel: 'silent' });
@@ -71,6 +78,25 @@ const pairs = (d) => { const n = (d.match(/-?\d+(\.\d+)?/g) ?? []).map(Number); 
 const litOf = (html) => [...html.matchAll(/<path ([^>]*class="lit"[^>]*?)\/?>/g)].map((m) => ({ pts: pairs(attr(m[1], 'd')), at: secs(m[1], '--at') }));
 const dryOf = (html) => [...html.matchAll(/<path ([^>]*class="ch"[^>]*?)\/?>/g)].map((m) => pairs(attr(m[1], 'd')));
 const oneOf = (html, cls) => { const m = new RegExp(`<path ([^>]*class="${cls}"[^>]*?)\\/?>`).exec(html); return m ? pairs(attr(m[1], 'd')) : []; };
+const doorsOf = (html) => [...html.matchAll(/<g ([^>]*data-nomad-door="[^"]*"[^>]*)>([\s\S]*?)<\/text><\/g><\/g>/g)].map((m) => {
+  const [reach, tip = ''] = m[2].split(/(?=<g class="tip")/);
+  const text = /<text ([^>]*)>([^<]*)$/.exec(tip);
+  return {
+    id: attr(m[1], 'data-nomad-door'), button: /<button ([^>]*?)\/?>/.exec(reach)?.[1] ?? '',
+    word: text?.[2] ?? '',
+    paths: [...reach.matchAll(/<path d="([^"]*)"/g)].map((p) => p[1]),
+    rects: [...reach.matchAll(/<rect ([^>]*?)\/?>/g)].map((r) => r[1]),
+    // its glyph's corner, and its press area (a button's box on the front door, an undrawn rect in the splash)
+    glyphAt: (/<g transform="translate\(([-\d.]+) ([-\d.]+)\) scale\(2\.4\)"/.exec(reach) ?? []).slice(1, 3).map(Number),
+    box: ['x', 'y', 'width', 'height'].map((k) => Number(attr(/<foreignObject ([^>]*)>/.exec(reach)?.[1] ?? /<rect ([^>]*?)\/?>/.exec(reach)?.[1] ?? '', k))),
+    // the small box with its name
+    tip: /<g class="tip"[^>]*aria-hidden="true"/.test(tip),
+    plate: ['x', 'y', 'width', 'height'].map((k) => Number(attr(/<rect ([^>]*?)\/?>/.exec(tip)?.[1] ?? '', k))),
+    textAt: [Number(attr(text?.[1] ?? '', 'x')), Number(attr(text?.[1] ?? '', 'y'))],
+    font: Number(/font-size:\s*([\d.]+)px/.exec(attr(text?.[1] ?? '', 'style'))?.[1] ?? NaN),
+  };
+});
+/* PARKED (Dec 9, Braid v5.1: a door is a glyph and a small box, no letters beside it), verbatim:
 const doorsOf = (html) => [...html.matchAll(/<g ([^>]*data-nomad-door="[^"]*"[^>]*)>([\s\S]*?)<\/text><\/g>/g)].map((m) => ({
   id: attr(m[1], 'data-nomad-door'), button: /<button ([^>]*?)\/?>/.exec(m[2])?.[1] ?? '',
   word: [...m[2].matchAll(/<tspan[^>]*>([^<]*)<\/tspan>/g)].map((t) => t[1]).join('').replace(/ /g, ' '),
@@ -81,6 +107,7 @@ const doorsOf = (html) => [...html.matchAll(/<g ([^>]*data-nomad-door="[^"]*"[^>
   textAt: [Number(attr(/<text ([^>]*)>/.exec(m[2])?.[1] ?? '', 'x')), Number(attr(/<text ([^>]*)>/.exec(m[2])?.[1] ?? '', 'y'))],
   box: ['x', 'y', 'width', 'height'].map((k) => Number(attr(/<foreignObject ([^>]*)>/.exec(m[2])?.[1] ?? /<rect ([^>]*?)\/?>/.exec(m[2])?.[1] ?? '', k))),
 }));
+*/
 const viewBox = (html) => (/viewBox="([^"]*)"/.exec(html)?.[1] ?? '').split(/\s+/).map(Number);
 const near = (a, b, d = 2.5) => Math.hypot(a[0] - b[0], a[1] - b[1]) <= d;
 
@@ -125,7 +152,9 @@ const G = {
     && /^<svg [^>]*role="img"[^>]*aria-label="Wrizo: for humans who write"|^<svg [^>]*aria-label="Wrizo: for humans who write"[^>]*role="img"/.test(html),
   G6: (html) => {
     const mark = oneOf(html, 'mark'), tag = oneOf(html, 'tag'), lit = litOf(html), s = stagesOf(html);
-    if (mark.length < 200 || tag.length < 60 || !lit.length || s.length !== 4) return false;
+    // PARKED (Dec 9, Braid v5.1: the tagline is four glyphs, fewer points than twenty letters), verbatim:
+    //   if (mark.length < 200 || tag.length < 60 || !lit.length || s.length !== 4) return false;
+    if (mark.length < 200 || tag.length < 40 || !lit.length || s.length !== 4) return false;
     const tail = lit[0].pts[0], last = s[3];
     return mark.some((p) => near(p, tail, 6)) && mark.every(([x, y]) => y > 300 && x < 683)
       && tag.every(([x, y]) => x > last.x + 12 && Math.abs(y - last.y) < 30);
@@ -140,10 +169,16 @@ for (const [name, line] of [['G1', 'the four stages where the camera puts them, 
 }
 
 // ================= G7: THE DOORS =================
+// the v5.1 page's own two door glyphs, written out here
+const DOOR_GLYPHS = [
+  ['M3 15.2 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0', 'M7.6 14.6 C9.6 8.6 11.4 8.6 12.4 13 C13.4 17.4 15.2 17.4 16.6 13 C17.8 9.2 19.6 7.8 21.6 7.4'],
+  ['M2 14.6 C4 8.6 5.8 8.6 6.8 13 C7.3 15.2 7.9 16.4 8.8 16.9', 'M13.2 16.4 C14.2 15.2 14.8 13.2 15.4 11.4 C16.2 9.2 17.6 8.4 18.6 10.4 C19.6 12.4 20.8 12.6 22.2 9.6'],
+];
 const G7 = async (source) => {
   const front = doorsOf(await render(source, { mode: 'door', live: true }));
   // PARKED (Dec 6, Braid v4.1), verbatim: const inside = doorsOf(await render(source, { mode: 'door', live: true, authed: true, words: ['Write', 'Open'] }));
-  const inside = doorsOf(await render(source, { mode: 'door', live: true, authed: true, words: ['start writing', 'resume writing'] }));
+  // PARKED (Dec 9, Braid v5.1), verbatim: const inside = doorsOf(await render(source, { mode: 'door', live: true, authed: true, words: ['start writing', 'resume writing'] }));
+  const inside = doorsOf(await render(source, { mode: 'door', live: true, authed: true }));
   const over = doorsOf(await render(source, { front: false }));
   const behind = doorsOf(await render(source, { mode: 'still' }));
   const splash = doorsOf(await render(source));
@@ -155,11 +190,17 @@ const G7 = async (source) => {
   //     && J(front[0].paths) === J(glyphPaths('Begin')) && J(front[1].paths) === J(glyphPaths('Here')) && front.every(pressable)
   //     && J(inside.map((d) => [d.id, d.word])) === J([['write', 'Write'], ['open', 'Open']])
   //     && over.length === 0 && behind.length === 0 && splash.length === 2 && splash.every(drawn);
-  return front.length === 2 && J(front.map((d) => [d.id, d.word, attr(d.button, 'aria-label')])) === J([['write', 'start writing', 'start writing'], ['signin', 'resume writing', 'resume writing']])
-    && J(front[0].paths) === J(glyphPaths('Begin')) && J(front[1].paths) === J(glyphPaths('Here')) && front.every(pressable)
-    && J(inside.map((d) => [d.id, d.word])) === J([['write', 'start writing'], ['open', 'resume writing']])
+  // PARKED (Dec 9, Braid v5.1: the page's own door glyphs, and the names in Title Case in a small box), verbatim:
+  //   return front.length === 2 && J(front.map((d) => [d.id, d.word, attr(d.button, 'aria-label')])) === J([['write', 'start writing', 'start writing'], ['signin', 'resume writing', 'resume writing']])
+  //     && J(front[0].paths) === J(glyphPaths('Begin')) && J(front[1].paths) === J(glyphPaths('Here')) && front.every(pressable)
+  //     && J(inside.map((d) => [d.id, d.word])) === J([['write', 'start writing'], ['open', 'resume writing']])
+  //     && over.length === 0 && behind.length === 0 && splash.length === 2 && splash.every(drawn);
+  return front.length === 2 && J(front.map((d) => [d.id, d.word, attr(d.button, 'aria-label')])) === J([['write', 'Start Writing', 'Start Writing'], ['signin', 'Resume Writing', 'Resume Writing']])
+    && J(front.map((d) => d.paths)) === J(DOOR_GLYPHS) && front.every(pressable) && front.every((d) => d.tip)
+    && J(inside.map((d) => [d.id, d.word])) === J([['write', 'Start Writing'], ['open', 'Resume Writing']])
     && over.length === 0 && behind.length === 0 && splash.length === 2 && splash.every(drawn);
 };
+/* PARKED (Dec 9, Braid v5.1: the doors are two glyphs side by side past the mark), verbatim:
 // ================= G8: THE DOORS STAND WHERE THE v4.1 PAGE PUTS THEM (Nick's D2): stacked on the right, Begin's door on top and Here's below, left-aligned =================
 // the page's own numbers, written out here: x 800, the rows 24 above and 24 below the mark's middle; the glyph 15 above its row, the word 40 right of the glyph and 7 below its row; the press area 48 tall (the page draws 44; two unpadded would
 // leave a gap, and 48 keeps each door 24 px tall in a small window) and the page's width, 14 a letter and 64
@@ -182,6 +223,93 @@ const G8 = async (source) => {
   const r = await attempt(() => G7(braidSrc));
   ok('G7 two doors with no box and the registry\'s glyphs, "start writing" and "resume writing" (signed in too); none over a page or behind a panel; buttons only on the front door', r === true, r === true || r === false ? '' : String(r));
 }
+*/
+// ================= G8: THE TWO GLYPHS STAND WHERE THE v5.1 PAGE PUTS THEM =================
+// the page's numbers, written out here: past the mark, 40 right of its right edge (591.1) and 8% down it (750.9), 84 apart, drawn at 2.4. The press areas are not drawn: each is a square of 44 screen px or more
+// (76 units at least), and the two meet at 70.4 right of the first glyph, between them. The box widths: the picture's own, a 1366 x 768 window's, a 390 phone's and a 320 phone's.
+const DOOR_X = 631.1, DOOR_Y = 750.9, DOOR_STEP = 84;
+const BOXES = [900, 628, 299, 245];
+const G8 = async (source) => {
+  for (const width of BOXES) {
+    const doors = doorsOf(await render(source, { mode: 'door', live: true, width, height: width * 0.8 }));
+    if (doors.length !== 2) return false;
+    const [a, b] = doors;
+    const stands = doors.every((d, i) => near(d.glyphAt, [DOOR_X + i * DOOR_STEP, DOOR_Y], 0.2));
+    const square = doors.every((d) => d.box[2] === d.box[3] && d.box[2] >= 76 && d.box[2] * width / 900 >= 44 && Math.abs(d.box[1] + d.box[3] / 2 - (DOOR_Y + 30)) < 0.6);
+    const meet = Math.abs(a.box[0] + a.box[2] - b.box[0]) < 0.11 && Math.abs(b.box[0] - (DOOR_X + 70.4)) < 0.2;
+    const inside = doors.every((d) => d.box[0] >= 233 && d.box[0] + d.box[2] <= 1133 && d.box[1] >= 160 && d.box[1] + d.box[3] <= 880);
+    if (!(stands && square && meet && inside)) return `at ${width}: ${J({ stands, square, meet, inside, boxes: doors.map((d) => d.box) })}`;
+  }
+  return true;
+};
+{
+  const r = await attempt(() => G8(braidSrc));
+  ok('G8 the two glyphs stand side by side past the mark where the page puts them; press areas of 44 px or more at every box size, meeting and never overlapping', r === true, r === true || r === false ? '' : String(r));
+}
+{
+  const r = await attempt(() => G7(braidSrc));
+  ok('G7 two door glyphs, the page\'s own, named Start Writing and Resume Writing (signed in too), each name in a box that is not read twice; none over a page or behind a panel; buttons only on the front door', r === true, r === true || r === false ? '' : String(r));
+}
+
+// ================= G9: THE TAGLINE IS FOUR GLYPHS =================
+// the page's own data and numbers, written out here
+const PAGE_WORDS = [
+  [18, 'M2 9 C3 17.5 15 17.5 16 9 M9 4.6 L9 5.4'],
+  [20, 'M3 6 C3 3.3 7 3.3 7 6 C7 8.7 3 8.7 3 6 M5 9.6 L5 20 M13 6 C13 3.3 17 3.3 17 6 C17 8.7 13 8.7 13 6 M15 9.6 L15 20 M5 13.6 C8 16.4 12 16.4 15 13.6'],
+  [16, 'M4 8 C4 2.7 12 2.7 12 8 C12 13.3 4 13.3 4 8 M8 12.2 L8 16.8 M8 19.6 L8 20.2'],
+  [23, 'M1 15 C4 7.5 6 7.5 7 13 C8 18.5 10 18.5 11.5 13 C13 7.5 15 7.5 16 13 C17 17.5 19.5 17.5 22 11'],
+];
+const pageTag = () => {
+  const WF = 2.8, GAP = 5, KY = 2.6;
+  const src = [];
+  let pen = 0;
+  for (const [w, d] of PAGE_WORDS) { for (const [a, b] of pairs(d)) src.push([a * WF + pen, 20 - (20 - b) * KY]); pen += w * WF + GAP * 3; }
+  const wide = pen - GAP * 3, [fdx, fdy] = proj(0.9, 38), TX0 = fdx + 30, TBASE = fdy + 6, TSX = 0.6, TSY = 0.5, LEAN = -0.48, TAPER = 0.02;
+  return src.map(([u, v]) => { const up = 20 - v, k = 1 - (TAPER * up) / 18; return [TX0 + (wide / 2) * TSX + (u - wide / 2) * TSX * k - up * TSY * LEAN, TBASE - up * TSY]; });
+};
+const G9 = (drawing) => {
+  const got = oneOf(drawing, 'tag'), want = pageTag();
+  return got.length === want.length && want.every((p, i) => near(p, got[i], 0.05));
+};
+{
+  const r = await attempt(() => G9(html));
+  ok('G9 the tagline is the page\'s four brass glyphs (for, humans, who, write), where the page lays them', r === true, r === true || r === false ? '' : String(r));
+}
+
+// ================= G10: THE AFTERGLOW =================
+const sheet = () => strip(read('styles/nomad-splash.css'));
+const NIGHT_GLOW = { ag0: '#2A1630', ag1: '#3A1E3E', ag2: '#7A3A40', ag3: '#C46A3E', ag4: '#E8975A', ag3r: '#B0603A' };
+const DAY_GLOW = { ag0: '#F3DCC8', ag1: '#EAD2D6', ag2: '#EBC2AE', ag3: '#F2B27E', ag4: '#F6C28E', ag3r: '#E9B58A' };
+const G10 = (drawing, text) => {
+  const stops = (c) => new RegExp(`class="${c}"`).test(drawing);
+  const inks = (prefix, table) => Object.entries(table).every(([c, hex]) => new RegExp(`(?:^|\\n)\\s*${prefix}\\.wz-nomad-splash \\.${c}\\s*\\{[^}]*stop-color:\\s*${hex}`, 'i').test(text));
+  const band = /<rect ([^>]*class="agline"[^>]*?)\/?>/.exec(drawing)?.[1] ?? '';
+  return !/<ellipse/.test(drawing) && Object.keys(NIGHT_GLOW).every(stops) && /<mask /.test(drawing) && Number(attr(band, 'y')) === 298.8 && Number(attr(band, 'height')) === 2
+    && inks('', NIGHT_GLOW) && inks(":root\\[data-nomad-room='light'\\] ", DAY_GLOW);
+};
+{
+  const r = await attempt(() => G10(html, sheet()));
+  ok('G10 the horizon wears the afterglow and its faint reflection (the round glow is gone), in the page\'s colours by night and by day', r === true, r === true || r === false ? '' : String(r));
+}
+
+// ================= G11: THE WORDS IN THE BOX CAN BE READ =================
+const G11 = async (source) => {
+  for (const width of BOXES) {
+    const doors = doorsOf(await render(source, { mode: 'door', live: true, width, height: width * 0.8 }));
+    if (doors.length !== 2) return false;
+    const good = doors.every((d, i) => d.font * width / 900 >= 11.9 && d.font >= 13 && Math.abs(d.textAt[0] - (DOOR_X + i * DOOR_STEP + 29)) < 0.2
+      && d.plate[0] >= 233 && d.plate[0] + d.plate[2] <= 1133 && d.plate[1] >= DOOR_Y + 42 && d.plate[1] + d.plate[3] <= 880
+      && d.textAt[1] > d.plate[1] && d.textAt[1] < d.plate[1] + d.plate[3]);
+    // the picture's own size keeps the page's own box: 13 px words, 64 below the glyph's corner, 24 tall
+    const own = width !== 900 || doors.every((d) => d.font === 13 && Math.abs(d.plate[1] - (DOOR_Y + 64)) < 0.2 && d.plate[3] === 24);
+    if (!(good && own)) return `at ${width}: ${J(doors.map((d) => [d.font, d.plate, d.textAt]))}`;
+  }
+  return true;
+};
+{
+  const r = await attempt(() => G11(braidSrc));
+  ok('G11 the words under a glyph are never smaller than 12 px on the screen, and their box stays inside the picture', r === true, r === true || r === false ? '' : String(r));
+}
 
 // ================= L: WHO DOWNLOADS IT =================
 const mark = strip(read('components/SplashMark.tsx'));
@@ -200,9 +328,13 @@ const wordRows = strip(read('store/lexicon/overrides/oneWords.ts')), canon = str
 //   const doorWords = (host, rows) => /words=\{\[t\('authDoorWrite'\), props\.authed \? t\('authDoorOpen'\) : t\('authSignIn'\)\]\}/.test(host)
 //     && ['authDoorWrite', 'authDoorOpen', 'authSignIn'].every((k) => new RegExp(`^\\s*${k}: [^\\n]*,`, 'm').test(rows)) && /authDoorOpen: 'Open',/.test(canon);
 //   ok('W1 the three door words are rows of the one words table, and the splash reads them: one line changes one', doorWords(mark, wordRows));
-const doorWords = (host, rows) => /words=\{\[t\('authDoorStart'\)\.toLowerCase\(\), t\('authDoorResume'\)\.toLowerCase\(\)\]\}/.test(host)
+// PARKED (Dec 9, Braid v5.1: the words stand in the doors' boxes as the table writes them), verbatim:
+//   const doorWords = (host, rows) => /words=\{\[t\('authDoorStart'\)\.toLowerCase\(\), t\('authDoorResume'\)\.toLowerCase\(\)\]\}/.test(host)
+//     && ['authDoorStart', 'authDoorResume'].every((k) => new RegExp(`^\\s*${k}: '[^']+',`, 'm').test(rows));
+//   ok('W1 the two door words are the shared rows of the one words table, and the splash reads them and sets them lowercase: one line changes one', doorWords(mark, wordRows));
+const doorWords = (host, rows) => /words=\{\[t\('authDoorStart'\), t\('authDoorResume'\)\]\}/.test(host)
   && ['authDoorStart', 'authDoorResume'].every((k) => new RegExp(`^\\s*${k}: '[^']+',`, 'm').test(rows));
-ok('W1 the two door words are the shared rows of the one words table, and the splash reads them and sets them lowercase: one line changes one', doorWords(mark, wordRows));
+ok('W1 the two door words are the shared rows of the one words table, and the splash reads them as written: one line changes one', doorWords(mark, wordRows));
 
 // ================= T: TIME =================
 const still = await attempt(() => render(braidSrc, { reduced: true }));
@@ -229,8 +361,10 @@ const C1 = (sheet, drawing) => {
   //   && ['--ns-channel', '--ns-glyph', '--ns-horizon', '--ns-mark'].every((v) => night.includes(v) && day.includes(v)) && !/#FF9800/i.test(night + day) && orange > 0
   //   && r.filter((x) => /#FF9800|rgba\(255,\s*152,\s*0/i.test(x.body)).every((x) => /\.lit\b|\.stage\b/.test(x.sel))
   //   && r.every((x) => x.sel.split(',').every((s) => /wz-nomad-splash|data-splash-theme='nomad'/.test(s)));
+  // PARKED (Dec 9, Braid v5.1: the doors wear the mark's ink, the round glow is gone and the small box wears the ground), verbatim:
+  //   && ['--ns-channel', '--ns-glyph', '--ns-horizon', '--ns-mark', '--ns-door', '--ns-door-hi', '--ns-press'].every((v) => night.includes(v) && day.includes(v)) && !ORANGE.test(press(night) + day) && orange > 0
   return !/#[0-9a-fA-F]{3,6}\b|rgba?\(| fill="(?!none|url|currentColor)| stroke="(?!none|url|currentColor)|stop-color="(?!var)/.test(drawing)
-    && ['--ns-channel', '--ns-glyph', '--ns-horizon', '--ns-mark', '--ns-door', '--ns-door-hi', '--ns-press'].every((v) => night.includes(v) && day.includes(v)) && !ORANGE.test(press(night) + day) && orange > 0
+    && ['--ns-ground', '--ns-channel', '--ns-glyph', '--ns-mark', '--ns-door-hi', '--ns-press'].every((v) => night.includes(v) && day.includes(v)) && !ORANGE.test(press(night) + day) && orange > 0
     && r.filter((x) => ORANGE.test(press(x.body))).every((x) => x.sel.split(',').every((s) => /\.lit\b|\.stage\b|\.tag\b|\.spark\b|:active\b/.test(s)))
     && r.every((x) => x.sel.split(',').every((s) => /wz-nomad-splash|data-splash-theme='nomad'|\[data-nomad\]\[data-theme='nomad'\]|\[data-nomad-room='light'\] \.nomad-front/.test(s) || /^\s*\.nomad-front/.test(s)));
 };
@@ -244,11 +378,16 @@ const muts = [
   ['G2', async () => !G.G2(await render(braidSrc.replace('const T0 = 0.95', 'const T0 = 1.3')))],
   ['G4', async () => !G.G4(await render(braidSrc.replace('const CROP_W = ', 'const CROP_W = 0.4 * ')))],
   ['G6', async () => !G.G6(await render(braidSrc.replace('const TIP: Pt = [1061, 39]', 'const TIP: Pt = [300, 300]')))],
-  ['G7', async () => !(await G7(braidSrc.replace("'Begin'", "'Here'")))],
+  // PARKED (Dec 9, Braid v5.1: the doors' glyphs are the page's own), verbatim: ['G7', async () => !(await G7(braidSrc.replace("'Begin'", "'Here'")))],
+  ['G7', async () => !(await G7(braidSrc.replace('M3 15.2 a1.5', 'M3 15.4 a1.5')))],
+  ['G9', async () => !G9(await render(braidSrc.replace('const WF = 2.8', 'const WF = 1.3')))],
+  ['G10', async () => !G10(html, sheet().replace('#E8975A', '#E8975B'))],
+  ['G11', async () => (await G11(braidSrc.replace('const TIP_PX = 12', 'const TIP_PX = 6'))) !== true],
   ['C1', async () => !C1(`${css}\n.wz-nomad-splash .ch{ stroke:#FF9800; }`, html)],
   // PARKED (Dec 6, Braid v4.1), verbatim: ['W1', async () => !doorWords(mark.replace("t('authDoorOpen')", "'Open'"), wordRows)],
   ['W1', async () => !doorWords(mark.replace("t('authDoorStart').toLowerCase()", "t('authDoorStart')"), wordRows)],
-  ['G8', async () => !(await G8(braidSrc.replace(', 800, -24,', ', 770, -24,')))],
+  // PARKED (Dec 9, Braid v5.1), verbatim: ['G8', async () => !(await G8(braidSrc.replace(', 800, -24,', ', 770, -24,')))],
+  ['G8', async () => (await G8(braidSrc.replace('const PRESS_PX = 44', 'const PRESS_PX = 24'))) !== true],
 ];
 const dead = [];
 for (const [name, m] of muts) { const r = await attempt(m); if (r !== true || !braidSrc || !css) dead.push(name); }
