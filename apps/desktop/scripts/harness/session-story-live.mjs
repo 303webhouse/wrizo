@@ -223,15 +223,17 @@ await withHarness(async (app) => {
   const n1 = await app.evalJs('window.wrizoPlanRenders ? window.wrizoPlanRenders() : null');
   const stillUp = await app.evalJs(PLAN);
   ok('STILL the Plan tab does not redraw while she types in the new Page', !!planShown && !!ed.pressed && n0 !== null && n1 === n0 && !!stillUp, { n0, n1, up: !!stillUp });
-  // her typing puts the Back menu away (the app's own rule): she opens it again, and the Undo is still there
-  if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await press(app, '.wz-tutor-grip', 800); await press(app, '#wz-tutor-tab-plan', 600); }
+  // her typing puts the Back menu away and fades the screen's edges (the app's own rules): her pointer moving brings the tab back, she opens the menu again, and the Undo is still there
+  await app.mouseMove(700, 420); await app.mouseMove(900, 440); await sleep(900);
+  const reopen = [];
+  if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { reopen.push(await press(app, '.wz-tutor-grip', 900)); reopen.push(await press(app, '#wz-tutor-tab-plan', 600)); }
   const u = await press(app, '[data-back-plan] [data-story-undo]', 1500);
   const wa = await app.evalJs(STORE);
   const trashed = wa.all.find((e) => e.id === wPart.id);
   const wlinks = (trashed?.pageLinks || []).filter((l) => !l.deletedAt && l.bEntryId === sessionId);
   ok('WRITTEN Undo after she has written sends the Page to the Trash with her words, takes the connection back and returns her to the notes',
     !!u.pressed && !!trashed && !!trashed.deletedAt && !trashed.purgedAt && /ropes sang/.test(trashed.text || '') && wlinks.length === 0 && (await app.evalJs('location.hash')).includes(sessionId),
-    { u, trashed: trashed && { deleted: !!trashed.deletedAt, purged: !!trashed.purgedAt, text: trashed.text }, links: wlinks.length });
+    { reopen, u, trashed: trashed && { deleted: !!trashed.deletedAt, purged: !!trashed.purgedAt, text: trashed.text }, links: wlinks.length });
 
   // ---------------------------------------------------------------- MENU
   const aside = await app.evalJs(`window.wrizoParts.newPart(${q(notesSet)}, { afterId: ${q(sessionId)}, name: 'The Aftermath' })`);
