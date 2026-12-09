@@ -17,7 +17,9 @@ export const StoryMark = () => (
   </svg>
 );
 
-/** At the open Section's head: drawn in the page's top margin, so nothing on the page moves and no word lies under it. */
+/** At the open Section's head: in the paper's overlay slot (outside the text's scroll box, which would clip it), in the top margin, so nothing on the page moves and no word lies under it. */
+// the paper's own press (ModeStage onPaperPress) must never see this one: it would put the caret in the editor
+const stop = (e: React.SyntheticEvent) => e.stopPropagation();
 export function StoryButton({ entryId }: { entryId: string }) {
   const { t } = useDeskLexicon();
   const on = useStoryOn();
@@ -26,9 +28,9 @@ export function StoryButton({ entryId }: { entryId: string }) {
   const session = useSyncExternalStore(subscribe, () => on && isSessionSection(entryId));
   if (!on || !session) return null;
   return (
-    <div ref={ref} className="wz-story-head" contentEditable={false}>
+    <div ref={ref} className="wz-story-head mode-dissolve" onMouseDown={stop} onClick={stop}>
       <button type="button" className="wz-story-btn" data-story-open={entryId} aria-label={t('reorgStoryOpen')} data-tip={t('reorgStoryOpen')} aria-haspopup="dialog"
-        onPointerDown={(e) => e.stopPropagation()} onClick={(e) => askStory(entryId, e.currentTarget)}>
+        onPointerDown={stop} onClick={(e) => askStory(entryId, e.currentTarget)}>
         <StoryMark />
       </button>
       <InkTip root={ref} />

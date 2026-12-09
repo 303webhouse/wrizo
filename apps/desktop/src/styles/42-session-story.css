@@ -1,7 +1,7 @@
 /* SESSION TO STORY (build step 3, slice S3; Dec 9; mockups C12 and C13; behind ?plans=1, Machina). reorg/story/ draws it. Every rule is under Machina and a class only the switch draws. */
 
-/* at the open Section's head: in the page's top margin, above her first line, so no word lies under it and nothing on the page moves */
-[data-theme='machina'] .wz-story-head{ position:absolute; right:0; bottom:100%; margin-bottom:6px; z-index:3; user-select:none; }
+/* at the open Section's head: a child of the paper itself (the text's scroll box would clip it), centred in the top margin at the text's right edge, so no word lies under it and nothing on the page moves */
+[data-theme='machina'] .wz-story-head{ position:absolute; top:max(4px, calc(var(--wz-letter-in, 80px) * .425 - 16px)); right:var(--wz-page-pad-x, 38px); z-index:3; user-select:none; }
 [data-theme='machina'] .wz-story-btn{ width:32px; height:32px; display:inline-flex; align-items:center; justify-content:center; background:none; border:1px solid var(--ink-border-strong); color:var(--text-mid); cursor:pointer; }
 [data-theme='machina'] .wz-story-btn:hover{ color:var(--text-hi); border-color:var(--text-mid); }
 [data-theme='machina'] .wz-story-btn:focus-visible{ outline:2px solid var(--text-hi); outline-offset:2px; }
@@ -22,3 +22,11 @@
 [data-theme='machina'] .wz-story-from:hover{ color:var(--text-hi); border-color:var(--text-mid); }
 [data-theme='machina'] .wz-story-from:disabled{ opacity:.5; cursor:default; }
 [data-theme='machina'] .wz-story-plan .wz-story-undo{ align-self:stretch; }
+
+/* the five questions are read whole (C13): on a chapter made from a session each name wraps. The hidden copy (::after) sets the field's height, in the same type and padding. No "no Section" tag here: the foot line says it. */
+[data-theme='machina'] .wz-back-plan-list[data-asks] .wz-story-name{ display:grid; grid-template-columns:minmax(0, 1fr); flex:1 1 0; min-width:0; }
+[data-theme='machina'] .wz-story-name::after{ content:attr(data-says) ' '; grid-area:1 / 1; visibility:hidden; box-sizing:border-box; padding:4px 6px; border:1px solid transparent; font-family:var(--font-ui); font-size:13px; line-height:1.35; white-space:pre-wrap; overflow-wrap:anywhere; }
+[data-theme='machina'] .wz-story-name > textarea.wz-back-plan-input{ grid-area:1 / 1; align-self:stretch; width:100%; min-width:0; height:auto; padding:4px 6px; resize:none; overflow:hidden; line-height:1.35; overflow-wrap:anywhere; }
+[data-theme='machina'] .wz-back-plan-list[data-asks] .wz-back-plan-nosec{ display:none; }
+/* a screen with no pointer draws the row's doors always: they stand on their own line, under the grey one, so the question keeps the width */
+@media (hover:none){ [data-theme='machina'] .wz-back-plan-list[data-asks] .wz-plan-doors{ order:2; flex:0 0 100%; justify-content:flex-end; } }
