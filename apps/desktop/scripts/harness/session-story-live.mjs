@@ -201,8 +201,8 @@ await withHarness(async (app) => {
 
   // ---------------------------------------------------------------- PLAN
   const view = await app.evalJs(PLAN);
-  ok('PLAN The Plan is open on the new Page: its Plan named "Chapter 7 · The Bridge at Kell · Questions", the five rows, each question readable whole, with their grey lines, the chip "From Session 7" and one Undo',
-    !!view && J(view.text) === J(QUESTIONS) && J(view.hints) === J(HINTS) && view.chip === 'From Session 7' && view.chipFrom === sessionId && view.board === CHAPTER + ' · Questions' && view.chipSeen && view.undoSeen && view.whole.length === 5 && view.whole.every(Boolean), view);
+  ok('PLAN The Plan is open on the new Page: its Plan named in the short form "Chapter 7 · Questions" (Fable, Dec 9: the card cuts the long one), the five rows, each question readable whole, with their grey lines, the chip "From Session 7" and one Undo',
+    !!view && J(view.text) === J(QUESTIONS) && J(view.hints) === J(HINTS) && view.chip === 'From Session 7' && view.chipFrom === sessionId && view.board === 'Chapter 7 · Questions' && view.chipSeen && view.undoSeen && view.whole.length === 5 && view.whole.every(Boolean), view);
 
   // ---------------------------------------------------------------- CHIP
   const c = await press(app, '[data-back-plan] [data-story-from]', 1500);

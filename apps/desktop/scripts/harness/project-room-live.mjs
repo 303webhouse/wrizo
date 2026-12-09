@@ -1,6 +1,6 @@
 // THE PROJECT ROOM, LIVE (build step 3's last slice, T3; Fable, Dec 9, 1:19 pm; mockup C11). Machina, ?reorg=1, behind ?plans=1. A read-only room laid over the open Page: a Project's Pages, then its Boards, as cards.
 //   ARRIVE   a Tabletop Campaign made through the guide (real pointer) arrives with the room up: the name, "Tabletop Campaign · new · ...", Pages · 4 and Boards · 5 in order, each card with its tag and the type's line, the one foot
-//            line; no "Lay Out a Novel" button and no word of Session to Story (not built)
+//            line; no "Lay Out a Novel" button; the foot's Session to Story line (C11)
 //   UNDER    the Page under the room stays mounted and unmoved, keys pressed while the room is up do not reach it, and Escape closes the room
 //   ROW      a Project's row in the Projects list has a door, named for a screen reader and on hover; the Notebook's row has none. Opened from the row: no type line, no "new", no card lines, no foot; each card says what it holds
 //   SAVES    opening and closing the room writes nothing: every stored collection is the same, byte for byte
@@ -30,7 +30,7 @@ const ROOM = `(() => {
   const text = (root, sel) => { const e = root.querySelector(sel); return e ? e.textContent.trim() : null; };
   const group = (g) => { const s = r.querySelector('[data-room-group=' + g + ']'); if (!s) return null; return { head: text(s, '[data-room-head]'), cards: [...s.querySelectorAll('[data-room-card]')].map((c) => { const b = c.getBoundingClientRect(); const hit = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return { id: c.dataset.roomCard, name: text(c, '[data-room-card-name]'), tag: text(c, '[data-room-card-tag]'), line: text(c, '[data-room-card-line]'), count: text(c, '[data-room-card-count]'), words: text(c, '[data-room-card-words]'), list: [...c.querySelectorAll('[data-room-card-item]')].map((i) => i.textContent), seen: !!hit && c.contains(hit) }; }) }; };
   const box = r.getBoundingClientRect(), rail = document.querySelector('[data-reorg-rail]'), rr = rail ? rail.getBoundingClientRect() : null;
-  return { id: r.dataset.projectRoom, name: text(r, '[data-room-name]'), line: text(r, '[data-room-line]'), foot: text(r, '[data-room-foot]'), all: r.textContent, pages: group('pages'), boards: group('boards'), clearOfRail: !!rr && box.left >= rr.right - 1, fits: box.right <= innerWidth + 1 && box.bottom <= innerHeight + 1 };
+  return { id: r.dataset.projectRoom, name: text(r, '[data-room-name]'), line: text(r, '[data-room-line]'), foot: text(r, '[data-room-foot]'), tip: text(r, '[data-room-tip]'), all: r.textContent, pages: group('pages'), boards: group('boards'), clearOfRail: !!rr && box.left >= rr.right - 1, fits: box.right <= innerWidth + 1 && box.bottom <= innerHeight + 1 };
 })()`;
 const UNDER = "(() => { const e = document.querySelector('.forward-only-editor, .mode-page [contenteditable]'); if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) }; })()";
 
@@ -89,11 +89,18 @@ await withHarness(async (app) => {
   const BOARD_NAMES = ['World', 'People', 'Places', 'Threads', 'Session Prep'];
   const PAGE_LINES = ["The world in brief, the tone, the lines you won't cross", 'One Section per session, dated', "Your table's rulings, kept in one place", 'What the players know, ready to print'];
   const BOARD_LINES = ['Cultures, history, gods, from the World decks', 'Player characters, the cast you run, factions', 'Towns, roads, dungeons', 'Open plots, promises made, clocks ticking', "Tonight's scenes, encounters, secrets"];
-  ok('ARRIVE the Tabletop Campaign arrives with the room up: name, the type\'s line with "new", Pages · 4 and Boards · 5 in order with their tags and lines, the foot line; no Lay Out button, no Session to Story',
+  // PARKED (VISUAL-B, Dec 9, 3:14 pm, Fable: Session to Story and the room now ride one tip, so C11's foot line joins the arrival). The original, verbatim:
+  //>ok('ARRIVE the Tabletop Campaign arrives with the room up: name, the type\'s line with "new", Pages · 4 and Boards · 5 in order with their tags and lines, the foot line; no Lay Out button, no Session to Story',
+  //>steps.every((x) => x.pressed) && !!a && a.id === drawer.id && a.name === 'Tabletop Campaign' && a.line === 'Tabletop Campaign · new · for game masters, campaigns and one-shots'
+  //>&& a.pages.head === 'Pages · 4' && J(a.pages.cards.map((c) => c.name)) === J(PAGE_NAMES) && J(a.pages.cards.map((c) => c.line)) === J(PAGE_LINES) && a.pages.cards.every((c) => c.tag === 'Page' && c.seen)
+  //>&& a.boards.head === 'Boards · 5' && J(a.boards.cards.map((c) => c.name)) === J(BOARD_NAMES) && J(a.boards.cards.map((c) => c.line)) === J(BOARD_LINES) && a.boards.cards.every((c) => c.tag === 'Board' && c.seen)
+  //>&& a.foot === 'No rules, monsters or settings from any published game.' && !/Lay Out|Session to Story/.test(a.all) && a.clearOfRail && a.fits,
+  //>{ steps, room: a && { ...a, all: undefined } });
+  ok('ARRIVE the Tabletop Campaign arrives with the room up: name, the type\'s line with "new", Pages · 4 and Boards · 5 in order with their tags and lines, the foot line and the Session to Story line; no Lay Out button',
     steps.every((x) => x.pressed) && !!a && a.id === drawer.id && a.name === 'Tabletop Campaign' && a.line === 'Tabletop Campaign · new · for game masters, campaigns and one-shots'
       && a.pages.head === 'Pages · 4' && J(a.pages.cards.map((c) => c.name)) === J(PAGE_NAMES) && J(a.pages.cards.map((c) => c.line)) === J(PAGE_LINES) && a.pages.cards.every((c) => c.tag === 'Page' && c.seen)
       && a.boards.head === 'Boards · 5' && J(a.boards.cards.map((c) => c.name)) === J(BOARD_NAMES) && J(a.boards.cards.map((c) => c.line)) === J(BOARD_LINES) && a.boards.cards.every((c) => c.tag === 'Board' && c.seen)
-      && a.foot === 'No rules, monsters or settings from any published game.' && !/Lay Out|Session to Story/.test(a.all) && a.clearOfRail && a.fits,
+      && a.foot === 'No rules, monsters or settings from any published game.' && a.tip === 'When a session is worth telling, open it in Session Notes and use Session to Story.' && !/Lay Out/.test(a.all) && a.clearOfRail && a.fits,
     { steps, room: a && { ...a, all: undefined } });
 
   // ---------------------------------------------------------------- UNDER
@@ -119,7 +126,7 @@ await withHarness(async (app) => {
   const lc = (g) => (later ? later[g].cards : []);
   ok('ROW her Project\'s row has a door named for it (the Notebook\'s has none); opened from the row there is no type line, no "new", no card lines and no foot, and each card says what it holds',
     !!mine && !!mine.door && mine.door.label === 'Open the Project Room for Tabletop Campaign' && mine.door.tip === mine.door.label && mine.door.words === '' && !!book && book.door === null
-      && !!rowPress.pressed && !!later && later.line === 'Project' && later.foot === null && [...lc('pages'), ...lc('boards')].every((c) => c.line === null)
+      && !!rowPress.pressed && !!later && later.line === 'Project' && later.foot === null && later.tip === null && [...lc('pages'), ...lc('boards')].every((c) => c.line === null)
       && J(lc('pages').map((c) => c.name)) === J(PAGE_NAMES) && J(lc('boards').map((c) => c.name)) === J(BOARD_NAMES)
       && J(lc('pages').map((c) => c.count)) === J(['6 Sections', '1 Section', '3 Sections', '4 Sections'])
       && lc('boards')[2]?.count === '0 Cards' && lc('boards')[3]?.count === '3 Cards' && lc('boards')[4]?.count === '4 Cards'
