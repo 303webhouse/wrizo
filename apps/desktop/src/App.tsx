@@ -45,6 +45,9 @@ import { KeptWordsAsk } from './components/KeptWordsAsk';
 import { StartBusy } from './components/StartBusy';
 import { createStartAsk } from './store/startAsk';
 import { IntakeShelfNote } from './components/IntakeShelfNote';
+import { PLANS_GATE } from './store/plansGate';
+import { NewBoardHost } from './reorg/boardKinds/NewBoardDialog';
+import { closeNewBoard } from './reorg/boardKinds/newBoardAsk';
 import { setCurrentUser, getCurrentUser } from './store/currentUser';
 import { installBeforeUnloadGuard } from './store/beforeUnloadGuard';
 import { startSync, stopSync, syncOnce, clearLastSyncAt, getRejectedRecords, onSessionEnded } from './store/sync';
@@ -475,6 +478,8 @@ export function App() {
         <CoveredPop part="logout" close={clearLogoutBlock}><LogoutBlockedSheet /></CoveredPop>
         {/* TRUST piece D: the one question about words written signed out. An overlay beside the routes, as the sheet above: it moves and unmounts nothing. */}
         <CoveredPop part="kept"><KeptWordsAsk user={authState === 'authed' ? getCurrentUser()?.id ?? null : null} />{INTAKE_GATE && <IntakeShelfNote />}</CoveredPop>
+        {/* NEW BOARD (step 4 S1, behind ?plans=1): the one dialog its doors ask for */}
+        {PLANS_GATE && <CoveredPop part="newboard" close={closeNewBoard}><NewBoardHost /></CoveredPop>}
         {/* B10.1 - the stale-client banner: App level, every route and auth state; a portal, so it displaces nothing. */}
         <CoveredPop part="stale"><StaleClientBanner /></CoveredPop>
         <AppMain>

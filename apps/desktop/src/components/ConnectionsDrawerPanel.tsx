@@ -11,6 +11,8 @@ import { AssetAddMenu } from '../reorg/backMenu/AssetAddMenu';
 import { ASSET_SORTS, setAssetsSort, sortSourceSections, useAssetsSort, type AssetSort } from '../reorg/backMenu/assetSort';
 import { addDocAsset, docAssetsOf, hasMadeDoc, removeDocAsset } from '../reorg/docSettings';
 import { unbornHref } from '../store/unbornPage';
+import { useBoardKinds } from '../reorg/boardKinds/useBoardKinds';
+import { askNewBoard } from '../reorg/boardKinds/newBoardAsk';
 import { SourceList, type OwnerActs } from '../reorg/backMenu/SourceList';
 import { sharedTagsOf, sourceSectionsOf, type OwnedGroups } from '../reorg/backMenu/sourceKinds';
 import { partsOfDoc } from '../reorg/partsSeam';
@@ -42,6 +44,7 @@ const titleOf = (text: string | undefined): string => (withoutFontMarks(text ?? 
 // grouped by board (reorg/backMenu/assetGroups.ts). Absent (every other caller) = today's pane, byte for byte.
 export function ConnectionsDrawerPanel({ only, help, back, mode, beside }: { only?: 'board' | 'grafts'; help?: ReactNode; back?: boolean; mode?: string; beside?: boolean } = {}) {
   const { t } = useDeskLexicon();
+  const kinds = useBoardKinds();
   const navigate = useNavigate();
   const snap = useBoardSnapshot();
   const location = useLocation();
@@ -158,7 +161,9 @@ export function ConnectionsDrawerPanel({ only, help, back, mode, beside }: { onl
   const openNew = (kind: 'board' | 'doc', asset: { part: string } | { doc: string }) => {
     if (!page) return;
     flushNow();
-    navigate(unbornHref({ origin: 'loose', kind: kind === 'board' ? 'board' : 'prose', asset }), { state: { fromBoardId: page.id, fromBoardTitle: titleOf(page.text) } });
+    const state = { fromBoardId: page.id, fromBoardTitle: titleOf(page.text) };
+    if (kind === 'board' && kinds) { askNewBoard({ where: () => ({ origin: 'loose', asset }), state }); return; }
+    navigate(unbornHref({ origin: 'loose', kind: kind === 'board' ? 'board' : 'prose', asset }), { state });
   };
   const hideFor = (partId: string) => (cardId: string, title: string) => {
     hidePlanCard(partId, cardId);

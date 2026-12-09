@@ -46,6 +46,37 @@ export function thumbKind(entry: EntryLike): 'board' | 'deck' | 'book' {
   return isDeck(entry) ? 'deck' : 'board';
 }
 
+const stampNow = () => ({ updatedAt: new Date().toISOString() });
+
+// THE KINDS SHE CHOOSES (step 4 S1, behind ?plans=1): further values of the same `boardKind`. Blank is no value at all; a value this copy does not know reads as Blank and is kept until she chooses another kind [boardKind §3]
+export type NamedKind = 'plan' | 'world' | 'map' | 'storyboard' | 'sources' | 'blank';
+export const NAMED_KINDS: readonly NamedKind[] = ['plan', 'world', 'map', 'storyboard', 'sources', 'blank'];
+export function namedKindOf(entry: EntryLike): NamedKind {
+  const v: string | undefined = metaOf(entry)?.boardKind;
+  return v && (NAMED_KINDS as readonly string[]).includes(v) ? (v as NamedKind) : 'blank';
+}
+
+/** The view a kind opens in. A kind with none here (World, Sources, Blank) opens the Board as it did. */
+export const KIND_VIEW: Readonly<Partial<Record<NamedKind, BoardView>>> = { plan: 'outline', storyboard: 'storyboard', map: 'open' };
+
+/** homeViewOf with the kinds on: a home view the Board keeps wins, then the kind's own view, then the Board's default. */
+export function openingViewOf(entry: EntryLike): BoardView {
+  const own = kindOf(entry) === 'board' && metaOf(entry)?.homeView === undefined ? KIND_VIEW[namedKindOf(entry)] : undefined;
+  return own ?? homeViewOf(entry);
+}
+
+/** Write the kind she chose on board-meta, stamped like withHomeView. The SAME array when it is the kind already shown. A kind with a view of its own clears a kept home view, so the Board opens the new way; no Card is touched. */
+export function withNamedKind(boxes: Box[], kind: NamedKind, newId: () => string): Box[] {
+  if (namedKindOf({ boxes }) === kind) return boxes;
+  const value = kind === 'blank' ? undefined : kind;
+  const existing = boxes.find((b) => b.kind === 'board-meta');
+  if (!existing) return value ? [...boxes, { id: newId(), kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, boardKind: value, ...stampNow() }] : boxes;
+  const next: Box = { ...existing, ...stampNow() };
+  if (value) next.boardKind = value; else delete next.boardKind;
+  if (KIND_VIEW[kind]) delete next.homeView;
+  return boxes.map((b) => (b === existing ? next : b));
+}
+
 const DOORS = {
   'new-board': { boardKind: 'board', homeView: 'open' },
   preset: { boardKind: 'board', homeView: 'walk' },
@@ -56,8 +87,6 @@ export function doorHome(door: keyof typeof DOORS): { boardKind: BoardKind; home
   const d = DOORS[door];
   return { boardKind: d.boardKind, homeView: d.homeView };
 }
-
-const stampNow = () => ({ updatedAt: new Date().toISOString() });
 
 /**
  * Write (or clear, with null) the board's home view on its board-meta box. Returns the SAME array when nothing changes; keeps every other board-meta field (canvas size, lanes, footerOn, systemKind...);
