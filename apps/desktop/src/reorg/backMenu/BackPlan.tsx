@@ -77,7 +77,7 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
   const navigate = useNavigate();
   const pageId = entry.id;
   // a chapter made from a session (Session to Story): its rows are whole questions, so each name wraps; everywhere else a name is one line, as before
-  const asks = plans && !!storySourceOf(pageId);
+  const asks = false && plans && !!storySourceOf(pageId);
   const snap = useSyncExternalStore(subscribe, () => planSnapshot(pageId), () => planSnapshot(pageId));
   const [adding, setAdding] = useState('');
   const [folded, setFolded] = useState<ReadonlySet<string>>(() => new Set());
