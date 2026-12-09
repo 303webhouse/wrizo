@@ -79,7 +79,7 @@ await withHarness(async (app) => {
   const wait = async (js, ms = 8000) => { try { await app.waitFor(js, { label: js.slice(0, 60), timeout: ms }); return true; } catch { return false; } };
   const load = async (id, { plans = null, theme = 'machina' } = {}) => {
     await app.evalJs(`window.wrizoTheme.set(${J(theme)}); localStorage.setItem('wrizo-mode-page-${id}', 'drafting'); window.wrizoFlushNow && window.wrizoFlushNow()`);
-    await app.evalJs(`history.replaceState(null, '', '/?reorg=1&arbor2=0&flux3=0&workshop=1${plans === null ? '' : `&plans=${plans}`}#/page/${id}')`);
+    await app.evalJs(`history.replaceState(null, '', '/?reorg=1${theme === 'plateau' ? '' : '&arbor2=0'}&flux3=0&workshop=1${plans === null ? '' : `&plans=${plans}`}#/page/${id}')`);
     await app.reload();
     await wait("!!document.querySelector('.forward-only-editor') || !!document.querySelector('.show-as-btn')", 20000);
     await wait("!document.querySelector('.wz-splash')", 15000);
