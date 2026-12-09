@@ -26,7 +26,11 @@
 [data-theme='machina'] .wz-room-card-item{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 [data-theme='machina'] .wz-room-card-words{ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; overflow-wrap:anywhere; }
 
-[data-theme='machina'] .wz-room-foot{ margin:18px 0 0; padding-top:14px; border-top:1px solid var(--ink-border); text-align:right; font-family:var(--font-chromeLabel); font-size:11px; color:var(--text-low); }
+[data-theme='machina'] .wz-room-foot{ display:flex; flex-wrap:wrap; align-items:center; gap:10px 24px; margin:18px 0 0; padding-top:14px; border-top:1px solid var(--ink-border); }
+[data-theme='machina'] .wz-room-tip{ display:flex; align-items:center; gap:14px; margin:0; font-family:var(--font-ui); font-size:12px; line-height:1.4; color:var(--text-mid); }
+[data-theme='machina'] .wz-room-tip svg{ flex:none; }
+[data-theme='machina'] .wz-room-tip strong{ font-weight:600; color:var(--text-hi); }
+[data-theme='machina'] .wz-room-note{ margin:0 0 0 auto; text-align:right; font-family:var(--font-chromeLabel); font-size:11px; color:var(--text-low); }
 
 /* the door on a Project's row, beside its pin (an icon; its name comes out on hover and on focus) */
 [data-theme='machina'] .wz-reorg-row-room{ flex:none; width:32px; height:32px; display:inline-flex; align-items:center; justify-content:center; background:none; border:0; color:var(--text-mid); cursor:pointer; }

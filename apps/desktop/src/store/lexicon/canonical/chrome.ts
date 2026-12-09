@@ -1841,6 +1841,7 @@ export const CANONICAL_CHROME = {
   guideProjRoomNew: "new",
   guideProjRoomTtLine: "for game masters, campaigns and one-shots",
   guideProjRoomTtFoot: "No rules, monsters or settings from any published game.",
+  guideProjRoomTtTip: "When a session is worth telling, open it in Session Notes and use {name}.",
   guideProjRoomTtBible: "The world in brief, the tone, the lines you won't cross",
   guideProjRoomTtNotes: "One Section per session, dated",
   guideProjRoomTtRules: "Your table's rulings, kept in one place",

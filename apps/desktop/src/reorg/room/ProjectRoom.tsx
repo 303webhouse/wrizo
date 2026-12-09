@@ -5,6 +5,7 @@ import { getJournalEntry, subscribe } from '../../store/persistence';
 import { routeForEntry } from '../../store/routeForEntry';
 import { InkTip } from '../../components/ink/InkTip';
 import { RailBox } from '../RailBox';
+import { StoryMark } from '../story/StoryViews';
 import { projectType } from '../projects/projectTypes';
 import { closeRoom, useRoom, useRoomOn, type RoomOpen } from './roomDoor';
 import { roomOf, type RoomCard } from './roomData';
@@ -97,6 +98,7 @@ function ProjectRoom({ room }: { room: RoomOpen }) {
   if (!data) return null;
   const type = room.arrival ? projectType(room.arrival.typeId) : undefined;
   const lines = type?.room;
+  const [tipBefore, tipAfter = ''] = lines?.tip ? t(lines.tip).split('{name}') : [''];
   const lineOf = (c: RoomCard): DeskTermId | undefined => {
     if (!lines || !room.arrival) return undefined;
     const i = (c.kind === 'page' ? room.arrival.pageIds : room.arrival.boardIds).indexOf(c.id);
@@ -155,7 +157,12 @@ function ProjectRoom({ room }: { room: RoomOpen }) {
         </header>
         {group('pages', t('reorgListDocs'), data.pages)}
         {group('boards', t('graftGroupBoards'), data.boards)}
-        {lines?.foot && <p className="wz-room-foot" data-room-foot="">{t(lines.foot)}</p>}
+        {(lines?.tip || lines?.foot) && (
+          <footer className="wz-room-foot">
+            {lines.tip && <p className="wz-room-tip" data-room-tip=""><StoryMark /><span>{tipBefore}<strong>{t('reorgStoryOpen')}</strong>{tipAfter}</span></p>}
+            {lines.foot && <p className="wz-room-note" data-room-foot="">{t(lines.foot)}</p>}
+          </footer>
+        )}
       </div>
       <InkTip root={ref} />
     </div>

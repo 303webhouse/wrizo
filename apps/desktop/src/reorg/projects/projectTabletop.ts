@@ -27,9 +27,9 @@ export const TABLETOP: ProjectType = {
     { name: 'guideProjBoardTtSessionPrep', cards: 'tabletop-prep' },
   ],
   plan: { page: 0, board: 3 },
-  // T3: the lines of mockup C11. Left out: "a Map sheet if Ink is on" (Places arrives empty) and the foot's Session to Story sentence (not built).
+  // T3: the lines of mockup C11. Left out: "a Map sheet if Ink is on" (Places arrives empty) The foot's Session to Story sentence is `tip`.
   room: {
-    line: 'guideProjRoomTtLine', foot: 'guideProjRoomTtFoot',
+    line: 'guideProjRoomTtLine', foot: 'guideProjRoomTtFoot', tip: 'guideProjRoomTtTip',
     pages: ['guideProjRoomTtBible', 'guideProjRoomTtNotes', 'guideProjRoomTtRules', 'guideProjRoomTtHandout'],
     boards: ['guideProjRoomTtWorld', 'guideProjRoomTtPeople', 'guideProjRoomTtPlaces', 'guideProjRoomTtThreads', 'guideProjRoomTtPrep'],
   },

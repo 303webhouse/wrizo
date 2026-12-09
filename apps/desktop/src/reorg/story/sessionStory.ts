@@ -34,7 +34,7 @@ export function chapterName(section: string, chapter: string): string {
 }
 
 export const sectionName = (entryId: string): string => partById(entryId)?.name ?? '';
-/** The chip's short name: "Session 7" of "Session 7 · The Bridge at Kell". */
+/** A name's first part, for the chip and the Plan's Board: "Session 7" of "Session 7 · The Bridge at Kell". */
 export const shortName = (name: string): string => name.split(' · ')[0].slice(0, 40);
 
 /** The session's Section this Section is connected to, if any: what the chip "From {name}" opens. Read from the connection that already exists; nothing says "this came from Make Chapter". */
@@ -57,8 +57,8 @@ export function makeChapter(sectionId: string, t: (k: DeskTermId) => string): Ch
   const born = birth(mintUnbornId(), readDescriptor(unbornHref({ binderId: doc.id }).split('?')[1] ?? ''), { text: '' });
   const board = getOrCreatePlanBoard(born.id);
   if (!board) return null;
-  // the Plan's Board is named for its chapter (Fable, Dec 9). Her renaming it later is not a word in the chapter: asMade does not read the name
-  patchJournalEntry(board.id, t('reorgStoryBoardName').replace('{name}', () => title), {});
+  // the Plan's Board is named for its chapter, in C13's short form: the card cuts the long one (Fable, Dec 9). Her renaming it later is not a word in the chapter: asMade does not read the name
+  patchJournalEntry(board.id, t('reorgStoryBoardName').replace('{name}', () => shortName(title)), {});
   let boxes: Box[] = liveBoxes(board.boxes);
   for (const [question, hint] of STORY_ROWS) {
     let id = '';
