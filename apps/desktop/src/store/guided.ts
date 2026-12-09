@@ -25,10 +25,10 @@ export function promptToShow(box: Pick<Box, 'kind' | 'text' | 'prompt' | 'source
   return bodyIsEmpty(box.text) ? box.prompt : null;
 }
 
-/** VISUAL 2.5: the grey line a card's face shows. A dealt step has a title line, so promptToShow's body rule stands. A prompted card that is no dealt step (a Visual preset's) has none: her first word is
- *  not a title, so its question shows only while the card holds nothing at all, and comes back when she empties it. */
+/** VISUAL 2.5, ruled Dec 7: the grey line a card's face shows. A card that carries a question shows it until she writes under its first line. A dealt step: promptToShow's body rule. A prompted card that is no
+ *  dealt step (a starter card, an added scene, a Visual preset's): it shows while the card holds nothing, or exactly one line and its line end; a line with no line end, or any word under it, hides it. */
 export function greyToShow(box: Pick<Box, 'kind' | 'text' | 'prompt' | 'sourceEntryId' | 'deckStep'>): string | null {
-  return !box.deckStep && box.text?.trim() ? null : promptToShow(box);
+  return !box.deckStep && box.text?.trim() && !/^[^\n]*\n$/.test(box.text) ? null : promptToShow(box);
 }
 
 /** Coverage, the body half: the card holds the writer's words. */
