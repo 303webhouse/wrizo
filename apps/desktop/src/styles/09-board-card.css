@@ -363,6 +363,11 @@
 .wz-arrival-write:disabled, .wz-arrival-open:disabled{ opacity:.35; cursor:default; }
 .wz-arrival-open{ background:none; border:none; font-size:.95rem; }
 .wz-arrival-signin{ background:none; border:none; font-size:.95rem; }
+/* THE DOORS' PRESS AREA ON A NARROW WINDOW (Fable, Dec 6, 4:55 am; POLISH): under 600 px the plain row's second door (20 px of text) is pressable across 44 px or more. The pad is clear and moves nothing; it starts 4 px above the word (the gap to the first door is 9.6 px) and hangs down. */
+@media (max-width:599.98px){
+  .wz-arrival .wz-arrival-doors button.wz-link{ position:relative; }
+  .wz-arrival .wz-arrival-doors button.wz-link::after{ content:''; position:absolute; left:50%; top:-4px; width:max(100%, 44px); height:46px; translate:-50% 0; }
+}
 /* Browser autofill paints its own light field. Keep an autofilled field on the screen's own palette:
    the text colour and the field's background, not the browser's. */
 .wz-field:-webkit-autofill, .wz-field:-webkit-autofill:hover, .wz-field:-webkit-autofill:focus{
