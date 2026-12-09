@@ -42,7 +42,7 @@
 [data-theme='machina'] .wz-plan-switch{ position:relative; display:flex; align-items:stretch; gap:8px; margin:0 0 8px; font-family:var(--font-ui); }
 .wz-plan-board-acts{ display:inline-flex; align-items:center; gap:2px; }
 .wz-plan-board-keep{ display:contents; }
-[data-theme='machina'] .wz-plan-switch .wz-plan-icon{ align-self:center; }
+[data-theme='machina'] .wz-back-plan-presets > .wz-plan-icon{ margin-left:6px; vertical-align:middle; }   /* the Walk, on the Presets button's line */
 [data-theme='machina'] .wz-plan-switch-btn{ flex:1 1 auto; min-width:0; display:flex; align-items:center; gap:8px; height:30px; padding:0 10px; background:none; border:1px solid var(--ink-border-strong); color:var(--text-hi); font-family:var(--font-ui); font-size:13px; text-align:left; cursor:pointer; }
 [data-theme='machina'] .wz-plan-switch-name{ flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 [data-theme='machina'] .wz-plan-switch-where{ flex:none; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--text-low); }

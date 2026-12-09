@@ -8,6 +8,9 @@ import { namedKindOf } from './boardKind';
 // Read from the store's own cache, never cloned: the Plan tab asks on every save (law L).
 const setOf = (setId: string | null | undefined) => (setId ? cache.projects.find((p) => p.id === setId && !p.deletedAt) : undefined);
 
+/** The mark for a book she has planned and not made (Fable, Dec 9): no Doc has this id, so its rows are another book's in every book until she sets the one she makes. */
+export const BOOK_NOT_MADE = 'not-made';
+
 /** The Project a Page or Board stands in, or null. */
 export function projectOf(entryId: string): { id: string; name: string } | null {
   const drawerId = setOf(cache.journalEntries.find((e) => e.id === entryId && !e.deletedAt)?.projectId)?.drawerId;

@@ -91,5 +91,5 @@
 +   // STEP 4 S1: the kinds she chooses are further values here (store/boardKind.ts NamedKind). Blank is no value; a value a copy does not know reads as Blank and is kept
 +   boardKind?: 'board' | 'book' | 'plan' | 'world' | 'map' | 'storyboard' | 'sources' | 'series-plan';
 # THE PROJECT'S SERIES PLAN (FIX, Dec 9; step 4 S5; Nick ruled the value and the mark, Dec 9; S1's kind line above now carries 'series-plan')
-+   // STEP 4 S5: on a row of the Project's series Plan, the book (Doc id) it and the rows under it are for (store/seriesPlan.ts). Absent = every book. Additive, inside the boxes jsonb
++   // STEP 4 S5: on a row of the Project's series Plan, the book (Doc id) it and the rows under it are for (store/seriesPlan.ts), or 'not-made' for one not made yet. Absent = every book. Additive, inside the boxes jsonb
 +   planBook?: string;

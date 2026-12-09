@@ -31,7 +31,7 @@ import { PlanFromSections } from './PlanFromSections';
 import { makePlanFromSections, sectionsForPlan, undoPlanFromSections } from './planSections';
 import { newPlanFor, planToFill, severalPlansOn, showPlan, shownPlanId, subscribePlans } from '../../store/planShowing';
 import { PlanSwitcher } from './PlanSwitcher';
-import { booksOfProject, projectOf, rowBooks, seriesPlanIds, withRowBook } from '../../store/seriesPlan';
+import { BOOK_NOT_MADE, booksOfProject, projectOf, rowBooks, seriesPlanIds, withRowBook } from '../../store/seriesPlan';
 
 // THE BACK MENU'S PLAN TAB (the reorg, phase 4.3, behind ?reorg=1 in Machina). An ordered outline of this Page's own board: numbered rows, indented
 // as the board's Plan view indents them, each with one grip at its left edge and "Remove from the plan", a name that renames on Enter or blur, and one field at the foot to add a row.
@@ -62,7 +62,8 @@ function planSnapshot(pageId: string): PlanSnap {
   // the board is compared by IDENTITY: every save replaces the cache's row, so two saves inside one millisecond (a board born and a row added in one act) still read as two
   // the Page's Plans as one string (each id and its name's first line), so the switcher follows a new or renamed Plan; empty off the switch
   const named = (id: string): [string, string] => [id, titleOfText(cache.journalEntries.find((e) => e.id === id)?.text)];
-  const plansKey = severalPlansOn() ? JSON.stringify([...getPagePlanIds(pageId).map(named), ...seriesPlanIds(pageId).map((id) => [...named(id), 1])]) : '';
+  const ofProject = severalPlansOn() ? seriesPlanIds(pageId) : [];   // one of them may be this Page's own first Plan: it is listed once, as the Project's
+  const plansKey = severalPlansOn() ? JSON.stringify([...getPagePlanIds(pageId).filter((id) => !ofProject.includes(id)).map(named), ...ofProject.map((id) => [...named(id), 1])]) : '';
   const key = `${board ? boardId : ''}|${hiddenKey}|${plansKey}`;
   if (planMemo && planMemo.pageId === pageId && planMemo.key === key && planMemo.board === board) return planMemo;
   planMemo = { pageId, key, board, boardId: board ? boardId : null, cards: liveBoxes(board?.boxes), hiddenKey, plansKey };
@@ -214,12 +215,17 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
   const bookItems = (boxId: string): ContextMenuItem[] => (project ? [
     null,
     ...booksOfProject(project.id).map((b) => ({ label: t('planRowForBook').replace('{book}', b.title), onSelect: () => writeBoxes(withRowBook(boxesNow(), boxId, b.id)) })),
+    { label: t('planRowForUnmade'), onSelect: () => writeBoxes(withRowBook(boxesNow(), boxId, BOOK_NOT_MADE)) },
     { label: t('planRowForEvery'), onSelect: () => writeBoxes(withRowBook(boxesNow(), boxId, null)) },
   ] : []);
   // THE PLAN BOARD'S HEAD AND THE TWO DOORS (Nick's Nov 30 review, section 10: "At the top of The Plan: two icons only, full screen and split screen"; "It is clear which Board is the Plan Board"). The Plan lists the Plan
   // Board's rows alone; every other board connected to the Page is listed in Sources (sourceKinds.ts). Both doors wait for a board: it is born with the Plan's first card, as before, and a press here saves nothing.
   const planBoard = snap.boardId ? cache.journalEntries.find((e) => e.id === snap.boardId && !e.deletedAt) : undefined;
   const planName = titleOfText(planBoard?.text);
+  // the Walk reads the first Plan. With the switch on it stands beside Presets (Fable, Dec 9: the name keeps the row); off it, on the Plan Board's card as before
+  const walk = canWalk && (!plans || snap.boardId === firstId)
+    ? <button type="button" className="wz-plan-icon" data-plan-walk="" aria-label={t('guideWalkOpenPlan')} title={t('guideWalkOpenPlan')} onClick={() => { flushNow(); openWalk(pageId); }}><PlanIcon name="walk" /></button>
+    : null;
   const planCards = rows.length === 1 ? t('graftPlanCardsOne') : t('graftPlanCardsMany').replace('{n}', String(rows.length));
   const splitWhy = splitBlocked(mode);
   const splitNote = splitWhy === 'freewrite' ? t('reorgSplitNoFreewrite') : splitWhy === 'typewriter' ? t('reorgSplitNoTypewriter') : null;
@@ -253,17 +259,14 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
           <span className="wz-plan-board-name" data-plan-board-name="">{planName || t('graftPlanBoard')}</span>
           {/* off the switch the wrapper is no box at all (display:contents): the card is laid out as it was */}
           <span className={plans ? 'wz-plan-board-acts' : 'wz-plan-board-keep'}>
-            {canWalk && (!plans || snap.boardId === firstId) && (
-              <button type="button" className="wz-plan-icon" data-plan-walk="" aria-label={t('guideWalkOpenPlan')} title={t('guideWalkOpenPlan')} onClick={() => { flushNow(); openWalk(pageId); }}><PlanIcon name="walk" /></button>
-            )}
+            {!plans && walk}
             {plans && <button type="button" className="wz-plan-icon" data-plan-new="" disabled={!canAdd} aria-label={t('planNew')} title={t('planNew')} onClick={newPlan}>+</button>}
           </span>
           <span className="wz-plan-board-note" data-plan-board-note="">{planName ? `${t('graftPlanBoard')} · ${planCards}` : planCards}</span>
         </div>
       )}
       {several && (
-        <PlanSwitcher t={t} plans={choices} showing={snap.boardId} onChoose={choosePlan} onNew={newPlan}
-          walk={onFirst && canWalk ? <button type="button" className="wz-plan-icon" data-plan-walk="" aria-label={t('guideWalkOpenPlan')} title={t('guideWalkOpenPlan')} onClick={() => { flushNow(); openWalk(pageId); }}><PlanIcon name="walk" /></button> : null} />
+        <PlanSwitcher t={t} plans={choices} showing={snap.boardId} onChoose={choosePlan} onNew={newPlan} />
       )}
       {publishing && (() => {
         // the export carries the FIRST Plan whichever is showing; with more than one, the line names it
@@ -372,7 +375,7 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
           <button type="button" onClick={() => { undo.run(); setUndo(null); }}>{t('graftUndo')}</button>
         </div>
       )}
-      {!series && <PresetsMenu t={t} disabled={!canAdd} onPick={fill} {...(plans ? { openNonce: presetsAsk, onSections: () => setSectionsOpen(true), sectionsDisabled: !hasSections } : {})} />}
+      {!series && <PresetsMenu t={t} disabled={!canAdd} onPick={fill} {...(plans ? { openNonce: presetsAsk, onSections: () => setSectionsOpen(true), sectionsDisabled: !hasSections, beside: walk } : {})} />}
       <div className="wz-back-plan-add" data-plan-add-wrap={plans ? 'basics' : undefined}>
         {plans && <span className="wz-back-plan-plus" aria-hidden="true">+</span>}
         <input ref={addRef} type="text" className="wz-back-plan-input" data-plan-add="" value={adding} disabled={!canAdd}

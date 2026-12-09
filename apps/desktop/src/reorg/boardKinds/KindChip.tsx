@@ -5,9 +5,10 @@ import { NAMED_KINDS, type NamedKind } from '../../store/boardKind';
 import { KIND_LINE, KIND_WORD, KindMark } from './kindParts';
 
 // THE KIND CHIP beside a Board's name, and its menu (mockup B10b). A choice goes to the Board that drew it; the menu itself writes nothing.
-export function KindChip({ kind, onPick, offerSeries = false }: { kind: NamedKind; onPick: (k: NamedKind) => void; offerSeries?: boolean }) {
+export function KindChip({ kind, onPick, offerSeries = false, firstPlan = false }: { kind: NamedKind; onPick: (k: NamedKind) => void; offerSeries?: boolean; firstPlan?: boolean }) {
   // a Plan Board in a book of a Project can be that Project's series Plan (step 4 S5)
-  const items: readonly NamedKind[] = offerSeries || kind === 'series-plan' ? [...NAMED_KINDS, 'series-plan'] : NAMED_KINDS;
+  // a Page's first Plan is a Plan with no kind saved, so it has no Blank to go back to
+  const items: readonly NamedKind[] = (offerSeries || kind === 'series-plan' ? [...NAMED_KINDS, 'series-plan' as const] : NAMED_KINDS).filter((k) => !(firstPlan && k === 'blank'));
   const { t } = useDeskLexicon();
   const [at, setAt] = useState<{ left: number; top: number } | null>(null);
   const chip = useRef<HTMLButtonElement | null>(null);

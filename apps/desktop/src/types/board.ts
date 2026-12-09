@@ -146,7 +146,7 @@ export interface Box {
   // A PLAN PRESET'S PROMPT (reorg/backMenu/planPresetOps.ts, Nov 20): the one grey line a preset's heading carries ("What exactly are you and your readers disagreeing about?"). Additive optional inside the board's `boxes` jsonb
   // (zero schema, like `prompt`): guidance, never her text (it is not in `text`, so it is never exported, copied, counted or read by the Tutor as her words); the Plan draws it under the heading until a Part under that heading has words.
   // Not `prompt`: that is a dealt step's question and the Walk and the Open view read it.
-  // STEP 4 S5: on a row of the Project's series Plan, the book (Doc id) it and the rows under it are for (store/seriesPlan.ts). Absent = every book. Additive, inside the boxes jsonb
+  // STEP 4 S5: on a row of the Project's series Plan, the book (Doc id) it and the rows under it are for (store/seriesPlan.ts), or 'not-made' for one not made yet. Absent = every book. Additive, inside the boxes jsonb
   planBook?: string;
   planHint?: string;
   // THE GUIDE WALK (PRESETS-B, Nov 25; Fable's placement, Nick ruled both saved-data questions yes). Two additive optional fields inside the board's `boxes` jsonb (zero schema), both ABSENT on every card that never used them.

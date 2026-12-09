@@ -904,6 +904,7 @@ export const CANONICAL_CHROME = {
   planSeriesAdd: "Type a series row",
   planRowForBook: "For {book}",
   planRowForEvery: "For Every Book",
+  planRowForUnmade: "A Book Not Made Yet",
   planNoSection: "no Part",
   planFootCount: "{n} of {total} rows have Parts",
   planFootCountOne: "{n} of 1 row has a Part",

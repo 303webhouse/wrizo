@@ -1995,3 +1995,4 @@ planSeriesFoot=This Plan belongs to the Project · it shows in every Page of {pr
 planSeriesAdd=Type a series row
 planRowForBook=For {book}
 planRowForEvery=For Every Book
+planRowForUnmade=A Book Not Made Yet

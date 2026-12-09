@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { DeskTermId } from '../../store/lexicon/terms';
 import { PlanIcon } from './sourceIcons';
 
 // THE PLAN SWITCHER (mockup B4), drawn only when the Page has more than one Plan: the one showing, "This Page", and "+" for a new one. The list is "Plans for this Page", then "New Plan".
 export interface PlanChoice { id: string; name: string; project?: boolean }
 
-export function PlanSwitcher({ t, plans, showing, onChoose, onNew, walk }: { t: (k: DeskTermId) => string; plans: readonly PlanChoice[]; showing: string | null; onChoose: (id: string) => void; onNew: () => void; walk?: ReactNode }) {
+export function PlanSwitcher({ t, plans, showing, onChoose, onNew }: { t: (k: DeskTermId) => string; plans: readonly PlanChoice[]; showing: string | null; onChoose: (id: string) => void; onNew: () => void }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement | null>(null);
   const button = useRef<HTMLButtonElement | null>(null);
@@ -49,7 +49,6 @@ export function PlanSwitcher({ t, plans, showing, onChoose, onNew, walk }: { t: 
         <span className="wz-plan-switch-where" data-plan-switch-where="">{shown?.project ? t('planSwitchProject') : t('planSwitchHere')}</span>
         <span aria-hidden="true">▾</span>
       </button>
-      {walk}
       <button type="button" className="wz-plan-switch-plus" data-plan-new="" aria-label={t('planNew')} title={t('planNew')} onClick={() => { setOpen(false); onNew(); }}>+</button>
       {open && (
         <div className="wz-plan-switch-menu" role="menu" data-plan-switch-menu="">

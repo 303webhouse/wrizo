@@ -18,6 +18,7 @@ import {
   stashDeletedBoxes, restoreDeletedBox, purgeDeletedBox, getTombstonedBox, softDeleteEntry,
   purgeEntry, emptyTrash, getDeletedEntries, getTrashedCards,
   getPairedPageId,
+  getFirstPlanPageId,
   setPinDisplayed, toggleEntryLink, isCardLinkedToEntry, livePinFor, getLinkPeersByCard, addPageLink,
   boardNestChain, pinAspectFor, saveJournalEntry } from '../store/persistence';
 import { SURVEY_DRAG_TYPE } from './CascadeSurvey';
@@ -229,6 +230,9 @@ export function BoardEditor({ id }: { id: string }) {
   // THE KINDS SHE CHOOSES (step 4 S1): with them on, a kind says how the Board opens and which Presets stand first
   const kinds = useBoardKinds() && !isSystemBoard && boardKind !== 'book';
   const namedKind = namedKindOf({ boxes });
+  // a Page's first Plan has no kind saved and is a Plan all the same (Fable, Dec 9): its chip says so, and nothing is written
+  const firstPlan = kinds && !!getFirstPlanPageId(id);
+  const chipKind: NamedKind = firstPlan && namedKind === 'blank' ? 'plan' : namedKind;
   const [openedAsMap] = useState(() => kinds && namedKind === 'map');   // a Map opens as a drawing surface
   const homeView = kinds ? openingViewOf({ boxes }) : homeViewOf({ boxes });
   const narrowBoard = !framed;
@@ -245,7 +249,7 @@ export function BoardEditor({ id }: { id: string }) {
   const setBoardMode = (m: BoardView) => { setInkArrival(false); setBoardModeRaw(m, boardMode); };
   // choosing a kind writes the kind and shows the Board its way; no Card is touched
   const pickKind = (k: NamedKind) => {
-    if (k === namedKind) return;
+    if (k === chipKind) return;
     setBoxes((prev) => withNamedKind(prev, k, generateId));
     const view = KIND_VIEW[k];
     if (view && offeredViews.includes(view)) setBoardMode(view);
@@ -1843,7 +1847,7 @@ export function BoardEditor({ id }: { id: string }) {
         <div className="chrome-fade chrome-top sprint-nav" style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 12 }} data-reorg-top-row={reorgTop ? 'true' : undefined}>
           {reorgTop ? (
             // the Board's own rename control and nest chain, unchanged, in the top rail's name slot; its views stand where a page's stages stand
-            <TopRail kind="board" entry={initialEntry} views={boardModeBar} boardName={boardNameControl} boardAfter={gapsLine} boardChip={kinds ? <KindChip kind={namedKind} onPick={pickKind} offerSeries={namedKind === 'plan' && hasMadeDoc(initialEntry.id) && !!projectOf(initialEntry.id)} /> : undefined} />
+            <TopRail kind="board" entry={initialEntry} views={boardModeBar} boardName={boardNameControl} boardAfter={gapsLine} boardChip={kinds ? <KindChip kind={chipKind} firstPlan={firstPlan} onPick={pickKind} offerSeries={chipKind === 'plan' && hasMadeDoc(initialEntry.id) && !!projectOf(initialEntry.id)} /> : undefined} />
           ) : <>
           <div className="sprint-crumb" aria-label="Location" style={{ marginRight: 'auto' }}>
             {drawer && <><span className="crumb-item">{drawer.name}</span><span className="crumb-sep">/</span></>}
