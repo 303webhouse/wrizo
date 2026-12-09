@@ -1,0 +1,11 @@
+time: 2026-12-09T22:01:53Z
+branch: train-l64-1
+head: a7c21e1c4f9bd811e1c7d35f722325ea81c5f17d
+origin: a7c21e1c4f9bd811e1c7d35f722325ea81c5f17d
+tracked changes: []
+box grant: no grant
+healthz (live before): {"ok":true,"build":"index-B7st_tEC"}
+bundle built: index-Jxtbm11p.js
+status.railway.com: Fully Operational (read with curl; the box is shut)
+smoke before: SMOKE: PASS (6/6)
+previous live deployment:   bc4a7118-7dc9-4aea-ae9f-af0ac60d1af1 | SUCCESS | 2026-12-07 13:05:03 -07:00 (L63 a1b4c58cf)
