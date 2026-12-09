@@ -14,6 +14,7 @@
 // ONLY M1 Arbor and Flux with the switch on: no "Save as Preset"
 // BOX  D1 the door is the last thing in the Presets list and opens the box of mockup A2: its words, Kept, Left Behind, What It Will Make; Save Preset waits for a name; the × names itself
 //      D2 looking, Cancel and Escape save nothing
+//      D4 typing in the box does not close the side panel behind it: the Undo line is there to press
 //      D3 a name typed with real keys and Save Preset: one preset, the line "... saved to My Presets." with Undo
 // KEPT K1 Sections: her typed names, levels, colours and which kind each is, in order
 //      K2 page setup (header on, its text left out) and the style guide
@@ -154,6 +155,8 @@ await withHarness(async (app) => {
   const list = (await app.evalJs(LIST)) || [];
   const line = await app.evalJs("(() => { const u = document.querySelector('[data-graft-undo]'); return u ? [u.querySelector('span')?.textContent.trim(), u.querySelector('button')?.textContent.trim()] : []; })()");
   ok('D3: a name typed with real keys and Save Preset - one preset of that name, and the Plan says so with Undo', list.length === 1 && list[0].preset.name === NAME && list[0].preset.kind === 'page' && !await has(app, '[data-save-preset]') && line.includes(`“${NAME}” saved to My Presets.`) && line.includes('Undo'), J({ n: list.length, line }));
+  const seenUndo = await app.evalJs("(() => { const open = document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'; const b = document.querySelector('[data-graft-undo] button'); if (!b) return { open, why: 'no button' }; b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect(); const hit = document.elementFromPoint(Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)); return { open, reached: !!r.width && hit === b }; })()");
+  ok('D4: she typed a name and the side panel is still open behind the box, so the Undo line is seen and can be pressed', !!seenUndo && seenUndo.open === true && seenUndo.reached === true, J(seenUndo));
   const preset = list[0] ? list[0].preset : { sections: [], rows: [] };
   const json = J(preset);
 
