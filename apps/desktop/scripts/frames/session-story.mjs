@@ -2,6 +2,7 @@
 //   story-head      a Session Notes Section in Draft: the icon at its head, its name out under the pointer (answers presets-dec6-C12-session-to-story.png)
 //   story-box       the box that asks (the same mockup)
 //   story-chapter   what Make Chapter leaves: the new Page, empty, The Plan with five questions, the chip and Undo (answers presets-dec6-C13-chapter-from-session.png)
+//   story-chapter-mouse  the same, drawn as for a mouse, the pointer resting on the page
 //   story-beside    the chip pressed: the notes beside the new Page
 //   story-menu      the Section menu with the same icon
 //   gh workflow run frames.yml --ref ci/actions-harness -f ref=<sha> -f themes=machina -f widths=1366,1920 -f tones=dark \
@@ -53,7 +54,17 @@ async function chapter(app, ctx) {
   await app.evalJs("document.documentElement.setAttribute('data-room', 'dark'); null"); await sleep(500);
 }
 
+// a desktop with a mouse: headless Chrome reports (hover:none), so the stylesheets' own (hover:hover) rules are laid down unconditionally and their (hover:none) rules taken out (as scripts/frames/plan-basics.mjs
+// does for the first half); then the pointer rests on the page. The rows then draw as they do for her: each row's doors lie over it, and show only under the pointer.
+async function mouse(app) {
+  await app.evalJs(`(() => { for (const sh of [...document.styleSheets]) { let rules; try { rules = [...sh.cssRules]; } catch { continue; } for (let i = rules.length - 1; i >= 0; i -= 1) { const r = rules[i]; if (r.type !== CSSRule.MEDIA_RULE || /pointer|width/.test(r.conditionText)) continue; if (/hover:\\s*none/.test(r.conditionText)) sh.deleteRule(i); else if (/hover:\\s*hover/.test(r.conditionText)) for (const inner of [...r.cssRules]) { try { sh.insertRule(inner.cssText, sh.cssRules.length); } catch { /* a rule the sheet will not take */ } } } } return null; })()`);
+  await sleep(300);
+  const at = await app.evalJs("(() => { const e = document.querySelector('.forward-only-editor'); if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + 120) }; })()");
+  if (at) { await app.mouseMove(at.x, at.y); await sleep(1200); }
+}
+
 export default {
+  'story-chapter-mouse': async (app, ctx) => { await chapter(app, ctx); await mouse(app); },
   'story-head': async (app, ctx) => { await session(app, ctx); await hover(app, '[data-story-open]'); },
   'story-box': async (app, ctx) => { await session(app, ctx); await click(app, '[data-story-open]', 900); },
   'story-chapter': async (app, ctx) => { await chapter(app, ctx); },
