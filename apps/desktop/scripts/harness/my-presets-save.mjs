@@ -6,7 +6,7 @@
 //   S1 "The Stone Road" (level 1; a hex colour)
 //   S2 UNNAMED, its first line "Marigold waited at the sluice gate for her brother"   (it SHOWS as its first six words and "...")
 //   S3 UNNAMED, "Quiet harbour bells"                                                  (it shows as those three words)
-//   S4 "Bibliography" (a Bibliography Section)
+//   S4 "Bibliography" (a Bibliography Section, empty)
 // the Doc's style guide Chicago, and a Plan on S0 made by the app: From My Sections (so two rows are the unnamed Sections' own first words), a built-in structure (rows with questions), a row she types, a colour on one
 // row's Card and a note under another row's name.
 //
@@ -41,8 +41,8 @@ const J = (s) => JSON.stringify(s);
 
 const S0 = 'Act One · The Ordinary Tide';
 const FIRST2 = 'Marigold waited at the sluice gate for her brother';
-const TEXTS = [Array(1204).fill('word').join(' '), 'three small words', `${FIRST2}\nsecond line secret`, 'Quiet harbour bells', 'Okafor, N. A book.'];
-const HERS = ['Marigold', 'Quiet harbour', 'second line secret', 'HEADWORDS', 'My secret note', 'word word', 'three small words', 'Okafor'];
+const TEXTS = [Array(1204).fill('word').join(' '), 'three small words', `${FIRST2}\nsecond line secret`, 'Quiet harbour bells', ''];   // S4 is EMPTY: an empty Section once stopped the box from drawing
+const HERS = ['Marigold', 'Quiet harbour', 'second line secret', 'HEADWORDS', 'My secret note', 'word word', 'three small words'];
 const NAME = 'Fantasy Three Acts';
 
 const ENTRY = (id) => `(() => { if (window.wrizoFlushNow) window.wrizoFlushNow(); return (JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]')).find((x) => x.id === ${J(id)}) || null; })()`;
@@ -144,7 +144,7 @@ await withHarness(async (app) => {
   ok('D1: "Save as Preset" is the last thing in the Presets list and opens the box of mockup A2 - its words, five Kept, three Left Behind; the name has the caret, Save Preset waits for it, the × names itself',
     !!door && door.last && door.word === 'Save as Preset' && !!box && box.title === 'Save as Preset' && J(box.heads) === J(['NAME', 'KIND', 'WHAT IT WILL MAKE', 'KEPT', 'LEFT BEHIND']) && box.kind === 'Page'
     && J(box.kept) === J([['Section names, order and levels', `5 Sections · ${S0} to Bibliography`], ['Section colours', null], ['Page setup and style guide', 'US Letter · Chicago'], ['Plan row names and levels', '11 rows'], ['Notes and questions you write for the preset', 'The text under a row, never text from your Pages']])
-    && J(box.behind) === J([['Your words in every Section', '1,226 words stay on this Page only'], ['Sources and Cards', null], ['Feedback and its history', null]])
+    && J(box.behind) === J([['Your words in every Section', '1,222 words stay on this Page only'], ['Sources and Cards', null], ['Feedback and its history', null]])
     && box.lines.length === 11 && box.foot === 'Lands in My Presets. Private to you until you share it.' && box.saveOff === true && box.focus === true && box.x[0] === 'Cancel' && box.x[1] === 'Cancel', J({ door, box: box && { ...box, all: undefined } }));
   await press(app, '[data-save-preset-cancel]');
   await openBox(app); await type(app, 'not kept'); await app.key('Escape'); await sleep(500);
