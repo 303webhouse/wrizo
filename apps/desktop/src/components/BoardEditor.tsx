@@ -247,8 +247,9 @@ export function BoardEditor({ id }: { id: string }) {
   const [filter, setFilter] = useState<BoardFilter>(NO_FILTER);
   const [filterOnly, setFilterOnly] = useState(false);
   const filterHere = NOTES_GATE && theme === 'machina' && !isSystemBoard;
-  const filterCards = filterHere ? boxes.filter(b => isCard(b) && !(b.kind === 'page-pin' && b.onCanvas === false)) : [];
-  const dimmed = filterHere && filterOpen && filtering(filter) ? new Set(filterCards.filter(b => !cardMatches(b, filter)).map(b => b.id)) : null;
+  const filterAll = filterHere ? boxes.filter(isCard) : [];
+  const filterCards = filterAll.filter(b => !(b.kind === 'page-pin' && b.onCanvas === false));   // what stands on the canvas: what is counted and gathered
+  const dimmed = filterHere && filterOpen && filtering(filter) ? new Set(filterAll.filter(b => !cardMatches(b, filter)).map(b => b.id)) : null;
   useEffect(() => { if (dimmed && selectedId && dimmed.has(selectedId)) setSelectedId(null); }, [filter, filterOpen]);   // eslint-disable-line react-hooks/exhaustive-deps -- a Card that dims loses its selection
   useEffect(() => { if (filterOnly) setSelectedId(null); }, [filterOnly]);
   useEffect(() => { setFilterOnly(false); }, [filterCards.length]);   // a Card made or removed while gathered: back to the Board, where it can be seen
@@ -1752,11 +1753,11 @@ export function BoardEditor({ id }: { id: string }) {
     : boardMode === 'flip' ? flipContent
     : boardMode === 'thumbnails' ? thumbsContent
     : boardMode === 'storyboard'
-      ? <StoryboardProjection boxes={boxes} setBoxes={setBoxes} labelFor={boxLabel} onEditText={commitText}
+      ? <StoryboardProjection dimmed={dimmed ?? undefined} boxes={boxes} setBoxes={setBoxes} labelFor={boxLabel} onEditText={commitText}
           sceneWord={deckBoard ? sceneWordOf : undefined} onAddScenes={addScenes}
           onAddLane={onAddLane}
           beginnings={<BeginningsRow surface="projection" doors={beginningDoors} />} />
-      : <OutlineProjection boxes={boxes} setBoxes={setBoxes} labelFor={boxLabel} onEditText={commitText}
+      : <OutlineProjection dimmed={dimmed ?? undefined} boxes={boxes} setBoxes={setBoxes} labelFor={boxLabel} onEditText={commitText}
           sceneWord={deckBoard ? sceneWordOf : undefined} onAddScenes={addScenes}
           presets={planPresets ? <PresetsMenu t={t} onPick={(p) => setBoxes((prev) => presetBoxes(prev, p, (k) => t(k), generateId).next)} /> : undefined}
           rowHint={planPresets ? planRowHint : undefined}
@@ -1907,9 +1908,9 @@ export function BoardEditor({ id }: { id: string }) {
             : { width: 'min(100%, 1100px)', display: 'flex', flexDirection: 'column', position: 'relative' }}>
             {/* W5 - a Deck completes: the theme's existing goal celebration, once (an overlay on the stage's top edge; it takes no room) */}
             <GoalCelebration celebrating={deckRewards.deck} />
-            {filterHere && (boardMode === 'open' || boardMode === 'walk') && (
+            {filterHere && boardMode !== 'flip' && boardMode !== 'thumbnails' && (
               <BoardFilterRow open={filterOpen} onOpen={setFilterOpen} filter={filter} onFilter={setFilter} only={filterOnly} onOnly={setFilterOnly}
-                matched={filterCards.length - (dimmed?.size ?? 0)} total={filterCards.length} />
+                matched={filterCards.filter(b => !dimmed?.has(b.id)).length} total={filterCards.length} gathers={boardMode === 'open'} />
             )}
             {boardContent}
             {/* ONLY MATCHES: the matching Cards gathered, for looking, in a layer over the Board. The Board under it is never touched, so no place of hers can be written. */}

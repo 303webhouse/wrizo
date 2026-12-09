@@ -16,8 +16,8 @@ const DIM = svg(<><path d="M3 3h5v5H3z" /><path d="M10 3h5v5h-5zM3 10h5v5H3zM10 
 const ONLY = svg(<path d="M3 5h5v5H3zM10 5h5v5h-5z" />);
 const CLOSE = svg(<path d="M4.5 4.5l9 9M13.5 4.5l-9 9" />);
 
-export function BoardFilterRow({ open, onOpen, filter, onFilter, only, onOnly, matched, total }: {
-  open: boolean; onOpen: (open: boolean) => void; filter: BoardFilter; onFilter: (f: BoardFilter) => void; only: boolean; onOnly: (only: boolean) => void; matched: number; total: number;
+export function BoardFilterRow({ open, onOpen, filter, onFilter, only, onOnly, matched, total, gathers }: {
+  open: boolean; onOpen: (open: boolean) => void; filter: BoardFilter; onFilter: (f: BoardFilter) => void; only: boolean; onOnly: (only: boolean) => void; matched: number; total: number; gathers: boolean;   // Only Matches is the Open view's
 }) {
   const { t } = useDeskLexicon();
   const [tip, setTip] = useState<{ text: string; left: number; top: number } | null>(null);
@@ -48,7 +48,7 @@ export function BoardFilterRow({ open, onOpen, filter, onFilter, only, onOnly, m
           <button type="button" className="board-filter-btn" data-filter-nowords="" aria-pressed={filter.noWords} {...names(t('boardFilterNoWords'))} onClick={() => onFilter({ ...filter, noWords: !filter.noWords })}>{NO_WORDS}</button>
           <span className="board-filter-end">
             {on && <span className="board-filter-count" role="status">{t('boardFilterCount').replace('{n}', String(matched)).replace('{m}', String(total))}</span>}
-            {on && (
+            {on && gathers && (
               <span className="board-filter-group" role="group" aria-label={t('boardFilter')}>
                 <button type="button" className="board-filter-btn" data-filter-view="dim" aria-pressed={!only} {...names(t('boardFilterDim'))} onClick={() => onOnly(false)}>{DIM}</button>
                 <button type="button" className="board-filter-btn" data-filter-view="only" aria-pressed={only} {...names(t('boardFilterOnly'))} onClick={() => onOnly(true)}>{ONLY}</button>
