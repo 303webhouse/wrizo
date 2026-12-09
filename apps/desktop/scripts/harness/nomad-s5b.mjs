@@ -385,7 +385,8 @@ const muts = [
   ['G11', async () => (await G11(braidSrc.replace('const TIP_PX = 12', 'const TIP_PX = 6'))) !== true],
   ['C1', async () => !C1(`${css}\n.wz-nomad-splash .ch{ stroke:#FF9800; }`, html)],
   // PARKED (Dec 6, Braid v4.1), verbatim: ['W1', async () => !doorWords(mark.replace("t('authDoorOpen')", "'Open'"), wordRows)],
-  ['W1', async () => !doorWords(mark.replace("t('authDoorStart').toLowerCase()", "t('authDoorStart')"), wordRows)],
+  // PARKED (Dec 9, Braid v5.1: nothing is lowercased any more), verbatim: ['W1', async () => !doorWords(mark.replace("t('authDoorStart').toLowerCase()", "t('authDoorStart')"), wordRows)],
+  ['W1', async () => !doorWords(mark.replace("t('authDoorStart'), t('authDoorResume')", "'Start Writing', t('authDoorResume')"), wordRows)],
   // PARKED (Dec 9, Braid v5.1), verbatim: ['G8', async () => !(await G8(braidSrc.replace(', 800, -24,', ', 770, -24,')))],
   ['G8', async () => (await G8(braidSrc.replace('const PRESS_PX = 44', 'const PRESS_PX = 24'))) !== true],
 ];
