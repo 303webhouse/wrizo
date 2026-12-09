@@ -46,7 +46,7 @@ export function storySourceOf(pageId: string): string | null {
 export interface ChapterMade { fromId: string; docId: string; partId: string; boardId: string; linkId: string | null; title: string; cards: string }
 
 // what the Plan says, without places on the canvas or stamps: a card she moved is still the card as made, a card she worded is not
-const said = (boxes: Box[] | undefined): string => JSON.stringify(liveBoxes(boxes).map((b) => [b.id, b.kind, b.text ?? '', b.planHint ?? '', b.seq ?? null, (b as { parentId?: string }).parentId ?? null]));
+const said = (boardId: string): string => JSON.stringify(liveBoxes(getJournalEntry(boardId)?.boxes).map((b) => [b.id, b.kind, b.text ?? '', b.planHint ?? '', b.seq ?? null, (b as { parentId?: string }).parentId ?? null]));
 
 export function makeChapter(sectionId: string, t: (k: DeskTermId) => string): ChapterMade | null {
   const from = getJournalEntry(sectionId);
@@ -69,7 +69,7 @@ export function makeChapter(sectionId: string, t: (k: DeskTermId) => string): Ch
   const link = addPageLink(born.id, { bEntryId: sectionId });
   try { localStorage.setItem(`wrizo-mode-page-${born.id}`, 'drafting'); } catch { /* storage refused: the Page opens in its default posture */ }
   flushNow();
-  return { fromId: sectionId, docId: doc.id, partId: born.id, boardId: board.id, linkId: link?.id ?? null, title, cards: said(getJournalEntry(board.id)?.boxes) };
+  return { fromId: sectionId, docId: doc.id, partId: born.id, boardId: board.id, linkId: link?.id ?? null, title, cards: said(board.id) };
 }
 
 /** Still exactly as made: no word, mark or Card of hers anywhere in it, its names and its Plan untouched. */
@@ -82,7 +82,7 @@ function asMade(made: ChapterMade): boolean {
   const settings = (part.pageSettings ?? {}) as { name?: unknown };
   const links = (part.pageLinks ?? []).filter((l) => !l.deletedAt && l.id !== made.linkId);
   return !part.text.trim() && !strokes.length && !liveBoxes(part.boxes).length && !settings.name && !links.length && !(part.tutor?.messages.length) && !mine.length
-    && partsOfDoc(made.docId).length === 1 && said(getJournalEntry(made.boardId)?.boxes) === made.cards;
+    && partsOfDoc(made.docId).length === 1 && said(made.boardId) === made.cards;
 }
 
 /**
