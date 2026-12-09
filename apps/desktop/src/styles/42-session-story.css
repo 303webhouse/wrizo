@@ -1,0 +1,24 @@
+/* SESSION TO STORY (build step 3, slice S3; Dec 9; mockups C12 and C13; behind ?plans=1, Machina). reorg/story/ draws it. Every rule is under Machina and a class only the switch draws. */
+
+/* at the open Section's head: in the page's top margin, above her first line, so no word lies under it and nothing on the page moves */
+[data-theme='machina'] .wz-story-head{ position:absolute; right:0; bottom:100%; margin-bottom:6px; z-index:3; user-select:none; }
+[data-theme='machina'] .wz-story-btn{ width:32px; height:32px; display:inline-flex; align-items:center; justify-content:center; background:none; border:1px solid var(--ink-border-strong); color:var(--text-mid); cursor:pointer; }
+[data-theme='machina'] .wz-story-btn:hover{ color:var(--text-hi); border-color:var(--text-mid); }
+[data-theme='machina'] .wz-story-btn:focus-visible{ outline:2px solid var(--text-hi); outline-offset:2px; }
+
+[data-theme='machina'] .wz-story-box{ position:fixed; z-index:210; box-sizing:border-box; width:268px; padding:13px 14px; background:var(--ink-900); color:var(--text-hi); border:1px solid var(--ink-border-strong); box-shadow:0 10px 28px rgba(0,0,0,.45); font-family:var(--font-ui); }
+[data-theme='machina'] .wz-story-title{ margin:0 0 8px; font-size:13.5px; font-weight:600; line-height:1.3; }
+[data-theme='machina'] .wz-story-line{ margin:0 0 8px; font-size:12.5px; line-height:1.4; overflow-wrap:anywhere; }
+[data-theme='machina'] .wz-story-note{ margin:0 0 12px; font-size:12px; line-height:1.4; color:var(--text-mid); }
+[data-theme='machina'] .wz-story-acts{ display:flex; align-items:center; gap:10px; }
+[data-theme='machina'] .wz-story-make{ padding:6px 12px; background:var(--text-hi); color:var(--ink-900); border:1px solid var(--text-hi); font-family:var(--font-ui); font-size:12.5px; font-weight:600; cursor:pointer; }
+[data-theme='machina'] .wz-story-cancel{ padding:6px 10px; background:none; color:var(--text-mid); border:1px solid transparent; font-family:var(--font-ui); font-size:12.5px; cursor:pointer; }
+[data-theme='machina'] .wz-story-cancel:hover{ color:var(--text-hi); }
+[data-theme='machina'] .wz-story-make:focus-visible, [data-theme='machina'] .wz-story-cancel:focus-visible, [data-theme='machina'] .wz-story-from:focus-visible{ outline:2px solid var(--text-hi); outline-offset:2px; }
+
+/* The Plan's head: the chip that opens the notes beside, and the one Undo */
+[data-theme='machina'] .wz-story-plan{ display:flex; flex-direction:column; align-items:flex-start; gap:8px; margin:0 0 8px; }
+[data-theme='machina'] .wz-story-from{ padding:3px 8px; background:none; border:1px solid var(--ink-border-strong); color:var(--text-mid); font-family:var(--font-chromeLabel); font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; cursor:pointer; }
+[data-theme='machina'] .wz-story-from:hover{ color:var(--text-hi); border-color:var(--text-mid); }
+[data-theme='machina'] .wz-story-from:disabled{ opacity:.5; cursor:default; }
+[data-theme='machina'] .wz-story-plan .wz-story-undo{ align-self:stretch; }

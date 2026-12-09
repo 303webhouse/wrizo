@@ -29,6 +29,7 @@ import { splitOutlineText } from '../../store/outlineRow';
 import { PLANS_GATE } from '../../store/plansGate';
 import { useTheme } from '../../store/theme';
 import { PlanFromSections } from './PlanFromSections';
+import { StoryPlanHead } from '../story/StoryPlanHead';
 import { makePlanFromSections, sectionsForPlan, undoPlanFromSections } from './planSections';
 
 // THE BACK MENU'S PLAN TAB (the reorg, phase 4.3, behind ?reorg=1 in Machina). An ordered outline of this Page's own board: numbered rows, indented
@@ -227,6 +228,8 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
           <span className="wz-plan-board-note" data-plan-board-note="">{planName ? `${t('graftPlanBoard')} · ${planCards}` : planCards}</span>
         </div>
       )}
+      {/* SESSION TO STORY (?plans=1): the chip that opens the session's notes beside, and the one Undo on a chapter just made */}
+      <StoryPlanHead pageId={pageId} mode={mode} />
       {publishing && (
         <label className="reorg-plan-include" data-plan-include="">
           <input type="checkbox" checked={includePlan && rows.length > 0} disabled={rows.length === 0} onChange={(e) => { setIncludePlan(pageId, e.target.checked); setDocSetting(pageId, { export: { includePlan: e.target.checked ? true : null } }); }} />
