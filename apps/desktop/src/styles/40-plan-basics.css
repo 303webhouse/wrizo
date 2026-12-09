@@ -73,3 +73,29 @@
 [data-theme='machina'] .wz-sap-sub{ margin-top:2px; font-size:11px; color:var(--text-mid); overflow-wrap:anywhere; }
 [data-theme='machina'] .wz-sap-leftbehind .wz-sap-what{ color:var(--text-mid); }
 :root[data-theme]:has(.wz-sap) .wz-rail-tip.wz-ink-pop{ z-index:230; }
+/* MY PRESETS (PRESETS-B, P2; mockup A1): the picker in the same box */
+[data-theme='machina'] .wz-mine{ width:min(900px, calc(100vw - 48px)); height:min(620px, calc(100vh - 80px)); display:flex; flex-direction:column; }
+[data-theme='machina'] .wz-mine--doors{ width:min(1066px, calc(100vw - 48px)); }
+[data-theme='machina'] .wz-mine-search{ box-sizing:border-box; width:min(300px, 40%); height:30px; margin-left:24px; padding:0 10px; background:transparent; border:1px solid var(--ink-border-strong); color:var(--text-hi); font-family:var(--font-ui); font-size:13px; }
+[data-theme='machina'] .wz-mine-search:focus-visible{ outline:2px solid var(--text-hi); outline-offset:1px; }
+[data-theme='machina'] .wz-mine-body{ flex:1; min-height:0; display:flex; }
+[data-theme='machina'] .wz-mine-doors{ flex:none; width:188px; list-style:none; margin:0; padding:10px 0; border-right:1px solid var(--ink-border-strong); overflow-y:auto; }
+[data-theme='machina'] .wz-mine-door, [data-theme='machina'] .wz-mine-here{ box-sizing:border-box; display:flex; justify-content:space-between; width:100%; padding:8px 16px; border:0; background:transparent; color:var(--text-hi); font-family:var(--font-ui); font-size:13px; text-align:left; }
+[data-theme='machina'] .wz-mine-door{ cursor:pointer; }
+[data-theme='machina'] .wz-mine-door:hover, [data-theme='machina'] .wz-mine-door:focus-visible{ background:var(--reorg-tint-b, rgba(127,127,127,.12)); }
+[data-theme='machina'] .wz-mine-here{ margin-top:8px; border-top:1px solid var(--ink-border-strong); border-left:3px solid var(--accent, var(--text-hi)); padding-top:10px; }
+[data-theme='machina'] .wz-mine-main{ flex:1; min-width:0; display:flex; flex-direction:column; padding:16px 20px 0; }
+[data-theme='machina'] .wz-mine-cards{ flex:1; min-height:0; overflow-y:auto; list-style:none; margin:10px 0 0; padding:2px; display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:14px; align-content:start; }
+[data-theme='machina'] .wz-mine-card{ box-sizing:border-box; display:flex; flex-direction:column; gap:6px; width:100%; padding:12px; border:1px solid var(--ink-border-strong); background:transparent; color:var(--text-hi); font-family:var(--font-ui); text-align:left; cursor:pointer; }
+[data-theme='machina'] .wz-mine-card[aria-pressed='true']{ border-color:var(--accent, var(--text-hi)); }
+[data-theme='machina'] .wz-mine-card:focus-visible{ outline:2px solid var(--text-hi); outline-offset:1px; }
+[data-theme='machina'] .wz-mine-map{ box-sizing:border-box; display:flex; flex-direction:column; gap:5px; height:78px; overflow:hidden; padding:9px 10px; border:1px solid var(--ink-border-strong); }
+[data-theme='machina'] .wz-mine-bar{ flex:none; display:block; height:4px; }
+[data-theme='machina'] .wz-mine-name{ font-size:13px; font-weight:600; overflow-wrap:anywhere; }
+[data-theme='machina'] .wz-mine-kind{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-size:11px; color:var(--text-mid); }
+[data-theme='machina'] .wz-mine-asks{ padding:1px 5px; border:1px solid var(--ink-border-strong); font-size:9px; letter-spacing:.12em; text-transform:uppercase; }
+[data-theme='machina'] .wz-mine-made{ font-size:10px; color:var(--text-mid); }
+[data-theme='machina'] .wz-mine-none{ margin:14px 0; font-size:13px; color:var(--text-mid); }
+[data-theme='machina'] .wz-mine-foot{ margin:12px -20px 0; }
+[data-theme='machina'] .wz-doors-mine{ margin-top:8px; }
+:root[data-theme]:has(.wz-mine) .wz-rail-tip.wz-ink-pop{ z-index:230; }

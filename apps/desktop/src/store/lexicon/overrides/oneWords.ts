@@ -464,6 +464,15 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   myPresetStay: '{n} words stay on this Page only',
   myPresetLeftSources: 'Sources and Cards',
   myPresetUnnamed: 'Unnamed Section',
+  myPresetNewPage: 'New Page',
+  myPresetMakePage: 'Make Page',
+  myPresetCardRows: 'Page · {n} rows',
+  myPresetCardRowOne: 'Page · 1 row',
+  myPresetCardSections: 'Page · {n} Sections',
+  myPresetCardSectionOne: 'Page · 1 Section',
+  myPresetSumColours: '{n} Section colours',
+  myPresetSumColourOne: '1 Section colour',
+  myPresetNone: 'No presets yet. Save one from the Plan tab of a Page.',
 };
 
 const CELL: Record<ThemeId, 'a' | 'f' | 'm'> = { plateau: 'a', flux: 'f', machina: 'm', nomad: 'a' };   // Nomad reads the one set in Arbor's casing (Nick, Dec 1: "Same word as every theme for now")

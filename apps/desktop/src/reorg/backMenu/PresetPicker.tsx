@@ -1,0 +1,124 @@
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { useDeskLexicon } from '../../store/deskLexicon';
+import type { DeskTermId } from '../../store/lexicon/terms';
+import { InkTip } from '../../components/ink/InkTip';
+import { presetBar, useMyPresets, type MyPreset } from './myPresets';
+
+// MY PRESETS (PRESETS-B, step 2 P2; mockup A1): her presets as cards, the sentence of what the chosen one holds, and one button. Two doors lead here, under ?plans=1: "My Presets" under the New Page doors (the button is "Make Page")
+// and "My Presets" in the Plan tab's Presets list (the button is "Fill the Plan"). A card draws the preset's SHAPE, bars for its rows or Sections in their colours, never a word of them. The box writes nothing: the host does.
+// New Preset and editing are P3; Board and Project presets come after.
+
+export type PickerDoor = 'blank' | 'story' | 'script' | 'paper' | 'work' | 'guide';
+const DOORS: [PickerDoor, DeskTermId][] = [['blank', 'doorBlank'], ['story', 'doorStory'], ['script', 'doorScript'], ['paper', 'doorPaper'], ['work', 'doorWork'], ['guide', 'guideRow']];
+const SHOWN_LINES = 7;
+
+const MineGlyph = () => (
+  <svg className="wz-pfs-glyph" viewBox="0 0 14 14" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.1">
+    <path d="M2 1.5h10v11H2zM4.5 4.5h5M4.5 7h5M4.5 9.5h2.5" />
+  </svg>
+);
+
+const linesOf = (p: MyPreset): { level: number; length: number; colour?: string }[] =>
+  p.rows.length
+    ? p.rows.map((r) => ({ level: r.level, length: r.name.length, colour: r.colour ?? (r.section !== undefined ? p.sections[r.section]?.colour : undefined) }))
+    : p.sections.map((s) => ({ level: s.level, length: s.name?.length ?? 12, colour: s.colour }));
+
+export function PresetPicker({ title, action, onUse, onDoor, onClose }: {
+  title: DeskTermId; action: DeskTermId; onUse: (preset: MyPreset) => void; onClose: () => void;
+  /** the New Page box only: the built-in doors beside her presets; a press goes to that door */
+  onDoor?: (door: PickerDoor) => void;
+}) {
+  const { t } = useDeskLexicon();
+  const all = useMyPresets();
+  const [query, setQuery] = useState('');
+  const [picked, setPicked] = useState<string | null>(null);
+  const field = useRef<HTMLInputElement | null>(null);
+  const root = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const was = document.activeElement as HTMLElement | null;
+    field.current?.focus();
+    const key = (e: KeyboardEvent): void => {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose(); return; }
+      if (e.key !== 'Tab' || !root.current) return;
+      const items = [...root.current.querySelectorAll<HTMLElement>('input, button:not(:disabled)')];
+      if (!items.length) return;
+      const at = items.indexOf(document.activeElement as HTMLElement);
+      const next = e.shiftKey ? (at <= 0 ? items.length - 1 : at - 1) : (at < 0 || at === items.length - 1 ? 0 : at + 1);
+      e.preventDefault();
+      items[next].focus();
+    };
+    window.addEventListener('keydown', key, true);
+    return () => { window.removeEventListener('keydown', key, true); if (was?.isConnected) was.focus(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const q = query.trim().toLowerCase();
+  const shown = q ? all.filter((x) => x.preset.name.toLowerCase().includes(q)) : all;
+  const chosen = shown.find((x) => x.id === picked) ?? shown[0] ?? null;
+  const count = (n: number, one: DeskTermId, many: DeskTermId): string => (n === 1 ? t(one) : t(many).replace('{n}', String(n)));
+  const kindLine = (p: MyPreset): string => (p.rows.length ? count(p.rows.length, 'myPresetCardRowOne', 'myPresetCardRows') : count(p.sections.length, 'myPresetCardSectionOne', 'myPresetCardSections'));
+  const sentence = (p: MyPreset): string => {
+    const asked = p.rows.some((r) => r.ask);
+    const colours = new Set(p.sections.map((s) => s.colour).filter(Boolean)).size;
+    const facts = [
+      p.rows.length ? (asked ? count(p.rows.length, 'myPresetSumAskOne', 'myPresetSumAsk') : count(p.rows.length, 'myPresetRowOne', 'myPresetRows')) : count(p.sections.length, 'myPresetSectionOne', 'myPresetSections'),
+      colours ? count(colours, 'myPresetSumColourOne', 'myPresetSumColours') : '',
+      t('myPresetPaper'),
+    ].filter(Boolean).join(', ');
+    return t('myPresetSum').replace('{name}', () => p.name).replace('{facts}', () => facts);
+  };
+  const madeOn = (iso: string): string => t('myPresetMade').replace('{date}', new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
+  // a Plan can only be filled from a preset that has rows
+  const usable = !!chosen && (action !== 'myPresetFill' || chosen.preset.rows.length > 0);
+
+  return createPortal(
+    <div className="wz-pfs-scrim" data-my-presets-scrim="" onKeyDown={(e) => e.stopPropagation()} onPointerDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div ref={root} tabIndex={-1} className={onDoor ? 'wz-pfs wz-mine wz-mine--doors' : 'wz-pfs wz-mine'} role="dialog" aria-modal="true" aria-label={t(title)} data-my-presets="">
+        <div className="wz-pfs-head">
+          <MineGlyph />
+          <span className="wz-pfs-title">{t(title)}</span>
+          <input ref={field} type="search" className="wz-mine-search" data-mine-search="" value={query} placeholder={t('myPresetSearch')} aria-label={t('myPresetSearch')} onChange={(e) => setQuery(e.target.value)} />
+          <button type="button" className="wz-pfs-x" data-mine-close="" aria-label={t('planSecCancel')} data-tip={t('planSecCancel')} onClick={onClose}>×</button>
+        </div>
+        <div className="wz-mine-body">
+          {onDoor && (
+            <ul className="wz-mine-doors">
+              {DOORS.map(([d, word]) => <li key={d}><button type="button" className="wz-mine-door" data-mine-door={d} onClick={() => onDoor(d)}>{t(word)}</button></li>)}
+              <li className="wz-mine-here" data-mine-here="" aria-current="true"><span>{t('myPresets')}</span><span data-mine-total="">{all.length}</span></li>
+            </ul>
+          )}
+          <div className="wz-mine-main">
+            <div className="wz-pfs-colhead">{t('myPresets')}</div>
+            {!shown.length && <p className="wz-mine-none" data-mine-none="">{t(all.length ? 'myPresetNoMatch' : 'myPresetNone')}</p>}
+            <ul className="wz-mine-cards">
+              {shown.map(({ id, preset }) => (
+                <li key={id}>
+                  <button type="button" className="wz-mine-card" data-mine-card={id} aria-pressed={chosen?.id === id} onClick={() => setPicked(id)}>
+                    <span className="wz-mine-map" aria-hidden="true">
+                      {linesOf(preset).slice(0, SHOWN_LINES).map((l, i) => (
+                        <span key={i} className="wz-mine-bar" style={{ marginLeft: l.level * 8, width: `${Math.min(92 - l.level * 6, 34 + l.length * 2)}%`, background: presetBar(l.colour) }} />
+                      ))}
+                    </span>
+                    <span className="wz-mine-name">{preset.name}</span>
+                    <span className="wz-mine-kind">
+                      <span data-mine-kind="">{kindLine(preset)}</span>
+                      {preset.rows.some((r) => r.ask) && <span className="wz-mine-asks" data-mine-asks="">{t('myPresetQuestions')}</span>}
+                    </span>
+                    <span className="wz-mine-made" data-mine-made="">{madeOn(preset.made)}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <div className="wz-pfs-foot wz-mine-foot">
+              <span className="wz-pfs-footnote" data-mine-sum="">{chosen ? sentence(chosen.preset) : ''}</span>
+              <button type="button" className="wz-pfs-btn wz-pfs-make" data-mine-use="" disabled={!usable} onClick={() => { if (chosen) onUse(chosen.preset); }}>{t(action)}</button>
+            </div>
+          </div>
+        </div>
+        <InkTip root={root} />
+      </div>
+    </div>,
+    document.body,
+  );
+}

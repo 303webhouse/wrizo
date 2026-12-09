@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from 'react';
 import type { JournalEntry, StyleGuide } from '../../types';
 import type { StoredFace } from '../../types/page';
 import { cache } from '../../store/persistence/core';
@@ -7,8 +8,8 @@ import { liveBoxes } from '../../store/boxTombstones';
 import { shownPlanId } from '../../store/planShowing';
 import { wordCount } from '../../store/wordCount';
 import { firstPlainLine } from '../../store/entryText';
-import { getPref, setPref } from '../prefsSaved';
-import { cleanName, partsOfDoc, standIn, type Part } from '../parts';
+import { getPref, prefsVersion, setPref, subscribePrefs } from '../prefsSaved';
+import { cleanName, colorHex, colorSlot, partsOfDoc, standIn, type Part } from '../parts';
 import { styleGuideOf } from '../docSettings';
 import { planRows } from './planOps';
 import { docOfPage, partOfRow } from './planPart';
@@ -146,6 +147,18 @@ export function removePreset(id: string): void {
   const { fieldAt, entries } = held();
   if (!entries[id]) return;
   setPref(PRESETS_FACT, { ...entries, [id]: null, fieldAt: { ...fieldAt, [id]: stampAfter(fieldAt[id]) } });
+}
+
+/** Her presets, read again whenever her saved preferences change (a save, a delete, another device's arriving). */
+export function useMyPresets(): { id: string; preset: MyPreset }[] {
+  useSyncExternalStore(subscribePrefs, prefsVersion);
+  return myPresets();
+}
+
+/** A preset line's bar: its own hex, the slot's EDGE colour as A Plan From My Sections draws it (slot a's fill is transparent), else the room's border. */
+export function presetBar(colour: string | undefined): string {
+  const slot = colorSlot(colour);
+  return colorHex(colour) ?? (slot ? `var(--reorg-tag-${slot}-edge)` : 'var(--ink-border-strong)');
 }
 
 // the checks' seam, under the switch only

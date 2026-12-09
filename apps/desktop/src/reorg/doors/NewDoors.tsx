@@ -50,9 +50,13 @@ export interface NewDoorsProps {
   onGuide: () => void;
   /** a preset, a structure or a deck she picked */
   onMake: (kind: SearchKind, id: string) => void;
+  /** MY PRESETS (step 2 P2), under the built-in doors with how many she has; the host passes it under ?plans=1 in Machina only */
+  mine?: { count: number; open: () => void };
+  /** a door asked for from the My Presets box: it opens here, once per `n` */
+  ask?: { door: ListedDoor; n: number } | null;
 }
 
-export function NewDoors({ onBlank, onGuide, onMake }: NewDoorsProps) {
+export function NewDoors({ onBlank, onGuide, onMake, mine, ask }: NewDoorsProps) {
   const { t } = useDeskLexicon();
   const theme = useTheme();
   const arbor = theme === 'plateau';
@@ -145,6 +149,7 @@ export function NewDoors({ onBlank, onGuide, onMake }: NewDoorsProps) {
   const shut = () => { setNote(null); setPointed(null); setPlate(null); still0(); letGo(); };
   const openDoor = (d: ListedDoor) => { shut(); setOpen(d); };
   const toggleDoor = (d: ListedDoor) => { shut(); setOpen((o) => (o === d ? null : d)); };
+  useEffect(() => { if (ask) { shut(); setNote(null); setOpen(ask.door); wanted.current = `[data-door="${ask.door}"]`; } }, [ask?.n]);   // eslint-disable-line react-hooks/exhaustive-deps
   const openMore = (at: FamilyId | null) => { shut(); setQuery(''); setFamily(at); setAll(false); setOpen('more'); wanted.current = '[data-more-search]'; };
   const make = (kind: SearchKind, id: string) => { rememberUsed({ kind, id }); setPointed(null); onMake(kind, id); };
   const press = (d: DoorId) => {
@@ -388,6 +393,11 @@ export function NewDoors({ onBlank, onGuide, onMake }: NewDoorsProps) {
           <span>{t('doorMore')}</span><span aria-hidden="true">{open === 'more' ? '▾' : '›'}</span>
         </button>
         {open === 'more' && more()}
+        {mine && (
+          <button type="button" className="wz-doors-more wz-doors-mine" data-new-kind="mine" data-door-nav="" onClick={mine.open}>
+            <span>{t('myPresets')}</span><span data-mine-count="">{mine.count}</span>
+          </button>
+        )}
         </>
         )}
       </section>

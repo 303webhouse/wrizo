@@ -1,21 +1,15 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useDeskLexicon } from '../../store/deskLexicon';
 import type { DeskTermId } from '../../store/lexicon/terms';
 import type { StyleGuide } from '../../types';
 import { InkTip } from '../../components/ink/InkTip';
-import { colorHex, colorSlot } from '../parts';
-import { savePreset, shapeFromPage } from './myPresets';
+import { presetBar, savePreset, shapeFromPage } from './myPresets';
 
 // SAVE AS PRESET (My Presets, step 2 P1; mockup A2). Her Page's shape: the name she types, what the preset will make, what is Kept and what is Left Behind. A view over myPresets.ts: the Page is read once when the box opens and
 // nothing is written until "Save Preset". Reached from the foot of the Plan tab's Presets list, under ?plans=1. The Kind shows Page only: Board and Project presets are not built yet.
 
 const GUIDE_TERM: Record<StyleGuide, DeskTermId> = { mla: 'styleGuideMla', apa: 'styleGuideApa', chicago: 'styleGuideChicago', ap: 'styleGuideAp' };
-// the slot's EDGE colour, as A Plan From My Sections draws it (slot a's fill is transparent)
-const bar = (colour: string | undefined): CSSProperties => {
-  const slot = colorSlot(colour);
-  return { background: colorHex(colour) ?? (slot ? `var(--reorg-tag-${slot}-edge)` : 'var(--ink-border-strong)') };
-};
 const SaveGlyph = () => (
   <svg className="wz-pfs-glyph" viewBox="0 0 14 14" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.1">
     <path d="M1.5 1.5h9l2 2v9h-11z" /><path d="M4 1.5v3.5h5.5V1.5M4 12.5V8h6v4.5" />
@@ -101,7 +95,7 @@ export function SaveAsPreset({ pageId, onSaved, onClose }: { pageId: string; onS
             <ul className="wz-pfs-list wz-sap-make" data-sap-make="">
               {lines.map((l, i) => (
                 <li key={i} className="wz-pfs-line" data-sap-line={l.level}>
-                  <span className="wz-pfs-bar" style={bar(l.colour)} aria-hidden="true" />
+                  <span className="wz-pfs-bar" style={{ background: presetBar(l.colour) }} aria-hidden="true" />
                   <span className="wz-pfs-dots" aria-hidden="true">⠿</span>
                   <span className="wz-pfs-name" style={{ paddingLeft: l.level * 16 }}>{l.text}</span>
                 </li>
