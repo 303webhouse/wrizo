@@ -31,7 +31,7 @@ export function BoardCardPopup({
   autoFocus?: boolean;
   // W3 - a dealt step's question, shown as the editor's placeholder while the body is empty (an attribute + CSS ::after, never text); the first keystroke into the body hides it.
   prompt?: string;
-  // VISUAL 2.5: this card has no title line (it is no dealt step), so any word of hers hides the question (store/guided.ts greyToShow)
+  // VISUAL 2.5: for a card that is no dealt step, any word in the editor hides the question (the card's face has its own rule: store/guided.ts greyToShow)
   whole?: boolean;
   onCommit: (text: string) => void;
   onClose: () => void;
