@@ -58,5 +58,5 @@
 [data-theme='machina'] .wz-plan-switch-new{ border-top:1px solid var(--ink-border-strong); min-height:34px; }
 
 /* THE PROJECT'S SERIES PLAN (step 4 S5; mockup B8): another book's rows are dimmed (still reached and still edited), and its heading says so. */
-[data-theme='machina'] .wz-back-plan-row[data-plan-other] > *:not(.wz-plan-doors){ opacity:.45; }
+[data-theme='machina'] .wz-back-plan-row[data-plan-other] > *:not(.wz-plan-doors):not(.wz-row-grip){ opacity:.45; }   /* the grip keeps its own: hidden until the row is hovered or focused */
 [data-theme='machina'] .wz-plan-other-book{ flex:none; padding:1px 5px; border:1px solid var(--ink-border-strong); font-family:var(--font-ui); font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--text-low); white-space:nowrap; }
