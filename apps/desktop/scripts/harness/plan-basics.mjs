@@ -36,10 +36,14 @@ const NAMES = ['Chapter 1 · Low Water', 'Chapter 2 · The Stone Road', 'Chapter
 const TEXTS = [Array(1204).fill('word').join(' '), 'three small words', '', 'one two three four five'];
 const W = {
   head: 'This Page has no Plan yet.',
-  line: 'The Plan is what you mean to write. Sections are what you have written.',
+  // SUPERSEDED (Dec 9, Nick at 4:28 pm: the tab reads "Plan"): as it stood, verbatim:
+  // line: 'The Plan is what you mean to write. Sections are what you have written.',
+  line: 'Plan is what you mean to write. Sections are what you have written.',
   doors: ['Type the First Row', 'From a Preset', 'From My Sections'],
   hint: 'Type a row, Enter for the next',
-  oldHint: 'Add to the plan',
+  // SUPERSEDED (Dec 9, Nick at 4:28 pm: the tab reads "Plan"): as it stood, verbatim:
+  // oldHint: 'Add to the plan',
+  oldHint: 'Add to Plan',
   oldEmpty: "Nothing is in this page's plan.",
   title: 'A Plan From My Sections',
   note: 'Each row opens its Section. Rows with words are ticked already. Add the rows still to come after.',
@@ -156,7 +160,8 @@ await withHarness(async (app) => {
   const dlg = await app.evalJs(`(() => { const d = document.querySelector('[data-plan-sections]'); if (!d) return null; const t = (s) => { const e = d.querySelector(s); return e ? (e.textContent || '').replace(/\\s+/g, ' ').trim() : null; }; return { title: t('.wz-pfs-title'), label: d.getAttribute('aria-label'), modal: d.getAttribute('aria-modal'), left: t('[data-plan-sections-left] .wz-pfs-colhead'), right: t('[data-plan-sections-right] .wz-pfs-colhead'), lnames: [...d.querySelectorAll('[data-plan-sections-left] .wz-pfs-line')].map((l) => (l.querySelector('.wz-pfs-name')?.textContent || '') + '|' + (l.querySelector('.wz-pfs-words')?.textContent || '')), rnames: [...d.querySelectorAll('[data-plan-sections-right] .wz-pfs-line')].map((l) => l.querySelector('.wz-pfs-name')?.textContent || ''), ticks: d.querySelectorAll('[data-plan-sections-right] [data-pfs-tick]').length, note: t('.wz-pfs-note'), foot: t('.wz-pfs-footnote'), make: t('[data-plan-sections-make]'), cancel: t('[data-plan-sections-cancel]'), makeOff: d.querySelector('[data-plan-sections-make]')?.disabled }; })()`);
   const wantL = NAMES.map((n, i) => `${n}|${['1,204 words', '3 words', 'no words yet', '5 words'][i]}`);
   ok('S3a: the dialog opens from the empty Plan; its title, heads, notes and buttons are the mockup\'s words; her Sections stand on the left in their own order with their words, the rows they will make on the right with the ticks of the Sections that have words (3)',
-    !!dlg && dlg.title === W.title && dlg.label === W.title && dlg.modal === 'true' && dlg.left === 'YOUR 4 SECTIONS' && dlg.right === 'THE NEW PLAN · 4 ROWS' && J(dlg.lnames) === J(wantL) && J(dlg.rnames) === J(NAMES) && dlg.ticks === 3 && dlg.note === W.note && dlg.foot === W.foot && dlg.make === 'Make the Plan' && dlg.cancel === 'Cancel' && dlg.makeOff === false, J(dlg));
+    // SUPERSEDED (Dec 9, Nick at 4:28 pm: the tab reads "Plan"): as it stood, verbatim: dlg.make === 'Make the Plan'
+    !!dlg && dlg.title === W.title && dlg.label === W.title && dlg.modal === 'true' && dlg.left === 'YOUR 4 SECTIONS' && dlg.right === 'THE NEW PLAN · 4 ROWS' && J(dlg.lnames) === J(wantL) && J(dlg.rnames) === J(NAMES) && dlg.ticks === 3 && dlg.note === W.note && dlg.foot === W.foot && dlg.make === 'Make Plan' && dlg.cancel === 'Cancel' && dlg.makeOff === false, J(dlg));
   const openBefore = await app.evalJs("!!document.querySelector('[data-plan-sections]')");   // a close is only a close if it was open
   await press(app, '[data-plan-sections-cancel]');
   const afterCancel = await app.evalJs("!!document.querySelector('[data-plan-sections]')");
