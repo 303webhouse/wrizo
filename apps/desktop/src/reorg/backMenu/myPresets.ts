@@ -1,0 +1,141 @@
+import type { JournalEntry, StyleGuide } from '../../types';
+import type { StoredFace } from '../../types/page';
+import { cache } from '../../store/persistence/core';
+import { generateId } from '../../store/persistence';
+import { PLANS_GATE } from '../../store/plansGate';
+import { liveBoxes } from '../../store/boxTombstones';
+import { wordCount } from '../../store/wordCount';
+import { getPref, setPref } from '../prefsSaved';
+import { cleanName, partsOfDoc, standIn, type Part } from '../parts';
+import { styleGuideOf } from '../docSettings';
+import { planRows } from './planOps';
+import { docOfPage, partOfRow } from './planPart';
+
+// MY PRESETS (PRESETS-B, step 2; Fable, Dec 9, 1:39 pm: the storage plan accepted). A preset of hers is a SHAPE, saved with her account: Section names, order, levels and colours, the page's setup and style guide, her Plan's
+// row names and levels (Nick, Nov 23), and the notes and questions written for the preset itself, the text under a row (Nick, Dec 6, ruling 3). NEVER HER WORDS: nothing of a Section's text, a Card's text under its first
+// line, a Source or the Feedback, and no id of anything of hers, so a preset points at nothing and nothing points at it.
+//
+// WHERE: `users.prefs`, the fact `presets` (reorg/prefsSaved.ts; no server change). One entry per preset under its own key, each with its own stamp in `fieldAt`, so two devices that save different presets keep both and the
+// later edit of one preset wins whole. A removed preset stays as null with a later stamp, so another device cannot bring it back.
+//
+// THE CAP: the server takes 128 KB for ALL her preferences and the app says nothing when a write is refused, so the presets keep to 64 KB and the next save is refused here, with a sentence.
+
+export const PRESETS_FACT = 'presets';
+export const PRESETS_CAP = 64 * 1024;
+const NAME_MAX = 120;
+const HINT_MAX = 600;
+
+export type SectionForm = 'script' | 'outline' | 'title' | 'bibliography';
+export interface PresetSection { name?: string; level: number; colour?: string; form?: SectionForm }
+export interface PresetSetup {
+  margins?: 'normal' | 'narrow' | 'wide'; lineSpacing?: number; pageNumbers?: { on: boolean; placement: 'bottom-center' | 'bottom-right' | 'top-right' };
+  headers?: { on: boolean }; footers?: { on: boolean }; face?: StoredFace; size?: number;
+}
+/** `section` is the position of the row's Section in `sections`; `ask` is the question under the row; `colour` is the row Card's own. */
+export interface PresetShapeRow { name: string; level: number; ask?: string; colour?: string; section?: number }
+export interface PresetShape { sections: PresetSection[]; setup?: PresetSetup; style?: StyleGuide; rows: PresetShapeRow[] }
+export interface MyPreset extends PresetShape { kind: 'page'; name: string; made: string }
+
+const live = (id: string): JournalEntry | undefined => cache.journalEntries.find((e) => e.id === id && !e.deletedAt);
+
+/** The Page's Sections: its Doc's when it is in a Doc she made, else the Page itself. */
+function sectionsOf(page: JournalEntry): { id: string; entry: JournalEntry; part: Part | null }[] {
+  const made = docOfPage(page.id);
+  if (made) return partsOfDoc(made).map((p) => ({ id: p.id, entry: live(p.id) ?? page, part: p }));
+  const alone = page.projectId ? partsOfDoc(page.projectId).find((p) => p.id === page.id) ?? null : null;
+  return [{ id: page.id, entry: page, part: alone }];
+}
+
+function setupOf(page: JournalEntry): PresetSetup | undefined {
+  const s = page.pageSettings;
+  if (!s) return undefined;
+  const out: PresetSetup = {};
+  if (s.margins) out.margins = s.margins;
+  if (typeof s.lineSpacing === 'number') out.lineSpacing = s.lineSpacing;
+  if (s.pageNumbers) out.pageNumbers = { on: !!s.pageNumbers.on, placement: s.pageNumbers.placement };
+  if (s.headers) out.headers = { on: !!s.headers.on };   // on or off only: the header's TEXT is hers (Fable, Dec 9)
+  if (s.footers) out.footers = { on: !!s.footers.on };
+  if (s.face) out.face = s.face;
+  if (typeof s.size === 'number') out.size = s.size;
+  return Object.keys(out).length ? out : undefined;
+}
+
+/** What Save as Preset would keep of this Page, read now. `words` is what stays behind. */
+export function shapeFromPage(pageId: string): (PresetShape & { words: number }) | null {
+  const page = live(pageId);
+  if (!page) return null;
+  const parts = sectionsOf(page);
+  let words = 0;
+  const sections: PresetSection[] = parts.map(({ entry, part }) => {
+    words += part ? part.words : wordCount(entry.text ?? '');
+    const own = part ? (part.named ? part.name : '') : cleanName(entry.pageSettings?.name ?? '');
+    const shown = own || standIn(entry);
+    const colour = part ? part.color ?? part.hex ?? undefined : entry.pageSettings?.color;
+    const form: SectionForm | undefined = entry.pageType === 'script' ? 'script' : entry.pageSettings?.template ?? undefined;
+    return { ...(shown ? { name: shown } : {}), level: part ? part.level : 0, ...(colour ? { colour } : {}), ...(form ? { form } : {}) };
+  });
+
+  const board = page.planBoardId ? live(page.planBoardId) : undefined;
+  const cards = new Map(liveBoxes(board?.boxes).map((b) => [b.id, b]));
+  const made = docOfPage(pageId);
+  const rows: PresetShapeRow[] = [];
+  let above = -1;
+  for (const r of board ? planRows(board.boxes, new Set(page.pageSettings?.hiddenPlanCards ?? [])) : []) {
+    if (r.isPin || r.isInk) continue;   // a pinned Page and a drawing are not row names
+    const name = cleanName(r.title).slice(0, NAME_MAX);
+    if (!name) continue;
+    const linked = partOfRow(board?.id ?? null, r.boxId, made)?.id;
+    const at = linked ? parts.findIndex((p) => p.id === linked) : -1;
+    const level = Math.min(r.depth, above + 1);
+    above = level;
+    const colour = cards.get(r.boxId)?.color;
+    rows.push({ name, level, ...(r.hint ? { ask: r.hint.slice(0, HINT_MAX) } : {}), ...(colour ? { colour } : {}), ...(at >= 0 ? { section: at } : {}) });
+  }
+
+  const setup = setupOf(page);
+  const style = styleGuideOf(pageId);
+  return { sections, ...(setup ? { setup } : {}), ...(style ? { style } : {}), rows, words };
+}
+
+interface Held { fieldAt: Record<string, string>; entries: Record<string, MyPreset | null> }
+function held(): Held {
+  const { at, fieldAt, ...entries } = (getPref(PRESETS_FACT) ?? {}) as Record<string, unknown>;
+  void at;
+  return { fieldAt: { ...((fieldAt ?? {}) as Record<string, string>) }, entries: entries as Record<string, MyPreset | null> };
+}
+// a stamp strictly after the entry's last one, so two acts inside one millisecond still read in the order she made them
+const stampAfter = (prev: string | undefined): string => new Date(Math.max(Date.now(), prev ? Date.parse(prev) + 1 : 0)).toISOString();
+
+/** Her presets, newest first. */
+export function myPresets(): { id: string; preset: MyPreset }[] {
+  return Object.entries(held().entries)
+    .flatMap(([id, preset]) => (preset && typeof preset === 'object' && preset.kind ? [{ id, preset }] : []))
+    .sort((a, b) => String(b.preset.made).localeCompare(String(a.preset.made)));
+}
+
+export function savePreset(name: string, shape: PresetShape): { ok: true; id: string } | { ok: false; why: 'name' | 'full' } {
+  const called = cleanName(name).slice(0, NAME_MAX);
+  if (!called) return { ok: false, why: 'name' };
+  const { fieldAt, entries } = held();
+  const id = `p${generateId()}`;
+  const made = new Date().toISOString();
+  const preset: MyPreset = { kind: 'page', name: called, made, sections: shape.sections, ...(shape.setup ? { setup: shape.setup } : {}), ...(shape.style ? { style: shape.style } : {}), rows: shape.rows };
+  const next = { ...entries, [id]: preset, fieldAt: { ...fieldAt, [id]: made } };
+  if (JSON.stringify({ ...next, at: made }).length > PRESETS_CAP) return { ok: false, why: 'full' };
+  setPref(PRESETS_FACT, next);
+  return { ok: true, id };
+}
+
+export function removePreset(id: string): void {
+  const { fieldAt, entries } = held();
+  if (!entries[id]) return;
+  setPref(PRESETS_FACT, { ...entries, [id]: null, fieldAt: { ...fieldAt, [id]: stampAfter(fieldAt[id]) } });
+}
+
+// the checks' seam, under the switch only
+if (PLANS_GATE && typeof window !== 'undefined') {
+  (window as unknown as { wrizoMyPresets?: unknown }).wrizoMyPresets = {
+    list: myPresets, remove: removePreset, shape: shapeFromPage, bytes: () => JSON.stringify(getPref(PRESETS_FACT) ?? {}).length,
+    save: (pageId: string, name: string) => { const s = shapeFromPage(pageId); return s ? savePreset(name, s) : null; },
+  };
+}

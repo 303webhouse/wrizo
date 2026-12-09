@@ -7,8 +7,9 @@ import { CompareStructures } from './CompareStructures';
 
 // THE PRESETS CONTROL (planPresets.ts), one for both places a starting shape can be loaded: the Back menu's PLAN tab (BackPlan.tsx) and a Board's Plan (Outline) view (BoardProjection.tsx). A button that opens the
 // three presets by name; a press loads one and closes the list. Whatever loads is the caller's (it writes the rows: planPresetOps.ts presetBoxes).
+// MY PRESETS (PRESETS-B, step 2; BackPlan.tsx under ?plans=1): `onSave` adds "Save as Preset" at the very foot (SaveAsPreset.tsx). It stays a WORD in a list of names: no simple icon says it.
 // THE PLAN'S BASICS (?plans=1, BackPlan.tsx): `openNonce` opens the list when the empty Plan's "From a Preset" is pressed, and `onSections` adds "From My Sections" (A Plan From My Sections) at the foot of the list. Neither is passed with the switch off.
-export function PresetsMenu({ t, disabled, onPick, openNonce, onSections, sectionsDisabled }: { t: (k: DeskTermId) => string; disabled?: boolean; onPick: (preset: PlanPreset) => void; openNonce?: number; onSections?: () => void; sectionsDisabled?: boolean }) {
+export function PresetsMenu({ t, disabled, onPick, openNonce, onSections, sectionsDisabled, onSave }: { t: (k: DeskTermId) => string; disabled?: boolean; onPick: (preset: PlanPreset) => void; openNonce?: number; onSave?: () => void; onSections?: () => void; sectionsDisabled?: boolean }) {
   const [open, setOpen] = useState(false);
   useEffect(() => { if (openNonce) { setOpen(true); setComparing(false); } }, [openNonce]);
   const [comparing, setComparing] = useState(false);   // Compare Structures (item 18): a view of two structures in place of the list; it writes nothing
@@ -29,6 +30,9 @@ export function PresetsMenu({ t, disabled, onPick, openNonce, onSections, sectio
           <li><button type="button" ref={compareBtn} className="wz-back-plan-btn wz-back-plan-part" data-plan-compare="" onClick={() => setComparing(true)}>{t('reorgCompare')}</button></li>
           {onSections && (
             <li><button type="button" className="wz-back-plan-btn wz-back-plan-part" data-plan-from-sections="presets" disabled={sectionsDisabled} title={sectionsDisabled ? t('planSecNone') : undefined} onClick={() => { setOpen(false); onSections(); }}>{t('planEmptySections')}</button></li>
+          )}
+          {onSave && (
+            <li><button type="button" className="wz-back-plan-btn wz-back-plan-part" data-plan-save-preset="" onClick={() => { setOpen(false); onSave(); }}>{t('myPresetSave')}</button></li>
           )}
         </ul>
       )}

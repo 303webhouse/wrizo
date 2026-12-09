@@ -113,7 +113,7 @@ const firstWords = (text: string): string => {
 export const cleanName = (name: string): string => name.replace(/\s+/g, ' ').trim().slice(0, PART_NAME_MAX);
 // SCRIPT batch 3, item 13: an unnamed screenplay Part reads its first slugline, in capitals ('' when it has none); any other Part, its first words
 export const firstSlug = (e: JournalEntry): string => cleanName(e.script?.scenes.find(s => s.heading?.t === 'scene' && s.heading.text.trim())?.heading.text ?? '').toUpperCase();
-const standIn = (e: JournalEntry): string => (e.pageType === 'script' ? firstSlug(e) : firstWords(e.text ?? ''));
+export const standIn = (e: JournalEntry): string => (e.pageType === 'script' ? firstSlug(e) : firstWords(e.text ?? ''));
 // a screenplay Part's words are counted once per save: the list is read again while she types, and a script's text is long
 const counted = new Map<string, { text: string; words: number }>();
 export function scriptWordCount(id: string, text: string): number {

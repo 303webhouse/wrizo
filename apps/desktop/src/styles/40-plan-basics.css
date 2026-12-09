@@ -57,3 +57,19 @@
 [data-theme='machina'] .wz-pfs-btn:focus-visible{ outline:2px solid var(--text-hi); outline-offset:2px; }
 [data-theme='machina'] .wz-pfs-make{ background:var(--text-hi); color:var(--desk-ground); border-color:var(--text-hi); }
 [data-theme='machina'] .wz-pfs-make:disabled{ opacity:.35; cursor:default; }
+/* SAVE AS PRESET (PRESETS-B, My Presets P1; mockup A2): three columns in the From My Sections box */
+[data-theme='machina'] .wz-sap{ width:min(960px, calc(100vw - 48px)); }
+[data-theme='machina'] .wz-sap-body{ gap:24px; min-height:340px; }
+[data-theme='machina'] .wz-sap-name{ box-sizing:border-box; width:100%; height:32px; margin:0 0 16px; padding:0 10px; background:transparent; border:1px solid var(--ink-border-strong); color:var(--text-hi); font-family:var(--font-ui); font-size:13px; }
+[data-theme='machina'] .wz-sap-name:focus-visible{ outline:2px solid var(--text-hi); outline-offset:1px; }
+[data-theme='machina'] .wz-sap label.wz-pfs-colhead{ display:block; }
+[data-theme='machina'] .wz-sap-kind{ display:inline-block; margin-bottom:16px; padding:3px 8px; border:1px solid var(--text-hi); font-size:10px; letter-spacing:.12em; text-transform:uppercase; }
+[data-theme='machina'] .wz-sap-kind + .wz-pfs-colhead{ display:block; }
+[data-theme='machina'] .wz-sap-make{ max-height:190px; overflow-y:auto; border:1px solid var(--ink-border-strong); padding:0 6px; }
+[data-theme='machina'] .wz-sap-list{ list-style:none; margin:0; padding:0; }
+[data-theme='machina'] .wz-sap-item{ display:flex; gap:10px; padding:8px 0; border-bottom:1px solid var(--ink-border-strong); font-size:13px; }
+[data-theme='machina'] .wz-sap-mark{ flex:none; width:12px; color:var(--text-mid); }
+[data-theme='machina'] .wz-sap-what, [data-theme='machina'] .wz-sap-sub{ display:block; }
+[data-theme='machina'] .wz-sap-sub{ margin-top:2px; font-size:11px; color:var(--text-mid); overflow-wrap:anywhere; }
+[data-theme='machina'] .wz-sap-leftbehind .wz-sap-what{ color:var(--text-mid); }
+:root[data-theme]:has(.wz-sap) .wz-rail-tip.wz-ink-pop{ z-index:230; }
