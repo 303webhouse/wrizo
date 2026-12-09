@@ -24,6 +24,8 @@ async function open(app, id) {
   await app.reload();
   try { await app.waitFor("!!document.querySelector('.forward-only-editor') && !!document.querySelector('.wz-tutor-grip')", { label: 'the page', timeout: 20000 }); } catch { /* the frame shows what is there */ }
   await sleep(900);
+  // the mockups are Machina NIGHT: the room is chosen here and does not follow the runner's clock
+  await app.evalJs("document.documentElement.setAttribute('data-room', 'dark'); null"); await sleep(300);
   if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await app.evalJs("document.querySelector('.wz-tutor-grip')?.click(); null"); await sleep(700); }
   await app.evalJs("document.getElementById('wz-tutor-tab-plan')?.click(); null"); await sleep(700);
 }
