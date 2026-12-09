@@ -229,21 +229,24 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
       <div className="wz-plan-top" data-plan-top="">
         <button type="button" className="wz-plan-icon" data-plan-full="" disabled={!planBoard} aria-label={t('reorgSplitFull')} title={t('reorgSplitFull')} onClick={openFull}><PlanIcon name="full" /></button>
         <button type="button" className="wz-plan-icon" data-plan-split="" disabled={!planBoard || !!splitNote} aria-label={t('reorgPlanSplit')} title={splitNote ?? t('reorgPlanSplit')} onClick={openBeside}><PlanIcon name="split" /></button>
-        {plans && planBoard && !several && <button type="button" className="wz-plan-icon" data-plan-new="" disabled={!canAdd} aria-label={t('planNew')} title={t('planNew')} onClick={newPlan}>+</button>}
-        {several && onFirst && canWalk && (
-          <button type="button" className="wz-plan-icon" data-plan-walk="" aria-label={t('guideWalkOpenPlan')} title={t('guideWalkOpenPlan')} onClick={() => { flushNow(); openWalk(pageId); }}><PlanIcon name="walk" /></button>
-        )}
       </div>
-      {several && <PlanSwitcher t={t} plans={choices} showing={snap.boardId} onChoose={choosePlan} onNew={newPlan} />}
       {planBoard && !several && (
         <div className="wz-plan-board" data-plan-board={planBoard.id}>
           <span className="wz-plan-flag" data-plan-flag=""><PlanIcon name="flag" /></span>
           <span className="wz-plan-board-name" data-plan-board-name="">{planName || t('graftPlanBoard')}</span>
-          {canWalk && (!plans || snap.boardId === firstId) && (
-            <button type="button" className="wz-plan-icon" data-plan-walk="" aria-label={t('guideWalkOpenPlan')} title={t('guideWalkOpenPlan')} onClick={() => { flushNow(); openWalk(pageId); }}><PlanIcon name="walk" /></button>
-          )}
+          {/* off the switch the wrapper is no box at all (display:contents): the card is laid out as it was */}
+          <span className={plans ? 'wz-plan-board-acts' : 'wz-plan-board-keep'}>
+            {canWalk && (!plans || snap.boardId === firstId) && (
+              <button type="button" className="wz-plan-icon" data-plan-walk="" aria-label={t('guideWalkOpenPlan')} title={t('guideWalkOpenPlan')} onClick={() => { flushNow(); openWalk(pageId); }}><PlanIcon name="walk" /></button>
+            )}
+            {plans && <button type="button" className="wz-plan-icon" data-plan-new="" disabled={!canAdd} aria-label={t('planNew')} title={t('planNew')} onClick={newPlan}>+</button>}
+          </span>
           <span className="wz-plan-board-note" data-plan-board-note="">{planName ? `${t('graftPlanBoard')} · ${planCards}` : planCards}</span>
         </div>
+      )}
+      {several && (
+        <PlanSwitcher t={t} plans={choices} showing={snap.boardId} onChoose={choosePlan} onNew={newPlan}
+          walk={onFirst && canWalk ? <button type="button" className="wz-plan-icon" data-plan-walk="" aria-label={t('guideWalkOpenPlan')} title={t('guideWalkOpenPlan')} onClick={() => { flushNow(); openWalk(pageId); }}><PlanIcon name="walk" /></button> : null} />
       )}
       {publishing && (() => {
         // the export carries the FIRST Plan whichever is showing; with more than one, the line names it

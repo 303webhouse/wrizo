@@ -56,6 +56,8 @@ await withHarness(async (app) => {
     board('ps-one', 'Three Acts', 1, [row('r1', 'The Ordinary Tide', 0), row('r2', 'The Stone Road', 1), row('r3', 'The Warden', 2)]);
     W.wrizoPairing.pair('ps-one', parts[0]);
     W.wrizoAddPageLink('ps-one', { aBoxId: 'r1', bEntryId: parts[1] });
+    board('ps-ctrl', 'A world beside', 2, [meta('mx', 'world'), row('x1', 'X', 0)]);   // the control for X1: a joined Board that is not a Plan is listed
+    W.wrizoAddPageLink(parts[0], { bEntryId: 'ps-ctrl' });
     // a Page with one Plan, a Page whose other Plans the app is to know, and the things that are not Plans
     W.wrizoCreateJournalPage({ id: 'ps-solo', text: 'A loose page', createdAt: at(2), source: 'page', origin: 'loose' });
     board('ps-solo-plan', 'Solo', 2, [row('s1', 'Only row', 0)]);
@@ -82,7 +84,7 @@ await withHarness(async (app) => {
   // a Page open, the Back menu's Plan tab showing; `plans` is the switch asked at load
   const open = async (id, { plans = null, theme = 'machina', mode = 'drafting' } = {}) => {
     await app.evalJs(`window.wrizoTheme.set(${J(theme)}); localStorage.setItem('wrizo-mode-page-${id}', ${J(mode)}); window.wrizoFlushNow && window.wrizoFlushNow()`);
-    await app.evalJs(`history.replaceState(null, '', '/?reorg=1&arbor2=0&flux3=0&workshop=1${plans === null ? '' : `&plans=${plans}`}#/page/${id}')`);
+    await app.evalJs(`history.replaceState(null, '', '/?reorg=1${theme === 'plateau' ? '' : '&arbor2=0'}&flux3=0&workshop=1${plans === null ? '' : `&plans=${plans}`}#/page/${id}')`);
     await app.reload();
     await wait("!!document.querySelector('.forward-only-editor') && !!document.querySelector('.wz-tutor-grip')", 20000);
     await wait("!document.querySelector('.wz-splash')", 15000);
@@ -188,8 +190,8 @@ await withHarness(async (app) => {
   // ---------------------------------------------------------------- SOURCES
   await open(page);
   await press('#wz-tutor-tab-links', 700);
-  const boards = await app.evalJs("[...document.querySelectorAll('[data-sources] [data-graft-entry]')].map((r) => r.getAttribute('data-graft-entry'))");
-  ok('X1: Sources lists no Plan of this Page', !boards.includes(second) && !boards.includes('ps-one'), J({ boards, second }));
+  const boards = await app.evalJs("[...document.querySelectorAll('[data-sources] [data-back-board]')].map((r) => r.getAttribute('data-back-board'))");
+  ok('X1: Sources lists no Plan of this Page as a Board (a joined World is listed)', boards.includes('ps-ctrl') && !boards.includes(second) && !boards.includes('ps-one'), J({ boards, second }));
 
   // ---------------------------------------------------------------- ONLY, SPEED
   await open('ps-many', { theme: 'plateau' });
