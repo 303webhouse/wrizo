@@ -22,19 +22,24 @@ async function open(app, ctx) {
   try { await app.waitFor("!!document.querySelector('[data-reorg-rail] [data-category=reorg-projects]')", { label: 'the rail', timeout: 20000 }); } catch { /* the frame shows what is there */ }
   try { await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 }); } catch { /* the frame shows what is there */ }
   await sleep(900);
+  await night(app);
 }
+// the mockup (C11) is the night room: chosen here and left on the document, so a frame never depends on the hour it runs
+const night = (app) => app.evalJs("document.documentElement.setAttribute('data-room', 'dark'); null");
 async function arrive(app, ctx, path = ['[data-guide] [data-guide-more]', '[data-guide] [data-guide-option=game]']) {
   await open(app, ctx);
   await click(app, '[data-reorg-rail] [data-category=reorg-projects]');
   await click(app, '[data-new=project]', 900);
   for (const sel of path) await click(app, sel, 900);
   await click(app, '[data-guide] [data-guide-start]', 2800);
+  await night(app); await sleep(500);
 }
 const ids = (app, name) => app.evalJs(`(() => { const g = (k) => JSON.parse(localStorage.getItem(k) || '[]'); const d = g('writer-studio-drawers').find((x) => x.name === ${q(name)} && !x.deletedAt); if (!d) return null; const sets = g('writer-studio-projects').filter((p) => p.drawerId === d.id && !p.deletedAt); const es = g('writer-studio-journal-entries').filter((e) => !e.deletedAt && sets.some((s) => s.id === e.projectId)); const page = (t) => { const s = sets.find((x) => x.title === t); return s ? (es.find((e) => e.projectId === s.id && e.pageType !== 'board') || {}).id : null; }; const board = (t) => (es.find((e) => e.pageType === 'board' && (e.text || '').split('\\n')[0] === t) || {}).id; return { d: d.id, bible: page('Campaign Bible'), notes: page('Session Notes'), threads: board('Threads') }; })()`);
 async function fromRow(app, drawerId) {
   await app.key('Escape'); await sleep(500);
   await click(app, '[data-reorg-rail] [data-category=reorg-projects]');
   await click(app, `[data-room-door=${q(drawerId)}]`, 1100);
+  await night(app); await sleep(500);
 }
 
 export default {

@@ -29,7 +29,7 @@ export interface RoomCard {
 export interface Room { name: string; pages: RoomCard[]; boards: RoomCard[] }
 
 const WORDS = 14;
-const LISTED = 6;
+const LISTED = 5;
 const sectionName = (e: JournalEntry): string => ((e.pageSettings as { name?: unknown } | undefined)?.name as string | undefined)?.trim() ?? '';
 const colourOf = (id: string) => ({ slot: assetColour({ entryId: id }), hex: assetHex({ entryId: id }) });
 
