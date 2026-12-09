@@ -28,6 +28,8 @@ async function open(app, id) {
   await app.evalJs("document.documentElement.setAttribute('data-room', 'dark'); null"); await sleep(300);
   if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await app.evalJs("document.querySelector('.wz-tutor-grip')?.click(); null"); await sleep(700); }
   await app.evalJs("document.getElementById('wz-tutor-tab-plan')?.click(); null"); await sleep(700);
+  // a desktop with a mouse: headless Chrome reports (hover:none), so the stylesheet's own (hover:hover) rules are laid down unconditionally - the rows' doors then wake on hover as they do for her, not the pointer-less show-all
+  await app.evalJs(`(() => { for (const sh of [...document.styleSheets]) { let rules; try { rules = [...sh.cssRules]; } catch { continue; } for (const r of rules) { if (r.type === CSSRule.MEDIA_RULE && /hover:\\s*hover/.test(r.conditionText) && !/pointer|min-width|max-width/.test(r.conditionText)) for (const inner of [...r.cssRules]) { try { sh.insertRule(inner.cssText, sh.cssRules.length); } catch { /* a rule the sheet will not take */ } } } } return null; })()`); await sleep(300);
 }
 
 async function seed(app) {
