@@ -26,7 +26,7 @@ const readers = {
   'guided-add-scenes W8 (the Box type gains nothing)': (t) => !/childWord|isScene|scenes\?:/.test(t),
   // PARKED, NOT DELETED (FIX, Dec 9; step 4 S1; Nick, Dec 9: "Saved: new values of boardKind"): the union of two is superseded; 'board' and 'book' still lead it.
   //> 'guided-w1 K9 (boardKind / homeView on Box)': (t) => /boardKind\?: 'board' \| 'book';/.test(t) && /homeView\?: /.test(t) && /kind: 'text' \| 'ink' \| 'page-pin' \| 'connection' \| 'board-meta';/.test(t),
-  'guided-w1 K9 (boardKind / homeView on Box)': (t) => /boardKind\?: 'board' \| 'book'(?: \| '[a-z]+')*;/.test(t) && /homeView\?: /.test(t) && /kind: 'text' \| 'ink' \| 'page-pin' \| 'connection' \| 'board-meta';/.test(t),
+  'guided-w1 K9 (boardKind / homeView on Box)': (t) => /boardKind\?: 'board' \| 'book'(?: \| '[a-z-]+')*;/.test(t) && /homeView\?: /.test(t) && /kind: 'text' \| 'ink' \| 'page-pin' \| 'connection' \| 'board-meta';/.test(t),
   'guided-w5 L7 (Box.lit)': (t) => /\blit\?: boolean;/.test(t),
   'page-templates-r2 P1 (PageSettings.template)': (t) => /template\?: PageTemplate;/.test(t) && /export type PageTemplate = 'outline' \| 'title' \| 'bibliography';/.test(t),
   'sized-by-hand-logic S5 (sizedByHand?: true)': (t) => /sizedByHand\?: true;/.test(t),

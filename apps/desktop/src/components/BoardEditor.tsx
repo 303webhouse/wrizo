@@ -66,6 +66,8 @@ import { BookFlip, BookThumbs } from './BookViews';
 import { kindOf, homeViewOf, isDeck, withHomeView, doorHome, namedKindOf, openingViewOf, withNamedKind, KIND_VIEW, type BoardView, type NamedKind } from '../store/boardKind';
 import { useBoardKinds } from '../reorg/boardKinds/useBoardKinds';
 import { KindChip } from '../reorg/boardKinds/KindChip';
+import { projectOf } from '../store/seriesPlan';
+import { hasMadeDoc } from '../reorg/docSettings';
 import { KIND_PRESETS } from '../reorg/boardKinds/kindPresets';
 import { addPlacement, viewsFor, walkOrder, setWalkPos } from '../store/walk';
 import { useTheme } from '../store/theme';
@@ -1841,7 +1843,7 @@ export function BoardEditor({ id }: { id: string }) {
         <div className="chrome-fade chrome-top sprint-nav" style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 12 }} data-reorg-top-row={reorgTop ? 'true' : undefined}>
           {reorgTop ? (
             // the Board's own rename control and nest chain, unchanged, in the top rail's name slot; its views stand where a page's stages stand
-            <TopRail kind="board" entry={initialEntry} views={boardModeBar} boardName={boardNameControl} boardAfter={gapsLine} boardChip={kinds ? <KindChip kind={namedKind} onPick={pickKind} /> : undefined} />
+            <TopRail kind="board" entry={initialEntry} views={boardModeBar} boardName={boardNameControl} boardAfter={gapsLine} boardChip={kinds ? <KindChip kind={namedKind} onPick={pickKind} offerSeries={namedKind === 'plan' && hasMadeDoc(initialEntry.id) && !!projectOf(initialEntry.id)} /> : undefined} />
           ) : <>
           <div className="sprint-crumb" aria-label="Location" style={{ marginRight: 'auto' }}>
             {drawer && <><span className="crumb-item">{drawer.name}</span><span className="crumb-sep">/</span></>}

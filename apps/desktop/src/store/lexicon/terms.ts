@@ -198,6 +198,7 @@ export type DeskTermId =
   | 'planEmptyHead' | 'planEmptyLine' | 'planEmptyType' | 'planEmptyPreset' | 'planEmptySections' | 'planAddHint' | 'planSecTitle' | 'planSecLeft' | 'planSecLeftOne' | 'planSecRight' | 'planSecRightOne' | 'planSecWords' | 'planSecWordsOne' | 'planSecNoWords' | 'planSecNote' | 'planSecFoot' | 'planSecMake' | 'planSecCancel' | 'planNoSection' | 'planFootCount' | 'planFootCountOne' | 'planSecMade' | 'planSecMadeOne' | 'planSecNone'
   | 'boardKindPlan' | 'boardKindWorld' | 'boardKindMap' | 'boardKindStoryboard' | 'boardKindSources' | 'boardKindBlank' | 'boardKindPlanLine' | 'boardKindWorldLine' | 'boardKindMapLine' | 'boardKindStoryboardLine' | 'boardKindSourcesLine' | 'boardKindBlankLine' | 'boardKindChip' | 'boardKindFoot' | 'newBoardTitle' | 'newBoardName' | 'newBoardKind' | 'newBoardFoot' | 'newBoardCancel' | 'newBoardMake'
   | 'planNew' | 'planNewName' | 'planSwitchHere' | 'planSwitchHead' | 'planSwitchLabel' | 'planFootShowing'
+  | 'boardKindSeriesPlan' | 'boardKindSeriesPlanLine' | 'planSwitchProject' | 'planSwitchFromProject' | 'planOtherBook' | 'planSeriesFoot' | 'planSeriesAdd' | 'planRowForBook' | 'planRowForEvery'
   // AN ASSET ONTO A PART (reorg plan 5.2, reorg/assetConnect.ts): the drag's lines and the keyboard path's "→ Part"
   | 'reorgToPart' | 'reorgToPartAria' | 'reorgToPartMenu' | 'reorgConnectedLine' | 'reorgAlreadyConnected' | 'reorgConnectRefused'
   | 'reorgDragNest' | 'reorgDragMerge' | 'reorgDragNestNo' | 'reorgDragMoved' | 'reorgDragNested'

@@ -10,4 +10,5 @@ export const KIND_PRESETS: Readonly<Record<NamedKind, { firstDoor?: BoardDoor; l
   storyboard: { firstDoor: 'visual' },
   sources: {},
   blank: {},
+  'series-plan': {},
 };

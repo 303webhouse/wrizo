@@ -36,7 +36,7 @@ const META = (id) => `((${ENTRY(id)})?.boxes || []).find((b) => b.kind === 'boar
 const ROWS = `[...document.querySelectorAll('[data-back-plan] > .wz-back-plan-list > [data-plan-row]')]`;
 const SHOWN = `(() => { const name = (r) => { const n = r.querySelector('[data-plan-name]'); return (n && 'value' in n ? n.value : n?.textContent || '').trim(); }; const rows = ${ROWS};
   return { rows: rows.map(name), dim: rows.filter((r) => r.hasAttribute('data-plan-other')).map(name), tagged: rows.filter((r) => r.querySelector('[data-plan-other-book]')).map((r) => [name(r), r.querySelector('[data-plan-other-book]').textContent.trim()]),
-    ticks: rows.filter((r) => r.querySelector('[data-plan-tick]')).map(name), nosec: rows.filter((r) => r.querySelector('[data-plan-nosec]')).map(name), doors: rows.filter((r) => r.querySelector('[data-plan-open-part], [data-plan-to-part]')).map(name),
+    ticks: rows.filter((r) => r.querySelector('[data-plan-tick]')).map(name), nosec: rows.filter((r) => r.querySelector('[data-plan-nosec]')).map(name), doors: rows.filter((r) => r.querySelector('[data-plan-part]')).map(name),
     switcher: (document.querySelector('[data-plan-switcher] [data-plan-switch-name]')?.textContent || '').trim() || null, where: (document.querySelector('[data-plan-switcher] [data-plan-switch-where]')?.textContent || '').trim(),
     foot: (document.querySelector('[data-plan-count]')?.textContent || '').trim(), hint: document.querySelector('[data-plan-add]')?.getAttribute('placeholder') ?? null, walk: !!document.querySelector('[data-plan-walk]') }; })()`;
 const CHIP = "(() => { const c = document.querySelector('[data-board-kind-chip]'); return c ? { kind: c.getAttribute('data-kind'), word: (c.textContent || '').trim() } : null; })()";

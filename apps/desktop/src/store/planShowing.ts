@@ -4,6 +4,7 @@ import { getOrCreatePlanBoard } from './persistence/planPairing';
 import { cache } from './persistence/core';
 import { withNamedKind } from './boardKind';
 import { PLANS_GATE } from './plansGate';
+import { seriesPlanIds } from './seriesPlan';
 import { getTheme } from './theme';
 
 // THE PLAN SHOWING (step 4 S2; Fable, Dec 7, 7:12 am): which of a Page's Plans the Plan tab draws. The tab, its ticks, its foot count and Feedback's count all read it HERE; so do the acts that add rows.
@@ -21,7 +22,8 @@ export function shownPlanId(pageId: string): string | null {
   const pick = chosen(pageId);
   if (!pick && first && live(first)) return first;   // the usual case: no walk of the store (this runs on every save, law L)
   const plans = getPagePlanIds(pageId);
-  return pick && plans.includes(pick) ? pick : plans[0] ?? null;
+  const series = seriesPlanIds(pageId);   // the Project's (step 4 S5): offered on every Page of it, shown at once where the Page has no Plan of its own
+  return pick && (plans.includes(pick) || series.includes(pick)) ? pick : plans[0] ?? series[0] ?? null;
 }
 
 export function showPlan(pageId: string, boardId: string): void {
@@ -47,6 +49,13 @@ export function newPlanFor(pageId: string, nameOf: (n: number) => string): strin
   const page = getJournalEntry(pageId);
   if (!page || page.pageType === 'board' || isUnborn(pageId)) return null;
   flushNow();
+  // a Page with no first Plan gets one (it may have been showing the Project's): it is the one the export and the Walk read
+  if (!getPagePlanIds(pageId).includes(page.planBoardId ?? '')) {
+    const first = getOrCreatePlanBoard(pageId);
+    if (!first) return null;
+    showPlan(pageId, first.id);
+    return first.id;
+  }
   const board = createJournalPage({ text: nameOf(getPagePlanIds(pageId).length + 1), pageType: 'board', projectId: null, origin: 'loose', boxes: withNamedKind([], 'plan', generateId) });
   addPageLink(pageId, { bEntryId: board.id });
   showPlan(pageId, board.id);

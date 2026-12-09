@@ -1,3 +1,5 @@
+import { namedKindOf } from '../store/boardKind';
+import { rowBooks } from '../store/seriesPlan';
 import type { JournalEntry } from '../types';
 import { getJournalEntry, getProject, isAutoSet } from '../store/persistence';
 import { exportPageFiles, safeFilenameBase, dateStampFallback } from '../store/pageExport';
@@ -171,7 +173,12 @@ export function unattachedPlanRows(entryId: string, shown?: string | null): numb
   if (!page || !board) return 0;
   const hidden = new Set<string>(page.pageSettings?.hiddenPlanCards ?? []);
   const docId = docOfPage(entryId);
-  return planRows(liveBoxes(board.boxes), hidden).filter((r) => !r.isPin && !r.isInk && !partOfRow(board.id, r.boxId, docId)).length;
+  const cards = liveBoxes(board.boxes);
+  const rows = planRows(cards, hidden);
+  // on the Project's series Plan (step 4 S5) only this book's rows are asked for a Section: not the book's own heading, and not the rows every book shares
+  const books = namedKindOf(board) === 'series-plan' ? rowBooks(cards, rows) : null;
+  const asked = (boxId: string): boolean => !books || (!!docId && books.get(boxId) === docId && !cards.find((c) => c.id === boxId)?.planBook);
+  return rows.filter((r) => !r.isPin && !r.isInk && asked(r.boxId) && !partOfRow(board.id, r.boxId, docId)).length;
 }
 
 /** What the view's list is made of, as one string: the Parts, their order, their names. The view re-reads when it changes (a Part moved from the Front menu), never on her words. */

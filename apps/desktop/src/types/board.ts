@@ -146,6 +146,8 @@ export interface Box {
   // A PLAN PRESET'S PROMPT (reorg/backMenu/planPresetOps.ts, Nov 20): the one grey line a preset's heading carries ("What exactly are you and your readers disagreeing about?"). Additive optional inside the board's `boxes` jsonb
   // (zero schema, like `prompt`): guidance, never her text (it is not in `text`, so it is never exported, copied, counted or read by the Tutor as her words); the Plan draws it under the heading until a Part under that heading has words.
   // Not `prompt`: that is a dealt step's question and the Walk and the Open view read it.
+  // STEP 4 S5: on a row of the Project's series Plan, the book (Doc id) it and the rows under it are for (store/seriesPlan.ts). Absent = every book. Additive, inside the boxes jsonb
+  planBook?: string;
   planHint?: string;
   // THE GUIDE WALK (PRESETS-B, Nov 25; Fable's placement, Nick ruled both saved-data questions yes). Two additive optional fields inside the board's `boxes` jsonb (zero schema), both ABSENT on every card that never used them.
   // planSkipped: set only by Skip on an empty step; cleared when the row gains a note, and by "Not skipped" (the key is removed). Never counted, never celebrated.
@@ -210,7 +212,7 @@ export interface Box {
   systemKind?: 'journal' | 'trash' | 'shelf';
   // TWO TRUE KINDS, Board and Book, as two optional additive fields on this board-meta box inside the board's `boxes` jsonb (the systemKind precedent: zero schema, no column, no migration, no server change). NOT named `kind`: Box.kind is the box discriminator ('text' / 'ink' / 'page-pin' / 'connection' / 'board-meta'). boardKind - 'board' | 'book'. Absent = a Board. The Journal's kind is DERIVED from systemKind and never stored on it; no other Book exists yet. homeView - the view the board opens in until the writer has chosen one on this device (the device-local "last shown as", store/boardMode.ts, beats it). Absent = the kind's default: a Board opens in Open, a Book in Flip. A Deck is a Board whose homeView is 'walk'. A value the kind does not have is ignored (store/boardKind.ts homeViewOf). It syncs (the whole boxes blob; last write wins): store/boardKind.ts withHomeView stamps this box's `updatedAt`, so the newer write wins the box-level merge (mergeBoxLists) rather than a tie going to whichever side won the entry. [index §14]
   // STEP 4 S1: the kinds she chooses are further values here (store/boardKind.ts NamedKind). Blank is no value; a value a copy does not know reads as Blank and is kept
-  boardKind?: 'board' | 'book' | 'plan' | 'world' | 'map' | 'storyboard' | 'sources';
+  boardKind?: 'board' | 'book' | 'plan' | 'world' | 'map' | 'storyboard' | 'sources' | 'series-plan';
   homeView?: 'open' | 'storyboard' | 'outline' | 'walk' | 'flip' | 'thumbnails';
   // BM1 S4 — the projection seam's persisted structure. Decks are DATA, modes
   // are PROJECTIONS: one board, three views (OPEN/STORYBOARD/OUTLINE). The

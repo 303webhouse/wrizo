@@ -49,15 +49,16 @@ export function thumbKind(entry: EntryLike): 'board' | 'deck' | 'book' {
 const stampNow = () => ({ updatedAt: new Date().toISOString() });
 
 // THE KINDS SHE CHOOSES (step 4 S1, behind ?plans=1): further values of the same `boardKind`. Blank is no value at all; a value this copy does not know reads as Blank and is kept until she chooses another kind [boardKind §3]
-export type NamedKind = 'plan' | 'world' | 'map' | 'storyboard' | 'sources' | 'blank';
+export type NamedKind = 'plan' | 'world' | 'map' | 'storyboard' | 'sources' | 'blank' | 'series-plan';
 export const NAMED_KINDS: readonly NamedKind[] = ['plan', 'world', 'map', 'storyboard', 'sources', 'blank'];
 export function namedKindOf(entry: EntryLike): NamedKind {
   const v: string | undefined = metaOf(entry)?.boardKind;
-  return v && (NAMED_KINDS as readonly string[]).includes(v) ? (v as NamedKind) : 'blank';
+  // the Project's series Plan (S5) is a kind a Board can be, never one of New Board's six
+  return v && (v === 'series-plan' || (NAMED_KINDS as readonly string[]).includes(v)) ? (v as NamedKind) : 'blank';
 }
 
 /** The view a kind opens in. A kind with none here (World, Sources, Blank) opens the Board as it did. */
-export const KIND_VIEW: Readonly<Partial<Record<NamedKind, BoardView>>> = { plan: 'outline', storyboard: 'storyboard', map: 'open' };
+export const KIND_VIEW: Readonly<Partial<Record<NamedKind, BoardView>>> = { plan: 'outline', storyboard: 'storyboard', map: 'open', 'series-plan': 'outline' };
 
 /** homeViewOf with the kinds on: a home view the Board keeps wins, then the kind's own view, then the Board's default. */
 export function openingViewOf(entry: EntryLike): BoardView {

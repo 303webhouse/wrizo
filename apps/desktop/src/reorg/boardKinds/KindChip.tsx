@@ -5,7 +5,9 @@ import { NAMED_KINDS, type NamedKind } from '../../store/boardKind';
 import { KIND_LINE, KIND_WORD, KindMark } from './kindParts';
 
 // THE KIND CHIP beside a Board's name, and its menu (mockup B10b). A choice goes to the Board that drew it; the menu itself writes nothing.
-export function KindChip({ kind, onPick }: { kind: NamedKind; onPick: (k: NamedKind) => void }) {
+export function KindChip({ kind, onPick, offerSeries = false }: { kind: NamedKind; onPick: (k: NamedKind) => void; offerSeries?: boolean }) {
+  // a Plan Board in a book of a Project can be that Project's series Plan (step 4 S5)
+  const items: readonly NamedKind[] = offerSeries || kind === 'series-plan' ? [...NAMED_KINDS, 'series-plan'] : NAMED_KINDS;
   const { t } = useDeskLexicon();
   const [at, setAt] = useState<{ left: number; top: number } | null>(null);
   const chip = useRef<HTMLButtonElement | null>(null);
@@ -49,7 +51,7 @@ export function KindChip({ kind, onPick }: { kind: NamedKind; onPick: (k: NamedK
       </button>
       {at && createPortal(
         <div ref={menu} className="wz-kind-menu" role="menu" data-board-kind-menu="" style={{ left: at.left, top: at.top }}>
-          {NAMED_KINDS.map((k) => (
+          {items.map((k) => (
             <button key={k} type="button" role="menuitemradio" className="wz-kind-item" data-kind-item={k} aria-checked={k === kind} onClick={() => { close(); onPick(k); }}>
               <KindMark kind={k} size={15} />
               <span>{t(KIND_WORD[k])}</span>
