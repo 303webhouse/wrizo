@@ -1,7 +1,7 @@
 import type { Box, JournalEntry } from '../../types';
 import type { DeskTermId } from '../../store/lexicon/terms';
 import {
-  addPageLink, createBinder, flushNow, generateId, getJournalEntries, getJournalEntry, getOrCreatePlanBoard, getProject, patchJournalEntry, purgeEntry, purgeProject, removePageLink, saveBoardBoxes,
+  addPageLink, createBinder, flushNow, generateId, getDeletedEntries, getJournalEntries, getTrashedCards, getJournalEntry, getOrCreatePlanBoard, getProject, patchJournalEntry, purgeEntry, purgeProject, removePageLink, saveBoardBoxes,
   softDeleteEntry, softDeleteProject,
 } from '../../store/persistence';
 import { liveBoxes } from '../../store/boxTombstones';
@@ -72,17 +72,18 @@ export function makeChapter(sectionId: string, t: (k: DeskTermId) => string): Ch
   return { fromId: sectionId, docId: doc.id, partId: born.id, boardId: board.id, linkId: link?.id ?? null, title, cards: said(board.id) };
 }
 
-/** Still exactly as made: no word, mark or Card of hers anywhere in it, its names and its Plan untouched. */
+/** Still exactly as made: no word, mark or Card of hers anywhere in it, in the Trash either, its names and its Plan untouched. */
 function asMade(made: ChapterMade): boolean {
   const part = getJournalEntry(made.partId);
   const doc = getProject(made.docId);
   if (!part || !doc || doc.title !== made.title) return false;
-  const mine = getJournalEntries().filter((e) => e.projectId === made.docId && e.id !== made.partId && e.id !== made.boardId);
+  const mine = [...getJournalEntries(), ...getDeletedEntries()].filter((e) => e.projectId === made.docId && e.id !== made.partId && e.id !== made.boardId);
   const strokes = (part as { strokes?: unknown[] }).strokes ?? [];
   const settings = (part.pageSettings ?? {}) as { name?: unknown };
   const links = (part.pageLinks ?? []).filter((l) => !l.deletedAt && l.id !== made.linkId);
   return !part.text.trim() && !strokes.length && !liveBoxes(part.boxes).length && !settings.name && !links.length && !(part.tutor?.messages.length) && !mine.length
-    && partsOfDoc(made.docId).length === 1 && said(made.boardId) === made.cards;
+    && partsOfDoc(made.docId).length === 1 && said(made.boardId) === made.cards
+    && !getTrashedCards().some((c) => c.boardId === made.boardId);
 }
 
 /**

@@ -15,11 +15,11 @@ export const askStory = (sectionId: string, from: Element): void => { const r = 
 export const closeStory = (): void => { if (state.box) set({ box: null }); };
 export const storyMade = (made: ChapterMade): void => set({ box: null, made, open: true });
 export const forgetMade = (): void => { if (state.made) set({ made: null, open: false }); };
+export const useStoryBox = (): StoryBox | null => useSyncExternalStore(subscribe, () => state.box);
+export const useStoryMade = (): ChapterMade | null => useSyncExternalStore(subscribe, () => state.made);
 /** True once, for the Page just made: its menu opens on The Plan. */
 export function takeStoryOpen(pageId: string): boolean {
   if (!state.open || state.made?.partId !== pageId) return false;
   state = { ...state, open: false };
   return true;
 }
-export const useStoryBox = (): StoryBox | null => useSyncExternalStore(subscribe, () => state.box);
-export const useStoryMade = (): ChapterMade | null => useSyncExternalStore(subscribe, () => state.made);
