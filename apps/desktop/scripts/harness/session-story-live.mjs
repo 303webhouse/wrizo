@@ -2,6 +2,7 @@
 //
 //   PRESET  "Session Notes" is a Pages preset: picked on an empty Page it makes "Session 1" and the Page's kind is session-notes; with the switch off the row is not offered
 //   TYPE    the Tabletop Campaign's Session Notes Page arrives with that kind; its other Pages have none
+//   SCREEN  on a screenplay Project the preset is not offered
 //   OLD     a copy which does not know the value shows a plain Page and loses nothing: switch off, the value and a value no build knows are both kept through typing, a new Section and a rename
 //   BUTTON  on a Session Notes Section in Draft: an icon that names itself in a pop-up, reached by the pointer, clear of her words
 //   ONLY    no button on another Page, in Free Write, with the switch off, in Arbor or in Flux
@@ -60,8 +61,8 @@ async function openPresets(app) {
 }
 const BUTTON = (id) => `(() => { const b = document.querySelector('[data-story-open=' + ${q(q(id))} + ']'); if (!b) return null; const r = b.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); const ed = document.querySelector('.forward-only-editor'); const e = ed ? ed.getBoundingClientRect() : null; return { words: b.textContent.trim(), label: b.getAttribute('aria-label'), tip: b.getAttribute('data-tip'), seen: !!hit && b.contains(hit), clear: !!e && (r.bottom <= e.top + 1 || r.top >= e.bottom - 1 || r.left >= e.right - 1), x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2), w: Math.round(r.width), h: Math.round(r.height) }; })()`;
 const BOX = "(() => { const b = document.querySelector('[data-story-box]'); if (!b) return null; const t = (s) => b.querySelector(s)?.textContent.trim() ?? null; return { title: t('[data-story-title]'), line: t('[data-story-line]'), note: t('[data-story-note]'), make: t('[data-story-make]'), cancel: t('[data-story-cancel]') }; })()";
-const PLAN = "(() => { const p = document.querySelector('[data-back-plan]'); if (!p) return null; const rows = [...p.querySelectorAll('li[data-plan-row]')]; const chip = p.querySelector('[data-story-from]'); const undo = p.querySelector('[data-story-undo]'); const seen = (e) => { if (!e) return false; const r = e.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!hit && e.contains(hit); }; return { text: rows.map((r) => { const n = r.querySelector('[data-plan-name]'); return n ? (n.value ?? n.textContent) : ''; }), hints: rows.map((r) => r.querySelector('[data-plan-hint]')?.textContent.trim() ?? ''), chip: chip ? chip.textContent.trim() : null, chipFrom: chip ? chip.dataset.storyFrom : null, chipSeen: seen(chip), undoSeen: seen(undo), whole: rows.map((r) => { const n = r.querySelector('[data-plan-name]'); return !!n && n.clientWidth > 0 && n.scrollWidth <= n.clientWidth + 1 && n.scrollHeight <= n.clientHeight + 1; }) }; })()";
-const BOX_LINE = (name) => `A new Page, "${name}", with a Plan of questions drawn from these notes.`;
+const PLAN = "(() => { const p = document.querySelector('[data-back-plan]'); if (!p) return null; const rows = [...p.querySelectorAll('li[data-plan-row]')]; const chip = p.querySelector('[data-story-from]'); const undo = p.querySelector('[data-story-undo]'); const seen = (e) => { if (!e) return false; const r = e.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!hit && e.contains(hit); }; return { text: rows.map((r) => { const n = r.querySelector('[data-plan-name]'); return n ? (n.value ?? n.textContent) : ''; }), hints: rows.map((r) => r.querySelector('[data-plan-hint]')?.textContent.trim() ?? ''), chip: chip ? chip.textContent.trim() : null, chipFrom: chip ? chip.dataset.storyFrom : null, chipSeen: seen(chip), undoSeen: seen(undo), board: p.querySelector('[data-plan-board-name]')?.textContent.trim() ?? null, whole: rows.map((r) => { const n = r.querySelector('[data-plan-name]'); return !!n && n.clientWidth > 0 && n.scrollWidth <= n.clientWidth + 1 && n.scrollHeight <= n.clientHeight + 1; }) }; })()";
+const BOX_LINE = (name) => `A new Page, "${name}", with a Plan of questions to ask these notes.`;
 
 await withHarness(async (app) => {
   await app.emulateDpr(1, 1366, 768);
@@ -86,6 +87,16 @@ await withHarness(async (app) => {
   const offRows = await app.evalJs("(() => ({ rows: document.querySelectorAll('[data-doc-menu] [data-preset-pick]').length, mine: !!document.querySelector('[data-preset-pick=session-notes]') }))()");
   ok('PRESET picked on an empty Page, "Session Notes" makes "Session 1" and the Page\'s kind is session-notes; with the switch off the row is not offered',
     on.every((x) => x.pressed) && !!picked.pressed && set1.kind === 'session-notes' && J(names1) === J(['Session 1']) && off.every((x) => x.pressed) && offRows.rows > 40 && !offRows.mine, { on, picked, kind: set1.kind, names1, off, offRows });
+
+  // ---------------------------------------------------------------- SCREEN (Fable, Dec 9, 2:59 pm: a screenplay whose kind became session-notes would stop being one)
+  await app.evalJs("window.wrizoCreateJournalPage({ id: 'pg-sp', text: '', createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'loose' }); null");
+  const spSet = (await app.evalJs("window.wrizoParts.ensureDoc('pg-sp')")).docId;
+  await app.evalJs(`window.wrizoPatchProject(${q(spSet)}, { kind: 'screenplay' }); window.wrizoFlushNow(); null`);
+  await open(app, '1', 'pg-sp');
+  const spMenu = await openPresets(app);
+  const sp = await app.evalJs("(() => ({ rows: document.querySelectorAll('[data-doc-menu] [data-preset-pick]').length, mine: !!document.querySelector('[data-preset-pick=session-notes]') }))()");
+  const spKind = ((await app.evalJs(STORE)).sets.find((x) => x.id === spSet) || {}).kind;
+  ok('SCREEN on a screenplay Project "Session Notes" is not offered, and the Project stays a screenplay', spMenu.every((x) => x.pressed) && sp.rows > 40 && !sp.mine && spKind === 'screenplay', { spMenu, sp, spKind });
 
   // ---------------------------------------------------------------- TYPE
   await open(app, '1', 'pg-2');
@@ -190,8 +201,8 @@ await withHarness(async (app) => {
 
   // ---------------------------------------------------------------- PLAN
   const view = await app.evalJs(PLAN);
-  ok('PLAN The Plan is open on the new Page: the five rows, each question readable whole, with their grey lines, the chip "From Session 7" and one Undo',
-    !!view && J(view.text) === J(QUESTIONS) && J(view.hints) === J(HINTS) && view.chip === 'From Session 7' && view.chipFrom === sessionId && view.chipSeen && view.undoSeen && view.whole.length === 5 && view.whole.every(Boolean), view);
+  ok('PLAN The Plan is open on the new Page: its Plan named "Chapter 7 · The Bridge at Kell · Questions", the five rows, each question readable whole, with their grey lines, the chip "From Session 7" and one Undo',
+    !!view && J(view.text) === J(QUESTIONS) && J(view.hints) === J(HINTS) && view.chip === 'From Session 7' && view.chipFrom === sessionId && view.board === CHAPTER + ' · Questions' && view.chipSeen && view.undoSeen && view.whole.length === 5 && view.whole.every(Boolean), view);
 
   // ---------------------------------------------------------------- CHIP
   const c = await press(app, '[data-back-plan] [data-story-from]', 1500);
@@ -242,10 +253,11 @@ await withHarness(async (app) => {
   ok('TWICE Make Chapter twice makes two Pages', t1.made.length === 1 && t2.made.length === 1 && t1.made[0].id !== t2.made[0].id && both.length >= 2 && second.made.length === 0, { both: both.length, t1: t1.made.length, t2: t2.made.length, second: second.made.length });
   const last = t2.parts[0] || { id: 'none' };
   const lastPlan = t2.store.entries.find((e) => e.id === last.id)?.planBoardId || 'none';
+  await app.evalJs(`window.wrizoPatchEntry(${q(lastPlan)}, { text: 'My own name for it' }); window.wrizoFlushNow(); null`); await sleep(500);
   const back = await press(app, '[data-back-plan] [data-story-undo]', 1500);
   const ba = await app.evalJs(STORE);
   const inTrash = ba.all.filter((e) => [last.id, lastPlan].includes(e.id) && !e.purgedAt);
-  ok('BACK Undo of a Page still exactly as made leaves nothing of it, in the Trash either, and returns her to the notes',
+  ok('BACK Undo of a Page still as made (its Plan renamed by her) leaves nothing of it, in the Trash either, and returns her to the notes',
     !!back.pressed && last.id !== 'none' && inTrash.length === 0 && !ba.sets.some((p) => p.id === t2.made[0]?.id) && (await app.evalJs('location.hash')).includes(sessionId), { back, inTrash: inTrash.map((e) => [e.id, !!e.deletedAt]) });
 });
 
