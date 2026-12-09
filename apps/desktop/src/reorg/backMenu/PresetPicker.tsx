@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { useDeskLexicon } from '../../store/deskLexicon';
 import type { DeskTermId } from '../../store/lexicon/terms';
@@ -10,14 +10,18 @@ import { presetBar, useMyPresets, type MyPreset } from './myPresets';
 // New Preset and editing are P3; Board and Project presets come after.
 
 export type PickerDoor = 'blank' | 'story' | 'script' | 'paper' | 'work' | 'guide';
-const DOORS: [PickerDoor, DeskTermId][] = [['blank', 'doorBlank'], ['story', 'doorStory'], ['script', 'doorScript'], ['paper', 'doorPaper'], ['work', 'doorWork'], ['guide', 'guideRow']];
+const DOORS: [PickerDoor, DeskTermId, string][] = [
+  ['blank', 'myPresetBlank', 'M2.5 2.5h3M8.5 2.5h3v3M11.5 8.5v3h-3M5.5 11.5h-3v-3M2.5 5.5v-3'],
+  ['story', 'doorStory', 'M3 1.5h5.5L11 4v8.5H3zM5 7h4M5 9.5h3'],
+  ['script', 'doorScript', 'M3 1.5h8v11H3zM5.5 4.5h3M5.5 7h3M5.5 9.5h3'],
+  ['paper', 'doorPaper', 'M3.5 1.5h7v11h-7zM5 4h4M5 6h4M5 8h4M5 10h2'],
+  ['work', 'doorWork', 'M2 4.5h10v8H2zM5 4.5v-2h4v2'],
+  ['guide', 'guideRow', 'M7 1.5a5.5 5.5 0 1 0 0 11a5.5 5.5 0 1 0 0-11zM9.2 4.8L8 8L4.8 9.2L6 6z'],
+];
+const Glyph = ({ d }: { d: string }) => <svg className="wz-pfs-glyph" viewBox="0 0 14 14" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.1"><path d={d} /></svg>;
 const SHOWN_LINES = 7;
 
-const MineGlyph = () => (
-  <svg className="wz-pfs-glyph" viewBox="0 0 14 14" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.1">
-    <path d="M2 1.5h10v11H2zM4.5 4.5h5M4.5 7h5M4.5 9.5h2.5" />
-  </svg>
-);
+const MineGlyph = () => <Glyph d="M2 1.5h10v11H2zM4.5 4.5h5M4.5 7h5M4.5 9.5h2.5" />;
 
 const linesOf = (p: MyPreset): { level: number; length: number; colour?: string }[] =>
   p.rows.length
@@ -84,8 +88,8 @@ export function PresetPicker({ title, action, onUse, onDoor, onClose }: {
         <div className="wz-mine-body">
           {onDoor && (
             <ul className="wz-mine-doors">
-              {DOORS.map(([d, word]) => <li key={d}><button type="button" className="wz-mine-door" data-mine-door={d} onClick={() => onDoor(d)}>{t(word)}</button></li>)}
-              <li className="wz-mine-here" data-mine-here="" aria-current="true"><span>{t('myPresets')}</span><span data-mine-total="">{all.length}</span></li>
+              {DOORS.map(([d, word, path]) => <li key={d}><button type="button" className="wz-mine-door" data-mine-door={d} onClick={() => onDoor(d)}><Glyph d={path} /><span>{t(word)}</span></button></li>)}
+              <li className="wz-mine-here" data-mine-here="" aria-current="true"><MineGlyph /><span>{t('myPresets')}</span><span data-mine-total="">{all.length}</span></li>
             </ul>
           )}
           <div className="wz-mine-main">
@@ -97,7 +101,7 @@ export function PresetPicker({ title, action, onUse, onDoor, onClose }: {
                   <button type="button" className="wz-mine-card" data-mine-card={id} aria-pressed={chosen?.id === id} onClick={() => setPicked(id)}>
                     <span className="wz-mine-map" aria-hidden="true">
                       {linesOf(preset).slice(0, SHOWN_LINES).map((l, i) => (
-                        <span key={i} className="wz-mine-bar" style={{ marginLeft: l.level * 8, width: `${Math.min(92 - l.level * 6, 34 + l.length * 2)}%`, background: presetBar(l.colour) }} />
+                        <span key={i} className="wz-mine-bar" style={{ marginLeft: l.level * 8, width: `${Math.min(92 - l.level * 6, 34 + l.length * 2)}%`, '--bar': presetBar(l.colour) } as CSSProperties} />
                       ))}
                     </span>
                     <span className="wz-mine-name">{preset.name}</span>

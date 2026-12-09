@@ -944,6 +944,7 @@ export const CANONICAL_CHROME = {
   // MY PRESETS (reorg/backMenu/PresetPicker.tsx): the words are mockup A1's. PROPOSED: myPresetFill, myPresetNone, myPresetNoMatch, myPresetFilled, myPresetFilledOne
   myPresets: "My Presets",
   myPresetNewPage: "New Doc",
+  myPresetBlank: "Blank Doc",
   myPresetSearch: "Search presets",
   myPresetMakePage: "Make Doc",
   myPresetFill: "Fill the Plan",
