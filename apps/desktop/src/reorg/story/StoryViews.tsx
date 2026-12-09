@@ -92,7 +92,7 @@ function Box({ box }: { box: StoryBox }) {
   const right = Math.max(12, Math.round(window.innerWidth - box.at.right));
   const top = Math.min(Math.round(box.at.bottom + 8), Math.max(12, window.innerHeight - 230));
   return createPortal(
-    <div ref={root} className="wz-story-box" role="dialog" aria-modal="true" aria-label={t('reorgStoryTitle')} data-story-box="" style={{ right, top }}>
+    <div ref={root} className="wz-story-box" role="dialog" aria-modal="true" aria-label={t('reorgStoryTitle')} data-story-box="" style={{ right, top }} onKeyDown={stop}>
       <h2 className="wz-story-title" data-story-title="">{t('reorgStoryTitle')}</h2>
       <p className="wz-story-line" data-story-line="">{t('reorgStoryLine').replace('{name}', () => name)}</p>
       <p className="wz-story-note" data-story-note="">{t('reorgStoryNote')}</p>
