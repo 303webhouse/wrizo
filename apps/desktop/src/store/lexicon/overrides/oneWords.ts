@@ -366,7 +366,7 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   guideProjWhyMemoir: 'A memoir, with Boards for what happened and for what you remember of it.',
   guideProjWhyScreenplay: 'A feature script, with its beats and its characters on Boards.',
   guideProjWhyTabletop: 'For game masters: a campaign bible, notes for every session, and Boards for your world, people, places and open threads.',
-  reorgStoryLine: 'A new Page, "{name}", with a Plan of questions drawn from these notes.',
+  reorgStoryLine: 'A new Page, "{name}", with a Plan of questions to ask these notes.',
   modeNoticeQuiet: { f: 'Or turn on Minimal in the theme menu.' },
   themesDfStays: { f: 'Stays: your page, your words, the rail and top bar, and one still count line.' },
   themesGroundHint: { f: 'the circuit current under the page' },

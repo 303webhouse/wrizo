@@ -1960,10 +1960,11 @@ guideProjCardTtLoose=Loose Ends From Last Time
 # Session to Story (VISUAL-B, build step 3 slice S3, Dec 9): the brief's box, questions and grey lines
 reorgStoryOpen=Session to Story
 reorgStoryTitle=Make a chapter from this session
-reorgStoryLine=A new Page, "{name}", with a Plan of questions drawn from these notes.
+reorgStoryLine=A new Page, "{name}", with a Plan of questions to ask these notes.
 reorgStoryNote=Moves nothing. Writes nothing for you. Your notes stay here.
 reorgStoryMake=Make Chapter
 reorgStoryChapter=Chapter
+reorgStoryBoardName={name} · Questions
 reorgStoryFrom=From {name}
 reorgStoryMade=Chapter made from your session.
 reorgStoryQ1=Whose eyes is this chapter in?

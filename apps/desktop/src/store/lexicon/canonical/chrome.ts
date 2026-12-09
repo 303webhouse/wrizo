@@ -1820,10 +1820,11 @@ export const CANONICAL_CHROME = {
   // SESSION TO STORY (build step 3, slice S3; Nick, Dec 9; the box, questions and grey lines are the brief's; the Undo line is PROPOSED)
   reorgStoryOpen: 'Session to Story',
   reorgStoryTitle: 'Make a chapter from this session',
-  reorgStoryLine: 'A new Page, "{name}", with a Plan of questions drawn from these notes.',
+  reorgStoryLine: 'A new Page, "{name}", with a Plan of questions to ask these notes.',
   reorgStoryNote: 'Moves nothing. Writes nothing for you. Your notes stay here.',
   reorgStoryMake: 'Make Chapter',
   reorgStoryChapter: 'Chapter',
+  reorgStoryBoardName: '{name} · Questions',
   reorgStoryFrom: 'From {name}',
   reorgStoryMade: 'Chapter made from your session.',
   reorgStoryQ1: 'Whose eyes is this chapter in?',

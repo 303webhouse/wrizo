@@ -1,7 +1,7 @@
 import type { Box, JournalEntry } from '../../types';
 import type { DeskTermId } from '../../store/lexicon/terms';
 import {
-  addPageLink, createBinder, flushNow, generateId, getJournalEntries, getJournalEntry, getOrCreatePlanBoard, getProject, purgeEntry, purgeProject, removePageLink, saveBoardBoxes,
+  addPageLink, createBinder, flushNow, generateId, getJournalEntries, getJournalEntry, getOrCreatePlanBoard, getProject, patchJournalEntry, purgeEntry, purgeProject, removePageLink, saveBoardBoxes,
   softDeleteEntry, softDeleteProject,
 } from '../../store/persistence';
 import { liveBoxes } from '../../store/boxTombstones';
@@ -57,6 +57,8 @@ export function makeChapter(sectionId: string, t: (k: DeskTermId) => string): Ch
   const born = birth(mintUnbornId(), readDescriptor(unbornHref({ binderId: doc.id }).split('?')[1] ?? ''), { text: '' });
   const board = getOrCreatePlanBoard(born.id);
   if (!board) return null;
+  // the Plan's Board is named for its chapter (Fable, Dec 9). Her renaming it later is not a word in the chapter: asMade does not read the name
+  patchJournalEntry(board.id, t('reorgStoryBoardName').replace('{name}', () => title), {});
   let boxes: Box[] = liveBoxes(board.boxes);
   for (const [question, hint] of STORY_ROWS) {
     let id = '';
