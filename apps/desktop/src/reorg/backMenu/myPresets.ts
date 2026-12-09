@@ -82,7 +82,7 @@ export function shapeFromPage(pageId: string): (PresetShape & { words: number })
     words += part ? part.words : wordCount(entry.text ?? '');
     const own = part ? (part.named ? part.name : '') : cleanName(entry.pageSettings?.name ?? '');
     const shown = standIn(entry);
-    openings.push({ id, own, shown, line: entry.pageType === 'script' ? shown : cleanName(firstPlainLine(entry.text ?? '')) });
+    openings.push({ id, own, shown, line: entry.pageType === 'script' ? shown : cleanName(firstPlainLine(entry.text ?? '') ?? '') });
     const colour = part ? part.color ?? part.hex ?? undefined : entry.pageSettings?.color;
     const form: SectionForm | undefined = entry.pageType === 'script' ? 'script' : entry.pageSettings?.template ?? undefined;
     return { ...(own ? { name: own } : {}), level: part ? part.level : 0, ...(colour ? { colour } : {}), ...(form ? { form } : {}) };
