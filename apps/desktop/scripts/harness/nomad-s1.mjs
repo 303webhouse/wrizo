@@ -283,6 +283,10 @@ const crosses = (svg) => {
   ok('D4 each room draws its own: the dunes by day only, the galaxy by night only', has(`${SCOPE} .nomad-dunes`, /display\s*:\s*none/) && has(`${DAY_SEL} .nomad-dunes`, /display\s*:\s*inline/) && has(`${DAY_SEL} .nomad-galaxy`, /display\s*:\s*none/));
   ok('D5 the land is still, on a layer of its own: no animation or transition on it', css !== null && quiet(css) && has(`${SCOPE} #nomad-room svg.nomad-land`, /will-change\s*:\s*transform/));
   ok('D6 the mount lays the land in the room, under the ember', !!read('nomad/mount.tsx') && /class="nomad-horizon"><\/div>'\s*\+\s*landSvg\(horizonHeight\('day'\), horizonHeight\('night'\)\)\s*\+\s*'<div class="nomad-ember">/.test(read('nomad/mount.tsx')));
+  // the room's layer stays in the document when she leaves Nomad, where no rule of its sheet applies: a picture with no size of its own shows nothing there
+  const unsized = (svg) => /^<svg class="nomad-land" width="0" height="0" /.test(svg);
+  ok('D8 away from Nomad the land is nothing: it carries no size of its own', unsized(a));
+  ok('MUT17 a land with its own size turns D8 red', !unsized(a.replace(' width="0" height="0"', '')));
   // the labels hold 4.5:1 and the mark 3:1 where a dune line or the galaxy's brightest middle lies behind them; the dust is fainter than any door (.62)
   const num = (sel, prop) => { for (const r of rules) if (!r.at && splitList(r.sel).includes(sel)) { const m = new RegExp(`(?:^|;)\\s*${prop}\\s*:\\s*([\\d.]+)`).exec(r.body); if (m) return Number(m[1]); } return NaN; };
   const duneA = num(`${SCOPE} .nomad-dunes path`, 'stroke-opacity'), glowA = num(`${SCOPE} .nomad-galaxy-mid`, 'stop-opacity'), dustA = num(`${SCOPE} .nomad-dust`, 'stroke-opacity');
