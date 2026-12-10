@@ -62,7 +62,7 @@ const seed = () => {
   );
 };
 const box = (b, id) => m.cache.journalEntries.find((e) => e.id === b).boxes.find((x) => x.id === id);
-const words = () => Object.fromEntries(m.cache.journalEntries.flatMap((e) => (e.boxes ? e.boxes.filter((x) => x.kind === 'text').map((x) => [x.id, x.text]) : [[e.id, e.text]])));
+const words = () => Object.fromEntries(m.cache.journalEntries.flatMap((e) => (e.boxes ? e.boxes.filter((x) => x.kind === 'text').map((x) => [x.id, x.text]) : [[e.id, e.text]])).sort(([a], [b]) => a.localeCompare(b)));
 
 // O1, O6
 seed();
