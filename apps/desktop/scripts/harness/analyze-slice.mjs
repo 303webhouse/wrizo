@@ -7,6 +7,7 @@
 //   S1  Structure's four counts are the Project's own
 //   S2  its two questions, as F19 words them
 //   S3  "go to" names the first bare row, the first stray Section, and Open Plan
+//   S4  go to stays on one line, nothing is under the fold at 1366 x 768, and the card is clear of the panel's own dock button
 //   L1  another level has its name and Your Question and nothing of ours
 //   L2  Next Level walks and ticks the level left
 //   A1  AI on: Ask lays her words in Feedback's composer, unsent; nothing is sent
@@ -58,7 +59,7 @@ await withHarness(async (app) => {
     const names = ['Low Water', 'The Crossing', 'What the Warden Said'], texts = ['one two three four five', 'six seven eight', ''];
     const parts = names.map((n, i) => { const id = P.newPart(doc); W.wrizoPatchEntry(id, { text: texts[i] }); P.renamePart(id, n); return id; });
     const row = (id, text, seq) => ({ id, kind: 'text', x: 0.05, y: 0.05 + seq * 0.12, w: 0.3, h: 0.1, z: seq + 1, text, seq });
-    W.wrizoCreateJournalPage({ id: 'an-plan', text: 'The Plan', createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'loose', pageType: 'board', boxes: [row('r1', 'Opening', 0), row('r2', 'The Stone Road', 1), row('r3', 'Act Two', 2), row('r4', 'The Warden', 3)] });
+    W.wrizoCreateJournalPage({ id: 'an-plan', text: 'The Plan', createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'loose', pageType: 'board', boxes: [row('r1', 'Opening', 0), row('r2', 'The Stone Road', 1), row('r3', 'Act Two, where the bargain is struck at last', 2), row('r4', 'The Warden', 3)] });
     W.wrizoPairing.pair('an-plan', parts[0]);
     W.wrizoAddPageLink('an-plan', { aBoxId: 'r1', bEntryId: parts[0] });
     W.wrizoAddPageLink('an-plan', { aBoxId: 'r2', bEntryId: parts[1] });
@@ -124,7 +125,12 @@ await withHarness(async (app) => {
   const s = await app.evalJs(DRAWER);
   ok('S1: the four counts are the Project\'s own', !!s && s.head === 'Structure · Plan against Sections' && J(s.counts) === J([['rows', '4', 'rows in the Plan showing'], ['parts', '3', 'Sections, 2 with words'], ['bare', '2', 'Plan rows with no Section'], ['stray', '1', 'Section with no Plan row']]), J(s));
   ok('S2: the two questions', !!s && s.qhead === "Wrizo's questions" && J(s.questions) === J(['Two rows in the Plan have no Section yet. Which of them does the book need next?', 'One Section is on no Plan row. Does the Plan need it, or does the book?']), J(s));
-  ok('S3: go to the first bare row, the first stray Section, or the Plan', !!s && J(s.go) === J(['Act Two', 'What the Warden Said', 'Open Plan']), J(s));
+  ok('S3: go to the first bare row, the first stray Section, or the Plan', !!s && J(s.go) === J(['Act Two, where the bargain is struck at last', 'What the Warden Said', 'Open Plan']), J(s));
+
+  const fit = await app.evalJs(`(() => { const d = document.querySelector('[data-analyze]'); const sc = d.querySelector('.wz-an-scroll'); const tops = [...d.querySelectorAll('[data-an-go]')].map((b) => Math.round(b.getBoundingClientRect().top));
+    const dock = document.querySelector('.wz-tutor-dock-btn')?.getBoundingClientRect(); const c = document.querySelector('[data-analyze-card]').getBoundingClientRect();
+    return { tops, below: sc.scrollHeight - sc.clientHeight, dock: !!dock, over: !!dock && dock.left < c.right && dock.right > c.left && dock.top < c.bottom && dock.bottom > c.top }; })()`);
+  ok('S4: go to is one line, nothing under the fold, the card clear of the dock button', new Set(fit.tops).size === 1 && fit.below <= 0 && fit.dock && !fit.over, J(fit));
 
   await type('Does the middle sag?');
   await press('[data-an-send]', 600);
