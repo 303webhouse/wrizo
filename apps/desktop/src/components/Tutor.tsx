@@ -44,9 +44,8 @@ import { RecentlySaved } from './tutor/RecentlySaved';
 import { clearTalk, exchangeIds, exchangeText, holdTalk, isKept, routeMessage, setVisitCursor, subscribeTalk, talkVersion, threadOf, visitCursor } from '../store/tutorTalk';
 import type { TutorMessage } from '../types';
 import { FeedbackLenses, WorkshopCounts } from '../reorg/backMenu/LensPanel';
-import { AnalyzeProject, useAnalyzeKept } from '../reorg/backMenu/AnalyzeProject';
+import { AnalyzeProject, analyzeOn, useAnalyzeKept } from '../reorg/backMenu/AnalyzeProject';
 import { docOfPage } from '../reorg/backMenu/planPart';
-import { PLANS_GATE } from '../store/plansGate';
 import { SplitHost } from '../reorg/split/SplitHost';
 import { chromeK } from '../reorg/chromeScale';
 import { SprintFeedback } from '../reorg/backMenu/SprintFeedback';
@@ -215,8 +214,8 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
   const exportTab = back && publishing && !foldExport;
   // with No AI on, the tab stays only where Before you publish is folded into it (Arbor and Flux); anywhere else it is gone and the drawer rests on Sources
   const hasKept = (getJournalEntry(entry.id)?.tutor?.messages ?? entry.tutor?.messages ?? []).some(isKept);   // kept feedback stays readable and deletable with No AI on
-  // ANALYZE MY PROJECT (build step 5; behind ?plans=1, Machina, a Project's document): it calls no AI, so the tab stays for it with No AI on
-  const analyzeHere = PLANS_GATE && tutorTheme === 'machina' && lensFrame && !!docOfPage(entry.id);
+  // ANALYZE MY PROJECT (build step 5; behind ?plans=1, Machina, a Project's document): it calls no AI, so the tab stays for it with No AI on. lensFrame is the Back menu, asked of the theme table above
+  const analyzeHere = analyzeOn(tutorTheme) && lensFrame && !!docOfPage(entry.id);
   const [analyzeKept, keepAnalyze] = useAnalyzeKept(entry.id);
   const noTutorTab = noAiHere && !hasKept && !(back && foldExport && publishing) && !inWorkshop && !analyzeHere;   // in Workshop the tab holds the counts, which use no AI
   const rightTab: RightTab | 'plan' | 'export' = promptsOnly ? 'tutor' : exportOn && exportTab ? 'export' : planOn ? 'plan' : noTutorTab && tabState === 'tutor' ? 'links' : tabState;
