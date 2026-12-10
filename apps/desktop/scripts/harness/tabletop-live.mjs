@@ -4,7 +4,7 @@
 //   ARRIVE Start makes one Project "Tabletop Campaign": four Pages in order (Campaign Bible, Session Notes, House Rules, Player Handout), each with the Sections the brief names; five Boards in order (World, People, Places,
 //          Threads, Session Prep); World and People dealt from their decks, Places empty, Threads' three and Session Prep's four starter Cards; Threads is the Campaign Bible's Plan Board; the others are linked to the Bible; she
 //          lands on the Campaign Bible
-//   PLAIN  nothing about the type is saved: the Drawer holds only what every Drawer holds, and no Page's set has a kind
+//   PLAIN  nothing about the type is saved: the Drawer holds only what every Drawer holds, and only the Session Notes Page's set has a kind
 //   AGAIN  the switch turned off again (?plans=0): the Game answer is gone
 // Every press is a trusted pointer event on a control shown to be reached first (no scripted click). Seeding goes through the app's seams.
 // Run (the Actions harness):  node apps/desktop/scripts/harness/tabletop-live.mjs
@@ -116,8 +116,11 @@ await withHarness(async (app) => {
     { plan: bibleWithPlan && bibleWithPlan.planBoardId, threads: threads && threads.id, links: bible && links(bible), hash });
   const plainKeys = tt ? Object.keys(tt.d).sort().join(',') : '';
   const ALLOWED = ['createdAt', 'id', 'name', 'order', 'updatedAt'];
-  ok('PLAIN nothing about the type is saved: the Drawer holds only what every Drawer holds, and none of the four Pages\' sets has a kind',
-    !!tt && Object.keys(tt.d).every((k) => ALLOWED.includes(k)) && tt.sets.length === 4 && tt.sets.every((p) => p.kind === undefined), { keys: tt && Object.keys(tt.d).sort(), kinds: tt && tt.sets.map((p) => p.kind) });
+  // PARKED (VISUAL-B, Dec 9, build step 3 S2; Nick said yes to the kind: the Session Notes Page now carries it, so that Session to Story can know the Page). The original, verbatim:
+  //>ok('PLAIN nothing about the type is saved: the Drawer holds only what every Drawer holds, and none of the four Pages\' sets has a kind',
+  //>!!tt && Object.keys(tt.d).every((k) => ALLOWED.includes(k)) && tt.sets.length === 4 && tt.sets.every((p) => p.kind === undefined), { keys: tt && Object.keys(tt.d).sort(), kinds: tt && tt.sets.map((p) => p.kind) });
+  ok('PLAIN nothing about the type is saved: the Drawer holds only what every Drawer holds, and of the four Pages\' sets only Session Notes has a kind (session-notes)',
+    !!tt && Object.keys(tt.d).every((k) => ALLOWED.includes(k)) && tt.sets.length === 4 && tt.sets.every((p) => p.kind === (p.title === 'Session Notes' ? 'session-notes' : undefined)), { keys: tt && Object.keys(tt.d).sort(), kinds: tt && tt.sets.map((p) => [p.title, p.kind ?? null]) });
 
   // ---------------------------------------------------------------- AGAIN: the switch turned off
   await open(app, '0');
