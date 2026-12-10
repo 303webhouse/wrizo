@@ -3,7 +3,10 @@ import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
 import { NOTES_GATE } from '../../store/notesGate';
 import { useTheme } from '../../store/theme';
-import { flushNow, getJournalEntry, saveBoardBoxes, subscribe } from '../../store/persistence';
+import { flushNow, getJournalEntry, getProject, saveBoardBoxes, subscribe } from '../../store/persistence';
+import { DeskFrame, useDeskFrameViewport } from '../../components/DeskFrame';
+import { useCascade } from '../../components/Cascade';
+import { TopRail } from '../TopRail';
 import { registerFlush } from '../../store/flushRegistry';
 import { liveBoxes } from '../../store/boxTombstones';
 import { withCardText } from '../../store/textMarks';
@@ -16,7 +19,7 @@ import { listOf, projectOfEntry } from '../railData';
 import { addTag, boardPlaces, canMove, copyCards, moveCards, pagePlaces, placeOnPage, planPlaces, planRows, removeTag, viewCards, type CardAt, type Done, type Place, type ViewCard } from '../../store/tagActs';
 import { BoardTextBox } from '../../components/board/BoardBoxes';
 import { BoardCardPopup } from '../../components/board/BoardCardPopup';
-import type { Box } from '../../types';
+import type { Box, JournalEntry } from '../../types';
 
 // ONE TAG'S CARDS, AS A VIEW (T4; the notes brief of Dec 9, drawing N5; Fable, 4:53 pm: Grid only for now). Every Card that says the tag, from every Board, drawn as a Card and naming its Board. Looking
 // moves and copies nothing. A press selects; the bar's acts are the app's own (store/tagActs.ts); a double press opens the Card's editor. Reached from Search's Tags tab, and Back returns to where she was,
@@ -45,7 +48,28 @@ export function TagView() {
   return <View key={tagKey(asked)} asked={asked} />;
 }
 
+const nothing = (): void => {};
+
+/** A Board's own frame (BoardEditor's: the top bar, the rail and its pop-outs) round the view. No Tools sliver and no Tutor panel: both act on one Board. */
+function Framed({ entry, viewKey, name, count, back, onEscape, children }: { entry: JournalEntry; viewKey: string; name: string; count: string; back: React.ReactNode; onEscape: (e: React.KeyboardEvent) => void; children: React.ReactNode }) {
+  const navigate = useNavigate();
+  const project = (entry.projectId ? getProject(entry.projectId) : null) ?? null;
+  const cascade = useCascade({ subject: { kind: 'page', entry, homeLabel: '', memberships: [], onOpenPortToBoard: nothing, onOpenPin: nothing }, project, navigate });
+  return (
+    <div className="desk-frame-host wz-tagview-host" data-tag-view={viewKey} onKeyDown={onEscape}>
+      <div className="chrome-fade chrome-top sprint-nav" style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 12 }} data-reorg-top-row="true">
+        <TopRail kind="view" entry={entry} boardName={<span className="crumb-here">{name}</span>} boardAfter={<span data-view-count>{count}</span>} views={back} />
+      </div>
+      <div style={{ height: 16 }} />
+      <DeskFrame pageKind="board" strip={cascade.strip} cascadeLayers={cascade.layers}>
+        <div className="wz-tagview is-framed">{children}</div>
+      </DeskFrame>
+    </div>
+  );
+}
+
 function View({ asked }: { asked: string }) {
+  const framed = useDeskFrameViewport();
   const { t } = useDeskLexicon();
   const navigate = useNavigate();
   const from = (useLocation().state as { fromId?: string } | null)?.fromId;
@@ -139,18 +163,25 @@ function View({ asked }: { asked: string }) {
   ];
   const listed = places();
 
-  return (
-    <div className="wz-tagview" data-tag-view={key} onKeyDown={(e) => { if (e.key === 'Escape' && !editing) { e.preventDefault(); if (choosing) setChoosing(null); else clear(); } }}>
+  const onEscape = (e: React.KeyboardEvent) => { if (e.key === 'Escape' && !editing) { e.preventDefault(); if (choosing) setChoosing(null); else clear(); } };
+  const backChip = <button type="button" className="wz-tagview-back" data-view-back onClick={back}>{came ? fill(t('reorgSearchBack'), { where: named(came.text) }) : t('reorgSearchClose')}</button>;
+  // the rail speaks for the Page she came from; opened by its address or after a reload, for the Board of the first Card
+  const stands = framed ? came ?? (all[0] ? getJournalEntry(all[0].boardId) : null) : null;
+  const head = (
       <div className="wz-tagview-head">
-        <button type="button" className="wz-tagview-back" data-view-back onClick={back}>{came ? fill(t('reorgSearchBack'), { where: named(came.text) }) : t('reorgSearchClose')}</button>
-        <h1 className="wz-tagview-tag">{name}</h1>
-        <span className="wz-tagview-count" data-view-count>{countLine}</span>
+        {!stands && backChip}
+        {!stands && <h1 className="wz-tagview-tag">{name}</h1>}
+        {!stands && <span className="wz-tagview-count" data-view-count>{countLine}</span>}
         <select className="wz-tagview-reach" data-view-reach aria-label={t('reorgSearchReachLabel')} value={reach} onChange={(e) => { clear(); setReach(e.target.value as 'all' | 'project'); }}>
           <option value="all">{t('reorgSearchReachAll')}</option>
           <option value="project" disabled={project == null}>{t('reorgSearchReachProject')}</option>
         </select>
         <button type="button" className="wz-tagview-group-by" data-view-group-by aria-pressed={grouped} onClick={() => setGrouped(!grouped)}>{t('reorgViewGroupBy')}</button>
       </div>
+  );
+  const body = (
+    <>
+      {head}
       {cards.length === 0 && <div className="wz-tagview-none">{t('reorgViewNone')}</div>}
       {groups
         ? groups.map((g) => (
@@ -197,8 +228,11 @@ function View({ asked }: { asked: string }) {
         )}
       </div>
       {editing && <Editor at={editing} onClose={() => { setEditing(null); setTick((n) => n + 1); }} />}
-    </div>
+    </>
   );
+  return stands
+    ? <Framed entry={stands} viewKey={key} name={name} count={countLine} back={backChip} onEscape={onEscape}>{body}</Framed>
+    : <div className="wz-tagview" data-tag-view={key} onKeyDown={onEscape}>{body}</div>;
 }
 
 /** The Card's own editor, as on its Board: her words are saved there, a moment after she stops and when it closes. */
