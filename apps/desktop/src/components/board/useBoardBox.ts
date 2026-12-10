@@ -29,8 +29,9 @@ function namesRight(): number {
   }));
 }
 
-export function useBoardBox({ wrapRef }: {
-  wrapRef: MutableRefObject<HTMLDivElement | null>;
+// areaRef is the Board's area, which stands in every view. The Open view's canvas does not: a Board shown another way first was never placed, and picking Open left the Front's grip under the rail (Dec 9).
+export function useBoardBox({ areaRef }: {
+  areaRef: MutableRefObject<HTMLDivElement | null>;
 }) {
   // drawers never cover a board's cards: the board area narrows to the room beside the open drawers while the canvas keeps its natural width (the board scrolls); the CSS reads --board-l / --board-r [BoardEditor §28]
   const hands = useStandingHands();
@@ -38,7 +39,7 @@ export function useBoardBox({ wrapRef }: {
   const railNames = useRailNames();
   const [boardBox, setBoardBox] = useState<{ l: number; w: number; r: number; natural: number } | null>(null);
   useLayoutEffect(() => {
-    const stage = wrapRef.current?.closest('.desk-frame-stage') as HTMLElement | null;
+    const stage = areaRef.current?.closest('.desk-frame-stage') as HTMLElement | null;
     if (!stage) { setBoardBox(null); return; }
     const apply = () => {
       const s = stage.getBoundingClientRect();
