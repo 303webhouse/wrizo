@@ -109,7 +109,9 @@ await withHarness(async (app) => {
     await press(app, '.desk-frame-host .wz-tutor-grip');
     await sleep(700);
     const back = await app.evalJs(words('.desk-frame-host .wz-drawer-tabs [role="tab"][id$="-tab-plan"], .desk-frame-host .wz-drawer-tabs [role="tab"][id$="-tab-links"], .desk-frame-host .wz-drawer-tabs [role="tab"][id$="-tab-tutor"]'));
-    ok(`BACK [${name}]: the Back menu's tabs read The Plan · Sources · Feedback`, same(back, ['The Plan', 'Sources', 'Feedback']), { back });
+    // SUPERSEDED (Dec 9, Nick at 4:28 pm: the tab reads "Plan"): as it stood, verbatim:
+    // ok(`BACK [${name}]: the Back menu's tabs read The Plan · Sources · Feedback`, same(back, ['The Plan', 'Sources', 'Feedback']), { back });
+    ok(`BACK [${name}]: the Back menu's tabs read Plan · Sources · Feedback`, same(back, ['Plan', 'Sources', 'Feedback']), { back });
     await press(app, '.desk-frame-host .wz-tutor-grip');
     await sleep(700);
 

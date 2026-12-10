@@ -190,15 +190,21 @@ try {
     const inFlux = await docSays('flux');
     // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the original, verbatim:
     // ok("DESKWORDS in Flux: Spine, Inputs, No Track yet", inFlux === 'Spine · Inputs · No Track yet', inFlux);
-    ok("DESKWORDS in Flux: The Plan, Sources, No Section yet", inFlux === 'The Plan · Sources · No Section yet', inFlux);
+    // SUPERSEDED (Dec 9, Nick at 4:28 pm: the tab reads "Plan"): as it stood, verbatim:
+    // ok("DESKWORDS in Flux: The Plan, Sources, No Section yet", inFlux === 'The Plan · Sources · No Section yet', inFlux);
+    ok("DESKWORDS in Flux: Plan, Sources, No Section yet", inFlux === 'Plan · Sources · No Section yet', inFlux);
     const inMachina = await docSays('machina');
     // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the original, verbatim:
     // ok('DESKWORDS in Machina: Plan, Assets, No Part yet', inMachina === 'Plan · Assets · No Part yet', inMachina);
-    ok('DESKWORDS in Machina: The Plan, Sources, No Section yet', inMachina === 'The Plan · Sources · No Section yet', inMachina);
+    // SUPERSEDED (Dec 9, Nick at 4:28 pm: the tab reads "Plan"): as it stood, verbatim:
+    // ok('DESKWORDS in Machina: The Plan, Sources, No Section yet', inMachina === 'The Plan · Sources · No Section yet', inMachina);
+    ok('DESKWORDS in Machina: Plan, Sources, No Section yet', inMachina === 'Plan · Sources · No Section yet', inMachina);
     const inArbor = await docSays('plateau');
     // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the original, verbatim:
     // ok('DESKWORDS in Arbor: Plan, Grafts, No Section yet', inArbor === 'Plan · Grafts · No Section yet', inArbor);
-    ok('DESKWORDS in Arbor: The Plan, Sources, No Section yet', inArbor === 'The Plan · Sources · No Section yet', inArbor);
+    // SUPERSEDED (Dec 9, Nick at 4:28 pm: the tab reads "Plan"): as it stood, verbatim:
+    // ok('DESKWORDS in Arbor: The Plan, Sources, No Section yet', inArbor === 'The Plan · Sources · No Section yet', inArbor);
+    ok('DESKWORDS in Arbor: Plan, Sources, No Section yet', inArbor === 'Plan · Sources · No Section yet', inArbor);
 
     // SUPERSEDED (Fable, Dec 1, 8:55 pm: the Arbor and Flux dress; Nick, Dec 3: the phone follows her desk's theme). Until now the LOOK checks below ran with Arbor chosen (the last DESKWORDS step) and expected
     // Machina's colours there ("Machina's dress, for every theme"). Arbor and Flux have their own now (DRESS, below), so the same checks, unchanged, run with Machina chosen.

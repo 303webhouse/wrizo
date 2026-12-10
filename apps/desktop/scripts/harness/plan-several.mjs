@@ -189,8 +189,11 @@ await withHarness(async (app) => {
   await press('.reorg-top .desk-mode-tab[data-mode-key="publish"]', 1200);
   await planTab();
   const e1 = await app.evalJs("(() => { const l = document.querySelector('[data-plan-include]'); return l ? { line: (l.textContent || '').trim(), off: !!l.querySelector('input')?.disabled } : null; })()");
-  ok('E1: the export\'s line names the first Plan while another is showing; the Walk is offered on the first Plan only, on one line with Presets',
-    w1.switcher === 'Three Acts' && w1.walkAt === 'presets' && w1.seen && w2.switcher === 'Plan 2' && !w2.walk && e1?.line === 'Include the Plan in what goes out: Three Acts' && e1.off === false, J({ w1, w2, e1 }));
+  // PARKED (POLISH, Dec 10; the NAME is "Plan": the export's tick reads "Include Plan in what goes out", cleared in fe5435ee5; this check arrived with train L67). The former, verbatim:
+  //>ok('E1: the export\'s line names the first Plan while another is showing; the Walk is offered on the first Plan only, on one line with Presets',
+  //>  w1.switcher === 'Three Acts' && w1.walkAt === 'presets' && w1.seen && w2.switcher === 'Plan 2' && !w2.walk && e1?.line === 'Include the Plan in what goes out: Three Acts' && e1.off === false, J({ w1, w2, e1 }));
+  ok('E1 [successor]: the export\'s line names the first Plan while another is showing; the Walk is offered on the first Plan only, on one line with Presets',
+    w1.switcher === 'Three Acts' && w1.walkAt === 'presets' && w1.seen && w2.switcher === 'Plan 2' && !w2.walk && e1?.line === 'Include Plan in what goes out: Three Acts' && e1.off === false, J({ w1, w2, e1 }));
 
   // ---------------------------------------------------------------- SOURCES
   await open(page);
