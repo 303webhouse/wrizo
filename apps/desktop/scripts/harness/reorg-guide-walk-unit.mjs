@@ -285,7 +285,10 @@ function suite(src) {
     return { pass: Object.values(got).every(Boolean), detail: J(got) };
   });
   t('BESIDE', () => {
-    const tag = /<BoardTextBox boxId=\{box\.id\}[\s\S]{0,300}?\/>/.exec(src['reorg/split/SplitBoard.tsx'])?.[0] ?? '';
+    // SUPERSEDED (TRUST, T6: the tag gained onTick and passed 300 characters; its marks are still passed). The original, verbatim:
+    // const tag = /<BoardTextBox boxId=\{box\.id\}[\s\S]{0,300}?\/>/.exec(src['reorg/split/SplitBoard.tsx'])?.[0] ?? '';
+    // [successor] the same tag, read to its end
+    const tag = /<BoardTextBox boxId=\{box\.id\}[\s\S]{0,600}?\/>/.exec(src['reorg/split/SplitBoard.tsx'])?.[0] ?? '';
     return { pass: tag.includes('textMarks={box.textMarks}'), detail: J(tag) };
   });
   t('CHIP', () => {
