@@ -52,6 +52,9 @@ import { ExistingPagePicker } from './ExistingPagePicker';
 import { Sliver, type SliverContent } from './Sliver';
 import { Tutor } from './Tutor';
 import { useActionToast } from './ActionToast';
+import { SaveBoardPreset } from '../reorg/backMenu/SaveBoardPreset';
+import { PresetPicker } from '../reorg/backMenu/PresetPicker';
+import { makeBoardFromPreset } from '../reorg/backMenu/myBoardPresets';
 import { useBoardPictures } from './board/useBoardPictures';
 import { isPictureCard, useTraceOver } from './board/useTraceOver';
 import type { PageFaceSubject } from './PageFace';
@@ -311,6 +314,8 @@ export function BoardEditor({ id }: { id: string }) {
   // race this project has already diagnosed once, generalized) — see
   // decks/engine.ts's own header comment for the full reasoning.
   const [deckWizardOpen, setDeckWizardOpen] = useState(() => !!unborn?.descriptor.deck);
+  const [savePresetOpen, setSavePresetOpen] = useState(false);   // MY PRESETS: this Board's shape into a preset (under ?plans=1)
+  const [myBoardsOpen, setMyBoardsOpen] = useState(false);   // her Board presets, from this Board's Presets
   // W3 - From my pages' picker reads the writer's CURRENT PLACE (the Drawer she is in, or the Journal), so it works on a board that does not exist yet; the cards it deals are grafted once the board's row does
   // (a graft needs the row: an unborn board is born by its first box, in the effect below the autosave).
   const place = usePlace();
@@ -1113,6 +1118,7 @@ export function BoardEditor({ id }: { id: string }) {
         setSelectedId(box.id);
         setPopupBoxId(box.id);
       } },
+      ...(PLANS_GATE && theme === 'machina' && !unborn ? [{ label: t('myPresetSave'), onSelect: () => { setSelectedId(null); setSavePresetOpen(true); } }] : []),
       { label: t('ctxDeleteBoard'), onSelect: () => requestDelete(deleteThisBoard) },
     ];
     openContextMenu(x, y, items);
@@ -1625,8 +1631,14 @@ export function BoardEditor({ id }: { id: string }) {
           }}
         />
       )}
+      {savePresetOpen && <SaveBoardPreset boxes={boxes} onClose={() => setSavePresetOpen(false)} onSaved={(name) => { setSavePresetOpen(false); actionToast.show(t('myPresetSaved').replace('{name}', () => name)); }} />}
+      {myBoardsOpen && <PresetPicker title="myPresets" action="myPresetMakeBoard" boards="only" onClose={() => setMyBoardsOpen(false)} onMakeBoard={(preset) => {
+        // a new Board where this one lives, never into this one; one tap brings her back
+        setMyBoardsOpen(false);
+        travelToEntry(makeBoardFromPreset(preset, project ? { binderId: project.id } : { origin: initialEntry?.origin === 'journal' ? 'journal' : 'loose' }).id);
+      }} />}
       {deckWizardOpen && (
-        <DeckWizard {...(kinds ? KIND_PRESETS[namedKind] : {})} decks={DECKS} visual={reorgFrontOn ? VISUAL_PRESETS : undefined} startDeckId={startDeckId ?? undefined} startAnswers={startAnswers} pagesFor={() => pagesOfPlace(place)} onDeal={onDeckDealt} onLanding={(l) => { landingRef.current = l; }} onClose={() => { landingRef.current = null; setDeckWizardOpen(false); setStartDeckId(null); }} />
+        <DeckWizard {...(PLANS_GATE && theme === 'machina' && !isSystemBoard ? { onMine: () => { setDeckWizardOpen(false); setStartDeckId(null); setMyBoardsOpen(true); } } : {})} {...(kinds ? KIND_PRESETS[namedKind] : {})} decks={DECKS} visual={reorgFrontOn ? VISUAL_PRESETS : undefined} startDeckId={startDeckId ?? undefined} startAnswers={startAnswers} pagesFor={() => pagesOfPlace(place)} onDeal={onDeckDealt} onLanding={(l) => { landingRef.current = l; }} onClose={() => { landingRef.current = null; setDeckWizardOpen(false); setStartDeckId(null); }} />
       )}
     </>
   );

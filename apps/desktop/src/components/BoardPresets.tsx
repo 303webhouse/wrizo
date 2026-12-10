@@ -84,9 +84,11 @@ export interface BoardPresetsProps {
   onClose: () => void;
   /** inside a pop-out rather than a dialog of its own */
   embedded?: boolean;
+  /** her saved Board presets (MY PRESETS): the host opens them */
+  mine?: { count: number; open: () => void };
 }
 
-export function BoardPresets({ door: open, onDoor, decks, visual, onGuide, guideRef, onPick, onClose, embedded, leadRoom }: BoardPresetsProps) {
+export function BoardPresets({ door: open, onDoor, decks, visual, onGuide, guideRef, onPick, onClose, embedded, leadRoom, mine }: BoardPresetsProps) {
   const { t } = useDeskLexicon();
   const theme = useTheme();
   const flux = theme === 'flux';
@@ -262,6 +264,11 @@ export function BoardPresets({ door: open, onDoor, decks, visual, onGuide, guide
           </button>
         ))}
       </div>
+      {mine && (
+        <button type="button" className="wz-doors-more wz-doors-mine wz-bp-mine" data-bp-mine="" onClick={() => { letGo(); mine.open(); }}>
+          <span>{t('myPresets')}</span><span data-mine-count="">{mine.count}</span>
+        </button>
+      )}
       <div className="wz-bp-cards" data-bp-cards={q ? 'found' : open ?? ''} onScroll={letGo}>
         {hits ? (
           <>

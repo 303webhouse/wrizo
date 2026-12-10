@@ -7,6 +7,7 @@ import { useTheme } from '../store/theme';
 import { BoardPresets, type BoardDoor } from './BoardPresets';
 import type { DeckDefinition, DeckAnswers, DeckRoom } from '../decks/types';
 import type { VisualRow } from '../decks/visual';
+import { useMyBoardPresets } from '../reorg/backMenu/myBoardPresets';
 
 // B3 S1 — the deck engine's own UI: ONE generic wizard runtime any deck
 // definition rides (never seven bespoke wizards). Binds the R6 rulings
@@ -46,6 +47,8 @@ export interface DeckWizardProps {
   pagesFor?: () => { id: string; title: string }[];
   // PRESETS-B - a Board's four Visual presets, offered under their own heading after the decks. ABSENT = this door is not a Board's (the new-project door) or the Ink Studio is off.
   visual?: readonly VisualRow[];
+  // MY PRESETS - her saved Board presets, offered in the library. ABSENT = no such door here (the new-project door, and without ?plans=1).
+  onMine?: () => void;
   // step 4 S1 - what this Board's KIND offers first: the door that stands open, and the group first within it. Absent = every door shut, as before.
   firstDoor?: BoardDoor | null;
   leadRoom?: DeckRoom;
@@ -55,7 +58,8 @@ type Step =
   | { kind: 'library' }
   | { kind: 'question'; deck: DeckDefinition; index: number; answers: DeckAnswers; note: string | null };
 
-export function DeckWizard({ decks, onDeal, onClose, onLanding, startDeckId, startAnswers, pagesFor, visual, firstDoor, leadRoom }: DeckWizardProps) {
+export function DeckWizard({ decks, onDeal, onClose, onLanding, startDeckId, startAnswers, pagesFor, visual, firstDoor, leadRoom, onMine }: DeckWizardProps) {
+  const mineCount = useMyBoardPresets().length;
   const { t } = useDeskLexicon();
   const machina = useTheme() === 'machina';
   // W3 - the pages picked so far, in the order picked (the page step of From my pages)
@@ -156,7 +160,7 @@ export function DeckWizard({ decks, onDeal, onClose, onLanding, startDeckId, sta
               <button type="button" className="btn-quiet deck-wizard-close" aria-label={t('deckWizardClose')} onClick={onClose}>×</button>
             </div>
             <div className="deck-wizard-body wz-bp-body">
-              <BoardPresets door={door} onDoor={setDoor} decks={visibleDecks} leadRoom={leadRoom} visual={visual} onPick={chooseDeck} onGuide={pagesFor ? () => setHelpOpen(true) : undefined} guideRef={helpDoorRef} onClose={onClose} />
+              <BoardPresets {...(onMine ? { mine: { count: mineCount, open: onMine } } : {})} door={door} onDoor={setDoor} decks={visibleDecks} leadRoom={leadRoom} visual={visual} onPick={chooseDeck} onGuide={pagesFor ? () => setHelpOpen(true) : undefined} guideRef={helpDoorRef} onClose={onClose} />
             </div>
           </>
         )}
