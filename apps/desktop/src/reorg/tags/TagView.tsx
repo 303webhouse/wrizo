@@ -13,8 +13,8 @@ import { withCardText } from '../../store/textMarks';
 import { cardTypeStyle } from '../../store/fontRoster';
 import { firstLine } from '../../store/entryText';
 import { routeForEntry } from '../../store/routeForEntry';
-import { tagKey, tagsIn } from '../../store/cardTags';
-import { tagName } from '../../store/tagOps';
+import { tagKey } from '../../store/cardTags';
+import { tagList, tagName } from '../../store/tagOps';
 import { listOf, projectOfEntry } from '../railData';
 import { addTag, boardPlaces, canMove, copyCards, moveCards, pagePlaces, placeOnPage, planPlaces, planRows, removeTag, viewCards, type CardAt, type Done, type Place, type ViewCard } from '../../store/tagActs';
 import { BoardTextBox } from '../../components/board/BoardBoxes';
@@ -96,7 +96,7 @@ function View({ asked }: { asked: string }) {
   const here = inProject ? new Set([...inProject.docs.flatMap((d) => d.boards), ...inProject.boards.map((b) => b.board)].map((b) => b.id)) : null;
   const cards = all.filter((c) => !here || here.has(c.boardId));
   const chosen = cards.filter((c) => picked.has(keyOf(c)));
-  const shown = all.flatMap((c) => tagsIn(c.box.text ?? '')).find((x) => x.key === key)?.tag ?? asked;
+  const shown = tagList().find((x) => x.key === key)?.tag ?? asked;   // one spelling everywhere (cardTags.ts herTags)
   const name = `#${shown}`;
   const named = (text: string | undefined): string => ((text ?? '').trim() ? firstLine(text ?? '') : t('reorgUntitled'));
   const boards = new Set(cards.map((c) => c.boardId)).size;
