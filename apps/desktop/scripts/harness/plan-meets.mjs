@@ -21,7 +21,7 @@ const J = (s) => JSON.stringify(s);
 const ENTRIES = "(() => { if (window.wrizoFlushNow) window.wrizoFlushNow(); return JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]'); })()";
 // a Plan Board's own text rows, the Page's hidden list, and every entry's id: what a press may change
 const STATE = (page, board) => `(() => { const all = ${ENTRIES}; const b = all.find((e) => e.id === ${J(board)}); const p = all.find((e) => e.id === ${J(page)});
-  return { cards: (b?.boxes || []).filter((x) => x.kind === 'text' && !x.deletedAt).map((x) => (x.text || '').split('\\n')[0]), hidden: [...(p?.pageSettings?.hiddenPlanCards || [])].sort(), boards: all.filter((e) => e.pageType === 'board' && !e.deletedAt).map((e) => e.id).sort(), planBoardId: p?.planBoardId ?? null }; })()`;
+  return { cards: (b?.boxes || []).filter((x) => x.kind === 'text' && !x.deletedAt && !x.purgedAt).map((x) => (x.text || '').split('\\n')[0]), hidden: [...(p?.pageSettings?.hiddenPlanCards || [])].sort(), boards: all.filter((e) => e.pageType === 'board' && !e.deletedAt).map((e) => e.id).sort(), planBoardId: p?.planBoardId ?? null }; })()`;
 const SHOWN = `(() => ({ rows: [...document.querySelectorAll('[data-back-plan] > .wz-back-plan-list > [data-plan-row]')].map((r) => { const n = r.querySelector('[data-plan-name]'); return (n && 'value' in n ? n.value : n?.textContent || '').trim(); }),
   switcher: (document.querySelector('[data-plan-switcher] [data-plan-switch-name]')?.textContent || '').trim() || null,
   undo: (document.querySelector('[data-back-plan] .wz-graft-undo span')?.textContent || '').trim() || null, box: !!document.querySelector('[data-plan-meets]') }))()`;
