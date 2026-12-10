@@ -15,6 +15,7 @@
 //   F   frames for the read, Machina by day and by night
 //   V12 the Card's words read on the Card, by day and by night
 //   V13 the corner links (Full screen, Sign out) lie over nothing in the view's head
+//   V14 This Project is the app's Project, as Search reads it: another story's Board in the same Project shows too
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
 import fs from 'node:fs';
@@ -88,6 +89,11 @@ try {
     await ev(`(() => {
       const W = window;
       const salt = W.wrizoCreateProject('Salt Crown');
+      const tide = W.wrizoCreateProject('Tidebreak');
+      const fiction = W.wrizoCreateDrawer('Fiction');
+      W.wrizoSetProjectDrawer(salt.id, fiction.id);
+      W.wrizoSetProjectDrawer(tide.id, fiction.id);
+      localStorage.setItem('t4-tide', tide.id);
       const board = (id, text, projectId, boxes) => W.wrizoApplyRemoteBoard({ id, text, pageType: 'board', projectId, source: 'page', origin: projectId ? 'project' : 'loose', createdAt: ${J(AT)}, updatedAt: ${J(AT)}, boxes });
       W.wrizoCreateJournalPage({ id: 'v-page', text: 'Chapter one', createdAt: ${J(AT)}, source: 'page', origin: 'project', projectId: salt.id });
       board('v-one', 'The Drowned Kingdom', salt.id, ${J([card('a1', `${B}#idea at the gate\nand more`, 0.04, 0.05, { textMarks: [{ start: 14, end: 18, b: true }] }), card('a2', 'no tag', 0.36, 0.05)])});
@@ -223,6 +229,13 @@ try {
     await pick('j1');
     const journal = (await view()).bar;
     ok('V11 a Journal Card is not offered Move', journal?.acts.find((a) => a[0] === 'move')?.[2] === true && journal.acts.find((a) => a[0] === 'copy')?.[2] === false, journal?.acts);
+
+    await ev("window.wrizoApplyRemoteBoard({ id: 'v-tide', text: 'Bell Tower', pageType: 'board', projectId: localStorage.getItem('t4-tide'), source: 'page', origin: 'project', createdAt: '2026-04-01T00:00:00.000Z', updatedAt: '2026-04-01T00:00:00.000Z', boxes: [{ id: 't1', kind: 'text', text: 'rung #idea', x: 0.05, y: 0.05, w: 0.22, h: 0.1, z: 0 }] }); window.wrizoFlushNow(); null");
+    await toView();
+    await ev("(() => { const s = document.querySelector('[data-view-reach]'); Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(s, 'project'); s.dispatchEvent(new Event('change', { bubbles: true })); })()");
+    await sleep(600);
+    const wide = (await view()).cards.map((c) => c.id).sort();
+    ok('V14 This Project is the whole Project, as Search reads it', J(wide) === J(['a1', 't1']), wide);
   });
 } catch (e) {
   fails += 1;
