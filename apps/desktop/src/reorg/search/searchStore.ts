@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { getPref, setPref } from '../prefsSaved';
+import { cutSearchWord, getPref, setPref } from '../prefsSaved';
 import { MIN_LETTERS, type Hit, type Reach } from './searchFind';
 import { canUndoReplace, forgetReplaces, replaceHits, undoReplace, type ReplaceSaid } from './replace';
 
@@ -39,7 +39,7 @@ const set = (next: Partial<SearchState>) => { state = { ...state, ...next }; sub
 
 function keepWord(): void {
   const word = state.q.trim();
-  if (word.length >= MIN_LETTERS) setPref('searchWord', { word });
+  if (word.length >= MIN_LETTERS) setPref('searchWord', { word: cutSearchWord(word) });
 }
 
 /** Open the search. ASSETS starts on This Project, where the assets are (the menu falls back to This Doc when she is in no Project); the top rail,

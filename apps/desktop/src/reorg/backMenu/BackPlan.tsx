@@ -32,6 +32,8 @@ import { SaveAsPreset } from './SaveAsPreset';
 import { PresetPicker } from './PresetPicker';
 import { fillPlanFromPreset } from './myPresetMake';
 import { removePreset } from './myPresets';
+import { StoryPlanHead } from '../story/StoryPlanHead';
+import { storySourceOf } from '../story/sessionStory';
 import { makePlanFromSections, sectionsForPlan, undoPlanFromSections } from './planSections';
 import { newPlanFor, planToFill, severalPlansOn, showPlan, shownPlanId, subscribePlans } from '../../store/planShowing';
 import { PlanSwitcher } from './PlanSwitcher';
@@ -90,6 +92,8 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
   const plans = PLANS_GATE && theme === 'machina';
   const navigate = useNavigate();
   const pageId = entry.id;
+  // a chapter made from a session (Session to Story): its rows are whole questions, so each name wraps; everywhere else a name is one line, as before
+  const asks = plans && !!storySourceOf(pageId);
   const snap = useSyncExternalStore(subscribePlans, () => planSnapshot(pageId), () => planSnapshot(pageId));
   const [adding, setAdding] = useState('');
   const [folded, setFolded] = useState<ReadonlySet<string>>(() => new Set());
@@ -271,6 +275,8 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
           <span className="wz-plan-board-note" data-plan-board-note="">{planName ? `${t('graftPlanBoard')} · ${planCards}` : planCards}</span>
         </div>
       )}
+      {/* SESSION TO STORY (?plans=1): the chip that opens the session's notes beside, and the one Undo on a chapter just made */}
+      <StoryPlanHead pageId={pageId} mode={mode} />
       {several && (
         <PlanSwitcher t={t} plans={choices} showing={snap.boardId} onChoose={choosePlan} onNew={newPlan} />
       )}
@@ -297,7 +303,7 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
       ) : rows.length === 0 ? (
         <div className="wz-back-quiet" data-back-plan-empty="">{t('reorgPlanEmpty')}</div>
       ) : (
-        <ol ref={listRef} className="wz-back-plan-list" aria-label={t('reorgBackPlan')}>
+        <ol ref={listRef} className="wz-back-plan-list" aria-label={t('reorgBackPlan')} data-asks={asks ? '' : undefined}>
           {shownRows.map((r) => (
             <li key={r.boxId} className="wz-back-plan-row wz-grip-row" data-plan-row={r.boxId} data-plan-depth={r.depth} data-plan-other={otherBook(r.boxId) ? '' : undefined} style={{ ['--grip-at' as string]: `${r.depth * 14}px` } as CSSProperties} {...drag.marks(r.boxId)} onKeyDown={rowKey(r.boxId)}>
               <button type="button" className="wz-row-grip" data-row-grip="" aria-label={`${t('reorgRowGrip')}: ${r.number}`} title={t('reorgRowGripPlan')} aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown Alt+ArrowRight Alt+ArrowLeft" onPointerDown={drag.start(r.boxId)} />
@@ -308,6 +314,17 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
               )}
               {r.isPin || r.isInk ? (
                 <span className="wz-graft-title wz-back-plan-name" data-plan-name="">{r.isInk ? t('reorgSketch') : (r.title || t('reorgUntitled'))}</span>
+              ) : asks ? (
+                <span className="wz-story-name" key={`${r.boxId}:${r.title}`} data-says={r.title}>
+                  <textarea rows={1} className="wz-back-plan-name wz-back-plan-input" data-plan-name="" defaultValue={r.title}
+                    aria-label={`${t('reorgPlanRename')}: ${r.number}`}
+                    onInput={(e) => { const f = e.currentTarget; if (/[\r\n]/.test(f.value)) f.value = f.value.replace(/[\r\n]+/g, ' '); (f.parentElement as HTMLElement).dataset.says = f.value; }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur(); }
+                      if (e.key === 'Escape') { e.currentTarget.value = r.title; (e.currentTarget.parentElement as HTMLElement).dataset.says = r.title; e.currentTarget.blur(); }
+                    }}
+                    onBlur={(e) => { const v = e.target.value; if (snap.boardId) writeBoxes(renamePlanRow(boxesNow(), r.boxId, v)); }} />
+                </span>
               ) : (
                 <input type="text" className="wz-back-plan-name wz-back-plan-input" data-plan-name="" defaultValue={r.title} key={`${r.boxId}:${r.title}`}
                   aria-label={`${t('reorgPlanRename')}: ${r.number}`}
