@@ -6,7 +6,8 @@
 //   C1  the neutral cast takes its own day tokens
 //
 // Run: node scripts/harness/machina-day-signin.mjs (from apps/desktop; Actions)
-import { withHarness } from '../runtime-verify.mjs';
+process.env.WS_MACHINA2 = 'default';   // the live look: the driver pins ?machina2=0 otherwise, and that Machina has no day room
+const { withHarness } = await import('../runtime-verify.mjs');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const checks = [];
