@@ -57,3 +57,12 @@
 [data-theme='machina'] .wz-pfs-btn:focus-visible{ outline:2px solid var(--text-hi); outline-offset:2px; }
 [data-theme='machina'] .wz-pfs-make{ background:var(--text-hi); color:var(--desk-ground); border-color:var(--text-hi); }
 [data-theme='machina'] .wz-pfs-make:disabled{ opacity:.35; cursor:default; }
+
+/* A PLAN'S GENRE TAG (step 4 S4; mockup B7): under the Plan's label, one tag with its eye and cross. The name is in the room's own ink, so it reads by day as by night; the edge is the brass. */
+[data-theme='machina'] .wz-plan-set{ display:flex; align-items:center; gap:8px; margin:0 0 8px; color:var(--text-low); font-family:var(--font-ui); }
+[data-theme='machina'] .wz-plan-set-tag{ display:inline-flex; align-items:center; min-width:0; border:1px solid var(--brass); color:var(--text-hi); }
+[data-theme='machina'] .wz-plan-set-name{ min-width:0; padding:0 6px 0 8px; font-size:10px; letter-spacing:.12em; text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+[data-theme='machina'] .wz-plan-set-act{ flex:none; width:24px; height:24px; display:inline-flex; align-items:center; justify-content:center; padding:0; background:none; border:0; color:var(--text-mid); cursor:pointer; }
+[data-theme='machina'] .wz-plan-set-act:hover{ color:var(--text-hi); }
+[data-theme='machina'] .wz-plan-set-act:focus-visible{ outline:2px solid var(--text-hi); outline-offset:-2px; }
+[data-theme='machina'] .wz-plan-set-head{ padding:8px 8px 2px; font-family:var(--font-ui); font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--text-low); list-style:none; }

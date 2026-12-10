@@ -2,6 +2,7 @@ import type { DeskTermId } from '../../store/lexicon/terms';
 import { generateId, getJournalEntry, saveBoardBoxes } from '../../store/persistence';
 import { planToFill } from '../../store/planShowing';
 import { liveBoxes } from '../../store/boxTombstones';
+import { withPlanSet } from '../../store/planSet';
 import type { PlanPreset } from './planPresets';
 import { presetBoxes } from './planPresetOps';
 
@@ -11,7 +12,9 @@ import { presetBoxes } from './planPresetOps';
 export function loadPlanPreset(pageId: string, preset: PlanPreset, t: (k: DeskTermId) => string): { leaders: string[] } | null {
   const board = planToFill(pageId);
   if (!board) return null;
-  const made = presetBoxes(liveBoxes(getJournalEntry(board.id)?.boxes ?? board.boxes), preset, t, generateId);
-  saveBoardBoxes(board.id, made.next);
+  const was = liveBoxes(getJournalEntry(board.id)?.boxes ?? board.boxes);
+  const made = presetBoxes(was, preset, t, generateId);
+  // a genre set's rows and its tag go in ONE save, so another device sees both or neither
+  saveBoardBoxes(board.id, preset.set ? withPlanSet(made.next, preset.id, made.next.slice(was.length).map((b) => b.id), generateId) : made.next);
   return { leaders: made.leaders };
 }

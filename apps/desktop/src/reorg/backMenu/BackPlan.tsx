@@ -13,7 +13,9 @@ import { REORG } from '../flag';
 import { ensureDoc } from '../parts';
 import { docOfPage, partOfRow, toPartHref } from './planPart';
 import { openInText } from '../pageStage';
-import type { PlanPreset } from './planPresets';
+import { GENRE_SETS, type PlanPreset } from './planPresets';
+import { PlanSetTag } from './PlanSetTag';
+import { planSetOf } from '../../store/planSet';
 import { PresetsMenu } from './PresetsMenu';
 import { PlanIcon } from './sourceIcons';
 import { openSplit, splitBlocked } from '../split/splitStore';
@@ -195,6 +197,21 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
     if (made && made.leaders.length) setFolded((was) => new Set([...was, ...made.leaders]));
   };
   const toggleFold = (id: string): void => setFolded((was) => { const n = new Set(was); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  // THE GENRE SET (step 4 S4; store/planSet.ts): the tag stands while any of the set's rows is on the Plan. The eye is a look, as folds are (the Plan Board whose set is off the screen), never stored.
+  // Its cross takes each of those rows off as "Remove from Plan" does: no Card is deleted and the settings are not rewritten, so one Undo puts back rows and tag alike.
+  const kept = plans ? planSetOf(snap.cards) : null;
+  const setInfo = kept ? GENRE_SETS.find((s) => s.id === kept.id) : undefined;
+  const setIds = rows.filter((r) => setInfo && kept?.rows.includes(r.boxId)).map((r) => r.boxId);
+  const [awayOn, setAwayOn] = useState<string | null>(null);
+  const away = setIds.length > 0 && awayOn === snap.boardId;
+  const removeSet = (): void => {
+    if (!setInfo) return;
+    const ids = setIds;
+    ids.forEach((id) => hidePlanCard(pageId, id));
+    setAwayOn(null);
+    setSaid(null);
+    setUndo({ line: t('planSetRemoved').replace('{name}', () => t(setInfo.name)), run: () => ids.forEach((id) => unhidePlanCard(pageId, id)) });
+  };
   // rows below a folded row are not drawn (depth is the board's own indent); a folded row keeps its place and its number
   const shownRows = useMemo(() => {
     const out: typeof rows = [];
@@ -274,6 +291,9 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
       {several && (
         <PlanSwitcher t={t} plans={choices} showing={snap.boardId} onChoose={choosePlan} onNew={newPlan} />
       )}
+      {setInfo && setIds.length > 0 && (
+        <PlanSetTag t={t} id={setInfo.id} name={t(setInfo.name)} away={away} onEye={() => setAwayOn(away ? null : snap.boardId)} onRemove={removeSet} />
+      )}
       {publishing && (() => {
         // the export carries the FIRST Plan whichever is showing; with more than one, the line names it
         const outRows = onFirst ? rows.length : planRows(liveBoxes(getJournalEntry(firstId ?? '')?.boxes), hidden).length;
@@ -298,7 +318,7 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
         <div className="wz-back-quiet" data-back-plan-empty="">{t('reorgPlanEmpty')}</div>
       ) : (
         <ol ref={listRef} className="wz-back-plan-list" aria-label={t('reorgBackPlan')} data-asks={asks ? '' : undefined}>
-          {shownRows.map((r) => (
+          {shownRows.filter((r) => !(away && setIds.includes(r.boxId))).map((r) => (
             <li key={r.boxId} className="wz-back-plan-row wz-grip-row" data-plan-row={r.boxId} data-plan-depth={r.depth} data-plan-other={otherBook(r.boxId) ? '' : undefined} style={{ ['--grip-at' as string]: `${r.depth * 14}px` } as CSSProperties} {...drag.marks(r.boxId)} onKeyDown={rowKey(r.boxId)}>
               <button type="button" className="wz-row-grip" data-row-grip="" aria-label={`${t('reorgRowGrip')}: ${r.number}`} title={t('reorgRowGripPlan')} aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown Alt+ArrowRight Alt+ArrowLeft" onPointerDown={drag.start(r.boxId)} />
               <span className="wz-back-plan-num" aria-hidden="true" onPointerDown={drag.start(r.boxId)}>{r.number}</span>
