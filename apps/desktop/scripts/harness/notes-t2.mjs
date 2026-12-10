@@ -159,8 +159,7 @@ try {
     const closed = (await list()) === null;
     await type('k');
     const a2 = { chosen, picked, open2, closed, words: await shown() };
-    ok('A2 Tab picks the lit one; Enter closes the list and starts a new line', !!chosen && chosen !== 'new' && picked.toLowerCase().endsWith(` #${chosen}`) && open2 && closed && a2.words.endsWith(' #o
-k'), a2);
+    ok('A2 Tab picks the lit one; Enter closes the list and starts a new line', !!chosen && chosen !== 'new' && picked.toLowerCase().endsWith(` #${chosen}`) && open2 && closed && a2.words.endsWith([' #o', 'k'].join(String.fromCharCode(10))), a2);
     await closeCard();
 
     await ev("window.wrizoTheme.set('plateau'); null");
