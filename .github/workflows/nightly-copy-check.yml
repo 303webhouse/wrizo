@@ -1,0 +1,38 @@
+# TRUST - runs ops/nightly-copy/check.mjs on throwaway things. It lives only on TRUST's check branches, never on a train: no secret, no deploy, no network target but its own containers.
+name: Nightly copy check
+
+on:
+  push:
+    branches: [trust/nightly-copy-red, trust/nightly-copy-check]
+
+permissions:
+  contents: read
+
+jobs:
+  copy:
+    name: Copy, lock, upload, restore
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: package.json
+          cache: pnpm
+
+      - name: Install from the lockfile
+        run: pnpm install --frozen-lockfile
+
+      - name: Build the server (its migrations make the schema)
+        run: pnpm --filter @writer-studio/server build
+
+      - name: Tools
+        run: sudo apt-get update && sudo apt-get install -y age postgresql-client
+
+      - name: The check
+        run: node ops/nightly-copy/check.mjs
