@@ -8,6 +8,7 @@
 //   N4  a double press ticks and unticks and opens nothing; a drag that starts on the box moves no Card
 //   N5  Space on the box ticks it, and the box keeps the focus
 //   N6  Arbor with the switch on draws today's Card: no box
+//   N8  list lines ("- [ ]", "* [x]", as typed or pasted) draw as boxes with no dash or bullet beside them; a press changes only the one mark (Fable, Dec 9, 6:00 pm)
 //   N7  words typed after a tick stay when Ctrl+Z turns it back
 //   S1  a Board beside a Page: a press ticks, and Ctrl+Z gives it back
 //   F   frames for the read, Machina by day and by night
@@ -31,6 +32,9 @@ const CARDS = [
   card('t-b', '[ ] bare one #odren', 0.4, 0.05),
   card('t-e', '[ ] ported words', 0.04, 0.45, { sourceEntryId: 't-nowhere' }),
   card('t-f', 'no tick at all', 0.4, 0.45),
+  card('t-l', `- [ ] pasted
+* [x] starred
+${B}- ${B}[ ${B}] typed`, 0.7, 0.05),
 ];
 const FRAMES = path.join(process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite') : os.tmpdir(), 'notes-t6-frames');
 
@@ -125,6 +129,17 @@ try {
     await app.keyCombo('z');
     const kept = await stored();
     ok('N7 words typed after a tick stay when Ctrl+Z turns it back', kept['t-b'].text === '[ ] bare one #odren more', kept['t-b']);
+
+    const L = '.board-canvas [data-box-id="t-l"]';
+    const listFace = (await faces())['t-l'];
+    const bullets = await ev(`[...document.querySelectorAll('${L} .md-bullet')].map((l) => getComputedStyle(l, '::before').content)`);
+    const lp = await spot(L, 0);
+    if (lp) await press(lp);
+    const lt = (await stored())['t-l'].text;
+    ok('N8 list lines draw as boxes with no dash or bullet beside them, and a press changes only the one mark',
+      J(listFace.boxes) === J(['false', 'true', 'false']) && !/[-*] [/.test(listFace.shown) && !/^s*[-*•]/m.test(listFace.shown) && bullets.every((c) => c === 'none') && lt === `- [x] pasted
+* [x] starred
+${B}- ${B}[ ${B}] typed`, { listFace, bullets, lt });
 
     await ev("window.wrizoTheme.set('plateau'); null");
     await sleep(1500);
