@@ -4,6 +4,7 @@
 //   B2  Cancel: she stays signed in and the presets are still there
 //   B3  Log Out: the device signs out
 //   B4  a device whose presets fit signs out with no sheet, as before
+//   B5  writing that cannot be sent arrives while the sheet is up: "Log Out" does not take it with it
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default' });
 const { withHarness } = await import('../runtime-verify.mjs');
 
@@ -17,7 +18,7 @@ const seedPresets = (n) => `(() => { const f = { at: '${AT}', fieldAt: {} }; for
 const fresh = "localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-theme','machina'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-version','5'); null";
 
 try {
-  for (const [label, n] of [['full', 14], ['fits', 3]]) {
+  for (const [label, n] of [['full', 14], ['fits', 3], ['late', 14]]) {
     await withHarness(async (app) => {
       const ev = (js) => app.evalJs(js);
       await app.emulateDpr(1, 1366, 768);
@@ -37,6 +38,17 @@ try {
         return;
       }
       await app.waitFor("!!document.querySelector('.wz-logout-sheet')", { label: 'the sheet', timeout: 15000 }).catch(() => {});
+      if (label === 'late') {
+        // writing that cannot be sent arrives while the sheet is up: "Log Out" answers about the presets only, and must not take it
+        await ev("(() => { const f = window.fetch.bind(window); window.fetch = (u, o) => (String(u).includes('/api/sync') ? Promise.reject(new Error('offline')) : f(u, o)); window.wrizoCreateJournalPage({ text: 'words not yet in the account', origin: 'loose' }); })()");
+        await ev("[...document.querySelectorAll('.wz-logout-sheet button')].find((b) => b.textContent.trim() === 'Log Out')?.click(); null");
+        await sleep(10000);
+        const after = await sheet();
+        const there = await ev("(localStorage.getItem('writer-studio-journal-entries') || '').includes('words not yet in the account')");
+        ok('B5 writing not yet in the account: "Log Out" does not take it; the unsaved-writing sheet comes and she is still signed in',
+          there && !!after && after.buttons.includes('Stay signed in') && !(await signedOut()), { after, there });
+        return;
+      }
       const s = await sheet();
       ok('B1 Sign out brings the sheet with the ruled words, Cancel and Log Out; nothing is wiped yet',
         !!s && s.words === 'Presets kept only on this device will be lost.' && J(s.buttons) === J(['Cancel', 'Log Out']) && (await kept()) === 14, { s, kept: await kept() });
