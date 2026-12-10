@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { getPref, setPref } from '../prefsSaved';
 import { MIN_LETTERS, type Hit, type Reach } from './searchFind';
 import { canUndoReplace, forgetReplaces, replaceHits, undoReplace, type ReplaceSaid } from './replace';
+import { renameTag, undoTag, type TagStep } from '../../store/tagOps';
 
 // THE REORG'S SEARCH, its state (in memory, this session): whether it is open, where it was opened from, how far it looks, the word, the find she
 // is on. It lives outside the Back menu because the search outlives a page: Enter into the next Part, or a find in another Doc, opens another page
@@ -29,9 +30,17 @@ export interface SearchState {
   repl: string;
   said: ReplaceSaid | null;
   canUndo: boolean;
+  /** the Tags tab (T3, TagList.tsx): shown in place of the finds, with its own filter word, its sort, and what the last Rename or Merge said */
+  tags: boolean;
+  tagQ: string;
+  tagSort: 'count' | 'name';
+  tagSaid: ReplaceSaid | null;
+  tagCanUndo: boolean;
 }
 
-let state: SearchState = { open: false, from: 'bar', wasOpen: null, reach: 'doc', q: '', cur: null, more: {}, opened: 0, replaceOpen: false, repl: '', said: null, canUndo: false };
+let state: SearchState = { open: false, from: 'bar', wasOpen: null, reach: 'doc', q: '', cur: null, more: {}, opened: 0, replaceOpen: false, repl: '', said: null, canUndo: false, tags: false, tagQ: '', tagSort: 'count', tagSaid: null, tagCanUndo: false };
+/** the Renames and Merges of this opening of the search, newest last */
+const tagSteps: TagStep[] = [];
 /** what the Back menu should go back to when the search closes: open (on the tab it was on) or shut */
 let restoreOpen = false;
 const subs = new Set<() => void>();
@@ -56,7 +65,8 @@ export function closeSearch(): void {
   keepWord();
   restoreOpen = !!state.wasOpen;
   forgetReplaces();
-  set({ open: false, wasOpen: null, q: '', cur: null, more: {}, replaceOpen: false, repl: '', said: null, canUndo: false });
+  tagSteps.length = 0;
+  set({ open: false, wasOpen: null, q: '', cur: null, more: {}, replaceOpen: false, repl: '', said: null, canUndo: false, tags: false, tagQ: '', tagSaid: null, tagCanUndo: false });
 }
 /** what the Back menu goes back to after the search closed */
 export const restoreAfterSearch = (): boolean => restoreOpen;
@@ -77,7 +87,24 @@ function keepFocusInReplaceField(): void {
   [0, 60, 200, 500].forEach((ms) => window.setTimeout(back, ms));
 }
 export function doUndoReplace(): void { const said = undoReplace(); set({ said, cur: null, canUndo: canUndoReplace() }); keepFocusInReplaceField(); }
-export const setSearchReach = (reach: Reach): void => set({ reach, cur: null, more: {} });
+export const setSearchReach = (reach: Reach): void => set({ reach, cur: null, more: {}, tags: false });
+export const showTags = (): void => set({ tags: true });
+export const setTagQ = (tagQ: string): void => set({ tagQ });
+export const toggleTagSort = (): void => set({ tagSort: state.tagSort === 'count' ? 'name' : 'count' });
+/** rename one tag, or merge it into another: one press, one step to undo */
+export function doRenameTag(from: string, to: string): void {
+  const step = renameTag(from, to);
+  if (!step) return;
+  tagSteps.push(step);
+  const vals = { from: `#${step.from}`, to: `#${step.to}`, n: step.cards.length };
+  set({ tagSaid: { key: step.cards.length === 1 ? 'reorgTagsRenamedOne' : 'reorgTagsRenamedMany', vals }, tagCanUndo: true });
+}
+export function doUndoTag(): void {
+  const step = tagSteps.pop();
+  if (!step) return;
+  const back = undoTag(step);
+  set({ tagSaid: { key: back ? 'reorgReplaceUndone' : 'reorgReplaceUndoNo', vals: {} }, tagCanUndo: tagSteps.length > 0 });
+}
 export function setSearchCur(cur: string | null): void { keepWord(); set({ cur }); }
 export const openMore = (id: string): void => set({ more: { ...state.more, [id]: true } });
 export const getSearch = (): SearchState => state;

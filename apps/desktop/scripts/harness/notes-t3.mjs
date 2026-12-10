@@ -76,7 +76,7 @@ try {
     await app.reload();
     await app.waitFor("typeof window.wrizoApplyRemoteBoard === 'function'", { label: 'the seams', timeout: 20000 });
     await ev(`window.wrizoApplyRemoteBoard(${J({ id: 'k-one', text: 'The Drowned Kingdom', pageType: 'board', projectId: null, source: 'page', origin: 'loose', createdAt: AT, updatedAt: AT, boxes: ONE })});
-      window.wrizoApplyRemoteBoard(${J({ id: 'k-two', text: 'Research', pageType: 'board', projectId: null, source: 'page', origin: 'loose', createdAt: AT, updatedAt: AT, boxes: TWO })});
+      window.wrizoApplyRemoteBoard(${J({ id: 'k-two', text: 'Research', pageType: 'board', projectId: null, source: 'page', origin: 'loose', createdAt: AT, updatedAt: '2026-04-02T00:00:00.000Z', boxes: TWO })});
       window.wrizoCreateJournalPage({ id: 'k-page', text: 'A page that says #idea', createdAt: ${J(AT)}, source: 'page', origin: 'loose' }); window.wrizoFlushNow(); null`);
 
     await open('/page/k-page', '');
