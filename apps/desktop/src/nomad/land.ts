@@ -22,12 +22,22 @@ function dunes(hz: number): string {
   return DEPTHS.map((z) => {
     const base = hz + (1000 - hz) / z;
     // the two nearest run off both sides of the screen; the farther ones start and stop in the sand
-    const from = z < 1.5 ? -30 : -30 + rnd() * 220, to = z < 1.5 ? 1030 : 1030 - rnd() * 220;
-    const amp = 14 / z, p = rnd() * 6.28, q = rnd() * 6.28, long = 60 + rnd() * 40;
-    const points = Array.from({ length: 33 }, (_, i) => {
-      const x = from + ((to - from) * i) / 32;
-      return `${i ? 'L' : 'M'}${one(x)} ${one(base + amp * Math.sin(x / long + p) + amp * 0.3 * Math.sin(x / 31 + q))}`;
-    });
+    const from = z < 1.5 ? -30 : -30 + rnd() * 140, to = z < 1.5 ? 1030 : 1030 - rnd() * 140;
+    // a dune's ridge: a sharp crest and a long rounded trough, shorter and lower the farther off it lies
+    const amp = 40 / z, p = rnd() * 6.28, q = rnd() * 6.28, long = (46 + rnd() * 30) * Math.max(0.4, 1.15 / Math.sqrt(z));
+    // only the ridges are drawn: the deep troughs between them are left bare, so a line reads as dunes and not as ruling or water
+    const ridge: { x: number; off: number; starts: boolean }[] = [];
+    let bare = true;
+    for (let i = 0; i <= 80; i += 1) {
+      const x = from + ((to - from) * i) / 80;
+      const crest = 1 - Math.abs(Math.sin((x / long + p + 0.35 * Math.sin(x / long + p)) / 2));
+      if (crest < 0.13) { bare = true; continue; }
+      ridge.push({ x, off: -amp * crest + amp * 0.12 * Math.sin(x / 61 + q), starts: bare });
+      bare = false;
+    }
+    // what is drawn lies, on the whole, exactly as far off as the line's distance says
+    const middle = ridge.reduce((sum, r) => sum + r.off, 0) / ridge.length;
+    const points = ridge.map((r) => `${r.starts ? 'M' : 'L'}${one(r.x)} ${one(base + r.off - middle)}`);
     return `<path d="${points.join(' ')}" vector-effect="non-scaling-stroke"/>`;
   }).join('');
 }
