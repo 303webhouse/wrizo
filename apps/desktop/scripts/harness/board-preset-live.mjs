@@ -9,6 +9,8 @@
 //       M3 Duplicate makes a second; Delete takes it and leaves its mark; Undo brings it back
 //       M4 Make Board: a new Board under the preset's name with those lanes, Cards, kind and question, only the ticked words; she is on it, and the old one is unchanged;
 //          the Back box takes her to the page she left
+//       P2 the same window offers "Save as Preset" beside it: pressing it puts the window away and opens the save box, and the Board is kept
+// OFF   O2 switch off: that window has neither "My Presets" nor "Save as Preset"
 // PANEL P1 a Board's Presets offers My Presets with the count, Board cards alone and no New Preset; Make Board from there opens a new Board, and its Back box returns her
 //
 // Run (the Actions harness):  node apps/desktop/scripts/harness/board-preset-live.mjs
@@ -79,6 +81,14 @@ const openMine = async (app) => { await open(app, 'bl-loose'); await openDocs(ap
 const BOX = `(() => { const d = document.querySelector('[data-my-presets]'); if (!d) return null; const t = (e) => (e ? e.textContent.trim() : null);
   return { cards: [...d.querySelectorAll('[data-mine-card]')].map((c) => [t(c.querySelector('.wz-mine-name')), t(c.querySelector('[data-mine-kind]')), c.hasAttribute('data-mine-board'), c.getAttribute('data-mine-card')]),
     use: t(d.querySelector('[data-mine-use]')), sum: t(d.querySelector('[data-mine-sum]')), acts: [...d.querySelectorAll('.wz-mine-act')].map((a) => a.getAttribute('aria-label')), neu: !!d.querySelector('[data-mine-new]') }; })()`;
+// a Board's own Presets window, from its Tools ("From a Preset")
+async function openPresets(app, plans = '1') {
+  await open(app, 'bl-board', plans);
+  if ((await app.evalJs("document.querySelector('.show-as-btn[aria-pressed=\"true\"]')?.getAttribute('data-view') || 'open'")) !== 'open') { await press(app, '.show-as-btn[data-view="open"]'); await open(app, 'bl-board', plans); }
+  if (!(await app.evalJs("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press(app, '.wz-sliver-grip');
+  await app.evalJs("(() => { const b = [...document.querySelectorAll('.wz-sliver-item-btn')].find((x) => /From a (Preset|deck)/i.test(x.textContent || '')); b?.setAttribute('data-bl-presets', ''); return null; })()");
+  await press(app, '[data-bl-presets]');
+}
 const boardsNow = async (app) => (await app.evalJs(allJs())).filter((e) => e.pageType === 'board' && !e.deletedAt);
 
 await withHarness(async (app) => {
@@ -159,11 +169,7 @@ await withHarness(async (app) => {
     J({ n: fresh.length, way, returned, name: made?.text, pickedName, cards, meta, def, hash }));
 
   // ---------------------------------------------------------------- the Board's own Presets
-  await open(app, 'bl-board');
-  if ((await app.evalJs("document.querySelector('.show-as-btn[aria-pressed=\"true\"]')?.getAttribute('data-view') || 'open'")) !== 'open') { await press(app, '.show-as-btn[data-view="open"]'); await open(app, 'bl-board'); }
-  if (!(await app.evalJs("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press(app, '.wz-sliver-grip');
-  await app.evalJs("(() => { const b = [...document.querySelectorAll('.wz-sliver-item-btn')].find((x) => /From a (Preset|deck)/i.test(x.textContent || '')); b?.setAttribute('data-bl-presets', ''); return null; })()");
-  await press(app, '[data-bl-presets]');
+  await openPresets(app);
   const door = await app.evalJs("document.querySelector('.deck-wizard-dialog [data-bp-mine]')?.textContent || null");
   await press(app, '[data-bp-mine]');
   const p1 = await app.evalJs(BOX);
@@ -175,6 +181,28 @@ await withHarness(async (app) => {
   const home = await app.evalJs('location.hash');
   ok('P1: a Board\'s Presets offers My Presets with the count; Board cards alone and no New Preset; Make Board opens a new Board and its Back box returns her',
     /My Presets\s*2/.test(door || '') && !!p1 && p1.cards.length === 2 && p1.cards.every((c) => c[2]) && !p1.neu && p1.use === 'Make Board' && fresh2.length === 1 && landed.hash.includes(fresh2[0].id) && /Back to Kingdom/.test(landed.way || '') && home.includes('bl-board'), J({ door, p1, n: fresh2.length, landed, home }));
+
+  await openPresets(app);
+  const word = await app.evalJs("document.querySelector('.deck-wizard-dialog [data-bp-save]')?.textContent.trim() || null");
+  const had = (await live(app)).length;
+  await press(app, '[data-bp-save]');
+  const box = await app.evalJs("(() => ({ kind: document.querySelector('[data-save-board-preset] [data-sap-kind]')?.textContent.trim() || null, window: !!document.querySelector('.deck-wizard-dialog') }))()");
+  await type(app, 'From the window'); await press(app, '[data-save-preset-save]'); await sleep(600);
+  const now = (await live(app)).map(([, v]) => v.name);
+  ok('P2: the Board's Presets offers "Save as Preset"; it puts the window away, opens the save box, and the preset is saved',
+    word === 'Save as Preset' && (box.kind || '').toLowerCase() === 'board' && !box.window && now.length === had + 1 && now.includes('From the window'), J({ word, box, had, now }));
+
+  await openPresets(app, '0');
+  const o2 = await app.evalJs("({ window: !!document.querySelector('.deck-wizard-dialog'), mine: !!document.querySelector('[data-bp-mine]'), save: !!document.querySelector('[data-bp-save]') })");
+  ok('O2: switch OFF - a Board's Presets has neither "My Presets" nor "Save as Preset"', o2.window && !o2.mine && !o2.save, J(o2));
+
+  // WHAT THE OTHER VIEWS DO TODAY (a note, not a verdict): on an empty Board shown as Storyboard, press its own "From a Preset"
+  await app.evalJs(`(() => { window.wrizoCreateJournalPage({ id: 'bl-empty', text: 'Empty', pageType: 'board', boxes: [{ id: 'bl-em', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, homeView: 'storyboard', updatedAt: '${AT}' }], createdAt: '${AT}', source: 'page', origin: 'loose' }); window.wrizoFlushNow(); return null; })()`);
+  await open(app, 'bl-empty');
+  const view = await app.evalJs("document.querySelector('.show-as-btn[aria-pressed=\"true\"]')?.getAttribute('data-view') || null");
+  const pressed = await app.evalJs("(() => { const b = [...document.querySelectorAll('button')].find((x) => /From a (Preset|deck)/i.test(x.textContent || '') && x.getBoundingClientRect().width > 0); if (!b) return null; const w = b.className; b.click(); return w || 'button'; })()");
+  await sleep(900);
+  console.log(`NOTE other views: view=${view} door=${pressed} window=${await has(app, '.deck-wizard-dialog')}`);
 });
 
 const failed = checks.filter((c) => !c.pass).length;
