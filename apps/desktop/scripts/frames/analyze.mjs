@@ -1,8 +1,8 @@
 // ANALYZE MY PROJECT, THE FIRST SLICE, as frames (FIX, Dec 10). Machina. A frame is a LOOK, never a verdict. Seeded through the app's own seams.
-//   first-<w>      the card in Feedback and the drawer at Level 1
+//   locked-<w>     the card in Feedback and the drawer at Level 1: the last three levels locked in Draft
 //   structure-<w>  Structure: the four counts, the two questions, her question typed, go to
 //   noai-<w>       the same with No AI on
-//   gh workflow run frames.yml --ref ci/actions-harness -f ref=<sha> -f themes=machina -f widths=1366 -f tones=dark -f screens_file=apps/desktop/scripts/frames/analyze.mjs -f screens=first-1366,structure-1366,noai-1366,structure-1100
+//   gh workflow run frames.yml --ref ci/actions-harness -f ref=<sha> -f themes=machina -f widths=1366 -f tones=dark,light -f screens_file=apps/desktop/scripts/frames/analyze.mjs -f screens=locked-1366,structure-1366,noai-1366,structure-1100
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const q = (s) => JSON.stringify(s);
 const click = async (app, sel, ms = 700) => { await app.evalJs(`document.querySelector(${q(sel)})?.click(); null`); await sleep(ms); };
@@ -28,7 +28,7 @@ async function seed(app, key) {
   })()`);
 }
 
-async function open(app, width, key, noAi) {
+async function open(app, width, key, noAi, tone) {
   await app.emulateDpr(1, width, 768);
   const id = await seed(app, key);
   await app.evalJs(`window.wrizoTheme.set('machina'); localStorage.setItem('wrizo-mode-page-${id}', 'drafting'); window.wrizoFlushNow && window.wrizoFlushNow()`);
@@ -40,7 +40,9 @@ async function open(app, width, key, noAi) {
   await sleep(1000);
   if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await click(app, '.wz-tutor-grip', 900);
   await click(app, '#wz-tutor-tab-tutor', 700);
-  await app.evalJs("document.documentElement.setAttribute('data-room', 'dark'); null");
+  // night in the dark tone, day in the light one
+  await app.evalJs(`document.documentElement.setAttribute('data-room', '${tone === 'light' ? 'light' : 'dark'}'); null`);
+  await sleep(600);
   await click(app, '[data-analyze-card]', 900);
 }
 const type = async (app, text) => { await app.evalJs("document.querySelector('[data-an-field]')?.focus(); null"); await app.cdp('Input.insertText', { text }); await sleep(300); };
@@ -48,8 +50,10 @@ const say = async (app, name) => { console.log(`AN ${name} ${JSON.stringify(awai
 
 const screens = {};
 for (const w of [1100, 1366]) {
-  screens[`first-${w}`] = async (app) => { await open(app, w, `first-${w}`, false); await say(app, `first-${w}`); };
-  screens[`structure-${w}`] = async (app) => { await open(app, w, `structure-${w}`, false); await click(app, '[data-an-level="structure"]', 700); await type(app, 'Does the middle sag?'); await say(app, `structure-${w}`); };
-  screens[`noai-${w}`] = async (app) => { await open(app, w, `noai-${w}`, true); await click(app, '[data-an-level="structure"]', 700); await type(app, 'Is the bargain too early?'); await say(app, `noai-${w}`); };
+  const go = async (app, ctx, name, noAi, then) => { const k = name + '-' + w + '-' + ctx.tone; await open(app, w, k, noAi, ctx.tone); await then(); await say(app, k + ' room=' + (await app.evalJs("document.documentElement.getAttribute('data-machina2-room')"))); };
+  // locked-: Level 1 in Draft, the last three levels locked and the line that says so
+  screens['locked-' + w] = (app, ctx) => go(app, ctx, 'locked', false, async () => {});
+  screens['structure-' + w] = (app, ctx) => go(app, ctx, 'structure', false, async () => { await click(app, '[data-an-level="structure"]', 700); await type(app, 'Does the middle sag?'); });
+  screens['noai-' + w] = (app, ctx) => go(app, ctx, 'noai', true, async () => { await click(app, '[data-an-level="structure"]', 700); await type(app, 'Is the bargain too early?'); });
 }
 export default screens;
