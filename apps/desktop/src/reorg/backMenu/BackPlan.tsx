@@ -18,6 +18,8 @@ import { PresetsMenu } from './PresetsMenu';
 import { PlanIcon } from './sourceIcons';
 import { openSplit, splitBlocked } from '../split/splitStore';
 import { loadPlanPreset } from './planPresetLoad';
+import { meetPreset, type Meeting } from './planPresetMeet';
+import { PresetMeets } from './PresetMeets';
 import { addPlanRow, indentPlanRow, movePlanRow, outdentPlanRow, placePlanRow, planRows, planShape, renamePlanRow, titleOfText, withPlanShape } from './planOps';
 import { useRowDrag } from '../useRowDrag';
 import { usePublishing, useIncludePlan, setIncludePlan } from '../publishPick';
@@ -190,9 +192,23 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
 
   // PRESETS (planPresets.ts): a starting shape appended to the Plan as ordinary rows. The page's board is born the first time something is put on it, as the add field does. The Acts of a grouped preset start folded
   // closed (the Hero's Journey's twelve steps stay under three Acts, so the Plan stays short); a fold is a look, never stored.
+  // A PRESET MEETS A PLAN (step 4 S3; mockup B6; ?plans=1): a Plan with rows asks first (PresetMeets.tsx) and the answer leaves one Undo; an empty Plan takes the preset at once, as does every Plan with the switch off
+  const [meeting, setMeeting] = useState<PlanPreset | null>(null);
+  const fold = (leaders: string[]): void => { if (leaders.length) setFolded((was) => new Set([...was, ...leaders])); };
   const fill = (preset: PlanPreset): void => {
+    if (plans && !series && rows.length > 0) { setUndo(null); setSaid(null); setMeeting(preset); return; }
     const made = loadPlanPreset(pageId, preset, (k) => t(k));   // the one loader (planPresetLoad.ts): the Guide's Start uses it too
-    if (made && made.leaders.length) setFolded((was) => new Set([...was, ...made.leaders]));
+    if (made) fold(made.leaders);
+  };
+  const meet = (choice: Meeting): void => {
+    const preset = meeting;
+    setMeeting(null);
+    if (!preset) return;
+    const done = meetPreset(pageId, choice, preset, (k) => t(k), rows.map((r) => r.boxId));
+    if (!done) return;
+    fold(done.leaders);
+    const line = t(choice === 'add' ? 'planMeetAdded' : choice === 'new' ? 'planMeetMade' : 'planMeetReplaced');
+    setUndo({ line: line.replace('{n}', String(preset.rows.length)).replace('{preset}', () => t(preset.name)), run: done.undo });
   };
   const toggleFold = (id: string): void => setFolded((was) => { const n = new Set(was); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   // rows below a folded row are not drawn (depth is the board's own indent); a folded row keeps its place and its number
@@ -400,6 +416,7 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
           onChange={(e) => setAdding(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } }} />
       </div>
+      {meeting && <PresetMeets preset={t(meeting.name)} plan={planName || t('graftPlanBoard')} have={rows.length} adding={meeting.rows.length} onPick={meet} onClose={() => setMeeting(null)} />}
       {plans && sectionsOpen && <PlanFromSections pageId={pageId} onMake={makeFromSections} onClose={() => setSectionsOpen(false)} />}
     </div>
   );
