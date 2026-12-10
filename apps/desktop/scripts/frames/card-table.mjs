@@ -38,6 +38,7 @@ async function openTable(app) {
   await app.reload();
   try { await app.waitFor("!!document.querySelector('[data-box-id], [data-card-table]') && !document.querySelector('.wz-splash')", { label: 'the Board', timeout: 20000 }); } catch { /* the frame shows what is there */ }
   await sleep(900);
+  await app.evalJs("document.documentElement.setAttribute('data-room', 'dark'); null"); await sleep(900);   // night, whatever the runner's clock says
   await app.evalJs("document.querySelector('.show-as [data-board-mode-tab=\"table\"]')?.click(); null");
   await sleep(700);
 }
