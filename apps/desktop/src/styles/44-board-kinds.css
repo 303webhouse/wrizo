@@ -1,0 +1,62 @@
+/* KINDS OF BOARD (FIX, Dec 9; step 4 S1; behind ?plans=1, Machina; mockups B10a, B10b). The dialog, the chip and its menu are drawn only with the switch on, so off it none of this matches anything. */
+
+[data-theme='machina'] .wz-newboard-scrim{ position:fixed; inset:0; z-index:220; display:flex; align-items:center; justify-content:center; background:rgba(8,10,12,.62); }
+[data-theme='machina'] .wz-newboard{ box-sizing:border-box; width:min(800px, calc(100vw - 48px)); max-height:calc(100vh - 48px); display:flex; flex-direction:column; background:var(--desk-ground); color:var(--text-hi); border:1px solid var(--ink-border-strong); font-family:var(--font-ui); }
+[data-theme='machina'] .wz-newboard-head{ display:flex; align-items:center; gap:12px; padding:16px 20px; border-bottom:1px solid var(--ink-border-strong); }
+[data-theme='machina'] .wz-newboard-title{ flex:1 1 auto; font-size:15px; font-weight:600; }
+[data-theme='machina'] .wz-newboard-x{ width:24px; height:24px; padding:0; background:none; border:1px solid transparent; color:var(--text-mid); font-size:18px; line-height:1; cursor:pointer; }
+[data-theme='machina'] .wz-newboard-x:hover, [data-theme='machina'] .wz-newboard-x:focus-visible{ color:var(--text-hi); border-color:var(--ink-border-strong); outline:none; }
+[data-theme='machina'] .wz-newboard-body{ padding:18px 20px 20px; overflow-y:auto; }
+[data-theme='machina'] .wz-newboard-name{ box-sizing:border-box; width:100%; height:32px; padding:0 10px; background:none; border:1px solid var(--ink-border-strong); color:var(--text-hi); font-family:var(--font-mono, var(--font-ui)); font-size:13px; }
+[data-theme='machina'] .wz-newboard-name:focus{ outline:none; border-color:var(--text-mid); }
+[data-theme='machina'] .wz-newboard-label{ margin:18px 0 8px; font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:var(--text-mid); }
+[data-theme='machina'] .wz-newboard-tiles{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:12px; }
+[data-theme='machina'] .wz-newboard-tile{ display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-start; gap:8px; min-height:118px; padding:18px 16px 14px; background:none; border:1px solid var(--ink-border-strong); color:var(--text-hi); font-family:var(--font-ui); text-align:left; cursor:pointer; }
+[data-theme='machina'] .wz-newboard-tile .wz-kind-mark{ color:var(--text-mid); margin-bottom:4px; }
+[data-theme='machina'] .wz-newboard-tile:hover{ border-color:var(--text-low); }
+[data-theme='machina'] .wz-newboard-tile[aria-checked='true']{ border-color:var(--accent-rest); }
+[data-theme='machina'] .wz-newboard-tile:focus-visible{ outline:2px solid var(--text-hi); outline-offset:2px; }
+[data-theme='machina'] .wz-newboard-tile-name{ font-size:13px; font-weight:600; }
+[data-theme='machina'] .wz-newboard-tile-line{ font-size:11px; line-height:1.45; color:var(--text-low); }
+[data-theme='machina'] .wz-newboard-foot{ display:flex; align-items:center; gap:12px; padding:14px 20px; border-top:1px solid var(--ink-border-strong); }
+[data-theme='machina'] .wz-newboard-footnote{ flex:1 1 auto; font-size:11px; line-height:1.45; color:var(--text-low); }
+[data-theme='machina'] .wz-newboard-btn{ flex:none; height:30px; padding:0 12px; background:none; border:1px solid transparent; color:var(--text-hi); font-family:var(--font-ui); font-size:12px; cursor:pointer; }
+[data-theme='machina'] .wz-newboard-btn:hover{ border-color:var(--ink-border-strong); }
+[data-theme='machina'] .wz-newboard-btn:focus-visible{ outline:2px solid var(--text-hi); outline-offset:2px; }
+[data-theme='machina'] .wz-newboard-make{ background:var(--text-hi); color:var(--desk-ground); border-color:var(--text-hi); }
+
+/* the chip beside the Board's name */
+[data-theme='machina'] .wz-kind-chip{ flex:none; display:inline-flex; align-items:center; gap:6px; height:22px; margin:0 4px; padding:0 8px; background:none; border:1px solid var(--ink-border-strong); color:var(--text-mid); font-family:var(--font-ui); font-size:10px; letter-spacing:.12em; text-transform:uppercase; cursor:pointer; white-space:nowrap; }
+[data-theme='machina'] .wz-kind-chip:hover, [data-theme='machina'] .wz-kind-chip[aria-expanded='true']{ color:var(--text-hi); border-color:var(--text-low); }
+[data-theme='machina'] .wz-kind-chip:focus-visible{ outline:2px solid var(--text-hi); outline-offset:2px; }
+[data-theme='machina'] .wz-kind-chip-arrow{ font-size:9px; }
+[data-theme='machina'] .wz-kind-menu{ position:fixed; z-index:230; box-sizing:border-box; width:220px; padding:6px 0 0; background:var(--desk-ground); border:1px solid var(--ink-border-strong); font-family:var(--font-ui); }
+[data-theme='machina'] .wz-kind-item{ display:flex; align-items:center; gap:10px; width:100%; height:30px; padding:0 12px; background:none; border:0; border-left:2px solid transparent; color:var(--text-hi); font-family:var(--font-ui); font-size:12px; text-align:left; cursor:pointer; }
+[data-theme='machina'] .wz-kind-item .wz-kind-mark{ color:var(--text-mid); }
+[data-theme='machina'] .wz-kind-item:hover, [data-theme='machina'] .wz-kind-item:focus-visible{ background:rgba(255,255,255,.05); outline:none; }
+[data-theme='machina'][data-room='light'] .wz-kind-item:hover, [data-theme='machina'][data-room='light'] .wz-kind-item:focus-visible{ background:rgba(0,0,0,.06); }
+[data-theme='machina'] .wz-kind-item[aria-checked='true']{ border-left-color:var(--accent-rest); }
+[data-theme='machina'] .wz-kind-foot{ margin:6px 0 0; padding:10px 12px; border-top:1px solid var(--ink-border-strong); font-size:11px; line-height:1.45; color:var(--text-low); }
+
+/* MORE THAN ONE PLAN (step 4 S2; mockup B4): the switcher where the Plan Board's name stood, "+" beside it. Drawn only with the switch on. */
+[data-theme='machina'] .wz-plan-switch{ position:relative; display:flex; align-items:stretch; gap:8px; margin:0 0 8px; font-family:var(--font-ui); }
+.wz-plan-board-acts{ display:inline-flex; align-items:center; gap:2px; }
+.wz-plan-board-keep{ display:contents; }
+[data-theme='machina'] .wz-back-plan-presets > .wz-plan-icon{ margin-left:6px; vertical-align:middle; }   /* the Walk, on the Presets button's line */
+[data-theme='machina'] .wz-plan-switch-btn{ flex:1 1 auto; min-width:0; display:flex; align-items:center; gap:8px; height:30px; padding:0 10px; background:none; border:1px solid var(--ink-border-strong); color:var(--text-hi); font-family:var(--font-ui); font-size:13px; text-align:left; cursor:pointer; }
+[data-theme='machina'] .wz-plan-switch-name{ flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+[data-theme='machina'] .wz-plan-switch-where{ flex:none; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--text-low); }
+[data-theme='machina'] .wz-plan-switch-plus{ flex:none; width:32px; padding:0; background:none; border:1px solid var(--ink-border-strong); color:var(--text-hi); font-size:15px; line-height:1; cursor:pointer; }
+[data-theme='machina'] .wz-plan-switch-btn:hover, [data-theme='machina'] .wz-plan-switch-plus:hover{ border-color:var(--text-low); }
+[data-theme='machina'] .wz-plan-switch-btn:focus-visible, [data-theme='machina'] .wz-plan-switch-plus:focus-visible{ outline:2px solid var(--text-hi); outline-offset:2px; }
+[data-theme='machina'] .wz-plan-switch-menu{ position:absolute; z-index:6; top:34px; left:0; right:40px; background:var(--desk-ground); border:1px solid var(--ink-border-strong); box-shadow:0 10px 24px rgba(0,0,0,.35); }
+[data-theme='machina'] .wz-plan-switch-head{ padding:10px 12px 4px; font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--text-low); }
+[data-theme='machina'] .wz-plan-switch-item{ display:flex; align-items:center; gap:8px; width:100%; min-height:30px; padding:0 10px; background:none; border:0; border-left:2px solid transparent; color:var(--text-hi); font-family:var(--font-ui); font-size:13px; text-align:left; cursor:pointer; }
+[data-theme='machina'] .wz-plan-switch-item:hover, [data-theme='machina'] .wz-plan-switch-item:focus-visible{ background:rgba(255,255,255,.05); outline:none; }
+[data-theme='machina'][data-room='light'] .wz-plan-switch-item:hover, [data-theme='machina'][data-room='light'] .wz-plan-switch-item:focus-visible{ background:rgba(0,0,0,.06); }
+[data-theme='machina'] .wz-plan-switch-item[aria-checked='true']{ border-left-color:var(--accent-rest); }
+[data-theme='machina'] .wz-plan-switch-new{ border-top:1px solid var(--ink-border-strong); min-height:34px; }
+
+/* THE PROJECT'S SERIES PLAN (step 4 S5; mockup B8): another book's rows are dimmed (still reached and still edited), and its heading says so. */
+[data-theme='machina'] .wz-back-plan-row[data-plan-other] > *:not(.wz-plan-doors):not(.wz-row-grip){ opacity:.45; }   /* the grip keeps its own: hidden until the row is hovered or focused */
+[data-theme='machina'] .wz-plan-other-book{ flex:none; padding:1px 5px; border:1px solid var(--ink-border-strong); font-family:var(--font-ui); font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--text-low); white-space:nowrap; }

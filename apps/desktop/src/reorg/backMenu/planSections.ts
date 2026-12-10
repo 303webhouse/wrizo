@@ -1,6 +1,6 @@
 import type { Box } from '../../types';
 import { generateId, getJournalEntry, saveBoardBoxes, addPageLink, removePageLink, stashDeletedBoxes, purgeDeletedBox } from '../../store/persistence';
-import { getOrCreatePlanBoard } from '../../store/persistence/planPairing';
+import { planToFill, shownPlanId } from '../../store/planShowing';
 import { liveBoxes } from '../../store/boxTombstones';
 import { cache } from '../../store/persistence/core';
 import { partsOfDoc, type Part } from '../parts';
@@ -28,8 +28,7 @@ const liveRecordFor = (boardId: string | null, sectionId: string, live: Set<stri
 export function sectionsForPlan(pageId: string): SectionLine[] {
   const docId = docOfPage(pageId);
   if (!docId) return [];
-  const page = cache.journalEntries.find((e) => e.id === pageId && !e.deletedAt);
-  const boardId = page?.planBoardId ?? null;
+  const boardId = shownPlanId(pageId);
   const board = boardId ? cache.journalEntries.find((e) => e.id === boardId && !e.deletedAt) : undefined;
   const live = new Set(liveBoxes(board?.boxes).map((b) => b.id));
   return partsOfDoc(docId).map((p) => ({ id: p.id, name: p.name, words: p.words, color: p.color, hex: p.hex, hasRow: liveRecordFor(board ? boardId : null, p.id, live) }));
@@ -42,7 +41,7 @@ export interface PlanMade { boardId: string; cardIds: string[]; linkIds: string[
 export function makePlanFromSections(pageId: string): PlanMade | null {
   const lines = sectionsForPlan(pageId).filter((s) => !s.hasRow);
   if (!lines.length) return null;
-  const board = getOrCreatePlanBoard(pageId);
+  const board = planToFill(pageId);
   if (!board) return null;
   let boxes: Box[] = liveBoxes(board.boxes);
   const made: { cardId: string; sectionId: string }[] = [];
