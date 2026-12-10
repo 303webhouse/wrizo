@@ -156,9 +156,16 @@ export interface ViewCard extends CardAt { box: Box; boardText: string }
 
 /** Every Card that says the tag, with its Board's name line, read in place. */
 export function viewCards(tag: string): ViewCard[] {
+  // each Board is read once, however many of its Cards say the tag
+  const boards = new Map<string, { text: string; live: Map<string, Box> } | null>();
   return cardsWithTag(tag).flatMap(({ boardId, boxId }) => {
-    const board = cache.journalEntries.find((e) => e.id === boardId);
-    const box = board?.boxes?.find((b) => b.id === boxId);
+    let board = boards.get(boardId);
+    if (board === undefined) {
+      const entry = cache.journalEntries.find((e) => e.id === boardId);
+      board = entry ? { text: entry.text, live: new Map(liveBoxes(entry.boxes).map((b) => [b.id, b])) } : null;
+      boards.set(boardId, board);
+    }
+    const box = board?.live.get(boxId);
     return board && box ? [{ boardId, boxId, box, boardText: board.text }] : [];
   });
 }
