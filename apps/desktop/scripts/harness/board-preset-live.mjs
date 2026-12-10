@@ -169,8 +169,8 @@ await withHarness(async (app) => {
   const landed = await app.evalJs("({ hash: location.hash, back: [...document.querySelectorAll('button, a')].some((x) => x.textContent.includes('Kingdom') && x.getBoundingClientRect().width > 0) })");
   ok('P1: a Board\'s Presets offers My Presets with the count; Board cards alone and no New Preset; Make Board opens a new Board with the way back',
     /My Presets\s*2/.test(door || '') && !!p1 && p1.cards.length === 2 && p1.cards.every((c) => c[2]) && !p1.neu && p1.use === 'Make Board' && fresh2.length === 1 && landed.hash.includes(fresh2[0].id) && landed.back, J({ door, p1, n: fresh2.length, landed }));
-
-  const failed = checks.filter((c) => !c.pass).length;
-  console.log(`\nBOARD-PRESET-LIVE VERIFY: ${failed ? `FAIL - ${failed}/${checks.length} failed` : `PASS (${checks.length} checks)`}`);
-  process.exit(failed ? 1 : 0);
 });
+
+const failed = checks.filter((c) => !c.pass).length;
+console.log(`\nBOARD-PRESET-LIVE VERIFY: ${failed ? `FAIL - ${failed}/${checks.length} failed` : `PASS (${checks.length} checks)`}`);
+process.exit(failed ? 1 : 0);
