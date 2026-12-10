@@ -21,6 +21,7 @@ import { BoardTextBox } from '../../components/board/BoardBoxes';
 import { BoardCardPopup } from '../../components/board/BoardCardPopup';
 import { InkTip } from '../../components/ink/InkTip';
 import { toggleTick } from '../../store/tickLines';
+import { useTagViewTrip } from '../split/fullTrip';
 import type { Box, JournalEntry } from '../../types';
 
 // ONE TAG'S CARDS, AS A VIEW (T4; the notes brief of Dec 9, drawing N5; Fable, 4:53 pm: Grid only for now). Every Card that says the tag, from every Board, drawn as a Card and naming its Board. Looking
@@ -86,6 +87,7 @@ function View({ asked }: { asked: string }) {
   const came = from ? getJournalEntry(from) : null;
   const project = came ? projectOfEntry(came) : null;   // the app's Project, as Search reads it (its drawer, or the Journal), not one story's set
   const key = tagKey(asked);
+  useTagViewTrip();   // she may have come through a chip beside a Page
 
   const [tick, setTick] = useState(0);
   const [reach, setReach] = useState<'all' | 'project'>('all');
