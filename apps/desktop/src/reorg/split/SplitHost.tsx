@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { useDeskLexicon } from '../../store/deskLexicon';
 import { flushNow, getJournalEntry, subscribe } from '../../store/persistence';
 import { routeForEntry } from '../../store/routeForEntry';
-import { restoreTripPage, startBoardTrip, takeTripBack } from './fullTrip';
+import { keepLook, restoreTripPage, startBoardTrip, startTagTrip, takeTripBack, type SplitLook } from './fullTrip';
 import { openScriptPlace, restOpenScript } from '../search/openScript';
 import { plainLines } from '../../store/entryText';
 import { liveBoxes } from '../../store/boxTombstones';
@@ -47,6 +47,7 @@ export function SplitHost({ pageId }: { pageId: string }) {
   useEffect(() => {
     const trip = takeTripBack(pageId);
     if (!trip) return;
+    if (trip.look) keepLook(trip.boardId, trip.look);
     openSplit(pageId, { entryId: trip.boardId });
     const place = trip.script;
     if (!place) return restoreTripPage(trip.wb);
@@ -77,6 +78,12 @@ function SplitOpen({ pageId, asset }: { pageId: string; asset: SplitRef }) {
       return;
     }
     setFull(true);
+  };
+  // a chip on a Card of the Board beside her is a door to that tag's view; the view's Back (or any road back to this page) brings all of this back (./fullTrip.ts)
+  const onTag = (tag: string, look: SplitLook) => {
+    startTagTrip(pageId, asset.entryId, openScriptPlace(pageId), look);
+    flushNow();
+    navigate(`/tags/${encodeURIComponent(tag)}`, { state: { fromId: pageId } });
   };
   const closeFull = () => { setFull(false); window.setTimeout(() => fullBtn.current?.focus(), 0); };
   const shiftRef = useRef(0);
@@ -152,7 +159,7 @@ function SplitOpen({ pageId, asset }: { pageId: string; asset: SplitRef }) {
       <div className="wz-split-grip" role="separator" aria-orientation="vertical" aria-label={t('reorgSplitGrip')} tabIndex={0}
         aria-valuemin={Math.round(geo.min)} aria-valuemax={Math.round(Math.max(geo.min, geo.max))} aria-valuenow={Math.round(geo.left)}
         onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onKeyDown={onKeyDown} />
-      <SplitReader asset={asset} onFull={onFull} />
+      <SplitReader asset={asset} onFull={onFull} onTag={onTag} />
     </aside>,
     document.body,
   )}{full && <SplitFull asset={asset} onClose={closeFull} />}</>);
@@ -219,7 +226,7 @@ function useAssetView(asset: SplitRef): { e: ReturnType<typeof getJournalEntry>;
 
 // the asset, read-only: a Block (one card's words), a Doc (its text) or a Board (on its own canvas, with its views, pans and zooms: ./SplitBoard.tsx, §3b item 2a;
 // it was its cards as a list, in the board's own order, until Nov 21). Full Screen stands beside Close for every asset (§3b item 3).
-function SplitReader({ asset, onFull }: { asset: SplitRef; onFull: (btn: HTMLButtonElement) => void }) {
+function SplitReader({ asset, onFull, onTag }: { asset: SplitRef; onFull: (btn: HTMLButtonElement) => void; onTag: (tag: string, look: SplitLook) => void }) {
   const { t } = useDeskLexicon();
   const { e, isBoard, kind, title, lines, talk } = useAssetView(asset);
   return (
@@ -235,7 +242,7 @@ function SplitReader({ asset, onFull }: { asset: SplitRef; onFull: (btn: HTMLBut
       <div className="wz-link-dock-title">{title}</div>
       {isBoard && e
         // keyed by the asset: another Board, or the split opened again, starts at home (Open, scale 1, the pan home): nothing of the view is kept
-        ? <SplitBoard key={asset.entryId} entry={e} />
+        ? <SplitBoard key={asset.entryId} entry={e} onTag={onTag} />
         : <div className="wz-link-dock-text">{lines.map((l, i) => <p key={i}>{l}</p>)}</div>}
     </div>
   );

@@ -1,4 +1,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
+import { getJournalEntry } from '../../store/persistence';
+import { routeForEntry } from '../../store/routeForEntry';
+import type { BoardView } from '../../store/boardKind';
 import { getWayBack, type WayBackSession } from '../../store/wayBack';
 import { liveQuery, registerLiveSite } from '../../store/liveDom';
 import { setCaretOffset } from '../../store/caretOffset';
@@ -17,7 +20,10 @@ import type { ScriptPlace } from '../search/openScript';
 // positions it tracked while she wrote, never a read at the moment of leaving); the Board's top rail takes a copy the moment it opens - before the
 // Board can write its own way back over it on leaving - so nothing in between can lose it.
 
-export interface BoardTrip { pageId: string; boardId: string; back: boolean; wb: WayBackSession | null; script: ScriptPlace | null }
+/** The split's Board as she had it: its view, zoom and place. */
+export interface SplitLook { view: BoardView; cam: { s: number; x: number; y: number } }
+// `look` marks the trip a chip made (to a tag's view): Full Screen's trips carry none
+export interface BoardTrip { pageId: string; boardId: string; back: boolean; wb: WayBackSession | null; script: ScriptPlace | null; look?: SplitLook }
 
 let trip: BoardTrip | null = null;
 const listeners = new Set<() => void>();
@@ -29,6 +35,35 @@ export function startBoardTrip(pageId: string, boardId: string, script: ScriptPl
   trip = { pageId, boardId, back: false, wb: null, script };
   notify();
 }
+/** A chip pressed on Board `boardId` beside page `pageId`: the same trip, to that tag's view. */
+export function startTagTrip(pageId: string, boardId: string, script: ScriptPlace | null, look: SplitLook): void {
+  trip = { pageId, boardId, back: false, wb: null, script, look };
+  notify();
+}
+// the page's way back, copied in once she has left the page
+function copyWayBack(): void {
+  if (!trip || trip.wb) return;
+  const wb = getWayBack();
+  if (wb && wb.entryId === trip.pageId) trip = { ...trip, wb };
+}
+/** The tag's view's half of a chip's trip. Leaving the view for the page she came from, by its Back or any other road, brings her back whole; for another tag's view the trip goes on; anywhere else ends it. */
+export function useTagViewTrip(): void {
+  useEffect(() => {
+    if (trip?.look) copyWayBack();
+    return () => {
+      if (!trip?.look || window.location.hash.startsWith('#/tags/')) return;
+      const page = getJournalEntry(trip.pageId);
+      trip = page && window.location.hash === `#${routeForEntry(page)}` ? { ...trip, back: true } : null;
+      notify();
+    };
+  }, []);
+}
+// the Board's view, zoom and place, handed to the split as it opens again, once
+let kept: { boardId: string; look: SplitLook } | null = null;
+export function keepLook(boardId: string, look: SplitLook): void { kept = { boardId, look }; }
+export const lookKept = (boardId: string): SplitLook | null => (kept?.boardId === boardId ? kept.look : null);
+export function dropLook(): void { kept = null; }
+
 /** Back pressed on the Board's screen: the page it names will take the trip back. */
 export function pressTripBack(): BoardTrip | null {
   if (!trip) return null;
@@ -50,11 +85,9 @@ export const getBoardTrip = (): BoardTrip | null => trip;
 export function useBoardTrip(boardId: string): BoardTrip | null {
   const t = useSyncExternalStore(subscribeTrip, () => trip);
   useEffect(() => {
-    if (!trip || trip.boardId !== boardId || trip.wb) return;
-    const wb = getWayBack();
-    if (wb && wb.entryId === trip.pageId) trip = { ...trip, wb };
+    if (trip?.boardId === boardId && !trip.look) copyWayBack();
   }, [boardId]);
-  return t && t.boardId === boardId && !t.back ? t : null;
+  return t && t.boardId === boardId && !t.back && !t.look ? t : null;
 }
 
 // THE LIVE PAGE, NEVER ITS MEASURING COPY (store/liveDom.ts): the page's scroll box and editor are read from the live page

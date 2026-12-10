@@ -18,6 +18,7 @@ import { BoardInkBox, BoardOwnInk, BoardPinBox, BoardTextBox } from '../../compo
 import { BoardCardPopup } from '../../components/board/BoardCardPopup';
 import { OutlineProjection, StoryboardProjection } from '../../components/BoardProjection';
 import { useActionToast } from '../../components/ActionToast';
+import { dropLook, lookKept, type SplitLook } from './fullTrip';
 
 // A BOARD IN THE SPLIT (reorg plan v2.1 §3b, ARBOR item 2; stage menus B2, Nick: "A Board in the split keeps its views, pans and zooms"; Fable, Nov 20
 // 11:45 pm: 2a look-only, 2b editing straight after on THIS surface; Nov 21 12:10 am, 2b's approach accepted). The cards are drawn here by the Board's own
@@ -27,7 +28,8 @@ import { useActionToast } from '../../components/ActionToast';
 // width), and the canvas is as wide as the split's side at scale 1. The Board's views are offered as far as they read without the Board's screen: Open
 // (this canvas), Storyboard and Outline (the Board's own projections, read-only); the Walk and a book's pages stay on the Board's own screen. A drag on
 // the empty canvas pans; Ctrl+wheel zooms about the pointer, the buttons about the middle; a plain wheel pans. The view, the pan and the zoom are never
-// kept: they live while the split stands (the parent keys this component by the asset).
+// kept: they live while the split stands (the parent keys this component by the asset). The one exception is a trip through a chip to a tag's view
+// (./fullTrip.ts), which hands them back, once, to the split it opens again.
 //
 // 2b, EDITING ON THE OPEN CANVAS. A press selects a card; a drag moves it (its group with it); the selected text card's corner handle resizes it, never
 // below the Board's own minimum; a double-click on a text card opens the Board's own card editor (BoardCardPopup, `scoped`: the split's side stops keys at
@@ -61,7 +63,7 @@ type Ghost = { kind: 'move'; ids: string[]; dx: number; dy: number } | { kind: '
 // a step of the split's Undo: the cards before it, the ones it acted on, and what it did to them ('made': added; 'gone': took away; else the fields it changed)
 type Step = { before: Box[]; ids: readonly string[]; did: readonly ('x' | 'y' | 'w' | 'h')[] | 'made' | 'gone'; tick?: Ticked };
 
-export function SplitBoard({ entry }: { entry: JournalEntry }) {
+export function SplitBoard({ entry, onTag }: { entry: JournalEntry; onTag: (tag: string, look: SplitLook) => void }) {
   const kinds = useBoardKinds();
   const { t } = useDeskLexicon();
   const toast = useActionToast();
@@ -73,8 +75,10 @@ export function SplitBoard({ entry }: { entry: JournalEntry }) {
   const editable = !!stored && !stored.deletedAt && !getSystemKind(stored);
   const offered = viewsOf(kindOf(cur)).filter((v) => SPLIT_VIEWS.includes(v));
   const home = kinds ? openingViewOf(cur) : homeViewOf(cur);
-  const [view, setView] = useState<BoardView>(offered.includes(home) ? home : 'open');
-  const [cam, setCam] = useState({ s: 1, x: 0, y: 0 });
+  const [was] = useState(() => lookKept(id));
+  useEffect(() => dropLook(), []);
+  const [view, setView] = useState<BoardView>(was && offered.includes(was.view) ? was.view : offered.includes(home) ? home : 'open');
+  const [cam, setCam] = useState(was?.cam ?? { s: 1, x: 0, y: 0 });
   const camRef = useRef(cam);
   camRef.current = cam;
   const rootRef = useRef<HTMLDivElement>(null);
@@ -355,6 +359,8 @@ export function SplitBoard({ entry }: { entry: JournalEntry }) {
     pushUndo({ before: all, ids: [boxId], did: [], tick: tickedLine(after, line) });
     write(all.map((b) => (b.id === boxId ? withCardText(b, after) : b)));
   };
+  // a chip is a door: her words in the card editor are written first, and the view, zoom and place go along for the way back
+  const openTag = (tag: string) => { flushText(); onTag(tag, { view, cam: camRef.current }); };
   const removeSelected = (boxId: string) => {
     const all = storedLive();
     const b = all.find((x) => x.id === boxId);
@@ -444,7 +450,7 @@ export function SplitBoard({ entry }: { entry: JournalEntry }) {
                     : box.kind === 'page-pin' ? <BoardPinBox box={box} />
                     : <BoardTextBox boxId={box.id} initialText={box.text ?? ''} textMarks={box.textMarks} file={box.file} measureRef={noop} sourceEntryId={box.sourceEntryId} talk={box.talk}
                         typeStyle={cardTypeStyle(box.fontFace, box.fontSize)} prompt={greyToShow(box)}
-                        onTick={editable && !box.sourceEntryId ? (line) => tickCard(box.id, line) : undefined} />}
+                        onTick={editable && !box.sourceEntryId ? (line) => tickCard(box.id, line) : undefined} onTag={openTag} />}
                   {editable && selected === box.id && box.kind === 'text' && !box.groupId && !(fresh && fresh.id === box.id) && <div className="wz-split-handle" data-split-resize="" aria-hidden="true" />}
                 </div>
               ))}
