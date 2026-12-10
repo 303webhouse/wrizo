@@ -102,7 +102,9 @@ export function AnalyzeProject({ t, entryId, noAi, late, modeName, menuOpen, kep
     const measure = (): void => {
       const menu = card.current?.closest('.wz-tutor-panel')?.getBoundingClientRect();
       if (!menu) return;
-      setPlace({ top: Math.round(menu.top), right: Math.round(window.innerWidth - menu.left), width: Math.round(Math.min(694, Math.max(420, menu.left - 92))), height: Math.round(menu.height) });
+      // a window with no room beside the menu: the drawer takes the window, and its × gives the menu back
+      if (menu.left < 520) { setPlace({ top: 8, right: 8, width: window.innerWidth - 16, height: window.innerHeight - 16 }); return; }
+      setPlace({ top: Math.round(menu.top), right: Math.round(window.innerWidth - menu.left), width: Math.round(Math.min(694, menu.left - 92)), height: Math.round(menu.height) });
     };
     measure();
     const key = (e: KeyboardEvent): void => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(true); } };
