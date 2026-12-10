@@ -8,7 +8,8 @@
 //   N2  and nothing stored changes
 //   T1  a Card with values is deleted: the Trash lists that Card and nothing of the definition
 //   T2  Restore brings the Card back with its kind and values, the definition untouched
-//   F1  Flux's Schema counts the same nodes and links on both Boards, and draws the same
+//   F1  Flux's Schema counts the same nodes and connections on both Boards, and draws the same
+//   M1, M2  THE RED: the same entry given two ends (a line to a third Card) IS listed by the drawer and counted by the Schema, so N1 and F1 can fail
 //
 // Run (the Actions harness):  node apps/desktop/scripts/harness/card-fields-readers.mjs
 import { withHarness } from '../runtime-verify.mjs';
@@ -26,6 +27,7 @@ const card = (id, text, y, extra = {}) => ({ id, kind: 'text', x: 0.08, y, w: 0.
 const TIE = { id: 'ab', kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: 2, connA: 'a', connB: 'b', updatedAt: AT };
 const PLAIN = [card('a', 'Ser Odren', 0.08), card('b', 'Ilse Varro', 0.4), TIE, META];
 const DEF = [card('a', 'Ser Odren', 0.08, VALUES), card('b', 'Ilse Varro', 0.4), TIE, META, LINE];
+const MUTANT = [...PLAIN, card('c', 'The third Card', 0.7), { ...LINE, connA: 'a', connB: 'c' }];
 
 function stored(id) { return `(() => { if (window.wrizoFlushNow) window.wrizoFlushNow(); return (JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === ${J(id)}) || {}).boxes || []; })()`; }
 const READ = "(() => ({ nodes: document.querySelectorAll('body *').length, words: (document.body.innerText + ' ' + [...document.querySelectorAll('input, textarea')].map((e) => e.value).join(' ')).replace(/\\s+/g, ' ').trim() }))()";
@@ -70,7 +72,7 @@ await withHarness(async (app) => {
   await app.evalJs(`(() => {
     const W = window;
     W.wrizoCreateJournalPage({ id: 'rd-source', text: 'The harbour ledger', createdAt: ${J(AT)}, source: 'page', origin: 'loose' });
-    for (const [id, boxes] of [['rd-plain', ${J(PLAIN)}], ['rd-def', ${J(DEF)}]]) {
+    for (const [id, boxes] of [['rd-plain', ${J(PLAIN)}], ['rd-def', ${J(DEF)}], ['rd-mutant', ${J(MUTANT)}]]) {
       W.wrizoCreateJournalPage({ id, text: 'People of Corrow', createdAt: ${J(AT)}, source: 'page', origin: 'loose', pageType: 'board', boxes });
       W.wrizoAddPageLink(id, { aBoxId: 'a', bEntryId: 'rd-source' });
     }
@@ -84,6 +86,9 @@ await withHarness(async (app) => {
     J({ board: differ(p.board.words, d.board.words), card: differ(p.onCard.words, d.onCard.words), nodes: [p.board.nodes, d.board.nodes, p.onCard.nodes, d.onCard.nodes], rows: [p.rows.rows, d.rows.rows] }));
   const after = await app.evalJs(stored('rd-def'));
   ok('N2: and what is stored is unchanged: the definition byte for byte, the Card with its values', J(after.filter((x) => x.cardKindDef)) === J([LINE]) && J(after.find((x) => x.id === 'a')?.fields) === J(VALUES.fields), J(after.map((x) => x.id)));
+
+  const x = await drawer(app, 'rd-mutant');
+  ok('M1 (the red): given two ends, the same entry IS listed by the drawer, so N1 can fail', x.rows.rows.some((r) => /The third Card/.test(r)), J(x.rows.rows));
 
   // the Trash
   await open(app, 'rd-def');
@@ -116,13 +121,13 @@ await withHarness(async (app) => {
     await sleep(1500);
     return { layer: await app.evalJs("!!document.querySelector('[data-flux3-layer]')"), ...(await app.evalJs(READ)) };
   };
-  const fp = await schema('rd-plain');
-  const fd = await schema('rd-def');
-  // the Card was deleted and restored on `def` only, so its readouts are compared on a fresh pair
-  await app.evalJs(`(() => { const W = window; for (const [id, boxes] of [['rd-plain2', ${J(PLAIN)}], ['rd-def2', ${J(DEF)}]]) W.wrizoCreateJournalPage({ id, text: 'People of Corrow', createdAt: ${J(AT)}, source: 'page', origin: 'loose', pageType: 'board', boxes }); W.wrizoFlushNow(); return null; })()`);
+  // the Card was deleted and restored on `def` only, so the Schema is compared on a fresh pair
+  await app.evalJs(`(() => { const W = window; for (const [id, boxes] of [['rd-plain2', ${J(PLAIN)}], ['rd-def2', ${J(DEF)}], ['rd-mutant2', ${J(MUTANT)}]]) W.wrizoCreateJournalPage({ id, text: 'People of Corrow', createdAt: ${J(AT)}, source: 'page', origin: 'loose', pageType: 'board', boxes }); W.wrizoFlushNow(); return null; })()`);
   const f1 = await schema('rd-plain2');
   const f2 = await schema('rd-def2');
-  ok('F1: Flux\'s Schema is up, and counts and draws the same with a definition as without', f1.layer && f2.layer && /link/i.test(f1.words) && f1.words === f2.words && f1.nodes === f2.nodes, J({ differ: differ(f1.words, f2.words), nodes: [f1.nodes, f2.nodes], first: [fp.nodes, fd.nodes] }));
+  ok('F1: Flux\'s Schema is up, and counts and draws the same with a definition as without', f1.layer && f2.layer && /connections\s*1\b/i.test(f1.words) && f1.words === f2.words && f1.nodes === f2.nodes, J({ layer: [f1.layer, f2.layer], readout: f1.words.match(/.{0,30}connections.{0,30}/i)?.[0] ?? f1.words.slice(0, 200), differ: differ(f1.words, f2.words), nodes: [f1.nodes, f2.nodes] }));
+  const f3 = await schema('rd-mutant2');
+  ok('M2 (the red): given two ends, the same entry IS counted, so F1 can fail', f3.layer && /connections\s*2\b/i.test(f3.words), J(f3.words.match(/.{0,30}connections.{0,30}/i)?.[0] ?? null));
   return checks;
 });
 
