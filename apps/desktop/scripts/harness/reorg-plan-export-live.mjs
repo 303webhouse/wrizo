@@ -27,7 +27,9 @@ const DS = "(() => { const p = JSON.parse(localStorage.getItem('writer-studio-pr
 const BOX = "(() => { const b = document.querySelector('[data-plan-include]'); if (!b) return null; const i = b.querySelector('input[type=checkbox]'); return { checked: !!i && i.checked, disabled: !!i && i.disabled, text: (b.textContent || '').trim() }; })()";
 // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the Plan's heading in the file is the Back menu's tab word, The Plan. The original, verbatim:
 // const WANT_MD = '# Brief\n\n## Plan\n\n- 1 Alpha\n- 2 Beta\n- 3 Gamma\n\n## Opening\n\nOpening words.\n\n## Close\n\nClosing words.\n';
-const WANT_MD = '# Brief\n\n## The Plan\n\n- 1 Alpha\n- 2 Beta\n- 3 Gamma\n\n## Opening\n\nOpening words.\n\n## Close\n\nClosing words.\n';
+// SUPERSEDED (Dec 9, Nick at 4:28 pm: the tab reads "Plan"): as it stood, verbatim:
+// const WANT_MD = '# Brief\n\n## The Plan\n\n- 1 Alpha\n- 2 Beta\n- 3 Gamma\n\n## Opening\n\nOpening words.\n\n## Close\n\nClosing words.\n';
+const WANT_MD = '# Brief\n\n## Plan\n\n- 1 Alpha\n- 2 Beta\n- 3 Gamma\n\n## Opening\n\nOpening words.\n\n## Close\n\nClosing words.\n';
 const AS_TODAY = '# Brief\n\n## Opening\n\nOpening words.\n\n## Close\n\nClosing words.\n';
 
 async function seed(app) {
@@ -75,8 +77,11 @@ await withHarness(async (app) => {
   const s0 = await app.evalJs(STORE), k0 = await app.evalJs(KEYS);
   const mark = await app.evalJs("document.querySelector('.forward-only-editor').__peMark = 1; " + PAGE);
   const box0 = await app.evalJs(BOX);
-  ok('PE1 the Plan tab holds a checkbox "Include the Plan in what goes out", unticked, only while the sheet is open',
-    closed === null && !!box0 && box0.checked === false && box0.disabled === false && /Include the Plan/.test(box0.text), { closed, box0 });
+  // SUPERSEDED (Dec 9, Nick at 4:28 pm: the tab reads "Plan"): as it stood, verbatim:
+  // ok('PE1 the Plan tab holds a checkbox "Include the Plan in what goes out", unticked, only while the sheet is open',
+  // closed === null && !!box0 && box0.checked === false && box0.disabled === false && /Include the Plan/.test(box0.text), { closed, box0 });
+  ok('PE1 the Plan tab holds a checkbox "Include Plan in what goes out", unticked, only while the sheet is open',
+    closed === null && !!box0 && box0.checked === false && box0.disabled === false && /Include Plan/.test(box0.text), { closed, box0 });
 
   const off = await exportMd(app);
   await app.evalJs(press('[data-plan-include] input[type=checkbox]')); await sleep(400);
@@ -86,7 +91,10 @@ await withHarness(async (app) => {
   const off2 = await exportMd(app);
   // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the name's line as it stood, verbatim:
   // ok('PE2 unticked the Markdown file is as today; ticked it carries "## Plan" and the three rows, numbered, in her order, before the Parts; unticked again it is as today',
-  ok('PE2 unticked the Markdown file is as today; ticked it carries "## The Plan" and the three rows, numbered, in her order, before the Sections; unticked again it is as today',
+  // SUPERSEDED (Dec 9, Nick at 4:28 pm: the tab reads "Plan"): as it stood, verbatim:
+  // ok('PE2 unticked the Markdown file is as today; ticked it carries "## The Plan" and the three rows, numbered, in her order, before the Sections; unticked again it is as today',
+  // off === AS_TODAY && on === WANT_MD && !!box1 && box1.checked === true && off2 === AS_TODAY, { off, on, box1, off2 });
+  ok('PE2 unticked the Markdown file is as today; ticked it carries "## Plan" and the three rows, numbered, in her order, before the Sections; unticked again it is as today',
     off === AS_TODAY && on === WANT_MD && !!box1 && box1.checked === true && off2 === AS_TODAY, { off, on, box1, off2 });
 
   const after = await app.evalJs(PAGE);

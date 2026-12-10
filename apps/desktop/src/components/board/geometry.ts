@@ -63,4 +63,4 @@ export function notecardExcerpt(text: string): { title: string; excerpt: string 
 }
 
 // Undo puts back only what the action changed: the boxes it acted on, and what it changed on them ('gone': it took them away). `before` is read for those alone.
-export type LastAction = { before: Box[]; ids: readonly string[]; fields: readonly (keyof Box)[] | 'gone' } | null;
+export type LastAction = { before: Box[]; ids: readonly string[]; fields: readonly (keyof Box)[] | 'gone'; tick?: { line: number; left: string } } | null;

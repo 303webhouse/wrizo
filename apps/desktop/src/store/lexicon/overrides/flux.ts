@@ -284,5 +284,12 @@ export const FLUX_OVERRIDES = {
     // VISUAL's narrow window (Dec 3): the same line in Flux's word for a Page (flux-v2 LX2b)
     pageInkAway: 'This Doc has a drawing. Widen the window to see it.',
     partToPages: 'Your Docs',
+    // one tag's Cards as a view (TUTOR-B, T4): Flux's words for a Board and a Page (flux-v2 LX2b)
+    reorgViewCount: '{n} Cards from {m} circuits',
+    reorgViewCountOneBoard: '{n} Cards from 1 circuit',
+    reorgViewCountOne: '1 Card from 1 circuit',
+    reorgViewGroupBy: 'Group by circuit',
+    reorgViewPlace: 'Place on a doc',
+    reorgViewNoPlan: 'No plan yet. A doc gets one from its Plan tab.',
   },
 } satisfies Partial<Record<ThemeId, Partial<Record<DeskTermId, string>>>>;

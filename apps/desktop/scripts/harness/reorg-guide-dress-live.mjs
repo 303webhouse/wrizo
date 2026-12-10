@@ -2,7 +2,7 @@
 //   HEAD    each theme's header: Arbor "The Guide" and three leaves, Flux "Guide // Diagnostic" and three nodes, Machina "Guide · Intake" and "01 / 03"; the marks light as she answers
 //   TILES   the first question's six tiles in three columns, each with its picture; the heading, the tiles and the line under them as Nick worded them
 //   KEYS    Machina answers to 1-9; Arbor and Flux do not
-//   LAND    the plate: picture, name, "with ... in the Plan", size, Start in the theme's guide colour (not brass); "Or", the alternative and "Just Start Blank", each with Start
+//   LAND    the plate: picture, name, "with ... in its Plan", size, Start in the theme's guide colour (not brass); "Or", the alternative and "Just Start Blank", each with Start
 //   FLOOR   every word on the panel reads 4.5:1 or better; a focused tile wears a 2 px ring
 //   FIT     the panel stands whole on the screen at 1366 x 768 and 1536 x 706
 //   LIGHT   Machina's light room and Flux's light page dress the panel as the brief says; Arbor's alcove stays olive by day
@@ -140,8 +140,11 @@ async function suite(app, theme) {
   await press(app, '[data-guide-option="person"]');
   await frame(app, `guide-${theme}-1366-landing`);
   const land = await read(app, 'window.__g.land()');
-  ok('LAND: the plate names the preset, says "with ... in the" Plan, gives its size and carries a picture' + tag,
-    land?.name === 'Novel' && /^with .+ in the (Plan|Spine)$/.test(land.with ?? '') && /\d/.test(land.facts ?? '') && land.art, land);
+  // PARKED (POLISH, Dec 9; the NAME is "Plan" and a sentence takes "a Plan", "your Plan" or "its Plan" - Fable, 6:00 pm; mend asked 10:30 pm). The former, verbatim:
+  //>ok('LAND: the plate names the preset, says "with ... in the" Plan, gives its size and carries a picture' + tag,
+  //>  land?.name === 'Novel' && /^with .+ in the (Plan|Spine)$/.test(land.with ?? '') && /\d/.test(land.facts ?? '') && land.art, land);
+  ok('LAND: the plate names the preset, says "with ... in its Plan", gives its size and carries a picture' + tag,
+    land?.name === 'Novel' && /^with .+ in its Plan$/.test(land.with ?? '') && /\d/.test(land.facts ?? '') && land.art, land);
   ok('LAND: Start is filled in the theme\'s guide colour, never brass' + tag, !!land?.start && !/rgba\(0, 0, 0, 0\)|transparent/.test(land.start.bg) && !BRASS.test(land.start.bg), land?.start);
   ok('LAND: then "Or": the alternative as "Novel with ..." and "Just Start Blank", each with Start' + tag,
     !!land && land.or === (theme === 'flux' ? 'Alternatives' : 'Or') && /^Novel with .+/.test(land.alt?.name ?? '') && land.alt.start && land.blank?.name === 'Just Start Blank' && land.blank.start, land);
