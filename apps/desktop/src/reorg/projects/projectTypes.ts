@@ -28,6 +28,8 @@ export interface ProjectType {
   opens?: 'board';
   /** a Page whose preset one more question picks (TV Series: "Half-Hour or Hour?" picks the pilot's): the Page at `page` takes the chosen one of `options`, else its own preset */
   pilot?: { page: number; options: readonly string[] };
+  /** what the Project room says AT ARRIVAL only (reorg/room/ProjectRoom.tsx): the line beside the type's word, one line a card in the order above, and a foot (a note, and a tip whose {name} is Session to Story) */
+  room?: { line: GuideTermId; pages: readonly GuideTermId[]; boards: readonly GuideTermId[]; foot?: GuideTermId; tip?: GuideTermId };
 }
 
 const WORLD_BIBLE = ['The World', 'Rules', 'Peoples and Factions', 'Places', 'History', 'Open Questions'] as const;

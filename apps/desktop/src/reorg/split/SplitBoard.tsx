@@ -4,7 +4,8 @@ import { useDeskLexicon } from '../../store/deskLexicon';
 import { generateId, getJournalEntry, getJournalEntryIncludingDeleted, getSystemKind, saveBoardBoxes, stashDeletedBoxes } from '../../store/persistence';
 import { liveBoxes } from '../../store/boxTombstones';
 import { withCardText } from '../../store/textMarks';
-import { homeViewOf, kindOf, viewsOf, type BoardView } from '../../store/boardKind';
+import { homeViewOf, kindOf, openingViewOf, viewsOf, type BoardView } from '../../store/boardKind';
+import { useBoardKinds } from '../boardKinds/useBoardKinds';
 import { cardTypeStyle, ensureFaceLoaded } from '../../store/fontRoster';
 import { greyToShow, promptToShow } from '../../store/guided';
 import { registerFlush } from '../../store/flushRegistry';
@@ -60,6 +61,7 @@ type Ghost = { kind: 'move'; ids: string[]; dx: number; dy: number } | { kind: '
 type Step = { before: Box[]; ids: readonly string[]; did: readonly ('x' | 'y' | 'w' | 'h')[] | 'made' | 'gone' };
 
 export function SplitBoard({ entry }: { entry: JournalEntry }) {
+  const kinds = useBoardKinds();
   const { t } = useDeskLexicon();
   const toast = useActionToast();
   const [, bump] = useReducer((n: number) => n + 1, 0);
@@ -69,7 +71,7 @@ export function SplitBoard({ entry }: { entry: JournalEntry }) {
   // a system board's cards are derived from elsewhere, and a board in the Trash is read, never edited: both stay look-only
   const editable = !!stored && !stored.deletedAt && !getSystemKind(stored);
   const offered = viewsOf(kindOf(cur)).filter((v) => SPLIT_VIEWS.includes(v));
-  const home = homeViewOf(cur);
+  const home = kinds ? openingViewOf(cur) : homeViewOf(cur);
   const [view, setView] = useState<BoardView>(offered.includes(home) ? home : 'open');
   const [cam, setCam] = useState({ s: 1, x: 0, y: 0 });
   const camRef = useRef(cam);

@@ -1,7 +1,8 @@
 import { useDeskLexicon } from '../store/deskLexicon';
 import type { ReactNode } from 'react';
 import { useBoardSnapshot, getBoardActions } from '../store/boardSelection';
-import { flushNow, getJournalEntry, getPageLinksOf, getPageLinksTo, getUnbornEntry, removePageLink, subscribe } from '../store/persistence';
+import { flushNow, getJournalEntry, getPageLinksOf, getPageLinksTo, getUnbornEntry, removePageLink, subscribe, getPagePlanIds } from '../store/persistence';
+import { severalPlansOn } from '../store/planShowing';
 import { requestDelete } from '../store/deleteGate';
 import { withoutFontMarks } from '../store/markRuns';
 import { setLinkDock } from '../store/linkDock';
@@ -11,6 +12,8 @@ import { AssetAddMenu } from '../reorg/backMenu/AssetAddMenu';
 import { ASSET_SORTS, setAssetsSort, sortSourceSections, useAssetsSort, type AssetSort } from '../reorg/backMenu/assetSort';
 import { addDocAsset, docAssetsOf, hasMadeDoc, removeDocAsset } from '../reorg/docSettings';
 import { unbornHref } from '../store/unbornPage';
+import { useBoardKinds } from '../reorg/boardKinds/useBoardKinds';
+import { askNewBoard } from '../reorg/boardKinds/newBoardAsk';
 import { SourceList, type OwnerActs } from '../reorg/backMenu/SourceList';
 import { sharedTagsOf, sourceSectionsOf, type OwnedGroups } from '../reorg/backMenu/sourceKinds';
 import { partsOfDoc } from '../reorg/partsSeam';
@@ -42,6 +45,7 @@ const titleOf = (text: string | undefined): string => (withoutFontMarks(text ?? 
 // grouped by board (reorg/backMenu/assetGroups.ts). Absent (every other caller) = today's pane, byte for byte.
 export function ConnectionsDrawerPanel({ only, help, back, mode, beside }: { only?: 'board' | 'grafts'; help?: ReactNode; back?: boolean; mode?: string; beside?: boolean } = {}) {
   const { t } = useDeskLexicon();
+  const kinds = useBoardKinds();
   const navigate = useNavigate();
   const snap = useBoardSnapshot();
   const location = useLocation();
@@ -158,7 +162,9 @@ export function ConnectionsDrawerPanel({ only, help, back, mode, beside }: { onl
   const openNew = (kind: 'board' | 'doc', asset: { part: string } | { doc: string }) => {
     if (!page) return;
     flushNow();
-    navigate(unbornHref({ origin: 'loose', kind: kind === 'board' ? 'board' : 'prose', asset }), { state: { fromBoardId: page.id, fromBoardTitle: titleOf(page.text) } });
+    const state = { fromBoardId: page.id, fromBoardTitle: titleOf(page.text) };
+    if (kind === 'board' && kinds) { askNewBoard({ where: () => ({ origin: 'loose', asset }), state }); return; }
+    navigate(unbornHref({ origin: 'loose', kind: kind === 'board' ? 'board' : 'prose', asset }), { state });
   };
   const hideFor = (partId: string) => (cardId: string, title: string) => {
     hidePlanCard(partId, cardId);
@@ -172,7 +178,7 @@ export function ConnectionsDrawerPanel({ only, help, back, mode, beside }: { onl
   ] : [];
   const linkDates = new Map<string, string>();
   if (sortBy) for (const p of docParts) for (const l of [...getPageLinksOf(p.id), ...getPageLinksTo(p.id)]) linkDates.set(l.id, l.createdAt);
-  const sections = sortSourceSections(sourceSectionsOf(owned, page?.planBoardId ?? null), sortBy,
+  const sections = sortSourceSections(sourceSectionsOf(owned, page?.planBoardId ?? null, page && severalPlansOn() ? new Set(getPagePlanIds(page.id)) : undefined), sortBy,
     (it) => docDates.get(it.key) ?? docDates.get(it.row.key) ?? (it.row.linkId ? linkDates.get(it.row.linkId) ?? '' : getJournalEntry(it.row.entryId)?.createdAt ?? ''), placeLabelOf);
   const actsFor = (owner: string): OwnerActs => (owner === 'doc'
     ? { onRemove: removeDoc, onHide: () => {}, parts: docParts.map((d) => ({ id: d.id, word: d.name || t('reorgUntitled') })), onToPart: toPartFrom('doc'), fromDoc: true, sectionName: null }

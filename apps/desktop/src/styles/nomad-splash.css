@@ -1,7 +1,7 @@
-/* NOMAD'S SPLASH "Braid" v4 (nomad/SplashBraid.tsx; it comes with the drawing, only to a gated device wearing Nomad). The colours are the approved picture's own, night and day. Brass is the route, a lit
-   stage, the tagline, the spark and a door while it is pressed, nothing else. Every movement runs once. */
-.wz-nomad-splash{ --ns-channel:rgba(201,169,138,.20); --ns-glyph:rgba(201,169,138,.55); --ns-horizon:rgba(160,50,60,.42); --ns-mark:#B7BC9A; --ns-door:#C9A98A; --ns-door-hi:#F3E7D6; --ns-press:#FF9800; display:block; fill:none; stroke-linecap:round; stroke-linejoin:round; }
-:root[data-nomad-room='light'] .wz-nomad-splash{ --ns-channel:rgba(110,117,79,.26); --ns-glyph:rgba(110,117,79,.65); --ns-horizon:rgba(176,120,80,.30); --ns-mark:#6E754F; --ns-door:#5E6543; --ns-door-hi:#2F3420; --ns-press:#B35F00; }
+/* NOMAD'S SPLASH "Braid" v5.1 (nomad/SplashBraid.tsx; it comes with the drawing, only to a gated device wearing Nomad). The colours are the approved picture's own, night and day. Brass is the route, a lit
+   stage, the tagline, the spark and a door while it is pressed, nothing else; the doors wear the mark's ink. Every movement runs once. */
+.wz-nomad-splash{ --ns-ground:#140708; --ns-channel:rgba(201,169,138,.20); --ns-glyph:rgba(201,169,138,.55); --ns-mark:#B7BC9A; --ns-door-hi:#F3E7D6; --ns-press:#FF9800; display:block; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+:root[data-nomad-room='light'] .wz-nomad-splash{ --ns-ground:#F5F4E6; --ns-channel:rgba(110,117,79,.26); --ns-glyph:rgba(110,117,79,.65); --ns-mark:#6E754F; --ns-door-hi:#2F3420; --ns-press:#B35F00; }
 /* the splash's veil is the ground itself, so the picture has no box; the front door stands on the same ground */
 .wz-splash[data-splash-theme='nomad'] .wz-splash-veil{ background:#140708; }
 :root[data-nomad-room='light'] .wz-splash[data-splash-theme='nomad'] .wz-splash-veil{ background:#F5F4E6; }
@@ -16,8 +16,26 @@
 :root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .wz-arrival:has(.nomad-behind){ background:#F5F4E6; }
 :root[data-nomad][data-theme='nomad'] .wz-arrival:has(.nomad-behind) .wz-ambient{ display:none; }
 
-.wz-nomad-splash .glow-in{ stop-color:var(--ns-horizon); }
-.wz-nomad-splash .glow-out{ stop-color:var(--ns-horizon); stop-opacity:0; }
+/* the afterglow: by night amber, rose and dusky violet going up into the dark; by day a soft peach haze */
+.wz-nomad-splash .ag0{ stop-color:#2A1630; stop-opacity:0; }
+.wz-nomad-splash .ag1{ stop-color:#3A1E3E; stop-opacity:.32; }
+.wz-nomad-splash .ag2{ stop-color:#7A3A40; stop-opacity:.42; }
+.wz-nomad-splash .ag3{ stop-color:#C46A3E; stop-opacity:.55; }
+.wz-nomad-splash .ag4{ stop-color:#E8975A; stop-opacity:.62; }
+.wz-nomad-splash .ag3r{ stop-color:#B0603A; stop-opacity:.16; }
+.wz-nomad-splash .agline{ fill:#F0A868; opacity:.42; }
+:root[data-nomad-room='light'] .wz-nomad-splash .ag0{ stop-color:#F3DCC8; }
+:root[data-nomad-room='light'] .wz-nomad-splash .ag1{ stop-color:#EAD2D6; stop-opacity:.28; }
+:root[data-nomad-room='light'] .wz-nomad-splash .ag2{ stop-color:#EBC2AE; stop-opacity:.38; }
+:root[data-nomad-room='light'] .wz-nomad-splash .ag3{ stop-color:#F2B27E; stop-opacity:.45; }
+:root[data-nomad-room='light'] .wz-nomad-splash .ag4{ stop-color:#F6C28E; stop-opacity:.6; }
+:root[data-nomad-room='light'] .wz-nomad-splash .ag3r{ stop-color:#E9B58A; stop-opacity:.14; }
+:root[data-nomad-room='light'] .wz-nomad-splash .agline{ fill:#F4B47A; opacity:.5; }
+/* the mask that keeps it wide and flat: white lets it through, and thins away to nothing */
+.wz-nomad-splash .agm0{ stop-color:#fff; }
+.wz-nomad-splash .agm1{ stop-color:#fff; stop-opacity:.8; }
+.wz-nomad-splash .agm2{ stop-color:#fff; stop-opacity:.18; }
+.wz-nomad-splash .agm3{ stop-color:#fff; stop-opacity:0; }
 .wz-nomad-splash .line-mid{ stop-color:var(--ns-channel); }
 .wz-nomad-splash .line-end{ stop-color:var(--ns-channel); stop-opacity:0; }
 .wz-nomad-splash .horizon{ stroke-width:1; }
@@ -29,31 +47,30 @@
 .wz-nomad-splash .stage{ stroke:var(--ns-glyph); stroke-width:1.8; animation:wz-nomad-splash-stage .25s ease var(--at) forwards; }
 .wz-nomad-splash .stage[data-stage='Final draft'] .pop{ transform-box:fill-box; transform-origin:center; animation:wz-nomad-splash-pop .5s ease 2.95s; }
 
-/* the doors: no box. They blow in from the left like sand, the glyph first, then the word letter by letter */
+/* the doors: two glyphs. They blow in from the left like sand and stay; a glyph's name shows in a small box under it on hover and on Tab */
 .wz-nomad-splash .door{ pointer-events:none; }
 .wz-nomad-splash .door.live{ pointer-events:auto; }
 .wz-nomad-splash rect.hit{ fill:transparent; stroke:none; }
-/* the button is the whole of a door's reach and shows nothing of its own: the glyph and word over it let the pointer through */
+/* the button is the whole of a door's reach and shows nothing of its own: the glyph and the box over it let the pointer through */
 .wz-nomad-splash .door button.hit{ all:unset; display:block; width:100%; height:100%; cursor:pointer; }
 .wz-nomad-splash .door button.hit:disabled{ cursor:default; }
-.wz-nomad-splash .door .dg, .wz-nomad-splash .door text{ pointer-events:none; }
-.wz-nomad-splash .dg{ stroke:var(--ns-door); stroke-width:1.8; animation:wz-nomad-splash-blow .26s ease-in-out var(--at) backwards; }
-.wz-nomad-splash .door text{ fill:var(--ns-door); stroke:none; font-family:'Figtree Variable', 'Figtree', sans-serif; font-weight:600; font-size:23px; letter-spacing:.06em; }
-.wz-nomad-splash .door tspan{ animation:wz-nomad-splash-letter .22s ease-in-out var(--at) backwards; }
+.wz-nomad-splash .door .dg, .wz-nomad-splash .door .tip{ pointer-events:none; }
+.wz-nomad-splash .dg{ stroke:var(--ns-mark); stroke-width:1.25; animation:wz-nomad-splash-blow .32s ease-in-out var(--at) backwards; }
+.wz-nomad-splash .door .tip{ opacity:0; transition:opacity .15s; }
+.wz-nomad-splash .door .tip rect{ fill:var(--ns-ground); stroke:var(--ns-mark); stroke-width:1; }
+.wz-nomad-splash .door .tip text{ fill:var(--ns-mark); stroke:none; font-family:'Figtree Variable', 'Figtree', sans-serif; font-weight:600; letter-spacing:.06em; }
+.wz-nomad-splash .door.live:hover .tip, .wz-nomad-splash .door:has(button:focus-visible) .tip{ opacity:1; }
 .wz-nomad-splash .door.live:hover .dg, .wz-nomad-splash .door:has(button:focus-visible) .dg{ stroke:var(--ns-door-hi); }
-.wz-nomad-splash .door.live:hover text, .wz-nomad-splash .door:has(button:focus-visible) text{ fill:var(--ns-door-hi); }
 .wz-nomad-splash .door.live:active .dg{ stroke:var(--ns-press); }
-.wz-nomad-splash .door.live:active text{ fill:var(--ns-press); }
 
 /* the finished frame: the front door, behind the sign-in panel, and reduced motion */
 .wz-nomad-splash.still .lit{ opacity:1; animation:none; }
 .wz-nomad-splash.still .stage{ stroke:#FF9800; filter:drop-shadow(0 0 4px rgba(255,152,0,.55)); animation:none; }
-.wz-nomad-splash.still .stage .pop, .wz-nomad-splash.still .mark, .wz-nomad-splash.still .tag, .wz-nomad-splash.still .spark, .wz-nomad-splash.still .dg, .wz-nomad-splash.still .door tspan{ animation:none; }
+.wz-nomad-splash.still .stage .pop, .wz-nomad-splash.still .mark, .wz-nomad-splash.still .tag, .wz-nomad-splash.still .spark, .wz-nomad-splash.still .dg{ animation:none; }
 
 @keyframes wz-nomad-splash-on{ to{ opacity:1; } }
 @keyframes wz-nomad-splash-stage{ to{ stroke:#FF9800; filter:drop-shadow(0 0 4px rgba(255,152,0,.55)); } }
 @keyframes wz-nomad-splash-pop{ 50%{ transform:scale(1.1); } }
 @keyframes wz-nomad-splash-wipe{ from{ clip-path:inset(-10px 100% -10px -10px) fill-box; } to{ clip-path:inset(-10px -10px -10px -10px) fill-box; } }
 @keyframes wz-nomad-splash-spark{ 0%{ opacity:0; } 25%{ opacity:1; } 100%{ opacity:.4; } }
-@keyframes wz-nomad-splash-blow{ from{ opacity:0; transform:translateX(-14px); } }
-@keyframes wz-nomad-splash-letter{ from{ fill-opacity:0; } }
+@keyframes wz-nomad-splash-blow{ from{ opacity:0; transform:translateX(-12px); } }

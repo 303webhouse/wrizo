@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import type { JournalEntry, StyleGuide } from '../types';
 import { useDeskLexicon } from '../store/deskLexicon';
-import { flushNow, subscribe } from '../store/persistence';
+import { flushNow, getProject, subscribe } from '../store/persistence';
 import { applyPreset, applyQuickPreset, applyStyleGuide, addSpecialPart } from './docKindActs';
 import { PRESETS, QUICK_MAX, STYLES, parseQuickNames, specialName, type DocStyle, type PresetGroup, type SpecialKind } from './docKinds';
 import { PRESET_NOTES } from './presetNotes';
@@ -46,6 +46,8 @@ export function DocKindMenu({ entry, host, beforeWrite }: { entry: JournalEntry;
   const wrap = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const screenplay = entry.pageType === 'script' || entry.pageSettings?.kind === 'screenplay';
+  // a preset that gives its Page a kind of its own ("Session Notes") is not offered on a screenplay Project: the new kind would take the screenplay away (Fable, Dec 9)
+  const keepsKind = !!entry.projectId && getProject(entry.projectId)?.kind === 'screenplay';
   const kindWord = t(screenplay ? 'reorgDocKindScreenplay' : 'reorgDocKindStandard');
   const close = (focus: boolean) => { setOpen(false); setSub(null); if (focus) toggle.current?.focus(); };
 
@@ -140,7 +142,7 @@ export function DocKindMenu({ entry, host, beforeWrite }: { entry: JournalEntry;
                   {GROUPS.filter((g) => PRESETS.some((p) => p.group === g && (p.kind === 'screenplay') === screenplay)).map((g) => (
                     <div key={g} className="reorg-dockind-group" data-preset-group={g} role="group" aria-label={t(GROUP_WORD[g])}>
                       <div className="reorg-dockind-grouphead">{t(GROUP_WORD[g])}</div>
-                      {PRESETS.filter((p) => p.group === g).map((p) => {
+                      {PRESETS.filter((p) => p.group === g && !(p.docKind && keepsKind)).map((p) => {
                         const pick = <button key={p.id} type="button" data-preset-pick={p.id} onClick={() => act(() => { applyPreset(entry.id, p.id); })}>{p.label}</button>;
                         // the new presets carry a "?" (presetNotes.ts); the live ones stay as they were, a lone button
                         const note = PRESET_NOTES[p.id];

@@ -3,6 +3,7 @@ import type { DeskTermId } from '../../store/lexicon/terms';
 import { getJournalEntry, subscribe } from '../../store/persistence';
 import { beforeExport } from '../beforeExportRules';
 import { publicationFacts, publicationSignature, unattachedPlanRows } from '../publishing';
+import { shownPlanId, subscribePlans } from '../../store/planShowing';
 import { lensRoster, type LensStage } from './feedbackLenses';
 
 // WORKSHOP'S COUNTS (Fable, Dec 5, 6:10 pm): under Before Sending, with no AI at all, what Before You Export counts about what is not ready: Plan rows on no Section, Sections with no words
@@ -11,7 +12,7 @@ import { lensRoster, type LensStage } from './feedbackLenses';
 export function WorkshopCounts({ t, entryId, blank, head }: { t: (k: DeskTermId) => string; entryId: string; blank: boolean; head: boolean }) {
   const signature = useSyncExternalStore(subscribe, () => publicationSignature(entryId));
   const parts = useMemo(() => publicationFacts(entryId), [entryId, signature, blank]);   // eslint-disable-line react-hooks/exhaustive-deps
-  const rows = useSyncExternalStore(subscribe, () => unattachedPlanRows(entryId));
+  const rows = useSyncExternalStore(subscribePlans, () => unattachedPlanRows(entryId, shownPlanId(entryId)));
   const drawn = (getJournalEntry(entryId)?.strokes?.length ?? 0) > 0;
   const { notes } = beforeExport(parts.map((p) => (p.id === entryId ? { ...p, empty: blank && !drawn } : p)), new Set(), 0, rows);
   const say = (one: DeskTermId, many: DeskTermId, n: number) => t(n === 1 ? one : many).replace('{n}', String(n));
