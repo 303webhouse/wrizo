@@ -6,6 +6,9 @@
 }
 .wz-tag-first { border-top-left-radius: 4px; border-bottom-left-radius: 4px; }
 .wz-tag-last { border-top-right-radius: 4px; border-bottom-right-radius: 4px; }
+/* a chip is a door to its tag's view (useTagPress.ts) */
+.wz-tag[data-door] { cursor: pointer; }
+.wz-tag[data-door]:focus-visible { outline: 1px solid var(--accent-rest); outline-offset: 1px; }
 
 /* T2, the "#" list in a Card's editor (components/board/TagPicker.tsx): over the Card, under the caret, in the Card's own paper and ink. */
 .wz-tag-picker { position: fixed; z-index: 230; min-width: 13rem; max-width: min(22rem, calc(100vw - 16px)); background: var(--card-stock); color: var(--ink-on-card); border: 1px solid var(--card-hairline); box-shadow: 0 10px 30px rgba(0, 0, 0, .45); font-size: 13px; line-height: 1.4; text-align: left; user-select: none; }

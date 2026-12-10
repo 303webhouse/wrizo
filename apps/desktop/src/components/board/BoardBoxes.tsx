@@ -11,6 +11,7 @@ import { useFileUrl } from '../../store/useFileUrl';
 import type { Box, Stroke, TextMark } from '../../types';
 import { notecardExcerpt } from './geometry';
 import { chipHtml } from './tagChips';
+import { useTagPress } from './useTagPress';
 import { NOTES_GATE } from '../../store/notesGate';
 import { useTheme } from '../../store/theme';
 import { tickHtml } from './tickMarks';
@@ -122,8 +123,9 @@ export function BoardPinBox({ box }: { box: Box }) {
 
 // a read-only face (a double-click opens BoardCardPopup); a ported card (sourceEntryId) shows the bounded excerpt, so its full stored text cannot inflate the reflow floor [BoardEditor §7]
 export function BoardTextBox({
-  boxId, initialText, measureRef, sourceEntryId, typeStyle, prompt, textMarks, file, talk, onTick,
+  boxId, initialText, measureRef, sourceEntryId, typeStyle, prompt, textMarks, file, talk, onTick, onTag,
 }: {
+  onTag?: (tag: string) => void;   // a press on a chip opens that tag's view; absent where a chip is no door
   onTick?: (line: number) => void;   // T6: a press on a tick box turns that line's mark over; absent where the Board cannot be edited
   talk?: true;   // a saved talk's Card: a copy from it is not recorded as hers
   file?: string;   // a photo card: the picture, then her words as its caption
@@ -154,10 +156,12 @@ export function BoardTextBox({
   // const html = useMemo(() => (chips ? chipHtml(drawn, initialText) : drawn), [chips, drawn, initialText]);
   // [successor] the chips, then the tick boxes (components/board/tickMarks.ts), under the same switch
   const canTick = !!onTick;
-  const html = useMemo(() => (chips ? tickHtml(chipHtml(drawn, initialText), initialText, canTick) : drawn), [chips, drawn, initialText, canTick]);
+  const door = !!onTag;
+  const html = useMemo(() => (chips ? tickHtml(chipHtml(drawn, initialText, door), initialText, canTick) : drawn), [chips, drawn, initialText, canTick, door]);
   const face = useRef<HTMLDivElement | null>(null);
   const faceRef = (el: HTMLDivElement | null) => { face.current = el; measureRef(boxId, el); };
   useTickPress(face, chips, html, onTick);
+  useTagPress(face, chips && door, onTag);
   const words = (): { __html: string } => ({ __html: html });
   if (file) {
     // the whole face is measured (the picture and the words), so the card grows to hold both (useBoardReflow listens for the picture's load); textContent stays her stored words

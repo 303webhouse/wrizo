@@ -1286,7 +1286,7 @@ export const CANONICAL_CHROME = {
   reorgViewPlace: 'Place on a Page',
   reorgViewMakeRows: 'Make Plan Rows',
   reorgViewAddTag: 'Add a Tag',
-  reorgViewRemove: 'Remove {tag}',
+  reorgViewRemove: 'Remove {tag} From These Cards',
   reorgViewClear: 'Clear Selection',
   reorgViewFind: 'Find by name',
   reorgViewNoPlace: 'Nothing by that name.',
