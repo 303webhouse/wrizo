@@ -74,7 +74,7 @@ export function TagList({ s, fromId, focusField }: { s: SearchState; fromId: str
                       <span className="reorg-tag-where" data-tag-where>{where(tag)}</span>
                     </>
                   ) : (
-                    // picking a tag opens its Cards as a view (T4, pages/TagView.tsx); the search stays open on its tags for the way back
+                    // picking a tag opens its Cards as a view (T4, reorg/tags/TagView.tsx); the search stays open on its tags for the way back
                     <button type="button" className="reorg-tag-open" data-tag-open onClick={() => navigate(`/tags/${encodeURIComponent(tag.key)}`, { state: { fromId } })}>
                       <span className="reorg-tag-line">
                         <span className="reorg-tag-name" data-tag-name>{shown}</span>

@@ -1071,7 +1071,7 @@ export const CANONICAL_CHROME = {
   reorgTagsRenamedOne: '{from} is now {to} in 1 Card.',
   reorgTagsRenamedMany: '{from} is now {to} in {n} Cards.',
   reorgTagsFoot: 'Rename rewrites the word in every Card that says it, with Undo. A tag is gone when no Card says it.',
-  // one tag's Cards as a view (T4, pages/TagView.tsx)
+  // one tag's Cards as a view (T4, reorg/tags/TagView.tsx)
   reorgViewCount: '{n} Cards from {m} Boards',
   reorgViewCountOneBoard: '{n} Cards from 1 Board',
   reorgViewCountOne: '1 Card from 1 Board',

@@ -2040,3 +2040,10 @@ reorgViewTagged={tag} added to {n} Cards.
 reorgViewTaggedOne={tag} added to 1 Card.
 reorgViewRemoved={tag} taken out of {n} Cards.
 reorgViewRemovedOne={tag} taken out of 1 Card.
+# Flux's noun for a Board and a Page in one tag's view (flux-v2 LX2b); TUTOR-B, T4
+reorgViewCount@flux={n} Cards from {m} circuits
+reorgViewCountOneBoard@flux={n} Cards from 1 circuit
+reorgViewCountOne@flux=1 Card from 1 circuit
+reorgViewGroupBy@flux=Group by circuit
+reorgViewPlace@flux=Place on a doc
+reorgViewNoPlan@flux=No plan yet. A doc gets one from its Plan tab.
