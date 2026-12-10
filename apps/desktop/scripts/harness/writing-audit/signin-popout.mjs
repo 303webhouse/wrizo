@@ -37,7 +37,9 @@
 //   (TRUST, Dec 4: Fable, 2:30 am) P29 EVERY theme, day and night: the create-account face at 1366x768 holds the consent line and NOTHING scrolls; both links can be pressed; the line is no smaller than the 18+ line; P29M a tall line turns it red
 //   (the consent line's two links are real stops) P25M parked; P25M-B: from the tick, Tab reaches the Terms link, the Privacy link, then the button, and Enter on the button submits
 //   D3 (POLISH, Dec 6; Nick: "Middle of the window in every theme is fine"): the box sits in the MIDDLE of the window on every face (P2-B, P9-B, P10-B, P17-B, P20-B, P24-B and their mutants); the old floor under the mark and Machina's pinned foot are parked. The short windows are 250 (Machina) and 420 (Arbor, Flux): the box is 24 px clear above and below and scrolls inside.
-// One line per check: `POPOUT [tag] P1 PASS|FAIL ...` and `SIGNIN-POPOUT [tag] PASS|FAIL`. Run: on Actions via writing-audit.yml, script=signin-popout.mjs, configs theme/off/tone/1366.
+//   (POLISH, Dec 9) THE FLAG-ON LEGS: Arbor's and Flux's redesigns draw their own front doors (theme/on/... is what ships). Arbor's doors arrive after the drawing, so the check waits until a real pointer reaches the door;
+//   the picture behind the panel is Arbor's own front layer (no ghost doors there); Flux's doors are shapes in the picture ([data-flux-door]). With the flag off every read is as it was.
+// One line per check: `POPOUT [tag] P1 PASS|FAIL ...` and `SIGNIN-POPOUT [tag] PASS|FAIL`. Run: on Actions via writing-audit.yml, script=signin-popout.mjs, configs theme/off/tone/1366 and theme/on/tone/1366.
 import { withHarness } from '../../runtime-verify.mjs';
 import { makeDriver, sleep, THEMES } from './lib/driver.mjs';
 
@@ -68,15 +70,33 @@ await withHarness(async (app) => {
   const MID = "(() => { const p = document.querySelector('.wz-popout'); if (!p) return null; const r = p.getBoundingClientRect(); const q = (x) => Math.round(x * 10) / 10; return { top: q(r.top), bottom: q(r.bottom), winH: innerHeight, off: q((r.top + r.bottom) / 2 - innerHeight / 2), btnReachable: !!p.querySelector('button[type=submit]') }; })()";
   const midOk = (g) => !!g && Math.abs(g.off) <= 1.5 && g.top >= 23.5 && g.bottom <= g.winH - 23.5;
   const STAGE = "(() => { const a = document.querySelector('.wz-arrival'); const p = document.querySelector('.wz-popout'); return { stage: a && a.getAttribute('data-stage'), panel: p ? p.getAttribute('data-popout') : null, back: !!document.querySelector('.wz-popout-back') }; })()";
-  await app.waitFor("!!document.querySelector('.wz-arrival-signin') && !document.querySelector('.wz-arrival-signin').disabled", { label: 'the sign-in door' });
+  // PARKED 2026-12-09 (POLISH: the flag-on legs of Arbor and Flux could not find or press a door). The four lines as they stood, verbatim; each reads the same with the flag off:
+  // await app.waitFor("!!document.querySelector('.wz-arrival-signin') && !document.querySelector('.wz-arrival-signin').disabled", { label: 'the sign-in door' });
+  // const doorWord = await ev("document.querySelector('.wz-arrival-signin').textContent.trim()");
+  // const realWrite = await ev("(document.querySelector('.wz-hero .wz-arrival-write') || {}).textContent");
+  // const pt = await ev("(() => { const r = document.querySelector('.wz-arrival-signin').getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()");
+  const ARBOR_ON = cfg.flag === 'on' && cfg.theme === 'plateau';
+  const FLUX_ON = cfg.flag === 'on' && cfg.theme === 'flux';
+  const SIGN = FLUX_ON ? '[data-flux-door=login]' : '.wz-arrival-signin';
+  const WRITE = FLUX_ON ? '[data-flux-door=compose]' : ARBOR_ON ? '.arbor2-front-doors .wz-arrival-write' : '.wz-hero .wz-arrival-write';
+  const FRONT = ARBOR_ON ? '.arbor2-front' : '.wz-hero';
+  // the point a real pointer reaches the door at, or null while it is not yet there to be pressed
+  const REACH = `(() => { const e = document.querySelector('${SIGN}'); if (!e || e.disabled || e.hasAttribute('data-wait')) return null; const r = e.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; const h = document.elementFromPoint(x, y); return h && (h === e || e.contains(h)) ? { x: Math.round(x), y: Math.round(y) } : null; })()`;
+  // a door's words as she reads them (Flux draws them in capitals between brackets, and says them in aria-label)
+  const SAYS = (sel) => `(() => { const e = document.querySelector('${sel}'); return e ? (e.getAttribute('aria-label') || e.textContent || '').split('[').join('').split(']').join('').trim() : null; })()`;
+  const waitDoor = (label) => app.waitFor(`!!${REACH}`, { label, timeout: 25000 });
+  await waitDoor('the sign-in door');
   await sleep(500);
-  const doorWord = await ev("document.querySelector('.wz-arrival-signin').textContent.trim()");
-  const realWrite = await ev("(document.querySelector('.wz-hero .wz-arrival-write') || {}).textContent");
-  const pt = await ev("(() => { const r = document.querySelector('.wz-arrival-signin').getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()");
+  const doorWord = await ev(SAYS(SIGN));
+  const realWrite = await ev(SAYS(WRITE));
+  const pt = await ev(REACH);
   await d.click(pt.x, pt.y, 1);
   await app.waitFor("!!document.querySelector('.wz-popout')", { label: 'the panel', timeout: 8000 }).catch(() => {});
   await sleep(900);
-  const p1 = await ev(`(() => { const p = document.querySelector('.wz-popout'); const h = document.querySelector('.wz-hero'); const door = document.querySelector('.wz-hero .wz-arrival-signin');
+  // PARKED 2026-12-09 (as above), verbatim; with the flag off FRONT is .wz-hero, so the read is the same:
+  // const p1 = await ev(`(() => { const p = document.querySelector('.wz-popout'); const h = document.querySelector('.wz-hero'); const door = document.querySelector('.wz-hero .wz-arrival-signin');
+  // return { panel: !!p, dialog: !!p && p.getAttribute('role') === 'dialog' && p.getAttribute('aria-modal') === 'true', hero: !!h && h.classList.contains('behind'), heroOpacity: h ? getComputedStyle(h).opacity : null, doorPressable: !!door && door.tagName === 'BUTTON' && !door.closest('[aria-hidden="true"]') }; })()`);
+  const p1 = await ev(`(() => { const p = document.querySelector('.wz-popout'); const h = document.querySelector('${FRONT}'); const door = document.querySelector('${FRONT} .wz-arrival-signin');
     return { panel: !!p, dialog: !!p && p.getAttribute('role') === 'dialog' && p.getAttribute('aria-modal') === 'true', hero: !!h && h.classList.contains('behind'), heroOpacity: h ? getComputedStyle(h).opacity : null, doorPressable: !!door && door.tagName === 'BUTTON' && !door.closest('[aria-hidden="true"]') }; })()`);
   check('P1', p1.panel && p1.dialog && p1.hero && Number(p1.heroOpacity) > 0 && !p1.doorPressable, JSON.stringify(p1));
   const active0 = await ev("(() => { const a = document.activeElement; return a ? { tag: a.tagName, type: a.type || null, inPanel: !!a.closest('.wz-popout'), first: a === document.querySelector('.wz-popout input.wz-field') } : null; })()");
@@ -84,7 +104,9 @@ await withHarness(async (app) => {
   const h1 = await ev("document.querySelector('.wz-popout').getBoundingClientRect().height");
   const w = await ev(`(() => { const tag = document.querySelector('.wz-popout-tag'); const btn = document.querySelector('.wz-popout button[type=submit]'); return { door: ${JSON.stringify(doorWord)}, button: btn && btn.textContent.trim(), tag: tag ? tag.textContent.trim() : null, head: document.querySelector('.wz-popout .wz-bighead').textContent.trim() }; })()`);
   // PARKED (was, Dec 6; the door and the panel's button were one word until the door words): const p2a = w.door === WORDS.door && w.button === WORDS.door && w.head === 'Welcome back.' && (WORDS.tag === null ? (w.tag === 'Input' || w.tag === null) : w.tag === WORDS.tag);
-  const p2a = w.door === WORDS.door && w.button === WORDS.button && w.head === 'Welcome back.' && (WORDS.tag === null ? (w.tag === 'Input' || w.tag === null) : w.tag === WORDS.tag);
+  // PARKED 2026-12-09 (as above): the line below began `const p2a = w.door === WORDS.door && w.button`; only Flux's drawn door is compared without its capitals
+  const doorSays = FLUX_ON ? String(w.door).toLowerCase() === WORDS.door.toLowerCase() : w.door === WORDS.door;
+  const p2a = doorSays && w.button === WORDS.button && w.head === 'Welcome back.' && (WORDS.tag === null ? (w.tag === 'Input' || w.tag === null) : w.tag === WORDS.tag);
   const e = await ev(`(() => { ${PX} const f = [...document.querySelectorAll('.wz-popout .wz-field')].pop(); const p = document.querySelector('.wz-popout'); return { edge: px(f, 'borderTopColor').rgb, edgeW: getComputedStyle(f).borderTopWidth, field: bgOf(f), panel: bgOf(p) }; })()`);
   const rField = ratio(e.edge, e.field), rPanel = ratio(e.edge, e.panel);
   check('P3', rField >= 3 && rPanel >= 3 && e.edgeW === '1px', `edge ${hex(e.edge)} ${e.edgeW}: ${rField.toFixed(2)}:1 against the field ${hex(e.field)}, ${rPanel.toFixed(2)}:1 against the panel ${hex(e.panel)}`);
@@ -96,7 +118,10 @@ await withHarness(async (app) => {
   //  const veilOk = cfg.theme === 'flux' ? sp.veilShown && sp.veilBg === 'rgba(2, 12, 16, 0.74)' : cfg.theme === 'machina' ? !sp.veilShown : sp.veilShown;
   //  check('P7', veilOk && !!realWrite && sp.ghost === realWrite, `veil ${sp.veilShown ? sp.veilBg : 'none'}; ghost door ${JSON.stringify(sp.ghost)} against the real door ${JSON.stringify(realWrite)}`);
   const veilOkB = sp.veilShown && (sp.veilBlur || 'none') === 'none' && (cfg.theme === 'flux' ? sp.veilBg === 'rgba(2, 12, 16, 0.74)' : cfg.theme === 'machina' ? sp.veilBg === 'rgba(0, 0, 0, 0)' : true);
-  check('P7-B', veilOkB && !!realWrite && sp.ghost === realWrite, `layer ${sp.veilShown ? `${sp.veilBg}, live blur ${sp.veilBlur || 'none'}` : 'none'}; ghost door ${JSON.stringify(sp.ghost)} against the real door ${JSON.stringify(realWrite)}`);
+  // PARKED 2026-12-09 (as above), verbatim; with the flag off the read is the same:
+  // check('P7-B', veilOkB && !!realWrite && sp.ghost === realWrite, `layer ${sp.veilShown ? `${sp.veilBg}, live blur ${sp.veilBlur || 'none'}` : 'none'}; ghost door ${JSON.stringify(sp.ghost)} against the real door ${JSON.stringify(realWrite)}`);
+  const ghostOk = ARBOR_ON ? sp.ghost === null : FLUX_ON ? String(sp.ghost).toLowerCase() === String(realWrite).toLowerCase() : sp.ghost === realWrite;
+  check('P7-B', veilOkB && !!realWrite && ghostOk, `layer ${sp.veilShown ? `${sp.veilBg}, live blur ${sp.veilBlur || 'none'}` : 'none'}; ghost door ${JSON.stringify(sp.ghost)} against the real door ${JSON.stringify(realWrite)}`);
   const same = (a, h) => !!a && hex(a) === h;
   const p8 = cfg.theme === 'plateau' ? sp.ph === 'rgb(156, 144, 129)' : cfg.theme === 'machina' ? same(sp.edge, '#9AA1A8') && same(sp.link, '#9AA1A8') && sp.ph === 'rgb(154, 161, 168)' : cfg.theme === 'flux' ? same(sp.edge, '#5F8F95') && same(sp.link, '#9AD7EA') && same(sp.tag, '#7EB4C4') && same(sp.panelEdge, '#7EB4C4') && sp.panelEdgeW === '1px' && sp.br.toUpperCase() === '#7EB4C4' && same(sp.head, '#E7F4F1') && same(sp.typed, '#E7F4F1') : true;
   check('P8', p8, `placeholder ${sp.ph}; edge ${sp.edge && hex(sp.edge)}; links ${sp.link && hex(sp.link)}; tag ${sp.tag ? hex(sp.tag) : null}`);
@@ -498,7 +523,9 @@ await withHarness(async (app) => {
     await ESCKEY(); const s1 = await ev(STAGE);
     await ESCKEY(); const s2 = await ev(STAGE);
     check('P23', s0.panel === 'account' && s1.panel === 'signin' && s2.panel === null && s2.stage === 'doors', `Esc on the create-account face: ${JSON.stringify(s0)} then ${JSON.stringify(s1)} (to sign-in); Esc on sign-in: ${JSON.stringify(s2)} (to the doors)`);
-    await ev("document.querySelector('.wz-arrival-signin').click(); true");
+    // PARKED 2026-12-09 (as above), verbatim: await ev("document.querySelector('.wz-arrival-signin').click(); true");
+    await waitDoor('the sign-in door again').catch(() => {});
+    await ev(`document.querySelector('${SIGN}').dispatchEvent(new MouseEvent('click', { bubbles: true })); true`);
     await app.waitFor("!!document.querySelector('.wz-popout[data-popout=signin]')", { label: 'the panel again', timeout: 6000 }).catch(() => {});
     await sleep(400);
     await ev("document.querySelector('.wz-popout-switch').click()");
