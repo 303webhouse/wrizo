@@ -2040,7 +2040,6 @@ export const CANONICAL_CHROME = {
   guideProjRoomNovLine: "for one long story, chapter by chapter",
   guideProjRoomNovPage: "Front matter and chapters, one Section each",
   guideProjRoomNovCast: "Wants, wounds, voices, and who they are to each other",
-  guideProjRoomNovPlan: "The shape you picked, row by row",
   guideProjRoomScrLine: "for feature films, act by act",
   guideProjRoomScrPage: "Your script, in four acts",
   guideProjRoomScrBeats: "The film's turns in order: the script's Plan",

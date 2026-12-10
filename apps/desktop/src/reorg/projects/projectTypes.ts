@@ -29,8 +29,8 @@ export interface ProjectType {
   /** a Page whose preset one more question picks (TV Series: "Half-Hour or Hour?" picks the pilot's): the Page at `page` takes the chosen one of `options`, else its own preset */
   pilot?: { page: number; options: readonly string[] };
   /** what the Project room says AT ARRIVAL only (reorg/room/ProjectRoom.tsx): the line beside the type's word, one line a card in the order above, and a foot (a note, and a tip whose {name} is Session to Story) */
-  /** `plan`: a Plan Board that arrived and is not one of the type's Boards (the Novel's). The lines for Research Paper, Serial, Novel and Screenplay are PROPOSED (VISUAL-B, Dec 10; Fable, 7:31 am) */
-  room?: { line: GuideTermId; pages: readonly GuideTermId[]; boards: readonly GuideTermId[]; plan?: GuideTermId; foot?: GuideTermId; tip?: GuideTermId };
+  /** The lines for Research Paper, Serial, Novel and Screenplay are PROPOSED (VISUAL-B, Dec 10; Fable, 7:31 am) */
+  room?: { line: GuideTermId; pages: readonly GuideTermId[]; boards: readonly GuideTermId[]; foot?: GuideTermId; tip?: GuideTermId };
 }
 
 const WORLD_BIBLE = ['The World', 'Rules', 'Peoples and Factions', 'Places', 'History', 'Open Questions'] as const;
@@ -76,7 +76,7 @@ export const PROJECT_TYPES: readonly ProjectType[] = [
     pages: [{ preset: 'novel' }],
     boards: [{ name: 'guideProjBoardCharacterStudy', deck: 'character-study' }],
     plan: { page: 0 },
-    room: { line: 'guideProjRoomNovLine', pages: ['guideProjRoomNovPage'], boards: ['guideProjRoomNovCast'], plan: 'guideProjRoomNovPlan' } },
+    room: { line: 'guideProjRoomNovLine', pages: ['guideProjRoomNovPage'], boards: ['guideProjRoomNovCast'] } },
   { id: 'memoir', word: 'guideProjMemoir', why: 'guideProjWhyMemoir',
     pages: [{ preset: 'memoir' }],
     boards: [{ name: 'guideProjBoardTimeline', deck: 'timeline' }, { name: 'guideProjBoardMemoryMap', deck: 'memory-map' }] },

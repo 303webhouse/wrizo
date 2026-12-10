@@ -103,8 +103,7 @@ function ProjectRoom({ room }: { room: RoomOpen }) {
   const lineOf = (c: RoomCard): DeskTermId | undefined => {
     if (!lines || !room.arrival) return undefined;
     const i = (c.kind === 'page' ? room.arrival.pageIds : room.arrival.boardIds).indexOf(c.id);
-    if (i < 0) return c.id === room.arrival.planBoardId ? lines.plan : undefined;
-    return (c.kind === 'page' ? lines.pages : lines.boards)[i];
+    return i < 0 ? undefined : (c.kind === 'page' ? lines.pages : lines.boards)[i];
   };
 
   const open = (c: RoomCard) => {

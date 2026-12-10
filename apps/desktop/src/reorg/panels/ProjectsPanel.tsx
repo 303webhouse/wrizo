@@ -75,8 +75,7 @@ export function ProjectsPanel({ subject, openCategory, navigate, closeCascade }:
     navigate(to, from && title ? { state: { fromBoardId: from.id, fromBoardTitle: title } } : undefined);
     // T3: a type with a room of its own. It opens by itself only when four or more things arrived (Fable, Dec 10); with fewer she lands on the Page with the caret and the first look from the row says its lines
     if (made && typeId && roomOn && projectType(typeId)?.room) {
-      const planBoardId = (made.planPageId ? getJournalEntry(made.planPageId)?.planBoardId : undefined) ?? undefined;
-      const arrival = { typeId, pageIds: made.pageIds, boardIds: made.boardIds, planBoardId };
+      const arrival = { typeId, pageIds: made.pageIds, boardIds: made.boardIds };
       if (roomSize(made.drawerId) >= 4) openRoom(made.drawerId, to.split('?')[0], arrival);
       else holdArrival(made.drawerId, arrival);
     }

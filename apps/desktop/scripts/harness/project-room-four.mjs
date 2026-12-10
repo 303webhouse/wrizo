@@ -5,7 +5,7 @@
 // THREE    a Screenplay (three things) arrives on its Page with no room
 // FIRST    the first look from its row says the Screenplay's line and each card's
 // LATER    the next look says none of them
-// NOVEL    a Novel with a Plan: no room by itself; the first look has a line for the Plan Board too
+// NOVEL    a Novel with a Plan: no room by itself; the Plan is the Page's own (in no Project list), so the first look has the Project's one Board
 // PAPER    a Research Paper: no room by itself; the first look has its lines
 // TWO      a Novel with nothing yet (two things): no room by itself; the first look has its two lines
 // RELOAD   after a reload the first look has no lines: nothing was kept
@@ -103,10 +103,11 @@ await withHarness(async (app) => {
   const novel = await start(app, [MORE, OPT('book'), OPT('novel'), OPT('person')]);
   const nl = await look(app, novel.id);
   const nr = nl.room;
-  const planCard = nr?.boards.find((c) => c[0] !== 'Character Study');
-  ok('NOVEL with a Plan: no room by itself; the first look has a line for the Plan Board too',
+  // the Plan did arrive, on the Page itself: without this the check would pass on a Novel that got no Plan
+  const planned = await app.evalJs(`(() => { window.wrizoFlushNow(); const g = (k) => JSON.parse(localStorage.getItem(k) || '[]'); const sets = g('writer-studio-projects').filter((p) => p.drawerId === ${q(novel.id)}).map((p) => p.id); const es = g('writer-studio-journal-entries'); const page = es.find((e) => sets.includes(e.projectId) && e.planBoardId && !e.deletedAt); const board = page && es.find((e) => e.id === page.planBoardId); return board ? { cards: (board.boxes || []).length, inProject: !!board.projectId } : null; })()`);
+  ok('NOVEL with a Plan: no room by itself; the Plan is the Page\'s own and the first look has the Project\'s one Board',
     novel.pressed && novel.room === null && nl.pressed && !!nr && nr.line === 'Novel · new · for one long story, chapter by chapter' && J(nr.pages) === J([['Novel', 'Front matter and chapters, one Section each']])
-      && nr.boards.length === 2 && nr.boards.some((c) => c[0] === 'Character Study' && c[1] === CAST) && planCard?.[1] === 'The shape you picked, row by row', { novel, nl });
+      && J(nr.boards) === J([['Character Study', CAST]]) && !!planned && planned.cards > 0 && !planned.inProject, { novel, nl, planned });
   await shut(app);
 
   const paper = await start(app, [OPT('research'), OPT('paper')]);

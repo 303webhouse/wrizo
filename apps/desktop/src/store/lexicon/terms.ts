@@ -967,7 +967,7 @@ export type DeskTermId =
   | 'reorgRoomOpen' | 'guideProjRoomNew' | 'guideProjRoomTtLine' | 'guideProjRoomTtFoot' | 'guideProjRoomTtTip' | 'guideProjRoomTtBible'
   | 'guideProjRoomTtNotes' | 'guideProjRoomTtRules' | 'guideProjRoomTtHandout' | 'guideProjRoomTtWorld' | 'guideProjRoomTtPeople'
   | 'guideProjRoomTtPlaces' | 'guideProjRoomTtThreads' | 'guideProjRoomTtPrep'
-  | 'guideProjRoomNovLine' | 'guideProjRoomNovPage' | 'guideProjRoomNovCast' | 'guideProjRoomNovPlan' | 'guideProjRoomScrLine' | 'guideProjRoomScrPage' | 'guideProjRoomScrBeats' | 'guideProjRoomSerLine'
+  | 'guideProjRoomNovLine' | 'guideProjRoomNovPage' | 'guideProjRoomNovCast' | 'guideProjRoomScrLine' | 'guideProjRoomScrPage' | 'guideProjRoomScrBeats' | 'guideProjRoomSerLine'
   | 'guideProjRoomSerEpisode' | 'guideProjRoomSerBible' | 'guideProjRoomSerArc' | 'guideProjRoomSerCast' | 'guideProjRoomPapLine' | 'guideProjRoomPapPage' | 'guideProjRoomPapLit' | 'guideProjRoomPapNarrow'
   // THE TABLETOP CAMPAIGN TYPE (build step 3, slice T1; behind ?plans=1)
   | 'guideProjWhyTabletop' | 'guideProjPageCampaignBible' | 'guideProjPageSessionNotes' | 'guideProjPageHouseRules'

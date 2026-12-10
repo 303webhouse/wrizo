@@ -5,7 +5,7 @@ import { useTheme } from '../../store/theme';
 // THE PROJECT ROOM'S DOOR (build step 3's last slice, T3; Fable, Dec 9; mockup C11). Which Project's room is up, over which screen, and, at a Project's arrival only, the type whose lines it may show (a Project does
 // not remember its type: Nick, Nov 30). Behind ?plans=1, Machina. In this session only: nothing here is stored, and the room reads and never writes.
 
-export interface RoomArrival { typeId: string; pageIds: readonly string[]; boardIds: readonly string[]; /** the Plan Board that came, where one did */ planBoardId?: string }
+export interface RoomArrival { typeId: string; pageIds: readonly string[]; boardIds: readonly string[] }
 export interface RoomOpen { drawerId: string; /** the pathname the room lies over: leaving it closes the room */ at: string; arrival: RoomArrival | null }
 
 let state: RoomOpen | null = null;
