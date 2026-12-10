@@ -189,12 +189,12 @@ await withHarness(async (app) => {
   const box = await app.evalJs("(() => ({ kind: document.querySelector('[data-save-board-preset] [data-sap-kind]')?.textContent.trim() || null, window: !!document.querySelector('.deck-wizard-dialog') }))()");
   await type(app, 'From the window'); await press(app, '[data-save-preset-save]'); await sleep(600);
   const now = (await live(app)).map(([, v]) => v.name);
-  ok('P2: the Board's Presets offers "Save as Preset"; it puts the window away, opens the save box, and the preset is saved',
+  ok('P2: the Board\'s Presets offers "Save as Preset"; it puts the window away, opens the save box, and the preset is saved',
     word === 'Save as Preset' && (box.kind || '').toLowerCase() === 'board' && !box.window && now.length === had + 1 && now.includes('From the window'), J({ word, box, had, now }));
 
   await openPresets(app, '0');
   const o2 = await app.evalJs("({ window: !!document.querySelector('.deck-wizard-dialog'), mine: !!document.querySelector('[data-bp-mine]'), save: !!document.querySelector('[data-bp-save]') })");
-  ok('O2: switch OFF - a Board's Presets has neither "My Presets" nor "Save as Preset"', o2.window && !o2.mine && !o2.save, J(o2));
+  ok('O2: switch OFF - a Board\'s Presets has neither "My Presets" nor "Save as Preset"', o2.window && !o2.mine && !o2.save, J(o2));
 
   // WHAT THE OTHER VIEWS DO TODAY (a note, not a verdict): on an empty Board shown as Storyboard, press its own "From a Preset"
   await app.evalJs(`(() => { window.wrizoCreateJournalPage({ id: 'bl-empty', text: 'Empty', pageType: 'board', boxes: [{ id: 'bl-em', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, homeView: 'storyboard', updatedAt: '${AT}' }], createdAt: '${AT}', source: 'page', origin: 'loose' }); window.wrizoFlushNow(); return null; })()`);
