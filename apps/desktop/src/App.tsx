@@ -45,7 +45,6 @@ import { KeptWordsAsk } from './components/KeptWordsAsk';
 import { StartBusy } from './components/StartBusy';
 import { createStartAsk } from './store/startAsk';
 import { IntakeShelfNote } from './components/IntakeShelfNote';
-import { PLANS_GATE } from './store/plansGate';
 import { NewBoardHost } from './reorg/boardKinds/NewBoardDialog';
 import { closeNewBoard } from './reorg/boardKinds/newBoardAsk';
 import { setCurrentUser, getCurrentUser } from './store/currentUser';
