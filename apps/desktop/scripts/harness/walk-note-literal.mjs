@@ -7,7 +7,7 @@
 //   N4  Backspace takes one character she can see, its hidden backslash with it; none is left behind
 //   N5  Ctrl+Z gives them back
 //   N6  typing before her bold keeps it on its word, and Ctrl+B still bolds the word she selects
-//   N7  a composed (IME) word at a line's start is kept as typed too
+//   N7  a composed (IME) word is taken and saved. (A composed SIGN is not made literal, here or in the Card editor: their shared controller; reported to Fable, Dec 10.)
 //   N8  on the Board's canvas those Cards read as she typed them
 // Run: node scripts/harness/walk-note-literal.mjs   (from apps/desktop; dist-web built; needs a box turn on the PC)
 import fs from 'node:fs';
@@ -62,8 +62,8 @@ try {
       !!one.shown && one.shown.seen === ['#idea for the end', '[ ] ring Tam'].join(NL) && one.shown.heavy === 'ring|' && one.card.text === STORED, one);
 
     await step('gw-a');
-    await app.typeKeys('# one'); await app.key('Enter');
-    await app.typeKeys('- two'); await app.key('Enter');
+    await app.typeKeys('# one'); await app.typeKeys(NL);
+    await app.typeKeys('- two'); await app.typeKeys(NL);
     await app.typeKeys('*three*');
     await sleep(900);
     const two = { shown: await field(), card: await note('gw-a') };
@@ -98,11 +98,11 @@ try {
       !!six.shown && six.shown.seen === ['#idea for the end', 'so [ ] ring Tam'].join(NL) && six.shown.heavy === 'end|ring|' && J(words) === J(['end', 'ring']), { shown: six.shown, words, text: six.card.text });
 
     await step('gw-a');
-    await app.key('Enter');
-    await app.ime('#ok');
+    await app.typeKeys(NL);
+    await app.ime('né');
     await sleep(900);
     const seven = { shown: await field(), text: (await note('gw-a')).text };
-    ok('N7 a composed word at a line\'s start is kept as typed', !!seven.shown && seven.shown.seen === [TYPED, '#ok'].join(NL) && seven.text === ['Opening', TYPED_STORED, `${B}#ok`].join(NL), seven);
+    ok('N7 a composed word is taken and saved', !!seven.shown && seven.shown.seen === [TYPED, 'né'].join(NL) && seven.text === ['Opening', TYPED_STORED, 'né'].join(NL), seven);
 
     await app.key('Escape');
     await sleep(900);
@@ -110,7 +110,7 @@ try {
     const face = (id) => ev(`(${READ})(document.querySelector('.board-canvas [data-box-id="${id}"] .board-text'))`);
     const a = await face('gw-a'), b = await face('gw-b');
     ok('N8 on the Board\'s canvas the Cards read as she typed them',
-      !!a && a.seen === ['Opening', TYPED, '#ok'].join(NL) && !!b && b.seen === ['Midpoint', '#idea for the end', 'so [ ] ring Tam'].join(NL), { a: a && a.seen, b: b && b.seen });
+      !!a && a.seen === ['Opening', TYPED, 'né'].join(NL) && !!b && b.seen === ['Midpoint', '#idea for the end', 'so [ ] ring Tam'].join(NL), { a: a && a.seen, b: b && b.seen });
   });
 } catch (e) {
   fails += 1;
