@@ -214,7 +214,7 @@ await withHarness(async (app) => {
     const cards = [...document.querySelectorAll('.board-canvas [data-box-id]')];
     const list = document.querySelector('[data-filter-tags]');
     return { out: cards.filter((e) => e.getAttribute('data-filtered-out') === 'true').map((e) => e.getAttribute('data-box-id')).sort(), rects: JSON.stringify(cards.map((e) => [e.getAttribute('data-box-id'), R(e)]).sort()), n: cards.length,
-      row: !!document.querySelector('.board-filter[data-open="true"]'), add: !!document.querySelector('[data-filter-tag-add]'), chips: [...document.querySelectorAll('[data-filter-tag-chip]')].map((e) => e.textContent.replace(/[^#\w\/-]/g, '')),
+      row: !!document.querySelector('.board-filter[data-open="true"]'), add: !!document.querySelector('[data-filter-tag-add]'), chips: [...document.querySelectorAll('[data-filter-tag-chip]')].map((e) => e.textContent.trim()),
       list: list ? [...list.querySelectorAll('[data-filter-tag]')].map((e) => e.getAttribute('data-filter-tag') + ':' + e.getAttribute('data-count')) : null, reach: list ? [...list.querySelectorAll('input, button')].every(reach) : false,
       count: document.querySelector('.board-filter-count')?.textContent || null, ask: !!document.querySelector('.wz-delete-dialog') };
   })()`);
