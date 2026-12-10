@@ -5,7 +5,7 @@
 //   F4  a Card that dims loses its selection, and Delete takes no dimmed Card (the same key on a matching Card still asks)
 //   F5  a dimmed Card still opens          F6  the Walk steps over dimmed Cards          F7  Arbor and Flux draw nothing, switch on          F8  the row is in reach at 1920
 //   F9  the Storyboard and the Outline wear the same dim mark
-//   G1-G9 THE TAG FIELD (on a second Board): a Board whose Cards say no tag has no tag button; its list is this Board's tags, most used first, a ported Card not counted; a tag dims exactly the Cards that do not
+//   G1-G10 THE TAG FIELD (on a second Board): a Board whose Cards say no tag has no tag button; its list is this Board's tags, most used first, a ported Card not counted; a tag dims exactly the Cards that do not
 //       say it (case, and the backslash typing stores, both read by TRUST's one reader); two tags: either; a tag and a colour: both; the chip takes it out; typing narrows, Enter picks, Escape shuts the list alone;
 //       the field's keys never touch the Board; the Walk follows; nothing is saved
 //   P   every icon names itself in the pop-up
@@ -196,7 +196,7 @@ await withHarness(async (app) => {
   }
   await press('[data-board-mode-tab="open"]', 1200);
 
-  // THE TAG FIELD (G1-G9), on a Board of its own so the checks above stand as they were
+  // THE TAG FIELD (G1-G10), on a Board of its own so the checks above stand as they were
   const TAGGED = ['t1', 't2', 't3', 't4', 't5', 't6'];
   const tagCard = (id, text, x, y, more = {}) => ({ id, kind: 'text', text, x, y, w: 0.2, h: 0.14, z: Number(id.slice(1)), ...more });
   await ev(`window.wrizoCreateJournalPage(${J({ id: 'flt-tags', text: 'The Gate', pageType: 'board', boxes: [
@@ -280,7 +280,7 @@ await withHarness(async (app) => {
   const onRoad = await steps();
   await press('[data-filter-tag-chip="road"]', 600); await addTag('place/gate'); await sleep(600);
   const onGate = await steps();
-  ok('G9 the Walk follows the tags she changes', onRoad.length === 1 && /the road/i.test(String(onRoad[0])) && onGate.length === 1 && /corrow/i.test(String(onGate[0])), { onRoad, onGate });
+  ok('G10 the Walk follows the tags she changes', onRoad.length === 1 && /the road/i.test(String(onRoad[0])) && onGate.length === 1 && /corrow/i.test(String(onGate[0])), { onRoad, onGate });
   await press('[data-filter-close]', 600);
   await press('[data-board-mode-tab="open"]', 1200);
 
