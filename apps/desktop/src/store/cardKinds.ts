@@ -33,7 +33,7 @@ export function fieldsOfKind(boxes: Box[], kindId: string): CardFieldDef[] {
 }
 
 function addDef(boxes: Box[], def: CardKindDef, now: string): Box[] {
-  return [...boxes, { id: entryId(def.id), kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: 0, updatedAt: now, cardKindDef: def }];
+  return boxes.concat({ id: entryId(def.id), kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: 0, updatedAt: now, cardKindDef: def });
 }
 function changeDef(boxes: Box[], kindId: string, change: (def: CardKindDef) => CardKindDef | null, now: string): Box[] {
   const entry = defEntry(boxes, kindId);
