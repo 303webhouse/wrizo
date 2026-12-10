@@ -20,6 +20,7 @@
 //      F3 with two Plans the preset keeps, and fills, the Plan SHOWING
 // DELETE X1 (Fable, Dec 9, 7:10 pm) the chosen card alone carries Delete, an icon named for the preset; pressing it removes that preset only, leaves its mark, shows one line with Undo, and writes nothing else
 //         and leaves NOTHING chosen, so no Delete slides under her pointer (a double press would take a second one)
+//      X3 the account has no room (413): the box says so; the line goes when there is room
 //      X2 Undo brings the same preset back under the same id, stamped after the mark
 //
 // Run (the Actions harness):  node apps/desktop/scripts/harness/my-presets-use.mjs
@@ -246,6 +247,28 @@ await withHarness(async (app) => {
   ok('X2: Undo brings the same preset back under the same id, stamped after the mark, and the line goes',
     J(back) === J(had) && !!marked && String(again) > String(marked.at) && !await has(app, '[data-mine-gone]') && await app.evalJs("document.querySelector('[data-mine-card][aria-pressed=\"true\"]')?.getAttribute('data-mine-card')") === target,
     J({ same: J(back) === J(had), again, marked }));
+
+  // ---------------------------------------------------------------- the account has no room (TRUST's 413; Fable, Dec 9: the warning in the My Presets box too)
+  const heldJs = "(() => document.querySelector('[data-my-presets] [data-presets-held]')?.textContent.trim() || null)()";
+  const quiet = await app.evalJs(heldJs);
+  // a stand-in for the account's preferences alone: it refuses every write for size until `room` is made
+  await app.evalJs("(() => { const real = window.fetch; window.__fetchWas = real; window.__room = false; window.fetch = (u, o) => { if (!String(u).includes('/api/prefs')) return real(u, o); const put = !!o && o.method === 'PUT'; const body = put ? (window.__room ? { prefs: JSON.parse(o.body).prefs } : { error: 'too large' }) : { prefs: null }; return Promise.resolve(new Response(JSON.stringify(body), { status: put && !window.__room ? 413 : 200, headers: { 'content-type': 'application/json' } })); }; return null; })()");
+  const round = async (want) => {
+    for (let i = 0; i < 20; i += 1) {
+      await app.evalJs('window.wrizoPrefs ? window.wrizoPrefs.sync() : null');
+      await sleep(250);
+      const now = await app.evalJs(heldJs);
+      if ((now !== null) === want) return now;
+    }
+    return app.evalJs(heldJs);
+  };
+  const full = await round(true);
+  const cardsStill = await app.evalJs("document.querySelectorAll('[data-my-presets] [data-mine-card]').length");
+  await app.evalJs('window.__room = true; null');
+  const roomy = await round(false);
+  await app.evalJs('window.fetch = window.__fetchWas; null');
+  ok('X3: when the account has no room, the box says so in the ruled words, her cards still listed; the line goes when there is room',
+    quiet === null && full === 'Some presets are on this device only. Your account has no room for them. Delete a preset to make room.' && cardsStill === had.length && roomy === null, J({ quiet, full, cardsStill, had: had.length, roomy }));
   await press(app, '[data-mine-close]');
 
   // ---------------------------------------------------------------- other themes
