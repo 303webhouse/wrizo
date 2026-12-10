@@ -277,6 +277,8 @@ function suite(factsSrc, textSrc, typesSrc = boardSrc, schemaSrc = migrateSrc, l
       named: who.includes('Nightly copies.') && who.includes('scrambled before it leaves Railway') && who.includes('Cloudflare') && who.includes(`kept for ${days} days`),
       deleted: who.includes(`stays in those copies until they are ${days} days old`) && del.includes(`The nightly copies hold it for up to ${days} days more.`),
       record: alpha.includes(`The nightly copies drop it within ${days} days.`),
+      // Fable, Dec 10, 9:25 am: a database rebuilt from a copy forgets who deleted their account since; the notice says so
+      lost: who.includes('If our database is ever lost and we rebuild it from a copy, an account deleted after that copy was made comes back, and we may have no record that it was deleted.'),
     };
     const lock = jobSrc.indexOf(COPY_LOCK); const send = jobSrc.indexOf('aws s3 cp "$work/$name"');
     const job = { locksFirst: lock > 0 && send > lock, noKeyNoCopy: jobSrc.includes("'') stop \"BACKUP_PUBLIC_KEY is not set") };
