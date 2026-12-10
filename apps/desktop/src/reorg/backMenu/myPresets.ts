@@ -25,8 +25,8 @@ import { docOfPage, partOfRow } from './planPart';
 
 export const PRESETS_FACT = 'presets';
 export const PRESETS_CAP = 64 * 1024;
-const NAME_MAX = 120;
-const HINT_MAX = 600;
+export const NAME_MAX = 120;
+export const HINT_MAX = 600;
 
 export type SectionForm = 'script' | 'outline' | 'title' | 'bibliography';
 export interface PresetSection { name?: string; level: number; colour?: string; form?: SectionForm }
@@ -130,13 +130,31 @@ export function myPresets(): { id: string; preset: MyPreset }[] {
     .sort((a, b) => String(b.preset.made).localeCompare(String(a.preset.made)));
 }
 
+const presetOf = (name: string, made: string, shape: PresetShape): MyPreset =>
+  ({ kind: 'page', name, made, sections: shape.sections, ...(shape.setup ? { setup: shape.setup } : {}), ...(shape.style ? { style: shape.style } : {}), rows: shape.rows });
+const sizeOf = (entries: object, fieldAt: Record<string, string>, at: string): number => JSON.stringify({ ...entries, fieldAt, at }).length;
+
+/** The editor's save over a preset of hers (P3): the same id and made date, stamped after its last change. One that shrinks is never refused for room. */
+export function updatePreset(id: string, name: string, shape: PresetShape): { ok: true; id: string } | { ok: false; why: 'name' | 'full' } {
+  const called = cleanName(name).slice(0, NAME_MAX);
+  if (!called) return { ok: false, why: 'name' };
+  const { fieldAt, entries } = held();
+  const at = stampAfter(fieldAt[id]);
+  const next = { ...entries, [id]: presetOf(called, entries[id]?.made ?? at, shape) };
+  const stamps = { ...fieldAt, [id]: at };
+  const size = sizeOf(next, stamps, at);
+  if (size > PRESETS_CAP && size > sizeOf(entries, fieldAt, at)) return { ok: false, why: 'full' };
+  setPref(PRESETS_FACT, { ...next, fieldAt: stamps });
+  return { ok: true, id };
+}
+
 export function savePreset(name: string, shape: PresetShape): { ok: true; id: string } | { ok: false; why: 'name' | 'full' } {
   const called = cleanName(name).slice(0, NAME_MAX);
   if (!called) return { ok: false, why: 'name' };
   const { fieldAt, entries } = held();
   const id = `p${generateId()}`;
   const made = new Date().toISOString();
-  const preset: MyPreset = { kind: 'page', name: called, made, sections: shape.sections, ...(shape.setup ? { setup: shape.setup } : {}), ...(shape.style ? { style: shape.style } : {}), rows: shape.rows };
+  const preset = presetOf(called, made, shape);
   const next = { ...entries, [id]: preset, fieldAt: { ...fieldAt, [id]: made } };
   if (JSON.stringify({ ...next, at: made }).length > PRESETS_CAP) return { ok: false, why: 'full' };
   setPref(PRESETS_FACT, next);
@@ -171,7 +189,7 @@ export function presetBar(colour: string | undefined): string {
 // the checks' seam, under the switch only
 if (PLANS_GATE && typeof window !== 'undefined') {
   (window as unknown as { wrizoMyPresets?: unknown }).wrizoMyPresets = {
-    list: myPresets, remove: removePreset, shape: shapeFromPage, bytes: () => JSON.stringify(getPref(PRESETS_FACT) ?? {}).length,
+    list: myPresets, remove: removePreset, shape: shapeFromPage, held: () => getPref(PRESETS_FACT), bytes: () => JSON.stringify(getPref(PRESETS_FACT) ?? {}).length,
     save: (pageId: string, name: string) => { const s = shapeFromPage(pageId); return s ? savePreset(name, s) : null; },
   };
 }
