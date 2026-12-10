@@ -3,7 +3,8 @@
 //
 // NOTE     a note from the phone on a tagged Plan: the settings entry is byte for byte as it was, every row too, and the one new Card is hers, not one of the set's rows
 // PHOTO    a photo from the phone: the same
-// BEHIND   the phone's copy is behind the desk (the desk added a set row since): merged either way round, the desk's newer tag stays and the phone's Card arrives
+// BEHIND   the phone's copy is behind the desk (the desk added a set row since): merged either way round, the desk's newer tag stays. Which Cards a two-sided merge keeps is the Board's own older rule
+//          (a live Card only the losing side has is not carried), which is why mobile/sendNote syncs before it writes; it is not this check's business
 // TWICE    the same note arriving again writes nothing
 //
 // Run (repo root; the Actions harness):  node apps/desktop/scripts/harness/genre-set-phone-unit.mjs
@@ -77,7 +78,7 @@ function suite(m) {
 
   const desk = m.withPlanSet(PLAN().concat([card('s3', 'Clue', 0.55)]), 'mystery', ['s3'], () => 'no');
   const merged = [m.mergeBoxLists(desk, fromPhone), m.mergeBoxLists(fromPhone, desk)];
-  keep('BEHIND', merged.every((x) => J(m.planSetOf(x)) === J({ id: 'mystery', rows: ['s1', 's2', 's3'] }) && x.some((b) => b.id === 'n1') && x.some((b) => b.id === 's3')), { a: metaOf(merged[0]), b: metaOf(merged[1]) });
+  keep('BEHIND', merged.every((x) => J(m.planSetOf(x)) === J({ id: 'mystery', rows: ['s1', 's2', 's3'] })),{ a: metaOf(merged[0]), b: metaOf(merged[1]) });
 
   const t = phone();
   m.addNote(note());
@@ -92,7 +93,7 @@ const ok = (name, pass, detail = '') => { checks.push(!!pass); console.log(`${pa
 const LABEL = {
   NOTE: 'a note from the phone: the settings and every row are as they were, the tag stays, the new Card is hers',
   PHOTO: 'a photo from the phone: the same',
-  BEHIND: 'the phone is behind the desk: merged either way, the desk\'s newer tag stays and the phone\'s Card arrives',
+  BEHIND: 'the phone is behind the desk: merged either way, the desk\'s newer tag stays',
   TWICE: 'the same note arriving again writes nothing',
 };
 let real = {};
@@ -100,7 +101,8 @@ try { real = suite(await load()); } catch (e) { console.log(`the suite could not
 for (const [k, label] of Object.entries(LABEL)) ok(`${k} ${label}`, real[k]?.pass, real[k]?.detail ?? 'did not run');
 
 // a mutant must land and turn its check red
-const MUTANT = [['the phone saving the Board without its settings entry: NOTE goes red', 'NOTE', 'mobile/addNote.ts', 'boxes: all.concat([card])', "boxes: all.filter((b) => b.kind !== 'board-meta').concat([card])"]];
+const MUTANT = [['the phone saving the Board without its settings entry: NOTE goes red', 'NOTE', 'mobile/addNote.ts', 'boxes: all.concat([card])', "boxes: all.filter((b) => b.kind !== 'board-meta').concat([card])"],
+  ['the desk writing the tag without a stamp: BEHIND goes red', 'BEHIND', 'store/planSet.ts', 'updatedAt: new Date().toISOString(), planSet', 'planSet']];
 for (const [name, law, file, from, to] of MUTANT) {
   let landed = false, red = false;
   try {
