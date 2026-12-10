@@ -29,7 +29,8 @@ export interface ProjectType {
   /** a Page whose preset one more question picks (TV Series: "Half-Hour or Hour?" picks the pilot's): the Page at `page` takes the chosen one of `options`, else its own preset */
   pilot?: { page: number; options: readonly string[] };
   /** what the Project room says AT ARRIVAL only (reorg/room/ProjectRoom.tsx): the line beside the type's word, one line a card in the order above, and a foot (a note, and a tip whose {name} is Session to Story) */
-  room?: { line: GuideTermId; pages: readonly GuideTermId[]; boards: readonly GuideTermId[]; foot?: GuideTermId; tip?: GuideTermId };
+  /** `plan`: a Plan Board that arrived and is not one of the type's Boards (the Novel's). The lines for Research Paper, Serial, Novel and Screenplay are PROPOSED (VISUAL-B, Dec 10; Fable, 7:31 am) */
+  room?: { line: GuideTermId; pages: readonly GuideTermId[]; boards: readonly GuideTermId[]; plan?: GuideTermId; foot?: GuideTermId; tip?: GuideTermId };
 }
 
 const WORLD_BIBLE = ['The World', 'Rules', 'Peoples and Factions', 'Places', 'History', 'Open Questions'] as const;
@@ -45,7 +46,8 @@ export const PROJECT_TYPES: readonly ProjectType[] = [
     boards: [{ name: 'guideProjBoardNarrow', deck: 'narrow-my-question' }, { name: 'guideProjBoardClippings' }] },
   { id: 'research-paper', word: 'guideProjResearchPaper', why: 'guideProjWhyResearchPaper',
     pages: [{ preset: 'academic-research' }],
-    boards: [{ name: 'guideProjBoardLiteratureMap', deck: 'literature-map' }, { name: 'guideProjBoardNarrow', deck: 'narrow-my-question' }] },
+    boards: [{ name: 'guideProjBoardLiteratureMap', deck: 'literature-map' }, { name: 'guideProjBoardNarrow', deck: 'narrow-my-question' }],
+    room: { line: 'guideProjRoomPapLine', pages: ['guideProjRoomPapPage'], boards: ['guideProjRoomPapLit', 'guideProjRoomPapNarrow'] } },
   { id: 'thesis', word: 'guideProjThesis', why: 'guideProjWhyThesis',
     pages: [{ preset: 'thesis-or-dissertation' }],
     boards: [{ name: 'guideProjBoardThesis', deck: 'thesis' }, { name: 'guideProjBoardLiteratureMap', deck: 'literature-map' }] },
@@ -61,7 +63,8 @@ export const PROJECT_TYPES: readonly ProjectType[] = [
   { id: 'serial', word: 'guideProjSerial', why: 'guideProjWhySerial',
     pages: [{ name: 'guideProjPageEpisode' }, { name: 'guideProjPageStoryBible', sections: STORY_BIBLE }],
     boards: [{ name: 'guideProjBoardSeriesArc', cards: 'series-arc' }, { name: 'guideProjBoardCharacterStudy', deck: 'character-study' }],
-    plan: { page: 1, board: 0 } },
+    plan: { page: 1, board: 0 },
+    room: { line: 'guideProjRoomSerLine', pages: ['guideProjRoomSerEpisode', 'guideProjRoomSerBible'], boards: ['guideProjRoomSerArc', 'guideProjRoomSerCast'] } },
   { id: 'book-series', word: 'guideProjBookSeries', why: 'guideProjWhyBookSeries',
     pages: [{ name: 'guideProjPageStoryBible', sections: STORY_BIBLE }, { name: 'guideProjPageBookOne', preset: 'novel' }],
     boards: [{ name: 'guideProjBoardSeriesArc', cards: 'series-arc-books' }, { name: 'guideProjBoardCharacterStudy', deck: 'character-study' }],
@@ -72,14 +75,16 @@ export const PROJECT_TYPES: readonly ProjectType[] = [
   { id: 'novel', word: 'guideProjNovel', why: 'guideProjWhyNovel',
     pages: [{ preset: 'novel' }],
     boards: [{ name: 'guideProjBoardCharacterStudy', deck: 'character-study' }],
-    plan: { page: 0 } },
+    plan: { page: 0 },
+    room: { line: 'guideProjRoomNovLine', pages: ['guideProjRoomNovPage'], boards: ['guideProjRoomNovCast'], plan: 'guideProjRoomNovPlan' } },
   { id: 'memoir', word: 'guideProjMemoir', why: 'guideProjWhyMemoir',
     pages: [{ preset: 'memoir' }],
     boards: [{ name: 'guideProjBoardTimeline', deck: 'timeline' }, { name: 'guideProjBoardMemoryMap', deck: 'memory-map' }] },
   { id: 'screenplay', word: 'guideProjScreenplay', why: 'guideProjWhyScreenplay',
     pages: [{ name: 'guideProjPageFeature', preset: 'screenplay-feature' }],
     boards: [{ name: 'guideProjBoardFifteenBeats' }, { name: 'guideProjBoardCharacterStudy', deck: 'character-study' }],
-    plan: { page: 0, board: 0, structure: 'beats' } },
+    plan: { page: 0, board: 0, structure: 'beats' },
+    room: { line: 'guideProjRoomScrLine', pages: ['guideProjRoomScrPage'], boards: ['guideProjRoomScrBeats', 'guideProjRoomNovCast'] } },
   { id: 'grant', word: 'guideProjGrant', why: 'guideProjWhyGrant',
     pages: [{ preset: 'grant-application' }],
     boards: [{ name: 'guideProjBoardGrant', deck: 'grant' }, { name: 'guideProjBoardFunder' }] },

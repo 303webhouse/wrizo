@@ -14,7 +14,8 @@ import { roomOf, type RoomCard } from './roomData';
 //
 // PAGE IS PRIMARY: a sheet laid beside the rail, under the top bar, over whatever screen she is on. One host beside the routes (never around them), so it cannot move or unmount a page. While it is up the keys stay
 // in it; Escape, its close button, a press anywhere outside it (that press still does its own job) or leaving the screen takes it away.
-// At a Project's arrival the type is at hand, so the room says its line, "new", each card's line and its foot; any later visit has none of those (a Project does not remember its type).
+// At a Project's arrival the type is at hand, so the room says its line, "new", each card's line and its foot (for a Project that arrived without the room, the first look from its row: roomDoor.ts); any later
+// visit has none of those (a Project does not remember its type).
 
 const fill = (s: string, key: string, v: string | number): string => s.replace(`{${key}}`, String(v));
 
@@ -102,7 +103,8 @@ function ProjectRoom({ room }: { room: RoomOpen }) {
   const lineOf = (c: RoomCard): DeskTermId | undefined => {
     if (!lines || !room.arrival) return undefined;
     const i = (c.kind === 'page' ? room.arrival.pageIds : room.arrival.boardIds).indexOf(c.id);
-    return i < 0 ? undefined : (c.kind === 'page' ? lines.pages : lines.boards)[i];
+    if (i < 0) return c.id === room.arrival.planBoardId ? lines.plan : undefined;
+    return (c.kind === 'page' ? lines.pages : lines.boards)[i];
   };
 
   const open = (c: RoomCard) => {
