@@ -1583,6 +1583,7 @@ export function BoardEditor({ id }: { id: string }) {
         <BoardCardPopup
           initialText={popupBox.text ?? ''}
           talk={popupBox.talk}
+          tagCard={popupBox.kind === 'text' && !popupBox.sourceEntryId ? { boardId: id, boxId: popupBox.id } : undefined}
           prompt={popupBox.kind === 'text' && !popupBox.sourceEntryId ? popupBox.prompt : undefined}
           whole={!popupBox.deckStep}
           onCommit={text => commitText(popupBox.id, text)}
@@ -1745,6 +1746,7 @@ export function BoardEditor({ id }: { id: string }) {
           autoFocus
           initialText={box.text ?? ''}
           talk={box.talk}
+          tagCard={box.kind === 'text' && !box.sourceEntryId ? { boardId: id, boxId: box.id } : undefined}
           prompt={box.kind === 'text' && !box.sourceEntryId ? box.prompt : undefined}
           whole={!box.deckStep}
           onCommit={text => commitText(box.id, text)}

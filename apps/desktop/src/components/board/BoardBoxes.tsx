@@ -6,7 +6,7 @@ import { SHEET_PX, sheetOf } from '../../store/inkSheet';
 import { decorateMarkdownForCard } from '../../store/draftDecoration';
 import { useLexicon } from '../../store/themeLexicon';
 import { useDeskLexicon } from '../../store/deskLexicon';
-import { markedHtml } from '../../store/textMarks';
+import { markedOver } from '../../store/textMarks';
 import { useFileUrl } from '../../store/useFileUrl';
 import type { Box, Stroke, TextMark } from '../../types';
 import { notecardExcerpt } from './geometry';
@@ -144,7 +144,9 @@ export function BoardTextBox({
   // [successor] the same drawing; with ?notes=1 in Machina, her tags then drawn as chips (components/board/tagChips.ts). A ported Card carries none.
   const theme = useTheme();
   const chips = NOTES_GATE && theme === 'machina' && !sourceEntryId;
-  const drawn = textMarks?.length ? markedHtml(initialText, textMarks) : decorateMarkdownForCard(initialText, null);
+  // her bold and italic are laid OVER the usual drawing, never instead of it: drawn from the stored text, a Card's backslashes showed (TRUST, Dec 10)
+  const usual = decorateMarkdownForCard(initialText, null);
+  const drawn = textMarks?.length ? markedOver(usual, textMarks) : usual;
   const html = useMemo(() => (chips ? chipHtml(drawn, initialText) : drawn), [chips, drawn, initialText]);
   const words = (): { __html: string } => ({ __html: html });
   if (file) {

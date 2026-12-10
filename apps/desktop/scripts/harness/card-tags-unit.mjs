@@ -105,4 +105,28 @@ const read = (words) => m.tagsIn(words).map((t) => t.tag);
   const onThePage = readers.filter((f) => /^pages\/|ForwardOnlyEditor|freeWriteHost|^store\/persistence\//.test(f));
   ok('U8 nothing on a Page asks for tags', readers.length > 0 && onThePage.length === 0, J({ readers, onThePage }));
 }
+// U9 - T2: the tag being typed at the caret
+{
+  const at = (words, caret = words.length) => (m.typingTag ? m.typingTag(words, caret) : undefined);
+  const q = (words, caret) => at(words, caret)?.query ?? null;
+  const picked = (words, caret, tag) => { const f = at(words, caret); return f ? m.rewriteTag(words, f, tag) : null; };
+  const r = {
+    bare: q('a #'), typed: q(`${B}#od`), inside: q('a #odea', 5), digit: q('a #1'), glued: q('a#b'), none: q('plain words'),
+    bold: picked('**#od**', 5, '#odren'), start: picked(`${B}#od`, 4, '#odren'), mid: picked('a #o and more', 4, '#oak'),
+  };
+  ok('U9 the tag being typed: "#" and what follows it, ending at the caret; picking replaces only it',
+    J(r) === J({ bare: '', typed: 'od', inside: null, digit: null, glued: null, none: null, bold: '**#odren**', start: `${B}#odren`, mid: 'a #oak and more' }), J(r));
+}
+// U10 - T2: what the list is made from, inside one Card
+{
+  const card = (id, text) => ({ id, kind: 'text', text, x: 0, y: 0, w: 0.2, h: 0.1, z: 0 });
+  m.cache.journalEntries.length = 0;
+  m.cache.journalEntries.push({ id: 'b1', pageType: 'board', text: 'b', source: 'page', createdAt: '2026-12-01T00:00:00.000Z', updatedAt: '2026-12-01T00:00:00.000Z', boxes: [card('c1', '#odren #oak'), card('c2', '#odren'), card('mine', '#odren #od')] });
+  const words = '#odren #od';   // the Card in front of her, the second tag being typed
+  const all = m.tagsFor ? m.tagsFor('b1', 'mine', words, 7) : [];
+  const got = all.map((t) => `${t.key}:${t.count}`);
+  const offer = m.offerTags ? m.offerTags(all, 'od') : null;
+  ok('U10 other Cards from the cache, this one from the words in front of her, without the tag she is typing',
+    J(got) === J(['odren:3', 'oak:1']) && J(offer?.tags.map((t) => t.key)) === J(['odren']) && offer.fresh === true && m.offerTags(all, 'ODREN').fresh === false && m.offerTags(all, '').fresh === false, J({ got, offer }));
+}
 done();
