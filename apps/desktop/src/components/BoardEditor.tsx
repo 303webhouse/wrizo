@@ -2,6 +2,7 @@ import { FluxBoardFrame, FluxCardCoord } from './FluxReadouts';
 import { ThemeIcon } from './ThemeIcon';
 import { liveBoxes } from '../store/boxTombstones';
 import { withCardText } from '../store/textMarks';
+import { tickedLine, toggleTick, untick } from '../store/tickLines';
 import { openContextMenu, type ContextMenuItem } from '../store/contextMenu';
 import { requestDelete } from '../store/deleteGate';
 import { publishBoardSnapshot, registerBoardActions } from '../store/boardSelection';
@@ -606,9 +607,18 @@ export function BoardEditor({ id }: { id: string }) {
     el.focus({ preventScroll: true });
   };
 
-  const snapshot = (ids: readonly string[], fields: NonNullable<LastAction>['fields']) => {
-    lastActionRef.current = { before: boxesRef.current, ids, fields };
+  const snapshot = (ids: readonly string[], fields: NonNullable<LastAction>['fields'], tick?: NonNullable<LastAction>['tick']) => {
+    lastActionRef.current = { before: boxesRef.current, ids, fields, ...(tick ? { tick } : {}) };
     setCanUndo(true);
+  };
+
+  // T6: a press on a tick box turns that line's mark over in her words, as one step Ctrl+Z undoes. Not fitted again: ticking is not writing.
+  const tickCard = (boxId: string, line: number) => {
+    const had = boxesRef.current.find(b => b.id === boxId)?.text ?? '';
+    const after = toggleTick(had, line);
+    if (after === had) return;
+    snapshot([boxId], [], tickedLine(after, line));   // no field is put back whole: words written since the tick stay
+    setBoxes(prev => prev.map(b => (b.id === boxId ? withCardText(b, after) : b)));
   };
 
   // never the whole list from before: a Card added since stays, and so do words written since (board-undo-keeps)
@@ -629,9 +639,11 @@ export function BoardEditor({ id }: { id: string }) {
       ...la.before.filter(b => now.has(b.id) || restoredIds.includes(b.id)).map(b => putBack(now.get(b.id) ?? b, b)),
       ...boxesRef.current.filter(b => !had.has(b.id)),
     ];
-    setBoxes(next);
+    const tick = la.tick;
+    const back = tick ? next.map(b => (la.ids.includes(b.id) ? withCardText(b, untick(b.text ?? '', tick)) : b)) : next;
+    setBoxes(back);
     lastSavedRef.current = boxesRef.current; // force the autosave effect to see a change
-    saveBoardBoxes(id, next, restoredIds);
+    saveBoardBoxes(id, back, restoredIds);
     lastActionRef.current = null;
     setCanUndo(false);
   };
@@ -1395,6 +1407,7 @@ export function BoardEditor({ id }: { id: string }) {
                   talk={box.talk}
                   typeStyle={cardTypeStyle(box.fontFace, box.fontSize)}
                   prompt={greyToShow(box)}
+                  onTick={systemKind === 'trash' || box.sourceEntryId ? undefined : (line) => tickCard(box.id, line)}
                 />
               )}
               {/* W3 / W11a - the step's "?" at its title's end (components/StepHelp.tsx): only on a card DEALT from a Tier 1 deck (deckStep), never on a ported mirror. */}

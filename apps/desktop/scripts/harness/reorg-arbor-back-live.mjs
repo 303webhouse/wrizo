@@ -75,8 +75,11 @@ await withHarness(async (app) => {
   // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: the Back menu's tabs are The Plan, Sources, Feedback in every theme): the original, verbatim:
   // ok('AB1 the tab row reads PLAN, GRAFTS, TUTOR, in that order, and the drawer opens on GRAFTS',
   //   Array.isArray(tabs) && tabs.map((x) => x.text.toUpperCase()).join(',') === 'PLAN,GRAFTS,TUTOR' && tabs.map((x) => x.id).join(',') === 'plan,links,tutor' && tabs.map((x) => x.on).join(',') === 'false,true,false', tabs);
-  ok('AB1 [successor] the tab row reads THE PLAN, SOURCES, FEEDBACK, in that order, and the drawer opens on SOURCES',
-    Array.isArray(tabs) && tabs.map((x) => x.text.toUpperCase()).join(',') === 'THE PLAN,SOURCES,FEEDBACK' && tabs.map((x) => x.id).join(',') === 'plan,links,tutor' && tabs.map((x) => x.on).join(',') === 'false,true,false', tabs);
+  // PARKED (POLISH, Dec 9; the NAME is "Plan" and a sentence takes "a Plan", "your Plan" or "its Plan" - Fable, 6:00 pm; mend asked 10:30 pm). The former, verbatim:
+  //>ok('AB1 [successor] the tab row reads THE PLAN, SOURCES, FEEDBACK, in that order, and the drawer opens on SOURCES',
+  //>  Array.isArray(tabs) && tabs.map((x) => x.text.toUpperCase()).join(',') === 'THE PLAN,SOURCES,FEEDBACK' && tabs.map((x) => x.id).join(',') === 'plan,links,tutor' && tabs.map((x) => x.on).join(',') === 'false,true,false', tabs);
+  ok('AB1 [successor 2] the tab row reads PLAN, SOURCES, FEEDBACK, in that order, and the drawer opens on SOURCES',
+    Array.isArray(tabs) && tabs.map((x) => x.text.toUpperCase()).join(',') === 'PLAN,SOURCES,FEEDBACK' && tabs.map((x) => x.id).join(',') === 'plan,links,tutor' && tabs.map((x) => x.on).join(',') === 'false,true,false', tabs);
 
   const cloth = {};
   // SUPERSEDED (Nov 22, arbor-keyflip: the Back menu's rules no longer set --arbor2-chosen-r on the stage; the edge is read from what is drawn). The original, verbatim:

@@ -4,6 +4,7 @@ import { useDeskLexicon } from '../../store/deskLexicon';
 import { generateId, getJournalEntry, getJournalEntryIncludingDeleted, getSystemKind, saveBoardBoxes, stashDeletedBoxes } from '../../store/persistence';
 import { liveBoxes } from '../../store/boxTombstones';
 import { withCardText } from '../../store/textMarks';
+import { tickedLine, toggleTick, untick, type Ticked } from '../../store/tickLines';
 import { homeViewOf, kindOf, openingViewOf, viewsOf, type BoardView } from '../../store/boardKind';
 import { useBoardKinds } from '../boardKinds/useBoardKinds';
 import { cardTypeStyle, ensureFaceLoaded } from '../../store/fontRoster';
@@ -58,7 +59,7 @@ type Gesture =
   | { kind: 'resize'; id: number; x0: number; y0: number; box: string; moved: boolean };
 type Ghost = { kind: 'move'; ids: string[]; dx: number; dy: number } | { kind: 'resize'; box: string; w: number; h: number } | null;
 // a step of the split's Undo: the cards before it, the ones it acted on, and what it did to them ('made': added; 'gone': took away; else the fields it changed)
-type Step = { before: Box[]; ids: readonly string[]; did: readonly ('x' | 'y' | 'w' | 'h')[] | 'made' | 'gone' };
+type Step = { before: Box[]; ids: readonly string[]; did: readonly ('x' | 'y' | 'w' | 'h')[] | 'made' | 'gone'; tick?: Ticked };
 
 export function SplitBoard({ entry }: { entry: JournalEntry }) {
   const kinds = useBoardKinds();
@@ -323,7 +324,7 @@ export function SplitBoard({ entry }: { entry: JournalEntry }) {
     flushText();
     const step = undoRef.current.pop();
     if (!step) return;
-    const { before, ids, did } = step;
+    const { before, ids, did, tick } = step;
     // an added card goes to the Trash, with whatever she has written on it since
     if (did === 'made') { stashDeletedBoxes(id, ids); setSelected(null); bump(); return; }
     const current = storedLive();
@@ -337,11 +338,22 @@ export function SplitBoard({ entry }: { entry: JournalEntry }) {
       for (const f of did) out[f] = was[f];
       return out;
     };
-    write([
+    const back = [
       ...before.filter((b) => now.has(b.id) || restored.includes(b.id)).map((b) => putBack(now.get(b.id) ?? b, b)),
       ...current.filter((b) => !had.has(b.id)),
-    ], restored);
+    ];
+    write(tick ? back.map((b) => (ids.includes(b.id) ? withCardText(b, untick(b.text ?? '', tick)) : b)) : back, restored);
     setSelected(null);
+  };
+  // T6: a press on a tick box, written onto the latest stored Board as one undo step
+  const tickCard = (boxId: string, line: number) => {
+    flushText();
+    const all = storedLive();
+    const had = all.find((b) => b.id === boxId)?.text ?? '';
+    const after = toggleTick(had, line);
+    if (after === had) return;
+    pushUndo({ before: all, ids: [boxId], did: [], tick: tickedLine(after, line) });
+    write(all.map((b) => (b.id === boxId ? withCardText(b, after) : b)));
   };
   const removeSelected = (boxId: string) => {
     const all = storedLive();
@@ -431,7 +443,8 @@ export function SplitBoard({ entry }: { entry: JournalEntry }) {
                   {box.kind === 'ink' ? <BoardInkBox box={box} pageWidthPx={W} />
                     : box.kind === 'page-pin' ? <BoardPinBox box={box} />
                     : <BoardTextBox boxId={box.id} initialText={box.text ?? ''} textMarks={box.textMarks} file={box.file} measureRef={noop} sourceEntryId={box.sourceEntryId} talk={box.talk}
-                        typeStyle={cardTypeStyle(box.fontFace, box.fontSize)} prompt={greyToShow(box)} />}
+                        typeStyle={cardTypeStyle(box.fontFace, box.fontSize)} prompt={greyToShow(box)}
+                        onTick={editable && !box.sourceEntryId ? (line) => tickCard(box.id, line) : undefined} />}
                   {editable && selected === box.id && box.kind === 'text' && !box.groupId && !(fresh && fresh.id === box.id) && <div className="wz-split-handle" data-split-resize="" aria-hidden="true" />}
                 </div>
               ))}

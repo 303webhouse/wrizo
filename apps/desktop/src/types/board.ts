@@ -156,6 +156,8 @@ export interface Box {
   // Not `prompt`: that is a dealt step's question and the Walk and the Open view read it.
   // STEP 4 S5: on a row of the Project's series Plan, the book (Doc id) it and the rows under it are for (store/seriesPlan.ts), or 'not-made' for one not made yet. Absent = every book. Additive, inside the boxes jsonb
   planBook?: string;
+  // STEP 4 S4, on 'board-meta': the genre set this Plan holds and the Cards it added (store/planSet.ts). Additive, inside the boxes jsonb
+  planSet?: { id: string; rows: string[] };
   planHint?: string;
   // THE GUIDE WALK (PRESETS-B, Nov 25; Fable's placement, Nick ruled both saved-data questions yes). Two additive optional fields inside the board's `boxes` jsonb (zero schema), both ABSENT on every card that never used them.
   // planSkipped: set only by Skip on an empty step; cleared when the row gains a note, and by "Not skipped" (the key is removed). Never counted, never celebrated.

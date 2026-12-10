@@ -251,10 +251,22 @@ function makeEditor(m, id) {
     //   callSites([...texts12a, 'const unregisterFlush = registerFlush(planted);']) !== wired.length, '');
     const SPLIT = 'reorg/split/SplitBoard.tsx';
     const extra = fs.existsSync(path.join(SRC, SPLIT)) ? 1 : 0;
-    ok(`(D3-ALL-B) the flush registry's callers are exactly the ${wired.length} listed surfaces that exist (${wired.map(([n]) => n).join(', ')}) plus the split's Board (${extra})`,
-      callSites(texts12a) === wired.length + extra, `call sites ${callSites(texts12a)}, surfaces ${wired.length} + split ${extra}`);
-    ok('(D3-ALL-B) mutant: a planted extra caller makes the count differ',
-      callSites([...texts12a, 'const unregisterFlush = registerFlush(planted);']) !== wired.length + extra, '');
+    // SUPERSEDED (TUTOR-B, T4, Dec 10: call sites 4, surfaces 2 + split 1): one tag's Cards as a view (reorg/tags/TagView.tsx) holds a Card's typed words for 800 ms in its own editor and registers its OWN
+    // sign-out flush for them. D3-ALL-C counts that one too, and D3-TagView reads its registration and cleanup. As it stood, verbatim:
+    // ok(`(D3-ALL-B) the flush registry's callers are exactly the ${wired.length} listed surfaces that exist (${wired.map(([n]) => n).join(', ')}) plus the split's Board (${extra})`,
+    //   callSites(texts12a) === wired.length + extra, `call sites ${callSites(texts12a)}, surfaces ${wired.length} + split ${extra}`);
+    const VIEW = 'reorg/tags/TagView.tsx';
+    const viewSrc = fs.existsSync(path.join(SRC, VIEW)) ? read(VIEW).split('\r\n').join('\n') : '';
+    const view = viewSrc ? 1 : 0;
+    ok(`(D3-ALL-C) the flush registry's callers are exactly the ${wired.length} listed surfaces that exist (${wired.map(([n]) => n).join(', ')}) plus the split's Board (${extra}) and the tag view's editor (${view})`,
+      callSites(texts12a) === wired.length + extra + view, `call sites ${callSites(texts12a)}, surfaces ${wired.length} + split ${extra} + view ${view}`);
+    if (view) ok('(D3-TagView) the tag view\'s editor registers its save and takes it back, saving, when it closes',
+      /const unregister = registerFlush\(save\);\s*\n\s*return \(\) => \{ unregister\(\);[^\n]*save\(\); flushNow\(\); \};/.test(viewSrc), '');
+    // SUPERSEDED (T4: with the view counted, this would pass with nothing planted). Verbatim:
+    // ok('(D3-ALL-B) mutant: a planted extra caller makes the count differ',
+    //   callSites([...texts12a, 'const unregisterFlush = registerFlush(planted);']) !== wired.length + extra, '');
+    ok('(D3-ALL-C) mutant: a planted extra caller makes the count differ',
+      callSites([...texts12a, 'const unregisterFlush = registerFlush(planted);']) !== wired.length + extra + view, '');
     if (extra) {
       const sb = read(SPLIT);
       ok('(D3-SplitBoard) the split\'s Board registers its flush, unregisters it in the same effect\'s cleanup, and imports the registry',
