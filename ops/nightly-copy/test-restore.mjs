@@ -8,6 +8,7 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { Transform } from 'node:stream';
 
 const stop = (words) => { console.error(words); process.exit(1); };
 
@@ -33,7 +34,7 @@ const age = find('age');
 const pgRestore = find('pg_restore');
 const psql = find('psql');
 if (!age) stop('age is not installed (or this window is older than the install). Run:  winget install --id FiloSottile.age   then open a new window.');
-if (!pgRestore || !psql) stop('PostgreSQL\'s tools are not installed. Run:  winget install --id PostgreSQL.PostgreSQL.17   then open a new window.');
+if (!pgRestore || !psql) stop('PostgreSQL\'s tools are not installed. Run:  winget install --id PostgreSQL.PostgreSQL.18   then open a new window.');
 
 function readHidden(question) {
   const input = process.stdin;
@@ -105,17 +106,64 @@ if (there > 0) stop(`That database already has tables (${there}). A test restore
 
 console.log('Opening the copy into the empty database...');
 const unlock = spawn(age, ['-d', '-i', keyFile, file], { stdio: ['ignore', 'pipe', 'pipe'] });
-const load = spawn(pgRestore, ['--no-owner', '--no-privileges', '--single-transaction', '--exit-on-error', '--dbname', database], { env, stdio: ['pipe', 'ignore', 'pipe'] });
+const script = spawn(pgRestore, ['--no-owner', '--no-privileges', '--file=-'], { stdio: ['pipe', 'pipe', 'pipe'] });
+const load = spawn(psql, ['-X', '-w', '-q', '-v', 'ON_ERROR_STOP=1', '-f', '-'], { env, stdio: ['pipe', 'ignore', 'pipe'] });
+const ended = (child) => new Promise((done) => { child.on('error', () => done(-1)); child.on('close', done); });
+const unlockEnded = ended(unlock);
+const scriptEnded = ended(script);
+const loadEnded = ended(load);
 let unlockSaid = '';
+let scriptSaid = '';
 let loadSaid = '';
 unlock.stderr.on('data', (d) => { unlockSaid += d; });
+script.stderr.on('data', (d) => { scriptSaid += d; });
 load.stderr.on('data', (d) => { loadSaid += d; });
-load.stdin.on('error', () => { /* pg_restore stopped reading; its own words say why */ });
-unlock.stdout.pipe(load.stdin);
-const ended = (child) => new Promise((done) => { child.on('error', () => done(-1)); child.on('close', done); });
-const [unlockCode, loadCode] = await Promise.all([ended(unlock), ended(load)]);
-if (unlockCode !== 0) stop(`The copy could not be opened: is this the right key file, and the whole download?\n${firstLines(unlockSaid)}`);
-if (loadCode !== 0) stop(`The copy opened but did not load into the database.\n${firstLines(loadSaid)}`);
+script.stdin.on('error', () => { /* pg_restore stopped reading; its own words say why */ });
+load.stdin.on('error', () => { /* psql stopped reading; its own words say why */ });
+
+// PostgreSQL 17's tools and later set transaction_timeout at the top, which an older server refuses. That one line, in the opening lines only, is left out.
+let head = Buffer.alloc(0);
+let past = false;
+const open = (stream) => {
+  past = true;
+  stream.push(Buffer.from(head.toString('latin1').replace(/^SET transaction_timeout = 0;\r?\n/m, ''), 'latin1'));
+};
+const opening = new Transform({
+  transform(chunk, _encoding, done) {
+    if (past) { done(null, chunk); return; }
+    head = Buffer.concat([head, chunk]);
+    if (head.length >= 4096) open(this);
+    done();
+  },
+  flush(done) {
+    if (!past) open(this);
+    done();
+  },
+});
+const fed = new Promise((done) => { opening.on('end', done); });
+
+// psql stops at the first error; the others must not wait on a pipe nobody reads
+let stoppedEarly = false;
+loadEnded.then(() => {
+  if (unlock.exitCode === null) { stoppedEarly = true; unlock.kill(); }
+  script.kill();
+  script.stdout.resume();
+});
+
+// ONE transaction, closed by us: nothing is kept unless the copy opened whole AND turned into commands whole
+load.stdin.write('BEGIN;\n');
+unlock.stdout.pipe(script.stdin);
+script.stdout.pipe(opening).pipe(load.stdin, { end: false });
+const [unlockCode, scriptCode] = await Promise.all([unlockEnded, scriptEnded]);
+await Promise.race([fed, loadEnded]);
+const whole = unlockCode === 0 && scriptCode === 0;
+if (load.exitCode === null) load.stdin.end(whole ? '\nCOMMIT;\n' : '');
+const loadCode = await loadEnded;
+
+// only the error lines: the lines under them can quote a row, and a row is somebody's writing
+const errors = (said) => hide(said).split('\n').filter((line) => /error:/i.test(line)).slice(0, 3).join('\n');
+if (unlockCode !== 0 && !stoppedEarly) stop(`The copy could not be opened: is this the right key file, and the whole download?\n${firstLines(unlockSaid)}`);
+if (!whole || loadCode !== 0) stop(`The copy opened but did not load into the database. (If it says "unsupported version", install a newer PostgreSQL.)\n${errors(scriptSaid)}\n${errors(loadSaid)}`);
 
 // numbers only: never a word of anyone's writing, never an address
 console.log('The copy opened. In it:');
