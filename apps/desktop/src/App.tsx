@@ -17,6 +17,8 @@ import { LegalPage } from './pages/LegalPage';
 import { AlphaCard } from './components/AlphaCard';
 import { isLegalRoute } from './store/legalRoutes';
 import { DeskRail } from './components/DeskRail';
+import { TagView } from './pages/TagView';
+import { NOTES_GATE } from './store/notesGate';
 import { CreateProject } from './pages/CreateProject';
 import { LegacyProjectRedirect } from './components/LegacyProjectRedirect';
 import { Spread } from './pages/Spread';
@@ -510,6 +512,8 @@ export function App() {
         <Route path="/sprint" element={<LegacyProjectRedirect />} />
         <Route path="/journal" element={<JournalBoardGate />} />
         <Route path="/trash" element={<TrashBoardGate />} />
+        {/* one tag's Cards as a view (T4, ?notes=1): reached from Search's Tags tab, with its own way back */}
+        {NOTES_GATE && <Route path="/tags/:tag" element={<TagView />} />}
         <Route path="/journal/spread" element={<Spread />} />
         <Route path="/journal/:id" element={<JournalIdRedirect />} />
         {/* the unborn surface, declared BEFORE /page/:id so the literal segment wins the match; a blank-surface door lands here with its descriptor in the query string and creates no row [App §6] */}

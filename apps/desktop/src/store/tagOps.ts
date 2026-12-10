@@ -3,7 +3,7 @@ import { flushNow, getJournalEntry, saveBoardBoxes } from './persistence';
 import { flushAll } from './flushRegistry';
 import { liveBoxes } from './boxTombstones';
 import { withCardText } from './textMarks';
-import { cardsWithTag, herTags, rewriteTag, type HerTag } from './cardTags';
+import { cardsWithTag, herTags, rewriteTag, tagKey, tagsIn, type HerTag } from './cardTags';
 import type { Box, TextMark } from '../types';
 
 // RENAME AND MERGE A TAG (T3; the notes brief of Dec 9). A tag lives only in her words, so renaming one rewrites that word in every Card that says it (cardTags.ts says which, and where it sits in the
@@ -38,30 +38,44 @@ const note = (changes: Map<string, Map<string, (box: Box) => Box>>, boardId: str
   changes.set(boardId, byBox);
 };
 
+/** Give each of these Cards the words `next` makes of it. Null when no Card's words change. */
+export function rewriteCards(cards: readonly { boardId: string; boxId: string }[], next: (box: Box) => string): Omit<TagStep, 'from' | 'to'> | null {
+  flushAll();
+  const written: Written[] = [];
+  const changes = new Map<string, Map<string, (box: Box) => Box>>();
+  for (const { boardId, boxId } of cards) {
+    const box = liveBoxes(getJournalEntry(boardId)?.boxes).find((b) => b.id === boxId);
+    if (!box) continue;
+    const before = box.text ?? '';
+    const after = next(box);
+    if (after === before) continue;
+    written.push({ boardId, boxId, before, beforeMarks: box.textMarks, after });
+    note(changes, boardId, boxId, (b) => withCardText(b, after));
+  }
+  if (!written.length) return null;
+  writeCards(changes);
+  return { cards: written };
+}
+
+/** The words with every place this tag sits rewritten ("" takes it out), from the last one back so the earlier places hold. */
+export function withTag(words: string, tag: string, replacement: string): string {
+  const key = tagKey(tag);
+  let out = words;
+  for (const place of tagsIn(words).filter((t) => t.key === key).reverse()) out = rewriteTag(out, place, replacement);
+  return out;
+}
+
 /** Rewrite the tag `from` as `to` in every Card that says it. Null when `to` is no tag or no Card's words change. */
 export function renameTag(from: string, to: string): TagStep | null {
   const name = tagName(to);
   if (!name) return null;
-  flushAll();
-  const step: TagStep = { from: from.replace(/^#/, ''), to: name, cards: [] };
-  const changes = new Map<string, Map<string, (box: Box) => Box>>();
-  for (const { boardId, boxId, at } of cardsWithTag(from)) {
-    const box = liveBoxes(getJournalEntry(boardId)?.boxes).find((b) => b.id === boxId);
-    if (!box) continue;
-    const before = box.text ?? '';
-    let after = before;
-    for (const place of [...at].reverse()) after = rewriteTag(after, place, `#${name}`);   // from the last one back, so the earlier places hold
-    if (after === before) continue;
-    step.cards.push({ boardId, boxId, before, beforeMarks: box.textMarks, after });
-    note(changes, boardId, boxId, (b) => withCardText(b, after));
-  }
-  if (!step.cards.length) return null;
-  writeCards(changes);
-  return step;
+  flushAll();   // what she has just typed is read too
+  const done = rewriteCards(cardsWithTag(from), (box) => withTag(box.text ?? '', from, `#${name}`));
+  return done ? { from: from.replace(/^#/, ''), to: name, cards: done.cards } : null;
 }
 
 /** Put every Card of the step back. False, writing nothing, when any of them has changed since. */
-export function undoTag(step: TagStep): boolean {
+export function undoTag(step: Pick<TagStep, 'cards'>): boolean {
   flushAll();
   const changes = new Map<string, Map<string, (box: Box) => Box>>();
   for (const card of step.cards) {

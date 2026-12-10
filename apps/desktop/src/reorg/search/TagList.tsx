@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useDeskLexicon } from '../../store/deskLexicon';
 import { firstLine } from '../../store/entryText';
 import { boardWords, tagList, tagName } from '../../store/tagOps';
@@ -11,8 +12,9 @@ import { doRenameTag, doUndoTag, toggleTagSort, type SearchState } from './searc
 
 const fill = (s: string, vals: Record<string, string | number>): string => Object.entries(vals).reduce((acc, [k, v]) => acc.replace(`{${k}}`, () => String(v)), s);
 
-export function TagList({ s, focusField }: { s: SearchState; focusField: () => void }) {
+export function TagList({ s, fromId, focusField }: { s: SearchState; fromId: string; focusField: () => void }) {
   const { t } = useDeskLexicon();
+  const navigate = useNavigate();
   const [renaming, setRenaming] = useState<{ key: string; value: string; bad: boolean } | null>(null);
   const [merging, setMerging] = useState<string | null>(null);
   const list = useRef<HTMLDivElement>(null);
@@ -60,6 +62,7 @@ export function TagList({ s, focusField }: { s: SearchState; focusField: () => v
               <div className="reorg-tag-head">
                 <div className="reorg-tag-text">
                   {renaming?.key === tag.key ? (
+                    <>
                     <input type="text" className="reorg-tag-new" data-tag-new autoFocus autoComplete="off" aria-label={t('reorgTagsNewName')} value={renaming.value}
                       onFocus={(e) => e.currentTarget.select()}
                       onChange={(e) => setRenaming({ key: tag.key, value: e.target.value, bad: false })}
@@ -67,13 +70,18 @@ export function TagList({ s, focusField }: { s: SearchState; focusField: () => v
                         if (e.key === 'Enter') { e.preventDefault(); rename(tag); }
                         else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); done(); }
                       }} />
+                      <span className="reorg-tag-where" data-tag-where>{where(tag)}</span>
+                    </>
                   ) : (
-                    <div className="reorg-tag-line">
-                      <span className="reorg-tag-name" data-tag-name>{shown}</span>
-                      <span className="reorg-tag-count" data-tag-count>{tag.count === 1 ? t('reorgTagsOne') : fill(t('reorgTagsMany'), { n: tag.count })}</span>
-                    </div>
+                    // picking a tag opens its Cards as a view (T4, pages/TagView.tsx); the search stays open on its tags for the way back
+                    <button type="button" className="reorg-tag-open" data-tag-open onClick={() => navigate(`/tags/${encodeURIComponent(tag.key)}`, { state: { fromId } })}>
+                      <span className="reorg-tag-line">
+                        <span className="reorg-tag-name" data-tag-name>{shown}</span>
+                        <span className="reorg-tag-count" data-tag-count>{tag.count === 1 ? t('reorgTagsOne') : fill(t('reorgTagsMany'), { n: tag.count })}</span>
+                      </span>
+                      <span className="reorg-tag-where" data-tag-where>{where(tag)}</span>
+                    </button>
                   )}
-                  <div className="reorg-tag-where" data-tag-where>{where(tag)}</div>
                 </div>
                 <button type="button" className="reorg-tag-icon" data-tag-rename aria-label={fill(t('reorgTagsRenameAria'), { tag: shown })} data-tip={t('reorgTagsRename')}
                   onClick={() => { setMerging(null); setRenaming({ key: tag.key, value: tag.tag, bad: false }); }}>

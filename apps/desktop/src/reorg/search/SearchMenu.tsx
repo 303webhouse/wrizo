@@ -123,7 +123,7 @@ export function SearchMenu({ entry, open, backWord }: { entry: JournalEntry; ope
         ))}
         {tagsHere && <button type="button" data-search-tags aria-pressed={onTags} onClick={() => { showTags(); field.current?.focus({ preventScroll: true }); }}>{t('reorgSearchTags')}</button>}
       </div>
-      {onTags && <TagList s={s} focusField={() => field.current?.focus({ preventScroll: true })} />}
+      {onTags && <TagList s={s} fromId={entry.id} focusField={() => field.current?.focus({ preventScroll: true })} />}
       {!onTags && (found.here.length > 0 || s.canUndo || !!s.said) && (
         <div className="reorg-replace">
           <button type="button" className="reorg-replace-line" data-replace-toggle aria-expanded={s.replaceOpen} onClick={() => toggleReplace()}>
