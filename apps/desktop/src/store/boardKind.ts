@@ -4,7 +4,7 @@ import { liveBoxes } from './boxTombstones';
 // board kinds and home views, pure: a Board or a Book; a Deck is a Board whose home view is the Walk; the Journal's kind is derived, never stored; no field = a Board opening in Open (no migration); the door chooses [boardKind §1]
 
 export type BoardKind = 'board' | 'book';
-export type BoardView = 'open' | 'storyboard' | 'outline' | 'walk' | 'flip' | 'thumbnails';
+export type BoardView = 'open' | 'storyboard' | 'outline' | 'walk' | 'flip' | 'thumbnails' | 'table';   // 'table' is offered by the screen alone (reorg/CardTable.tsx): never a home view, never saved on a Board
 
 export const BOARD_VIEWS: BoardView[] = ['open', 'storyboard', 'outline', 'walk'];
 // a Book's views: Flip and Thumbnails, and Open (the Journal's own canvas of page-pins stays reachable); its home view stays Flip [boardKind §2]

@@ -79,7 +79,7 @@ export function cardIsEmpty(box: Pick<Box, 'text' | 'deckStep' | 'parentId'>, in
 
 /** Adding follows the view shown: Open places a card at a position; Storyboard, Outline, the Walk (and a Book's pages) APPEND to the order (`seq`, after the last). */
 export function addPlacement(view: BoardView, boxes: Box[]): { mode: 'position' } | { mode: 'append'; seq: number } {
-  if (view === 'open') return { mode: 'position' };
+  if (view === 'open' || view === 'table') return { mode: 'position' };   // the Table has no order of its own: a Card added there is placed as on the canvas
   const cards = liveBoxes(boxes).filter((b) => b.kind === 'text' || b.kind === 'page-pin' || b.kind === 'ink');
   const seqs = cards.map((b) => b.seq).filter((n): n is number => typeof n === 'number');
   return { mode: 'append', seq: (seqs.length ? Math.max(...seqs) : cards.length) + 1 };

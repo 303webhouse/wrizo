@@ -2336,4 +2336,13 @@ export const CANONICAL_CHROME = {
   cardFieldRemove: "Remove “{name}”",
   cardFieldMove: "Move “{name}”",
   cardFieldFull: "12 fields is the most a kind holds.",
+  // THE TABLE VIEW OF A BOARD (PRESETS-B; G22b; behind ?plans=1, Machina). PROPOSED.
+  boardModeTable: "Table",
+  cardTableName: "Name",
+  cardTableAdd: "+ Filter",
+  cardTableChip: "{field}: {value}",
+  cardTableCount: "{n} of {m} Cards",
+  cardTableCountOne: "{n} of 1 Card",
+  cardTableSorted: "sorted by {field}",
+  cardTableNone: "No Cards match.",
 } satisfies Partial<Record<DeskTermId, string>>;
