@@ -986,7 +986,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
   };
 
   const analyzeCard = analyzeHere ? (
-    <AnalyzeProject t={t} entryId={entry.id} noAi={noAi} late={mode === 'revise' || publishing} modeName={t(inWorkshop ? 'modeWorkshop' : 'modeDraft')} menuOpen={open}
+    <AnalyzeProject t={t} entryId={entry.id} noAi={noAi} late={mode === 'revise' || publishing} inDraft={!inWorkshop} menuOpen={open}
       kept={analyzeKept} onKeep={keepAnalyze} onAsk={stageOwn} onShowPlan={() => setRightTab('plan')} />
   ) : null;
 

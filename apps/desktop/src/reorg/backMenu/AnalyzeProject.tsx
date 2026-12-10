@@ -43,8 +43,8 @@ interface Props {
   noAi: boolean;
   /** Revise or Publish: the last three levels are open */
   late: boolean;
-  /** the mode she is in, as its name */
-  modeName: string;
+  /** she is in Draft (the lock line says so) */
+  inDraft: boolean;
   /** the Back menu is open: the drawer goes when it does */
   menuOpen: boolean;
   kept: AnalyzeKept;
@@ -53,7 +53,7 @@ interface Props {
   onShowPlan: () => void;
 }
 
-export function AnalyzeProject({ t, entryId, noAi, late, modeName, menuOpen, kept, onKeep, onAsk, onShowPlan }: Props) {
+export function AnalyzeProject({ t, entryId, noAi, late, inDraft, menuOpen, kept, onKeep, onAsk, onShowPlan }: Props) {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [place, setPlace] = useState<{ top: number; right: number; width: number; height: number } | null>(null);
@@ -172,7 +172,7 @@ export function AnalyzeProject({ t, entryId, noAi, late, modeName, menuOpen, kep
                 </button>
               );
             })}
-            {!late && <p className="wz-an-locked" data-an-locked="">{t('analyzeLocked').replace('{mode}', modeName)}</p>}
+            {!late && <p className="wz-an-locked" data-an-locked="">{t('analyzeLocked')}{inDraft ? ` ${t('analyzeInDraft')}` : ''}</p>}
           </nav>
           <div className="wz-an-main">
             <div className="wz-an-top">
