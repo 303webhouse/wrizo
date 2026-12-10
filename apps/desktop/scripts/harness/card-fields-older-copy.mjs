@@ -12,6 +12,12 @@
 // W1  after this copy saves the Board (a Card opened and its words added to) the definition is there byte for byte, once, and the Card keeps its kind and values
 // R1  and after a reload the Board still draws what the plain one draws
 //
+// ARRIVING ON AN OPEN BOARD (the account's pull, or another surface): the Board is open, the entry lands in storage through the app's own write, then she edits a Card and the Board saves.
+//   two shapes: META (the plan's: `board-meta`) and LINE (a `connection` entry with no ends, an alternative to put to Fable)
+// AM0/AL0  control: a Card arriving the same way is drawn and survives her save
+// AM1/AL1  the definition arriving with it survives her save
+// VL, SL   the LINE shape on load: draws what the plain Board draws, in every view, and survives her save
+//
 // Run (the Actions harness):  node apps/desktop/scripts/harness/card-fields-older-copy.mjs
 import { withHarness } from '../runtime-verify.mjs';
 
@@ -26,7 +32,11 @@ const META = { id: 'meta', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, hom
 const DEF = { id: 'kind-person', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, updatedAt: AT, cardKindDef: { id: 'k1', name: 'Person', fields: [{ id: 'f1', name: 'Role', type: 'text' }, { id: 'f2', name: 'Home', type: 'link', to: 'k2' }] } };
 const VALUES = { cardKind: 'k1', fields: { f1: 'Guild captain', f2: { e: 'elsewhere', b: 'corrow' } } };
 const card = (id, text, y, extra = {}) => ({ id, kind: 'text', x: 0.08, y, w: 0.28, h: 0.12, z: 1, text, updatedAt: AT, ...extra });
+const LINE = { ...DEF, kind: 'connection' };
 const BOARDS = {
+  'cf-line': [card('a', 'Ser Odren', 0.08, VALUES), card('b', 'Ilse Varro', 0.3), META, LINE],
+  'cf-arrive-meta': [card('a', 'Ser Odren', 0.08), card('b', 'Ilse Varro', 0.3), META],
+  'cf-arrive-line': [card('a', 'Ser Odren', 0.08), card('b', 'Ilse Varro', 0.3), META],
   'cf-plain': [card('a', 'Ser Odren', 0.08), card('b', 'Ilse Varro', 0.3), META],
   'cf-fields': [card('a', 'Ser Odren', 0.08, VALUES), card('b', 'Ilse Varro', 0.3), META, DEF],
   'cf-mutant': [card('a', 'Ser Odren', 0.08), card('b', 'Ilse Varro', 0.3), META, { ...DEF, kind: 'text', x: 0.5, y: 0.5, w: 0.2, h: 0.1, text: 'Person' }],
@@ -47,6 +57,16 @@ async function open(app, id) {
   await sleep(1200);
 }
 const show = async (app, view) => { await app.evalJs(`document.querySelector('[data-board-mode-tab="${view}"]')?.click(); null`); await sleep(1200); };
+
+// she opens the first Card, adds to its words and closes it: the Board saves
+async function editCard(app) {
+  const at = await app.evalJs("(() => { const e = document.querySelector('.board-canvas [data-box-id=\\\"a\\\"]'); if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()");
+  if (at) {
+    await app.doubleClick(at.x, at.y); await sleep(900);
+    for (const ch of ' of the Guild') { await app.typeKeys(ch); await sleep(25); }
+    await sleep(500); await app.key('Escape'); await sleep(1500);
+  }
+}
 
 async function drawnIn(app, id) {
   await open(app, id);
@@ -88,12 +108,7 @@ await withHarness(async (app) => {
   await open(app, 'cf-fields');
   await show(app, 'open');
   const was = await app.evalJs(stored('cf-fields'));
-  const at = await app.evalJs("(() => { const e = document.querySelector('.board-canvas [data-box-id=\\\"a\\\"]'); if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()");
-  if (at) {
-    await app.doubleClick(at.x, at.y); await sleep(900);
-    for (const ch of ' of the Guild') { await app.typeKeys(ch); await sleep(25); }
-    await sleep(500); await app.key('Escape'); await sleep(1500);
-  }
+  await editCard(app);
   const now = await app.evalJs(stored('cf-fields'));
   const a0 = was.find((b) => b.id === 'a'), a1 = now.find((b) => b.id === 'a'), meta = now.find((b) => b.id === 'meta');
   const defs = now.filter((b) => b.cardKindDef);
@@ -104,6 +119,24 @@ await withHarness(async (app) => {
   await open(app, 'cf-fields');
   const again = await app.evalJs(DRAWN);
   ok('R1: after a reload it draws its two Cards and nothing of the definition', J(again.ids) === J(['a', 'b']) && !again.words.includes('Guild captain'), J(again.ids));
+  const line = await drawnIn(app, 'cf-line');
+  for (const v of VIEWS) ok(`VL [${v}]: the LINE shape draws what the plain Board draws`, same(plain[v], line[v]) && !line[v].ids.includes(LINE.id), J({ differ: differ(plain[v].words, line[v].words), plain: [plain[v].ids, plain[v].nodes], line: [line[v].ids, line[v].nodes] }));
+  await open(app, 'cf-line'); await show(app, 'open'); await editCard(app);
+  const kept = await app.evalJs(stored('cf-line'));
+  const keptA = kept.find((x) => x.id === 'a');
+  ok('SL: and survives her save byte for byte, the Card keeping its values', String(keptA?.text).includes('of the Guild') && J(kept.filter((x) => x.cardKindDef)) === J([LINE]) && J(keptA?.fields) === J(VALUES.fields), J({ defs: kept.filter((x) => x.cardKindDef), text: keptA?.text }));
+
+  for (const [mark, id, def, shape] of [['AM', 'cf-arrive-meta', DEF, 'the plan\'s shape'], ['AL', 'cf-arrive-line', LINE, 'the LINE shape']]) {
+    await open(app, id); await show(app, 'open');
+    await app.evalJs(`(() => { window.wrizoPatchEntry(${J(id)}, { boxes: [...${stored(id)}, ${J(def)}, ${J(card('c', 'Arrived Card', 0.55))}] }); return null; })()`);
+    await sleep(1500);
+    const drawn = await app.evalJs(DRAWN);
+    await editCard(app);
+    const after = await app.evalJs(stored(id));
+    const text = after.find((x) => x.id === 'a')?.text;
+    ok(`${mark}0 (control): a Card arriving on the open Board is drawn and survives her save`, drawn.ids.includes('c') && after.some((x) => x.id === 'c') && String(text).includes('of the Guild'), J({ drawn: drawn.ids, stored: after.map((x) => x.id), text }));
+    ok(`${mark}1: the definition arriving with it (${shape}) is still there after her save, and draws no Card`, J(after.filter((x) => x.cardKindDef)) === J([def]) && !drawn.ids.includes(def.id), J({ drawn: drawn.ids, stored: after.map((x) => x.id) }));
+  }
   return checks;
 });
 
