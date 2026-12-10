@@ -42,7 +42,7 @@ try {
   await withHarness(async (app) => {
     const ev = (js) => app.evalJs(js);
     const stored = async () => { await sleep(500); return ev("window.wrizoFlushNow(); Object.fromEntries(((JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 't-board') || {}).boxes || []).map((b) => [b.id, { text: b.text, x: Math.round(b.x * 1000), y: Math.round(b.y * 1000) }]))"); };
-    const faces = () => ev(`Object.fromEntries([...document.querySelectorAll('.board-canvas .board-box[data-box-id]')].map((b) => { const f = b.querySelector('.board-text'); return [b.dataset.boxId, { text: f ? f.textContent : null, boxes: [...b.querySelectorAll('.wz-tick-box')].map((c) => c.getAttribute('aria-checked')), struck: [...b.querySelectorAll('.wz-tick-done')].map((s) => s.textContent).join(''), shown: f ? f.innerText : null }]; }))`);
+    const faces = () => ev(`Object.fromEntries([...document.querySelectorAll('.board-canvas .board-box[data-box-id]')].map((b) => { const f = b.querySelector('.board-text'); return [b.dataset.boxId, { text: f ? f.textContent : null, boxes: [...b.querySelectorAll('.wz-tick-box')].map((c) => c.getAttribute('aria-checked')), struck: [...b.querySelectorAll('.wz-tick-done')].map((s) => s.textContent).join(''), marks: [...b.querySelectorAll('.wz-tick-mark')].map((m) => Math.round(m.getBoundingClientRect().width)) }]; }))`);
     const spot = (scope, line = 0) => ev(`(() => { const b = document.querySelector('${scope} [data-tick="${line}"]'); if (!b) return null; const r = b.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; return document.elementFromPoint(x, y) === b ? { x, y } : null; })()`);
     const mouse = (type, p, clickCount = 1) => app.cdp('Input.dispatchMouseEvent', { type, x: p.x, y: p.y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount, pointerType: 'mouse' });
     const press = async (p, clickCount = 1) => { await mouse('mousePressed', p, clickCount); await mouse('mouseReleased', p, clickCount); await sleep(250); };
@@ -71,7 +71,7 @@ try {
     const was = await stored();
     ok('N1 boxes where lines start so, struck where ticked; mid-line and a ported Card show none; the text is still her words',
       J(on['t-a'].boxes) === J(['false', 'true']) && on['t-a'].struck === 'the salt coat' && J(on['t-b'].boxes) === J(['false']) && on['t-e'].boxes.length === 0 && on['t-f'].boxes.length === 0
-      && ['t-a', 't-b', 't-f'].every((id) => on[id].text === off[id].text) && on['t-a'].text === TYPED && !/\[ \] call|\[x\] the/.test(on['t-a'].shown), on);
+      && ['t-a', 't-b', 't-f'].every((id) => on[id].text === off[id].text) && on['t-a'].text === TYPED && on['t-a'].marks.length >= 2 && on['t-a'].marks.every((w) => w === 0), on);   // her mark is still in the text; it draws at no width
 
     const p = await spot(A);
     if (p) await press(p);
@@ -137,9 +137,8 @@ try {
     if (lp) await press(lp);
     const lt = (await stored())['t-l'].text;
     ok('N8 list lines draw as boxes with no dash or bullet beside them, and a press changes only the one mark',
-      J(listFace.boxes) === J(['false', 'true', 'false']) && !/[-*] [/.test(listFace.shown) && !/^s*[-*•]/m.test(listFace.shown) && bullets.every((c) => c === 'none') && lt === `- [x] pasted
-* [x] starred
-${B}- ${B}[ ${B}] typed`, { listFace, bullets, lt });
+      J(listFace.boxes) === J(['false', 'true', 'false']) && listFace.marks.length >= 3 && listFace.marks.every((w) => w === 0) && bullets.every((c) => c === 'none')
+      && lt === ['- [x] pasted', '* [x] starred', `${B}- ${B}[ ${B}] typed`].join(String.fromCharCode(10)), { listFace, bullets, lt });
 
     await ev("window.wrizoTheme.set('plateau'); null");
     await sleep(1500);
