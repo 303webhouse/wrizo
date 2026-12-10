@@ -1957,3 +1957,6 @@ guideProjCardTtScenes=Tonight's Scenes
 guideProjCardTtEncounters=Encounters
 guideProjCardTtSecrets=Secrets and Clues
 guideProjCardTtLoose=Loose Ends From Last Time
+tagPickerLabel=Your tags
+tagPickerNew=New tag
+tagPickerHint=Tab picks · Space keeps typing
