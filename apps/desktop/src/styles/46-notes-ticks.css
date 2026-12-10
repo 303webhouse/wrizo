@@ -1,0 +1,12 @@
+/* T6, a tick line on a Card's face (components/board/tickMarks.ts; behind ?notes=1, Machina). Her mark stays in the face's text and draws at no width; the box stands for it, in the words' own colour. */
+.wz-tick-mark { font-size: 0; }
+.wz-tick-box { display: inline-block; box-sizing: border-box; width: .95em; height: .95em; vertical-align: -0.12em; border: 1px solid currentColor; border-radius: 2px; position: relative; cursor: pointer; user-select: none; touch-action: manipulation; }
+.wz-tick-box[aria-checked="true"] { background: color-mix(in srgb, currentColor 22%, transparent); }
+.wz-tick-box[aria-checked="true"]::after { content: ''; position: absolute; left: .27em; top: .08em; width: .22em; height: .48em; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+/* a press lands more easily than the box alone */
+.wz-tick-box::before { content: ''; position: absolute; inset: -5px; }
+.wz-tick-box[aria-disabled="true"] { cursor: default; }
+.wz-tick-done { text-decoration: line-through; opacity: .65; }
+/* a list line that is a tick line shows its box, not a bullet beside it */
+.md-bullet.wz-tick-line { padding-left: 0; text-indent: 0; }
+.md-bullet.wz-tick-line::before { content: none; }

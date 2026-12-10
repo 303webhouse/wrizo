@@ -220,7 +220,7 @@ function SearchDoor({ live = false }: { live?: boolean }) {
 }
 
 export interface TopRailProps {
-  kind: 'page' | 'script' | 'board';
+  kind: 'page' | 'script' | 'board' | 'view';
   entry: JournalEntry;
   /** a Page or a screenplay: the host's own ModeStrip, unchanged, without its PLAN door */
   stages?: ReactNode;
@@ -343,12 +343,36 @@ export function TopRail({ kind, entry, stages, views, boardName, boardAfter, boa
   latestWrite.current = beforeWrite;
   const stableWrite = useCallback(() => latestWrite.current?.(), []);
   if (kind === 'board') return <BoardTop entry={entry} views={views} boardName={boardName} boardAfter={boardAfter} boardChip={boardChip} />;
+  if (kind === 'view') return <ViewTop entry={entry} views={views} boardName={boardName} boardAfter={boardAfter} />;
   return (
     <div className="reorg-top" data-reorg-top={kind}>
       <PageNames entry={entry} canRename={canRename} beforeWrite={stableWrite} />
       <span className="reorg-top-spring" />
       <div className="reorg-top-right">{stages}</div>
       <SearchDoor live />
+    </div>
+  );
+}
+
+/** The top rail of a view that is no Board of hers (T4, one tag's Cards; Fable, Dec 10, 1:51 am): a Board's, with the view's name where the Board's name stands and its count beside it.
+ *  Nothing to rename, no Connect: `entry` only says which Project she is in. */
+function ViewTop({ entry, views, boardName, boardAfter }: Pick<TopRailProps, 'entry' | 'views' | 'boardName' | 'boardAfter'>) {
+  useStoreTick();
+  const { t } = useDeskLexicon();
+  const own = ownCrumb(useTheme());
+  const [navRef, fit] = useCrumbFit();
+  return (
+    <div className="reorg-top" data-reorg-top="view">
+      <nav ref={navRef} data-fit={fit} className="reorg-top-names" aria-label={t('reorgTopWhere')}>
+        <ProjectName entry={getJournalEntry(entry.id) ?? entry} />
+        <Sep glyph={own ? '▸' : undefined} />
+        <span className="reorg-top-name reorg-top-board" data-top-name="view">{boardName}</span>
+        <Sep glyph={own ? '//' : undefined} />
+        <span className="reorg-top-place" data-top-place>{boardAfter}</span>
+      </nav>
+      <span className="reorg-top-spring" />
+      <div className="reorg-top-right">{views}</div>
+      <SearchDoor />
     </div>
   );
 }

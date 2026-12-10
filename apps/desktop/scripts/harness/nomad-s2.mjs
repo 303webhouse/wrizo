@@ -40,7 +40,9 @@ const NEW6 = ['Bind', 'Rest', 'Peg', 'Split', 'Chart', 'Spring'];
 // the Wrizors' map (nomad-glyph-map.md, Dec 1), place by place: the word she hears -> the glyph
 const MAP = { Pages: 'Words', Projects: 'Bind', Boards: 'Arrange', Journal: 'Remember', Shelf: 'Rest', Trash: 'Trash', Themes: 'Vibe', Settings: 'Adjust', Pins: 'Peg',
   'Free Write': 'Wander', Draft: 'Trek', Revise: 'Reflect', Workshop: 'Commune', Publish: 'Share', Text: 'Text', Ink: 'Ink', Sections: 'Split',
-  'The Plan': 'Chart', Sources: 'Spring', Feedback: 'Feedback', 'New page': 'Begin', Tutor: 'Wind', Grafts: 'Connect', Templates: 'Shape',
+  // SUPERSEDED (Dec 9, Nick at 4:28 pm: the tab reads "Plan"): as it stood, verbatim:
+  // 'The Plan': 'Chart', Sources: 'Spring', Feedback: 'Feedback', 'New page': 'Begin', Tutor: 'Wind', Grafts: 'Connect', Templates: 'Shape',
+  Plan: 'Chart', Sources: 'Spring', Feedback: 'Feedback', 'New page': 'Begin', Tutor: 'Wind', Grafts: 'Connect', Templates: 'Shape',
   Typeface: 'Type', Format: 'Format', 'Page kind': 'Kind', Typewriter: 'Vision', Progress: 'Progress', Timer: 'Timer' };
 const glyphSrc = read('nomad/glyphs.ts');
 ok('D0 premise: nomad/glyphs.ts exists', glyphSrc !== null);
