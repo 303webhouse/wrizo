@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDeskLexicon } from '../../store/deskLexicon';
+import { InkTip } from '../../components/ink/InkTip';
 import { firstLine } from '../../store/entryText';
 import { boardWords, tagList, tagName } from '../../store/tagOps';
 import type { HerTag } from '../../store/cardTags';
@@ -18,14 +19,22 @@ export function TagList({ s, fromId, focusField }: { s: SearchState; fromId: str
   const [renaming, setRenaming] = useState<{ key: string; value: string; bad: boolean } | null>(null);
   const [merging, setMerging] = useState<string | null>(null);
   const list = useRef<HTMLDivElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
 
   const all = tagList();
   const want = s.tagQ.trim().replace(/^#/, '').toLowerCase();
   const rows = all.filter((tag) => tag.key.includes(want))
     .sort((a, b) => (s.tagSort === 'name' ? 0 : b.count - a.count) || a.key.localeCompare(b.key));
 
-  // the merge list takes the keys as it opens, so Esc and Tab stay with it
-  useEffect(() => { if (merging) list.current?.querySelector<HTMLButtonElement>('[data-tag-into]')?.focus({ preventScroll: true }); }, [merging]);
+  // the merge list takes the keys as it opens, so Esc and Tab stay with it; and it is brought into view, for a tag low in the list opened it under the foot (its top stays in view if it is taller)
+  useEffect(() => {
+    const body = list.current;
+    const into = merging ? body?.querySelector<HTMLElement>('.reorg-tag-into') : null;
+    if (!body || !into) return;
+    const seen = body.getBoundingClientRect(), r = into.getBoundingClientRect();
+    if (r.bottom + 6 > seen.bottom) body.scrollTop += Math.min(r.bottom + 6 - seen.bottom, r.top - seen.top);
+    into.querySelector<HTMLButtonElement>('[data-tag-into]')?.focus({ preventScroll: true });
+  }, [merging]);
 
   const done = () => { setRenaming(null); setMerging(null); focusField(); };
   const where = (tag: HerTag): string => {
@@ -42,7 +51,9 @@ export function TagList({ s, fromId, focusField }: { s: SearchState; fromId: str
 
   return (
     <>
-      <div className="reorg-tags-bar">
+      <InkTip root={bar} />
+      <InkTip root={list} />
+      <div className="reorg-tags-bar" ref={bar}>
         <button type="button" className="reorg-tag-icon" data-tag-sort={s.tagSort} aria-label={sortWord} data-tip={sortWord} onClick={() => toggleTagSort()}>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M7 4v16M7 20l-3-3M7 20l3-3M13 6h8M13 11h6M13 16h4" /></svg>
         </button>

@@ -4,7 +4,7 @@ import { liveBoxes } from './boxTombstones';
 // board kinds and home views, pure: a Board or a Book; a Deck is a Board whose home view is the Walk; the Journal's kind is derived, never stored; no field = a Board opening in Open (no migration); the door chooses [boardKind §1]
 
 export type BoardKind = 'board' | 'book';
-export type BoardView = 'open' | 'storyboard' | 'outline' | 'walk' | 'flip' | 'thumbnails';
+export type BoardView = 'open' | 'storyboard' | 'outline' | 'walk' | 'flip' | 'thumbnails' | 'table';   // 'table' is offered by the screen alone (reorg/CardTable.tsx): never a home view, never saved on a Board
 
 export const BOARD_VIEWS: BoardView[] = ['open', 'storyboard', 'outline', 'walk'];
 // a Book's views: Flip and Thumbnails, and Open (the Journal's own canvas of page-pins stays reachable); its home view stays Flip [boardKind §2]
@@ -72,7 +72,7 @@ const DOORS = {
   'new-journal': { boardKind: 'book', homeView: 'flip' },
 } as const;
 /** What each door makes - the door chooses, never a picker. */
-export function doorHome(door: keyof typeof DOORS): { boardKind: BoardKind; homeView: BoardView } {
+export function doorHome(door: keyof typeof DOORS): { boardKind: BoardKind; homeView: Exclude<BoardView, 'table'> } {
   const d = DOORS[door];
   return { boardKind: d.boardKind, homeView: d.homeView };
 }
@@ -82,7 +82,7 @@ export function doorHome(door: keyof typeof DOORS): { boardKind: BoardKind; home
  * creates the board-meta box only when there is none and a view is being set. It STAMPS board-meta.updatedAt: the board-level merge (store/boxTombstones mergeBoxLists) picks the greater `updatedAt` per box,
  * so a newer homeView wins a merge by its own stamp, not by a tie going to whichever side won the entry. It never writes `boardKind` (the Journal's is derived; nothing else is a Book yet).
  */
-export function withHomeView(boxes: Box[], view: BoardView | null, newId: () => string): Box[] {
+export function withHomeView(boxes: Box[], view: Exclude<BoardView, 'table'> | null, newId: () => string): Box[] {
   const existing = boxes.find((b) => b.kind === 'board-meta');
   if (!existing) {
     if (view === null) return boxes;

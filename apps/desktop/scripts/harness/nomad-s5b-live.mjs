@@ -31,18 +31,35 @@ await withHarness(async (app) => {
   const part = async (name, fn) => { try { await fn(); } catch (e) { ok(`${name}: threw`, false, String((e && e.message) || e).slice(0, 220)); } };
   const motion = (reduced) => app.cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: reduced ? 'reduce' : 'no-preference' }] });
 
+  // the page in the tab has finished loading (no answer from between two documents counts)
+  const loaded = async (also = 'true') => { for (let i = 0; i < 200; i += 1) { try { if (await ev(`document.readyState === 'complete' && (${also})`)) return; } catch { /* between documents */ } await sleep(100); } throw new Error('the page never finished loading'); };
+  // a reload that has really happened: reload() alone can answer on the left page's own late load event (the harness hands a file its first page before that page has loaded)
+  const fresh = async () => { await ev('window.__wzLeft = true'); await app.reload(); await loaded('!window.__wzLeft'); };
+
   // a fresh device with Nomad worn and its room chosen, then a load whose splash is watched (`hold` keeps it up to the ceiling)
   const load = async ({ room = 'dark', hold = true, gate = true, reduced = false } = {}) => {
     await app.emulateDpr(1, 1366, 768);
     await motion(reduced);
     await app.goto('/');
+    await loaded();
     await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-theme','nomad'); history.replaceState(null,'','/?nomad=${gate ? 1 : 0}#/')`);
-    await app.reload();
+    // PARKED (Dec 10: in L69's pair V1 read the day ground where this had set night), verbatim:
+    //   await app.reload();
+    //   await soft("!document.querySelector('.wz-splash')", 20000);
+    //   await ev(`document.documentElement.setAttribute('data-room','${room}')`);   // her Room pick: saved, and applied before the next load's splash
+    //   await sleep(1800);
+    //   if (hold) await ev("localStorage.setItem('wrizo-splash-force-not-ready','1')");
+    //   await app.reload();
+    await fresh();
     await soft("!document.querySelector('.wz-splash')", 20000);
-    await ev(`document.documentElement.setAttribute('data-room','${room}')`);   // her Room pick: saved, and applied before the next load's splash
+    // her Room pick: set until the app has SAVED it (its own record on the device), since the next load reads the saved one
+    await app.waitFor(`(document.documentElement.setAttribute('data-room','${room}'), (JSON.parse(localStorage.getItem('wrizo-reorg-prefs') || '{}').room || {}).value === '${room}')`, { timeout: 20000, label: 'her room pick, saved' });
     await sleep(1800);
     if (hold) await ev("localStorage.setItem('wrizo-splash-force-not-ready','1')");
-    await app.reload();
+    await fresh();
+    // the ground that follows must be HER PICK's, not the hour's: Nomad's clock is the machine's own (the harness pins only Arbor's and Machina's), so a lost pick shows only by day, or only by night
+    const worn = await ev("document.documentElement.getAttribute('data-room')");
+    if (worn !== room) throw new Error(`this load does not wear her room pick: asked ${room}, data-room is ${worn}`);
   };
   const drawn = () => soft("!!document.querySelector('.wz-splash .wz-nomad-splash')", 8000);
 
