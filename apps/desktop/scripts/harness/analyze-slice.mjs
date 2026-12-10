@@ -72,12 +72,15 @@ await withHarness(async (app) => {
   const { press, unreached } = presser(app, sleep);
   const wait = async (js, ms = 8000) => { try { await app.waitFor(js, { label: js.slice(0, 60), timeout: ms }); return true; } catch { return false; } };
   const open = async (id, { plans = '1', mode = 'drafting', noAi = false, tab = true } = {}) => {
-    await app.evalJs(`window.wrizoTheme.set('machina'); window.wrizoPrefs.set('noAi', { on: ${noAi} }); localStorage.setItem('wrizo-mode-page-${id}', '${mode}'); window.wrizoFlushNow()`);
+    await app.evalJs(`window.wrizoTheme.set('machina'); localStorage.setItem('wrizo-mode-page-${id}', '${mode}'); window.wrizoFlushNow()`);
     await app.evalJs(`history.replaceState(null, '', '/?reorg=1&arbor2=0&flux3=0&plans=${plans}#/page/${id}')`);
     await app.reload();
     await wait("!!document.querySelector('.forward-only-editor') && !!document.querySelector('.wz-tutor-grip')", 20000);
     await wait("!document.querySelector('.wz-splash')", 15000);
     await app.evalJs(SPY);
+    // her No AI switch is a saved preference: set through the app's own seam, which is there once the reorg page is up
+    await wait('!!window.wrizoPrefs', 15000);
+    await app.evalJs(`window.wrizoPrefs.set('noAi', { on: ${noAi} })`);
     await sleep(900);
     if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await press('.wz-tutor-grip', 700);
     if (tab && (await app.evalJs(TABS)).includes('tutor')) await press('#wz-tutor-tab-tutor', 400);
