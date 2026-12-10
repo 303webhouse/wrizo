@@ -6,7 +6,7 @@ import { SHEET_PX, sheetOf } from '../../store/inkSheet';
 import { decorateMarkdownForCard } from '../../store/draftDecoration';
 import { useLexicon } from '../../store/themeLexicon';
 import { useDeskLexicon } from '../../store/deskLexicon';
-import { markedHtml } from '../../store/textMarks';
+import { markedOver } from '../../store/textMarks';
 import { useFileUrl } from '../../store/useFileUrl';
 import type { Box, Stroke, TextMark } from '../../types';
 import { notecardExcerpt } from './geometry';
@@ -136,7 +136,8 @@ export function BoardTextBox({
 }) {
   const { t } = useDeskLexicon();
   const photo = useFileUrl(file);
-  const words = (): { __html: string } => ({ __html: textMarks?.length ? markedHtml(initialText, textMarks) : decorateMarkdownForCard(initialText, null) });
+  // her bold and italic are laid OVER the usual drawing, never instead of it: drawn from the stored text, a Card's backslashes showed (TRUST, Dec 10)
+  const words = (): { __html: string } => { const drawn = decorateMarkdownForCard(initialText, null); return { __html: textMarks?.length ? markedOver(drawn, textMarks) : drawn }; };
   if (file) {
     // the whole face is measured (the picture and the words), so the card grows to hold both (useBoardReflow listens for the picture's load); textContent stays her stored words
     return (
@@ -165,7 +166,7 @@ export function BoardTextBox({
       style={typeStyle}
       data-prompt={prompt ?? undefined}
       data-marked={textMarks?.length ? '' : undefined}
-      dangerouslySetInnerHTML={{ __html: textMarks?.length ? markedHtml(initialText, textMarks) : decorateMarkdownForCard(initialText, null) }}
+      dangerouslySetInnerHTML={words()}
     />
   );
 }

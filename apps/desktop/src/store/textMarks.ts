@@ -90,3 +90,23 @@ export function markedHtml(text: string, marks: readonly TextMark[] | undefined)
   }
   return out;
 }
+
+/** The marks laid over a Card's usual drawing (TRUST, Dec 10): `html` draws the text without them and its textContent is the stored text, so its hidden marks and backslashes stay hidden. Each mark is opened and closed inside one run of text, so the tags always nest. */
+export function markedOver(html: string, marks: readonly TextMark[]): string {
+  const flags = spread(marks, html.length);   // her text is never longer than the html that draws it
+  let at = 0;
+  return html.replace(/<[^>]*>|[^<]+/g, (piece) => {
+    if (piece.startsWith('<')) return piece;
+    const units = piece.match(/&(?:amp|lt|gt);|[\s\S]/g) ?? [];   // one per stored character
+    let out = '';
+    for (let i = 0; i < units.length;) {
+      let j = i + 1;
+      while (j < units.length && flags[at + j] === flags[at + i]) j++;
+      const keys = MARK_KEYS.filter((_, bit) => flags[at + i] & (1 << bit));
+      out += keys.map((k) => `<${TAG[k]}>`).join('') + units.slice(i, j).join('') + keys.slice().reverse().map((k) => `</${TAG[k]}>`).join('');
+      i = j;
+    }
+    at += units.length;
+    return out;
+  });
+}
