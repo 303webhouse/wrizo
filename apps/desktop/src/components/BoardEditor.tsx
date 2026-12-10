@@ -1915,7 +1915,7 @@ export function BoardEditor({ id }: { id: string }) {
             {boardContent}
             {/* ONLY MATCHES: the matching Cards gathered, for looking, in a layer over the Board. The Board under it is never touched, so no place of hers can be written. */}
             {dimmed && filterOnly && boardMode === 'open' && (
-              <div className="board-gather" data-board-gather="">
+              <div className="board-canvas board-gather" data-board-gather="">   {/* board-canvas: the Cards' own paper and ink are set there */}
                 {filterCards.filter(b => !dimmed.has(b.id)).sort((a, b) => a.y - b.y || a.x - b.x).map(box => (
                   <div key={box.id} className="board-box" data-gather-id={box.id} data-kind={box.kind} data-sheet={sheetOf(box) ?? undefined} tabIndex={0}
                     style={{ width: box.w * pageWidthPx, height: box.h * pageWidthPx }}

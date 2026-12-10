@@ -18,3 +18,5 @@
 [data-theme='machina'] .board-gather{ position:absolute; inset:0; z-index:3; box-sizing:border-box; display:flex; flex-wrap:wrap; align-content:flex-start; gap:20px; padding:24px; overflow:auto;
   background:var(--paper); border:1px solid var(--ink-border); }
 [data-theme='machina'] .board-gather .board-box{ position:relative; flex:none; }
+/* the Board under it is not drawn while its matches are gathered (a Card's own stacking can be any height, so no z-index of ours would hold); its layout does not move */
+[data-theme='machina'] .board-area:has(.board-gather) .board-canvas-wrap{ visibility:hidden; }
