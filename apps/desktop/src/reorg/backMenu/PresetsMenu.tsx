@@ -11,7 +11,7 @@ import { PresetsHeldNote } from '../PresetsHeldNote';
 // MY PRESETS (PRESETS-B, step 2; BackPlan.tsx under ?plans=1): `onSave` adds "Save as Preset" at the very foot (SaveAsPreset.tsx). It stays a WORD in a list of names: no simple icon says it.
 // `onMine` adds "My Presets" under the built-in structures (PresetPicker.tsx).
 // THE PLAN'S BASICS (?plans=1, BackPlan.tsx): `openNonce` opens the list when the empty Plan's "From a Preset" is pressed, and `onSections` adds "From My Sections" (A Plan From My Sections) at the foot of the list. Neither is passed with the switch off; nor is `beside`, a control on the button's line (the Plan tab's Walk).
-export function PresetsMenu({ t, disabled, onPick, openNonce, onSections, sectionsDisabled, onSave, onMine, beside }: { t: (k: DeskTermId) => string; disabled?: boolean; onPick: (preset: PlanPreset) => void; openNonce?: number; onSave?: () => void; onMine?: () => void; onSections?: () => void; sectionsDisabled?: boolean; beside?: ReactNode }) {
+export function PresetsMenu({ t, disabled, onPick, openNonce, onSections, sectionsDisabled, onSave, onMine, beside, sets }: { t: (k: DeskTermId) => string; disabled?: boolean; onPick: (preset: PlanPreset) => void; openNonce?: number; onSave?: () => void; onMine?: () => void; onSections?: () => void; sectionsDisabled?: boolean; beside?: ReactNode; sets?: readonly PlanPreset[] }) {
   const [open, setOpen] = useState(false);
   useEffect(() => { if (openNonce) { setOpen(true); setComparing(false); } }, [openNonce]);
   const [comparing, setComparing] = useState(false);   // Compare Structures (item 18): a view of two structures in place of the list; it writes nothing
@@ -29,6 +29,9 @@ export function PresetsMenu({ t, disabled, onPick, openNonce, onSections, sectio
             const note = STRUCTURE_NOTES[p.id];   // the new structures carry a "?" (presetNotes.ts); the live three stay as they were
             return <li key={p.id}><button type="button" className="wz-back-plan-btn wz-back-plan-part" data-plan-preset={p.id} onClick={() => { setOpen(false); onPick(p); }}>{t(p.name)}</button>{note && <PresetNoteButton id={p.id} name={t(p.name)} note={note} />}</li>;
           })}
+          {/* THE GENRE SETS (step 4 S4), under the structures; passed by the Plan tab alone, under the switch */}
+          {sets && <li className="wz-plan-set-head" data-plan-set-head="">{t('planSetHead')}</li>}
+          {sets?.map((p) => <li key={p.id}><button type="button" className="wz-back-plan-btn wz-back-plan-part" data-plan-preset={p.id} onClick={() => { setOpen(false); onPick(p); }}>{t(p.name)}</button></li>)}
           {/* COMPARE STRUCTURES (PRESETS-B item 18; the words are PROPOSED): the foot of the list. */}
           <li><button type="button" ref={compareBtn} className="wz-back-plan-btn wz-back-plan-part" data-plan-compare="" onClick={() => setComparing(true)}>{t('reorgCompare')}</button></li>
           {onMine && (

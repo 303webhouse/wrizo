@@ -35,7 +35,11 @@
 [data-theme='machina'] .wz-pe-icon:hover, [data-theme='machina'] .wz-pe-icon:focus-visible{ color:var(--text-hi); border-color:var(--ink-border-strong); outline:none; }
 [data-theme='machina'] .wz-pe-colour{ flex:none; position:relative; display:flex; }
 [data-theme='machina'] .wz-pe-square{ width:14px; height:14px; padding:0; border:1px solid var(--ink-border-strong); cursor:pointer; }
-[data-theme='machina'] .wz-pe-square:focus-visible, [data-theme='machina'] .wz-pe-swatches .wz-pe-square[aria-pressed='true']{ outline:2px solid var(--text-hi); outline-offset:1px; }
+[data-theme='machina'] .wz-pe-square:focus-visible{ outline:2px solid var(--text-hi); outline-offset:1px; }
+/* the choices are the swatches the other menus draw (23-reorg-top.css) */
+[data-theme='machina'] .wz-pe-swatches .reorg-part-swatch{ flex:none; width:18px; height:18px; padding:0; cursor:pointer; }
+[data-theme='machina'] .wz-pe-swatches .reorg-part-swatch:not([data-colour]){ background:transparent; border:1px dashed var(--text-mid); }
+[data-theme='machina'] .wz-pe-swatches .reorg-part-swatch:focus-visible, [data-theme='machina'] .wz-pe-swatches .reorg-part-swatch[aria-pressed='true']{ outline:2px solid var(--text-hi); outline-offset:2px; }
 [data-theme='machina'] .wz-pe-swatches{ position:absolute; left:20px; top:-5px; z-index:2; display:flex; gap:8px; padding:6px 8px; background:var(--desk-ground); border:1px solid var(--text-hi); }
 [data-theme='machina'] .wz-pe-adds{ display:flex; flex-wrap:wrap; gap:10px; margin:10px 0 18px; }
 [data-theme='machina'] .wz-pe-add{ display:flex; align-items:center; gap:8px; border-color:var(--ink-border-strong); }

@@ -206,8 +206,8 @@ export function PresetEditor({ id, preset, onSaved, onClose }: { id: string | nu
         {open && (
           <span className="wz-pe-swatches" role="group" aria-label={label}>
             {([undefined, ...COLOUR_SLOTS] as const).map((s) => (
-              <button key={s ?? 'none'} type="button" className="wz-pe-square" data-pe-swatch={s ?? 'none'} aria-pressed={slot === (s ?? null) && (!!s || !colour)}
-                style={{ background: s ? presetBar(s) : 'transparent' }} aria-label={t(s ? SLOT_WORD[s] : 'reorgColourNone')} data-tip={t(s ? SLOT_WORD[s] : 'reorgColourNone')} onClick={() => pick(s)} />
+              <button key={s ?? 'none'} type="button" className="reorg-part-swatch" data-colour={s} data-part-colour={s ?? 'none'} data-pe-swatch={s ?? 'none'} aria-pressed={slot === (s ?? null) && (!!s || !colour)}
+                aria-label={t(s ? SLOT_WORD[s] : 'reorgColourNone')} data-tip={t(s ? SLOT_WORD[s] : 'reorgColourNone')} onClick={() => pick(s)} />
             ))}
           </span>
         )}

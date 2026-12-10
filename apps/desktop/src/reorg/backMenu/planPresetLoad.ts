@@ -2,6 +2,7 @@ import type { DeskTermId } from '../../store/lexicon/terms';
 import { generateId, getJournalEntry, saveBoardBoxes } from '../../store/persistence';
 import { planToFill } from '../../store/planShowing';
 import { liveBoxes } from '../../store/boxTombstones';
+import { withPlanSet } from '../../store/planSet';
 import type { PlanPreset } from './planPresets';
 import { presetBoxes } from './planPresetOps';
 import type { PlanMade } from './planSections';
@@ -14,8 +15,9 @@ export function loadPlanPreset(pageId: string, preset: PlanPreset, t: (k: DeskTe
   if (!board) return null;
   const was = liveBoxes(getJournalEntry(board.id)?.boxes ?? board.boxes);
   const filled = presetBoxes(was, preset, t, generateId);
-  saveBoardBoxes(board.id, filled.next);
-  const stored = new Map(liveBoxes(getJournalEntry(board.id)?.boxes).map((b) => [b.id, JSON.stringify(b)]));
   const cardIds = filled.next.slice(was.length).map((b) => b.id);
+  // a genre set's rows and its tag go in ONE save, so another device sees both or neither
+  saveBoardBoxes(board.id, preset.set ? withPlanSet(filled.next, preset.id, cardIds, generateId) : filled.next);
+  const stored = new Map(liveBoxes(getJournalEntry(board.id)?.boxes).map((b) => [b.id, JSON.stringify(b)]));
   return { leaders: filled.leaders, made: { boardId: board.id, cardIds, linkIds: [], asMade: Object.fromEntries(cardIds.map((id) => [id, stored.get(id) ?? ''])) } };
 }

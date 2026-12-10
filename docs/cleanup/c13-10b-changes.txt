@@ -95,3 +95,6 @@
 # THE PROJECT'S SERIES PLAN (FIX, Dec 9; step 4 S5; Nick ruled the value and the mark, Dec 9; S1's kind line above now carries 'series-plan')
 +   // STEP 4 S5: on a row of the Project's series Plan, the book (Doc id) it and the rows under it are for (store/seriesPlan.ts), or 'not-made' for one not made yet. Absent = every book. Additive, inside the boxes jsonb
 +   planBook?: string;
+# A PLAN'S GENRE SET (VISUAL-B, Dec 9; step 4 S4; NOT named for a train until Nick's word): one additive field on board-meta inside the same `boxes` jsonb; no column, no migration.
++   // STEP 4 S4, on 'board-meta': the genre set this Plan holds and the Cards it added (store/planSet.ts). Additive, inside the boxes jsonb
++   planSet?: { id: string; rows: string[] };
