@@ -1965,7 +1965,8 @@ export function BoardEditor({ id }: { id: string }) {
                     {box.kind === 'ink' ? <BoardInkBox box={box} pageWidthPx={pageWidthPx} />
                       : box.kind === 'page-pin' ? <BoardPinBox box={box} />
                       : <BoardTextBox boxId={box.id} initialText={box.text ?? ''} textMarks={box.textMarks} file={box.file} measureRef={() => {}} sourceEntryId={box.sourceEntryId} talk={box.talk}
-                          typeStyle={cardTypeStyle(box.fontFace, box.fontSize)} prompt={greyToShow(box)} />}
+                          typeStyle={cardTypeStyle(box.fontFace, box.fontSize)} prompt={greyToShow(box)}
+                          onTick={box.sourceEntryId ? undefined : (line) => tickCard(box.id, line)} />}
                   </div>
                 ))}
               </div>
