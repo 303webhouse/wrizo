@@ -127,8 +127,16 @@ export interface TextMark { start: number; end: number; b?: true; i?: true; u?: 
 // VISUAL 2.1 - a Sheet's fixed shape (data B1, Nick, Nov 23).
 export type SheetShape = 'page' | 'frame' | 'spread';
 
+// KINDS AND FIELDS ON A CARD (store/cardKinds.ts; mockup G22a). A kind's definition is its own `connection` entry with no ends, carrying `cardKindDef`; a Card carries `cardKind` and `fields`. All additive inside `boxes`.
+export interface CardFieldDef { id: string; name: string; type: 'text' | 'link'; to?: string; hidden?: true }   // `to`: a kind's id, or 'page'
+export interface CardKindDef { id: string; name: string; fields: CardFieldDef[] }
+export type CardValue = string | { e: string; b?: string };   // text, or a link: the Board or Page, and the Card on it
+
 export interface Box {
   id: string;
+  cardKind?: string;
+  fields?: Record<string, CardValue>;
+  cardKindDef?: CardKindDef;   // kind 'connection' with no ends
   kind: 'text' | 'ink' | 'page-pin' | 'connection' | 'board-meta';
   x: number;
   y: number;
