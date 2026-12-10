@@ -27,7 +27,7 @@ async function plan(app, ctx, { load = true } = {}) {
   await click(app, '.wz-tutor-grip', 800);
   await click(app, '#wz-tutor-tab-plan', 700);
   await click(app, '[data-back-plan] [data-plan-presets]', 600);
-  if (load) await click(app, '[data-plan-preset="mystery"]', 1200);
+  if (load) { await click(app, '[data-plan-preset="mystery"]', 900); await click(app, '[data-meet-go]', 1200); }
 }
 
 export default {

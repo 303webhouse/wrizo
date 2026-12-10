@@ -2,12 +2,13 @@
 //
 // OFF     switch off: the Presets list has no genre set, and a Plan that holds one draws no tag; Arbor with the switch on: the same
 // LIST    switch on: under the structures a head "Genre Sets" and "Mystery"
-// LOAD    "Mystery" on a Plan with two rows of her own: hers stay first and unchanged, four rows follow with their grey questions; the Plan Board's settings hold the set and those four rows; one tag "Mystery"; no row carries a mark
+// LOAD    "Mystery" on a Plan with two rows of her own asks first (S3's box); "Add to This Plan": hers stay first and unchanged, four rows follow with their grey questions; the Plan Board's settings hold the set and those four rows; one tag "Mystery"; no row carries a mark
 // NAMES   the tag's two pictures name themselves: under the pointer, on keyboard focus and to a screen reader
 // EYE     "Hide Set" takes the set's rows off the screen and "Show Set" brings them back; nothing is saved either way and the count at the foot does not change
 // HOLD    a load of the page keeps the tag
 // REMOVE  "Remove Set": the set's rows leave as "Remove from Plan" does (every Card is still on the Plan Board), the tag goes, her rows stay, "Mystery removed."; one Undo puts rows and tag back
 // EMPTY   on an empty Plan, from "From a Preset": the four rows and the tag; removing them leaves the empty Plan with its Undo, and Undo brings them back
+// UNDONE  the box's own Undo takes back the four rows and the tag with them
 // ALL     every press was a real pointer on a control that is seen and reached
 //
 // Run (repo root; the Actions harness):  node apps/desktop/scripts/harness/genre-set-live.mjs
@@ -56,6 +57,9 @@ await withHarness(async (app) => {
     board('gs-had-plan', 'Had', 2, [{ id: 'gm', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, planSet: { id: 'mystery', rows: ['g1'] } }, row('g1', 'A Crime Breaks the Ordinary', 0)]);
     W.wrizoPairing.pair('gs-had-plan', 'gs-had');
     W.wrizoCreateJournalPage({ id: 'gs-bare', text: 'A third page.', createdAt: at(3), source: 'page', origin: 'loose' });
+    W.wrizoCreateJournalPage({ id: 'gs-undo', text: 'A fourth page.', createdAt: at(4), source: 'page', origin: 'loose' });
+    board('gs-undo-plan', 'Undone', 4, [row('u1', 'Hers alone', 0)]);
+    W.wrizoPairing.pair('gs-undo-plan', 'gs-undo');
     W.wrizoFlushNow();
     return true;
   })()`);
@@ -92,11 +96,13 @@ await withHarness(async (app) => {
   const list = await listOpen();
   ok('LIST under the structures: "Genre Sets", then "Mystery"', list.head === 'Genre Sets' && list.mys === 'Mystery' && list.ids.indexOf('mystery') === list.ids.length - 1 && list.ids.length > 5, J(list));
   await press('[data-plan-preset="mystery"]', 900);
+  const asked = await app.evalJs("!!document.querySelector('[data-meet-go]')");
+  await press('[data-meet-go]', 900);
   const v1 = await shown(), s1 = await app.evalJs(SAVED('gs-plan', 'gs-page'));
   const newIds = s1.rows.filter((r) => r.id !== 'h1' && r.id !== 'h2').map((r) => r.id);
-  ok('LOAD her two rows stay first; four follow with their questions; the Plan holds the set and those four rows; one tag "Mystery"; no row carries a mark',
-    J(v1.rows) === J([...HERS, ...THEIRS]) && v1.hints.length === 3 && v1.tag === 'Mystery' && s1.set?.id === 'mystery' && J(s1.set.rows) === J(newIds) && newIds.length === 4 && !v1.rowText.includes('Mystery') && s1.rows[0].t === HERS[0],
-    J({ v1: { ...v1, rowText: undefined }, set: s1.set }));
+  ok('LOAD the box asks, and "Add to This Plan" keeps her two rows first; four follow with their questions; the Plan holds the set and those four rows; one tag "Mystery"; no row carries a mark',
+    asked === true && J(v1.rows) === J([...HERS, ...THEIRS]) && v1.hints.length === 3 && v1.tag === 'Mystery' && s1.set?.id === 'mystery' && J(s1.set.rows) === J(newIds) && newIds.length === 4 && !v1.rowText.includes('Mystery') && s1.rows[0].t === HERS[0],
+    J({ asked, v1: { ...v1, rowText: undefined }, set: s1.set }));
 
   // ---------------------------------------------------------------- NAMES, EYE
   const at = await app.evalJs("(() => { const r = document.querySelector('[data-plan-set-eye]')?.getBoundingClientRect(); return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; })()");
@@ -144,6 +150,17 @@ await withHarness(async (app) => {
   ok('EMPTY from "From a Preset": four rows and the tag; removing them leaves the empty Plan with its Undo, which brings them back',
     J(e1.rows) === J(THEIRS) && e1.tag === 'Mystery' && e2.rows.length === 0 && e2.empty && e2.tag === null && e2.undo === 'Mystery removed.' && J(e3.rows) === J(THEIRS) && e3.tag === 'Mystery',
     J({ e1: [e1.rows.length, e1.tag], e2: [e2.rows.length, e2.empty, e2.undo], e3: [e3.rows.length, e3.tag] }));
+
+  // ---------------------------------------------------------------- UNDONE
+  await open('gs-undo');
+  await listOpen();
+  await press('[data-plan-preset="mystery"]', 900);
+  await press('[data-meet-go]', 900);
+  const u1 = await shown();
+  await press('[data-back-plan] [data-graft-undo] button', 900);
+  const u2 = await shown(), su = await app.evalJs(SAVED('gs-undo-plan', 'gs-undo'));
+  ok('UNDONE the box\'s Undo takes back the four rows, and the tag goes with them',
+    u1.tag === 'Mystery' && u1.rows.length === 5 && u2.tag === null && J(u2.rows) === J(['Hers alone']) && su.rows.length === 1 && su.hidden.length === 0, J({ u1: [u1.rows.length, u1.tag], u2: [u2.rows, u2.tag], cards: su.rows.length }));
 
   ok('ALL every press was a real pointer on a control that is seen and reached', unreached.length === 0, J(unreached));
 });
