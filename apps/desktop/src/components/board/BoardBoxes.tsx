@@ -13,6 +13,8 @@ import { notecardExcerpt } from './geometry';
 import { chipHtml } from './tagChips';
 import { NOTES_GATE } from '../../store/notesGate';
 import { useTheme } from '../../store/theme';
+import { tickHtml } from './tickMarks';
+import { useTickPress } from './useTickPress';
 
 // -- ink box: paints via the shared renderStroke, box-local (already
 // re-normalized at port time so sheetW = the box's own pixel width). -------
@@ -120,8 +122,9 @@ export function BoardPinBox({ box }: { box: Box }) {
 
 // a read-only face (a double-click opens BoardCardPopup); a ported card (sourceEntryId) shows the bounded excerpt, so its full stored text cannot inflate the reflow floor [BoardEditor §7]
 export function BoardTextBox({
-  boxId, initialText, measureRef, sourceEntryId, typeStyle, prompt, textMarks, file, talk,
+  boxId, initialText, measureRef, sourceEntryId, typeStyle, prompt, textMarks, file, talk, onTick,
 }: {
+  onTick?: (line: number) => void;   // T6: a press on a tick box turns that line's mark over; absent where the Board cannot be edited
   talk?: true;   // a saved talk's Card: a copy from it is not recorded as hers
   file?: string;   // a photo card: the picture, then her words as its caption
   boxId: string;
@@ -145,12 +148,19 @@ export function BoardTextBox({
   const theme = useTheme();
   const chips = NOTES_GATE && theme === 'machina' && !sourceEntryId;
   const drawn = textMarks?.length ? markedHtml(initialText, textMarks) : decorateMarkdownForCard(initialText, null);
-  const html = useMemo(() => (chips ? chipHtml(drawn, initialText) : drawn), [chips, drawn, initialText]);
+  // SUPERSEDED (T6, tick lines), verbatim:
+  // const html = useMemo(() => (chips ? chipHtml(drawn, initialText) : drawn), [chips, drawn, initialText]);
+  // [successor] the chips, then the tick boxes (components/board/tickMarks.ts), under the same switch
+  const canTick = !!onTick;
+  const html = useMemo(() => (chips ? tickHtml(chipHtml(drawn, initialText), initialText, canTick) : drawn), [chips, drawn, initialText, canTick]);
+  const face = useRef<HTMLDivElement | null>(null);
+  const faceRef = (el: HTMLDivElement | null) => { face.current = el; measureRef(boxId, el); };
+  useTickPress(face, chips, html, onTick);
   const words = (): { __html: string } => ({ __html: html });
   if (file) {
     // the whole face is measured (the picture and the words), so the card grows to hold both (useBoardReflow listens for the picture's load); textContent stays her stored words
     return (
-      <div ref={el => measureRef(boxId, el)} className="board-text board-photo-card" data-talk-card={talk ? '' : undefined} style={typeStyle} data-marked={textMarks?.length ? '' : undefined}>
+      <div ref={faceRef} className="board-text board-photo-card" data-talk-card={talk ? '' : undefined} style={typeStyle} data-marked={textMarks?.length ? '' : undefined}>
         {photo && <img className="board-photo" src={photo} alt={t('mobilePhoto')} draggable={false} />}
         {initialText && <div className="board-photo-words" dangerouslySetInnerHTML={words()} />}
       </div>
@@ -169,7 +179,7 @@ export function BoardTextBox({
   // the resting card renders through the popup's decoration engine with no caret, so every marker collapses; escHtml keeps the HTML safe, and font-size:0 keeps the stored text in textContent [BoardEditor §8]
   return (
     <div
-      ref={el => measureRef(boxId, el)}
+      ref={faceRef}
       className="board-text"
       data-talk-card={talk ? '' : undefined}
       style={typeStyle}

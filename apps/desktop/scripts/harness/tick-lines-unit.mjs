@@ -3,6 +3,7 @@
 //   K1  both stored forms read: as typing stores them (each bracket behind a backslash) and bare
 //   K2  what is not a tick line: in the middle of a line, "[]", a link "[x](…)", "[x]word"
 //   K3  a tick changes one character of her words, either way, and back again
+//   K4  Undo turns back only that line's mark: words written since stay, on that line or elsewhere; a line she has rewritten is left alone
 //
 // Run: node scripts/harness/tick-lines-unit.mjs (from apps/desktop; on Actions via harness.yml). Exit 1 on any failure.
 import fs from 'node:fs';
@@ -43,4 +44,15 @@ const one = m.toggleTick(typed, 0);
 const two = m.toggleTick(bare, 2);
 ok('K3 a tick changes one character, either way, and back',
   one === `${B}[x${B}] call the guild\n${B}[x${B}] salt coat` && m.toggleTick(one, 0) === typed && two === '[ ] call the guild\n[x] salt coat\n[ ] bell\n[ ]' && m.toggleTick(typed, 5) === typed, J({ one, two }));
+
+const after = m.toggleTick(bare, 0);
+const was = m.tickedLine(after, 0);
+const later = `${after}\nwords written since`;
+const moved = `a new first line\n${after}`;
+const longer = after.split('\n').map((l, i) => (i === 0 ? `${l} and the gate` : l)).join('\n');   // words added to that very line
+const rewritten = '[x] something else\n[x] salt coat';
+ok('K4 Undo turns back that line\'s mark and keeps words written since; a line she has rewritten is left alone',
+  m.untick(after, was) === bare && m.untick(later, was) === `${bare}\nwords written since` && m.untick(moved, was) === `a new first line\n${bare}`
+  && m.untick(longer, was) === longer.replace('[x]', '[ ]') && m.untick(rewritten, was) === rewritten,
+  J({ later: m.untick(later, was), moved: m.untick(moved, was), longer: m.untick(longer, was), rewritten: m.untick(rewritten, was) }));
 done();

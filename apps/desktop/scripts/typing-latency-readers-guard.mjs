@@ -50,6 +50,9 @@ const CLASSIFIED = [
   // T1 (TRUST, Dec 9): a tag on a Card's face
   ['components/board/tagChips.ts', 'if (holder.content.textContent !== words) return html;', 'a card face',
     "chipHtml: a detached template holding the face's own HTML; its text is only compared with her words, so chips are drawn only when no character would change; never saved, counted, copied, exported or sent"],
+  // T6 (TRUST, Dec 9): tick lines on a Card's face
+  ['components/board/tickMarks.ts', 'if (holder.content.textContent !== words) return html;', 'a card face',
+    "tickHtml: a detached template holding the face's own HTML; its text is only compared with her words, so boxes are drawn only when no character would change; never saved, counted, copied, exported or sent"],
   // NOMAD tab names (Dec 4): a glyph tab's name pop-up reads the button's own label
   ['nomad/tabTip.ts', "n.textContent ?? ''", 'a tab button',
     "wordOf: a mode, Boards or menu tab's own label (a button's words, without its aria-hidden arrow), read on hover or keyboard focus to draw its name pop-up; never the page or a row, never saved, counted, copied, exported or sent"],
