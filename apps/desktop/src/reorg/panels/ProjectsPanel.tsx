@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import type { CascadeContext } from '../../components/cascade/shared';
 import { useDeskLexicon } from '../../store/deskLexicon';
 import { useLexicon } from '../../store/themeLexicon';
@@ -15,12 +16,18 @@ import { startEmptyProject, startProject, type ProjectStart } from '../projects/
 import { readTicksNow } from '../doors/doorMemory';
 import { getJournalEntry } from '../../store/persistence';
 import { routeForEntry } from '../../store/routeForEntry';
+import { projectType } from '../projects/projectTypes';
+import { openRoom, useRoomOn } from '../room/roomDoor';
+import { InkTip } from '../../components/ink/InkTip';
 
 // PROJECTS (frame R4): All projects with a count; + New project; her pinned Projects (in the order she pinned them), then the rest (in her
 // order), the Notebook LAST (the hidden Journal, a place of its own, its pin off: Nov 11, Q2). Each row: the box, the name, its Docs by the
 // read-time rule, and a pin. Pins live in memory only (railMemory.ts). A row opens that Project's own list (step 3). BOX SETTINGS, for the
 // Project she is in, is one closed drop-down at the foot (step 4). New project is today's own act (createDrawer, the switcher's route) and the
 // only write here.
+
+// the Project room's door: a Project's cards, in a small mark
+const RoomMark = () => <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><rect x="3" y="5" width="8" height="14" /><rect x="14" y="5" width="7" height="6" /><rect x="14" y="14" width="7" height="5" /></svg>;
 
 const fillN = (s: string, n: number): string => s.replace('{n}', String(n));
 const fillName = (s: string, name: string): string => s.replace('{name}', name);
@@ -50,18 +57,25 @@ export function ProjectsPanel({ subject, openCategory, navigate, closeCascade }:
   const memory = useRailMemory();
   const here = useWhereSheIs(subject.entry);
   const [guideOpen, setGuideOpen] = useState(false);
+  const roomOn = useRoomOn();
+  const { pathname } = useLocation();
+  const bodyRef = useRef<HTMLDivElement>(null);
   const pinned = memory.pins.map((id) => rows.find((r) => r.id === id)).filter((r): r is RailProject => !!r);
   const rest = rows.filter((r) => !memory.pins.includes(r.id));
   // THE PROJECTS GUIDE (Nick, Nov 30, 5:42 pm: "wherever the Pages guide is, the Projects guide is too"): "+" opens it; Start makes the Project and takes her to what it opens on, with one tap back to what she left
-  const arrive = (made: ProjectStart | null) => {
+  const arrive = (made: ProjectStart | null, typeId?: string) => {
     setGuideOpen(false);
     const open = made ? getJournalEntry(made.openId) : null;
     if (!open) return;
     const from = getJournalEntry(subject.entry.id);
     closeCascade?.();
     const title = from?.text.trim().split('\n')[0].slice(0, 60);
-    navigate(routeForEntry(open), from && title ? { state: { fromBoardId: from.id, fromBoardTitle: title } } : undefined);
+    const to = routeForEntry(open);
+    navigate(to, from && title ? { state: { fromBoardId: from.id, fromBoardTitle: title } } : undefined);
+    // T3: a type with a room of its own arrives with it up, over the Page it opens on
+    if (made && typeId && roomOn && projectType(typeId)?.room) openRoom(made.drawerId, to.split('?')[0], { typeId, pageIds: made.pageIds, boardIds: made.boardIds });
   };
+  const showRoom = (id: string) => { closeCascade?.(); openRoom(id, pathname); };
   const row = (r: RailProject) => {
     const pinnedNow = isPinned(r.id);
     return (
@@ -74,6 +88,11 @@ export function ProjectsPanel({ subject, openCategory, navigate, closeCascade }:
             <span className="wz-reorg-row-meta" data-reorg-docs={r.docs}>{fillN(t(r.docs === 1 ? 'reorgDocOne' : 'reorgDocMany'), r.docs)}</span>
           </span>
         </button>
+        {roomOn && r.drawer && (
+          <button type="button" className="wz-reorg-row-room" data-room-door={r.id} aria-label={fillName(t('reorgRoomOpen'), r.name)} data-tip={fillName(t('reorgRoomOpen'), r.name)} onClick={() => showRoom(r.id)}>
+            <RoomMark />
+          </button>
+        )}
         <button type="button" className="wz-reorg-row-pin" data-reorg-pin-toggle={r.id} aria-pressed={pinnedNow}
           aria-label={fillName(t(pinnedNow ? 'reorgUnpin' : 'reorgPin'), r.name)} title={fillName(t(pinnedNow ? 'reorgUnpin' : 'reorgPin'), r.name)}
           onClick={() => togglePin(r.id)}>
@@ -83,12 +102,12 @@ export function ProjectsPanel({ subject, openCategory, navigate, closeCascade }:
     );
   };
   return (
-    <div className="wz-cascade-panel-body wz-reorg-projects">
+    <div ref={bodyRef} className="wz-cascade-panel-body wz-reorg-projects">
       <button type="button" className="wz-reorg-new" data-new="project" onClick={() => setGuideOpen(true)}>
         <span aria-hidden="true">+</span> {t('reorgNewProject')}
       </button>
       {guideOpen && <GuidePanel onStart={() => {}} onClose={() => setGuideOpen(false)}
-        projects={{ onStart: (id, structure, pilot) => arrive(startProject(id, structure, readTicksNow().plan, t, pilot)), onEmpty: () => arrive(startEmptyProject(t)) }} />}
+        projects={{ onStart: (id, structure, pilot) => arrive(startProject(id, structure, readTicksNow().plan, t, pilot), id), onEmpty: () => arrive(startEmptyProject(t)) }} />}
       {pinned.length > 0 && (
         <section className="wz-reorg-group" data-reorg-group="pinned" aria-label={t('reorgPinnedGroup')}>
           <div className="wz-reorg-group-head" aria-hidden="true"><PinIcon filled /> {pinned.length}</div>
@@ -100,6 +119,7 @@ export function ProjectsPanel({ subject, openCategory, navigate, closeCascade }:
         <ul className="wz-reorg-rows">{rest.map(row)}</ul>
       </section>
       <BoxSettings id={here} name={here == null ? '' : rows.find((r) => r.id === here)?.name ?? ''} />
+      {roomOn && <InkTip root={bodyRef} />}
     </div>
   );
 }

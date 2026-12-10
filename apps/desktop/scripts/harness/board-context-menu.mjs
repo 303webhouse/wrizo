@@ -129,12 +129,31 @@ const partsBypass = (raw) => {
   if (uGuard >= 0 && uSave >= 0 && uSave < uGuard) bad.push('undoSplit: the words are saved before the guard');
   return bad;
 };
+// SESSION TO STORY'S ONE BYPASS (VISUAL-B, Dec 9, build step 3 slice S3; Fable, 2:59 pm, accepted "one Undo"): reorg/story/sessionStory.ts calls softDeleteEntry in ONE place, her own Undo of the chapter she has
+// just made. Anything of hers goes to the Trash; only a Page still exactly as made is purged, and what she has already sent to the Trash from it counts as hers. Returns the problems found.
+const storyBypass = (raw) => {
+  const text = live(noCR(raw));
+  const bad = [];
+  const calls = text.split('\n').filter((l) => /softDeleteEntry\(/.test(l) && !/^\s*import\b/.test(l));
+  const body = (a) => { if (a < 0) return null; const e = text.indexOf('\n}\n', a); return e < 0 ? null : text.slice(a, e); };
+  const un = body(text.indexOf('export function undoChapter(')), am = body(text.indexOf('function asMade('));
+  if (calls.length !== 1) bad.push('softDeleteEntry calls in sessionStory.ts: ' + calls.length);
+  if (!un || !am) { bad.push('undoChapter or asMade not found'); return bad; }
+  if ((un.match(/softDeleteEntry\(/g) || []).length !== 1) bad.push('undoChapter does not hold the call');
+  if (!/const whole = asMade\(made\);[\s\S]*softDeleteEntry\(/.test(un)) bad.push('undoChapter: asMade is not read before the delete');
+  const i = un.indexOf('if (whole) {'), j = un.indexOf('\n  }', i);
+  const purges = [...un.matchAll(/purge(?:Entry|Project)\(/g)].map((m) => m.index);
+  if (i < 0 || !purges.length || purges.some((x) => x < i || x > j)) bad.push('undoChapter: a purge stands outside if (whole)');
+  if (!/getDeletedEntries\(\)/.test(am)) bad.push('asMade does not count what she has sent to the Trash from the Page');
+  if (!/getTrashedCards\(\)/.test(am)) bad.push('asMade does not count a Card she has sent to the Trash from the Plan');
+  return bad;
+};
 {
   const be = noCR(srcText(SRC, 'components/BoardEditor.tsx'));   // #13 step 10g: the module and its parts, joined
   const app = noCR(fs.readFileSync(path.join(SRC, 'App.tsx'), 'utf8'));
   const bad = callers2(SRC);
   // ARCHIVED PARK (#13 step 14): archive/board-context-menu.mjs.parked.md record 1
-  bcmS1Bad = bad;
+  bcmS1Bad = bad.filter((x) => !x.startsWith('reorg/story/sessionStory.ts:'));   // (Session to Story's one call is read by storyBypass)
   const ds = noCR(fs.readFileSync(path.join(SRC, 'store/deleteSeams.ts'), 'utf8'));
   const seamBad = bad.filter((x) => x.startsWith('store/deleteSeams.ts:'));
   const seamGated = /softAll: \(\) => \{\n\s*gate\(\);/.test(ds) && (live(ds).match(/softDeleteEntry\(/g) || []).length === 1 && /if \(!isDestructiveUnlocked\(\)\) throw/.test(ds);
@@ -143,8 +162,19 @@ const partsBypass = (raw) => {
   // seamBad.length === 1 && bad.length === seamBad.length && seamGated, JSON.stringify({ bad, seamGated }));
   const PARTS_RAW = noCR(fs.readFileSync(path.join(SRC, 'reorg/parts.ts'), 'utf8'));
   const partsReal = partsBypass(PARTS_RAW);
-  ok('S1 [parts successor]: every call of softDeleteEntry outside persistence.ts sits inside requestDelete(...) - except THREE named bypasses: softAll on the delete seam (store/deleteSeams.ts, behind its own typed-confirmation gate), and TWO in reorg/parts.ts - joinPart (after the joined words are saved onto the Part above; a Part that carries ink, cards, links or a Tutor thread is refused first) and undoSplit (after the words go back into the source, only if neither half changed). A join asks nothing.',
-    seamBad.length === 1 && bad.length === seamBad.length && seamGated && partsReal.length === 0, JSON.stringify({ bad, seamGated, partsReal }));
+  // PARKED (VISUAL-B, Dec 9: Session to Story adds one named bypass, below). The original, verbatim:
+  //>ok('S1 [parts successor]: every call of softDeleteEntry outside persistence.ts sits inside requestDelete(...) - except THREE named bypasses: softAll on the delete seam (store/deleteSeams.ts, behind its own typed-confirmation gate), and TWO in reorg/parts.ts - joinPart (after the joined words are saved onto the Part above; a Part that carries ink, cards, links or a Tutor thread is refused first) and undoSplit (after the words go back into the source, only if neither half changed). A join asks nothing.',
+  //>seamBad.length === 1 && bad.length === seamBad.length && seamGated && partsReal.length === 0, JSON.stringify({ bad, seamGated, partsReal }));
+  const storyBad = bad.filter((x) => x.startsWith('reorg/story/sessionStory.ts:'));
+  const STORY_RAW = noCR(fs.readFileSync(path.join(SRC, 'reorg/story/sessionStory.ts'), 'utf8'));
+  const storyReal = storyBypass(STORY_RAW);
+  ok('S1 [story successor]: every call of softDeleteEntry outside persistence.ts sits inside requestDelete(...) - except FOUR named bypasses: softAll on the delete seam, joinPart and undoSplit in reorg/parts.ts, and undoChapter in reorg/story/sessionStory.ts (her own Undo of the chapter just made: anything of hers goes to the Trash, only a Page still as made is purged)',
+    seamBad.length === 1 && storyBad.length === 1 && bad.length === 2 && seamGated && partsReal.length === 0 && storyReal.length === 0, JSON.stringify({ bad, seamGated, partsReal, storyReal }));
+  const sm = (name, fn) => { const m = fn(STORY_RAW); const r = m !== STORY_RAW ? storyBypass(m) : null; ok('S1 (story mutant): ' + name + ' turns the guard RED (the mutation landed)', m !== STORY_RAW && !!r && r.length > 0, JSON.stringify({ landed: m !== STORY_RAW, problems: r })); };
+  sm('Undo that no longer asks whether the Page is as made', (t) => t.replace('const whole = asMade(made);', 'const whole = true;'));
+  sm('a purge for every Undo', (t) => t.replace('if (whole) {', 'if (made) {'));
+  sm('asMade forgetting what she has trashed from the Page', (t) => t.replace('...getDeletedEntries()', '...[]'));
+  sm('asMade forgetting a Card she has trashed from the Plan', (t) => t.replace('getTrashedCards()', '[]'));
   const mut = callers2(SRC, { 'components/cascade/PlanPanel.tsx': (t) => t.replace('onClick={() => requestDelete(() => { softDeleteEntry(id); })}', 'onClick={() => { softDeleteEntry(id); }}') });
   ok('S1 (mutant): a delete that skips the gate turns the guard RED (the mutation landed)', mut.length > 0, JSON.stringify(mut));
   // each mutant is a text rewrite of reorg/parts.ts; it must LAND (the text changed) and turn partsBypass red

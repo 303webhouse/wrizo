@@ -40,7 +40,7 @@ export function PlanFromSections({ pageId, onMake, onClose }: { pageId: string; 
   const wordsOf = (n: number): string => (n <= 0 ? t('planSecNoWords') : n === 1 ? t('planSecWordsOne') : t('planSecWords').replace('{n}', n.toLocaleString('en-US')));
 
   return createPortal(
-    <div className="wz-pfs-scrim" data-plan-sections-scrim="" onPointerDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+    <div className="wz-pfs-scrim" data-plan-sections-scrim="" onKeyDown={(e) => e.stopPropagation()} onPointerDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div ref={root} tabIndex={-1} className="wz-pfs" role="dialog" aria-modal="true" aria-label={t('planSecTitle')} data-plan-sections="">
         <div className="wz-pfs-head">
           <SectionGlyph />

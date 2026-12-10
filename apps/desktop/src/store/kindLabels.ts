@@ -28,6 +28,7 @@ export const KIND_META: Record<BinderKind, KindMeta> = {
   article:    { label: 'Article',       tag: 'ARTICLE',       domain: 'professional', desc: 'Reported or op-ed, for publication' },
   report:     { label: 'Report',        tag: 'REPORT',        domain: 'professional', desc: 'Findings for a reader who decides' },
   proposal:   { label: 'Proposal',      tag: 'PROPOSAL',      domain: 'professional', desc: 'A case for a yes' },
+  'session-notes': { label: 'Session Notes', tag: 'SESSION NOTES', domain: 'creative', desc: 'One Section per session' },
   other:      { label: 'Something else', tag: '',             domain: 'creative',     desc: 'Start blank and shape it as you go' },
 };
 

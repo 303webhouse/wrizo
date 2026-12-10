@@ -6,6 +6,10 @@ import { layoutStyleFor } from '../store/references';
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import type { DragEvent } from 'react';
 import { InkTip } from '../components/ink/InkTip';
+import { useStoryOn } from './story/storyGate';
+import { isSessionSection } from './story/sessionStory';
+import { askStory } from './story/storyStore';
+import { StoryMark } from './story/StoryViews';
 import { MoveMark } from './menuMarks';
 import { useNavigate } from 'react-router-dom';
 import type { JournalEntry } from '../types';
@@ -83,6 +87,7 @@ function offersTemplates(p: { id: string; name: string }): boolean {
 
 export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: { entry: JournalEntry; beforeLeave?: () => void; stage?: PartsStage | null; host?: PartsHost; docMenu?: DocMenuHost }) {
   const { t } = useDeskLexicon();
+  const storyOn = useStoryOn();
   const navigate = useNavigate();
   // follows the store (a rename in the top rail, a pull, a tool's write), never her keystrokes: the signature changes only with what the list draws
   useSyncExternalStore(subscribe, () => {
@@ -500,6 +505,9 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
                     {stage === 'build' && <button type="button" data-part-act="in" className="reorg-part-move" data-tip={t('reorgPartIn')} aria-label={t('reorgPartIn')} disabled={!docId || p.level >= cap} onClick={() => level(p, 1)}><MoveMark way="in" /></button>}
                     {stage === 'build' && <button type="button" data-part-act="out" className="reorg-part-move" data-tip={t('reorgPartOut')} aria-label={t('reorgPartOut')} disabled={!docId || p.level === 0} onClick={() => level(p, -1)}><MoveMark way="out" /></button>}
                     <button type="button" data-part-act="join" disabled={i === 0} onClick={() => join(p)}>{t('reorgPartJoin')}</button>
+                    {storyOn && isSessionSection(p.id) && (
+                      <button type="button" data-part-act="story" className="reorg-part-move" data-tip={t('reorgStoryOpen')} aria-label={t('reorgStoryOpen')} aria-haspopup="dialog" onClick={(ev) => { askStory(p.id, ev.currentTarget); setOpenMenu(null); }}><StoryMark /></button>
+                    )}
                     {p.words === 0 && offersTemplates(p) && (
                       // her way back to an empty Special Section's buttons (components/TitleTemplates.tsx)
                       <button type="button" data-part-act="templates" onClick={() => { setOpenMenu(null); askTemplates(p.id); open(p.id); }}>{t('templShow')}</button>
