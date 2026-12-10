@@ -72,7 +72,8 @@ await withHarness(async (app) => {
     //   await app.reload();
     await fresh();
     await soft("!document.querySelector('.wz-splash')", 20000);
-    // RED FIRST: her pick is not made here, which is what a lost pick looks like
+    // her Room pick: set until the app has SAVED it (its own record on the device), since the next load reads the saved one
+    await app.waitFor(`(document.documentElement.setAttribute('data-room','${room}'), (JSON.parse(localStorage.getItem('wrizo-reorg-prefs') || '{}').room || {}).value === '${room}')`, { timeout: 20000, label: 'her room pick, saved' });
     await sleep(1800);
     await ev(`history.replaceState(null,'','/?nomad=${gate ? 1 : 0}${hash}')`);
     await fresh();
