@@ -1,6 +1,7 @@
 // THE /auth LIMITER ON A REAL SERVER (TRUST, Fable Dec 6, 4:55 am: the limiter plan, GO). The unit (auth-limiter-unit.mjs) reads the code; this runs it: the real server on a real Postgres, an address behind which many writers sit.
 // A hosted runner only (it starts the runner's own Postgres, the recipe of signed-out-words-pg-ci.mjs). Elsewhere it checks nothing and says so.
 //   G  the two that guess (login, register) share ONE bucket of 60 a minute per address; the 61st is refused WITH Retry-After; /auth/me is not in it (still answers while the bucket is refused)
+//   W  a page that has just signed in is signed in even when the session is slow to save (L65, Dec 9: F-flux met a 401). The session's insert is held 1.5 s by a trigger in the runner's database
 //   L  /auth/me is loose: a hundred asks from one address, signed in and not, none refused (it was 20 a minute for everything)
 //   X  the email throttle (8 wrong, then one a minute) answers a real and an unknown address the same, and says when to come back
 //   B  a start that draws a 429 on a LIVE session shows no sign-in door, retries after Retry-After, and lands signed in; one that keeps drawing it says Wrizo is busy and offers Try again, which lands her
@@ -214,6 +215,17 @@ await withPage('B2', async (app) => {
     await wait("!document.querySelector('.wz-arrival') && !document.querySelector('[data-start-busy]')", 'signed in after Try again', 15000);
     ok('B4 "Try again" lands her signed in, and the line is gone', true);
   }
+});
+
+// W  the sign-in step the B and F scenes use, with the session save held back
+await withPage('W1', async (app) => {
+  const a = await makeAccount('slow');
+  await db.query("create or replace function slow_session() returns trigger language plpgsql as 'begin perform pg_sleep(1.5); return new; end'");
+  await db.query('create trigger slow_session before insert on session for each row execute function slow_session()');
+  const NAME_W = 'W1 with the session save held back, the sign-in step still finds her signed in';
+  try { await signedInPage(app, a); ok(NAME_W, true); }
+  catch (e) { ok(NAME_W, false, String(e.message).slice(0, 200)); }
+  finally { await db.query('drop trigger slow_session on session'); }
 });
 
 // F  FRAMES (Fable, Dec 6, 6:13 am: "the busy line over a held start at 1366, in Arbor and in Flux, so I can see it stands above the splash and reads"): a live session whose start keeps being refused, after the wait.
