@@ -73,7 +73,8 @@ try { await withHarness(async (app) => {
   const at = async (ms, read = GLITCH) => { const held = await seek(ms); await sleep(80); return held ? ev(read) : null; };
   const watch = async (ms) => { await ev(WATCH); await sleep(ms); return ev('window.__v64'); };
   const silent = (w) => !!w && w.here > 40 && w.compose === 0 && w.right === 0 && w.lines === 0;
-  const still = (g) => !!g && !g.shown && g.compose === LAUNCH && g.right === RELOAD && !g.filter && !g.transform;
+  const unshifted = (g) => !!g && !g.shown && !g.filter && !g.transform;
+  const still = (g) => unshifted(g) && g.compose === LAUNCH && g.right === RELOAD;
 
   // ---- G1, THE OPENING GLITCH (on the splash, while it runs) ----
   await open();
@@ -139,7 +140,7 @@ try { await withHarness(async (app) => {
     await live();
     const w = await watch(wait);
     const held = [await at(250), await at(4540), await at(12000)];
-    ok(`${name}: no glitch at all, neither left alone nor at a glitch's own moment`, silent(w) && held.every(still), { watched: w, held: held.map((g) => g && { shown: g.shown, compose: g.compose, right: g.right }) });
+    ok(`${name}: no glitch at all, neither left alone nor at a glitch's own moment`, silent(w) && unshifted(held[0]) && still(held[1]) && still(held[2]), /* at 0.25 s the doors have not typed yet: only the lines and the shift are read there */ { watched: w, held: held.map((g) => g && { shown: g.shown, compose: g.compose, right: g.right }) });
   }
 
   // ---- signed in ----
