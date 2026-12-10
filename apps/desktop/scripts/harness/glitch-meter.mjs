@@ -18,7 +18,8 @@
 //       first pulses - no SECOND pulse reaches the screen after the switch lands
 //   G6t (Fable, Oct 21) a tear storm under way when reduced motion lands: its lines on screen are cut within two frames, none laid after
 //   G4 (ledger 117) the instrument - every pulse's grant -> draw -> observed, paired; and the INTERIM ceiling (FLASH_LIMIT, read from the source)
-//   G7  the Flicker switch, pressed for real in the "..." panel: off means no meter at all (Signal Loss stays); it survives a reload
+//   G7  (read on today's Flux, at the end) the Flicker switch, pressed for real in SETTINGS' Session: off means no glitch at all; it survives a reload
+//   G1..G6, G9 read the old dress's meter; the last part reads today's idle glitch: a key silences it, the flash ceiling, G7, G8
 //   G8  page primacy: the page's rect is the same with the meter at peak and off; a click on the page reaches the page
 //   G9  Arbor (plateau): no meter
 // Frames (GM_FRAMES=<dir>): taken ON A PULSE, not on a timer (ledger 90: timed frames caught no meter) - the flash budget's grant calls a CDP
@@ -344,31 +345,36 @@ await withHarness(async (app) => {
   ok('G6: turning reduced motion off mid-session is followed live - the meter is no longer reduced', !!s6b && s6b.reduced === false, JSON.stringify(s6b));
 
   // ---- G7: the Flicker switch, pressed for real
-  if ((await app.evalJs("(document.querySelector('.wz-sliver-panel') || {}).dataset && document.querySelector('.wz-sliver-panel').dataset.open")) !== 'true') await press(app, "document.querySelector('.wz-sliver-grip')", 'the drawer grip');
-  await sleep(500);
-  await press(app, "document.querySelector('.wz-sliver-instruments-btn')", 'the "..." settings button');
-  await sleep(400);
-  const flickRow = "[...document.querySelectorAll('[data-menus-popout=\"settings\"] .wz-foot-settings-block')].find((s) => (s.querySelector('h4') || {}).textContent === 'Flicker')";
-  const rowThere = await app.evalJs(`!!(${flickRow})`);
-  ok('G7 (setup): the "..." panel holds a Flicker row beside Typewriter (Flux)', rowThere);
-  if (rowThere) {
-    await press(app, `[...(${flickRow}).querySelectorAll('button')].find((b) => b.textContent === 'Off')`, 'Flicker: Off');
-    await M(app, 'm.setIdle(300)');
-    const ev7 = await meterPulsesDuring(app, 2000);
-    const s7 = await state(app);
-    const sig7 = await app.evalJs("document.querySelectorAll('.theme-fx-layer > *').length");
-    const rectOff = await app.evalJs(`(() => { const r = document.querySelector('${ED}').getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); })()`);
-    await frame(app, 'flicker-off');
-    ok('G7: Flicker Off means no meter at all - intensity 0 at peak idle, no meter pulse in 2 s; the ambient Signal Loss layer is untouched',
-      !!s7 && s7.flicker === false && s7.I === 0 && ev7 === 0 && sig7 > 0, JSON.stringify({ s7, ev7, sig7 }));
-    ok('G8: the page\'s rect is the same with the meter at peak and with it off (the meter never displaces the page)', JSON.stringify(rectOn) === JSON.stringify(rectOff), JSON.stringify({ rectOn, rectOff }));
-    await app.reload();
-    await app.waitFor(`!!document.querySelector('${ED}')`, { label: 'the page after a reload' }).catch(() => {});
-    await sleep(800);
-    const kept = await app.evalJs("JSON.parse(localStorage.getItem('wrizo-writing-settings') || '{}').flicker");
-    const s7b = await state(app);
-    ok('G7: the switch survives a reload (stored with the other writing settings)', kept === false && (!s7b || s7b.flicker === false), JSON.stringify({ kept, s7b }));
-  }
+  // PARKED (POLISH, Dec 10; Fable, 2:48 am: "move the whole file to today's Flux"). The Flicker switch left the "..." panel on Nov 26, so this road found nothing and the three checks behind it never ran.
+  // Their successors stand at the end, against today's Flux. The former, verbatim:
+  //>if ((await app.evalJs("(document.querySelector('.wz-sliver-panel') || {}).dataset && document.querySelector('.wz-sliver-panel').dataset.open")) !== 'true') await press(app, "document.querySelector('.wz-sliver-grip')", 'the drawer grip');
+  //>await sleep(500);
+  //>await press(app, "document.querySelector('.wz-sliver-instruments-btn')", 'the "..." settings button');
+  //>await sleep(400);
+  //>const flickRow = "[...document.querySelectorAll('[data-menus-popout=\"settings\"] .wz-foot-settings-block')].find((s) => (s.querySelector('h4') || {}).textContent === 'Flicker')";
+  //>const rowThere = await app.evalJs(`!!(${flickRow})`);
+  //>ok('G7 (setup): the "..." panel holds a Flicker row beside Typewriter (Flux)', rowThere);
+  //>if (rowThere) {
+  //>  await press(app, `[...(${flickRow}).querySelectorAll('button')].find((b) => b.textContent === 'Off')`, 'Flicker: Off');
+  //>  await M(app, 'm.setIdle(300)');
+  //>  const ev7 = await meterPulsesDuring(app, 2000);
+  //>  const s7 = await state(app);
+  //>  const sig7 = await app.evalJs("document.querySelectorAll('.theme-fx-layer > *').length");
+  //>  const rectOff = await app.evalJs(`(() => { const r = document.querySelector('${ED}').getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); })()`);
+  //>  await frame(app, 'flicker-off');
+  //>  ok('G7: Flicker Off means no meter at all - intensity 0 at peak idle, no meter pulse in 2 s; the ambient Signal Loss layer is untouched',
+  //>    !!s7 && s7.flicker === false && s7.I === 0 && ev7 === 0 && sig7 > 0, JSON.stringify({ s7, ev7, sig7 }));
+  //>  ok('G8: the page\'s rect is the same with the meter at peak and with it off (the meter never displaces the page)', JSON.stringify(rectOn) === JSON.stringify(rectOff), JSON.stringify({ rectOn, rectOff }));
+  //>  await app.reload();
+  //>  await app.waitFor(`!!document.querySelector('${ED}')`, { label: 'the page after a reload' }).catch(() => {});
+  //>  await sleep(800);
+  //>  const kept = await app.evalJs("JSON.parse(localStorage.getItem('wrizo-writing-settings') || '{}').flicker");
+  //>  const s7b = await state(app);
+  //>  ok('G7: the switch survives a reload (stored with the other writing settings)', kept === false && (!s7b || s7b.flicker === false), JSON.stringify({ kept, s7b }));
+  //>}
+  await app.reload();
+  await app.waitFor(`!!document.querySelector('${ED}')`, { label: 'the page after G6' }).catch(() => {});
+  await sleep(800);
 
   // ---- G9: Arbor
   await app.evalJs("window.wrizoTheme.set('plateau')");
@@ -376,6 +382,93 @@ await withHarness(async (app) => {
   const s9 = await state(app);
   const layer9 = await app.evalJs(`document.querySelectorAll('${LAYER}').length`);
   ok('G9: under Arbor there is no meter - no layer, and the seam reports it not running', layer9 === 0 && (!s9 || s9.running === false), JSON.stringify({ layer9, s9 }));
+
+  // ======== TODAY'S FLUX (POLISH, Dec 10; Fable, 2:48 am). Everything above reads the glitch METER, which only the old Flux dress mounts (?flux3=0, components/DeskInstrument.tsx); today's Flux mounts the
+  // IDLE GLITCH instead (flux3/FluxIdleGlitch.tsx). Here the file's promises are read on that: a key silences it, the flash ceiling, the Flicker switch pressed for real, the page never moving.
+  // The new rail and the live defaults for this part: the harness holds them off for this file (runtime-verify), per request; dropping the URL's ?flux3=0 gives today's Flux.
+  process.env.WS_REORG = '1';
+  process.env.WS_FLOURISH = '1';
+  const T = 'gm-today';
+  const PIECES = '.flux3-idle-word, .flux3-glitch-band, .flux3-glitch-fringe-top, .flux3-glitch-fringe-foot';
+  const pieces = () => app.evalJs(`document.querySelectorAll('${PIECES}').length`);
+  const stillFor = (sec) => app.evalJs(`window.__f3IdleShift = ${sec}; true`);
+  const soft = (expr, label, timeout = 12000) => app.waitFor(expr, { label, timeout }).then(() => true, () => false);
+  const boot = async () => {
+    await app.reload();
+    await soft("!!document.querySelector('.mode-page')", 'the page in today\'s Flux', 20000);
+    await soft("!document.querySelector('.wz-splash')", 'splash gone', 15000);
+    await sleep(1600);
+  };
+  const pageRect = () => app.evalJs(`(() => { const r = document.querySelector('.mode-page').getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); })()`);
+  await app.emulateDpr(1, 1400, 900);
+  await app.evalJs(`window.wrizoCreateJournalPage(${JSON.stringify({ id: T, text: Array.from({ length: 12 }, (_, i) => `Paragraph ${i} keeps going along the river under the window of the quiet room.`).join('\n'), createdAt: '2026-04-02T00:00:00.000Z', origin: 'loose', source: 'page' })}); window.wrizoFlushNow(); true`);
+  await app.evalJs(`(() => { localStorage.setItem('wrizo-splash-hold', '50'); localStorage.setItem('wrizo-theme', 'flux'); localStorage.setItem('wrizo-ambiance-dial', '50'); localStorage.setItem('wrizo-mode-page-${T}', 'drafting');
+    localStorage.setItem('wrizo-writing-settings', JSON.stringify({ instrumentsOn: true, progress: 'words', themeTracker: true, progressStyle: 'bar', flicker: true, typewriter: false }));
+    history.replaceState(null, '', '/#/page/${T}'); return true; })()`);
+  await boot();
+  await app.mouseMove(4, 300);
+  await stillFor(10000);   // she has been still a long while: the ceiling of the ramp
+  const came = await soft(`document.querySelectorAll('${PIECES}').length > 0`, 'a beat', 6000);
+  const dress = await app.evalJs(`({ layer: !!document.querySelector('[data-flux3-idle]'), meter: document.querySelectorAll('${LAYER}').length, rail: !!document.querySelector('[data-reorg-rail]') })`);
+  ok('TODAY (setup): today\'s Flux - the new rail, the idle glitch\'s layer, no old meter - and told she has long been still, it glitches', came && dress.layer && dress.meter === 0 && dress.rail, JSON.stringify({ came, dress }));
+
+  // ---- a key silences it
+  await app.evalJs(`document.querySelector('.forward-only-editor, .draft-editor, .mode-page [contenteditable="true"]')?.focus(); true`);
+  let key = null;
+  for (let tries = 0; tries < 12 && !(key && key.before > 0); tries += 1) {
+    await app.evalJs(`(() => { const n = () => document.querySelectorAll('${PIECES}').length; window.__gmKey = null;
+      window.addEventListener('keydown', () => { window.__gmKey = { before: n(), after: -1 }; }, { capture: true, once: true });
+      window.addEventListener('keydown', () => { if (window.__gmKey) window.__gmKey.after = n(); }, { once: true }); return true; })()`);
+    await soft(`document.querySelectorAll('${PIECES}').length > 0`, 'a beat to type over', 5000);
+    await app.typeKeys('x');
+    key = await app.evalJs('window.__gmKey');
+  }
+  ok('G1 [today]: a key takes everything away in the same keystroke', !!key && key.before > 0 && key.after === 0, JSON.stringify(key));
+
+  // ---- the flash ceiling, with the glitch at its closest
+  await app.mouseMove(6, 320);
+  await app.evalJs(`(() => { window.__wzVerifyFlashes = true; window.__wzFlashLog = []; window.__gmBeats = [];
+    const L = document.querySelector('[data-flux3-idle]'); let last = -1e9;
+    (window.__gmMo = new MutationObserver((ms) => { const t = performance.now(); if (ms.some((m) => m.addedNodes.length) && t - last >= 40) { window.__gmBeats.push(t); } if (ms.some((m) => m.addedNodes.length)) last = t; })).observe(L, { childList: true }); return true; })()`);
+  await sleep(15000);
+  const flash = await app.evalJs(`(() => { window.__gmMo.disconnect(); return { seen: window.__gmBeats, granted: window.__wzFlashLog.filter((e) => e.ok && e.kind === 'f3-idle').map((e) => e.t) }; })()`);
+  const sum = { beats: flash.seen.length, granted: flash.granted.length, worstSeen: worstWindow(flash.seen), worstGranted: worstWindow(flash.granted), FLASH_LIMIT };
+  ok('G4 [today]: THE SAFETY FLOOR - never more than FLASH_LIMIT beats in any one second, every beat seen having asked the budget first', sum.beats >= 3 && sum.beats <= sum.granted && sum.worstSeen <= FLASH_LIMIT && sum.worstGranted <= FLASH_LIMIT, JSON.stringify(sum));
+
+  // ---- G7 and G8: the switch, pressed for real
+  await soft(`document.querySelectorAll('${PIECES}').length > 0`, 'a beat to measure under', 6000);
+  const rectGlitching = await pageRect();
+  await stillFor(0);
+  const SW = '[data-reorg-group="session"] [data-session-row="flicker"] [role="switch"]';
+  await press(app, "document.querySelector('[data-reorg-rail] [data-category=\"settings\"]')", 'SETTINGS on the rail');
+  await sleep(600);
+  await press(app, "document.querySelector('[data-reorg-group=\"session\"] [data-session-fold]')", 'the Session fold');
+  await sleep(500);
+  const was = await app.evalJs(`(() => { const e = document.querySelector('${SW}'); if (!e) return null; e.scrollIntoView({ block: 'nearest' }); return e.getAttribute('aria-checked'); })()`);
+  ok('G7 [successor] (setup): SETTINGS\' Session holds the Flicker switch, on (Flux)', was === 'true', JSON.stringify(was));
+  await press(app, `document.querySelector('${SW}')`, 'Flicker: off');
+  await sleep(400);
+  const now = await app.evalJs(`document.querySelector('${SW}')?.getAttribute('aria-checked') ?? null`);
+  await press(app, "document.querySelector('[data-reorg-rail] [data-category=\"settings\"]')", 'SETTINGS again, to close it');
+  await sleep(700);
+  await app.mouseMove(4, 300);
+  await app.evalJs('window.__wzFlashLog = []; true');
+  await stillFor(10000);
+  await sleep(4000);
+  const off = await app.evalJs(`({ layer: !!document.querySelector('[data-flux3-idle]'), pieces: document.querySelectorAll('${PIECES}').length, asked: window.__wzFlashLog.filter((e) => e.kind === 'f3-idle').length })`);
+  await frame(app, 'flicker-off');
+  ok('G7 [successor]: Flicker off means no glitch at all - the switch reads off, no layer, nothing on screen, no flash asked for in 4 s of long stillness', now === 'false' && !off.layer && off.pieces === 0 && off.asked === 0, JSON.stringify({ now, off }));
+  const rectOffToday = await pageRect();
+  ok('G8 [successor]: the page\'s rect is the same under a glitch and with Flicker off (it never displaces the page)', JSON.stringify(rectGlitching) === JSON.stringify(rectOffToday), JSON.stringify({ rectGlitching, rectOffToday }));
+  await boot();
+  await app.mouseMove(4, 300);
+  await stillFor(10000);
+  await sleep(2500);
+  const kept = await app.evalJs("JSON.parse(localStorage.getItem('wrizo-writing-settings') || '{}').flicker");
+  const after = await pieces();
+  ok('G7 [successor]: the switch survives a reload (stored with the other writing settings; still no glitch)', kept === false && after === 0, JSON.stringify({ kept, after }));
+  delete process.env.WS_REORG;
+  delete process.env.WS_FLOURISH;
 });
 
 if (process.env.HARNESS_PARKED === '1') {
