@@ -40,7 +40,9 @@ const SRC = {
 };
 
 // THE APP TODAY, read from the source text (not through the module under test): the preset ids in docKinds.ts, the structure ids in planPresets.ts
-const appPresets = (kinds) => [...kinds.matchAll(/\b(?:std|scr)\('([a-z0-9-]+)'/g)].map((m) => m[1]);
+// PARKED (VISUAL-B, Dec 9, build step 3 S2: "Session Notes" is written in docKinds.ts but is in the app's list only behind ?plans=1, where storyGate.ts adds it; tabletop-type-unit law SESSION asks that). The original, verbatim:
+//>const appPresets = (kinds) => [...kinds.matchAll(/\b(?:std|scr)\('([a-z0-9-]+)'/g)].map((m) => m[1]);
+const appPresets = (kinds) => [...kinds.matchAll(/\b(?:std|scr)\('([a-z0-9-]+)'/g)].map((m) => m[1]).filter((id) => id !== 'session-notes');
 const appStructures = (plan) => [...plan.matchAll(/^\s*\{ id: '([a-z0-9-]+)', name: 'reorgPre/gm)].map((m) => m[1]);
 
 function suite(src) {

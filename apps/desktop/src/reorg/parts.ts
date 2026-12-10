@@ -104,11 +104,11 @@ export interface Part {
 }
 
 const FIRST_WORDS = 6;
-const firstWords = (text: string): string => {
+export const firstWords = (text: string, n: number = FIRST_WORDS): string => {
   const line = firstPlainLine(text);
   if (!line) return '';
   const w = [...line.matchAll(/\S+/g)];
-  return w.length > FIRST_WORDS ? `${line.slice(0, (w[FIRST_WORDS - 1].index ?? 0) + w[FIRST_WORDS - 1][0].length)}...` : line;
+  return w.length > n ? `${line.slice(0, (w[n - 1].index ?? 0) + w[n - 1][0].length)}...` : line;
 };
 export const cleanName = (name: string): string => name.replace(/\s+/g, ' ').trim().slice(0, PART_NAME_MAX);
 // SCRIPT batch 3, item 13: an unnamed screenplay Part reads its first slugline, in capitals ('' when it has none); any other Part, its first words

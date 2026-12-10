@@ -5060,3 +5060,12 @@ Evidence: `docs/evidence/box-logs/arbor-turn4-82f4bed2/` (the turn log with the 
 **On the box:** nothing. The box is shut (Fable, Dec 9, 1:19 pm). **The standing typing set on live L64 against L63 is owed** and waits for Nick's clear-box word, with the Card height (`rowFit`) watched.
 **Open:** L65: VISUAL-B's Session to Story (`visual/56-session-story`, mends owed) and the Project room if named by the cut. How long unclaimed signed-out words stay is not ruled. Two devices changing one Board can lose a Card in the sync merge. `CONTACT_EMAIL` is not set in Railway (Nick types it).
 **Not tried:** by Nick on the live site. Evidence: `docs/evidence/box-logs/deploy-train-l64-a7c21e1c4/`, `docs/evidence/l64-pair/`, `docs/evidence/l64-alone/`.
+
+## (388) TRAIN L65 IS LIVE: `git a129732f1 (train-l65-1) · railway 62083575-ef49-41cb-bcb5-69a2be729754`, bundle `index-_BJJK9hR`, smoke PASS 6/6, served files identical to the tested build — 2026-12-10T02:57Z / Dec 9, 7:57 pm MT (chat 1)
+
+**Healthz + bundle + smoke for Fable:** healthz 200; live bundle `index-_BJJK9hR`; 474 served files against the build, 0 differ; `smoke-login.mjs` PASS 6/6. Boot log: `[migrate] done: nothing new`, then the server listens (no server file in the diff). Roll-back: L64 `a7c21e1c4` / `4c2bc68d-8f2c-4b1f-88a1-3c6463c16689`.
+**What is in it:** VISUAL-B's joined tip `visual/57-story-room` `7b49d7adb`: Session to Story and the Project room, behind `?plans=1` (43 files, 1566 in, 26 out), with the delete guard's fourth named bypass `undoChapter` (Fable's yes, Dec 9, 5:26 pm). No conflict; no server file; no box file.
+**The tests:** pair 48438731098 on `a129732f1`, 10 shards: default 839/839; parked 838/839, the one red `auth-limiter-pg-ci.mjs` step F-flux ("the page signed in but /auth/me answered 401", 14 of 15), green alone on both legs on the head (48454016335); ruled passing by Fable (Dec 9, 7:51 pm). Its cause is not proven. Browserless 48438735490 green. Local gates: `c13-standing` 11/11, tsc both, builds.
+**On the box:** nothing for this train (the box shut at 6:25 pm MT).
+**Open:** L66 (FIX, POLISH, TUTOR-B, Flux v6.4, TRUST's Search-word cap). How long unclaimed signed-out words stay is not ruled. Two devices changing one Board can lose a Card in the sync merge. `CONTACT_EMAIL` is not set in Railway (Nick types it).
+**Not tried:** by Nick on the live site. Evidence: `docs/evidence/box-logs/deploy-train-l65-a129732f1/`, `docs/evidence/l65-pair/`, `docs/evidence/l65-alone/`.

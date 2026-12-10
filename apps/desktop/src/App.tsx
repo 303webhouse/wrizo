@@ -72,6 +72,12 @@ import { resolveDelete } from './store/deleteGate';
 import { cancelDestructiveConfirm } from './store/destructiveGate';
 import { closeHelp } from './store/help';
 import { forgetWalk } from './reorg/walk/walkDoor';
+import { StoryHost } from './reorg/story/StoryViews';
+import { closeStory } from './reorg/story/storyStore';
+import './reorg/story/storyGate';
+import { ProjectRoomHost } from './reorg/room/ProjectRoom';
+import { closeRoom } from './reorg/room/roomDoor';
+import { PLANS_GATE } from './store/plansGate';
 
 // B1 S5 — the old Journal module surface (pages/Journal.tsx, the list/home
 // experience) RETIRES here, the same day its replacement ships
@@ -519,6 +525,10 @@ export function App() {
         </AppMain>
         {/* the Guide's walk and its way-back chip: beside the routes, never around them (reorg/walk/WalkHost.tsx) */}
         <CoveredPop part="walk" close={forgetWalk}><WalkHost /></CoveredPop>
+        {/* Session to Story's box (?plans=1): beside the routes, never around them (reorg/story/StoryViews.tsx) */}
+        <CoveredPop part="story" close={closeStory}><StoryHost /></CoveredPop>
+        {/* the Project room (T3, ?plans=1): a sheet beside the routes, never around them (reorg/room/ProjectRoom.tsx) */}
+        {PLANS_GATE && <CoveredPop part="room" close={closeRoom}><ProjectRoomHost /></CoveredPop>}
         {/* the second after a preset is pressed: an overlay only, beside the routes (reorg/PresetArrival.tsx) */}
         <CoveredQuiet part="arrival"><PresetArrivalHost /></CoveredQuiet>
       </HashRouter>
