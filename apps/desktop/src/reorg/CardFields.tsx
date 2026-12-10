@@ -36,7 +36,7 @@ function linkTarget(boxes: Box[], value: { e: string; b?: string }, here: string
 function NameInput({ name, label, onName, className, onFocus, onDone }: { name: string; label: string; onName: (v: string) => void; className: string; onFocus?: () => void; onDone?: () => void }) {
   const [draft, setDraft] = useState<string | null>(null);
   return (
-    <input className={className} aria-label={label} value={draft ?? name} placeholder={label} maxLength={60} spellCheck={false}
+    <input className={className} aria-label={label} value={draft ?? name} placeholder={label} maxLength={60}
       onChange={(e) => { setDraft(e.target.value); onName(e.target.value); }} onFocus={onFocus} onBlur={() => { setDraft(null); onDone?.(); }} onPaste={wall} onDrop={wall} />
   );
 }
@@ -69,7 +69,7 @@ export function CardFacts({ boxes, card, apply, pages, boardId }: CardFieldsProp
               <option value={NEW}>{t('cardKindNew')}</option>
             </select>
           ) : (
-            <input className="wz-cf-value" data-card-kind-name="" autoFocus aria-label={t('cardKindName')} placeholder={t('cardKindName')} value={naming} maxLength={60} spellCheck={false}
+            <input className="wz-cf-value" data-card-kind-name="" autoFocus aria-label={t('cardKindName')} placeholder={t('cardKindName')} value={naming} maxLength={60}
               onChange={(e) => setNaming(e.target.value)} onPaste={wall} onDrop={wall} onBlur={make}
               onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); make(); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); e.nativeEvent.stopImmediatePropagation(); setNaming(null); } }} />
           )}
@@ -161,7 +161,7 @@ export function CardKindPanel({ boxes, card, apply }: CardFieldsProps) {
         <button type="button" className="wz-cf-add" data-kind-field-add="" onClick={() => setAdding({ name: '', type: 'text' })}><span aria-hidden="true">+</span> {t('cardFieldAdd')}</button>
       ) : (
         <div className="wz-cf-field wz-cf-new">
-          <input className="wz-cf-name" data-kind-field-name="" autoFocus aria-label={t('cardFieldName')} placeholder={t('cardFieldName')} value={adding.name} maxLength={60} spellCheck={false}
+          <input className="wz-cf-name" data-kind-field-name="" autoFocus aria-label={t('cardFieldName')} placeholder={t('cardFieldName')} value={adding.name} maxLength={60}
             onChange={(e) => setAdding({ ...adding, name: e.target.value })} onPaste={wall} onDrop={wall}
             onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); e.nativeEvent.stopImmediatePropagation(); setAdding(null); } }} />
           <select className="wz-cf-type" data-kind-field-type="" aria-label={t('cardFieldType')} value={adding.type} onChange={(e) => setAdding({ ...adding, type: e.target.value })}>
