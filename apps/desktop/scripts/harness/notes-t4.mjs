@@ -16,6 +16,7 @@
 //   V12 the Card's words read on the Card, by day and by night
 //   V13 the corner links (Full screen, Sign out) lie over nothing in the view's head
 //   V14 This Project is the app's Project, as Search reads it: another story's Board in the same Project shows too
+//   V16 the rail lies over nothing of the view, at 1366 and at 1100
 //   V15 the view stands in a Board's frame: the top bar with the tag where a Board's name stands and the count beside it, and the rail; no older rail, no corner links
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
@@ -222,6 +223,15 @@ try {
       })()`);
       ok(`V13 the corner links lie over nothing in the head by ${name}`, Array.isArray(over) && over.length === 0, over);
     }
+
+    const under = () => ev(`(() => { const rail = document.querySelector('[data-reorg-rail]')?.getBoundingClientRect(); if (!rail) return 'no rail'; return [...document.querySelectorAll('.wz-tagview-head > *, [data-view-card]')].filter((e) => { const r = e.getBoundingClientRect(); return r.left < rail.right && rail.left < r.right && r.top < rail.bottom && rail.top < r.bottom; }).length; })()`);
+    const wide = await under();
+    await app.emulateDpr(1, 1100, 768);
+    await sleep(900);
+    const narrow = await under();
+    await app.emulateDpr(1, 1366, 768);
+    await sleep(700);
+    ok('V16 the rail lies over nothing of the view, at 1366 and at 1100', wide === 0 && narrow === 0, { wide, narrow });
 
     await press('[data-view-back]');
     await sleep(1500);
