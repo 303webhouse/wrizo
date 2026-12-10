@@ -19,6 +19,8 @@ import { listOf, projectOfEntry } from '../railData';
 import { addTag, boardPlaces, canMove, copyCards, moveCards, pagePlaces, placeOnPage, planPlaces, planRows, removeTag, viewCards, type CardAt, type Done, type Place, type ViewCard } from '../../store/tagActs';
 import { BoardTextBox } from '../../components/board/BoardBoxes';
 import { BoardCardPopup } from '../../components/board/BoardCardPopup';
+import { InkTip } from '../../components/ink/InkTip';
+import { toggleTick } from '../../store/tickLines';
 import type { Box, JournalEntry } from '../../types';
 
 // ONE TAG'S CARDS, AS A VIEW (T4; the notes brief of Dec 9, drawing N5; Fable, 4:53 pm: Grid only for now). Every Card that says the tag, from every Board, drawn as a Card and naming its Board. Looking
@@ -51,6 +53,12 @@ export function TagView() {
 }
 
 const nothing = (): void => {};
+
+/** One change to one Card, saved on its own Board. */
+function writeCard(at: CardAt, change: (b: Box) => Box): void {
+  const board = getJournalEntry(at.boardId);
+  if (board) saveBoardBoxes(at.boardId, liveBoxes(board.boxes).map((b) => (b.id === at.boxId ? change(b) : b)));
+}
 
 /** A Board's own frame (BoardEditor's: the top bar, the rail and its pop-outs) round the view. No Tools sliver and no Tutor panel: both act on one Board. */
 function Framed({ entry, viewKey, name, count, back, onEscape, children }: { entry: JournalEntry; viewKey: string; name: string; count: string; back: React.ReactNode; onEscape: (e: React.KeyboardEvent) => void; children: React.ReactNode }) {
@@ -101,6 +109,7 @@ function View({ asked }: { asked: string }) {
     return () => watch.disconnect();
   }, [end, limit]);
   const editingRef = useRef(false);
+  const foot = useRef<HTMLDivElement>(null);   // the bar's icons name themselves (InkTip)
   editingRef.current = !!editing;
   // the store tells every screen after any save; while a Card's editor is open the Cards behind it are left as they are, so her typing never re-reads every Board
   useEffect(() => subscribe(() => { if (!editingRef.current) setTick((n) => n + 1); }), []);
@@ -156,11 +165,15 @@ function View({ asked }: { asked: string }) {
     return list.filter((p) => !q || `${p.text} ${p.pageText ?? ''}`.toLowerCase().includes(q));
   };
 
+  // a tick box ticks here as on its Board; a chip is a door to its own tag's view (this view's own tag is open already, so its chip is the Card)
+  const tick = (c: ViewCard, line: number) => writeCard(c, (b) => withCardText(b, toggleTick(b.text ?? '', line)));
+  const openTag = (c: ViewCard, other: string) => { if (other === key) toggle(c); else { flushNow(); navigate(`/tags/${encodeURIComponent(other)}`, { state: { fromId: from } }); } };
   const face = (c: ViewCard) => (
     <div key={keyOf(c)} className="wz-tagview-card" data-view-card={c.boxId} role="button" tabIndex={0} aria-pressed={picked.has(keyOf(c))}
       onClick={() => toggle(c)} onDoubleClick={() => { clear(); setEditing(c); }}
       onKeyDown={(e) => { if (e.key === ' ') { e.preventDefault(); toggle(c); } else if (e.key === 'Enter') { e.preventDefault(); clear(); setEditing(c); } }}>
-      <BoardTextBox boxId={c.boxId} initialText={c.box.text ?? ''} textMarks={c.box.textMarks} file={c.box.file} talk={c.box.talk} measureRef={noMeasure} typeStyle={cardTypeStyle(c.box.fontFace, c.box.fontSize)} />
+      <BoardTextBox boxId={c.boxId} initialText={c.box.text ?? ''} textMarks={c.box.textMarks} file={c.box.file} talk={c.box.talk} measureRef={noMeasure} typeStyle={cardTypeStyle(c.box.fontFace, c.box.fontSize)}
+        onTick={(line) => tick(c, line)} onTag={(other) => openTag(c, other)} />
       <div className="wz-tagview-on" data-view-on>{fill(t('reorgViewOn'), { name: named(c.boardText) })}</div>
     </div>
   );
@@ -211,7 +224,7 @@ function View({ asked }: { asked: string }) {
         : <div className="wz-tagview-grid">{cards.slice(0, limit).map(face)}</div>}
       {limit < cards.length && <div ref={setEnd} className="wz-tagview-more" data-view-more aria-hidden="true" />}
 
-      <div className="wz-tagview-foot">
+      <div className="wz-tagview-foot" ref={foot}>
         {said && (
           <div className="wz-tagview-said">
             <span data-view-said role="status">{said.line}</span>
@@ -221,7 +234,7 @@ function View({ asked }: { asked: string }) {
         {choosing && chosen.length > 0 && (
           <div className="wz-tagview-choose" data-view-choose={choosing}>
             <input type="text" autoFocus autoComplete="off" data-view-newtag={choosing === 'tag' ? '' : undefined} value={want} onChange={(e) => setWant(e.target.value)}
-              aria-label={t(choosing === 'tag' ? 'reorgTagsNewName' : 'reorgViewFind')} placeholder={t(choosing === 'tag' ? 'reorgTagsNewName' : 'reorgViewFind')}
+              aria-label={t(choosing === 'tag' ? 'boardFilterTag' : 'reorgViewFind')} placeholder={t(choosing === 'tag' ? 'boardFilterTag' : 'reorgViewFind')}
               onKeyDown={(e) => { if (e.key === 'Enter' && choosing === 'tag') { e.preventDefault(); writeTag(); } }} />
             {choosing === 'tag' && want.trim() !== '' && !tagName(want) && <div className="wz-tagview-note" role="status">{t('reorgTagsBadName')}</div>}
             {choosing !== 'tag' && (
@@ -246,6 +259,7 @@ function View({ asked }: { asked: string }) {
           </div>
         )}
       </div>
+      <InkTip root={foot} />
       {editing && <Editor at={editing} onClose={() => { setEditing(null); setTick((n) => n + 1); }} />}
     </>
   );
@@ -259,10 +273,7 @@ function Editor({ at, onClose }: { at: CardAt; onClose: () => void }) {
   const [box] = useState<Box | undefined>(() => liveBoxes(getJournalEntry(at.boardId)?.boxes).find((b) => b.id === at.boxId));
   const pending = useRef<string | null>(null);
   const timer = useRef(0);
-  const write = useCallback((change: (b: Box) => Box) => {
-    const board = getJournalEntry(at.boardId);
-    if (board) saveBoardBoxes(at.boardId, liveBoxes(board.boxes).map((b) => (b.id === at.boxId ? change(b) : b)));
-  }, [at]);
+  const write = useCallback((change: (b: Box) => Box) => writeCard(at, change), [at]);
   const save = useCallback(() => {
     window.clearTimeout(timer.current);
     const words = pending.current;

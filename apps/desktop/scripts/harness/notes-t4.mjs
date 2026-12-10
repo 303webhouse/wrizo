@@ -138,7 +138,9 @@ try {
     await pick('a1');
     await pick('b1');
     const bar = (await view()).bar;
-    ok('V4 the bar says how many and offers six acts that name themselves', bar?.many === '2 selected' && J(bar.acts.map((a) => a[1])) === J(['Move', 'Copy', 'Place on a Page', 'Make Plan Rows', 'Add a Tag', 'Remove #idea']) && bar.acts.every((a) => !a[2]), bar);
+    // SUPERSEDED (Fable, Dec 10, 9:25 am: the act reads "Remove #idea From These Cards"), verbatim:
+    //   ok('V4 the bar says how many and offers six acts that name themselves', bar?.many === '2 selected' && J(bar.acts.map((a) => a[1])) === J(['Move', 'Copy', 'Place on a Page', 'Make Plan Rows', 'Add a Tag', 'Remove #idea']) && bar.acts.every((a) => !a[2]), bar);
+    ok('V4 the bar says how many and offers six acts that name themselves', bar?.many === '2 selected' && J(bar.acts.map((a) => a[1])) === J(['Move', 'Copy', 'Place on a Page', 'Make Plan Rows', 'Add a Tag', 'Remove #idea From These Cards']) && bar.acts.every((a) => !a[2]), bar);
 
     await press('[data-view-act="copy"]');
     await choose('v-keep');

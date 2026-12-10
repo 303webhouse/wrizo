@@ -151,14 +151,16 @@ try {
     for (const page of ['light', 'dark']) {
       await open('/page/w-one');
       await app.waitFor("!!document.querySelector('.board-box[data-box-id=\"c1\"] .board-text')", { label: 'the Board', timeout: 15000 });
+      const own = await ev("document.documentElement.getAttribute('data-page')");
       const a = await tone(page);
       const onBoard = await paper('.board-box[data-box-id="c1"] .board-text');
       await open('/tags/ch3');
       await app.waitFor("!!document.querySelector('[data-view-card=\"c1\"]')", { label: 'the view', timeout: 15000 });
+      const ownThere = await ev("document.documentElement.getAttribute('data-page')");
       const b = await tone(page);
       const inTheView = await paper('[data-view-card="c1"] .board-text');
       await shot(`w8-view-${page}`);
-      worn[page] = { read: a === page && b === page, onBoard, inTheView };
+      worn[page] = { read: a === page && b === page && own === ownThere, onBoard, inTheView };
     }
     ok('W8 a Card in a tag\'s view wears its Board\'s paper and ink, light page and dark', ['light', 'dark'].every((p) => worn[p].read && J(worn[p].onBoard) === J(worn[p].inTheView)) && worn.light.onBoard.back !== worn.dark.onBoard.back, worn);
 

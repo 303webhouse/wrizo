@@ -3,6 +3,7 @@ import { ThemeIcon } from './ThemeIcon';
 import { liveBoxes } from '../store/boxTombstones';
 import { withCardText } from '../store/textMarks';
 import { tickedLine, toggleTick, untick } from '../store/tickLines';
+import { keepPlace, takePlace } from './board/tagDoor';
 import { openContextMenu, type ContextMenuItem } from '../store/contextMenu';
 import { requestDelete } from '../store/deleteGate';
 import { publishBoardSnapshot, registerBoardActions } from '../store/boardSelection';
@@ -618,6 +619,10 @@ export function BoardEditor({ id }: { id: string }) {
     snapshot([boxId], [], tickedLine(after, line));   // no field is put back whole: words written since the tick stay
     setBoxes(prev => prev.map(b => (b.id === boxId ? withCardText(b, after) : b)));
   };
+
+  // a chip on a Card is a door to its tag's view; where she was on this Board is put back when she returns
+  const openTag = (tag: string) => { keepPlace(id, canvasRef.current); flushNow(); navigate(`/tags/${encodeURIComponent(tag)}`, { state: { fromId: id } }); };
+  useEffect(() => { const frame = requestAnimationFrame(() => requestAnimationFrame(() => takePlace(id, canvasRef.current))); return () => cancelAnimationFrame(frame); }, [id]);
 
   // never the whole list from before: a Card added since stays, and so do words written since (board-undo-keeps)
   const undo = () => {
@@ -1406,6 +1411,7 @@ export function BoardEditor({ id }: { id: string }) {
                   typeStyle={cardTypeStyle(box.fontFace, box.fontSize)}
                   prompt={greyToShow(box)}
                   onTick={systemKind === 'trash' || box.sourceEntryId ? undefined : (line) => tickCard(box.id, line)}
+                  onTag={openTag}
                 />
               )}
               {/* W3 / W11a - the step's "?" at its title's end (components/StepHelp.tsx): only on a card DEALT from a Tier 1 deck (deckStep), never on a ported mirror. */}
@@ -1958,7 +1964,7 @@ export function BoardEditor({ id }: { id: string }) {
                     {box.kind === 'ink' ? <BoardInkBox box={box} pageWidthPx={pageWidthPx} />
                       : box.kind === 'page-pin' ? <BoardPinBox box={box} />
                       : <BoardTextBox boxId={box.id} initialText={box.text ?? ''} textMarks={box.textMarks} file={box.file} measureRef={() => {}} sourceEntryId={box.sourceEntryId} talk={box.talk}
-                          typeStyle={cardTypeStyle(box.fontFace, box.fontSize)} prompt={greyToShow(box)} />}
+                          typeStyle={cardTypeStyle(box.fontFace, box.fontSize)} prompt={greyToShow(box)} onTag={openTag} />}
                   </div>
                 ))}
               </div>
