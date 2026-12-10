@@ -14,9 +14,11 @@
 //   N11 the test restore never prints the database password
 //   N12 with no SINGLE_SHOT_MODE the job keeps its own timer, as the old one does, and a timed copy arrives
 //   N13 the job also builds for a PostgreSQL 18 database
+//   N14 the test restore also opens the copy into a NEWER server (a new Railway database is the newest there is)
+//   N15 a copy cut short fails and leaves the database empty;  M15 (mutant) a restore with no one transaction leaves tables behind (LANDED)
 import { execFileSync, spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -55,7 +57,8 @@ const FILE_HEX = randomBytes(64).toString('hex');
 
 const pgEnv = { PGHOST: '127.0.0.1', PGPORT: PG_PORT, PGUSER: 'postgres', PGPASSWORD: dbPassword };
 const sql = (db, text) => must('psql', ['-X', '-w', '-v', 'ON_ERROR_STOP=1', '-At', '-d', db, '-c', text], { env: pgEnv }).trim();
-const address = (db, password = dbPassword) => `postgresql://postgres:${password}@127.0.0.1:${PG_PORT}/${db}`;
+const NEWER_PORT = '55433';
+const address = (db, password = dbPassword, port = PG_PORT) => `postgresql://postgres:${password}@127.0.0.1:${port}/${db}`;
 const tables = (db) => Number(sql(db, "select count(*) from pg_catalog.pg_tables where schemaname not in ('pg_catalog','information_schema')"));
 
 const ENDPOINT = 'http://127.0.0.1:5000';
@@ -91,11 +94,13 @@ const makeKey = (name) => {
   return { path, publicKey: /public key: (age1\S+)/.exec(text)[1], secretLine };
 };
 
-const restore = (file, keyPath, db) => run('node', [join(here, 'test-restore.mjs'), file, keyPath], { input: `${address(db)}\n` });
+const restore = (file, keyPath, db, port = PG_PORT, script = join(here, 'test-restore.mjs')) => run('node', [script, file, keyPath], { input: `${address(db, dbPassword, port)}\n` });
 
 try {
   // the throwaway Postgres and the stand-in bucket
-  must('docker', ['run', '-d', '--name', 'wz-pg', '--network', 'host', '-e', 'POSTGRES_PASSWORD', '-e', 'PGPORT', 'postgres:16'], { env: { POSTGRES_PASSWORD: dbPassword, PGPORT: PG_PORT } });
+  must('docker', ['run', '-d', '--name', 'wz-pg', '--network', 'host', '-e', 'POSTGRES_PASSWORD', '-e', 'PGPORT', '-e', 'POSTGRES_INITDB_ARGS', 'postgres:16'], { env: { POSTGRES_PASSWORD: dbPassword, PGPORT: PG_PORT, POSTGRES_INITDB_ARGS: '--auth-host=scram-sha-256' } });
+  must('docker', ['run', '-d', '--name', 'wz-pg-newer', '--network', 'host', '-e', 'POSTGRES_PASSWORD', '-e', 'PGPORT', 'postgres:18'], { env: { POSTGRES_PASSWORD: dbPassword, PGPORT: NEWER_PORT } });
+  console.log(run('pg_restore', ['--version']).out.trim());
   must('docker', ['run', '-d', '--name', 'wz-s3', '-p', '5000:5000', 'motoserver/moto:latest']);
   let ready = false;
   for (let i = 0; i < 90 && !ready; i += 1) {
@@ -103,7 +108,12 @@ try {
     if (!ready) await sleep(1000);
   }
   if (!ready) throw new Error('the throwaway database or bucket never came up');
-  for (const db of ['source', 'empty_a', 'empty_b']) sql('postgres', `create database ${db}`);
+  for (const db of ['source', 'empty_a', 'empty_b', 'empty_c', 'empty_d']) sql('postgres', `create database ${db}`);
+  let newer = false;
+  for (let i = 0; i < 90 && !newer; i += 1) {
+    newer = run('psql', ['-X', '-w', '-At', '-p', NEWER_PORT, '-d', 'postgres', '-c', 'select 1'], { env: pgEnv }).code === 0;
+    if (!newer) await sleep(1000);
+  }
   aws(['s3', 'mb', 's3://copies']);
 
   // the app's own schema, then two writers, three pages and one file
@@ -114,6 +124,8 @@ try {
     sql('source', `insert into journal_entries (id, user_id, text, created_at, updated_at) values ('${id}', '00000000-0000-4000-8000-00000000000${user}', '${WORDS} ${id}', now(), now())`);
   }
   sql('source', `insert into stored_files (user_id, id, name, mime, size, sha, bytes) values ('00000000-0000-4000-8000-000000000001', 'f1', 'a', 'application/octet-stream', 64, 'x', decode('${FILE_HEX}', 'hex'))`);
+  // a megabyte that will not compress, so a copy is many sealed pieces and a cut-short one still opens most of the way
+  sql('source', "insert into stored_files (user_id, id, name, mime, size, sha, bytes) select '00000000-0000-4000-8000-000000000001', 'f2', 'b', 'application/octet-stream', 1048576, 'y', decode(string_agg(md5(random()::text), ''), 'hex') from generate_series(1, 65536)");
 
   const key = makeKey('key.txt');
   const otherKey = makeKey('other-key.txt');
@@ -144,8 +156,9 @@ try {
   const good = restore(file, key.path, 'empty_a');
   const same = good.code === 0
     && sql('empty_a', "select string_agg(text, '|' order by id) from journal_entries") === sql('source', "select string_agg(text, '|' order by id) from journal_entries")
-    && sql('empty_a', "select encode(bytes, 'hex') from stored_files") === FILE_HEX;
-  ok('N8: the test restore opens the copy into an empty database: counts, words and the file\'s bytes the same', same && /writers: 2\b/.test(good.out) && /pages and boards: 3\b/.test(good.out) && /files: 1\b/.test(good.out), good.out);
+    && sql('empty_a', "select encode(bytes, 'hex') from stored_files where id = 'f1'") === FILE_HEX
+    && sql('empty_a', "select md5(bytes) from stored_files where id = 'f2'") === sql('source', "select md5(bytes) from stored_files where id = 'f2'");
+  ok('N8: the test restore opens the copy into an empty database: counts, words and the file\'s bytes the same', same && /writers: 2\b/.test(good.out) && /pages and boards: 3\b/.test(good.out) && /files: 2\b/.test(good.out), good.out);
 
   const full = restore(file, key.path, 'source');
   ok('N9: it refuses a database that already has tables, and changes nothing', existsSync(join(here, 'test-restore.mjs')) && full.code !== 0 && /already has tables/.test(full.out) && sql('source', 'select count(*) from journal_entries') === '3', full.out);
@@ -171,10 +184,25 @@ try {
   const eighteen = run('docker', ['build', '-t', 'wz-copy-18', '--build-arg', 'PG_VERSION=18', here]);
   const version = run('docker', ['run', '--rm', '--entrypoint', 'pg_dump', 'wz-copy-18', '--version']);
   ok('N13: it also builds for a PostgreSQL 18 database', eighteen.code === 0 && / 18\./.test(version.out), `${eighteen.out} ${version.out}`);
+
+  const onNewer = restore(file, key.path, 'postgres', NEWER_PORT);
+  ok('N14: it also opens into a newer server', onNewer.code === 0 && /pages and boards: 3\b/.test(onNewer.out) && /files: 2\b/.test(onNewer.out), onNewer.out);
+
+  const short = join(work, 'short.dump.age');
+  writeFileSync(short, existsSync(file) ? readFileSync(file).subarray(0, -200) : Buffer.alloc(0));
+  const cut = restore(short, key.path, 'empty_c');
+  ok('N15: a copy cut short fails and leaves the database empty', existsSync(file) && cut.code !== 0 && /could not be opened/.test(cut.out) && tables('empty_c') === 0, cut.out);
+
+  const source = existsSync(join(here, 'test-restore.mjs')) ? readFileSync(join(here, 'test-restore.mjs'), 'utf8') : '';
+  const loose = source.replace("load.stdin.write('BEGIN;\\n');", '');
+  const mutant = join(work, 'loose-restore.mjs');
+  writeFileSync(mutant, loose);
+  const landed = loose !== source && restore(short, key.path, 'empty_d', PG_PORT, mutant).code !== 0 && tables('empty_d') > 0;
+  ok('M15 (mutant) a restore with no one transaction leaves tables behind: N15 would catch it (LANDED)', landed, loose === source ? 'mutation point not found' : `tables: ${tables('empty_d')}`);
 } catch (error) {
   ok('THREW', false, error.message);
 } finally {
-  run('docker', ['rm', '-f', 'wz-timed', 'wz-pg', 'wz-s3']);
+  run('docker', ['rm', '-f', 'wz-timed', 'wz-pg', 'wz-pg-newer', 'wz-s3']);
 }
 
 console.log(`NIGHTLY-COPY VERIFY: ${failed ? `FAIL (${failed} of ${checks} checks failed)` : `PASS (${checks} checks)`}`);
