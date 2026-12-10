@@ -47,7 +47,10 @@ const MUT = [
   { name: 'an edit drops the text after the title', file: 'store/outlineRow.ts', find: /return nl < 0 \? clean : clean \+ '\\n' \+ body;/, to: 'return clean;', red: ['O3'] },
   { name: 'the split takes the LAST newline', file: 'store/outlineRow.ts', find: /const nl = t\.indexOf\('\\n'\);/, to: "const nl = t.lastIndexOf('\\n');", red: ['O1'] },
   { name: 'a typed newline survives into the stored title', file: 'store/outlineRow.ts', find: /\.replace\(\/\[\\r\\n\]\+\/g, ' '\)/, to: '', red: ['O4'] },
-  { name: 'the row blur writes the raw input value again', file: 'components/BoardProjection.tsx', find: /const next = outlineTitleEdit\(b\.text, e\.target\.value\); if \(next !== null\) onEditText\(node\.boxId, next\);/, to: 'onEditText(node.boxId, e.target.value);', red: ['O5'] },
+  // PARKED (TRUST, Dec 10: the Outline shows her words without the stored backslashes, so the save line reads them back first), the old line verbatim:
+  // { name: 'the row blur writes the raw input value again', file: 'components/BoardProjection.tsx', find: /const next = outlineTitleEdit\(b\.text, e\.target\.value\); if \(next !== null\) onEditText\(node\.boxId, next\);/, to: 'onEditText(node.boxId, e.target.value);', red: ['O5'] },
+  // SUCCESSOR:
+  { name: 'the row blur writes the raw input value again', file: 'components/BoardProjection.tsx', find: /const next = outlineTitleEdit\(b\.text, reads \? editShownLine\(rowTitle, e\.target\.value\) : e\.target\.value\); if \(next !== null\) onEditText\(node\.boxId, next\);/, to: 'onEditText(node.boxId, e.target.value);', red: ['O5'] },
   { name: 'the row stops showing the text beside the title', file: 'components/BoardProjection.tsx', find: /board-outline-body/, to: 'board-outline-gone', red: ['O5'] },
   { name: 'the text beside the title wraps', file: 'index.css', find: /(\.board-outline-body\s*\{[^}]*?)white-space:\s*nowrap/, to: '$1white-space:normal', red: ['O6'] },
 ];

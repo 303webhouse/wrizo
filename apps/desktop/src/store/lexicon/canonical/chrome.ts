@@ -2352,7 +2352,7 @@ export const CANONICAL_CHROME = {
   doorFamGame: 'Game and Interactive',
   // THE "#" LIST in a Card's editor (components/board/TagPicker.tsx; the notes brief of Dec 9)
   tagPickerLabel: "Your tags",
-  tagPickerNew: "New tag",
+  tagPickerNew: "New Tag",
   tagPickerHint: "Tab picks · Space keeps typing",
   // KINDS AND FIELDS ON A CARD (reorg/CardFields.tsx; mockup G22a). The mockup's: Kind, Fields for, the line under it, Add a Field, text, link. The rest PROPOSED
   cardKind: "Kind",
