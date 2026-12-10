@@ -6,6 +6,7 @@
 //       Q2 nothing is written while it is up; the Page's editor does not move; Cancel, Escape and x write nothing
 // ADD   A1 Add to This Plan: her rows stand, the preset's follow; one Undo takes back exactly those
 // NEW   N1 New Plan: a second Plan with the preset on it is showing, the first is untouched; one Undo takes it away
+//       N2 (Fable, Dec 10) a Card she has sent to the Trash from the new Plan is hers: Undo then sends the Plan to the Trash, never purges it
 // REP   R1 Replace: the old rows leave the Plan and nothing is deleted; one Undo puts them back, and a row she had removed before stays removed
 // ALL   Z1 every press was a real pointer on a control that is seen and reached
 //
@@ -39,7 +40,7 @@ await withHarness(async (app) => {
   try { await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 }); } catch { /* what follows records it */ }
 
   // one Page and Plan for each walk; each Plan has three rows of her own, save the empty one
-  const names = ['empty', 'off', 'ask', 'add', 'new', 'rep'];
+  const names = ['empty', 'off', 'ask', 'add', 'new', 'rep', 'new2'];
   await app.evalJs(`(() => { const W = window; const at = (n) => '2026-04-0' + n + 'T00:00:00.000Z';
     const row = (id, text, seq) => ({ id, kind: 'text', x: 0.05, y: 0.05 + seq * 0.12, w: 0.3, h: 0.1, z: seq + 1, text, seq });
     ${J(names)}.forEach((k, i) => {
@@ -139,6 +140,23 @@ await withHarness(async (app) => {
   ok('N1: New Plan - a second Plan with the preset on it is showing and the first is untouched; one Undo takes it away',
     goNew === 'New Plan' && !n1.box && J(n1.rows) === J(added) && n1.switcher === 'Plan 2' && J(t1.cards) === J(mine) && t1.boards.length === n0.boards.length + 1 && t1.planBoardId === 'pm-new-plan' && !!n1.undo
     && J(n2.rows) === J(mine) && !n2.switcher && J(t2) === J(n0), J({ goNew, n1, n2, boards: [n0.boards.length, t1.boards.length, t2.boards.length] }));
+
+  // N2 (Fable, Dec 10, 12:57 am): what she has sent to the Trash from the new Plan is hers, so that Plan is NOT purged by Undo
+  await open('pm-new2');
+  const m0 = await app.evalJs(STATE('pm-new2', 'pm-new2-plan'));
+  await preset();
+  await press('[data-meet="new"]', 200);
+  await press('[data-meet-go]', 1100);
+  const nb = (await app.evalJs(STATE('pm-new2', 'pm-new2-plan'))).boards.find((id) => !m0.boards.includes(id)) ?? null;
+  if (nb) await app.evalJs(`(() => { const b = ${ENTRIES}.find((e) => e.id === ${J(nb)}); const now = new Date().toISOString();
+    window.wrizoPatchEntry(${J(nb)}, { boxes: [...(b.boxes || []), { id: 'pm-binned', kind: 'text', x: 0.5, y: 0.5, w: 0.3, h: 0.1, z: 99, text: 'Mine, sent to the Trash', seq: 99, updatedAt: now, deletedAt: now }] }); window.wrizoFlushNow(); })()`);
+  await sleep(500);
+  await undo();
+  const m2 = await app.evalJs(SHOWN);
+  const kept = await app.evalJs(`(() => { const all = ${ENTRIES}; const b = all.find((e) => e.id === ${J(nb)}); const p = all.find((e) => e.id === 'pm-new2');
+    return { there: !!b, inTrash: !!b?.deletedAt, card: (b?.boxes || []).find((x) => x.id === 'pm-binned')?.text ?? null, joined: (p?.pageLinks || []).some((l) => !l.deletedAt && l.bEntryId === ${J(nb)}) }; })()`);
+  ok('N2: a Card she has sent to the Trash from the new Plan counts as hers - Undo sends that Plan to the Trash, still joined, with her Card in it; it is not purged',
+    !!nb && J(m2.rows) === J(mine) && !m2.switcher && kept.there && kept.inTrash && kept.card === 'Mine, sent to the Trash' && kept.joined, J({ nb, kept, m2 }));
 
   // ---------------------------------------------------------------- REPLACE
   await open('pm-rep');
