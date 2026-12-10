@@ -37,7 +37,7 @@ const DRAWER = `(() => { const d = document.querySelector('[data-analyze]'); if 
     note: t('[data-an-locked]'), counts: all('[data-an-count]').map((c) => [c.getAttribute('data-an-count'), (c.querySelector('b')?.textContent || '').trim(), (c.querySelector('span')?.textContent || '').trim()]),
     qhead: t('[data-an-qhead]'), questions: all('[data-an-q]').map((q) => q.textContent.trim()), yours: t('[data-an-yours]'), says: t('[data-an-says]'), field: d.querySelector('[data-an-field]')?.value ?? null,
     button: t('[data-an-send]'), off: !!d.querySelector('[data-an-send]')?.disabled, go: all('[data-an-go]').map((b) => b.textContent.trim()), next: t('[data-an-next]') }; })()`;
-const SAVED = "(() => { window.wrizoFlushNow(); return ['writer-studio-journal-entries', 'writer-studio-projects', 'wrizo-reorg-prefs'].map((k) => localStorage.getItem(k) || ''); })()";
+const SAVED = "(() => { if (window.wrizoFlushNow) window.wrizoFlushNow(); return ['writer-studio-journal-entries', 'writer-studio-projects', 'wrizo-reorg-prefs'].map((k) => localStorage.getItem(k) || ''); })()";
 const SPY = `(() => { window.__asks = []; const real = window.fetch; window.fetch = async (u, o) => { if (!String(u).includes('/api/tutor/')) return real(u, o);
   if (String(u).includes('/api/tutor/notes')) return new Response(JSON.stringify({ notes: [] }), { status: 200, headers: { 'Content-Type': 'application/json' } });
   window.__asks.push(String(u)); return new Response(JSON.stringify({ configured: true, reply: 'REPLY' }), { status: 200, headers: { 'Content-Type': 'application/json' } }); }; })()`;
