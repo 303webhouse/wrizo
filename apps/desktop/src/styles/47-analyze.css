@@ -1,0 +1,60 @@
+/* ANALYZE MY PROJECT (build step 5, the first slice; drawings F18 and F19): a card at the top of Feedback and a drawer beside the Back menu, over the page. Machina, behind ?plans=1 (components render nothing otherwise). */
+[data-theme='machina'] .wz-an-card{ display:block; width:100%; box-sizing:border-box; margin:0 0 10px; padding:10px 12px; text-align:left; background:var(--chrome-surface); border:1px solid var(--brass); color:var(--text-hi); font-family:var(--font-ui); cursor:pointer; }
+[data-theme='machina'] .wz-an-card:focus-visible{ outline:2px solid var(--text-hi); outline-offset:1px; }
+[data-theme='machina'] .wz-an-card-name{ display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600; }
+[data-theme='machina'] .wz-an-card-line{ display:block; margin-top:4px; font-size:11.5px; line-height:1.4; color:var(--text-mid); }
+[data-theme='machina'] .wz-an-icon{ flex:none; }
+
+[data-theme='machina'] .wz-an{ position:fixed; z-index:210; display:flex; box-sizing:border-box; background:var(--desk-ground); color:var(--text-hi); border:1px solid var(--ink-border-strong); box-shadow:-12px 0 32px rgba(0,0,0,.38); font-family:var(--font-ui); }
+[data-theme='machina'] .wz-an button{ font-family:var(--font-ui); cursor:pointer; }
+[data-theme='machina'] .wz-an button:disabled{ cursor:default; }
+[data-theme='machina'] .wz-an button:focus-visible{ outline:2px solid var(--brass); outline-offset:1px; }
+[data-theme='machina'] .wz-an-over{ margin:0 0 6px; font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--text-low); }
+
+[data-theme='machina'] .wz-an-side{ flex:0 0 200px; min-height:0; overflow-y:auto; display:flex; flex-direction:column; padding:14px 0; border-right:1px solid var(--ink-border-strong); }
+[data-theme='machina'] .wz-an-title{ display:flex; align-items:center; gap:8px; margin:0 14px 12px; font-size:14px; font-weight:600; }
+[data-theme='machina'] .wz-an-side .wz-an-over{ margin:0 14px 6px; }
+[data-theme='machina'] .wz-an-level{ flex:none; display:flex; align-items:center; gap:10px; width:100%; min-height:34px; padding:4px 14px; text-align:left; font-size:13px; background:none; border:0; border-left:3px solid transparent; color:var(--text-mid); }
+[data-theme='machina'] .wz-an-level:hover:not(:disabled){ color:var(--text-hi); }
+[data-theme='machina'] .wz-an-level[aria-current='step']{ background:var(--chrome-surface); border-left-color:var(--brass); color:var(--text-hi); font-weight:600; }
+[data-theme='machina'] .wz-an-level:disabled{ color:var(--text-low); opacity:.6; }
+[data-theme='machina'] .wz-an-mark{ flex:none; width:14px; text-align:center; font-size:11px; color:var(--text-low); }
+[data-theme='machina'] .wz-an-level[aria-current='step'] .wz-an-mark{ color:var(--brass); }
+[data-theme='machina'] .wz-an-locked{ margin:10px 0 0; padding:10px 14px 0; border-top:1px solid var(--ink-border-strong); font-size:11px; line-height:1.45; color:var(--text-low); }
+
+[data-theme='machina'] .wz-an-main{ flex:1 1 auto; min-width:0; min-height:0; display:flex; flex-direction:column; }
+[data-theme='machina'] .wz-an-top{ flex:none; display:flex; align-items:center; gap:12px; padding:14px 16px 0 24px; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--text-low); }
+[data-theme='machina'] .wz-an-by{ margin-left:auto; letter-spacing:0; text-transform:none; }
+[data-theme='machina'] .wz-an-x{ width:24px; height:24px; margin-left:auto; padding:0; background:none; border:1px solid transparent; color:var(--text-mid); font-size:18px; line-height:1; }
+[data-theme='machina'] .wz-an-by + .wz-an-x{ margin-left:0; }
+[data-theme='machina'] .wz-an-x:hover{ color:var(--text-hi); border-color:var(--ink-border-strong); }
+[data-theme='machina'] .wz-an-scroll{ flex:1 1 auto; min-height:0; overflow-y:auto; padding:4px 24px 14px; }
+[data-theme='machina'] .wz-an-head{ margin:0 0 12px; font-size:18px; font-weight:600; color:var(--text-hi); }
+[data-theme='machina'] .wz-an-counts{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:8px; margin-bottom:14px; }
+[data-theme='machina'] .wz-an-count{ padding:10px 12px; border:1px solid var(--ink-border-strong); background:var(--chrome-surface); }
+[data-theme='machina'] .wz-an-count b{ display:block; font-size:20px; font-weight:500; }
+[data-theme='machina'] .wz-an-count[data-an-warn] b{ color:var(--brass); }
+[data-theme='machina'] .wz-an-count span{ display:block; margin-top:4px; font-size:11.5px; line-height:1.3; color:var(--text-mid); }
+[data-theme='machina'] .wz-an-questions{ margin:0 0 12px; padding:0; list-style:none; counter-reset:an-q; }
+[data-theme='machina'] .wz-an-questions li{ counter-increment:an-q; display:flex; gap:10px; padding:7px 0; border-bottom:1px solid var(--ink-border-strong); font-size:13px; line-height:1.45; }
+[data-theme='machina'] .wz-an-questions li::before{ content:counter(an-q); flex:none; width:8px; font-size:11px; color:var(--text-low); }
+
+[data-theme='machina'] .wz-an-yours{ margin:0 0 12px; padding:10px 12px 12px; border:1px solid var(--brass); background:var(--chrome-surface); }
+[data-theme='machina'] .wz-an-yours-top{ display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:4px 12px; margin-bottom:8px; }
+[data-theme='machina'] .wz-an-yours-top b{ font-size:11px; letter-spacing:.12em; text-transform:uppercase; }
+[data-theme='machina'] .wz-an-yours-top span{ font-size:11px; color:var(--text-low); }
+[data-theme='machina'] .wz-an-yours-row{ display:flex; gap:8px; }
+[data-theme='machina'] .wz-an-field{ flex:1 1 auto; min-width:0; box-sizing:border-box; height:30px; padding:0 10px; background:var(--desk-ground); border:1px solid var(--ink-border-strong); color:var(--text-hi); font-family:var(--font-ui); font-size:12.5px; }
+[data-theme='machina'] .wz-an-field:focus{ outline:none; border-color:var(--brass); }
+[data-theme='machina'] .wz-an-solid{ flex:none; height:30px; padding:0 14px; background:var(--text-hi); color:var(--desk-ground); border:1px solid var(--text-hi); font-size:12.5px; font-weight:600; }
+[data-theme='machina'] .wz-an-solid:disabled{ opacity:.35; }
+
+[data-theme='machina'] .wz-an-go{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+[data-theme='machina'] .wz-an-go .wz-an-over{ margin:0; }
+[data-theme='machina'] .wz-an-go button{ max-width:220px; height:28px; padding:0 12px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; background:none; border:1px solid var(--ink-border-strong); color:var(--text-hi); font-size:12px; }
+[data-theme='machina'] .wz-an-foot{ flex:none; display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 24px; padding:12px 0; border-top:1px solid var(--ink-border-strong); }
+[data-theme='machina'] .wz-an-prev{ width:30px; height:30px; padding:0; background:none; border:1px solid transparent; color:var(--text-mid); font-size:15px; }
+[data-theme='machina'] .wz-an-next{ margin-left:auto; }
+
+/* the Plan row she was sent to */
+[data-theme='machina'] [data-plan-row][data-an-found]{ outline:1px solid var(--brass); outline-offset:1px; }

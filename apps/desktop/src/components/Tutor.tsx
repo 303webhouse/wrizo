@@ -44,6 +44,9 @@ import { RecentlySaved } from './tutor/RecentlySaved';
 import { clearTalk, exchangeIds, exchangeText, holdTalk, isKept, routeMessage, setVisitCursor, subscribeTalk, talkVersion, threadOf, visitCursor } from '../store/tutorTalk';
 import type { TutorMessage } from '../types';
 import { FeedbackLenses, WorkshopCounts } from '../reorg/backMenu/LensPanel';
+import { AnalyzeProject, useAnalyzeKept } from '../reorg/backMenu/AnalyzeProject';
+import { docOfPage } from '../reorg/backMenu/planPart';
+import { PLANS_GATE } from '../store/plansGate';
 import { SplitHost } from '../reorg/split/SplitHost';
 import { chromeK } from '../reorg/chromeScale';
 import { SprintFeedback } from '../reorg/backMenu/SprintFeedback';
@@ -212,7 +215,10 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
   const exportTab = back && publishing && !foldExport;
   // with No AI on, the tab stays only where Before you publish is folded into it (Arbor and Flux); anywhere else it is gone and the drawer rests on Sources
   const hasKept = (getJournalEntry(entry.id)?.tutor?.messages ?? entry.tutor?.messages ?? []).some(isKept);   // kept feedback stays readable and deletable with No AI on
-  const noTutorTab = noAiHere && !hasKept && !(back && foldExport && publishing) && !inWorkshop;   // in Workshop the tab holds the counts, which use no AI
+  // ANALYZE MY PROJECT (build step 5; behind ?plans=1, Machina, a Project's document): it calls no AI, so the tab stays for it with No AI on
+  const analyzeHere = PLANS_GATE && tutorTheme === 'machina' && lensFrame && !!docOfPage(entry.id);
+  const [analyzeKept, keepAnalyze] = useAnalyzeKept(entry.id);
+  const noTutorTab = noAiHere && !hasKept && !(back && foldExport && publishing) && !inWorkshop && !analyzeHere;   // in Workshop the tab holds the counts, which use no AI
   const rightTab: RightTab | 'plan' | 'export' = promptsOnly ? 'tutor' : exportOn && exportTab ? 'export' : planOn ? 'plan' : noTutorTab && tabState === 'tutor' ? 'links' : tabState;
   // MOBILE-B (Send to Desk): a quiet dot on the Assets tab while a Board of this Doc holds a note from the phone she has not looked at yet; looking is device memory (store/phoneMark.ts)
   const phoneMark = usePhoneMark(entry.id, open && rightTab === 'links');
@@ -791,6 +797,15 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
     setComposerText(text);
     setStageTick((n) => n + 1);
   };
+  // Analyze My Project's "Ask": HER question, laid in the composer unsent, exactly as if she had typed it there (no lens is armed and no selection rides with it)
+  const stageOwn = (text: string) => {
+    armedFormalRef.current = null;
+    setArmedSelection(null);
+    setSelectionTruncated(false);
+    setSelectionSentWords(0);
+    setComposerText(text);
+    setStageTick((n) => n + 1);
+  };
   const pressAsk = (ask: typeof DRAFT_ASKS[number]) => {
     if (!drafting) return;
     armedFormalRef.current = ask.id;
@@ -970,6 +985,11 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
     label: t('drawerRightTabsLabel'),
   };
 
+  const analyzeCard = analyzeHere ? (
+    <AnalyzeProject t={t} entryId={entry.id} noAi={noAi} late={mode === 'revise' || publishing} modeName={t(inWorkshop ? 'modeWorkshop' : 'modeDraft')} menuOpen={open}
+      kept={analyzeKept} onKeep={keepAnalyze} onAsk={stageOwn} onShowPlan={() => setRightTab('plan')} />
+  ) : null;
+
   return (
     <>
       {/* THE REORG'S SPLIT SCREEN (behind ?reorg=1; a prose page, and a screenplay since batch 3 item 18): an asset opened beside the page from the Assets tab; renders nothing until one is */}
@@ -1019,6 +1039,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
               <TutorAgree asked={agreeAsked && consultantOn} />
               {consultantOn && <MadeByAi />}
             </>) : noAiHere ? (<>
+              {analyzeCard}
               {inWorkshop && open && <WorkshopCounts t={t} entryId={entry.id} blank={!pageText.trim()} head />}
               <div className="wz-tutor-kept-log" data-kept-log="">
                 {keptMessages.filter(isKept).map((m) => (
@@ -1045,6 +1066,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
                 `.wz-tutor-convo-log` for the full before/after) — it grows
                 with its content now, the panel's single `overflow-y:auto`
                 is the only scrollbar in this whole subtree. */}
+            {analyzeCard}
             {lensFrame && <FeedbackLenses t={t} stage={lensStage} onPress={pressLens} />}
             {inWorkshop && open && <WorkshopCounts t={t} entryId={entry.id} blank={!pageText.trim()} head={false} />}
             <div className="wz-tutor-convo">
