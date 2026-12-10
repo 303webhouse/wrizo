@@ -147,7 +147,10 @@ function notice(text) {
     asksFirst: /asks you once/.test(said) && /Nothing is noted unless you say yes/.test(said),
     what: /which door it was and the day/.test(said) && /side rail/.test(said) && /something new/.test(said),
     never: /never keep your words, a title, the name of anything you make, or anything about your device in this record/.test(said),
-    stop: said.includes('"Share which doors I open"') && /Turning it off deletes what we have, at once/.test(said),
+    // PARKED (Dec 10: the nightly copies are named, so "what we have, at once" says more than is so), the old line verbatim:
+    //   stop: said.includes('"Share which doors I open"') && /Turning it off deletes what we have, at once/.test(said),
+    // SUCCESSOR:
+    stop: said.includes('"Share which doors I open"') && /Turning it off deletes it from our database at once\. The nightly copies drop it within 30 days\./.test(said),
     end: /When the Alpha ends, all of it is deleted/.test(said) && said.includes('"Download everything"') && /removed when your account is removed/.test(said),
     exception: /no analytics except the Alpha record described below/.test(all) && !/no analytics, and/.test(all),
     // PARKED (Dec 4: the notice changed again when Nick ruled DeepSeek named), the old line verbatim:
@@ -156,7 +159,10 @@ function notice(text) {
     // PARKED (Dec 6: the notice gained the sentence about words written before signing in), the Dec 4 line verbatim:
     //   dated: T.PRIVACY.updated === 'Last changed: December 4, 2026',
     // SUCCESSOR:
-    dated: T.PRIVACY.updated === 'Last changed: December 6, 2026',
+    // PARKED (Dec 10: the nightly copies; the date moves again to the day the notice goes up), the Dec 6 line verbatim:
+    //   dated: T.PRIVACY.updated === 'Last changed: December 6, 2026',
+    // SUCCESSOR:
+    dated: T.PRIVACY.updated === 'Last changed: December 10, 2026',
   };
   return { pass: Object.values(w).every(Boolean), detail: J(w) };
 }

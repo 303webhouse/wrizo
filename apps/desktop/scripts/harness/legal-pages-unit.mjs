@@ -58,6 +58,9 @@ const NAMES = {
   L14: 'L14 the notice says a file nothing of hers points to is removed after about a week, and the sweep does just that',
   L15: 'L15 the notice says a photo added on a phone is redrawn whatever its kind, and the phone does just that',
   L18: 'L18 the notice says words written before signing in stay on the device in no account, and wait for their writer if another signs in; the code does just that',
+  // TRUST (Fable, Dec 10, 7:31 am): the nightly copies. The 30 days is the bucket's own rule, set by hand, so only the notice and the fact are held together; the locking is held to the job (ops/nightly-copy/copy.sh).
+  // ML18: a job that uploads the copy unlocked. ML19: a delete paragraph that does not say the copies still hold her.
+  L19: 'L19 the notice names the nightly copies, Cloudflare and the days they are kept, at deleting too, and the job locks a copy before it uploads it',
 };
 // TRUST (Nick ruled A, Dec 4, 12:10 am): the four sentences that name the maker, as ruled. The first is read around the page-length number, which is tied to the code.
 const MAKER_WORDS = [
@@ -128,7 +131,10 @@ const STROKE_LOOK = ['eraser', 'tip', 'nib', 'ink', 'size', 'hex', 'alpha', 'pre
 const boardSrc = srcD('types/board.ts') || '';
 const fieldsOf = (src, name) => { const m = new RegExp(`export interface ${name} \\{([\\s\\S]*?)\\n\\}`).exec(src); return m ? [...m[1].replace(/\/\/[^\n]*/g, '').matchAll(/^\s*(\w+)\??:/gm)].map((x) => x[1]) : []; };
 
-function suite(factsSrc, textSrc, typesSrc = boardSrc, schemaSrc = migrateSrc, logoutSrc = authSrc, listSrc = tablesSrc, coreSrc = filesCoreSrc, daysSrc = filesServerSrc, photoSrc = phonePhotoSrc) {
+const copyJobSrc = srcR('ops/nightly-copy/copy.sh') || '';
+const COPY_LOCK = '| age -r "$public_key" -o "$work/$name"';
+
+function suite(factsSrc, textSrc, typesSrc = boardSrc, schemaSrc = migrateSrc, logoutSrc = authSrc, listSrc = tablesSrc, coreSrc = filesCoreSrc, daysSrc = filesServerSrc, photoSrc = phonePhotoSrc, jobSrc = copyJobSrc) {
   const R = {};
   const run = (k, fn) => { try { R[k] = fn(); } catch (e) { R[k] = { pass: false, detail: 'THREW ' + String(e.message).slice(0, 160) }; } };
   const F = load(factsSrc);
@@ -261,6 +267,21 @@ function suite(factsSrc, textSrc, typesSrc = boardSrc, schemaSrc = migrateSrc, l
     };
     return { pass: said && Object.values(code).every(Boolean), detail: J({ said, ...code }) };
   });
+  run('L19', () => {
+    const days = F.LEGAL_FACTS.copyDays;
+    const who = T.PRIVACY.sections.find((x) => x.heading === 'Who else gets to see it')?.body.join('\n') ?? '';
+    const del = joined(T.PRIVACY).split('\n').find((p) => p.startsWith('Delete your account.')) ?? '';
+    const alpha = T.PRIVACY.sections.find((x) => x.heading === 'The Alpha record')?.body.join('\n') ?? '';
+    const said = {
+      days: days === 30,
+      named: who.includes('Nightly copies.') && who.includes('scrambled before it leaves Railway') && who.includes('Cloudflare') && who.includes(`kept for ${days} days`),
+      deleted: who.includes(`stays in those copies until they are ${days} days old`) && del.includes(`The nightly copies hold it for up to ${days} days more.`),
+      record: alpha.includes(`The nightly copies drop it within ${days} days.`),
+    };
+    const lock = jobSrc.indexOf(COPY_LOCK); const send = jobSrc.indexOf('aws s3 cp "$work/$name"');
+    const job = { locksFirst: lock > 0 && send > lock, noKeyNoCopy: jobSrc.includes("'') stop \"BACKUP_PUBLIC_KEY is not set") };
+    return { pass: Object.values(said).every(Boolean) && Object.values(job).every(Boolean), detail: J({ ...said, ...job }) };
+  });
   return R;
 }
 
@@ -357,6 +378,9 @@ if (!factsSrc || !textSrc || !contactSrc) {
   await mut('ML12 (mutant) a notice that leaves out the lettered words: L9 turns red (LANDED)', 'text', 'the words you letter on them, ', '', 'L9');
   const asIs = 'export async function redrawPhoto(file) { return { blob: file }; }';
   ok('ML13 (mutant) a phone photo handed over as it is: L15 turns red (LANDED)', suite(factsSrc, textSrc, boardSrc, migrateSrc, authSrc, tablesSrc, filesCoreSrc, filesServerSrc, asIs).L15.detail.includes('"redrawn":false'), J({ turnedRed: 'L15' }));
+  const bare = copyJobSrc.replace(COPY_LOCK, '> "$work/$name"');
+  ok('ML18 (mutant) a job that uploads the copy unlocked: L19 turns red (LANDED)', bare !== copyJobSrc && suite(factsSrc, textSrc, boardSrc, migrateSrc, authSrc, tablesSrc, filesCoreSrc, filesServerSrc, phonePhotoSrc, bare).L19.pass === false, J({ turnedRed: 'L19' }));
+  await mut('ML19 (mutant) a delete paragraph silent about the copies: L19 turns red (LANDED)', 'text', ' The nightly copies hold it for up to ${F.copyDays} days more.', '', 'L19');
   await mut('ML14 (mutant) a notice that says the maker does not train: L16 turns red (LANDED)', 'text', 'do not say whether it trains its models on what we send', 'say it does not train its models on what we send', 'L16');
   await mut('ML15 (mutant) a number of days for the maker: L16 turns red (LANDED)', 'text', 'or how long it keeps it.', 'and that it deletes it within 30 days.', 'L16');
   await mut('ML16 (mutant) the maker named without its country: L16 turns red (LANDED)', 'text', 'it goes to DeepSeek, a company in China, which writes the reply.', 'it goes to DeepSeek, which writes the reply.', 'L16');
