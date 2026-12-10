@@ -2,6 +2,8 @@
 //
 //   O1  switch off: "#od" brings no list, and Tab moves the focus as it does today
 //   P1  "#" offers her tags, most used first, each with its count; no "New tag" row; the hint line
+//   A1  ↓ and ↑ move the lit row, round and back, and her caret stays where it was (Fable, Dec 9, 6:00 pm)
+//   A2  Tab picks the lit one; Enter closes the list and starts a new line
 //   P2  letters narrow the list, and "New tag #…" stands while no tag is exactly that
 //   P3  Tab picks: her words take the tag, the list closes, she is still typing in the Card
 //   P4  one Ctrl+Z gives back what she had typed
@@ -88,6 +90,11 @@ try {
     const p1 = await list();
     ok('P1 "#" offers her tags, most used first, each with its count; no "New tag"; the hint',
       !!p1 && J(p1.rows) === J([['odren', '2'], ['ch3', '1'], ['oak', '1']]) && p1.fresh === null && p1.hint === 'Tab picks · Space keeps typing', p1);
+    const lit = () => ev("(() => { const r = document.querySelector('.wz-tag-picker [aria-selected=\"true\"]'); return r ? (r.dataset.tagOffer ?? 'new') : null; })()");
+    const walked = [await lit()];
+    for (const k of ['ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowUp']) { await press(k); walked.push(await lit()); }
+    const a1 = { walked, list: !!(await list()), words: await shown() };
+    ok('A1 ↓ and ↑ move the lit row, round and back; her words stay', J(walked) === J(['odren', 'ch3', 'oak', 'odren', 'oak']) && a1.list && a1.words === 'a note #', a1);
     await type('o');
     const p2a = await list();
     await type('d');
@@ -141,6 +148,19 @@ try {
     await sleep(500);
     const p9 = { at, list: await list(), where: await where(), words: await shown() };
     ok('P9 a press on a row picks it', !!at && p9.list === null && p9.where.popup && p9.words.endsWith(' a#b #ch3'), p9);
+    await type(' #');
+    await press('ArrowDown');
+    const chosen = await lit();
+    await press('Tab');
+    const picked = await shown();
+    await type(' #o');
+    const open2 = !!(await list());
+    await press('Enter');
+    const closed = (await list()) === null;
+    await type('k');
+    const a2 = { chosen, picked, open2, closed, words: await shown() };
+    ok('A2 Tab picks the lit one; Enter closes the list and starts a new line', !!chosen && chosen !== 'new' && picked.toLowerCase().endsWith(` #${chosen}`) && open2 && closed && a2.words.endsWith(' #o
+k'), a2);
     await closeCard();
 
     await ev("window.wrizoTheme.set('plateau'); null");
