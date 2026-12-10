@@ -64,7 +64,8 @@ export function TagList({ s, focusField }: { s: SearchState; focusField: () => v
                       onFocus={(e) => e.currentTarget.select()}
                       onChange={(e) => setRenaming({ key: tag.key, value: e.target.value, bad: false })}
                       onKeyDown={(e) => {
-                        if (e.key === 'Enter') { e.preventDefault(); rename(tag); }
+                        // the key stops here: the box is gone by the time the drawer asks where it came from, and the drawer would take it for her writing and close
+                        if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); rename(tag); }
                         else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); done(); }
                       }} />
                   ) : (
