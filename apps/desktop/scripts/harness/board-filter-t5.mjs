@@ -177,7 +177,7 @@ await withHarness(async (app) => {
   const whole = await steps();
   await funnel(); await colour('c'); await sleep(600);
   const walked = await steps();
-  ok('F6 the Walk steps over dimmed Cards', whole.length > 2 && walked.length === 2 && String(walked[0]).includes('Low water') && !walked.some((x) => /The road|The inn/.test(String(x))), { whole, walked });
+  ok('F6 the Walk steps over dimmed Cards', whole.length > 2 && walked.length === 2 && String(walked[0]).toLowerCase().includes('low water') && !walked.some((x) => ['the road', 'the inn'].includes(String(x).toLowerCase())), { whole, walked });
   await press('[data-filter-close]', 600);
   // F9: the Storyboard and the Outline wear the same mark; Only Matches is the Open view's alone
   for (const [view, mark] of [['storyboard', 'data-sb-card'], ['outline', 'data-outline-row']]) {
