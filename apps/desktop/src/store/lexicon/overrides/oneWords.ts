@@ -188,6 +188,13 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   reorgSearchPart: 'Section {n}',
   reorgSearchDocHead: 'Page · {name}',
   reorgSearchBoardHead: 'Board · {name}',
+  // one tag's Cards as a view (TUTOR-B, T4)
+  reorgViewCount: '{n} Cards from {m} Boards',
+  reorgViewCountOneBoard: '{n} Cards from 1 Board',
+  reorgViewCountOne: '1 Card from 1 Board',
+  reorgViewGroupBy: 'Group by Board',
+  reorgViewPlace: 'Place on a Page',
+  reorgViewNoPlan: 'No Plan yet. A Page gets one from its Plan tab.',
   reorgSearchMore: '+ {n} more in this Page',
   reorgReplaceInDoc: 'in this Page',
   reorgReplaceAll: 'Replace all {n} in this Page',

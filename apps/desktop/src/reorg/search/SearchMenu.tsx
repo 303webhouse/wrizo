@@ -8,7 +8,10 @@ import { routeForEntry } from '../../store/routeForEntry';
 import { useProjectName } from '../ReorgRail';
 import { partsOfDoc } from '../partsSeam';
 import { REACHES, runSearch, snippet, type Hit, type HitGroup, type Reach } from './searchFind';
-import { closeSearch, doReplace, doUndoReplace, openMore, setReplaceWith, setSearchCur, setSearchQ, setSearchReach, toggleReplace, useSearch } from './searchStore';
+import { closeSearch, doReplace, doUndoReplace, openMore, setReplaceWith, setSearchCur, setSearchQ, setSearchReach, setTagQ, showTags, toggleReplace, useSearch } from './searchStore';
+import { TagList } from './TagList';
+import { NOTES_GATE } from '../../store/notesGate';
+import { useTheme } from '../../store/theme';
 import { useSearchMarks } from './searchMarks';
 
 // THE SEARCH MENU (the reorg's search, reorg/search/searchFind.ts for what it finds): it takes the whole Back menu's place, the tab row gone (the
@@ -32,6 +35,11 @@ export function SearchMenu({ entry, open, backWord }: { entry: JournalEntry; ope
   const nameOf = useProjectName();
   const navigate = useNavigate();
   const s = useSearch();
+  // the Tags tab (T3): with ?notes=1, in Machina; elsewhere the search is as it was
+  const theme = useTheme();
+  const tagsHere = NOTES_GATE && theme === 'machina';
+  const onTags = tagsHere && s.tags;
+  const finding = onTags ? '' : s.q;
   const field = useRef<HTMLInputElement>(null);
   const withField = useRef<HTMLInputElement>(null);
   // R4 (POLISH's audit, Nov 22; Fable: after a replace the focus STAYS IN THE REPLACE FIELD): the button she pressed turns disabled once no finds are left, a row's Replace goes with its hit, and the page that took the new words
@@ -44,7 +52,7 @@ export function SearchMenu({ entry, open, backWord }: { entry: JournalEntry; ope
   const [stored, setStored] = useState(0);
   useEffect(() => subscribe(() => setStored((v) => v + 1)), []);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const found = useMemo(() => runSearch(entry, s.q, s.reach), [entry, s.q, s.reach, stored]);
+  const found = useMemo(() => runSearch(entry, finding, s.reach), [entry, finding, s.reach, stored]);
   const all = useMemo(() => found.groups.flatMap((g) => g.rows), [found]);
   const cur: Hit | null = (s.cur ? all.find((h) => h.key === s.cur) ?? found.here.find((h) => h.key === s.cur) : null)
     ?? found.here.find((h) => h.entryId === entry.id) ?? null;
@@ -100,8 +108,8 @@ export function SearchMenu({ entry, open, backWord }: { entry: JournalEntry; ope
       </div>
       <label className="reorg-search-field">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
-        <input ref={field} type="text" data-search-q autoComplete="off" aria-label={t('reorgSearch')} placeholder={t('reorgSearch')} value={s.q}
-          onChange={(e) => setSearchQ(e.target.value)}
+        <input ref={field} type="text" data-search-q autoComplete="off" aria-label={t(onTags ? 'reorgTagsFilter' : 'reorgSearch')} placeholder={t(onTags ? 'reorgTagsFilter' : 'reorgSearch')} value={onTags ? s.tagQ : s.q}
+          onChange={(e) => (onTags ? setTagQ : setSearchQ)(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === 'Enter') { e.preventDefault(); step(e.shiftKey ? -1 : 1); }
             else if (e.key === 'Escape') { e.preventDefault(); closeSearch(); }
@@ -110,11 +118,13 @@ export function SearchMenu({ entry, open, backWord }: { entry: JournalEntry; ope
       </label>
       <div className="reorg-search-scopes" role="group" aria-label={t('reorgSearchReachLabel')}>
         {REACHES.map((r) => (
-          <button key={r} type="button" data-search-reach={r} aria-pressed={found.reach === r} disabled={r === 'project' && found.project == null}
+          <button key={r} type="button" data-search-reach={r} aria-pressed={!onTags && found.reach === r} disabled={r === 'project' && found.project == null}
             title={r === 'project' && found.project == null ? t('reorgSearchNoProject') : undefined} onClick={() => setSearchReach(r)}>{t(REACH_WORD[r])}</button>
         ))}
+        {tagsHere && <button type="button" data-search-tags aria-pressed={onTags} onClick={() => { showTags(); field.current?.focus({ preventScroll: true }); }}>{t('reorgSearchTags')}</button>}
       </div>
-      {(found.here.length > 0 || s.canUndo || !!s.said) && (
+      {onTags && <TagList s={s} fromId={entry.id} focusField={() => field.current?.focus({ preventScroll: true })} />}
+      {!onTags && (found.here.length > 0 || s.canUndo || !!s.said) && (
         <div className="reorg-replace">
           <button type="button" className="reorg-replace-line" data-replace-toggle aria-expanded={s.replaceOpen} onClick={() => toggleReplace()}>
             {`${t('reorgReplaceLine')} \u00b7 ${t('reorgReplaceInDoc')}`}
@@ -136,7 +146,7 @@ export function SearchMenu({ entry, open, backWord }: { entry: JournalEntry; ope
           {s.said && <div className="reorg-replace-said" data-replace-said role="status">{fill(t(s.said.key), s.said.vals)}</div>}
         </div>
       )}
-      <div className="reorg-search-body">
+      {!onTags && <div className="reorg-search-body">
         {quiet != null && <div className="reorg-search-quiet" data-search-line>{quiet}</div>}
         {found.groups.map((g) => {
           const { rows, more } = rowsOf(g);
@@ -165,7 +175,7 @@ export function SearchMenu({ entry, open, backWord }: { entry: JournalEntry; ope
         {found.q && widen && (
           <button type="button" className="reorg-search-widen" data-search-widen onClick={() => setSearchReach(widen)}>{fill(t('reorgSearchWiden'), { reach: t(REACH_WORD[widen]) })}</button>
         )}
-      </div>
+      </div>}
     </section>
   );
 }
