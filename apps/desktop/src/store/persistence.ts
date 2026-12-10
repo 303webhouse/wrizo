@@ -10,7 +10,7 @@ export { saveScriptDoc, appendTutorMessage, advanceTutorCursor, createScriptPage
 export { fileToNewBinder, appendToChapter, attachToPlanBeat, importDraft } from './persistence/imports';
 export { overlayDirty, flushForReload, accountHasWork, isAutoSet, hasAnyDrawerRow } from './persistence/reload';
 export { storedCardsMark, getJournalEntries, getDeletedEntries, inJournalView, getJournalPages, belongsOnShelf, getShelfEntries, getNotebookPages, getDrawerFiledPages, createLoosePage, createLooseHomePage, patchJournalEntry, setNotebookPosition, getBinderPages, type PageHomeResult, setPageHome, unpinPageFromBoard, getAllUserBoards, setUnbornEntry, getUnbornEntry, isUnborn, getJournalEntry, softDeleteEntry } from './persistence/entries';
-export { isPairedPlanBoard, getPairedPageId, getPlanBoardId, getOrCreatePlanBoard, pairBoardWithPage, unpairPlanBoard } from './persistence/planPairing';
+export { isPairedPlanBoard, getPairedPageId, getFirstPlanPageId, getPagePlanIds, getPlanBoardId, getOrCreatePlanBoard, pairBoardWithPage, unpairPlanBoard } from './persistence/planPairing';
 export { getJournalEntryIncludingDeleted, restoreEntry } from './persistence/restore';
 export { type SystemBoardKind, getSystemKind, getOrCreateSystemBoard, reconcileSystemBoard } from './persistence/systemBoards';
 export { getDrawers, getDrawer, saveDrawer, createDrawer, renameDrawer, softDeleteDrawer, setProjectDrawer } from './persistence/drawers';

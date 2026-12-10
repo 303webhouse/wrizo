@@ -3,6 +3,8 @@ import type { JournalEntry } from '../../types';
 import { useDeskLexicon } from '../../store/deskLexicon';
 import { firstLine } from '../../store/entryText';
 import { unbornHref } from '../../store/unbornPage';
+import { useBoardKinds } from '../boardKinds/useBoardKinds';
+import { askNewBoard } from '../boardKinds/newBoardAsk';
 import { listOf, newTargetOf, type RailDoc } from '../railData';
 import { useOpenList } from '../railMemory';
 import { useProjectName } from '../ReorgRail';
@@ -31,10 +33,12 @@ export function ProjectListHead() {
 export function ProjectListPanel({ subject, navigate, travelFromCascade }: CascadeContext) {
   const { t } = useDeskLexicon();
   const id = useOpenList();
+  const kinds = useBoardKinds();
   if (!id) return null;
   const list = listOf(id);
   const here = subject.entry.id;
   const fresh = (kind: 'doc' | 'board') => {
+    if (kind === 'board' && kinds) { askNewBoard({ where: () => newTargetOf(id, t('reorgUntitled')) }); return; }
     const target = newTargetOf(id, t('reorgUntitled'));
     if (!target) return;
     navigate(unbornHref(kind === 'board' ? { kind: 'board', ...target } : target));
