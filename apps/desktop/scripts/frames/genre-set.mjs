@@ -1,9 +1,10 @@
 // A GENRE SET'S TAG (step 4 S4; answers presets-dec9-B7-genre-tag-per-plan.png). Machina behind ?plans=1; the tone picks the room (dark = night, light = day).
 //   genre-tag    her two rows and the four "Mystery" rows, the tag above them, the eye's name out under the pointer
 //   genre-away   the same with the set hidden
+//   genre-removed after "Remove Set": her two rows, and "Mystery removed." with its Undo
 //   genre-list   the Presets list with "Genre Sets" at its foot
 //   gh workflow run frames.yml -R 303webhouse/wrizo --ref ci/actions-harness -f ref=<sha> -f themes=machina -f widths=1366 -f tones=dark,light \
-//      -f screens_file=apps/desktop/scripts/frames/genre-set.mjs -f screens=genre-tag,genre-away,genre-list
+//      -f screens_file=apps/desktop/scripts/frames/genre-set.mjs -f screens=genre-tag,genre-away,genre-removed,genre-list
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const q = (s) => JSON.stringify(s);
 const HEIGHT = { 1366: 768, 1920: 1080 };
@@ -37,6 +38,12 @@ export default {
     if (at) { await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: at.x, y: at.y }); await sleep(500); }
   },
   'genre-away': async (app, ctx) => { await plan(app, ctx); await click(app, '[data-plan-set-eye]', 800); },
+  'genre-removed': async (app, ctx) => {
+    await plan(app, ctx);
+    await click(app, '[data-plan-set-x]', 1200);
+    await app.evalJs("document.querySelector('[data-back-plan] [data-graft-undo]')?.scrollIntoView({ block: 'nearest' }); null");
+    await sleep(400);
+  },
   'genre-list': async (app, ctx) => {
     await plan(app, ctx, { load: false });
     await app.evalJs("document.querySelector('[data-plan-preset=\"mystery\"]')?.scrollIntoView({ block: 'center' }); null");
