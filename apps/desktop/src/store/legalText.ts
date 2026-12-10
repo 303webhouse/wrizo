@@ -9,7 +9,7 @@ export interface LegalDoc { title: string; updated: string; intro: string[]; sec
 
 const UPDATED = 'Last changed: December 2, 2026';
 // TRUST Q5 changed the notice and not the Terms, so each carries its own date
-const PRIVACY_UPDATED = 'Last changed: December 6, 2026';   // (Dec 4 before the sentence about words written before signing in)
+const PRIVACY_UPDATED = 'Last changed: December 10, 2026';   // (Dec 6 before the nightly copies; MOVE THIS to the day these words go up)
 
 // TRUST (Fable, Dec 4, 4:36 am): this line points at the address at the foot, so it is shown only when there is one (shownLines; legal-pages-unit L17)
 const ASK_US = 'Ask us. For anything else, write to us at the address below.';
@@ -59,13 +59,16 @@ export const PRIVACY: LegalDoc = {
       body: [
         'If you are one of the invited writers, Wrizo asks you once whether it may note which doors you open. Nothing is noted unless you say yes.',
         'A door is one of the buttons for making something new, or one of the places on the side rail. Each time you open one, we keep which door it was and the day. We never keep your words, a title, the name of anything you make, or anything about your device in this record.',
-        'You can turn it on or off in Settings, with "Share which doors I open". Turning it off deletes what we have, at once. When the Alpha ends, all of it is deleted. It is part of "Download everything", and it is removed when your account is removed.',
+        `You can turn it on or off in Settings, with "Share which doors I open". Turning it off deletes it from our database at once. The nightly copies drop it within ${F.copyDays} days. When the Alpha ends, all of it is deleted. It is part of "Download everything", and it is removed when your account is removed.`,
       ],
     },
     {
       heading: 'Who else gets to see it',
       body: [
         'Our hosting. Wrizo runs on Railway, and your account is kept in a database there.',
+        // THE NIGHTLY COPIES (ops/nightly-copy; legal-pages-unit L19). NOT TRUE until Nick has done the hand steps: the job locking with his key, the 30-day rule, the older copies gone.
+        `Nightly copies. Every night a copy of the database is made, scrambled before it leaves Railway, and kept for ${F.copyDays} days by a second company, Cloudflare. Then it is deleted.`,
+        `What you delete, or we delete for you, your account included, stays in those copies until they are ${F.copyDays} days old. We open a copy only to bring Wrizo back if something goes wrong, or to test that we can.`,
         'Email. When you ask to reset your password, we give your email address to Resend, the company that sends the email. Nothing else goes to them.',
         // EVERY DOOR TO THE AI, and exactly what each sends (Fable, Dec 2, 4:39 pm). scripts/harness/tutor-notice-unit.mjs reads the code and fails when it sends or keeps something not named here.
         `The Tutor. When you send the Tutor a message, it goes to DeepSeek, a company in China, which writes the reply. With it go the conversation so far and the writing on that page that the Tutor has not read yet. The first time, that is the whole page, up to about ${F.tutorFirstReadChars.toLocaleString('en-US')} characters. Your saved story facts for that Project and any notes you let the Tutor keep go too. If you point at a passage, that goes as well.`,
@@ -87,7 +90,7 @@ export const PRIVACY: LegalDoc = {
       heading: 'What you can do',
       body: [
         'Take it with you. In Settings, press "Download everything". You get your writing, the pictures and files you added, and a copy of your account. A very large download comes in parts.',
-        `Delete your account. In Settings, press "Delete my account". You are signed out everywhere at once, and your account disappears from every screen. We keep it for ${F.graceDays} days in case you change your mind. Then it is removed from our database for good. During those ${F.graceDays} days your email address cannot be used for a new account.`,
+        `Delete your account. In Settings, press "Delete my account". You are signed out everywhere at once, and your account disappears from every screen. We keep it for ${F.graceDays} days in case you change your mind. Then it is removed from our database for good. The nightly copies hold it for up to ${F.copyDays} days more. During those ${F.graceDays} days your email address cannot be used for a new account.`,
         `Reset your password. Press "Forgot your password?" on the sign-in screen. We email you a link that works once and lasts an hour.`,
         ASK_US,
       ],
