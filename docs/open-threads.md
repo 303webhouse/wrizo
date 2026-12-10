@@ -5079,3 +5079,12 @@ Evidence: `docs/evidence/box-logs/arbor-turn4-82f4bed2/` (the turn log with the 
 **On the box:** `splash` PASS (90 checks) on `075986039`; the red file alone, 07:29:56 to 07:33:06 UTC.
 **Open:** L67 (`train-l67-1` `353853928`: FIX's step 4 and TRUST's tags T1), pair 48480380698, deploys after L66's typing set. L68 after it.
 **Not tried:** by Nick on the live site. Evidence: `docs/evidence/box-logs/deploy-train-l66-075986039/`, `docs/evidence/l66-pair/`, `docs/evidence/l66-2-pair/`, `docs/evidence/box-turn-l66-2-red/`.
+
+## (390) TRAIN L67 IS LIVE: `git 353853928 (train-l67-1) · railway 434c225c-1f6e-404b-bb9c-fd502cd0e526`, bundle `index-CvoZWY7u`, smoke PASS 6/6, served files identical to the tested build — 2026-12-10T08:33Z / Dec 10, 1:33 am MT (chat 1)
+
+**Healthz + bundle + smoke for Fable:** healthz 200; live bundle `index-CvoZWY7u`; 474 served files against the build, 0 differ; `smoke-login.mjs` PASS 6/6. Boot log: `[migrate] done: nothing new`, then the server listens (no server file in the diff). Roll-back: L66 `075986039` / `18c881cf-10c0-404c-93b5-60fae807b629`.
+**What is in it:** FIX's step 4 `9d624cec8` (kinds of Board, several Plans, the series Plan; behind `?plans=1`, Machina) · TRUST's T1 `0d5fd61f7` (tags on a Card's face; behind `?notes=1`, Machina). With both switches off the app is meant to be as L66 left it. One clash in the cut, the two stylesheet imports (43, then 44).
+**The tests:** pair 48480380698 on `353853928`, 10 shards: default 847/847, parked 847/847, no red. Browserless 48480383836 green. Local gates: `c13-standing` 11/11, tsc both, builds. FIX ran the phone's standing files in MOBILE-B's place (14 files, both legs, 48473656504, on `2fb779d6f`).
+**On the box:** no box file for this train (no front-door file).
+**Open:** L68 (not with FIX's S3 `22c15e20a` until its Undo has the delete guard's leave: Fable, Dec 10, 12:57 am). A Card with bold or italic shows its stored backslash on the Board, on live (TRUST's mend `0f7d8e091` is for L68). How long unclaimed signed-out words stay is not ruled. Two devices changing one Board can lose a Card in the sync merge. `CONTACT_EMAIL` is not set in Railway (Nick types it).
+**Not tried:** by Nick on the live site. Evidence: `docs/evidence/box-logs/deploy-train-l67-353853928/`, `docs/evidence/l67-pair/`.
