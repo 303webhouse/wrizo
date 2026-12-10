@@ -949,7 +949,7 @@ export type DeskTermId =
   | 'guideProjWhyJobSearch' | 'guideProjWorkProject' | 'guideProjWhyWorkProject' | 'guideProjProductLaunch'
   | 'guideProjWhyProductLaunch'
   // SESSION TO STORY (build step 3, slice S3; behind ?plans=1)
-  | 'reorgStoryOpen' | 'reorgStoryTitle' | 'reorgStoryLine' | 'reorgStoryNote' | 'reorgStoryMake' | 'reorgStoryChapter' | 'reorgStoryBoardName'
+  | 'reorgKindNoteSessionNotesDoes' | 'reorgStoryOpen' | 'reorgStoryTitle' | 'reorgStoryLine' | 'reorgStoryNote' | 'reorgStoryMake' | 'reorgStoryChapter' | 'reorgStoryBoardName'
   | 'reorgStoryFrom' | 'reorgStoryMade' | 'reorgStoryQ1' | 'reorgStoryQ2' | 'reorgStoryQ3' | 'reorgStoryQ4'
   | 'reorgStoryQ5' | 'reorgStoryH1' | 'reorgStoryH2' | 'reorgStoryH3' | 'reorgStoryH5'
   // THE PROJECT ROOM (build step 3, slice T3; behind ?plans=1)
