@@ -206,6 +206,7 @@ export type DeskTermId =
   | 'myPresetSave' | 'myPresetSaveBtn' | 'myPresetName' | 'myPresetKind' | 'myPresetKindPage' | 'myPresetWillMake' | 'myPresetKept' | 'myPresetLeft' | 'myPresetKeptSections' | 'myPresetSectionOne' | 'myPresetSections' | 'myPresetSpan' | 'myPresetKeptColours' | 'myPresetKeptSetup' | 'myPresetPaper' | 'myPresetKeptRows' | 'myPresetRowOne' | 'myPresetRows' | 'myPresetKeptAsks' | 'myPresetKeptAsksSub' | 'myPresetLeftWords' | 'myPresetStayOne' | 'myPresetStay' | 'myPresetLeftSources' | 'myPresetLeftFeedback' | 'myPresetUnnamed' | 'myPresetFoot' | 'myPresetFull' | 'myPresetSaved' | 'myPresetsHeld' | 'myPresetsLost' | 'myPresetsLogOut' | 'myPresetsStay'
   // MY PRESETS (P2): the picker (mockup A1) and its two doors
   | 'myPresets' | 'myPresetDelete' | 'myPresetDeleted' | 'myPresetBlank' | 'myPresetNewPage' | 'myPresetSearch' | 'myPresetMakePage' | 'myPresetFill' | 'myPresetCardRows' | 'myPresetCardRowOne' | 'myPresetCardSections' | 'myPresetCardSectionOne' | 'myPresetQuestions' | 'myPresetMade' | 'myPresetSum' | 'myPresetSumAsk' | 'myPresetSumAskOne' | 'myPresetSumColours' | 'myPresetSumColourOne' | 'myPresetNone' | 'myPresetNoMatch' | 'myPresetFilled' | 'myPresetFilledOne'
+  | 'myPresetNew' | 'myPresetEdit' | 'myPresetCopy' | 'myPresetCopyName' | 'myPresetDocKind' | 'myPresetSaveTo' | 'myPresetAddRow' | 'myPresetAddAsk' | 'myPresetAddPart' | 'myPresetRowName' | 'myPresetAskName' | 'myPresetPartName' | 'myPresetLevel' | 'myPresetLands' | 'myPresetLandsLine' | 'myPresetPartsHead' | 'myPresetPlanHead' | 'myPresetRemove' | 'myPresetRemoved' | 'myPresetColourOf'
   // AN ASSET ONTO A PART (reorg plan 5.2, reorg/assetConnect.ts): the drag's lines and the keyboard path's "→ Part"
   // KINDS AND FIELDS ON A CARD (reorg/CardFields.tsx; mockup G22a)
   | 'cardKind' | 'cardKindNone' | 'cardKindNew' | 'cardKindName' | 'cardFieldPlain' | 'cardFieldsFor' | 'cardFieldsNote' | 'cardFieldAdd' | 'cardFieldName' | 'cardFieldType' | 'cardFieldText' | 'cardFieldLink' | 'cardFieldDoc' | 'cardFieldPick' | 'cardFieldClear' | 'cardFieldRemove' | 'cardFieldMove' | 'cardFieldFull'
@@ -969,6 +970,8 @@ export type DeskTermId =
   | 'reorgRoomOpen' | 'guideProjRoomNew' | 'guideProjRoomTtLine' | 'guideProjRoomTtFoot' | 'guideProjRoomTtTip' | 'guideProjRoomTtBible'
   | 'guideProjRoomTtNotes' | 'guideProjRoomTtRules' | 'guideProjRoomTtHandout' | 'guideProjRoomTtWorld' | 'guideProjRoomTtPeople'
   | 'guideProjRoomTtPlaces' | 'guideProjRoomTtThreads' | 'guideProjRoomTtPrep'
+  | 'guideProjRoomNovLine' | 'guideProjRoomNovPage' | 'guideProjRoomNovCast' | 'guideProjRoomScrLine' | 'guideProjRoomScrPage' | 'guideProjRoomScrBeats' | 'guideProjRoomSerLine'
+  | 'guideProjRoomSerEpisode' | 'guideProjRoomSerBible' | 'guideProjRoomSerArc' | 'guideProjRoomSerCast' | 'guideProjRoomPapLine' | 'guideProjRoomPapPage' | 'guideProjRoomPapLit' | 'guideProjRoomPapNarrow'
   // THE TABLETOP CAMPAIGN TYPE (build step 3, slice T1; behind ?plans=1)
   | 'guideProjWhyTabletop' | 'guideProjPageCampaignBible' | 'guideProjPageSessionNotes' | 'guideProjPageHouseRules'
   | 'guideProjPagePlayerHandout' | 'guideProjBoardTtWorld' | 'guideProjBoardTtPeople' | 'guideProjBoardTtPlaces'
