@@ -148,6 +148,10 @@ await withHarness(async (app) => {
   const picked = await press('[data-filter-view="only"]', 800);
   const gathered = await S();
   await shot('only-matches');
+  // nothing of the Board shows through the gathered layer (a Card's own stacking can be any height), and a gathered Card wears the paper it wears on the Board
+  const through = await ev(`[...document.querySelectorAll('.board-canvas [data-box-id]')].filter((e) => { const r = e.getBoundingClientRect(); const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !h?.closest('[data-board-gather]'); }).map((e) => e.getAttribute('data-box-id'))`);
+  const paper = await ev(`['[data-box-id="c1"]', '[data-gather-id="c1"]'].map((sel) => { const b = document.querySelector(sel); if (!b) return null; return [b, b.querySelector('.board-text')].map((e) => e ? getComputedStyle(e).backgroundColor + '/' + getComputedStyle(e).color : null).join(' '); })`);
+  ok('F3 the gathered layer hides the whole Board, and a gathered Card wears its own paper and ink', Array.isArray(through) && through.length === 0 && !!paper[0] && paper[0] === paper[1], { through, paper });
   const g = await at('[data-gather-id="c1"]');
   if (g) { await app.mouseMove(g.x, g.y); await app.mouseDown(g.x, g.y); await app.mouseMove(g.x + 140, g.y + 90); await app.mouseUp(g.x + 140, g.y + 90); await sleep(500); }
   await app.key('Delete'); await sleep(600);
@@ -219,7 +223,7 @@ await withHarness(async (app) => {
 });
 
 if (process.env.HARNESS_PARKED === '1') console.log('\nBOARD-FILTER-T5 PARKED: PASS (0 records) - a new file; it parks nothing of its own');
-const EXPECTED = 22;
+const EXPECTED = 23;
 const pass = count === EXPECTED && fails === 0;
 console.log(pass ? `\nBOARD-FILTER-T5 VERIFY: PASS (${count} checks)` : `\nBOARD-FILTER-T5 VERIFY: FAIL - ${fails}/${count} failed${count === EXPECTED ? '' : ` (expected ${EXPECTED} checks)`}`);
 process.exit(pass ? 0 : 1);
