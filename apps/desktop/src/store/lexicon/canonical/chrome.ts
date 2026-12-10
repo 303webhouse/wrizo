@@ -1818,6 +1818,7 @@ export const CANONICAL_CHROME = {
   guideProjProductLaunch: "Product Launch",
   guideProjWhyProductLaunch: "What you are building, how you will announce it, and what people will ask.",
   // SESSION TO STORY (build step 3, slice S3; Nick, Dec 9; the box, questions and grey lines are the brief's; the Undo line is PROPOSED)
+  reorgKindNoteSessionNotesDoes: 'When a session is worth telling, open it in Session Notes and use Session to Story.',
   reorgStoryOpen: 'Session to Story',
   reorgStoryTitle: 'Make a chapter from this session',
   reorgStoryLine: 'A new Page, "{name}", with a Plan of questions to ask these notes.',

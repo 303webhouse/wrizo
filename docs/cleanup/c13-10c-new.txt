@@ -1958,6 +1958,7 @@ guideProjCardTtEncounters=Encounters
 guideProjCardTtSecrets=Secrets and Clues
 guideProjCardTtLoose=Loose Ends From Last Time
 # Session to Story (VISUAL-B, build step 3 slice S3, Dec 9): the brief's box, questions and grey lines
+reorgKindNoteSessionNotesDoes=When a session is worth telling, open it in Session Notes and use Session to Story.
 reorgStoryOpen=Session to Story
 reorgStoryTitle=Make a chapter from this session
 reorgStoryLine=A new Page, "{name}", with a Plan of questions to ask these notes.

@@ -36,6 +36,15 @@ export function chapterName(section: string, chapter: string): string {
 export const sectionName = (entryId: string): string => partById(entryId)?.name ?? '';
 /** A name's first part, for the chip and the Plan's Board: "Session 7" of "Session 7 · The Bridge at Kell". */
 export const shortName = (name: string): string => name.split(' · ')[0].slice(0, 40);
+/** The Plan Board's name before "· Questions": "Chapter 7"; of a chapter with no number, its own first words (whole words, up to 20 characters), so two such do not share a name (Fable, Dec 9). */
+export function planName(title: string, chapter: string): string {
+  const lead = `${chapter} · `;
+  if (!title.startsWith(lead)) return shortName(title);
+  const rest = title.slice(lead.length).trim();
+  if (rest.length <= 20) return rest;
+  const cut = rest.lastIndexOf(' ', 20);
+  return cut > 0 ? rest.slice(0, cut) : rest.slice(0, 20);
+}
 
 /** The session's Section this Section is connected to, if any: what the chip "From {name}" opens. Read from the connection that already exists; nothing says "this came from Make Chapter". */
 export function storySourceOf(pageId: string): string | null {
@@ -58,7 +67,7 @@ export function makeChapter(sectionId: string, t: (k: DeskTermId) => string): Ch
   const board = getOrCreatePlanBoard(born.id);
   if (!board) return null;
   // the Plan's Board is named for its chapter, in C13's short form: the card cuts the long one (Fable, Dec 9). Her renaming it later is not a word in the chapter: asMade does not read the name
-  patchJournalEntry(board.id, t('reorgStoryBoardName').replace('{name}', () => shortName(title)), {});
+  patchJournalEntry(board.id, t('reorgStoryBoardName').replace('{name}', () => planName(title, t('reorgStoryChapter'))), {});
   let boxes: Box[] = liveBoxes(board.boxes);
   for (const [question, hint] of STORY_ROWS) {
     let id = '';

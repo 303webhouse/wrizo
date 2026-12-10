@@ -288,6 +288,8 @@
 
 /* FLUX'S SPLASH AND MARK (S5; flux3/FluxFive.tsx, flux3/fluxMark.tsx). A door has no box (v6; Fable, Dec 5): its command is cyan under the pointer or Tab's focus, brass while pressed. The mark's cursor blinks at 1.05 s everywhere in the app; reduced motion holds it steady. */
 :root[data-flux3][data-theme='flux'] .wz-flux5 [data-flux-door] .cmd{ transition:fill 120ms; }
+/* THE DOORS' PRESS AREA ON A NARROW WINDOW (Fable, Dec 6, 4:55 am; POLISH): under 600 px the clear stroke that pads each door's press area grows from 12 to 32 screen px (the stroke is non-scaling), so the area is 44 px tall or more. Nothing drawn changes. */
+@media (max-width:599.98px){ :root[data-flux3][data-theme='flux'] .wz-flux5 [data-flux-door] .hit{ stroke-width:32px; } }
 :root[data-flux3][data-theme='flux'] .wz-flux5 [data-flux-door]:not([data-wait]):hover .cmd,
 :root[data-flux3][data-theme='flux'] .wz-flux5[data-tab] [data-flux-door]:not([data-wait]):focus .cmd{ fill:var(--flux-glow); }
 :root[data-flux3][data-theme='flux'] .wz-flux5 [data-flux-door][data-flux-door]:not([data-wait]):active .cmd{ fill:#FF9800; transition:none; }
