@@ -7,11 +7,11 @@ import { useTheme } from '../../store/theme';
 import { useDeskLexicon } from '../../store/deskLexicon';
 
 // T2, THE "#" LIST IN A CARD'S EDITOR (the notes brief of Dec 9, mockup N1-d1; behind ?notes=1, Machina). She types "#" and letters: her tags that start with them, each with its count, and "New tag #…".
-// Tab picks the first; a press picks any. Space or any other key keeps typing. Esc closes the list and leaves her words, and it stays closed for that tag. Nothing is saved: the list is read from memory
+// ↓ and ↑ choose (Fable, Dec 9); Tab picks the lit one, the first unless she has moved; a press picks any. Enter is a new line. Space or any other key keeps typing. Esc closes the list and leaves her words, and it stays closed for that tag. Nothing is saved: the list is read from memory
 // when it opens (store/cardTags.ts) and its rows are only ever her own words.
 
 export interface TagCardRef { boardId: string; boxId: string }
-interface Offer { at: TagAt & { query: string }; caret: number; all: HerTag[]; x: number; top: number; bottom: number }
+interface Offer { at: TagAt & { query: string }; caret: number; all: HerTag[]; lit: number; x: number; top: number; bottom: number }
 
 function caretBox(el: HTMLElement): DOMRect {
   const s = window.getSelection();
@@ -52,7 +52,8 @@ export function useTagPicker({ elRef, textRef, card, host, pick }: {
       if (at.from === dismissed || (!was && !typed)) return;
       const all = was && was.at.from === at.from ? was.all : tagsFor(card.boardId, card.boxId, textRef.current, at.from);
       const box = caretBox(el);
-      show({ at, caret, all, x: box.left, top: box.top, bottom: box.bottom });
+      const lit = was && was.at.from === at.from && was.at.query === at.query ? was.lit : 0;   // a new letter lights the first again
+      show({ at, caret, all, lit, x: box.left, top: box.top, bottom: box.bottom });
     };
     const onInput = (e: Event) => {
       const ie = e as InputEvent;
@@ -66,7 +67,10 @@ export function useTagPicker({ elRef, textRef, card, host, pick }: {
       const { tags, fresh } = offerTags(now.all, now.at.query);
       if (!tags.length && !fresh) return;
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); dismissed = now.at.from; close(); return; }   // the list's Esc, not the Card's
-      if (e.key === 'Tab' && !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey) { e.preventDefault(); e.stopPropagation(); take(tags[0] ?? null); return; }
+      const rows = tags.length + (fresh ? 1 : 0);
+      const plain = !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey;
+      if (plain && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); e.stopPropagation(); show({ ...now, lit: (now.lit + (e.key === 'ArrowDown' ? 1 : rows - 1)) % rows }); return; }
+      if (plain && e.key === 'Tab') { e.preventDefault(); e.stopPropagation(); take(tags[now.lit] ?? null); return; }   // past her tags is "New tag": nothing to write
       if (e.key === 'Enter' || ((e.ctrlKey || e.metaKey) && e.key.length === 1)) close();
     };
     const onSelection = () => { const now = offerRef.current; if (now && getCaretOffset(el) !== now.caret) show(null); };
@@ -102,12 +106,12 @@ export function useTagPicker({ elRef, textRef, card, host, pick }: {
     <div ref={listRef} className="wz-tag-picker" onMouseDown={(e) => e.preventDefault()} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()}>
       <div role="listbox" aria-label={t('tagPickerLabel')}>
         {tags.map((tag, i) => (
-          <div key={tag.key} role="option" aria-selected={i === 0} className="wz-tag-row" data-tag-offer={tag.key} onClick={() => take(tag)}>
+          <div key={tag.key} role="option" aria-selected={i === offer.lit} className="wz-tag-row" data-tag-offer={tag.key} onClick={() => take(tag)}>
             <span className="wz-tag-name">#{tag.tag}</span><span className="wz-tag-count">{tag.count}</span>
           </div>
         ))}
         {fresh && (
-          <div role="option" aria-selected={tags.length === 0} className="wz-tag-row" data-tag-new="" onClick={() => take(null)}>
+          <div role="option" aria-selected={offer.lit === tags.length} className="wz-tag-row" data-tag-new="" onClick={() => take(null)}>
             <span><span aria-hidden="true">+ </span>{t('tagPickerNew')} <span className="wz-tag-name">#{offer.at.query}</span></span>
           </div>
         )}
