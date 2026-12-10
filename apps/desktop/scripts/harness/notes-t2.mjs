@@ -40,7 +40,8 @@ const FRAMES = path.join(process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_
 try {
   await withHarness(async (app) => {
     const ev = (js) => app.evalJs(js);
-    const words = async (id) => { await sleep(500); return ev(`window.wrizoFlushNow(); ((JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 't-board') || {}).boxes || []).find((b) => b.id === '${id}')?.text ?? null`); };
+    // the Board saves a Card's words 2 s after the last change (components/board/geometry.ts AUTOSAVE_MS): read them only after that
+    const words = async (id) => { await sleep(2400); return ev(`window.wrizoFlushNow(); ((JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 't-board') || {}).boxes || []).find((b) => b.id === '${id}')?.text ?? null`); };
     const shown = async () => { const w = await words(openId); return w === null ? null : w.split(B).join(''); };
     const list = () => ev("(() => { const l = document.querySelector('.wz-tag-picker'); return l ? { rows: [...l.querySelectorAll('[data-tag-offer]')].map((r) => [r.dataset.tagOffer, r.querySelector('.wz-tag-count')?.textContent]), fresh: l.querySelector('[data-tag-new]')?.textContent.trim() ?? null, hint: l.querySelector('.wz-tag-hint')?.textContent ?? null } : null; })()");
     const where = () => ev("(() => ({ popup: !!document.querySelector('.board-popup-editor'), inEditor: !!document.activeElement?.classList.contains('board-popup-editor') }))()");
@@ -100,7 +101,7 @@ try {
     await type('d');
     const p2 = await list();
     ok('P2 letters narrow the list, and "New tag #…" stands while no tag is exactly that',
-      J(p2a?.rows) === J([['odren', '2'], ['oak', '1']]) && J(p2?.rows) === J([['odren', '2']]) && p2.fresh === 'New tag #od', { p2a, p2 });
+      J(p2a?.rows) === J([['odren', '2'], ['oak', '1']]) && J(p2?.rows) === J([['odren', '2']]) && p2.fresh === '+ New tag #od', { p2a, p2 });
     fs.mkdirSync(FRAMES, { recursive: true });
     for (const [name, room] of [['day', 'light'], ['night', 'dark']]) {
       await ev(`document.documentElement.setAttribute('data-room', '${room}'); null`);
@@ -137,7 +138,7 @@ try {
     const p7list = await list();
     await press('Tab');
     const p7 = { list: await list(), where: await where(), words: await shown() };
-    ok('P7 a tag that is new: only "New tag", and Tab leaves her words as typed', J(p7list?.rows) === '[]' && p7list.fresh === 'New tag #zzz' && p7.list === null && p7.where.inEditor && p7.words === 'second #zzz', { p7list, p7 });
+    ok('P7 a tag that is new: only "New tag", and Tab leaves her words as typed', J(p7list?.rows) === '[]' && p7list.fresh === '+ New tag #zzz' && p7.list === null && p7.where.inEditor && p7.words === 'second #zzz', { p7list, p7 });
     await type(' #1');
     const one = await list();
     await type(' a#b');
