@@ -7,8 +7,9 @@
 // MINE  M1 New Page, My Presets: a Board card, "Board · 3 Cards", "Make Board", and Rename, Duplicate, Delete
 //       M2 Rename takes Enter; Escape backs out and writes nothing
 //       M3 Duplicate makes a second; Delete takes it and leaves its mark; Undo brings it back
-//       M4 Make Board: a new Board under the preset's name with those lanes, Cards, kind and question, only the ticked words; she is on it, and the old one is unchanged
-// PANEL P1 a Board's Presets offers My Presets with the count, Board cards alone and no New Preset; Make Board from there opens a new Board with the way back
+//       M4 Make Board: a new Board under the preset's name with those lanes, Cards, kind and question, only the ticked words; she is on it, and the old one is unchanged;
+//          the Back box takes her to the page she left
+// PANEL P1 a Board's Presets offers My Presets with the count, Board cards alone and no New Preset; Make Board from there opens a new Board, and its Back box returns her
 //
 // Run (the Actions harness):  node apps/desktop/scripts/harness/board-preset-live.mjs
 import { withHarness } from '../runtime-verify.mjs';
@@ -149,10 +150,13 @@ await withHarness(async (app) => {
   const meta = (made?.boxes || []).find((b) => b.kind === 'board-meta');
   const def = (made?.boxes || []).find((b) => b.cardKindDef)?.cardKindDef;
   const hash = await app.evalJs('location.hash');
-  ok('M4: Make Board: a new Board under the preset\'s name with those lanes, Cards, kind and question and only the ticked words; she is on it; the old one is unchanged',
-    fresh.length === 1 && made.text === pickedName && cards.length === 3 && J(cards.map((c) => c.text)) === J(['Odrenword', '', '']) && J(meta?.lanes.map((l) => l.title)) === J(['Act One', 'Act Two'])
+  const way = await app.evalJs("document.querySelector('[data-back-box]')?.textContent.trim() || null");
+  await press(app, '[data-back-box]'); await sleep(900);
+  const returned = await app.evalJs('location.hash');
+  ok('M4: Make Board: a new Board under the preset\'s name with those lanes, Cards, kind and question and only the ticked words; she is on it; the old one is unchanged; Back returns her',
+    /Back to A loose page/.test(way || '') && returned.includes('bl-loose') && fresh.length === 1 && made.text === pickedName && cards.length === 3 && J(cards.map((c) => c.text)) === J(['Odrenword', '', '']) && J(meta?.lanes.map((l) => l.title)) === J(['Act One', 'Act Two'])
     && def?.name === 'Person' && cards[0].cardKind === def.id && cards[1].prompt === 'Who keeps the gate?' && !J(made.boxes).includes('bl-') && hash.includes(made.id) && J((await app.evalJs(ENTRY('bl-board')))?.boxes) === was,
-    J({ n: fresh.length, name: made?.text, pickedName, cards, meta, def, hash }));
+    J({ n: fresh.length, way, returned, name: made?.text, pickedName, cards, meta, def, hash }));
 
   // ---------------------------------------------------------------- the Board's own Presets
   await open(app, 'bl-board');
@@ -166,9 +170,11 @@ await withHarness(async (app) => {
   const before2 = (await boardsNow(app)).map((e) => e.id);
   await press(app, '[data-mine-use]'); await sleep(1500);
   const fresh2 = (await boardsNow(app)).filter((e) => !before2.includes(e.id));
-  const landed = await app.evalJs("({ hash: location.hash, back: [...document.querySelectorAll('button, a')].some((x) => x.textContent.includes('Kingdom') && x.getBoundingClientRect().width > 0) })");
-  ok('P1: a Board\'s Presets offers My Presets with the count; Board cards alone and no New Preset; Make Board opens a new Board with the way back',
-    /My Presets\s*2/.test(door || '') && !!p1 && p1.cards.length === 2 && p1.cards.every((c) => c[2]) && !p1.neu && p1.use === 'Make Board' && fresh2.length === 1 && landed.hash.includes(fresh2[0].id) && landed.back, J({ door, p1, n: fresh2.length, landed }));
+  const landed = await app.evalJs("({ hash: location.hash, way: document.querySelector('[data-back-box]')?.textContent.trim() || null })");
+  await press(app, '[data-back-box]'); await sleep(900);
+  const home = await app.evalJs('location.hash');
+  ok('P1: a Board\'s Presets offers My Presets with the count; Board cards alone and no New Preset; Make Board opens a new Board and its Back box returns her',
+    /My Presets\s*2/.test(door || '') && !!p1 && p1.cards.length === 2 && p1.cards.every((c) => c[2]) && !p1.neu && p1.use === 'Make Board' && fresh2.length === 1 && landed.hash.includes(fresh2[0].id) && /Back to Kingdom/.test(landed.way || '') && home.includes('bl-board'), J({ door, p1, n: fresh2.length, landed, home }));
 });
 
 const failed = checks.filter((c) => !c.pass).length;

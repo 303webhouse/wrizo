@@ -172,7 +172,7 @@ export function DocsPanel({ subject, navigate, travelFromCascade, closeCascade }
     if (!b) return;
     const made = makeBoardFromPreset(preset, b);
     const from = getJournalEntry(subject.entry.id);
-    navigate(routeForEntry(made), from?.text.trim() ? { state: { fromBoardId: from.id, fromBoardTitle: firstLine(from.text).slice(0, 60) } } : undefined);
+    navigate(routeForEntry(made), from?.text.trim() ? { state: { fromBoardId: from.id, fromBoardTitle: firstLine(from.text).slice(0, 60), backHere: true } } : undefined);
   };
   const mineDoor = (door: PickerDoor) => {
     setMineOpen(false);

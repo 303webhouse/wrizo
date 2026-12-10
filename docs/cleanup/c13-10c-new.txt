@@ -2160,6 +2160,7 @@ myPresetSumKept={name}: {facts}.
 myPresetRename=Rename “{name}”
 myPresetRenameField=New name
 myPresetNoneBoard=No Board presets yet. Save one from a Board’s menu.
+myPresetBackTo=‹ Back to {name}
 myPresetBlank=Blank Doc
 myPresetDelete=Delete “{name}”
 myPresetDeleted=“{name}” deleted.

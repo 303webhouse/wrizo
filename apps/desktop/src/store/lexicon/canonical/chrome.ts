@@ -1012,6 +1012,7 @@ export const CANONICAL_CHROME = {
   myPresetRename: "Rename “{name}”",
   myPresetRenameField: "New name",
   myPresetNoneBoard: "No Board presets yet. Save one from a Board’s menu.",
+  myPresetBackTo: "‹ Back to {name}",   // the Back box on a Board made from a preset (the words a Page's own Back box says)
   // MY PRESETS (reorg/backMenu/PresetPicker.tsx): the words are mockup A1's. PROPOSED: myPresetFill, myPresetNone, myPresetNoMatch, myPresetFilled, myPresetFilledOne
   myPresets: "My Presets",
   myPresetNewPage: "New Doc",

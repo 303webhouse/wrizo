@@ -55,6 +55,7 @@ import { useActionToast } from './ActionToast';
 import { SaveBoardPreset } from '../reorg/backMenu/SaveBoardPreset';
 import { PresetPicker } from '../reorg/backMenu/PresetPicker';
 import { makeBoardFromPreset } from '../reorg/backMenu/myBoardPresets';
+import { BackBox } from '../reorg/BackBox';
 import { useBoardPictures } from './board/useBoardPictures';
 import { isPictureCard, useTraceOver } from './board/useTraceOver';
 import type { PageFaceSubject } from './PageFace';
@@ -1642,7 +1643,9 @@ export function BoardEditor({ id }: { id: string }) {
       {myBoardsOpen && <PresetPicker title="myPresets" action="myPresetMakeBoard" boards="only" onClose={() => setMyBoardsOpen(false)} onMakeBoard={(preset) => {
         // a new Board where this one lives, never into this one; one tap brings her back
         setMyBoardsOpen(false);
-        travelToEntry(makeBoardFromPreset(preset, project ? { binderId: project.id } : { origin: initialEntry?.origin === 'journal' ? 'journal' : 'loose' }).id);
+        const made = makeBoardFromPreset(preset, project ? { binderId: project.id } : { origin: initialEntry?.origin === 'journal' ? 'journal' : 'loose' });
+        flushNow();
+        navigate(routeForEntry(made), { state: { fromBoardId: id, fromBoardTitle: title, backHere: true } });
       }} />}
       {deckWizardOpen && (
         <DeckWizard {...(PLANS_GATE && theme === 'machina' && !isSystemBoard ? { onMine: () => { setDeckWizardOpen(false); setStartDeckId(null); setMyBoardsOpen(true); } } : {})} {...(kinds ? KIND_PRESETS[namedKind] : {})} decks={DECKS} visual={reorgFrontOn ? VISUAL_PRESETS : undefined} startDeckId={startDeckId ?? undefined} startAnswers={startAnswers} pagesFor={() => pagesOfPlace(place)} onDeal={onDeckDealt} onLanding={(l) => { landingRef.current = l; }} onClose={() => { landingRef.current = null; setDeckWizardOpen(false); setStartDeckId(null); }} />
@@ -1691,6 +1694,8 @@ export function BoardEditor({ id }: { id: string }) {
   const fromSt = location.state as { fromBoardId?: string; fromBoardTitle?: string } | null;
   const fromPage = fromSt?.fromBoardId && fromSt.fromBoardId !== id ? getJournalEntry(fromSt.fromBoardId) : null;
   const placeCameFrom: CameFrom | null = fromPage && fromPage.pageType !== 'board' ? { entryId: fromPage.id, title: fromSt?.fromBoardTitle || boardName(fromPage.text, 'Untitled') } : null;
+  // a Board made from a preset of hers is a departure: one tap returns her (the same Back box a Page wears)
+  const madeBack = fromPage && (fromSt as { backHere?: boolean }).backHere ? { id: fromPage.id, name: fromSt?.fromBoardTitle || boardName(fromPage.text, 'Untitled') } : null;
 
   // Board-side explicit pairing ("Start Pages"): the same door as "Pages ->" on an unpaired board. Until Nov 30 it saved an empty page at once; now nothing is saved until her first word, and that word saves
   // the page paired with this board (store/unbornPage.ts birth). The 1:1 guard lives in pairBoardWithPage.
@@ -1929,6 +1934,8 @@ export function BoardEditor({ id }: { id: string }) {
           {boardModeBar}
           </>}
           <div className="sprint-actions" style={{ display: 'flex', alignItems: 'center', gap: 12, marginLeft: 0 }}>
+            {madeBack && <BackBox words={t('myPresetBackTo').replace('{name}', () => madeBack.name)} name={madeBack.name} here={id} hereName={boardName(initialEntry?.text ?? '', 'Untitled')} to={madeBack.id}
+              leave={() => flushNow()} onBack={() => { flushNow(); navigate(`/page/${madeBack.id}`); }} />}
             {!isSystemBoard && !pairedPageId && <button type="button" className="btn-quiet board-pair" onClick={pairWithNewPage}>{t('boardPairWithPage')}</button>}
             {canUndo && <button type="button" className="btn-quiet" onClick={undo}>Undo</button>}
             {/* CD4 S1 — "Done" removed; PAGE → (boardModeBar) is the Board's only exit now. */}

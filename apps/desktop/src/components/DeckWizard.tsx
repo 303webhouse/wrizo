@@ -160,7 +160,7 @@ export function DeckWizard({ decks, onDeal, onClose, onLanding, startDeckId, sta
               <button type="button" className="btn-quiet deck-wizard-close" aria-label={t('deckWizardClose')} onClick={onClose}>×</button>
             </div>
             <div className="deck-wizard-body wz-bp-body">
-              <BoardPresets {...(onMine ? { mine: { count: mineCount, open: onMine } } : {})} door={door} onDoor={setDoor} decks={visibleDecks} leadRoom={leadRoom} visual={visual} onPick={chooseDeck} onGuide={pagesFor ? () => setHelpOpen(true) : undefined} guideRef={helpDoorRef} onClose={onClose} />
+              <BoardPresets door={door} onDoor={setDoor} decks={visibleDecks} {...(onMine ? { mine: { count: mineCount, open: onMine } } : {})} leadRoom={leadRoom} visual={visual} onPick={chooseDeck} onGuide={pagesFor ? () => setHelpOpen(true) : undefined} guideRef={helpDoorRef} onClose={onClose} />
             </div>
           </>
         )}

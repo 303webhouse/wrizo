@@ -19,7 +19,7 @@ const SaveGlyph = () => (
 
 export function SaveBoardPreset({ boxes, onSaved, onClose }: { boxes: Box[]; onSaved: (name: string) => void; onClose: () => void }) {
   const { t } = useDeskLexicon();
-  const read = useMemo(() => ({ boxes, lines: cardLines(boxes), shape: shapeFromBoard(boxes, new Set()) }), []);   // eslint-disable-line react-hooks/exhaustive-deps
+  const read = useMemo(() => ({ all: boxes, lines: cardLines(boxes), shape: shapeFromBoard(boxes, new Set()) }), []);   // eslint-disable-line react-hooks/exhaustive-deps
   const [name, setName] = useState('');
   const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set<string>());
   const [full, setFull] = useState(false);
@@ -62,7 +62,7 @@ export function SaveBoardPreset({ boxes, onSaved, onClose }: { boxes: Box[]; onS
     setTicked((was) => { const next = new Set(was); if (!next.delete(id)) next.add(id); return next; });
   };
   const save = (): void => {
-    const done = saveBoardPreset(name, shapeFromBoard(read.boxes, ticked));
+    const done = saveBoardPreset(name, shapeFromBoard(read.all, ticked));
     if (done.ok) onSaved(name.trim());
     else if ('why' in done && done.why === 'full') setFull(true);
   };
