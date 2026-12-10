@@ -199,6 +199,7 @@ export type DeskTermId =
   | 'boardKindPlan' | 'boardKindWorld' | 'boardKindMap' | 'boardKindStoryboard' | 'boardKindSources' | 'boardKindBlank' | 'boardKindPlanLine' | 'boardKindWorldLine' | 'boardKindMapLine' | 'boardKindStoryboardLine' | 'boardKindSourcesLine' | 'boardKindBlankLine' | 'boardKindChip' | 'boardKindFoot' | 'newBoardTitle' | 'newBoardName' | 'newBoardKind' | 'newBoardFoot' | 'newBoardCancel' | 'newBoardMake'
   | 'planNew' | 'planNewName' | 'planSwitchHere' | 'planSwitchHead' | 'planSwitchLabel' | 'planFootShowing'
   | 'boardKindSeriesPlan' | 'boardKindSeriesPlanLine' | 'planSwitchProject' | 'planSwitchFromProject' | 'planOtherBook' | 'planSeriesFoot' | 'planSeriesAdd' | 'planRowForBook' | 'planRowForEvery' | 'planRowForUnmade'
+  | 'planMeetTitle' | 'planMeetLine' | 'planMeetLineOne' | 'planMeetAdd' | 'planMeetAddLine' | 'planMeetNewLine' | 'planMeetReplace' | 'planMeetReplaceLine' | 'planMeetReplaceLineOne' | 'planMeetFoot' | 'planMeetAdded' | 'planMeetMade' | 'planMeetReplaced'
   // AN ASSET ONTO A PART (reorg plan 5.2, reorg/assetConnect.ts): the drag's lines and the keyboard path's "→ Part"
   | 'reorgToPart' | 'reorgToPartAria' | 'reorgToPartMenu' | 'reorgConnectedLine' | 'reorgAlreadyConnected' | 'reorgConnectRefused'
   | 'reorgDragNest' | 'reorgDragMerge' | 'reorgDragNestNo' | 'reorgDragMoved' | 'reorgDragNested'
@@ -761,6 +762,7 @@ export type DeskTermId =
   | 'splashLoading1' | 'splashLoading2' | 'splashLoading3' | 'splashLoading4'
   // FLUX'S SPLASH, v5 (S5): its status line, tagline and two doors of its own (LOG IN is authSignIn); drawn in capitals, the brackets are the drawing's
   | 'splashWiringIn' | 'splashTagline' | 'splashDoorCompose' | 'splashDoorResume'
+  | 'splashFluxLaunch' | 'splashFluxReload' | 'splashFluxSource' | 'splashFluxCodes' | 'splashFluxDoc' | 'splashFluxInput' | 'splashFluxShip'
   // W4 (Help me choose) - the panel's chrome words and the questions' answers (labels + hints) and the deck cover lines.
   | 'formsIntakeHint' | 'formsFoot' | 'formsFootBlocks'
   | 'helpDialogLabel'

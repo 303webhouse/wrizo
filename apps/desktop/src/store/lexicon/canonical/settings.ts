@@ -207,4 +207,12 @@ export const CANONICAL_SETTINGS = {
   splashTagline: '// For humans who write',
   splashDoorCompose: 'Compose',
   splashDoorResume: 'Resume',
+  // Flux's splash v6.4 (Dec 9): its two doors and its schematic's boxes; the tag over IDEAS is N.01 and this word
+  splashFluxLaunch: 'Launch',
+  splashFluxReload: 'Reload',
+  splashFluxSource: 'Source',
+  splashFluxCodes: 'Codes',
+  splashFluxDoc: 'Doc',
+  splashFluxInput: 'Input',
+  splashFluxShip: 'Ship',
 } satisfies Partial<Record<DeskTermId, string>>;

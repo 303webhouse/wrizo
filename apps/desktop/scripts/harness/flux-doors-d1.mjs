@@ -40,6 +40,8 @@ await withHarness(async (app) => {
     await app.reload();
     await soft("!document.querySelector('.wz-splash')", 25000);
     await soft("(() => { const d = document.querySelector('.wz-flux5 [data-flux-door=compose]'); return !!d && !d.hasAttribute('data-wait'); })()", 25000);
+    // the doors are held at a quiet moment of the run: from v6.4 their words switch on a beat, and this file reads where whole words stand
+    await ev('(() => { const s = window.wrizoFluxSplash; if (s && s.seek) s.seek(7401); return true; })()');
     await sleep(600);
   };
   const press = async (id) => {
@@ -61,7 +63,8 @@ await withHarness(async (app) => {
     const startRight = s ? AXIS - GAP / 2 - (OUT * s.vw) / k : 0;         // START WRITING's words end here
     const rightLeft = s ? AXIS + GAP / 2 + (OUT * s.vw) / k : 0;          // RESUME WRITING's words begin here
     const c = s && s.compose, l = s && s.login;
-    ok(`D1a [${w}] START WRITING left and RESUME WRITING right, one band, the words not crossing`, !!c && !!l && !s.resume && c.text === '[ START WRITING ]' && l.text === '[ RESUME WRITING ]' && Math.abs(c.bottom - l.bottom) < 1.5 && c.right < l.left && !c.wait && !l.wait && c.focused,
+    //>  ok(`D1a [${w}] START WRITING left and RESUME WRITING right, one band, the words not crossing`, !!c && !!l && !s.resume && c.text === '[ START WRITING ]' && l.text === '[ RESUME WRITING ]' && Math.abs(c.bottom - l.bottom) < 1.5 && c.right < l.left && !c.wait && !l.wait && c.focused,   // SUPERSEDED (Dec 9, Flux splash v6.4: the doors read [ LAUNCH ] and [ RELOAD ]), kept verbatim
+    ok(`D1a [successor v6.4] [${w}] LAUNCH left and RELOAD right, one band, the words not crossing`, !!c && !!l && !s.resume && c.text === '[ LAUNCH ]' && l.text === '[ RELOAD ]' && Math.abs(c.bottom - l.bottom) < 1.5 && c.right < l.left && !c.wait && !l.wait && c.focused,
       s && { compose: c && { text: c.text, left: c.left, right: c.right, bottom: c.bottom, focused: c.focused }, login: l && { text: l.text, left: l.left, bottom: l.bottom }, resume: s.resume });
     ok(`D1b [${w}] each door 8% of the window higher and 8% toward its own edge than v6.1 drew it (in the drawing's units, so the same at both sizes)`,
       !!c && !!l && Math.abs(c.y - wantY) < 1 && Math.abs(l.y - wantY) < 1 && Math.abs(c.x + c.len - startRight) < 2 && Math.abs(l.x - rightLeft) < 1,
@@ -73,12 +76,14 @@ await withHarness(async (app) => {
       const boxBefore = s.box;
       const pressedResume = await press('login');
       const pop = await soft("!!document.querySelector('.wz-popout[data-popout=\"signin\"]')", 8000);
-      ok('D1c [1366] pressing RESUME WRITING signed out opens the sign-in pop-out', pressedResume && pop, { pressedResume, pop });
+      //>  ok('D1c [1366] pressing RESUME WRITING signed out opens the sign-in pop-out', pressedResume && pop, { pressedResume, pop });   // SUPERSEDED (Dec 9, Flux splash v6.4: the doors read [ LAUNCH ] and [ RELOAD ]), kept verbatim
+      ok('D1c [1366] pressing RELOAD signed out opens the sign-in pop-out', pressedResume && pop, { pressedResume, pop });
       await open(w, h, true);
       const boxAfter = (await ev(READ)).box;
       const pressedStart = await press('compose');
       const page = await soft("/^#\\/page\\//.test(location.hash) && !!document.querySelector('.forward-only-editor')", 15000);
-      ok('D1c [1366] pressing START WRITING opens a Page', pressedStart && page, { pressedStart, hash: await ev('location.hash') });
+      //>  ok('D1c [1366] pressing START WRITING opens a Page', pressedStart && page, { pressedStart, hash: await ev('location.hash') });   // SUPERSEDED (Dec 9, Flux splash v6.4: the doors read [ LAUNCH ] and [ RELOAD ]), kept verbatim
+      ok('D1c [1366] pressing LAUNCH opens a Page', pressedStart && page, { pressedStart, hash: await ev('location.hash') });
       ok('D1d-a [1366] the drawing did not move between two loads (the doors are their own layer)', JSON.stringify(boxBefore) === JSON.stringify(boxAfter), { boxBefore, boxAfter });
     }
   }
@@ -98,7 +103,8 @@ await withHarness(async (app) => {
   // D1d signed in
   await open(1366, 768, false);
   const sIn = await ev(READ);
-  ok('D1d [1366] signed in, the right door is RESUME WRITING (the id resume), START WRITING stays on the left', !!sIn && !!sIn.compose && !!sIn.resume && !sIn.login && sIn.resume.text === '[ RESUME WRITING ]' && sIn.compose.right < sIn.resume.left, sIn && { compose: sIn.compose && sIn.compose.text, resume: sIn.resume && sIn.resume.text, login: sIn.login });
+  //>  ok('D1d [1366] signed in, the right door is RESUME WRITING (the id resume), START WRITING stays on the left', !!sIn && !!sIn.compose && !!sIn.resume && !sIn.login && sIn.resume.text === '[ RESUME WRITING ]' && sIn.compose.right < sIn.resume.left, sIn && { compose: sIn.compose && sIn.compose.text, resume: sIn.resume && sIn.resume.text, login: sIn.login });   // SUPERSEDED (Dec 9, Flux splash v6.4: the doors read [ LAUNCH ] and [ RELOAD ]), kept verbatim
+  ok('D1d [1366] signed in, the right door is RELOAD (the id resume), LAUNCH stays on the left', !!sIn && !!sIn.compose && !!sIn.resume && !sIn.login && sIn.resume.text === '[ RELOAD ]' && sIn.compose.right < sIn.resume.left, sIn && { compose: sIn.compose && sIn.compose.text, resume: sIn.resume && sIn.resume.text, login: sIn.login });
 });
 
 let bad = 0;

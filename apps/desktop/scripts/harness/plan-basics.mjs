@@ -162,6 +162,8 @@ await withHarness(async (app) => {
   const wantL = NAMES.map((n, i) => `${n}|${['1,204 words', '3 words', 'no words yet', '5 words'][i]}`);
   ok('S3a: the dialog opens from the empty Plan; its title, heads, notes and buttons are the mockup\'s words; her Sections stand on the left in their own order with their words, the rows they will make on the right with the ticks of the Sections that have words (3)',
     // SUPERSEDED (Dec 9, Nick at 4:28 pm: the tab reads "Plan"): as it stood, verbatim: dlg.make === 'Make the Plan'
+    // PARKED, NOT DELETED (Fable, Dec 9, 10:30 pm: the "Plan" rule: the button reads "Make Plan"). The former line, verbatim:
+    //>    !!dlg && dlg.title === W.title && dlg.label === W.title && dlg.modal === 'true' && dlg.left === 'YOUR 4 SECTIONS' && dlg.right === 'THE NEW PLAN · 4 ROWS' && J(dlg.lnames) === J(wantL) && J(dlg.rnames) === J(NAMES) && dlg.ticks === 3 && dlg.note === W.note && dlg.foot === W.foot && dlg.make === 'Make the Plan' && dlg.cancel === 'Cancel' && dlg.makeOff === false, J(dlg));
     !!dlg && dlg.title === W.title && dlg.label === W.title && dlg.modal === 'true' && dlg.left === 'YOUR 4 SECTIONS' && dlg.right === 'THE NEW PLAN · 4 ROWS' && J(dlg.lnames) === J(wantL) && J(dlg.rnames) === J(NAMES) && dlg.ticks === 3 && dlg.note === W.note && dlg.foot === W.foot && dlg.make === 'Make Plan' && dlg.cancel === 'Cancel' && dlg.makeOff === false, J(dlg));
   const openBefore = await app.evalJs("!!document.querySelector('[data-plan-sections]')");   // a close is only a close if it was open
   await press(app, '[data-plan-sections-cancel]');
