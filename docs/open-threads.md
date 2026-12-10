@@ -5117,3 +5117,12 @@ Evidence: `docs/evidence/box-logs/arbor-turn4-82f4bed2/` (the turn log with the 
 **On the box:** nothing (shut since 6:00 am MT). No typing set for L69 or L70 yet: they wait for Nick's word that the PC is free.
 **Open:** L71 (VISUAL-B's Project screen `67168452e`, PRESETS-B's preset editor `7fbd19575`). Railway stops reading `railway.json` on 2027-01-01: a five-line plan is in CHAT1's report of Dec 10, 9:27 am; nothing changes before Nick has read it.
 **Not tried:** by Nick on the live site. Evidence: `docs/evidence/box-logs/deploy-train-l70-9da1ba31e/`, `docs/evidence/l70-pair/`.
+
+## (394) TRAIN L71 IS LIVE: `git 0c5e8b604 (train-l71-1) · railway 67971749-875b-4d4d-9b06-25094086c2ab`, bundle `index-BMU3MgnS`, smoke PASS 6/6, served files identical to the tested build — 2026-12-10T19:02Z / Dec 10, 12:02 pm MT (chat 1)
+
+**Healthz + bundle + smoke for Fable:** healthz 200; live bundle `index-BMU3MgnS`; 474 served files against the build, 0 differ; `smoke-login.mjs` PASS 6/6. Boot log: `[migrate] done: nothing new`, then the server listens (no server file in the diff). Roll-back: L70 `9da1ba31e` / `ca202de1-a768-4aaf-94f0-f11381227594`.
+**What is in it** (both Machina, behind `?plans=1`; nothing new without the switch): VISUAL-B's Project screen for Novel, Screenplay, Serial and Research Paper `67168452e` · PRESETS-B's preset editor `7fbd19575`. Joins in the cut: stylesheet imports and the new-words list kept both.
+**The tests:** SOURCE GUARDS on the merged tip, both legs, clean (48603227401); browserless 48603242491 green; `c13-standing` 11/11; pair 48605603238 on `0c5e8b604`, 10 shards, clean on both legs, 869/869 each.
+**On the box:** nothing (shut since 6:00 am MT). No typing set for L69, L70 or L71 yet: they wait for Nick's word that the PC is free.
+**Open:** L72 (`train-l72-1` @ `17c0b6bcb`). Nick sees the first four Project screens before the next batch is built. Railway's `railway.json` cut-off on 2027-01-01: the plan waits on Nick.
+**Not tried:** by Nick on the live site. Evidence: `docs/evidence/box-logs/deploy-train-l71-0c5e8b604/`, `docs/evidence/l71-pair/`.
