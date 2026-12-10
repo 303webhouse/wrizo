@@ -2,6 +2,7 @@
 //
 //   PRESET  "Session Notes" is a Pages preset: picked on an empty Page it makes "Session 1" and the Page's kind is session-notes; with the switch off the row is not offered
 //   TYPE    the Tabletop Campaign's Session Notes Page arrives with that kind; its other Pages have none
+//   NOTE    the preset has its "?" with the brief's two sentences
 //   SCREEN  on a screenplay Project the preset is not offered
 //   OLD     a copy which does not know the value shows a plain Page and loses nothing: switch off, the value and a value no build knows are both kept through typing, a new Section and a rename
 //   BUTTON  on a Session Notes Section in Draft: an icon that names itself in a pop-up, reached by the pointer, clear of her words
@@ -14,6 +15,7 @@
 //   STILL   the Plan tab does not redraw while she types
 //   WRITTEN Undo after she has written sends the Page to the Trash with her words, and takes the connection back
 //   MENU    the Section menu has the same icon; a Section with another name gives "Chapter · {name}"
+//   UNNUMBERED  a session with no number: the Plan is named for the chapter's first words
 //   TWICE   Make Chapter twice makes two Pages
 //   BACK    Undo of a Page still exactly as made leaves nothing, not in the Trash either
 //   TRASHED-SECTION, TRASHED-CARD  a Section, or a Card, she added and sent to the Trash before Undo counts as hers: Undo trashes the chapter and destroys nothing
@@ -90,6 +92,14 @@ await withHarness(async (app) => {
   const offRows = await app.evalJs("(() => ({ rows: document.querySelectorAll('[data-doc-menu] [data-preset-pick]').length, mine: !!document.querySelector('[data-preset-pick=session-notes]') }))()");
   ok('PRESET picked on an empty Page, "Session Notes" makes "Session 1" and the Page\'s kind is session-notes; with the switch off the row is not offered',
     on.every((x) => x.pressed) && !!picked.pressed && set1.kind === 'session-notes' && J(names1) === J(['Session 1']) && off.every((x) => x.pressed) && offRows.rows > 40 && !offRows.mine, { on, picked, kind: set1.kind, names1, off, offRows });
+
+  // ---------------------------------------------------------------- NOTE (Fable, Dec 9, 5:26 pm: the preset gets its "?" before the switch comes off)
+  await open(app, '1', 'pg-2');
+  const nMenu = await openPresets(app);
+  const nBtn = await press(app, '[data-doc-menu] [data-preset-note=session-notes] .wz-drawer-note-btn', 600);
+  const nPop = await app.evalJs("(() => { const n = document.querySelector('[data-preset-note=session-notes] [role=note]'); if (!n) return null; const t = (k) => n.querySelector('[data-note-part=' + k + ']')?.textContent.trim() ?? null; return { line: t('line'), does: t('does') }; })()");
+  ok('NOTE "Session Notes" has its "?", reached by the pointer, with the brief\'s two sentences',
+    nMenu.every((x) => x.pressed) && !!nBtn.pressed && !!nPop && nPop.line === 'One Section per session, dated' && nPop.does === 'When a session is worth telling, open it in Session Notes and use Session to Story.', { nMenu, nBtn, nPop });
 
   // ---------------------------------------------------------------- SCREEN (Fable, Dec 9, 2:59 pm: a screenplay whose kind became session-notes would stop being one)
   await app.evalJs("window.wrizoCreateJournalPage({ id: 'pg-sp', text: '', createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'loose' }); null");
@@ -267,6 +277,20 @@ await withHarness(async (app) => {
   await app.key('Escape'); await sleep(500);
   ok('MENU the Section menu has the same icon; a Section with another name gives "Chapter · The Aftermath"',
     !!more.pressed && !!row && row.words === '' && row.label === 'Session to Story' && row.tip === row.label && !!pressRow.pressed && !!mbox && mbox.line === BOX_LINE('Chapter · The Aftermath'), { more, row, pressRow, mbox });
+
+  // ---------------------------------------------------------------- UNNUMBERED (Fable, Dec 9, 5:26 pm: two chapters from unnumbered sessions must not share a Plan's name)
+  await app.waitFor('!!window.wrizoParts', { label: 'the parts seam' });
+  const longPart = await app.evalJs(`window.wrizoParts.newPart(${q(notesSet)}, { afterId: ${q(aside)}, name: 'After the Bridge Fell at Night' })`);
+  const planNameFrom = async (from) => {
+    await open(app, '1', from);
+    const m = await make(from);
+    const part = m.parts[0] || { id: 'none' };
+    const plan = m.store.entries.find((e) => e.id === part.id)?.planBoardId;
+    return { title: m.made[0]?.title ?? null, plan: (m.store.entries.find((e) => e.id === plan)?.text || '').split('\n')[0] };
+  };
+  const u1 = await planNameFrom(aside), u2 = await planNameFrom(longPart);
+  ok('UNNUMBERED a chapter from a session with no number names its Plan for its own first words (whole words, up to 20 characters), not "Chapter"',
+    u1.title === 'Chapter · The Aftermath' && u1.plan === 'The Aftermath · Questions' && u2.plan === 'After the Bridge · Questions', { u1, u2 });
 
   // ---------------------------------------------------------------- TWICE and BACK
   await open(app, '1', sessionId);

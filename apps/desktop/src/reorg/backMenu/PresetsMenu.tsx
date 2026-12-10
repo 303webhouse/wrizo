@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { DeskTermId } from '../../store/lexicon/terms';
 import { PLAN_PRESETS, type PlanPreset } from './planPresets';
 import { STRUCTURE_NOTES } from '../presetNotes';
@@ -7,8 +7,8 @@ import { CompareStructures } from './CompareStructures';
 
 // THE PRESETS CONTROL (planPresets.ts), one for both places a starting shape can be loaded: the Back menu's PLAN tab (BackPlan.tsx) and a Board's Plan (Outline) view (BoardProjection.tsx). A button that opens the
 // three presets by name; a press loads one and closes the list. Whatever loads is the caller's (it writes the rows: planPresetOps.ts presetBoxes).
-// THE PLAN'S BASICS (?plans=1, BackPlan.tsx): `openNonce` opens the list when the empty Plan's "From a Preset" is pressed, and `onSections` adds "From My Sections" (A Plan From My Sections) at the foot of the list. Neither is passed with the switch off.
-export function PresetsMenu({ t, disabled, onPick, openNonce, onSections, sectionsDisabled }: { t: (k: DeskTermId) => string; disabled?: boolean; onPick: (preset: PlanPreset) => void; openNonce?: number; onSections?: () => void; sectionsDisabled?: boolean }) {
+// THE PLAN'S BASICS (?plans=1, BackPlan.tsx): `openNonce` opens the list when the empty Plan's "From a Preset" is pressed, and `onSections` adds "From My Sections" (A Plan From My Sections) at the foot of the list. Neither is passed with the switch off; nor is `beside`, a control on the button's line (the Plan tab's Walk).
+export function PresetsMenu({ t, disabled, onPick, openNonce, onSections, sectionsDisabled, beside }: { t: (k: DeskTermId) => string; disabled?: boolean; onPick: (preset: PlanPreset) => void; openNonce?: number; onSections?: () => void; sectionsDisabled?: boolean; beside?: ReactNode }) {
   const [open, setOpen] = useState(false);
   useEffect(() => { if (openNonce) { setOpen(true); setComparing(false); } }, [openNonce]);
   const [comparing, setComparing] = useState(false);   // Compare Structures (item 18): a view of two structures in place of the list; it writes nothing
@@ -16,6 +16,7 @@ export function PresetsMenu({ t, disabled, onPick, openNonce, onSections, sectio
   return (
     <div className="wz-back-plan-presets" data-plan-presets-menu="">
       <button type="button" className="wz-back-plan-btn wz-back-plan-part" data-plan-presets="" aria-expanded={open} aria-haspopup="true" disabled={disabled} aria-label={t('reorgPlanPresetsLabel')} onClick={() => setOpen((o) => !o)}>{t('reorgPlanPresets')}</button>
+      {beside}
       {open && comparing && (
         <CompareStructures t={t} onPick={(p) => { setComparing(false); setOpen(false); onPick(p); }} onClose={() => { setComparing(false); window.setTimeout(() => compareBtn.current?.focus(), 0); }} />
       )}
