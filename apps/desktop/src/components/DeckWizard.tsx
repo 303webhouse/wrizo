@@ -49,6 +49,8 @@ export interface DeckWizardProps {
   visual?: readonly VisualRow[];
   // MY PRESETS - her saved Board presets, offered in the library. ABSENT = no such door here (the new-project door, and without ?plans=1).
   onMine?: () => void;
+  // MY PRESETS - save this Board as a preset. ABSENT = no Board to save here, or no such door.
+  onSaveAs?: () => void;
   // step 4 S1 - what this Board's KIND offers first: the door that stands open, and the group first within it. Absent = every door shut, as before.
   firstDoor?: BoardDoor | null;
   leadRoom?: DeckRoom;
@@ -58,7 +60,7 @@ type Step =
   | { kind: 'library' }
   | { kind: 'question'; deck: DeckDefinition; index: number; answers: DeckAnswers; note: string | null };
 
-export function DeckWizard({ decks, onDeal, onClose, onLanding, startDeckId, startAnswers, pagesFor, visual, firstDoor, leadRoom, onMine }: DeckWizardProps) {
+export function DeckWizard({ decks, onDeal, onClose, onLanding, startDeckId, startAnswers, pagesFor, visual, firstDoor, leadRoom, onMine, onSaveAs }: DeckWizardProps) {
   const mineCount = useMyBoardPresets().length;
   const { t } = useDeskLexicon();
   const machina = useTheme() === 'machina';
@@ -160,7 +162,7 @@ export function DeckWizard({ decks, onDeal, onClose, onLanding, startDeckId, sta
               <button type="button" className="btn-quiet deck-wizard-close" aria-label={t('deckWizardClose')} onClick={onClose}>×</button>
             </div>
             <div className="deck-wizard-body wz-bp-body">
-              <BoardPresets door={door} onDoor={setDoor} decks={visibleDecks} {...(onMine ? { mine: { count: mineCount, open: onMine } } : {})} leadRoom={leadRoom} visual={visual} onPick={chooseDeck} onGuide={pagesFor ? () => setHelpOpen(true) : undefined} guideRef={helpDoorRef} onClose={onClose} />
+              <BoardPresets door={door} onDoor={setDoor} decks={visibleDecks} {...(onMine ? { mine: { count: mineCount, open: onMine } } : {})} onSave={onSaveAs} leadRoom={leadRoom} visual={visual} onPick={chooseDeck} onGuide={pagesFor ? () => setHelpOpen(true) : undefined} guideRef={helpDoorRef} onClose={onClose} />
             </div>
           </>
         )}
