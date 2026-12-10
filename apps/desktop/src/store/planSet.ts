@@ -17,5 +17,5 @@ export function withPlanSet(boxes: Box[], id: string, rows: readonly string[], n
   const planSet: PlanSet = { id, rows: [...had, ...rows.filter((r) => !had.includes(r))] };
   const base: Box = existing ?? { id: newId(), kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0 };
   const next: Box = { ...base, updatedAt: new Date().toISOString(), planSet };
-  return existing ? boxes.map((b) => (b === existing ? next : b)) : [...boxes, next];
+  return existing ? boxes.map((b) => (b === existing ? next : b)) : boxes.concat(next);
 }
