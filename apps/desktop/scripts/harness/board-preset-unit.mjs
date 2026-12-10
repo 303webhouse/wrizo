@@ -8,6 +8,7 @@
 //   B6  the list for "What It Will Make": every Card's first line, in the Board's own order, with its lane and level
 //   B7  a Board made from it: new ids everywhere, the same shape, titles only where kept, nothing pointing back; making it twice gives two separate Boards
 //   B8  reading and making write nothing to what they were given
+//   M1, M2  two mutants of the real file are caught
 //
 // Run:  node apps/desktop/scripts/harness/board-preset-unit.mjs
 import { createRequire } from 'node:module';
@@ -29,11 +30,20 @@ if (!fs.existsSync(path.join(SRC, 'store', 'boardPreset.ts'))) {
   console.log('FAIL  src/store/boardPreset.ts does not exist yet\n\nBOARD-PRESET-UNIT VERIFY: FAIL - 1/1 failed');
   process.exit(1);
 }
-const res = await build({
-  stdin: { contents: "export * from './store/boardPreset';", resolveDir: SRC, loader: 'ts' },
-  bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'silent', nodePaths: [path.join(DESKTOP, 'node_modules')],
-});
-const m = await import('data:text/javascript;base64,' + Buffer.from(res.outputFiles[0].text).toString('base64'));
+// `mutant`: [as written, as broken] in boardPreset.ts, to show a check can fail
+async function load(mutant) {
+  const plugins = mutant ? [{ name: 'mutant', setup(b) { b.onLoad({ filter: /boardPreset\.ts$/ }, (a) => {
+    const was = fs.readFileSync(a.path, 'utf8');
+    if (!was.includes(mutant[0])) throw new Error(`the mutant found nothing: ${mutant[0]}`);
+    return { contents: was.replace(mutant[0], mutant[1]), loader: 'ts' };
+  }); } }] : [];
+  const res = await build({
+    stdin: { contents: "export * from './store/boardPreset';", resolveDir: SRC, loader: 'ts' }, plugins,
+    bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'silent', nodePaths: [path.join(DESKTOP, 'node_modules')],
+  });
+  return import('data:text/javascript;base64,' + Buffer.from(res.outputFiles[0].text).toString('base64'));
+}
+const m = await load();
 
 const AT = '2026-04-01T00:00:00.000Z';
 const card = (id, text, extra = {}) => ({ id, kind: 'text', x: 0.1, y: 0.2, w: 0.3, h: 0.12, z: 1, text, updatedAt: AT, ...extra });
@@ -92,6 +102,11 @@ ok('B7: a Board made from it: new ids, the same shape, titles only where kept, n
   J({ meta, cards, defs: defs.map((d) => d.cardKindDef) }));
 
 ok('B8: nothing given was changed', J(BOXES) === before);
+
+const leaky = await load(["const title = ticked.has(card.id) ? firstLine(card.text) : '';", 'const title = firstLine(card.text);']);
+ok('M1 the mutant (a first line kept without a tick) is caught by B1 (LANDED)', J(leaky.shapeFromBoard(BOXES, new Set())).includes('Odrenword'));
+const greedy = await load(['b.kind === 'text' && !b.sourceEntryId && !b.talk', "b.kind === 'text'"]);
+ok('M2 the mutant (every text box is a Card of the preset) is caught by B5 (LANDED)', greedy.shapeFromBoard(BOXES, new Set()).cards.length === 4);
 
 const failed = checks.filter((c) => !c.pass).length;
 console.log(`\nBOARD-PRESET-UNIT VERIFY: ${failed ? `FAIL - ${failed}/${checks.length} failed` : `PASS (${checks.length} checks)`}`);
