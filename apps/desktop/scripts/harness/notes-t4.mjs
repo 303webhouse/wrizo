@@ -198,7 +198,7 @@ try {
       fs.writeFileSync(path.join(FRAMES, `notes-t4-machina-${name}-1366.png`), Buffer.from(shot.data, 'base64'));
       ok(`F ${name}: a frame by ${name} (the room read back)`, worn === room, { worn });
       const read = await ev(`(() => {
-        const lum = (c) => { const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map((v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+        const lum = (c) => { const [r, g, b] = c.match(/[\\d.]+/g).slice(0, 3).map((v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
         const el = document.querySelector('[data-view-card] .board-text');
         if (!el) return null;
         const s = getComputedStyle(el); const a = lum(s.color), b = lum(s.backgroundColor);
