@@ -167,7 +167,6 @@
 [data-theme='machina'] .wz-back-tag[data-colour-slot='e']{ background:var(--reorg-tag-e-fill); color:var(--reorg-tag-e-ink); border-color:var(--reorg-tag-e-edge); }
 [data-theme='machina'] .wz-back-tag[data-colour-slot='f']{ background:var(--reorg-tag-f-fill); color:var(--reorg-tag-f-ink); border-color:var(--reorg-tag-f-edge); }
 .wz-back-colour-menu button{ display:flex; align-items:center; }
-.wz-back-colour-menu button[aria-pressed='true'] .wz-back-colour-name{ text-decoration:underline; text-underline-offset:3px; }
 
 /* THE TEAM B RESTYLE, slice 3 (ARBOR, Nov 20; reorg/backMenu/AssetPartGroups.tsx, AssetGroupsList.tsx). The Assets tab, wide to narrow: "Assets (n)",
    then a group per Part with assets in the Doc's order, its head (fold, tag, name, count) a quiet bar; her Part's group opens with the tab, the others
