@@ -35,6 +35,10 @@ const point = (app, sel) => app.evalJs(`(() => { const b = document.querySelecto
 const move = (app, x, y) => app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, button: 'none', pointerType: 'mouse' });
 const tab = async (app) => { for (const type of ['rawKeyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, nativeVirtualKeyCode: 9 }); };
 
+// how many ears the window has for a key on its way down (the capture phase), read from the browser itself
+const keyEars = async (app) => { const w = await app.cdp('Runtime.evaluate', { expression: 'window' }); const l = await app.cdp('DOMDebugger.getEventListeners', { objectId: w.result.objectId }); return l.listeners.filter((x) => x.type === 'keydown' && x.useCapture).length; };
+const letter = async (app) => { for (const type of ['rawKeyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key: 'q', code: 'KeyQ', windowsVirtualKeyCode: 81, nativeVirtualKeyCode: 81 }); };
+
 async function open(app, theme, door0) {
   await app.evalJs(`window.wrizoTheme.set('${theme}'); history.replaceState(null, '', '/?reorg=1#/page/rn-a'); null`);
   await app.reload();
@@ -90,6 +94,17 @@ await withHarness(async (app) => {
     const word = off?.items.find((i) => i.id === 'reorg-unfiled')?.word;
     ok(`R3 [${name}]: a pointer on a door brings its name out beside the rail, whole and on top; moving away takes it back`,
       !!tip && tip.word === word && tip.beside && tip.inside && tip.whole && tip.onTop && tip.top + tip.height / 2 >= shelf.top && tip.top + tip.height / 2 <= shelf.bottom && gone === null, { tip, gone, word, shelf });
+
+    // R7 (POLISH, Dec 9): no key she types is heard by the rail unless a name is out
+    const quiet = await keyEars(app);
+    await move(app, shelf.x, shelf.y); await sleep(350);
+    const listening = await keyEars(app);
+    const out7 = await app.evalJs(TIP);
+    await letter(app); await sleep(350);
+    const gone7 = await app.evalJs(TIP);
+    const quiet2 = await keyEars(app);
+    await move(app, 700, 400); await sleep(350);
+    ok(`R7 [${name}]: the rail listens for keys only while a name is out, and a key takes the name back`, !!out7 && gone7 === null && listening === quiet + 1 && quiet2 === quiet, { quiet, listening, quiet2, out: !!out7, gone: gone7 === null });
 
     // keyboard: stand on one door and Tab to the next
     // PARKED (Nick, Dec 4: the rail reads Projects, Pages, Boards; Fable, 7:42 pm - the keyboard follows the new order). The line, verbatim:

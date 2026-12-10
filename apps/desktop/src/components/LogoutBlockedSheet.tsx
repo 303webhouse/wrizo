@@ -52,6 +52,19 @@ export function LogoutBlockedSheet() {
   }, [visible]);
 
   if (!block) return null;
+  // nothing of her writing is unsaved: only presets the account has no room for (TRUST; the words are Fable's, Dec 9)
+  if (block.presets && block.count === 0) {
+    return (
+      <div className="wz-logout-sheet" role="alertdialog" aria-modal="true" aria-labelledby="wz-logout-sheet-body">
+        <div className="wz-logout-sheet-panel" ref={panelRef}>
+          <p id="wz-logout-sheet-body" className="wz-logout-sheet-body">{t('myPresetsLost')}</p>
+          <button type="button" className="wz-btn wz-primary" ref={stayRef} onClick={() => clearLogoutBlock()}>{t('myPresetsStay')}</button>
+          {/* not force: she has answered about the presets, and unsaved writing is checked again */}
+          <button type="button" className="wz-link" onClick={() => { clearLogoutBlock(); requestLogout('presetsAnswered'); }}>{t('myPresetsLogOut')}</button>
+        </div>
+      </div>
+    );
+  }
   const words = logoutWords(block.count, t);
   const rejected = rejectedLine(block.rejectedTitles, t);
 
@@ -60,6 +73,7 @@ export function LogoutBlockedSheet() {
       <div className="wz-logout-sheet-panel" ref={panelRef}>
         <p id="wz-logout-sheet-body" className="wz-logout-sheet-body">{words.body}</p>
         {rejected && <p className="wz-logout-sheet-rejected">{rejected}</p>}
+        {block.presets && <p className="wz-logout-sheet-rejected">{t('myPresetsLost')}</p>}
         <button type="button" className="wz-btn wz-primary" ref={stayRef} onClick={() => clearLogoutBlock()}>
           {t('logoutStay')}
         </button>
