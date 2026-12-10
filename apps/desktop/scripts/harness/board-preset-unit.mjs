@@ -105,7 +105,7 @@ ok('B8: nothing given was changed', J(BOXES) === before);
 
 const leaky = await load(["const title = ticked.has(card.id) ? firstLine(card.text) : '';", 'const title = firstLine(card.text);']);
 ok('M1 the mutant (a first line kept without a tick) is caught by B1 (LANDED)', J(leaky.shapeFromBoard(BOXES, new Set())).includes('Odrenword'));
-const greedy = await load(['b.kind === 'text' && !b.sourceEntryId && !b.talk', "b.kind === 'text'"]);
+const greedy = await load(["b.kind === 'text' && !b.sourceEntryId && !b.talk", "b.kind === 'text'"]);
 ok('M2 the mutant (every text box is a Card of the preset) is caught by B5 (LANDED)', greedy.shapeFromBoard(BOXES, new Set()).cards.length === 4);
 
 const failed = checks.filter((c) => !c.pass).length;
