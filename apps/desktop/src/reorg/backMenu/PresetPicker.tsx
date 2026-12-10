@@ -62,7 +62,8 @@ export function PresetPicker({ title, action, onUse, onDoor, onClose }: {
 
   const q = query.trim().toLowerCase();
   const shown = q ? all.filter((x) => x.preset.name.toLowerCase().includes(q)) : all;
-  const chosen = shown.find((x) => x.id === picked) ?? shown[0] ?? null;
+  // after a delete nothing is chosen until she picks: the next card would otherwise slide under her pointer with its own Delete, and a double press would take two
+  const chosen = shown.find((x) => x.id === picked) ?? (gone ? null : shown[0] ?? null);
   const count = (n: number, one: DeskTermId, many: DeskTermId): string => (n === 1 ? t(one) : t(many).replace('{n}', String(n)));
   const kindLine = (p: MyPreset): string => (p.rows.length ? count(p.rows.length, 'myPresetCardRowOne', 'myPresetCardRows') : count(p.sections.length, 'myPresetCardSectionOne', 'myPresetCardSections'));
   const sentence = (p: MyPreset): string => {

@@ -19,6 +19,7 @@
 //      F2 filling adds the rows after hers, with the question and the colour, makes no Section, and one Undo takes back exactly those
 //      F3 with two Plans the preset keeps, and fills, the Plan SHOWING
 // DELETE X1 (Fable, Dec 9, 7:10 pm) the chosen card alone carries Delete, an icon named for the preset; pressing it removes that preset only, leaves its mark, shows one line with Undo, and writes nothing else
+//         and leaves NOTHING chosen, so no Delete slides under her pointer (a double press would take a second one)
 //      X2 Undo brings the same preset back under the same id, stamped after the mark
 //
 // Run (the Actions harness):  node apps/desktop/scripts/harness/my-presets-use.mjs
@@ -232,12 +233,12 @@ await withHarness(async (app) => {
   const icon = await app.evalJs("(() => { const all = [...document.querySelectorAll('[data-mine-delete]')]; const b = all[0]; return b ? { n: all.length, id: b.getAttribute('data-mine-delete'), label: b.getAttribute('aria-label'), tip: b.getAttribute('data-tip'), word: b.textContent.trim() } : null; })()");
   const pressed = await press(app, '[data-mine-delete]');
   const left = await app.evalJs(listJs());
-  const after = await app.evalJs("(() => ({ line: document.querySelector('[data-mine-gone] span')?.textContent.trim() || null, onUndo: !!document.activeElement?.matches('[data-mine-undo]'), cards: document.querySelectorAll('[data-mine-card]').length, total: document.querySelector('[data-mine-total]')?.textContent }))()");
+  const after = await app.evalJs("(() => ({ line: document.querySelector('[data-mine-gone] span')?.textContent.trim() || null, onUndo: !!document.activeElement?.matches('[data-mine-undo]'), cards: document.querySelectorAll('[data-mine-card]').length, total: document.querySelector('[data-mine-total]')?.textContent, chosen: document.querySelectorAll('[data-mine-card][aria-pressed=\"true\"]').length, dels: document.querySelectorAll('[data-mine-delete]').length, use: document.querySelector('[data-mine-use]')?.disabled }))()");
   const marked = await app.evalJs(`(() => { for (let i = 0; i < localStorage.length; i += 1) { try { const v = JSON.parse(localStorage.getItem(localStorage.key(i))); if (v && v.presets && v.presets.at) return { gone: v.presets[${J(target)}], at: v.presets.fieldAt[${J(target)}] }; } catch { /* not JSON */ } } return null; })()`);
   ok('X1: the chosen card alone carries Delete, an icon that names the preset; pressing it removes that one, leaves its mark, shows one line with Undo (focused) and changes none of her pages',
     !!icon && icon.n === 1 && icon.id === target && icon.label === `Delete “${MYSTERY}”` && icon.tip === icon.label && icon.word === '' && pressed.pressed === true
     && J(left.map((x) => x.id)) === J(had.map((x) => x.id).filter((i) => i !== target)) && !!marked && marked.gone === null
-    && after.line === `“${MYSTERY}” deleted.` && after.onUndo && after.cards === had.length - 1 && after.total === String(had.length - 1) && J(await app.evalJs(allJs())) === entriesWere,
+    && after.chosen === 0 && after.dels === 0 && after.use === true && after.line === `“${MYSTERY}” deleted.` && after.onUndo && after.cards === had.length - 1 && after.total === String(had.length - 1) && J(await app.evalJs(allJs())) === entriesWere,
     J({ icon, pressed, left: left.length, had: had.length, marked, after }));
   await press(app, '[data-mine-undo]');
   const back = await app.evalJs(listJs());

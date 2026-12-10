@@ -88,6 +88,8 @@ const newPage = async (app) => { await docs(app); await press(app, '[data-new-ki
 const fromPlan = async (app) => { await seed(app, true); await press(app, '[data-plan-presets]'); await press(app, '[data-plan-my-presets]'); await sleep(500); };
 
 export default {
+  'a1-delete': async (app) => { await newPage(app); await app.evalJs("document.querySelector('[data-mine-delete]')?.focus(); null"); await sleep(500); },
+  'a1-deleted': async (app) => { await newPage(app); await press(app, '[data-mine-delete]'); await sleep(700); },
   'a1-door': async (app) => { await docs(app); await app.evalJs("document.querySelector('[data-new-kind=\"mine\"]')?.scrollIntoView({ block: 'center' }); null"); await sleep(400); },
   'a1-new-page': newPage,
   'a1-made': async (app) => { await newPage(app); await press(app, '[data-mine-use]'); await sleep(1500); await app.evalJs("document.documentElement.setAttribute('data-room', 'dark'); if (document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') !== 'true') document.querySelector('.wz-tutor-grip')?.click(); null"); await sleep(700); await app.evalJs("document.getElementById('wz-tutor-tab-plan')?.click(); null"); await sleep(900); },
