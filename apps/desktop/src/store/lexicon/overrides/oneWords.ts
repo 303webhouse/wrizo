@@ -479,6 +479,7 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   planSecMadeOne: '1 row added from your Sections.',
   planSecNone: 'This Page has no Sections yet.',
   myPresetKindPage: 'Page',
+  myPresetLeftPages: 'Placed Pages and links',
   myPresetDocKind: 'Page preset',
   myPresetAddPart: 'Add Sections',
   myPresetPartName: 'Name the Section',
