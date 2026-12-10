@@ -877,7 +877,7 @@ export const CANONICAL_CHROME = {
   boardKindWorldLine: "Decks for people, places, cultures, history.",
   boardKindMapLine: "A drawing surface for maps. Pins come later.",
   boardKindStoryboardLine: "Frames in a row with notes under each.",
-  boardKindSourcesLine: "Imported files, links and quotes, sorted.",
+  boardKindSourcesLine: "Imports, links and quotes, sorted.",
   boardKindBlankLine: "An open Board. Make it anything.",
   boardKindChip: "Board kind: {kind}",
   boardKindFoot: "Changing the kind changes how it opens. Nothing on the Board moves.",
