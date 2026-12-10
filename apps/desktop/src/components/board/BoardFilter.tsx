@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useDeskLexicon } from '../../store/deskLexicon';
-import { COLOUR_SLOTS, slotLetter, type ColourSlot } from '../../reorg/colourSlots';
+import { COLOUR_SLOTS, SLOT_WORD, slotLetter, type ColourSlot } from '../../reorg/colourSlots';
 import { filtering, NO_FILTER, type BoardFilter, type tagsOnCards } from '../../store/boardFilter';
-import { herTags, tagKey } from '../../store/cardTags';
+import { tagKey } from '../../store/cardTags';
 
 // THE FILTER ROW (T5, N6-d1): a funnel at the Board's head opens one row - the tags she picked and a button for more, six colour tags, "no words yet", the count, Dim the Rest or Only Matches, and the way out. It stands in the room ABOVE the Board
 // (45-board-filter.css), so nothing on the Board moves when it opens. Every control is an icon that names itself in the rail's small pop-up, under a pointer or the keyboard's focus.
@@ -38,10 +38,6 @@ export function BoardFilterRow({ open, onOpen, filter, onFilter, only, onOnly, m
   const [list, setList] = useState<{ left: number; top: number } | null>(null);
   const [typed, setTyped] = useState('');
   const addRef = useRef<HTMLButtonElement>(null);
-  // HER SPELLING (the notes walk's line 7): the list and the chip spell a tag as her other surfaces do (herTags()), not as this Board's first Card does. Read again only when what these Cards say changes.
-  const said = tags.map((x) => `${x.tag}:${x.count}`).join(' ');
-  const hers = useMemo(() => (open ? new Map(herTags().map((x) => [x.key, x.tag])) : null), [open, said]);
-  const spell = (tag: string) => hers?.get(tagKey(tag)) ?? tag;
   const picked = filter.tags.map(tagKey);
   const unpicked = tags.filter((x) => !picked.includes(x.key));
   const offered = unpicked.filter((x) => x.key.includes(tagKey(typed)));
@@ -64,8 +60,8 @@ export function BoardFilterRow({ open, onOpen, filter, onFilter, only, onOnly, m
           {(filter.tags.length > 0 || unpicked.length > 0) && (
             <span className="board-filter-group board-filter-tagzone" role="group" aria-label={t('boardFilterTag')}>
               {filter.tags.map((tag) => (
-                <button key={tag} type="button" className="board-filter-chip" data-filter-tag-chip={tagKey(tag)} {...names(t('boardFilterTagOff'))} aria-label={`${t('boardFilterTagOff')} #${spell(tag)}`} onClick={() => drop(tag)}>
-                  <span>#{spell(tag)}</span>{CLOSE}
+                <button key={tag} type="button" className="board-filter-chip" data-filter-tag-chip={tagKey(tag)} {...names(t('boardFilterTagOff'))} aria-label={`${t('boardFilterTagOff')} #${tag}`} onClick={() => drop(tag)}>
+                  <span>#{tag}</span>{CLOSE}
                 </button>
               ))}
               {unpicked.length > 0 && <button ref={addRef} type="button" className="board-filter-btn" data-filter-tag-add="" aria-expanded={!!list} {...names(t('boardFilterTag'))} onClick={openList}>{TAG}</button>}
@@ -73,7 +69,7 @@ export function BoardFilterRow({ open, onOpen, filter, onFilter, only, onOnly, m
           )}
           <span className="board-filter-group" role="group" aria-label={t('reorgColour')}>
             {COLOUR_SLOTS.map((s) => (
-              <button key={s} type="button" className="board-filter-btn" data-filter-colour={s} aria-pressed={filter.colours.includes(s)} {...names(t('boardFilterColour').replace('{x}', slotLetter(s)))} onClick={() => colour(s)}>
+              <button key={s} type="button" className="board-filter-btn" data-filter-colour={s} aria-pressed={filter.colours.includes(s)} {...names(t(SLOT_WORD[s]))} onClick={() => colour(s)}>
                 <span className="wz-back-tag" data-colour-slot={s} aria-hidden="true">{slotLetter(s)}</span>
               </button>
             ))}
@@ -98,7 +94,7 @@ export function BoardFilterRow({ open, onOpen, filter, onFilter, only, onOnly, m
             onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); if (offered[0]) take(offered[0].tag); } }} />
           <div className="board-filter-tags-list">
             {offered.map((x) => (
-              <button key={x.key} type="button" data-filter-tag={x.key} data-count={x.count} onClick={() => take(x.tag)}><span>#{spell(x.tag)}</span><span>{x.count}</span></button>
+              <button key={x.key} type="button" data-filter-tag={x.key} data-count={x.count} onClick={() => take(x.tag)}><span>#{x.tag}</span><span>{x.count}</span></button>
             ))}
           </div>
         </div>, document.body) : null}
