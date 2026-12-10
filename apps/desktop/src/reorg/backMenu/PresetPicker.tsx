@@ -3,11 +3,11 @@ import { createPortal } from 'react-dom';
 import { useDeskLexicon } from '../../store/deskLexicon';
 import type { DeskTermId } from '../../store/lexicon/terms';
 import { InkTip } from '../../components/ink/InkTip';
-import { presetBar, useMyPresets, type MyPreset } from './myPresets';
+import { presetBar, removePreset, restorePreset, useMyPresets, type MyPreset } from './myPresets';
 
 // MY PRESETS (PRESETS-B, step 2 P2; mockup A1): her presets as cards, the sentence of what the chosen one holds, and one button. Two doors lead here, under ?plans=1: "My Presets" under the New Page doors (the button is "Make Page")
 // and "My Presets" in the Plan tab's Presets list (the button is "Fill the Plan"). A card draws the preset's SHAPE, bars for its rows or Sections in their colours, never a word of them. The box writes nothing: the host does.
-// New Preset and editing are P3; Board and Project presets come after.
+// The chosen card carries Delete (an icon that names itself): one line with Undo stands until the next act or the box closes. New Preset and editing are P3; Board and Project presets come after.
 
 export type PickerDoor = 'blank' | 'story' | 'script' | 'paper' | 'work' | 'guide';
 const DOORS: [PickerDoor, DeskTermId, string][] = [
@@ -37,6 +37,9 @@ export function PresetPicker({ title, action, onUse, onDoor, onClose }: {
   const all = useMyPresets();
   const [query, setQuery] = useState('');
   const [picked, setPicked] = useState<string | null>(null);
+  const [gone, setGone] = useState<{ id: string; preset: MyPreset } | null>(null);   // the one delete that can still be undone
+  const undo = useRef<HTMLButtonElement | null>(null);
+  useEffect(() => { if (gone) undo.current?.focus(); }, [gone]);
   const field = useRef<HTMLInputElement | null>(null);
   const root = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
@@ -97,7 +100,7 @@ export function PresetPicker({ title, action, onUse, onDoor, onClose }: {
             {!shown.length && <p className="wz-mine-none" data-mine-none="">{t(all.length ? 'myPresetNoMatch' : 'myPresetNone')}</p>}
             <ul className="wz-mine-cards">
               {shown.map(({ id, preset }) => (
-                <li key={id}>
+                <li key={id} className="wz-mine-cell">
                   <button type="button" className="wz-mine-card" data-mine-card={id} aria-pressed={chosen?.id === id} onClick={() => setPicked(id)}>
                     <span className="wz-mine-map" aria-hidden="true">
                       {linesOf(preset).slice(0, SHOWN_LINES).map((l, i) => (
@@ -111,9 +114,21 @@ export function PresetPicker({ title, action, onUse, onDoor, onClose }: {
                     </span>
                     <span className="wz-mine-made" data-mine-made="">{madeOn(preset.made)}</span>
                   </button>
+                  {chosen?.id === id && (
+                    <button type="button" className="wz-mine-del" data-mine-delete={id} aria-label={t('myPresetDelete').replace('{name}', () => preset.name)} data-tip={t('myPresetDelete').replace('{name}', () => preset.name)}
+                      onClick={() => { removePreset(id); setPicked(null); setGone({ id, preset }); }}>
+                      <Glyph d="M2.5 3.5h9M5.5 3.5v-2h3v2M3.5 3.5l.6 9h5.8l.6-9M5.8 6v4M8.2 6v4" />
+                    </button>
+                  )}
                 </li>
               ))}
             </ul>
+            {gone && (
+              <div className="wz-mine-gone" data-mine-gone="" role="status">
+                <span>{t('myPresetDeleted').replace('{name}', () => gone.preset.name)}</span>
+                <button ref={undo} type="button" data-mine-undo="" onClick={() => { restorePreset(gone.id, gone.preset); setPicked(gone.id); setGone(null); field.current?.focus(); }}>{t('graftUndo')}</button>
+              </div>
+            )}
             <div className="wz-pfs-foot wz-mine-foot">
               <span className="wz-pfs-footnote" data-mine-sum="">{chosen ? sentence(chosen.preset) : ''}</span>
               <button type="button" className="wz-pfs-btn wz-pfs-make" data-mine-use="" disabled={!usable} onClick={() => { if (chosen) onUse(chosen.preset); }}>{t(action)}</button>

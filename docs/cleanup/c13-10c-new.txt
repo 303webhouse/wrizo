@@ -2046,3 +2046,5 @@ myPresetNoMatch=No preset by that name.
 myPresetFilled={n} rows added from “{name}”.
 myPresetFilledOne=1 row added from “{name}”.
 myPresetBlank=Blank Doc
+myPresetDelete=Delete “{name}”
+myPresetDeleted=“{name}” deleted.
