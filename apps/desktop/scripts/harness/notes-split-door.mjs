@@ -70,8 +70,9 @@ try {
       if (!p) return;
       await app.mouseMove(p.x, p.y);
       await app.mouseDown(p.x, p.y);
-      for (let i = 1; i <= 4; i += 1) await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: p.x + i * 6, y: p.y - i * 5, button: 'left', buttons: 1, pointerType: 'mouse' });
-      await app.mouseUp(p.x + 24, p.y - 20);
+      // down and right, so the tagged Card stays in view after the zoom
+      for (let i = 1; i <= 4; i += 1) await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: p.x + i * 20, y: p.y + i * 20, button: 'left', buttons: 1, pointerType: 'mouse' });
+      await app.mouseUp(p.x + 80, p.y + 80);
       await sleep(500);
     };
     // the Page, written in: EDIT, her caret in line 40, scrolled down, the Board beside it
@@ -187,6 +188,8 @@ try {
     await press('.script-sheet .script-el[data-doc-index="41"]');
     await ev("(() => { const a = document.querySelector('.script-sheet .script-el-active'); if (!a) return null; a.focus(); const r = document.createRange(); r.setStart(a.firstChild, 6); r.collapse(true); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return null; })()");
     await sleep(300);
+    await app.cdp('Input.insertText', { text: 'x' });   // a screenplay notes her caret from her own keys, never from a caret put by script
+    await sleep(2600);
     await beside('d-script');
     const stood9 = await ev(SCRIPT_PLACE);
     await press(CHIP);
@@ -198,7 +201,7 @@ try {
     const ret9 = await ev(SCRIPT_PLACE);
     const side9 = (await ev(PAGE)).split;
     ok('D9 a screenplay: the same door, and Back gives her line, caret, scroll and the split',
-      view9 === 'deep' && !!stood9 && stood9.line === 41 && stood9.top > 100 && !!ret9 && ret9.line === stood9.line && ret9.caret === stood9.caret && ret9.caret !== null && Math.abs(ret9.top - stood9.top) <= 2 && side9 === 'd-board', { view9, stood9, ret9, side9 });
+      view9 === 'deep' && !!stood9 && stood9.line === 41 && stood9.caret === 7 && stood9.top > 100 && !!ret9 && ret9.line === stood9.line && ret9.caret === stood9.caret && ret9.caret !== null && Math.abs(ret9.top - stood9.top) <= 2 && side9 === 'd-board', { view9, stood9, ret9, side9 });
   });
 } catch (e) {
   fails += 1;
