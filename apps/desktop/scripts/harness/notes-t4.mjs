@@ -13,6 +13,8 @@
 //   V10 Back returns to the Page she came from, with Search still on Tags
 //   V11 a Journal Card is not offered Move
 //   F   frames for the read, Machina by day and by night
+//   V12 the Card's words read on the Card, by day and by night
+//   V13 the corner links (Full screen, Sign out) lie over nothing in the view's head
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
 import fs from 'node:fs';
@@ -195,6 +197,20 @@ try {
       const shot = await app.cdp('Page.captureScreenshot', { format: 'png' });
       fs.writeFileSync(path.join(FRAMES, `notes-t4-machina-${name}-1366.png`), Buffer.from(shot.data, 'base64'));
       ok(`F ${name}: a frame by ${name} (the room read back)`, worn === room, { worn });
+      const read = await ev(`(() => {
+        const lum = (c) => { const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map((v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+        const el = document.querySelector('[data-view-card] .board-text');
+        if (!el) return null;
+        const s = getComputedStyle(el); const a = lum(s.color), b = lum(s.backgroundColor);
+        return { ratio: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05), color: s.color, back: s.backgroundColor };
+      })()`);
+      ok(`V12 the Card's words read on the Card by ${name}`, !!read && read.ratio >= 4.5, read);
+      const over = await ev(`(() => {
+        const head = [...document.querySelectorAll('.wz-tagview-head > *')].map((e) => e.getBoundingClientRect());
+        return [...document.querySelectorAll('[data-corner-inline] button')].map((e) => [e.textContent, e.getBoundingClientRect()])
+          .filter(([, c]) => head.some((h) => c.left < h.right && h.left < c.right && c.top < h.bottom && h.top < c.bottom)).map(([t]) => t);
+      })()`);
+      ok(`V13 the corner links lie over nothing in the head by ${name}`, Array.isArray(over) && over.length === 0, over);
     }
 
     await press('[data-view-back]');
