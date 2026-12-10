@@ -212,8 +212,11 @@ await withHarness(async (app) => {
   f0.items = await app.evalJs("[...document.querySelectorAll('[data-board-kind-menu] [data-kind-item]')].map((i) => [i.getAttribute('data-kind-item'), i.getAttribute('aria-checked')])");
   await press('[data-kind-item="plan"]', 2800);
   f0.after = { meta: await app.evalJs(META('pk-first')), stamp: (await app.evalJs(ENTRY('pk-first')))?.updatedAt, view: await app.evalJs(VIEW) };
-  ok('C6: a Page\'s first Plan with no saved kind reads "Plan", is marked so in the menu, is not offered Blank, and picking Plan writes nothing',
-    f0.chip?.kind === 'plan' && /^plan/i.test(f0.chip.word) && J(f0.items.map((i) => i[0])) === J(['plan', 'world', 'map', 'storyboard', 'sources']) && J(f0.items.filter((i) => i[1] === 'true').map((i) => i[0])) === J(['plan']) && !f0.after.meta?.boardKind && f0.after.stamp === f0.stamp && f0.after.view === f0.view, J(f0));
+  // PARKED, NOT DELETED (Fable, Dec 9, 6:00 pm: stale since S5, which offers the series Plan as the sixth item). The former check, verbatim:
+  //>  ok('C6: a Page\'s first Plan with no saved kind reads "Plan", is marked so in the menu, is not offered Blank, and picking Plan writes nothing',
+  //>  f0.chip?.kind === 'plan' && /^plan/i.test(f0.chip.word) && J(f0.items.map((i) => i[0])) === J(['plan', 'world', 'map', 'storyboard', 'sources']) && J(f0.items.filter((i) => i[1] === 'true').map((i) => i[0])) === J(['plan']) && !f0.after.meta?.boardKind && f0.after.stamp === f0.stamp && f0.after.view === f0.view, J(f0));
+  ok('C6 [successor, S5]: a Page\'s first Plan with no saved kind reads "Plan", is marked so in the menu, is not offered Blank, and picking Plan writes nothing',
+    f0.chip?.kind === 'plan' && /^plan/i.test(f0.chip.word) && J(f0.items.map((i) => i[0])) === J(['plan', 'world', 'map', 'storyboard', 'sources', 'series-plan']) && J(f0.items.filter((i) => i[1] === 'true').map((i) => i[0])) === J(['plan']) && !f0.after.meta?.boardKind && f0.after.stamp === f0.stamp && f0.after.view === f0.view, J(f0));
 
   await open('pk-unknown');
   const u0 = { chip: await app.evalJs(CHIP), view: await app.evalJs(VIEW), meta: await app.evalJs(META('pk-unknown')) };
