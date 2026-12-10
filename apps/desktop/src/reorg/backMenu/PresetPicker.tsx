@@ -4,11 +4,13 @@ import { useDeskLexicon } from '../../store/deskLexicon';
 import type { DeskTermId } from '../../store/lexicon/terms';
 import { InkTip } from '../../components/ink/InkTip';
 import { PresetsHeldNote } from '../PresetsHeldNote';
-import { presetBar, removePreset, restorePreset, useMyPresets, type MyPreset } from './myPresets';
+import { presetBar, removePreset, restorePreset, savePreset, useMyPresets, type MyPreset } from './myPresets';
+import { PresetEditor } from './PresetEditor';
 
 // MY PRESETS (PRESETS-B, step 2 P2; mockup A1): her presets as cards, the sentence of what the chosen one holds, and one button. Two doors lead here, under ?plans=1: "My Presets" under the New Page doors (the button is "Make Page")
 // and "My Presets" in the Plan tab's Presets list (the button is "Fill the Plan"). A card draws the preset's SHAPE, bars for its rows or Sections in their colours, never a word of them. The box writes nothing: the host does.
-// The chosen card carries Delete (an icon that names itself): one line with Undo stands until the next act or the box closes. New Preset and editing are P3; Board and Project presets come after.
+// The chosen card carries Edit, Duplicate and Delete (icons that name themselves): a delete leaves one line with Undo until the next act or the box closes. New Preset and Edit open the editor over the box (P3,
+// PresetEditor.tsx), and this box's own keys wait while it is open. Board and Project presets come after.
 
 export type PickerDoor = 'blank' | 'story' | 'script' | 'paper' | 'work' | 'guide';
 const DOORS: [PickerDoor, DeskTermId, string][] = [
@@ -41,12 +43,17 @@ export function PresetPicker({ title, action, onUse, onDoor, onClose }: {
   const [gone, setGone] = useState<{ id: string; preset: MyPreset } | null>(null);   // the one delete that can still be undone
   const undo = useRef<HTMLButtonElement | null>(null);
   useEffect(() => { if (gone) undo.current?.focus(); }, [gone]);
+  const [editing, setEditing] = useState<{ id: string | null; preset: MyPreset | null } | null>(null);   // the editor open: a preset of hers, or a new one
+  const editingRef = useRef(editing);
+  editingRef.current = editing;
+  const [full, setFull] = useState(false);   // a Duplicate that found no room
   const field = useRef<HTMLInputElement | null>(null);
   const root = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     const was = document.activeElement as HTMLElement | null;
     field.current?.focus();
     const key = (e: KeyboardEvent): void => {
+      if (editingRef.current) return;
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose(); return; }
       if (e.key !== 'Tab' || !root.current) return;
       const items = [...root.current.querySelectorAll<HTMLElement>('input, button:not(:disabled)')];
@@ -81,7 +88,18 @@ export function PresetPicker({ title, action, onUse, onDoor, onClose }: {
   // a Plan can only be filled from a preset that has rows
   const usable = !!chosen && (action !== 'myPresetFill' || chosen.preset.rows.length > 0);
 
-  return createPortal(
+  const duplicate = (p: MyPreset): void => {
+    const done = savePreset(t('myPresetCopyName').replace('{name}', () => p.name), p);
+    if (done.ok) { setPicked(done.id); setGone(null); setQuery(''); } else setFull(true);
+  };
+  const named = (word: DeskTermId, name: string): string => t(word).replace('{name}', () => name);
+  const act = (what: string, word: DeskTermId, name: string, path: string, id: string, run: () => void) => (
+    <button type="button" className={`wz-mine-act wz-mine-act--${what}`} {...{ [`data-mine-${what}`]: id }} aria-label={named(word, name)} data-tip={named(word, name)} onClick={() => { setFull(false); run(); }}>
+      <Glyph d={path} />
+    </button>
+  );
+
+  return (<>{createPortal(
     <div className="wz-pfs-scrim" data-my-presets-scrim="" onKeyDown={(e) => e.stopPropagation()} onPointerDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div ref={root} tabIndex={-1} className={onDoor ? 'wz-pfs wz-mine wz-mine--doors' : 'wz-pfs wz-mine'} role="dialog" aria-modal="true" aria-label={t(title)} data-my-presets="">
         <div className="wz-pfs-head">
@@ -98,7 +116,10 @@ export function PresetPicker({ title, action, onUse, onDoor, onClose }: {
             </ul>
           )}
           <div className="wz-mine-main">
-            <div className="wz-pfs-colhead">{t('myPresets')}</div>
+            <div className="wz-mine-headrow">
+              <div className="wz-pfs-colhead">{t('myPresets')}</div>
+              <button type="button" className="wz-pfs-btn wz-mine-new" data-mine-new="" onClick={() => { setFull(false); setEditing({ id: null, preset: null }); }}><Glyph d="M7 2.5v9M2.5 7h9" />{t('myPresetNew')}</button>
+            </div>
             {!shown.length && <p className="wz-mine-none" data-mine-none="">{t(all.length ? 'myPresetNoMatch' : 'myPresetNone')}</p>}
             <ul className="wz-mine-cards">
               {shown.map(({ id, preset }) => (
@@ -117,10 +138,11 @@ export function PresetPicker({ title, action, onUse, onDoor, onClose }: {
                     <span className="wz-mine-made" data-mine-made="">{madeOn(preset.made)}</span>
                   </button>
                   {chosen?.id === id && (
-                    <button type="button" className="wz-mine-del" data-mine-delete={id} aria-label={t('myPresetDelete').replace('{name}', () => preset.name)} data-tip={t('myPresetDelete').replace('{name}', () => preset.name)}
-                      onClick={() => { removePreset(id); setPicked(null); setGone({ id, preset }); }}>
-                      <Glyph d="M2.5 3.5h9M5.5 3.5v-2h3v2M3.5 3.5l.6 9h5.8l.6-9M5.8 6v4M8.2 6v4" />
-                    </button>
+                    <span className="wz-mine-acts">
+                      {act('edit', 'myPresetEdit', preset.name, 'M9.5 2l2.5 2.5L5 11.5H2.5V9z', id, () => setEditing({ id, preset }))}
+                      {act('copy', 'myPresetCopy', preset.name, 'M4.5 4.5h8v8h-8zM2 9.5V2h7.5', id, () => duplicate(preset))}
+                      {act('delete', 'myPresetDelete', preset.name, 'M2.5 3.5h9M5.5 3.5v-2h3v2M3.5 3.5l.6 9h5.8l.6-9M5.8 6v4M8.2 6v4', id, () => { removePreset(id); setPicked(null); setGone({ id, preset }); })}
+                    </span>
                   )}
                 </li>
               ))}
@@ -131,6 +153,7 @@ export function PresetPicker({ title, action, onUse, onDoor, onClose }: {
                 <button ref={undo} type="button" data-mine-undo="" onClick={() => { restorePreset(gone.id, gone.preset); setPicked(gone.id); setGone(null); field.current?.focus(); }}>{t('graftUndo')}</button>
               </div>
             )}
+            {full && <p className="wz-mine-held" role="alert" data-mine-full="">{t('myPresetFull')}</p>}
             <PresetsHeldNote className="wz-mine-held" />
             <div className="wz-pfs-foot wz-mine-foot">
               <span className="wz-pfs-footnote" data-mine-sum="">{chosen ? sentence(chosen.preset) : ''}</span>
@@ -142,5 +165,7 @@ export function PresetPicker({ title, action, onUse, onDoor, onClose }: {
       </div>
     </div>,
     document.body,
-  );
+  )}
+  {editing && <PresetEditor id={editing.id} preset={editing.preset} onClose={() => setEditing(null)} onSaved={(id) => { setEditing(null); setPicked(id); setGone(null); setQuery(''); }} />}
+  </>);
 }

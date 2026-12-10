@@ -9,7 +9,7 @@ import { presetBar, savePreset, shapeFromPage } from './myPresets';
 // SAVE AS PRESET (My Presets, step 2 P1; mockup A2). Her Page's shape: the name she types, what the preset will make, what is Kept and what is Left Behind. A view over myPresets.ts: the Page is read once when the box opens and
 // nothing is written until "Save Preset". Reached from the foot of the Plan tab's Presets list, under ?plans=1. The Kind shows Page only: Board and Project presets are not built yet.
 
-const GUIDE_TERM: Record<StyleGuide, DeskTermId> = { mla: 'styleGuideMla', apa: 'styleGuideApa', chicago: 'styleGuideChicago', ap: 'styleGuideAp' };
+export const GUIDE_TERM: Record<StyleGuide, DeskTermId> = { mla: 'styleGuideMla', apa: 'styleGuideApa', chicago: 'styleGuideChicago', ap: 'styleGuideAp' };
 const SaveGlyph = () => (
   <svg className="wz-pfs-glyph" viewBox="0 0 14 14" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.1">
     <path d="M1.5 1.5h9l2 2v9h-11z" /><path d="M4 1.5v3.5h5.5V1.5M4 12.5V8h6v4.5" />
