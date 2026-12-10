@@ -43,7 +43,7 @@ async function open(app, plans) {
   await sleep(900);
 }
 const openProjects = async (app) => ((await app.evalJs("!!document.querySelector('.wz-reorg-projects')")) ? { pressed: true } : press(app, '[data-reorg-rail] [data-category=reorg-projects]', 800));
-const DRAWERS = "(() => { window.wrizoFlushNow && window.wrizoFlushNow(); return JSON.parse(localStorage.getItem('writer-studio-drawers') || '[]').filter((d) => !d.deletedAt).map((d) => ({ id: d.id, name: d.name })); })()";
+let DRAWERS = '';   // written inside the run, after the seams are up (item141, the settle guard)
 /** A Project made through the guide; says what it made, whether every press landed, and the room as it stands right after. */
 async function start(app, path) {
   const had = new Set((await app.evalJs(DRAWERS)).map((d) => d.id));
@@ -73,6 +73,7 @@ await withHarness(async (app) => {
   await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'Desk' });
   try { await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 }); } catch { /* the checks record what follows */ }
   await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams' });
+  DRAWERS = "(() => { window.wrizoFlushNow && window.wrizoFlushNow(); return JSON.parse(localStorage.getItem('writer-studio-drawers') || '[]').filter((d) => !d.deletedAt).map((d) => ({ id: d.id, name: d.name })); })()";
   const RAW = "(() => { if (window.wrizoFlushNow) window.wrizoFlushNow(); return ['writer-studio-drawers', 'writer-studio-projects', 'writer-studio-journal-entries'].map((k) => localStorage.getItem(k) || ''); })()";
   await app.evalJs("window.wrizoCreateJournalPage({ id: 'pg-1', text: 'A page to start from', createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'loose' }); window.wrizoFlushNow(); null");
   await open(app, '1');
