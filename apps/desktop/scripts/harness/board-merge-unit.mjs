@@ -37,6 +37,13 @@ const ids = (list) => list.map((b) => b.id).sort().join(',');
 const one = (list, id) => list.find((b) => b.id === id);
 
 const run = (merge, mine, theirs, base, newer = 'mine') => merge({ mine, theirs, base, newer });
+// a Card-field definition, shape A: a connection with no ends
+const def = (id, over = {}) => ({ id, kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: 0, cardKindDef: { id: `kind-${id}` }, ...over });
+// the merge the sync uses today (store/boxTombstones.ts), for the same entries
+const today = await (async () => {
+  const out = await build({ stdin: { contents: "export { mergeBoxLists, liveBoxes } from './store/boxTombstones';", resolveDir: SRC, loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'silent' });
+  return import('data:text/javascript;base64,' + Buffer.from(out.outputFiles[0].text).toString('base64'));
+})();
 
 // each case: [name, (merge) => [passed, what it got]]
 const CASES = [
@@ -63,6 +70,10 @@ const CASES = [
   ['D2 the same two Cards joined on both sides: one line', (m) => { const both = [card('a'), card('b')]; const r = run(m, [...both, line('l1', 'a', 'b')], [...both, line('l2', 'b', 'a')], both); return [ids(r) === 'a,b,l1', ids(r)]; }],
   ['D3 the same Page pinned on both sides: one pin', (m) => { const r = run(m, [pin('p1', 'page-1')], [pin('p2', 'page-1')], [], 'theirs'); return [ids(r) === 'p2', ids(r)]; }],
   ['D4 two pins of one Page already on one side both stay', (m) => { const two = [pin('p1', 'page-1'), pin('p2', 'page-1')]; const r = run(m, two, two, two); return [ids(r) === 'p1,p2', ids(r)]; }],
+  // ---- a definition with no ends (Card fields, shape A) is an entry like any other, by its id
+  ['E1 two definitions, one made on each side, are both kept (A and B)', (m) => { const r = [run(m, [def('d1')], [def('d2')], [], 'mine'), run(m, [def('d1')], [def('d2')], [], 'theirs'), run(m, [def('d1')], [def('d2')])]; return [r.every((x) => ids(x) === 'd1,d2'), r.map(ids)]; }],
+  ['E2 one id on both sides is one entry, the greater time (A and B)', (m) => { const r = [run(m, [def('d', { n: 'old', updatedAt: T1 })], [def('d', { n: 'new', updatedAt: T2 })], [def('d')], 'mine'), run(m, [def('d', { n: 'old', updatedAt: T1 })], [def('d', { n: 'new', updatedAt: T2 })])]; return [r.every((x) => x.length === 1 && x[0].n === 'new'), r]; }],
+  ['E3 today\'s merge: by id, one per id, the greater time; a new one only the losing side has goes, as a new Card does', () => { const both = today.mergeBoxLists([def('d', { n: 'old', updatedAt: T1 })], [def('d', { n: 'new', updatedAt: T2 })]); const mix = today.mergeBoxLists([def('d1'), def('d2')], [def('d1'), def('d3'), card('c3')]); return [both.length === 1 && both[0].n === 'new' && ids(mix) === 'd1,d2' && ids(today.liveBoxes(mix)) === 'd1,d2', [both, ids(mix)]]; }],
   // ---- the function itself
   ['F1 the newer record\'s order, the other side\'s extras after it', (m) => { const r = run(m, [card('c'), card('a')], [card('a'), card('z'), card('c')], null, 'theirs'); const s = run(m, [card('c'), card('a')], [card('a'), card('z'), card('c')], null, 'mine'); return [r.map((b) => b.id).join() === 'a,z,c' && s.map((b) => b.id).join() === 'c,a,z', [r.map((b) => b.id), s.map((b) => b.id)]]; }],
   ['F2 nothing handed in is changed', (m) => { const mine = [card('a'), meta('m1')], theirs = [card('b'), meta('m2')], base = [card('a')]; const before = structuredClone([mine, theirs, base]); run(m, mine, theirs, base); return [isDeepStrictEqual([mine, theirs, base], before), [mine, theirs, base]]; }],
