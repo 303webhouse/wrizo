@@ -225,13 +225,13 @@ try {
     }
 
     const under = () => ev(`(() => { const rail = document.querySelector('[data-reorg-rail]')?.getBoundingClientRect(); if (!rail) return 'no rail'; return [...document.querySelectorAll('.wz-tagview-head > *, [data-view-card]')].filter((e) => { const r = e.getBoundingClientRect(); return r.left < rail.right && rail.left < r.right && r.top < rail.bottom && rail.top < r.bottom; }).length; })()`);
-    const wide = await under();
+    const at1366 = await under();
     await app.emulateDpr(1, 1100, 768);
     await sleep(900);
-    const narrow = await under();
+    const at1100 = await under();
     await app.emulateDpr(1, 1366, 768);
     await sleep(700);
-    ok('V16 the rail lies over nothing of the view, at 1366 and at 1100', wide === 0 && narrow === 0, { wide, narrow });
+    ok('V16 the rail lies over nothing of the view, at 1366 and at 1100', at1366 === 0 && at1100 === 0, { at1366, at1100 });
 
     await press('[data-view-back]');
     await sleep(1500);
