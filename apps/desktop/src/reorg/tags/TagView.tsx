@@ -28,6 +28,8 @@ import type { Box, JournalEntry } from '../../types';
 const fill = (s: string, vals: Record<string, string | number>): string => Object.entries(vals).reduce((acc, [k, v]) => acc.replace(`{${k}}`, () => String(v)), s);
 const keyOf = (c: CardAt): string => `${c.boardId}:${c.boxId}`;
 const noMeasure = (): void => {};
+const BATCH = 60;       // Cards drawn at once: more than a screenful, so a tag on thousands of Cards opens as fast as one on sixty
+const AHEAD = '900px';  // and the next batch is drawn before she reaches the end of this one
 type Act = 'move' | 'copy' | 'page' | 'rows' | 'tag' | 'remove';
 
 const ICON: Record<Act | 'close', string> = {
@@ -85,6 +87,19 @@ function View({ asked }: { asked: string }) {
   const [want, setWant] = useState('');
   const [said, setSaid] = useState<{ line: string; undo?: () => boolean } | null>(null);
   const [editing, setEditing] = useState<CardAt | null>(null);
+  const [limit, setLimit] = useState(BATCH);
+  const [end, setEnd] = useState<HTMLDivElement | null>(null);   // a mark after the last Card drawn
+  useEffect(() => {
+    if (!end) return;
+    // a new watch for each batch: it looks once at the start, so a mark still in reach draws the next one too
+    const watch = new IntersectionObserver((seen) => {
+      if (!seen.some((s) => s.isIntersecting)) return;
+      watch.disconnect();
+      setLimit((n) => n + BATCH);
+    }, { root: end.closest('.wz-tagview'), rootMargin: `0px 0px ${AHEAD} 0px` });
+    watch.observe(end);
+    return () => watch.disconnect();
+  }, [end, limit]);
   const editingRef = useRef(false);
   editingRef.current = !!editing;
   // the store tells every screen after any save; while a Card's editor is open the Cards behind it are left as they are, so her typing never re-reads every Board
@@ -96,7 +111,7 @@ function View({ asked }: { asked: string }) {
   const here = inProject ? new Set([...inProject.docs.flatMap((d) => d.boards), ...inProject.boards.map((b) => b.board)].map((b) => b.id)) : null;
   const cards = all.filter((c) => !here || here.has(c.boardId));
   const chosen = cards.filter((c) => picked.has(keyOf(c)));
-  const shown = all.flatMap((c) => tagsIn(c.box.text ?? '')).find((x) => x.key === key)?.tag ?? asked;
+  const shown = tagsIn(all[0]?.box.text ?? '').find((x) => x.key === key)?.tag ?? asked;   // as the first Card spells it
   const name = `#${shown}`;
   const named = (text: string | undefined): string => ((text ?? '').trim() ? firstLine(text ?? '') : t('reorgUntitled'));
   const boards = new Set(cards.map((c) => c.boardId)).size;
@@ -152,6 +167,9 @@ function View({ asked }: { asked: string }) {
   const groups = grouped
     ? [...new Set(cards.map((c) => c.boardId))].map((id) => ({ id, name: named(cards.find((c) => c.boardId === id)?.boardText), cards: cards.filter((c) => c.boardId === id) })).sort((a, b) => a.name.localeCompare(b.name))
     : null;
+  // only the first `limit` Cards are drawn; the acts, the counts and the groups are worked from all of them
+  let room = limit;
+  const drawnGroups = groups?.flatMap((g) => { const part = g.cards.slice(0, room); room -= part.length; return part.length ? [{ ...g, cards: part }] : []; }) ?? null;
 
   const acts: [Act, string, boolean][] = [
     ['move', t('reorgViewMove'), chosen.some((c) => !canMove(c))],
@@ -172,25 +190,26 @@ function View({ asked }: { asked: string }) {
         {!stands && backChip}
         {!stands && <h1 className="wz-tagview-tag">{name}</h1>}
         {!stands && <span className="wz-tagview-count" data-view-count>{countLine}</span>}
-        <select className="wz-tagview-reach" data-view-reach aria-label={t('reorgSearchReachLabel')} value={reach} onChange={(e) => { clear(); setReach(e.target.value as 'all' | 'project'); }}>
+        <select className="wz-tagview-reach" data-view-reach aria-label={t('reorgSearchReachLabel')} value={reach} onChange={(e) => { clear(); setLimit(BATCH); setReach(e.target.value as 'all' | 'project'); }}>
           <option value="all">{t('reorgSearchReachAll')}</option>
           <option value="project" disabled={project == null}>{t('reorgSearchReachProject')}</option>
         </select>
-        <button type="button" className="wz-tagview-group-by" data-view-group-by aria-pressed={grouped} onClick={() => setGrouped(!grouped)}>{t('reorgViewGroupBy')}</button>
+        <button type="button" className="wz-tagview-group-by" data-view-group-by aria-pressed={grouped} onClick={() => { setLimit(BATCH); setGrouped(!grouped); }}>{t('reorgViewGroupBy')}</button>
       </div>
   );
   const body = (
     <>
       {head}
       {cards.length === 0 && <div className="wz-tagview-none">{t('reorgViewNone')}</div>}
-      {groups
-        ? groups.map((g) => (
+      {drawnGroups
+        ? drawnGroups.map((g) => (
           <section key={g.id} className="wz-tagview-group" data-view-group={g.id}>
             <h2>{g.name}</h2>
             <div className="wz-tagview-grid">{g.cards.map(face)}</div>
           </section>
         ))
-        : <div className="wz-tagview-grid">{cards.map(face)}</div>}
+        : <div className="wz-tagview-grid">{cards.slice(0, limit).map(face)}</div>}
+      {limit < cards.length && <div ref={setEnd} className="wz-tagview-more" data-view-more aria-hidden="true" />}
 
       <div className="wz-tagview-foot">
         {said && (
