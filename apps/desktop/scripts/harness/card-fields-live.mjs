@@ -149,13 +149,13 @@ await withHarness(async (app) => {
   await app.key('ArrowDown'); await sleep(900);
   const moved = await screen(app);
   boxes = await app.evalJs(boxesJs('cf-main'));
-  ok('F6: the link\'s name follows a rename of its Card; renaming and moving a field changes the list and the rows and no value', followed.rows[1].value === 'Corrow Town' && J(moved.list.map((x) => x[0])) === J(['Home', 'Rank']) && J(moved.rows.map((r) => [r.name, r.value])) === J([['Home', 'Corrow Town'], ['Rank', 'Guild captain']]) && Object.values(boxes.find((b) => b.id === 'a').fields).includes('Guild captain'), J({ followed: followed.rows, moved }));
+  ok('F6: the link\'s name follows a rename of its Card; renaming and moving a field changes the list and the rows and no value', followed.rows[1]?.value === 'Corrow Town' && J(moved.list.map((x) => x[0])) === J(['Home', 'Rank']) && J(moved.rows.map((r) => [r.name, r.value])) === J([['Home', 'Corrow Town'], ['Rank', 'Guild captain']]) && Object.values(boxes.find((b) => b.id === 'a').fields || {}).includes('Guild captain'), J({ followed: followed.rows, moved }));
 
   await press(app, '[data-kind-field]:nth-child(2) [data-kind-field-remove]');
   await sleep(900);
   const removed = await screen(app);
   boxes = await app.evalJs(boxesJs('cf-main'));
-  ok('F7: removing a field takes its row away and keeps the value saved', J(removed.rows.map((r) => r.name)) === J(['Home']) && Object.values(boxes.find((b) => b.id === 'a').fields).includes('Guild captain'), J({ rows: removed.rows, a: boxes.find((b) => b.id === 'a').fields }));
+  ok('F7: removing a field takes its row away and keeps the value saved', J(removed.rows.map((r) => r.name)) === J(['Home']) && Object.values(boxes.find((b) => b.id === 'a').fields || {}).includes('Guild captain'), J({ rows: removed.rows, a: boxes.find((b) => b.id === 'a').fields }));
 
   await addField('Wants');
   const walled = await app.evalJs("(() => { const i = document.querySelector('[data-card-field] dd input'); if (!i) return null; const d = new DataTransfer(); d.setData('text/plain', 'words from somewhere else'); const ev = new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true }); i.dispatchEvent(ev); return ev.defaultPrevented; })()");
@@ -177,9 +177,9 @@ await withHarness(async (app) => {
   const found = await screen(app);
   boxes = await app.evalJs(boxesJs('cf-lost'));
   const again = boxes.find((b) => b.cardKindDef && b.cardKindDef.id === 'gone');
-  ok('F10: a value with no definition shows under "Field"; naming it saves the definition again under the same ids', !!lost && lost.rows.some((r) => r.name === 'Field' && r.value === 'Guild captain') && !!again && again.cardKindDef.fields.some((f) => f.id === 'lost' && f.name === 'Role') && found.rows.some((r) => r.name === 'Role' && r.value === 'Guild captain'), J({ lost: lost && lost.rows, again, found: found && found.rows }));
+  ok('F10: a value with no definition shows under "Field"; naming it saves the definition again under the same ids', !!lost && lost.rows.some((r) => r.name === 'Field' && r.value === 'Guild captain') && !!again && again.cardKindDef.fields.some((f) => f.id === 'lost' && f.name === 'Role') && !!found && found.rows.some((r) => r.name === 'Role' && r.value === 'Guild captain'), J({ lost: lost && lost.rows, again, found: found && found.rows }));
+}).catch((e) => ok('the run did not finish', false, String((e && e.stack) || e)));
 
-  const passed = checks.filter((c) => c.pass).length;
-  console.log(passed === checks.length ? `\nCARD-FIELDS-LIVE VERIFY: PASS (${checks.length} checks)` : `\nCARD-FIELDS-LIVE VERIFY: FAIL - ${checks.length - passed}/${checks.length} failed`);
-  process.exitCode = passed === checks.length ? 0 : 1;
-});
+const passed = checks.filter((c) => c.pass).length;
+console.log(passed === checks.length ? `\nCARD-FIELDS-LIVE VERIFY: PASS (${checks.length} checks)` : `\nCARD-FIELDS-LIVE VERIFY: FAIL - ${checks.length - passed}/${checks.length} failed`);
+process.exit(passed === checks.length ? 0 : 1);
