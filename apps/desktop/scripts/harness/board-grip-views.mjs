@@ -6,6 +6,8 @@
 //   G3  loaded in Open, then the other view, the Front opened and shut there, then Open: the same
 //   P   a real press on that grip opens the Front
 //   M   (mutant, asserted landed) the stage's placement taken away: the grip read goes red
+//   W   PAGE IS PRIMARY (Dec 9, 10:30 pm: the first mend moved the Walk): in the Walk, opening the Front or the Back moves and narrows nothing, each theme by day and by night (the older dress of Arbor and
+//       Flux, where the Open view gives its drawers room, is read by guided-w1-part2)
 // Run (from apps/desktop; the Actions harness, or a box turn):  node scripts/harness/board-grip-views.mjs
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
@@ -104,10 +106,33 @@ await withHarness(async (app) => {
       }
     }
   }
+  const stageRect = () => ev("(() => { const e = document.querySelector('.walk-stage'); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); })()");
+  for (const theme of ['machina', 'plateau', 'flux']) {
+    for (const tone of ['light', 'dark']) {
+      await ev("location.hash = '#/'");
+      await ev(`localStorage.setItem('wrizo-theme', '${theme}'); null`);
+      await app.reload();
+      await app.waitFor("!document.querySelector('.wz-splash') && !!window.wrizoThemePrefs && typeof window.wrizoCreateJournalPage === 'function'", { label: 'splash gone', timeout: 20000 }).catch(() => {});
+      await ev(`window.wrizoThemePrefs.set({ page: '${tone}' }); null`); await sleep(400);
+      const id = `grip-w-${theme}-${tone}`;
+      await ev(`window.wrizoCreateJournalPage({ id: '${id}', text: 'The Walked', pageType: 'board', boxes: [{ id: 'c1', kind: 'text', text: 'Low water', x: 0.05, y: 0.1, w: 0.2, h: 0.2, z: 0, seq: 1 }] }); null`);
+      await enter(id);
+      const walked = await view('walk');
+      const shut = await stageRect();
+      const f = await press('.wz-sliver-grip');
+      const front = await stageRect(); const frontOpen = (await S()).open;
+      await press('.wz-sliver-grip');
+      const b = await press('.wz-tutor-grip');
+      const back = await stageRect(); const backOpen = await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'");
+      await press('.wz-tutor-grip');
+      const worn = await ev("[document.documentElement.getAttribute('data-theme'), document.documentElement.getAttribute('data-page')]");
+      ok(`W [${theme} ${tone}] in the Walk, opening the Front or the Back moves and narrows nothing`, walked && worn[0] === theme && f && frontOpen && b && backOpen && !!shut && J(front) === J(shut) && J(back) === J(shut), { worn, walked, f, frontOpen, b, backOpen, shut, front, back });
+    }
+  }
 });
 
 if (process.env.HARNESS_PARKED === '1') console.log('\nBOARD-GRIP-VIEWS PARKED: PASS (0 records) - a new file; it parks nothing of its own');
-const EXPECTED = 36;
+const EXPECTED = 42;
 const pass = count === EXPECTED && fails === 0;
 console.log(pass ? `\nBOARD-GRIP-VIEWS VERIFY: PASS (${count} checks)` : `\nBOARD-GRIP-VIEWS VERIFY: FAIL - ${fails}/${count} failed${count === EXPECTED ? '' : ` (expected ${EXPECTED} checks)`}`);
 process.exit(pass ? 0 : 1);

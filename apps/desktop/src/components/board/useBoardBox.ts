@@ -30,8 +30,10 @@ function namesRight(): number {
 }
 
 // areaRef is the Board's area, which stands in every view. The Open view's canvas does not: a Board shown another way first was never placed, and picking Open left the Front's grip under the rail (Dec 9).
-export function useBoardBox({ areaRef }: {
+// narrows: only the Open view's canvas gives the drawers room. In the Walk, and the other views, a drawer lies over the Board and nothing under it moves (PAGE IS PRIMARY).
+export function useBoardBox({ areaRef, narrows }: {
   areaRef: MutableRefObject<HTMLDivElement | null>;
+  narrows: boolean;
 }) {
   // drawers never cover a board's cards: the board area narrows to the room beside the open drawers while the canvas keeps its natural width (the board scrolls); the CSS reads --board-l / --board-r [BoardEditor §28]
   const hands = useStandingHands();
@@ -53,12 +55,12 @@ export function useBoardBox({ areaRef }: {
       // surface's edge, as on the Page"): under the flag the board keeps its rect and the drawers open at its edge (the page-primacy law);
       // where the margin is too narrow for one they overlay, as on the Page. Off the flag the board still narrows.
       const keep = isArbor2();
-      const l = keep ? m : Math.max(m, hands.tools ? DRAWER_MIN + intrusion : 0);
+      const l = keep ? m : Math.max(m, narrows && hands.tools ? DRAWER_MIN + intrusion : 0);
       // ABOVE THE ONE-PANEL WIDTHS THE ROOM PAST THE STAGE IS THE BACK'S FIRST (POLISH; Fable, Dec 3, Machina at 2560): the Back's anchor runs `over` past the stage's right edge, into the window beside the
       // Board, and the Board gives up only what the window lacks. `over` does not turn on whether the Back is open, so a closing panel fades where it stood.
       const spare = onePanelAt(window.innerWidth) ? 0 : Math.max(0, document.documentElement.clientWidth - s.right);
       const over = keep || inward ? 0 : Math.floor(Math.min(spare, Math.max(0, 16 + openW - m)));
-      const r = keep ? m : Math.max(m, hands.tutor ? 16 + openW - over : 0);
+      const r = keep ? m : Math.max(m, narrows && hands.tutor ? 16 + openW - over : 0);
       let w = Math.max(240, W - l - r);
       let box = { l, r, natural };
       // #139: the Board runs from the rail to the window's edge, past the stage's own padding, less a lane each side for the closed menus' tabs; it never moves for a menu
@@ -93,6 +95,6 @@ export function useBoardBox({ areaRef }: {
     }
     window.addEventListener('resize', apply);
     return () => { ro.disconnect(); cancelAnimationFrame(frame); window.removeEventListener('resize', apply); };
-  }, [hands.tools, hands.tutor, inward, railNames]);
+  }, [hands.tools, hands.tutor, inward, railNames, narrows]);
   return { boardBox };
 }
