@@ -10,6 +10,8 @@ export const CANONICAL_CHROME = {
   boardFilterOnly: 'Only Matches',
   boardFilterClose: 'Close Filter',
   boardFilterCount: '{n} of {m} Cards',
+  boardFilterTag: 'Tag',
+  boardFilterTagOff: 'Remove Tag',
   boardModeStoryboard: 'Storyboard',
   boardModeOutline: 'Outline',
   boardModeWalk: 'Walk',

@@ -104,7 +104,7 @@ export { BoardCardPopup } from './board/BoardCardPopup';
 import { useBoardMeasure } from './board/useBoardMeasure';
 import { useBoardBox, clearOfMenu } from './board/useBoardBox';
 import { NOTES_GATE } from '../store/notesGate';
-import { cardMatches, filtering, isCard, NO_FILTER, type BoardFilter } from '../store/boardFilter';
+import { cardMatches, filtering, isCard, NO_FILTER, tagsOnCards, type BoardFilter } from '../store/boardFilter';
 import { BoardFilterRow } from './board/BoardFilter';
 import { useBoardSave } from './board/useBoardSave';
 import { useBoardTakes } from './board/useBoardTakes';
@@ -1695,7 +1695,7 @@ export function BoardEditor({ id }: { id: string }) {
   const walkContent = boardMode === 'walk' ? (
     <>
     <Walk
-      key={dimmed ? `${filter.colours.join('')}-${filter.noWords}` : ''}
+      key={dimmed ? `${filter.colours.join('')}-${filter.tags.join(' ')}-${filter.noWords}` : ''}
       skip={dimmed ?? undefined}
       boardId={id}
       boxes={boxes}
@@ -1910,7 +1910,7 @@ export function BoardEditor({ id }: { id: string }) {
             <GoalCelebration celebrating={deckRewards.deck} />
             {filterHere && boardMode !== 'flip' && boardMode !== 'thumbnails' && (
               <BoardFilterRow open={filterOpen} onOpen={setFilterOpen} filter={filter} onFilter={setFilter} only={filterOnly} onOnly={setFilterOnly}
-                matched={filterCards.filter(b => !dimmed?.has(b.id)).length} total={filterCards.length} gathers={boardMode === 'open'} />
+                matched={filterCards.filter(b => !dimmed?.has(b.id)).length} total={filterCards.length} gathers={boardMode === 'open'} tags={filterOpen ? tagsOnCards(filterCards) : []} />
             )}
             {boardContent}
             {/* ONLY MATCHES: the matching Cards gathered, for looking, in a layer over the Board. The Board under it is never touched, so no place of hers can be written. */}

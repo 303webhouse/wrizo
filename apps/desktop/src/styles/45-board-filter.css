@@ -10,6 +10,20 @@
 [data-theme='machina'] .board-filter-btn[aria-pressed='true']{ color:var(--text-hi); border-color:var(--text-hi); }
 [data-theme='machina'] .board-filter-btn:focus-visible{ outline:2px solid var(--text-hi); outline-offset:1px; }
 [data-theme='machina'] .board-filter-btn .wz-back-tag{ margin-right:0; }
+[data-theme='machina'] .board-filter-tagzone{ gap:6px; padding-right:10px; border-right:1px solid var(--ink-border); min-width:0; overflow-x:auto; scrollbar-width:none; }
+[data-theme='machina'] .board-filter-chip{ box-sizing:border-box; flex:none; display:inline-flex; align-items:center; gap:6px; height:26px; padding:0 6px 0 8px; background:none; border:1px solid var(--ink-border-strong); border-radius:0;
+  color:var(--text-hi); font-family:var(--font-mono, 'IBM Plex Mono', monospace); font-size:12px; cursor:pointer; }
+[data-theme='machina'] .board-filter-chip:focus-visible{ outline:2px solid var(--text-hi); outline-offset:1px; }
+/* the tag field's list: over the Board, in the document's body, so nothing moves for it */
+[data-theme='machina'] .board-filter-tags{ position:fixed; z-index:9000; box-sizing:border-box; width:220px; padding:6px; background:var(--ink-900); border:1px solid var(--ink-border-strong); box-shadow:0 8px 24px rgba(0,0,0,.35); }
+[data-theme='machina'] .board-filter-tags input{ box-sizing:border-box; width:100%; height:28px; padding:0 8px; background:none; border:1px solid var(--ink-border); border-radius:0; color:var(--text-hi);
+  font-family:var(--font-mono, 'IBM Plex Mono', monospace); font-size:12px; }
+[data-theme='machina'] .board-filter-tags input:focus-visible{ outline:2px solid var(--text-hi); outline-offset:-1px; }
+[data-theme='machina'] .board-filter-tags-list{ max-height:240px; overflow-y:auto; margin-top:4px; }
+[data-theme='machina'] .board-filter-tags-list button{ display:flex; justify-content:space-between; gap:12px; width:100%; min-height:28px; align-items:center; padding:0 8px; background:none; border:1px solid transparent; border-radius:0;
+  color:var(--text-mid); font-family:var(--font-mono, 'IBM Plex Mono', monospace); font-size:12px; text-align:left; cursor:pointer; }
+[data-theme='machina'] .board-filter-tags-list button:hover, [data-theme='machina'] .board-filter-tags-list button:focus-visible{ color:var(--text-hi); border-color:var(--ink-border-strong); outline:none; }
+[data-theme='machina'] .wz-rail-tip[data-filter-tip]{ z-index:9001; }
 [data-theme='machina'] .board-filter-count{ font-family:var(--font-mono, 'IBM Plex Mono', monospace); font-size:12px; color:var(--text-mid); }
 [data-theme='machina'] .board-box[data-filtered-out='true'], [data-theme='machina'] .board-sb-card[data-filtered-out='true']{ opacity:.28; }
 /* the Outline: a dimmed row's own words, never the rows nested under it */
