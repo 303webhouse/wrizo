@@ -49,7 +49,7 @@ const read = (words) => m.tagsIn(words).map((t) => t.tag);
 {
   const typed = `${B}#idea at the gate #Place and ${B}#odren${B}_two`;
   const bare = '#idea at the gate #Place and\n#odren_two';
-  ok('U1 both stored forms read', J(read(typed)) === J(['idea', 'Place']) && J(read(`${B}#odren${B}_two`)) === J(['odren_two']) && J(read(bare)) === J(['idea', 'Place', 'odren_two']), J({ typed: read(typed), bare: read(bare) }));
+  ok('U1 both stored forms read', J(read(typed)) === J(['idea', 'Place', 'odren_two']) && J(read(`${B}#odren${B}_two`)) === J(['odren_two']) && J(read(bare)) === J(['idea', 'Place', 'odren_two']), J({ typed: read(typed), bare: read(bare) }));
 }
 // U2
 {

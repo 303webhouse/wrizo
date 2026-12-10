@@ -60,10 +60,13 @@ try {
 
     await open('&notes=1');
     const on = await faces();
+    // each chip on the typed Card is one she can see, and carries the rounded start (a hidden backslash is no chip)
+    const edges = await ev(`[...document.querySelectorAll('.board-canvas [data-box-id="t-a"] .wz-tag')].map((c) => [c.classList.contains('wz-tag-first'), c.getBoundingClientRect().width > 2])`);
     ok('N1 the tags show as chips; "#1", "a#b" and a ported Card show none',
       J(said(on['t-a'].chips)) === J(['#idea', '#Place/gate']) && J(said(on['t-b'].chips)) === J(['#ch3']) && J(said(on['t-c'].chips)) === J(['#odren'])
-      && J(said(on['t-d'].chips)) === J(['#title', '#odren']) && on['t-e'].chips.length === 0 && on['t-f'].chips.length === 0,
-      Object.fromEntries(Object.entries(on).map(([k, f]) => [k, f.chips])));
+      && J(said(on['t-d'].chips)) === J(['#title', '#odren']) && on['t-e'].chips.length === 0 && on['t-f'].chips.length === 0
+      && JSON.stringify(edges) === JSON.stringify([[true, true], [true, true]]),
+      { edges, chips: Object.fromEntries(Object.entries(on).map(([k, f]) => [k, f.chips])) });
     const moved = Object.keys(off).filter((k) => !on[k] || on[k].text !== off[k].text || on[k].w !== off[k].w || on[k].h !== off[k].h);
     ok('N2 every face\'s text is her stored words, and no Card changes size', moved.length === 0 && CARDS.filter((c) => !c.sourceEntryId).every((c) => on[c.id].text === c.text),
       { moved: moved.map((k) => [k, off[k], on[k]]) });

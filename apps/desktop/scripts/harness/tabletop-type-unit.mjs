@@ -27,6 +27,7 @@ function load(src, stubs = {}) {
 const SRC = {
   types: rd('reorg/projects/projectTypes.ts'), tabletop: rd('reorg/projects/projectTabletop.ts'), cards: rd('reorg/projects/projectCards.ts'), guide: rd('reorg/projects/projectGuide.ts'),
   gate: rd('reorg/projects/projectTypesGate.ts'), acts: rd('reorg/projects/projectGuideActs.ts'), views: rd('reorg/projects/ProjectGuideViews.tsx'),
+  storyGate: rd('reorg/story/storyGate.ts'),
   preset: rd('reorg/presetGuide.ts'), kinds: rd('reorg/docKinds.ts'), plans: rd('reorg/backMenu/planPresets.ts'),
   chrome: rd('store/lexicon/canonical/chrome.ts'), terms: rd('store/lexicon/terms.ts'), one: rd('store/lexicon/overrides/oneWords.ts'),
 };
@@ -52,7 +53,9 @@ const WANT = {
   id: 'tabletop-campaign', word: 'guideProjAnsTabletop', why: 'guideProjWhyTabletop',
   pages: [
     { name: 'guideProjPageCampaignBible', sections: ['The Pitch', 'Tone and Lines', 'The World in Brief', 'Powers and Factions', 'The Party', 'Open Questions'] },
-    { name: 'guideProjPageSessionNotes', sections: ['Session 1'] },
+    // PARKED (Dec 9, S2: Nick said yes to the kind; the Page is now made by the "Session Notes" preset, whose one Section is "Session 1": law SESSION below). The line, verbatim:
+    //>{ name: 'guideProjPageSessionNotes', sections: ['Session 1'] },
+    { name: 'guideProjPageSessionNotes', preset: 'session-notes' },
     { name: 'guideProjPageHouseRules', sections: ['Table Rules', 'Rulings So Far', 'Changes to the Game'] },
     { name: 'guideProjPagePlayerHandout', sections: ['What You Know', 'Where You Are', 'Who You Have Met', 'Rumours'] },
   ],
@@ -72,7 +75,8 @@ const WORDS = {
   guideProjCardTtScenes: "Tonight's Scenes", guideProjCardTtEncounters: 'Encounters', guideProjCardTtSecrets: 'Secrets and Clues', guideProjCardTtLoose: 'Loose Ends From Last Time',
 };
 const find = (m, id) => (m.types.projectType ? m.types.projectType(id) : undefined);
-const shapeOf = (t) => t && { id: t.id, word: t.word, why: t.why, pages: t.pages.map((p) => ({ name: p.name, sections: p.sections })), boards: t.boards.map((b) => ({ name: b.name, ...(b.deck ? { deck: b.deck } : {}), ...(b.cards ? { cards: b.cards } : {}) })), plan: t.plan, opens: t.opens };
+//>const shapeOf = (t) => t && { id: t.id, word: t.word, why: t.why, pages: t.pages.map((p) => ({ name: p.name, sections: p.sections })), boards: ...   (a Page named a preset only after S2)
+const shapeOf = (t) => t && { id: t.id, word: t.word, why: t.why, pages: t.pages.map((p) => ({ name: p.name, sections: p.sections, ...(p.preset ? { preset: p.preset } : {}) })), boards: t.boards.map((b) => ({ name: b.name, ...(b.deck ? { deck: b.deck } : {}), ...(b.cards ? { cards: b.cards } : {}) })), plan: t.plan, opens: t.opens };
 
 // ---------------------------------------------------------------- the laws: each takes a source set and answers [pass, detail]
 const LAWS = {
@@ -83,6 +87,15 @@ const LAWS = {
     const registeredOnlyByGate = /if \(PLANS_GATE\) addProjectTypes\(\[TABLETOP\]\)/.test(src.gate) && /from '\.\.\/\.\.\/store\/plansGate'/.test(src.gate);
     return [baseIds.length === 28 && !baseIds.includes('tabletop-campaign') && find(base, 'tabletop-campaign') === undefined && !!find(on, 'tabletop-campaign') && registeredOnlyByGate && find(on, 'worldbuilding')?.id === 'worldbuilding',
       J({ baseN: baseIds.length, off: find(base, 'tabletop-campaign'), on: !!find(on, 'tabletop-campaign'), gate: registeredOnlyByGate })];
+  },
+  SESSION: (src) => {
+    const k = load(src.kinds);
+    const mine = k.SESSION_NOTES_PRESET;
+    const before = k.PRESETS.some((p) => p.id === 'session-notes'), n0 = k.PRESETS.length;
+    k.addPresets([mine]); k.addPresets([mine]);
+    const gated = /if \(PLANS_GATE\) addPresets\(\[SESSION_NOTES_PRESET\]\)/.test(src.storyGate);
+    return [!before && k.PRESETS.length === n0 + 1 && J(mine.parts) === J(['Session 1']) && mine.docKind === 'session-notes' && mine.kind === 'standard' && k.PRESETS.filter((p) => p.docKind).length === 1 && gated,
+      J({ before, n0, n: k.PRESETS.length, mine, gated })];
   },
   GUIDE: (src) => {
     const game = (m) => { const tree = m.guide.projectTree(); const a = [...tree.answers, ...tree.more].find((x) => x.id === 'game'); return a ? (a.next.kind === 'landing' ? a.next.landing.project : 'question') : null; };
@@ -115,6 +128,7 @@ const LAWS = {
 const LAW_LABEL = {
   TABLE: 'the type as the brief gives it: Tabletop Campaign, four Pages in order with their Sections, five Boards in order with their decks or starter Cards, Threads the Bible\'s Plan Board (Page 0, Board 3)',
   GATE: 'the base table is still the 28 types (no tabletop in it), the type is unknown until the gate registers it, and the gate registers it only when the switch is on',
+  SESSION: 'the "Session Notes" preset is one Section, "Session 1", gives its Page the kind session-notes, is in the list only once the switch gate adds it, once, and no other preset sets a kind',
   GUIDE: 'with the type unknown the Game answer is not drawn (as today); with it known, Game lands on Tabletop Campaign',
   LIMIT: '"at most three Pages and three Boards" holds for every base type; the tabletop type is the one that has four and five',
   CARDS: 'Threads\' three Cards and Session Prep\'s four, in order, each its title and a line break, with the brief\'s question as the prompt where it gives one and none where it does not',
@@ -138,6 +152,8 @@ const MUTANTS = [
   ['a second type goes over the limit', 'LIMIT', () => swap('types', "{ id: 'product-launch'", "{ id: 'too-many', word: 'guideProjAnsTabletop', why: 'guideProjWhyTabletop', pages: [{}, {}, {}, {}], boards: [] },\n  { id: 'product-launch'")],
   ['a starter Card loses its question', 'CARDS', () => swap('cards', "t('guideProjCardTtPlotsQ')", "''")],
   ['the "?" line loses its one-set row', 'WORDS', () => swap('one', '  guideProjWhyTabletop: ', '  guideProjWhyTabletopX: ')],
+  ['the Session Notes preset stops setting the kind', 'SESSION', () => swap('kinds', "docKind: 'session-notes' };", '};')],
+  ['the preset is added without the switch', 'SESSION', () => swap('storyGate', 'if (PLANS_GATE) addPresets', 'addPresets')],
   ['the arrival stops importing the gate', 'WIRING', () => swap('acts', "import './projectTypesGate';", '')],
 ];
 for (const [label, law, make] of MUTANTS) {

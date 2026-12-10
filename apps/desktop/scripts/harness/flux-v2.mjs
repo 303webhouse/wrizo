@@ -144,6 +144,8 @@ const KEEP = {
   intakeSub: 'the 100-word screen of the intake wears Arbor only: never rendered in Flux',
   intakeUnlocked: 'the notice at word 100 stands on the intake screen, which wears Arbor only',
   intakePick: 'the notice at word 100 stands on the intake screen, which wears Arbor only',
+  // SESSION TO STORY (VISUAL-B, Dec 9; reorg/story/, behind ?plans=1): the box is drawn only in Machina (storyGate.ts useStoryOn), so Flux never renders it; its "Page" has its row in oneWords.ts
+  reorgStoryLine: 'the Session to Story box stands in Machina only: never rendered in Flux',
 };
 const FORBID = /\b(boards?|pages?|links?|grafts?|grafted|shelf|schematics?|drawers?|journals?|settings|themes?|tutor|sections?|binder)\b/i;
 function deskIdsFromSource() {
