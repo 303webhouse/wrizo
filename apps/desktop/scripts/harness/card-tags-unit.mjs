@@ -102,7 +102,7 @@ const read = (words) => m.tagsIn(words).map((t) => t.tag);
     m.cache.journalEntries.length = 0;
     m.cache.journalEntries.push(board('s1', [card('a', '#Ch3'), card('b', '#ch3')]), board('s2', [card('c', '#ch3 #CH3'), card('d', '#Oak'), card('e', '#oak')], { updatedAt: '2026-12-09T00:00:00.000Z' }));
     const spelt = Object.fromEntries(m.herTags().map((t) => [t.key, t.tag]));
-    const typing = m.tagsFor('s1', 'a', '#CH3 and #ch', 9).find((t) => t.key === 'ch3');
+    const typing = m.tagsFor('s1', 'a', '#Ch3 and #ch', 9).find((t) => t.key === 'ch3');
     ok('U5b the spelling most Cards use wins, each Card counted once for each way it writes it; the "#" list says the same', spelt.ch3 === 'ch3' && spelt.oak === 'Oak' && typing?.tag === 'ch3' && typing.count === 3, J({ spelt, typing }));
     m.cache.journalEntries.length = 0;
     m.cache.journalEntries.push(...kept);

@@ -119,7 +119,7 @@ try {
     ok('E7 Enter in the middle of a tick line splits it as today', bare(e7) === `[ ] split ${NL}here`, { e7 });
     await closeCard();
 
-    await openBoard('e-board', '');
+    await openBoard('e-board', '&notes=0');   // opening once with ?notes=1 keeps it on for the device (store/notesGate.ts)
     await openCard('e-f');
     await press('Enter');
     await type('x');
