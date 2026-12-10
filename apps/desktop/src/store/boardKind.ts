@@ -82,7 +82,7 @@ export function doorHome(door: keyof typeof DOORS): { boardKind: BoardKind; home
  * creates the board-meta box only when there is none and a view is being set. It STAMPS board-meta.updatedAt: the board-level merge (store/boxTombstones mergeBoxLists) picks the greater `updatedAt` per box,
  * so a newer homeView wins a merge by its own stamp, not by a tie going to whichever side won the entry. It never writes `boardKind` (the Journal's is derived; nothing else is a Book yet).
  */
-export function withHomeView(boxes: Box[], view: BoardView | null, newId: () => string): Box[] {
+export function withHomeView(boxes: Box[], view: Exclude<BoardView, 'table'> | null, newId: () => string): Box[] {
   const existing = boxes.find((b) => b.kind === 'board-meta');
   if (!existing) {
     if (view === null) return boxes;
