@@ -26,8 +26,8 @@ const card = (id, text, x, y) => ({ id, kind: 'text', text, x, y, w: 0.3, h: 0.1
 const LINES = Array.from({ length: 80 }, (_, i) => `Line ${i + 1} of the chapter, written long enough to fill the page and make it scroll.`);
 const CARET = "(() => { const ed = document.querySelector('.forward-only-editor'); const s = getSelection(); if (!ed || !s || !s.rangeCount || !ed.contains(s.focusNode)) return null; const r = document.createRange(); r.setStart(ed, 0); r.setEnd(s.focusNode, s.focusOffset); return r.toString().length; })()";
 const PUT_CARET = `(() => { const ed = document.querySelector('.forward-only-editor'); if (!ed) return false; ed.focus(); const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT); let n, hit = null;
-  while ((n = w.nextNode())) { if (n.textContent.includes('Line 40 ')) { hit = n; break; } } if (!hit) return false;
-  const at = hit.textContent.indexOf('Line 40 ') + 4; const r = document.createRange(); r.setStart(hit, at); r.collapse(true); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return true; })()`;
+  while ((n = w.nextNode())) { if (n.textContent.includes(' 40 of the')) { hit = n; break; } } if (!hit) return false;
+  const at = hit.textContent.indexOf(' 40 of the'); const r = document.createRange(); r.setStart(hit, at); r.collapse(true); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return true; })()`;
 const PAGE = `(() => { const sc = document.querySelector('.mode-scroll'); const a = document.querySelector('.wz-split-asset'); const b = a && a.querySelector('[data-split-board]');
   return { hash: location.hash, edit: document.querySelector('.reorg-top [data-mode-key="revise"]')?.getAttribute('aria-selected') === 'true', top: sc ? Math.round(sc.scrollTop) : null,
     split: a ? a.getAttribute('data-split-asset') : null, view: b ? b.getAttribute('data-view') : null, scale: b ? b.getAttribute('data-scale') : null, pan: b ? b.getAttribute('data-pan') : null }; })()`;
@@ -91,7 +91,7 @@ try {
       await sleep(1600);
       return stood();
     };
-    const whole = (was, now) => now.hash === '#/page/d-page' && now.edit && now.split === 'd-board' && now.view === was.view && now.scale === was.scale && now.pan === was.pan
+    const whole = (was, now) => was.caret > 2900 && was.caret < 3500 && now.hash === '#/page/d-page' && now.edit && now.split === 'd-board' && now.view === was.view && now.scale === was.scale && now.pan === was.pan
       && Math.abs(now.top - was.top) <= 2 && now.caret !== null && now.caret === was.caret;
     const CHIP = '.wz-split-asset [data-split-box="c1"] .wz-tag[data-tag="deep"]';
 
