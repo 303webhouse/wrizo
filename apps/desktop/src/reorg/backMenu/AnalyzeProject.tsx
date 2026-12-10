@@ -5,6 +5,7 @@ import type { DeskTermId } from '../../store/lexicon/terms';
 import { copyText } from '../../store/clipboard';
 import { flushNow, getJournalEntry } from '../../store/persistence';
 import { routeForEntry } from '../../store/routeForEntry';
+import { PLANS_GATE } from '../../store/plansGate';
 import { openInText } from '../pageStage';
 import { LEVELS, structureFacts, structureQuestions, type LevelId } from './analyzeFacts';
 
@@ -14,6 +15,9 @@ import { LEVELS, structureFacts, structureQuestions, type LevelId } from './anal
 
 export interface AnalyzeKept { page: string; level: LevelId; walked: ReadonlySet<LevelId>; asks: Partial<Record<LevelId, string>> }
 const fresh = (page: string): AnalyzeKept => ({ page, level: LEVELS[0].id, walked: new Set(), asks: {} });
+
+/** Behind ?plans=1 and for Machina alone, like the other Plan surfaces: its styles (styles/47-analyze.css) are Machina's. */
+export const analyzeOn = (theme: string): boolean => PLANS_GATE && theme === 'machina';
 
 /** Held by the Back menu itself, so it outlives a change of tab and ends with the page. */
 export function useAnalyzeKept(page: string): [AnalyzeKept, (next: AnalyzeKept) => void] {

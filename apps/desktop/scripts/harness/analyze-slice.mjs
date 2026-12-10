@@ -19,6 +19,7 @@
 //   N2  a press copies her question and sends nothing
 //   G1  go to the Section opens it; go to the row shows the Plan
 //   V1  nothing of hers is changed or saved by any of it
+//   M1  switch ON in Arbor, Flux and Nomad: Feedback is there and has no card (this slice is drawn for Machina alone)
 // Run (from apps/desktop; dist-web built; needs a box turn):  node scripts/harness/analyze-slice.mjs
 import { withHarness } from '../runtime-verify.mjs';
 import { presser } from './visual-ink/press.mjs';
@@ -186,6 +187,25 @@ await withHarness(async (app) => {
 
   // her question, the ticks and the levels are not saved anywhere: nothing she keeps changed while the drawer was used
   ok('V1: nothing is saved by any of it', J(saved1) === J(saved2) && !J(saved2).includes('Is the bargain too early?') && !J(saved2).includes('Does the middle sag?') && saved0[0].length > 0, J({ same: [0, 1, 2].map((i) => saved1[i] === saved2[i]) }));
+
+  // ---------------------------------------------------------------- the other themes, switch on
+  const others = {};
+  for (const theme of ['plateau', 'flux', 'nomad']) {
+    await app.evalJs(`history.replaceState(null, '', '/?reorg=1&plans=1&nomad=1#/page/${first}')`);
+    await app.reload();
+    await wait('!!window.wrizoTheme && !!window.wrizoPrefs', 20000);
+    await app.evalJs(`window.wrizoTheme.set('${theme}'); window.wrizoPrefs.set('noAi', { on: false }); localStorage.setItem('wrizo-mode-page-${first}', 'drafting'); window.wrizoFlushNow()`);
+    await app.reload();
+    await wait("!!document.querySelector('.forward-only-editor') && !!document.querySelector('.wz-tutor-grip')", 20000);
+    await wait("!document.querySelector('.wz-splash')", 15000);
+    await sleep(900);
+    await app.evalJs("(() => { if (document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') !== 'true') document.querySelector('.wz-tutor-grip')?.click(); })()");
+    await sleep(700);
+    await app.evalJs("document.querySelector('#wz-tutor-tab-tutor')?.click()");
+    await sleep(500);
+    others[theme] = await app.evalJs("(() => ({ theme: document.documentElement.getAttribute('data-theme'), lenses: document.querySelectorAll('.wz-lens').length, card: !!document.querySelector('[data-analyze-card]') }))()");
+  }
+  ok('M1: switch ON in Arbor, Flux and Nomad - Feedback is there and has no card', Object.entries(others).every(([theme, o]) => o.theme === theme && o.lenses > 0 && !o.card), J(others));
 
   ok('P: every press was made by a pointer on a control that could be seen', unreached.length === 0, J(unreached));
 });
