@@ -473,6 +473,17 @@
 [data-theme='machina'] .wz-arrival .wz-popout .wz-popout-links{ flex-direction:row; justify-content:space-between; }
 [data-theme='machina'] .wz-arrival .wz-popout .wz-link{ color:#9AA1A8; }
 [data-theme='machina'] .wz-arrival .wz-popout .wz-adult{ color:#E6E8EA; }
+/* MACHINA BY DAY (FIX; Fable, Dec 9, 4:53 pm (c); Nick with the Wrizors, 3:33 pm): the front door's ground stays the dark ember by day and by night; the box alone takes the day room's tokens, so it follows her cast. By night nothing here applies.
+   The edges take --text-low (over 3:1 on the day box; --ink-border-strong reads 2.4:1), and the 18+ tick's mark is ink, as the light room's marks are (brass never stands alone on a light surface). */
+:root[data-theme='machina'][data-machina2-room='light'] .wz-arrival .wz-screen.wz-popout{ background:var(--chrome-surface); border-color:var(--text-low); color:var(--text-hi); }
+:root[data-theme='machina'][data-machina2-room='light'] .wz-arrival .wz-popout :is(.wz-bighead, .wz-btn, .wz-adult, .wz-field){ color:var(--text-hi); }
+:root[data-theme='machina'][data-machina2-room='light'] .wz-arrival .wz-popout :is(.wz-sub, .wz-error, .wz-link){ color:var(--text-low); }
+:root[data-theme='machina'][data-machina2-room='light'] .wz-arrival .wz-popout :is(.wz-field, .wz-btn){ border-color:var(--text-low); }
+:root[data-theme='machina'][data-machina2-room='light'] .wz-arrival .wz-popout .wz-field::placeholder{ color:var(--text-low); }
+:root[data-theme='machina'][data-machina2-room='light'] .wz-arrival .wz-popout .wz-field:focus{ border-color:var(--text-hi); }
+:root[data-theme='machina'][data-machina2-room='light'] .wz-arrival .wz-popout{ --adult-edge:var(--text-low); --adult-mark:var(--text-hi); }
+:root[data-theme='machina'][data-machina2-room='light'] .wz-arrival .wz-popout .wz-adult-box:focus{ border-color:var(--text-hi); }
+:root[data-theme='machina'][data-machina2-room='light'] .wz-arrival .wz-popout[data-popout] .wz-popout-scroll{ --wz-sb-thumb:var(--text-low); --wz-sb-track:var(--chrome-surface); }
 /* the panel never runs off the window: a short window scrolls it inside, 24 px clear above and below. (Before D3, Dec 6, Machina's create face was pinned 24 px above the window's foot, grew upward and stopped 8 px under the logo: spec draft 4 §5, Nov 18, 2:00 pm.) */
 .wz-arrival .wz-screen.wz-popout{ max-height:calc(100% - 48px); overflow-y:auto; }
 /* (D3, Dec 6: Machina's create-account face no longer grows UP from a foot pinned 24 px above the window's foot: it sits in the middle, as every face does) */
