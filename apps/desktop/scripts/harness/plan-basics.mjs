@@ -38,7 +38,8 @@ const W = {
   head: 'This Page has no Plan yet.',
   // SUPERSEDED (Dec 9, Nick at 4:28 pm: the tab reads "Plan"): as it stood, verbatim:
   // line: 'The Plan is what you mean to write. Sections are what you have written.',
-  line: 'Plan is what you mean to write. Sections are what you have written.',
+  // SUPERSEDED (Dec 9, Fable at 6:00 pm: a full sentence takes "a Plan"): line: 'Plan is what you mean to write. Sections are what you have written.',
+  line: 'A Plan is what you mean to write. Sections are what you have written.',
   doors: ['Type the First Row', 'From a Preset', 'From My Sections'],
   hint: 'Type a row, Enter for the next',
   // SUPERSEDED (Dec 9, Nick at 4:28 pm: the tab reads "Plan"): as it stood, verbatim:
