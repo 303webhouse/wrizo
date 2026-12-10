@@ -22,7 +22,7 @@ const J = (s) => JSON.stringify(s);
 
 const ENTRIES = "(() => { if (window.wrizoFlushNow) window.wrizoFlushNow(); return JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]'); })()";
 const ENTRY = (id) => `(${ENTRIES}).find((x) => x.id === ${J(id)}) || null`;
-const SAVED = (boardId, pageId) => `(() => { const b = ${ENTRY(boardId)}; const p = ${ENTRY(pageId)}; return { rows: (b?.boxes || []).filter((x) => x.kind === 'text' && !x.deletedAt).map((x) => ({ id: x.id, t: (x.text || '').split('\\n')[0] })),
+const SAVED = (boardId, pageId) => `(() => { const b = ${ENTRY(boardId)}; const p = ${ENTRY(pageId)}; return { rows: (b?.boxes || []).filter((x) => x.kind === 'text' && !x.deletedAt && !x.purgedAt).map((x) => ({ id: x.id, t: (x.text || '').split('\\n')[0] })),
   set: (b?.boxes || []).find((x) => x.kind === 'board-meta')?.planSet ?? null, hidden: p?.pageSettings?.hiddenPlanCards ?? [], boxes: JSON.stringify(b?.boxes ?? null), planBoardId: p?.planBoardId ?? null }; })()`;
 const SHOWN = `(() => { const tag = document.querySelector('[data-plan-set]'); return {
   rows: [...document.querySelectorAll('[data-back-plan] > .wz-back-plan-list > [data-plan-row]')].map((r) => { const n = r.querySelector('[data-plan-name]'); return (n && 'value' in n ? n.value : n?.textContent || '').trim(); }),
