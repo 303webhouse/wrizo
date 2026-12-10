@@ -5108,3 +5108,12 @@ Evidence: `docs/evidence/box-logs/arbor-turn4-82f4bed2/` (the turn log with the 
 **On the box:** SOURCE GUARDS and front-door files on the earlier L69 tip `e24f0aff6` before the box shut at 6:00 am. NO typing set for L69 yet: it waits for Nick's word that the PC is free.
 **Open:** L70 (PRESETS-B's Card fields `036946469`, TRUST's walk note `859e7c893`).
 **Not tried:** by Nick on the live site. Evidence: `docs/evidence/box-logs/deploy-train-l69-fbd81ab23/`, `docs/evidence/l69-pair/`, `docs/evidence/box-turn-l69-guards/`.
+
+## (393) TRAIN L70 IS LIVE: `git 9da1ba31e (train-l70-1) · railway ca202de1-a768-4aaf-94f0-f11381227594`, bundle `index-DbBHlrPD`, smoke PASS 6/6, served files identical to the tested build — 2026-12-10T17:21Z / Dec 10, 10:21 am MT (chat 1)
+
+**Healthz + bundle + smoke for Fable:** healthz 200; live bundle `index-DbBHlrPD`; 474 served files against the build, 0 differ; `smoke-login.mjs` PASS 6/6. Boot log: `[migrate] done: nothing new`, then the server listens (no server file in the diff). Roll-back: L69 `fbd81ab23` / `8ddb9075-598f-43a2-922b-0ad177a4c30c`.
+**What is in it:** PRESETS-B's Card fields `036946469` (a kind and its fields on a Card; behind `?plans=1`, Machina) · TRUST's walk note `859e7c893` (the Guide walk's note field shows her words without the stored backslashes). Joins in the cut: stylesheet imports and two list files kept both; `BoardCardPopup.tsx` read by Fable (Dec 10, 8:23 am).
+**The tests:** SOURCE GUARDS on the merged tip, both legs, clean (48573294328); browserless 48573299279 green; `c13-standing` 11/11; pair 48579983708 on `9da1ba31e`, 10 shards, clean on both legs, no red.
+**On the box:** nothing (shut since 6:00 am MT). No typing set for L69 or L70 yet: they wait for Nick's word that the PC is free.
+**Open:** L71 (VISUAL-B's Project screen `67168452e`, PRESETS-B's preset editor `7fbd19575`). Railway stops reading `railway.json` on 2027-01-01: a five-line plan is in CHAT1's report of Dec 10, 9:27 am; nothing changes before Nick has read it.
+**Not tried:** by Nick on the live site. Evidence: `docs/evidence/box-logs/deploy-train-l70-9da1ba31e/`, `docs/evidence/l70-pair/`.
