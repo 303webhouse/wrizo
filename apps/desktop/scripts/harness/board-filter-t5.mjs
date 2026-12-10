@@ -315,25 +315,26 @@ await withHarness(async (app) => {
     const box = (n) => document.querySelector('[data-gather-id="k1"] .wz-tick-box[data-tick="' + n + '"]');
     return { text: e?.boxes.find((b) => b.id === 'k1')?.text ?? null, checked: [0, 1].map((n) => box(n)?.getAttribute('aria-checked') ?? null), off: !!box(0)?.getAttribute('aria-disabled'), focused: !!box(0) && document.activeElement === box(0),
       gather: [...document.querySelectorAll('[data-gather-id]')].map((x) => x.getAttribute('data-gather-id')), popup: !!document.querySelector('.board-popup') }; })()`);
+  const SAVED = 2600;   // a Board saves two seconds after a change (geometry.ts AUTOSAVE_MS): what is stored is read after that, never before
   await open1('flt-tick', 'k2');
   await funnel(); await colour('c'); await press('[data-filter-view="only"]', 800);
   const waiting = await TK();
-  const pressed = await press('[data-gather-id="k1"] .wz-tick-box[data-tick="0"]', 700);
+  const pressed = await press('[data-gather-id="k1"] .wz-tick-box[data-tick="0"]', SAVED);
   const ticked = await TK();
   await shot('only-matches-ticked');
   ok('F10 Only Matches: a press on a tick box ticks her line, the layer stands, the Card does not open', pressed && waiting.text === TODO && !waiting.off && ticked.text === DONE && J(ticked.checked) === J(['true', 'true']) && J(ticked.gather) === J(['k1']) && !ticked.popup, { pressed, waiting, ticked });
-  await app.typeKeys(' '); await sleep(700);
+  await app.typeKeys(' '); await sleep(SAVED);
   const spaced = await TK();
   await app.keyCombo('z'); await sleep(700);
   const undone = await TK();
-  ok('F10 Space on the box unticks it and Ctrl+Z puts the tick back, with the box still under the keyboard', ticked.focused && spaced.text === TODO && spaced.focused && undone.text === DONE && undone.checked[0] === 'true', { focused: ticked.focused, spaced, undone });
+  ok('F10 Space on the box unticks it and Ctrl+Z puts the tick back, with the box still under the keyboard', ticked.focused && spaced.text === TODO && spaced.checked[0] === 'false' && spaced.focused && undone.text === DONE && undone.checked[0] === 'true', { focused: ticked.focused, spaced, undone });
   await ev(`document.querySelector('[data-gather-id="k1"] .wz-tick-box[data-tick="0"]')?.focus(); null`);
-  await app.key('Enter'); await sleep(700);
+  await app.key('Enter'); await sleep(SAVED);
   const entered = await TK();
   const q10 = await at('[data-gather-id="k1"] .wz-tick-box[data-tick="1"]');
   if (q10) { await app.doubleClick(q10.x, q10.y); await sleep(900); }
   const twice = await TK();
-  ok('F10 Enter on the box ticks and does not open the Card, and a double press on a box does not either', entered.text === TODO && !entered.popup && !!q10 && !twice.popup && J(twice.gather) === J(['k1']), { entered, q10, twice });
+  ok('F10 Enter on the box ticks and does not open the Card, and a double press on a box does not either', entered.text === TODO && entered.checked[0] === 'false' && !entered.popup && !!q10 && !twice.popup && J(twice.gather) === J(['k1']), { entered, q10, twice });
   await press('[data-filter-close]', 600);
 
   // P: every icon names itself
