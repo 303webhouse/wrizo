@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useDeskLexicon } from '../../store/deskLexicon';
-import { getJournalEntry } from '../../store/persistence';
 import { firstLine } from '../../store/entryText';
-import { tagList, tagName } from '../../store/tagOps';
+import { boardWords, tagList, tagName } from '../../store/tagOps';
 import type { HerTag } from '../../store/cardTags';
 import { doRenameTag, doUndoTag, toggleTagSort, type SearchState } from './searchStore';
 
@@ -28,7 +27,7 @@ export function TagList({ s, focusField }: { s: SearchState; focusField: () => v
 
   const done = () => { setRenaming(null); setMerging(null); focusField(); };
   const where = (tag: HerTag): string => {
-    const names = tag.boards.map((id) => { const text = getJournalEntry(id)?.text ?? ''; return text.trim() ? firstLine(text) : t('reorgUntitled'); }).sort((a, b) => a.localeCompare(b));
+    const names = tag.boards.map((id) => { const text = boardWords(id); return text.trim() ? firstLine(text) : t('reorgUntitled'); }).sort((a, b) => a.localeCompare(b));
     return names.length > 2 ? fill(t('reorgTagsWhereMore'), { names: names.slice(0, 2).join(', '), n: names.length - 2 }) : names.join(', ');
   };
   const rename = (tag: HerTag) => {

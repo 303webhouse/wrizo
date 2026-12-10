@@ -77,6 +77,9 @@ export function undoTag(step: TagStep): boolean {
   return true;
 }
 
+/** A Board's name line as stored, read in place: the store's own getter copies the whole Board, Cards and all, and the list asks for every row. */
+export const boardWords = (id: string): string => cache.journalEntries.find((e) => e.id === id)?.text ?? '';
+
 // HER TAGS, KEPT UNTIL A BOARD CHANGES. The store tells every screen after any save, a Page's among them, and reading every Card each time would cost her typing. A Board that is written gets a new list
 // of boxes, so the same lists (and names) mean the same tags.
 let seen: unknown[] = [];
