@@ -166,14 +166,14 @@ function View({ asked }: { asked: string }) {
   };
 
   // a tick box ticks here as on its Board; a chip is a door to its own tag's view (this view's own tag is open already, so its chip is the Card)
-  const tick = (c: ViewCard, line: number) => writeCard(c, (b) => withCardText(b, toggleTick(b.text ?? '', line)));
+  const tickOn = (c: ViewCard, line: number) => writeCard(c, (b) => withCardText(b, toggleTick(b.text ?? '', line)));
   const openTag = (c: ViewCard, other: string) => { if (other === key) toggle(c); else { flushNow(); navigate(`/tags/${encodeURIComponent(other)}`, { state: { fromId: from } }); } };
   const face = (c: ViewCard) => (
     <div key={keyOf(c)} className="wz-tagview-card" data-view-card={c.boxId} role="button" tabIndex={0} aria-pressed={picked.has(keyOf(c))}
       onClick={() => toggle(c)} onDoubleClick={() => { clear(); setEditing(c); }}
       onKeyDown={(e) => { if (e.key === ' ') { e.preventDefault(); toggle(c); } else if (e.key === 'Enter') { e.preventDefault(); clear(); setEditing(c); } }}>
       <BoardTextBox boxId={c.boxId} initialText={c.box.text ?? ''} textMarks={c.box.textMarks} file={c.box.file} talk={c.box.talk} measureRef={noMeasure} typeStyle={cardTypeStyle(c.box.fontFace, c.box.fontSize)}
-        onTick={(line) => tick(c, line)} onTag={(other) => openTag(c, other)} />
+        onTick={(line) => tickOn(c, line)} onTag={(other) => openTag(c, other)} />
       <div className="wz-tagview-on" data-view-on>{fill(t('reorgViewOn'), { name: named(c.boardText) })}</div>
     </div>
   );
