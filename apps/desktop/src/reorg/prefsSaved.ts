@@ -33,9 +33,11 @@ export type PrefsRecord = Record<string, PrefFact>;
 export const PREFS_KEY = PREFS_LOCAL_KEY;
 const ROUND_AFTER_ACT_MS = 1000;
 const CAS_TRIES = 3;
+/** The server's own ceiling for the whole record (apps/server/src/prefs.ts PREFS_MAX_BYTES): more than this is answered 413. */
+const PREFS_MAX = 128 * 1024;
 const FACT_RE = /^[a-z][A-Za-z0-9]{0,31}$/;
 /** The facts saved whatever the reorg's switch (Fable, Nov 19, 11:20 pm: the room; Nov 20, 12:15 pm: the session's writing settings; 5:15 pm: the writing goal): account data in every theme. */
-export const SWITCHLESS: ReadonlySet<string> = new Set(['room']).add('writing').add('goal').add('flourishOff').add('distractionFree').add('screenTears').add('themeCustom').add('noAi').add('deskTheme');   // the flourish spec §7 and flourish-v3 §2 (store/flourish.ts); the Themes panel's Customize (store/themeCustom.ts)
+export const SWITCHLESS: ReadonlySet<string> = new Set(['room']).add('writing').add('goal').add('flourishOff').add('distractionFree').add('screenTears').add('themeCustom').add('noAi').add('deskTheme').add('presets');   // the flourish spec §7 and flourish-v3 §2 (store/flourish.ts); the Themes panel's Customize (store/themeCustom.ts)
 const allowed = (name: string): boolean => reorgInMachina() || SWITCHLESS.has(name);
 
 // ---- the merge (pure) ---------------------------------------------------------------------------------------------------
@@ -179,6 +181,26 @@ export function setPref(name: string, value: Record<string, unknown>): void {
   if (signedIn) scheduleRound(ROUND_AFTER_ACT_MS);
 }
 
+// ---- WHAT THE ACCOUNT HAS NO ROOM FOR (TRUST; Fable, Dec 9, 4:53 pm) --------------------------------------------------------
+// A record over the server's ceiling is refused whole (413), so before this NOTHING she chose on that device arrived, No AI among it, and no word was said. Now the round sends again with
+// the largest fact that is not yet there left as the account has it (the presets, in practice); the device keeps its whole copy, and this says which facts are held back.
+let heldBack: readonly string[] = [];
+export function prefsHeldBack(): readonly string[] { return heldBack; }
+export function presetsHeldBack(): boolean { return heldBack.includes('presets'); }
+/** True when signing out would take presets that are only on this device: held back, or a copy too large ever to have gone up (offline, or not yet asked). */
+export function presetsWouldBeLost(): boolean { return presetsHeldBack() || (!!prefs.presets && JSON.stringify(prefs).length > PREFS_MAX); }
+function hold(names: readonly string[]): void {
+  if (canon(names) === canon(heldBack)) return;
+  heldBack = names;
+  notify();
+}
+/** The record with these facts left as the account has them (absent there, absent here). */
+function asAccountHas(mine: PrefsRecord, theirs: PrefsRecord, names: readonly string[]): PrefsRecord {
+  const out: PrefsRecord = { ...mine };
+  for (const name of names) { if (theirs[name]) out[name] = theirs[name]; else delete out[name]; }
+  return out;
+}
+
 // ---- the round: GET, merge, compare-and-swap PUT -----------------------------------------------------------------------------
 
 let roundTimer: ReturnType<typeof setTimeout> | null = null;
@@ -211,14 +233,32 @@ export async function syncPrefs(): Promise<void> {
       heard = true;
       persist();
       notify();
-      if (remote !== null && canon(prefs) === canon(mergePrefs(remote, null))) return;   // the server already holds every fact
+      if (remote !== null && canon(prefs) === canon(mergePrefs(remote, null))) { hold([]); return; }   // the server already holds every fact
       if (remote === null && Object.keys(prefs).length === 0) return;                      // nothing to say
-      const p = await fetch('/api/prefs', { method: 'PUT', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prefs, base: remote }) });
+      // SUPERSEDED (TRUST, the 413), verbatim:
+      // const p = await fetch('/api/prefs', { method: 'PUT', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prefs, base: remote }) });
+      // live();
+      // [successor] the same PUT; refused for size, sent again with what has no room left as the account has it
+      const put = (record: PrefsRecord) => fetch('/api/prefs', { method: 'PUT', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prefs: record, base: remote }) });
+      const theirs = mergePrefs(remote, null);
+      const held: string[] = [];
+      let p = await put(prefs);
       live();
+      while (p.status === 413) {
+        const next = Object.keys(prefs).filter((k) => !held.includes(k) && canon(prefs[k]) !== canon(theirs[k]))
+          .sort((a, b) => JSON.stringify(prefs[b]).length - JSON.stringify(prefs[a]).length)[0];
+        if (!next) break;
+        held.push(next);
+        const record = asAccountHas(prefs, theirs, held);
+        if (canon(record) === canon(theirs)) { hold(held); return; }   // nothing else is waiting
+        p = await put(record);
+        live();
+      }
       if (p.status === 409) continue;   // another device wrote between our GET and PUT: fetch, merge, try again
       if (!p.ok) return;
       const body = (await p.json()) as { prefs?: unknown };
       live();
+      hold(held);
       prefs = mergePrefs(prefs, body.prefs ?? null);
       notify();
       return;
@@ -247,6 +287,7 @@ let roundsThisSignIn = 0;
     prefs = emptyPrefs();
     signedIn = false;
     heard = false;
+    heldBack = [];
     roundsThisSignIn = 0;
     try { localStorage.removeItem(PREFS_KEY); } catch { /* storage blocked */ }
     if (roundTimer) { clearTimeout(roundTimer); roundTimer = null; }

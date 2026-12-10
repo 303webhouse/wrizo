@@ -30,6 +30,10 @@ import { splitOutlineText } from '../../store/outlineRow';
 import { PLANS_GATE } from '../../store/plansGate';
 import { useTheme } from '../../store/theme';
 import { PlanFromSections } from './PlanFromSections';
+import { SaveAsPreset } from './SaveAsPreset';
+import { PresetPicker } from './PresetPicker';
+import { fillPlanFromPreset } from './myPresetMake';
+import { removePreset } from './myPresets';
 import { StoryPlanHead } from '../story/StoryPlanHead';
 import { storySourceOf } from '../story/sessionStory';
 import { makePlanFromSections, sectionsForPlan, undoPlanFromSections } from './planSections';
@@ -97,6 +101,8 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
   const [folded, setFolded] = useState<ReadonlySet<string>>(() => new Set());
   const [undo, setUndo] = useState<{ line: string; run: () => void } | null>(null);
   const addRef = useRef<HTMLInputElement | null>(null);
+  const [mineOpen, setMineOpen] = useState(false);   // My Presets (step 2 P2), the box open
+  const [saveOpen, setSaveOpen] = useState(false);   // Save as Preset (My Presets, step 2), the box open
   const [sectionsOpen, setSectionsOpen] = useState(false);   // A Plan From My Sections (S3), the dialog open
   const [presetsAsk, setPresetsAsk] = useState(0);   // the empty Plan's "From a Preset" opens the Presets list (S1)
   const hidden = useMemo(() => new Set(snap.hiddenKey ? snap.hiddenKey.split(',') : []), [snap.hiddenKey]);
@@ -408,7 +414,7 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
           <button type="button" onClick={() => { undo.run(); setUndo(null); }}>{t('graftUndo')}</button>
         </div>
       )}
-      {!series && <PresetsMenu t={t} disabled={!canAdd} onPick={fill} {...(plans ? { openNonce: presetsAsk, onSections: () => setSectionsOpen(true), sectionsDisabled: !hasSections, beside: walk } : {})} />}
+      {!series && <PresetsMenu t={t} disabled={!canAdd} onPick={fill} {...(plans ? { openNonce: presetsAsk, onSections: () => setSectionsOpen(true), onSave: () => setSaveOpen(true), onMine: () => setMineOpen(true), sectionsDisabled: !hasSections, beside: walk } : {})} />}
       <div className="wz-back-plan-add" data-plan-add-wrap={plans ? 'basics' : undefined}>
         {plans && <span className="wz-back-plan-plus" aria-hidden="true">+</span>}
         <input ref={addRef} type="text" className="wz-back-plan-input" data-plan-add="" value={adding} disabled={!canAdd}
@@ -418,6 +424,14 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
       </div>
       {meeting && <PresetMeets preset={t(meeting.name)} plan={planName || t('graftPlanBoard')} have={rows.length} adding={meeting.rows.length} onPick={meet} onClose={() => setMeeting(null)} />}
       {plans && sectionsOpen && <PlanFromSections pageId={pageId} onMake={makeFromSections} onClose={() => setSectionsOpen(false)} />}
+      {plans && mineOpen && (
+        <PresetPicker title="myPresets" action="myPresetFill" onClose={() => setMineOpen(false)} onUse={(preset) => {
+          setMineOpen(false);
+          const made = fillPlanFromPreset(pageId, preset);
+          if (made) setUndo({ line: (made.cardIds.length === 1 ? t('myPresetFilledOne') : t('myPresetFilled').replace('{n}', String(made.cardIds.length))).replace('{name}', () => preset.name), run: () => undoPlanFromSections(made) });
+        }} />
+      )}
+      {plans && saveOpen && <SaveAsPreset pageId={pageId} onClose={() => setSaveOpen(false)} onSaved={(presetId, name) => { setSaveOpen(false); setUndo({ line: t('myPresetSaved').replace('{name}', name), run: () => removePreset(presetId) }); }} />}
     </div>
   );
 }
