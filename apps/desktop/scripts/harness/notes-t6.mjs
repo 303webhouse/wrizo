@@ -8,6 +8,7 @@
 //   N4  a double press ticks and unticks and opens nothing; a drag that starts on the box moves no Card
 //   N5  Space on the box ticks it, and the box keeps the focus
 //   N6  Arbor with the switch on draws today's Card: no box
+//   N7  words typed after a tick stay when Ctrl+Z turns it back
 //   S1  a Board beside a Page: a press ticks, and Ctrl+Z gives it back
 //   F   frames for the read, Machina by day and by night
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
@@ -110,6 +111,20 @@ try {
     const spaced = await stored();
     const focus = await ev("document.activeElement?.getAttribute('data-tick') + ':' + document.activeElement?.getAttribute('aria-checked')");
     ok('N5 Space on the box ticks it, and the box keeps the focus', spaced['t-b'].text === '[x] bare one #odren' && focus === '0:true' && !(await popup()), { text: spaced['t-b'].text, focus });
+
+    // N7: she types on that line after the tick; Ctrl+Z on the Board turns the box back and keeps the words
+    await ev(`(() => { const el = document.querySelector('.board-canvas [data-box-id="t-b"]'); const r = el.getBoundingClientRect(); el.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, clientX: r.right - 12, clientY: r.bottom - 8 })); })()`);
+    await app.waitFor("!!document.querySelector('.board-popup-editor')", { label: 'the Card editor', timeout: 8000 });
+    await sleep(400);
+    await ev("(() => { const el = document.querySelector('.board-popup-editor'); el.focus(); const s = getSelection(); s.selectAllChildren(el); s.collapseToEnd(); })()");
+    await app.typeKeys(' more');
+    await sleep(400);
+    await ev("document.querySelector('.board-popup-done')?.click(); null");
+    await sleep(600);
+    await ev("document.activeElement?.blur?.(); null");
+    await app.keyCombo('z');
+    const kept = await stored();
+    ok('N7 words typed after a tick stay when Ctrl+Z turns it back', kept['t-b'].text === '[ ] bare one #odren more', kept['t-b']);
 
     await ev("window.wrizoTheme.set('plateau'); null");
     await sleep(1500);
