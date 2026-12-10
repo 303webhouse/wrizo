@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { getSelectionOffsets, getCaretOffset, setCaretOffset, setSelectionOffsets } from '../../store/caretOffset';
 import { applyFormat, formatShortcutAction, applyFontPick, fontFaceAt, clearFontSpans, applySizePick, fontSizeAt, clearSizeSpans, type FormatAction } from '../../store/draftFormat';
@@ -22,9 +22,13 @@ import { escapeTyped } from '../../store/hiddenMarks';
 
 // the card editor reuses Draft's engine (applyFormat, decorateMarkdown) on box.text, bold and italic only; Tab is trapped as in UnlockCeremony, and the paste wall stands [BoardEditor §9]
 export function BoardCardPopup({
-  initialText, onCommit, onClose, fontFace, fontSize, onType, prompt, whole, inline, autoFocus, scoped, talk, tagCard,
+  initialText, onCommit, onClose, fontFace, fontSize, onType, prompt, whole, inline, autoFocus, scoped, talk, facts, panel, where, tagCard,
 }: {
   tagCard?: TagCardRef;   // T2: a text Card of her own, where "#" offers her tags (TagPicker.tsx); absent for a Sheet, a lettering box or a ported Card
+  // KINDS AND FIELDS (reorg/CardFields.tsx; ?plans=1, Machina): the Card's facts above its words, the kind's field list beside them, the Board's name after "Card". Absent, the box is as it was.
+  facts?: ReactNode;
+  panel?: ReactNode;
+  where?: string;
   talk?: true;   // a saved talk's Card: a copy from it is not recorded as hers
   initialText: string;
   // SCOPED (a Board in the split, reorg §3b item 2b): the split's side stops every key at its own edge (SplitHost), so a key in this pop-up never reaches
@@ -347,7 +351,7 @@ export function BoardCardPopup({
       if (e.key !== 'Tab') return;
       const dialogEl = dialogRef.current;
       if (!dialogEl) return;
-      const focusable = [...dialogEl.querySelectorAll<HTMLElement>('button:not(:disabled), [contenteditable="true"]')];
+      const focusable = [...dialogEl.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled), select:not(:disabled), [contenteditable="true"]')];
       if (focusable.length === 0) return;
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
@@ -486,7 +490,7 @@ export function BoardCardPopup({
     <div className="board-popup-backdrop" role="presentation" onClick={onClose}>
       <div
         ref={dialogRef}
-        className="board-popup"
+        className={panel ? 'board-popup board-popup--fields' : 'board-popup'}
         data-talk-card={talk ? '' : undefined}
         role="dialog"
         aria-modal="true"
@@ -536,12 +540,13 @@ export function BoardCardPopup({
         </div>
         )}
         <div className="board-popup-strip">
-          <span className="eyebrow board-popup-eyebrow">Card</span>
+          <span className="eyebrow board-popup-eyebrow">{where ? `Card · ${where}` : 'Card'}</span>
           {/* the pop-up closes from an X at the strip's right end; it keeps the old Close button's class, board-popup-done, so every driver still finds it; Esc and the backdrop are unchanged [BoardEditor §19] */}
           <button type="button" className="board-popup-close board-popup-done" aria-label={dt('boardPopupClose')} title={dt('boardPopupClose')} onClick={onClose}>
             <span aria-hidden="true">{'\u00d7'}</span>
           </button>
         </div>
+        {facts}
         <div
           ref={elRef}
           className="board-popup-editor"
@@ -552,6 +557,7 @@ export function BoardCardPopup({
           aria-label={`${lex('board')} text box`}
           style={cardTypeStyle(fontFace, fontSize)}
         />
+        {panel}
         {tagList}
         {/* CD4.1's foot "Close" button retired by card-close-x: the X in the strip above
             is the close control now (it carries the class board-popup-done). */}

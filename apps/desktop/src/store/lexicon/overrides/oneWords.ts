@@ -22,6 +22,7 @@ type Row = string | { a?: string; f?: string; m?: string };
 // The guideProj rows are PRESETS-B's too (the Projects guide, presets-b/projects-guide; Fable, Nov 30 9:18 pm): its eight Flux and two Machina lines, in the one set.
 type Ahead = 'reorgSourcesLinked' | 'boardPlanFlag' | 'guideProjEmptyLine' | 'guideProjWhyThesis' | 'guideProjWhyBlog' | 'guideProjWhyNewsletter' | 'guideProjWhySerial' | 'guideProjWhyNovel' | 'guideProjWhyMemoir' | 'guideProjWhyScreenplay';
 export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
+  cardFieldDoc: 'Page',   // a field that links to a Page (G22a: "link · Page")
   walkWrite: { f: '[BOOT PAGE]', m: 'Draft Page' },
   // PLACE (Fable, Dec 4, 8:32 pm): that act is "Place"; "Connect Page" is the top bar's alone. The row as it stood: walkPlace: { f: '[INPUT PAGE]', m: 'Attach Page…' },
   walkPlace: { a: 'Place a Page…', f: '[PLACE PAGE]', m: 'Place a Page…' },   // Flux keeps its brackets; the act keeps its one word (Fable, Dec 4, 10:41 pm)
