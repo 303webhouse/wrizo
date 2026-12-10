@@ -11,6 +11,7 @@
 //   H1-H5  the horizon by the clock (nomad/horizon.ts): the ramps the brief names, never near brass, low by night and high by day, smooth over ~20 min.
 //   P1-P2  nothing Nomad draws is on the typing path: no frame loop, no key or input listener, anywhere in src/nomad.
 //   R1     reduced motion and Distraction Free are both read by the mount.
+//   D1-D7  (Dec 9) the land's depth (sky spec §0b, nomad/land.ts): dune lines crowding toward the day's high horizon, a faint band of the galaxy across the night sky; still, behind everything, never a door.
 //   X1     the shared files change by ADDING Nomad's cell only (every removed line is on the allow-list below).
 //   MUT    seven mutants (a border, a planted frame loop, the Electron guard gone, Foundation's day ink, an ungated isRegistered, a faint text token,
 //          an unscoped rule) each turn exactly their own check red.
@@ -246,6 +247,53 @@ ok('P1 src/nomad exists and is built (premise)', nomadFiles.length >= 4, nomadFi
 ok('P2 nothing Nomad draws is on the typing path: no frame loop, no key or input listener in src/nomad', files.length > 0 && typingBad(files).length === 0, typingBad(files).join(' | '));
 const mountSrc = read('nomad/mount.tsx');
 ok('R1 the mount reads reduced motion (the horizon moves only when she opens a Page) and Distraction Free (it holds still)', !!mountSrc && /prefersReducedMotion/.test(mountSrc) && /distractionFree/.test(mountSrc) && /hashchange/.test(mountSrc));
+
+// ================= D: THE LAND'S DEPTH (sky spec §0b: "Faint dune lines crowd together toward the horizon"; "a faint band of the galaxy crosses the sky") =================
+const landSrc = read('nomad/land.ts');
+ok('D0 premise: nomad/land.ts exists', landSrc !== null);
+const landOf = async (src) => { const r = await withEnv({}, src); return r.mod ? r.mod.landSvg(0.62, 0.26) : ''; };
+const groupOf = (svg, cls) => new RegExp(`<g class="${cls}"[^>]*>([\\s\\S]*?)</g>`).exec(svg)?.[1] ?? '';
+const pointsOf = (d) => [...d.matchAll(/[ML]\s*(-?[\d.]+)[ ,](-?[\d.]+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
+const pathsOf = (g) => [...g.matchAll(/<path [^>]*\bd="([^"]+)"/g)].map((m) => pointsOf(m[1]));
+// by day, in a 1000 x 1000 picture the high horizon stands at 380: eight lines or more, all in the sand, spanning it, each gap to the next wider than the one before
+const crowds = (svg) => {
+  const lines = pathsOf(groupOf(svg, 'nomad-dunes'));
+  if (lines.length < 8) return false;
+  const at = lines.map((p) => p.reduce((s, [, y]) => s + y, 0) / p.length).sort((a, b) => a - b);
+  const gaps = at.slice(1).map((y, i) => y - at[i]);
+  return lines.every((p) => p.length > 8 && p.every(([, y]) => y > 380 && y <= 1000) && Math.max(...p.map(([x]) => x)) - Math.min(...p.map(([x]) => x)) >= 600)
+    && gaps.every((g, i) => g > 0 && (i === 0 || g > gaps[i - 1]));
+};
+// by night the low horizon stands at 740: the band's dust all above it, from one side to the other, rising as it goes
+const crosses = (svg) => {
+  const g = groupOf(svg, 'nomad-galaxy');
+  const dust = [...g.matchAll(/M\s*(-?[\d.]+)[ ,](-?[\d.]+)\s*h0/g)].map((m) => [Number(m[1]), Number(m[2])]);
+  const mean = (a) => a.reduce((s, [, y]) => s + y, 0) / a.length;
+  const left = dust.filter(([x]) => x < 250), right = dust.filter(([x]) => x > 750);
+  return dust.length >= 150 && dust.every(([, y]) => y < 740) && left.length > 20 && right.length > 20 && mean(left) - mean(right) >= 200;
+};
+{
+  const a = landSrc === null ? '' : await landOf(landSrc), b = landSrc === null ? '' : await landOf(landSrc);
+  ok('D1 the land is the same picture every time it is drawn (no chance in it)', a.length > 0 && a === b && !/Math\.random|Date\./.test(landSrc));
+  ok('D2 by day, dune lines crowd together toward the high horizon, all of them on the sand', crowds(a));
+  ok('D3 by night, a band of dust crosses the whole sky above the low horizon', crosses(a));
+  const rules = css === null ? [] : parseRules(css);
+  const has = (sel, re) => rules.some((r) => !r.at && splitList(r.sel).includes(sel) && re.test(r.body));
+  const quiet = (text) => !parseRules(text).some((r) => /\.nomad-(land|dunes|galaxy|dust)/.test(r.sel) && /(^|;)\s*(animation|transition)[\w-]*\s*:/.test(r.body));
+  ok('D4 each room draws its own: the dunes by day only, the galaxy by night only', has(`${SCOPE} .nomad-dunes`, /display\s*:\s*none/) && has(`${DAY_SEL} .nomad-dunes`, /display\s*:\s*inline/) && has(`${DAY_SEL} .nomad-galaxy`, /display\s*:\s*none/));
+  ok('D5 the land is still, on a layer of its own: no animation or transition on it', css !== null && quiet(css) && has(`${SCOPE} #nomad-room svg.nomad-land`, /will-change\s*:\s*transform/));
+  ok('D6 the mount lays the land in the room, under the ember', !!read('nomad/mount.tsx') && /class="nomad-horizon"><\/div>'\s*\+\s*landSvg\(horizonHeight\('day'\), horizonHeight\('night'\)\)\s*\+\s*'<div class="nomad-ember">/.test(read('nomad/mount.tsx')));
+  // the labels hold 4.5:1 and the mark 3:1 where a dune line or the galaxy's brightest middle lies behind them; the dust is fainter than any door (.62)
+  const num = (sel, prop) => { for (const r of rules) if (!r.at && splitList(r.sel).includes(sel)) { const m = new RegExp(`(?:^|;)\\s*${prop}\\s*:\\s*([\\d.]+)`).exec(r.body); if (m) return Number(m[1]); } return NaN; };
+  const duneA = num(`${SCOPE} .nomad-dunes path`, 'stroke-opacity'), glowA = num(`${SCOPE} .nomad-galaxy-mid`, 'stop-opacity'), dustA = num(`${SCOPE} .nomad-dust`, 'stroke-opacity');
+  const T = css === null ? null : tokens(css);
+  const over = (f, bg, al) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(f.slice(i, i + 2), 16) * al + parseInt(bg.slice(i, i + 2), 16) * (1 - al)).toString(16).padStart(2, '0')).join('');
+  const holds = (room, al) => { const R = T[room], bed = over(R['--ink-on-paper'], R['--ink-950'], al); return ['--text-hi', '--text-mid', '--text-low', '--ink-on-paper-low'].every((k) => ratio(R[k], bed) >= 4.5) && ratio(R['--nomad-mark'], bed) >= 3; };
+  ok('D7 faint: labels still 4.5:1 and the mark 3:1 over a dune line or the galaxy, and its dust far fainter than a door', !!T && duneA > 0.04 && duneA <= 0.18 && glowA > 0.02 && glowA <= 0.1 && dustA > 0.1 && dustA <= 0.35 && holds('day', duneA) && holds('night', glowA), JSON.stringify({ duneA, glowA, dustA }));
+  ok('MUT14 evenly spaced dunes turn D2 red', !crowds(a.replace(/<g class="nomad-dunes"[\s\S]*?<\/g>/, `<g class="nomad-dunes">${Array.from({ length: 10 }, (_, i) => `<path d="${Array.from({ length: 12 }, (__, j) => `${j ? 'L' : 'M'}${j * 90} ${420 + i * 50}`).join(' ')}"/>`).join('')}</g>`)));
+  ok('MUT15 a band that lies flat turns D3 red', !crosses(a.replace(/M\s*(-?[\d.]+)[ ,](-?[\d.]+)\s*h0/g, 'M$1 300h0')));
+  ok('MUT16 a drifting galaxy turns D5 red', css !== null && !quiet(`${css}\n${SCOPE} .nomad-galaxy{ animation:drift 9s infinite; }`));
+}
 
 // ================= X: SHARED FILES CHANGE BY ADDING =================
 // Every line a shared file loses is named here; the check reads git diff against main. Nothing else may be taken away.
