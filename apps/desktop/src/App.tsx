@@ -17,7 +17,7 @@ import { LegalPage } from './pages/LegalPage';
 import { AlphaCard } from './components/AlphaCard';
 import { isLegalRoute } from './store/legalRoutes';
 import { DeskRail } from './components/DeskRail';
-import { TagView } from './pages/TagView';
+import { TagView } from './reorg/tags/TagView';
 import { NOTES_GATE } from './store/notesGate';
 import { CreateProject } from './pages/CreateProject';
 import { LegacyProjectRedirect } from './components/LegacyProjectRedirect';

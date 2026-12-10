@@ -1075,7 +1075,7 @@ export const CANONICAL_CHROME = {
   reorgViewCount: '{n} Cards from {m} Boards',
   reorgViewCountOneBoard: '{n} Cards from 1 Board',
   reorgViewCountOne: '1 Card from 1 Board',
-  reorgViewOn: 'on {board}',
+  reorgViewOn: 'on {name}',
   reorgViewGroupBy: 'Group by Board',
   reorgViewNone: 'No Card says this tag.',
   reorgViewSelected: '{n} selected',

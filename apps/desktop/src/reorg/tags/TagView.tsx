@@ -1,21 +1,21 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { useDeskLexicon, type DeskTermId } from '../store/deskLexicon';
-import { NOTES_GATE } from '../store/notesGate';
-import { useTheme } from '../store/theme';
-import { flushNow, getJournalEntry, saveBoardBoxes, subscribe } from '../store/persistence';
-import { registerFlush } from '../store/flushRegistry';
-import { liveBoxes } from '../store/boxTombstones';
-import { withCardText } from '../store/textMarks';
-import { cardTypeStyle } from '../store/fontRoster';
-import { firstLine } from '../store/entryText';
-import { routeForEntry } from '../store/routeForEntry';
-import { tagKey, tagsIn } from '../store/cardTags';
-import { tagName } from '../store/tagOps';
-import { addTag, boardPlaces, canMove, copyCards, moveCards, pagePlaces, placeOnPage, planPlaces, planRows, removeTag, viewCards, type CardAt, type Done, type Place, type ViewCard } from '../store/tagActs';
-import { BoardTextBox } from '../components/board/BoardBoxes';
-import { BoardCardPopup } from '../components/board/BoardCardPopup';
-import type { Box } from '../types';
+import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
+import { NOTES_GATE } from '../../store/notesGate';
+import { useTheme } from '../../store/theme';
+import { flushNow, getJournalEntry, saveBoardBoxes, subscribe } from '../../store/persistence';
+import { registerFlush } from '../../store/flushRegistry';
+import { liveBoxes } from '../../store/boxTombstones';
+import { withCardText } from '../../store/textMarks';
+import { cardTypeStyle } from '../../store/fontRoster';
+import { firstLine } from '../../store/entryText';
+import { routeForEntry } from '../../store/routeForEntry';
+import { tagKey, tagsIn } from '../../store/cardTags';
+import { tagName } from '../../store/tagOps';
+import { addTag, boardPlaces, canMove, copyCards, moveCards, pagePlaces, placeOnPage, planPlaces, planRows, removeTag, viewCards, type CardAt, type Done, type Place, type ViewCard } from '../../store/tagActs';
+import { BoardTextBox } from '../../components/board/BoardBoxes';
+import { BoardCardPopup } from '../../components/board/BoardCardPopup';
+import type { Box } from '../../types';
 
 // ONE TAG'S CARDS, AS A VIEW (T4; the notes brief of Dec 9, drawing N5; Fable, 4:53 pm: Grid only for now). Every Card that says the tag, from every Board, drawn as a Card and naming its Board. Looking
 // moves and copies nothing. A press selects; the bar's acts are the app's own (store/tagActs.ts); a double press opens the Card's editor. Reached from Search's Tags tab, and Back returns to where she was,
@@ -119,7 +119,7 @@ function View({ asked }: { asked: string }) {
       onClick={() => toggle(c)} onDoubleClick={() => { clear(); setEditing(c); }}
       onKeyDown={(e) => { if (e.key === ' ') { e.preventDefault(); toggle(c); } else if (e.key === 'Enter') { e.preventDefault(); clear(); setEditing(c); } }}>
       <BoardTextBox boxId={c.boxId} initialText={c.box.text ?? ''} textMarks={c.box.textMarks} file={c.box.file} talk={c.box.talk} measureRef={noMeasure} typeStyle={cardTypeStyle(c.box.fontFace, c.box.fontSize)} />
-      <div className="wz-tagview-on" data-view-on>{fill(t('reorgViewOn'), { board: named(c.boardText) })}</div>
+      <div className="wz-tagview-on" data-view-on>{fill(t('reorgViewOn'), { name: named(c.boardText) })}</div>
     </div>
   );
   const groups = grouped
