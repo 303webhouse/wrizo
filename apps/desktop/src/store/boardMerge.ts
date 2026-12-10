@@ -39,7 +39,8 @@ function pick(mine: Box, theirs: Box, was: Box | undefined, newer: 'mine' | 'the
 /** What the thing IS, for the ones each device can make for itself: two of these are one thing. */
 function sameThing(b: Box): string | null {
   if (b.kind === 'board-meta') return 'meta';
-  if (b.kind === 'connection') return 'line:' + [b.connA, b.connB].sort().join('|');
+  // a connection with no ends joins nothing (a Card-field definition): it is only its id
+  if (b.kind === 'connection' && (b.connA || b.connB)) return 'line:' + [b.connA, b.connB].sort().join('|');
   if (b.kind === 'page-pin' && b.entryId) return 'pin:' + b.entryId;
   return null;
 }
