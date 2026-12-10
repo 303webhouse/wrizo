@@ -50,6 +50,12 @@ function boardCard(e: JournalEntry, untitled: string, planSuffix: string): RoomC
   };
 }
 
+/** How many things the room would show: the Project's Pages and every Board of it. */
+export function roomSize(drawerId: string): number {
+  const list = listOf(drawerId);
+  return list.docs.length + list.docs.reduce((n, d) => n + d.boards.length, 0) + list.boards.length;
+}
+
 export function roomOf(drawerId: string, names: { root: string; untitled: string; untitledBoard: string; planSuffix: string }): Room | null {
   const drawer = getDrawers().find((d) => d.id === drawerId);
   if (!drawer) return null;
