@@ -72,7 +72,7 @@ const DOORS = {
   'new-journal': { boardKind: 'book', homeView: 'flip' },
 } as const;
 /** What each door makes - the door chooses, never a picker. */
-export function doorHome(door: keyof typeof DOORS): { boardKind: BoardKind; homeView: BoardView } {
+export function doorHome(door: keyof typeof DOORS): { boardKind: BoardKind; homeView: Exclude<BoardView, 'table'> } {
   const d = DOORS[door];
   return { boardKind: d.boardKind, homeView: d.homeView };
 }
