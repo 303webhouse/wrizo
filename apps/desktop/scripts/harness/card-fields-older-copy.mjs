@@ -9,7 +9,7 @@
 // V1  [each view] the fields Board draws exactly what the plain Board draws
 // M1  the mutant does NOT (so V1 is able to fail)
 // S1  the Board's own settings read: it opens in the view its settings entry names, with its canvas size
-// W1  after this copy saves the Board (a view change, then a Card moved by hand) the definition is there byte for byte, once, and the Card keeps its kind and values
+// W1  after this copy saves the Board (a Card opened and its words added to) the definition is there byte for byte, once, and the Card keeps its kind and values
 // R1  and after a reload the Board still draws what the plain one draws
 //
 // Run (the Actions harness):  node apps/desktop/scripts/harness/card-fields-older-copy.mjs
@@ -69,9 +69,10 @@ await withHarness(async (app) => {
   const fields = await drawnIn(app, 'cf-fields');
   const mutant = await drawnIn(app, 'cf-mutant');
   const same = (a, b) => J(a.ids) === J(b.ids) && a.boxes === b.boxes && a.nodes === b.nodes && a.words === b.words;
+  const differ = (a, b) => { if (a === b) return null; let i = 0; while (i < a.length && a[i] === b[i]) i += 1; return [a.slice(Math.max(0, i - 40), i + 60), b.slice(Math.max(0, i - 40), i + 60)]; };
   for (const v of VIEWS) {
     ok(`V1 [${v}]: a Board carrying a definition draws exactly what the same Board without one draws`, plain[v].words.includes('Ser Odren') && same(plain[v], fields[v]) && !fields[v].ids.includes(DEF.id),
-      J({ plain: [plain[v].ids, plain[v].boxes, plain[v].nodes], fields: [fields[v].ids, fields[v].boxes, fields[v].nodes] }));
+      J({ differ: differ(plain[v].words, fields[v].words), plain: [plain[v].ids, plain[v].boxes, plain[v].nodes], fields: [fields[v].ids, fields[v].boxes, fields[v].nodes] }));
   }
   ok('M1: the same definition written as a text box IS seen as an extra Card, so V1 can fail', VIEWS.some((v) => !same(plain[v], mutant[v])) && VIEWS.some((v) => mutant[v].ids.includes(DEF.id)), J(VIEWS.map((v) => [v, mutant[v].ids])));
 
@@ -87,15 +88,18 @@ await withHarness(async (app) => {
   await open(app, 'cf-fields');
   await show(app, 'open');
   const was = await app.evalJs(stored('cf-fields'));
-  const at = await app.evalJs("(() => { const e = document.querySelector('.board-canvas [data-box-id=\"a\"]'); if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.left + 12), y: Math.round(r.top + 8) }; })()");
-  if (at) { await app.mouseMove(at.x, at.y); await app.mouseDown(at.x, at.y); for (let i = 1; i <= 8; i += 1) { await app.mouseMove(at.x + i * 20, at.y + i * 14); await sleep(30); } await app.mouseUp(at.x + 160, at.y + 112); }
-  await sleep(1500);
+  const at = await app.evalJs("(() => { const e = document.querySelector('.board-canvas [data-box-id=\\\"a\\\"]'); if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()");
+  if (at) {
+    await app.doubleClick(at.x, at.y); await sleep(900);
+    for (const ch of ' of the Guild') { await app.typeKeys(ch); await sleep(25); }
+    await sleep(500); await app.key('Escape'); await sleep(1500);
+  }
   const now = await app.evalJs(stored('cf-fields'));
   const a0 = was.find((b) => b.id === 'a'), a1 = now.find((b) => b.id === 'a'), meta = now.find((b) => b.id === 'meta');
   const defs = now.filter((b) => b.cardKindDef);
-  ok('W1: after this copy saves the Board (a view change, then a Card moved by hand) the definition is there byte for byte, once, and the Card keeps its kind and values',
-    !!a0 && !!a1 && (a1.x !== a0.x || a1.y !== a0.y) && meta?.homeView === 'open' && defs.length === 1 && J(defs[0]) === J(DEF) && a1.cardKind === VALUES.cardKind && J(a1.fields) === J(VALUES.fields),
-    J({ moved: a0 && a1 ? [a0.x, a0.y, a1.x, a1.y] : null, homeView: meta?.homeView, defs, card: a1 }));
+  ok('W1: after this copy saves the Board (she opens a Card and adds to its words) the definition is there byte for byte, once, and the Card keeps its kind and values',
+    !!a0 && !!a1 && String(a1.text).includes('of the Guild') && !!meta && meta.canvasW === META.canvasW && defs.length === 1 && J(defs[0]) === J(DEF) && a1.cardKind === VALUES.cardKind && J(a1.fields) === J(VALUES.fields),
+    J({ text: a1?.text, meta, defs: defs.length, card: a1 }));
 
   await open(app, 'cf-fields');
   const again = await app.evalJs(DRAWN);
