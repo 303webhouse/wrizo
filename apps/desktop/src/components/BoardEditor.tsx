@@ -518,7 +518,7 @@ export function BoardEditor({ id }: { id: string }) {
   const pageWidthPx = canvasOverrideW != null ? Math.max(canvasOverrideW, CANVAS_MIN_W) : containerWidthPx;
 
   const areaRef = useRef<HTMLDivElement | null>(null);
-  const { boardBox } = useBoardBox({ areaRef });
+  const { boardBox } = useBoardBox({ areaRef, narrows: boardMode === 'open' });
 
   useBoardSave({ systemKind, id, setBoxes, lastSavedRef, boxes, unbornRef, boxesRef, pendingGraftsRef, unborn });
   useBoardTakes({ id, off: isSystemBoard, setBoxes, boxesRef, lastSavedRef });
