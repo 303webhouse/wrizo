@@ -293,13 +293,23 @@ const G10 = (drawing, text) => {
 }
 
 // ================= G11: THE WORDS IN THE BOX CAN BE READ =================
+// PARKED (Dec 9, the phone frames: a grown box centred under its glyph lay over the mark's pen tail), verbatim:
+//     const good = doors.every((d, i) => d.font * width / 900 >= 11.9 && d.font >= 13 && Math.abs(d.textAt[0] - (DOOR_X + i * DOOR_STEP + 29)) < 0.2
+//       && d.plate[0] >= 233 && d.plate[0] + d.plate[2] <= 1133 && d.plate[1] >= DOOR_Y + 42 && d.plate[1] + d.plate[3] <= 880
+//       && d.textAt[1] > d.plate[1] && d.textAt[1] < d.plate[1] + d.plate[3]);
+const MARK_RIGHT = 591.1;   // the mark's right edge as it lies on the sand
 const G11 = async (source) => {
   for (const width of BOXES) {
     const doors = doorsOf(await render(source, { mode: 'door', live: true, width, height: width * 0.8 }));
     if (doors.length !== 2) return false;
-    const good = doors.every((d, i) => d.font * width / 900 >= 11.9 && d.font >= 13 && Math.abs(d.textAt[0] - (DOOR_X + i * DOOR_STEP + 29)) < 0.2
-      && d.plate[0] >= 233 && d.plate[0] + d.plate[2] <= 1133 && d.plate[1] >= DOOR_Y + 42 && d.plate[1] + d.plate[3] <= 880
-      && d.textAt[1] > d.plate[1] && d.textAt[1] < d.plate[1] + d.plate[3]);
+    // centred under its glyph, unless that would lay it over the mark: then it starts 6 past the mark, still under the glyph
+    const good = doors.every((d, i) => {
+      const glyph = DOOR_X + i * DOOR_STEP, middle = d.plate[0] + d.plate[2] / 2;
+      return d.font * width / 900 >= 11.9 && d.font >= 13 && Math.abs(d.textAt[0] - middle) < 0.2
+        && Math.abs(middle - Math.max(glyph + 29, MARK_RIGHT + 6 + d.plate[2] / 2)) < 0.2
+        && d.plate[0] >= MARK_RIGHT && d.plate[0] <= glyph && d.plate[0] + d.plate[2] <= 1133 && d.plate[1] >= DOOR_Y + 42 && d.plate[1] + d.plate[3] <= 880
+        && d.textAt[1] > d.plate[1] && d.textAt[1] < d.plate[1] + d.plate[3];
+    });
     // the picture's own size keeps the page's own box: 13 px words, 64 below the glyph's corner, 24 tall
     const own = width !== 900 || doors.every((d) => d.font === 13 && Math.abs(d.plate[1] - (DOOR_Y + 64)) < 0.2 && d.plate[3] === 24);
     if (!(good && own)) return `at ${width}: ${J(doors.map((d) => [d.font, d.plate, d.textAt]))}`;
@@ -308,7 +318,7 @@ const G11 = async (source) => {
 };
 {
   const r = await attempt(() => G11(braidSrc));
-  ok('G11 the words under a glyph are never smaller than 12 px on the screen, and their box stays inside the picture', r === true, r === true || r === false ? '' : String(r));
+  ok('G11 the words under a glyph are never smaller than 12 px on the screen, and their box stays inside the picture and off the mark', r === true, r === true || r === false ? '' : String(r));
 }
 
 // ================= L: WHO DOWNLOADS IT =================
