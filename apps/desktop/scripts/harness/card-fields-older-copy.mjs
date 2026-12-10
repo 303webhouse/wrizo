@@ -34,8 +34,8 @@ const BOARDS = {
 
 function stored(id) { return `(() => { if (window.wrizoFlushNow) window.wrizoFlushNow(); return (JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === ${J(id)}) || {}).boxes || []; })()`; }
 const CURRENT = "(document.querySelector('[data-board-mode-tab][aria-pressed=\"true\"]')?.getAttribute('data-view') || null)";
-// what the Board draws: every box id it puts on screen, how many elements there are, and the words
-const DRAWN = "(() => ({ ids: [...new Set([...document.querySelectorAll('[data-box-id]')].map((e) => e.getAttribute('data-box-id')))].sort(), boxes: document.querySelectorAll('[data-box-id]').length, nodes: document.querySelectorAll('body *').length, words: document.body.innerText.replace(/\\s+/g, ' ').trim() }))()";
+// what the Board draws: every box id it puts on screen, how many elements there are, and the words (a row's words may be a field's value)
+const DRAWN = "(() => ({ ids: [...new Set([...document.querySelectorAll('[data-box-id]')].map((e) => e.getAttribute('data-box-id')))].sort(), boxes: document.querySelectorAll('[data-box-id]').length, nodes: document.querySelectorAll('body *').length, words: (document.body.innerText + ' ' + [...document.querySelectorAll('input, textarea')].map((e) => e.value).join(' ')).replace(/\\s+/g, ' ').trim() }))()";
 
 async function open(app, id) {
   await app.goto('/');
@@ -74,7 +74,7 @@ await withHarness(async (app) => {
     ok(`V1 [${v}]: a Board carrying a definition draws exactly what the same Board without one draws`, plain[v].words.includes('Ser Odren') && same(plain[v], fields[v]) && !fields[v].ids.includes(DEF.id),
       J({ differ: differ(plain[v].words, fields[v].words), plain: [plain[v].ids, plain[v].boxes, plain[v].nodes], fields: [fields[v].ids, fields[v].boxes, fields[v].nodes] }));
   }
-  ok('M1: the same definition written as a text box IS seen as an extra Card, so V1 can fail', VIEWS.some((v) => !same(plain[v], mutant[v])) && VIEWS.some((v) => mutant[v].ids.includes(DEF.id)), J(VIEWS.map((v) => [v, mutant[v].ids])));
+  ok('M1: in EVERY view the same definition written as a text box IS seen as something extra, so each V1 can fail', VIEWS.every((v) => !same(plain[v], mutant[v])) && VIEWS.some((v) => mutant[v].ids.includes(DEF.id)), J(VIEWS.map((v) => [v, mutant[v].ids])));
 
   await open(app, 'cf-fields');
   const view = await app.evalJs(CURRENT);
