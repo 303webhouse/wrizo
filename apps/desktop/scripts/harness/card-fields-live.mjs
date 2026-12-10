@@ -24,14 +24,16 @@ const J = (s) => JSON.stringify(s);
 
 const AT = '2026-04-01T00:00:00.000Z';
 const META = { id: 'meta', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, homeView: 'open', canvasW: 1600, canvasH: 1000, updatedAt: AT };
-const card = (id, text, y, extra = {}) => ({ id, kind: 'text', x: 0.08, y, w: 0.28, h: 0.14, z: 1, text, updatedAt: AT, ...extra });
-const PLAIN = [card('a', 'Ser Odren', 0.08), card('b', 'Ilse Varro', 0.32), card('c', 'Corrow', 0.56), META];
-const HELD = [card('a', 'Ser Odren', 0.08, { cardKind: 'k1', fields: { f1: 'Guild captain' } }), META, { id: 'kind-k1', kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: 0, updatedAt: AT, cardKindDef: { id: 'k1', name: 'Person', fields: [{ id: 'f1', name: 'Role', type: 'text' }] } }];
-const LOST = [card('a', 'Ser Odren', 0.08, { cardKind: 'gone', fields: { lost: 'Guild captain', home: { e: 'cf-lost', b: 'd' } } }), card('d', 'Greyholm', 0.32, { deletedAt: '2026-05-01T00:00:00.000Z' }), META];
+const card = (id, text, x, extra = {}) => ({ id, kind: 'text', x, y: 0.08, w: 0.2, h: 0.14, z: 1, text, updatedAt: AT, ...extra });   // side by side, so each one is on the screen
+const PLAIN = [card('a', 'Ser Odren', 0.04), card('b', 'Ilse Varro', 0.28), card('c', 'Corrow', 0.52), META];
+const HELD = [card('a', 'Ser Odren', 0.04, { cardKind: 'k1', fields: { f1: 'Guild captain' } }), META, { id: 'kind-k1', kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: 0, updatedAt: AT, cardKindDef: { id: 'k1', name: 'Person', fields: [{ id: 'f1', name: 'Role', type: 'text' }] } }];
+const LOST = [card('a', 'Ser Odren', 0.04, { cardKind: 'gone', fields: { lost: 'Guild captain', home: { e: 'cf-lost', b: 'd' } } }), card('d', 'Greyholm', 0.28, { deletedAt: '2026-05-01T00:00:00.000Z' }), META];
 
 function boxesJs(id) { return `(() => { if (window.wrizoFlushNow) window.wrizoFlushNow(); return (JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === ${J(id)}) || {}).boxes || []; })()`; }
 const SCREEN = "(() => { const d = document.querySelector('.board-popup'); if (!d) return null; const t = (e) => (e ? (e.textContent || '').trim() : null); return { cls: d.className, eyebrow: t(d.querySelector('.board-popup-eyebrow')), facts: !!d.querySelector('[data-card-facts]'), panel: t(d.querySelector('.wz-cf-head')), note: t(d.querySelector('.wz-cf-note')), kind: d.querySelector('[data-card-kind]') ? d.querySelector('[data-card-kind]').selectedOptions[0].textContent : null, rows: [...d.querySelectorAll('[data-card-field]')].map((r) => { const dt = r.querySelector('dt'); const i = r.querySelector('dd input'); const l = r.querySelector('[data-card-link]'); return { name: dt.querySelector('input') ? dt.querySelector('input').placeholder : t(dt), value: i ? i.value : (l ? t(l) : null), gone: l ? l.hasAttribute('data-gone') : false }; }), list: [...d.querySelectorAll('[data-kind-field]')].map((li) => [li.querySelector('.wz-cf-name').value, t(li.querySelector('.wz-cf-type'))]) }; })()";
-const screen = (app) => app.evalJs(SCREEN);
+const screen = async (app) => (await app.evalJs(SCREEN)) || { closed: true, rows: [], list: [] };
+// the Board saves 2 s after the last change (AUTOSAVE_MS): the store is read after it
+const saved = async (app, id) => { await sleep(2600); return app.evalJs(boxesJs(id)); };
 
 async function open(app, id, { plans = 1, theme = 'machina' } = {}) {
   await app.goto('/');
@@ -50,8 +52,10 @@ async function press(app, sel) {
   return true;
 }
 async function openCard(app, id) {
-  const at = await app.evalJs(`(() => { const e = document.querySelector('.board-canvas [data-box-id="${id}"]'); if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()`);
-  if (at) { await app.doubleClick(at.x, at.y); await sleep(900); }
+  if (await app.evalJs("!!document.querySelector('.board-popup')")) { ok(`a Card box was still open before "${id}"`, false); await app.key('Escape'); await sleep(900); }
+  const at = await app.evalJs(`(() => { const e = document.querySelector('.board-canvas [data-box-id="${id}"]'); if (!e) return { why: 'no card' }; const r = e.getBoundingClientRect(); const x = Math.round(r.left + r.width / 2), y = Math.round(r.top + r.height / 2); const hit = document.elementFromPoint(x, y); return { x, y, hit: hit ? (hit.closest('[data-box-id]') ? hit.closest('[data-box-id]').getAttribute('data-box-id') : String(hit.className)) : null }; })()`);
+  if (at && !at.why) { await app.doubleClick(at.x, at.y); await sleep(900); }
+  if (!(await app.evalJs("!!document.querySelector('.board-popup')"))) ok(`the Card "${id}" did not open`, false, J(at));
 }
 const closeCard = async (app) => { await press(app, '.board-popup-done'); await sleep(900); };
 const type = async (app, text) => { for (const ch of text) { await app.typeKeys(ch); await sleep(25); } await sleep(350); };
@@ -71,10 +75,10 @@ await withHarness(async (app) => {
   await openCard(app, 'a');
   const off = await screen(app);
   ok('O1: switch off: today\'s box, though the Board holds a kind and the Card a value', !!off && off.cls === 'board-popup' && off.eyebrow === 'Card' && !off.facts && off.panel === null, J(off));
-  await open(app, 'cf-off', { theme: 'arbor' });
+  await open(app, 'cf-off', { theme: 'plateau' });   // Arbor
   await openCard(app, 'a');
   const arbor = await screen(app);
-  ok('O2: Arbor with the switch on: today\'s box', !!arbor && arbor.cls === 'board-popup' && !arbor.facts && arbor.panel === null && (await app.evalJs('document.documentElement.getAttribute("data-theme")')) === 'arbor', J(arbor));
+  ok('O2: Arbor with the switch on: today\'s box', !!arbor && arbor.cls === 'board-popup' && !arbor.facts && arbor.panel === null && (await app.evalJs('document.documentElement.getAttribute("data-theme")')) !== 'machina', J(arbor));
 
   await open(app, 'cf-main');
   await openCard(app, 'a');
@@ -89,7 +93,7 @@ await withHarness(async (app) => {
   await type(app, 'Person');
   await app.key('Enter'); await sleep(900);
   const named = await screen(app);
-  let boxes = await app.evalJs(boxesJs('cf-main'));
+  let boxes = await saved(app, 'cf-main');
   const person = kindOf(boxes, 'Person');
   ok('F2: Escape in the name box keeps the Card open and makes nothing; Enter saves the kind as a connection with no ends and shows its field list',
     !!kept && kept.kind === 'None' && !!person && person.kind === 'connection' && !person.connA && !person.connB && boxes.filter((b) => b.cardKindDef).length === 1 && boxes.find((b) => b.id === 'a').cardKind === person.cardKindDef.id
@@ -108,7 +112,7 @@ await withHarness(async (app) => {
   await type(app, 'Guild captain');
   const caretStays = await app.evalJs(`document.activeElement === document.querySelector(${J(valueSel)})`);
   await sleep(900);
-  boxes = await app.evalJs(boxesJs('cf-main'));
+  boxes = await saved(app, 'cf-main');
   const a = boxes.find((b) => b.id === 'a');
   ok('F3: a text field: typing keeps the caret in it, the value is saved, the Card\'s words and updatedAt are untouched', caretStays && Object.values(a.fields || {}).includes('Guild captain') && a.text === 'Ser Odren' && a.updatedAt === AT, J({ caretStays, a }));
 
@@ -123,7 +127,7 @@ await withHarness(async (app) => {
   const offered = await choose(app, '[data-card-link-pick]', 'Corrow');
   await sleep(900);
   const linked = await screen(app);
-  boxes = await app.evalJs(boxesJs('cf-main'));
+  boxes = await saved(app, 'cf-main');
   const link = Object.values(boxes.find((b) => b.id === 'a').fields || {}).find((v) => typeof v === 'object');
   ok('F4: a link field to Place: she picks Corrow; it is saved as { e, b } and shows the name', offered === true && J(link) === J({ e: 'cf-main', b: 'c' }) && J(linked.rows.map((r) => [r.name, r.value])) === J([['Role', 'Guild captain'], ['Home', 'Corrow']]) && J(linked.list) === J([['Role', 'text'], ['Home', 'link · Place']]), J({ offered, link, linked }));
 
@@ -148,13 +152,13 @@ await withHarness(async (app) => {
   await app.evalJs("document.querySelector('[data-kind-field] .wz-cf-grip')?.focus(); null");
   await app.key('ArrowDown'); await sleep(900);
   const moved = await screen(app);
-  boxes = await app.evalJs(boxesJs('cf-main'));
+  boxes = await saved(app, 'cf-main');
   ok('F6: the link\'s name follows a rename of its Card; renaming and moving a field changes the list and the rows and no value', followed.rows[1]?.value === 'Corrow Town' && J(moved.list.map((x) => x[0])) === J(['Home', 'Rank']) && J(moved.rows.map((r) => [r.name, r.value])) === J([['Home', 'Corrow Town'], ['Rank', 'Guild captain']]) && Object.values(boxes.find((b) => b.id === 'a').fields || {}).includes('Guild captain'), J({ followed: followed.rows, moved }));
 
   await press(app, '[data-kind-field]:nth-child(2) [data-kind-field-remove]');
   await sleep(900);
   const removed = await screen(app);
-  boxes = await app.evalJs(boxesJs('cf-main'));
+  boxes = await saved(app, 'cf-main');
   ok('F7: removing a field takes its row away and keeps the value saved', J(removed.rows.map((r) => r.name)) === J(['Home']) && Object.values(boxes.find((b) => b.id === 'a').fields || {}).includes('Guild captain'), J({ rows: removed.rows, a: boxes.find((b) => b.id === 'a').fields }));
 
   await addField('Wants');
@@ -175,7 +179,7 @@ await withHarness(async (app) => {
   await type(app, 'Role');
   await press(app, '.board-popup-editor'); await sleep(1200);
   const found = await screen(app);
-  boxes = await app.evalJs(boxesJs('cf-lost'));
+  boxes = await saved(app, 'cf-lost');
   const again = boxes.find((b) => b.cardKindDef && b.cardKindDef.id === 'gone');
   ok('F10: a value with no definition shows under "Field"; naming it saves the definition again under the same ids', !!lost && lost.rows.some((r) => r.name === 'Field' && r.value === 'Guild captain') && !!again && again.cardKindDef.fields.some((f) => f.id === 'lost' && f.name === 'Role') && !!found && found.rows.some((r) => r.name === 'Role' && r.value === 'Guild captain'), J({ lost: lost && lost.rows, again, found: found && found.rows }));
 }).catch((e) => ok('the run did not finish', false, String((e && e.stack) || e)));

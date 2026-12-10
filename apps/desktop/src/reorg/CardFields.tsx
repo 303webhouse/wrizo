@@ -1,6 +1,7 @@
 import { useState, type ClipboardEvent, type DragEvent, type KeyboardEvent } from 'react';
 import { useDeskLexicon } from '../store/deskLexicon';
-import { generateId, getJournalEntryIncludingDeleted } from '../store/persistence';
+import { generateId, getJournalEntryIncludingDeleted, getTombstonedBox } from '../store/persistence';
+import { liveBoxes } from '../store/boxTombstones';
 import { boardName } from '../store/entryText';
 import { kindsOn, fieldsOfKind, rowsOfCard, withKind, withField, renameKind, renameField, withoutField, moveField, withCardKind, withCardValue, MAX_FIELDS, MAX_VALUE, type CardFieldRow } from '../store/cardKinds';
 import { extractIncomingText, notePasteBlocked, shadowAllows } from '../store/voiceWall';
@@ -25,8 +26,10 @@ const wall = (e: ClipboardEvent | DragEvent) => { if (!shadowAllows(extractIncom
 function linkTarget(boxes: Box[], value: { e: string; b?: string }, here: string): { name: string; gone: boolean } {
   const entry = getJournalEntryIncludingDeleted(value.e);
   if (!value.b) return entry ? { name: boardName(entry.text, '—'), gone: !!entry.deletedAt } : { name: '—', gone: true };
-  const card = (value.e === here ? boxes.find((x) => x.id === value.b) : undefined) ?? entry?.boxes?.find((x) => x.id === value.b);
-  return card && !card.purgedAt ? { name: boardName(card.text, '—'), gone: !!card.deletedAt || !!entry?.deletedAt } : { name: '—', gone: true };
+  const card = (value.e === here ? boxes : liveBoxes(entry?.boxes)).find((x) => x.id === value.b);
+  if (card) return { name: boardName(card.text, '—'), gone: !!entry?.deletedAt };
+  const binned = getTombstonedBox(value.e, value.b);
+  return { name: binned ? boardName(binned.text, '—') : '—', gone: true };
 }
 
 /** A name edited in place: kept as she types, an empty one is never written. */
