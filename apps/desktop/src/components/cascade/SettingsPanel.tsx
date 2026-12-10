@@ -4,6 +4,7 @@ import type { NavigateFunction } from 'react-router-dom';
 import { useDeskLexicon } from '../../store/deskLexicon';
 import { getCurrentUser } from '../../store/currentUser';
 import { requestLogout } from '../../store/logoutRequest';
+import { PresetsHeldNote } from '../../reorg/PresetsHeldNote';
 import { useSigningOut } from '../../store/useSigningOut';
 import { useTheme } from '../../store/theme';
 import { useCast, setCast } from '../../store/themeCast';
@@ -124,6 +125,7 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
           <div className="wz-cascade-row"><span className="wz-cascade-download-note" role="status">{shareFailed ? t('alphaCardFailed') : t('settingsShareDoorsNote')}</span></div>
         </>
       )}
+      <PresetsHeldNote className="wz-cascade-download-note" />
       {more}
       {authed && (
         <button

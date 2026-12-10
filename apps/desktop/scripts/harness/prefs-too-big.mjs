@@ -1,0 +1,58 @@
+// TRUST, Fable, Dec 9, 4:53 pm (plan A, lines 7 and 8), in the app: on a device holding more presets than the account takes, Log Out asks first. Red first.
+//
+//   B1  Sign out brings the sheet: "Presets kept only on this device will be lost.", with Cancel and Log Out; nothing is wiped yet
+//   B2  Cancel: she stays signed in and the presets are still there
+//   B3  Log Out: the device signs out
+//   B4  a device whose presets fit signs out with no sheet, as before
+Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default' });
+const { withHarness } = await import('../runtime-verify.mjs');
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const J = (v) => JSON.stringify(v);
+let count = 0, fails = 0;
+const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || got === undefined ? '' : `  ${JSON.stringify(got)}`}`); };
+
+const AT = '2026-12-09T20:00:00.000Z';
+const seedPresets = (n) => `(() => { const f = { at: '${AT}', fieldAt: {} }; for (let i = 0; i < ${n}; i += 1) { f['p' + i] = { kind: 'page', name: 'Preset ' + i, made: '${AT}', sections: [], rows: [{ name: 'x'.repeat(10000), level: 0 }] }; f.fieldAt['p' + i] = '${AT}'; } localStorage.setItem('wrizo-reorg-prefs', JSON.stringify({ presets: f })); return true; })()`;
+const fresh = "localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-theme','machina'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-version','5'); null";
+
+try {
+  for (const [label, n] of [['full', 14], ['fits', 3]]) {
+    await withHarness(async (app) => {
+      const ev = (js) => app.evalJs(js);
+      await app.emulateDpr(1, 1366, 768);
+      await app.goto('/');
+      await ev(fresh);
+      await ev(seedPresets(n));
+      await app.reload();
+      await app.waitFor("!document.querySelector('.wz-splash') && [...document.querySelectorAll('button')].some((b) => b.textContent.trim() === 'Sign out')", { label: 'Sign out', timeout: 20000 });
+      await sleep(800);
+      const kept = () => ev("(() => { const r = JSON.parse(localStorage.getItem('wrizo-reorg-prefs') || '{}'); return r.presets ? Object.keys(r.presets).filter((k) => k.startsWith('p')).length : 0; })()");
+      const sheet = () => ev("(() => { const s = document.querySelector('.wz-logout-sheet'); return s ? { words: (s.querySelector('.wz-logout-sheet-body')?.textContent || '').trim(), buttons: [...s.querySelectorAll('button')].map((b) => b.textContent.trim()) } : null; })()");
+      const signedOut = () => ev("!localStorage.getItem('wrizo-reorg-prefs') && ![...document.querySelectorAll('button')].some((b) => b.textContent.trim() === 'Sign out')");
+      await app.click('Sign out');
+      if (label === 'fits') {
+        await sleep(6000);
+        ok('B4 a device whose presets fit signs out with no sheet', (await sheet()) === null && (await signedOut()), { sheet: await sheet() });
+        return;
+      }
+      await app.waitFor("!!document.querySelector('.wz-logout-sheet')", { label: 'the sheet', timeout: 15000 }).catch(() => {});
+      const s = await sheet();
+      ok('B1 Sign out brings the sheet with the ruled words, Cancel and Log Out; nothing is wiped yet',
+        !!s && s.words === 'Presets kept only on this device will be lost.' && J(s.buttons) === J(['Cancel', 'Log Out']) && (await kept()) === 14, { s, kept: await kept() });
+      await ev("[...document.querySelectorAll('.wz-logout-sheet button')].find((b) => b.textContent.trim() === 'Cancel')?.click(); null");
+      await sleep(800);
+      ok('B2 Cancel: still signed in, presets still there', (await sheet()) === null && !(await signedOut()) && (await kept()) === 14, { kept: await kept() });
+      await app.click('Sign out');
+      await app.waitFor("!!document.querySelector('.wz-logout-sheet')", { label: 'the sheet again', timeout: 15000 }).catch(() => {});
+      await ev("[...document.querySelectorAll('.wz-logout-sheet button')].find((b) => b.textContent.trim() === 'Log Out')?.click(); null");
+      await sleep(4000);
+      ok('B3 Log Out: the device signs out', (await signedOut()) && (await sheet()) === null);
+    });
+  }
+} catch (e) {
+  fails += 1;
+  console.log(`HARNESS ERROR ${e && e.stack ? e.stack : e}`);
+}
+console.log(`\nPREFS-TOO-BIG-APP VERIFY: ${fails ? `FAIL - ${fails}/${count}` : `PASS (${count} checks)`}`);
+process.exit(fails ? 1 : 0);

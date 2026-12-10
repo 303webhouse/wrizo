@@ -11,6 +11,8 @@ export type LogoutLexiconKey =
 export interface LogoutBlock {
   count: number;
   rejectedTitles: readonly string[];
+  /** presets only on this device would go with the sign-out (reorg/prefsSaved.ts presetsWouldBeLost) */
+  presets?: boolean;
 }
 
 // Singular and plural are separate sentences, not "{n} changes" with an n of 1.
