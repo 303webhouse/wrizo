@@ -2127,4 +2127,8 @@ export const CANONICAL_CHROME = {
   doorFamBusiness: 'Business and Grants',
   doorFamJournalism: 'Journalism and Web',
   doorFamGame: 'Game and Interactive',
+  // THE "#" LIST in a Card's editor (components/board/TagPicker.tsx; the notes brief of Dec 9)
+  tagPickerLabel: "Your tags",
+  tagPickerNew: "New tag",
+  tagPickerHint: "Tab picks · Space keeps typing",
 } satisfies Partial<Record<DeskTermId, string>>;

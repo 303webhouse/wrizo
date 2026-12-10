@@ -1,0 +1,16 @@
+/* T1, a tag on a Card's face (components/board/tagChips.ts; behind ?notes=1, Machina). A quiet ground in the words' own colour, so it holds by day and by night. NO padding, margin or border: a chip
+   never changes where a word sits or how tall a Card is; the one-pixel shadow gives it its edge. */
+.wz-tag {
+  background: color-mix(in srgb, currentColor 11%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, currentColor 11%, transparent);
+}
+.wz-tag-first { border-top-left-radius: 4px; border-bottom-left-radius: 4px; }
+.wz-tag-last { border-top-right-radius: 4px; border-bottom-right-radius: 4px; }
+
+/* T2, the "#" list in a Card's editor (components/board/TagPicker.tsx): over the Card, under the caret, in the Card's own paper and ink. */
+.wz-tag-picker { position: fixed; z-index: 230; min-width: 13rem; max-width: min(22rem, calc(100vw - 16px)); background: var(--card-stock); color: var(--ink-on-card); border: 1px solid var(--card-hairline); box-shadow: 0 10px 30px rgba(0, 0, 0, .45); font-size: 13px; line-height: 1.4; text-align: left; user-select: none; }
+.wz-tag-row { display: flex; justify-content: space-between; gap: 16px; padding: 7px 10px; cursor: pointer; border-left: 2px solid transparent; white-space: nowrap; overflow: hidden; }
+.wz-tag-row[aria-selected="true"] { border-left-color: var(--accent-rest); background: color-mix(in srgb, currentColor 8%, transparent); }
+.wz-tag-row:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+.wz-tag-count { opacity: .65; }
+.wz-tag-hint { margin: 0; padding: 6px 10px; border-top: 1px solid var(--card-hairline); font-size: 11px; opacity: .65; }

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { getJournalEntryIncludingDeleted, getTombstonedBox } from '../../store/persistence';
 import { boardDrawerLine } from '../../store/pageHome';
 import { darkSheetInk, inkColor, renderStroke } from '../../store/ink';
@@ -10,6 +10,9 @@ import { markedOver } from '../../store/textMarks';
 import { useFileUrl } from '../../store/useFileUrl';
 import type { Box, Stroke, TextMark } from '../../types';
 import { notecardExcerpt } from './geometry';
+import { chipHtml } from './tagChips';
+import { NOTES_GATE } from '../../store/notesGate';
+import { useTheme } from '../../store/theme';
 
 // -- ink box: paints via the shared renderStroke, box-local (already
 // re-normalized at port time so sheetW = the box's own pixel width). -------
@@ -136,8 +139,16 @@ export function BoardTextBox({
 }) {
   const { t } = useDeskLexicon();
   const photo = useFileUrl(file);
+  // SUPERSEDED (T1, tags): the face's drawing, as it was, verbatim:
+  // const words = (): { __html: string } => ({ __html: textMarks?.length ? markedHtml(initialText, textMarks) : decorateMarkdownForCard(initialText, null) });
+  // [successor] the same drawing; with ?notes=1 in Machina, her tags then drawn as chips (components/board/tagChips.ts). A ported Card carries none.
+  const theme = useTheme();
+  const chips = NOTES_GATE && theme === 'machina' && !sourceEntryId;
   // her bold and italic are laid OVER the usual drawing, never instead of it: drawn from the stored text, a Card's backslashes showed (TRUST, Dec 10)
-  const words = (): { __html: string } => { const drawn = decorateMarkdownForCard(initialText, null); return { __html: textMarks?.length ? markedOver(drawn, textMarks) : drawn }; };
+  const usual = decorateMarkdownForCard(initialText, null);
+  const drawn = textMarks?.length ? markedOver(usual, textMarks) : usual;
+  const html = useMemo(() => (chips ? chipHtml(drawn, initialText) : drawn), [chips, drawn, initialText]);
+  const words = (): { __html: string } => ({ __html: html });
   if (file) {
     // the whole face is measured (the picture and the words), so the card grows to hold both (useBoardReflow listens for the picture's load); textContent stays her stored words
     return (

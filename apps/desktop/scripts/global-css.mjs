@@ -71,6 +71,8 @@ export const MODULE_PARTS = {
     'components/board/useBoardReflow.ts',
     'components/board/useRailLinkDrag.ts', 'components/board/useBoardGestures.ts', 'components/board/useBoardKeys.ts',
     'components/board/useBoardPictures.ts',   // a picture dropped or pasted onto a Board
+    'components/board/tagChips.ts',   // T1: a tag on a Card's face, drawn as a chip
+    'components/board/TagPicker.tsx',   // T2: the "#" list in a Card's editor
   ],
   // #13 step 10i: the page editor, then the three hooks lifted out of PageEditorView, in the order their lines stood in it (each part
   // carries the one module constant only it reads: FIRST_RUN_WORD_TARGET, AUTOSAVE_MS)
