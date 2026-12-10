@@ -100,6 +100,8 @@ import { registerFlush } from '../store/flushRegistry';
 import { AUTOSAVE_MS, LONG_PRESS_MS, MOUSE_DRAG_THRESHOLD, TOUCH_CANCEL_THRESHOLD, MIN_TEXT_W, MIN_INK_W, MIN_TEXT_H, MIN_PIN_W, MIN_PIN_H, MEASURE_TOLERANCE_PX, naturalPx, VIEWPORT_MIN_PX, CANVAS_MIN_W, BOARD_MAX_Y, BOARD_BREATHING_ROOM, ADD_CARD_GAP, NEW_CARD_W, NEW_CARD_H, groupMembers, maxBottom, boxesOverlap, notecardExcerpt } from './board/geometry';
 import { BoardInkBox, BoardPinBox, BoardTextBox } from './board/BoardBoxes';
 import { BoardCardPopup } from './board/BoardCardPopup';
+import { CardFacts, CardKindPanel } from '../reorg/CardFields';
+import { PLANS_GATE } from '../store/plansGate';
 export { BoardCardPopup } from './board/BoardCardPopup';
 import { useBoardMeasure } from './board/useBoardMeasure';
 import { useBoardBox, clearOfMenu } from './board/useBoardBox';
@@ -1540,6 +1542,11 @@ export function BoardEditor({ id }: { id: string }) {
       )}
       {popupBox && !sheetOf(popupBox) && (
         <BoardCardPopup
+          {...(PLANS_GATE && theme === 'machina' && !isSystemBoard && popupBox.kind === 'text' ? {
+            where: boardName(getJournalEntry(id)?.text ?? '', ''),
+            facts: <CardFacts key={popupBox.id} boardId={id} boxes={boxes} card={popupBox} apply={setBoxes} pages={() => pagesOfPlace(place)} />,
+            panel: popupBox.cardKind ? <CardKindPanel key={popupBox.cardKind} boxes={boxes} card={popupBox} apply={setBoxes} pages={() => pagesOfPlace(place)} /> : undefined,
+          } : null)}
           initialText={popupBox.text ?? ''}
           talk={popupBox.talk}
           prompt={popupBox.kind === 'text' && !popupBox.sourceEntryId ? popupBox.prompt : undefined}
@@ -1554,7 +1561,7 @@ export function BoardEditor({ id }: { id: string }) {
             const closingId = popupBox.id;
             if (freshEmptyIdsRef.current.delete(closingId)) {
               const b = boxesRef.current.find(x => x.id === closingId);
-              if (b && b.kind === 'text' && !(b.text ?? '').trim()) {
+              if (b && b.kind === 'text' && !(b.text ?? '').trim() && !b.cardKind && !b.fields) {
                 setBoxes(prev => prev.filter(x => x.id !== closingId));
                 setSelectedId(cur => (cur === closingId ? null : cur));
               }
