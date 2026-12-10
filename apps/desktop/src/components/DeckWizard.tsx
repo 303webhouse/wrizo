@@ -5,7 +5,7 @@ import { HelpMeChoose } from './HelpMeChoose';
 import type { HelpLanding } from '../decks/helpMeChoose';
 import { useTheme } from '../store/theme';
 import { BoardPresets, type BoardDoor } from './BoardPresets';
-import type { DeckDefinition, DeckAnswers } from '../decks/types';
+import type { DeckDefinition, DeckAnswers, DeckRoom } from '../decks/types';
 import type { VisualRow } from '../decks/visual';
 
 // B3 S1 — the deck engine's own UI: ONE generic wizard runtime any deck
@@ -46,13 +46,16 @@ export interface DeckWizardProps {
   pagesFor?: () => { id: string; title: string }[];
   // PRESETS-B - a Board's four Visual presets, offered under their own heading after the decks. ABSENT = this door is not a Board's (the new-project door) or the Ink Studio is off.
   visual?: readonly VisualRow[];
+  // step 4 S1 - what this Board's KIND offers first: the door that stands open, and the group first within it. Absent = every door shut, as before.
+  firstDoor?: BoardDoor | null;
+  leadRoom?: DeckRoom;
 }
 
 type Step =
   | { kind: 'library' }
   | { kind: 'question'; deck: DeckDefinition; index: number; answers: DeckAnswers; note: string | null };
 
-export function DeckWizard({ decks, onDeal, onClose, onLanding, startDeckId, startAnswers, pagesFor, visual }: DeckWizardProps) {
+export function DeckWizard({ decks, onDeal, onClose, onLanding, startDeckId, startAnswers, pagesFor, visual, firstDoor, leadRoom }: DeckWizardProps) {
   const { t } = useDeskLexicon();
   const machina = useTheme() === 'machina';
   // W3 - the pages picked so far, in the order picked (the page step of From my pages)
@@ -65,7 +68,7 @@ export function DeckWizard({ decks, onDeal, onClose, onLanding, startDeckId, sta
     ? { kind: 'question', deck: startDeck, index: firstOpen(startDeck, seeded), answers: seeded, note: null }
     : { kind: 'library' }));
   const [helpOpen, setHelpOpen] = useState(false);
-  const [door, setDoor] = useState<BoardDoor | null>(null);   // the Presets view's open door, kept across a question and the Guide
+  const [door, setDoor] = useState<BoardDoor | null>(firstDoor ?? null);   // the Presets view's open door, kept across a question and the Guide
   const helpDoorRef = useRef<HTMLButtonElement>(null);
   // MACHINA: Intake replaces the Forms list while open, so the Intake row is unmounted; when Intake closes, focus goes back to its row on the Forms list that returns.
   const helpWas = useRef(false);
@@ -153,7 +156,7 @@ export function DeckWizard({ decks, onDeal, onClose, onLanding, startDeckId, sta
               <button type="button" className="btn-quiet deck-wizard-close" aria-label={t('deckWizardClose')} onClick={onClose}>×</button>
             </div>
             <div className="deck-wizard-body wz-bp-body">
-              <BoardPresets door={door} onDoor={setDoor} decks={visibleDecks} visual={visual} onPick={chooseDeck} onGuide={pagesFor ? () => setHelpOpen(true) : undefined} guideRef={helpDoorRef} onClose={onClose} />
+              <BoardPresets door={door} onDoor={setDoor} decks={visibleDecks} leadRoom={leadRoom} visual={visual} onPick={chooseDeck} onGuide={pagesFor ? () => setHelpOpen(true) : undefined} guideRef={helpDoorRef} onClose={onClose} />
             </div>
           </>
         )}

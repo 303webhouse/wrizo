@@ -11,6 +11,8 @@ import {
 import { usePlace } from '../store/usePlace';
 import { ThemeIcon } from './ThemeIcon';
 import { unbornHref, encodeDeckAnswers } from '../store/unbornPage';
+import { useBoardKinds } from '../reorg/boardKinds/useBoardKinds';
+import { askNewBoard } from '../reorg/boardKinds/newBoardAsk';
 import { HelpMeChoose } from './HelpMeChoose';
 import type { HelpLanding } from '../decks/helpMeChoose';
 import { routeForEntry } from '../store/routeForEntry';
@@ -59,6 +61,7 @@ export function SectionsPopout({ view, currentId, navigate, boardId, journalLabe
   zone?: ReactNode;
 }) {
   const { t } = useDeskLexicon();
+  const kinds = useBoardKinds();
   const mode: 'pages' | 'boards' = view === 'boards' ? 'boards' : 'pages';
   const place = usePlace();
   const [, setTick] = useState(0);
@@ -107,6 +110,7 @@ export function SectionsPopout({ view, currentId, navigate, boardId, journalLabe
     navigate(unbornHref(setId ? { binderId: setId } : { origin: isJournal ? 'journal' : 'loose' }));
   };
   const newBoard = () => {
+    if (kinds) { askNewBoard({ where: () => { const setId = targetSetId(place); return setId ? { binderId: setId } : { origin: isJournal ? 'journal' : 'loose' }; } }); return; }
     const setId = targetSetId(place);
     navigate(unbornHref({ kind: 'board', ...(setId ? { binderId: setId } : { origin: isJournal ? 'journal' as const : 'loose' as const }) }));
   };
