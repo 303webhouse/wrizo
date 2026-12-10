@@ -393,6 +393,7 @@ const muts = [
   ['G9', async () => !G9(await render(braidSrc.replace('const WF = 2.8', 'const WF = 1.3')))],
   ['G10', async () => !G10(html, sheet().replace('#E8975A', '#E8975B'))],
   ['G11', async () => (await G11(braidSrc.replace('const TIP_PX = 12', 'const TIP_PX = 6'))) !== true],
+  ['G11', async () => (await G11(braidSrc.replace('MARK_RIGHT + 6 + plate.width / 2', '0'))) !== true],
   ['C1', async () => !C1(`${css}\n.wz-nomad-splash .ch{ stroke:#FF9800; }`, html)],
   // PARKED (Dec 6, Braid v4.1), verbatim: ['W1', async () => !doorWords(mark.replace("t('authDoorOpen')", "'Open'"), wordRows)],
   // PARKED (Dec 9, Braid v5.1: nothing is lowercased any more), verbatim: ['W1', async () => !doorWords(mark.replace("t('authDoorStart').toLowerCase()", "t('authDoorStart')"), wordRows)],
