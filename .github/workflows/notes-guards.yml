@@ -1,0 +1,39 @@
+# TRUST - the two source guards that are not harness files, on a hosted runner while the box is shut. This file lives only on a check branch, never on a train.
+name: Source guard scripts
+
+on:
+  push:
+    branches: [trust/notes-walk-guards]
+
+permissions:
+  contents: read
+
+jobs:
+  guards:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: package.json
+          cache: pnpm
+
+      - name: Install from the lockfile
+        run: pnpm install --frozen-lockfile
+
+      - name: Typing-latency readers guard
+        working-directory: apps/desktop
+        run: node scripts/typing-latency-readers-guard.mjs
+
+      - name: c13 standing
+        if: always()
+        working-directory: apps/desktop
+        run: node scripts/c13/c13-standing.mjs
