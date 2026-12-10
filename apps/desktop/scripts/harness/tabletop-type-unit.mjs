@@ -88,6 +88,13 @@ const LAWS = {
     return [baseIds.length === 28 && !baseIds.includes('tabletop-campaign') && find(base, 'tabletop-campaign') === undefined && !!find(on, 'tabletop-campaign') && registeredOnlyByGate && find(on, 'worldbuilding')?.id === 'worldbuilding',
       J({ baseN: baseIds.length, off: find(base, 'tabletop-campaign'), on: !!find(on, 'tabletop-campaign'), gate: registeredOnlyByGate })];
   },
+  NOTE: (src) => {
+    const block = (/if \(PLANS_GATE\) \{([\s\S]*?)\n\}/.exec(src.storyGate) || [])[1] || '';
+    const words = [...((/\['session-notes'\] = \[([^\]]*)\]/.exec(block) || [])[1] || '').matchAll(/'([^']+)'/g)].map((m) => m[1]);
+    const note = block.includes("PRESET_NOTES['session-notes'] = { line: 'guideProjRoomTtNotes', does: 'reorgKindNoteSessionNotesDoes' }");
+    const fine = words.length >= 3 && words.every((w) => w === w.toLowerCase() && w !== 'session notes') && new Set(words).size === words.length;
+    return [note && fine, J({ words, note })];
+  },
   SESSION: (src) => {
     const k = load(src.kinds);
     const mine = k.SESSION_NOTES_PRESET;
@@ -128,6 +135,7 @@ const LAWS = {
 const LAW_LABEL = {
   TABLE: 'the type as the brief gives it: Tabletop Campaign, four Pages in order with their Sections, five Boards in order with their decks or starter Cards, Threads the Bible\'s Plan Board (Page 0, Board 3)',
   GATE: 'the base table is still the 28 types (no tabletop in it), the type is unknown until the gate registers it, and the gate registers it only when the switch is on',
+  NOTE: 'the Session Notes preset brings its search words (lower case, not its own name) and its "?" with it, only once the switch adds them',
   SESSION: 'the "Session Notes" preset is one Section, "Session 1", gives its Page the kind session-notes, is in the list only once the switch gate adds it, once, and no other preset sets a kind',
   GUIDE: 'with the type unknown the Game answer is not drawn (as today); with it known, Game lands on Tabletop Campaign',
   LIMIT: '"at most three Pages and three Boards" holds for every base type; the tabletop type is the one that has four and five',
@@ -154,6 +162,7 @@ const MUTANTS = [
   ['the "?" line loses its one-set row', 'WORDS', () => swap('one', '  guideProjWhyTabletop: ', '  guideProjWhyTabletopX: ')],
   ['the Session Notes preset stops setting the kind', 'SESSION', () => swap('kinds', "docKind: 'session-notes' };", '};')],
   ['the preset is added without the switch', 'SESSION', () => swap('storyGate', 'if (PLANS_GATE) addPresets', 'addPresets')],
+  ['the words and the "?" arrive without the switch', 'NOTE', () => swap('storyGate', 'if (PLANS_GATE) {', 'if (true) {')],
   ['the arrival stops importing the gate', 'WIRING', () => swap('acts', "import './projectTypesGate';", '')],
 ];
 for (const [label, law, make] of MUTANTS) {

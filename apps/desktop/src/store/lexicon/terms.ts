@@ -196,6 +196,9 @@ export type DeskTermId =
   | 'reorgAssetsOwnBoard' | 'reorgAssetsOpenBoard' | 'reorgAssetsLinkedDirectly'
   // THE PLAN'S BASICS (VISUAL-B, Dec 7; behind ?plans=1, Machina): the empty Plan's three doors, the row field's hint, Plan From My Sections, the two quiet marks
   | 'planEmptyHead' | 'planEmptyLine' | 'planEmptyType' | 'planEmptyPreset' | 'planEmptySections' | 'tagPickerLabel' | 'tagPickerNew' | 'tagPickerHint' | 'planAddHint' | 'planSecTitle' | 'planSecLeft' | 'planSecLeftOne' | 'planSecRight' | 'planSecRightOne' | 'planSecWords' | 'planSecWordsOne' | 'planSecNoWords' | 'planSecNote' | 'planSecFoot' | 'planSecMake' | 'planSecCancel' | 'planNoSection' | 'planFootCount' | 'planFootCountOne' | 'planSecMade' | 'planSecMadeOne' | 'planSecNone'
+  | 'boardKindPlan' | 'boardKindWorld' | 'boardKindMap' | 'boardKindStoryboard' | 'boardKindSources' | 'boardKindBlank' | 'boardKindPlanLine' | 'boardKindWorldLine' | 'boardKindMapLine' | 'boardKindStoryboardLine' | 'boardKindSourcesLine' | 'boardKindBlankLine' | 'boardKindChip' | 'boardKindFoot' | 'newBoardTitle' | 'newBoardName' | 'newBoardKind' | 'newBoardFoot' | 'newBoardCancel' | 'newBoardMake'
+  | 'planNew' | 'planNewName' | 'planSwitchHere' | 'planSwitchHead' | 'planSwitchLabel' | 'planFootShowing'
+  | 'boardKindSeriesPlan' | 'boardKindSeriesPlanLine' | 'planSwitchProject' | 'planSwitchFromProject' | 'planOtherBook' | 'planSeriesFoot' | 'planSeriesAdd' | 'planRowForBook' | 'planRowForEvery' | 'planRowForUnmade'
   // AN ASSET ONTO A PART (reorg plan 5.2, reorg/assetConnect.ts): the drag's lines and the keyboard path's "→ Part"
   | 'reorgToPart' | 'reorgToPartAria' | 'reorgToPartMenu' | 'reorgConnectedLine' | 'reorgAlreadyConnected' | 'reorgConnectRefused'
   | 'reorgDragNest' | 'reorgDragMerge' | 'reorgDragNestNo' | 'reorgDragMoved' | 'reorgDragNested'
@@ -949,7 +952,7 @@ export type DeskTermId =
   | 'guideProjWhyJobSearch' | 'guideProjWorkProject' | 'guideProjWhyWorkProject' | 'guideProjProductLaunch'
   | 'guideProjWhyProductLaunch'
   // SESSION TO STORY (build step 3, slice S3; behind ?plans=1)
-  | 'reorgStoryOpen' | 'reorgStoryTitle' | 'reorgStoryLine' | 'reorgStoryNote' | 'reorgStoryMake' | 'reorgStoryChapter' | 'reorgStoryBoardName'
+  | 'reorgKindNoteSessionNotesDoes' | 'reorgStoryOpen' | 'reorgStoryTitle' | 'reorgStoryLine' | 'reorgStoryNote' | 'reorgStoryMake' | 'reorgStoryChapter' | 'reorgStoryBoardName'
   | 'reorgStoryFrom' | 'reorgStoryMade' | 'reorgStoryQ1' | 'reorgStoryQ2' | 'reorgStoryQ3' | 'reorgStoryQ4'
   | 'reorgStoryQ5' | 'reorgStoryH1' | 'reorgStoryH2' | 'reorgStoryH3' | 'reorgStoryH5'
   // THE PROJECT ROOM (build step 3, slice T3; behind ?plans=1)

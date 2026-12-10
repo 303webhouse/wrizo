@@ -6,7 +6,7 @@
 //   MEMORY   each group starts closed; what she opened is remembered on this device; junk in the store reads as nothing open
 //   ICONS    the five drawings are the Wrizors' paths, byte for byte (menus-build.py P['src-board'] to P['src-linked'])
 //   TOP      the Plan tab's top row holds two icons only, full screen and split screen
-//   MARK     the Plan Board is named at the head of the Plan with the Plan flag, the Walk beside it; no other board's cards are listed in the Plan
+//   MARK     the Plan Board is named at the head of the Plan with the Plan flag, the Walk beside it (with ?plans=1 beside Presets: Fable, Dec 9); no other board's cards are listed in the Plan
 //   WORDS    the new words are lexicon keys
 // Run: node scripts/harness/reorg-sources-unit.mjs   (from apps/desktop)
 import fs from 'node:fs';
@@ -80,8 +80,8 @@ const LAWS = {
   },
   MARK: (src) => {
     const body = noComments(src.plan);
-    const hero = body.indexOf('data-plan-board='), walk = body.indexOf('data-plan-walk'), include = body.indexOf('data-plan-include');
-    const ok = hero > 0 && /data-plan-flag/.test(body) && walk > hero && walk < include && !/data-plan-group|connectedBoardIds/.test(body);
+    const hero = body.indexOf('data-plan-board='), walk = body.indexOf('{!plans && walk}'), include = body.indexOf('data-plan-include');
+    const ok = hero > 0 && /data-plan-flag/.test(body) && walk > hero && walk < include && /data-plan-walk/.test(body) && /beside: walk/.test(body) && !/data-plan-group|connectedBoardIds/.test(body);
     return [ok, J({ hero, walk, include })];
   },
   WORDS: (src) => {
@@ -98,7 +98,7 @@ const NAMES = {
   MEMORY: 'each group starts closed; what she opened is remembered on this device; junk reads as nothing open',
   ICONS: "the five drawings are the Wrizors' paths, byte for byte",
   TOP: "the Plan tab's top row holds two icons only, full screen and split screen, above everything else",
-  MARK: 'the Plan Board heads the Plan with the Plan flag and the Walk beside it; no other board is listed in the Plan',
+  MARK: 'the Plan Board heads the Plan with the Plan flag and the Walk beside it (with ?plans=1 the Walk is beside Presets); no other board is listed in the Plan',
   WORDS: 'the new words are lexicon keys, and the Sources tab draws the grouped list',
 };
 

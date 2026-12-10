@@ -18,6 +18,7 @@ import {
   stashDeletedBoxes, restoreDeletedBox, purgeDeletedBox, getTombstonedBox, softDeleteEntry,
   purgeEntry, emptyTrash, getDeletedEntries, getTrashedCards,
   getPairedPageId,
+  getFirstPlanPageId,
   setPinDisplayed, toggleEntryLink, isCardLinkedToEntry, livePinFor, getLinkPeersByCard, addPageLink,
   boardNestChain, pinAspectFor, saveJournalEntry } from '../store/persistence';
 import { SURVEY_DRAG_TYPE } from './CascadeSurvey';
@@ -63,7 +64,12 @@ import { GraftPicker, type CameFrom } from './GraftPicker';
 import { planWriteThis } from '../store/writePlace';
 import { ShowAs } from './ShowAs';
 import { BookFlip, BookThumbs } from './BookViews';
-import { kindOf, homeViewOf, isDeck, withHomeView, doorHome, type BoardView } from '../store/boardKind';
+import { kindOf, homeViewOf, isDeck, withHomeView, doorHome, namedKindOf, openingViewOf, withNamedKind, KIND_VIEW, type BoardView, type NamedKind } from '../store/boardKind';
+import { useBoardKinds } from '../reorg/boardKinds/useBoardKinds';
+import { KindChip } from '../reorg/boardKinds/KindChip';
+import { projectOf } from '../store/seriesPlan';
+import { hasMadeDoc } from '../reorg/docSettings';
+import { KIND_PRESETS } from '../reorg/boardKinds/kindPresets';
 import { addPlacement, viewsFor, walkOrder, setWalkPos } from '../store/walk';
 import { useTheme } from '../store/theme';
 import { getNotebookPages } from '../store/persistence';
@@ -221,7 +227,14 @@ export function BoardEditor({ id }: { id: string }) {
   // Trash and the Shelf: Open, no choice). Switching a view writes nothing to the board.
   const theme = useTheme();
   const boardKind = kindOf({ boxes });
-  const homeView = homeViewOf({ boxes });
+  // THE KINDS SHE CHOOSES (step 4 S1): with them on, a kind says how the Board opens and which Presets stand first
+  const kinds = useBoardKinds() && !isSystemBoard && boardKind !== 'book';
+  const namedKind = namedKindOf({ boxes });
+  // a Page's first Plan has no kind saved and is a Plan all the same (Fable, Dec 9): its chip says so, and nothing is written
+  const firstPlan = kinds && !!getFirstPlanPageId(id);
+  const chipKind: NamedKind = firstPlan && namedKind === 'blank' ? 'plan' : namedKind;
+  const [openedAsMap] = useState(() => kinds && namedKind === 'map');   // a Map opens as a drawing surface
+  const homeView = kinds ? openingViewOf({ boxes }) : homeViewOf({ boxes });
   const narrowBoard = !framed;
   const deckBoard = isDeck({ boxes });
   const [boardModeRaw, setBoardModeRaw] = useBoardMode(id, homeView);
@@ -231,9 +244,16 @@ export function BoardEditor({ id }: { id: string }) {
   const planRowHint = (b: Box): string => (b.planHint && !partOfRow(id, b.id, docOfPage(id))?.written ? b.planHint : '');
   const offeredViews: BoardView[] = isSystemBoard && boardKind !== 'book' ? ['open'] : viewsFor(boardKind, narrowBoard, deckBoard);
   // VISUAL 1a.3: a Board reached by "Draw on a Board" opens on its canvas for this visit (her kept "shown as" is not written)
-  const [inkArrival, setInkArrival] = useState(() => boardInkWanted(id));
+  const [inkArrival, setInkArrival] = useState(() => openedAsMap || boardInkWanted(id));
   const boardMode: BoardView = inkArrival && offeredViews.includes('open') ? 'open' : offeredViews.includes(boardModeRaw) ? boardModeRaw : offeredViews.includes(homeView) ? homeView : offeredViews[0];
   const setBoardMode = (m: BoardView) => { setInkArrival(false); setBoardModeRaw(m, boardMode); };
+  // choosing a kind writes the kind and shows the Board its way; no Card is touched
+  const pickKind = (k: NamedKind) => {
+    if (k === chipKind) return;
+    setBoxes((prev) => withNamedKind(prev, k, generateId));
+    const view = KIND_VIEW[k];
+    if (view && offeredViews.includes(view)) setBoardMode(view);
+  };
   // a card added in the Walk: the Walk lands on it
   const [placeFor, setPlaceFor] = useState<{ box: Box; el: HTMLElement } | null>(null);   // W2 "Place a page...": the card and the door it was pressed on (the picker anchors under it)
   const [, setPlacedTick] = useState(0);   // a page was placed: the rail's leaf for the card is read again
@@ -241,7 +261,7 @@ export function BoardEditor({ id }: { id: string }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   // VISUAL 1a.3 - DRAWING ON A BOARD. The ink is the Board row's own `strokes` (the field a page's ink already uses: no new field, no migration), normalised by the Board's width as its cards are.
   // The pen is in hand only on the canvas view of an ordinary, framed Board; any other view puts it down. Session only, like a page's.
-  const [startedInInk] = useState(() => boardInkWanted(id));
+  const [startedInInk] = useState(() => openedAsMap || boardInkWanted(id));
   useEffect(() => { clearBoardInk(id); }, [id]);
   const [boardInstrument, setBoardInstrument] = useState<'text' | 'ink'>(startedInInk ? 'ink' : 'text');
   const reorgFrontOn = useReorgPiece('front');   // the switch off (tests only), a Board's drawer stays exactly as it was
@@ -1565,7 +1585,7 @@ export function BoardEditor({ id }: { id: string }) {
         />
       )}
       {deckWizardOpen && (
-        <DeckWizard decks={DECKS} visual={reorgFrontOn ? VISUAL_PRESETS : undefined} startDeckId={startDeckId ?? undefined} startAnswers={startAnswers} pagesFor={() => pagesOfPlace(place)} onDeal={onDeckDealt} onLanding={(l) => { landingRef.current = l; }} onClose={() => { landingRef.current = null; setDeckWizardOpen(false); setStartDeckId(null); }} />
+        <DeckWizard {...(kinds ? KIND_PRESETS[namedKind] : {})} decks={DECKS} visual={reorgFrontOn ? VISUAL_PRESETS : undefined} startDeckId={startDeckId ?? undefined} startAnswers={startAnswers} pagesFor={() => pagesOfPlace(place)} onDeal={onDeckDealt} onLanding={(l) => { landingRef.current = l; }} onClose={() => { landingRef.current = null; setDeckWizardOpen(false); setStartDeckId(null); }} />
       )}
     </>
   );
@@ -1829,7 +1849,7 @@ export function BoardEditor({ id }: { id: string }) {
         <div className="chrome-fade chrome-top sprint-nav" style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 12 }} data-reorg-top-row={reorgTop ? 'true' : undefined}>
           {reorgTop ? (
             // the Board's own rename control and nest chain, unchanged, in the top rail's name slot; its views stand where a page's stages stand
-            <TopRail kind="board" entry={initialEntry} views={boardModeBar} boardName={boardNameControl} boardAfter={gapsLine} />
+            <TopRail kind="board" entry={initialEntry} views={boardModeBar} boardName={boardNameControl} boardAfter={gapsLine} boardChip={kinds ? <KindChip kind={chipKind} firstPlan={firstPlan} onPick={pickKind} offerSeries={chipKind === 'plan' && hasMadeDoc(initialEntry.id) && !!projectOf(initialEntry.id)} /> : undefined} />
           ) : <>
           <div className="sprint-crumb" aria-label="Location" style={{ marginRight: 'auto' }}>
             {drawer && <><span className="crumb-item">{drawer.name}</span><span className="crumb-sep">/</span></>}
