@@ -59,7 +59,8 @@ export function LogoutBlockedSheet() {
         <div className="wz-logout-sheet-panel" ref={panelRef}>
           <p id="wz-logout-sheet-body" className="wz-logout-sheet-body">{t('myPresetsLost')}</p>
           <button type="button" className="wz-btn wz-primary" ref={stayRef} onClick={() => clearLogoutBlock()}>{t('myPresetsStay')}</button>
-          <button type="button" className="wz-link wz-logout-confirm" onClick={() => { clearLogoutBlock(); requestLogout(true); }}>{t('myPresetsLogOut')}</button>
+          {/* not force: she has answered about the presets, and unsaved writing is checked again */}
+          <button type="button" className="wz-link" onClick={() => { clearLogoutBlock(); requestLogout('presetsAnswered'); }}>{t('myPresetsLogOut')}</button>
         </div>
       </div>
     );
