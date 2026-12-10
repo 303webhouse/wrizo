@@ -149,6 +149,13 @@ export function removePreset(id: string): void {
   setPref(PRESETS_FACT, { ...entries, [id]: null, fieldAt: { ...fieldAt, [id]: stampAfter(fieldAt[id]) } });
 }
 
+/** The Undo of a delete: the same preset under the same id, stamped after its mark so it wins on every device. No cap here: it is hers already. */
+export function restorePreset(id: string, preset: MyPreset): void {
+  const { fieldAt, entries } = held();
+  if (entries[id]) return;
+  setPref(PRESETS_FACT, { ...entries, [id]: preset, fieldAt: { ...fieldAt, [id]: stampAfter(fieldAt[id]) } });
+}
+
 /** Her presets, read again whenever her saved preferences change (a save, a delete, another device's arriving). */
 export function useMyPresets(): { id: string; preset: MyPreset }[] {
   useSyncExternalStore(subscribePrefs, prefsVersion);

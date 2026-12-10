@@ -46,10 +46,10 @@ const TEXTS = [Array(1204).fill('word').join(' '), 'three small words', `${FIRST
 const HERS = ['Marigold', 'Quiet harbour', 'second line secret', 'HEADWORDS', 'My secret note', 'word word', 'three small words'];
 const NAME = 'Fantasy Three Acts';
 
-const ENTRY = (id) => `(() => { if (window.wrizoFlushNow) window.wrizoFlushNow(); return (JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]')).find((x) => x.id === ${J(id)}) || null; })()`;
+function entryJs(id) { return `(() => { if (window.wrizoFlushNow) window.wrizoFlushNow(); return (JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]')).find((x) => x.id === ${J(id)}) || null; })()`; }
 // the account's facts as this device keeps them: the one stored record that has a `presets` fact
 const FACT = "(() => { for (let i = 0; i < localStorage.length; i += 1) { try { const v = JSON.parse(localStorage.getItem(localStorage.key(i))); if (v && v.presets && v.presets.at) return v.presets; } catch { /* not JSON */ } } return null; })()";
-const LIST = '(() => (window.wrizoMyPresets ? window.wrizoMyPresets.list() : null))()';
+function listJs() { return '(() => (window.wrizoMyPresets ? window.wrizoMyPresets.list() : null))()'; }
 
 // a REAL pointer press, after showing the control is seen and reached
 async function press(app, sel) {
@@ -120,7 +120,7 @@ await withHarness(async (app) => {
   await openList(app); await press(app, '[data-plan-preset="stasis"]'); await sleep(700);
   await app.evalJs("document.querySelector('[data-plan-add]')?.focus()"); await sleep(150);
   await type(app, 'Every Clue in Plain Sight'); await app.key('Enter'); await sleep(700);
-  const page = await app.evalJs(ENTRY(p0));
+  const page = await app.evalJs(entryJs(p0));
   const boardId = page && page.planBoardId;
   const rowNames = await app.evalJs(`(() => { const b = (JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]')).find((x) => x.id === ${J(boardId)}); return (b?.boxes || []).filter((x) => x.kind === 'text' && !x.deletedAt).sort((a, c) => a.seq - c.seq).map((x) => x.text.split('\\n')[0]); })()`);
   // a colour on her typed row's Card, and a note under the first row's name
@@ -130,7 +130,7 @@ await withHarness(async (app) => {
 
   // ---------------------------------------------------------------- the box
   await openPlan(app, p0, { plans: '1' });
-  const stored = async () => J(await Promise.all([...parts, boardId].map((id) => app.evalJs(ENTRY(id)))));
+  const stored = async () => J(await Promise.all([...parts, boardId].map((id) => app.evalJs(entryJs(id)))));
   const before = await stored();
   await openList(app);
   const door = await app.evalJs("(() => { const items = [...document.querySelectorAll('[data-plan-preset-list] button')]; const e = items[items.length - 1]; return e ? { last: e.hasAttribute('data-plan-save-preset'), word: e.textContent.trim() } : null; })()");
@@ -149,10 +149,10 @@ await withHarness(async (app) => {
     && box.lines.length === 11 && box.foot === 'Lands in My Presets. Private to you.' && box.saveOff === true && box.focus === true && box.x[0] === 'Cancel' && box.x[1] === 'Cancel', J({ door, box: box && { ...box, all: undefined } }));
   await press(app, '[data-save-preset-cancel]');
   await openBox(app); await type(app, 'not kept'); await app.key('Escape'); await sleep(500);
-  ok('D2: looking, Cancel and Escape save nothing', !await has(app, '[data-save-preset]') && (await app.evalJs(FACT)) === null && J(await app.evalJs(LIST)) === '[]', J(await app.evalJs(LIST)));
+  ok('D2: looking, Cancel and Escape save nothing', !await has(app, '[data-save-preset]') && (await app.evalJs(FACT)) === null && J(await app.evalJs(listJs())) === '[]', J(await app.evalJs(listJs())));
 
   await saveNamed(app, NAME);
-  const list = (await app.evalJs(LIST)) || [];
+  const list = (await app.evalJs(listJs())) || [];
   const line = await app.evalJs("(() => { const u = document.querySelector('[data-graft-undo]'); return u ? [u.querySelector('span')?.textContent.trim(), u.querySelector('button')?.textContent.trim()] : []; })()");
   ok('D3: a name typed with real keys and Save Preset - one preset of that name, and the Plan says so with Undo', list.length === 1 && list[0].preset.name === NAME && list[0].preset.kind === 'page' && !await has(app, '[data-save-preset]') && line.includes(`“${NAME}” saved to My Presets.`) && line.includes('Undo'), J({ n: list.length, line }));
   const seenUndo = await app.evalJs("(() => { const open = document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'; const b = document.querySelector('[data-graft-undo] button'); if (!b) return { open, why: 'no button' }; b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect(); const hit = document.elementFromPoint(Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)); return { open, reached: !!r.width && hit === b }; })()");
@@ -174,15 +174,15 @@ await withHarness(async (app) => {
     names.length > 0 && !names.some((n) => /Marigold|Quiet harbour/.test(n)) && !!box && !/Marigold|Quiet harbour/.test(box.lines.join('|')), J({ names, lines: box && box.lines }));
   await app.evalJs(`window.wrizoPatchEntry(${J(parts[2])}, { text: 'A new opening entirely, written the week after' }); window.wrizoFlushNow()`);
   await app.evalJs(`window.wrizoMyPresets && window.wrizoMyPresets.save(${J(p0)}, 'Later')`);
-  const later = ((await app.evalJs(LIST)) || []).find((x) => x.preset.name === 'Later');
+  const later = ((await app.evalJs(listJs())) || []).find((x) => x.preset.name === 'Later');
   ok('G3 (GUARD TWO, later): she rewrites that Section\'s first line; the row still holding the old words is left out, and the new words are not taken either', !!later && !/Marigold|new opening/.test(J(later.preset)), J(later && later.preset.rows.map((r) => r.name)));
   await app.evalJs(`window.wrizoParts.renamePart(${J(parts[2])}, 'The Sluice')`);
   await app.evalJs(`window.wrizoMyPresets && window.wrizoMyPresets.save(${J(p0)}, 'Named since')`);
-  const since = ((await app.evalJs(LIST)) || []).find((x) => x.preset.name === 'Named since');
+  const since = ((await app.evalJs(listJs())) || []).find((x) => x.preset.name === 'Named since');
   ok('G3b (GUARD TWO, named since): she names that Section; the row holding its old first words is still left out, and the Section\'s new name is kept', !!since && !/Marigold/.test(J(since.preset)) && since.preset.sections[2].name === 'The Sluice', J(since && since.preset.rows.map((r) => r.name)));
   await app.evalJs(`window.wrizoParts.renamePart(${J(parts[2])}, '')`);
   ok('G4: no header text, no text under a row\'s name, no word of any Section\'s text is in the preset', json.length > 100 && !HERS.some((w) => json.includes(w)), J(HERS.filter((w) => json.includes(w))));
-  const board = await app.evalJs(ENTRY(boardId));
+  const board = await app.evalJs(entryJs(boardId));
   const ids = [doc, ...parts, boardId, ...((board && board.boxes) || []).map((b) => b.id), ...((board && board.pageLinks) || []).map((l) => l.id)];
   ok('G5: a preset points at nothing of hers - no id of the Doc, a Section, the board, a card or a link record', json.length > 100 && ids.length > 20 && !ids.some((id) => json.includes(id)), J(ids.filter((id) => json.includes(id))));
   const loose = await app.evalJs(`(() => window.wrizoMyPresets ? window.wrizoMyPresets.shape('mp-loose') : null)()`);
@@ -199,13 +199,13 @@ await withHarness(async (app) => {
 
   await openPlan(app, p0, { plans: '1' });
   await saveNamed(app, 'To undo');
-  const two = (await app.evalJs(LIST)) || [];
+  const two = (await app.evalJs(listJs())) || [];
   const gone = two.find((x) => x.preset.name === 'To undo');
   await app.evalJs("(() => { const b = document.querySelector('[data-graft-undo] button'); b && b.click(); return !!b; })()");
   await sleep(500);
   const f2 = await app.evalJs(FACT);
   ok('A4: Undo removes the preset just saved and no other, and leaves its mark (null, with a later stamp), so another device cannot bring it back',
-    !!gone && !((await app.evalJs(LIST)) || []).some((x) => x.id === gone.id) && ((await app.evalJs(LIST)) || []).length === two.length - 1 && !!f2 && f2[gone.id] === null && f2.fieldAt[gone.id] > gone.preset.made, J({ mark: f2 && gone && f2[gone.id], two: two.length }));
+    !!gone && !((await app.evalJs(listJs())) || []).some((x) => x.id === gone.id) && ((await app.evalJs(listJs())) || []).length === two.length - 1 && !!f2 && f2[gone.id] === null && f2.fieldAt[gone.id] > gone.preset.made, J({ mark: f2 && gone && f2[gone.id], two: two.length }));
 
   // ---------------------------------------------------------------- other themes
   for (const theme of ['plateau', 'flux']) {
