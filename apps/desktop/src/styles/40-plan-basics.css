@@ -106,3 +106,6 @@
 [data-theme='machina'] .wz-mine-del:hover, [data-theme='machina'] .wz-mine-del:focus-visible{ color:var(--text-hi); border-color:var(--text-hi); }
 [data-theme='machina'] .wz-mine-gone{ flex:none; display:flex; align-items:center; gap:12px; margin-top:10px; font-size:12px; color:var(--text-mid); }
 [data-theme='machina'] .wz-mine-gone button{ background:none; border:0; padding:0; color:var(--text-hi); text-decoration:underline; text-underline-offset:2px; cursor:pointer; font:inherit; }
+
+/* "Some presets are on this device only." at the foot of the presets list (reorg/PresetsHeldNote.tsx; TRUST, Dec 9) */
+.wz-presets-held { margin: 6px 8px; font-size: 12px; line-height: 1.4; max-width: 30ch; }

@@ -56,6 +56,7 @@ import { forgetThemeUnlock } from './store/themeUnlock';
 import { useDeskFrameMounted } from './store/deskFrameActive';
 import { useFirstRunGateActive } from './store/firstRunGateActive';
 import { onLogoutRequested } from './store/logoutRequest';
+import { presetsWouldBeLost } from './reorg/prefsSaved';
 import { showLogoutBlock, clearLogoutBlock, attemptSignOut, getSigningOut, setSigningOut, endServerSession, bootDecision } from './store/logoutGuard';
 import { useSigningOut } from './store/useSigningOut';
 import { saveHerWords } from './store/saveHerWords';
@@ -362,13 +363,16 @@ export function App() {
           // Names the records the account refused, and only those that are still unsaved.
           const dirtyIds = new Set(Object.values(getDirtyRecords()).flat().map((r) => (r as { id: string }).id));
           showLogoutBlock({
+            presets: presetsWouldBeLost(),
             count: attempt.count + waiting,
             rejectedTitles: getRejectedRecords().filter((r) => dirtyIds.has(r.id)).map((r) => r.title),
           });
           return;
         }
         // every word is saved but a file is not: the same refusal
-        if (waiting > 0) { showLogoutBlock({ count: waiting, rejectedTitles: [] }); return; }
+        if (waiting > 0) { showLogoutBlock({ count: waiting, rejectedTitles: [], presets: presetsWouldBeLost() }); return; }
+        // presets the account has no room for are only here, and the sign-out takes this device's copy: she is told and asked first (TRUST; Fable, Dec 9, 4:53 pm)
+        if (presetsWouldBeLost()) { showLogoutBlock({ count: 0, rejectedTitles: [], presets: true }); return; }
       }
       clearLogoutBlock();
       // Capped (~5 s): a hung server logout must not leave "Signing out…" up. On a timeout the sign-out finishes on
