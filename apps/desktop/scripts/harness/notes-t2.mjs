@@ -75,6 +75,11 @@ try {
     await press('Tab');
     const offWhere = await where();
     ok('O1 switch off: no list, and Tab moves the focus as it does today', offList === null && offWhere.popup && !offWhere.inEditor && (await shown()) === 'second #od', { offList, offWhere, words: await shown() });
+    // take the typed tag out again, so the counts below are the seeded Cards' own
+    await ev("(() => { const el = document.querySelector('.board-popup-editor'); el.focus(); const s = getSelection(); s.selectAllChildren(el); s.collapseToEnd(); })()");
+    for (let i = 0; i < 4; i += 1) await app.key('Backspace');
+    await sleep(400);
+    ok('O2 the Card is as it was seeded again', (await shown()) === 'second', { words: await shown() });
     await closeCard();
 
     await open('&notes=1');
@@ -125,7 +130,7 @@ try {
     const p7list = await list();
     await press('Tab');
     const p7 = { list: await list(), where: await where(), words: await shown() };
-    ok('P7 a tag that is new: only "New tag", and Tab leaves her words as typed', J(p7list?.rows) === '[]' && p7list.fresh === 'New tag #zzz' && p7.list === null && p7.where.inEditor && p7.words === 'second #od #zzz', { p7list, p7 });
+    ok('P7 a tag that is new: only "New tag", and Tab leaves her words as typed', J(p7list?.rows) === '[]' && p7list.fresh === 'New tag #zzz' && p7.list === null && p7.where.inEditor && p7.words === 'second #zzz', { p7list, p7 });
     await type(' #1');
     const one = await list();
     await type(' a#b');
