@@ -34,7 +34,9 @@ const KINDS = [
   ['world', 'World', 'Decks for people, places, cultures, history.'],
   ['map', 'Map', 'A drawing surface for maps. Pins come later.'],
   ['storyboard', 'Storyboard', 'Frames in a row with notes under each.'],
-  ['sources', 'Sources', 'Imported files, links and quotes, sorted.'],
+  // PARKED, NOT DELETED (Fable, Dec 9, 6:00 pm: no "files" on a Machina reading). The former row, verbatim:
+  //>  ['sources', 'Sources', 'Imported files, links and quotes, sorted.'],
+  ['sources', 'Sources', 'Imports, links and quotes, sorted.'],
   ['blank', 'Blank', 'An open Board. Make it anything.'],
 ];
 const DIALOG_FOOT = 'The kind sets how the Board opens and the Presets it offers first. Change it any time; nothing on it changes.';
