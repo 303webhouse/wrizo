@@ -147,7 +147,11 @@ await withHarness(async (app) => {
   await openDocs(app); await press(app, '[data-new-kind="mine"]'); await press(app, '[data-mine-close]');
   ok('D4: looking, Escape and × write nothing', gone1 && !await has(app, '[data-my-presets]') && J(await app.evalJs(ALL)) === before);
   await openDocs(app); await press(app, '[data-new-kind="mine"]'); await press(app, '[data-mine-door="story"]');
-  ok('D5: a built-in door in the box closes it and opens that door\'s list', !await has(app, '[data-my-presets]') && await has(app, '[data-door-list="story"]'));
+  const listed = !await has(app, '[data-my-presets]') && await has(app, '[data-door-list="story"]');
+  await openDocs(app); await press(app, '[data-new-kind="mine"]'); await press(app, '[data-mine-door="guide"]');
+  const guided = !await has(app, '[data-my-presets]') && await has(app, '.guide-backdrop');
+  await app.key('Escape'); await sleep(500);
+  ok('D5: a built-in door in the box closes it and goes to that door: Story opens its list, Guide opens the Guide', listed && guided && !await has(app, '.guide-backdrop'), J({ listed, guided }));
 
   // ---------------------------------------------------------------- Make Page
   const idsBefore = (await app.evalJs(ALL)).map((e) => e.id);
@@ -212,10 +216,10 @@ await withHarness(async (app) => {
   const second = ((await app.evalJs(LIST)) || []).find((x) => x.preset.name === 'Of the second');
   await openList(app); await press(app, '[data-plan-my-presets]'); await pickCard(app, MYSTERY); await press(app, '[data-mine-use]'); await sleep(900);
   const firstPlan = await planRows(app, looseBoard);
-  const shownText = await app.evalJs("[...document.querySelectorAll('[data-back-plan] [data-plan-row]')].map((e) => e.textContent).join('|')");
+  const shown = await app.evalJs("window.wrizoMyPresets.shape('mu-loose').rows.map((r) => r.name)");   // what the Plan SHOWING holds, by the app's own reader (a row's name is a field's value, not its text)
   ok('F3: with two Plans, a preset keeps the rows of the Plan SHOWING, and filling puts them on it, not on the first',
-    neu.pressed === true && !!second && J(second.preset.rows.map((r) => r.name)) === J(['Second Plan row']) && J(firstPlan.map((r) => r.text)) === J(['Her own row']) && shownText.includes('Second Plan row') && shownText.includes(CLUE),
-    J({ neu, second: second && second.preset.rows.map((r) => r.name), firstPlan: firstPlan.map((r) => r.text), shownText: shownText.slice(0, 200) }));
+    neu.pressed === true && !!second && J(second.preset.rows.map((r) => r.name)) === J(['Second Plan row']) && J(firstPlan.map((r) => r.text)) === J(['Her own row']) && J(shown) === J(['Second Plan row', 'Act One', 'The Stone Road', 'Bibliography', CLUE]),
+    J({ neu, second: second && second.preset.rows.map((r) => r.name), firstPlan: firstPlan.map((r) => r.text), shown }));
 
   // ---------------------------------------------------------------- other themes
   for (const theme of ['plateau', 'flux']) {

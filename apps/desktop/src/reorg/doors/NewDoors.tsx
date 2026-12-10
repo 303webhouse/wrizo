@@ -52,8 +52,8 @@ export interface NewDoorsProps {
   onMake: (kind: SearchKind, id: string) => void;
   /** MY PRESETS (step 2 P2), under the built-in doors with how many she has; the host passes it under ?plans=1 in Machina only */
   mine?: { count: number; open: () => void };
-  /** a door asked for from the My Presets box: it opens here, once per `n` */
-  ask?: { door: ListedDoor; n: number } | null;
+  /** a door chosen in the My Presets box */
+  ask?: DoorId | null;
 }
 
 export function NewDoors({ onBlank, onGuide, onMake, mine, ask }: NewDoorsProps) {
@@ -149,7 +149,6 @@ export function NewDoors({ onBlank, onGuide, onMake, mine, ask }: NewDoorsProps)
   const shut = () => { setNote(null); setPointed(null); setPlate(null); still0(); letGo(); };
   const openDoor = (d: ListedDoor) => { shut(); setOpen(d); };
   const toggleDoor = (d: ListedDoor) => { shut(); setOpen((o) => (o === d ? null : d)); };
-  useEffect(() => { if (ask) { shut(); setNote(null); setOpen(ask.door); wanted.current = `[data-door="${ask.door}"]`; } }, [ask?.n]);   // eslint-disable-line react-hooks/exhaustive-deps
   const openMore = (at: FamilyId | null) => { shut(); setQuery(''); setFamily(at); setAll(false); setOpen('more'); wanted.current = '[data-more-search]'; };
   const make = (kind: SearchKind, id: string) => { rememberUsed({ kind, id }); setPointed(null); onMake(kind, id); };
   const press = (d: DoorId) => {
@@ -158,6 +157,12 @@ export function NewDoors({ onBlank, onGuide, onMake, mine, ask }: NewDoorsProps)
     else if (d === 'guide') onGuide();
     else if (isListed(d)) toggleDoor(d);
   };
+  // a door chosen in the My Presets box is that door pressed here; a list door only ever opens (the host clears `ask` once it is taken)
+  useEffect(() => {
+    if (!ask) return;
+    if (!isListed(ask)) press(ask);
+    else { noteDoor(`new:${ask}`); shut(); setOpen(ask); wanted.current = `[data-door="${ask}"]`; }
+  }, [ask]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   /** Up and Down walk the doors, then an open list under its door, then More and what it shows. */
   const order = (): HTMLElement[] => {
