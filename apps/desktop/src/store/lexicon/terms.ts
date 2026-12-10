@@ -950,6 +950,14 @@ export type DeskTermId =
   | 'guideProjWhyBusinessProposal' | 'guideProjBookProposal' | 'guideProjWhyBookProposal' | 'guideProjJobSearch'
   | 'guideProjWhyJobSearch' | 'guideProjWorkProject' | 'guideProjWhyWorkProject' | 'guideProjProductLaunch'
   | 'guideProjWhyProductLaunch'
+  // SESSION TO STORY (build step 3, slice S3; behind ?plans=1)
+  | 'reorgStoryOpen' | 'reorgStoryTitle' | 'reorgStoryLine' | 'reorgStoryNote' | 'reorgStoryMake' | 'reorgStoryChapter' | 'reorgStoryBoardName'
+  | 'reorgStoryFrom' | 'reorgStoryMade' | 'reorgStoryQ1' | 'reorgStoryQ2' | 'reorgStoryQ3' | 'reorgStoryQ4'
+  | 'reorgStoryQ5' | 'reorgStoryH1' | 'reorgStoryH2' | 'reorgStoryH3' | 'reorgStoryH5'
+  // THE PROJECT ROOM (build step 3, slice T3; behind ?plans=1)
+  | 'reorgRoomOpen' | 'guideProjRoomNew' | 'guideProjRoomTtLine' | 'guideProjRoomTtFoot' | 'guideProjRoomTtTip' | 'guideProjRoomTtBible'
+  | 'guideProjRoomTtNotes' | 'guideProjRoomTtRules' | 'guideProjRoomTtHandout' | 'guideProjRoomTtWorld' | 'guideProjRoomTtPeople'
+  | 'guideProjRoomTtPlaces' | 'guideProjRoomTtThreads' | 'guideProjRoomTtPrep'
   // THE TABLETOP CAMPAIGN TYPE (build step 3, slice T1; behind ?plans=1)
   | 'guideProjWhyTabletop' | 'guideProjPageCampaignBible' | 'guideProjPageSessionNotes' | 'guideProjPageHouseRules'
   | 'guideProjPagePlayerHandout' | 'guideProjBoardTtWorld' | 'guideProjBoardTtPeople' | 'guideProjBoardTtPlaces'

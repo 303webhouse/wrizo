@@ -1,5 +1,6 @@
-// THE NOTES GATE (the notes build brief, Dec 9: "everything below sits behind a new switch, ?notes=1, Machina first"). The shape of plansGate.ts: opening the app ONCE with ?notes=1 turns the notes slices on for
-// THIS DEVICE (kept in this browser's localStorage; nothing is saved on the account), ?notes=0 turns them off. Off, the app is exactly as it was. Read once at load.
+// THE NOTES GATE (TRUST; the notes brief of Dec 9, notes-build-brief-dec9.md: "Everything below sits behind a new switch, ?notes=1, Machina first, and saves nothing new"). The shape of plansGate.ts: opening
+// the app ONCE with ?notes=1 turns tags and finding notes on for THIS DEVICE (kept in this browser's localStorage; nothing is saved on the account), ?notes=0 turns them off. Off, the app is exactly as it was.
+// Read once at load. Each reader asks it with the theme: Arbor and Flux are not built yet and draw today's Card, switch on or off.
 const KEY = 'wrizo-notes';
 
 function read(): boolean {
@@ -14,5 +15,5 @@ function read(): boolean {
   }
 }
 
-/** The notes slices are on for this device. Decided once, at load. */
+/** Tags and finding notes are on for this device. Decided once, at load. */
 export const NOTES_GATE: boolean = read();

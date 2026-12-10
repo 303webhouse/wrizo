@@ -104,6 +104,7 @@ export type BinderKind =
   | 'book' | 'story' | 'screenplay'          // creative
   | 'essay' | 'thesis' | 'paper'             // academic
   | 'article' | 'report' | 'proposal'        // professional
+  | 'session-notes'                          // a game master's session notes (Nick, Dec 9): Session to Story stands at their head; a copy that does not know it shows a plain Page
   | 'other';
 
 /** A Doc's own settings (Project.docSettings): `styleGuide` is the Doc's style guide (Page Setup and the sources Part's name follow it; 'none' is the key's absence), `export.format` the format the publishing view offers first. Every key is absent until she chooses; an unknown key (a newer client's) is carried through untouched. */

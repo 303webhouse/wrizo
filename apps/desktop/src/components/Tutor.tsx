@@ -57,6 +57,7 @@ import { getLinkDock, setLinkDock, useLinkDock } from '../store/linkDock';
 import { LinkDockReader } from './LinkDockReader';   // its own line: one-drawer.mjs O6 reads the line above verbatim
 import { TUTOR_STAGE_EVENT } from '../store/tutorStage';
 import { pendingAssetsFocus, subscribeAssetsFocus, takeAssetsFocus } from '../reorg/backMenu/assetsFocus';
+import { takeStoryOpen } from '../reorg/story/storyStore';
 import { assembleTutorDelta, capSelection, assembleBible } from './tutor/assemble';
 import { FREE_WRITE_PRESETS, NO_DRAWS, DRAFT_ASKS } from './tutor/presets';
 import { liveQuery, registerLiveSite } from '../store/liveDom';
@@ -238,6 +239,8 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
     if (!back || inJournal) { takeAssetsFocus(f.tick); return; }
     setPlanOn(false); setTabState('links'); setOpen(true);
   }), [back, inJournal]);
+  // SESSION TO STORY (?plans=1; mockup C13): the chapter just made opens with this drawer on The Plan, once
+  useEffect(() => { if (back && takeStoryOpen(entry.id)) { setExportOn(false); setPlanOn(true); setOpen(true); } }, [back, entry.id]);
   // ARBOR v2 MOCKUP (?arbor2=1, Arbor only; spec §9, Fable's ruling 3): a third cloth tab, BOARD - "connect this page to a board". It is a
   // VIEW of the Grafts pane (rightTab stays 'links'), showing only its board parts and the same "+ Graft..." picker: no new behaviour, no
   // new state beyond this in-session flag. Off the flag the drawer is byte-for-byte today's.
