@@ -117,7 +117,7 @@ await withHarness(async (app) => {
   await openPlan(app, p0, { plans: '1' });
   await app.evalJs(`window.wrizoDocSettings.set(${J(p0)}, { styleGuide: 'chicago' })`);
   await openList(app); await press(app, '[data-plan-from-sections="presets"]'); await press(app, '[data-plan-sections-make]'); await sleep(600);
-  await openList(app); await press(app, '[data-plan-preset="stasis"]'); await sleep(700);
+  await openList(app); await press(app, '[data-plan-preset="stasis"]'); await sleep(500); await press(app, '[data-meet-go]'); await sleep(700);
   await app.evalJs("document.querySelector('[data-plan-add]')?.focus()"); await sleep(150);
   await type(app, 'Every Clue in Plain Sight'); await app.key('Enter'); await sleep(700);
   const page = await app.evalJs(entryJs(p0));
