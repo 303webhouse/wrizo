@@ -9,7 +9,7 @@
 //   S6  Undo puts every Card back exactly
 //   S7  Merge (its own icon) moves one tag's Cards to another; the tag that no Card says is gone
 //   S8  Esc in the rename box leaves her words and keeps Search open
-//   S9  on a Board: a rename shows on the open Board's Cards and stays after the Board saves again
+//   S9  the Board shows the rename and keeps it when it saves again (Search itself is not on a Board's screen)
 //   S10 nothing new is saved: no key is added to this device or to the Board's record
 //   F   frames for the read, Machina by day and by night
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
@@ -36,7 +36,11 @@ try {
     // a real pointer: the control's own middle, pressed and let go
     const press = async (sel) => {
       const at = await ev(`(() => { const b = document.querySelector(${J(sel)}); if (!b) return null; b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; const hit = document.elementFromPoint(x, y); return r.width && r.height && hit && (b === hit || b.contains(hit)) ? { x, y } : null; })()`);
-      if (!at) return false;
+      if (!at) {
+        // what stands where she would press, for the read of a miss
+        console.log('MISS ' + (await ev(`(() => { const b = document.querySelector(${J(sel)}); if (!b) return ${J(sel)} + ' is not there'; const r = b.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); const menu = document.querySelector('[data-search-menu]')?.getBoundingClientRect(); return ${J(sel)} + ' at ' + JSON.stringify([r.left, r.top, r.width, r.height].map(Math.round)) + ', menu ' + JSON.stringify(menu && [menu.left, menu.width].map(Math.round)) + ', window ' + innerWidth + ', under it ' + (hit ? hit.tagName + '.' + hit.className : 'nothing'); })()`)));
+        return false;
+      }
       await app.mouseMove(at.x, at.y);
       await app.mouseDown(at.x, at.y);
       await app.mouseUp(at.x, at.y);
@@ -129,6 +133,16 @@ try {
       renamed.a1 === `${B}#thought at the gate` && renamed.a2 === 'a #thought and a #gate' && renamed.b1 === 'late #thought' && renamed['k-page'] === first['k-page'] && after?.said === '#idea is now #thought in 3 Cards.' && after.undo && after.rows.some((r) => r.key === 'thought') && !after.rows.some((r) => r.key === 'idea'),
       { renamed, said: after?.said, rows: after?.rows.map((r) => r.key) });
 
+    fs.mkdirSync(FRAMES, { recursive: true });
+    for (const [name, room] of [['day', 'light'], ['night', 'dark']]) {
+      await ev(`document.documentElement.setAttribute('data-room', '${room}'); null`);
+      await sleep(900);
+      const worn = await ev("document.documentElement.getAttribute('data-room')");
+      const shot = await app.cdp('Page.captureScreenshot', { format: 'png' });
+      fs.writeFileSync(path.join(FRAMES, `notes-t3-machina-${name}-1366.png`), Buffer.from(shot.data, 'base64'));
+      ok(`F ${name}: a frame by ${name} (the room read back)`, worn === room, { worn });
+    }
+
     await press('[data-tag-undo]');
     await sleep(700);
     const undone = await words();
@@ -151,30 +165,18 @@ try {
     const escaped = await menu();
     ok('S8 Esc in the rename box leaves her words and keeps Search open', !!escaped && escaped.rows.some((r) => r.key === 'idea') && (await words()).a1 === first.a1 && !(await ev("document.querySelector('[data-tag-new]')")), escaped?.rows);
 
-    fs.mkdirSync(FRAMES, { recursive: true });
-    for (const [name, room] of [['day', 'light'], ['night', 'dark']]) {
-      await ev(`document.documentElement.setAttribute('data-room', '${room}'); null`);
-      await sleep(900);
-      const worn = await ev("document.documentElement.getAttribute('data-room')");
-      const shot = await app.cdp('Page.captureScreenshot', { format: 'png' });
-      fs.writeFileSync(path.join(FRAMES, `notes-t3-machina-${name}-1366.png`), Buffer.from(shot.data, 'base64'));
-      ok(`F ${name}: a frame by ${name} (the room read back)`, worn === room, { worn });
-    }
-
-    await open('/page/k-one', '&notes=1');
-    await app.waitFor("document.querySelectorAll('.board-canvas .board-box[data-box-id] .board-text').length >= 3", { label: 'the Board', timeout: 20000 });
-    await search();
-    await press('[data-search-tags]');
+    // Search is not on a Board's own screen, so a rename is made beside it and the Board is read after: it shows the new words and keeps them when it saves
     await press('[data-tag-row="idea"] [data-tag-rename]');
     await type('[data-tag-new]', 'seed');
     await app.key('Enter');
-    await sleep(900);
+    await sleep(700);
+    await open('/page/k-one', '&notes=1');
+    await app.waitFor("document.querySelectorAll('.board-canvas .board-box[data-box-id] .board-text').length >= 3", { label: 'the Board', timeout: 20000 });
     const face = await ev("(document.querySelector('.board-canvas .board-box[data-box-id=\"a1\"] .board-text') || {}).textContent");
-    // the Board saves again, from its own cards: leaving it flushes what it holds
     await ev("location.hash = '#/page/k-page'; null");
     await sleep(2600);
     const kept = await words();
-    ok('S9 on a Board: the open Cards show the rename, and it stays after the Board saves again', face === `${B}#seed at the gate` && kept.a1 === `${B}#seed at the gate` && kept.a2 === 'a #seed and a #gate' && kept.b1 === 'late #seed', { face, kept });
+    ok('S9 the Board shows the rename and keeps it when it saves again', face === `${B}#seed at the gate` && kept.a1 === `${B}#seed at the gate` && kept.a2 === 'a #seed and a #gate' && kept.b1 === 'late #seed', { face, kept });
 
     const keysAfter = await keys();
     const added = keysAfter.device.filter((k) => !keysBefore.device.includes(k) && !/search|prefs|ttfk|resume|scroll|caret|return|drawer|tutor/i.test(k));
