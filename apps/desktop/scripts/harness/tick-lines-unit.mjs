@@ -1,6 +1,7 @@
 // TRUST, T6 (the notes brief of Dec 9): a line that starts "[ ]" or "[x]" is a tick line. The REAL reader (store/tickLines.ts), no browser. Red first.
 //
 //   K1  both stored forms read: as typing stores them (each bracket behind a backslash) and bare
+//   K5  a list line counts too: a dash or a star, a space, then the box (Fable, Dec 9, 6:00 pm), and a press changes only that one mark
 //   K2  what is not a tick line: in the middle of a line, "[]", a link "[x](…)", "[x]word"
 //   K3  a tick changes one character of her words, either way, and back again
 //   K4  Undo turns back only that line's mark: words written since stay, on that line or elsewhere; a line she has rewritten is left alone
@@ -36,7 +37,14 @@ const typed = `${B}[ ${B}] call the guild\n${B}[x${B}] salt coat`;
 const bare = '[ ] call the guild\n[x] salt coat\n[X] bell\n[ ]';
 ok('K1 both stored forms read', J(read(typed)) === J([[0, false], [1, true]]) && J(read(bare)) === J([[0, false], [1, true], [2, true], [3, false]]), J({ typed: read(typed), bare: read(bare) }));
 
-const not = ['a [ ] in the middle', '[] empty', '[x](http://a.b) a link', '[x]word', ' [ ] indented', '[y] other', 'plain'];
+const listed = `- [ ] pasted
+* [x] starred
+${B}- ${B}[ ${B}] typed
+${B}* ${B}[x${B}] typed star`;
+ok('K5 a dash or a star, a space, then the box counts; a press changes only that one mark',
+  J(read(listed)) === J([[0, false], [1, true], [2, false], [3, true]]) && m.toggleTick(listed, 0) === listed.replace('- [ ] pasted', '- [x] pasted') && m.toggleTick(listed, 1) === listed.replace('* [x]', '* [ ]'), J(read(listed)));
+
+const not = ['-[ ] no space', '- - [ ] twice', ' - [ ] indented list', '+ [ ] other mark', '- word [ ] later', 'a [ ] in the middle', '[] empty', '[x](http://a.b) a link', '[x]word', ' [ ] indented', '[y] other', 'plain'];
 const taken = not.filter((w) => m.ticksIn(w).length);
 ok('K2 what is not a tick line', taken.length === 0, J(taken));
 
