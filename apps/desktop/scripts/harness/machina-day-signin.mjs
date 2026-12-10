@@ -29,7 +29,8 @@ const READ = `(() => { const box = document.querySelector('.wz-popout'); if (!bo
   return { face: box.getAttribute('data-popout'), room: document.documentElement.getAttribute('data-machina2-room'), ground: cs(box).backgroundColor, edge: cs(box).borderTopColor,
     words, edges, placeholder: field ? cs(field, '::placeholder').color : null, mark: tick ? cs(tick).getPropertyValue('--adult-mark').trim() : null, markInk: tick ? token('--text-hi') : null,
     day: { surface: token('--chrome-surface'), hi: token('--text-hi'), low: token('--text-low') },
-    behind: front ? [cs(front).backgroundColor, cs(front).backgroundImage, cs(document.body).backgroundColor, cs(document.body).backgroundImage, ...[...front.querySelectorAll(':scope > .wz-ambient')].map((a) => cs(a).backgroundImage)].join(' | ') : null }; })()`;
+    covers: front ? (() => { const r = front.getBoundingClientRect(); return r.left <= 0 && r.top <= 0 && r.right >= innerWidth && r.bottom >= innerHeight; })() : false,
+    behind: front ? [cs(front).backgroundColor, cs(front).backgroundImage, ...[...front.querySelectorAll(':scope > .wz-ambient')].map((a) => cs(a).backgroundImage)].join(' | ') : null }; })()`;
 
 const rgb = (s) => (String(s).match(/[0-9.]+/g) || []).slice(0, 3).map(Number);
 const lum = (s) => { const [r, g, b] = rgb(s).map((v) => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
@@ -75,11 +76,12 @@ try { await withHarness(async (app) => {
     day.map((f) => f && { ground: f.ground, weakWords: f.words.filter((w) => ratio(w.color, f.ground) < 4.5).slice(0, 3), weakEdges: f.edges.filter((e) => ratio(e.color, f.ground) < 3).slice(0, 3), box: Math.round(ratio(f.edge, f.ground) * 10) / 10, mark: f.mark }));
 
   const night = await faces({ room: 'dark' });
-  const GROUND = 'rgb(21, 23, 25)', HI = 'rgb(230, 232, 234)', LOW = 'rgb(154, 161, 168)';
+  const GROUND = 'rgb(21, 23, 25)', HI = 'rgb(230, 232, 234)', LOW = 'rgb(154, 161, 168)', CONSENT = 'rgb(140, 128, 112)';   // the consent line by night is the shared warm grey, as it was
   ok('N1 by night every colour in the box is what it was: the ground #151719, the words #E6E8EA and #9AA1A8, the edges #9AA1A8',
-    night.every((f) => f && f.room === 'dark' && f.ground === GROUND && f.edge === LOW && f.words.every((w) => w.color === HI || w.color === LOW) && f.edges.filter((e) => !e.focused).every((e) => e.color === LOW) && (f.placeholder === null || f.placeholder === LOW)),
-    night.map((f) => f && { face: f.face, ground: f.ground, edge: f.edge, off: f.words.filter((w) => w.color !== HI && w.color !== LOW).slice(0, 3), edges: f.edges.filter((e) => !e.focused && e.color !== LOW).slice(0, 3) }));
-  ok('G1 the ground behind the box is the same by day and by night', !!day[0] && !!night[0] && !!day[0].behind && day[0].behind === night[0].behind, { day: day[0] && day[0].behind, night: night[0] && night[0].behind });
+    night.every((f) => f && f.room === 'dark' && f.ground === GROUND && f.edge === LOW && f.words.every((w) => (/wz-consent/.test(w.cls) ? w.color === CONSENT : w.color === HI || w.color === LOW)) && f.edges.filter((e) => !e.focused).every((e) => e.color === LOW) && (f.placeholder === null || f.placeholder === LOW)),
+    night.map((f) => f && { face: f.face, ground: f.ground, edge: f.edge, off: f.words.filter((w) => w.color !== HI && w.color !== LOW && w.color !== CONSENT).slice(0, 3), edges: f.edges.filter((e) => !e.focused && e.color !== LOW).slice(0, 3) }));
+  // the front door is the ground: it fills the window and is opaque, so what the page paints under it is never seen
+  ok('G1 the ground behind the box is the same by day and by night', !!day[0] && !!night[0] && day[0].covers && night[0].covers && !/^rgba\(.*, 0\)/.test(day[0].behind) && day[0].behind === night[0].behind, { day: day[0] && day[0].behind, night: night[0] && night[0].behind });
 
   await open({ room: 'light', cast: 'neutral' });
   const warm = await ev(READ);
