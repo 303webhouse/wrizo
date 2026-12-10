@@ -30,7 +30,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = (s) => JSON.stringify(s);
 
 const KINDS = [
-  ['plan', 'Plan', 'Rows and Cards in order. Its Cards list in The Plan.'],
+  // PARKED, NOT DELETED (Fable, Dec 9, 10:30 pm: the "Plan" rule, POLISH's find). The former row, verbatim:
+  //>  ['plan', 'Plan', 'Rows and Cards in order. Its Cards list in The Plan.'],
+  ['plan', 'Plan', 'Rows and Cards in order. Its Cards list in a Plan.'],
   ['world', 'World', 'Decks for people, places, cultures, history.'],
   ['map', 'Map', 'A drawing surface for maps. Pins come later.'],
   ['storyboard', 'Storyboard', 'Frames in a row with notes under each.'],

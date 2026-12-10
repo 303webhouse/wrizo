@@ -864,7 +864,7 @@ export const CANONICAL_CHROME = {
   planSecNoWords: "no words yet",
   planSecNote: "Each row opens its Part. Rows with words are ticked already. Add the rows still to come after.",
   planSecFoot: "For writing first and planning after. Parts are not changed.",
-  planSecMake: "Make the Plan",
+  planSecMake: "Make Plan",
   planSecCancel: "Cancel",
   // KINDS OF BOARD (step 4 S1; mockups B10a, B10b)
   boardKindPlan: "Plan",
@@ -873,7 +873,7 @@ export const CANONICAL_CHROME = {
   boardKindStoryboard: "Storyboard",
   boardKindSources: "Sources",
   boardKindBlank: "Blank",
-  boardKindPlanLine: "Rows and Cards in order. Its Cards list in The Plan.",
+  boardKindPlanLine: "Rows and Cards in order. Its Cards list in a Plan.",
   boardKindWorldLine: "Decks for people, places, cultures, history.",
   boardKindMapLine: "A drawing surface for maps. Pins come later.",
   boardKindStoryboardLine: "Frames in a row with notes under each.",
