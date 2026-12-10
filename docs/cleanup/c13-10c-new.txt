@@ -2045,3 +2045,4 @@ myPresetNone=No presets yet. Save one from the Plan tab of a doc.
 myPresetNoMatch=No preset by that name.
 myPresetFilled={n} rows added from “{name}”.
 myPresetFilledOne=1 row added from “{name}”.
+myPresetBlank=Blank Doc

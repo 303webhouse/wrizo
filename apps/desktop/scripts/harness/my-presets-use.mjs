@@ -130,7 +130,7 @@ await withHarness(async (app) => {
       cards: [...d.querySelectorAll('[data-mine-card]')].map((c) => [t(c.querySelector('.wz-mine-name')), t(c.querySelector('[data-mine-kind]')), t(c.querySelector('[data-mine-asks]')), t(c.querySelector('[data-mine-made]')), c.getAttribute('aria-pressed')]),
       maps: [...d.querySelectorAll('.wz-mine-map')].map((m) => [m.textContent, m.querySelectorAll('.wz-mine-bar').length]), sum: t(d.querySelector('[data-mine-sum]')), use: t(d.querySelector('[data-mine-use]')), x: d.querySelector('[data-mine-close]')?.getAttribute('data-tip') }; })()`);
   ok('D1: "My Presets" stands under More with its count; it opens the box of mockup A1 - New Page, Search presets, the doors with My Presets chosen, her two cards newest first (the first chosen), the sentence and Make Page; the × names itself',
-    !!door && door.word === 'My Presets' && door.count === '2' && door.under && !!box && box.title === 'New Page' && box.search === 'Search presets' && J(box.doors) === J(['Blank', 'Story', 'Script', 'Paper', 'Work', 'Guide']) && box.here === 'My Presets2'
+    !!door && door.word === 'My Presets' && door.count === '2' && door.under && !!box && box.title === 'New Page' && box.search === 'Search presets' && J(box.doors) === J(['Blank Page', 'Story', 'Script', 'Paper', 'Work', 'Guide']) && box.here === 'My Presets2'
     && box.cards.length === 2 && J(box.cards[0].slice(0, 3)) === J([MYSTERY, 'Page · 4 rows', 'Questions']) && /^Made [A-Z][a-z]{2} \d{1,2}$/.test(box.cards[0][3]) && box.cards[0][4] === 'true' && J(box.cards[1].slice(0, 3)) === J([COLUMN, 'Page · 1 Section', null]) && box.cards[1][4] === 'false'
     && box.sum === `${MYSTERY}: 4 rows with your questions, 2 Section colours, US Letter. None of your writing.` && box.use === 'Make Page' && box.x === 'Cancel', J({ door, box }));
   ok('D2: a card draws the shape (a bar for each row or Section) and not one word of them', !!box && J(box.maps) === J([['', 4], ['', 1]]), J(box && box.maps));
@@ -147,7 +147,11 @@ await withHarness(async (app) => {
   await openDocs(app); await press(app, '[data-new-kind="mine"]'); await press(app, '[data-mine-close]');
   ok('D4: looking, Escape and × write nothing', gone1 && !await has(app, '[data-my-presets]') && J(await app.evalJs(ALL)) === before);
   await openDocs(app); await press(app, '[data-new-kind="mine"]'); await press(app, '[data-mine-door="story"]');
-  ok('D5: a built-in door in the box closes it and opens that door\'s list', !await has(app, '[data-my-presets]') && await has(app, '[data-door-list="story"]'));
+  const listed = !await has(app, '[data-my-presets]') && await has(app, '[data-door-list="story"]');
+  await openDocs(app); await press(app, '[data-new-kind="mine"]'); await press(app, '[data-mine-door="guide"]');
+  const guided = !await has(app, '[data-my-presets]') && await has(app, '.guide-backdrop');
+  await app.key('Escape'); await sleep(500);
+  ok('D5: a built-in door in the box closes it and goes to that door: Story opens its list, Guide opens the Guide', listed && guided && !await has(app, '.guide-backdrop'), J({ listed, guided }));
 
   // ---------------------------------------------------------------- Make Page
   const idsBefore = (await app.evalJs(ALL)).map((e) => e.id);
@@ -212,10 +216,10 @@ await withHarness(async (app) => {
   const second = ((await app.evalJs(LIST)) || []).find((x) => x.preset.name === 'Of the second');
   await openList(app); await press(app, '[data-plan-my-presets]'); await pickCard(app, MYSTERY); await press(app, '[data-mine-use]'); await sleep(900);
   const firstPlan = await planRows(app, looseBoard);
-  const shownText = await app.evalJs("[...document.querySelectorAll('[data-back-plan] [data-plan-row]')].map((e) => e.textContent).join('|')");
+  const shown = await app.evalJs("window.wrizoMyPresets.shape('mu-loose').rows.map((r) => r.name)");   // what the Plan SHOWING holds, by the app's own reader (a row's name is a field's value, not its text)
   ok('F3: with two Plans, a preset keeps the rows of the Plan SHOWING, and filling puts them on it, not on the first',
-    neu.pressed === true && !!second && J(second.preset.rows.map((r) => r.name)) === J(['Second Plan row']) && J(firstPlan.map((r) => r.text)) === J(['Her own row']) && shownText.includes('Second Plan row') && shownText.includes(CLUE),
-    J({ neu, second: second && second.preset.rows.map((r) => r.name), firstPlan: firstPlan.map((r) => r.text), shownText: shownText.slice(0, 200) }));
+    neu.pressed === true && !!second && J(second.preset.rows.map((r) => r.name)) === J(['Second Plan row']) && J(firstPlan.map((r) => r.text)) === J(['Her own row']) && J(shown) === J(['Second Plan row', 'Act One', 'The Stone Road', 'Bibliography', CLUE]),
+    J({ neu, second: second && second.preset.rows.map((r) => r.name), firstPlan: firstPlan.map((r) => r.text), shown }));
 
   // ---------------------------------------------------------------- other themes
   for (const theme of ['plateau', 'flux']) {

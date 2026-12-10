@@ -465,6 +465,7 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   myPresetLeftSources: 'Sources and Cards',
   myPresetUnnamed: 'Unnamed Section',
   myPresetNewPage: 'New Page',
+  myPresetBlank: 'Blank Page',
   myPresetMakePage: 'Make Page',
   myPresetCardRows: 'Page · {n} rows',
   myPresetCardRowOne: 'Page · 1 row',
