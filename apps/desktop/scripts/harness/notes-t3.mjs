@@ -154,7 +154,7 @@ try {
     await sleep(700);
     const merged = await words();
     const mergedMenu = await menu();
-    ok('S7 Merge moves the Cards to the other tag; the tag no Card says is gone', J([...choices].sort()) === J(['gate', 'idea']) && merged.b2 === '#gate' && J(mergedMenu?.rows.map((r) => [r.key, r.count])) === J([['gate', '3 Cards'], ['idea', '3 Cards']]), { choices, b2: merged.b2, rows: mergedMenu?.rows });
+    ok('S7 Merge moves the Cards to the other tag; the tag no Card says is gone', J([...choices].sort()) === J(['gate', 'idea']) && merged.b2 === `${B}#gate` && J(mergedMenu?.rows.map((r) => [r.key, r.count])) === J([['gate', '3 Cards'], ['idea', '3 Cards']]), { choices, b2: merged.b2, rows: mergedMenu?.rows });
     await press('[data-tag-undo]');
     await sleep(700);
 
