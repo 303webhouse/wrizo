@@ -45,7 +45,6 @@ import { KeptWordsAsk } from './components/KeptWordsAsk';
 import { StartBusy } from './components/StartBusy';
 import { createStartAsk } from './store/startAsk';
 import { IntakeShelfNote } from './components/IntakeShelfNote';
-import { PLANS_GATE } from './store/plansGate';
 import { NewBoardHost } from './reorg/boardKinds/NewBoardDialog';
 import { closeNewBoard } from './reorg/boardKinds/newBoardAsk';
 import { setCurrentUser, getCurrentUser } from './store/currentUser';
@@ -55,7 +54,7 @@ import { startFiles, waitingFilesAfterSending, dropWaitingFiles } from './store/
 import { forgetThemeUnlock } from './store/themeUnlock';
 import { useDeskFrameMounted } from './store/deskFrameActive';
 import { useFirstRunGateActive } from './store/firstRunGateActive';
-import { onLogoutRequested } from './store/logoutRequest';
+import { onLogoutRequested, type LogoutAsk } from './store/logoutRequest';
 import { presetsWouldBeLost } from './reorg/prefsSaved';
 import { showLogoutBlock, clearLogoutBlock, attemptSignOut, getSigningOut, setSigningOut, endServerSession, bootDecision } from './store/logoutGuard';
 import { useSigningOut } from './store/useSigningOut';
@@ -73,6 +72,12 @@ import { resolveDelete } from './store/deleteGate';
 import { cancelDestructiveConfirm } from './store/destructiveGate';
 import { closeHelp } from './store/help';
 import { forgetWalk } from './reorg/walk/walkDoor';
+import { StoryHost } from './reorg/story/StoryViews';
+import { closeStory } from './reorg/story/storyStore';
+import './reorg/story/storyGate';
+import { ProjectRoomHost } from './reorg/room/ProjectRoom';
+import { closeRoom } from './reorg/room/roomDoor';
+import { PLANS_GATE } from './store/plansGate';
 
 // B1 S5 — the old Journal module surface (pages/Journal.tsx, the list/home
 // experience) RETIRES here, the same day its replacement ships
@@ -347,7 +352,7 @@ export function App() {
   // THE TIME LIMIT — "Signing out…" shows at once and a second click is ignored while one is under way. The final
   // push is capped (LOGOUT_PUSH_CAP_MS, ~8 s): finished, failed or stalled, the decision is the unsaved count, so a
   // stalled push ends at the sheet and never signs out silently past unsaved work.
-  const handleLogout = async (force: boolean = false) => {
+  const handleLogout = async (force: LogoutAsk = false) => {
     if (getSigningOut()) return;
     setSigningOut(true);
     try {
@@ -372,7 +377,7 @@ export function App() {
         // every word is saved but a file is not: the same refusal
         if (waiting > 0) { showLogoutBlock({ count: waiting, rejectedTitles: [], presets: presetsWouldBeLost() }); return; }
         // presets the account has no room for are only here, and the sign-out takes this device's copy: she is told and asked first (TRUST; Fable, Dec 9, 4:53 pm)
-        if (presetsWouldBeLost()) { showLogoutBlock({ count: 0, rejectedTitles: [], presets: true }); return; }
+        if (force !== 'presetsAnswered' && presetsWouldBeLost()) { showLogoutBlock({ count: 0, rejectedTitles: [], presets: true }); return; }
       }
       clearLogoutBlock();
       // Capped (~5 s): a hung server logout must not leave "Signing out…" up. On a timeout the sign-out finishes on
@@ -523,6 +528,10 @@ export function App() {
         </AppMain>
         {/* the Guide's walk and its way-back chip: beside the routes, never around them (reorg/walk/WalkHost.tsx) */}
         <CoveredPop part="walk" close={forgetWalk}><WalkHost /></CoveredPop>
+        {/* Session to Story's box (?plans=1): beside the routes, never around them (reorg/story/StoryViews.tsx) */}
+        <CoveredPop part="story" close={closeStory}><StoryHost /></CoveredPop>
+        {/* the Project room (T3, ?plans=1): a sheet beside the routes, never around them (reorg/room/ProjectRoom.tsx) */}
+        {PLANS_GATE && <CoveredPop part="room" close={closeRoom}><ProjectRoomHost /></CoveredPop>}
         {/* the second after a preset is pressed: an overlay only, beside the routes (reorg/PresetArrival.tsx) */}
         <CoveredQuiet part="arrival"><PresetArrivalHost /></CoveredQuiet>
       </HashRouter>

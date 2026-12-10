@@ -54,11 +54,21 @@ export function canon(v: unknown): string {
 
 export function emptyPrefs(): PrefsRecord { return {}; }
 
+// THE KEPT SEARCH WORD IS SHORT (TRUST; Fable, Dec 9, 4:53 pm): it had no limit, so one very large paste into Search made the whole record larger than the server takes
+// (128 KB) and NOTHING she chose on that device, No AI among it, reached her account again. Cut here too, so a copy that already holds such a word gets through.
+export const SEARCH_WORD_MAX = 200;
+/** At most SEARCH_WORD_MAX long, never ending on half of a two-unit character. */
+export function cutSearchWord(word: string): string {
+  return word.length <= SEARCH_WORD_MAX ? word : word.slice(0, SEARCH_WORD_MAX).replace(/[\uD800-\uDBFF]$/, '');
+}
+const bounded = (name: string, fact: PrefFact): PrefFact =>
+  (name === 'searchWord' && typeof fact.word === 'string' && fact.word.length > SEARCH_WORD_MAX ? { ...fact, word: cutSearchWord(fact.word) } : fact);
+
 // a record off the wire or out of storage, reduced to the facts it can prove: a malformed fact is dropped, never merged
 function normalize(v: unknown): PrefsRecord | null {
   if (!isMap(v)) return null;
   const out: PrefsRecord = {};
-  for (const [k, f] of Object.entries(v)) if (FACT_RE.test(k) && isMap(f) && isStamp(f.at)) out[k] = f as PrefFact;
+  for (const [k, f] of Object.entries(v)) if (FACT_RE.test(k) && isMap(f) && isStamp(f.at)) out[k] = bounded(k, f as PrefFact);
   return out;
 }
 

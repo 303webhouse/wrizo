@@ -116,6 +116,8 @@ export interface Preset {
   parts: readonly string[];
   /** the whole list under a style guide that changes it (MLA's Academic Research) */
   variants?: Partial<Record<DocStyle, readonly string[]>>;
+  /** the kind the preset gives the Doc it is applied to (Session Notes only: Nick, Dec 9); every other preset leaves the Doc's kind alone */
+  docKind?: 'session-notes';
 }
 const S = '{sources}';
 const std = (id: string, group: PresetGroup, label: string, parts: readonly string[], variants?: Preset['variants']): Preset => ({ id, group, label, kind: 'standard', parts, ...(variants ? { variants } : {}) });
@@ -194,6 +196,12 @@ const SECOND_WAVE_PRESETS: readonly Preset[] = [
   std('faq', 'business', 'FAQ', ['Question 1', 'Question 2', 'Question 3', 'Question 4', 'Question 5']),
 ];
 export const PRESETS: readonly Preset[] = [...LIVE_PRESETS, ...FIRST_SLICE_PRESETS, ...SECOND_WAVE_PRESETS];
+
+/** SESSION NOTES (build step 3, slice S2): behind the Plan's switch, so it is not in the list above; reorg/story/storyGate.ts adds it. */
+export const SESSION_NOTES_PRESET: Preset = { ...std('session-notes', 'creative', 'Session Notes', ['Session 1']), docKind: 'session-notes' };
+export function addPresets(more: readonly Preset[]): void {
+  for (const p of more) if (!PRESETS.some((x) => x.id === p.id)) (PRESETS as Preset[]).push(p);
+}
 
 /** The names of a preset's Parts under a style guide: the sources Part wears the style's word, and AP (which has none) leaves it out. */
 export function presetParts(preset: Preset, style: DocStyle): string[] {
