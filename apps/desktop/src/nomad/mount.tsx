@@ -7,6 +7,7 @@ import { subscribeTheme } from '../store/theme';
 import { prefersReducedMotion } from '../store/ambianceDial';
 import { distractionFree } from '../store/flourish';
 import { horizonColor, horizonHeight } from './horizon';
+import { landSvg } from './land';
 import { initRoom, readRoom } from './room';
 import { isNomad } from './flag';
 import { DoorsLayer } from './DoorsLayer';
@@ -22,7 +23,8 @@ import { mountScrollReveal } from '../arbor2/scrollReveal';
 // switches to it, and only on a device the gate lets in (store/nomadGate.ts). It owns three small things and nothing else:
 //   data-nomad         on <html> while Nomad is the theme: every rule in styles/nomad-v1.css is scoped under it
 //   #nomad-room        a fixed layer at z-index -1 (the convention of Arbor's pool and Machina's sheet), pointer-events none, holding THE HORIZON and THE EMBER POOL. Plain DOM: no React render, no
-//                      frame loop, no key or input listener, so nothing here runs on the typing path (scripts/harness/nomad-s1.mjs P2).
+//                      frame loop, no key or input listener, so nothing here runs on the typing path (scripts/harness/nomad-s1.mjs P2). Between them lies THE LAND'S DEPTH (nomad/land.ts): the day's
+//                      dune lines and the night's galaxy, laid once and never redrawn.
 //   the horizon's colour and height, written on that layer alone (never on <html>, so a change restyles only these two boxes) from the device clock every 30 s (nomad/horizon.ts).
 // REDUCED MOTION: the horizon changes only when she opens a Page (#/page/<id>). DISTRACTION FREE: it holds still (painted once, then not touched). Nothing is saved.
 const root = document.documentElement;
@@ -34,7 +36,7 @@ const host = document.createElement('div');
 host.id = 'nomad-room';
 host.setAttribute('aria-hidden', 'true');
 // the sand filter (nomad-rc3.html's #sandx: fractal noise, displaced) for the hand-stroked underline; the SVG is empty of shapes and zero-sized
-host.innerHTML = '<svg width="0" height="0" focusable="false"><defs><filter id="nomad-sandx"><feTurbulence type="fractalNoise" baseFrequency="0.008 0.016" numOctaves="2" seed="4" /><feDisplacementMap in="SourceGraphic" scale="3.4" /></filter><filter id="nomad-sand"><feTurbulence type="fractalNoise" baseFrequency="0.014 0.026" numOctaves="2" seed="11" /><feDisplacementMap in="SourceGraphic" scale="2.2" /></filter></defs></svg><div class="nomad-horizon"></div><div class="nomad-ember"></div>';
+host.innerHTML = '<svg width="0" height="0" focusable="false"><defs><filter id="nomad-sandx"><feTurbulence type="fractalNoise" baseFrequency="0.008 0.016" numOctaves="2" seed="4" /><feDisplacementMap in="SourceGraphic" scale="3.4" /></filter><filter id="nomad-sand"><feTurbulence type="fractalNoise" baseFrequency="0.014 0.026" numOctaves="2" seed="11" /><feDisplacementMap in="SourceGraphic" scale="2.2" /></filter></defs></svg><div class="nomad-horizon"></div>' + landSvg(horizonHeight('day'), horizonHeight('night')) + '<div class="nomad-ember"></div>';
 document.body.appendChild(host);
 // S3b: HER PROGRESS, drawn on its own layer above the room and behind her words (nomad/SkyLayer.tsx), and the calm's lift (nomad/calm.ts)
 const skyHost = document.createElement('div');

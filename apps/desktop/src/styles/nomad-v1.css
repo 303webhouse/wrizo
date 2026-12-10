@@ -71,6 +71,18 @@
   background:radial-gradient(ellipse 55% 50% at 50% 50%, var(--nomad-horizon, #4A1218) 0, rgba(0, 0, 0, 0) 100%);
   opacity:var(--nomad-horizon-alpha);
 }
+/* THE LAND'S DEPTH (sky spec §0b; nomad/land.ts): faint dune lines on the day's sand, a faint band of the galaxy across the night's sky. Behind everything, still, on a layer of its own, so nothing
+   under her keys redraws it. Its dust is far fainter than a door (.62): dust, never a door. Distraction Free keeps it, as it keeps the horizon. */
+:root[data-nomad][data-theme='nomad'] #nomad-room svg.nomad-land{ position:absolute; left:0; top:0; width:100%; height:100%; will-change:transform; }
+:root[data-nomad][data-theme='nomad'] .nomad-dunes{ display:none; }
+:root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .nomad-dunes{ display:inline; }
+:root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .nomad-galaxy{ display:none; }
+:root[data-nomad][data-theme='nomad'] .nomad-dunes path{ fill:none; stroke:var(--nomad-ink); stroke-width:1px; stroke-opacity:.11; }
+:root[data-nomad][data-theme='nomad'] .nomad-galaxy-edge{ stop-color:var(--nomad-ink); stop-opacity:0; }
+:root[data-nomad][data-theme='nomad'] .nomad-galaxy-mid{ stop-color:var(--nomad-ink); stop-opacity:.065; }
+:root[data-nomad][data-theme='nomad'] .nomad-dust{ fill:none; stroke:var(--nomad-ink); stroke-width:1.1px; stroke-linecap:round; stroke-opacity:.28; }
+:root[data-nomad][data-theme='nomad'] .nomad-dust-near{ stroke-width:1.8px; }
+
 /* THE EMBER POOL: low behind her words, ~132vw by 48vh anchored to the bottom edge; it breathes (opacity only), and keeps breathing while she types ("the fire does the remembering") */
 :root[data-nomad][data-theme='nomad'] .nomad-ember{
   position:absolute; left:-16vw; width:132vw; bottom:0; height:48vh;
