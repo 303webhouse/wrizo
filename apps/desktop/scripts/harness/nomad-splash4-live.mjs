@@ -15,6 +15,9 @@
 //   H14 the doors' words are set in the app's own Figtree
 //   H15 behind the sign-in panel the picture stands on its own ground, by day and by night
 //   H16 the doors are stacked to the right of the mark, left-aligned (Nick's D2, Dec 6)
+//   (Dec 9, "Braid" v5.1: the doors are two glyphs side by side, their names in a small box under each; H2, H3, H6, H9, H13 and H16 are parked beside their successors, and H17 and H18 are new)
+//   H17 a door's name shows in a small box under its glyph on hover and on Tab, and not otherwise
+//   H18 on a 390 px phone each door's press area is 44 px or more, the two apart, its words readable, and a press opens the sign-in panel
 // Run: node scripts/harness/nomad-splash4-live.mjs   (from apps/desktop, dist-web built; a box turn on the box, or the harness job on Actions)
 import { withHarness } from '../runtime-verify.mjs';
 
@@ -23,7 +26,7 @@ process.env.WS_ANON = '1';       // signed out, as a visitor meets her (the doub
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });
-const TOTAL = 16;
+const TOTAL = 18;
 
 const FRONT = `(() => {
   const front = document.querySelector('.wz-arrival .nomad-front'); const art = front && front.querySelector('.wz-nomad-splash');
@@ -33,7 +36,10 @@ const FRONT = `(() => {
     const r = d.querySelector('.hit').getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; const top = document.elementFromPoint(x, y);
     const g = getComputedStyle(d.querySelector('.dg')), t = getComputedStyle(d.querySelector('text'));
     return { id: d.getAttribute('data-nomad-door'), word: d.querySelector('text').textContent.replace(/\\u00a0/g, ' '), x: Math.round(x), y: Math.round(y), h: Math.round(r.height), l: Math.round(r.left), t: Math.round(r.top), w: Math.round(r.width), reached: !!top && d.contains(top),
-      ink: g.stroke, word_ink: t.fill, shown: Number(g.opacity), button: !!d.querySelector('button.hit'), focused: d.contains(document.activeElement) };
+      ink: g.stroke, word_ink: t.fill, shown: Number(g.opacity), button: !!d.querySelector('button.hit'), focused: d.contains(document.activeElement),
+      // the glyph as drawn, and the small box with the door's name (the words' size as the screen shows them)
+      glyph: box(d.querySelector('.dg')), tip: d.querySelector('.tip') ? Number(getComputedStyle(d.querySelector('.tip')).opacity) : -1, plate: box(d.querySelector('.tip rect')),
+      px: Math.round(parseFloat(t.fontSize) * (art.getBoundingClientRect().width / art.viewBox.baseVal.width) * 10) / 10 };
   }) : [];
   return { theme: document.documentElement.getAttribute('data-theme'), room: document.documentElement.getAttribute('data-nomad-room'), splash: !!document.querySelector('.wz-splash'), front: seen(front), art: box(art), doors,
     plain: seen(document.querySelector('.wz-arrival .wz-hero')), write: seen(document.querySelector('.wz-arrival .wz-arrival-write')), hash: location.hash };
@@ -46,8 +52,8 @@ await withHarness(async (app) => {
   const motion = (reduced) => app.cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: reduced ? 'reduce' : 'no-preference' }] });
 
   // a fresh device wearing a theme, its room chosen, then a load whose splash is watched
-  const load = async ({ theme = 'nomad', room = 'dark', gate = true, reduced = false, hash = '#/' } = {}) => {
-    await app.emulateDpr(1, 1366, 768);
+  const load = async ({ theme = 'nomad', room = 'dark', gate = true, reduced = false, hash = '#/', size = [1366, 768] } = {}) => {
+    await app.emulateDpr(1, ...size);
     await motion(reduced);
     await app.goto('/');
     await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-theme','${theme}'); history.replaceState(null,'','/?nomad=${gate ? 1 : 0}#/')`);
@@ -86,15 +92,37 @@ await withHarness(async (app) => {
     const d = night.doors;
     // PARKED (Dec 6, Braid v4.1: "start writing" and "resume writing"), verbatim:
     //   ok('H2 Write and Sign in can be seen and reached by a real pointer', d.length === 2 && d.map((x) => x.word).join('|') === 'Write|Sign in' && d.every((x) => x.reached && x.h >= 24 && x.shown === 1), JSON.stringify(d));
-    ok('H2 start writing and resume writing can be seen and reached by a real pointer', d.length === 2 && d.map((x) => x.word).join('|') === 'start writing|resume writing' && d.every((x) => x.reached && x.h >= 24 && x.shown === 1), JSON.stringify(d));
-    // H16 (Nick's D2, Dec 6): stacked on the right of the mark, left-aligned, the first above the second, their press areas not overlapping
+    // PARKED (Dec 9, Braid v5.1: the names are Start Writing and Resume Writing, and a press area is 44 px or more), verbatim:
+    //   ok('H2 start writing and resume writing can be seen and reached by a real pointer', d.length === 2 && d.map((x) => x.word).join('|') === 'start writing|resume writing' && d.every((x) => x.reached && x.h >= 24 && x.shown === 1), JSON.stringify(d));
+    ok('H2 Start Writing and Resume Writing can be seen and reached by a real pointer', d.length === 2 && d.map((x) => x.word).join('|') === 'Start Writing|Resume Writing' && d.every((x) => x.reached && x.h >= 44 && x.w >= 44 && x.shown === 1), JSON.stringify(d));
+    // PARKED (Dec 9, Braid v5.1: the two glyphs stand side by side), verbatim:
+    //   // H16 (Nick's D2, Dec 6): stacked on the right of the mark, left-aligned, the first above the second, their press areas not overlapping
+    //   const markRight = await ev("Math.round(document.querySelector('.nomad-front .wz-nomad-splash path.mark').getBoundingClientRect().right)");
+    //   ok('H16 the doors are stacked to the right of the mark: left-aligned, start writing above resume writing, press areas apart', d.length === 2 && Math.abs(d[0].l - d[1].l) <= 1 && d[0].t + d[0].h <= d[1].t + 1 && d[0].l > markRight && d[1].y - d[0].y >= 24, JSON.stringify({ markRight, doors: d.map((x) => [x.id, x.l, x.t, x.w, x.h]) }));
     const markRight = await ev("Math.round(document.querySelector('.nomad-front .wz-nomad-splash path.mark').getBoundingClientRect().right)");
-    ok('H16 the doors are stacked to the right of the mark: left-aligned, start writing above resume writing, press areas apart', d.length === 2 && Math.abs(d[0].l - d[1].l) <= 1 && d[0].t + d[0].h <= d[1].t + 1 && d[0].l > markRight && d[1].y - d[0].y >= 24, JSON.stringify({ markRight, doors: d.map((x) => [x.id, x.l, x.t, x.w, x.h]) }));
-    await app.mouseMove(d[0].x, d[0].y); await sleep(200);
+    ok('H16 the two glyphs stand side by side past the mark, Start Writing first, their press areas apart', d.length === 2 && d[0].glyph.l > markRight && d[0].glyph.l + d[0].glyph.w < d[1].glyph.l && Math.abs(d[0].glyph.t - d[1].glyph.t) <= 12 && d[0].l + d[0].w <= d[1].l + 1,
+      JSON.stringify({ markRight, doors: d.map((x) => [x.id, x.glyph, x.l, x.w]) }));
+    await app.mouseMove(d[0].x, d[0].y); await sleep(400);
     const over = (await ev(FRONT)).doors;
-    const rest = 'rgb(201, 169, 138)', hi = 'rgb(243, 231, 214)';
-    ok('H3 a door wears no colour of its own until the pointer is on it', night.room === 'dark' && d.every((x) => x.ink === rest && x.word_ink === rest) && over[0].ink === hi && over[0].word_ink === hi && over[1].ink === rest,
-      JSON.stringify({ rest: d.map((x) => x.ink), over: over.map((x) => x.ink) }));
+    // PARKED (Dec 9, Braid v5.1: a glyph wears the mark's ink, and its name stays in that ink), verbatim:
+    //   const rest = 'rgb(201, 169, 138)', hi = 'rgb(243, 231, 214)';
+    //   ok('H3 a door wears no colour of its own until the pointer is on it', night.room === 'dark' && d.every((x) => x.ink === rest && x.word_ink === rest) && over[0].ink === hi && over[0].word_ink === hi && over[1].ink === rest,
+    //     JSON.stringify({ rest: d.map((x) => x.ink), over: over.map((x) => x.ink) }));
+    const rest = 'rgb(183, 188, 154)', hi = 'rgb(243, 231, 214)';
+    ok('H3 a glyph wears the mark\'s ink until the pointer is on it', night.room === 'dark' && d.every((x) => x.ink === rest) && over[0].ink === hi && over[1].ink === rest, JSON.stringify({ rest: d.map((x) => x.ink), over: over.map((x) => x.ink) }));
+    const under = (x) => !!x.plate && x.plate.t >= x.glyph.t + x.glyph.h - 1 && Math.abs(x.plate.l + x.plate.w / 2 - (x.glyph.l + x.glyph.w / 2)) <= 12;
+    ok('H17 a door\'s name shows in a small box under its glyph on hover, and not otherwise', d.every((x) => x.tip === 0) && over[0].tip === 1 && over[1].tip === 0 && under(over[0]) && over[0].px >= 11.5,
+      JSON.stringify({ rest: d.map((x) => x.tip), over: over.map((x) => [x.tip, x.plate, x.glyph, x.px]) }));
+  });
+
+  await part('H18', async () => {
+    const f = await arrive({ size: [390, 844] });
+    const d = f.doors;
+    if (d.length < 2) throw new Error('no doors on the phone');
+    const sized = d.every((x) => x.reached && x.w >= 44 && x.h >= 44 && x.px >= 11.5) && d[0].l + d[0].w <= d[1].l + 1 && d.every((x) => x.l >= 0 && x.l + x.w <= 390);
+    await press(d[1].x, d[1].y);
+    const open = await soft("!!document.querySelector('.wz-popout[data-popout=\"signin\"]')", 8000);
+    ok('H18 on a 390 px phone each press area is 44 px or more, the two apart, the words readable, and a press opens the sign-in panel', sized && open, JSON.stringify({ open, doors: d.map((x) => [x.id, x.l, x.t, x.w, x.h, x.px, x.reached]) }));
   });
 
   await part('H4', async () => {
@@ -126,8 +154,12 @@ await withHarness(async (app) => {
     await app.key('Tab', { shift: true }); await sleep(80);
     await app.typeKeys('\n');   // Enter with the character a keyboard sends: a real button presses itself only on that (app.key sends the key alone)
     const went = await writing();
-    ok('H6Tab reaches Write then Sign in, the door with the keyboard shows it, and Enter presses it',
-      first === 'write' && second === 'signin' && onFirst.doors[0].ink === 'rgb(243, 231, 214)' && onFirst.doors[1].ink === 'rgb(201, 169, 138)' && went, JSON.stringify({ first, second, inks: onFirst.doors.map((x) => x.ink), went }));
+    // PARKED (Dec 9, Braid v5.1: the ink at rest is the mark's, and the keyboard's door shows its name), verbatim:
+    //   ok('H6Tab reaches Write then Sign in, the door with the keyboard shows it, and Enter presses it',
+    //     first === 'write' && second === 'signin' && onFirst.doors[0].ink === 'rgb(243, 231, 214)' && onFirst.doors[1].ink === 'rgb(201, 169, 138)' && went, JSON.stringify({ first, second, inks: onFirst.doors.map((x) => x.ink), went }));
+    ok('H6 Tab reaches Write then Sign in, the door with the keyboard shows it and its name, and Enter presses it',
+      first === 'write' && second === 'signin' && onFirst.doors[0].ink === 'rgb(243, 231, 214)' && onFirst.doors[1].ink === 'rgb(183, 188, 154)' && onFirst.doors[0].tip > 0 && onFirst.doors[1].tip === 0 && went,
+      JSON.stringify({ first, second, inks: onFirst.doors.map((x) => x.ink), tips: onFirst.doors.map((x) => x.tip), went }));
   });
 
   await part('H7', async () => {
@@ -156,7 +188,9 @@ await withHarness(async (app) => {
     await app.mouseMove(f.doors[0].x, f.doors[0].y); await sleep(200);
     const over = (await ev(FRONT)).doors;
     const ground = await ev("getComputedStyle(document.querySelector('.nomad-front')).backgroundColor");
-    ok('H9 by day the doors wear the day\'s inks on the day ground', f.room === 'light' && ground === 'rgb(245, 244, 230)' && f.doors.every((x) => x.ink === 'rgb(94, 101, 67)') && over[0].ink === 'rgb(47, 52, 32)',
+    // PARKED (Dec 9, Braid v5.1: by day a glyph wears the mark's olive), verbatim:
+    //   ok('H9 by day the doors wear the day\'s inks on the day ground', f.room === 'light' && ground === 'rgb(245, 244, 230)' && f.doors.every((x) => x.ink === 'rgb(94, 101, 67)') && over[0].ink === 'rgb(47, 52, 32)',
+    ok('H9 by day the doors wear the day\'s inks on the day ground', f.room === 'light' && ground === 'rgb(245, 244, 230)' && f.doors.every((x) => x.ink === 'rgb(110, 117, 79)') && over[0].ink === 'rgb(47, 52, 32)',
       JSON.stringify({ room: f.room, ground, rest: f.doors.map((x) => x.ink), over: over[0] && over[0].ink }));
   });
 
@@ -190,7 +224,9 @@ await withHarness(async (app) => {
     const left = await soft("!document.querySelector('.nomad-front') && !document.querySelector('.wz-popout')", 8000);
     // PARKED (Dec 6, Braid v4.1: signed in the second door says resume writing, as in every theme), verbatim:
     //   ok('H13 signed in, the second door says Open, and pressing it leaves the front door', f.doors[1].id === 'open' && f.doors[1].word === 'Open' && f.doors[1].reached && left, JSON.stringify({ door: [f.doors[1].id, f.doors[1].word], left, hash: await ev('location.hash') }));
-    ok('H13 signed in, the second door says resume writing, and pressing it leaves the front door', f.doors[1].id === 'open' && f.doors[1].word === 'resume writing' && f.doors[1].reached && left, JSON.stringify({ door: [f.doors[1].id, f.doors[1].word], left, hash: await ev('location.hash') }));
+    // PARKED (Dec 9, Braid v5.1: the name is as the words table writes it), verbatim:
+    //   ok('H13 signed in, the second door says resume writing, and pressing it leaves the front door', f.doors[1].id === 'open' && f.doors[1].word === 'resume writing' && f.doors[1].reached && left, JSON.stringify({ door: [f.doors[1].id, f.doors[1].word], left, hash: await ev('location.hash') }));
+    ok('H13 signed in, the second door says Resume Writing, and pressing it leaves the front door', f.doors[1].id === 'open' && f.doors[1].word === 'Resume Writing' && f.doors[1].reached && left, JSON.stringify({ door: [f.doors[1].id, f.doors[1].word], left, hash: await ev('location.hash') }));
     process.env.WS_ANON = '1';
   });
   // H14, H15 (the first screenshots: the doors' words came out in the fallback face, and by day the picture was lost on the home screen's dark ground)
@@ -219,5 +255,5 @@ await withHarness(async (app) => {
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.detail ? `  [${c.detail}]` : ''}`);
 const passed = checks.filter((c) => c.pass).length;
-console.log(passed === checks.length && checks.length === TOTAL ? 'NOMAD-SPLASH4-LIVE VERIFY: PASS (16 checks)' : `NOMAD-SPLASH4-LIVE VERIFY: FAIL (${checks.length - passed} of ${checks.length})`);
+console.log(passed === checks.length && checks.length === TOTAL ? 'NOMAD-SPLASH4-LIVE VERIFY: PASS (18 checks)' : `NOMAD-SPLASH4-LIVE VERIFY: FAIL (${checks.length - passed} of ${checks.length})`);
 process.exit(passed === checks.length && checks.length === TOTAL ? 0 : 1);

@@ -889,6 +889,8 @@
 :root[data-arbor2][data-theme='plateau'] .arbor2-door-word{ display:block; text-align:center; font-family:'Alegreya Sans', var(--font-ui); font-size:max(12px, calc(var(--arbor2-u) * 92)); line-height:1.05; }
 /* on a phone the drawing's box is 50 x 22: two lines of 12 px do not sit in it, so the drawn box grows 5 px up and down (the press area is the door's own, unchanged) */
 @media (max-width:480px){ :root[data-arbor2][data-theme='plateau'] .arbor2-door-hand{ inset:-5px 0; } }
+/* THE DOORS' PRESS AREA ON A NARROW WINDOW (Fable, Dec 6, 4:55 am; POLISH): under 600 px each door is pressable across 44 px or more. The pad is clear and the drawing does not move. It hangs UP from 5 px under the door, so it stops short of "Create Account" under the second door. */
+@media (max-width:599.98px){ :root[data-arbor2][data-theme='plateau'] .arbor2-door::after{ top:auto; bottom:-5px; translate:-50% 0; width:max(100%, 44px); height:46px; } }
 :root[data-arbor2][data-theme='plateau'] .arbor2-door:not(:disabled):is(:hover, :focus-visible){ color:#FF9800; }
 :root[data-arbor2][data-theme='plateau'] .arbor2-front-doors[data-phase='wait'] :is(.arbor2-door, .arbor2-door-create){ visibility:hidden; }
 :root[data-arbor2][data-theme='plateau'] .arbor2-front-doors[data-phase='in'] :is(.arbor2-door, .arbor2-door-create){ opacity:0; transform:translateY(6px); animation:arbor2-door-rise .42s ease-out calc(var(--arbor2-door-i) * .15s) forwards; }

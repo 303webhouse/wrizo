@@ -230,6 +230,8 @@ export interface TopRailProps {
   boardName?: ReactNode;
   /** a Board: what its old crumb carried after the name (a Deck's gaps line), unchanged */
   boardAfter?: ReactNode;
+  /** the Board's kind chip, beside its name (step 4 S1, behind ?plans=1) */
+  boardChip?: ReactNode;
   /** the host saves the open page's typing before a rename writes that page, so the text written back is the newest */
   beforeWrite?: () => void;
   /** false while the page is unborn: there is no record to name yet */
@@ -335,12 +337,12 @@ function PageNamesImpl({ entry, canRename, beforeWrite }: NamesProps) {
 }
 const PageNames = memo(PageNamesImpl, (a, b) => a.entry.id === b.entry.id && a.canRename === b.canRename);
 
-export function TopRail({ kind, entry, stages, views, boardName, boardAfter, beforeWrite, canRename = true }: TopRailProps) {
+export function TopRail({ kind, entry, stages, views, boardName, boardAfter, boardChip, beforeWrite, canRename = true }: TopRailProps) {
   // the host's latest save-the-typing act, behind a stable function, so the memoized names never need the host's new closure
   const latestWrite = useRef(beforeWrite);
   latestWrite.current = beforeWrite;
   const stableWrite = useCallback(() => latestWrite.current?.(), []);
-  if (kind === 'board') return <BoardTop entry={entry} views={views} boardName={boardName} boardAfter={boardAfter} />;
+  if (kind === 'board') return <BoardTop entry={entry} views={views} boardName={boardName} boardAfter={boardAfter} boardChip={boardChip} />;
   return (
     <div className="reorg-top" data-reorg-top={kind}>
       <PageNames entry={entry} canRename={canRename} beforeWrite={stableWrite} />
@@ -353,7 +355,7 @@ export function TopRail({ kind, entry, stages, views, boardName, boardAfter, bef
 
 /** A Board's top rail (frames P3-NB-C and D; the prototype's boardBar): Project / its name (its own rename control) / which Docs it serves;
  *  Connect Doc after the place; its views where a page's stages stand. A Board takes no typing, so it simply follows the store. */
-function BoardTop({ entry, views, boardName, boardAfter }: Pick<TopRailProps, 'entry' | 'views' | 'boardName' | 'boardAfter'>) {
+function BoardTop({ entry, views, boardName, boardAfter, boardChip }: Pick<TopRailProps, 'entry' | 'views' | 'boardName' | 'boardAfter' | 'boardChip'>) {
   useStoreTick();
   const { t } = useDeskLexicon();
   const [connecting, setConnecting] = useState(false);
@@ -380,6 +382,7 @@ function BoardTop({ entry, views, boardName, boardAfter }: Pick<TopRailProps, 'e
         <ProjectName entry={latest} />
         <Sep glyph={own ? '▸' : undefined} />
         <span className="reorg-top-name reorg-top-board" data-top-name="board" data-editable="true">{boardName}</span>
+        {boardChip}
         <Sep glyph={own ? '//' : undefined} />
         <span className="reorg-top-place" data-top-place>{place}</span>
         {boardAfter}

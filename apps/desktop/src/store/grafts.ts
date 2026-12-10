@@ -3,7 +3,7 @@ import type { Box, JournalEntry } from '../types';
 import { PAGE_SETTINGS_FALLBACK } from '../types';
 import {
   addPageLink, getDrawer, getJournalEntries, getJournalEntry, getJournalEntryIncludingDeleted, getLinkPeersOfCard, getPageLinksOf,
-  getPageLinksTo, getPairedPageId, getPlanBoardId, getSystemKind, livePinFor, saveJournalEntry,
+  getPageLinksTo, getFirstPlanPageId, getPlanBoardId, getSystemKind, livePinFor, saveJournalEntry,
 } from './persistence';
 import { liveBoxes } from './boxTombstones';
 import { withoutFontMarks } from './markRuns';   // titles and search read the words, never a style span's marks [grafts §2]
@@ -199,7 +199,8 @@ export function graftsOf(subject: GraftSubject, boxes?: readonly Box[]): Grafts 
 
 /** A board's paired page (the plan relation, not a graft): shown at the top of the board's Grafts, a plain row with no X. */
 export function pairedPageRow(boardId: string): GraftRow | null {
-  const pid = getPairedPageId(boardId);
+  // the first Plan's pointer alone: another Plan is joined by a link, which the Grafts already list
+  const pid = getFirstPlanPageId(boardId);
   const e = pid ? getJournalEntry(pid) : null;
   if (!e || isShell(e)) return null;
   const place = placeLabelOf(e.id);

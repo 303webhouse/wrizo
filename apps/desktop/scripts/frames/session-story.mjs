@@ -69,6 +69,16 @@ export default {
   'story-box': async (app, ctx) => { await session(app, ctx); await click(app, '[data-story-open]', 900); },
   'story-chapter': async (app, ctx) => { await chapter(app, ctx); },
   'story-beside': async (app, ctx) => { await chapter(app, ctx); await click(app, '[data-back-plan] [data-story-from]', 1800); },
+  // the preset's "?" open in the Page's Presets list (Dec 9, the later tip)
+  'story-note': async (app, ctx) => {
+    await session(app, ctx);
+    await click(app, '.wz-sliver-grip', 800);
+    await click(app, '#wz-sliver-tab-parts', 700);
+    await click(app, '.wz-sliver [data-reorg-parts] [data-doc-kind]', 700);
+    await click(app, '[data-doc-menu] [data-doc-menu-item=presets]', 900);
+    await app.evalJs("document.querySelector('[data-preset-note=session-notes]')?.scrollIntoView({ block: 'center' }); null"); await sleep(500);
+    await click(app, '[data-preset-note=session-notes] .wz-drawer-note-btn', 900);
+  },
   'story-menu': async (app, ctx) => {
     const id = await session(app, ctx);
     await click(app, '.wz-sliver-grip', 800);

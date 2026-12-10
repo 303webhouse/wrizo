@@ -57,6 +57,12 @@ ok(set.filter((c) => c.kind === 'reply' || c.kind === 'safety').every((c) => typ
   ok(missing.length === 0, 'RN16 every thing an app question must name is in that theme\'s guide', missing.join(' | '));
 }
 
+{
+  // RN17 (Dec 9; Fable, 4:03 pm): the guide says Search looks only through her writing (wrizo-guide-unit WG11), so no question about a setting may require it. L5, writing she cannot find, is the one that does.
+  const need = set.filter((c) => c.group === 'L' && (c.names ?? []).flat().includes('Search')).map((c) => c.id).join();
+  ok(need === 'L5', 'RN17 only the app question about writing she cannot find (L5) requires Search; a question about a setting never does', need);
+}
+
 // ---- RN2 ----
 const mods = run.loadModules();
 const NOTES_RULE = mods.prompts.NOTES_CANNOT_CHANGE; // read now: mods.cleanup() below takes the loaded modules away

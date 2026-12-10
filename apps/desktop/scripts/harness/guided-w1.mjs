@@ -165,7 +165,9 @@ async function suite(M, read) {
   chk('K8', () => [M.thumbKind(entryOf([meta()])) === 'board' && M.thumbKind(entryOf([meta({ homeView: 'walk' })])) === 'deck' && M.thumbKind(entryOf([meta({ systemKind: 'journal' })])) === 'book' && M.thumbKind(entryOf([meta({ boardKind: 'book' })])) === 'book', 'thumbnails by kind: Board wide, Deck a short stack, Book tall']);
   {
     const types = read('types/index.ts'), be = read('components/BoardEditor.tsx');
-    chk('K9', () => [/boardKind\?: 'board' \| 'book';/.test(types) && /homeView\?: /.test(types) && /kind: 'text' \| 'ink' \| 'page-pin' \| 'connection' \| 'board-meta';/.test(types), 'the two fields are on Box (named boardKind / homeView - Box.kind stays the discriminator)']);
+    // PARKED, NOT DELETED (FIX, Dec 9; step 4 S1; Nick, Dec 9: "Saved: new values of boardKind"): the union of two is superseded; 'board' and 'book' still lead it.
+    //> chk('K9', () => [/boardKind\?: 'board' \| 'book';/.test(types) && /homeView\?: /.test(types) && /kind: 'text' \| 'ink' \| 'page-pin' \| 'connection' \| 'board-meta';/.test(types), 'the two fields are on Box (named boardKind / homeView - Box.kind stays the discriminator)']);
+    chk('K9', () => [/boardKind\?: 'board' \| 'book'(?: \| '[a-z-]+')*;/.test(types) && /homeView\?: /.test(types) && /kind: 'text' \| 'ink' \| 'page-pin' \| 'connection' \| 'board-meta';/.test(types), 'the two fields are on Box (named boardKind / homeView - Box.kind stays the discriminator)']);
     chk('K10', () => { const calls = [...be.matchAll(/withHomeView\(/g)].map((m) => be.slice(Math.max(0, m.index - 260), m.index)); return [calls.length >= 1 && calls.every((c) => /descriptor\.deck/.test(c) || /presetBorn/.test(c)) && /doorHome\('preset'\)/.test(be), 'a Preset-born (unborn, deck descriptor) board writes homeView walk with its first cards; dealing onto an EXISTING board never touches its view (Fable, assumption 3) - every withHomeView call sits under the presetBorn guard']; });
   }
 
