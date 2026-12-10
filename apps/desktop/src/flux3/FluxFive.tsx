@@ -299,7 +299,7 @@ export function FluxFive({ mode, width, height, authed = null, ready = false, on
     const f = Math.floor(at / 50) + t0, amp = (k < 0.2 ? 1 : 1 - (k - 0.2) / 0.8) * weight;   // hits, then lets go
     const split = (2 + hash(f + 3) * 3) * amp;
     stage.style.transform = `translateX(${((hash(f) - 0.5) * 10 * amp).toFixed(1)}px) skewX(${((hash(f + 9) - 0.5) * 1.2 * amp).toFixed(2)}deg)`;
-    stage.style.filter = `drop-shadow(${split.toFixed(1)}px 0 rgba(255,40,96,${faint ? 0.18 : 0.35})) drop-shadow(${(-split).toFixed(1)}px 0 rgba(0,194,255,${faint ? 0.2 : 0.4})) contrast(${(1 + 0.1 * amp).toFixed(3)})`;
+    stage.style.filter = `drop-shadow(${split.toFixed(1)}px 0 rgba(255,40,96,${faint ? 0.18 : 0.35})) drop-shadow(${(-split).toFixed(1)}px 0 rgba(var(--flux-glow-rgb),${faint ? 0.2 : 0.4})) contrast(${(1 + 0.1 * amp).toFixed(3)})`;
     lines.style.display = 'block';
     lines.style.opacity = faint ? '0.14' : '0.6';
     Array.from(lines.children as HTMLCollectionOf<HTMLElement>).forEach((b, i) => {
@@ -308,7 +308,7 @@ export function FluxFive({ mode, width, height, authed = null, ready = false, on
       b.style.height = `${(0.15 + hash(f + i * 5) * 0.9 * amp).toFixed(2)}%`;
       b.style.transform = `translateX(${((hash(f * 3 + i) - 0.5) * 40 * amp).toFixed(0)}px)`;
       b.style.backdropFilter = i % 2 === 0 ? 'hue-rotate(90deg) saturate(2) brightness(1.3)' : 'brightness(1.4)';
-      b.style.background = i % 3 === 0 ? 'rgba(0,194,255,.3)' : i % 3 === 1 ? 'rgba(183,255,60,.2)' : 'rgba(143,180,172,.22)';
+      b.style.background = i % 3 === 0 ? 'rgba(var(--flux-glow-rgb),.3)' : i % 3 === 1 ? 'rgba(183,255,60,.2)' : 'rgba(143,180,172,.22)';
     });
   };
   const paintRef = useRef(paint);
