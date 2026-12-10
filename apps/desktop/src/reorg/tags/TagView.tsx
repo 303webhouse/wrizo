@@ -262,7 +262,6 @@ function Editor({ at, onClose }: { at: CardAt; onClose: () => void }) {
       initialText={box.text ?? ''}
       talk={box.talk}
       whole={!box.deckStep}
-      prompt={box.prompt}
       fontFace={box.fontFace}
       fontSize={box.fontSize}
       onCommit={(text) => { pending.current = text; window.clearTimeout(timer.current); timer.current = window.setTimeout(save, 800); }}

@@ -121,12 +121,12 @@ export function placeOnPage(cards: readonly CardAt[], pageId: string): Done {
   for (const at of cards) {
     const board = getJournalEntry(at.boardId);
     if (!board) continue;
-    const boxes = liveBoxes(board.boxes);
-    const made = graftTo({ entryId: at.boardId, boxId: at.boxId }, { entryId: pageId }, boxes);
+    const live = liveBoxes(board.boxes);
+    const made = graftTo({ entryId: at.boardId, boxId: at.boxId }, { entryId: pageId }, live);
     if (!made) continue;
     if (made.made === 'connection') {
-      const z = boxes.reduce((m, b) => Math.max(m, b.z), 0) + 1;
-      saveBoardBoxes(at.boardId, [...boxes, { id: generateId(), kind: 'connection', x: 0, y: 0, w: 0, h: 0, z, connA: made.a, connB: made.b }]);
+      const z = live.reduce((m, b) => Math.max(m, b.z), 0) + 1;
+      saveBoardBoxes(at.boardId, [...live, { id: generateId(), kind: 'connection', x: 0, y: 0, w: 0, h: 0, z, connA: made.a, connB: made.b }]);
     }
     n += 1;
   }

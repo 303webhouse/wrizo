@@ -83,13 +83,6 @@ export const FLUX_REORG_WORDS = {
   reorgSearchLineAll: 'Every drive, the log and orphans',
   reorgSearchPart: 'Track {n}',
   reorgSearchBoardHead: 'Circuit · {name}',
-  // one tag's Cards as a view (TUTOR-B, T4)
-  reorgViewCount: '{n} Cards from {m} circuits',
-  reorgViewCountOneBoard: '{n} Cards from 1 circuit',
-  reorgViewCountOne: '1 Card from 1 circuit',
-  reorgViewGroupBy: 'Group by circuit',
-  reorgViewPlace: 'Place on a doc',
-  reorgViewNoPlan: 'No plan yet. A doc gets one from its Plan tab.',
   reorgDefaults: 'Doc defaults · every doc',
   reorgTypewriter: 'Wire In',
   reorgProgressBars: 'Show the meter',   // the Wrizors' rail pass 1, NIT 4: it no longer reads as a twin of "Use the skin's meter"
