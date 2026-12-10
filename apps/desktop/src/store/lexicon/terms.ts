@@ -722,6 +722,7 @@ export type DeskTermId =
   | 'boardModeOpen' | 'boardModeStoryboard' | 'boardModeOutline'
   // W1 (the Walk, board kinds and "Show as"): the three new views' words (a Board's Walk; a Book's Flip and Thumbnails), the Show-as label, the Walk's own chrome, and the Deck's progress fact.
   | 'boardModeWalk' | 'boardModeFlip' | 'boardModeThumbs' | 'showAsLabel'
+  | 'boardModeTable' | 'cardTableName' | 'cardTableAdd' | 'cardTableChip' | 'cardTableCount' | 'cardTableCountOne' | 'cardTableSorted' | 'cardTableNone'
   | 'walkNotes' | 'walkPrev' | 'walkNext' | 'walkRail' | 'walkResize' | 'walkOpen' | 'flipEmpty' | 'deckFact'
   // PAGE BREAKS (the Wrizors' spec draft 3, section 3): the page the caret is on, out of the Doc's pages, one reading in every theme
   | 'pageOfPages'

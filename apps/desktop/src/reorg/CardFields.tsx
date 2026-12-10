@@ -23,7 +23,7 @@ const now = () => new Date().toISOString();
 const wall = (e: ClipboardEvent | DragEvent) => { if (!shadowAllows(extractIncomingText(e.nativeEvent))) { e.preventDefault(); notePasteBlocked(); } };
 
 /** What a link shows, read from its target now, so a rename follows. A target in the Trash is grey; one gone for good is a dash. */
-function linkTarget(boxes: Box[], value: { e: string; b?: string }, here: string): { name: string; gone: boolean } {
+export function linkTarget(boxes: Box[], value: { e: string; b?: string }, here: string): { name: string; gone: boolean } {
   const entry = getJournalEntryIncludingDeleted(value.e);
   if (!value.b) return entry ? { name: boardName(entry.text, '—'), gone: !!entry.deletedAt } : { name: '—', gone: true };
   const card = (value.e === here ? boxes : liveBoxes(entry?.boxes)).find((x) => x.id === value.b);

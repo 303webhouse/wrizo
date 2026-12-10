@@ -19,7 +19,7 @@ import type { BoardView } from './boardKind';
 
 export type BoardMode = BoardView;
 
-const MODES: BoardMode[] = ['open', 'storyboard', 'outline', 'walk', 'flip', 'thumbnails'];
+const MODES: BoardMode[] = ['open', 'storyboard', 'outline', 'walk', 'flip', 'thumbnails', 'table'];
 const KEY = 'wrizo-board-mode';
 const BEFORE_WALK_KEY = 'wrizo-board-before-walk';
 
