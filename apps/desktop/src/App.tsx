@@ -54,7 +54,7 @@ import { startFiles, waitingFilesAfterSending, dropWaitingFiles } from './store/
 import { forgetThemeUnlock } from './store/themeUnlock';
 import { useDeskFrameMounted } from './store/deskFrameActive';
 import { useFirstRunGateActive } from './store/firstRunGateActive';
-import { onLogoutRequested } from './store/logoutRequest';
+import { onLogoutRequested, type LogoutAsk } from './store/logoutRequest';
 import { presetsWouldBeLost } from './reorg/prefsSaved';
 import { showLogoutBlock, clearLogoutBlock, attemptSignOut, getSigningOut, setSigningOut, endServerSession, bootDecision } from './store/logoutGuard';
 import { useSigningOut } from './store/useSigningOut';
@@ -352,7 +352,7 @@ export function App() {
   // THE TIME LIMIT — "Signing out…" shows at once and a second click is ignored while one is under way. The final
   // push is capped (LOGOUT_PUSH_CAP_MS, ~8 s): finished, failed or stalled, the decision is the unsaved count, so a
   // stalled push ends at the sheet and never signs out silently past unsaved work.
-  const handleLogout = async (force: boolean = false) => {
+  const handleLogout = async (force: LogoutAsk = false) => {
     if (getSigningOut()) return;
     setSigningOut(true);
     try {
@@ -377,7 +377,7 @@ export function App() {
         // every word is saved but a file is not: the same refusal
         if (waiting > 0) { showLogoutBlock({ count: waiting, rejectedTitles: [], presets: presetsWouldBeLost() }); return; }
         // presets the account has no room for are only here, and the sign-out takes this device's copy: she is told and asked first (TRUST; Fable, Dec 9, 4:53 pm)
-        if (presetsWouldBeLost()) { showLogoutBlock({ count: 0, rejectedTitles: [], presets: true }); return; }
+        if (force !== 'presetsAnswered' && presetsWouldBeLost()) { showLogoutBlock({ count: 0, rejectedTitles: [], presets: true }); return; }
       }
       clearLogoutBlock();
       // Capped (~5 s): a hung server logout must not leave "Signing out…" up. On a timeout the sign-out finishes on
