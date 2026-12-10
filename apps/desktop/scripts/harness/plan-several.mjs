@@ -155,6 +155,9 @@ await withHarness(async (app) => {
   await press('[data-plan-presets]', 500);
   const preset = await app.evalJs("document.querySelector('[data-plan-preset]')?.getAttribute('data-plan-preset') ?? null");
   if (preset) await press(`[data-plan-preset="${preset}"]`, 900);
+  // S3 (Fable, Dec 9): this Plan has a row of hers, so the preset now asks first (plan-meets.mjs). She answers "Add to This Plan"; what S6 holds is unchanged
+  await press('[data-meet="add"]', 200);
+  await press('[data-meet-go]', 900);
   const afterPreset = await app.evalJs(ROWTEXT(second));
   await press('[data-plan-presets]', 500);
   await press('[data-plan-from-sections]', 700);

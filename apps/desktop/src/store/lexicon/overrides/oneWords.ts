@@ -449,6 +449,7 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   planSecLeftOne: 'YOUR 1 SECTION',
   planSecNote: 'Each row opens its Section. Rows with words are ticked already. Add the rows still to come after.',
   planSecFoot: 'For writing first and planning after. Sections are not changed.',
+  planMeetFoot: 'Nothing in your Page or its Sections changes, whichever you pick.',
   planNoSection: 'no Section',
   planFootCount: '{n} of {total} rows have Sections',
   planFootCountOne: '{n} of 1 row has a Section',

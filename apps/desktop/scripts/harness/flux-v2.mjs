@@ -105,6 +105,8 @@ const WORDS = {
   boardThreadGrab: 'Drag to connect', linksRemoveTitle: 'Remove input?', pageFacePinnedTo: 'Also connected to', beginConnectPage: 'Connect Docs', cascadePlanBoardsConnected: 'Circuits connected',
   helpGrafts: 'Inputs join docs, nodes and circuits.', beginNewPageCard: 'New Doc', cascadePageNewPage: 'New Doc', cascadeJournalNewPage: 'New Doc', ctxDeleteBoard: 'Delete circuit',
   drawerPlaceTrash: 'Trash', cascadeJournalOpen: 'Open the Log',
+  // Flux's splash v6.4 (Fable, Dec 9, 4:24 pm): its two doors and its schematic's boxes
+  splashFluxLaunch: 'Launch', splashFluxReload: 'Reload', splashFluxSource: 'Source', splashFluxCodes: 'Codes', splashFluxDoc: 'Doc', splashFluxInput: 'Input', splashFluxShip: 'Ship',
   // Nick's Oct 12 Flux word pass (flux-words, folded in on Fable's correction; Oct 21 wins where they clash)
   modeFreeWrite: 'Wire In', modeDraft: 'Text', modePublish: 'Uplink', modeRevise: 'Patch', modeWorkshop: 'Relay', railTypeface: 'Typeface', railFormat: 'Markup', railActions: 'Commands', actionTags: 'Flags', actionCopy: 'Clone doc text',
   actionHeaderFooter: 'Frame', railTemplates: 'Presets', templateOutline: 'Spine', templateBibliography: 'Sources', templateTitlePage: 'Cover', kindNormal: 'Plain', kindScreenplay: 'Script', kindResearch: 'Intel',

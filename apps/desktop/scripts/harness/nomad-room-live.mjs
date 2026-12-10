@@ -4,6 +4,7 @@
 //   R2  the room and the sky are there, with the horizon, the ember, and the calm behind her words;
 //   R3  the app's orange goal glow is not drawn in Nomad;
 //   R4, R5  in the day room the crystals have no animation while she writes, or under reduced motion.
+//   R6-R8  (Dec 9) the land's depth: dune lines on the day's sand, the galaxy across the night sky; still, and taking no press.
 // Run: node scripts/harness/nomad-room-live.mjs   (from apps/desktop, dist-web built; a box turn on the box, or the harness job on Actions)
 import { withHarness } from '../runtime-verify.mjs';
 
@@ -53,9 +54,27 @@ await withHarness(async (app) => {
   const still = await glints();
   await app.emulateMedia([]);
   ok('R5 day room: reduced motion stops the glint', still.length > 0 && still.every((n) => n === 'none'), JSON.stringify({ still: [...new Set(still)] }));
+  // R6-R8 (Dec 9): the land's depth, read off the screen
+  const land = () => app.evalJs(`(() => {
+    const read = (sel) => { const e = document.querySelector('#nomad-room ' + sel); if (!e || getComputedStyle(e).display === 'none') return null; const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)]; };
+    const all = [...document.querySelectorAll('#nomad-room svg.nomad-land, #nomad-room svg.nomad-land *')];
+    const top = document.elementFromPoint(innerWidth - 40, Math.round(innerHeight * 0.8));
+    return { room: document.documentElement.getAttribute('data-nomad-room'), w: innerWidth, h: innerHeight, dunes: read('.nomad-dunes'), galaxy: read('.nomad-galaxy'), still: all.length > 0 && all.every((e) => getComputedStyle(e).animationName === 'none'), pressed: !!top && !!top.closest('#nomad-room') };
+  })()`);
+  const day = await land();
+  ok('R6 day room: the dune lines lie across the sand, under the high horizon, and no galaxy is drawn', day.room === 'light' && !!day.dunes && day.dunes[0] <= 20 && day.dunes[2] >= day.w - 20 && day.dunes[1] >= day.h * 0.38 - 4 && day.galaxy === null, JSON.stringify(day));
+  await app.evalJs("document.documentElement.setAttribute('data-room', 'dark')");
+  await app.waitFor("document.documentElement.getAttribute('data-nomad-room') === 'dark'", { label: 'the night room', timeout: 8000 }).catch(() => {});
+  const night = await land();
+  ok('R7 night room: the galaxy crosses the sky from side to side, and no dune is drawn', night.room === 'dark' && !!night.galaxy && night.galaxy[0] <= 20 && night.galaxy[2] >= night.w - 20 && night.dunes === null, JSON.stringify(night));
+  await app.evalJs("document.documentElement.setAttribute('data-distraction-free', 'true')");
+  const quiet = await land();
+  await app.evalJs("document.documentElement.removeAttribute('data-distraction-free')");
+  ok('R8 the land is still and takes no press; Distraction Free keeps it, as it keeps the horizon', night.still && !night.pressed && !day.pressed && !!quiet.galaxy && quiet.still, JSON.stringify({ still: night.still, pressed: [day.pressed, night.pressed], quiet: quiet.galaxy }));
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.detail ? `  [${c.detail}]` : ''}`);
 const passed = checks.filter((c) => c.pass).length;
-console.log(passed === checks.length && checks.length === 5 ? 'NOMAD-ROOM-LIVE VERIFY: PASS (5 checks)' : `NOMAD-ROOM-LIVE VERIFY: FAIL (${checks.length - passed} of ${checks.length})`);
-process.exit(passed === checks.length && checks.length === 5 ? 0 : 1);
+// PARKED (Dec 9, R6-R8 join), verbatim: console.log(passed === checks.length && checks.length === 5 ? 'NOMAD-ROOM-LIVE VERIFY: PASS (5 checks)' : `NOMAD-ROOM-LIVE VERIFY: FAIL (${checks.length - passed} of ${checks.length})`);
+console.log(passed === checks.length && checks.length === 8 ? 'NOMAD-ROOM-LIVE VERIFY: PASS (8 checks)' : `NOMAD-ROOM-LIVE VERIFY: FAIL (${checks.length - passed} of ${checks.length})`);
+process.exit(passed === checks.length && checks.length === 8 ? 0 : 1);
