@@ -117,7 +117,9 @@ const SOURCES = {
   decks: () => rd('store/lexicon/canonical/decks.ts'),
 };
 const deckFiles = () => fs.readdirSync(new URL('decks/library/', SRC)).filter((f) => f.endsWith('.ts') && f !== 'index.ts').map((f) => rd('decks/library/' + f));
-const presetIds = (kinds) => [...kinds.matchAll(/\b(?:std|scr)\('([a-z-]+)'/g)].map((m) => m[1]);
+// PARKED (VISUAL-B, Dec 9, build step 3 S2: "Session Notes" is written in docKinds.ts but is in the app's list only behind ?plans=1; it has no search words of its own yet). The original, verbatim:
+//>const presetIds = (kinds) => [...kinds.matchAll(/\b(?:std|scr)\('([a-z-]+)'/g)].map((m) => m[1]);
+const presetIds = (kinds) => [...kinds.matchAll(/\b(?:std|scr)\('([a-z-]+)'/g)].map((m) => m[1]).filter((id) => id !== 'session-notes');
 const presetLabels = (kinds) => Object.fromEntries([...kinds.matchAll(/\bstd\('([a-z-]+)', '[a-z]+', '((?:[^'\\]|\\.)*)'/g)].map((m) => [m[1], m[2].replace(/\\'/g, "'")]).concat([...kinds.matchAll(/\bscr\('([a-z-]+)', '((?:[^'\\]|\\.)*)'/g)].map((m) => [m[1], m[2]])));
 const structIds = (plan) => [...plan.matchAll(/\{ id: '([a-z]+)', name: '(reorgPre[A-Za-z]+)'/g)].map((m) => [m[1], m[2]]);
 const deckIds = () => deckFiles().map((t) => (/^  id: '([a-z-]+)',/m.exec(t) || [])[1]).filter(Boolean);

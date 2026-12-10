@@ -1,6 +1,6 @@
 import type { PageSettings } from '../types';
 import { PAGE_SETTINGS_FALLBACK } from '../types';
-import { getJournalEntry, getProject, saveJournalEntry } from '../store/persistence';
+import { getJournalEntry, getProject, saveJournalEntry, saveProject } from '../store/persistence';
 import { getUserPageDefaults } from '../store/pageDefaults';
 import { createEmptyScriptDoc } from '../store/scriptDoc';
 import { serializeScriptDoc } from '../store/scriptText';
@@ -129,5 +129,8 @@ function applyPresetOf(entryId: string, preset: Preset): PresetResult {
     made.push(id);
     prev = id;
   }
+  // Session Notes: the one preset that says what the Doc IS, so the action at its Sections' head can know it (a new value of the Doc's kind; Nick, Dec 9)
+  const set = preset.docKind ? getProject(doc.docId) : null;
+  if (set && preset.docKind) saveProject({ ...set, kind: preset.docKind });
   return { ok: true, made, reused: plan.reuse };
 }

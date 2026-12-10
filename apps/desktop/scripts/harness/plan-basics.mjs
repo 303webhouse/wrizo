@@ -199,6 +199,13 @@ await withHarness(async (app) => {
   const footEntry = await press(app, '[data-plan-from-sections="presets"]');
   const dlg2 = await app.evalJs(txt('[data-plan-sections-right] .wz-pfs-colhead'));
   ok('S3a: the dialog also opens from the foot of the Presets list, and on a Plan that has rows it still offers one row for each of the four Sections', footEntry.pressed && dlg2 === 'THE NEW PLAN · 4 ROWS', J({ footEntry, dlg2 }));
+  // K1 (Fable, Dec 9, 4:03 pm; PRESETS-B's finding): a key pressed inside the dialog does not travel on to the side panel behind it and close it
+  const drawerUp = "document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'";
+  const k0 = await app.evalJs(drawerUp);
+  await app.key('Tab'); await sleep(500);
+  const k1 = await app.evalJs(drawerUp);
+  const kUp = await app.evalJs("!!document.querySelector('[data-plan-sections]')");
+  ok('K1: Tab inside the dialog leaves the side panel behind it open (open before, still open, the dialog still up)', k0 === true && k1 === true && kUp === true, J({ k0, k1, kUp }));
   await press(app, '[data-plan-sections-make]');
   await sleep(500);
   const board1 = await planOf(app, p1);
