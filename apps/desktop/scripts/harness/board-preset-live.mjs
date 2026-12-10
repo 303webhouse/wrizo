@@ -29,8 +29,8 @@ const BOXES = [
 ];
 const WORDS = ['bodyword', 'valueword', 'Senaword', 'Corrowword'];
 
-const ALL = "(() => { if (window.wrizoFlushNow) window.wrizoFlushNow(); return JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]'); })()";
-const ENTRY = (id) => `(() => (${ALL}).find((x) => x.id === ${J(id)}) || null)()`;
+function allJs() { return "(() => { if (window.wrizoFlushNow) window.wrizoFlushNow(); return JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]'); })()"; }
+const ENTRY = (id) => `(() => (${allJs()}).find((x) => x.id === ${J(id)}) || null)()`;
 // the preset facts as the device keeps them for the account
 const FACT = (name) => `(() => { const raw = Object.keys(localStorage).map((k) => localStorage.getItem(k)).map((v) => { try { return JSON.parse(v); } catch { return null; } }).find((v) => v && typeof v === 'object' && v.${name}); return raw ? raw.${name} : null; })()`;
 const held = async (app) => Object.entries((await app.evalJs(FACT('boardPresets'))) || {}).filter(([k]) => k !== 'at' && k !== 'fieldAt');
@@ -78,7 +78,7 @@ const openMine = async (app) => { await open(app, 'bl-loose'); await openDocs(ap
 const BOX = `(() => { const d = document.querySelector('[data-my-presets]'); if (!d) return null; const t = (e) => (e ? e.textContent.trim() : null);
   return { cards: [...d.querySelectorAll('[data-mine-card]')].map((c) => [t(c.querySelector('.wz-mine-name')), t(c.querySelector('[data-mine-kind]')), c.hasAttribute('data-mine-board'), c.getAttribute('data-mine-card')]),
     use: t(d.querySelector('[data-mine-use]')), sum: t(d.querySelector('[data-mine-sum]')), acts: [...d.querySelectorAll('.wz-mine-act')].map((a) => a.getAttribute('aria-label')), neu: !!d.querySelector('[data-mine-new]') }; })()`;
-const boardsNow = async (app) => (await app.evalJs(ALL)).filter((e) => e.pageType === 'board' && !e.deletedAt);
+const boardsNow = async (app) => (await app.evalJs(allJs())).filter((e) => e.pageType === 'board' && !e.deletedAt);
 
 await withHarness(async (app) => {
   await app.emulateDpr(1, 1366, 768);
