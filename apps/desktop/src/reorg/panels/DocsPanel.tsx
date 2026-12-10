@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CascadeContext } from '../../components/cascade/shared';
 import type { JournalEntry } from '../../types';
 import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
@@ -20,6 +20,10 @@ import { unbornHref, type UnbornDescriptor } from '../../store/unbornPage';
 import { wordCount } from '../../store/wordCount';
 import { openInText } from '../pageStage';
 import { NewDoors } from '../doors/NewDoors';
+import { PLANS_GATE } from '../../store/plansGate';
+import { PresetPicker, type PickerDoor } from '../backMenu/PresetPicker';
+import { makePageFromPreset } from '../backMenu/myPresetMake';
+import { useMyPresets, type MyPreset } from '../backMenu/myPresets';
 import type { SearchKind } from '../searchWords';
 import { RowPin } from './RowPin';
 import { RowMenu } from './RowMenu';
@@ -81,7 +85,14 @@ export function DocsPanel({ subject, navigate, travelFromCascade, closeCascade }
   const nameOf = useProjectName();
   const here = useWhereSheIs(subject.entry);
   const [sort, setSort] = useState<RecentSort>('changed');
-  const flux = useTheme() === 'flux';
+  const theme = useTheme();
+  const flux = theme === 'flux';
+  // MY PRESETS (step 2 P2): under ?plans=1 in Machina only
+  const minePossible = PLANS_GATE && theme === 'machina';
+  const mineList = useMyPresets();
+  const [mineOpen, setMineOpen] = useState(false);
+  const [doorAsk, setDoorAsk] = useState<PickerDoor | null>(null);
+  useEffect(() => { if (doorAsk) setDoorAsk(null); }, [doorAsk]);   // NewDoors' own effect has taken it by now
   const recent = sortRecent<{ e: JournalEntry; title: string; words: number; ids?: string[] }>(flux ? recentByDoc(t) : recentDocs().map((e) => ({ e, title: titleOf(e, t), words: wordCount(e.text) })), sort);
   // the box is five rows tall: measured from the rows themselves (a row is two lines, set by the theme's type), again whenever the box
   // changes size (the pop-out opens from no width at all) and when a sort brings other rows to the top; a short list is never held to it
@@ -140,6 +151,22 @@ export function DocsPanel({ subject, navigate, travelFromCascade, closeCascade }
     if (kind === 'deck') { go({ kind: 'board', deck: id }); return; }
     startFromGuide({ preset: kind === 'preset' ? id : null, structure: kind === 'structure' ? id : null, style: null }, false, true);
   };
+  // her own preset makes a Page where any new Page would be born, and she lands on its first Section; leaving a page that exists, one tap returns her
+  const makeFromMine = (preset: MyPreset) => {
+    setMineOpen(false);
+    const b = base();
+    if (!b) return;
+    const id = makePageFromPreset(preset, b);
+    const made = id ? getJournalEntry(id) : undefined;
+    if (!made) return;
+    if (made.pageType !== 'script') openInText(made.id);
+    const from = getJournalEntry(subject.entry.id);
+    navigate(routeForEntry(made), from?.text.trim() ? { state: { fromBoardId: from.id, fromBoardTitle: firstLine(from.text).slice(0, 60) } } : undefined);
+  };
+  const mineDoor = (door: PickerDoor) => {
+    setMineOpen(false);
+    setDoorAsk(door);
+  };
   return (
     <div className="wz-cascade-panel-body wz-reorg-docs">
       {toContinue.length > 0 && (
@@ -159,7 +186,8 @@ export function DocsPanel({ subject, navigate, travelFromCascade, closeCascade }
           </ul>
         </section>
       )}
-      <NewDoors onBlank={() => go({})} onGuide={() => setGuideOpen(true)} onMake={makeFromDoor} />
+      <NewDoors onBlank={() => go({})} onGuide={() => setGuideOpen(true)} onMake={makeFromDoor} ask={doorAsk} mine={minePossible ? { count: mineList.length, open: () => setMineOpen(true) } : undefined} />
+      {minePossible && mineOpen && <PresetPicker title="myPresetNewPage" action="myPresetMakePage" onClose={() => setMineOpen(false)} onUse={makeFromMine} onDoor={mineDoor} />}
       {guideOpen && <GuidePanel onStart={(p) => startFromGuide(p)} onStartGuided={(p) => startFromGuide(p, true)} onClose={() => setGuideOpen(false)} />}
       <section className="wz-reorg-group" data-reorg-group="recent" aria-label={t('reorgRecent')}>
         <div className="wz-reorg-group-head wz-reorg-recent-head">

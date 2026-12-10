@@ -78,9 +78,10 @@ function eachTaggedCard(visit: (board: JournalEntry, boxId: string, at: TagAt[])
 }
 
 /** Her tags, most used first. The shown spelling is the one on the most recently changed Board; `count` is Cards, not times written. */
-export function herTags(): HerTag[] {
+export function herTags(skip?: { boardId: string; boxId: string }): HerTag[] {
   const found = new Map<string, { tag: string; changed: string; count: number; boards: Set<string> }>();
-  eachTaggedCard((board, _boxId, at) => {
+  eachTaggedCard((board, boxId, at) => {
+    if (skip && skip.boxId === boxId && skip.boardId === board.id) return;
     const changed = board.updatedAt ?? '';
     for (const key of new Set(at.map((t) => t.key))) {
       const spelt = [...at].reverse().find((t) => t.key === key)!.tag;
@@ -91,8 +92,41 @@ export function herTags(): HerTag[] {
       if (changed >= have.changed) { have.tag = spelt; have.changed = changed; }
     }
   });
-  return [...found].map(([key, v]) => ({ key, tag: v.tag, count: v.count, boards: [...v.boards] }))
-    .sort((a, b) => b.count - a.count || a.key.localeCompare(b.key));
+  return [...found].map(([key, v]) => ({ key, tag: v.tag, count: v.count, boards: [...v.boards] })).sort(mostUsed);
+}
+const mostUsed = (a: HerTag, b: HerTag): number => b.count - a.count || a.key.localeCompare(b.key);
+
+// ---- T2: what the "#" list in a Card's editor reads (components/board/TagPicker.tsx) ----
+
+/** The tag being typed: "#" and what follows it, ending at the caret. Read by asking what the words would be with one more letter there, so the bare "#" and both stored forms answer alike. */
+export function typingTag(words: string, caret: number): (TagAt & { query: string }) | null {
+  const found = tagsIn(words.slice(0, caret) + 'a' + words.slice(caret)).find((t) => t.to === caret + 1);
+  if (!found) return null;
+  const parts = found.parts.map(([a, b]) => [a, b] as [number, number]);
+  const last = parts[parts.length - 1];
+  last[1] -= 1;
+  if (last[1] <= last[0]) parts.pop();
+  const tag = found.tag.slice(0, -1);
+  return { key: tagKey(tag), tag, query: tag, from: parts[0][0], to: caret, parts };
+}
+
+/** Her tags as offered from inside one Card: every other Card from the cache, and this one from the words in front of her, without the tag she is typing (it starts at `typing`). */
+export function tagsFor(boardId: string, boxId: string, words: string, typing: number): HerTag[] {
+  const all = herTags({ boardId, boxId });
+  const mine = tagsIn(words).filter((t) => t.from !== typing);
+  for (const key of new Set(mine.map((t) => t.key))) {
+    const spelt = [...mine].reverse().find((t) => t.key === key)!.tag;
+    const have = all.find((t) => t.key === key);
+    if (have) { have.count += 1; have.tag = spelt; }
+    else all.push({ key, tag: spelt, count: 1, boards: [boardId] });
+  }
+  return all.sort(mostUsed);
+}
+
+/** What the list offers for what she has typed: her tags that start with it, and whether "New tag" stands (she has typed something no tag of hers is). */
+export function offerTags(all: HerTag[], query: string, most = 6): { tags: HerTag[]; fresh: boolean } {
+  const key = tagKey(query);
+  return { tags: all.filter((t) => t.key.startsWith(key)).slice(0, most), fresh: key !== '' && !all.some((t) => t.key === key) };
 }
 
 /** Every Card that says this tag, with where it sits in each. */

@@ -102,7 +102,7 @@ export const GLYPHS: Glyph[] = [
   { name: "Split", group: "New (Wrizors, Dec 1)", meaning: "Sections: one stone split into layers",
     paths: ["M6.2 6.8 C9 3.6, 16.4 3.8, 18.6 7.4 C20.8 11, 20 17, 16.6 19.2 C13 21.4, 6.4 20.6, 4.8 16.4 C3.6 13, 4 9.4, 6.2 6.8 Z","M4.6 10.6 C9.4 9.6, 14.6 11.2, 19.8 10","M4.4 15.2 C9.6 14.2, 14.4 16, 19.8 14.6"],
     dashed: [] },
-  { name: "Chart", group: "New (Wrizors, Dec 1)", meaning: "The Plan: a route scratched in the sand, to the place marked",
+  { name: "Chart", group: "New (Wrizors, Dec 1)", meaning: "Plan: a route scratched in the sand, to the place marked",
     paths: ["M5.9 18.6 a1.1 1.1 0 1 0 -2.2 0 a1.1 1.1 0 1 0 2.2 0","M4.8 18.6 L9.6 12.4 L13.4 15.4 L17.6 7.4","M10.45 12.4 a0.85 0.85 0 1 0 -1.7 0 a0.85 0.85 0 1 0 1.7 0","M14.25 15.4 a0.85 0.85 0 1 0 -1.7 0 a0.85 0.85 0 1 0 1.7 0","M16.6 3.8 L20.6 7.8 M20.6 3.8 L16.6 7.8"],
     dashed: [] },
   { name: "Spring", group: "New (Wrizors, Dec 1)", meaning: "Sources: water rising out of the ground, where things come from",
@@ -119,7 +119,7 @@ export const WORD_GLYPH: Record<string, string> = {
   // the Front menu's tabs and rows
   Text: 'Text', Ink: 'Ink', Sections: 'Split', Typeface: 'Type', Format: 'Format', 'Page kind': 'Kind', Typewriter: 'Vision', Progress: 'Progress', Timer: 'Timer',
   // the Back menu's tabs
-  'The Plan': 'Chart', Sources: 'Spring', Feedback: 'Feedback',
+  Plan: 'Chart', Sources: 'Spring', Feedback: 'Feedback',
   // kept, with no home today
   'New page': 'Begin', Tutor: 'Wind', Grafts: 'Connect', Templates: 'Shape',
 };

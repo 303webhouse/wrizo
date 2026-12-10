@@ -1,0 +1,36 @@
+/* A FILTER ON A BOARD (T5; behind ?notes=1, Machina; mockup N6-d1). Every rule is under Machina and under a mark only the switch draws (.board-filter, data-filtered-out, .board-gather), so with the switch off none of it
+   matches anything and the Board is as it was. The row stands in the room ABOVE the Board's area, so nothing on the Board moves when it opens. */
+[data-theme='machina'] .board-filter{ position:absolute; left:0; right:0; bottom:calc(100% + 8px); display:flex; align-items:center; gap:10px; height:30px; z-index:3; pointer-events:none; }
+[data-theme='machina'] .board-filter > *{ pointer-events:auto; }
+[data-theme='machina'] .board-filter-group{ display:inline-flex; align-items:center; gap:2px; }
+[data-theme='machina'] .board-filter-end{ margin-left:auto; display:inline-flex; align-items:center; gap:10px; }
+[data-theme='machina'] .board-filter-btn{ box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; padding:0; background:none; border:1px solid transparent; border-radius:0;
+  color:var(--text-mid); cursor:pointer; }
+[data-theme='machina'] .board-filter-btn:hover{ color:var(--text-hi); border-color:var(--ink-border-strong); }
+[data-theme='machina'] .board-filter-btn[aria-pressed='true']{ color:var(--text-hi); border-color:var(--text-hi); }
+[data-theme='machina'] .board-filter-btn:focus-visible{ outline:2px solid var(--text-hi); outline-offset:1px; }
+[data-theme='machina'] .board-filter-btn .wz-back-tag{ margin-right:0; }
+[data-theme='machina'] .board-filter-tagzone{ gap:6px; padding-right:10px; border-right:1px solid var(--ink-border); min-width:0; overflow-x:auto; scrollbar-width:none; }
+[data-theme='machina'] .board-filter-chip{ box-sizing:border-box; flex:none; display:inline-flex; align-items:center; gap:6px; height:26px; padding:0 6px 0 8px; background:none; border:1px solid var(--ink-border-strong); border-radius:0;
+  color:var(--text-hi); font-family:var(--font-mono, 'IBM Plex Mono', monospace); font-size:12px; cursor:pointer; }
+[data-theme='machina'] .board-filter-chip:focus-visible{ outline:2px solid var(--text-hi); outline-offset:1px; }
+/* the tag field's list: over the Board, in the document's body, so nothing moves for it */
+[data-theme='machina'] .board-filter-tags{ position:fixed; z-index:9000; box-sizing:border-box; width:220px; padding:6px; background:var(--ink-900); border:1px solid var(--ink-border-strong); box-shadow:0 8px 24px rgba(0,0,0,.35); }
+[data-theme='machina'] .board-filter-tags input{ box-sizing:border-box; width:100%; height:28px; padding:0 8px; background:none; border:1px solid var(--ink-border); border-radius:0; color:var(--text-hi);
+  font-family:var(--font-mono, 'IBM Plex Mono', monospace); font-size:12px; }
+[data-theme='machina'] .board-filter-tags input:focus-visible{ outline:2px solid var(--text-hi); outline-offset:-1px; }
+[data-theme='machina'] .board-filter-tags-list{ max-height:240px; overflow-y:auto; margin-top:4px; }
+[data-theme='machina'] .board-filter-tags-list button{ display:flex; justify-content:space-between; gap:12px; width:100%; min-height:28px; align-items:center; padding:0 8px; background:none; border:1px solid transparent; border-radius:0;
+  color:var(--text-mid); font-family:var(--font-mono, 'IBM Plex Mono', monospace); font-size:12px; text-align:left; cursor:pointer; }
+[data-theme='machina'] .board-filter-tags-list button:hover, [data-theme='machina'] .board-filter-tags-list button:focus-visible{ color:var(--text-hi); border-color:var(--ink-border-strong); outline:none; }
+[data-theme='machina'] .wz-rail-tip[data-filter-tip]{ z-index:9001; }
+[data-theme='machina'] .board-filter-count{ font-family:var(--font-mono, 'IBM Plex Mono', monospace); font-size:12px; color:var(--text-mid); }
+[data-theme='machina'] .board-box[data-filtered-out='true'], [data-theme='machina'] .board-sb-card[data-filtered-out='true']{ opacity:.28; }
+/* the Outline: a dimmed row's own words, never the rows nested under it */
+[data-theme='machina'] .board-outline-row[data-filtered-out='true'] > :not(.board-outline-children){ opacity:.28; }
+/* Only Matches: the matching Cards gathered over the Board, for looking */
+[data-theme='machina'] .board-gather{ position:absolute; inset:0; z-index:3; box-sizing:border-box; display:flex; flex-wrap:wrap; align-content:flex-start; gap:20px; padding:24px; overflow:auto;
+  background:var(--paper); border:1px solid var(--ink-border); }
+[data-theme='machina'] .board-gather .board-box{ position:relative; flex:none; }
+/* the Board under it is not drawn while its matches are gathered (a Card's own stacking can be any height, so no z-index of ours would hold); its layout does not move */
+[data-theme='machina'] .board-area:has(.board-gather) .board-canvas-wrap{ visibility:hidden; }

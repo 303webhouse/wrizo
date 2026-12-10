@@ -408,10 +408,10 @@ THE LEFT MENU beside a Page
 - Tabs: Text, Ink (drawing, where it is offered) and Sections (the parts of a long piece).
 
 THE RIGHT MENU beside a Page
-- The Plan: the Board that plans this Page.
+- Plan: the Board that plans this Page.
 - Sources: what this Page is linked to, and the material for it.
 - Feedback: where she asks this aid, called The Tutor here.
-- Only feedback she asked for about her writing is kept with the Page. Other talk is not saved unless she presses Save this talk: To the Plan or To Sources.
+- Only feedback she asked for about her writing is kept with the Page. Other talk is not saved unless she presses Save this talk: To Plan or To Sources.
 
 FINDING WRITING
 - Search, at the top of the screen: it looks in This Page, This Project or Everything.
@@ -451,10 +451,10 @@ THE LEFT MENU beside a Page
 - Tabs: Text, Ink (drawing, where it is offered) and Sections (the parts of a long piece).
 
 THE RIGHT MENU beside a Page
-- The Plan: the Board that plans this Page.
+- Plan: the Board that plans this Page.
 - Sources: what this Page is linked to, and the material for it.
 - Feedback: where she asks this aid, called The Operator here.
-- Only feedback she asked for about her writing is kept with the Page. Other talk is not saved unless she presses Save this talk: To the Plan or To Sources.
+- Only feedback she asked for about her writing is kept with the Page. Other talk is not saved unless she presses Save this talk: To Plan or To Sources.
 
 FINDING WRITING
 - Search, at the top of the screen: it looks in This Page, This Project or Everything.
@@ -494,10 +494,10 @@ THE LEFT MENU beside a Page
 - Tabs: Text, Ink (drawing, where it is offered) and Sections (the parts of a long piece).
 
 THE RIGHT MENU beside a Page
-- The Plan: the Board that plans this Page.
+- Plan: the Board that plans this Page.
 - Sources: what this Page is linked to, and the material for it.
 - Feedback: where she asks this aid, called The Consultant here.
-- Only feedback she asked for about her writing is kept with the Page. Other talk is not saved unless she presses Save this talk: To the Plan or To Sources.
+- Only feedback she asked for about her writing is kept with the Page. Other talk is not saved unless she presses Save this talk: To Plan or To Sources.
 
 FINDING WRITING
 - Search, at the top of the screen: it looks in This Page, This Project or Everything.

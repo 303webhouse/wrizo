@@ -98,7 +98,14 @@ function suite(src) {
     const text = 'a <b> & "c"\nbold word';
     const html = M.markedHtml(text, [{ start: 12, end: 16, b: true, s: true }]);
     const plain = html.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
-    return { pass: plain === text && /<strong><s>bold<\/s><\/strong>/.test(html) && !/<b>/.test(html) && /BoardTextBox[\s\S]*markedHtml\(initialText, textMarks\)/.test(src['components/board/BoardBoxes.tsx']), detail: J(html) };
+    // SUPERSEDED (TRUST; Fable, Dec 10, 12:09 am: drawn from the stored text, the Card's backslashes showed). The original, verbatim:
+    // return { pass: plain === text && /<strong><s>bold<\/s><\/strong>/.test(html) && !/<b>/.test(html) && /BoardTextBox[\s\S]*markedHtml\(initialText, textMarks\)/.test(src['components/board/BoardBoxes.tsx']), detail: J(html) };
+    // [successor] the same for markedHtml (the walk's own field); the Board's face lays the marks OVER the Card's usual drawing, hidden marks and all
+    const hidden = '<span class="md-mark md-mark-hidden">\\</span>';
+    const over = M.markedOver(`${hidden}#a &amp; <span class="md-bold">b</span>`, [{ start: 0, end: 5, i: true }, { start: 6, end: 7, b: true }]);
+    const laid = over === '<span class="md-mark md-mark-hidden"><em>\\</em></span><em>#a &amp;</em> <span class="md-bold"><strong>b</strong></span>';
+    const face = src['components/board/BoardBoxes.tsx'].replace(/^\s*\/\/.*$/gm, '');   // code only: an old line kept in a comment proves nothing
+    return { pass: plain === text && /<strong><s>bold<\/s><\/strong>/.test(html) && !/<b>/.test(html) && laid && /decorateMarkdownForCard\(initialText, null\)/.test(face) && /markedOver\(\w+, textMarks\)/.test(face) && !/markedHtml\(/.test(face), detail: J({ html, over }) };
   });
   t('STEPS', () => {
     const S = load('reorg/walk/stepModel.ts');
@@ -278,7 +285,10 @@ function suite(src) {
     return { pass: Object.values(got).every(Boolean), detail: J(got) };
   });
   t('BESIDE', () => {
-    const tag = /<BoardTextBox boxId=\{box\.id\}[\s\S]{0,300}?\/>/.exec(src['reorg/split/SplitBoard.tsx'])?.[0] ?? '';
+    // SUPERSEDED (TRUST, T6: the tag gained onTick and passed 300 characters; its marks are still passed). The original, verbatim:
+    // const tag = /<BoardTextBox boxId=\{box\.id\}[\s\S]{0,300}?\/>/.exec(src['reorg/split/SplitBoard.tsx'])?.[0] ?? '';
+    // [successor] the same tag, read to its end
+    const tag = /<BoardTextBox boxId=\{box\.id\}[\s\S]{0,600}?\/>/.exec(src['reorg/split/SplitBoard.tsx'])?.[0] ?? '';
     return { pass: tag.includes('textMarks={box.textMarks}'), detail: J(tag) };
   });
   t('CHIP', () => {

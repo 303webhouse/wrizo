@@ -17,6 +17,8 @@ import { LegalPage } from './pages/LegalPage';
 import { AlphaCard } from './components/AlphaCard';
 import { isLegalRoute } from './store/legalRoutes';
 import { DeskRail } from './components/DeskRail';
+import { TagView } from './reorg/tags/TagView';
+import { NOTES_GATE } from './store/notesGate';
 import { CreateProject } from './pages/CreateProject';
 import { LegacyProjectRedirect } from './components/LegacyProjectRedirect';
 import { Spread } from './pages/Spread';
@@ -54,7 +56,8 @@ import { startFiles, waitingFilesAfterSending, dropWaitingFiles } from './store/
 import { forgetThemeUnlock } from './store/themeUnlock';
 import { useDeskFrameMounted } from './store/deskFrameActive';
 import { useFirstRunGateActive } from './store/firstRunGateActive';
-import { onLogoutRequested } from './store/logoutRequest';
+import { onLogoutRequested, type LogoutAsk } from './store/logoutRequest';
+import { presetsWouldBeLost } from './reorg/prefsSaved';
 import { showLogoutBlock, clearLogoutBlock, attemptSignOut, getSigningOut, setSigningOut, endServerSession, bootDecision } from './store/logoutGuard';
 import { useSigningOut } from './store/useSigningOut';
 import { saveHerWords } from './store/saveHerWords';
@@ -351,7 +354,7 @@ export function App() {
   // THE TIME LIMIT — "Signing out…" shows at once and a second click is ignored while one is under way. The final
   // push is capped (LOGOUT_PUSH_CAP_MS, ~8 s): finished, failed or stalled, the decision is the unsaved count, so a
   // stalled push ends at the sheet and never signs out silently past unsaved work.
-  const handleLogout = async (force: boolean = false) => {
+  const handleLogout = async (force: LogoutAsk = false) => {
     if (getSigningOut()) return;
     setSigningOut(true);
     try {
@@ -367,13 +370,16 @@ export function App() {
           // Names the records the account refused, and only those that are still unsaved.
           const dirtyIds = new Set(Object.values(getDirtyRecords()).flat().map((r) => (r as { id: string }).id));
           showLogoutBlock({
+            presets: presetsWouldBeLost(),
             count: attempt.count + waiting,
             rejectedTitles: getRejectedRecords().filter((r) => dirtyIds.has(r.id)).map((r) => r.title),
           });
           return;
         }
         // every word is saved but a file is not: the same refusal
-        if (waiting > 0) { showLogoutBlock({ count: waiting, rejectedTitles: [] }); return; }
+        if (waiting > 0) { showLogoutBlock({ count: waiting, rejectedTitles: [], presets: presetsWouldBeLost() }); return; }
+        // presets the account has no room for are only here, and the sign-out takes this device's copy: she is told and asked first (TRUST; Fable, Dec 9, 4:53 pm)
+        if (force !== 'presetsAnswered' && presetsWouldBeLost()) { showLogoutBlock({ count: 0, rejectedTitles: [], presets: true }); return; }
       }
       clearLogoutBlock();
       // Capped (~5 s): a hung server logout must not leave "Signing out…" up. On a timeout the sign-out finishes on
@@ -514,6 +520,8 @@ export function App() {
         <Route path="/sprint" element={<LegacyProjectRedirect />} />
         <Route path="/journal" element={<JournalBoardGate />} />
         <Route path="/trash" element={<TrashBoardGate />} />
+        {/* one tag's Cards as a view (T4, ?notes=1): reached from Search's Tags tab, with its own way back */}
+        {NOTES_GATE && <Route path="/tags/:tag" element={<TagView />} />}
         <Route path="/journal/spread" element={<Spread />} />
         <Route path="/journal/:id" element={<JournalIdRedirect />} />
         {/* the unborn surface, declared BEFORE /page/:id so the literal segment wins the match; a blank-surface door lands here with its descriptor in the query string and creates no row [App §6] */}

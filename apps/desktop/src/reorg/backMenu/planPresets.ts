@@ -4,8 +4,8 @@ import type { DeskTermId } from '../../store/lexicon/terms';
 // (twelve steps grouped under three acts), Three-Act Structure. Every heading and every prompt is a LEXICON key, never a string here. A prompt is guidance in grey under its heading, never her text; the Plan hides it once a Part
 // under that heading has words (planPresetOps.ts). A preset is a starting shape, not a rule: she can rename, drop, add and re-order every row.
 export interface PresetRow { depth: 0 | 1; title: DeskTermId; prompt?: DeskTermId }
-export type PlanPresetId = 'stasis' | 'hero' | 'three' | 'circle' | 'seven' | 'freytag' | 'beats' | 'scene' | 'toulmin' | 'rogerian' | 'oration' | 'cars' | 'imrad' | 'answer' | 'inverted';
-export interface PlanPreset { id: PlanPresetId; name: DeskTermId; rows: PresetRow[] }
+export type PlanPresetId = 'stasis' | 'hero' | 'three' | 'circle' | 'seven' | 'freytag' | 'beats' | 'scene' | 'toulmin' | 'rogerian' | 'oration' | 'cars' | 'imrad' | 'answer' | 'inverted' | 'mystery';
+export interface PlanPreset { id: PlanPresetId; name: DeskTermId; rows: PresetRow[]; set?: true }
 
 export const PLAN_PRESETS: PlanPreset[] = [
   { id: 'stasis', name: 'reorgPreStasis', rows: [
@@ -148,5 +148,16 @@ export const PLAN_PRESETS: PlanPreset[] = [
     { depth: 0, title: 'reorgPreInvertedMostImportant', prompt: 'reorgPreInvertedMostImportantP' },
     { depth: 0, title: 'reorgPreInvertedNext', prompt: 'reorgPreInvertedNextP' },
     { depth: 0, title: 'reorgPreInvertedBackground', prompt: 'reorgPreInvertedBackgroundP' },
+  ] },
+];
+
+// THE GENRE SETS (step 4 S4; mockup B7): a set is added into a Plan as ordinary rows, and the Plan wears one tag for it. Kept apart from PLAN_PRESETS: a set is not a structure, so the Guide, the front door and
+// Compare Structures never offer it. One PLACEHOLDER set until PRESETS writes the real ones (Fable, Dec 9, 9:36 pm).
+export const GENRE_SETS: PlanPreset[] = [
+  { id: 'mystery', name: 'planSetMystery', set: true, rows: [
+    { depth: 0, title: 'planSetMysteryCrime', prompt: 'planSetMysteryCrimeP' },
+    { depth: 0, title: 'planSetMysteryFlaw', prompt: 'planSetMysteryFlawP' },
+    { depth: 0, title: 'planSetMysteryClue' },
+    { depth: 0, title: 'planSetMysteryFalse', prompt: 'planSetMysteryFalseP' },
   ] },
 ];

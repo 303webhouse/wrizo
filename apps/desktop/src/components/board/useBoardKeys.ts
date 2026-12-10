@@ -1,7 +1,8 @@
 import { useEffect, type MutableRefObject, type Dispatch, type SetStateAction } from 'react';
 
-export function useBoardKeys({ popupBoxIdRef, threadArmedFromRef, connectEndRef, selectedConnectionIdRef, setSelectedConnectionId, selectedIdRef, setSelectedId, removeConnection, undoRef, removeSelectedRef }: {
+export function useBoardKeys({ deleteHeldRef, popupBoxIdRef, threadArmedFromRef, connectEndRef, selectedConnectionIdRef, setSelectedConnectionId, selectedIdRef, setSelectedId, removeConnection, undoRef, removeSelectedRef }: {
   popupBoxIdRef: MutableRefObject<string>;
+  deleteHeldRef: MutableRefObject<boolean>;   // T5: the selection holds a dimmed Card
   threadArmedFromRef: MutableRefObject<string>;
   connectEndRef: MutableRefObject<(() => void) | null>;
   selectedConnectionIdRef: MutableRefObject<string>;
@@ -51,7 +52,7 @@ export function useBoardKeys({ popupBoxIdRef, threadArmedFromRef, connectEndRef,
         return;
       }
       // Delete removes the selected card (a selected hairline takes the key first; never while typing or with a modifier); in connection mode the key belongs to the mode [BoardEditor §45]
-      if ((e.key === 'Delete' || e.key === 'Backspace') && threadArmedFromRef.current == null && selectedIdRef.current && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      if ((e.key === 'Delete' || e.key === 'Backspace') && threadArmedFromRef.current == null && selectedIdRef.current && !deleteHeldRef.current && !e.ctrlKey && !e.metaKey && !e.altKey) {
         const ae = document.activeElement as HTMLElement | null;
         const editable = !!ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT' || ae.isContentEditable);
         if (editable) return;

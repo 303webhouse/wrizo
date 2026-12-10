@@ -16,11 +16,15 @@ import { cardTypeStyle } from '../../store/fontRoster';
 import { SIZE_DEFAULT } from '../../store/fontSize';
 import { TypeControl } from '../TypeControl';
 import type { StoredFace } from '../../types';
+import { useTagPicker, type TagCardRef } from './TagPicker';
+import { rewriteTag, type TagAt } from '../../store/cardTags';
+import { escapeTyped } from '../../store/hiddenMarks';
 
 // the card editor reuses Draft's engine (applyFormat, decorateMarkdown) on box.text, bold and italic only; Tab is trapped as in UnlockCeremony, and the paste wall stands [BoardEditor §9]
 export function BoardCardPopup({
-  initialText, onCommit, onClose, fontFace, fontSize, onType, prompt, whole, inline, autoFocus, scoped, talk,
+  initialText, onCommit, onClose, fontFace, fontSize, onType, prompt, whole, inline, autoFocus, scoped, talk, tagCard,
 }: {
+  tagCard?: TagCardRef;   // T2: a text Card of her own, where "#" offers her tags (TagPicker.tsx); absent for a Sheet, a lettering box or a ported Card
   talk?: true;   // a saved talk's Card: a copy from it is not recorded as hers
   initialText: string;
   // SCOPED (a Board in the split, reorg §3b item 2b): the split's side stops every key at its own edge (SplitHost), so a key in this pop-up never reaches
@@ -319,6 +323,21 @@ export function BoardCardPopup({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // T2: the "#" list. Here, after the editor's own listeners, so it reads the words and caret they leave; a pick is one undo step, written the editor's own way.
+  const tagList = useTagPicker({ elRef, textRef, card: tagCard, host: dialogRef, pick: (at: TagAt, word: string) => {
+    const el = elRef.current;
+    const cur = textRef.current;
+    const next = rewriteTag(cur, at, word);
+    if (!el || next === cur) return;
+    const caret = at.from + escapeTyped(word, cur, at.from).length;
+    undoStackRef.current?.record({ text: next, caret }, 'atomic');
+    textRef.current = next;
+    onCommit(next);
+    decorateEditorFor(el, next, caret, setCaretOffset, text => decorateMarkdownForCard(text, caret));
+    placeCaret(el, caret);
+    revealCaret(el);
+  } });
+
   // hb1.1's own focus-trap pattern (UnlockCeremony.tsx), reused verbatim:
   // Tab wraps within this dialog's own focusable elements while it's open.
   useEffect(() => {
@@ -448,7 +467,7 @@ export function BoardCardPopup({
 
   // the backdrop is portalled to <body>: inside .desk-frame-stage (isolation:isolate) its z-index ranked only within the stage, and the rail painted over it [BoardEditor §18]
   if (inline) {
-    return (
+    return (<>
       <div
         ref={elRef}
         className="board-popup-editor"
@@ -460,7 +479,8 @@ export function BoardCardPopup({
         aria-label={`${lex('board')} text box`}
         style={cardTypeStyle(fontFace, fontSize)}
       />
-    );
+      {tagList}
+    </>);
   }
   return createPortal(
     <div className="board-popup-backdrop" role="presentation" onClick={onClose}>
@@ -532,6 +552,7 @@ export function BoardCardPopup({
           aria-label={`${lex('board')} text box`}
           style={cardTypeStyle(fontFace, fontSize)}
         />
+        {tagList}
         {/* CD4.1's foot "Close" button retired by card-close-x: the X in the strip above
             is the close control now (it carries the class board-popup-done). */}
       </div>

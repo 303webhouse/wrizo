@@ -50,9 +50,13 @@ export interface NewDoorsProps {
   onGuide: () => void;
   /** a preset, a structure or a deck she picked */
   onMake: (kind: SearchKind, id: string) => void;
+  /** MY PRESETS (step 2 P2), under the built-in doors with how many she has; the host passes it under ?plans=1 in Machina only */
+  mine?: { count: number; open: () => void };
+  /** a door chosen in the My Presets box */
+  ask?: DoorId | null;
 }
 
-export function NewDoors({ onBlank, onGuide, onMake }: NewDoorsProps) {
+export function NewDoors({ onBlank, onGuide, onMake, mine, ask }: NewDoorsProps) {
   const { t } = useDeskLexicon();
   const theme = useTheme();
   const arbor = theme === 'plateau';
@@ -153,6 +157,12 @@ export function NewDoors({ onBlank, onGuide, onMake }: NewDoorsProps) {
     else if (d === 'guide') onGuide();
     else if (isListed(d)) toggleDoor(d);
   };
+  // a door chosen in the My Presets box is that door pressed here; a list door only ever opens (the host clears `ask` once it is taken)
+  useEffect(() => {
+    if (!ask) return;
+    if (!isListed(ask)) press(ask);
+    else { noteDoor(`new:${ask}`); shut(); setOpen(ask); wanted.current = `[data-door="${ask}"]`; }
+  }, [ask]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   /** Up and Down walk the doors, then an open list under its door, then More and what it shows. */
   const order = (): HTMLElement[] => {
@@ -388,6 +398,11 @@ export function NewDoors({ onBlank, onGuide, onMake }: NewDoorsProps) {
           <span>{t('doorMore')}</span><span aria-hidden="true">{open === 'more' ? '▾' : '›'}</span>
         </button>
         {open === 'more' && more()}
+        {mine && (
+          <button type="button" className="wz-doors-more wz-doors-mine" data-new-kind="mine" data-door-nav="" onClick={mine.open}>
+            <span>{t('myPresets')}</span><span data-mine-count="">{mine.count}</span>
+          </button>
+        )}
         </>
         )}
       </section>

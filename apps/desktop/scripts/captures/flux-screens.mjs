@@ -83,7 +83,8 @@ await withHarness(async (app) => {
     await q("document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))"); await sleep(500);
     // deck wizard: the first deck preset from the Circuits pop-out
     await click('.wz-strip [data-category="plan"]'); await sleep(500);
-    const dk = await click('.wz-sections-preset'); await sleep(900);
+    await click('.wz-door[data-door="story"]'); await sleep(700);
+    const dk = await click('.wz-bp-card[data-deck-id]'); await sleep(900);
     const wiz = await waitSoft("!!document.querySelector('.deck-wizard-dialog')", { label: 'deck wizard', timeout: 6000 }); await sleep(600);
     ok(`[${tone}] wizard: the deck wizard is open (preset pressed: ${dk})`, wiz, String(wiz));
     await shot('wizard', tone);
