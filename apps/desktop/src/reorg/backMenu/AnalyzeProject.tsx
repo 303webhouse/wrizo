@@ -17,7 +17,7 @@ export interface AnalyzeKept { page: string; level: LevelId; walked: ReadonlySet
 const fresh = (page: string): AnalyzeKept => ({ page, level: LEVELS[0].id, walked: new Set(), asks: {} });
 
 /** Behind ?plans=1 and for Machina alone, like the other Plan surfaces: its styles (styles/47-analyze.css) are Machina's. */
-export const analyzeOn = (theme: string): boolean => PLANS_GATE && theme === 'machina';
+export const analyzeOn = (theme: string): boolean => PLANS_GATE && !!theme;
 
 /** Held by the Back menu itself, so it outlives a change of tab and ends with the page. */
 export function useAnalyzeKept(page: string): [AnalyzeKept, (next: AnalyzeKept) => void] {
