@@ -84,12 +84,12 @@
 [data-theme='machina'] .wz-mine-door{ cursor:pointer; }
 [data-theme='machina'] [data-mine-total]{ margin-left:auto; color:var(--text-mid); }
 [data-theme='machina'] .wz-mine-door:hover, [data-theme='machina'] .wz-mine-door:focus-visible{ background:var(--reorg-tint-b, rgba(127,127,127,.12)); }
-[data-theme='machina'] .wz-mine-here{ margin-top:8px; border-top:1px solid var(--ink-border-strong); border-left:3px solid var(--accent-rest, var(--text-hi)); padding-top:10px; }
+[data-theme='machina'] .wz-mine-here{ margin-top:8px; border-top:1px solid var(--ink-border-strong); border-left:3px solid var(--brass); padding-top:10px; }
 [data-theme='machina'] .wz-mine-main{ flex:1; min-width:0; display:flex; flex-direction:column; padding:16px 20px 0; }
 [data-theme='machina'] .wz-mine-main .wz-pfs-colhead{ text-transform:uppercase; }
 [data-theme='machina'] .wz-mine-cards{ flex:1; min-height:0; overflow-y:auto; list-style:none; margin:10px 0 0; padding:2px; display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:14px; align-content:start; }
 [data-theme='machina'] .wz-mine-card{ box-sizing:border-box; display:flex; flex-direction:column; gap:6px; width:100%; padding:12px; border:1px solid var(--ink-border-strong); background:transparent; color:var(--text-hi); font-family:var(--font-ui); text-align:left; cursor:pointer; }
-[data-theme='machina'] .wz-mine-card[aria-pressed='true']{ border-color:var(--accent-rest, var(--text-hi)); }
+[data-theme='machina'] .wz-mine-card[aria-pressed='true']{ border-color:var(--brass); }
 [data-theme='machina'] .wz-mine-card:focus-visible{ outline:2px solid var(--text-hi); outline-offset:1px; }
 [data-theme='machina'] .wz-mine-map{ box-sizing:border-box; display:flex; flex-direction:column; gap:5px; height:78px; overflow:hidden; padding:9px 10px; border:1px solid var(--ink-border-strong); }
 [data-theme='machina'] .wz-mine-bar{ flex:none; display:block; height:5px; background:linear-gradient(90deg, var(--bar) 0 2px, transparent 2px 5px, color-mix(in srgb, var(--bar) 55%, transparent) 5px); }
