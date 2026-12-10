@@ -16,6 +16,7 @@
 //   V12 the Card's words read on the Card, by day and by night
 //   V13 the corner links (Full screen, Sign out) lie over nothing in the view's head
 //   V14 This Project is the app's Project, as Search reads it: another story's Board in the same Project shows too
+//   V15 the view stands in a Board's frame: the top bar with the tag where a Board's name stands and the count beside it, and the rail; no older rail, no corner links
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
 import fs from 'node:fs';
@@ -113,6 +114,9 @@ try {
     const v1 = await view();
     ok('V1 its Cards from every Board, each naming its Board; looking writes nothing',
       v1?.tag === 'idea' && v1.head === '2 Cards from 2 Boards' && J(v1.cards.map((c) => c.id).sort()) === J(['a1', 'b1']) && v1.cards.find((c) => c.id === 'a1').on === 'on The Drowned Kingdom' && v1.cards.find((c) => c.id === 'b1').on === 'on Research' && J(await store()) === J(before), v1);
+
+    const frame = await ev(`(() => { const top = document.querySelector('[data-tag-view] [data-reorg-top="view"]'); return { top: !!top, name: top?.querySelector('[data-top-name="view"]')?.textContent.trim() ?? null, place: top?.querySelector('[data-top-place]')?.textContent.trim() ?? null, rail: !!document.querySelector('[data-reorg-rail]'), older: !!document.querySelector('.desk-rail'), corner: !!document.querySelector('[data-corner-inline] button') }; })()`);
+    ok('V15 the view stands in a Board\'s frame', frame.top && frame.name === '#idea' && frame.place === '2 Cards from 2 Boards' && frame.rail && !frame.older && !frame.corner, frame);
 
     await ev("(() => { const s = document.querySelector('[data-view-reach]'); Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(s, 'project'); s.dispatchEvent(new Event('change', { bubbles: true })); })()");
     await sleep(500);
