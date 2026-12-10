@@ -51,18 +51,34 @@ await withHarness(async (app) => {
   const part = async (name, fn) => { try { await fn(); } catch (e) { ok(`${name}: threw`, false, String((e && e.message) || e).slice(0, 220)); } };
   const motion = (reduced) => app.cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: reduced ? 'reduce' : 'no-preference' }] });
 
+  // the page in the tab has finished loading (no answer from between two documents counts)
+  const loaded = async (also = 'true') => { for (let i = 0; i < 200; i += 1) { try { if (await ev(`document.readyState === 'complete' && (${also})`)) return; } catch { /* between documents */ } await sleep(100); } throw new Error('the page never finished loading'); };
+  // a reload that has really happened: reload() alone can answer on the left page's own late load event (the harness hands a file its first page before that page has loaded)
+  const fresh = async () => { await ev('window.__wzLeft = true'); await app.reload(); await loaded('!window.__wzLeft'); };
+
   // a fresh device wearing a theme, its room chosen, then a load whose splash is watched
   const load = async ({ theme = 'nomad', room = 'dark', gate = true, reduced = false, hash = '#/', size = [1366, 768] } = {}) => {
     await app.emulateDpr(1, ...size);
     await motion(reduced);
     await app.goto('/');
+    await loaded();
     await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-theme','${theme}'); history.replaceState(null,'','/?nomad=${gate ? 1 : 0}#/')`);
-    await app.reload();
+    // PARKED (Dec 10: the same step as nomad-s5b-live's, which read the wrong ground in L69's pair), verbatim:
+    //   await app.reload();
+    //   await soft("!document.querySelector('.wz-splash')", 20000);
+    //   await ev(`document.documentElement.setAttribute('data-room','${room}')`);
+    //   await sleep(1800);
+    //   await ev(`history.replaceState(null,'','/?nomad=${gate ? 1 : 0}${hash}')`);
+    //   await app.reload();
+    await fresh();
     await soft("!document.querySelector('.wz-splash')", 20000);
-    await ev(`document.documentElement.setAttribute('data-room','${room}')`);
+    // RED FIRST: her pick is not made here, which is what a lost pick looks like
     await sleep(1800);
     await ev(`history.replaceState(null,'','/?nomad=${gate ? 1 : 0}${hash}')`);
-    await app.reload();
+    await fresh();
+    // the ground that follows must be HER PICK's, not the hour's: Nomad's clock is the machine's own (the harness pins only Arbor's and Machina's), so a lost pick shows only by day, or only by night
+    const worn = await ev("document.documentElement.getAttribute('data-room')");
+    if (worn !== room) throw new Error(`this load does not wear her room pick: asked ${room}, data-room is ${worn}`);
   };
   const arrive = async (opts) => {
     await load(opts);
