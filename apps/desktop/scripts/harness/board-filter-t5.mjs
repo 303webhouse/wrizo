@@ -8,7 +8,9 @@
 //   G1-G10 THE TAG FIELD (on a second Board): a Board whose Cards say no tag has no tag button; its list is this Board's tags, most used first, a ported Card not counted; a tag dims exactly the Cards that do not
 //       say it (case, and the backslash typing stores, both read by TRUST's one reader); two tags: either; a tag and a colour: both; the chip takes it out; typing narrows, Enter picks, Escape shuts the list alone;
 //       the field's keys never touch the Board; the Walk follows; nothing is saved
-//   P   every icon names itself in the pop-up
+//   F10 in Only Matches a tick box ticks as it does on the Board: a press, Space, Enter and Ctrl+Z, and never opens the Card
+//   G11 the list and the chip spell a tag as her other surfaces do (herTags()), not as this Board's first Card does
+//   P   every icon names itself in the pop-up; the six colours are named by the letter each draws, none by a view's name; the chip's act is "Clear Tag Filter"
 //   M2, M3 (mutants, asserted landed): the dim mark taken off one Card, and one stored place moved: F2's and F3's reads go red
 // Run (from apps/desktop; the Actions harness, or a box turn):  node scripts/harness/board-filter-t5.mjs
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
@@ -202,6 +204,8 @@ await withHarness(async (app) => {
   await ev(`window.wrizoCreateJournalPage(${J({ id: 'flt-tags', text: 'The Gate', pageType: 'board', boxes: [
     tagCard('t1', 'Low water #ch3', 0.04, 0.05, { color: 'c' }), tagCard('t2', 'Corrow #ch3 #place/gate', 0.3, 0.05), tagCard('t3', 'The road #road', 0.56, 0.05, { color: 'd' }),
     tagCard('t4', '', 0.04, 0.25, { color: 'c' }), tagCard('t5', 'Copied #ch3 #ported', 0.3, 0.25, { sourceEntryId: 'flt-page' }), tagCard('t6', '\\#CH3 the inn', 0.56, 0.25)] })}); null`);
+  // her other Board says "#ch3" twice more, so her own spelling of that tag is "ch3" whether it is counted by the Board last changed or by the most Cards
+  await ev(`window.wrizoCreateJournalPage(${J({ id: 'flt-other', text: 'The Inn', pageType: 'board', boxes: [tagCard('o1', 'one #ch3', 0.04, 0.05), tagCard('o2', 'two #ch3', 0.3, 0.05)] })}); null`);
   const enterTags = async () => {
     await ev("location.hash = '#/'"); await sleep(500);
     await ev("location.hash = '#/page/flt-tags'");
@@ -284,6 +288,54 @@ await withHarness(async (app) => {
   await press('[data-filter-close]', 600);
   await press('[data-board-mode-tab="open"]', 1200);
 
+  // G11: THE LIST AND THE CHIP SPELL A TAG AS HER OTHER SURFACES DO (herTags(), the notes walk's line 7). This Board says "#Bells" once; her other Board, saved after it, says "#bells" twice.
+  await ev(`window.wrizoCreateJournalPage(${J({ id: 'flt-spell', text: 'The Tower', pageType: 'board', boxes: [tagCard('b1', 'one #Bells', 0.04, 0.05)] })}); null`);
+  await sleep(50);
+  await ev(`window.wrizoCreateJournalPage(${J({ id: 'flt-spell2', text: 'The Tide', pageType: 'board', boxes: [tagCard('b2', 'two #bells', 0.04, 0.05), tagCard('b3', 'three #bells', 0.3, 0.05)] })}); null`);
+  const open1 = async (board, boxId) => {
+    await ev("location.hash = '#/'"); await sleep(500);
+    await ev(`location.hash = '#/page/${board}'`);
+    await app.waitFor(`!!document.querySelector('.board-canvas [data-box-id="${boxId}"]')`, { label: board, timeout: 12000 }).catch(() => {});
+    await sleep(1800);
+  };
+  await open1('flt-spell', 'b1');
+  await funnel(); await press('[data-filter-tag-add]');
+  const offeredAs = await ev("[...document.querySelectorAll('[data-filter-tags] [data-filter-tag] span:first-child')].map((e) => e.textContent)");
+  const g11 = await press('[data-filter-tag="bells"]');
+  const spelt = await T();
+  await shot('tag-spelling');
+  ok('G11 the list and the chip spell the tag as her other surfaces do, and her Card that says it another way still matches', g11 && J(offeredAs) === J(['#bells']) && J(spelt.chips) === J(['#bells']) && spelt.out.length === 0, { offeredAs, chips: spelt.chips, out: spelt.out });
+  await press('[data-filter-close]', 600);
+
+  // F10: ONLY MATCHES, A TICK BOX TICKS AS IT DOES ON THE BOARD (the notes walk's line 2)
+  const TODO = '\\[ \\] salt coat\n\\[x\\] rope rites';
+  const DONE = '\\[x\\] salt coat\n\\[x\\] rope rites';
+  await ev(`window.wrizoCreateJournalPage(${J({ id: 'flt-tick', text: 'To Do', pageType: 'board', boxes: [tagCard('k1', TODO, 0.04, 0.05, { color: 'c' }), tagCard('k2', 'plain', 0.3, 0.05, { color: 'd' })] })}); null`);
+  const TK = () => ev(`(() => { window.wrizoFlushNow(); const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'flt-tick');
+    const box = (n) => document.querySelector('[data-gather-id="k1"] .wz-tick-box[data-tick="' + n + '"]');
+    return { text: e?.boxes.find((b) => b.id === 'k1')?.text ?? null, checked: [0, 1].map((n) => box(n)?.getAttribute('aria-checked') ?? null), off: !!box(0)?.getAttribute('aria-disabled'), focused: !!box(0) && document.activeElement === box(0),
+      gather: [...document.querySelectorAll('[data-gather-id]')].map((x) => x.getAttribute('data-gather-id')), popup: !!document.querySelector('.board-popup') }; })()`);
+  await open1('flt-tick', 'k2');
+  await funnel(); await colour('c'); await press('[data-filter-view="only"]', 800);
+  const waiting = await TK();
+  const pressed = await press('[data-gather-id="k1"] .wz-tick-box[data-tick="0"]', 700);
+  const ticked = await TK();
+  await shot('only-matches-ticked');
+  ok('F10 Only Matches: a press on a tick box ticks her line, the layer stands, the Card does not open', pressed && waiting.text === TODO && !waiting.off && ticked.text === DONE && J(ticked.checked) === J(['true', 'true']) && J(ticked.gather) === J(['k1']) && !ticked.popup, { pressed, waiting, ticked });
+  await app.typeKeys(' '); await sleep(700);
+  const spaced = await TK();
+  await app.keyCombo('z'); await sleep(700);
+  const undone = await TK();
+  ok('F10 Space on the box unticks it and Ctrl+Z puts the tick back, with the box still under the keyboard', ticked.focused && spaced.text === TODO && spaced.focused && undone.text === DONE && undone.checked[0] === 'true', { focused: ticked.focused, spaced, undone });
+  await ev(`document.querySelector('[data-gather-id="k1"] .wz-tick-box[data-tick="0"]')?.focus(); null`);
+  await app.key('Enter'); await sleep(700);
+  const entered = await TK();
+  const q10 = await at('[data-gather-id="k1"] .wz-tick-box[data-tick="1"]');
+  if (q10) { await app.doubleClick(q10.x, q10.y); await sleep(900); }
+  const twice = await TK();
+  ok('F10 Enter on the box ticks and does not open the Card, and a double press on a box does not either', entered.text === TODO && !entered.popup && !!q10 && !twice.popup && J(twice.gather) === J(['k1']), { entered, q10, twice });
+  await press('[data-filter-close]', 600);
+
   // P: every icon names itself
   await enter();
   await funnel(); await colour('c');
@@ -294,7 +346,12 @@ await withHarness(async (app) => {
     named.push(await ev("document.querySelector('[data-filter-tip]')?.textContent ?? null"));
     await app.mouseMove(683, 500); await sleep(150);
   }
-  ok('P every icon names itself in the pop-up', J(named) === J(['Filter', 'Yellow', 'No Words Yet', 'Dim the Rest', 'Only Matches', 'Close Filter']), named);
+  // PARKED 2026-12-10 (POLISH, the notes walk as Fable ruled it, Dec 10, 9:25 am: line 10: six plain names for the filter's colours, none of them a view's name). The line as it stood, verbatim; live successor below:
+  // ok('P every icon names itself in the pop-up', J(named) === J(['Filter', 'Yellow', 'No Words Yet', 'Dim the Rest', 'Only Matches', 'Close Filter']), named);
+  ok('P every icon names itself in the pop-up', J(named) === J(['Filter', 'Colour D', 'No Words Yet', 'Dim the Rest', 'Only Matches', 'Close Filter']), named);
+  const six = await ev("[...document.querySelectorAll('[data-filter-colour]')].map((b) => [b.getAttribute('aria-label'), b.textContent.trim()])");
+  const views = await ev("[...document.querySelectorAll('[data-board-mode-tab]')].map((b) => (b.getAttribute('aria-label') || b.textContent).trim().toLowerCase())");
+  ok("P the six colours are named by the letter each draws, and none by a view's name", J(six) === J(['A', 'B', 'C', 'D', 'E', 'F'].map((l) => ['Colour ' + l, l])) && views.length >= 4 && !six.some(([name]) => views.includes(String(name).toLowerCase())), { six, views });
   await enterTags();
   await funnel(); await addTag('road');
   const tagNames = [];
@@ -304,7 +361,11 @@ await withHarness(async (app) => {
     tagNames.push(await ev("document.querySelector('[data-filter-tip]')?.textContent ?? null"));
     await app.mouseMove(683, 500); await sleep(150);
   }
-  ok('P the tag button and a chip name themselves in the pop-up', J(tagNames) === J(['Tag', 'Remove Tag']), tagNames);
+  // PARKED 2026-12-10 (POLISH, the notes walk as Fable ruled it, Dec 10, 9:25 am: line 9: the chip's "Remove Tag" becomes "Clear Tag Filter"). The line as it stood, verbatim; live successor below:
+  // ok('P the tag button and a chip name themselves in the pop-up', J(tagNames) === J(['Tag', 'Remove Tag']), tagNames);
+  const chipSays = await ev("document.querySelector('[data-filter-tag-chip=\"road\"]')?.getAttribute('aria-label') ?? null");
+  ok('P the tag button and a chip name themselves in the pop-up, and the chip says what it does: it clears the filter', J(tagNames) === J(['Tag', 'Clear Tag Filter']) && chipSays === 'Clear Tag Filter #road', { tagNames, chipSays });
+
 
   // F8: wider
   await app.emulateDpr(1, 1920, 1080);
@@ -324,7 +385,8 @@ await withHarness(async (app) => {
 });
 
 if (process.env.HARNESS_PARKED === '1') console.log('\nBOARD-FILTER-T5 PARKED: PASS (0 records) - a new file; it parks nothing of its own');
-const EXPECTED = 34;
+// SUPERSEDED (Dec 10, the notes walk's mends): const EXPECTED = 34;
+const EXPECTED = 39;
 const pass = count === EXPECTED && fails === 0;
 console.log(pass ? `\nBOARD-FILTER-T5 VERIFY: PASS (${count} checks)` : `\nBOARD-FILTER-T5 VERIFY: FAIL - ${fails}/${count} failed${count === EXPECTED ? '' : ` (expected ${EXPECTED} checks)`}`);
 process.exit(pass ? 0 : 1);
