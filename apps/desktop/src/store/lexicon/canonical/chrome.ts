@@ -902,6 +902,11 @@ export const CANONICAL_CHROME = {
   myPresetFoot: "Lands in My Presets. Private to you until you share it.",
   myPresetFull: "My Presets is full, so this preset was not saved. Delete one to make room.",
   myPresetSaved: "“{name}” saved to My Presets.",
+  // when the account has no room (reorg/prefsSaved.ts; Fable ruled these words, Dec 9, 4:53 pm)
+  myPresetsHeld: "Some presets are on this device only. Your account has no room for them. Delete a preset to make room.",
+  myPresetsLost: "Presets kept only on this device will be lost.",
+  myPresetsLogOut: "Log Out",
+  myPresetsStay: "Cancel",
   // AN ASSET ONTO A PART (reorg/assetConnect.ts) - {title} the asset's title, {part} a Part's name. PROPOSED (ARBOR, Nov 20): placeholder words
   // until the Wrizors word them ("→ Part" is the Machina spec's own command word)
   reorgToPart: '→ Part',

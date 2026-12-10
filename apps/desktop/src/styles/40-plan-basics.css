@@ -73,3 +73,6 @@
 [data-theme='machina'] .wz-sap-sub{ margin-top:2px; font-size:11px; color:var(--text-mid); overflow-wrap:anywhere; }
 [data-theme='machina'] .wz-sap-leftbehind .wz-sap-what{ color:var(--text-mid); }
 :root[data-theme]:has(.wz-sap) .wz-rail-tip.wz-ink-pop{ z-index:230; }
+
+/* "Some presets are on this device only." at the foot of the presets list (reorg/PresetsHeldNote.tsx; TRUST, Dec 9) */
+.wz-presets-held { margin: 6px 8px; font-size: 12px; line-height: 1.4; max-width: 30ch; }

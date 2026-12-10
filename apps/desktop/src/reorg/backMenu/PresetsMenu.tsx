@@ -4,6 +4,7 @@ import { PLAN_PRESETS, type PlanPreset } from './planPresets';
 import { STRUCTURE_NOTES } from '../presetNotes';
 import { PresetNoteButton } from '../PresetNote';
 import { CompareStructures } from './CompareStructures';
+import { PresetsHeldNote } from '../PresetsHeldNote';
 
 // THE PRESETS CONTROL (planPresets.ts), one for both places a starting shape can be loaded: the Back menu's PLAN tab (BackPlan.tsx) and a Board's Plan (Outline) view (BoardProjection.tsx). A button that opens the
 // three presets by name; a press loads one and closes the list. Whatever loads is the caller's (it writes the rows: planPresetOps.ts presetBoxes).
@@ -34,6 +35,7 @@ export function PresetsMenu({ t, disabled, onPick, openNonce, onSections, sectio
           {onSave && (
             <li><button type="button" className="wz-back-plan-btn wz-back-plan-part" data-plan-save-preset="" onClick={() => { setOpen(false); onSave(); }}>{t('myPresetSave')}</button></li>
           )}
+          {onSave && <PresetsHeldNote item />}
         </ul>
       )}
     </div>

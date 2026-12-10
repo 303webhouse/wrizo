@@ -1986,3 +1986,7 @@ myPresetUnnamed=Unnamed Part
 myPresetFoot=Lands in My Presets. Private to you until you share it.
 myPresetFull=My Presets is full, so this preset was not saved. Delete one to make room.
 myPresetSaved=“{name}” saved to My Presets.
+myPresetsHeld=Some presets are on this device only. Your account has no room for them. Delete a preset to make room.
+myPresetsLost=Presets kept only on this device will be lost.
+myPresetsLogOut=Log Out
+myPresetsStay=Cancel
