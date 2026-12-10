@@ -15,7 +15,7 @@
 //      K2 its page setup (the header on, empty) and style guide
 //      K3 its Plan: the rows in order and level, the question as the row's hint, the colour, each row joined to its Section
 //      K4 she lands on its first Section, ready to write; nothing of hers that was there changed; the made Page holds no mark of the preset, and deleting the preset changes nothing made
-// FILL F1 the Plan tab's "My Presets" (under the structures): no doors column, "Fill the Plan"; a preset with no rows cannot fill
+// FILL F1 the Plan tab's "My Presets" (under the structures): no doors column, "Fill Plan"; a preset with no rows cannot fill
 //      F2 filling adds the rows after hers, with the question and the colour, makes no Section, and one Undo takes back exactly those
 //      F3 with two Plans the preset keeps, and fills, the Plan SHOWING
 //
@@ -193,7 +193,7 @@ await withHarness(async (app) => {
   await press(app, '[data-plan-my-presets]');
   await pickCard(app, COLUMN);
   const f1 = await app.evalJs("(() => { const d = document.querySelector('[data-my-presets]'); return d ? { title: d.querySelector('.wz-pfs-title')?.textContent, doors: d.querySelectorAll('[data-mine-door]').length, use: d.querySelector('[data-mine-use]')?.textContent, off: d.querySelector('[data-mine-use]')?.disabled } : null; })()");
-  ok('F1: the Plan tab\'s "My Presets" stands under the structures; its box has no doors column and says "Fill the Plan"; a preset with no rows cannot fill', J(order) === J(['COMPARE', 'MINE', 'SECTIONS', 'SAVE']) && !!f1 && f1.title === 'My Presets' && f1.doors === 0 && f1.use === 'Fill the Plan' && f1.off === true, J({ order, f1 }));
+  ok('F1: the Plan tab\'s "My Presets" stands under the structures; its box has no doors column and says "Fill Plan"; a preset with no rows cannot fill', J(order) === J(['COMPARE', 'MINE', 'SECTIONS', 'SAVE']) && !!f1 && f1.title === 'My Presets' && f1.doors === 0 && f1.use === 'Fill Plan' && f1.off === true, J({ order, f1 }));
   await pickCard(app, MYSTERY);
   const pagesBefore = (await app.evalJs(ALL)).filter((e) => e.pageType !== 'board' && !e.deletedAt).length;
   await press(app, '[data-mine-use]'); await sleep(900);
