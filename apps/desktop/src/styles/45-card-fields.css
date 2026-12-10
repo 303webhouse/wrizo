@@ -1,0 +1,33 @@
+/* KINDS AND FIELDS ON AN OPENED CARD (reorg/CardFields.tsx; PRESETS-B; mockup G22a). Drawn only under ?plans=1 in Machina. The box keeps the Card's own stock and ink. */
+[data-theme='machina'] .wz-cf-facts{ margin:0; padding:10px 22px 0; max-height:40vh; overflow-y:auto; }
+[data-theme='machina'] .wz-cf-row{ display:grid; grid-template-columns:92px minmax(0, 1fr); align-items:center; gap:10px; padding:4px 0; border-bottom:1px solid var(--card-hairline); }
+[data-theme='machina'] .wz-cf-row dt{ font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-on-card-low); overflow-wrap:anywhere; }
+[data-theme='machina'] .wz-cf-row dd{ margin:0; min-width:0; }
+[data-theme='machina'] .wz-cf-value, [data-theme='machina'] .wz-cf-name, [data-theme='machina'] .wz-cf-lost{ box-sizing:border-box; width:100%; min-width:0; padding:3px 2px; background:transparent; border:1px solid transparent; border-radius:0; color:var(--ink-on-card); font:inherit; font-size:13px; }
+[data-theme='machina'] .wz-cf-lost{ font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-on-card-low); }
+[data-theme='machina'] .wz-cf-value:hover, [data-theme='machina'] .wz-cf-name:hover, [data-theme='machina'] .wz-cf-lost:hover{ border-color:var(--card-hairline); }
+[data-theme='machina'] .wz-cf-value:focus-visible, [data-theme='machina'] .wz-cf-name:focus-visible, [data-theme='machina'] .wz-cf-lost:focus-visible{ outline:2px solid var(--ink-on-card); outline-offset:0; }
+[data-theme='machina'] .wz-cf-linked{ display:flex; align-items:center; gap:8px; padding-left:3px; }
+[data-theme='machina'] select.wz-cf-value{ margin-left:-4px; width:calc(100% + 4px); }   /* the browser pads a select 4px more than an input: its words line up with the others */
+[data-theme='machina'] select.wz-cf-value option, [data-theme='machina'] select.wz-cf-type option{ background:var(--card-stock); color:var(--ink-on-card); }
+[data-theme='machina'] .wz-cf-link{ font-size:13px; text-decoration:underline; text-underline-offset:2px; overflow-wrap:anywhere; }
+[data-theme='machina'] .wz-cf-link[data-gone]{ color:var(--ink-on-card-low); }
+[data-theme='machina'] .wz-cf-icon, [data-theme='machina'] .wz-cf-grip{ flex:none; width:24px; height:24px; padding:0; background:none; border:0; color:var(--ink-on-card-low); cursor:pointer; font:inherit; }
+[data-theme='machina'] .wz-cf-grip{ cursor:grab; }
+[data-theme='machina'] .wz-cf-icon:hover, [data-theme='machina'] .wz-cf-icon:focus-visible, [data-theme='machina'] .wz-cf-grip:focus-visible{ color:var(--ink-on-card); outline:1px solid var(--ink-on-card); }
+[data-theme='machina'] .board-popup-backdrop:has(> .board-popup--fields){ padding-top:max(16px, 14vh); }   /* a taller box than a plain Card: it starts higher */
+[data-theme='machina'] .board-popup--fields{ width:min(900px, 92vw); display:grid; grid-template-columns:minmax(0, 1fr) 340px; grid-auto-rows:min-content; align-items:start; }
+[data-theme='machina'] .board-popup--fields > .board-popup-strip, [data-theme='machina'] .board-popup--fields > .wz-cf-facts, [data-theme='machina'] .board-popup--fields > .board-popup-editor{ grid-column:1; min-width:0; }
+[data-theme='machina'] .wz-cf-panel{ grid-column:2; grid-row:1 / span 3; align-self:stretch; box-sizing:border-box; padding:14px 18px 18px; border-left:1px solid var(--card-hairline); }
+[data-theme='machina'] .wz-cf-head{ margin:0 0 6px; font-size:11px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; overflow-wrap:anywhere; }
+[data-theme='machina'] .wz-cf-note{ margin:0 0 10px; font-size:12px; line-height:1.45; color:var(--ink-on-card-low); }
+[data-theme='machina'] .wz-cf-list{ list-style:none; margin:0; padding:0; }
+[data-theme='machina'] .wz-cf-field{ display:flex; align-items:center; gap:6px; padding:3px 0; border-bottom:1px solid var(--card-hairline); }
+[data-theme='machina'] .wz-cf-field .wz-cf-name{ flex:1; }
+[data-theme='machina'] .wz-cf-type{ flex:none; max-width:130px; font-size:11px; color:var(--ink-on-card-low); }
+[data-theme='machina'] .wz-cf-new{ flex-wrap:wrap; padding-top:6px; }
+[data-theme='machina'] .wz-cf-new .wz-cf-name{ flex:1 0 100%; border-color:var(--card-hairline); }
+[data-theme='machina'] select.wz-cf-type{ max-width:200px; padding:3px 2px; background:var(--card-stock); color:var(--ink-on-card); border:1px solid var(--card-hairline); border-radius:0; font:inherit; font-size:12px; }
+[data-theme='machina'] .wz-cf-new .wz-cf-add{ margin:0 0 0 auto; }
+[data-theme='machina'] .wz-cf-add{ margin-top:8px; padding:4px 0; background:none; border:0; color:var(--ink-on-card); cursor:pointer; font:inherit; font-size:12px; }
+[data-theme='machina'] .wz-cf-add:focus-visible{ outline:2px solid var(--ink-on-card); outline-offset:1px; }

@@ -37,7 +37,9 @@ const pins = (text) => ({
   gate: /createAllowedRef\.current = !isSystemBoard && boardMode === 'open';/.test(text),
   press: /if \(!hadSelectedCard && createAllowedRef\.current && target === canvas && \(e\.pointerType !== 'mouse' \|\| e\.button === 0\)\) \{/.test(text),
   deselect: /if \(!boxEl\) \{\n(?:\s*\/\/[^\n]*\n)*\s*const hadSelectedCard = selectedIdRef\.current != null;\n\s*setSelectedId\(null\);/.test(text),
-  discard: /if \(freshEmptyIdsRef\.current\.delete\(closingId\)\) \{\n\s*const b = boxesRef\.current\.find\(x => x\.id === closingId\);\n\s*if \(b && b\.kind === 'text' && !\(b\.text \?\? ''\)\.trim\(\)\) \{/.test(text),
+  // PARKED (PRESETS-B, Dec 10; Card fields, presets-b/card-fields): a new Card she gave a Kind or a field is kept though it has no words yet. The line as it stood:
+  //   discard: /if \(freshEmptyIdsRef\.current\.delete\(closingId\)\) \{\n\s*const b = boxesRef\.current\.find\(x => x\.id === closingId\);\n\s*if \(b && b\.kind === 'text' && !\(b\.text \?\? ''\)\.trim\(\)\) \{/.test(text),
+  discard: /if \(freshEmptyIdsRef\.current\.delete\(closingId\)\) \{\n\s*const b = boxesRef\.current\.find\(x => x\.id === closingId\);\n\s*if \(b && b\.kind === 'text' && !\(b\.text \?\? ''\)\.trim\(\) && !b\.cardKind && !b\.fields\) \{/.test(text),
   popupOpensOnRelease: /setPopupBoxId\(box\.id\);\n\s*\};\n\n\s*const beginMove/.test(text),
   cancelClean: /if \(phase === 'creating'\) \{ finishCreate\(false\); return; \}/.test(text),
 });
@@ -52,6 +54,8 @@ const pins = (text) => ({
   const m4 = be.replace('if (!hadSelectedCard && createAllowedRef.current', 'if (createAllowedRef.current');
   ok('S (mutants): dropping "the press landed on the canvas itself", dropping the "still empty" test, allowing STORYBOARD/OUTLINE, or dropping "nothing was selected" each turn a pin RED (each mutation landed)',
     m1 !== be && !pins(m1).press && m2 !== be && !pins(m2).discard && m3 !== be && !pins(m3).gate && m4 !== be && !pins(m4).press, '');
+  const m5 = be.replace(' && !b.cardKind && !b.fields', '');
+  ok('S (mutant): discarding a new Card that has a Kind or a field but no words turns the discard pin RED (the mutation landed)', m5 !== be && !pins(m5).discard, '');
 }
 
 // ---- S3: the approved look (Nick, Oct 14): the board's starters are a thin SQUARE outline at about 40% opacity, lifted on hover/focus; the ghost is a hairline square outline that never takes the pointer ----
