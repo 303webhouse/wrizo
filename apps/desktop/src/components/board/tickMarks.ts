@@ -51,6 +51,7 @@ export function tickHtml(html: string, words: string, canTick: boolean): string 
     box.setAttribute('aria-label', words.slice(tick.textFrom, tick.textTo).replace(/\\(.)/g, '$1'));   // named by its own line
     if (canTick) box.setAttribute('tabindex', '0'); else box.setAttribute('aria-disabled', 'true');
     at.before(box);
+    box.closest('.md-bullet')?.classList.add('wz-tick-line');   // a list line: the box stands where the bullet would
   }
   return holder.innerHTML;
 }

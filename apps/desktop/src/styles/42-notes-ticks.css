@@ -7,3 +7,6 @@
 .wz-tick-box::before { content: ''; position: absolute; inset: -5px; }
 .wz-tick-box[aria-disabled="true"] { cursor: default; }
 .wz-tick-done { text-decoration: line-through; opacity: .65; }
+/* a list line that is a tick line shows its box, not a bullet beside it */
+.md-bullet.wz-tick-line { padding-left: 0; text-indent: 0; }
+.md-bullet.wz-tick-line::before { content: none; }

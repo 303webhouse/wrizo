@@ -1,11 +1,11 @@
 // TICK LINES ARE HER WORDS (T6; the notes brief of Dec 9). A line that STARTS with "[ ]" is a line not yet done, "[x]" one that is. Typing stores each bracket behind a backslash ("\[ \]"); words from the
 // phone or from older copies have none: both read. NOTHING ELSE IS SAVED: a tick rewrites the one character between the brackets.
 
-/** `from`..`to` is the stored mark; `textFrom`..`textTo` the line's words after it. */
+/** `from`..`to` is the stored mark (a list's dash or star with it); `textFrom`..`textTo` the line's words after it. */
 export interface Tick { line: number; from: number; to: number; done: boolean; textFrom: number; textTo: number }
 
-// the mark, then a space or the line's end (so "[x](a link)" is no tick)
-const MARK = /^\\?\[([ \u00a0xX])\\?\](?=[ \u00a0\t]|$)/;
+// the mark, then a space or the line's end (so "[x](a link)" is no tick). Before it, optionally, a dash or a star and a space, as other note apps write a list (Fable, Dec 9, 6:00 pm).
+const MARK = /^(?:\\?[-*][ \u00a0])?\\?\[([ \u00a0xX])\\?\](?=[ \u00a0\t]|$)/;
 
 export function ticksIn(words: string): Tick[] {
   const out: Tick[] = [];
