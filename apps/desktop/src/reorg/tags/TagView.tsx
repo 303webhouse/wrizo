@@ -12,6 +12,7 @@ import { firstLine } from '../../store/entryText';
 import { routeForEntry } from '../../store/routeForEntry';
 import { tagKey, tagsIn } from '../../store/cardTags';
 import { tagName } from '../../store/tagOps';
+import { listOf, projectOfEntry } from '../railData';
 import { addTag, boardPlaces, canMove, copyCards, moveCards, pagePlaces, placeOnPage, planPlaces, planRows, removeTag, viewCards, type CardAt, type Done, type Place, type ViewCard } from '../../store/tagActs';
 import { BoardTextBox } from '../../components/board/BoardBoxes';
 import { BoardCardPopup } from '../../components/board/BoardCardPopup';
@@ -49,7 +50,7 @@ function View({ asked }: { asked: string }) {
   const navigate = useNavigate();
   const from = (useLocation().state as { fromId?: string } | null)?.fromId;
   const came = from ? getJournalEntry(from) : null;
-  const project = came?.projectId ?? null;
+  const project = came ? projectOfEntry(came) : null;   // the app's Project, as Search reads it (its drawer, or the Journal), not one story's set
   const key = tagKey(asked);
 
   const [tick, setTick] = useState(0);
@@ -67,7 +68,9 @@ function View({ asked }: { asked: string }) {
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const all = useMemo(() => viewCards(key), [key, tick]);
-  const cards = all.filter((c) => reach === 'all' || c.projectId === project);
+  const inProject = reach === 'project' && project != null ? listOf(project) : null;
+  const here = inProject ? new Set([...inProject.docs.flatMap((d) => d.boards), ...inProject.boards.map((b) => b.board)].map((b) => b.id)) : null;
+  const cards = all.filter((c) => !here || here.has(c.boardId));
   const chosen = cards.filter((c) => picked.has(keyOf(c)));
   const shown = all.flatMap((c) => tagsIn(c.box.text ?? '')).find((x) => x.key === key)?.tag ?? asked;
   const name = `#${shown}`;

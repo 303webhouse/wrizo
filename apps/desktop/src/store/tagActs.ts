@@ -152,13 +152,13 @@ export const pagePlaces = (): Place[] => cache.journalEntries.filter((e) => aliv
 
 // ── WHAT THE VIEW SHOWS ──────────────────────────────────────────────────
 
-export interface ViewCard extends CardAt { box: Box; boardText: string; projectId: string | null }
+export interface ViewCard extends CardAt { box: Box; boardText: string }
 
 /** Every Card that says the tag, with its Board's name line, read in place. */
 export function viewCards(tag: string): ViewCard[] {
   return cardsWithTag(tag).flatMap(({ boardId, boxId }) => {
     const board = cache.journalEntries.find((e) => e.id === boardId);
     const box = board?.boxes?.find((b) => b.id === boxId);
-    return board && box ? [{ boardId, boxId, box, boardText: board.text, projectId: board.projectId ?? null }] : [];
+    return board && box ? [{ boardId, boxId, box, boardText: board.text }] : [];
   });
 }
