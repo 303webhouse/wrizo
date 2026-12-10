@@ -4,6 +4,8 @@
 [data-theme='machina'] .wz-an-card-name{ display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600; }
 [data-theme='machina'] .wz-an-card-line{ display:block; margin-top:4px; font-size:11.5px; line-height:1.4; color:var(--text-mid); }
 [data-theme='machina'] .wz-an-icon{ flex:none; }
+/* the panel's dock button stands in the top corner: the card starts below it */
+[data-theme='machina'] .wz-tutor-dock-btn ~ .wz-an-card{ margin-top:26px; }
 
 [data-theme='machina'] .wz-an{ position:fixed; z-index:210; display:flex; box-sizing:border-box; background:var(--desk-ground); color:var(--text-hi); border:1px solid var(--ink-border-strong); box-shadow:-12px 0 32px rgba(0,0,0,.38); font-family:var(--font-ui); }
 [data-theme='machina'] .wz-an button{ font-family:var(--font-ui); cursor:pointer; }
@@ -49,9 +51,11 @@
 [data-theme='machina'] .wz-an-solid{ flex:none; height:30px; padding:0 14px; background:var(--text-hi); color:var(--desk-ground); border:1px solid var(--text-hi); font-size:12.5px; font-weight:600; }
 [data-theme='machina'] .wz-an-solid:disabled{ opacity:.35; }
 
-[data-theme='machina'] .wz-an-go{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
-[data-theme='machina'] .wz-an-go .wz-an-over{ margin:0; }
-[data-theme='machina'] .wz-an-go button{ max-width:220px; height:28px; padding:0 12px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; background:none; border:1px solid var(--ink-border-strong); color:var(--text-hi); font-size:12px; }
+[data-theme='machina'] .wz-an-go{ display:flex; align-items:center; gap:8px; min-width:0; }
+[data-theme='machina'] .wz-an-go .wz-an-over{ flex:none; margin:0; }
+/* one line: a long name gives way with an ellipsis (its title says it whole) */
+[data-theme='machina'] .wz-an-go button{ flex:0 1 auto; min-width:0; max-width:220px; height:28px; padding:0 12px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; background:none; border:1px solid var(--ink-border-strong); color:var(--text-hi); font-size:12px; }
+[data-theme='machina'] .wz-an-go button[data-an-go='plan']{ flex:none; }
 [data-theme='machina'] .wz-an-foot{ flex:none; display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 24px; padding:12px 0; border-top:1px solid var(--ink-border-strong); }
 [data-theme='machina'] .wz-an-prev{ width:30px; height:30px; padding:0; background:none; border:1px solid transparent; color:var(--text-mid); font-size:15px; }
 [data-theme='machina'] .wz-an-next{ margin-left:auto; }

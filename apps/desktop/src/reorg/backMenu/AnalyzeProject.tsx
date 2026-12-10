@@ -216,8 +216,8 @@ export function AnalyzeProject({ t, entryId, noAi, late, inDraft, menuOpen, kept
               {facts && (
                 <div className="wz-an-go">
                   <span className="wz-an-over">{t('analyzeGoTo')}</span>
-                  {facts.bare[0] && facts.bare[0].title && <button type="button" data-an-go="row" onClick={() => toRow(facts.bare[0].boxId)}>{facts.bare[0].title}</button>}
-                  {facts.stray[0] && <button type="button" data-an-go="part" onClick={() => toPart(facts.stray[0].id)}>{facts.stray[0].name}</button>}
+                  {facts.bare[0] && facts.bare[0].title && <button type="button" data-an-go="row" title={facts.bare[0].title} onClick={() => toRow(facts.bare[0].boxId)}>{facts.bare[0].title}</button>}
+                  {facts.stray[0] && <button type="button" data-an-go="part" title={facts.stray[0].name} onClick={() => toPart(facts.stray[0].id)}>{facts.stray[0].name}</button>}
                   <button type="button" data-an-go="plan" onClick={() => { close(false); onShowPlan(); }}>{t('analyzeOpenPlan')}</button>
                 </div>
               )}
