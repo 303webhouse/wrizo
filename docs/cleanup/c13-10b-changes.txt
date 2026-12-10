@@ -86,3 +86,5 @@
 +   letter?: Letter;
 +   // A Card made by "Save this talk" holds the Tutor's words (TUTOR-B; Nick, Dec 4, "talk: true"). Additive inside `boxes`, absent on every other card: a copy from it is not recorded as hers (store/voiceWall.ts).
 +   talk?: true;
+# SESSION TO STORY (VISUAL-B, Dec 9; Nick, 1:32 pm: yes): one more VALUE of a Doc's kind, in a text column that exists; no migration.
++   | 'session-notes'                          // a game master's session notes (Nick, Dec 9): Session to Story stands at their head; a copy that does not know it shows a plain Page
