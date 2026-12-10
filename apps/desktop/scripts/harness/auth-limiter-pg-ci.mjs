@@ -122,6 +122,7 @@ await fresh('G', async () => {
 await fresh('L', async () => {
   const a = await makeAccount('ell');
   const login = await post('/auth/login', { email: a.email, password: PASS });
+  await login.text();   // the session is saved once the whole reply is in
   const cookie = cookieOf(login);
   let signedInRefused = 0; let anonRefused = 0; let signedInOk = 0;
   for (let i = 0; i < 100; i += 1) { const r = await meWith(cookie); if (r.status === 429) signedInRefused += 1; else if (r.status === 200) signedInOk += 1; }
@@ -156,7 +157,8 @@ async function signedInPage(app, a) {
   const { ev, wait } = pageSide(app);
   await app.goto('/');
   await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-splash-hold', '50'); true");
-  const res = await ev(`fetch('/auth/login', { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: ${J(a.email)}, password: ${J(PASS)} }) }).then((r) => r.status)`);
+  // the whole reply, as the app reads it: the server holds its last byte until the session is saved, and the status arrives before that
+  const res = await ev(`fetch('/auth/login', { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: ${J(a.email)}, password: ${J(PASS)} }) }).then(async (r) => { await r.text(); return r.status; })`);
   if (res !== 200) throw new Error('the page could not sign in: ' + res);
   const mine = await ev("fetch('/auth/me', { credentials: 'include' }).then((r) => r.status)");
   if (mine !== 200) throw new Error('the page signed in but /auth/me answered ' + mine);
