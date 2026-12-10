@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useDeskLexicon } from '../../store/deskLexicon';
 import type { DeskTermId } from '../../store/lexicon/terms';
 import { InkTip } from '../../components/ink/InkTip';
+import { PresetsHeldNote } from '../PresetsHeldNote';
 import { presetBar, removePreset, restorePreset, useMyPresets, type MyPreset } from './myPresets';
 
 // MY PRESETS (PRESETS-B, step 2 P2; mockup A1): her presets as cards, the sentence of what the chosen one holds, and one button. Two doors lead here, under ?plans=1: "My Presets" under the New Page doors (the button is "Make Page")
@@ -130,6 +131,7 @@ export function PresetPicker({ title, action, onUse, onDoor, onClose }: {
                 <button ref={undo} type="button" data-mine-undo="" onClick={() => { restorePreset(gone.id, gone.preset); setPicked(gone.id); setGone(null); field.current?.focus(); }}>{t('graftUndo')}</button>
               </div>
             )}
+            <PresetsHeldNote className="wz-mine-held" />
             <div className="wz-pfs-foot wz-mine-foot">
               <span className="wz-pfs-footnote" data-mine-sum="">{chosen ? sentence(chosen.preset) : ''}</span>
               <button type="button" className="wz-pfs-btn wz-pfs-make" data-mine-use="" disabled={!usable} onClick={() => { if (chosen) onUse(chosen.preset); }}>{t(action)}</button>
