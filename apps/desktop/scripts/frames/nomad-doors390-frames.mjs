@@ -12,10 +12,10 @@ async function front(app, ctx) {
   process.env.WS_ANON = '1';
   const room = ctx.tone === 'light' ? 'light' : 'dark';
   await app.emulateDpr(2, 390, 844);
-  // the job's own first boot is signed in and may write its theme back as it leaves: load once signed out first, so what is set next stays
+  // the job's own first boot is signed in, and a device that has been signed in is met with "Welcome back" instead of the front door: load once signed out, then forget that boot, as a first visit has none
   await app.reload();
   await sleep(1500);
-  await app.evalJs("localStorage.setItem('wrizo-nomad', '1'); localStorage.setItem('wrizo-theme', 'nomad'); localStorage.setItem('wrizo-first-run-complete', '1'); localStorage.removeItem('wrizo-splash-force-not-ready'); history.replaceState(null, '', '#/')");
+  await app.evalJs("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-nomad', '1'); localStorage.setItem('wrizo-theme', 'nomad'); localStorage.setItem('wrizo-first-run-complete', '1'); localStorage.removeItem('wrizo-splash-force-not-ready'); history.replaceState(null, '', '#/')");
   await app.reload();
   await waitSoft(app, "!document.querySelector('.wz-splash')", { label: 'no splash', timeout: 20000 });
   await app.evalJs(`document.documentElement.setAttribute('data-room', '${room}')`);
