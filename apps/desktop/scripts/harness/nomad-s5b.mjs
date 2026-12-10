@@ -297,7 +297,12 @@ const G10 = (drawing, text) => {
 //     const good = doors.every((d, i) => d.font * width / 900 >= 11.9 && d.font >= 13 && Math.abs(d.textAt[0] - (DOOR_X + i * DOOR_STEP + 29)) < 0.2
 //       && d.plate[0] >= 233 && d.plate[0] + d.plate[2] <= 1133 && d.plate[1] >= DOOR_Y + 42 && d.plate[1] + d.plate[3] <= 880
 //       && d.textAt[1] > d.plate[1] && d.textAt[1] < d.plate[1] + d.plate[3]);
-const MARK_RIGHT = 591.1;   // the mark's right edge as it lies on the sand
+// PARKED (Dec 9, the rerun 48439705912: 591.1 is the pen tip high up, so this moved the box 14 px off its glyph in a 1366 window, where it had covered nothing: nomad-splash4-live H17 went red), verbatim:
+//   const MARK_RIGHT = 591.1;   // the mark's right edge as it lies on the sand
+//         && Math.abs(middle - Math.max(glyph + 29, MARK_RIGHT + 6 + d.plate[2] / 2)) < 0.2
+//         && d.plate[0] >= MARK_RIGHT && d.plate[0] <= glyph && d.plate[0] + d.plate[2] <= 1133 && d.plate[1] >= DOOR_Y + 42 && d.plate[1] + d.plate[3] <= 880
+// the mark's right edge at the height the boxes stand (798 units down and lower, measured off the mark as it lies)
+const MARK_FOOT = 546;
 const G11 = async (source) => {
   for (const width of BOXES) {
     const doors = doorsOf(await render(source, { mode: 'door', live: true, width, height: width * 0.8 }));
@@ -306,8 +311,10 @@ const G11 = async (source) => {
     const good = doors.every((d, i) => {
       const glyph = DOOR_X + i * DOOR_STEP, middle = d.plate[0] + d.plate[2] / 2;
       return d.font * width / 900 >= 11.9 && d.font >= 13 && Math.abs(d.textAt[0] - middle) < 0.2
-        && Math.abs(middle - Math.max(glyph + 29, MARK_RIGHT + 6 + d.plate[2] / 2)) < 0.2
-        && d.plate[0] >= MARK_RIGHT && d.plate[0] <= glyph && d.plate[0] + d.plate[2] <= 1133 && d.plate[1] >= DOOR_Y + 42 && d.plate[1] + d.plate[3] <= 880
+        && Math.abs(middle - Math.max(glyph + 29, MARK_FOOT + 6 + d.plate[2] / 2)) < 0.2
+        // at the picture's own size and in a 1366 window the box keeps the page's own place, centred under its glyph
+        && (width < 600 || Math.abs(middle - (glyph + 29)) < 0.2)
+        && d.plate[0] >= MARK_FOOT && d.plate[0] <= glyph && d.plate[0] + d.plate[2] <= 1133 && d.plate[1] >= DOOR_Y + 42 && d.plate[1] + d.plate[3] <= 880
         && d.textAt[1] > d.plate[1] && d.textAt[1] < d.plate[1] + d.plate[3];
     });
     // the picture's own size keeps the page's own box: 13 px words, 64 below the glyph's corner, 24 tall
@@ -393,7 +400,8 @@ const muts = [
   ['G9', async () => !G9(await render(braidSrc.replace('const WF = 2.8', 'const WF = 1.3')))],
   ['G10', async () => !G10(html, sheet().replace('#E8975A', '#E8975B'))],
   ['G11', async () => (await G11(braidSrc.replace('const TIP_PX = 12', 'const TIP_PX = 6'))) !== true],
-  ['G11', async () => (await G11(braidSrc.replace('MARK_RIGHT + 6 + plate.width / 2', '0'))) !== true],
+  ['G11', async () => (await G11(braidSrc.replace('MARK_FOOT + 6 + plate.width / 2', '0'))) !== true],
+  ['G11', async () => (await G11(braidSrc.replace('const MARK_FOOT = 546', 'const MARK_FOOT = 591.1'))) !== true],
   ['C1', async () => !C1(`${css}\n.wz-nomad-splash .ch{ stroke:#FF9800; }`, html)],
   // PARKED (Dec 6, Braid v4.1), verbatim: ['W1', async () => !doorWords(mark.replace("t('authDoorOpen')", "'Open'"), wordRows)],
   // PARKED (Dec 9, Braid v5.1: nothing is lowercased any more), verbatim: ['W1', async () => !doorWords(mark.replace("t('authDoorStart').toLowerCase()", "t('authDoorStart')"), wordRows)],

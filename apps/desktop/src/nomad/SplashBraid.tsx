@@ -186,7 +186,8 @@ const [sparkX, sparkY] = waver(proj(S0));
 // the doors (v5.1): two glyphs, upright, side by side just past the mark, both played on the tagline's "write" line. The first glyph's corner is 40 right of the mark as it lies (right edge 591.1) and 8% down
 // it (742.5 to 848.2); the second is DOOR_STEP on. Drawn at 2.4.
 const DOOR_X = 631.1, DOOR_Y = 750.9, DOOR_STEP = 84;
-const MARK_RIGHT = 591.1;
+// the mark's right edge at the height the doors' name boxes stand (798 units down and lower; higher up its pen tip reaches 591.1)
+const MARK_FOOT = 546;
 const DOOR_GLYPHS = {
   start: ['M3 15.2 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0', 'M7.6 14.6 C9.6 8.6 11.4 8.6 12.4 13 C13.4 17.4 15.2 17.4 16.6 13 C17.8 9.2 19.6 7.8 21.6 7.4'],
   resume: ['M2 14.6 C4 8.6 5.8 8.6 6.8 13 C7.3 15.2 7.9 16.4 8.8 16.9', 'M13.2 16.4 C14.2 15.2 14.8 13.2 15.4 11.4 C16.2 9.2 17.6 8.4 18.6 10.4 C19.6 12.4 20.8 12.6 22.2 9.6'],
@@ -241,8 +242,8 @@ export function SplashBraid({ reduced, width, height, onFloorReached, mode = 'sp
     const k = font / 13;
     const plate = { width: one((word.length * 8.2 + 20) * k), height: one(24 * k) };
     const top = one(Math.min(DOOR_Y + 64, CROP_Y + CROP_H - plate.height - 1));
-    // centred under the glyph; a box grown wide for a small screen starts just past the mark instead of lying over it
-    const middle = one(Math.max(x + 29, MARK_RIGHT + 6 + plate.width / 2));
+    // centred under the glyph; a box grown wide for a phone starts just past the mark instead of lying over it
+    const middle = one(Math.max(x + 29, MARK_FOOT + 6 + plate.width / 2));
     // on the front door the thing pressed is a real button (Tab reaches it; Enter and Space press it by themselves, so nothing here listens for a key); the splash's doors are only drawn
     return (
       <g key={id} className={live ? 'door live' : 'door'} data-nomad-door={id}>
