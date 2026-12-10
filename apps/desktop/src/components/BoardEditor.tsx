@@ -517,7 +517,8 @@ export function BoardEditor({ id }: { id: string }) {
   // width — byte-identical to pre-FX4 in the untouched case.
   const pageWidthPx = canvasOverrideW != null ? Math.max(canvasOverrideW, CANVAS_MIN_W) : containerWidthPx;
 
-  const { boardBox } = useBoardBox({ wrapRef });
+  const areaRef = useRef<HTMLDivElement | null>(null);
+  const { boardBox } = useBoardBox({ areaRef, narrows: boardMode === 'open' });
 
   useBoardSave({ systemKind, id, setBoxes, lastSavedRef, boxes, unbornRef, boxesRef, pendingGraftsRef, unborn });
   useBoardTakes({ id, off: isSystemBoard, setBoxes, boxesRef, lastSavedRef });
@@ -1900,7 +1901,7 @@ export function BoardEditor({ id }: { id: string }) {
               .board-canvas-wrap rendered at ~2px. legacy's own
               board-page container caps at maxWidth:1100 (board wants more
               room than prose's 720/760 measure); mirrored here. */}
-          <div className="board-area" style={boardBox
+          <div ref={areaRef} className="board-area" style={boardBox
             ? { width: boardBox.w, marginLeft: boardBox.l, marginRight: boardBox.r, flex: '0 0 auto', display: 'flex', flexDirection: 'column', position: 'relative' }
             : { width: 'min(100%, 1100px)', display: 'flex', flexDirection: 'column', position: 'relative' }}>
             {/* W5 - a Deck completes: the theme's existing goal celebration, once (an overlay on the stage's top edge; it takes no room) */}
