@@ -1,10 +1,13 @@
-// A FILTER ON A BOARD (the notes build brief, T5; behind ?notes=1, Machina; Fable's GO, Dec 9, 4:03 pm: colour and "no words yet" first, the tag field when T1 is named). Read live with a real pointer at 1366x768:
+// A FILTER ON A BOARD (the notes build brief, T5; behind ?notes=1, Machina; Fable's GO, Dec 9, 4:03 pm: colour and "no words yet" first, the tag field when T1 is named - it is: TRUST's T1, Dec 9, 8:21 pm). Read live with a real pointer at 1366x768:
 //   F1  the switch off: no funnel, nothing dimmed. The switch on, the row shut: every Card and the Board's own rect are where they were
 //   F2  the row opens above the Board and moves nothing; a colour, two colours, "no words yet", and both together dim exactly the others, and no Card moves
 //   F3  Only Matches gathers the matches for looking (a drag and Delete there change nothing); shutting the row puts the Board back: rects, the stored Board byte for byte, nothing queued to sync
 //   F4  a Card that dims loses its selection, and Delete takes no dimmed Card (the same key on a matching Card still asks)
 //   F5  a dimmed Card still opens          F6  the Walk steps over dimmed Cards          F7  Arbor and Flux draw nothing, switch on          F8  the row is in reach at 1920
 //   F9  the Storyboard and the Outline wear the same dim mark
+//   G1-G9 THE TAG FIELD (on a second Board): a Board whose Cards say no tag has no tag button; its list is this Board's tags, most used first, a ported Card not counted; a tag dims exactly the Cards that do not
+//       say it (case, and the backslash typing stores, both read by TRUST's one reader); two tags: either; a tag and a colour: both; the chip takes it out; typing narrows, Enter picks, Escape shuts the list alone;
+//       the field's keys never touch the Board; the Walk follows; nothing is saved
 //   P   every icon names itself in the pop-up
 //   M2, M3 (mutants, asserted landed): the dim mark taken off one Card, and one stored place moved: F2's and F3's reads go red
 // Run (from apps/desktop; the Actions harness, or a box turn):  node scripts/harness/board-filter-t5.mjs
@@ -193,6 +196,94 @@ await withHarness(async (app) => {
   }
   await press('[data-board-mode-tab="open"]', 1200);
 
+  // THE TAG FIELD (G1-G9), on a Board of its own so the checks above stand as they were
+  const TAGGED = ['t1', 't2', 't3', 't4', 't5', 't6'];
+  const tagCard = (id, text, x, y, more = {}) => ({ id, kind: 'text', text, x, y, w: 0.2, h: 0.14, z: Number(id.slice(1)), ...more });
+  await ev(`window.wrizoCreateJournalPage(${J({ id: 'flt-tags', text: 'The Gate', pageType: 'board', boxes: [
+    tagCard('t1', 'Low water #ch3', 0.04, 0.05, { color: 'c' }), tagCard('t2', 'Corrow #ch3 #place/gate', 0.3, 0.05), tagCard('t3', 'The road #road', 0.56, 0.05, { color: 'd' }),
+    tagCard('t4', '', 0.04, 0.25, { color: 'c' }), tagCard('t5', 'Copied #ch3 #ported', 0.3, 0.25, { sourceEntryId: 'flt-page' }), tagCard('t6', '\\#CH3 the inn', 0.56, 0.25)] })}); null`);
+  const enterTags = async () => {
+    await ev("location.hash = '#/'"); await sleep(500);
+    await ev("location.hash = '#/page/flt-tags'");
+    await app.waitFor("!!document.querySelector('.board-canvas [data-box-id=\"t6\"]')", { label: 'the tagged Board', timeout: 12000 }).catch(() => {});
+    await sleep(1800);
+  };
+  const T = () => ev(`(() => {
+    const R = (el) => { const r = el.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)]; };
+    const reach = (b) => { const r = b.getBoundingClientRect(); const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!h && (h === b || b.contains(h)); };
+    const cards = [...document.querySelectorAll('.board-canvas [data-box-id]')];
+    const list = document.querySelector('[data-filter-tags]');
+    return { out: cards.filter((e) => e.getAttribute('data-filtered-out') === 'true').map((e) => e.getAttribute('data-box-id')).sort(), rects: JSON.stringify(cards.map((e) => [e.getAttribute('data-box-id'), R(e)]).sort()), n: cards.length,
+      row: !!document.querySelector('.board-filter[data-open="true"]'), add: !!document.querySelector('[data-filter-tag-add]'), chips: [...document.querySelectorAll('[data-filter-tag-chip]')].map((e) => e.textContent.replace(/[^#\w\/-]/g, '')),
+      list: list ? [...list.querySelectorAll('[data-filter-tag]')].map((e) => e.getAttribute('data-filter-tag') + ':' + e.getAttribute('data-count')) : null, reach: list ? [...list.querySelectorAll('input, button')].every(reach) : false,
+      count: document.querySelector('.board-filter-count')?.textContent || null, ask: !!document.querySelector('.wz-delete-dialog') };
+  })()`);
+  const addTag = async (key) => { const a = await press('[data-filter-tag-add]'); return a && press(`[data-filter-tag="${key}"]`); };
+  const storedTags = () => ev(`(() => { window.wrizoFlushNow(); const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'flt-tags'); return { row: e ? JSON.stringify(e) : null, dirty: localStorage.getItem('writer-studio-dirty-v1') }; })()`);
+
+  await enter();
+  await funnel();
+  const none = await T();
+  await enterTags();
+  await sleep(600);
+  const plain = await T();
+  const saved = await storedTags();
+  await funnel();
+  const has = await T();
+  ok('G1 a Board whose Cards say no tag has no tag button; a Board that says one has', none.row && !none.add && has.row && has.add && has.rects === plain.rects, { none: none.add, has: has.add });
+
+  const listed = await press('[data-filter-tag-add]');
+  const menu = await T();
+  await shot('tag-list');
+  ok("G2 the list is this Board's tags, most used first, a ported Card not counted; it is in reach and moves nothing", listed && J(menu.list) === J(['ch3:3', 'place/gate:1', 'road:1']) && menu.reach && menu.rects === plain.rects && menu.out.length === 0, { listed, menu });
+  const g3 = await press('[data-filter-tag="ch3"]');
+  const tagged = await T();
+  await shot('tag');
+  ok('G3 a tag: its chip stands, the list shuts, exactly the Cards that do not say it dim (another case and a stored backslash both read), nothing moves', g3 && J(tagged.chips) === J(['#ch3']) && tagged.list === null && J(tagged.out) === J(['t3', 't4', 't5']) && tagged.count === '3 of 6 Cards' && tagged.rects === plain.rects, { g3, tagged });
+  await press('[data-filter-tag-add]');
+  const rest = await T();
+  const g4 = await press('[data-filter-tag="road"]');
+  const either = await T();
+  ok('G4 a second tag: either one matches, and a picked tag leaves the list', g4 && J(rest.list) === J(['place/gate:1', 'road:1']) && J(either.chips) === J(['#ch3', '#road']) && J(either.out) === J(['t4', 't5']) && either.count === '4 of 6 Cards', { rest: rest.list, either });
+  const g5 = await press('[data-filter-tag-chip="road"]');
+  const taken = await T();
+  ok('G5 the chip takes its tag out', g5 && J(taken.chips) === J(['#ch3']) && J(taken.out) === J(['t3', 't4', 't5']), { g5, taken });
+  await colour('c');
+  const bothT = await T();
+  ok('G6 a tag and a colour: both must hold', J(bothT.out) === J(['t2', 't3', 't4', 't5', 't6']) && bothT.count === '1 of 6 Cards', bothT);
+  await colour('c');
+  await press('[data-filter-tag-chip="ch3"]');
+
+  await press('[data-filter-tag-add]');
+  await app.type('ro'); await sleep(350);
+  const narrowed = await T();
+  await app.key('Enter'); await sleep(500);
+  const picked7 = await T();
+  await press('[data-filter-tag-add]');
+  await app.key('Escape'); await sleep(500);
+  const escaped = await T();
+  ok('G7 typing narrows the list, Enter picks the first, Escape shuts the list alone', J(narrowed.list) === J(['road:1']) && J(picked7.chips) === J(['#road']) && picked7.list === null && escaped.list === null && escaped.row && J(escaped.chips) === J(['#road']), { narrowed: narrowed.list, picked: picked7, escaped });
+
+  await press(card('t3'));
+  await press('[data-filter-tag-add]');
+  await app.type('x'); await app.key('Backspace'); await app.key('Delete'); await sleep(600);
+  const typedIn = await T();
+  await app.key('Escape'); await sleep(400);
+  ok("G8 the field's keys never touch the Board: a Card chosen, Backspace and Delete in the field ask nothing", !!typedIn.list && !typedIn.ask && typedIn.n === 6, typedIn);
+  await press('[data-filter-close]', 600);
+  const savedAfter = await storedTags();
+  ok('G9 nothing of the tag filter is saved: the stored Board byte for byte, nothing new queued to sync', !!saved.row && saved.row === savedAfter.row && saved.dirty === savedAfter.dirty, { row: saved.row === savedAfter.row, dirty: [saved.dirty, savedAfter.dirty] });
+
+  await enterTags();
+  await press('[data-board-mode-tab="walk"]', 1200);
+  await funnel(); await addTag('road'); await sleep(600);
+  const onRoad = await steps();
+  await press('[data-filter-tag-chip="road"]', 600); await addTag('place/gate'); await sleep(600);
+  const onGate = await steps();
+  ok('G9 the Walk follows the tags she changes', onRoad.length === 1 && /the road/i.test(String(onRoad[0])) && onGate.length === 1 && /corrow/i.test(String(onGate[0])), { onRoad, onGate });
+  await press('[data-filter-close]', 600);
+  await press('[data-board-mode-tab="open"]', 1200);
+
   // P: every icon names itself
   await enter();
   await funnel(); await colour('c');
@@ -204,6 +295,16 @@ await withHarness(async (app) => {
     await app.mouseMove(683, 500); await sleep(150);
   }
   ok('P every icon names itself in the pop-up', J(named) === J(['Filter', 'Yellow', 'No Words Yet', 'Dim the Rest', 'Only Matches', 'Close Filter']), named);
+  await enterTags();
+  await funnel(); await addTag('road');
+  const tagNames = [];
+  for (const sel of ['[data-filter-tag-add]', '[data-filter-tag-chip="road"]']) {
+    const q = await at(sel);
+    if (q) { await app.mouseMove(q.x, q.y); await sleep(350); }
+    tagNames.push(await ev("document.querySelector('[data-filter-tip]')?.textContent ?? null"));
+    await app.mouseMove(683, 500); await sleep(150);
+  }
+  ok('P the tag button and a chip name themselves in the pop-up', J(tagNames) === J(['Tag', 'Remove Tag']), tagNames);
 
   // F8: wider
   await app.emulateDpr(1, 1920, 1080);
@@ -223,7 +324,7 @@ await withHarness(async (app) => {
 });
 
 if (process.env.HARNESS_PARKED === '1') console.log('\nBOARD-FILTER-T5 PARKED: PASS (0 records) - a new file; it parks nothing of its own');
-const EXPECTED = 23;
+const EXPECTED = 34;
 const pass = count === EXPECTED && fails === 0;
 console.log(pass ? `\nBOARD-FILTER-T5 VERIFY: PASS (${count} checks)` : `\nBOARD-FILTER-T5 VERIFY: FAIL - ${fails}/${count} failed${count === EXPECTED ? '' : ` (expected ${EXPECTED} checks)`}`);
 process.exit(pass ? 0 : 1);
