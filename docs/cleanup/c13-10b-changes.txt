@@ -88,3 +88,10 @@
 +   talk?: true;
 # SESSION TO STORY (VISUAL-B, Dec 9; Nick, 1:32 pm: yes): one more VALUE of a Doc's kind, in a text column that exists; no migration.
 +   | 'session-notes'                          // a game master's session notes (Nick, Dec 9): Session to Story stands at their head; a copy that does not know it shows a plain Page
+# KINDS OF BOARD (FIX, Dec 9; step 4 S1; Nick, Dec 9: new values of boardKind): further values inside the same `boxes` jsonb; no column, no migration.
+-   boardKind?: 'board' | 'book';
++   // STEP 4 S1: the kinds she chooses are further values here (store/boardKind.ts NamedKind). Blank is no value; a value a copy does not know reads as Blank and is kept
++   boardKind?: 'board' | 'book' | 'plan' | 'world' | 'map' | 'storyboard' | 'sources' | 'series-plan';
+# THE PROJECT'S SERIES PLAN (FIX, Dec 9; step 4 S5; Nick ruled the value and the mark, Dec 9; S1's kind line above now carries 'series-plan')
++   // STEP 4 S5: on a row of the Project's series Plan, the book (Doc id) it and the rows under it are for (store/seriesPlan.ts), or 'not-made' for one not made yet. Absent = every book. Additive, inside the boxes jsonb
++   planBook?: string;

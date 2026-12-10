@@ -5,7 +5,8 @@ import { generateId, getJournalEntry, getJournalEntryIncludingDeleted, getSystem
 import { liveBoxes } from '../../store/boxTombstones';
 import { withCardText } from '../../store/textMarks';
 import { tickedLine, toggleTick, untick, type Ticked } from '../../store/tickLines';
-import { homeViewOf, kindOf, viewsOf, type BoardView } from '../../store/boardKind';
+import { homeViewOf, kindOf, openingViewOf, viewsOf, type BoardView } from '../../store/boardKind';
+import { useBoardKinds } from '../boardKinds/useBoardKinds';
 import { cardTypeStyle, ensureFaceLoaded } from '../../store/fontRoster';
 import { greyToShow, promptToShow } from '../../store/guided';
 import { registerFlush } from '../../store/flushRegistry';
@@ -61,6 +62,7 @@ type Ghost = { kind: 'move'; ids: string[]; dx: number; dy: number } | { kind: '
 type Step = { before: Box[]; ids: readonly string[]; did: readonly ('x' | 'y' | 'w' | 'h')[] | 'made' | 'gone'; tick?: Ticked };
 
 export function SplitBoard({ entry }: { entry: JournalEntry }) {
+  const kinds = useBoardKinds();
   const { t } = useDeskLexicon();
   const toast = useActionToast();
   const [, bump] = useReducer((n: number) => n + 1, 0);
@@ -70,7 +72,7 @@ export function SplitBoard({ entry }: { entry: JournalEntry }) {
   // a system board's cards are derived from elsewhere, and a board in the Trash is read, never edited: both stay look-only
   const editable = !!stored && !stored.deletedAt && !getSystemKind(stored);
   const offered = viewsOf(kindOf(cur)).filter((v) => SPLIT_VIEWS.includes(v));
-  const home = homeViewOf(cur);
+  const home = kinds ? openingViewOf(cur) : homeViewOf(cur);
   const [view, setView] = useState<BoardView>(offered.includes(home) ? home : 'open');
   const [cam, setCam] = useState({ s: 1, x: 0, y: 0 });
   const camRef = useRef(cam);
@@ -458,7 +460,7 @@ export function SplitBoard({ entry }: { entry: JournalEntry }) {
         </div>
       )}
       {popupBox && view === 'open' && (
-        <BoardCardPopup key={popupBox.id} scoped talk={popupBox.talk} initialText={popupBox.text ?? ''} prompt={promptToShow({ ...popupBox, text: '' }) ?? undefined} whole={!popupBox.deckStep}
+        <BoardCardPopup key={popupBox.id} scoped talk={popupBox.talk} tagCard={popupBox.kind === 'text' && !popupBox.sourceEntryId ? { boardId: id, boxId: popupBox.id } : undefined} initialText={popupBox.text ?? ''} prompt={promptToShow({ ...popupBox, text: '' }) ?? undefined} whole={!popupBox.deckStep}
           fontFace={popupBox.fontFace} fontSize={popupBox.fontSize}
           onCommit={(text) => popupRef.current.onText(popupBox.id, text)}
           onType={(patch) => popupRef.current.onType(popupBox.id, patch)}

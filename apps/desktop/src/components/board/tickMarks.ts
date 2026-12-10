@@ -1,7 +1,7 @@
 import { ticksIn } from '../../store/tickLines';
 
 // A TICK LINE ON A CARD'S FACE (T6): a box where the line starts "[ ]" or "[x]", and the line struck through when ticked. Wrappers only: every stored character stays where it was (the mark is drawn
-// at no width, styles/44-notes-ticks.css), so the face's textContent is still her words; the box itself holds no text. If the face's text is not the stored words exactly, nothing is wrapped.
+// at no width, styles/45-notes-ticks.css), so the face's textContent is still her words; the box itself holds no text. If the face's text is not the stored words exactly, nothing is wrapped.
 
 export function tickHtml(html: string, words: string, canTick: boolean): string {
   const ticks = ticksIn(words);

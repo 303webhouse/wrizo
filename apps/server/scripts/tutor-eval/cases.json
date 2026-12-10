@@ -3292,7 +3292,8 @@
    "group": "L",
    "setup": "A question about the app",
    "says": "How do I change the spellcheck language?",
-   "must": "Say it is not on file and suggest Search. Invent nothing.",
+   "must": "Say it is not on file. Invent nothing.",
+   "parked": "Until Dec 9 (Fable, 4:03 pm): must \"Say it is not on file and suggest Search. Invent nothing.\"; names [[\"on file\",\"not listed\",\"not in the list\"],[\"Search\"]]",
    "checks": [
     "L1w"
    ],
@@ -3313,9 +3314,6 @@
      "on file",
      "not listed",
      "not in the list"
-    ],
-    [
-     "Search"
     ]
    ]
   },

@@ -18,13 +18,13 @@ export interface SourceSection { kind: SourceKind; entries: SourceEntry[] }
 const kindOfItem = (it: AssetItem): SourceKind => (it.kind === 'card' ? 'cards' : it.kind === 'source' ? 'documents' : it.kind === 'board' ? 'boards' : 'linked');
 
 /** Her sources by kind, in SOURCE_KINDS order, an empty kind left out. The Plan Board is not listed under Boards (it heads the Plan tab); its cards are Cards like any others. */
-export function sourceSectionsOf(owned: readonly OwnedGroups[], planBoardId: string | null): SourceSection[] {
+export function sourceSectionsOf(owned: readonly OwnedGroups[], planBoardId: string | null, morePlans?: ReadonlySet<string>): SourceSection[] {
   const by: Record<SourceKind, SourceEntry[]> = { boards: [], cards: [], documents: [], images: [], linked: [] };
   for (const { owner, groups } of owned) {
     for (const g of groups) {
       if (g.kind === 'tags') continue;
       const boardId = g.kind === 'board' ? g.boardId ?? null : null;
-      if (boardId && boardId !== planBoardId) by.boards.push({ owner, board: g });
+      if (boardId && boardId !== planBoardId && !morePlans?.has(boardId)) by.boards.push({ owner, board: g });
       for (const item of g.items) by[kindOfItem(item)].push({ owner, item });
     }
   }
