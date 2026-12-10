@@ -18,6 +18,6 @@
 [data-theme='machina'] .reorg-tag-into > .reorg-tag-note{ flex-basis:100%; }
 [data-theme='machina'] .reorg-tag-into > button{ padding:2px 8px; border:1px solid var(--ink-border); background:none; font-family:var(--font-chromeLabel, monospace); font-size:12px; color:var(--text-hi); cursor:pointer; }
 [data-theme='machina'] .reorg-tags-said{ display:flex; align-items:center; gap:10px; padding:4px 12px 8px; font-size:12px; color:var(--text-mid); }
-[data-theme='machina'] .reorg-tags-said > button{ margin-left:auto; padding:2px 8px; border:1px solid var(--ink-border); background:none; font-size:12px; color:var(--text-hi); cursor:pointer; }
+[data-theme='machina'] .reorg-tags-said > button{ margin-left:auto; padding:2px 8px; border:1px solid var(--ink-border); background:none; font:inherit; font-size:12px; color:var(--text-hi); cursor:pointer; }
 [data-theme='machina'] .reorg-tags-foot{ padding:8px 12px; border-top:1px solid var(--ink-border); font-size:11.5px; line-height:1.45; color:var(--text-mid); }
 [data-theme='machina'] :is(.reorg-tag-icon, .reorg-tag-into > button, .reorg-tags-said > button, .reorg-tag-new):focus-visible{ outline:1px solid var(--accent-rest); outline-offset:-1px; }
