@@ -3,7 +3,7 @@
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const click = async (app, sel, ms = 700) => { await app.evalJs(`document.querySelector(${JSON.stringify(sel)})?.click(); null`); await sleep(ms); };
 
-export default {
+const screens = {
   'storyboard-1366': async (app, ctx) => {
     await app.emulateDpr(1, 1366, 768);
     await app.evalJs("localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); null");
@@ -28,3 +28,31 @@ export default {
     console.log(`PW ${ctx.tone} ${JSON.stringify(await app.evalJs("({ view: document.querySelector('.show-as-btn[aria-pressed=\"true\"]')?.getAttribute('data-view'), window: !!document.querySelector('.deck-wizard-dialog') })"))}`);
   },
 };
+
+// AFTER SHE PICKS: a Board with two Cards of hers, shown as a Storyboard or an Outline, "From a Preset" in Tools, Story, Three-Act. What can she see?
+const after = (view, row) => async (app, ctx) => {
+  await app.emulateDpr(1, 1366, 768);
+  await app.evalJs("localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); null");
+  await app.waitFor("typeof window.wrizoCreateJournalPage === 'function' && !!window.wrizoTheme", { label: 'the seams', timeout: 30000 }).catch(() => {});
+  const id = 'pw-' + view + '-' + ctx.tone;
+  await app.evalJs(`(() => { window.wrizoCreateJournalPage({ id: '${id}', text: 'Tidebreak', pageType: 'board', createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'loose',
+    boxes: ['Low water', 'The stone road appears'].map((t, i) => ({ id: '${id}-' + i, kind: 'text', x: 0.05, y: 0.05 + i * 0.14, w: 0.28, h: 0.1, z: i + 1, text: t, seq: i })) }); window.wrizoFlushNow(); return null; })()`);
+  await app.evalJs(`window.wrizoTheme.set('machina'); history.replaceState(null, '', '/#/page/${id}'); null`);
+  await app.reload();
+  await app.waitFor("!!document.querySelector('.wz-sliver-grip') && !!document.querySelector('.show-as-btn')", { label: 'the board', timeout: 20000 }).catch(() => {});
+  await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 }).catch(() => {});
+  await app.evalJs(`document.documentElement.setAttribute('data-room', '${ctx.tone === 'light' ? 'light' : 'dark'}'); null`);
+  await sleep(700);
+  await click(app, `.show-as-btn[data-view="${view}"]`, 700);
+  if (!(await app.evalJs("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await click(app, '.wz-sliver-grip', 700);
+  await app.evalJs("[...document.querySelectorAll('.wz-sliver .wz-sliver-item-btn')].find((x) => /From a (Preset|deck)/i.test(x.textContent || ''))?.click(); null");
+  await sleep(900);
+  await click(app, '.deck-wizard-dialog [data-door="story"]', 600);
+  await click(app, '.deck-wizard-dialog [data-deck-id="three-act"]', 800);
+  await click(app, '.deck-wizard-dialog .deck-wizard-option-btn', 1500);
+  console.log(`PW after ${view} ${ctx.tone} ${JSON.stringify(await app.evalJs(`(() => { const all = [...document.querySelectorAll('${row}')]; const seen = all.filter((e) => { const r = e.getBoundingClientRect(); if (r.bottom <= 0 || r.top >= innerHeight || r.right <= 0 || r.left >= innerWidth) return false; const h = document.elementFromPoint(Math.min(innerWidth - 1, r.left + r.width / 2), Math.min(innerHeight - 1, r.top + r.height / 2)); return !!h && e.contains(h); });
+    return { rows: all.length, seen: seen.length, tools: document.querySelector('.wz-sliver')?.getAttribute('data-open'), window: !!document.querySelector('.deck-wizard-dialog') }; })()`))}`);
+};
+screens['after-storyboard-1366'] = after('storyboard', '[data-sb-card]');
+screens['after-outline-1366'] = after('outline', '[data-outline-row]');
+export default screens;
