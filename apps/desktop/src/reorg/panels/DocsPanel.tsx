@@ -24,6 +24,7 @@ import { PLANS_GATE } from '../../store/plansGate';
 import { PresetPicker, type PickerDoor } from '../backMenu/PresetPicker';
 import { makePageFromPreset } from '../backMenu/myPresetMake';
 import { useMyPresets, type MyPreset } from '../backMenu/myPresets';
+import { makeBoardFromPreset, useMyBoardPresets, type MyBoardPreset } from '../backMenu/myBoardPresets';
 import type { SearchKind } from '../searchWords';
 import { RowPin } from './RowPin';
 import { RowMenu } from './RowMenu';
@@ -90,6 +91,7 @@ export function DocsPanel({ subject, navigate, travelFromCascade, closeCascade }
   // MY PRESETS (step 2 P2): under ?plans=1 in Machina only
   const minePossible = PLANS_GATE && theme === 'machina';
   const mineList = useMyPresets();
+  const myBoards = useMyBoardPresets();
   const [mineOpen, setMineOpen] = useState(false);
   const [doorAsk, setDoorAsk] = useState<PickerDoor | null>(null);
   useEffect(() => { if (doorAsk) setDoorAsk(null); }, [doorAsk]);   // NewDoors' own effect has taken it by now
@@ -163,6 +165,15 @@ export function DocsPanel({ subject, navigate, travelFromCascade, closeCascade }
     const from = getJournalEntry(subject.entry.id);
     navigate(routeForEntry(made), from?.text.trim() ? { state: { fromBoardId: from.id, fromBoardTitle: firstLine(from.text).slice(0, 60) } } : undefined);
   };
+  // her Board preset makes a new Board where any new Board would be born, and opens it
+  const makeBoardFromMine = (preset: MyBoardPreset) => {
+    setMineOpen(false);
+    const b = base();
+    if (!b) return;
+    const made = makeBoardFromPreset(preset, b);
+    const from = getJournalEntry(subject.entry.id);
+    navigate(routeForEntry(made), from?.text.trim() ? { state: { fromBoardId: from.id, fromBoardTitle: firstLine(from.text).slice(0, 60), backHere: true } } : undefined);
+  };
   const mineDoor = (door: PickerDoor) => {
     setMineOpen(false);
     setDoorAsk(door);
@@ -186,8 +197,8 @@ export function DocsPanel({ subject, navigate, travelFromCascade, closeCascade }
           </ul>
         </section>
       )}
-      <NewDoors onBlank={() => go({})} onGuide={() => setGuideOpen(true)} onMake={makeFromDoor} ask={doorAsk} mine={minePossible ? { count: mineList.length, open: () => setMineOpen(true) } : undefined} />
-      {minePossible && mineOpen && <PresetPicker title="myPresetNewPage" action="myPresetMakePage" onClose={() => setMineOpen(false)} onUse={makeFromMine} onDoor={mineDoor} />}
+      <NewDoors onBlank={() => go({})} onGuide={() => setGuideOpen(true)} onMake={makeFromDoor} ask={doorAsk} mine={minePossible ? { count: mineList.length + myBoards.length, open: () => setMineOpen(true) } : undefined} />
+      {minePossible && mineOpen && <PresetPicker title="myPresetNewPage" action="myPresetMakePage" boards="beside" onMakeBoard={makeBoardFromMine} onClose={() => setMineOpen(false)} onUse={makeFromMine} onDoor={mineDoor} />}
       {guideOpen && <GuidePanel onStart={(p) => startFromGuide(p)} onStartGuided={(p) => startFromGuide(p, true)} onClose={() => setGuideOpen(false)} />}
       <section className="wz-reorg-group" data-reorg-group="recent" aria-label={t('reorgRecent')}>
         <div className="wz-reorg-group-head wz-reorg-recent-head">
