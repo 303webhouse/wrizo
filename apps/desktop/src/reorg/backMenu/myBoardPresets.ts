@@ -6,7 +6,7 @@ import { PLANS_GATE } from '../../store/plansGate';
 import { boardFromShape, type BoardShape } from '../../store/boardPreset';
 import { prefsVersion, setPref, subscribePrefs } from '../prefsSaved';
 import { cleanName } from '../parts';
-import { BOARD_PRESETS_FACT, factSize, heldOf, NAME_MAX, PRESETS_CAP, PRESETS_FACT, stampAfter } from './myPresets';
+import { BOARD_PRESETS_FACT, factSize, heldOf, NAME_MAX, othersSize, PRESETS_CAP, stampAfter } from './myPresets';
 
 // HER BOARD PRESETS (PRESETS-B; Fable, Dec 10, 11:30 am): a Board's shape (store/boardPreset.ts) saved with her account in the fact `boardPresets`, one entry per preset under its own key with its own
 // stamp, a removed one left as null so no other device brings it back (the rules of myPresets.ts, and its one 64 KB cap). A Board made from one keeps nothing of the preset.
@@ -28,7 +28,7 @@ function put(id: string, preset: MyBoardPreset, at: string): BoardSaveResult {
   const { fieldAt, entries } = held();
   const next = { ...entries, [id]: preset, fieldAt: { ...fieldAt, [id]: at } };
   const size = JSON.stringify({ ...next, at }).length;
-  if (size + factSize(PRESETS_FACT) > PRESETS_CAP && size > factSize(BOARD_PRESETS_FACT)) return { ok: false, why: 'full' };
+  if (size + othersSize(BOARD_PRESETS_FACT) > PRESETS_CAP && size > factSize(BOARD_PRESETS_FACT)) return { ok: false, why: 'full' };
   setPref(BOARD_PRESETS_FACT, next);
   return { ok: true, id };
 }

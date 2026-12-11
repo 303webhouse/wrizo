@@ -8,7 +8,12 @@
 //       to every pixel under the column), and the reader is not blind (its control, her text in the vine's own colour, must come out under 4.5)
 //   R1  the redraw never rides the key: a letter typed in the same task leaves every vine path as it was; the drawing moves in the frames after it
 //   A1  the frame is real: the field is on screen, the vines are many and visible, the page wears Arbor (plateau) and the room read back is the room asked for
+//   P1  the seed's clock is held (below): the same case loaded again draws the same plant
 //   The page is 1366 x 768 at dpr 1. Every number printed in the detail is what the page said.
+//   THE SEED'S CLOCK (Fable, Dec 10, 10:35 pm): the vines' seed holds the moment the app loaded (RhizomeField's SESSION_START = Date.now()), so every run
+//   drew a different plant and G2's and S2's counts failed now and then on an unlucky one (trains L66, L72, L74). Date.now answers one fixed moment while
+//   each page loads (until DOMContentLoaded; the app is one bundle, so the seed is read inside that), then it is the real clock again. No line of a check
+//   is changed or loosened: each case now reads one fixed plant. P1 is what says the hold still reaches the seed.
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_FLOURISH: '1', WS_PLACE: '1' });
 const MODE = process.env.RD_MODE === 'intake' ? 'intake' : 'pages';
 if (MODE === 'intake') process.env.WS_ANON = '1';
@@ -70,10 +75,16 @@ const SHOW = "(() => { const s = document.getElementById('d4-hide'); if (s) s.re
 
 const sqrtp = (n) => Math.sqrt(Math.min(1, n / 100));
 
+const SEED_AT = 1790000000000;
+const HOLD = `(() => { const real = Date.now; Date.now = () => ${SEED_AT}; addEventListener('DOMContentLoaded', () => { Date.now = real; }, { once: true }); })();`;
+// a plant by its mains: which stem, where it leaves from, how long it is in full
+const plantOf = (s) => J(s.mains.map((m) => [m.stem, m.x0, m.y0, m.full]));
+
 await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
   const soft = async (expr, timeout = 20000) => { try { await app.waitFor(expr, { label: expr.slice(0, 60), timeout }); return true; } catch { return false; } };
   await app.emulateDpr(1, 1366, 768);
+  await app.cdp('Page.addScriptToEvaluateOnNewDocument', { source: HOLD });
   const where = MODE === 'intake' ? ['intake'] : ['free', 'draft'];
   for (const place of where) for (const room of ['night', 'day']) for (const n of [60, 99]) {
     const tag = `${place} ${n}w ${room}`;
@@ -156,6 +167,18 @@ await withHarness(async (app) => {
       ok(`C1 ${tag}: her words over the field read at 4.5:1 or better (worst pixel under her column), over a real stretch of pixels`,
         c.ink.n > 2000 && c.ink.min >= 4.5, J({ ink: s.ink, worst: c.ink, box: c.box, editor: s.editor }));
       ok(`C1c ${tag}: the contrast reader is not blind - her words in the colour of the column's own middle pixel come out under 4.5 against the same pixels`, c.control.min < 4.5, J(c.control));
+
+      // P1 (once per place): the page loaded again, its plant read again
+      if (n === 99 && room === 'night') {
+        await app.reload();
+        await soft("!document.querySelector('.wz-splash')", 25000); await soft("!!document.querySelector('.forward-only-editor')", 25000);
+        if (place !== 'intake') { await soft("typeof window.arbor2Clock === 'function'", 10000); await ev("window.arbor2Clock('23:00'); null"); }
+        await soft("(() => { const f = document.querySelector('.wz-rhizome-field'); return !!f && f.querySelectorAll('path.arbor2-vine[data-level]').length > 8; })()", 20000);
+        await sleep(3000);
+        const again = await ev(READ);
+        ok(`P1 ${tag}: the seed's clock is held - the same case loaded again draws the same plant (every main: its stem, where it leaves, its full length)`,
+          !!again && s.mains.length >= 8 && plantOf(again) === plantOf(s), J({ first: plantOf(s).slice(0, 160), again: again ? plantOf(again).slice(0, 160) : null }));
+      }
 
       // R1 (once per place and room, at 60 words: a word moves the count). The letter goes in through the page's own input path; the vines are read in the
       // letter's own frame (before it paints) and then every frame after
