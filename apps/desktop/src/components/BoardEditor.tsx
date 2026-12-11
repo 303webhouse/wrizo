@@ -1645,6 +1645,12 @@ export function BoardEditor({ id }: { id: string }) {
         />
       )}
       {cardBox}
+    </>
+  );
+  // A BOARD'S PRESETS WINDOW, and the two boxes its buttons open (Save as Preset, My Presets), stand beside whatever view is showing (they were part of the Open view's body above, so "From a Preset" did
+  // nothing on a Storyboard or an Outline). All three are portals: they take no room
+  const presetsWindow = (
+    <>
       {savePresetOpen && <SaveBoardPreset boxes={boxes} onClose={() => setSavePresetOpen(false)} onSaved={(name) => { setSavePresetOpen(false); actionToast.show(t('myPresetSaved').replace('{name}', () => name)); }} />}
       {myBoardsOpen && <PresetPicker title="myPresets" action="myPresetMakeBoard" boards="only" onClose={() => setMyBoardsOpen(false)} onMakeBoard={(preset) => {
         // a new Board where this one lives, never into this one; one tap brings her back
@@ -1994,6 +2000,7 @@ export function BoardEditor({ id }: { id: string }) {
                 matched={filterCards.filter(b => !dimmed?.has(b.id)).length} total={filterCards.length} gathers={boardMode === 'open'} tags={filterOpen ? tagsOnCards(filterCards) : []} />
             )}
             {boardContent}
+            {presetsWindow}
             {/* ONLY MATCHES: the matching Cards gathered, for looking, in a layer over the Board. The Board under it is never touched, so no place of hers can be written. */}
             {dimmed && filterOnly && boardMode === 'open' && (
               <div className="board-canvas board-gather" data-board-gather="">   {/* board-canvas: the Cards' own paper and ink are set there */}
@@ -2042,6 +2049,7 @@ export function BoardEditor({ id }: { id: string }) {
 
       <GoalCelebration celebrating={deckRewards.deck} />
       {boardContent}
+      {presetsWindow}
       {actionToast.node}
     </div>
   );
