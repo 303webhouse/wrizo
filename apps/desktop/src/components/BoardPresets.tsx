@@ -86,9 +86,11 @@ export interface BoardPresetsProps {
   embedded?: boolean;
   /** her saved Board presets (MY PRESETS): the host opens them */
   mine?: { count: number; open: () => void };
+  /** save THIS Board as a preset of hers; the Board's own menu has it too, but only a right-click finds that one (Fable, Dec 10, 4:30 pm) */
+  onSave?: () => void;
 }
 
-export function BoardPresets({ door: open, onDoor, decks, visual, onGuide, guideRef, onPick, onClose, embedded, leadRoom, mine }: BoardPresetsProps) {
+export function BoardPresets({ door: open, onDoor, decks, visual, onGuide, guideRef, onPick, onClose, embedded, leadRoom, mine, onSave }: BoardPresetsProps) {
   const { t } = useDeskLexicon();
   const theme = useTheme();
   const flux = theme === 'flux';
@@ -264,10 +266,19 @@ export function BoardPresets({ door: open, onDoor, decks, visual, onGuide, guide
           </button>
         ))}
       </div>
-      {mine && (
-        <button type="button" className="wz-doors-more wz-doors-mine wz-bp-mine" data-bp-mine="" onClick={() => { letGo(); mine.open(); }}>
-          <span>{t('myPresets')}</span><span data-mine-count="">{mine.count}</span>
-        </button>
+      {(mine || onSave) && (
+        <div className="wz-bp-own">
+          {mine && (
+            <button type="button" className="wz-doors-more wz-doors-mine wz-bp-mine" data-bp-mine="" onClick={() => { letGo(); mine.open(); }}>
+              <span>{t('myPresets')}</span><span data-mine-count="">{mine.count}</span>
+            </button>
+          )}
+          {onSave && (
+            <button type="button" className="wz-doors-more wz-bp-mine" data-bp-save="" onClick={() => { letGo(); onSave(); }}>
+              <span>{t('myPresetSave')}</span>
+            </button>
+          )}
+        </div>
       )}
       <div className="wz-bp-cards" data-bp-cards={q ? 'found' : open ?? ''} onScroll={letGo}>
         {hits ? (
