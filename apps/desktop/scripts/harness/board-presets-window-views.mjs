@@ -95,7 +95,7 @@ await withHarness(async (app) => {
       else if (await has(`${PANEL} .deck-wizard-continue`)) await press(`${PANEL} .deck-wizard-continue`, 700);
       else break;
     }
-    await sleep(900);
+    await sleep(2800);   // the Board saves two seconds after a change (AUTOSAVE_MS)
   };
   for (const [view, id, row] of [['storyboard', 'pw-sb', '[data-sb-card]'], ['outline', 'pw-ol', '[data-outline-row]']]) {
     await open(id);
