@@ -9,9 +9,11 @@ export default {
     await app.evalJs("localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); null");
     await app.waitFor("typeof window.wrizoCreateJournalPage === 'function' && !!window.wrizoTheme", { label: 'the seams', timeout: 30000 }).catch(() => {});
     await app.evalJs(`(() => { if (localStorage.getItem('pw-seeded')) return null;
-      const names = ['Low water', 'The stone road appears', 'Ilse walks out past the posts', 'The warden calls them home'];
-      window.wrizoCreateJournalPage({ id: 'pw-frame', text: 'Tidebreak', pageType: 'board', createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'loose',
-        boxes: names.map((t, i) => ({ id: 'pw-' + i, kind: 'text', x: 0.05, y: 0.05 + i * 0.14, w: 0.28, h: 0.1, z: i + 1, text: t, seq: i })) });
+      const lanes = [{ id: 'l1', title: 'Act One' }, { id: 'l2', title: 'Act Two' }, { id: 'l3', title: 'Act Three' }];
+      const names = ['Low water', 'The stone road appears', 'Ilse walks out past the posts', 'The warden calls them home', 'The first bargain', 'Night on the road', 'The drowned gate', 'What the warden said'];
+      const boxes = [{ id: 'pw-m', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, lanes }];
+      lanes.forEach((l, k) => names.forEach((t, i) => boxes.push({ id: 'pw-' + k + '-' + i, kind: 'text', x: 0.02 + k * 0.32, y: 0.02 + i * 0.11, w: 0.28, h: 0.09, z: k * 8 + i + 1, text: t, seq: k * 8 + i, laneId: l.id })));
+      window.wrizoCreateJournalPage({ id: 'pw-frame', text: 'Tidebreak', pageType: 'board', createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'loose', boxes });
       localStorage.setItem('pw-seeded', '1'); window.wrizoFlushNow(); return null; })()`);
     await app.evalJs("window.wrizoTheme.set('machina'); history.replaceState(null, '', '/#/page/pw-frame'); null");
     await app.reload();
