@@ -8,6 +8,7 @@ import { presetBar, removePreset, restorePreset, savePreset, useMyPresets, type 
 import { removeBoardPreset, renameBoardPreset, restoreBoardPreset, saveBoardPreset, useMyBoardPresets, type MyBoardPreset } from './myBoardPresets';
 import { removeProjectPreset, renameProjectPreset, restoreProjectPreset, saveProjectPreset, useMyProjectPresets, type MyProjectPreset } from './myProjectPresets';
 import { PresetEditor } from './PresetEditor';
+import { INSIDE_GLYPH, PresetInside } from './PresetInside';
 
 // MY PRESETS (PRESETS-B, step 2 P2; mockup A1): her presets as cards, the sentence of what the chosen one holds, and one button. Two doors lead here, under ?plans=1: "My Presets" under the New Page doors (the button is "Make Page")
 // and "My Presets" in the Plan tab's Presets list (the button is "Fill the Plan"). A card draws the preset's SHAPE, bars for its rows or Sections in their colours, never a word of them. The box writes nothing: the host does.
@@ -89,6 +90,9 @@ export function PresetPicker({ title, action, onUse, onDoor, onClose, boards, on
   const [editing, setEditing] = useState<{ id: string | null; preset: MyPreset | null } | null>(null);   // the editor open: a preset of hers, or a new one
   const editingRef = useRef(editing);
   editingRef.current = editing;
+  const [inside, setInside] = useState<Shown | null>(null);   // "What's in It", open: a Board or Project preset being read
+  const insideRef = useRef(inside);
+  insideRef.current = inside;
   const [full, setFull] = useState(false);   // a Duplicate that found no room
   const field = useRef<HTMLInputElement | null>(null);
   const root = useRef<HTMLDivElement | null>(null);
@@ -96,7 +100,7 @@ export function PresetPicker({ title, action, onUse, onDoor, onClose, boards, on
     const was = document.activeElement as HTMLElement | null;
     field.current?.focus();
     const key = (e: KeyboardEvent): void => {
-      if (editingRef.current) return;
+      if (editingRef.current || insideRef.current) return;
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (renamingRef.current) { renamingRef.current = null; setRenaming(null); } else onClose(); return; }
       if (e.key !== 'Tab' || !root.current) return;
       const items = [...root.current.querySelectorAll<HTMLElement>('input, button:not(:disabled)')];
@@ -219,6 +223,7 @@ export function PresetPicker({ title, action, onUse, onDoor, onClose, boards, on
                       )}
                       {chosen?.id === id && (
                         <span className="wz-mine-acts">
+                          {act('inside', 'myPresetInside', project.name, INSIDE_GLYPH, id, () => setInside(x))}
                           {act('rename', 'myPresetRename', project.name, 'M9.5 2l2.5 2.5L5 11.5H2.5V9z', id, () => setRenaming({ id, name: project.name }))}
                           {act('copy', 'myPresetCopy', project.name, 'M4.5 4.5h8v8h-8zM2 9.5V2h7.5', id, () => duplicate(x))}
                           {act('delete', 'myPresetDelete', project.name, 'M2.5 3.5h9M5.5 3.5v-2h3v2M3.5 3.5l.6 9h5.8l.6-9M5.8 6v4M8.2 6v4', id, () => remove(x))}
@@ -249,6 +254,7 @@ export function PresetPicker({ title, action, onUse, onDoor, onClose, boards, on
                       )}
                       {chosen?.id === id && (
                         <span className="wz-mine-acts">
+                          {act('inside', 'myPresetInside', board.name, INSIDE_GLYPH, id, () => setInside(x))}
                           {act('rename', 'myPresetRename', board.name, 'M9.5 2l2.5 2.5L5 11.5H2.5V9z', id, () => setRenaming({ id, name: board.name }))}
                           {act('copy', 'myPresetCopy', board.name, 'M4.5 4.5h8v8h-8zM2 9.5V2h7.5', id, () => duplicate(x))}
                           {act('delete', 'myPresetDelete', board.name, 'M2.5 3.5h9M5.5 3.5v-2h3v2M3.5 3.5l.6 9h5.8l.6-9M5.8 6v4M8.2 6v4', id, () => remove(x))}
@@ -302,6 +308,7 @@ export function PresetPicker({ title, action, onUse, onDoor, onClose, boards, on
     </div>,
     document.body,
   )}
+  {inside && (inside.project || inside.board) && <PresetInside project={inside.project} board={inside.board} line={inside.project ? projectLine(inside.project) : cardsLine(inside.board!)} onClose={() => setInside(null)} />}
   {editing && <PresetEditor id={editing.id} preset={editing.preset} onClose={() => setEditing(null)} onSaved={(id) => { setEditing(null); setPicked(id); setGone(null); setQuery(''); }} />}
   </>);
 }

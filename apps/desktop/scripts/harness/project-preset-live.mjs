@@ -143,7 +143,8 @@ await withHarness(async (app) => {
   const m1 = await app.evalJs(BOX);
   ok('M1: New Project guide, "My Presets": a Project card, "Start Project", Rename, Duplicate and Delete, and no "None of your writing"',
     !!m1 && J(m1.cards) === J([['Kingdom Starter', 'Project · 2 Pages, 2 Boards', true]]) && m1.use === 'Start Project' && !m1.neu
-    && J(m1.acts) === J(['Rename “Kingdom Starter”', 'Duplicate “Kingdom Starter”', 'Delete “Kingdom Starter”']) && !!m1.sum && !/None of your writing/.test(m1.sum), J(m1));
+    // [WHAT'S IN IT, Fable Dec 10 11:29 pm: a fourth button; SUCCESSOR below] && J(m1.acts) === J(['Rename “Kingdom Starter”', 'Duplicate “Kingdom Starter”', 'Delete “Kingdom Starter”']) && !!m1.sum && !/None of your writing/.test(m1.sum), J(m1));
+    && J(m1.acts) === J(['What’s in “Kingdom Starter”', 'Rename “Kingdom Starter”', 'Duplicate “Kingdom Starter”', 'Delete “Kingdom Starter”']) && !!m1.sum && !/None of your writing/.test(m1.sum), J(m1));
 
   await press(app, '[data-mine-rename]'); await app.evalJs("document.querySelector('[data-mine-rename-field]')?.select(); null"); await type(app, 'Realm'); await key(app, 'Enter', 13);
   const named = (await live(app))[0]?.[1].name;

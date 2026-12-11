@@ -485,6 +485,8 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   myPresetUnnamedDoc: 'Page with no name',
   myPresetKeptNames: 'The names you typed for its Pages and Boards',
   myPresetKeptDocs: 'Each Page’s Sections, setup and Plan',
+  myPresetInsideDocs: 'Pages',
+  myPresetInsideSections: 'Sections',
   myPresetKeptLinks: 'Which Boards go with which Page',
   myPresetLeftAllText: 'Words in your Pages and Cards',
   myPresetDocKind: 'Page preset',

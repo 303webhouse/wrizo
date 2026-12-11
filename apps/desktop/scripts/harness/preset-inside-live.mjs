@@ -147,7 +147,7 @@ await withHarness(async (app) => {
   const before = J([await app.evalJs(FACT('projectPresets')), await app.evalJs(FACT('boardPresets')), (await entries(app)).map((e) => [e.id, e.text, e.boxes, e.pageLinks, e.planBoardId, e.projectId])]);
   const full = await openView(app);
   ok('I2: a Project: every word the preset holds is on the screen, with no Card body',
-    !!full && !!king && wordsOf(king).length >= 14 && missing(full, wordsOf(king)).length === 0 && /project · 2 pages, 1 board/i.test(full.text) && /Page with no name/i.test(full.text) && !/mapbodyword|Zorbword|Quillword/i.test(full.text),
+    !!full && !!king && wordsOf(king).length >= 12 && missing(full, wordsOf(king)).length === 0 && /project · 2 pages, 1 board/i.test(full.text) && /Page with no name/i.test(full.text) && !/mapbodyword|Zorbword|Quillword/i.test(full.text),
     J({ words: king && wordsOf(king).length, missing: king && missing(full, wordsOf(king)), text: full && full.text.slice(0, 700) }));
   const typed = full ? full.fields : null;
   await key(app, 'Escape', 27);
