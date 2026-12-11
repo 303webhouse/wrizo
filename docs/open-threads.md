@@ -5173,3 +5173,10 @@ Evidence: `docs/evidence/box-logs/arbor-turn4-82f4bed2/` (the turn log with the 
 **On the box:** nothing.
 **Open:** Railway stops reading `railway.json` on 2027-01-01: five values for Nick to type, then a train removes the file on his yes.
 **Not tried:** by Nick on the live site. Evidence: `docs/evidence/box-logs/deploy-train-l76-f0cd9eeab/`, `docs/evidence/l76-pair/`.
+
+## (400) OPS-ONLY TIP MERGED, NOT DEPLOYED: the nightly-copy job's tools default to Postgres 18 — `git 48b60a010 (train-l77-1)`; the app stays on L76 `f0cd9eeab` / railway 699b6be8 — 2026-12-11 / Dec 11, 2:12 pm MT (chat 1)
+
+**What it is:** TRUST's `c5d944167` (`trust/nightly-copy-pg18`): the job's Postgres tools default to 18 (`ARG PG_VERSION=18`), a plain-words stop when the tools are older than the database, a README line for `PG_VERSION`, and three more checks (19 in all). Four files, all under `ops/nightly-copy/`; nothing the app builds, serves or tests. `git diff --stat main <tip>`: `ops/nightly-copy/Dockerfile`, `README.md`, `check.mjs`, `copy.sh` (30 insertions, 2 deletions).
+**The rule it went under (Fable, Dec 11, 2:04 pm):** an ops-only tip goes to `main` on the 55 guards clean on the merged tip and the tip's own check green. No pair, no deploy, no build.
+**The tests:** SOURCE GUARDS on the merged tip, both legs, clean (48874161943); browserless 48874166403 green; TRUST's check green 19 of 19 (48871418101; red first 48868444369).
+**Live release:** unchanged: L76 `f0cd9eeab`, Railway `699b6be8`. Nothing was built or deployed.
