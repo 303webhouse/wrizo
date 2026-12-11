@@ -16,6 +16,9 @@
 //   N13 the job also builds for a PostgreSQL 18 database
 //   N14 the test restore also opens the copy into a NEWER server (a new Railway database is the newest there is)
 //   N15 a copy cut short fails and leaves the database empty;  M15 (mutant) a restore with no one transaction leaves tables behind (LANDED)
+//   N16 (Fable, Dec 11, 1:06 pm) the job's own default is the Postgres 18 tools, which also read older databases
+//   N17 tools OLDER than the database (16 against 18) refuse in plain words that name PG_VERSION, upload nothing, print no password; the same database with the default tools is copied
+//   N18 the README names PG_VERSION and says what it is for
 import { execFileSync, spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
@@ -199,6 +202,25 @@ try {
   writeFileSync(mutant, loose);
   const landed = loose !== source && restore(short, key.path, 'empty_d', PG_PORT, mutant).code !== 0 && tables('empty_d') > 0;
   ok('M15 (mutant) a restore with no one transaction leaves tables behind: N15 would catch it (LANDED)', landed, loose === source ? 'mutation point not found' : `tables: ${tables('empty_d')}`);
+
+  // N16 to N18: the default is the 18 tools, and tools older than the database say so in plain words
+  const defaultTools = run('docker', ['run', '--rm', '--entrypoint', 'pg_dump', 'wz-copy', '--version']);
+  ok('N16: the job\'s default (no build argument) is the Postgres 18 tools', built.code === 0 && / 18\./.test(defaultTools.out), defaultTools.out);
+
+  const sixteen = run('docker', ['build', '-t', 'wz-copy-16', '--build-arg', 'PG_VERSION=16', here]);
+  const newerDatabase = jobEnv(key.publicKey, { SINGLE_SHOT_MODE: 'true', BACKUP_DATABASE_URL: address('postgres', dbPassword, NEWER_PORT) });
+  const countBefore = objects().length;
+  const tooOld = run('docker', ['run', '--rm', '--network', 'host', ...jobArgs(newerDatabase), 'wz-copy-16'], { env: newerDatabase });
+  const countRefused = objects().length;
+  const control = job(newerDatabase);
+  ok('N17: tools older than the database (16 against 18) refuse in plain words naming PG_VERSION, upload nothing and print no password; the default tools copy that same database',
+    sixteen.code === 0 && tooOld.code !== 0 && /no copy/.test(tooOld.out) && /PG_VERSION/.test(tooOld.out) && /older than the database/.test(tooOld.out) && !tooOld.out.includes(dbPassword)
+      && countRefused === countBefore && control.code === 0 && objects().length === countBefore + 1,
+    `${tooOld.out} | control: ${control.out}`);
+
+  const readme = existsSync(join(here, 'README.md')) ? readFileSync(join(here, 'README.md'), 'utf8') : '';
+  const pgLines = readme.split('\n').filter((l) => l.includes('PG_VERSION'));
+  ok('N18: the README names PG_VERSION and says what it is for (the major version of the Postgres tools, 18 unless set)', pgLines.some((l) => /major version/i.test(l)) && pgLines.some((l) => /\b18\b/.test(l)), pgLines.join(' / '));
 } catch (error) {
   ok('THREW', false, error.message);
 } finally {
