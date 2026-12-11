@@ -37,7 +37,7 @@ const CAS_TRIES = 3;
 const PREFS_MAX = 128 * 1024;
 const FACT_RE = /^[a-z][A-Za-z0-9]{0,31}$/;
 /** The facts saved whatever the reorg's switch (Fable, Nov 19, 11:20 pm: the room; Nov 20, 12:15 pm: the session's writing settings; 5:15 pm: the writing goal): account data in every theme. */
-export const SWITCHLESS: ReadonlySet<string> = new Set(['room']).add('writing').add('goal').add('flourishOff').add('distractionFree').add('screenTears').add('themeCustom').add('noAi').add('deskTheme').add('presets').add('boardPresets');   // the flourish spec §7 and flourish-v3 §2 (store/flourish.ts); the Themes panel's Customize (store/themeCustom.ts)
+export const SWITCHLESS: ReadonlySet<string> = new Set(['room']).add('writing').add('goal').add('flourishOff').add('distractionFree').add('screenTears').add('themeCustom').add('noAi').add('deskTheme').add('presets').add('boardPresets').add('projectPresets');   // the flourish spec §7 and flourish-v3 §2 (store/flourish.ts); the Themes panel's Customize (store/themeCustom.ts)
 const allowed = (name: string): boolean => reorgInMachina() || SWITCHLESS.has(name);
 
 // ---- the merge (pure) ---------------------------------------------------------------------------------------------------
@@ -186,9 +186,9 @@ export function setPref(name: string, value: Record<string, unknown>): void {
 // the largest fact that is not yet there left as the account has it (the presets, in practice); the device keeps its whole copy, and this says which facts are held back.
 let heldBack: readonly string[] = [];
 export function prefsHeldBack(): readonly string[] { return heldBack; }
-export function presetsHeldBack(): boolean { return heldBack.includes('presets') || heldBack.includes('boardPresets'); }
+export function presetsHeldBack(): boolean { return heldBack.includes('presets') || heldBack.includes('boardPresets') || heldBack.includes('projectPresets'); }
 /** True when signing out would take presets that are only on this device: held back, or a copy too large ever to have gone up (offline, or not yet asked). */
-export function presetsWouldBeLost(): boolean { return presetsHeldBack() || (!!(prefs.presets || prefs.boardPresets) && JSON.stringify(prefs).length > PREFS_MAX); }
+export function presetsWouldBeLost(): boolean { return presetsHeldBack() || (!!(prefs.presets || prefs.boardPresets || prefs.projectPresets) && JSON.stringify(prefs).length > PREFS_MAX); }
 function hold(names: readonly string[]): void {
   if (canon(names) === canon(heldBack)) return;
   heldBack = names;
