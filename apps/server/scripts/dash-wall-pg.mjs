@@ -103,7 +103,7 @@ try {
   await reader.query('set default_transaction_read_only = off');   // so the grants alone are what refuses
   const writes = {};
   for (const [name, sql] of [['insert a total', `insert into dash.totals (span, starts, measure) values ('week', current_date, 'writers_wrote')`], ['change a total', 'update dash.totals set value = 9'], ['delete a total', 'delete from dash.totals'],
-    ['write her table', `insert into drafts (id, user_id, text, updated_at) values ('z', '${uid}', 'z', now())`], ['make a table in dash', 'create table dash.z (a int)'], ['make a table beside hers', 'create table public.z (a int)']]) {
+    ['write her table', `insert into drafts (id, user_id, text, updated_at) values ('z', '${uid}', 'z', now())`], ['make a table in dash', 'create table dash.z (a int)'], ['make a table beside hers', 'create table public.z (a int)'], ['make a scratch table', 'create temporary table z (a int)']]) {
     writes[name] = await code(reader, sql);
   }
   ok('W4 the dashboard\'s role can write nothing, even with read-only switched off', Object.values(writes).every((x) => x === '42501'), writes);
