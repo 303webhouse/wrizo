@@ -23,7 +23,7 @@ try {
   await withHarness(async (app) => {
     const ev = (js) => app.evalJs(js);
     const stored = async () => {
-      await sleep(900);
+      await sleep(2400);   // a Board saves its Cards on a delay (as notes-walk-mends waits it out)
       return ev(`window.wrizoFlushNow(); (() => { const b = (JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'o-board') || {}).boxes || []; return ${J(IDS)}.map((id) => b.find((x) => x.id === id)?.text ?? null); })()`);
     };
     const rows = () => ev(`(() => Object.fromEntries(${J(IDS)}.map((id) => { const r = document.querySelector('[data-outline-row="' + id + '"]'); return [id, { title: r?.querySelector('input')?.value ?? null, body: r?.querySelector('.board-outline-body')?.textContent ?? null }]; })))()`);
