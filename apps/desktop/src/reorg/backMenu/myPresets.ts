@@ -22,8 +22,11 @@ import { docOfPage, partOfRow } from './planPart';
 // later edit of one preset wins whole. A removed preset stays as null with a later stamp, so another device cannot bring it back.
 //
 // THE CAP: the server takes 128 KB for ALL her preferences and the app says nothing when a write is refused, so the presets keep to 64 KB and the next save is refused here, with a sentence.
+//
+// BOARD PRESETS (myBoardPresets.ts) are a fact of their own, `boardPresets`: a copy that knows only Page presets reads every entry of `presets` as one. The same rules, and the one cap for both.
 
 export const PRESETS_FACT = 'presets';
+export const BOARD_PRESETS_FACT = 'boardPresets';
 export const PRESETS_CAP = 64 * 1024;
 export const NAME_MAX = 120;
 export const HINT_MAX = 600;
@@ -114,14 +117,17 @@ export function shapeFromPage(pageId: string): (PresetShape & { words: number })
   return { sections, ...(setup ? { setup } : {}), ...(style ? { style } : {}), rows, words };
 }
 
-interface Held { fieldAt: Record<string, string>; entries: Record<string, MyPreset | null> }
-function held(): Held {
-  const { at, fieldAt, ...entries } = (getPref(PRESETS_FACT) ?? {}) as Record<string, unknown>;
+/** One preset fact as it is held: its entries and their own stamps. */
+export function heldOf<T>(fact: string): { fieldAt: Record<string, string>; entries: Record<string, T | null> } {
+  const { at, fieldAt, ...entries } = (getPref(fact) ?? {}) as Record<string, unknown>;
   void at;
-  return { fieldAt: { ...((fieldAt ?? {}) as Record<string, string>) }, entries: entries as Record<string, MyPreset | null> };
+  return { fieldAt: { ...((fieldAt ?? {}) as Record<string, string>) }, entries: entries as Record<string, T | null> };
 }
+const held = () => heldOf<MyPreset>(PRESETS_FACT);
+/** What a preset fact takes of the one cap. */
+export const factSize = (fact: string): number => { const v = getPref(fact); return v ? JSON.stringify(v).length : 0; };
 // a stamp strictly after the entry's last one, so two acts inside one millisecond still read in the order she made them
-const stampAfter = (prev: string | undefined): string => new Date(Math.max(Date.now(), prev ? Date.parse(prev) + 1 : 0)).toISOString();
+export const stampAfter = (prev: string | undefined): string => new Date(Math.max(Date.now(), prev ? Date.parse(prev) + 1 : 0)).toISOString();
 
 /** Her presets, newest first. */
 export function myPresets(): { id: string; preset: MyPreset }[] {
@@ -143,7 +149,7 @@ export function updatePreset(id: string, name: string, shape: PresetShape): { ok
   const next = { ...entries, [id]: presetOf(called, entries[id]?.made ?? at, shape) };
   const stamps = { ...fieldAt, [id]: at };
   const size = sizeOf(next, stamps, at);
-  if (size > PRESETS_CAP && size > sizeOf(entries, fieldAt, at)) return { ok: false, why: 'full' };
+  if (size + factSize(BOARD_PRESETS_FACT) > PRESETS_CAP && size > sizeOf(entries, fieldAt, at)) return { ok: false, why: 'full' };
   setPref(PRESETS_FACT, { ...next, fieldAt: stamps });
   return { ok: true, id };
 }
@@ -156,7 +162,7 @@ export function savePreset(name: string, shape: PresetShape): { ok: true; id: st
   const made = new Date().toISOString();
   const preset = presetOf(called, made, shape);
   const next = { ...entries, [id]: preset, fieldAt: { ...fieldAt, [id]: made } };
-  if (JSON.stringify({ ...next, at: made }).length > PRESETS_CAP) return { ok: false, why: 'full' };
+  if (JSON.stringify({ ...next, at: made }).length + factSize(BOARD_PRESETS_FACT) > PRESETS_CAP) return { ok: false, why: 'full' };
   setPref(PRESETS_FACT, next);
   return { ok: true, id };
 }
