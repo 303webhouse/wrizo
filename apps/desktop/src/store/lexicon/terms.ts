@@ -195,7 +195,7 @@ export type DeskTermId =
   | 'reorgLensLabel' | 'reorgLensStructure' | 'reorgLensTone' | 'reorgLensConsistency' | 'reorgLensUsage' | 'reorgLensPunctuation' | 'reorgLensCitations' | 'reorgLensAskOwn' | 'reorgLenStructure1' | 'reorgLenStructure2' | 'reorgLenStructure3' | 'reorgLenTone1' | 'reorgLenTone2' | 'reorgLenTone3' | 'reorgLensReader' | 'reorgLensSending' | 'reorgLenReader1' | 'reorgLenReader2' | 'reorgLenReader3' | 'reorgLenSending1' | 'reorgLenSending2' | 'reorgLenSending3' | 'reorgLenConsistency1' | 'reorgLenConsistency2' | 'reorgLenConsistency3' | 'reorgLenUsage1' | 'reorgLenUsage2' | 'reorgLenUsage3' | 'reorgLenPunctuation1' | 'reorgLenPunctuation2' | 'reorgLenPunctuation3' | 'reorgLenCitations1' | 'reorgLenCitations2' | 'reorgLenCitations3' | 'reorgLensAskPlaceholder'
   | 'reorgAssetsOwnBoard' | 'reorgAssetsOpenBoard' | 'reorgAssetsLinkedDirectly'
   // A FILTER ON A BOARD (T5; behind ?notes=1, Machina): the funnel, no words yet, the two ways of showing, the way out, the count
-  | 'boardFilter' | 'boardFilterNoWords' | 'boardFilterDim' | 'boardFilterOnly' | 'boardFilterClose' | 'boardFilterCount' | 'boardFilterTag' | 'boardFilterTagOff'
+  | 'boardFilter' | 'boardFilterNoWords' | 'boardFilterDim' | 'boardFilterOnly' | 'boardFilterClose' | 'boardFilterCount' | 'boardFilterTag' | 'boardFilterTagOff' | 'boardFilterColour'
   // THE PLAN'S BASICS (VISUAL-B, Dec 7; behind ?plans=1, Machina): the empty Plan's three doors, the row field's hint, Plan From My Sections, the two quiet marks
   | 'planEmptyHead' | 'planEmptyLine' | 'planEmptyType' | 'planEmptyPreset' | 'planEmptySections' | 'tagPickerLabel' | 'tagPickerNew' | 'tagPickerHint' | 'planAddHint' | 'planSecTitle' | 'planSecLeft' | 'planSecLeftOne' | 'planSecRight' | 'planSecRightOne' | 'planSecWords' | 'planSecWordsOne' | 'planSecNoWords' | 'planSecNote' | 'planSecFoot' | 'planSecMake' | 'planSecCancel' | 'planNoSection' | 'planFootCount' | 'planFootCountOne' | 'planSecMade' | 'planSecMadeOne' | 'planSecNone'
   | 'boardKindPlan' | 'boardKindWorld' | 'boardKindMap' | 'boardKindStoryboard' | 'boardKindSources' | 'boardKindBlank' | 'boardKindPlanLine' | 'boardKindWorldLine' | 'boardKindMapLine' | 'boardKindStoryboardLine' | 'boardKindSourcesLine' | 'boardKindBlankLine' | 'boardKindChip' | 'boardKindFoot' | 'newBoardTitle' | 'newBoardName' | 'newBoardKind' | 'newBoardFoot' | 'newBoardCancel' | 'newBoardMake'
@@ -206,6 +206,7 @@ export type DeskTermId =
   | 'myPresetSave' | 'myPresetSaveBtn' | 'myPresetName' | 'myPresetKind' | 'myPresetKindPage' | 'myPresetWillMake' | 'myPresetKept' | 'myPresetLeft' | 'myPresetKeptSections' | 'myPresetSectionOne' | 'myPresetSections' | 'myPresetSpan' | 'myPresetKeptColours' | 'myPresetKeptSetup' | 'myPresetPaper' | 'myPresetKeptRows' | 'myPresetRowOne' | 'myPresetRows' | 'myPresetKeptAsks' | 'myPresetKeptAsksSub' | 'myPresetLeftWords' | 'myPresetStayOne' | 'myPresetStay' | 'myPresetLeftSources' | 'myPresetLeftFeedback' | 'myPresetUnnamed' | 'myPresetFoot' | 'myPresetFull' | 'myPresetSaved' | 'myPresetsHeld' | 'myPresetsLost' | 'myPresetsLogOut' | 'myPresetsStay'
   // MY PRESETS (P2): the picker (mockup A1) and its two doors
   | 'myPresets' | 'myPresetDelete' | 'myPresetDeleted' | 'myPresetBlank' | 'myPresetNewPage' | 'myPresetSearch' | 'myPresetMakePage' | 'myPresetFill' | 'myPresetCardRows' | 'myPresetCardRowOne' | 'myPresetCardSections' | 'myPresetCardSectionOne' | 'myPresetQuestions' | 'myPresetMade' | 'myPresetSum' | 'myPresetSumAsk' | 'myPresetSumAskOne' | 'myPresetSumColours' | 'myPresetSumColourOne' | 'myPresetNone' | 'myPresetNoMatch' | 'myPresetFilled' | 'myPresetFilledOne'
+  | 'myPresetNew' | 'myPresetEdit' | 'myPresetCopy' | 'myPresetCopyName' | 'myPresetDocKind' | 'myPresetSaveTo' | 'myPresetAddRow' | 'myPresetAddAsk' | 'myPresetAddPart' | 'myPresetRowName' | 'myPresetAskName' | 'myPresetPartName' | 'myPresetLevel' | 'myPresetLands' | 'myPresetLandsLine' | 'myPresetPartsHead' | 'myPresetPlanHead' | 'myPresetRemove' | 'myPresetRemoved' | 'myPresetColourOf'
   // AN ASSET ONTO A PART (reorg plan 5.2, reorg/assetConnect.ts): the drag's lines and the keyboard path's "→ Part"
   // KINDS AND FIELDS ON A CARD (reorg/CardFields.tsx; mockup G22a)
   | 'cardKind' | 'cardKindNone' | 'cardKindNew' | 'cardKindName' | 'cardFieldPlain' | 'cardFieldsFor' | 'cardFieldsNote' | 'cardFieldAdd' | 'cardFieldName' | 'cardFieldType' | 'cardFieldText' | 'cardFieldLink' | 'cardFieldDoc' | 'cardFieldPick' | 'cardFieldClear' | 'cardFieldRemove' | 'cardFieldMove' | 'cardFieldFull'
@@ -719,6 +720,7 @@ export type DeskTermId =
   | 'boardModeOpen' | 'boardModeStoryboard' | 'boardModeOutline'
   // W1 (the Walk, board kinds and "Show as"): the three new views' words (a Board's Walk; a Book's Flip and Thumbnails), the Show-as label, the Walk's own chrome, and the Deck's progress fact.
   | 'boardModeWalk' | 'boardModeFlip' | 'boardModeThumbs' | 'showAsLabel'
+  | 'boardModeTable' | 'cardTableName' | 'cardTableAdd' | 'cardTableChip' | 'cardTableCount' | 'cardTableCountOne' | 'cardTableSorted' | 'cardTableNone'
   | 'walkNotes' | 'walkPrev' | 'walkNext' | 'walkRail' | 'walkResize' | 'walkOpen' | 'flipEmpty' | 'deckFact'
   // PAGE BREAKS (the Wrizors' spec draft 3, section 3): the page the caret is on, out of the Doc's pages, one reading in every theme
   | 'pageOfPages'
@@ -969,6 +971,8 @@ export type DeskTermId =
   | 'reorgRoomOpen' | 'guideProjRoomNew' | 'guideProjRoomTtLine' | 'guideProjRoomTtFoot' | 'guideProjRoomTtTip' | 'guideProjRoomTtBible'
   | 'guideProjRoomTtNotes' | 'guideProjRoomTtRules' | 'guideProjRoomTtHandout' | 'guideProjRoomTtWorld' | 'guideProjRoomTtPeople'
   | 'guideProjRoomTtPlaces' | 'guideProjRoomTtThreads' | 'guideProjRoomTtPrep'
+  | 'guideProjRoomNovLine' | 'guideProjRoomNovPage' | 'guideProjRoomNovCast' | 'guideProjRoomScrLine' | 'guideProjRoomScrPage' | 'guideProjRoomScrBeats' | 'guideProjRoomSerLine'
+  | 'guideProjRoomSerEpisode' | 'guideProjRoomSerBible' | 'guideProjRoomSerArc' | 'guideProjRoomSerCast' | 'guideProjRoomPapLine' | 'guideProjRoomPapPage' | 'guideProjRoomPapLit' | 'guideProjRoomPapNarrow'
   // THE TABLETOP CAMPAIGN TYPE (build step 3, slice T1; behind ?plans=1)
   | 'guideProjWhyTabletop' | 'guideProjPageCampaignBible' | 'guideProjPageSessionNotes' | 'guideProjPageHouseRules'
   | 'guideProjPagePlayerHandout' | 'guideProjBoardTtWorld' | 'guideProjBoardTtPeople' | 'guideProjBoardTtPlaces'

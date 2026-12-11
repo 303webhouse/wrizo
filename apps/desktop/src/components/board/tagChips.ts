@@ -5,7 +5,7 @@ import { tagsIn } from '../../store/cardTags';
 // If the face's text is not the stored words exactly, nothing is wrapped: a chip never guesses. A hidden mark (the backslash typing stores before a line's first "#") is no part of the chip: wrapped,
 // it drew a sliver of its own and took the visible chip's rounded edge.
 
-export function chipHtml(html: string, words: string): string {
+export function chipHtml(html: string, words: string, door = false): string {
   const tags = tagsIn(words);
   if (!tags.length) return html;
   const holder = document.createElement('template');
@@ -31,6 +31,7 @@ export function chipHtml(html: string, words: string): string {
         chip.className = 'wz-tag';
         made_.set(p.t, [...(made_.get(p.t) ?? []), chip]);
         chip.dataset.tag = p.t.key;
+        if (door) chip.dataset.door = '';
         chip.textContent = text.slice(p.a - start, p.b - start);
         made.appendChild(chip);
         done = p.b;
@@ -40,6 +41,10 @@ export function chipHtml(html: string, words: string): string {
     }
     start = end;
   }
-  for (const chips of made_.values()) { chips[0].classList.add('wz-tag-first'); chips[chips.length - 1].classList.add('wz-tag-last'); }
+  for (const chips of made_.values()) {
+    chips[0].classList.add('wz-tag-first');
+    chips[chips.length - 1].classList.add('wz-tag-last');
+    if (door) { chips[0].setAttribute('role', 'link'); chips[0].setAttribute('tabindex', '0'); }   // one stop for the keyboard, however many pieces the tag is drawn in
+  }
   return holder.innerHTML;
 }
