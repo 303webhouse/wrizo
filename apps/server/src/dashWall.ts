@@ -1,0 +1,102 @@
+// TRUST: THE DASHBOARD'S WALL (Nick accepted A1 to A9, Dec 10; Fable's GO on step B, Dec 10, 10:35 pm). NOTHING CALLS THIS YET: the nightly totals job (step C) will, once the notice says so.
+//
+// A schema `dash` holds totals only: which week or month, which measure from a fixed list, and a number or nothing. Two database roles stand either side of it:
+//   dash_read  the dashboard signs in as this. It may read the totals and nothing else. It has no password until one is typed by hand.
+//   dash_fill  the app switches to this to count. It may read the named number and date columns below and add totals. It cannot sign in.
+// No view and no function goes in `dash` (either would run with its owner's rights and so reach past the wall). scripts/dash-wall-pg.mjs asks a real database what each role can reach.
+//
+// The wall keeps the DASHBOARD from her words. It does not keep whoever runs the database from them.
+import type { Pool } from 'pg';
+import { ALPHA_DOORS } from './alphaDoors';
+
+// head counts: stored empty when fewer than five writers stand behind them (the table itself refuses 0 to 4)
+const COUNTS = [
+  'accounts_open', 'accounts_joined', 'accounts_leaving', 'writers_wrote',
+  'writers_joined', 'writers_back_day1', 'writers_back_week1', 'writers_back_week4',
+  'writers_1_day', 'writers_2_3_days', 'writers_4_days',
+  'writers_door', 'writers_surface', 'writers_theme',
+];
+// sums and middle values: the table cannot know how many writers made one, so the job must store it empty when that is under five (step C's check)
+const AMOUNTS = ['minutes_written', 'words_written', 'middle_session_minutes', 'middle_session_words', 'middle_seconds_to_key'];
+// the only second words a total may carry, by measure
+const PARTS: Record<string, readonly string[]> = {
+  writers_door: ALPHA_DOORS,
+  writers_surface: ['page', 'journal', 'sprint', 'script'],
+  writers_theme: ['plateau', 'machina', 'flux', 'nomad', 'volant'],
+};
+
+// what dash_fill may read, column by column. Adding to this list is a privacy decision, not a code change.
+const FILL_COLUMNS: Record<string, readonly string[]> = {
+  users: ['id', 'created_at', 'account_deleted_at', 'themes_opened', 'alpha_consent_at'],
+  sessions_log: ['user_id', 'started_at', 'desk_opened_at', 'first_keystroke_at', 'duration_sec', 'words', 'surface'],
+  alpha_events: ['user_id', 'door', 'at'],
+};
+
+const list = (words: readonly string[]) => words.map((w) => `'${w.replace(/'/g, "''")}'`).join(', ');
+const partRule = [
+  ...Object.entries(PARTS).map(([measure, parts]) => `(measure = '${measure}' and part in (${list(parts)}))`),
+  `(measure not in (${list(Object.keys(PARTS))}) and part = '')`,
+].join(' or ');
+
+/** Builds the wall, or rebuilds it to exactly this: safe to run again, and any wider grant given to either role since is taken back. */
+export async function buildDashWall(pool: Pool): Promise<void> {
+  const client = await pool.connect();
+  try {
+    await client.query('begin');
+    for (const [role, login] of [['dash_read', 'login'], ['dash_fill', 'nologin']]) {
+      const there = await client.query('select 1 from pg_roles where rolname = $1', [role]);
+      if (!there.rowCount) await client.query(`create role ${role} ${login}`);
+    }
+    await client.query(`alter role dash_read set statement_timeout = '5s'`);
+    await client.query(`alter role dash_read set default_transaction_read_only = on`);
+
+    // the app may switch to dash_fill without taking on anything of it otherwise
+    const version = Number((await client.query('show server_version_num')).rows[0].server_version_num);
+    await client.query(`grant dash_fill to current_user${version >= 160000 ? ' with inherit false, set true' : ''}`);
+
+    // nobody makes things beside her tables, or scratch tables, unless named to (the app owns the database and keeps both)
+    await client.query('revoke create on schema public from public');
+    const db = (await client.query('select current_database() as name')).rows[0].name as string;
+    await client.query(`revoke temporary on database "${db.replace(/"/g, '""')}" from public`);
+
+    await client.query('create schema if not exists dash');
+    await client.query(
+      `create table if not exists dash.totals (
+         span text not null,
+         starts date not null,
+         measure text not null,
+         part text not null default '',
+         value bigint,
+         made_on date not null default current_date,
+         primary key (span, starts, measure, part)
+       )`,
+    );
+    // the fixed lists, rebuilt each time so a new door can be counted; `not valid` leaves rows already written alone
+    await client.query(`alter table dash.totals drop constraint if exists totals_words`);
+    await client.query(
+      `alter table dash.totals add constraint totals_words check (span in ('week', 'month') and measure in (${list([...COUNTS, ...AMOUNTS])}) and (${partRule})) not valid`,
+    );
+    await client.query(`alter table dash.totals drop constraint if exists totals_floor`);
+    await client.query(
+      `alter table dash.totals add constraint totals_floor check (value is null or value >= case when measure in (${list(AMOUNTS)}) then 0 else 5 end) not valid`,
+    );
+
+    for (const schema of ['public', 'dash']) {
+      await client.query(`revoke all on all tables in schema ${schema} from dash_read, dash_fill`);
+      await client.query(`revoke all on all sequences in schema ${schema} from dash_read, dash_fill`);
+    }
+    await client.query('grant usage on schema dash to dash_read, dash_fill');
+    await client.query('grant select on dash.totals to dash_read');
+    await client.query('grant select, insert on dash.totals to dash_fill');
+    await client.query('grant usage on schema public to dash_fill');
+    for (const [table, columns] of Object.entries(FILL_COLUMNS)) {
+      await client.query(`grant select (${columns.join(', ')}) on public.${table} to dash_fill`);
+    }
+    await client.query('commit');
+  } catch (e) {
+    await client.query('rollback').catch(() => {});
+    throw e;
+  } finally {
+    client.release();
+  }
+}
