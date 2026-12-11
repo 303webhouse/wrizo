@@ -206,9 +206,9 @@ await withHarness(async (app) => {
   await app.evalJs(`window.wrizoProjectPresets ? window.wrizoProjectPresets.save(${J(cycleId)}, 'Cycle Starter') : null`);
   const cycle = (await live(app)).map(([, v]) => v).find((v) => v.name === 'Cycle Starter') || null;
   const rowsIn = (name) => (cycle?.pages.find((p) => p.name === name)?.rows || null)?.map((r) => r.name);
-  ok('X1: a Page with no Plan of its own keeps no rows: the Project's series Plan is a Board, and its words are not kept without a tick',
+  ok('X1: a Page with no Plan of its own keeps no rows: the Project’s series Plan is a Board, and its words are not kept without a tick',
     J(rowsIn('Book One')) === J([]) && !!cycle && !J(cycle).includes('Seriesword'), J({ rows: rowsIn('Book One'), series: !!cycle && J(cycle).includes('Seriesword') }));
-  ok('X2: a Page showing its second Plan keeps THAT Plan's rows; the first, a Board of the Project, is an ordinary Board whose words need a tick',
+  ok('X2: a Page showing its second Plan keeps THAT Plan’s rows; the first, a Board of the Project, is an ordinary Board whose words need a tick',
     J(rowsIn('Book Two')) === J(['Secondword turn']) && !J(cycle).includes('Firstword') && cycle.boards.find((b) => b.name === 'First Plan Board')?.planOf === undefined,
     J({ rows: rowsIn('Book Two'), first: J(cycle || {}).includes('Firstword'), boards: cycle?.boards.map((b) => [b.name, b.planOf ?? null]) }));
 
