@@ -125,11 +125,11 @@ await withHarness(async (app) => {
   if (await has(PANEL)) await pickDeck();
   const walkAfter = await cardsOf('pw-wk');
   const fresh = walkAfter.filter((b) => !walkBefore.some((o) => o.id === b.id));
-  const walkSays = await app.evalJs("((document.querySelector('.board-area') || document.querySelector('.board-page'))?.innerText || '').replace(/\s+/g, ' ').slice(0, 200)");
+  const walkSays = ((await app.evalJs("(document.querySelector('.board-area') || document.querySelector('.board-page'))?.innerText || ''")) || '').replace(/\s+/g, ' ').slice(0, 200);
+  const firstNew = String(fresh[0]?.text || '').split(/\r?\n/)[0].toLowerCase();
   ok('K picking a Preset in the Walk steps her to the first new Card; hers unchanged',
-    (await viewNow()) === 'walk' && fresh.length > 0 && walkSays.toLowerCase().includes(fresh[0].text.split('
-')[0].toLowerCase()) && /0?3 / /.test(walkSays) && JSON.stringify(walkAfter.slice(0, walkBefore.length)) === JSON.stringify(walkBefore),
-    { walkSays, first: fresh[0]?.text, before: walkBefore.length, after: walkAfter.length });
+    (await viewNow()) === 'walk' && !!firstNew && walkSays.toLowerCase().includes(firstNew) && /\b0?3 \/ /.test(walkSays) && JSON.stringify(walkAfter.slice(0, walkBefore.length)) === JSON.stringify(walkBefore),
+    { walkSays, first: firstNew, before: walkBefore.length, after: walkAfter.length });
 
   await open('pw-vis');
   await show('storyboard');
