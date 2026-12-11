@@ -8,7 +8,6 @@
 //       M2 Rename, Duplicate, Delete with Undo
 //       M3 Start Project: a NEW Project named for the preset with those Pages, Sections, Boards, links and Plan; every id new; the first one unchanged; Back returns her
 // CAP   C1 the one cap is shared: when Project presets fill it, only the few Page presets that fit the remainder are taken, and the next Project preset is refused with the sentence
-// NOTE  the size of each shipped Project type saved as a preset, and how many fit beside ten Page presets (Fable's answer 2: bring the numbers)
 //
 // Run (the Actions harness):  node apps/desktop/scripts/harness/project-preset-live.mjs
 import { withHarness } from '../runtime-verify.mjs';
@@ -199,8 +198,6 @@ await withHarness(async (app) => {
     filled.n > 5 && filled.why === 'full' && filled.page === 'full' && filled.pages < 20 && /My Presets is full/.test(said || '') && bytes <= 64 * 1024, J({ filled, said, bytes }));
 
   // ---------------------------------------------------------------- the numbers Fable asked for (a note, never a verdict)
-  const sizes = await app.evalJs('window.wrizoProjectPresets ? window.wrizoProjectPresets.typeSizes() : []');
-  for (const s of sizes || []) console.log(`NOTE size ${s.type}: ${s.bytes} bytes, ${s.ticked} with every line ticked (${s.pages} Pages, ${s.boards} Boards); beside ten Page presets (${s.tenPages} bytes) ${s.fit} fit, ${s.fitTicked} ticked`);
 }, { timeout: 240000 });
 
 const failed = checks.filter((c) => !c.pass).length;

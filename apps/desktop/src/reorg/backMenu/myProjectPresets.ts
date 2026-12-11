@@ -9,8 +9,7 @@ import { boardFromShape } from '../../store/boardPreset';
 import { getPref, prefsVersion, setPref, subscribePrefs } from '../prefsSaved';
 import { cleanName, partsOfDoc } from '../parts';
 import { getBoxes, setBoxLook } from '../railMemory';
-import { freeName, startProject } from '../projects/projectGuideActs';
-import { PROJECT_TYPES } from '../projects/projectTypes';
+import { freeName } from '../projects/projectGuideActs';
 import { factSize, heldOf, NAME_MAX, othersSize, PRESETS_CAP, PRESETS_FACT, BOARD_PRESETS_FACT, PROJECT_PRESETS_FACT, stampAfter } from './myPresets';
 import { makePageFromPreset } from './myPresetMake';
 import { readProject, shapeFromProject, tickKey, type ProjectShape } from './projectShape';
@@ -115,25 +114,10 @@ if (PLANS_GATE && typeof window !== 'undefined') {
     const read = readProject(drawerId, untitled());
     return saveProjectPreset(name, shapeFromProject(read, new Set(all ? read.boards.flatMap((b) => b.lines.map((l) => tickKey(b.key, l.id))) : [])));
   };
-  const sizeOf = (shape: object): number => JSON.stringify({ kind: 'project', name: 'A name of twenty chars', made: new Date().toISOString(), ...shape }).length + 60;   // 60: the entry's key and stamp
   (window as unknown as { wrizoProjectPresets?: unknown }).wrizoProjectPresets = {
     save,
     drawers: () => getDrawers().map((d) => ({ id: d.id, name: d.name })),
     look: (id: string) => getBoxes()[id] ?? null,
     bytes: () => [PRESETS_FACT, BOARD_PRESETS_FACT, PROJECT_PRESETS_FACT].reduce((n, f) => n + (getPref(f) ? factSize(f) : 0), 0),
-    // each shipped Project type, started and read back as a preset (Fable's answer 2: the numbers)
-    typeSizes: () => {
-      const reads = PROJECT_TYPES.flatMap((type) => {
-        const made = startProject(type.id, null, true, (k) => deskTerm(k, 'machina'));
-        return made ? [{ type: type.id, read: readProject(made.drawerId, untitled()) }] : [];
-      });
-      const pages = reads.flatMap((r) => r.read.pages.map((p) => sizeOf(p))).sort((a, b) => b - a);
-      const tenPages = pages.slice(0, 10).reduce((n, x) => n + x, 0);   // the ten largest Pages those types make
-      return reads.map(({ type, read }) => {
-        const bytes = sizeOf(shapeFromProject(read, new Set()));
-        const ticked = sizeOf(shapeFromProject(read, new Set(read.boards.flatMap((b) => b.lines.map((l) => tickKey(b.key, l.id))))));
-        return { type, bytes, ticked, pages: read.pages.length, boards: read.boards.length, tenPages, fit: Math.floor((PRESETS_CAP - tenPages) / bytes), fitTicked: Math.floor((PRESETS_CAP - tenPages) / ticked) };
-      });
-    },
   };
 }
