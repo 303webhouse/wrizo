@@ -49,8 +49,10 @@ const MUT = [
   { name: 'a typed newline survives into the stored title', file: 'store/outlineRow.ts', find: /\.replace\(\/\[\\r\\n\]\+\/g, ' '\)/, to: '', red: ['O4'] },
   // PARKED (TRUST, Dec 10: the Outline shows her words without the stored backslashes, so the save line reads them back first), the old line verbatim:
   // { name: 'the row blur writes the raw input value again', file: 'components/BoardProjection.tsx', find: /const next = outlineTitleEdit\(b\.text, e\.target\.value\); if \(next !== null\) onEditText\(node\.boxId, next\);/, to: 'onEditText(node.boxId, e.target.value);', red: ['O5'] },
+  // PARKED (TRUST, Dec 10: the mend is for every writer now, so the save line asks no switch), the line it looked for until then, verbatim:
+  // { name: 'the row blur writes the raw input value again', file: 'components/BoardProjection.tsx', find: /const next = outlineTitleEdit\(b\.text, reads \? editShownLine\(rowTitle, e\.target\.value\) : e\.target\.value\); if \(next !== null\) onEditText\(node\.boxId, next\);/, to: 'onEditText(node.boxId, e.target.value);', red: ['O5'] },
   // SUCCESSOR:
-  { name: 'the row blur writes the raw input value again', file: 'components/BoardProjection.tsx', find: /const next = outlineTitleEdit\(b\.text, reads \? editShownLine\(rowTitle, e\.target\.value\) : e\.target\.value\); if \(next !== null\) onEditText\(node\.boxId, next\);/, to: 'onEditText(node.boxId, e.target.value);', red: ['O5'] },
+  { name: 'the row blur writes the raw input value again', file: 'components/BoardProjection.tsx', find: /const next = outlineTitleEdit\(b\.text, editShownLine\(rowTitle, e\.target\.value\)\); if \(next !== null\) onEditText\(node\.boxId, next\);/, to: 'onEditText(node.boxId, e.target.value);', red: ['O5'] },
   { name: 'the row stops showing the text beside the title', file: 'components/BoardProjection.tsx', find: /board-outline-body/, to: 'board-outline-gone', red: ['O5'] },
   { name: 'the text beside the title wraps', file: 'index.css', find: /(\.board-outline-body\s*\{[^}]*?)white-space:\s*nowrap/, to: '$1white-space:normal', red: ['O6'] },
 ];
