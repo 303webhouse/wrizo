@@ -1,7 +1,7 @@
 // A BOARD'S PRESETS WINDOW IN EVERY VIEW (FIX; Fable, Dec 10, 6:25 pm, on PRESETS-B's find: the window was drawn only inside the Open view, so on a Storyboard or an Outline "From a Preset" did nothing).
 // No switch; every press is a real pointer on a control that can be seen; 1366 x 768.
 //   W [theme][view]  every view the Board offers: "From a Preset" in Tools opens the window, and its close button shuts it
-//   E [view]         an empty Board's own "From a Preset" door on a Storyboard and an Outline opens it too
+//   E [view]         an empty Board's own "Presets" door on a Storyboard and an Outline opens it too
 //   A [view]         picking a Preset from a Storyboard or an Outline leaves her in that view with the new Cards showing there, and her own two Cards unchanged
 //   V                picking a Visual Preset from a Storyboard shows the Open view, where its pieces stand (as it does today from the Open view)
 //   P                every press was one a pointer could make
@@ -61,7 +61,7 @@ await withHarness(async (app) => {
   // ---------------------------------------------------------------- every view, three themes
   for (const theme of ['machina', 'plateau', 'flux']) {
     await open('pw-look', theme);
-    const views = await app.evalJs("[...document.querySelectorAll('.show-as-btn')].map((b) => b.getAttribute('data-view'))");
+    const views = await app.evalJs("[...document.querySelectorAll('.show-as-btn[data-view]')].map((b) => b.getAttribute('data-view'))");
     ok(`W [${theme}] the Board offers a Storyboard and an Outline`, views.includes('storyboard') && views.includes('outline'), views);
     for (const view of views) {
       await open('pw-look', theme);
@@ -77,11 +77,12 @@ await withHarness(async (app) => {
   for (const view of ['storyboard', 'outline']) {
     await open('pw-empty');
     await show(view);
-    const found = await app.evalJs(`(() => { const b = [...document.querySelectorAll('[data-board-projection="${view}"] button')].find((x) => /From a (Preset|deck)/i.test(x.textContent || x.getAttribute('aria-label') || '')); b?.setAttribute('data-pw-empty', ''); return !!b; })()`);
-    if (found) await press('[data-pw-empty]', 700);
+    const door = '[data-board-projection="' + view + '"] [data-beginning="loadDeck"]';
+    const found = await has(door);
+    if (found) await press(door, 700);
     const there = await has(PANEL);
     await shut();
-    ok(`E [${view}] an empty Board's own "From a Preset" opens the window`, found && there, { found, there });
+    ok(`E [${view}] an empty Board's own "Presets" door opens the window`, found && there, { found, there });
   }
 
   // ---------------------------------------------------------------- what picking does
