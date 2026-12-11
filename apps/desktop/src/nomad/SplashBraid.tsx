@@ -186,6 +186,9 @@ const [sparkX, sparkY] = waver(proj(S0));
 // the doors (v5.1): two glyphs, upright, side by side just past the mark, both played on the tagline's "write" line. The first glyph's corner is 40 right of the mark as it lies (right edge 591.1) and 8% down
 // it (742.5 to 848.2); the second is DOOR_STEP on. Drawn at 2.4.
 const DOOR_X = 631.1, DOOR_Y = 750.9, DOOR_STEP = 84;
+// ON A PHONE (Nick, Dec 10: 22 px): the wider glyph is never under GLYPH_PX on the screen, each grown about its own middle; where that would bring the two within GLYPH_GAP_PX, the second stands further right
+const GLYPH_PX = 22, GLYPH_GAP_PX = 5;
+const GLYPH_SIZE = { start: { wide: 18.6, mid: [12.3, 12.05] }, resume: { wide: 20.2, mid: [12.1, 13.1] } };   // each drawing's width and middle, in its own units
 // the mark's right edge at the height the doors' name boxes stand (798 units down and lower; higher up its pen tip reaches 591.1)
 const MARK_FOOT = 546;
 const DOOR_GLYPHS = {
@@ -234,8 +237,14 @@ export function SplashBraid({ reduced, width, height, onFloorReached, mode = 'sp
   const perUnit = width / CROP_W;   // screen px to a unit of the picture
   const side = Math.max(76, Math.ceil(PRESS_PX / perUnit) + 1);
   const font = one(Math.max(13, TIP_PX / perUnit));
+  const grow = Math.max(1, GLYPH_PX / (GLYPH_SIZE.resume.wide * 2.4 * perUnit));
+  const { start: a, resume: b } = GLYPH_SIZE;
+  const between = DOOR_STEP + 2.4 * (b.mid[0] - a.mid[0]) - 2.4 * grow * (a.wide + b.wide) / 2;   // clear units between the two glyphs
+  const further = grow > 1 ? Math.max(0, GLYPH_GAP_PX / perUnit - between) : 0;
   const door = (i: number, id: string, glyph: keyof typeof DOOR_GLYPHS, word: string, press?: () => void) => {
-    const x = one(DOOR_X + i * DOOR_STEP);
+    const x = one(DOOR_X + i * (DOOR_STEP + further));
+    const [mx, my] = GLYPH_SIZE[glyph].mid;
+    const grown = grow > 1 ? ` translate(${mx} ${my}) scale(${ms(grow)}) translate(${-mx} ${-my})` : '';
     const meet = DOOR_X + 70.4;   // between the two glyphs
     const box = { x: one(i === 0 ? meet - side : meet), y: one(DOOR_Y + 30 - side / 2), width: side, height: side };
     // the small box with the door's name, under the glyph; it grows with its words, and a grown one is lifted so it stays inside the picture
@@ -251,7 +260,7 @@ export function SplashBraid({ reduced, width, height, onFloorReached, mode = 'sp
           ? <foreignObject {...box}><button type="button" className="hit" aria-label={word} disabled={!live} onClick={press} /></foreignObject>
           : <rect className="hit" {...box} />}
         <g className="dg" style={at(ms(DOORS_AT + i * 0.16))}>
-          <g transform={`translate(${x} ${DOOR_Y}) scale(2.4)`}>{DOOR_GLYPHS[glyph].map((d) => <path key={d} d={d} />)}</g>
+          <g transform={`translate(${x} ${DOOR_Y}) scale(2.4)${grown}`}>{DOOR_GLYPHS[glyph].map((d) => <path key={d} d={d} />)}</g>
         </g>
         {/* the button already says the name to a screen reader */}
         <g className="tip" aria-hidden="true">
