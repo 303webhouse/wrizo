@@ -1,0 +1,11 @@
+﻿time: 2026-12-11T11:05:01Z
+branch: train-l76-1
+head: f0cd9eeab676e04f139c3417bb0991387d92abec
+origin: f0cd9eeab676e04f139c3417bb0991387d92abec
+tracked changes: []
+box grant: no grant
+healthz (live before): {"ok":true,"build":"index-Di6luyBD"}
+bundle built: index-CmQtX6iJ.js
+status.railway.com: Fully Operational (read with curl)
+smoke before: SMOKE: PASS (6/6)
+previous live deployment: 814e2492-aac5-4e6d-92a7-e20218b45e41 (L75 c767a3a58)

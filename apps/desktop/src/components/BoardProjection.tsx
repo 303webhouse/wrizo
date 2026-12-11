@@ -8,8 +8,6 @@ import type { Box } from '../types';
 import { generateId } from '../store/persistence';
 import { splitOutlineText, outlineTitleEdit, outlineNumber } from '../store/outlineRow';
 import { editShownLine, shownLine, shownText } from '../store/shownWords';
-import { NOTES_GATE } from '../store/notesGate';
-import { useTheme } from '../store/theme';
 import { ScenesDoor } from './ScenesPopover';
 import type { ChildWord } from '../decks/types';
 
@@ -166,8 +164,6 @@ function OutlineRow({ node, laneId, boxes, setBoxes, labelFor, onEditText, depth
   path: number[];      // this row's place in the tree (zero-based indices): its Outline number
   numbered?: boolean;  // a Deck's Outline shows 1 / 5.1 numbers in place of bullets
 } & Pick<ProjectionProps, 'sceneWord' | 'onAddScenes' | 'rowHint' | 'dimmed'>) {
-  const worn = useTheme();
-  const reads = NOTES_GATE && worn === 'machina';
   const map = byId(boxes);
   const b = map.get(node.boxId);
   if (!b) return null;
@@ -176,9 +172,9 @@ function OutlineRow({ node, laneId, boxes, setBoxes, labelFor, onEditText, depth
   // The row's <input> holds the card's TITLE (the first line - an input cannot hold a newline); the card's text shows beside it, read-only. A blur writes only a CHANGED title, through outlineTitleEdit, so the text
   // after the title always survives (it used to write the newline-less input value over the card every time: "First\nOne." became "FirstOne." on a bare click-and-leave).
   const { title: rowTitle, body: rowBody } = splitOutlineText(b.text);
-  // behind ?notes=1, in Machina: the row shows what the Card shows (no stored backslash, no mark); a changed title is written back into the stored line (store/shownWords.ts)
-  const title = reads ? shownLine(rowTitle).shown : rowTitle;
-  const body = reads ? shownText(rowBody) : rowBody;
+  // the row shows what the Card shows (no stored backslash, no mark); a changed title is written back into the stored line (store/shownWords.ts). Every writer, every theme (Fable, Dec 10, 2:40 pm)
+  const title = shownLine(rowTitle).shown;
+  const body = shownText(rowBody);
 
   // Indent: become a child of the immediately-preceding sibling (Tab in an
   // outliner). Outdent: become a sibling of the current parent.
@@ -206,7 +202,7 @@ function OutlineRow({ node, laneId, boxes, setBoxes, labelFor, onEditText, depth
             defaultValue={title}
             readOnly={readOnly}
             style={rowBody.trim() ? { flex: '0 1 auto', width: `${Math.max(4, title.length + 2)}ch`, maxWidth: '60%' } : undefined}
-            onBlur={(e) => { if (readOnly) return; const next = outlineTitleEdit(b.text, reads ? editShownLine(rowTitle, e.target.value) : e.target.value); if (next !== null) onEditText(node.boxId, next); }}
+            onBlur={(e) => { if (readOnly) return; const next = outlineTitleEdit(b.text, editShownLine(rowTitle, e.target.value)); if (next !== null) onEditText(node.boxId, next); }}
           />
           {rowBody.trim() && <span className="board-outline-body" title={body}>{body.replace(/\s*\n\s*/g, ' ')}</span>}
         </>

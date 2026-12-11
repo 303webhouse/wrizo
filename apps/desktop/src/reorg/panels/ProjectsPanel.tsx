@@ -20,12 +20,18 @@ import { projectType } from '../projects/projectTypes';
 import { holdArrival, openRoom, useRoomOn } from '../room/roomDoor';
 import { roomSize } from '../room/roomData';
 import { InkTip } from '../../components/ink/InkTip';
+import { PLANS_GATE } from '../../store/plansGate';
+import { PresetPicker } from '../backMenu/PresetPicker';
+import { SaveProjectPreset } from '../backMenu/SaveProjectPreset';
+import { makeProjectFromPreset, useMyProjectPresets } from '../backMenu/myProjectPresets';
 
 // PROJECTS (frame R4): All projects with a count; + New project; her pinned Projects (in the order she pinned them), then the rest (in her
 // order), the Notebook LAST (the hidden Journal, a place of its own, its pin off: Nov 11, Q2). Each row: the box, the name, its Docs by the
 // read-time rule, and a pin. Pins live in memory only (railMemory.ts). A row opens that Project's own list (step 3). BOX SETTINGS, for the
 // Project she is in, is one closed drop-down at the foot (step 4). New project is today's own act (createDrawer, the switcher's route) and the
 // only write here.
+// PROJECT PRESETS (PRESETS-B; Fable, Dec 10, 6:25 pm), under ?plans=1 in Machina, two doors and no other: "Save as Preset" at the foot, beside Box Settings, for the Project she is in (never the Notebook or Unfiled), and
+// "My Presets" in the New Project guide, whose "Start Project" makes a NEW Project (reorg/backMenu/myProjectPresets.ts).
 
 // the Project room's door: a Project's cards, in a small mark
 const RoomMark = () => <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><rect x="3" y="5" width="8" height="14" /><rect x="14" y="5" width="7" height="6" /><rect x="14" y="14" width="7" height="5" /></svg>;
@@ -60,6 +66,12 @@ export function ProjectsPanel({ subject, openCategory, navigate, closeCascade }:
   const [guideOpen, setGuideOpen] = useState(false);
   const roomOn = useRoomOn();
   const { pathname } = useLocation();
+  const theme = useTheme();
+  const ownOn = PLANS_GATE && theme === 'machina';
+  const mineCount = useMyProjectPresets().length;
+  const [mineOpen, setMineOpen] = useState(false);
+  const [saving, setSaving] = useState<string | null>(null);
+  const [saved, setSaved] = useState<string | null>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const pinned = memory.pins.map((id) => rows.find((r) => r.id === id)).filter((r): r is RailProject => !!r);
   const rest = rows.filter((r) => !memory.pins.includes(r.id));
@@ -81,6 +93,17 @@ export function ProjectsPanel({ subject, openCategory, navigate, closeCascade }:
     }
   };
   const showRoom = (id: string) => { closeCascade?.(); openRoom(id, pathname); };
+  // a Project made from her preset: she goes to it, with one tap back to what she left (a Board wears the Back box only where it is told to)
+  const arriveFromMine = (openId: string) => {
+    setMineOpen(false);
+    const open = getJournalEntry(openId);
+    if (!open) return;
+    const from = getJournalEntry(subject.entry.id);
+    closeCascade?.();
+    const title = from?.text.trim().split('\n')[0].slice(0, 60);
+    navigate(routeForEntry(open), from && title ? { state: { fromBoardId: from.id, fromBoardTitle: title, backHere: true } } : undefined);
+  };
+  const hers = ownOn && here != null && here !== NOTEBOOK && !!rows.find((r) => r.id === here)?.drawer ? here : null;
   const row = (r: RailProject) => {
     const pinnedNow = isPinned(r.id);
     return (
@@ -112,7 +135,10 @@ export function ProjectsPanel({ subject, openCategory, navigate, closeCascade }:
         <span aria-hidden="true">+</span> {t('reorgNewProject')}
       </button>
       {guideOpen && <GuidePanel onStart={() => {}} onClose={() => setGuideOpen(false)}
-        projects={{ onStart: (id, structure, pilot) => arrive(startProject(id, structure, readTicksNow().plan, t, pilot), id), onEmpty: () => arrive(startEmptyProject(t)) }} />}
+        projects={{ onStart: (id, structure, pilot) => arrive(startProject(id, structure, readTicksNow().plan, t, pilot), id), onEmpty: () => arrive(startEmptyProject(t)),
+          ...(ownOn ? { mine: { count: mineCount, open: () => { setGuideOpen(false); setMineOpen(true); } } } : {}) }} />}
+      {mineOpen && <PresetPicker title="myPresets" action="myPresetStartProject" projects onClose={() => setMineOpen(false)} onStartProject={(preset) => arriveFromMine(makeProjectFromPreset(preset, t('reorgUntitled')).openId)} />}
+      {saving && <SaveProjectPreset drawerId={saving} onClose={() => setSaving(null)} onSaved={(name) => { setSaving(null); setSaved(name); }} />}
       {pinned.length > 0 && (
         <section className="wz-reorg-group" data-reorg-group="pinned" aria-label={t('reorgPinnedGroup')}>
           <div className="wz-reorg-group-head" aria-hidden="true"><PinIcon filled /> {pinned.length}</div>
@@ -124,6 +150,8 @@ export function ProjectsPanel({ subject, openCategory, navigate, closeCascade }:
         <ul className="wz-reorg-rows">{rest.map(row)}</ul>
       </section>
       <BoxSettings id={here} name={here == null ? '' : rows.find((r) => r.id === here)?.name ?? ''} />
+      {hers && <button type="button" className="wz-reorg-chip wz-save-project" data-project-save-preset="" onClick={() => { setSaved(null); setSaving(hers); }}>{t('myPresetSave')}</button>}
+      {saved && <p className="wz-save-project-done" role="status" data-project-saved="">{t('myPresetSaved').replace('{name}', () => saved)}</p>}
       {roomOn && <InkTip root={bodyRef} />}
     </div>
   );

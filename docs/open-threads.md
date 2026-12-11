@@ -5145,3 +5145,31 @@ Evidence: `docs/evidence/box-logs/arbor-turn4-82f4bed2/` (the turn log with the 
 **On the box:** nothing (shut since 6:00 am MT). No typing set for L69 to L73 yet: they wait for Nick's word that the PC is free.
 **Open:** L74 (PRESETS-B's "Save as Preset" and FIX's Presets window on every view; TRUST's Outline mend for every writer).
 **Not tried:** by Nick on the live site. Evidence: `docs/evidence/box-logs/deploy-train-l73-70f040d7f/`, `docs/evidence/l73-pair/`.
+
+## (397) TRAIN L74 IS LIVE: `git 513c142f6 (train-l74-2) · railway a57c3396-7592-4714-984b-918cfb7221c9`, bundle `index-b-LctzV5`, smoke PASS 6/6, served files identical to the tested build — 2026-12-11T05:25Z / Dec 10, 10:25 pm MT (chat 1)
+
+**Healthz + bundle + smoke for Fable:** healthz 200; live bundle `index-b-LctzV5`; 474 served files against the build, 0 differ; `smoke-login.mjs` PASS 6/6. Boot log: `[migrate] done: nothing new`, then the server listens (no server file in the diff). Roll-back: L73 `70f040d7f` / `3b6d9285-d421-40a6-a633-cbf29c0924ab`.
+**What is in it, and EVERY WRITER SEES IT:** the Outline's rows no longer show stored backslashes (TRUST `cddd87bc5`); "From a Preset" and an empty Board's "Presets" open the window on Storyboard, Outline and Walk too, in every theme (FIX `c1c82b37c`, which holds PRESETS-B's "Save as Preset" `a1da6cfa0`, behind `?plans=1`). It deletes nothing and moves no Board or Page. No clash in the cut.
+**The tests:** SOURCE GUARDS on the merged tip, both legs, clean (48702604262); browserless 48702608057 green; tsc and `c13-standing` pass; pair 48703942967 on `513c142f6`, 12 shards: parked 881/881; default 880/881, the one red `rhizome-d4-intake.mjs` G2 (Arbor's vines on the intake: a branch count that depends on the Page's own seed), green alone on both legs on the head (48716093094). It passes under Fable's one-leg rule: one leg, a file and a subject the train does not touch. The cause is not proven; the same file did this at L66 and L72 (S2 both times).
+**On the box:** nothing (shut since 6:00 am MT). No typing set for L69 to L74 yet: they wait for Nick's word that the PC is free.
+**Open:** L75 (`train-l75-1` @ `4deaed8fb`, Project presets behind `?plans=1`; pair 48720089688). The `rhizome-d4-intake` check wants steadying.
+**Not tried:** by Nick on the live site. Evidence: `docs/evidence/box-logs/deploy-train-l74-513c142f6/`, `docs/evidence/l74-pair/`.
+
+## (398) TRAIN L75 IS LIVE: `git c767a3a58 (train-l75-2) · railway 814e2492-aac5-4e6d-92a7-e20218b45e41`, bundle `index-Di6luyBD`, smoke PASS 6/6, served files identical to the tested build — 2026-12-11T08:42Z / Dec 11, 1:42 am MT (chat 1)
+
+**Healthz + bundle + smoke for Fable:** healthz 200; live bundle `index-Di6luyBD`; 474 served files against the build, 0 differ; `smoke-login.mjs` PASS 6/6. Boot log: `[migrate] done: nothing new`, then the server listens. Roll-back: L74 `513c142f6` / `a57c3396-7592-4714-984b-918cfb7221c9`.
+**What is in it. For a writer with no switch it changes nothing**, but for the phone front door: PRESETS-B's Project presets with their mend `0b24a1aae` (Machina, `?plans=1`; one new saved fact, `projectPresets`) · NOMAD's phone door glyphs at 22 px `b78110413` · TRUST's nightly-copy job `e146caeae` (six files under `ops/nightly-copy/`; inert until Nick's hand steps) and the dashboard's wall `a1b138414` (`apps/server/src/dashWall.ts`; inert, nothing calls it) · VISUAL-B's steadied `rhizome-d4.mjs` `84e773be4` (check file only). No clash in the cut; no workflow file.
+**The first cut did not ship:** `train-l75-1` (`4deaed8fb`) had its pair sent and then cancelled: PRESETS-B had found that a preset could keep words the save box showed as left behind.
+**The tests:** SOURCE GUARDS on the merged tip, both legs, clean (48728896855); browserless 48728900454 green; tsc (desktop and server) and `c13-standing` pass; pair 48730380428 on `c767a3a58`, 12 shards, clean on both legs, 884/884 each.
+**On the box:** the typing set L74 against L68 (Dec 10, 10:38 to 11:03 pm MT, on Nick's yes): within noise, which answers L69 through L74. Shut again since. L75 touches nothing on the typing path.
+**Open:** L76 (NOMAD `8ba835a36`; PRESETS-B's "What's in It" when named). Railway stops reading `railway.json` on 2027-01-01: five values for Nick to type, then a train removes the file on his yes.
+**Not tried:** by Nick on the live site. Evidence: `docs/evidence/box-logs/deploy-train-l75-c767a3a58/`, `docs/evidence/l75-pair/`.
+
+## (399) TRAIN L76 IS LIVE: `git f0cd9eeab (train-l76-1) · railway 699b6be8-96b8-40d4-95d9-2bf4b146ff67`, bundle `index-CmQtX6iJ`, smoke PASS 6/6, served files identical to the tested build — 2026-12-11T11:07Z / Dec 11, 4:07 am MT (chat 1)
+
+**Healthz + bundle + smoke for Fable:** healthz 200; live bundle `index-CmQtX6iJ`; 474 served files against the build, 0 differ; `smoke-login.mjs` PASS 6/6. Boot log: `[migrate] done: nothing new`, then the server listens (no server file in the diff). Roll-back: L75 `c767a3a58` / `814e2492-aac5-4e6d-92a7-e20218b45e41`.
+**What is in it:** PRESETS-B's "What's in It" `5503e80b2` (open a Board or Project preset and read what it holds; read only; Machina, `?plans=1`) · NOMAD's `8ba835a36` (the name box's bottom line on a 320-wide phone's front door). For a writer with no switch, only the Nomad line. No clash in the cut.
+**The tests:** SOURCE GUARDS on the merged tip, both legs, clean (48748420699); browserless 48748424600 green; tsc and `c13-standing` pass; pair 48750063340 on `f0cd9eeab`, 12 shards, clean on both legs, 885/885 each.
+**On the box:** nothing.
+**Open:** Railway stops reading `railway.json` on 2027-01-01: five values for Nick to type, then a train removes the file on his yes.
+**Not tried:** by Nick on the live site. Evidence: `docs/evidence/box-logs/deploy-train-l76-f0cd9eeab/`, `docs/evidence/l76-pair/`.
