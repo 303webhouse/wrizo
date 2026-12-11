@@ -1032,7 +1032,7 @@ export const CANONICAL_CHROME = {
   myPresetKeptLinks: "Which Boards go with which Doc",
   myPresetKeptBox: "The Project’s colour and letters",
   myPresetLeftAllText: "Words in your Docs and Cards",
-  myPresetLeftAllTextSub: "All but those names and the first lines you tick",
+  myPresetLeftAllTextSub: "All but what is listed under Kept",
   myPresetLeftBoxPicture: "The Project’s picture",
   myPresetLeftOther: "Sources, Feedback and the Tutor’s memory",
   myPresetSumNames: "the names you typed",

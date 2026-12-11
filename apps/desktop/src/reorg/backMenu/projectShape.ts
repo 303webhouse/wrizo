@@ -1,5 +1,6 @@
 import type { Box } from '../../types';
-import { getPageLinksOf } from '../../store/persistence';
+import { getPageLinksOf, getPagePlanIds } from '../../store/persistence';
+import { shownPlanId } from '../../store/planShowing';
 import { liveBoxes } from '../../store/boxTombstones';
 import { cardLines, shapeFromBoard, type BoardShape, type CardLine } from '../../store/boardPreset';
 import { listOf } from '../railData';
@@ -27,8 +28,14 @@ const joined = (a: string, b: string): boolean => getPageLinksOf(a).some((l) => 
 /** The Project as it stands, read once. `untitled` is the app's own stand-in name, never kept as hers. */
 export function readProject(drawerId: string, untitled: string): ProjectRead {
   const { docs, boards: loose } = listOf(drawerId);
-  const pages = docs.map(({ set, parts }): ProjectShapePage => {
-    const shape = shapeFromPage(parts[0].id);
+  // a Page's rows are one of its OWN Plans: the one showing, else its first. A Page may SHOW the Project's series Plan, which is the Project's Board and is kept as one, its words by her ticks.
+  const plans = docs.map(({ parts }): string | null => {
+    const own = getPagePlanIds(parts[0].id);
+    const showing = shownPlanId(parts[0].id);
+    return showing && own.includes(showing) ? showing : own[0] ?? null;
+  });
+  const pages = docs.map(({ set, parts }, i): ProjectShapePage => {
+    const shape = shapeFromPage(parts[0].id, plans[i]);
     const own = parts.length === 1 ? cleanName(parts[0].pageSettings?.name ?? '').slice(0, NAME_MAX) : '';
     const name = own || typedName(set?.title, parts[0].id, untitled);
     if (!shape) return { ...(name ? { name } : {}), sections: [{ level: 0 }], rows: [] };
@@ -44,7 +51,7 @@ export function readProject(drawerId: string, untitled: string): ProjectRead {
   const boards = found.map(({ board, at }): ReadBoard => {
     const all = liveBoxes(board.boxes);
     const lines = cardLines(all);
-    const planOf = docs.findIndex((d) => d.parts[0].planBoardId === board.id);
+    const planOf = docs.findIndex((d, i) => d.parts[0].planBoardId === board.id && plans[i] === board.id);   // its Page's first Plan, and the one kept
     const rows = planOf >= 0 ? planBoardRows(docs[planOf].parts[0].id, board.id) : [];
     if (planOf >= 0) pages[planOf] = { ...pages[planOf], rows: [] };   // the Board carries them
     const joins = rows.flatMap(({ boxId, row }): [number, number][] => {
