@@ -7,6 +7,7 @@
 // MINE  M1 New Project guide, "My Presets": a Project card, "Start Project", Rename, Duplicate and Delete, and no "None of your writing"
 //       M2 Rename, Duplicate, Delete with Undo
 //       M3 Start Project: a NEW Project named for the preset with those Pages, Sections, Boards, links and Plan; every id new; the first one unchanged; Back returns her
+// PLANS X1 a series Plan is never copied into a Page's rows; X2 a Page keeps its own Plan SHOWING (Fable, Dec 10; found after 7091bed35)
 // CAP   C1 the one cap is shared: when Project presets fill it, only the few Page presets that fit the remainder are taken, and the next Project preset is refused with the sentence
 //
 // Run (the Actions harness):  node apps/desktop/scripts/harness/project-preset-live.mjs
@@ -120,7 +121,7 @@ await withHarness(async (app) => {
   ok('S1: the box says Project, lists Pages and Boards by the names she typed, the Plan rows kept, every other line unticked',
     door === 'Save as Preset' && !!s1 && (s1.kind || '').toLowerCase() === 'project' && J(s1.pages) === J(['Saga Draft', 'Page with no name'])
     && J(s1.boards) === J([['Beats', [['Inciting turn', true, true], ['Climax turn', true, true]]], ['World Map', [['Harrowword', false, false], ['Vexword', false, false]]]])
-    && /names you typed/i.test(s1.kept || '') && !/None of your writing/.test(s1.all), J({ door, s1: s1 && { ...s1, all: undefined } }));
+    && /names you typed/i.test(s1.kept || '') && !/None of your writing/.test(s1.all) && /All but what is listed under Kept/.test(s1.all), J({ door, s1: s1 && { ...s1, all: undefined } }));
 
   await press(app, '[data-sap-name]'); await type(app, 'Kingdom Starter');
   await press(app, '[data-save-project-preset] [data-sap-board]:nth-of-type(2) [data-sap-line]:nth-of-type(1) [data-sap-tick]');
@@ -185,6 +186,31 @@ await withHarness(async (app) => {
     && joined.length === 1 && joined[0].aBoxId === cardsOf(bBeats)[1].id && joined[0].bEntryId === second.id && linked && J(cardsOf(bMap).map((c) => c.text)) === J(['Harrowword', ''])
     && fresh.every((e) => !J(e).includes('pp-')) && J(originals) === J(before) && !!way && returned.includes('pp-loose'),
     J({ made: made.map((d) => d.name), picked, look, pages: pages.map((e) => [e.id, e.pageSettings?.name ?? null]), sets: sets.map((s) => s.title), beats: cardsOf(bBeats).map((c) => c.text), joined, linked, map: cardsOf(bMap).map((c) => c.text), hash, way, returned }));
+
+  // ---------------------------------------------------------------- a series Plan, and a second Plan showing: only a Page's OWN Plan is its rows; every other Board's words need her tick
+  const cycleId = await app.evalJs(`(() => { const W = window;
+    const d = W.wrizoCreateDrawer('Cycle');
+    const one = W.wrizoCreateBinder('Book One', undefined, d.id);
+    const two = W.wrizoCreateBinder('Book Two', undefined, d.id);
+    const board = (id, projectId, name, kind, words) => W.wrizoCreateJournalPage({ id, projectId, text: name, pageType: 'board', createdAt: '${AT}', source: 'page', origin: projectId ? 'project' : 'loose',
+      boxes: [{ id: id + '-c', kind: 'text', x: 0.1, y: 0.1, w: 0.24, h: 0.14, z: 1, seq: 1, text: words, updatedAt: '${AT}' }, { id: id + '-m', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, updatedAt: '${AT}', ...(kind ? { boardKind: kind } : {}) }] });
+    W.wrizoCreateJournalPage({ id: 'cy-a', projectId: one.id, text: 'The first book begins', createdAt: '${AT}', source: 'page', origin: 'project' });
+    W.wrizoCreateJournalPage({ id: 'cy-b', projectId: two.id, text: 'The second book begins', createdAt: '${AT}', source: 'page', origin: 'project' });
+    board('cy-series', one.id, 'Series Plan', 'series-plan', 'Seriesword turn');
+    board('cy-first', two.id, 'First Plan Board', 'plan', 'Firstword turn');
+    board('cy-second', null, 'Plan 2', 'plan', 'Secondword turn');
+    W.wrizoPatchEntry('cy-b', { planBoardId: 'cy-first' });
+    W.wrizoAddPageLink('cy-b', { bEntryId: 'cy-second' });
+    localStorage.setItem('wrizo-plan-showing-cy-b', 'cy-second');
+    W.wrizoFlushNow(); return d.id; })()`);
+  await app.evalJs(`window.wrizoProjectPresets ? window.wrizoProjectPresets.save(${J(cycleId)}, 'Cycle Starter') : null`);
+  const cycle = (await live(app)).map(([, v]) => v).find((v) => v.name === 'Cycle Starter') || null;
+  const rowsIn = (name) => (cycle?.pages.find((p) => p.name === name)?.rows || null)?.map((r) => r.name);
+  ok('X1: a Page with no Plan of its own keeps no rows: the Project’s series Plan is a Board, and its words are not kept without a tick',
+    J(rowsIn('Book One')) === J([]) && !!cycle && !J(cycle).includes('Seriesword'), J({ rows: rowsIn('Book One'), series: !!cycle && J(cycle).includes('Seriesword') }));
+  ok('X2: a Page showing its second Plan keeps THAT Plan’s rows; the first, a Board of the Project, is an ordinary Board whose words need a tick',
+    J(rowsIn('Book Two')) === J(['Secondword turn']) && !J(cycle).includes('Firstword') && cycle.boards.find((b) => b.name === 'First Plan Board')?.planOf === undefined,
+    J({ rows: rowsIn('Book Two'), first: J(cycle || {}).includes('Firstword'), boards: cycle?.boards.map((b) => [b.name, b.planOf ?? null]) }));
 
   // ---------------------------------------------------------------- the one cap
   const filled = await app.evalJs(`(() => { let n = 0, why = null; for (; window.wrizoProjectPresets && n < 400; n += 1) { const r = window.wrizoProjectPresets.save(${J(drawerId)}, 'Fill ' + n); if (!r.ok) { why = r.why; break; } } let pages = 0, page = null; for (; window.wrizoProjectPresets && pages < 400; pages += 1) { const r = window.wrizoMyPresets.save('pp-s1', 'Page ' + pages); if (!r.ok) { page = r.why; break; } } return { n, why, pages, page }; })()`);
