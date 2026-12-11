@@ -265,7 +265,10 @@ function suite(M, read, doc) {
   // PARKED (PRESETS-B, Nov 26): the allow-list before the Guide walk, kept verbatim:
   // const ALLOW = new Set(['components/BoardEditor.tsx', 'store/guided.ts', 'decks/engine.ts', 'decks/guided.ts', 'decks/types.ts', 'types/index.ts']);
   // SUCCESSOR: reorg/walk/stepModel.ts reads a scene's question to show it as the grey hint under that step (GuideWalk draws it in .wz-walk-hint); it never goes into a card's text, her note or her words.
-  const ALLOW = new Set(['components/BoardEditor.tsx', 'store/guided.ts', 'decks/engine.ts', 'decks/guided.ts', 'decks/types.ts', 'types/index.ts', 'reorg/walk/stepModel.ts']);
+  // PARKED (PRESETS-B, Dec 10): the allow-list before Board presets, kept verbatim:
+  // const ALLOW = new Set(['components/BoardEditor.tsx', 'store/guided.ts', 'decks/engine.ts', 'decks/guided.ts', 'decks/types.ts', 'types/index.ts', 'reorg/walk/stepModel.ts']);
+  // SUCCESSOR: store/boardPreset.ts carries a Card's question into a saved Board preset as a question again (Fable, Dec 10, 11:30 am: kept, "a question under a Card"); it never reaches any Card's text.
+  const ALLOW = new Set(['components/BoardEditor.tsx', 'store/guided.ts', 'decks/engine.ts', 'decks/guided.ts', 'decks/types.ts', 'types/index.ts', 'reorg/walk/stepModel.ts', 'store/boardPreset.ts']);
   const walk = (dir) => fs.readdirSync(path.join(SRC, dir), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name).split('\\').join('/')]));
   const readers = walk('.').filter((f) => /\.(ts|tsx)$/.test(f) && !ALLOW.has(f)).filter((f) => /\b(?:box|b|card|popupBox|x|c)\??\.prompt\b/.test(read(f)));
   const textHasPrompt = guidedCards.every((b) => !b.text.includes(b.prompt));

@@ -93,7 +93,20 @@ const read = (words) => m.tagsIn(words).map((t) => t.tag);
   );
   const tags = m.herTags();
   const idea = tags.find((t) => t.key === 'idea');
-  ok('U5 case is one tag, spelled as on the most recently changed Board; the count is Cards', idea?.tag === 'IDEA' && idea.count === 2 && J([...idea.boards].sort()) === J(['b-new', 'b-old']), J(tags));
+  // PARKED (Fable, Dec 10, 9:25 am: "one spelling for a tag everywhere: the spelling most of its Cards use; on a tie, the first met"), the old line verbatim:
+  //   ok('U5 case is one tag, spelled as on the most recently changed Board; the count is Cards', idea?.tag === 'IDEA' && idea.count === 2 && J([...idea.boards].sort()) === J(['b-new', 'b-old']), J(tags));
+  // SUCCESSOR (one Card says "#Idea ... #idea" and a later Board's Card "#IDEA": a tie, so the first met):
+  ok('U5 case is one tag, spelled as the first met when no spelling leads; the count is Cards', idea?.tag === 'Idea' && idea.count === 2 && J([...idea.boards].sort()) === J(['b-new', 'b-old']), J(tags));
+  {
+    const kept = [...m.cache.journalEntries];
+    m.cache.journalEntries.length = 0;
+    m.cache.journalEntries.push(board('s1', [card('a', '#Ch3'), card('b', '#ch3')]), board('s2', [card('c', '#ch3 #CH3'), card('d', '#Oak'), card('e', '#oak')], { updatedAt: '2026-12-09T00:00:00.000Z' }));
+    const spelt = Object.fromEntries(m.herTags().map((t) => [t.key, t.tag]));
+    const typing = m.tagsFor('s1', 'a', '#Ch3 and #ch', 9).find((t) => t.key === 'ch3');
+    ok('U5b the spelling most Cards use wins, each Card counted once for each way it writes it; the "#" list says the same', spelt.ch3 === 'ch3' && spelt.oak === 'Oak' && typing?.tag === 'ch3' && typing.count === 3, J({ spelt, typing }));
+    m.cache.journalEntries.length = 0;
+    m.cache.journalEntries.push(...kept);
+  }
   ok('U6 only text Cards of her own count: a photo caption does; Page words, Board names, ported, removed and Trash do not', J(tags.map((t) => `${t.key}:${t.count}`)) === J(['gate:2', 'idea:2']), J(tags));
   const pairs = m.cardsWithTag('#Idea');
   ok('U7 one tag\'s Cards as (Board, Card) pairs with where it sits', J(pairs.map((p) => [p.boardId, p.boxId, p.at.length])) === J([['b-old', 'c1', 2], ['b-new', 'c6', 1]]) && J([pairs[0].at[0].from, pairs[0].at[0].to]) === J([0, 5]), J(pairs));

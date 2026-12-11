@@ -14,7 +14,8 @@ import { roomOf, type RoomCard } from './roomData';
 //
 // PAGE IS PRIMARY: a sheet laid beside the rail, under the top bar, over whatever screen she is on. One host beside the routes (never around them), so it cannot move or unmount a page. While it is up the keys stay
 // in it; Escape, its close button, a press anywhere outside it (that press still does its own job) or leaving the screen takes it away.
-// At a Project's arrival the type is at hand, so the room says its line, "new", each card's line and its foot; any later visit has none of those (a Project does not remember its type).
+// At a Project's arrival the type is at hand, so the room says its line, "new", each card's line and its foot (for a Project that arrived without the room, the first look from its row: roomDoor.ts); any later
+// visit has none of those (a Project does not remember its type).
 
 const fill = (s: string, key: string, v: string | number): string => s.replace(`{${key}}`, String(v));
 

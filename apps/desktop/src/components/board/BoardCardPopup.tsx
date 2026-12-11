@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { getSelectionOffsets, getCaretOffset, setCaretOffset, setSelectionOffsets } from '../../store/caretOffset';
 import { applyFormat, formatShortcutAction, applyFontPick, fontFaceAt, clearFontSpans, applySizePick, fontSizeAt, clearSizeSpans, type FormatAction } from '../../store/draftFormat';
@@ -17,14 +17,21 @@ import { SIZE_DEFAULT } from '../../store/fontSize';
 import { TypeControl } from '../TypeControl';
 import type { StoredFace } from '../../types';
 import { useTagPicker, type TagCardRef } from './TagPicker';
+import { tickEnter } from '../../store/tickLines';
+import { NOTES_GATE } from '../../store/notesGate';
+import { useTheme } from '../../store/theme';
 import { rewriteTag, type TagAt } from '../../store/cardTags';
 import { escapeTyped } from '../../store/hiddenMarks';
 
 // the card editor reuses Draft's engine (applyFormat, decorateMarkdown) on box.text, bold and italic only; Tab is trapped as in UnlockCeremony, and the paste wall stands [BoardEditor §9]
 export function BoardCardPopup({
-  initialText, onCommit, onClose, fontFace, fontSize, onType, prompt, whole, inline, autoFocus, scoped, talk, tagCard,
+  initialText, onCommit, onClose, fontFace, fontSize, onType, prompt, whole, inline, autoFocus, scoped, talk, facts, panel, where, tagCard,
 }: {
   tagCard?: TagCardRef;   // T2: a text Card of her own, where "#" offers her tags (TagPicker.tsx); absent for a Sheet, a lettering box or a ported Card
+  // KINDS AND FIELDS (reorg/CardFields.tsx; ?plans=1, Machina): the Card's facts above its words, the kind's field list beside them, the Board's name after "Card". Absent, the box is as it was.
+  facts?: ReactNode;
+  panel?: ReactNode;
+  where?: string;
   talk?: true;   // a saved talk's Card: a copy from it is not recorded as hers
   initialText: string;
   // SCOPED (a Board in the split, reorg §3b item 2b): the split's side stops every key at its own edge (SplitHost), so a key in this pop-up never reaches
@@ -45,6 +52,10 @@ export function BoardCardPopup({
   onType: (patch: { fontFace?: StoredFace; fontSize?: number }) => void;
 }) {
   const dialogRef = useRef<HTMLDivElement | null>(null);
+  // a tick line's Enter, only where the boxes are drawn (behind ?notes=1, in Machina, a Card of her own); read at the key, since the editor's listeners are set up once
+  const worn = useTheme();
+  const tickKeysRef = useRef(false);
+  tickKeysRef.current = NOTES_GATE && worn === 'machina' && !!tagCard;
   const elRef = useRef<HTMLDivElement | null>(null);
   const textRef = useRef(initialText);
   const { t: lex } = useLexicon();
@@ -225,9 +236,25 @@ export function BoardCardPopup({
     // <div> instead of inserting '\n'. Reused verbatim (ForwardOnlyEditor.
     // tsx's own onKeyDownDraft), adapted to this popup's own commit/
     // redecorate closures.
+    // a tick line's own Enter (store/tickLines.ts tickEnter), recorded as the one step an Enter is
+    const onTickEnter = (e: KeyboardEvent): boolean => {
+      if (e.key !== 'Enter' || e.isComposing || e.shiftKey || e.ctrlKey || e.altKey || e.metaKey) return false;
+      const o = getSelectionOffsets(el);
+      if (!o || o.start !== o.end) return false;
+      const text = plainNow();
+      const r = tickEnter(text, Math.min(o.start, text.length));
+      if (!r) return false;
+      e.preventDefault();
+      marks.reset();
+      undoStack.record({ text: r.text, caret: r.caret }, 'boundary');
+      commit(r.text);
+      redecorate(r.text, r.caret);
+      return true;
+    };
     const onKeyDown = (e: KeyboardEvent) => {
       // ITEM 211 - Enter is computed (store/hiddenMarks.ts enterAt): a run the caret is inside closes before the newline and opens
       // again after it, so neither line is left with one unpaired, visible mark. Recorded as a 'boundary' step (FX6 S1).
+      if (tickKeysRef.current && onTickEnter(e)) return;
       marks.enter(e);
     };
     const onMarkKey = (e: KeyboardEvent) => { marks.markKey(e); };
@@ -347,7 +374,7 @@ export function BoardCardPopup({
       if (e.key !== 'Tab') return;
       const dialogEl = dialogRef.current;
       if (!dialogEl) return;
-      const focusable = [...dialogEl.querySelectorAll<HTMLElement>('button:not(:disabled), [contenteditable="true"]')];
+      const focusable = [...dialogEl.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled), select:not(:disabled), [contenteditable="true"]')];
       if (focusable.length === 0) return;
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
@@ -486,7 +513,7 @@ export function BoardCardPopup({
     <div className="board-popup-backdrop" role="presentation" onClick={onClose}>
       <div
         ref={dialogRef}
-        className="board-popup"
+        className={panel ? 'board-popup board-popup--fields' : 'board-popup'}
         data-talk-card={talk ? '' : undefined}
         role="dialog"
         aria-modal="true"
@@ -536,12 +563,13 @@ export function BoardCardPopup({
         </div>
         )}
         <div className="board-popup-strip">
-          <span className="eyebrow board-popup-eyebrow">Card</span>
+          <span className="eyebrow board-popup-eyebrow">{where ? `Card · ${where}` : 'Card'}</span>
           {/* the pop-up closes from an X at the strip's right end; it keeps the old Close button's class, board-popup-done, so every driver still finds it; Esc and the backdrop are unchanged [BoardEditor §19] */}
           <button type="button" className="board-popup-close board-popup-done" aria-label={dt('boardPopupClose')} title={dt('boardPopupClose')} onClick={onClose}>
             <span aria-hidden="true">{'\u00d7'}</span>
           </button>
         </div>
+        {facts}
         <div
           ref={elRef}
           className="board-popup-editor"
@@ -552,6 +580,7 @@ export function BoardCardPopup({
           aria-label={`${lex('board')} text box`}
           style={cardTypeStyle(fontFace, fontSize)}
         />
+        {panel}
         {tagList}
         {/* CD4.1's foot "Close" button retired by card-close-x: the X in the strip above
             is the close control now (it carries the class board-popup-done). */}

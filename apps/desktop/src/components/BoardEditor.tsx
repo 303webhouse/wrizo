@@ -3,6 +3,7 @@ import { ThemeIcon } from './ThemeIcon';
 import { liveBoxes } from '../store/boxTombstones';
 import { withCardText } from '../store/textMarks';
 import { tickedLine, toggleTick, untick } from '../store/tickLines';
+import { keepPlace, takePlace } from './board/tagDoor';
 import { openContextMenu, type ContextMenuItem } from '../store/contextMenu';
 import { requestDelete } from '../store/deleteGate';
 import { publishBoardSnapshot, registerBoardActions } from '../store/boardSelection';
@@ -52,6 +53,10 @@ import { ExistingPagePicker } from './ExistingPagePicker';
 import { Sliver, type SliverContent } from './Sliver';
 import { Tutor } from './Tutor';
 import { useActionToast } from './ActionToast';
+import { SaveBoardPreset } from '../reorg/backMenu/SaveBoardPreset';
+import { PresetPicker } from '../reorg/backMenu/PresetPicker';
+import { makeBoardFromPreset } from '../reorg/backMenu/myBoardPresets';
+import { BackBox } from '../reorg/BackBox';
 import { useBoardPictures } from './board/useBoardPictures';
 import { isPictureCard, useTraceOver } from './board/useTraceOver';
 import type { PageFaceSubject } from './PageFace';
@@ -65,6 +70,8 @@ import { GraftPicker, type CameFrom } from './GraftPicker';
 import { planWriteThis } from '../store/writePlace';
 import { ShowAs } from './ShowAs';
 import { BookFlip, BookThumbs } from './BookViews';
+import { hasKinds } from '../store/cardTable';
+import { CardTable } from '../reorg/CardTable';
 import { kindOf, homeViewOf, isDeck, withHomeView, doorHome, namedKindOf, openingViewOf, withNamedKind, KIND_VIEW, type BoardView, type NamedKind } from '../store/boardKind';
 import { useBoardKinds } from '../reorg/boardKinds/useBoardKinds';
 import { KindChip } from '../reorg/boardKinds/KindChip';
@@ -107,6 +114,8 @@ import { registerFlush } from '../store/flushRegistry';
 import { AUTOSAVE_MS, LONG_PRESS_MS, MOUSE_DRAG_THRESHOLD, TOUCH_CANCEL_THRESHOLD, MIN_TEXT_W, MIN_INK_W, MIN_TEXT_H, MIN_PIN_W, MIN_PIN_H, MEASURE_TOLERANCE_PX, naturalPx, VIEWPORT_MIN_PX, CANVAS_MIN_W, BOARD_MAX_Y, BOARD_BREATHING_ROOM, ADD_CARD_GAP, NEW_CARD_W, NEW_CARD_H, groupMembers, maxBottom, boxesOverlap, notecardExcerpt } from './board/geometry';
 import { BoardInkBox, BoardPinBox, BoardTextBox } from './board/BoardBoxes';
 import { BoardCardPopup } from './board/BoardCardPopup';
+import { CardFacts, CardKindPanel } from '../reorg/CardFields';
+import { PLANS_GATE } from '../store/plansGate';
 export { BoardCardPopup } from './board/BoardCardPopup';
 import { useBoardMeasure } from './board/useBoardMeasure';
 import { useBoardBox, clearOfMenu } from './board/useBoardBox';
@@ -246,7 +255,9 @@ export function BoardEditor({ id }: { id: string }) {
   // (the Part is a page of the board's own Doc that the row's card is linked to: reorg/backMenu/planPart.ts). Off the switch, or in another theme, the Outline is what it was.
   const planPresets = reorgFor(theme) && themeHas('back', theme) && !isSystemBoard;   // reorgFor: the switch-over's Machina-only default (Fable, Nov 21, 9:40 pm)
   const planRowHint = (b: Box): string => (b.planHint && !partOfRow(id, b.id, docOfPage(id))?.written ? b.planHint : '');
-  const offeredViews: BoardView[] = isSystemBoard && boardKind !== 'book' ? ['open'] : viewsFor(boardKind, narrowBoard, deckBoard);
+  // THE TABLE (G22b; ?plans=1, Machina): one more view of a Board of her own that has a kind of Card, never on a narrow screen
+  const tableHere = PLANS_GATE && theme === 'machina' && !isSystemBoard && !narrowBoard && boardKind === 'board' && hasKinds(boxes);
+  const offeredViews: BoardView[] = isSystemBoard && boardKind !== 'book' ? ['open'] : tableHere ? [...viewsFor(boardKind, narrowBoard, deckBoard), 'table'] : viewsFor(boardKind, narrowBoard, deckBoard);
   // VISUAL 1a.3: a Board reached by "Draw on a Board" opens on its canvas for this visit (her kept "shown as" is not written)
   const [inkArrival, setInkArrival] = useState(() => openedAsMap || boardInkWanted(id));
   const boardMode: BoardView = inkArrival && offeredViews.includes('open') ? 'open' : offeredViews.includes(boardModeRaw) ? boardModeRaw : offeredViews.includes(homeView) ? homeView : offeredViews[0];
@@ -273,6 +284,7 @@ export function BoardEditor({ id }: { id: string }) {
   const dimmed = filterHere && filterOpen && filtering(filter) ? new Set(filterAll.filter(b => !cardMatches(b, filter)).map(b => b.id)) : null;
   useEffect(() => { if (dimmed && selectedId && dimmed.has(selectedId)) setSelectedId(null); }, [filter, filterOpen]);   // eslint-disable-line react-hooks/exhaustive-deps -- a Card that dims loses its selection
   useEffect(() => { if (filterOnly) setSelectedId(null); }, [filterOnly]);
+  useEffect(() => { if (boardMode === 'table') { setSelectedId(null); setSelectedConnectionId(null); } }, [boardMode, selectedId]);   // the Delete key has nothing to take while the Table shows
   useEffect(() => { setFilterOnly(false); }, [filterCards.length]);   // a Card made or removed while gathered: back to the Board, where it can be seen
   const deleteHeldRef = useRef(false);   // the Delete key never takes a dimmed Card
   // VISUAL 1a.3 - DRAWING ON A BOARD. The ink is the Board row's own `strokes` (the field a page's ink already uses: no new field, no migration), normalised by the Board's width as its cards are.
@@ -309,6 +321,8 @@ export function BoardEditor({ id }: { id: string }) {
   // race this project has already diagnosed once, generalized) — see
   // decks/engine.ts's own header comment for the full reasoning.
   const [deckWizardOpen, setDeckWizardOpen] = useState(() => !!unborn?.descriptor.deck);
+  const [savePresetOpen, setSavePresetOpen] = useState(false);   // MY PRESETS: this Board's shape into a preset (under ?plans=1)
+  const [myBoardsOpen, setMyBoardsOpen] = useState(false);   // her Board presets, from this Board's Presets
   // W3 - From my pages' picker reads the writer's CURRENT PLACE (the Drawer she is in, or the Journal), so it works on a board that does not exist yet; the cards it deals are grafted once the board's row does
   // (a graft needs the row: an unborn board is born by its first box, in the effect below the autosave).
   const place = usePlace();
@@ -619,6 +633,10 @@ export function BoardEditor({ id }: { id: string }) {
     setBoxes(prev => prev.map(b => (b.id === boxId ? withCardText(b, after) : b)));
   };
 
+  // a chip on a Card is a door to its tag's view; where she was on this Board is put back when she returns
+  const openTag = (tag: string) => { keepPlace(id, canvasRef.current); flushNow(); navigate(`/tags/${encodeURIComponent(tag)}`, { state: { fromId: id } }); };
+  useEffect(() => { const frame = requestAnimationFrame(() => requestAnimationFrame(() => takePlace(id, canvasRef.current))); return () => cancelAnimationFrame(frame); }, [id]);
+
   // never the whole list from before: a Card added since stays, and so do words written since (board-undo-keeps)
   const undo = () => {
     const la = lastActionRef.current;
@@ -781,7 +799,7 @@ export function BoardEditor({ id }: { id: string }) {
     // it open on the next flip back to OPEN. Those two projections have their own
     // card affordances (OUTLINE edits text inline; STORYBOARD orders), so the card
     // simply arrives there.
-    if (boardMode === 'open') setPopupBoxId(box.id);
+    if (boardMode === 'open' || boardMode === 'table') setPopupBoxId(box.id);
   };
 
   // New page card: a real loose page, pinned here in one act; the pin is APPENDED to this component's live boxes (never replaced by the store's copy), so the unmount save neither erases it nor drops unsaved cards [BoardEditor §33]
@@ -1111,6 +1129,7 @@ export function BoardEditor({ id }: { id: string }) {
         setSelectedId(box.id);
         setPopupBoxId(box.id);
       } },
+      ...(PLANS_GATE && theme === 'machina' && !unborn ? [{ label: t('myPresetSave'), onSelect: () => { setSelectedId(null); setSavePresetOpen(true); } }] : []),
       { label: t('ctxDeleteBoard'), onSelect: () => requestDelete(deleteThisBoard) },
     ];
     openContextMenu(x, y, items);
@@ -1406,6 +1425,7 @@ export function BoardEditor({ id }: { id: string }) {
                   typeStyle={cardTypeStyle(box.fontFace, box.fontSize)}
                   prompt={greyToShow(box)}
                   onTick={systemKind === 'trash' || box.sourceEntryId ? undefined : (line) => tickCard(box.id, line)}
+                  onTag={openTag}
                 />
               )}
               {/* W3 / W11a - the step's "?" at its title's end (components/StepHelp.tsx): only on a card DEALT from a Tier 1 deck (deckStep), never on a ported mirror. */}
@@ -1546,6 +1566,38 @@ export function BoardEditor({ id }: { id: string }) {
   // uses for Move/Copy/Pin) so it always centers regardless of scroll
   // position within a tall/wide board.
   const popupBox = popupBoxId ? boxes.find(b => b.id === popupBoxId) : null;
+  // the Card's own box: drawn over the canvas, and over the Table
+  const cardBox = popupBox && !sheetOf(popupBox) && (
+    <BoardCardPopup
+      {...(PLANS_GATE && theme === 'machina' && !isSystemBoard && popupBox.kind === 'text' ? {
+        where: boardName(getJournalEntry(id)?.text ?? '', ''),
+        facts: <CardFacts key={popupBox.id} boardId={id} boxes={boxes} card={popupBox} apply={setBoxes} pages={() => pagesOfPlace(place)} />,
+        panel: popupBox.cardKind ? <CardKindPanel key={popupBox.cardKind} boxes={boxes} card={popupBox} apply={setBoxes} pages={() => pagesOfPlace(place)} /> : undefined,
+      } : null)}
+      initialText={popupBox.text ?? ''}
+      talk={popupBox.talk}
+      tagCard={popupBox.kind === 'text' && !popupBox.sourceEntryId ? { boardId: id, boxId: popupBox.id } : undefined}
+      prompt={popupBox.kind === 'text' && !popupBox.sourceEntryId ? popupBox.prompt : undefined}
+      whole={!popupBox.deckStep}
+      onCommit={text => commitText(popupBox.id, text)}
+      fontFace={popupBox.fontFace}
+      fontSize={popupBox.fontSize}
+      onType={patch => commitType(popupBox.id, patch)}
+      onClose={() => {
+        // BOARD CLICK-TO-CREATE: a card this gesture made and the writer closed while it is STILL EMPTY is discarded (nothing was ever written, so nothing is kept). The
+        // pop-up commits every keystroke into the box, so the box's text is already current here. Once closed, the card is an ordinary card for good.
+        const closingId = popupBox.id;
+        if (freshEmptyIdsRef.current.delete(closingId)) {
+          const b = boxesRef.current.find(x => x.id === closingId);
+          if (b && b.kind === 'text' && !(b.text ?? '').trim() && !b.cardKind && !b.fields) {
+            setBoxes(prev => prev.filter(x => x.id !== closingId));
+            setSelectedId(cur => (cur === closingId ? null : cur));
+          }
+        }
+        setPopupBoxId(null);
+      }}
+    />
+  );
   // B3 S1 — the deck wizard's own pop-out reuses this SAME blur condition
   // (`.board-canvas-blurred`, FX4 S5's existing rule, untouched): "a
   // pop-out over the faded board" applies identically whether the pop-out
@@ -1592,34 +1644,17 @@ export function BoardEditor({ id }: { id: string }) {
           }}
         />
       )}
-      {popupBox && !sheetOf(popupBox) && (
-        <BoardCardPopup
-          initialText={popupBox.text ?? ''}
-          talk={popupBox.talk}
-          tagCard={popupBox.kind === 'text' && !popupBox.sourceEntryId ? { boardId: id, boxId: popupBox.id } : undefined}
-          prompt={popupBox.kind === 'text' && !popupBox.sourceEntryId ? popupBox.prompt : undefined}
-          whole={!popupBox.deckStep}
-          onCommit={text => commitText(popupBox.id, text)}
-          fontFace={popupBox.fontFace}
-          fontSize={popupBox.fontSize}
-          onType={patch => commitType(popupBox.id, patch)}
-          onClose={() => {
-            // BOARD CLICK-TO-CREATE: a card this gesture made and the writer closed while it is STILL EMPTY is discarded (nothing was ever written, so nothing is kept). The
-            // pop-up commits every keystroke into the box, so the box's text is already current here. Once closed, the card is an ordinary card for good.
-            const closingId = popupBox.id;
-            if (freshEmptyIdsRef.current.delete(closingId)) {
-              const b = boxesRef.current.find(x => x.id === closingId);
-              if (b && b.kind === 'text' && !(b.text ?? '').trim()) {
-                setBoxes(prev => prev.filter(x => x.id !== closingId));
-                setSelectedId(cur => (cur === closingId ? null : cur));
-              }
-            }
-            setPopupBoxId(null);
-          }}
-        />
-      )}
+      {cardBox}
+      {savePresetOpen && <SaveBoardPreset boxes={boxes} onClose={() => setSavePresetOpen(false)} onSaved={(name) => { setSavePresetOpen(false); actionToast.show(t('myPresetSaved').replace('{name}', () => name)); }} />}
+      {myBoardsOpen && <PresetPicker title="myPresets" action="myPresetMakeBoard" boards="only" onClose={() => setMyBoardsOpen(false)} onMakeBoard={(preset) => {
+        // a new Board where this one lives, never into this one; one tap brings her back
+        setMyBoardsOpen(false);
+        const made = makeBoardFromPreset(preset, project ? { binderId: project.id } : { origin: initialEntry?.origin === 'journal' ? 'journal' : 'loose' });
+        flushNow();
+        navigate(routeForEntry(made), { state: { fromBoardId: id, fromBoardTitle: title, backHere: true } });
+      }} />}
       {deckWizardOpen && (
-        <DeckWizard {...(kinds ? KIND_PRESETS[namedKind] : {})} decks={DECKS} visual={reorgFrontOn ? VISUAL_PRESETS : undefined} startDeckId={startDeckId ?? undefined} startAnswers={startAnswers} pagesFor={() => pagesOfPlace(place)} onDeal={onDeckDealt} onLanding={(l) => { landingRef.current = l; }} onClose={() => { landingRef.current = null; setDeckWizardOpen(false); setStartDeckId(null); }} />
+        <DeckWizard {...(PLANS_GATE && theme === 'machina' && !isSystemBoard ? { onMine: () => { setDeckWizardOpen(false); setStartDeckId(null); setMyBoardsOpen(true); } } : {})} {...(kinds ? KIND_PRESETS[namedKind] : {})} decks={DECKS} visual={reorgFrontOn ? VISUAL_PRESETS : undefined} startDeckId={startDeckId ?? undefined} startAnswers={startAnswers} pagesFor={() => pagesOfPlace(place)} onDeal={onDeckDealt} onLanding={(l) => { landingRef.current = l; }} onClose={() => { landingRef.current = null; setDeckWizardOpen(false); setStartDeckId(null); }} />
       )}
     </>
   );
@@ -1665,6 +1700,8 @@ export function BoardEditor({ id }: { id: string }) {
   const fromSt = location.state as { fromBoardId?: string; fromBoardTitle?: string } | null;
   const fromPage = fromSt?.fromBoardId && fromSt.fromBoardId !== id ? getJournalEntry(fromSt.fromBoardId) : null;
   const placeCameFrom: CameFrom | null = fromPage && fromPage.pageType !== 'board' ? { entryId: fromPage.id, title: fromSt?.fromBoardTitle || boardName(fromPage.text, 'Untitled') } : null;
+  // a Board made from a preset of hers is a departure: one tap returns her (the same Back box a Page wears)
+  const madeBack = fromPage && (fromSt as { backHere?: boolean }).backHere ? { id: fromPage.id, name: fromSt?.fromBoardTitle || boardName(fromPage.text, 'Untitled') } : null;
 
   // Board-side explicit pairing ("Start Pages"): the same door as "Pages ->" on an unpaired board. Until Nov 30 it saved an empty page at once; now nothing is saved until her first word, and that word saves
   // the page paired with this board (store/unbornPage.ts birth). The 1:1 guard lives in pairBoardWithPage.
@@ -1684,7 +1721,7 @@ export function BoardEditor({ id }: { id: string }) {
       style={{ display: 'flex', alignItems: 'center', gap: 4 }}
     >
       {/* W1 - "Show as" replaces the three view tabs (components/ShowAs.tsx): icons first, the word on hover; a Board offers four views, a Book (the Journal) two. */}
-      {(!isSystemBoard || boardKind === 'book') && <ShowAs kind={boardKind} deck={deckBoard} narrow={narrowBoard} current={boardMode} onPick={setBoardMode} />}
+      {(!isSystemBoard || boardKind === 'book') && <ShowAs kind={boardKind} deck={deckBoard} narrow={narrowBoard} table={tableHere} current={boardMode} onPick={setBoardMode} />}
       <button
         type="button"
         className="board-door"
@@ -1787,6 +1824,13 @@ export function BoardEditor({ id }: { id: string }) {
     : boardMode === 'walk' ? walkContent
     : boardMode === 'flip' ? flipContent
     : boardMode === 'thumbnails' ? thumbsContent
+    : boardMode === 'table' ? (
+      <>
+        <CardTable boxes={boxes} boardId={id} hidden={dimmed ?? undefined} onTravel={travelToEntry}
+          onOpen={(cardId) => { const b = boxesRef.current.find((x) => x.id === cardId); if (!b) return; if (b.sourceEntryId) travelToEntry(b.sourceEntryId); else setPopupBoxId(b.id); }} />
+        {cardBox}
+      </>
+    )
     : boardMode === 'storyboard'
       ? <StoryboardProjection dimmed={dimmed ?? undefined} boxes={boxes} setBoxes={setBoxes} labelFor={boxLabel} onEditText={commitText}
           sceneWord={deckBoard ? sceneWordOf : undefined} onAddScenes={addScenes}
@@ -1896,6 +1940,8 @@ export function BoardEditor({ id }: { id: string }) {
           {boardModeBar}
           </>}
           <div className="sprint-actions" style={{ display: 'flex', alignItems: 'center', gap: 12, marginLeft: 0 }}>
+            {madeBack && <BackBox words={t('myPresetBackTo').replace('{name}', () => madeBack.name)} name={madeBack.name} here={id} hereName={boardName(initialEntry?.text ?? '', 'Untitled')} to={madeBack.id}
+              leave={() => flushNow()} onBack={() => { flushNow(); navigate(`/page/${madeBack.id}`); }} />}
             {!isSystemBoard && !pairedPageId && <button type="button" className="btn-quiet board-pair" onClick={pairWithNewPage}>{t('boardPairWithPage')}</button>}
             {canUndo && <button type="button" className="btn-quiet" onClick={undo}>Undo</button>}
             {/* CD4 S1 — "Done" removed; PAGE → (boardModeBar) is the Board's only exit now. */}
@@ -1958,7 +2004,8 @@ export function BoardEditor({ id }: { id: string }) {
                     {box.kind === 'ink' ? <BoardInkBox box={box} pageWidthPx={pageWidthPx} />
                       : box.kind === 'page-pin' ? <BoardPinBox box={box} />
                       : <BoardTextBox boxId={box.id} initialText={box.text ?? ''} textMarks={box.textMarks} file={box.file} measureRef={() => {}} sourceEntryId={box.sourceEntryId} talk={box.talk}
-                          typeStyle={cardTypeStyle(box.fontFace, box.fontSize)} prompt={greyToShow(box)} />}
+                          typeStyle={cardTypeStyle(box.fontFace, box.fontSize)} prompt={greyToShow(box)}
+                          onTick={box.sourceEntryId ? undefined : (line) => tickCard(box.id, line)} onTag={openTag} />}
                   </div>
                 ))}
               </div>

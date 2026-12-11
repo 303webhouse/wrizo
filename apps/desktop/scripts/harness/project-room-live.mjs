@@ -9,6 +9,7 @@
 //   CLOSES   the close button closes it; so does a press outside it, and that press still does its own job
 //   ORDER    Boards made in the same instant are listed in the order they were made
 //   OTHERS   another type (a Serial) arrives on its Page as before, with no room
+//            PARKED (Dec 10, Fable 7:31 am: a Serial brings four things and now arrives with the room up, project-room-four SERIAL); its successor below is a Screenplay, which brings three
 //   OFF      the switch off, and Arbor and Flux with it on: no door on any row
 // Every press is a trusted pointer event on a control shown to be reached first (no scripted click). Seeding goes through the app's seams.
 // Run (the Actions harness):  node apps/desktop/scripts/harness/project-room-live.mjs
@@ -186,11 +187,17 @@ await withHarness(async (app) => {
   await app.key('Escape'); await sleep(500);
 
   // ---------------------------------------------------------------- OTHERS
-  const serial = await startFromGuide(app, ['[data-guide] [data-guide-option=serial]', '[data-guide] [data-guide-option=web]']);
+  // PARKED (VISUAL-B, Dec 10; Fable, 7:31 am: the room opens by itself when four or more things arrived, so a Serial now arrives with it up: project-room-four SERIAL). The original, verbatim:
+  //>const serial = await startFromGuide(app, ['[data-guide] [data-guide-option=serial]', '[data-guide] [data-guide-option=web]']);
+  //>const s2 = await app.evalJs(STORE);
+  //>const sd = s2.drawers.find((d) => d.name === 'Serial');
+  //>const noRoom = await app.evalJs(ROOM);
+  //>ok('OTHERS a Serial made through the guide arrives on its Page as before, with no room', !!sd && serial[serial.length - 1].pressed && noRoom === null && (await app.evalJs("location.hash.startsWith('#/page/')")), { serial, drawer: !!sd, room: noRoom && noRoom.name });
+  const three = await startFromGuide(app, ['[data-guide] [data-guide-more]', '[data-guide] [data-guide-option=screenplay]']);
   const s2 = await app.evalJs(STORE);
-  const sd = s2.drawers.find((d) => d.name === 'Serial');
+  const sd = s2.drawers.find((d) => d.name === 'Screenplay');
   const noRoom = await app.evalJs(ROOM);
-  ok('OTHERS a Serial made through the guide arrives on its Page as before, with no room', !!sd && serial[serial.length - 1].pressed && noRoom === null && (await app.evalJs("location.hash.startsWith('#/page/')")), { serial, drawer: !!sd, room: noRoom && noRoom.name });
+  ok('OTHERS a type of three things (a Screenplay) arrives on its Page as before, with no room', !!sd && three[three.length - 1].pressed && noRoom === null && (await app.evalJs("/^#[/](page|script)[/]/.test(location.hash)")), { three, drawer: !!sd, room: noRoom && noRoom.name });
 
   // ---------------------------------------------------------------- OFF
   const seen = {};

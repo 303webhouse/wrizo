@@ -22,6 +22,7 @@ type Row = string | { a?: string; f?: string; m?: string };
 // The guideProj rows are PRESETS-B's too (the Projects guide, presets-b/projects-guide; Fable, Nov 30 9:18 pm): its eight Flux and two Machina lines, in the one set.
 type Ahead = 'reorgSourcesLinked' | 'boardPlanFlag' | 'guideProjEmptyLine' | 'guideProjWhyThesis' | 'guideProjWhyBlog' | 'guideProjWhyNewsletter' | 'guideProjWhySerial' | 'guideProjWhyNovel' | 'guideProjWhyMemoir' | 'guideProjWhyScreenplay';
 export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
+  cardFieldDoc: 'Page',   // a field that links to a Page (G22a: "link · Page")
   walkWrite: { f: '[BOOT PAGE]', m: 'Draft Page' },
   // PLACE (Fable, Dec 4, 8:32 pm): that act is "Place"; "Connect Page" is the top bar's alone. The row as it stood: walkPlace: { f: '[INPUT PAGE]', m: 'Attach Page…' },
   walkPlace: { a: 'Place a Page…', f: '[PLACE PAGE]', m: 'Place a Page…' },   // Flux keeps its brackets; the act keeps its one word (Fable, Dec 4, 10:41 pm)
@@ -376,6 +377,9 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   reorgStoryLine: 'A new Page, "{name}", with a Plan of questions to ask these notes.',
   reorgRoomOpen: 'Open the Project Room for {name}',
   guideProjRoomTtNotes: 'One Section per session, dated',
+  guideProjRoomNovPage: 'Front matter and chapters, one Section each',
+  guideProjRoomScrBeats: "The film's turns in order: the script's Plan",
+  guideProjRoomSerEpisode: 'One instalment; each new one is its own Page',
   modeNoticeQuiet: { f: 'Or turn on Minimal in the theme menu.' },
   themesDfStays: { f: 'Stays: your page, your words, the rail and top bar, and one still count line.' },
   themesGroundHint: { f: 'the circuit current under the page' },
@@ -457,6 +461,17 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   planSecNote: 'Each row opens its Section. Rows with words are ticked already. Add the rows still to come after.',
   planSecFoot: 'For writing first and planning after. Sections are not changed.',
   planMeetFoot: 'Nothing in your Page or its Sections changes, whichever you pick.',
+  analyzeStructureHead: "Structure · Plan against Sections",
+  analyzePartsOne: "Section, {w} with words",
+  analyzePartsMany: "Sections, {w} with words",
+  analyzeBareOne: "Plan row with no Section",
+  analyzeBareMany: "Plan rows with no Section",
+  analyzeStrayOne: "Section with no Plan row",
+  analyzeStrayMany: "Sections with no Plan row",
+  analyzeAskBareOne: "{n} row in the Plan has no Section yet. Does the book need it next?",
+  analyzeAskBareMany: "{n} rows in the Plan have no Section yet. Which of them does the book need next?",
+  analyzeAskStrayOne: "{n} Section is on no Plan row. Does the Plan need it, or does the book?",
+  analyzeAskStrayMany: "{n} Sections are on no Plan row. Does the Plan need them, or does the book?",
   planNoSection: 'no Section',
   planFootCount: '{n} of {total} rows have Sections',
   planFootCountOne: '{n} of 1 row has a Section',
@@ -464,6 +479,12 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   planSecMadeOne: '1 row added from your Sections.',
   planSecNone: 'This Page has no Sections yet.',
   myPresetKindPage: 'Page',
+  myPresetLeftPages: 'Placed Pages and links',
+  myPresetDocKind: 'Page preset',
+  myPresetAddPart: 'Add Sections',
+  myPresetPartName: 'Name the Section',
+  myPresetLandsLine: 'On a new Page or a Plan, your rows become Plan rows with your questions under them.',
+  myPresetPartsHead: 'SECTIONS',
   myPresetKeptSections: 'Section names, order and levels',
   myPresetSectionOne: '1 Section',
   myPresetSections: '{n} Sections',

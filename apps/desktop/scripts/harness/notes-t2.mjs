@@ -4,7 +4,7 @@
 //   P1  "#" offers her tags, most used first, each with its count; no "New tag" row; the hint line
 //   A1  ↓ and ↑ move the lit row, round and back, and her caret stays where it was (Fable, Dec 9, 6:00 pm)
 //   A2  Tab picks the lit one; Enter closes the list and starts a new line
-//   P2  letters narrow the list, and "New tag #…" stands while no tag is exactly that
+//   P2  letters narrow the list, and "New Tag #…" stands while no tag is exactly that (it read "New tag" until Fable, Dec 10, 9:25 am)
 //   P3  Tab picks: her words take the tag, the list closes, she is still typing in the Card
 //   P4  one Ctrl+Z gives back what she had typed
 //   P5  Space keeps typing: the list closes and nothing is replaced
@@ -100,8 +100,12 @@ try {
     const p2a = await list();
     await type('d');
     const p2 = await list();
-    ok('P2 letters narrow the list, and "New tag #…" stands while no tag is exactly that',
-      J(p2a?.rows) === J([['odren', '2'], ['oak', '1']]) && J(p2?.rows) === J([['odren', '2']]) && p2.fresh === '+ New tag #od', { p2a, p2 });
+    // PARKED (Dec 10: Title Case), the old lines verbatim:
+    //   ok('P2 letters narrow the list, and "New tag #…" stands while no tag is exactly that',
+    //     J(p2a?.rows) === J([['odren', '2'], ['oak', '1']]) && J(p2?.rows) === J([['odren', '2']]) && p2.fresh === '+ New tag #od', { p2a, p2 });
+    // SUCCESSOR:
+    ok('P2 letters narrow the list, and "New Tag #…" stands while no tag is exactly that',
+      J(p2a?.rows) === J([['odren', '2'], ['oak', '1']]) && J(p2?.rows) === J([['odren', '2']]) && p2.fresh === '+ New Tag #od', { p2a, p2 });
     fs.mkdirSync(FRAMES, { recursive: true });
     for (const [name, room] of [['day', 'light'], ['night', 'dark']]) {
       await ev(`document.documentElement.setAttribute('data-room', '${room}'); null`);
@@ -138,7 +142,10 @@ try {
     const p7list = await list();
     await press('Tab');
     const p7 = { list: await list(), where: await where(), words: await shown() };
-    ok('P7 a tag that is new: only "New tag", and Tab leaves her words as typed', J(p7list?.rows) === '[]' && p7list.fresh === '+ New tag #zzz' && p7.list === null && p7.where.inEditor && p7.words === 'second #zzz', { p7list, p7 });
+    // PARKED (Dec 10: Title Case), the old line verbatim:
+    //   ok('P7 a tag that is new: only "New tag", and Tab leaves her words as typed', J(p7list?.rows) === '[]' && p7list.fresh === '+ New tag #zzz' && p7.list === null && p7.where.inEditor && p7.words === 'second #zzz', { p7list, p7 });
+    // SUCCESSOR:
+    ok('P7 a tag that is new: only "New Tag", and Tab leaves her words as typed', J(p7list?.rows) === '[]' && p7list.fresh === '+ New Tag #zzz' && p7.list === null && p7.where.inEditor && p7.words === 'second #zzz', { p7list, p7 });
     await type(' #1');
     const one = await list();
     await type(' a#b');

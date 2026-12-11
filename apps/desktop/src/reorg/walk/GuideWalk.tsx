@@ -8,7 +8,9 @@ import { liveBoxes } from '../../store/boxTombstones';
 import { keyMaySteps } from '../../store/walk';
 import { liveQuery } from '../../store/liveDom';
 import { CARET_HOME } from '../../store/caretPlaced';
-import { markedHtml, rangeHas, type MarkKey, MARK_KEYS } from '../../store/textMarks';
+import { rangeHas, type MarkKey, MARK_KEYS } from '../../store/textMarks';
+import { EOF_GUARD } from '../../store/draftDecoration';
+import { attachNoteField, type NoteField } from './noteField';
 import { setDocSetting, walkPlaceOf } from '../docSettings';
 import { movePlanRow, renamePlanRow } from '../backMenu/planOps';
 import { addScenesUnder, addStepAfter, addStepAtEnd, setStepNote, setStepSkipped, toggleStepMark } from './stepOps';
@@ -46,7 +48,7 @@ function fieldText(el: HTMLElement): string {
     else n.childNodes.forEach(walk);
   };
   el.childNodes.forEach(walk);
-  return el.lastChild?.nodeName === 'BR' ? out.slice(0, -1) : out;
+  return (el.lastChild?.nodeName === 'BR' ? out.slice(0, -1) : out).split(EOF_GUARD).join('');   // the end-of-text guard is the drawing's, not hers
 }
 /** Where the selection stands, as offsets into the note; null when it is not in the field. */
 function fieldSelection(el: HTMLElement): { start: number; end: number } | null {
@@ -139,7 +141,7 @@ export function GuideWalk({ pageId, onLeave, onDone, onWrite }: GuideWalkProps) 
   const moreRef = useRef<HTMLButtonElement>(null);
   const fieldRef = useRef<HTMLDivElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
-  const shownRef = useRef<string>('');
+  const noteRef = useRef<NoteField | null>(null);
   const [aiShown, setAiShown] = useState(() => window.innerWidth >= AI_ROOM);
 
   const step: WalkStep | undefined = steps.find((s) => s.id === current) ?? steps.find((s) => s.id === placeIn(steps, null));
@@ -162,20 +164,23 @@ export function GuideWalk({ pageId, onLeave, onDone, onWrite }: GuideWalkProps) 
   // a step that gained words in its Part is no longer "skipped"
   useEffect(() => { if (step && step.state === 'noted') write((b) => setStepSkipped(b, step.id, false)); }, [step?.id]);
 
-  // the field is filled from the card when she comes to a step, or when the card changed under it (a sync); never while she types, so her caret never jumps
-  const redraw = (force = false) => {
-    const el = fieldRef.current;
-    if (!el || !step) return;
-    if (force || shownRef.current !== step.id || fieldText(el) !== step.note) {
-      el.innerHTML = markedHtml(step.note, step.marks);
-      shownRef.current = step.id;
-    }
-  };
-  useLayoutEffect(() => { redraw(); });
+  // the field is bound to its step's card as it mounts (a new element for each step); noteField.ts draws it by the Card editor's rules and saves what she types
+  const live = useRef({ step, write });
+  live.current = { step, write };
+  const [bindField] = useState(() => (el: HTMLDivElement | null) => {
+    noteRef.current?.detach();
+    noteRef.current = null;
+    (fieldRef as { current: HTMLDivElement | null }).current = el;
+    const on = live.current.step;
+    if (!el || !on) return;
+    noteRef.current = attachNoteField(el, on.note, on.marks, () => fieldText(el), (note) => live.current.write((cards) => setStepNote(cards, on.id, note)));
+  });
+  // the card changed under the field (a sync, a press of Bold): drawn again; while the field already holds those words nothing is touched, so her caret never jumps
+  useLayoutEffect(() => { if (step) noteRef.current?.sync(step.note, step.marks); });
   // where the walk's focus goes: her note, the caret after her last word; at the end card, its first button
   const enter = () => {
     const el = fieldRef.current;
-    if (el && el.isConnected) { el.focus(); selectIn(el, fieldText(el).length, fieldText(el).length); }
+    if (el && el.isConnected) noteRef.current?.toEnd();
     else rootRef.current?.querySelector<HTMLElement>('[data-walk-primary], [data-walk-done]')?.focus();
   };
   useEffect(() => {
@@ -230,10 +235,6 @@ export function GuideWalk({ pageId, onLeave, onDone, onWrite }: GuideWalkProps) 
     return () => document.removeEventListener('selectionchange', moved);
   }, [tab]);
 
-  const onInput = () => {
-    const el = fieldRef.current;
-    if (el && step) write((b) => setStepNote(b, step.id, fieldText(el)));
-  };
   const mark = (key: MarkKey) => {
     const el = fieldRef.current;
     if (!el || !step) return;
@@ -244,7 +245,7 @@ export function GuideWalk({ pageId, onLeave, onDone, onWrite }: GuideWalkProps) 
     window.requestAnimationFrame(() => {
       const fresh = stepsOfPage(pageId).find((s) => s.id === step.id);
       if (!fresh || !fieldRef.current) return;
-      fieldRef.current.innerHTML = markedHtml(fresh.note, fresh.marks);
+      noteRef.current?.sync(fresh.note, fresh.marks);
       selectIn(fieldRef.current, sel.start, sel.end);
     });
   };
@@ -447,9 +448,9 @@ export function GuideWalk({ pageId, onLeave, onDone, onWrite }: GuideWalkProps) 
             )}
             {step.hint && <p className="wz-walk-hint" id="wz-walk-hint">{step.hint}</p>}
             {/* plain text only: her formatting is the card's marks (store/textMarks.ts), never markup in the text */}
-            <div key={step.id} ref={(el) => { fieldRef.current = el; if (el && shownRef.current !== step.id) redraw(true); }} className="wz-walk-field" data-walk-field="" contentEditable={'plaintext-only' as unknown as boolean} suppressContentEditableWarning
+            <div key={step.id} ref={bindField} className="wz-walk-field" data-walk-field="" contentEditable={'plaintext-only' as unknown as boolean} suppressContentEditableWarning
               role="textbox" aria-multiline="true" aria-label={fill('guideWalkNoteLabel', { step: step.title })} aria-describedby={step.hint ? 'wz-walk-hint' : undefined}
-              data-placeholder={t('guideWalkPlaceholder')} onInput={onInput} />
+              data-placeholder={t('guideWalkPlaceholder')} />
             <div className="wz-walk-under">
               <button type="button" className="wz-walk-link" data-walk-write="" onClick={() => plan.boardId && onWrite(step, plan.boardId)}>{t('guideWalkWrite')}</button>
               <span className="wz-walk-small">{t('guideWalkKept')}</span>

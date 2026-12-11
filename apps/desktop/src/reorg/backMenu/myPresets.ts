@@ -22,11 +22,14 @@ import { docOfPage, partOfRow } from './planPart';
 // later edit of one preset wins whole. A removed preset stays as null with a later stamp, so another device cannot bring it back.
 //
 // THE CAP: the server takes 128 KB for ALL her preferences and the app says nothing when a write is refused, so the presets keep to 64 KB and the next save is refused here, with a sentence.
+//
+// BOARD PRESETS (myBoardPresets.ts) are a fact of their own, `boardPresets`: a copy that knows only Page presets reads every entry of `presets` as one. The same rules, and the one cap for both.
 
 export const PRESETS_FACT = 'presets';
+export const BOARD_PRESETS_FACT = 'boardPresets';
 export const PRESETS_CAP = 64 * 1024;
-const NAME_MAX = 120;
-const HINT_MAX = 600;
+export const NAME_MAX = 120;
+export const HINT_MAX = 600;
 
 export type SectionForm = 'script' | 'outline' | 'title' | 'bibliography';
 export interface PresetSection { name?: string; level: number; colour?: string; form?: SectionForm }
@@ -114,14 +117,17 @@ export function shapeFromPage(pageId: string): (PresetShape & { words: number })
   return { sections, ...(setup ? { setup } : {}), ...(style ? { style } : {}), rows, words };
 }
 
-interface Held { fieldAt: Record<string, string>; entries: Record<string, MyPreset | null> }
-function held(): Held {
-  const { at, fieldAt, ...entries } = (getPref(PRESETS_FACT) ?? {}) as Record<string, unknown>;
+/** One preset fact as it is held: its entries and their own stamps. */
+export function heldOf<T>(fact: string): { fieldAt: Record<string, string>; entries: Record<string, T | null> } {
+  const { at, fieldAt, ...entries } = (getPref(fact) ?? {}) as Record<string, unknown>;
   void at;
-  return { fieldAt: { ...((fieldAt ?? {}) as Record<string, string>) }, entries: entries as Record<string, MyPreset | null> };
+  return { fieldAt: { ...((fieldAt ?? {}) as Record<string, string>) }, entries: entries as Record<string, T | null> };
 }
+const held = () => heldOf<MyPreset>(PRESETS_FACT);
+/** What a preset fact takes of the one cap. */
+export const factSize = (fact: string): number => { const v = getPref(fact); return v ? JSON.stringify(v).length : 0; };
 // a stamp strictly after the entry's last one, so two acts inside one millisecond still read in the order she made them
-const stampAfter = (prev: string | undefined): string => new Date(Math.max(Date.now(), prev ? Date.parse(prev) + 1 : 0)).toISOString();
+export const stampAfter = (prev: string | undefined): string => new Date(Math.max(Date.now(), prev ? Date.parse(prev) + 1 : 0)).toISOString();
 
 /** Her presets, newest first. */
 export function myPresets(): { id: string; preset: MyPreset }[] {
@@ -130,15 +136,33 @@ export function myPresets(): { id: string; preset: MyPreset }[] {
     .sort((a, b) => String(b.preset.made).localeCompare(String(a.preset.made)));
 }
 
+const presetOf = (name: string, made: string, shape: PresetShape): MyPreset =>
+  ({ kind: 'page', name, made, sections: shape.sections, ...(shape.setup ? { setup: shape.setup } : {}), ...(shape.style ? { style: shape.style } : {}), rows: shape.rows });
+const sizeOf = (entries: object, fieldAt: Record<string, string>, at: string): number => JSON.stringify({ ...entries, fieldAt, at }).length;
+
+/** The editor's save over a preset of hers (P3): the same id and made date, stamped after its last change. One that shrinks is never refused for room. */
+export function updatePreset(id: string, name: string, shape: PresetShape): { ok: true; id: string } | { ok: false; why: 'name' | 'full' } {
+  const called = cleanName(name).slice(0, NAME_MAX);
+  if (!called) return { ok: false, why: 'name' };
+  const { fieldAt, entries } = held();
+  const at = stampAfter(fieldAt[id]);
+  const next = { ...entries, [id]: presetOf(called, entries[id]?.made ?? at, shape) };
+  const stamps = { ...fieldAt, [id]: at };
+  const size = sizeOf(next, stamps, at);
+  if (size + factSize(BOARD_PRESETS_FACT) > PRESETS_CAP && size > sizeOf(entries, fieldAt, at)) return { ok: false, why: 'full' };
+  setPref(PRESETS_FACT, { ...next, fieldAt: stamps });
+  return { ok: true, id };
+}
+
 export function savePreset(name: string, shape: PresetShape): { ok: true; id: string } | { ok: false; why: 'name' | 'full' } {
   const called = cleanName(name).slice(0, NAME_MAX);
   if (!called) return { ok: false, why: 'name' };
   const { fieldAt, entries } = held();
   const id = `p${generateId()}`;
   const made = new Date().toISOString();
-  const preset: MyPreset = { kind: 'page', name: called, made, sections: shape.sections, ...(shape.setup ? { setup: shape.setup } : {}), ...(shape.style ? { style: shape.style } : {}), rows: shape.rows };
+  const preset = presetOf(called, made, shape);
   const next = { ...entries, [id]: preset, fieldAt: { ...fieldAt, [id]: made } };
-  if (JSON.stringify({ ...next, at: made }).length > PRESETS_CAP) return { ok: false, why: 'full' };
+  if (JSON.stringify({ ...next, at: made }).length + factSize(BOARD_PRESETS_FACT) > PRESETS_CAP) return { ok: false, why: 'full' };
   setPref(PRESETS_FACT, next);
   return { ok: true, id };
 }
@@ -171,7 +195,7 @@ export function presetBar(colour: string | undefined): string {
 // the checks' seam, under the switch only
 if (PLANS_GATE && typeof window !== 'undefined') {
   (window as unknown as { wrizoMyPresets?: unknown }).wrizoMyPresets = {
-    list: myPresets, remove: removePreset, shape: shapeFromPage, bytes: () => JSON.stringify(getPref(PRESETS_FACT) ?? {}).length,
+    list: myPresets, remove: removePreset, shape: shapeFromPage, held: () => getPref(PRESETS_FACT), bytes: () => JSON.stringify(getPref(PRESETS_FACT) ?? {}).length,
     save: (pageId: string, name: string) => { const s = shapeFromPage(pageId); return s ? savePreset(name, s) : null; },
   };
 }

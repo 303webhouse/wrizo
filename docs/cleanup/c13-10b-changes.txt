@@ -98,3 +98,11 @@
 # A PLAN'S GENRE SET (VISUAL-B, Dec 9; step 4 S4; NOT named for a train until Nick's word): one additive field on board-meta inside the same `boxes` jsonb; no column, no migration.
 +   // STEP 4 S4, on 'board-meta': the genre set this Plan holds and the Cards it added (store/planSet.ts). Additive, inside the boxes jsonb
 +   planSet?: { id: string; rows: string[] };
+# KINDS AND FIELDS ON A CARD (PRESETS-B, Dec 9; storage shape A, Fable): Box.cardKind, Box.fields, Box.cardKindDef and their three types, all additive inside the board's `boxes` jsonb.
++ // KINDS AND FIELDS ON A CARD (store/cardKinds.ts; mockup G22a). A kind's definition is its own `connection` entry with no ends, carrying `cardKindDef`; a Card carries `cardKind` and `fields`. All additive inside `boxes`.
++ export interface CardFieldDef { id: string; name: string; type: 'text' | 'link'; to?: string; hidden?: true }   // `to`: a kind's id, or 'page'
++ export interface CardKindDef { id: string; name: string; fields: CardFieldDef[] }
++ export type CardValue = string | { e: string; b?: string };   // text, or a link: the Board or Page, and the Card on it
++   cardKind?: string;
++   fields?: Record<string, CardValue>;
++   cardKindDef?: CardKindDef;   // kind 'connection' with no ends

@@ -163,22 +163,32 @@ export function publicationAttach(entryId: string, label: string, untitled: stri
   return items.length === 0 ? null : { label, items };
 }
 
-/** How many of the open page's own Plan rows have no Part (Before You Export's line; stage menus F4): the rows of the board its Plan tab shows, hidden cards left out, a pinned page or an ink card never counted (neither takes a Part). A row has a Part when
- *  FIX's partOfRow finds one in this Doc. Light: nothing is built. 0 for a page with no Plan. */
-export function unattachedPlanRows(entryId: string, shown?: string | null): number {
+/** The open page's Plan against the Doc's Parts: the rows of the board its Plan tab shows (hidden cards left out, a pinned page or an ink card never counted: neither takes a Part), those of them with no Part (a row has one when
+ *  FIX's partOfRow finds one in this Doc), and every Part some shown row points at. Before You Export, Workshop's counts and Analyze My Project (build step 5) read it here, so their numbers agree. Light: nothing is built. */
+export interface PlanAgainst { rows: number; bare: { boxId: string; title: string }[]; covered: ReadonlySet<string> }
+export function planAgainstParts(entryId: string, shown?: string | null): PlanAgainst {
+  const none: PlanAgainst = { rows: 0, bare: [], covered: new Set() };
   const page = getJournalEntry(entryId);
   // Feedback counts the Plan showing (step 4 S2); Before You Export names none and counts the first, as the file carries it
   const id = shown === undefined ? page?.planBoardId : shown;
   const board = id ? getJournalEntry(id) : null;
-  if (!page || !board) return 0;
+  if (!page || !board) return none;
   const hidden = new Set<string>(page.pageSettings?.hiddenPlanCards ?? []);
   const docId = docOfPage(entryId);
   const cards = liveBoxes(board.boxes);
-  const rows = planRows(cards, hidden);
+  const all = planRows(cards, hidden);
+  const rows = all.filter((r) => !r.isPin && !r.isInk);
   // on the Project's series Plan (step 4 S5) only this book's rows are asked for a Section: not the book's own heading, and not the rows every book shares
-  const books = namedKindOf(board) === 'series-plan' ? rowBooks(cards, rows) : null;
-  const asked = (boxId: string): boolean => !books || (!!docId && books.get(boxId) === docId && !cards.find((c) => c.id === boxId)?.planBook);
-  return rows.filter((r) => !r.isPin && !r.isInk && asked(r.boxId) && !partOfRow(board.id, r.boxId, docId)).length;
+  const books = namedKindOf(board) === 'series-plan' ? rowBooks(cards, all) : null;
+  const asked = rows.filter((r) => !books || (!!docId && books.get(r.boxId) === docId && !cards.find((c) => c.id === r.boxId)?.planBook));
+  const shownIds = new Set(rows.map((r) => r.boxId));
+  const covered = new Set((board.pageLinks ?? []).filter((l) => !l.deletedAt && !!l.aBoxId && !l.bBoxId && shownIds.has(l.aBoxId)).map((l) => l.bEntryId));
+  return { rows: asked.length, bare: asked.filter((r) => !partOfRow(board.id, r.boxId, docId)).map((r) => ({ boxId: r.boxId, title: r.title })), covered };
+}
+
+/** How many of those rows have no Part (Before You Export's line; stage menus F4). 0 for a page with no Plan. */
+export function unattachedPlanRows(entryId: string, shown?: string | null): number {
+  return planAgainstParts(entryId, shown).bare.length;
 }
 
 /** What the view's list is made of, as one string: the Parts, their order, their names. The view re-reads when it changes (a Part moved from the Front menu), never on her words. */

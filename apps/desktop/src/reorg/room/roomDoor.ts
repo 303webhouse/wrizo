@@ -13,7 +13,14 @@ const listeners = new Set<() => void>();
 const set = (next: RoomOpen | null): void => { state = next; listeners.forEach((l) => l()); };
 const subscribe = (l: () => void): (() => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
 
-export const openRoom = (drawerId: string, at: string, arrival: RoomArrival | null = null): void => set({ drawerId, at, arrival });
+// A Project of fewer than four things arrives without the room (Fable, Dec 10, 7:31 am: the text first). Its type is still at hand, so the FIRST look from its row says the lines; in this session only, never stored.
+const waiting = new Map<string, RoomArrival>();
+export const holdArrival = (drawerId: string, arrival: RoomArrival): void => { waiting.set(drawerId, arrival); };
+export const openRoom = (drawerId: string, at: string, arrival: RoomArrival | null = null): void => {
+  const first = arrival ?? waiting.get(drawerId) ?? null;
+  waiting.delete(drawerId);
+  set({ drawerId, at, arrival: first });
+};
 export const closeRoom = (): void => { if (state) set(null); };
 export const useRoom = (): RoomOpen | null => useSyncExternalStore(subscribe, () => state);
 

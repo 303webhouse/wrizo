@@ -85,8 +85,13 @@ const LAWS = {
     return [!!q && word(src, q.word) === 'Half-Hour or Hour?' && J(q.answers.map((a) => word(src, a.word))) === J(['Half-Hour', 'Hour']) && J(of('half')) === J(['tv-series', 'tv-half-hour']) && J(of('hour')) === J(['tv-series', 'tv-hour']) && pilot, J({ q: q && q.answers.map((a) => a.id), half: of('half'), hour: of('hour'), pilot })];
   },
   PLAIN: (src) => {
-    const m = mods(src); const allowed = new Set(['id', 'word', 'why', 'pages', 'boards', 'plan', 'opens', 'pilot']);
-    const bad = m.types.PROJECT_TYPES.filter((t) => Object.keys(t).some((k) => !allowed.has(k))).map((t) => t.id);
+    // PARKED (VISUAL-B, Dec 10; Fable, 7:31 am: four types of this table now carry `room`, the Project screen's lines). The original, verbatim:
+    //>const m = mods(src); const allowed = new Set(['id', 'word', 'why', 'pages', 'boards', 'plan', 'opens', 'pilot']);
+    //>const bad = m.types.PROJECT_TYPES.filter((t) => Object.keys(t).some((k) => !allowed.has(k))).map((t) => t.id);
+    // SUCCESSOR: `room` is allowed, and holds word keys only (nothing a Project would have to save)
+    const m = mods(src); const allowed = new Set(['id', 'word', 'why', 'pages', 'boards', 'plan', 'opens', 'pilot', 'room']);
+    const words = new Set(['line', 'pages', 'boards', 'foot', 'tip']);
+    const bad = m.types.PROJECT_TYPES.filter((t) => Object.keys(t).some((k) => !allowed.has(k)) || Object.entries(t.room || {}).some(([k, v]) => !words.has(k) || [v].flat().some((w) => typeof w !== 'string' || !w.startsWith('guideProjRoom')))).map((t) => t.id);
     const text = src.types.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
     return [bad.length === 0 && !/localStorage|sessionStorage|indexedDB|fetch\(|document\.|window\.|from 'react|persistence/.test(text), J(bad)];
   },
@@ -105,6 +110,7 @@ const MUTANTS = [
   ['TV Series skips question 3', 'TV', (s) => ({ ...s, guide: sub(s.guide, ", ans('hour', 'guideProjAnsHour', land('tv-series', 'serial', null, 'tv-hour'))", '') })],
   ['the pilot has no second option', 'TV', (s) => ({ ...s, types: sub(s.types, "options: ['tv-half-hour', 'tv-hour']", "options: ['tv-half-hour']") })],
   ['a type asks for a field of its own', 'PLAIN', (s) => ({ ...s, types: sub(s.types, "  { id: 'show', word:", "  { saved: 'x', id: 'show', word:") })],
+  ["a type's screen keeps something besides words", 'PLAIN', (s) => ({ ...s, types: sub(s.types, "room: { line: 'guideProjRoomSerLine',", "room: { saved: 'x', line: 'guideProjRoomSerLine',") })],
 ];
 
 const results = [];
