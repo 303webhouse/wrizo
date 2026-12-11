@@ -37,7 +37,7 @@ const BEND_GAP = 60;
 // r22 (D4, Nick Dec 6: "even a small goal like 100 words should still produce enough growth to be noticeable as a rhizome round the page"; the Wrizors' TOUR drawing):
 // every stem grows together, reach = full x progress^REACH_POW; each long main carries BRANCHES_MIN..BRANCHES_MAX branches (more with a longer goal) leaving at 50-92% of it,
 // each branch 1-2 twigs. The 100-word drawing is the floor; a longer goal adds branches, never a longer stem than the window.
-const REACH_POW = 0.5, JOIN_FROM = 0.5, JOIN_TO = 0.92, BRANCHES_MIN = 3, BRANCHES_MAX = 5;
+const REACH_POW = 0.5, JOIN_FROM = 0.2, JOIN_TO = 0.92, BRANCHES_MIN = 3, BRANCHES_MAX = 5;
 /** Branches a main stem carries at this goal: 3 at 100 words or fewer, 5 at 1,000 or more, by the log between. */
 export const branchesFor = (goalWords: number): number => {
   const k = Math.max(0, Math.min(1, Math.log10(Math.max(1, goalWords) / 100)));
