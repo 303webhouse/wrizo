@@ -12,6 +12,10 @@
 //   V9  a double click opens the Card's editor, and what she types is saved on its Board
 //   V10 Back returns to the Page she came from, with Search still on Tags
 //   V11 a Journal Card is not offered Move
+//   V17 a tag on 400 Cards draws its first screenful at once, and the count says all 400 (Fable, Dec 10, 8:23 am)
+//   V18 scrolling draws the rest, in the same order, to the last
+//   V19 a Card drawn after scrolling is selected with a press; an act leaves what is drawn drawn
+//   V20 Group by Board draws in batches too, and scrolling reaches every group
 //   F   frames for the read, Machina by day and by night
 //   V12 the Card's words read on the Card, by day and by night
 //   V13 the corner links (Full screen, Sign out) lie over nothing in the view's head
@@ -134,7 +138,9 @@ try {
     await pick('a1');
     await pick('b1');
     const bar = (await view()).bar;
-    ok('V4 the bar says how many and offers six acts that name themselves', bar?.many === '2 selected' && J(bar.acts.map((a) => a[1])) === J(['Move', 'Copy', 'Place on a Page', 'Make Plan Rows', 'Add a Tag', 'Remove #idea']) && bar.acts.every((a) => !a[2]), bar);
+    // SUPERSEDED (Fable, Dec 10, 9:25 am: the act reads "Remove #idea From These Cards"), verbatim:
+    //   ok('V4 the bar says how many and offers six acts that name themselves', bar?.many === '2 selected' && J(bar.acts.map((a) => a[1])) === J(['Move', 'Copy', 'Place on a Page', 'Make Plan Rows', 'Add a Tag', 'Remove #idea']) && bar.acts.every((a) => !a[2]), bar);
+    ok('V4 the bar says how many and offers six acts that name themselves', bar?.many === '2 selected' && J(bar.acts.map((a) => a[1])) === J(['Move', 'Copy', 'Place on a Page', 'Make Plan Rows', 'Add a Tag', 'Remove #idea From These Cards']) && bar.acts.every((a) => !a[2]), bar);
 
     await press('[data-view-act="copy"]');
     await choose('v-keep');
@@ -250,6 +256,52 @@ try {
     await sleep(600);
     const wide = (await view()).cards.map((c) => c.id).sort();
     ok('V14 This Project is the whole Project, as Search reads it', J(wide) === J(['a1', 't1']), wide);
+
+    // a tag on many Cards: 300 on one Board, 100 on another
+    await ev(`(() => {
+      for (const [id, text, head, n] of [['v-many-a', 'Alpha pile', 'a', 300], ['v-many-b', 'Beta pile', 'b', 100]]) {
+        const boxes = [...Array(n)].map((_, i) => ({ id: head + 'm' + i, kind: 'text', text: 'one of #many, number ' + i, x: (i % 4) * 0.24, y: Math.floor(i / 4) * 0.11, w: 0.22, h: 0.1, z: 0 }));
+        window.wrizoApplyRemoteBoard({ id, text, pageType: 'board', projectId: null, source: 'page', origin: 'loose', createdAt: '2026-04-01T00:00:00.000Z', updatedAt: '2026-04-01T00:00:00.000Z', boxes });
+      }
+      window.wrizoFlushNow();
+      return null;
+    })()`);
+    const drawn = () => ev(`(() => { const all = [...document.querySelectorAll('[data-view-card]')]; return { n: all.length, ids: all.map((c) => c.dataset.viewCard), below: all.length ? all[all.length - 1].getBoundingClientRect().top > innerHeight : false, head: document.querySelector('[data-view-count]')?.textContent.trim() ?? null, groups: [...document.querySelectorAll('[data-view-group] > h2')].map((h) => h.textContent.trim()) }; })()`);
+    const wheel = async () => { await app.cdp('Input.dispatchMouseEvent', { type: 'mouseWheel', x: 683, y: 420, deltaX: 0, deltaY: 2400, pointerType: 'mouse' }); await sleep(300); };
+    const toEnd = async () => { for (let i = 0; i < 60 && (await drawn()).n < 400; i += 1) await wheel(); return drawn(); };
+
+    await open('/tags/many', '&notes=1');
+    await app.waitFor("!!document.querySelector('[data-view-card]')", { label: 'the view of #many', timeout: 20000 });
+    await sleep(900);
+    const first = await drawn();
+    ok('V17 the first screenful at once, not all 400; the count says all 400', first.n > 0 && first.n <= 120 && first.below && first.head === '400 Cards from 2 Boards', { n: first.n, below: first.below, head: first.head });
+
+    const end = await toEnd();
+    const order = [...Array(400)].map((_, i) => (i < 300 ? 'am' + i : 'bm' + (i - 300)));
+    const inOrder = J(end.ids) === J(order) || J(end.ids) === J([...order.slice(300), ...order.slice(0, 300)]);
+    ok('V18 scrolling draws the rest, in the same order, to the last', end.n === 400 && inOrder && J(first.ids) === J(end.ids.slice(0, first.n)), { n: end.n, first: end.ids.slice(0, 3), last: end.ids.slice(-3) });
+
+    const late = end.ids[250] ?? 'am0';
+    await pick(late);
+    const selected = (await view()).bar?.many ?? null;
+    await press('[data-view-act="tag"]');
+    await ev("document.querySelector('[data-view-newtag]')?.focus(); null");
+    await app.typeKeys('later');
+    await app.key('Enter');
+    await sleep(900);
+    const after = await drawn();
+    const words = (await view()).cards.find((c) => c.id === late)?.words ?? null;
+    ok('V19 a Card drawn after scrolling is selected with a press; an act leaves what is drawn drawn', selected === '1 selected' && after.n === 400 && !!words && words.includes('#later'), { late, selected, n: after.n, words });
+    await undo();
+
+    await open('/tags/many', '&notes=1');
+    await app.waitFor("!!document.querySelector('[data-view-card]')", { label: 'the view of #many again', timeout: 20000 });
+    await sleep(900);
+    await press('[data-view-group-by]');
+    await sleep(600);
+    const g1 = await drawn();
+    const g2 = await toEnd();
+    ok('V20 Group by Board draws in batches too, and scrolling reaches every group', g1.n > 0 && g1.n <= 120 && J(g1.groups) === J(['Alpha pile']) && g2.n === 400 && J(g2.groups) === J(['Alpha pile', 'Beta pile']), { first: [g1.n, g1.groups], end: [g2.n, g2.groups] });
   });
 } catch (e) {
   fails += 1;

@@ -17,6 +17,9 @@ import { SIZE_DEFAULT } from '../../store/fontSize';
 import { TypeControl } from '../TypeControl';
 import type { StoredFace } from '../../types';
 import { useTagPicker, type TagCardRef } from './TagPicker';
+import { tickEnter } from '../../store/tickLines';
+import { NOTES_GATE } from '../../store/notesGate';
+import { useTheme } from '../../store/theme';
 import { rewriteTag, type TagAt } from '../../store/cardTags';
 import { escapeTyped } from '../../store/hiddenMarks';
 
@@ -49,6 +52,10 @@ export function BoardCardPopup({
   onType: (patch: { fontFace?: StoredFace; fontSize?: number }) => void;
 }) {
   const dialogRef = useRef<HTMLDivElement | null>(null);
+  // a tick line's Enter, only where the boxes are drawn (behind ?notes=1, in Machina, a Card of her own); read at the key, since the editor's listeners are set up once
+  const worn = useTheme();
+  const tickKeysRef = useRef(false);
+  tickKeysRef.current = NOTES_GATE && worn === 'machina' && !!tagCard;
   const elRef = useRef<HTMLDivElement | null>(null);
   const textRef = useRef(initialText);
   const { t: lex } = useLexicon();
@@ -229,9 +236,25 @@ export function BoardCardPopup({
     // <div> instead of inserting '\n'. Reused verbatim (ForwardOnlyEditor.
     // tsx's own onKeyDownDraft), adapted to this popup's own commit/
     // redecorate closures.
+    // a tick line's own Enter (store/tickLines.ts tickEnter), recorded as the one step an Enter is
+    const onTickEnter = (e: KeyboardEvent): boolean => {
+      if (e.key !== 'Enter' || e.isComposing || e.shiftKey || e.ctrlKey || e.altKey || e.metaKey) return false;
+      const o = getSelectionOffsets(el);
+      if (!o || o.start !== o.end) return false;
+      const text = plainNow();
+      const r = tickEnter(text, Math.min(o.start, text.length));
+      if (!r) return false;
+      e.preventDefault();
+      marks.reset();
+      undoStack.record({ text: r.text, caret: r.caret }, 'boundary');
+      commit(r.text);
+      redecorate(r.text, r.caret);
+      return true;
+    };
     const onKeyDown = (e: KeyboardEvent) => {
       // ITEM 211 - Enter is computed (store/hiddenMarks.ts enterAt): a run the caret is inside closes before the newline and opens
       // again after it, so neither line is left with one unpaired, visible mark. Recorded as a 'boundary' step (FX6 S1).
+      if (tickKeysRef.current && onTickEnter(e)) return;
       marks.enter(e);
     };
     const onMarkKey = (e: KeyboardEvent) => { marks.markKey(e); };

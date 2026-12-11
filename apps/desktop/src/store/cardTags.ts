@@ -2,7 +2,7 @@ import { cache } from './persistence/core';
 import { getSystemKind } from './persistence/systemBoards';
 import { liveBoxes } from './boxTombstones';
 import { escapeTyped } from './hiddenMarks';
-import { closeMark, readEscapes, readLead, readMarks } from './markRuns';
+import { shownLine } from './shownWords';
 import type { JournalEntry } from '../types';
 
 // TAGS ARE HER WORDS (T1; the notes brief of Dec 9, and Fable's rulings of 4:53 pm). A tag is "#" and a letter, then letters, digits, "-", "_" or "/". It counts only at a line's start or after a space or an
@@ -26,22 +26,12 @@ export function tagsIn(words: string): TagAt[] {
   let start = 0;
   for (const line of words.split('\n')) {
     if (line.includes('#')) {
-      const lead = readLead(line).length;
-      const rest = line.slice(lead);
-      const escapes = new Set(readEscapes(rest));
-      const marks = new Set<number>();
-      for (const r of readMarks(rest)) {
-        for (let k = 0; k < r.mark.length; k++) marks.add(r.open + k);
-        for (let k = 0; k < closeMark(r).length; k++) marks.add(r.close + k);
-      }
-      let shown = '';
-      const at: number[] = [];   // where each shown character sits in `rest`
-      for (let i = 0; i < rest.length; i++) if (!escapes.has(i) && !marks.has(i)) { shown += rest[i]; at.push(i); }
+      const { shown, from, to } = shownLine(line);
       for (const m of shown.matchAll(TAG)) {
         const parts: [number, number][] = [];
         for (let j = m.index; j < m.index + m[0].length; j++) {
-          const first = start + lead + at[j] - (escapes.has(at[j] - 1) ? 1 : 0);   // an escape's backslash belongs to the character it escapes
-          const end = start + lead + at[j] + 1;
+          const first = start + from[j];
+          const end = start + to[j];
           const last = parts[parts.length - 1];
           if (last && last[1] === first) last[1] = end; else parts.push([first, end]);
         }
@@ -77,22 +67,30 @@ function eachTaggedCard(visit: (board: JournalEntry, boxId: string, at: TagAt[])
   }
 }
 
-/** Her tags, most used first. The shown spelling is the one on the most recently changed Board; `count` is Cards, not times written. */
-export function herTags(skip?: { boardId: string; boxId: string }): HerTag[] {
-  const found = new Map<string, { tag: string; changed: string; count: number; boards: Set<string> }>();
-  eachTaggedCard((board, boxId, at) => {
-    if (skip && skip.boxId === boxId && skip.boardId === board.id) return;
-    const changed = board.updatedAt ?? '';
-    for (const key of new Set(at.map((t) => t.key))) {
-      const spelt = [...at].reverse().find((t) => t.key === key)!.tag;
-      const have = found.get(key);
-      if (!have) { found.set(key, { tag: spelt, changed, count: 1, boards: new Set([board.id]) }); continue; }
+/** Her tags, most used first; `count` is Cards, not times written. ONE SPELLING EVERYWHERE (Fable, Dec 10, 9:25 am): the way most of its Cards write it, and on a tie the way met first, so it moves only when her
+ *  words do. Every list and view reads it from here. `here`: one Card read from the words in front of her instead of the saved ones. */
+export function herTags(here?: { boardId: string; boxId: string; at: TagAt[] }): HerTag[] {
+  const found = new Map<string, { ways: Map<string, number>; count: number; boards: Set<string> }>();
+  const take = (boardId: string, at: TagAt[]) => {
+    const mine = new Map<string, Set<string>>();
+    for (const t of at) mine.set(t.key, (mine.get(t.key) ?? new Set<string>()).add(t.tag));
+    for (const [key, ways] of mine) {
+      const have = found.get(key) ?? { ways: new Map<string, number>(), count: 0, boards: new Set<string>() };
+      found.set(key, have);
       have.count += 1;
-      have.boards.add(board.id);
-      if (changed >= have.changed) { have.tag = spelt; have.changed = changed; }
+      have.boards.add(boardId);
+      for (const way of ways) have.ways.set(way, (have.ways.get(way) ?? 0) + 1);
     }
+  };
+  let met = false;
+  eachTaggedCard((board, boxId, at) => {
+    const same = !!here && here.boxId === boxId && here.boardId === board.id;
+    met = met || same;
+    take(board.id, same ? here!.at : at);
   });
-  return [...found].map(([key, v]) => ({ key, tag: v.tag, count: v.count, boards: [...v.boards] })).sort(mostUsed);
+  if (here && !met) take(here.boardId, here.at);
+  const spelt = (ways: Map<string, number>): string => [...ways].reduce((best, way) => (way[1] > best[1] ? way : best))[0];
+  return [...found].map(([key, v]) => ({ key, tag: spelt(v.ways), count: v.count, boards: [...v.boards] })).sort(mostUsed);
 }
 const mostUsed = (a: HerTag, b: HerTag): number => b.count - a.count || a.key.localeCompare(b.key);
 
@@ -112,15 +110,7 @@ export function typingTag(words: string, caret: number): (TagAt & { query: strin
 
 /** Her tags as offered from inside one Card: every other Card from the cache, and this one from the words in front of her, without the tag she is typing (it starts at `typing`). */
 export function tagsFor(boardId: string, boxId: string, words: string, typing: number): HerTag[] {
-  const all = herTags({ boardId, boxId });
-  const mine = tagsIn(words).filter((t) => t.from !== typing);
-  for (const key of new Set(mine.map((t) => t.key))) {
-    const spelt = [...mine].reverse().find((t) => t.key === key)!.tag;
-    const have = all.find((t) => t.key === key);
-    if (have) { have.count += 1; have.tag = spelt; }
-    else all.push({ key, tag: spelt, count: 1, boards: [boardId] });
-  }
-  return all.sort(mostUsed);
+  return herTags({ boardId, boxId, at: tagsIn(words).filter((t) => t.from !== typing) });
 }
 
 /** What the list offers for what she has typed: her tags that start with it, and whether "New tag" stands (she has typed something no tag of hers is). */

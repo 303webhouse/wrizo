@@ -11,7 +11,8 @@ export const CANONICAL_CHROME = {
   boardFilterClose: 'Close Filter',
   boardFilterCount: '{n} of {m} Cards',
   boardFilterTag: 'Tag',
-  boardFilterTagOff: 'Remove Tag',
+  boardFilterTagOff: 'Clear Tag Filter',
+  boardFilterColour: 'Colour {x}',
   boardModeStoryboard: 'Storyboard',
   boardModeOutline: 'Outline',
   boardModeWalk: 'Walk',
@@ -1239,7 +1240,7 @@ export const CANONICAL_CHROME = {
   reorgViewPlace: 'Place on a Page',
   reorgViewMakeRows: 'Make Plan Rows',
   reorgViewAddTag: 'Add a Tag',
-  reorgViewRemove: 'Remove {tag}',
+  reorgViewRemove: 'Remove {tag} From These Cards',
   reorgViewClear: 'Clear Selection',
   reorgViewFind: 'Find by name',
   reorgViewNoPlace: 'Nothing by that name.',
@@ -2351,7 +2352,7 @@ export const CANONICAL_CHROME = {
   doorFamGame: 'Game and Interactive',
   // THE "#" LIST in a Card's editor (components/board/TagPicker.tsx; the notes brief of Dec 9)
   tagPickerLabel: "Your tags",
-  tagPickerNew: "New tag",
+  tagPickerNew: "New Tag",
   tagPickerHint: "Tab picks · Space keeps typing",
   // KINDS AND FIELDS ON A CARD (reorg/CardFields.tsx; mockup G22a). The mockup's: Kind, Fields for, the line under it, Add a Field, text, link. The rest PROPOSED
   cardKind: "Kind",
@@ -2372,4 +2373,13 @@ export const CANONICAL_CHROME = {
   cardFieldRemove: "Remove “{name}”",
   cardFieldMove: "Move “{name}”",
   cardFieldFull: "12 fields is the most a kind holds.",
+  // THE TABLE VIEW OF A BOARD (PRESETS-B; G22b; behind ?plans=1, Machina). PROPOSED.
+  boardModeTable: "Table",
+  cardTableName: "Name",
+  cardTableAdd: "+ Filter",
+  cardTableChip: "{field}: {value}",
+  cardTableCount: "{n} of {m} Cards",
+  cardTableCountOne: "{n} of 1 Card",
+  cardTableSorted: "sorted by {field}",
+  cardTableNone: "No Cards match.",
 } satisfies Partial<Record<DeskTermId, string>>;
