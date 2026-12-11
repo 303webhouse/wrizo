@@ -1,6 +1,7 @@
 // THE PRESETS WINDOW'S OWN BUTTONS IN EVERY VIEW (FIX, Dec 10: the join of board-presets-window-views with PRESETS-B's Board presets). Behind ?plans=1, Machina; 1366 x 768; every press a real pointer.
 //   S [view]  on a Storyboard and an Outline, "From a Preset" then "Save as Preset" opens the save box, and the preset is saved
 //   M [view]  on the same, "From a Preset" then "My Presets" opens her presets with that Board card
+//   T         a Board with a kind of Card, shown as the Table: "From a Preset" opens the window
 //   P         every press was one a pointer could make
 // Run (the Actions harness):  node apps/desktop/scripts/harness/board-presets-window-plans.mjs
 process.env.WS_REORG = '1';
@@ -22,6 +23,7 @@ await withHarness(async (app) => {
   await app.evalJs(`(() => {
     const card = (id, text, seq) => ({ id, kind: 'text', x: 0.05, y: 0.05 + seq * 0.14, w: 0.28, h: 0.1, z: seq + 1, text, seq });
     for (const [id, name] of [['pp-storyboard', 'Storyboarded'], ['pp-outline', 'Outlined']]) window.wrizoCreateJournalPage({ id, text: name, pageType: 'board', boxes: [card(id + '-1', 'Her first card', 0), card(id + '-2', 'Her second card', 1)], createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'loose' });
+    window.wrizoCreateJournalPage({ id: 'pp-table', text: 'Tabled', pageType: 'board', boxes: [{ id: 'kind-p', kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: 0, updatedAt: '2026-04-01T00:00:00.000Z', cardKindDef: { id: 'p', name: 'Person', fields: [{ id: 'role', name: 'Role', type: 'text' }] } }, { ...card('pt1', 'Ser Odren', 0), cardKind: 'p' }], createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'loose' });
     window.wrizoFlushNow();
     return null;
   })()`);
@@ -70,6 +72,11 @@ await withHarness(async (app) => {
     }
     ok(`M [${view}] "My Presets" from the window opens her presets`, win2 && mine > 0, { win2, mine });
   }
+
+  await open('table');
+  const shown = await app.evalJs("document.querySelector('.show-as-btn[aria-pressed=\\\"true\\\"]')?.getAttribute('data-view') || null");
+  const winT = shown === 'table' ? await fromTools() : false;
+  ok('T the Table: "From a Preset" opens the window', shown === 'table' && winT, { shown, winT });
 
   ok('P every press was one a pointer could make', unreached.length === 0, unreached);
 });

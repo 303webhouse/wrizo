@@ -894,6 +894,8 @@ export function BoardEditor({ id }: { id: string }) {
         if (landing.helpOpen && (presetBorn || offeredViews.includes('walk')) && result.firstCardId) setWalkHelpId(result.firstCardId);
       }
     }
+    // PICKED FROM THE WALK, she is stepped to the first new Card, as "Add Card" does there (Fable, Dec 10); a deal that shows the Board as Open leaves the Walk's place alone
+    if (boardMode === 'walk' && landing?.view !== 'open' && result.firstCardId) setWalkJumpId(result.firstCardId);
   };
 
   // AB4 S4 — double-click travel from a page-pin card, "the board is one
