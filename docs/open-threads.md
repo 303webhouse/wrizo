@@ -5164,3 +5164,12 @@ Evidence: `docs/evidence/box-logs/arbor-turn4-82f4bed2/` (the turn log with the 
 **On the box:** the typing set L74 against L68 (Dec 10, 10:38 to 11:03 pm MT, on Nick's yes): within noise, which answers L69 through L74. Shut again since. L75 touches nothing on the typing path.
 **Open:** L76 (NOMAD `8ba835a36`; PRESETS-B's "What's in It" when named). Railway stops reading `railway.json` on 2027-01-01: five values for Nick to type, then a train removes the file on his yes.
 **Not tried:** by Nick on the live site. Evidence: `docs/evidence/box-logs/deploy-train-l75-c767a3a58/`, `docs/evidence/l75-pair/`.
+
+## (399) TRAIN L76 IS LIVE: `git f0cd9eeab (train-l76-1) · railway 699b6be8-96b8-40d4-95d9-2bf4b146ff67`, bundle `index-CmQtX6iJ`, smoke PASS 6/6, served files identical to the tested build — 2026-12-11T11:07Z / Dec 11, 4:07 am MT (chat 1)
+
+**Healthz + bundle + smoke for Fable:** healthz 200; live bundle `index-CmQtX6iJ`; 474 served files against the build, 0 differ; `smoke-login.mjs` PASS 6/6. Boot log: `[migrate] done: nothing new`, then the server listens (no server file in the diff). Roll-back: L75 `c767a3a58` / `814e2492-aac5-4e6d-92a7-e20218b45e41`.
+**What is in it:** PRESETS-B's "What's in It" `5503e80b2` (open a Board or Project preset and read what it holds; read only; Machina, `?plans=1`) · NOMAD's `8ba835a36` (the name box's bottom line on a 320-wide phone's front door). For a writer with no switch, only the Nomad line. No clash in the cut.
+**The tests:** SOURCE GUARDS on the merged tip, both legs, clean (48748420699); browserless 48748424600 green; tsc and `c13-standing` pass; pair 48750063340 on `f0cd9eeab`, 12 shards, clean on both legs, 885/885 each.
+**On the box:** nothing.
+**Open:** Railway stops reading `railway.json` on 2027-01-01: five values for Nick to type, then a train removes the file on his yes.
+**Not tried:** by Nick on the live site. Evidence: `docs/evidence/box-logs/deploy-train-l76-f0cd9eeab/`, `docs/evidence/l76-pair/`.
