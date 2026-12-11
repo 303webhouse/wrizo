@@ -41,6 +41,11 @@ quiet_address() { sed 's#//[^/@ "]*@#//(hidden)@#g; s#password=[^ "]*#password=(
 # shellcheck disable=SC2086  # BACKUP_OPTIONS is several words on purpose
 if ! pg_dump --dbname="$database" --format=custom --no-password $extra 2>"$work/errors" | age -r "$public_key" -o "$work/$name"; then
   quiet_address < "$work/errors" >&2
+  # tools older than the database: pg_dump refuses by itself (it never makes a partial copy), but its own last words blame nothing in particular
+  if grep -q "server version mismatch" "$work/errors"; then
+    tools="$(pg_dump --version | sed 's/^[^0-9]*//; s/[. ].*//')"
+    stop "this job's Postgres tools (version ${tools}) are older than the database. Set PG_VERSION to the database's major version (at least that number) and deploy the job again. Nothing was uploaded."
+  fi
   stop "the database could not be read. Nothing was uploaded."
 fi
 
