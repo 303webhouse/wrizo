@@ -7,7 +7,7 @@
 // MINE  M1 New Project guide, "My Presets": a Project card, "Start Project", Rename, Duplicate and Delete, and no "None of your writing"
 //       M2 Rename, Duplicate, Delete with Undo
 //       M3 Start Project: a NEW Project named for the preset with those Pages, Sections, Boards, links and Plan; every id new; the first one unchanged; Back returns her
-// CAP   C1 the one cap is shared: when Project presets fill it, the next is refused with the sentence, and so is a Page preset
+// CAP   C1 the one cap is shared: when Project presets fill it, only the few Page presets that fit the remainder are taken, and the next Project preset is refused with the sentence
 // NOTE  the size of each shipped Project type saved as a preset, and how many fit beside ten Page presets (Fable's answer 2: bring the numbers)
 //
 // Run (the Actions harness):  node apps/desktop/scripts/harness/project-preset-live.mjs
@@ -33,7 +33,7 @@ const entries = (app) => app.evalJs(allJs('writer-studio-journal-entries'));
 const FACT = (name) => `(() => { const raw = Object.keys(localStorage).map((k) => localStorage.getItem(k)).map((v) => { try { return JSON.parse(v); } catch { return null; } }).find((v) => v && typeof v === 'object' && v.${name}); return raw ? raw.${name} : null; })()`;
 const held = async (app) => Object.entries((await app.evalJs(FACT('projectPresets'))) || {}).filter(([k]) => k !== 'at' && k !== 'fieldAt');
 const live = async (app) => (await held(app)).filter(([, v]) => v);
-const drawers = (app) => app.evalJs("window.wrizoProjectPresets ? window.wrizoProjectPresets.drawers() : []");
+function drawers(app) { return app.evalJs("window.wrizoProjectPresets ? window.wrizoProjectPresets.drawers() : []"); }
 
 async function press(app, sel, wait = 600) {
   const at = await app.evalJs(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return { why: 'absent' }; e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(); if (!r.width || !r.height) return { why: 'no box' }; return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()`);
@@ -188,19 +188,19 @@ await withHarness(async (app) => {
     J({ made: made.map((d) => d.name), picked, look, pages: pages.map((e) => [e.id, e.pageSettings?.name ?? null]), sets: sets.map((s) => s.title), beats: cardsOf(bBeats).map((c) => c.text), joined, linked, map: cardsOf(bMap).map((c) => c.text), hash, way, returned }));
 
   // ---------------------------------------------------------------- the one cap
-  const filled = await app.evalJs(`(() => { let n = 0, why = null; for (; window.wrizoProjectPresets && n < 400; n += 1) { const r = window.wrizoProjectPresets.save(${J(drawerId)}, 'Fill ' + n); if (!r.ok) { why = r.why; break; } } const page = window.wrizoProjectPresets ? window.wrizoMyPresets.save('pp-s1', 'One more') : null; return { n, why, page }; })()`);
+  const filled = await app.evalJs(`(() => { let n = 0, why = null; for (; window.wrizoProjectPresets && n < 400; n += 1) { const r = window.wrizoProjectPresets.save(${J(drawerId)}, 'Fill ' + n); if (!r.ok) { why = r.why; break; } } let pages = 0, page = null; for (; window.wrizoProjectPresets && pages < 400; pages += 1) { const r = window.wrizoMyPresets.save('pp-s1', 'Page ' + pages); if (!r.ok) { page = r.why; break; } } return { n, why, pages, page }; })()`);
   await open(app, 'pp-s1');
   await openProjects(app);
   await press(app, '[data-project-save-preset]');
   await press(app, '[data-sap-name]'); await type(app, 'No room'); await press(app, '[data-save-preset-save]', 700);
   const said = await text(app, '[data-save-project-preset] [data-sap-foot]');
   const bytes = await app.evalJs('window.wrizoProjectPresets ? window.wrizoProjectPresets.bytes() : 0');
-  ok('C1: the one cap is shared: full of Project presets, the next is refused with the sentence, and so is a Page preset',
-    filled.n > 5 && filled.why === 'full' && filled.page?.why === 'full' && /My Presets is full/.test(said || '') && bytes <= 64 * 1024, J({ filled, said, bytes }));
+  ok('C1: the one cap is shared: after Project presets fill it, only a few Page presets fit, and the next Project preset is refused with the sentence',
+    filled.n > 5 && filled.why === 'full' && filled.page === 'full' && filled.pages < 20 && /My Presets is full/.test(said || '') && bytes <= 64 * 1024, J({ filled, said, bytes }));
 
   // ---------------------------------------------------------------- the numbers Fable asked for (a note, never a verdict)
   const sizes = await app.evalJs('window.wrizoProjectPresets ? window.wrizoProjectPresets.typeSizes() : []');
-  for (const s of sizes || []) console.log(`NOTE size ${s.type}: ${s.bytes} bytes (${s.pages} Pages, ${s.boards} Boards); beside ten Page presets (${s.tenPages} bytes) ${s.fit} fit`);
+  for (const s of sizes || []) console.log(`NOTE size ${s.type}: ${s.bytes} bytes, ${s.ticked} with every line ticked (${s.pages} Pages, ${s.boards} Boards); beside ten Page presets (${s.tenPages} bytes) ${s.fit} fit, ${s.fitTicked} ticked`);
 }, { timeout: 240000 });
 
 const failed = checks.filter((c) => !c.pass).length;

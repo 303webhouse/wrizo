@@ -6,12 +6,15 @@ import { InkTip } from '../../components/ink/InkTip';
 import { PresetsHeldNote } from '../PresetsHeldNote';
 import { presetBar, removePreset, restorePreset, savePreset, useMyPresets, type MyPreset } from './myPresets';
 import { removeBoardPreset, renameBoardPreset, restoreBoardPreset, saveBoardPreset, useMyBoardPresets, type MyBoardPreset } from './myBoardPresets';
+import { removeProjectPreset, renameProjectPreset, restoreProjectPreset, saveProjectPreset, useMyProjectPresets, type MyProjectPreset } from './myProjectPresets';
 import { PresetEditor } from './PresetEditor';
 
 // MY PRESETS (PRESETS-B, step 2 P2; mockup A1): her presets as cards, the sentence of what the chosen one holds, and one button. Two doors lead here, under ?plans=1: "My Presets" under the New Page doors (the button is "Make Page")
 // and "My Presets" in the Plan tab's Presets list (the button is "Fill the Plan"). A card draws the preset's SHAPE, bars for its rows or Sections in their colours, never a word of them. The box writes nothing: the host does.
 // The chosen card carries Edit, Duplicate and Delete (icons that name themselves): a delete leaves one line with Undo until the next act or the box closes. New Preset and Edit open the editor over the box (P3,
-// PresetEditor.tsx), and this box's own keys wait while it is open. Project presets come after.
+// PresetEditor.tsx), and this box's own keys wait while it is open.
+//
+// PROJECT PRESETS (Fable, Dec 10, 6:25 pm): `projects` shows her Project cards alone, from the New Project guide; the button is "Start Project", the icons Rename, Duplicate and Delete. A card draws a bar for each Page and a block for each Board.
 //
 // BOARD PRESETS (Fable, Dec 10, 11:30 am): `boards` "beside" puts her Board cards among the Page cards (the New Page door); "only" shows Board cards alone (a Board's Presets). A Board card draws its Cards'
 // places; the button is "Make Board"; its icons are Rename (the editor does not edit a Board preset yet), Duplicate and Delete.
@@ -35,9 +38,9 @@ const linesOf = (p: MyPreset): { level: number; length: number; colour?: string 
     ? p.rows.map((r) => ({ level: r.level, length: r.name.length, colour: r.colour ?? (r.section !== undefined ? p.sections[r.section]?.colour : undefined) }))
     : p.sections.map((s) => ({ level: s.level, length: s.name?.length ?? 12, colour: s.colour }));
 
-type Shown = { id: string; preset: MyPreset; board?: undefined } | { id: string; preset?: undefined; board: MyBoardPreset };
-const madeOf = (x: Shown): string => String((x.board ?? x.preset).made);
-const nameOf = (x: Shown): string => (x.board ?? x.preset).name;
+type Shown = { id: string; preset: MyPreset; board?: undefined; project?: undefined } | { id: string; preset?: undefined; board: MyBoardPreset; project?: undefined } | { id: string; preset?: undefined; board?: undefined; project: MyProjectPreset };
+const madeOf = (x: Shown): string => String((x.project ?? x.board ?? x.preset).made);
+const nameOf = (x: Shown): string => (x.project ?? x.board ?? x.preset).name;
 
 // a Board preset's card: its Cards where they stand, or lane by lane where it has lanes
 function plotOf(p: MyBoardPreset): { left: number; top: number; width: number; height: number; colour?: string }[] {
@@ -56,20 +59,25 @@ function plotOf(p: MyBoardPreset): { left: number; top: number; width: number; h
   return p.cards.slice(0, 40).map((c) => ({ left: (c.x / right) * 100, top: (c.y / bottom) * 100, width: (c.w / right) * 100, height: (c.h / bottom) * 100, colour: c.colour }));
 }
 
-export function PresetPicker({ title, action, onUse, onDoor, onClose, boards, onMakeBoard }: {
+export function PresetPicker({ title, action, onUse, onDoor, onClose, boards, onMakeBoard, projects, onStartProject }: {
   title: DeskTermId; action: DeskTermId; onUse?: (preset: MyPreset) => void; onClose: () => void;
   /** Board presets among her cards ("beside") or alone ("only"); absent: Page presets alone */
   boards?: 'beside' | 'only'; onMakeBoard?: (preset: MyBoardPreset) => void;
+  /** her Project presets alone (the New Project guide's door) */
+  projects?: boolean; onStartProject?: (preset: MyProjectPreset) => void;
   /** the New Page box only: the built-in doors beside her presets; a press goes to that door */
   onDoor?: (door: PickerDoor) => void;
 }) {
   const { t } = useDeskLexicon();
   const pages = useMyPresets();
   const myBoards = useMyBoardPresets();
-  const all: Shown[] = [
-    ...(boards === 'only' ? [] : pages.map((x): Shown => ({ id: x.id, preset: x.preset }))),
-    ...(boards ? myBoards.map((x): Shown => ({ id: x.id, board: x.preset })) : []),
-  ].sort((a, b) => madeOf(b).localeCompare(madeOf(a)));
+  const myProjects = useMyProjectPresets();
+  const all: Shown[] = (projects
+    ? myProjects.map((x): Shown => ({ id: x.id, project: x.preset }))
+    : [
+      ...(boards === 'only' ? [] : pages.map((x): Shown => ({ id: x.id, preset: x.preset }))),
+      ...(boards ? myBoards.map((x): Shown => ({ id: x.id, board: x.preset })) : []),
+    ]).sort((a, b) => madeOf(b).localeCompare(madeOf(a)));
   const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null);
   const renamingRef = useRef(renaming);
   renamingRef.current = renaming;
@@ -121,7 +129,7 @@ export function PresetPicker({ title, action, onUse, onDoor, onClose, boards, on
   };
   const madeOn = (iso: string): string => t('myPresetMade').replace('{date}', new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
   // a Plan can only be filled from a preset that has rows
-  const usable = !!chosen && (!!chosen.board || action !== 'myPresetFill' || chosen.preset.rows.length > 0);
+  const usable = !!chosen && (!!chosen.project || !!chosen.board || action !== 'myPresetFill' || chosen.preset.rows.length > 0);
   const useWord: DeskTermId = chosen?.board || boards === 'only' ? 'myPresetMakeBoard' : action;
   const cardsLine = (b: MyBoardPreset): string => count(b.cards.length, 'myPresetBoardCardOne', 'myPresetBoardCards');
   // "None of your writing" is said only while that is true: a first line she ticked is hers
@@ -136,19 +144,28 @@ export function PresetPicker({ title, action, onUse, onDoor, onClose, boards, on
     return t(firsts ? 'myPresetSumKept' : 'myPresetSum').replace('{name}', () => b.name).replace('{facts}', () => facts);
   };
 
+  const holds = (p: MyProjectPreset): [string, string] => [count(p.pages.length, 'myPresetDocCountOne', 'myPresetDocCount'), count(p.boards.length, 'myPresetBoardsOne', 'myPresetBoards')];
+  const projectLine = (p: MyProjectPreset): string => { const [docs, many] = holds(p); return t('myPresetProjectCard').replace('{pages}', () => docs).replace('{boards}', () => many); };
+  // the names she typed are in it, so it never says "None of your writing"
+  const projectSentence = (p: MyProjectPreset): string => {
+    const firsts = p.boards.reduce((n, b) => n + b.cards.filter((c) => c.title).length, 0);
+    const facts = [...holds(p), t('myPresetSumNames'), firsts ? count(firsts, 'myPresetSumFirstOne', 'myPresetSumFirsts') : ''].filter(Boolean).join(', ');
+    return t('myPresetSumKept').replace('{name}', () => p.name).replace('{facts}', () => facts);
+  };
+
   const duplicate = (x: Shown): void => {
     const called = t('myPresetCopyName').replace('{name}', () => nameOf(x));
-    const done = x.board ? saveBoardPreset(called, x.board) : savePreset(called, x.preset);
+    const done = x.project ? saveProjectPreset(called, x.project) : x.board ? saveBoardPreset(called, x.board) : savePreset(called, x.preset);
     if (done.ok) { setPicked(done.id); setGone(null); setQuery(''); } else setFull(true);
   };
-  const remove = (x: Shown): void => { if (x.board) removeBoardPreset(x.id); else removePreset(x.id); setPicked(null); setGone(x); };
-  const bringBack = (x: Shown): void => { if (x.board) restoreBoardPreset(x.id, x.board); else restorePreset(x.id, x.preset); setPicked(x.id); setGone(null); field.current?.focus(); };
+  const remove = (x: Shown): void => { if (x.project) removeProjectPreset(x.id); else if (x.board) removeBoardPreset(x.id); else removePreset(x.id); setPicked(null); setGone(x); };
+  const bringBack = (x: Shown): void => { if (x.project) restoreProjectPreset(x.id, x.project); else if (x.board) restoreBoardPreset(x.id, x.board); else restorePreset(x.id, x.preset); setPicked(x.id); setGone(null); field.current?.focus(); };
   // read from the ref, which Escape and the first commit clear: the field's own blur as it goes must not write a name she backed out of
   const rename = (): void => {
     const now = renamingRef.current;
     if (!now) return;
     renamingRef.current = null;
-    const done = renameBoardPreset(now.id, now.name);
+    const done = projects ? renameProjectPreset(now.id, now.name) : renameBoardPreset(now.id, now.name);
     if (!done.ok && 'why' in done && done.why === 'full') setFull(true);
     setRenaming(null);
   };
@@ -178,12 +195,38 @@ export function PresetPicker({ title, action, onUse, onDoor, onClose, boards, on
           <div className="wz-mine-main">
             <div className="wz-mine-headrow">
               <div className="wz-pfs-colhead">{t('myPresets')}</div>
-              {boards !== 'only' && <button type="button" className="wz-pfs-btn wz-mine-new" data-mine-new="" onClick={() => { setFull(false); setEditing({ id: null, preset: null }); }}><Glyph d="M7 2.5v9M2.5 7h9" />{t('myPresetNew')}</button>}
+              {!projects && boards !== 'only' && <button type="button" className="wz-pfs-btn wz-mine-new" data-mine-new="" onClick={() => { setFull(false); setEditing({ id: null, preset: null }); }}><Glyph d="M7 2.5v9M2.5 7h9" />{t('myPresetNew')}</button>}
             </div>
-            {!shown.length && <p className="wz-mine-none" data-mine-none="">{t(all.length ? 'myPresetNoMatch' : boards === 'only' ? 'myPresetNoneBoard' : 'myPresetNone')}</p>}
+            {!shown.length && <p className="wz-mine-none" data-mine-none="">{t(all.length ? 'myPresetNoMatch' : projects ? 'myPresetNoneProject' : boards === 'only' ? 'myPresetNoneBoard' : 'myPresetNone')}</p>}
             <ul className="wz-mine-cards">
               {shown.map((x) => {
-                const { id, preset, board } = x;
+                const { id, preset, board, project } = x;
+                if (project) {
+                  return (
+                    <li key={id} className="wz-mine-cell">
+                      <button type="button" className="wz-mine-card" data-mine-card={id} data-mine-project="" aria-pressed={chosen?.id === id} onClick={() => setPicked(id)}>
+                        <span className="wz-mine-map" aria-hidden="true">
+                          {project.pages.slice(0, 4).map((p, i) => <span key={i} className="wz-mine-bar" style={{ width: `${Math.min(92, 34 + (p.name?.length ?? 12) * 2)}%`, '--bar': presetBar(p.sections[0]?.colour) } as CSSProperties} />)}
+                          <span className="wz-mine-blocks">{project.boards.slice(0, 8).map((_, i) => <i key={i} />)}</span>
+                        </span>
+                        <span className="wz-mine-name">{project.name}</span>
+                        <span className="wz-mine-kind"><span data-mine-kind="">{projectLine(project)}</span></span>
+                        <span className="wz-mine-made" data-mine-made="">{madeOn(project.made)}</span>
+                      </button>
+                      {renaming?.id === id && (
+                        <input className="wz-mine-renaming" data-mine-rename-field="" autoFocus type="text" maxLength={120} aria-label={t('myPresetRenameField')} value={renaming.name}
+                          onChange={(e) => setRenaming({ id, name: e.target.value })} onBlur={rename} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); rename(); } }} />
+                      )}
+                      {chosen?.id === id && (
+                        <span className="wz-mine-acts">
+                          {act('rename', 'myPresetRename', project.name, 'M9.5 2l2.5 2.5L5 11.5H2.5V9z', id, () => setRenaming({ id, name: project.name }))}
+                          {act('copy', 'myPresetCopy', project.name, 'M4.5 4.5h8v8h-8zM2 9.5V2h7.5', id, () => duplicate(x))}
+                          {act('delete', 'myPresetDelete', project.name, 'M2.5 3.5h9M5.5 3.5v-2h3v2M3.5 3.5l.6 9h5.8l.6-9M5.8 6v4M8.2 6v4', id, () => remove(x))}
+                        </span>
+                      )}
+                    </li>
+                  );
+                }
                 if (board) {
                   return (
                     <li key={id} className="wz-mine-cell">
@@ -249,8 +292,8 @@ export function PresetPicker({ title, action, onUse, onDoor, onClose, boards, on
             {full && <p className="wz-mine-held" role="alert" data-mine-full="">{t('myPresetFull')}</p>}
             <PresetsHeldNote className="wz-mine-held" />
             <div className="wz-pfs-foot wz-mine-foot">
-              <span className="wz-pfs-footnote" data-mine-sum="">{chosen ? (chosen.board ? boardSentence(chosen.board) : sentence(chosen.preset)) : ''}</span>
-              <button type="button" className="wz-pfs-btn wz-pfs-make" data-mine-use="" disabled={!usable} onClick={() => { if (!chosen) return; if (chosen.board) onMakeBoard?.(chosen.board); else onUse?.(chosen.preset); }}>{t(useWord)}</button>
+              <span className="wz-pfs-footnote" data-mine-sum="">{chosen ? (chosen.project ? projectSentence(chosen.project) : chosen.board ? boardSentence(chosen.board) : sentence(chosen.preset)) : ''}</span>
+              <button type="button" className="wz-pfs-btn wz-pfs-make" data-mine-use="" disabled={!usable} onClick={() => { if (!chosen) return; if (chosen.project) onStartProject?.(chosen.project); else if (chosen.board) onMakeBoard?.(chosen.board); else onUse?.(chosen.preset); }}>{t(projects ? 'myPresetStartProject' : useWord)}</button>
             </div>
           </div>
         </div>

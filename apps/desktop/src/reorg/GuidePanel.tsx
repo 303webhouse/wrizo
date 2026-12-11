@@ -23,7 +23,7 @@ export interface GuidePanelProps {
   /** The door that opened this panel: focus returns to it on close. */
   returnFocusTo?: HTMLElement | null;
   /** THE PROJECTS GUIDE (reorg/projects/): this same panel over the Projects table. Present, `onStart` is never called: a type or an empty Project is the host's to make. */
-  projects?: { onStart: (typeId: string, structure: string | null, pilot?: string | null) => void; onEmpty: () => void };
+  projects?: { onStart: (typeId: string, structure: string | null, pilot?: string | null) => void; onEmpty: () => void; /** her Project presets, under the types (PRESETS-B; absent = no such door) */ mine?: { count: number; open: () => void } };
 }
 
 type Variant = 'librarian' | 'diagnostic' | 'intake';
@@ -294,6 +294,11 @@ export function GuidePanel({ onStart, onStartGuided, onClose, returnFocusTo, pro
           ))}
         </div>
         {projects && rested && <ItMakes typeId={rested} t={t} />}
+        {first && projects?.mine && (
+          <button type="button" className="wz-doors-more wz-doors-mine wz-guide-mine" data-guide-mine="" onClick={projects.mine.open}>
+            <span>{t('myPresets')}</span><span data-mine-count="">{projects.mine.count}</span>
+          </button>
+        )}
         <div className="guide-foot">
           {!first && <button type="button" className="guide-back" data-guide-back onClick={back}>{t('guideBack')}</button>}
           {first && !more && q.question.more.length > 0 && <button type="button" className="guide-else" data-guide-more aria-expanded="false" onClick={() => setMore(true)}>{t('guideSomethingElse')}</button>}
