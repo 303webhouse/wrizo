@@ -21,6 +21,8 @@
 //   (Dec 10, Nick: the glyphs are 22 px on a phone)
 //   H19 on a phone (390 and 320 wide) the wider glyph is 22 px, the two apart, clear of the mark, each inside its press area and above its name box
 //   H20 on a wide screen the glyphs are drawn as the page draws them, not grown
+//   (Dec 10, Fable: at 320 the name box showed no bottom line)
+//   H21 on a phone (390 and 320 wide) each name box ends a screen px or more inside the picture, so its bottom line is drawn
 // Run: node scripts/harness/nomad-splash4-live.mjs   (from apps/desktop, dist-web built; a box turn on the box, or the harness job on Actions)
 import { withHarness } from '../runtime-verify.mjs';
 
@@ -31,7 +33,9 @@ const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });
 // PARKED (Dec 10: H19 and H20), verbatim:
 //   const TOTAL = 18;
-const TOTAL = 20;
+// PARKED (Dec 10: H21), verbatim:
+//   const TOTAL = 20;
+const TOTAL = 21;
 // the two glyphs as the screen shows them, with the mark, each one's press area and name box
 const GLYPHS = `(() => {
   const svg = document.querySelector('.nomad-front svg.wz-nomad-splash'); if (!svg) return null;
@@ -172,6 +176,17 @@ await withHarness(async (app) => {
     ok('H20 on a wide screen the glyphs are drawn as the page draws them, not grown', good, JSON.stringify(s));
   });
 
+  await part('H21', async () => {
+    const seen = [];
+    for (const size of [[390, 844], [320, 640]]) {
+      await arrive({ size });
+      seen.push(await ev(`(() => { const svg = document.querySelector('.nomad-front svg.wz-nomad-splash'); if (!svg) return null; const edge = svg.getBoundingClientRect().bottom;
+        return { vw: innerWidth, under: [...svg.querySelectorAll('[data-nomad-door] .tip rect')].map((e) => Math.round((edge - e.getBoundingClientRect().bottom) * 100) / 100) }; })()`));
+    }
+    const good = seen.every((s) => !!s && s.under.length === 2 && s.under.every((u) => u >= 0.95));
+    ok('H21 on a phone (390 and 320 wide) each name box ends a screen px or more inside the picture, so its bottom line is drawn', good, JSON.stringify(seen));
+  });
+
   await part('H4', async () => {
     const f = await arrive({});
     if (!f.doors.length) throw new Error('no doors');
@@ -304,5 +319,7 @@ for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.d
 const passed = checks.filter((c) => c.pass).length;
 // PARKED (Dec 10: H19 and H20), verbatim:
 //   console.log(passed === checks.length && checks.length === TOTAL ? 'NOMAD-SPLASH4-LIVE VERIFY: PASS (18 checks)' : `NOMAD-SPLASH4-LIVE VERIFY: FAIL (${checks.length - passed} of ${checks.length})`);
-console.log(passed === checks.length && checks.length === TOTAL ? 'NOMAD-SPLASH4-LIVE VERIFY: PASS (20 checks)' : `NOMAD-SPLASH4-LIVE VERIFY: FAIL (${checks.length - passed} of ${checks.length})`);
+// PARKED (Dec 10: H21), verbatim:
+//   console.log(passed === checks.length && checks.length === TOTAL ? 'NOMAD-SPLASH4-LIVE VERIFY: PASS (20 checks)' : `NOMAD-SPLASH4-LIVE VERIFY: FAIL (${checks.length - passed} of ${checks.length})`);
+console.log(passed === checks.length && checks.length === TOTAL ? 'NOMAD-SPLASH4-LIVE VERIFY: PASS (21 checks)' : `NOMAD-SPLASH4-LIVE VERIFY: FAIL (${checks.length - passed} of ${checks.length})`);
 process.exit(passed === checks.length && checks.length === TOTAL ? 0 : 1);

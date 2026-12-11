@@ -200,6 +200,7 @@ const DOOR_GLYPHS = {
 const PRESS_PX = 44;
 // the words in a door's box are never smaller than this on the screen (the page's 13, in the picture's units, would be 9 px in a 1366 window and 4 on a phone)
 const TIP_PX = 12;
+const BOX_EDGE_PX = 1;   // the least clear screen px under a door's name box
 
 const at = (seconds: number) => ({ '--at': `${seconds}s` }) as CSSProperties;
 
@@ -243,7 +244,8 @@ export function SplashBraid({ reduced, width, height, onFloorReached, mode = 'sp
   const between = DOOR_STEP + 2.4 * (b.mid[0] - a.mid[0]) - 2.4 * grow * (a.wide + b.wide) / 2;   // clear units between the two glyphs
   const further = grow > 1 ? Math.max(0, GLYPH_GAP_PX / perUnit - between) : 0;
   const foot = DOOR_Y + 2.4 * Math.max(...[a, b].map((g) => g.mid[1] + grow * (g.foot - g.mid[1])));   // the lower of the two grown glyphs' feet
-  const boxTop = Math.min(DOOR_Y + 64, CROP_Y + CROP_H - one(24 * (font / 13)) - 1);
+  // the name boxes' top: the page's own place, or higher, so that a box ends BOX_EDGE_PX or more inside the picture (nearer than that on a phone, the edge cuts its bottom line off)
+  const boxTop = one(Math.min(DOOR_Y + 64, CROP_Y + CROP_H - one(24 * (font / 13)) - Math.max(1, BOX_EDGE_PX / perUnit)));
   const lift = grow > 1 ? Math.max(0, foot + GLYPH_OVER_PX / perUnit - boxTop) : 0;
   const door = (i: number, id: string, glyph: keyof typeof DOOR_GLYPHS, word: string, press?: () => void) => {
     const x = one(DOOR_X + i * (DOOR_STEP + further));
@@ -254,7 +256,7 @@ export function SplashBraid({ reduced, width, height, onFloorReached, mode = 'sp
     // the small box with the door's name, under the glyph; it grows with its words, and a grown one is lifted so it stays inside the picture
     const k = font / 13;
     const plate = { width: one((word.length * 8.2 + 20) * k), height: one(24 * k) };
-    const top = one(Math.min(DOOR_Y + 64, CROP_Y + CROP_H - plate.height - 1));
+    const top = boxTop;
     // centred under the glyph; a box grown wide for a phone starts just past the mark instead of lying over it
     const middle = one(Math.max(x + 29, MARK_FOOT + 6 + plate.width / 2));
     // on the front door the thing pressed is a real button (Tab reaches it; Enter and Space press it by themselves, so nothing here listens for a key); the splash's doors are only drawn
