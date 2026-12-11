@@ -62,10 +62,11 @@
 [data-theme='machina'] .wz-bp-own > .wz-bp-mine{ flex:0 1 256px; margin:0; }
 
 /* Project presets (PRESETS-B): the Boards under the save box's Pages, the card's blocks, the two doors */
-[data-theme='machina'] .wz-psap-make{ overflow:auto; min-height:0; flex:1 1 0; }
-[data-theme='machina'] .wz-psap-board{ margin:8px 0 2px; font-weight:600; }
+[data-theme='machina'] .wz-psap-make{ max-height:240px; overflow-y:auto; border:1px solid var(--ink-border-strong); padding:0 6px 4px; }
+[data-theme='machina'] .wz-psap-make .wz-bsap-hint{ margin:6px 0 0; }
+[data-theme='machina'] .wz-psap-board{ margin:8px 0 0; font-size:13px; font-weight:600; }
 [data-theme='machina'] .wz-mine-blocks{ display:flex; flex-wrap:wrap; gap:3px; margin-top:3px; }
 [data-theme='machina'] .wz-mine-blocks i{ width:14px; height:10px; border:1px solid var(--ink-border-strong); }
-[data-theme='machina'] .wz-guide-mine{ align-self:center; margin:8px auto 0; }
+[data-theme='machina'] .guide-panel button.wz-guide-mine{ width:256px; box-sizing:border-box; display:flex; align-items:center; justify-content:space-between; height:28px; margin:10px auto 0; padding:0 10px; border:1px solid #6A727B; background:none; color:inherit; font:inherit; font-size:13px; cursor:pointer; }
 [data-theme='machina'] .wz-save-project{ align-self:flex-start; margin:6px 0 0; }
 [data-theme='machina'] .wz-save-project-done{ margin:4px 0 0; font-size:12px; }
