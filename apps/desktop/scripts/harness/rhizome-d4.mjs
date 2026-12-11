@@ -84,7 +84,7 @@ await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
   const soft = async (expr, timeout = 20000) => { try { await app.waitFor(expr, { label: expr.slice(0, 60), timeout }); return true; } catch { return false; } };
   await app.emulateDpr(1, 1366, 768);
-  await app.cdp('Page.addScriptToEvaluateOnNewDocument', { source: HOLD });
+  // PROBE: the hold taken out
   const where = MODE === 'intake' ? ['intake'] : ['free', 'draft'];
   for (const place of where) for (const room of ['night', 'day']) for (const n of [60, 99]) {
     const tag = `${place} ${n}w ${room}`;
