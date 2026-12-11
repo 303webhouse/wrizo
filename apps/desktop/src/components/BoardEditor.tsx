@@ -1645,12 +1645,6 @@ export function BoardEditor({ id }: { id: string }) {
         />
       )}
       {cardBox}
-    </>
-  );
-  // A BOARD'S PRESETS WINDOW, and the two boxes its buttons open (Save as Preset, My Presets), stand beside whatever view is showing (they were part of the Open view's body above, so "From a Preset" did
-  // nothing on a Storyboard or an Outline). All three are portals: they take no room
-  const presetsWindow = (
-    <>
       {savePresetOpen && <SaveBoardPreset boxes={boxes} onClose={() => setSavePresetOpen(false)} onSaved={(name) => { setSavePresetOpen(false); actionToast.show(t('myPresetSaved').replace('{name}', () => name)); }} />}
       {myBoardsOpen && <PresetPicker title="myPresets" action="myPresetMakeBoard" boards="only" onClose={() => setMyBoardsOpen(false)} onMakeBoard={(preset) => {
         // a new Board where this one lives, never into this one; one tap brings her back
@@ -1659,6 +1653,12 @@ export function BoardEditor({ id }: { id: string }) {
         flushNow();
         navigate(routeForEntry(made), { state: { fromBoardId: id, fromBoardTitle: title, backHere: true } });
       }} />}
+    </>
+  );
+  // A BOARD'S PRESETS WINDOW, and the two boxes its buttons open (Save as Preset, My Presets), stand beside whatever view is showing (they were part of the Open view's body above, so "From a Preset" did
+  // nothing on a Storyboard or an Outline). All three are portals: they take no room
+  const presetsWindow = (
+    <>
       {deckWizardOpen && (
         <DeckWizard {...(PLANS_GATE && theme === 'machina' && !isSystemBoard ? { onMine: () => { setDeckWizardOpen(false); setStartDeckId(null); setMyBoardsOpen(true); } } : {})} {...(PLANS_GATE && theme === 'machina' && !isSystemBoard && !unborn ? { onSaveAs: () => { setDeckWizardOpen(false); setStartDeckId(null); setSelectedId(null); setSavePresetOpen(true); } } : {})} {...(kinds ? KIND_PRESETS[namedKind] : {})} decks={DECKS} visual={reorgFrontOn ? VISUAL_PRESETS : undefined} startDeckId={startDeckId ?? undefined} startAnswers={startAnswers} pagesFor={() => pagesOfPlace(place)} onDeal={onDeckDealt} onLanding={(l) => { landingRef.current = l; }} onClose={() => { landingRef.current = null; setDeckWizardOpen(false); setStartDeckId(null); }} />
       )}
