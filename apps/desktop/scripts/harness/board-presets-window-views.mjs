@@ -1,8 +1,9 @@
 // A BOARD'S PRESETS WINDOW IN EVERY VIEW (FIX; Fable, Dec 10, 6:25 pm, on PRESETS-B's find: the window was drawn only inside the Open view, so on a Storyboard or an Outline "From a Preset" did nothing).
-// No switch; every press is a real pointer on a control that can be seen; 1366 x 768.
+// No switch; every press is a real pointer on a control that can be seen; 1366 x 768. Nomad, built behind its own switch, is asked for with ?nomad=1.
 //   W [theme][view]  every view the Board offers: "From a Preset" in Tools opens the window, and its close button shuts it
 //   E [view]         an empty Board's own "Presets" door on a Storyboard and an Outline opens it too
 //   A [view]         picking a Preset from a Storyboard or an Outline leaves her in that view with the new Cards showing there, and her own two Cards unchanged
+//   K                picking a Preset in the Walk steps her to the first new Card, as Add Card does there (Fable, Dec 10, 7:22 pm); hers unchanged
 //   V                picking a Visual Preset from a Storyboard shows the Open view, where its pieces stand (as it does today from the Open view)
 //   P                every press was one a pointer could make
 // Run (the Actions harness):  node apps/desktop/scripts/harness/board-presets-window-views.mjs
@@ -33,6 +34,7 @@ await withHarness(async (app) => {
     board('pw-vis', 'For a picture', [card('v1', 'Her first card', 0)]);
     board('pw-look', 'Looked at', [card('k1', 'Her first card', 0), card('k2', 'Her second card', 1)]);
     board('pw-empty', 'Empty', []);
+    board('pw-wk', 'Walked', [card('w1', 'Her first card', 0), card('w2', 'Her second card', 1)]);
     window.wrizoFlushNow();
     return null;
   })()`);
@@ -41,7 +43,9 @@ await withHarness(async (app) => {
   const wait = async (js, ms = 8000) => { try { await app.waitFor(js, { label: js.slice(0, 60), timeout: ms }); return true; } catch { return false; } };
   const has = (sel) => app.evalJs(`!!document.querySelector(${JSON.stringify(sel)})`);
   const open = async (id, theme = 'machina') => {
-    await app.evalJs(`window.wrizoTheme.set('${theme}'); history.replaceState(null, '', '/#/page/${id}'); null`);
+    const at = `${theme === 'nomad' ? '/?nomad=1' : '/'}#/page/${id}`;
+    if (theme === 'nomad') { await app.evalJs(`history.replaceState(null, '', '${at}'); null`); await app.reload(); await wait('!!window.wrizoTheme', 20000); }
+    await app.evalJs(`window.wrizoTheme.set('${theme}'); history.replaceState(null, '', '${at}'); null`);
     await app.reload();
     await wait("!!document.querySelector('.wz-sliver-grip') && !!document.querySelector('.show-as-btn')", 20000);
     await wait("!document.querySelector('.wz-splash')", 15000);
@@ -59,8 +63,10 @@ await withHarness(async (app) => {
   const shut = async () => { if (await has(PANEL)) await press(`${PANEL} .deck-wizard-close`, 500); return !(await has(PANEL)); };
 
   // ---------------------------------------------------------------- every view, three themes
-  for (const theme of ['machina', 'plateau', 'flux']) {
+  for (const theme of ['machina', 'plateau', 'flux', 'nomad']) {
     await open('pw-look', theme);
+    const dressed = await app.evalJs("document.documentElement.getAttribute('data-theme')");
+    ok(`W [${theme}] the theme asked for is the one worn`, dressed === theme, dressed);
     const views = await app.evalJs("[...document.querySelectorAll('.show-as-btn[data-view]')].map((b) => b.getAttribute('data-view'))");
     ok(`W [${theme}] the Board offers a Storyboard and an Outline`, views.includes('storyboard') && views.includes('outline'), views);
     for (const view of views) {
@@ -111,6 +117,19 @@ await withHarness(async (app) => {
     ok(`A [${view}] picking a Preset leaves her in the view with the new Cards showing, hers unchanged`,
       !(await has(PANEL)) && stayed === view && after.length > before.length && rows1 === rows0 + (after.length - before.length) && hers(after) === JSON.stringify(before), { stayed, rows0, rows1, before: before.length, after: after.length });
   }
+
+  await open('pw-wk');
+  await show('walk');
+  const walkBefore = await cardsOf('pw-wk');
+  await fromTools();
+  if (await has(PANEL)) await pickDeck();
+  const walkAfter = await cardsOf('pw-wk');
+  const fresh = walkAfter.filter((b) => !walkBefore.some((o) => o.id === b.id));
+  const walkSays = await app.evalJs("((document.querySelector('.board-area') || document.querySelector('.board-page'))?.innerText || '').replace(/\s+/g, ' ').slice(0, 200)");
+  ok('K picking a Preset in the Walk steps her to the first new Card; hers unchanged',
+    (await viewNow()) === 'walk' && fresh.length > 0 && walkSays.toLowerCase().includes(fresh[0].text.split('
+')[0].toLowerCase()) && /0?3 / /.test(walkSays) && JSON.stringify(walkAfter.slice(0, walkBefore.length)) === JSON.stringify(walkBefore),
+    { walkSays, first: fresh[0]?.text, before: walkBefore.length, after: walkAfter.length });
 
   await open('pw-vis');
   await show('storyboard');
