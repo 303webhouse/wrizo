@@ -188,18 +188,18 @@ await withHarness(async (app) => {
     J({ made: made.map((d) => d.name), picked, look, pages: pages.map((e) => [e.id, e.pageSettings?.name ?? null]), sets: sets.map((s) => s.title), beats: cardsOf(bBeats).map((c) => c.text), joined, linked, map: cardsOf(bMap).map((c) => c.text), hash, way, returned }));
 
   // ---------------------------------------------------------------- the one cap
-  const filled = await app.evalJs(`(() => { let n = 0, why = null; for (; n < 400; n += 1) { const r = window.wrizoProjectPresets.save(${J(drawerId)}, 'Fill ' + n); if (!r.ok) { why = r.why; break; } } const page = window.wrizoMyPresets.save('pp-s1', 'One more'); return { n, why, page }; })()`);
+  const filled = await app.evalJs(`(() => { let n = 0, why = null; for (; window.wrizoProjectPresets && n < 400; n += 1) { const r = window.wrizoProjectPresets.save(${J(drawerId)}, 'Fill ' + n); if (!r.ok) { why = r.why; break; } } const page = window.wrizoProjectPresets ? window.wrizoMyPresets.save('pp-s1', 'One more') : null; return { n, why, page }; })()`);
   await open(app, 'pp-s1');
   await openProjects(app);
   await press(app, '[data-project-save-preset]');
   await press(app, '[data-sap-name]'); await type(app, 'No room'); await press(app, '[data-save-preset-save]', 700);
   const said = await text(app, '[data-save-project-preset] [data-sap-foot]');
-  const bytes = await app.evalJs('window.wrizoProjectPresets.bytes()');
+  const bytes = await app.evalJs('window.wrizoProjectPresets ? window.wrizoProjectPresets.bytes() : 0');
   ok('C1: the one cap is shared: full of Project presets, the next is refused with the sentence, and so is a Page preset',
     filled.n > 5 && filled.why === 'full' && filled.page?.why === 'full' && /My Presets is full/.test(said || '') && bytes <= 64 * 1024, J({ filled, said, bytes }));
 
   // ---------------------------------------------------------------- the numbers Fable asked for (a note, never a verdict)
-  const sizes = await app.evalJs('window.wrizoProjectPresets.typeSizes()');
+  const sizes = await app.evalJs('window.wrizoProjectPresets ? window.wrizoProjectPresets.typeSizes() : []');
   for (const s of sizes || []) console.log(`NOTE size ${s.type}: ${s.bytes} bytes (${s.pages} Pages, ${s.boards} Boards); beside ten Page presets (${s.tenPages} bytes) ${s.fit} fit`);
 }, { timeout: 240000 });
 
