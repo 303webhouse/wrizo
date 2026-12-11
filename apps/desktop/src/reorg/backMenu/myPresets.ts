@@ -78,8 +78,8 @@ function lifted(title: string, linked: string | undefined, openings: Opening[]):
   return openings.some((o) => title !== o.own && (title === o.shown || title === o.line || (cut && !!bare && o.line.startsWith(bare)) || (cut && linked === o.id)));
 }
 
-/** What Save as Preset would keep of this Page, read now. `words` is what stays behind. */
-export function shapeFromPage(pageId: string): (PresetShape & { words: number }) | null {
+/** What Save as Preset would keep of this Page, read now. `words` is what stays behind. `plan` names the Plan whose rows are kept (null: none); left out, it is the Plan showing. */
+export function shapeFromPage(pageId: string, plan?: string | null): (PresetShape & { words: number }) | null {
   const page = live(pageId);
   if (!page) return null;
   const parts = sectionsOf(page);
@@ -95,7 +95,7 @@ export function shapeFromPage(pageId: string): (PresetShape & { words: number })
     return { ...(own ? { name: own } : {}), level: part ? part.level : 0, ...(colour ? { colour } : {}), ...(form ? { form } : {}) };
   });
 
-  const showing = shownPlanId(pageId);   // the Plan SHOWING, of however many the Page has (Fable, Dec 9, 4:03 pm; store/planShowing.ts)
+  const showing = plan !== undefined ? plan : shownPlanId(pageId);   // the Plan SHOWING, of however many the Page has (Fable, Dec 9, 4:03 pm; store/planShowing.ts)
   const rows = rowsOf(page, parts, openings, showing ? live(showing) : undefined).map((r) => r.row);
 
   const setup = setupOf(page);
