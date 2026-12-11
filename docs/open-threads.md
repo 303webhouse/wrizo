@@ -5154,3 +5154,13 @@ Evidence: `docs/evidence/box-logs/arbor-turn4-82f4bed2/` (the turn log with the 
 **On the box:** nothing (shut since 6:00 am MT). No typing set for L69 to L74 yet: they wait for Nick's word that the PC is free.
 **Open:** L75 (`train-l75-1` @ `4deaed8fb`, Project presets behind `?plans=1`; pair 48720089688). The `rhizome-d4-intake` check wants steadying.
 **Not tried:** by Nick on the live site. Evidence: `docs/evidence/box-logs/deploy-train-l74-513c142f6/`, `docs/evidence/l74-pair/`.
+
+## (398) TRAIN L75 IS LIVE: `git c767a3a58 (train-l75-2) · railway 814e2492-aac5-4e6d-92a7-e20218b45e41`, bundle `index-Di6luyBD`, smoke PASS 6/6, served files identical to the tested build — 2026-12-11T08:42Z / Dec 11, 1:42 am MT (chat 1)
+
+**Healthz + bundle + smoke for Fable:** healthz 200; live bundle `index-Di6luyBD`; 474 served files against the build, 0 differ; `smoke-login.mjs` PASS 6/6. Boot log: `[migrate] done: nothing new`, then the server listens. Roll-back: L74 `513c142f6` / `a57c3396-7592-4714-984b-918cfb7221c9`.
+**What is in it. For a writer with no switch it changes nothing**, but for the phone front door: PRESETS-B's Project presets with their mend `0b24a1aae` (Machina, `?plans=1`; one new saved fact, `projectPresets`) · NOMAD's phone door glyphs at 22 px `b78110413` · TRUST's nightly-copy job `e146caeae` (six files under `ops/nightly-copy/`; inert until Nick's hand steps) and the dashboard's wall `a1b138414` (`apps/server/src/dashWall.ts`; inert, nothing calls it) · VISUAL-B's steadied `rhizome-d4.mjs` `84e773be4` (check file only). No clash in the cut; no workflow file.
+**The first cut did not ship:** `train-l75-1` (`4deaed8fb`) had its pair sent and then cancelled: PRESETS-B had found that a preset could keep words the save box showed as left behind.
+**The tests:** SOURCE GUARDS on the merged tip, both legs, clean (48728896855); browserless 48728900454 green; tsc (desktop and server) and `c13-standing` pass; pair 48730380428 on `c767a3a58`, 12 shards, clean on both legs, 884/884 each.
+**On the box:** the typing set L74 against L68 (Dec 10, 10:38 to 11:03 pm MT, on Nick's yes): within noise, which answers L69 through L74. Shut again since. L75 touches nothing on the typing path.
+**Open:** L76 (NOMAD `8ba835a36`; PRESETS-B's "What's in It" when named). Railway stops reading `railway.json` on 2027-01-01: five values for Nick to type, then a train removes the file on his yes.
+**Not tried:** by Nick on the live site. Evidence: `docs/evidence/box-logs/deploy-train-l75-c767a3a58/`, `docs/evidence/l75-pair/`.
