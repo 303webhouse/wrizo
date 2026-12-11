@@ -1,0 +1,137 @@
+// A BOARD'S PRESETS WINDOW IN EVERY VIEW (FIX; Fable, Dec 10, 6:25 pm, on PRESETS-B's find: the window was drawn only inside the Open view, so on a Storyboard or an Outline "From a Preset" did nothing).
+// No switch; every press is a real pointer on a control that can be seen; 1366 x 768.
+//   W [theme][view]  every view the Board offers: "From a Preset" in Tools opens the window, and its close button shuts it
+//   E [view]         an empty Board's own "From a Preset" door on a Storyboard and an Outline opens it too
+//   A [view]         picking a Preset from a Storyboard or an Outline leaves her in that view with the new Cards showing there, and her own two Cards unchanged
+//   V                picking a Visual Preset from a Storyboard shows the Open view, where its pieces stand (as it does today from the Open view)
+//   P                every press was one a pointer could make
+// Run (the Actions harness):  node apps/desktop/scripts/harness/board-presets-window-views.mjs
+process.env.WS_REORG = '1';
+process.env.WS_ARBOR2 = 'default';
+process.env.WS_MACHINA2 = 'default';
+process.env.WS_FLUX3 = 'default';
+const { withHarness } = await import('../runtime-verify.mjs');
+const { presser } = await import('./visual-ink/press.mjs');
+
+const checks = [];
+const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${JSON.stringify(detail).slice(0, 700)}]` : ''}`); };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const AT = '2026-04-01T00:00:00.000Z';
+const PANEL = '.deck-wizard-dialog';
+
+await withHarness(async (app) => {
+  await app.emulateDpr(1, 1366, 768);
+  await app.goto('/');
+  await app.evalJs("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete', '1'); localStorage.setItem('wrizo-splash-hold', '50'); localStorage.setItem('wrizo-tutor-disclosure-seen', '1'); null");
+  await app.reload();
+  await app.waitFor("typeof window.wrizoCreateJournalPage === 'function' && !!window.wrizoTheme", { label: 'the seams', timeout: 20000 });
+  await app.evalJs(`(() => {
+    const card = (id, text, seq) => ({ id, kind: 'text', x: 0.05, y: 0.05 + seq * 0.14, w: 0.28, h: 0.1, z: seq + 1, text, seq });
+    const board = (id, name, boxes) => window.wrizoCreateJournalPage({ id, text: name, pageType: 'board', boxes, createdAt: '${AT}', source: 'page', origin: 'loose' });
+    board('pw-sb', 'Storyboarded', [card('s1', 'Her first card', 0), card('s2', 'Her second card', 1)]);
+    board('pw-ol', 'Outlined', [card('o1', 'Her first card', 0), card('o2', 'Her second card', 1)]);
+    board('pw-vis', 'For a picture', [card('v1', 'Her first card', 0)]);
+    board('pw-look', 'Looked at', [card('k1', 'Her first card', 0), card('k2', 'Her second card', 1)]);
+    board('pw-empty', 'Empty', []);
+    window.wrizoFlushNow();
+    return null;
+  })()`);
+
+  const { press, unreached } = presser(app, sleep);
+  const wait = async (js, ms = 8000) => { try { await app.waitFor(js, { label: js.slice(0, 60), timeout: ms }); return true; } catch { return false; } };
+  const has = (sel) => app.evalJs(`!!document.querySelector(${JSON.stringify(sel)})`);
+  const open = async (id, theme = 'machina') => {
+    await app.evalJs(`window.wrizoTheme.set('${theme}'); history.replaceState(null, '', '/#/page/${id}'); null`);
+    await app.reload();
+    await wait("!!document.querySelector('.wz-sliver-grip') && !!document.querySelector('.show-as-btn')", 20000);
+    await wait("!document.querySelector('.wz-splash')", 15000);
+    await sleep(700);
+  };
+  const viewNow = () => app.evalJs("document.querySelector('.show-as-btn[aria-pressed=\"true\"]')?.getAttribute('data-view') || null");
+  const show = async (view) => { if ((await viewNow()) !== view) { await press(`.show-as-btn[data-view="${view}"]`, 600); } return (await viewNow()) === view; };
+  // "From a Preset" in Tools: marked, then pressed like any control
+  const fromTools = async () => {
+    if (!(await app.evalJs("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press('.wz-sliver-grip', 600);
+    const found = await app.evalJs("(() => { document.querySelectorAll('[data-pw-door]').forEach((e) => e.removeAttribute('data-pw-door')); const b = [...document.querySelectorAll('.wz-sliver .wz-sliver-item-btn')].find((x) => /From a (Preset|deck)/i.test(x.textContent || '')); b?.setAttribute('data-pw-door', ''); return !!b; })()");
+    if (found) await press('[data-pw-door]', 700);
+    return found;
+  };
+  const shut = async () => { if (await has(PANEL)) await press(`${PANEL} .deck-wizard-close`, 500); return !(await has(PANEL)); };
+
+  // ---------------------------------------------------------------- every view, three themes
+  for (const theme of ['machina', 'plateau', 'flux']) {
+    await open('pw-look', theme);
+    const views = await app.evalJs("[...document.querySelectorAll('.show-as-btn')].map((b) => b.getAttribute('data-view'))");
+    ok(`W [${theme}] the Board offers a Storyboard and an Outline`, views.includes('storyboard') && views.includes('outline'), views);
+    for (const view of views) {
+      await open('pw-look', theme);
+      const shown = await show(view);
+      const door = await fromTools();
+      const window_ = await app.evalJs(`(() => { const p = document.querySelector(${JSON.stringify(PANEL)}); if (!p) return null; const r = p.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.top + 20); return { w: Math.round(r.width), h: Math.round(r.height), onTop: !!hit && p.contains(hit), cards: p.querySelectorAll('[data-door]').length }; })()`);
+      const closed = await shut();
+      ok(`W [${theme}][${view}] "From a Preset" in Tools opens the window, and it shuts`, shown && door && !!window_ && window_.onTop && window_.cards > 0 && closed, { shown, door, window: window_, closed });
+    }
+  }
+
+  // ---------------------------------------------------------------- an empty Board's own door
+  for (const view of ['storyboard', 'outline']) {
+    await open('pw-empty');
+    await show(view);
+    const found = await app.evalJs(`(() => { const b = [...document.querySelectorAll('[data-board-projection="${view}"] button')].find((x) => /From a (Preset|deck)/i.test(x.textContent || x.getAttribute('aria-label') || '')); b?.setAttribute('data-pw-empty', ''); return !!b; })()`);
+    if (found) await press('[data-pw-empty]', 700);
+    const there = await has(PANEL);
+    await shut();
+    ok(`E [${view}] an empty Board's own "From a Preset" opens the window`, found && there, { found, there });
+  }
+
+  // ---------------------------------------------------------------- what picking does
+  const cardsOf = (id) => app.evalJs(`(() => { window.wrizoFlushNow(); const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === '${id}'); return (e?.boxes || []).filter((b) => b.kind === 'text' && !b.deletedAt).map((b) => ({ id: b.id, text: b.text || '', x: b.x, y: b.y })); })()`);
+  const pickDeck = async () => {
+    await press(`${PANEL} [data-door="story"]`, 500);
+    await press(`${PANEL} [data-deck-id="three-act"]`, 700);
+    for (let i = 0; i < 6 && (await has(PANEL)); i++) {
+      if (await has(`${PANEL} .deck-wizard-option-btn`)) await press(`${PANEL} .deck-wizard-option-btn`, 700);
+      else if (await has(`${PANEL} .deck-wizard-continue`)) await press(`${PANEL} .deck-wizard-continue`, 700);
+      else break;
+    }
+    await sleep(900);
+  };
+  for (const [view, id, row] of [['storyboard', 'pw-sb', '[data-sb-card]'], ['outline', 'pw-ol', '[data-outline-row]']]) {
+    await open(id);
+    await show(view);
+    const before = await cardsOf(id);
+    const rows0 = await app.evalJs(`document.querySelectorAll('${row}').length`);
+    await fromTools();
+    if (await has(PANEL)) await pickDeck();
+    const after = await cardsOf(id);
+    const rows1 = await app.evalJs(`document.querySelectorAll('${row}').length`);
+    const hers = (list) => JSON.stringify(list.filter((b) => before.some((o) => o.id === b.id)));
+    const stayed = await viewNow();
+    ok(`A [${view}] picking a Preset leaves her in the view with the new Cards showing, hers unchanged`,
+      !(await has(PANEL)) && stayed === view && after.length > before.length && rows1 === rows0 + (after.length - before.length) && hers(after) === JSON.stringify(before), { stayed, rows0, rows1, before: before.length, after: after.length });
+  }
+
+  await open('pw-vis');
+  await show('storyboard');
+  await fromTools();
+  let vis = null;
+  if (await has(PANEL)) {
+    await press(`${PANEL} [data-door="visual"]`, 500);
+    await press(`${PANEL} [data-visual-id]`, 900);
+    for (let i = 0; i < 4 && (await has(PANEL)); i++) {
+      if (await has(`${PANEL} .deck-wizard-option-btn`)) await press(`${PANEL} .deck-wizard-option-btn`, 700);
+      else break;
+    }
+    await sleep(900);
+    vis = { window: await has(PANEL), view: await viewNow(), canvas: await has('.board-canvas'), boxes: await app.evalJs("document.querySelectorAll('.board-canvas .board-box').length") };
+  }
+  ok('V picking a Visual Preset from a Storyboard shows the Open view with its pieces', !!vis && !vis.window && vis.view === 'open' && vis.canvas && vis.boxes > 1, vis);
+
+  ok('P every press was one a pointer could make', unreached.length === 0, unreached);
+});
+
+const failed = checks.filter((c) => !c.pass).length;
+console.log(failed ? `
+BOARD-PRESETS-WINDOW-VIEWS VERIFY: FAIL - ${failed}/${checks.length} failed` : `
+BOARD-PRESETS-WINDOW-VIEWS VERIFY: PASS (${checks.length}/${checks.length})`);
+process.exit(failed || !checks.length ? 1 : 0);
