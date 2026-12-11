@@ -1638,11 +1638,12 @@ export function BoardEditor({ id }: { id: string }) {
         />
       )}
       {cardBox}
-      {deckWizardOpen && (
-        <DeckWizard {...(kinds ? KIND_PRESETS[namedKind] : {})} decks={DECKS} visual={reorgFrontOn ? VISUAL_PRESETS : undefined} startDeckId={startDeckId ?? undefined} startAnswers={startAnswers} pagesFor={() => pagesOfPlace(place)} onDeal={onDeckDealt} onLanding={(l) => { landingRef.current = l; }} onClose={() => { landingRef.current = null; setDeckWizardOpen(false); setStartDeckId(null); }} />
-      )}
     </>
   );
+  // A BOARD'S PRESETS WINDOW stands beside whatever view is showing (it was part of the Open view's body above, so "From a Preset" did nothing on a Storyboard or an Outline). It is a portal: it takes no room
+  const presetsWindow = deckWizardOpen ? (
+    <DeckWizard {...(kinds ? KIND_PRESETS[namedKind] : {})} decks={DECKS} visual={reorgFrontOn ? VISUAL_PRESETS : undefined} startDeckId={startDeckId ?? undefined} startAnswers={startAnswers} pagesFor={() => pagesOfPlace(place)} onDeal={onDeckDealt} onLanding={(l) => { landingRef.current = l; }} onClose={() => { landingRef.current = null; setDeckWizardOpen(false); setStartDeckId(null); }} />
+  ) : null;
 
   // a system board's Add-family tools are ABSENT, never inert; the mode bar has its own .board-mode-* classes, and the PAGE door is every board's one exit, never a tab [BoardEditor §53]
   const pairedPageId = isSystemBoard ? null : getPairedPageId(id);
@@ -1975,6 +1976,7 @@ export function BoardEditor({ id }: { id: string }) {
                 matched={filterCards.filter(b => !dimmed?.has(b.id)).length} total={filterCards.length} gathers={boardMode === 'open'} tags={filterOpen ? tagsOnCards(filterCards) : []} />
             )}
             {boardContent}
+            {presetsWindow}
             {/* ONLY MATCHES: the matching Cards gathered, for looking, in a layer over the Board. The Board under it is never touched, so no place of hers can be written. */}
             {dimmed && filterOnly && boardMode === 'open' && (
               <div className="board-canvas board-gather" data-board-gather="">   {/* board-canvas: the Cards' own paper and ink are set there */}
@@ -2023,6 +2025,7 @@ export function BoardEditor({ id }: { id: string }) {
 
       <GoalCelebration celebrating={deckRewards.deck} />
       {boardContent}
+      {presetsWindow}
       {actionToast.node}
     </div>
   );
