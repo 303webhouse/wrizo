@@ -23,10 +23,12 @@ import { docOfPage, partOfRow } from './planPart';
 //
 // THE CAP: the server takes 128 KB for ALL her preferences and the app says nothing when a write is refused, so the presets keep to 64 KB and the next save is refused here, with a sentence.
 //
-// BOARD PRESETS (myBoardPresets.ts) are a fact of their own, `boardPresets`: a copy that knows only Page presets reads every entry of `presets` as one. The same rules, and the one cap for both.
+// BOARD PRESETS (myBoardPresets.ts) and PROJECT PRESETS (myProjectPresets.ts) are facts of their own, `boardPresets` and `projectPresets`: a copy that knows only Page presets reads every entry of `presets` as one. The same
+// rules, and the one cap for all three.
 
 export const PRESETS_FACT = 'presets';
 export const BOARD_PRESETS_FACT = 'boardPresets';
+export const PROJECT_PRESETS_FACT = 'projectPresets';
 export const PRESETS_CAP = 64 * 1024;
 export const NAME_MAX = 120;
 export const HINT_MAX = 600;
@@ -76,8 +78,8 @@ function lifted(title: string, linked: string | undefined, openings: Opening[]):
   return openings.some((o) => title !== o.own && (title === o.shown || title === o.line || (cut && !!bare && o.line.startsWith(bare)) || (cut && linked === o.id)));
 }
 
-/** What Save as Preset would keep of this Page, read now. `words` is what stays behind. */
-export function shapeFromPage(pageId: string): (PresetShape & { words: number }) | null {
+/** What Save as Preset would keep of this Page, read now. `words` is what stays behind. `plan` names the Plan whose rows are kept (null: none); left out, it is the Plan showing. */
+export function shapeFromPage(pageId: string, plan?: string | null): (PresetShape & { words: number }) | null {
   const page = live(pageId);
   if (!page) return null;
   const parts = sectionsOf(page);
@@ -93,11 +95,19 @@ export function shapeFromPage(pageId: string): (PresetShape & { words: number })
     return { ...(own ? { name: own } : {}), level: part ? part.level : 0, ...(colour ? { colour } : {}), ...(form ? { form } : {}) };
   });
 
-  const showing = shownPlanId(pageId);   // the Plan SHOWING, of however many the Page has (Fable, Dec 9, 4:03 pm; store/planShowing.ts)
-  const board = showing ? live(showing) : undefined;
+  const showing = plan !== undefined ? plan : shownPlanId(pageId);   // the Plan SHOWING, of however many the Page has (Fable, Dec 9, 4:03 pm; store/planShowing.ts)
+  const rows = rowsOf(page, parts, openings, showing ? live(showing) : undefined).map((r) => r.row);
+
+  const setup = setupOf(page);
+  const style = styleGuideOf(pageId);
+  return { sections, ...(setup ? { setup } : {}), ...(style ? { style } : {}), rows, words };
+}
+
+/** A Plan Board's rows as a preset keeps them, each with the Card it came from. */
+function rowsOf(page: JournalEntry, parts: { id: string }[], openings: Opening[], board: JournalEntry | undefined): { boxId: string; row: PresetShapeRow }[] {
   const cards = new Map(liveBoxes(board?.boxes).map((b) => [b.id, b]));
-  const made = docOfPage(pageId);
-  const rows: PresetShapeRow[] = [];
+  const made = docOfPage(page.id);
+  const rows: { boxId: string; row: PresetShapeRow }[] = [];
   let above = -1;
   for (const r of board ? planRows(liveBoxes(board.boxes), new Set(page.pageSettings?.hiddenPlanCards ?? [])) : []) {
     if (r.isPin || r.isInk) continue;   // a pinned Page and a drawing are not row names
@@ -109,12 +119,32 @@ export function shapeFromPage(pageId: string): (PresetShape & { words: number })
     const level = Math.min(r.depth, above + 1);
     above = level;
     const colour = cards.get(r.boxId)?.color;
-    rows.push({ name, level, ...(r.hint ? { ask: r.hint.slice(0, HINT_MAX) } : {}), ...(colour ? { colour } : {}), ...(at >= 0 ? { section: at } : {}) });
+    rows.push({ boxId: r.boxId, row: { name, level, ...(r.hint ? { ask: r.hint.slice(0, HINT_MAX) } : {}), ...(colour ? { colour } : {}), ...(at >= 0 ? { section: at } : {}) } });
   }
+  return rows;
+}
 
-  const setup = setupOf(page);
-  const style = styleGuideOf(pageId);
-  return { sections, ...(setup ? { setup } : {}), ...(style ? { style } : {}), rows, words };
+const openingOf = ({ id, entry, part }: { id: string; entry: JournalEntry; part: Part | null }): Opening => {
+  const shown = standIn(entry);
+  const own = part ? (part.named ? part.name : '') : cleanName(entry.pageSettings?.name ?? '');
+  return { id, own, shown, line: entry.pageType === 'script' ? shown : cleanName(firstPlainLine(entry.text ?? '') ?? '') };
+};
+
+/** The Plan Board's rows of a Page's own Plan, whichever is showing: what a Project preset keeps of a Board that IS a Page's Plan. */
+export function planBoardRows(pageId: string, boardId: string): { boxId: string; row: PresetShapeRow }[] {
+  const page = live(pageId);
+  const board = live(boardId);
+  if (!page || !board) return [];
+  const parts = sectionsOf(page);
+  return rowsOf(page, parts, parts.map(openingOf), board);
+}
+
+/** A Page's own name as a preset keeps it: one she typed. A title that reads as a Section's opening (a Doc is first titled by those words), a cut one or the app's stand-in word is left out. */
+export function typedName(title: string | undefined, pageId: string, untitled: string): string | undefined {
+  const name = cleanName(title ?? '').slice(0, NAME_MAX);
+  const page = live(pageId);
+  if (!name || !page || name === untitled || name === 'Untitled' || name === 'New set' || /(\.\.\.|\u2026)$/.test(name)) return undefined;
+  return sectionsOf(page).map(openingOf).some((o) => name !== o.own && (name === o.shown || name === o.line)) ? undefined : name;
 }
 
 /** One preset fact as it is held: its entries and their own stamps. */
@@ -126,6 +156,8 @@ export function heldOf<T>(fact: string): { fieldAt: Record<string, string>; entr
 const held = () => heldOf<MyPreset>(PRESETS_FACT);
 /** What a preset fact takes of the one cap. */
 export const factSize = (fact: string): number => { const v = getPref(fact); return v ? JSON.stringify(v).length : 0; };
+/** What the OTHER preset facts take of it. */
+export const othersSize = (mine: string): number => [PRESETS_FACT, BOARD_PRESETS_FACT, PROJECT_PRESETS_FACT].reduce((n, f) => n + (f === mine ? 0 : factSize(f)), 0);
 // a stamp strictly after the entry's last one, so two acts inside one millisecond still read in the order she made them
 export const stampAfter = (prev: string | undefined): string => new Date(Math.max(Date.now(), prev ? Date.parse(prev) + 1 : 0)).toISOString();
 
@@ -149,7 +181,7 @@ export function updatePreset(id: string, name: string, shape: PresetShape): { ok
   const next = { ...entries, [id]: presetOf(called, entries[id]?.made ?? at, shape) };
   const stamps = { ...fieldAt, [id]: at };
   const size = sizeOf(next, stamps, at);
-  if (size + factSize(BOARD_PRESETS_FACT) > PRESETS_CAP && size > sizeOf(entries, fieldAt, at)) return { ok: false, why: 'full' };
+  if (size + othersSize(PRESETS_FACT) > PRESETS_CAP && size > sizeOf(entries, fieldAt, at)) return { ok: false, why: 'full' };
   setPref(PRESETS_FACT, { ...next, fieldAt: stamps });
   return { ok: true, id };
 }
@@ -162,7 +194,7 @@ export function savePreset(name: string, shape: PresetShape): { ok: true; id: st
   const made = new Date().toISOString();
   const preset = presetOf(called, made, shape);
   const next = { ...entries, [id]: preset, fieldAt: { ...fieldAt, [id]: made } };
-  if (JSON.stringify({ ...next, at: made }).length + factSize(BOARD_PRESETS_FACT) > PRESETS_CAP) return { ok: false, why: 'full' };
+  if (JSON.stringify({ ...next, at: made }).length + othersSize(PRESETS_FACT) > PRESETS_CAP) return { ok: false, why: 'full' };
   setPref(PRESETS_FACT, next);
   return { ok: true, id };
 }

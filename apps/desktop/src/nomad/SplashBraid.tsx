@@ -186,6 +186,10 @@ const [sparkX, sparkY] = waver(proj(S0));
 // the doors (v5.1): two glyphs, upright, side by side just past the mark, both played on the tagline's "write" line. The first glyph's corner is 40 right of the mark as it lies (right edge 591.1) and 8% down
 // it (742.5 to 848.2); the second is DOOR_STEP on. Drawn at 2.4.
 const DOOR_X = 631.1, DOOR_Y = 750.9, DOOR_STEP = 84;
+// ON A PHONE (Nick, Dec 10: 22 px): the wider glyph is never under GLYPH_PX on the screen, each grown about its own middle; where that would bring the two within GLYPH_GAP_PX, the second stands further right
+// and where a grown glyph would come within GLYPH_OVER_PX of its name box (a 320 phone, where the box is lifted to stay in the picture), both stand higher
+const GLYPH_PX = 22, GLYPH_GAP_PX = 5, GLYPH_OVER_PX = 3;
+const GLYPH_SIZE = { start: { wide: 18.6, mid: [12.3, 12.05], foot: 16.7 }, resume: { wide: 20.2, mid: [12.1, 13.1], foot: 16.9 } };   // each drawing's width, middle and lowest point, in its own units
 // the mark's right edge at the height the doors' name boxes stand (798 units down and lower; higher up its pen tip reaches 591.1)
 const MARK_FOOT = 546;
 const DOOR_GLYPHS = {
@@ -196,6 +200,7 @@ const DOOR_GLYPHS = {
 const PRESS_PX = 44;
 // the words in a door's box are never smaller than this on the screen (the page's 13, in the picture's units, would be 9 px in a 1366 window and 4 on a phone)
 const TIP_PX = 12;
+const BOX_EDGE_PX = 1;   // the least clear screen px under a door's name box
 
 const at = (seconds: number) => ({ '--at': `${seconds}s` }) as CSSProperties;
 
@@ -234,14 +239,24 @@ export function SplashBraid({ reduced, width, height, onFloorReached, mode = 'sp
   const perUnit = width / CROP_W;   // screen px to a unit of the picture
   const side = Math.max(76, Math.ceil(PRESS_PX / perUnit) + 1);
   const font = one(Math.max(13, TIP_PX / perUnit));
+  const grow = Math.max(1, GLYPH_PX / (GLYPH_SIZE.resume.wide * 2.4 * perUnit));
+  const { start: a, resume: b } = GLYPH_SIZE;
+  const between = DOOR_STEP + 2.4 * (b.mid[0] - a.mid[0]) - 2.4 * grow * (a.wide + b.wide) / 2;   // clear units between the two glyphs
+  const further = grow > 1 ? Math.max(0, GLYPH_GAP_PX / perUnit - between) : 0;
+  const foot = DOOR_Y + 2.4 * Math.max(...[a, b].map((g) => g.mid[1] + grow * (g.foot - g.mid[1])));   // the lower of the two grown glyphs' feet
+  // the name boxes' top: the page's own place, or higher, so that a box ends BOX_EDGE_PX or more inside the picture (nearer than that on a phone, the edge cuts its bottom line off)
+  const boxTop = one(Math.min(DOOR_Y + 64, CROP_Y + CROP_H - one(24 * (font / 13)) - Math.max(1, BOX_EDGE_PX / perUnit)));
+  const lift = grow > 1 ? Math.max(0, foot + GLYPH_OVER_PX / perUnit - boxTop) : 0;
   const door = (i: number, id: string, glyph: keyof typeof DOOR_GLYPHS, word: string, press?: () => void) => {
-    const x = one(DOOR_X + i * DOOR_STEP);
+    const x = one(DOOR_X + i * (DOOR_STEP + further));
+    const [mx, my] = GLYPH_SIZE[glyph].mid;
+    const grown = grow > 1 ? ` translate(${mx} ${ms(my - lift / 2.4)}) scale(${ms(grow)}) translate(${-mx} ${-my})` : '';
     const meet = DOOR_X + 70.4;   // between the two glyphs
     const box = { x: one(i === 0 ? meet - side : meet), y: one(DOOR_Y + 30 - side / 2), width: side, height: side };
     // the small box with the door's name, under the glyph; it grows with its words, and a grown one is lifted so it stays inside the picture
     const k = font / 13;
     const plate = { width: one((word.length * 8.2 + 20) * k), height: one(24 * k) };
-    const top = one(Math.min(DOOR_Y + 64, CROP_Y + CROP_H - plate.height - 1));
+    const top = boxTop;
     // centred under the glyph; a box grown wide for a phone starts just past the mark instead of lying over it
     const middle = one(Math.max(x + 29, MARK_FOOT + 6 + plate.width / 2));
     // on the front door the thing pressed is a real button (Tab reaches it; Enter and Space press it by themselves, so nothing here listens for a key); the splash's doors are only drawn
@@ -251,7 +266,7 @@ export function SplashBraid({ reduced, width, height, onFloorReached, mode = 'sp
           ? <foreignObject {...box}><button type="button" className="hit" aria-label={word} disabled={!live} onClick={press} /></foreignObject>
           : <rect className="hit" {...box} />}
         <g className="dg" style={at(ms(DOORS_AT + i * 0.16))}>
-          <g transform={`translate(${x} ${DOOR_Y}) scale(2.4)`}>{DOOR_GLYPHS[glyph].map((d) => <path key={d} d={d} />)}</g>
+          <g transform={`translate(${x} ${DOOR_Y}) scale(2.4)${grown}`}>{DOOR_GLYPHS[glyph].map((d) => <path key={d} d={d} />)}</g>
         </g>
         {/* the button already says the name to a screen reader */}
         <g className="tip" aria-hidden="true">

@@ -18,6 +18,11 @@
 //   (Dec 9, "Braid" v5.1: the doors are two glyphs side by side, their names in a small box under each; H2, H3, H6, H9, H13 and H16 are parked beside their successors, and H17 and H18 are new)
 //   H17 a door's name shows in a small box under its glyph on hover and on Tab, and not otherwise
 //   H18 on a 390 px phone each door's press area is 44 px or more, the two apart, its words readable, and a press opens the sign-in panel
+//   (Dec 10, Nick: the glyphs are 22 px on a phone)
+//   H19 on a phone (390 and 320 wide) the wider glyph is 22 px, the two apart, clear of the mark, each inside its press area and above its name box
+//   H20 on a wide screen the glyphs are drawn as the page draws them, not grown
+//   (Dec 10, Fable: at 320 the name box showed no bottom line)
+//   H21 on a phone (390 and 320 wide) each name box ends a screen px or more inside the picture, so its bottom line is drawn
 // Run: node scripts/harness/nomad-splash4-live.mjs   (from apps/desktop, dist-web built; a box turn on the box, or the harness job on Actions)
 import { withHarness } from '../runtime-verify.mjs';
 
@@ -26,7 +31,21 @@ process.env.WS_ANON = '1';       // signed out, as a visitor meets her (the doub
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });
-const TOTAL = 18;
+// PARKED (Dec 10: H19 and H20), verbatim:
+//   const TOTAL = 18;
+// PARKED (Dec 10: H21), verbatim:
+//   const TOTAL = 20;
+const TOTAL = 21;
+// the two glyphs as the screen shows them, with the mark, each one's press area and name box
+const GLYPHS = `(() => {
+  const svg = document.querySelector('.nomad-front svg.wz-nomad-splash'); if (!svg) return null;
+  const r = (e) => e.getBoundingClientRect(), one = (v) => Math.round(v * 10) / 10;
+  const doors = [...svg.querySelectorAll('[data-nomad-door]')].map((d) => {
+    const drawing = d.querySelector('.dg > g'), g = r(drawing), hit = r(d.querySelector('.hit')), tip = r(d.querySelector('.tip rect'));
+    return { l: one(g.left), r: one(g.right), w: one(g.width), inHit: g.left >= hit.left - 0.5 && g.right <= hit.right + 0.5 && g.top >= hit.top && g.bottom <= hit.bottom, overBox: one(tip.top - g.bottom), how: drawing.getAttribute('transform') };
+  });
+  return { vw: innerWidth, picture: one(r(svg).width), mark: one(r(svg.querySelector('.mark')).right), doors };
+})()`;
 
 const FRONT = `(() => {
   const front = document.querySelector('.wz-arrival .nomad-front'); const art = front && front.querySelector('.wz-nomad-splash');
@@ -140,6 +159,32 @@ await withHarness(async (app) => {
     await press(d[1].x, d[1].y);
     const open = await soft("!!document.querySelector('.wz-popout[data-popout=\"signin\"]')", 8000);
     ok('H18 on a 390 px phone each press area is 44 px or more, the two apart, the words readable, and a press opens the sign-in panel', sized && open, JSON.stringify({ open, doors: d.map((x) => [x.id, x.l, x.t, x.w, x.h, x.px, x.reached]) }));
+  });
+
+  await part('H19', async () => {
+    const seen = [];
+    for (const size of [[390, 844], [320, 640]]) { await arrive({ size }); seen.push(await ev(GLYPHS)); }
+    const good = seen.every((s) => !!s && s.doors.length === 2 && Math.abs(Math.max(s.doors[0].w, s.doors[1].w) - 22) <= 0.5 && s.doors[1].l - s.doors[0].r >= 4.5
+      && s.doors[0].l - s.mark >= 6 && s.doors.every((d) => d.inHit && d.overBox >= 2 && d.r <= s.vw));
+    ok('H19 on a phone (390 and 320 wide) the wider glyph is 22 px, the two apart, clear of the mark, each inside its press area and above its name box', good, JSON.stringify(seen));
+  });
+
+  await part('H20', async () => {
+    await arrive({});
+    const s = await ev(GLYPHS);
+    const good = !!s && s.doors.length === 2 && s.doors.every((d) => /^translate\([\d.]+ [\d.]+\) scale\(2\.4\)$/.test(d.how)) && Math.abs(Math.max(s.doors[0].w, s.doors[1].w) - (48.4 * s.picture) / 900) <= 0.6;
+    ok('H20 on a wide screen the glyphs are drawn as the page draws them, not grown', good, JSON.stringify(s));
+  });
+
+  await part('H21', async () => {
+    const seen = [];
+    for (const size of [[390, 844], [320, 640]]) {
+      await arrive({ size });
+      seen.push(await ev(`(() => { const svg = document.querySelector('.nomad-front svg.wz-nomad-splash'); if (!svg) return null; const edge = svg.getBoundingClientRect().bottom;
+        return { vw: innerWidth, under: [...svg.querySelectorAll('[data-nomad-door] .tip rect')].map((e) => Math.round((edge - e.getBoundingClientRect().bottom) * 100) / 100) }; })()`));
+    }
+    const good = seen.every((s) => !!s && s.under.length === 2 && s.under.every((u) => u >= 0.95));
+    ok('H21 on a phone (390 and 320 wide) each name box ends a screen px or more inside the picture, so its bottom line is drawn', good, JSON.stringify(seen));
   });
 
   await part('H4', async () => {
@@ -272,5 +317,9 @@ await withHarness(async (app) => {
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.detail ? `  [${c.detail}]` : ''}`);
 const passed = checks.filter((c) => c.pass).length;
-console.log(passed === checks.length && checks.length === TOTAL ? 'NOMAD-SPLASH4-LIVE VERIFY: PASS (18 checks)' : `NOMAD-SPLASH4-LIVE VERIFY: FAIL (${checks.length - passed} of ${checks.length})`);
+// PARKED (Dec 10: H19 and H20), verbatim:
+//   console.log(passed === checks.length && checks.length === TOTAL ? 'NOMAD-SPLASH4-LIVE VERIFY: PASS (18 checks)' : `NOMAD-SPLASH4-LIVE VERIFY: FAIL (${checks.length - passed} of ${checks.length})`);
+// PARKED (Dec 10: H21), verbatim:
+//   console.log(passed === checks.length && checks.length === TOTAL ? 'NOMAD-SPLASH4-LIVE VERIFY: PASS (20 checks)' : `NOMAD-SPLASH4-LIVE VERIFY: FAIL (${checks.length - passed} of ${checks.length})`);
+console.log(passed === checks.length && checks.length === TOTAL ? 'NOMAD-SPLASH4-LIVE VERIFY: PASS (21 checks)' : `NOMAD-SPLASH4-LIVE VERIFY: FAIL (${checks.length - passed} of ${checks.length})`);
 process.exit(passed === checks.length && checks.length === TOTAL ? 0 : 1);

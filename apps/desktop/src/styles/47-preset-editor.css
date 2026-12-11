@@ -60,3 +60,26 @@
 [data-theme='machina'] .wz-mine-renaming{ box-sizing:border-box; width:100%; height:30px; margin-top:6px; padding:0 8px; background:transparent; border:1px solid var(--text-hi); color:var(--text-hi); font:inherit; font-size:13px; }
 [data-theme='machina'] .wz-bp-own{ display:flex; justify-content:center; gap:8px; margin:0 0 10px; }
 [data-theme='machina'] .wz-bp-own > .wz-bp-mine{ flex:0 1 256px; margin:0; }
+
+/* Project presets (PRESETS-B): the Boards under the save box's Pages, the card's blocks, the two doors */
+[data-theme='machina'] .wz-psap-make{ max-height:240px; overflow-y:auto; border:1px solid var(--ink-border-strong); padding:0 6px 4px; }
+[data-theme='machina'] .wz-psap-make .wz-bsap-hint{ margin:6px 0 0; }
+[data-theme='machina'] .wz-psap-board{ margin:8px 0 0; font-size:13px; font-weight:600; }
+[data-theme='machina'] .wz-mine-blocks{ display:flex; flex-wrap:wrap; gap:3px; margin-top:3px; }
+[data-theme='machina'] .wz-mine-blocks i{ width:14px; height:10px; border:1px solid var(--ink-border-strong); }
+[data-theme='machina'] .guide-panel button.wz-guide-mine{ width:256px; box-sizing:border-box; display:flex; align-items:center; justify-content:space-between; height:28px; margin:10px auto 0; padding:0 10px; border:1px solid #6A727B; background:none; color:inherit; font:inherit; font-size:13px; cursor:pointer; }
+[data-theme='machina'] .wz-save-project{ align-self:flex-start; margin:6px 14px 0; }
+[data-theme='machina'] .wz-save-project-done{ margin:4px 14px 0; font-size:12px; }
+
+/* What's in It (PRESETS-B): a saved Board or Project preset, read */
+[data-theme='machina'] .wz-inside .wz-pfs-head{ gap:10px; }
+[data-theme='machina'] .wz-inside-kind{ margin-bottom:0; }
+[data-theme='machina'] .wz-inside-box{ padding:3px 7px; font-size:10px; letter-spacing:.12em; color:#fff; }
+[data-theme='machina'] .wz-inside-body{ max-height:calc(100vh - 220px); }
+[data-theme='machina'] .wz-inside-head{ margin:10px 0 4px; text-transform:uppercase; }
+[data-theme='machina'] .wz-inside-body .wz-pfs-col > .wz-inside-head:first-child{ margin-top:0; }
+[data-theme='machina'] .wz-inside-block{ margin-bottom:14px; }
+[data-theme='machina'] .wz-inside-sub{ font-size:11px; color:var(--text-mid); }
+[data-theme='machina'] .wz-inside-asks{ list-style:none; margin:0; padding:0; }
+[data-theme='machina'] .wz-inside-ask{ padding-top:3px; padding-bottom:3px; font-size:12px; font-style:italic; color:var(--text-mid); }
+[data-theme='machina'] .wz-inside-blank{ padding:6px 0; font-size:11px; color:var(--text-mid); }
