@@ -122,7 +122,10 @@ function View({ asked }: { asked: string }) {
   const here = inProject ? new Set([...inProject.docs.flatMap((d) => d.boards), ...inProject.boards.map((b) => b.board)].map((b) => b.id)) : null;
   const cards = all.filter((c) => !here || here.has(c.boardId));
   const chosen = cards.filter((c) => picked.has(keyOf(c)));
-  const shown = tagList().find((x) => x.key === key)?.tag ?? asked;   // one spelling everywhere (cardTags.ts herTags)
+  // one spelling everywhere (cardTags.ts herTags). tagList() reads every Card, so it is asked when the Cards change, never on each press or scroll
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const spelled = useMemo(() => tagList().find((x) => x.key === key)?.tag, [key, tick]);
+  const shown = spelled ?? asked;
   const name = `#${shown}`;
   const named = (text: string | undefined): string => ((text ?? '').trim() ? firstLine(text ?? '') : t('reorgUntitled'));
   const boards = new Set(cards.map((c) => c.boardId)).size;

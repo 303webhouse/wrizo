@@ -46,3 +46,16 @@
 [data-theme='machina'] .wz-pe-add:disabled{ opacity:.35; cursor:default; }
 [data-theme='machina'] .wz-pe-part{ min-height:32px; border-bottom:1px solid var(--ink-border-strong); padding-left:8px; }
 [data-theme='machina'] .wz-pe-chips{ display:flex; flex-wrap:wrap; gap:6px; }
+
+/* BOARD PRESETS: the ticks in "What It Will Make", and a Board's card in My Presets drawn as its Cards' places */
+[data-theme='machina'] .wz-bsap-hint{ margin:-4px 0 6px; font-size:11px; color:var(--text-mid); }
+[data-theme='machina'] .wz-bsap-row{ display:flex; align-items:center; gap:8px; min-width:0; flex:1; cursor:pointer; }
+[data-theme='machina'] .wz-bsap-row input{ flex:none; margin:0; width:13px; height:13px; accent-color:var(--brass); }
+[data-theme='machina'] .wz-bsap-row input:focus-visible{ outline:2px solid var(--text-hi); outline-offset:1px; }
+[data-theme='machina'] .wz-bsap-row .wz-pfs-name{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+[data-theme='machina'] .wz-bsap-lane{ flex:none; max-width:40%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:10px; color:var(--text-mid); }
+[data-theme='machina'] .wz-bsap-blank{ color:var(--text-mid); }
+[data-theme='machina'] .wz-mine-plot{ display:block; position:relative; padding:0; }
+[data-theme='machina'] .wz-mine-plot i{ position:absolute; box-sizing:border-box; border:1px solid var(--bar); border-top-width:3px; }
+[data-theme='machina'] .wz-mine-renaming{ box-sizing:border-box; width:100%; height:30px; margin-top:6px; padding:0 8px; background:transparent; border:1px solid var(--text-hi); color:var(--text-hi); font:inherit; font-size:13px; }
+[data-theme='machina'] .wz-bp-mine{ margin:0 0 10px; }
