@@ -5145,3 +5145,12 @@ Evidence: `docs/evidence/box-logs/arbor-turn4-82f4bed2/` (the turn log with the 
 **On the box:** nothing (shut since 6:00 am MT). No typing set for L69 to L73 yet: they wait for Nick's word that the PC is free.
 **Open:** L74 (PRESETS-B's "Save as Preset" and FIX's Presets window on every view; TRUST's Outline mend for every writer).
 **Not tried:** by Nick on the live site. Evidence: `docs/evidence/box-logs/deploy-train-l73-70f040d7f/`, `docs/evidence/l73-pair/`.
+
+## (397) TRAIN L74 IS LIVE: `git 513c142f6 (train-l74-2) · railway a57c3396-7592-4714-984b-918cfb7221c9`, bundle `index-b-LctzV5`, smoke PASS 6/6, served files identical to the tested build — 2026-12-11T05:25Z / Dec 10, 10:25 pm MT (chat 1)
+
+**Healthz + bundle + smoke for Fable:** healthz 200; live bundle `index-b-LctzV5`; 474 served files against the build, 0 differ; `smoke-login.mjs` PASS 6/6. Boot log: `[migrate] done: nothing new`, then the server listens (no server file in the diff). Roll-back: L73 `70f040d7f` / `3b6d9285-d421-40a6-a633-cbf29c0924ab`.
+**What is in it, and EVERY WRITER SEES IT:** the Outline's rows no longer show stored backslashes (TRUST `cddd87bc5`); "From a Preset" and an empty Board's "Presets" open the window on Storyboard, Outline and Walk too, in every theme (FIX `c1c82b37c`, which holds PRESETS-B's "Save as Preset" `a1da6cfa0`, behind `?plans=1`). It deletes nothing and moves no Board or Page. No clash in the cut.
+**The tests:** SOURCE GUARDS on the merged tip, both legs, clean (48702604262); browserless 48702608057 green; tsc and `c13-standing` pass; pair 48703942967 on `513c142f6`, 12 shards: parked 881/881; default 880/881, the one red `rhizome-d4-intake.mjs` G2 (Arbor's vines on the intake: a branch count that depends on the Page's own seed), green alone on both legs on the head (48716093094). It passes under Fable's one-leg rule: one leg, a file and a subject the train does not touch. The cause is not proven; the same file did this at L66 and L72 (S2 both times).
+**On the box:** nothing (shut since 6:00 am MT). No typing set for L69 to L74 yet: they wait for Nick's word that the PC is free.
+**Open:** L75 (`train-l75-1` @ `4deaed8fb`, Project presets behind `?plans=1`; pair 48720089688). The `rhizome-d4-intake` check wants steadying.
+**Not tried:** by Nick on the live site. Evidence: `docs/evidence/box-logs/deploy-train-l74-513c142f6/`, `docs/evidence/l74-pair/`.
