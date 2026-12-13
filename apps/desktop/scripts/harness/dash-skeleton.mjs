@@ -10,6 +10,7 @@
 //   K8  nothing leaves the page: no network call, sign-in code, address, cookie or database
 //   K9  light and dark follow the device, with the one switch at the rail's foot; its choice kept in the browser only
 //   K10 the rail: seven numbered items in order, the open one marked, and its two foot lines
+//   K11 the floor's four rules, one case each (F2, Dec 13): itself 1 to 4; the rest 1 to 4 with G-4 at 5 or more; the rest 1 to 4 with G-4 under 5; a true 0
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -23,7 +24,7 @@ const ok = (name, fn) => {
   try { const r = fn(); pass = r === true; if (r !== true) detail = String(r); } catch (e) { detail = `threw: ${e && e.message ? e.message : e}`; }
   checks.push({ name, pass, detail });
 };
-const TOTAL = 10;
+const TOTAL = 11;
 const read = (f) => readFileSync(path.join(dir, f), 'utf8');
 const SCREENS = ['s0', 's1', 's2', 's3', 's4', 's5', 's6', 's7'];
 const TITLES = { s0: 'Wrizo · Owner', s1: 'This Week', s2: 'Coming Back', s3: 'Writing', s4: 'Doors', s5: 'First Steps', s6: 'Upkeep', s7: 'Support and Access' };
@@ -90,10 +91,24 @@ ok('K6 the strict floor, as S2 and S4 apply it: October hides every count, Novem
   const two = clean(view(ctx, 's2', 'light')), four = clean(view(ctx, 's4', 'light'));
   const october = /October 9 joined[^]*?under 5 of 9[^]*?under 5 of 9[^]*?under 5 of 9/.test(two);
   const november = /November 14 joined[^]*?10 or more of 14/.test(two) && /8 of 14/.test(two) && /6 of 14/.test(two);
-  const december = /December so far 6 joined[^]*?2 or more of 6[^]*?Too soon to count[^]*?Too soon to count/.test(two);
+  // F2 (TRUST, Dec 13): December's 6 joined leave a rest of 1, and the group less 4 is 2: under 5, never "2 or more of 6"
+  const december = /December so far 6 joined[^]*?under 5 of 6[^]*?Too soon to count[^]*?Too soon to count/.test(two) && !/2 or more of 6/.test(two);
   const doors = /14 or more of 18/.test(four) && /18 or more of 22/.test(four) && /Ink Studio\s+none/.test(four) && /Split Screen\s+none/.test(four);
   const noBigUnder = !/Pages\s+under 5/.test(four) && !/Projects\s+under 5/.test(four);
   return october && november && december && doors && noBigUnder ? true : JSON.stringify({ october, november, december, doors, noBigUnder });
+});
+
+// K11: TRUST's F2 conditions, one case for each rule (Fable, Dec 13, 6:55 am): the count itself 1 to 4 reads "under 5"; the REST 1 to 4 reads "G less 4 or more of G" only when G less 4 is 5 or more,
+// and "under 5" when G less 4 is under 5; a true 0 reads "none"; everything else is the number.
+ok('K11 the floor follows F2: itself 1 to 4 = "under 5"; rest 1 to 4 = "G-4 or more of G" only if G-4 is 5 or more, else "under 5"; a true 0 = "none"', () => {
+  const ctx = load();
+  const cases = [[1, 6, 'under 5'], [4, 18, 'under 5'], [3, 9, 'under 5'], [0, 6, 'none'], [0, 18, 'none'],
+    [5, 6, 'under 5'], [6, 8, 'under 5'], [5, 8, 'under 5'],
+    [5, 9, '5 or more of 9'], [8, 9, '5 or more of 9'], [6, 10, '6 or more of 10'], [10, 14, '10 or more of 14'], [17, 18, '14 or more of 18'], [20, 22, '18 or more of 22'],
+    [11, 18, '11'], [8, 14, '8'], [9, 14, '9'], [32, 32, '32']];
+  const got = cases.map(([n, g]) => vm.runInContext(`DASH.render.floorLabel(${n}, ${g})`, ctx));
+  const bad = cases.map(([n, g, want], i) => (got[i] === want ? null : `(${n} of ${g}) wants "${want}", reads "${got[i]}"`)).filter(Boolean);
+  return bad.length === 0 ? true : bad.join('; ');
 });
 
 ok('K7 nothing a writer can reach: not under apps/ or packages/, not named by the app\'s build, no package of its own', () => {
