@@ -1,3 +1,6 @@
+// SUPERSEDED IN PART (POLISH, Dec 13: the house rule, Title Case on buttons: "Full Screen", "Sign Out", "Log Out", "Ask Before Deleting", "Delete My Account", "Download Everything"; Fable, 6:55 am, item 2).
+// The lines below stood as follows, verbatim (line numbers are those of the file before this header); the live lines carry the new words:
+//   677: const signOut = "[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Sign out')";
 // MOBILE slice 1 (MOBILE-B, Nov 26) - THE COMPANION IN A REAL BROWSER. Runs on Actions (or a box turn): it opens a browser through runtime-verify's withHarness.
 // IT SERVES ITSELF: the driver's own double answers every sync with nothing and keeps nothing, so a note could never be confirmed. This file serves the built app as the real server does (a folder's index.html,
 // then the app's page for anything unknown) with a stand-in account that keeps what is pushed (newer wins, as the real one), and a switch that CUTS THE SIGNAL: every request is dropped, for the page and for
@@ -674,7 +677,7 @@ try {
     A.offline = false;
     await size(1280, 800); await open('/');
     // on a writing page the desk keeps Sign out in its corner menu; elsewhere it stands in the header
-    const signOut = "[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Sign out')";
+    const signOut = "[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Sign Out')";
     await until(`${signOut} || document.querySelector('[aria-label="Desk menu"]')`, 'the desk sign-out button or its menu');
     if (!(await js(`!!(${signOut})`))) await js(`document.querySelector('[aria-label="Desk menu"]').click()`);
     await until(signOut, 'the desk sign-out button');

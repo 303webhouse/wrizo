@@ -1,3 +1,6 @@
+// SUPERSEDED IN PART (POLISH, Dec 13: the house rule, Title Case on buttons: "Full Screen", "Sign Out", "Log Out", "Ask Before Deleting", "Delete My Account", "Download Everything"; Fable, 6:55 am, item 2).
+// The lines below stood as follows, verbatim (line numbers are those of the file before this header); the live lines carry the new words:
+//   275: ok('(F12) [word-diet successor] the second step reads "Sign out and lose N changes"', w3.anyway === 'Sign out and lose 3 changes', w3.anyway);
 // SIGN-IN SCREEN + SIGNED-OUT-HERE — browserless. Proves the per-device flag module
 // (with a fake and a throwing storage), the ordering that keeps a logout from losing
 // the flag, the route guard's exemptions, and the Arrival fixes, all in source.
@@ -272,7 +275,7 @@ const flag = await import(`file://${dest.replace(/\\/g, '/')}?t=${Date.now()}`);
   // ARCHIVED PARK (#13 step 14): archive/arrival-signin.mjs.parked.md record 1
   ok('(F11) [word-diet successor] the body is the approved sentence, with the count in it',
     w3.body === "3 changes haven’t saved yet. Stay signed in, or sign out and lose them.", w3.body);
-  ok('(F12) [word-diet successor] the second step reads "Sign out and lose N changes"', w3.anyway === 'Sign out and lose 3 changes', w3.anyway);
+  ok('(F12) [word-diet successor] the second step reads "Sign Out and lose N changes"', w3.anyway === 'Sign Out and lose 3 changes', w3.anyway);
   const w1 = guard.logoutWords(1, t);
   ok('(F13) [word-diet successor] a single change reads as one (no "1 changes")',
     !/1 changes/.test(w1.body + w1.anyway + w1.confirm) && /1 change\b/.test(w1.body) && /lose 1 change\b/.test(w1.anyway), JSON.stringify(w1));

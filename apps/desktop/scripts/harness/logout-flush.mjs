@@ -1,3 +1,9 @@
+// SUPERSEDED IN PART (POLISH, Dec 13: the house rule, Title Case on buttons: "Full Screen", "Sign Out", "Log Out", "Ask Before Deleting", "Delete My Account", "Download Everything"; Fable, 6:55 am, item 2).
+// The lines below stood as follows, verbatim (line numbers are those of the file before this header); the live lines carry the new words:
+//   323: ok('(F5) [word-diet successor] the second step is reached by the real button ("Sign out and lose"), and the sheet is dismissed with Esc ("Stay signed in")',
+//   324: /await app\.click\('Sign out and lose'\)/.test(cap) && /await app\.key\('Escape'\)/.test(cap), '');
+//   332: ok('(F8) the capture waits for the page\'s caret restore to go quiet (no focus() call for 800 ms) BEFORE it writes the unsaved page and presses Sign out',
+//   333: quietAt > 0 && quietAt < cap.indexOf('window.wrizoCreateJournalPage(') && quietAt < cap.indexOf("await app.click('Sign out')"), String(quietAt));
 // LOGOUT FLUSH — flush, then decide, then wipe; and a belt for whatever still runs after the wipe.
 //
 // The late-writer audit found two ways a sign-out and an editor's debounce could disagree:
@@ -320,8 +326,8 @@ function makeEditor(m, id) {
     /screen === 'logout-sheet'/.test(cap) && /Stay signed in/.test(cap) && /screen === 'logout-confirm'/.test(cap) && /wz-logout-confirm/.test(cap)
       && /screen === 'signing-out'/.test(cap) && /b\.textContent === 'Signing out…' && b\.disabled/.test(cap), '');
   // ARCHIVED PARK (#13 step 14): archive/logout-flush.mjs.parked.md record 1
-  ok('(F5) [word-diet successor] the second step is reached by the real button ("Sign out and lose"), and the sheet is dismissed with Esc ("Stay signed in")',
-    /await app\.click\('Sign out and lose'\)/.test(cap) && /await app\.key\('Escape'\)/.test(cap), '');
+  ok('(F5) [word-diet successor] the second step is reached by the real button ("Sign Out and lose"), and the sheet is dismissed with Esc ("Stay signed in")',
+    /await app\.click\('Sign Out and lose'\)/.test(cap) && /await app\.key\('Escape'\)/.test(cap), '');
   ok('(F6) the theme is re-applied after the reload, so the light frames are really light',
     (cap.match(/await app\.evalJs\(theme\.setup\);/g) || []).length >= 2, String((cap.match(/await app\.evalJs\(theme\.setup\);/g) || []).length));
   ok('(F7) every frame, these included, goes through the same settle-then-email-check in save()',
@@ -329,8 +335,8 @@ function makeEditor(m, id) {
   // The capture used to fail in about 3 of 7 runs: the page re-applies its caret (applyCaret, which focuses the editor)
   // several times in the ~600 ms after it mounts, and a sheet opened inside that window loses its focus to the editor.
   const quietAt = cap.indexOf("performance.now() - (window.__focusLog.length ? window.__focusLog[window.__focusLog.length - 1].t : 0) > 800");
-  ok('(F8) the capture waits for the page\'s caret restore to go quiet (no focus() call for 800 ms) BEFORE it writes the unsaved page and presses Sign out',
-    quietAt > 0 && quietAt < cap.indexOf('window.wrizoCreateJournalPage(') && quietAt < cap.indexOf("await app.click('Sign out')"), String(quietAt));
+  ok('(F8) the capture waits for the page\'s caret restore to go quiet (no focus() call for 800 ms) BEFORE it writes the unsaved page and presses Sign Out',
+    quietAt > 0 && quietAt < cap.indexOf('window.wrizoCreateJournalPage(') && quietAt < cap.indexOf("await app.click('Sign Out')"), String(quietAt));
   // ---- PARKED - SUPERSEDED by #13 step 12a: QuickSprint (/sprint) is deleted, so the logout phase of the capture signs out from the Desk
   // (arrival-signin-capture.mjs says why). Kept VERBATIM and no longer run; the successor and its mutant follow: the same claim, read
   // against the line that now takes the capture to its surface.

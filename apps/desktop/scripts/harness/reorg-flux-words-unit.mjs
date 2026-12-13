@@ -1,3 +1,6 @@
+// SUPERSEDED IN PART (POLISH, Dec 13: the house rule, Title Case on buttons: "Full Screen", "Sign Out", "Log Out", "Ask Before Deleting", "Delete My Account", "Download Everything"; Fable, 6:55 am, item 2).
+// The lines below stood as follows, verbatim (line numbers are those of the file before this header); the live lines carry the new words:
+//   87: reorgSplitFull: 'Full screen',
 // THE REORG'S FLUX WORDS, BROWSERLESS (Fable, Nov 21, 3:20 pm: "overrides/fluxReorg.ts behind the switch from the spec's section 1; uncertain keys to the Wrizors"; claude/wrizors/flux-reorg-spec.md: Doc, Drive, Orphans, Circuit,
 // Node, Track, Spine, Inputs, the Operator, Log, Clone, Before uplink; Nick, Nov 20, 4:43 pm: SPINE for PLAN). No browser, no box. The real overrides/fluxReorg.ts is transpiled and run over the real overrides/flux.ts; each law is given a mutant
 // (a text rewrite of the source) that must LAND and turn its own check red.
@@ -84,7 +87,7 @@ const EXACT = {
   reorgSprintUse: 'Prompts from the Operator',
   reorgSprintTravels: 'A press asks the Operator for one prompt. Nothing of your page goes with it.',
   reorgPubLabel: 'Uplink \u00b7 the whole doc, read-only, as it will go out',
-  reorgSplitFull: 'Full screen',
+  reorgSplitFull: 'Full Screen',
   tutorBibleTitle: 'The canon',
   tutorBibleEmpty: 'No canon yet.',
   tutorBibleAddPlaceholder: 'Add a fact\u2026',

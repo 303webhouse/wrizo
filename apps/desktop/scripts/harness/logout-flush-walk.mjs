@@ -1,3 +1,6 @@
+// SUPERSEDED IN PART (POLISH, Dec 13: the house rule, Title Case on buttons: "Full Screen", "Sign Out", "Log Out", "Ask Before Deleting", "Delete My Account", "Download Everything"; Fable, 6:55 am, item 2).
+// The lines below stood as follows, verbatim (line numbers are those of the file before this header); the live lines carry the new words:
+//   60: await app.click('Sign out');
 // LOGOUT FLUSH — the live walk. Authored, NOT run: it needs a box turn from chat 1.
 // Runs on runtime-verify's test double WITHOUT WS_ANON (the app boots signed in).
 //
@@ -57,7 +60,7 @@ await withHarness(async (app) => {
   const stillFocused = await app.evalJs('document.activeElement === window.__editor');
   ok('(L1) the editor still has focus (so no blur flush can save the typing)', stillFocused === true, '');
   ok('(L2) and nothing is in a record yet — the typing is only in the editor\'s memory', (await dirtyCount()) === 0, String(await dirtyCount()));
-  await app.click('Sign out');
+  await app.click('Sign Out');
   const clickedAfter = Date.now() - typedAt;
   await app.waitFor(`!!document.querySelector('.wz-logout-sheet')`, { timeout: 12000, label: 'the sheet, counting the typing' });
   ok('(L3) the press came inside the 2 s debounce', clickedAfter < 1900, String(clickedAfter));

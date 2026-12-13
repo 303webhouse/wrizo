@@ -1,3 +1,6 @@
+// SUPERSEDED IN PART (POLISH, Dec 13: the house rule, Title Case on buttons: "Full Screen", "Sign Out", "Log Out", "Ask Before Deleting", "Delete My Account", "Download Everything"; Fable, 6:55 am, item 2).
+// The lines below stood as follows, verbatim (line numbers are those of the file before this header); the live lines carry the new words:
+//   237: const ruled = (k, html) => (theme === 'flux' && k === 'settings' ? html.replace('>Sign out<', '>Log out<') : html);
 // THE REORG'S RAILS (POLISH; Fable cleared the plan Nov 14 with five changes, claude/live-feedback-nov14i.md). Steps 1 and 2: the switch and
 // the rail's shell, then PROJECTS (counts, New project, pins in memory, list or boxes). Machina only, behind ?reorg=1.
 //
@@ -234,7 +237,7 @@ await withHarness(async (app) => {
     if (!golden) return ['no golden'];
     // SUPERSEDED (INK, Nov 23: FIX's splash work made Flux's Settings action read "Log out", declared in c13-10c as cascadeSettingsSignOut@flux; that one word is the only difference from the golden, read byte for byte). The original, verbatim:
     // return Object.keys(golden.surfaces[theme] || {}).filter((k) => (got[k] ?? 'null') !== golden.surfaces[theme][k]);
-    const ruled = (k, html) => (theme === 'flux' && k === 'settings' ? html.replace('>Sign out<', '>Log out<') : html);
+    const ruled = (k, html) => (theme === 'flux' && k === 'settings' ? html.replace('>Sign Out<', '>Log Out<') : html);
     // SUPERSEDED (PRESETS-B items 4-5, Nov 24: the library's eight new decks are eight more buttons in the Plan pop-out's Presets list - intended product DOM, the deck list lengthening 14 -> 22; where they stand differs by theme, so the check takes exactly those eight out of the live DOM and holds EVERYTHING else to the golden byte for byte). The original, verbatim:
     // return Object.keys(golden.surfaces[theme] || {}).filter((k) => (got[k] ?? 'null') !== ruled(k, golden.surfaces[theme][k]));
     // PARKED (PRESETS-B, Dec 1, the second wave: six decks join the 22; Fable, Dec 1 8:52 pm). The original, verbatim:
