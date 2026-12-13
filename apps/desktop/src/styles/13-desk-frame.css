@@ -931,7 +931,7 @@ html[data-wz-writing='true'] .chrome-handle{ opacity:0 !important; }   /* still 
   /* ...and the global floor (animation-duration 0.01ms !important) would hand the controls back at once; the guard keeps the short fade's length, as the panel does for its fade. */
   [data-open='true'] > .wz-drawer-slide{ animation-duration: var(--drawer-dur-reduced) !important; }
 }
-.wz-sliver-body{ display:flex; flex-direction:column; gap:20px; padding:16px 14px; }
+.wz-sliver-body{ display:flex; flex-direction:column; gap:16px; padding:16px 12px; }   /* was gap 20, padding 16 14: off the 4-8-12-16-24-32 steps (POLISH, Dec 13) */
 .wz-sliver-section{ display:flex; flex-direction:column; gap:8px; }
 /* the Structure zone's sub-labels and the rule between its halves: one zone reads as two, so a kind chip named Screenplay is never mistaken for the conversion door. Quieter than .wz-sliver-h; no accent (a sub-label is neither a state nor an act); the chips reuse .wz-page-setup-chip [desk-frame §39] */
 .wz-sliver-sub{ font-family:var(--font-ui); font-size:11px; color:var(--text-low);

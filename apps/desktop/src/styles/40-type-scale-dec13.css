@@ -1,0 +1,42 @@
+/* THE TYPE SCALE (POLISH, Dec 13; Fable's ruling 6:55 am, item 1: "three sizes, two weights a theme"). Measured on the frames job (docs: F:\wrizo-work\POLISH-dec13-type-audit\REPORT.md, section 9):
+   one scale per theme, the same three steps in each: 11 (labels, captions, tabs, counts), 12 (the interface's own words), 13 (reading rows); weights 400 and 600 (500 and 700 go to 400 and 600).
+   Generated from the measured classes (each class that stood off the scale in 8 or more texts, at its dominant style); every rule below names the style it replaces. KEPT, not touched: the Themes wordmarks and tiles, the door names (14/600),
+   Flux's capital rail words (9/700), Machina's wordmark, the Board pin, the page count, headings 14 px and up. Specificity is raised on purpose (:root x3) so this layer wins over the 60 files above it; remove the layer to see today's. */
+:root{ --type-label:11px; --type-ui:12px; --type-read:13px; --type-w-body:400; --type-w-strong:600; }
+
+/* Arbor */
+:root:root:root[data-theme='plateau'] .desk-mode-tab{ font-size:var(--type-ui); }   /* was 12.48px / 400; 88 texts */
+:root:root:root[data-theme='plateau'] .reorg-top-name-btn{ font-size:var(--type-label); }   /* was 11.5px / 400; 72 texts */
+:root:root:root[data-theme='plateau'] .wz-drawer-tab{ font-size:var(--type-label); }   /* was 10px / 600; 39 texts */
+:root:root:root[data-theme='plateau'] .desk-mode-tab.active{ font-size:var(--type-ui); }   /* was 12.48px / 400; 22 texts */
+:root:root:root[data-theme='plateau'] .reorg-part-foot-end{ font-size:var(--type-label); }   /* was 9.35px / 400; 22 texts */
+:root:root:root[data-theme='plateau'] .wz-graft-place{ font-size:var(--type-label); }   /* was 10.5px / 400; 12 texts */
+:root:root:root[data-theme='plateau'] .wz-tutor-h{ font-size:var(--type-label); }   /* was 10px / 400; 11 texts */
+
+/* Machina */
+:root:root:root[data-theme='machina'] .wz-strip-label{ font-size:var(--type-label); }   /* was 10.8px / 400; 216 texts */
+:root:root:root[data-theme='machina'] .desk-mode-tab{ font-size:var(--type-label); }   /* was 10.4px / 400; 88 texts */
+:root:root:root[data-theme='machina'] .reorg-top-name-btn{ font-size:var(--type-label); }   /* was 11.5px / 400; 71 texts */
+:root:root:root[data-theme='machina'] .wz-drawer-tab{ font-size:var(--type-label); }   /* was 10.5px / 400; 30 texts */
+:root:root:root[data-theme='machina'] .wz-strip-label.wz-reorg-where-name{ font-size:var(--type-label); }   /* was 10.8px / 400; 27 texts */
+:root:root:root[data-theme='machina'] .desk-mode-tab.active{ font-size:var(--type-label); }   /* was 10.4px / 400; 22 texts */
+:root:root:root[data-theme='machina'] .btn-quiet.page-plan-door{ font-size:var(--type-label); font-weight:var(--type-w-body); }   /* was 10.4px / 500; 22 texts */
+:root:root:root[data-theme='machina'] .reorg-part-foot-end{ font-size:var(--type-label); }   /* was 9.35px / 400; 22 texts */
+:root:root:root[data-theme='machina'] .wz-graft-place{ font-size:var(--type-label); }   /* was 10.5px / 400; 10 texts */
+:root:root:root[data-theme='machina'] .wz-tutor-h{ font-size:var(--type-label); }   /* was 10px / 400; 10 texts */
+:root:root:root[data-theme='machina'] .wz-sliver-h{ font-size:var(--type-label); font-weight:var(--type-w-body); }   /* was 11px / 500; 9 texts */
+:root:root:root[data-theme='machina'] .wz-cascade-panel-title{ font-size:var(--type-label); font-weight:var(--type-w-body); }   /* was 11px / 500; 9 texts */
+
+/* Flux */
+:root:root:root[data-theme='flux'] .wz-strip-readout{ font-size:var(--type-label); }   /* was 10px / 600; 162 texts */
+:root:root:root[data-theme='flux'] .desk-mode-tab{ font-size:var(--type-label); }   /* was 10.4px / 400; 88 texts */
+:root:root:root[data-theme='flux'] .reorg-top-name-btn{ font-size:var(--type-label); }   /* was 11.5px / 400; 71 texts */
+:root:root:root[data-theme='flux'] .flux3-glitchbar-count{ font-size:var(--type-label); }   /* was 10px / 600; 44 texts */
+:root:root:root[data-theme='flux'] .flux3-foot-links{ font-size:var(--type-label); }   /* was 10px / 600; 44 texts */
+:root:root:root[data-theme='flux'] .wz-drawer-tab{ font-size:var(--type-label); }   /* was 10.5px / 400; 33 texts */
+:root:root:root[data-theme='flux'] .desk-mode-tab.active{ font-size:var(--type-label); }   /* was 10.4px / 400; 22 texts */
+:root:root:root[data-theme='flux'] .btn-quiet.page-plan-door{ font-size:var(--type-label); font-weight:var(--type-w-body); }   /* was 10.4px / 500; 22 texts */
+:root:root:root[data-theme='flux'] .reorg-part-foot-end{ font-size:var(--type-label); }   /* was 9.35px / 400; 22 texts */
+:root:root:root[data-theme='flux'] .wz-tutor-h{ font-size:var(--type-label); }   /* was 10px / 400; 11 texts */
+:root:root:root[data-theme='flux'] .wz-graft-place{ font-size:var(--type-label); }   /* was 10.5px / 400; 10 texts */
+:root:root:root[data-theme='flux'] .wz-cascade-panel-title{ font-size:var(--type-label); }   /* was 10px / 400; 10 texts */
