@@ -4,7 +4,8 @@
 //
 //   D1  Draft:    the foot has no dots that open an empty box (no dots at all, or a panel holding at least one control)
 //   D2  Revise:   the same
-//   D3  Free Write: the dots are there and open the Typewriter's fields (at least one control)
+//   D3  the classic Front menu (?reorg=0): the dots are still there and still open the Progress fields (the mend must not take away dots that hold something)
+//   D6  Free Write: no dots that open an empty box
 //   D4  Draft:    Find still stands at the foot, whole and inside the menu's left margin (the Dec 3 tidy's M7 keeps its meaning without the dots)
 //   D5  Draft:    nothing bordered and empty stands anywhere in the open Front menu
 //
@@ -32,10 +33,10 @@ const EMPTY = `(() => { const panel = document.querySelector('${PANEL}'); if (!p
   for (const el of panel.querySelectorAll('*')) { const r = el.getBoundingClientRect(); if (r.width < 24 || r.height < 12) continue; const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden') continue;
     const border = ['Top', 'Right', 'Bottom', 'Left'].some((s) => parseFloat(cs['border' + s + 'Width']) > 0 && cs['border' + s + 'Style'] !== 'none');
     const bg = cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent'; if (!border && !bg) continue;
-    if ((el.textContent || '').trim() || el.querySelector('svg, img, canvas, input, textarea, select, button, [contenteditable]') || ['svg', 'img', 'input', 'textarea', 'select', 'button', 'canvas', 'hr'].includes(el.tagName.toLowerCase())) continue;
+    if (el.closest('label, button, [role=switch], [role=radio], .wz-cascade-switch') || (el.textContent || '').trim() || el.querySelector('svg, img, canvas, input, textarea, select, button, [contenteditable]') || ['svg', 'img', 'input', 'textarea', 'select', 'button', 'canvas', 'hr'].includes(el.tagName.toLowerCase())) continue;
     out.push((el.getAttribute('class') || el.tagName).slice(0, 60)); }
   return out; })()`;
-const FIND = `(() => { const f = document.querySelector('${PANEL} [data-front-find]'), p = document.querySelector('${PANEL}'); if (!f || !p) return null; const r = f.getBoundingClientRect(), q = p.getBoundingClientRect();
+const FIND = `(() => { const f = document.querySelector('${PANEL} [data-front-find]'), p = document.querySelector('${PANEL}'); if (!f || !p) return null; p.scrollTop = p.scrollHeight; const r = f.getBoundingClientRect(), q = p.getBoundingClientRect();
   return { left: Math.round(r.left - q.left), whole: r.width >= 16 && r.height >= 16 && r.right <= q.right && r.bottom <= q.bottom }; })()`;
 
 await withHarness(async (app) => {
@@ -49,14 +50,14 @@ await withHarness(async (app) => {
     ['ffd-plateau', 'ffd-flux', 'ffd-machina'].forEach((id, i) => W.wrizoCreateJournalPage({ id, text: 'The rain had not stopped for three days.', createdAt: '2026-04-0' + (i + 1) + 'T00:00:00.000Z', source: 'page', origin: 'project', projectId: p.id, orderIndex: i }));
     W.wrizoFlushNow(); return true; })()`);
 
-  const open = async (theme, id, mode) => {
+  const open = async (theme, id, mode, reorg = '1') => {
     await app.waitFor("typeof window.wrizoTheme === 'object' && !!window.wrizoTheme", { label: 'the theme seam', timeout: 20000 });
-    await ev(`window.wrizoTheme.set('${theme}'); localStorage.setItem('wrizo-mode-page-${id}', '${mode}'); history.replaceState(null, '', '/?reorg=1#/page/${id}'); null`);
+    await ev(`window.wrizoTheme.set('${theme}'); localStorage.setItem('wrizo-mode-page-${id}', '${mode}'); history.replaceState(null, '', '/?reorg=${reorg}#/page/${id}'); null`);
     await app.reload();
     await app.waitFor("!!document.querySelector('.wz-sliver-grip') && !!document.querySelector('.forward-only-editor')", { label: 'the page', timeout: 20000 }).catch(() => {});
     await sleep(1200);
     await click(app, '.wz-sliver-grip'); await sleep(900);
-    await click(app, '#wz-sliver-tab-text'); await sleep(600);
+    if (reorg === '1') { await click(app, '#wz-sliver-tab-text'); await sleep(600); }
   };
   // the dots, if they are drawn: press them and read what stands in the panel
   const pressDots = async () => {
@@ -83,7 +84,11 @@ await withHarness(async (app) => {
 
     await open(theme, id, 'journal');
     const fw = await pressDots();
-    ok(`D3 [${name}] Free Write: the dots open the Typewriter's fields`, fw.drawn && fw.opened.panel && fw.opened.controls > 0, fw);
+    ok(`D6 [${name}] Free Write: no dots that open an empty box`, !fw.drawn || (fw.opened.panel && fw.opened.controls > 0), fw);
+
+    await open(theme, id, 'drafting', '0');
+    const classic = await pressDots();
+    ok(`D3 [${name}] the classic Front menu (?reorg=0): the dots still open the Progress fields`, classic.drawn && classic.opened.panel && classic.opened.controls > 0, classic);
   }
 });
 
