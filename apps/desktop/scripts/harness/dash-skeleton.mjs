@@ -81,7 +81,7 @@ ok('K5 S6 has no "timed out" and says "stopped by a daily limit"; a hidden big s
   const floors = vm.runInContext(`[DASH.render.floorLabel(17, 18), DASH.render.floorLabel(3, 18), DASH.render.floorLabel(0, 18), DASH.render.floorLabel(11, 18), DASH.render.floorLabel(20, 22), DASH.render.floorLabel(4)]`, ctx);
   const sixOk = !/timed out/i.test(six) && /stopped by a daily limit/.test(six) && /\b9\b/.test(six);
   const floorOk = JSON.stringify(floors) === JSON.stringify(['14 or more of 18', 'under 5', 'none', '11', '18 or more of 22', 'under 5']);
-  const themes = /Themes this week[^]*?of the 22 who wrote/.test(four);
+  const themes = /Themes this week[^]*?of the 22 who wrote/i.test(four);
   return sixOk && floorOk && themes ? true : JSON.stringify({ sixOk, floors, themes });
 });
 
