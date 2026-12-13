@@ -326,8 +326,8 @@ function makeEditor(m, id) {
     /screen === 'logout-sheet'/.test(cap) && /Stay signed in/.test(cap) && /screen === 'logout-confirm'/.test(cap) && /wz-logout-confirm/.test(cap)
       && /screen === 'signing-out'/.test(cap) && /b\.textContent === 'Signing out…' && b\.disabled/.test(cap), '');
   // ARCHIVED PARK (#13 step 14): archive/logout-flush.mjs.parked.md record 1
-  ok('(F5) [word-diet successor] the second step is reached by the real button ("Sign Out and lose"), and the sheet is dismissed with Esc ("Stay signed in")',
-    /await app\.click\('Sign Out and lose'\)/.test(cap) && /await app\.key\('Escape'\)/.test(cap), '');
+  ok('(F5) [word-diet successor] the second step is reached by the real button ("Sign out and lose"), and the sheet is dismissed with Esc ("Stay signed in")',
+    /await app\.click\('Sign out and lose'\)/.test(cap) && /await app\.key\('Escape'\)/.test(cap), '');
   ok('(F6) the theme is re-applied after the reload, so the light frames are really light',
     (cap.match(/await app\.evalJs\(theme\.setup\);/g) || []).length >= 2, String((cap.match(/await app\.evalJs\(theme\.setup\);/g) || []).length));
   ok('(F7) every frame, these included, goes through the same settle-then-email-check in save()',
