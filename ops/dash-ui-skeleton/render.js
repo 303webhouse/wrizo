@@ -10,10 +10,17 @@
   function num(n) { var p = String(n).split('.'); p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ','); return p.join('.'); }
   function pct(a, b) { return b > 0 ? Math.max(0, Math.min(100, (a / b) * 100)) : 0; }
 
+  // TRUST's F2 conditions (Fable, Dec 13, 6:55 am), in this order:
+  //   a true 0 -> "none"; the count itself 1 to 4 -> "under 5";
+  //   the REST (group less count) 1 to 4: if the group less 4 is 5 or more -> "<group less 4> or more of <group>", else "under 5" (a range that starts under 5 says nothing a writer could use);
+  //   anything else -> the number.
   function floor(n, group) {
     if (n === 0) return { kind: 'none', text: 'none' };
     if (n < 5) return { kind: 'under', text: 'under 5' };
-    if (group && group - n >= 1 && group - n <= 4) return { kind: 'range', text: (group - 4) + ' or more of ' + group, at: group - 4 };
+    if (group && group - n >= 1 && group - n <= 4) {
+      if (group - 4 >= 5) return { kind: 'range', text: (group - 4) + ' or more of ' + group, at: group - 4 };
+      return { kind: 'under', text: 'under 5' };
+    }
     return { kind: 'exact', text: num(n) };
   }
   function floorLabel(n, group) { return floor(n, group).text; }
