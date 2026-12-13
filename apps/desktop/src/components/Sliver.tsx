@@ -922,12 +922,17 @@ function SliverInstrumentRow({ lead, hasMilestones, target, typewriterAvailable 
 
   useEffect(() => { onPopoutHold(held); }, [held, onPopoutHold]);
   const headRef = useRef<HTMLDivElement>(null);
+  // what the three dots' panel can hold: the Typewriter fields (Free Write) and the Progress fields (where the Session is not Settings'); with neither, there is no panel to open
+  const holdsSomething = typewriterAvailable || session;
 
   return (
     <div className="wz-sliver-instruments">
       <div className="wz-sliver-instruments-head" ref={headRef}>
       {lead}
       {lead ? <InkTip root={headRef} /> : null}
+      {/* THE THREE DOTS DRAW ONLY WHERE THEY OPEN SOMETHING (Nick, Dec 13: "the phantom three-dot menu"; Fable's order of 3:01 am, step 2; POLISH, measured on all three themes). The panel holds the
+          Typewriter fields on Free Write (`typewriterAvailable`) and the Progress fields where the Session is not Settings' (`session`); on the reorg's Front menu in Draft, Revise and a Script neither
+          stands, so the dots opened a bordered box with nothing in it. No panel, no button. The block as it stood, verbatim (PARKED 2026-12-13); live successor below:
       <div className="wz-sliver-instruments-row">
         <button type="button" className="wz-sliver-instruments-btn"
           aria-label={t('footSettings')} title={t('footSettings')}
@@ -936,6 +941,17 @@ function SliverInstrumentRow({ lead, hasMilestones, target, typewriterAvailable 
           <MoreGlyph />
         </button>
       </div>
+      */}
+      {holdsSomething && (
+      <div className="wz-sliver-instruments-row">
+        <button type="button" className="wz-sliver-instruments-btn"
+          aria-label={t('footSettings')} title={t('footSettings')}
+          aria-expanded={open}
+          onClick={() => setOpen(o => !o)}>
+          <MoreGlyph />
+        </button>
+      </div>
+      )}
       {/* PHASE 1 (S4) - TYPEWRITER MODE and PROGRESS TRACKING, icon-only, right beside the "...". They flip the very values the two rows they replaced
           flipped (typewriter through setTypewriterExplicit, so the session's "the writer chose" flag still arms; instrumentsOn), so nothing stored changes.
           ON is a brass icon with no fill, OFF is quiet; the state is aria-pressed, the name never changes. Their own class, NOT the row's: the row stays
@@ -951,7 +967,7 @@ function SliverInstrumentRow({ lead, hasMilestones, target, typewriterAvailable 
         )}
       </div>
       </div>
-      {open && (
+      {open && holdsSomething && (
         <div className="mode-settings wz-sliver-instruments-panel" role="menu" data-menus-popout="settings">
           {typewriterAvailable && (
             <section className="wz-foot-settings-block">
