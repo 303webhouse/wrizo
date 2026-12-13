@@ -144,10 +144,10 @@ async function outline(app, ctx, themeOverride) {
   const theme = themeOverride || ctx.theme || 'plateau'; const w = ctx.width || 1366;
   const circle = JSON.parse(readFileSync(new URL('../../../../packages/modules-writing/data/frameworks/story_circle.json', import.meta.url)));
   await boot(app, theme, '/page/ta-1', '', w);
-  const id = await app.evalJs(`(() => { const es = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]'); const e = es.find((x) => x.id === 'ta-1'); return e ? e.projectId : null; })()`);
-  await app.evalJs(`(() => { const W = window; if (!${q(id)} || !W.wrizoCreateStoryPlan) return false; W.wrizoCreateStoryPlan(${q(id)}, 'story_circle', ${JSON.stringify(circle.beats.map((b) => b.id))}); W.wrizoFlushNow(); return true; })()`);
-  await app.reload(); await sleep(1800);
   await click(app, '.wz-tutor-grip', 1100); await click(app, '#wz-tutor-tab-plan', 900);
+    const steps = ['Opening image of the mill at dawn, before anyone is awake', 'She finds the ledger that should not exist in the locked room above the press', 'The foreman says nothing, which is its own kind of answer to her question', 'A long step with a deliberately unbroken_word_to_test_overshoot_of_the_panel_edge_1234567890', 'Midpoint: the ledger names her father', 'Everything she believed about the closing of the mill comes apart', 'She chooses the river over the town, and the town notices', 'Final image: the wheel turning again, slowly, for no one', 'Epilogue: a letter arrives', 'Credits'];
+  for (const s of steps) { await app.evalJs(`(() => { const i = document.querySelector('[data-plan-add]'); if (i) i.focus(); return !!i; })()`); await app.type(s); await app.key('Enter'); await sleep(250); }
+  await sleep(600);
   const j = await app.evalJs(`(() => { const p = document.querySelector('.wz-tutor-panel'); if (!p) return { panel: false }; const r = p.getBoundingClientRect(); const over = [];
     for (const el of p.querySelectorAll('*')) { const b = el.getBoundingClientRect(); if (b.width < 2 || b.height < 2) continue; if (b.right > r.right + 1) over.push({ cls: (el.getAttribute('class') || el.tagName).slice(0, 50), by: Math.round(b.right - r.right) }); }
     return { panel: true, rect: { x: Math.round(r.left), w: Math.round(r.width), right: Math.round(r.right) }, scrollX: p.scrollWidth - p.clientWidth, over: over.slice(0, 12), n: over.length, text: (p.textContent || '').trim().slice(0, 90) }; })()`);
