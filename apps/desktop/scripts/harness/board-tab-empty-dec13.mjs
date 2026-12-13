@@ -39,7 +39,7 @@ await withHarness(async (app) => {
   const read = await ev(`(() => { const p = document.querySelector('.wz-tutor-panel'); if (!p) return { panel: false }; const r = p.getBoundingClientRect();
     return { panel: true, w: Math.round(r.width), h: Math.round(r.height), text: (p.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 120), add: !!p.querySelector('[data-graft-add]'), none: !!p.querySelector('[data-graft-none]') }; })()`);
   ok('B0 Arbor, Journal board: the Back menu opens and the BOARD tab is pressed', pressed && read.panel, { pressed, read });
-  ok('B1 the BOARD tab says a line (the proposed one: "No boards here yet.")', /No boards here yet\./.test(read.text || ''), read);
+  ok('B1 the BOARD tab says a line, the Boards pop-out words of this state (Arbor: "No canvases here yet.", the one-words and Machina: "No boards here yet.")', /No (canvases|boards) here yet\./.test(read.text || ''), read);
   ok('B2 the "+ Source..." picker stands beside it', read.add === true, read);
 });
 
