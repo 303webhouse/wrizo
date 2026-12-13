@@ -9,7 +9,7 @@ export interface LegalDoc { title: string; updated: string; intro: string[]; sec
 
 const UPDATED = 'Last changed: December 2, 2026';
 // TRUST Q5 changed the notice and not the Terms, so each carries its own date
-const PRIVACY_UPDATED = 'Last changed: December 13, 2026';   // (Dec 6 before the Dec 13 sentences: totals, the Tutor's counts, first steps, themes and minutes, the dashboard record, the support copy, modes and doors, US writers only; Dec 4 before the sentence about words written before signing in)
+const PRIVACY_UPDATED = 'Last changed: December 13, 2026';   // (Dec 6 before the Dec 13 sentences: totals, the Tutor's counts, first steps, themes and minutes, the dashboard record, the support copy, US writers only; the modes and eight more doors ride with the tip that builds them; Dec 4 before the sentence about words written before signing in)
 
 // TRUST (Fable, Dec 4, 4:36 am): this line points at the address at the foot, so it is shown only when there is one (shownLines; legal-pages-unit L17)
 const ASK_US = 'Ask us. For anything else, write to us at the address below.';
@@ -72,8 +72,6 @@ export const PRIVACY: LegalDoc = {
       body: [
         'If you are one of the invited writers, Wrizo asks you once whether it may note which doors you open. Nothing is noted unless you say yes.',
         'A door is one of the buttons for making something new, or one of the places on the side rail. Each time you open one, we keep which door it was and the day. We never keep your words, a title, the name of anything you make, or anything about your device in this record.',
-        // TRUST (Nick's yes, Q11 and Q17, Dec 12, 11:29 pm): legal-pages-unit L19. The longer list is asked again once (the card); until it is built nothing more is noted.
-        'The Alpha record also notes which writing mode you open (Free Write, Draft, Revise, Edit, Publish or Boards) and eight more doors: Search, Export, Sources, Feedback, Workshop, Shelf, Ink Studio and Split Screen. Still only with your yes, and still deleted when you switch it off. If you said yes before, Wrizo asks you once more, because the list is longer.',
         'You can turn it on or off in Settings, with "Share which doors I open". Turning it off deletes what we have, at once. When the Alpha ends, all of it is deleted. It is part of "Download everything", and it is removed when your account is removed.',
       ],
     },
