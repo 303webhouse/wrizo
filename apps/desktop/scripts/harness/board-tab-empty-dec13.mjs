@@ -22,7 +22,7 @@ await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
   await app.emulateDpr(1, 1366, 768);
   await app.goto('/');
-  await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); null");
+  await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','4'); null");
   await app.reload();
   await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'Desk', timeout: 20000 });
   await ev(`(() => { const W = window; const p = W.wrizoCreateProject('The Mill');
