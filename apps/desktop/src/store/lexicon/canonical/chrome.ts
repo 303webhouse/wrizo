@@ -1871,6 +1871,7 @@ export const CANONICAL_CHROME = {
   sectionsPresets: 'Presets',
   sectionsNewBoard: 'New Board',
   sectionsEmptyBoards: 'No boards here yet.',
+  graftNoBoards: 'No boards here yet.',   // the Back menu's empty BOARD tab (PROPOSED, POLISH Dec 13; Fable 10:32 am: "No boards here yet." in every theme, Arbor too: Boards is the one word)
   placeRootName: 'Top Drawer',
   sectionsMoved: 'Moved to the Journal.',
   sectionsUndo: 'Undo',

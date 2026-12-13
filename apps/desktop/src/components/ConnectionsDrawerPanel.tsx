@@ -186,12 +186,12 @@ export function ConnectionsDrawerPanel({ only, help, back, mode, beside }: { onl
       sectionName: owner === page?.id ? null : docParts.find((d) => d.id === owner)?.name || t('reorgUntitled') });
 
   // PROPOSED (POLISH, Dec 13; Fable's ruling 6:55 am, item 3 - "propose ONE line from words the app already has, and the plain next step beside it"; goes on Nick's list of new words):
-  // Arbor's Board tab, with no board joined to this page, was a whole empty panel. It now says the line the Boards pop-out already says ("No boards here yet.", sectionsEmptyBoards)
+  // Arbor's Board tab, with no board joined to this page, was a whole empty panel. It now says the line the Boards pop-out already says ("No boards here yet.", the same words in every theme: graftNoBoards)
   // and keeps the "+ Source..." picker beside it as the one next step. Nothing is shown here once a board is joined.
   const boardTabEmpty = only === 'board' && !!g && g.Boards.length === 0 && !plan && !paired;
   return (
     <div className="wz-links-pane" data-links-pane="">
-      {boardTabEmpty && <div className="wz-graft-none" data-graft-none="board" data-proposed-words="">{t('sectionsEmptyBoards')}</div>}
+      {boardTabEmpty && <div className="wz-graft-none" data-graft-none="board" data-proposed-words="">{t('graftNoBoards')}</div>}
       {(only !== 'board' || boardTabEmpty) && (() => { const add = (
       <button ref={addRef} type="button" className="wz-graft-add" data-graft-add="" disabled={!subject} aria-expanded={pickerOpen ? 'true' : 'false'}
         onClick={() => { setPlaceOpen(false); setPickerOpen((o) => !o); }}>
