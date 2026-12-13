@@ -53,7 +53,7 @@ const MEASURE = `(() => {
     const reg = region(el); if (reg === 'page-words') continue;
     out.push({ text: raw.slice(0, 80), len: raw.length, tag: el.tagName.toLowerCase(), region: reg, chain: chain(el),
       size: cs.fontSize, weight: cs.fontWeight, style: cs.fontStyle, family: (cs.fontFamily || '').split(',')[0].replace(/["']/g, '').trim(), transform: cs.textTransform,
-      spacing: cs.letterSpacing, lh: cs.lineHeight, color: cs.color, written: caseOf(raw), drawn: caseOf(styled(raw, cs.textTransform)),
+      caps: cs.fontVariantCaps, spacing: cs.letterSpacing, lh: cs.lineHeight, color: cs.color, written: caseOf(raw), drawn: caseOf(styled(raw, cs.textTransform)),
       x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) });
   }
   return { n: out.length, rows: out, attrs: { theme: document.documentElement.getAttribute('data-theme'), page: document.documentElement.getAttribute('data-page'), room: document.documentElement.getAttribute('data-room'), hash: location.hash, w: innerWidth, h: innerHeight } };
