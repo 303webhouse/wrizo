@@ -16,8 +16,8 @@
 //   L10 not a word of any stored page changed
 //   L11 a reload of a Page with no saved stage opens in Draft: Journal, loose and manuscript
 //   L12 a reload of a page she left in Free Write comes back in Free Write (control)
-//   L13 [New] a brand-new Journal page, no row yet, opens in Free Write
-//   L14 once it has words, a reload keeps it in Free Write
+//   L13 [New] the rail's Blank card, from a Journal page, opens the brand-new page in Draft (Dec 13, Nick; it was Free Write: parked line in the body)
+//   L14 once it has words, a reload keeps it in Draft (was Free Write: parked line in the body)
 //
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/list-open-draft.mjs
 import { withHarness } from '../runtime-verify.mjs';
@@ -173,7 +173,9 @@ await withHarness(async (app) => {
   await app.waitFor("location.hash.includes('/page/new')", { label: 'the new page', timeout: 10000 }).catch(() => {});
   await sleep(1500);
   const born = { pressed: pressedNew, hash: await app.evalJs('location.hash'), stage: await app.evalJs(STAGE) };
-  ok('L13 [New] a brand-new Journal page, no row yet, opens in Free Write', born.pressed === true && born.hash.includes('origin=journal') && same(born.stage, ['freewrite']), born);
+  // PARKED, NOT DELETED (FIX, Dec 13; Nick, 2:58 am: "creating a Blank page from the rail shouldn't take the User to Free Write mode but to Draft mode"). The check as it stood, verbatim; live successor below. The Journal's own New Page is checked in blank-door-draft.mjs (B5):
+  //> ok('L13 [New] a brand-new Journal page, no row yet, opens in Free Write', born.pressed === true && born.hash.includes('origin=journal') && same(born.stage, ['freewrite']), born);
+  ok('L13 [successor] [New] the rail\'s Blank card, pressed from a Journal page, opens the brand-new page in Draft', born.pressed === true && born.hash.includes('origin=journal') && same(born.stage, ['draft']), born);
   await app.evalJs("(() => { const e = document.querySelector('.forward-only-editor'); if (e) e.focus(); return !!e; })()");
   await app.typeKeys('Fresh words');
   await sleep(1500);
@@ -184,7 +186,9 @@ await withHarness(async (app) => {
   await app.waitFor("!!document.querySelector('.reorg-top')", { label: 'the born page', timeout: 20000 }).catch(() => {});
   await sleep(1200);
   const kept = { was: bornHash, hash: await app.evalJs('location.hash'), stage: await app.evalJs(STAGE) };
-  ok('L14 once it has words, a reload keeps it in Free Write', !kept.hash.includes('/page/new') && kept.hash.includes('/page/') && same(kept.stage, ['freewrite']), kept);
+  // PARKED, NOT DELETED (FIX, Dec 13; see L13). The check as it stood, verbatim; live successor below:
+  //> ok('L14 once it has words, a reload keeps it in Free Write', !kept.hash.includes('/page/new') && kept.hash.includes('/page/') && same(kept.stage, ['freewrite']), kept);
+  ok('L14 [successor] once it has words, a reload keeps it in Draft', !kept.hash.includes('/page/new') && kept.hash.includes('/page/') && same(kept.stage, ['draft']), kept);
 
   const after = await app.evalJs(TEXTS);
   // PARKED, NOT DELETED (FIX, Dec 2; Fable's order of 11:14 pm: a Page with a row opens in its saved stage, or Draft, on every road). The old lines, verbatim, then the successor.

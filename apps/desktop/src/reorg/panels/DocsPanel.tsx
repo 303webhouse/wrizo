@@ -197,7 +197,7 @@ export function DocsPanel({ subject, navigate, travelFromCascade, closeCascade }
           </ul>
         </section>
       )}
-      <NewDoors onBlank={() => go({})} onGuide={() => setGuideOpen(true)} onMake={makeFromDoor} ask={doorAsk} mine={minePossible ? { count: mineList.length + myBoards.length, open: () => setMineOpen(true) } : undefined} />
+      <NewDoors onBlank={() => go({ openText: true })}onGuide={() => setGuideOpen(true)} onMake={makeFromDoor} ask={doorAsk} mine={minePossible ? { count: mineList.length + myBoards.length, open: () => setMineOpen(true) } : undefined} />
       {minePossible && mineOpen && <PresetPicker title="myPresetNewPage" action="myPresetMakePage" boards="beside" onMakeBoard={makeBoardFromMine} onClose={() => setMineOpen(false)} onUse={makeFromMine} onDoor={mineDoor} />}
       {guideOpen && <GuidePanel onStart={(p) => startFromGuide(p)} onStartGuided={(p) => startFromGuide(p, true)} onClose={() => setGuideOpen(false)} />}
       <section className="wz-reorg-group" data-reorg-group="recent" aria-label={t('reorgRecent')}>
