@@ -60,8 +60,8 @@ const MEASURE = `(() => {
 })()`;
 
 // ---- the app set-up per theme ----
-async function boot(app, theme, hash = '', query = '') {
-  await app.emulateDpr(1, 1366, 768);
+async function boot(app, theme, hash = '', query = '', width = 1366) {
+  await app.emulateDpr(1, width, width === 1920 ? 1080 : 768);
   await app.evalJs("localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','4'); null");
   try { await app.waitFor("typeof window.wrizoCreateJournalPage === 'function' && !!window.wrizoTheme", { label: 'the seams', timeout: 30000 }); } catch { /* the frame shows what is there */ }
   if (theme === 'nomad') await app.evalJs("localStorage.setItem('wrizo-nomad', '1'); localStorage.setItem('wrizo-theme', 'nomad'); null");   // the gate and the theme are read at load: the reload below wears them
@@ -164,6 +164,7 @@ async function walk(app, theme) {
   }
 }
 
+export { boot, click, sleep, tabsOf, door, shut };
 export default {
   ...TOP5,
   'ta-plateau': (app) => walk(app, 'plateau'),
