@@ -138,8 +138,8 @@ try {
       await put('words_written', '', 3),                                       // a sum, no group
       await put('writers_wrote', '', 0, '2026-01-19', 'exact', 30),             // a true 0 in a group of thirty
       await put('writers_wrote', '', 26, '2026-02-02', 'atleast', 30),          // its rest is 1 to 4: "26 or more of 30"
-      await put('writers_2plus_days', '', 8, '2026-02-09', 'exact', 12),        // the two fold measures
-      await put('writers_1to3_days', '', 9, '2026-02-09', 'exact', 12),
+      await put('writers_2plus_days', '', 13, '2026-02-09', 'exact', 20),        // the two fold measures
+      await put('writers_1to3_days', '', 7, '2026-02-09', 'exact', 20),
     ];
     ok('W9 it writes totals: a count of five or more with its group, empty, a true 0 in a group of five or more, "G less 4 or more of G", the two fold measures, and a sum', good.every((x) => x === null), good);
     const bad = { word: await put(MARK, '', 9, '2026-03-02', 'exact', 30), partWord: await put('writers_door', MARK, 9, '2026-03-02', 'exact', 30),
