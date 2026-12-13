@@ -7,6 +7,11 @@
 // Run: node scripts/harness/preset-boxes-still-live.mjs   (from apps/desktop; dist-web built; needs a box turn on the PC, or the Actions harness)
 import fs from 'node:fs';
 
+// the live defaults, asked for before the driver reads them
+process.env.WS_REORG = '1';
+process.env.WS_ARBOR2 = 'default';
+process.env.WS_MACHINA2 = 'default';
+process.env.WS_FLUX3 = 'default';
 const PAGES = ['./visual-ink/page.js', './visual-ink/page-1a3.js'].map((f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8'));
 const { withHarness } = await import('../runtime-verify.mjs');
 
