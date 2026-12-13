@@ -141,6 +141,7 @@ b { font-weight: 600; }
 .seg.b3 { --o: 1; }
 .seg.fold::before { background: repeating-linear-gradient(135deg, var(--blue) 0 2px, transparent 2px 6px); opacity: 1; }
 .seg.fold { background: var(--hatch-on); }
+.seg.fold b { background: var(--card); color: var(--big); padding: 0 6px; border-radius: 4px; }
 .wk .wd { margin-top: 8px; font-family: var(--mono); font-size: 11px; color: var(--quiet); }
 .chart-area { margin-bottom: 26px; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 8px; font-size: 12px; }
@@ -199,9 +200,9 @@ b { font-weight: 600; }
 .btns { display: flex; gap: 10px; margin: 14px 0 8px; }
 .btn { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border: 1px solid var(--line2); border-radius: 9px; font-weight: 500; color: var(--big); }
 .btn.off { color: var(--quiet); border-color: var(--line); }
-.log li { display: grid; grid-template-columns: 96px 1fr 1fr auto; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 13px; }
+.log li { display: grid; grid-template-columns: 116px 1fr 1fr auto; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 13px; }
 .log li:first-child { border-top: 0; }
-.log .c0 { color: var(--quiet); }
+.log .c0 { color: var(--quiet); white-space: nowrap; }
 .log .c1 { font-weight: 600; color: var(--big); }
 .log .open { color: var(--blue); font-weight: 500; }
 
