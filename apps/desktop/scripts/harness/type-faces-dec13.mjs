@@ -37,12 +37,14 @@ await withHarness(async (app) => {
     W.wrizoFlushNow(); return true; })()`);
   for (const [theme, name] of THEMES) {
     await app.waitFor("typeof window.wrizoTheme === 'object' && !!window.wrizoTheme", { label: 'the theme seam', timeout: 20000 });
-    await ev(`window.wrizoTheme.set('${theme}'); localStorage.setItem('wrizo-mode-page-tf-${theme}', 'drafting'); history.replaceState(null, '', '/?plans=1&notes=1#/page/tf-${theme}'); null`);
+    await ev(`window.wrizoTheme.set('${theme}'); localStorage.setItem('wrizo-mode-page-tf-${theme}', 'drafting'); history.replaceState(null, '', '/?reorg=1#/page/tf-${theme}'); null`);
     await app.reload();
-    await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'the page', timeout: 20000 }).catch(() => {});
-    await sleep(1500);
-    const ui = await ev(UI_FACE);
+    // the notice stands for a few seconds from the theme's opening and leaves by itself: it is read the moment it is drawn, before anything else
+    await app.waitFor("!!document.querySelector('.wz-mode-notice')", { label: 'the mode notice', timeout: 15000 }).catch(() => {});
     const notice = await ev(NOTICE_FACE);
+    const ui = await ev(UI_FACE);
+    await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'the page', timeout: 20000 }).catch(() => {});
+    await sleep(800);
     if (theme !== 'plateau') ok(`T1 [${name}] the mode notice is drawn in the theme's chrome face`, notice != null && notice === ui, { ui, notice });
     await click(app, '[data-reorg-rail] [data-category="settings"]'); await sleep(900);
     const fs = await ev(FS_FACES);
