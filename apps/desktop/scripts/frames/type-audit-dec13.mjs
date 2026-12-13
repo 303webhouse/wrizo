@@ -18,6 +18,7 @@ const argv = process.argv;
 const OUT = path.resolve(argv.includes('--out') ? argv[argv.indexOf('--out') + 1] : 'frames-out');
 const ONLY = process.env.TA_ONLY ? process.env.TA_ONLY.split(',') : null;
 const click = async (app, sel, wait = 700) => { const ok = await app.evalJs(`(() => { const b = document.querySelector(${q(sel)}); if (!b) return false; b.click(); return true; })()`); await sleep(wait); return ok; };
+const clickText = async (app, sel, word, wait = 700) => { const ok = await app.evalJs(`(() => { const b = [...document.querySelectorAll(${q(sel)})].find((x) => (x.textContent || '').toLowerCase().includes(${q(word)}) && x.getBoundingClientRect().width > 0); if (!b) return false; b.click(); return true; })()`); await sleep(wait); return ok; };
 const WORDS = 'The morning light came in low across the table, and she began to write. Chapter one begins with a harbour.';
 
 // ---- the measurement, run in the page ----
@@ -109,6 +110,12 @@ const SURFACES = {
   'project-room': async (app, th) => { await boot(app, th, '/page/ta-1'); await door(app, 'reorg-projects'); await click(app, '.wz-cascade-panel [data-room-door]', 1400); },
   'journal-board': async (app, th) => { await boot(app, th, '/journal'); await sleep(1500); },
   'rail-plan': async (app, th) => { await boot(app, th, '/page/ta-1'); await door(app, 'plan'); await sleep(900); },
+  // the other four stages of a Page (Free Write is stored as "journal"), Publish being the Export surface, and the Presets window reached from the Plan tab's "From a Preset"
+  'stage-freewrite': async (app, th) => { await boot(app, th, '/page/ta-1'); await app.evalJs("localStorage.setItem('wrizo-mode-page-ta-1', 'journal'); null"); await app.reload(); await sleep(1800); },
+  'stage-revise': async (app, th) => { await boot(app, th, '/page/ta-1'); await app.evalJs("localStorage.setItem('wrizo-mode-page-ta-1', 'revise'); null"); await app.reload(); await sleep(1800); },
+  'stage-workshop': async (app, th) => { await boot(app, th, '/page/ta-1'); await clickText(app, '.desk-mode-tab', 'workshop', 1500); },
+  'stage-publish': async (app, th) => { await boot(app, th, '/page/ta-1'); await clickText(app, '.desk-mode-tab', 'publish', 1500); },
+  'presets-window': async (app, th) => { await boot(app, th, '/page/ta-1'); await click(app, '.wz-tutor-grip', 1100); await click(app, '#wz-tutor-tab-plan', 900); await clickText(app, '.wz-plan-empty-btn, .wz-back-plan button', 'preset', 1400); },
   'search': async (app, th) => { await boot(app, th, '/page/ta-1'); await click(app, '.wz-tutor-grip', 1000); await click(app, '[data-search-field], .wz-search-field input, .wz-search-field', 1200); },
   'export': async (app, th) => { await boot(app, th, '/page/ta-1'); await click(app, '[data-category="reorg-docs"]', 700); await shut(app); await click(app, '.wz-sliver-grip', 1000); await click(app, '#wz-sliver-tab-parts', 900); },
 };
