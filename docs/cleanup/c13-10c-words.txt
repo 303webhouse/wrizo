@@ -58,7 +58,7 @@ graftHideAria@machina=Hide from this doc
 graftHiddenLine@machina={title} hidden from this doc.
 graftDockAria@machina=Dock beside the doc
 graftPairedPage@machina=Doc
-cascadeSettingsSignOut@flux=Log out
+cascadeSettingsSignOut@flux=Log Out
 # PRESETS-B (Fable, Dec 4, 5:05 pm: the Board's picker takes the presets look and loses Machina's old words; 6:26 pm: yes to all of the words): the picker is "Presets", the Guide is "Guide" in every theme,
 # its buttons say what they do, "3 fields" is "3 questions", and every Preset's line is a sentence with its full stop.
 deckWizardChooseTitle@none=Presets
@@ -145,3 +145,11 @@ helpCoverFromMyPages@none=Your own pages, in your own order.
 helpCoverFromMyPages@plateau=Your own pages, in your own order.
 helpCoverFromMyPages@flux=Your own Docs, in your own order.
 helpCoverFromMyPages@machina=Your own Docs, in your own order.
+# CASE TIP (POLISH, Dec 13; Fable 6:55 am: the house rule, Title Case on buttons): the Settings button words
+cascadeSettingsSignOut@none=Sign Out
+cascadeSettingsSignOut@plateau=Sign Out
+cascadeSettingsSignOut@machina=Sign Out
+settingsAskBeforeDelete@none=Ask Before Deleting
+settingsAskBeforeDelete@plateau=Ask Before Deleting
+settingsAskBeforeDelete@flux=Ask Before Deleting
+settingsAskBeforeDelete@machina=Ask Before Deleting
