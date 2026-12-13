@@ -27,7 +27,7 @@ await withHarness(async (app) => {
     W.wrizoCreateJournalPage({ id: 'ta-l', text: 'A loose page on the shelf.', createdAt: '2026-04-03T00:00:00.000Z', source: 'page', origin: 'loose' });
     W.wrizoFlushNow(); return true; })()`);
   await sleep(500);
-  await ev("history.replaceState(null, '', '/?plans=1&notes=1#/page/ta-1'); null");
+  await ev("history.replaceState(null, '', '/?reorg=1&plans=1&notes=1#/page/ta-1'); null");
   await app.reload();
   await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 20000 }).catch(() => {});
   await sleep(1400);
