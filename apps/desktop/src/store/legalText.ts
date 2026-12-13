@@ -9,7 +9,7 @@ export interface LegalDoc { title: string; updated: string; intro: string[]; sec
 
 const UPDATED = 'Last changed: December 2, 2026';
 // TRUST Q5 changed the notice and not the Terms, so each carries its own date
-const PRIVACY_UPDATED = 'Last changed: December 6, 2026';   // (Dec 4 before the sentence about words written before signing in)
+const PRIVACY_UPDATED = 'Last changed: December 13, 2026';   // (Dec 6 before the Dec 13 sentences: totals, the Tutor's counts, first steps, themes and minutes, the dashboard record, the support copy, modes and doors, US writers only; Dec 4 before the sentence about words written before signing in)
 
 // TRUST (Fable, Dec 4, 4:36 am): this line points at the address at the foot, so it is shown only when there is one (shownLines; legal-pages-unit L17)
 const ASK_US = 'Ask us. For anything else, write to us at the address below.';
@@ -40,6 +40,19 @@ export const PRIVACY: LegalDoc = {
         // users.words_written and users.themes_opened (migrate.ts; sync.ts keeps them): legal-pages-unit L10
         'A running total of the words you have written, and which themes you have opened.',
         'Notes the Tutor keeps for you, but only when you say yes.',
+        // TRUST (Nick's yes, Dec 12, 11:29 pm, Q15; his words as sent by Fable): legal-pages-unit L19
+        'If you send us a Page or Board because something is wrong, we keep that one copy to look into it and delete it after 30 days at most. Copies of our database can hold it a while longer, as described above.',
+      ],
+    },
+    {
+      // TRUST (Nick's yes, Dec 12, 11:29 pm: Q7, Q10, Q13, Q16, and Part B line 5; Fable, Dec 13, 2:45 am: the sentences as TRUST wrote them). Sentence 4 (the Settings switch) and 6 (the Settings list) ride with the tips that build them. legal-pages-unit L19 holds every word.
+      heading: 'What we count',
+      body: [
+        'We count totals from what your account already holds, such as how many writers wrote this week: never your words, and never a number about fewer than five writers.',
+        'Each day we keep how many times you asked the Tutor, and how many of those a daily limit stopped, as numbers only: never what you asked or what it answered.',
+        'Before you have an account, each time a visitor reaches a first step, such as writing a hundred words or picking a theme, we add one to a daily total. We keep nothing about the visitor: no account, no cookie, and no address with the count. (Like any website, our host can see the network address a request comes from.)',
+        'Each day we keep which themes you used and how many minutes you spent in each, as numbers only: never what you wrote.',
+        'Each time the owner opens the dashboard of totals, we record who, when and which screen. That record is only ever added to.',
       ],
     },
     {
@@ -50,7 +63,7 @@ export const PRIVACY: LegalDoc = {
         // TRUST piece D (Nick's yes, Dec 6; Fable, 2:52 am: "as you wrote it at 12:10 am"): legal-pages-unit L18 holds these two sentences to the code that keeps them
         'Words you write before you sign in stay on the device, in no account, until you choose to add them to one. If someone else signs in here, anything you had not yet sent waits on the device for you; it is never added to their account.',
         'A picture or file that cannot be sent yet waits there too, and goes when it can.',
-        `Wrizo sets one cookie, to keep you signed in. You stay signed in until you sign out, or until you have been away for ${F.cookieDays} days. We use no advertising or tracking cookies, no analytics except the Alpha record described below, and no tools from other companies on our screens.`,
+        `Wrizo sets one cookie, to keep you signed in. You stay signed in until you sign out, or until you have been away for ${F.cookieDays} days. We use no advertising or tracking cookies, no analytics except the totals and the Alpha record described below, and no tools from other companies on our screens.`,
       ],
     },
     {
@@ -59,6 +72,8 @@ export const PRIVACY: LegalDoc = {
       body: [
         'If you are one of the invited writers, Wrizo asks you once whether it may note which doors you open. Nothing is noted unless you say yes.',
         'A door is one of the buttons for making something new, or one of the places on the side rail. Each time you open one, we keep which door it was and the day. We never keep your words, a title, the name of anything you make, or anything about your device in this record.',
+        // TRUST (Nick's yes, Q11 and Q17, Dec 12, 11:29 pm): legal-pages-unit L19. The longer list is asked again once (the card); until it is built nothing more is noted.
+        'The Alpha record also notes which writing mode you open (Free Write, Draft, Revise, Edit, Publish or Boards) and eight more doors: Search, Export, Sources, Feedback, Workshop, Shelf, Ink Studio and Split Screen. Still only with your yes, and still deleted when you switch it off. If you said yes before, Wrizo asks you once more, because the list is longer.',
         'You can turn it on or off in Settings, with "Share which doors I open". Turning it off deletes what we have, at once. When the Alpha ends, all of it is deleted. It is part of "Download everything", and it is removed when your account is removed.',
       ],
     },
@@ -94,7 +109,7 @@ export const PRIVACY: LegalDoc = {
     },
     {
       heading: 'Who Wrizo is for',
-      body: [`Wrizo is for writers ${F.adultAge} and older, for now. If you are younger than ${F.adultAge}, please do not make an account.`],
+      body: [`Wrizo is for writers ${F.adultAge} and older, for now. If you are younger than ${F.adultAge}, please do not make an account.`, 'For now, Wrizo is for writers in the United States only.'],
     },
     {
       heading: 'If this changes',
