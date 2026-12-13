@@ -930,18 +930,9 @@ function SliverInstrumentRow({ lead, hasMilestones, target, typewriterAvailable 
       <div className="wz-sliver-instruments-head" ref={headRef}>
       {lead}
       {lead ? <InkTip root={headRef} /> : null}
-      {/* THE THREE DOTS DRAW ONLY WHERE THEY OPEN SOMETHING (Nick, Dec 13: "the phantom three-dot menu"; Fable's order of 3:01 am, step 2; POLISH, measured on all three themes). The panel holds the
-          Typewriter fields on Free Write (`typewriterAvailable`) and the Progress fields where the Session is not Settings' (`session`); on the reorg's Front menu in Draft, Revise and a Script neither
-          stands, so the dots opened a bordered box with nothing in it. No panel, no button. The block as it stood, verbatim (PARKED 2026-12-13); live successor below:
-      <div className="wz-sliver-instruments-row">
-        <button type="button" className="wz-sliver-instruments-btn"
-          aria-label={t('footSettings')} title={t('footSettings')}
-          aria-expanded={open}
-          onClick={() => setOpen(o => !o)}>
-          <MoreGlyph />
-        </button>
-      </div>
-      */}
+      {/* THE THREE DOTS DRAW ONLY WHERE THEY OPEN SOMETHING (Nick, Dec 13: "the phantom three-dot menu"; Fable's order of 3:01 am, step 2). The panel holds the Typewriter fields on Free Write
+          (`typewriterAvailable`) and the Progress fields where the Session is not Settings' (`session`); on the reorg's Front menu in Draft, Revise and a Script neither stands, so the dots opened a
+          bordered box with nothing in it. No panel, no button. (The button as it stood is the same element, drawn always; front-foot-dots-dec13.mjs is the check.) */}
       {holdsSomething && (
       <div className="wz-sliver-instruments-row">
         <button type="button" className="wz-sliver-instruments-btn"
