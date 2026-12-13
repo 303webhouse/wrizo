@@ -149,14 +149,20 @@ function notice(text) {
     never: /never keep your words, a title, the name of anything you make, or anything about your device in this record/.test(said),
     stop: said.includes('"Share which doors I open"') && /Turning it off deletes what we have, at once/.test(said),
     end: /When the Alpha ends, all of it is deleted/.test(said) && said.includes('"Download everything"') && /removed when your account is removed/.test(said),
-    exception: /no analytics except the Alpha record described below/.test(all) && !/no analytics, and/.test(all),
+    // PARKED (Dec 13: the notice gained the totals, so the exception names them), the old line verbatim:
+    //   exception: /no analytics except the Alpha record described below/.test(all) && !/no analytics, and/.test(all),
+    // SUCCESSOR:
+    exception: /no analytics except the totals and the Alpha record described below/.test(all) && !/no analytics, and/.test(all),
     // PARKED (Dec 4: the notice changed again when Nick ruled DeepSeek named), the old line verbatim:
     //   dated: T.PRIVACY.updated === 'Last changed: December 3, 2026',
     // SUCCESSOR:
     // PARKED (Dec 6: the notice gained the sentence about words written before signing in), the Dec 4 line verbatim:
     //   dated: T.PRIVACY.updated === 'Last changed: December 4, 2026',
     // SUCCESSOR:
-    dated: T.PRIVACY.updated === 'Last changed: December 6, 2026',
+    //   dated: T.PRIVACY.updated === 'Last changed: December 6, 2026',
+    // PARKED (Dec 13: the notice changed again), the Dec 6 line verbatim above.
+    // SUCCESSOR:
+    dated: T.PRIVACY.updated === 'Last changed: December 13, 2026',
   };
   return { pass: Object.values(w).every(Boolean), detail: J(w) };
 }
