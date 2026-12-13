@@ -77,7 +77,7 @@ if (!themeSrc) {
 
   let m1; try { m1 = on === themeSrc ? { pass: true } : inert(on); } catch { m1 = { pass: false }; }
   ok('MS1 (mutant) the switch on: S1 turns red (LANDED)', on !== themeSrc && m1.pass === false, J({ turnedRed: 'S1' }));
-  const anyStr = on.replace(/export function sessionThemeToStore\(([^)]*)\)([^{]*)\{/, (m0, a, b) => `export function sessionThemeToStore(${a})${b}{ if (typeof (${a.split(':')[0].trim()}) === 'string') return ${a.split(':')[0].trim()} as string;`);
+  const anyStr = on.replace(/function sessionThemeToStore\(([^)]*)\)([^{]*)\{/, (m0, a, b) => `function sessionThemeToStore(${a})${b}{ if (typeof (${a.split(':')[0].trim()}) === 'string') return ${a.split(':')[0].trim()} as string;`);
   let m2; try { m2 = anyStr === on ? { pass: true } : live(anyStr); } catch { m2 = { pass: false }; }
   ok('MS2 (mutant) a keeper that keeps any string: S2 turns red (LANDED)', anyStr !== on && m2.pass === false, J({ turnedRed: 'S2' }));
   const bypass = syncSrc.replace('sessionThemeToStore(s.theme)', 's.theme ?? null');
