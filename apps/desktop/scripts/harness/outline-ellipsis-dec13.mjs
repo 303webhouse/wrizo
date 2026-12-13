@@ -16,9 +16,11 @@ await withHarness(async (app) => {
   // the set-up is the frames' own (scripts/frames/type-audit-dec13.mjs boot): the same four pages in a Drawer's Project, the Draft stage set on a page that is already up, the room dark
   await app.emulateDpr(1, 1366, 768);
   await app.goto('/');
-  await ev("localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','4'); null");
+  await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','4'); localStorage.setItem('wrizo-theme-prefs', JSON.stringify({ voice: 'serif', page: 'light', fade: 'on' })); localStorage.setItem('wrizo-theme', 'plateau'); null");
+  await app.reload();   // the theme is worn from the first load, as the frames job does (ci-frames.mjs)
+  await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'Desk', timeout: 20000 });
   await app.waitFor("typeof window.wrizoCreateJournalPage === 'function' && !!window.wrizoTheme", { label: 'the seams', timeout: 30000 });
-  await ev(`(() => { window.wrizoTheme.set('machina'); const W = window;
+  await ev(`(() => { const W = window;
     const drawer = W.wrizoCreateDrawer('Fiction'); const mill = W.wrizoCreateProject('The Mill'); W.wrizoSetProjectDrawer(mill.id, drawer.id);
     W.wrizoCreateJournalPage({ id: 'ta-1', text: 'Chapter One\\nThe morning light came in low across the table, and she began to write.', createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'project', projectId: mill.id, orderIndex: 0 });
     W.wrizoCreateJournalPage({ id: 'ta-2', text: 'Chapter Two\\nThe rain had not stopped for three days.', createdAt: '2026-04-02T00:00:00.000Z', source: 'page', origin: 'project', projectId: mill.id, orderIndex: 1 });
