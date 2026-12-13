@@ -113,6 +113,14 @@ async function shot(app, ctx, id) {
   const { r, bad } = await common(app, ctx, id);
   SPECIFIC[id](r.text, bad);
   await floorGuard(app);
+  if (id === 's4') {
+    // the red "none" must really be red (the first frames showed it in body ink: a class that lost to a more specific rule)
+    const c = await app.evalJs(`(() => { const e = document.querySelector('.tally .v.none'); return e ? [getComputedStyle(e).color, getComputedStyle(document.documentElement).getPropertyValue('--red').trim()] : null; })()`);
+    if (!c) bad.push('S4 has no "none" row to read'); else {
+      const hex = (h) => { const m = /^#([0-9a-f]{6})$/i.exec(h); return m ? 'rgb(' + [1, 3, 5].map((i) => parseInt(m[1].slice(i - 1, i + 1), 16)).join(', ') + ')' : h; };
+      if (c[0] !== hex(c[1])) bad.push('S4 "none" is ' + c[0] + ', not the red ' + hex(c[1]));
+    }
+  }
   console.log(`dash ${id} ${ctx.tone} ${ctx.width}: tiles ${r.tiles}, icons ${r.ico}, page ${r.scrollW}x${r.scrollH}, guards ${g.files} files (negative control ${g.negativeControl})`);
   if (bad.length) throw new Error(bad.join('; '));
   console.log(`DASH-SKELETON ${id} ${ctx.tone}: verdict OK`);
