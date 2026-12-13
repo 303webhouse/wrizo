@@ -1,0 +1,24 @@
+/* THE TEXT TAB, PARKED ITEMS, BEHIND ?textv2=1 (POLISH, Dec 13; Fable's orders 3:01 am step 6 and 10:32 am (c)). Every rule here answers to a class that is drawn ONLY under the switch (reorg/textV2.ts), so with the switch off nothing here matches.
+   Sizes and gaps are the scale's (11/12/13; 4-8-12-16-24-32). */
+
+/* ONE LIT BOX: the style picker and B, I, U in a 1 px accent border on a slightly lighter ground (the Wrizors' Nov 30 rule for a menu's one first thing) */
+.reorg-v2-lit{ display:flex; align-items:center; gap:4px; padding:4px; border:1px solid var(--accent-rest); background:color-mix(in srgb, var(--text-hi) 5%, var(--desk-ground)); }
+.reorg-v2-style{ position:relative; flex:1 1 auto; min-width:0; }
+.reorg-v2-style-btn{ display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; height:28px; padding:0 8px; background:none; border:1px solid transparent; color:var(--text-hi); font-family:var(--font-ui); font-size:12px; cursor:pointer; }
+.reorg-v2-style-btn:hover, .reorg-v2-style-btn[aria-expanded='true']{ border-color:var(--ink-border); }
+.reorg-v2-style-menu{ position:absolute; z-index:3; top:calc(100% + 4px); left:0; min-width:100%; display:flex; flex-direction:column; padding:4px; background:var(--desk-ground); border:1px solid var(--ink-border); }
+.reorg-v2-style-item{ text-align:left; height:28px; padding:0 8px; background:none; border:1px solid transparent; color:var(--text-mid); font-family:var(--font-ui); font-size:12px; cursor:pointer; white-space:nowrap; }
+.reorg-v2-style-item:hover, .reorg-v2-style-item[data-on='true']{ color:var(--text-hi); border-color:var(--ink-border); }
+.reorg-v2-lit .mode-tbtn{ flex:0 0 auto; }
+
+/* alignment and the lists on one line */
+.reorg-v2-line{ display:flex; flex-wrap:nowrap; align-items:center; gap:0; }
+.reorg-v2-line .mode-tbtn{ min-width:26px; padding:0 4px; }
+.reorg-v2-gap{ flex:1 1 4px; min-width:4px; }
+
+/* THE FOOT IS PINNED: the menu's body scrolls inside its box and the foot (Find, Page Setup, the three dots) stays at the bottom edge; nothing lies over a control (the body shrinks, the foot does not move) */
+:root[data-theme] .wz-sliver-panel > .wz-drawer-slide:has(.reorg-v2-lit){ display:flex; flex-direction:column; height:100%; min-height:0; }
+:root[data-theme] .wz-sliver-panel > .wz-drawer-slide:has(.reorg-v2-lit) > .wz-drawer-body{ flex:1 1 0; min-height:0; overflow-y:auto; overflow-x:hidden; }
+:root[data-theme] .wz-sliver-panel > .wz-drawer-slide:has(.reorg-v2-lit) > .wz-sliver-instruments{ flex:none; margin-top:0; position:relative; }
+:root[data-theme] .wz-sliver-instruments-head:has(> .wz-v2-setup) > .wz-v2-setup{ flex:0 0 auto; width:auto; min-width:34px; height:26px; margin:0; padding:0 9px; display:inline-flex; align-items:center; justify-content:center; }
+.wz-v2-setup-pop{ position:absolute; z-index:3; left:12px; right:12px; bottom:calc(100% + 4px); max-height:60vh; overflow:auto; padding:8px 12px; background:var(--desk-ground); border:1px solid var(--ink-border); }
