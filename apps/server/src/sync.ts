@@ -6,6 +6,7 @@ import { logError } from './logSafe';
 import { getServerBuild } from './build';
 import { wordCount } from './wordCount';
 import { purgeRailDrawer } from './railRoutes';
+import { sessionThemeToStore } from './sessionTheme';
 
 // Record-level last-write-wins sync. All queries are scoped to the session
 // user_id; a pushed record only overwrites a stored row when its updated_at is
@@ -332,19 +333,20 @@ async function upsertSessions(userId: string, records: any[]): Promise<string[]>
       await pool.query(
         `insert into sessions_log
            (id, user_id, project_id, started_at, first_keystroke_at, ended_at,
-            words, duration_sec, surface, desk_opened_at, updated_at)
-         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
+            words, duration_sec, surface, desk_opened_at, theme, updated_at)
+         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
          on conflict (id) do update set
            project_id = excluded.project_id, started_at = excluded.started_at,
            first_keystroke_at = excluded.first_keystroke_at, ended_at = excluded.ended_at,
            words = excluded.words, duration_sec = excluded.duration_sec,
            surface = excluded.surface, desk_opened_at = excluded.desk_opened_at,
+           theme = excluded.theme,
            updated_at = excluded.updated_at,
            synced_at = now()
          where sessions_log.user_id = excluded.user_id
            and excluded.updated_at > sessions_log.updated_at`,
         [s.id, userId, s.projectId ?? null, s.startedAt ?? null, s.firstKeystrokeAt ?? null,
-         s.endedAt ?? null, s.words ?? 0, s.durationSec ?? 0, s.surface ?? null, s.deskOpenedAt ?? null, s.updatedAt],
+         s.endedAt ?? null, s.words ?? 0, s.durationSec ?? 0, s.surface ?? null, s.deskOpenedAt ?? null, sessionThemeToStore(s.theme), s.updatedAt],
       );
     } catch (err) {
       logError('sync', err, { kind: 'session', id: s.id });

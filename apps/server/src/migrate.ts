@@ -119,6 +119,8 @@ async function applyMigrations(): Promise<void> {
   // app UI reads these; Railway psql is the dashboard.
   await pool.query(`alter table sessions_log add column if not exists surface text`);
   await pool.query(`alter table sessions_log add column if not exists desk_opened_at text`);
+  // Q16 (Dec 13): the theme a sitting ended on, one of five fixed words. INERT: nothing writes it until sessionTheme.ts's switch is on (scripts/harness/session-theme.mjs).
+  await pool.query(`alter table sessions_log add column if not exists theme text`);
 
   // J1 — loose-Journal notebook order. One boot-idempotent column; null on every
   // existing page (sort falls back to createdAt — no backfill).
