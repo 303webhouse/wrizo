@@ -435,7 +435,7 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
           // FIND (stage menus T3, Nick's word; Fable, Nov 21: "opens YOUR Find & Replace in this Doc (no second finder)"): in BUILD and EDIT only, on the Text tab; the one search, on this Page
           lead={reorgFront && frontTab === 'text' && front?.entry && (content.kind === 'draft' || content.kind === 'revise')
             ? <button type="button" className="wz-sliver-item wz-sliver-item-btn wz-front-find" data-front-find="" data-tip={t('reorgFrontFind')} aria-label={t('reorgFrontFind')} onClick={() => { openSearch('bar'); setSearchReach('doc'); }}><FindIcon /></button> : null}
-          setup={reorgFront && frontTab === 'text' && front?.entry && !frontKindHead(theme) && (content.kind === 'draft' || content.kind === 'revise') && textV2On() ? <V2PageSetup entryId={front.entry.id} fallback={front.entry} label={t('reorgDocPageSetup')} /> : null}
+          setup={reorgFront && frontTab === 'text' && front?.entry && !frontKindHead(sliverTheme) && (content.kind === 'draft' || content.kind === 'revise') && textV2On() ? <V2PageSetup entryId={front.entry.id} fallback={front.entry} label={t('reorgDocPageSetup')} /> : null}
           hasMilestones={hasMilestones}
           pageId={content.kind === 'draft' ? content.pageId : undefined}
           pageEmpty={content.kind === 'draft' ? content.pageEmpty : undefined}
