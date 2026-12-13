@@ -35,7 +35,7 @@ await withHarness(async (app) => {
   await app.waitFor("!!document.querySelector('.wz-tutor-grip')", { label: 'the Back menu', timeout: 20000 }).catch(() => {});
   await sleep(1500);
   await click(app, '.wz-tutor-grip'); await sleep(1000);
-  const pressed = await click(app, '#wz-tutor-tab-board'); await sleep(900);
+  const pressed = await ev("(() => { const b = document.querySelector('#wz-tutor-tab-board'); if (!b) return false; b.click(); return true; })()"); await sleep(900);   // the tab is pressed the way the frames press it (el.click()); a pointer press at the tab's centre lands on the rotated tab strip's other tab
   const read = await ev(`(() => { const p = document.querySelector('.wz-tutor-panel'); if (!p) return { panel: false }; const r = p.getBoundingClientRect();
     return { panel: true, w: Math.round(r.width), h: Math.round(r.height), text: (p.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 120), add: !!p.querySelector('[data-graft-add]'), none: !!p.querySelector('[data-graft-none]') }; })()`);
   ok('B0 Arbor, Journal board: the Back menu opens and the BOARD tab is pressed', pressed && read.panel, { pressed, read });
