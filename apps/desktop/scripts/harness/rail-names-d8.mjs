@@ -66,13 +66,19 @@ await withHarness(async (app) => {
     // each theme starts untouched: the last theme's R6 turned the names back on
     // Arbor's diamonds: the names step aside while a pop-out is open, so hers are read with it shut and the switch with it open
     let on = null;
-    if (theme === 'plateau') { await open(app, theme, null); await move(app, 700, 400); await sleep(400); on = await app.evalJs(NAMES); await click(app, door('settings')); await sleep(900); }
-    else { await open(app, theme, 'settings'); on = await app.evalJs(NAMES); }
+    // Dec 13 (Nick, 2:58 am; Fable, 2:59 am): an untouched rail now shows icons alone (rail-hover-dec13.mjs reads that), so this file, which is about the names she has CHOSEN to have drawn, gives her the choice
+    // first, by the app's own preference seam (what the switch saves), then reads what the old R1 read.
+    const chooseOn = async () => { await app.evalJs("window.wrizoPrefs.set('railNames', { on: true }); null"); await sleep(700); };
+    if (theme === 'plateau') { await open(app, theme, null); await chooseOn(); await move(app, 700, 400); await sleep(400); on = await app.evalJs(NAMES); await click(app, door('settings')); await sleep(900); }
+    else { await open(app, theme, 'settings'); await chooseOn(); on = await app.evalJs(NAMES); }
     const sw = await app.evalJs(SWITCH);
     // PARKED (Nick approved the diamond rail, Nov 30; Fable, Dec 3, 9:25 pm; Nick's yes to the parking, Dec 3). The check, verbatim (Arbor now reads `on` with the pop-out shut):
     //  ok(`R1 [${name}]: untouched, every rail name is drawn and Settings has the Rail names switch, on`,
     //  !!on && on.items.length >= 8 && on.items.every((i) => i.word && i.drawn) && !!sw && sw.role === 'switch' && sw.on === 'true' && sw.word === 'Rail names', { on, sw });
-    ok(`R1 [successor] [${name}]: untouched, every rail name is drawn and Settings has the Rail names switch, on`,
+    // PARKED (Dec 13: untouched is icons alone now). The check, verbatim:
+    //  ok(`R1 [successor] [${name}]: untouched, every rail name is drawn and Settings has the Rail names switch, on`,
+    //  !!on && on.items.length >= 8 && on.items.every((i) => i.word && i.drawn) && !!sw && sw.role === 'switch' && sw.on === 'true' && sw.word === 'Rail names', { on, sw });
+    ok(`R1 [successor 2] [${name}]: with the names chosen on, every rail name is drawn and Settings has the Rail names switch, on`,
       !!on && on.items.length >= 8 && on.items.every((i) => i.word && i.drawn) && !!sw && sw.role === 'switch' && sw.on === 'true' && sw.word === 'Rail names', { on, sw });
 
     const page0 = await app.evalJs(PAGE);
