@@ -105,11 +105,9 @@ export function SectionsPopout({ view, currentId, navigate, boardId, journalLabe
 
   const open = (e: JournalEntry) => { flushNow(); navigate(routeForEntry(e)); };
 
-  // Dec 13 (Nick, 2:58 am; Fable, 4:02 am): a Page made from here opens in Draft (`openText`), like the rail's Blank card; Free Write is hers to choose. A page made in the Journal's own place is the Journal's page and stays as it was
-  const inDraft = !isJournal;
   const newPage = () => {
     const setId = targetSetId(place);
-    navigate(unbornHref(setId ? { binderId: setId, openText: inDraft } : { origin: isJournal ? 'journal' : 'loose', openText: inDraft }));
+    navigate(unbornHref(setId ? { binderId: setId } : { origin: isJournal ? 'journal' : 'loose' }));
   };
   const newBoard = () => {
     if (kinds) { askNewBoard({ where: () => { const setId = targetSetId(place); return setId ? { binderId: setId } : { origin: isJournal ? 'journal' : 'loose' }; } }); return; }
@@ -135,7 +133,7 @@ export function SectionsPopout({ view, currentId, navigate, boardId, journalLabe
     const setId = targetSetId(place);
     const base = setId ? { binderId: setId } : { origin: isJournal ? 'journal' as const : 'loose' as const };
     if (key === 'screenplay') navigate(unbornHref({ ...base, structure: 'screenplay' }));
-    else navigate(unbornHref({ ...base, openText: inDraft, template: key === 'blank' ? null : key }));
+    else navigate(unbornHref({ ...base, template: key === 'blank' ? null : key }));
   };
 
   const takeOut = (e: JournalEntry) => {
