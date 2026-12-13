@@ -8,7 +8,7 @@
 //      -f screens_file=apps/desktop/scripts/frames/menus-dec13.mjs -f screens=mn-front-p1,mn-front-p2,mn-front-p3,mn-back-p1,mn-back-p2,mn-back-p3,mn-front-b1,mn-back-b1,mn-back-b2,mn-back-b3
 //   Nomad (the workflow's theme input does not take it): the same names with "mn-n-" for "mn-" (the screen wears Nomad itself).
 // p = on a Page (the Front menu's tabs and the Back menu's tabs, numbered left to right), b = on a Board (the Journal).
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { boot, click, sleep, tabsOf } from './type-audit-dec13.mjs';
 
@@ -137,4 +137,23 @@ for (const mode of ['drafting', 'journal', 'revise']) {
   names[`mn-n-foot-${mode}`] = (app, ctx) => foot(app, ctx, 'nomad', mode);
 }
 // the screen names as the order file's command line writes them: front-p1..p3, back-p1..p3, front-b1, back-b1..b3
+
+// THE OUTLINE'S OVERSHOOT (the Dec 2 C5 note: "the outline overshooting right"): the Back menu's Plan tab with a real plan in it (the Story Circle, every beat), read at the width of the open panel:
+// anything inside the panel whose right edge passes the panel's own, and anything that scrolls sideways. JSON and a frame per width.
+async function outline(app, ctx, themeOverride) {
+  const theme = themeOverride || ctx.theme || 'plateau'; const w = ctx.width || 1366;
+  const circle = JSON.parse(readFileSync(new URL('../../../../packages/modules-writing/data/frameworks/story_circle.json', import.meta.url)));
+  await boot(app, theme, '/page/ta-1', '', w);
+  const id = await app.evalJs(`(() => { const ps = JSON.parse(localStorage.getItem('writer-studio-projects') || '[]'); const p = ps.find((x) => x.title === 'The Mill' || x.name === 'The Mill') || ps[0]; return p ? p.id : null; })()`);
+  await app.evalJs(`(() => { const W = window; if (!${q(id)} || !W.wrizoCreateStoryPlan) return false; W.wrizoCreateStoryPlan(${q(id)}, 'story_circle', ${JSON.stringify(circle.beats.map((b) => b.id))}); W.wrizoFlushNow(); return true; })()`);
+  await app.reload(); await sleep(1800);
+  await click(app, '.wz-tutor-grip', 1100); await click(app, '#wz-tutor-tab-plan', 900);
+  const j = await app.evalJs(`(() => { const p = document.querySelector('.wz-tutor-panel'); if (!p) return { panel: false }; const r = p.getBoundingClientRect(); const over = [];
+    for (const el of p.querySelectorAll('*')) { const b = el.getBoundingClientRect(); if (b.width < 2 || b.height < 2) continue; if (b.right > r.right + 1) over.push({ cls: (el.getAttribute('class') || el.tagName).slice(0, 50), by: Math.round(b.right - r.right) }); }
+    return { panel: true, rect: { x: Math.round(r.left), w: Math.round(r.width), right: Math.round(r.right) }, scrollX: p.scrollWidth - p.clientWidth, over: over.slice(0, 12), n: over.length, text: (p.textContent || '').trim().slice(0, 90) }; })()`);
+  mkdirSync(OUT, { recursive: true });
+  writeFileSync(path.join(OUT, `mn-outline-${theme}-${w}.json`), JSON.stringify({ theme, width: w, ...j }));
+  console.log(`MN-OUTLINE ${theme} ${w} ${JSON.stringify(j)}`);
+}
+names['mn-outline'] = (app, ctx) => outline(app, ctx, null);
 export default names;
