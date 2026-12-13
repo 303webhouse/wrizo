@@ -479,7 +479,7 @@ function TextV2Format({ format, t }: { format: V2Format; t: (term: DeskTermId) =
           </div>
         )}
       </div>
-      <button type="button" className="mode-tbtn" data-on={format.boldOn ? 'true' : 'false'} aria-pressed={!!format.boldOn} title={t('stylingBold')} onClick={f('bold')}><b>B</b></button>
+      <button type="button" className="mode-tbtn" data-on={format.boldOn ? 'true' : 'false'} aria-pressed={!!format.boldOn} title={t('stylingBold')} onClick={f('italic')}><b>B</b></button>
       <button type="button" className="mode-tbtn" data-on={format.italicOn ? 'true' : 'false'} aria-pressed={!!format.italicOn} title={t('stylingItalic')} onClick={f('italic')}><i>I</i></button>
       <button type="button" className="mode-tbtn" data-on={format.underlineOn ? 'true' : 'false'} aria-pressed={!!format.underlineOn} title={t('stylingUnderline')} onClick={f('underline')}><u>U</u></button>
     </div>
