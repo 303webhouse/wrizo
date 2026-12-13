@@ -150,7 +150,7 @@ async function outline(app, ctx, themeOverride) {
   await sleep(600);
   const j = await app.evalJs(`(() => { const p = document.querySelector('.wz-tutor-panel'); if (!p) return { panel: false }; const r = p.getBoundingClientRect(); const over = [];
     for (const el of p.querySelectorAll('*')) { const b = el.getBoundingClientRect(); if (b.width < 2 || b.height < 2) continue; if (b.right > r.right + 1) over.push({ cls: (el.getAttribute('class') || el.tagName).slice(0, 50), by: Math.round(b.right - r.right) }); }
-    return { panel: true, rect: { x: Math.round(r.left), w: Math.round(r.width), right: Math.round(r.right) }, scrollX: p.scrollWidth - p.clientWidth, over: over.slice(0, 12), n: over.length, text: (p.textContent || '').trim().slice(0, 90) }; })()`);
+    return { panel: true, probe: [...p.querySelectorAll("span[data-plan-name]")].slice(0,4).map((e) => { const c = getComputedStyle(e); const r = e.getBoundingClientRect(); const pr = e.parentElement.getBoundingClientRect(); return { w: Math.round(r.width), sw: e.scrollWidth, cw: e.clientWidth, parentW: Math.round(pr.width), disp: c.display, ov: c.overflow, to: c.textOverflow, ws: c.whiteSpace, minw: c.minWidth, cls: e.className, pcls: e.parentElement.className, par_ov: getComputedStyle(e.parentElement).overflow }; }), rect: { x: Math.round(r.left), w: Math.round(r.width), right: Math.round(r.right) }, scrollX: p.scrollWidth - p.clientWidth, over: over.slice(0, 12), n: over.length, text: (p.textContent || '').trim().slice(0, 90) }; })()`);
   mkdirSync(OUT, { recursive: true });
   writeFileSync(path.join(OUT, `mn-outline-${theme}-${w}.json`), JSON.stringify({ theme, width: w, ...j }));
   console.log(`MN-OUTLINE ${theme} ${w} ${JSON.stringify(j)}`);
