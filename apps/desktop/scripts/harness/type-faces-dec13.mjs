@@ -23,7 +23,7 @@ const FIRST = (js) => `(() => { const f = (${js}); return f == null ? null : Str
 const UI_FACE = FIRST(`getComputedStyle(document.documentElement).getPropertyValue('--font-ui')`);
 const NOTICE_RULE = (theme) => `(() => { const out = [];
   for (const sheet of document.styleSheets) { let rules; try { rules = sheet.cssRules; } catch { continue; }
-    for (const r of rules || []) { if (r.selectorText && r.selectorText.includes('.wz-mode-notice') && !r.selectorText.includes('button') && r.selectorText.includes("data-theme='${theme}'") && r.style && r.style.fontFamily) out.push(r.style.fontFamily.trim()); } }
+    for (const r of rules || []) { if (r.selectorText && r.selectorText.includes('.wz-mode-notice') && !r.selectorText.includes('button') && r.selectorText.replace(/"/g, "'").includes("data-theme='${theme}'") && r.style && r.style.fontFamily) out.push(r.style.fontFamily.trim()); } }
   return out.length ? out[out.length - 1] : null; })()`;
 const FS_FACES = `(() => { const b = [...document.querySelectorAll('button')].find((e) => /^(enter |exit )?full screen$/i.test((e.textContent || '').trim()) && e.getClientRects().length); if (!b) return null;
   const first = (f) => String(f).split(',')[0].replace(/["']/g, '').trim().toLowerCase(); return { button: first(getComputedStyle(b).fontFamily), panel: first(getComputedStyle(b.parentElement).fontFamily) }; })()`;
