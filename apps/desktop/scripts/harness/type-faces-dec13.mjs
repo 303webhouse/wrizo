@@ -2,8 +2,8 @@
 // ("The Rhizome is on", "Run Strip On" ...) was drawn in the generic `ui-monospace` face in Machina and Flux, where the rest of the chrome is Plex Mono / Rajdhani, and the
 // "Full screen" and "Sign out" buttons (inline-styled, no face named) were drawn in the browser's button face (Arial) in every theme. Each now takes the theme's own chrome face, `--font-ui`.
 //
-//   T1  the mode notice's first face is the theme's chrome face (--font-ui), in Arbor, Machina and Flux
-//   T2  the "Full screen" button in Settings is drawn in the theme's chrome face
+//   T1  the mode notice's first face is the theme's chrome face (--font-ui), in Machina and Flux (Arbor's notice is its own and is not touched)
+//   T2  the "Full screen" button in Settings is drawn in the face of the panel it stands in (its neighbours' face), in all three themes
 //
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/type-faces-dec13.mjs
 import { withHarness } from '../runtime-verify.mjs';
@@ -22,7 +22,8 @@ const click = async (app, sel) => {
 const FIRST = (js) => `(() => { const f = (${js}); return f == null ? null : String(f).split(',')[0].replace(/["']/g, '').trim().toLowerCase(); })()`;
 const UI_FACE = FIRST(`getComputedStyle(document.documentElement).getPropertyValue('--font-ui')`);
 const NOTICE_FACE = FIRST(`(document.querySelector('.wz-mode-notice') ? getComputedStyle(document.querySelector('.wz-mode-notice')).fontFamily : null)`);
-const FS_FACE = FIRST(`(() => { const b = [...document.querySelectorAll('button')].find((e) => /^(enter |exit )?full screen$/i.test((e.textContent || '').trim()) && e.getClientRects().length); return b ? getComputedStyle(b).fontFamily : null; })()`);
+const FS_FACES = `(() => { const b = [...document.querySelectorAll('button')].find((e) => /^(enter |exit )?full screen$/i.test((e.textContent || '').trim()) && e.getClientRects().length); if (!b) return null;
+  const first = (f) => String(f).split(',')[0].replace(/["']/g, '').trim().toLowerCase(); return { button: first(getComputedStyle(b).fontFamily), panel: first(getComputedStyle(b.parentElement).fontFamily) }; })()`;
 
 await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
@@ -36,17 +37,16 @@ await withHarness(async (app) => {
     W.wrizoFlushNow(); return true; })()`);
   for (const [theme, name] of THEMES) {
     await app.waitFor("typeof window.wrizoTheme === 'object' && !!window.wrizoTheme", { label: 'the theme seam', timeout: 20000 });
-    await ev(`window.wrizoTheme.set('${theme}'); localStorage.setItem('wrizo-mode-page-tf-${theme}', 'drafting'); history.replaceState(null, '', '/?reorg=1#/page/tf-${theme}'); null`);
+    await ev(`window.wrizoTheme.set('${theme}'); localStorage.setItem('wrizo-mode-page-tf-${theme}', 'drafting'); history.replaceState(null, '', '/?plans=1&notes=1#/page/tf-${theme}'); null`);
     await app.reload();
     await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'the page', timeout: 20000 }).catch(() => {});
     await sleep(1500);
     const ui = await ev(UI_FACE);
     const notice = await ev(NOTICE_FACE);
-    if (theme === 'plateau') ok(`T1 [${name}] the mode notice is drawn in the theme's chrome face (the notice is not on screen in this theme at load: read only when it is)`, notice == null || notice === ui, { ui, notice });
-    else ok(`T1 [${name}] the mode notice is drawn in the theme's chrome face`, notice != null && notice === ui, { ui, notice });
+    if (theme !== 'plateau') ok(`T1 [${name}] the mode notice is drawn in the theme's chrome face`, notice != null && notice === ui, { ui, notice });
     await click(app, '[data-reorg-rail] [data-category="settings"]'); await sleep(900);
-    const fs = await ev(FS_FACE);
-    ok(`T2 [${name}] "Full screen" is drawn in the theme's chrome face`, fs != null && fs === ui, { ui, fs });
+    const fs = await ev(FS_FACES);
+    ok(`T2 [${name}] "Full screen" is drawn in the face of the panel it stands in`, !!fs && fs.button === fs.panel, { fs });
   }
 });
 

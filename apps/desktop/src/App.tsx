@@ -229,7 +229,7 @@ function GlobalHeader({ onLogout, authed }: { onLogout: () => void; authed: bool
               type="button"
               onClick={onLogout}
               disabled={signingOut}
-              style={{ fontFamily: 'var(--font-ui)', fontSize: '0.75rem', color: 'var(--color-text-muted)', background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline' }}
+              style={{ fontFamily: 'inherit', fontSize: '0.75rem', color: 'var(--color-text-muted)', background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline' }}
             >
               {signingOut ? 'Signing out\u2026' : 'Sign out'}
             </button>
