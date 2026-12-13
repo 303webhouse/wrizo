@@ -18,7 +18,7 @@ await withHarness(async (app) => {
   await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','4'); null");
   await app.reload();
   await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'Desk', timeout: 20000 });
-  await ev(`(() => { const W = window; const p = W.wrizoCreateProject('The Mill');
+  await ev(`(() => { const W = window; const drawer = W.wrizoCreateDrawer('Fiction'); const p = W.wrizoCreateProject('The Mill'); W.wrizoSetProjectDrawer(p.id, drawer.id);
     W.wrizoCreateJournalPage({ id: 'oe-1', text: 'The rain had not stopped for three days.', createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'project', projectId: p.id, orderIndex: 0 });
     localStorage.setItem('wrizo-mode-page-oe-1', 'drafting');
     W.wrizoFlushNow(); return true; })()`);
@@ -31,7 +31,7 @@ await withHarness(async (app) => {
   await ev("document.querySelector('#wz-tutor-tab-plan')?.click(); null"); await sleep(900);
   await ev("document.querySelector('[data-plan-add]')?.focus(); null");
   await app.type(LONG); await app.key('Enter'); await sleep(900);
-  const r = await ev(`(() => { const i = document.querySelector('input[data-plan-name]'); if (!i) return { found: false }; const c = getComputedStyle(i); return { found: true, value: i.value, sw: i.scrollWidth, cw: i.clientWidth, to: c.textOverflow, ov: c.overflow }; })()`);
+  const r = await ev(`(() => { const i = document.querySelector('input[data-plan-name]'); if (!i) { const a = document.querySelector('[data-plan-add]'); const pnl = document.querySelector('.wz-tutor-panel'); return { found: false, add: a ? { disabled: a.disabled, value: a.value } : null, names: [...document.querySelectorAll('[data-plan-name]')].map((e) => e.tagName), panel: pnl ? (pnl.textContent || '').slice(0, 160) : null, hash: location.hash, tabs: [...document.querySelectorAll('[id^=wz-tutor-tab-]')].map((e) => e.id) }; } const c = getComputedStyle(i); return { found: true, value: i.value, sw: i.scrollWidth, cw: i.clientWidth, to: c.textOverflow, ov: c.overflow }; })()`);
   ok('E1 a long step is kept whole in its row\'s field', r.found && r.value === LONG, r);
   ok('E2 the field is clipped and ends in an ellipsis', r.found && r.sw > r.cw && r.to === 'ellipsis', r);
 });
