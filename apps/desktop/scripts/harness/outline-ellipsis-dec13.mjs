@@ -27,6 +27,10 @@ await withHarness(async (app) => {
   await app.reload();
   await app.waitFor("!!document.querySelector('.wz-tutor-grip')", { label: 'the Back menu', timeout: 20000 }).catch(() => {});
   await sleep(1500);
+  await ev("localStorage.setItem('wrizo-mode-page-oe-1', 'drafting'); null");   // the stage is set after the page is up and the page reloaded, as the frames do
+  await app.reload();
+  await app.waitFor("!!document.querySelector('.wz-tutor-grip')", { label: 'the Back menu again', timeout: 20000 }).catch(() => {});
+  await sleep(1800);
   await ev("document.querySelector('.wz-tutor-grip')?.click(); null"); await sleep(1100);
   await ev("document.querySelector('#wz-tutor-tab-plan')?.click(); null"); await sleep(900);
   await ev("document.querySelector('[data-plan-add]')?.focus(); null");
