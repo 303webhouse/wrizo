@@ -26,9 +26,7 @@ const FORBIDDEN = [
 // the matcher, shown RED on a doctored sample first (the negative control), then trusted on the real folder
 const scan = (text) => FORBIDDEN.filter(([, re]) => re.test(text)).map(([n]) => n);
 function sourceGuards() {
-  const doctored = 'fetch("x"); // hello a@b.co http://x
-import y from "z"
-<form action="x">';
+  const doctored = ['fetch("x"); // hello a@b.co http://x', 'import y from "z"', '<form action="x">'].join('\n');
   const red = scan(doctored);
   if (red.length < 5) throw new Error('negative control: the scanner did not go red on a doctored sample (' + red.join(',') + ')');
   const bad = [];
