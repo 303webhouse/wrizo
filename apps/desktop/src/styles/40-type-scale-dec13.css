@@ -43,3 +43,31 @@
 :root:root:root[data-theme='flux'] .wz-tutor-h{ font-size:var(--type-label); }   /* was 10px / 400; 11 texts */
 :root:root:root[data-theme='flux'] .wz-graft-place{ font-size:var(--type-label); }   /* was 10.5px / 400; 10 texts */
 :root:root:root[data-theme='flux'] .wz-cascade-panel-title{ font-size:var(--type-label); }   /* was 10px / 400; 10 texts */
+
+/* SECOND LAYER (the classes standing off the scale in 3 to 7 texts, same method; the Format bar's B I U letters (.mode-tbtn, 14 px) are tool glyphs and stay) */
+/* Arbor */
+:root:root:root[data-theme='plateau'] .wz-pagecount{ font-size:var(--type-ui); }   /* was 16px / 400; 26 texts */
+:root:root:root[data-theme='plateau'] .wz-help-pop{ font-size:var(--type-ui); }   /* was 12.5px / 400; 6 texts */
+:root:root:root[data-theme='plateau'] .wz-graft-gh{ font-size:var(--type-label); }   /* was 10px / 400; 6 texts */
+:root:root:root[data-theme='plateau'] .reorg-parts-name{ font-size:var(--type-read); font-weight:var(--type-w-body); }   /* was 13px / 500; 4 texts */
+:root:root:root[data-theme='plateau'] .reorg-parts-words{ font-size:var(--type-label); }   /* was 10px / 400; 4 texts */
+/* Machina */
+:root:root:root[data-theme='machina'] .wz-help-pop{ font-size:var(--type-ui); }   /* was 12.5px / 400; 5 texts */
+:root:root:root[data-theme='machina'] .wz-graft-gh{ font-size:var(--type-label); }   /* was 10px / 400; 5 texts */
+:root:root:root[data-theme='machina'] .reorg-parts-words{ font-size:var(--type-label); }   /* was 10px / 400; 4 texts */
+/* Flux */
+:root:root:root[data-theme='flux'] .wz-pagecount{ font-size:var(--type-label); }   /* was 10px / 600; 26 texts */
+:root:root:root[data-theme='flux'] .wz-sliver-h{ font-size:var(--type-label); }   /* was 10px / 400; 7 texts */
+:root:root:root[data-theme='flux'] .wz-help-pop{ font-size:var(--type-ui); }   /* was 12.5px / 400; 6 texts */
+:root:root:root[data-theme='flux'] .guide-ans-code{ font-size:var(--type-label); }   /* was 9px / 400; 6 texts */
+:root:root:root[data-theme='flux'] .wz-door-tag{ font-size:var(--type-label); }   /* was 9px / 600; 6 texts */
+:root:root:root[data-theme='flux'] .wz-door-channel{ font-size:var(--type-label); }   /* was 9px / 400; 6 texts */
+:root:root:root[data-theme='flux'] .wz-door-hint{ font-size:var(--type-label); }   /* was 10px / 400; 6 texts */
+:root:root:root[data-theme='flux'] .crumb-here.crumb-rename-btn{ font-size:var(--type-label); }   /* was 11.5px / 400; 5 texts */
+:root:root:root[data-theme='flux'] .board-door{ font-size:var(--type-label); }   /* was 10.4px / 400; 5 texts */
+:root:root:root[data-theme='flux'] .flux3-tele-lvl{ font-size:var(--type-label); }   /* was 10.5px / 600; 5 texts */
+:root:root:root[data-theme='flux'] .flux-readout.flux-readout-hint{ font-size:var(--type-label); }   /* was 10.5px / 400; 5 texts */
+:root:root:root[data-theme='flux'] .wz-graft-gh{ font-size:var(--type-label); }   /* was 10px / 400; 5 texts */
+:root:root:root[data-theme='flux'] .wz-sliver-h.reorg-text-fold-word{ font-size:var(--type-label); }   /* was 10px / 600; 5 texts */
+:root:root:root[data-theme='flux'] .reorg-parts-num{ font-size:var(--type-label); }   /* was 10.5px / 400; 4 texts */
+:root:root:root[data-theme='flux'] .reorg-parts-words{ font-size:var(--type-label); }   /* was 10px / 400; 4 texts */
