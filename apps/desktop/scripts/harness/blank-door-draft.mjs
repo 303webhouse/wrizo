@@ -4,7 +4,8 @@
 // sent no hint to the contrary, where the Guide's "Write this" had sent `in=text` since #146. The Blank card now sends it; the hint also now beats the Journal rule (it used to lose to it).
 // Every page here is reached through a real door on the redesign (?reorg=1) at 1366 x 768: the DOCS tab's Blank card, in Arbor, Machina and Flux.
 //
-//   B1  [Arbor, Machina, Flux] the rail's Blank card, pressed from a Project's page, opens a new page in Draft
+//   B1  [Arbor, Machina, Flux] the rail's Blank card, pressed from a loose page (no Project), opens a new page in Draft (it opened in Free Write)
+//   B1p [Arbor, Machina, Flux] the same, pressed from a Project's page, opens in Draft (control: it already did)
 //   B2  [Arbor, Machina, Flux] the same, pressed from a Journal page (the Journal rule of Nov 30 used to win here)
 //   B3  [Arbor] once it has words, a reload keeps it in Draft (the device remembers the stage it was born in)
 //   B4  [Arbor] Free Write by its own tab is untouched: from the new page she chooses it and it is Free Write
@@ -62,6 +63,7 @@ await withHarness(async (app) => {
     const p = W.wrizoCreateProject('Budget'); W.wrizoSetProjectDrawer(p.id, d.id);
     const page = (id, text, extra) => W.wrizoCreateJournalPage({ id, text, createdAt: '2026-04-01T00:00:00.000Z', source: 'page', ...extra });
     page('bd-proj', 'A project page about quince.', { origin: 'project', projectId: p.id, orderIndex: 0 });
+    page('bd-loose', 'A loose page about figs.', { origin: 'loose' });
     page('bd-jour', 'A journal page about marmalade.', { origin: 'journal' });
     W.wrizoFlushNow();
     return true;
@@ -73,8 +75,10 @@ await withHarness(async (app) => {
     await app.reload();
     await app.waitFor("!!document.querySelector('.reorg-top')", { label: `the starting page (${theme})`, timeout: 20000 }).catch(() => {});
     await sleep(1200);
-    const b1 = await blankFrom(app, 'bd-proj');
-    ok(`B1 [${theme}] the rail's Blank card, pressed from a Project's page, opens a new page in Draft`, b1.pressed === true && b1.hash.includes('/page/new') && same(b1.stage, ['draft']), b1);
+    const b1 = await blankFrom(app, 'bd-loose');
+    ok(`B1 [${theme}] the rail's Blank card, pressed from a loose page, opens a new page in Draft`, b1.pressed === true && b1.hash.includes('/page/new') && same(b1.stage, ['draft']), b1);
+    const b1p = await blankFrom(app, 'bd-proj');
+    ok(`B1p [${theme}] the same, pressed from a Project's page, opens in Draft (control)`, b1p.pressed === true && b1p.hash.includes('/page/new') && same(b1p.stage, ['draft']), b1p);
     const b2 = await blankFrom(app, 'bd-jour');
     ok(`B2 [${theme}] the same, pressed from a Journal page, opens in Draft`, b2.pressed === true && b2.hash.includes('/page/new') && same(b2.stage, ['draft']), b2);
 
@@ -94,7 +98,7 @@ await withHarness(async (app) => {
     ok('B3 [plateau] once it has words, a reload keeps it in Draft', !kept.hash.includes('/page/new') && kept.hash.includes('/page/') && same(kept.stage, ['draft']), kept);
 
     // B4: Free Write by its own tab
-    const b4a = await blankFrom(app, 'bd-proj');
+    const b4a = await blankFrom(app, 'bd-loose');
     await app.evalJs(click('.reorg-top [data-mode-key="freewrite"]'));
     await sleep(1000);
     const b4 = { was: b4a.stage, now: await app.evalJs(STAGE) };
@@ -121,7 +125,7 @@ await withHarness(async (app) => {
   }
 
   const after = await app.evalJs(TEXTS);
-  ok('B7 not a word of any seeded page changed', same(before, after) && before.length === 2, { before: before.length, after: after.length });
+  ok('B7 not a word of any seeded page changed', same(before, after) && before.length === 3, { before: before.length, after: after.length });
 });
 
 let bad = 0;
