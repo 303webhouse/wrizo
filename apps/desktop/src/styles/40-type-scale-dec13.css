@@ -5,15 +5,18 @@
 :root{ --type-label:11px; --type-ui:12px; --type-read:13px; --type-w-body:400; --type-w-strong:600; }
 
 /* Arbor */
+/* the two cloth tabs (Back and Front menus) answer to rules with an id in them (arbor-v2.css); the scale wins here by !important, named on purpose */
 :root:root:root[data-theme='plateau'] .desk-mode-tab{ font-size:var(--type-ui); }   /* was 12.48px / 400; 88 texts */
 :root:root:root[data-theme='plateau'] .reorg-top-name-btn{ font-size:var(--type-label); }   /* was 11.5px / 400; 72 texts */
-:root:root:root[data-theme='plateau'] .wz-drawer-tab{ font-size:var(--type-label); }   /* was 10px / 600; 39 texts */
+:root:root:root[data-theme='plateau'] .wz-drawer-tab{ font-size:var(--type-label) !important; }   /* was 10px / 600; 39 texts */
 :root:root:root[data-theme='plateau'] .desk-mode-tab.active{ font-size:var(--type-ui); }   /* was 12.48px / 400; 22 texts */
 :root:root:root[data-theme='plateau'] .reorg-part-foot-end{ font-size:var(--type-label); }   /* was 9.35px / 400; 22 texts */
 :root:root:root[data-theme='plateau'] .wz-graft-place{ font-size:var(--type-label); }   /* was 10.5px / 400; 12 texts */
 :root:root:root[data-theme='plateau'] .wz-tutor-h{ font-size:var(--type-label); }   /* was 10px / 400; 11 texts */
 
 /* Machina */
+/* the rail's foot words (rail-short.css, five classes deep) */
+:root:root:root[data-theme='machina'] .wz-strip-foot .wz-strip-label{ font-size:var(--type-label) !important; }   /* was 10.8px / 400; 62 texts */
 :root:root:root[data-theme='machina'] .wz-strip-label{ font-size:var(--type-label); }   /* was 10.8px / 400; 216 texts */
 :root:root:root[data-theme='machina'] .desk-mode-tab{ font-size:var(--type-label); }   /* was 10.4px / 400; 88 texts */
 :root:root:root[data-theme='machina'] .reorg-top-name-btn{ font-size:var(--type-label); }   /* was 11.5px / 400; 71 texts */
