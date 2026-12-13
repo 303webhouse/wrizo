@@ -5,15 +5,15 @@
 //   S3  the column: one boot-idempotent, nullable text column on sessions_log and nothing else added to it; the sync write goes through the keeper and no other way
 //   S4  nothing in the app SENDS a theme on a session yet (the desktop's session log and its record type name none): so nothing collects even with the switch on
 // Mutants (each asserted to have LANDED and to turn its own check red): MS1 the switch on: S1 turns red; MS2 a keeper that keeps any string: S2 turns red; MS3 a sync write that bypasses the keeper: S3 turns red; MS4 the app sending a theme: S4 turns red.
-// Run: node apps/server/scripts/harness/session-theme.mjs
+// Run: node scripts/harness/session-theme.mjs   (from apps/desktop). It lives in the desktop harness folder so the pair picks it up with no line in a workflow file (Fable, Dec 13, 6:55 am)
 import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 
 const require = createRequire(import.meta.url);
 const ts = require('typescript');
-const serverDir = new URL('../../', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
-const repoDir = join(serverDir, '..', '..');
+const serverDir = new URL('../../../server/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+const repoDir = join(serverDir, '..', '..');   // apps/server/../.. = the repo root
 const lf = (s) => s.split('\r\n').join('\n');
 const rd = (p) => (existsSync(p) ? lf(readFileSync(p, 'utf8')) : null);
 const src = (rel) => rd(join(serverDir, rel));
