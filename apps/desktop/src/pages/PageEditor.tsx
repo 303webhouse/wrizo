@@ -223,7 +223,8 @@ function PageEditorView({ id }: { id: string }) {
     if (saved === 'journal' || saved === 'drafting' || saved === 'revise') return saved;
     if (!unborn) return 'drafting';
     // no row yet. THE JOURNAL OPENS IN FREE WRITE (Nick, Nov 30; nov30-review-plan.md section 8)
-    if (reorgTop && realEntry && isJournalPage(realEntry)) return 'journal';
+    // Dec 13 (Nick, 2:58 am): a door that asks for Draft (`openText`: the rail's Blank card, the Guide's "Write this") beats it; the Journal's own New Page asks for nothing and stays in Free Write
+    if (reorgTop && realEntry && isJournalPage(realEntry) && !unborn.descriptor.openText) return 'journal';
     // W2: a page opened by "Write this" is written FOR a card, in Free Write (birth() leaves the device its own `journal` mark, so a reload agrees)
     // #146: the Guide's "Write this" asks for Draft (`openText`), against the Free Write rule below
     return !unborn.descriptor.openText && (entry?.pageType === 'manuscript' || entry?.origin === 'loose' || unborn.descriptor.graft) ? 'journal' : 'drafting';
