@@ -2,7 +2,7 @@
 // ("The Rhizome is on", "Run Strip On" ...) was drawn in the generic `ui-monospace` face in Machina and Flux, where the rest of the chrome is Plex Mono / Rajdhani, and the
 // "Full screen" and "Sign out" buttons (inline-styled, no face named) were drawn in the browser's button face (Arial) in every theme. Each now takes the theme's own chrome face, `--font-ui`.
 //
-//   T1  the mode notice's first face is the theme's chrome face (--font-ui), in Machina and Flux (Arbor's notice is its own and is not touched)
+//   T1  the mode notice's theme rule names the theme's chrome face (var(--font-ui)), in Machina and Flux (Arbor's notice is its own and is not touched); read from the stylesheet, as the notice itself stands six seconds
 //   T2  the "Full screen" button in Settings is drawn in the face of the panel it stands in (its neighbours' face), in all three themes
 //
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/type-faces-dec13.mjs
@@ -21,7 +21,10 @@ const click = async (app, sel) => {
 // the first face of a font-family list, lower-cased and unquoted
 const FIRST = (js) => `(() => { const f = (${js}); return f == null ? null : String(f).split(',')[0].replace(/["']/g, '').trim().toLowerCase(); })()`;
 const UI_FACE = FIRST(`getComputedStyle(document.documentElement).getPropertyValue('--font-ui')`);
-const NOTICE_FACE = FIRST(`(document.querySelector('.wz-mode-notice') ? getComputedStyle(document.querySelector('.wz-mode-notice')).fontFamily : null)`);
+const NOTICE_RULE = (theme) => `(() => { const out = [];
+  for (const sheet of document.styleSheets) { let rules; try { rules = sheet.cssRules; } catch { continue; }
+    for (const r of rules || []) { if (r.selectorText && r.selectorText.includes('.wz-mode-notice') && !r.selectorText.includes('button') && r.selectorText.includes("data-theme='${theme}'") && r.style && r.style.fontFamily) out.push(r.style.fontFamily.trim()); } }
+  return out.length ? out[out.length - 1] : null; })()`;
 const FS_FACES = `(() => { const b = [...document.querySelectorAll('button')].find((e) => /^(enter |exit )?full screen$/i.test((e.textContent || '').trim()) && e.getClientRects().length); if (!b) return null;
   const first = (f) => String(f).split(',')[0].replace(/["']/g, '').trim().toLowerCase(); return { button: first(getComputedStyle(b).fontFamily), panel: first(getComputedStyle(b.parentElement).fontFamily) }; })()`;
 
@@ -39,13 +42,12 @@ await withHarness(async (app) => {
     await app.waitFor("typeof window.wrizoTheme === 'object' && !!window.wrizoTheme", { label: 'the theme seam', timeout: 20000 });
     await ev(`window.wrizoTheme.set('${theme}'); localStorage.setItem('wrizo-mode-page-tf-${theme}', 'drafting'); history.replaceState(null, '', '/?reorg=1#/page/tf-${theme}'); null`);
     await app.reload();
-    // the notice stands for a few seconds from the theme's opening and leaves by itself: it is read the moment it is drawn, before anything else
-    await app.waitFor("!!document.querySelector('.wz-mode-notice')", { label: 'the mode notice', timeout: 15000 }).catch(() => {});
-    const notice = await ev(NOTICE_FACE);
-    const ui = await ev(UI_FACE);
+    // the notice stands only six seconds from the theme's opening, so it is read from the stylesheet: the font-family its theme rule declares
+    const notice = await ev(NOTICE_RULE(theme));
+    const ui = 'var(--font-ui)';
     await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'the page', timeout: 20000 }).catch(() => {});
     await sleep(800);
-    if (theme !== 'plateau') ok(`T1 [${name}] the mode notice is drawn in the theme's chrome face`, notice != null && notice === ui, { ui, notice });
+    if (theme !== 'plateau') ok(`T1 [${name}] the mode notice's rule names the theme's chrome face`, notice === ui, { want: ui, rule: notice });
     await click(app, '[data-reorg-rail] [data-category="settings"]'); await sleep(900);
     const fs = await ev(FS_FACES);
     ok(`T2 [${name}] "Full screen" is drawn in the face of the panel it stands in`, !!fs && fs.button === fs.panel, { fs });
