@@ -16,7 +16,7 @@ It reads no database, makes no network call, has no sign-in code and shows no ad
 | S6 Upkeep | `fixtures/s6.js` |
 | S7 Support and Access | `fixtures/s7.js` |
 
-Each fixture holds the **true** made-up counts; `render.js` applies the floor when it draws (`floor` / `floorLabel`): 1 to 4 reads "under 5", a true 0 reads "none", and a big count that hides only because the rest of its group is 1 to 4 reads "<group less 4> or more of <group>".
+Each fixture holds the **true** made-up counts; `render.js` applies the floor when it draws (`floor` / `floorLabel`): 1 to 4 reads "under 5", a true 0 reads "none", and a big count that hides only because the rest of its group is 1 to 4 reads "<group less 4> or more of <group>" when that start is 5 or more, and "under 5" when it is not (TRUST F2, Dec 13).
 Later, real totals replace a fixture file with the same shape (TRUST names the totals).
 
 **Light and dark** follow the device until the switch at the rail's foot is used; that choice is kept in this browser only (one local key, no cookie).

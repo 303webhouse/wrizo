@@ -10,7 +10,7 @@ globalThis.DASH.fixtures.s2 = {
   ],
   ask: 'Does the intake and the Tour bring writers back?',
   notes: [
-    ['eye-off', 'Strict floor: a count shows only if it and the rest of its month are both 5 or more. Where only the rest is under 5, it reads “10 or more of 14”: the month less 4, never a number about fewer than five writers.'],
+    ['eye-off', 'Strict floor: a count shows only if it and the rest of its month are both 5 or more. Where only the rest is under 5, it reads “10 or more of 14”: the month less 4, never a number about fewer than five writers. When the month less 4 is itself under 5, it reads “under 5”.'],
     ['clock', 'A writer counts as back if she wrote that day or in that window. Opening the app without writing does not count.'],
   ],
 };
