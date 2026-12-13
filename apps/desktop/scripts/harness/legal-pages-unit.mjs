@@ -58,6 +58,7 @@ const NAMES = {
   L14: 'L14 the notice says a file nothing of hers points to is removed after about a week, and the sweep does just that',
   L15: 'L15 the notice says a photo added on a phone is redrawn whatever its kind, and the phone does just that',
   L18: 'L18 the notice says words written before signing in stay on the device in no account, and wait for their writer if another signs in; the code does just that',
+  L19: 'L19 the Dec 13 sentences are in, each in its place and word for word; the two that name a Settings switch and a Settings list, and every backup line, are NOT (they ride with what they name)',
 };
 // TRUST (Nick ruled A, Dec 4, 12:10 am): the four sentences that name the maker, as ruled. The first is read around the page-length number, which is tied to the code.
 const MAKER_WORDS = [
@@ -82,6 +83,21 @@ const phonePhotoSrc = srcD('mobile/photo.ts') || '';
 const deviceClaimSrc = srcD('store/deviceClaim.ts') || '';
 const deviceWordsSrc = srcD('store/deviceWords.ts') || '';
 // TRUST piece D (Dec 6): the two sentences, exactly as written at 12:10 am (Fable, 2:52 am)
+// TRUST (Fable, Dec 13, 2:45 am: "the nine sentences as you wrote them; 4 and 6 held back for their own tips"). Nick's yes of Dec 12, 11:29 pm; the words are in fable-orders/notice-sentences-dec13.md.
+const DEC13 = [
+  ['0 US only', 'Who Wrizo is for', 'For now, Wrizo is for writers in the United States only.'],
+  ['1 the Tutor', 'What we count', 'Each day we keep how many times you asked the Tutor, and how many of those a daily limit stopped, as numbers only: never what you asked or what it answered.'],
+  ['2 first steps', 'What we count', 'Before you have an account, each time a visitor reaches a first step, such as writing a hundred words or picking a theme, we add one to a daily total. We keep nothing about the visitor: no account, no cookie, and no address with the count. (Like any website, our host can see the network address a request comes from.)'],
+  ['3 modes and doors', 'The Alpha record', 'The Alpha record also notes which writing mode you open (Free Write, Draft, Revise, Edit, Publish or Boards) and eight more doors: Search, Export, Sources, Feedback, Workshop, Shelf, Ink Studio and Split Screen. Still only with your yes, and still deleted when you switch it off. If you said yes before, Wrizo asks you once more, because the list is longer.'],
+  ['5 the dashboard record', 'What we count', 'Each time the owner opens the dashboard of totals, we record who, when and which screen. That record is only ever added to.'],
+  ['7 the support copy', 'What we keep', 'If you send us a Page or Board because something is wrong, we keep that one copy to look into it and delete it after 30 days at most. Copies of our database can hold it a while longer, as described above.'],
+  ['8 themes and minutes', 'What we count', 'Each day we keep which themes you used and how many minutes you spent in each, as numbers only: never what you wrote.'],
+  ['B5 totals (Dec 9, line 5)', 'What we count', 'We count totals from what your account already holds, such as how many writers wrote this week: never your words, and never a number about fewer than five writers.'],
+];
+// held back: they name things that are not built (4 the Settings switch, 6 the Settings list) or are not true until a copy has been SEEN (the backup lines)
+const HELD_BACK = ['Leave me out of the totals', 'You can see that list in Settings', 'Cloudflare', 'nightly copies', "Railway's backups", 'for good. The nightly'];
+const NOTICE_DATE = 'Last changed: December 13, 2026';
+const COOKIE_WORDS = 'no analytics except the totals and the Alpha record described below';
 const BEFORE_SIGN_IN_WORDS = 'Words you write before you sign in stay on the device, in no account, until you choose to add them to one. If someone else signs in here, anything you had not yet sent waits on the device for you; it is never added to their account.';
 const redrawsPhotos = (src) => src === '' || (src.includes("canvas.toBlob(resolve, 'image/jpeg', quality)") && src.includes("if (blob && blob.type === 'image/jpeg' && blob.size <= IMAGE_MAX_BYTES) return") && /if \(!picture\) return null;/.test(src));
 // TRUST (Fable, Dec 3, 12:06 pm): the sweep sentence, his words.
@@ -247,6 +263,15 @@ function suite(factsSrc, textSrc, typesSrc = boardSrc, schemaSrc = migrateSrc, l
     const redrawn = redrawsPhotos(photoSrc);
     return { pass: said && redrawn, detail: J({ said, redrawn, photoCode: photoSrc === '' ? 'not in this tree yet' : 'read' }) };
   });
+  run('L19', () => {
+    const where = DEC13.map(([label, heading, text]) => { const sec = T.PRIVACY.sections.find((x) => x.heading === heading); return [label, !!sec && sec.body.includes(text)]; });
+    const missing = where.filter(([, here]) => !here).map(([label]) => label);
+    const flat = joined(T.PRIVACY);
+    const early = HELD_BACK.filter((w) => flat.includes(w));
+    const dated = T.PRIVACY.updated === NOTICE_DATE;
+    const cookie = flat.includes(COOKIE_WORDS) && !flat.includes('no analytics except the Alpha record described below');
+    return { pass: missing.length === 0 && early.length === 0 && dated && cookie, detail: J({ missing, early, dated, cookie }) };
+  });
   run('L18', () => {
     const sec = T.PRIVACY.sections.find((x) => x.heading === 'What stays on your device');
     const said = !!sec && sec.body.includes(BEFORE_SIGN_IN_WORDS);
@@ -359,6 +384,8 @@ if (!factsSrc || !textSrc || !contactSrc) {
   ok('ML13 (mutant) a phone photo handed over as it is: L15 turns red (LANDED)', suite(factsSrc, textSrc, boardSrc, migrateSrc, authSrc, tablesSrc, filesCoreSrc, filesServerSrc, asIs).L15.detail.includes('"redrawn":false'), J({ turnedRed: 'L15' }));
   await mut('ML14 (mutant) a notice that says the maker does not train: L16 turns red (LANDED)', 'text', 'do not say whether it trains its models on what we send', 'say it does not train its models on what we send', 'L16');
   await mut('ML15 (mutant) a number of days for the maker: L16 turns red (LANDED)', 'text', 'or how long it keeps it.', 'and that it deletes it within 30 days.', 'L16');
+  await mut('ML18 (mutant) a notice that leaves out the Tutor-counts sentence: L19 turns red (LANDED)', 'text', 'Each day we keep how many times you asked the Tutor, and how many of those a daily limit stopped, as numbers only: never what you asked or what it answered.', 'Each day we keep how many times you asked the Tutor.', 'L19');
+  await mut('ML19 (mutant) a notice that already promises the Settings switch: L19 turns red (LANDED)', 'text', 'Each day we keep which themes you used', 'In Settings, "Leave me out of the totals" takes you out. Each day we keep which themes you used', 'L19');
   await mut('ML16 (mutant) the maker named without its country: L16 turns red (LANDED)', 'text', 'it goes to DeepSeek, a company in China, which writes the reply.', 'it goes to DeepSeek, which writes the reply.', 'L16');
   // ML3 on the contact reader
   if (!contactSrc.includes('return isAddress(raw) ? raw : null;')) ok('ML3 (mutant) a contact reader that returns whatever it is given is flagged (LANDED)', false, 'mutation point not found');
