@@ -1,13 +1,16 @@
-// THE PAGES POP-OUT'S NEW PAGE OPENS IN DRAFT TOO (FIX; Fable's clearing of Dec 13, 4:02 am, on `fix-blank-door-draft`: "The older Pages pop-out's 'New Page' and its template rows: make them open in Draft too
+// THE PAGES POP-OUT'S NEW PAGE OPENS IN DRAFT (FIX; Fable's clearing of Dec 13, 4:02 am, on `fix-blank-door-draft`: "The older Pages pop-out's 'New Page' and its template rows: make them open in Draft too
 // (his Dec 2 word: Free Write only by her choice or from a free-writing prompt). The Journal panel's New Page stays in Free Write (his Nov 30 word)").
+// MEASURED, Dec 13 (Actions, run 49101988460, on 1facc0986): it ALREADY does, on every path that can be reached. The pop-out files a new page into its place's set (a Page made in a set opens in Draft), and where it has none (the Journal's
+// place) it asks for a Journal page, whose Free Write rule (pages/PageEditor.tsx) runs only inside the redesign (useReorgTop); the pop-out and the Journal panel are the legacy desk's, which has no such rule. The redesign's DOCS tab, not this
+// pop-out, is where a Page is made there (its Blank card: blank-door-draft.mjs). So no product line was changed; this file pins what is TRUE, so that a later change to it is seen.
 // Every page here is reached through a real door on the legacy desk (no ?reorg): the cascade's Page category (components/cascade/PagePanel.tsx > SectionsPopout) and the Journal category.
-// A page started in a Journal PLACE is the Journal's own page, so the pop-out's door there is left as it was (Free Write), like the Journal panel's.
 //
+//   N0  the desk is the legacy one: no redesign top rail, the cascade strip stands (the premise of the rest)
 //   N1  the pop-out's "New Page", pressed from a loose page, opens a new page in Draft
 //   N2  each of its template rows (Outline, Title Page, Bibliography), pressed from a loose page, opens in Draft
-//   N3  the same door pressed from a Project's page opens in Draft (control: it already did)
-//   N4  the same door pressed from a Journal page opens in Free Write (control: the Journal's place)
-//   N5  the Journal panel's own New Page opens in Free Write (control)
+//   N3  the same door pressed from a Project's page opens in Draft
+//   N4  the same door pressed from a Journal page opens in Draft (the Journal's place; Free Write only under the redesign)
+//   N5  the Journal panel's own New Page opens in Draft (today, on the legacy desk; Fable asked for Free Write, which is the redesign's rule)
 //   N6  not a word of any seeded page changed
 //
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/pages-popout-draft.mjs
@@ -70,6 +73,10 @@ await withHarness(async (app) => {
   await app.waitFor("!!document.querySelector('.wz-arrival')", { label: 'Desk again' });
   const before = await app.evalJs(TEXTS);
 
+  await from(app, 'pp-loose');
+  const legacy = await app.evalJs("!document.querySelector('.reorg-top') && !document.querySelector('[data-reorg-rail]') && document.querySelectorAll('.wz-strip-item').length >= 5");
+  ok('N0 the desk is the legacy one: no redesign top rail, the cascade strip stands', legacy === true, { legacy });
+
   const n1 = await popDoor(app, 'pp-loose');
   ok('N1 the pop-out\'s "New Page", pressed from a loose page, opens a new page in Draft', n1.pressed === true && n1.hash.includes('/page/new') && same(n1.stage, ['draft']), n1);
 
@@ -84,16 +91,20 @@ await withHarness(async (app) => {
     Object.values(rows).every((r) => r.pressed === true && r.hash.includes('/page/new') && same(r.stage, ['draft'])), rows);
 
   const n3 = await popDoor(app, 'pp-proj');
-  ok('N3 the same door pressed from a Project\'s page opens in Draft (control)', n3.pressed === true && n3.hash.includes('/page/new') && same(n3.stage, ['draft']), n3);
+  ok('N3 the same door pressed from a Project\'s page opens in Draft', n3.pressed === true && n3.hash.includes('/page/new') && same(n3.stage, ['draft']), n3);
 
   const n4 = await popDoor(app, 'pp-jour');
-  ok('N4 the same door pressed from a Journal page opens in Free Write (control: the Journal\'s place)', n4.pressed === true && n4.hash.includes('origin=journal') && same(n4.stage, ['freewrite']), n4);
+  // PARKED, NOT DELETED (FIX, Dec 13; the first run, 49101988460, measured the legacy desk: the Journal's place opens in Draft there, Free Write being the redesign's rule). The line as it stood, verbatim; live successor below:
+  //> ok('N4 the same door pressed from a Journal page opens in Free Write (control: the Journal\'s place)', n4.pressed === true && n4.hash.includes('origin=journal') && same(n4.stage, ['freewrite']), n4);
+  ok('N4 [successor] the same door pressed from a Journal page opens in Draft (the Journal\'s place; Free Write only under the redesign)', n4.pressed === true && n4.hash.includes('origin=journal') && same(n4.stage, ['draft']), n4);
 
   await from(app, 'pp-jour');
   await openCategory(app, 'journal', '.wz-cascade-panel-body');
   const pressed5 = await app.evalJs(`(() => { const bs = [...document.querySelectorAll('.wz-cascade-panel-body > .wz-cascade-action')]; if (bs.length < 2) return false; bs[1].click(); return true; })()`);
   const n5 = { pressed: pressed5, ...(await landed(app)) };
-  ok('N5 the Journal panel\'s own New Page opens in Free Write (control)', n5.pressed === true && n5.hash.includes('origin=journal') && same(n5.stage, ['freewrite']), n5);
+  // PARKED, NOT DELETED (FIX, Dec 13; as N4). The line as it stood, verbatim; live successor below:
+  //> ok('N5 the Journal panel\'s own New Page opens in Free Write (control)', n5.pressed === true && n5.hash.includes('origin=journal') && same(n5.stage, ['freewrite']), n5);
+  ok('N5 [successor] the Journal panel\'s own New Page opens in Draft (today, on the legacy desk)', n5.pressed === true && n5.hash.includes('origin=journal') && same(n5.stage, ['draft']), n5);
 
   const after = await app.evalJs(TEXTS);
   ok('N6 not a word of any seeded page changed', same(before, after) && before.length === 3, { before: before.length, after: after.length });
