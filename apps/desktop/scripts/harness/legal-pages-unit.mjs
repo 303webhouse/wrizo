@@ -58,7 +58,7 @@ const NAMES = {
   L14: 'L14 the notice says a file nothing of hers points to is removed after about a week, and the sweep does just that',
   L15: 'L15 the notice says a photo added on a phone is redrawn whatever its kind, and the phone does just that',
   L18: 'L18 the notice says words written before signing in stay on the device in no account, and wait for their writer if another signs in; the code does just that',
-  L19: 'L19 the Dec 13 sentences are in, each in its place and word for word; the two that name a Settings switch and a Settings list, and every backup line, are NOT (they ride with what they name)',
+  L19: 'L19 the Dec 13 sentences are in, each in its place and word for word; the sentences that name a Settings switch, a Settings list, the second ask of the card, and every backup line, are NOT (they ride with what they name)',
 };
 // TRUST (Nick ruled A, Dec 4, 12:10 am): the four sentences that name the maker, as ruled. The first is read around the page-length number, which is tied to the code.
 const MAKER_WORDS = [
@@ -88,14 +88,14 @@ const DEC13 = [
   ['0 US only', 'Who Wrizo is for', 'For now, Wrizo is for writers in the United States only.'],
   ['1 the Tutor', 'What we count', 'Each day we keep how many times you asked the Tutor, and how many of those a daily limit stopped, as numbers only: never what you asked or what it answered.'],
   ['2 first steps', 'What we count', 'Before you have an account, each time a visitor reaches a first step, such as writing a hundred words or picking a theme, we add one to a daily total. We keep nothing about the visitor: no account, no cookie, and no address with the count. (Like any website, our host can see the network address a request comes from.)'],
-  ['3 modes and doors', 'The Alpha record', 'The Alpha record also notes which writing mode you open (Free Write, Draft, Revise, Edit, Publish or Boards) and eight more doors: Search, Export, Sources, Feedback, Workshop, Shelf, Ink Studio and Split Screen. Still only with your yes, and still deleted when you switch it off. If you said yes before, Wrizo asks you once more, because the list is longer.'],
   ['5 the dashboard record', 'What we count', 'Each time the owner opens the dashboard of totals, we record who, when and which screen. That record is only ever added to.'],
   ['7 the support copy', 'What we keep', 'If you send us a Page or Board because something is wrong, we keep that one copy to look into it and delete it after 30 days at most. Copies of our database can hold it a while longer, as described above.'],
   ['8 themes and minutes', 'What we count', 'Each day we keep which themes you used and how many minutes you spent in each, as numbers only: never what you wrote.'],
   ['B5 totals (Dec 9, line 5)', 'What we count', 'We count totals from what your account already holds, such as how many writers wrote this week: never your words, and never a number about fewer than five writers.'],
 ];
 // held back: they name things that are not built (4 the Settings switch, 6 the Settings list) or are not true until a copy has been SEEN (the backup lines)
-const HELD_BACK = ['Leave me out of the totals', 'You can see that list in Settings', 'Cloudflare', 'nightly copies', "Railway's backups", 'for good. The nightly'];
+// (sentence 3, the modes and eight more doors, is held back too, Fable Dec 13, 4:02 am: it promises "asks you once more" and the card does not yet)
+const HELD_BACK = ['which writing mode you open', 'Wrizo asks you once more', 'Leave me out of the totals', 'You can see that list in Settings', 'Cloudflare', 'nightly copies', "Railway's backups", 'for good. The nightly'];
 const NOTICE_DATE = 'Last changed: December 13, 2026';
 const COOKIE_WORDS = 'no analytics except the totals and the Alpha record described below';
 const BEFORE_SIGN_IN_WORDS = 'Words you write before you sign in stay on the device, in no account, until you choose to add them to one. If someone else signs in here, anything you had not yet sent waits on the device for you; it is never added to their account.';
