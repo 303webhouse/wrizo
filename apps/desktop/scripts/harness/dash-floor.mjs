@@ -81,14 +81,13 @@ const suite = (text) => {
   });
   run('F4', () => {
     const wrong = [];
-    const tries = [[[30, 4, 2], 36], [[10, 12, 8], 30], [[3, 3, 3], 9], [[20, 6, 0], 26], [[7, 7, 7], 21], [[2, 1, 30], 33], [[5, 0, 0], 5], [[0, 0, 0], 0], [[9, 1, 1], 11]];
+    const tries = [[[30, 4, 2], 36], [[10, 12, 8], 30], [[3, 3, 3], 9], [[20, 6, 0], 26], [[7, 7, 7], 21], [[2, 1, 30], 33], [[5, 0, 0], 5], [[0, 0, 0], 0], [[9, 1, 1], 11], [[12, 12, 4], 28], [[30, 4], 34]];
     for (const [parts, g] of tries) {
       const out = M.dashFoldParts(parts, g);
       const sum = out.parts.reduce((a, p) => a + (p.kind === 'exact' ? p.value : 0), 0);
       const hidden = out.parts.filter((p) => p.kind === 'under5');
       // never one part hidden while the others are exact and add up to give it away: if any is hidden, then all exact ones together must not leave exactly one hidden count to be found by subtraction
-      const exactN = out.parts.filter((p) => p.kind === 'exact').length;
-      if (hidden.length === 1 && exactN >= 1 && out.parts.length > 1 && !out.groupHidden) wrong.push(`one hidden among exact ${J(parts)} -> ${J(out.parts.map((p) => p.kind))}`);
+            if (!out.groupHidden && hidden.length > 0) wrong.push(`a part hidden while the group is shown ${J(parts)} -> ${J(out.parts.map((p) => p.kind))}`);
       if (out.parts.some((p) => p.kind === 'exact' && p.value >= 1 && p.value <= 4)) wrong.push(`small exact ${J(parts)}`);
       if (out.parts.some((p) => p.kind === 'exact') && sum > g) wrong.push(`over ${J(parts)}`);
     }
