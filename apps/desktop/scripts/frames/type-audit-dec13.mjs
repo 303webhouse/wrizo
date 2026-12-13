@@ -122,6 +122,22 @@ const MENUS = {
   'back-board': async (app, th) => { await onBoard(app, th); await click(app, '.wz-tutor-grip', 1100); return tabsOf(app, 'wz-tutor'); },
 };
 
+// ---- ARBOR'S FIVE STRONGEST "BIGGER OR BOLDER THAN ITS PLACE" CANDIDATES (order step 4): each boxed on its own frame so he can say "that one" ----
+// The box is an overlay (a fixed, pointer-less outline) drawn after the screen is up; the frames tool takes the picture. Nothing in the app changes.
+const boxAll = (app, finder) => app.evalJs(`(() => { const found = (${finder})(); document.querySelectorAll('[data-ta-box]').forEach((b) => b.remove());
+  for (const el of found) { const r = el.getBoundingClientRect(); const b = document.createElement('div'); b.setAttribute('data-ta-box', '');
+    b.style.cssText = 'position:fixed;left:' + (r.left - 5) + 'px;top:' + (r.top - 4) + 'px;width:' + (r.width + 10) + 'px;height:' + (r.height + 8) + 'px;border:3px solid #ff2d55;border-radius:4px;pointer-events:none;z-index:2147483647;box-sizing:border-box';
+    document.body.appendChild(b); } return found.length; })()`);
+const byText = (rootSel, texts, minPx) => `() => { const root = document.querySelector(${q(rootSel)}) || document.body; const want = ${q(texts)}; const out = [];
+  for (const el of root.querySelectorAll('*')) { if (el.children.length) continue; const t = (el.textContent || '').trim(); if (want.includes(t) && parseFloat(getComputedStyle(el).fontSize) >= ${minPx}) out.push(el); } return out; }`;
+const TOP5 = {
+  'top5-1-boards-project-name': async (app) => { await SURFACES['rail-plan'](app, 'plateau'); await boxAll(app, byText('.wz-cascade-panel', ['Fiction'], 15)); },
+  'top5-2-page-count': async (app) => { await SURFACES['page-draft'](app, 'plateau'); await boxAll(app, `() => [...document.querySelectorAll('.wz-pagecount')].filter((e) => e.getBoundingClientRect().width > 0)`); },
+  'top5-3-theme-tile-names': async (app) => { await SURFACES['rail-themes'](app, 'plateau'); await boxAll(app, byText('.wz-cascade-panel', ['Arbor', 'Machina', 'Flux'], 15)); },
+  'top5-4-door-names': async (app) => { await SURFACES['rail-pages'](app, 'plateau'); await boxAll(app, `() => [...document.querySelectorAll('.wz-door-word')].filter((e) => e.getBoundingClientRect().width > 0)`); },
+  'top5-5-drawer-tabs': async (app) => { await MENUS.front(app, 'plateau'); await boxAll(app, `() => [...document.querySelectorAll('[id^="wz-sliver-tab-"]')]`); },
+};
+
 async function snap(app, theme, name, meta) {
   let m = null;
   try { m = await app.evalJs(MEASURE); } catch (e) { m = { error: String(e && e.message || e).slice(0, 200) }; }
@@ -149,6 +165,7 @@ async function walk(app, theme) {
 }
 
 export default {
+  ...TOP5,
   'ta-plateau': (app) => walk(app, 'plateau'),
   'ta-machina': (app) => walk(app, 'machina'),
   'ta-flux': (app) => walk(app, 'flux'),
