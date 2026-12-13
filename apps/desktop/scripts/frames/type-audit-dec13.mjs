@@ -64,7 +64,8 @@ async function boot(app, theme, hash = '', query = '') {
   await app.emulateDpr(1, 1366, 768);
   await app.evalJs("localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','4'); null");
   try { await app.waitFor("typeof window.wrizoCreateJournalPage === 'function' && !!window.wrizoTheme", { label: 'the seams', timeout: 30000 }); } catch { /* the frame shows what is there */ }
-  await app.evalJs(`(() => { window.wrizoTheme.set(${q(theme)}); const W = window;
+  if (theme === 'nomad') await app.evalJs("localStorage.setItem('wrizo-nomad', '1'); localStorage.setItem('wrizo-theme', 'nomad'); null");   // the gate and the theme are read at load: the reload below wears them
+  await app.evalJs(`(() => { if (${q(theme)} !== 'nomad') window.wrizoTheme.set(${q(theme)}); const W = window;
     if (!(JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]')).some((e) => e.id === 'ta-1')) {
       const drawer = W.wrizoCreateDrawer('Fiction'); const mill = W.wrizoCreateProject('The Mill'); W.wrizoSetProjectDrawer(mill.id, drawer.id);
       W.wrizoCreateJournalPage({ id: 'ta-1', text: 'Chapter One\\n${WORDS}', createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'project', projectId: mill.id, orderIndex: 0 });
@@ -141,7 +142,7 @@ async function walk(app, theme) {
     try { tabs = (await fn(app, theme)) || []; await snap(app, theme, `${side}-menu`, { tabs }); } catch (e) { console.log(`TA ${theme} ${side} FAILED ${String(e && e.message || e).slice(0, 160)}`); continue; }
     const prefix = side.startsWith('front') ? 'wz-sliver' : 'wz-tutor';
     for (const t of tabs) {
-      try { await click(app, `#${prefix}-tab-${t}`, 900); await app.evalJs("[...document.querySelectorAll('.wz-sliver-panel [aria-expanded=\"false\"], .wz-tutor-panel [aria-expanded=\"false\"]')].filter((b) => !b.classList.contains('wz-bullet-toggle')).forEach((b) => b.click()); null"); await sleep(700);
+      try { await click(app, `#${prefix}-tab-${t}`, 900); await app.evalJs("[...document.querySelectorAll('.wz-sliver-panel [aria-expanded=\"false\"], .wz-tutor-panel [aria-expanded=\"false\"]')].filter((b) => !b.classList.contains('wz-bullet-toggle') && !b.getAttribute('aria-haspopup')).forEach((b) => b.click()); null"); await sleep(700);
         await snap(app, theme, `${side}-menu-${t}`, { tab: t }); } catch (e) { console.log(`TA ${theme} ${side}-${t} FAILED ${String(e && e.message || e).slice(0, 160)}`); }
     }
   }
