@@ -37,7 +37,7 @@ await withHarness(async (app) => {
   await click(app, '.wz-tutor-grip'); await sleep(1000);
   const pressed = await ev("(() => { const b = document.querySelector('#wz-tutor-tab-board'); if (!b) return false; b.click(); return true; })()"); await sleep(900);   // the tab is pressed the way the frames press it (el.click()); a pointer press at the tab's centre lands on the rotated tab strip's other tab
   const read = await ev(`(() => { const p = document.querySelector('.wz-tutor-panel'); if (!p) return { panel: false }; const r = p.getBoundingClientRect();
-    return { panel: true, w: Math.round(r.width), h: Math.round(r.height), text: (p.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 120), add: !!p.querySelector('[data-graft-add]'), none: !!p.querySelector('[data-graft-none]') }; })()`);
+    return { panel: true, w: Math.round(r.width), h: Math.round(r.height), text: (p.textContent || '').replace(/\\s+/g, ' ').trim().slice(0, 120), add: !!p.querySelector('[data-graft-add]'), none: !!p.querySelector('[data-graft-none]') }; })()`);
   ok('B0 Arbor, Journal board: the Back menu opens and the BOARD tab is pressed', pressed && read.panel, { pressed, read });
   ok('B1 the BOARD tab says a line, the Boards pop-out words of this state (Arbor: "No canvases here yet.", the one-words and Machina: "No boards here yet.")', /No (canvases|boards) here yet\./.test(read.text || ''), read);
   ok('B2 the "+ Source..." picker stands beside it', read.add === true, read);
