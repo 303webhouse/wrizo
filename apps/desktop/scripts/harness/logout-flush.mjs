@@ -3,7 +3,7 @@
 //   323: ok('(F5) [word-diet successor] the second step is reached by the real button ("Sign out and lose"), and the sheet is dismissed with Esc ("Stay signed in")',
 //   324: /await app\.click\('Sign out and lose'\)/.test(cap) && /await app\.key\('Escape'\)/.test(cap), '');
 //   332: ok('(F8) the capture waits for the page\'s caret restore to go quiet (no focus() call for 800 ms) BEFORE it writes the unsaved page and presses Sign out',
-//   333: quietAt > 0 && quietAt < cap.indexOf('window.wrizoCreateJournalPage(') && quietAt < cap.indexOf("await app.click('Sign out')"), String(quietAt));
+//   333: quietAt > 0 && quietAt < cap.indexOf('window.wrizoCreateJournalPage(') && quietAt < cap.indexOf("await app.click('Sign Out')"), String(quietAt));   // was "await app.click('Sign out')" (POLISH, Dec 13)
 // LOGOUT FLUSH — flush, then decide, then wipe; and a belt for whatever still runs after the wipe.
 //
 // The late-writer audit found two ways a sign-out and an editor's debounce could disagree:
