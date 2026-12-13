@@ -30,8 +30,7 @@ await withHarness(async (app) => {
   await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 20000 }).catch(() => {});
   await sleep(1400);
   await ev("document.documentElement.setAttribute('data-room', 'dark'); null");
-  await ev("localStorage.setItem('wrizo-mode-page-ta-1', 'drafting'); null");
-  await app.reload(); await sleep(1800);
+  await sleep(1800);   // the Plan tab is on the page as the frames open it (no stage set)
   await ev("document.querySelector('.wz-tutor-grip')?.click(); null"); await sleep(1100);
   await ev("document.querySelector('#wz-tutor-tab-plan')?.click(); null"); await sleep(900);
   await ev("document.querySelector('[data-plan-add]')?.focus(); null");
