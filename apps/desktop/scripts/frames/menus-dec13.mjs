@@ -114,5 +114,27 @@ for (const [side, where, n] of [['front', 'p', 3], ['back', 'p', 3], ['front', '
     names[`mn-n-${side}-${where}${i}`] = (app, ctx) => menu(app, ctx, 'nomad', side, where, i);
   }
 }
+
+// THE FOOT'S "⋯" (the Front menu's foot, beside Find): pressed on its own, with nothing unfolded first. In Draft it opens a bordered box with nothing in it
+// (SliverInstrumentRow: the Typewriter fields mount only on Free Write, the Progress fields only when `session`, which the reorg's Front menu turns off);
+// in Free Write it holds the Typewriter fields. The frame is left with it OPEN so the box can be seen; the JSON says what stood in it.
+async function foot(app, ctx, themeOverride, mode) {
+  const theme = themeOverride || ctx.theme || 'plateau'; const w = ctx.width || 1366;
+  await boot(app, theme, '/page/ta-1', '', w);
+  await app.evalJs(`localStorage.setItem('wrizo-mode-page-ta-1', ${q(mode)}); null`); await app.reload(); await sleep(1800);
+  await click(app, '.wz-sliver-grip', 1100);
+  await app.mouseMove(Math.round(w / 2), 400); await sleep(300);
+  const before = await app.evalJs(`(() => { const b = document.querySelector('.wz-sliver-instruments-btn'); const r = b && b.getBoundingClientRect(); return b ? { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height), label: b.getAttribute('aria-label') } : null; })()`);
+  mkdirSync(OUT, { recursive: true });
+  try { writeFileSync(path.join(OUT, `mn-foot-${theme}-${w}-${mode}-shut.png`), Buffer.from(await app.screenshot(), 'base64')); } catch { /* */ }
+  await click(app, '.wz-sliver-instruments-btn', 900);
+  const after = await app.evalJs(`(() => { const p = document.querySelector('.wz-sliver-instruments-panel'); if (!p) return { panel: false }; const r = p.getBoundingClientRect(); return { panel: true, rect: { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) }, text: (p.textContent || '').trim().slice(0, 120), controls: p.querySelectorAll('button, input, select, [role=switch], [role=radio]').length }; })()`);
+  writeFileSync(path.join(OUT, `mn-foot-${theme}-${w}-${mode}.json`), JSON.stringify({ theme, width: w, mode, button: before, opened: after }));
+  console.log(`MN-FOOT ${theme} ${w} ${mode} button=${JSON.stringify(before)} opened=${JSON.stringify(after)}`);
+}
+for (const mode of ['drafting', 'journal', 'revise']) {
+  names[`mn-foot-${mode}`] = (app, ctx) => foot(app, ctx, null, mode);
+  names[`mn-n-foot-${mode}`] = (app, ctx) => foot(app, ctx, 'nomad', mode);
+}
 // the screen names as the order file's command line writes them: front-p1..p3, back-p1..p3, front-b1, back-b1..b3
 export default names;
