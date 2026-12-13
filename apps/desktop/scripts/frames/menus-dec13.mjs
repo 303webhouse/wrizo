@@ -144,7 +144,7 @@ async function outline(app, ctx, themeOverride) {
   const theme = themeOverride || ctx.theme || 'plateau'; const w = ctx.width || 1366;
   const circle = JSON.parse(readFileSync(new URL('../../../../packages/modules-writing/data/frameworks/story_circle.json', import.meta.url)));
   await boot(app, theme, '/page/ta-1', '', w);
-  const id = await app.evalJs(`(() => { const ps = JSON.parse(localStorage.getItem('writer-studio-projects') || '[]'); const p = ps.find((x) => x.title === 'The Mill' || x.name === 'The Mill') || ps[0]; return p ? p.id : null; })()`);
+  const id = await app.evalJs(`(() => { const es = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]'); const e = es.find((x) => x.id === 'ta-1'); return e ? e.projectId : null; })()`);
   await app.evalJs(`(() => { const W = window; if (!${q(id)} || !W.wrizoCreateStoryPlan) return false; W.wrizoCreateStoryPlan(${q(id)}, 'story_circle', ${JSON.stringify(circle.beats.map((b) => b.id))}); W.wrizoFlushNow(); return true; })()`);
   await app.reload(); await sleep(1800);
   await click(app, '.wz-tutor-grip', 1100); await click(app, '#wz-tutor-tab-plan', 900);
