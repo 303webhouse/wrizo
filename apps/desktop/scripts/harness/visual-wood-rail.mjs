@@ -124,6 +124,9 @@ await withHarness(async (app) => {
   await press(door('reorg-projects'), 900);
   for (const id of [ids.grants, ids.essays, ids.talks]) await press(`[data-reorg-pin-toggle="${id}"]`, 500);
   await press(door('reorg-projects'), 900);
+  // Dec 13 (Nick, 2:58 am; Fable, 2:59 am): an untouched rail shows icons alone, its words on hover. D7 reads the names BESIDE the diamonds and D8 turns them off by her switch, so she is given the names ON first,
+  // by the app's own preference seam (what the Rail names switch saves); rail-hover-dec13.mjs reads the untouched rail.
+  await app.evalJs("window.wrizoPrefs.set('railNames', { on: true }); null"); await sleep(700);
 
   for (const room of ['day', 'night']) {
     await visit(app, 'plateau', room);
