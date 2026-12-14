@@ -97,7 +97,7 @@ try {
 
   // ---- the job ----
   const OPTS = { firstDay: '2026-12-07', firstMonth: '2026-11-01', firstDailyDay: '2026-12-07' };
-  const stored = async () => (await reader.query(`select starts::text as starts, measure, value::int as value from dash.totals where span = 'day' order by starts, measure`)).rows;
+  const stored = async () => (await reader.query(`select starts::text as starts, measure, value::int as value from dash.totals where span = 'day' and measure like 'tutor_%' order by starts, measure`)).rows;
   await job.fillDashTotals(pool, '2026-12-07', OPTS);
   const early = (await stored()).length;
   await job.fillDashTotals(pool, '2026-12-08', OPTS);

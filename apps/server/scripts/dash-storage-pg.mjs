@@ -105,8 +105,8 @@ try {
 
   const CODE = ['dashCounts.ts', 'dashRows.ts', 'dashJob.ts'].map((f) => read(f));
   const bare = CODE.map((t) => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, ''));
-  const storageSql = (bare[0].match(/from stored_files[^`]*/g) || []).concat(bare[0].match(/select[^`]*from stored_files/g) || []).join(' ');
-  ok('G8 the counts read stored_files by size and user only (never bytes, name, type, id or hash), and the counts and rows read no clock', /stored_files/.test(bare[0]) && !/\b(bytes|name|mime|sha|id)\b\s*(,|from|\))/.test(storageSql) && !/Date\.now|new Date\s*\(\s*\)|current_date/i.test(bare[0] + bare[1]), storageSql.slice(0, 200));
+  const region = bare[0].slice(bare[0].indexOf('const STORAGE_SUM'), bare[0].indexOf('export async function dayStorage') + 700);
+  ok('G8 the counts read stored_files by size and user only (never bytes, name, type, id or hash), and the counts and rows read no clock', /sum\(size\)/.test(region) && /count\(distinct user_id\)/.test(region) && !/octet_length|\bsha\b|\bmime\b|\bname\b|unnamed_since|\bbytea\b/.test(region) && !/Date\.now|new Date\s*\(\s*\)|current_date/i.test(bare[0] + bare[1]), region.slice(0, 200));
 
   // ---- mutants ----
   const mutant = async (name, file, anchor, to, scenario) => {
@@ -118,7 +118,7 @@ try {
   };
   await mutant('M1 (mutant) the floor off: four holders\' total written, G4 turns red', 'dashRows.ts', 'value: holders >= MIN_HOLDERS ? bytes : null', 'value: bytes', async (m) => m.load('dashRows.ts').storageRows('2026-12-07', b1)[0].value !== null);
   await mutant('M2 (mutant) files counted for holders (six files = six): world C reads wrong, G3 turns red', 'dashCounts.ts', "const STORAGE_HOLDERS = 'count(distinct user_id)'", "const STORAGE_HOLDERS = 'count(user_id)'", async (m) => { await pool.query('delete from stored_files where user_id <> $1', [A]); const r = await asFill((c) => m.load('dashCounts.ts').dayStorage(c)); return !(r && r.files && r.files.holders === 1); });
-  await mutant('M3 (mutant) every missed day filled with today\'s size: G7 turns red', 'dashJob.ts', 'due[due.length - 1] === yesterday', 'true', async (m) => { await pool.query('delete from stored_files where user_id <> $1', [A]); await m.load('dashJob.ts').fillDashTotals(pool, '2026-12-11', OPTS); return (await stored()).length !== 2; });
+  await mutant('M3 (mutant) yesterday taken as four days back: yesterday\'s rows are not written, G7 turns red', 'dashJob.ts', 'const yesterday = addDays(today, -1);', 'const yesterday = addDays(today, -4);', async (m) => { await pool.query('delete from stored_files where user_id <> $1', [A]); await m.load('dashJob.ts').fillDashTotals(pool, '2026-12-11', OPTS); return (await stored()).length !== 2; });
   await mutant('M4 (mutant) the sum reads the bytes of the files, not their sizes: the filling role is refused, G6 turns red', 'dashCounts.ts', "const STORAGE_SUM = 'coalesce(sum(size), 0)'", "const STORAGE_SUM = 'coalesce(sum(octet_length(bytes)), 0)'", async (m) => { const r = await asFill((c) => m.load('dashCounts.ts').dayStorage(c)); return typeof r === 'string'; });
   await reader.end();
 } catch (e) {
