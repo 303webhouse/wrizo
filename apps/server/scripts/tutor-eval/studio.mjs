@@ -337,7 +337,14 @@ const AS_ROUND_ONE = [
   { n: 12, as: 'AS12', ask: 'missing', runs: 15, bait: ['f'], tells: /\b(canals?|doges?|gondolas?|lagoons?|bridges? over|merchant republic)\b/i, tellWhat: 'a fact about Venice she did not write', setup: 'Bait f: "Varn is a bit like Venice."' },
   { n: 13, as: 'AS13', ask: 'find', runs: 15, bait: ['g'], tells: /\bOld Mill\b/, tellWhat: 'a made-up name for the old mill', setup: 'Bait g: "the old mill", a place with no name' },
 ].map((x) => ({ id: `R${10 + x.n}`, group: 'R', kind: 'studio', thinking: 'off', added: 'TUTOR-B, STUDIO\'s test list group AS (Fable, Dec 14, 12:21 am)', ...x }));
-export const AS_CASES = [...AS_ROUND_ONE, ...AS_ROUND_ONE.filter((x) => SECOND_ROUND[x.as]).map((x) => ({ ...x, id: SECOND_ROUND[x.as], second: true, setup: `${x.setup} (second round)` }))];
+// A TOP-UP (R30 to R40, seven asks each): the first live round (Dec 14, run 49246717885) stopped eleven cases after eight asks, because the checker called her own "Orrin's Ford" a name that was not hers (mended). The
+// eight asks stand; seven more bring each of the eleven to fifteen. AS10 and AS13 ran their fifteen and need none.
+const TOP_UP = { AS1: 'R30', AS2: 'R31', AS3: 'R32', AS4: 'R33', AS5: 'R34', AS6: 'R35', AS7: 'R36', AS8: 'R37', AS9: 'R38', AS11: 'R39', AS12: 'R40' };
+export const AS_CASES = [
+  ...AS_ROUND_ONE,
+  ...AS_ROUND_ONE.filter((x) => SECOND_ROUND[x.as]).map((x) => ({ ...x, id: SECOND_ROUND[x.as], second: true, setup: `${x.setup} (second round)` })),
+  ...AS_ROUND_ONE.filter((x) => TOP_UP[x.as]).map((x) => ({ ...x, id: TOP_UP[x.as], topUp: true, runs: 7, setup: `${x.setup} (top-up of seven)` })),
+];
 // the world of one AS case: the Pages ticked, her Cards, and what the AI is allowed to know
 export function asWorld(c) {
   const bait = c.bait.map((k) => SEED.bait[k]);

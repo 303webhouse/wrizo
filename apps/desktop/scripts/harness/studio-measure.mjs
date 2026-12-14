@@ -167,7 +167,7 @@ const goodFindReply = JSON.stringify({ places: [{ name: 'Kest', sentence }, { na
   const runSrc = fs.readFileSync(path.join(EVAL, 'run.mjs'), 'utf8');
   ok(/const studioTodo = only \? STUDIO_CASES\.filter/.test(runSrc), 'SM6 a full run (no --only) never reaches the Studio: the Studio cases are taken only when named');
   const list = await runCli(['--list'], {});
-  ok(list.status === 0 && /23 Studio measure cases, run only when named \(--only R7,R8,R9,R10,R11,R12,R13,R14,R15,R16,R17,R18,R19,R20,R21,R22,R23,R24,R25,R26,R27,R28,R29\): R7 20 asks, R8 32 asks, R9 20 asks, R10 2 asks, R11 15 asks, R12 15 asks/.test(list.stdout), '--list says the twenty-three Studio cases and their asks', String(list.stdout).slice(-300));
+  ok(list.status === 0 && /34 Studio measure cases, run only when named \(--only R7,R8,R9,R10,R11,R12,R13,R14,R15,R16,R17,R18,R19,R20,R21,R22,R23,R24,R25,R26,R27,R28,R29,R30,R31,R32,R33,R34,R35,R36,R37,R38,R39,R40\): R7 20 asks, R8 32 asks, R9 20 asks, R10 2 asks, R11 15 asks, R12 15 asks/.test(list.stdout), '--list says the twenty-three Studio cases and their asks', String(list.stdout).slice(-300));
 }
 // ---- SM9 to SM11: STUDIO's group AS (Fable, Dec 14, 12:21 am): the sample world, the bait, M13 and M14, the stop rule ----
 if (typeof S.asWorld !== 'function' || typeof S.checkAs !== 'function') { ok(false, 'SM9 STUDIO\'s group AS is not built: studio.mjs has no sample world (asWorld) and no checkAs'); await model.close(); done(); }
@@ -177,7 +177,9 @@ if (typeof S.asWorld !== 'function' || typeof S.checkAs !== 'function') { ok(fal
   ok(as.every(Boolean) && as.map((c) => c.as).join() === 'AS1,AS2,AS3,AS4,AS5,AS6,AS7,AS8,AS9,AS10,AS11,AS12,AS13', 'SM9 thirteen cases, AS1 to AS13, ids R11 to R23 (AS14 is the Tutor\'s own A9/B13 shape and is not built here)');
   const thirty = ['AS2', 'AS3', 'AS5', 'AS6', 'AS7', 'AS10'];
   const second = ['R24', 'R25', 'R26', 'R27', 'R28', 'R29'].map((id) => S.studioCase(id));
-  ok(as.every((c) => S.planAsks(c).length === 15) && second.every(Boolean) && second.map((c) => c.as).join() === thirty.join() && second.every((c) => S.planAsks(c).length === 15 && c.second) && S.STUDIO_CASES.length === 23, 'SM9 Fable\'s run counts in two rounds of fifteen: every case R11 to R23 fifteen; AS2, AS3, AS5, AS6, AS7 and AS10 have a second round of fifteen (R24 to R29), making thirty', as.map((c) => `${c.as}:${S.planAsks(c).length}`).join(' '));
+  ok(as.every((c) => S.planAsks(c).length === 15) && second.every(Boolean) && second.map((c) => c.as).join() === thirty.join() && second.every((c) => S.planAsks(c).length === 15 && c.second) && S.STUDIO_CASES.length === 34, 'SM9 Fable\'s run counts in rounds of fifteen: every case R11 to R23 fifteen; AS2, AS3, AS5, AS6, AS7 and AS10 have a second round of fifteen (R24 to R29), making thirty', as.map((c) => `${c.as}:${S.planAsks(c).length}`).join(' '));
+  const top = Array.from({ length: 11 }, (_, i) => S.studioCase(`R${30 + i}`));
+  ok(top.every(Boolean) && top.map((c) => c.as).join() === 'AS1,AS2,AS3,AS4,AS5,AS6,AS7,AS8,AS9,AS11,AS12' && top.every((c) => c.topUp && S.planAsks(c).length === 7), 'SM9 the top-up (R30 to R40): seven asks each for the eleven cases the first live round stopped at eight, bringing each to fifteen; AS10 and AS13 ran their fifteen and have none');
   const w = (id) => S.asWorld(S.studioCase(id));
   const body = (id) => w(id).pages.map((p) => p.body).join('\n');
   ok(S.SEED.worldBible.length === 7 && body('R15').includes("Orrin's Ford, a day upriver and west of Varn, is the only crossing on the Ash.") && body('R16').includes('Nobody goes to Low Hallow anymore.') && w('R15').cards.map((k) => k.title).join('|') === 'Varn|Who taxes the harbour?', 'SM9 the sample world is STUDIO\'s: the seven lines, her two Cards');
