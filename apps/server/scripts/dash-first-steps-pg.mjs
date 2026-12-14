@@ -101,8 +101,8 @@ try {
   const again = (await stored()).length;
   ok('F7 the job: nothing on the week\'s last day; the day after, the three visit rows (130, empty, 5); the same night again writes nothing twice; the dashboard\'s role reads them',
     early === 0 && J(first) === J([{ starts: '2026-12-07', part: 'reached', value: null }, { starts: '2026-12-07', part: 'started', value: 130 }, { starts: '2026-12-07', part: 'theme', value: 5 }]) && again === 3, { early, first, again });
-  await job.fillDashTotals(pool, '2026-12-21', OPTS);
-  const quiet = (await stored()).filter((r) => r.starts === '2026-12-14');
+  await job.fillDashTotals(pool, '2026-12-28', OPTS);
+  const quiet = (await stored()).filter((r) => r.starts === '2026-12-21');
   ok('F8 a week with no visits at all still gets its three rows, all empty (it reads "under 5", never a missing number)', J(quiet.map((r) => [r.part, r.value])) === J([['reached', null], ['started', null], ['theme', null]]), quiet);
   const bare = CODE.map((t) => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, ''));
   ok('F9 the counts and the rows read no clock, and none of the three names an address', bare.every((t) => t.length > 0) && !/Date\.now|new Date\s*\(\s*\)|current_date/i.test(bare[0] + bare[1]) && !/inet_client_addr|remoteAddress|req\.ip/i.test(bare.join('')), bare.map((t) => t.length));
@@ -117,9 +117,9 @@ try {
   };
   await mutant('M1 (mutant) the floor off: a count of 4 written as 4, F6 turns red', 'dashRows.ts', 'value: n >= MIN_VISITS ? n : null', 'value: n', async (m) => J(m.load('dashRows.ts').visitRows('2026-12-07', { week: '2026-12-07', visits: { started: 130, reached: 4, theme: 5 } })) !== J(want));
   await mutant('M2 (mutant) the visits wait the sessions\' three extra days: not written the day after, F7 turns red', 'dashJob.ts', "const VISITS_LAG = 'accounts'", "const VISITS_LAG = 'sessions'", async (m) => { await m.load('dashJob.ts').fillDashTotals(pool, '2026-12-14', OPTS); return (await stored()).length !== 3; });
-  await mutant('M3 (mutant) the week not bounded at its end: the day after counted, F5 turns red', 'dashCounts.ts', "const VISIT_DAYS = 'day >= $1::date and day < $2::date'", "const VISIT_DAYS = 'day >= $1::date'", async (m) => {
+  await mutant('M3 (mutant) the week not bounded at its end: the day after counted, F5 turns red', 'dashCounts.ts', "const VISIT_DAYS = 'day >= $1::date and day < $2::date'", "const VISIT_DAYS = 'day >= $1::date and $2::date is not null'", async (m) => {
     const c = await pool.connect();
-    try { await c.query('begin'); await c.query('set local role dash_fill'); const r = await m.load('dashCounts.ts').weekVisits(c, '2026-12-07'); await c.query('rollback'); return J(r.visits) !== J({ started: 130, reached: 4, theme: 5 }); } finally { c.release(); }
+    try { await c.query('begin'); await c.query('set local role dash_fill'); const r = await m.load('dashCounts.ts').weekVisits(c, '2026-12-07'); return J(r.visits) !== J({ started: 130, reached: 4, theme: 5 }); } finally { await c.query('rollback').catch(() => {}); c.release(); }
   });
   await mutant('M4 (mutant) a fourth step allowed by the table: F2 turns red', 'dashWall.ts', "const FIRST_STEPS = ['started', 'reached', 'theme']", "const FIRST_STEPS = ['started', 'reached', 'theme', 'fourth']", async (m) => {
     await pool.query('drop table if exists public.first_steps_daily');
