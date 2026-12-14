@@ -10,7 +10,7 @@
 // A group is written only when it is five or more. Held by apps/desktop/scripts/harness/dash-rows.mjs (browserless) and, against the real table, by the job's check.
 import { dashFloor, dashFoldParts } from './dashFloor';
 import type { FloorResult } from './dashFloor';
-import type { WeekCounts, Cohort, Visits, TutorDay } from './dashCounts';
+import type { WeekCounts, Cohort, Visits, TutorDay, Storage } from './dashCounts';
 
 export interface TotalRow { span: 'week' | 'month' | 'day'; starts: string; measure: string; part: string; value: number | null; how: 'exact' | 'atleast'; of_group: number | null }
 
@@ -19,6 +19,8 @@ const MIN_WRITERS = 5;
 const MIN_VISITS = 5;
 // the Tutor's daily totals count calls, not writers (nothing about an account is kept), so the ordinary floor: stored empty under five
 const MIN_ASKS = 5;
+// the files total is one writer's bytes when fewer than five accounts hold files, so it is stored empty then; the database's own size is about no one
+const MIN_HOLDERS = 5;
 const AMOUNT_MEASURES = ['minutes_written', 'words_written', 'middle_session_minutes', 'middle_session_words', 'middle_seconds_to_key'] as const;
 // which original buckets a stored bucket covers: 0 = one day, 1 = two or three days, 2 = four or more
 const BUCKET_MEASURE: Record<string, string> = {
@@ -75,6 +77,15 @@ export function tutorRows(starts: string, t: TutorDay): TotalRow[] {
     const n = t.tutor[kind] ?? 0;
     return { span: 'day' as const, starts, measure, part: '', value: n >= MIN_ASKS ? n : null, how: 'exact' as const, of_group: null };
   });
+}
+
+/** S6b the two storage numbers for a day. The files total is stored empty when fewer than five accounts hold files. No group, no part, always exact. */
+export function storageRows(starts: string, st: Storage): TotalRow[] {
+  const { bytes, holders } = st.files;
+  return [
+    { span: 'day', starts, measure: 'storage_files_bytes', part: '', value: holders >= MIN_HOLDERS ? bytes : null, how: 'exact', of_group: null },
+    { span: 'day', starts, measure: 'storage_db_bytes', part: '', value: st.dbBytes, how: 'exact', of_group: null },
+  ];
 }
 
 export function sessionRows(starts: string, c: WeekCounts, groupOpen: number | null): TotalRow[] {
