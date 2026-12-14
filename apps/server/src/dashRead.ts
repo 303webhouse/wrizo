@@ -147,5 +147,15 @@ export async function readDash(db: Db) {
     },
   };
 
-  return { s1, s2, s3, s4, s5, s6 };
+  // S6b Upkeep, storage used: the newest night with a number, the files writers keep (stored empty under five holders, read "under 5") and the database, each with a seven-day trend. Still the same one select.
+  const storageDays = rows.filter((r) => r.span === 'day' && r.measure === 'storage_db_bytes').map((r) => r.starts);
+  const storageDay = storageDays.length > 0 ? storageDays.reduce((a, b) => (a > b ? a : b)) : null;
+  const storageWeek = storageDay === null ? [] : [6, 5, 4, 3, 2, 1, 0].map((k) => addDays(storageDay, -k));
+  const storage = storageDay === null ? null : {
+    day: storageDay,
+    files: { cell: cell('day', storageDay, 'storage_files_bytes'), trend: storageWeek.map((d) => cell('day', d, 'storage_files_bytes')) },
+    db: { cell: cell('day', storageDay, 'storage_db_bytes'), trend: storageWeek.map((d) => cell('day', d, 'storage_db_bytes')) },
+  };
+
+  return { s1, s2, s3, s4, s5, s6, storage };
 }
