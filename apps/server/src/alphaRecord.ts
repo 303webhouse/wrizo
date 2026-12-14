@@ -11,7 +11,7 @@ export interface Client extends Queryable { release(): void }
 export interface Connectable { connect(): Promise<Client> }
 
 export const ALPHA_MAX_PER_REQUEST = 100;
-export const ALPHA_MAX_PER_DAY = 500;
+export const ALPHA_MAX_PER_DAY = 100;   // Fable, Dec 13: 500 -> 100 (ceiling about 360 MB -> 72 MB a year for 20 writers, measured at 105 bytes a row; a writer past 100 in a day loses the LATER opens of that day: the weekly writers-per-door number is the same unless a door was first opened by her after her 100th that day)
 const listed = new Set<string>(ALPHA_DOORS);
 
 /** ALPHA_ENDS_ON as the owner typed it: a real date, YYYY-MM-DD, or nothing. */

@@ -745,9 +745,15 @@ await withHarness(async (app) => {
   // && routes.blank === `#/page/new?binder=${S}` && routes.board === `#/page/new?kind=board&binder=${S}`
   // && !!bornScreen && !!bornScreen.projectId && bornScreen.pageType === 'script' && !!bornResearch && bornResearch.projectId === S && bornResearch.pageType === 'board',
   // JSON.stringify({ kinds: d0 && d0.kinds, routes, bornScreen, bornResearch }));
-  ok('D1 [successor 4]: NEW DOC - the six door cards (Blank, Story, Script, Paper, Work, Guide), then More, and no New Board (it is the Boards pop-out\'s own door since Dec 2); Blank is an unborn page, and the Boards pop-out\'s New Board door an unborn board, in Top Drawer\'s set; Feature behind Script makes a screenplay page at once; the research-paper deck, found in More, makes its board in that set',
+  // PARKED, NOT DELETED (FIX, Dec 13; Nick, 2:58 am: a Blank page made from the rail opens in Draft, so its address now asks for it with `in=text`). The check as it stood, verbatim; live successor below:
+  // ok('D1 [successor 4]: NEW DOC - the six door cards (Blank, Story, Script, Paper, Work, Guide), then More, and no New Board (it is the Boards pop-out\'s own door since Dec 2); Blank is an unborn page, and the Boards pop-out\'s New Board door an unborn board, in Top Drawer\'s set; Feature behind Script makes a screenplay page at once; the research-paper deck, found in More, makes its board in that set',
+  //   !!d0 && JSON.stringify(d0.kinds.map((k) => k[0])) === JSON.stringify(['blank', 'story', 'script', 'paper', 'work', 'guide', 'more'])
+  //   && routes.blank === `#/page/new?binder=${S}` && routes.board === `#/page/new?kind=board&binder=${S}`
+  //   && !!bornScreen && !!bornScreen.projectId && bornScreen.pageType === 'script' && !!bornResearch && bornResearch.projectId === S && bornResearch.pageType === 'board',
+  //   JSON.stringify({ kinds: d0 && d0.kinds, routes, bornScreen, bornResearch }));
+  ok('D1 [successor 5]: NEW DOC - the six door cards (Blank, Story, Script, Paper, Work, Guide), then More, and no New Board (it is the Boards pop-out\'s own door since Dec 2); Blank is an unborn page in Top Drawer\'s set that asks to open in Draft (`in=text`), and the Boards pop-out\'s New Board door an unborn board; Feature behind Script makes a screenplay page at once; the research-paper deck, found in More, makes its board in that set',
     !!d0 && JSON.stringify(d0.kinds.map((k) => k[0])) === JSON.stringify(['blank', 'story', 'script', 'paper', 'work', 'guide', 'more'])
-    && routes.blank === `#/page/new?binder=${S}` && routes.board === `#/page/new?kind=board&binder=${S}`
+    && routes.blank === `#/page/new?binder=${S}&in=text` && routes.board === `#/page/new?kind=board&binder=${S}`
     && !!bornScreen && !!bornScreen.projectId && bornScreen.pageType === 'script' && !!bornResearch && bornResearch.projectId === S && bornResearch.pageType === 'board',
     JSON.stringify({ kinds: d0 && d0.kinds, routes, bornScreen, bornResearch }));
   // D2: Recent - touch three pages in a known order through the app's own seam, then read

@@ -2,7 +2,7 @@ import { useEffect, useState, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 
 // WITH RAIL NAMES OFF (D8), a name comes out beside the rail while a pointer or the keyboard's focus rests on its icon. It is a drawing only (the button already carries its name for a screen
-// reader), laid over the room: it takes no press and moves nothing. A press, Escape or any typing takes it away. It is portalled to <body> so the rail's own clipping cannot cut it.
+// reader), laid over the room: it takes no press and moves nothing. A mouse press, a lifted finger, Escape or any typing takes it away; a finger on the icon shows it while it rests there. It is portalled to <body> so the rail's own clipping cannot cut it.
 const ITEMS = '.wz-reorg-where-item, .wz-reorg-doors > .wz-strip-item, .wz-strip-foot .wz-strip-item';
 
 // On Arbor's diamonds (wood) a pin has no name beside it, so a pin's name comes out this way whether Rail names is on or off.
@@ -21,17 +21,23 @@ export function RailTip({ rail, doors = true, pins = false, wood = false }: { ra
     };
     const hide = () => setTip(null);
     const over = (e: PointerEvent) => { const i = e.pointerType === 'touch' ? null : itemOf(e.target); if (i) show(i); };
+    // a touch screen has no hover (Fable, Dec 13): the name shows while a finger is on the icon, and goes when it lifts or the press is taken over
+    const down = (e: PointerEvent) => { const i = e.pointerType === 'touch' ? itemOf(e.target) : null; if (i) show(i); else hide(); };
     const out = (e: PointerEvent) => { const from = itemOf(e.target); if (from && itemOf(e.relatedTarget) !== from) hide(); };
     const focus = (e: FocusEvent) => { const i = itemOf(e.target); if (i && i.matches(':focus-visible')) show(i); else hide(); };
     el.addEventListener('pointerover', over);
     el.addEventListener('pointerout', out);
-    el.addEventListener('pointerdown', hide);
+    el.addEventListener('pointerdown', down);
+    el.addEventListener('pointerup', hide);
+    el.addEventListener('pointercancel', hide);
     el.addEventListener('focusin', focus);
     el.addEventListener('focusout', hide);
     return () => {
       el.removeEventListener('pointerover', over);
       el.removeEventListener('pointerout', out);
-      el.removeEventListener('pointerdown', hide);
+      el.removeEventListener('pointerdown', down);
+      el.removeEventListener('pointerup', hide);
+      el.removeEventListener('pointercancel', hide);
       el.removeEventListener('focusin', focus);
       el.removeEventListener('focusout', hide);
     };
