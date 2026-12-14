@@ -92,7 +92,7 @@ try {
   const holes = async () => {
     const found = [];
     const asked = await readable(reader);
-    for (const c of asked.out) if (!c.startsWith('dash.totals.')) found.push(`dash_read reads ${c}`);
+    for (const c of asked.out) if (!c.startsWith('dash.totals.') && !c.startsWith('dash.copies.')) found.push(`dash_read reads ${c}`);
     found.push(...asked.odd.map((x) => `unclear: ${x}`));
     const notPlain = (await pool.query(`select c.relname, c.relkind from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'dash' and c.relkind not in ('r', 'i')`)).rows;
     found.push(...notPlain.map((x) => `dash holds something that is not a plain table: ${x.relname} (${x.relkind})`));
