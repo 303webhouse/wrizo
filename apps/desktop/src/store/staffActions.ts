@@ -55,3 +55,6 @@ export function staffWhatWord(what: string, t: (key: 'staffWhatAccountRestored' 
   const key = STAFF_WORD_KEYS[what];
   return key ? t(key) : what;
 }
+
+// the harness's door, as the Alpha record's and the switch's: it lets a browser check or a frame stand a signed-in writer up against a stand-in server. The real server still decides.
+if (typeof window !== 'undefined') (window as unknown as { wrizoStaffActions?: typeof staffActionsStore }).wrizoStaffActions = staffActionsStore;
