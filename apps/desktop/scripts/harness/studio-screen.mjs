@@ -95,11 +95,12 @@ async function run(app, part) {
     // Case > Saltwater: two Pages, and a Board of two Cards that is linked to the World Bible
     await ev(`(() => { const d = window.wrizoCreateDrawer('Case'); const p = window.wrizoCreateProject('Saltwater'); window.wrizoSetProjectDrawer(p.id, d.id);
       const at = '2026-04-01T00:00:00.000Z';
-      window.wrizoCreateJournalPage({ id: 'st-wb', text: ${J(WB)}, projectId: p.id, pageType: 'manuscript', origin: 'project', source: 'page', createdAt: at });
-      window.wrizoCreateJournalPage({ id: 'st-c2', text: ${J(C2)}, projectId: p.id, pageType: 'manuscript', origin: 'project', source: 'page', createdAt: '2026-04-02T00:00:00.000Z' });
+      window.wrizoCreateJournalPage({ id: 'st-wb', text: ${J(`World Bible\n${WB}`)}, projectId: p.id, pageType: 'manuscript', origin: 'project', source: 'page', createdAt: at });
+      window.wrizoCreateJournalPage({ id: 'st-c2', text: ${J(`Chapter 2\n${C2}`)}, projectId: p.id, pageType: 'manuscript', origin: 'project', source: 'page', createdAt: '2026-04-02T00:00:00.000Z' });
       window.wrizoCreateJournalPage({ id: 'st-b', text: 'Saltwater board', pageType: 'board', projectId: p.id, origin: 'project', source: 'page', createdAt: '2026-04-03T00:00:00.000Z',
         boxes: [{ id: 'st-varn', kind: 'text', text: 'Varn\\nA harbour town. Tide tables in every kitchen.', x: 0.42, y: 0.4, w: 0.2, h: 0.12, z: 1 }, { id: 'st-tax', kind: 'text', text: 'Who taxes the harbour?', x: 0.7, y: 0.1, w: 0.2, h: 0.08, z: 2 }],
-        pageLinks: [{ id: 'st-l1', aEntryId: 'st-b', bEntryId: 'st-wb', createdAt: at, updatedAt: at }] });
+      });
+      window.wrizoPatchEntry('st-b', { pageLinks: [{ id: 'st-l1', aEntryId: 'st-b', bEntryId: 'st-wb', createdAt: at, updatedAt: at }] });
       ${noAi ? "window.wrizoPrefs.set('noAi', { on: true });" : ''}
       window.wrizoFlushNow(); return null; })()`);
     await ev(`window.__places = ${J(PLACES)}; window.__rels = ${J([...RELS, REL_C2])}; window.__questions = ${J(QUESTIONS)}; null`);
