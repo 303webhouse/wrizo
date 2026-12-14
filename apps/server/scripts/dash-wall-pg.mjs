@@ -28,6 +28,7 @@ const FILL_READS = [
   'public.sessions_log.user_id', 'public.sessions_log.started_at', 'public.sessions_log.desk_opened_at', 'public.sessions_log.first_keystroke_at', 'public.sessions_log.duration_sec', 'public.sessions_log.words', 'public.sessions_log.surface',
   'public.alpha_events.user_id', 'public.alpha_events.door', 'public.alpha_events.at',
   'public.first_steps_daily.day', 'public.first_steps_daily.step', 'public.first_steps_daily.n',
+  'public.tutor_daily.day', 'public.tutor_daily.kind', 'public.tutor_daily.n',
   'dash.totals.span', 'dash.totals.starts', 'dash.totals.measure', 'dash.totals.part', 'dash.totals.value', 'dash.totals.made_on', 'dash.totals.how', 'dash.totals.of_group',
 ];
 
