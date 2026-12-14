@@ -167,16 +167,27 @@ try {
   await wall.buildDashWall(pool);
   ok('J19 the job counts and writes AS the filling role: with the app\'s right to become that role taken away it fails, and the wall puts it back', noRole === '42501' && (await totalRows()) === 0, noRole);
 
+  // each of the two guards alone keeps a week from being written twice: with the list of weeks already written taken out, the own refusal of the insert still does it
+  {
+    await wipe();
+    let one;
+    try { one = loadServer({ files: FILES.filter((f) => !['env.ts', 'db.ts', 'migrate.ts', 'dashWall.ts'].includes(f)), mutate: { 'dashJob.ts': swap("filled: await filled(client, 'week', 'accounts_open')", 'filled: []') } }); } catch (e) { one = null; }
+    let twice = null, after = null;
+    if (one) { try { const mod = one.load('dashJob.ts'); await fill('2026-12-14', mod); await fill('2026-12-14', mod); after = await totalRows(); } catch (e) { twice = e.code || 'error'; } finally { one.cleanup(); } }
+    ok('J20 either guard alone is enough: with the list of weeks already written taken out, running the same night twice still writes each row once', one !== null && twice === null && after === 3, { twice, after });
+  }
+
   // ---- mutants: one edit to a copy of the job, run against the same world ----
   const mutant = async (name, anchor, to, scenario) => {
     let m;
-    try { m = loadServer({ files: FILES.filter((f) => !['env.ts', 'db.ts', 'migrate.ts', 'dashWall.ts'].includes(f)), mutate: { 'dashJob.ts': swap(anchor, to) } }); } catch (e) { ok(name, false, 'the anchor was not found: ' + anchor.slice(0, 60)); return; }
+    const pairs = Array.isArray(anchor) ? anchor : [[anchor, to]];
+    try { m = loadServer({ files: FILES.filter((f) => !['env.ts', 'db.ts', 'migrate.ts', 'dashWall.ts'].includes(f)), mutate: { 'dashJob.ts': (src) => pairs.reduce((acc, [a, b]) => swap(a, b)(acc), src) } }); } catch (e) { ok(name, false, 'the anchor was not found: ' + String(pairs[0][0]).slice(0, 60)); return; }
     let caught = false;
     try { await wipe(); caught = (await scenario(m.load('dashJob.ts'))) === true; } catch (e) { caught = true; } finally { m.cleanup(); await wipe(); await wall.buildDashWall(pool); }
     ok(name, caught, 'the mutant was not caught');
   };
   await mutant('M1 (mutant) the session numbers on the account lag: they are written the day after, J2 turns red', "lag: 'sessions'", "lag: 'accounts'", async (mod) => { await fill('2026-12-14', mod); return (await rows()).some((r) => r.measure === 'writers_wrote'); });
-  await mutant('M2 (mutant) no guard against writing a week twice: the second run fails, J11 turns red', ' on conflict do nothing', '', async (mod) => { await fill('2026-12-17', mod); await fill('2026-12-17', mod); return false; });
+  await mutant('M2 (mutant) neither guard against writing a week twice (the list of weeks already written, and the own refusal of the insert): the second run fails, J11 turns red', [[' on conflict do nothing', ''], ["filled: await filled(client, 'week', 'accounts_open')", 'filled: []']], '', async (mod) => { await fill('2026-12-14', mod); await fill('2026-12-14', mod); return false; });
   await mutant('M3 (mutant) no switch to the filling role: with that right taken away it still runs, J19 turns red', 'set local role dash_fill', 'select 1', async (mod) => {
     await takeBack();
     try { await fill('2027-03-01', mod); return true; } catch (e) { return false; }
