@@ -99,7 +99,7 @@ try {
 
   // ---- what the route's own file may touch ----
   ok('S8 the route reads no session, cookie, user or address of its own, and the table it writes is first_steps_daily alone',
-    SRC.length > 0 && !/req\.session|\.cookies?\b|req\.get\(|req\.headers|req\.ip|remoteAddress|user_id|userId|res\.cookie|set-cookie/i.test(bare) && /first_steps_daily/.test(bare) && !/insert into (?!first_steps_daily)|update (?!set|first_steps_daily)/i.test(bare), bare.length);
+    SRC.length > 0 && !/req\.session|\.cookies?\b|req\.get\(|req\.headers|req\.ip|remoteAddress|user_id|userId|res\.cookie|set-cookie/i.test(bare) && /first_steps_daily/.test(bare) && !/insert into (?!first_steps_daily)|update (?!set\b|first_steps_daily)/i.test(bare), bare.length);
   const order = (name) => INDEX.indexOf(name);
   ok('S9 it is mounted in index.ts BEFORE the session middleware (so no session can touch the answer), and the app keeps the switch OFF',
     order('firstStepsRouter') > 0 && order('app.use(sessionMiddleware)') > 0 && order("app.use('/api', firstStepsRouter") > 0 && order("app.use('/api', firstStepsRouter") < order('app.use(sessionMiddleware)') && /export const FIRST_STEPS_ON = false\b/.test(SRC), { at: order("app.use('/api', firstStepsRouter"), session: order('app.use(sessionMiddleware)') });
