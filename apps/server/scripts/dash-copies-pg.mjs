@@ -1,7 +1,7 @@
 // TRUST, S6c, THE COPY TILE, ON A REAL POSTGRES (Fable, Dec 14, 9:31 am: "(iii) The copy tile is written by the hand that saw it, with no Railway token; ... (v) the copy tile needs no sentence").
 // dash.copies(made_on, bytes, seen_on): one row for each copy of the database that was made (a date and a size), with `seen_on` set only by a person who has looked at the copy. NOTHING in the app writes it: not the job, not the filling role.
 //   the dashboard's role may read it and change nothing; the filling role has nothing to do with it
-//   readCopies(db) (dashRead.ts, a function of its own so readDash still asks ONE question of ONE table) hands the newest row back: "Seen <date>" only when seen_on is set, else "Made <date>, not yet seen"
+//   readCopies(db) (dashCopies.ts, a file of its own so readDash still asks ONE question of ONE table) hands the newest row back: "Seen <date>" only when seen_on is set, else "Made <date>, not yet seen"
 // Red first. SAFETY: refuses to run unless DATABASE_URL names a database on THIS machine (dash-copies-pg-ci.mjs makes a throwaway one on a hosted runner).
 //   DATABASE_URL=postgres://<a role that may create roles>:<password>@127.0.0.1:5432/<empty db> node apps/server/scripts/dash-copies-pg.mjs
 import fs from 'node:fs';
@@ -20,8 +20,8 @@ if (!['localhost', '127.0.0.1', '::1', '[::1]'].includes(host)) { console.error(
 process.env.SESSION_SECRET = process.env.SESSION_SECRET || 'local-check-secret';
 process.env.NODE_ENV = 'test';
 
-const FILES = ['env.ts', 'db.ts', 'migrate.ts', 'alphaDoors.ts', 'dashWall.ts', 'dashFloor.ts', 'dashWeeks.ts', 'dashCounts.ts', 'dashRows.ts', 'dashJob.ts', 'dashRead.ts'];
-const CODE_FILES = ['dashFloor.ts', 'dashRead.ts'];
+const FILES = ['env.ts', 'db.ts', 'migrate.ts', 'alphaDoors.ts', 'dashWall.ts', 'dashFloor.ts', 'dashWeeks.ts', 'dashCounts.ts', 'dashRows.ts', 'dashJob.ts', 'dashCopies.ts'];
+const CODE_FILES = ['dashCopies.ts'];
 const s = loadServer({ files: FILES });
 const { pool } = s.load('db.ts');
 const pg = svRequire('pg');
@@ -47,16 +47,17 @@ try {
   const reader = new pg.Client({ connectionString: readerUrl.href });
   await reader.connect();
   const as = async (role, sql) => { const c = await pool.connect(); try { await c.query('begin'); await c.query(`set local role ${role}`); const r = await c.query(sql); await c.query('rollback'); return 'ok:' + r.rowCount; } catch (e) { await c.query('rollback').catch(() => {}); return e.code || 'error'; } finally { c.release(); } };
+  const viaReader = async (sql) => { try { const r = await reader.query(sql); return 'ok:' + r.rowCount; } catch (e) { return e.code || 'error'; } };
   const out = there ? {
-    readerRead: await as('dash_read', 'select made_on, bytes, seen_on from dash.copies'),
-    readerWrite: await as('dash_read', `insert into dash.copies (made_on, bytes) values ('2026-12-02', 1)`),
+    readerRead: await viaReader('select made_on, bytes, seen_on from dash.copies'),
+    readerWrite: await viaReader(`insert into dash.copies (made_on, bytes) values ('2026-12-02', 1)`),
     fillRead: await as('dash_fill', 'select made_on from dash.copies'),
     fillWrite: await as('dash_fill', `insert into dash.copies (made_on, bytes) values ('2026-12-02', 1)`),
   } : {};
   ok('C3 the dashboard\'s role reads the copies and writes nothing to them; the filling role can neither read nor write them', there && out.readerRead.startsWith('ok:') && out.readerWrite !== 'ok' && /^(42501|25006)$/.test(out.readerWrite) && out.fillRead === '42501' && out.fillWrite === '42501', out);
 
   // ---- the reading ----
-  const mod = s.load('dashRead.ts');
+  const mod = s.load('dashCopies.ts');
   const get = async (m = mod) => (m.readCopies ? m.readCopies(reader) : 'NO readCopies');
   const none = await get();
   ok('C4 no row yet: the reader says so with null (not zero, not "never")', none === null, none);
@@ -75,18 +76,18 @@ try {
   await pool.query(`delete from dash.copies`);
   await job.fillDashTotals(pool, '2026-12-28', { firstDay: '2026-12-07', firstMonth: '2026-11-01', firstDailyDay: '2026-12-07' });
   const afterJob = there ? (await pool.query('select count(*)::int as n from dash.copies')).rows[0].n : -1;
-  const appFiles = fs.readdirSync(path.join(SERVER, 'src')).filter((f) => f.endsWith('.ts') && f !== 'dashWall.ts' && f !== 'dashRead.ts');
+  const appFiles = fs.readdirSync(path.join(SERVER, 'src')).filter((f) => f.endsWith('.ts') && f !== 'dashWall.ts' && f !== 'dashCopies.ts');
   const writers = appFiles.filter((f) => /dash\.copies/.test(read(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '')));
   ok('C8 nothing in the app writes it: a night of the job leaves it as it was, and no file but the wall and the reader names it', afterJob === 0 && J(writers) === J([]), { afterJob, writers });
-  const rd = read('dashRead.ts').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
-  ok('C9 the reader reads the copies with one select, never writes, and readDash is untouched by it (still one select of dash.totals)', /export async function readCopies/.test(rd) && !/\b(insert|update|delete)\b\s+(into|dash|from)?/i.test(rd.slice(rd.indexOf('export async function readCopies'))), rd.length);
+  const rd = read('dashCopies.ts').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+  ok('C9 the reader reads the copies with one select, never writes, and it lives in a file of its own, so readDash is untouched (still one select of dash.totals)', /export async function readCopies/.test(rd) && !/\b(insert|update|delete)\b\s+(into|dash|from)?/i.test(rd.slice(rd.indexOf('export async function readCopies'))), rd.length);
 
   // ---- mutants ----
   const mutant = async (name, anchor, to, scenario) => {
     let m;
-    try { m = loadServer({ files: CODE_FILES, mutate: { 'dashRead.ts': swap(anchor, to) } }); } catch (e) { ok(name, false, 'the anchor was not found: ' + anchor.slice(0, 70)); return; }
+    try { m = loadServer({ files: CODE_FILES, mutate: { 'dashCopies.ts': swap(anchor, to) } }); } catch (e) { ok(name, false, 'the anchor was not found: ' + anchor.slice(0, 70)); return; }
     let caught = false;
-    try { caught = (await scenario(m.load('dashRead.ts'))) === true; } catch (e) { caught = true; } finally { m.cleanup(); }
+    try { caught = (await scenario(m.load('dashCopies.ts'))) === true; } catch (e) { caught = true; } finally { m.cleanup(); }
     ok(name, caught, 'the mutant was not caught');
   };
   await pool.query(`delete from dash.copies`);
