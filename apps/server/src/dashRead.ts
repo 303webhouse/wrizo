@@ -135,5 +135,17 @@ export async function readDash(db: Db) {
     madeAccount: { cell: cell('week', anchor, 'accounts_joined'), trend: line('accounts_joined') },
   };
 
-  return { s1, s2, s3, s4, s5 };
+  // S6 Upkeep (Fable, Dec 14, 9:31 am), the Tutor asks (S6a): the newest day with a total, the day's two numbers (asked, stopped), each a cell with a seven-day trend. Totals of calls for the whole app, no account on either: under five is stored empty and read "under 5".
+  const askDays = rows.filter((r) => r.span === 'day' && r.measure === 'tutor_asks').map((r) => r.starts);
+  const anchorDay = askDays.length > 0 ? askDays.reduce((a, b) => (a > b ? a : b)) : null;
+  const sevenDays = anchorDay === null ? [] : [6, 5, 4, 3, 2, 1, 0].map((k) => addDays(anchorDay, -k));
+  const s6 = anchorDay === null ? null : {
+    day: anchorDay,
+    asks: {
+      asked: { cell: cell('day', anchorDay, 'tutor_asks'), trend: sevenDays.map((d) => cell('day', d, 'tutor_asks')) },
+      stopped: { cell: cell('day', anchorDay, 'tutor_stopped'), trend: sevenDays.map((d) => cell('day', d, 'tutor_stopped')) },
+    },
+  };
+
+  return { s1, s2, s3, s4, s5, s6 };
 }

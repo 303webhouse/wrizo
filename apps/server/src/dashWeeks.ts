@@ -13,7 +13,7 @@ const LAG_DAYS = {
 } as const;
 const MAX_PER_RUN = 8;
 
-export type Span = 'week' | 'month';
+export type Span = 'week' | 'month' | 'day';
 export type Lag = keyof typeof LAG_DAYS;
 
 /** Days since 1970-01-01, or null when the text is not a real calendar day. */
@@ -55,11 +55,12 @@ function nextMonthStart(day: string): string {
   return mo === 12 ? `${y + 1}-01-01` : `${String(y).padStart(4, '0')}-${String(mo + 1).padStart(2, '0')}-01`;
 }
 
-const nextStart = (span: Span, start: string): string => (span === 'week' ? addDays(start, 7) : nextMonthStart(start));
+const nextStart = (span: Span, start: string): string => (span === 'day' ? addDays(start, 1) : span === 'week' ? addDays(start, 7) : nextMonthStart(start));
 
 /** The first span start that begins on or after firstDay. */
 function firstSpanStart(span: Span, firstDay: string): string {
   // FIRST-BEGIN
+  if (span === 'day') return firstDay;   // S6: a day has no part-span to skip
   const here = span === 'week' ? weekStart(firstDay) : monthStart(firstDay);
   return here === firstDay ? here : nextStart(span, here);
 }
@@ -68,7 +69,7 @@ export interface DueArgs { span: Span; today: string; firstDay: string; filled: 
 
 /** The closed, unfilled spans to fill tonight, oldest first, at most eight. Anything it cannot read gives nothing. */
 export function spansDue(a: DueArgs): string[] {
-  if (!a || (a.span !== 'week' && a.span !== 'month') || !Object.prototype.hasOwnProperty.call(LAG_DAYS, a.lag) || !Array.isArray(a.filled)) return [];
+  if (!a || (a.span !== 'week' && a.span !== 'month' && a.span !== 'day') || !Object.prototype.hasOwnProperty.call(LAG_DAYS, a.lag) || !Array.isArray(a.filled)) return [];
   const today = dayNumber(a.today);
   if (today === null || dayNumber(a.firstDay) === null) return [];
   // CLOCK-BEGIN
