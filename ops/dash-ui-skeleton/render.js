@@ -1,7 +1,7 @@
 // render.js - the owner dashboard's SKELETON: builds each screen's markup from its fixture (fixtures/sN.js). MADE-UP NUMBERS throughout.
 // A classic script, so a browser page, the frames job and the check's sandbox all read it the same way; it only builds strings and touches no page, network or storage.
-// The strict floor lives here, once (floor / floorLabel): a count of 1 to 4 reads "under 5", a true 0 reads "none", and a count that is big only because the REST of its group is 1 to 4
-// reads "<group less 4> or more of <group>" (Fable, Dec 12: never a number about fewer than five writers, and never a label that says the most-used door is unused).
+// EVERY COUNT IS A CELL { kind, value, of, text } (TRUST's reader, Dec 14): exact | none | under5 | atleast | soon. The screen DRAWS a cell's own words and works out nothing: no floor, no share, no total, no date sum.
+// What it still does is formatting (digit grouping), ranking rows (exact ones by size, the hidden ones after them by name, so no order gives a small count away) and drawing (bar lengths and heights).
 (function (root) {
   var DASH = root.DASH = root.DASH || { fixtures: {} };
   var fx = function () { return DASH.fixtures; };   // read at draw time, so a changed fixture shows
@@ -10,20 +10,10 @@
   function num(n) { var p = String(n).split('.'); p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ','); return p.join('.'); }
   function pct(a, b) { return b > 0 ? Math.max(0, Math.min(100, (a / b) * 100)) : 0; }
 
-  // TRUST's F2 conditions (Fable, Dec 13, 6:55 am), in this order:
-  //   a true 0 -> "none"; the count itself 1 to 4 -> "under 5";
-  //   the REST (group less count) 1 to 4: if the group less 4 is 5 or more -> "<group less 4> or more of <group>", else "under 5" (a range that starts under 5 says nothing a writer could use);
-  //   anything else -> the number.
-  function floor(n, group) {
-    if (n === 0) return { kind: 'none', text: 'none' };
-    if (n < 5) return { kind: 'under', text: 'under 5' };
-    if (group && group - n >= 1 && group - n <= 4) {
-      if (group - 4 >= 5) return { kind: 'range', text: (group - 4) + ' or more of ' + group, at: group - 4 };
-      return { kind: 'under', text: 'under 5' };
-    }
-    return { kind: 'exact', text: num(n) };
-  }
-  function floorLabel(n, group) { return floor(n, group).text; }
+  // ---- cells ----
+  function isExact(c) { return c.kind === 'exact' && typeof c.value === 'number'; }
+  function shown(c) { return isExact(c) ? num(c.value) : esc(c.text); }   // a number is grouped; every other kind is its own words
+  function rank(c) { return c.kind === 'atleast' ? 0 : c.kind === 'exact' ? 1 : c.kind === 'under5' ? 2 : c.kind === 'none' ? 3 : 4; }
 
   // ---- icons (24 x 24, drawn with the text colour) ----
   var ICONS = {
@@ -70,33 +60,40 @@
       '</section>';
   }
   function pill(text) { return '<span class="pill">' + esc(text) + '</span>'; }
-  function spark(points, o) {
+  // a line over cells: an exact cell is a point; a hidden or not-yet cell is a GAP (the line breaks there, and no number is invented)
+  function spark(cells, o) {
     o = o || {};
     var w = o.w || 320, h = o.h || 70, pad = 5;
-    var lo = Math.min.apply(null, points), hi = Math.max.apply(null, points), span = hi - lo || 1;
-    var xy = points.map(function (v, i) { return [pad + (i * (w - 2 * pad)) / (points.length - 1), h - pad - ((v - lo) / span) * (h - 2 * pad)]; });
-    var last = xy[xy.length - 1];
+    var vals = cells.map(function (c) { return isExact(c) ? c.value : null; });
+    var known = vals.filter(function (v) { return v !== null; });
+    if (known.length === 0) return '<svg class="spark' + (o.cls ? ' ' + o.cls : '') + '" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="trend, made-up numbers"></svg>';
+    var lo = Math.min.apply(null, known), hi = Math.max.apply(null, known), span = hi - lo || 1, n = Math.max(cells.length - 1, 1);
+    var xy = vals.map(function (v, i) { return v === null ? null : [pad + (i * (w - 2 * pad)) / n, h - pad - ((v - lo) / span) * (h - 2 * pad)]; });
+    var runs = [], cur = [];
+    xy.forEach(function (p) { if (p) cur.push(p); else { if (cur.length) runs.push(cur); cur = []; } });
+    if (cur.length) runs.push(cur);
+    var last = null; for (var i = xy.length - 1; i >= 0; i--) { if (xy[i]) { last = xy[i]; break; } }
     return '<svg class="spark' + (o.cls ? ' ' + o.cls : '') + '" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="trend, made-up numbers">' +
-      '<polyline points="' + xy.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ') + '"/>' +
-      xy.map(function (p, i) { return i === xy.length - 1 ? '' : '<circle class="dot" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="1.8"/>'; }).join('') +
-      '<circle class="end" cx="' + last[0].toFixed(1) + '" cy="' + last[1].toFixed(1) + '" r="3.4"/></svg>';
+      runs.filter(function (r) { return r.length > 1; }).map(function (r) { return '<polyline points="' + r.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ') + '"/>'; }).join('') +
+      xy.map(function (p) { return !p || p === last ? '' : '<circle class="dot" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="1.8"/>'; }).join('') +
+      (last ? '<circle class="end" cx="' + last[0].toFixed(1) + '" cy="' + last[1].toFixed(1) + '" r="3.4"/>' : '') + '</svg>';
   }
   function axis(a, b) { return '<div class="axis"><span>' + esc(a) + '</span><span>' + esc(b) + '</span></div>'; }
 
-  // a ranked list of bars, each row floored against its group (S4); the rows that show a range or "under 5" come after the exact ones, in the name's order, so no order leaks a small count
-  function barRows(group, rows) {
-    var list = rows.map(function (r) { return { name: r[0], n: r[1], f: floor(r[1], group) }; });
-    var rank = function (f) { return f.kind === 'range' ? 0 : f.kind === 'exact' ? 1 : f.kind === 'under' ? 2 : 3; };
-    list.sort(function (a, b) {
-      if (rank(a.f) !== rank(b.f)) return rank(a.f) - rank(b.f);
-      if (a.f.kind === 'exact') return b.n - a.n;
+  // a ranked list of bars, one row per { name, cell } (S4): the cell's own words, a bar for what has a number, a hatched bar for what is hidden
+  function barRows(rows) {
+    var list = rows.slice().sort(function (a, b) {
+      if (rank(a.cell) !== rank(b.cell)) return rank(a.cell) - rank(b.cell);
+      if (a.cell.kind === 'exact') return b.cell.value - a.cell.value;
       return a.name < b.name ? -1 : a.name > b.name ? 1 : 0;
     });
     return '<ul class="bars">' + list.map(function (r) {
-      if (r.f.kind === 'none') return '<li><span class="rn">' + esc(r.name) + '</span><span class="track"></span><span class="val none">none</span></li>';
-      if (r.f.kind === 'exact') return '<li><span class="rn">' + esc(r.name) + '</span><span class="track"><i class="bar" style="width:' + pct(r.n, group).toFixed(1) + '%"></i></span><span class="val">' + num(r.n) + '</span></li>';
-      var width = r.f.kind === 'range' ? pct(r.f.at, group) : 12;
-      return '<li><span class="rn">' + esc(r.name) + '</span><span class="track"><i class="bar hatched" style="width:' + width.toFixed(1) + '%"></i></span><span class="val">' + pill(r.f.text) + '</span></li>';
+      var c = r.cell, name = '<span class="rn">' + esc(r.name) + '</span>';
+      if (c.kind === 'none') return '<li>' + name + '<span class="track"></span><span class="val none">' + esc(c.text) + '</span></li>';
+      if (c.kind === 'soon') return '<li>' + name + '<span class="track"></span><span class="val soon">' + esc(c.text) + '</span></li>';
+      if (c.kind === 'exact') return '<li>' + name + '<span class="track"><i class="bar" style="width:' + pct(c.value, c.of || c.value).toFixed(1) + '%"></i></span><span class="val">' + shown(c) + '</span></li>';
+      var width = c.kind === 'atleast' ? pct(c.value, c.of) : 12;
+      return '<li>' + name + '<span class="track"><i class="bar hatched" style="width:' + width.toFixed(1) + '%"></i></span><span class="val">' + pill(c.text) + '</span></li>';
     }).join('') + '</ul>';
   }
 
@@ -144,32 +141,30 @@
   };
 
   SCREEN.s1 = function (d) {
-    var weeks = d.joined.weeks, shown = weeks.map(function (w) { return floor(w[1]).kind === 'exact' ? w[1] : 0; }), top = Math.max.apply(null, shown) || 1;
-    var joined = '<div class="big">' + num(d.joined.thisWeek) + '</div><p class="cap">new accounts this week</p><div class="cols">' + weeks.map(function (w) {
-      var f = floor(w[1]);
-      return '<div class="col"><span class="cv">' + (f.kind === 'exact' ? num(w[1]) : esc(f.text)) + '</span><i class="cb' + (f.kind === 'exact' ? '' : ' hatched') + '" style="height:' + (f.kind === 'exact' ? Math.round((w[1] / top) * 46) : 14) + 'px"></i><span class="cd">' + esc(w[0]) + '</span></div>';
+    var weeks = d.joined.weeks, top = Math.max.apply(null, weeks.map(function (w) { return isExact(w.cell) ? w.cell.value : 0; })) || 1;
+    var joined = '<div class="big">' + shown(d.joined.thisWeek) + '</div><p class="cap">new accounts this week</p><div class="cols">' + weeks.map(function (w) {
+      var ex = isExact(w.cell);
+      return '<div class="col"><span class="cv">' + shown(w.cell) + '</span><i class="cb' + (ex ? '' : ' hatched') + '" style="height:' + (ex ? Math.round((w.cell.value / top) * 46) : 14) + 'px"></i><span class="cd">' + esc(w.start) + '</span></div>';
     }).join('') + '</div>';
-    var share = Math.round((d.wrote.writers / d.accounts.open) * 100);
-    var del = floor(d.deleted.count);
     return '<div class="grid g3">' +
-      card({ title: 'Accounts open', icon: 'users', ask: d.accounts.ask, body: '<div class="big">' + num(d.accounts.open) + '</div><p class="cap">at the end of the week</p><p class="note">' + ico('eye-off') + '<span>' + esc(d.accounts.note) + '</span></p>' }) +
+      card({ title: 'Accounts open', icon: 'users', ask: d.accounts.ask, body: '<div class="big">' + shown(d.accounts.open) + '</div><p class="cap">at the end of the week</p><p class="note">' + ico('eye-off') + '<span>' + esc(d.accounts.note) + '</span></p>' }) +
       card({ title: 'Joined', icon: 'plus', ask: d.joined.ask, body: joined }) +
-      card({ title: 'Asked to be deleted', icon: 'minus', ask: d.deleted.ask, body: '<div class="big quiet">' + esc(del.text) + '</div><p class="cap">' + esc(d.deleted.line) + '</p><p class="plain">' + esc(d.deleted.note) + '</p>' }) +
-      card({ title: 'Wrote', icon: 'pencil', ask: d.wrote.ask, body: '<div class="big">' + num(d.wrote.writers) + '</div><p class="cap">writers who wrote this week · ' + share + '% of open accounts</p>' + spark(d.wrote.trend) + axis(d.wrote.from, d.wrote.to) }) +
-      card({ title: 'Minutes written', icon: 'clock', ask: d.minutes.ask, body: '<div class="big">' + num(d.minutes.total) + '</div><p class="cap">all writers together</p>' + spark(d.minutes.trend) + axis(d.minutes.from, d.minutes.to) }) +
-      card({ title: 'Words written', icon: 'lines', ask: d.words.ask, body: '<div class="big">' + num(d.words.total) + '</div><p class="cap">all writers together</p>' + spark(d.words.trend) + axis(d.words.from, d.words.to) }) +
+      card({ title: 'Asked to be deleted', icon: 'minus', ask: d.deleted.ask, body: '<div class="big' + (isExact(d.deleted.count) ? '' : ' quiet') + '">' + shown(d.deleted.count) + '</div><p class="cap">' + esc(d.deleted.line) + '</p><p class="plain">' + esc(d.deleted.note) + '</p>' }) +
+      card({ title: 'Wrote', icon: 'pencil', ask: d.wrote.ask, body: '<div class="big">' + shown(d.wrote.writers) + '</div><p class="cap">writers who wrote this week</p>' + spark(d.wrote.trend) + axis(d.wrote.from, d.wrote.to) }) +
+      card({ title: 'Minutes written', icon: 'clock', ask: d.minutes.ask, body: '<div class="big">' + shown(d.minutes.total) + '</div><p class="cap">all writers together</p>' + spark(d.minutes.trend) + axis(d.minutes.from, d.minutes.to) }) +
+      card({ title: 'Words written', icon: 'lines', ask: d.words.ask, body: '<div class="big">' + shown(d.words.total) + '</div><p class="cap">all writers together</p>' + spark(d.words.trend) + axis(d.words.from, d.words.to) }) +
       '</div>';
   };
 
   SCREEN.s2 = function (d) {
     var head = '<div class="trow thead"><span>Joined in</span>' + d.windows.map(function (w) { return '<span>' + esc(w) + '</span>'; }).join('') + '</div>';
     var rows = d.cohorts.map(function (c) {
-      return '<div class="trow"><span class="cohort"><b>' + esc(c.name) + '</b><small>' + c.joined + ' joined</small></span>' + c.back.map(function (n) {
-        if (n === null) return '<span class="cell soon">Too soon to count</span>';
-        var f = floor(n, c.joined);
-        if (f.kind === 'exact') return '<span class="cell"><span class="cbig">' + num(n) + '<small> of ' + c.joined + '</small></span><span class="meter"><i style="width:' + pct(n, c.joined).toFixed(1) + '%"></i></span></span>';
-        if (f.kind === 'range') return '<span class="cell">' + pill(f.text) + '</span>';
-        return '<span class="cell">' + pill(f.text) + '<small class="of">of ' + c.joined + '</small></span>';
+      var of = isExact(c.joined) ? c.joined.value : null;
+      return '<div class="trow"><span class="cohort"><b>' + esc(c.name) + '</b><small>' + shown(c.joined) + ' joined</small></span>' + c.back.map(function (b) {
+        if (b.kind === 'soon') return '<span class="cell soon">' + esc(b.text) + '</span>';
+        if (b.kind === 'exact') return '<span class="cell"><span class="cbig">' + shown(b) + (of === null ? '' : '<small> of ' + num(of) + '</small>') + '</span>' + (of === null ? '' : '<span class="meter"><i style="width:' + pct(b.value, of).toFixed(1) + '%"></i></span>') + '</span>';
+        if (b.kind === 'under5' && of !== null) return '<span class="cell">' + pill(b.text) + '<small class="of">of ' + num(of) + '</small></span>';
+        return '<span class="cell">' + pill(b.text) + '</span>';
       }).join('') + '</div>';
     }).join('');
     return '<div class="stack">' +
@@ -177,19 +172,23 @@
       '<section class="card notes">' + d.notes.map(function (n) { return '<p class="note">' + ico(n[0]) + '<span>' + esc(n[1]) + '</span></p>'; }).join('') + '</section></div>';
   };
 
+  // S3: each week is a shape; the bands are cells. A band that merged two parts (the job's doing, never half hidden) is hatched and keeps its own words.
   SCREEN.s3 = function (d) {
-    var totals = d.weeks.map(function (w) { return w[1][0] + w[1][1] + w[1][2]; }), top = Math.max.apply(null, totals), area = 196;
-    var cols = d.weeks.map(function (w, i) {
-      var p = w[1], total = totals[i], height = Math.round((total / top) * area), fold = p[2] < 5, segs;
-      if (fold) segs = [['b1', p[0], false], ['b2', p[1] + p[2], true]];
-      else segs = [['b1', p[0], false], ['b2', p[1], false], ['b3', p[2], false]];
-      return '<div class="wk"><span class="wt">' + total + '</span><div class="stack-bar" style="height:' + height + 'px">' + segs.slice().reverse().map(function (s) {
-        return '<span class="seg ' + s[0] + (s[2] ? ' fold' : '') + '" style="flex:' + s[1] + '"><b>' + s[1] + '</b></span>';
-      }).join('') + '</div><span class="wd">' + esc(w[0]) + '</span></div>';
+    var top = Math.max.apply(null, d.weeks.map(function (w) { return isExact(w.wrote) ? w.wrote.value : 0; })) || 1, area = 196;
+    var cols = d.weeks.map(function (w) {
+      if (w.shape === 'soon') return '<div class="wk"><span class="wt soon">' + esc(w.wrote.text) + '</span><div class="stack-bar" style="height:0"></div><span class="wd">' + esc(w.start) + '</span></div>';
+      var height = isExact(w.wrote) ? Math.round((w.wrote.value / top) * area) : 60, segs;
+      var merged = w.shape === 'two-plus' ? 1 : w.shape === 'one-to-three' ? 0 : -1;
+      if (w.shape === 'hidden' || w.bands.length === 0) segs = '<span class="seg fold" style="flex:1"></span>';
+      else segs = w.bands.map(function (b, i) {
+        var cls = merged === i ? 'fold' : 'b' + (w.shape === 'one-to-three' ? 3 : i + 1);
+        return '<span class="seg ' + cls + '" style="flex:' + (isExact(b.cell) ? b.cell.value : 1) + '"><b>' + shown(b.cell) + '</b></span>';
+      }).reverse().join('');
+      return '<div class="wk"><span class="wt">' + shown(w.wrote) + '</span><div class="stack-bar" style="height:' + height + 'px">' + segs + '</div><span class="wd">' + esc(w.start) + '</span></div>';
     }).join('');
     var legend = '<div class="legend">' + d.bands.map(function (b, i) { return '<span><i class="sw b' + (i + 1) + '"></i>' + esc(b) + '</span>'; }).join('') + '<span class="fold-key"><i class="sw fold"></i>' + esc(d.foldedKey) + '</span></div>';
     function tile(t, icon, green) {
-      return card({ title: t.title, icon: icon, ask: t.ask, cls: 'tile', body: '<div class="tile-row"><div><div class="big">' + num(t.value) + ' <small>' + esc(t.unit) + '</small></div><p class="cap">' + esc(t.line) + '</p></div>' + spark(t.trend, { w: 150, h: 40, cls: 'mini' + (green ? ' good' : '') }) + '</div>' });
+      return card({ title: t.title, icon: icon, ask: t.ask, cls: 'tile', body: '<div class="tile-row"><div><div class="big">' + shown(t.value) + ' <small>' + esc(t.unit) + '</small></div><p class="cap">' + esc(t.line) + '</p></div>' + spark(t.trend, { w: 150, h: 40, cls: 'mini' + (green ? ' good' : '') }) + '</div>' });
     }
     return '<div class="grid g-writing">' +
       card({ title: d.title, icon: 'calendar', sub: d.sub, ask: d.ask, cls: 'chart', body: '<div class="chart-area">' + cols + '</div>' + legend }) +
@@ -197,62 +196,55 @@
   };
 
   SCREEN.s4 = function (d) {
-    var themeRows = d.themes.rows.slice(), maxH = Math.max.apply(null, themeRows.map(function (r) { return floor(r[1], d.themes.group).kind === 'under' ? 0 : r[2]; })) || 1;
+    var themeRows = d.themes.rows, maxH = Math.max.apply(null, themeRows.map(function (r) { return isExact(r.hours) ? r.hours.value : 0; })) || 1;
     var table = '<table class="ttable"><thead><tr><th>Theme</th><th>Opened by</th><th>Time in it</th></tr></thead><tbody>' + themeRows.map(function (r) {
-      var f = floor(r[1], d.themes.group);
-      if (f.kind === 'under' || f.kind === 'none') return '<tr><td>' + esc(r[0]) + '</td><td>' + pill(f.text) + '</td><td class="dash">—</td></tr>';
-      var opened = f.kind === 'range' ? pill(f.text) : '<b>' + num(r[1]) + '</b>';
-      return '<tr><td>' + esc(r[0]) + '</td><td>' + opened + '</td><td><span class="hrs"><b>' + r[2].toFixed(1) + '</b><small> h</small><i class="hbar" style="width:' + Math.round((r[2] / maxH) * 64) + 'px"></i></span></td></tr>';
+      var opened = isExact(r.writers) ? '<b>' + shown(r.writers) + '</b>' : pill(r.writers.text);
+      var hours = isExact(r.hours) ? '<span class="hrs"><b>' + r.hours.value.toFixed(1) + '</b><small> h</small><i class="hbar" style="width:' + Math.round((r.hours.value / maxH) * 64) + 'px"></i></span>' : '<span class="dash">—</span>';
+      return '<tr><td>' + esc(r.name) + '</td><td>' + opened + '</td><td>' + hours + '</td></tr>';
     }).join('') + '</tbody></table><p class="cap">' + esc(d.themes.foot) + '</p>';
     return '<div class="grid g-doors">' +
-      card({ title: d.doors.title, icon: 'door', sub: d.doors.sub, ask: d.doors.ask, cls: 'tall', body: barRows(d.doors.group, d.doors.rows) }) +
-      card({ title: d.surfaces.title, icon: 'doc', sub: d.surfaces.sub, ask: d.surfaces.ask, body: barRows(d.surfaces.group, d.surfaces.rows) }) +
-      card({ title: d.unlocked.title, icon: 'target', sub: d.unlocked.sub, ask: d.unlocked.ask, body: barRows(d.unlocked.group, d.unlocked.rows) }) +
-      card({ title: d.modes.title, icon: 'list', sub: d.modes.sub, ask: d.modes.ask, body: barRows(d.modes.group, d.modes.rows) }) +
+      card({ title: d.doors.title, icon: 'door', sub: d.doors.sub, ask: d.doors.ask, cls: 'tall', body: barRows(d.doors.rows) }) +
+      card({ title: d.surfaces.title, icon: 'doc', sub: d.surfaces.sub, ask: d.surfaces.ask, body: barRows(d.surfaces.rows) }) +
+      card({ title: d.unlocked.title, icon: 'target', sub: d.unlocked.sub, ask: d.unlocked.ask, body: barRows(d.unlocked.rows) }) +
+      card({ title: d.modes.title, icon: 'list', sub: d.modes.sub, ask: d.modes.ask, body: barRows(d.modes.rows) }) +
       card({ title: d.themes.title, icon: 'eye-off', sub: d.themes.sub, ask: d.themes.ask, body: table }) +
       '</div>';
   };
 
   SCREEN.s5 = function (d) {
-    var top = Math.max.apply(null, d.steps.map(function (s) { return s[1]; }));
+    var first = d.steps[0].cell, top = isExact(first) ? first.value : 1;
     var steps = '<ol class="funnel">' + d.steps.map(function (s, i) {
-      var f = floor(s[1]);
-      return '<li><span class="stepno">' + (i + 1) + '</span><span class="stepname">' + esc(s[0]) + '</span><span class="steptrack"><i style="width:' + Math.round((s[1] / top) * 100) + '%;opacity:' + (1 - i * 0.14).toFixed(2) + '"></i></span><b class="stepval">' + (f.kind === 'exact' ? num(s[1]) : esc(f.text)) + '</b></li>';
+      var c = s.cell, width = c.value === null ? 12 : Math.round((c.value / top) * 100);
+      return '<li><span class="stepno">' + (i + 1) + '</span><span class="stepname">' + esc(s.name) + '</span><span class="steptrack"><i style="width:' + width + '%;opacity:' + (1 - i * 0.14).toFixed(2) + '"></i></span><b class="stepval">' + shown(c) + '</b></li>';
     }).join('') + '</ol><p class="cap">' + esc(d.foot) + '</p>';
-    var started = d.steps[0][1], made = d.steps[d.steps.length - 1][1];
     return '<div class="stack">' +
       card({ title: d.title, icon: 'stairs', ask: d.ask, cls: 'wide', body: steps }) +
-      card({ title: d.account.title, icon: 'plus', ask: d.account.ask, cls: 'half', body: '<div class="big">' + num(made) + ' <small>of ' + num(started) + ' ' + esc(d.account.line) + '</small></div>' }) +
+      card({ title: d.account.title, icon: 'plus', ask: d.account.ask, cls: 'half', body: '<div class="big">' + shown(d.account.cell) + ' <small>' + esc(d.account.line) + '</small></div>' }) +
       '</div>';
   };
 
   SCREEN.s6 = function (d) {
-    var days = d.asks.days, top = Math.max.apply(null, days), total = days.reduce(function (a, b) { return a + b; }, 0);
-    var chart = '<div class="daybars">' + days.map(function (v, i) {
-      return '<span class="day"><i style="height:' + Math.round((v / top) * 150) + 'px"></i><em>' + (i % 3 === 0 ? esc(dayLabel(d.asks.first, i)) : '') + '</em></span>';
+    var days = d.asks.days, top = Math.max.apply(null, days.map(function (x) { return x[1]; })) || 1;
+    var chart = '<div class="daybars">' + days.map(function (x, i) {
+      return '<span class="day"><i style="height:' + Math.round((x[1] / top) * 150) + 'px"></i><em>' + (i % 3 === 0 ? esc(x[0]) : '') + '</em></span>';
     }).join('') + '</div>';
-    var side = '<div class="asks-side"><div class="big">' + num(total) + ' <small>asks in ' + days.length + ' days</small></div>' +
+    var side = '<div class="asks-side"><div class="big">' + num(d.asks.total) + ' <small>' + esc(d.asks.line) + '</small></div>' +
       '<div class="two"><div><b>' + num(d.asks.stopped) + '</b><span>stopped by a daily limit</span></div></div><p class="cap">' + esc(d.asks.foot) + '</p></div>';
     var c = d.copy, s = d.storage;
     return '<div class="stack">' +
       card({ title: d.asks.title, icon: 'chat', ask: d.asks.ask, cls: 'wide', body: '<div class="asks">' + chart + side + '</div>' }) +
       '<div class="grid g2">' +
         card({ title: c.title, icon: 'copy', ask: c.ask, body: '<div class="big">Seen, ' + esc(c.seen) + ' <small>' + esc(c.time) + '</small></div><p class="cap">Size <b>' + c.sizeMb + ' MB</b> <span class="good-line">' + ico('shield') + (c.scrambled ? 'Name ends as a scrambled copy' : 'Name ends as a plain copy') + '</span></p><p class="cap made">' + esc(c.note) + '</p>' }) +
-        card({ title: s.title, icon: 'database', ask: s.ask, body: '<div class="tile-row"><div class="big">' + s.gb + ' <small>GB · +' + s.grew + ' in ' + days.length + ' days</small></div>' + spark(s.trend, { w: 200, h: 36, cls: 'mini' }) + '</div>' }) +
+        card({ title: s.title, icon: 'database', ask: s.ask, body: '<div class="tile-row"><div class="big">' + s.gb + ' <small>' + esc(s.line) + '</small></div>' + spark(s.trend.map(function (v) { return { kind: 'exact', value: v, of: null, text: String(v) }; }), { w: 200, h: 36, cls: 'mini' }) + '</div>' }) +
       '</div></div>';
   };
-  function dayLabel(first, i) {
-    var m = /^([A-Za-z]+) (\d+)$/.exec(first), months = { Nov: 30, Dec: 31 }, name = m[1], day = Number(m[2]) + i;
-    while (day > months[name]) { day -= months[name]; name = name === 'Nov' ? 'Dec' : 'Jan'; if (!months[name]) break; }
-    return name + ' ' + day;
-  }
 
   SCREEN.s7 = function (d) {
     var a = d.find.account;
     var find = '<div class="field">' + ico('mail') + '<span>' + esc(d.find.placeholder) + '</span></div><p class="cap">' + esc(d.find.hint) + '</p>' +
       '<div class="acct"><p class="who">' + ico('user') + '<code>' + esc(a.shown) + '</code></p><dl>' + a.rows.map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('') + '</dl>' +
       '<div class="btns"><span class="btn">' + ico('mail') + esc(d.find.account.reset) + '</span><span class="btn off">' + ico('undo') + esc(d.find.account.recover) + '</span></div><p class="cap">' + esc(a.note) + '</p></div>';
-    function list(rows, cells) { return '<ul class="log">' + rows.map(function (r) { return '<li>' + r.map(function (c, i) { return '<span class="c' + i + '">' + esc(c) + '</span>'; }).join('') + (cells || '') + '</li>'; }).join('') + '</ul>'; }
+    function list(rows) { return '<ul class="log">' + rows.map(function (r) { return '<li>' + r.map(function (c, i) { return '<span class="c' + i + '">' + esc(c) + '</span>'; }).join('') + '</li>'; }).join('') + '</ul>'; }
     return '<div class="grid g-support">' +
       card({ title: d.find.title, icon: 'search', ask: d.find.ask, cls: 'tall', body: find }) +
       '<div class="col-tiles">' +
@@ -270,5 +262,5 @@
     return '<div class="app" data-screen="' + id + '">' + rail(id, theme === 'dark' ? 'dark' : 'light') + '<div class="main">' + header(id) + '<main class="content">' + SCREEN[id](d) + '</main></div>' + ribbon(id) + '</div>';
   }
 
-  DASH.render = { view: view, floor: floor, floorLabel: floorLabel, esc: esc, screens: ['s0', 's1', 's2', 's3', 's4', 's5', 's6', 's7'] };
+  DASH.render = { view: view, esc: esc, screens: ['s0', 's1', 's2', 's3', 's4', 's5', 's6', 's7'] };
 })(globalThis);
