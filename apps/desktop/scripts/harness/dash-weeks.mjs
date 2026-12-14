@@ -7,7 +7,8 @@
 //   B5  nothing reads the clock: no Date.now, no new Date() with no argument, no performance or hrtime (the day is always passed in)
 //   B6  months: the span, the first full month, December into January
 //   B7  a bad day, a bad first day or a missing list gives nothing and never throws; a run makes up at most eight spans
-// Mutants (each asserted to have LANDED and to turn its own check red): MB1 the account lag one day short; MB2 sessions given no extra days; MB3 newest first; MB4 the part-week before the first Monday counted; MB5 the clock read.
+//   B8  a month's COMING-BACK (C3c, Fable Dec 13, 6:02 pm: "a third lag for a month's coming-back (about 38 days): yes"): the cohort lag is 38 days after the month ends, so the last joiner's day 34 and the sync days have passed
+// Mutants (each asserted to have LANDED and to turn its own check red): MB1 the account lag one day short; MB2 sessions given no extra days; MB3 newest first; MB4 the part-week before the first Monday counted; MB5 the clock read; MB6 the cohort lag cut to the sessions' three days.
 // Run: node scripts/harness/dash-weeks.mjs   (from apps/desktop)
 import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -32,9 +33,9 @@ const src = serverSrc('src/dashWeeks.ts');
 const NAMES = [
   'B1 weekStart: the Monday on or before, across month ends, year ends and a leap day', 'B2 addDays and monthStart across month, year and leap boundaries',
   'B3 the lags: accounts the day after the span ends, sessions three days after that', 'B4 weeksDue: closed, unfilled, oldest first, none before the first full week, a missed night made up',
-  'B5 nothing reads the clock', 'B6 months: the span, the first full month, December into January', 'B7 bad input gives nothing and never throws; at most eight spans a run',
+  'B5 nothing reads the clock', 'B6 months: the span, the first full month, December into January', 'B7 bad input gives nothing and never throws; at most eight spans a run', 'B8 the cohort lag: the coming-back of a month is due 38 days after the month ends',
   'MB1 (mutant) the account lag one day short: B3 turns red (LANDED)', 'MB2 (mutant) sessions given no extra days: B3 turns red (LANDED)', 'MB3 (mutant) newest first: B4 turns red (LANDED)',
-  'MB4 (mutant) the part-week before the first Monday counted: B4 turns red (LANDED)', 'MB5 (mutant) the clock read: B5 turns red (LANDED)',
+  'MB4 (mutant) the part-week before the first Monday counted: B4 turns red (LANDED)', 'MB5 (mutant) the clock read: B5 turns red (LANDED)', 'MB6 (mutant) the cohort lag cut to three days: B8 turns red (LANDED)',
 ];
 
 const suite = (text) => {
@@ -103,6 +104,16 @@ const suite = (text) => {
     if (long.length !== 8 || long[0] !== '2024-01-01') wrong.push('eight at most, oldest first: ' + long.length + ' ' + long[0]);
     return { pass: wrong.length === 0, detail: J({ wrong }) };
   });
+  run('B8', () => {
+    const m = (o) => M.spansDue({ span: 'month', lag: 'cohort', filled: [], firstDay: '2026-11-01', today: '2027-01-08', ...o });
+    const wrong = [];
+    if (!same(m({ today: '2027-01-07' }), [])) wrong.push('the day before: ' + J(m({ today: '2027-01-07' })));
+    if (!same(m({}), ['2026-11-01'])) wrong.push('38 days after 30 November: ' + J(m({})));
+    if (!same(m({ today: '2027-02-08' }), ['2026-11-01', '2026-12-01'])) wrong.push('both months: ' + J(m({ today: '2027-02-08' })));
+    if (!same(m({ today: '2027-02-07' }), ['2026-11-01'])) wrong.push('December not yet: ' + J(m({ today: '2027-02-07' })));
+    if (!same(m({ filled: ['2026-11-01'], today: '2027-02-08' }), ['2026-12-01'])) wrong.push('November already filled: ' + J(m({ filled: ['2026-11-01'], today: '2027-02-08' })));
+    return { pass: wrong.length === 0, detail: J({ wrong }) };
+  });
   return R;
 };
 
@@ -110,17 +121,18 @@ if (!src) {
   for (const n of NAMES) ok(n, false, 'apps/server/src/dashWeeks.ts missing');
 } else {
   const R = suite(src);
-  NAMES.slice(0, 7).forEach((n, i) => ok(n, R['B' + (i + 1)].pass, R['B' + (i + 1)].detail));
+  NAMES.slice(0, 8).forEach((n, i) => ok(n, R['B' + (i + 1)].pass, R['B' + (i + 1)].detail));
   const mut = (name, from, to, key) => {
     if (!src.includes(from)) { ok(name, false, 'mutation point not found: ' + from.slice(0, 60)); return; }
     let RM; try { RM = suite(src.replace(from, to)); } catch (e) { RM = { [key]: { pass: false } }; }
     ok(name, RM[key] && RM[key].pass === false, J({ turnedRed: key }));
   };
-  mut(NAMES[7], 'accounts: 0,', 'accounts: -1,', 'B3');
-  mut(NAMES[8], 'sessions: 3,', 'sessions: 0,', 'B3');
-  mut(NAMES[9], '// ORDER-BEGIN', 'out.reverse();\n  // ORDER-BEGIN', 'B4');
-  mut(NAMES[10], '// FIRST-BEGIN', 'return firstDay;\n  // FIRST-BEGIN', 'B4');
-  mut(NAMES[11], '// CLOCK-BEGIN', 'const _clock = Date.now();\n  // CLOCK-BEGIN', 'B5');
+  mut(NAMES[8], 'accounts: 0,', 'accounts: -1,', 'B3');
+  mut(NAMES[9], 'sessions: 3,', 'sessions: 0,', 'B3');
+  mut(NAMES[10], '// ORDER-BEGIN', 'out.reverse();\n  // ORDER-BEGIN', 'B4');
+  mut(NAMES[11], '// FIRST-BEGIN', 'return firstDay;\n  // FIRST-BEGIN', 'B4');
+  mut(NAMES[12], '// CLOCK-BEGIN', 'const _clock = Date.now();\n  // CLOCK-BEGIN', 'B5');
+  mut(NAMES[13], 'cohort: 38,', 'cohort: 3,', 'B8');
 }
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.detail ? `  [${String(c.detail).slice(0, 300)}]` : ''}`);
