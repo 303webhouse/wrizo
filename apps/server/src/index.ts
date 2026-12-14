@@ -16,6 +16,7 @@ import { startAccountPurge } from './accountPurgeJob';
 import { alphaRouter } from './alphaRoutes';
 import { cardHeldRouter } from './cardHeldRoutes';
 import { tutorNotesRouter } from './tutorNotesRoutes';
+import { firstStepsRouter } from './firstStepsRoutes';
 import { tutorRouter } from './tutor';
 import { logError } from './logSafe';
 import { getServerBuild } from './build';
@@ -105,6 +106,9 @@ app.get('/healthz', (_req: Request, res: Response) => {
   const build = getServerBuild();
   res.status(200).json(build ? { ok: true, build } : { ok: true });
 });
+
+// TRUST S5: First Steps counts a visit before any account exists. Mounted BEFORE the session middleware so no session or cookie touches it, and OFF (FIRST_STEPS_ON) until the turn-on.
+app.use('/api', firstStepsRouter());
 
 app.use(sessionMiddleware);
 
