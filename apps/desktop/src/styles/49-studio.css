@@ -41,5 +41,5 @@
 /* STUDIO's frame 1: the block stands under the talk with a rule above it, the two buttons share the width. A step (the Pages, the list, the questions) takes the panel over, as frames 2 to 6 draw it: while one is open the rest of Feedback is hidden (the panel only; the Board never moves). */
 .wz-studio{ padding:10px 0 0; border-top:1px solid var(--ink-border-strong, currentColor); }
 .wz-studio-buttons .wz-studio-btn{ flex:1 1 0; text-align:left; padding:8px 12px; }
-.wz-tutor-body:has(> .wz-studio:not([data-studio-view='idle'])) > :not(.wz-studio){ display:none; }
-.wz-tutor-body:has(> .wz-studio:not([data-studio-view='idle'])) > .wz-studio{ border-top:0; padding-top:0; }
+.wz-tutor-body.wz-studio-step > :not(.wz-studio){ display:none; }
+.wz-tutor-body.wz-studio-step > .wz-studio{ border-top:0; padding-top:0; }

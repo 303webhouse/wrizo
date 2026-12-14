@@ -208,6 +208,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
   // (the two source shapes drawers-p1 K5/K5b read stay verbatim: the state below opens on the TUTOR tab, and the tab body lines read `rightTab`; PLAN is its own flag, folded into `rightTab`)
   const [tabState, setTabState] = useState<RightTab>('tutor');
   const [planOn, setPlanOn] = useState(false);
+  const [studioStep, setStudioStep] = useState(false);   // STUDIO: a step (the Pages, the list, the questions) is open, so the rest of Feedback steps aside (a class, not a :has(), which cost the typing run its restyles)
   // BEFORE YOU EXPORT (reorg-plan-v2, INK queue item 4): a fourth Back menu tab that exists only while the publishing sheet is open on this page; with the sheet closed the drawer is back on a tab that is there
   const publishing = usePublishing(entry.id) && !inJournal;   // the Journal's menu has nothing about publishing
   const [exportOn, setExportOn] = useState(false);
@@ -1034,7 +1035,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
           {/* the body renders unconditionally inside the faded panel (the Sliver's shape), so the close fades the content instead of unmounting it and fading an empty box [Tutor §35] */}
           {back && foldExport && publishing && !sprint && rightTab === 'tutor' && <BeforeExport entry={entry} />}
           {rightTab === 'tutor' && (
-            <div className="wz-tutor-body">
+            <div className={studioStep ? 'wz-tutor-body wz-studio-step' : 'wz-tutor-body'}>
             {promptsOnly ? (<>
               <SprintFeedback t={t} prompt={draw && draw.preset === 'writingPrompt' ? draw.text : null} refillNote={refillNote === 'writingPrompt'} onPress={pressSprint} busy={sprintBusy} travels={consultantOn} use={SPRINT_CONSULTANT ? consultantOn : undefined} onUse={(next) => setWritingSettings({ consultant: next })} noteId={inJournal ? undefined : 'wz-sprint-note'} />
               <TutorAgree asked={agreeAsked && consultantOn} />
@@ -1197,7 +1198,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
             </div>
 
             {/* STUDIO (behind ?studio=1): FIND PLACES and WHAT'S MISSING? on a Board in a Project, under the talk and above the lenses (STUDIO's frame 1); nothing with No AI on */}
-            {pageKind === 'board' && STUDIO_GATE && !noAi && <StudioFeedback entry={entry} />}
+            {pageKind === 'board' && STUDIO_GATE && !noAi && <StudioFeedback entry={entry} onStep={setStudioStep} />}
             {/* FX10 S1 — the lenses now read as sections AROUND the conversation
                 above, not the panel's own lead content (FX12 S1 retired the fourth
                 section, nudges) — a single wrapper (a quiet top divider, index.css) is

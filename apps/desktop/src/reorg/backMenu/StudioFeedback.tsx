@@ -70,10 +70,12 @@ function linkedPageIds(boardId: string, listed: ReadonlySet<string>): string[] {
   return ids.filter((id) => listed.has(id));
 }
 
-export function StudioFeedback({ entry }: { entry: JournalEntry }) {
+export function StudioFeedback({ entry, onStep }: { entry: JournalEntry; onStep?: (open: boolean) => void }) {
   const noAi = useNoAi();
   const inProject = placeOfEntry(entry).kind === 'drawer';
   const [view, setView] = useState<View>({ s: 'idle' });
+  const stepOpen = view.s !== 'idle' && view.s !== 'note';
+  useEffect(() => { onStep?.(stepOpen); return () => onStep?.(false); }, [stepOpen, onStep]);
   const [ticks, setTicks] = useState<Set<string> | null>(null);   // null: a new visit, nothing chosen yet
   const [rowTicks, setRowTicks] = useState<Set<string>>(new Set());
   const [added, setAdded] = useState<{ ids: string[] } | null>(null);
