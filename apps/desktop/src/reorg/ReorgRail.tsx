@@ -98,6 +98,13 @@ export function ReorgRail({ entry, open, toggle, travel, reads = null }: { entry
   return <RailBody entry={entry} open={open} toggle={stableToggle} sig={railSignature(entry)} reads={reads} readSig={readSig} />;
 }
 
+// THE OPENED RAIL MENU'S THREE DESIGNS (VISUAL-B; Nick, Dec 13, 2:58 am; Fable, 3b): ?railmenu=a|b|c puts data-rail-menu on the page once at load, and styles/49-rail-menu-options.css dresses the menu by it. Not for a train:
+// with no such query nothing is set and the menu is today's. A URL query only, like ?reorg: no stored flag.
+if (typeof document !== 'undefined' && typeof location !== 'undefined') {
+  const railMenu = new URLSearchParams(location.search).get('railmenu');
+  if (railMenu === 'a' || railMenu === 'b' || railMenu === 'c') document.documentElement.setAttribute('data-rail-menu', railMenu);
+}
+
 const RailBody = memo(RailBodyImpl, (a, b) => a.open === b.open && a.sig === b.sig && a.readSig === b.readSig);
 
 function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; open: CategoryId | null; toggle: (id: CategoryId) => void; sig: string; reads: RailReads | null; readSig: string }) {

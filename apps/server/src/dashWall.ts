@@ -9,11 +9,11 @@
 import type { Pool } from 'pg';
 import { ALPHA_DOORS } from './alphaDoors';
 
-// head counts: stored empty when fewer than five writers stand behind them (the table itself refuses 0 to 4)
+// head counts: stored empty when fewer than five writers stand behind them. The table keeps the strict floor itself (dashFloor.ts is the same rule as a function): see totals_floor below.
 const COUNTS = [
   'accounts_open', 'accounts_joined', 'accounts_leaving', 'writers_wrote',
   'writers_joined', 'writers_back_day1', 'writers_back_week1', 'writers_back_week4',
-  'writers_1_day', 'writers_2_3_days', 'writers_4_days',
+  'writers_1_day', 'writers_2_3_days', 'writers_4_days', 'writers_1to3_days', 'writers_2plus_days',
   'writers_door', 'writers_surface', 'writers_theme',
 ];
 // sums and middle values: the table cannot know how many writers made one, so the job must store it empty when that is under five (step C's check)
@@ -27,7 +27,7 @@ const PARTS: Record<string, readonly string[]> = {
 
 // what dash_fill may read, column by column. Adding to this list is a privacy decision, not a code change.
 const FILL_COLUMNS: Record<string, readonly string[]> = {
-  users: ['id', 'created_at', 'account_deleted_at', 'themes_opened', 'alpha_consent_at'],
+  users: ['id', 'created_at', 'account_deleted_at', 'words_written', 'alpha_consent_at'],
   sessions_log: ['user_id', 'started_at', 'desk_opened_at', 'first_keystroke_at', 'duration_sec', 'words', 'surface'],
   alpha_events: ['user_id', 'door', 'at'],
 };
@@ -71,6 +71,9 @@ export async function buildDashWall(pool: Pool): Promise<void> {
          primary key (span, starts, measure, part)
        )`,
     );
+    // how a count is read, and the group it is counted among (the page shows both); added to a table made before step C
+    await client.query(`alter table dash.totals add column if not exists how text not null default 'exact'`);
+    await client.query('alter table dash.totals add column if not exists of_group bigint');
     // the fixed lists, rebuilt each time so a new door can be counted; `not valid` leaves rows already written alone
     await client.query(`alter table dash.totals drop constraint if exists totals_words`);
     await client.query(
@@ -78,7 +81,10 @@ export async function buildDashWall(pool: Pool): Promise<void> {
     );
     await client.query(`alter table dash.totals drop constraint if exists totals_floor`);
     await client.query(
-      `alter table dash.totals add constraint totals_floor check (value is null or value >= case when measure in (${list(AMOUNTS)}) then 0 else 5 end) not valid`,
+      // the strict floor, kept by the table (Nick's floor B): empty always; a sum or middle value 0 or more with no group; a head count only with its group of five or more:
+      //   exact   0, or 5 or more up to the group, and the group less the count 0 or 5 or more (so nothing is told by subtraction)
+      //   atleast the count is the group less four, the group at least nine (so the bound is five or more)
+      `alter table dash.totals add constraint totals_floor check (how in ('exact', 'atleast') and (value is null or (measure in (${list(AMOUNTS)}) and value >= 0 and how = 'exact') or (measure not in (${list(AMOUNTS)}) and coalesce(of_group, 0) >= 5 and ((how = 'exact' and value <= of_group and (value = 0 or (value >= 5 and (of_group - value = 0 or of_group - value >= 5)))) or (how = 'atleast' and of_group >= 9 and value = of_group - 4))))) not valid`,
     );
 
     for (const schema of ['public', 'dash']) {

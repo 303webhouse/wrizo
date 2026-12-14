@@ -434,6 +434,8 @@
 .wz-graft-paired{ display:flex; align-items:center; gap:10px; min-height:32px; color:var(--text-hi); font-family:var(--font-ui); font-size:13px; }
 .wz-graft-from{ font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--text-low); }
 .wz-graft-connected{ margin-top:4px; color:var(--text-mid); font-family:var(--font-ui); font-size:13px; }
+/* PROPOSED words (Dec 13): the Board tab with no board joined; the line the Boards pop-out already says, in the connected line's own style */
+.wz-graft-none{ margin:4px 0 8px; color:var(--text-mid); font-family:var(--font-ui); font-size:13px; }
 .wz-graft-connected b{ color:var(--text-hi); font-weight:600; }
 .wz-graft-plan{ display:flex; align-items:center; gap:10px; width:100%; padding:6px 0; background:none; border:0; color:var(--text-mid);
   font-family:var(--font-ui); font-size:13px; text-align:left; cursor:pointer; }

@@ -45,6 +45,7 @@ import { openSearch, setSearchReach } from '../reorg/search/searchStore';
 import { PartsList, type PartsHost, type PartsStage } from '../reorg/PartsList';
 import { PublishParts } from '../reorg/PublishParts';
 import { SymbolPicker, TextFold } from '../reorg/TextFolds';
+import { textV2On } from '../reorg/textV2';
 import { PageSetupZone } from './cascade/PagePanel';
 import { liveQuery } from '../store/liveDom';
 import { getJournalEntry } from '../store/persistence';
@@ -434,6 +435,7 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
           // FIND (stage menus T3, Nick's word; Fable, Nov 21: "opens YOUR Find & Replace in this Doc (no second finder)"): in BUILD and EDIT only, on the Text tab; the one search, on this Page
           lead={reorgFront && frontTab === 'text' && front?.entry && (content.kind === 'draft' || content.kind === 'revise')
             ? <button type="button" className="wz-sliver-item wz-sliver-item-btn wz-front-find" data-front-find="" data-tip={t('reorgFrontFind')} aria-label={t('reorgFrontFind')} onClick={() => { openSearch('bar'); setSearchReach('doc'); }}><FindIcon /></button> : null}
+          setup={reorgFront && frontTab === 'text' && front?.entry && !frontKindHead(sliverTheme) && (content.kind === 'draft' || content.kind === 'revise') && textV2On() ? <V2PageSetup entryId={front.entry.id} fallback={front.entry} label={t('reorgDocPageSetup')} /> : null}
           hasMilestones={hasMilestones}
           pageId={content.kind === 'draft' ? content.pageId : undefined}
           pageEmpty={content.kind === 'draft' ? content.pageEmpty : undefined}
@@ -454,6 +456,72 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
 
 /** Line icons for the Draft strip. Alignment is a stack of lines. Indent is
  *  those lines with an arrow, so it does not read as Back or as a tab key. */
+/** THE TEXT TAB, PARKED ITEMS (POLISH, Dec 13; Fable's orders of 3:01 am step 6 and 10:32 am): ONE LIT BOX round the style picker and B, I, U (the Wrizors' Nov 30 rule: a 1 px accent border on a slightly lighter ground);
+ *  alignment and the lists on one line; strike, super, sub, the quote, spacing, the notes and the symbols under More. BEHIND ?textv2=1 ONLY (reorg/textV2.ts); off the switch this is never drawn. Every press is today's own act (the same onFormat). */
+type V2Format = NonNullable<Extract<SliverContent, { kind: 'draft' }>['format']>;
+function TextV2Format({ format, t }: { format: V2Format; t: (term: DeskTermId) => string }) {
+  const [pick, setPick] = useState(false);
+  const level = format.headingLevel ?? 0;
+  const styles = [['para', 'reorgParaP', 0], ['h1', 'reorgParaH1', 1], ['h2', 'reorgParaH2', 2], ['h3', 'reorgParaH3', 3]] as const;
+  const current = styles.find((x) => x[2] === level) ?? styles[0];
+  const f = (a: FormatAction) => () => format.onFormat(a);
+  return (<>
+    <div className="reorg-v2-lit" data-v2-lit="" role="group" onMouseDown={(e) => e.preventDefault()}>
+      <div className="reorg-v2-style">
+        <button type="button" className="reorg-v2-style-btn" data-v2-style="" aria-haspopup="menu" aria-expanded={pick} onClick={() => setPick((o) => !o)}>
+          <span>{t(current[1])}</span><span aria-hidden="true">▾</span>
+        </button>
+        {pick && (
+          <div className="reorg-v2-style-menu" role="menu">
+            {styles.map(([act, word, lv]) => (
+              <button key={act} type="button" role="menuitem" className="reorg-v2-style-item" data-para-pick={act} data-on={lv === level ? 'true' : 'false'} onClick={() => { format.onFormat(act); setPick(false); }}>{t(word)}</button>
+            ))}
+          </div>
+        )}
+      </div>
+      <button type="button" className="mode-tbtn" data-on={format.boldOn ? 'true' : 'false'} aria-pressed={!!format.boldOn} title={t('stylingBold')} onClick={f('bold')}><b>B</b></button>
+      <button type="button" className="mode-tbtn" data-on={format.italicOn ? 'true' : 'false'} aria-pressed={!!format.italicOn} title={t('stylingItalic')} onClick={f('italic')}><i>I</i></button>
+      <button type="button" className="mode-tbtn" data-on={format.underlineOn ? 'true' : 'false'} aria-pressed={!!format.underlineOn} title={t('stylingUnderline')} onClick={f('underline')}><u>U</u></button>
+    </div>
+    <div className="wz-sliver-format reorg-v2-line" onMouseDown={(e) => e.preventDefault()}>
+      <BulletControl onFormat={format.onFormat} t={t} />
+      <button type="button" className="mode-tbtn" data-format-glyph="outdent" title={t('draftOutdent')} aria-label={t('draftOutdent')} onClick={f('outdent')}><FormatMark kind="outdent" /></button>
+      <button type="button" className="mode-tbtn" data-format-glyph="indent" title={t('draftIndent')} aria-label={t('draftIndent')} onClick={f('indent')}><FormatMark kind="indent" /></button>
+      <span className="reorg-v2-gap" aria-hidden="true" />
+      <button type="button" className="mode-tbtn" data-format-glyph="align-left" title={t('draftAlignLeft')} aria-label={t('draftAlignLeft')} onClick={f('align-left')}><FormatMark kind="left" /></button>
+      <button type="button" className="mode-tbtn" data-format-glyph="align-center" title={t('draftAlignCenter')} aria-label={t('draftAlignCenter')} onClick={f('align-center')}><FormatMark kind="center" /></button>
+      <button type="button" className="mode-tbtn" data-format-glyph="align-right" title={t('draftAlignRight')} aria-label={t('draftAlignRight')} onClick={f('align-right')}><FormatMark kind="right" /></button>
+    </div>
+    <TextFold k="more" on label={t('reorgTextMore')}>
+      <div className="wz-sliver-format" onMouseDown={(e) => e.preventDefault()}>
+        <button type="button" className="mode-tbtn" data-on={format.strikeOn ? 'true' : 'false'} aria-pressed={!!format.strikeOn} title={t('stylingStrike')} onClick={f('strike')}><s>S</s></button>
+        <button type="button" className="mode-tbtn" data-style-pick="sup" data-on={format.supOn ? 'true' : 'false'} aria-pressed={!!format.supOn} title={t('reorgStyleSup')} aria-label={t('reorgStyleSup')} onClick={f('sup')}>x<sup>2</sup></button>
+        <button type="button" className="mode-tbtn" data-style-pick="sub" data-on={format.subOn ? 'true' : 'false'} aria-pressed={!!format.subOn} title={t('reorgStyleSub')} aria-label={t('reorgStyleSub')} onClick={f('sub')}>x<sub>2</sub></button>
+        <button type="button" className="mode-tbtn" data-format-glyph="quote" title={t('draftQuote')} aria-label={t('draftQuote')} onClick={f('quote')}><FormatMark kind="quote" /></button>
+        <button type="button" className="mode-tbtn" title={t('draftSpacing')} onClick={f('spacing')}>&para;</button>
+      </div>
+      <div className="wz-sliver-format reorg-text-notes" onMouseDown={(e) => e.preventDefault()}>
+        <button type="button" className="mode-tbtn" data-note-pick="footnote" title={t('reorgNoteFootnote')} aria-label={t('reorgNoteFootnote')} onClick={f('footnote')}>{t('reorgNoteFootnote')}</button>
+        <button type="button" className="mode-tbtn" data-note-pick="endnote" title={t('reorgNoteEndnote')} aria-label={t('reorgNoteEndnote')} onClick={f('endnote')}>{t('reorgNoteEndnote')}</button>
+      </div>
+      <TextFold k="symbols" on label={t('reorgTextSymbols')}><SymbolPicker /></TextFold>
+    </TextFold>
+  </>);
+}
+
+/** The Text tab's foot icon for Page Setup (?textv2=1 only): the same zone the tab carries inline today, opened from the foot beside Find. */
+function V2PageSetup({ entryId, fallback, label }: { entryId: string; fallback: JournalEntry; label: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" className="wz-sliver-item wz-sliver-item-btn wz-front-find wz-v2-setup" data-v2-setup="" aria-expanded={open} aria-label={label} data-tip={label} onClick={() => setOpen((o) => !o)}>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.4"><rect x="5" y="3" width="14" height="18" rx="1" /><path d="M9 8h6M9 12h6M9 16h4" /></svg>
+      </button>
+      {open && <div className="wz-v2-setup-pop" data-v2-setup-pop=""><PageSetupZone entry={getJournalEntry(entryId) ?? fallback} switches /></div>}
+    </>
+  );
+}
+
 function FormatMark({ kind }: { kind: 'outdent' | 'indent' | 'left' | 'center' | 'right' | 'quote' }) {
   const svg = {
     width: 16, height: 16, viewBox: '0 0 16 16', 'aria-hidden': true as const,
@@ -625,6 +693,7 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
               and collapse whatever text was selected (moved verbatim). */}
           {/* ITEM 83 M5 (R1) — STYLING's B·I·U leads Draft too, so the two
               prose modes read as one hand with different reach. */}
+          {textFolds && textV2On() ? <TextV2Format format={content.format} t={t} /> : (<>
           <div className="wz-sliver-format wz-sliver-format--letters" onMouseDown={e => e.preventDefault()}>
             <button type="button" className="mode-tbtn" data-on={content.format.boldOn ? 'true' : 'false'} aria-pressed={!!content.format.boldOn} title={t('stylingBold')} onClick={() => content.format!.onFormat('bold')}><b>B</b></button>
             <button type="button" className="mode-tbtn" data-on={content.format.italicOn ? 'true' : 'false'} aria-pressed={!!content.format.italicOn} title={t('stylingItalic')} onClick={() => content.format!.onFormat('italic')}><i>I</i></button>
@@ -683,6 +752,7 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
               <TextFold k="symbols" on label={t('reorgTextSymbols')}><SymbolPicker /></TextFold>
             </TextFold>
           )}
+          </>)}
           </fieldset>
         </div>
         );
@@ -805,7 +875,7 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
       )}
       {/* FIND (stage menus T3) stands in the foot, beside its three dots (A10: no row of dots on its own): see the instruments row below */}
       {/* THE REORG'S FRONT MENU: Page setup moves in at the foot of TEXT (from the rail's Pages pop-out, which the reorg's rail no longer has); the same zone, the same act */}
-      {frontTab === 'text' && frontEntry && !frontKindHead(theme) && <PageSetupZone entry={getJournalEntry(frontEntry.id) ?? frontEntry} switches />}
+      {frontTab === 'text' && frontEntry && !frontKindHead(theme) && !(textFolds && textV2On()) && <PageSetupZone entry={getJournalEntry(frontEntry.id) ?? frontEntry} switches />}
     </div>
   );
 }
@@ -885,7 +955,7 @@ function countPeriods(text: string): number {
   return n;
 }
 
-function SliverInstrumentRow({ lead, hasMilestones, target, typewriterAvailable = true, session = true, pageId, pageEmpty, goalText, onPopoutHold }: { lead?: ReactNode; hasMilestones?: boolean; target: WritingGoal | null; typewriterAvailable?: boolean; session?: boolean; pageId?: string; pageEmpty?: boolean; goalText: string; onPopoutHold: (hold: boolean) => void }) {
+function SliverInstrumentRow({ lead, setup, hasMilestones, target, typewriterAvailable = true, session = true, pageId, pageEmpty, goalText, onPopoutHold }: { lead?: ReactNode; setup?: ReactNode; hasMilestones?: boolean; target: WritingGoal | null; typewriterAvailable?: boolean; session?: boolean; pageId?: string; pageEmpty?: boolean; goalText: string; onPopoutHold: (hold: boolean) => void }) {
   const { t } = useDeskLexicon();
   const settings = useWritingSettings();
   const theme = useTheme();
@@ -930,6 +1000,7 @@ function SliverInstrumentRow({ lead, hasMilestones, target, typewriterAvailable 
       <div className="wz-sliver-instruments-head" ref={headRef}>
       {lead}
       {lead ? <InkTip root={headRef} /> : null}
+      {setup}
       {/* THE THREE DOTS DRAW ONLY WHERE THEY OPEN SOMETHING (Nick, Dec 13: "the phantom three-dot menu"; Fable's order of 3:01 am, step 2). The panel holds the Typewriter fields on Free Write
           (`typewriterAvailable`) and the Progress fields where the Session is not Settings' (`session`); on the reorg's Front menu in Draft, Revise and a Script neither stands, so the dots opened a
           bordered box with nothing in it. No panel, no button. (The button as it stood is the same element, drawn always; front-foot-dots-dec13.mjs is the check.) */}

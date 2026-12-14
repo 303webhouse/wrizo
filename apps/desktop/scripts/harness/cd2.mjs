@@ -1,3 +1,7 @@
+// SUPERSEDED IN PART (POLISH, Dec 13: the house rule, Title Case on buttons: "Full Screen", "Sign Out", "Log Out", "Ask Before Deleting", "Delete My Account", "Download Everything"; Fable, 6:55 am, item 2).
+// The lines below stood as follows, verbatim (line numbers are those of the file before this header); the live lines carry the new words:
+//   353: hasFullscreen: document.body.innerText.includes('Full screen') || document.body.innerText.includes('Exit full screen'),
+//   355: ok('S3: the Settings panel is site-wide (Full screen present) — "what exists today, invent nothing"',
 // CD2 — the Cascade (docs/wrizo-alpha/cd2-cascade-brief.md). A committed CDP
 // verification scenario (per AGENTS.md "Harness scenarios persist"),
 // modeled on cd1.mjs's/fx3.mjs's own patterns — `freshDesk` below is copied
@@ -350,9 +354,9 @@ await withHarness(async (app) => {
   await sleep(200);
   const settingsPanel = await app.evalJs(`({
     title: document.querySelector('.wz-cascade-panel-title')?.textContent,
-    hasFullscreen: document.body.innerText.includes('Full screen') || document.body.innerText.includes('Exit full screen'),
+    hasFullscreen: document.body.innerText.includes('Full Screen') || document.body.innerText.includes('Exit full screen'),
   })`);
-  ok('S3: the Settings panel is site-wide (Full screen present) — "what exists today, invent nothing"',
+  ok('S3: the Settings panel is site-wide (Full Screen present) — "what exists today, invent nothing"',
     settingsPanel.title === 'Settings' && settingsPanel.hasFullscreen, JSON.stringify(settingsPanel));
 
   // ==========================================================================

@@ -216,7 +216,7 @@ function GlobalHeader({ onLogout, authed }: { onLogout: () => void; authed: bool
             <div className="gh-corner-menu" role="menu">
               <FullscreenToggle />
               <SyncIndicator />
-              {authed && <button type="button" onClick={onLogout} disabled={signingOut}>{signingOut ? 'Signing out\u2026' : 'Sign out'}</button>}
+              {authed && <button type="button" onClick={onLogout} disabled={signingOut}>{signingOut ? 'Signing out\u2026' : 'Sign Out'}</button>}
             </div>
           )}
         </div>
@@ -231,7 +231,7 @@ function GlobalHeader({ onLogout, authed }: { onLogout: () => void; authed: bool
               disabled={signingOut}
               style={{ fontFamily: 'inherit', fontSize: '0.75rem', color: 'var(--color-text-muted)', background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline' }}
             >
-              {signingOut ? 'Signing out\u2026' : 'Sign out'}
+              {signingOut ? 'Signing out\u2026' : 'Sign Out'}
             </button>
           )}
         </>
