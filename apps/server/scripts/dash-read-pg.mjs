@@ -60,13 +60,17 @@ try {
 
   // ---- an empty table: nothing counted yet ----
   const empty = await get();
-  ok('R1 nothing stored: no screen has a week, and the coming-back list is empty', empty.s1 === null && empty.s3 === null && empty.s4 === null && empty.s5 === null && Array.isArray(empty.s2.cohorts) && empty.s2.cohorts.length === 0, empty);
+  ok('R1 nothing stored: no screen has a week, and the coming-back list is empty', empty.s1 === null && empty.s3 === null && empty.s4 === null && empty.s5 === null && empty.s6 === null && Array.isArray(empty.s2.cohorts) && empty.s2.cohorts.length === 0, empty);
 
   // ---- the world ----
   const put = (span, starts, measure, part, value, how, of, madeOn) => pool.query(
     `insert into dash.totals (span, starts, measure, part, value, how, of_group, made_on) values ($1, $2::date, $3, $4, $5, $6, $7, $8::date)`, [span, starts, measure, part, value, how, of, madeOn]);
   // S5 First Steps (Fable, Dec 14, 5:40 am): the week's visits per step, stored empty under five; the oldest week has no visit rows at all (not counted yet)
   const VIS = { started: [null, 30, 40, 50, 60, 80], reached: [null, 8, null, 9, 12, 15], theme: [null, 6, null, null, 7, null] };
+  // S6a Upkeep (Fable, Dec 14, 9:31 am): the Tutor's two daily totals, seven days ending 2026-12-14; null is stored empty (under 5), the first day has no row at all
+  const DAYS7 = ['2026-12-08', '2026-12-09', '2026-12-10', '2026-12-11', '2026-12-12', '2026-12-13', '2026-12-14'];
+  const TUT = { tutor_asks: [undefined, 12, null, 30, 8, 22, 17], tutor_stopped: [undefined, null, null, 6, null, 5, null] };
+  const seedTutor = async () => { for (let i = 1; i < 7; i += 1) for (const m of ['tutor_asks', 'tutor_stopped']) await put('day', DAYS7[i], m, '', TUT[m][i], 'exact', null, addDays(DAYS7[i], 1)); };
   const seedVisits = async () => { for (let i = 1; i < 6; i += 1) for (const step of ['started', 'reached', 'theme']) await put('week', WEEKS[i], 'visits_first_step', step, VIS[step][i], 'exact', null, addDays(WEEKS[i], 7)); };
   const OPEN = [20, 22, 25, 28, 30, 32];
   const JOINED = [[5, 'exact'], [0, 'exact'], [6, 'exact'], [5, 'exact'], [null, 'exact'], [6, 'exact']];
@@ -111,6 +115,7 @@ try {
   }
 
   await seedVisits();
+  await seedTutor();
   const R = await get();
   const trend = (...cells) => cells;
   const wk = (i) => WEEKS[i];
@@ -181,6 +186,11 @@ try {
   ok('R12 S5 First Steps: the newest week has its three steps in order (started, reached, theme), each a cell and a six-week trend; a number as it is, a stored-empty one "under 5", a week with no visit rows "not counted yet"; "made an account" is the same week joined count',
     J(R.s5) === J(wantS5) && R.s5.steps[2].cell.kind === 'under5' && R.s5.steps[0].trend[0].kind === 'soon' && R.s5.madeAccount.cell.kind === 'exact', { got: R.s5, want: wantS5 });
 
+  const askCell = (m, i) => (TUT[m][i] === undefined ? soon() : amount(TUT[m][i]));
+  const wantS6 = { day: '2026-12-14', asks: { asked: { cell: askCell('tutor_asks', 6), trend: [0, 1, 2, 3, 4, 5, 6].map((i) => askCell('tutor_asks', i)) }, stopped: { cell: askCell('tutor_stopped', 6), trend: [0, 1, 2, 3, 4, 5, 6].map((i) => askCell('tutor_stopped', i)) } } };
+  ok('R13 S6 Upkeep, the Tutor asks: the newest day with its two totals (asked, stopped), each a cell and a seven-day trend; a number as it is, a stored-empty one "under 5", a day with no row "not counted yet"',
+    J(R.s6) === J(wantS6) && R.s6.asks.asked.cell.kind === 'exact' && R.s6.asks.stopped.cell.kind === 'under5' && R.s6.asks.asked.trend[0].kind === 'soon', { got: R.s6, want: wantS6 });
+
   // ---- the job, then the reader ----
   await pool.query('delete from dash.totals');
   const job = s.load('dashJob.ts');
@@ -213,6 +223,7 @@ try {
       for (let b = 0; b < 5; b += 1) await put('week', w, BM[b], '', BUCKETS[i][b], 'exact', WV[i], day);
     }
     await seedVisits();
+    await seedTutor();
     for (const [d, [v, how]] of Object.entries(DOORS)) await put('week', WEEKS[4], 'writers_door', d, v, how, 10, DAY5);
     for (const [d, [v, how]] of Object.entries(SURF)) await put('week', WEEKS[4], 'writers_surface', d, v, how, 22, DAY5);
     for (const [m, g, back] of MONTHS) {
@@ -237,6 +248,8 @@ try {
   await mutant('M5 (mutant) the unfiled door named Unfiled: R10 and the doors read differently', "'rail:reorg-unfiled': 'Shelf'", "'rail:reorg-unfiled': 'Unfiled'");
   await mutant('M7 (mutant) the three steps in another order: S5 reads differently', "const VISIT_STEPS = ['started', 'reached', 'theme']", "const VISIT_STEPS = ['started', 'theme', 'reached']");
   await mutant('M8 (mutant) "made an account" read from the open accounts, not the joined: S5 reads differently', "cell: cell('week', anchor, 'accounts_joined'), trend: line('accounts_joined')", "cell: cell('week', anchor, 'accounts_open'), trend: line('accounts_open')");
+  await mutant('M9 (mutant) the asked cell read from the stopped total: S6 reads differently', "cell('day', anchorDay, 'tutor_asks')", "cell('day', anchorDay, 'tutor_stopped')");
+  await mutant('M10 (mutant) the trend one day short: S6 reads differently', '[6, 5, 4, 3, 2, 1, 0].map((k) => addDays(anchorDay, -k))', '[5, 4, 3, 2, 1, 0].map((k) => addDays(anchorDay, -k))');
   await mutant('M6 (mutant) the modes counted among the doors: the doors list reads differently', "!w.startsWith('mode:')", 'true');
   await reader.end();
 } catch (e) {
