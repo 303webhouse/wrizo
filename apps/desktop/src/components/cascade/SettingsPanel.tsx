@@ -16,6 +16,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { contactLine, fetchContact } from '../../store/contact';
 import { alphaStore, useAlpha } from '../../store/alphaRecord';
 import { totalsOutStore, useTotalsOut } from '../../store/totalsOut';
+import { useStaffActions, staffWhatWord } from '../../store/staffActions';
 import { downloadEverything } from '../../store/accountExport';
 import { saveHerWords } from '../../store/saveHerWords';
 import { deleteMyAccount, deleteWordMatches } from '../../store/accountDelete';
@@ -61,6 +62,7 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
   const [shareFailed, setShareFailed] = useState(false);
   const totalsOut = useTotalsOut();
   const [outFailed, setOutFailed] = useState(false);
+  const staffList = useStaffActions();
   const runDelete = () => {
     setDel('busy');
     void deleteMyAccount().then((r) => { if (r !== 'ok') setDel('failed'); });
@@ -137,6 +139,15 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
           </button>
           <div className="wz-cascade-row"><span className="wz-cascade-download-note" role="status">{outFailed ? t('alphaCardFailed') : t('settingsTotalsOutNote')}</span></div>
         </>
+      )}
+      {/* TRUST S7c Q14: what staff did on her account, only once the server says the list is there (store/staffActions.ts): a Settings row, it moves no page and covers none */}
+      {staffList.available && (
+        <div className="wz-cascade-row" data-staff-actions role="group" aria-label={t('settingsStaffList')}>
+          <span>{t('settingsStaffList')}</span>
+          {staffList.items.length === 0
+            ? <span className="wz-cascade-download-note">{t('settingsStaffNone')}</span>
+            : <ul className="wz-cascade-download-note">{staffList.items.map((x, i) => <li key={i}>{x.day} · {staffWhatWord(x.what, t)} · {x.why}</li>)}</ul>}
+        </div>
       )}
       <PresetsHeldNote className="wz-cascade-download-note" />
       {more}

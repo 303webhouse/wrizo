@@ -90,7 +90,7 @@ else {
     ok(name + ' (LANDED)', res.some((r) => !r.pass && pick.test(r.name)), res.filter((r) => !r.pass).map((r) => r.name.slice(0, 3)));
   };
   await mutate('MV1 (mutant) a 404 shown as an empty list: V1 turns red', 'if (!res.ok) return;', 'if (false) return;', /^V1/);
-  await mutate('MV2 (mutant) extra fields kept: V2 turns red', 'items.map((x) => ({ day: String(x.day), what: String(x.what), why: String(x.why) }))', 'items.map((x) => x)', /^V2/);
+  await mutate('MV2 (mutant) extra fields kept: V2 turns red', '.map((x) => ({ day: String(x.day), what: String(x.what), why: String(x.why) }))', '.map((x) => x)', /^V2/);
   await mutate('MV3 (mutant) a late answer kept: V3 turns red', 'if (mine === turn) set(', 'if (true) set(', /^V3/);
 }
 
