@@ -171,7 +171,7 @@ b { font-weight: 600; }
 
 /* S5 */
 .funnel { display: flex; flex-direction: column; gap: 16px; margin: 14px 4px 10px; }
-.funnel li { display: grid; grid-template-columns: 26px 200px minmax(0, 1fr) 70px; align-items: center; gap: 10px; }
+.funnel li { display: grid; grid-template-columns: 26px 200px minmax(0, 1fr) 110px 70px; align-items: center; gap: 10px; }
 .stepno { width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--line2); display: grid; place-items: center; font-size: 11px; color: var(--quiet); }
 .stepname { color: var(--big); font-weight: 500; }
 .steptrack { display: block; height: 34px; }
@@ -233,7 +233,8 @@ b { font-weight: 600; }
   .g-doors .tall { grid-row: auto; }
   .card.notes { flex-direction: column; }
   .trow { grid-template-columns: 1fr 1fr; }
-  .funnel li { grid-template-columns: 26px 1fr 50px; } .funnel .steptrack { grid-column: 1 / -1; order: 5; }
+  .funnel li { grid-template-columns: 26px 1fr 50px; } .funnel .spark { display: none; } .funnel .steptrack { grid-column: 1 / -1; order: 5; }
 }
 .bars .val.soon { color: var(--quiet); font-weight: 400; font-size: 12px; }
 .wt.soon { color: var(--quiet); font-weight: 400; font-size: 11px; }
+.funnel .spark.mini { width: 110px; margin-top: 0; }
