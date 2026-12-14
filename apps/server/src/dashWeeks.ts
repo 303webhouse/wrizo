@@ -2,12 +2,14 @@
 // A PURE FUNCTION: no database, no clock. A span is a week (Monday to Sunday, UTC) or a calendar month, named by its first day ("2026-12-07", "2026-12-01"). A span is filled once, only when it is CLOSED, never while it is still being written, oldest first.
 //   accounts  a span's account numbers are due the day after its last day;
 //   sessions  its session numbers wait three more days (a phone that was off the network syncs its sessions late).
+//   cohort    a month's COMING-BACK (of the writers who joined that month, who wrote on day 1, days 7 to 13, days 28 to 34) waits 38: the last joiner's day 34, then the sync days (Fable, Dec 13, 6:02 pm).
 // The first span ever filled is the first FULL one on or after the day the dashboard began: a part-week would undercount and read as a bad week. A night the job did not run is made up the next night; one run fills at most eight spans. Held by apps/desktop/scripts/harness/dash-weeks.mjs.
 const DAY = 86400000;
 const ISO = /^(\d{4})-(\d{2})-(\d{2})$/;
 const LAG_DAYS = {
   accounts: 0,
   sessions: 3,
+  cohort: 38,
 } as const;
 const MAX_PER_RUN = 8;
 
