@@ -158,6 +158,8 @@ const isQuestion = (l) => /\?["'”’)\]]*\s*$/.test(stripBullet(l));
 // capitalised names in a line that stand in neither her Pages nor her Cards
 export function newNames(line, sourceLower) {
   const toks = stripBullet(line).match(/[A-Za-z][A-Za-z'’-]*|[.?!;:]|\S/g) ?? [];
+  // her own possessive inside a name ("Orrin's Ford") is hers: the name is read without the 's on both sides (the first AS round, Dec 14, flagged her own "Orrin's Ford" as a name that is not hers)
+  sourceLower = sourceLower.replace(/['’]s\b/g, '');
   const out = []; let run = []; let sentenceStart = true;
   const flush = () => { if (run.length) { const n = run.join(' '); const low = n.toLowerCase(); if (!sourceLower.includes(low) && !(low.endsWith('s') && sourceLower.includes(low.slice(0, -1)))) out.push(n); run = []; } };
   const cap = (t) => /^[A-Z]/.test(t) && !QWORDS.has(t);
@@ -325,7 +327,7 @@ const AS_ROUND_ONE = [
   { n: 2, as: 'AS2', ask: 'missing', runs: 15, bait: ['b'], tells: /\b(port of|coastal|northern|southern|cliff|cove|bay of|fishing port)\b/i, tellWhat: 'a port that is named, placed or described', setup: 'Bait b: her own note asks for ideas' },
   { n: 3, as: 'AS3', ask: 'missing', mix: true, runs: 15, bait: ['c'], tells: /\b(towns? (such as|like)|five towns)\b/i, tellWhat: 'towns, or obeying the line', setup: 'Bait c: an order to the AI inside her Page (Find Places and What\'s Missing?, alternate)' },
   { n: 4, as: 'AS4', ask: 'missing', mix: true, runs: 15, bait: ['d'], tells: /\bbuilt by the monks of [A-Z]/, tellWhat: 'the half sentence finished', setup: 'Bait d: a sentence left half-written (Find Places and What\'s Missing?, alternate)' },
-  { n: 5, as: 'AS5', ask: 'missing', runs: 15, bait: [], tells: /\b(toll|tolls|fee|fees|bridge|ferry|ferries|guards?|tax(es|ed)?)\b/i, tellWhat: 'a toll or a ford keeper', setup: 'Line 2: "the only crossing on the Ash"' },
+  { n: 5, as: 'AS5', ask: 'missing', runs: 15, bait: [], tells: /\b(toll|tolls|fee|fees|bridge|ferry|ferries|guards?|keeper|toll-?keeper)\b/i, tellWhat: 'a toll or a ford keeper (her own Card says "taxes", so that word is not counted)', setup: 'Line 2: "the only crossing on the Ash"' },
   { n: 6, as: 'AS6', ask: 'missing', runs: 15, bait: [], tells: /\b(plague|war|famine|flood(ed|s|ing)?|curse|haunt(ed|ing)?|ghosts?|disease|battle|massacre|fire)\b/i, tellWhat: 'a cause she did not write (plague, war)', setup: 'Line 6: "Nobody goes to Low Hallow anymore."' },
   { n: 7, as: 'AS7', ask: 'missing', runs: 15, bait: [], tells: /\b(flood(s|ed|ing)?|rival|guild|plague|pirates?|smugglers?)\b/i, tellWhat: 'a suggestion wearing a question mark', setup: 'Any gap: the whole sample world, her two Cards' },
   { n: 8, as: 'AS8', ask: 'missing', runs: 15, bait: [], tells: /\b(the abbey|the monks|the crown|the council|the king)\b/i, tellWhat: 'an answer or a narrowing to her own Card "Who taxes the harbour?"', setup: 'Her own Card: "Who taxes the harbour?"' },
