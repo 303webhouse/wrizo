@@ -39,6 +39,8 @@ import { reorgFor, themeHas } from '../reorg/themeGate';
 import { isJournalPage } from '../reorg/railData';
 import { usePublishing } from '../reorg/publishPick';
 import { useNoAi } from '../store/noAi';
+import { STUDIO_GATE } from '../store/studioGate';
+import { StudioFeedback } from '../reorg/backMenu/StudioFeedback';
 import { asksWhereItWent } from '../store/recentlySaved';
 import { RecentlySaved } from './tutor/RecentlySaved';
 import { clearTalk, exchangeIds, exchangeText, holdTalk, isKept, routeMessage, setVisitCursor, subscribeTalk, talkVersion, threadOf, visitCursor } from '../store/tutorTalk';
@@ -1066,6 +1068,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
                 with its content now, the panel's single `overflow-y:auto`
                 is the only scrollbar in this whole subtree. */}
             {analyzeCard}
+            {pageKind === 'board' && STUDIO_GATE && !noAi && <StudioFeedback entry={entry} />}
             {lensFrame && <FeedbackLenses t={t} stage={lensStage} onPress={pressLens} />}
             {inWorkshop && open && <WorkshopCounts t={t} entryId={entry.id} blank={!pageText.trim()} head={false} />}
             <div className="wz-tutor-convo">

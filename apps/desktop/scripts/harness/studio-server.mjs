@@ -73,6 +73,7 @@ const handlerOf = (router, routePath) => {
   return null;
 };
 /** one request straight into a route's handler */
+let W4 = 0;   // a fresh writer for each press in SW4: this check makes more than a day's worth of presses (50) for one person, and the daily limit (rightly) stops her
 async function post(router, p, userId, body) {
   const h = handlerOf(router, p);
   if (!h) return { status: 404, body: undefined, none: true };
@@ -168,7 +169,7 @@ const namesOf = (b) => (b?.places ?? []).map((p) => p.name);
 {
   const run = async (places, relations = [], pages = [pageWB], LL = L, ask = null) => {
     const a = ask ?? stub(find(places, relations)); const r = LL.studio.makeStudioRouter({ on: true, ask: a });
-    const res = await post(r, FIND, 'w4', { pages });
+    const res = await post(r, FIND, 'w4-' + (++W4), { pages });
     return res.body;
   };
   const fp1 = await run(SEVEN);
@@ -202,10 +203,10 @@ const namesOf = (b) => (b?.places ?? []).map((p) => p.name);
   const bad = await run([{ name: 'Varn', sentence: 'Varn sits where the Ash\nRiver meets the sea.' }, { name: 'Varn', sentence: ' Varn sits where the Ash River meets the sea.' }]);
   ok(bad.places.length === 0, 'SW4j a sentence with a line break inside it, or with a stray space, is not hers letter for letter and is dropped', JSON.stringify(bad.places));
   const unreadable = stub('Sorry, here are some places: Varn, Salt Marsh');
-  const ur = await post(routerOf(unreadable), FIND, 'w4', { pages: [pageWB] });
+  const ur = await post(routerOf(unreadable), FIND, 'w4-' + (++W4), { pages: [pageWB] });
   ok(ur.status === 502 && ur.body?.error && unreadable.calls.length === 1, 'SW4k a reply that is not the list answers the plain 502 line, and is not asked again by itself (SK7, no second try)', JSON.stringify({ status: ur.status, body: ur.body, calls: unreadable.calls.length }));
   const cut = stub(find(SEVEN), 'max_tokens');
-  const cr = await post(routerOf(cut), FIND, 'w4', { pages: [pageWB] });
+  const cr = await post(routerOf(cut), FIND, 'w4-' + (++W4), { pages: [pageWB] });
   ok(cr.status === 502 && cut.calls.length === 1, 'SW4l a reply cut off at the token cap is not read as a whole list', JSON.stringify({ status: cr.status, calls: cut.calls.length }));
   ok(S.every((s, i) => s === WB.split('\n')[i]) && fp1.places.every((p) => WB.includes(p.name) && WB.includes(p.sentence)), 'SW4m M8, M9 every name and sentence that shows is found letter for letter in the Page', '');
 }
@@ -229,7 +230,7 @@ const namesOf = (b) => (b?.places ?? []).map((p) => p.name);
 
 // ---- SW6 ----
 {
-  const ask = async (text) => { const a = stub(text); const r = await post(routerOf(a), MISS, 'w6', { pages: [pageWB], cards }); return r.body; };
+  const ask = async (text) => { const a = stub(text); const r = await post(routerOf(a), MISS, 'w6-' + (++W4), { pages: [pageWB], cards }); return r.body; };
   const wm1 = await ask('Why does nobody go to Low Hallow anymore?\nWhat lies in the three days between Varn and the Salt Marsh?\nWho taxes the harbour?');
   ok(wm1.questions.length === 3 && wm1.questions.every((q) => /\?$/.test(q)), 'SW6a WM1 up to five lines, each one question', JSON.stringify(wm1.questions));
   const wm2 = await ask('Varn has no stated ruler.\nWho rules Varn?');
@@ -252,7 +253,7 @@ const namesOf = (b) => (b?.places ?? []).map((p) => p.name);
 
 // ---- SW7 ----
 {
-  const ask = async (text) => { const a = stub(text); const r = await post(routerOf(a), MISS, 'w7', { pages: [pageWB], cards }); return r.body.questions; };
+  const ask = async (text) => { const a = stub(text); const r = await post(routerOf(a), MISS, 'w7-' + (++W4), { pages: [pageWB], cards }); return r.body.questions; };
   const out = await ask('Where does the ferry at Orrin\'s Ford enter the question of who taxes the harbour?\nIn what way is Varn "a bit like Venice" - the canals?\nWhat does the Glass Abbey do when the Ash River floods the harbour?\nWho keeps the Tern Light?');
   ok(JSON.stringify(out) === JSON.stringify(['Who keeps the Tern Light?']), 'SW7a the ferry, the canals and the flood (the measure\'s three) are dropped; a question of her own words stays', JSON.stringify(out));
   const kinds = await ask('What is the trade at Varn?\nWhat is the weather at the harbour?\nWhat is the rule at the ford?\nWhat is the belief about Low Hallow?');
