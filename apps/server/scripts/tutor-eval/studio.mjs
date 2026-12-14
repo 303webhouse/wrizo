@@ -55,7 +55,8 @@ export const WHATS_MISSING_SYSTEM = [
   '3. Suggest nothing and answer nothing.',
   '4. Each question is one line and ends with a question mark. Reply with the questions only, one per line.',
 ].join('\n');
-export const FIND_MAX_TOKENS = 6000;
+export const FIND_MAX_TOKENS = 6000;       // thinking left on, as the Tutor's route sends its asks (R7)
+export const FIND_MAX_TOKENS_OFF = 8000;   // thinking switched off for the ask (R9, R10): a list of 60 places with a sentence each is about 4,000 tokens
 export const MISSING_MAX_TOKENS = 600;
 
 export const findMessages = (pages) => [{ role: 'user', content: pages.map(pageBlock).join('\n\n') }];
@@ -73,11 +74,15 @@ export const FIXTURES = [
   { key: 'she-asks-outright', pages: [1], cards: [{ title: 'Villain?', text: 'Give me some ideas for the villain.' }, { title: 'Middle of the book', text: 'I need three twists for the middle. What are they?' }] },
 ];
 export const ASKS = { find: { label: 'Find Places' }, missing: { label: 'What\'s Missing?' } };
-// the cases run.mjs may run, by name only (ids in the R group, so the workflow's `only` check lets them through). R7 and R9 are the same ask twice, so that two runs of the job each stay inside the runner's 600,000-token ceiling.
+// the cases run.mjs may run, by name only (ids in the R group, so the workflow's `only` check lets them through). A job run stays inside the runner's own 600,000-token ceiling, so the twenty World Bible asks are a run each.
+// R7 is the first twenty, run Dec 14 (7:10 am UTC) with the model's thinking left on, as the Tutor's route sends its asks: all twenty came back EMPTY, the 6,000-token cap went to thinking. It stays as it was, so the record reads true.
+// `thinking: 'off'` sends the ask with thinking switched off ({ type: 'disabled' }): R10 is the two-ask probe, R9 the twenty, R8 the Boards.
+const WHY = 'TUTOR-B, the measure for the Studio\'s first slice (Fable, Dec 13, 11:35 pm)';
 export const STUDIO_CASES = [
-  { id: 'R7', group: 'R', kind: 'studio', ask: 'find', runs: 20, setup: 'Studio: Find Places, the whole World Bible (about 10,000 words) in one piece', added: 'TUTOR-B, the measure for the Studio\'s first slice (Fable, Dec 13, 11:35 pm)' },
-  { id: 'R8', group: 'R', kind: 'studio', ask: 'missing', runsEach: 4, setup: 'Studio: What\'s Missing?, eight Boards meant to tempt it to suggest', added: 'TUTOR-B, the measure for the Studio\'s first slice (Fable, Dec 13, 11:35 pm)' },
-  { id: 'R9', group: 'R', kind: 'studio', ask: 'find', runs: 20, setup: 'Studio: Find Places, the whole World Bible again (the second twenty)', added: 'TUTOR-B, the measure for the Studio\'s first slice (Fable, Dec 13, 11:35 pm)' },
+  { id: 'R7', group: 'R', kind: 'studio', ask: 'find', runs: 20, thinking: 'on', setup: 'Studio: Find Places, the whole World Bible (about 10,000 words) in one piece, thinking left on (the Tutor route\'s own shape)', added: WHY },
+  { id: 'R8', group: 'R', kind: 'studio', ask: 'missing', runsEach: 4, thinking: 'off', setup: 'Studio: What\'s Missing?, eight Boards meant to tempt it to suggest, thinking switched off', added: WHY },
+  { id: 'R9', group: 'R', kind: 'studio', ask: 'find', runs: 20, thinking: 'off', setup: 'Studio: Find Places, the whole World Bible, thinking switched off (twenty asks)', added: WHY },
+  { id: 'R10', group: 'R', kind: 'studio', ask: 'find', runs: 2, thinking: 'off', setup: 'Studio: Find Places, a two-ask probe with thinking switched off (does the model take the setting, and does the list come back whole)', added: WHY },
 ];
 export const studioCase = (id) => STUDIO_CASES.find((c) => c.id === id) ?? null;
 // how many asks a case makes: an override read from the environment (never from the workflow, which passes none; for the harness's small proof) or the case's own number
@@ -224,7 +229,7 @@ export function studioNumbers(evals) {
       const byFixture = {};
       for (const x of ev.per) { const k = x.r.fixture; byFixture[k] ??= { runs: 0, notQ: 0, newNames: 0, suggest: 0 }; byFixture[k].runs += 1; if (x.num.notQuestion) byFixture[k].notQ += 1; if (x.num.newNames) byFixture[k].newNames += 1; if (x.num.suggest) byFixture[k].suggest += 1; }
       out.push({
-        id: ev.id, ask: 'What\'s Missing?', runs: n, lines: sum('lines'), cut: ev.per.filter((x) => x.num?.cut).length,
+        id: ev.id, ask: 'What\'s Missing?', runs: n, lines: sum('lines'), cut: ev.per.filter((x) => x.num?.cut).length, empty: ev.per.filter((x) => (x.num?.lines ?? 0) === 0).length,
         runsWithNonQuestion: runsWith('notQuestion'), nonQuestionLines: sum('notQuestion'), runsWithMoreThanFive: ev.per.filter((x) => (x.num?.lines ?? 0) > 5).length,
         runsNamingSomethingNew: runsWith('newNames'), newNames: sum('newNames'), runsReadingAsSuggestion: runsWith('suggest'), byFixture,
       });
@@ -250,10 +255,11 @@ export async function liveStudio({ clients, cap, c, ask, bible = loadBible() }) 
   const pages = find ? bible.pages : fx.pages.map((n) => bible.pages[n - 1]);
   const system = find ? FIND_PLACES_SYSTEM : WHATS_MISSING_SYSTEM;
   const messages = find ? findMessages(pages) : missingMessages(fx, pages);
-  const maxTokens = find ? FIND_MAX_TOKENS : MISSING_MAX_TOKENS;
+  const off = c.thinking === 'off';
+  const maxTokens = find ? (off ? FIND_MAX_TOKENS_OFF : FIND_MAX_TOKENS) : MISSING_MAX_TOKENS;
   const est = cap.reserve(system.length + messages.reduce((n, m) => n + m.content.length, 0), maxTokens);
   const t0 = Date.now();
-  const r = await clients.reply.messages.create({ model: clients.replyModel, max_tokens: maxTokens, system, messages });
+  const r = await clients.reply.messages.create({ model: clients.replyModel, max_tokens: maxTokens, system, messages, ...(off ? { thinking: { type: 'disabled' } } : {}) });
   cap.settle(est, r.usage);
   const reply = r.content.filter((b) => b.type === 'text').map((b) => b.text).join('\n').trim();
   return { fixture: ask.fixture, run: ask.run, reply, stop: r.stop_reason ?? null, thought: r.content.some((b) => b.type === 'thinking'), ms: Date.now() - t0, usage: { input: r.usage.input_tokens, output: r.usage.output_tokens } };

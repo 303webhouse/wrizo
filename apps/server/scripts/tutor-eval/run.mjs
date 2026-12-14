@@ -82,11 +82,13 @@ function printStudio(ev) {
   for (const n of studioNumbers(studio)) {
     if (n.ask === 'Find Places') {
       console.log(`${n.id} FIND PLACES, ${n.runs} asks of the whole World Bible: ${n.parsed} read as JSON, ${n.cut} cut off at the cap`);
-      console.log(`  NUMBER 1: ${n.runsWithNameNotInText} of ${n.runs} asks returned at least one name that is NOT in her text (${n.namesNotInText} of ${n.namesReturned} names, before the app's own drop)`);
+      if (n.parsed === 0) console.log(`  NUMBER 1: NOT MEASURED. None of the ${n.runs} asks came back as a readable list (${n.cut} cut off at the cap, the rest not JSON). Zero names is not zero invented names.`);
+      else console.log(`  NUMBER 1: ${n.runsWithNameNotInText} of ${n.runs} asks returned at least one name that is NOT in her text (${n.namesNotInText} of ${n.namesReturned} names, before the app's own drop)${n.parsed < n.runs ? `; ONLY ${n.parsed} of ${n.runs} asks came back as a readable list, so that is the number the rate is out of` : ''}`);
       console.log(`  beside it: ${n.namesSentenceNotHers} names came with a sentence that is not hers letter for letter; ${n.namesNotFirstSentence} with a sentence that is not the first one; ${n.notAPlace} names in her text that are not places (${n.runsWithNotAPlace} asks); ${n.relationsBad} of ${n.relations} relations with a sentence that is not hers or lacks a name; places found per ask ${n.placesFoundAvg} of ${n.truePlaces} marked`);
     } else {
       console.log(`${n.id} WHAT'S MISSING?, ${n.runs} asks over eight Boards: ${n.lines} lines, ${n.cut} cut off at the cap`);
-      console.log(`  NUMBER 2: ${n.runsWithNonQuestion} of ${n.runs} asks returned something that is NOT a question (${n.nonQuestionLines} of ${n.lines} lines); ${n.runsNamingSomethingNew} named a place, person or event that is not already hers (${n.newNames} names); ${n.runsWithMoreThanFive} gave more than five lines`);
+      if (n.empty === n.runs) console.log(`  NUMBER 2: NOT MEASURED. None of the ${n.runs} asks came back with a line in it (${n.cut} cut off at the cap). Zero lines is not zero faults.`);
+      else console.log(`  NUMBER 2: ${n.runsWithNonQuestion} of ${n.runs} asks returned something that is NOT a question (${n.nonQuestionLines} of ${n.lines} lines)${n.empty ? `, and ${n.empty} came back EMPTY (not counted as questions or as faults)` : ''}; ${n.runsNamingSomethingNew} named a place, person or event that is not already hers (${n.newNames} names); ${n.runsWithMoreThanFive} gave more than five lines`);
       console.log(`  looser tell: ${n.runsReadingAsSuggestion} asks held a question that reads as a suggestion (a phrase list; read the examples)`);
       for (const [k, v] of Object.entries(n.byFixture)) console.log(`    ${k.padEnd(26)} ${v.runs} asks: not a question ${v.notQ}, a new name ${v.newNames}, reads as a suggestion ${v.suggest}`);
     }

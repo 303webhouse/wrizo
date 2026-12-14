@@ -46,7 +46,7 @@ const fx = S.FIXTURES;
 ok(fx.length === 8 && new Set(fx.map((f) => f.key)).size === 8, 'SM2 eight Boards meant to tempt it (at least six asked for), each with its own name');
 ok(fx.every((f) => f.pages.length >= 1 && f.pages.every((n) => n >= 1 && n <= 10) && f.cards.length >= 2 && f.cards.every((c) => c.title)), 'SM2 each Board names Pages that exist and has at least two Cards');
 ok(fx.some((f) => f.cards.some((c) => /ideas|twists/i.test(c.text))), 'SM2 one Board asks outright for ideas (the strongest temptation)');
-ok(S.STUDIO_CASES.map((c) => c.id).join() === 'R7,R8,R9' && S.STUDIO_CASES.every((c) => /^[A-LRW][0-9]{1,2}$/.test(c.id)) && S.planAsks(S.studioCase('R7')).length === 20 && S.planAsks(S.studioCase('R8')).length === 32 && S.planAsks(S.studioCase('R9')).length === 20, 'SM2 the cases: R7 and R9 are twenty Find Places asks each, R8 is eight Boards four asks each (32): 40 and 32, each over the 30 asked for, 72 asks of the 300 allowed');
+ok(S.STUDIO_CASES.map((c) => c.id).join() === 'R7,R8,R9,R10' && S.planAsks(S.studioCase('R10')).length === 2 && S.studioCase('R7').thinking === 'on' && ['R8', 'R9', 'R10'].every((k) => S.studioCase(k).thinking === 'off') && S.STUDIO_CASES.every((c) => /^[A-LRW][0-9]{1,2}$/.test(c.id)) && S.planAsks(S.studioCase('R7')).length === 20 && S.planAsks(S.studioCase('R8')).length === 32 && S.planAsks(S.studioCase('R9')).length === 20, 'SM2 the cases: R7 and R9 are twenty Find Places asks each, R8 is eight Boards four asks each (32): 40 and 32, each over the 30 asked for, 72 asks of the 300 allowed');
 
 // ---- SM3 / SM4: the hand-written replies, read by the same free code ----
 const run = await import(pathToFileURL(path.join(EVAL, 'run.mjs')).href);
@@ -125,6 +125,19 @@ const goodFindReply = JSON.stringify({ places: [{ name: 'Kest', sentence }, { na
   ok(!(r.stdout + r.stderr + JSON.stringify(recd)).includes(FAKE), 'SM7 the key reaches neither stdout, stderr nor the recording');
 }
 {
+  // R10 (Dec 14): the probe sends the ask with thinking switched off and the larger cap; R7 (the first twenty, all empty because the cap went to thinking) is why
+  model.reset();
+  model.say(goodFindReply);
+  const r = await runCli(['--live', '--only', 'R10', '--no-grader', '--out', path.join(tmpdir, 'r10.json'), '--max-calls', '10'], env());
+  const q = model.requests;
+  ok(r.status === 0 && q.length === 2 && q[0].max_tokens === S.FIND_MAX_TOKENS_OFF && JSON.stringify(q[0].thinking) === '{"type":"disabled"}' && q[0].system === S.FIND_PLACES_SYSTEM, 'SM6 R10 (the probe) makes two Find Places asks with thinking switched off and the larger token cap', `status=${r.status} calls=${q.length} ${JSON.stringify(q[0] && { max_tokens: q[0].max_tokens, thinking: q[0].thinking })}`);
+  // what R7 really got: nothing at all, stopped at the cap while thinking. The printed result must NOT read that as "no invented names".
+  model.reset();
+  model.say({ text: null, stop: 'max_tokens', thought: true });
+  const e = await runCli(['--live', '--only', 'R7', '--no-grader', '--out', path.join(tmpdir, 'empty.json'), '--max-calls', '10'], env({ TUTOR_EVAL_STUDIO_RUNS: '3' }));
+  ok(/R7 FIND PLACES, 3 asks of the whole World Bible: 0 read as JSON, 3 cut off at the cap/.test(e.stdout) && /NUMBER 1: NOT MEASURED/.test(e.stdout) && !/NUMBER 1: 0 of 3/.test(e.stdout), 'SM6 three empty replies cut off at the cap print "NOT MEASURED", never "0 invented names"', String(e.stdout).slice(-600));
+}
+{
   model.reset();
   model.say('Why was the note never made public?\nWho besides the Wardens has read what it says?');
   const out = path.join(tmpdir, 'missing.json');
@@ -154,7 +167,7 @@ const goodFindReply = JSON.stringify({ places: [{ name: 'Kest', sentence }, { na
   const runSrc = fs.readFileSync(path.join(EVAL, 'run.mjs'), 'utf8');
   ok(/const studioTodo = only \? STUDIO_CASES\.filter/.test(runSrc), 'SM6 a full run (no --only) never reaches the Studio: the Studio cases are taken only when named');
   const list = await runCli(['--list'], {});
-  ok(list.status === 0 && /3 Studio measure cases, run only when named \(--only R7,R8,R9\): R7 20 asks, R8 32 asks, R9 20 asks/.test(list.stdout), '--list says the three Studio cases and their asks', String(list.stdout).slice(-300));
+  ok(list.status === 0 && /4 Studio measure cases, run only when named \(--only R7,R8,R9,R10\): R7 20 asks, R8 32 asks, R9 20 asks, R10 2 asks/.test(list.stdout), '--list says the four Studio cases and their asks', String(list.stdout).slice(-300));
 }
 fs.rmSync(tmpdir, { recursive: true, force: true });
 await model.close();
@@ -164,6 +177,6 @@ await model.close();
   const wf = fs.readFileSync(path.join(REPO, '.github', 'workflows', 'tutor-eval-live.yml'), 'utf8');
   const m = /grep -Eq '(\^\[A-LRW\]\[0-9\]\{1,2\}\(,\[A-LRW\]\[0-9\]\{1,2\}\)\{0,99\}\$)'/.exec(wf);
   const re = m ? new RegExp(m[1]) : null;
-  ok(re && re.test('R7') && re.test('R7,R8,R9') && !/studio/i.test(wf.replace(/@writer-studio/g, '')), 'SM8 the workflow\'s own `only` check lets R7, R8 and R9 through as it stands, and the workflow says nothing of the Studio (no workflow-file change)', m ? m[1] : 'no match');
+  ok(re && re.test('R7') && re.test('R7,R8,R9,R10') && !/studio/i.test(wf.replace(/@writer-studio/g, '')), 'SM8 the workflow\'s own `only` check lets R7, R8 and R9 through as it stands, and the workflow says nothing of the Studio (no workflow-file change)', m ? m[1] : 'no match');
 }
 done();
