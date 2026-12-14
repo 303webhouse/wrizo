@@ -7,9 +7,9 @@
 // Which spans are due is dashWeeks.ts, the counting is dashCounts.ts, the floor is dashRows.ts through dashFloor.ts, and the table checks every row a second time. A span is written once: a second run the same night writes nothing. Oldest first, at most eight of each a night.
 // A failure never reaches the app: runDashJob logs the error's CODE only (never its words, which may carry values) and returns.
 import type { Pool } from 'pg';
-import { weekCounts, monthCohort, weekVisits } from './dashCounts';
+import { weekCounts, monthCohort, weekVisits, dayTutor } from './dashCounts';
 import { spansDue } from './dashWeeks';
-import { accountRows, sessionRows, cohortRows, visitRows } from './dashRows';
+import { accountRows, sessionRows, cohortRows, visitRows, tutorRows } from './dashRows';
 import type { TotalRow } from './dashRows';
 
 /** Off. Nothing is counted or stored while this is false. */
@@ -21,12 +21,16 @@ export const DASH_FIRST_MONTH = '2026-12-01';
 // S5 First Steps' visit totals are counted on the server itself, so they are due the day after the week with the account numbers: no phone is off the network for them
 const VISITS_LAG = 'accounts' as const;
 
-export interface JobOptions { firstDay: string; firstMonth: string }
+// S6a the Tutor's daily totals are counted on the server itself, so a day is due the day after it
+const TUTOR_LAG = 'accounts' as const;
+
+/** firstDailyDay: the first day whose Tutor totals are kept (S6a). Without it the job writes no day numbers. */
+export interface JobOptions { firstDay: string; firstMonth: string; firstDailyDay?: string }
 export interface JobResult { wrote: string[] }
 
 interface Db { query(sql: string, params?: unknown[]): Promise<{ rows: any[] }> }
 
-async function filled(db: Db, span: 'week' | 'month', measure: string, part = ''): Promise<string[]> {
+async function filled(db: Db, span: 'week' | 'month' | 'day', measure: string, part = ''): Promise<string[]> {
   const r = await db.query('select starts::text as starts from dash.totals where span = $1 and measure = $2 and part = $3', [span, measure, part]);
   return r.rows.map((x) => String(x.starts));
 }
@@ -59,6 +63,12 @@ export async function fillDashTotals(pool: Pool, today: string, opts: JobOptions
       await put(client, sessionRows(start, await weekCounts(client, start), open && open.v !== null ? Number(open.v) : null));
       wrote.push(`week ${start} sessions`);
     }
+    if (opts.firstDailyDay) {
+      for (const start of spansDue({ span: 'day', lag: TUTOR_LAG, today, firstDay: opts.firstDailyDay, filled: await filled(client, 'day', 'tutor_asks') })) {
+        await put(client, tutorRows(start, await dayTutor(client, start)));
+        wrote.push(`day ${start} tutor`);
+      }
+    }
     for (const start of spansDue({ span: 'month', lag: 'cohort', today, firstDay: opts.firstMonth, filled: await filled(client, 'month', 'writers_joined') })) {
       await put(client, cohortRows(start, await monthCohort(client, start)));
       wrote.push(`month ${start} coming back`);
@@ -87,7 +97,7 @@ function failureName(e: unknown): string {
 export async function runDashJob(pool: Pool): Promise<void> {
   if (!DASH_JOB_ON) return;
   try {
-    await fillDashTotals(pool, todayUtc(), { firstDay: DASH_FIRST_DAY, firstMonth: DASH_FIRST_MONTH });
+    await fillDashTotals(pool, todayUtc(), { firstDay: DASH_FIRST_DAY, firstMonth: DASH_FIRST_MONTH, firstDailyDay: DASH_FIRST_DAY });
   } catch (e) {
     console.error(`dash job failed: ${failureName(e)}`);
   }

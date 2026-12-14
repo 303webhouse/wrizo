@@ -10,13 +10,15 @@
 // A group is written only when it is five or more. Held by apps/desktop/scripts/harness/dash-rows.mjs (browserless) and, against the real table, by the job's check.
 import { dashFloor, dashFoldParts } from './dashFloor';
 import type { FloorResult } from './dashFloor';
-import type { WeekCounts, Cohort, Visits } from './dashCounts';
+import type { WeekCounts, Cohort, Visits, TutorDay } from './dashCounts';
 
-export interface TotalRow { span: 'week' | 'month'; starts: string; measure: string; part: string; value: number | null; how: 'exact' | 'atleast'; of_group: number | null }
+export interface TotalRow { span: 'week' | 'month' | 'day'; starts: string; measure: string; part: string; value: number | null; how: 'exact' | 'atleast'; of_group: number | null }
 
 const MIN_WRITERS = 5;
 // a visit total is stored empty under five (there is no group of people to subtract from, so the ordinary floor)
 const MIN_VISITS = 5;
+// the Tutor's daily totals count calls, not writers (nothing about an account is kept), so the ordinary floor: stored empty under five
+const MIN_ASKS = 5;
 const AMOUNT_MEASURES = ['minutes_written', 'words_written', 'middle_session_minutes', 'middle_session_words', 'middle_seconds_to_key'] as const;
 // which original buckets a stored bucket covers: 0 = one day, 1 = two or three days, 2 = four or more
 const BUCKET_MEASURE: Record<string, string> = {
@@ -64,6 +66,14 @@ export function visitRows(starts: string, v: Visits): TotalRow[] {
   return ['started', 'reached', 'theme'].map((part) => {
     const n = v.visits[part] ?? 0;
     return { span: 'week' as const, starts, measure: 'visits_first_step', part, value: n >= MIN_VISITS ? n : null, how: 'exact' as const, of_group: null };
+  });
+}
+
+/** S6a the Tutor's two totals for a day, each stored empty when under five. No group, no part, always exact. */
+export function tutorRows(starts: string, t: TutorDay): TotalRow[] {
+  return [['tutor_asks', 'asked'], ['tutor_stopped', 'stopped']].map(([measure, kind]) => {
+    const n = t.tutor[kind] ?? 0;
+    return { span: 'day' as const, starts, measure, part: '', value: n >= MIN_ASKS ? n : null, how: 'exact' as const, of_group: null };
   });
 }
 

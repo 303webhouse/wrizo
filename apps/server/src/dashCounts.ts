@@ -19,6 +19,8 @@ export interface WeekCounts {
   groups: { alpha_open: number };
 }
 export interface Cohort { month: string; counts: Record<string, number> }
+/** S6a the Tutor's daily count: one day's calls let through (asked) and refused (stopped), from tutor_daily (a day, a word, a number). */
+export interface TutorDay { day: string; tutor: Record<string, number> }
 /** S5 First Steps: the week's visits per step, from the daily totals (first_steps_daily: a day, a step and a number, nothing else). */
 export interface Visits { week: string; visits: Record<string, number> }
 
@@ -134,6 +136,18 @@ export async function weekVisits(db: Queryable, weekStart: string): Promise<Visi
   const visits: Record<string, number> = {};
   for (const step of FIRST_STEPS) visits[step] = got[step] ?? 0;
   return { week: weekStart, visits };
+}
+
+const TUTOR_DAY = 'day = $1::date';
+
+/** One day's Tutor totals. Reads only tutor_daily's three columns; the day is an argument. */
+export async function dayTutor(db: Queryable, day: string): Promise<TutorDay> {
+  const at = /^\d{4}-\d{2}-\d{2}$/.test(day) ? Date.parse(`${day}T00:00:00Z`) : NaN;
+  if (Number.isNaN(at) || new Date(at).toISOString().slice(0, 10) !== day) throw new Error('not a day');
+  const r = await db.query(`select kind, coalesce(sum(n), 0)::bigint as n from tutor_daily where ${TUTOR_DAY} group by kind`, [day]);
+  const got: Record<string, number> = {};
+  for (const x of r.rows) got[String(x.kind)] = num(x.n);
+  return { day, tutor: { asked: got.asked ?? 0, stopped: got.stopped ?? 0 } };
 }
 
 export async function monthCohort(db: Queryable, monthStart: string): Promise<Cohort> {

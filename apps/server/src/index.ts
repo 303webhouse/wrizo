@@ -17,7 +17,8 @@ import { alphaRouter } from './alphaRoutes';
 import { cardHeldRouter } from './cardHeldRoutes';
 import { tutorNotesRouter } from './tutorNotesRoutes';
 import { firstStepsRouter } from './firstStepsRoutes';
-import { tutorRouter } from './tutor';
+import { tutorRouter, setTutorCounter } from './tutor';
+import { TUTOR_COUNT_ON, noteTutorCount } from './tutorCount';
 import { logError } from './logSafe';
 import { getServerBuild } from './build';
 
@@ -140,6 +141,8 @@ app.use('/api', tutorNotesRouter);
 const noAiGate = makeNoAiGate(sqlPrefsStore);
 app.use('/api', noAiGate);
 // TU1 S5 — the Tutor's one new route (POST /api/tutor/chat).
+// TRUST S6a: the Tutor's daily count (two totals for the whole app, no account on either) is handed to the Tutor only at the turn-on.
+if (TUTOR_COUNT_ON) setTutorCounter(noteTutorCount);
 app.use('/api', tutorRouter);
 
 // Static app + SPA fallback. API/auth paths never fall through to index.html.
