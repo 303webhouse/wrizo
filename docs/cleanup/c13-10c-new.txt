@@ -2368,3 +2368,4 @@ analyzeOpenPlan=Open Plan
 analyzeNext=Next Level · {level}
 analyzePrevious=Previous level
 analyzeClose=Close
+graftNoBoards=No boards here yet.

@@ -179,7 +179,10 @@ async function suite(M, mk = () => load()) {
   // keep('LX2', census.length === 0, `${census.length} still name an Arbor noun: ${census.slice(0, 8).join(', ')}`);
   // successor: the same census allowing EXACTLY progressDrawer, and only while it still names one (a stale allowance goes red, so the
   // entry leaves with the Flux word); any other Arbor noun still fails - the mutants below plant one on another key
-  const LX2_ALLOW = ['progressDrawer'];
+  // ---- PARKED - SUPERSEDED (POLISH, Dec 13; Fable 10:32 am: the empty Back-menu BOARD tab reads 'No boards here yet.' in EVERY theme, Flux too): the Board tab's
+  // new key graftNoBoards says 'boards' under Flux on purpose, so it is the second allowance; the same census, the same stale-allowance rule. The original line, verbatim:
+  // const LX2_ALLOW = ['progressDrawer'];
+  const LX2_ALLOW = ['progressDrawer', 'graftNoBoards'];
   const census2 = census.filter((id) => !LX2_ALLOW.includes(id));
   keep('LX2b', census2.length === 0 && LX2_ALLOW.every((id) => census.includes(id)),
     `${census2.length} still name an Arbor noun: ${census2.slice(0, 8).join(', ')}; allowed and still Arbor: ${LX2_ALLOW.filter((id) => census.includes(id)).join(', ') || 'none (stale allowance)'}`);
