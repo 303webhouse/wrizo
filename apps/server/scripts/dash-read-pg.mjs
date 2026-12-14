@@ -170,7 +170,7 @@ try {
   ok('R8 the reader asks ONE question of ONE table: a single select of dash.totals, nothing else named, nothing written, no role changed', queries === 1 && froms.length === 1 && froms[0] === 'from dash.totals' && !/\b(insert|update|delete|set\s+(local\s+)?role|alter|create|drop)\b/i.test(CODE), { queries, froms });
   ok('R9 nothing reads the clock', !/Date\.now|new Date\s*\(\s*\)|\bnow\s*\(|current_date|performance\.now|hrtime/i.test(CODE), 'no clock in dashRead.ts');
   ok('R10 the names: the 24 words of the record, each with the dashboard\'s name (Boards for the plan, Shelf for the unfiled), and no word without one',
-    J(mod.DOOR_NAMES) === J(NAME), mod.DOOR_NAMES);
+    J(mod.DOOR_NAMES) === J(NAME) && (() => { const D = s.load('alphaDoors.ts'); return J([...Object.keys(mod.DOOR_NAMES)].sort()) === J([...D.ALPHA_DOORS, ...(D.ALPHA_DOORS_NEXT || [])].sort()); })(), mod.DOOR_NAMES);
 
   // ---- the job, then the reader ----
   await pool.query('delete from dash.totals');
