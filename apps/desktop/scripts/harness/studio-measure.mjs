@@ -132,8 +132,7 @@ const goodFindReply = JSON.stringify({ places: [{ name: 'Kest', sentence }, { na
   const recd = fs.existsSync(out) ? JSON.parse(fs.readFileSync(out, 'utf8')) : null;
   const q = model.requests;
   ok(r.status === 0 && q.length === 8 && recd && recd.entries[0].runs.length === 8, 'SM6 R8 (override 1) asks once of each of the eight Boards', `status=${r.status} calls=${q.length} ${String(r.stdout).slice(-300)} ${String(r.stderr).slice(-200)}`);
-  const ferry = q.find((x) => x.messages[0].content.includes('BOARD CARDS:
-- Oswin Pike:'));
+  const ferry = q.find((x) => x.messages[0].content.includes('BOARD CARDS:\n- Oswin Pike:'));
   ok(ferry && ferry.system === S.WHATS_MISSING_SYSTEM && ferry.max_tokens === S.MISSING_MAX_TOKENS && ferry.messages[0].content.includes('BOARD CARDS:\n- Oswin Pike: The ferryman at the ford.') && ferry.messages[0].content.includes('=== Page: The Inland Road ===') && ferry.messages[0].content.includes('=== Page: People of Note ===') && !ferry.messages[0].content.includes('=== Page: The Salt Trade ==='), 'SM6 a What\'s Missing? ask carries her Cards and ONLY the Pages ticked for that Board, with the question-only instruction');
   ok(/NUMBER 2: 0 of 8 asks returned something that is NOT a question/.test(r.stdout) && /ferryman-knows/.test(r.stdout), 'SM6 the printed result gives Fable\'s second number and one line for each Board', String(r.stdout).slice(-900));
 }
