@@ -152,7 +152,7 @@ function isValidBody(body: unknown): body is { messages: InboundMessage[]; delta
 // configurable (env.tutorBaseUrl) so the SAME Anthropic-format client can
 // address any Anthropic-compatible endpoint (DeepSeek by default); no
 // other call site below changed shape.
-function client(): Anthropic {
+export function client(): Anthropic {
   return new Anthropic({ apiKey: env.tutorApiKey!, baseURL: env.tutorBaseUrl, maxRetries: 0 });
 }
 
@@ -176,7 +176,7 @@ function todayKey(): string {
 // Returns true if the call may proceed, incrementing the count as a side
 // effect — checked-and-incremented together so two requests racing the same
 // millisecond cannot both read "one under budget" and both proceed.
-function consumeTutorBudget(userId: string): boolean {
+export function consumeTutorBudget(userId: string): boolean {
   const day = todayKey();
   const entry = dailyTutorUsage.get(userId);
   if (!entry || entry.day !== day) {
@@ -195,7 +195,7 @@ function consumeTutorBudget(userId: string): boolean {
 // on restart. One shared key ('*') rather than a second map — there is only
 // ever one "whole app, today" count.
 const dailyTutorGlobalUsage = { day: '', count: 0 };
-function consumeGlobalTutorBudget(): boolean {
+export function consumeGlobalTutorBudget(): boolean {
   const day = todayKey();
   if (dailyTutorGlobalUsage.day !== day) {
     dailyTutorGlobalUsage.day = day;

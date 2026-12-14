@@ -17,6 +17,7 @@ import { alphaRouter } from './alphaRoutes';
 import { cardHeldRouter } from './cardHeldRoutes';
 import { tutorNotesRouter } from './tutorNotesRoutes';
 import { tutorRouter } from './tutor';
+import { makeStudioRouter, STUDIO_ON } from './studio';
 import { logError } from './logSafe';
 import { getServerBuild } from './build';
 
@@ -137,6 +138,8 @@ const noAiGate = makeNoAiGate(sqlPrefsStore);
 app.use('/api', noAiGate);
 // TU1 S5 — the Tutor's one new route (POST /api/tutor/chat).
 app.use('/api', tutorRouter);
+// STUDIO's two routes (Find Places, What's Missing?): an EMPTY router while STUDIO_ON is false (studio.ts). Behind the same No AI gate, which already names both doors.
+app.use('/api', makeStudioRouter({ on: STUDIO_ON }));
 
 // Static app + SPA fallback. API/auth paths never fall through to index.html.
 // (Express 5 rejects the bare '*' route pattern, so use a path-less middleware.)

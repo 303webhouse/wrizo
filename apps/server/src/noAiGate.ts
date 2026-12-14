@@ -14,6 +14,9 @@ import type { Request, Response, NextFunction } from 'express';
 /** The two doors to a model. Anything else a writer does reaches no AI. */
 export const NO_AI_DOORS: readonly string[] = ['/tutor/chat', '/tutor/sprint-prompt'];
 
+/** STUDIO's two doors (studio.ts; TUTOR-B, Dec 14): Find Places and What's Missing?. They exist only while studio.ts's STUDIO_ON is true, and the gate stands in front of them always, so the day they open they are already behind No AI. Kept apart from NO_AI_DOORS so the notice check that reads that list still reads the Tutor's two. */
+export const STUDIO_DOORS: readonly string[] = ['/tutor/studio-find', '/tutor/studio-missing'];
+
 /** The door a request path names, the way Express's own router reads it: case does not matter and one trailing slash makes no difference, so the gate must not either (Fable, Dec 1, 10:19 pm: "/tutor/chat/" reached the route past an exact compare). */
 export const doorOf = (path: string): string => path.toLowerCase().replace(/\/+$/, '');
 
@@ -30,7 +33,7 @@ export interface NoAiStore {
 
 export function makeNoAiGate(store: NoAiStore) {
   return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
-    if (req.method !== 'POST' || !NO_AI_DOORS.includes(doorOf(req.path))) { next(); return; }
+    if (req.method !== 'POST' || !(NO_AI_DOORS.includes(doorOf(req.path)) || STUDIO_DOORS.includes(doorOf(req.path)))) { next(); return; }
     const userId = req.session?.userId;
     if (!userId) { next(); return; }
     let said = true;   // closed until her record has been read
