@@ -23,6 +23,8 @@ const AMOUNTS = ['minutes_written', 'words_written', 'middle_session_minutes', '
 const TUTOR_KINDS = ['asked', 'stopped'];
 // S5 FIRST STEPS (Nick's Q10; notice sentence 2): before any account exists, each visit that reaches a first step adds one to a daily total in first_steps_daily(day, step, n), which holds no one and no address. The week's sum per step is a total like the others, stored empty when under five.
 const FIRST_STEPS = ['started', 'reached', 'theme'];
+// S7b WHO OPENED THE DASHBOARD (Q13; notice sentence 5): the screens the owner can open, the only ones dash.opened will take
+export const OPENED_SCREENS = ['sign_in', 'this_week', 'coming_back', 'writing', 'doors', 'first_steps', 'upkeep', 'support'];
 // the only second words a total may carry, by measure
 const PARTS: Record<string, readonly string[]> = {
   writers_door: ALPHA_DOORS,
@@ -52,7 +54,7 @@ export async function buildDashWall(pool: Pool): Promise<void> {
   const client = await pool.connect();
   try {
     await client.query('begin');
-    for (const [role, login] of [['dash_read', 'login'], ['dash_fill', 'nologin']]) {
+    for (const [role, login] of [['dash_read', 'login'], ['dash_fill', 'nologin'], ['dash_note', 'nologin']]) {
       const there = await client.query('select 1 from pg_roles where rolname = $1', [role]);
       if (!there.rowCount) await client.query(`create role ${role} ${login}`);
     }
@@ -62,6 +64,7 @@ export async function buildDashWall(pool: Pool): Promise<void> {
     // the app may switch to dash_fill without taking on anything of it otherwise
     const version = Number((await client.query('show server_version_num')).rows[0].server_version_num);
     await client.query(`grant dash_fill to current_user${version >= 160000 ? ' with inherit false, set true' : ''}`);
+    await client.query(`grant dash_note to current_user${version >= 160000 ? ' with inherit false, set true' : ''}`);
 
     // nobody makes things beside her tables, or scratch tables, unless named to (the app owns the database and keeps both)
     await client.query('revoke create on schema public from public');
@@ -92,6 +95,15 @@ export async function buildDashWall(pool: Pool): Promise<void> {
     await client.query(`create table if not exists public.tutor_daily (day date not null, kind text not null, n bigint not null default 0, primary key (day, kind))`);
     await client.query('alter table public.tutor_daily drop constraint if exists tutor_daily_words');
     await client.query(`alter table public.tutor_daily add constraint tutor_daily_words check (kind in (${list(TUTOR_KINDS)}) and n >= 0)`);
+    // S7b WHO OPENED THE DASHBOARD (Q13; notice sentence 5: "That record is only ever added to."): one row each time the owner opens a screen, who (a plain label, never an address), when and which screen. ADDED TO ONLY: the third role, dash_note, may add and nothing else, no role may change or remove a row, and a trigger refuses it even for the table's owner (a trigger function may not live in dash, so it lives in public)
+    await client.query(`create table if not exists dash.opened (id bigserial primary key, at timestamptz not null default now(), who text not null, screen text not null)`);
+    await client.query('alter table dash.opened drop constraint if exists opened_words');
+    await client.query(`alter table dash.opened add constraint opened_words check (who <> '' and who !~ '@' and length(who) <= 60 and screen in (${list(OPENED_SCREENS)}))`);
+    await client.query(`create or replace function public.dash_opened_refuse() returns trigger language plpgsql as 'begin raise exception ''dash.opened is only ever added to''; end'`);
+    await client.query('drop trigger if exists opened_rows_kept on dash.opened');
+    await client.query('create trigger opened_rows_kept before update or delete on dash.opened for each row execute function public.dash_opened_refuse()');
+    await client.query('drop trigger if exists opened_no_truncate on dash.opened');
+    await client.query('create trigger opened_no_truncate before truncate on dash.opened for each statement execute function public.dash_opened_refuse()');
     // how a count is read, and the group it is counted among (the page shows both); added to a table made before step C
     await client.query(`alter table dash.totals add column if not exists how text not null default 'exact'`);
     await client.query('alter table dash.totals add column if not exists of_group bigint');
@@ -109,12 +121,15 @@ export async function buildDashWall(pool: Pool): Promise<void> {
     );
 
     for (const schema of ['public', 'dash']) {
-      await client.query(`revoke all on all tables in schema ${schema} from dash_read, dash_fill`);
-      await client.query(`revoke all on all sequences in schema ${schema} from dash_read, dash_fill`);
+      await client.query(`revoke all on all tables in schema ${schema} from dash_read, dash_fill, dash_note`);
+      await client.query(`revoke all on all sequences in schema ${schema} from dash_read, dash_fill, dash_note`);
     }
-    await client.query('grant usage on schema dash to dash_read, dash_fill');
+    await client.query('grant usage on schema dash to dash_read, dash_fill, dash_note');
     await client.query('grant select on dash.totals to dash_read');
     await client.query('grant select on dash.copies to dash_read');
+    await client.query('grant select on dash.opened to dash_read');
+    await client.query('grant insert on dash.opened to dash_note');
+    await client.query('grant usage on sequence dash.opened_id_seq to dash_note');
     await client.query('grant select, insert on dash.totals to dash_fill');
     await client.query('grant usage on schema public to dash_fill');
     for (const [table, columns] of Object.entries(FILL_COLUMNS)) {
