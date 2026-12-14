@@ -68,7 +68,7 @@ const REL = [
 const REL_C2 = { a: 'Varn', b: 'Salt Marsh', sentence: C2, pageId: 'p-c2' };
 let idn = 0;
 const newId = () => `new-${++idn}`;
-const plan = (F2, rows, relations = REL, boxes = board()) => F2.planCards({ rows, boxes, relations, now: NOW, newId, titleOf: (id) => pages.find((p) => p.id === id)?.title ?? '' });
+const plan = (F2, rows, relations = REL, boxes = board()) => F2.planCards({ rows, held: boxes, relations, now: NOW, newId, titleOf: (id) => pages.find((p) => p.id === id)?.title ?? '' });
 const names = (cards) => cards.map((c) => c.text.split('\n')[0]);
 const byName = (cards, n) => cards.find((c) => c.text.split('\n')[0] === n);
 const deepFreeze = (o) => { if (o && typeof o === 'object' && !Object.isFrozen(o)) { Object.freeze(o); Object.values(o).forEach(deepFreeze); } return o; };
@@ -167,7 +167,6 @@ const deepFreeze = (o) => { if (o && typeof o === 'object' && !Object.isFrozen(o
 {
   ok(JSON.stringify(F.startTicks(['p-wb'])) === JSON.stringify(['p-wb']) && JSON.stringify(F.startTicks(['p-wb', 'p-wb'])) === JSON.stringify(['p-wb']), 'CU7a one Page this Board sits under starts ticked (the same link twice is still one Page)', '');
   ok(F.startTicks([]).length === 0 && F.startTicks(['p-wb', 'p-c2']).length === 0, 'CU7b a Board that sits under no Page, or under more than one, starts with nothing ticked (Find waits for a tick)', '');
-  ok(F.wordsOf('Two words') === 2 && F.wordsOf('') === 0, 'CU7c a Page\'s word count for the picker', '');
 }
 
 // ---- CU8 ----
@@ -177,7 +176,7 @@ const deepFreeze = (o) => { if (o && typeof o === 'object' && !Object.isFrozen(o
   const frozenRel = deepFreeze([...REL, REL_C2].map((r) => ({ ...r })));
   const frozenRows = deepFreeze([R.ford, R.marsh].map((r) => ({ ...r })));
   let threw = null; let p = null;
-  try { p = F.planCards({ rows: frozenRows, boxes: frozenBoard, relations: frozenRel, now: NOW, newId, titleOf: () => '' }); F.sealRows(frozenRows, frozenPages); F.sealRelations(frozenRel, frozenPages); F.disagreements(frozenRel); } catch (e) { threw = e; }
+  try { p = F.planCards({ rows: frozenRows, held: frozenBoard, relations: frozenRel, now: NOW, newId, titleOf: () => '' }); F.sealRows(frozenRows, frozenPages); F.sealRelations(frozenRel, frozenPages); F.disagreements(frozenRel); } catch (e) { threw = e; }
   ok(!threw && p && p.cards.every((c) => c.kind === 'text'), 'CU8a M17, M18 the Pages, the Board, the relations and the rows are frozen and every function runs: nothing is written to any of them', threw ? String(threw.message) : '');
   const src = findSrc;
   ok(!/\blocalStorage\b|\bsessionStorage\b|\bfetch\(|import \{[^}]*persistence/.test(src.replace(/\/\/.*$/gm, '')), 'CU8b the file keeps nothing: no storage, no fetch, no persistence import (it returns data; the screen saves the Cards)', '');

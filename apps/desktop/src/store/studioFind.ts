@@ -126,7 +126,7 @@ export interface PlanInput {
   /** the ticked rows to add */
   rows: readonly StudioRow[];
   /** the Board's boxes now (live and not) */
-  boxes: readonly Box[];
+  held: readonly Box[];
   relations: readonly StudioRelation[];
   now: string;
   newId: () => string;
@@ -136,13 +136,13 @@ export interface Plan { cards: Box[]; placed: string[]; waiting: string[]; disag
 
 /** Make the Cards for the ticked rows. A row already on the Board is skipped (SP2). Placement follows only what her sentences state; a pair whose Pages disagree waits. */
 export function planCards(input: PlanInput): Plan {
-  const live = liveText(input.boxes);
-  const rows = input.rows.filter((r, i, all) => !onThisBoard(input.boxes, r.name) && all.findIndex((x) => x.name === r.name) === i);
+  const live = liveText(input.held);
+  const rows = input.rows.filter((r, i, all) => !onThisBoard(input.held, r.name) && all.findIndex((x) => x.name === r.name) === i);
   const disagree = disagreements(input.relations);
   const bothWait = new Set(disagree.flatMap((d) => [d.a, d.b]));
   const stands = new Map<string, Box>();   // name -> the Card that stands (hers or new), for placing the next
   for (const b of live) if (!stands.has(cardName(b))) stands.set(cardName(b), b);
-  const z0 = input.boxes.reduce((m, b) => Math.max(m, b.z), 0);
+  const z0 = input.held.reduce((m, b) => Math.max(m, b.z), 0);
   const made: Box[] = [];
   const placed: string[] = []; const waiting: string[] = [];
   const mk = (r: StudioRow, x: number, y: number, waits = false): Box => {
@@ -193,7 +193,7 @@ export function planCards(input: PlanInput): Plan {
 
 /** the kind's definition, if the Board does not hold it yet: made by the Board's own kind code (store/cardKinds.ts), a Card names its kind and the definition is the one extra entry (not a Card). [] when it is already there. */
 export function withPlaceKind(boxes: readonly Box[], now: string): Box[] {
-  const list = [...boxes];
+  const list = Array.from(boxes);
   const kind = withKind(list, { id: STUDIO_KIND_ID, name: STUDIO_KIND_NAME }, now);
   const made = withField(withField(kind, STUDIO_KIND_ID, { id: STUDIO_FIELD_ID, name: STUDIO_FIELD_NAME, type: 'link', to: 'page' }, now), STUDIO_KIND_ID, { id: STUDIO_WHERE_ID, name: STUDIO_WHERE_NAME, type: 'text' }, now);
   return made.filter((b) => !list.includes(b));
@@ -210,7 +210,6 @@ export function startTicks(sitsUnder: readonly string[]): string[] {
   const ids = [...new Set(sitsUnder)];
   return ids.length === 1 ? ids : [];
 }
-export const wordsOf = (text: string): number => (text.match(/\S+/g) ?? []).length;
 
 /** the Cards that stand in NOT PLACED YET on this Board (live Cards carrying the marker field): the band's count. Reads the Board's own boxes; keeps nothing. */
 export const waitingCards = (boxes: readonly Box[]): Box[] => liveText(boxes).filter((b) => b.cardKind === STUDIO_KIND_ID && b.fields?.[STUDIO_WHERE_ID] === STUDIO_WAITING);

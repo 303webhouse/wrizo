@@ -1,15 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { JournalEntry } from '../../types';
 import { generateId, getJournalEntry, saveJournalEntry, stashDeletedBoxes, subscribe } from '../../store/persistence';
+import { liveBoxes } from '../../store/boxTombstones';
 import { getPageLinksOf, getPageLinksTo } from '../../store/persistence/links';
 import { pagesOfPlace } from '../../store/guided';
 import { placeOfEntry } from '../../store/place';
 import { useNoAi } from '../../store/noAi';
+import { wordCount } from '../../store/wordCount';
 import { getTutorDisclosureSeen } from '../../store/tutorDisclosure';
 import { STUDIO_GATE } from '../../store/studioGate';
 import { apiStudioFind, apiStudioMissing, studioPlain, type StudioSentPage } from '../../store/studioApi';
 import {
-  cardsToSend, disagreementLine, disagreements, fits, onThisBoard, planCards, sealRelations, sealRows, startTicks, waitingCards, withPlaceKind, wordsOf,
+  cardsToSend, disagreementLine, disagreements, fits, onThisBoard, planCards, sealRelations, sealRows, startTicks, waitingCards, withPlaceKind,
   type StudioRelation, type StudioRow,
 } from '../../store/studioFind';
 import { TutorAgree } from '../../components/TutorAgree';
@@ -87,8 +89,8 @@ export function StudioFeedback({ entry }: { entry: JournalEntry }) {
   const listed = useMemo(() => {
     if (!STUDIO_GATE || !inProject) return [] as Array<{ id: string; title: string; text: string; words: number }>;
     return pagesOfPlace(placeOfEntry(entry)).filter((p) => p.id !== entry.id).map((p) => {
-      const text = studioPlain(getJournalEntry(p.id)?.text ?? '');
-      return { id: p.id, title: p.title, text, words: wordsOf(text) };
+      const raw = getJournalEntry(p.id)?.text ?? '';
+      return { id: p.id, title: p.title, text: studioPlain(raw), words: wordCount(raw) };
     }).filter((p) => p.text.trim().length > 0);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [entry.id, entry.projectId, view.s]);
@@ -106,7 +108,7 @@ export function StudioFeedback({ entry }: { entry: JournalEntry }) {
     if (!getTutorDisclosureSeen()) { setAgreeAsked(true); return; }   // nothing is sent before "I Agree"
     const sent: StudioSentPage[] = listed.filter((p) => chosen.has(p.id)).map((p) => ({ id: p.id, title: p.title, text: p.text }));
     if (sent.length === 0) return;
-    const cards = ask === 'missing' ? cardsToSend(board.boxes ?? []) : null;
+    const cards = ask === 'missing' ? cardsToSend(liveBoxes(board.boxes)) : null;
     const fit = fits(sent, cards);
     if (!fit.ok) { setView({ s: 'note', ask, text: fit.why === 'cards' ? COPY.tooManyCards : COPY.tooMany }); return; }
     const mine = ++flight.current;
@@ -135,9 +137,9 @@ export function StudioFeedback({ entry }: { entry: JournalEntry }) {
     const boxes = latest.boxes ?? [];
     const rows = view.rows.filter((r) => rowTicks.has(r.name));
     const now = new Date().toISOString();
-    const plan = planCards({ rows, boxes, relations: view.rels, now, newId: generateId, titleOf });
+    const plan = planCards({ rows, held: boxes, relations: view.rels, now, newId: generateId, titleOf });
     if (plan.cards.length === 0) return;
-    saveJournalEntry({ ...latest, boxes: [...boxes, ...withPlaceKind(boxes, now), ...plan.cards] });
+    saveJournalEntry({ ...latest, boxes: boxes.concat(withPlaceKind(boxes, now), plan.cards) });
     setAdded({ ids: plan.cards.map((c) => c.id) });
     setRowTicks(new Set());
     setView({ s: 'idle' });
@@ -208,7 +210,7 @@ export function StudioFeedback({ entry }: { entry: JournalEntry }) {
       {view.s === 'find' && (() => {
         const dis = disagreements(view.rels);
         const stuck = new Set(dis.flatMap((d) => [d.a, d.b]));
-        const waitNames = view.rows.filter((r) => stuck.has(r.name) && !onThisBoard(board.boxes ?? [], r.name)).map((r) => r.name);
+        const waitNames = view.rows.filter((r) => stuck.has(r.name) && !onThisBoard(liveBoxes(board.boxes), r.name)).map((r) => r.name);
         const nTick = view.rows.filter((r) => rowTicks.has(r.name)).length;
         return (
           <div className="wz-studio-step" data-studio-step="find">
@@ -228,7 +230,7 @@ export function StudioFeedback({ entry }: { entry: JournalEntry }) {
             {view.rows.length === 0 && <div className="wz-studio-line">{COPY.nothingFound}</div>}
             <ul className="wz-studio-rows">
               {view.rows.map((r) => {
-                const there = onThisBoard(board.boxes ?? [], r.name);
+                const there = onThisBoard(liveBoxes(board.boxes), r.name);
                 return (
                   <li key={r.name} className="wz-studio-row" data-on-board={there ? 'true' : undefined}>
                     {there

@@ -7,7 +7,7 @@
 - `components/Tutor.tsx`: assembly helpers (delta, selection cap, Bible), dock geometry, presets, then the `Tutor` component.
 - `store/tutorBible.ts`, `store/tutorMeter.ts`, `store/tutorFreeWriteDeck.ts`, `store/tutorLenses.ts`, `store/tutorHistory.ts`, `store/aiAssist.ts`.
 - `apps/server/src/tutor.ts`: the server side.
-- STUDIO's first pair (Find Places and What's Missing? on a Board in a Project; behind `?studio=1`, off, and the server's `STUDIO_ON`, false): `store/studioFind.ts` (the pure half), `store/studioApi.ts`, `store/studioGate.ts`, `reorg/backMenu/StudioFeedback.tsx`; server: `apps/server/src/studio.ts`, `studioDrops.ts`, `studioWords.ts`.
+- STUDIO's first pair (Find Places and What's Missing? on a Board in a Project; behind `?studio=1`, off, and the server's `STUDIO_ON`, false): `store/studioFind.ts` (the pure half), `store/studioApi.ts`, `store/studioGate.ts`, `reorg/backMenu/StudioFeedback.tsx`; server: `apps/server/src/studio.ts`, `apps/server/src/studioDrops.ts`, `apps/server/src/studioWords.ts`.
 
 ## Seams and hooks
 `window.wrizoBible`, `window.wrizoTutorFreeWriteDeck`, `window.wrizoTutorSessionCost`, `window.wrizoAssist`.
