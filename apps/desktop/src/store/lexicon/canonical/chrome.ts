@@ -1542,6 +1542,8 @@ export const CANONICAL_CHROME = {
   alphaCardFailed: 'That did not save. Try again.',
   settingsShareDoors: 'Share which doors I open',
   settingsShareDoorsNote: 'Turning it off deletes what we have.',
+  settingsTotalsOut: 'Leave me out of the totals',
+  settingsTotalsOutNote: 'Takes your account out of the counts we keep. Weeks already counted stay as they were.',
   settingsDeleteBusy: 'Deleting…',
   settingsAskBeforeDelete: 'Ask before deleting',
   settingsNoAi: 'No AI',

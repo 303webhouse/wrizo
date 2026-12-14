@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation } from 'react-router-dom';
+import { totalsOutStore } from '../store/totalsOut';
 import { alphaStore, showAlphaCard, useAlpha } from '../store/alphaRecord';
 import { subscribeCurrentUser } from '../store/currentUser';
 import { useDeskLexicon } from '../store/deskLexicon';
@@ -19,7 +20,7 @@ export function AlphaCard() {
   const box = useRef<HTMLDivElement>(null);
   const shown = showAlphaCard(alpha, pathname) && !quiet;
 
-  useEffect(() => subscribeCurrentUser((u) => alphaStore.signIn(u ? String(u.id) : null)), []);
+  useEffect(() => subscribeCurrentUser((u) => { alphaStore.signIn(u ? String(u.id) : null); totalsOutStore.signIn(u ? String(u.id) : null); }), []);
   useEffect(() => {
     const away = () => { if (document.visibilityState === 'hidden') alphaStore.hidden(); };
     const leave = () => alphaStore.hidden();

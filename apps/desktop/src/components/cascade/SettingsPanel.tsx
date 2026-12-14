@@ -15,6 +15,7 @@ import { castSwatch } from '../settings/ToneSeg';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { contactLine, fetchContact } from '../../store/contact';
 import { alphaStore, useAlpha } from '../../store/alphaRecord';
+import { totalsOutStore, useTotalsOut } from '../../store/totalsOut';
 import { downloadEverything } from '../../store/accountExport';
 import { saveHerWords } from '../../store/saveHerWords';
 import { deleteMyAccount, deleteWordMatches } from '../../store/accountDelete';
@@ -58,6 +59,8 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
   const writeTo = contactLine(t('settingsDeleteWriteTo'), contact);
   const alpha = useAlpha();
   const [shareFailed, setShareFailed] = useState(false);
+  const totalsOut = useTotalsOut();
+  const [outFailed, setOutFailed] = useState(false);
   const runDelete = () => {
     setDel('busy');
     void deleteMyAccount().then((r) => { if (r !== 'ok') setDel('failed'); });
@@ -123,6 +126,16 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
             <span className="wz-cascade-switch-track" aria-hidden="true"><i /></span>
           </button>
           <div className="wz-cascade-row"><span className="wz-cascade-download-note" role="status">{shareFailed ? t('alphaCardFailed') : t('settingsShareDoorsNote')}</span></div>
+        </>
+      )}
+      {/* TRUST S7a Q12: shown only once the server says the switch is there (store/totalsOut.ts): a Settings row, it moves no page and covers none */}
+      {totalsOut.available && (
+        <>
+          <button type="button" className="wz-cascade-switch" role="switch" data-totals-out aria-checked={totalsOut.out ? 'true' : 'false'} onClick={() => { setOutFailed(false); void totalsOutStore.answer(!totalsOut.out).then((r) => setOutFailed(r !== 'ok')); }}>
+            <span>{t('settingsTotalsOut')}</span>
+            <span className="wz-cascade-switch-track" aria-hidden="true"><i /></span>
+          </button>
+          <div className="wz-cascade-row"><span className="wz-cascade-download-note" role="status">{outFailed ? t('alphaCardFailed') : t('settingsTotalsOutNote')}</span></div>
         </>
       )}
       <PresetsHeldNote className="wz-cascade-download-note" />
