@@ -1,3 +1,6 @@
+// SUPERSEDED IN PART (POLISH, Dec 13: the house rule, Title Case on buttons: "Full Screen", "Sign Out", "Log Out", "Ask Before Deleting", "Delete My Account", "Download Everything"; Fable, 6:55 am, item 2).
+// The lines below stood as follows, verbatim (line numbers are those of the file before this header); the live lines carry the new words:
+//   286: const marked = await app.evalJs("(() => { const b = [...document.querySelectorAll('button.wz-cascade-action')].find((x) => x.textContent.trim() === 'Sign out'); if (!b) return false; b.setAttribute('data-ag-signout', ''); return true; })()");
 // SHE AGREES ONCE, AND SHE IS TOLD THE REPLIES ARE MADE BY AI (TUTOR-B with TRUST; Fable, Dec 4, 12:53 am; DeepSeek's terms 3.3 and 8.1). Before her first send, from any of the places words go to the model (the
 // Tutor's Ask, a prompt request, the walk's ask, Wire In's prompt), she is shown one line naming DeepSeek, links to the Privacy notice and the Terms, and "I Agree"; nothing is sent until she presses it. The yes is
 // the disclosure version already saved (now 5), so a writer who has an account is asked too. "Replies are made by AI." stands under Ask. Arbor, Flux and Machina; real pointer presses; the page's own fetch is
@@ -283,7 +286,7 @@ async function sharedComputer(app, theme, tag) {
   const first = { sent: await sent(app), version: await version(app) };
   await press(app, '[data-category="settings"]');
   await sleep(900);
-  const marked = await app.evalJs("(() => { const b = [...document.querySelectorAll('button.wz-cascade-action')].find((x) => x.textContent.trim() === 'Sign out'); if (!b) return false; b.setAttribute('data-ag-signout', ''); return true; })()");
+  const marked = await app.evalJs("(() => { const b = [...document.querySelectorAll('button.wz-cascade-action')].find((x) => x.textContent.trim() === 'Sign Out'); if (!b) return false; b.setAttribute('data-ag-signout', ''); return true; })()");
   await press(app, '[data-ag-signout]');
   const out = await until(app, "localStorage.getItem('wz.signedOutHere') === '1' && !sessionStorage.getItem('fake-who')", 'signed out', 20000);
   await sleep(900);

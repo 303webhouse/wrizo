@@ -418,7 +418,7 @@ FINDING WRITING
 - For writing she cannot find: Search with Everything; then Pages, Journal, Shelf and Trash.
 
 IN SETTINGS
-- Download everything: a copy of all her work.
+- Download Everything: a copy of all her work.
 - No AI: turns every AI feature off.`,
   flux: `WRIZO · THE APP · v0.1
 Use this list to answer a question about the app itself: where something is, what one of its words means, how to do a thing here.
@@ -461,7 +461,7 @@ FINDING WRITING
 - For writing she cannot find: Search with Everything; then Pages, Journal, Shelf and Trash.
 
 IN SETTINGS
-- Download everything: a copy of all her work.
+- Download Everything: a copy of all her work.
 - No AI: turns every AI feature off.`,
   machina: `WRIZO · THE APP · v0.1
 Use this list to answer a question about the app itself: where something is, what one of its words means, how to do a thing here.
@@ -504,7 +504,7 @@ FINDING WRITING
 - For writing she cannot find: Search with Everything; then Pages, Journal, Shelf and Trash.
 
 IN SETTINGS
-- Download everything: a copy of all her work.
+- Download Everything: a copy of all her work.
 - No AI: turns every AI feature off.`,
 };
 // Appended after the built prompt on a typed ask, a lens or a Draft ask when the client named its theme; never on the Guide's walk, and not when no theme is known.

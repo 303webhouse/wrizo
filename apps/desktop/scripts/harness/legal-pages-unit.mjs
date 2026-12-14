@@ -1,3 +1,7 @@
+// SUPERSEDED IN PART (POLISH, Dec 13: the house rule, Title Case on buttons: "Full Screen", "Sign Out", "Log Out", "Ask Before Deleting", "Delete My Account", "Download Everything"; Fable, 6:55 am, item 2).
+// The lines below stood as follows, verbatim (line numbers are those of the file before this header); the live lines carry the new words:
+//   116: account_deleted_at: 'Delete my account', reset_token_hash: 'Reset your password', reset_expires_at: 'Reset your password', reset_requested_at: 'Reset your password',
+//   145: const want = { privacy: ['DeepSeek', 'a company in China', 'Resend', 'Railway', 'cookie', 'scrambled', 'Download everything', 'Delete my account', 'how soon you started typing', 'do not say whether it trains', '18'], terms: ['Alpha', 'You own', 'Download everything', 'as it is', '18'] };
 // TRUST T4 - THE PRIVACY NOTICE AND THE TERMS, IN PLAIN WORDS (Fable, Dec 1, 9:31 and 10:34 pm: "saying only what the app really does"; the AI maker is Anthropic, which does not train on what is sent and keeps it up to 30 days). BROWSERLESS.
 // The real store/legalFacts.ts, legalText.ts and contact.ts are transpiled and run; the server, Arrival, Settings, App and the words are read as text. No address is used or printed; the examples are on a name that can never be real.
 //   L1  both notices exist, each with an opening and sections, and between them they name what the app really does: the account, the writing, the scrambled password, the sign-in cookie, no tracking, the device copy, Railway, Resend, Anthropic, 18+, the downloading and deleting
@@ -113,7 +117,7 @@ const accountSrc = srcR('apps/server/src/accountRoutes.ts') || '';
 // The three alpha_ columns are Q5's, whose own section covers them; a column is only asked about when migrate.ts really adds it.
 const ACCOUNT_COLUMN_WORDS = {
   name: 'your name if you gave one', page_defaults: 'your settings', proofing: 'your settings', rail: 'your settings', prefs: 'your settings',
-  account_deleted_at: 'Delete my account', reset_token_hash: 'Reset your password', reset_expires_at: 'Reset your password', reset_requested_at: 'Reset your password',
+  account_deleted_at: 'Delete My Account', reset_token_hash: 'Reset your password', reset_expires_at: 'Reset your password', reset_requested_at: 'Reset your password',
   words_written: 'A running total of the words you have written', themes_opened: 'which themes you have opened',
   alpha_invited_at: 'The Alpha record', alpha_consent_at: 'The Alpha record', alpha_asked_at: 'The Alpha record',
 };
@@ -142,7 +146,7 @@ function suite(factsSrc, textSrc, typesSrc = boardSrc, schemaSrc = migrateSrc, l
     // PARKED (Dec 4, Nick ruled A), the old line verbatim:
     //   const want = { privacy: ['Anthropic', 'Resend', 'Railway', 'cookie', 'scrambled', 'Download everything', 'Delete my account', 'how soon you started typing', 'does not train', '18'], terms: ['Alpha', 'You own', 'Download everything', 'as it is', '18'] };
     // SUCCESSOR:
-    const want = { privacy: ['DeepSeek', 'a company in China', 'Resend', 'Railway', 'cookie', 'scrambled', 'Download everything', 'Delete my account', 'how soon you started typing', 'do not say whether it trains', '18'], terms: ['Alpha', 'You own', 'Download everything', 'as it is', '18'] };
+    const want = { privacy: ['DeepSeek', 'a company in China', 'Resend', 'Railway', 'cookie', 'scrambled', 'Download Everything', 'Delete My Account', 'how soon you started typing', 'do not say whether it trains', '18'], terms: ['Alpha', 'You own', 'Download Everything', 'as it is', '18'] };
     const miss = [...want.privacy.filter((w) => !p.includes(w)).map((w) => 'privacy:' + w), ...want.terms.filter((w) => !t.includes(w)).map((w) => 'terms:' + w)];
     return { pass: shape && miss.length === 0, detail: J({ shape, miss }) };
   });

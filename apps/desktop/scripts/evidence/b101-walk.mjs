@@ -1,3 +1,4 @@
+// PARKED (POLISH, Dec 13: the button reads "Sign Out" now, Title Case): the lines below pressed it as  app.click('Sign out')  (twice).
 // B10.1 — the LIVE WALK on the 177-row rig. Needs a box turn (withHarness refuses without WS_BOX_TURN). A LOCAL rig only.
 //
 // WHY THIS LIVES IN scripts/evidence/ AND NOT scripts/harness/: run-suite runs every file in scripts/harness/, and this one needs a rig
@@ -79,8 +80,8 @@ await withHarness(async (app) => {
   }
   async function signOut() {
     // On a framed page the corner cluster is collapsed behind one glyph; open it first if Sign out is not showing.
-    try { await app.click('Sign out'); } catch (e) {
-      try { await app.click('\u22EF'); await sleep(250); await app.click('Sign out'); } catch (e2) { say('no Sign out control: ' + String(e2).slice(0, 100)); }
+    try { await app.click('Sign Out'); } catch (e) {
+      try { await app.click('\u22EF'); await sleep(250); await app.click('Sign Out'); } catch (e2) { say('no Sign out control: ' + String(e2).slice(0, 100)); }
     }
     await app.waitFor(`!!document.querySelector('.wz-arrival input.wz-field')`, { timeout: 15000, label: 'signed-out screen' }).catch(() => say('signed-out screen never appeared'));
   }

@@ -1,3 +1,6 @@
+// SUPERSEDED IN PART (POLISH, Dec 13: the house rule, Title Case on buttons: "Full Screen", "Sign Out", "Log Out", "Ask Before Deleting", "Delete My Account", "Download Everything"; Fable, 6:55 am, item 2).
+// The lines below stood as follows, verbatim (line numbers are those of the file before this header); the live lines carry the new words:
+//   174: await pressText('Sign out'); await untilMe(false); await sleep(900);
 // NOTHING WRITTEN SIGNED OUT ENTERS AN ACCOUNT WITHOUT A YES, AND AN ACCOUNT'S WORDS NEVER GO TO ANOTHER (TRUST, piece D; Nick's yes, Dec 5, 5:56 pm; Fable, Dec 5, 6:36 pm).
 // The REAL server on a REAL Postgres, the real built app in a real browser, two or more real accounts; what an account holds is read from the database. Every press is a real pointer on a control first shown reachable.
 // A hosted runner only (it starts the runner's own Postgres, the recipe of stored-files-pg-ci.mjs). Elsewhere it checks nothing and says so.
@@ -171,7 +174,7 @@ function helpers(app) {
     await wait("!document.querySelector('.wz-arrival')", 'an ordinary screen');
     await sleep(900);
     if (await ev("!!document.querySelector('.gh-corner-glyph')")) await press('.gh-corner-glyph');
-    await pressText('Sign out'); await untilMe(false); await sleep(900);
+    await pressText('Sign Out'); await untilMe(false); await sleep(900);
   };
   const asked = () => ev("!!document.querySelector('[data-kept-words]')");
   const answer = async (which) => { await press(`[data-kept-words] [data-kept-${which}]`); await sleep(900); };

@@ -277,7 +277,7 @@ export const CANONICAL_CHROME = {
   cascadeBoardDelete: 'Delete',
   // ITEM word-diet.
   cascadeSettingsTitle: 'Settings',
-  cascadeSettingsSignOut: 'Sign out',
+  cascadeSettingsSignOut: 'Sign Out',
   // THEME PICKER (theme-rules.md B.5/D) - Arbor's own canonical word for the theme menu is
   // "Mood", not "Theme" (that word belongs to Machina, which hasn't shipped yet and so has no
   // override here - §1c of its own build plan already expects to inherit nothing and add its
@@ -1522,7 +1522,7 @@ export const CANONICAL_CHROME = {
   samePageKeptBoth: 'Two windows changed this paragraph. Both versions are here.',
   destructiveTypeToGo: 'Type {phrase} to go on:',
   destructiveGo: 'Delete for good',
-  settingsDownloadAll: 'Download everything',
+  settingsDownloadAll: 'Download Everything',
   settingsDownloadAllNote: 'All your writing and your account, in one download.',
   settingsDownloadBusy: 'Getting it ready…',
   settingsDownloadDone: 'Downloaded.',
@@ -1530,7 +1530,7 @@ export const CANONICAL_CHROME = {
   settingsDeleteFailed: 'That did not work. Your account is still here.',
   syncSaving: 'Saving…',
   syncSaved: 'Saved',
-  settingsDeleteAccount: 'Delete my account',
+  settingsDeleteAccount: 'Delete My Account',
   settingsDeleteWhat: 'This signs you out everywhere and takes your account off every screen. We keep your work for 14 days in case you change your mind, then remove it for good. Your email address stays taken until then. You can download a copy first.',
   settingsDeleteKeep: 'Keep my account',
   settingsDeleteWriteTo: 'To bring your account back within 14 days, write to {address}.',
@@ -1543,7 +1543,7 @@ export const CANONICAL_CHROME = {
   settingsShareDoors: 'Share which doors I open',
   settingsShareDoorsNote: 'Turning it off deletes what we have.',
   settingsDeleteBusy: 'Deleting…',
-  settingsAskBeforeDelete: 'Ask before deleting',
+  settingsAskBeforeDelete: 'Ask Before Deleting',
   settingsNoAi: 'No AI',
   tutorKeptMark: 'Kept',
   tutorKeptDelete: 'Delete this feedback',

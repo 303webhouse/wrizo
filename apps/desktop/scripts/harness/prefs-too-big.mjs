@@ -1,3 +1,10 @@
+// SUPERSEDED IN PART (POLISH, Dec 13: the house rule, Title Case on buttons: "Full Screen", "Sign Out", "Log Out", "Ask Before Deleting", "Delete My Account", "Download Everything"; Fable, 6:55 am, item 2).
+// The lines below stood as follows, verbatim (line numbers are those of the file before this header); the live lines carry the new words:
+//   29: await app.waitFor("!document.querySelector('.wz-splash') && [...document.querySelectorAll('button')].some((b) => b.textContent.trim() === 'Sign out')", { label: 'Sign out', timeout: 20000 });
+//   33: const signedOut = () => ev("!localStorage.getItem('wrizo-reorg-prefs') && ![...document.querySelectorAll('button')].some((b) => b.textContent.trim() === 'Sign out')");
+//   34: await app.click('Sign out');
+//   53: ok('B1 Sign out brings the sheet with the ruled words, Cancel and Log Out; nothing is wiped yet',
+//   58: await app.click('Sign out');
 // TRUST, Fable, Dec 9, 4:53 pm (plan A, lines 7 and 8), in the app: on a device holding more presets than the account takes, Log Out asks first. Red first.
 //
 //   B1  Sign out brings the sheet: "Presets kept only on this device will be lost.", with Cancel and Log Out; nothing is wiped yet
@@ -26,12 +33,12 @@ try {
       await ev(fresh);
       await ev(seedPresets(n));
       await app.reload();
-      await app.waitFor("!document.querySelector('.wz-splash') && [...document.querySelectorAll('button')].some((b) => b.textContent.trim() === 'Sign out')", { label: 'Sign out', timeout: 20000 });
+      await app.waitFor("!document.querySelector('.wz-splash') && [...document.querySelectorAll('button')].some((b) => b.textContent.trim() === 'Sign Out')", { label: 'Sign Out', timeout: 20000 });
       await sleep(800);
       const kept = () => ev("(() => { const r = JSON.parse(localStorage.getItem('wrizo-reorg-prefs') || '{}'); return r.presets ? Object.keys(r.presets).filter((k) => k.startsWith('p')).length : 0; })()");
       const sheet = () => ev("(() => { const s = document.querySelector('.wz-logout-sheet'); return s ? { words: (s.querySelector('.wz-logout-sheet-body')?.textContent || '').trim(), buttons: [...s.querySelectorAll('button')].map((b) => b.textContent.trim()) } : null; })()");
-      const signedOut = () => ev("!localStorage.getItem('wrizo-reorg-prefs') && ![...document.querySelectorAll('button')].some((b) => b.textContent.trim() === 'Sign out')");
-      await app.click('Sign out');
+      const signedOut = () => ev("!localStorage.getItem('wrizo-reorg-prefs') && ![...document.querySelectorAll('button')].some((b) => b.textContent.trim() === 'Sign Out')");
+      await app.click('Sign Out');
       if (label === 'fits') {
         await sleep(6000);
         ok('B4 a device whose presets fit signs out with no sheet', (await sheet()) === null && (await signedOut()), { sheet: await sheet() });
@@ -50,12 +57,12 @@ try {
         return;
       }
       const s = await sheet();
-      ok('B1 Sign out brings the sheet with the ruled words, Cancel and Log Out; nothing is wiped yet',
+      ok('B1 Sign Out brings the sheet with the ruled words, Cancel and Log Out; nothing is wiped yet',
         !!s && s.words === 'Presets kept only on this device will be lost.' && J(s.buttons) === J(['Cancel', 'Log Out']) && (await kept()) === 14, { s, kept: await kept() });
       await ev("[...document.querySelectorAll('.wz-logout-sheet button')].find((b) => b.textContent.trim() === 'Cancel')?.click(); null");
       await sleep(800);
       ok('B2 Cancel: still signed in, presets still there', (await sheet()) === null && !(await signedOut()) && (await kept()) === 14, { kept: await kept() });
-      await app.click('Sign out');
+      await app.click('Sign Out');
       await app.waitFor("!!document.querySelector('.wz-logout-sheet')", { label: 'the sheet again', timeout: 15000 }).catch(() => {});
       await ev("[...document.querySelectorAll('.wz-logout-sheet button')].find((b) => b.textContent.trim() === 'Log Out')?.click(); null");
       await sleep(4000);

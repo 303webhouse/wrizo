@@ -159,7 +159,7 @@ export const FLUX_REORG_WORDS = {
   reorgSprintUse: 'Prompts from the Operator',
   reorgSprintTravels: 'A press asks the Operator for one prompt. Nothing of your page goes with it.',
   reorgPubLabel: 'Uplink · the whole doc, read-only, as it will go out',
-  reorgSplitFull: 'Full screen',
+  reorgSplitFull: 'Full Screen',
   tutorBibleTitle: 'The canon',
   tutorBibleEmpty: 'No canon yet.',
   tutorBibleAddPlaceholder: 'Add a fact…',

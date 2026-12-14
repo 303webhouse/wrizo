@@ -1,3 +1,7 @@
+// SUPERSEDED IN PART (POLISH, Dec 13: the house rule, Title Case on buttons: "Full Screen", "Sign Out", "Log Out", "Ask Before Deleting", "Delete My Account", "Download Everything"; Fable, 6:55 am, item 2).
+// The lines below stood as follows, verbatim (line numbers are those of the file before this header); the live lines carry the new words:
+//   159: ok('S4: "Sign out" is not visible inline before the glyph is opened (collapsed behind the popover)', await app.evalJs("![...document.querySelectorAll('button')].some(b => b.textContent === 'Sign out')"));
+//   163: ok('S4: the corner glyph\'s popover carries Full screen + Sign out', cornerMenuButtons.some(t => /full screen/i.test(t)) && cornerMenuButtons.includes('Sign out'), JSON.stringify(cornerMenuButtons));
 // AB1 — the Page and its Desk (docs/wrizo-alpha/ab1-page-frame-brief.md). A
 // committed CDP verification scenario (per AGENTS.md "Harness scenarios
 // persist"), modeled on w2.mjs.
@@ -156,11 +160,11 @@ await withHarness(async (app) => {
 
   // -- S4: the corner glyph (top-bar orphans collapsed) ----------------------
   ok('S4: GlobalHeader collapses to one corner glyph while framed', await app.evalJs("!!document.querySelector('.gh-corner-glyph')"));
-  ok('S4: "Sign out" is not visible inline before the glyph is opened (collapsed behind the popover)', await app.evalJs("![...document.querySelectorAll('button')].some(b => b.textContent === 'Sign out')"));
+  ok('S4: "Sign Out" is not visible inline before the glyph is opened (collapsed behind the popover)', await app.evalJs("![...document.querySelectorAll('button')].some(b => b.textContent === 'Sign Out')"));
   await app.evalJs("document.querySelector('.gh-corner-glyph').click()");
   await sleep(60);
   const cornerMenuButtons = await app.evalJs("[...document.querySelectorAll('.gh-corner-menu button')].map(b => b.textContent)");
-  ok('S4: the corner glyph\'s popover carries Full screen + Sign out', cornerMenuButtons.some(t => /full screen/i.test(t)) && cornerMenuButtons.includes('Sign out'), JSON.stringify(cornerMenuButtons));
+  ok('S4: the corner glyph\'s popover carries Full Screen + Sign Out', cornerMenuButtons.some(t => /full screen/i.test(t)) && cornerMenuButtons.includes('Sign Out'), JSON.stringify(cornerMenuButtons));
   await app.evalJs("document.querySelector('.gh-corner-glyph').click()"); // close it back
 
   // -- S4: "saved" is silent (SyncIndicator renders nothing on the happy path) -

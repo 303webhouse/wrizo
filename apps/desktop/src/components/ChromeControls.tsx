@@ -149,7 +149,7 @@ export function FullscreenToggle() {
       aria-label={active ? 'Exit full screen' : 'Enter full screen'}
       style={{ fontFamily: 'inherit', fontSize: '0.75rem', color: 'var(--color-text-muted)', background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline' }}
     >
-      {active ? 'Exit full screen' : 'Full screen'}
+      {active ? 'Exit Full Screen' : 'Full Screen'}
     </button>
   );
 }

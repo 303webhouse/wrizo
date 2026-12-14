@@ -1,3 +1,4 @@
+// SUPERSEDED IN PART (POLISH, Dec 13: Title Case on buttons, "Download Everything"; Fable, 6:55 am, item 2). The line stood as: 47: mutant(..., "settingsDownloadAll: 'Download everything',", ...) (line number before this header). The live line carries the new word.
 // BROWSERLESS CHECK for B3 PART 1, THE TUTOR KNOWS WRIZO (TUTOR-B; Nick, Dec 2: "It didn't know what 'the tunnel' was ... It needs to know Wrizo's features and their names"; Fable, Dec 2, 4:17 pm: "a guide
 // to Wrizo inside the Tutor's own instructions ... Build it from the lexicon tables, with a check that fails when a word changes and the guide doesn't"). No key, no box, no AI: the real word tables are
 // run (scripts/lexicon-live.mjs), the real server prompt file is read and run, and the real chat route is called against a stand-in model.
@@ -44,7 +45,7 @@ ok(src.includes(section), 'WG1 the guide committed in tutorPrompts.ts is exactly
   };
   mutant('store/lexicon/overrides/oneWords.ts', one, "modeRevise: 'Revise',", "modeRevise: 'Rework',", 'a mode renamed in the one set of words');
   mutant('store/lexicon/canonical/chrome.ts', flux, "flux3JackedLeave: 'Unplug',", "flux3JackedLeave: 'Pull the plug',", "Flux's leaving word changed");
-  mutant('store/lexicon/canonical/chrome.ts', flux, "settingsDownloadAll: 'Download everything',", "settingsDownloadAll: 'Take it all',", "a Settings word changed");
+  mutant('store/lexicon/canonical/chrome.ts', flux, "settingsDownloadAll: 'Download Everything',", "settingsDownloadAll: 'Take it all',", "a Settings word changed");
 }
 
 ok(['wired in', 'the Corridor', 'the tunnel', 'Wire In', 'Unplug'].every((x) => guide.flux.includes(x))

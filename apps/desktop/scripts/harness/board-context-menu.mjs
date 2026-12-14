@@ -1,3 +1,8 @@
+// SUPERSEDED IN PART (POLISH, Dec 13: the house rule, Title Case on buttons: "Full Screen", "Sign Out", "Log Out", "Ask Before Deleting", "Delete My Account", "Download Everything"; Fable, 6:55 am, item 2).
+// The lines below stood as follows, verbatim (line numbers are those of the file before this header); the live lines carry the new words:
+//   398: ok('K9: Settings carries "Ask before deleting" as a switch - OFF now - and pressing it turns asking back ON', opened && sw0 === 'false' && sw1 === 'true' && (await ask(app)) === true, JSON.stringify({ opened, sw0, sw1 }));
+//   400: ok('K9: its label reads "Ask before deleting"', label === 'Ask before deleting', String(label));
+//   596: ok('K17: with "Ask before deleting" OFF the Actions Delete is immediate - no dialog - and still soft (deletedAt stamped)', (await dialog(app)) === null && !!imm.deletedAt && imm.text === WORDS, JSON.stringify({ deletedAt: imm.deletedAt }));
 // BOARD CONTEXT MENU (Nick approved the mockup, cursor/board-context-menu @ 0df8bf30, Oct 15). Right-click a card -> its menu (Ungroup / Edit copy / Restore / Pin to a Board... where they apply, a separator,
 // Delete last); right-click empty board -> New Card + Delete board; a board's tile in Drawers -> Delete board. EVERY delete (card, Page, board; menu or key) asks "Send to Trash?" - Cancel / Delete / "Don't
 // ask me again" - through ONE gate; one setting, "Ask before deleting" in Settings, per device. A deleted card is a TOMBSTONE (deletedAt, in place): the Trash lists it, Restore brings it back, Ctrl+Z undoes
@@ -395,9 +400,9 @@ await withHarness(async (app) => {
   const sw0 = await app.evalJs("document.querySelector('.wz-cascade-switch')?.getAttribute('aria-checked') ?? null");
   await app.evalJs("document.querySelector('.wz-cascade-switch')?.click()"); await sleep(250);
   const sw1 = await app.evalJs("document.querySelector('.wz-cascade-switch')?.getAttribute('aria-checked') ?? null");
-  ok('K9: Settings carries "Ask before deleting" as a switch - OFF now - and pressing it turns asking back ON', opened && sw0 === 'false' && sw1 === 'true' && (await ask(app)) === true, JSON.stringify({ opened, sw0, sw1 }));
+  ok('K9: Settings carries "Ask Before Deleting" as a switch - OFF now - and pressing it turns asking back ON', opened && sw0 === 'false' && sw1 === 'true' && (await ask(app)) === true, JSON.stringify({ opened, sw0, sw1 }));
   const label = await app.evalJs("document.querySelector('.wz-cascade-switch')?.textContent.trim() ?? null");
-  ok('K9: its label reads "Ask before deleting"', label === 'Ask before deleting', String(label));
+  ok('K9: its label reads "Ask Before Deleting"', label === 'Ask Before Deleting', String(label));
 
   // ============================================================ K10 / K11 the empty-board menu
   f = await fresh(app);
@@ -593,7 +598,7 @@ await withHarness(async (app) => {
       if (await openDraft()) {
         await clickDelete(); await sleep(500); await app.evalJs('window.wrizoFlushNow()');
         const imm = await rowOf();
-        ok('K17: with "Ask before deleting" OFF the Actions Delete is immediate - no dialog - and still soft (deletedAt stamped)', (await dialog(app)) === null && !!imm.deletedAt && imm.text === WORDS, JSON.stringify({ deletedAt: imm.deletedAt }));
+        ok('K17: with "Ask Before Deleting" OFF the Actions Delete is immediate - no dialog - and still soft (deletedAt stamped)', (await dialog(app)) === null && !!imm.deletedAt && imm.text === WORDS, JSON.stringify({ deletedAt: imm.deletedAt }));
       } else ok('K17 fixture: the Draft page reopens for the asking-off leg', false, 'no editor');
     }
   }
