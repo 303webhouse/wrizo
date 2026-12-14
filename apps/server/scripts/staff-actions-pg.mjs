@@ -100,7 +100,7 @@ try {
   const noteSrc = readScript('staff-note.mjs');
   const listed = [...noteSrc.matchAll(/'(account_restored|password_set|alpha_invited)'/g)].length;
   const scriptWords = { 'set-password.mjs': 'password_set', 'restore-account.mjs': 'account_restored', 'invite-alpha.mjs': 'alpha_invited' };
-  const wired = Object.entries(scriptWords).map(([f, w]) => { const t = strip(readScript(f)); return /from '\.\/staff-note\.mjs'/.test(t) && new RegExp(`noteStaffByEmail\\([^)]*'${w}'`).test(t); });
+  const wired = Object.entries(scriptWords).map(([f, w]) => { const t = strip(readScript(f)); return /from '\.\/staff-note\.mjs'/.test(t) && new RegExp(`noteAfter\\([^)]*'${w}'`).test(t); });
   ok('A10 the three scripts each write their own word after they act (set-password: password_set; restore-account: account_restored; invite-alpha: alpha_invited), and the helper names the same three words', J(wired) === J([true, true, true]) && listed >= 3, { wired, listed });
 
   // ---- mutants ----
