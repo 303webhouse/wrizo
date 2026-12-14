@@ -133,7 +133,7 @@ async function main() {
     client = await pool.connect();
     const result = await applyPasswordChange(client, email, hash);
     console.log(result);
-    if (result === 'updated') await noteAfter(client, email, 'password_set', 'password set at her request');   // Q14: the list she can see in Settings
+    if (result === 'updated') await noteAfter(client, email, 'password_set', 'password set at your request');   // Q14: the list she can see in Settings
   } catch (err) {
     console.error(`Could not finish (${err && err.code ? err.code : 'error'}). Nothing was changed.`);
     process.exitCode = 1;

@@ -52,7 +52,7 @@ async function main() {
   try {
     const result = await restoreAccount(pool, email);
     console.log(result);
-    if (result === 'restored') await noteAfter(pool, email, 'account_restored', 'restored at her request');   // Q14: the list she can see in Settings
+    if (result === 'restored') await noteAfter(pool, email, 'account_restored', 'restored at your request');   // Q14: the list she can see in Settings
   } catch (err) {
     console.error(`Could not finish (${err && err.code ? err.code : 'error'}). Nothing was changed.`);
     process.exitCode = 1;
