@@ -98,18 +98,18 @@ try {
 
   await fill('2026-12-14');
   const t2 = await rows();
-  ok('J2 the day after the week: the three ACCOUNT numbers only (open, joined, leaving), none of the session numbers', t2.length === 3 && t2.every((r) => ['accounts_open', 'accounts_joined', 'accounts_leaving'].includes(r.measure)) && t2.every((r) => r.span === 'week' && r.starts === '2026-12-07'), t2);
+  ok('J2 the day after the week: the three ACCOUNT numbers (open, joined, leaving) and the three first-step visit rows, none of the session numbers', t2.length === 6 && t2.every((r) => ['accounts_open', 'accounts_joined', 'accounts_leaving', 'visits_first_step'].includes(r.measure)) && t2.every((r) => r.span === 'week' && r.starts === '2026-12-07'), t2);
   const acc = t2;
   ok('J3 the account numbers through the floor, by the 37 open accounts: open 37, joined 7, and leaving (1) empty',
     is(one(acc, 'accounts_open'), 37, 'exact', 37) && is(one(acc, 'accounts_joined'), 7, 'exact', 37) && is(one(acc, 'accounts_leaving'), null, 'exact', 37), acc);
 
   await fill('2026-12-16');
   const t3 = await totalRows();
-  ok('J4 two days later it is still only the account numbers (the sessions wait three more days)', t3 === 3, t3);
+  ok('J4 two days later it is still only the account numbers and the visits (the sessions wait three more days)', t3 === 6, t3);
 
   await fill('2026-12-17');
   const w = await rows(`where span = 'week' and starts = '2026-12-07'`);
-  ok('J5 three days after that the session numbers are written: 32 rows in all (3 + wrote + 5 sums and middles + 5 buckets + 14 doors + 4 surfaces)', w.length === 32, w.length);
+  ok('J5 three days after that the session numbers are written: 35 rows in all (3 + 3 visits + wrote + 5 sums and middles + 5 buckets + 14 doors + 4 surfaces)', w.length === 35, w.length);
   ok('J6 writers who wrote: 27 of the 37 open', is(one(w, 'writers_wrote'), 27, 'exact', 37), one(w, 'writers_wrote'));
   const sums = Object.fromEntries(['minutes_written', 'words_written', 'middle_session_minutes', 'middle_session_words', 'middle_seconds_to_key'].map((m) => [m, one(w, m)?.value]));
   ok('J7 sums and middles: 800 minutes, 8,000 words, a middle session of 10 minutes and 100 words, 10 seconds to the first key (27 writers behind each)', J(sums) === J({ minutes_written: 800, words_written: 8000, middle_session_minutes: 10, middle_session_words: 100, middle_seconds_to_key: 10 }), sums);
@@ -126,7 +126,7 @@ try {
 
   await fill('2026-12-17');
   const t5 = await totalRows();
-  ok('J11 run again the same night: nothing is written twice and nothing fails', t5 === 32, t5);
+  ok('J11 run again the same night: nothing is written twice and nothing fails', t5 === 35, t5);
 
   // ---- the month ----
   await fill('2027-01-07');
@@ -174,7 +174,7 @@ try {
     try { one = loadServer({ files: FILES.filter((f) => !['env.ts', 'db.ts', 'migrate.ts', 'dashWall.ts'].includes(f)), mutate: { 'dashJob.ts': swap("filled: await filled(client, 'week', 'accounts_open')", 'filled: []') } }); } catch (e) { one = null; }
     let twice = null, after = null;
     if (one) { try { const mod = one.load('dashJob.ts'); await fill('2026-12-14', mod); await fill('2026-12-14', mod); after = await totalRows(); } catch (e) { twice = e.code || 'error'; } finally { one.cleanup(); } }
-    ok('J20 either guard alone is enough: with the list of weeks already written taken out, running the same night twice still writes each row once', one !== null && twice === null && after === 3, { twice, after });
+    ok('J20 either guard alone is enough: with the list of weeks already written taken out, running the same night twice still writes each row once', one !== null && twice === null && after === 6, { twice, after });
   }
 
   // ---- mutants: one edit to a copy of the job, run against the same world ----
