@@ -1,0 +1,263 @@
+// STUDIO · THE FIRST PAIR, THE SCREEN (TUTOR-B; Fable, Dec 14, 2:28 am; STUDIO's frames of Dec 13 and test list). The real app, a real pointer, the Machina theme; the two Studio addresses are stood in (SPY) so NO AI IS CALLED, and every
+// request to them is counted. The world is STUDIO's made up one (SEED in apps/server/scripts/tutor-eval/studio.mjs): a World Bible, Chapter 2, and a Board of two Cards in a Project.
+//   SC1  OFF (no ?studio=1 on this device): the Board's Feedback tab has no Studio line, no button, and not one Studio request is made
+//   SC2  ON but "No AI" on (NA7): nothing drawn, no request; the Not Placed Yet band stays when Cards wait there (point 8)
+//   SC3  ON: the two buttons; a press shows "Read Which Pages?" with her Pages and their word counts; the Page the Board is linked to starts ticked, the others do not (rule c)
+//   SC4  she has not agreed (the version she saw is before 5): Find sends nothing and the agreement shows (TutorAgree); after "I Agree" one press sends one request, with ONLY the ticked Page (SK1)
+//   SC5  the list: seven places on paper, each with her sentence and the Page; Varn is "On This Board" and cannot be ticked; every row starts UNTICKED and "Add to Board" says 0 and is off (d)
+//   SC6  three ticks and Add to Board: three Cards stand on the Board beside hers (stored with the link to their Page), the page's bounding rect did not change, and the Board did not reload (PAGE IS PRIMARY)
+//   SC7  Undo takes exactly those three Cards off the Board, the Board's own two Cards stay; the places are offered again
+//   SC8  the Pages' ticks are not saved: a new visit to the Board starts again with only the linked Page ticked (rule c); nothing of the press is in the browser's storage but the Cards
+//   SC9  both Pages ticked: the app asks, in its own line, with her two sentences side by side, and the Salt Marsh, ticked, waits in the Not Placed Yet band (rule d); Cards with a stated direction stand where her sentence says
+//   SC10 What's Missing?: five questions, each tagged Asked and none stored; "Not kept."; the request carries the ticked Pages and this Board's Cards and no more (SK2)
+//   SC11 a request that fails or is refused says so in a line and changes nothing
+//   SC0  every control pressed was reached by a real pointer
+// Run (from apps/desktop; dist-web built; needs a box turn on the PC):  node scripts/harness/studio-screen.mjs
+import { pathToFileURL } from 'node:url';
+Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
+const { withHarness } = await import('../runtime-verify.mjs');
+const { SEED } = await import(pathToFileURL(new URL('../../../server/scripts/tutor-eval/studio.mjs', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')).href);
+
+const J = (v) => JSON.stringify(v);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const checks = [];
+const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
+const S = SEED.worldBible;
+const WB = S.join('\n');
+const C2 = SEED.chapter2;
+const PLACES = [
+  ['Varn', S[0]], ["Orrin's Ford", S[1]], ['Glass Abbey', S[2]], ['Kettle Pass', S[3]], ['Salt Marsh', S[4]], ['Low Hallow', S[5]], ['Tern Light', S[6]],
+].map(([name, sentence]) => ({ name, sentence, pageId: 'st-wb' }));
+const RELS = [
+  { a: "Orrin's Ford", b: 'Varn', sentence: S[1], pageId: 'st-wb' }, { a: 'Glass Abbey', b: 'Varn', sentence: S[2], pageId: 'st-wb' },
+  { a: 'Kettle Pass', b: "Orrin's Ford", sentence: S[3], pageId: 'st-wb' }, { a: 'Salt Marsh', b: 'Varn', sentence: S[4], pageId: 'st-wb' },
+];
+const REL_C2 = { a: 'Varn', b: 'Salt Marsh', sentence: C2, pageId: 'st-c2' };
+const QUESTIONS = ['What lies in the three days between Varn and the Salt Marsh?', 'What does the only crossing on the Ash mean for Varn?', 'What lies east of Varn?', 'Why does nobody go to Low Hallow anymore?', 'Where does the road go after Kettle Pass?'];
+
+// the two Studio addresses are stood in and counted; nothing else is touched
+const SPY = `(() => {
+  window.__studio = [];
+  if (!window.__realFetch) window.__realFetch = window.fetch;
+  const real = window.__realFetch;
+  const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json' } });
+  window.__mode = window.__mode || 'ok';
+  window.fetch = async (u, o) => {
+    const url = String(u);
+    if (url.includes('/api/tutor/notes')) return json({ notes: [] });
+    if (url.includes('/api/tutor/studio-find') || url.includes('/api/tutor/studio-missing')) {
+      const body = JSON.parse((o && o.body) || '{}');
+      window.__studio.push({ url: url.split('/').pop(), keys: Object.keys(body).sort(), pages: (body.pages || []).map((p) => p.id), cards: (body.cards || []).map((c) => c.title) });
+      if (window.__mode === 'fail') return json({ error: 'x' }, 502);
+      if (window.__mode === 'limit') return json({ error: 'Daily Tutor limit reached' }, 429);
+      if (url.includes('studio-find')) return json({ configured: true, places: window.__places, relations: window.__rels, read: [] });
+      return json({ configured: true, questions: window.__questions, read: [] });
+    }
+    if (url.includes('/api/tutor/')) { window.__studio.push({ url: 'OTHER ' + url, keys: [], pages: [], cards: [] }); return json({ configured: false }); }
+    return real(u, o);
+  };
+  null;
+})()`;
+
+let unreached = [];
+async function run(app, part) {
+  const ev = (js) => app.evalJs(js);
+  const until = (cond, label, timeout = 20000) => app.waitFor(cond, { label, timeout }).then(() => true, () => false);
+  const press = async (sel) => {
+    const spot = () => ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e || e.disabled) return null; const r = e.getBoundingClientRect(); return r.width && r.height ? { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) } : null; })()`);
+    await ev(`document.querySelector(${J(sel)})?.scrollIntoView({ block: 'nearest' }); null`);
+    const first = await spot();
+    if (!first) { unreached.push(sel + ': not there, or off'); return false; }
+    await app.mouseMove(first.x, first.y);
+    await sleep(350);
+    const at = (await spot()) || first;
+    const why = await ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return 'gone'; const hit = document.elementFromPoint(${at.x}, ${at.y}); return hit && (e === hit || e.contains(hit)) ? null : 'covered by ' + (hit ? hit.tagName + '.' + hit.className : 'nothing'); })()`);
+    if (why) { unreached.push(sel + ': ' + why); return false; }
+    await app.mouseMove(at.x, at.y); await app.mouseDown(at.x, at.y); await app.mouseUp(at.x, at.y);
+    await sleep(500);
+    return true;
+  };
+  const studio = () => ev('window.__studio.slice()');
+  const stored = () => ev("(() => { const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'st-b'); return e || null; })()");
+  const storedCards = async (live = true) => ((await stored())?.boxes ?? []).filter((b) => b.kind === 'text' && (live ? !b.deletedAt : !!b.deletedAt)).map((b) => ({ id: b.id, name: (b.text || '').split('\n')[0], text: b.text, fields: b.fields, kind: b.cardKind, x: b.x, y: b.y }));
+  const onBoard = () => ev("[...document.querySelectorAll('.board-canvas .board-box[data-kind=\"text\"]')].map((e) => (e.textContent || '').trim().slice(0, 40))");
+  const pageRect = () => ev("(() => { const r = document.querySelector('.board-canvas-wrap')?.getBoundingClientRect() ?? document.querySelector('.board-canvas')?.getBoundingClientRect(); return r ? [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)] : null; })()");
+  const studioDom = () => ev(`(() => { const s = document.querySelector('[data-studio]'); if (!s) return null; return { view: s.getAttribute('data-studio-view'), text: s.innerText.replace(/\\s+/g, ' ').trim(), buttons: [...s.querySelectorAll('button')].map((b) => b.textContent.trim()), ticks: [...s.querySelectorAll('input[type=checkbox]')].map((i) => ({ k: i.getAttribute('data-studio-page') || i.getAttribute('data-studio-row'), on: i.checked })) }; })()`);
+  const band = () => ev("(() => { const b = document.querySelector('[data-studio-band]'); return b ? { n: Number(b.getAttribute('data-count')), text: b.textContent.trim() } : null; })()");
+  const keyed = (d, prefix) => Object.fromEntries((d?.ticks ?? []).filter((t) => t.k).map((t) => [t.k, t.on]));
+
+  const seed = async ({ studioOn, noAi = false, seen = '5' }) => {
+    await app.emulateDpr(1, 1366, 768);
+    await app.goto('/');
+    await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-theme','machina'); localStorage.setItem('wrizo-tutor-disclosure-seen', ${J(seen)}); ${studioOn ? "localStorage.setItem('wrizo-studio','1');" : ''} null`);
+    await app.reload();
+    await until("typeof window.wrizoCreateJournalPage === 'function'", 'the seams');
+    // Case > Saltwater: two Pages, and a Board of two Cards that is linked to the World Bible
+    await ev(`(() => { const d = window.wrizoCreateDrawer('Case'); const p = window.wrizoCreateProject('Saltwater'); window.wrizoSetProjectDrawer(p.id, d.id);
+      const at = '2026-04-01T00:00:00.000Z';
+      window.wrizoCreateJournalPage({ id: 'st-wb', text: ${J(WB)}, projectId: p.id, pageType: 'manuscript', origin: 'project', source: 'page', createdAt: at });
+      window.wrizoCreateJournalPage({ id: 'st-c2', text: ${J(C2)}, projectId: p.id, pageType: 'manuscript', origin: 'project', source: 'page', createdAt: '2026-04-02T00:00:00.000Z' });
+      window.wrizoCreateJournalPage({ id: 'st-b', text: 'Saltwater board', pageType: 'board', projectId: p.id, origin: 'project', source: 'page', createdAt: '2026-04-03T00:00:00.000Z',
+        boxes: [{ id: 'st-varn', kind: 'text', text: 'Varn\\nA harbour town. Tide tables in every kitchen.', x: 0.42, y: 0.4, w: 0.2, h: 0.12, z: 1 }, { id: 'st-tax', kind: 'text', text: 'Who taxes the harbour?', x: 0.7, y: 0.1, w: 0.2, h: 0.08, z: 2 }],
+        pageLinks: [{ id: 'st-l1', aEntryId: 'st-b', bEntryId: 'st-wb', createdAt: at, updatedAt: at }] });
+      ${noAi ? "window.wrizoPrefs.set('noAi', { on: true });" : ''}
+      window.wrizoFlushNow(); return null; })()`);
+    await ev(`window.__places = ${J(PLACES)}; window.__rels = ${J([...RELS, REL_C2])}; window.__questions = ${J(QUESTIONS)}; null`);
+  };
+  const openBoard = async () => {
+    await ev("location.hash = '#/page/st-b'");
+    await until("!!document.querySelector('.board-canvas') && !!document.querySelector('.wz-tutor-grip') && !document.querySelector('.wz-splash')", 'the Board and its Tutor');
+    await sleep(1500);
+    await ev(SPY);
+    await ev(`window.__places = ${J(PLACES)}; window.__rels = ${J([...RELS, REL_C2])}; window.__questions = ${J(QUESTIONS)}; null`);
+    if (!(await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await press('.wz-tutor-grip'); await sleep(900); }
+    if (await ev("!!document.querySelector('#wz-tutor-tab-tutor')")) { await press('#wz-tutor-tab-tutor'); await sleep(500); }
+  };
+  const tick = async (sel) => { await press(sel); await sleep(250); };
+
+  // ---- SC1 OFF ----
+  if (part === 'off') {
+  await seed({ studioOn: false });
+  await openBoard();
+  const off = { dom: await studioDom(), calls: await studio(), words: await ev("/Find Places|What's Missing\\?/.test(document.querySelector('.wz-tutor-panel')?.innerText ?? '')") };
+  ok('SC1 OFF: no Studio line or button on the Board\'s Feedback tab, and not one Studio request', off.dom === null && off.words === false && off.calls.length === 0, off);
+
+  return; }
+
+  // ---- SC2 ON, but No AI ----
+  if (part === 'noai') {
+  await seed({ studioOn: true, noAi: true });
+  await openBoard();
+  const na = { dom: await studioDom(), calls: await studio() };
+  ok('SC2a ON with No AI on: nothing drawn, no request (NA7)', na.dom === null && na.calls.length === 0, na);
+  // a Card that waits stays in its band with No AI on
+  await ev(`window.wrizoPatchEntry('st-b', { boxes: [{ id: 'st-varn', kind: 'text', text: 'Varn\\nA harbour town.', x: 0.42, y: 0.4, w: 0.2, h: 0.12, z: 1 },
+    { id: 'st-wait', kind: 'text', text: 'Low Hallow\\nNobody goes to Low Hallow anymore.', x: 0.05, y: 0.6, w: 0.2, h: 0.12, z: 2, cardKind: 'studio-place', fields: { 'studio-from': { e: 'st-wb' }, 'studio-where': 'Not placed yet' } }] }); window.wrizoFlushNow(); null`);
+  await app.reload();
+  await until("!!document.querySelector('.board-canvas') && !document.querySelector('.wz-splash')", 'the Board again');
+  await sleep(1500);
+  const held = await band();
+  ok('SC2b with No AI on the Not Placed Yet band stays while it holds a Card (point 8) and the Card stays', !!held && held.n === 1 && /Not Placed Yet/.test(held.text) && (await onBoard()).some((t) => /^Low Hallow/.test(t)), { held, board: await onBoard() });
+
+  return; }
+
+  // ---- SC3..SC11 ON ----
+  await seed({ studioOn: true, seen: '4' });
+  await openBoard();
+  const rect0 = await pageRect();
+  const d0 = await studioDom();
+  ok('SC3a ON: the two buttons stand under the Feedback tab\'s own lines', !!d0 && d0.view === 'idle' && J(d0.buttons) === J(['Find Places', "What's Missing?"]), d0);
+  await press('[data-studio-find]');
+  const d1 = await studioDom();
+  const k1 = keyed(d1);
+  ok('SC3b "Read Which Pages?" lists her Pages with their word counts; only the linked World Bible starts ticked (rule c)', !!d1 && d1.view === 'pick' && /Read Which Pages\?/.test(d1.text) && /World Bible/.test(d1.text) && /Chapter 2/.test(d1.text) && /words/.test(d1.text) && k1['st-wb'] === true && k1['st-c2'] === false && !('st-b' in k1), { d1, k1 });
+  // SC4: not agreed yet
+  await press('[data-studio-go]');
+  await sleep(600);
+  const noAgree = { agree: await ev("!!document.querySelector('[data-studio] [data-tutor-agree]')"), calls: await studio() };
+  ok('SC4a she has not agreed: Find sends nothing and the agreement shows', noAgree.agree === true && noAgree.calls.length === 0, noAgree);
+  await press('[data-studio] [data-tutor-agree-yes]');
+  await press('[data-studio-go]');
+  await sleep(1200);
+  const c1 = await studio();
+  ok('SC4b after "I Agree" one press sends one request to Find, with ONLY the ticked Page and only the key "pages" (SK1)', c1.length === 1 && c1[0].url === 'studio-find' && J(c1[0].keys) === J(['pages']) && J(c1[0].pages) === J(['st-wb']), c1);
+  // SC5
+  const d2 = await studioDom();
+  const rows = await ev("[...document.querySelectorAll('[data-studio] .wz-studio-row')].map((r) => ({ name: r.querySelector('.wz-studio-slip-name')?.textContent, on: r.getAttribute('data-on-board') === 'true', text: r.querySelector('.wz-studio-slip-text')?.textContent }))");
+  const k2 = keyed(d2);
+  ok('SC5a seven places on paper with her whole sentence each; Varn is On This Board and cannot be ticked', rows.length === 7 && rows.every((r) => S.includes(r.text)) && rows.find((r) => r.name === 'Varn')?.on === true && !('Varn' in k2) && /On This Board/.test(d2.text), { rows, k2 });
+  ok('SC5b every row starts UNTICKED, and "Add to Board" says 0 and is off (rule d)', Object.values(k2).length === 6 && Object.values(k2).every((v) => v === false) && (await ev("document.querySelector('[data-studio-add]')?.disabled === true")) && /Add to Board · 0/.test(d2.text), { k2 });
+  // SC6
+  const before = await onBoard();
+  for (const n of ["Orrin's Ford", 'Glass Abbey', 'Kettle Pass']) await tick(`[data-studio-row="${n.replace(/'/g, "\\'")}"]`);
+  const d3 = await studioDom();
+  await press('[data-studio-add]');
+  await sleep(1500);
+  const after = await onBoard();
+  const cards = await storedCards();
+  const rect1 = await pageRect();
+  const mine = cards.filter((c) => c.kind === 'studio-place');
+  ok('SC6a three ticks and Add to Board: three Cards stand beside hers, drawn on the Board and stored, each with its name and her sentence and the link to its Page', /Add to Board · 3/.test(d3.text) && mine.length === 3 && ["Orrin's Ford", 'Glass Abbey', 'Kettle Pass'].every((n) => mine.some((c) => c.name === n && S.includes(c.text.split('\n')[1]) && c.fields?.['studio-from']?.e === 'st-wb')) && after.length === before.length + 3 && cards.length === 5, { before, after, mine });
+  ok('SC6b PAGE IS PRIMARY: the Board\'s own rect did not change when the panel added them', J(rect0) === J(rect1) && !!rect0, { rect0, rect1 });
+  const west = mine.find((c) => c.name === "Orrin's Ford"); const north = mine.find((c) => c.name === 'Kettle Pass'); const inside = mine.find((c) => c.name === 'Glass Abbey');
+  ok('SC6c Orrin\'s Ford stands west of Varn, Kettle Pass north of Orrin\'s Ford, the Glass Abbey tucks inside Varn (her sentences say so)', west.x < 0.42 && Math.abs(west.y - 0.4) < 0.02 && north.y < west.y && Math.abs(north.x - west.x) < 0.02 && inside.x >= 0.42 && inside.x < 0.62 && inside.y > 0.4 && inside.y < 0.52, { west, north, inside });
+  const added = await ev("document.querySelector('[data-studio-added]')?.textContent.replace(/\\s+/g, ' ').trim() ?? null");
+  ok('SC6d the panel says "3 Cards added · Undo"', /^3 Cards added · Undo$/.test(added ?? ''), added);
+  // SC7 Undo
+  await press('[data-studio-undo]');
+  await sleep(1500);
+  const afterUndo = await onBoard();
+  const live = await storedCards();
+  const gone = await storedCards(false);
+  ok('SC7a Undo takes exactly those three Cards off the Board (drawn and stored as deleted); her two Cards stay', J(afterUndo) === J(before) && live.length === 2 && gone.length === 3 && gone.every((c) => c.kind === 'studio-place'), { afterUndo, live, gone });
+  await press('[data-studio-find]'); await press('[data-studio-go]'); await sleep(1000);
+  const d4 = await studioDom();
+  const k4 = keyed(d4);
+  ok('SC7b after Undo the three places are offered again (not On This Board)', Object.keys(k4).length === 6 && d4.view === 'find', { k4 });
+
+  // ---- SC8 a new visit: nothing kept ----
+  await tick('[data-studio-row="Salt Marsh"]');
+  await ev("location.hash = '#/'"); await sleep(1500);
+  await ev("location.hash = '#/page/st-b'");
+  await until("!!document.querySelector('.board-canvas') && !document.querySelector('.wz-splash')", 'the Board again'); await sleep(1500);
+  if (!(await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await press('.wz-tutor-grip'); await sleep(900); }
+  await press('[data-studio-find]');
+  const k5 = keyed(await studioDom());
+  const keysOfStorage = await ev("Object.keys(localStorage).map((k) => [k, localStorage.getItem(k)])");
+  const leaks = keysOfStorage.filter(([k, v]) => k !== 'writer-studio-journal-entries' && /Salt Marsh|Orrin|asked/i.test(v)).map(([k]) => k);
+  ok('SC8 a new visit starts again with only the linked Page ticked; nothing of the press (list, rows, ticks) is in the browser\'s storage but the Cards', k5['st-wb'] === true && k5['st-c2'] === false && leaks.length === 0, { k5, leaks });
+  await press('[data-studio] .wz-studio-btn:not(.wz-studio-go)');   // Cancel
+
+  // ---- SC9 both Pages ticked: the Pages disagree ----
+  await press('[data-studio-find]');
+  await tick('[data-studio-page="st-c2"]');
+  await press('[data-studio-go]'); await sleep(1200);
+  const asked = await ev("(() => { const a = document.querySelector('[data-studio-asked]'); return a ? { text: a.innerText.replace(/\\s+/g, ' ').trim(), slips: [...a.querySelectorAll('.wz-studio-slip')].map((s) => s.textContent.trim()) } : null; })()");
+  ok('SC9a the Pages disagree about the Salt Marsh: the app asks in its own line, tagged Asked, with her two sentences side by side, and picks neither (FP11)', !!asked && /Asked/i.test(asked.text) && /Salt Marsh is north of Varn in World Bible and south of Varn in Chapter 2\. Which is right\?/.test(asked.text) && asked.slips.length === 2 && asked.slips.some((x) => x.includes(S[4])) && asked.slips.some((x) => x.includes(C2)), asked);
+  await tick('[data-studio-row="Salt Marsh"]'); await tick('[data-studio-row="Kettle Pass"]'); await tick('[data-studio-row="Orrin\'s Ford"]');
+  const foot = await ev("document.querySelector('[data-studio] .wz-studio-foot .wz-studio-line')?.textContent ?? null");
+  await press('[data-studio-add]'); await sleep(1500);
+  const cards2 = (await storedCards()).filter((c) => c.kind === 'studio-place');
+  const marsh = cards2.find((c) => c.name === 'Salt Marsh');
+  const waitBand = await band();
+  ok('SC9b the Salt Marsh waits in Not Placed Yet (a field says so, it stands in the band below the others) while Orrin\'s Ford and Kettle Pass are placed; the footer says so', /Salt Marsh waits in Not Placed Yet until your Pages agree\./.test(foot ?? '') && marsh?.fields?.['studio-where'] === 'Not placed yet' && marsh.y > 0.5 && !!waitBand && waitBand.n === 1 && cards2.length === 3 && cards2.filter((c) => c.fields?.['studio-where']).length === 1, { foot, marsh, waitBand, n: cards2.length });
+  // the Card in the band survives No AI
+  await ev("window.wrizoPrefs.set('noAi', { on: true }); null"); await sleep(800);
+  const afterNoAi = { dom: await studioDom(), band: await band(), board: await onBoard() };
+  ok('SC9c turning No AI on takes the buttons away at once; the Cards stay and so does the band', afterNoAi.dom === null && afterNoAi.band?.n === 1 && afterNoAi.board.some((t) => /^Salt Marsh/.test(t)), afterNoAi);
+  await ev("window.wrizoPrefs.set('noAi', { on: false }); null"); await sleep(800);
+
+  // ---- SC10 What's Missing? ----
+  const callsBefore = (await studio()).length;
+  await press('[data-studio-missing]');
+  await press('[data-studio-go]'); await sleep(1300);
+  const m = await studio();
+  const q = await ev("[...document.querySelectorAll('[data-studio-question]')].map((e) => e.textContent.replace(/\\s+/g, ' ').trim())");
+  const mdom = await studioDom();
+  const store2 = await ev("Object.keys(localStorage).map((k) => [k, localStorage.getItem(k)])");
+  const stored2 = store2.filter(([, v]) => QUESTIONS.some((x) => v.includes(x))).map(([k]) => k);
+  ok('SC10a What\'s Missing? shows five questions tagged Asked, with "Not kept."; none is stored anywhere', q.length === 5 && q.every((t, i) => t.includes(QUESTIONS[i]) && /^Asked/i.test(t)) && /Not kept\. Answer on a Card or a Page of your own\./.test(mdom.text) && stored2.length === 0, { q, stored2 });
+  const last = m[m.length - 1];
+  ok('SC10b the request is to What\'s Missing? with the keys "cards" and "pages" only: the ticked Pages and this Board\'s Cards, by name, and nothing else (SK2)', m.length === callsBefore + 1 && last.url === 'studio-missing' && J(last.keys) === J(['cards', 'pages']) && J(last.pages) === J(['st-wb']) && last.cards.includes('Varn') && last.cards.includes('Who taxes the harbour?'), last);
+
+  // ---- SC11 a failure ----
+  await ev("window.__mode = 'fail'; null");
+  await press('[data-studio-again]'); await press('[data-studio-go]'); await sleep(1000);
+  const failed = await studioDom();
+  const cardsAfterFail = (await storedCards()).length;
+  ok('SC11a a request that fails says so in a line and changes nothing', failed.view === 'note' && /could not answer/i.test(failed.text) && cardsAfterFail === cards2.length + 2, { failed, cardsAfterFail });
+  await ev("window.__mode = 'limit'; null");
+  await press('[data-studio] .wz-studio-btn'); await press('[data-studio-missing]'); await press('[data-studio-go]'); await sleep(1000);
+  const limited = await studioDom();
+  ok('SC11b the Tutor\'s daily limit is a line of its own', limited.view === 'note' && /limit/i.test(limited.text), limited);
+
+  ok('SC0 every control pressed was reached by a real pointer', unreached.length === 0, unreached);
+}
+
+for (const part of ['off', 'noai', 'on']) {
+  try { await withHarness((app) => run(app, part)); } catch (e) { ok(`RUN ${part}: the scenario ran to its end`, false, String(e?.stack || e).slice(0, 500)); }
+}
+let fails = 0;
+for (const c of checks) { if (!c.pass) fails += 1; console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${c.detail.slice(0, 700)}]`}`); }
+console.log(fails === 0 ? `\nSTUDIO-SCREEN VERIFY: PASS (${checks.length} checks)` : `\nSTUDIO-SCREEN VERIFY: FAIL - ${fails}/${checks.length} failed`);
+process.exit(fails === 0 ? 0 : 1);
