@@ -1,4 +1,4 @@
-// TRUST, R1: THE DASHBOARD'S READ SIDE (Fable, Dec 13, 11:36 pm: "R1: yes as written. One pure module, the shapes of fixtures s1 to s4, read as dash_read, no clock, the floor's words read from the stored row and never worked out twice"). Held by apps/server/scripts/dash-read-pg.mjs on a real Postgres.
+// TRUST, R1: THE DASHBOARD'S READ SIDE (Fable, Dec 13, 11:36 pm: "R1: yes as written. One pure module, the shapes of fixtures s1 to s4 (and s5, First Steps, Dec 14), read as dash_read, no clock, the floor's words read from the stored row and never worked out twice"). Held by apps/server/scripts/dash-read-pg.mjs on a real Postgres.
 // readDash(db) asks ONE question of ONE table (a select of dash.totals) and hands back what NOMAD's screens S1 to S4 draw. It is given a connection that is already the dashboard's own read-only role; it names no other table, writes nothing, changes no role, and reads no clock (the week is whatever the newest stored week is).
 // EACH COUNT IS A CELL: {kind, value, of, text}. The reader never holds a true count to hide: it gets what the job stored (which already went through the floor) and says it in the floor's own words:
 //   exact   a number, shown as it is        none   a true zero in a group of five or more      under5   hidden (a count of 1 to 4, or a group under 5): no number at all
@@ -127,5 +127,13 @@ export async function readDash(db: Db) {
     };
   })();
 
-  return { s1, s2, s3, s4 };
+  // S5 First Steps (Fable, Dec 14, 5:40 am): the newest week's visits at the three first steps, each stored empty under five (the job's rule), with the six-week trend; "made an account" is the same week's joined count, read from the account numbers and never worked out again
+  const VISIT_STEPS = ['started', 'reached', 'theme'];
+  const s5 = anchor === null ? null : {
+    weekStart: anchor,
+    steps: VISIT_STEPS.map((step) => ({ step, cell: cell('week', anchor, 'visits_first_step', step), trend: six.map((w) => cell('week', w, 'visits_first_step', step)) })),
+    madeAccount: { cell: cell('week', anchor, 'accounts_joined'), trend: line('accounts_joined') },
+  };
+
+  return { s1, s2, s3, s4, s5 };
 }
