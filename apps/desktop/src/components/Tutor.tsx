@@ -1068,7 +1068,6 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
                 with its content now, the panel's single `overflow-y:auto`
                 is the only scrollbar in this whole subtree. */}
             {analyzeCard}
-            {pageKind === 'board' && STUDIO_GATE && !noAi && <StudioFeedback entry={entry} />}
             {lensFrame && <FeedbackLenses t={t} stage={lensStage} onPress={pressLens} />}
             {inWorkshop && open && <WorkshopCounts t={t} entryId={entry.id} blank={!pageText.trim()} head={false} />}
             <div className="wz-tutor-convo">
@@ -1197,6 +1196,8 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
               )}
             </div>
 
+            {/* STUDIO (behind ?studio=1): FIND PLACES and WHAT'S MISSING? on a Board in a Project, under the talk and above the lenses (STUDIO's frame 1); nothing with No AI on */}
+            {pageKind === 'board' && STUDIO_GATE && !noAi && <StudioFeedback entry={entry} />}
             {/* FX10 S1 — the lenses now read as sections AROUND the conversation
                 above, not the panel's own lead content (FX12 S1 retired the fourth
                 section, nudges) — a single wrapper (a quiet top divider, index.css) is

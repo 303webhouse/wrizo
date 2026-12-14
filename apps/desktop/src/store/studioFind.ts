@@ -115,10 +115,10 @@ export function disagreements(rels: readonly StudioRelation[]): Disagreement[] {
 // ---- the Cards a tick makes, and where they stand ----
 export const CARD_W = 0.2;
 export const CARD_GAP = 0.05;
-const LINE_H = 0.032;
-const CHARS_PER_LINE = 22;
+const LINE_H = 0.0215;   // a Card line in the Board's own type, measured on the real build (Dec 14): about 24 px of a 1,130 px canvas
+const CHARS_PER_LINE = 26;
 /** the height a card of this text needs at CARD_W (normalized to the page width, as every Card is) */
-export const cardHeight = (text: string): number => Math.max(1, text.split('\n').reduce((n, l) => n + Math.max(1, Math.ceil(l.length / CHARS_PER_LINE)), 0)) * LINE_H + 0.035;
+export const cardHeight = (text: string): number => Math.max(1, text.split('\n').reduce((n, l) => n + Math.max(1, Math.ceil(l.length / CHARS_PER_LINE)), 0)) * LINE_H + 0.03;
 const rectOf = (b: Pick<Box, 'x' | 'y' | 'w' | 'h'>) => ({ l: b.x, t: b.y, r: b.x + b.w, b: b.y + b.h });
 const overlap = (p: Pick<Box, 'x' | 'y' | 'w' | 'h'>, q: Pick<Box, 'x' | 'y' | 'w' | 'h'>): boolean => { const a = rectOf(p), c = rectOf(q); return a.l < c.r - 0.001 && c.l < a.r - 0.001 && a.t < c.b - 0.001 && c.t < a.b - 0.001; };
 
