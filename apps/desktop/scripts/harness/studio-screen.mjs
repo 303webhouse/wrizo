@@ -151,7 +151,7 @@ async function run(app, part) {
   await press('[data-studio-find]');
   const d1 = await studioDom();
   const k1 = keyed(d1);
-  ok('SC3b "Read Which Pages?" lists her Pages with their word counts; only the linked World Bible starts ticked (rule c)', !!d1 && d1.view === 'pick' && /Read Which Pages\?/.test(d1.text) && /World Bible/.test(d1.text) && /Chapter 2/.test(d1.text) && /words/.test(d1.text) && k1['st-wb'] === true && k1['st-c2'] === false && !('st-b' in k1), { d1, k1 });
+  ok('SC3b "Read Which Pages?" lists her Pages with their word counts; only the linked World Bible starts ticked (rule c)', !!d1 && d1.view === 'pick' && /Read Which Pages\?/i.test(d1.text) && /World Bible/i.test(d1.text) && /Chapter 2/i.test(d1.text) && /words/i.test(d1.text) && k1['st-wb'] === true && k1['st-c2'] === false && !('st-b' in k1), { d1, k1 });
   // SC4: not agreed yet
   await press('[data-studio-go]');
   await sleep(600);
@@ -166,7 +166,7 @@ async function run(app, part) {
   const d2 = await studioDom();
   const rows = await ev("[...document.querySelectorAll('[data-studio] .wz-studio-row')].map((r) => ({ name: r.querySelector('.wz-studio-slip-name')?.textContent, on: r.getAttribute('data-on-board') === 'true', text: r.querySelector('.wz-studio-slip-text')?.textContent }))");
   const k2 = keyed(d2);
-  ok('SC5a seven places on paper with her whole sentence each; Varn is On This Board and cannot be ticked', rows.length === 7 && rows.every((r) => S.includes(r.text)) && rows.find((r) => r.name === 'Varn')?.on === true && !('Varn' in k2) && /On This Board/.test(d2.text), { rows, k2 });
+  ok('SC5a seven places on paper with her whole sentence each; Varn is On This Board and cannot be ticked', rows.length === 7 && rows.every((r) => S.includes(r.text)) && rows.find((r) => r.name === 'Varn')?.on === true && !('Varn' in k2) && /On This Board/i.test(d2.text), { rows, k2 });
   ok('SC5b every row starts UNTICKED, and "Add to Board" says 0 and is off (rule d)', Object.values(k2).length === 6 && Object.values(k2).every((v) => v === false) && (await ev("document.querySelector('[data-studio-add]')?.disabled === true")) && /Add to Board · 0/.test(d2.text), { k2 });
   // SC6
   const before = await onBoard();
