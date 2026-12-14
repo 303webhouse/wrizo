@@ -13,6 +13,7 @@
 //   K11 every count is a cell (exact, none, under5, atleast, soon): the cell maker holds F2's four rules and every fixture cell obeys them
 //   K12 the screens draw a cell's own words and work out nothing (no floor function or floor words in render.js)
 //   K13 S4 follows TRUST's name list: 19 doors, five modes, "The Plan" is Boards, no Export, no Edit
+//   K15 S6 follows TRUST's shape (1:40 pm, Dec 14): s6.asks (asked and stopped, each a cell and a seven-day trend), storage (files and db), and the copy tile from readCopies
 //   K14 S5 follows TRUST's shape (7:09 am, Dec 14): weekStart, three steps (started, reached, theme) each a cell and a six-week trend, and madeAccount; four rows on screen
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -27,7 +28,7 @@ const ok = (name, fn) => {
   try { const r = fn(); pass = r === true; if (r !== true) detail = String(r); } catch (e) { detail = `threw: ${e && e.message ? e.message : e}`; }
   checks.push({ name, pass, detail });
 };
-const TOTAL = 14;
+const TOTAL = 15;
 const read = (f) => readFileSync(path.join(dir, f), 'utf8');
 const SCREENS = ['s0', 's1', 's2', 's3', 's4', 's5', 's6', 's7'];
 const TITLES = { s0: 'Wrizo · Owner', s1: 'This Week', s2: 'Coming Back', s3: 'Writing', s4: 'Doors', s5: 'First Steps', s6: 'Upkeep', s7: 'Support and Access' };
@@ -62,7 +63,7 @@ ok('K2 every screen renders, light and dark, with its title and the MADE-UP NUMB
 ok('K3 the numbers on screen are the fixtures\' (change a fixture and the screen follows)', () => {
   const ctx = load();
   const before1 = clean(view(ctx, 's1', 'light')), before6 = clean(view(ctx, 's6', 'light'));
-  vm.runInContext('DASH.fixtures.s1.accounts.open = DASH.cell.exact(77); DASH.fixtures.s6.storage.gb = 9.4;', ctx);
+  vm.runInContext('DASH.fixtures.s1.accounts.open = DASH.cell.exact(77); DASH.fixtures.s6.storage.db.cell = DASH.cell.exact(9400000000);', ctx);
   const after1 = clean(view(ctx, 's1', 'light')), after6 = clean(view(ctx, 's6', 'light'));
   const one = / 32 /.test(before1) && / 77 /.test(after1) && !/ 32 /.test(after1);
   const six = /1\.8/.test(before6) && /9\.4/.test(after6) && !/1\.8/.test(after6);
@@ -127,6 +128,24 @@ ok('K14 S5 follows TRUST\'s shape: weekStart, three steps (started, reached, the
   const order = /Started the 100 words[^]*?Reached 100 words[^]*?Picked a theme[^]*?Made an account[^]*?Made an account/.test(five);
   const rows = (view(ctx, 's5', 'light').match(/<li>/g) || []).length;
   return shape && order && rows === 4 ? true : JSON.stringify({ shape, order, rows });
+});
+
+// K15: S6's shape, as TRUST's reader returns it (dashRead.ts `s6` and `storage`, dashCopies.ts `readCopies`; TRUST 1:40 pm Dec 14, Fable 1:35 pm): s6 = { day, asks: { asked, stopped } } and storage = { day, files, db }, each { cell, trend } with
+// a SEVEN-day trend; the copy tile is readCopies' { madeOn, bytes, seen, seenOn, text } ("Seen <date>" only when a person has looked, else "Made <date>, not yet seen"). No cap (nothing we may read knows the plan's limit).
+ok('K15 S6 follows TRUST\'s shape: asked and stopped, storage files and database, each a cell with a seven-day trend; the copy tile says what readCopies says', () => {
+  const ctx = load();
+  const d = vm.runInContext('DASH.fixtures.s6', ctx);
+  const pair = (o) => o && o.cell && Array.isArray(o.trend) && o.trend.length === 7;
+  const shape = typeof d.day === 'string' && d.asks && pair(d.asks.asked) && pair(d.asks.stopped) && d.storage && typeof d.storage.day === 'string' && pair(d.storage.files) && pair(d.storage.db)
+    && d.copy && ['madeOn', 'bytes', 'seen', 'seenOn', 'text'].every((k) => k in d.copy);
+  const before = clean(view(ctx, 's6', 'light'));
+  vm.runInContext(`(function () { const d = DASH.fixtures.s6; d.copy.text = 'PROBE-COPY'; d.asks.stopped.cell = { kind: 'under5', value: null, of: null, text: 'PROBE-STOP' }; d.storage.files.cell = { kind: 'under5', value: null, of: null, text: 'PROBE-FILES' };
+    d.asks.asked.trend[2] = { kind: 'under5', value: null, of: null, text: 'PROBE-DAY' }; })()`, ctx);
+  const after = clean(view(ctx, 's6', 'light'));
+  const probes = ['PROBE-COPY', 'PROBE-STOP', 'PROBE-FILES', 'PROBE-DAY'].filter((p) => !after.includes(p));
+  const words = /stopped by a daily limit/.test(before) && !/timed out|\bcap\b/i.test(before) && /1\.8 GB/.test(before);
+  const noJunk = !/undefined|NaN|\[object|null/.test(after);
+  return shape && probes.length === 0 && words && noJunk ? true : JSON.stringify({ shape: !!shape, probes, words, noJunk });
 });
 
 // K11 + K12: EVERY COUNT IS A CELL and the screen works out nothing (Fable, Dec 14, 2:28 am; TRUST's reader `dashRead.ts`, 1:24 am): {kind, value, of, text}, kind one of exact | none | under5 | atleast | soon.

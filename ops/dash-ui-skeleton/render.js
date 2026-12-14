@@ -225,19 +225,32 @@
       '</div>';
   };
 
+  // bytes are drawn in the unit a person reads (formatting only); a cell that is not a number says its own words
+  function bytesShown(c) {
+    if (!isExact(c)) return esc(c.text);
+    var n = c.value;
+    return n >= 1e9 ? (n / 1e9).toFixed(1) + ' GB' : n >= 1e6 ? Math.round(n / 1e6) + ' MB' : Math.round(n / 1e3) + ' KB';
+  }
+
+  // S6 (TRUST's reader): the day's two numbers with seven-day lines; storage as files and database; the copy tile from readCopies
   SCREEN.s6 = function (d) {
-    var days = d.asks.days, top = Math.max.apply(null, days.map(function (x) { return x[1]; })) || 1;
-    var chart = '<div class="daybars">' + days.map(function (x, i) {
-      return '<span class="day"><i style="height:' + Math.round((x[1] / top) * 150) + 'px"></i><em>' + (i % 3 === 0 ? esc(x[0]) : '') + '</em></span>';
+    var a = d.asks, s = d.storage, top = Math.max.apply(null, a.asked.trend.map(function (c) { return isExact(c) ? c.value : 0; })) || 1;
+    var chart = '<div class="daybars">' + a.asked.trend.map(function (c, i) {
+      var ex = isExact(c);
+      return '<span class="day"><b class="dv">' + shown(c) + '</b><i class="' + (ex ? '' : 'hatched') + '" style="height:' + (ex ? Math.round((c.value / top) * 130) : 14) + 'px"></i><em>' + esc(a.labels[i]) + '</em></span>';
     }).join('') + '</div>';
-    var side = '<div class="asks-side"><div class="big">' + num(d.asks.total) + ' <small>' + esc(d.asks.line) + '</small></div>' +
-      '<div class="two"><div><b>' + num(d.asks.stopped) + '</b><span>stopped by a daily limit</span></div></div><p class="cap">' + esc(d.asks.foot) + '</p></div>';
-    var c = d.copy, s = d.storage;
+    var side = '<div class="asks-side"><div class="big">' + shown(a.asked.cell) + ' <small>' + esc(a.line) + '</small></div>' +
+      '<div class="two"><div><b>' + shown(a.stopped.cell) + '</b><span>' + esc(a.stoppedLine) + '</span></div>' + spark(a.stopped.trend, { w: 120, h: 34, cls: 'mini' }) + '</div><p class="cap">' + esc(a.foot) + '</p></div>';
+    var c = d.copy, v = d.copyView;
+    var copy = c ? '<div class="big">' + esc(c.text) + '</div><p class="cap">Size <b>' + bytesShown({ kind: 'exact', value: c.bytes }) + '</b></p><p class="cap made">' + esc(v.note) + '</p>'
+      : '<div class="big quiet">' + esc(v.empty) + '</div>';
+    var storage = '<div class="tile-row"><div><div class="big">' + bytesShown(s.db.cell) + '</div><p class="cap">' + esc(s.dbLine) + '</p></div>' + spark(s.db.trend, { w: 180, h: 36, cls: 'mini' }) + '</div>' +
+      '<div class="tile-row sub"><div><div class="big sm">' + bytesShown(s.files.cell) + '</div><p class="cap">' + esc(s.filesLine) + '</p></div>' + spark(s.files.trend, { w: 180, h: 30, cls: 'mini' }) + '</div>';
     return '<div class="stack">' +
-      card({ title: d.asks.title, icon: 'chat', ask: d.asks.ask, cls: 'wide', body: '<div class="asks">' + chart + side + '</div>' }) +
+      card({ title: a.title, icon: 'chat', ask: a.ask, cls: 'wide', body: '<div class="asks">' + chart + side + '</div>' }) +
       '<div class="grid g2">' +
-        card({ title: c.title, icon: 'copy', ask: c.ask, body: '<div class="big">Seen, ' + esc(c.seen) + ' <small>' + esc(c.time) + '</small></div><p class="cap">Size <b>' + c.sizeMb + ' MB</b> <span class="good-line">' + ico('shield') + (c.scrambled ? 'Name ends as a scrambled copy' : 'Name ends as a plain copy') + '</span></p><p class="cap made">' + esc(c.note) + '</p>' }) +
-        card({ title: s.title, icon: 'database', ask: s.ask, body: '<div class="tile-row"><div class="big">' + s.gb + ' <small>' + esc(s.line) + '</small></div>' + spark(s.trend.map(function (v) { return { kind: 'exact', value: v, of: null, text: String(v) }; }), { w: 200, h: 36, cls: 'mini' }) + '</div>' }) +
+        card({ title: v.title, icon: 'copy', ask: v.ask, body: copy }) +
+        card({ title: s.title, icon: 'database', ask: s.ask, body: storage }) +
       '</div></div>';
   };
 
