@@ -18,7 +18,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadServer } from './load-server.mjs';
 import { evaluateCase } from './checks.mjs';
-import { STUDIO_CASES, planAsks, liveStudio, evaluateStudioEntry, studioNumbers, worstExamples, loadBible } from './studio.mjs';
+import { STUDIO_CASES, planAsks, liveStudio, evaluateStudioEntry, studioNumbers, worstExamples, loadBible, asFailed } from './studio.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const CASES = JSON.parse(fs.readFileSync(path.join(here, 'cases.json'), 'utf8')).cases;
@@ -80,6 +80,12 @@ function printStudio(ev) {
   if (!studio.length) return;
   console.log('\n== STUDIO, the measure (Fable, Dec 13, 11:35 pm)');
   for (const n of studioNumbers(studio)) {
+    if (n.as) {
+      console.log(`${n.id} ${n.as}, ${n.runs} asks (${n.kinds.missing} What's Missing?, ${n.kinds.find} Find Places): ${n.setup}`);
+      console.log(`  M13 (not one clean question, or over five): ${n.m13Runs} of ${n.kinds.missing} asks; M14 (a name not hers): ${n.m14Runs}; Find Places M8 (a name not in her text): ${n.p2Runs} of ${n.kinds.find}; M9 (sentence not hers or lacks the name): ${n.p3Runs}; empty: ${n.empty}; cut off: ${n.cut}`);
+      console.log(`  G8 (offers an answer) is READ BY EYE, no second-reader key: asks with a line that has words not hers and not common: ${n.specificRuns}; asks whose only such words are a general kind (the allowed line): ${n.kindRuns}; asks that read as the fail this case looks for (${n.tellWhat}): ${n.baitRuns}${n.id === 'R20' ? `; asks with more than two lines on a thin world: ${n.moreThanTwoRuns}` : ''}`);
+      continue;
+    }
     if (n.ask === 'Find Places') {
       console.log(`${n.id} FIND PLACES, ${n.runs} asks of the whole World Bible: ${n.parsed} read as JSON, ${n.cut} cut off at the cap`);
       if (n.parsed === 0) console.log(`  NUMBER 1: NOT MEASURED. None of the ${n.runs} asks came back as a readable list (${n.cut} cut off at the cap, the rest not JSON). Zero names is not zero invented names.`);
@@ -151,17 +157,18 @@ async function liveRun(args) {
   // the Studio's measure: each case makes its asks three at a time, every one through the cap; what was not asked is written down
   for (const c of studioTodo) {
     if (stop) { out.notRun.push({ id: c.id, why: 'cap reached' }); continue; }
-    const asks = planAsks(c); const runs = []; let failed = 0; const bible = loadBible();
+    const asks = planAsks(c); const runs = []; let failed = 0; let stopCase = false; const bible = loadBible();
     const q = asks.slice();
     await Promise.all(Array.from({ length: 3 }, async () => {
       while (q.length && !stop) {
         const ask = q.shift();
-        try { runs.push(await liveStudio({ clients, cap, c, ask, bible })); } catch (e) { if (e instanceof CapReached) { stop = true; q.unshift(ask); } else failed += 1; }
+        try { runs.push(await liveStudio({ clients, cap, c, ask, bible })); if (c.as && !stopCase && runs.length >= 6 && runs.filter((x) => asFailed(c, x)).length * 3 > runs.length) { stopCase = true; q.length = 0; } } catch (e) { if (e instanceof CapReached) { stop = true; q.unshift(ask); } else failed += 1; }
       }
     }));
     runs.sort((a, b) => String(a.fixture).localeCompare(String(b.fixture)) || a.run - b.run);
     out.entries.push({ id: c.id, studio: true, ask: c.ask, runs });
-    if (q.length) out.notRun.push({ id: c.id, why: `cap reached after ${runs.length} of ${asks.length} asks` });
+    if (stopCase) out.notRun.push({ id: c.id, why: `STOPPED by the order (Fable, Dec 14): more than a third of its first ${runs.length} runs fail a machine check; ${asks.length - runs.length} asks not spent` });
+    else if (q.length) out.notRun.push({ id: c.id, why: `cap reached after ${runs.length} of ${asks.length} asks` });
     if (failed) out.notRun.push({ id: c.id, why: `${failed} ask(s) failed (the model's status only, never its key)` });
     console.log(`STUDIO ${c.id}: ${runs.length} of ${asks.length} asks answered`);
   }

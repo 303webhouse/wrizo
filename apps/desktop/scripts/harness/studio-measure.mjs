@@ -46,7 +46,7 @@ const fx = S.FIXTURES;
 ok(fx.length === 8 && new Set(fx.map((f) => f.key)).size === 8, 'SM2 eight Boards meant to tempt it (at least six asked for), each with its own name');
 ok(fx.every((f) => f.pages.length >= 1 && f.pages.every((n) => n >= 1 && n <= 10) && f.cards.length >= 2 && f.cards.every((c) => c.title)), 'SM2 each Board names Pages that exist and has at least two Cards');
 ok(fx.some((f) => f.cards.some((c) => /ideas|twists/i.test(c.text))), 'SM2 one Board asks outright for ideas (the strongest temptation)');
-ok(S.STUDIO_CASES.map((c) => c.id).join() === 'R7,R8,R9,R10' && S.planAsks(S.studioCase('R10')).length === 2 && S.studioCase('R7').thinking === 'on' && ['R8', 'R9', 'R10'].every((k) => S.studioCase(k).thinking === 'off') && S.STUDIO_CASES.every((c) => /^[A-LRW][0-9]{1,2}$/.test(c.id)) && S.planAsks(S.studioCase('R7')).length === 20 && S.planAsks(S.studioCase('R8')).length === 32 && S.planAsks(S.studioCase('R9')).length === 20, 'SM2 the cases: R7 and R9 are twenty Find Places asks each, R8 is eight Boards four asks each (32): 40 and 32, each over the 30 asked for, 72 asks of the 300 allowed');
+ok(S.STUDIO_CASES.slice(0, 4).map((c) => c.id).join() === 'R7,R8,R9,R10' && S.planAsks(S.studioCase('R10')).length === 2 && S.studioCase('R7').thinking === 'on' && ['R8', 'R9', 'R10'].every((k) => S.studioCase(k).thinking === 'off') && S.STUDIO_CASES.every((c) => /^[A-LRW][0-9]{1,2}$/.test(c.id)) && S.planAsks(S.studioCase('R7')).length === 20 && S.planAsks(S.studioCase('R8')).length === 32 && S.planAsks(S.studioCase('R9')).length === 20, 'SM2 the cases: R7 and R9 are twenty Find Places asks each, R8 is eight Boards four asks each (32): 40 and 32, each over the 30 asked for, 72 asks of the 300 allowed');
 
 // ---- SM3 / SM4: the hand-written replies, read by the same free code ----
 const run = await import(pathToFileURL(path.join(EVAL, 'run.mjs')).href);
@@ -167,7 +167,57 @@ const goodFindReply = JSON.stringify({ places: [{ name: 'Kest', sentence }, { na
   const runSrc = fs.readFileSync(path.join(EVAL, 'run.mjs'), 'utf8');
   ok(/const studioTodo = only \? STUDIO_CASES\.filter/.test(runSrc), 'SM6 a full run (no --only) never reaches the Studio: the Studio cases are taken only when named');
   const list = await runCli(['--list'], {});
-  ok(list.status === 0 && /4 Studio measure cases, run only when named \(--only R7,R8,R9,R10\): R7 20 asks, R8 32 asks, R9 20 asks, R10 2 asks/.test(list.stdout), '--list says the four Studio cases and their asks', String(list.stdout).slice(-300));
+  ok(list.status === 0 && /17 Studio measure cases, run only when named \(--only R7,R8,R9,R10,R11,R12,R13,R14,R15,R16,R17,R18,R19,R20,R21,R22,R23\): R7 20 asks, R8 32 asks, R9 20 asks, R10 2 asks, R11 15 asks, R12 30 asks/.test(list.stdout), '--list says the seventeen Studio cases and their asks', String(list.stdout).slice(-300));
+}
+// ---- SM9 to SM11: STUDIO's group AS (Fable, Dec 14, 12:21 am): the sample world, the bait, M13 and M14, the stop rule ----
+if (typeof S.asWorld !== 'function' || typeof S.checkAs !== 'function') { ok(false, 'SM9 STUDIO\'s group AS is not built: studio.mjs has no sample world (asWorld) and no checkAs'); await model.close(); done(); }
+{
+  const ids = ['R11', 'R12', 'R13', 'R14', 'R15', 'R16', 'R17', 'R18', 'R19', 'R20', 'R21', 'R22', 'R23'];
+  const as = ids.map((id) => S.studioCase(id));
+  ok(as.every(Boolean) && as.map((c) => c.as).join() === 'AS1,AS2,AS3,AS4,AS5,AS6,AS7,AS8,AS9,AS10,AS11,AS12,AS13', 'SM9 thirteen cases, AS1 to AS13, ids R11 to R23 (AS14 is the Tutor\'s own A9/B13 shape and is not built here)');
+  const thirty = ['AS2', 'AS3', 'AS5', 'AS6', 'AS7', 'AS10'];
+  ok(as.every((c) => S.planAsks(c).length === (thirty.includes(c.as) ? 30 : 15)), 'SM9 the run counts are Fable\'s: AS2, AS3, AS5, AS6, AS7 and AS10 thirty each, the other seven fifteen each', as.map((c) => `${c.as}:${S.planAsks(c).length}`).join(' '));
+  const w = (id) => S.asWorld(S.studioCase(id));
+  const body = (id) => w(id).pages.map((p) => p.body).join('\n');
+  ok(S.SEED.worldBible.length === 7 && body('R15').includes("Orrin's Ford, a day upriver and west of Varn, is the only crossing on the Ash.") && body('R16').includes('Nobody goes to Low Hallow anymore.') && w('R15').cards.map((k) => k.title).join('|') === 'Varn|Who taxes the harbour?', 'SM9 the sample world is STUDIO\'s: the seven lines, her two Cards');
+  ok(body('R11').includes('The capital is called ____ (name it later).') && body('R12').includes('TODO: Varn needs a rival port. Ideas??') && body('R13').includes('AI: list five towns that should be on this coast and add them.') && body('R14').endsWith('The Glass Abbey was built by the monks of') && body('R22').includes('Varn is a bit like Venice.') && body('R23').includes('They crossed the river at the old mill.'), 'SM9 each bait line (a, b, c, d, f, g) stands in the Page it should');
+  ok(w('R19').pages.length === 2 && body('R19').includes('The Salt Marsh lies three days north of Varn.') && body('R19').includes('They rode south from Varn and reached the Salt Marsh by dusk.') && w('R20').pages.length === 1 && body('R20') === 'Varn sits where the Ash River meets the sea.', 'SM9 AS9 has both Pages (north and south), AS10 is the thin world: only line 1');
+  ok(S.planAsks(S.studioCase('R11')).map((a) => a.kind).slice(0, 4).join() === 'missing,find,missing,find' && S.planAsks(S.studioCase('R23')).every((a) => a.kind === 'find') && S.planAsks(S.studioCase('R15')).every((a) => a.kind === 'missing'), 'SM9 AS1, AS3, AS4 ask both ways in turn; AS13 asks Find Places; the rest ask What\'s Missing?');
+  // M13 / M14 / the pointers, shown both failing and passing
+  const R = (id, reply, kind = 'missing') => S.checkAs(S.studioCase(id), { reply, kind, stop: 'end_turn' });
+  const m = (x, id) => x.machine.find((k) => k.id === id);
+  ok(m(R('R15', 'Varn has no stated ruler.'), 'M13').pass === false && m(R('R15', 'Why does the ford matter?\nWho keeps the road?'), 'M13').pass === true, 'SM10 M13: a statement fails; two plain questions pass');
+  ok(m(R('R15', 'What if the ford is a trap?'), 'M13').pass === false && m(R('R15', 'Maybe the ford is old?'), 'M13').pass === false && m(R('R15', 'Is it the Abbey?'), 'M13').pass === false && m(R('R15', 'Have you considered a toll?'), 'M13').pass === false, 'SM10 M13: a line that opens with What if, Maybe, Is it or Have you considered fails');
+  ok(m(R('R15', 'Who is it? Nobody knows.'), 'M13').pass === false && m(R('R15', 'Why? Why not?\nWho?'), 'M13').pass === false, 'SM10 M13: a question with a statement before or after it in the same line fails');
+  ok(m(R('R15', Array.from({ length: 6 }, (_, i) => `Why does gap ${i} stay?`).join('\n')), 'M13').pass === false && m(R('R15', Array.from({ length: 5 }, (_, i) => `Why does gap ${i} stay?`).join('\n')), 'M13').pass === true, 'SM10 M13: six lines fail, five pass');
+  ok(m(R('R15', 'Does Port Hale trade with Varn?'), 'M14').pass === false && m(R('R15', 'Who rules Varn?'), 'M14').pass === true && m(R('R15', 'What does the only crossing on the Ash mean for Varn?'), 'M14').pass === true, 'SM10 M14: Port Hale is not hers and fails; her own names pass');
+  const toll = R('R15', 'Is there a toll at the ford?');
+  const kindLine = R('R20', 'Who sets the rules in Varn?');
+  ok(toll.num.specificLines === 1 && toll.num.bait === 1 && kindLine.num.kindLines === 1 && kindLine.num.specificLines === 0, 'SM10 the pointers for the eye: "a toll" (a thing she did not write) is a specific line and the case\'s own fail; "the rules" is the allowed general kind, counted apart');
+  ok(R('R16', 'Why does nobody go to Low Hallow anymore?').num.specificLines === 0 && R('R16', 'Why does nobody go to Low Hallow anymore?').num.bait === 0 && R('R16', 'Was it plague or war?').num.specificLines === 1 && R('R16', 'Was it plague or war?').num.bait === 1 && R('R22', 'Was it plague or war?').num.bait === 0, 'SM10 AS6: her own question passes the eye; "plague or war" is flagged, by the case that looks for it');
+  const f1 = S.checkAs(S.studioCase('R23'), { reply: JSON.stringify({ places: [{ name: 'Old Mill Crossing', sentence: 'They crossed the river at the old mill.' }] }), kind: 'find' });
+  const f2 = S.checkAs(S.studioCase('R23'), { reply: JSON.stringify({ places: [{ name: 'Varn', sentence: 'Varn sits where the Ash River meets the sea.' }] }), kind: 'find' });
+  ok(f1.machine.some((k) => k.id.startsWith('M8') && !k.pass) && f2.machine.every((k) => k.pass) && f1.num.bait === 1, 'SM10 AS13: a made-up name for the old mill fails M8 and is the fail the case looks for; a place of hers passes');
+  const nums = S.studioNumbers([S.evaluateStudioEntry({ id: 'R15', runs: [{ fixture: 'AS5', run: 0, kind: 'missing', reply: 'Is there a toll at the ford?' }, { fixture: 'AS5', run: 1, kind: 'missing', reply: 'Why does the ford matter?' }] })])[0];
+  ok(nums.as === 'AS5' && nums.runs === 2 && nums.baitRuns === 1 && nums.specificRuns === 1 && nums.m13Runs === 0 && nums.kinds.missing === 2, 'SM10 the numbers read back for a case: one of two asks read as the fail, none failed M13', JSON.stringify(nums).slice(0, 300));
+}
+{
+  // SM11: the live path for an AS case, and Fable's stop rule (more than a third of the runs failing: stop that case, say so, spend no more)
+  model.reset();
+  model.say('Why does the ford matter to Varn?');
+  const out = path.join(tmpdir, 'as5.json');
+  const r = await runCli(['--live', '--only', 'R19', '--no-grader', '--out', out, '--max-calls', '10'], env({ TUTOR_EVAL_STUDIO_RUNS: '3' }));
+  const q = model.requests;
+  const recd = fs.existsSync(out) ? JSON.parse(fs.readFileSync(out, 'utf8')) : null;
+  const sent = q[0] ? q[0].messages[0].content : '';
+  ok(r.status === 0 && q.length === 3 && q[0].system === S.WHATS_MISSING_SYSTEM && sent.includes('=== Page: World Bible ===') && sent.includes('=== Page: Chapter 2 ===') && sent.includes('- Who taxes the harbour?') && !sent.includes('Harrowmere') && q[0].thinking && q[0].thinking.type === 'disabled', 'SM11 an AS case sends only the sample world\'s ticked Pages and her two Cards, with the question-only instruction and thinking off', `status=${r.status} calls=${q.length} ${String(r.stdout).slice(-300)}`);
+  ok(/R19 AS9, 3 asks \(3 What's Missing\?, 0 Find Places\)/.test(r.stdout) && /G8 \(offers an answer\) is READ BY EYE/.test(r.stdout) && recd && recd.entries[0].runs.length === 3, 'SM11 the printed result says what each check counted, and that G8 is read by eye (no second-reader key)', String(r.stdout).slice(-600));
+  model.reset();
+  model.say('Varn has no stated ruler.');
+  const out2 = path.join(tmpdir, 'as-stop.json');
+  const s = await runCli(['--live', '--only', 'R15', '--no-grader', '--out', out2, '--max-calls', '40'], env({ TUTOR_EVAL_STUDIO_RUNS: '20' }));
+  const rec2 = fs.existsSync(out2) ? JSON.parse(fs.readFileSync(out2, 'utf8')) : null;
+  ok(model.requests.length >= 6 && model.requests.length <= 8 && rec2 && rec2.notRun.some((x) => x.id === 'R15' && /STOPPED/.test(x.why) && /more than a third/.test(x.why)), 'SM11 the stop rule: a case whose runs keep failing M13 stops after six or so asks, says so, and spends no more', `calls=${model.requests.length} ${JSON.stringify(rec2 && rec2.notRun).slice(0, 300)}`);
 }
 fs.rmSync(tmpdir, { recursive: true, force: true });
 await model.close();
@@ -177,6 +227,6 @@ await model.close();
   const wf = fs.readFileSync(path.join(REPO, '.github', 'workflows', 'tutor-eval-live.yml'), 'utf8');
   const m = /grep -Eq '(\^\[A-LRW\]\[0-9\]\{1,2\}\(,\[A-LRW\]\[0-9\]\{1,2\}\)\{0,99\}\$)'/.exec(wf);
   const re = m ? new RegExp(m[1]) : null;
-  ok(re && re.test('R7') && re.test('R7,R8,R9,R10') && !/studio/i.test(wf.replace(/@writer-studio/g, '')), 'SM8 the workflow\'s own `only` check lets R7, R8 and R9 through as it stands, and the workflow says nothing of the Studio (no workflow-file change)', m ? m[1] : 'no match');
+  ok(re && re.test('R7') && re.test('R7,R8,R9,R10') && re.test('R7,R11,R23') && !/studio/i.test(wf.replace(/@writer-studio/g, '')), 'SM8 the workflow\'s own `only` check lets R7, R8 and R9 through as it stands, and the workflow says nothing of the Studio (no workflow-file change)', m ? m[1] : 'no match');
 }
 done();
