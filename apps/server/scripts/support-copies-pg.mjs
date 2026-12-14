@@ -1,6 +1,6 @@
 // TRUST, S7d, THE SUPPORT COPY, 30 DAYS (Q15), ON A REAL POSTGRES (Fable, Dec 14, 3:39 pm: "build S7a, S7c, S7d, S7b in your order, each OFF"; notice sentence 7: "If you send us a Page or Board because something is wrong, we keep that one copy to look into it and delete it after 30 days at most. Copies of our database can hold it a while longer, as described above.").
 // support_copies(id, user_id, kind, made_at, body): ONE copy of ONE Page or Board that she chose to send, and nothing else.
-//   apps/server/src/supportCopies.ts: POST /api/support-copy { kind: 'page' | 'board', record: {..} } -> 204 (a body that is not one record, an unknown kind or a record over 4,000,000 characters is 400; a sixth in a day is 429); OFF as shipped (SUPPORT_COPY_ON);
+//   apps/server/src/supportCopies.ts: GET /api/support-copy -> { left } (how many she may still send today, and nothing else: it is how the app knows the control is there); POST /api/support-copy { kind: 'page' | 'board', record: {..} } -> 204 (a body that is not one record, an unknown kind or a record over 4,000,000 characters is 400; a sixth in a day is 429); OFF as shipped (SUPPORT_COPY_ON);
 //   there is NO route that reads a body back, and no role of the dashboard can reach the table: the only reader of a body is the database owner, by hand, in Railway's own window; purgeSupportCopies(db) deletes any copy 30 days old or older (the daily run calls it);
 //   the table joins ACCOUNT_TABLES (her download carries her own copies, her delete removes them).
 // Red first. SAFETY: refuses to run unless DATABASE_URL names a database on THIS machine (support-copies-pg-ci.mjs makes a throwaway one on a hosted runner).
@@ -29,7 +29,7 @@ const read = (f) => { try { return fs.readFileSync(path.join(SERVER, 'src', f), 
 const strip = (t) => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
 const made = [];
 
-const find = (router) => { for (const layer of router.stack) if (layer.route && layer.route.path === '/support-copy' && layer.route.methods.post) { const st = layer.route.stack; return st[st.length - 1].handle; } return null; };
+const find = (router, method = 'post') => { for (const layer of router.stack) if (layer.route && layer.route.path === '/support-copy' && layer.route.methods[method]) { const st = layer.route.stack; return st[st.length - 1].handle; } return null; };
 async function call(handler, body, userId) {
   const req = { body, session: { userId } };
   const res = { statusCode: 200, body: undefined, ended: false };
@@ -41,7 +41,7 @@ async function call(handler, body, userId) {
   let thrown = null;
   handler(req, res, (e) => { if (e) thrown = String((e && e.message) || e).slice(0, 200); finish(); });
   let t; await Promise.race([fin, new Promise((r) => { t = setTimeout(r, 8000); })]); clearTimeout(t);
-  return { status: res.statusCode, thrown };
+  return { status: res.statusCode, thrown, body: res.body };
 }
 
 try {
@@ -68,7 +68,8 @@ try {
   ok('C3 as shipped it is OFF: the constant is false, the router has no route, and index.ts mounts it without a switch of its own', /export const SUPPORT_COPY_ON = false\b/.test(src) && shipped.stack.length === 0 && /app\.use\('\/api', supportCopyRouter\(\)\)/.test(idx), { routes: shipped.stack.length });
   const router = mod.supportCopyRouter({ on: true });
   const post = find(router);
-  ok('C4 turned on, it has one route, POST /support-copy, and no other (no route reads a copy back)', !!post && router.stack.filter((l) => l.route).length === 1, router.stack.length);
+  const get = find(router, 'get');
+  ok('C4 turned on, it has two routes, POST /support-copy and GET /support-copy, and no other (no route reads a copy back)', !!post && !!get && router.stack.filter((l) => l.route).length === 2, router.stack.length);
   if (!post) { await pool.end().catch(() => {}); s.cleanup(); done(); }
   const rec = { title: 'a page', blocks: ['one', 'two'] };
   const good = await call(post, { kind: 'page', record: rec }, a);
@@ -82,6 +83,13 @@ try {
   const sent = []; for (let i = 0; i < 6; i += 1) sent.push((await call(post, { kind: 'board', record: { n: i } }, b)).status);
   const other = (await call(post, { kind: 'board', record: { n: 9 } }, a)).status;
   ok('C7 five a day for each account: the sixth is 429, and another account is not held back by it', J(sent) === J([204, 204, 204, 204, 204, 429]) && other === 204, { sent, other });
+
+  const c1 = await mk('c');
+  for (let i = 0; i < 2; i += 1) await call(post, { kind: 'page', record: { n: i } }, c1);
+  const gotLeft = await call(get, undefined, c1);
+  const gotFresh = await call(get, undefined, await mk('d'));
+  const gotFull = await call(get, undefined, b);
+  ok('C11 GET says how many she may still send today and nothing else: 3 after two, 5 for one who has sent none, 0 after five; no copy, no kind, no time, no one else is in it', J(gotLeft.body) === J({ left: 3 }) && J(gotFresh.body) === J({ left: 5 }) && J(gotFull.body) === J({ left: 0 }), { gotLeft, gotFresh, gotFull });
 
   // ---- the 30 days ----
   await pool.query('delete from support_copies');
