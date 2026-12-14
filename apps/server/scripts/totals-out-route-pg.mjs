@@ -87,7 +87,7 @@ try {
   for (const bd of badBodies) { const r = await call(post, bd, b); bad.push(r.status); }
   ok('T8 anything but a true or false is refused with 400, and her account is left as it was', bad.every((x) => x === 400) && (await col(b)) === null, bad);
 
-  ok('T9 the write is limited for each account (20 a minute) and both routes need her to be signed in', /rateLimit\(\s*20\s*,\s*60_?000/.test(src) && (src.match(/requireAuth/g) || []).length >= 3, src.length);
+  ok('T9 the write is limited for each account (20 a minute) and both routes need her to be signed in', /rateLimit\(\s*opts\.perMinute \?\? 20\s*,\s*60_?000/.test(src) && (src.match(/requireAuth/g) || []).length >= 3, src.length);
 
   // ---- mutants ----
   const mutant = async (name, anchor, to, scenario) => {

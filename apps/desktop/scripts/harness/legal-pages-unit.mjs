@@ -116,6 +116,8 @@ const ACCOUNT_COLUMN_WORDS = {
   account_deleted_at: 'Delete my account', reset_token_hash: 'Reset your password', reset_expires_at: 'Reset your password', reset_requested_at: 'Reset your password',
   words_written: 'A running total of the words you have written', themes_opened: 'which themes you have opened',
   alpha_invited_at: 'The Alpha record', alpha_consent_at: 'The Alpha record', alpha_asked_at: 'The Alpha record',
+  // TRUST S7a (Q12; Fable, Dec 14, 3:39 pm): the switch's column. The notice must say it (sentence 4: "Leave me out of the totals") before this rides a train; the words are Nick's to read, so this stays red until they are in the notice
+  totals_out_at: 'Leave me out of the totals',
 };
 const migrateSrc = srcR('apps/server/src/migrate.ts') || '';
 
