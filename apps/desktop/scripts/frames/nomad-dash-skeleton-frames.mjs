@@ -12,7 +12,7 @@ const dir = path.join(fileURLToPath(new URL('../../../../', import.meta.url)), '
 const read = (f) => readFileSync(path.join(dir, f), 'utf8');
 const SCREENS = ['s0', 's1', 's2', 's3', 's4', 's5', 's6', 's7'];
 const sandbox = vm.createContext({});
-for (const s of SCREENS) vm.runInContext(read(`fixtures/${s}.js`), sandbox);
+for (const f of ['fixtures/cells.js', ...SCREENS.map((s) => `fixtures/${s}.js`)]) vm.runInContext(read(f), sandbox);
 vm.runInContext(read('render.js'), sandbox);
 const css = read('style.css');
 
