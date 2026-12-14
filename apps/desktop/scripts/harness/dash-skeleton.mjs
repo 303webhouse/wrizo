@@ -13,6 +13,7 @@
 //   K11 every count is a cell (exact, none, under5, atleast, soon): the cell maker holds F2's four rules and every fixture cell obeys them
 //   K12 the screens draw a cell's own words and work out nothing (no floor function or floor words in render.js)
 //   K13 S4 follows TRUST's name list: 19 doors, five modes, "The Plan" is Boards, no Export, no Edit
+//   K14 S5 follows TRUST's shape (7:09 am, Dec 14): weekStart, three steps (started, reached, theme) each a cell and a six-week trend, and madeAccount; four rows on screen
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -26,7 +27,7 @@ const ok = (name, fn) => {
   try { const r = fn(); pass = r === true; if (r !== true) detail = String(r); } catch (e) { detail = `threw: ${e && e.message ? e.message : e}`; }
   checks.push({ name, pass, detail });
 };
-const TOTAL = 13;
+const TOTAL = 14;
 const read = (f) => readFileSync(path.join(dir, f), 'utf8');
 const SCREENS = ['s0', 's1', 's2', 's3', 's4', 's5', 's6', 's7'];
 const TITLES = { s0: 'Wrizo · Owner', s1: 'This Week', s2: 'Coming Back', s3: 'Writing', s4: 'Doors', s5: 'First Steps', s6: 'Upkeep', s7: 'Support and Access' };
@@ -115,6 +116,19 @@ ok('K13 S4 names follow TRUST\'s list: 19 doors (14 shipped, 5 new), five modes,
   return missingDoors.length === 0 && missingModes.length === 0 && bad.length === 0 ? true : JSON.stringify({ missingDoors, missingModes, bad });
 });
 
+// K14: S5's shape, as TRUST's reader returns it (dashRead.ts `s5`, 7:09 am Dec 14; Fable, 9:31 am): s5 = { weekStart, steps: [{ step, cell, trend }] (started, reached, theme), madeAccount: { cell, trend } },
+// each trend six cells; the screen shows the three steps and then "Made an account", four rows in that order, and the account tile reads madeAccount's cell.
+ok('K14 S5 follows TRUST\'s shape: weekStart, three steps (started, reached, theme) each a cell and six-week trend, madeAccount; four rows on screen in order', () => {
+  const ctx = load();
+  const d = vm.runInContext('DASH.fixtures.s5', ctx);
+  const shape = typeof d.weekStart === 'string' && Array.isArray(d.steps) && d.steps.length === 3 && d.steps.map((s) => s.step).join() === 'started,reached,theme'
+    && d.steps.every((s) => s.cell && Array.isArray(s.trend) && s.trend.length === 6) && d.madeAccount && d.madeAccount.cell && Array.isArray(d.madeAccount.trend) && d.madeAccount.trend.length === 6;
+  const five = clean(view(ctx, 's5', 'light'));
+  const order = /Started the 100 words[^]*?Reached 100 words[^]*?Picked a theme[^]*?Made an account[^]*?Made an account/.test(five);
+  const rows = (view(ctx, 's5', 'light').match(/<li>/g) || []).length;
+  return shape && order && rows === 4 ? true : JSON.stringify({ shape, order, rows });
+});
+
 // K11 + K12: EVERY COUNT IS A CELL and the screen works out nothing (Fable, Dec 14, 2:28 am; TRUST's reader `dashRead.ts`, 1:24 am): {kind, value, of, text}, kind one of exact | none | under5 | atleast | soon.
 // The fixtures stand in for the nightly job, so they hold cells (made by fixtures/cells.js, which holds the F2 rules); the screens only DRAW a cell's own words and rank and size rows. F2 (Fable, Dec 13, 6:55 am): the count itself 1 to 4 reads "under 5";
 // the REST 1 to 4 reads "G less 4 or more of G" only when G less 4 is 5 or more, and "under 5" when it is not; a true 0 reads "none"; everything else is the number.
@@ -160,7 +174,7 @@ ok('K12 the screens draw a cell\'s own words and work out nothing: no floor func
     d.s4.doors.rows[3].cell = mk('soon', null, null, 'PROBE-D'); d.s4.doors.rows[4].cell = mk('exact', 7, 18, '7');
     d.s2.cohorts[0].back[0] = mk('soon', null, null, 'PROBE-E'); d.s2.cohorts[1].joined = mk('under5', null, null, 'PROBE-F');
     d.s1.joined.weeks[1].cell = mk('under5', null, null, 'PROBE-G'); d.s1.deleted.count = mk('under5', null, null, 'PROBE-H'); d.s1.wrote.trend[2] = mk('under5', null, null, 'PROBE-I');
-    d.s5.steps[3].cell = mk('atleast', 5, 9, 'PROBE-J');
+    d.s5.madeAccount.cell = mk('atleast', 5, 9, 'PROBE-J');
   })()`, ctx);
   const four = clean(view(ctx, 's4', 'light')), two = clean(view(ctx, 's2', 'light')), one = clean(view(ctx, 's1', 'light')), five = clean(view(ctx, 's5', 'light'));
   const probes = [['A', four], ['B', four], ['C', four], ['D', four], ['E', two], ['F', two], ['G', one], ['H', one], ['J', five]].filter(([k, t]) => !t.includes(`PROBE-${k}`)).map(([k]) => `PROBE-${k} not drawn`);

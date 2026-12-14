@@ -212,14 +212,16 @@
   };
 
   SCREEN.s5 = function (d) {
+    // the three steps, then "Made an account" (madeAccount): four rows, each with its cell and its six-week line
+    var rows = d.steps.concat([d.madeAccount]);
     var first = d.steps[0].cell, top = isExact(first) ? first.value : 1;
-    var steps = '<ol class="funnel">' + d.steps.map(function (s, i) {
+    var steps = '<ol class="funnel">' + rows.map(function (s, i) {
       var c = s.cell, width = c.value === null ? 12 : Math.round((c.value / top) * 100);
-      return '<li><span class="stepno">' + (i + 1) + '</span><span class="stepname">' + esc(s.name) + '</span><span class="steptrack"><i style="width:' + width + '%;opacity:' + (1 - i * 0.14).toFixed(2) + '"></i></span><b class="stepval">' + shown(c) + '</b></li>';
+      return '<li><span class="stepno">' + (i + 1) + '</span><span class="stepname">' + esc(s.name) + '</span><span class="steptrack"><i style="width:' + width + '%;opacity:' + (1 - i * 0.14).toFixed(2) + '"></i></span>' + spark(s.trend, { w: 110, h: 30, cls: 'mini' }) + '<b class="stepval">' + shown(c) + '</b></li>';
     }).join('') + '</ol><p class="cap">' + esc(d.foot) + '</p>';
     return '<div class="stack">' +
       card({ title: d.title, icon: 'stairs', ask: d.ask, cls: 'wide', body: steps }) +
-      card({ title: d.account.title, icon: 'plus', ask: d.account.ask, cls: 'half', body: '<div class="big">' + shown(d.account.cell) + ' <small>' + esc(d.account.line) + '</small></div>' }) +
+      card({ title: d.account.title, icon: 'plus', ask: d.account.ask, cls: 'half', body: '<div class="big">' + shown(d.madeAccount.cell) + ' <small>' + esc(d.account.line) + '</small></div>' }) +
       '</div>';
   };
 
