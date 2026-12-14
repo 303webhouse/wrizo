@@ -7,7 +7,7 @@ import { asyncHandler } from './asyncHandler';
 //   POST /api/first-step  { step: 'started' | 'reached' | 'theme' }  ->  204, no body, no cookie, always (a capped day answers the same: nobody is told)
 // The table, first_steps_daily(day, step, n), holds a UTC day, a step and a number. It has no id, no address, no time of day and no account; this file reads no session, no cookie, no header and no address of its own.
 // The only thing that ever sees an address is the limiter below, which keeps it in memory for a minute and forgets it. A daily cap of 10,000 a step keeps one visitor from filling the table with noise.
-// OFF: the route is not there until the turn-on (FIRST_STEPS_ON), as the nightly job is not (dashJob.ts). It is mounted in index.ts BEFORE the session middleware so no session can touch the answer.
+// OFF: the route is not there until the turn-on (FIRST_STEPS_ON), as the nightly totals job is not. It is mounted in index.ts BEFORE the session middleware so no session can touch the answer.
 export const FIRST_STEPS_ON = false;
 
 const STEPS = ['started', 'reached', 'theme'];
