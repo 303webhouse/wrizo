@@ -17,12 +17,15 @@ const COUNTS = [
   'writers_door', 'writers_surface', 'writers_theme',
 ];
 // sums and middle values: the table cannot know how many writers made one, so the job must store it empty when that is under five (step C's check)
-const AMOUNTS = ['minutes_written', 'words_written', 'middle_session_minutes', 'middle_session_words', 'middle_seconds_to_key'];
+const AMOUNTS = ['minutes_written', 'words_written', 'middle_session_minutes', 'middle_session_words', 'middle_seconds_to_key', 'visits_first_step'];
+// S5 FIRST STEPS (Nick's Q10; notice sentence 2): before any account exists, each visit that reaches a first step adds one to a daily total in first_steps_daily(day, step, n), which holds no one and no address. The week's sum per step is a total like the others, stored empty when under five.
+const FIRST_STEPS = ['started', 'reached', 'theme'];
 // the only second words a total may carry, by measure
 const PARTS: Record<string, readonly string[]> = {
   writers_door: ALPHA_DOORS,
   writers_surface: ['page', 'journal', 'sprint', 'script'],
   writers_theme: ['plateau', 'machina', 'flux', 'nomad', 'volant'],
+  visits_first_step: FIRST_STEPS,
 };
 
 // what dash_fill may read, column by column. Adding to this list is a privacy decision, not a code change.
@@ -30,6 +33,7 @@ const FILL_COLUMNS: Record<string, readonly string[]> = {
   users: ['id', 'created_at', 'account_deleted_at', 'words_written', 'alpha_consent_at'],
   sessions_log: ['user_id', 'started_at', 'desk_opened_at', 'first_keystroke_at', 'duration_sec', 'words', 'surface'],
   alpha_events: ['user_id', 'door', 'at'],
+  first_steps_daily: ['day', 'step', 'n'],
 };
 
 const list = (words: readonly string[]) => words.map((w) => `'${w.replace(/'/g, "''")}'`).join(', ');
@@ -71,6 +75,10 @@ export async function buildDashWall(pool: Pool): Promise<void> {
          primary key (span, starts, measure, part)
        )`,
     );
+    // the daily visit counts (S5): a day, a step and a number, nothing else. The route that adds to it is firstSteps.ts; the app owns it, the filling role reads it, the dashboard's role cannot reach it
+    await client.query(`create table if not exists public.first_steps_daily (day date not null, step text not null, n bigint not null default 0, primary key (day, step))`);
+    await client.query('alter table public.first_steps_daily drop constraint if exists first_steps_words');
+    await client.query(`alter table public.first_steps_daily add constraint first_steps_words check (step in (${list(FIRST_STEPS)}) and n >= 0)`);
     // how a count is read, and the group it is counted among (the page shows both); added to a table made before step C
     await client.query(`alter table dash.totals add column if not exists how text not null default 'exact'`);
     await client.query('alter table dash.totals add column if not exists of_group bigint');

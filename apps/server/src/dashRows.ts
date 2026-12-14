@@ -10,11 +10,13 @@
 // A group is written only when it is five or more. Held by apps/desktop/scripts/harness/dash-rows.mjs (browserless) and, against the real table, by the job's check.
 import { dashFloor, dashFoldParts } from './dashFloor';
 import type { FloorResult } from './dashFloor';
-import type { WeekCounts, Cohort } from './dashCounts';
+import type { WeekCounts, Cohort, Visits } from './dashCounts';
 
 export interface TotalRow { span: 'week' | 'month'; starts: string; measure: string; part: string; value: number | null; how: 'exact' | 'atleast'; of_group: number | null }
 
 const MIN_WRITERS = 5;
+// a visit total is stored empty under five (there is no group of people to subtract from, so the ordinary floor)
+const MIN_VISITS = 5;
 const AMOUNT_MEASURES = ['minutes_written', 'words_written', 'middle_session_minutes', 'middle_session_words', 'middle_seconds_to_key'] as const;
 // which original buckets a stored bucket covers: 0 = one day, 1 = two or three days, 2 = four or more
 const BUCKET_MEASURE: Record<string, string> = {
@@ -57,6 +59,14 @@ function bucketRows(starts: string, c: WeekCounts): TotalRow[] {
 }
 
 /** The rest of a week's numbers. `groupOpen` is the week's open accounts as already STORED (empty when under five), so every tile of the week shares one group. */
+/** S5 First Steps: the week's visits per step, each stored empty when under five. No group, always exact. */
+export function visitRows(starts: string, v: Visits): TotalRow[] {
+  return ['started', 'reached', 'theme'].map((part) => {
+    const n = v.visits[part] ?? 0;
+    return { span: 'week' as const, starts, measure: 'visits_first_step', part, value: n >= MIN_VISITS ? n : null, how: 'exact' as const, of_group: null };
+  });
+}
+
 export function sessionRows(starts: string, c: WeekCounts, groupOpen: number | null): TotalRow[] {
   const wrote = c.counts.writers_wrote;
   const rows: TotalRow[] = [fromFloor('week', starts, 'writers_wrote', '', floorOf(wrote, groupOpen), groupOpen)];

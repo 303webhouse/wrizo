@@ -7,9 +7,9 @@
 // Which spans are due is dashWeeks.ts, the counting is dashCounts.ts, the floor is dashRows.ts through dashFloor.ts, and the table checks every row a second time. A span is written once: a second run the same night writes nothing. Oldest first, at most eight of each a night.
 // A failure never reaches the app: runDashJob logs the error's CODE only (never its words, which may carry values) and returns.
 import type { Pool } from 'pg';
-import { weekCounts, monthCohort } from './dashCounts';
+import { weekCounts, monthCohort, weekVisits } from './dashCounts';
 import { spansDue } from './dashWeeks';
-import { accountRows, sessionRows, cohortRows } from './dashRows';
+import { accountRows, sessionRows, cohortRows, visitRows } from './dashRows';
 import type { TotalRow } from './dashRows';
 
 /** Off. Nothing is counted or stored while this is false. */
@@ -18,13 +18,16 @@ export const DASH_JOB_ON = false;
 export const DASH_FIRST_DAY = '2026-12-21';
 export const DASH_FIRST_MONTH = '2026-12-01';
 
+// S5 First Steps' visit totals are counted on the server itself, so they are due the day after the week with the account numbers: no phone is off the network for them
+const VISITS_LAG = 'accounts' as const;
+
 export interface JobOptions { firstDay: string; firstMonth: string }
 export interface JobResult { wrote: string[] }
 
 interface Db { query(sql: string, params?: unknown[]): Promise<{ rows: any[] }> }
 
-async function filled(db: Db, span: 'week' | 'month', measure: string): Promise<string[]> {
-  const r = await db.query('select starts::text as starts from dash.totals where span = $1 and measure = $2 and part = $3', [span, measure, '']);
+async function filled(db: Db, span: 'week' | 'month', measure: string, part = ''): Promise<string[]> {
+  const r = await db.query('select starts::text as starts from dash.totals where span = $1 and measure = $2 and part = $3', [span, measure, part]);
   return r.rows.map((x) => String(x.starts));
 }
 
@@ -46,6 +49,10 @@ export async function fillDashTotals(pool: Pool, today: string, opts: JobOptions
     for (const start of spansDue({ span: 'week', lag: 'accounts', today, firstDay: opts.firstDay, filled: await filled(client, 'week', 'accounts_open') })) {
       await put(client, accountRows(start, await weekCounts(client, start)));
       wrote.push(`week ${start} accounts`);
+    }
+    for (const start of spansDue({ span: 'week', lag: VISITS_LAG, today, firstDay: opts.firstDay, filled: await filled(client, 'week', 'visits_first_step', 'started') })) {
+      await put(client, visitRows(start, await weekVisits(client, start)));
+      wrote.push(`week ${start} first steps`);
     }
     for (const start of spansDue({ span: 'week', lag: 'sessions', today, firstDay: opts.firstDay, filled: await filled(client, 'week', 'writers_wrote') })) {
       const open = (await client.query(`select value::int as v from dash.totals where span = 'week' and starts = $1::date and measure = 'accounts_open' and part = ''`, [start])).rows[0];
