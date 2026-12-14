@@ -28,6 +28,12 @@ if (!ready) { say('\nDASH-WALL-PG-CI VERIFY: FAIL - the runner\'s Postgres did n
 const ver = run('sudo', ['-n', '-u', 'postgres', 'psql', '-tAc', 'show server_version']).stdout.trim();
 say(`postgres ${ver} is up`);
 
+// the roles dash_read and dash_fill belong to the whole Postgres cluster, not to one database: a second dashboard check on this same runner would find the first one's and be refused when it tries to change them. So clear anything an earlier one left, the other check's database first, then the roles.
+for (const sql of ['drop database if exists dash_check', 'drop database if exists counts_check', 'drop role if exists dash_check', 'drop role if exists counts_check', 'drop role if exists dash_read', 'drop role if exists dash_fill']) {
+  const cleared = run('sudo', ['-n', '-u', 'postgres', 'psql', '-c', sql]);
+  if (cleared.status !== 0) say(`clear: ${sql}: ${String(cleared.stderr).trim().slice(0, 160)}`);
+}
+
 // an owner that may create roles but is no superuser, so the check does not lean on a superuser's reach (the runner is destroyed after the job)
 const PW = 'throwaway-runner-only';
 const setup = run('sudo', ['-n', '-u', 'postgres', 'psql', '-v', 'ON_ERROR_STOP=1',
