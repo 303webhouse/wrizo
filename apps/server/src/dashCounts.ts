@@ -139,6 +139,17 @@ export async function weekVisits(db: Queryable, weekStart: string): Promise<Visi
 }
 
 const TUTOR_DAY = 'day = $1::date';
+// S6b storage: the file store read by size and by account, never by name, type, id, hash or byte
+const STORAGE_SUM = 'coalesce(sum(size), 0)';
+const STORAGE_HOLDERS = 'count(distinct user_id)';
+
+/** The storage numbers as they stand when the job asks: files (bytes, and how many accounts hold any) and the database's own size. Not history. */
+export interface Storage { files: { bytes: number; holders: number }; dbBytes: number }
+export async function dayStorage(db: Queryable): Promise<Storage> {
+  const f = (await db.query(`select ${STORAGE_SUM}::bigint as bytes, ${STORAGE_HOLDERS}::int as holders from stored_files`)).rows[0] ?? {};
+  const d = (await db.query('select pg_database_size(current_database())::bigint as bytes')).rows[0] ?? {};
+  return { files: { bytes: num(f.bytes), holders: num(f.holders) }, dbBytes: num(d.bytes) };
+}
 
 /** One day's Tutor totals. Reads only tutor_daily's three columns; the day is an argument. */
 export async function dayTutor(db: Queryable, day: string): Promise<TutorDay> {

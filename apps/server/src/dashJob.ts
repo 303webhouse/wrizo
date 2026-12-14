@@ -7,9 +7,9 @@
 // Which spans are due is dashWeeks.ts, the counting is dashCounts.ts, the floor is dashRows.ts through dashFloor.ts, and the table checks every row a second time. A span is written once: a second run the same night writes nothing. Oldest first, at most eight of each a night.
 // A failure never reaches the app: runDashJob logs the error's CODE only (never its words, which may carry values) and returns.
 import type { Pool } from 'pg';
-import { weekCounts, monthCohort, weekVisits, dayTutor } from './dashCounts';
-import { spansDue } from './dashWeeks';
-import { accountRows, sessionRows, cohortRows, visitRows, tutorRows } from './dashRows';
+import { weekCounts, monthCohort, weekVisits, dayTutor, dayStorage } from './dashCounts';
+import { spansDue, addDays } from './dashWeeks';
+import { accountRows, sessionRows, cohortRows, visitRows, tutorRows, storageRows } from './dashRows';
 import type { TotalRow } from './dashRows';
 
 /** Off. Nothing is counted or stored while this is false. */
@@ -67,6 +67,13 @@ export async function fillDashTotals(pool: Pool, today: string, opts: JobOptions
       for (const start of spansDue({ span: 'day', lag: TUTOR_LAG, today, firstDay: opts.firstDailyDay, filled: await filled(client, 'day', 'tutor_asks') })) {
         await put(client, tutorRows(start, await dayTutor(client, start)));
         wrote.push(`day ${start} tutor`);
+      }
+      // S6b storage is how it stands NOW, not history: a night the job missed is never made up with today's size, so only yesterday's row is ever written
+      const yesterday = addDays(today, -1);
+      const due = spansDue({ span: 'day', lag: TUTOR_LAG, today, firstDay: opts.firstDailyDay, filled: await filled(client, 'day', 'storage_db_bytes') });
+      if (due.length > 0 && due[due.length - 1] === yesterday) {
+        await put(client, storageRows(yesterday, await dayStorage(client)));
+        wrote.push(`day ${yesterday} storage`);
       }
     }
     for (const start of spansDue({ span: 'month', lag: 'cohort', today, firstDay: opts.firstMonth, filled: await filled(client, 'month', 'writers_joined') })) {

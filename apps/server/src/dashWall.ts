@@ -17,7 +17,8 @@ const COUNTS = [
   'writers_door', 'writers_surface', 'writers_theme',
 ];
 // sums and middle values: the table cannot know how many writers made one, so the job must store it empty when that is under five (step C's check)
-const AMOUNTS = ['minutes_written', 'words_written', 'middle_session_minutes', 'middle_session_words', 'middle_seconds_to_key', 'visits_first_step', 'tutor_asks', 'tutor_stopped'];
+const AMOUNTS = ['minutes_written', 'words_written', 'middle_session_minutes', 'middle_session_words', 'middle_seconds_to_key', 'visits_first_step', 'tutor_asks', 'tutor_stopped', 'storage_files_bytes', 'storage_db_bytes'];
+// S6b STORAGE USED (Fable, Dec 14, 9:31 am): the sum of the sizes of the files writers keep (stored empty when fewer than five accounts hold files) and the database's own size (about no one). The filling role may read the file store's user_id and size, nothing else of it.
 // S6a THE TUTOR'S DAILY COUNT (Q7; Fable, Dec 14, 9:31 am): two totals for the whole app, each a day: calls the daily budgets let through, and calls a budget refused. tutor_daily(day, kind, n) holds a day, one of these two words and a number: no account, no words, no model.
 const TUTOR_KINDS = ['asked', 'stopped'];
 // S5 FIRST STEPS (Nick's Q10; notice sentence 2): before any account exists, each visit that reaches a first step adds one to a daily total in first_steps_daily(day, step, n), which holds no one and no address. The week's sum per step is a total like the others, stored empty when under five.
@@ -37,6 +38,7 @@ const FILL_COLUMNS: Record<string, readonly string[]> = {
   alpha_events: ['user_id', 'door', 'at'],
   first_steps_daily: ['day', 'step', 'n'],
   tutor_daily: ['day', 'kind', 'n'],
+  stored_files: ['user_id', 'size'],
 };
 
 const list = (words: readonly string[]) => words.map((w) => `'${w.replace(/'/g, "''")}'`).join(', ');
