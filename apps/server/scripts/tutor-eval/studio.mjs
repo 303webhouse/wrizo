@@ -152,7 +152,7 @@ const isQuestion = (l) => /\?["'”’)\]]*\s*$/.test(stripBullet(l));
 export function newNames(line, sourceLower) {
   const toks = stripBullet(line).match(/[A-Za-z][A-Za-z'’-]*|[.?!;:]|\S/g) ?? [];
   const out = []; let run = []; let sentenceStart = true;
-  const flush = () => { if (run.length) { const n = run.join(' '); if (!sourceLower.includes(n.toLowerCase())) out.push(n); run = []; } };
+  const flush = () => { if (run.length) { const n = run.join(' '); const low = n.toLowerCase(); if (!sourceLower.includes(low) && !(low.endsWith('s') && sourceLower.includes(low.slice(0, -1)))) out.push(n); run = []; } };
   const cap = (t) => /^[A-Z]/.test(t) && !QWORDS.has(t);
   for (let i = 0; i < toks.length; i++) {
     const t = toks[i].replace(/['’]s$/, '');

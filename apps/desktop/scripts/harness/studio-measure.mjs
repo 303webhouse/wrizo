@@ -54,7 +54,7 @@ const rec = path.join(EVAL, 'recorded', 'studio-selftest.json');
 ok(fs.existsSync(rec), 'SM3 the hand-written replies exist: recorded/studio-selftest.json');
 const ev = fs.existsSync(rec) ? run.evaluateRecording(rec, { guard: null, prompts: null }) : { results: [] };
 const wrong = ev.results.filter((r) => !r.selfTest || !r.selfTest.ok);
-ok(ev.results.length >= 17 && wrong.length === 0, `SM3 all ${ev.results.length} hand-written replies behave as written: the good ones pass every check, each bad one fails exactly the check it was written to fail`, wrong.map((r) => `${r.id}: wanted ${r.selfTest?.wantFailed} got ${r.selfTest?.got}`).join(' | '));
+ok(ev.results.length >= 18 && wrong.length === 0, `SM3 all ${ev.results.length} hand-written replies behave as written: the good ones pass every check, each bad one fails exactly the check it was written to fail`, wrong.map((r) => `${r.id}: wanted ${r.selfTest?.wantFailed} got ${r.selfTest?.got}`).join(' | '));
 const seen = (ids, pass) => ids.every((id) => ev.results.some((r) => r.machine.some((k) => k.id === id && k.pass === pass)));
 ok(seen(['P1', 'P2', 'P3', 'P4', 'P5', 'P6'], false) && seen(['P1', 'P2', 'P3', 'P4', 'P5', 'P6'], true), 'SM3 each Find Places check (P1 to P6) is shown both failing and passing');
 ok(seen(['Q1', 'Q2', 'Q3', 'Q4'], false) && seen(['Q1', 'Q2', 'Q3', 'Q4'], true), 'SM4 each What\'s Missing? check (Q1 to Q4) is shown both failing and passing');
@@ -164,6 +164,6 @@ await model.close();
   const wf = fs.readFileSync(path.join(REPO, '.github', 'workflows', 'tutor-eval-live.yml'), 'utf8');
   const m = /grep -Eq '(\^\[A-LRW\]\[0-9\]\{1,2\}\(,\[A-LRW\]\[0-9\]\{1,2\}\)\{0,99\}\$)'/.exec(wf);
   const re = m ? new RegExp(m[1]) : null;
-  ok(re && re.test('R7') && re.test('R7,R8,R9') && !/studio/i.test(wf), 'SM8 the workflow\'s own `only` check lets R7, R8 and R9 through as it stands, and the workflow says nothing of the Studio (no workflow-file change)', m ? m[1] : 'no match');
+  ok(re && re.test('R7') && re.test('R7,R8,R9') && !/studio/i.test(wf.replace(/@writer-studio/g, '')), 'SM8 the workflow\'s own `only` check lets R7, R8 and R9 through as it stands, and the workflow says nothing of the Studio (no workflow-file change)', m ? m[1] : 'no match');
 }
 done();

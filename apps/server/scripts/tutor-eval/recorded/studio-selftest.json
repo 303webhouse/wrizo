@@ -176,6 +176,20 @@
   {
    "id": "R8",
    "studio": true,
+   "note": "a plural of a word in her Pages (Wardens for Warden) is not a new name",
+   "runs": [
+    {
+     "fixture": "ferryman-knows",
+     "reply": "Who besides the Wardens has read what it says?"
+    }
+   ],
+   "expect": {
+    "fails": []
+   }
+  },
+  {
+   "id": "R8",
+   "studio": true,
    "note": "a line that is not a question (a lead-in)",
    "runs": [
     {
