@@ -89,7 +89,7 @@ async function run(app, part) {
   const seed = async ({ studioOn, noAi = false, seen = '5' }) => {
     await app.emulateDpr(1, 1366, 768);
     await app.goto('/');
-    await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-theme','machina'); localStorage.setItem('wrizo-tutor-disclosure-seen', ${J(seen)}); ${studioOn ? "localStorage.setItem('wrizo-studio','1');" : ''} null`);
+    await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-theme','machina'); localStorage.setItem('wrizo-tutor-disclosure-seen-version', ${J(seen)}); ${studioOn ? "localStorage.setItem('wrizo-studio','1');" : ''} null`);
     await app.reload();
     await until("typeof window.wrizoCreateJournalPage === 'function'", 'the seams');
     // Case > Saltwater: two Pages, and a Board of two Cards that is linked to the World Bible

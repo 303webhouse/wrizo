@@ -26,7 +26,7 @@ const click = (app, sel) => app.evalJs(`(() => { const e = document.querySelecto
 async function open(app) {
   const n = Math.random().toString(36).slice(2, 7);
   const id = { wb: `st-wb-${n}`, c2: `st-c2-${n}`, b: `st-b-${n}` };
-  await app.evalJs("localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','5'); localStorage.setItem('wrizo-studio','1'); true");
+  await app.evalJs("localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','5'); localStorage.setItem('wrizo-studio','1'); true");
   await app.reload();
   if (!(await waitSoft(app, "typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams', timeout: 20000 }))) fail('OPEN-SEAMS', {});
   await app.evalJs(`(() => { const d = window.wrizoCreateDrawer('Saltwater ${n}'); const p = window.wrizoCreateProject('Saltwater ${n}'); window.wrizoSetProjectDrawer(p.id, d.id);
@@ -57,7 +57,7 @@ async function open(app) {
 const state = (app) => app.evalJs(`(() => { const s = document.querySelector('[data-studio]'); return { view: s?.getAttribute('data-studio-view') ?? null, theme: document.documentElement.getAttribute('data-theme'), cards: document.querySelectorAll('.board-canvas .board-box[data-kind="text"]').length, band: document.querySelector('[data-studio-band]')?.getAttribute('data-count') ?? null, text: (s?.innerText || '').replace(/\\s+/g, ' ').slice(0, 160) }; })()`);
 const pickFind = async (app) => { await click(app, '[data-studio-find]'); await sleep(500); };
 const goFind = async (app) => { await click(app, '[data-studio-go]'); await sleep(1200); };
-const tick = async (app, name) => { await app.evalJs(`document.querySelector('[data-studio-row=${J(name)}]')?.click(); null`); await sleep(200); };
+const tick = async (app, name) => { await app.evalJs(`document.querySelector(${J(`[data-studio-row=${J(name)}]`)})?.click(); null`); await sleep(200); };
 
 const screens = {
   'studio-1-buttons': async (app, ctx) => { await open(app); const s = await state(app); if (s.view !== 'idle') fail('studio-1-buttons', s); say('studio-1-buttons', { ...s, tone: ctx.tone }); },
