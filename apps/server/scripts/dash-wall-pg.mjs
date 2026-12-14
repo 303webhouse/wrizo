@@ -29,6 +29,7 @@ const FILL_READS = [
   'public.alpha_events.user_id', 'public.alpha_events.door', 'public.alpha_events.at',
   'public.first_steps_daily.day', 'public.first_steps_daily.step', 'public.first_steps_daily.n',
   'public.tutor_daily.day', 'public.tutor_daily.kind', 'public.tutor_daily.n',
+  'public.stored_files.user_id', 'public.stored_files.size',
   'dash.totals.span', 'dash.totals.starts', 'dash.totals.measure', 'dash.totals.part', 'dash.totals.value', 'dash.totals.made_on', 'dash.totals.how', 'dash.totals.of_group',
 ];
 
