@@ -91,7 +91,7 @@ try {
   };
   await pool.query(`delete from dash.copies`);
   await pool.query(`insert into dash.copies (made_on, bytes) values ('2026-12-10', 4000000)`);
-  await mutant('M1 (mutant) "seen" said of every copy: an unseen copy reads Seen, C5 turns red', 'seen: c.seen_on !== null', 'seen: true', async (m) => J(await m.readCopies(reader)) !== J(unseen));
+  await mutant('M1 (mutant) "seen" said of every copy: an unseen copy reads Seen, C5 turns red', 'const seen = c.seen_on !== null;', 'const seen = true;', async (m) => J(await m.readCopies(reader)) !== J(unseen));
   await mutant('M2 (mutant) the oldest copy read, not the newest: C7 turns red', 'order by made_on desc limit 1', 'order by made_on asc limit 1', async (m) => { await pool.query(`insert into dash.copies (made_on, bytes) values ('2026-12-14', 4100000)`); return (await m.readCopies(reader)).madeOn !== '2026-12-14'; });
   await reader.end();
 } catch (e) {

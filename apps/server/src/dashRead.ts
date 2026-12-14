@@ -41,6 +41,15 @@ function cellOf(row: Row | undefined): Cell {
   return f.kind === 'exact' || f.kind === 'none' ? { kind: f.kind, value: row.value, of: g, text: f.words } : under();
 }
 
+/** S6c the copy tile (Fable, Dec 14, 9:31 am): the newest copy of the database that a person wrote down, and whether a person has looked at it. "Seen" is said only when seen_on is set. Its own function and its own select, so readDash still asks one question of one table. */
+export async function readCopies(db: Db): Promise<{ madeOn: string; bytes: number; seen: boolean; seenOn: string | null; text: string } | null> {
+  const res = await db.query('select made_on::text as made_on, bytes::float8 as bytes, seen_on::text as seen_on from dash.copies order by made_on desc limit 1');
+  const c = res.rows[0];
+  if (!c) return null;
+  const seen = c.seen_on !== null;
+  return { madeOn: c.made_on, bytes: Number(c.bytes), seen, seenOn: c.seen_on, text: seen ? `Seen ${c.seen_on}` : `Made ${c.made_on}, not yet seen` };
+}
+
 export async function readDash(db: Db) {
   const res = await db.query(
     `select span, starts::text as starts, measure, part, value::float8 as value, how, of_group::float8 as of_group, made_on::text as made_on from dash.totals order by starts`);

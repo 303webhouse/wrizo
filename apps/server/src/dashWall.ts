@@ -80,6 +80,10 @@ export async function buildDashWall(pool: Pool): Promise<void> {
          primary key (span, starts, measure, part)
        )`,
     );
+    // S6c THE COPY TILE (Fable, Dec 14, 9:31 am): one row for each copy of the database that was made, written BY HAND by the person who saw it (nothing in the app, and no role of ours, writes it): the date it was made, its size, and the date a person looked at it (empty until then)
+    await client.query(`create table if not exists dash.copies (made_on date primary key, bytes bigint not null, seen_on date)`);
+    await client.query('alter table dash.copies drop constraint if exists copies_words');
+    await client.query('alter table dash.copies add constraint copies_words check (bytes >= 0 and (seen_on is null or seen_on >= made_on))');
     // the daily visit counts (S5): a day, a step and a number, nothing else. The route that adds to it is firstSteps.ts; the app owns it, the filling role reads it, the dashboard's role cannot reach it
     await client.query(`create table if not exists public.first_steps_daily (day date not null, step text not null, n bigint not null default 0, primary key (day, step))`);
     await client.query('alter table public.first_steps_daily drop constraint if exists first_steps_words');
@@ -110,6 +114,7 @@ export async function buildDashWall(pool: Pool): Promise<void> {
     }
     await client.query('grant usage on schema dash to dash_read, dash_fill');
     await client.query('grant select on dash.totals to dash_read');
+    await client.query('grant select on dash.copies to dash_read');
     await client.query('grant select, insert on dash.totals to dash_fill');
     await client.query('grant usage on schema public to dash_fill');
     for (const [table, columns] of Object.entries(FILL_COLUMNS)) {
