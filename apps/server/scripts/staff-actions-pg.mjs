@@ -59,26 +59,26 @@ try {
   const mk = async (tag) => { const r = await pool.query(`insert into users (email, pass_hash, name) values ($1, 'x', $2) returning id`, [`staff-${tag}-${Date.now()}@check.invalid`, tag]); made.push(r.rows[0].id); return r.rows[0].id; };
   const a = await mk('a'), b = await mk('b');
   const tryIt = async (what, why) => { try { await pool.query('insert into staff_actions (user_id, what, why) values ($1, $2, $3)', [a, what, why]); return 'ok'; } catch (e) { return e.code; } };
-  const table = [await tryIt('password_set', 'at her request'), await tryIt('read_her_notes', 'curious'), await tryIt('password_set', ''), await tryIt('password_set', 'x'.repeat(201))];
+  const table = [await tryIt('password_set', 'at your request'), await tryIt('read_her_notes', 'curious'), await tryIt('password_set', ''), await tryIt('password_set', 'x'.repeat(201))];
   await pool.query('delete from staff_actions');
   ok('A2 the table itself holds the list of words and the length of the line: another word, an empty line and a line over 200 are refused', J(table) === J(['ok', '23514', '23514', '23514']), table);
 
   // ---- the note ----
-  const wrote = [await mod.noteStaffAction(pool, a, 'account_restored', 'restored at her request'), await mod.noteStaffAction(pool, a, 'read_her_notes', 'x'), await mod.noteStaffAction(pool, a, 'password_set', ''), await mod.noteStaffAction(pool, a, 'password_set', 'x'.repeat(201))];
+  const wrote = [await mod.noteStaffAction(pool, a, 'account_restored', 'restored at your request'), await mod.noteStaffAction(pool, a, 'read_her_notes', 'x'), await mod.noteStaffAction(pool, a, 'password_set', ''), await mod.noteStaffAction(pool, a, 'password_set', 'x'.repeat(201))];
   const rows = (await pool.query('select what, why from staff_actions order by id')).rows;
-  ok('A3 noteStaffAction writes one row for a word on the list and a plain line, and writes nothing for anything else (it says false, it does not throw)', J(wrote) === J([true, false, false, false]) && J(rows) === J([{ what: 'account_restored', why: 'restored at her request' }]), { wrote, rows });
+  ok('A3 noteStaffAction writes one row for a word on the list and a plain line, and writes nothing for anything else (it says false, it does not throw)', J(wrote) === J([true, false, false, false]) && J(rows) === J([{ what: 'account_restored', why: 'restored at your request' }]), { wrote, rows });
   ok('A4 the list of words in the code is the table\'s, word for word', J(mod.STAFF_WHAT) === J(WORDS), mod.STAFF_WHAT);
 
   // ---- her list ----
   await pool.query('delete from staff_actions');
-  await pool.query(`insert into staff_actions (user_id, what, why, at) values ($1, 'password_set', 'at her request', '2026-12-01T23:30:00Z'), ($1, 'account_restored', 'she wrote and asked', '2026-12-09T08:00:00Z'), ($2, 'alpha_invited', 'someone else', '2026-12-05T10:00:00Z')`, [a, b]);
+  await pool.query(`insert into staff_actions (user_id, what, why, at) values ($1, 'password_set', 'at your request', '2026-12-01T23:30:00Z'), ($1, 'account_restored', 'she wrote and asked', '2026-12-09T08:00:00Z'), ($2, 'alpha_invited', 'someone else', '2026-12-05T10:00:00Z')`, [a, b]);
   const shipped = mod.staffActionsRouter();
   const idx = strip(read('index.ts'));
   ok('A5 as shipped it is OFF: the constant is false, the router has no route, and index.ts mounts it without a switch of its own', /export const STAFF_LIST_ON = false\b/.test(strip(read('staffActions.ts'))) && shipped.stack.length === 0 && /app\.use\('\/api', staffActionsRouter\(\)\)/.test(idx), { routes: shipped.stack.length });
   const router = mod.staffActionsRouter({ on: true });
   const get = find(router);
   const mine = get ? await call(get, a) : null;
-  const want = [{ day: '2026-12-09', what: 'account_restored', why: 'she wrote and asked' }, { day: '2026-12-01', what: 'password_set', why: 'at her request' }];
+  const want = [{ day: '2026-12-09', what: 'account_restored', why: 'she wrote and asked' }, { day: '2026-12-01', what: 'password_set', why: 'at your request' }];
   ok('A6 turned on, her list is her rows only, newest first, a day and the two words: no id, no account, no time of day; never cached', !!mine && mine.status === 200 && J(mine.body) === J({ items: want }) && /no-store/.test(mine.headers['Cache-Control'] || ''), mine);
   const none = get ? await call(get, await mk('c')) : null;
   ok('A7 a writer with nothing on her list gets an empty list', !!none && J(none.body) === J({ items: [] }), none);
@@ -91,8 +91,8 @@ try {
   if (note && note.noteStaffByEmail) {
     await pool.query('delete from staff_actions');
     const email = (await pool.query('select email from users where id = $1', [a])).rows[0].email;
-    const r1 = await note.noteStaffByEmail(pool, email, 'password_set', 'at her request');
-    const r2 = await note.noteStaffByEmail(pool, 'nobody@check.invalid', 'password_set', 'at her request');
+    const r1 = await note.noteStaffByEmail(pool, email, 'password_set', 'at your request');
+    const r2 = await note.noteStaffByEmail(pool, 'nobody@check.invalid', 'password_set', 'at your request');
     const r3 = await note.noteStaffByEmail(pool, email, 'read_her_notes', 'x').catch(() => 'refused');
     viaEmail = { r1, r2, r3, n: (await pool.query('select count(*)::int as n from staff_actions where user_id = $1', [a])).rows[0].n };
   }
@@ -112,7 +112,7 @@ try {
     ok(name, caught, 'the mutant was not caught');
   };
   await pool.query('delete from staff_actions');
-  await pool.query(`insert into staff_actions (user_id, what, why, at) values ($1, 'password_set', 'at her request', '2026-12-01T23:30:00Z'), ($1, 'account_restored', 'she wrote and asked', '2026-12-09T08:00:00Z'), ($2, 'alpha_invited', 'someone else', '2026-12-05T10:00:00Z')`, [a, b]);
+  await pool.query(`insert into staff_actions (user_id, what, why, at) values ($1, 'password_set', 'at your request', '2026-12-01T23:30:00Z'), ($1, 'account_restored', 'she wrote and asked', '2026-12-09T08:00:00Z'), ($2, 'alpha_invited', 'someone else', '2026-12-05T10:00:00Z')`, [a, b]);
   await mutant('M1 (mutant) every account\'s rows listed: A6 turns red', 'where user_id = $1', 'where $1::uuid is not null', async (m) => J((await call(find(m.staffActionsRouter({ on: true })), a)).body) !== J({ items: want }));
   await mutant('M2 (mutant) oldest first: A6 turns red', 'order by at desc', 'order by at asc', async (m) => J((await call(find(m.staffActionsRouter({ on: true })), a)).body) !== J({ items: want }));
   await mutant('M3 (mutant) the account id leaks into the list: A6 turns red', "select to_char(at at time zone 'utc', 'YYYY-MM-DD') as day, what, why", "select user_id, to_char(at at time zone 'utc', 'YYYY-MM-DD') as day, what, why", async (m) => J((await call(find(m.staffActionsRouter({ on: true })), a)).body) !== J({ items: want }));

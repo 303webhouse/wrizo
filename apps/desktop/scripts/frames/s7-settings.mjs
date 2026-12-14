@@ -5,7 +5,7 @@
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const q = (s) => JSON.stringify(s);
 
-const STAFF = [{ day: '2026-12-09', what: 'account_restored', why: 'restored at her request' }, { day: '2026-12-01', what: 'password_set', why: 'password set at her request' }];
+const STAFF = [{ day: '2026-12-09', what: 'account_restored', why: 'restored at your request' }, { day: '2026-12-01', what: 'password_set', why: 'password set at your request' }];
 
 async function open(app, room, { out, items }) {
   await app.evalJs(`(() => { const W = window; W.wrizoCreateJournalPage({ id: 's7-1', text: 'The harbour was quiet when she arrived. Nobody met her at the quay.', createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'loose' }); W.wrizoFlushNow(); return true; })()`);

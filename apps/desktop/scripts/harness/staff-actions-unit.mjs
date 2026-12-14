@@ -27,7 +27,7 @@ const tick = async () => { for (let i = 0; i < 8; i++) await Promise.resolve(); 
 
 const storeSrc = srcD('store/staffActions.ts');
 const react = { useSyncExternalStore: () => null };
-const ITEMS = [{ day: '2026-12-09', what: 'account_restored', why: 'restored at her request' }, { day: '2026-12-01', what: 'password_set', why: 'password set at her request' }];
+const ITEMS = [{ day: '2026-12-09', what: 'account_restored', why: 'restored at your request' }, { day: '2026-12-01', what: 'password_set', why: 'password set at your request' }];
 
 function rig({ routesOn = true, hold = false, answers = [], items = ITEMS } = {}) {
   const sent = []; const waiting = [];
