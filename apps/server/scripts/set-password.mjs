@@ -22,6 +22,7 @@
 // here: a different cost would still verify at login but would silently differ from every other hash.
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
+import { noteAfter } from './staff-note.mjs';
 
 const require = createRequire(import.meta.url);
 
@@ -130,7 +131,9 @@ async function main() {
   let client;
   try {
     client = await pool.connect();
-    console.log(await applyPasswordChange(client, email, hash));
+    const result = await applyPasswordChange(client, email, hash);
+    console.log(result);
+    if (result === 'updated') await noteAfter(client, email, 'password_set', 'password set at her request');   // Q14: the list she can see in Settings
   } catch (err) {
     console.error(`Could not finish (${err && err.code ? err.code : 'error'}). Nothing was changed.`);
     process.exitCode = 1;

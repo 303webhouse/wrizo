@@ -434,6 +434,19 @@ async function applyMigrations(): Promise<void> {
 
   // TRUST S7a - "LEAVE ME OUT OF THE TOTALS" (Q12; Fable, Dec 14, 3:39 pm). ONE nullable column, the same recipe: no default, no change to any old row. Set when she turns the switch on in Settings (totalsOutRoutes.ts), empty when it is off. The counts that start from an account (dashCounts.ts) leave an account that is set when a week is counted; a week already stored is never recounted.
   await pool.query(`alter table users add column if not exists totals_out_at timestamptz`);
+
+  // TRUST S7c - WHAT STAFF DID ON HER ACCOUNT (Q14; notice sentence 6; Fable, Dec 14, 3:39 pm). One row each time someone at Wrizo acts on her account: a word from a short list, one plain line, the time. No body, no address. She sees the list in Settings
+  // (staffActions.ts); her download carries it and her delete removes it (accountTables.ts). The list of words is the table's too, so a row off it cannot exist.
+  await pool.query(`create table if not exists staff_actions (
+       id bigserial primary key,
+       user_id uuid not null references users(id),
+       at timestamptz not null default now(),
+       what text not null,
+       why text not null
+     )`);
+  await pool.query('alter table staff_actions drop constraint if exists staff_actions_words');
+  await pool.query(`alter table staff_actions add constraint staff_actions_words check (what in ('account_restored', 'password_set', 'alpha_invited') and char_length(why) between 1 and 200)`);
+  await pool.query('create index if not exists staff_actions_user on staff_actions (user_id, at desc)');
   // one row per door opened: whose, which (a word on alphaDoors.ts's list) and the day. No time of day. on delete cascade: it goes with the account.
   await pool.query(
     `create table if not exists alpha_events (

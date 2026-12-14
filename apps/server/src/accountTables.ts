@@ -15,6 +15,7 @@ export const ACCOUNT_TABLES = [
   { table: 'tutor_notes', key: 'user_id' },
   { table: 'stored_files', key: 'user_id' },
   { table: 'alpha_events', key: 'user_id' },
+  { table: 'staff_actions', key: 'user_id' },
 ] as const;
 
 /** A table whose download is not every column: her files are listed without their bytes (500 MB cannot ride in one JSON answer; the desktop fetches each file itself). */
