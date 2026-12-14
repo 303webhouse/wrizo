@@ -778,6 +778,7 @@ export type DeskTermId =
   // TRUST S7a Q12: the "Leave me out of the totals" switch in Settings (store/totalsOut.ts); the words are Nick's to read before any turn-on
   | 'settingsTotalsOut' | 'settingsTotalsOutNote'
   // TRUST S7c Q14: what staff did on her account, the list in Settings (store/staffActions.ts); proposed words, Nick's to read
+  | 'settingsSendCopy' | 'settingsSendCopyNote' | 'supportCopySent' | 'supportCopyLimit' | 'supportCopyTooBig' | 'supportCopyFailed'
   | 'settingsStaffList' | 'settingsStaffNone' | 'staffWhatAccountRestored' | 'staffWhatPasswordSet' | 'staffWhatAlphaInvited'
   // the splash's cycling loading line, four phrases per theme [deskLexicon §22]
   | 'splashLoading1' | 'splashLoading2' | 'splashLoading3' | 'splashLoading4'

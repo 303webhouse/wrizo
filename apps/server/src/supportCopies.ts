@@ -5,6 +5,7 @@ import { asyncHandler } from './asyncHandler';
 import { rateLimit } from './rateLimit';
 
 // TRUST S7d, THE SUPPORT COPY, 30 DAYS (Q15; notice sentence 7; Fable, Dec 14, 3:39 pm: build it OFF). When she sends us a Page or Board because something is wrong, we keep that ONE copy to look into it and delete it after 30 days at most.
+//   GET /api/support-copy   { left }: how many she may still send today and nothing else (it is how the app knows the control is there)
 //   POST /api/support-copy { kind: 'page' | 'board', record: {..} }   204; 400 for anything else (another kind, a record that is not an object, one over 4,000,000 characters, any other key); 429 for a sixth in a day
 //   purgeSupportCopies(db)   deletes every copy 30 days old or older and says how many; the daily run (accountPurgeJob.ts) calls it
 // support_copies(id, user_id, kind, made_at, body) holds that and nothing else. NO route reads a body back and no role of the dashboard can reach the table: the only reader of a body is the database's owner, by hand, in Railway's own window
@@ -27,6 +28,11 @@ export function supportCopyRouter(opts: SupportCopyOptions = {}): Router {
   const router = Router();
   if (!(opts.on ?? SUPPORT_COPY_ON)) return router;
   const limit = rateLimit(opts.perMinute ?? 10, 60_000, (req: Request) => String(req.session.userId));
+  router.get('/support-copy', requireAuth, asyncHandler(async (req: Request, res: Response) => {
+    const r = await pool.query(`select count(*)::int as n from support_copies where user_id = $1 and made_at > now() - interval '1 day'`, [req.session.userId]);
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({ left: Math.max(0, PER_DAY - r.rows[0].n) });
+  }));
   router.post('/support-copy', requireAuth, limit, asyncHandler(async (req: Request, res: Response) => {
     const body = req.body as Record<string, unknown> | undefined;
     const keys = body && typeof body === 'object' ? Object.keys(body) : [];
