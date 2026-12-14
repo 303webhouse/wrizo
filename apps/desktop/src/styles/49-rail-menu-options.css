@@ -7,7 +7,7 @@
    size, place and contents are not touched, so nothing moves and every check that finds a row in it still finds it. */
 
 /* A · THE EDGE: one coloured edge, on the side that meets the rail, and a hairline where the menu meets the page. The menu reads as the lit door's own leaf. */
-:root:root[data-rail-menu='a'] .wz-cascade-panel[data-category]{ --rail-menu-options:1;
+:root:root .wz-cascade-panel[data-category]{ --rail-menu-options:1;
   border-width:0 1px 0 0; border-radius:0; border-style:solid; border-color:var(--ink-border);
   box-shadow:inset 4px 0 0 var(--arbor-cloth, var(--accent-rest)); }
 /* the head sits a little in from the edge, on a hairline */
