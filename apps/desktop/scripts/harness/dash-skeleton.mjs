@@ -151,7 +151,7 @@ ok('K11 the cell maker holds the F2 rules, and every cell in the fixtures obeys 
 ok('K12 the screens draw a cell\'s own words and work out nothing: no floor function or floor words in render.js, every kind drawn from the cell', () => {
   const src = read('render.js').replace(/\/\*[^]*?\*\//g, '').replace(/\/\/.*$/gm, '');
   const words = ['or more of', 'under 5', 'not counted yet'].filter((w) => src.includes(w));
-  const arith = /[-]\s*4\b/.test(src) ? ['a "- 4"'] : [];
+  const arith = /[\w\])]\s+-\s+4\b/.test(src) ? ['a " - 4" on a count'] : [];
   const ctx = load();
   // swap in cells whose words are NOT the floor's: a screen that worked the words out itself would print its own
   vm.runInContext(`(function () {

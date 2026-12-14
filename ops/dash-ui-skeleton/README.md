@@ -16,8 +16,10 @@ It reads no database, makes no network call, has no sign-in code and shows no ad
 | S6 Upkeep | `fixtures/s6.js` |
 | S7 Support and Access | `fixtures/s7.js` |
 
-Each fixture holds the **true** made-up counts; `render.js` applies the floor when it draws (`floor` / `floorLabel`): 1 to 4 reads "under 5", a true 0 reads "none", and a big count that hides only because the rest of its group is 1 to 4 reads "<group less 4> or more of <group>" when that start is 5 or more, and "under 5" when it is not (TRUST F2, Dec 13).
-Later, real totals replace a fixture file with the same shape (TRUST names the totals).
+**Every count is a cell** (Fable, Dec 14; the shape TRUST's reader returns, `apps/server/src/dashRead.ts`): `{ kind, value, of, text }`, where kind is `exact` (a number), `none` (a true zero in a group of five or more), `under5` (hidden, no number at all), `atleast` ("N or more of G", N always G less 4) or `soon` ("not counted yet": not due, never a zero). The screens only draw a cell's own words; they work out nothing (no floor, no share, no total), and rank and size the rows. `fixtures/cells.js` stands in for the nightly job and holds the floor's rules (TRUST F2) so each made-up number can be written as the true count in its group; render.js does not use it. A line over the weeks is six cells and a hidden or not-yet week is a gap.
+Later, the dashboard's service reads the real cells and a fixture file is replaced by what it returns, in the same shape.
+
+The names are the dashboard's own (TRUST's list): the Doors card holds the 14 shipped words and the five new doors (Search, Sources, Feedback, Ink Studio, Split Screen), the Modes card the five modes; "The Plan" is Boards; there is no Export or Edit.
 
 **Light and dark** follow the device until the switch at the rail's foot is used; that choice is kept in this browser only (one local key, no cookie).
 **Letters** are the system's own (IBM Plex is not in the repo). **A narrow window:** the rail becomes a strip on top and every grid one column. **Hover:** only the rail's items and buttons change.

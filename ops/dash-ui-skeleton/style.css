@@ -235,3 +235,5 @@ b { font-weight: 600; }
   .trow { grid-template-columns: 1fr 1fr; }
   .funnel li { grid-template-columns: 26px 1fr 50px; } .funnel .steptrack { grid-column: 1 / -1; order: 5; }
 }
+.bars .val.soon { color: var(--quiet); font-weight: 400; font-size: 12px; }
+.wt.soon { color: var(--quiet); font-weight: 400; font-size: 11px; }
