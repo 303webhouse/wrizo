@@ -27,6 +27,9 @@ const FILL_READS = [
   'public.users.id', 'public.users.created_at', 'public.users.account_deleted_at', 'public.users.words_written', 'public.users.alpha_consent_at',
   'public.sessions_log.user_id', 'public.sessions_log.started_at', 'public.sessions_log.desk_opened_at', 'public.sessions_log.first_keystroke_at', 'public.sessions_log.duration_sec', 'public.sessions_log.words', 'public.sessions_log.surface',
   'public.alpha_events.user_id', 'public.alpha_events.door', 'public.alpha_events.at',
+  'public.first_steps_daily.day', 'public.first_steps_daily.step', 'public.first_steps_daily.n',
+  'public.tutor_daily.day', 'public.tutor_daily.kind', 'public.tutor_daily.n',
+  'public.stored_files.user_id', 'public.stored_files.size',
   'dash.totals.span', 'dash.totals.starts', 'dash.totals.measure', 'dash.totals.part', 'dash.totals.value', 'dash.totals.made_on', 'dash.totals.how', 'dash.totals.of_group',
 ];
 
@@ -89,7 +92,7 @@ try {
   const holes = async () => {
     const found = [];
     const asked = await readable(reader);
-    for (const c of asked.out) if (!c.startsWith('dash.totals.')) found.push(`dash_read reads ${c}`);
+    for (const c of asked.out) if (!c.startsWith('dash.totals.') && !c.startsWith('dash.copies.')) found.push(`dash_read reads ${c}`);
     found.push(...asked.odd.map((x) => `unclear: ${x}`));
     const notPlain = (await pool.query(`select c.relname, c.relkind from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'dash' and c.relkind not in ('r', 'i')`)).rows;
     found.push(...notPlain.map((x) => `dash holds something that is not a plain table: ${x.relname} (${x.relkind})`));

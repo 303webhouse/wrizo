@@ -11,6 +11,7 @@ import { FIRST_RUN_WORD_TARGET } from './pageEditor/useFirstRunGate';
 import { wearTheme } from '../store/theme';
 import { clearIntake, readIntake, writeIntake, type IntakeRecord } from '../store/deviceWords';
 import { wordCount } from '../store/wordCount';
+import { noteFirstStep } from '../store/firstSteps';
 import { ThemeTiles } from '../components/ThemeTiles';
 import { intakeSplash } from '../components/IntakeSplash';
 import { setFirstRunGateActive } from '../store/firstRunGateActive';
@@ -64,13 +65,14 @@ function IntakeScreen({ kept, onFresh }: { kept: IntakeRecord | null; onFresh: (
   const hostRef = useRef<HTMLDivElement>(null);
   const layerRef = useRef<HTMLDivElement>(null);
   // Arbor or Machina: the pick is kept on the intake's record (it is worn at the claim, deviceWords.ts), and the account box follows
-  const choose = (theme: 'plateau' | 'machina') => { intakeSplash.played = false; if (!dropped.current && latest.current.trim()) writeIntake({ text: latest.current, theme }); navigate('/', { replace: true, state: { intakeAccount: true } }); };
+  const choose = (theme: 'plateau' | 'machina') => { noteFirstStep('theme'); intakeSplash.played = false; if (!dropped.current && latest.current.trim()) writeIntake({ text: latest.current, theme }); navigate('/', { replace: true, state: { intakeAccount: true } }); };
   const gate = useMemo<ForwardGate>(() => ({
     noPaste: true,
     shut: () => fullRef.current,
     take: (before, data) => {
       const r = takeToWord(before, data, FIRST_RUN_WORD_TARGET);
-      if (r.full) { fullRef.current = true; setFull(true); }
+      if (r.take) noteFirstStep('started');   // S5 First Steps: a number going up by one, kept nowhere on this device (store/firstSteps.ts; OFF until the turn-on)
+      if (r.full) { fullRef.current = true; setFull(true); noteFirstStep('reached'); }
       return r.take;
     },
   }), []);

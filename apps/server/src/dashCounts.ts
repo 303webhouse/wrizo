@@ -19,6 +19,10 @@ export interface WeekCounts {
   groups: { alpha_open: number };
 }
 export interface Cohort { month: string; counts: Record<string, number> }
+/** S6a the Tutor's daily count: one day's calls let through (asked) and refused (stopped), from tutor_daily (a day, a word, a number). */
+export interface TutorDay { day: string; tutor: Record<string, number> }
+/** S5 First Steps: the week's visits per step, from the daily totals (first_steps_daily: a day, a step and a number, nothing else). */
+export interface Visits { week: string; visits: Record<string, number> }
 
 // the same four words the wall allows (dashWall.ts, writers_surface), and the fixed list of doors
 const SURFACES: readonly string[] = ['page', 'journal', 'sprint', 'script'];
@@ -119,6 +123,44 @@ export async function weekCounts(db: Queryable, weekStart: string): Promise<Week
 }
 
 /** Of the writers who joined in one month: how many wrote the day after, in days 7 to 13, and in days 28 to 34. The job may fill it only once the last joiner's day 34 has passed and her sessions have synced. */
+// the week's days: Monday in, the next Monday out
+const VISIT_DAYS = 'day >= $1::date and day < $2::date';
+const FIRST_STEPS = ['started', 'reached', 'theme'];
+
+/** The week's visits per first step, summed from the daily totals. Reads only first_steps_daily's three columns; the day is an argument. */
+export async function weekVisits(db: Queryable, weekStart: string): Promise<Visits> {
+  const [from, to] = span(weekStart, 'week');
+  const r = await db.query(`select step, coalesce(sum(n), 0)::bigint as n from first_steps_daily where ${VISIT_DAYS} group by step`, [from.slice(0, 10), to.slice(0, 10)]);
+  const got: Record<string, number> = {};
+  for (const x of r.rows) got[String(x.step)] = num(x.n);
+  const visits: Record<string, number> = {};
+  for (const step of FIRST_STEPS) visits[step] = got[step] ?? 0;
+  return { week: weekStart, visits };
+}
+
+const TUTOR_DAY = 'day = $1::date';
+// S6b storage: the file store read by size and by account, never by name, type, id, hash or byte
+const STORAGE_SUM = 'coalesce(sum(size), 0)';
+const STORAGE_HOLDERS = 'count(distinct user_id)';
+
+/** The storage numbers as they stand when the job asks: files (bytes, and how many accounts hold any) and the database's own size. Not history. */
+export interface Storage { files: { bytes: number; holders: number }; dbBytes: number }
+export async function dayStorage(db: Queryable): Promise<Storage> {
+  const f = (await db.query(`select ${STORAGE_SUM}::bigint as bytes, ${STORAGE_HOLDERS}::int as holders from stored_files`)).rows[0] ?? {};
+  const d = (await db.query('select pg_database_size(current_database())::bigint as bytes')).rows[0] ?? {};
+  return { files: { bytes: num(f.bytes), holders: num(f.holders) }, dbBytes: num(d.bytes) };
+}
+
+/** One day's Tutor totals. Reads only tutor_daily's three columns; the day is an argument. */
+export async function dayTutor(db: Queryable, day: string): Promise<TutorDay> {
+  const at = /^\d{4}-\d{2}-\d{2}$/.test(day) ? Date.parse(`${day}T00:00:00Z`) : NaN;
+  if (Number.isNaN(at) || new Date(at).toISOString().slice(0, 10) !== day) throw new Error('not a day');
+  const r = await db.query(`select kind, coalesce(sum(n), 0)::bigint as n from tutor_daily where ${TUTOR_DAY} group by kind`, [day]);
+  const got: Record<string, number> = {};
+  for (const x of r.rows) got[String(x.kind)] = num(x.n);
+  return { day, tutor: { asked: got.asked ?? 0, stopped: got.stopped ?? 0 } };
+}
+
 export async function monthCohort(db: Queryable, monthStart: string): Promise<Cohort> {
   const [from, to] = span(monthStart, 'month');
   const row = (await db.query(
