@@ -112,7 +112,7 @@ try {
     try { await clear(); caught = (await scenario(m)) === true; } catch (e) { caught = true; } finally { m.cleanup(); await clear(); }
     ok(name, caught, 'the mutant was not caught');
   };
-  await mutant('M1 (mutant) the cap taken out: the total runs past it, S6 turns red', 'where first_steps_daily.n < $3', 'where true', async (m) => {
+  await mutant('M1 (mutant) the cap taken out: the total runs past it, S6 turns red', 'where first_steps_daily.n < $2', 'where true', async (m) => {
     const x = await serve(m, { on: true, perAddress: 100, cap: 3 }); for (let i = 0; i < 5; i += 1) await x.post({ step: 'theme' });
     return (await rows())[0].n !== 3;
   });
