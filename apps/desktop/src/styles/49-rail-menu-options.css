@@ -2,26 +2,27 @@
    menu options that looks like it's sort of floating in space. Let's come up with a more aesthetically consistent and less hamfisted menu design"; Fable, 3b: three designs, each behind
    a switch, each framed in Arbor, Machina and Flux; NOT FOR A TRAIN, he picks from the frames).
    The switch is the URL's ?railmenu=a|b|c (reorg/ReorgRail.tsx sets data-rail-menu on the page once at load). With none of them, the menu is today's, untouched: nothing here matches.
+   Every rule carries the marker --rail-menu-options (harmless, read by nothing but harness/rail-menu-switch-dec13.mjs, which takes the rules out by it to read today's menu).
    Each design drops the heavy box (Arbor's 3 px ring, the full 1 px frame) and takes the colour from the door it opened from: Arbor's cloth, else the theme's own accent. The panel's
    size, place and contents are not touched, so nothing moves and every check that finds a row in it still finds it. */
 
 /* A · THE EDGE: one coloured edge, on the side that meets the rail, and a hairline where the menu meets the page. The menu reads as the lit door's own leaf. */
-:root:root[data-rail-menu='a'] .wz-cascade-panel[data-category]{
+:root:root[data-rail-menu='a'] .wz-cascade-panel[data-category]{ --rail-menu-options:1;
   border-width:0 1px 0 0; border-radius:0; border-style:solid; border-color:var(--ink-border);
   box-shadow:inset 4px 0 0 var(--arbor-cloth, var(--accent-rest)); }
 /* the head sits a little in from the edge, on a hairline */
-:root:root[data-rail-menu='a'] .wz-cascade-panel[data-category] .wz-cascade-panel-head{ padding-left:18px; border-bottom:1px solid var(--ink-border); }
+:root:root[data-rail-menu='a'] .wz-cascade-panel[data-category] .wz-cascade-panel-head{ --rail-menu-options:1; padding-left:18px; border-bottom:1px solid var(--ink-border); }
 
 /* B · THE CLOTH HEAD: the menu's head is a band of the door's own colour, the same colour as the lit door beside it, in the door's own ink; below it, plain room ground, no frame. */
-:root:root[data-rail-menu='b'] .wz-cascade-panel[data-category]{
+:root:root[data-rail-menu='b'] .wz-cascade-panel[data-category]{ --rail-menu-options:1;
   border-width:0; border-radius:0; box-shadow:inset -1px 0 0 var(--ink-border); }
-:root:root[data-rail-menu='b'] .wz-cascade-panel[data-category] .wz-cascade-panel-head{
+:root:root[data-rail-menu='b'] .wz-cascade-panel[data-category] .wz-cascade-panel-head{ --rail-menu-options:1;
   background:var(--arbor-cloth, var(--accent-rest)); color:var(--arbor-cloth-ink, var(--desk-ground)); border-bottom:0; }
-:root:root[data-rail-menu='b'] .wz-cascade-panel[data-category] .wz-cascade-panel-head :is(.wz-cascade-panel-title, button, .wz-cascade-dock-btn){ color:inherit; -webkit-text-fill-color:currentColor; }
+:root:root[data-rail-menu='b'] .wz-cascade-panel[data-category] .wz-cascade-panel-head :is(.wz-cascade-panel-title, button, .wz-cascade-dock-btn){ --rail-menu-options:1; color:inherit; -webkit-text-fill-color:currentColor; }
 
 /* C · THE SHEET: no frame at all. The menu is a sheet a half-step off the room, drawn with a soft shadow on its page side and a 3 px rule of the door's colour along its top edge: a drawer
    slid out of the rail column. */
-:root:root[data-rail-menu='c'] .wz-cascade-panel[data-category]{
+:root:root[data-rail-menu='c'] .wz-cascade-panel[data-category]{ --rail-menu-options:1;
   border-width:0; border-radius:0; background:color-mix(in srgb, var(--desk-ground) 92%, var(--text-hi) 8%);
   box-shadow:inset 0 3px 0 var(--arbor-cloth, var(--accent-rest)), 8px 0 22px -8px rgba(0, 0, 0, .35); }
-:root:root[data-rail-menu='c'] .wz-cascade-panel[data-category] .wz-cascade-panel-head{ padding-top:6px; }
+:root:root[data-rail-menu='c'] .wz-cascade-panel[data-category] .wz-cascade-panel-head{ --rail-menu-options:1; padding-top:6px; }

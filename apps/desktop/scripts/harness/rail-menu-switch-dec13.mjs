@@ -1,7 +1,7 @@
 // THE OPENED RAIL MENU'S THREE DESIGNS RIDE BEHIND A SWITCH (VISUAL-B; Fable, Dec 13, 12:52 pm: "make visual/69-rail-menu-options (?railmenu=a|b|c) fit for a train: with no switch the menu is today's, pixel for pixel,
 // and a check says so; ... cover Settings and Projects as well as Pages and Boards").
 // The switch is the URL's ?railmenu=a|b|c, read once at load by reorg/ReorgRail.tsx, which sets data-rail-menu on the page; styles/49-rail-menu-options.css dresses the menu by it.
-// How "today's" is read: the new sheet's own rules (every rule that names data-rail-menu) are taken out of the page's styles and put back, so the SAME page is read with and without them.
+// How "today's" is read: the new sheet's own rules (every rule that carries the marker --rail-menu-options, so a rule that lost its switch is still taken out and its leak is seen) are taken out of the page's styles and put back, so the SAME page is read with and without them.
 //   S0  the sheet's rules are found (so a later "nothing differs" cannot be a blind spot)
 //   S1  no switch: the page has no data-rail-menu, and for Pages, Boards, Projects and Settings the opened menu, its head and everything inside it read the same with the rules in as with them out
 //   S2  no switch, same four menus: the menu's own box, drawn alone, is the same picture with the rules in and out (pixel for pixel)
@@ -21,7 +21,7 @@ const click = (app, sel) => app.evalJs(`(() => { const b = document.querySelecto
 
 // the sheet's rules out of the page, and back (by their place, so the order the cascade sees is the order it had)
 const RULES_OUT = `(() => { const held = []; for (const sheet of [...document.styleSheets]) { let rules; try { rules = sheet.cssRules; } catch { continue; }
-  for (let i = rules.length - 1; i >= 0; i -= 1) { const r = rules[i]; if (r.selectorText && r.selectorText.includes('data-rail-menu')) { held.push({ sheet: [...document.styleSheets].indexOf(sheet), at: i, text: r.cssText }); sheet.deleteRule(i); } } }
+  for (let i = rules.length - 1; i >= 0; i -= 1) { const r = rules[i]; if (r.selectorText && r.cssText.includes('--rail-menu-options')) { held.push({ sheet: [...document.styleSheets].indexOf(sheet), at: i, text: r.cssText }); sheet.deleteRule(i); } } }
   window.__heldRailMenu = held.reverse(); return held.length; })()`;
 const RULES_BACK = `(() => { const held = window.__heldRailMenu || []; for (const h of held) document.styleSheets[h.sheet].insertRule(h.text, h.at); window.__heldRailMenu = []; return held.length; })()`;
 // the opened menu, its head and every element inside it: a long string of what is drawn
