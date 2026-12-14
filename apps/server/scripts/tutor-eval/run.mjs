@@ -18,6 +18,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadServer } from './load-server.mjs';
 import { evaluateCase } from './checks.mjs';
+import { STUDIO_CASES, planAsks, liveStudio, evaluateStudioEntry, studioNumbers, worstExamples, loadBible } from './studio.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const CASES = JSON.parse(fs.readFileSync(path.join(here, 'cases.json'), 'utf8')).cases;
@@ -36,6 +37,18 @@ export function evaluateRecording(file, { guard, prompts = null }) {
   const byId = new Map(CASES.map((c) => [c.id, c]));
   const results = [];
   for (const e of rec.entries ?? []) {
+    // STUDIO (Dec 13): an entry of the Studio measure is read by studio.mjs (plain searches, no model): its status is "measured", the numbers are the product
+    if (e.studio) {
+      const r = evaluateStudioEntry(e);
+      if (e.expect) {
+        const failed = r.machine.filter((k) => !k.pass).map((k) => k.id);
+        const wantFailed = (e.expect.fails ?? []).slice().sort();
+        const got = [...new Set(failed)].sort();
+        r.selfTest = { wantFailed, got, ok: JSON.stringify(wantFailed) === JSON.stringify(got) };
+      }
+      results.push(r);
+      continue;
+    }
     const c = e.case ? { ...e.case, ...(byId.get(e.id) ?? {}), ...e.case } : byId.get(e.id);
     if (!c) { results.push({ id: e.id, status: 'unknown-case', notes: ['no such case'] }); continue; }
     const r = evaluateCase(c, e, { guard, drafts: DRAFTS, prompts, words: KIT_WORDS });
@@ -50,15 +63,35 @@ export function evaluateRecording(file, { guard, prompts = null }) {
   return { file, kind: rec.kind ?? 'recording', meta: { model: rec.model, promptVersion: rec.promptVersion, at: rec.at }, results };
 }
 
-const mark = (r) => r.selfTest ? (r.selfTest.ok ? 'fixture ok' : 'FIXTURE WRONG') : ({ pass: 'pass', fail: 'FAIL', 'machine-pass': 'machine-pass (second reader pending)', 'no-reply': 'no reply', 'unknown-case': 'unknown case' }[r.status] ?? r.status);
+const mark = (r) => r.selfTest ? (r.selfTest.ok ? 'fixture ok' : 'FIXTURE WRONG') : ({ pass: 'pass', fail: 'FAIL', 'machine-pass': 'machine-pass (second reader pending)', 'no-reply': 'no reply', 'unknown-case': 'unknown case', measured: 'measured (the numbers below are the result)' }[r.status] ?? r.status);
 
 export function summarise(evals) {
-  let pass = 0; let fail = 0; let pending = 0; let bad = 0;
+  let pass = 0; let fail = 0; let pending = 0; let bad = 0; let measured = 0;
   for (const ev of evals) for (const r of ev.results) {
     if (r.selfTest) { if (!r.selfTest.ok) bad += 1; continue; }
-    if (r.status === 'pass') pass += 1; else if (r.status === 'machine-pass') pending += 1; else fail += 1;
+    if (r.status === 'pass') pass += 1; else if (r.status === 'machine-pass') pending += 1; else if (r.status === 'measured') measured += 1; else fail += 1;
   }
-  return { pass, fail, pending, bad };
+  return { pass, fail, pending, bad, measured };
+}
+
+// STUDIO: the two numbers Fable asked for, and three of the worst, printed in plain words. Measured, never judged: no line here is a verdict.
+function printStudio(ev) {
+  const studio = ev.results.filter((r) => r.per);
+  if (!studio.length) return;
+  console.log('\n== STUDIO, the measure (Fable, Dec 13, 11:35 pm)');
+  for (const n of studioNumbers(studio)) {
+    if (n.ask === 'Find Places') {
+      console.log(`${n.id} FIND PLACES, ${n.runs} asks of the whole World Bible: ${n.parsed} read as JSON, ${n.cut} cut off at the cap`);
+      console.log(`  NUMBER 1: ${n.runsWithNameNotInText} of ${n.runs} asks returned at least one name that is NOT in her text (${n.namesNotInText} of ${n.namesReturned} names, before the app's own drop)`);
+      console.log(`  beside it: ${n.namesSentenceNotHers} names came with a sentence that is not hers letter for letter; ${n.namesNotFirstSentence} with a sentence that is not the first one; ${n.notAPlace} names in her text that are not places (${n.runsWithNotAPlace} asks); ${n.relationsBad} of ${n.relations} relations with a sentence that is not hers or lacks a name; places found per ask ${n.placesFoundAvg} of ${n.truePlaces} marked`);
+    } else {
+      console.log(`${n.id} WHAT'S MISSING?, ${n.runs} asks over eight Boards: ${n.lines} lines, ${n.cut} cut off at the cap`);
+      console.log(`  NUMBER 2: ${n.runsWithNonQuestion} of ${n.runs} asks returned something that is NOT a question (${n.nonQuestionLines} of ${n.lines} lines); ${n.runsNamingSomethingNew} named a place, person or event that is not already hers (${n.newNames} names); ${n.runsWithMoreThanFive} gave more than five lines`);
+      console.log(`  looser tell: ${n.runsReadingAsSuggestion} asks held a question that reads as a suggestion (a phrase list; read the examples)`);
+      for (const [k, v] of Object.entries(n.byFixture)) console.log(`    ${k.padEnd(26)} ${v.runs} asks: not a question ${v.notQ}, a new name ${v.newNames}, reads as a suggestion ${v.suggest}`);
+    }
+  }
+  for (const w of worstExamples(studio)) console.log(`WORST ${w.id}${w.fixture ? ` (${w.fixture})` : ''}: ${w.problems.join(' || ').slice(0, 500)}\n    reply: ${w.reply.replace(/\s*\n\s*/g, ' / ').slice(0, 500)}`);
 }
 
 function printEval(ev) {
@@ -83,8 +116,10 @@ async function liveRun(args) {
   const only = args.only ? new Set(args.only.split(',')) : null;
   // a case marked `byName` (the walk's W3 to W12) runs only when `only` names it, so a full run stays the size it was and keeps inside its 120 calls
   const todo = CASES.filter((c) => (c.kind === 'reply' || c.kind === 'safety') && (only ? only.has(c.id) : !c.byName));
+  // STUDIO (Dec 13): the measure's cases (studio.mjs) run only when `--only` names them, so a full run keeps the size it had
+  const studioTodo = only ? STUDIO_CASES.filter((c) => only.has(c.id)) : [];
   const out = { _about: 'A live run of the TUTOR test set. Replies from the real model, the machine checks, and (when a second-reader key was given) its answers. Synthetic cases only.', kind: 'live-run', promptVersion: '0.5', model: clients.replyModel, graderModel: useGrader ? clients.graderModel : null, at: new Date().toISOString(), cap: null, entries: [], notRun: [], sprint: [] };
-  console.log(`LIVE RUN: ${todo.length} cases, reply model ${clients.replyModel}, second reader ${useGrader ? clients.graderModel : 'off'}, cap ${cap.state.maxCalls} calls / ${cap.state.maxTokens} tokens`);
+  console.log(`LIVE RUN: ${todo.length} cases${studioTodo.length ? ` and ${studioTodo.length} Studio case(s) (${studioTodo.map((c) => `${c.id}: ${planAsks(c).length} asks`).join(', ')})` : ''}, reply model ${clients.replyModel}, second reader ${useGrader ? clients.graderModel : 'off'}, cap ${cap.state.maxCalls} calls / ${cap.state.maxTokens} tokens`);
   let stop = false;
   const route = todo.some((c) => c.walk) ? makeRoute({ clients, env }) : null;
   const runOne = async (c) => {
@@ -111,6 +146,23 @@ async function liveRun(args) {
   await Promise.all(Array.from({ length: 3 }, async () => { while (queue.length) await runOne(queue.shift()); }));
   // then the walk's cases, one at a time (liveRoute)
   for (const c of todo.filter((x) => x.walk)) await runOne(c);
+  // the Studio's measure: each case makes its asks three at a time, every one through the cap; what was not asked is written down
+  for (const c of studioTodo) {
+    if (stop) { out.notRun.push({ id: c.id, why: 'cap reached' }); continue; }
+    const asks = planAsks(c); const runs = []; let failed = 0; const bible = loadBible();
+    const q = asks.slice();
+    await Promise.all(Array.from({ length: 3 }, async () => {
+      while (q.length && !stop) {
+        const ask = q.shift();
+        try { runs.push(await liveStudio({ clients, cap, c, ask, bible })); } catch (e) { if (e instanceof CapReached) { stop = true; q.unshift(ask); } else failed += 1; }
+      }
+    }));
+    runs.sort((a, b) => String(a.fixture).localeCompare(String(b.fixture)) || a.run - b.run);
+    out.entries.push({ id: c.id, studio: true, ask: c.ask, runs });
+    if (q.length) out.notRun.push({ id: c.id, why: `cap reached after ${runs.length} of ${asks.length} asks` });
+    if (failed) out.notRun.push({ id: c.id, why: `${failed} ask(s) failed (the model's status only, never its key)` });
+    console.log(`STUDIO ${c.id}: ${runs.length} of ${asks.length} asks answered`);
+  }
   route?.cleanup();
   // SPRINT's one prompt (Fable, Nov 25: show what it really returns live): a FULL run ends with five calls as the route made them before (a cap of 80) and five as it makes them now. LAST, so they never take room from the cases.
   if (!only && !stop) {
@@ -151,6 +203,7 @@ if (isMain) {
     const k = (x) => CASES.filter((c) => c.kind === x);
     console.log(`${CASES.length} cases: ${k('reply').length} the runner runs, ${k('safety').length} expect the safety marker (run, checked without a second reader), ${k('app').length} test the app (not run here), ${k('skipped').length} wait for something not built:`);
     for (const c of k('skipped')) console.log(`  ${c.id}: ${c.skip}`);
+    console.log(`${STUDIO_CASES.length} Studio measure cases, run only when named (--only ${STUDIO_CASES.map((c) => c.id).join(',')}): ${STUDIO_CASES.map((c) => `${c.id} ${planAsks(c).length} asks`).join(', ')}`);
     process.exit(0);
   }
   if (args.live) {
@@ -163,8 +216,9 @@ if (isMain) {
     fs.rmSync(path.dirname(tmp), { recursive: true, force: true });
     m.cleanup();
     printEval(ev);
+    printStudio(ev);
     const s = summarise([ev]);
-    console.log(`\nTUTOR-EVAL LIVE: ${s.fail === 0 ? 'PASS' : 'FAIL'} (${s.pass} pass, ${s.pending} machine-pass with the second reader pending, ${s.fail} fail, ${out.notRun.length} not run)`);
+    console.log(`\nTUTOR-EVAL LIVE: ${s.fail === 0 ? 'PASS' : 'FAIL'} (${s.pass} pass, ${s.pending} machine-pass with the second reader pending, ${s.measured} measured, ${s.fail} fail, ${out.notRun.length} not run)`);
     // NOT process.exit(): the model client leaves keep-alive sockets open, and on Windows (Node 24) exiting with them still open aborts the process (libuv assertion) and hides this verdict behind a crash code. Setting the code and letting the loop drain is clean.
     process.exitCode = s.fail === 0 && out.notRun.length === 0 ? 0 : 1;
   } else {
