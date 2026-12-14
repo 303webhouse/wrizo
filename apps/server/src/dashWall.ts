@@ -96,7 +96,7 @@ export async function buildDashWall(pool: Pool): Promise<void> {
     await client.query('alter table public.tutor_daily drop constraint if exists tutor_daily_words');
     await client.query(`alter table public.tutor_daily add constraint tutor_daily_words check (kind in (${list(TUTOR_KINDS)}) and n >= 0)`);
     // S7b WHO OPENED THE DASHBOARD (Q13; notice sentence 5: "That record is only ever added to."): one row each time the owner opens a screen, who (a plain label, never an address), when and which screen. ADDED TO ONLY: the third role, dash_note, may add and nothing else, no role may change or remove a row, and a trigger refuses it even for the table's owner (a trigger function may not live in dash, so it lives in public)
-    await client.query(`create table if not exists dash.opened (id bigserial primary key, at timestamptz not null default now(), who text not null, screen text not null)`);
+    await client.query(`create table if not exists dash.opened (id uuid primary key default gen_random_uuid(), at timestamptz not null default now(), who text not null, screen text not null)`);
     await client.query('alter table dash.opened drop constraint if exists opened_words');
     await client.query(`alter table dash.opened add constraint opened_words check (who <> '' and who !~ '@' and length(who) <= 60 and screen in (${list(OPENED_SCREENS)}))`);
     await client.query(`create or replace function public.dash_opened_refuse() returns trigger language plpgsql as 'begin raise exception ''dash.opened is only ever added to''; end'`);
@@ -129,7 +129,6 @@ export async function buildDashWall(pool: Pool): Promise<void> {
     await client.query('grant select on dash.copies to dash_read');
     await client.query('grant select on dash.opened to dash_read');
     await client.query('grant insert on dash.opened to dash_note');
-    await client.query('grant usage on sequence dash.opened_id_seq to dash_note');
     await client.query('grant select, insert on dash.totals to dash_fill');
     await client.query('grant usage on schema public to dash_fill');
     for (const [table, columns] of Object.entries(FILL_COLUMNS)) {

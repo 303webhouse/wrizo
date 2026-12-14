@@ -38,7 +38,7 @@ try {
   await pool.query('delete from dash.opened').catch(() => {});
 
   const cols = (await pool.query(`select column_name as c, data_type as t from information_schema.columns where table_schema = 'dash' and table_name = 'opened' order by ordinal_position`)).rows;
-  ok('D1 the table holds an id, the time, who and which screen, and nothing else', J(cols.map((c) => `${c.c}:${c.t}`)) === J(['id:bigint', 'at:timestamp with time zone', 'who:text', 'screen:text']), cols);
+  ok('D1 the table holds an id, the time, who and which screen, and nothing else', J(cols.map((c) => `${c.c}:${c.t}`)) === J(['id:uuid', 'at:timestamp with time zone', 'who:text', 'screen:text']), cols);
 
   const as = async (role, sql, params = []) => { const c = await pool.connect(); try { await c.query('begin'); await c.query(`set local role ${role}`); const r = await c.query(sql, params); await c.query('rollback'); return 'ok:' + r.rowCount; } catch (e) { await c.query('rollback').catch(() => {}); return e.code || 'error'; } finally { c.release(); } };
   const ins = (who, screen) => as('dash_note', 'insert into dash.opened (who, screen) values ($1, $2)', [who, screen]);
