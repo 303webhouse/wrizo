@@ -14,6 +14,7 @@ import { resetRouter } from './resetRoutes';
 import { contactRouter } from './contactRoutes';
 import { startAccountPurge } from './accountPurgeJob';
 import { alphaRouter } from './alphaRoutes';
+import { totalsOutRouter } from './totalsOutRoutes';
 import { cardHeldRouter } from './cardHeldRoutes';
 import { tutorNotesRouter } from './tutorNotesRoutes';
 import { firstStepsRouter } from './firstStepsRoutes';
@@ -133,6 +134,8 @@ app.use('/api', filesRouter);
 watchPurges(releaseOnPurge);
 // TRUST Q5 (the Alpha record): GET /api/alpha, POST /api/alpha/consent and /api/alpha/events, each behind requireAuth.
 app.use('/api', alphaRouter);
+// TRUST S7a: "Leave me out of the totals" (Q12): two routes for her own account, there only after the turn-on (TOTALS_OUT_ON in totalsOutRoutes.ts)
+app.use('/api', totalsOutRouter());
 // The phone companion's one question (MOBILE-B): GET /api/card-held/:id, yes or no for her own account, behind requireAuth.
 app.use('/api', cardHeldRouter);
 // The Tutor's notes on file (item 7): /api/tutor/notes, each behind requireAuth, mounted BEFORE tutorRouter so the chat's 10-a-minute model limit never throttles her own notes screen.

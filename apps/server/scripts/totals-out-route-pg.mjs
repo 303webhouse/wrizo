@@ -97,7 +97,7 @@ try {
     try { const r = m.load('totalsOutRoutes.ts').totalsOutRouter({ on: true }); caught = (await scenario(find(r, 'get'), find(r, 'post'))) === true; } catch (e) { caught = true; } finally { try { await m.load('db.ts').pool.end(); } catch { /* ended */ } m.cleanup(); await pool.query('update users set totals_out_at = null where id = any($1)', [made]); }
     ok(name, caught, 'the mutant was not caught');
   };
-  await mutant('M1 (mutant) the update has no "her row" in it: every account is set, T6 turns red', 'where id = $1`', 'where $1::uuid is not null`', async (g, p) => { await call(p, { out: true }, a); return (await col(b)) !== null; });
+  await mutant('M1 (mutant) the update has no "her row" in it: every account is set, T6 turns red', 'where id = $1 returning', 'where $1::uuid is not null returning', async (g, p) => { await call(p, { out: true }, a); return (await col(b)) !== null; });
   await mutant('M2 (mutant) any body accepted: T8 turns red', "if (typeof out !== 'boolean') { res.status(400).end(); return; }", '', async (g, p) => (await call(p, { out: 'yes' }, b)).status !== 400);
   await mutant('M3 (mutant) "on" again moves the first time: T4 turns red', 'coalesce(totals_out_at, now())', 'now()', async (g, p) => { await call(p, { out: true }, a); const x = await col(a); await new Promise((r) => setTimeout(r, 60)); await call(p, { out: true }, a); return new Date(x).getTime() === new Date(await col(a)).getTime() ? false : true; });
 } catch (e) {
