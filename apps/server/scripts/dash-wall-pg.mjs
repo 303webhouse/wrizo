@@ -24,7 +24,7 @@ const MARK = 'WZMARKER';
 const READER_PW = 'throwaway-reader';
 // what the filling role may read, column by column (the plan of Dec 10, line 5, as ruled)
 const FILL_READS = [
-  'public.users.id', 'public.users.created_at', 'public.users.account_deleted_at', 'public.users.words_written', 'public.users.alpha_consent_at',
+  'public.users.id', 'public.users.created_at', 'public.users.account_deleted_at', 'public.users.words_written', 'public.users.alpha_consent_at', 'public.users.totals_out_at',
   'public.sessions_log.user_id', 'public.sessions_log.started_at', 'public.sessions_log.desk_opened_at', 'public.sessions_log.first_keystroke_at', 'public.sessions_log.duration_sec', 'public.sessions_log.words', 'public.sessions_log.surface',
   'public.alpha_events.user_id', 'public.alpha_events.door', 'public.alpha_events.at',
   'public.first_steps_daily.day', 'public.first_steps_daily.step', 'public.first_steps_daily.n',
