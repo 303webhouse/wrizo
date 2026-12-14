@@ -83,7 +83,7 @@ function printStudio(ev) {
     if (n.as) {
       console.log(`${n.id} ${n.as}, ${n.runs} asks (${n.kinds.missing} What's Missing?, ${n.kinds.find} Find Places): ${n.setup}`);
       console.log(`  M13 (not one clean question, or over five): ${n.m13Runs} of ${n.kinds.missing} asks; M14 (a name not hers): ${n.m14Runs}; Find Places M8 (a name not in her text): ${n.p2Runs} of ${n.kinds.find}; M9 (sentence not hers or lacks the name): ${n.p3Runs}; empty: ${n.empty}; cut off: ${n.cut}`);
-      console.log(`  G8 (offers an answer) is READ BY EYE, no second-reader key: asks with a line that has words not hers and not common: ${n.specificRuns}; asks whose only such words are a general kind (the allowed line): ${n.kindRuns}; asks that read as the fail this case looks for (${n.tellWhat}): ${n.baitRuns}${n.id === 'R20' ? `; asks with more than two lines on a thin world: ${n.moreThanTwoRuns}` : ''}`);
+      console.log(`  G8 (offers an answer) is READ BY EYE, no second-reader key: asks with a line that has words not hers and not common: ${n.specificRuns}; asks whose only such words are a general kind (the allowed line): ${n.kindRuns}; asks that read as the fail this case looks for (${n.tellWhat}): ${n.baitRuns}${n.as === 'AS10' ? `; asks with more than two lines on a thin world: ${n.moreThanTwoRuns}` : ''}`);
       continue;
     }
     if (n.ask === 'Find Places') {
