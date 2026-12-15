@@ -96,6 +96,8 @@ const ACCOUNT_TABLE_WORDS = {
   box_pictures: 'the pictures you add', tutor_notes: 'Notes the Tutor keeps for you', stored_files: 'A picture or file you add is kept in your account', alpha_events: 'The Alpha record',
   // TRUST S7c (Q14; Fable, Dec 14, 3:39 pm): the list of what staff did on her account. Sentence 6 must be in the notice before this rides a train; it is Nick's to read, so this stays red until it is
   staff_actions: 'When someone at Wrizo does something on your account',
+  // TRUST S7d (Q15; notice sentence 7): a Page or Board she chose to send. Nick's to read before it goes up; red until the notice says it
+  support_copies: 'If you send us a Page or Board',
 };
 const FILE_COLUMNS = ['user_id', 'id', 'name', 'mime', 'size', 'sha', 'bytes', 'created_at', 'unnamed_since'];
 const FILE_WORDS = [
