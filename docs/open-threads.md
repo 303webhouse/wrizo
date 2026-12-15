@@ -5198,3 +5198,13 @@ Evidence: `docs/evidence/box-logs/arbor-turn4-82f4bed2/` (the turn log with the 
 **On the box:** nothing run (no typing set; the box stayed shut).
 **Open:** TRUST's `dash-read` (`dd2c6e7a321c99aa8130f1066ed8bfab245c80a8`) waits for the next train. The daily backup schedule is held. Railway stops reading `railway.json` on 2027-01-01: five values for Nick to type, then a train removes the file on his yes.
 **Not tried:** by Nick on the live site. Evidence: `docs/evidence/box-logs/deploy-train-l79-81d755d93/`, `docs/evidence/l79-pair/`.
+
+## (403) TRAIN L81 IS LIVE: `git 5cd89d238 (train-l81-1) · railway 0337b1b1-b4db-475f-bdb6-8fe532dd7434`, bundle `index-BeIaZoLc`, smoke PASS 6/6, served files identical to the tested build — 2026-12-15T19:51Z / Dec 15, 12:51 pm MT (chat 1)
+
+**Healthz + bundle + smoke for Fable:** healthz 200; live bundle `index-BeIaZoLc`; 474 served files against the build, 0 differ; `smoke-login.mjs` PASS 6/6 before and after. Boot log: `[migrate] done: nothing new`, then the server listens. Roll-back: L79 `81d755d93` / `850b89da-1021-47f5-86f0-a9b9ce9feab8`. Deployed on Nick's yes typed in chat 1's own window ("Yes, deploy train-l81-1 as L81.", Dec 15).
+**What is in it:** TRUST `c4c14ef02a749e3bd0f26f656c9d4bd3a432e1fe` (dashboard S5 First Steps and S6 Upkeep, with the read side), and nothing else. All of it is off: `FIRST_STEPS_ON`, `FIRST_STEP_CALL_ON`, `DASH_JOB_ON` and `TUTOR_COUNT_ON` are each `false`. A writer sees no change.
+**L80 did not go out by itself:** `train-l80-1` `f1be20e12` (S5 alone, pair clean, 49338716501) is wholly inside L81 (Fable, Dec 14, 5:41 pm).
+**The tests, on `5cd89d238`:** desktop and server `tsc` clean; `seed-guard` PASS; SOURCE GUARDS 55/55 on both legs (49386930804); browserless green (49386938932); full pair 910/910 on each leg (49389194985). No red, no mend.
+**On the box:** nothing run.
+**Open:** TRUST's S7 tips (`3e9888846`, `79bb8d23d`, `7b7172570`, `02750b95d`) are held off every train until Nick has read the notice sentences; they ride with the notice change. TUTOR-B's Studio tip is not named. The daily backup schedule is held. Railway stops reading `railway.json` on 2027-01-01: five values for Nick to type, then a train removes the file on his yes.
+**Not tried:** by Nick on the live site. Evidence: `docs/evidence/box-logs/deploy-train-l81-5cd89d238/`, `docs/evidence/l81-pair/`, `docs/evidence/l80-pair/`.
