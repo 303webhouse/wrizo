@@ -139,7 +139,7 @@ import { docOfPage, partOfRow } from '../reorg/backMenu/planPart';
 import { getBoardScale } from '../flux3/boardZoom';
 import { FluxSchema } from '../flux3/FluxSchema';
 import { BoardZoom } from './BoardZoom';
-import { NorthMark, NotPlacedBand } from '../reorg/backMenu/StudioFeedback';
+import { NorthMark, NotPlacedBand, placeFacts } from '../reorg/backMenu/StudioFeedback';
 import { FluxNodeRecord } from '../flux3/FluxNodeRecord';
 import { FluxRoomGround } from '../flux3/FluxRoomGround';   // S4b L1: the circuit ground across the room (a box behind the framed host's content)
 
@@ -1579,7 +1579,7 @@ export function BoardEditor({ id }: { id: string }) {
         where: boardName(getJournalEntry(id)?.text ?? '', ''),
         facts: <CardFacts key={popupBox.id} boardId={id} boxes={boxes} card={popupBox} apply={setBoxes} pages={() => pagesOfPlace(place)} />,
         panel: popupBox.cardKind ? <CardKindPanel key={popupBox.cardKind} boxes={boxes} card={popupBox} apply={setBoxes} pages={() => pagesOfPlace(place)} /> : undefined,
-      } : null)}
+      } : { facts: !isSystemBoard ? placeFacts(id, boxes, popupBox, setBoxes) : null })}
       initialText={popupBox.text ?? ''}
       talk={popupBox.talk}
       tagCard={popupBox.kind === 'text' && !popupBox.sourceEntryId ? { boardId: id, boxId: popupBox.id } : undefined}

@@ -11,10 +11,12 @@ import { getTutorDisclosureSeen } from '../../store/tutorDisclosure';
 import { STUDIO_GATE } from '../../store/studioGate';
 import { apiStudioFind, apiStudioMissing, studioPlain, type StudioSentPage } from '../../store/studioApi';
 import {
-  cardsToSend, disagreementLine, disagreements, fits, holdsPlaced, onThisBoard, planCards, sealRelations, sealRows, startTicks, waitingCards, withPlaceKind,
+  STUDIO_FIELD_ID, STUDIO_FIELD_NAME, STUDIO_KIND_ID, STUDIO_KIND_NAME, STUDIO_WHERE_ID, STUDIO_WHERE_NAME, cardsToSend, disagreementLine, disagreements, fits, holdsPlaced, onThisBoard, planCards, sealRelations, sealRows, startTicks, waitingCards, withPlaceKind,
   type StudioRelation, type StudioRow,
 } from '../../store/studioFind';
 import { TutorAgree } from '../../components/TutorAgree';
+import { withCardValue } from '../../store/cardKinds';
+import { linkTarget } from '../CardFields';
 
 // STUDIO · THE FIRST PAIR, the screen (TUTOR-B; Fable, Dec 14, 2:28 am; STUDIO's frames of Dec 13). FIND PLACES and WHAT'S MISSING? on one Board in a Project, in the Feedback tab under Talk It Through.
 // Behind ?studio=1, OFF by default (store/studioGate.ts), and the server's STUDIO_ON; with No AI on nothing is drawn and no call is made.
@@ -40,6 +42,8 @@ const COPY = {
   asked: 'Asked',
   nothingFound: 'No places found in those Pages.',
   noQuestions: 'No questions for those Pages.',   // when every line was dropped (WM6); no frame draws it: a placeholder for the Wrizors, like the six
+  kind: 'Kind',
+  clearWhere: 'Clear Where',
   north: 'North is up',   // the north mark's name to a screen reader
   notKept: 'Not kept. Answer on a Card or a Page of your own.',
   again: 'Ask Again',
@@ -273,6 +277,28 @@ export function StudioFeedback({ entry, onStep }: { entry: JournalEntry; onStep?
         </div>
       )}
     </div>
+  );
+}
+
+/** ON AN OPENED PLACE CARD (Fable, Dec 14, 3:39 pm, b and d): its kind, the Page its sentence came from and, while it waits, Where, which she can clear by hand. The Card's full field editor is behind ?plans=1 (reorg/CardFields.tsx); these rows are Studio's own and stand only on a Card of the kind Place. null for any other Card. */
+export function placeFacts(boardId: string, boxes: import('../../types').Box[], card: import('../../types').Box, apply: (change: (boxes: import('../../types').Box[]) => import('../../types').Box[]) => void) {
+  if (!STUDIO_GATE || card.kind !== 'text' || card.cardKind !== STUDIO_KIND_ID) return null;
+  const from = card.fields?.[STUDIO_FIELD_ID];
+  const where = card.fields?.[STUDIO_WHERE_ID];
+  return (
+    <dl className="wz-studio-facts" data-studio-facts="">
+      <div data-studio-fact=""><dt>{COPY.kind}</dt><dd><span data-studio-value="">{STUDIO_KIND_NAME}</span></dd></div>
+      {from && typeof from === 'object' && <div data-studio-fact=""><dt>{STUDIO_FIELD_NAME}</dt><dd><span data-studio-value="">{linkTarget(boxes, from, boardId).name}</span></dd></div>}
+      {typeof where === 'string' && where !== '' && (
+        <div data-studio-fact="">
+          <dt>{STUDIO_WHERE_NAME}</dt>
+          <dd>
+            <span data-studio-value="">{where}</span>
+            <button type="button" className="wz-studio-fact-clear" data-studio-where-clear="" aria-label={COPY.clearWhere} title={COPY.clearWhere} onClick={() => apply((prev) => withCardValue(prev, card.id, STUDIO_WHERE_ID, null))}>×</button>
+          </dd>
+        </div>
+      )}
+    </dl>
   );
 }
 

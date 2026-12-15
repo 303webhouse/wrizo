@@ -46,3 +46,11 @@
 
 /* frame 5's north mark: the app's own, at the top of the Board's canvas, in the middle. It takes no pointer. The Board's paper is light in all three themes' light tone, so the ink is a mid grey that reads on either. */
 .wz-studio-north{ position:absolute; top:8px; z-index:0; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:2px; pointer-events:none; color:#8a8577; font:600 11px/1 var(--font-ui, sans-serif); letter-spacing:.08em; }
+
+/* an opened Place Card: its kind, From and Where above her words, in the Card's own ink */
+.wz-studio-facts{ margin:0; padding:10px 22px 0; display:flex; flex-direction:column; gap:4px; font:12px/1.4 var(--font-ui, sans-serif); }
+.wz-studio-facts > div{ display:flex; align-items:baseline; gap:10px; }
+.wz-studio-facts dt{ flex:none; width:3.6em; font-size:10px; letter-spacing:.12em; text-transform:uppercase; opacity:.65; }
+.wz-studio-facts dd{ margin:0; display:flex; align-items:baseline; gap:6px; min-width:0; }
+.wz-studio-fact-clear{ min-width:24px; min-height:24px; padding:0; background:none; border:1px solid transparent; border-radius:2px; color:inherit; font:inherit; cursor:pointer; }
+.wz-studio-fact-clear:hover, .wz-studio-fact-clear:focus-visible{ border-color:currentColor; outline:none; }
