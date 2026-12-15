@@ -26,6 +26,8 @@ import { makeStudioRouter, STUDIO_ON } from './studio';
 import { makeContinuityRouter, CONTINUITY_ON } from './continuity';
 import { makeQuestionsRouter, QUESTIONS_ON } from './questions';
 import { makeNotesPresetRouter, NOTES_PRESET_ON } from './notesPreset';
+import { pool } from './db';
+import { signedInDayWatch } from './signedInDay';
 import { logError } from './logSafe';
 import { getServerBuild } from './build';
 
@@ -120,6 +122,8 @@ app.use('/api', firstStepsRouter());
 
 app.use(sessionMiddleware);
 
+// TRUST: the day last signed in, noted from outside the two routes; does nothing until SIGNED_IN_DAY_ON (signedInDay.ts)
+app.use('/auth', signedInDayWatch(pool));
 app.use('/auth', authRouter);
 // TRUST T5: POST /auth/forgot and /auth/reset (password reset by email), public, each with its own limit.
 app.use('/auth', resetRouter);

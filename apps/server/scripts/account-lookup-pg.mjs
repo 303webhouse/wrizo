@@ -106,8 +106,21 @@ try {
   const onDay = await dayOf();
   let threw = false; try { await day.noteSignedInDay({ query: async () => { throw new Error('database away'); } }, h.id, true); } catch { threw = true; }
   ok('K14 the day is written only when its switch is on (today, UTC), and a failure to write it never reaches the sign-in', offDay === null && onDay === today && !threw, { offDay, onDay, today, threw });
-  const auth = strip(read('auth.ts'));
-  ok('K15 both ways of signing in note the day, after the session is hers: making an account, and signing in', (auth.match(/req\.session\.userId = user\.id;\s*void noteSignedInDay\(pool, user\.id\);/g) || []).length === 2, 0);
+  const { EventEmitter } = await import('node:events');
+  const notes = async (method, p, status, on = true, userId = h.id) => {
+    let n = 0;
+    const res = Object.assign(new EventEmitter(), { statusCode: 200 });
+    const req = { method, path: p, session: {} };
+    day.signedInDayWatch({ query: async () => { n += 1; } }, on)(req, res, () => {});
+    req.session.userId = userId;
+    res.statusCode = status;
+    res.emit('finish');
+    await new Promise((r) => setTimeout(r, 5));
+    return n;
+  };
+  const seen = [await notes('POST', '/login', 200), await notes('POST', '/register', 201), await notes('POST', '/login', 401), await notes('GET', '/me', 200), await notes('POST', '/logout', 200), await notes('POST', '/login', 200, true, null), await notes('POST', '/login', 200, false)];
+  const idx = strip(read('index.ts'));
+  ok('K15 both ways in note the day and nothing else does: signing in and making an account, not a wrong password, not another route, not while off; and index.ts watches ahead of the auth routes', J(seen) === J([1, 1, 0, 0, 0, 0, 0]) && idx.indexOf("app.use('/auth', signedInDayWatch(pool));") >= 0 && idx.indexOf("app.use('/auth', signedInDayWatch(pool));") < idx.indexOf("app.use('/auth', authRouter);"), seen);
   const tables = strip(read('accountTables.ts'));
   ok('K16 it is in her download and goes with her delete: it is a column of her own row, and it is not on the list of columns held back', /table: 'users', key: 'id'/.test(tables) && !/last_signed_in_on/.test(tables), 0);
 } catch (e) {

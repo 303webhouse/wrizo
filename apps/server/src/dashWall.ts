@@ -3,6 +3,7 @@
 // A schema `dash` holds totals only: which week or month, which measure from a fixed list, and a number or nothing. Two database roles stand either side of it:
 //   dash_read  the dashboard signs in as this. It may read the totals and nothing else. It has no password until one is typed by hand.
 //   dash_fill  the app switches to this to count. It may read the named number and date columns below and add totals. It cannot sign in.
+//   dash_support  the app switches to this for the owner's account lookup. It may run one function, in a schema of its own (support_desk), and read nothing. It cannot sign in.
 // No view and no function goes in `dash` (either would run with its owner's rights and so reach past the wall). scripts/dash-wall-pg.mjs asks a real database what each role can reach.
 //
 // The wall keeps the DASHBOARD from her words. It does not keep whoever runs the database from them.
@@ -54,7 +55,7 @@ export async function buildDashWall(pool: Pool): Promise<void> {
   const client = await pool.connect();
   try {
     await client.query('begin');
-    for (const [role, login] of [['dash_read', 'login'], ['dash_fill', 'nologin'], ['dash_note', 'nologin']]) {
+    for (const [role, login] of [['dash_read', 'login'], ['dash_fill', 'nologin'], ['dash_note', 'nologin'], ['dash_support', 'nologin']]) {
       const there = await client.query('select 1 from pg_roles where rolname = $1', [role]);
       if (!there.rowCount) await client.query(`create role ${role} ${login}`);
     }
@@ -65,6 +66,8 @@ export async function buildDashWall(pool: Pool): Promise<void> {
     const version = Number((await client.query('show server_version_num')).rows[0].server_version_num);
     await client.query(`grant dash_fill to current_user${version >= 160000 ? ' with inherit false, set true' : ''}`);
     await client.query(`grant dash_note to current_user${version >= 160000 ? ' with inherit false, set true' : ''}`);
+
+    await client.query(`grant dash_support to current_user${version >= 160000 ? ' with inherit false, set true' : ''}`);
 
     // nobody makes things beside her tables, or scratch tables, unless named to (the app owns the database and keeps both)
     await client.query('revoke create on schema public from public');
@@ -121,8 +124,8 @@ export async function buildDashWall(pool: Pool): Promise<void> {
     );
 
     for (const schema of ['public', 'dash']) {
-      await client.query(`revoke all on all tables in schema ${schema} from dash_read, dash_fill, dash_note`);
-      await client.query(`revoke all on all sequences in schema ${schema} from dash_read, dash_fill, dash_note`);
+      await client.query(`revoke all on all tables in schema ${schema} from dash_read, dash_fill, dash_note, dash_support`);
+      await client.query(`revoke all on all sequences in schema ${schema} from dash_read, dash_fill, dash_note, dash_support`);
     }
     await client.query('grant usage on schema dash to dash_read, dash_fill, dash_note');
     await client.query('grant select on dash.totals to dash_read');
@@ -134,6 +137,43 @@ export async function buildDashWall(pool: Pool): Promise<void> {
     for (const [table, columns] of Object.entries(FILL_COLUMNS)) {
       await client.query(`grant select (${columns.join(', ')}) on public.${table} to dash_fill`);
     }
+    // THE ACCOUNT LOOKUP (Nick, Dec 15, 2:03 pm; accountLookup.ts). In a schema of its own, so dash still holds plain tables only. One view of the five facts, which NO role may read, and one function that dash_support alone may run: it runs with
+    // its owner's rights, writes the lookup into dash.opened FIRST, and answers only for the whole address typed. The 14 days is accountTables.ts's DELETE_GRACE_DAYS (account-lookup-pg K12 holds them equal).
+    await client.query('create schema if not exists support_desk');
+    await client.query('revoke all on schema support_desk from public');
+    await client.query(
+      `create or replace view support_desk.account_facts as
+         select lower(email) as email,
+                (created_at at time zone 'utc')::date as made_on,
+                case when alpha_consent_at is not null then 'said yes'
+                     when alpha_asked_at is not null then 'asked, off'
+                     when alpha_invited_at is not null then 'invited, not asked yet'
+                     else 'not invited' end as alpha,
+                totals_out_at is not null as left_out,
+                case when account_deleted_at is null then 'open'
+                     when account_deleted_at > now() - interval '14 days' then 'deleted'
+                     else 'waiting to be purged' end as state,
+                last_signed_in_on
+           from public.users`,
+    );
+    await client.query(
+      `create or replace function support_desk.look_up(who text, typed text)
+         returns table (made_on date, alpha text, left_out boolean, state text, last_signed_in_on date)
+         language plpgsql security definer set search_path = pg_catalog
+         as $fn$
+         begin
+           insert into dash.opened (who, screen) values (look_up.who, 'support');
+           return query
+             select f.made_on, f.alpha, f.left_out, f.state, f.last_signed_in_on
+               from support_desk.account_facts f
+              where f.email = lower(btrim(look_up.typed));
+         end
+         $fn$`,
+    );
+    await client.query('revoke all on support_desk.account_facts from public, dash_read, dash_fill, dash_note, dash_support');
+    await client.query('revoke all on function support_desk.look_up(text, text) from public, dash_read, dash_fill, dash_note');
+    await client.query('grant usage on schema support_desk to dash_support');
+    await client.query('grant execute on function support_desk.look_up(text, text) to dash_support');
     await client.query('commit');
   } catch (e) {
     await client.query('rollback').catch(() => {});
