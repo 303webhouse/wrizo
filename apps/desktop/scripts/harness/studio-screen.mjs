@@ -11,6 +11,9 @@
 //   SC9  both Pages ticked: the app asks, in its own line, with her two sentences side by side, and the Salt Marsh, ticked, waits in the Not Placed Yet band (rule d); Cards with a stated direction stand where her sentence says
 //   SC10 What's Missing?: five questions, each tagged Asked and none stored; "Not kept."; the request carries the ticked Pages and this Board's Cards and no more (SK2)
 //   SC11 a request that fails or is refused says so in a line and changes nothing
+//   SC12 the north mark (Fable, Dec 14, 3:39 pm, c): none before a placed Place Card, drawn at the top of the Board while one stands, gone again after Undo, nothing of it stored
+//   SC13 a waiting Card she MOVES stops waiting by itself (d, SP5): the marker field goes, its link stays, the band goes; Ctrl+Z puts it back where it was and waiting
+//   SC14 every question dropped (WM6): the app's own line, not an empty list
 //   SC0  every control pressed was reached by a real pointer
 // Run (from apps/desktop; dist-web built; needs a box turn on the PC):  node scripts/harness/studio-screen.mjs
 import { pathToFileURL } from 'node:url';
@@ -84,6 +87,17 @@ async function run(app, part) {
   const pageRect = () => ev("(() => { const r = document.querySelector('.board-canvas-wrap')?.getBoundingClientRect() ?? document.querySelector('.board-canvas')?.getBoundingClientRect(); return r ? [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)] : null; })()");
   const studioDom = () => ev(`(() => { const s = document.querySelector('[data-studio]'); if (!s) return null; return { view: s.getAttribute('data-studio-view'), text: s.innerText.replace(/\\s+/g, ' ').trim(), buttons: [...s.querySelectorAll('button')].map((b) => b.textContent.trim()), ticks: [...s.querySelectorAll('input[type=checkbox]')].map((i) => ({ k: i.getAttribute('data-studio-page') || i.getAttribute('data-studio-row'), on: i.checked })) }; })()`);
   const band = () => ev("(() => { const b = document.querySelector('[data-studio-band]'); return b ? { n: Number(b.getAttribute('data-count')), text: b.textContent.trim() } : null; })()");
+  const north = () => ev("(() => { const n = document.querySelector('.board-canvas [data-studio-north]'); if (!n) return null; const r = n.getBoundingClientRect(), c = document.querySelector('.board-canvas').getBoundingClientRect(); return { text: n.textContent.trim(), label: n.getAttribute('aria-label'), top: Math.round(r.top - c.top), events: getComputedStyle(n).pointerEvents }; })()");
+  const dragCard = async (name, dx, dy) => {
+    const p = await ev(`(() => { const b = [...document.querySelectorAll('.board-canvas .board-box[data-kind="text"]')].find((e) => (e.textContent || '').trim().startsWith(${J(name)})); if (!b) return null; b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + 14; const h = document.elementFromPoint(x, y); return h && b.contains(h) ? { x, y } : null; })()`);
+    if (!p) { unreached.push('drag ' + name); return false; }
+    await sleep(300);
+    await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y);
+    for (let i = 1; i <= 12; i += 1) { await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: p.x + (dx * i) / 12, y: p.y + (dy * i) / 12, button: 'left', buttons: 1, pointerType: 'mouse' }); await sleep(30); }
+    await app.mouseUp(p.x + dx, p.y + dy);
+    await sleep(3200);   // past the Board's own save
+    return true;
+  };
   const keyed = (d, prefix) => Object.fromEntries((d?.ticks ?? []).filter((t) => t.k).map((t) => [t.k, t.on]));
 
   const seed = async ({ studioOn, noAi = false, seen = '5' }) => {
@@ -146,6 +160,7 @@ async function run(app, part) {
   await seed({ studioOn: true, seen: '4' });
   await openBoard();
   const rect0 = await pageRect();
+  const north0 = await north();
   const d0 = await studioDom();
   ok('SC3a ON: the two buttons stand under the Feedback tab\'s own lines', !!d0 && d0.view === 'idle' && J(d0.buttons) === J(['Find Places', "What's Missing?"]), d0);
   await press('[data-studio-find]');
@@ -184,6 +199,7 @@ async function run(app, part) {
   ok('SC6c Orrin\'s Ford stands west of Varn, Kettle Pass north of Orrin\'s Ford, the Glass Abbey tucks inside Varn (her sentences say so)', west.x < 0.42 && Math.abs(west.y - 0.4) < 0.02 && north.y < west.y && Math.abs(north.x - west.x) < 0.02 && inside.x >= 0.42 && inside.x < 0.62 && inside.y > 0.4 && inside.y < 0.52, { west, north, inside });
   const added = await ev("document.querySelector('[data-studio-added]')?.textContent.replace(/\\s+/g, ' ').trim() ?? null");
   ok('SC6d the panel says "3 Cards added · Undo"', /^3 Cards added · Undo$/.test(added ?? ''), added);
+  const north1 = await north();
   // SC7 Undo
   await press('[data-studio-undo]');
   await sleep(1500);
@@ -191,6 +207,8 @@ async function run(app, part) {
   const live = await storedCards();
   const gone = await storedCards(false);
   ok('SC7a Undo takes exactly those three Cards off the Board (drawn and stored as deleted); her two Cards stay', J(afterUndo) === J(before) && live.length === 2 && gone.length === 3 && gone.every((c) => c.kind === 'studio-place'), { afterUndo, live, gone });
+  const north2 = await north();
+  ok('SC12 the north mark: none on a Board with no Place Card, "N" at the top of the Board while placed Cards stand (it takes no pointer and is not stored), none again after Undo', north0 === null && !!north1 && /^N/.test(north1.text) && north1.label === 'North is up' && north1.top >= 0 && north1.top < 60 && north1.events === 'none' && north2 === null && !/studio-north|North is up/.test(J(await stored())), { north0, north1, north2 });
   await press('[data-studio-find]'); await press('[data-studio-go]'); await sleep(1000);
   const d4 = await studioDom();
   const k4 = keyed(d4);
@@ -228,6 +246,20 @@ async function run(app, part) {
   ok('SC9c turning No AI on takes the buttons away at once; the Cards stay and so does the band', afterNoAi.dom === null && afterNoAi.band?.n === 1 && afterNoAi.board.some((t) => /^Salt Marsh/.test(t)), afterNoAi);
   await ev("window.wrizoPrefs.set('noAi', { on: false }); null"); await sleep(800);
 
+  // ---- SC13 she moves the Card that waits ----
+  await sleep(3200);
+  const w0 = (await storedCards()).find((c) => c.name === 'Salt Marsh');
+  const moved = await dragCard('Salt Marsh', 140, -90);
+  const w1 = (await storedCards()).find((c) => c.name === 'Salt Marsh');
+  const bandAfterMove = await band();
+  ok('SC13a she moves the waiting Salt Marsh: it stays where she put it, the "Not placed yet" marker is gone by itself, its link to the Page stays, and the band goes with its last Card (SP5)', moved && w0?.fields?.['studio-where'] === 'Not placed yet' && (w1.x !== w0.x || w1.y !== w0.y) && !('studio-where' in (w1.fields || {})) && w1.fields?.['studio-from']?.e === w0.fields?.['studio-from']?.e && !!w1.fields?.['studio-from'] && bandAfterMove === null, { moved, w0, w1, bandAfterMove });
+  await ev('document.activeElement && document.activeElement.blur(); null');
+  await app.keyCombo('z');
+  await sleep(3200);
+  const w2 = (await storedCards()).find((c) => c.name === 'Salt Marsh');
+  const bandAfterUndo = await band();
+  ok('SC13b Ctrl+Z puts it back where it was, waiting, and the band is back', w2?.x === w0.x && w2?.y === w0.y && w2?.fields?.['studio-where'] === 'Not placed yet' && bandAfterUndo?.n === 1, { w0, w2, bandAfterUndo });
+
   // ---- SC10 What's Missing? ----
   const callsBefore = (await studio()).length;
   await press('[data-studio-missing]');
@@ -240,6 +272,12 @@ async function run(app, part) {
   ok('SC10a What\'s Missing? shows five questions tagged Asked, with "Not kept."; none is stored anywhere', q.length === 5 && q.every((t, i) => t.includes(QUESTIONS[i]) && /^Asked/i.test(t)) && /Not kept\. Answer on a Card or a Page of your own\./.test(mdom.text) && stored2.length === 0, { q, stored2 });
   const last = m[m.length - 1];
   ok('SC10b the request is to What\'s Missing? with the keys "cards" and "pages" only: the ticked Pages and this Board\'s Cards, by name, and nothing else (SK2)', m.length === callsBefore + 1 && last.url === 'studio-missing' && J(last.keys) === J(['cards', 'pages']) && J(last.pages) === J(['st-wb']) && last.cards.includes('Varn') && last.cards.includes('Who taxes the harbour?'), last);
+
+  // ---- SC14 every question dropped ----
+  await ev("window.__questions = []; null");
+  await press('[data-studio-again]'); await press('[data-studio-go]'); await sleep(1100);
+  const empty = await studioDom();
+  ok('SC14 every question dropped: the app says so in its own line, with Ask Again still there, and no count of nothing (WM6)', empty?.view === 'missing' && /No questions for those Pages\./.test(empty.text) && !/0 questions/.test(empty.text) && empty.buttons.includes('Ask Again'), empty);
 
   // ---- SC11 a failure ----
   await ev("window.__mode = 'fail'; null");

@@ -221,6 +221,24 @@ const deepFreeze = (o) => { if (o && typeof o === 'object' && !Object.isFrozen(o
   ok(calls === 2 && !/\/api\/tutor\/(chat|sprint-prompt)/.test(mine) && !/studioApi/.test(api), 'CU10f the two calls are the Studio addresses only, kept apart from api.ts (the Tutor\'s own two addresses stay two there)', String(calls));
 }
 
+// ---- CU11: a waiting Card she moves stops waiting (Fable, Dec 14, 3:39 pm, d), and the north mark's condition (c) ----
+{
+  const wait = { id: 'w1', kind: 'text', text: 'Low Hallow\nNobody goes to Low Hallow anymore.', x: 0.05, y: 0.8, w: 0.2, h: 0.1, z: 3, cardKind: 'studio-place', fields: { 'studio-from': { e: 'p-wb' }, 'studio-where': 'Not placed yet' } };
+  const other = { ...wait, id: 'w2', x: 0.3 };
+  const hers = { id: 'h1', kind: 'text', text: 'Mine', x: 0.5, y: 0.5, w: 0.2, h: 0.1, z: 4, fields: { 'studio-where': 'Not placed yet' } };
+  const before = [wait, other, hers];
+  const moved = [{ ...wait, x: 0.4, y: 0.3 }, other, { ...hers, x: 0.6 }];
+  const has = typeof F.stopWaiting === 'function';
+  const out = has ? F.stopWaiting(moved, before, ['w1', 'h1'], NOW) : [];
+  ok(has && JSON.stringify(out[0].fields) === JSON.stringify({ 'studio-from': { e: 'p-wb' } }) && out[0].x === 0.4 && out[0].y === 0.3 && out[0].updatedAt === NOW, 'CU11a a waiting Card that moved loses the marker and nothing else: its link and where she put it stay (SP5)', JSON.stringify(out[0]));
+  ok(has && out[1] === other && out[2] === moved[2], 'CU11b a waiting Card she did not move, and a moved Card that is not of the kind Place, are the same objects', JSON.stringify(out.slice(1)));
+  ok(has && F.stopWaiting(before, before, ['w1'], NOW) === before && F.stopWaiting(moved, before, [], NOW) === moved, 'CU11c a press that moved nothing, or moved other Cards, hands the same list back (no save is owed)', '');
+  ok(has && !('fields' in F.stopWaiting([{ ...wait, x: 0.4, fields: { 'studio-where': 'Not placed yet' } }], [wait], ['w1'], NOW)[0]), 'CU11d a Card left with no fields carries no empty record', '');
+  const nth = typeof F.holdsPlaced === 'function';
+  const placed = { ...wait, fields: { 'studio-from': { e: 'p-wb' } } };
+  ok(nth && F.holdsPlaced([placed, hers]) && !F.holdsPlaced([wait, hers]) && !F.holdsPlaced([hers]) && !F.holdsPlaced([{ ...placed, deletedAt: NOW }]) && !F.holdsPlaced([]), 'CU11e the north mark stands only while the Board holds a live Place Card that is placed: not for a waiting one, a Card of hers or one in the Trash', '');
+}
+
 // ---- mutants ----
 const mutantRed = (name, from, to, probe) => {
   if (!findSrc.includes(from)) { ok(false, name, `mutation point not found: ${from.slice(0, 60)}`); return; }
