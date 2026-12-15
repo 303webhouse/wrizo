@@ -139,7 +139,7 @@ import { docOfPage, partOfRow } from '../reorg/backMenu/planPart';
 import { getBoardScale } from '../flux3/boardZoom';
 import { FluxSchema } from '../flux3/FluxSchema';
 import { BoardZoom } from './BoardZoom';
-import { NotPlacedBand } from '../reorg/backMenu/StudioFeedback';
+import { NorthMark, NotPlacedBand } from '../reorg/backMenu/StudioFeedback';
 import { FluxNodeRecord } from '../flux3/FluxNodeRecord';
 import { FluxRoomGround } from '../flux3/FluxRoomGround';   // S4b L1: the circuit ground across the room (a box behind the framed host's content)
 
@@ -1534,6 +1534,7 @@ export function BoardEditor({ id }: { id: string }) {
         })}
         {/* STUDIO (behind ?studio=1): NOT PLACED YET, a band under the Cards that wait; nothing at all without the switch or without such Cards */}
         {!isSystemBoard && <NotPlacedBand boxes={liveBoxes(boxes)} pageWidthPx={pageWidthPx} />}
+        {!isSystemBoard && <NorthMark boxes={liveBoxes(boxes)} pageWidthPx={pageWidthPx} />}
         {/* VISUAL 1a.3 - the drawing over the Board: nothing at all until this Board has ink or the INK tab is out. In ink it takes the pointer, and nothing reaches the cards or the canvas under it */}
         {!isSystemBoard && (boardStrokes.length > 0 || inkNow === 'ink') && (
           <div ref={boardInkRef} className="wz-board-ink-sheet" data-ink={inkNow === 'ink' ? 'true' : 'false'} data-ink-paint="layout"

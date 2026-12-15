@@ -43,3 +43,6 @@
 .wz-studio-buttons .wz-studio-btn{ flex:1 1 0; text-align:left; padding:8px 12px; }
 .wz-tutor-body.wz-studio-step > :not(.wz-studio){ display:none; }
 .wz-tutor-body.wz-studio-step > .wz-studio{ border-top:0; padding-top:0; }
+
+/* frame 5's north mark: the app's own, at the top of the Board's canvas, in the middle. It takes no pointer. The Board's paper is light in all three themes' light tone, so the ink is a mid grey that reads on either. */
+.wz-studio-north{ position:absolute; top:8px; z-index:0; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:2px; pointer-events:none; color:#8a8577; font:600 11px/1 var(--font-ui, sans-serif); letter-spacing:.08em; }

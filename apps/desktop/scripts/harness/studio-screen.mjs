@@ -260,6 +260,7 @@ async function run(app, part) {
   const bandAfterUndo = await band();
   ok('SC13b Ctrl+Z puts it back where it was, waiting, and the band is back', w2?.x === w0.x && w2?.y === w0.y && w2?.fields?.['studio-where'] === 'Not placed yet' && bandAfterUndo?.n === 1, { w0, w2, bandAfterUndo });
 
+  if (!(await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await press('.wz-tutor-grip'); await sleep(900); }   // a drag on the Board shuts the menu; she opens it again
   // ---- SC10 What's Missing? ----
   const callsBefore = (await studio()).length;
   await press('[data-studio-missing]');

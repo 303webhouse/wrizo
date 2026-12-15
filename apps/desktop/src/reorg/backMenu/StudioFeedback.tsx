@@ -11,7 +11,7 @@ import { getTutorDisclosureSeen } from '../../store/tutorDisclosure';
 import { STUDIO_GATE } from '../../store/studioGate';
 import { apiStudioFind, apiStudioMissing, studioPlain, type StudioSentPage } from '../../store/studioApi';
 import {
-  cardsToSend, disagreementLine, disagreements, fits, onThisBoard, planCards, sealRelations, sealRows, startTicks, waitingCards, withPlaceKind,
+  cardsToSend, disagreementLine, disagreements, fits, holdsPlaced, onThisBoard, planCards, sealRelations, sealRows, startTicks, waitingCards, withPlaceKind,
   type StudioRelation, type StudioRow,
 } from '../../store/studioFind';
 import { TutorAgree } from '../../components/TutorAgree';
@@ -39,6 +39,8 @@ const COPY = {
   perCard: 'Each Card gets your name and your sentence.',
   asked: 'Asked',
   nothingFound: 'No places found in those Pages.',
+  noQuestions: 'No questions for those Pages.',   // when every line was dropped (WM6); no frame draws it: a placeholder for the Wrizors, like the six
+  north: 'North is up',   // the north mark's name to a screen reader
   notKept: 'Not kept. Answer on a Card or a Page of your own.',
   again: 'Ask Again',
   undo: 'Undo',
@@ -257,18 +259,30 @@ export function StudioFeedback({ entry, onStep }: { entry: JournalEntry; onStep?
       {view.s === 'missing' && (
         <div className="wz-studio-step" data-studio-step="missing">
           <button type="button" className="wz-studio-over wz-studio-back" onClick={() => setView({ s: 'idle' })}>{COPY.missing}</button>
-          <div className="wz-studio-line"><strong>{view.questions.length} {view.questions.length === 1 ? 'question' : 'questions'}.</strong> Read: this Board's {view.cards} {view.cards === 1 ? 'Card' : 'Cards'} · {view.read.join(' · ')}</div>
+          <div className="wz-studio-line">{view.questions.length > 0 && <strong>{view.questions.length} {view.questions.length === 1 ? 'question' : 'questions'}. </strong>}Read: this Board's {view.cards} {view.cards === 1 ? 'Card' : 'Cards'} · {view.read.join(' · ')}</div>
+          {view.questions.length === 0 && <div className="wz-studio-line" data-studio-empty="" role="status">{COPY.noQuestions}</div>}
           <ul className="wz-studio-questions">
             {view.questions.map((q) => (
               <li key={q} className="wz-studio-q" data-studio-question=""><span className="wz-studio-tag">{COPY.asked}</span><span className="wz-studio-q-text">{q}</span></li>
             ))}
           </ul>
           <div className="wz-studio-foot">
-            <span className="wz-studio-line">{COPY.notKept}</span>
+            <span className="wz-studio-line">{view.questions.length > 0 ? COPY.notKept : ''}</span>
             <button type="button" className="wz-studio-btn" data-studio-again="" onClick={() => openPick('missing')}>{COPY.again}</button>
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+/** THE NORTH MARK (STUDIO's frame 5): "N" with a small arrow at the top of the Board, the app's own, only while the Board holds a placed Place Card. Drawn from the Cards; nothing is saved, and it takes no pointer. */
+export function NorthMark({ boxes, pageWidthPx }: { boxes: ReadonlyArray<import('../../types').Box>; pageWidthPx: number }) {
+  if (!STUDIO_GATE || pageWidthPx <= 0 || !holdsPlaced(boxes)) return null;
+  return (
+    <div className="wz-studio-north" data-studio-north="" role="img" aria-label={COPY.north} style={{ left: pageWidthPx / 2 }}>
+      <span aria-hidden="true">N</span>
+      <svg aria-hidden="true" width="9" height="8" viewBox="0 0 9 8"><path d="M4.5 0 9 8H0Z" fill="currentColor" /></svg>
     </div>
   );
 }

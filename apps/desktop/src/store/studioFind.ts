@@ -204,6 +204,23 @@ export function undoCards(boxes: readonly Box[], ids: ReadonlySet<string>, now: 
   return boxes.map((b) => (ids.has(b.id) && !b.deletedAt ? { ...b, deletedAt: now, updatedAt: now } : b));
 }
 
+/** A waiting Card she has MOVED stops waiting (Fable, Dec 14, 3:39 pm, d; SP5): of `ids`, the Place Cards that stand somewhere else in `boxes` than they did in `before` lose the marker field and nothing else. The same list back when none did. */
+export function stopWaiting(boxes: Box[], before: readonly Box[], ids: readonly string[], now: string): Box[] {
+  let out: Box[] | null = null;
+  boxes.forEach((b, i) => {
+    if (!ids.includes(b.id) || b.cardKind !== STUDIO_KIND_ID || b.fields?.[STUDIO_WHERE_ID] !== STUDIO_WAITING) return;
+    const was = before.find((x) => x.id === b.id);
+    if (!was || (was.x === b.x && was.y === b.y)) return;
+    const { [STUDIO_WHERE_ID]: _marker, ...rest } = b.fields;
+    const next: Box = { ...b, fields: rest, updatedAt: now };
+    if (Object.keys(rest).length === 0) delete next.fields;
+    (out ??= boxes.slice())[i] = next;
+  });
+  return out ?? boxes;
+}
+/** does this Board hold a PLACED Place Card (a live one that is not waiting): the north mark stands only then */
+export const holdsPlaced = (boxes: readonly Box[]): boolean => liveText(boxes).some((b) => b.cardKind === STUDIO_KIND_ID && b.fields?.[STUDIO_WHERE_ID] !== STUDIO_WAITING);
+
 // ---- the Pages she reads ----
 /** the Pages that start ticked on a NEW visit: only the Page this Board sits under, when there is exactly one; none, or more than one, and nothing starts ticked (Find waits for a tick). Her ticks are never saved. */
 export function startTicks(sitsUnder: readonly string[]): string[] {
