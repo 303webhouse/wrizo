@@ -9,7 +9,7 @@ import { asyncHandler } from './asyncHandler';
 //   GET /api/staff-actions                   her own rows only, newest first: { items: [{ day, what, why }] } (a UTC day, never a time, never an id or an account); never cached
 // The hand-run scripts (set-password, restore-account, invite-alpha) write their own row through scripts/staff-note.mjs after they act. OFF: the router has no route until the turn-on (STAFF_LIST_ON).
 // Her download carries the list and her delete removes it (accountTables.ts).
-export const STAFF_LIST_ON = false;
+export const STAFF_LIST_ON = true;
 
 export const STAFF_WHAT = ['account_restored', 'password_set', 'alpha_invited'] as const;
 export const STAFF_WHY_MAX = 200;

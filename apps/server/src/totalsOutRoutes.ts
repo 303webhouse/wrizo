@@ -9,7 +9,7 @@ import { rateLimit } from './rateLimit';
 //   POST /api/totals-out { out }  { out: boolean }        turns it on or off; the first "on" time is kept; 400 unless `out` is a boolean
 // The switch is one nullable column, users.totals_out_at. The counts that start from an account (dashCounts.ts) leave an account that is set when a week is counted; a week already stored is never recounted.
 // OFF: the router has no route at all until the turn-on (TOTALS_OUT_ON), as the nightly totals job and the other counts are not on. The write shares a limit of 20 a minute for each account.
-export const TOTALS_OUT_ON = false;
+export const TOTALS_OUT_ON = true;
 
 export interface TotalsOutOptions { on?: boolean; perMinute?: number }
 
