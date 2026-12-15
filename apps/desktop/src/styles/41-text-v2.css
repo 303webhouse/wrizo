@@ -39,7 +39,7 @@
 .wz-sliver-body[data-v2='wide'] > *{ grid-column:1 / -1; min-width:0; }
 .wz-sliver-body[data-v2='wide']:has(> [data-v2-format]) > .wz-sliver-type{ grid-column:1; }
 .wz-sliver-body[data-v2='wide']:has(> .wz-sliver-type) > [data-v2-format]{ grid-column:2; }
-.wz-sliver-body[data-v2='wide'] .reorg-v2-lit{ flex-wrap:wrap; }
+.wz-sliver-body[data-v2='wide'] .reorg-v2-lit, .wz-sliver-body[data-v2='wide'] .reorg-v2-line{ flex-wrap:wrap; }
 .wz-sliver-body[data-v2='wide'] .reorg-v2-style{ flex:1 1 100%; }
 .wz-sliver-body[data-v2='wide'] .wz-type[data-scoped] .wz-type-size{ justify-content:flex-start; }
 

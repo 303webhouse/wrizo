@@ -11,7 +11,7 @@
 // THE SECOND PASS (POLISH, Dec 15; Nick's review of Dec 15 and Fable's order of 1:45 pm), still behind the switch:
 //   TV9   Selection and Whole document are two small icons inside the Font box, no words drawn; each names itself on hover and to a screen reader; the two large buttons are not drawn
 //   TV10  the two icons are the same choice as the two buttons were: with words highlighted a press on either makes it the scope
-//   TV11  Font and Format stand one under the other in the narrow menu and side by side once the menu is wide, with strike, super, sub and the quote out of More; narrow again, they stack again
+//   TV11  Font and Format stand one under the other in the narrow menu and side by side once the menu is as wide as it is at 1920 (361 px), with strike, super, sub and the quote out of More; narrow again, they stack again
 //   TV12  Tags is its own section, closed when the menu opens; a tag added there is stored on the page; reopened, the section is closed again (nothing new is saved); the Actions buttons are not drawn
 //   TV13  Header and Footer, Forward Lock, Copy and Trash are small icons in the foot after Find, Trash last; Header and Footer stores what today's button stores; Forward Lock turns the app's one setting off and on; Trash asks first
 //   TV14  with &texticons=page the same four stand beside the page count and not in the foot, and the page's rects are the same as with them in the foot
@@ -182,7 +182,7 @@ await withHarness(async (app) => {
     return { mode: body.getAttribute('data-v2'), inner: body.clientWidth, stacked: rf.top >= ra.bottom - 1, beside: rf.left >= ra.right - 1 && Math.abs(rf.top - ra.top) <= 4, rowInFold: !!(row && row.closest('[data-text-fold-body]')), over: [...body.querySelectorAll('.wz-sliver-type button, [data-v2-format] button')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 1 && r.right > body.getBoundingClientRect().right + 1; }).length }; })()`;
   await openAt(app, 'tv-misc', true);
   const c0 = await app.evalJs(COLS);
-  await app.evalJs("(() => { const st = document.createElement('style'); st.id = 'tv-wide'; st.textContent = '.wz-sliver .wz-sliver-panel{ width:520px !important; left:0 !important; right:auto !important; max-width:none !important; }'; document.head.appendChild(st); return null; })()"); await sleep(700);
+  await app.evalJs("(() => { const st = document.createElement('style'); st.id = 'tv-wide'; st.textContent = '.wz-sliver .wz-sliver-panel{ width:361px !important; left:0 !important; right:auto !important; max-width:none !important; }'; document.head.appendChild(st); return null; })()"); await sleep(700);
   const c1 = await app.evalJs(COLS);
   await app.evalJs("document.getElementById('tv-wide')?.remove(); null"); await sleep(700);
   const c2 = await app.evalJs(COLS);
