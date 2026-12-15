@@ -265,14 +265,14 @@
     return m ? MONTHS[+m[1] - 1] + ' ' + (+m[2]) + ' · ' + m[3] + ' UTC' : esc(at);
   }
   var OPENED_NAMES = { sign_in: 'Sign-in', this_week: 'This Week', coming_back: 'Coming Back', writing: 'Writing', doors: 'Doors', first_steps: 'First Steps', upkeep: 'Upkeep', support: 'Support and Access' };
-  var STATE_NAMES = { open: 'Open', deleted: 'Deleted', waiting: 'Waiting to be deleted' };
+  var STATE_NAMES = { open: 'Open', deleted: 'Deleted', 'waiting to be purged': 'Waiting to be deleted' };
   SCREEN.s7 = function (d) {
     var a = d.answer, facts;
-    if (!a) facts = '<p class="cap">' + esc(d.find.none) + '</p>';
+    if (a.kind !== 'found') facts = '<p class="cap">' + esc(d.find.none) + '</p>';
     else facts = '<dl>' + [
       ['Account', esc(STATE_NAMES[a.state] || a.state)],
-      ['Made', dayShown(a.made)],
-      ['Last signed in', a.lastSignedIn ? dayShown(a.lastSignedIn) : 'No sign-in day kept yet'],
+      ['Made', dayShown(a.madeOn)],
+      ['Last signed in', a.lastSignedInOn ? dayShown(a.lastSignedInOn) : 'No sign-in day kept yet'],
       ['Alpha', esc(a.alpha)],
       ['Totals', a.leftOut ? 'Left out of the totals' : 'Counted in the totals']
     ].map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('') + '</dl>';
