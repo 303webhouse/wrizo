@@ -1,15 +1,18 @@
-// rail-menu-frames.mjs - the opened rail menu, today and in three quieter designs (VISUAL-B; Nick, Dec 13, 2:58 am: "I'm also not in love with the thick-bordered square box that outlines the opened rail menu options that
-// looks like it's sort of floating in space"; Fable, 2:59 am, 3b: one frame of today in Arbor, then three designs behind a switch, framed in Arbor, Machina and Flux).
+// rail-menu-frames.mjs - the rail, its menus and the top bar, as photographed for Fable's order of Dec 15, 1:45 pm (VISUAL-B; Nick, Dec 15, 1:40 pm). Until that day this file photographed the three trial designs behind ?railmenu=a|b|c.
 // Run on Actions (frames.yml, screens_file), one screen per picture, 1366 wide:
 //   gh workflow run frames.yml --ref ci/actions-harness -f ref=<branch-or-sha> -f themes=plateau,machina,flux -f widths=1366 -f tones=light,dark \
-//     -f screens=rail-menu-today-pages,rail-menu-a-pages,rail-menu-b-pages,rail-menu-c-pages,... -f screens_file=apps/desktop/scripts/frames/rail-menu-frames.mjs
-// The switch is the URL's ?railmenu=a|b|c (read once at load by reorg/ReorgRail.tsx, which sets data-rail-menu on the page); with nothing there the rail menu is today's.
+//     -f screens=rail-rest,rail-pages,rail-boards,rail-settings,rail-pressed,rail-more -f screens_file=apps/desktop/scripts/frames/rail-menu-frames.mjs
+//   rail-rest      nothing open: the bottom group and the top bar
+//   rail-pages, rail-boards, rail-settings   that rail menu open
+//   rail-pressed   Boards held down under the pointer, before its menu opens. Arbor is the real build; in Machina and Flux the pushed-in look is NOT built: it is drawn here, for this picture only, by PROPOSED below
+//   rail-more      the three dots at the rail's foot, open
 // The frames job pins the reorg OFF unless the URL asks, so each screen asks for it (?reorg=1). A seed goes through the app's own seams (window.wrizo*), never raw storage.
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const waitSoft = async (app, expr, opts) => { try { await app.waitFor(expr, opts); return true; } catch { return false; } };
-const DOORS = { pages: 'reorg-docs', boards: 'plan', projects: 'reorg-projects', settings: 'settings' };
+const DOORS = { pages: 'reorg-docs', boards: 'plan', settings: 'settings' };
+const PROPOSED = "[data-reorg-rail] .wz-strip-item:is(:active, [aria-pressed='true']){ box-shadow:inset 2.5px 2.5px 0 rgba(0,0,0,.55), inset -2px -2px 0 color-mix(in srgb, var(--accent-rest) 60%, transparent) !important; }";
 
-async function seed(app) {
+async function open(app) {
   await app.evalJs(`(() => {
     const W = window;
     const d = W.wrizoCreateDrawer('Grants');
@@ -22,30 +25,41 @@ async function seed(app) {
     W.wrizoFlushNow();
     return true;
   })()`);
-}
-
-async function menu(app, ctx, variant, doorName) {
-  await seed(app);
-  const q = variant === 'today' ? '?reorg=1' : `?reorg=1&railmenu=${variant}`;
-  await app.evalJs(`history.replaceState(null, '', '/${q}#/page/rm-a'); null`);
+  await app.evalJs("history.replaceState(null, '', '/?reorg=1#/page/rm-a'); null");
   await app.reload();
   await waitSoft(app, "!!document.querySelector('[data-reorg-rail]')", { label: 'the rail', timeout: 20000 });
   await waitSoft(app, "!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 });
-  await sleep(900);
-  const want = variant === 'today' ? null : variant;
-  const got = await app.evalJs("document.documentElement.getAttribute('data-rail-menu')");
-  if ((got || null) !== want) throw new Error(`data-rail-menu is ${got}, wanted ${want}`);
-  const id = DOORS[doorName];
-  const pt = await app.evalJs(`(() => { const b = document.querySelector('[data-reorg-rail] [data-category="${id}"]'); if (!b) return null; const r = b.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()`);
-  if (!pt) throw new Error('no rail door ' + id);
-  await app.mouseDown(pt.x, pt.y); await sleep(60); await app.mouseUp(pt.x, pt.y);
-  await waitSoft(app, "!!document.querySelector('.wz-cascade-panel[data-visible=\"true\"]')", { label: 'the menu open', timeout: 8000 });
-  await sleep(1200);
-  // park the pointer in the room, away from the menu and the rail, so no hover is drawn
-  await app.mouseMove(900, 640); await sleep(400);
-  console.log('rail-menu', variant, doorName, ctx.theme, ctx.tone, JSON.stringify(await app.evalJs(`(() => { const p = document.querySelector('.wz-cascade-panel'); const r = p && p.getBoundingClientRect(); const rail = document.querySelector('[data-reorg-rail]').getBoundingClientRect(); return p ? { panel: [r.left, r.top, r.width, r.height].map(Math.round), rail: [rail.left, rail.top, rail.width, rail.height].map(Math.round), cat: p.getAttribute('data-category') } : null; })()`)));
+  await sleep(1500);
 }
+const at = async (app, sel) => {
+  const pt = await app.evalJs(`(() => { const b = document.querySelector(${JSON.stringify(sel)}); if (!b) return null; const r = b.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()`);
+  if (!pt) throw new Error('not on the screen: ' + sel);
+  return pt;
+};
+const press = async (app, sel) => { const pt = await at(app, sel); await app.mouseDown(pt.x, pt.y); await sleep(60); await app.mouseUp(pt.x, pt.y); };
+const door = (id) => `[data-reorg-rail] [data-category="${id}"]`;
+const park = async (app) => { await app.mouseMove(900, 640); await sleep(400); };
 
-const screens = {};
-for (const variant of ['today', 'a', 'b', 'c']) for (const door of Object.keys(DOORS)) screens[`rail-menu-${variant}-${door}`] = (app, ctx) => menu(app, ctx, variant, door);
+const screens = {
+  'rail-rest': async (app) => { await open(app); await park(app); },
+  'rail-pressed': async (app, ctx) => {
+    await open(app);
+    if (ctx.theme !== 'plateau') await app.evalJs(`(() => { const s = document.createElement('style'); s.textContent = ${JSON.stringify(PROPOSED)}; document.head.appendChild(s); return true; })()`);
+    const pt = await at(app, door('plan'));
+    await app.mouseMove(pt.x, pt.y); await sleep(250);
+    await app.mouseDown(pt.x, pt.y); await sleep(700);
+  },
+  'rail-more': async (app) => {
+    await open(app);
+    await press(app, '.gh-corner-glyph');
+    await waitSoft(app, "!!document.querySelector('.gh-corner-menu')", { label: 'the dots menu', timeout: 8000 });
+    await sleep(600); await park(app);
+  },
+};
+for (const [name, id] of Object.entries(DOORS)) screens[`rail-${name}`] = async (app) => {
+  await open(app);
+  await press(app, door(id));
+  await waitSoft(app, "!!document.querySelector('.wz-cascade-panel[data-visible=\"true\"]')", { label: 'the menu open', timeout: 8000 });
+  await sleep(1200); await park(app);
+};
 export default screens;
