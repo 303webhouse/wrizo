@@ -12,7 +12,8 @@ const waitSoft = async (app, expr, opts) => { try { await app.waitFor(expr, opts
 const DOORS = { pages: 'reorg-docs', boards: 'plan', settings: 'settings' };
 const PROPOSED = "[data-reorg-rail] .wz-strip-item:is(:active, [aria-pressed='true']){ box-shadow:inset 2.5px 2.5px 0 rgba(0,0,0,.55), inset -2px -2px 0 color-mix(in srgb, var(--accent-rest) 60%, transparent) !important; }";
 
-async function open(app) {
+async function open(app, ctx) {
+  const room = ctx.theme === 'plateau' ? `&arbor2room=${ctx.tone === 'dark' ? 'night' : 'day'}` : '';   // Arbor's dark is its night room
   await app.evalJs(`(() => {
     const W = window;
     const d = W.wrizoCreateDrawer('Grants');
@@ -25,7 +26,7 @@ async function open(app) {
     W.wrizoFlushNow();
     return true;
   })()`);
-  await app.evalJs("history.replaceState(null, '', '/?reorg=1#/page/rm-a'); null");
+  await app.evalJs(`history.replaceState(null, '', '/?reorg=1${room}#/page/rm-a'); null`);
   await app.reload();
   await waitSoft(app, "!!document.querySelector('[data-reorg-rail]')", { label: 'the rail', timeout: 20000 });
   await waitSoft(app, "!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 });
@@ -41,23 +42,23 @@ const door = (id) => `[data-reorg-rail] [data-category="${id}"]`;
 const park = async (app) => { await app.mouseMove(900, 640); await sleep(400); };
 
 const screens = {
-  'rail-rest': async (app) => { await open(app); await park(app); },
+  'rail-rest': async (app, ctx) => { await open(app, ctx); await park(app); },
   'rail-pressed': async (app, ctx) => {
-    await open(app);
+    await open(app, ctx);
     if (ctx.theme !== 'plateau') await app.evalJs(`(() => { const s = document.createElement('style'); s.textContent = ${JSON.stringify(PROPOSED)}; document.head.appendChild(s); return true; })()`);
     const pt = await at(app, door('plan'));
     await app.mouseMove(pt.x, pt.y); await sleep(250);
     await app.mouseDown(pt.x, pt.y); await sleep(700);
   },
-  'rail-more': async (app) => {
-    await open(app);
+  'rail-more': async (app, ctx) => {
+    await open(app, ctx);
     await press(app, '.gh-corner-glyph');
     await waitSoft(app, "!!document.querySelector('.gh-corner-menu')", { label: 'the dots menu', timeout: 8000 });
     await sleep(600); await park(app);
   },
 };
-for (const [name, id] of Object.entries(DOORS)) screens[`rail-${name}`] = async (app) => {
-  await open(app);
+for (const [name, id] of Object.entries(DOORS)) screens[`rail-${name}`] = async (app, ctx) => {
+  await open(app, ctx);
   await press(app, door(id));
   await waitSoft(app, "!!document.querySelector('.wz-cascade-panel[data-visible=\"true\"]')", { label: 'the menu open', timeout: 8000 });
   await sleep(1200); await park(app);
