@@ -249,6 +249,12 @@ const namesOf = (b) => (b?.places ?? []).map((p) => p.name);
   ok(poss.questions.length === 2, 'SW6g her own possessive ("Orrin\'s Ford") and her own words are hers, and are not dropped', JSON.stringify(poss.questions));
   const bullets = await ask('1. Who rules Varn?\n- Why does nobody go to Low Hallow anymore?');
   ok(bullets.questions.length === 2 && bullets.questions.every((q) => /^[A-Z]/.test(q)), 'SW6h a numbered or bulleted line is read without its marker', JSON.stringify(bullets.questions));
+  // M13's last refused shapes (Fable, Dec 14, 1:35 pm): a question that offers its answer in her own words does it with should, could, might or would. On the 159 saved replies it drops 2 of the 564 lines that showed.
+  const modal = [];
+  for (const w of ['should', 'could', 'might', 'would', 'Should', "shouldn't", 'wouldn’t']) modal.push([w, (await ask(`What ${w} Varn hold?\nWho rules Varn?`)).questions]);
+  ok(modal.every(([, q]) => JSON.stringify(q) === JSON.stringify(['Who rules Varn?'])), 'SW6i M13 a question holding should, could, might or would (any case, with n’t) never shows', JSON.stringify(modal));
+  const near = await ask('Who keeps the tide tables in every kitchen?');
+  ok(near.questions.length === 1, 'SW6j a question with none of the four words is not touched by that rule', JSON.stringify(near.questions));
 }
 
 // ---- SW7 ----

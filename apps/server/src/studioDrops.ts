@@ -156,13 +156,15 @@ export function verifyFind(pages: StudioPage[], read: FindRead): FindVerified {
 const stripBullet = (l: string): string => l.replace(/^(?:[-*•]\s+|\d+[.)]\s+)/, '').trim();
 export const questionLines = (reply: string): string[] => String(reply ?? '').replace(/\r\n/g, '\n').split('\n').map((l) => l.trim()).filter(Boolean);
 const ASK_OPENERS = /^(what if|could it be|maybe|perhaps|how about|have you considered|is it)\b/i;
-/** M13: one sentence that ends in "?", no statement before it, none of the opening phrases */
+/** a question can offer its answer in her own words ("What rival port should Varn have?"): the offer is in one of these four. On the 159 replies of the Dec 14 measure they drop 2 of the 564 lines that showed, both of them offers (Fable, Dec 14, 1:35 pm). */
+const OFFERING = /\b(should|could|might|would)(n['’]t)?\b/i;
+/** M13: one sentence that ends in "?", no statement before it, none of the opening phrases, none of the four offering words */
 export function isCleanQuestion(line: string): boolean {
   const s = stripBullet(line);
   if (!/\?["'”’)\]]*\s*$/.test(s)) return false;
   const body = s.replace(/\?["'”’)\]]*\s*$/, '');
   if (/[.!?]\s+\S/.test(body) || /[.!]\s*$/.test(body)) return false;
-  return !ASK_OPENERS.test(s);
+  return !ASK_OPENERS.test(s) && !OFFERING.test(s);
 }
 
 const QWORDS = new Set(['What', 'Who', 'Why', 'How', 'Where', 'When', 'Which', 'Does', 'Is', 'Are', 'Do', 'Has', 'Have', 'Will', 'Can', 'Could', 'Would', 'Should', 'Did', 'Was', 'Were', 'Might', 'May', 'If', 'And', 'But', 'Or', 'The', 'A', 'An', 'In', 'On', 'Of', 'At', 'To', 'For', 'By', 'With', 'From', 'Cards', 'Card', 'Board', 'Page', 'Pages', 'Her', 'His', 'Their', 'It', 'This', 'That', 'These', 'Those', 'Nothing', 'Between', 'Beyond', 'I', 'She', 'He', 'They', 'There', 'Is', 'Any', 'Some', 'No', 'Yes', 'So', 'Then', 'After', 'Before', 'Since', 'While', 'Until', 'About', 'As', 'Not', 'Even', 'Still', 'Only']);
