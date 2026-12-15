@@ -79,4 +79,4 @@
 :root:root:root .wz-assets-sort button{ font-size:var(--type-label) !important; }   /* was 10px / 400; 8 texts */
 :root:root:root .board-zoom button{ font-size:var(--type-label) !important; }   /* was 11.5px / 400; 6 texts */
 :root:root:root .reorg-search-scope button{ font-size:var(--type-label) !important; }   /* was 10.5px / 400; 3 to 4 texts */
-:root:root:root .wz-door-word{ font-size:var(--type-ui) !important; }   /* was 12.5px / 600; 6 texts */
+:root:root:root .wz-bp.wz-bp--tab .wz-door-word{ font-size:var(--type-ui) !important; }   /* was 12.5px / 600; 6 texts. The Plan tab's Presets tiles only: the door names keep their 14 px / 600 (Fable, Dec 15, 3:20 pm) */
