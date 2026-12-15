@@ -13,8 +13,8 @@
 /* THE WRITING MODES HAVE NO BOX: plain words, the open one bright, and one brass "/" at the crosscut's angle about 14 px left of it. */
 :root[data-arbor2][data-theme='plateau'] .reorg-top .desk-mode-tab[aria-selected='true']{ position:relative; background:transparent; border-color:transparent; color:#FFF4DA; -webkit-text-fill-color:#FFF4DA; }
 :root[data-arbor2][data-theme='plateau'] .reorg-top .desk-mode-tab[aria-selected='true']::before{ content:''; position:absolute; left:0; top:calc(50% - 8.5px); width:2.5px; height:17px; background:#F2A23A; transform:rotate(45deg); pointer-events:none; }
-/* in the dark room the open word is brass, with a soft glow and a faint pool behind it */
-:root[data-arbor2][data-theme='plateau'][data-arbor2-room='night'] .reorg-top .desk-mode-tab[aria-selected='true']{ color:#FFC067; -webkit-text-fill-color:#FFC067; text-shadow:0 0 6px rgba(255,176,74,.28); background:rgba(255,176,74,.10); border-radius:50%; box-shadow:0 0 8px 2px rgba(255,176,74,.10); }
+/* in the dark room the open word is brass. Nothing glows behind it (Nick, Dec 15: "let's get rid of the orange glow behind the highlighted writing mode. Keep the brass caret"): no shadow, no pool */
+:root[data-arbor2][data-theme='plateau'][data-arbor2-room='night'] .reorg-top .desk-mode-tab[aria-selected='true']{ color:#FFC067; -webkit-text-fill-color:#FFC067; text-shadow:none; box-shadow:none; }
 
 /* THE OPEN AND CLOSE HANDLES are cut like the beam, on the outer bottom corner: wood while the menu is shut (olive by day, brown by night), flat brass while it is open. */
 :root[data-arbor2][data-theme='plateau']:not([data-arbor2-off~='tabs']) :is(.wz-sliver-grip[data-front='true'], .wz-tutor-grip[data-back='true']){ background:#46512A; border-color:#46512A; color:#EFE4CB; border-radius:0; }

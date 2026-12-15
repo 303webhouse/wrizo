@@ -30,3 +30,21 @@ function getSnapshot(): boolean {
 export function useDeskFrameMounted(): boolean {
   return useSyncExternalStore(subscribe, getSnapshot);
 }
+
+// THE THREE DOTS STAND IN THE RAIL (Nick, Dec 15). While the redesign's rail is drawn, the group at its foot is where App.tsx's GlobalHeader puts its corner button: the rail hands its element over here, and the header
+// portals the same button and the same menu into it. No rail on screen: null, and the button keeps its corner. The page's root carries data-rail-more meanwhile, so the top bar gives up the room the button had.
+let railMoreSlot: HTMLElement | null = null;
+const slotListeners = new Set<() => void>();
+export function setRailMoreSlot(el: HTMLElement | null): void {
+  if (el === railMoreSlot) return;
+  railMoreSlot = el;
+  if (typeof document !== 'undefined') document.documentElement.toggleAttribute('data-rail-more', el !== null);
+  slotListeners.forEach(l => l());
+}
+function subscribeSlot(listener: () => void): () => void {
+  slotListeners.add(listener);
+  return () => { slotListeners.delete(listener); };
+}
+export function useRailMoreSlot(): HTMLElement | null {
+  return useSyncExternalStore(subscribeSlot, () => railMoreSlot);
+}

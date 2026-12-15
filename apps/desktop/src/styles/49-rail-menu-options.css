@@ -1,28 +1,35 @@
-/* THE OPENED RAIL MENU: THREE QUIETER DESIGNS, BEHIND A SWITCH (VISUAL-B; Nick, Dec 13, 2:58 am: "I'm also not in love with the thick-bordered square box that outlines the opened rail
-   menu options that looks like it's sort of floating in space. Let's come up with a more aesthetically consistent and less hamfisted menu design"; Fable, 3b: three designs, each behind
-   a switch, each framed in Arbor, Machina and Flux; NOT FOR A TRAIN, he picks from the frames).
-   The switch is the URL's ?railmenu=a|b|c (reorg/ReorgRail.tsx sets data-rail-menu on the page once at load). With none of them, the menu is today's, untouched: nothing here matches.
-   Every rule carries the marker --rail-menu-options (harmless, read by nothing but harness/rail-menu-switch-dec13.mjs, which takes the rules out by it to read today's menu).
-   Each design drops the heavy box (Arbor's 3 px ring, the full 1 px frame) and takes the colour from the door it opened from: Arbor's cloth, else the theme's own accent. The panel's
-   size, place and contents are not touched, so nothing moves and every check that finds a row in it still finds it. */
+/* THE RAIL, ITS MENUS AND THE TOP BAR'S END (VISUAL-B; Nick, Dec 15, 1:40 pm; Fable, 1:45 pm). Checked by scripts/harness/rail-and-top-dec15.mjs.
+   This sheet sets no ground for any menu: the menus' ground is one rule of FIX's. */
 
-/* A · THE EDGE: one coloured edge, on the side that meets the rail, and a hairline where the menu meets the page. The menu reads as the lit door's own leaf. */
-:root:root[data-rail-menu='a'] .wz-cascade-panel[data-category]{ --rail-menu-options:1;
-  border-width:0 1px 0 0; border-radius:0; border-style:solid; border-color:var(--ink-border);
-  box-shadow:inset 4px 0 0 var(--arbor-cloth, var(--accent-rest)); }
-/* the head sits a little in from the edge, on a hairline */
-:root:root[data-rail-menu='a'] .wz-cascade-panel[data-category] .wz-cascade-panel-head{ --rail-menu-options:1; padding-left:18px; border-bottom:1px solid var(--ink-border); }
+/* 1. EVERY RAIL MENU IS DESIGN A: no box; a 4 px edge on the side that meets the rail, a hairline where the menu meets the page and under its head. In Arbor the edge is Arbor's olive (--dia-lit, the rail's open-door green)
+   for every one of them; the door colours (blue, madder) belong to the Front and Back menus. Machina and Flux take their one accent. */
+:root:root:root:root .wz-cascade-panel[data-category]{
+  border-width:0 1px 0 0; border-style:solid; border-color:var(--ink-border); border-radius:0; box-shadow:inset 4px 0 0 var(--wz-rail-edge, var(--accent-rest)); }
+:root:root:root:root .wz-cascade-panel[data-category] .wz-cascade-panel-head{ padding-left:18px; border-bottom:1px solid var(--ink-border); }
+:root:root:root:root[data-theme='plateau'] .wz-cascade-panel[data-category]{ --wz-rail-edge:var(--dia-lit, #56632E); --arbor-cloth:var(--dia-lit, #56632E); --arbor-cloth-ink:var(--dia-ink, #EFE4CB); }
 
-/* B · THE CLOTH HEAD: the menu's head is a band of the door's own colour, the same colour as the lit door beside it, in the door's own ink; below it, plain room ground, no frame. */
-:root:root[data-rail-menu='b'] .wz-cascade-panel[data-category]{ --rail-menu-options:1;
-  border-width:0; border-radius:0; box-shadow:inset -1px 0 0 var(--ink-border); }
-:root:root[data-rail-menu='b'] .wz-cascade-panel[data-category] .wz-cascade-panel-head{ --rail-menu-options:1;
-  background:var(--arbor-cloth, var(--accent-rest)); color:var(--arbor-cloth-ink, var(--desk-ground)); border-bottom:0; }
-:root:root[data-rail-menu='b'] .wz-cascade-panel[data-category] .wz-cascade-panel-head :is(.wz-cascade-panel-title, button, .wz-cascade-dock-btn){ --rail-menu-options:1; color:inherit; -webkit-text-fill-color:currentColor; }
+/* 2. ARBOR'S DIAMONDS ARE PUSHED IN while held down and while their menu is open: the two upper edges take a darker line, the two lower edges a lighter one. (The square is turned 45 degrees, so its own top and left
+   are the diamond's upper edges.) */
+:root[data-arbor2][data-theme='plateau']{ --dia-press-dark:rgba(20,12,4,.50); --dia-press-light:rgba(246,238,218,.55); }
+:root[data-arbor2][data-theme='plateau'][data-arbor2-room='night']{ --dia-press-dark:rgba(0,0,0,.72); --dia-press-light:rgba(239,228,203,.42); }
+:root:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] :is(.wz-reorg-doors > .wz-strip-item, .wz-strip-foot .wz-strip-section > .wz-strip-item):is(:active, [aria-pressed='true'], [aria-expanded='true']){
+  border:1px solid var(--dia-seam); box-shadow:inset 2.5px 2.5px 0 var(--dia-press-dark), inset -2px -2px 0 var(--dia-press-light); }
+:root:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-strip-foot .wz-strip-section > .wz-strip-item[aria-expanded='true']{ background:var(--dia-lit); }
 
-/* C · THE SHEET: no frame at all. The menu is a sheet a half-step off the room, drawn with a soft shadow on its page side and a 3 px rule of the door's colour along its top edge: a drawer
-   slid out of the rail column. */
-:root:root[data-rail-menu='c'] .wz-cascade-panel[data-category]{ --rail-menu-options:1;
-  border-width:0; border-radius:0; background:color-mix(in srgb, var(--desk-ground) 92%, var(--text-hi) 8%);
-  box-shadow:inset 0 3px 0 var(--arbor-cloth, var(--accent-rest)), 8px 0 22px -8px rgba(0, 0, 0, .35); }
-:root:root[data-rail-menu='c'] .wz-cascade-panel[data-category] .wz-cascade-panel-head{ --rail-menu-options:1; padding-top:6px; }
+/* 3. THE FOOT: the Trash alone, a space, then the group of three */
+:root:root .wz-reorg-rail .wz-strip-foot > .wz-rail-foot-group{ margin-top:16px; }
+:root:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-strip-foot > .wz-rail-foot-group{ margin-top:14px; }
+@media (max-height:800px){
+  :root:root .wz-reorg-rail .wz-strip-foot > .wz-rail-foot-group{ margin-top:10px; }
+  :root:root:root[data-arbor2][data-theme='plateau'] .desk-frame-strip .wz-strip.wz-reorg-rail[data-pergola] .wz-strip-foot > .wz-rail-foot-group{ margin-top:6px; }
+}
+/* the three dots in the rail are one of its squares: the corner button's own size, border and scale come off */
+:root:root:root .wz-reorg-rail .gh-corner-glyph.wz-rail-more{ zoom:1; font-size:18px; line-height:1; }
+:root:root:root .wz-reorg-rail:not([data-pergola]) .gh-corner-glyph.wz-rail-more{ width:auto; height:auto; min-height:30px; align-self:stretch; display:flex; align-items:center; justify-content:center; }
+:root:root:root:root[data-rail-more][data-flux3][data-theme='flux'] .desk-frame-strip .wz-strip.wz-reorg-rail{ padding-bottom:6px; }
+:root:root:root:root[data-flux3][data-theme='flux'] .wz-reorg-rail .wz-strip-foot > .wz-strip-section > .wz-strip-item.wz-rail-more{ min-height:30px; }
+
+/* 4. THE TOP BAR'S END: with the dots in the rail, the room kept for them and for the old Pages button's empty place is given up, so the modes, Boards and Search stand at the bar's right end. The bar's own box is unchanged. */
+:root:root:root[data-rail-more] .chrome-top.sprint-nav[data-reorg-top-row]{ padding-right:14px; }
+:root:root:root[data-rail-more][data-theme='plateau'] .chrome-top.sprint-nav[data-reorg-top-row]{ padding-right:18px; }
+:root:root:root[data-rail-more] .chrome-top.sprint-nav[data-reorg-top-row] > .sprint-actions:not(:has(> :not([data-top-strut]))){ margin-left:-14px; }
