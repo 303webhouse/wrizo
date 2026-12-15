@@ -40,7 +40,10 @@ try {
   const src = fs.readdirSync(path.join(SERVER, 'src')).filter((f) => f.endsWith('.ts'));
   const importers = src.filter((f) => f !== 'accountLookup.ts' && /from '\.\/accountLookup'/.test(strip(read(f))));
   const offAnswer = await look.lookUpAccount(pool, 'owner', 'anyone@check.invalid');
-  ok('K1 as shipped it is OFF: both constants are false, nothing imports the lookup, and asking it answers "off" without asking the database', look.ACCOUNT_LOOKUP_ON === false && day.SIGNED_IN_DAY_ON === false && importers.length === 0 && J(offAnswer) === J({ kind: 'off' }) && (await pool.query('select count(*)::int as n from dash.opened')).rows[0].n === 0, { importers, offAnswer });
+  // PARKED (Dec 15: stage F, the dashboard's door, is the one caller the lookup was waiting for), the old line verbatim:
+  //   ok('K1 as shipped it is OFF: both constants are false, nothing imports the lookup, and asking it answers "off" without asking the database', look.ACCOUNT_LOOKUP_ON === false && day.SIGNED_IN_DAY_ON === false && importers.length === 0 && J(offAnswer) === J({ kind: 'off' }) && (await pool.query('select count(*)::int as n from dash.opened')).rows[0].n === 0, { importers, offAnswer });
+  // SUCCESSOR:
+  ok('K1 as shipped it is OFF: both constants are false, only the dashboard\'s door imports the lookup, and asking it answers "off" without asking the database', look.ACCOUNT_LOOKUP_ON === false && day.SIGNED_IN_DAY_ON === false && importers.every((f) => f === 'dashDoor.ts') && J(offAnswer) === J({ kind: 'off' }) && (await pool.query('select count(*)::int as n from dash.opened')).rows[0].n === 0, { importers, offAnswer });
 
   const stamp = Date.now();
   const mk = async (tag, set = '') => { const email = `look-${tag}-${stamp}@check.invalid`; const r = await pool.query(`insert into users (email, pass_hash, name) values ($1, 'x', $2) returning id`, [email, `NAME-${tag}`]); made.push(r.rows[0].id); if (set) await pool.query(`update users set ${set} where id = $1`, [r.rows[0].id]); return { id: r.rows[0].id, email }; };
