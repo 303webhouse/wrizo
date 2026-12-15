@@ -131,6 +131,8 @@ const ACCOUNT_COLUMN_WORDS = {
   alpha_invited_at: 'The Alpha record', alpha_consent_at: 'The Alpha record', alpha_asked_at: 'The Alpha record',
   // TRUST S7a (Q12; Fable, Dec 14, 3:39 pm): the switch's column. The notice must say it (sentence 4: "Leave me out of the totals") before this rides a train; the words are Nick's to read, so this stays red until they are in the notice
   totals_out_at: 'Leave me out of the totals',
+  // TRUST, the account lookup (Nick, Dec 15, 2:10 pm): the day last signed in. Notice sentence 13 is his to read, so L10 stays red on this branch until it is in the notice
+  last_signed_in_on: 'the day you last signed in',
 };
 const migrateSrc = srcR('apps/server/src/migrate.ts') || '';
 
