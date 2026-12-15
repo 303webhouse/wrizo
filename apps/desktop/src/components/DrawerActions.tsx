@@ -4,6 +4,7 @@ import type { PageActions } from '../store/pageActions';
 import { requestDelete } from '../store/deleteGate';
 import { CopyIcon, DeleteIcon, HeaderFooterIcon, TagsIcon } from './DrawerIcons';
 import { InkTip } from './ink/InkTip';
+import { useForwardLock, setForwardLock } from '../store/forwardLock';
 
 // the drawer's ACTIONS: Tags, Copy, Delete, Header/Footer, wired by store/pageActions.ts; Delete goes through the one "Send to Trash?" dialog every delete uses [DrawerActions §1]
 
@@ -28,15 +29,20 @@ export function TagsArea({ actions }: { actions: PageActions }) {
   );
 }
 
-/** The Text tab's second pass (?textv2=1): Header and Footer, Copy and Trash as small icons, Trash last; each names itself in the small pop-up. Delete asks through the one dialog every delete uses. */
+/** The Text tab's second pass (?textv2=1): Header and Footer, Forward Lock (the app's one setting, a padlock shut or open), Copy and Trash as small icons, Trash last; each names itself in the small pop-up. Delete asks through the one dialog every delete uses. */
 export function ActionIcons({ actions, where }: { actions: PageActions; where: 'foot' | 'page' }) {
   const { t } = useDeskLexicon();
   const ref = useRef<HTMLSpanElement>(null);
+  const lock = useForwardLock();
   return (
     <span ref={ref} className="reorg-v2-icons" data-v2-icons={where} role="group" aria-label={t('railActions')} onMouseDown={e => e.preventDefault()}>
       <InkTip root={ref} />
       <button type="button" className="reorg-v2-icon" data-action="header-footer" aria-pressed={actions.headerFooter.on}
         data-tip={t('actionHeaderFooter')} aria-label={t('actionHeaderFooter')} onClick={actions.headerFooter.onToggle}><HeaderFooterIcon /></button>
+      <button type="button" className="reorg-v2-icon" data-action="forward-lock" aria-pressed={lock}
+        data-tip={t('railForwardLock')} aria-label={t('railForwardLock')} onClick={() => setForwardLock(!lock)}>
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.3"><rect x="3.5" y="7" width="9" height="7" rx="1" /><path d={lock ? 'M5.5 7V5a2.5 2.5 0 0 1 5 0v2' : 'M5.5 7V5a2.5 2.5 0 0 1 4.8-1'} /></svg>
+      </button>
       <button type="button" className="reorg-v2-icon" data-action="copy"
         data-tip={t('actionCopy')} aria-label={t('actionCopy')} onClick={actions.onCopy}><CopyIcon /></button>
       <button type="button" className="reorg-v2-icon" data-action="delete"
