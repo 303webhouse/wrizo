@@ -627,7 +627,7 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
   // while Typewriter is on the whole Format group is greyed; the hook is called above the early return (hook order), and its result is only the fallback to this page's own typewriterForPage [Sliver §18]
   const settings = useWritingSettings();
 
-  // ?textv2=1, second pass: Font and Format stand side by side once the menu has V2_TWO_COLUMNS px of its own inside; narrower, one column. Measured on the body, so it follows the menu, not the window.
+  // ?textv2=1, second pass: Font and Format stand side by side once the menu has V2_TWO_COLUMNS px of its own inside; narrower, one column. Measured on the body, so it follows the menu, not the window: 310 is between the menu's inside at a 1366 window (291) and at 1920 (332). offsetWidth, so a scrollbar coming and going cannot flip the columns.
   // (above the early returns: hooks)
   const v2 = frontTab === 'text' && textV2On();
   const v2Body = useRef<HTMLDivElement>(null);
@@ -635,7 +635,7 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
   useLayoutEffect(() => {
     const el = v2Body.current;
     if (!v2 || !el || typeof ResizeObserver === 'undefined') return undefined;
-    const read = () => { const cs = getComputedStyle(el); setV2Wide(el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) >= V2_TWO_COLUMNS); };
+    const read = () => { const cs = getComputedStyle(el); setV2Wide(el.offsetWidth - parseFloat(cs.borderLeftWidth) - parseFloat(cs.borderRightWidth) - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) >= V2_TWO_COLUMNS); };
     read();
     const ro = new ResizeObserver(read); ro.observe(el);
     return () => ro.disconnect();
@@ -919,7 +919,7 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
 }
 
 /** ?textv2=1: the menu's own inside width, in px, from which Font and Format stand side by side. Below it a column would be under 194 px, and the Format line (six 26 px buttons and their gap) and a font's name stop fitting. */
-const V2_TWO_COLUMNS = 400;
+const V2_TWO_COLUMNS = 310;
 
 function SliverToggle({ label, on, onToggle, className }: { label: string; on: boolean; onToggle: () => void; className?: string }) {
   return (
