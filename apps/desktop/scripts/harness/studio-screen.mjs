@@ -87,7 +87,7 @@ async function run(app, part) {
   const pageRect = () => ev("(() => { const r = document.querySelector('.board-canvas-wrap')?.getBoundingClientRect() ?? document.querySelector('.board-canvas')?.getBoundingClientRect(); return r ? [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)] : null; })()");
   const studioDom = () => ev(`(() => { const s = document.querySelector('[data-studio]'); if (!s) return null; return { view: s.getAttribute('data-studio-view'), text: s.innerText.replace(/\\s+/g, ' ').trim(), buttons: [...s.querySelectorAll('button')].map((b) => b.textContent.trim()), ticks: [...s.querySelectorAll('input[type=checkbox]')].map((i) => ({ k: i.getAttribute('data-studio-page') || i.getAttribute('data-studio-row'), on: i.checked })) }; })()`);
   const band = () => ev("(() => { const b = document.querySelector('[data-studio-band]'); return b ? { n: Number(b.getAttribute('data-count')), text: b.textContent.trim() } : null; })()");
-  const north = () => ev("(() => { const n = document.querySelector('.board-canvas [data-studio-north]'); if (!n) return null; const r = n.getBoundingClientRect(), c = document.querySelector('.board-canvas').getBoundingClientRect(); return { text: n.textContent.trim(), label: n.getAttribute('aria-label'), top: Math.round(r.top - c.top), events: getComputedStyle(n).pointerEvents }; })()");
+  const northMark = () => ev("(() => { const n = document.querySelector('.board-canvas [data-studio-north]'); if (!n) return null; const r = n.getBoundingClientRect(), c = document.querySelector('.board-canvas').getBoundingClientRect(); return { text: n.textContent.trim(), label: n.getAttribute('aria-label'), top: Math.round(r.top - c.top), events: getComputedStyle(n).pointerEvents }; })()");
   const dragCard = async (name, dx, dy) => {
     const p = await ev(`(() => { const b = [...document.querySelectorAll('.board-canvas .board-box[data-kind="text"]')].find((e) => (e.textContent || '').trim().startsWith(${J(name)})); if (!b) return null; b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + 14; const h = document.elementFromPoint(x, y); return h && b.contains(h) ? { x, y } : null; })()`);
     if (!p) { unreached.push('drag ' + name); return false; }
@@ -160,7 +160,7 @@ async function run(app, part) {
   await seed({ studioOn: true, seen: '4' });
   await openBoard();
   const rect0 = await pageRect();
-  const north0 = await north();
+  const north0 = await northMark();
   const d0 = await studioDom();
   ok('SC3a ON: the two buttons stand under the Feedback tab\'s own lines', !!d0 && d0.view === 'idle' && J(d0.buttons) === J(['Find Places', "What's Missing?"]), d0);
   await press('[data-studio-find]');
@@ -199,7 +199,7 @@ async function run(app, part) {
   ok('SC6c Orrin\'s Ford stands west of Varn, Kettle Pass north of Orrin\'s Ford, the Glass Abbey tucks inside Varn (her sentences say so)', west.x < 0.42 && Math.abs(west.y - 0.4) < 0.02 && north.y < west.y && Math.abs(north.x - west.x) < 0.02 && inside.x >= 0.42 && inside.x < 0.62 && inside.y > 0.4 && inside.y < 0.52, { west, north, inside });
   const added = await ev("document.querySelector('[data-studio-added]')?.textContent.replace(/\\s+/g, ' ').trim() ?? null");
   ok('SC6d the panel says "3 Cards added · Undo"', /^3 Cards added · Undo$/.test(added ?? ''), added);
-  const north1 = await north();
+  const north1 = await northMark();
   // SC7 Undo
   await press('[data-studio-undo]');
   await sleep(1500);
@@ -207,7 +207,7 @@ async function run(app, part) {
   const live = await storedCards();
   const gone = await storedCards(false);
   ok('SC7a Undo takes exactly those three Cards off the Board (drawn and stored as deleted); her two Cards stay', J(afterUndo) === J(before) && live.length === 2 && gone.length === 3 && gone.every((c) => c.kind === 'studio-place'), { afterUndo, live, gone });
-  const north2 = await north();
+  const north2 = await northMark();
   ok('SC12 the north mark: none on a Board with no Place Card, "N" at the top of the Board while placed Cards stand (it takes no pointer and is not stored), none again after Undo', north0 === null && !!north1 && /^N/.test(north1.text) && north1.label === 'North is up' && north1.top >= 0 && north1.top < 60 && north1.events === 'none' && north2 === null && !/studio-north|North is up/.test(J(await stored())), { north0, north1, north2 });
   await press('[data-studio-find]'); await press('[data-studio-go]'); await sleep(1000);
   const d4 = await studioDom();
