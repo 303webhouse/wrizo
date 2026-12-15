@@ -2,6 +2,7 @@
 //   V1  the list is not there until the server says it is: no answer, a 404 (the shipped state: the route is off) or a refusal leaves it hidden, never "empty"
 //   V2  with the route on, her list is read once and kept as exactly {day, what, why} text; anything else the server might add is dropped; at most 100; nothing is written to the device and nothing is sent but the one read
 //   V3  signing out, or another account signing in, forgets it; a late answer for the one before is ignored
+//   V5  a day is written the way the app writes days elsewhere ("Dec 9", with the year only when it is not this year), never as 2026-12-09; a day the app cannot read is shown as it came
 //   V4  the Settings list shows only when it is available; "nothing yet" when it is empty; each word is a plain name from the lexicon, and a word the app does not know is shown as it came, never dropped; the words are in the lexicon
 // Mutants (each asserted to have LANDED and to turn its own check red): MV1 a 404 shown as an empty list; MV2 extra fields kept; MV3 a late answer kept.
 // Run: node scripts/harness/staff-actions-unit.mjs   (from apps/desktop)
@@ -67,6 +68,12 @@ async function run(src) {
     const b = start(src, {}); b.s.signIn('u1'); await tick(); b.s.signIn(null);
     return { pass: b.s.get().available === false && b.s.get().items.length === 0 && a.s.get().available && a.s.get().items.length === 1 && a.s.get().items[0].why === 'for u2', detail: J({ a: a.s.get(), b: b.s.get() }) };
   });
+  T('V5 a day reads "Dec 9" (the house way), with the year only when it is not this year; one that cannot be read is shown as it came', async () => {
+    const M = load(src, { react });
+    const now = new Date('2026-12-14T12:00:00Z');
+    const got = typeof M.staffDay === 'function' ? [M.staffDay('2026-12-09', now), M.staffDay('2025-01-03', now), M.staffDay('2026-01-01', now), M.staffDay('soon', now)] : null;
+    return { pass: !!got && J(got) === J(['Dec 9', 'Jan 3, 2025', 'Jan 1', 'soon']), detail: J(got) };
+  });
   return Promise.all(out);
 }
 
@@ -81,7 +88,7 @@ else {
   const KEYS = ['settingsStaffList', 'settingsStaffNone', 'staffWhatAccountRestored', 'staffWhatPasswordSet', 'staffWhatAlphaInvited'];
   const inLex = KEYS.every((k) => terms.includes(`'${k}'`) && new RegExp(`\\b${k}:`).test(chrome));
   ok('V4 the Settings list shows only when available, says "nothing yet" when empty, names each word from the lexicon (an unknown word shown as it came), and its words are in the lexicon',
-    /staffList\.available\s*&&/.test(panel) && /data-staff-actions/.test(panel) && panel.includes("t('settingsStaffNone')") && panel.includes("t('settingsStaffList')") && /staffWhatWord\(/.test(panel) && inLex && /staffActionsStore\.signIn/.test(card),
+    /staffList\.available\s*&&/.test(panel) && /data-staff-actions/.test(panel) && panel.includes("t('settingsStaffNone')") && panel.includes("t('settingsStaffList')") && /staffWhatWord\(/.test(panel) && /staffDay\(x\.day\)/.test(panel) && !/\{x\.day\}/.test(panel) && inLex && /staffActionsStore\.signIn/.test(card),
     { panel: /staffList\.available/.test(panel), lex: inLex, card: /staffActionsStore\.signIn/.test(card) });
 
   const mutate = async (name, anchor, to, pick) => {
