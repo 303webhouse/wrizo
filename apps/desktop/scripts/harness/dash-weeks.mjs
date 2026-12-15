@@ -8,6 +8,7 @@
 //   B6  months: the span, the first full month, December into January
 //   B7  a bad day, a bad first day or a missing list gives nothing and never throws; a run makes up at most eight spans
 //   B8  a month's COMING-BACK (C3c, Fable Dec 13, 6:02 pm: "a third lag for a month's coming-back (about 38 days): yes"): the cohort lag is 38 days after the month ends, so the last joiner's day 34 and the sync days have passed
+//   B9  a DAY is a span too (S6, Fable Dec 14, 9:31 am: "the day span: yes"): a day's numbers are due the day after it, the first day is the first day itself (no part-span to skip), a filled day is skipped, at most eight a run
 // Mutants (each asserted to have LANDED and to turn its own check red): MB1 the account lag one day short; MB2 sessions given no extra days; MB3 newest first; MB4 the part-week before the first Monday counted; MB5 the clock read; MB6 the cohort lag cut to the sessions' three days.
 // Run: node scripts/harness/dash-weeks.mjs   (from apps/desktop)
 import { existsSync, readFileSync } from 'node:fs';
@@ -35,7 +36,7 @@ const NAMES = [
   'B3 the lags: accounts the day after the span ends, sessions three days after that', 'B4 weeksDue: closed, unfilled, oldest first, none before the first full week, a missed night made up',
   'B5 nothing reads the clock', 'B6 months: the span, the first full month, December into January', 'B7 bad input gives nothing and never throws; at most eight spans a run', 'B8 the cohort lag: the coming-back of a month is due 38 days after the month ends',
   'MB1 (mutant) the account lag one day short: B3 turns red (LANDED)', 'MB2 (mutant) sessions given no extra days: B3 turns red (LANDED)', 'MB3 (mutant) newest first: B4 turns red (LANDED)',
-  'MB4 (mutant) the part-week before the first Monday counted: B4 turns red (LANDED)', 'MB5 (mutant) the clock read: B5 turns red (LANDED)', 'MB6 (mutant) the cohort lag cut to three days: B8 turns red (LANDED)',
+  'MB4 (mutant) the part-week before the first Monday counted: B4 turns red (LANDED)', 'MB5 (mutant) the clock read: B5 turns red (LANDED)', 'MB6 (mutant) the cohort lag cut to three days: B8 turns red (LANDED)', 'B9 days: a day is due the day after it, from the first day itself, filled days skipped, eight at most', 'MB7 (mutant) a day span that steps two days: B9 turns red (LANDED)',
 ];
 
 const suite = (text) => {
@@ -114,6 +115,17 @@ const suite = (text) => {
     if (!same(m({ filled: ['2026-11-01'], today: '2027-02-08' }), ['2026-12-01'])) wrong.push('November already filled: ' + J(m({ filled: ['2026-11-01'], today: '2027-02-08' })));
     return { pass: wrong.length === 0, detail: J({ wrong }) };
   });
+  run('B9', () => {
+    const d = (o) => M.spansDue({ span: 'day', lag: 'accounts', filled: [], firstDay: '2026-12-07', today: '2026-12-10', ...o });
+    const wrong = [];
+    if (!same(d({ today: '2026-12-07' }), [])) wrong.push('the day itself: ' + J(d({ today: '2026-12-07' })));
+    if (!same(d({ today: '2026-12-08' }), ['2026-12-07'])) wrong.push('the day after: ' + J(d({ today: '2026-12-08' })));
+    if (!same(d({}), ['2026-12-07', '2026-12-08', '2026-12-09'])) wrong.push('three days: ' + J(d({})));
+    if (!same(d({ filled: ['2026-12-08'] }), ['2026-12-07', '2026-12-09'])) wrong.push('one filled: ' + J(d({ filled: ['2026-12-08'] })));
+    if (!same(d({ firstDay: '2026-12-09', today: '2026-12-11' }), ['2026-12-09', '2026-12-10'])) wrong.push('a first day mid-week: ' + J(d({ firstDay: '2026-12-09', today: '2026-12-11' })));
+    if (d({ today: '2027-01-30' }).length !== 8) wrong.push('eight at most: ' + d({ today: '2027-01-30' }).length);
+    return { pass: wrong.length === 0, detail: J({ wrong }) };
+  });
   return R;
 };
 
@@ -133,6 +145,8 @@ if (!src) {
   mut(NAMES[11], '// FIRST-BEGIN', 'return firstDay;\n  // FIRST-BEGIN', 'B4');
   mut(NAMES[12], '// CLOCK-BEGIN', 'const _clock = Date.now();\n  // CLOCK-BEGIN', 'B5');
   mut(NAMES[13], 'cohort: 38,', 'cohort: 3,', 'B8');
+  ok(NAMES[14], R.B9.pass, R.B9.detail);
+  mut(NAMES[15], 'addDays(start, 1)', 'addDays(start, 2)', 'B9');
 }
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.detail ? `  [${String(c.detail).slice(0, 300)}]` : ''}`);

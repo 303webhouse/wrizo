@@ -169,6 +169,20 @@ export const MODEL_CALL_MS = 60_000;
 // eventually see). Keyed by session userId (never by IP — that is the OTHER
 // limiter's job), and keyed again by a UTC date string, so a count simply
 // never finds its old entry once the day turns over — no timer, no cron.
+// TRUST S6a (Fable, Dec 14, 9:31 am): THE DAILY COUNT HANDED IN. The dashboard's Upkeep screen shows two totals for the whole app, no account on either: how many calls the daily budgets let through ("asked") and how many a budget
+// refused ("stopped"). This file only SAYS the one word; what is done with it is handed in by index.ts (setTutorCounter), and nothing is handed in until the turn-on. It imports nothing for this, holds no database and no account,
+// and a count can never stop or delay an ask: the counter's answer is not waited for, and anything it throws or rejects with is let go. Held by scripts/harness/tutor-count.mjs.
+export type TutorCountKind = 'asked' | 'stopped';
+let tutorCounter: ((kind: TutorCountKind) => unknown) | null = null;
+export function setTutorCounter(fn: ((kind: TutorCountKind) => unknown) | null): void { tutorCounter = fn; }
+function countTutor(kind: TutorCountKind): void {
+  if (!tutorCounter) return;
+  try {
+    const r = tutorCounter(kind) as { catch?: (f: () => void) => unknown } | undefined;
+    if (r && typeof r.catch === 'function') r.catch(() => {});
+  } catch { /* a count never stops an ask */ }
+}
+
 const dailyTutorUsage = new Map<string, { day: string; count: number }>();
 function todayKey(): string {
   return new Date().toISOString().slice(0, 10); // 'YYYY-MM-DD', UTC
@@ -183,7 +197,7 @@ export function consumeTutorBudget(userId: string): boolean {
     dailyTutorUsage.set(userId, { day, count: 1 });
     return true;
   }
-  if (entry.count >= env.tutorDailyBudget) return false;
+  if (entry.count >= env.tutorDailyBudget) { countTutor('stopped'); return false; }
   entry.count += 1;
   return true;
 }
@@ -200,10 +214,12 @@ export function consumeGlobalTutorBudget(): boolean {
   if (dailyTutorGlobalUsage.day !== day) {
     dailyTutorGlobalUsage.day = day;
     dailyTutorGlobalUsage.count = 1;
+    countTutor('asked');
     return true;
   }
-  if (dailyTutorGlobalUsage.count >= env.tutorGlobalDailyBudget) return false;
+  if (dailyTutorGlobalUsage.count >= env.tutorGlobalDailyBudget) { countTutor('stopped'); return false; }
   dailyTutorGlobalUsage.count += 1;
+  countTutor('asked');
   return true;
 }
 
