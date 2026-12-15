@@ -1,3 +1,4 @@
+import type React from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { useDeskLexicon } from '../store/deskLexicon';
 import type { PageActions } from '../store/pageActions';
@@ -30,6 +31,11 @@ export function TagsArea({ actions }: { actions: PageActions }) {
 }
 
 /** The Text tab's second pass (?textv2=1): Header and Footer, Forward Lock (the app's one setting, a padlock shut or open), Copy and Trash as small icons, Trash last; each names itself in the small pop-up. Delete asks through the one dialog every delete uses. */
+/** A Page's one Delete: the Actions row and the second pass's icon are both this button, so there is one way into the "Send to Trash?" dialog. */
+function TrashButton({ actions, ...attrs }: { actions: PageActions } & React.ButtonHTMLAttributes<HTMLButtonElement> & { [k: `data-${string}`]: string | undefined }) {
+  return <button type="button" {...attrs} onClick={() => requestDelete(() => actions.onDelete())}><DeleteIcon /></button>;
+}
+
 export function ActionIcons({ actions, where }: { actions: PageActions; where: 'foot' | 'page' }) {
   const { t } = useDeskLexicon();
   const ref = useRef<HTMLSpanElement>(null);
@@ -45,8 +51,7 @@ export function ActionIcons({ actions, where }: { actions: PageActions; where: '
       </button>
       <button type="button" className="reorg-v2-icon" data-action="copy"
         data-tip={t('actionCopy')} aria-label={t('actionCopy')} onClick={actions.onCopy}><CopyIcon /></button>
-      <button type="button" className="reorg-v2-icon" data-action="delete"
-        data-tip={t('actionDelete')} aria-label={t('actionDelete')} onClick={() => requestDelete(() => actions.onDelete())}><DeleteIcon /></button>
+      <TrashButton actions={actions} className="reorg-v2-icon" data-action="delete" data-tip={t('actionDelete')} aria-label={t('actionDelete')} />
     </span>
   );
 }
@@ -81,8 +86,7 @@ export function DrawerActions({ actions, named = false }: { actions: PageActions
           {...naming('actionTags')} aria-label={t('actionTags')} onClick={() => toggle('tags')}><TagsIcon /></button>
         <button type="button" className="wz-action-btn" data-action="copy"
           {...naming('actionCopy')} aria-label={t('actionCopy')} onClick={actions.onCopy}><CopyIcon /></button>
-        <button type="button" className="wz-action-btn" data-action="delete"
-          {...naming('actionDelete')} aria-label={t('actionDelete')} onClick={() => requestDelete(() => actions.onDelete())}><DeleteIcon /></button>
+        <TrashButton actions={actions} className="wz-action-btn" data-action="delete" {...naming('actionDelete')} aria-label={t('actionDelete')} />
         <button type="button" className="wz-action-btn" data-action="header-footer" aria-pressed={actions.headerFooter.on}
           {...naming('actionHeaderFooter')} aria-label={t('actionHeaderFooter')} onClick={actions.headerFooter.onToggle}><HeaderFooterIcon /></button>
       </div>
