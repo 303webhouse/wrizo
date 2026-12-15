@@ -16,7 +16,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { contactLine, fetchContact } from '../../store/contact';
 import { alphaStore, useAlpha } from '../../store/alphaRecord';
 import { totalsOutStore, useTotalsOut } from '../../store/totalsOut';
-import { useStaffActions, staffWhatWord } from '../../store/staffActions';
+import { useStaffActions, staffWhatWord, staffDay } from '../../store/staffActions';
 import { downloadEverything } from '../../store/accountExport';
 import { saveHerWords } from '../../store/saveHerWords';
 import { deleteMyAccount, deleteWordMatches } from '../../store/accountDelete';
@@ -146,7 +146,7 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
           <span>{t('settingsStaffList')}</span>
           {staffList.items.length === 0
             ? <span className="wz-cascade-download-note">{t('settingsStaffNone')}</span>
-            : <ul className="wz-cascade-download-note">{staffList.items.map((x, i) => <li key={i}>{x.day} · {staffWhatWord(x.what, t)} · {x.why}</li>)}</ul>}
+            : <ul className="wz-cascade-download-note">{staffList.items.map((x, i) => <li key={i}>{staffDay(x.day)} · {staffWhatWord(x.what, t)} · {x.why}</li>)}</ul>}
         </div>
       )}
       <PresetsHeldNote className="wz-cascade-download-note" />
