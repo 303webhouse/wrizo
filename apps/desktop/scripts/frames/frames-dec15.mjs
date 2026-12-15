@@ -22,6 +22,7 @@ export default {
   'p2-closed': async (app, ctx) => { const { th, w } = await open(app, ctx, '&textv2=1'); await save(app, th, w, 'closed'); },
   'p2-open': async (app, ctx) => { const { th, w } = await open(app, ctx, '&textv2=1'); await folds(app); await save(app, th, w, 'open'); },
   'p2-page': async (app, ctx) => { const { th, w } = await open(app, ctx, '&textv2=1&texticons=page'); await save(app, th, w, 'page'); },
+  'p2-wire': async (app, ctx) => { const th = ctx.theme || 'flux'; const w = ctx.width || 1366; await boot(app, th, '/page/ta-1', '&textv2=1&texticons=page', w); await app.evalJs("localStorage.setItem('wrizo-mode-page-ta-1', 'journal'); null"); await app.reload(); await sleep(2500); await save(app, th, w, 'wire'); },
   'sc-front': async (app, ctx) => { const { th, w } = await open(app, ctx, ''); await save(app, th, w, 'sc-front'); },
   'sc-back': async (app, ctx) => { const { th, w } = await open(app, ctx, '', '.wz-tutor-grip'); await save(app, th, w, 'sc-back'); },
 };
