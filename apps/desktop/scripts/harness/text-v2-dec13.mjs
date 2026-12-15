@@ -13,8 +13,8 @@
 //   TV10  the two icons are the same choice as the two buttons were: with words highlighted a press on either makes it the scope
 //   TV11  Font and Format stand one under the other in the narrow menu and side by side once the menu is wide, with strike, super, sub and the quote out of More; narrow again, they stack again
 //   TV12  Tags is its own section, closed when the menu opens; a tag added there is stored on the page; reopened, the section is closed again (nothing new is saved); the Actions buttons are not drawn
-//   TV13  Header and Footer, Copy and Trash are small icons in the foot after Find, Trash last; Header and Footer stores what today's button stores; Trash asks first
-//   TV14  with &texticons=page the same three stand beside the page count and not in the foot, and the page's rects are the same as with them in the foot
+//   TV13  Header and Footer, Forward Lock, Copy and Trash are small icons in the foot after Find, Trash last; Header and Footer stores what today's button stores; Forward Lock turns the app's one setting off and on; Trash asks first
+//   TV14  with &texticons=page the same four stand beside the page count and not in the foot, and the page's rects are the same as with them in the foot
 //   TV15  the switch OFF: none of it is drawn; the two scope buttons and the four Actions buttons stand as today
 // Run (repo root; a box turn, or the Actions harness):  node apps/desktop/scripts/harness/text-v2-dec13.mjs
 import { withHarness } from '../runtime-verify.mjs';
@@ -215,12 +215,19 @@ await withHarness(async (app) => {
   await app.evalJs("document.querySelector('.wz-sliver-instruments [data-v2-icons=foot] [data-action=header-footer]')?.click(); null");
   const hfOn = await entry(app, 'tv-hf-on', hfBase.replace('tv-hf-off', 'tv-hf-on'));
   const norm2 = (x) => (x || '').split('tv-hf-off').join('@').split('tv-hf-on').join('@');
+  const LK = "(() => { const b = document.querySelector('.wz-sliver-instruments [data-v2-icons=foot] [data-action=forward-lock]'); return { saved: localStorage.getItem('wrizo-forward-lock'), pressed: b ? b.getAttribute('aria-pressed') : null }; })()";
+  const l0 = await app.evalJs(LK);
+  await app.evalJs("document.querySelector('.wz-sliver-instruments [data-v2-icons=foot] [data-action=forward-lock]')?.click(); null"); await sleep(300);
+  const l1 = await app.evalJs(LK);
+  await app.evalJs("document.querySelector('.wz-sliver-instruments [data-v2-icons=foot] [data-action=forward-lock]')?.click(); null"); await sleep(300);
+  const l2 = await app.evalJs(LK);
   const dialogs0 = await app.evalJs("document.querySelectorAll('[role=dialog], [role=alertdialog]').length");
   await app.evalJs("document.querySelector('.wz-sliver-instruments [data-v2-icons=foot] [data-action=delete]')?.click(); null"); await sleep(500);
   const asked = await app.evalJs("({ dialogs: document.querySelectorAll('[role=dialog], [role=alertdialog]').length, hash: location.hash })");
   const still = await entry(app, 'tv-hf-on');
-  ok('TV13 Header and Footer, Copy and Trash are small icons in the foot after Find, Trash last, each naming itself; Header and Footer stores what today\'s button stores; Trash asks first',
-    JSON.stringify(fi.acts) === JSON.stringify(['header-footer', 'copy', 'delete']) && fi.tips && fi.afterFind && !!hfOff && norm2(hfOff) !== norm2(hfBase) && norm2(hfOff) === norm2(hfOn) && asked.dialogs > dialogs0 && /tv-hf-on/.test(asked.hash) && !!still && !JSON.parse(still).deletedAt, { fi, dialogs0, asked, hfOff: norm2(hfOff).slice(0, 300), hfOn: norm2(hfOn).slice(0, 300) });
+  ok('TV13 Header and Footer, Forward Lock, Copy and Trash are small icons in the foot after Find, Trash last, each naming itself; Header and Footer stores what today\'s button stores; Forward Lock turns the setting off and on; Trash asks first',
+    l0.pressed === 'true' && l1.pressed === 'false' && l1.saved === '0' && l2.pressed === 'true' && l2.saved === '1' &&
+    JSON.stringify(fi.acts) === JSON.stringify(['header-footer', 'forward-lock', 'copy', 'delete']) && fi.tips && fi.afterFind && !!hfOff && norm2(hfOff) !== norm2(hfBase) && norm2(hfOff) === norm2(hfOn) && asked.dialogs > dialogs0 && /tv-hf-on/.test(asked.hash) && !!still && !JSON.parse(still).deletedAt, { fi, dialogs0, asked, hfOff: norm2(hfOff).slice(0, 300), hfOn: norm2(hfOn).slice(0, 300) });
 
   // TV14: the other place
   await openAt(app, 'tv-misc', true);
@@ -229,8 +236,8 @@ await withHarness(async (app) => {
   const pg = await app.evalJs(`(() => { const g = [...document.querySelectorAll('[data-v2-icons=page]')].filter((e) => e.getBoundingClientRect().width > 0); const e = g[0]; const c = e && e.previousElementSibling; const r = e && e.getBoundingClientRect(); const cr = c && c.getBoundingClientRect(); const paper = document.querySelector('.mode-page');
     return { n: g.length, foot: document.querySelectorAll('[data-v2-icons=foot]').length, acts: e ? [...e.querySelectorAll('[data-action]')].map((b) => b.getAttribute('data-action')) : null, byCount: !!(c && c.classList.contains('wz-pagecount') && r.left >= cr.right), onScreen: !!(r && r.right <= innerWidth && r.bottom <= innerHeight), inPaper: !!(e && paper && paper.contains(e)) }; })()`);
   const rectPage = await app.evalJs(PAGE);
-  ok('TV14 with &texticons=page the same three stand beside the page count and not in the foot, and the page\'s rects are the same as with them in the foot',
-    pg.n === 1 && pg.foot === 0 && JSON.stringify(pg.acts) === JSON.stringify(['header-footer', 'copy', 'delete']) && pg.byCount && pg.onScreen && !pg.inPaper && rectPage === rectFootMisc, { pg, rectPage, rectFootMisc, rectFoot });
+  ok('TV14 with &texticons=page the same four stand beside the page count and not in the foot, and the page\'s rects are the same as with them in the foot',
+    pg.n === 1 && pg.foot === 0 && JSON.stringify(pg.acts) === JSON.stringify(['header-footer', 'forward-lock', 'copy', 'delete']) && pg.byCount && pg.onScreen && !pg.inPaper && rectPage === rectFootMisc, { pg, rectPage, rectFootMisc, rectFoot });
 
   // TV15: off
   await openAt(app, 'tv-misc', false);
