@@ -10,7 +10,7 @@ import { rateLimit } from './rateLimit';
 //   purgeSupportCopies(db)   deletes every copy 30 days old or older and says how many; the daily run (accountPurgeJob.ts) calls it
 // support_copies(id, user_id, kind, made_at, body) holds that and nothing else. NO route reads a body back and no role of the dashboard can reach the table: the only reader of a body is the database's owner, by hand, in Railway's own window
 // (never a lane, never a script that holds an address). Her download carries her own copies and her delete removes them (accountTables.ts). OFF: the router has no route until the turn-on (SUPPORT_COPY_ON).
-export const SUPPORT_COPY_ON = false;
+export const SUPPORT_COPY_ON = true;
 
 export const SUPPORT_KEEP_DAYS = 30;
 const PER_DAY = 5;

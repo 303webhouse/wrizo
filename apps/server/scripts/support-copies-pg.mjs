@@ -65,7 +65,10 @@ try {
   const shipped = mod.supportCopyRouter();
   const idx = strip(read('index.ts'));
   const src = strip(read('supportCopies.ts'));
-  ok('C3 as shipped it is OFF: the constant is false, the router has no route, and index.ts mounts it without a switch of its own', /export const SUPPORT_COPY_ON = false\b/.test(src) && shipped.stack.length === 0 && /app\.use\('\/api', supportCopyRouter\(\)\)/.test(idx), { routes: shipped.stack.length });
+  // PARKED (Dec 15: Nick's yes to the three Settings rows, 2:03 pm; Fable, 2:05 pm: they go on in the notice's own train), the old line verbatim:
+  //   ok('C3 as shipped it is OFF: the constant is false, the router has no route, and index.ts mounts it without a switch of its own', /export const SUPPORT_COPY_ON = false\b/.test(src) && shipped.stack.length === 0 && /app\.use\('\/api', supportCopyRouter\(\)\)/.test(idx), { routes: shipped.stack.length });
+  // SUCCESSOR:
+  ok('C3 as shipped it is ON (the turn-on): the constant is true, the router built with no options has its routes, and index.ts mounts it without a switch of its own', /export const SUPPORT_COPY_ON = true\b/.test(src) && shipped.stack.length > 0 && /app\.use\('\/api', supportCopyRouter\(\)\)/.test(idx), { routes: shipped.stack.length });
   const router = mod.supportCopyRouter({ on: true });
   const post = find(router);
   const get = find(router, 'get');

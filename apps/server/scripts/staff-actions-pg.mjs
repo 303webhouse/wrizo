@@ -74,7 +74,10 @@ try {
   await pool.query(`insert into staff_actions (user_id, what, why, at) values ($1, 'password_set', 'at your request', '2026-12-01T23:30:00Z'), ($1, 'account_restored', 'she wrote and asked', '2026-12-09T08:00:00Z'), ($2, 'alpha_invited', 'someone else', '2026-12-05T10:00:00Z')`, [a, b]);
   const shipped = mod.staffActionsRouter();
   const idx = strip(read('index.ts'));
-  ok('A5 as shipped it is OFF: the constant is false, the router has no route, and index.ts mounts it without a switch of its own', /export const STAFF_LIST_ON = false\b/.test(strip(read('staffActions.ts'))) && shipped.stack.length === 0 && /app\.use\('\/api', staffActionsRouter\(\)\)/.test(idx), { routes: shipped.stack.length });
+  // PARKED (Dec 15: Nick's yes to the three Settings rows, 2:03 pm; Fable, 2:05 pm: they go on in the notice's own train), the old line verbatim:
+  //   ok('A5 as shipped it is OFF: the constant is false, the router has no route, and index.ts mounts it without a switch of its own', /export const STAFF_LIST_ON = false\b/.test(strip(read('staffActions.ts'))) && shipped.stack.length === 0 && /app\.use\('\/api', staffActionsRouter\(\)\)/.test(idx), { routes: shipped.stack.length });
+  // SUCCESSOR:
+  ok('A5 as shipped it is ON (the turn-on): the constant is true, the router built with no options has its routes, and index.ts mounts it without a switch of its own', /export const STAFF_LIST_ON = true\b/.test(strip(read('staffActions.ts'))) && shipped.stack.length > 0 && /app\.use\('\/api', staffActionsRouter\(\)\)/.test(idx), { routes: shipped.stack.length });
   const router = mod.staffActionsRouter({ on: true });
   const get = find(router);
   const mine = get ? await call(get, a) : null;
