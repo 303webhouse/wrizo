@@ -33,7 +33,7 @@ const PARTS: Record<string, readonly string[]> = {
 
 // what dash_fill may read, column by column. Adding to this list is a privacy decision, not a code change.
 const FILL_COLUMNS: Record<string, readonly string[]> = {
-  users: ['id', 'created_at', 'account_deleted_at', 'words_written', 'alpha_consent_at'],
+  users: ['id', 'created_at', 'account_deleted_at', 'words_written', 'alpha_consent_at', 'totals_out_at'],
   sessions_log: ['user_id', 'started_at', 'desk_opened_at', 'first_keystroke_at', 'duration_sec', 'words', 'surface'],
   alpha_events: ['user_id', 'door', 'at'],
   first_steps_daily: ['day', 'step', 'n'],

@@ -433,6 +433,9 @@ async function applyMigrations(): Promise<void> {
   await pool.query(`alter table users add column if not exists alpha_invited_at timestamptz`);
   await pool.query(`alter table users add column if not exists alpha_consent_at timestamptz`);
   await pool.query(`alter table users add column if not exists alpha_asked_at timestamptz`);
+
+  // TRUST S7a - "LEAVE ME OUT OF THE TOTALS" (Q12; Fable, Dec 14, 3:39 pm). ONE nullable column, the same recipe: no default, no change to any old row. Set when she turns the switch on in Settings (totalsOutRoutes.ts), empty when it is off. The counts that start from an account (dashCounts.ts) leave an account that is set when a week is counted; a week already stored is never recounted.
+  await pool.query(`alter table users add column if not exists totals_out_at timestamptz`);
   // one row per door opened: whose, which (a word on alphaDoors.ts's list) and the day. No time of day. on delete cascade: it goes with the account.
   await pool.query(
     `create table if not exists alpha_events (
