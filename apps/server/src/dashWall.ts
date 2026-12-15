@@ -69,6 +69,9 @@ export async function buildDashWall(pool: Pool): Promise<void> {
 
     await client.query(`grant dash_support to current_user${version >= 160000 ? ' with inherit false, set true' : ''}`);
 
+    // and to dash_read, for the owner's own page (dashDoor.ts): the totals are read as the role that can read them and nothing else, never as the app
+    await client.query(`grant dash_read to current_user${version >= 160000 ? ' with inherit false, set true' : ''}`);
+
     // nobody makes things beside her tables, or scratch tables, unless named to (the app owns the database and keeps both)
     await client.query('revoke create on schema public from public');
     const db = (await client.query('select current_database() as name')).rows[0].name as string;

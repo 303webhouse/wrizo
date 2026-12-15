@@ -28,6 +28,7 @@ import { makeQuestionsRouter, QUESTIONS_ON } from './questions';
 import { makeNotesPresetRouter, NOTES_PRESET_ON } from './notesPreset';
 import { pool } from './db';
 import { signedInDayWatch } from './signedInDay';
+import { dashDoorRouter } from './dashDoor';
 import { logError } from './logSafe';
 import { getServerBuild } from './build';
 
@@ -129,6 +130,9 @@ app.use('/auth', authRouter);
 app.use('/auth', resetRouter);
 // TRUST T4: GET /auth/contact, public: the address the privacy notice and the terms tell writers to write to (the CONTACT_EMAIL setting).
 app.use('/auth', contactRouter);
+
+// TRUST stage F: the owner's dashboard. No route at all until DASH_DOOR_ON is true and both of its Railway settings exist (dashDoor.ts); to anyone but the owner it is not there.
+app.use('/api/owner', dashDoorRouter({ pool }));
 
 // ITEM 203 (P3): authenticate FIRST, then read the larger body.
 app.use('/api/sync', requireAuth, express.json({ limit: SYNC_BODY_LIMIT }));
