@@ -1,7 +1,7 @@
-// STUDIO · THE FIRST PAIR, FROM THE REAL BUILD (TUTOR-B; Fable, Dec 14, 2:28 am: "Fable reads the diff and the frames from the real build"). The six screens of STUDIO's frames of Dec 13, as the app draws them, in each theme and page tone.
+// STUDIO · THE FIRST PAIR, FROM THE REAL BUILD (TUTOR-B; Fable, Dec 14, 2:28 am: "Fable reads the diff and the frames from the real build"). The six screens of STUDIO's frames of Dec 13, and one of an opened waiting Card (Fable, Dec 14, 3:39 pm), as the app draws them, in each theme and page tone.
 // The two Studio addresses are stood in (the page's own fetch), so no AI is called; the world is STUDIO's made up one (SEED in apps/server/scripts/tutor-eval/studio.mjs).
 // Run: gh workflow run frames.yml --ref ci/actions-harness -f ref=<tip> -f screens_file=apps/desktop/scripts/frames/studio-first-pair.mjs
-//   -f screens=studio-1-buttons,studio-2-which-pages,studio-3-tick-list,studio-4-disagree,studio-5-board-after-add,studio-6-whats-missing -f themes=plateau,machina,flux -f tones=light -f widths=1366
+//   -f screens=studio-1-buttons,studio-2-which-pages,studio-3-tick-list,studio-4-disagree,studio-5-board-after-add,studio-6-whats-missing,studio-7-waiting-card -f themes=plateau,machina,flux -f tones=light -f widths=1366
 import { pathToFileURL } from 'node:url';
 import { guarded, withRoomPin } from './mockup-kit.mjs';
 
@@ -59,6 +59,27 @@ const pickFind = async (app) => { await click(app, '[data-studio-find]'); await 
 const goFind = async (app) => { await click(app, '[data-studio-go]'); await sleep(1200); };
 const tick = async (app, name) => { await app.evalJs(`document.querySelector(${J(`[data-studio-row=${J(name)}]`)})?.click(); null`); await sleep(200); };
 
+async function addFive(app, name) {
+  await open(app); await pickFind(app);
+  await app.evalJs("[...document.querySelectorAll('[data-studio-page]')].find((i) => !i.checked)?.click(); null"); await sleep(300);
+  await goFind(app);
+  for (const n of ["Orrin's Ford", 'Glass Abbey', 'Kettle Pass', 'Salt Marsh', 'Low Hallow']) await tick(app, n);
+  await click(app, '[data-studio-add]'); await sleep(1800);
+  if (await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'")) { await click(app, '.wz-tutor-grip'); await sleep(900); }
+  if (await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'")) fail(name, { why: 'the menu did not shut' });
+}
+/** is every Card seen (its middle and its four corners are a Card to the pointer) and is the band's label inside the Board's frame */
+const wholeBoard = (app) => app.evalJs(`(() => {
+  const cards = [...document.querySelectorAll('.board-canvas .board-box[data-kind="text"]')];
+  const hidden = [];
+  for (const c of cards) { const r = c.getBoundingClientRect(); const pts = [[r.left + r.width / 2, r.top + r.height / 2], [r.left + 4, r.top + 4], [r.right - 4, r.top + 4], [r.left + 4, r.bottom - 4], [r.right - 4, r.bottom - 4]];
+    if (!pts.every(([x, y]) => { const h = document.elementFromPoint(x, y); return !!h && !!h.closest('.board-box'); })) hidden.push((c.textContent || '').trim().slice(0, 16)); }
+  const l = document.querySelector('.wz-studio-band-label')?.getBoundingClientRect(); const v = document.querySelector('.board-canvas')?.parentElement?.getBoundingClientRect();
+  const label = !!l && !!v && l.top >= 0 && l.bottom <= Math.min(window.innerHeight, v.bottom);
+  const north = !!document.querySelector('[data-studio-north]');
+  return { ok: cards.length === 7 && hidden.length === 0 && label && north, hidden, label, north };
+})()`);
+
 const screens = {
   'studio-1-buttons': async (app, ctx) => { await open(app); const s = await state(app); if (s.view !== 'idle') fail('studio-1-buttons', s); say('studio-1-buttons', { ...s, tone: ctx.tone }); },
   'studio-2-which-pages': async (app, ctx) => { await open(app); await pickFind(app); const s = await state(app); if (s.view !== 'pick') fail('studio-2-which-pages', s); say('studio-2-which-pages', { ...s, tone: ctx.tone }); },
@@ -76,12 +97,28 @@ const screens = {
     const s = await state(app); if (s.view !== 'find' || !asked) fail('studio-4-disagree', { ...s, asked }); say('studio-4-disagree', { ...s, asked, tone: ctx.tone });
   },
   'studio-5-board-after-add': async (app, ctx) => {
-    await open(app); await pickFind(app);
-    await app.evalJs("[...document.querySelectorAll('[data-studio-page]')].find((i) => !i.checked)?.click(); null"); await sleep(300);
-    await goFind(app);
-    for (const n of ["Orrin's Ford", 'Glass Abbey', 'Kettle Pass', 'Salt Marsh', 'Low Hallow']) await tick(app, n);
-    await click(app, '[data-studio-add]'); await sleep(1800);
-    const s = await state(app); if (s.cards !== 7 || s.band !== '2') fail('studio-5-board-after-add', s); say('studio-5-board-after-add', { ...s, tone: ctx.tone });
+    await addFive(app, 'studio-5-board-after-add');
+    // the whole Board on the picture (Fable, Dec 14, 3:39 pm, b): the menu shut, and the Board's own zoom taken out until every Card and the band stand clear inside the frame
+    let fit = await wholeBoard(app);
+    for (let k = 0; k < 8 && !fit.ok; k += 1) { await app.keyCombo('-', { ctrl: true }); await sleep(700); fit = await wholeBoard(app); }
+    const s = await state(app);
+    if (s.cards !== 7 || s.band !== '2' || !fit.ok) fail('studio-5-board-after-add', { ...s, fit });
+    say('studio-5-board-after-add', { ...s, fit, tone: ctx.tone });
+  },
+  'studio-7-waiting-card': async (app, ctx) => {
+    await addFive(app, 'studio-7-waiting-card');
+    const p = await app.evalJs(`(() => { const b = [...document.querySelectorAll('.board-canvas .board-box[data-kind="text"]')].find((e) => (e.textContent || '').trim().startsWith('Low Hallow')); if (!b) return null; b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + 14 }; })()`);
+    if (!p) fail('studio-7-waiting-card', { why: 'no Card' });
+    await sleep(500);
+    await app.mouseMove(p.x, p.y);
+    for (const n of [1, 2]) {
+      await app.cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x: p.x, y: p.y, button: 'left', buttons: 1, clickCount: n, pointerType: 'mouse' });
+      await app.cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: p.x, y: p.y, button: 'left', buttons: 0, clickCount: n, pointerType: 'mouse' });
+    }
+    await sleep(1200);
+    const shown = await app.evalJs(`(() => { const d = document.querySelector('.board-popup-done'); let e = d; for (let i = 0; e && i < 6 && !(e.getAttribute('role') === 'dialog'); i += 1) e = e.parentElement; if (!e) return null; return (e.innerText + ' | ' + [...e.querySelectorAll('input, textarea, select')].map((x) => x.value).join(' | ')).replace(/\\s+/g, ' '); })()`);
+    if (!shown || !/Place/i.test(shown) || !/From/i.test(shown) || !/Where/i.test(shown) || !/Not placed yet/i.test(shown)) fail('studio-7-waiting-card', { shown });
+    say('studio-7-waiting-card', { shown: shown.slice(0, 300), tone: ctx.tone });
   },
   'studio-6-whats-missing': async (app, ctx) => {
     await open(app); await click(app, '[data-studio-missing]'); await sleep(500); await goFind(app);
