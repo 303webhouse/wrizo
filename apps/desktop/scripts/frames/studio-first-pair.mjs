@@ -73,7 +73,8 @@ const wholeBoard = (app) => app.evalJs(`(() => {
   const cards = [...document.querySelectorAll('.board-canvas .board-box[data-kind="text"]')];
   const hidden = [];
   for (const c of cards) { const r = c.getBoundingClientRect(); const pts = [[r.left + r.width / 2, r.top + r.height / 2], [r.left + 4, r.top + 4], [r.right - 4, r.top + 4], [r.left + 4, r.bottom - 4], [r.right - 4, r.bottom - 4]];
-    if (!pts.every(([x, y]) => { const h = document.elementFromPoint(x, y); return !!h && !!h.closest('.board-box'); })) hidden.push((c.textContent || '').trim().slice(0, 16)); }
+    const floor = (document.querySelector('.board-canvas')?.parentElement?.getBoundingClientRect().bottom ?? window.innerHeight) - 30;   // clear of a theme's foot bar, which takes no pointer
+    if (r.bottom > floor || !pts.every(([x, y]) => { const h = document.elementFromPoint(x, y); return !!h && !!h.closest('.board-box'); })) hidden.push((c.textContent || '').trim().slice(0, 16)); }
   const l = document.querySelector('.wz-studio-band-label')?.getBoundingClientRect(); const v = document.querySelector('.board-canvas')?.parentElement?.getBoundingClientRect();
   const label = !!l && !!v && l.top >= 0 && l.bottom <= Math.min(window.innerHeight, v.bottom);
   const north = !!document.querySelector('[data-studio-north]');
