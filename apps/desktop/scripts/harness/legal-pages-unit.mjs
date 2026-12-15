@@ -390,7 +390,8 @@ if (!factsSrc || !textSrc || !contactSrc) {
   await mut('ML15 (mutant) a number of days for the maker: L16 turns red (LANDED)', 'text', 'or how long it keeps it.', 'and that it deletes it within 30 days.', 'L16');
   await mut('ML16 (mutant) the maker named without its country: L16 turns red (LANDED)', 'text', 'it goes to DeepSeek, a company in China, which writes the reply.', 'it goes to DeepSeek, which writes the reply.', 'L16');
   await mut('ML19 (mutant) sentence 4 without its clause about the storage total: L19 turns red (LANDED)', 'text', ', and the storage total measures our own disk, so those are kept whole', '', 'L19');
-  await mut('ML20 (mutant) Studio without its No AI promise: L20 turns red (LANDED)', 'text', 'only after you have agreed, and never with No AI on.', 'only after you have agreed.', 'L20');
+  // the words changed here must be found in the LIVE sentence first: the Anthropic words parked in a comment beside it share most of the sentence, and a mutant of the comment proves nothing
+  await mut('ML20 (mutant) Studio with its maker named without its country: L20 turns red (LANDED)', 'text', 'the Pages you tick go to DeepSeek, a company in China, which reads them', 'the Pages you tick go to DeepSeek, which reads them', 'L20');
   // ML3 on the contact reader
   if (!contactSrc.includes('return isAddress(raw) ? raw : null;')) ok('ML3 (mutant) a contact reader that returns whatever it is given is flagged (LANDED)', false, 'mutation point not found');
   else { let rm; try { rm = await contactSuite(load(contactSrc.replace('return isAddress(raw) ? raw : null;', 'return (raw as string) ?? null;'))); } catch (e) { rm = { pass: false }; } ok('ML3 (mutant) a contact reader that returns whatever it is given is flagged: L6 turns red (LANDED)', rm.pass === false, ''); }
