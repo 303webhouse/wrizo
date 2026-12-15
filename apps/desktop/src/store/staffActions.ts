@@ -58,3 +58,11 @@ export function staffWhatWord(what: string, t: (key: 'staffWhatAccountRestored' 
 
 // the harness's door, as the Alpha record's and the switch's: it lets a browser check or a frame stand a signed-in writer up against a stand-in server. The real server still decides.
 if (typeof window !== 'undefined') (window as unknown as { wrizoStaffActions?: typeof staffActionsStore }).wrizoStaffActions = staffActionsStore;
+
+/** A day the way the app writes days elsewhere: "Dec 9", with the year only when it is not this year. A day the app cannot read is shown as it came. The server's day is a UTC date, so it is read as one. */
+export function staffDay(day: string, now: Date = new Date()): string {
+  const d = new Date(`${day}T00:00:00Z`);
+  if (Number.isNaN(d.getTime())) return day;
+  const sameYear = d.getUTCFullYear() === now.getUTCFullYear();
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(sameYear ? {} : { year: 'numeric' }), timeZone: 'UTC' });
+}

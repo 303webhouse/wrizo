@@ -98,6 +98,14 @@ else {
     /supportCopy\.available\s*&&/.test(panel) && /<button[^>]*data-support-copy/.test(panel) && !/<a\s[^>]*data-support-copy/.test(panel) && /openEntryFromAddress\(/.test(panel) && /supportCopyStore\.send\(/.test(panel) && /30 days/.test(chrome) && inLex && /supportCopyStore\.signIn/.test(card) && region.length > 0,
     { panel: /supportCopy\.available/.test(panel), lex: inLex, card: /supportCopyStore\.signIn/.test(card) });
 
+  // Fable, Dec 14, 8:44 pm, mend 3: the button breaks over four lines in a row beside its sentence, so it has its own row with the sentence under it; and the house writes Page and Board
+  const at = panel.indexOf('data-support-copy');
+  const before = at < 0 ? '' : panel.slice(Math.max(0, at - 260), at);
+  const note = (chrome.split('\n').find((l) => l.startsWith('  settingsSendCopyNote:')) || '');
+  ok('U7 "Send this to Wrizo" has its own row with the sentence under it (not beside it), and the sentence writes Page and Board as the house does',
+    at > 0 && !/wz-cascade-download"/.test(before) && /data-support-copy[\s\S]*?<\/button>\s*<\/div>\s*<div className="wz-cascade-row"><span[^>]*role="status">/.test(panel) && /Page or Board/.test(note) && !/page or board/.test(note),
+    { own: !/wz-cascade-download"/.test(before), note: note.slice(0, 120) });
+
   const mutate = async (name, anchor, to, pick) => {
     if (!storeSrc.includes(anchor)) { ok(name + ' (LANDED)', false, 'mutation point not found: ' + anchor.slice(0, 70)); return; }
     const res = await run(storeSrc.replace(anchor, to));
