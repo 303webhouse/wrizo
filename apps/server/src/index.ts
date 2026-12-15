@@ -16,6 +16,7 @@ import { startAccountPurge } from './accountPurgeJob';
 import { alphaRouter } from './alphaRoutes';
 import { totalsOutRouter } from './totalsOutRoutes';
 import { staffActionsRouter } from './staffActions';
+import { supportCopyRouter } from './supportCopies';
 import { cardHeldRouter } from './cardHeldRoutes';
 import { tutorNotesRouter } from './tutorNotesRoutes';
 import { firstStepsRouter } from './firstStepsRoutes';
@@ -139,6 +140,8 @@ app.use('/api', alphaRouter);
 app.use('/api', totalsOutRouter());
 // TRUST S7c: the list of what staff did on her account (Q14), her own rows only, there only after the turn-on (STAFF_LIST_ON in staffActions.ts)
 app.use('/api', staffActionsRouter());
+// TRUST S7d: "send this Page or Board to Wrizo" (Q15): one route, no route to read a copy back, there only after the turn-on (SUPPORT_COPY_ON in supportCopies.ts)
+app.use('/api', supportCopyRouter());
 // The phone companion's one question (MOBILE-B): GET /api/card-held/:id, yes or no for her own account, behind requireAuth.
 app.use('/api', cardHeldRouter);
 // The Tutor's notes on file (item 7): /api/tutor/notes, each behind requireAuth, mounted BEFORE tutorRouter so the chat's 10-a-minute model limit never throttles her own notes screen.
