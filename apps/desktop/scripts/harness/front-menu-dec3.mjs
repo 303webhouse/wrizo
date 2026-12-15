@@ -6,7 +6,7 @@
 //   M3  no row of its own for "H": the picker holds P to H3, and on a heading line the + and - join that row
 //   M4  the block quote has a drawn mark, not a bare character that reads as a stray dot
 //   M5  the four commands are drawings alone, each named to a screen reader (Nick's rule, Dec 4: icons before words; the pop-up that names each is read by sweep-icons-dec5)
-//   M6  Find and the three dots share one line at the foot of the menu, with nothing blank below them
+//   M6  Find stands at the foot of the menu with nothing blank below it (Dec 13: the three dots are drawn only where they open something; first read: Find and the dots sharing one line)
 //   M7  at that foot, Find stands inside the menu's left margin and whole, and the three dots at its right (seen in the first frames: Find ran into the edge and the dots stood mid-foot)
 //
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/front-menu-dec3.mjs
@@ -39,9 +39,10 @@ const PARA = `(() => { const f = document.querySelector('${PANEL} [data-text-fol
     quoteDrawn: !!q && !!q.querySelector('svg') && (q.textContent || '').trim() === '' }; })()`;
 const COMMANDS = `[...document.querySelectorAll('${PANEL} .wz-actions .wz-action-btn')].map((b) => { const w = [...b.querySelectorAll('span')].map((s) => s).find((s) => (s.textContent || '').trim()); const r = w ? w.getBoundingClientRect() : null;
   return { says: w ? w.textContent.trim() : '', label: b.getAttribute('aria-label'), seen: !!r && r.width > 8 && r.height > 6 && r.right <= b.getBoundingClientRect().right + 1 }; })`;
-const FOOT = `(() => { const find = document.querySelector('${PANEL} [data-front-find]'), dots = document.querySelector('${PANEL} .wz-sliver-instruments-btn'), panel = document.querySelector('${PANEL}'); if (!find || !dots || !panel) return { find: !!find, dots: !!dots };
-  const mid = (el) => { const r = el.getBoundingClientRect(); return Math.round(r.top + r.height / 2); }; const foot = dots.closest('.wz-sliver-instruments').getBoundingClientRect(); const p = panel.getBoundingClientRect();
-  return { find: true, dots: true, apart: Math.abs(mid(find) - mid(dots)), below: Math.round(p.bottom - foot.bottom), findLeft: Math.round(find.getBoundingClientRect().left - p.left), findBottom: Math.round(p.bottom - find.getBoundingClientRect().bottom), dotsRight: Math.round(p.right - dots.getBoundingClientRect().right), scrolls: panel.scrollHeight - panel.clientHeight }; })()`;
+// the foot's reading, dots optional since Dec 13 (they are not drawn where they open nothing). The line as it stood is kept in git history (085f10b14's parent).
+const FOOT = `(() => { const find = document.querySelector('${PANEL} [data-front-find]'), panel = document.querySelector('${PANEL}'); if (!find || !panel) return { find: !!find };
+  const p = panel.getBoundingClientRect(); const fr = find.getBoundingClientRect();
+  return { find: true, dots: !!document.querySelector('${PANEL} .wz-sliver-instruments-btn'), findLeft: Math.round(fr.left - p.left), findBottom: Math.round(p.bottom - fr.bottom), scrolls: panel.scrollHeight - panel.clientHeight }; })()`;
 
 await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
@@ -66,8 +67,12 @@ await withHarness(async (app) => {
     // a long tab (Machina's) is read at its end: the foot stands there
     await ev("(() => { const p = document.querySelector('.wz-sliver-panel'); if (p) p.scrollTop = p.scrollHeight; return true; })()"); await sleep(300);
     const foot = await ev(FOOT);
-    ok(`M6 [${name}]: Find and the three dots share one line at the foot of the menu, nothing blank below`, foot.find && foot.dots && foot.apart <= 6 && foot.below <= 24, foot);
-    ok(`M7 [${name}]: Find stands inside the left margin and whole, the three dots at the right`, foot.find && foot.findLeft >= 8 && foot.findLeft <= 24 && foot.findBottom >= 4 && foot.dotsRight >= 4 && foot.dotsRight <= 28, foot);
+    // SUPERSEDED (POLISH, Dec 13: the three dots draw only where they open something; on a Draft Page they open nothing, so they are not drawn; front-foot-dots-dec13.mjs). As it stood, verbatim:
+    //  ok(`M6 [${name}]: Find and the three dots share one line at the foot of the menu, nothing blank below`, foot.find && foot.dots && foot.apart <= 6 && foot.below <= 24, foot);
+    ok(`M6 [successor] [${name}]: Find stands at the foot with nothing blank below it`, foot.find && foot.findBottom >= 4 && foot.findBottom <= 40, foot);
+    // SUPERSEDED (same reason). As it stood, verbatim:
+    //  ok(`M7 [${name}]: Find stands inside the left margin and whole, the three dots at the right`, foot.find && foot.findLeft >= 8 && foot.findLeft <= 24 && foot.findBottom >= 4 && foot.dotsRight >= 4 && foot.dotsRight <= 28, foot);
+    ok(`M7 [successor] [${name}]: Find stands inside the left margin and whole`, foot.find && foot.findLeft >= 8 && foot.findLeft <= 24 && foot.findBottom >= 4, foot);
     await ev("(() => { const p = document.querySelector('.wz-sliver-panel'); if (p) p.scrollTop = 0; return true; })()"); await sleep(200);
     const ss = await ev(SUPSUB);
     ok(`M1 [${name}]: x² and x₂ read as two things`, !!ss && ss.sub - ss.sup >= 3, ss);

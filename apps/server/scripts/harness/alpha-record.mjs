@@ -3,7 +3,7 @@
 // alphaRecord.ts and accountTables.ts are transpiled and run. No address, name or password is used or printed.
 //   A1  nothing is kept unless she is marked, has said yes, is not deleted and the Alpha is not over
 //   A2  only doors on the fixed list are kept; anything else sent is dropped
-//   A3  at most 100 a request and 500 a day
+//   A3  at most 100 a request and 100 a day
 //   A4  a row holds her id, the door and the day: nothing else, and the day is the server's own
 //   A5  yes stamps consent; no clears it and deletes HER rows at once, in one transaction; a writer who is not marked can answer nothing
 //   A6  what she is told: invited, asked, on; an Alpha that is over invites no one
@@ -114,7 +114,7 @@ try { Doors = load(doorsSrc); R0 = mk(recordSrc); } catch (e) { loadError = Stri
 const LABELS = {
   A1: 'A1 nothing is kept unless she is marked, said yes, is not deleted and the Alpha is not over',
   A2: 'A2 only doors on the fixed list are kept',
-  A3: 'A3 at most 100 a request and 500 a day',
+  A3: 'A3 at most 100 a request and 100 a day',
   A4: 'A4 a row holds her id, the door and the day, and nothing else',
   A5: 'A5 yes stamps consent; no deletes her rows at once, in one transaction; an unmarked writer answers nothing',
   A6: 'A6 she is told invited, asked and on; an Alpha that is over invites no one',
@@ -142,9 +142,9 @@ async function suite(M) {
   });
   await run('A3', async () => {
     const big = fakeDb(WRITERS); const a = await note(big, 'yes', Array(250).fill('rail:plan'));
-    const near = fakeDb(WRITERS, [...ev('yes', 498), ...ev('yes', 40, YESTERDAY), ...ev('other', 400)]); const b = await note(near, 'yes', Array(10).fill('rail:plan'));
-    const full = fakeDb(WRITERS, ev('yes', 500)); const c = await note(full, 'yes', ['rail:plan']);
-    return { pass: a === 100 && big.state.events.length === 100 && b === 2 && c === 0 && full.state.events.length === 500, detail: J({ a, b, c }) };
+    const near = fakeDb(WRITERS, [...ev('yes', 98), ...ev('yes', 40, YESTERDAY), ...ev('other', 400)]); const b = await note(near, 'yes', Array(10).fill('rail:plan'));
+    const full = fakeDb(WRITERS, ev('yes', 100)); const c = await note(full, 'yes', ['rail:plan']);
+    return { pass: a === 100 && big.state.events.length === 100 && b === 2 && c === 0 && full.state.events.length === 100, detail: J({ a, b, c }) };
   });
   await run('A4', async () => {
     const db = fakeDb(WRITERS); await note(db, 'yes', ['new:story']);

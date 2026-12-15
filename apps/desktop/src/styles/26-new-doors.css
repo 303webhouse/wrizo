@@ -175,10 +175,10 @@
 .wz-doors-which{ margin:1px 0 0; line-height:0; }
 .wz-doors-sr{ position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 .wz-doors-hand{ display:inline-block; width:146px; height:33px; color:#FFF3DC; background-color:currentColor; -webkit-mask:url('../assets/arbor-hand-which-door.png') center / contain no-repeat; mask:url('../assets/arbor-hand-which-door.png') center / contain no-repeat; }   /* Nick's drawing, never redrawn */
-:root[data-arbor2][data-theme='plateau'] .wz-door{ background:#4B5329; border-color:rgba(255,248,234,.8); color:#FFF8EA; transition:transform .18s ease, box-shadow .18s ease; }
+:root[data-arbor2][data-theme='plateau'] .wz-door{ background:#4B5329; border-color:rgba(255,248,234,.8); color:#FFF8EA; transition:box-shadow .18s ease; }
 :root[data-arbor2][data-theme='plateau'] .wz-door-word{ font-family:var(--font-prose); }
 :root[data-arbor2][data-theme='plateau'] .wz-door-hint{ font-style:italic; color:#F6EFDD; }
-:root[data-arbor2][data-theme='plateau'] .wz-door:hover, :root[data-arbor2][data-theme='plateau'] .wz-door:focus-visible{ box-shadow:inset 0 0 0 1.5px var(--brass); border-color:var(--brass); transform:translateY(-3px); }
+:root[data-arbor2][data-theme='plateau'] .wz-door:hover, :root[data-arbor2][data-theme='plateau'] .wz-door:focus-visible{ box-shadow:inset 0 0 0 1.5px var(--brass); border-color:var(--brass); }
 :root[data-arbor2][data-theme='plateau'] .wz-door:hover .wz-door-art, :root[data-arbor2][data-theme='plateau'] .wz-door:focus-visible .wz-door-art{ stroke:var(--brass); }
 :root[data-arbor2][data-theme='plateau'] .wz-door[aria-expanded='true']{ background:#3F4622; transform:none; }
 :root[data-arbor2][data-theme='plateau'] .wz-door[aria-expanded='true']::before{ background:var(--brass); }

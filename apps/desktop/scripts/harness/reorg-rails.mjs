@@ -1,3 +1,6 @@
+// SUPERSEDED IN PART (POLISH, Dec 13: the house rule, Title Case on buttons: "Full Screen", "Sign Out", "Log Out", "Ask Before Deleting", "Delete My Account", "Download Everything"; Fable, 6:55 am, item 2).
+// The lines below stood as follows, verbatim (line numbers are those of the file before this header); the live lines carry the new words:
+//   237: const ruled = (k, html) => (theme === 'flux' && k === 'settings' ? html.replace('>Sign out<', '>Log out<') : html);
 // THE REORG'S RAILS (POLISH; Fable cleared the plan Nov 14 with five changes, claude/live-feedback-nov14i.md). Steps 1 and 2: the switch and
 // the rail's shell, then PROJECTS (counts, New project, pins in memory, list or boxes). Machina only, behind ?reorg=1.
 //
@@ -234,7 +237,7 @@ await withHarness(async (app) => {
     if (!golden) return ['no golden'];
     // SUPERSEDED (INK, Nov 23: FIX's splash work made Flux's Settings action read "Log out", declared in c13-10c as cascadeSettingsSignOut@flux; that one word is the only difference from the golden, read byte for byte). The original, verbatim:
     // return Object.keys(golden.surfaces[theme] || {}).filter((k) => (got[k] ?? 'null') !== golden.surfaces[theme][k]);
-    const ruled = (k, html) => (theme === 'flux' && k === 'settings' ? html.replace('>Sign out<', '>Log out<') : html);
+    const ruled = (k, html) => (theme === 'flux' && k === 'settings' ? html.replace('>Sign Out<', '>Log Out<') : html);
     // SUPERSEDED (PRESETS-B items 4-5, Nov 24: the library's eight new decks are eight more buttons in the Plan pop-out's Presets list - intended product DOM, the deck list lengthening 14 -> 22; where they stand differs by theme, so the check takes exactly those eight out of the live DOM and holds EVERYTHING else to the golden byte for byte). The original, verbatim:
     // return Object.keys(golden.surfaces[theme] || {}).filter((k) => (got[k] ?? 'null') !== ruled(k, golden.surfaces[theme][k]));
     // PARKED (PRESETS-B, Dec 1, the second wave: six decks join the 22; Fable, Dec 1 8:52 pm). The original, verbatim:
@@ -745,9 +748,15 @@ await withHarness(async (app) => {
   // && routes.blank === `#/page/new?binder=${S}` && routes.board === `#/page/new?kind=board&binder=${S}`
   // && !!bornScreen && !!bornScreen.projectId && bornScreen.pageType === 'script' && !!bornResearch && bornResearch.projectId === S && bornResearch.pageType === 'board',
   // JSON.stringify({ kinds: d0 && d0.kinds, routes, bornScreen, bornResearch }));
-  ok('D1 [successor 4]: NEW DOC - the six door cards (Blank, Story, Script, Paper, Work, Guide), then More, and no New Board (it is the Boards pop-out\'s own door since Dec 2); Blank is an unborn page, and the Boards pop-out\'s New Board door an unborn board, in Top Drawer\'s set; Feature behind Script makes a screenplay page at once; the research-paper deck, found in More, makes its board in that set',
+  // PARKED, NOT DELETED (FIX, Dec 13; Nick, 2:58 am: a Blank page made from the rail opens in Draft, so its address now asks for it with `in=text`). The check as it stood, verbatim; live successor below:
+  // ok('D1 [successor 4]: NEW DOC - the six door cards (Blank, Story, Script, Paper, Work, Guide), then More, and no New Board (it is the Boards pop-out\'s own door since Dec 2); Blank is an unborn page, and the Boards pop-out\'s New Board door an unborn board, in Top Drawer\'s set; Feature behind Script makes a screenplay page at once; the research-paper deck, found in More, makes its board in that set',
+  //   !!d0 && JSON.stringify(d0.kinds.map((k) => k[0])) === JSON.stringify(['blank', 'story', 'script', 'paper', 'work', 'guide', 'more'])
+  //   && routes.blank === `#/page/new?binder=${S}` && routes.board === `#/page/new?kind=board&binder=${S}`
+  //   && !!bornScreen && !!bornScreen.projectId && bornScreen.pageType === 'script' && !!bornResearch && bornResearch.projectId === S && bornResearch.pageType === 'board',
+  //   JSON.stringify({ kinds: d0 && d0.kinds, routes, bornScreen, bornResearch }));
+  ok('D1 [successor 5]: NEW DOC - the six door cards (Blank, Story, Script, Paper, Work, Guide), then More, and no New Board (it is the Boards pop-out\'s own door since Dec 2); Blank is an unborn page in Top Drawer\'s set that asks to open in Draft (`in=text`), and the Boards pop-out\'s New Board door an unborn board; Feature behind Script makes a screenplay page at once; the research-paper deck, found in More, makes its board in that set',
     !!d0 && JSON.stringify(d0.kinds.map((k) => k[0])) === JSON.stringify(['blank', 'story', 'script', 'paper', 'work', 'guide', 'more'])
-    && routes.blank === `#/page/new?binder=${S}` && routes.board === `#/page/new?kind=board&binder=${S}`
+    && routes.blank === `#/page/new?binder=${S}&in=text` && routes.board === `#/page/new?kind=board&binder=${S}`
     && !!bornScreen && !!bornScreen.projectId && bornScreen.pageType === 'script' && !!bornResearch && bornResearch.projectId === S && bornResearch.pageType === 'board',
     JSON.stringify({ kinds: d0 && d0.kinds, routes, bornScreen, bornResearch }));
   // D2: Recent - touch three pages in a known order through the app's own seam, then read
