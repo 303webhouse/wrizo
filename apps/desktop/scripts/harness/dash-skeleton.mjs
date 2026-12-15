@@ -150,7 +150,7 @@ ok('K15 S6 follows TRUST\'s shape: asked and stopped, storage files and database
 });
 
 // K16: S7 (Fable, Dec 15, 2:12 pm; Nick, 2:03 and 2:10 pm). The record is TRUST's `readOpened` (dashOpened.ts, `trust/dash-opened` 02750b95d): rows of { at, who, screen }, newest first, `at` a UTC stamp, `screen` one of the eight words `dash.opened` takes.
-// The lookup's answer is the five facts he allowed: the day made, the Alpha state, the "leave me out" state, active or not (open, deleted, waiting to be purged), the day last signed in (which may not be kept yet). TRUST has not built it, so the field names are the skeleton's.
+// The lookup's answer is the five facts he allowed: the day made, the Alpha state, the "leave me out" state, active or not (open, deleted, waiting to be purged), the day last signed in (which may not be kept yet). The field names and words are TRUST's own (TRUST-door-routes-for-NOMAD-dec15.md): { kind: 'found', madeOn, alpha, leftOut, state, lastSignedInOn }, or { kind: 'none' }.
 // Nothing more is drawn even if it is handed over, and the screen offers nothing that writes, deletes or exports.
 ok('K16 S7 draws the record of who opened the dashboard and the lookup\'s five facts, nothing more, and no button that writes', () => {
   const ctx = load();
@@ -158,8 +158,8 @@ ok('K16 S7 draws the record of who opened the dashboard and the lookup\'s five f
   const names = ['Sign-in', 'This Week', 'Coming Back', 'Writing', 'Doors', 'First Steps', 'Upkeep', 'Support and Access'];
   const d = vm.runInContext('DASH.fixtures.s7', ctx);
   const shape = Array.isArray(d.opened) && d.opened.length >= 3 && d.opened.every((r) => Object.keys(r).sort().join() === 'at,screen,who' && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(r.at) && words.includes(r.screen) && !r.who.includes('@'))
-    && d.answer && Object.keys(d.answer).sort().join() === 'alpha,lastSignedIn,leftOut,made,state';
-  if (!shape) return 'the fixture is not the shape: opened [{at, who, screen}] and answer {made, alpha, leftOut, state, lastSignedIn}';
+    && d.answer && Object.keys(d.answer).sort().join() === 'alpha,kind,lastSignedInOn,leftOut,madeOn,state' && d.answer.kind === 'found';
+  if (!shape) return 'the fixture is not the shape: opened [{at, who, screen}] and answer {kind, madeOn, alpha, leftOut, state, lastSignedInOn}';
   const draw = (change) => { const c = load(); if (change) vm.runInContext(`(function (d) { ${change} })(DASH.fixtures.s7)`, c); return view(c, 's7', 'light'); };
   const main = (html) => clean((/<main[^]*<\/main>/.exec(html) || [''])[0]);
   const bad = [];
@@ -170,11 +170,11 @@ ok('K16 S7 draws the record of who opened the dashboard and the lookup\'s five f
   };
   want('the record', `d.opened = ${JSON.stringify(words.map((w, i) => ({ at: `2026-12-15T06:0${i}:09Z`, who: 'PROBE-WHO', screen: w })))};`, ['PROBE-WHO', 'Dec 15', '06:07 UTC', ...names], ['first_steps', 'sign_in', 'this_week']);
   want('an empty record', 'd.opened = [];', ['No one has opened it yet']);
-  want('an open account', "d.answer = { made: '2026-10-14', alpha: 'PROBE-ALPHA', leftOut: false, state: 'open', lastSignedIn: '2026-12-09' };", ['Oct 14, 2026', 'PROBE-ALPHA', 'Counted in the totals', 'Open', 'Dec 9, 2026'], ['Deleted', 'Waiting to be deleted', 'Left out of the totals']);
+  want('an open account', "d.answer = { kind: 'found', madeOn: '2026-10-14', alpha: 'PROBE-ALPHA', leftOut: false, state: 'open', lastSignedInOn: '2026-12-09' };", ['Oct 14, 2026', 'PROBE-ALPHA', 'Counted in the totals', 'Open', 'Dec 9, 2026'], ['Deleted', 'Waiting to be deleted', 'Left out of the totals']);
   want('a deleted account', "d.answer.state = 'deleted'; d.answer.leftOut = true;", ['Deleted', 'Left out of the totals'], ['Counted in the totals', 'Waiting to be deleted']);
-  want('an account waiting to be purged', "d.answer.state = 'waiting';", ['Waiting to be deleted']);
-  want('no sign-in day kept', 'd.answer.lastSignedIn = null;', ['No sign-in day kept yet'], ['Dec 9, 2026']);
-  want('no such account', 'd.answer = null;', ['No account found'], ['Last signed in', 'Oct 14, 2026']);
+  want('an account waiting to be purged', "d.answer.state = 'waiting to be purged';", ['Waiting to be deleted']);
+  want('no sign-in day kept', 'd.answer.lastSignedInOn = null;', ['No sign-in day kept yet'], ['Dec 9, 2026']);
+  want('no such account', "d.answer = { kind: 'none' };", ['No account found'], ['Last signed in', 'Oct 14, 2026']);
   want('more than the five facts', "d.answer.email = 'PROBE-EMAIL'; d.answer.name = 'PROBE-NAME'; d.answer.pages = 'PROBE-PAGES';", [], ['PROBE-EMAIL', 'PROBE-NAME', 'PROBE-PAGES']);
   want('as shipped', '', [], ['Password Reset', 'Recover', 'Copies she sent', 'Staff actions', 'Pages · Boards', 'email shows here', 'undefined', 'NaN', '[object', 'null']);
   if (/<button|class="btn|<form|<input/.test((/<main[^]*<\/main>/.exec(draw('')) || [''])[0])) bad.push('a control that acts is drawn in the screen');
