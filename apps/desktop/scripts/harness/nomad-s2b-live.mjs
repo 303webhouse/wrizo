@@ -101,7 +101,9 @@ await withHarness(async (app) => {
   await press('.nomad-here'); await settle();
   await press(".wz-strip-foot .wz-strip-item[data-category='settings']");
   const sw = await app.waitFor("!!document.querySelector('[data-rail-names-switch]')", { label: 'the Rail names switch', timeout: 8000 }).then(() => true).catch(() => false);
-  if (sw) { await app.evalJs("document.querySelector('[data-rail-names-switch]').click()"); await sleep(900); }
+  // PARKED (Dec 13: the rail's names are OFF until she turns them on - Nick, 2:58 am; Fable, 2:59 am - so this click would turn them ON). The line, verbatim:
+  //  if (sw) { await app.evalJs("document.querySelector('[data-rail-names-switch]').click()"); await sleep(900); }
+  if (sw) { await app.evalJs("(() => { const b = document.querySelector('[data-rail-names-switch]'); if (b && b.getAttribute('aria-checked') === 'true') b.click(); })()"); await sleep(900); }
   const names = await app.evalJs(`(() => { const rail = document.querySelector('.wz-reorg-rail'); const item = rail && rail.querySelector(".wz-strip-item[data-category='reorg-docs']"); const label = item && item.querySelector('.wz-strip-label'), glyph = item && item.querySelector('.wz-strip-glyph'); if (!label || !glyph) return null;
     const b = label.getBoundingClientRect(), c = getComputedStyle(label), g = getComputedStyle(glyph, '::before'), gb = glyph.getBoundingClientRect();
     return { off: rail.getAttribute('data-rail-names'), labelW: Math.round(b.width), labelH: Math.round(b.height), display: c.display, mask: (g.maskImage || g.webkitMaskImage || 'none') !== 'none', glyphW: Math.round(gb.width) }; })()`);

@@ -52,6 +52,9 @@ await withHarness(async (app) => {
       await app.waitFor("!!document.querySelector('[data-reorg-rail]')", { label: 'the rail', timeout: 20000 }).catch(() => {});
       await app.waitFor("typeof window.wrizoRail === 'object' || !!document.querySelector('[data-reorg-rail] [data-category]')", { label: 'the rail ready', timeout: 20000 }).catch(() => {});
       await sleep(900);
+      // Dec 13 (Nick, 2:58 am; Fable, 2:59 am): an untouched rail shows icons alone, its words on hover. These checks read the foot's DRAWN names, so she is given the names on, by the app's own preference seam
+      // (the choice the Rail names switch saves); the switch itself is read by rail-hover-dec13.mjs and rail-names-d8.mjs.
+      await app.evalJs("window.wrizoPrefs.set('railNames', { on: true }); null"); await sleep(700);
       // pin the Project's pages from the Pages pop-out, once, up to three pins
       for (let i = 0; i < 3; i += 1) {
         const have = await app.evalJs("document.querySelectorAll('[data-reorg-rail] [data-reorg-pin]').length");

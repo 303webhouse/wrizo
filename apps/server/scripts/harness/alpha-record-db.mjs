@@ -4,7 +4,7 @@
 //   D2  a writer who is not invited: no card, no answer taken, nothing kept
 //   D3  inviting: "invited", "already invited", "no such account"
 //   D4  after her yes: only listed doors are kept, each with the database's own day, and the table holds nothing else
-//   D5  no more than 500 doors a writer a day
+//   D5  no more than 100 doors a writer a day
 //   D6  her "no" removes her rows and nobody else's
 //   D7  a switch-off that is still being written holds the door count back, and then nothing is kept
 //   D8  removing an account for good removes its rows
@@ -80,7 +80,7 @@ async function main() {
     ok('D4: after her yes only the listed doors are kept, each with the database\'s own day', s2.on && s2.asked && n1 === 2 && J(rows) === J([{ door: 'rail:journal', today: true }, { door: 'new:story', today: true }]), { s2, n1, rows });
 
     for (let i = 0; i < 6; i += 1) await alphaNoteDoors(pool, a, Array(100).fill('rail:plan'), false);
-    ok('D5: no more than 500 doors a writer a day', (await count(a)) === 500, await count(a));
+    ok('D5: no more than 100 doors a writer a day', (await count(a)) === 100, await count(a));
 
     await alphaNoteDoors(pool, b, ['rail:trash', 'rail:theme'], false);
     await alphaAnswer(pool, a, false, false);

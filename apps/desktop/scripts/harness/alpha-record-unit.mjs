@@ -1,3 +1,4 @@
+// SUPERSEDED IN PART (POLISH, Dec 13: Title Case on buttons, "Download Everything"; Fable, 6:55 am, item 2). The line stood as: 151: ... said.includes('"Download everything"') ... (line number before this header). The live line carries the new word.
 // TRUST Q5 - THE ALPHA RECORD, THE APP'S HALF (Nick ruled Q5 A, Dec 1; Fable accepted the plan Dec 2, 10:24 pm): nothing leaves the device without her yes; only door words are ever sent; the card and the switch are hers only if
 // she is invited; and the Privacy notice says what the code does. BROWSERLESS: the real store/alphaRecord.ts, alphaDoors.ts, legalText.ts and legalFacts.ts are transpiled and run; fetch and the timer are stand-ins.
 //   B1  not on (not invited, not asked, said no): nothing is ever sent
@@ -148,7 +149,7 @@ function notice(text) {
     what: /which door it was and the day/.test(said) && /side rail/.test(said) && /something new/.test(said),
     never: /never keep your words, a title, the name of anything you make, or anything about your device in this record/.test(said),
     stop: said.includes('"Share which doors I open"') && /Turning it off deletes what we have, at once/.test(said),
-    end: /When the Alpha ends, all of it is deleted/.test(said) && said.includes('"Download everything"') && /removed when your account is removed/.test(said),
+    end: /When the Alpha ends, all of it is deleted/.test(said) && said.includes('"Download Everything"') && /removed when your account is removed/.test(said),
     exception: /no analytics except the Alpha record described below/.test(all) && !/no analytics, and/.test(all),
     // PARKED (Dec 4: the notice changed again when Nick ruled DeepSeek named), the old line verbatim:
     //   dated: T.PRIVACY.updated === 'Last changed: December 3, 2026',

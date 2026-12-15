@@ -159,7 +159,9 @@ await withHarness(async (app) => { await pinClock(app, 12); try {
   // "+ Graft..." is GRAFTS' alone now; off the flag there is no BOARD view, so the ruling is Arbor's). Original, verbatim:
   // ok('B1 BOARD: "+ Graft..." is there and no Cards / Sources / Pages group is drawn', !!bd.pane && bd.pane.add && !bd.pane.groups.some((g) => ['Cards', 'Sources', 'Pages', 'SharedTags'].includes(g)), JSON.stringify(bd.pane));
   // SUCCESSOR B1c: BOARD draws no "+ Graft..." and no Cards / Sources / Pages group.
-  ok('B1c BOARD: no "+ Graft..." (GRAFTS\' alone) and no Cards / Sources / Pages group is drawn', !!bd.pane && !bd.pane.add && !bd.pane.groups.some((g) => ['Cards', 'Sources', 'Pages', 'SharedTags'].includes(g)), JSON.stringify(bd.pane));
+  // SUPERSEDED (Dec 14, CHAT 1 for POLISH's Board tab `e64f4190f`, cleared by Fable Dec 13, 6:55 am and 12:52 pm: with no board joined to the page, the Board tab says "No boards here yet." and keeps the "+ Source..." picker beside it as the one next step). The original, verbatim:
+  // ok('B1c BOARD: no "+ Graft..." (GRAFTS\' alone) and no Cards / Sources / Pages group is drawn', !!bd.pane && !bd.pane.add && !bd.pane.groups.some((g) => ['Cards', 'Sources', 'Pages', 'SharedTags'].includes(g)), JSON.stringify(bd.pane));
+  ok('B1c BOARD: no Cards / Sources / Pages group is drawn (the empty Board tab keeps the "+ Source..." picker beside its line)', !!bd.pane && bd.pane.add === true && !bd.pane.groups.some((g) => ['Cards', 'Sources', 'Pages', 'SharedTags'].includes(g)), JSON.stringify(bd.pane));
   await clickSel(app, '#wz-tutor-tab-links'); await sleep(400);
   const gr = await read(app);
   ok('B1 GRAFTS: no Boards group is drawn there', !!gr.pane && gr.pane.add && !gr.pane.groups.includes('Boards'), JSON.stringify(gr.pane));

@@ -1,7 +1,7 @@
 // A BOARD'S FRONT MENU CARRIES NO PROGRESS TRACKING (Fable, Dec 4, 7:42 pm; Nick, on a Board in Machina). No Unit, Goal, Progress, Timer or "Use Theme Progress Tracker", no switch for it and no
 // door to it, in any theme, on either tab. A Page keeps it. Nothing saved changes. Read with a real pointer.
 //   N   every theme at 1366 and 2560, each tab of the Board's Front menu: the menu is open with its tools, and holds no progress foot, switch, menu or word
-//   K   a Page keeps it: SETTINGS' Session shows the theme tracker, the goal, what it counts, the timer and progress; its Front menu keeps its "..."
+//   K   a Page keeps it: SETTINGS' Session shows the theme tracker, the goal, what it counts, the timer and progress; its Front menu draws no "..." where it would open nothing (Dec 13; it kept them before)
 //   W   nothing saved changed: the writing settings and the Board's record are what they were
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/board-front-no-progress-dec4.mjs
 // READS BOTH ROOMS (Fable, Dec 4: the harness pins Arbor's and Machina's room to night; this file runs whole by night, then whole by day, each read back).
@@ -82,7 +82,9 @@ await withHarness(async (app) => {
     if (await ev("document.querySelector('[data-reorg-group=\"session\"] [data-session-fold]')?.getAttribute('aria-expanded') === 'false'")) await press('[data-reorg-group="session"] [data-session-fold]');
     await sleep(400);
     const rows = await ev("[...document.querySelectorAll('[data-reorg-group=\"session\"] [data-session-row]')].filter((e) => e.getBoundingClientRect().height > 0).map((e) => e.getAttribute('data-session-row'))");
-    ok(`K [${name}]: a Page keeps it: its Front menu keeps its "...", and SETTINGS' Session shows the tracker, goal, counts, timer and progress`, dots && door && ['tracker', 'goal', 'counts', 'timer', 'progress'].every((r) => rows.includes(r)), { dots, door, rows });
+    // SUPERSEDED (POLISH, Dec 13: the foot's three dots are drawn only where they open something; on a Draft Page in the reorg the Session is in SETTINGS, so they opened an empty box; front-foot-dots-dec13.mjs). As it stood, verbatim:
+    //  ok(`K [${name}]: a Page keeps it: its Front menu keeps its "...", and SETTINGS' Session shows the tracker, goal, counts, timer and progress`, dots && door && ['tracker', 'goal', 'counts', 'timer', 'progress'].every((r) => rows.includes(r)), { dots, door, rows });
+    ok(`K [successor] [${name}]: a Page keeps it: SETTINGS' Session shows the tracker, goal, counts, timer and progress, and its Front menu draws no dots that would open nothing`, !dots && door && ['tracker', 'goal', 'counts', 'timer', 'progress'].every((r) => rows.includes(r)), { dots, door, rows });
   }
 });
 

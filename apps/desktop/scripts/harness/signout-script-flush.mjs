@@ -1,3 +1,7 @@
+// SUPERSEDED IN PART (POLISH, Dec 13: the house rule, Title Case on buttons: "Full Screen", "Sign Out", "Log Out", "Ask Before Deleting", "Delete My Account", "Download Everything"; Fable, 6:55 am, item 2).
+// The lines below stood as follows, verbatim (line numbers are those of the file before this header); the live lines carry the new words:
+//   40: const SIGN_OUT = "[...document.querySelectorAll('button.wz-cascade-action')].find((b) => b.textContent.trim() === 'Sign out')";
+//   93: ok('N1: Settings and Sign out are pressed by a real pointer inside the screenplay\'s 2 s autosave', out.opened && out.pressed && out.after < 1900, out);
 // SIGN-OUT SAVES A SCREENPLAY'S LAST WORDS (Fable, Dec 3, 9:02 pm; POLISH read it: sign-out ran the editors' flush list and a screenplay keeps its own, so words typed in its last two seconds before
 // Sign out were wiped unsaved). Read live on the redesign as it ships, real keys and a real pointer: she types on a screenplay and signs out at once.
 //
@@ -37,7 +41,7 @@ const press = async (app, pick) => {
 };
 const one = (sel) => `[...document.querySelectorAll(${JSON.stringify(sel)})].find((n) => n.getBoundingClientRect().width > 1)`;
 const SETTINGS = one('[data-reorg-rail] [data-category="settings"]');
-const SIGN_OUT = "[...document.querySelectorAll('button.wz-cascade-action')].find((b) => b.textContent.trim() === 'Sign out')";
+const SIGN_OUT = "[...document.querySelectorAll('button.wz-cascade-action')].find((b) => b.textContent.trim() === 'Sign Out')";
 
 await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
@@ -90,7 +94,7 @@ await withHarness(async (app) => {
     const { typedAt, state } = await typeAtOnce(' quartzloft');
     const out = await signOutNow(typedAt);
     ok('N0: nothing is waiting to be sent, the word is on the screen, and it is not yet in the device\'s copy', state.waiting === 0 && state.shown && !state.early, state);
-    ok('N1: Settings and Sign out are pressed by a real pointer inside the screenplay\'s 2 s autosave', out.opened && out.pressed && out.after < 1900, out);
+    ok('N1: Settings and Sign Out are pressed by a real pointer inside the screenplay\'s 2 s autosave', out.opened && out.pressed && out.after < 1900, out);
     // signed out: the door, with its sign-in form or the button that opens it
     const gone = await until("document.querySelector('.wz-arrival input[name=\"email\"], .wz-arrival .wz-arrival-signin')", 15000);
     const sent = await ev(`JSON.stringify(((window.__account || {}).journalEntries || {})['${ID}'] || null)`);

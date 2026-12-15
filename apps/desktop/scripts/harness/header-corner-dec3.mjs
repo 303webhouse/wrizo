@@ -1,3 +1,7 @@
+// SUPERSEDED IN PART (POLISH, Dec 13: the house rule, Title Case on buttons: "Full Screen", "Sign Out", "Log Out", "Ask Before Deleting", "Delete My Account", "Download Everything"; Fable, 6:55 am, item 2).
+// The lines below stood as follows, verbatim (line numbers are those of the file before this header); the live lines carry the new words:
+//   42: return { worn: document.documentElement.getAttribute('data-theme'), full: read('Full screen'), out: read('Sign out'), bar: box('.chrome-top.sprint-nav'), plate: box('.machina2-nameplate') };
+//   66: for (const [word, r] of [['Full screen', m.full], ['Sign out', m.out]]) {
 // "FULL SCREEN" AND "SIGN OUT" ON A NARROW DESK (POLISH; seen by VISUAL-B; Fable, Dec 3, 3:25 pm: "at 900 px wide in Machina and Arbor they sit on the dark header and can hardly be read. Check it on main, then
 // mend it, red first, with the contrast measured"). Read live on the redesign as it ships (?reorg=1), signed in (the account answer is stood in for), on a Page.
 //
@@ -39,7 +43,7 @@ const PROBE = `(() => {
     for (const px of [r.left + 2, x, r.right - 2]) for (const e of document.elementsFromPoint(px, y)) { const c = e.closest('button, a, input, select, [role="button"], [role="tab"]'); if (c && c !== b && !others.includes(c)) others.push(c); }
     return { ratio: ratio(ink, ground), ink, ground, hit: mine === 0, box: [r.left, r.top, r.right, r.bottom].map(Math.round), over: others.map((c) => (c.textContent.trim() || c.getAttribute('aria-label') || c.className).slice(0, 30)) }; };
   const box = (s) => { const e = [...document.querySelectorAll(s)].find((n) => n.getBoundingClientRect().height > 1); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); };
-  return { worn: document.documentElement.getAttribute('data-theme'), full: read('Full screen'), out: read('Sign out'), bar: box('.chrome-top.sprint-nav'), plate: box('.machina2-nameplate') };
+  return { worn: document.documentElement.getAttribute('data-theme'), full: read('Full Screen'), out: read('Sign Out'), bar: box('.chrome-top.sprint-nav'), plate: box('.machina2-nameplate') };
 })()`;
 
 // scroll the window and every scroller to `to`; answers how far the document could be scrolled
@@ -63,7 +67,7 @@ await withHarness(async (app) => {
     await ev(SCROLL('0'));
     await sleep(600);
     const m = await ev(PROBE);
-    for (const [word, r] of [['Full screen', m.full], ['Sign out', m.out]]) {
+    for (const [word, r] of [['Full Screen', m.full], ['Sign Out', m.out]]) {
       ok(`H1 [${name}]: "${word}" reads at 4.5:1 or more`, m.worn === theme && !!r && r.ratio >= 4.5, { worn: m.worn, r });
       ok(`H2 [${name}]: "${word}" can be seen and hit`, !!r && r.hit, r);
       ok(`H3 [${name}]: "${word}" lies over no other control`, !!r && r.over.length === 0, r);

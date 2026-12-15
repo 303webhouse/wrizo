@@ -1,3 +1,8 @@
+// SUPERSEDED IN PART (POLISH, Dec 13: the house rule, Title Case on buttons: "Full Screen", "Sign Out", "Log Out", "Ask Before Deleting", "Delete My Account", "Download Everything"; Fable, 6:55 am, item 2).
+// The lines below stood as follows, verbatim (line numbers are those of the file before this header); the live lines carry the new words:
+//   63: await app.click('Sign out');
+//   76: await app.click('Sign out');
+//   99: await app.click('Sign out');
 // SIGN-IN + LOGOUT SAFETY — the live walk. Authored, NOT run: it needs a box turn.
 // Runs on runtime-verify's test double WITHOUT WS_ANON (the app boots signed in).
 //
@@ -60,7 +65,7 @@ await withHarness(async (app) => {
     true;
   `);
   const t0 = Date.now();
-  await app.click('Sign out');
+  await app.click('Sign Out');
   await sleep(300);
   const btnText = await app.evalJs(`[...document.querySelectorAll('button')].map((b) => b.textContent).filter((x) => /Sign/.test(x)).join('|')`);
   ok('(W0b) the button says "Signing out…" at once (never does nothing)', /Signing out/.test(btnText), btnText);
@@ -73,7 +78,7 @@ await withHarness(async (app) => {
   await app.evalJs('window.__stall = false; true;');
 
   // 1. Sign out is refused, with the sheet.
-  await app.click('Sign out');
+  await app.click('Sign Out');
   await app.waitFor(`!!document.querySelector('.wz-logout-sheet')`, { label: 'blocked sheet shown' });
   const body = await app.evalJs(`document.querySelector('.wz-logout-sheet-body')?.textContent || ''`);
   // ARCHIVED PARK (#13 step 14): archive/arrival-signin-walk.mjs.parked.md record 1
@@ -96,7 +101,7 @@ await withHarness(async (app) => {
   ok('(W5) Esc means stay: the sheet closes and the writer is still signed in', stillIn === true, '');
 
   // 3. Sign out anyway: two steps.
-  await app.click('Sign out');
+  await app.click('Sign Out');
   await app.waitFor(`!!document.querySelector('.wz-logout-sheet')`, { label: 'sheet again' });
   // ITEM word-diet (Fable, review fix) — click by class, not text (logoutAnyway).
   await clickBySelector(app, '.wz-logout-anyway', 'the sign-out-anyway button');
