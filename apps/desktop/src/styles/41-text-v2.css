@@ -42,6 +42,10 @@
 .wz-sliver-body[data-v2='wide'] .reorg-v2-lit, .wz-sliver-body[data-v2='wide'] .reorg-v2-line{ flex-wrap:wrap; }
 .wz-sliver-body[data-v2='wide'] .reorg-v2-style{ flex:1 1 100%; }
 .wz-sliver-body[data-v2='wide'] .wz-type[data-scoped] .wz-type-size{ justify-content:flex-start; }
+/* in the half-width column the three alignments take a line of their own, together, and the five More-row buttons stand closer */
+:root[data-theme] .wz-sliver-body[data-v2='wide'] .reorg-v2-line .reorg-v2-gap{ flex:1 1 100%; min-width:100%; height:0; }
+:root[data-theme] .wz-sliver-panel .wz-sliver-body[data-v2='wide'] [data-v2-more-row]{ gap:0; }
+:root[data-theme] .wz-sliver-panel .wz-sliver-body[data-v2='wide'] [data-v2-more-row] .mode-tbtn{ flex:1 1 0; min-width:0; padding:0; }
 
 /* Header and Footer, Copy, Trash: small icons, Trash last, in the menu's foot or beside the page count */
 .reorg-v2-icons{ display:inline-flex; align-items:center; gap:4px; }
