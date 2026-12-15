@@ -16,7 +16,9 @@ import { startAccountPurge } from './accountPurgeJob';
 import { alphaRouter } from './alphaRoutes';
 import { cardHeldRouter } from './cardHeldRoutes';
 import { tutorNotesRouter } from './tutorNotesRoutes';
-import { tutorRouter } from './tutor';
+import { firstStepsRouter } from './firstStepsRoutes';
+import { tutorRouter, setTutorCounter } from './tutor';
+import { TUTOR_COUNT_ON, noteTutorCount } from './tutorCount';
 import { logError } from './logSafe';
 import { getServerBuild } from './build';
 
@@ -106,6 +108,9 @@ app.get('/healthz', (_req: Request, res: Response) => {
   res.status(200).json(build ? { ok: true, build } : { ok: true });
 });
 
+// TRUST S5: First Steps counts a visit before any account exists. Mounted BEFORE the session middleware so no session or cookie touches it, and OFF (FIRST_STEPS_ON) until the turn-on.
+app.use('/api', firstStepsRouter());
+
 app.use(sessionMiddleware);
 
 app.use('/auth', authRouter);
@@ -136,6 +141,8 @@ app.use('/api', tutorNotesRouter);
 const noAiGate = makeNoAiGate(sqlPrefsStore);
 app.use('/api', noAiGate);
 // TU1 S5 — the Tutor's one new route (POST /api/tutor/chat).
+// TRUST S6a: the Tutor's daily count (two totals for the whole app, no account on either) is handed to the Tutor only at the turn-on.
+if (TUTOR_COUNT_ON) setTutorCounter(noteTutorCount);
 app.use('/api', tutorRouter);
 
 // Static app + SPA fallback. API/auth paths never fall through to index.html.
