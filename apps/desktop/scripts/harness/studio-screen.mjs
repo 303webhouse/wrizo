@@ -13,6 +13,7 @@
 //   SC11 a request that fails or is refused says so in a line and changes nothing
 //   SC12 the north mark (Fable, Dec 14, 3:39 pm, c): none before a placed Place Card, drawn at the top of the Board while one stands, gone again after Undo, nothing of it stored
 //   SC13 a waiting Card she MOVES stops waiting by itself (d, SP5): the marker field goes, its link stays, the band goes; Ctrl+Z puts it back where it was and waiting
+//   SC15 the OPENED waiting Card, with no ?plans=1: its kind Place, From (her Page) and Where stand above her words, and Where clears by hand there; a Card of hers shows none of it
 //   SC14 every question dropped (WM6): the app's own line, not an empty list
 //   SC0  every control pressed was reached by a real pointer
 // Run (from apps/desktop; dist-web built; needs a box turn on the PC):  node scripts/harness/studio-screen.mjs
@@ -259,6 +260,31 @@ async function run(app, part) {
   const w2 = (await storedCards()).find((c) => c.name === 'Salt Marsh');
   const bandAfterUndo = await band();
   ok('SC13b Ctrl+Z puts it back where it was, waiting, and the band is back', w2?.x === w0.x && w2?.y === w0.y && w2?.fields?.['studio-where'] === 'Not placed yet' && bandAfterUndo?.n === 1, { w0, w2, bandAfterUndo });
+
+  // ---- SC15 the opened Card ----
+  const openCard = async (name) => {
+    const p = await ev(`(() => { const b = [...document.querySelectorAll('.board-canvas .board-box[data-kind="text"]')].find((e) => (e.textContent || '').trim().startsWith(${J(name)})); if (!b) return null; b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + 14 }; })()`);
+    if (!p) { unreached.push('open ' + name); return false; }
+    await sleep(400);
+    await app.mouseMove(p.x, p.y);
+    for (const n of [1, 2]) {
+      await app.cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x: p.x, y: p.y, button: 'left', buttons: 1, clickCount: n, pointerType: 'mouse' });
+      await app.cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: p.x, y: p.y, button: 'left', buttons: 0, clickCount: n, pointerType: 'mouse' });
+    }
+    return until("!!document.querySelector('.board-popup-done')", 'the opened Card', 8000);
+  };
+  const facts = () => ev("(() => { const f = document.querySelector('[data-studio-facts]'); return f ? [...f.querySelectorAll('[data-studio-fact]')].map((r) => `${r.querySelector('dt')?.textContent.trim()}: ${r.querySelector('dd [data-studio-value]')?.textContent.trim()}`) : null; })()");
+  const openedW = await openCard('Salt Marsh');
+  const f1 = openedW ? await facts() : null;
+  const cleared = openedW && await press('[data-studio-where-clear]');
+  const f2 = openedW ? await facts() : null;
+  if (openedW) { await press('.board-popup-done'); await sleep(3200); }
+  const w3 = (await storedCards()).find((c) => c.name === 'Salt Marsh');
+  ok('SC15a the opened waiting Card shows Place, From her Page and Where, with no ?plans=1; Where clears by hand there: the marker goes, the link stays, the Card stays where it stood, the band goes', J(f1) === J(['Kind: Place', 'From: World Bible', 'Where: Not placed yet']) && cleared && J(f2) === J(['Kind: Place', 'From: World Bible']) && !!w3 && !('studio-where' in (w3.fields || {})) && w3.fields?.['studio-from']?.e === 'st-wb' && w3.x === w0.x && w3.y === w0.y && (await band()) === null, { openedW, f1, cleared, f2, w3, w0 });
+  const openedHers = await openCard('Varn');
+  const f3 = openedHers ? await facts() : 'not opened';
+  if (openedHers) { await press('.board-popup-done'); await sleep(900); }
+  ok('SC15b a Card of her own, opened, shows none of it', openedHers && f3 === null, { openedHers, f3 });
 
   if (!(await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await press('.wz-tutor-grip'); await sleep(900); }   // a drag on the Board shuts the menu; she opens it again
   // ---- SC10 What's Missing? ----
