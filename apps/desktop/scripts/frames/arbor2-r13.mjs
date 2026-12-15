@@ -258,8 +258,12 @@ const __screens = {
     // PARKED 2026-11-10 (SUPERSEDED - FABLE RULED, Nov 10, 1:50 pm, (i): B's drawer ground is lifted just enough to stand 6.0 L* off the dark page - #231811 -> #241811 (L* 9.55 against the page's 3.55: 6.00; 6.1 as r13 rounds)). Original, verbatim:
     // const ok = { night: g.room === 'night', lifted: g.left === 'rgb(35, 24, 17)' && g.right === 'rgb(35, 24, 17)', track: g.track === g.left,
     // SUCCESSOR: the night drawers' ground is the lifted #241811 (stepOffPage, the next line, now holds by the ruling)
-    const ok = { night: g.room === 'night', lifted: g.left === 'rgb(36, 24, 17)' && g.right === 'rgb(36, 24, 17)', track: g.track === g.left,
-      stepOffPage: g.tone !== 'dark' || (lD != null && lP != null && lD - lP >= 6), measured: px.length >= 10, floors: low.length === 0 };
+    // PARKED 2026-12-15 (SUPERSEDED - Nick, Dec 15, 1:40 pm: "I like the darker menu for everything"; the Front and Back menus take the Settings menu's ground, #110A06 by night, and no longer stand off the dark page). Original, verbatim:
+    // const ok = { night: g.room === 'night', lifted: g.left === 'rgb(36, 24, 17)' && g.right === 'rgb(36, 24, 17)', track: g.track === g.left,
+    //   stepOffPage: g.tone !== 'dark' || (lD != null && lP != null && lD - lP >= 6), measured: px.length >= 10, floors: low.length === 0 };
+    // SUCCESSOR: the night drawers' ground is the Settings menu's; nothing is asked of its step off the page
+    const ok = { night: g.room === 'night', ground: g.left === 'rgb(17, 10, 6)' && g.right === 'rgb(17, 10, 6)', track: g.track === g.left,
+      measured: px.length >= 10, floors: low.length === 0 };
     const brief = { ok, ground: g, lstar: { drawer: lD, page: lP }, runs: px.length, lowest: px.filter((x) => x.p2 != null && !x.disabled).sort((a, b) => a.p2 - b.p2).slice(0, 4), low: low.slice(0, 8), inactive };
     if (Object.values(ok).some((x) => !x)) fail('R13-NIGHT-DRAWERS', brief);
     say('r13-night-drawers', brief);
