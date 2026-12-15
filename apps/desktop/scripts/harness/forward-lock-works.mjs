@@ -1,9 +1,10 @@
 // FORWARD LOCK STILL WORKS (FIX; Nick, Dec 15, 1:40 pm: "if that mode still works after all the changes we've made to the typing surface"; Fable's order of Dec 15, 1:45 pm, FIX 1).
 // What it is (store/forwardLock.ts, components/ForwardOnlyEditor.tsx): in Free Write, ON (the default) a Backspace strikes the letter through and it stays on the page; OFF a Backspace erases it.
-// Where a writer turns it on today: two switches, one value. (1) the Front menu in Free Write, under the Typeface: "Forward lock". (2) the Front menu's three dots in Free Write: Typewriter > "Forward Lock" On / Off.
+// Where a writer turns it on today: in Arbor and Machina, two switches, one value. (1) the Front menu in Free Write, under "Controls": "Forward lock". (2) the Front menu's three dots in Free Write: Typewriter > "Forward Lock" On / Off.
+// Flux's Free Write is Wire In, which draws no menus: there is no switch in it. It reads the same value, so L5 and L6 set that value where Flux has no switch to press.
 // Every page here is Free Write on a real Page at 1366 x 768, with no address switch: what a writer gets. Real keys; the words are read back from what the app saved.
 //
-// In each of Arbor, Machina and Flux:
+// In each of Arbor, Machina and Flux (L1 and L7 differ in Flux, as above):
 //   L1  with nothing ever chosen, the switch in the Front menu is on screen, uncovered, and reads on
 //   L2  on: a Backspace strikes the letter (it stays drawn, struck) and leaves the saved words one letter shorter
 //   L3  on: a second Backspace strikes the next letter; both stay drawn
@@ -27,12 +28,18 @@ const SW = '.wz-sliver-forwardlock';
 const savedOf = (id) => `((JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]')).find((e) => e.id === ${q(id)}) || {}).text`;
 const STRUCK = `[...document.querySelectorAll('${ED} .fo-struck')].map((s) => s.textContent).join('')`;
 
-async function saved(app, id) {
-  await sleep(1400);
-  await app.evalJs('window.wrizoFlushNow && window.wrizoFlushNow(); null');
-  await sleep(250);
-  return app.evalJs(savedOf(id));
+// the page stores her words a few seconds after her last key: wait for the words expected, up to 15 s, and hand back what is stored
+async function saved(app, id, want) {
+  let got = null;
+  for (let i = 0; i < 30; i += 1) {
+    await sleep(500);
+    await app.evalJs('window.wrizoFlushNow && window.wrizoFlushNow(); null');
+    got = await app.evalJs(savedOf(id));
+    if (got === want) return got;
+  }
+  return got;
 }
+const setLock = (app, v) => app.evalJs(`localStorage.setItem('wrizo-forward-lock', '${v}'); null`);
 async function openPage(app, id) {
   await app.evalJs(`localStorage.setItem(${q(`wrizo-mode-page-${id}`)}, 'journal'); location.hash = '#/drawers'; null`);
   await sleep(700);
@@ -80,46 +87,59 @@ await withHarness(async (app) => {
     const id = `fl-${theme}`;
     await app.evalJs(`localStorage.removeItem('wrizo-forward-lock'); window.wrizoTheme.set(${q(theme)}); null`);
     await openPage(app, id);
-    await openMenu(app);
-    const l1 = await readSwitch(app);
-    ok(`L1 [${theme}] with nothing ever chosen, Forward Lock's switch in the Front menu is on screen, uncovered, and on`, l1.found && l1.clear && l1.pressed === 'true', l1);
+    const flux = theme === 'flux';
+    if (flux) {
+      const l1 = await app.evalJs(`({ wireIn: document.documentElement.hasAttribute('data-flux3-jacked'), switches: [...document.querySelectorAll('${SW}')].filter((b) => b.checkVisibility({ visibilityProperty: true, opacityProperty: true })).length, kept: localStorage.getItem('wrizo-forward-lock') })`);
+      ok(`L1 [flux] Free Write is Wire In, with nothing ever chosen and no Forward Lock switch on screen`, l1.wireIn && l1.switches === 0 && l1.kept === null, l1);
+    } else {
+      await openMenu(app);
+      const l1 = await readSwitch(app);
+      ok(`L1 [${theme}] with nothing ever chosen, Forward Lock's switch in the Front menu is on screen, uncovered, and on`, l1.found && l1.clear && l1.pressed === 'true', l1);
+    }
 
     await openPage(app, id);
     await onThePage(app);
     await app.typeKeys(' kite');
     await sleep(400);
     await app.key('Backspace');
-    const l2 = { saved: await saved(app, id), struck: await app.evalJs(STRUCK) };
+    const l2 = { saved: await saved(app, id, 'Seed words. kit'), struck: await app.evalJs(STRUCK) };
     ok(`L2 [${theme}] on: a Backspace strikes the letter (it stays drawn, struck) and the saved words lose it`, l2.saved === 'Seed words. kit' && l2.struck === 'e', l2);
 
     await app.key('Backspace');
-    const l3 = { saved: await saved(app, id), struck: await app.evalJs(STRUCK) };
+    const l3 = { saved: await saved(app, id, 'Seed words. ki'), struck: await app.evalJs(STRUCK) };
     ok(`L3 [${theme}] on: a second Backspace strikes the next letter; both stay drawn`, l3.saved === 'Seed words. ki' && l3.struck.replace(/\s/g, '') === 'te', l3);
 
     await app.key('Delete');
-    const l4 = { saved: await saved(app, id), struck: await app.evalJs(STRUCK) };
+    await sleep(5000);
+    const l4 = { saved: await saved(app, id, l3.saved), struck: await app.evalJs(STRUCK) };
     ok(`L4 [${theme}] on: Delete takes nothing`, l4.saved === l3.saved && l4.struck === l3.struck, l4);
 
+    if (flux) await setLock(app, '0');
     await openPage(app, id);
-    await openMenu(app);
-    await readSwitch(app);
-    await app.evalJs(`(() => { const b = document.querySelector('.wz-sliver[data-open="true"] ${SW}'); if (b) b.click(); return !!b; })()`);
-    await sleep(500);
-    const off = await readSwitch(app);
+    let off = { pressed: 'false' };
+    if (!flux) {
+      await openMenu(app);
+      await readSwitch(app);
+      await app.evalJs(`(() => { const b = document.querySelector('.wz-sliver[data-open="true"] ${SW}'); if (b) b.click(); return !!b; })()`);
+      await sleep(500);
+      off = await readSwitch(app);
+    }
     await onThePage(app);
     await app.typeKeys(' xyz');
     await sleep(400);
     await app.key('Backspace');
-    const l5 = { sw: off.pressed, saved: await saved(app, id), struck: await app.evalJs(STRUCK) };
-    ok(`L5 [${theme}] switched off in the Front menu: a Backspace erases the letter, and nothing is struck`, l5.sw === 'false' && l5.saved === 'Seed words. ki xy' && l5.struck === '', l5);
+    const l5 = { sw: off.pressed, saved: await saved(app, id, 'Seed words. ki xy'), struck: await app.evalJs(STRUCK) };
+    ok(`L5 [${theme}] ${flux ? 'off' : 'switched off in the Front menu'}: a Backspace erases the letter, and nothing is struck`, l5.sw === 'false' && l5.saved === 'Seed words. ki xy' && l5.struck === '', l5);
 
     await openPage(app, id);
     await onThePage(app);
     await app.key('Backspace');
-    const l6 = { kept: await app.evalJs("localStorage.getItem('wrizo-forward-lock')"), saved: await saved(app, id), struck: await app.evalJs(STRUCK) };
+    const l6 = { kept: await app.evalJs("localStorage.getItem('wrizo-forward-lock')"), saved: await saved(app, id, 'Seed words. ki x'), struck: await app.evalJs(STRUCK) };
     ok(`L6 [${theme}] off is remembered over a reload`, l6.kept === '0' && l6.saved === 'Seed words. ki x' && l6.struck === '', l6);
 
+    if (flux) await setLock(app, '1');
     await openPage(app, id);
+    if (!flux) {
     await openMenu(app);
     const dots = await app.evalJs("(() => { const b = document.querySelector('.wz-sliver[data-open=\"true\"] .wz-sliver-instruments-btn'); if (!b) return false; b.click(); return true; })()");
     await sleep(600);
@@ -132,13 +152,14 @@ await withHarness(async (app) => {
     await sleep(500);
     const l7 = { dots, picked, sw: (await readSwitch(app)).pressed, kept: await app.evalJs("localStorage.getItem('wrizo-forward-lock')") };
     ok(`L7 [${theme}] switched on again from the three dots (Typewriter > Forward Lock > On): the Front menu's switch agrees`, dots === true && picked.clicked === true && l7.sw === 'true' && l7.kept === '1', l7);
-
     await openPage(app, id);
+    }
+
     await onThePage(app);
     await app.typeKeys(' zed');
     await sleep(400);
     await app.key('Backspace');
-    const l8 = { saved: await saved(app, id), struck: await app.evalJs(STRUCK) };
+    const l8 = { saved: await saved(app, id, 'Seed words. ki x ze'), struck: await app.evalJs(STRUCK) };
     ok(`L8 [${theme}] on again: a Backspace strikes`, l8.saved === 'Seed words. ki x ze' && l8.struck === 'd', l8);
   }
 });
