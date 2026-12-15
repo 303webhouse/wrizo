@@ -6,7 +6,7 @@
 //   L3  a new Page is born at 11 pt (Flux too)
 //   L4  the Front menu is as wide as the Back menu, at 1366 and at 1920; at 1920, where the rail leaves less room left of the page, it takes all that room
 //   L6  at 1920 opening the Front menu does not move or resize the page (AGENTS.md, PAGE IS PRIMARY: only at 1600 and narrower may a menu narrow it)
-//   L5  Arbor: the Front menu's folder tabs stand on the panel's top edge, from its left edge, never past its right; the chosen one stands at most 4 px taller
+//   L5  Arbor: the Front menu's folder tabs stand on the panel's top edge, about 5% in from its left corner (Nick, Dec 15; flush before), never past its right; the chosen one stands at most 4 px taller
 //       (the Wrizors' Nov 30 frames, menus-cleanup-arbor-v1: sized to their words, a small step for the chosen one)
 //
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/layout-nov30.mjs
@@ -78,8 +78,12 @@ await withHarness(async (app) => {
       if (w > 1600) ok(`L6 [${name} ${w}]: opening the Front menu leaves the page where it was, at its size`, !!shut[0] && JSON.stringify(shut) === JSON.stringify(open), { shut, open });
       if (theme === 'plateau') {
         const tops = tabs.map((t) => t.top);
-        ok(`L5 [${name} ${w}]: the folder tabs stand on the panel's top edge, from its left edge, never past its right, the chosen one at most 4 px taller`,
-          tabs.length >= 2 && !!front && Math.max(...tops) - Math.min(...tops) <= 4 && tabs.every((t) => Math.abs(t.bottom - front.top) <= 3) && Math.abs(tabs[0].left - front.left) <= 3 && tabs[tabs.length - 1].right <= front.right + 3, { tabs, front });
+        // PARKED (Nick, Dec 15: the Front tabs start about 5% in from the corner). The lines, verbatim:
+        //  ok(`L5 [${name} ${w}]: the folder tabs stand on the panel's top edge, from its left edge, never past its right, the chosen one at most 4 px taller`,
+        //    tabs.length >= 2 && !!front && Math.max(...tops) - Math.min(...tops) <= 4 && tabs.every((t) => Math.abs(t.bottom - front.top) <= 3) && Math.abs(tabs[0].left - front.left) <= 3 && tabs[tabs.length - 1].right <= front.right + 3, { tabs, front });
+        const inset = front && tabs.length ? (tabs[0].left - front.left) / front.width : null;
+        ok(`L5-B [${name} ${w}]: the folder tabs stand on the panel's top edge, about 5% in from its left corner, never past its right, the chosen one at most 4 px taller`,
+          tabs.length >= 2 && !!front && Math.max(...tops) - Math.min(...tops) <= 4 && tabs.every((t) => Math.abs(t.bottom - front.top) <= 3) && inset >= 0.04 && inset <= 0.065 && tabs[tabs.length - 1].right <= front.right + 3, { tabs, front, inset });
       }
     }
     await app.emulateDpr(1, 1920, 1080);
