@@ -110,6 +110,8 @@
 .guide-librarian .guide-plate{ text-align:left; }
 .guide-librarian .guide-or, .guide-librarian .guide-or-head{ text-align:left; }
 .guide-panel.guide-librarian .guide-start{ background-color:#B9C48A; border-color:#B9C48A; color:#232810; }
+/* the outline diet (Nick, Dec 15): these are darker green on the panel's green, so the fill is the edge. An answer's line still comes up under the pointer and on focus. */
+.guide-panel.guide-librarian .guide-ans:not(:hover):not(:focus-visible), .guide-panel.guide-librarian .guide-card, .guide-panel.guide-librarian .guide-or{ border-color:transparent; }
 .guide-librarian .guide-note{ text-align:left; }
 
 /* ---- THE LIGHT VERSIONS (section D) ---- */
