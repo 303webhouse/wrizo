@@ -2368,3 +2368,6 @@ analyzeOpenPlan=Open Plan
 analyzeNext=Next Level · {level}
 analyzePrevious=Previous level
 analyzeClose=Close
+# TRUST S7a, the switch (Q12): its two proposed words, declared in the open (Nick reads them before the switch is turned on)
+settingsTotalsOut=Leave me out of the totals
+settingsTotalsOutNote=Takes your account out of the counts we keep. Weeks already counted stay as they were.
