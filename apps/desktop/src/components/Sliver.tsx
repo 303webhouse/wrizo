@@ -627,22 +627,9 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
   // while Typewriter is on the whole Format group is greyed; the hook is called above the early return (hook order), and its result is only the fallback to this page's own typewriterForPage [Sliver §18]
   const settings = useWritingSettings();
 
-  if (content.kind === 'empty') return null;
-  // FREE WRITE IS THE TYPEWRITER (Nick, Nov 19): the Format group is greyed everywhere the Typewriter runs, which is every surface but Draft (Draft never runs it, so its Format is never locked); the stored switch is read by nothing.
-  // SUPERSEDED, verbatim: const formatLocked = content.kind === 'draft' ? typewriterForPage(content.pageId, content.pageEmpty) : settings.typewriter;
-  const formatLocked = content.kind !== 'draft';
-  // PHASE 1 - store/drawerSet.ts is the one statement of what each surface and tab may show. The host still decides whether a section
-  // has data (a screenplay passes no type member); this decides whether it may appear here at all.
-  const tab: LeftTab = content.instrument ? content.instrument.value : 'text';
-  const allowed = (section: Parameters<typeof sectionAllowed>[2]): boolean => (frontTab ? frontSectionAllowed(content.kind as DrawerKind, frontTab, section, frontKindHead(theme))
-    : arborTab ? arborSectionAllowed(content.kind as DrawerKind, arborTab, section) : sectionAllowed(content.kind as DrawerKind, tab, section));
-  // THE REORG'S FRONT MENU: the PARTS tab is the Parts list and the tools its stage offers (the stage table: Free Write is SPRINT, Draft BUILD,
-  // Revise EDIT); the host lends its flush and, on a prose page, its split at the caret
-  const partsStage: PartsStage | null = content.kind === 'freewrite' ? 'sprint' : content.kind === 'draft' ? 'build' : content.kind === 'revise' ? 'edit' : null;
-  // the Team B restyle (slice 5): the TEXT tab's folds, only in the reorg's Front menu (frontTab is set only behind ?reorg=1 in Machina)
-  const textFolds = !!frontTab;
   // ?textv2=1, second pass: Font and Format stand side by side once the menu has V2_TWO_COLUMNS px of its own inside; narrower, one column. Measured on the body, so it follows the menu, not the window.
-  const v2 = textFolds && frontTab === 'text' && textV2On();
+  // (above the early returns: hooks)
+  const v2 = frontTab === 'text' && textV2On();
   const v2Body = useRef<HTMLDivElement>(null);
   const [v2Wide, setV2Wide] = useState(false);
   useLayoutEffect(() => {
@@ -652,8 +639,8 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
     read();
     const ro = new ResizeObserver(read); ro.observe(el);
     return () => ro.disconnect();
-  }, [v2]);
-  const pageIcons = v2 && textV2IconsAt() === 'page' && content.kind === 'draft' ? content.actions : undefined;
+  }, [v2, content.kind]);
+  const pageIcons = !!frontTab && textV2On() && textV2IconsAt() === 'page' && content.kind === 'draft' ? content.actions : undefined;
   const pageIconsId = content.kind === 'draft' ? content.pageId : undefined;
   const pageIconsRef = useRef(pageIcons);
   pageIconsRef.current = pageIcons;
@@ -668,6 +655,20 @@ function SliverToolsBody({ content, arborTab, frontTab, frontEntry, frontHost, f
     } });
     return () => setTextV2Slot(null);
   }, [pageIconsKey, pageIconsId]);
+  if (content.kind === 'empty') return null;
+  // FREE WRITE IS THE TYPEWRITER (Nick, Nov 19): the Format group is greyed everywhere the Typewriter runs, which is every surface but Draft (Draft never runs it, so its Format is never locked); the stored switch is read by nothing.
+  // SUPERSEDED, verbatim: const formatLocked = content.kind === 'draft' ? typewriterForPage(content.pageId, content.pageEmpty) : settings.typewriter;
+  const formatLocked = content.kind !== 'draft';
+  // PHASE 1 - store/drawerSet.ts is the one statement of what each surface and tab may show. The host still decides whether a section
+  // has data (a screenplay passes no type member); this decides whether it may appear here at all.
+  const tab: LeftTab = content.instrument ? content.instrument.value : 'text';
+  const allowed = (section: Parameters<typeof sectionAllowed>[2]): boolean => (frontTab ? frontSectionAllowed(content.kind as DrawerKind, frontTab, section, frontKindHead(theme))
+    : arborTab ? arborSectionAllowed(content.kind as DrawerKind, arborTab, section) : sectionAllowed(content.kind as DrawerKind, tab, section));
+  // THE REORG'S FRONT MENU: the PARTS tab is the Parts list and the tools its stage offers (the stage table: Free Write is SPRINT, Draft BUILD,
+  // Revise EDIT); the host lends its flush and, on a prose page, its split at the caret
+  const partsStage: PartsStage | null = content.kind === 'freewrite' ? 'sprint' : content.kind === 'draft' ? 'build' : content.kind === 'revise' ? 'edit' : null;
+  // the Team B restyle (slice 5): the TEXT tab's folds, only in the reorg's Front menu (frontTab is set only behind ?reorg=1 in Machina)
+  const textFolds = !!frontTab;
   // the Team B restyle: the Doc's kind at the tab's head opens today's style guide and templates, through the host's own acts (Draft passes them)
   const docMenu = content.kind === 'draft' ? { styleGuide: content.styleGuide, onPickStyleGuide: content.onPickStyleGuide, templates: content.templates } : undefined;
   // FINALIZE (INK): while the publishing view is open, PARTS only orders and ticks what goes out
