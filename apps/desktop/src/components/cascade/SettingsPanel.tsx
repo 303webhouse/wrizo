@@ -16,7 +16,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { contactLine, fetchContact } from '../../store/contact';
 import { alphaStore, useAlpha } from '../../store/alphaRecord';
 import { totalsOutStore, useTotalsOut } from '../../store/totalsOut';
-import { useStaffActions, staffWhatWord } from '../../store/staffActions';
+import { useStaffActions, staffWhatWord, staffDay } from '../../store/staffActions';
 import { supportCopyStore, useSupportCopy } from '../../store/supportCopy';
 import { openEntryFromAddress } from '../../store/supportCopyEntry';
 import { downloadEverything } from '../../store/accountExport';
@@ -146,10 +146,12 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
       )}
       {/* TRUST S7d Q15: "Send this to Wrizo", only once the server says it is there (store/supportCopy.ts): a Settings row with a button, it moves no page and covers none, and nothing is sent until she presses it */}
       {supportCopy.available && (
-        <div className="wz-cascade-row wz-cascade-download" role="group" aria-label={t('settingsSendCopy')}>
-          <button type="button" className="wz-cascade-action" data-support-copy disabled={supportCopy.left === 0} onClick={() => { const open = openEntryFromAddress(); if (!open) { setCopyResult('failed'); return; } void supportCopyStore.send(open.kind, open.record).then(setCopyResult); }}>{t('settingsSendCopy')}</button>
-          <span className="wz-cascade-download-note" role="status">{copyResult === 'sent' ? t('supportCopySent') : copyResult === 'limit' ? t('supportCopyLimit') : copyResult === 'too_big' ? t('supportCopyTooBig') : copyResult === 'failed' ? t('supportCopyFailed') : t('settingsSendCopyNote')}</span>
-        </div>
+        <>
+          <div className="wz-cascade-row" role="group" aria-label={t('settingsSendCopy')}>
+            <button type="button" className="wz-cascade-action" data-support-copy disabled={supportCopy.left === 0} onClick={() => { const open = openEntryFromAddress(); if (!open) { setCopyResult('failed'); return; } void supportCopyStore.send(open.kind, open.record).then(setCopyResult); }}>{t('settingsSendCopy')}</button>
+          </div>
+          <div className="wz-cascade-row"><span className="wz-cascade-download-note" role="status">{copyResult === 'sent' ? t('supportCopySent') : copyResult === 'limit' ? t('supportCopyLimit') : copyResult === 'too_big' ? t('supportCopyTooBig') : copyResult === 'failed' ? t('supportCopyFailed') : t('settingsSendCopyNote')}</span></div>
+        </>
       )}
       {/* TRUST S7c Q14: what staff did on her account, only once the server says the list is there (store/staffActions.ts): a Settings row, it moves no page and covers none */}
       {staffList.available && (
@@ -157,7 +159,7 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
           <span>{t('settingsStaffList')}</span>
           {staffList.items.length === 0
             ? <span className="wz-cascade-download-note">{t('settingsStaffNone')}</span>
-            : <ul className="wz-cascade-download-note">{staffList.items.map((x, i) => <li key={i}>{x.day} · {staffWhatWord(x.what, t)} · {x.why}</li>)}</ul>}
+            : <ul className="wz-cascade-download-note">{staffList.items.map((x, i) => <li key={i}>{staffDay(x.day)} · {staffWhatWord(x.what, t)} · {x.why}</li>)}</ul>}
         </div>
       )}
       <PresetsHeldNote className="wz-cascade-download-note" />
