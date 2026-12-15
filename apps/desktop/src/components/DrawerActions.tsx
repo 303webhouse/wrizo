@@ -9,6 +9,42 @@ import { InkTip } from './ink/InkTip';
 
 type Open = 'tags' | null;
 
+/** The Text tab's second pass (?textv2=1): the page's tags on their own, for the Tags section; the same list, the same add and remove. */
+export function TagsArea({ actions }: { actions: PageActions }) {
+  const { t } = useDeskLexicon();
+  const [draft, setDraft] = useState('');
+  const commit = () => { const tag = draft.trim(); if (!tag) return; actions.tags.onAdd(tag); setDraft(''); };
+  return (
+    <div className="wz-actions-tags" data-actions-area="tags">
+      {actions.tags.list.map(tag => (
+        <span key={tag} className="wz-actions-tag" data-tag={tag}>
+          {tag}
+          <button type="button" className="wz-actions-tag-remove" aria-label={`${t('actionTagRemove')} ${tag}`} onClick={() => actions.tags.onRemove(tag)}>×</button>
+        </span>
+      ))}
+      <input className="wz-actions-tag-input" value={draft} onChange={e => setDraft(e.target.value)}
+        onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); commit(); } }} placeholder={t('pageFaceAddTag')} aria-label={t('actionTags')} />
+    </div>
+  );
+}
+
+/** The Text tab's second pass (?textv2=1): Header and Footer, Copy and Trash as small icons, Trash last; each names itself in the small pop-up. Delete asks through the one dialog every delete uses. */
+export function ActionIcons({ actions, where }: { actions: PageActions; where: 'foot' | 'page' }) {
+  const { t } = useDeskLexicon();
+  const ref = useRef<HTMLSpanElement>(null);
+  return (
+    <span ref={ref} className="reorg-v2-icons" data-v2-icons={where} role="group" aria-label={t('railActions')} onMouseDown={e => e.preventDefault()}>
+      <InkTip root={ref} />
+      <button type="button" className="reorg-v2-icon" data-action="header-footer" aria-pressed={actions.headerFooter.on}
+        data-tip={t('actionHeaderFooter')} aria-label={t('actionHeaderFooter')} onClick={actions.headerFooter.onToggle}><HeaderFooterIcon /></button>
+      <button type="button" className="reorg-v2-icon" data-action="copy"
+        data-tip={t('actionCopy')} aria-label={t('actionCopy')} onClick={actions.onCopy}><CopyIcon /></button>
+      <button type="button" className="reorg-v2-icon" data-action="delete"
+        data-tip={t('actionDelete')} aria-label={t('actionDelete')} onClick={() => requestDelete(() => actions.onDelete())}><DeleteIcon /></button>
+    </span>
+  );
+}
+
 export function DrawerActions({ actions, named = false }: { actions: PageActions; named?: boolean }) {
   const { t } = useDeskLexicon();
   const [open, setOpen] = useState<Open>(null);
