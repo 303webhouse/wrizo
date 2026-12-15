@@ -26,8 +26,16 @@
 /* the three dots in the rail are one of its squares: the corner button's own size, border and scale come off */
 :root:root:root .wz-reorg-rail .gh-corner-glyph.wz-rail-more{ zoom:1; font-size:18px; line-height:1; }
 :root:root:root .wz-reorg-rail:not([data-pergola]) .gh-corner-glyph.wz-rail-more{ width:auto; height:auto; min-height:30px; align-self:stretch; display:flex; align-items:center; justify-content:center; }
+/* off the diamonds the dots stand at the size of Themes and Settings above them; where pins crowd a short window they keep the slimmer box the corner had, so the foot stays whole */
+:root:root:root:root[data-theme] .wz-reorg-rail:not([data-pergola]) .wz-strip-foot > .wz-strip-section > .wz-strip-item.wz-rail-more{ min-height:44px; }
 :root:root:root:root[data-rail-more][data-flux3][data-theme='flux'] .desk-frame-strip .wz-strip.wz-reorg-rail{ padding-bottom:6px; }
-:root:root:root:root[data-flux3][data-theme='flux'] .wz-reorg-rail .wz-strip-foot > .wz-strip-section > .wz-strip-item.wz-rail-more{ min-height:30px; }
+@media (max-height:800px){
+  :root:root:root:root:root[data-theme] .wz-reorg-rail:not([data-pergola]):has(> .wz-reorg-pins .wz-reorg-pin-cell) .wz-strip-foot > .wz-strip-section > .wz-strip-item.wz-rail-more{ min-height:30px; }
+}
+@media (max-height:740px){
+  :root:root:root:root[data-rail-more][data-flux3][data-theme='flux'] .desk-frame-strip .wz-strip.wz-reorg-rail{ padding-bottom:4px; }
+  :root:root:root:root[data-flux3][data-theme='flux'] .desk-frame-strip .wz-strip.wz-reorg-rail:has(> .wz-reorg-pins .wz-reorg-pin-cell) .wz-strip-foot > .wz-strip-sep{ display:none; }
+}
 
 /* 4. THE TOP BAR'S END: with the dots in the rail, the room kept for them and for the old Pages button's empty place is given up, so the modes, Boards and Search stand at the bar's right end. The bar's own box is unchanged. */
 :root:root:root[data-rail-more] .chrome-top.sprint-nav[data-reorg-top-row]{ padding-right:14px; }

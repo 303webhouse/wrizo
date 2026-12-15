@@ -58,8 +58,10 @@ const outlined = (m) => !!m && m.open === 'true' && m.layers === 4 && m.panelSha
   && Math.abs((m.slideTop + m.beamY) - m.tabs[0].mid) <= 2 && Math.abs(m.gripMid - m.tabs[0].mid) <= 3;
 
 // every rail box and the ... box, top to bottom: whole inside the window, and each below the one before (pins aside: they stand two to a row)
+// PARKED Dec 15 (Nick, 1:40 pm: the three dots are a square of the rail's foot now, so they are one of the rail's own boxes). FIT's list was, verbatim:
+//> const boxes = [...strip.querySelectorAll('.wz-strip-item'), dots].map((b) => { const r = b.getBoundingClientRect(); return { name: (b.textContent || '').trim().slice(0, 18), top: r.top, bottom: r.bottom, h: r.height }; }).sort((a, b) => a.top - b.top);
 const FIT = `(() => { const strip = document.querySelector('.desk-frame-strip'), dots = document.querySelector('.gh-corner-glyph'); if (!strip || !dots) return null; const s = strip.getBoundingClientRect();
-  const boxes = [...strip.querySelectorAll('.wz-strip-item'), dots].map((b) => { const r = b.getBoundingClientRect(); return { name: (b.textContent || '').trim().slice(0, 18), top: r.top, bottom: r.bottom, h: r.height }; }).sort((a, b) => a.top - b.top);
+  const boxes = [...strip.querySelectorAll('.wz-strip-item:not(.wz-rail-more)'), dots].map((b) => { const r = b.getBoundingClientRect(); return { name: (b.textContent || '').trim().slice(0, 18), top: r.top, bottom: r.bottom, h: r.height }; }).sort((a, b) => a.top - b.top);
   const bad = boxes.filter((b, i) => b.h < 20 || b.top < s.top - 0.5 || b.bottom > innerHeight + 0.5 || (i > 0 && b.top < boxes[i - 1].bottom - 0.5));
   return { n: boxes.length, h: innerHeight, bad, boxes: boxes.map((b) => [b.name, Math.round(b.top), Math.round(b.bottom)]) }; })()`;
 const ROW = `(() => { const t = document.querySelector('.reorg-top'); if (!t) return null; const boxes = [...t.querySelectorAll('.reorg-top-name[data-top-name="project"], .reorg-top-name[data-top-name="doc"], .reorg-top-part, .desk-mode-tab, .board-door, .page-plan-door:not([data-top-strut]), .reorg-top-search, .show-as-btn')]
@@ -131,7 +133,9 @@ await withHarness(async (app) => {
     && top.modes.length >= 4 && top.modes.every(boxed) && top.modes.slice(1).every((m, i) => m.left - top.modes[i].right >= 8), top);
 
   // ---- the ... menu at the rail's foot ----
-  const foot = await app.evalJs("(() => { const g = document.querySelector('.gh-corner-glyph'), rail = document.querySelector('.desk-frame-strip'); if (!g || !rail) return null; const r = g.getBoundingClientRect(), rr = rail.getBoundingClientRect(); const last = [...rail.querySelectorAll('.wz-strip-item')].pop().getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, railLeft: rr.left, railRight: rr.right, lastBottom: last.bottom, h: innerHeight }; })()");
+  // PARKED Dec 15 (Nick, 1:40 pm: the three dots are a square of the rail's foot now, so they are one of the rail's own boxes). Was, verbatim:
+  //> const foot = await app.evalJs("(() => { const g = document.querySelector('.gh-corner-glyph'), rail = document.querySelector('.desk-frame-strip'); if (!g || !rail) return null; const r = g.getBoundingClientRect(), rr = rail.getBoundingClientRect(); const last = [...rail.querySelectorAll('.wz-strip-item')].pop().getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, railLeft: rr.left, railRight: rr.right, lastBottom: last.bottom, h: innerHeight }; })()");
+  const foot = await app.evalJs("(() => { const g = document.querySelector('.gh-corner-glyph'), rail = document.querySelector('.desk-frame-strip'); if (!g || !rail) return null; const r = g.getBoundingClientRect(), rr = rail.getBoundingClientRect(); const last = [...rail.querySelectorAll('.wz-strip-item:not(.wz-rail-more)')].pop().getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, railLeft: rr.left, railRight: rr.right, lastBottom: last.bottom, h: innerHeight }; })()");
   await click(app, '.gh-corner-glyph', 500);
   const pop = await app.evalJs("(() => { const m = document.querySelector('.gh-corner-menu'); if (!m) return null; const r = m.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, w: innerWidth, h: innerHeight, items: m.querySelectorAll('button').length }; })()");
   await click(app, '.gh-corner-glyph', 300);

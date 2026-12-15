@@ -35,7 +35,9 @@ await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
   const S = () => ev(PROBE);
   const pressAt = async (js) => { const p = await ev(`(() => { const b = ${js}; if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`); if (!p) return false; await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y); await sleep(1200); return true; };
-  const HANDLES = "[...document.querySelectorAll('.desk-frame-strip button.wz-strip-item')].map((b) => b.dataset.category ? '[data-category=' + b.dataset.category + ']' : b.hasAttribute('data-reorg-where') ? '[data-reorg-where]' : '')";
+  // PARKED Dec 15 (Nick, 1:40 pm: the three dots are a square of the rail's foot now, so they are one of the rail's own boxes; they open the desk menu, not a pop-out). Was, verbatim:
+  //> const HANDLES = "[...document.querySelectorAll('.desk-frame-strip button.wz-strip-item')].map((b) => b.dataset.category ? '[data-category=' + b.dataset.category + ']' : b.hasAttribute('data-reorg-where') ? '[data-reorg-where]' : '')";
+  const HANDLES = "[...document.querySelectorAll('.desk-frame-strip button.wz-strip-item:not(.wz-rail-more)')].map((b) => b.dataset.category ? '[data-category=' + b.dataset.category + ']' : b.hasAttribute('data-reorg-where') ? '[data-reorg-where]' : '')";
   const BUTTON = (handle) => `document.querySelector('.desk-frame-strip button${handle}')`;
   const ESC = "document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))";
   await app.emulateDpr(1, 1366, 768);
