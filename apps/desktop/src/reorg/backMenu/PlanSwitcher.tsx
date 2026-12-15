@@ -15,7 +15,7 @@ export function PlanSwitcher({ t, plans, showing, onChoose, onNew }: { t: (k: De
   const own = plans.filter((p) => !p.project);
   const ofProject = plans.filter((p) => p.project);
   const item = (p: PlanChoice) => (
-    <button key={p.id} type="button" role="menuitemradio" className="wz-plan-switch-item" data-plan-choice={p.id} data-plan-project={p.project ? '' : undefined} aria-checked={p.id === showing} onClick={() => { close(); onChoose(p.id); }}>
+    <button key={p.id} type="button" role="menuitemradio" className="wz-plan-switch-item" data-plan-choice={p.id} title={p.name} data-plan-project={p.project ? '' : undefined} aria-checked={p.id === showing} onClick={() => { close(); onChoose(p.id); }}>
       <PlanIcon name="flag" />
       <span className="wz-plan-switch-name">{p.name}</span>
       {p.id === showing && <span aria-hidden="true">✓</span>}
