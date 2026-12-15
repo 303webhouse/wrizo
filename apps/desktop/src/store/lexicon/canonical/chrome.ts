@@ -1545,7 +1545,7 @@ export const CANONICAL_CHROME = {
   settingsTotalsOut: 'Leave me out of the totals',
   settingsTotalsOutNote: 'Takes your account out of the counts we keep. Weeks already counted stay as they were.',
   settingsSendCopy: 'Send this to Wrizo',
-  settingsSendCopyNote: 'Sends one copy of the page or board you have open, so we can look into what went wrong. We keep it 30 days at most.',
+  settingsSendCopyNote: 'Sends one copy of the Page or Board you have open, so we can look into what went wrong. We keep it 30 days at most.',
   supportCopySent: 'Sent. We keep it 30 days at most.',
   supportCopyLimit: 'You have sent five today. Try again tomorrow.',
   supportCopyTooBig: 'This is too large to send.',

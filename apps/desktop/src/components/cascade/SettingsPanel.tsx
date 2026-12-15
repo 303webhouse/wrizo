@@ -146,10 +146,12 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
       )}
       {/* TRUST S7d Q15: "Send this to Wrizo", only once the server says it is there (store/supportCopy.ts): a Settings row with a button, it moves no page and covers none, and nothing is sent until she presses it */}
       {supportCopy.available && (
-        <div className="wz-cascade-row wz-cascade-download" role="group" aria-label={t('settingsSendCopy')}>
-          <button type="button" className="wz-cascade-action" data-support-copy disabled={supportCopy.left === 0} onClick={() => { const open = openEntryFromAddress(); if (!open) { setCopyResult('failed'); return; } void supportCopyStore.send(open.kind, open.record).then(setCopyResult); }}>{t('settingsSendCopy')}</button>
-          <span className="wz-cascade-download-note" role="status">{copyResult === 'sent' ? t('supportCopySent') : copyResult === 'limit' ? t('supportCopyLimit') : copyResult === 'too_big' ? t('supportCopyTooBig') : copyResult === 'failed' ? t('supportCopyFailed') : t('settingsSendCopyNote')}</span>
-        </div>
+        <>
+          <div className="wz-cascade-row" role="group" aria-label={t('settingsSendCopy')}>
+            <button type="button" className="wz-cascade-action" data-support-copy disabled={supportCopy.left === 0} onClick={() => { const open = openEntryFromAddress(); if (!open) { setCopyResult('failed'); return; } void supportCopyStore.send(open.kind, open.record).then(setCopyResult); }}>{t('settingsSendCopy')}</button>
+          </div>
+          <div className="wz-cascade-row"><span className="wz-cascade-download-note" role="status">{copyResult === 'sent' ? t('supportCopySent') : copyResult === 'limit' ? t('supportCopyLimit') : copyResult === 'too_big' ? t('supportCopyTooBig') : copyResult === 'failed' ? t('supportCopyFailed') : t('settingsSendCopyNote')}</span></div>
+        </>
       )}
       {/* TRUST S7c Q14: what staff did on her account, only once the server says the list is there (store/staffActions.ts): a Settings row, it moves no page and covers none */}
       {staffList.available && (
