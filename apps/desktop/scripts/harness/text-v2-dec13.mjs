@@ -179,7 +179,7 @@ await withHarness(async (app) => {
 
   // TV11: one column, two columns, one again
   const COLS = `(() => { const body = document.querySelector('.wz-sliver-panel .wz-sliver-body'); const a = body && body.querySelector('.wz-sliver-type'); const f = body && body.querySelector('[data-v2-format]'); if (!a || !f) return null; const ra = a.getBoundingClientRect(), rf = f.getBoundingClientRect(); const row = f.querySelector('[data-v2-more-row]');
-    return { mode: body.getAttribute('data-v2'), inner: body.clientWidth, stacked: rf.top >= ra.bottom - 1, beside: rf.left >= ra.right - 1 && Math.abs(rf.top - ra.top) <= 4, rowInFold: !!(row && row.closest('[data-text-fold-body]')), over: [...body.querySelectorAll('.wz-sliver-type button, [data-v2-format] button')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 1 && r.right > body.getBoundingClientRect().right + 1; }).length }; })()`;
+    return { mode: body.getAttribute('data-v2'), inner: body.clientWidth, stacked: rf.top >= ra.bottom - 1, beside: rf.left >= ra.right - 1 && Math.abs(rf.top - ra.top) <= 4, rowInFold: !!(row && row.closest('[data-text-fold-body]')), alignRows: new Set([...f.querySelectorAll('[data-format-glyph^="align-"]')].map((e) => Math.round(e.getBoundingClientRect().top))).size, over: [...body.querySelectorAll('.wz-sliver-type button, [data-v2-format] button')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 1 && r.right > body.getBoundingClientRect().right + 1; }).length }; })()`;
   await openAt(app, 'tv-misc', true);
   const c0 = await app.evalJs(COLS);
   await app.evalJs("(() => { const st = document.createElement('style'); st.id = 'tv-wide'; st.textContent = '.wz-sliver .wz-sliver-panel{ width:361px !important; left:0 !important; right:auto !important; max-width:none !important; }'; document.head.appendChild(st); return null; })()"); await sleep(700);
@@ -187,7 +187,7 @@ await withHarness(async (app) => {
   await app.evalJs("document.getElementById('tv-wide')?.remove(); null"); await sleep(700);
   const c2 = await app.evalJs(COLS);
   ok('TV11 Font and Format stand one under the other in the narrow menu and side by side once the menu is wide, with strike, super, sub and the quote out of More and nothing past the menu\'s edge; narrow again, they stack again',
-    !!c0 && !!c1 && !!c2 && c0.mode === 'narrow' && c0.stacked && c0.rowInFold && c1.mode === 'wide' && c1.beside && !c1.rowInFold && c1.over === 0 && c2.mode === 'narrow' && c2.stacked, { c0, c1, c2 });
+    !!c0 && !!c1 && !!c2 && c0.mode === 'narrow' && c0.stacked && c0.rowInFold && c1.mode === 'wide' && c1.beside && !c1.rowInFold && c1.over === 0 && c1.alignRows === 1 && c2.mode === 'narrow' && c2.stacked, { c0, c1, c2 });
 
   // TV12: Tags
   await openAt(app, 'tv-tags', true);
