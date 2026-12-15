@@ -9,27 +9,36 @@
 import type { Pool } from 'pg';
 import { ALPHA_DOORS } from './alphaDoors';
 
-// head counts: stored empty when fewer than five writers stand behind them (the table itself refuses 0 to 4)
+// head counts: stored empty when fewer than five writers stand behind them. The table keeps the strict floor itself (dashFloor.ts is the same rule as a function): see totals_floor below.
 const COUNTS = [
   'accounts_open', 'accounts_joined', 'accounts_leaving', 'writers_wrote',
   'writers_joined', 'writers_back_day1', 'writers_back_week1', 'writers_back_week4',
-  'writers_1_day', 'writers_2_3_days', 'writers_4_days',
+  'writers_1_day', 'writers_2_3_days', 'writers_4_days', 'writers_1to3_days', 'writers_2plus_days',
   'writers_door', 'writers_surface', 'writers_theme',
 ];
 // sums and middle values: the table cannot know how many writers made one, so the job must store it empty when that is under five (step C's check)
-const AMOUNTS = ['minutes_written', 'words_written', 'middle_session_minutes', 'middle_session_words', 'middle_seconds_to_key'];
+const AMOUNTS = ['minutes_written', 'words_written', 'middle_session_minutes', 'middle_session_words', 'middle_seconds_to_key', 'visits_first_step', 'tutor_asks', 'tutor_stopped', 'storage_files_bytes', 'storage_db_bytes'];
+// S6b STORAGE USED (Fable, Dec 14, 9:31 am): the sum of the sizes of the files writers keep (stored empty when fewer than five accounts hold files) and the database's own size (about no one). The filling role may read the file store's user_id and size, nothing else of it.
+// S6a THE TUTOR'S DAILY COUNT (Q7; Fable, Dec 14, 9:31 am): two totals for the whole app, each a day: calls the daily budgets let through, and calls a budget refused. tutor_daily(day, kind, n) holds a day, one of these two words and a number: no account, no words, no model.
+const TUTOR_KINDS = ['asked', 'stopped'];
+// S5 FIRST STEPS (Nick's Q10; notice sentence 2): before any account exists, each visit that reaches a first step adds one to a daily total in first_steps_daily(day, step, n), which holds no one and no address. The week's sum per step is a total like the others, stored empty when under five.
+const FIRST_STEPS = ['started', 'reached', 'theme'];
 // the only second words a total may carry, by measure
 const PARTS: Record<string, readonly string[]> = {
   writers_door: ALPHA_DOORS,
   writers_surface: ['page', 'journal', 'sprint', 'script'],
   writers_theme: ['plateau', 'machina', 'flux', 'nomad', 'volant'],
+  visits_first_step: FIRST_STEPS,
 };
 
 // what dash_fill may read, column by column. Adding to this list is a privacy decision, not a code change.
 const FILL_COLUMNS: Record<string, readonly string[]> = {
-  users: ['id', 'created_at', 'account_deleted_at', 'themes_opened', 'alpha_consent_at'],
+  users: ['id', 'created_at', 'account_deleted_at', 'words_written', 'alpha_consent_at'],
   sessions_log: ['user_id', 'started_at', 'desk_opened_at', 'first_keystroke_at', 'duration_sec', 'words', 'surface'],
   alpha_events: ['user_id', 'door', 'at'],
+  first_steps_daily: ['day', 'step', 'n'],
+  tutor_daily: ['day', 'kind', 'n'],
+  stored_files: ['user_id', 'size'],
 };
 
 const list = (words: readonly string[]) => words.map((w) => `'${w.replace(/'/g, "''")}'`).join(', ');
@@ -71,14 +80,32 @@ export async function buildDashWall(pool: Pool): Promise<void> {
          primary key (span, starts, measure, part)
        )`,
     );
+    // S6c THE COPY TILE (Fable, Dec 14, 9:31 am): one row for each copy of the database that was made, written BY HAND by the person who saw it (nothing in the app, and no role of ours, writes it): the date it was made, its size, and the date a person looked at it (empty until then)
+    await client.query(`create table if not exists dash.copies (made_on date primary key, bytes bigint not null, seen_on date)`);
+    await client.query('alter table dash.copies drop constraint if exists copies_words');
+    await client.query('alter table dash.copies add constraint copies_words check (bytes >= 0 and (seen_on is null or seen_on >= made_on))');
+    // the daily visit counts (S5): a day, a step and a number, nothing else. The route that adds to it is firstSteps.ts; the app owns it, the filling role reads it, the dashboard's role cannot reach it
+    await client.query(`create table if not exists public.first_steps_daily (day date not null, step text not null, n bigint not null default 0, primary key (day, step))`);
+    await client.query('alter table public.first_steps_daily drop constraint if exists first_steps_words');
+    await client.query(`alter table public.first_steps_daily add constraint first_steps_words check (step in (${list(FIRST_STEPS)}) and n >= 0)`);
+    // the Tutor's daily counts (S6a): a day, a word and a number, nothing else; the hook in tutor.ts hands the word to tutorCount.ts, the filling role reads it, the dashboard's role cannot reach it
+    await client.query(`create table if not exists public.tutor_daily (day date not null, kind text not null, n bigint not null default 0, primary key (day, kind))`);
+    await client.query('alter table public.tutor_daily drop constraint if exists tutor_daily_words');
+    await client.query(`alter table public.tutor_daily add constraint tutor_daily_words check (kind in (${list(TUTOR_KINDS)}) and n >= 0)`);
+    // how a count is read, and the group it is counted among (the page shows both); added to a table made before step C
+    await client.query(`alter table dash.totals add column if not exists how text not null default 'exact'`);
+    await client.query('alter table dash.totals add column if not exists of_group bigint');
     // the fixed lists, rebuilt each time so a new door can be counted; `not valid` leaves rows already written alone
     await client.query(`alter table dash.totals drop constraint if exists totals_words`);
     await client.query(
-      `alter table dash.totals add constraint totals_words check (span in ('week', 'month') and measure in (${list([...COUNTS, ...AMOUNTS])}) and (${partRule})) not valid`,
+      `alter table dash.totals add constraint totals_words check (span in ('week', 'month', 'day') and measure in (${list([...COUNTS, ...AMOUNTS])}) and (${partRule})) not valid`,
     );
     await client.query(`alter table dash.totals drop constraint if exists totals_floor`);
     await client.query(
-      `alter table dash.totals add constraint totals_floor check (value is null or value >= case when measure in (${list(AMOUNTS)}) then 0 else 5 end) not valid`,
+      // the strict floor, kept by the table (Nick's floor B): empty always; a sum or middle value 0 or more with no group; a head count only with its group of five or more:
+      //   exact   0, or 5 or more up to the group, and the group less the count 0 or 5 or more (so nothing is told by subtraction)
+      //   atleast the count is the group less four, the group at least nine (so the bound is five or more)
+      `alter table dash.totals add constraint totals_floor check (how in ('exact', 'atleast') and (value is null or (measure in (${list(AMOUNTS)}) and value >= 0 and how = 'exact') or (measure not in (${list(AMOUNTS)}) and coalesce(of_group, 0) >= 5 and ((how = 'exact' and value <= of_group and (value = 0 or (value >= 5 and (of_group - value = 0 or of_group - value >= 5)))) or (how = 'atleast' and of_group >= 9 and value = of_group - 4))))) not valid`,
     );
 
     for (const schema of ['public', 'dash']) {
@@ -87,6 +114,7 @@ export async function buildDashWall(pool: Pool): Promise<void> {
     }
     await client.query('grant usage on schema dash to dash_read, dash_fill');
     await client.query('grant select on dash.totals to dash_read');
+    await client.query('grant select on dash.copies to dash_read');
     await client.query('grant select, insert on dash.totals to dash_fill');
     await client.query('grant usage on schema public to dash_fill');
     for (const [table, columns] of Object.entries(FILL_COLUMNS)) {

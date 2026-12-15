@@ -4,3 +4,9 @@ export const ALPHA_DOORS = [
   'new:blank', 'new:story', 'new:script', 'new:paper', 'new:work', 'new:guide',
   'rail:reorg-docs', 'rail:reorg-projects', 'rail:plan', 'rail:journal', 'rail:reorg-unfiled', 'rail:trash', 'rail:theme', 'rail:settings',
 ] as const;
+
+// THE SECOND LIST, INERT (Fable, Dec 13, 8:35 pm: "the doors and modes tip (inert, the accepted list)"; the words are the ones Nick ruled on at Q14): which writing mode she opens (Free Write, Draft, Revise, Workshop, Publish) and five more doors (Search, Sources, Feedback, Ink Studio, Split Screen). NOTHING READS THIS LIST: the record, the app, the wall and the counts all take ALPHA_DOORS above. The turn-on tip, with Nick's yes to the longer notice, is what joins the two. Held by scripts/harness/alpha-doors-next.mjs.
+export const ALPHA_DOORS_NEXT = [
+  'mode:freewrite', 'mode:draft', 'mode:revise', 'mode:workshop', 'mode:publish',
+  'top:search', 'back:sources', 'back:feedback', 'ink:studio', 'split:open',
+] as const;

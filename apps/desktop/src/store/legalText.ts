@@ -59,7 +59,7 @@ export const PRIVACY: LegalDoc = {
       body: [
         'If you are one of the invited writers, Wrizo asks you once whether it may note which doors you open. Nothing is noted unless you say yes.',
         'A door is one of the buttons for making something new, or one of the places on the side rail. Each time you open one, we keep which door it was and the day. We never keep your words, a title, the name of anything you make, or anything about your device in this record.',
-        'You can turn it on or off in Settings, with "Share which doors I open". Turning it off deletes what we have, at once. When the Alpha ends, all of it is deleted. It is part of "Download everything", and it is removed when your account is removed.',
+        'You can turn it on or off in Settings, with "Share which doors I open". Turning it off deletes what we have, at once. When the Alpha ends, all of it is deleted. It is part of "Download Everything", and it is removed when your account is removed.',
       ],
     },
     {
@@ -86,8 +86,8 @@ export const PRIVACY: LegalDoc = {
     {
       heading: 'What you can do',
       body: [
-        'Take it with you. In Settings, press "Download everything". You get your writing, the pictures and files you added, and a copy of your account. A very large download comes in parts.',
-        `Delete your account. In Settings, press "Delete my account". You are signed out everywhere at once, and your account disappears from every screen. We keep it for ${F.graceDays} days in case you change your mind. Then it is removed from our database for good. During those ${F.graceDays} days your email address cannot be used for a new account.`,
+        'Take it with you. In Settings, press "Download Everything". You get your writing, the pictures and files you added, and a copy of your account. A very large download comes in parts.',
+        `Delete your account. In Settings, press "Delete My Account". You are signed out everywhere at once, and your account disappears from every screen. We keep it for ${F.graceDays} days in case you change your mind. Then it is removed from our database for good. During those ${F.graceDays} days your email address cannot be used for a new account.`,
         `Reset your password. Press "Forgot your password?" on the sign-in screen. We email you a link that works once and lasts an hour.`,
         ASK_US,
       ],
@@ -122,7 +122,7 @@ export const TERMS: LegalDoc = {
     {
       heading: 'This is an early test',
       body: [
-        'Wrizo is in its Alpha. Things will change, break, and sometimes be lost. Please keep your own copy of anything you cannot lose. In Settings, "Download everything" gives you one in a moment.',
+        'Wrizo is in its Alpha. Things will change, break, and sometimes be lost. Please keep your own copy of anything you cannot lose. In Settings, "Download Everything" gives you one in a moment.',
         'We will do our best to look after your work. We cannot promise it will never go wrong.',
       ],
     },

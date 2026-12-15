@@ -1049,9 +1049,9 @@ html[data-wz-writing='true'] .chrome-handle{ opacity:0 !important; }   /* still 
 [data-theme='plateau'] .wz-mode-notice{ background:#F6EFDF; color:#2B1D12; border-color:#8A7455; }
 :root[data-theme='plateau'][data-arbor2-room='night'] .wz-mode-notice{ background:#2E2118; color:#F2E9DA; border-color:#6B5540; }
 :root[data-theme='plateau'] .wz-mode-notice button{ background:#56632E; color:#F6EFDF; border-color:#56632E; border-radius:3px; }
-:root[data-theme='flux'] .wz-mode-notice{ background:#0B141A; color:#D7F6FF; border:1px solid var(--flux-glow); text-transform:uppercase; letter-spacing:.08em; font-family:var(--font-mono); font-size:11px; }
+:root[data-theme='flux'] .wz-mode-notice{ background:#0B141A; color:#D7F6FF; border:1px solid var(--flux-glow); text-transform:uppercase; letter-spacing:.08em; font-family:var(--font-ui); font-size:11px; }
 :root[data-theme='flux'] .wz-mode-notice button{ text-transform:uppercase; letter-spacing:.08em; color:var(--flux-glow); border-color:var(--flux-glow); }
-:root[data-theme='machina'] .wz-mode-notice{ background:#1E262E; color:#E6E8EA; border-color:#46525E; border-radius:0; font-family:var(--font-mono); }
+:root[data-theme='machina'] .wz-mode-notice{ background:#1E262E; color:#E6E8EA; border-color:#46525E; border-radius:0; font-family:var(--font-ui); }
 /* TRUST Q5: the Alpha card (components/AlphaCard.tsx), dressed as the mode notice is, in each theme's own ground */
 .wz-alpha-card{ position:fixed; right:8px; bottom:8px; z-index:71; box-sizing:border-box; width:340px; max-width:min(340px, calc(100vw - 16px)); max-height:calc(100vh - 16px); overflow:auto; padding:10px 12px; font-size:12px; line-height:1.5; background:var(--paper); color:var(--ink-on-paper, var(--text-hi)); border:1px solid var(--ink-border-strong); }
 .wz-alpha-card p{ margin:0 0 8px; }

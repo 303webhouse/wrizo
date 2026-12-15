@@ -24,6 +24,7 @@
 .wz-back-plan-num{ flex:none; min-width:24px; font-family:var(--font-ui); font-size:11px; color:var(--text-low); font-variant-numeric:tabular-nums; }
 .wz-back-plan-name{ flex:1 1 auto; min-width:0; font-family:var(--font-ui); font-size:13px; color:var(--text-mid); }
 .wz-back-plan-input{ box-sizing:border-box; height:28px; padding:0 6px; background:none; border:1px solid transparent; color:var(--text-hi); font-family:var(--font-ui); font-size:13px; }
+input.wz-back-plan-name{ text-overflow:ellipsis; }   /* a step longer than its row ends in an ellipsis, not mid-letter (POLISH, Dec 13; Fable 10:32 am) */
 .wz-back-plan-input:hover{ border-color:var(--ink-border-strong); }
 .wz-back-plan-input:focus-visible{ border-color:var(--text-low); outline:none; }
 .wz-back-plan-input:disabled{ opacity:.45; }

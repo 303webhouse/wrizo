@@ -1,3 +1,4 @@
+// PARKED (POLISH, Dec 13: the button reads "Sign Out" now, Title Case): the lines below pressed it as  app.click('Sign out')  (twice).
 // SIGN-IN SCREEN — screenshots for Nick's review. Authored, NOT run: it needs a box
 // turn. Run with WS_ANON=1 so the double answers "signed out" (the doors then show
 // Write / Open / Sign in).
@@ -181,7 +182,7 @@ await withHarness(async (app) => {
       await app.waitFor(`performance.now() - (window.__focusLog.length ? window.__focusLog[window.__focusLog.length - 1].t : 0) > 800`, { timeout: 8000, label: 'the page\'s caret restore to go quiet' });
       await app.evalJs(`window.wrizoCreateJournalPage({ text: 'words that have not reached the account' }); true;`);
 
-      await app.click('Sign out');
+      await app.click('Sign Out');
       await app.waitFor(`!!document.querySelector('.wz-logout-sheet')`, { timeout: 12000, label: 'the logout sheet' });
       await save(app, vp.name, theme.name, 'logout-sheet');
 
@@ -193,7 +194,7 @@ await withHarness(async (app) => {
       await app.key('Escape');
       await app.waitFor(`!document.querySelector('.wz-logout-sheet')`, { label: 'the sheet dismissed' });
       await app.evalJs(`window.__stall = true; true;`);
-      await app.click('Sign out');
+      await app.click('Sign Out');
       await save(app, vp.name, theme.name, 'signing-out');
       process.env.WS_ANON = '1';
       await app.goto('/');
