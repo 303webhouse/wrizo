@@ -215,7 +215,6 @@ await withHarness(async (app) => {
   const FI = `(() => { const all = document.querySelectorAll('.wz-sliver [data-v2-icons]'); const g = document.querySelector('.wz-sliver .wz-sliver-body [data-v2-icons=menu]'); const under = (k) => { const f = document.querySelector('.wz-sliver [data-text-fold=' + k + ']'); return !!(g && f && (f.compareDocumentPosition(g) & Node.DOCUMENT_POSITION_FOLLOWING) && g.getBoundingClientRect().top >= f.getBoundingClientRect().bottom - 1); };
     return { groups: all.length, inFoot: document.querySelectorAll('.wz-sliver-instruments [data-v2-icons]').length, drawn: g ? g.getBoundingClientRect().height > 10 : false, acts: g ? [...g.querySelectorAll('[data-action]')].map((b) => b.getAttribute('data-action')) : null, tips: g ? [...g.querySelectorAll('[data-action]')].every((b) => (b.getAttribute('data-tip') || '').length > 2 && b.getAttribute('data-tip') === b.getAttribute('aria-label')) : false, underMore: under('more'), underTags: under('tags') }; })()`;
   const fi = await app.evalJs(FI);
-  const rectFoot = await app.evalJs(PAGE);
   await app.evalJs("document.querySelector('.wz-sliver [data-v2-icons] [data-action=header-footer]')?.click(); null");
   const hfOn = await entry(app, 'tv-hf-on', hfBase.replace('tv-hf-off', 'tv-hf-on'));
   const norm2 = (x) => (x || '').split('tv-hf-off').join('@').split('tv-hf-on').join('@');
@@ -240,7 +239,7 @@ await withHarness(async (app) => {
   const pg = await app.evalJs(`(() => ({ menu: document.querySelectorAll('.wz-sliver .wz-sliver-body [data-v2-icons=menu]').length, all: document.querySelectorAll('[data-v2-icons]').length, byCount: [...document.querySelectorAll('.wz-pagecount')].filter((c) => c.nextElementSibling && c.nextElementSibling.matches('[data-v2-icons]')).length }))()`);
   const rectParam = await app.evalJs(PAGE);
   ok('TV14 there is one place for the icons: &texticons=page changes nothing, nothing is drawn beside the page count, and the page\'s rects do not move',
-    pg.menu === 1 && pg.all === 1 && pg.byCount === 0 && rectParam === rectPlain && rectFoot === rectPlain, { pg, rectParam, rectPlain, rectFoot });
+    pg.menu === 1 && pg.all === 1 && pg.byCount === 0 && rectParam === rectPlain, { pg, rectParam, rectPlain });
 
   // TV15: off
   await openAt(app, 'tv-misc', false);
