@@ -79,6 +79,13 @@ const coveredPairs = (app) => app.evalJs(`(() => {
   for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) { const p = all[i], q = all[j];
     if ((p.place || q.place) && p.l < q.r - 1 && q.l < p.r - 1 && p.t < q.b - 1 && q.t < p.b - 1) out.push(p.name + ' / ' + q.name); }
   if (all.filter((c) => c.place).length !== 5) out.push('expected five Cards with a Page chip, saw ' + all.filter((c) => c.place).length);
+  // Flux prints a Card's position inside its bottom edge (.flux-card-coord): the Page chip must end above it
+  for (const t of document.querySelectorAll('.board-canvas .board-text[data-studio-from]')) {
+    const c = t.closest('.board-box')?.querySelector('.flux-card-coord'); if (!c) continue;
+    const cs = getComputedStyle(t), chip = getComputedStyle(t, '::after'), r = t.getBoundingClientRect(), k = t.offsetWidth ? r.width / t.offsetWidth : 1;
+    const end = r.bottom - ((parseFloat(cs.paddingBottom) || 0) + (parseFloat(cs.borderBottomWidth) || 0) + (parseFloat(chip.borderBottomWidth) || 0)) * k;
+    if (c.getBoundingClientRect().top < end - 1) out.push('the position readout is over the Page chip: ' + (t.textContent || '').trim().slice(0, 16));
+  }
   return out;
 })()`);
 /** is every Card seen (its middle and its four corners are a Card to the pointer) and is the band's label inside the Board's frame */
