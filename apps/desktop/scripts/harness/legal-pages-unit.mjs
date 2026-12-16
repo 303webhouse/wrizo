@@ -58,6 +58,8 @@ const NAMES = {
   L10: 'L10 the notice covers everything the server adds to an account (migrate.ts), the words-written total and themes opened among it',
   L11: 'L11 the notice says sign-out asks the browser to forget its kept copies, and both of the server\'s sign-outs ask it',
   L12: 'L12 every table that holds her rows has words in the notice (accountTables.ts)',
+  L19: 'L19 sentences 4, 6 and 7 are in the notice word for word as Nick read them (Dec 15, 2:03 pm), each in its section, and the 30 days is the server\'s own',
+  L20: 'L20 sentence 12, Studio, is in the notice word for word as Nick read it (Dec 15, 2:03 pm), before the line that says nothing is sent to DeepSeek if she uses none of these',
   L13: 'L13 the notice says what is kept of a file, how a picture is redrawn, that an unsent one waits, and that the download holds her files',
   L14: 'L14 the notice says a file nothing of hers points to is removed after about a week, and the sweep does just that',
   L15: 'L15 the notice says a photo added on a phone is redrawn whatever its kind, and the phone does just that',
@@ -98,7 +100,17 @@ const ACCOUNT_TABLE_WORDS = {
   users: 'Your account:', projects: 'your drafts, boards and plans', story_plans: 'your drafts, boards and plans', drafts: 'your drafts, boards and plans',
   drawers: 'Your writing, and what goes with it', journal_entries: 'Your writing, and what goes with it', sessions_log: 'A short record of your writing sessions',
   box_pictures: 'the pictures you add', tutor_notes: 'Notes the Tutor keeps for you', stored_files: 'A picture or file you add is kept in your account', alpha_events: 'The Alpha record',
+  // TRUST S7c (Q14; Fable, Dec 14, 3:39 pm): the list of what staff did on her account. Sentence 6 must be in the notice before this rides a train; it is Nick's to read, so this stays red until it is
+  staff_actions: 'When someone at Wrizo does something on your account',
+  // TRUST S7d (Q15; notice sentence 7): a Page or Board she chose to send. Nick's to read before it goes up; red until the notice says it
+  support_copies: 'If you send us a Page or Board',
 };
+// TRUST (Nick's yes, Dec 15, 2:03 pm; Fable, 2:05 pm): sentences 4, 6 and 7 of notice-sentences-dec13.md, word for word
+const SENTENCE_4 = 'In Settings, "Leave me out of the totals" takes your account out of every count that is made from accounts, from the next week counted. Weeks already counted stay as they were. The two daily counts hold no account, and the storage total measures our own disk, so those are kept whole.';
+const SENTENCE_6 = 'When someone at Wrizo does something on your account, such as restoring your account or setting a password at your request, we record the date, what was done and why. You can see that list in Settings.';
+const SENTENCE_7 = 'If you send us a Page or Board because something is wrong, we keep that one copy to look into it and delete it after 30 days at most. Copies of our database can hold it a while longer, as described above.';
+// and sentence 12 (the same yes), with DeepSeek named. The Anthropic words are parked beside the paragraph in store/legalText.ts, for the day the maker changes
+const SENTENCE_12 = "Studio. When you press Find Places or What's Missing? on a Board, the Pages you tick go to DeepSeek, a company in China, which reads them and answers with AI. What's Missing? sends the Cards on that Board too. This happens only at that press, only after you have agreed, and never with No AI on. Nothing is kept from it but the Cards you add.";
 const FILE_COLUMNS = ['user_id', 'id', 'name', 'mime', 'size', 'sha', 'bytes', 'created_at', 'unnamed_since'];
 const FILE_WORDS = [
   'A picture or file you add is kept in your account, with its name, its kind, its size and when you added it.',
@@ -120,6 +132,8 @@ const ACCOUNT_COLUMN_WORDS = {
   account_deleted_at: 'Delete My Account', reset_token_hash: 'Reset your password', reset_expires_at: 'Reset your password', reset_requested_at: 'Reset your password',
   words_written: 'A running total of the words you have written', themes_opened: 'which themes you have opened',
   alpha_invited_at: 'The Alpha record', alpha_consent_at: 'The Alpha record', alpha_asked_at: 'The Alpha record',
+  // TRUST S7a (Q12; Fable, Dec 14, 3:39 pm): the switch's column. The notice must say it (sentence 4: "Leave me out of the totals") before this rides a train; the words are Nick's to read, so this stays red until they are in the notice
+  totals_out_at: 'Leave me out of the totals',
 };
 const migrateSrc = srcR('apps/server/src/migrate.ts') || '';
 
@@ -222,6 +236,17 @@ function suite(factsSrc, textSrc, typesSrc = boardSrc, schemaSrc = migrateSrc, l
     const unknown = tables.filter((x) => !(x in ACCOUNT_TABLE_WORDS));
     const unsaid = tables.filter((x) => x in ACCOUNT_TABLE_WORDS && !p.includes(ACCOUNT_TABLE_WORDS[x]));
     return { pass: tables.length >= 9 && unknown.length === 0 && unsaid.length === 0, detail: J({ tables: tables.length, unknown, unsaid }) };
+  });
+  run('L19', () => {
+    const lineIn = (heading, words) => !!T.PRIVACY.sections.find((x) => x.heading === heading)?.body.includes(words);
+    const found = { four: lineIn('What you can do', SENTENCE_4), six: lineIn('Who else gets to see it', SENTENCE_6), seven: lineIn('What we keep', SENTENCE_7) };
+    const days = num(srcR('apps/server/src/supportCopies.ts'), /SUPPORT_KEEP_DAYS = (\d+)/);
+    return { pass: Object.values(found).every(Boolean) && SENTENCE_7.includes(`${days} days`), detail: J({ ...found, days }) };
+  });
+  run('L20', () => {
+    const body = T.PRIVACY.sections.find((x) => x.heading === 'Who else gets to see it')?.body ?? [];
+    const at = body.indexOf(SENTENCE_12); const none = body.findIndex((x) => x.includes('If you use none of these, nothing is sent to DeepSeek.'));
+    return { pass: at >= 0 && none > at, detail: J({ at, none }) };
   });
   run('L13', () => {
     const p = joined(T.PRIVACY);
@@ -364,6 +389,9 @@ if (!factsSrc || !textSrc || !contactSrc) {
   await mut('ML14 (mutant) a notice that says the maker does not train: L16 turns red (LANDED)', 'text', 'do not say whether it trains its models on what we send', 'say it does not train its models on what we send', 'L16');
   await mut('ML15 (mutant) a number of days for the maker: L16 turns red (LANDED)', 'text', 'or how long it keeps it.', 'and that it deletes it within 30 days.', 'L16');
   await mut('ML16 (mutant) the maker named without its country: L16 turns red (LANDED)', 'text', 'it goes to DeepSeek, a company in China, which writes the reply.', 'it goes to DeepSeek, which writes the reply.', 'L16');
+  await mut('ML19 (mutant) sentence 4 without its clause about the storage total: L19 turns red (LANDED)', 'text', ', and the storage total measures our own disk, so those are kept whole', '', 'L19');
+  // the words changed here must be found in the LIVE sentence first: the Anthropic words parked in a comment beside it share most of the sentence, and a mutant of the comment proves nothing
+  await mut('ML20 (mutant) Studio with its maker named without its country: L20 turns red (LANDED)', 'text', 'the Pages you tick go to DeepSeek, a company in China, which reads them', 'the Pages you tick go to DeepSeek, which reads them', 'L20');
   // ML3 on the contact reader
   if (!contactSrc.includes('return isAddress(raw) ? raw : null;')) ok('ML3 (mutant) a contact reader that returns whatever it is given is flagged (LANDED)', false, 'mutation point not found');
   else { let rm; try { rm = await contactSuite(load(contactSrc.replace('return isAddress(raw) ? raw : null;', 'return (raw as string) ?? null;'))); } catch (e) { rm = { pass: false }; } ok('ML3 (mutant) a contact reader that returns whatever it is given is flagged: L6 turns red (LANDED)', rm.pass === false, ''); }

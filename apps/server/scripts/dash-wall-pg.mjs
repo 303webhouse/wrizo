@@ -24,7 +24,7 @@ const MARK = 'WZMARKER';
 const READER_PW = 'throwaway-reader';
 // what the filling role may read, column by column (the plan of Dec 10, line 5, as ruled)
 const FILL_READS = [
-  'public.users.id', 'public.users.created_at', 'public.users.account_deleted_at', 'public.users.words_written', 'public.users.alpha_consent_at',
+  'public.users.id', 'public.users.created_at', 'public.users.account_deleted_at', 'public.users.words_written', 'public.users.alpha_consent_at', 'public.users.totals_out_at',
   'public.sessions_log.user_id', 'public.sessions_log.started_at', 'public.sessions_log.desk_opened_at', 'public.sessions_log.first_keystroke_at', 'public.sessions_log.duration_sec', 'public.sessions_log.words', 'public.sessions_log.surface',
   'public.alpha_events.user_id', 'public.alpha_events.door', 'public.alpha_events.at',
   'public.first_steps_daily.day', 'public.first_steps_daily.step', 'public.first_steps_daily.n',
@@ -92,7 +92,7 @@ try {
   const holes = async () => {
     const found = [];
     const asked = await readable(reader);
-    for (const c of asked.out) if (!c.startsWith('dash.totals.') && !c.startsWith('dash.copies.')) found.push(`dash_read reads ${c}`);
+    for (const c of asked.out) if (!c.startsWith('dash.totals.') && !c.startsWith('dash.copies.') && !c.startsWith('dash.opened.')) found.push(`dash_read reads ${c}`);
     found.push(...asked.odd.map((x) => `unclear: ${x}`));
     const notPlain = (await pool.query(`select c.relname, c.relkind from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'dash' and c.relkind not in ('r', 'i')`)).rows;
     found.push(...notPlain.map((x) => `dash holds something that is not a plain table: ${x.relname} (${x.relkind})`));

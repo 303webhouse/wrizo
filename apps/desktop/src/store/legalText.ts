@@ -9,7 +9,7 @@ export interface LegalDoc { title: string; updated: string; intro: string[]; sec
 
 const UPDATED = 'Last changed: December 2, 2026';
 // TRUST Q5 changed the notice and not the Terms, so each carries its own date
-const PRIVACY_UPDATED = 'Last changed: December 6, 2026';   // (Dec 4 before the sentence about words written before signing in)
+const PRIVACY_UPDATED = 'Last changed: December 15, 2026';   // (Dec 6 before sentences 4, 6 and 7: the totals switch, the staff list, the support copy)
 
 // TRUST (Fable, Dec 4, 4:36 am): this line points at the address at the foot, so it is shown only when there is one (shownLines; legal-pages-unit L17)
 const ASK_US = 'Ask us. For anything else, write to us at the address below.';
@@ -40,6 +40,8 @@ export const PRIVACY: LegalDoc = {
         // users.words_written and users.themes_opened (migrate.ts; sync.ts keeps them): legal-pages-unit L10
         'A running total of the words you have written, and which themes you have opened.',
         'Notes the Tutor keeps for you, but only when you say yes.',
+        // TRUST S7d (Nick's yes, Dec 15, 2:03 pm: sentence 7): support_copies, legal-pages-unit L12 and L19
+        'If you send us a Page or Board because something is wrong, we keep that one copy to look into it and delete it after 30 days at most. Copies of our database can hold it a while longer, as described above.',
       ],
     },
     {
@@ -71,6 +73,10 @@ export const PRIVACY: LegalDoc = {
         `The Tutor. When you send the Tutor a message, it goes to DeepSeek, a company in China, which writes the reply. With it go the conversation so far and the writing on that page that the Tutor has not read yet. The first time, that is the whole page, up to about ${F.tutorFirstReadChars.toLocaleString('en-US')} characters. Your saved story facts for that Project and any notes you let the Tutor keep go too. If you point at a passage, that goes as well.`,
         "The Guide's walk. When you ask for help with a step, DeepSeek gets your note for that step and what you type there. It also gets the name of the structure and of the step, the kind of work, the step's question and explanation, and the names of the steps around it.",
         'Writing prompts. When you ask the Tutor for one, DeepSeek gets the last three prompts it gave you, so it does not repeat itself. None of your writing goes with that.',
+        // STUDIO (Nick's yes, Dec 15, 2:03 pm: sentence 12; legal-pages-unit L20). It stands before the line below so "If you use none of these" covers it. It goes live only in the change that turns Studio on.
+        // PARKED, THE ANTHROPIC WORDS, verbatim, for the day the maker changes:
+        //   "Studio. When you press Find Places or What's Missing? on a Board, the Pages you tick go to Anthropic, which reads them and answers with AI. What's Missing? sends the Cards on that Board too. This happens only at that press, only after you have agreed, and never with No AI on. Nothing is kept from it but the Cards you add."
+        "Studio. When you press Find Places or What's Missing? on a Board, the Pages you tick go to DeepSeek, a company in China, which reads them and answers with AI. What's Missing? sends the Cards on that Board too. This happens only at that press, only after you have agreed, and never with No AI on. Nothing is kept from it but the Cards you add.",
         `With these go our own instructions to the Tutor, which change a little with your theme. DeepSeek's terms for apps built on it do not say whether it trains its models on what we send, or how long it keeps it. Its privacy policy does not cover what apps like Wrizo send. Its terms are under Chinese law. If you use none of these, nothing is sent to DeepSeek.`,
         // the switch's own word (lexicon settingsNoAi); the promise is the server's gate (noAiGate.ts), which tutor-notice-unit.mjs ties to this line
         'Settings has a No AI switch, and with it on none of this is sent.',
@@ -81,6 +87,8 @@ export const PRIVACY: LegalDoc = {
         'Nobody else. We do not sell your information, and we do not show ads.',
         // PROMISE (needs Nick's yes): the owner does not read writing
         'The person who runs Wrizo can open the database. We do not read your writing. We look at your account only to fix a problem you have asked us about, or where the law makes us.',
+        // TRUST S7c (Nick's yes, Dec 15, 2:03 pm: sentence 6): staff_actions, legal-pages-unit L12 and L19. Nobody runs a staff script before this is live
+        'When someone at Wrizo does something on your account, such as restoring your account or setting a password at your request, we record the date, what was done and why. You can see that list in Settings.',
       ],
     },
     {
@@ -89,6 +97,8 @@ export const PRIVACY: LegalDoc = {
         'Take it with you. In Settings, press "Download Everything". You get your writing, the pictures and files you added, and a copy of your account. A very large download comes in parts.',
         `Delete your account. In Settings, press "Delete My Account". You are signed out everywhere at once, and your account disappears from every screen. We keep it for ${F.graceDays} days in case you change your mind. Then it is removed from our database for good. During those ${F.graceDays} days your email address cannot be used for a new account.`,
         `Reset your password. Press "Forgot your password?" on the sign-in screen. We email you a link that works once and lasts an hour.`,
+        // TRUST S7a (Nick's yes, Dec 15, 2:03 pm: sentence 4): users.totals_out_at, legal-pages-unit L10 and L19
+        'In Settings, "Leave me out of the totals" takes your account out of every count that is made from accounts, from the next week counted. Weeks already counted stay as they were. The two daily counts hold no account, and the storage total measures our own disk, so those are kept whole.',
         ASK_US,
       ],
     },
