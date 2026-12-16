@@ -1,10 +1,11 @@
 import { useSyncExternalStore } from 'react';
+import type { ReactNode } from 'react';
 
 // BOARD CONTEXT MENU - the one small theme-styled menu (components/ContextMenuHost.tsx renders it). `openContextMenu(x, y, items)` is how a surface asks for one at the pointer; `null` is a separator.
 // `disabled` greys an item that has nothing to act on yet (Empty Trash on an empty Trash) - shown, never pressable
 // ICONS BEFORE WORDS (Nick, Dec 4; Fable, Dec 5): `picks` is one line of small drawn choices. Each says its name in a pop-up and to a screen reader.
-// `mark` is what is drawn on it (a letter; nothing for a swatch, which the theme paints from `colour`); `checked` marks the one worn.
-export interface ContextMenuPick { id: string; label: string; onSelect: () => void; mark?: string; colour?: string; checked?: boolean }
+// `mark` is what is drawn on it (a letter or a small drawing; nothing for a swatch, which the theme paints from `colour`); `checked` marks the one worn.
+export interface ContextMenuPick { id: string; label: string; onSelect: () => void; mark?: ReactNode; colour?: string; checked?: boolean }
 export type ContextMenuItem = { label: string; onSelect: () => void; disabled?: boolean } | { group: string; picks: ContextMenuPick[] } | null;
 export interface OpenMenu { x: number; y: number; items: ContextMenuItem[] }
 

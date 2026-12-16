@@ -10,5 +10,3 @@ function param(name: string): string | null {
 
 export function textV2On(): boolean { return param('textv2') === '1'; }
 
-/** Where Header and Footer, Copy All and Trash stand as small icons: the menu's foot, or (?textv2=1&texticons=page) under the page beside the page count. Two places for Nick to pick from (Fable, Dec 15). */
-export function textV2IconsAt(): 'foot' | 'page' { return param('texticons') === 'page' ? 'page' : 'foot'; }
