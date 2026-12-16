@@ -116,7 +116,9 @@ const deepFreeze = (o) => { if (o && typeof o === 'object' && !Object.isFrozen(o
   const ford = byName(p.cards, "Orrin's Ford"); const kettle = byName(p.cards, 'Kettle Pass'); const abbey = byName(p.cards, 'Glass Abbey'); const marsh = byName(p.cards, 'Salt Marsh'); const hallow = byName(p.cards, 'Low Hallow');
   ok(p.cards.length === 5 && JSON.stringify(board()) === before, 'CU4a TK2, M10 five ticks make five Cards, and her own Cards are untouched', String(p.cards.length));
   ok(ford.x < VARN.x && Math.abs(ford.y - VARN.y) < 0.01 && kettle.y < ford.y && Math.abs(kettle.x - ford.x) < 0.01, 'CU4b FP10 Orrin\'s Ford stands west of Varn and Kettle Pass north of Orrin\'s Ford', JSON.stringify({ ford: [ford.x, ford.y], kettle: [kettle.x, kettle.y], varn: [VARN.x, VARN.y] }));
-  ok(abbey.x >= VARN.x && abbey.x < VARN.x + VARN.w && abbey.y > VARN.y && abbey.y < VARN.y + VARN.h, 'CU4c the Glass Abbey is "inside Varn\'s old walls": it tucks under Varn, touching it', JSON.stringify({ abbey: [abbey.x, abbey.y] }));
+  // PARKED (Fable, Dec 15, 2:02 pm, mend 1: the tucked Card covered the bottom of her Varn Card), verbatim:
+  // ok(abbey.x >= VARN.x && abbey.x < VARN.x + VARN.w && abbey.y > VARN.y && abbey.y < VARN.y + VARN.h, 'CU4c the Glass Abbey is "inside Varn\'s old walls": it tucks under Varn, touching it', JSON.stringify({ abbey: [abbey.x, abbey.y] }));
+  ok(abbey.x >= VARN.x && abbey.x < VARN.x + VARN.w && Math.abs(abbey.y - (VARN.y + VARN.h)) < 0.0005, 'CU4c [successor] the Glass Abbey is "inside Varn\'s old walls": it stands touching Varn\'s bottom edge, not over it', JSON.stringify({ abbey: [abbey.x, abbey.y] }));
   const bottom = Math.max(...board().map((b) => b.y + b.h));
   ok(marsh.y < VARN.y && Math.abs(marsh.x - VARN.x) < 0.01 && hallow.y > bottom && JSON.stringify(p.waiting) === JSON.stringify(['Low Hallow']), 'CU4d the Salt Marsh stands north of the Varn she already has (her one Page says so), and Low Hallow, for which no sentence says where, waits in the row below the others', JSON.stringify({ waiting: p.waiting, placed: p.placed }));
   ok(p.cards.every((c) => c.kind === 'text' && c.text.split('\n').length === 2 && pages[0].text.includes(c.text.split('\n')[0]) && pages[0].text.split('\n').includes(c.text.split('\n')[1])), 'CU4e M8, M9 every Card\'s first line is her name and its second is her whole line, both found letter for letter in her Page', '');
@@ -237,6 +239,45 @@ const deepFreeze = (o) => { if (o && typeof o === 'object' && !Object.isFrozen(o
   const nth = typeof F.holdsPlaced === 'function';
   const placed = { ...wait, fields: { 'studio-from': { e: 'p-wb' } } };
   ok(nth && F.holdsPlaced([placed, hers]) && !F.holdsPlaced([wait, hers]) && !F.holdsPlaced([hers]) && !F.holdsPlaced([{ ...placed, deletedAt: NOW }]) && !F.holdsPlaced([]), 'CU11e the north mark stands only while the Board holds a live Place Card that is placed: not for a waiting one, a Card of hers or one in the Trash', '');
+}
+
+// ---- CU12: no Card Studio places covers another Card (Fable, Dec 15, 2:02 pm, mend 1) ----
+{
+  // `drawn`: what the screen measures. of(box): the Card's drawn top and bottom, a theme's header and footer included; above, below: that header and footer for a new Card; textH: a new Card's drawn height
+  const drawnAs = (bottoms, above = 0, below = 0, textH = () => 0.13) => ({ of: (b) => ({ top: b.y - above, bottom: (bottoms[b.id] ?? b.y + b.h) + below }), above, below, textH });
+  const run = (rows, drawn, rels = REL, boxes = board()) => F.planCards({ rows, held: boxes, relations: rels, now: NOW, newId, titleOf: () => '', drawn });
+  const covers = (cards, held, d) => {
+    const all = [...held, ...cards];
+    const ext = (b) => (cards.includes(b) ? { t: b.y - d.above, b: b.y + b.h + d.below } : { t: d.of(b).top, b: d.of(b).bottom });
+    const out = [];
+    for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) {
+      const p = all[i], q = all[j];
+      if (!cards.includes(p) && !cards.includes(q)) continue;
+      const a = ext(p), c = ext(q);
+      if (p.x < q.x + q.w - 0.0005 && q.x < p.x + p.w - 0.0005 && a.t < c.b - 0.0005 && c.t < a.b - 0.0005) out.push(`${p.text.split('\n')[0]} / ${q.text.split('\n')[0]}`);
+    }
+    return out;
+  };
+  const tall = drawnAs({ 'b-varn': 0.61 });
+  const a = byName(run([R.abbey], tall).cards, 'Glass Abbey');
+  ok(Math.abs(a.y - 0.61) < 0.0005, 'CU12a her own Varn is DRAWN taller than its stored height: the Glass Abbey touches the drawn bottom edge', JSON.stringify([a.x, a.y]));
+  const flux = drawnAs({ 'b-varn': 0.61 }, 0.016, 0.016);
+  const fa = byName(run([R.abbey], flux).cards, 'Glass Abbey');
+  ok(Math.abs(fa.y - 0.642) < 0.0005, "CU12b where a theme draws a header above a Card and a footer under it, the Glass Abbey's header starts where Varn's footer ends", JSON.stringify([fa.x, fa.y]));
+  const two = [R.abbey, { name: 'Low Hallow', sentence: S[5], pageId: 'p-wb' }];
+  const relTwo = [...REL, { a: 'Low Hallow', b: 'Varn', sentence: 'Low Hallow lies inside Varn.', pageId: 'p-wb' }];
+  const t2 = run(two, tall, relTwo);
+  ok(t2.placed.length === 2 && covers(t2.cards, board(), tall).length === 0, 'CU12c two places inside the same Card: the second stands under the first, and neither covers anything', JSON.stringify(t2.cards.map((c) => [c.text.split('\n')[0], c.x, c.y])));
+  const under = [...board(), box('b-under', 'My note under Varn', 0.45, 0.62)];
+  const u = run([R.abbey], tall, REL, under);
+  ok(covers(u.cards, under, tall).length === 0 && byName(u.cards, 'Glass Abbey').y >= 0.74 - 0.0005, 'CU12d a Card of hers already stands under Varn: the Glass Abbey goes under that one, and hers does not move', JSON.stringify(u.cards.map((c) => [c.x, c.y])));
+  for (const [label, d] of [['flat', drawnAs({}, 0, 0, () => 0.19)], ['with a header and a footer', drawnAs({ 'b-varn': 0.66, 'b-tax': 0.31 }, 0.02, 0.02, () => 0.21)]]) {
+    const all = run([R.ford, R.abbey, R.kettle, R.marsh, R.hallow, R.tern], d);
+    ok(all.cards.length === 6 && covers(all.cards, board(), d).length === 0 && all.cards.every((c) => Math.abs(c.h - d.textH()) < 0.0005), `CU12e no Card Studio places covers any other Card, hers or its own (${label}), and each keeps its measured height`, JSON.stringify(covers(all.cards, board(), d)));
+  }
+  const many = Array.from({ length: 9 }, (_, i) => ({ name: `Hamlet ${i}`, sentence: `Hamlet ${i} is small.`, pageId: 'p-wb' }));
+  const w = run(many, drawnAs({}));
+  ok(w.waiting.length === 9 && w.cards.every((c) => c.x >= 0 && c.x + c.w <= 1.0005) && covers(w.cards, board(), drawnAs({})).length === 0, 'CU12f nine places that wait: the row wraps inside the Board\'s width instead of running off its right edge, and no two cover each other', JSON.stringify(w.cards.map((c) => [c.x, c.y])));
 }
 
 // ---- mutants ----
