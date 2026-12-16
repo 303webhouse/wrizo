@@ -1255,9 +1255,9 @@ function PageEditorView({ id }: { id: string }) {
         { id: 'bold', label: dt('stylingBold'), mark: 'B', onSelect: () => applyRailFormat('bold') },
         { id: 'italic', label: dt('stylingItalic'), mark: 'I', onSelect: () => applyRailFormat('italic') },
         { id: 'underline', label: dt('stylingUnderline'), mark: 'U', onSelect: () => applyRailFormat('underline') },
+        // ?textv2=1: Copy All, last on the same line (on a second line, B's name tip stands on top of it as the menu opens); it copies the whole page, as the Front menu's icon does
+        ...(textV2On() ? [{ id: 'copy-all', label: dt('actionCopy'), mark: <CopyIcon />, onSelect: () => { void doCopy('words'); } }] : []),
       ] },
-      // ?textv2=1: Copy All on a line of its own under the three; it copies the whole page, as the Front menu's icon does
-      ...(textV2On() ? [null, { group: dt('railActions'), picks: [{ id: 'copy-all', label: dt('actionCopy'), mark: <CopyIcon />, onSelect: () => { void doCopy('words'); } }] }] : []),
     ]);
     return true;
   };

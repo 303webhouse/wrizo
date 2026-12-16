@@ -17,7 +17,7 @@
 //         SUCCESSOR (Nick, Dec 16, 12:33 am: "the icons should be in the Front menu but under the toggle-able menus"). The original, verbatim: "TV13  Header and Footer, Forward Lock, Copy and Trash are small icons in the foot after Find, Trash last; Header and Footer stores what today's button stores; Forward Lock turns the app's one setting off and on; Trash asks first"
 //   TV14  there is one place for them: &texticons=page changes nothing, nothing is drawn beside the page count, and the page's rects do not move
 //         SUCCESSOR (the same answer). The original, verbatim: "TV14  with &texticons=page the same four stand beside the page count and not in the foot, and the page's rects are the same as with them in the foot"
-//   TV16  Copy All is in the right-click menu over the page's words, on a line of its own under B, I, U, in Arbor, Machina and Flux; it copies the whole page, not the highlighted words
+//   TV16  Copy All is in the right-click menu over the page's words, on the line of B, I, U and last on it (on a second line the name of B, which shows as the menu opens, stood on top of it), in Arbor, Machina and Flux; it copies the whole page, not the highlighted words
 //   TV17  the switch OFF: the right-click menu is today's, B, I, U and nothing else
 //   TV15  the switch OFF: none of it is drawn; the two scope buttons and the four Actions buttons stand as today
 // Run (repo root; a box turn, or the Actions harness):  node apps/desktop/scripts/harness/text-v2-dec13.mjs
@@ -255,7 +255,7 @@ await withHarness(async (app) => {
     while ((n = w.nextNode())) { const i = n.data.indexOf('Alpha line'); if (i < 0) continue; const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 10); const s = getSelection(); s.removeAllRanges(); s.addRange(r);
       const b = r.getClientRects()[0]; ed.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: b.left + 6, clientY: b.top + b.height / 2, button: 2 })); return 'asked'; }
     return 'no-words'; })()`;
-  const MENU = `(() => { const m = document.querySelector('.wz-ctx'); if (!m) return null; const kids = [...m.children].map((e) => e.classList.contains('wz-ctx-sep') ? '-' : [...e.querySelectorAll('[data-ctx-pick]')].map((b) => b.getAttribute('data-ctx-pick')).join('+')); const c = m.querySelector('[data-ctx-pick=copy-all]'); const svg = c && c.querySelector('svg'); return { rows: kids, tip: c ? c.getAttribute('data-tip') : null, label: c ? c.getAttribute('aria-label') : null, icon: !!(svg && svg.getBoundingClientRect().width > 8), word: c ? c.textContent.trim() : null }; })()`;
+  const MENU = `(() => { const m = document.querySelector('.wz-ctx'); if (!m) return null; const kids = [...m.children].map((e) => e.classList.contains('wz-ctx-sep') ? '-' : [...e.querySelectorAll('[data-ctx-pick]')].map((b) => b.getAttribute('data-ctx-pick')).join('+')); const c = m.querySelector('[data-ctx-pick=copy-all]'); const svg = c && c.querySelector('svg'); return { rows: kids, tip: c ? c.getAttribute('data-tip') : null, label: c ? c.getAttribute('aria-label') : null, uncovered: !!c && [...document.querySelectorAll('[data-ink-pop]')].every((t) => { const a = t.getBoundingClientRect(), b = c.getBoundingClientRect(); return a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom; }), icon: !!(svg && svg.getBoundingClientRect().width > 8), word: c ? c.textContent.trim() : null }; })()`;
   const seen = [];
   for (const theme of ['plateau', 'machina', 'flux']) {
     await openAt(app, 'tv-misc', true, theme);
@@ -264,8 +264,8 @@ await withHarness(async (app) => {
     await app.evalJs("document.querySelector('.wz-ctx [data-ctx-pick=copy-all]')?.click(); null"); await sleep(500);
     seen.push({ theme, asked: asked2, menu: m, copied: await app.evalJs('window.__copied') });
   }
-  ok('TV16 Copy All is in the right-click menu over the page\'s words, on a line of its own under B, I, U, in Arbor, Machina and Flux; it is an icon that names itself, and it copies the whole page, not the highlighted words',
-    seen.every((x) => !!x.menu && JSON.stringify(x.menu.rows) === JSON.stringify(['bold+italic+underline', '-', 'copy-all']) && x.menu.icon && x.menu.word === '' && (x.menu.tip || '').length > 2 && x.menu.tip === x.menu.label && /Alpha line/.test(x.copied || '') && /Third line/.test(x.copied || '')), seen);
+  ok('TV16 Copy All is in the right-click menu over the page\'s words, last on the line of B, I, U, with no name tip on top of it as the menu opens, in Arbor, Machina and Flux; it is an icon that names itself, and it copies the whole page, not the highlighted words',
+    seen.every((x) => !!x.menu && JSON.stringify(x.menu.rows) === JSON.stringify(['bold+italic+underline+copy-all']) && x.menu.uncovered && x.menu.icon && x.menu.word === '' && (x.menu.tip || '').length > 2 && x.menu.tip === x.menu.label && /Alpha line/.test(x.copied || '') && /Third line/.test(x.copied || '')), seen);
   await openAt(app, 'tv-misc', false);
   const askedOff = await app.evalJs(RIGHT); await sleep(500);
   const mOff = await app.evalJs(MENU);
