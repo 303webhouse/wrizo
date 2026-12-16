@@ -11,7 +11,7 @@
 //   V9  a screen that answers null says "not counted yet"
 //   V10 a screen that answers 401 brings back the code box (the half hour is over); one that answers 503 says it can't open
 //   V11 nothing on any screen reads undefined, NaN, null or [object, and no control but the rail's seven is drawn
-//   V12 the dark set stands when the device is dark
+//   V12 the door carries the dark set's rule and colours (how it looks dark is read in the frames)
 // Run (on Actions; on the box only with a grant):  node scripts/harness/nomad-owner-screens.mjs
 process.env.WS_REORG = '1';
 process.env.WS_ARBOR2 = 'default';
