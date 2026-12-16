@@ -10,7 +10,7 @@
 //   BOARD    B1 the box: the doors of that Board's Presets window in its order, My Presets under them and marked
 //            B2 Story: the window's own Story presets as cards, in its order, each with its map; "Use Preset"; wrote nothing
 //            B3 Use Preset on one does on this Board what pressing it in the window does on its twin
-//            B4 Guide closes the box and opens the Guide
+//            B4 the Guide has no door in this box: it opens only from its own door in the window, and it is still there
 //   PROJECT  R1 the box: the guide's first answers down the left, Guide, then My Presets marked
 //            R2 Research: the Project types behind that answer as cards, each saying its Pages and Boards; "Start Project"; wrote nothing
 //            R3 Start Project on Research Paper makes that Project: its Page and its two Boards, and she leaves the box
@@ -177,8 +177,8 @@ await withHarness(async (app) => {
   const windowStory = await app.evalJs("[...document.querySelectorAll('[data-bp-cards=\"story\"] [data-deck-id]')].map((c) => [c.getAttribute('data-deck-id'), c.querySelector('.wz-bp-name')?.textContent.trim()])");
   await press(app, '[data-bp-mine]', 900);
   const b1 = await look(app);
-  ok('B1: a Board\'s "My Presets" opens the one picker - the doors of that Board\'s Presets window in its order, My Presets under them and marked',
-    !!b1 && b1.title === 'Presets' && windowDoors.length >= 5 && J(b1.doors) === J(windowDoors) && b1.mine && J(b1.current) === J(['mine']), J({ windowDoors, b1 }));
+  ok('B1: a Board\'s "My Presets" opens the one picker - the preset doors of that Board\'s Presets window in its order, My Presets under them and marked',
+    !!b1 && b1.title === 'Presets' && windowDoors.length >= 5 && J(b1.doors) === J(windowDoors.filter((w) => w !== 'Guide')) && b1.mine && J(b1.current) === J(['mine']), J({ windowDoors, b1 }));
 
   before = J(await app.evalJs(ALL));
   await press(app, '[data-mine-door="story"]');
@@ -203,10 +203,13 @@ await withHarness(async (app) => {
   ok('B3: Use Preset on one does on this Board what pressing it in the window does on its twin',
     !b3.why && b3.picked.pressed && b3.used.pressed && b3.closed && b3.pressed.pressed && (!!b3.twin.question || b3.twin.cards.length > 0) && J(b3.here) === J(b3.twin), J(b3));
 
-  await openBoardBox(app, 'ot-board');
-  const b4press = await press(app, '[data-mine-door="guide"]', 900);
-  const b4 = { closed: !await has(app, '[data-my-presets]'), guide: await has(app, '.help-panel') };
-  ok('B4: Guide closes the box and opens the Guide', b4press.pressed && b4.closed && b4.guide, J({ b4press, b4 }));
+  const b4box = await openBoardBox(app, 'ot-board');
+  const b4door = await has(app, '[data-mine-door="guide"]');
+  await shut(app);
+  await openWindow(app, 'ot-board');
+  const b4press = await press(app, '[data-board-presets] [data-door="guide"]', 900);
+  const b4 = { box: b4box, door: b4door, guide: await has(app, '.help-panel') };
+  ok('B4: the Guide has no door in this box, and still opens from its own door in the window', b4.box && !b4.door && b4press.pressed && b4.guide, J({ b4press, b4 }));
 
   // ---------------------------------------------------------------- the Projects guide
   await openProjectGuide(app);
