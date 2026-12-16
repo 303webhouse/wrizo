@@ -23,7 +23,7 @@ import { linkTarget } from '../CardFields';
 // Behind ?studio=1, OFF by default (store/studioGate.ts), and the server's STUDIO_ON; with No AI on nothing is drawn and no call is made.
 //   PAGE IS PRIMARY: this lives in the panel and never moves the Board. The Cards a press adds go in beside hers through the Board's own save (the open Board takes them, board/useBoardTakes.ts), and Undo takes back exactly those.
 //   NOTHING IS KEPT: the Pages she ticks, the rows she ticks, the list and the questions live in this component and go with it (a new visit starts with only the Page the Board sits under ticked, when there is exactly one).
-//   WORDS: STUDIO's placeholders, in one table (COPY) until the Wrizors dress them and they move into the lexicon. The line under the Pages list is a stand-in until TRUST's sentence 12 and Nick's yes.
+//   WORDS: STUDIO's placeholders, in one table (COPY) until the Wrizors dress them and they move into the lexicon. The two lines under the Pages list are TRUST's, with Nick's yes (Dec 15, sentence 12).
 const COPY = {
   heading: 'This Board',
   find: 'Find Places',
@@ -32,8 +32,8 @@ const COPY = {
   cancel: 'Cancel',
   go: 'Find',
   goMissing: 'Ask',
-  travels: 'The Pages you tick go to the AI when you press Find.',   // STAND-IN: TRUST's sentence 12 replaces it
-  travelsMissing: "The Pages you tick, and this Board's Cards, go to the AI when you press Ask.",   // STAND-IN, as above
+  travels: 'The Pages you tick go to DeepSeek, a company in China, when you press Find. Only the Cards you add are kept.',   // TRUST's two lines, as Nick read them with sentence 12 (Dec 15): they name the maker, so they change when it does
+  travelsMissing: "These Pages and this Board's Cards go to DeepSeek, a company in China, when you press What's Missing? Only the Cards you add are kept.",
   words: 'words',
   none: 'No Pages here have words yet.',
   noTick: 'Tick a Page to read.',

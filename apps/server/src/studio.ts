@@ -13,9 +13,9 @@ import {
 } from './studioDrops';
 
 // STUDIO · THE FIRST PAIR, the server's two routes (TUTOR-B; Fable, Dec 14, 2:28 am: "build the first pair, behind ?studio=1, OFF by default"). FIND PLACES (POST /api/tutor/studio-find) and WHAT'S MISSING?
-// (POST /api/tutor/studio-missing), each a writer's own press, never ambient. THE SERVER'S SWITCH: `STUDIO_ON` below is false. While it is, `makeStudioRouter` returns an EMPTY router: the two paths do not exist, no model
+// (POST /api/tutor/studio-missing), each a writer's own press, never ambient. THE SERVER'S SWITCH: `STUDIO_ON` below, true since Dec 16 (with the notice's sentence 12, in one change). While it is false, `makeStudioRouter` returns an EMPTY router: the two paths do not exist, no model
 // is reached from this file, and the Tutor's two routes are exactly as they were. Turning it on is a one-word change that rides the same change as the notice's Studio paragraph (tutor-notice-unit S7 goes red
-// if STUDIO_ON is true and the notice does not name Studio), and it waits for Nick's yes to TRUST's sentence 12.
+// if STUDIO_ON is true and the notice does not name Studio); it was turned on with Nick's yes to TRUST's sentence 12.
 //
 // THE ROUTES, once on, are the Tutor's own shape: behind requireAuth, behind the No AI gate (noAiGate.ts names STUDIO_DOORS, mounted in front in index.ts; a writer who is on gets the existing `{ configured: false }`),
 // the same per-account limit of ten a minute, and the SAME two daily budgets (tutor.ts consumeTutorBudget and consumeGlobalTutorBudget): one model call, one unit, so a Find press on a Page that fits one piece is one unit
@@ -25,7 +25,7 @@ import {
 // not her notes on file, not her Bible, not another Board (R13). Nothing is stored here: the answer is the drops' output and the request is gone when the response is sent.
 
 /** THE SWITCH. false = the routes do not exist. Not an environment value on purpose: a config change is proposed, never shipped (AGENTS.md). */
-export const STUDIO_ON = false;
+export const STUDIO_ON = true;
 
 export interface StudioReply { text: string; stop: string | null }
 export type StudioAsk = (system: string, user: string, maxTokens: number) => Promise<StudioReply>;

@@ -136,6 +136,14 @@ const screens = {
     if (!shown || !/Place/i.test(shown) || !/From/i.test(shown) || !/Where/i.test(shown) || !/Not placed yet/i.test(shown)) fail('studio-7-waiting-card', { shown });
     say('studio-7-waiting-card', { shown: shown.slice(0, 300), tone: ctx.tone });
   },
+  'studio-6a-which-pages-missing': async (app, ctx) => {
+    // What's Missing? before she asks: the line under the Pages list names who they go to (sentence 12's second line)
+    await open(app); await click(app, '[data-studio-missing]'); await sleep(700);
+    const line = await app.evalJs("document.querySelector('[data-studio-travels]')?.textContent.trim() ?? null");
+    const s = await state(app);
+    if (s.view !== 'pick' || !/go to DeepSeek, a company in China, when you press What's Missing\?/.test(line || '')) fail('studio-6a-which-pages-missing', { ...s, line });
+    say('studio-6a-which-pages-missing', { ...s, line, tone: ctx.tone });
+  },
   'studio-6-whats-missing': async (app, ctx) => {
     await open(app); await click(app, '[data-studio-missing]'); await sleep(500); await goFind(app);
     const q = await app.evalJs("document.querySelectorAll('[data-studio-question]').length");
