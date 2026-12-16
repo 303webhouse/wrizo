@@ -152,6 +152,8 @@ const suites = {
     await click(app, '.wz-tutor-grip');
     await click(app, '#wz-tutor-tab-links');
     const sel = '.wz-assets-sort > button';
+    const pressed = await click(app, sel);   // no sort is chosen until she presses one
+    ok('07: a sort can be chosen', pressed === true, pressed);
     const all = await edges(app, sel);
     ok('07: the Back menu\'s sort buttons draw no line', is(all, N), all);
     const on = await fills(app, `${sel}[aria-pressed="true"]`), off = await fills(app, `${sel}[aria-pressed="false"]`);
