@@ -31,7 +31,7 @@ const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y
 const BRASS = 'rgb(242, 162, 58)';
 const WOOD = { day: 'rgb(70, 81, 42)', night: 'rgb(134, 100, 63)' };
 const ORANGE = /242, 162, 58|179, 107, 11/;
-const worn = (app, menu) => app.evalJs(`(() => { const g = document.querySelector('${menu.grip}'); const look = (e) => { const s = getComputedStyle(e); return [s.backgroundColor, s.borderTopWidth === '0px' ? '' : s.borderTopColor, s.boxShadow].join(' | '); };
+const dressed = (app, menu) => app.evalJs(`(() => { const g = document.querySelector('${menu.grip}'); const look = (e) => { const s = getComputedStyle(e); return [s.backgroundColor, s.borderTopWidth === '0px' ? '' : s.borderTopColor, s.boxShadow].join(' | '); };
   return { bg: g ? getComputedStyle(g).backgroundColor : null, grip: g ? look(g) : null, tabs: [...document.querySelectorAll('${menu.row} .wz-drawer-tab')].map(look) }; })()`);
 const BAR = '.chrome-top.sprint-nav';
 const CLOTH = { 'wz-sliver-tab-text': 'rgb(86, 99, 46)', 'wz-sliver-tab-parts': 'rgb(127, 160, 188)', 'wz-sliver-tab-ink': 'rgb(168, 57, 47)', 'wz-tutor-tab-tutor': 'rgb(86, 99, 46)', 'wz-tutor-tab-links': 'rgb(127, 160, 188)', 'wz-tutor-tab-plan': 'rgb(168, 57, 47)' };
@@ -89,7 +89,7 @@ await withHarness(async (app) => {
     let frontGround = null, backGround = null;
     for (const menu of MENUS) {
       const [a, b, c] = menu.n;
-      const shut = await worn(app, menu);
+      const shut = await dressed(app, menu);
       ok(`G [${room}] ${menu.name}: shut, the edge tab is wood`, shut.bg === WOOD[room], shut);
       await press(menu.grip, 1400);
       await app.mouseMove(700, 420); await sleep(500);
@@ -101,7 +101,7 @@ await withHarness(async (app) => {
       for (const t of order) {
         if (t !== was) { await press(`#${t.id}`, 1400); await app.mouseMove(700, 420); await sleep(500); }
         const now = await tabs(app, menu.row);
-        seen.push({ id: t.id, tabs: now, frame: await frame(app, menu.slide, menu.side), worn: await worn(app, menu) });
+        seen.push({ id: t.id, tabs: now, frame: await frame(app, menu.slide, menu.side), worn: await dressed(app, menu) });
       }
       ok(`M${a} [${room}] ${menu.name}: whichever tab is open wears its own colour, not brass`, seen.length === 3 && seen.every((x) => wearsOwn(x.tabs.find((t) => t.on && t.id === x.id))), seen.map((x) => x.tabs));
       ok(`M${b} [${room}] ${menu.name}: the tabs that are not open keep their colour`, seen.length === 3 && seen.every((x) => x.tabs.length === 3 && ownCloth(x.tabs)), seen.map((x) => x.tabs));
@@ -130,7 +130,7 @@ await withHarness(async (app) => {
     for (const menu of MENUS) {
       await press(menu.grip, 1400);
       await app.mouseMove(700, 420); await sleep(500);
-      hers.push({ side: menu.side, tabs: await tabs(app, menu.row), frame: await frame(app, menu.slide, menu.side), grip: (await worn(app, menu)).bg });
+      hers.push({ side: menu.side, tabs: await tabs(app, menu.row), frame: await frame(app, menu.slide, menu.side), grip: (await dressed(app, menu)).bg });
       await press(menu.grip, 1400);
     }
     ok(`M7 [${room}]: with a tab colour of her own, the tabs, the border and the open edge tab wear it`, hers.every((h) => h.tabs.length === 3 && h.tabs.every((t) => t.fill === 'rgb(47, 93, 140)') && h.grip === 'rgb(47, 93, 140)' && framed(h.frame, 'rgb(47, 93, 140)', h.side)), hers);
