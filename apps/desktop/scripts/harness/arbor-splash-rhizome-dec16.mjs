@@ -108,7 +108,12 @@ try {
 Object.assign(process.env, { WS_ARBOR2: '' });
 try {
   await withHarness(async (app) => {
-    await front(app, { search: '?arbor2=0' });
+    // the old sketch is read while its splash is up: the old front door draws no sketch
+    await app.emulateDpr(1, 1366, 768);
+    await app.goto('/');
+    await app.evalJs("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','9000'); localStorage.setItem('wrizo-theme','plateau'); history.replaceState(null, '', '/?arbor2=0#/'); null");
+    await app.reload();
+    await waitSoft(app, "!!document.querySelector('.wz-splash .wz-splash-arbor')", { label: 'the old splash', timeout: 20000 });
     const n = await app.evalJs("({ edges: document.querySelectorAll('.wz-splash-arbor [data-edge]').length, rhizome: document.querySelectorAll('[data-rhizome]').length, on: document.documentElement.hasAttribute('data-arbor2') })");
     ok('R9 CONTROL: Arbor without the redesign keeps its six arrows and draws no rhizome', !n.on && n.edges >= 6 && n.rhizome === 0, n);
   }, { label: 'arbor splash control' });
