@@ -12,8 +12,9 @@ import { STUDIO_GATE } from '../../store/studioGate';
 import { apiStudioFind, apiStudioMissing, studioPlain, type StudioSentPage } from '../../store/studioApi';
 import {
   STUDIO_FIELD_ID, STUDIO_FIELD_NAME, STUDIO_KIND_ID, STUDIO_KIND_NAME, STUDIO_WHERE_ID, STUDIO_WHERE_NAME, cardsToSend, disagreementLine, disagreements, fits, holdsPlaced, onThisBoard, planCards, sealRelations, sealRows, startTicks, waitingCards, withPlaceKind,
-  type StudioRelation, type StudioRow,
+  CARD_W, type Drawn, type StudioRelation, type StudioRow,
 } from '../../store/studioFind';
+import { decorateMarkdownForCard } from '../../store/draftDecoration';
 import { TutorAgree } from '../../components/TutorAgree';
 import { withCardValue } from '../../store/cardKinds';
 import { linkTarget } from '../CardFields';
@@ -74,6 +75,65 @@ function linkedPageIds(boardId: string, listed: ReadonlySet<string>): string[] {
     ...getPageLinksTo(boardId).filter((l) => !l.aBoxId && !l.bBoxId).map((l) => l.aEntryId),
   ];
   return ids.filter((id) => listed.has(id));
+}
+
+/** How the open Board's Cards are drawn now, read off the screen for the planner (Fable, Dec 15, 2:02 pm, mend 1): a Card of hers is often drawn taller than its stored height, and Flux draws a header above a Card and a footer under it. A new Card's height is measured in a box that is put in and taken out again in the same act. undefined when no Board is on screen: the planner then uses stored heights. */
+function drawnNow(boxes: ReadonlyArray<import('../../types').Box>, aTitle: string): Drawn | undefined {
+  const canvas = document.querySelector<HTMLElement>('.board-canvas');
+  if (!canvas) return undefined;
+  const els = new Map<string, HTMLElement>();
+  canvas.querySelectorAll<HTMLElement>('.board-box[data-box-id]').forEach((el) => els.set(el.dataset.boxId!, el));
+  const ref = boxes.find((b) => b.w > 0 && els.get(b.id)?.offsetWidth);
+  const W = ref ? els.get(ref.id)!.offsetWidth / ref.w : canvas.clientWidth;
+  if (!(W > 0)) return undefined;
+  const around = (el: HTMLElement): { above: number; below: number } => {
+    const r = el.getBoundingClientRect();
+    const scale = r.width / el.offsetWidth || 1;
+    let top = r.top, bottom = r.bottom;
+    el.querySelectorAll('.flux3-node-h, .flux3-node-f, .flux3-node-t').forEach((f) => {
+      const q = f.getBoundingClientRect();
+      if (q.height) { top = Math.min(top, q.top); bottom = Math.max(bottom, q.bottom); }
+    });
+    return { above: (r.top - top) / scale, below: (bottom - r.bottom) / scale };
+  };
+  const card = [...els.values()].find((el) => el.dataset.kind === 'text');
+  const own = card ? around(card) : { above: 0, below: 0 };
+  return {
+    above: own.above / W,
+    below: own.below / W,
+    of: (b) => {
+      const el = els.get(b.id);
+      if (!el) return { top: b.y, bottom: b.y + b.h };
+      const f = around(el);
+      const h = Math.max(el.offsetHeight, el.querySelector<HTMLElement>('.board-text')?.scrollHeight ?? 0);
+      return { top: b.y - f.above / W, bottom: b.y + (h + f.below) / W };
+    },
+    textH: (text) => {
+      const box = document.createElement('div');
+      box.className = 'board-box';
+      box.dataset.kind = 'text';
+      box.style.cssText = `position:absolute;left:0;top:0;visibility:hidden;pointer-events:none;width:${CARD_W * W}px`;
+      const face = document.createElement('div');
+      face.className = 'board-text';
+      face.style.height = 'auto';
+      face.setAttribute('data-studio-from', aTitle);
+      face.innerHTML = decorateMarkdownForCard(text, null);
+      box.appendChild(face);
+      canvas.appendChild(box);
+      const px = face.offsetHeight;
+      box.remove();
+      return (px + 2) / W;
+    },
+  };
+}
+
+/** THE PAGE CHIP (STUDIO's frame 5; mend 3): the title of the Page a Place Card came from, for the Card's face. Read from the Page now, so a rename follows; nothing is saved. null for any other Card, and for one whose Page is gone or in the Trash. */
+export function placeChip(boardId: string, boxes: import('../../types').Box[], box: import('../../types').Box): string | null {
+  if (!STUDIO_GATE || box.cardKind !== STUDIO_KIND_ID) return null;
+  const from = box.fields?.[STUDIO_FIELD_ID];
+  if (!from || typeof from !== 'object') return null;
+  const target = linkTarget(boxes, from, boardId);
+  return target.gone ? null : target.name;
 }
 
 export function StudioFeedback({ entry, onStep }: { entry: JournalEntry; onStep?: (open: boolean) => void }) {
@@ -145,7 +205,7 @@ export function StudioFeedback({ entry, onStep }: { entry: JournalEntry; onStep?
     const boxes = latest.boxes ?? [];
     const rows = view.rows.filter((r) => rowTicks.has(r.name));
     const now = new Date().toISOString();
-    const plan = planCards({ rows, held: boxes, relations: view.rels, now, newId: generateId, titleOf });
+    const plan = planCards({ rows, held: boxes, relations: view.rels, now, newId: generateId, titleOf, drawn: drawnNow(boxes, titleOf(rows[0]?.pageId ?? '') || COPY.heading) });
     if (plan.cards.length === 0) return;
     saveJournalEntry({ ...latest, boxes: boxes.concat(withPlaceKind(boxes, now), plan.cards) });
     setAdded({ ids: plan.cards.map((c) => c.id) });

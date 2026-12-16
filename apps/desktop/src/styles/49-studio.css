@@ -55,3 +55,8 @@
 .wz-studio-fact-clear{ min-width:24px; min-height:24px; padding:0; background:none; border:1px solid transparent; border-radius:2px; color:inherit; font:inherit; cursor:pointer; }
 .wz-studio-fact-clear:hover, .wz-studio-fact-clear:focus-visible{ border-color:currentColor; outline:none; }
 [data-theme='flux'] .wz-studio-north{ top:40px; }   /* under Flux's own hint line, which stands at the top of its Board */
+
+/* the north mark is one size on screen whatever the Board's zoom: the canvas carries its scale (flux3/useFluxCamera.ts, --f3-zoom; absent at true size) and the mark divides it out */
+.wz-studio-north{ transform:translateX(-50%) scale(calc(1 / var(--f3-zoom, 1))); transform-origin:50% 0; font-size:13px; }
+/* a Place Card's Page, under her words: drawing only, so a press on it is a press on the Card */
+.board-text[data-studio-from]::after{ content:attr(data-studio-from); display:block; margin-top:6px; padding-left:16px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font:11px/15px var(--font-ui, sans-serif); letter-spacing:.02em; text-transform:none; text-align:left; opacity:.72; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237d8a5a' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2'/%3E%3C/svg%3E") left center/11px 11px no-repeat; }

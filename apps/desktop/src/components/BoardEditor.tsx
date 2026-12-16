@@ -139,7 +139,7 @@ import { docOfPage, partOfRow } from '../reorg/backMenu/planPart';
 import { getBoardScale } from '../flux3/boardZoom';
 import { FluxSchema } from '../flux3/FluxSchema';
 import { BoardZoom } from './BoardZoom';
-import { NorthMark, NotPlacedBand, placeFacts } from '../reorg/backMenu/StudioFeedback';
+import { NorthMark, NotPlacedBand, placeChip, placeFacts } from '../reorg/backMenu/StudioFeedback';
 import { FluxNodeRecord } from '../flux3/FluxNodeRecord';
 import { FluxRoomGround } from '../flux3/FluxRoomGround';   // S4b L1: the circuit ground across the room (a box behind the framed host's content)
 
@@ -1426,6 +1426,7 @@ export function BoardEditor({ id }: { id: string }) {
                   sourceEntryId={box.sourceEntryId}
                   talk={box.talk}
                   typeStyle={cardTypeStyle(box.fontFace, box.fontSize)}
+                  fromPage={placeChip(id, boxes, box)}
                   prompt={greyToShow(box)}
                   onTick={systemKind === 'trash' || box.sourceEntryId ? undefined : (line) => tickCard(box.id, line)}
                   onTag={openTag}
