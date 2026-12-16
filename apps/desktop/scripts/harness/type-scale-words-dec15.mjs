@@ -3,6 +3,8 @@
 //   TW4      Arbor: the Project's name at the head of the Boards pop-out is a step smaller and not bold (13 px / 400; it was 15 px / 600), so the panel's title leads
 import { withHarness } from '../runtime-verify.mjs';
 
+process.env.WS_PLACE = '1';
+
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
