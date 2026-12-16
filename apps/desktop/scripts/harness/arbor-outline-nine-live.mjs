@@ -80,9 +80,20 @@ const goto = async (app, hash) => {
   await app.reload(); await sleep(2200); await inject(app);
 };
 
+// a saved Page of hers, open in Draft, with two Sources on it
+const openPage = async (app, tone) => {
+  await seedBoard(app);
+  await app.evalJs("(() => { window.wrizoCreateJournalPage({ id: 'on-page', text: 'The harbour was quiet when she arrived.', createdAt: '" + AT + "', origin: 'loose', source: 'page' }); localStorage.setItem('wrizo-mode-page-on-page', 'drafting'); window.wrizoFlushNow(); return null; })()");
+  await goto(app, '#/page/on-page');
+  await app.evalJs("(() => { const D = window.wrizoDocSettings; if (D && D.addAsset) { D.addAsset('on-page', { entryId: 'on-note' }); D.addAsset('on-page', { entryId: 'on-board' }); window.wrizoFlushNow(); } return !!(D && D.addAsset); })()");
+  await read(app, `(document.documentElement.setAttribute("data-room", "${tone}"), await window.__vi.sleep(1500), 1)`);
+  await rest(app);
+};
+
 const suites = {
   notice: async (app) => {
     await room(app, 'dark');
+    await openPage(app, 'dark');
     const got = await edges(app, '.wz-mode-notice');
     ok('08: "The Rhizome is on" draws no line', is(got, N), got);
   },
@@ -128,8 +139,7 @@ const suites = {
   },
   back: async (app) => {
     await room(app, 'dark');
-    await seedBoard(app);
-    await app.evalJs("(() => { const id = (location.hash.match(/#\\/page\\/([^?]+)/) || [])[1]; const D = window.wrizoDocSettings; if (D && D.addAsset && id) { D.addAsset(id, { entryId: 'on-note' }); D.addAsset(id, { entryId: 'on-board' }); window.wrizoFlushNow(); } return id; })()");
+    await openPage(app, 'dark');
     await click(app, '.wz-tutor-grip');
     await click(app, '#wz-tutor-tab-links');
     const sel = '.wz-assets-sort > button';
@@ -151,12 +161,11 @@ const suites = {
   },
   day: async (app) => {
     await room(app, 'light');
-    await seedBoard(app);
+    await openPage(app, 'light');
     await menu(app, 'plan');
     const door = await fills(app, '.wz-cascade-action-door');
     ok('DAY: New Board is not the night green', door.length >= 1 && !door.includes('rgb(75, 83, 41)'), door);
-    await app.reload(); await sleep(1800); await inject(app);
-    await read(app, '(document.documentElement.setAttribute("data-room", "light"), await window.__vi.sleep(1200), 1)');
+    await openPage(app, 'light');
     await click(app, '.wz-tutor-grip');
     await click(app, '#wz-tutor-tab-links');
     const got = await edges(app, '.wz-assets-sort > button');
