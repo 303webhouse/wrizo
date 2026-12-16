@@ -12,6 +12,7 @@ import { ACCOUNT_LOOKUP_ON, lookUpAccount } from './accountLookup';
 //   POST /code { code }     the six digits from the owner's phone -> 204, and the door is open in this session for half an hour; 401 { error: 'wrong' }; 429 after five wrong tries, for 15 minutes
 //   GET  /screen/<name>     this_week, coming_back, writing, doors, first_steps, upkeep, support -> that screen's numbers; 401 { error: 'code' } until the code is typed
 //   POST /lookup { email }  the account lookup's one question (accountLookup.ts), only while ACCOUNT_LOOKUP_ON is true too
+// The 204 and every 200 carry X-Owner-Door-Left, the whole seconds the door stays open, so the owner's page can clear itself at the half hour without asking again (each asking is a line in the record).
 // THE ORDER IS THE PROMISE: the owner's account, then the code, then the line in dash.opened COMMITTED (notice sentence 5), and only then a read, as dash_read in a read-only transaction. To anyone who is not the owner, signed in or not, every
 // address here is passed on as if this file did not exist, so it gets the app's own "Not found". Nothing here writes but that line, and nothing deletes or exports.
 // The secret is the OWNER_CODE_SECRET setting and the owner is the OWNER_ACCOUNT_ID setting; neither is logged, stored or sent. OFF (DASH_DOOR_ON), and without both settings there is no route at all. Held by scripts/dash-door-pg.mjs.
@@ -100,6 +101,9 @@ export function dashDoorRouter(opts: DoorOptions): Router {
     next();
   };
   const no = (res: Response): void => { res.status(503).json({ error: 'unavailable' }); };
+  const sayLeft = (req: Request, res: Response): void => {
+    res.setHeader('X-Owner-Door-Left', String(Math.max(0, Math.floor(((req.session.ownerDoorAt ?? 0) + OPEN_FOR_MS - now()) / 1000))));
+  };
 
   router.post('/code', owners, asyncHandler(async (req: Request, res: Response) => {
     if (now() < lockedUntil) { res.status(429).json({ error: 'locked' }); return; }
@@ -124,6 +128,7 @@ export function dashDoorRouter(opts: DoorOptions): Router {
       if (!(await recordOpened(pool, WHO, 'sign_in'))) { no(res); return; }
     } catch { no(res); return; }
     req.session.ownerDoorAt = now();
+    sayLeft(req, res);
     res.status(204).end();
   }));
 
@@ -136,6 +141,7 @@ export function dashDoorRouter(opts: DoorOptions): Router {
       if (!(await recordOpened(pool, WHO, screen))) { no(res); return; }
       body = await readAsDashRead(pool, SCREENS[screen]);
     } catch { no(res); return; }
+    sayLeft(req, res);
     res.json(body);
   }));
 
@@ -143,9 +149,12 @@ export function dashDoorRouter(opts: DoorOptions): Router {
     router.post('/lookup', owners, opened, rateLimit(20, 60_000), asyncHandler(async (req: Request, res: Response) => {
       const email = (req.body as { email?: unknown } | undefined)?.email;
       if (typeof email !== 'string' || !email.trim() || email.length > 320) { res.status(400).json({ error: 'one address' }); return; }
+      let answer: unknown;
       try {
-        res.json(await lookUpAccount(pool, WHO, email, { on: true }));
-      } catch { no(res); }
+        answer = await lookUpAccount(pool, WHO, email, { on: true });
+      } catch { no(res); return; }
+      sayLeft(req, res);
+      res.json(answer);
     }));
   }
 
