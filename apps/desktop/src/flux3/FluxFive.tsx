@@ -175,7 +175,7 @@ export function FluxFive({ mode, width, height, authed = null, ready = false, on
   // D1 (FIX; Nick, Dec 6: Flux's doors are Start Writing and Resume Writing, the words of every other front door): the words come from authDoorStart / authDoorResume; the brackets and capitals stay this drawing's
   //> const words = { wiring: t('splashWiringIn').toUpperCase(), tagline: t('splashTagline').toUpperCase(), login: `[ ${t('authSignIn').toUpperCase()} ]`, compose: `[ ${t('splashDoorCompose').toUpperCase()} ]`, resume: `[ ${t('splashDoorResume').toUpperCase()} ]`, lines: LINES.map((k) => t(k).toUpperCase()) };   // SUPERSEDED, kept verbatim: [ LOG IN ] / [ COMPOSE ] / [ RESUME ]
   //> const words = { ...login: `[ ${t('authDoorResume').toUpperCase()} ]`, compose: `[ ${t('authDoorStart').toUpperCase()} ]`, resume: `[ ${t('authDoorResume').toUpperCase()} ]` };   // SUPERSEDED by v6.4 (Dec 9): [ START WRITING ] / [ RESUME WRITING ] stay the words of every other front door and of the sign-in pop-out
-  // (Dec 16, Nick 2:04 pm: Flux's doors say what Machina's say, New and Continue; splashFluxLaunch and splashFluxReload are unread)
+  // (Dec 16, Nick 2:04 pm: Flux's doors say Enter and Reboot, its own authDoorStart and authDoorResume; splashFluxLaunch and splashFluxReload are unread)
   const words = { wiring: t('splashWiringIn').toUpperCase(), tagline: t('splashTagline').toUpperCase(), login: `[ ${t('authDoorResume').toUpperCase()} ]`, compose: `[ ${t('authDoorStart').toUpperCase()} ]`, resume: `[ ${t('authDoorResume').toUpperCase()} ]`, lines: LINES.map((k) => t(k).toUpperCase()) };
   const wordsRef = useRef(words);
   wordsRef.current = words;

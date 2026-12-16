@@ -55,7 +55,7 @@ const TAG = `${THEMES[cfg.theme].label}/${cfg.tone}`;
 // PARKED Dec 16 (the doors' new words; read from the first run). Was, verbatim:
 //> const ARBOR_DOOR = /arbor2=0/.test(process.env.WS_URL_SEARCH || '') ? 'Continue' : 'Resume';
 const ARBOR_DOOR = cfg.flag === 'on' ? 'Resume' : 'Continue';
-const WORDS = { plateau: { door: ARBOR_DOOR, button: 'Sign in', tag: null }, flux: { door: 'Continue', button: 'Log in', tag: 'N.01 · INPUT' }, machina: { door: 'Continue', button: 'Sign in', tag: null } }[cfg.theme];
+const WORDS = { plateau: { door: ARBOR_DOOR, button: 'Sign in', tag: null }, flux: { door: 'Reboot', button: 'Log in', tag: 'N.01 · INPUT' }, machina: { door: 'Continue', button: 'Sign in', tag: null } }[cfg.theme];
 const lum = ([r, g, b]) => { const f = (v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
 const ratio = (a, b) => { const la = lum(a), lb = lum(b); return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05); };
 const hex = (c) => `#${c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`.toUpperCase();
@@ -114,7 +114,7 @@ await withHarness(async (app) => {
   //  const doorSays = FLUX_ON ? String(w.door).toLowerCase() === WORDS.door.toLowerCase() : w.door === WORDS.door;
   // PARKED Dec 16, Nick 2:02 and 2:04 pm: the doors lose "Writing" - New and Continue, Write and Resume in Arbor. Was, verbatim:
   //> const doorSays = FLUX_ON ? String(w.door).toLowerCase() === 'reload' : w.door === WORDS.door;
-  const doorSays = FLUX_ON ? String(w.door).toLowerCase().includes('continue') : w.door === WORDS.door;
+  const doorSays = FLUX_ON ? String(w.door).toLowerCase().includes('reboot') : w.door === WORDS.door;
   const p2a = doorSays && w.button === WORDS.button && w.head === 'Welcome back.' && (WORDS.tag === null ? (w.tag === 'Input' || w.tag === null) : w.tag === WORDS.tag);
   const e = await ev(`(() => { ${PX} const f = [...document.querySelectorAll('.wz-popout .wz-field')].pop(); const p = document.querySelector('.wz-popout'); return { edge: px(f, 'borderTopColor').rgb, edgeW: getComputedStyle(f).borderTopWidth, field: bgOf(f), panel: bgOf(p) }; })()`);
   const rField = ratio(e.edge, e.field), rPanel = ratio(e.edge, e.panel);
@@ -133,7 +133,7 @@ await withHarness(async (app) => {
   //  const ghostOk = ARBOR_ON ? sp.ghost === null : FLUX_ON ? String(sp.ghost).toLowerCase() === String(realWrite).toLowerCase() : sp.ghost === realWrite;
   // PARKED Dec 16 (the doors' new words; read from the first run). Was, verbatim:
   //> const ghostOk = ARBOR_ON ? sp.ghost === null : FLUX_ON ? !sp.ghostSeen && String(sp.chartWrite).toLowerCase() === String(realWrite).toLowerCase() && String(realWrite).toLowerCase() === 'launch' : sp.ghost === realWrite;
-  const ghostOk = ARBOR_ON ? sp.ghost === null : FLUX_ON ? !sp.ghostSeen && String(sp.chartWrite).toLowerCase() === String(realWrite).toLowerCase() && String(realWrite).toLowerCase() === 'new' : sp.ghost === realWrite;
+  const ghostOk = ARBOR_ON ? sp.ghost === null : FLUX_ON ? !sp.ghostSeen && String(sp.chartWrite).toLowerCase() === String(realWrite).toLowerCase() && String(realWrite).toLowerCase() === 'enter' : sp.ghost === realWrite;
   check('P7-B', veilOkB && !!realWrite && ghostOk, `layer ${sp.veilShown ? `${sp.veilBg}, live blur ${sp.veilBlur || 'none'}` : 'none'}; ghost door ${JSON.stringify(sp.ghost)} (seen ${sp.ghostSeen}); the picture's door ${JSON.stringify(sp.chartWrite)} against the real door ${JSON.stringify(realWrite)}`);
   const same = (a, h) => !!a && hex(a) === h;
   const p8 = cfg.theme === 'plateau' ? sp.ph === 'rgb(156, 144, 129)' : cfg.theme === 'machina' ? same(sp.edge, '#9AA1A8') && same(sp.link, '#9AA1A8') && sp.ph === 'rgb(154, 161, 168)' : cfg.theme === 'flux' ? same(sp.edge, '#5F8F95') && same(sp.link, '#9AD7EA') && same(sp.tag, '#7EB4C4') && same(sp.panelEdge, '#7EB4C4') && sp.panelEdgeW === '1px' && sp.br.toUpperCase() === '#7EB4C4' && same(sp.head, '#E7F4F1') && same(sp.typed, '#E7F4F1') : true;

@@ -320,8 +320,12 @@ const G10 = (drawing, text) => {
 // the mark's right edge at the height the boxes stand (798 units down and lower, measured off the mark as it lies)
 const MARK_FOOT = 546;
 const G11 = async (source) => {
-  for (const width of BOXES) {
-    const doors = doorsOf(await render(source, { mode: 'door', live: true, width, height: width * 0.8 }));
+  // read with the doors' own words, and with a long pair too: only a long word makes a box wide enough to be pushed off the mark, and the push still has to hold
+  // PARKED (Dec 16, the doors say new and continue), the loop's first two lines, verbatim:
+  //> for (const width of BOXES) {
+  //>   const doors = doorsOf(await render(source, { mode: 'door', live: true, width, height: width * 0.8 }));
+  for (const [width, words] of BOXES.flatMap((w) => [[w, WORDS], [w, ['Start Writing', 'Resume Writing']]])) {
+    const doors = doorsOf(await render(source, { mode: 'door', live: true, width, height: width * 0.8, words }));
     if (doors.length !== 2) return false;
     // centred under its glyph, unless that would lay it over the mark: then it starts 6 past the mark, still under the glyph
     const good = doors.every((d, i) => {
