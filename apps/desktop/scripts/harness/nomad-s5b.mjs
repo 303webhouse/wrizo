@@ -325,7 +325,9 @@ const G11 = async (source) => {
     if (doors.length !== 2) return false;
     // centred under its glyph, unless that would lay it over the mark: then it starts 6 past the mark, still under the glyph
     const good = doors.every((d, i) => {
-      const glyph = DOOR_X + i * DOOR_STEP, middle = d.plate[0] + d.plate[2] / 2;
+      // PARKED Dec 16 (the doors' new words; read from the first run). Was, verbatim:
+      //> const glyph = DOOR_X + i * DOOR_STEP, middle = d.plate[0] + d.plate[2] / 2;
+      const glyph = d.glyphAt[0], middle = d.plate[0] + d.plate[2] / 2;
       return d.font * width / 900 >= 11.9 && d.font >= 13 && Math.abs(d.textAt[0] - middle) < 0.2
         && Math.abs(middle - Math.max(glyph + 29, MARK_FOOT + 6 + d.plate[2] / 2)) < 0.2
         // at the picture's own size and in a 1366 window the box keeps the page's own place, centred under its glyph
